@@ -19,4 +19,10 @@ lean_lib MathFin where
   srcDir := "ig/interacting_sle/vendor/formal-mathfin"
 lean_lib InteractingSLE where
   srcDir := "ig/interacting_sle"
+lean_lib SupercriticalConformalCovariance where
+  srcDir := "ig/supercritical_conformal_covariance"
+lean_lib SmallGammaGeodesics where
+  srcDir := "ig/small_gamma_geodesics"
+lean_lib GaussianLQG where
+  srcDir := "ig/gaussian_lqg_distance"
 @[default_target] lean_lib IGBlueprint
