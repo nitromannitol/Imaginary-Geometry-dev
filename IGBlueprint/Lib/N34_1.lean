@@ -1,13 +1,34 @@
-import IGBlueprint.S34Arc
+import IGBlueprint.S21Entrance
+import Mathlib.Topology.EMetricSpace.BoundedVariation
 import Mathlib.Analysis.Calculus.MeanValue
 
 set_option autoImplicit false
 noncomputable section
 
-open Set Filter Topology
-open scoped NNReal ENNReal Real
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint.Lib
+
+/-! Copies of the definitions of `IGBlueprint/S34Arc.lean` with identical
+bodies (this file must not import that module). -/
+
+def backwardArc (w v : ℝ → ℝ) (s t : ℝ) (e : Side) :=
+  let F := radialInv (fun u => w (s+u)) (t-s).toNNReal
+  let l := logRatio D F (s-t)
+  ∃ δ : ℝ, 0 < δ ∧
+    let I := {x | e.sign*(x-v t) ∈ Ioo 0 δ}
+    ContinuousOn F (D ∪ cis '' I) ∧ MapsTo F (cis '' I) circle ∧
+    ∃ y : ℝ → ℝ, ContinuousOn y I ∧ ∀ x ∈ I,
+      cis (y x) = F (cis x) ∧
+      Tendsto (fun z => x+(l z).im) (𝓝[D] (cis x)) (𝓝 (y x)) ∧
+      0 ≤ e.sign*(y x - v s)
+
+def separatorODE (I : Set ℝ) (w v : ℝ → ℝ) :=
+  ContinuousOn w I ∧ ContinuousOn v I ∧
+  ∀ t ∈ I, w t - v t ∈ Icc 0 fullTurn ∧
+    (w t - v t ∈ Ioo 0 fullTurn →
+      HasDerivWithinAt v (-Real.cot ((w t - v t)/2)) I t)
 
 /-- Local bounded variation on small windows around each point of an
 interval gives local bounded variation on the interval. -/
