@@ -1,5 +1,6 @@
 import IGBlueprint.Pockets
 import IGBlueprint.S02Path
+import IGBlueprint.Lib.N4_2Bridge
 
 set_option autoImplicit false
 noncomputable section
@@ -31,7 +32,7 @@ theorem n4_2 (U : Set ℂ) (F : SphereMap) (p q : ℝ) (c : Curve)
     (hd : ∀ t ∈ Ioo 0 1, ArgOf (a t) (deriv (localCoord F) (value (c.run t)))) :
     let r := (q-p) * ((value (F (realPt q))).re - (value (F (realPt p))).re)
     (0 < r → a 0 = 0) ∧ (r < 0 → |a 0| = 2*π) := by
-  sorry
+  exact IGBlueprint.Lib.N4_2.bridge U F p q c hU hu hF hI hH hp hq hc h0 h1 hin a ha hn hd
 
 def heightsMinus (w : Word) (k x : ℝ) := limUnder (𝓝[<] x) (w.heights k)
 def heightsPlus (w : Word) (k x : ℝ) := limUnder (𝓝[>] x) (w.heights k)
