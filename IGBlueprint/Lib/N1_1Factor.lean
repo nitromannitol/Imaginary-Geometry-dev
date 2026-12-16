@@ -1,4 +1,4 @@
-import Mathlib
+import IGBlueprint.Lib.MathlibAll
 
 /-!
 # Node 1.1, step 4: functionals that depend only on the prefix are Borel functions of it
