@@ -1,5 +1,6 @@
 import IGBlueprint.S25Bank
 import IGBlueprint.Lib.N26_2Z
+import IGBlueprint.Lib.N26_6O
 
 set_option autoImplicit false
 noncomputable section
@@ -68,6 +69,6 @@ def weakZero (r : ℝ) (f : ℂ → ℝ) :=
 /-- 26.6. A fixed normalized transverse bump suffices. -/
 theorem n26_6 (f : ℂ → ℝ) (r : ℝ) (hr : 0 < r) (hf : Harmonic (halfDisk r) f)
     (hb : chartBound f r) (hw : weakZero r f) : oddAcross r f := by
-  sorry
+  exact IGBlueprint.Lib.N26_6.n26_6_of_odd hf hb (IGBlueprint.Lib.N26_6.odd_case hr hf hb hw)
 
 end IGBlueprint
