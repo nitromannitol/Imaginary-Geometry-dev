@@ -1,4 +1,4 @@
-import Mathlib
+import IGBlueprint.Lib.MathlibAll
 
 /-!
 # Node 2.7: convergence of the correction integrals in the `τ` clock (IG.tex 975-990)
