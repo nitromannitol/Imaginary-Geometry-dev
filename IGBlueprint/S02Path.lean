@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N2_1
 import IGBlueprint.Chordal
 
 set_option autoImplicit false
@@ -21,7 +22,13 @@ theorem n2_1 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.ordered) :
     ∀ (e : Experiment) (X : e.space → Drive) F B, Evolves q w e.law F X B →
       AEMeasurable (fun ω => (X ω).killed w) e.law ∧
       (∀ᵐ ω ∂e.law, (X ω).reciprocal w ∧ (X ω).transports w) := by
-  sorry
+  refine ⟨?_, fun e X F B hE =>
+    ⟨Lib.N2_1.aemeasurable_killed hq hE, Lib.N2_1.ae_reciprocal_transports hE⟩⟩
+  obtain ⟨Ω, mΩ, P, X, -, ⟨F, B, hE⟩, -, -⟩ := Lib.StageLaw.exists_frozen_drive hq hw
+  refine ⟨P.map (fun ω => (X ω).killed w),
+    ⟨⟨Ω, mΩ, P⟩, X, F, B, hE, Lib.N2_1.aemeasurable_killed hq hE, rfl⟩, ?_⟩
+  rintro ν ⟨e, Y, G, C, hG, -, rfl⟩
+  exact Lib.N2_1.law_eq hq hw hG hE
 
 def landing (s : Side) (i : ℕ) (a : Stage) : ℝ :=
   (a.η (sInf {t | a.toDrive.contact s i t})).re
