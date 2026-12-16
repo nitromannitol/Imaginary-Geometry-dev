@@ -1,4 +1,4 @@
-import Mathlib
+import IGBlueprint.Lib.MathlibAll
 
 /-!
 # Node 1.1, the case `σ = 0`
