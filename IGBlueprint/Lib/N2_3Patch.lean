@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N2_3Obs
-import IGBlueprint.Lib.N37_3
+import IGBlueprint.Lib.N2_3Restrict
 import LQGMetric.Field.StandardBorelDistOn
 
 /-!
@@ -22,7 +22,7 @@ open scoped Classical
 
 namespace IGBlueprint.Lib.N2_3
 
-open IGBlueprint IGBlueprint.Lib.N37_3
+open IGBlueprint IGBlueprint.Lib.N2_3R
 
 /-! ### The chains of rational disks -/
 
