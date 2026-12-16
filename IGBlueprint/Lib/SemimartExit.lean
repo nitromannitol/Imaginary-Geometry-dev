@@ -12,7 +12,7 @@ namespace IGBlueprint.Lib.Semimart
 
 /-! # Stopping Itô data at a bounded stopping time
 
-`ItoData.stop`: if `τ` is a finite stopping time, the process `X_{· ∧ τ}` carries the stopped
+`ItoData.stopE`: if `τ` is a finite stopping time, the process `X_{· ∧ τ}` carries the stopped
 data `(M_{· ∧ τ}, b 1_{u ≤ τ}, a 1_{u ≤ τ})`. The martingale and bracket properties come from
 the continuous-time optional stopping theorem of Leo's library
 (`InteractingSLE.Martingale.stoppedProcess_of_rightContinuous`); adaptedness from progressive
@@ -32,7 +32,7 @@ theorem stoppedProcess_coe {β : Type*} (f : ℝ≥0 → Ω → β) (τ : Ω →
   rw [WithTop.untopA_eq_untop WithTop.coe_ne_top, WithTop.untop_coe]
 
 /-- A continuous martingale stopped at a finite stopping time is a martingale. -/
-theorem martingale_stop {f : ℝ≥0 → Ω → ℝ} (hf : Martingale f 𝓕 P)
+theorem martingale_stopE {f : ℝ≥0 → Ω → ℝ} (hf : Martingale f 𝓕 P)
     (hc : ∀ ω, Continuous fun t => f t ω) {τ : Ω → ℝ≥0}
     (hτ : IsStoppingTime 𝓕 (fun ω => ((τ ω : ℝ≥0) : WithTop ℝ≥0))) :
     Martingale (fun t ω => f (min t (τ ω)) ω) 𝓕 P := by
@@ -59,20 +59,20 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
   {X : ℝ≥0 → Ω → ι → ℝ} {M : ι → ℝ≥0 → Ω → ℝ} {b : ι → ℝ → Ω → ℝ}
   {a : ι → ι → ℝ → Ω → ℝ} {K : ℝ}
 
-theorem continuous_Ab (h : ItoData P 𝓕 X M b a K) (i j : ι) (ω : Ω) :
+theorem continuous_AbE (h : ItoData P 𝓕 X M b a K) (i j : ι) (ω : Ω) :
     Continuous fun t : ℝ≥0 => Ab a i j t ω :=
   (intervalIntegral.continuous_primitive
     (fun p q => intervalIntegrable_of_bdd (h.a_meas i j ω) (fun u => h.a_bdd i j u ω) p q)
       0).comp NNReal.continuous_coe
 
 /-- **Stopping.** The process stopped at a finite stopping time carries the stopped Itô data. -/
-theorem stop (h : ItoData P 𝓕 X M b a K) {τ : Ω → ℝ≥0}
+theorem stopE (h : ItoData P 𝓕 X M b a K) {τ : Ω → ℝ≥0}
     (hτ : IsStoppingTime 𝓕 (fun ω => ((τ ω : ℝ≥0) : WithTop ℝ≥0))) :
     ItoData P 𝓕 (fun t ω => X (min t (τ ω)) ω) (fun i t ω => M i (min t (τ ω)) ω)
       (fun i u ω => trunc (τ ω) (fun v => b i v ω) u)
       (fun i j u ω => trunc (τ ω) (fun v => a i j v ω) u) K where
   K_nonneg := h.K_nonneg
-  mart i := martingale_stop (h.mart i) (h.cont i) hτ
+  mart i := martingale_stopE (h.mart i) (h.cont i) hτ
   bdd i t ω := h.bdd i _ ω
   cont i ω := (h.cont i ω).comp (continuous_id.min continuous_const)
   bracket i j := by
@@ -81,8 +81,8 @@ theorem stop (h : ItoData P 𝓕 X M b a K) {τ : Ω → ℝ≥0}
       unfold Ab
       exact integral_trunc (τ ω) (h.a_meas i j ω) h.K_nonneg (fun u => h.a_bdd i j u ω) t
     simp only [heq]
-    exact martingale_stop (h.bracket i j)
-      (fun ω => (((h.cont i ω).mul (h.cont j ω)).sub (h.continuous_Ab i j ω))) hτ
+    exact martingale_stopE (h.bracket i j)
+      (fun ω => (((h.cont i ω).mul (h.cont j ω)).sub (h.continuous_AbE i j ω))) hτ
   a_bdd i j u ω := abs_trunc_le (τ ω) h.K_nonneg (fun v => h.a_bdd i j v ω) u
   a_nonneg i u ω := by
     show 0 ≤ trunc (τ ω) _ u
@@ -124,7 +124,7 @@ theorem comp_stop (h : ItoData P 𝓕 X M b a K) {τ : Ω → ℝ≥0}
         (fun i => trunc (τ ω) (fun v => b i v ω) u) (fun i j => trunc (τ ω) (fun v => a i j v ω) u))
       (fun k l u ω => brGen (F k) (F l) (X (min u.toNNReal (τ ω)) ω)
         (fun i j => trunc (τ ω) (fun v => a i j v ω) u)) K' :=
-  (h.stop hτ).comp (T := T)
+  (h.stopE hτ).comp (T := T)
     (fun i u ω hu => if_neg (not_le.2 ((NNReal.coe_le_coe.2 (hτT ω)).trans_lt hu)))
     (fun i j u ω hu => if_neg (not_le.2 ((NNReal.coe_le_coe.2 (hτT ω)).trans_lt hu)))
     (fun u ω v => psd_trunc hpsd (τ ω) u ω v) hF hC hF0 hD1 hD2 hLip
