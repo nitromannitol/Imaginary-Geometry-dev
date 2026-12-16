@@ -20,6 +20,8 @@ def slitCrossRatio (e : PlaneRay) (n : ℕ) (R : ℝ) :=
   ∃ (f : SphereMap) (p₁ p₂ b₁ b₂ : ℂ),
     Extended f disc A.traceᶜ ∧
     (∀ z ∈ ({p₁,p₂,b₁,b₂} : Set ℂ), z ∈ frontier D) ∧
+    (∃ θ₁ θ₂ θ₃ θ₄ : ℝ, p₁ = cis θ₁ ∧ p₂ = cis θ₂ ∧ b₁ = cis θ₃ ∧ b₂ = cis θ₄ ∧
+      θ₁ < θ₂ ∧ θ₂ < θ₃ ∧ θ₃ < θ₄ ∧ θ₄ < θ₁ + 2 * π) ∧
     f (pt p₁) = p ∧ f (pt p₂) = p ∧ p₁ ≠ p₂ ∧
     f (pt b₁) = b ∧ f (pt b₂) = b ∧ b₁ ≠ b₂ ∧
     R = ‖p₁-p₂‖*‖b₁-b₂‖/(‖p₁-b₁‖*‖p₂-b₂‖)
@@ -29,17 +31,17 @@ def PlaneRay.seedAccess (e : PlaneRay) (t : ℝ) :=
 
 theorem n74_1 (B : Set Curve) (hB : IsCompact B)
     (hs : B ⊆ properCurves ∩ {c | c.Simple}) :
-    ∃ C > (1 : ℝ), ∃ N : ℕ, ∀ n ≥ N, ∀ e : PlaneRay,
-      e.generated → e.path.Simple →
+    ∃ C > (1 : ℝ), ∃ N : ℕ, ∀ n : ℕ, ∀ e : PlaneRay,
+      e.generated → Tendsto e.η atTop (Bornology.cobounded ℂ) → e.path.Simple →
       e.path.map (dilation (Real.exp n)) ∈ B →
       e.path.map (dilation (Real.exp (-(n : ℝ)))) ∈ B →
       let s : ℝ := -(n : ℝ)
       let t : ℝ := n
       (∀ u ∈ ({s,t} : Set ℝ), C⁻¹ ≤ ‖cis (e.w u)-e.seedAccess u‖) ∧
-      ∃ R : ℝ, slitCrossRatio e n R ∧
+      (N ≤ n → ∃ R : ℝ, slitCrossRatio e n R ∧
         ∃ φ : ℂ → ℂ, EqOn φ (localCoord (e.j t ∘ e.inv s)) (pt ⁻¹' (e.inv s ⁻¹' e.domain t) ∩ D) ∧
           AnalyticAt ℂ φ (e.seedAccess s) ∧
-          C⁻¹*‖deriv φ (e.seedAccess s)‖ ≤ R ∧ R ≤ C*‖deriv φ (e.seedAccess s)‖ := by
+          C⁻¹*‖deriv φ (e.seedAccess s)‖ ≤ R ∧ R ≤ C*‖deriv φ (e.seedAccess s)‖) := by
   sorry
 
 theorem n74_2 (q ρ μ : ℝ) (hq : 0 < q ∧ q < 4) (hρ : avoid q ≤ ρ) :
