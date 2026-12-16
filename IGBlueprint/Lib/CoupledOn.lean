@@ -10,7 +10,7 @@ properties are proved here:
 * mixtures, when the couplings are given by a measurable kernel (`coupledOn_bind_of_kernel`).
 
 The mixture statement without a measurable choice of couplings (answer `017-2`, §3, "closed
-convex set") is not proved here; see the card-165 report.
+convex set") is `coupledOn_bind` in `IGBlueprint.Lib.CoupledMix`.
 -/
 
 set_option autoImplicit false
