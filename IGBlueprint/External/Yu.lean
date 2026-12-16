@@ -1,4 +1,5 @@
 import IGBlueprint.Derivatives
+import IGBlueprint.Lib.YuWays
 
 /-!
 # External results: Yu, *Time-reversal of multiple-force-point chordal SLE_κ(ρ)*
@@ -38,10 +39,12 @@ Leo's library has no reversal theorem for `SLE_κ(ρ)` (searched: reversal, reve
 noncomputable section
 
 open MeasureTheory
+open scoped ENNReal
 
 namespace IGBlueprint.External.Yu
 
 open IGBlueprint
+open IGBlueprint.Lib.YuWays
 
 /-- **Yu, Theorem B, case `κ ∈ (0, 4]`**, arXiv 2211.04581v2, p. 2 (Zhan's one-sided reversal).
 "Let `ℓ ≥ 0`. Fix `ρ^{0,R}, …, ρ^{ℓ,R} ∈ ℝ` such that … `min_{0≤j≤ℓ} Σ_{i=0}^{j} ρ^{i,R} > −2` if
@@ -59,6 +62,57 @@ theorem one_sided_reversal (k : ℝ) (hk : 0 < k) (hk4 : k ≤ 4) (r : Marks)
     (hcum : ∀ s : ℝ, 0 ≤ s → -2 < (⟨[], r⟩ : Word).cum .right s) :
     IsTilt (reverseLaw (chordal k ⟨[], r⟩))
       (chordal k ⟨(⟨[], r⟩ : Word).checkSide .right, []⟩) (sideTilt k r) := by
+  sorry
+
+/-! ### Proposition 2.1: two flow lines with weights
+
+Source: P. Yu, arXiv 2211.04581v2, Proposition 2.1, p. 6, with the setting of Section 2.1, pp. 4-6
+(`SLE_κ(ρ)` (2.1)-(2.2), conformal transport, and `SLẼ_κ(ρ; α)` in a domain bounded by two curves
+as the product over its components), condition (1.1), p. 1, and Definition 1.1 with (1.2), p. 2.
+
+Correspondence of objects with the package:
+* Force points `x^{k,L} < … < x^{1,L} < x^{0,L} = 0^- < x^{0,R} = 0^+ < x^{1,R} < … < x^{ℓ,R}` and
+  weights `ρ^{i,q}`: a word `w` whose left list holds `(x^{i,L}, ρ^{i,L})` (nonpositive positions,
+  outwards) and right list `(x^{i,R}, ρ^{i,R})`. A pair at position `0` is the mark `0^∓`. If a side
+  has no pair at `0`, Yu's `ρ^{0,q}` is `0`. Yu's strict order is `hw` together with `hsL`, `hsR`.
+* The powers `α^{i,q}` for `i ≥ 1` are `αL x`, `αR x` at the position `x = x^{i,q}`. `α^{0,q} = 0`
+  is built in: a pair at position `0` contributes the factor `1` (`yuFactor`).
+* `|x^{i,q} · (ψ^{i,q}_η)'(x^{i,q})|` is `sideD η x` (`IGBlueprint.Derivatives`: the chart of the
+  component of `H \ η` at `x`, normalized to send `x` to `±1`).
+* `ρ̃ = (ρ + 2 + ρ^L ; −ρ − 2 + ρ^R)`: as in the caption of Figure 4, p. 7 ("η₂ is an
+  `SLE_κ(ρ; −ρ − 2 + ρ^{0,R}, ρ^{1,R})` process"), the shift `±(ρ+2)` goes to the weight at `0^∓`.
+  It is `tildeWord w ρ`, which adds a pair at position `0` on each side. Marks at one position
+  merge (Section 2.1, p. 6: "they could be merged into a single force point of weight `ρ^{i,q} +
+  ρ^{j,q}`").
+* (1.1) for `κ < 4` reads `Σ_{i=0}^{j} ρ^{i,q} > −2` for every `j` and both sides, since
+  `(−2) ∨ (κ/2 − 4) = −2`. Here `w.cum s r` is the sum of the weights at positions within `r` of `0`
+  on side `s`, so the condition is `∀ s r, 0 ≤ r → −2 < w.cum s r`.
+* `SLE_κ(ρ)` with force points `x` is `chordal k w` (curves modulo parametrization). `SLẼ_κ(ρ; α)` is
+  `chordal k w` weighted by `yuFactor` on both sides (Definition 1.1, (1.2)).
+* "An `SLẼ_κ(ρ; ρ̃^R; 0; α^R)` process `η₂` in the right part of `H \ η₁` with force points
+  `(0^-; x^R)`": the unweighted part is `holderDraw k (tildeWord w ρ) .right ρ η₁` (`HolderLaw`:
+  independent chordal laws in the right pockets of `η₁`, concatenated; the left bank of each pocket
+  at constant cumulative `ρ`, the right bank reading `ρ̃^R`). The weight of `α^R` in each component
+  (after its chart to `H`, as in Section 2.1) is `withinHolderD η₁ η₂ x`. Symmetrically on the left
+  for the second bullet, with `holderDraw k w .left ρ η₂`.
+* "First sampling `X` from `µ` and then `Y` from `ν_X`" (p. 6) is the measure `ν_x(dy) µ(dx)`. These
+  are σ-finite weighted measures on pairs `(η₁, η₂)`. "The three laws agree" is stated as equality
+  on every measurable rectangle `A × B` (`η₁ ∈ A`, `η₂ ∈ B`), in the style of `Given`.
+-/
+
+/-- **Yu, Proposition 2.1**, arXiv 2211.04581v2, p. 6 (setting: Section 2.1, pp. 4-6; (1.1), p. 1;
+Definition 1.1, p. 2). "Let `κ ∈ (0, 4)`. Fix `x^{k,L} < … < x^{1,L} < x^{0,L} = 0^- < x^{0,R} = 0^+
+< x^{1,R} < … < x^{ℓ,R}`, `ρ^{i,q} ∈ ℝ`, `α^{i,q} ∈ ℝ` for `q ∈ {L, R}` and `ρ > −2`. Let
+`ρ̃ = (ρ + 2 + ρ^L ; −ρ − 2 + ρ^R)`. Suppose that `ρ, ρ̃` both satisfy (1.1). The following three
+laws on pairs of curves `(η₁, η₂)` agree: …" (the three bullets are `firstWay`, `secondWay`,
+`thirdWay`). See the section docstring for the correspondence of objects. -/
+theorem prop_2_1 (k ρ : ℝ) (hk : flowing k) (w : Word) (hw : w.ordered)
+    (hsL : w.left.Pairwise (fun a b => b.1 < a.1)) (hsR : w.right.Pairwise (fun a b => a.1 < b.1))
+    (αL αR : ℝ → ℝ) (hρ : -2 < ρ)
+    (h1 : ∀ s r, 0 ≤ r → -2 < w.cum s r) (h2 : ∀ s r, 0 ≤ r → -2 < (tildeWord w ρ).cum s r)
+    (A B : Set Curve) (hA : MeasurableSet A) (hB : MeasurableSet B) :
+    firstWay k ρ w αL αR A B = thirdWay k ρ w αL αR A B ∧
+      secondWay k ρ w αL αR A B = thirdWay k ρ w αL αR A B := by
   sorry
 
 end IGBlueprint.External.Yu

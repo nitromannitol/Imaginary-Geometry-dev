@@ -1,4 +1,4 @@
-import Mathlib
+import IGBlueprint.Lib.MathlibAll
 import InteractingSLE.Foundations.Loewner.YuanCharacterisationMarkov
 import InteractingSLE.Foundations.Loewner.ConformalImage
 
