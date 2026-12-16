@@ -3,7 +3,7 @@ import IGBlueprint.Derivatives
 /-!
 # External results: Yu, *Time-reversal of multiple-force-point chordal SLE_κ(ρ)*
 
-Source: P. Yu, arXiv 2211.04581 (the version in the reference folder), Theorem B, p. 2. Yu
+Source: P. Yu, arXiv 2211.04581v2, Theorem B, p. 2. Yu
 attributes Theorem B to Zhan (Theorem 1.2 and Section 3.2 of [Zha22]).
 
 Correspondence of objects with the package (`IGBlueprint.Chordal`, `IGBlueprint.Derivatives`):
@@ -43,7 +43,7 @@ namespace IGBlueprint.External.Yu
 
 open IGBlueprint
 
-/-- **Yu, Theorem B, case `κ ∈ (0, 4]`**, arXiv 2211.04581, p. 2 (Zhan's one-sided reversal).
+/-- **Yu, Theorem B, case `κ ∈ (0, 4]`**, arXiv 2211.04581v2, p. 2 (Zhan's one-sided reversal).
 "Let `ℓ ≥ 0`. Fix `ρ^{0,R}, …, ρ^{ℓ,R} ∈ ℝ` such that … `min_{0≤j≤ℓ} Σ_{i=0}^{j} ρ^{i,R} > −2` if
 `κ ∈ (0, 4]` … Let `η` be a chordal `SLE_κ(ρ^R)` curve in `ℍ` from `0` to `∞` with force points
 `0⁺ = x^{0,R} < x^{1,R} < … < x^{ℓ,R}`. … Then up to reparametrization, the law of `R(J ∘ η)` is
