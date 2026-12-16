@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N4_4
 import IGBlueprint.Pockets
 import IGBlueprint.S02Path
 import IGBlueprint.Lib.N4_2Bridge
@@ -61,7 +62,7 @@ theorem n4_3 (k x : ℝ) (w : Word) (hk : ordinary k) (hw : w.ordered) :
 theorem n4_4 (k : ℝ) (w : Word) (s : Side) (x : ℝ) (hk : ordinary k)
     (hw : w.ready) (hx : x ∈ w.sites s) (hs : x ∈ s.ray) (hc : crit k < w.cum s |x|) :
     ∀ᵐ a ∂stageLaw k w, ∀ t, a.toDrive.swallows x t → a.η t ≠ (x : ℂ) := by
-  sorry
+  exact Lib.N4_4.n4_4 k w s x hk hw hx hs hc
 
 /-- 4.5. Genuine boundary data, calibrated flank, conditionally fresh fields.
 Terminal and threshold cases are selected by Pocket.eligible. -/
