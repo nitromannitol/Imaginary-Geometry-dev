@@ -53,24 +53,24 @@ theorem measurable_img (w : Word) (e : Side) (i : ℕ) (T : ℝ≥0) :
     · have e : (fun W => img w .left i T W) = fun W =>
           -InteractingSLE.Theorem14.GW2Bh.rightImgRead T (-w.xL ⟨i, h⟩) (fun u => -W u) := by
         funext W
-        simp only [img, h, dite_true]
+        simp [img, h]
       rw [e]
       exact ((InteractingSLE.Theorem14.GW2Bh.measurable_rightImgRead T _).comp hneg).neg
     · have e : (fun W => img w .left i T W) = fun _ => 0 := by
         funext W
-        simp only [img, h, dite_false]
+        simp [img, h]
       rw [e]
       exact measurable_const
   · by_cases h : i < w.right.length
     · have e : (fun W => img w .right i T W) = fun W =>
           InteractingSLE.Theorem14.GW2Bh.rightImgRead T (w.xR ⟨i, h⟩) W := by
         funext W
-        simp only [img, h, dite_true]
+        simp [img, h]
       rw [e]
       exact InteractingSLE.Theorem14.GW2Bh.measurable_rightImgRead T _
     · have e : (fun W => img w .right i T W) = fun _ => 0 := by
         funext W
-        simp only [img, h, dite_false]
+        simp [img, h]
       rw [e]
       exact measurable_const
 
@@ -88,7 +88,16 @@ theorem measurable_recV_term (w : Word) (e : Side) (i : ℕ) (t : ℝ≥0) (n : 
       exact measurable_img w e i _
   have hk : Measurable fun p : ℝ≥0 × ((ℝ≥0 → ℂ) × ℝ≥0∞) => StageLaw.dIdx n (min p.1 t) :=
     (StageLaw.measurable_dIdx n).comp (measurable_fst.min measurable_const)
-  exact hH.comp (measurable_recW.prodMk hk)
+  have hc : Measurable fun p : ℝ≥0 × ((ℝ≥0 → ℂ) × ℝ≥0∞) => (recW p, StageLaw.dIdx n (min p.1 t)) :=
+    measurable_recW.prodMk hk
+  have h := hH.comp hc
+  have e : ((fun q : (ℝ≥0 → ℝ) × ℕ => img w e i ((q.2 : ℝ≥0) / 2 ^ n) q.1) ∘
+      fun p : ℝ≥0 × ((ℝ≥0 → ℂ) × ℝ≥0∞) => (recW p, StageLaw.dIdx n (min p.1 t))) =
+      fun p => img w e i (StageLaw.dB n (min p.1 t)) (recW p) := by
+    funext p
+    rfl
+  rw [e] at h
+  exact h
 
 theorem measurable_recV_lim (w : Word) (e : Side) (i : ℕ) (t : ℝ≥0) :
     Measurable fun p : ℝ≥0 × ((ℝ≥0 → ℂ) × ℝ≥0∞) =>
@@ -121,9 +130,10 @@ theorem measurable_recStage (w : Word) : Measurable (recStage w) := by
       exact measurable_const
     exact @StageLaw.measurable_of_comap _ Drive _ _ _ _ _ (measurable_recW.prodMk
       ((measurable_recV w).prodMk (hl.prodMk hdec)))
+  have hX : ∀ u : ℝ≥0, Measurable fun p : ℝ≥0 × ((ℝ≥0 → ℂ) × ℝ≥0∞) => p.2.1 u := fun u =>
+    (measurable_pi_apply u).comp (measurable_fst.comp measurable_snd)
   have hη : Measurable fun p : ℝ≥0 × ((ℝ≥0 → ℂ) × ℝ≥0∞) => StageLaw.creg p.2.1 :=
-    StageLaw.measurable_creg (X := fun u p => p.2.1 u) fun u =>
-      (measurable_pi_apply u).comp (measurable_fst.comp measurable_snd)
+    StageLaw.measurable_creg hX
   have hfl : Measurable fun p => decide (Continuous (recStage w p).η) := by
     have e : (fun p => decide (Continuous (recStage w p).η)) = fun _ => true :=
       funext fun p => decide_eq_true (StageLaw.continuous_creg _)
@@ -262,12 +272,14 @@ def histOf (p : ℝ≥0 × (ℝ≥0 → ℝ)) : (ℝ≥0 → ℂ) × ℝ≥0∞ 
   (StageLaw.creg fun r => InteractingSLE.LP.endpointTrace ((min p.1 r : ℝ≥0) : ℝ≥0∞) p.2, ⊤)
 
 theorem measurable_histOf : Measurable histOf := by
+  have hX : ∀ r : ℝ≥0, Measurable fun p : ℝ≥0 × (ℝ≥0 → ℝ) =>
+      InteractingSLE.LP.endpointTrace ((min p.1 r : ℝ≥0) : ℝ≥0∞) p.2 := fun r =>
+    InteractingSLE.LP.measurable_endpointTrace.comp
+      ((measurable_coe_nnreal_ennreal.comp (measurable_fst.min measurable_const)).prodMk
+        measurable_snd)
   have h1 : Measurable fun p : ℝ≥0 × (ℝ≥0 → ℝ) => StageLaw.creg fun r =>
       InteractingSLE.LP.endpointTrace ((min p.1 r : ℝ≥0) : ℝ≥0∞) p.2 :=
-    StageLaw.measurable_creg (X := fun r p => InteractingSLE.LP.endpointTrace
-      ((min p.1 r : ℝ≥0) : ℝ≥0∞) p.2) fun r => InteractingSLE.LP.measurable_endpointTrace.comp
-        ((measurable_coe_nnreal_ennreal.comp (measurable_fst.min measurable_const)).prodMk
-          measurable_snd)
+    StageLaw.measurable_creg hX
   exact h1.prodMk (measurable_const (a := (⊤ : ℝ≥0∞)))
 
 theorem histOf_eq (hs : (s : ℝ≥0∞) < a.life) (h0 : a.W 0 = 0)
