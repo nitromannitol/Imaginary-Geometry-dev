@@ -1,4 +1,5 @@
 import IGBlueprint.Chordal
+import IGBlueprint.Lib.N3_1Assembly
 
 set_option autoImplicit false
 noncomputable section
@@ -24,7 +25,7 @@ theorem n3_1 (μ ν μ' ν' : Measure DiscSelf)
     (hμ' : IsProbabilityMeasure μ') (hν' : IsProbabilityMeasure ν')
     (h : compositionLaw μ ν = compositionLaw μ' ν') :
     (μ = μ' → ν = ν') ∧ (ν = ν' → μ = μ') := by
-  sorry
+  exact IGBlueprint.Lib.N3_1.cancel μ ν μ' ν' h
 
 def backwards (μ : Measure Curve) := μ.map Curve.rev
 
