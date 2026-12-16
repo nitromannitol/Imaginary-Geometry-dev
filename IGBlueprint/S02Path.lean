@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N2_6Close
 import IGBlueprint.Lib.N2_8Transfer
 import IGBlueprint.Lib.N2_5NoDefect
 import IGBlueprint.Lib.N2_1
@@ -64,7 +65,7 @@ theorem n2_6 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.ready)
     (x : ℝ) (hx : IsGreatest (w.sites .right) x) :
     ∀ᵐ a ∂stageLaw q w, x = 0 ∨ (∃ t, a.toDrive.swallows x t) ∨
       (a.life < ⊤ ∧ a.toDrive.exposed x a.life.toNNReal) := by
-  sorry
+  exact Lib.N2_6.n2_6_full q w hq hw hr hl x hx
 
 def lastSwallowed (a : Drive) (w : Word) (s : Side) (x : ℝ) (t : ℝ≥0) : Prop :=
   x ∈ w.sites s ∧ a.swallows x t ∧
