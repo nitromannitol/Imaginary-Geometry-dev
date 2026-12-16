@@ -4,7 +4,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDimension
 /-!
 # External results: Miller–Wu, *Intersections of SLE paths: the double and cut point dimension of SLE*
 
-Source: J. Miller, H. Wu, arXiv 1303.4725 (the version in the reference folder), Theorems 1.5 and
+Source: J. Miller, H. Wu, arXiv 1303.4725v1, Theorems 1.5 and
 1.6, p. 6 (printed page 6 = PDF page 6).
 
 Correspondence of objects with the package:
@@ -35,7 +35,7 @@ namespace IGBlueprint.External.MillerWu
 
 open IGBlueprint
 
-/-- **Miller–Wu, Theorem 1.5**, arXiv 1303.4725, p. 6. "Suppose that `h` is a GFF on `ℍ` with
+/-- **Miller–Wu, Theorem 1.5**, arXiv 1303.4725v1, p. 6. "Suppose that `h` is a GFF on `ℍ` with
 piecewise constant boundary data. Fix `κ ∈ (0,4)`, angles `θ₁ < θ₂ < θ₁ + κπ/(4−κ)`, and let
 `ρ = (1/π)(θ₂ − θ₁)(2 − κ/2) − 2`. For `i = 1,2`, let `η_{θᵢ}` be the flow line of `h` starting
 from `0`. We have that `dim_H(η_{θ₁} ∩ η_{θ₂} ∩ ℍ) = 2 − (1/(2κ))(ρ + κ/2 + 2)(ρ − κ/2 + 6)` almost
@@ -55,7 +55,7 @@ theorem flowLine_intersection_dimH (k : ℝ) (hk : 0 < k) (hk4 : k < 4) (b : Ste
         ENNReal.ofReal (2 - (ρ + k / 2 + 2) * (ρ - k / 2 + 6) / (2 * k)) := by
   sorry
 
-/-- **Miller–Wu, Theorem 1.6**, arXiv 1303.4725, p. 6. "Fix `κ > 0` and
+/-- **Miller–Wu, Theorem 1.6**, arXiv 1303.4725v1, p. 6. "Fix `κ > 0` and
 `ρ ∈ ((−2) ∨ (κ/2 − 4), κ/2 − 2)`. Let `η` be an `SLE_κ(ρ)` process with a single force point
 located at `0⁺`. Almost surely, `dim_H(η ∩ ℝ₊) = 1 − (1/κ)(ρ + 2)(ρ + 4 − κ/2)` (1.13)."
 * The law of `η` is `chordal k ⟨[], [(0, ρ)]⟩`.
