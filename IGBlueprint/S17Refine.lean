@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N17_2Big
 import IGBlueprint.CounterBands
 import IGBlueprint.Derivatives
 
@@ -65,6 +66,20 @@ theorem n17_2 (P : Measure Curve) (hp : InvariantChord P)
     (cuts : ∀ z ∈ frontier half \ {pt 0,pole}, ∃ ν,
       HasCut P z false ν ∧ HasCut (reverseLaw P) z true ν) :
     reverseLaw P = P := by
-  sorry
+  obtain ⟨hP, hdil, hae⟩ := hp
+  have hg : Measurable fun L : Layout => (L.active, L.disk, L.earlier) := comap_measurable _
+  have hact : ∀ i, Measurable fun L : Layout => L.active i := fun i =>
+    (measurable_pi_apply i).comp (measurable_fst.comp hg)
+  have hdsk : ∀ i, Measurable fun L : Layout => L.disk i := fun i =>
+    (measurable_pi_apply i).comp (measurable_fst.comp (measurable_snd.comp hg))
+  have hear : ∀ i j, Measurable fun L : Layout => L.earlier i j := fun i j =>
+    (measurable_pi_apply j).comp
+      ((measurable_pi_apply i).comp (measurable_snd.comp (measurable_snd.comp hg)))
+  have hrev : IsProbabilityMeasure (reverseLaw P) := by
+    obtain ⟨ν, ⟨D₀, -, -, h0, -⟩, ⟨D₁, -, -, h1, -⟩⟩ :=
+      cuts _ IGBlueprint.Lib.N17_2Couple.realPt_one_mem
+    exact IGBlueprint.Lib.N17_2Couple.isProb_of_laws P (reverseLaw P) ν D₀ D₁ h0 h1
+  exact IGBlueprint.Lib.N17_2Close.reverseLaw_eq_of_step P hdil (hae.mono fun c hc => hc.1.2.2)
+    (IGBlueprint.Lib.N17_2Big.chamber_step hact hdsk hear P hdil hae cuts)
 
 end IGBlueprint
