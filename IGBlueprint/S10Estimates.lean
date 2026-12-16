@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N10_2Ext
 import IGBlueprint.Bands
 import IGBlueprint.S09
 
@@ -26,7 +27,8 @@ theorem n10_2 (C a : ℝ) (hC : 0 < C) (ha : 0 < a) :
     (∀ F : Finset ι, ∑ i ∈ F, (R i).cost ≤ E) →
     (E = 0 → ∀ i, (R i).area = ∅) ∧
     (0 < E → (chordal k w).real {γ | ∃ i, enters γ (R i).area} ≤ K * Real.exp (-c/E)) := by
-  sorry
+  obtain ⟨C₀, hC₀, hext⟩ := Lib.N10_2Ext.exists_ext
+  exact Lib.N10_2.n10_2_of_ext hC₀ hext C a hC ha
 
 /-- 10.3. Position uniformity, including an omitted mark. -/
 theorem n10_3 (k l r : ℝ) (hk : ordinary k) (hl : -2 < l) (hr : -2 < r)

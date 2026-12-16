@@ -1,4 +1,5 @@
 import IGBlueprint.Couplings
+import IGBlueprint.Lib.N2_2Clause
 
 set_option autoImplicit false
 noncomputable section
@@ -22,7 +23,9 @@ theorem n2_2 {Ω : Type} [mΩ : MeasurableSpace Ω] (q : ℝ) (w : Word) (hq : 0
       ∀ (τ : Ω → ℝ≥0∞) (hτ : IsStoppingTime (driveInfo P w X r) τ),
         (∀ᵐ ω ∂P, τ ω < (X ω).life) →
           AtChordStop P hτ.measurableSpace q w X h B τ := by
-  sorry
+  exact ⟨Lib.N2_2.finiteLimits_of_coupling hq hC, Lib.N2_2.recordedDrive_of_coupling hC,
+    fun hr => Lib.N2_2.announced_of_coupling hq hr hC _,
+    fun τ hτ hτζ => Lib.N2_2Integrand.atChordStop_of hC hq hw _ hτ hτζ⟩
 
 /-- A straightening chart with *real* forward derivative argument. The stage
 in this chart always records the curve in the prime-end compactification.
