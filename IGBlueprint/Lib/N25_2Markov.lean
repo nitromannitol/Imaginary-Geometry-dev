@@ -10,7 +10,7 @@ independent harmonic `H`" (IG.tex 10381-10383), for the proper field.
 
 * `gff_iff`: `GFF P h m` says that `h − m` is a zero-boundary field (Leo's `IsZeroBoundaryGFF`).
 * `gff_gffLaw`: on an admissible window the proper field exists, so `gffLaw U m` is its law
-  (zero-boundary field from Leo's whole-plane field and SCC's version, as in Leo's
+  (zero-boundary field from Leo's field on `ℂ` and SCC's version, as in Leo's
   `exists_markovMap`).
 * `isZeroBoundaryGFF_gffLaw_zero`: `gffLaw W 0` is the law of the zero-boundary field on `W`.
 * `proper_markov` (R1): for `W ≤ U`, the restriction of the proper field to `W` has law
