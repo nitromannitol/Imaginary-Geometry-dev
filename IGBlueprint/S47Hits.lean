@@ -1,4 +1,5 @@
 import IGBlueprint.RegularStarts
+import IGBlueprint.Lib.N47_1
 
 set_option autoImplicit false
 noncomputable section
@@ -67,6 +68,43 @@ theorem n47_1 (d : HitBook) (hd : d.valid) (X : ℝ → ℂ) (a b : ℝ)
     (∀ s t, a ≤ s → s < t → t ≤ b → ∀ ε : ℝ, 0 < ε →
       ∃ l : HitLog, d.requests X s t l ∧ HitBook.small X s t ε l) ∧
     d.implements X a b := by
-  sorry
+  have hT : d.tests = Lib.N47.testsOf d.boundary := by
+    funext i; cases i <;> rfl
+  have hreq : ∀ (Y : ℝ → ℂ) (s t : ℝ) (l : HitLog),
+      d.requests Y s t l ↔ Lib.N47.req d.tests Y s t l := by
+    intro Y s t l
+    induction l generalizing s with
+    | nil => exact Iff.rfl
+    | cons e l ih =>
+      obtain ⟨i, v⟩ := e
+      simp only [HitBook.requests, Lib.N47.req, ih]
+  obtain ⟨hab, hc, hmap, hnt⟩ := hx
+  have hclosed : ∀ i, IsClosed (d.tests i) := by
+    intro i
+    cases i with
+    | inl q =>
+      simp only [HitBook.tests]
+      split_ifs
+      · exact Metric.isClosed_closedBall
+      · exact isClosed_empty
+    | inr j => exact isClosed_singleton
+  have htest : ∀ p q, a ≤ p → p < q → q ≤ b →
+      ∃ i, X p ∉ d.tests i ∧ ∃ u ∈ Ioc p q, X u ∈ d.tests i := by
+    intro p q hp hpq hq
+    rw [hT]
+    exact Lib.N47.exists_test d.boundary (fun x hx => (hd.1 hx).1) hd.2 X a b hc hmap hnt
+      p q hp hpq hq
+  refine ⟨Set.countable_univ, hclosed, ?_, ?_, ?_⟩
+  · intro Y c _ hXY l
+    rw [hreq, hreq]
+    exact Lib.N47.req_congr l a hXY
+  · intro s t hs hst ht ε hε
+    obtain ⟨l, hl, hsm, -⟩ := Lib.N47.dense_lists X a b hc hclosed htest s t hs hst ht ε hε
+    exact ⟨l, (hreq X s t l).mpr hl, hsm⟩
+  · intro s t hs hst ht i v l hreq'
+    rw [hreq] at hreq'
+    obtain ⟨h, hh1, hh2⟩ :=
+      Lib.N47.implements_of X a b hc hclosed htest s t hs hst ht i v l hreq'
+    exact ⟨h, hh1, (hreq X a b _).mpr hh2⟩
 
 end IGBlueprint
