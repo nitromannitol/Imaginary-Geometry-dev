@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N6_2
 import IGBlueprint.Lib.PathMeasurable
+import IGBlueprint.Lib.CurveRepMeasurable
 
 /-!
 # Node 6.2: the parts
@@ -218,5 +219,14 @@ theorem n6_2_of_core (k : ℝ) (w : Word) (s : Side) (hk : ordinary k) (hw : w.r
       exact absurd hq' (hc.1 ((q : ℝ≥0) + 1) (by positivity))
   exact ⟨PathMeasurable.fromTime_continuousOn_good ⟨hη, hT⟩, N4_3Rep.hasRep _, h0, hc.1, hne,
     hc.2⟩
+
+/-- **Node 6.2 from its probabilistic core alone** (`Curve.rep` is measurable,
+`IGBlueprint.Lib.CurveRepMeasurable.measurable_rep`). -/
+theorem n6_2_of_ae (k : ℝ) (w : Word) (s : Side) (hk : ordinary k) (hw : w.ready)
+    (hcore : ∀ᵐ a ∂stageLaw k w, (∀ v : ℝ≥0, 0 < v → a.η v ≠ 0) ∧
+      ∀ δ : ℝ, 0 < δ → ∃ v : ℝ≥0, 0 < v ∧ (v : ℝ) < δ ∧ pt (a.η v) ∈ s.physicalRay) :
+    ∀ᵐ c ∂chordal k w, ∀ ε : ℝ, 0 < ε →
+      ∃ t ∈ Ioo (0 : ℝ) (min 1 ε), c.run t ∈ s.physicalRay :=
+  n6_2_of_core k w s hk hw CurveRepMeasurable.measurable_rep hcore
 
 end IGBlueprint.Lib.N6_2Parts
