@@ -37,7 +37,7 @@ namespace IGBlueprint.External.AlbertsKozdronLawler
 
 open IGBlueprint
 
-/-- **Alberts–Kozdron–Lawler, Proposition 5.3**, arXiv 1207.3721, p. 13, at `κ = 2`. "There exists
+/-- **Alberts–Kozdron–Lawler, Proposition 5.3**, arXiv 1207.3721v1, p. 13, at `κ = 2`. "There exists
 `0 < c₁ < c₂ < ∞` such that if `z = x + iy ∈ H∗` with `y ≤ 1` and `ε ≤ 1/2`, then
 `c₁ S(z)^{4a−1} ε^{2−d} ≤ P{Υ̃_∞(z) ≤ ε Υ̃_0(z)} ≤ c₂ S(z)^{4a−1} ε^{2−d}`, where `S(z) = y/|z|`."
 * Here `a = 2/κ` (p. 2) and `d = 1 + κ/8` (p. 1), so at `κ = 2`, `4a − 1 = 3` and `2 − d = 3/4`.
