@@ -1,4 +1,5 @@
 import IGBlueprint.Gauges
+import IGBlueprint.Lib.N25_2Two
 
 set_option autoImplicit false
 noncomputable section
@@ -21,7 +22,8 @@ theorem n25_2 (g : Gauge) (hg : g.plane) :
       Tendsto R atTop atTop → (∃ C, ∀ n, ∀ w ∈ points (U n), |m n w| ≤ C) →
         Tendsto (fun n => tv (g.properLaw (U n) (m n) (ballWin z r))
           (g.planeLaw (ballWin z r))) atTop (𝓝 0) := by
-  sorry
+  exact ⟨fun U V m hU hm hVU => Lib.N25_2.clause_one hg hU hm hVU,
+    fun z r hr U m R hU hR hC => Lib.N25_2.clause_two hg z r hr U m R hU hR hC⟩
 
 variable {Ω : Type} [MeasurableSpace Ω]
 

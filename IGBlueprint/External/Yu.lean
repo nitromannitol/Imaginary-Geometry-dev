@@ -1,4 +1,5 @@
 import IGBlueprint.Derivatives
+import IGBlueprint.Lib.YuWays
 
 /-!
 # External results: Yu, *Time-reversal of multiple-force-point chordal SLE_κ(ρ)*
@@ -43,6 +44,7 @@ open scoped ENNReal
 namespace IGBlueprint.External.Yu
 
 open IGBlueprint
+open IGBlueprint.Lib.YuWays
 
 /-- **Yu, Theorem B, case `κ ∈ (0, 4]`**, arXiv 2211.04581v2, p. 2 (Zhan's one-sided reversal).
 "Let `ℓ ≥ 0`. Fix `ρ^{0,R}, …, ρ^{ℓ,R} ∈ ℝ` such that … `min_{0≤j≤ℓ} Σ_{i=0}^{j} ρ^{i,R} > −2` if
@@ -97,37 +99,6 @@ Correspondence of objects with the package:
   are σ-finite weighted measures on pairs `(η₁, η₂)`. "The three laws agree" is stated as equality
   on every measurable rectangle `A × B` (`η₁ ∈ A`, `η₂ ∈ B`), in the style of `Given`.
 -/
-
-/-- Yu's one-sided factor `∏_{i ≥ 1} D(x^{i,q}) ^ α^{i,q}`, for a reading `D` of `|x ψ'(x)|`.
-A pair at position `0` (`i = 0`, `α^{0,q} = 0`) contributes `1`. -/
-def yuFactor (l : Marks) (α : ℝ → ℝ) (D : ℝ → ℝ) : ℝ :=
-  ∏ i : Fin l.length, if (l.get i).1 = 0 then 1 else D (l.get i).1 ^ α (l.get i).1
-
-/-- `ρ̃ = (ρ + 2 + ρ^L ; −ρ − 2 + ρ^R)`: the shift goes to the marks `0^∓`. -/
-def tildeWord (w : Word) (ρ : ℝ) : Word := ⟨(0, ρ + 2) :: w.left, (0, -ρ - 2) :: w.right⟩
-
-/-- First bullet: `η₁ ∼ SLẼ_κ(ρ; α)`, then `η₂ ∼ SLẼ_κ(ρ; ρ̃^R; 0; α^R)` in the right part of
-`H \ η₁` with force points `(0^-; x^R)`. Value on `A × B`. -/
-def firstWay (k ρ : ℝ) (w : Word) (αL αR : ℝ → ℝ) (A B : Set Curve) : ℝ≥0∞ :=
-  ∫⁻ c in A, ENNReal.ofReal (yuFactor w.left αL (sideD c) * yuFactor w.right αR (sideD c)) *
-    ∫⁻ y in B, ENNReal.ofReal (yuFactor w.right αR (withinHolderD c y))
-      ∂(holderDraw k (tildeWord w ρ) .right ρ c) ∂(chordal k w)
-
-/-- Second bullet: `η₂ ∼ SLẼ_κ(ρ̃; α)`, then `η₁ ∼ SLẼ_κ(ρ^L; ρ; α^L; 0)` in the left part of
-`H \ η₂` with force points `(x^L; 0^+)`. Value on `A × B` (`η₁ ∈ A`, `η₂ ∈ B`). -/
-def secondWay (k ρ : ℝ) (w : Word) (αL αR : ℝ → ℝ) (A B : Set Curve) : ℝ≥0∞ :=
-  ∫⁻ y in B, ENNReal.ofReal (yuFactor (tildeWord w ρ).left αL (sideD y) *
-      yuFactor (tildeWord w ρ).right αR (sideD y)) *
-    ∫⁻ c in A, ENNReal.ofReal (yuFactor w.left αL (withinHolderD y c))
-      ∂(holderDraw k w .left ρ y) ∂(chordal k (tildeWord w ρ))
-
-/-- Third bullet: `η₁ ∼ SLE_κ(ρ)`, then `η₂ ∼ SLE_κ(ρ; ρ̃^R)` in the right part of `H \ η₁` with
-force points `(0^-; x^R)`, the pair weighted by
-`∏_{i ≥ 1} |x^{i,L} (ψ^{i,L}_{η₁})'(x^{i,L})|^{α^{i,L}} · ∏_{i ≥ 1} |x^{i,R} (ψ^{i,R}_{η₂})'(x^{i,R})|^{α^{i,R}}`.
-Value on `A × B`. -/
-def thirdWay (k ρ : ℝ) (w : Word) (αL αR : ℝ → ℝ) (A B : Set Curve) : ℝ≥0∞ :=
-  ∫⁻ c in A, ∫⁻ y in B, ENNReal.ofReal (yuFactor w.left αL (sideD c) * yuFactor w.right αR (sideD y))
-    ∂(holderDraw k (tildeWord w ρ) .right ρ c) ∂(chordal k w)
 
 /-- **Yu, Proposition 2.1**, arXiv 2211.04581v2, p. 6 (setting: Section 2.1, pp. 4-6; (1.1), p. 1;
 Definition 1.1, p. 2). "Let `κ ∈ (0, 4)`. Fix `x^{k,L} < … < x^{1,L} < x^{0,L} = 0^- < x^{0,R} = 0^+
