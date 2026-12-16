@@ -3,7 +3,7 @@ import IGBlueprint.Boundary
 /-!
 # External results: Wang–Wu, *Level lines of Gaussian free field I: zero-boundary GFF*
 
-Source: M. Wang, H. Wu, arXiv 1412.3839 (the version in the reference folder; the file is dated
+Source: M. Wang, H. Wu, arXiv 1412.3839v3 (the reference copy is dated
 October 16, 2018). Proposition 2.4.5, p. 21, and Theorem 1.1.6, p. 3 (printed page = PDF page).
 
 **Not restated (Leo proves them).** Theorems 1.1.1–1.1.3 (p. 2–3) are the case `κ = 4` of Leo's
@@ -54,7 +54,7 @@ namespace IGBlueprint.External.WangWuLevel
 
 open IGBlueprint
 
-/-- **Wang–Wu, Proposition 2.4.5**, arXiv 1412.3839, p. 21. "Suppose that `h` is a GFF on `ℍ` whose
+/-- **Wang–Wu, Proposition 2.4.5**, arXiv 1412.3839v3, p. 21. "Suppose that `h` is a GFF on `ℍ` whose
 boundary data is as depicted in Figure 2.4.1(a) [`−a` on `ℝ₋`, `b` on `ℝ₊`, p. 19]. Fix heights
 `u₁ < u₂` and assume that `−λ − b < u₁ < u₂ < λ + a`. For `i = 1, 2`, let `γ_{uᵢ}` be the level
 line of `h` with height `uᵢ` starting from `0`. Then almost surely `γ_{u₁}` lies to the right of
@@ -83,7 +83,7 @@ theorem two_level_lines {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsPro
       .left ((u₂ - u₁) / lam 4 - 2)) := by
   sorry
 
-/-- **Wang–Wu, Theorem 1.1.6**, arXiv 1412.3839, p. 3. "Suppose that `h` is a GFF on `ℍ` whose
+/-- **Wang–Wu, Theorem 1.1.6**, arXiv 1412.3839v3, p. 3. "Suppose that `h` is a GFF on `ℍ` whose
 boundary value is piecewise constant. Let `γ` be the level line of `h` starting from `0` targeted
 at `∞`; and `γ'` be the level line of `−h` staring from `∞` targeted at `0`. Then, on the event that
 the two paths do not hit the continuation thresholds before they reach the target points, the two
