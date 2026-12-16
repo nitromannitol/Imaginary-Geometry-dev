@@ -77,7 +77,7 @@ theorem eta_ne_of_exposed {a : Stage} (hg : a.generated) (hW : Continuous a.W) (
     {x : ℝ} {u : ℝ≥0} (hu : (u : ℝ≥0∞) < a.life) (hx : a.toDrive.exposed x u) :
     a.η u ≠ (x : ℂ) := by
   intro he
-  obtain ⟨sol, hsol⟩ := hx
+  obtain ⟨fsol, hsol⟩ := hx
   have htip := InteractingSLE.IsGeneratingTrace.tendsto_fwdMapInv_tip hg.1 hW.continuousOn hW0 hu
   rw [he] at htip
   have hU : Continuous a.toDrive.realDriver := hW.comp continuous_real_toNNReal
