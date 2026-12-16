@@ -1,4 +1,5 @@
 import IGBlueprint.S25Bank
+import IGBlueprint.Lib.N26_2Z
 
 set_option autoImplicit false
 noncomputable section
@@ -51,7 +52,14 @@ theorem n26_2 :
       ∀ a ∈ Ioo (-r) r,
         (∀ x ∈ Ioo (-r) r, x ≠ a → Tendsto f (𝓝[H] (x : ℂ)) (𝓝 0)) →
           Tendsto f (𝓝[H] (a : ℂ)) (𝓝 0) ∧ oddAcross r f := by
-  sorry
+  exact ⟨fun G _ U P h M K m hU hm hP hC hK => by
+      filter_upwards [IGBlueprint.Lib.N26_2.E1 G hU hm hP hC hK,
+        IGBlueprint.Lib.N26_2.E2a G hU hm hP hC hK,
+        IGBlueprint.Lib.N26_2.E2b G hU hm hP hC hK] with x h1 h2 h3
+      exact ⟨IGBlueprint.Lib.N26_2.localClause h1,
+        fun hb hmb => IGBlueprint.Lib.N26_2.wholeClause U.isOpen (h2 hb hmb),
+        fun hW hmb => IGBlueprint.Lib.N26_2.diskClause (h3 hW hmb)⟩,
+    IGBlueprint.Lib.N26_2.removable_access⟩
 
 def weakZero (r : ℝ) (f : ℂ → ℝ) :=
   ∀ ψ : ℝ → ℝ, smoothReal ψ → HasCompactSupport ψ → tsupport ψ ⊆ Ioo (-r) r →
