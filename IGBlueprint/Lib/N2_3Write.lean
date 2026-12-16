@@ -27,7 +27,7 @@ open scoped Classical
 
 namespace IGBlueprint.Lib.N2_3
 
-open IGBlueprint IGBlueprint.Lib.N37_3
+open IGBlueprint IGBlueprint.Lib.N2_3R
 open SupercriticalConformalCovariance (IsConformalBijection confPushTest)
 
 section Write
@@ -278,7 +278,7 @@ theorem exists_patch_write : ∃ Ψ : Par × HField → Patch, Measurable Ψ ∧
         _ ≤ _ := MeasurableSpace.comap_mono le_sup_right
   have hg := measurable_pcode_wPatch.mono hle le_rfl
   have := standardBorelSpace_pcode
-  haveI : Nonempty PCode := ⟨(fun _ => false, fun _ => 0)⟩
+  haveI : Nonempty PCode := ⟨(fun _ => default, fun _ => 0)⟩
   obtain ⟨t, ht, hgt⟩ := hg.exists_eq_measurable_comp
   refine ⟨pdec ∘ t, measurable_pdec.comp ht, fun x hx h => ?_⟩
   have e := congrFun hgt (⟨x, hx⟩, h)
