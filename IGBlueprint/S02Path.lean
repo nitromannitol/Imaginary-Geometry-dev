@@ -1,6 +1,8 @@
+import IGBlueprint.Lib.N2_6Close
 import IGBlueprint.Lib.N2_8Transfer
 import IGBlueprint.Lib.N2_5NoDefect
 import IGBlueprint.Lib.N2_1
+import IGBlueprint.Lib.N2_7Run
 import IGBlueprint.Lib.N2_9G
 import IGBlueprint.Chordal
 
@@ -64,7 +66,7 @@ theorem n2_6 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.ready)
     (x : ℝ) (hx : IsGreatest (w.sites .right) x) :
     ∀ᵐ a ∂stageLaw q w, x = 0 ∨ (∃ t, a.toDrive.swallows x t) ∨
       (a.life < ⊤ ∧ a.toDrive.exposed x a.life.toNNReal) := by
-  sorry
+  exact Lib.N2_6.n2_6_full q w hq hw hr hl x hx
 
 def lastSwallowed (a : Drive) (w : Word) (s : Side) (x : ℝ) (t : ℝ≥0) : Prop :=
   x ∈ w.sites s ∧ a.swallows x t ∧
@@ -74,7 +76,8 @@ def lastSwallowed (a : Drive) (w : Word) (s : Side) (x : ℝ) (t : ℝ≥0) : Pr
 theorem n2_7 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.ordered) :
     ∀ᵐ a ∂stageLaw q w, ∀ (x t), lastSwallowed a.toDrive w .right x t →
       w.nearerLegal .right x → w.cum .right x < avoid q := by
-  sorry
+  exact Lib.N2_7.n2_7_of_core q w hq hw
+    (Lib.N2_7Life.core_of_runs hq hw (Lib.N2_7Run.core_runs hq hw))
 
 def NewRecord (a : Stage) (s : Side) (t : ℝ≥0) : Prop :=
   (a.η t).im = 0 ∧ (a.η t).re ∈ s.ray ∧

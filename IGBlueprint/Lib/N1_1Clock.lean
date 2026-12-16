@@ -1,4 +1,4 @@
-import Mathlib
+import IGBlueprint.Lib.MathlibAll
 
 /-!
 # Node 1.1, steps 4-5: the two clocks
