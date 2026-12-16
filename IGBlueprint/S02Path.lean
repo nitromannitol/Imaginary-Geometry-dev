@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N2_8Transfer
 import IGBlueprint.Lib.N2_5NoDefect
 import IGBlueprint.Lib.N2_1
+import IGBlueprint.Lib.N2_7Run
 import IGBlueprint.Chordal
 
 set_option autoImplicit false
@@ -73,7 +74,8 @@ def lastSwallowed (a : Drive) (w : Word) (s : Side) (x : ℝ) (t : ℝ≥0) : Pr
 theorem n2_7 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.ordered) :
     ∀ᵐ a ∂stageLaw q w, ∀ (x t), lastSwallowed a.toDrive w .right x t →
       w.nearerLegal .right x → w.cum .right x < avoid q := by
-  sorry
+  exact Lib.N2_7.n2_7_of_core q w hq hw
+    (Lib.N2_7Life.core_of_runs hq hw (Lib.N2_7Run.core_runs hq hw))
 
 def NewRecord (a : Stage) (s : Side) (t : ℝ≥0) : Prop :=
   (a.η t).im = 0 ∧ (a.η t).re ∈ s.ray ∧
