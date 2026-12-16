@@ -1,5 +1,7 @@
+import IGBlueprint.Lib.N2_8Transfer
 import IGBlueprint.Lib.N2_5NoDefect
 import IGBlueprint.Lib.N2_1
+import IGBlueprint.Lib.N2_9G
 import IGBlueprint.Chordal
 
 set_option autoImplicit false
@@ -87,7 +89,7 @@ def SimpleStage (a : Stage) : Prop :=
 /-- 2.8. Include threshold landings in the swallowing assertion. -/
 theorem n2_8 (k : ℝ) (w : Word) (hk : ordinary k) (hw : w.ready) :
     ∀ᵐ a ∂stageLaw k w, SimpleStage a := by
-  sorry
+  exact Lib.N2_8Four.n2_8_of_transfer k w hk hw (Lib.N2_8Transfer.simpleTransfer hk hw)
 
 /-- 2.9. Erratum to the partial-prefix reading of (2.2). The threshold is
 strictly later than this swallowing, even though the first increment is −3. -/
@@ -96,6 +98,8 @@ theorem n2_9 :
       Positive (stageLaw 6 ⟨[],[(1,-3),(1+ε,3)]⟩)
         {a | ∃ t : ℝ≥0, (t : ℝ≥0∞) < a.life ∧ a.toDrive.swallows 1 t ∧
           a.toDrive.swallows (1+ε) t ∧ ∀ u, u ≤ t → r < ‖a.η u - 1‖} := by
-  sorry
+  obtain ⟨h1, h2, h3, h4, h5⟩ := Lib.N2_9.wP_hyps
+  exact Lib.N2_9.n2_9_of ((n2_4 6 0 1 (by norm_num) one_pos).2.1 Lib.N2_9.zero_lt_avoid)
+    (n2_5 6 Lib.N2_9.wP .right 1 (by norm_num) h1 h2 h3 h4 h5)
 
 end IGBlueprint
