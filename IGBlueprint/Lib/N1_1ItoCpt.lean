@@ -53,7 +53,7 @@ theorem ito_bounds_of_compactSupport {F : E → ℝ} (hF : ContDiff ℝ 3 F)
 
 /-- **A smooth cutoff**: compactly supported, equal to `1` on the closed ball of radius `K`. -/
 theorem exists_cutoff [FiniteDimensional ℝ E] (K : ℝ) :
-    ∃ ψ : E → ℝ, ContDiff ℝ ⊤ ψ ∧ HasCompactSupport ψ ∧
+    ∃ ψ : E → ℝ, ContDiff ℝ 3 ψ ∧ HasCompactSupport ψ ∧
       ∀ x ∈ Metric.closedBall (0 : E) K, ψ x = 1 := by
   let f : ContDiffBump (0 : E) := ⟨|K| + 1, |K| + 2, by positivity, by linarith⟩
   refine ⟨f, f.contDiff, f.hasCompactSupport, fun x hx => f.one_of_mem_closedBall ?_⟩
