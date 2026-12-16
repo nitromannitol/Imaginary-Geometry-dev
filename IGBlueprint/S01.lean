@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N1_2Tail
 import IGBlueprint.Chordal
 
 set_option autoImplicit false
@@ -91,7 +92,9 @@ theorem n1_2 (s : Side) :
     (∀ x : ℝ, 0 ≤ x → ∃ ν, IsStageLaw 0 (.one s (s.sign*x) 0) ν ∧
       HasLawOn ν Stage.path geodesic ∧ (∀ᵐ a ∂ν, ∀ t, a.W t = 0)) ∧
     ¬ ∃ q ρ, 0 < q ∧ OneForceConclusion s (fun _ => geodesic) q ρ := by
-  sorry
+  exact ⟨IGBlueprint.Lib.N1_2.clause1_of_chart s IGBlueprint.Lib.N1_2.chart_at,
+    IGBlueprint.Lib.N1_2.clause2 s, IGBlueprint.Lib.N1_2.clause3 s,
+    IGBlueprint.Lib.N1_2.clause4 s⟩
 
 def TargetConclusion (μ : Measure Curve) (q : ℝ) : Prop :=
   0 ≤ q ∧ ∃ ν, IsStageLaw q .bare ν ∧ HasLawOn ν Stage.path μ ∧
