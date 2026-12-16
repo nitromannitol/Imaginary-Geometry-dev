@@ -1,5 +1,6 @@
 import IGBlueprint.S21Entrance
 import Mathlib.Topology.EMetricSpace.BoundedVariation
+import IGBlueprint.Lib.ArcSeparated
 
 set_option autoImplicit false
 noncomputable section
@@ -35,6 +36,7 @@ theorem n34_1 (I : Set ℝ) (w v : ℝ → ℝ) (hI : OrdConnected I)
     (hl : ∀ u ∈ I, ∀ e : Side, w u - v u = e.select 0 fullTurn →
       ∃ N ∈ 𝓝 u, ∀ s ∈ T ∩ N, ∀ t ∈ T ∩ N, s < t → backwardArc w v s t e) :
     LocallyBoundedVariationOn v I := by
-  sorry
+  exact Lib.n34_1_of_flow I w v hI hs T hd hc hl
+    (fun s t hst hw e h => Lib.backwardArc_flow w v s t hst hw e h)
 
 end IGBlueprint
