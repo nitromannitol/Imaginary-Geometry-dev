@@ -7,7 +7,7 @@ import InteractingSLE.Foundations.SLE.SpaceFilling.SwallowReal
 /-!
 # Node 2.8: simplicity and records on a stage
 
-Deterministic core (`simpleStage_of`): a generated stage with continuous driver started at `0`
+Deterministic core (`simpleStage_of`): a stage whose trace generates its chain, with continuous driver started at `0`
 whose trace is injective up to and including the lifetime is a `SimpleStage`.
 
 * Real visits: a positive real visit at `T` is at least every earlier real contact
@@ -141,14 +141,14 @@ def SimpleStage (a : Stage) : Prop :=
 
 section Core
 
-variable {a : Stage} (hg : a.generated) (hc : Continuous a.W) (h0 : a.W 0 = 0)
+variable {a : Stage} (hg : IsGeneratingTrace a.W a.life a.η) (hc : Continuous a.W) (h0 : a.W 0 = 0)
   (hi : InjOn a.η {s : ℝ≥0 | (s : ℝ≥0∞) ≤ a.life})
 
 include hg hc h0 hi
 
 theorem record_right {t : ℝ≥0} (ht : 0 < t) (htl : (t : ℝ≥0∞) ≤ a.life) {X : ℝ} (hX : 0 < X)
     (hvis : a.η t = X) : NewRecord a .right t := by
-  have hlt := re_lt_of_visit hg.1 hc h0 hi ht htl hX hvis
+  have hlt := re_lt_of_visit hg hc h0 hi ht htl hX hvis
   refine ⟨by rw [hvis, Complex.ofReal_im], ?_, fun u hu hu0 => ?_⟩
   · show 0 < (1 : ℝ) * (a.η t).re
     rw [hvis, Complex.ofReal_re, one_mul]
@@ -161,7 +161,7 @@ theorem record_left {t : ℝ≥0} (ht : 0 < t) (htl : (t : ℝ≥0∞) ≤ a.lif
     (hvis : a.η t = ((-X : ℝ) : ℂ)) : NewRecord a .left t := by
   have hvis' : LP.reflectC (a.η t) = X := by
     rw [hvis, reflectC_ofReal, neg_neg]
-  have hlt := re_lt_of_visit (LP.isGeneratingTrace_reflect hg.1) hc.neg (by simp [h0])
+  have hlt := re_lt_of_visit (LP.isGeneratingTrace_reflect hg) hc.neg (by simp [h0])
     (injOn_reflect hi) ht htl hX hvis'
   refine ⟨by rw [hvis, Complex.ofReal_im], ?_, fun u hu hu0 => ?_⟩
   · show 0 < (-1 : ℝ) * (a.η t).re
@@ -180,7 +180,7 @@ theorem exists_record {t : ℝ≥0} (ht : 0 < t) (htl : (t : ℝ≥0∞) ≤ a.l
   have hne : (a.η t).re ≠ 0 := by
     intro hre
     have h1 : a.η t = a.η 0 := by
-      rw [hg.1.1, hreal, hre, Complex.ofReal_zero]
+      rw [hg.1, hreal, hre, Complex.ofReal_zero]
     have h2 := hi htl (show ((0 : ℝ≥0) : ℝ≥0∞) ≤ a.life by
       rw [ENNReal.coe_zero]; exact zero_le) h1
     exact ht.ne' h2
@@ -198,7 +198,7 @@ theorem swallow_record {s : Side} {x : ℝ} (hx : x ∈ s.ray) {t : ℝ≥0}
   cases s with
   | right =>
     have hx0 : 0 < x := by simpa [Side.ray, Side.sign] using hx
-    obtain ⟨b, hb, he⟩ := visit_of_swallow hg.1 hc h0 hx0 htl hR
+    obtain ⟨b, hb, he⟩ := visit_of_swallow hg hc h0 hx0 htl hR
     refine ⟨record_right hg hc h0 hi ht htl (hx0.trans_le hb) he, ?_⟩
     rw [he, Complex.ofReal_re, abs_of_pos hx0, abs_of_pos (hx0.trans_le hb)]
     exact hb
@@ -207,7 +207,7 @@ theorem swallow_record {s : Side} {x : ℝ} (hx : x ∈ s.ray) {t : ℝ≥0}
       have h1 : 0 < (-1 : ℝ) * x := hx
       linarith
     have hR' := realSwallowAt_neg hR
-    obtain ⟨b, hb, he⟩ := visit_of_swallow (LP.isGeneratingTrace_reflect hg.1) hc.neg
+    obtain ⟨b, hb, he⟩ := visit_of_swallow (LP.isGeneratingTrace_reflect hg) hc.neg
       (by simp [h0]) (neg_pos.2 hx0) htl hR'
     have hη : a.η t = ((-b : ℝ) : ℂ) := by
       have h1 := congrArg LP.reflectC he
@@ -234,7 +234,7 @@ theorem ae_simpleStage_of_inj {k : ℝ} {w : Word} {e : Experiment} {X : e.space
     ∀ᵐ ω ∂e.law, SimpleStage (X ω) := by
   obtain ⟨-, ⟨F, B, -, hE⟩, hae⟩ := hR
   filter_upwards [hae, hinj, hE.2.2.2.2] with ω hω hi hp
-  exact simpleStage_of hω.2 hω.1.1 hp.1 hi
+  exact simpleStage_of hω.2.1 hω.1.1 hp.1 hi
 
 /-- Injectivity up to the lifetime on a run, `0 < k < 4` (Aux. lemma 25 of Leo's library). -/
 theorem ae_inj_of_runs {k : ℝ} {w : Word} (hk : 0 < k) (hk4 : k < 4) (hw : w.ordered)
