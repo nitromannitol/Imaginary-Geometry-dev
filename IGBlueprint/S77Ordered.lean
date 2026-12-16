@@ -102,7 +102,7 @@ def PlaneRay.capTime (e : PlaneRay) (A : Curve) (s : ℝ) :=
   A.firstTime {pt (e.η s)}
 
 def coordinateRay (A : Curve) : PlaneRay :=
-  Classical.epsilon fun e : PlaneRay => e.generated ∧ e.path = A
+  Classical.epsilon fun e : PlaneRay => e.generated ∧ Tendsto e.η atTop (Bornology.cobounded ℂ) ∧ e.path = A
 
 def singleTip (A : Curve) (s : ℝ) :=
   let η := coordinateRay A
