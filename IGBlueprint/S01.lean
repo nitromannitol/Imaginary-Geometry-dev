@@ -1,4 +1,6 @@
+import IGBlueprint.Lib.N1_2Tail
 import IGBlueprint.Chordal
+import IGBlueprint.Lib.SectorSeparation
 
 set_option autoImplicit false
 noncomputable section
@@ -20,7 +22,11 @@ theorem n1_4 (F U : Region) (h : IsContinuum F) (g : IsComp Fᶜ U) :
         (accesses f p).encard ≤ (componentsOf (F \ {p})).encard) ∧
       (∀ p q, p ≠ q → ¬ Interlaced (accesses f p) (accesses f q)) ∧
       {p | 3 ≤ (accesses f p).encard}.Countable := by
-  sorry
+  refine ⟨Lib.SphereRiemann.exists_extended h.1 h.2.1 h.2.2.1 h.2.2.2 g, fun f hf => ?_⟩
+  have h3 : ∀ p q, p ≠ q → ¬ Interlaced (accesses f p) (accesses f q) :=
+    fun p q hpq => Lib.SectorSeparation.not_interlaced hf p q hpq
+  exact ⟨fun p _ hfin => Lib.SectorSeparation.accesses_le h.1.isClosed g hf p hfin, h3,
+    Lib.N1_4.countable_three_of_not_interlaced f h3⟩
 
 def rayExtreme (c : Curve) (x : ℝ) : ℝ :=
   sSup (insert x (c.realTrace ∩ Ici 0))
@@ -91,7 +97,9 @@ theorem n1_2 (s : Side) :
     (∀ x : ℝ, 0 ≤ x → ∃ ν, IsStageLaw 0 (.one s (s.sign*x) 0) ν ∧
       HasLawOn ν Stage.path geodesic ∧ (∀ᵐ a ∂ν, ∀ t, a.W t = 0)) ∧
     ¬ ∃ q ρ, 0 < q ∧ OneForceConclusion s (fun _ => geodesic) q ρ := by
-  sorry
+  exact ⟨IGBlueprint.Lib.N1_2.clause1_of_chart s IGBlueprint.Lib.N1_2.chart_at,
+    IGBlueprint.Lib.N1_2.clause2 s, IGBlueprint.Lib.N1_2.clause3 s,
+    IGBlueprint.Lib.N1_2.clause4 s⟩
 
 def TargetConclusion (μ : Measure Curve) (q : ℝ) : Prop :=
   0 ≤ q ∧ ∃ ν, IsStageLaw q .bare ν ∧ HasLawOn ν Stage.path μ ∧

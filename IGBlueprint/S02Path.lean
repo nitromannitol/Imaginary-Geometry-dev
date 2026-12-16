@@ -1,3 +1,5 @@
+import IGBlueprint.Lib.N2_5NoDefect
+import IGBlueprint.Lib.N2_1
 import IGBlueprint.Chordal
 
 set_option autoImplicit false
@@ -21,7 +23,13 @@ theorem n2_1 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.ordered) :
     ∀ (e : Experiment) (X : e.space → Drive) F B, Evolves q w e.law F X B →
       AEMeasurable (fun ω => (X ω).killed w) e.law ∧
       (∀ᵐ ω ∂e.law, (X ω).reciprocal w ∧ (X ω).transports w) := by
-  sorry
+  refine ⟨?_, fun e X F B hE =>
+    ⟨Lib.N2_1.aemeasurable_killed hq hE, Lib.N2_1.ae_reciprocal_transports hE⟩⟩
+  obtain ⟨Ω, mΩ, P, X, -, ⟨F, B, hE⟩, -, -⟩ := Lib.StageLaw.exists_frozen_drive hq hw
+  refine ⟨P.map (fun ω => (X ω).killed w),
+    ⟨⟨Ω, mΩ, P⟩, X, F, B, hE, Lib.N2_1.aemeasurable_killed hq hE, rfl⟩, ?_⟩
+  rintro ν ⟨e, Y, G, C, hG, -, rfl⟩
+  exact Lib.N2_1.law_eq hq hw hG hE
 
 def landing (s : Side) (i : ℕ) (a : Stage) : ℝ :=
   (a.η (sInf {t | a.toDrive.contact s i t})).re
@@ -45,7 +53,7 @@ theorem n2_5 (q : ℝ) (w : Word) (s : Side) (x : ℝ) (hq : 0 < q) (hw : w.orde
     (hx : x ∈ w.sites s) (hsep : x ∈ s.ray) (hprev : w.nearerLegal s x)
     (hn : crit q < w.cum s |x|) :
     ∀ᵐ a ∂stageLaw q w, ∀ t, a.toDrive.swallows x t → a.η t ≠ (x : ℂ) := by
-  sorry
+  exact Lib.N2_5.n2_5_of_noDefect Lib.N2_5.seedNoDefect q w s x hq hw hx hsep hprev hn
 
 /-- 2.6. The positive-time assertion concerns a separated extreme.
 An incident extreme is already at the driver at time zero. -/
