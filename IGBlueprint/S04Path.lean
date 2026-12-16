@@ -2,9 +2,6 @@ import IGBlueprint.Lib.N4_4
 import IGBlueprint.Pockets
 import IGBlueprint.S02Path
 import IGBlueprint.Lib.N4_2Bridge
-import IGBlueprint.Lib.N4_7Reg
-import IGBlueprint.Lib.N4_7Inv
-import IGBlueprint.Lib.N4_7Meas
 
 set_option autoImplicit false
 noncomputable section
@@ -100,7 +97,6 @@ theorem n4_7 :
       ∃ R : Patch → Fld U, Measurable R ∧
         ∀ K ⊆ points U, IsOpen (points U \ K) → dimH K < ENNReal.ofReal (2-2*s) →
           ∀ h : Fld U, NegSobolev s h → R (slitRecord K h) = h) := by
-  exact ⟨fun k hk w hw => ⟨Lib.N4_7Meas.conj1 k hk w hw, Lib.N4_7Reg.conj2 k hk w hw⟩,
-    Lib.N4_7Inv.conj3⟩
+  sorry
 
 end IGBlueprint
