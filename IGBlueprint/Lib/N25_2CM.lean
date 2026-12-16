@@ -10,7 +10,7 @@ support in `W`, the laws of `h + f` and `h` on `Fld W` are equivalent (`equivale
 Route: Leo's `LQGMetric.MQ.map_tiltMeasure_cmSigma` (the law of the shifted pairings is the law of
 the pairings under the tilt `exp(⟨h, −Δf/2π⟩ − (f,f)_∇/2) · P`); a tilt by a positive density is
 equivalent to `P`; the cylinder σ-algebra of `Fld W` is the pull-back of the product σ-algebra by
-the pairings, so equivalence of the laws of the pairings is equivalence on `Fld W` (`ac_of_map_ev`).
+the pairings, so `≪` between the laws of the pairings gives `≪` on `Fld W` (`ac_of_map_ev`).
 -/
 
 set_option autoImplicit false
