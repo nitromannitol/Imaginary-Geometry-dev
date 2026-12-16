@@ -1,3 +1,7 @@
+import IGBlueprint.Lib.N2_8Transfer
+import IGBlueprint.Lib.N2_5NoDefect
+import IGBlueprint.Lib.N2_1
+import IGBlueprint.Lib.N2_9G
 import IGBlueprint.Chordal
 
 set_option autoImplicit false
@@ -21,7 +25,13 @@ theorem n2_1 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.ordered) :
     ∀ (e : Experiment) (X : e.space → Drive) F B, Evolves q w e.law F X B →
       AEMeasurable (fun ω => (X ω).killed w) e.law ∧
       (∀ᵐ ω ∂e.law, (X ω).reciprocal w ∧ (X ω).transports w) := by
-  sorry
+  refine ⟨?_, fun e X F B hE =>
+    ⟨Lib.N2_1.aemeasurable_killed hq hE, Lib.N2_1.ae_reciprocal_transports hE⟩⟩
+  obtain ⟨Ω, mΩ, P, X, -, ⟨F, B, hE⟩, -, -⟩ := Lib.StageLaw.exists_frozen_drive hq hw
+  refine ⟨P.map (fun ω => (X ω).killed w),
+    ⟨⟨Ω, mΩ, P⟩, X, F, B, hE, Lib.N2_1.aemeasurable_killed hq hE, rfl⟩, ?_⟩
+  rintro ν ⟨e, Y, G, C, hG, -, rfl⟩
+  exact Lib.N2_1.law_eq hq hw hG hE
 
 def landing (s : Side) (i : ℕ) (a : Stage) : ℝ :=
   (a.η (sInf {t | a.toDrive.contact s i t})).re
@@ -45,7 +55,7 @@ theorem n2_5 (q : ℝ) (w : Word) (s : Side) (x : ℝ) (hq : 0 < q) (hw : w.orde
     (hx : x ∈ w.sites s) (hsep : x ∈ s.ray) (hprev : w.nearerLegal s x)
     (hn : crit q < w.cum s |x|) :
     ∀ᵐ a ∂stageLaw q w, ∀ t, a.toDrive.swallows x t → a.η t ≠ (x : ℂ) := by
-  sorry
+  exact Lib.N2_5.n2_5_of_noDefect Lib.N2_5.seedNoDefect q w s x hq hw hx hsep hprev hn
 
 /-- 2.6. The positive-time assertion concerns a separated extreme.
 An incident extreme is already at the driver at time zero. -/
@@ -79,7 +89,7 @@ def SimpleStage (a : Stage) : Prop :=
 /-- 2.8. Include threshold landings in the swallowing assertion. -/
 theorem n2_8 (k : ℝ) (w : Word) (hk : ordinary k) (hw : w.ready) :
     ∀ᵐ a ∂stageLaw k w, SimpleStage a := by
-  sorry
+  exact Lib.N2_8Four.n2_8_of_transfer k w hk hw (Lib.N2_8Transfer.simpleTransfer hk hw)
 
 /-- 2.9. Erratum to the partial-prefix reading of (2.2). The threshold is
 strictly later than this swallowing, even though the first increment is −3. -/
@@ -88,6 +98,8 @@ theorem n2_9 :
       Positive (stageLaw 6 ⟨[],[(1,-3),(1+ε,3)]⟩)
         {a | ∃ t : ℝ≥0, (t : ℝ≥0∞) < a.life ∧ a.toDrive.swallows 1 t ∧
           a.toDrive.swallows (1+ε) t ∧ ∀ u, u ≤ t → r < ‖a.η u - 1‖} := by
-  sorry
+  obtain ⟨h1, h2, h3, h4, h5⟩ := Lib.N2_9.wP_hyps
+  exact Lib.N2_9.n2_9_of ((n2_4 6 0 1 (by norm_num) one_pos).2.1 Lib.N2_9.zero_lt_avoid)
+    (n2_5 6 Lib.N2_9.wP .right 1 (by norm_num) h1 h2 h3 h4 h5)
 
 end IGBlueprint
