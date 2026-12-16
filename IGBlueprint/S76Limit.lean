@@ -1,4 +1,5 @@
 import IGBlueprint.S76Welding
+import IGBlueprint.Lib.N76_11
 
 set_option autoImplicit false
 noncomputable section
@@ -169,6 +170,6 @@ theorem n76_11 (d : ℝ) (hd : d ∈ Ioo 0 (1/3)) :
     Tendsto (fun u => (v u).arg/u) (𝓝[>] 0) (𝓝 (4*b-2)) ∧
     ∀ᶠ u in 𝓝[>] (0 : ℝ), StrictMonoOn (fun x : ℝ => ‖movedSlit u x‖) (Icc d 1) ∧
       ‖v u‖ < 1/2 ∧ w u ≠ cis (v u).arg := by
-  sorry
+  exact Lib.N76.main d hd
 
 end IGBlueprint
