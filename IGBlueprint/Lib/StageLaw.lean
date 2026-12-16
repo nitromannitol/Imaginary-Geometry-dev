@@ -4,14 +4,17 @@ import InteractingSLE.Spec.Sec2.CriticalLifetime
 import InteractingSLE.Spec.Sec2.AssemblyCode
 import InteractingSLE.Spec.Sec2.AssemblyUnique
 import InteractingSLE.Spec.Ito.FiltrationBasic
+import InteractingSLE.Frozen.Spec.IsIntegratedSLEEvolution_ae_exists_isGeneratingTrace
+import InteractingSLE.Spec.Supplement.LPTrace
 
 /-!
 # Toward the existence of a stage law
 
 From an integrated driving evolution (Leo's `exists_isIntegratedSLEEvolution`, Theorem 2.2) we build
 a measurable random `Drive` whose paths are continuous for every sample and frozen after the lifetime,
-and which still `Evolves`. The remaining input, a measurable generating trace of that drive, is the
-hypothesis `TraceStep`; from it the stage law exists.
+and which still `Evolves`. A measurable generating trace of that drive (`TraceStep`) is read off the
+driver by Leo's Borel reconstruction `LP.drivingTrace`, and identified with the trace of IG I,
+Theorem 1.3; from it the stage law exists.
 -/
 
 set_option autoImplicit false
@@ -543,5 +546,154 @@ theorem isProbabilityMeasure_chordal_of_stageLaw {k : ℝ} {w : Word}
 theorem isProbabilityMeasure_chordal_of_traceStep {k : ℝ} {w : Word} (hk : 0 < k)
     (hw : w.ordered) (h : TraceStep k w) : IsProbabilityMeasure (chordal k w) :=
   isProbabilityMeasure_chordal_of_stageLaw (isProbabilityMeasure_stageLaw_of_traceStep hk hw h)
+
+/-! ### The generating-trace step -/
+
+/-- Continuous regularization of a complex path, through its real and imaginary parts. -/
+def creg (f : ℝ≥0 → ℂ) (t : ℝ≥0) : ℂ :=
+  (reg (fun u => (f u).re) t : ℂ) + (reg (fun u => (f u).im) t : ℂ) * Complex.I
+
+theorem continuous_creg (f : ℝ≥0 → ℂ) : Continuous (creg f) :=
+  (Complex.continuous_ofReal.comp (continuous_reg _)).add
+    ((Complex.continuous_ofReal.comp (continuous_reg _)).mul continuous_const)
+
+theorem creg_eq {f : ℝ≥0 → ℂ} (hf : Continuous f) : creg f = f := by
+  have h1 : Continuous fun u => (f u).re := Complex.continuous_re.comp hf
+  have h2 : Continuous fun u => (f u).im := Complex.continuous_im.comp hf
+  funext t
+  simp only [creg, reg_eq h1, reg_eq h2]
+  exact Complex.re_add_im (f t)
+
+theorem measurable_creg {Ω : Type*} [MeasurableSpace Ω] {X : ℝ≥0 → Ω → ℂ}
+    (hX : ∀ s, Measurable (X s)) : Measurable fun ω => creg fun u => X u ω := by
+  refine measurable_pi_iff.2 fun t => ?_
+  have hr := (measurable_pi_apply t).comp
+    (measurable_reg (X := fun u ω => (X u ω).re) fun s => Complex.measurable_re.comp (hX s))
+  have hi := (measurable_pi_apply t).comp
+    (measurable_reg (X := fun u ω => (X u ω).im) fun s => Complex.measurable_im.comp (hX s))
+  exact (Complex.measurable_ofReal.comp hr).add ((Complex.measurable_ofReal.comp hi).mul_const _)
+
+/-- The trace read off the driver of a drive: Leo's Borel reconstruction, regularized. -/
+def ctrace (a : Drive) : ℝ≥0 → ℂ := creg (InteractingSLE.LP.drivingTrace (a.life, a.W)).2
+
+theorem im_fwdMapInv_nonneg (W : ℝ → ℝ) (t : ℝ) (z : ℂ) :
+    0 ≤ (QuantumZipper.fwdMapInv W t z).im := by
+  unfold QuantumZipper.fwdMapInv
+  split_ifs with h
+  · exact le_of_lt (show 0 < (h.choose).im from h.choose_spec.1.1.1)
+  · simp
+
+/-- A generating trace stays in the closed upper half plane up to its lifetime. -/
+theorem im_nonneg_of_isGeneratingTrace {w : ℝ≥0 → ℝ} {T : ℝ≥0∞} {η : ℝ≥0 → ℂ}
+    (hη : InteractingSLE.IsGeneratingTrace w T η) (hw : ContinuousOn w {s | (s : ℝ≥0∞) < T})
+    (hw0 : w 0 = 0) {t : ℝ≥0} (ht : (t : ℝ≥0∞) ≤ T) : 0 ≤ (η t).im := by
+  have hlt : ∀ s : ℝ≥0, (s : ℝ≥0∞) < T → 0 ≤ (η s).im := fun s hs =>
+    ge_of_tendsto ((Complex.continuous_im.tendsto _).comp (hη.tendsto_fwdMapInv_mul_I hw hw0 hs))
+      (Eventually.of_forall fun y => im_fwdMapInv_nonneg _ _ _)
+  rcases ht.lt_or_eq with ht | ht
+  · exact hlt t ht
+  rcases eq_or_ne t 0 with h0 | h0
+  · rw [h0, hη.1]; simp
+  have hpos : 0 < t := pos_iff_ne_zero.2 h0
+  have hlim : Tendsto (fun n => dB n t) atTop (𝓝[{s : ℝ≥0 | (s : ℝ≥0∞) ≤ T}] t) :=
+    tendsto_nhdsWithin_iff.2 ⟨(tendsto_dB hpos).mono_right nhdsWithin_le_nhds,
+      Eventually.of_forall fun n => by
+        show ((dB n t : ℝ≥0) : ℝ≥0∞) ≤ T
+        rw [← ht]; exact ENNReal.coe_le_coe.2 (dB_lt hpos n).le⟩
+  have hc := (Complex.continuous_im.tendsto _).comp
+    ((hη.2.1 t (show (t : ℝ≥0∞) ≤ T from ht.le)).tendsto.comp hlim)
+  refine ge_of_tendsto hc (Eventually.of_forall fun n => ?_)
+  show 0 ≤ (η (dB n t)).im
+  exact hlt _ (by rw [← ht]; exact ENNReal.coe_lt_coe.2 (dB_lt hpos n))
+
+/-- **The trace read off the driver generates the drive**, given a generating trace of Theorem 1.3. -/
+theorem generated_ctrace {a : Drive} {η₀ : ℝ≥0 → ℂ}
+    (hη : InteractingSLE.IsGeneratingTrace a.W a.life η₀) (hw : Continuous a.W) (hw0 : a.W 0 = 0)
+    (hinf : a.life = ⊤ → Tendsto (fun t => ‖η₀ t‖) atTop atTop) :
+    Stage.generated { toDrive := a, η := ctrace a } := by
+  have hdt : (InteractingSLE.LP.drivingTrace (a.life, a.W)).2 =
+      fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal :=
+    congrArg Prod.snd (InteractingSLE.LP.drivingTrace_eq hη hw.continuousOn hw0 fun _ _ => rfl)
+  have hag : ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ a.life → η₀ (min (t : ℝ≥0∞) a.life).toNNReal = η₀ t :=
+    fun t ht => by rw [min_eq_left ht, ENNReal.toNNReal_coe]
+  have hcont : Continuous fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal := by
+    rcases eq_or_ne a.life ⊤ with htop | htop
+    · have e : (fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal) = η₀ :=
+        funext fun t => hag t (by rw [htop]; exact le_top)
+      rw [e]
+      exact continuousOn_univ.1 (hη.2.1.mono fun t _ => show (t : ℝ≥0∞) ≤ a.life by
+        rw [htop]; exact le_top)
+    · obtain ⟨x, hx⟩ : ∃ x : ℝ≥0, (x : ℝ≥0∞) = a.life := ⟨a.life.toNNReal, ENNReal.coe_toNNReal htop⟩
+      have e : (fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal) = fun t => η₀ (min t x) :=
+        funext fun t => by
+          rcases le_total t x with h | h
+          · rw [← hx, min_eq_left (ENNReal.coe_le_coe.2 h), min_eq_left h, ENNReal.toNNReal_coe]
+          · rw [← hx, min_eq_right (ENNReal.coe_le_coe.2 h), min_eq_right h, ENNReal.toNNReal_coe]
+      rw [e]
+      exact hη.2.1.comp_continuous (continuous_id.min continuous_const) fun t =>
+        show ((min t x : ℝ≥0) : ℝ≥0∞) ≤ a.life by
+          rw [← hx]; exact ENNReal.coe_le_coe.2 (min_le_right t x)
+  have hη' : ctrace a = fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal := by
+    unfold ctrace; rw [hdt]; exact creg_eq hcont
+  show InteractingSLE.IsGeneratingTrace a.W a.life (ctrace a) ∧
+    (∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ a.life → 0 ≤ (ctrace a t).im) ∧
+    (∀ t : ℝ≥0, a.life ≤ (t : ℝ≥0∞) → ctrace a t = ctrace a a.life.toNNReal) ∧
+    (a.life = ⊤ → Tendsto (pt ∘ ctrace a) atTop (𝓝 pole))
+  rw [hη']
+  refine ⟨⟨?_, ?_, fun t ht => ?_⟩, fun t ht => ?_, fun t ht => ?_, fun htop => ?_⟩
+  · show η₀ (min ((0 : ℝ≥0) : ℝ≥0∞) a.life).toNNReal = 0
+    rw [hag 0 (by simp), hη.1]
+  · exact hη.2.1.congr fun t ht => hag t ht
+  · have e : (fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal) '' Icc 0 t = η₀ '' Icc 0 t :=
+      Set.image_congr fun s hs => hag s ((ENNReal.coe_le_coe.2 hs.2).trans ht.le)
+    rw [e]; exact hη.2.2 t ht
+  · show 0 ≤ (η₀ (min (t : ℝ≥0∞) a.life).toNNReal).im
+    rw [hag t ht]; exact im_nonneg_of_isGeneratingTrace hη hw.continuousOn hw0 ht
+  · show η₀ (min (t : ℝ≥0∞) a.life).toNNReal =
+      η₀ (min ((a.life.toNNReal : ℝ≥0) : ℝ≥0∞) a.life).toNNReal
+    have htop : a.life ≠ ⊤ := ne_top_of_le_ne_top ENNReal.coe_ne_top ht
+    rw [min_eq_right ht, ENNReal.coe_toNNReal htop, min_self]
+  · have e : (pt ∘ fun t : ℝ≥0 => η₀ (min (t : ℝ≥0∞) a.life).toNNReal) =
+        ((↑) : ℂ → OnePoint ℂ) ∘ η₀ := funext fun t => by
+      simp only [Function.comp_apply, pt]
+      rw [hag t (by rw [htop]; exact le_top)]
+    rw [e]
+    have h1 : Tendsto η₀ atTop (Filter.coclosedCompact ℂ) := by
+      rw [Filter.coclosedCompact_eq_cocompact, ← Metric.cobounded_eq_cocompact]
+      exact tendsto_norm_atTop_iff_cobounded.1 (hinf htop)
+    exact OnePoint.tendsto_coe_infty.comp h1
+
+/-- **The generating-trace step** (IG I, Theorem 1.3, with the trace read measurably off the driver). -/
+theorem traceStep {k : ℝ} {w : Word} (hk : 0 < k) (hw : w.ordered) : TraceStep k w := by
+  intro Ω mΩ P F X B hXm hEv hfrz
+  haveI := hEv.1
+  have hF : Measurable fun ω => ((X ω).W, (X ω).V, (X ω).life,
+      decide (Continuous (X ω).W ∧ ∀ s i, Continuous ((X ω).V s i))) :=
+    (comap_measurable (m := inferInstance) fun a : Drive => (a.W, a.V, a.life,
+      decide (Continuous a.W ∧ ∀ s i, Continuous (a.V s i)))).comp hXm
+  have hWm : Measurable fun ω => (X ω).W := measurable_fst.comp hF
+  have hlm : Measurable fun ω => (X ω).life :=
+    measurable_fst.comp (measurable_snd.comp (measurable_snd.comp hF))
+  have hdt : Measurable fun ω => (InteractingSLE.LP.drivingTrace ((X ω).life, (X ω).W)).2 :=
+    measurable_snd.comp (InteractingSLE.LP.measurable_drivingTrace.comp (hlm.prodMk hWm))
+  refine ⟨fun ω => ctrace (X ω), measurable_creg fun s => (measurable_pi_apply s).comp hdt,
+    fun ω => continuous_creg _, ?_⟩
+  have h13 := InteractingSLE.IsIntegratedSLEEvolution.ae_exists_isGeneratingTrace (hE := hEv.2) hk hw
+  filter_upwards [h13, hfrz, hEv.2.2.2.2.2] with ω h1 h2 h3
+  obtain ⟨-, η₀, hη, hinf⟩ := h1
+  exact generated_ctrace hη h2.1 h3.1 hinf
+
+/-! ### The stage law -/
+
+theorem exists_isStageLaw {k : ℝ} {w : Word} (hk : 0 < k) (hw : w.ordered) : ∃ μ, IsStageLaw k w μ :=
+  exists_isStageLaw_of_traceStep hk hw (traceStep hk hw)
+
+theorem isProbabilityMeasure_stageLaw {k : ℝ} {w : Word} (hk : 0 < k) (hw : w.ordered) :
+    IsProbabilityMeasure (stageLaw k w) :=
+  isProbabilityMeasure_stageLaw_of_traceStep hk hw (traceStep hk hw)
+
+theorem isProbabilityMeasure_chordal {k : ℝ} {w : Word} (hk : 0 < k) (hw : w.ordered) :
+    IsProbabilityMeasure (chordal k w) :=
+  isProbabilityMeasure_chordal_of_traceStep hk hw (traceStep hk hw)
 
 end IGBlueprint.Lib.StageLaw

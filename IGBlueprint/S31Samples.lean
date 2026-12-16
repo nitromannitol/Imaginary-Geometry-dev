@@ -1,4 +1,5 @@
 import IGBlueprint.S31Nets
+import IGBlueprint.Lib.N31_4
 
 set_option autoImplicit false
 noncomputable section
@@ -56,6 +57,6 @@ theorem n31_4 (P : Measure Ω) (m : ℂ → ℝ) (hu : properMean U m)
     (h g : Ω → Fld U) (hh : GFF P h m) (hg : GFF P g m)
     (hc : ∀ᵐ x ∂P, ∃ c, h x = shift (g x) c) :
     h =ᵐ[P] g := by
-  sorry
+  exact Lib.N31_4.pinning P m hu h g hh hg hc
 
 end IGBlueprint
