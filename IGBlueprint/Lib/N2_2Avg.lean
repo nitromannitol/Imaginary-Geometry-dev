@@ -1,4 +1,4 @@
-import Mathlib
+import IGBlueprint.Lib.MathlibAll
 
 /-!
 # Node 2.2, item 3 (deterministic part): previous-block averages
