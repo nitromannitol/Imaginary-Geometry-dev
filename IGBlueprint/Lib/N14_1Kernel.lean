@@ -202,4 +202,18 @@ theorem n14_1_of_unique {k : ℝ} (hk : ordinary k) (hk4 : k ≠ 4) {w : Word} (
       μ.map Prod.snd = chordIn f k (w.more 2 0) :=
   n14_1_of_pair hk hw hf.1.1.2 (pairLaw_bichord hk hw fun h => absurd h hk4) hU
 
+/-- The raywise endpoint of the reduction to uniqueness uses precisely the raywise condition
+on the original outside word. -/
+theorem n14_1_of_unique_at_four {w : Word} (hw : w.legal) (hr : Raywise w)
+    {U : Region} {a b : Sph} {f : SphereMap} (hf : StripChart f U a b)
+    (hU : ∀ ν ν', Bichord 4 w ν → Bichord 4 w ν' → ν = ν') :
+    (∃! μ, BichordIn f 4 w μ) ∧
+    ∀ μ, BichordIn f 4 w μ →
+      μ.map Prod.fst = chordIn f 4 (w.more 0 2) ∧
+      μ.map Prod.snd = chordIn f 4 (w.more 2 0) := by
+  have hk : ordinary (4 : ℝ) := ⟨by norm_num, le_rfl⟩
+  have hr' : Raywise (w.more 0 2) ∧ Raywise (w.more 2 0) :=
+    ⟨(raywise_more_iff w 0 2).2 hr, (raywise_more_iff w 2 0).2 hr⟩
+  exact n14_1_of_pair hk hw hf.1.1.2 (pairLaw_bichord hk hw fun _ => hr') hU
+
 end IGBlueprint.Lib.N14_1

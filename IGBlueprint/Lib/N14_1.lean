@@ -33,6 +33,17 @@ theorem cum_more' (w : Word) (a b : ℝ) (s : Side) {r : ℝ} (hr : 0 ≤ r) :
   rw [N6_3.cum_eq', N6_3.cum_eq', atSide_more', List.map_cons, List.sum_cons]
   simp [abs_zero, hr]
 
+/-- Adding constant outside weights preserves and reflects the raywise condition. -/
+theorem raywise_more_iff (w : Word) (a b : ℝ) : Raywise (w.more a b) ↔ Raywise w := by
+  unfold Raywise
+  constructor
+  · intro h s r hr
+    have hsr := h s r hr
+    rw [cum_more' w a b s hr, cum_more' w a b s le_rfl] at hsr
+    exact add_left_cancel hsr
+  · intro h s r hr
+    rw [cum_more' w a b s hr, cum_more' w a b s le_rfl, h s r hr]
+
 theorem ordered_more' {w : Word} (hw : w.ordered) (a b : ℝ) : (w.more a b).ordered := by
   have h := N6_3.ordered_more hw
   have hL : (w.more a b).xL = (N6_3.seeded w).xL := by
