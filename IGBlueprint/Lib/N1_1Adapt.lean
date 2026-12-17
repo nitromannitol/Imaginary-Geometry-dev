@@ -396,6 +396,44 @@ section Assemble
 
 variable {E : Set Curve} {x : ℝ}
 
+/-- Restart gives both log martingales in the actual prefix filtration. This
+does not require that physical time diverge as the log clock tends to infinity. -/
+theorem prefix_levy {Ψ : ℚ → Curve → ℝ≥0∞} {E' : Set Curve} {G : ℝ → Measure Curve} (hx : 0 < x)
+    (hprob : ∀ y, 0 ≤ y → IsProbabilityMeasure (G y))
+    (hdil : ∀ a : ℝ, 0 < a → inChart (dilation a) (G x) = G (a * x))
+    (hgood : ∀ y, 0 ≤ y → ∀ᵐ c ∂G y, GoodD c) (hR : RestartU (G x) (MarkQ G x))
+    (hEm : MeasurableSet E) (hEg : ∀ c ∈ E, GoodD c) (hEx : ∀ᵐ c ∂G x, c ∈ E)
+    (hΨv : ∀ ℓ, (passStop (envL Ψ) ℓ).Valid)
+    (hΨ : ∀ c ∈ E, ∀ ℓ, passT (envL Ψ) ℓ c = sInf (insert 1 {u | u ∈ I ∧ ℓ ≤ sclk E x c u}))
+    (henv : ∀ c ∈ E, ∀ v ∈ I, envL Ψ (c.part 0 v) = sclk E x c v)
+    (hE'm : MeasurableSet E') (hE'x : ∀ᵐ c ∂G x, c ∈ E') (hE'E : E' ⊆ E)
+    (hE'C : ∀ c ∈ E', ClockOK E x c)
+    (hcm : ∀ ℓ, Measurable (passStop (envL Ψ) ℓ).cut) :
+    let F := cutFilt (G x) (envL Ψ) (monotoneOn_envL Ψ) hcm
+    let Y := procY E E' x
+    StronglyAdapted F Y ∧ (∀ c, Continuous (Y · c)) ∧ (∀ c, Y 0 c = 0) ∧
+      ∃ m σ : ℝ, 0 ≤ σ ∧ Martingale (fun s c => Y s c - m * s) F (G x) ∧
+        Martingale (fun s c => (Y s c - m * s)^2 - σ^2 * s) F (G x) := by
+  have := hprob x hx.le
+  have hmono := monotoneOn_envL Ψ
+  obtain ⟨hm2, hc2, h02, hY2, hRR2⟩ := restart_logGap hx hprob hdil hgood
+    hR hEm hEg hEx hΨv hΨ henv hE'm hE'x hE'E hE'C
+  have hYa : StronglyAdapted (cutFilt (G x) (envL Ψ) hmono hcm) (procY E E' x) := fun s =>
+    ((measurable_cutFilt_iff (G x) hmono hcm s).2 ⟨hm2 s, hY2 s s le_rfl⟩).stronglyMeasurable
+  have hI := fun s t (hst : s ≤ t) => indep_of_restart hm2
+    (fun s : ℝ≥0 => aeComap (G x) (passStop (envL Ψ) s).cut) (hRR2 s t hst)
+  have hind : HasIndepIncrements (procY E E' x) (G x) :=
+    hasIndepIncrements_of_indep _ hY2 fun s t hst => (hI s t hst).1
+  have hstat : ∀ s t : ℝ≥0, (G x).map (fun c => procY E E' x (s + t) c -
+      procY E E' x s c) = (G x).map (procY E E' x t) := fun s t => by
+    rw [(hI s (s + t) le_self_add).2, add_tsub_cancel_left]
+  have hH : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap
+      (fun c => procY E E' x t c - procY E E' x s c) inferInstance)
+      (cutFilt (G x) (envL Ψ) hmono hcm s) (G x) := fun s t hst =>
+    indep_of_indep_of_le_right (hI s t hst).1 (cutFilt_le_aeComap (G x) hmono hcm s)
+  obtain ⟨m', σ', hσ', hM', hQ'⟩ := levy_martingales_of hm2 hYa hc2 h02 hind hstat hH
+  exact ⟨hYa,hc2,h02,m',σ',hσ',hM',hQ'⟩
+
 /-- **The gap data of the family.** As `levy_cases`, but for `σ > 0` the conclusion is the full
 `GapData` with `ρ + 2 = m + σ²/2`: the driver and the mark are adapted to the time-changed
 filtration of the curve prefixes, for which `B` is a Brownian motion. -/
@@ -439,24 +477,10 @@ theorem gapData_with_martingales {G : ℝ → Measure Curve}
     exact ⟨h1, h2⟩
   have hE2E : E' ∩ S ⊆ E := fun c hc => hE'E hc.1
   have hE2C : ∀ c ∈ E' ∩ S, ClockOK E x c := fun c hc => hE'C c hc.1
-  obtain ⟨hm2, hc2, h02, hY2, hRR2⟩ := restart_logGap hx hprob (hdil x hx.le) hgood
-    (hR x hx.le) hEm hEg hEx hΨv hΨ henv (hE'm.inter hSm) hE2x hE2E hE2C
   have hmono := monotoneOn_envL Ψ
   have hcm : ∀ ℓ, Measurable (passStop (envL Ψ) ℓ).cut := fun ℓ => (hΨv ℓ).2.1
-  have hYa : StronglyAdapted (cutFilt (G x) (envL Ψ) hmono hcm) (procY E (E' ∩ S) x) := fun s =>
-    ((measurable_cutFilt_iff (G x) hmono hcm s).2 ⟨hm2 s, hY2 s s le_rfl⟩).stronglyMeasurable
-  have hI := fun s t (hst : s ≤ t) => indep_of_restart hm2
-    (fun s : ℝ≥0 => aeComap (G x) (passStop (envL Ψ) s).cut) (hRR2 s t hst)
-  have hind : HasIndepIncrements (procY E (E' ∩ S) x) (G x) :=
-    hasIndepIncrements_of_indep _ hY2 fun s t hst => (hI s t hst).1
-  have hstat : ∀ s t : ℝ≥0, (G x).map (fun c => procY E (E' ∩ S) x (s + t) c -
-      procY E (E' ∩ S) x s c) = (G x).map (procY E (E' ∩ S) x t) := fun s t => by
-    rw [(hI s (s + t) le_self_add).2, add_tsub_cancel_left]
-  have hH : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap
-      (fun c => procY E (E' ∩ S) x t c - procY E (E' ∩ S) x s c) inferInstance)
-      (cutFilt (G x) (envL Ψ) hmono hcm s) (G x) := fun s t hst =>
-    indep_of_indep_of_le_right (hI s t hst).1 (cutFilt_le_aeComap (G x) hmono hcm s)
-  obtain ⟨m', σ', hσ', hM', hQ'⟩ := levy_martingales_of hm2 hYa hc2 h02 hind hstat hH
+  obtain ⟨hYa,hc2,h02,m',σ',hσ',hM',hQ'⟩ := prefix_levy hx hprob (hdil x hx.le) hgood
+    (hR x hx.le) hEm hEg hEx hΨv hΨ henv (hE'm.inter hSm) hE2x hE2E hE2C hcm
   have hYY : ∀ t, procY E E' x t =ᵐ[G x] procY E (E' ∩ S) x t := fun t => by
     filter_upwards [hE'x, hSx] with c h1 h2
     simp only [procY, indicator_of_mem h1, indicator_of_mem (show c ∈ E' ∩ S from ⟨h1, h2⟩)]
