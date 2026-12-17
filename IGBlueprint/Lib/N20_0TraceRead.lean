@@ -80,8 +80,9 @@ theorem exteriorTipM_eq_generated {a : PlaneRay} (ha : a.generated) : exteriorTi
 
 /-- Two plane laws on the normalized lift agree if their two angular paths have
 the same joint law. The physical trace needs no further random data. -/
-theorem planeLaw_eq_of_angle_law {q ρ μ : ℝ} {P Q : Measure PlaneRay}
-    (hP : PlaneLaw q ρ μ P) (hQ : PlaneLaw q ρ μ Q)
+theorem planeMeasure_eq_of_angle_law {P Q : Measure PlaneRay}
+    (hP : ∀ᵐ a ∂P, a.generated ∧ Continuous a.X)
+    (hQ : ∀ᵐ a ∂Q, a.generated ∧ Continuous a.X)
     (hangle : P.map (fun a => (a.U, a.X)) = Q.map (fun a => (a.U, a.X))) : P = Q := by
   let T (a : PlaneRay) := (a.U, a.X, a.η, decide (Continuous a.U ∧ Continuous a.η), decide (Continuous a.X))
   let A (a : PlaneRay) := (a.U, a.X)
@@ -90,13 +91,13 @@ theorem planeLaw_eq_of_angle_law {q ρ μ : ℝ} {P Q : Measure PlaneRay}
   have hAm : Measurable A := measurable_fst.comp hm |>.prodMk ((measurable_fst.comp measurable_snd).comp hm)
   have hRm : Measurable R := measurable_fst.prodMk (measurable_snd.prodMk
     ((Measurable.of_eval fun t => (measurable_exteriorTipM t).comp measurable_fst).prodMk measurable_const))
-  have he (M : Measure PlaneRay) (hM : PlaneLaw q ρ μ M) : T =ᵐ[M] R ∘ A := by
-    filter_upwards [hM.2.1] with a ha
+  have he (M : Measure PlaneRay) (hM : ∀ᵐ a ∂M, a.generated ∧ Continuous a.X) : T =ᵐ[M] R ∘ A := by
+    filter_upwards [hM] with a ha
     have hη : Continuous a.η := continuous_iff_continuousAt.2 fun s =>
       ((ha.1 (s + 1)).2.2.1 s (show s ≤ s + 1 by linarith)).continuousAt (Iic_mem_nhds (by linarith))
     have hU : Continuous a.U := continuous_iff_continuousAt.2 fun s =>
       ((ha.1 (s + 1)).2.1 s (show s ≤ s + 1 by linarith)).continuousAt (Iic_mem_nhds (by linarith))
-    simp [T, R, A, exteriorTipM_eq_generated ha.1, hη, hU, ha.2.1]
+    simp [T, R, A, exteriorTipM_eq_generated ha.1, hη, hU, ha.2]
   have heq : P.map T = Q.map T := by
     rw [Measure.map_congr (he P hP), Measure.map_congr (he Q hQ), ← Measure.map_map hRm hAm,
       ← Measure.map_map hRm hAm]
@@ -104,5 +105,12 @@ theorem planeLaw_eq_of_angle_law {q ρ μ : ℝ} {P Q : Measure PlaneRay}
   ext H hH
   obtain ⟨S, hS, rfl⟩ : ∃ S, MeasurableSet S ∧ T ⁻¹' S = H := hH
   rw [← Measure.map_apply hm hS, heq, Measure.map_apply hm hS]
+
+/-- The corresponding uniqueness given two plane laws. -/
+theorem planeLaw_eq_of_angle_law {q ρ μ : ℝ} {P Q : Measure PlaneRay}
+    (hP : PlaneLaw q ρ μ P) (hQ : PlaneLaw q ρ μ Q)
+    (hangle : P.map (fun a => (a.U, a.X)) = Q.map (fun a => (a.U, a.X))) : P = Q :=
+  planeMeasure_eq_of_angle_law (hP.2.1.mono fun _ h => ⟨h.1, h.2.1⟩)
+    (hQ.2.1.mono fun _ h => ⟨h.1, h.2.1⟩) hangle
 
 end IGBlueprint.Lib.N20_0
