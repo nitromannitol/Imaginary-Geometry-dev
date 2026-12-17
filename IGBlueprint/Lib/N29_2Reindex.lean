@@ -26,35 +26,51 @@ theorem given_comp_output {Ω X Y Z : Type} [MeasurableSpace Ω] [MeasurableSpac
     rw [he]
     exact lintegral_congr fun ω => (Measure.map_apply hT hB).symm
 
-/-- Applying a measurable operation separately to each observed coordinate preserves
+/-- Measurably transforming an injectively selected family of coordinates preserves
 conditional independence given the original field. -/
-theorem independentOver_coordinate_map {Ω X Y Z ι : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+theorem independentOver_precomp_map {Ω X Y Z ι κ : Type} [MeasurableSpace Ω] [MeasurableSpace X]
     [MeasurableSpace Y] [MeasurableSpace Z] {P : Measure Ω} {F : Ω → X} {G : Ω → ι → Y}
-    (h : IndependentOver P F G) (A : ι → Y → Z) (hm : ∀ i, Measurable (A i)) :
-    IndependentOver P F (fun ω i => A i (G ω i)) := by
+    (h : IndependentOver P F G) (π : κ → ι) (hπ : Function.Injective π) (A : κ → Y → Z) (hm : ∀ i, Measurable (A i)) :
+    IndependentOver P F (fun ω i => A i (G ω (π i))) := by
   classical
   obtain ⟨Q, hQ, hInd⟩ := h
-  let T : (ι → Y) → (ι → Z) := fun y i => A i (y i)
-  have hT : Measurable T := measurable_pi_iff.2 fun i => (hm i).comp (measurable_pi_apply i)
+  let T : (ι → Y) → (κ → Z) := fun y i => A i (y (π i))
+  have hT : Measurable T := measurable_pi_iff.2 fun i => (hm i).comp (measurable_pi_apply (π i))
   refine ⟨fun x => (Q x).map T, given_comp_output hQ hT, ?_⟩
   filter_upwards [hInd] with x hx
   rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
   intro S B hB
-  have hmB (i : ι) (hi : i ∈ S) : MeasurableSet ((fun z : ι → Z => z i) ⁻¹' B i) :=
+  have hmB (i : κ) (hi : i ∈ S) : MeasurableSet ((fun z : κ → Z => z i) ⁻¹' B i) :=
     (hB i hi).preimage (measurable_pi_apply i)
-  have hI : MeasurableSet (⋂ i ∈ S, (fun z : ι → Z => z i) ⁻¹' B i) :=
+  have hI : MeasurableSet (⋂ i ∈ S, (fun z : κ → Z => z i) ⁻¹' B i) :=
     MeasurableSet.biInter S.countable_toSet hmB
-  have hInd' := hx.comp A hm
+  have hInd' := (iIndepFun.precomp hπ hx).comp A hm
   have he := hInd'.measure_inter_preimage_eq_mul S hB
   rw [Measure.map_apply hT hI]
-  have hs : T ⁻¹' (⋂ i ∈ S, (fun z : ι → Z => z i) ⁻¹' B i) =
-      ⋂ i ∈ S, (fun y : ι → Y => A i (y i)) ⁻¹' B i := by ext y; simp [T]
+  have hs : T ⁻¹' (⋂ i ∈ S, (fun z : κ → Z => z i) ⁻¹' B i) =
+      ⋂ i ∈ S, (fun y : ι → Y => A i (y (π i))) ⁻¹' B i := by ext y; simp [T]
   rw [hs]
   simp only [Function.comp_def] at he
   rw [he]
   apply Finset.prod_congr rfl
   intro i hi
   exact (Measure.map_apply hT (hmB i hi)).symm
+
+/-- Applying a measurable operation separately to each observed coordinate preserves
+conditional independence given the original field. -/
+theorem independentOver_coordinate_map {Ω X Y Z ι : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    [MeasurableSpace Y] [MeasurableSpace Z] {P : Measure Ω} {F : Ω → X} {G : Ω → ι → Y}
+    (h : IndependentOver P F G) (A : ι → Y → Z) (hm : ∀ i, Measurable (A i)) :
+    IndependentOver P F (fun ω i => A i (G ω i)) :=
+  independentOver_precomp_map h id Function.injective_id A hm
+
+/-- Reordering an injectively selected subfamily preserves the plane sampling law. -/
+theorem rayFamily_precomp {Ω ι κ : Type} [MeasurableSpace Ω] {P : Measure Ω} {p : Seed}
+    {θ : ι → ℝ} {h : Ω → PlaneField} {γ : Ω → ι → Ray}
+    (hg : RayFamily (.plane p.r) p P (fun _ => 0) θ h γ) (π : κ → ι) (hπ : Function.Injective π) :
+    RayFamily (.plane p.r) p P (fun _ => 0) (θ ∘ π) h (fun x i => γ x (π i)) :=
+  ⟨hg.1, hg.2.1, hg.2.2.1, fun i => hg.2.2.2.1 (π i),
+    independentOver_precomp_map hg.2.2.2.2 π hπ (fun _ => id) fun _ => measurable_id⟩
 
 /-- Adding any signed integral number of angular periods to a sampled plane ray shifts its
 stored deck by that integer. Generatedness of the entrance history is explicit. -/
