@@ -142,4 +142,3 @@ theorem transient_all {Ω : Type} [MeasurableSpace Ω] {k : ℝ} (hk : 0 < k) (b
 
 end IGBlueprint.Lib.N5_2
 
-#print axioms IGBlueprint.Lib.N5_2.transient_all
