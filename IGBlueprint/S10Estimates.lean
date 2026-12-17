@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N10_2Ext
 import IGBlueprint.Bands
 import IGBlueprint.S09
+import IGBlueprint.Lib.N10_5Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -55,6 +56,7 @@ theorem n10_5 (k : ℝ) (hk : ordinary k) (l r : List ℝ) :
     ∀ b R : ℝ, 0 < b → (∀ x ∈ w.sites .right, x ≤ b) → 2 ≤ R →
       (stageLaw k w).real {a | a.life < ⊤ ∧ ∃ t : ℝ≥0, (t : ℝ≥0∞) ≤ a.life ∧
         R*b < ‖a.η t‖} ≤ C*R^(-c) := by
-  sorry
+  exact IGBlueprint.Lib.N10_5.n10_5_of_width hk fun hr =>
+    IGBlueprint.Lib.N10_5.widthTail_surv hk.1 hk.2 hr
 
 end IGBlueprint
