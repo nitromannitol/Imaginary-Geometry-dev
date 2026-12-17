@@ -10,8 +10,8 @@ import IGBlueprint.Lib.N74_1Full
   `ε`-dense over a fixed set form a closed set (`isClosed_cov`), and density at every scale
   gives inclusion in a closed set (`subset_of_cov`).
 * `exists_far_real`: a strip chart onto a region of `half` of diameter at least `ε` has a real
-  cut point off any finite set whose image is `ε/64`-far from both ends (the far cut of 17.2
-  for a general strip chart).
+  cut point off any finite set whose image is far from both ends (the far cut of 17.2 for a
+  general strip chart).
 * `step_det`: the deterministic step of the refinement. If the pieces of a curve over the
   chambers of a cut either move `m` times or are `ε`-dense over their chambers, the curve moves
   `m + 1` times or is `ε`-dense over the whole region.
@@ -173,13 +173,12 @@ theorem subset_chambers {T : Set Sph} {L : Layout}
 /-! ### The far cut -/
 
 theorem exists_far_cut' {g : SphereMap} {W : Region} {a b : Sph} (hg : StripChart g W a b)
-    (hW : W ⊆ half) {ε : ℝ} (hε : 0 < ε) (hd : ε ≤ sDiam (closure W)) :
-    ∃ z ∈ frontier half \ {pt 0, pole}, ε / 32 ≤ sdist (g z) a ∧ ε / 32 ≤ sdist (g z) b := by
+    (hW : W ⊆ half) {ε r : ℝ} (hr : 0 < r) (hεr : 24 * r < ε) (hd : ε ≤ sDiam (closure W)) :
+    ∃ z ∈ frontier half \ {pt 0, pole}, r ≤ sdist (g z) a ∧ r ≤ sdist (g z) b := by
   by_contra hno
   push Not at hno
-  have hr : 0 < ε / 32 := by positivity
   have hcover : ∀ z ∈ frontier half,
-      g z ∈ Metric.ball a (ε / 32) ∪ Metric.ball b (ε / 32) := by
+      g z ∈ Metric.ball a (r) ∪ Metric.ball b (r) := by
     intro z hz
     by_cases h0 : z = pt 0
     · left
@@ -193,7 +192,7 @@ theorem exists_far_cut' {g : SphereMap} {W : Region} {a b : Sph} (hg : StripChar
       refine ⟨hz, ?_⟩
       simp only [mem_insert_iff, mem_singleton_iff, not_or]
       exact ⟨h0, h1⟩
-    by_cases hfar : ε / 32 ≤ sdist (g z) a
+    by_cases hfar : r ≤ sdist (g z) a
     · right
       exact Metric.mem_ball.2 ((dist_le_sdist _ _).trans_lt (hno z hz' hfar))
     · left
@@ -210,7 +209,7 @@ theorem exists_far_cut' {g : SphereMap} {W : Region} {a b : Sph} (hg : StripChar
     ⟨_, he, Metric.mem_ball_self hr⟩ ⟨_, hl, Metric.mem_ball_self hr⟩
   have hm1' := Metric.mem_ball.1 hm1
   have hm2' := Metric.mem_ball.1 hm2
-  have hdist : ∀ p ∈ g '' frontier half, dist p m < 2 * (ε / 32) := by
+  have hdist : ∀ p ∈ g '' frontier half, dist p m < 2 * (r) := by
     rintro _ ⟨z, hz, rfl⟩
     rcases hcover z hz with h | h
     · have h' := Metric.mem_ball.1 h
@@ -221,7 +220,7 @@ theorem exists_far_cut' {g : SphereMap} {W : Region} {a b : Sph} (hg : StripChar
       have := dist_triangle (g z) b m
       have := dist_comm m b
       linarith
-  have hfr : sDiam (frontier W) ≤ 8 * (ε / 32) := by
+  have hfr : sDiam (frontier W) ≤ 8 * (r) := by
     refine Real.sSup_le ?_ (by positivity)
     rintro _ ⟨p, hp, q, hq, rfl⟩
     have hp' := hdist p (frontier_subset_image hg hp)
@@ -237,35 +236,35 @@ theorem exists_far_cut' {g : SphereMap} {W : Region} {a b : Sph} (hg : StripChar
 
 /-- **The far cut off a finite set.** -/
 theorem exists_far_real {g : SphereMap} {W : Region} {a b : Sph} (hg : StripChart g W a b)
-    (hW : W ⊆ half) {ε : ℝ} (hε : 0 < ε) (hd : ε ≤ sDiam (closure W)) {M : Set ℝ}
-    (hM : M.Finite) :
-    ∃ x : ℝ, x ≠ 0 ∧ x ∉ M ∧ ε / 64 ≤ sdist (g (realPt x)) a ∧
-      ε / 64 ≤ sdist (g (realPt x)) b := by
-  obtain ⟨z, hzm, ha, hb⟩ := exists_far_cut' hg hW hε hd
+    (hW : W ⊆ half) {ε r r' : ℝ} (hr : 0 < r) (hεr : 24 * r < ε) (hrr : r' < r)
+    (hd : ε ≤ sDiam (closure W)) {M : Set ℝ} (hM : M.Finite) :
+    ∃ x : ℝ, x ≠ 0 ∧ x ∉ M ∧ r' ≤ sdist (g (realPt x)) a ∧
+      r' ≤ sdist (g (realPt x)) b := by
+  obtain ⟨z, hzm, ha, hb⟩ := exists_far_cut' hg hW hr hεr hd
   have hz : z ∈ frontier half := hzm.1
   have hz0 : z ≠ pt 0 := fun h => hzm.2 (Or.inl h)
   have hz1 : z ≠ pole := fun h => hzm.2 (Or.inr h)
-  rcases frontier_half_cases hz with h | ⟨r, rfl⟩
+  rcases frontier_half_cases hz with h | ⟨r₀, rfl⟩
   · exact absurd h hz1
-  have hr0 : r ≠ 0 := by
+  have hr0 : r₀ ≠ 0 := by
     rintro rfl
     exact hz0 (by simp)
   have hca := continuous_sdist_real hg.1.1.2 a
   have hcb := continuous_sdist_real hg.1.1.2 b
-  set O : Set ℝ := {x : ℝ | ε / 64 < sdist (g (realPt x)) a ∧ ε / 64 < sdist (g (realPt x)) b ∧
+  set O : Set ℝ := {x : ℝ | r' < sdist (g (realPt x)) a ∧ r' < sdist (g (realPt x)) b ∧
     x ≠ 0} with hOdef
   have hO : IsOpen O :=
     ((isOpen_lt continuous_const hca).inter ((isOpen_lt continuous_const hcb).inter isOpen_ne))
-  have hrO : r ∈ O := by
-    have e : g (realPt r) = g (pt (r : ℂ)) := rfl
+  have hrO : r₀ ∈ O := by
+    have e : g (realPt r₀) = g (pt (r₀ : ℂ)) := rfl
     refine ⟨?_, ?_, hr0⟩
     · rw [e]
       linarith
     · rw [e]
       linarith
-  obtain ⟨ρ, hρ, hball⟩ := Metric.isOpen_iff.1 hO r hrO
-  have hinf : (Metric.ball r ρ \ M).Nonempty := by
-    have : (Metric.ball r ρ).Infinite := by
+  obtain ⟨ρ, hρ, hball⟩ := Metric.isOpen_iff.1 hO r₀ hrO
+  have hinf : (Metric.ball r₀ ρ \ M).Nonempty := by
+    have : (Metric.ball r₀ ρ).Infinite := by
       rw [Real.ball_eq_Ioo]
       exact Ioo_infinite (by linarith)
     exact (this.diff hM).nonempty
