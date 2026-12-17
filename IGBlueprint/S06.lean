@@ -2,6 +2,7 @@ import IGBlueprint.Ends
 import IGBlueprint.Lib.N6_2Germ
 import IGBlueprint.Lib.N6_1Final
 import IGBlueprint.Lib.Koebe
+import IGBlueprint.Lib.N6_3Hid
 
 set_option autoImplicit false
 noncomputable section

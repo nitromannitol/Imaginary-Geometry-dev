@@ -1,4 +1,5 @@
 import IGBlueprint.CounterBands
+import IGBlueprint.Lib.N15_3Ret
 
 set_option autoImplicit false
 noncomputable section
@@ -52,7 +53,8 @@ theorem n15_3 (K : ℝ) (hK : narrow K) (w : Word) (hw : w.ready)
     ∀ I ⊆ J, IsOpen I → IsConnected I → Disjoint I w.marks → ∀ x ∈ I,
       w.cum s |x| ∈ Ioc (-2) (crit K) ∧
       ∀ᵐ c ∂chordal K w, c.visits (realPt x) = 1 ∧ soleAccess c (realPt x) := by
-  sorry
+  exact Lib.N15_3Ret.n15_3_of_band K hK w hw hc s J hs hf
+    (fun w' hw' hq => ((n15_1 K hK.1).1 w' hw').mono fun c hc => (hc.2 hq).2.2)
 
 def hitsWithin (E : Set ℝ) (U : Set ℂ) (c : Curve) :=
   ∃ t ∈ unitInterval, c.run t ∈ realPt '' E ∧ c.run '' Icc 0 t ⊆ pt '' U
