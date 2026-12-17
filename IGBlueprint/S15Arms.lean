@@ -1,4 +1,5 @@
 import IGBlueprint.Arms
+import IGBlueprint.Lib.N15_6S
 
 set_option autoImplicit false
 noncomputable section
@@ -25,7 +26,7 @@ theorem n15_6 (K : ℝ) (hK : narrow K) (z : ℝ) :
     let k := dual K
     HasLawOn (stripGff k) (stripFlow k z) (chordal k (outgoing k)) ∧
     ∀ᵐ c ∂chordal k (outgoing k), landed c := by
-  sorry
+  exact IGBlueprint.Lib.N15_6P.n15_6_run K hK z
 
 /-- 15.7. The open flank of one gap strictly contains the closed arc. -/
 theorem n15_7 (K : ℝ) (hK : narrow K) (μ : Measure Arms)
