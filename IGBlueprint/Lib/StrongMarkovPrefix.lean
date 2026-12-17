@@ -398,6 +398,90 @@ theorem hitN_eq {S : PrefixStop} {N : ℝ≥0} {A₁ : Set Curve} {a : Stage} (h
     hitN S N a = (hitE S a).toNNReal := by
   rw [hitN, min_eq_left ha.2.1]
 
+open IGBlueprint.Lib.StageMarkov in
+/-- The capped hitting time is a stopping time of the past, almost surely. -/
+theorem stop_hitN {K : ℝ} {w : Word} {S : PrefixStop} (hS : S.Valid)
+    (hgood : ∀ᵐ a ∂stageLaw K w, a ∈ GoodSt) (N t : ℝ≥0) :
+    ∃ D, PastMeasurable w t D ∧ ∀ᵐ a ∂stageLaw K w, (hitN S N a ≤ t ↔ a ∈ D) := by
+  refine ⟨if N ≤ t then univ else hitEv S t, ?_, ?_⟩
+  · split_ifs
+    · exact MeasurableSet.univ
+    · exact past_hitEv hS w le_rfl
+  · filter_upwards [hgood] with a ha
+    rw [hitN_le_iff hS ha]
+    split_ifs with h
+    · simp [h]
+    · rw [mem_hitEv ha]
+      simp [h]
+
+open IGBlueprint.Lib.StageMarkov in
+/-- The restart event before `N` with the cut in `A₁` is an event of the past, almost surely. -/
+theorem past_hitB {K : ℝ} {w : Word} {S : PrefixStop} (hS : S.Valid)
+    (hgood : ∀ᵐ a ∂stageLaw K w, a ∈ GoodSt) (N : ℝ≥0) {A₁ : Set Curve}
+    (hA₁ : MeasurableSet A₁) (t : ℝ≥0) :
+    ∃ D, PastMeasurable w t D ∧
+      ∀ᵐ a ∂stageLaw K w, (a ∈ hitB S N A₁ ∧ hitN S N a ≤ t ↔ a ∈ D) := by
+  refine ⟨hitEv S (min N t) ∩ (hitEv S 0)ᶜ ∩ {a | S.cut (dseg t (N6_3.kpath a)) ∈ A₁}, ?_, ?_⟩
+  · refine ((past_hitEv hS w (min_le_right N t)).inter
+      (past_hitEv hS w (zero_le : (0 : ℝ≥0) ≤ t)).compl).inter ?_
+    exact measurable_dseg_past w le_rfl (hS.2.1 hA₁)
+  · filter_upwards [hgood] with a ha
+    have hg := ha.1
+    have hl := ha.2.1
+    have hpath : Curve.ofRaw (PathMeasurable.raw a) = a.path :=
+      (PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated hg)).symm
+    simp only [hitB, mem_setOf_eq, mem_inter_iff, mem_compl_iff, mem_hitEv ha, hpath,
+      hitN_le_iff hS ha]
+    have h0 : hitE S a ≠ 0 ↔ ¬ a.segment 0 ∈ S.hits := by
+      rw [← hitE_le_iff hS ha 0, ENNReal.coe_zero, nonpos_iff_eq_zero]
+    have hmin : (hitE S a ≤ N ∧ (N ≤ t ∨ a.segment t ∈ S.hits)) ↔
+        a.segment (min N t) ∈ S.hits := by
+      rw [← hitE_le_iff hS ha, ← hitE_le_iff hS ha, ENNReal.coe_min, le_min_iff]
+      constructor
+      · rintro ⟨h1, h2 | h2⟩
+        · exact ⟨h1, h1.trans (ENNReal.coe_le_coe.2 h2)⟩
+        · exact ⟨h1, h2⟩
+      · rintro ⟨h1, h2⟩
+        exact ⟨h1, Or.inr h2⟩
+    rw [h0]
+    constructor
+    · rintro ⟨⟨-, h1, h2, h3⟩, h4⟩
+      have hm := hmin.1 ⟨h1, h4⟩
+      have ht : a.segment t ∈ S.hits := hit_up hS hg hl (min_le_right N t) hm
+      have htp : 0 < t := by
+        rcases (zero_le : (0 : ℝ≥0) ≤ t).lt_or_eq with h | h
+        · exact h
+        · exfalso
+          rw [← h, min_eq_right (zero_le : (0 : ℝ≥0) ≤ N)] at hm
+          exact h2 hm
+      refine ⟨⟨hm, h2⟩, ?_⟩
+      show S.cut (dseg t (N6_3.kpath a)) ∈ A₁
+      rw [dseg_eq hg hl ha.2.2.1.1 ha.2.2.2 htp, ← (cut_segment hS hg hl ht).2]
+      exact h3
+    · rintro ⟨⟨hm, h2⟩, h3⟩
+      have h14 := hmin.2 hm
+      have ht : a.segment t ∈ S.hits := hit_up hS hg hl (min_le_right N t) hm
+      have htp : 0 < t := by
+        rcases (zero_le : (0 : ℝ≥0) ≤ t).lt_or_eq with h | h
+        · exact h
+        · exfalso
+          rw [← h, min_eq_right (zero_le : (0 : ℝ≥0) ≤ N)] at hm
+          exact h2 hm
+      refine ⟨⟨hl, h14.1, h2, ?_⟩, h14.2⟩
+      rw [(cut_segment hS hg hl ht).2, ← dseg_eq hg hl ha.2.2.1.1 ha.2.2.2 htp]
+      exact h3
+
+theorem hitB_time {S : PrefixStop} {N : ℝ≥0} (hN : 0 < N) {A₁ : Set Curve} {a : Stage}
+    (ha : a ∈ hitB S N A₁) : 0 < hitN S N a ∧ (hitN S N a : ℝ≥0∞) < a.life := by
+  obtain ⟨hl, -, h0, -⟩ := ha
+  refine ⟨?_, ?_⟩
+  · have : (0 : ℝ≥0∞) < min (hitE S a) N :=
+      lt_min (pos_iff_ne_zero.2 h0) (by exact_mod_cast hN)
+    rw [← coe_hitN] at this
+    exact_mod_cast this
+  · rw [hl]
+    exact ENNReal.coe_lt_top
+
 open IGBlueprint.Lib.N2_1 IGBlueprint.Lib.StageMarkov in
 /-- **The strong Markov property at a prefix stop**, jointly with the cut: on the event that the
 hitting time is positive and at most `N`, the path restarted at the hitting time has the
@@ -407,75 +491,8 @@ theorem prefix_markov {K : ℝ} (hK : 0 < K) {w : Word} (hw : w.ordered) {S : Pr
     {A₁ : Set Curve} (hA₁ : MeasurableSet A₁) {A : Set Curve} (hA : MeasurableSet A) :
     stageLaw K w {a | a ∈ hitB S N A₁ ∧ rpathAt w (hitN S N) a ∈ A} =
       ∫⁻ a in hitB S N A₁, chordal K (a.reword w (hitN S N a)) A ∂stageLaw K w := by
-  refine stage_strong_markov_ae hK hw (measurable_hitN hS N) (fun t => ?_)
-    (measurableSet_hitB hS N hA₁) (fun t => ?_) (fun a ha => ?_) hA
-  · refine ⟨if N ≤ t then univ else hitEv S t, ?_, ?_⟩
-    · split_ifs
-      · exact MeasurableSet.univ
-      · exact past_hitEv hS w le_rfl
-    · filter_upwards [hgood] with a ha
-      rw [hitN_le_iff hS ha]
-      split_ifs with h
-      · simp [h]
-      · rw [mem_hitEv ha]
-        simp [h]
-  · refine ⟨hitEv S (min N t) ∩ (hitEv S 0)ᶜ ∩ {a | S.cut (dseg t (N6_3.kpath a)) ∈ A₁}, ?_, ?_⟩
-    · refine ((past_hitEv hS w (min_le_right N t)).inter
-        (past_hitEv hS w (zero_le : (0 : ℝ≥0) ≤ t)).compl).inter ?_
-      exact measurable_dseg_past w le_rfl (hS.2.1 hA₁)
-    · filter_upwards [hgood] with a ha
-      have hg := ha.1
-      have hl := ha.2.1
-      have hpath : Curve.ofRaw (PathMeasurable.raw a) = a.path :=
-        (PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated hg)).symm
-      simp only [hitB, mem_setOf_eq, mem_inter_iff, mem_compl_iff, mem_hitEv ha, hpath,
-        hitN_le_iff hS ha]
-      have h0 : hitE S a ≠ 0 ↔ ¬ a.segment 0 ∈ S.hits := by
-        rw [← hitE_le_iff hS ha 0, ENNReal.coe_zero, nonpos_iff_eq_zero]
-      have hmin : (hitE S a ≤ N ∧ (N ≤ t ∨ a.segment t ∈ S.hits)) ↔
-          a.segment (min N t) ∈ S.hits := by
-        rw [← hitE_le_iff hS ha, ← hitE_le_iff hS ha, ENNReal.coe_min, le_min_iff]
-        constructor
-        · rintro ⟨h1, h2 | h2⟩
-          · exact ⟨h1, h1.trans (ENNReal.coe_le_coe.2 h2)⟩
-          · exact ⟨h1, h2⟩
-        · rintro ⟨h1, h2⟩
-          exact ⟨h1, Or.inr h2⟩
-      rw [h0]
-      constructor
-      · rintro ⟨⟨-, h1, h2, h3⟩, h4⟩
-        have hm := hmin.1 ⟨h1, h4⟩
-        have ht : a.segment t ∈ S.hits := hit_up hS hg hl (min_le_right N t) hm
-        have htp : 0 < t := by
-          rcases (zero_le : (0 : ℝ≥0) ≤ t).lt_or_eq with h | h
-          · exact h
-          · exfalso
-            rw [← h, min_eq_right (zero_le : (0 : ℝ≥0) ≤ N)] at hm
-            exact h2 hm
-        refine ⟨⟨hm, h2⟩, ?_⟩
-        show S.cut (dseg t (N6_3.kpath a)) ∈ A₁
-        rw [dseg_eq hg hl ha.2.2.1.1 ha.2.2.2 htp, ← (cut_segment hS hg hl ht).2]
-        exact h3
-      · rintro ⟨⟨hm, h2⟩, h3⟩
-        have h14 := hmin.2 hm
-        have ht : a.segment t ∈ S.hits := hit_up hS hg hl (min_le_right N t) hm
-        have htp : 0 < t := by
-          rcases (zero_le : (0 : ℝ≥0) ≤ t).lt_or_eq with h | h
-          · exact h
-          · exfalso
-            rw [← h, min_eq_right (zero_le : (0 : ℝ≥0) ≤ N)] at hm
-            exact h2 hm
-        refine ⟨⟨hl, h14.1, h2, ?_⟩, h14.2⟩
-        rw [(cut_segment hS hg hl ht).2, ← dseg_eq hg hl ha.2.2.1.1 ha.2.2.2 htp]
-        exact h3
-  · obtain ⟨hl, hN', h0, -⟩ := ha
-    refine ⟨?_, ?_⟩
-    · have : (0 : ℝ≥0∞) < min (hitE S a) N :=
-        lt_min (pos_iff_ne_zero.2 h0) (by exact_mod_cast hN)
-      rw [← coe_hitN] at this
-      exact_mod_cast this
-    · rw [hl]
-      exact ENNReal.coe_lt_top
+  exact stage_strong_markov_ae hK hw (measurable_hitN hS N) (stop_hitN hS hgood N)
+    (measurableSet_hitB hS N hA₁) (past_hitB hS hgood N hA₁) (fun a ha => hitB_time hN ha) hA
 
 /-- **The tail at a prefix stop is the restarted path in the zipping chart**, and the zipping
 chart is a chord chart of the remaining domain. -/
