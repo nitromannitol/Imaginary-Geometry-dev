@@ -74,14 +74,15 @@ theorem exp_injOn_ball (w : ℂ) : InjOn Complex.exp (Metric.ball w 1) := by
   rw [hn, hn0]
   simp
 
-/-- A projected `onSide` contact is locally one-sided for the log passages. -/
-theorem locallyOneSided_of_project {a b : Passage} {z : ℂ} {s t : ℝ} {e : Side}
-    (h : (a.project z).onSide (b.project z) s t e) : LocallyOneSided a.pos b.pos s t := by
-  obtain ⟨-, f, ⟨-, h0, N, hN, hmono, hreal⟩, hev⟩ := h
-  set φ : ℂ → ℂ := fun w => f.F (Complex.exp w + z)
+/-- Pull a straightening chart of the projected passage back through a local exponential chart. -/
+theorem projectStraightChart {a : Passage} {z : ℂ} {s : ℝ} {f : Flattening}
+    (h : f.straight (a.project z) s) :
+    StraightChart a.pos s (fun w => f.F (Complex.exp w + z)) := by
+  obtain ⟨-, h0, N, hN, hmono, hreal⟩ := h
+  let φ : ℂ → ℂ := fun w => f.F (Complex.exp w + z)
   have hφc : Continuous φ := f.F.continuous.comp (Complex.continuous_exp.add continuous_const)
-  refine ⟨φ, ⟨Metric.ball (a.pos s) 1, Metric.isOpen_ball, Metric.mem_ball_self one_pos,
-    hφc.continuousOn, ?_, ?_, h0, N, hN, hmono, hreal⟩, ?_⟩
+  refine ⟨Metric.ball (a.pos s) 1, Metric.isOpen_ball, Metric.mem_ball_self one_pos,
+    hφc.continuousOn, ?_, ?_, h0, N, hN, hmono, hreal⟩
   · intro x hx y hy hxy
     have : Complex.exp x + z = Complex.exp y + z := f.F.injective hxy
     exact exp_injOn_ball _ hx hy (add_right_cancel this)
@@ -90,19 +91,26 @@ theorem locallyOneSided_of_project {a b : Passage} {z : ℂ} {s t : ℝ} {e : Si
       simp only [φ, image_image]
     rw [this]
     exact f.F.isOpenMap _ ((isOpenMap_add_right z) _ (Complex.isOpenMap_exp W hW))
-  · cases e with
-    | left =>
-      left
-      filter_upwards [hev] with u hu
-      have : Flattening.height f Side.left (b.project z) u = (φ (b.pos u)).im := by
-        simp [Flattening.height, Side.sign, φ, Passage.project]
-      linarith
-    | right =>
-      right
-      filter_upwards [hev] with u hu
-      have : Flattening.height f Side.right (b.project z) u = -(φ (b.pos u)).im := by
-        simp [Flattening.height, Side.sign, φ, Passage.project]
-      linarith
+
+/-- A projected `onSide` contact is locally one-sided for the log passages. -/
+theorem locallyOneSided_of_project {a b : Passage} {z : ℂ} {s t : ℝ} {e : Side}
+    (h : (a.project z).onSide (b.project z) s t e) : LocallyOneSided a.pos b.pos s t := by
+  obtain ⟨-, f, hf, hev⟩ := h
+  let φ : ℂ → ℂ := fun w => f.F (Complex.exp w + z)
+  refine ⟨φ, projectStraightChart hf, ?_⟩
+  cases e with
+  | left =>
+    left
+    filter_upwards [hev] with u hu
+    have : Flattening.height f Side.left (b.project z) u = (φ (b.pos u)).im := by
+      simp [Flattening.height, Side.sign, φ, Passage.project]
+    linarith
+  | right =>
+    right
+    filter_upwards [hev] with u hu
+    have : Flattening.height f Side.right (b.project z) u = -(φ (b.pos u)).im := by
+      simp [Flattening.height, Side.sign, φ, Passage.project]
+    linarith
 
 /-- **One-sidedness for passages.** -/
 theorem passage_oneSided {a b : Passage} (ha : ProperLine a.pos) (hb : Continuous b.pos)
