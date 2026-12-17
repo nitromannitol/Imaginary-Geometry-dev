@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N4_3Start
 import IGBlueprint.Lib.N1_1Mirror
-import IGBlueprint.Lib.N37_3G1
+import IGBlueprint.Lib.N15_3G1Cut
 import IGBlueprint.Lib.N9_2Track
 
 /-!
@@ -25,7 +25,7 @@ open IGBlueprint
 theorem trace_path {a : Stage} (hg : a.generated) :
     a.path.trace = a.fromTime '' unitInterval := by
   unfold Stage.path
-  rw [N1_1.ofFun_eq_rawOf (N4_3Start.fromTime_continuousOn hg), N37_3.trace_ofRaw]
+  rw [N1_1.ofFun_eq_rawOf (N4_3Start.fromTime_continuousOn hg), N15_3G1Cut.trace_ofRaw]
   ext p
   constructor
   · rintro ⟨u, rfl⟩
