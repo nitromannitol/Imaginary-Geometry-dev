@@ -31,21 +31,21 @@ theorem crit_neg {k : ℝ} (hk : ordinary k) : crit k < 0 := by
   unfold crit
   linarith [hk.2]
 
-/-- **A nonnegative reading on a side keeps the chord off that open ray.** -/
-theorem ae_avoid_full {k : ℝ} (hk : ordinary k) {v : Word} (hv : v.legal) (s : Side)
-    (hpos : ∀ r, 0 ≤ r → 0 ≤ v.cum s r) :
+/-- Reading at least the avoidance threshold on a side keeps the chord off that whole open ray. -/
+theorem ae_avoid_full_of_threshold {k : ℝ} (hk : ordinary k) {v : Word} (hv : v.legal) (s : Side)
+    (hpos : ∀ r, 0 ≤ r → avoid k ≤ v.cum s r) :
     ∀ᵐ c ∂chordal k v, Disjoint c.realTrace s.ray := by
-  have h1 := ae_avoid hk (N5_2.ready_of_legal hv) s fun r hr =>
-    (avoid_nonpos hk).trans (hpos r hr)
+  have h1 := ae_avoid hk (N5_2.ready_of_legal hv) s hpos
   have hfin := N6_3.ae_finish_legal hk.1 hv
-  have hnl : ∀ r, 0 ≤ r → -2 < v.cum s r := fun r hr => by linarith [hpos r hr]
+  have hnl := hv.2 s
+  have hcrit : crit k < avoid k := by unfold crit avoid; linarith
   cases s
   · have hj : ∀ j : Fin v.left.length, ∀ᵐ c ∂chordal k v,
         v.xL j < 0 → c.finish = pole → v.xL j ∉ c.realTrace := by
       intro j
       by_cases hz : v.xL j < 0
       · filter_upwards [N15_2.novisit_left hk.1 hv.1 j hz (fun r hr _ => hnl r hr)
-          ((crit_neg hk).trans_le (hpos _ (abs_nonneg _)))] with c hc _ using hc
+          (hcrit.trans_le (hpos _ (abs_nonneg _)))] with c hc _ using hc
       · exact Filter.Eventually.of_forall fun c h => absurd h hz
     filter_upwards [h1, hfin, ae_all_iff.2 hj] with c hc hf hj
     rw [Set.disjoint_left]
@@ -67,7 +67,7 @@ theorem ae_avoid_full {k : ℝ} (hk : ordinary k) {v : Word} (hv : v.legal) (s :
       intro j
       by_cases hz : 0 < v.xR j
       · filter_upwards [N15_3.novisit_right hk.1 hv.1 j hz (fun r hr _ => hnl r hr)
-          ((crit_neg hk).trans_le (hpos _ hz.le))] with c hc _ using hc
+          (hcrit.trans_le (hpos _ hz.le))] with c hc _ using hc
       · exact Filter.Eventually.of_forall fun c h => absurd h hz
     filter_upwards [h1, hfin, ae_all_iff.2 hj] with c hc hf hj
     rw [Set.disjoint_left]
@@ -84,6 +84,12 @@ theorem ae_avoid_full {k : ℝ} (hk : ordinary k) {v : Word} (hv : v.legal) (s :
       · subst hj'
         exact hj j hx0 hf hxc
     · exact Set.disjoint_left.1 hc hxc ⟨hxs, hxm⟩
+
+/-- A nonnegative reading is sufficient for full ray avoidance. -/
+theorem ae_avoid_full {k : ℝ} (hk : ordinary k) {v : Word} (hv : v.legal) (s : Side)
+    (hpos : ∀ r, 0 ≤ r → 0 ≤ v.cum s r) :
+    ∀ᵐ c ∂chordal k v, Disjoint c.realTrace s.ray :=
+  ae_avoid_full_of_threshold hk hv s fun r hr => (avoid_nonpos hk).trans (hpos r hr)
 
 /-- **The left path misses the open right ray.** -/
 theorem ae_avoid_left_full {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal) :
