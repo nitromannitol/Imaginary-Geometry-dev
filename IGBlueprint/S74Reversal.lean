@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N74_1Sep
 import IGBlueprint.S73Changes
 import IGBlueprint.S53Dual
 
@@ -42,7 +43,10 @@ theorem n74_1 (B : Set Curve) (hB : IsCompact B)
         ∃ φ : ℂ → ℂ, EqOn φ (localCoord (e.j t ∘ e.inv s)) (pt ⁻¹' (e.inv s ⁻¹' e.domain t) ∩ D) ∧
           AnalyticAt ℂ φ (e.seedAccess s) ∧
           C⁻¹*‖deriv φ (e.seedAccess s)‖ ≤ R ∧ R ≤ C*‖deriv φ (e.seedAccess s)‖) := by
-  sorry
+  exact Lib.N74_1Scale.n74_1_of_zero B hs (Lib.N74_1Gap.gap_uniform_zero B hB hs)
+    (Lib.N74_1Chart.dv_of_unif B hs (Lib.N74_1Collar.unif_of_arcData B hs
+      (Lib.N74_1Ubc.arcData_of_geom B hB hs (Lib.N74_1Cut.arcGeom_of_chart B hB hs
+        fun d hd => Lib.N74_1Acc.chartAcc_of_sep B hB hs hd (Lib.N74_1Sep.chartSep B hB hs d)))))
 
 theorem n74_2 (q ρ μ : ℝ) (hq : 0 < q ∧ q < 4) (hρ : avoid q ≤ ρ) :
     ordinaryReverse q ρ μ := by
