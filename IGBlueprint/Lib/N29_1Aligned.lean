@@ -9,19 +9,22 @@ namespace IGBlueprint.Lib.N29_1
 
 open IGBlueprint Set
 
+/-- The regular field read in an opening of the time-zero exterior. -/
+def openingPullback (e : PlaneRay) (p : Seed) (o : Opening) (H : PlaneField) : Fld (hCap (2 * o.R)) :=
+  pullAdd (hCap (2 * o.R)) o.f (o.correction p.q p.b)
+    (pullAdd punctured (localCoord (e.inv 0))
+      (fun z => -e.chartTerm p 0 (localCoord (e.inv 0) z)) H)
+
 /-- One aligned lift cannot have the same bank reading under two distinct additive constants.
 The hypothesis records constant-shift covariance for the two chart changes in `aligned`. -/
 theorem eq_zero_of_aligned_shift {e : PlaneRay} {p : Seed} {H : PlaneField} {d : ℝ}
     (hchart : ∀ o : Opening, o.a = e.lifted p.ρ 0 → o.valid →
-      pullAdd (hCap (2 * o.R)) o.f (o.correction p.q p.b)
-          (pullAdd punctured (localCoord (e.inv 0)) (fun z => -e.chartTerm p 0 (localCoord (e.inv 0) z))
-            (shift H d)) =
-        shift (pullAdd (hCap (2 * o.R)) o.f (o.correction p.q p.b)
-          (pullAdd punctured (localCoord (e.inv 0)) (fun z => -e.chartTerm p 0 (localCoord (e.inv 0) z)) H)) d)
+      openingPullback e p o (shift H d) = shift (openingPullback e p o H) d)
     (h₀ : e.aligned p H) (h₁ : e.aligned p (shift H d)) : d = 0 := by
   obtain ⟨⟨o, ho, hv, hu⟩, hread⟩ := h₀
   have hread₀ := hread o ho hv hu
   have hread₁ := h₁.2 o ho hv hu
+  change o.reads p.q (openingPullback e p o (shift H d)) at hread₁
   rw [hchart o ho hv] at hread₁
   exact BankTest.reads_shift hv hread₀ hread₁
 
@@ -89,10 +92,10 @@ theorem no_aligned_height_between {e : PlaneRay} {p : Seed} (hr : 0 < p.r)
   omega
 
 /-- A valid opening and the reciprocal exterior chart preserve constant field shifts. -/
-theorem eq_zero_of_aligned_reciprocal {e : PlaneRay} {p : Seed} {H : PlaneField} {d : ℝ}
-    (hf : reciprocalDisk (e.trace 0) 0 (e.inv 0))
-    (h₀ : e.aligned p H) (h₁ : e.aligned p (shift H d)) : d = 0 := by
-  refine eq_zero_of_aligned_shift (fun o ho hv => ?_) h₀ h₁
+theorem openingPullback_shift {e : PlaneRay} {p : Seed} {o : Opening} (H : PlaneField) (d : ℝ)
+    (hf : reciprocalDisk (e.trace 0) 0 (e.inv 0)) (ho : o.a = e.lifted p.ρ 0) (hv : o.valid) :
+    openingPullback e p o (shift H d) = shift (openingPullback e p o H) d := by
+  unfold openingPullback
   rw [PlaneTurn.exterior_shift hf p H d]
   obtain ⟨a, z, R, x⟩ := o
   change a = CircleWord.reciprocal (-(e.U 0)) (-(e.V 0)) p.ρ at ho
@@ -109,6 +112,12 @@ theorem eq_zero_of_aligned_reciprocal {e : PlaneRay} {p : Seed} {H : PlaneField}
   simpa only [sub_zero] using PlaneTurn.pullAdd_shift hd hi hm hg d 0
     (fun _ _ => (sub_zero _).symm)
     (pullAdd punctured (localCoord (e.inv 0)) (fun z => -e.chartTerm p 0 (localCoord (e.inv 0) z)) H)
+
+/-- The bank reading of a reciprocal exterior fixes its additive constant. -/
+theorem eq_zero_of_aligned_reciprocal {e : PlaneRay} {p : Seed} {H : PlaneField} {d : ℝ}
+    (hf : reciprocalDisk (e.trace 0) 0 (e.inv 0))
+    (h₀ : e.aligned p H) (h₁ : e.aligned p (shift H d)) : d = 0 :=
+  eq_zero_of_aligned_shift (fun _ ho hv => openingPullback_shift H d hf ho hv) h₀ h₁
 
 /-- The two bank readings for one canonical geometry are incompatible at a height difference
 strictly between zero and its period. -/
