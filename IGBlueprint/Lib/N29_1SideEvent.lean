@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N29_1W
-import IGBlueprint.Lib.N14_1Chain
+import IGBlueprint.Lib.RationalBallCover
 
 set_option autoImplicit false
 noncomputable section
