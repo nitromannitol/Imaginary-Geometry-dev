@@ -48,18 +48,17 @@ private theorem above_deck {f g : ℝ → ℂ} (h : Above f g) (j : ℤ) :
 /-- A fixed actual conic pair obeys the correctly indexed betweenness if its 29.1 comparison
 conclusions hold and the canonical lifts have common-translation covariance under the
 dyadic field shift. The normalized-ray regularity and the field version are explicit inputs. -/
-theorem fixed_pair_between_of_covariance {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {p : Seed}
+theorem fixed_pair_between_of_comparison_covariance {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {p : Seed}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray} (hp : p.good)
     (hg : RayFamily (.plane p.r) p P (fun _ => 0) θ h γ) {F : WPField p.r → PlaneRay}
     (hF : PlaneVersion p F) (hd : (θ 1 - θ 0) * p.σ ∈ Ioo 0 p.r)
     (hreg : ∀ᵐ e ∂p.rayLaw, e.generated ∧ LogProps e ∧ Continuous e.tipLog)
     (hMix : Mixing (entrance p) (dyadicJoint p))
-    (horder : ∀ᵐ ω ∂P,
-      (∀ i j : ℤ, IsLine (Passage.logLine ⊤ (γ ω 0) p (θ 0) i) ∧ IsLine (Passage.logLine ⊤ (γ ω 1) p (θ 1) j)) ∧
-      ¬ ((Passage.logLine ⊤ (γ ω 0) p (θ 0) 0).project 0).sharedAny ((Passage.logLine ⊤ (γ ω 1) p (θ 1) 0).project 0) ∧
-      ∃ i : ℤ, range (Passage.logLine ⊤ (γ ω 1) p (θ 1) 0).pos ⊆
-        closure (upSet (Passage.logLine ⊤ (γ ω 0) p (θ 0) i).pos) ∩
-        closure (downSet (Passage.logLine ⊤ (γ ω 0) p (θ 0) (i+1)).pos))
+    (hcompare : ∀ᵐ ω ∂P,
+      let a := (Passage.logLine ⊤ (γ ω 0) p (θ 0) 0).pos
+      let b := (Passage.logLine ⊤ (γ ω 1) p (θ 1) 0).pos
+      let A := (Passage.logLine ⊤ (γ ω 0) p (θ 0) 1).pos
+      (Lt a b ∨ Lt b a) ∧ (Lt b A ∨ Lt A b))
     (L : WPField p.r → ℝ → ℂ) (hLm : ∀ t : ℝ, Measurable fun y => L y t)
     (hprop : ∀ y, (F y).generated → (∀ t, (F y).η t ≠ 0) → ProperLine (F y).tipLog → ProperLine (L y))
     (hread : ∀ H : PlaneField, let y := reduceField p.r H
@@ -106,8 +105,7 @@ theorem fixed_pair_between_of_covariance {Ω : Type} [MeasurableSpace Ω] {P : M
   have hcY : ∀ᵐ ω ∂P,
       (Lt (L (Y ω)) (G (Y ω)) ∨ Lt (G (Y ω)) (L (Y ω))) ∧
       (Lt (G (Y ω)) (K (Y ω)) ∨ Lt (K (Y ω)) (G (Y ω))) := by
-    filter_upwards [horder, hsample, hLY, hGY, hKY] with ω ho hs hl hg hk
-    have hc := strict_comparisons_of_between ho.1 ho.2.1 ho.2.2
+    filter_upwards [hcompare, hsample, hLY, hGY, hKY] with ω hc hs hl hg hk
     let m := ⌊H ω (unitTest ⊤) / p.r⌋
     change (Passage.logLine ⊤ (γ ω 0) p (θ 0) 0).pos = deck m ∘ L (Y ω) ∧
       (Passage.logLine ⊤ (γ ω 1) p (θ 1) 0).pos = deck m ∘ G (Y ω) ∧
@@ -131,5 +129,38 @@ theorem fixed_pair_between_of_covariance {Ω : Type} [MeasurableSpace Ω] {P : M
   have h0 : Above (L (Y ω)) (G (Y ω)) := hb.trans inter_subset_left
   have h1 : Above (G (Y ω)) (K (Y ω)) := above_of_below hg hk (hb.trans inter_subset_right)
   exact between_of_above (properLine_deck hg m) (properLine_deck hk m) (above_deck h0 m) (above_deck h1 m)
+
+/-- The geometric conclusions of 29.1 for the given pair provide the two strict comparisons
+in the fixed-pair covariance reduction. -/
+theorem fixed_pair_between_of_covariance {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {p : Seed}
+    {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray} (hp : p.good)
+    (hg : RayFamily (.plane p.r) p P (fun _ => 0) θ h γ) {F : WPField p.r → PlaneRay}
+    (hF : PlaneVersion p F) (hd : (θ 1 - θ 0) * p.σ ∈ Ioo 0 p.r)
+    (hreg : ∀ᵐ e ∂p.rayLaw, e.generated ∧ LogProps e ∧ Continuous e.tipLog)
+    (hMix : Mixing (entrance p) (dyadicJoint p))
+    (horder : ∀ᵐ ω ∂P,
+      (∀ i j : ℤ, IsLine (Passage.logLine ⊤ (γ ω 0) p (θ 0) i) ∧ IsLine (Passage.logLine ⊤ (γ ω 1) p (θ 1) j)) ∧
+      ¬ ((Passage.logLine ⊤ (γ ω 0) p (θ 0) 0).project 0).sharedAny ((Passage.logLine ⊤ (γ ω 1) p (θ 1) 0).project 0) ∧
+      ∃ i : ℤ, range (Passage.logLine ⊤ (γ ω 1) p (θ 1) 0).pos ⊆
+        closure (upSet (Passage.logLine ⊤ (γ ω 0) p (θ 0) i).pos) ∩
+        closure (downSet (Passage.logLine ⊤ (γ ω 0) p (θ 0) (i+1)).pos))
+    (L : WPField p.r → ℝ → ℂ) (hLm : ∀ t : ℝ, Measurable fun y => L y t)
+    (hprop : ∀ y, (F y).generated → (∀ t, (F y).η t ≠ 0) → ProperLine (F y).tipLog → ProperLine (L y))
+    (hread : ∀ H : PlaneField, let y := reduceField p.r H
+      let e := F y
+      let m := ⌊H (unitTest ⊤) / p.r⌋
+      e.generated → (∀ t, e.η t ≠ 0) → ∀ i : ℤ, (e.addIndex i).aligned p H →
+        deck i ∘ e.tipLog = deck m ∘ L y)
+    (htrans : let d := (θ 1 - θ 0) * p.σ
+      ∀ᵐ y ∂wpField p.r, ∃ w : ℂ,
+        range (L (dyadicField p y)) = (fun z => z + w) '' range (L y) ∧
+        range (deck (angleOffset p d (dyadicField p y)) ∘ L ((dyadicField p y).raise d)) =
+          (fun z => z + w) '' range (deck (angleOffset p d y) ∘ L (y.raise d))) :
+    ∀ᵐ ω ∂P, range (Passage.logLine ⊤ (γ ω 1) p (θ 1) 0).pos ⊆
+      closure (upSet (Passage.logLine ⊤ (γ ω 0) p (θ 0) 0).pos) ∩
+      closure (downSet (Passage.logLine ⊤ (γ ω 0) p (θ 0) 1).pos) := by
+  refine fixed_pair_between_of_comparison_covariance hp hg hF hd hreg hMix ?_ L hLm hprop hread htrans
+  filter_upwards [horder] with ω ho
+  exact strict_comparisons_of_between ho.1 ho.2.1 ho.2.2
 
 end IGBlueprint.Lib.N29_2
