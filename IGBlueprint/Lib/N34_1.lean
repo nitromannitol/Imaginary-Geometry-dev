@@ -1,4 +1,4 @@
-import IGBlueprint.S21Entrance
+import IGBlueprint.DiskMean
 import Mathlib.Topology.EMetricSpace.BoundedVariation
 import Mathlib.Analysis.Calculus.MeanValue
 
