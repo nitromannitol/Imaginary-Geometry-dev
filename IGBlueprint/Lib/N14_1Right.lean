@@ -230,14 +230,15 @@ end ChartR
 
 /-- **The region of a strip chart between the ray of side `s` and a chord is a pocket on `s`**,
 given that the region reaches into `ℍ` next to that ray. -/
-theorem region_eq_pocket_side (s : Side) {c : Curve} (hc : N4_5I.Good c)
+theorem region_eq_pocket_side_simple (s : Side) {c : Curve}
+    (hs : c.Simple) (h0 : c.run 0 = pt 0) (h1 : c.run 1 = pole)
+    (hin : c.trace ⊆ closure half)
     (hav : Disjoint c.realTrace s.ray)
     {f : SphereMap} {U : Region} (hf : StripChart f U (pt 0) pole)
     (hbl : bank f s = s.physicalRay) (hbr : bank f s.opp = c.openTrace)
     (hreach : ∃ y ∈ s.ray, ∀ ρ > 0, ∃ w ∈ Metric.ball (y : ℂ) ρ, 0 < w.im ∧ pt w ∈ U) :
     ∃ p : Pocket, p.ofChord c ∧ p.side = s ∧ p.first = 0 ∧ p.last = 1 ∧
       U = onSphere p.dom := by
-  obtain ⟨hs, h0, h1, hin, -⟩ := hc
   obtain ⟨y, hyl, happ⟩ := hreach
   have hoff : ∀ t ∈ s.ray, realPt t ∉ c.trace := fun t ht htc =>
     Set.disjoint_left.1 hav (show t ∈ c.realTrace from htc) ht
@@ -368,19 +369,29 @@ theorem region_eq_pocket_side (s : Side) {c : Curve} (hc : N4_5I.Good c)
           exact hnotT (N9_8.openTrace_part_subset c _ _ hmem)
   exact Set.Subset.antisymm hUD hDU
 
+theorem region_eq_pocket_side (s : Side) {c : Curve} (hc : N4_5I.Good c)
+    (hav : Disjoint c.realTrace s.ray)
+    {f : SphereMap} {U : Region} (hf : StripChart f U (pt 0) pole)
+    (hbl : bank f s = s.physicalRay) (hbr : bank f s.opp = c.openTrace)
+    (hreach : ∃ y ∈ s.ray, ∀ ρ > 0, ∃ w ∈ Metric.ball (y : ℂ) ρ, 0 < w.im ∧ pt w ∈ U) :
+    ∃ p : Pocket, p.ofChord c ∧ p.side = s ∧ p.first = 0 ∧ p.last = 1 ∧
+      U = onSphere p.dom :=
+  region_eq_pocket_side_simple s hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 hav hf hbl hbr hreach
+
 /-! ### The chart between the chord and the right ray -/
 
 /-- **A right pocket chart is a chart between the chord and the right ray.** -/
-theorem isBetween_pocket_right {c : Curve} (hc : N4_5I.Good c)
+theorem isBetween_pocket_right_simple {c : Curve}
+    (hs : c.Simple) (h0 : c.run 0 = pt 0) (h1 : c.run 1 = pole)
     (hav : Disjoint c.realTrace Side.right.ray) {p : Pocket} (hp : p.ofChord c)
     (hps : p.side = .right) :
     IsBetween c (alongRay .right) (onSphere p.dom) p.chart := by
-  have hfl := first_last hc.1 hc.2.1 hc.2.2.1 hp (hps ▸ hav)
+  have hfl := first_last hs h0 h1 hp (hps ▸ hav)
   have hsc := hp.2.2.2.2.1
   rw [hfl.1, hfl.2] at hsc
   refine ⟨hsc, ?_, ?_, ?_, ?_⟩
-  · rw [alongRay_start]; exact hc.2.1.symm
-  · rw [alongRay_finish]; exact hc.2.2.1.symm
+  · rw [alongRay_start]; exact h0.symm
+  · rw [alongRay_finish]; exact h1.symm
   · have := hp.2.2.2.2.2.2.2.1
     rw [hps] at this
     simp only [Side.opp] at this
@@ -388,29 +399,44 @@ theorem isBetween_pocket_right {c : Curve} (hc : N4_5I.Good c)
     unfold Pocket.arc
     rw [hfl.1, hfl.2, N1_1.part_zero_one]
   · rw [alongRay_openTrace]
-    have := base_eq hc hav hp hps
+    have := base_eq' hs h0 h1 hav hp hps
     unfold Pocket.base at this
     rw [hps] at this
     exact this
+
+theorem isBetween_pocket_right {c : Curve} (hc : N4_5I.Good c)
+    (hav : Disjoint c.realTrace Side.right.ray) {p : Pocket} (hp : p.ofChord c)
+    (hps : p.side = .right) :
+    IsBetween c (alongRay .right) (onSphere p.dom) p.chart :=
+  isBetween_pocket_right_simple hc.1 hc.2.1 hc.2.2.1 hav hp hps
+
+theorem betweenChart_spec_right_simple {c : Curve}
+    (hs : c.Simple) (h0 : c.run 0 = pt 0) (h1 : c.run 1 = pole)
+    (hin : c.trace ⊆ closure half)
+    (hav : Disjoint c.realTrace Side.right.ray) :
+    ∃ U, StripChart (betweenChart c (alongRay .right)) U (pt 0) pole ∧
+      bank (betweenChart c (alongRay .right)) .left = c.openTrace ∧
+      bank (betweenChart c (alongRay .right)) .right = Side.right.physicalRay := by
+  obtain ⟨p, hp, hps, -⟩ := exists_side_pocket hs h0 h1 hin .right hav
+  have hex : ∃ f, ∃ U, IsBetween c (alongRay .right) U f :=
+    ⟨p.chart, _, isBetween_pocket_right_simple hs h0 h1 hav hp hps⟩
+  obtain ⟨U, hU⟩ : ∃ U, IsBetween c (alongRay .right) U (betweenChart c (alongRay .right)) :=
+    Classical.epsilon_spec hex
+  obtain ⟨hfU, -, -, hbl, hbr⟩ := hU
+  have hfU' : StripChart (betweenChart c (alongRay .right)) U (pt 0) pole := by
+    have e0 : c.start = pt 0 := h0
+    have e1 : c.finish = pole := h1
+    rw [e0, e1] at hfU
+    exact hfU
+  rw [alongRay_openTrace] at hbr
+  exact ⟨U, hfU', hbl, hbr⟩
 
 theorem betweenChart_spec_right {c : Curve} (hc : N4_5I.Good c)
     (hav : Disjoint c.realTrace Side.right.ray) :
     ∃ U, StripChart (betweenChart c (alongRay .right)) U (pt 0) pole ∧
       bank (betweenChart c (alongRay .right)) .left = c.openTrace ∧
-      bank (betweenChart c (alongRay .right)) .right = Side.right.physicalRay := by
-  obtain ⟨p, hp, hps, -⟩ := exists_side_pocket hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 .right hav
-  have hex : ∃ f, ∃ U, IsBetween c (alongRay .right) U f :=
-    ⟨p.chart, _, isBetween_pocket_right hc hav hp hps⟩
-  obtain ⟨U, hU⟩ : ∃ U, IsBetween c (alongRay .right) U (betweenChart c (alongRay .right)) :=
-    Classical.epsilon_spec hex
-  obtain ⟨hfU, -, -, hbl, hbr⟩ := hU
-  have hfU' : StripChart (betweenChart c (alongRay .right)) U (pt 0) pole := by
-    have e0 : c.start = pt 0 := hc.2.1
-    have e1 : c.finish = pole := hc.2.2.1
-    rw [e0, e1] at hfU
-    exact hfU
-  rw [alongRay_openTrace] at hbr
-  exact ⟨U, hfU', hbl, hbr⟩
+      bank (betweenChart c (alongRay .right)) .right = Side.right.physicalRay :=
+  betweenChart_spec_right_simple hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 hav
 
 /-- **The chart between a good chord missing the right ray and that ray** is, on the closed
 half-plane, a right pocket chart composed with a dilation. -/
