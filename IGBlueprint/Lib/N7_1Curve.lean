@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N5_2G
 import IGBlueprint.Lib.N17_2Rev
-import IGBlueprint.Lib.N74_1Ray
+import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.N6_3Iso
 import IGBlueprint.Lib.N37_3G1
 import IGBlueprint.Lib.N3_2
@@ -25,6 +25,13 @@ namespace IGBlueprint.Lib.N7_1C
 open IGBlueprint IGBlueprint.Lib
 
 local notation "I" => unitInterval
+
+/-- The constant-clock representative of a simple curve is injective. -/
+theorem injective_rep {c : Curve} (hc : c.Simple) : Function.Injective c.rep := by
+  intro a b h
+  refine Subtype.ext (hc a.2 b.2 ?_)
+  rw [N17_2Chart.run_coe, N17_2Chart.run_coe]
+  exact h
 
 /-- **An injective raw curve is fixed by its range and its ends.** -/
 theorem ofRaw_eq_of_range {p q : RawCurve} (hp : Function.Injective p) (hq : Function.Injective q)
@@ -86,8 +93,8 @@ theorem changeEnds_eq {X Y : Curve} (hX : X.Simple) (hY : Y.Simple)
     rw [N1_1.map_eq_cmap hiso, N17_2Rev.rev_eq, N1_1.cmap_ofRaw]
   rw [e1]
   conv_rhs => rw [← N1_2.ofRaw_rep (N4_3Rep.hasRep Y)]
-  have hXi := N74_1Ray.injective_rep hX
-  have hYi := N74_1Ray.injective_rep hY
+  have hXi := injective_rep hX
+  have hYi := injective_rep hY
   refine ofRaw_eq_of_range ?_ hYi ?_ ?_ ?_
   · intro a b hab
     simp only [N1_1.rawMap_apply, N17_2Rev.revRaw_apply] at hab
