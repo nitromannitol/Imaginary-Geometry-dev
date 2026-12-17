@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N15_3Ins
 import IGBlueprint.Lib.N2_7Life
 import IGBlueprint.Lib.N2_5Stage
-import IGBlueprint.Lib.N37_3G1
+import IGBlueprint.Lib.N15_3G1Cut
 import IGBlueprint.Lib.N4_3Rep
 import InteractingSLE.Spec.Supplement.CounterflowSeedGerm
 import InteractingSLE.Spec.Supplement.GW4LeafConn
@@ -190,7 +190,7 @@ theorem exists_good_stage {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.ordered) (y 
     by_contra hne
     simp [Stage.fromTime, Stage.endPoint, hne, pt, pole] at hω1
   have hη : ∃ t : ℝ≥0, (X ω).η t = (y : ℂ) := by
-    simp only [Curve.realTrace, mem_preimage, N37_3.trace_ofRaw, mem_range] at hω2
+    simp only [Curve.realTrace, mem_preimage, N15_3G1Cut.trace_ofRaw, mem_range] at hω2
     obtain ⟨u, hu⟩ := hω2
     rw [PathMeasurable.raw_apply, if_pos hgood] at hu
     unfold Stage.fromTime at hu
