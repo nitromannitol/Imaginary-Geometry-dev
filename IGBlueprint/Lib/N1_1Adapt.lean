@@ -399,12 +399,17 @@ variable {E : Set Curve} {x : ℝ}
 /-- **The gap data of the family.** As `levy_cases`, but for `σ > 0` the conclusion is the full
 `GapData` with `ρ + 2 = m + σ²/2`: the driver and the mark are adapted to the time-changed
 filtration of the curve prefixes, for which `B` is a Brownian motion. -/
-theorem gapData_of_levy {G : ℝ → Measure Curve}
+theorem gapData_with_martingales {G : ℝ → Measure Curve}
     (hdil : ∀ x, 0 ≤ x → ∀ a : ℝ, 0 < a → inChart (dilation a) (G x) = G (a * x))
     (hR : ∀ x, 0 ≤ x → RestartU (G x) (MarkQ G x)) (hx : 0 < x)
     (hEm : MeasurableSet E) (hEg : ∀ c ∈ E, GoodD c) (hEx : ∀ᵐ c ∂G x, c ∈ E) :
     ∃ E' : Set Curve, MeasurableSet E' ∧ (∀ᵐ c ∂G x, c ∈ E') ∧ E' ⊆ E ∧
       (∀ c ∈ E', ClockOK E x c) ∧ ∃ m σ : ℝ, 0 ≤ σ ∧
+        (∃ hm : ∀ t, Measurable (procY E E' x t),
+          (∀ c, Continuous fun s => procY E E' x s c) ∧ (∀ c, procY E E' x 0 c = 0) ∧
+          Martingale (fun s c => procY E E' x s c - m * s) (ContinuousLevy.filt hm) (G x) ∧
+          Martingale (fun s c => (procY E E' x s c - m * s) ^ 2 - σ ^ 2 * s)
+            (ContinuousLevy.filt hm) (G x)) ∧
         (σ = 0 → 0 ≤ m → Deterministic (G x) ∧
           ∀ᵐ c ∂G x, ∀ t : ℝ≥0, (VE E x c t - WE E c t) ^ 2 = x ^ 2 + 2 * m * t) ∧
         (0 < σ → ∀ S : Set Curve, MeasurableSet S → (∀ᵐ c ∂G x, c ∈ S) →
@@ -418,7 +423,7 @@ theorem gapData_of_levy {G : ℝ → Measure Curve}
   obtain ⟨Ψ, hΨv, hΨ, henv⟩ := exists_sclk_stop_both hEm hEg x
   obtain ⟨hm, hc, h0, m, σ, hσ, hM, hQ⟩ := levy_logGap hx hprob (hdil x hx.le) hgood
     (hR x hx.le) hEm hEg hEx hΨv hΨ henv hE'm hE'x hE'E hE'C
-  refine ⟨E', hE'm, hE'x, hE'E, hE'C, m, σ, hσ, fun hσ0 hm0 => ?_,
+  refine ⟨E', hE'm, hE'x, hE'E, hE'C, m, σ, hσ, ⟨hm,hc,h0,hM,hQ⟩, fun hσ0 hm0 => ?_,
     fun hσp S hSm hSx hNE => ?_⟩
   · subst hσ0
     have hd := ae_eq_drift hc h0 hQ
@@ -502,6 +507,21 @@ theorem gapData_of_levy {G : ℝ → Measure Curve}
     intro v _
     simp only
     rw [mul_exp_procY_eq hx hcE (hE2C c hcE) (hτT v.toNNReal c)]
+
+theorem gapData_of_levy {G : ℝ → Measure Curve}
+    (hdil : ∀ x, 0 ≤ x → ∀ a : ℝ, 0 < a → inChart (dilation a) (G x) = G (a * x))
+    (hR : ∀ x, 0 ≤ x → RestartU (G x) (MarkQ G x)) (hx : 0 < x)
+    (hEm : MeasurableSet E) (hEg : ∀ c ∈ E, GoodD c) (hEx : ∀ᵐ c ∂G x, c ∈ E) :
+    ∃ E' : Set Curve, MeasurableSet E' ∧ (∀ᵐ c ∂G x, c ∈ E') ∧ E' ⊆ E ∧
+      (∀ c ∈ E', ClockOK E x c) ∧ ∃ m σ : ℝ, 0 ≤ σ ∧
+        (σ = 0 → 0 ≤ m → Deterministic (G x) ∧
+          ∀ᵐ c ∂G x, ∀ t : ℝ≥0, (VE E x c t - WE E c t) ^ 2 = x ^ 2 + 2 * m * t) ∧
+        (0 < σ → ∀ S : Set Curve, MeasurableSet S → (∀ᵐ c ∂G x, c ∈ S) →
+          (∀ c ∈ S, ∀ T, 0 ≤ T → sT E x c T ≠ ⊤) →
+          GapData (G x) E x σ (m + σ ^ 2 / 2 - 2)) := by
+  obtain ⟨E',hF,hG,hsub,hC,m,σ,hσ,_,hdet,hgap⟩ :=
+    gapData_with_martingales hdil hR hx hEm hEg hEx
+  exact ⟨E',hF,hG,hsub,hC,m,σ,hσ,hdet,hgap⟩
 
 end Assemble
 
