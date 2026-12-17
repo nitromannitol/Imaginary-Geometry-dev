@@ -40,4 +40,34 @@ theorem tipLog_viewedAt {e : PlaneRay} (he : e.generated) (c : ℝ) :
   push_cast
   ring
 
+/-- Transport of two selected sheets through a capacity shift is equivalent to matching
+their real driver values at the new cut. -/
+theorem selected_tipLog_viewedAt_iff {e : PlaneRay} (he : e.generated) (c : ℝ) (i j : ℤ) :
+    (∀ s, deck j ((e.viewedAt c).tipLog s) = deck i (e.tipLog (s + c)) - (c : ℂ)) ↔
+      fracTurn (e.U c) + (j : ℝ) * fullTurn = e.U c + (i : ℝ) * fullTurn := by
+  obtain ⟨k, hk, htip⟩ := tipLog_viewedAt he c
+  have hlog (s : ℝ) :
+      deck j ((e.viewedAt c).tipLog s) = deck (k + j) (e.tipLog (s + c) - (c : ℂ)) := by
+    rw [htip, deck_deck]
+  have hr (s : ℝ) : deck i (e.tipLog (s + c)) - (c : ℂ) =
+      deck i (e.tipLog (s + c) - (c : ℂ)) := by
+    unfold deck
+    ring
+  have hTurn : 0 < fullTurn := by unfold fullTurn; positivity
+  constructor
+  · intro h
+    have h0 := h 0
+    rw [hlog, hr] at h0
+    have hn := congrArg Complex.im h0
+    simp [deck, Complex.mul_im] at hn
+    have hi : (k : ℝ) + (j : ℝ) = (i : ℝ) := hn.resolve_right hTurn.ne'
+    rw [hk, add_assoc, ← add_mul, hi]
+  · intro h s
+    have hki : ((k + j : ℤ) : ℝ) * fullTurn = (i : ℝ) * fullTurn := by
+      rw [hk, add_assoc, ← add_mul] at h
+      push_cast
+      exact add_left_cancel h
+    have hin : k + j = i := by exact_mod_cast mul_right_cancel₀ hTurn.ne' hki
+    rw [hlog, hr, hin]
+
 end IGBlueprint.Lib.N29_1
