@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N30_1ShrinkAccess
 import IGBlueprint.Lib.N30_1Exceptions
 import IGBlueprint.Lib.N30_1WindowCover
 import IGBlueprint.Lib.N30_1Straighten
+import IGBlueprint.Lib.N30_1DiskExceptions
 
 /-! The disk case of 30.1 with one attached end. The original slit tip is the only
 possible exceptional physical value off the window boundary. -/
@@ -162,5 +163,16 @@ theorem finiteExceptions_single_one_ended_arc {c : Curve} {w : ℝ → ℂ} {V :
     intro z hz
     have hzD : z ∈ D \ (arc w ∪ arc v) := hfaces.symm ▸ Or.inr hz
     exact ⟨hzD.1, fun hp => hzD.2 (Or.inl hp)⟩
+
+/-- The one-ended case applies directly to a simple curve recorded in the closed disk.
+The unique circle contact occurs at the start of the record. -/
+theorem finiteExceptions_single_one_ended_curve {c : Curve} {V : Window}
+    (hV : points V = D) (hSmooth : smoothBoundary V) (hc : c.Simple)
+    (hclosed : c.trace ⊆ pt '' closedBall (0 : ℂ) 1)
+    (hOne : sphere (0 : ℂ) 1 ∩ c.finiteTrace = {value c.start}) :
+    finiteExceptions (fun _ : Fin 1 => c) V (D \ c.finiteTrace) := by
+  obtain ⟨-, hwc, hwi, hwD, htrace, hrecord⟩ := N30_1DiskExceptions.disk_record_data hc hclosed
+  rw [← htrace] at hOne ⊢
+  exact finiteExceptions_single_one_ended_arc hV hSmooth hwc hwi hwD hOne hrecord
 
 end IGBlueprint.Lib.N30_1OneEndedExceptions
