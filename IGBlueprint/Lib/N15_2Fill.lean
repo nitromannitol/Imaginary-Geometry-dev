@@ -42,7 +42,7 @@ theorem mem_trace_of_eta {a : Stage} (hg : a.generated) {t0 : ℝ≥0} {z : ℂ}
   have hq : (t0 : ℝ) / (1 + t0) / (1 - (t0 : ℝ) / (1 + t0)) = t0 := by
     field_simp
     ring
-  rw [N37_3.trace_ofRaw]
+  rw [N15_3G1Cut.trace_ofRaw]
   refine ⟨u0, ?_⟩
   rw [PathMeasurable.raw_apply, if_pos hgood]
   show (if (t0 : ℝ) / (1 + t0) < 1 then
