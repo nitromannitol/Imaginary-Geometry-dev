@@ -1,6 +1,8 @@
 import IGBlueprint.Ends
+import IGBlueprint.Lib.N6_2Germ
 import IGBlueprint.Lib.N6_1Final
 import IGBlueprint.Lib.Koebe
+import IGBlueprint.Lib.N6_3Hid
 
 set_option autoImplicit false
 noncomputable section
@@ -26,7 +28,7 @@ theorem n6_2 (k : ℝ) (w : Word) (s : Side) (hk : ordinary k) (hw : w.ready)
     (h : w.cum s 0 < avoid k) :
     ∀ᵐ c ∂chordal k w, ∀ ε : ℝ, 0 < ε →
       ∃ t ∈ Ioo (0 : ℝ) (min 1 ε), c.run t ∈ s.physicalRay := by
-  sorry
+  exact IGBlueprint.Lib.N6_2Germ.n6_2_full k w s hk hw h
 
 /-- 6.3. Completion under the sum is the same as under the average. -/
 theorem n6_3 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.legal) :
