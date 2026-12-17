@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N15_3Access
-import IGBlueprint.Lib.N37_3G1
+import IGBlueprint.Lib.N15_3G1Cut
 import IGBlueprint.Lib.N2_9Base
 
 /-!
@@ -23,9 +23,9 @@ open IGBlueprint
 /-- The trace of a curve stopped at a set is the run up to the first time. -/
 theorem trace_through_eq (c : Curve) (A : Set Sph) :
     (c.through A).trace = c.run '' Icc 0 (c.firstTime A) := by
-  refine (N37_3.trace_through_subset c A).antisymm ?_
-  obtain ⟨hT0, hT1⟩ := N37_3.firstTime_mem c A
-  rw [N37_3.through_eq, N37_3.trace_ofRaw]
+  refine (N15_3G1Cut.trace_through_subset c A).antisymm ?_
+  obtain ⟨hT0, hT1⟩ := N15_3G1Cut.firstTime_mem c A
+  rw [N37_3.through_eq, N15_3G1Cut.trace_ofRaw]
   rintro _ ⟨t, ⟨ht0, htτ⟩, rfl⟩
   rcases eq_or_lt_of_le hT0 with h0 | hpos
   · have ht : t = 0 := le_antisymm (h0 ▸ htτ) ht0
@@ -45,7 +45,7 @@ theorem soleAt_through {c : Curve} {x : ℝ} (hx0 : x ≠ 0) (hs : c.start = pt 
     SoleAt (c.through {realPt x}).trace (realPt x) := by
   set z := realPt x with hzdef
   set τ := c.firstTime {z} with hτdef
-  obtain ⟨hτ0, hτ1⟩ := N37_3.firstTime_mem c {z}
+  obtain ⟨hτ0, hτ1⟩ := N15_3G1Cut.firstTime_mem c {z}
   have hrun : Continuous c.run := N17_2Window.continuous_run c
   have hT : (c.through {z}).trace = c.run '' Icc 0 τ := trace_through_eq c {z}
   -- the first visit is attained

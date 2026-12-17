@@ -40,7 +40,7 @@ theorem life_of_finish {a : Stage} (hg : a.generated)
 theorem time_of_visit {a : Stage} (hg : a.generated) (hl : a.life = ⊤) {z : ℝ}
     (h : z ∈ (Curve.ofRaw (PathMeasurable.raw a)).realTrace) : ∃ t : ℝ≥0, a.η t = (z : ℂ) := by
   have hgood := PathMeasurable.good_of_generated hg
-  simp only [Curve.realTrace, mem_preimage, N37_3.trace_ofRaw, mem_range] at h
+  simp only [Curve.realTrace, mem_preimage, N15_3G1Cut.trace_ofRaw, mem_range] at h
   obtain ⟨u, hu⟩ := h
   rw [PathMeasurable.raw_apply, if_pos hgood] at hu
   unfold Stage.fromTime at hu
