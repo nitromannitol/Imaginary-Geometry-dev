@@ -39,12 +39,12 @@ private theorem ball_compl_range_iff {f : ℝ → ℂ} (hf : Continuous f) {c : 
     obtain ⟨q, hq⟩ := Rat.denseRange_cast.exists_mem_open (isOpen_ball.preimage hf) ⟨t, hz⟩
     exact (not_lt_of_ge (h q)) (mem_ball.1 hq)
 
-/-- Component membership in the complement of a random proper line can be tested using only
-countably many evaluations of the line, at rational times. -/
-theorem measurableSet_connectedComponent_compl {Ω : Type} [MeasurableSpace Ω]
-    {f : Ω → ℝ → ℂ} (hf : ∀ ω, ProperLine (f ω)) (hm : ∀ q : ℚ, Measurable (fun ω => f ω q))
+/-- A countable Borel test agrees with component membership wherever the line is proper. -/
+theorem exists_measurableSet_connectedComponent_compl {Ω : Type} [MeasurableSpace Ω]
+    {f : Ω → ℝ → ℂ} (hm : ∀ q : ℚ, Measurable (fun ω => f ω q))
     {z w : Ω → ℂ} (hz : Measurable z) (hw : Measurable w) :
-    MeasurableSet {ω | z ω ∈ connectedComponentIn (range (f ω))ᶜ (w ω)} := by
+    ∃ E : Set Ω, MeasurableSet E ∧ ∀ ω, ProperLine (f ω) →
+      (ω ∈ E ↔ z ω ∈ connectedComponentIn (range (f ω))ᶜ (w ω)) := by
   let cover : Finset (ℚ × ℚ × ℚ) → Set Ω := fun S =>
     (z ⁻¹' ballsU S) ∩ (w ⁻¹' ballsU S) ∩ {ω | IsPreconnected (ballsU S)} ∩
       ⋂ b ∈ S, ⋂ q : ℚ, {ω | (b.2.2 : ℝ) ≤ dist (f ω q) (ctr b)}
@@ -54,14 +54,22 @@ theorem measurableSet_connectedComponent_compl {Ω : Type} [MeasurableSpace Ω]
     exact (((ho.measurableSet.preimage hz).inter (ho.measurableSet.preimage hw)).inter
       (MeasurableSet.const _)).inter (MeasurableSet.iInter fun b => MeasurableSet.iInter fun _ =>
         MeasurableSet.iInter fun q => measurableSet_le measurable_const ((hm q).dist measurable_const))
-  have heq : {ω | z ω ∈ connectedComponentIn (range (f ω))ᶜ (w ω)} = ⋃ S, cover S := by
-    ext ω
-    obtain ⟨hUp, hDn, -, hcov, -⟩ := (hf ω).sides
-    have ho : IsOpen (range (f ω))ᶜ := by rw [← hcov]; exact hUp.union hDn
-    simp only [mem_ofPred_eq, connectedComponent_ball_iff ho, mem_iUnion, cover, mem_inter_iff,
-      mem_preimage, mem_iInter, ball_compl_range_iff (hf ω).cont, and_assoc]
-  rw [heq]
-  exact MeasurableSet.iUnion hcover
+  refine ⟨⋃ S, cover S, MeasurableSet.iUnion hcover, fun ω hf => ?_⟩
+  obtain ⟨hUp, hDn, -, hcov, -⟩ := hf.sides
+  have ho : IsOpen (range (f ω))ᶜ := by rw [← hcov]; exact hUp.union hDn
+  simp only [mem_ofPred_eq, connectedComponent_ball_iff ho, mem_iUnion, cover, mem_inter_iff,
+    mem_preimage, mem_iInter, ball_compl_range_iff hf.cont, and_assoc]
+
+/-- Component membership in the complement of a random proper line can be tested using only
+countably many evaluations of the line, at rational times. -/
+theorem measurableSet_connectedComponent_compl {Ω : Type} [MeasurableSpace Ω]
+    {f : Ω → ℝ → ℂ} (hf : ∀ ω, ProperLine (f ω)) (hm : ∀ q : ℚ, Measurable (fun ω => f ω q))
+    {z w : Ω → ℂ} (hz : Measurable z) (hw : Measurable w) :
+    MeasurableSet {ω | z ω ∈ connectedComponentIn (range (f ω))ᶜ (w ω)} := by
+  obtain ⟨E, hE, he⟩ := exists_measurableSet_connectedComponent_compl hm hz hw
+  have heq : {ω | z ω ∈ connectedComponentIn (range (f ω))ᶜ (w ω)} = E :=
+    Set.ext fun ω => (he ω (hf ω)).symm
+  rwa [heq]
 
 private theorem mem_upSet_iff_nat {f : ℝ → ℂ} (hf : ProperLine f) (z : ℂ) :
     z ∈ upSet f ↔ ∀ᶠ n : ℕ in atTop, z ∈ connectedComponentIn (range f)ᶜ ((n : ℂ) * Complex.I) := by
@@ -113,5 +121,17 @@ theorem measurableSet_mem_downSet {Ω : Type} [MeasurableSpace Ω]
   simp only [mem_downSet_iff_nat (hf _)]
   exact measurableSet_eventually_nat fun n => measurableSet_connectedComponent_compl hf hm hz
     (measurable_const (a := -(n : ℂ) * Complex.I))
+
+/-- A jointly Borel lower-side event, correct at every proper line. The event remains usable
+for parameterized laws where properness holds separately almost surely at each parameter. -/
+theorem exists_measurableSet_mem_downSet {Ω : Type} [MeasurableSpace Ω]
+    {f : Ω → ℝ → ℂ} (hm : ∀ q : ℚ, Measurable (fun ω => f ω q))
+    {z : Ω → ℂ} (hz : Measurable z) :
+    ∃ E : Set Ω, MeasurableSet E ∧ ∀ ω, ProperLine (f ω) → (ω ∈ E ↔ z ω ∈ downSet (f ω)) := by
+  choose E hE he using fun n : ℕ => exists_measurableSet_connectedComponent_compl hm hz
+    (measurable_const (a := -(n : ℂ) * Complex.I))
+  refine ⟨{ω | ∀ᶠ n in atTop, ω ∈ E n}, measurableSet_eventually_nat hE, fun ω hf => ?_⟩
+  simp only [mem_ofPred_eq, mem_downSet_iff_nat hf]
+  exact Filter.eventually_congr (Eventually.of_forall fun n => he n ω hf)
 
 end IGBlueprint.Lib.N29_1
