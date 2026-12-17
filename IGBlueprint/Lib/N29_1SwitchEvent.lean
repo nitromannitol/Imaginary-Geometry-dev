@@ -28,7 +28,8 @@ theorem exists_switch_iff_rational {f b : ℝ → ℂ} (hf : ProperLine f) (hb :
     obtain ⟨t, -, -, ht⟩ := exists_switch hf hb harc hST h hqS hrT
     exact ⟨t, ht⟩
 
-private theorem measurableSet_exists_switch {Ω : Type} [MeasurableSpace Ω] {f b : Ω → ℝ → ℂ}
+/-- The existence of a directed switch is measurable from rational-time samples. -/
+theorem measurableSet_exists_switch {Ω : Type} [MeasurableSpace Ω] {f b : Ω → ℝ → ℂ}
     (hf : ∀ ω, ProperLine (f ω)) (hb : ∀ ω, Continuous (b ω))
     (harc : ∀ ω u v, u < v → ¬ b ω '' Icc u v ⊆ range (f ω))
     (hfm : ∀ q : ℚ, Measurable fun ω => f ω q) (hbm : ∀ q : ℚ, Measurable fun ω => b ω q) :
