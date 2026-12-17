@@ -20,11 +20,12 @@ namespace IGBlueprint.Lib.N14_1
 
 open IGBlueprint
 
-/-- **The left shore law in the pocket chart.** -/
-theorem shoreLaw_eq_inChart {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.legal) {R : Curve}
+/-- The left shore law in the pocket chart preserves every lower bound on the left reading. -/
+theorem shoreLaw_eq_inChart_preserving_lower_bound {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.legal) {R : Curve}
     (hR : N4_5I.Good R) (hav : Disjoint R.realTrace Side.left.ray) :
     ∃ q : Pocket, q.ofChord R ∧ q.side = .left ∧ ∃ V : Word, V.legal ∧
       (∀ r, 0 ≤ r → V.cum .right r = 0) ∧
+      (∀ l : ℝ, (∀ r, 0 ≤ r → l ≤ w.cum .left r) → ∀ r, 0 ≤ r → l ≤ V.cum .left r) ∧
       shoreLaw k w (alongRay .left) R true false = inChart q.chart (chordal k V) := by
   obtain ⟨q, hq, hqs, -, -, a, ha, heq⟩ := betweenChart_left hR hav
   obtain ⟨U, hgU, hgl⟩ := betweenChart_strip hR hav
@@ -50,17 +51,50 @@ theorem shoreLaw_eq_inChart {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.legal) {R 
   set V := N61_1.wdil a W' with hV
   have hright : ∀ r, 0 ≤ r → V.cum .right r = 0 := fun r _ => by
     rw [cum_wdil_div ha, cum_right_nil]
-  have hleft : ∀ r, 0 < r → -2 < V.cum .left r := fun r hr => by
+  have hleft (r : ℝ) (hr : 0 < r) :
+      V.cum .left r = w.cum .left |phiL g (-(r / a))| := by
     rw [cum_wdil_div ha, cum_rechart_left hgU hgl hw.1 (div_pos hr ha)]
-    exact hw.2 .left _ (abs_nonneg _)
-  refine ⟨q, hq, hqs, V, ⟨N61_1.ordered_wdil ha hW', fun s r hr => ?_⟩, hright, hB⟩
+  obtain ⟨r₀, hr₀, hr₀pos⟩ := ((eventually_cum_zero V .left).and self_mem_nhdsWithin).exists
+  have heach (r : ℝ) (hr : 0 ≤ r) : ∃ s ≥ 0, V.cum .left r = w.cum .left s := by
+    rcases hr.lt_or_eq with hr | rfl
+    · exact ⟨_, abs_nonneg _, hleft r hr⟩
+    · exact ⟨_, abs_nonneg _, hr₀.symm.trans (hleft r₀ hr₀pos)⟩
+  refine ⟨q, hq, hqs, V, ⟨N61_1.ordered_wdil ha hW', fun s r hr => ?_⟩, hright, ?_, hB⟩
+  · cases s
+    · obtain ⟨u, hu, he⟩ := heach r hr
+      rw [he]
+      exact hw.2 .left u hu
+    · rw [hright r hr]; norm_num
+  · intro l hl r hr
+    obtain ⟨u, hu, he⟩ := heach r hr
+    exact he ▸ hl u hu
+
+/-- The left shore law in the pocket chart. -/
+theorem shoreLaw_eq_inChart {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.legal) {R : Curve}
+    (hR : N4_5I.Good R) (hav : Disjoint R.realTrace Side.left.ray) :
+    ∃ q : Pocket, q.ofChord R ∧ q.side = .left ∧ ∃ V : Word, V.legal ∧
+      (∀ r, 0 ≤ r → V.cum .right r = 0) ∧
+      shoreLaw k w (alongRay .left) R true false = inChart q.chart (chordal k V) := by
+  obtain ⟨q, hq, hqs, V, hV, hright, -, hVlaw⟩ := shoreLaw_eq_inChart_preserving_lower_bound hk hw hR hav
+  exact ⟨q, hq, hqs, V, hV, hright, hVlaw⟩
+
+/-- At or above the left avoidance threshold, the resampled left path in pocket coordinates
+misses both straight walls, including any marked points on them. -/
+theorem shoreLaw_eq_inChart_avoiding {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
+    {R : Curve} (hR : N4_5I.Good R) (hav : Disjoint R.realTrace Side.left.ray)
+    (hwall : ∀ r, 0 ≤ r → avoid k ≤ w.cum .left r) :
+    ∃ q : Pocket, q.ofChord R ∧ q.side = .left ∧ ∃ V : Word, V.legal ∧
+      shoreLaw k w (alongRay .left) R true false = inChart q.chart (chordal k V) ∧
+      ∀ᵐ c ∂chordal k V, ∀ s : Side, Disjoint c.realTrace s.ray := by
+  obtain ⟨q, hq, hqs, V, hV, hright, hleft, hVlaw⟩ :=
+    shoreLaw_eq_inChart_preserving_lower_bound hk.1 hw hR hav
+  refine ⟨q, hq, hqs, V, hV, hVlaw, ?_⟩
+  have hL := ae_avoid_full_of_threshold hk hV .left (hleft (avoid k) hwall)
+  have hRavoid := ae_avoid_full hk hV .right fun r hr => (hright r hr).symm.le
+  filter_upwards [hL, hRavoid] with c hl hr s
   cases s
-  · rcases hr.lt_or_eq with hr | rfl
-    · exact hleft r hr
-    · obtain ⟨r, h1, hr⟩ := ((eventually_cum_zero V .left).and self_mem_nhdsWithin).exists
-      rw [← h1]
-      exact hleft r hr
-  · rw [hright r hr]; norm_num
+  · exact hl
+  · exact hr
 
 /-- **A chord in the left pocket chart passes the pair test.** -/
 theorem pairTest_map {R : Curve} (hR : N4_5I.Good R) (hav : Disjoint R.realTrace Side.left.ray)
