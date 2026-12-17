@@ -49,4 +49,17 @@ theorem given_after_adding_neighbor (μ : Measure X) [IsFiniteMeasure μ] (κ : 
   rw [← compProd_swap_additions μ κ η, ← he] at h
   exact (given_map_equiv e).1 h
 
+/-- An observation can be dropped when the specified conditional law ignores it. -/
+theorem given_after_dropping_observation {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    {F : Ω → X} {G : Ω → Y} {H : Ω → Z} (κ : Kernel X Y) [IsMarkovKernel κ]
+    (hg : Given P (fun ω => (F ω, H ω)) G (fun x => κ x.1)) : Given P F G κ := by
+  refine ⟨measurable_fst.comp_aemeasurable hg.1, hg.2.1, κ.measurable.aemeasurable,
+    Filter.Eventually.of_forall fun _ => inferInstance, fun A B hA hB => ?_⟩
+  have h := hg.2.2.2.2 (A ×ˢ (univ : Set Z)) B (hA.prod MeasurableSet.univ) hB
+  have he : (fun ω => (F ω, H ω)) ⁻¹' (A ×ˢ (univ : Set Z)) = F ⁻¹' A := by
+    ext ω
+    simp
+  rw [he] at h
+  simpa only [mem_prod, mem_univ, and_true] using h
+
 end IGBlueprint.Lib.N14_4
