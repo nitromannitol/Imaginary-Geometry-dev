@@ -28,7 +28,8 @@ private theorem pivot_of_ratio (w v ρ : ℝ) (z : ℂ) (R x : ℝ) {θ : ℝ}
     (by linarith [hθ.1]) (by linarith [hspec.1.1])
   exact add_left_cancel he
 
-private theorem marks_subset_single (w v ρ : ℝ) (z : ℂ) (R x : ℝ) :
+/-- Zero and the single reciprocal force mark contain the chart word's jump set. -/
+theorem marks_subset_single (w v ρ : ℝ) (z : ℂ) (R x : ℝ) :
     let o := PlaneTurn.before w v ρ z R x
     o.word.marks ⊆ ({0, o.location (0 : Fin 1)} : Set ℝ) := by
   intro o
