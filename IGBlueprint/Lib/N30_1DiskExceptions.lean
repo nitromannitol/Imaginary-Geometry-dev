@@ -92,12 +92,16 @@ theorem finiteExceptions_single_disk_arc {c : Curve} {w : ℝ → ℂ} {V : Wind
   exact False.elim (hbad ⟨0, oneSidedAccess_of_jordan_face hFA hu hI huI hA' hOpen
     hs hst ht hc htrace⟩)
 
-/-- A simple recorded curve in the closed disk with both endpoints on the circle satisfies
-the one-record case of the frozen conclusion for every complementary component. -/
-theorem finiteExceptions_single_disk_curve {c : Curve} {V : Window} {A : Set ℂ}
-    (hV : points V = D) (hc : c.Simple) (hclosed : c.trace ⊆ pt '' closedBall (0 : ℂ) 1)
-    (h0 : c.start ∈ pt '' sphere (0 : ℂ) 1) (h1 : c.finish ∈ pt '' sphere (0 : ℂ) 1)
-    (hA : IsComp (D \ c.finiteTrace) A) : finiteExceptions (fun _ : Fin 1 => c) V A := by
+/-- The finite-plane coordinate of a simple disk record is an injective arc, and its
+recorded parts have the corresponding open subarc traces. -/
+theorem disk_record_data {c : Curve} (hc : c.Simple)
+    (hclosed : c.trace ⊆ pt '' closedBall (0 : ℂ) 1) :
+    let w := value ∘ c.run
+    (∀ t ∈ Icc (0 : ℝ) 1, pt (w t) = c.run t) ∧
+      ContinuousOn w (Icc 0 1) ∧ InjOn w (Icc 0 1) ∧
+      arc w ⊆ closedBall (0 : ℂ) 1 ∧ arc w = c.finiteTrace ∧
+      ∀ s t : ℝ, 0 ≤ s → s < t → t ≤ 1 →
+        (c.part s t).Simple ∧ pt ⁻¹' (c.part s t).openTrace = arcInt (N30_1Disk.sub w s t) := by
   let w : ℝ → ℂ := value ∘ c.run
   have hfin : ∀ t ∈ Icc (0 : ℝ) 1, c.run t ∈ pt '' closedBall (0 : ℂ) 1 :=
     fun t ht => hclosed (mem_image_of_mem c.run ht)
@@ -119,12 +123,6 @@ theorem finiteExceptions_single_disk_curve {c : Curve} {V : Window} {A : Set ℂ
     rintro _ ⟨t, ht, rfl⟩
     obtain ⟨z, hz, he⟩ := hfin t ht
     exact OnePoint.coe_injective (he.trans (hwp t ht).symm) ▸ hz
-  have ho : w 0 ∈ sphere (0 : ℂ) 1 := by
-    obtain ⟨z, hz, he⟩ := h0
-    exact OnePoint.coe_injective (he.trans (hwp 0 (left_mem_Icc.mpr zero_le_one)).symm) ▸ hz
-  have hlast : w 1 ∈ sphere (0 : ℂ) 1 := by
-    obtain ⟨z, hz, he⟩ := h1
-    exact OnePoint.coe_injective (he.trans (hwp 1 (right_mem_Icc.mpr zero_le_one)).symm) ▸ hz
   have htrace : arc w = c.finiteTrace := by
     ext z
     constructor
@@ -132,7 +130,7 @@ theorem finiteExceptions_single_disk_curve {c : Curve} {V : Window} {A : Set ℂ
       exact ⟨t, ht, (hwp t ht).symm⟩
     · rintro ⟨t, ht, he⟩
       exact ⟨t, ht, OnePoint.coe_injective ((hwp t ht).trans he)⟩
-  refine finiteExceptions_single_disk_arc hV hwc hwi hwD ho hlast (htrace.symm ▸ hA) ?_
+  refine ⟨hwp, hwc, hwi, hwD, htrace, ?_⟩
   intro s t hs hst ht
   refine ⟨N4_5B.simple_part hc hs hst ht, ?_⟩
   have hI : ∀ u ∈ Ioo (0 : ℝ) 1, s + (t - s) * u ∈ Icc 0 1 := by
@@ -150,5 +148,23 @@ theorem finiteExceptions_single_disk_curve {c : Curve} {V : Window} {A : Set ℂ
     refine ⟨u, hu, ?_⟩
     change c.run (s + (t - s) * u) = pt (w (s + u * (t - s)))
     rw [mul_comm u, hwp _ (hI u hu)]
+
+/-- A simple recorded curve in the closed disk with both endpoints on the circle satisfies
+the one-record case of the frozen conclusion for every complementary component. -/
+theorem finiteExceptions_single_disk_curve {c : Curve} {V : Window} {A : Set ℂ}
+    (hV : points V = D) (hc : c.Simple) (hclosed : c.trace ⊆ pt '' closedBall (0 : ℂ) 1)
+    (h0 : c.start ∈ pt '' sphere (0 : ℂ) 1) (h1 : c.finish ∈ pt '' sphere (0 : ℂ) 1)
+    (hA : IsComp (D \ c.finiteTrace) A) : finiteExceptions (fun _ : Fin 1 => c) V A := by
+  let w := value ∘ c.run
+  obtain ⟨hwp, hwc, hwi, hwD, htrace, hrecord⟩ := disk_record_data hc hclosed
+  have ho : w 0 ∈ sphere (0 : ℂ) 1 := by
+    obtain ⟨z, hz, he⟩ := h0
+    have h : z = w 0 := OnePoint.coe_injective (he.trans (hwp 0 (left_mem_Icc.mpr zero_le_one)).symm)
+    exact h ▸ hz
+  have hlast : w 1 ∈ sphere (0 : ℂ) 1 := by
+    obtain ⟨z, hz, he⟩ := h1
+    have h : z = w 1 := OnePoint.coe_injective (he.trans (hwp 1 (right_mem_Icc.mpr zero_le_one)).symm)
+    exact h ▸ hz
+  exact finiteExceptions_single_disk_arc hV hwc hwi hwD ho hlast (htrace.symm ▸ hA) hrecord
 
 end IGBlueprint.Lib.N30_1DiskExceptions
