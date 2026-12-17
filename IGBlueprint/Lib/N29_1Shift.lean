@@ -81,4 +81,21 @@ theorem measure_eq_zero_of_shift {Ω : Type} [MeasurableSpace Ω] {P : Measure �
     Measure.restrict_apply MeasurableSet.univ, univ_inter] at this
   exact this
 
+/-- An invariant event cannot carry a real reading that translates by a nonzero amount under the
+measure-preserving transformation. -/
+theorem measure_eq_zero_of_equivariant {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsFiniteMeasure P] {T : Ω → Ω} (hT : MeasurePreserving T P P) {E : Set Ω} (hE : MeasurableSet E)
+    (he : T ⁻¹' E = E) {X : Ω → ℝ} (hX : Measurable X) {c : ℝ} (hc : c ≠ 0)
+    (htrans : ∀ᵐ x ∂P.restrict E, X (T x) = X x + c) : P E = 0 := by
+  have hmap : (P.restrict E).map T = P.restrict E := by
+    calc
+      (P.restrict E).map T = (P.restrict (T ⁻¹' E)).map T := by rw [he]
+      _ = (P.map T).restrict E := (Measure.restrict_map hT.measurable hE).symm
+      _ = P.restrict E := by rw [hT.map_eq]
+  apply measure_eq_zero_of_shift hX.aemeasurable hc
+  have hplus : Measurable (fun x : ℝ => x + c) := measurable_id.add_const _
+  have hcomp : ((fun x : ℝ => x + c) ∘ X) =ᵐ[P.restrict E] X ∘ T :=
+    htrans.mono fun _ hx => hx.symm
+  rw [Measure.map_map hplus hX, Measure.map_congr hcomp, ← Measure.map_map hX hT.measurable, hmap]
+
 end IGBlueprint.Lib.N29_1
