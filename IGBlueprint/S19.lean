@@ -1,5 +1,6 @@
 import IGBlueprint.S17Refine
 import IGBlueprint.S03
+import IGBlueprint.Lib.N19_2
 
 set_option autoImplicit false
 noncomputable section
@@ -76,7 +77,17 @@ theorem n19_1 (K : ℝ) (hK : 8 ≤ K) (w : Word) (hw : w.filling K) (s : Side)
 theorem n19_2 (K : ℝ) (hK : 8 ≤ K) (w : Word) (hw : w.filling K)
     (U : Region) (x y : Sph) (f : SphereMap) (hf : StripChart f U x y) :
     ∀ᵐ c ∂chordIn f K w, c.trace = closure U := by
-  sorry
+  refine IGBlueprint.Lib.N19_2.fill_closure (K := K) (by linarith) (arcOf := WideSplit.arc)
+    (ordOf := WideSplit.order) ?_ (Filling := fun v => v.filling K) (fun v h => h.1) ?_ hw hf
+  · exact measurable_fst.comp (measurable_snd.comp (comap_measurable _))
+  · intro v hv s x hx hfree
+    obtain ⟨A, hA, hae, hcond⟩ := n19_1 K hK v hv s x hx hfree
+    refine ⟨A, hA, hae.mono fun c h => ⟨h.1.1, h.1.2.1, h.1.2.2.2.2.1, h.1.2.2.2.2.2.1, h.2.1,
+      h.2.2.1⟩, ?_⟩
+    obtain ⟨κ, hG, hR⟩ := hcond
+    exact ⟨κ, hG, hR.mono fun a h i hi => by
+      obtain ⟨v', hv', hl⟩ := h.1 i hi
+      exact ⟨v', hv'.1, hl⟩⟩
 
 /-- 19.3. Each physical interval changes from s to d-s. The separated
 increments in reverse order therefore keep their sign. -/

@@ -1,4 +1,5 @@
 import IGBlueprint.Derivatives
+import IGBlueprint.Lib.N16_2
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,11 @@ theorem n16_2 :
     ∀ w : Word, w.ordered →
       reverseLaw (adjLaw 6 (-3/2) 0) ≠ chordal 6 w ∧
       inChart antiExchange ((adjLaw 6 (-3/2) 0).map Curve.rev) ≠ chordal 6 w := by
-  sorry
+  refine ⟨by norm_num, by norm_num [crit], by norm_num [crit], fun w hw => ⟨?_, ?_⟩⟩
+  · exact n16_1 6 (-3/2) 0 (by norm_num [narrow]) (by norm_num) (by norm_num)
+      (by rw [min_eq_left (by norm_num)]; norm_num [crit]) w hw
+  · rw [Lib.N16_2.antiExchange_eq (by norm_num) (-3/2) 0]
+    exact n16_1 6 0 (-3/2) (by norm_num [narrow]) (by norm_num) (by norm_num)
+      (by rw [min_eq_right (by norm_num)]; norm_num [crit]) w hw
 
 end IGBlueprint

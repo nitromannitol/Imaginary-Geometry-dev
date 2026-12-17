@@ -1,4 +1,5 @@
 import IGBlueprint.Boundary
+import IGBlueprint.Lib.N5_1Full
 
 set_option autoImplicit false
 noncomputable section
@@ -12,7 +13,7 @@ namespace IGBlueprint
 theorem n5_1 (k : ℝ) (w : Word) (s : Side) (J : Set ℝ) (r : ℝ)
     (hk : ordinary k) (hw : w.ready) (hJ : OpenReading w s J r) (hr : avoid k ≤ r) :
     ∀ᵐ c ∂chordal k w, Disjoint c.realTrace J := by
-  sorry
+  exact Lib.N5_1Full.n5_1_full k w s J r hk hw hJ hr
 
 /-- 5.2. The local assertion has only base legality. Translate both directed
 curves before using the clock labels of the pocket. Either order of u and v. -/

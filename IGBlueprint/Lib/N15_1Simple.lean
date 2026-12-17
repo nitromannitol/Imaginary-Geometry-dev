@@ -1,5 +1,5 @@
 import IGBlueprint.CounterBands
-import IGBlueprint.Lib.N37_3G1
+import IGBlueprint.Lib.N15_3G1Cut
 import IGBlueprint.Lib.N1_2Axis
 import IGBlueprint.Lib.N1_2Mark
 
@@ -117,7 +117,7 @@ theorem trace_part (c : Curve) {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) (hv : 
     congr 1
     ext s
     exact N1_2.ofFun_spec hf s
-  rw [e, N37_3.trace_ofRaw]
+  rw [e, N15_3G1Cut.trace_ofRaw]
   ext y
   constructor
   · rintro ⟨s, rfl⟩
