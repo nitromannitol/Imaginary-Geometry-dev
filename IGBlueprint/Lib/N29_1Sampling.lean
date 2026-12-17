@@ -84,6 +84,15 @@ theorem normalized_pair_hasLaw {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
   refine ⟨hΦ.comp_aemeasurable hY.1, ?_⟩
   rw [← AEMeasurable.map_map_of_aemeasurable hΦ.aemeasurable hY.1, hY.2]
 
+theorem ae_planeVersion_of_property {p : Seed} (hp : p.good)
+    {F : WPField p.r → PlaneRay} (hF : PlaneVersion p F) {Q : PlaneRay → Prop}
+    (hQ : ∀ᵐ e ∂p.rayLaw, Q e) : ∀ᵐ y ∂wpField p.r, Q (F y) := by
+  have hE : ∀ᵐ x ∂entrance p, Q x.1 := by
+    refine ae_of_ae_map (p := Q) measurable_fst.aemeasurable ?_
+    rwa [N24_5.map_fst_entrance hp]
+  rw [entrance_eq_map hp hF] at hE
+  exact ae_of_ae_map (hF.1.prodMk measurable_id).aemeasurable hE
+
 /-- Every good seed is a flow seed. -/
 theorem seed_eq_flow {p : Seed} (hp : p.good) :
     ∃ α, -chi p.q < α ∧ p = Seed.flow p.q α p.b := by

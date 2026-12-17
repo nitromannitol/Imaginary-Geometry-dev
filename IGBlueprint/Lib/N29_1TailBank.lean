@@ -11,15 +11,6 @@ namespace IGBlueprint.Lib.N29_1
 
 open IGBlueprint
 
-private theorem ae_planeVersion_of_property {p : Seed} (hp : p.good)
-    {F : WPField p.r → PlaneRay} (hF : PlaneVersion p F) {Q : PlaneRay → Prop}
-    (hQ : ∀ᵐ e ∂p.rayLaw, Q e) : ∀ᵐ y ∂wpField p.r, Q (F y) := by
-  have hE : ∀ᵐ x ∂entrance p, Q x.1 := by
-    refine ae_of_ae_map (p := Q) measurable_fst.aemeasurable ?_
-    rwa [N24_5.map_fst_entrance hp]
-  rw [entrance_eq_map hp hF] at hE
-  exact ae_of_ae_map (hF.1.prodMk measurable_id).aemeasurable hE
-
 /-- A stationary two-angle sample cannot share a directed tail. On a common tail the whole paths
 and normalized records agree. The two actual aligned samples then give incompatible bank means. -/
 theorem ae_no_common_tail_of_angle_samples {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {p : Seed}
