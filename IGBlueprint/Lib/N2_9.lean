@@ -1,4 +1,5 @@
-import IGBlueprint.S06
+import IGBlueprint.Lib.N6_1Final
+import IGBlueprint.Lib.Koebe
 
 /-!
 # Node 2.9, the words, the box and the comparison of 6.1
@@ -167,7 +168,10 @@ theorem positive_of_equivalent {X : Type} [MeasurableSpace X] {μ ν : Measure X
 equivalent, so positive stopped events pass from the passive word to the word of 2.9. -/
 theorem stopped_positive {r ε : ℝ} (hr : r ∈ Ioo 0 1) (hε : ε ∈ Ioo 0 (r / 4))
     {A : Set Curve} (hA : Positive ((box r).stopped 6 wP) A) :
-    Positive ((box r).stopped 6 (wT ε)) A :=
-  positive_of_equivalent ((n6_1 6 (by norm_num)).1 _ _ _ _ (comparison_box hr hε)) hA
+    Positive ((box r).stopped 6 (wT ε)) A := by
+  obtain ⟨K, -, hK⟩ := IGBlueprint.Lib.Koebe.norm_ratio_sub_one_le
+  exact positive_of_equivalent
+    ((IGBlueprint.Lib.N6_1.n6_1_of_distortion 6 (by norm_num) hK).1 _ _ _ _
+      (comparison_box hr hε)) hA
 
 end IGBlueprint.Lib.N2_9
