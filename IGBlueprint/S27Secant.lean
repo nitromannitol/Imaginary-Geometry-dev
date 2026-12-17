@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N27_2Sector
 import IGBlueprint.Meetings
 import IGBlueprint.S25Bank
 
@@ -45,6 +46,16 @@ theorem n27_2 (k : ℝ) (hk : flowing k) (e : Side) (a b : Passage) (s t : ℝ)
     ∀ (V : Sector) x y, V.realizes e a b s t x y →
       ∀ᶠ u in 𝓝[>] s, ∀ᶠ v in 𝓝[<] t,
         V.difference e a b k s t x y u v = b.offset-a.offset + ((n-m : ℤ) : ℝ)*period k := by
-  sorry
+  constructor
+  · obtain ⟨r,f,L,x,y,h⟩ := Lib.N27_2.sector hp hf hb
+    exact ⟨⟨r,f,L⟩,x,y,h⟩
+  intro V x y hV
+  obtain ⟨hr,hc,hi,-,hL,ha0,hb0,tx,ty,hx,hy⟩ := hV
+  have hd := Lib.N27_2.difference hp hf hb hl hr hc hi hL ha0 hb0 tx ty hx hy
+  filter_upwards [hd] with u hu
+  filter_upwards [hu] with v hv
+  unfold Sector.difference straightValue period
+  unfold fullTurn at hv
+  linear_combination chi k * hv
 
 end IGBlueprint
