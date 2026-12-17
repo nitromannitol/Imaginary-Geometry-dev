@@ -1,4 +1,5 @@
 import IGBlueprint.S38Circle
+import IGBlueprint.Lib.N39_1Thin
 
 set_option autoImplicit false
 noncomputable section
@@ -51,6 +52,8 @@ theorem n39_1 :
     (∀ (U : Window), IsConnected (points U) → Bornology.IsBounded (points U) →
       ∀ z ∈ points U, thinBoundary U z) ∧
     ∀ A O : RingDomain, A.fits O → ∃ C : ℝ, 0 < C ∧ ringEstimate A O C := by
-  sorry
+  exact ⟨fun U _ _ z _ => Lib.N39_1Thin.thin U z, fun A O h =>
+    let ⟨C, hC, hR⟩ := Lib.N39_1.ring_bound h.2.1.1 h.2.2.1 h.1.2 h.2.2.2
+    ⟨C, hC, fun U _ _ x _ K hK hKU n r hr hd => hR U x K hK hKU n r hr hd⟩⟩
 
 end IGBlueprint

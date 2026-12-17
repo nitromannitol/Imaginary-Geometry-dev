@@ -1,4 +1,7 @@
 import IGBlueprint.Ends
+import IGBlueprint.Lib.N6_2Germ
+import IGBlueprint.Lib.N6_1Final
+import IGBlueprint.Lib.Koebe
 
 set_option autoImplicit false
 noncomputable section
@@ -16,14 +19,15 @@ theorem n6_1 (q : ℝ) (hq : 0 < q) :
     ∀ (n : ℕ) (B : ℝ), 0 < B → ∃ C : ℝ, 0 < C ∧
       ∀ (L : Boxes) (w v : Word) (δ : ℝ), L.comparison w v δ → w.limited n B → v.limited n B →
         tv (L.stopped q w) (L.stopped q v) ≤ C*δ := by
-  sorry
+  obtain ⟨K, -, hK⟩ := IGBlueprint.Lib.Koebe.norm_ratio_sub_one_le
+  exact IGBlueprint.Lib.N6_1.n6_1_of_distortion q hq hK
 
 /-- 6.2. Arbitrarily early on the specified shore. -/
 theorem n6_2 (k : ℝ) (w : Word) (s : Side) (hk : ordinary k) (hw : w.ready)
     (h : w.cum s 0 < avoid k) :
     ∀ᵐ c ∂chordal k w, ∀ ε : ℝ, 0 < ε →
       ∃ t ∈ Ioo (0 : ℝ) (min 1 ε), c.run t ∈ s.physicalRay := by
-  sorry
+  exact IGBlueprint.Lib.N6_2Germ.n6_2_full k w s hk hw h
 
 /-- 6.3. Completion under the sum is the same as under the average. -/
 theorem n6_3 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.legal) :
