@@ -13,11 +13,11 @@ open scoped NNReal
 
 * `martingale_stop`: a martingale with continuous paths stopped at an `ℝ≥0`-valued stopping time
   is a martingale (no boundedness; Leo's right-continuous optional stopping).
-* `martingale_freeze`: the deterministic freeze `t ↦ N_{t ∧ T}`.
+* `martingale_freeze_cont`: the deterministic freeze `t ↦ N_{t ∧ T}`.
 * `isStoppingTime_exit`: the (capped) exit time of a closed set by a continuous adapted process.
 * `ItoData.stop`: `ItoData` stopped at a stopping time `τ`, with drift and bracket densities cut
   off at `τ`; in particular at exit times of closed sets and at deterministic horizons
-  (`ItoData.freeze`).
+  (`ItoData.freezeCont`).
 * `ItoData.martingale_itoProc_stop`, `ItoData.martingale_bracket_stop`: the Itô process and the
   bracket martingale of `F(X)`, stopped (for example at an exit time), are martingales. -/
 
@@ -41,7 +41,7 @@ theorem martingale_stop {N : ℝ≥0 → Ω → ℝ} (hN : Martingale N 𝓕 P)
   rwa [e] at h
 
 /-- **The deterministic freeze** `t ↦ N_{t ∧ T}`. -/
-theorem martingale_freeze {N : ℝ≥0 → Ω → ℝ} (hN : Martingale N 𝓕 P)
+theorem martingale_freeze_cont {N : ℝ≥0 → Ω → ℝ} (hN : Martingale N 𝓕 P)
     (hc : ∀ ω, Continuous fun t => N t ω) (T : ℝ≥0) :
     Martingale (fun t ω => N (min t T) ω) 𝓕 P :=
   martingale_stop (τ := fun _ => T) hN hc (isStoppingTime_const 𝓕 T)
@@ -154,7 +154,7 @@ theorem stop {τ : Ω → ℝ≥0} (hτ : IsStoppingTime 𝓕 fun ω => (τ ω :
     rwa [e] at hs
 
 /-- **The deterministic freeze** of Itô data at a horizon `T`. -/
-theorem freeze (T : ℝ≥0) :
+theorem freezeCont (T : ℝ≥0) :
     ItoData P 𝓕 (fun t ω => X (min t T) ω) (fun i t ω => M i (min t T) ω)
       (fun i u ω => cut T (fun u => b i u ω) u) (fun i j u ω => cut T (fun u => a i j u ω) u) K :=
   h.stop (τ := fun _ => T) (isStoppingTime_const 𝓕 T)
