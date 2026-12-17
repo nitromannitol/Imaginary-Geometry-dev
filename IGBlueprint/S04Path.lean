@@ -5,6 +5,7 @@ import IGBlueprint.Lib.N4_2Bridge
 import IGBlueprint.Lib.N4_7Reg
 import IGBlueprint.Lib.N4_7Inv
 import IGBlueprint.Lib.N4_7Meas
+import IGBlueprint.Lib.N4_5ConditionalAll
 
 set_option autoImplicit false
 noncomputable section
@@ -74,7 +75,7 @@ theorem n4_5 (k : ℝ) (w : Word) (hk : ordinary k) (hw : w.ready) :
     Conditional (paired k w) Prod.fst Prod.snd (PocketFields k w) ∧
     (w.legal → ∀ᵐ c ∂chordal k w, ∀ A, IsComp (H \ c.finiteTrace) A →
       ∃ p : Pocket, p.ofChord c ∧ A = points p.dom) := by
-  sorry
+  exact ⟨n2_8 k w hk hw, Lib.N4_5ConditionalAll.C2 hk hw, Lib.N4_5I.C3 k w hk hw⟩
 
 /-- Squared inhomogeneous Sobolev norm of a test in Fourier coordinates, up
 to an immaterial positive normalization of the duality bound. -/
