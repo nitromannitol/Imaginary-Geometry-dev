@@ -35,11 +35,12 @@ theorem interval_eq_unmarkedAnchorInterval {o : Opening}
 
 /-- The cap test can be chosen from a finite family independent of the word. The unique possible
 nonzero mark lies outside at least one of two disjoint anchoring annuli. -/
-theorem exists_opening_with_fixed_interval {w v ρ : ℝ} (hw : (CircleWord.reciprocal w v ρ).legal) :
+theorem exists_opening_avoiding_annulus_mark {w v ρ : ℝ} (hw : (CircleWord.reciprocal w v ρ).legal) :
     ∃ z ∈ ({Complex.I, -1 + Complex.I} : Set ℂ), ∃ R ∈ ({(1 : ℝ) / 16, 1 / 32} : Set ℝ),
       ∃ x ∈ ({-(7 * R / 4), 7 * R / 4} : Set ℝ),
         let o := PlaneTurn.before w v ρ z R x
-        o.valid ∧ o.unforced ∧ o.interval = unmarkedAnchorInterval R x := by
+        o.valid ∧ o.unforced ∧ o.interval = unmarkedAnchorInterval R x ∧
+          |o.location (0 : Fin 1)| ∉ Ioo (3 * R / 2) (2 * R) := by
   obtain ⟨z, hz, x₀, -, hv, hu⟩ := exists_small_unforced_opening hw
   let o₀ := PlaneTurn.before w v ρ z (1 / 16) x₀
   let m := o₀.location (0 : Fin 1)
@@ -70,7 +71,7 @@ theorem exists_opening_with_fixed_interval {w v ρ : ℝ} (hw : (CircleWord.reci
     · rw [mem_singleton_iff.1 he] at hy
       exact hm hy
   refine ⟨z, hz, R, hRmem, x, hxM, ⟨hw, hRpos, hRz, hv.2.2.2.1, hx, ?_⟩, ?_,
-    interval_eq_unmarkedAnchorInterval hmarks⟩
+    interval_eq_unmarkedAnchorInterval hmarks, hm⟩
   · exact fun hxm => Set.disjoint_left.1 hmarks hx hxm
   · intro i
     have hi := hu i
@@ -83,5 +84,41 @@ theorem exists_opening_with_fixed_interval {w v ρ : ℝ} (hw : (CircleWord.reci
       change 0 < (if x₀ < 0 then -(7 * R / 4) else 7 * R / 4)
       rw [if_neg hx₀.not_gt]
       linarith
+
+theorem exists_opening_with_fixed_interval {w v ρ : ℝ} (hw : (CircleWord.reciprocal w v ρ).legal) :
+    ∃ z ∈ ({Complex.I, -1 + Complex.I} : Set ℂ), ∃ R ∈ ({(1 : ℝ) / 16, 1 / 32} : Set ℝ),
+      ∃ x ∈ ({-(7 * R / 4), 7 * R / 4} : Set ℝ),
+        let o := PlaneTurn.before w v ρ z R x
+        o.valid ∧ o.unforced ∧ o.interval = unmarkedAnchorInterval R x := by
+  obtain ⟨z, hz, R, hR, x, hx, hv, hu, he, -⟩ := exists_opening_avoiding_annulus_mark hw
+  exact ⟨z, hz, R, hR, x, hx, hv, hu, he⟩
+
+/-- The unforced anchor reads the bare chordal height on its side. -/
+theorem heights_at_unforced {o : Opening} (ho : o.unforced) (q : ℝ) :
+    o.word.heights q o.x = if o.x < 0 then -lam q else lam q := by
+  by_cases hx : o.x < 0
+  · have hnil : o.word.left = [] := by
+      unfold Opening.word
+      have hp : ((List.ofFn (fun i : o.a.Idx => i)).reverse.filter fun i =>
+          decide (o.pivot < o.a.gap i)) = [] := by
+        refine List.filter_eq_nil_iff.2 fun i _ h => ?_
+        exact (not_lt_of_gt hx) ((ho i).2 (of_decide_eq_true h))
+      simp [hp]
+    unfold Word.heights InteractingSLE.forceBoundaryData
+    rw [if_pos hx, if_pos hx]
+    have : IsEmpty (Fin o.word.left.length) := by rw [hnil]; change IsEmpty (Fin 0); infer_instance
+    simp [lam, InteractingSLE.sleLambda]
+  · have hx' : ¬o.x < 0 := hx
+    have hnil : o.word.right = [] := by
+      unfold Opening.word
+      have hp : ((List.ofFn (fun i : o.a.Idx => i)).filter fun i =>
+          decide (o.a.gap i < o.pivot)) = [] := by
+        refine List.filter_eq_nil_iff.2 fun i _ h => ?_
+        exact hx' ((ho i).1 (of_decide_eq_true h))
+      simp [hp]
+    unfold Word.heights InteractingSLE.forceBoundaryData
+    rw [if_neg hx, if_neg hx]
+    have : IsEmpty (Fin o.word.right.length) := by rw [hnil]; change IsEmpty (Fin 0); infer_instance
+    simp [lam, InteractingSLE.sleLambda]
 
 end IGBlueprint.Lib.N29_2
