@@ -200,7 +200,7 @@ theorem map_eq_ofRaw (c : Curve) {f : Sph → Sph} (hf : Continuous f) :
   rw [N17_2Chart.run_coe]
 
 theorem continuous_dil (t₀ : ℝ) : Continuous (dilation (Real.exp (-t₀))) := by
-  rw [← N74_1Scale.coe_dilHomeo]; exact (N74_1Scale.dilHomeo t₀).continuous
+  rw [← N24_5Scale.coe_dilHomeo]; exact (N24_5Scale.dilHomeo t₀).continuous
 
 /-- The cost of pausing a dilated curve on a bounded prefix. -/
 theorem matchCost_pause_le {a : RawCurve} {s : I} {R : ℝ}
@@ -215,7 +215,7 @@ theorem matchCost_pause_le {a : RawCurve} {s : I} {R : ℝ}
     rw [hp]
     obtain ⟨z, hz, hzR⟩ := hR u h
     obtain ⟨w, hw, hwR⟩ := hR s le_rfl
-    rw [hz, hw, N74_1Scale.dilation_pt, N74_1Scale.dilation_pt]
+    rw [hz, hw, N24_5Scale.dilation_pt, N24_5Scale.dilation_pt]
     refine (sdist_pt_le _ _).trans ?_
     rw [← mul_sub, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
     have : ‖z - w‖ ≤ 2 * R := (norm_sub_le _ _).trans (by linarith)
@@ -289,23 +289,23 @@ theorem dRay_iter_η (e : PlaneRay) (j : ℕ) :
 theorem dRay_iter_path {e : PlaneRay} (hg : e.generated)
     (ht : Tendsto e.η atTop (Bornology.cobounded ℂ)) (j : ℕ) :
     (dRay^[j] e).path = e.path.map (dilation (Real.exp (-(j * Real.log 2)))) := by
-  rw [path_congr (dRay_iter_η e j), N74_1Scale.viewedAt_path hg ht]
+  rw [path_congr (dRay_iter_η e j), N24_5Scale.viewedAt_path hg ht]
 
 /-- The representative of the path of a transient ray is in `ℂ` before time `1`. -/
 theorem rep_path_ne_pole {e : PlaneRay} (hg : e.generated)
     (ht : Tendsto e.η atTop (Bornology.cobounded ℂ)) :
     ∀ u : I, (u : ℝ) < 1 → e.path.rep u ≠ pole := by
-  refine rep_ne_pole (N74_1Ray.path_eq_ofRaw hg ht).symm (fun u hu => ?_) ?_
+  refine rep_ne_pole (N24_5Ray.path_eq_ofRaw hg ht).symm (fun u hu => ?_) ?_
   · by_contra h1
     have hu1 : (u : ℝ) < 1 := lt_of_le_of_ne u.2.2 fun h => h1 (Subtype.ext h)
     revert hu
-    show N74_1Ray.pathFun e u ≠ pole
-    unfold N74_1Ray.pathFun
+    show N24_5Ray.pathFun e u ≠ pole
+    unfold N24_5Ray.pathFun
     split_ifs
     · exact OnePoint.coe_ne_infty _
     · exact OnePoint.coe_ne_infty _
-  · show N74_1Ray.pathFun e 1 = pole
-    unfold N74_1Ray.pathFun
+  · show N24_5Ray.pathFun e 1 = pole
+    unfold N24_5Ray.pathFun
     simp only [show ¬ ((1 : ℝ) ≤ 0) by norm_num, lt_irrefl, ↓reduceIte]
 
 /-- **`ShrinkProp` holds.** -/

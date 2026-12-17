@@ -44,7 +44,7 @@ theorem radialInv_eq {e e' : PlaneRay} (hg : e.generated) (hg' : e'.generated) (
   have hd1 := (step_of_generated hg s t).1
   have hd2 := (step_of_generated hg' s t).1
   rw [inv_congr h s, inv_congr h (s + t)] at h1
-  have hinj : InjOn (e'.inv s) disc := (N74_1Scale.inv_spec hg' s).1.1.1.2.2.1.injOn
+  have hinj : InjOn (e'.inv s) disc := (N24_5Scale.inv_spec hg' s).1.1.1.2.2.1.injOn
   have hm1 : radialInv (e.inward s).W t z ∈ D :=
     mem_D_of_radialDomain (hd1.2.2.1.mapsTo hz)
   have hm2 : radialInv (e'.inward s).W t z ∈ D :=
@@ -126,7 +126,7 @@ theorem inward_W_zero (e : PlaneRay) (s : ℝ) : (e.inward s).W 0 = e.w s := by
 
 theorem cis_neg_w (e : PlaneRay) (s : ℝ) : cis (-e.w s) = cis (e.U s) := by
   show cis (- -fracTurn (e.U s)) = cis (e.U s)
-  rw [neg_neg, N74_1Scale.cis_fracTurn]
+  rw [neg_neg, N24_5Scale.cis_fracTurn]
 
 /-- **Equal traces give equal `cis U`.** -/
 theorem cis_U_eq {e e' : PlaneRay} (hg : e.generated) (hg' : e'.generated) (h : e.η = e'.η)
@@ -200,6 +200,6 @@ theorem U_eq_of_eta {e e' : PlaneRay} (hg : e.generated) (hg' : e'.generated)
   have h0 : e.U 0 = fracTurn (e.U 0) := hn
   have h0' : e'.U 0 = fracTurn (e'.U 0) := hn'
   rw [h0, h0']
-  exact N74_1Scale.fracTurn_congr (hc 0)
+  exact N24_5Scale.fracTurn_congr (hc 0)
 
 end IGBlueprint.Lib.N24_5

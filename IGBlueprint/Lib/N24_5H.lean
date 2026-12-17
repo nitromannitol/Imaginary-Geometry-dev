@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N24_5G
-import IGBlueprint.Lib.N74_1Scale
+import IGBlueprint.Lib.N24_5Scale
 import IGBlueprint.S20
 import IGBlueprint.S21Entrance
 import IGBlueprint.S22
@@ -142,7 +142,7 @@ theorem dRay_iter_generated {e : PlaneRay} (hg : e.generated) (j : ℕ) : (dRay^
   | zero => exact hg
   | succ j ih =>
     rw [Function.iterate_succ_apply']
-    exact N74_1Scale.viewedAt_generated (t₀ := Real.log 2) (hg := ih)
+    exact N24_5Scale.viewedAt_generated (t₀ := Real.log 2) (hg := ih)
 
 theorem dRay_iter_transient {e : PlaneRay} (ht : Tendsto e.η atTop (Bornology.cobounded ℂ))
     (j : ℕ) : Tendsto (dRay^[j] e).η atTop (Bornology.cobounded ℂ) := by
@@ -150,7 +150,7 @@ theorem dRay_iter_transient {e : PlaneRay} (ht : Tendsto e.η atTop (Bornology.c
   | zero => exact ht
   | succ j ih =>
     rw [Function.iterate_succ_apply']
-    exact N74_1Scale.transient_viewedAt ih _
+    exact N24_5Scale.transient_viewedAt ih _
 
 /-! ### Step 6 -/
 

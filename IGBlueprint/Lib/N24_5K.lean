@@ -85,8 +85,8 @@ theorem exists_match {P P' : RawCurve} (hm : matchCost P P' = 0) (u : I) :
 
 /-! ### Prefixes of the raw path -/
 
-theorem sig_log {x : ℝ} (h0 : 0 < x) (h1 : x < 1) : N74_1Ray.sig (Real.log (x / (1 - x))) = x := by
-  unfold N74_1Ray.sig
+theorem sig_log {x : ℝ} (h0 : 0 < x) (h1 : x < 1) : N24_5Ray.sig (Real.log (x / (1 - x))) = x := by
+  unfold N24_5Ray.sig
   rw [Real.exp_log (div_pos h0 (by linarith))]
   have h2 : (1 : ℝ) - x ≠ 0 := by linarith
   have h3 : 1 + x / (1 - x) = 1 / (1 - x) := by field_simp; ring
@@ -95,46 +95,46 @@ theorem sig_log {x : ℝ} (h0 : 0 < x) (h1 : x < 1) : N74_1Ray.sig (Real.log (x 
 
 theorem image_rawPath {e : PlaneRay} (hg : e.generated)
     (ht : Tendsto e.η atTop (Bornology.cobounded ℂ)) (s : ℝ) :
-    (N74_1Ray.rawPath hg ht) '' Iic ⟨N74_1Ray.sig s, N74_1Ray.sig_mem s⟩ = pt '' e.trace s := by
+    (N24_5Ray.rawPath hg ht) '' Iic ⟨N24_5Ray.sig s, N24_5Ray.sig_mem s⟩ = pt '' e.trace s := by
   ext p
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have hx' : (x : ℝ) ≤ N74_1Ray.sig s := hx
-    show N74_1Ray.pathFun e x ∈ _
-    unfold N74_1Ray.pathFun
+    have hx' : (x : ℝ) ≤ N24_5Ray.sig s := hx
+    show N24_5Ray.pathFun e x ∈ _
+    unfold N24_5Ray.pathFun
     split_ifs with h0 h1
     · exact ⟨0, mem_insert _ _, rfl⟩
     · refine ⟨e.η (Real.log (x / (1 - x))), mem_insert_of_mem _ ⟨_, ?_, rfl⟩, rfl⟩
       show Real.log (x / (1 - x)) ≤ s
       have hpos : 0 < (x : ℝ) := lt_of_not_ge h0
-      rw [← N74_1Ray.sig_strictMono.le_iff_le, sig_log hpos h1]
+      rw [← N24_5Ray.sig_strictMono.le_iff_le, sig_log hpos h1]
       exact hx'
-    · exact absurd (lt_of_le_of_lt hx' (N74_1Ray.sig_lt_one s)) h1
+    · exact absurd (lt_of_le_of_lt hx' (N24_5Ray.sig_lt_one s)) h1
   · rintro ⟨z, hz, rfl⟩
     rcases hz with rfl | ⟨r, hr, rfl⟩
-    · refine ⟨0, (show (0 : I) ≤ ⟨N74_1Ray.sig s, N74_1Ray.sig_mem s⟩ from
-        (N74_1Ray.sig_pos s).le), ?_⟩
-      show N74_1Ray.pathFun e 0 = pt 0
-      exact N74_1Ray.pathFun_zero e
-    · refine ⟨⟨N74_1Ray.sig r, N74_1Ray.sig_mem r⟩, ?_, N74_1Ray.pathFun_sig e r⟩
-      show N74_1Ray.sig r ≤ N74_1Ray.sig s
-      exact N74_1Ray.sig_strictMono.monotone hr
+    · refine ⟨0, (show (0 : I) ≤ ⟨N24_5Ray.sig s, N24_5Ray.sig_mem s⟩ from
+        (N24_5Ray.sig_pos s).le), ?_⟩
+      show N24_5Ray.pathFun e 0 = pt 0
+      exact N24_5Ray.pathFun_zero e
+    · refine ⟨⟨N24_5Ray.sig r, N24_5Ray.sig_mem r⟩, ?_, N24_5Ray.pathFun_sig e r⟩
+      show N24_5Ray.sig r ≤ N24_5Ray.sig s
+      exact N24_5Ray.sig_strictMono.monotone hr
 
 theorem rawPath_sig {e : PlaneRay} (hg : e.generated)
     (ht : Tendsto e.η atTop (Bornology.cobounded ℂ)) (s : ℝ) :
-    N74_1Ray.rawPath hg ht ⟨N74_1Ray.sig s, N74_1Ray.sig_mem s⟩ = pt (e.η s) :=
-  N74_1Ray.pathFun_sig e s
+    N24_5Ray.rawPath hg ht ⟨N24_5Ray.sig s, N24_5Ray.sig_mem s⟩ = pt (e.η s) :=
+  N24_5Ray.pathFun_sig e s
 
 /-- **The path of a generated transient ray determines `η`.** -/
 theorem eta_eq_of_path {e e' : PlaneRay} (hg : e.generated) (hg' : e'.generated)
     (ht : Tendsto e.η atTop (Bornology.cobounded ℂ))
     (ht' : Tendsto e'.η atTop (Bornology.cobounded ℂ)) (h : e.path = e'.path) : e.η = e'.η := by
-  set P := N74_1Ray.rawPath hg ht
-  set P' := N74_1Ray.rawPath hg' ht'
+  set P := N24_5Ray.rawPath hg ht
+  set P' := N24_5Ray.rawPath hg' ht'
   have hm : matchCost P P' = 0 := matchCost_zero_of_eq (by
-    rw [← N74_1Ray.path_eq_ofRaw, ← N74_1Ray.path_eq_ofRaw, h])
+    rw [← N24_5Ray.path_eq_ofRaw, ← N24_5Ray.path_eq_ofRaw, h])
   funext s
-  obtain ⟨v, hv, himg⟩ := exists_match hm ⟨N74_1Ray.sig s, N74_1Ray.sig_mem s⟩
+  obtain ⟨v, hv, himg⟩ := exists_match hm ⟨N24_5Ray.sig s, N24_5Ray.sig_mem s⟩
   rw [rawPath_sig] at hv
   rw [image_rawPath] at himg
   -- `v` is an interior time
@@ -143,8 +143,8 @@ theorem eta_eq_of_path {e e' : PlaneRay} (hg : e.generated) (hg' : e'.generated)
     have : v = 1 := Subtype.ext h1
     rw [this] at hv
     have hp : P' 1 = pole := by
-      show N74_1Ray.pathFun e' 1 = pole
-      unfold N74_1Ray.pathFun
+      show N24_5Ray.pathFun e' 1 = pole
+      unfold N24_5Ray.pathFun
       simp only [show ¬ ((1 : ℝ) ≤ 0) by norm_num, lt_irrefl, ↓reduceIte]
     rw [hp] at hv
     exact OnePoint.coe_ne_infty _ hv.symm
@@ -159,24 +159,24 @@ theorem eta_eq_of_path {e e' : PlaneRay} (hg : e.generated) (hg' : e'.generated)
       obtain ⟨x, hx, hxe⟩ := this
       have hx0 : x = 0 := le_antisymm hx (show (0 : I) ≤ x from x.2.1)
       rw [hx0] at hxe
-      have hp0 : P' 0 = pt 0 := N74_1Ray.pathFun_zero e'
+      have hp0 : P' 0 = pt 0 := N24_5Ray.pathFun_zero e'
       rw [hp0] at hxe
       exact (OnePoint.coe_injective hxe).symm
-    exact N74_1Ray.not_const_eta hg (show s - 1 < s by linarith) fun x hx => by
+    exact N24_5Ray.not_const_eta hg (show s - 1 < s by linarith) fun x hx => by
       rw [hz x hx.2, hz (s - 1) (by linarith)]
   set s' := Real.log ((v : ℝ) / (1 - v))
-  have hvs : v = ⟨N74_1Ray.sig s', N74_1Ray.sig_mem s'⟩ := Subtype.ext (sig_log hv0 hv1).symm
+  have hvs : v = ⟨N24_5Ray.sig s', N24_5Ray.sig_mem s'⟩ := Subtype.ext (sig_log hv0 hv1).symm
   rw [hvs, image_rawPath] at himg
   rw [hvs, rawPath_sig] at hv
   have htr : e.trace s = e'.trace s' := OnePoint.coe_injective.image_injective himg
   -- equal traces have equal capacity times
-  have h1 := (N74_1Scale.inv_spec hg s).1
-  have h2 := (N74_1Scale.inv_spec hg' s').1
+  have h1 := (N24_5Scale.inv_spec hg s).1
+  have h2 := (N24_5Scale.inv_spec hg' s').1
   rw [← htr] at h2
-  have hK := N74_1Ray.zero_mem_trace e s
+  have hK := N24_5Ray.zero_mem_trace e s
   have hss : s = s' := by
-    have a1 := N74_1Ray.exp_le_of_reciprocalDisk hK h1 h2
-    have a2 := N74_1Ray.exp_le_of_reciprocalDisk hK h2 h1
+    have a1 := N24_5Ray.exp_le_of_reciprocalDisk hK h1 h2
+    have a2 := N24_5Ray.exp_le_of_reciprocalDisk hK h2 h1
     have := Real.exp_injective (le_antisymm a1 a2)
     linarith
   rw [← hss] at hv
