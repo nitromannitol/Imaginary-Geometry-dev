@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.KoebeQuarter
 import IGBlueprint.Lib.Koebe
-import IGBlueprint.Lib.N74_1Ray
+import IGBlueprint.Lib.KoebeReciprocal
+import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.ArcNonconstancy
 import Mathlib.Analysis.Complex.AbsMax
 
