@@ -11,7 +11,7 @@ has Hausdorff dimension at most `1 + κ/8` (`\cite[Theorem, p.~2]{Beffara}`).
 
 * `ae_dimH_le_of_gaps`, `ae_dimH_le`: Leo's localization of a finite-force evolution
   (`exists_brownian_localization`, the first-visit cover `dimH_image_inter_H_le_of_cover`) with
-  Beffara's bound (`External.Beffara.dimH_trace`) transferred through absolute continuity, in place
+  Beffara's bound (`External.Beffara.dimH_trace`) transferred through the localized change of law, in place
   of Leo's weaker interior bound.
 * `ae_dim_runs`: the bound for the path of every run of a stage law.
 * `conj1_of_meas`: the first conjunct of node 4.7, given that the dimension condition is a
