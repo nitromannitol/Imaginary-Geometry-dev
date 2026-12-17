@@ -1,5 +1,6 @@
 import IGBlueprint.CounterBands
 import IGBlueprint.Lib.N15_3Ret
+import IGBlueprint.Lib.N15_2Fill
 
 set_option autoImplicit false
 noncomputable section
@@ -37,7 +38,7 @@ theorem n15_2 (K a b : ℝ) (hK : narrow K) (ha : -2 < a) (hb : -2 < b) :
     ∀ s : Side, let r := s.select a b
       (r ≤ crit K → ∀ᵐ c ∂adjLaw K a b, s.physicalRay ⊆ c.trace) ∧
       (crit K < r → ∀ z ∈ s.physicalRay, ∀ᵐ c ∂adjLaw K a b, z ∉ c.trace) := by
-  sorry
+  exact Lib.N15_2Fill.n15_2 K a b hK ha hb
 
 def soleAccess (c : Curve) (z : Sph) :=
   let V := half \ (c.through {z}).trace
