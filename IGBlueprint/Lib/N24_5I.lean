@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N6_3Cut
 import IGBlueprint.Lib.N61_1C
 import IGBlueprint.Lib.N6_2
 import IGBlueprint.Lib.N1_1Lift
+import IGBlueprint.Lib.RawPrefixMatch
 
 /-!
 # Node 24.5, step 6: the dilated paths of two rays with a common tail come together
@@ -34,10 +35,6 @@ theorem matchCost_zero_of_eq {f g : RawCurve} (h : Curve.ofRaw f = Curve.ofRaw g
   have := dist_ofRaw f g
   rw [h, dist_self] at this
   exact this.symm
-
-theorem dist_lt_of_mc {f g : RawCurve} {e : I ≃o I} {r : ℝ} (h : mc f g e < r) (u : I) :
-    dist (f u) (g (e u)) < r :=
-  ((dist_le_sdist _ _).trans (le_mc f g e u)).trans_lt h
 
 /-! ### The representative does not reach `∞` early -/
 
