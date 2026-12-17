@@ -265,7 +265,7 @@ theorem isClosed_finiteTrace (c : Curve) : IsClosed c.finiteTrace := by
     exact (isCompact_range c.rep.continuous).isClosed
   exact h.preimage OnePoint.continuous_coe
 
-/-- compact pieces of the upper half-plane -/
+/-- compact pieces of `H` -/
 def Kc (m : ℕ) : Set ℂ := {z | ‖z‖ ≤ m ∧ 1 / ((m : ℝ) + 1) ≤ z.im}
 
 theorem isCompact_Kc (m : ℕ) : IsCompact (Kc m) :=

@@ -1,4 +1,5 @@
-import IGBlueprint.S02Path
+import IGBlueprint.Lib.N2_8Transfer
+import IGBlueprint.Lib.PathMeasurable
 import IGBlueprint.Lib.N6_2Core
 import IGBlueprint.Lib.N6_2Parts
 import IGBlueprint.Lib.BesselHit
@@ -53,7 +54,8 @@ theorem ae_eta_zero (hk : ordinary k) (hw : w.ready) : ∀ᵐ a ∂stageLaw k w,
 /-- **No return before the lifetime** (node 2.8: the trace is injective before the lifetime). -/
 theorem ae_noReturn_before (hk : ordinary k) (hw : w.ready) :
     ∀ᵐ a ∂stageLaw k w, ∀ v : ℝ≥0, 0 < v → (v : ℝ≥0∞) < a.life → a.η v ≠ 0 := by
-  filter_upwards [n2_8 k w hk hw, ae_life_pos hk hw, ae_eta_zero hk hw] with a hs hl h0 v hv hvl he
+  filter_upwards [N2_8Four.n2_8_of_transfer k w hk hw (N2_8Transfer.simpleTransfer hk hw),
+    ae_life_pos hk hw, ae_eta_zero hk hw] with a hs hl h0 v hv hvl he
   have h0l : ((0 : ℝ≥0) : ℝ≥0∞) < a.life := by simpa using hl
   have := hs.1 (show (v : ℝ≥0∞) < a.life from hvl) h0l (he.trans h0.symm)
   exact hv.ne' this
@@ -75,7 +77,8 @@ theorem contactOnRay_of_swallows (hk : ordinary k) (hw : w.ready) (s : Side)
     (hsw : ∀ᵐ a ∂stageLaw k w, ∀ t : ℝ≥0, 0 < t → (t : ℝ≥0∞) < a.life → a.V s 0 t = a.W t →
       ∃ x ∈ s.ray, a.toDrive.swallows x t) :
     N6_2Core.ContactOnRay k w s := by
-  filter_upwards [n2_8 k w hk hw, hsw] with a hs h t ht htl hc
+  filter_upwards [N2_8Four.n2_8_of_transfer k w hk hw (N2_8Transfer.simpleTransfer hk hw), hsw]
+    with a hs h t ht htl hc
   obtain ⟨x, hx, hxs⟩ := h t ht htl hc
   obtain ⟨hrec, -⟩ := hs.2.2 s x hx t hxs
   exact ⟨hrec.1, hrec.2.1⟩
