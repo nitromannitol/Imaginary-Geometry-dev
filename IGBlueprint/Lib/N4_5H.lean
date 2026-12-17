@@ -92,7 +92,7 @@ theorem ray_sign {f : SphereMap} {U : Region} {y : Sph} {a : ℝ}
       le_of_tendsto hlim0 (by filter_upwards [Ioo_mem_nhdsGT ht'] with y hy using hmono y hy)
     simp only [Side.sign]; linarith
 
-/-- `Θ` undoes `T` on the closed half-plane. -/
+/-- `Θ` undoes `T` on `closure half`. -/
 theorem ΘT {p : Sph} (hp : p ∈ closure half) : Θ (pt (Tsph p)) = p := by
   induction p using OnePoint.rec with
   | infty =>

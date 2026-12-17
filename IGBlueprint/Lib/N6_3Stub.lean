@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N2_9M
+import IGBlueprint.Lib.N2_9Base
 import IGBlueprint.Lib.N1_1Pass
 
 /-!
