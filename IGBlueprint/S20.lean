@@ -1,5 +1,6 @@
 import IGBlueprint.PlaneGrowth
 import IGBlueprint.Lib.N20_0Plane
+import IGBlueprint.Lib.N20_2Exact
 import IGBlueprint.Lib.N20_2Late
 
 set_option autoImplicit false
@@ -44,6 +45,6 @@ theorem n20_2 (q ρ μ w : ℝ) (hq : 0 < q) (hr : -2 < ρ) :
       (∀ᶠ t in atTop, r.tip t ∉ N) ∧
       (avoid q ≤ ρ → Disjoint N (range r.tip)) ∧
       (ρ < avoid q → ∃ t, Disjoint N (closure (r.dom t))) := by
-  sorry
+  exact Lib.N20_2.n20_2_of_rightLanding q ρ μ w hq hr (Lib.N20_2.rightLanding hq hr)
 
 end IGBlueprint
