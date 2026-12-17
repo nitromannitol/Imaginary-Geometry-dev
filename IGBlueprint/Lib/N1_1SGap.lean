@@ -86,17 +86,17 @@ theorem gap_of_sclock {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted 𝓖 Y)
     (hc : ∀ ω, Continuous (Y · ω)) (h0 : ∀ ω, Y 0 ω = 0) {m σ x : ℝ} (hσ : 0 < σ)
     (hx : 0 < x) (hM : Martingale (fun s ω => Y s ω - m * s) 𝓖 P)
     (hQ : Martingale (fun s ω => (Y s ω - m * s) ^ 2 - σ ^ 2 * s) 𝓖 P)
-    (hTt : ∀ ω, Tendsto (fun s => sT Y x s ω) atTop atTop) :
+    (hTt : ∀ ω, Tendsto (fun s => sTphys Y x s ω) atTop atTop) :
     ∃ (τ : ℝ≥0 → Ω → ℝ≥0) (hτ : ∀ t, IsStoppingTime 𝓖 (fun ω => (τ t ω : WithTop ℝ≥0)))
       (hmono : ∀ ω, Monotone fun t => τ t ω) (B : ℝ≥0 → Ω → ℝ),
-      (∀ t ω, sT Y x (τ t ω) ω = t) ∧ (∀ ω, Continuous fun t => τ t ω) ∧
+      (∀ t ω, sTphys Y x (τ t ω) ω = t) ∧ (∀ ω, Continuous fun t => τ t ω) ∧
       StronglyAdapted (tcFilt hτ hmono) B ∧ (∀ ω, Continuous fun t => B t ω) ∧
       (∀ ω, B 0 ω = 0) ∧ IsLocalMartingale B (tcFilt hτ hmono) P ∧
       IsLocalMartingale (fun t ω => B t ω ^ 2 - (t : ℝ)) (tcFilt hτ hmono) P ∧
       ∀ ω (t : ℝ≥0), x * Real.exp (Y (τ t ω) ω) = x - σ * B t ω +
         ∫ v in (0 : ℝ)..t, (m + σ ^ 2 / 2) / (x * Real.exp (Y (τ v.toNNReal ω) ω)) := by
   set N := sN Y m (-σ) x with hNdef
-  set T := sT Y x with hTdef
+  set T := sTphys Y x with hTdef
   have hQ' : Martingale (fun s ω => (Y s ω - m * s) ^ 2 - (-σ) ^ 2 * s) 𝓖 P := by
     rw [neg_sq]
     exact hQ
@@ -133,13 +133,13 @@ theorem gap_of_sclock {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted 𝓖 Y)
         NNReal.continuous_coe)) _
   have hN0 : ∀ ω, N 0 ω = 0 := fun ω => by simp [hNdef, sN, h0]
   have hTsm : ∀ ω, StrictMono (T · ω) := fun ω s s' hss' => by
-    simp only [hTdef, sT]
+    simp only [hTdef, sTphys]
     have h1 := strictMono_physT (hg ω) (hgp ω) (NNReal.coe_lt_coe.2 hss')
     have h2 := physT_nonneg (sGap Y x ω) s.2
     exact (Real.toNNReal_lt_toNNReal_iff (h2.trans_lt h1)).2 h1
   have hTc : ∀ ω, Continuous (T · ω) := fun ω =>
     continuous_real_toNNReal.comp ((continuous_physT (hg ω)).comp NNReal.continuous_coe)
-  have hT0 : ∀ ω, T 0 ω = 0 := fun ω => by simp [hTdef, sT, physT_zero]
+  have hT0 : ∀ ω, T 0 ω = 0 := fun ω => by simp [hTdef, sTphys, physT_zero]
   obtain ⟨τ, hτ, hmono, hTτ, hτc, hBa, hBc, hB0, hBl, hB2⟩ :=
     brownian_of_timeChange (P := P) (fun s => (hNm s).stronglyMeasurable) hNc hN0 hTm hTsm hTc
       hT0 hTt hR hRm hRt (fun k => (hS k).1) (fun k => (hS k).2)
@@ -149,7 +149,7 @@ theorem gap_of_sclock {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted 𝓖 Y)
     (hTsm ω).injective (hTτ (T s ω) ω)
   have hphys : physT (sGap Y x ω) (τ t ω) = t := by
     have h := congrArg NNReal.toReal (hTτ t ω)
-    simp only [hTdef, sT] at h
+    simp only [hTdef, sTphys] at h
     rw [Real.coe_toNNReal _ (physT_nonneg _ (NNReal.coe_nonneg (τ t ω)))] at h
     exact h
   have hcl := integral_clock_change_nn (hg ω) (hgp ω) (m + σ ^ 2 / 2) (τ := (τ · ω)) (hτc ω)
