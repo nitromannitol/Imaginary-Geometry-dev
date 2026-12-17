@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N14_1Side
 import IGBlueprint.Lib.N15_3Good
 import IGBlueprint.Lib.N1_1LiftMeas
+import IGBlueprint.Lib.RationalBallCover
 
 /-!
 # Node 14.1: a measurable test for an ordered pair
@@ -129,12 +130,6 @@ theorem measurableSet_disjoint_openTrace :
   linarith
 
 /-! ### The side test -/
-
-/-- The center of a rational disk. -/
-def ctr (b : ℚ × ℚ × ℚ) : ℂ := ((b.1 : ℝ) : ℂ) + ((b.2.1 : ℝ) : ℂ) * I
-
-/-- The union of the open rational disks of `S`. -/
-def ballsU (S : Finset (ℚ × ℚ × ℚ)) : Set ℂ := ⋃ b ∈ S, ball (ctr b) (b.2.2 : ℝ)
 
 /-- **The side test**: `z` lies in a connected finite union of rational disks whose closures lie in
 `H` and miss `R`, and which meets a rational disk at a negative real point missing `R`. -/
