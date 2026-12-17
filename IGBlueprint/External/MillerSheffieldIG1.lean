@@ -13,7 +13,7 @@ Source: J. Miller and S. Sheffield, Imaginary geometry I: interacting SLEs, arXi
 (27 Feb 2016), Section 7.4.3, Proposition 7.30, p. 163.
 
 The sentence before the proposition, verbatim (p. 163): "Suppose that η' is non-boundary filling,
-i.e. Σ_{i=1}^{j} ρ_{i,q} > κ'/2 − 4 for all 1 ≤ j ≤ |ρ_q| and q ∈ {L, R}, so that the left and right
+i.e. Σ_{i=1}^{j} ρ^{i,q} > κ'/2 − 4 for all 1 ≤ j ≤ |ρ^q| and q ∈ {L, R}, so that the left and right
 boundaries ηL and ηR of η' are given by flow lines with angles π/2 and −π/2, respectively. Then we
 can write down the conditional law of η' given ηL and ηR."
 
@@ -32,9 +32,12 @@ Correspondence of objects with Leo's library (`InteractingSLE`, frozen specifica
   motion `B` in the filtration `𝓕`, force points `V`, lifetime `ζ` the continuation threshold).
   The vector of weights `ρ_q` with `|ρ_q|` entries is `ρL : Fin nL → ℝ`, `ρR : Fin nR → ℝ`; Leo's
   index `i : Fin n` is the paper's index `i + 1`, so the force point nearest to the start has index
-  `0`. The positions `xL`, `xR` are arbitrary (their order is part of the evolution).
+  `0`. The positions are ordered as printed (p. 15: `x^{k,L} < ⋯ < x^{1,L} ≤ 0` and
+  `0 ≤ x^{1,R} < ⋯ < x^{ℓ,R}`): `StrictAnti xL`, `xL i ≤ 0`, `StrictMono xR`, `0 ≤ xR i`.
+  Leo's index `0` is the paper's index `1`. The evolution imposes this order only before its
+  lifetime, so it is stated.
   The physical process is `η' = R(γ)` for the trace `γ` of `W`.
-* **The hypothesis.** "Σ_{i=1}^{j} ρ_{i,q} > κ'/2 − 4 for all 1 ≤ j ≤ |ρ_q|" is
+* **The hypothesis.** "Σ_{i=1}^{j} ρ^{i,q} > κ'/2 − 4 for all 1 ≤ j ≤ |ρ^q|" is
   `κ'/2 − 4 < Σ_{i < j} ρ_q i` for `1 ≤ j ≤ n_q`, with the sum over `i : Fin n_q`, `i.val < j`.
 * **The left and right boundaries `ηL`, `ηR` of `η'`.** With `K = counterflowCompletedRange W`
   (the completed range of `η'` in `ℂ`), `ηL = frontier (leftSideOf K) ∩ K` and
@@ -50,6 +53,8 @@ Correspondence of objects with Leo's library (`InteractingSLE`, frozen specifica
   `∀ᵐ ω₀ ∂P` for `ν = condExpKernel P 𝒢 ω₀`. The walks at `ω₀` are the given boundaries.
   This follows Leo's encoding of the component kernels of Theorem 1.4
   (`Wire.Kernels14Statement`).
+  The boundaries are random closed sets: their hitting events are measurable (`hmeas`).
+  `condExpKernel P m` conditions on `m ⊓ mΩ`, so this makes `ν` the kernel given the pair.
 * **"The connected components of D \ (ηL ∪ ηR) which lie between ηL and ηR".** This is
   `betweenComponents ηR ηL` (Leo, Lemma GW3).
 * **"Is that of an SLE_κ'(κ'/2 − 4; κ'/2 − 4) process in each component".** For every component
@@ -82,8 +87,8 @@ open InteractingSLE
 
 /-- **Miller–Sheffield, Imaginary geometry I, arXiv:1201.1496v2, Proposition 7.30, p. 163.**
 
-"Proposition 7.30. Suppose that η' is an SLE_κ'(ρL; ρR) process on a Jordan domain D from y to x
-with x, y ∈ ∂D distinct. Assume Σ_{i=1}^{j} ρ_{i,q} > κ'/2 − 4 for all 1 ≤ j ≤ |ρ_q| and
+"Proposition 7.30. Suppose that η' is an SLE_κ'(ρ^L; ρ^R) process on a Jordan domain D from y to x
+with x, y ∈ ∂D distinct. Assume Σ_{i=1}^{j} ρ^{i,q} > κ'/2 − 4 for all 1 ≤ j ≤ |ρ^q| and
 q ∈ {L, R}. Then the conditional law of η' given its left and right boundaries ηL and ηR is that of
 an SLE_κ'(κ'/2 − 4; κ'/2 − 4) process independently in each of the connected components of
 D \ (ηL ∪ ηR) which lie between ηL and ηR."
@@ -94,10 +99,16 @@ theorem prop_7_30 (κ' : ℝ) (hκ' : 4 < κ') {nL nR : ℕ} (xL : Fin nL → �
     (ρL : Fin nL → ℝ) (ρR : Fin nR → ℝ)
     (hρL : ∀ j : ℕ, 1 ≤ j → j ≤ nL → κ' / 2 - 4 < ∑ i : Fin nL with i.val < j, ρL i)
     (hρR : ∀ j : ℕ, 1 ≤ j → j ≤ nR → κ' / 2 - 4 < ∑ i : Fin nR with i.val < j, ρR i)
+    (hxL : StrictAnti xL) (hxL0 : ∀ i, xL i ≤ 0) (hxR : StrictMono xR) (hxR0 : ∀ i, 0 ≤ xR i)
     {Ω : Type} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (𝓕 : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ)
     (VL : Fin nL → ℝ≥0 → Ω → ℝ) (VR : Fin nR → ℝ≥0 → Ω → ℝ) (B : ℝ≥0 → Ω → ℝ) (ζ : Ω → ℝ≥0∞)
-    (hW : IsIntegratedSLEEvolution κ' xL xR ρL ρR P 𝓕 W VL VR B ζ) :
+    (hW : IsIntegratedSLEEvolution κ' xL xR ρL ρR P 𝓕 W VL VR B ζ)
+    (hmeas : ∀ U : Set ℂ, IsOpen U →
+      MeasurableSet {ω | (frontier (leftSideOf (counterflowCompletedRange (fun t => W t ω))) ∩
+        counterflowCompletedRange (fun t => W t ω) ∩ U).Nonempty} ∧
+      MeasurableSet {ω | (frontier (rightSideOf (counterflowCompletedRange (fun t => W t ω))) ∩
+        counterflowCompletedRange (fun t => W t ω) ∩ U).Nonempty}) :
     let K : Ω → Set ℂ := fun ω => counterflowCompletedRange (fun t => W t ω)
     let ηL : Ω → Set ℂ := fun ω => frontier (leftSideOf (K ω)) ∩ K ω
     let ηR : Ω → Set ℂ := fun ω => frontier (rightSideOf (K ω)) ∩ K ω

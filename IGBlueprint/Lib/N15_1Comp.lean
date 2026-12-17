@@ -60,10 +60,16 @@ theorem ae_component_noReturn (K : ℝ) (hK : 4 < K) {nL nR : ℕ} (xL : Fin nL 
     (xR : Fin nR → ℝ) (ρL : Fin nL → ℝ) (ρR : Fin nR → ℝ)
     (hρL : ∀ j : ℕ, 1 ≤ j → j ≤ nL → K / 2 - 4 < ∑ i : Fin nL with i.val < j, ρL i)
     (hρR : ∀ j : ℕ, 1 ≤ j → j ≤ nR → K / 2 - 4 < ∑ i : Fin nR with i.val < j, ρR i)
+    (hxL : StrictAnti xL) (hxL0 : ∀ i, xL i ≤ 0) (hxR : StrictMono xR) (hxR0 : ∀ i, 0 ≤ xR i)
     {Ω : Type} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (𝓕 : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ)
     (VL : Fin nL → ℝ≥0 → Ω → ℝ) (VR : Fin nR → ℝ≥0 → Ω → ℝ) (B : ℝ≥0 → Ω → ℝ) (ζ : Ω → ℝ≥0∞)
-    (hW : IsIntegratedSLEEvolution K xL xR ρL ρR P 𝓕 W VL VR B ζ) :
+    (hW : IsIntegratedSLEEvolution K xL xR ρL ρR P 𝓕 W VL VR B ζ)
+    (hmeas : ∀ U : Set ℂ, IsOpen U →
+      MeasurableSet {ω | (frontier (leftSideOf (counterflowCompletedRange (fun t => W t ω))) ∩
+        counterflowCompletedRange (fun t => W t ω) ∩ U).Nonempty} ∧
+      MeasurableSet {ω | (frontier (rightSideOf (counterflowCompletedRange (fun t => W t ω))) ∩
+        counterflowCompletedRange (fun t => W t ω) ∩ U).Nonempty}) :
     let K' : Ω → Set ℂ := fun ω => counterflowCompletedRange (fun t => W t ω)
     let ηL : Ω → Set ℂ := fun ω => frontier (leftSideOf (K' ω)) ∩ K' ω
     let ηR : Ω → Set ℂ := fun ω => frontier (rightSideOf (K' ω)) ∩ K' ω
@@ -79,8 +85,8 @@ theorem ae_component_noReturn (K : ℝ) (hK : 4 < K) {nL nR : ℕ} (xL : Fin nL 
               ∀ γ : ℝ≥0 → ℂ, IsGeneratingTrace (fun t => WC C t ω) ⊤ γ →
                 ∀ t : ℝ≥0, 0 < t → γ t ≠ 0 := by
   intro K' ηL ηR
-  filter_upwards [IGBlueprint.External.MillerSheffieldIG1.prop_7_30 K hK xL xR ρL ρR hρL hρR P 𝓕 W
-    VL VR B ζ hW] with ω₀ h ν cs hcs
+  filter_upwards [IGBlueprint.External.MillerSheffieldIG1.prop_7_30 K hK xL xR ρL ρR hρL hρR hxL hxL0
+    hxR hxR0 P 𝓕 W VL VR B ζ hW hmeas] with ω₀ h ν cs hcs
   obtain ⟨𝓕C, WC, VLC, VRC, BC, ζC, hC, -⟩ := h cs hcs
   refine ⟨WC, fun C hCm => ?_⟩
   obtain ⟨hE, htr⟩ := hC C hCm
