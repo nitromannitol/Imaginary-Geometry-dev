@@ -36,6 +36,37 @@ theorem exists_stage_of_chord {Ω : Type} [mΩ : MeasurableSpace Ω]
     with ω hω hr hs ht
   exact (hG (X ω) ⟨hω.1, hω.2, hr.1, hr.2.1, hr.2.2.1⟩ hs ht.2).symm
 
+/-- Every finite-time driving observation is measurable for the chord observation after null
+augmentation whenever a measurable stage is recovered from the chord almost surely. -/
+theorem driveInfo_le_chord_null {Ω : Type} [mΩ : MeasurableSpace Ω]
+    {w : Word} {P : Measure Ω} {X : Ω → Stage} (hXm : Measurable X)
+    (r : RecordedDrive w X) {Z : Ω → Curve} (hZm : Measurable Z)
+    {G : Curve → Stage} (hGm : Measurable G) (hGZ : X =ᵐ[P] G ∘ Z) :
+    ∀ t : ℝ≥0, driveInfo P w X r t ≤ MeasurableSpace.comap Z inferInstance ⊔
+      InteractingSLE.Ito.nullSets P := by
+  let D : MeasurableSpace Ω := MeasurableSpace.comap Z inferInstance
+  let D' := D ⊔ InteractingSLE.Ito.nullSets P
+  letI : MeasurableSpace Ω := mΩ
+  have hD' : D' ≤ mΩ := sup_le hZm.comap_le (InteractingSLE.Ito.nullSets_le P)
+  have hXobs : Measurable[D'] X := by
+    refine N4_5N.measurable_of_ae_eq hD' (fun N hN h0 => ?_) hXm
+      ((hGm.comp (comap_measurable Z)).mono le_sup_left le_rfl) hGZ
+    exact (le_sup_right : InteractingSLE.Ito.nullSets P ≤ D') N
+      (MeasurableSpace.measurableSet_generateFrom ⟨hN, h0⟩)
+  have hbase (t : ℝ≥0) : InteractingSLE.killedDrivingFiltration r t ≤ D' := by
+    change InteractingSLE.killedDrivingSigma _ _ _ _ t ≤ D'
+    refine MeasurableSpace.generateFrom_le fun _ ⟨s, _, E, hE, he⟩ => ?_
+    have hobs := @N2_3.isMeasurableKilledDriving_of w Ω D' (Stage.toDrive ∘ X)
+      (N2_3.measurable_toDrive.comp hXobs)
+    exact he ▸ hobs s E hE
+  have hfil (t : ℝ≥0) : driveInfo P w X r t ≤ D' := by
+    unfold driveInfo InteractingSLE.drivingFiltration
+    refine (InteractingSLE.Restart.DomainMarkov.usualAugmentation_le_nullAugmented
+      (P := P) (InteractingSLE.killedDrivingFiltration r) (show t < t + 1 by simp)).trans ?_
+    rw [InteractingSLE.Ito.nullAugmented_apply]
+    exact sup_le (hbase _) le_sup_right
+  exact hfil
+
 /-- Conditioning on the increasing stopped driving observations at the lifetime agrees with
 conditioning on a measurable version of the chord. -/
 theorem condExp_end_eq_chord {Ω : Type} [mΩ : MeasurableSpace Ω]
@@ -57,30 +88,13 @@ theorem condExp_end_eq_chord {Ω : Type} [mΩ : MeasurableSpace Ω]
   letI : MeasurableSpace Ω := mΩ
   have hA : A ≤ mΩ := iSup_le fun n => (hS n).measurableSpace_le
   have hDA : D ≤ A := hZA.comap_le
-  have hD' : D' ≤ mΩ := sup_le (hDA.trans hA) (InteractingSLE.Ito.nullSets_le P)
   obtain ⟨G, hGm, hG⟩ := exists_stage_of_chord hk hw hC hXm hfg
   have hGZ : X =ᵐ[P] G ∘ Z := by
     filter_upwards [hG, hZe] with ω hω he
     change X ω = G (Z ω)
     rw [he]
     exact hω
-  have hXobs : Measurable[D'] X := by
-    refine N4_5N.measurable_of_ae_eq hD' (fun N hN h0 => ?_) hXm
-      ((hGm.comp (comap_measurable Z)).mono le_sup_left le_rfl) hGZ
-    exact (le_sup_right : InteractingSLE.Ito.nullSets P ≤ D') N
-      (MeasurableSpace.measurableSet_generateFrom ⟨hN, h0⟩)
-  have hbase (t : ℝ≥0) : InteractingSLE.killedDrivingFiltration r t ≤ D' := by
-    change InteractingSLE.killedDrivingSigma _ _ _ _ t ≤ D'
-    refine MeasurableSpace.generateFrom_le fun _ ⟨s, _, E, hE, he⟩ => ?_
-    have hobs := @N2_3.isMeasurableKilledDriving_of w Ω D' (Stage.toDrive ∘ X)
-      (N2_3.measurable_toDrive.comp hXobs)
-    exact he ▸ hobs s E hE
-  have hfil (t : ℝ≥0) : driveInfo P w X r t ≤ D' := by
-    unfold driveInfo InteractingSLE.drivingFiltration
-    refine (InteractingSLE.Restart.DomainMarkov.usualAugmentation_le_nullAugmented
-      (P := P) (InteractingSLE.killedDrivingFiltration r) (show t < t + 1 by simp)).trans ?_
-    rw [InteractingSLE.Ito.nullAugmented_apply]
-    exact sup_le (hbase _) le_sup_right
+  have hfil := driveInfo_le_chord_null hXm r (hZA.mono hA le_rfl) hGm hGZ
   have hAD : A ≤ D' := iSup_le fun n => (hS n).measurableSpace_le'.trans (iSup_le hfil)
   exact InteractingSLE.Sec7.Lemma71S.condExp_ae_eq_of_le_sup_nullSets hDA hAD hA hf
 
