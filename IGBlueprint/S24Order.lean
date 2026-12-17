@@ -1,5 +1,4 @@
 import IGBlueprint.S22
-import IGBlueprint.Lib.N24_5K
 
 set_option autoImplicit false
 noncomputable section
@@ -44,7 +43,6 @@ def Ranks (p : Seed) (lt : TailOrder p) :=
 and transitivity can depend on the field. -/
 theorem n24_5 (p : Seed) (hp : p.good) (lt : TailOrder p) (hlt : Ranks p lt) :
     PlaneGraph p ∧ Recovers (entrance p) Prod.snd Prod.fst := by
-  obtain ⟨hm, Q, hQ, hcl⟩ := hlt
-  exact Lib.N24_5.main' p hp hm hQ hcl (n24_4 p hp)
+  sorry
 
 end IGBlueprint
