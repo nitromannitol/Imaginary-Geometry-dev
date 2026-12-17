@@ -42,6 +42,56 @@ theorem exists_rat_ball {Ω : Set ℂ} (hΩ : IsOpen Ω) {y : ℂ} (hy : y ∈ �
     have : δ / 4 < (r : ℝ) := hr
     linarith
 
+/-- A compact connected set in an open set is covered by a connected finite union of
+rational balls whose closures stay inside the open set. -/
+theorem exists_ballsU_cover {K Ω : Set ℂ} (hKc : IsCompact K) (hKp : IsPreconnected K)
+    (hKne : K.Nonempty) (hΩo : IsOpen Ω) (hKΩ : K ⊆ Ω) :
+    ∃ S : Finset (ℚ × ℚ × ℚ), K ⊆ ballsU S ∧ IsPreconnected (ballsU S) ∧
+      ∀ b ∈ S, closedBall (ctr b) (b.2.2 : ℝ) ⊆ Ω := by
+  obtain ⟨w0, hw0K⟩ := hKne
+  let ι := {b : ℚ × ℚ × ℚ // 0 < (b.2.2 : ℝ) ∧ closedBall (ctr b) (b.2.2 : ℝ) ⊆ Ω ∧
+    (ball (ctr b) (b.2.2 : ℝ) ∩ K).Nonempty}
+  have hcov : K ⊆ ⋃ i : ι, ball (ctr i.1) (i.1.2.2 : ℝ) := by
+    intro y hy
+    obtain ⟨b, hb0, hbΩ, hyb⟩ := exists_rat_ball hΩo (hKΩ hy)
+    exact mem_iUnion.2 ⟨⟨b, hb0, hbΩ, y, hyb, hy⟩, hyb⟩
+  obtain ⟨t, ht⟩ := hKc.elim_finite_subcover (fun i : ι => ball (ctr i.1) (i.1.2.2 : ℝ))
+    (fun _ => isOpen_ball) hcov
+  set S : Finset (ℚ × ℚ × ℚ) := t.map (Function.Embedding.subtype _) with hS
+  have hmemS : ∀ b ∈ S, closedBall (ctr b) (b.2.2 : ℝ) ⊆ Ω ∧
+      (ball (ctr b) (b.2.2 : ℝ) ∩ K).Nonempty := by
+    intro b hb
+    obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hb
+    exact ⟨i.2.2.1, i.2.2.2⟩
+  have hKU : K ⊆ ballsU S := by
+    intro y hy
+    have := ht hy
+    simp only [mem_iUnion] at this
+    obtain ⟨i, hi, hyi⟩ := this
+    simp only [ballsU, mem_iUnion]
+    exact ⟨i.1, Finset.mem_map_of_mem _ hi, hyi⟩
+  have hUconn : IsPreconnected (ballsU S) := by
+    have e : ballsU S = ⋃₀ ((fun b => ball (ctr b) (b.2.2 : ℝ) ∪ K) '' (S : Set (ℚ × ℚ × ℚ))) := by
+      ext y
+      simp only [ballsU, mem_iUnion, mem_sUnion, mem_image, Finset.mem_coe]
+      constructor
+      · rintro ⟨b, hb, hy⟩
+        exact ⟨_, ⟨b, hb, rfl⟩, Or.inl hy⟩
+      · rintro ⟨_, ⟨b, hb, rfl⟩, hy⟩
+        rcases hy with hy | hy
+        · exact ⟨b, hb, hy⟩
+        · have := hKU hy
+          simp only [ballsU, mem_iUnion] at this
+          exact this
+    rw [e]
+    refine isPreconnected_sUnion w0 _ (fun s hs => ?_) (fun s hs => ?_)
+    · obtain ⟨b, -, rfl⟩ := hs
+      exact Or.inr hw0K
+    · obtain ⟨b, hb, rfl⟩ := hs
+      obtain ⟨y, hy1, hy2⟩ := (hmemS b hb).2
+      exact IsPreconnected.union' ⟨y, hy1, hy2⟩ (convex_ball _ _).isPreconnected hKp
+  exact ⟨S, hKU, hUconn, fun b hb => (hmemS b hb).1⟩
+
 /-- **Every point of the left pocket passes the side test.** -/
 theorem chainTest_of_mem_dom {R : Curve} (hR : N4_5I.Good R)
     (hRl : Disjoint R.realTrace Side.left.ray) {q : Pocket} (hq : q.ofChord R)
@@ -81,54 +131,13 @@ theorem chainTest_of_mem_dom {R : Curve} (hR : N4_5I.Good R)
   have hKc : IsCompact K := isCompact_range γ.continuous
   have hKp : IsPreconnected K := isPreconnected_range γ.continuous
   have hKΩ : K ⊆ Ω := by rintro _ ⟨t, rfl⟩; exact hγ t
-  -- the cover
-  let ι := {b : ℚ × ℚ × ℚ // 0 < (b.2.2 : ℝ) ∧ closedBall (ctr b) (b.2.2 : ℝ) ⊆ Ω ∧
-    (ball (ctr b) (b.2.2 : ℝ) ∩ K).Nonempty}
-  have hcov : K ⊆ ⋃ i : ι, ball (ctr i.1) (i.1.2.2 : ℝ) := by
-    intro y hy
-    obtain ⟨b, hb0, hbΩ, hyb⟩ := exists_rat_ball hΩo (hKΩ hy)
-    exact mem_iUnion.2 ⟨⟨b, hb0, hbΩ, y, hyb, hy⟩, hyb⟩
-  obtain ⟨t, ht⟩ := hKc.elim_finite_subcover (fun i : ι => ball (ctr i.1) (i.1.2.2 : ℝ))
-    (fun _ => isOpen_ball) hcov
-  set S : Finset (ℚ × ℚ × ℚ) := t.map (Function.Embedding.subtype _) with hS
-  have hmemS : ∀ b ∈ S, closedBall (ctr b) (b.2.2 : ℝ) ⊆ Ω ∧
-      (ball (ctr b) (b.2.2 : ℝ) ∩ K).Nonempty := by
-    intro b hb
-    obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hb
-    exact ⟨i.2.2.1, i.2.2.2⟩
-  have hKU : K ⊆ ballsU S := by
-    intro y hy
-    have := ht hy
-    simp only [mem_iUnion] at this
-    obtain ⟨i, hi, hyi⟩ := this
-    simp only [ballsU, mem_iUnion]
-    exact ⟨i.1, Finset.mem_map_of_mem _ hi, hyi⟩
   have hw0K : w0 ∈ K := ⟨0, γ.source⟩
-  have hUconn : IsPreconnected (ballsU S) := by
-    have e : ballsU S = ⋃₀ ((fun b => ball (ctr b) (b.2.2 : ℝ) ∪ K) '' (S : Set (ℚ × ℚ × ℚ))) := by
-      ext y
-      simp only [ballsU, mem_iUnion, mem_sUnion, mem_image, Finset.mem_coe]
-      constructor
-      · rintro ⟨b, hb, hy⟩
-        exact ⟨_, ⟨b, hb, rfl⟩, Or.inl hy⟩
-      · rintro ⟨_, ⟨b, hb, rfl⟩, hy⟩
-        rcases hy with hy | hy
-        · exact ⟨b, hb, hy⟩
-        · have := hKU hy
-          simp only [ballsU, mem_iUnion] at this
-          exact this
-    rw [e]
-    refine isPreconnected_sUnion w0 _ (fun s hs => ?_) (fun s hs => ?_)
-    · obtain ⟨b, -, rfl⟩ := hs
-      exact Or.inr hw0K
-    · obtain ⟨b, hb, rfl⟩ := hs
-      obtain ⟨y, hy1, hy2⟩ := (hmemS b hb).2
-      exact IsPreconnected.union' ⟨y, hy1, hy2⟩ (convex_ball _ _).isPreconnected hKp
-  refine ⟨S, -1, ε, ⟨by norm_num, hUconn, fun b hb => (hmemS b hb).1.trans
+  obtain ⟨S, hKU, hUconn, hmemS⟩ := exists_ballsU_cover hKc hKp ⟨w0, hw0K⟩ hΩo hKΩ
+  refine ⟨S, -1, ε, ⟨by norm_num, hUconn, fun b hb => (hmemS b hb).trans
     (hΩF.trans fun _ h => h.1), ⟨w0, hKU hw0K, by rw [hq1c]; exact hw0b⟩⟩, fun b hb => ?_, ?_, ?_⟩
   · rw [Set.disjoint_left]
     rintro _ hpR ⟨p, hp, rfl⟩
-    exact (hΩF ((hmemS b hb).1 hp)).2 hpR
+    exact (hΩF (hmemS b hb hp)).2 hpR
   · rw [Set.disjoint_left]
     rintro _ hpR ⟨p, hp, rfl⟩
     rw [hq1c] at hp
