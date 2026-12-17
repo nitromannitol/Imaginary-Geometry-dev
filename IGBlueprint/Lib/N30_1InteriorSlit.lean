@@ -10,7 +10,8 @@ open InteractingSLE.Foundations.ThetaCurve
 
 namespace IGBlueprint.Lib.N30_1InteriorSlit
 
-private theorem isConnected_round_collar {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
+/-- A round collar in the unit disk is connected. -/
+theorem isConnected_round_collar {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
     IsConnected {z : ℂ | r < ‖z‖ ∧ ‖z‖ < 1} := by
   have hs : IsConnected (sphere (0 : ℂ) 1) :=
     isConnected_sphere (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) 0 zero_le_one
