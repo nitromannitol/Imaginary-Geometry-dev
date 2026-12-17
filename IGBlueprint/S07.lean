@@ -1,5 +1,7 @@
 import IGBlueprint.Updates
 import IGBlueprint.S03
+import IGBlueprint.Lib.N7_1
+import IGBlueprint.Lib.N7_1Core
 
 set_option autoImplicit false
 noncomputable section
@@ -15,7 +17,7 @@ theorem n7_1 :
     (∀ w : Word, w.legal → w.atMostOne →
       ReversalByPowers 4 w ∧ reverseLaw (chordal 4 w) = chordal 4 w.check) ∧
     ∀ b, reversalExponent 4 b = 0 := by
-  sorry
+  exact IGBlueprint.Lib.N7_1.n7_1_of IGBlueprint.Lib.N7_1R.core_reversal_four
 
 /-- 7.2. TΠ is specified by Profile.factor, including every separated
 increment and every ordered pair on its shore. This also allows one
