@@ -21,11 +21,15 @@ section Chart
 
 variable {U V : Window} {f : ℂ → ℂ}
 
-/-- For an injective holomorphic `f : V → U`, `pullAdd V f g h φ = h (P φ) + ∫ g φ` with a test
-`P φ` (the conformal push onto `f V`) independent of `h` and `g`, of the same mass as `φ`. -/
-theorem pullAdd_formula (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (points V))
+/-- The change of variables for a conformal pullback, including pointwise evaluation of the
+pushed test. -/
+theorem pullAdd_formula_with_testValues (hd : DifferentiableOn ℂ f (points V))
+    (hi : InjOn f (points V))
     (hU : MapsTo f (points V) (points U)) :
-    ∃ P : Test V → Test U, (∀ φ, mass (P φ) = mass φ) ∧
+    ∃ P : Test V → Test U,
+      (∀ φ y, P φ y = (f '' points V).indicator (fun z =>
+        ‖deriv (Function.invFunOn f (points V)) z‖ ^ 2 * φ (Function.invFunOn f (points V) z)) y) ∧
+      (∀ φ, mass (P φ) = mass φ) ∧
       ∀ g : ℂ → ℝ, ContinuousOn g (points V) → ∀ (h : Fld U) (φ : Test V),
         pullAdd V f g h φ = h (P φ) + ∫ z, g z * φ z := by
   have hd0 : ∀ z ∈ points V, deriv f z ≠ 0 := fun z hz =>
@@ -63,7 +67,7 @@ theorem pullAdd_formula (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (
       funext (hval φ)
     rw [he]
     exact (SupercriticalConformalCovariance.confPushTest hbij φ).tsupport_subset
-  refine ⟨P, fun φ => ?_, fun g hg h φ => ?_⟩
+  refine ⟨P, hval, fun φ => ?_, fun g hg h φ => ?_⟩
   · have h1 := SupercriticalConformalCovariance.ZBConformal.integral_mul_confPushTest hbij φ
       (fun _ => 1)
     simp only [one_mul] at h1
@@ -92,6 +96,16 @@ theorem pullAdd_formula (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (
     · rw [image_eq_zero_of_notMem_tsupport (fun h' => hy (hψs h')),
         image_eq_zero_of_notMem_tsupport (fun h' => hy (hP1 φ h'))]
   rw [hkφ, hψe]
+
+/-- For an injective holomorphic `f : V → U`, `pullAdd V f g h φ = h (P φ) + ∫ g φ` with a test
+`P φ` (the conformal push onto `f V`) independent of `h` and `g`, of the same mass as `φ`. -/
+theorem pullAdd_formula (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (points V))
+    (hU : MapsTo f (points V) (points U)) :
+    ∃ P : Test V → Test U, (∀ φ, mass (P φ) = mass φ) ∧
+      ∀ g : ℂ → ℝ, ContinuousOn g (points V) → ∀ (h : Fld U) (φ : Test V),
+        pullAdd V f g h φ = h (P φ) + ∫ z, g z * φ z := by
+  obtain ⟨P, -, hmass, hformula⟩ := pullAdd_formula_with_testValues hd hi hU
+  exact ⟨P, hmass, hformula⟩
 
 /-- **Shifting the field by `c` and the added function by `-c'` shifts the pullback by
 `c - c'`.** Only the values of the added functions on `V` matter. -/
