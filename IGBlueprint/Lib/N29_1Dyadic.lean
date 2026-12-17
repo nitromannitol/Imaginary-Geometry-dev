@@ -49,6 +49,21 @@ theorem dyadicField_raise {p : Seed} (hp : p.good) (d : ℝ) (h : WPField p.r) :
   rw [inChart_scale_reduce hr two_ne_zero, pullAdd_scale_shift two_ne_zero]
   exact (modField_raise_reduce hr d _).symm
 
+/-- The dyadic correction to a common representative is the same integer for every angle
+added after taking that representative. -/
+theorem dyadic_rep_angle_shift {p : Seed} (hp : p.good) (h : WPField p.r) (d : ℝ) :
+    let g := pullAdd ⊤ (fun z : ℂ => 2 * z) (fun _ => -p.b * Real.log 2) h.rep
+    shift (dyadicField p h).rep d =
+      shift (pullAdd ⊤ (fun z : ℂ => 2 * z) (fun _ => -p.b * Real.log 2) (shift h.rep d))
+        ((-⌊g (unitTest ⊤) / p.r⌋ : ℤ) * p.r) := by
+  intro g
+  have hrep : (dyadicField p h).rep = N21_2.canon p.r g := by
+    change (reduceField p.r g).rep = _
+    exact N21_2.rep_reduce (N21_2.seed_r_pos hp) g
+  rw [hrep, N21_2.canon, pullAdd_scale_shift two_ne_zero, N25_2Pin.shift_shift, N25_2Pin.shift_shift]
+  congr 1
+  ring
+
 /-- The normalized pair is the graph of its measurable recovery map over the field law. -/
 theorem entrance_eq_map {p : Seed} (hp : p.good) {F : WPField p.r → PlaneRay}
     (hF : PlaneVersion p F) : entrance p = (wpField p.r).map fun y => (F y, y) := by
