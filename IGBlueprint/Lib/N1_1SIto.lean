@@ -10,7 +10,7 @@ import IGBlueprint.Lib.N1_1Time
 "Itô and the inverse clock give the interior generator `Lf = ½σ²f'' + b f'/x`, `b = m + ½σ²`"
 (IG.tex 315-318). In the `s`-clock, let `Y` be continuous and adapted with `Y 0 = 0`, such that
 `Y − m s` and `(Y − m s)² − σ² s` are martingales. Put `X̃ = x eʸ`,
-`N = (X̃ − x − ∫₀ˢ b X̃)/σ` (`sN`) and `T = ∫₀ˢ X̃²` (`sT`). Then `N` and `N² − T`, stopped at the
+`N = (X̃ − x − ∫₀ˢ b X̃)/σ` (`sN`) and `T = ∫₀ˢ X̃²` (`sTphys`). Then `N` and `N² − T`, stopped at the
 exit times `exitT Y k`, are martingales (`martingale_sN_stopped`): these are the hypotheses
 `hNR`, `hQR` of `brownian_of_timeChange`.
 
@@ -228,13 +228,13 @@ def sN (Y : ℝ≥0 → Ω → ℝ) (m σ x : ℝ) (s : ℝ≥0) (ω : Ω) : ℝ
   (x * Real.exp (Y s ω) - x - ∫ u in (0 : ℝ)..s, (m + σ ^ 2 / 2) * sGap Y x ω u) / σ
 
 /-- The physical time `T = ∫₀ˢ X̃²`. -/
-def sT (Y : ℝ≥0 → Ω → ℝ) (x : ℝ) (s : ℝ≥0) (ω : Ω) : ℝ≥0 := (physT (sGap Y x ω) s).toNNReal
+def sTphys (Y : ℝ≥0 → Ω → ℝ) (x : ℝ) (s : ℝ≥0) (ω : Ω) : ℝ≥0 := (physT (sGap Y x ω) s).toNNReal
 
 theorem physT_nonneg (g : ℝ → ℝ) {u : ℝ} (hu : 0 ≤ u) : 0 ≤ physT g u :=
   intervalIntegral.integral_nonneg hu fun _ _ => sq_nonneg _
 
 theorem coe_sT (Y : ℝ≥0 → Ω → ℝ) (x : ℝ) (s : ℝ≥0) (ω : Ω) :
-    (sT Y x s ω : ℝ) = physT (sGap Y x ω) s :=
+    (sTphys Y x s ω : ℝ) = physT (sGap Y x ω) s :=
   Real.coe_toNNReal _ (physT_nonneg _ s.2)
 
 /-- **Itô in the `s`-clock.** `N` and `N² − T`, stopped at the exit times of `Y`, are martingales. -/
@@ -243,7 +243,7 @@ theorem martingale_sN_stopped {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted
     (hM : Martingale (fun s ω => Y s ω - m * s) 𝓖 P)
     (hQ : Martingale (fun s ω => (Y s ω - m * s) ^ 2 - σ ^ 2 * s) 𝓖 P) (k : ℝ≥0) :
     Martingale (stoppedProcess (sN Y m σ x) fun ω => (exitT Y k ω : WithTop ℝ≥0)) 𝓖 P ∧
-    Martingale (stoppedProcess (fun s ω => sN Y m σ x s ω ^ 2 - (sT Y x s ω : ℝ))
+    Martingale (stoppedProcess (fun s ω => sN Y m σ x s ω ^ 2 - (sTphys Y x s ω : ℝ))
       fun ω => (exitT Y k ω : WithTop ℝ≥0)) 𝓖 P := by
   have hId := itoData_stopped hY hc h0 hM hQ k
   set R := exitT Y k with hRdef
