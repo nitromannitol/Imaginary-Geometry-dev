@@ -27,6 +27,12 @@ theorem derivativeRead_eq {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ
 
 private def segmentPoint (z : ℂ) (t : ℝ) : ℂ := max 0 (min t 1) • z
 
+private theorem segmentPoint_mem {z : ℂ} (hz : z ∈ D) (t : ℝ) : segmentPoint z t ∈ D := by
+  refine mem_ball_zero_iff.2 ?_
+  rw [segmentPoint, norm_smul, Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
+  exact (mul_le_of_le_one_left (norm_nonneg z) (max_le (by norm_num) (min_le_right _ _))).trans_lt
+    (mem_ball_zero_iff.1 hz)
+
 /-- The logarithm based at zero, observed along the line segment inside the disk. -/
 def normalizedLogRead (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   (Real.log ‖f z‖ : ℂ) + (N21_3.liftInc (fun t =>
@@ -42,16 +48,29 @@ theorem measurable_normalizedLogRead (z : ℂ) : Measurable fun f : ℂ → ℂ 
   exact (Complex.continuous_ofReal.measurable.comp hr).add
     ((Complex.continuous_ofReal.measurable.comp ((N21_3.measurable_liftInc 0 1).comp hP)).mul_const _)
 
+/-- The normalized logarithm readout remains Borel at a varying point of the disk. -/
+theorem measurable_normalizedLogRead_of_family {Ω : Type} [MeasurableSpace Ω]
+    {f : Ω → ℂ → ℂ} (hf : Measurable fun p : Ω × D => f p.1 p.2)
+    {z : Ω → D} (hz : Measurable z) :
+    Measurable fun ω => normalizedLogRead (f ω) (z ω) := by
+  let P := fun (ω : Ω) (t : ℝ) => (f ω (segmentPoint (z ω) t) /
+    (‖f ω (segmentPoint (z ω) t)‖ : ℂ), (0 : ℂ))
+  have hP : Measurable P := Measurable.of_eval fun t => by
+    have harg : Measurable fun ω => (⟨segmentPoint (z ω) t, segmentPoint_mem (z ω).2 t⟩ : D) :=
+      ((measurable_subtype_coe.comp hz).const_smul (max 0 (min t 1))).subtype_mk
+    have hm : Measurable fun ω => f ω (segmentPoint (z ω) t) :=
+      hf.comp (measurable_id.prodMk harg)
+    exact (hm.div (Complex.continuous_ofReal.measurable.comp hm.norm)).prodMk measurable_const
+  have hr := Real.measurable_log.comp (hf.comp (measurable_id.prodMk hz)).norm
+  exact (Complex.continuous_ofReal.measurable.comp hr).add
+    ((Complex.continuous_ofReal.measurable.comp ((N21_3.measurable_liftInc 0 1).comp hP)).mul_const _)
+
 theorem normalizedLogRead_eq {f L : ℂ → ℂ} {z : ℂ} (hz : z ∈ D)
     (hL : ContinuousOn L D) (h0 : L 0 = 0) (hexp : ∀ w ∈ D, Complex.exp (L w) = f w) :
     normalizedLogRead f z = L z := by
   have hc : Continuous (segmentPoint z) := ((continuous_const.max
     (continuous_id.min continuous_const)).smul continuous_const)
-  have hD (t : ℝ) : segmentPoint z t ∈ D := by
-    refine mem_ball_zero_iff.2 ?_
-    rw [segmentPoint, norm_smul, Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
-    exact (mul_le_of_le_one_left (norm_nonneg z) (max_le (by norm_num) (min_le_right _ _))).trans_lt
-      (mem_ball_zero_iff.1 hz)
+  have hD (t : ℝ) : segmentPoint z t ∈ D := segmentPoint_mem hz t
   let V := fun t => (L (segmentPoint z t)).im
   have hV : Continuous V := Complex.continuous_im.comp (hL.comp_continuous hc hD)
   have hphase : (fun t => f (segmentPoint z t) / (‖f (segmentPoint z t)‖ : ℂ)) = fun t => cis (V t) := by
