@@ -30,7 +30,7 @@ theorem not_retrace {e : PlaneRay} (he : e.generated) {a b : ℝ} (hab : a < b) 
   rw [Real.exp_le_exp] at h
   linarith
 
-private theorem continuousOn_time {f : ℝ → ℂ} (hf : ProperLine f) :
+theorem continuousOn_time {f : ℝ → ℂ} (hf : ProperLine f) :
     ContinuousOn (Function.invFun f) (range f) := by
   rintro _ ⟨s, rfl⟩
   rw [Metric.continuousWithinAt_iff]
