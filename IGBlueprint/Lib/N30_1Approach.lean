@@ -103,6 +103,63 @@ theorem preconnected_ball_diff_closedBall {a x : ℂ} {r δ : ℝ} (hr : ‖x - 
 
 /-! ## Local preconnectedness of circular domains -/
 
+/-- Near a boundary point, there is just one circle. The domain is either its inside
+or its outside within that neighborhood. -/
+theorem circular_local_shape {l : ℕ} (a : Fin l → ℂ) (r : Fin l → ℝ)
+    (hpos : ∀ i, 0 < r i ∧ closedBall (a i) (r i) ⊆ D)
+    (hdisj : ∀ i j, i ≠ j → Disjoint (closedBall (a i) (r i)) (closedBall (a j) (r j)))
+    {x : ℂ} (hx : x ∈ frontier (D \ ⋃ i, closedBall (a i) (r i))) :
+    ∃ b : ℂ, ∃ R ε : ℝ, 0 < R ∧ 0 < ε ∧ x ∈ sphere b R ∧
+      ((D \ ⋃ i, closedBall (a i) (r i)) ∩ ball x ε = ball x ε ∩ ball b R ∨
+       (D \ ⋃ i, closedBall (a i) (r i)) ∩ ball x ε = ball x ε \ closedBall b R) := by
+  set K := fun i => closedBall (a i) (r i)
+  have hKc : ∀ i, IsClosed (K i) := fun _ => isClosed_closedBall
+  have hOopen : IsOpen (D \ ⋃ i, K i) := isOpen_ball.sdiff (isClosed_iUnion_of_finite hKc)
+  have hxc : x ∈ closure (D \ ⋃ i, K i) := frontier_subset_closure hx
+  have hxO : x ∉ D \ ⋃ i, K i := (hOopen.frontier_eq ▸ hx).2
+  by_cases hK : ∃ i, x ∈ K i
+  · obtain ⟨i, hi⟩ := hK
+    have hxs : x ∈ sphere (a i) (r i) := by
+      apply mem_sphere.mpr
+      refine le_antisymm (mem_closedBall.mp hi) (not_lt.1 fun hlt => ?_)
+      have hn := isOpen_ball.mem_nhds (mem_ball.mpr hlt)
+      obtain ⟨z, hzb, hzO⟩ := mem_closure_iff_nhds.mp hxc _ hn
+      exact hzO.2 (mem_iUnion.mpr ⟨i, ball_subset_closedBall hzb⟩)
+    have hC : IsClosed (⋃ j ∈ ({i}ᶜ : Set (Fin l)), K j) :=
+      (Set.toFinite _).isClosed_biUnion fun j _ => hKc j
+    have hxC : x ∉ ⋃ j ∈ ({i}ᶜ : Set (Fin l)), K j := by
+      simp only [mem_iUnion, not_exists]
+      intro j hj hxj
+      exact disjoint_left.mp (hdisj i j (Ne.symm hj)) hi hxj
+    obtain ⟨ρ, hρ, hρC⟩ := Metric.isOpen_iff.mp hC.isOpen_compl x hxC
+    obtain ⟨ρ', hρ', hρD⟩ := Metric.isOpen_iff.mp isOpen_ball x ((hpos i).2 hi)
+    let δ := min ρ ρ'
+    refine ⟨a i, r i, δ, (hpos i).1, by positivity, hxs, Or.inr ?_⟩
+    ext z
+    constructor
+    · rintro ⟨⟨_, hz⟩, hzb⟩
+      exact ⟨hzb, fun h => hz (mem_iUnion.mpr ⟨i, h⟩)⟩
+    · rintro ⟨hzb, hzi⟩
+      refine ⟨⟨hρD (ball_subset_ball (min_le_right _ _) hzb), ?_⟩, hzb⟩
+      simp only [mem_iUnion, not_exists]
+      intro j hzj
+      by_cases hji : j = i
+      · subst j; exact hzi hzj
+      · exact hρC (ball_subset_ball (min_le_left _ _) hzb) (mem_iUnion₂.mpr ⟨j, hji, hzj⟩)
+  · have hxU : x ∉ ⋃ j, K j := by simpa only [mem_iUnion] using hK
+    have hxs : x ∈ sphere (0 : ℂ) 1 := by
+      have hc : x ∈ closure D := closure_mono sdiff_subset hxc
+      change x ∈ closure (ball (0 : ℂ) 1) at hc
+      rw [closure_ball _ one_ne_zero] at hc
+      exact mem_sphere.mpr ((mem_closedBall.mp hc).antisymm (le_of_not_gt
+        fun h => hxO ⟨mem_ball.mpr h, hxU⟩))
+    obtain ⟨ρ, hρ, hρU⟩ := Metric.isOpen_iff.mp (isClosed_iUnion_of_finite hKc).isOpen_compl x hxU
+    refine ⟨0, 1, ρ, one_pos, hρ, hxs, Or.inl ?_⟩
+    ext z
+    constructor
+    · rintro ⟨⟨hzD, _⟩, hzb⟩; exact ⟨hzb, hzD⟩
+    · rintro ⟨hzb, hzD⟩; exact ⟨⟨hzD, hρU hzb⟩, hzb⟩
+
 /-- **A circular domain is locally preconnected at its boundary points.** -/
 theorem circular_loc {l : ℕ} (a : Fin l → ℂ) (r : Fin l → ℝ)
     (hpos : ∀ i, 0 < r i ∧ closedBall (a i) (r i) ⊆ D)
@@ -110,70 +167,27 @@ theorem circular_loc {l : ℕ} (a : Fin l → ℂ) (r : Fin l → ℝ)
     {x : ℂ} (hx : x ∈ frontier (D \ ⋃ i, closedBall (a i) (r i))) :
     ∀ ε > 0, ∃ δ, 0 < δ ∧ δ ≤ ε ∧
       IsPreconnected ((D \ ⋃ i, closedBall (a i) (r i)) ∩ ball x δ) := by
+  obtain ⟨b, R, ρ, hR, hρ, hxS, hshape⟩ := circular_local_shape a r hpos hdisj hx
   intro ε hε
-  set K := fun i => closedBall (a i) (r i)
-  have hKc : ∀ i, IsClosed (K i) := fun i => isClosed_closedBall
-  have hOopen : IsOpen (D \ ⋃ i, K i) :=
-    Metric.isOpen_ball.sdiff (isClosed_iUnion_of_finite hKc)
-  have hxc : x ∈ closure (D \ ⋃ i, K i) := frontier_subset_closure hx
-  have hxO : x ∉ D \ ⋃ i, K i := fun h => (hOopen.frontier_eq ▸ hx).2 h
-  by_cases hK : ∃ i, x ∈ K i
-  · obtain ⟨i, hi⟩ := hK
-    -- `x` is on the circle of the hole `i`
-    have hxs : ‖x - a i‖ = r i := by
-      have hle : ‖x - a i‖ ≤ r i := by simpa [K, mem_closedBall, dist_eq_norm] using hi
-      refine le_antisymm hle (not_lt.1 fun hlt => ?_)
-      have hn : ball (a i) (r i) ∈ 𝓝 x := isOpen_ball.mem_nhds (by
-        simpa [mem_ball, dist_eq_norm] using hlt)
-      obtain ⟨z, hzb, hzO⟩ := mem_closure_iff_nhds.1 hxc _ hn
-      exact hzO.2 (mem_iUnion.2 ⟨i, ball_subset_closedBall hzb⟩)
-    -- the other holes stay away
-    have hC : IsClosed (⋃ j ∈ ({i}ᶜ : Set (Fin l)), K j) :=
-      (Set.toFinite _).isClosed_biUnion fun j _ => hKc j
-    have hxC : x ∉ ⋃ j ∈ ({i}ᶜ : Set (Fin l)), K j := by
-      simp only [mem_iUnion, not_exists]
-      intro j hj hxj
-      exact Set.disjoint_left.1 (hdisj i j (Ne.symm hj)) hi hxj
-    obtain ⟨ρ, hρ, hρC⟩ := Metric.isOpen_iff.1 hC.isOpen_compl x hxC
-    obtain ⟨ρ', hρ', hρD⟩ := Metric.isOpen_iff.1 Metric.isOpen_ball x ((hpos i).2 hi)
-    set δ := min (min ε ρ) (min ρ' (r i / 2))
-    have hri := (hpos i).1
-    have hδ : 0 < δ := by positivity
-    refine ⟨δ, hδ, (min_le_left _ _).trans (min_le_left _ _), ?_⟩
-    have heq : (D \ ⋃ j, K j) ∩ ball x δ = ball x δ \ closedBall (a i) (r i) := by
-      ext z
-      constructor
-      · rintro ⟨⟨_, hz⟩, hzb⟩
-        exact ⟨hzb, fun h => hz (mem_iUnion.2 ⟨i, h⟩)⟩
-      · rintro ⟨hzb, hzi⟩
-        have hzρ : z ∈ ball x ρ := ball_subset_ball
-          ((min_le_left _ _).trans (min_le_right _ _)) hzb
-        have hzρ' : z ∈ ball x ρ' := ball_subset_ball
-          ((min_le_right _ _).trans (min_le_left _ _)) hzb
-        refine ⟨⟨hρD hzρ', ?_⟩, hzb⟩
-        simp only [mem_iUnion, not_exists]
-        intro j hzj
-        by_cases hji : j = i
-        · subst hji; exact hzi hzj
-        · exact hρC hzρ (mem_iUnion₂.2 ⟨j, hji, hzj⟩)
-    rw [heq]
-    refine preconnected_ball_diff_closedBall hxs hδ ?_
-    calc δ ≤ min ρ' (r i / 2) := min_le_right _ _
-      _ ≤ r i / 2 := min_le_right _ _
-      _ < r i := by linarith
-  · push Not at hK
-    have hxU : x ∉ ⋃ j, K j := by simpa using hK
-    obtain ⟨ρ, hρ, hρU⟩ := Metric.isOpen_iff.1 (isClosed_iUnion_of_finite hKc).isOpen_compl x hxU
-    set δ := min ε ρ
-    refine ⟨δ, by positivity, min_le_left _ _, ?_⟩
-    have heq : (D \ ⋃ j, K j) ∩ ball x δ = D ∩ ball x δ := by
-      ext z
-      constructor
-      · rintro ⟨⟨hzD, _⟩, hzb⟩; exact ⟨hzD, hzb⟩
-      · rintro ⟨hzD, hzb⟩
-        exact ⟨⟨hzD, hρU (ball_subset_ball (min_le_right _ _) hzb)⟩, hzb⟩
-    rw [heq]
+  let O := D \ ⋃ i, closedBall (a i) (r i)
+  let δ := min (min ε ρ) (R / 2)
+  have hδ : 0 < δ := by positivity
+  have hδρ : ball x δ ⊆ ball x ρ := ball_subset_ball
+    ((min_le_left _ _).trans (min_le_right _ _))
+  have heq : O ∩ ball x δ = (O ∩ ball x ρ) ∩ ball x δ := by
+    rw [inter_assoc, inter_eq_right.mpr hδρ]
+  refine ⟨δ, hδ, (min_le_left _ _).trans (min_le_left _ _), ?_⟩
+  rw [heq]
+  rcases hshape with h | h
+  · rw [h, inter_right_comm, inter_eq_right.mpr hδρ]
     exact ((convex_ball _ _).inter (convex_ball _ _)).isPreconnected
+  · rw [h]
+    have hEq : (ball x ρ \ closedBall b R) ∩ ball x δ = ball x δ \ closedBall b R := by
+      ext z
+      exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨hδρ h.1, h.2⟩, h.1⟩⟩
+    rw [hEq]
+    exact preconnected_ball_diff_closedBall (by simpa [dist_eq_norm] using mem_sphere.mp hxS)
+      hδ ((min_le_right _ _).trans_lt (by linarith))
 
 /-! ## The approach condition -/
 

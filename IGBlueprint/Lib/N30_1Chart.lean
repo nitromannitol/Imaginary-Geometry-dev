@@ -10,6 +10,19 @@ open Set Filter Topology
 
 namespace IGBlueprint.Lib.N30_1Chart
 
+/-- A bounded planar closure stays in the finite chart of the sphere. -/
+theorem closure_pt_image {S : Set ℂ} (hS : IsCompact (closure S)) :
+    closure (pt '' S) = pt '' closure S :=
+  (closure_minimal (image_mono subset_closure) (hS.image OnePoint.continuous_coe).isClosed).antisymm
+    (image_closure_subset_closure_image OnePoint.continuous_coe)
+
+/-- Taking the frontier commutes with inclusion of an open bounded set in the sphere. -/
+theorem frontier_pt_image {S : Set ℂ} (hO : IsOpen S) (hS : IsCompact (closure S)) :
+    frontier (pt '' S) = pt '' frontier S := by
+  have hopen : IsOpen (pt '' S) := OnePoint.isOpenMap_coe _ hO
+  rw [hopen.frontier_eq, closure_pt_image hS, hO.frontier_eq]
+  exact (Set.image_sdiff OnePoint.coe_injective _ _).symm
+
 /-- An extended spherical chart with bounded plane image can be read in plane coordinates
 throughout the closure of its source. -/
 theorem coordinate_data {F : SphereMap} {O A : Set ℂ} (hF : Extended F (pt '' O) (pt '' A))
@@ -19,12 +32,9 @@ theorem coordinate_data {F : SphereMap} {O A : Set ℂ} (hF : Extended F (pt '' 
   have hpt : MapsTo pt (closure O) (closure (pt '' O)) := fun z hz =>
     image_closure_subset_closure_image OnePoint.continuous_coe ⟨z, hz, rfl⟩
   have hFmaps : MapsTo F (closure (pt '' O)) (pt '' closure A) := by
-    have hmap : MapsTo F (pt '' O) (pt '' closure A) :=
-      hF.1.2.2.1.mapsTo.mono_right (image_mono subset_closure)
-    have hclosed : IsClosed (pt '' closure A) := (hK.image OnePoint.continuous_coe).isClosed
-    have hm := hmap.closure_of_continuousOn hF.2
-    rw [hclosed.closure_eq] at hm
-    exact hm
+    have h := hF.1.2.2.1.mapsTo.closure_of_continuousOn hF.2
+    rw [closure_pt_image hK] at h
+    exact h
   have hcoord : ∀ z ∈ closure O, pt (localCoord F z) = F (pt z) := by
     intro z hz
     obtain ⟨w, -, hw⟩ := hFmaps (hpt hz)

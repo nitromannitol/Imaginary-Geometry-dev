@@ -67,6 +67,19 @@ theorem extended_comp_restriction {F G : SphereMap} {O A K : Set ℂ}
     rw [hGcoord w hw]
   exact (hev.differentiableAt_iff).mpr (hFd.comp z hGd)
 
+/-- Boundary values of a restricted collar chart come from its own frontier. -/
+theorem frontier_image_subset {F G : SphereMap} {O A K : Set ℂ}
+    (hF : Extended F (pt '' O) (pt '' A)) (hA : IsCompact (closure A))
+    (hG : Extended G disc (pt '' K)) (hK : IsOpen K) (hKO : K ⊆ O) :
+    frontier (F '' (pt '' K)) ⊆ F '' frontier (pt '' K) := by
+  have hU := (extended_comp_restriction hF hA hG hK hKO).1.2.1.1
+  have hCl := image_closure_eq isClosed_closure.isCompact
+    (hF.2.mono (closure_mono (image_mono hKO)))
+  intro y hy
+  obtain ⟨x, hx, he⟩ : y ∈ F '' closure (pt '' K) := hCl.symm ▸ frontier_subset_closure hy
+  have hxo : x ∉ pt '' K := fun h => (hU.frontier_eq ▸ hy).2 ⟨x, h, he⟩
+  exact ⟨x, (hG.1.2.1.1.frontier_eq).symm ▸ ⟨hx, hxo⟩, he⟩
+
 /-- Every point of the frontier of the disk chart's image has a preimage on its circle. -/
 theorem frontier_subset_image_unitCircle {G : SphereMap} {K : Set ℂ}
     (hG : Extended G disc (pt '' K)) : frontier (pt '' K) ⊆ G '' unitCircle := by
