@@ -147,7 +147,7 @@ private theorem argOf_product {x y : ℝ} {z w : ℂ} (hz : ArgOf x z) (hw : Arg
   refine ⟨mul_ne_zero hz.1 hw.1, ?_⟩
   rw [norm_mul, Complex.ofReal_mul, N21_2.cis_add, ← mul_mul_mul_comm, ← hz.2, ← hw.2]
 
-private theorem argOf_exp_im (z : ℂ) : ArgOf z.im (Complex.exp z) := by
+theorem argOf_exp_im (z : ℂ) : ArgOf z.im (Complex.exp z) := by
   refine ⟨Complex.exp_ne_zero _, ?_⟩
   rw [Complex.norm_exp, cis, Complex.exp_mul_I, Complex.ofReal_exp]
   exact Complex.exp_eq_exp_re_mul_sin_add_cos z
