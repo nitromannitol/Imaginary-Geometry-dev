@@ -194,6 +194,7 @@ trace. -/
 def LimitData (k : ℝ) (w : Word) (M : Curve → ℂ → ℝ) : Prop :=
   ∀ {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (X : Ω → Stage)
     (B : ℝ≥0 → Ω → ℝ) (h : Ω → HField), SignedCoupling k w P F X B h → Measurable X →
+    (∀ᵐ ω ∂P, (X ω).toDrive.frozen w ∧ (X ω).generated) →
     ∀ (r : RecordedDrive w X) (S : ℕ → Ω → ℝ≥0∞)
     (hS : ∀ n, IsStoppingTime (driveInfo P w X r) (S n)), (∀ n, S n ≤ S (n + 1)) →
     (∀ n, ∀ᵐ ω ∂P, S n ω < (X ω).life) →
@@ -212,7 +213,7 @@ theorem charGiven_of_limitData {k : ℝ} {w : Word} (hk : ordinary k) (hw : w.re
     (hmeas : ∀ Φ : HTest, AEStronglyMeasurable (fun c => gCF (offTr c) (M c) Φ)
       ((paired k w).map Prod.fst))
     (hL : LimitData k w M) : CharGiven k w M := by
-  obtain ⟨e, X, h, ⟨hXm, ⟨F, B, hSC⟩, -⟩, -, hlaw⟩ : IsCoupledLaw k w (coupled k w) :=
+  obtain ⟨e, X, h, ⟨hXm, ⟨F, B, hSC⟩, hfg⟩, -, hlaw⟩ : IsCoupledLaw k w (coupled k w) :=
     Classical.epsilon_spec (n2_3.1 k hk.1 w hw.1).1.exists
   have hP : IsProbabilityMeasure e.law := hSC.1
   have hhm : Measurable h := hSC.2.1.2.1
@@ -233,7 +234,7 @@ theorem charGiven_of_limitData {k : ℝ} {w : Word} (hk : ordinary k) (hw : w.re
     exact ⟨Mn, hG⟩
   choose Mn hG using hA
   obtain ⟨⟨Z, hZℱ, hZe⟩, hlim⟩ :=
-    hL e.law F X B h hSC hXm r (runMax R) hS (runMax_le_succ R) hSl hSt Mn hG
+    hL e.law F X B h hSC hXm hfg r (runMax R) hS (runMax_le_succ R) hSl hSt Mn hG
   have hle : (⨆ n, (hS n).measurableSpace) ≤ e.sigma :=
     iSup_le fun n => (hS n).measurableSpace_le
   have hZ : Measurable Z := hZℱ.mono hle le_rfl
