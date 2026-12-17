@@ -57,11 +57,11 @@ theorem goodGap_of_canonicalGapEvent {q ρ μ : ℝ} (hρ : -2 < ρ) {x : ℝ} {
 
 /-- If a sided initial gap and the recentered Brownian path are independent,
 the canonical solver obeys the gap equation at that random initial gap. -/
-theorem ae_goodGap_indep {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+theorem ae_canonicalGapEvent_indep {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {q ρ μ : ℝ} (hq : 0 < q) (hρ : -2 < ρ) {Z : Ω → ℝ} {H : Ω → CPath}
     (hZm : Measurable Z) (hHm : Measurable H) (hI : IndepFun Z H P)
     (hZ : ∀ᵐ ω ∂P, Z ω ∈ Icc 0 (2 * π)) (hB : IsBrownianReal canonBM0 (P.map H)) :
-    ∀ᵐ ω ∂P, GoodGap q ρ μ (Z ω) (fun t => canonBM0 t (H ω)) (gapPath q ρ μ (Z ω) canonBM0 (H ω)) := by
+    ∀ᵐ ω ∂P, (Z ω, H ω) ∈ canonicalGapEvent q ρ μ := by
   haveI : IsProbabilityMeasure (P.map H) := (Measure.isProbabilityMeasure_map_iff hHm.aemeasurable).2 inferInstance
   have hs : MeasurableSet (canonicalGapEvent q ρ μ) := measurableSet_canonicalGapEvent hq hρ
   have hz : ∀ᵐ z ∂P.map Z, z ∈ Icc (0 : ℝ) (2 * π) :=
@@ -75,7 +75,14 @@ theorem ae_goodGap_indep {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
       with ω hω
     have hg := goodGap_gapPath continuous_canonBM0 hρ hω.1 hω.2
     exact ⟨hω.1, fun r => hg.2.2.2 (r : ℝ).toNNReal⟩
-  exact ((ae_map_iff (hZm.prodMk hHm).aemeasurable hs).1 hp).mono fun _ h =>
+  exact (ae_map_iff (hZm.prodMk hHm).aemeasurable hs).1 hp
+
+theorem ae_goodGap_indep {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {q ρ μ : ℝ} (hq : 0 < q) (hρ : -2 < ρ) {Z : Ω → ℝ} {H : Ω → CPath}
+    (hZm : Measurable Z) (hHm : Measurable H) (hI : IndepFun Z H P)
+    (hZ : ∀ᵐ ω ∂P, Z ω ∈ Icc 0 (2 * π)) (hB : IsBrownianReal canonBM0 (P.map H)) :
+    ∀ᵐ ω ∂P, GoodGap q ρ μ (Z ω) (fun t => canonBM0 t (H ω)) (gapPath q ρ μ (Z ω) canonBM0 (H ω)) :=
+  (ae_canonicalGapEvent_indep hq hρ hZm hHm hI hZ hB).mono fun _ h =>
     goodGap_of_canonicalGapEvent hρ h
 
 end IGBlueprint.Lib.N20_0
