@@ -29,7 +29,7 @@ private theorem inChart_scale_reduce {r : ℝ} (hr : 0 < r) {a : ℂ} (ha : a �
   rw [pullAdd_scale_shift ha]
   exact (Quot.sound ⟨_, rfl⟩).symm
 
-private theorem raise_reduce {r : ℝ} (hr : 0 < r) (d : ℝ) (g : PlaneField) :
+theorem modField_raise_reduce {r : ℝ} (hr : 0 < r) (d : ℝ) (g : PlaneField) :
     (reduceField r g).raise d = reduceField r (shift g d) := by
   unfold ModField.raise
   rw [N21_2.rep_reduce hr]
@@ -47,7 +47,7 @@ theorem dyadicField_raise {p : Seed} (hp : p.good) (d : ℝ) (h : WPField p.r) :
   have hr := N21_2.seed_r_pos hp
   unfold dyadicField ModField.raise
   rw [inChart_scale_reduce hr two_ne_zero, pullAdd_scale_shift two_ne_zero]
-  exact (raise_reduce hr d _).symm
+  exact (modField_raise_reduce hr d _).symm
 
 /-- The normalized pair is the graph of its measurable recovery map over the field law. -/
 theorem entrance_eq_map {p : Seed} (hp : p.good) {F : WPField p.r → PlaneRay}
