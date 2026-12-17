@@ -87,7 +87,7 @@ theorem through_sub_raw {p : RawCurve} {z : Sph} (h10 : p 1 ≠ p 0) (hz1 : z �
     rcases (N37_3.firstTime_le_iff isClosed_singleton c τ).1 le_rfl with h | h
     · exact absurd h (not_le.2 hlt)
     · exact h
-  have hτt : τ ≤ t := N37_3.firstTime_le t.2 (by rw [N1_2.run_eq_rep]; exact htA)
+  have hτt : τ ≤ t := N15_3G1Cut.firstTime_le t.2 (by rw [N1_2.run_eq_rep]; exact htA)
   obtain ⟨s₀, hs₀⟩ := N4_3Rep.Phi_surj p hL t
   have hps₀ : p s₀ = z := by
     rw [← N1_1.rep_ofRaw_Phi hL, hs₀]; exact htA
@@ -97,7 +97,7 @@ theorem through_sub_raw {p : RawCurve} {z : Sph} (h10 : p 1 ≠ p 0) (hz1 : z �
   refine ⟨s₀, hps₀, hs₀1, ?_⟩
   rw [N15_3Acc.trace_through_eq]
   rintro _ ⟨u, hu, rfl⟩
-  have huI : u ∈ unitInterval := ⟨hu.1, hu.2.trans (N37_3.firstTime_mem c {z}).2⟩
+  have huI : u ∈ unitInterval := ⟨hu.1, hu.2.trans (N15_3G1Cut.firstTime_mem c {z}).2⟩
   obtain ⟨s, hs⟩ := N4_3Rep.Phi_surj p hL ⟨u, huI⟩
   rw [run_ofRaw_eq hL huI hs]
   by_cases hss : (s : ℝ) ≤ s₀

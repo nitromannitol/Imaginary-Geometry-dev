@@ -159,7 +159,7 @@ theorem novisit_right {K : ℝ} (hK : 0 < K) {w : Word} (hw : w.ordered)
     by_contra hne
     simp [Stage.fromTime, Stage.endPoint, hne, pt, pole] at hfin
   obtain ⟨t, ht⟩ : ∃ t : ℝ≥0, (X ω).η t = (z : ℂ) := by
-    simp only [Curve.realTrace, mem_preimage, N37_3.trace_ofRaw, mem_range] at hvis
+    simp only [Curve.realTrace, mem_preimage, N15_3G1Cut.trace_ofRaw, mem_range] at hvis
     obtain ⟨u, hu⟩ := hvis
     rw [PathMeasurable.raw_apply, if_pos hgood] at hu
     unfold Stage.fromTime at hu

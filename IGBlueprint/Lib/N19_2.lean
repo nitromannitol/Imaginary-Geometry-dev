@@ -174,7 +174,8 @@ theorem step (hK : 0 < K) (hord : Measurable ordOf) (hFL : ∀ v, Filling v → 
     have := N17_2Far.sdist_le_sDiam hz (hsub hp)
     linarith
   push Not at hsmall
-  obtain ⟨x, hx0, hxM, hfa, hfb⟩ := exists_far_real hg hW hε hsmall (marks_finite v)
+  obtain ⟨x, hx0, hxM, hfa, hfb⟩ := exists_far_real hg hW (r := ε / 32) (r' := ε / 64) (by positivity) (by linarith)
+    (by linarith) hsmall (marks_finite v)
   obtain ⟨s, hxs⟩ := exists_side hx0
   obtain ⟨A, hA, hF, hC⟩ := hsplit v hv s x hxs hxM
   obtain ⟨κ, hκm, hG, hR⟩ := N17_2Mix.conditional_of_ae hC hA.measurable_mk hA.ae_eq_mk
