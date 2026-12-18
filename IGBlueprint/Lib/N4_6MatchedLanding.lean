@@ -84,9 +84,9 @@ theorem exists_matched_landing_with_tail {C : Cap} (hC : C.valid) {A B : BankVie
           cl a i ≤ t ∧ cl b j ≤ q ∧
           (∀ z ∈ O ∩ closure (onSphere C.inside),
             A.f z ∈ (a.segment i).trace ↔ B.f z ∈ (b.segment j).trace) ∧
-          (∀ τ ∈ Icc (cl a i) t, InverseOn A.f (closure (onSphere C.inside)) (a.path.run τ) ∈
+          (∀ τ ∈ Icc (cl a i) t, a.path.run τ ∈ A.neighborhood C ∧ InverseOn A.f (closure (onSphere C.inside)) (a.path.run τ) ∈
             (O ∩ V) ∩ closure (onSphere C.inside)) ∧
-          (∀ τ ∈ Icc (cl b j) q, InverseOn B.f (closure (onSphere C.inside)) (b.path.run τ) ∈
+          (∀ τ ∈ Icc (cl b j) q, b.path.run τ ∈ B.neighborhood C ∧ InverseOn B.f (closure (onSphere C.inside)) (b.path.run τ) ∈
             (O ∩ V) ∩ closure (onSphere C.inside)) := by
   have hic := (injOn_run_before_end ha hWa ha0 hla hsa).mono
     (show Icc u t ⊆ Ico (0 : ℝ) 1 from fun z hz => ⟨hc.1.trans hz.1,hz.2.trans_lt hc.2.2.1⟩)
@@ -195,7 +195,7 @@ theorem exists_matched_landing_with_tail {C : Cap} (hC : C.valid) {A B : BankVie
       rwa [he1,← hi]
     obtain ⟨k,hk,heK⟩ := affine_preimage_closed hc.2.1 (a := η) (b := 1) η.2.2 hτ'
     rw [← heK,← (hp k).2.1,inverse_left hA (hp k).1]
-    exact ⟨hθtail k ((hθ.1.trans hθη).le.trans hk.1),(hp k).1⟩
+    exact ⟨⟨p k,(hp k).1,rfl⟩,hθtail k ((hθ.1.trans hθη).le.trans hk.1),(hp k).1⟩
   · intro τ hτ
     have hτ' : τ ∈ Icc m' (r+(q-r)*((1 : unitInterval) : ℝ)) := by
       have he1 : r+(q-r)*((1 : unitInterval) : ℝ) = q := by change r+(q-r)*1 = q; ring
@@ -203,7 +203,7 @@ theorem exists_matched_landing_with_tail {C : Cap} (hC : C.valid) {A B : BankVie
     obtain ⟨k,hk,heK⟩ := affine_preimage_closed hd.2.1 (a := e η) (b := 1) (e η).2.2 hτ'
     have hηk : η ≤ e.symm k := by simpa using e.symm.monotone hk.1
     rw [← heK,← e.apply_symm_apply k,← (hp (e.symm k)).2.2,inverse_left hB (hp (e.symm k)).1]
-    exact ⟨hθtail _ ((hθ.1.trans hθη).le.trans hηk),(hp _).1⟩
+    exact ⟨⟨p (e.symm k),(hp _).1,rfl⟩,hθtail _ ((hθ.1.trans hθη).le.trans hηk),(hp _).1⟩
 
 /-- The same matched landing conclusion when no tail observation is needed. -/
 theorem exists_matched_landing {C : Cap} (hC : C.valid) {A B : BankView} {v : ℝ} {s : Side}

@@ -34,14 +34,15 @@ theorem forward_closure {C : Cap} {s : Side} {x : ℝ} (hx : x ∈ Ioo C.l C.r) 
 /-- Each genuine forward bank point has a real post-stop coordinate on the
 same side of zero, approaching zero as its common physical point approaches
 the record. The exact physical inverse chart returns that bank point. -/
-theorem exists_bank_access {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
+theorem exists_bank_access_live {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
     (hA : A.good C v s) {x : ℝ} (hx : x ∈ Ioo C.l C.r) {a : Stage}
     (hg : a.generated) (hW : Continuous a.W) (h0 : a.W 0 = 0)
     {t : ℝ≥0} (ht0 : 0 < t) (ht : (t : ℝ≥0∞) < a.life) (hrec : NewRecord a s t)
     (hcontact : pt (a.η t) = A.f (realPt x)) :
     ∃ p : ℝ → ℝ, Tendsto p (𝓝[forward C s x] x) (𝓝 0) ∧
       ∀ y ∈ forward C s x, p y ∈ s.ray ∧
-        a.zipChart t (realPt (p y)) = A.f (realPt y) ∧ postPhys C A a t (p y) = (y : ℂ) := by
+        a.zipChart t (realPt (p y)) = A.f (realPt y) ∧ postPhys C A a t (p y) = (y : ℂ) ∧
+        ∃ u, QuantumZipper.IsForwardSol a.toDrive.realDriver (localCoord A.f (y : ℂ)) t u := by
   let wall (y : ℝ) := (value (A.f (realPt y))).re
   have hwmono : StrictMonoOn wall C.flat := hA.2.2.2.2.2.2.2.1
   have hwall (y : ℝ) (hy : y ∈ Ioo C.l C.r) : A.f (realPt y) = realPt (wall y) := by
@@ -106,6 +107,16 @@ theorem exists_bank_access {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s 
     change value (InverseOn A.f (closure (onSphere C.inside)) (a.zipChart t (realPt u))) = _
     rw [he',inverse_left hA (realPt_mem_closure hC (Ioo_subset_Icc_self hy))]
     rfl
+  have hlive (y : ℝ) (hy : y ∈ Ioo C.l C.r)
+      (he : ∃ u, QuantumZipper.IsForwardSol V (wall y : ℂ) t u) :
+      ∃ u, QuantumZipper.IsForwardSol a.toDrive.realDriver (localCoord A.f (y : ℂ)) t u := by
+    have hfy : localCoord A.f (y : ℂ) = (wall y : ℂ) := by
+      change value (A.f (realPt y)) = _
+      rw [hwall y hy]
+      rfl
+    rw [hfy]
+    obtain ⟨u,hu⟩ := he
+    exact ⟨u,QuantumZipper.isForwardSol_congr_drive (fun z hz => hVE ⟨hz.1,hz.2.trans hr.le⟩) hu⟩
   cases s
   · have hxneg : wall x < 0 := by rw [hwallx]; simpa [Side.ray,Side.sign] using hrec.2.1
     obtain ⟨hl,ha⟩ := left_record_access hV hV0 hγLT (NNReal.coe_pos.2 ht0) hr hxneg htip hfirst
@@ -116,7 +127,9 @@ theorem exists_bank_access {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s 
     refine ⟨p,hl.comp hwlim',fun y hy => ?_⟩
     have hy' : wall y < wall x := by simpa [Side.sign] using hdom y hy
     obtain ⟨hp,he⟩ := ha (wall y) hy'
-    exact ⟨by simpa [Side.ray,Side.sign,p] using hp,hback y (p y) hy.1 he⟩
+    have h := hback y (p y) hy.1 he
+    exact ⟨by simpa [Side.ray,Side.sign,p] using hp,h.1,h.2,
+      hlive y hy.1 (left_record_live hV hV0 hγLT (NNReal.coe_pos.2 ht0) hr hxneg htip hfirst hy')⟩
   · have hxpos : 0 < wall x := by rw [hwallx]; simpa [Side.ray,Side.sign] using hrec.2.1
     obtain ⟨hl,ha⟩ := right_record_access hV hV0 hγLT (NNReal.coe_pos.2 ht0) hr hxpos htip hfirst
     let p (y : ℝ) := rightImg V (wall y) t - V t
@@ -126,6 +139,22 @@ theorem exists_bank_access {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s 
     refine ⟨p,hl.comp hwlim',fun y hy => ?_⟩
     have hy' : wall x < wall y := by simpa [Side.sign] using hdom y hy
     obtain ⟨hp,he⟩ := ha (wall y) hy'
-    exact ⟨by simpa [Side.ray,Side.sign,p] using hp,hback y (p y) hy.1 he⟩
+    have h := hback y (p y) hy.1 he
+    exact ⟨by simpa [Side.ray,Side.sign,p] using hp,h.1,h.2,
+      hlive y hy.1 (right_record_live hV hV0 hγLT (NNReal.coe_pos.2 ht0) hr hxpos htip hfirst hy')⟩
+
+/-- The forward access without the additional alive-flow record. -/
+theorem exists_bank_access {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
+    (hA : A.good C v s) {x : ℝ} (hx : x ∈ Ioo C.l C.r) {a : Stage}
+    (hg : a.generated) (hW : Continuous a.W) (h0 : a.W 0 = 0)
+    {t : ℝ≥0} (ht0 : 0 < t) (ht : (t : ℝ≥0∞) < a.life) (hrec : NewRecord a s t)
+    (hcontact : pt (a.η t) = A.f (realPt x)) :
+    ∃ p : ℝ → ℝ, Tendsto p (𝓝[forward C s x] x) (𝓝 0) ∧
+      ∀ y ∈ forward C s x, p y ∈ s.ray ∧
+        a.zipChart t (realPt (p y)) = A.f (realPt y) ∧ postPhys C A a t (p y) = (y : ℂ) := by
+  obtain ⟨p,hp,h⟩ := exists_bank_access_live hC hA hx hg hW h0 ht0 ht hrec hcontact
+  refine ⟨p,hp,?_⟩
+  intro y hy
+  exact ⟨(h y hy).1,(h y hy).2.1,(h y hy).2.2.1⟩
 
 end IGBlueprint.Lib.N4_6BankAccess
