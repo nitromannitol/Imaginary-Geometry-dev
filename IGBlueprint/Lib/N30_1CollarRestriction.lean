@@ -81,9 +81,9 @@ theorem frontier_image_subset {F G : SphereMap} {O A K : Set ℂ}
   exact ⟨x, (hG.1.2.1.1.frontier_eq).symm ▸ ⟨hx, hxo⟩, he⟩
 
 /-- Every point of the frontier of the disk chart's image has a preimage on its circle. -/
-theorem frontier_subset_image_unitCircle {G : SphereMap} {K : Set ℂ}
-    (hG : Extended G disc (pt '' K)) : frontier (pt '' K) ⊆ G '' unitCircle := by
-  have himg : G '' closure disc = closure (pt '' K) := by
+theorem frontier_subset_image_unitCircle_sphere {G : SphereMap} {U : Region}
+    (hG : Extended G disc U) : frontier U ⊆ G '' unitCircle := by
+  have himg : G '' closure disc = closure U := by
     rw [image_closure_eq isClosed_closure.isCompact hG.2, hG.1.2.2.1.image_eq]
   intro p hp
   obtain ⟨q, hq, he⟩ := himg.symm ▸ frontier_subset_closure hp
@@ -94,6 +94,11 @@ theorem frontier_subset_image_unitCircle {G : SphereMap} {K : Set ℂ}
   have hle := mem_closedBall_zero_iff.mp hz
   have hge : 1 ≤ ‖z‖ := le_of_not_gt fun h => hn (mem_image_of_mem pt (mem_ball_zero_iff.mpr h))
   exact hle.antisymm hge
+
+/-- The finite-plane target specialization. -/
+theorem frontier_subset_image_unitCircle {G : SphereMap} {K : Set ℂ}
+    (hG : Extended G disc (pt '' K)) : frontier (pt '' K) ⊆ G '' unitCircle :=
+  frontier_subset_image_unitCircle_sphere hG
 
 /-- If the cut collar has finite fibers in its disk parameter, its boundary fibers are finite
 in the original chart parameter. Surjectivity onto the collar frontier suffices. -/
