@@ -151,13 +151,12 @@ theorem intCl_of_tip {N : Nest} (hg : a.generated)
 
 /-- The restarted word at every landing end has exactly the prescribed side
 weight and zero opposite weight. -/
-theorem bdCl_of_landingEnd {N : Nest} (hw : w.ordered) (hg : a.generated)
+theorem cum_of_landingEnd (hw : w.ordered) (hg : a.generated)
     (hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.toDrive.left w i)
       (fun j => a.toDrive.right w j) B a.life) {t : ℝ≥0} {s : Side} {v : ℝ}
-    (he : a.landingEnd w s v t) (hu : unobstructed N (a.reword w t)) : BdCl N s v (a.reword w t) := by
+    (he : a.landingEnd w s v t) : (a.reword w t).cum s 0 = v ∧ (a.reword w t).cum s.opp 0 = 0 := by
   obtain ⟨ht,hr,-,hweight,-⟩ := he
   obtain ⟨hL,hR⟩ := collision_bounds hg hp ht
-  refine ⟨ready_reword_of_path hp ht,hu,?_⟩
   cases s
   · have hx : (a.η t).re < 0 := by simpa [Side.ray,Side.sign] using hr.2.1
     constructor
@@ -181,5 +180,13 @@ theorem bdCl_of_landingEnd {N : Nest} (hw : w.ordered) (hg : a.generated)
       refine Finset.sum_eq_zero fun i _ => if_neg ?_
       intro hi
       exact (not_lt_of_ge ((hL i hi).2.trans (hw.2.1 i))) hx
+
+/-- The restarted word at every landing end has exactly the prescribed side
+weight and zero opposite weight. -/
+theorem bdCl_of_landingEnd {N : Nest} (hw : w.ordered) (hg : a.generated)
+    (hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.toDrive.left w i)
+      (fun j => a.toDrive.right w j) B a.life) {t : ℝ≥0} {s : Side} {v : ℝ}
+    (he : a.landingEnd w s v t) (hu : unobstructed N (a.reword w t)) : BdCl N s v (a.reword w t) := by
+  exact ⟨ready_reword_of_path hp he.1,hu,cum_of_landingEnd hw hg hp he⟩
 
 end IGBlueprint.Lib.N4_6TipClass
