@@ -49,12 +49,14 @@ private theorem exists_normalized_clock {R : ℝ → ℝ} (hc : ContinuousOn R u
   field_simp
   ring
 
-/-- Inclusion of any nondegenerate closed lifted arc in a proper second log passage gives
-an actual matched piece of their projections, with possibly reversed orientation. -/
-theorem sharedAny_of_closed_arc {a b : Passage} {z : ℂ}
-    (ha : ProperLine a.pos) (hb : ProperLine b.pos) (hIa : a.I = univ) (hIb : b.I = univ)
+/-- Inclusion of a closed lifted arc identifies the actual projected pieces at the
+corresponding endpoints of the two proper lines. -/
+theorem piece_eq_of_closed_arc {a b : Passage} {z : ℂ}
+    (ha : ProperLine a.pos) (hb : ProperLine b.pos)
     {s t : ℝ} (hst : s < t) (hsub : a.pos '' Icc s t ⊆ range b.pos) :
-    (a.project z).sharedAny (b.project z) := by
+    let R := Function.invFun b.pos ∘ a.pos
+    (a.project z).piece s t = (b.project z).piece (R s) (R t) := by
+  intro R'
   let ATime := fun u : ℝ => s + (t-s)*u
   have hAc : Continuous ATime := continuous_const.add (continuous_const.mul continuous_id)
   have hAi : Function.Injective ATime := by
@@ -92,11 +94,27 @@ theorem sharedAny_of_closed_arc {a b : Passage} {z : ℂ}
     rw [← he u, hR u u.2]
   have haeq : (a.project z).piece s t = Curve.ofRaw A := N17_2Chart.ofFun_eq fun u => rfl
   have hbeq : (b.project z).piece (R 0) (R 1) = Curve.ofRaw B := N17_2Chart.ofFun_eq fun u => rfl
-  refine ⟨s, by simp [Passage.project, hIa], t, by simp [Passage.project, hIa], R 0,
-    by simp [Passage.project, hIb], R 1, by simp [Passage.project, hIb], hst, ?_, ?_⟩
-  · exact fun h => zero_ne_one (hRi h0 h1 h)
-  · rw [haeq, hbeq]
-    exact Quot.sound hcost
+  have e0 : R 0 = R' s := by simp [R, R', ATime]
+  have e1 : R 1 = R' t := by
+    have he : ATime 1 = t := by dsimp [ATime]; ring
+    exact congrArg (Function.invFun b.pos ∘ a.pos) he
+  rw [← e0, ← e1, haeq, hbeq]
+  exact Quot.sound hcost
+
+/-- Inclusion of any nondegenerate closed lifted arc in a proper second log passage gives
+an actual matched piece of their projections, with possibly reversed orientation. -/
+theorem sharedAny_of_closed_arc {a b : Passage} {z : ℂ}
+    (ha : ProperLine a.pos) (hb : ProperLine b.pos) (hIa : a.I = univ) (hIb : b.I = univ)
+    {s t : ℝ} (hst : s < t) (hsub : a.pos '' Icc s t ⊆ range b.pos) :
+    (a.project z).sharedAny (b.project z) := by
+  let R := Function.invFun b.pos ∘ a.pos
+  have hs : b.pos (R s) = a.pos s := Function.invFun_eq (hsub (mem_image_of_mem _ ⟨le_rfl, hst.le⟩))
+  have ht : b.pos (R t) = a.pos t := Function.invFun_eq (hsub (mem_image_of_mem _ ⟨hst.le, le_rfl⟩))
+  refine ⟨s, by simp [Passage.project, hIa], t, by simp [Passage.project, hIa], R s,
+    by simp [Passage.project, hIb], R t, by simp [Passage.project, hIb], hst, ?_,
+    piece_eq_of_closed_arc ha hb hst hsub⟩
+  intro he
+  exact hst.ne (ha.inj (by rw [← hs, ← ht, he]))
 
 /-- Inclusion of a unit-time arc in another proper passage gives a matched projected piece. -/
 theorem sharedAny_of_unit_arc {a b : Passage} {z : ℂ}
