@@ -55,16 +55,16 @@ theorem image_closed_diameter {w : ℝ → ℂ} (hwc : ContinuousOn w (Icc 0 1))
 /-- If an open face agrees locally with the complement of one simple
 recorded arc, the actual circular-chart approach uses an incident side
 which is wholly in that face. -/
-theorem oneSidedAccess_of_isolated_bank {c : Curve} {w : ℝ → ℂ} {V K A O : Set ℂ}
+theorem exists_isolated_bank {w : ℝ → ℂ} {V K A O : Set ℂ}
     {f : ℂ → ℂ} {x : ℂ} (hA : IsComp (V \ K) A)
     (hO : circularDomain O) (hx : x ∈ frontier O) (hf : ContinuousOn f O)
     (hfx : ContinuousWithinAt f O x) (hfA : MapsTo f O A)
     (hwc : ContinuousOn w (Icc 0 1)) (hwi : InjOn w (Icc 0 1))
     (hp : f x ∈ arcInt w) {N : Set ℂ} (hN : IsOpen N) (hpN : f x ∈ N)
-    (hNV : N ⊆ V) (hKloc : ∀ y ∈ N, y ∈ K ↔ y ∈ arc w)
-    (hrecord : ∀ s t : ℝ, 0 ≤ s → s < t → t ≤ 1 →
-      (c.part s t).Simple ∧ pt ⁻¹' (c.part s t).openTrace = arcInt (N30_1Disk.sub w s t)) :
-    oneSidedAccess c A O f x := by
+    (hNV : N ⊆ V) (hKloc : ∀ y ∈ N, y ∈ K ↔ y ∈ arc w) :
+    ∃ G : ℂ ≃ₜ ℂ, G 0 = f x ∧
+      MapsTo (G ∘ Complex.ofReal) (Icc (-1) 1) (arcInt w) ∧
+      G '' (H ∩ D) ⊆ A ∧ ∀ᶠ z in 𝓝[O] x, f z ∈ G '' (H ∩ D) := by
   obtain ⟨F,hF0,hFarc⟩ := N30_1ArcSphereChart.exists_straighten_simple_arc hwc hwi hp
   have hFclosed := image_closed_diameter hwc hFarc
   have hp0 : (0 : ℂ) ∈ F ⁻¹' N := by change F 0 ∈ N; rwa [hF0]
@@ -182,13 +182,30 @@ theorem oneSidedAccess_of_isolated_bank {c : Curve} {w : ℝ → ℂ} {V K A O :
       have hpre : IsPreconnected (E '' (H ∩ D)) := ((convex_halfSpace_im_gt 0).inter (convex_ball _ _)).isPreconnected.image E E.continuous.continuousOn
       rw [connectedComponentIn_eq hp']
       exact hpre.subset_connectedComponentIn hz hEside
-    exact N30_1ShrinkAccess.oneSidedAccess_of_restricted_bank hwc hwi one_pos le_rfl hE0 hEdiam hcomponent hfx hE hrecord
+    exact ⟨E,hE0,hEdiam,hcomponent,hE⟩
   · obtain ⟨z,hz,hzO⟩ := (hE'.and self_mem_nhdsWithin).exists
     have hcomponent : E' '' (H ∩ D) ⊆ connectedComponentIn (V \ K) z₀ := by
       have hp' := hfA hzO
       have hpre : IsPreconnected (E' '' (H ∩ D)) := ((convex_halfSpace_im_gt 0).inter (convex_ball _ _)).isPreconnected.image E' E'.continuous.continuousOn
       rw [connectedComponentIn_eq hp']
       exact hpre.subset_connectedComponentIn hz hE'side
-    exact N30_1ShrinkAccess.oneSidedAccess_of_restricted_bank hwc hwi one_pos le_rfl hE'0 hE'diam hcomponent hfx hE' hrecord
+    exact ⟨E',hE'0,hE'diam,hcomponent,hE'⟩
+
+
+/-- The geometric isolated bank gives an access witnessed by an actual recorded subarc. -/
+theorem oneSidedAccess_of_isolated_bank {c : Curve} {w : ℝ → ℂ} {V K A O : Set ℂ}
+    {f : ℂ → ℂ} {x : ℂ} (hA : IsComp (V \ K) A)
+    (hO : circularDomain O) (hx : x ∈ frontier O) (hf : ContinuousOn f O)
+    (hfx : ContinuousWithinAt f O x) (hfA : MapsTo f O A)
+    (hwc : ContinuousOn w (Icc 0 1)) (hwi : InjOn w (Icc 0 1))
+    (hp : f x ∈ arcInt w) {N : Set ℂ} (hN : IsOpen N) (hpN : f x ∈ N)
+    (hNV : N ⊆ V) (hKloc : ∀ y ∈ N, y ∈ K ↔ y ∈ arc w)
+    (hrecord : ∀ s t : ℝ, 0 ≤ s → s < t → t ≤ 1 →
+      (c.part s t).Simple ∧ pt ⁻¹' (c.part s t).openTrace = arcInt (N30_1Disk.sub w s t)) :
+    oneSidedAccess c A O f x := by
+  obtain ⟨G,hG0,hGdiam,hGside,hGapp⟩ := exists_isolated_bank hA hO hx hf hfx hfA
+    hwc hwi hp hN hpN hNV hKloc
+  exact N30_1ShrinkAccess.oneSidedAccess_of_restricted_bank hwc hwi one_pos le_rfl
+    hG0 hGdiam hGside hfx hGapp hrecord
 
 end IGBlueprint.Lib.N30_1LocalBank
