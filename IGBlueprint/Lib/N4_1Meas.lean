@@ -1,5 +1,6 @@
 import IGBlueprint.S02Field
 import IGBlueprint.Lib.N4_7
+import IGBlueprint.Lib.N4_6FieldCompose
 import IGBlueprint.Lib.N25_2
 import IGBlueprint.Lib.N37_3MC
 import IGBlueprint.Lib.N17_2Chart
@@ -46,71 +47,7 @@ theorem pullAdd_eq (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (point
       (∀ (h : HField) (φ : Test V), pullAdd V f g h φ = h (P φ) + ∫ z, g z * φ z) ∧
       (∀ (u : ℂ → ℝ) (φ : Test V), ∫ y, u y * P φ y = ∫ z, u (f z) * φ z) ∧
       ∀ (φ : Test V), ∀ z ∈ points V, P φ (f z) * ‖deriv f z‖ ^ 2 = φ z := by
-  set Wo : Window := ⟨f '' points V, SmallGammaGeodesics.CC.isOpen_image_conf V.isOpen hd hi⟩
-    with hWodef
-  have hbij : SupercriticalConformalCovariance.IsConformalBijection f V Wo :=
-    ⟨hd, hi.bijOn_image⟩
-  have hWo : Wo ≤ hWin := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact hH hz
-  set P : Test V → HTest := fun φ =>
-    asTest hWin (SupercriticalConformalCovariance.confPushTest hbij φ) with hPdef
-  have hval : ∀ φ y, P φ y = SupercriticalConformalCovariance.confPushTest hbij φ y :=
-    fun φ y => N4_7.asTest_apply hWo _ y
-  have hinv : ∀ z ∈ points V, Function.invFunOn f (points V) (f z) = z :=
-    fun z hz => hi.leftInvOn_invFunOn hz
-  have hderiv : ∀ z ∈ points V,
-      deriv (Function.invFunOn f (points V)) (f z) = (deriv f z)⁻¹ := by
-    intro z hz
-    have h := SmallGammaGeodesics.CC.hasDerivAt_leftInv V.isOpen hd hi hinv ⟨z, hz, rfl⟩
-    rw [hinv z hz] at h
-    exact h.deriv
-  have hP2 : ∀ φ : Test V, ∀ z ∈ points V, P φ (f z) * ‖deriv f z‖ ^ 2 = φ z := by
-    intro φ z hz
-    rw [hval]
-    change (Wo : Set ℂ).indicator (fun y => ‖deriv (Function.invFunOn f (points V)) y‖ ^ 2 *
-      φ (Function.invFunOn f (points V) y)) (f z) * _ = _
-    rw [indicator_of_mem (show f z ∈ (Wo : Set ℂ) from ⟨z, hz, rfl⟩), hderiv z hz, hinv z hz,
-      norm_inv]
-    have hn : ‖deriv f z‖ ≠ 0 := norm_ne_zero_iff.2 (hd0 z hz)
-    field_simp
-  have hP1 : ∀ φ : Test V, tsupport (P φ : ℂ → ℝ) ⊆ f '' points V := by
-    intro φ
-    have he : (P φ : ℂ → ℝ) = SupercriticalConformalCovariance.confPushTest hbij φ :=
-      funext (hval φ)
-    rw [he]
-    exact (SupercriticalConformalCovariance.confPushTest hbij φ).tsupport_subset
-  have hspec : ∀ h : HField, PullAdd f g h (pullAdd V f g h) := by
-    intro h
-    refine Classical.epsilon_spec (p := PullAdd f g h)
-      ⟨SupercriticalConformalCovariance.ZBConformal.distPullback hbij (restrictField Wo h) +
-        Distribution.ofFun V g volume ⊤, fun φ => ⟨P φ, hP1 φ, hP2 φ, ?_⟩⟩
-    show SupercriticalConformalCovariance.ZBConformal.distPullback hbij (restrictField Wo h) φ +
-      Distribution.ofFun V g volume ⊤ φ = _
-    rw [SupercriticalConformalCovariance.ZBConformal.distPullback_apply,
-      N4_7.restrictField_apply hWo,
-      Distribution.ofFun_apply (hg.locallyIntegrableOn V.isOpen.measurableSet)]
-    congr 1
-    congr 1
-    funext z
-    rw [smul_eq_mul, mul_comm]
-  refine ⟨P, hP1, fun h φ => ?_, fun u φ => ?_, hP2⟩
-  swap
-  · have e : (fun y => u y * P φ y) =
-        fun y => u y * SupercriticalConformalCovariance.confPushTest hbij φ y :=
-      funext fun y => by rw [hval]
-    rw [e]
-    exact SupercriticalConformalCovariance.ZBConformal.integral_mul_confPushTest hbij φ u
-  obtain ⟨ψ, hψs, hψ, hkφ⟩ := hspec h φ
-  have hψe : ψ = P φ := by
-    ext y
-    by_cases hy : y ∈ f '' points V
-    · obtain ⟨z, hz, rfl⟩ := hy
-      have hn : ‖deriv f z‖ ^ 2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.2 (hd0 z hz))
-      exact mul_right_cancel₀ hn ((hψ z hz).trans (hP2 φ z hz).symm)
-    · rw [image_eq_zero_of_notMem_tsupport (fun h' => hy (hψs h')),
-        image_eq_zero_of_notMem_tsupport (fun h' => hy (hP1 φ h'))]
-  rw [hkφ, hψe]
+  exact N4_6FieldCompose.pullAdd_rule hd hi hH hg
 
 theorem measurable_pullAdd (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (points V))
     (hH : MapsTo f (points V) IGBlueprint.H) (hd0 : ∀ z ∈ points V, deriv f z ≠ 0)
