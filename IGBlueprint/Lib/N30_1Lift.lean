@@ -43,6 +43,26 @@ theorem tendsto_of_finite_cluster {X Y : Type*} [TopologicalSpace Y] [T2Space Y]
   exact disjoint_left.mp hUV
     (hpre.subset_left_of_subset_union hU hV hUV himg hWU (mem_image_of_mem f hwW)) hwV
 
+/-- A finite fiber forces convergence whenever the lifting filter has
+a basis whose images under the lift are preconnected. -/
+theorem tendsto_lift_of_connected_basis {X Y Z : Type*} [TopologicalSpace Y] [T2Space Y]
+    [TopologicalSpace Z] [T2Space Z] {l : Filter X} [NeBot l]
+    {K : Set Y} {f : X → Y} {g : Y → Z} {p : Z}
+    (hK : IsCompact K) (hfK : ∀ᶠ x in l, f x ∈ K)
+    (hg : ContinuousOn g K) (hlim : Tendsto (g ∘ f) l (𝓝 p))
+    (hfinite : (K ∩ g ⁻¹' {p}).Finite)
+    (hbase : ∀ U ∈ l, ∃ V ∈ l, V ⊆ U ∧ IsPreconnected (f '' V)) :
+    ∃ y ∈ K, g y = p ∧ Tendsto f l (𝓝 y) := by
+  have hcluster : ∀ y ∈ K, MapClusterPt y l f → y ∈ K ∩ g ⁻¹' {p} := by
+    intro y hyK hy
+    have hle : 𝓝 y ⊓ map f l ≤ 𝓝[K] y :=
+      le_inf inf_le_left (inf_le_right.trans (le_principal_iff.mpr (mem_map.mpr hfK)))
+    have : NeBot (𝓝 y ⊓ map f l) := hy
+    exact ⟨hyK, tendsto_nhds_unique ((hg y hyK).mono_left hle)
+      ((tendsto_map'_iff.mpr hlim).mono_left inf_le_right)⟩
+  obtain ⟨y, hy, hyLim⟩ := tendsto_of_finite_cluster hK hfK hfinite hcluster hbase
+  exact ⟨y, hy.1, hy.2.2, hyLim⟩
+
 /-- If the image of a lift converges and the limiting fiber in the compact chart closure is
 finite, the lift also converges along any convex part of its time domain. -/
 theorem tendsto_lift {Y Z : Type*} [TopologicalSpace Y] [T2Space Y]
@@ -53,20 +73,11 @@ theorem tendsto_lift {Y Z : Type*} [TopologicalSpace Y] [T2Space Y]
     (hfinite : (K ∩ g ⁻¹' {p}).Finite) :
     ∃ y ∈ K, g y = p ∧ Tendsto f (𝓝[S] t) (𝓝 y) := by
   have : NeBot (𝓝[S] t) := mem_closure_iff_nhdsWithin_neBot.mp ht
-  have hfK' : ∀ᶠ x in 𝓝[S] t, f x ∈ K := mem_of_superset self_mem_nhdsWithin hfK
-  have hcluster : ∀ y ∈ K, MapClusterPt y (𝓝[S] t) f → y ∈ K ∩ g ⁻¹' {p} := by
-    intro y hyK hy
-    have hle : 𝓝 y ⊓ map f (𝓝[S] t) ≤ 𝓝[K] y :=
-      le_inf inf_le_left (inf_le_right.trans (le_principal_iff.mpr (mem_map.mpr hfK')))
-    have : NeBot (𝓝 y ⊓ map f (𝓝[S] t)) := hy
-    exact ⟨hyK, tendsto_nhds_unique ((hg y hyK).mono_left hle)
-      ((tendsto_map'_iff.mpr hlim).mono_left inf_le_right)⟩
-  have hbase : ∀ U ∈ 𝓝[S] t, ∃ V ∈ 𝓝[S] t, V ⊆ U ∧ IsPreconnected (f '' V) := by
-    intro U hU
-    obtain ⟨r, hr, hsub⟩ := Metric.nhdsWithin_basis_ball.mem_iff.mp hU
-    exact ⟨Metric.ball t r ∩ S, Metric.nhdsWithin_basis_ball.mem_iff.mpr ⟨r, hr, subset_rfl⟩,
-      hsub, ((convex_ball t r).inter hS).isPreconnected.image f (hf.mono inter_subset_right)⟩
-  obtain ⟨y, hy, hyLim⟩ := tendsto_of_finite_cluster hK hfK' hfinite hcluster hbase
-  exact ⟨y, hy.1, hy.2.2, hyLim⟩
+  refine tendsto_lift_of_connected_basis hK (mem_of_superset self_mem_nhdsWithin hfK)
+    hg hlim hfinite ?_
+  intro U hU
+  obtain ⟨r, hr, hsub⟩ := Metric.nhdsWithin_basis_ball.mem_iff.mp hU
+  exact ⟨Metric.ball t r ∩ S, Metric.nhdsWithin_basis_ball.mem_iff.mpr ⟨r, hr, subset_rfl⟩,
+    hsub, ((convex_ball t r).inter hS).isPreconnected.image f (hf.mono inter_subset_right)⟩
 
 end IGBlueprint.Lib.N30_1Lift
