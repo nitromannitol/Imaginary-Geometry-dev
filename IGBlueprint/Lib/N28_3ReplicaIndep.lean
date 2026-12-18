@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N28_3ReplicaLaw
-import IGBlueprint.Lib.N29_2FieldSequence
+import IGBlueprint.Lib.N29_2AlignedSequence
 
 set_option autoImplicit false
 noncomputable section

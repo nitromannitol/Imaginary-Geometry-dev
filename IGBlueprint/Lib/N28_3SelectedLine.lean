@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N28_3EntranceBank
 import IGBlueprint.Lib.N29_2TipLogRead
-import IGBlueprint.Lib.N29_2CanonicalDrift
+import IGBlueprint.Lib.N29_2LineDeck
 
 set_option autoImplicit false
 noncomputable section
