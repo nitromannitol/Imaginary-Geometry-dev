@@ -11,18 +11,18 @@ namespace IGBlueprint.Lib.N21_1Pair
 /-- Truncation of a Lipschitz coordinate, multiplied by a width cutoff,
 gives a bounded Lipschitz test agreeing with that coordinate on a bounded
 state set. -/
-theorem exists_bounded_width_test {A₀ : ℝ} (hA₀ : 0 ≤ A₀)
-    {p : ℝ × (ℝ × ℝ) → ℝ} (hp : LipschitzWith 1 p)
+theorem exists_bounded_width_test {E : Type*} [NormedAddCommGroup E] {A₀ : ℝ} (hA₀ : 0 ≤ A₀)
+    {p : ℝ × (ℝ × E) → ℝ} (hp : LipschitzWith 1 p)
     (hpb : ∀ v, |p v| ≤ ‖v‖) :
-    ∃ (ψ : ℝ × (ℝ × ℝ) → ℝ) (L : ℝ≥0), LipschitzWith L ψ ∧
+    ∃ (ψ : ℝ × (ℝ × E) → ℝ) (L : ℝ≥0), LipschitzWith L ψ ∧
       (∀ v, |ψ v| ≤ A₀) ∧ (∀ v, 2*A₀+1 < v.1+v.2.1 → ψ v = 0) ∧
       ∀ v, ‖v‖ ≤ A₀ → ψ v = p v := by
-  let g (v : ℝ × (ℝ × ℝ)) := max (-A₀) (min (p v) A₀)
-  let h (v : ℝ × (ℝ × ℝ)) := 2*A₀+1-(v.1+v.2.1)
-  let χ (v : ℝ × (ℝ × ℝ)) := max 0 (min (h v) 1)
-  let ψ (v : ℝ × (ℝ × ℝ)) := χ v*g v
+  let g (v : ℝ × (ℝ × E)) := max (-A₀) (min (p v) A₀)
+  let h (v : ℝ × (ℝ × E)) := 2*A₀+1-(v.1+v.2.1)
+  let χ (v : ℝ × (ℝ × E)) := max 0 (min (h v) 1)
+  let ψ (v : ℝ × (ℝ × E)) := χ v*g v
   have hg : LipschitzWith 1 g := (hp.min_const A₀).const_max (-A₀)
-  have hgb (v : ℝ × (ℝ × ℝ)) : |g v| ≤ A₀ := by
+  have hgb (v : ℝ × (ℝ × E)) : |g v| ≤ A₀ := by
     rw [abs_le]
     exact ⟨le_max_left _ _,max_le (by linarith) (min_le_right _ _)⟩
   have hh : LipschitzWith 2 h := by
@@ -39,7 +39,7 @@ theorem exists_bounded_width_test {A₀ : ℝ} (hA₀ : 0 ≤ A₀)
       exact (le_max_left _ _).trans (le_max_right _ _)
     exact (abs_sub _ _).trans (by rw [abs_neg]; linarith)
   have hχ : LipschitzWith 2 χ := (hh.min_const 1).const_max 0
-  have hχb (v : ℝ × (ℝ × ℝ)) : χ v ∈ Icc 0 1 :=
+  have hχb (v : ℝ × (ℝ × E)) : χ v ∈ Icc 0 1 :=
     ⟨le_max_left _ _,max_le zero_le_one (min_le_right _ _)⟩
   let L : ℝ≥0 := (1+2*A₀).toNNReal
   have hL : (L:ℝ) = 1+2*A₀ := Real.coe_toNNReal _ (by positivity)
