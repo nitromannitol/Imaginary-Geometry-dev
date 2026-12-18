@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N29_1U
+import IGBlueprint.Lib.N29_1Near
 import IGBlueprint.Lib.N24_5H
 import IGBlueprint.Lib.N29_1C
 
@@ -32,33 +33,13 @@ theorem inward_near (hU : Continuous e.U) {σ : ℝ} {c : ℝ≥0} {κ : ℝ} (h
     ∀ z ∈ D, ‖(e.inward σ).inv c z - z‖ ≤ 20 * κ := by
   set W := (e.inward σ).W
   have hW : Continuous W := continuous_inward_W hU σ
-  have hc0 : (0 : ℝ) ≤ c := c.coe_nonneg
-  have hpi : π < 7 / 2 := by linarith [Real.pi_lt_d2]
-  have hpi0 : 3 < π := Real.pi_gt_three
-  have hmM : ∀ r ∈ Icc (0 : ℝ) c, W r.toNNReal ∈ Icc (e.w σ - κ) (e.w σ + κ) := by
-    intro r hr
-    have h := abs_le.1 (hosc r hr)
-    show e.w σ - (e.U (σ + ((r.toNNReal : ℝ≥0) : ℝ)) - e.U σ) ∈ _
-    rw [Real.coe_toNNReal _ hr.1]
-    constructor <;> linarith [h.1, h.2]
-  have hs : (3 / 2 * κ) ^ 2 + 2 * π * c < (π / 2) ^ 2 := by
-    have : (3 / 2 * κ) ^ 2 + 2 * π * c ≤ 10 * κ ^ 2 := by nlinarith
-    nlinarith
-  intro z hz
-  have h := norm_radialInv_sub_le (RadSew.contW hW c) hmM (by nlinarith) hκ (by linarith) hs hz
-  have h1 : √(κ ^ 2 + 4 * c) ≤ 3 * κ := by
-    rw [show 3 * κ = √((3 * κ) ^ 2) from (Real.sqrt_sq (by linarith)).symm]
-    exact Real.sqrt_le_sqrt (by nlinarith)
-  have h2 : √((3 / 2 * κ) ^ 2 + 2 * π * c) ≤ 4 * κ := by
-    rw [show 4 * κ = √((4 * κ) ^ 2) from (Real.sqrt_sq (by linarith)).symm]
-    exact Real.sqrt_le_sqrt (by nlinarith)
-  have h3 : 2 / κ * c ≤ 2 * κ := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hκ]
-    nlinarith
-  have : (e.w σ + κ) - (e.w σ - κ) = 2 * κ := by ring
-  rw [this] at h
-  show ‖radialInv W c z - z‖ ≤ 20 * κ
-  linarith
+  apply radialInv_near_of_osc hW hκ hκ4 hc
+  intro r hr
+  have h : |e.U (σ+r)-e.U σ| ≤ κ := hosc r hr
+  change |e.w σ-(e.U (σ+(r.toNNReal : ℝ))-e.U σ) - (e.w σ-(e.U (σ+(0 : ℝ≥0))-e.U σ))| ≤ κ
+  rw [Real.coe_toNNReal _ hr.1,NNReal.coe_zero,add_zero,sub_self,sub_zero,
+    show e.w σ-(e.U (σ+r)-e.U σ)-e.w σ = -(e.U (σ+r)-e.U σ) by ring,abs_neg]
+  exact h
 
 theorem norm_cis_sub_cis_le (a b : ℝ) : ‖cis a - cis b‖ ≤ |a - b| := by
   have : cis a - cis b = cis b * (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1) := by
