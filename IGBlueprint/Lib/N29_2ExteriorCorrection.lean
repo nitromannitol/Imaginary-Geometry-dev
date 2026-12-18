@@ -53,72 +53,87 @@ theorem exp_extL_eq {e : PlaneRay} {s : ℝ} {w : ℂ}
 
 /-- Borel versions of both the exterior chart and the regular field correction in the punctured
 unit disk. They agree with the frozen charts for every generated ray. -/
-theorem exists_measurable_exteriorChartCorrection (p : Seed) :
-    ∃ F : PlaneRay → ℂ → ℂ, ∃ G : PlaneRay → ℂ → ℝ, Measurable F ∧ Measurable G ∧
-      ∀ e, e.generated →
-        EqOn (F e) (localCoord (e.inv 0)) (points punctured) ∧
-        EqOn (G e) (fun w => -e.chartTerm p 0 (localCoord (e.inv 0) w)) (points punctured) := by
-  obtain ⟨R, hR, hr⟩ := exists_measurable_recip_atCut 0
-  let Q := fun (e : PlaneRay) (w : ℂ) => (if w = 0 then 1 else R e w / w)⁻¹
-  let L := fun (e : PlaneRay) (w : ℂ) => (derivativeRead (R e) w)⁻¹
-  let q := fun (e : PlaneRay) (w : ℂ) => normalizedLogRead (Q e) w
-  let l := fun (e : PlaneRay) (w : ℂ) => normalizedLogRead (L e) w
+theorem exists_measurable_exteriorCorrection_from_trace (p : Seed) (s : ℝ) :
+    ∃ F : (ℝ → ℂ) → ℂ → ℂ, ∃ G : (ℝ → ℂ) → ℂ → ℝ, Measurable F ∧ Measurable G ∧
+      (∀ η η' : ℝ → ℂ, EqOn η η' (Iic s) → F η = F η' ∧ G η = G η') ∧
+      ∀ e : PlaneRay, e.generated →
+        EqOn (F e.η) (localCoord (e.inv s)) (points punctured) ∧
+        EqOn (G e.η) (fun w => -e.chartTerm p s (localCoord (e.inv s) w)) (points punctured) := by
+  obtain ⟨R, hR, hcausal, hr⟩ := exists_measurable_recip_from_trace s
+  let Q := fun (η : ℝ → ℂ) (w : ℂ) => (if w = 0 then 1 else (Real.exp s : ℂ)*(R η w / w))⁻¹
+  let L := fun (η : ℝ → ℂ) (w : ℂ) => ((Real.exp s : ℂ)*derivativeRead (R η) w)⁻¹
+  let q := fun (η : ℝ → ℂ) (w : ℂ) => normalizedLogRead (Q η) w
+  let l := fun (η : ℝ → ℂ) (w : ℂ) => normalizedLogRead (L η) w
   have hQm : Measurable Q := Measurable.of_eval fun w => by
     by_cases hw : w = 0
     · simp only [Q, if_pos hw, inv_one]
       exact measurable_const
     · simp only [Q, if_neg hw]
-      exact (((measurable_pi_apply w).comp hR).div_const w).inv
-  have hLm : Measurable L := Measurable.of_eval fun w => ((measurable_derivativeRead w).comp hR).inv
-  have hqm (w : ℂ) : Measurable fun e => q e w := (measurable_normalizedLogRead w).comp hQm
-  have hlm (w : ℂ) : Measurable fun e => l e w := (measurable_normalizedLogRead w).comp hLm
-  let c := fun (e : PlaneRay) (w : ℂ) =>
-    -(p.a * (q e w).im - p.σ * (l e w).im + p.b * (q e w).re + p.b * 0 - Real.pi * p.σ)
-  refine ⟨fun e w => (R e w)⁻¹, c, Measurable.of_eval (fun w => ((measurable_pi_apply w).comp hR).inv),
-    Measurable.of_eval (fun w => ?_), ?_⟩
+      exact ((((measurable_pi_apply w).comp hR).div_const w).const_mul (Real.exp s : ℂ)).inv
+  have hLm : Measurable L := Measurable.of_eval fun w => (((measurable_derivativeRead w).comp hR).const_mul (Real.exp s : ℂ)).inv
+  have hqm (w : ℂ) : Measurable fun η => q η w := (measurable_normalizedLogRead w).comp hQm
+  have hlm (w : ℂ) : Measurable fun η => l η w := (measurable_normalizedLogRead w).comp hLm
+  let c := fun (η : ℝ → ℂ) (w : ℂ) =>
+    -(p.a * (q η w).im - p.σ * (l η w).im + p.b * (q η w).re + p.b * s - Real.pi * p.σ)
+  refine ⟨fun η w => (R η w)⁻¹, c, Measurable.of_eval (fun w => ((measurable_pi_apply w).comp hR).inv),
+    Measurable.of_eval (fun w => ?_), ?_, ?_⟩
   · unfold c
     exact (((((Complex.continuous_im.measurable.comp (hqm w)).const_mul p.a).sub
       ((Complex.continuous_im.measurable.comp (hlm w)).const_mul p.σ)).add
-      ((Complex.continuous_re.measurable.comp (hqm w)).const_mul p.b)).add_const (p.b * 0)).sub_const
+      ((Complex.continuous_re.measurable.comp (hqm w)).const_mul p.b)).add_const (p.b * s)).sub_const
         (Real.pi * p.σ) |>.neg
+  · intro η η' heq
+    have h := hcausal η η' heq
+    exact ⟨by simp only [h],by simp only [c,q,l,Q,L,h]⟩
   · intro e he
-    have hf := (N24_5Ray.atTip_of_generated he 0).1
-    have hh : EqOn (R e) (recipChart (e.inv 0)) D := hr e he
-    have hQ : EqOn (Q e) (fun w => (denQ e 0 w)⁻¹) D := by
+    have hf := (N24_5Ray.atTip_of_generated he s).1
+    have hh : EqOn (R e.η) (recipChart (e.inv s)) D := hr e he
+    have hQ : EqOn (Q e.η) (fun w => (denQ e s w)⁻¹) D := by
       intro w hw
       by_cases hz : w = 0
       · subst w
         simp [Q, (denQ_props hf).2.2]
       · have h0 := recipChart_zero hf
-        simp only [Q, if_neg hz, denQ, Real.exp_zero, Complex.ofReal_one, one_mul,
+        simp only [Q, if_neg hz, denQ,
           hh hw, dslope_of_ne _ hz, slope_def_field, h0, sub_zero]
-    have hL : EqOn (L e) (fun w => (denL e 0 w)⁻¹) D := by
+    have hL : EqOn (L e.η) (fun w => (denL e s w)⁻¹) D := by
       intro w hw
-      have hd := differentiableOn_recipChart hf (zero_mem_trace e 0)
+      have hd := differentiableOn_recipChart hf (zero_mem_trace e s)
       have hd' := (hd.differentiableAt (isOpen_ball.mem_nhds hw)).hasDerivAt
-      have heq : R e =ᶠ[𝓝 w] recipChart (e.inv 0) :=
+      have heq : R e.η =ᶠ[𝓝 w] recipChart (e.inv s) :=
         eventuallyEq_of_mem (isOpen_ball.mem_nhds hw) (fun z hz => hh hz)
       have hDr := hd'.congr_of_eventuallyEq heq
-      simp only [L, denL, Real.exp_zero, Complex.ofReal_one, one_mul, derivativeRead_eq hDr.differentiableAt,
+      simp only [L, denL, derivativeRead_eq hDr.differentiableAt,
         hDr.deriv]
-    have hq (w : ℂ) (hw : w ∈ D) : q e w = extQ e 0 w :=
+    have hq (w : ℂ) (hw : w ∈ D) : q e.η w = extQ e s w :=
       normalizedLogRead_eq hw ((differentiableOn_extDisc hf (extLog_Q_spec hf).1
         (extLog_Q_spec hf).2.1).continuousOn) (extDisc_zero _)
         (fun z hz => (exp_extQ_eq hf hz).trans (hQ hz).symm)
-    have hl (w : ℂ) (hw : w ∈ D) : l e w = extL e 0 w :=
+    have hl (w : ℂ) (hw : w ∈ D) : l e.η w = extL e s w :=
       normalizedLogRead_eq hw ((differentiableOn_extDisc hf (extLog_L_spec hf).1
         (extLog_L_spec hf).2.1).continuousOn) (extDisc_zero _)
         (fun z hz => (exp_extL_eq hf hz).trans (hL hz).symm)
     constructor
     · intro w hw
       rw [PlaneTurn.points_punctured] at hw
-      change (R e w)⁻¹ = chart (e.inv 0) w
+      change (R e.η w)⁻¹ = chart (e.inv s) w
       rw [hh hw.1, recipChart_eq hf hw, inv_inv]
     · intro w hw
       rw [PlaneTurn.points_punctured] at hw
-      change -(p.a * (q e w).im - p.σ * (l e w).im + p.b * (q e w).re + p.b * 0 - Real.pi * p.σ) =
-        -e.chartTerm p 0 (chart (e.inv 0) w)
+      change -(p.a * (q e.η w).im - p.σ * (l e.η w).im + p.b * (q e.η w).re + p.b * s - Real.pi * p.σ) =
+        -e.chartTerm p s (chart (e.inv s) w)
       rw [hq w hw.1, hl w hw.1]
       simp only [PlaneRay.chartTerm, extQ, extL, extDisc_of_ne _ hw.2]
+
+/-- Borel versions of both the exterior chart and the regular field correction in the punctured
+unit disk. They agree with the frozen charts for every generated ray. -/
+theorem exists_measurable_exteriorChartCorrection (p : Seed) :
+    ∃ F : PlaneRay → ℂ → ℂ, ∃ G : PlaneRay → ℂ → ℝ, Measurable F ∧ Measurable G ∧
+      ∀ e : PlaneRay, e.generated →
+        EqOn (F e) (localCoord (e.inv 0)) (points punctured) ∧
+        EqOn (G e) (fun w => -e.chartTerm p 0 (localCoord (e.inv 0) w)) (points punctured) := by
+  obtain ⟨F,G,hF,hG,-,h⟩ := exists_measurable_exteriorCorrection_from_trace p 0
+  exact ⟨fun e => F e.η,fun e => G e.η,hF.comp (Measurable.of_eval N24_5.measurable_rayη),
+    hG.comp (Measurable.of_eval N24_5.measurable_rayη),h⟩
 
 end IGBlueprint.Lib.N29_2
