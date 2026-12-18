@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N15_1Diagonal
 import IGBlueprint.Lib.N15_1Gt4
 import IGBlueprint.CounterBands
 import IGBlueprint.Lib.N15_3Ret
@@ -31,7 +32,8 @@ theorem n15_1 (K : ℝ) (hK : 4 < K) :
       NoSimplePiece c ∧ ((∀ s, w.cum s 0 ∈ Ioo (-2) (avoid K)) →
         RayStart c ∧ EndScreen c ∧ c.times (pt 0) = {0})) ∧
     FrontierCase K := by
-  sorry
+  exact ⟨Lib.N15_1.chord_clauses_gt4 K hK,
+    Lib.N15_1.frontier_of_entry hK (Lib.N15_1.all_entries hK)⟩
 
 /-- 15.2. Below and at the threshold the event is simultaneous.
 Above it the null set may depend on the prescribed point. -/
