@@ -13,7 +13,7 @@ def cutSpreadRate (a : CircleWord) (R : Radial) (i j : a.Idx) (t : ℝ≥0) : �
   Real.cot (R.gap a i t/2)-Real.cot (R.gap a j t/2)
 
 theorem rawPrefix_spreadRate_integrable {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T)
     (hR : R.frozen a) {t : ℝ≥0} (ht : t ≤ T) (i j : a.Idx) :
     IntervalIntegrable (fun r : ℝ => cutSpreadRate a R i j r.toNNReal) volume 0 t := by
   have hi (k : a.Idx) := GapContraction.intervalIntegrable_cot
@@ -22,7 +22,7 @@ theorem rawPrefix_spreadRate_integrable {q μ : ℝ} {a : CircleWord} {B : Angle
   exact (hi i).sub (hi j)
 
 theorem rawPrefix_spreadRate_nonneg {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T)
     {t : ℝ≥0} (ht : t ≤ T) {i j : a.Idx} (hij : i ≤ j) :
     ∀ᵐ r ∂volume.restrict (Icc 0 (t:ℝ)), 0≤cutSpreadRate a R i j r.toNNReal := by
   filter_upwards [((h t ht).2.2.1 i).1.1,((h t ht).2.2.1 j).1.1,ae_restrict_mem measurableSet_Icc]
@@ -32,7 +32,7 @@ theorem rawPrefix_spreadRate_nonneg {q μ : ℝ} {a : CircleWord} {B : Angle} {z
   exact sub_nonneg.2 (GapPath.antitoneOn_cot_half' hi hj (ho.1 hij))
 
 theorem rawPrefix_spreadRate_primitive {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T)
     (hR : R.frozen a) (hB : B 0=0) (t : ℝ≥0) (ht : t ≤ T) (i j : a.Idx) :
     (∫ r in (0:ℝ)..t, cutSpreadRate a R i j r.toNNReal)=
       (liftedForce a R j 0-liftedForce a R i 0)-

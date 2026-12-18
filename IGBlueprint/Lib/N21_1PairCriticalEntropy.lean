@@ -21,7 +21,7 @@ def criticalRegularEntropyBound (q μ : ℝ) : ℝ :=
 the second-order Itô term. -/
 theorem criticalEntropy_drift_lower {q μ : ℝ} (hq : 0 < q)
     {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hR : R.frozen a)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hR : R.frozen a)
     (hB : B 0=0) {t : ℝ≥0} (ht : t ≤ T) {j : a.Idx} (hj : ∀ i : a.Idx,i ≤ j)
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε≤1) :
     -(∫ r in (0:ℝ)..t, xlogxReg' ε (R.gap a j r.toNNReal)*criticalGapDrift q μ a R j r.toNNReal)≤

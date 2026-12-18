@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N21_1PairRawPrefix
+import IGBlueprint.Lib.N21_1PairBoundedSegment
 
 set_option autoImplicit false
 noncomputable section
@@ -13,7 +13,7 @@ def liftedForce (a : CircleWord) (R : Radial) (i : a.Idx) (t : ℝ≥0) : ℝ :=
   R.V i.val t+a.offset i
 
 theorem rawPrefix_affine_driver {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) {t : ℝ≥0} (ht : t ≤ T) :
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) {t : ℝ≥0} (ht : t ≤ T) :
     R.W t+(∑ j : a.Idx,(a.ρ j/2)*liftedForce a R j t)=
       z.1+Real.sqrt q*B t+q*μ*t+(∑ j : a.Idx,(a.ρ j/2)*(z.2 j+a.offset j)) := by
   obtain ⟨_,_,hf,hw⟩ := h t ht
@@ -34,7 +34,7 @@ theorem rawPrefix_affine_driver {q μ : ℝ} {a : CircleWord} {B : Angle} {z : R
 /-- The gap is affine in any chosen force coordinate. The remaining
 force terms depend only on differences of lifted angles. -/
 theorem rawPrefix_affine_gap {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) {t : ℝ≥0} (ht : t ≤ T) (i : a.Idx) :
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) {t : ℝ≥0} (ht : t ≤ T) (i : a.Idx) :
     R.gap a i t=(1+a.total/2)*liftedForce a R i t+
       (∑ j : a.Idx,(a.ρ j/2)*(liftedForce a R j t-liftedForce a R i t))-
       (z.1+Real.sqrt q*B t+q*μ*t+(∑ j : a.Idx,(a.ρ j/2)*(z.2 j+a.offset j))) := by
@@ -49,7 +49,7 @@ theorem rawPrefix_affine_gap {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawS
 /-- Ordered lifted force separations decrease along any live radial
 prefix. This is independent of the continuation weights. -/
 theorem rawPrefix_spread_nonincreasing {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hR : R.frozen a)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hR : R.frozen a)
     {i j : a.Idx} (hij : i ≤ j) {s t : ℝ≥0} (hst : s ≤ t) (ht : t ≤ T) :
     liftedForce a R j t-liftedForce a R i t≤liftedForce a R j s-liftedForce a R i s := by
   have ho₁ := (ordered_cut_iff a R s).1 (h s (hst.trans ht)).1
@@ -66,7 +66,7 @@ theorem rawPrefix_spread_nonincreasing {q μ : ℝ} {a : CircleWord} {B : Angle}
 noise implies uniform bounds for every lifted force coordinate on a
 finite prefix, even when the cut reaches a continuation threshold. -/
 theorem rawPrefix_force_bound {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hρ : a.total ≠ -2)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hρ : a.total ≠ -2)
     {t : ℝ≥0} (ht : t ≤ T) (i : a.Idx) :
     |liftedForce a R i t| ≤
       (2*π+ (∑ j : a.Idx,|a.ρ j/2| *(2*π))+

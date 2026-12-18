@@ -13,7 +13,7 @@ open InteractingSLE.Sec2
 /-- The entropy derivative times a cotangent spread has a uniform
 integral bound at an outermost radial force. -/
 theorem rawPrefix_logSpread_le {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hR : R.frozen a)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hR : R.frozen a)
     (hB : B 0=0) {t : ℝ≥0} (ht : t ≤ T) {i j : a.Idx} (hij : i ≤ j)
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε≤1) :
     (∫ r in (0:ℝ)..t, |xlogxReg' ε (R.gap a j r.toNNReal)| *cutSpreadRate a R i j r.toNNReal)≤
