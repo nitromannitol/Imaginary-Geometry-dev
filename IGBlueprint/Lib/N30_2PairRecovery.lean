@@ -35,7 +35,7 @@ theorem pairedLaw_probability {R : Ω → X} {h M : Ω → Fld U} (hR : Measurab
 /-- Recovery of the full proper centered harmonic mean from the
 marked record, given the simultaneous near-bank and containment
 inputs of the original argument. -/
-theorem recovers_mean_of_pair_inputs (hUne : (U : Set ℂ).Nonempty) (hU : ZBAdmissible U)
+theorem recovers_mean_of_component_pair_inputs (hUne : (U : Set ℂ).Nonempty) (hU : ZBAdmissible U)
     {R : Ω → X} {h M : Ω → Fld U} (hh : IsZeroBoundaryGFF U h P)
     {G : MeasurableSpace Ω} (hG : G ≤ mΩ) (hR : Measurable[G] R) (hMm : Measurable[G] M)
     (hmean : ∀ φ : Test U, (fun ω => M ω φ) =ᵐ[P] condExp G P (fun ω => h ω φ))
@@ -43,8 +43,8 @@ theorem recovers_mean_of_pair_inputs (hUne : (U : Set ℂ).Nonempty) (hU : ZBAdm
     (hK : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), IsCompact (K p.1))
     (hrep : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)),
         Harmonic ((U : Set ℂ) \ K p.1) (q p) ∧ Represents (p.2.1.2-p.2.2.2) ((U : Set ℂ) \ K p.1) (q p))
-    (hnear : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), ∀ a > 0, ∃ O : Set ℂ, IsOpen O ∧ K p.1 ⊆ O ∧
-        O ⊆ U ∧ ∀ z ∈ ((U : Set ℂ) \ K p.1) ∩ O, |q p z| ≤ a)
+    (hnear : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), ∀ x ∈ (U : Set ℂ) \ K p.1, ∀ a > 0,
+        ∃ O : Set ℂ, IsOpen O ∧ K p.1 ⊆ O ∧ O ⊆ U ∧ ∀ z ∈ connectedComponentIn ((U : Set ℂ) \ K p.1) x ∩ O, |q p z| ≤ a)
     (hdim : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), ∀ C, IsCompact C → C ⊆ U →
         dimH (K p.1 ∩ C) < ENNReal.ofReal (7/4 : ℝ))
     (hE : ∀ i : CutoffIdx, MeasurableSet {r : X | K r ⊆ interior (fixedCutoff i).F})
@@ -86,11 +86,36 @@ theorem recovers_mean_of_pair_inputs (hUne : (U : Set ℂ).Nonempty) (hU : ZBAdm
     have hn := history_condExp_zero_on hG hR hh.measurable hMm hp' hl' (cmTestOn f) (hi _) (hE i) (hz i f hiU hf)
     change _ =ᵐ[π.restrict {p | K (p' p).1 ⊆ interior (fixedCutoff i).F}] _ at hn
     simpa only [hfp] using hn
-  have he := ae_eq_of_germ_inputs hUne hU hh₁ hh₂
+  have he := ae_eq_of_component_germ_inputs hUne hU hh₁ hh₂
     ((MeasurableSpace.comap_mono (historySigma_le X U)).trans hp₁.comap_le)
     ((MeasurableSpace.comap_mono (historySigma_le X U)).trans hp₂.comap_le)
     hM₁ hM₂ hK hrep hnear hdim hE'
     (hnoise p₁ hp₁ hl₁ (fun _ => rfl)) (hnoise p₂ hp₂ hl₂ (fun _ => rfl))
   exact recovers_field_of_pairedLaw_eq hRm.aemeasurable hHm.aemeasurable measurable_snd he
+
+/-- The original global-neighborhood form is retained as a special
+case of the component-wise read-off theorem. -/
+theorem recovers_mean_of_pair_inputs (hUne : (U : Set ℂ).Nonempty) (hU : ZBAdmissible U)
+    {R : Ω → X} {h M : Ω → Fld U} (hh : IsZeroBoundaryGFF U h P)
+    {G : MeasurableSpace Ω} (hG : G ≤ mΩ) (hR : Measurable[G] R) (hMm : Measurable[G] M)
+    (hmean : ∀ φ : Test U, (fun ω => M ω φ) =ᵐ[P] condExp G P (fun ω => h ω φ))
+    {K : X → Set ℂ} {q : X × ((Fld U × Fld U) × (Fld U × Fld U)) → ℂ → ℝ}
+    (hK : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), IsCompact (K p.1))
+    (hrep : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)),
+        Harmonic ((U : Set ℂ) \ K p.1) (q p) ∧ Represents (p.2.1.2-p.2.2.2) ((U : Set ℂ) \ K p.1) (q p))
+    (hnear : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), ∀ a > 0, ∃ O : Set ℂ, IsOpen O ∧ K p.1 ⊆ O ∧
+        O ⊆ U ∧ ∀ z ∈ ((U : Set ℂ) \ K p.1) ∩ O, |q p z| ≤ a)
+    (hdim : letI := mΩ; ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), ∀ C, IsCompact C → C ⊆ U →
+        dimH (K p.1 ∩ C) < ENNReal.ofReal (7/4 : ℝ))
+    (hE : ∀ i : CutoffIdx, MeasurableSet {r : X | K r ⊆ interior (fixedCutoff i).F})
+    (hz : ∀ (i : CutoffIdx) (f : zsSub U), (ratUnion i.1.2 : Set ℂ) ⊆ U → tsupport f.1 ⊆ (fixedCutoff i).Fᶜ →
+      condExp G P (fun ω => h ω (cmTestOn f)) =ᵐ[P.restrict {ω | K (R ω) ⊆ interior (fixedCutoff i).F}] 0) :
+    letI := mΩ; Recovers P R M := by
+  letI := mΩ
+  have hn : ∀ᵐ p ∂pairedLaw P R (fun ω => (h ω,M ω)), ∀ x ∈ (U : Set ℂ) \ K p.1, ∀ a > 0,
+        ∃ O : Set ℂ, IsOpen O ∧ K p.1 ⊆ O ∧ O ⊆ U ∧ ∀ z ∈ connectedComponentIn ((U : Set ℂ) \ K p.1) x ∩ O, |q p z| ≤ a := hnear.mono fun p hw x _ a ha => by
+    obtain ⟨O,hO,hKO,hOU,hb⟩ := hw a ha
+    exact ⟨O,hO,hKO,hOU,fun z hz => hb z ⟨connectedComponentIn_subset _ _ hz.1,hz.2⟩⟩
+  exact recovers_mean_of_component_pair_inputs hUne hU hh hG hR hMm hmean hK hrep hn hdim hE hz
 
 end IGBlueprint.Lib.N30_2PairRecovery
