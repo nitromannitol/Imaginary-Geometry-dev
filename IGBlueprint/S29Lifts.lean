@@ -1,5 +1,6 @@
 import IGBlueprint.S28Graph
 import IGBlueprint.Lib.N29_1SublinearOrdering
+import IGBlueprint.Lib.N29_2CalibratedOrdering
 
 set_option autoImplicit false
 noncomputable section
@@ -57,6 +58,6 @@ theorem n29_2 (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
       let a := sheets p (θ 0) (γ x 0)
       let b := sheets p (θ 1) (γ x 1)
       (a 0).between (b 0) (a 1) := by
-  sorry
+  exact Lib.N29_2.ae_indexed_ordering hp hk hg hd
 
 end IGBlueprint
