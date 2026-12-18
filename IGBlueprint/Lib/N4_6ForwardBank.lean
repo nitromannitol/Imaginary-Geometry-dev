@@ -121,4 +121,34 @@ theorem left_record_access {W : ℝ → ℝ} {η : ℝ → ℂ} {T t x : ℝ}
   have hB := TraceClose.hasBdryLimits_of_isLoewnerTraceLT hηt hW hW0 ht0 hc
   exact ⟨by simp only [Pi.neg_apply] at hle; linarith,Sec5.Prop51H.extendFrom_eq_of_alive_neg hW hW0 ht0.le hB hal⟩
 
+/-- Beyond a positive first real contact the original forward flow is alive. -/
+theorem right_record_live {W : ℝ → ℝ} {η : ℝ → ℂ} {T t x : ℝ}
+    (hW : Continuous W) (hW0 : W 0 = 0) (hη : IsLoewnerTraceLT W T η)
+    (ht0 : 0 < t) (htT : t < T) (hx : 0 < x) (hxt : η t = (x : ℂ))
+    (hfirst : ∀ r ∈ Ico 0 t, η r ≠ (x : ℂ)) {y : ℝ} (hy : x < y) :
+    ∃ u, QuantumZipper.IsForwardSol W (y : ℂ) t u := by
+  have hrec := Theorem14.SB.Vr.rightImg_eq_iff_at_first_visit_pt hW hW0 hη ht0 htT hx hxt hfirst
+  exact ⟨_,WangWu.isForwardSol_of_alive hW (alive_ahead hW ht0.le hrec hy)⟩
+
+/-- Beyond a negative first real contact the original forward flow is alive. -/
+theorem left_record_live {W : ℝ → ℝ} {η : ℝ → ℂ} {T t x : ℝ}
+    (hW : Continuous W) (hW0 : W 0 = 0) (hη : IsLoewnerTraceLT W T η)
+    (ht0 : 0 < t) (htT : t < T) (hx : x < 0) (hxt : η t = (x : ℂ))
+    (hfirst : ∀ r ∈ Ico 0 t, η r ≠ (x : ℂ)) {y : ℝ} (hy : y < x) :
+    ∃ u, QuantumZipper.IsForwardSol W (y : ℂ) t u := by
+  have hη' := Theorem14.SB.Vo.isLoewnerTraceLT_reflect hη
+  have htip : LP.reflectC (η t) = ((-x : ℝ) : ℂ) := by
+    rw [hxt]
+    apply Complex.ext <;> simp [LP.reflectC]
+  have hmin (r : ℝ) (hr : r ∈ Ico 0 t) : LP.reflectC (η r) ≠ ((-x : ℝ) : ℂ) := by
+    intro he
+    apply hfirst r hr
+    have h1 := congrArg Complex.re he
+    have h2 := congrArg Complex.im he
+    simp [LP.reflectC] at h1 h2
+    exact Complex.ext (by simpa using h1) (by simpa using h2)
+  have he := right_record_live hW.neg (by simp [hW0]) hη' ht0 htT (neg_pos.2 hx) htip hmin (neg_lt_neg hy)
+  apply (InteractingSLE.LP.exists_isForwardSol_neg_iff (W := W) (z := (y : ℂ)) (T := t)).1
+  simpa [LP.reflectC] using he
+
 end IGBlueprint.Lib.N4_6ForwardBank
