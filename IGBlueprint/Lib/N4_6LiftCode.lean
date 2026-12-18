@@ -60,11 +60,12 @@ theorem exists_joint_deriv {Ω : Type*} [MeasurableSpace Ω] {F : Ω → ℂ →
 
 /-- For every conformal fiber, recover its continuous lift normalized by
 the principal argument at the fixed interior point I. -/
-theorem exists_physical_lift_code {Ω : Type*} [MeasurableSpace Ω] {F : Ω → ℂ → ℂ}
+theorem exists_normalized_physical_lift_code {Ω : Type*} [MeasurableSpace Ω] {F : Ω → ℂ → ℂ}
     (hF : Measurable fun p : Ω × ℂ => F p.1 p.2) :
     ∃ θ : Ω × ℂ → ℝ, Measurable θ ∧
       ∀ ω, DifferentiableOn ℂ (F ω) QuantumZipper.H → InjOn (F ω) QuantumZipper.H →
-        Lift QuantumZipper.H (F ω) (fun z => θ (ω,z)) := by
+        Lift QuantumZipper.H (F ω) (fun z => θ (ω,z)) ∧
+          θ (ω,I) = Complex.arg (deriv (F ω) I) := by
   obtain ⟨d,hd,hde⟩ := exists_joint_deriv hF
   let line (z : ℂ) (u : unitInterval) := (1-(u : ℝ)) • I + (u : ℝ) • z
   let Z (p : Ω × ℂ) (u : unitInterval) := d (p.1,line p.2 u)
@@ -123,8 +124,18 @@ theorem exists_physical_lift_code {Ω : Type*} [MeasurableSpace Ω] {F : Ω → 
     rw [hB]
     change a (line z 1) = _
     simp [line]
-  refine ⟨ha.congr hEq,fun z hz => ?_⟩
+  refine ⟨⟨ha.congr hEq,fun z hz => ?_⟩,(hEq hI).trans ha0⟩
   rw [hEq hz]
   exact haArg z hz
+
+/-- For every conformal fiber, recover its continuous lift normalized by
+the principal argument at the fixed interior point I. -/
+theorem exists_physical_lift_code {Ω : Type*} [MeasurableSpace Ω] {F : Ω → ℂ → ℂ}
+    (hF : Measurable fun p : Ω × ℂ => F p.1 p.2) :
+    ∃ θ : Ω × ℂ → ℝ, Measurable θ ∧
+      ∀ ω, DifferentiableOn ℂ (F ω) QuantumZipper.H → InjOn (F ω) QuantumZipper.H →
+        Lift QuantumZipper.H (F ω) (fun z => θ (ω,z)) := by
+  obtain ⟨θ,hθ,h⟩ := exists_normalized_physical_lift_code hF
+  exact ⟨θ,hθ,fun ω hd hi => (h ω hd hi).1⟩
 
 end IGBlueprint.Lib.N4_6LiftCode
