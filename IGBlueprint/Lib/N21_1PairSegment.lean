@@ -10,24 +10,24 @@ namespace IGBlueprint.Lib.N21_1Pair
 
 /-- The straight segment from v to w, with the parameter cut off at one
 for indices beyond the end of a subdivision. -/
-def subdivisionState (N j : ℕ) (v w : ℝ × (ℝ × ℝ)) : ℝ × (ℝ × ℝ) :=
+def subdivisionState {E : Type*} [AddCommGroup E] [Module ℝ E] (N j : ℕ) (v w : E) : E :=
   let θ := min ((j:ℝ)/N) 1
   (1-θ) • v+θ • w
 
-theorem subdivisionState_of_le {N j : ℕ} (hN : 0 < N) (hj : j ≤ N) (v w : ℝ × (ℝ × ℝ)) :
+theorem subdivisionState_of_le {E : Type*} [AddCommGroup E] [Module ℝ E] {N j : ℕ} (hN : 0 < N) (hj : j ≤ N) (v w : E) :
     subdivisionState N j v w = (1-(j:ℝ)/N) • v+((j:ℝ)/N) • w := by
   have hN' : 0 < (N:ℝ) := by exact_mod_cast hN
   simp [subdivisionState,min_eq_left ((div_le_one hN').2 (Nat.cast_le.2 hj))]
 
-theorem subdivisionState_zero {N : ℕ} (v w : ℝ × (ℝ × ℝ)) :
+theorem subdivisionState_zero {E : Type*} [AddCommGroup E] [Module ℝ E] {N : ℕ} (v w : E) :
     subdivisionState N 0 v w = v := by simp [subdivisionState]
 
-theorem subdivisionState_last {N : ℕ} (hN : 0 < N) (v w : ℝ × (ℝ × ℝ)) :
+theorem subdivisionState_last {E : Type*} [AddCommGroup E] [Module ℝ E] {N : ℕ} (hN : 0 < N) (v w : E) :
     subdivisionState N N v w = w := by
   have hN' : (N:ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   simp [subdivisionState,hN']
 
-theorem subdivisionState_norm_le {N j : ℕ} {v w : ℝ × (ℝ × ℝ)} {A : ℝ}
+theorem subdivisionState_norm_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N j : ℕ} {v w : E} {A : ℝ}
     (hv : ‖v‖ ≤ A) (hw : ‖w‖ ≤ A) : ‖subdivisionState N j v w‖ ≤ A := by
   let θ := min ((j:ℝ)/N) 1
   have hθ₀ : 0 ≤ θ := le_min (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) zero_le_one
@@ -39,7 +39,7 @@ theorem subdivisionState_norm_le {N j : ℕ} {v w : ℝ × (ℝ × ℝ)} {A : �
   have h₂ := mul_le_mul_of_nonneg_left hw hθ₀
   nlinarith
 
-theorem subdivisionState_nonneg_width {N j : ℕ} {v w : ℝ × (ℝ × ℝ)} {m : ℝ}
+theorem subdivisionState_nonneg_width {E : Type*} [AddCommGroup E] [Module ℝ E] {N j : ℕ} {v w : ℝ × (ℝ × E)} {m : ℝ}
     (hv : 0 ≤ v.1 ∧ 0 ≤ v.2.1) (hw : 0 ≤ w.1 ∧ 0 ≤ w.2.1)
     (hv' : m ≤ v.1+v.2.1) (hw' : m ≤ w.1+w.2.1) :
     0 ≤ (subdivisionState N j v w).1 ∧ 0 ≤ (subdivisionState N j v w).2.1 ∧
@@ -55,7 +55,7 @@ theorem subdivisionState_nonneg_width {N j : ℕ} {v w : ℝ × (ℝ × ℝ)} {m
   have h₂ := mul_le_mul_of_nonneg_left hw' hθ₀
   nlinarith
 
-theorem subdivisionState_dist {N j : ℕ} (hj : j < N) (v w : ℝ × (ℝ × ℝ)) :
+theorem subdivisionState_dist {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {N j : ℕ} (hj : j < N) (v w : E) :
     ‖subdivisionState N j v w-subdivisionState N (j+1) v w‖ = ‖v-w‖/(N:ℝ) := by
   have hN : 0 < N := Nat.zero_lt_of_lt hj
   have hN' : 0 < (N:ℝ) := by exact_mod_cast hN
