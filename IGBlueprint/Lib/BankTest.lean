@@ -122,10 +122,11 @@ theorem points_hCap (r : ℝ) : points (hCap r) = halfDisk r := by
   show interior (halfDisk r) = halfDisk r
   exact (isOpen_H.inter Metric.isOpen_ball).interior_eq
 
-/-- **For large `n` the bank test is the bank function, of mass one.** -/
-theorem eventually_mass_bankTest {o : Opening} (hv : o.valid) :
-    ∀ᶠ n in atTop, mass (bankTest (hCap (2 * o.R)) (bumpIn o.interval) n) = 1 := by
-  obtain ⟨hI, hδ, hsm, hcs, hts, -, hint⟩ := bump_spec hv
+/-- The chosen smooth test is the prescribed bank function for all sufficiently large n. -/
+theorem eventually_bankTest_eq_bankFun {o : Opening} (hv : o.valid) :
+    ∀ᶠ n in atTop, (bankTest (hCap (2 * o.R)) (bumpIn o.interval) n : ℂ → ℝ) =
+      bankFun (bumpIn o.interval) n := by
+  obtain ⟨hI, hδ, hsm, hcs, hts, -, -⟩ := bump_spec hv
   set δ := Classical.epsilon fun d : ℝ => 0 < d ∧
       ∀ y ∈ Icc (o.x - d) (o.x + d), |y| ∈ Ioo (3 * o.R / 2) (2 * o.R) ∧ y ∉ o.word.marks
   set ψ := bumpIn o.interval
@@ -193,9 +194,16 @@ theorem eventually_mass_bankTest {o : Opening} (hv : o.valid) :
     rw [points_hCap]; exact hsub
   have hval : ∀ z, (bankTest (hCap (2 * o.R)) ψ n : ℂ → ℝ) z = bankFun ψ n z :=
     N4_7Inv.asTest_apply_of _ hsmooth hcpt hsupp
+  exact funext hval
+
+/-- For large n the bank tests have integral one. -/
+theorem eventually_mass_bankTest {o : Opening} (hv : o.valid) :
+    ∀ᶠ n in atTop, mass (bankTest (hCap (2 * o.R)) (bumpIn o.interval) n) = 1 := by
+  filter_upwards [eventually_bankTest_eq_bankFun hv] with n hn
   unfold mass
-  rw [show (fun z => (bankTest (hCap (2 * o.R)) ψ n) z) = bankFun ψ n from funext hval]
-  exact integral_bankFun hint n
+  change (∫ z, (bankTest (hCap (2 * o.R)) (bumpIn o.interval) n : ℂ → ℝ) z) = 1
+  rw [hn]
+  exact integral_bankFun (bump_spec hv).2.2.2.2.2.2 n
 
 /-- **A reading pins down constant shifts.** -/
 theorem reads_shift {o : Opening} (hv : o.valid) {q c : ℝ} {k : Fld (hCap (2 * o.R))}
