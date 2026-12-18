@@ -63,11 +63,12 @@ theorem finite_interior_window {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Two frozen solutions from an admissible common cut word without an
 opposite-side contact have a positive forward interval of agreement.
 The orientation is selected so any present contact group is at zero. -/
-theorem radial_local_agreement_no_opposite {q μ : ℝ} {a : CircleWord} {R S : Radial} {B : Angle}
-    (hs : R.solves q μ a B) (hs' : S.solves q μ a B) (hB₀ : B 0 = 0)
+theorem radial_local_agreement_no_opposite_of_noise_eq {q μ : ℝ} {a : CircleWord} {R S : Radial} {B B' : Angle}
+    (hs : R.solves q μ a B) (hs' : S.solves q μ a B') (hB₀ : B 0 = 0)
     (ha : a.ordered) (haK : ¬ a.killed)
     (hno : ¬ ((∃ i : a.Idx, a.gap i = 0) ∧ ∃ j : a.Idx, a.gap j = 2*π))
-    {T : ℝ≥0} (hT₀ : 0 < T) (hT : (T:ℝ≥0∞) ≤ R.life) (hT' : (T:ℝ≥0∞) ≤ S.life) :
+    {T : ℝ≥0} (hT₀ : 0 < T) (hT : (T:ℝ≥0∞) ≤ R.life) (hT' : (T:ℝ≥0∞) ≤ S.life)
+    (hB : ∀ t ≤ T, B t=B' t) :
     ∃ s : ℝ≥0, 0 < s ∧ s ≤ T ∧ ∀ t ≤ s, R.W t=S.W t ∧ ∀ i, R.V i t=S.V i t := by
   classical
   by_cases hempty : Nonempty a.Idx
@@ -121,10 +122,10 @@ theorem radial_local_agreement_no_opposite {q μ : ℝ} {a : CircleWord} {R S : 
     have hX (i : a.Idx) : Continuous (X i) := (continuous_orientGap reflect).comp (((hs.1.2.1 _).add continuous_const).sub hs.1.1)
     have hY (i : a.Idx) : Continuous (Y i) := (continuous_orientGap reflect).comp (((hs'.1.2.1 _).add continuous_const).sub hs'.1.1)
     have hx (i : a.Idx) : X i 0=z i := congrArg (orientGap reflect) (radial_gap_zero hs hB₀ i)
-    have hy (i : a.Idx) : Y i 0=z i := congrArg (orientGap reflect) (radial_gap_zero hs' hB₀ i)
+    have hy (i : a.Idx) : Y i 0=z i := congrArg (orientGap reflect) (radial_gap_zero hs' (by rw [← hB 0 zero_le]; exact hB₀) i)
     obtain ⟨ε,hε,hεπ,s,hs₀,hsT,hh⟩ := finite_interior_window hX hY hx hy G hreg hT₀
-    have he := radial_one_contact_window_unique hs hs' ((ENNReal.coe_le_coe.2 hsT).trans hT)
-      ((ENNReal.coe_le_coe.2 hsT).trans hT') reflect k G hk hρ hε hεπ
+    have he := radial_one_contact_window_unique_of_noise_eq hs hs' ((ENNReal.coe_le_coe.2 hsT).trans hT)
+      ((ENNReal.coe_le_coe.2 hsT).trans hT') (fun t ht => hB t (ht.trans hsT)) reflect k G hk hρ hε hεπ
       (fun i hi t ht => (hh i hi t ht).1) (fun i hi t ht => (hh i hi t ht).2)
     exact ⟨s,hs₀,hsT,he⟩
   · have hlen : a.data.length=0 := by
@@ -135,6 +136,15 @@ theorem radial_local_agreement_no_opposite {q μ : ℝ} {a : CircleWord} {R S : 
     have h1 := (hs.2 t ((ENNReal.coe_le_coe.2 ht).trans hT)).2.2.2
     have h2 := (hs'.2 t ((ENNReal.coe_le_coe.2 ht).trans hT')).2.2.2
     simp only [Finset.univ_eq_empty,Finset.sum_empty] at h1 h2
+    rw [← hB t ht] at h2
     exact ⟨h1.trans h2.symm,fun i => by rw [hs.1.2.2.1 i (by simp [hlen]),hs'.1.2.2.1 i (by simp [hlen])]⟩
+
+theorem radial_local_agreement_no_opposite {q μ : ℝ} {a : CircleWord} {R S : Radial} {B : Angle}
+    (hs : R.solves q μ a B) (hs' : S.solves q μ a B) (hB₀ : B 0 = 0)
+    (ha : a.ordered) (haK : ¬ a.killed)
+    (hno : ¬ ((∃ i : a.Idx, a.gap i = 0) ∧ ∃ j : a.Idx, a.gap j = 2*π))
+    {T : ℝ≥0} (hT₀ : 0 < T) (hT : (T:ℝ≥0∞) ≤ R.life) (hT' : (T:ℝ≥0∞) ≤ S.life) :
+    ∃ s : ℝ≥0, 0 < s ∧ s ≤ T ∧ ∀ t ≤ s, R.W t=S.W t ∧ ∀ i, R.V i t=S.V i t :=
+  radial_local_agreement_no_opposite_of_noise_eq hs hs' hB₀ ha haK hno hT₀ hT hT' (fun _ _ => rfl)
 
 end IGBlueprint.Lib.N21_1Pair

@@ -85,9 +85,10 @@ theorem one_contact_regular_terms {ι : Type*} [Fintype ι] [DecidableEq ι]
 states throughout the window. The chosen contact group may be empty,
 in which case any label can be chosen and all cotangent terms are
 regular. -/
-theorem radial_one_contact_window_unique {q μ : ℝ} {a : CircleWord} {R S : Radial} {B : Angle}
-    (hs : R.solves q μ a B) (hs' : S.solves q μ a B)
+theorem radial_one_contact_window_unique_of_noise_eq {q μ : ℝ} {a : CircleWord} {R S : Radial} {B B' : Angle}
+    (hs : R.solves q μ a B) (hs' : S.solves q μ a B')
     {T : ℝ≥0} (hT : (T:ℝ≥0∞) ≤ R.life) (hT' : (T:ℝ≥0∞) ≤ S.life)
+    (hB : ∀ t ≤ T, B t=B' t)
     (reflect : Bool) (k : a.Idx) (G : Finset a.Idx)
     (hG : ∀ i ∈ G, a.gap i = a.gap k) (hρ : -2 < ∑ i ∈ G, a.ρ i)
     {ε : ℝ} (hε : 0 < ε) (hεπ : ε < π)
@@ -106,7 +107,7 @@ theorem radial_one_contact_window_unique {q μ : ℝ} {a : CircleWord} {R S : Ra
   have hp : 0 < p := by dsimp [p]; linarith
   let z (i : a.Idx) := orientGap reflect (a.gap i)
   let N (t : ℝ≥0) := if reflect then Real.sqrt q*B t+q*μ*t else -Real.sqrt q*B t-q*μ*t
-  have hgroup (Q : Radial) (hQ : Q.solves q μ a B) (hQT : (T:ℝ≥0∞) ≤ Q.life) :
+  have hgroup (Q : Radial) {b : Angle} (hQ : Q.solves q μ a b) (hQT : (T:ℝ≥0∞) ≤ Q.life) :
     ∀ i ∈ insert k G, ∀ t ≤ T, orientGap reflect (Q.gap a i t) = orientGap reflect (Q.gap a k t) := by
     intro i hi t ht
     rcases Finset.mem_insert.1 hi with rfl | hi
@@ -138,6 +139,7 @@ theorem radial_one_contact_window_unique {q μ : ℝ} {a : CircleWord} {R S : Ra
   have heY (i : a.Idx) (t : ℝ≥0) (ht : t ≤ T) : Y i t=z i+N t+cotInt (Y i) t+(p-1)*cotInt (Y k) t+
       ∫ u in (0:ℝ)..t, C u.toNNReal := by
     have h := radial_oriented_gap_equation hs' reflect i ((ENNReal.coe_le_coe.2 ht).trans hT')
+    rw [← hB t ht] at h
     change Y i t=z i+N t+cotInt (Y i) t+∑ j : a.Idx, (a.ρ j/2)*cotInt (Y j) t at h
     rw [hsum Y (hgroup S hs' hT') t ht,← hCi t ht] at h
     rw [h]; ring
@@ -154,7 +156,18 @@ theorem radial_one_contact_window_unique {q μ : ℝ} {a : CircleWord} {R S : Ra
       rw [uIcc_of_le (show 0 ≤ (t:ℝ) from t.2)] at hu
       have hh := hgap _ ((Real.toNNReal_le_iff_le_coe.2 hu.2).trans ht) i
       exact congrArg (fun x => Real.cot (x/2)) (orientGap_injective reflect hh)
-    rw [h1,h2,Finset.sum_congr rfl (fun i _ => congrArg (fun x : ℝ => a.ρ i*x) (hI i))]
+    rw [h1,h2,← hB t ht,Finset.sum_congr rfl (fun i _ => congrArg (fun x : ℝ => a.ρ i*x) (hI i))]
   exact fun t ht => ⟨hW t ht,radial_force_eq_of_driver_eq hs hs' hT hT' hW t ht⟩
+
+theorem radial_one_contact_window_unique {q μ : ℝ} {a : CircleWord} {R S : Radial} {B : Angle}
+    (hs : R.solves q μ a B) (hs' : S.solves q μ a B)
+    {T : ℝ≥0} (hT : (T:ℝ≥0∞) ≤ R.life) (hT' : (T:ℝ≥0∞) ≤ S.life)
+    (reflect : Bool) (k : a.Idx) (G : Finset a.Idx)
+    (hG : ∀ i ∈ G, a.gap i = a.gap k) (hρ : -2 < ∑ i ∈ G, a.ρ i)
+    {ε : ℝ} (hε : 0 < ε) (hεπ : ε < π)
+    (hR : ∀ i ∉ G, ∀ t ≤ T, orientGap reflect (R.gap a i t) ∈ Icc ε (2*π-ε))
+    (hS : ∀ i ∉ G, ∀ t ≤ T, orientGap reflect (S.gap a i t) ∈ Icc ε (2*π-ε)) :
+    ∀ t ≤ T, R.W t = S.W t ∧ ∀ i, R.V i t = S.V i t :=
+  radial_one_contact_window_unique_of_noise_eq hs hs' hT hT' (fun _ _ => rfl) reflect k G hG hρ hε hεπ hR hS
 
 end IGBlueprint.Lib.N21_1Pair
