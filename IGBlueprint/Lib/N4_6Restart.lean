@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N4_6
+import IGBlueprint.Lib.N4_6WordInterval
 import IGBlueprint.Lib.N4_1Graph
 import IGBlueprint.Lib.N4_1Loc
 import IGBlueprint.Lib.N37_3MC
@@ -30,76 +31,25 @@ open IGBlueprint IGBlueprint.Lib.N4_1 IGBlueprint.Lib.CurveBorel
 
 /-! ### Matching identity launches -/
 
-theorem mem_sites_left {w : Word} (i : Fin w.left.length) : w.xL i ∈ w.sites .left :=
-  ⟨w.ρL i, List.get_mem _ _⟩
-
-theorem mem_sites_right {w : Word} (i : Fin w.right.length) : w.xR i ∈ w.sites .right :=
-  ⟨w.ρR i, List.get_mem _ _⟩
-
 theorem mem_marks_iff {w : Word} (hw : w.ordered) {N : Nest} (hu : unobstructed N w) {x : ℝ}
-    (hx : x ∈ N.outer.flat) : x ∈ w.marks ↔ x = 0 := by
-  have _ := hw
-  constructor
-  · rintro (h | ⟨i, rfl⟩ | ⟨i, rfl⟩)
-    · exact h
-    · exact hu .left _ (mem_sites_left i) hx
-    · exact hu .right _ (mem_sites_right i) hx
-  · rintro rfl
-    exact Or.inl rfl
+    (hx : x ∈ N.outer.flat) : x ∈ w.marks ↔ x = 0 :=
+  mem_marks_iff_interval hw hu hx
 
 theorem sum_left_eq_cum {w : Word} (hw : w.ordered) {N : Nest} (hN : N.valid)
     (hu : unobstructed N w) {x : ℝ} (hx : x ∈ Ioo N.outer.l N.outer.r) (hx0 : x < 0) :
-    ∑ i ∈ Finset.univ.filter (fun i => x < w.xL i), w.ρL i = w.cum .left 0 := by
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hle : w.xL i ≤ 0 := hw.2.1 i
-  by_cases h : x < w.xL i
-  · have hin : w.xL i ∈ N.outer.flat := ⟨(hx.1.trans h).le, hle.trans hN.2.2.1.2.1.le⟩
-    have h0 : w.xL i = 0 := hu .left _ (mem_sites_left i) hin
-    have h0' : |((w.atSide .left).get i).1| ≤ 0 := by
-      show |w.xL i| ≤ 0
-      rw [h0, abs_zero]
-    rw [if_pos h]
-    exact (if_pos h0').symm
-  · have hne : ¬ |((w.atSide .left).get i).1| ≤ 0 := by
-      show ¬ |w.xL i| ≤ 0
-      intro ha
-      have : w.xL i = 0 := abs_nonpos_iff.1 ha
-      exact h (this ▸ hx0)
-    rw [if_neg h]
-    exact (if_neg hne).symm
+    ∑ i ∈ Finset.univ.filter (fun i => x < w.xL i), w.ρL i = w.cum .left 0 :=
+  sum_left_eq_cum_interval hw hN.2.2.1.2.1.le hu hx hx0
 
 theorem sum_right_eq_cum {w : Word} (hw : w.ordered) {N : Nest} (hN : N.valid)
     (hu : unobstructed N w) {x : ℝ} (hx : x ∈ Ioo N.outer.l N.outer.r) (hx0 : 0 ≤ x) :
-    ∑ i ∈ Finset.univ.filter (fun i => w.xR i ≤ x), w.ρR i = w.cum .right 0 := by
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hge : 0 ≤ w.xR i := hw.2.2.2 i
-  by_cases h : w.xR i ≤ x
-  · have hin : w.xR i ∈ N.outer.flat := ⟨hN.2.2.1.1.le.trans hge, h.trans hx.2.le⟩
-    have h0 : w.xR i = 0 := hu .right _ (mem_sites_right i) hin
-    have h0' : |((w.atSide .right).get i).1| ≤ 0 := by
-      show |w.xR i| ≤ 0
-      rw [h0, abs_zero]
-    rw [if_pos h]
-    exact (if_pos h0').symm
-  · have hne : ¬ |((w.atSide .right).get i).1| ≤ 0 := by
-      show ¬ |w.xR i| ≤ 0
-      intro ha
-      have : w.xR i = 0 := abs_nonpos_iff.1 ha
-      exact h (this ▸ hx0)
-    rw [if_neg h]
-    exact (if_neg hne).symm
+    ∑ i ∈ Finset.univ.filter (fun i => w.xR i ≤ x), w.ρR i = w.cum .right 0 :=
+  sum_right_eq_cum_interval hw hN.2.2.1.1.le hu hx hx0
 
 theorem heights_eq {w : Word} (hw : w.ordered) {N : Nest} (hN : N.valid) (hu : unobstructed N w)
     (q : ℝ) {x : ℝ} (hx : x ∈ Ioo N.outer.l N.outer.r) :
     w.heights q x = if x < 0 then -(Real.pi / Real.sqrt q) * (1 + w.cum .left 0)
-      else (Real.pi / Real.sqrt q) * (1 + w.cum .right 0) := by
-  show InteractingSLE.forceBoundaryData q w.ρL w.ρR w.xL w.xR x = _
-  unfold InteractingSLE.forceBoundaryData
-  split_ifs with h
-  · rw [sum_left_eq_cum hw hN hu hx h]
-  · rw [sum_right_eq_cum hw hN hu hx (not_lt.1 h)]
+      else (Real.pi / Real.sqrt q) * (1 + w.cum .right 0) :=
+  heights_eq_interval hw hN.2.2.1.1.le hN.2.2.1.2.1.le hu q hx
 
 /-- **Two words with no marks in the outer flat away from the opening, and with the same weights
 at the opening, match on the nest.** -/
