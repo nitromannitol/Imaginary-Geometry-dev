@@ -552,11 +552,11 @@ theorem realInv_comp {C B Y : Curve} {p q' q : Pocket} (hp : p.ofChord C) (hq' :
 
 /-! ### The inverse chart is differentiable along the base -/
 
-/-- **The inverse chart has a nonzero derivative at every point of the base** (Schwarz reflection
-of the chart across the real ray). -/
-theorem realInv_hasDerivAt {c : Curve} {q : Pocket} (hq : q.ofChord c) {y : ℝ}
-    (hy : realPt y ∈ q.base) : ∃ d : ℝ, d ≠ 0 ∧ HasDerivAt q.realInv d y := by
-  obtain ⟨_, ⟨u, hu, rfl⟩, hyu⟩ := hy
+/-- Real boundary conformality and both derivatives follow on the same ball. -/
+theorem base_conformal_and_realDerivatives {c : Curve} {q : Pocket} (hq : q.ofChord c) {u y : ℝ}
+    (hu : u ∈ q.side.ray) (hyu : q.chart (realPt u) = realPt y) :
+    InteractingSLE.R16.IsRealBoundaryConformal (localCoord q.chart) u |u| ∧
+    ∃ d : ℝ, 0 < d ∧ HasDerivAt q.atReal d u ∧ HasDerivAt q.realInv d⁻¹ y := by
   set σ := q.side.sign
   have hσ : σ * σ = 1 := sign_mul_self _
   have hσu : 0 < σ * u := hu
@@ -629,6 +629,7 @@ theorem realInv_hasDerivAt {c : Curve} {q : Pocket} (hq : q.ofChord c) {y : ℝ}
         rw [ha, hb] at this
         exact congrArg pt this
       exact OnePoint.coe_injective (hU.2.2.1.injOn (pt_mem_half hz.1) (pt_mem_half hw.1) e1)
+  refine ⟨hRBC,?_⟩
   have hub : (u : ℂ) ∈ Metric.ball (u : ℂ) r := Metric.mem_ball_self hu0
   have hGd := hRBC.differentiableOn_schwarzReflect
   have hpos := hRBC.deriv_schwarzReflect_pos hub
@@ -650,7 +651,32 @@ theorem realInv_hasDerivAt {c : Curve} {q : Pocket} (hq : q.ofChord c) {y : ℝ}
   have hGu : (G u).re = y := by
     rw [hGt, hFt u y hyu]; simp
   rw [hGu] at hinv
-  exact ⟨((deriv G u).re)⁻¹, inv_ne_zero (ne_of_gt hpos.2), hinv.hasDerivAt⟩
+  have he : q.atReal = fun t : ℝ => (G t).re := funext fun t => by
+    rw [hGt]
+    rfl
+  rw [he]
+  exact ⟨_, hpos.2, hstrict.hasDerivAt, hinv.hasDerivAt⟩
+
+/-- Reflection gives positive derivative of the forward real coordinate and
+the reciprocal derivative of its local inverse. -/
+theorem realDerivatives {c : Curve} {q : Pocket} (hq : q.ofChord c) {u y : ℝ}
+    (hu : u ∈ q.side.ray) (hyu : q.chart (realPt u) = realPt y) :
+    ∃ d : ℝ, 0 < d ∧ HasDerivAt q.atReal d u ∧ HasDerivAt q.realInv d⁻¹ y := by
+  exact (base_conformal_and_realDerivatives hq hu hyu).2
+
+theorem base_conformal {c : Curve} {q : Pocket} (hq : q.ofChord c) {u : ℝ}
+    (hu : u ∈ q.side.ray) :
+    InteractingSLE.R16.IsRealBoundaryConformal (localCoord q.chart) u |u| := by
+  obtain ⟨w, -, hw⟩ := hq.2.2.2.2.2.1 ⟨realPt u, ⟨u,hu,rfl⟩, rfl⟩
+  exact (base_conformal_and_realDerivatives hq hu hw.symm).1
+
+/-- **The inverse chart has a nonzero derivative at every point of the base** (Schwarz reflection
+of the chart across the real ray). -/
+theorem realInv_hasDerivAt {c : Curve} {q : Pocket} (hq : q.ofChord c) {y : ℝ}
+    (hy : realPt y ∈ q.base) : ∃ d : ℝ, d ≠ 0 ∧ HasDerivAt q.realInv d y := by
+  obtain ⟨_, ⟨u, hu, rfl⟩, hyu⟩ := hy
+  obtain ⟨d, hd, -, hi⟩ := realDerivatives hq hu hyu
+  exact ⟨d⁻¹, inv_ne_zero hd.ne', hi⟩
 
 
 /-- **The chain rule at one mark.** `p` is the incident pocket of `C` at `x`, `q'` the incident

@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N6_6
 import IGBlueprint.Lib.N6_6Pocket
 import IGBlueprint.Lib.N17_2Step
-import IGBlueprint.Lib.LiftedFuture
+import IGBlueprint.Lib.N3_2FullBranch
 
 /-! Incident pockets of a branch read in a holder chart. -/
 
@@ -31,9 +31,7 @@ theorem inverse_continuous (hp : p.ofChord C) :
   rw [← closed_image hp]
   have hc : ContinuousOn p.chart (closure half) := hp.2.2.2.2.1.1.1.2
   have hi : InjOn p.chart (closure half) := hp.2.2.2.2.1.2
-  apply (LiftedFuture.continuousOn_invFunOn isClosed_closure.isCompact hc hi).congr
-  rintro _ ⟨z, hz, rfl⟩
-  exact (inverse_at hp hz).trans (hi.leftInvOn_invFunOn hz).symm
+  exact N14_1.continuousOn_inverseOn isClosed_closure.isCompact hc hi
 
 /-- The chart sends the entire branch back onto exactly the segment followed in the pocket.
 The parameter of the canonical representative need not be the affine parameter of that segment. -/
