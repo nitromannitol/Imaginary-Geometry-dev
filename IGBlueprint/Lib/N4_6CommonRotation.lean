@@ -15,12 +15,14 @@ open SupercriticalConformalCovariance IGBlueprint.Lib.N4_6RoundCollar
 open IGBlueprint.Lib.N4_1BVReflect
 open QuantumZipper (H Hbar)
 
-/-- A disk chart has a genuine boundary value at every real point with a
+/-- A disk chart extends holomorphically across every real point with a
 complete upper collar in its physical domain. -/
-theorem disk_bank_limit {U : Set ℂ} (hU : IsOpen U) (hUH : U ⊆ H)
+theorem disk_bank_extension {U : Set ℂ} (hU : IsOpen U) (hUH : U ⊆ H)
     {ψ : ℂ → ℂ} (hψ : IsConformalBijection ψ U (ball 0 1)) {y : ℝ}
     {r : ℝ} (hr : 0 < r) (hcol : ball (y : ℂ) r ∩ H ⊆ U) :
-    ∃ w : ℂ, Tendsto ψ (𝓝[H] (y : ℂ)) (𝓝 w) := by
+    ∃ ρ > 0, ρ ≤ r ∧ ∃ G : ℂ → ℂ, DifferentiableOn ℂ G (ball (y : ℂ) ρ) ∧
+      EqOn G ψ (ball (y : ℂ) ρ ∩ H) ∧
+      (∀ z ∈ ball (y : ℂ) ρ, z.im = 0 → ‖G z‖ = 1) := by
   have hlim (t : ℝ) (ht : (t : ℂ) ∈ ball (y : ℂ) r) :
       Tendsto (fun z => ‖ψ z‖) (𝓝[H] (t : ℂ)) (𝓝 1) := by
     refine norm_tendsto_at_boundary hU hψ (tendsto_id.mono_left nhdsWithin_le_nhds) ?_ ?_
@@ -35,10 +37,19 @@ theorem disk_bank_limit {U : Set ℂ} (hU : IsOpen U) (hUH : U ⊆ H)
   have hρ : 0 < ρ := div_pos (lt_min hδ hr) (by norm_num)
   have hρδ : ρ ≤ δ := by dsimp [ρ]; linarith [min_le_left δ r]
   have hρr : ρ ≤ r := by dsimp [ρ]; linarith [min_le_right δ r]
-  obtain ⟨G,hG,hEq,-⟩ := disk_extension_of_norm_limit hρ
+  obtain ⟨G,hG,hEq,hreal⟩ := disk_extension_of_norm_limit hρ
     (hψ.1.mono ((inter_subset_inter (ball_subset_ball hρr) subset_rfl).trans hcol))
     (fun z hz => hδn (ball_subset_ball hρδ hz.1) hz.2)
     (fun t ht => hlim t (ball_subset_ball hρr ht))
+  exact ⟨ρ,hρ,hρr,G,hG,hEq,hreal⟩
+
+/-- A disk chart has a genuine boundary value at every real point with a
+complete upper collar in its physical domain. -/
+theorem disk_bank_limit {U : Set ℂ} (hU : IsOpen U) (hUH : U ⊆ H)
+    {ψ : ℂ → ℂ} (hψ : IsConformalBijection ψ U (ball 0 1)) {y : ℝ}
+    {r : ℝ} (hr : 0 < r) (hcol : ball (y : ℂ) r ∩ H ⊆ U) :
+    ∃ w : ℂ, Tendsto ψ (𝓝[H] (y : ℂ)) (𝓝 w) := by
+  obtain ⟨ρ,hρ,-,G,hG,hEq,-⟩ := disk_bank_extension hU hUH hψ hr hcol
   refine ⟨G (y : ℂ),?_⟩
   have hc := (hG.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hρ))).continuousAt
   exact (hc.tendsto.mono_left nhdsWithin_le_nhds).congr'
