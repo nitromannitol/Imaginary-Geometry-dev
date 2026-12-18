@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N24_4AllDensities
 import IGBlueprint.Lib.N24_4ScaleNorm
 import IGBlueprint.Lib.N24_4Crossing
 
@@ -23,18 +24,17 @@ theorem annular_part {f : ℂ → ℝ} (hf : HasCompactSupport f) (h0 : 0 ∉ ts
 
 theorem scale_pair {e : PlaneRay} (he : e.generated)
     (ht : Tendsto e.η atTop (Bornology.cobounded ℂ))
-    {f g : ℂ → ℝ} (hf : Continuous f) (hk : HasCompactSupport f) (h0 : 0 ∉ tsupport f)
-    (hg : Continuous g) (hl : HasCompactSupport g) (h0' : 0 ∉ tsupport g)
+    {f g : ℂ → ℝ} (hf : Continuous f) (hk : HasCompactSupport f)
+    (hg : Continuous g) (hl : HasCompactSupport g)
     {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hlim : Tendsto r atTop atTop)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ᶠ m : ℕ in atTop, |dualCov (e.outside m) (zeroSpace (e.outside m))
       (testMeasPos f) (testMeasPos (fun z => (r n)⁻¹ ^ 2 * g (aff (r n)⁻¹ 0 z)))| < ε := by
-  obtain ⟨a,b,ha,hb,hs⟩ := annular_part hk h0
-  obtain ⟨c,d,hc,hd,hu⟩ := annular_part hl h0'
   let v (z : ℂ) := max (g z) 0
   let w (n : ℕ) (z : ℂ) := (r n)⁻¹ ^ 2 * v (aff (r n)⁻¹ 0 z)
   have hv : Continuous v := hg.max continuous_const
   have hv' : HasCompactSupport v := hl.comp_left (g := fun x : ℝ => max x 0) (by simp)
+  obtain ⟨d,hd,hu⟩ := disk_bound hv'
   have hw (n) : Continuous (w n) := continuous_const.mul (hv.comp (continuous_aff _ _))
   have hw' (n) : HasCompactSupport (w n) := by
     have hj : HasCompactSupport (v ∘ aff (r n)⁻¹ 0) :=
@@ -44,9 +44,9 @@ theorem scale_pair {e : PlaneRay} (he : e.generated)
   have hbw (n) : (d*r n) * Real.sqrt (∫ z, w n z ^ 2) ≤
       d * Real.sqrt (∫ z, v z ^ 2) + 1 := (scale_size d (hr n) v).le.trans (by linarith)
   have hk' : HasCompactSupport (fun z => max (f z) 0) := hk.comp_left (g := fun x : ℝ => max x 0) (by simp)
-  have H := annular_late he ht ha hb (hf.max continuous_const) hk' (fun _ => le_max_right _ _) hs
-    (fun n => mul_pos hc (hr n)) (fun n => mul_pos hd (hr n)) (hlim.const_mul_atTop hc)
-    hw hw' hp (fun n => scale_support (hr n) hu) (by positivity) hbw hε
+  have H := disk_late he ht (hf.max continuous_const) hk' (fun _ => le_max_right _ _)
+    (fun n => mul_pos hd (hr n))
+    hw hw' hp (fun n => scale_disk (hr n) hu) (by positivity) hbw (scale_vanish hr hlim v) hε
   have eq (n : ℕ) : testMeasPos (fun z => (r n)⁻¹ ^ 2 * g (aff (r n)⁻¹ 0 z)) =
       volume.withDensity (fun z => ENNReal.ofReal (w n z)) := by
     unfold testMeasPos
