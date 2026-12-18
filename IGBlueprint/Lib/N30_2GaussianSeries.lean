@@ -42,11 +42,11 @@ theorem inner_coefficientTerm (ξ η : Lp ℝ 2 P) (u v : F) :
 
 /-- A pairwise orthogonal square-summable sequence in a complete
 Hilbert space is summable, including zero terms. -/
-theorem summable_of_pairwise_inner_zero {G : Type*} [NormedAddCommGroup G]
-    [InnerProductSpace ℝ G] [CompleteSpace G] (a : ℕ → G)
+theorem summable_of_pairwise_inner_zero {ι : Type*} {G : Type*} [NormedAddCommGroup G]
+    [InnerProductSpace ℝ G] [CompleteSpace G] (a : ι → G)
     (h : ∀ i j, i ≠ j → ⟪a i,a j⟫ = 0) (hs : Summable (fun i => ‖a i‖ ^ 2)) : Summable a := by
-  let W (i : ℕ) := Submodule.span ℝ {a i}
-  let w (i : ℕ) : W i := ⟨a i,Submodule.mem_span_singleton_self _⟩
+  let W (i : ι) := Submodule.span ℝ {a i}
+  let w (i : ι) : W i := ⟨a i,Submodule.mem_span_singleton_self _⟩
   have ho : OrthogonalFamily ℝ (fun i => W i) (fun i => (W i).subtypeₗᵢ) := by
     intro i j hij u v
     obtain ⟨c,hc⟩ := Submodule.mem_span_singleton.1 u.2
@@ -57,8 +57,8 @@ theorem summable_of_pairwise_inner_zero {G : Type*} [NormedAddCommGroup G]
 
 /-- The actual random series converges in mean square under the
 Hilbert--Schmidt bound and normalized orthogonal scalar coefficients. -/
-theorem summable_coefficient_series {A : E →L[ℝ] F} {v : ℕ → E}
-    (hv : Orthonormal ℝ v) (ξ : ℕ → Lp ℝ 2 P) (hξ : Orthonormal ℝ ξ)
+theorem summable_coefficient_series {ι : Type*} {A : E →L[ℝ] F} {v : ι → E}
+    (hv : Orthonormal ℝ v) (ξ : ι → Lp ℝ 2 P) (hξ : Orthonormal ℝ ξ)
     {M : ℝ} (hM : 0 ≤ M)
     (hHS : ∀ (m : ℕ) (w : Fin m → E), Orthonormal ℝ w → ∑ i, ‖A (w i)‖ ^ 2 ≤ M) :
     Summable (fun n => coefficientTerm (ξ n) (A (v n))) := by
