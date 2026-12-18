@@ -92,18 +92,18 @@ theorem finiteExceptions_single_disk_arc {c : Curve} {w : ℝ → ℂ} {V : Wind
   exact False.elim (hbad ⟨0, oneSidedAccess_of_jordan_face hFA hu hI huI hA' hOpen
     hs hst ht hc htrace⟩)
 
-/-- The finite-plane coordinate of a simple disk record is an injective arc, and its
+/-- The finite-plane coordinate of a finite simple record is an injective arc, and its
 recorded parts have the corresponding open subarc traces. -/
-theorem disk_record_data {c : Curve} (hc : c.Simple)
-    (hclosed : c.trace ⊆ pt '' closedBall (0 : ℂ) 1) :
+theorem planar_record_data {c : Curve} {S : Set ℂ} (hc : c.Simple)
+    (hclosed : c.trace ⊆ pt '' S) :
     let w := value ∘ c.run
     (∀ t ∈ Icc (0 : ℝ) 1, pt (w t) = c.run t) ∧
       ContinuousOn w (Icc 0 1) ∧ InjOn w (Icc 0 1) ∧
-      arc w ⊆ closedBall (0 : ℂ) 1 ∧ arc w = c.finiteTrace ∧
+      arc w ⊆ S ∧ arc w = c.finiteTrace ∧
       ∀ s t : ℝ, 0 ≤ s → s < t → t ≤ 1 →
         (c.part s t).Simple ∧ pt ⁻¹' (c.part s t).openTrace = arcInt (N30_1Disk.sub w s t) := by
   let w : ℝ → ℂ := value ∘ c.run
-  have hfin : ∀ t ∈ Icc (0 : ℝ) 1, c.run t ∈ pt '' closedBall (0 : ℂ) 1 :=
+  have hfin : ∀ t ∈ Icc (0 : ℝ) 1, c.run t ∈ pt '' S :=
     fun t ht => hclosed (mem_image_of_mem c.run ht)
   have hwp : ∀ t ∈ Icc (0 : ℝ) 1, pt (w t) = c.run t := by
     intro t ht
@@ -119,7 +119,7 @@ theorem disk_record_data {c : Curve} (hc : c.Simple)
   have hwi : InjOn w (Icc 0 1) := by
     intro t ht s hs he
     exact hc ht hs ((hwp t ht).symm.trans ((congrArg pt he).trans (hwp s hs)))
-  have hwD : arc w ⊆ closedBall (0 : ℂ) 1 := by
+  have hwD : arc w ⊆ S := by
     rintro _ ⟨t, ht, rfl⟩
     obtain ⟨z, hz, he⟩ := hfin t ht
     exact OnePoint.coe_injective (he.trans (hwp t ht).symm) ▸ hz
@@ -148,6 +148,17 @@ theorem disk_record_data {c : Curve} (hc : c.Simple)
     refine ⟨u, hu, ?_⟩
     change c.run (s + (t - s) * u) = pt (w (s + u * (t - s)))
     rw [mul_comm u, hwp _ (hI u hu)]
+
+/-- The closed-disk specialization of the planar record data. -/
+theorem disk_record_data {c : Curve} (hc : c.Simple)
+    (hclosed : c.trace ⊆ pt '' closedBall (0 : ℂ) 1) :
+    let w := value ∘ c.run
+    (∀ t ∈ Icc (0 : ℝ) 1, pt (w t) = c.run t) ∧
+      ContinuousOn w (Icc 0 1) ∧ InjOn w (Icc 0 1) ∧
+      arc w ⊆ closedBall (0 : ℂ) 1 ∧ arc w = c.finiteTrace ∧
+      ∀ s t : ℝ, 0 ≤ s → s < t → t ≤ 1 →
+        (c.part s t).Simple ∧ pt ⁻¹' (c.part s t).openTrace = arcInt (N30_1Disk.sub w s t) :=
+  planar_record_data hc hclosed
 
 /-- A simple recorded curve in the closed disk with both endpoints on the circle satisfies
 the one-record case of the frozen conclusion for every complementary component. -/

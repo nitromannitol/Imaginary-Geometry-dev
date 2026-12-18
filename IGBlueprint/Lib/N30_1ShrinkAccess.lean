@@ -27,7 +27,8 @@ private theorem image_diameter_mul {r : ℝ} (hr : 0 < r) :
     · change (r : ℂ) * (↑(t / r) : ℂ) = (t : ℂ)
       rw [← Complex.ofReal_mul, mul_div_cancel₀ _ hr.ne']
 
-private theorem image_halfDisk_mul {r : ℝ} (hr : 0 < r) :
+/-- Positive scaling sends a unit half-disk to the half-disk of the given radius. -/
+theorem image_halfDisk_mul {r : ℝ} (hr : 0 < r) :
     (fun z : ℂ => (r : ℂ) * z) '' (H ∩ D) = H ∩ ball (0 : ℂ) r := by
   ext z
   constructor
