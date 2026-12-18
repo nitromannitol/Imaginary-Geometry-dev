@@ -22,10 +22,11 @@ theorem cutWord_eq_of_state_eq {R S : Radial} {a : CircleWord} {t : ℝ≥0}
 /-- Agreement at a strictly positive common time determines agreement
 through every later time of the common lifetime. Every later common
 state has at most one contact group, by the strict angular span bound. -/
-theorem radial_agreement_after_positive_cut {q μ : ℝ} {a : CircleWord} {R S : Radial} {B : Angle}
-    (hs : R.solves q μ a B) (hs' : S.solves q μ a B)
+theorem radial_agreement_after_positive_cut_of_noise_eq {q μ : ℝ} {a : CircleWord} {R S : Radial} {B B' : Angle}
+    (hs : R.solves q μ a B) (hs' : S.solves q μ a B')
     {s T : ℝ≥0} (hs₀ : 0 < s) (hsT : s ≤ T)
     (hT : (T:ℝ≥0∞) ≤ R.life) (hT' : (T:ℝ≥0∞) ≤ S.life)
+    (hB : ∀ t ≤ T, B t=B' t)
     (hw : R.W s=S.W s) (hv : ∀ i, R.V i s=S.V i s) :
     ∀ t ∈ Icc s T, R.W t=S.W t ∧ ∀ i, R.V i t=S.V i t := by
   let f (t : ℝ≥0) := (R.W (s+t),fun i => R.V i (s+t))
@@ -66,8 +67,10 @@ theorem radial_agreement_after_positive_cut {q μ : ℝ} {a : CircleWord} {R S :
       change (u:ℝ≥0∞)+(d:ℝ≥0∞) ≤ (u:ℝ≥0∞)+(S.life-u)
       rw [← ENNReal.coe_add,add_tsub_cancel_of_le huT.le,add_tsub_cancel_of_le huS.le]
       exact hT'
-    obtain ⟨e,he₀,hed,heq⟩ := radial_local_agreement_no_opposite hsR hsS (by simp)
-      hordered hkill hno hd₀ hdR hdS
+    have hBcut (t : ℝ≥0) (ht : t ≤ d) : B (u+t)-B u=B' (u+t)-B' u := by
+      rw [hB _ ((add_le_add (le_refl u) ht).trans_eq (add_tsub_cancel_of_le huT.le)),hB _ huT.le]
+    obtain ⟨e,he₀,hed,heq⟩ := radial_local_agreement_no_opposite_of_noise_eq hsR hsS (by simp)
+      hordered hkill hno hd₀ hdR hdS hBcut
     have hbd : b+e ≤ T' := by
       change b+e ≤ T-s
       apply (le_tsub_iff_right hsT).2
@@ -90,6 +93,14 @@ theorem radial_agreement_after_positive_cut {q μ : ℝ} {a : CircleWord} {R S :
   change (R.W (s+(t-s)),fun i => R.V i (s+(t-s))) = (S.W (s+(t-s)),fun i => S.V i (s+(t-s))) at hh
   rw [add_tsub_cancel_of_le ht.1] at hh
   exact ⟨congrArg Prod.fst hh,fun i => congrArg (fun v => v.2 i) hh⟩
+
+theorem radial_agreement_after_positive_cut {q μ : ℝ} {a : CircleWord} {R S : Radial} {B : Angle}
+    (hs : R.solves q μ a B) (hs' : S.solves q μ a B)
+    {s T : ℝ≥0} (hs₀ : 0 < s) (hsT : s ≤ T)
+    (hT : (T:ℝ≥0∞) ≤ R.life) (hT' : (T:ℝ≥0∞) ≤ S.life)
+    (hw : R.W s=S.W s) (hv : ∀ i, R.V i s=S.V i s) :
+    ∀ t ∈ Icc s T, R.W t=S.W t ∧ ∀ i, R.V i t=S.V i t :=
+  radial_agreement_after_positive_cut_of_noise_eq hs hs' hs₀ hsT hT hT' (fun _ _ => rfl) hw hv
 
 /-- Once the two solutions agree through a positive common interval,
 their entire frozen paths and their lifetimes agree. A first killing
