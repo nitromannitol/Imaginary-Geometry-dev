@@ -1,4 +1,7 @@
-import IGBlueprint.Lib.N4_1Meas
+import IGBlueprint.Lib.N2_3Restrict
+import SmallGammaGeodesics.CC.Pullback
+import SupercriticalConformalCovariance.ZBConformal.Pullback
+import QuantumZipper.Proofs.Complex.BasicsCayley
 
 /-! Composition of distributional chart transport on arbitrary nested open
 windows. The test functions are pushed with the exact area Jacobians, and the
@@ -27,7 +30,10 @@ theorem pullAdd_rule {U V : Window} {f : ℂ → ℂ} {b : ℂ → ℝ}
   have hW : W ≤ U := image_subset_iff.2 hm
   have hbij : IsConformalBijection f V W := ⟨hd,hi.bijOn_image⟩
   let P : Test V → Test U := fun φ => asTest U (confPushTest hbij φ)
-  have hval (φ : Test V) (z : ℂ) : P φ z = confPushTest hbij φ z := N4_7.asTest_apply hW _ z
+  have hval (φ : Test V) (z : ℂ) : P φ z = confPushTest hbij φ z := by
+    change asTest U (confPushTest hbij φ) z = _
+    rw [N2_3R.asTest_eq hW]
+    simp [N2_3R.incl,TestFunction.monoCLM_apply,hW]
   have hs (φ : Test V) : tsupport (P φ : ℂ → ℝ) ⊆ f '' points V := by
     rw [show (P φ : ℂ → ℝ) = confPushTest hbij φ from funext (hval φ)]
     exact (confPushTest hbij φ).tsupport_subset
@@ -51,7 +57,7 @@ theorem pullAdd_rule {U V : Window} {f : ℂ → ℂ} {b : ℂ → ℝ}
       ⟨ZBConformal.distPullback hbij (restrictField W h) + Distribution.ofFun V b volume ⊤,
         fun φ => ⟨P φ,hs φ,hj φ,?_⟩⟩
     show ZBConformal.distPullback hbij (restrictField W h) φ + Distribution.ofFun V b volume ⊤ φ = _
-    rw [ZBConformal.distPullback_apply,N4_7.restrictField_apply hW,
+    rw [ZBConformal.distPullback_apply,N2_3R.restrictField_apply hW,
       Distribution.ofFun_apply (hb.locallyIntegrableOn V.isOpen.measurableSet)]
     congr 1
     congr 1
