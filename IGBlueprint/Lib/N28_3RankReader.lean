@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N28_3BankTransport
 import IGBlueprint.Lib.N28_3TailEquality
 import IGBlueprint.Lib.N28_3RayKernel
+import IGBlueprint.Lib.N29_2FieldIndex
 
 set_option autoImplicit false
 noncomputable section
@@ -30,7 +31,7 @@ theorem ae_conditional_ray_of_entrance {p : Seed} (hp : p.good)
 /-- On the entrance law the selected logarithmic line has an exact dyadic
 common translation. The translation depends on the regular field alone,
 even when the actual conditional ray given that field is not a point mass. -/
-theorem exists_covariant_entrance_line {p : Seed} (hp : p.good) (hk : p.q < 4)
+theorem exists_covariant_entrance_line_aligned {p : Seed} (hp : p.good) (hk : p.q < 4)
     (hInv : HasLawOn (entrance p) (dyadicJoint p) (entrance p)) :
     ∃ L : WPField p.r → PlaneRay → ℝ → ℂ,
       (∀ t, Measurable (fun z : WPField p.r × PlaneRay => L z.1 z.2 t)) ∧
@@ -38,7 +39,8 @@ theorem exists_covariant_entrance_line {p : Seed} (hp : p.good) (hk : p.q < 4)
         (∀ t, Complex.exp (L x.2 x.1 t) = x.1.η t) ∧
         ProperLine (L (dyadicField p x.2) (dyadicRay x.1)) ∧
         range (L (dyadicField p x.2) (dyadicRay x.1)) =
-          (fun z => z+(-(Real.log 2 : ℂ)-((scaledOffset p x.2 : ℤ) : ℂ)*fullTurn*Complex.I)) '' range (L x.2 x.1) := by
+          (fun z => z+(-(Real.log 2 : ℂ)-((scaledOffset p x.2 : ℤ) : ℂ)*fullTurn*Complex.I)) '' range (L x.2 x.1) ∧
+        (∀ i : ℤ, (x.1.addIndex i).aligned p x.2.rep → L x.2 x.1 = deck i ∘ x.1.tipLog) := by
   obtain ⟨J,L,hJ,hL,hform,hgood⟩ := exists_entrance_selected_line hp hk
   have hInvGood : ∀ᵐ x ∂entrance p,
       (dyadicRay x.1).generated ∧ ProperLine (L (dyadicField p x.2) (dyadicRay x.1)) ∧
@@ -49,8 +51,8 @@ theorem exists_covariant_entrance_line {p : Seed} (hp : p.good) (hk : p.q < 4)
     exact hgood.mono fun x hx => ⟨hx.1,hx.2.1,hx.2.2.1⟩
   have htrans := ae_selected_index_transport hp hInv J (hgood.mono fun x hx => hx.2.2.2)
   refine ⟨L,hL,?_⟩
-  filter_upwards [hgood,hInvGood,htrans] with x hx hy hshift
-  obtain ⟨he,hprop,hη,-⟩ := hx
+  filter_upwards [hgood,hInvGood,htrans,(N24_5.isEntrance hp).2.2.1] with x hx hy hshift hcan
+  obtain ⟨he,hprop,hη,hbank⟩ := hx
   obtain ⟨he',hprop',hη'⟩ := hy
   have hform₁ := hform x he (fun t => hη t ▸ Complex.exp_ne_zero _)
   have hform₂ := hform (dyadicJoint p x) he' (fun t => hη' t ▸ Complex.exp_ne_zero _)
@@ -69,7 +71,14 @@ theorem exists_covariant_entrance_line {p : Seed} (hp : p.good) (hk : p.q < 4)
     change deck (J (dyadicJoint p x)) ((x.1.viewedAt c).tipLog t) =
       deck (J x) (x.1.tipLog (t+c)) + w
     convert h using 2 <;> simp [w,c] <;> ring
-  refine ⟨he,hprop,hη,hprop',?_⟩
+  have ha (i : ℤ) (hi : (x.1.addIndex i).aligned p x.2.rep) : L x.2 x.1 = deck i ∘ x.1.tipLog := by
+    have hlim := IGBlueprint.Lib.N29_2.selectedBankRead_limit_of_aligned hp (⟨x.1,he⟩,x.2.rep) i hi
+    have hlim' : Tendsto (fun n => cutBankRead p x.1 0 x.2.rep n) atTop (𝓝 ((i : ℝ)*p.r)) :=
+      hlim.congr fun n => (cutBankRead_zero he hcan.1 x.2.rep n).symm
+    have hij := mul_right_cancel₀ (N21_2.seed_r_pos hp).ne' (tendsto_nhds_unique hbank hlim')
+    have hji : J x = i := by exact_mod_cast hij
+    rwa [hji] at hform₁
+  refine ⟨he,hprop,hη,hprop',?_,ha⟩
   change range (L (dyadicField p x.2) (dyadicRay x.1)) = (fun z => z+w) '' range (L x.2 x.1)
   ext z
   constructor
@@ -78,5 +87,22 @@ theorem exists_covariant_entrance_line {p : Seed} (hp : p.good) (hk : p.q < 4)
   · rintro ⟨y,⟨t,rfl⟩,rfl⟩
     refine ⟨t-c,?_⟩
     rw [hpointwise,sub_add_cancel]
+
+/-- On the entrance law the selected logarithmic line has an exact dyadic
+common translation. The translation depends on the regular field alone,
+even when the actual conditional ray given that field is not a point mass. -/
+theorem exists_covariant_entrance_line {p : Seed} (hp : p.good) (hk : p.q < 4)
+    (hInv : HasLawOn (entrance p) (dyadicJoint p) (entrance p)) :
+    ∃ L : WPField p.r → PlaneRay → ℝ → ℂ,
+      (∀ t, Measurable (fun z : WPField p.r × PlaneRay => L z.1 z.2 t)) ∧
+      ∀ᵐ x ∂entrance p, x.1.generated ∧ ProperLine (L x.2 x.1) ∧
+        (∀ t, Complex.exp (L x.2 x.1 t) = x.1.η t) ∧
+        ProperLine (L (dyadicField p x.2) (dyadicRay x.1)) ∧
+        range (L (dyadicField p x.2) (dyadicRay x.1)) =
+          (fun z => z+(-(Real.log 2 : ℂ)-((scaledOffset p x.2 : ℤ) : ℂ)*fullTurn*Complex.I)) '' range (L x.2 x.1) := by
+  obtain ⟨L,hL,hgood⟩ := exists_covariant_entrance_line_aligned hp hk hInv
+  refine ⟨L,hL,?_⟩
+  filter_upwards [hgood] with x hx
+  exact ⟨hx.1,hx.2.1,hx.2.2.1,hx.2.2.2.1,hx.2.2.2.2.1⟩
 
 end IGBlueprint.Lib.N28_3
