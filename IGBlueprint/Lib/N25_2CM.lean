@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N25_2
+import IGBlueprint.Lib.N25_2FieldBasics
 import LQGMetric.Papers.MQ.ZBCM
 
 /-!
@@ -25,16 +26,6 @@ open LQGMetric QuantumZipper.CameronMartin
 
 variable {W : Window}
 
-/-- The distribution of a locally integrable function. -/
-theorem regular_apply {f : ℂ → ℝ} (hf : LocallyIntegrableOn f (points W)) (φ : Test W) :
-    regular W f φ = ∫ z, f z * φ z := by
-  have hex : ∃ k : Fld W, ∀ φ : Test W, k φ = ∫ z, f z * φ z :=
-    ⟨Distribution.ofFun W f volume ⊤, fun φ => by
-      rw [Distribution.ofFun_apply hf]
-      simp only [smul_eq_mul, mul_comm]⟩
-  unfold regular
-  exact Classical.epsilon_spec hex φ
-
 /-- The pairings of a field. -/
 def ev (T : Fld W) : Test W → ℝ := fun φ => T φ
 
@@ -49,9 +40,6 @@ theorem ac_of_map_ev {μ ν : Measure (Fld W)} (h : μ.map ev ≪ ν.map ev) : �
   show μ (ev ⁻¹' B) = 0
   rw [← h2]
   exact h (by rw [h1]; exact hνs)
-
-theorem measurable_add_fld (c : Fld W) : Measurable fun T : Fld W => T + c :=
-  measurable_distOn_iff.2 fun φ => (measurable_distOn_apply φ).add_const (c φ)
 
 /-- **Cameron–Martin for the Dirichlet field** on `Fld W`. -/
 theorem equivalent_shift_zb (hadm : ZBAdmissible W) (hne : (points W).Nonempty)
