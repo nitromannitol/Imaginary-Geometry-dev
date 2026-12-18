@@ -55,7 +55,7 @@ theorem exists_marked_positive_width {Ω : Type} {ι : Type*} [mΩ : MeasurableS
         (Real.continuous_sqrt.comp (continuous_const.mul continuous_id))))
   have hcost0 (p η : ℝ) (hp : |p/(p+2)| ≤ A) : cost p η 0 < m/4 := by
     have hle := mul_le_mul_of_nonneg_left (show 1+|p/(p+2)| ≤ 1+A by linarith) hD.le
-    simp only [cost,mul_zero,add_zero,Real.sqrt_zero] 
+    simp only [cost,mul_zero,add_zero,Real.sqrt_zero]
     rw [← show D*(1+|p/(p+2)|) = D+|p/(p+2)| *D by ring]
     linarith
   have hlim : Tendsto (fun n => (h n:ℝ)) atTop (𝓝 0) := by
