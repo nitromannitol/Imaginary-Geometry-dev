@@ -42,16 +42,23 @@ theorem measurable_targetCoord (hwm : StronglyAdapted 𝓗 w) (hwc : ∀ ω, Con
       ((measurable_const.mul (measurable_const.add hZ)).div (measurable_const.sub hZ))).add
       (Complex.measurable_ofReal.comp hC))
 
-/-- If a canonical chordal window avoids its real target, its actual
-radial trace avoids the corresponding original boundary point over
-the full smaller radial capacity interval. -/
-theorem radial_avoids_of_canon {ω : Ω} {Z : Ω → ℂ}
+/-- Clear canonical chart data determine a deterministic radial/chordal
+window, with its initial driving point normalized to zero. -/
+theorem canonical_window {ω : Ω}
     (hc : Continuous (w · ω)) (hε : 0 < p.ε) (hεπ : p.ε < π)
-    (ha : 0 < a0F p w g ω) {cap : ℝ≥0} {T : ℝ} (hT : 0 < T) (hTc : T < cap)
-    (hy : ∀ r ∈ Icc 0 T, Yp p.ε (y0 p w ω) (rp w ω) r ∈ Icc (4*p.ε) (2*π-4*p.ε))
-    (hz : Z ω ∈ circle) (hzp : Z ω ≠ cis p.x) (hz0 : Z ω ≠ cis (w 0 ω))
-    (hCanon : CanonWPolarity p cap (a0F p w g) w (targetCoord p w g Z) ω) :
-    ∀ r : ℝ≥0, (r : ℝ) ≤ T → diskGenerated (fun t => w t ω) r ∧ radialTip (fun t => w t ω) r ≠ Z ω := by
+    (ha : 0 < a0F p w g ω) {T : ℝ} (hT : 0 < T)
+    (hy : ∀ r ∈ Icc 0 T, Yp p.ε (y0 p w ω) (rp w ω) r ∈ Icc (4*p.ε) (2*π-4*p.ε)) :
+    let W : Angle := fun t => w t ω
+    let f := rp w ω
+    let y := y0 p w ω
+    let A0 := a0F p w g ω
+    let A := Ap A0 p.ε y f
+    let C := Cp A0 p.ε y f
+    let u := up A0 p.ε y f
+    let θ := θp p.x p.ε y f
+    IsWindow W T θ A C u ∧ chordDriver A C θ W u T 0 = 0 ∧
+      chordDriver A C θ W u T = chD A0 p.ε y f T ∧ θ 0 = p.x ∧
+      ∀ r ∈ Icc 0 T, zc θ W r = Zp p.ε y f r := by
   let W : Angle := fun t => w t ω
   let f := rp w ω
   let y := y0 p w ω
@@ -80,6 +87,32 @@ theorem radial_avoids_of_canon {ω : Ω} {Z : Ω → ℂ}
       ⟨le_max_left _ _,max_le hT.le (min_le_left _ _)⟩
     rw [chordDriver,wch,hzEq _ hmem,chD]
   have hθ0 : θ 0 = p.x := θp_zero hf hε hεπ
+  exact ⟨hwin,h0,hcd,hθ0,hzEq⟩
+
+/-- If a canonical chordal window avoids its real target, its actual
+radial trace avoids the corresponding original boundary point over
+the full smaller radial capacity interval. -/
+theorem radial_avoids_of_canon {ω : Ω} {Z : Ω → ℂ}
+    (hc : Continuous (w · ω)) (hε : 0 < p.ε) (hεπ : p.ε < π)
+    (ha : 0 < a0F p w g ω) {cap : ℝ≥0} {T : ℝ} (hT : 0 < T) (hTc : T < cap)
+    (hy : ∀ r ∈ Icc 0 T, Yp p.ε (y0 p w ω) (rp w ω) r ∈ Icc (4*p.ε) (2*π-4*p.ε))
+    (hz : Z ω ∈ circle) (hzp : Z ω ≠ cis p.x) (hz0 : Z ω ≠ cis (w 0 ω))
+    (hCanon : CanonWPolarity p cap (a0F p w g) w (targetCoord p w g Z) ω) :
+    ∀ r : ℝ≥0, (r : ℝ) ≤ T → diskGenerated (fun t => w t ω) r ∧ radialTip (fun t => w t ω) r ≠ Z ω := by
+  let W : Angle := fun t => w t ω
+  let f := rp w ω
+  let y := y0 p w ω
+  let A0 := a0F p w g ω
+  let A := Ap A0 p.ε y f
+  let C := Cp A0 p.ε y f
+  let u := up A0 p.ε y f
+  let θ := θp p.x p.ε y f
+  obtain ⟨hwin,h0,hcd,hθ0,hzEq⟩ := canonical_window hc hε hεπ ha hT hy
+  change IsWindow W T θ A C u at hwin
+  change chordDriver A C θ W u T 0 = 0 at h0
+  change chordDriver A C θ W u T = chD A0 p.ε y f T at hcd
+  change θ 0 = p.x at hθ0
+  change ∀ r ∈ Icc 0 T, zc θ W r = Zp p.ε y f r at hzEq
   have hp0 : cis p.x ≠ 0 := Complex.exp_ne_zero _
   have hsep : Real.sin ((p.x-W 0)/2) ≠ 0 := by
     have h := hwin.sep 0 ⟨le_rfl,hT.le⟩
