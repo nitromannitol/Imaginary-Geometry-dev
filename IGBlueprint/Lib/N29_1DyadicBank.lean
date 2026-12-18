@@ -1,3 +1,5 @@
+import IGBlueprint.Lib.N29_1CanonicalBank
+import IGBlueprint.Lib.N29_1ScaledRepresentative
 import IGBlueprint.Lib.N29_1CutBankCovariance
 import IGBlueprint.Lib.N29_1BankTelescope
 
@@ -7,13 +9,6 @@ open Set Filter Topology MeasureTheory
 
 namespace IGBlueprint.Lib.N29_1
 open IGBlueprint N29_2
-
-/-- The actual dyadic dilation of the regular representative, before removal
-of the integer height offset. -/
-def scaledRepresentative (p : Seed) (y : WPField p.r) : PlaneField :=
-  pullAdd ⊤ (fun z : ℂ => 2*z) (fun _ => -p.b*Real.log 2) y.rep
-
-def scaledOffset (p : Seed) (y : WPField p.r) : ℤ := ⌊scaledRepresentative p y (unitTest ⊤)/p.r⌋
 
 /-- Actual scaled fields of the two angular representatives differ by the
 same height increment, corrected by the two section offsets. -/

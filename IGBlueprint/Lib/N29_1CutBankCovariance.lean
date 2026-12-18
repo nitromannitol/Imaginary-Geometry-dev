@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N29_1CutBank
-import IGBlueprint.Lib.N29_1CanonicalBank
+import IGBlueprint.Lib.N29_1BankReadMeas
 
 set_option autoImplicit false
 noncomputable section

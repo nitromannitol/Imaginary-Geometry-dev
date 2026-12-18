@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N29_1CutBank
 import IGBlueprint.Lib.N29_2IndexExtension
-import IGBlueprint.Lib.N29_1CanonicalBank
+import IGBlueprint.Lib.N29_1BankReadMeas
 import IGBlueprint.Lib.N29_1CutBankCovariance
 
 set_option autoImplicit false

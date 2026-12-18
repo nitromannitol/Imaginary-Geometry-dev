@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N28_3TailEquality
-import IGBlueprint.Lib.N29_1ContactReduction
+import IGBlueprint.Lib.N29_1ContactBase
 
 set_option autoImplicit false
 noncomputable section

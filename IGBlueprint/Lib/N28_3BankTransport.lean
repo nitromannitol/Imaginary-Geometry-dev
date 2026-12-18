@@ -1,5 +1,8 @@
 import IGBlueprint.Lib.N28_3SelectedLine
-import IGBlueprint.Lib.N29_1BankEquality
+import IGBlueprint.Lib.N29_1BankIncrement
+import IGBlueprint.Lib.N29_1BankPartition
+import IGBlueprint.Lib.N29_1ScaledRepresentative
+import IGBlueprint.Lib.N29_2ActualShift
 import IGBlueprint.Lib.N29_1RelativePointwise
 
 set_option autoImplicit false

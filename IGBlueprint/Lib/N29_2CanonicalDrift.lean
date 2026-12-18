@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N29_2Drift
+import IGBlueprint.Lib.N29_2LineDeck
 import IGBlueprint.Lib.N29_1Dyadic
 
 set_option autoImplicit false
@@ -26,14 +26,6 @@ theorem canonical_height_raise {p : Seed} (hp : p.good) (d : ℝ) (h : WPField p
   simp only [N21_2.shift_apply, N21_2.mass_unitTest, mul_one] at he
   field_simp [(N21_2.seed_r_pos hp).ne']
   linarith
-
-theorem properLine_deck {f : ℝ → ℂ} (hf : ProperLine f) (j : ℤ) : ProperLine (deck j ∘ f) := by
-  have hreal : Complex.re ∘ (deck j ∘ f) = Complex.re ∘ f := by
-    funext s
-    simp [Function.comp_def, deck, Complex.mul_re]
-  refine ⟨hf.cont.add continuous_const, fun _ _ h => hf.inj (add_right_cancel h), ?_, ?_⟩
-  · rw [hreal]; exact hf.lo
-  · rw [hreal]; exact hf.hi
 
 /-- The order of a fixed pair on the field quotient cannot be deterministically downward
 when the actual height increment is positive. The canonical-section offset accounts for
