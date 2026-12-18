@@ -13,33 +13,15 @@ open IGBlueprint IGBlueprint.Lib.N29_1 IGBlueprint.Lib.N29_2
 /-- The reciprocal one-mark words with appropriate strength and ordered
 cut coordinate form a Borel set of actual entrance records. -/
 def reciprocalRecordSet (ρ : ℝ) : Set CircleWord :=
-  {a | a.data[1]? = none ∧ a.data[0]? ∈ (some '' {p : ℝ × ℝ × ℤ | p.2 = (ρ,1)})} ∩
-  {a | RMk.headV a+fullTurn-a.w ∈ Icc (0 : ℝ) fullTurn}
+  reciprocalWordSet ρ ∩ {a | RMk.headV a+fullTurn-a.w ∈ Icc (0 : ℝ) fullTurn}
 
-theorem measurableSet_reciprocalRecordSet (ρ : ℝ) : MeasurableSet (reciprocalRecordSet ρ) := by
-  have hdata : MeasurableSet {a : CircleWord | a.data[1]? = none ∧
-      a.data[0]? ∈ (some '' {p : ℝ × ℝ × ℤ | p.2 = (ρ,1)})} := by
-    show MeasurableSet ((fun a : CircleWord => a.data[1]?) ⁻¹' {none} ∩
-      (fun a : CircleWord => a.data[0]?) ⁻¹' (some '' {p : ℝ × ℝ × ℤ | p.2 = (ρ,1)}))
-    refine ((RMk.measurable_getElem 1) ?_).inter ((RMk.measurable_getElem 0) ?_)
-    · exact MeasurableSpace.measurableSet_generateFrom (mem_insert _ _)
-    · refine MeasurableSpace.measurableSet_generateFrom (mem_insert_of_mem _ ⟨_,?_,rfl⟩)
-      exact measurable_snd (measurableSet_singleton _)
-  exact hdata.inter (isClosed_Icc.measurableSet.preimage ((RMk.measurable_headV.add_const fullTurn).sub RMk.measurable_cw))
+theorem measurableSet_reciprocalRecordSet (ρ : ℝ) : MeasurableSet (reciprocalRecordSet ρ) :=
+  (measurableSet_reciprocalWordSet ρ).inter
+    (isClosed_Icc.measurableSet.preimage ((RMk.measurable_headV.add_const fullTurn).sub RMk.measurable_cw))
 
 theorem reciprocalRecordSet_word {ρ : ℝ} {a : CircleWord} (ha : a ∈ reciprocalRecordSet ρ) :
-    a = CircleWord.reciprocal a.w (RMk.headV a) ρ := by
-  obtain ⟨⟨h1,⟨p,hp,h0⟩⟩,-⟩ := ha
-  rcases a with ⟨w,l⟩
-  rcases l with _ | ⟨p', _ | ⟨p'',l⟩⟩
-  · simp at h0
-  · simp only [List.getElem?_cons_zero,Option.some.injEq] at h0
-    subst h0
-    obtain ⟨v,ρ',j⟩ := p
-    have hp' : (ρ',j) = (ρ,1) := hp
-    obtain ⟨rfl,rfl⟩ := Prod.mk.inj hp'
-    rfl
-  · simp at h1
+    a = CircleWord.reciprocal a.w (RMk.headV a) ρ :=
+  eq_reciprocal_of_mem ha.1
 
 theorem legal_reciprocalRecord {ρ : ℝ} (hρ : -2 < ρ) {a : CircleWord} (ha : a ∈ reciprocalRecordSet ρ) :
     (CircleWord.reciprocal a.w (RMk.headV a) ρ).legal := by
