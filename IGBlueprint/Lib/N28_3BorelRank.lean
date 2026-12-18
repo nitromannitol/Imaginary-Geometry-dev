@@ -59,12 +59,13 @@ theorem exists_borel_tailOrder (p : Seed) (L : WPField p.r → PlaneRay → ℝ 
 /-- The measurable rank verifies all three ordering clauses of the frozen
 Ranks definition from the respective genuine proper-line comparisons,
 common deck translations and common physical tails in the equality case. -/
-theorem ranks_of_tailUpperIncluded (p : Seed) (Q : WPField p.r → Measure PlaneRay)
+theorem ranks_of_tailUpperIncluded_or_sameTail (p : Seed) (Q : WPField p.r → Measure PlaneRay)
     (hQ : Given (entrance p) Prod.snd Prod.fst Q) (L : WPField p.r → PlaneRay → ℝ → ℂ)
     (hL : ∀ q : ℚ, Measurable (fun z : WPField p.r × PlaneRay => L z.1 z.2 q))
     (hpair : ∀ᵐ h ∂wpField p.r, ∀ᵐ z ∂(Q h).prod (Q h),
       ProperLine (L h z.1) ∧ ProperLine (L h z.2) ∧
-      (tailUpperIncluded (L h z.1) (L h z.2) ∨ tailUpperIncluded (L h z.2) (L h z.1)) ∧
+      (tailUpperIncluded (L h z.1) (L h z.2) ∨ tailUpperIncluded (L h z.2) (L h z.1) ∨
+        z.1.path.sameTail z.2.path) ∧
       (tailUpperIncluded (L h z.1) (L h z.2) → tailUpperIncluded (L h z.2) (L h z.1) →
         z.1.path.sameTail z.2.path) ∧
       ProperLine (L (dyadicField p h) (dyadicRay z.1)) ∧ ProperLine (L (dyadicField p h) (dyadicRay z.2)) ∧
@@ -84,9 +85,10 @@ theorem ranks_of_tailUpperIncluded (p : Seed) (Q : WPField p.r → Measure Plane
     have hdy := he (dyadicField p h) (dyadicRay z.1) (dyadicRay z.2) h₁' h₂'
     refine ⟨hasym h z.1 z.2,?_,?_⟩
     · intro hnot hnot'
-      rcases hcomp with hc | hc
+      rcases hcomp with hc | hc | hs
       · exact htail hc (not_not.1 (fun hn => hnot (hl.2 ⟨hc,hn⟩)))
       · exact htail (not_not.1 (fun hn => hnot' (hr.2 ⟨hc,hn⟩))) hc
+      · exact hs
     · rw [hl,hdy,tailUpperIncluded_translate_iff h₁ h₂ h₁' h₂' hw₁ hw₂,
         tailUpperIncluded_translate_iff h₂ h₁ h₂' h₁' hw₂ hw₁]
   · filter_upwards [ht] with z hz
@@ -96,5 +98,28 @@ theorem ranks_of_tailUpperIncluded (p : Seed) (Q : WPField p.r → Measure Plane
     obtain ⟨h23,h32⟩ := (he h z.2.1 z.2.2 h₂ h₃).1 h23
     exact (he h z.1 z.2.2 h₁ h₃).2 ⟨tailUpperIncluded_trans h12 h23,
       fun h31 => h32 (tailUpperIncluded_trans h31 h12)⟩
+
+/-- The measurable rank verifies all three ordering clauses of the frozen
+Ranks definition from the respective genuine proper-line comparisons,
+common deck translations and common physical tails in the equality case. -/
+theorem ranks_of_tailUpperIncluded (p : Seed) (Q : WPField p.r → Measure PlaneRay)
+    (hQ : Given (entrance p) Prod.snd Prod.fst Q) (L : WPField p.r → PlaneRay → ℝ → ℂ)
+    (hL : ∀ q : ℚ, Measurable (fun z : WPField p.r × PlaneRay => L z.1 z.2 q))
+    (hpair : ∀ᵐ h ∂wpField p.r, ∀ᵐ z ∂(Q h).prod (Q h),
+      ProperLine (L h z.1) ∧ ProperLine (L h z.2) ∧
+      (tailUpperIncluded (L h z.1) (L h z.2) ∨ tailUpperIncluded (L h z.2) (L h z.1)) ∧
+      (tailUpperIncluded (L h z.1) (L h z.2) → tailUpperIncluded (L h z.2) (L h z.1) →
+        z.1.path.sameTail z.2.path) ∧
+      ProperLine (L (dyadicField p h) (dyadicRay z.1)) ∧ ProperLine (L (dyadicField p h) (dyadicRay z.2)) ∧
+      ∃ w : ℂ, range (L (dyadicField p h) (dyadicRay z.1)) = (fun x => x+w) '' range (L h z.1) ∧
+        range (L (dyadicField p h) (dyadicRay z.2)) = (fun x => x+w) '' range (L h z.2))
+    (htriple : ∀ᵐ h ∂wpField p.r, ∀ᵐ z ∂(Q h).prod ((Q h).prod (Q h)),
+      ProperLine (L h z.1) ∧ ProperLine (L h z.2.1) ∧ ProperLine (L h z.2.2)) :
+    ∃ lt, Ranks p lt := by
+  refine ranks_of_tailUpperIncluded_or_sameTail p Q hQ L hL ?_ htriple
+  filter_upwards [hpair] with h hh
+  filter_upwards [hh] with z hz
+  obtain ⟨h₁,h₂,hcomp,htail,h₁',h₂',w,hw₁,hw₂⟩ := hz
+  exact ⟨h₁,h₂,hcomp.elim Or.inl (fun hc => Or.inr (Or.inl hc)),htail,h₁',h₂',w,hw₁,hw₂⟩
 
 end IGBlueprint.Lib.N28_3
