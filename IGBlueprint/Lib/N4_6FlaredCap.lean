@@ -103,7 +103,7 @@ theorem flaredWindow_sphere (c m h ρ : ℝ) (hm : 0 ≤ m) (hh : 0 < h) :
 
 theorem flaredArc_trace {c m h ρ : ℝ} (hm : 0 ≤ m) (hh : 0 < h) (hρ : 0 < ρ) :
     (flaredArc c m h ρ).trace = (flareHomeo c m h hm hh).onePointCongr '' (arc ρ).trace := by
-  rw [flaredArc_eq,N37_3.trace_ofRaw,arc_trace]
+  rw [flaredArc_eq,N15_3G1Cut.trace_ofRaw,arc_trace]
   ext z
   constructor
   · rintro ⟨u,rfl⟩

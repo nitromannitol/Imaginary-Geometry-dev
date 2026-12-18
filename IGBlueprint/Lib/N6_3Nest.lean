@@ -1,4 +1,6 @@
-import IGBlueprint.Lib.N6_3Open
+import IGBlueprint.Lib.N6_3Cut
+import IGBlueprint.Lib.N15_3G1Cut
+import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.N17_2Far
 import IGBlueprint.Lib.N26_2
 
@@ -169,7 +171,7 @@ theorem arc_finish (ρ : ℝ) : (arc ρ).finish = realPt ρ := by
   rw [arcF_one]
 
 theorem arc_trace (ρ : ℝ) : (arc ρ).trace = range (arcRaw ρ) := by
-  rw [arc_eq]; exact N37_3.trace_ofRaw _
+  rw [arc_eq]; exact N15_3G1Cut.trace_ofRaw _
 
 theorem mem_arc_trace {ρ : ℝ} {x : Sph} (hx : x ∈ (arc ρ).trace) :
     ∃ s ∈ I, x = pt (arcF ρ s) := by
