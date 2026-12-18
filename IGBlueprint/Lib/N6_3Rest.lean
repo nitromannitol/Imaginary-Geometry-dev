@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N6_3Arg
-import IGBlueprint.Lib.N6_3Inv
+import IGBlueprint.Lib.N6_3UnzipPoint
 import IGBlueprint.Lib.N6_3Zip
 import IGBlueprint.Lib.N37_3MC
 import IGBlueprint.Lib.N61_1U
@@ -38,9 +38,6 @@ open QuantumZipper (fwdMap fwdHull fwdMapInv Hbar)
 local notation "HH" => QuantumZipper.H
 
 variable {W : ℝ → ℝ} {T : ℝ}
-
-/-- The boundary extension of the unzipping map. -/
-abbrev ext (W : ℝ → ℝ) (T : ℝ) : ℂ → ℂ := extendFrom HH (fwdMapInv W T)
 
 /-- The conjugated unzipping chart. -/
 abbrev psi (W : ℝ → ℝ) (T : ℝ) : SphereMap := N6_3.conjX (N6_3Inv.uzChart W T)
@@ -112,11 +109,6 @@ theorem fwdMap_ext {M : ℝ} (hM : ∀ s ∈ Icc (0 : ℝ) T, |W s| ≤ M) {u : 
 end Core
 
 /-! ### The conjugated chart on the sphere -/
-
-theorem uz_pt {u : ℂ} (hu : u ∈ Hbar) : N6_3Inv.uzChart W T (pt u) = pt (ext W T u) := by
-  have hf : N6_3Inv.foldI u = u := Complex.ext rfl (abs_of_nonneg hu)
-  show pt (extendFrom HH (fwdMapInv W T) (N6_3Inv.foldI u)) = _
-  rw [hf]
 
 theorem uz_pole : N6_3Inv.uzChart W T pole = pole := rfl
 
