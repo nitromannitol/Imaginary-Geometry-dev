@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N1_3Bare
 import IGBlueprint.Lib.N1_1Marked
 import IGBlueprint.Lib.N1_2Tail
 import IGBlueprint.Chordal
@@ -117,6 +118,14 @@ theorem n1_3 (s : Side) :
     (let G := fun _ : ℝ => chordal 2 .bare
      MarkedFamily s G ∧ OneForceConclusion s G 2 0 ∧
        TargetFamily geodesic ∧ TargetConclusion geodesic 0) := by
-  sorry
+  refine ⟨fun μ h => ⟨?_,Lib.N1_3.target_conclusion h.1 h.2⟩,?_,?_,
+    Lib.N1_3.oneBody_bare s (by norm_num),Lib.N1_3.targetFamily_geodesic,
+    Lib.N1_3.targetConclusion_geodesic⟩
+  · exact Lib.N1_3.firstAtEnd_restart h.2.2.1 h.2.2.2
+  · intro F h x hx
+    exact Lib.N1_3.firstAtEnd_marked s (F x) (h x hx).2.2.1 (h x hx).2.2.2
+  · intro x hx
+    simp only [Lib.N1_3.inChart_toRight_bare (show (0 : ℝ) < 2 by norm_num) s]
+    exact ⟨fun _ ha => Lib.N1_3.inChart_dil_bare (by norm_num) ha, Lib.N1_3.bare_mark hx⟩
 
 end IGBlueprint
