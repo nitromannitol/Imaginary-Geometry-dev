@@ -58,7 +58,7 @@ theorem continued_lift_limit {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {
     rw [he]
     rfl
   rw [hreal] at hmiss hF'
-  have hlog := (Supp8.BHMean.tendsto_im_logDerivFwd_of_notMem_closure hW' h0' t.coe_nonneg hmiss).comp hF' 
+  have hlog := (Supp8.BHMean.tendsto_im_logDerivFwd_of_notMem_closure hW' h0' t.coe_nonneg hmiss).comp hF'
   have hlog' : Tendsto (fun z => N37_3.logTerm W t (postForward A a t (P z))) L (𝓝 0) := by
     refine hlog.congr' ?_
     filter_upwards [hLive] with z hz
