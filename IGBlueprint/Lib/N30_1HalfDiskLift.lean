@@ -86,6 +86,35 @@ theorem tendsto_lift_of_retained_side {X : Type*} {l : Filter X} {w : X → ℂ}
 /-- Matching inverse limits on the closure of the visit times give
 a continuous extended lift with the same projected traversal.
 Injectivity of the traversal is preserved. -/
+theorem exists_lift_on_subset_closure {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    [T2Space Y] [RegularSpace Y] [TopologicalSpace Z] [T2Space Z]
+    {K : Set Y} {T B : Set X} {v : X → Y} {f : Y → Z} {w : X → Z}
+    (hB : B ⊆ closure T) (hK : IsClosed K) (hv : MapsTo v T K) (hvc : ContinuousOn v T) (hf : ContinuousOn f K)
+    (hw : ContinuousOn w (closure T)) (hEq : EqOn (f ∘ v) w T)
+    (hlim : ∀ t ∈ B, ∃ y, Tendsto v (𝓝[T] t) (𝓝 y))
+    (hwi : InjOn w B) :
+    ∃ u : X → Y, ContinuousOn u B ∧ MapsTo u B K ∧
+      EqOn (f ∘ u) w B ∧ InjOn u B ∧ EqOn u v T := by
+  let u := extendFrom T v
+  have hu : ContinuousOn u B := continuousOn_extendFrom hB hlim
+  have hlim' (t : X) (ht : t ∈ B) : Tendsto v (𝓝[T] t) (𝓝 (u t)) :=
+    tendsto_extendFrom (hlim t ht)
+  have huK (t : X) (ht : t ∈ B) : u t ∈ K := by
+    have : NeBot (𝓝[T] t) := mem_closure_iff_nhdsWithin_neBot.1 (hB ht)
+    exact hK.mem_of_tendsto (hlim' t ht) (mem_of_superset self_mem_nhdsWithin hv)
+  have he (t : X) (ht : t ∈ B) : f (u t) = w t := by
+    have : NeBot (𝓝[T] t) := mem_closure_iff_nhdsWithin_neBot.1 (hB ht)
+    have hvt : Tendsto v (𝓝[T] t) (𝓝[K] (u t)) := by
+      rw [nhdsWithin]
+      exact le_inf (hlim' t ht) (le_principal_iff.2 (mem_map.2 (mem_of_superset self_mem_nhdsWithin hv)))
+    have h1 := (hf (u t) (huK t ht)).tendsto.comp hvt
+    have h2 := ((hw t (hB ht)).mono subset_closure).tendsto
+    exact tendsto_nhds_unique (h1.congr' (mem_of_superset self_mem_nhdsWithin hEq)) h2
+  exact ⟨u,hu,huK,he,fun t ht t' ht' h => hwi ht ht' ((he t ht).symm.trans ((congrArg f h).trans (he t' ht'))),extendFrom_extends hvc⟩
+
+/-- Matching inverse limits on the closure of the visit times give
+a continuous extended lift with the same projected traversal.
+Injectivity of the traversal is preserved. -/
 theorem exists_closed_lift {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [T2Space Y] [RegularSpace Y] [TopologicalSpace Z] [T2Space Z]
     {K : Set Y} {T : Set X} {v : X → Y} {f : Y → Z} {w : X → Z}
@@ -95,22 +124,7 @@ theorem exists_closed_lift {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpac
     (hwi : InjOn w (closure T)) :
     ∃ u : X → Y, ContinuousOn u (closure T) ∧ MapsTo u (closure T) K ∧
       EqOn (f ∘ u) w (closure T) ∧ InjOn u (closure T) ∧ EqOn u v T := by
-  let u := extendFrom T v
-  have hu : ContinuousOn u (closure T) := continuousOn_extendFrom subset_rfl hlim
-  have hlim' (t : X) (ht : t ∈ closure T) : Tendsto v (𝓝[T] t) (𝓝 (u t)) :=
-    tendsto_extendFrom (hlim t ht)
-  have huK (t : X) (ht : t ∈ closure T) : u t ∈ K := by
-    have : NeBot (𝓝[T] t) := mem_closure_iff_nhdsWithin_neBot.1 ht
-    exact hK.mem_of_tendsto (hlim' t ht) (mem_of_superset self_mem_nhdsWithin hv)
-  have he (t : X) (ht : t ∈ closure T) : f (u t) = w t := by
-    have : NeBot (𝓝[T] t) := mem_closure_iff_nhdsWithin_neBot.1 ht
-    have hvt : Tendsto v (𝓝[T] t) (𝓝[K] (u t)) := by
-      rw [nhdsWithin]
-      exact le_inf (hlim' t ht) (le_principal_iff.2 (mem_map.2 (mem_of_superset self_mem_nhdsWithin hv)))
-    have h1 := (hf (u t) (huK t ht)).tendsto.comp hvt
-    have h2 := ((hw t ht).mono subset_closure).tendsto
-    exact tendsto_nhds_unique (h1.congr' (mem_of_superset self_mem_nhdsWithin hEq)) h2
-  exact ⟨u,hu,huK,he,fun t ht t' ht' h => hwi ht ht' ((he t ht).symm.trans ((congrArg f h).trans (he t' ht'))),extendFrom_extends hvc⟩
+  exact exists_lift_on_subset_closure subset_rfl hK hv hvc hf hw hEq hlim hwi
 
 /-- The inverse of a chart extends to a continuous injective map on
 the closure of an entire retained physical half-disk. Each projected
