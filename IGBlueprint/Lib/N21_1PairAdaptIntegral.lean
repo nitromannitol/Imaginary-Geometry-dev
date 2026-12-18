@@ -10,12 +10,15 @@ namespace IGBlueprint.Lib.N21_1Pair
 
 /-- Integration of a continuous adapted drift up to a deterministic time is
 measurable in the same filtration. -/
-theorem measurable_adapted_integral {Ω : Type} [mΩ : MeasurableSpace Ω]
-    {F : Filtration ℝ≥0 mΩ} {Y : ℝ≥0 → Ω → ℝ}
+theorem measurable_adapted_integral_normed {Ω A E : Type*}
+    [TopologicalSpace A] [MeasurableSpace A] [BorelSpace A]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] [mΩ : MeasurableSpace Ω]
+    {F : Filtration ℝ≥0 mΩ} {Y : ℝ≥0 → Ω → A}
     (hm : ∀ u, Measurable[F u] (Y u)) (hc : ∀ ω, Continuous (Y · ω))
-    {G : ℝ → ℝ} (hG : Continuous G) (t : ℝ≥0) :
+    {G : A → E} (hG : Continuous G) (t : ℝ≥0) :
     Measurable[F t] (fun ω => ∫ u in (0 : ℝ)..t, G (Y u.toNNReal ω)) := by
-  let D (u : ℝ) (ω : Ω) := G (Y (min u.toNNReal t) ω)
+  let D (u : ℝ) (ω : Ω) : E := G (Y (min u.toNNReal t) ω)
   have hd (u : ℝ) : Measurable[F t] (D u) :=
     hG.measurable.comp ((hm _).mono (F.mono (min_le_right _ _)) le_rfl)
   letI : MeasurableSpace Ω := F t
@@ -34,11 +37,22 @@ theorem measurable_adapted_integral {Ω : Type} [mΩ : MeasurableSpace Ω]
   rw [he]
   exact hi.measurable
 
-theorem continuous_adapted_integral {Ω : Type} {Y : ℝ≥0 → Ω → ℝ}
-    (hc : ∀ ω, Continuous (Y · ω)) {G : ℝ → ℝ} (hG : Continuous G) (ω : Ω) :
+theorem continuous_adapted_integral_normed {Ω A E : Type*} [TopologicalSpace A]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {Y : ℝ≥0 → Ω → A}
+    (hc : ∀ ω, Continuous (Y · ω)) {G : A → E} (hG : Continuous G) (ω : Ω) :
     Continuous (fun t : ℝ≥0 => ∫ u in (0 : ℝ)..t, G (Y u.toNNReal ω)) := by
   have hd : Continuous (fun u : ℝ => G (Y u.toNNReal ω)) :=
     hG.comp ((hc ω).comp continuous_real_toNNReal)
   exact (intervalIntegral.continuous_primitive (fun a b => hd.intervalIntegrable a b) 0).comp NNReal.continuous_coe
+
+theorem measurable_adapted_integral {Ω : Type} [mΩ : MeasurableSpace Ω]
+    {F : Filtration ℝ≥0 mΩ} {Y : ℝ≥0 → Ω → ℝ}
+    (hm : ∀ u, Measurable[F u] (Y u)) (hc : ∀ ω, Continuous (Y · ω))
+    {G : ℝ → ℝ} (hG : Continuous G) (t : ℝ≥0) :
+    Measurable[F t] (fun ω => ∫ u in (0 : ℝ)..t, G (Y u.toNNReal ω)) := measurable_adapted_integral_normed hm hc hG t
+
+theorem continuous_adapted_integral {Ω : Type} {Y : ℝ≥0 → Ω → ℝ}
+    (hc : ∀ ω, Continuous (Y · ω)) {G : ℝ → ℝ} (hG : Continuous G) (ω : Ω) :
+    Continuous (fun t : ℝ≥0 => ∫ u in (0 : ℝ)..t, G (Y u.toNNReal ω)) := continuous_adapted_integral_normed hc hG ω
 
 end IGBlueprint.Lib.N21_1Pair
