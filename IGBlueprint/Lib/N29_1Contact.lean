@@ -9,7 +9,7 @@ namespace IGBlueprint.Lib.N29_1
 
 open IGBlueprint
 
-private theorem sides_near_contact {a b : Passage} {s t : ℝ} {φ : ℂ → ℂ}
+theorem sides_near_contact {a b : Passage} {s t : ℝ} {φ : ℂ → ℂ}
     (ha : ProperLine a.pos) (hb : Continuous b.pos) (hst : a.pos s = b.pos t)
     (hφ : StraightChart a.pos s φ) :
     ∃ S T, SidePair a.pos S T ∧
