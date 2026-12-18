@@ -73,6 +73,32 @@ theorem ae_harmonicAvoid_recip {F : CutRecord × ℂ → Sph} (hF : Measurable F
   rw [← N20_1R.REC q ρ μ (a.w s) (a.v s) hρ hx] at h1
   exact ae_of_ae_map N20_1R.measurable_W.aemeasurable h1
 
+/-- A Borel conditional property may be checked on almost every
+actual observed sample, without requiring measurability of the given
+kernel at exceptional records. -/
+theorem ae_of_given_on_samples {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
+    {R : Ω → X} {Yobs : Ω → Y} {K : X → Measure Y} (hG : Given P R Yobs K)
+    {E : Set (X × Y)} (hE : MeasurableSet E)
+    (h : ∀ᵐ a ∂P, ∀ᵐ r ∂K (R a), (R a,r) ∈ E) :
+    ∀ᵐ a ∂P, (R a,Yobs a) ∈ E := by
+  obtain ⟨κ,hκ,hκK,hlaw⟩ := N1_1.map_pair_eq_compProd hG
+  have hsec : ∀ᵐ a ∂P, (κ (R a)) ((fun r => (R a,r)) ⁻¹' Eᶜ) = 0 := by
+    have hκrec := ae_of_ae_map hG.1 hκK
+    filter_upwards [hκrec,h] with a ha he
+    rw [ha]
+    apply measure_eq_zero_iff_ae_notMem.2
+    exact he.mono fun r hr hh => hh hr
+  have hm : MeasurableSet {b : X | (κ b) ((fun r => (b,r)) ⁻¹' Eᶜ) = 0} :=
+    measurableSet_eq_fun (Kernel.measurable_kernel_prodMk_left hE.compl) measurable_const
+  have hmap := (ae_map_iff hG.1 hm).2 hsec
+  have hKae : ∀ᵐ b ∂P.map R, ∀ᵐ r ∂K b, (b,r) ∈ E := by
+    filter_upwards [hmap,hκK] with b hb he
+    rw [← he]
+    have hh := measure_eq_zero_iff_ae_notMem.1 hb
+    exact hh.mono fun r hr => not_not.1 hr
+  exact N1_1.ae_of_given hG hE hKae
+
 /-- The whole-plane conditional restart law transfers the angular
 avoidance to the actual inward path at a deterministic capacity.
 The argument uses a measurable kernel version only on the law of the
@@ -90,28 +116,15 @@ theorem ae_plane_harmonicAvoid {q ρ μ : ℝ} (hq : flowing q) (hρ : -2 < ρ)
   let R : PlaneRay → CutRecord := fun a => a.record ρ s
   let K : CutRecord → Measure Radial := fun b => radial q (-μ) b.2.2
   have hG : Given P R (fun a => a.inward s) K := (hP.2.2 s).2.2
-  obtain ⟨κ,hκ,hκK,hlaw⟩ := N1_1.map_pair_eq_compProd hG
-  have hsec : ∀ᵐ a ∂P, (κ (R a)) ((fun r => (R a,r)) ⁻¹' Eᶜ) = 0 := by
-    have hκrec := ae_of_ae_map hG.1 hκK
-    filter_upwards [hκrec,hP.2.1,hn] with a ha hg hna
-    rw [ha]
+  have hcond : ∀ᵐ a ∂P, ∀ᵐ r ∂K (R a), (R a,r) ∈ E := by
+    filter_upwards [hP.2.1,hn] with a hg hna
     have hX := ((hg.1 s).2.2.2 s le_rfl).1
     have hx : a.v s+2*π-a.w s ∈ Icc 0 (2*π) := by
       unfold PlaneRay.v
       unfold fullTurn at hX
       constructor <;> linarith [hX.1,hX.2]
-    apply measure_eq_zero_iff_ae_notMem.2
-    filter_upwards [ae_harmonicAvoid_recip hF hg.1 (hread a hg.1 ρ) (hna s) hq hρ hx] with r hr
-    exact fun hh => hh hr
-  have hm : MeasurableSet {b : CutRecord | (κ b) ((fun r => (b,r)) ⁻¹' Eᶜ) = 0} :=
-    measurableSet_eq_fun (Kernel.measurable_kernel_prodMk_left hE.compl) measurable_const
-  have hmap := (ae_map_iff hG.1 hm).2 hsec
-  have hKae : ∀ᵐ b ∂P.map R, ∀ᵐ r ∂K b, (b,r) ∈ E := by
-    filter_upwards [hmap,hκK] with b hb he
-    rw [← he]
-    have hh := measure_eq_zero_iff_ae_notMem.1 hb
-    exact hh.mono fun r hr => not_not.1 hr
-  have hactual := N1_1.ae_of_given hG hE hKae
+    exact ae_harmonicAvoid_recip hF hg.1 (hread a hg.1 ρ) (hna s) hq hρ hx
+  have hactual := ae_of_given_on_samples hG hE hcond
   filter_upwards [hactual,hP.2.1] with a ha hg
   obtain ⟨hc,hv,hl⟩ := N29_1.inward_good_at hg.1 s
   have hA : (a.record ρ s,(a.inward s).W) ∈ harmonicAvoid F := ha
