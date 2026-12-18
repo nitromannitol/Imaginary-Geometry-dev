@@ -65,18 +65,21 @@ theorem exists_trace_chart (s : ℝ) :
     exact (connectedComponentIn_subset _ _ hzdom) (mem_image_of_mem pt (mem_insert _ _))
   rw [SectorSeparation.pt_value_of_ne hn,invert_invert]
 
-/-- Radial limits extend the joint readout to the closed disk. -/
-theorem exists_closed_trace_chart (s : ℝ) :
-    ∃ F : (ℝ → ℂ) × ℂ → Sph, Measurable F ∧
-      ∀ (e : PlaneRay), e.generated → ∀ η : ℝ → ℂ, EqOn η e.η (Iic s) →
-        ∀ z ∈ closure D, F (η,z) = e.inv s (pt z) := by
-  obtain ⟨G,hG,hGread⟩ := exists_trace_chart s
-  let Gseq (n : ℕ) (H : (ℝ → ℂ) × ℂ) := G (H.1,(N20_1T.rho n : ℂ)*H.2)
+/-- Radial limits extend a joint Borel readout from the open disk to
+the closed disk wherever an actual continuous sphere-valued extension
+is available. -/
+theorem exists_closed_disk_read {X : Type} [MeasurableSpace X]
+    {G : X × ℂ → Sph} (hG : Measurable G) :
+    ∃ F : X × ℂ → Sph, Measurable F ∧
+      ∀ (x : X) (f : SphereMap), ContinuousOn f (closure disc) →
+        (∀ z ∈ D, G (x,z) = f (pt z)) →
+        ∀ z ∈ closure D, F (x,z) = f (pt z) := by
+  let Gseq (n : ℕ) (H : X × ℂ) := G (H.1,(N20_1T.rho n : ℂ)*H.2)
   have hGseq (n : ℕ) : Measurable (Gseq n) :=
     hG.comp (measurable_fst.prodMk (measurable_const.mul measurable_snd))
-  let F (H : (ℝ → ℂ) × ℂ) := limUnder atTop (fun n => Gseq n H)
+  let F (H : X × ℂ) := limUnder atTop (fun n => Gseq n H)
   have hm : Measurable F := (StronglyMeasurable.limUnder fun n => (hGseq n).stronglyMeasurable).measurable
-  refine ⟨F,hm,fun e hg η hη z hz => ?_⟩
+  refine ⟨F,hm,fun x f hf hread z hz => ?_⟩
   have hzn : ‖z‖ ≤ 1 := by rwa [D,closure_ball _ one_ne_zero,mem_closedBall_zero_iff] at hz
   have hseq (n : ℕ) : (N20_1T.rho n : ℂ)*z ∈ D := by
     apply mem_ball_zero_iff.2
@@ -87,13 +90,23 @@ theorem exists_closed_trace_chart (s : ℝ) :
     refine ⟨?_,Eventually.of_forall fun n => subset_closure (hseq n)⟩
     have h := ((Complex.continuous_ofReal.tendsto 1).comp N20_1T.tendsto_rho).mul_const z
     simpa using h
-  have hcont : ContinuousOn (e.inv s ∘ pt) (closure D) :=
-    ((N24_5Ray.atTip_of_generated hg s).1.1.2).comp OnePoint.continuous_coe.continuousOn
+  have hcont : ContinuousOn (f ∘ pt) (closure D) :=
+    hf.comp OnePoint.continuous_coe.continuousOn
       (fun a ha => image_closure_subset_closure_image OnePoint.continuous_coe ⟨a,ha,rfl⟩)
   have hj := (hcont z hz).tendsto.comp hlim
-  have hF : Tendsto (fun n : ℕ => G (η,(N20_1T.rho n : ℂ)*z)) atTop (𝓝 (e.inv s (pt z))) :=
-    hj.congr fun n => (hGread e hg η hη _ (hseq n)).symm
+  have hF : Tendsto (fun n : ℕ => G (x,(N20_1T.rho n : ℂ)*z)) atTop (𝓝 (f (pt z))) :=
+    hj.congr fun n => (hread _ (hseq n)).symm
   exact hF.limUnder_eq
+
+/-- The actual reciprocal chart is Borel on the closed disk. -/
+theorem exists_closed_trace_chart (s : ℝ) :
+    ∃ F : (ℝ → ℂ) × ℂ → Sph, Measurable F ∧
+      ∀ (e : PlaneRay), e.generated → ∀ η : ℝ → ℂ, EqOn η e.η (Iic s) →
+        ∀ z ∈ closure D, F (η,z) = e.inv s (pt z) := by
+  obtain ⟨G,hG,hGread⟩ := exists_trace_chart s
+  obtain ⟨F,hF,hread⟩ := exists_closed_disk_read hG
+  exact ⟨F,hF,fun e hg η hη =>
+    hread η (e.inv s) (N24_5Ray.atTip_of_generated hg s).1.1.2 (hGread e hg η hη)⟩
 
 /-- The reciprocal inverse chart on the closed disk has a joint Borel
 readout from the literal restart record. -/
