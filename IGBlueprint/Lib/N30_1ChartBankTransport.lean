@@ -17,22 +17,20 @@ namespace IGBlueprint.Lib.N30_1ChartBankTransport
 /-- A lifted simple bank and its incident side transport through a
 local closed-domain extension of the old chart. The physical
 parametrization identifies the actual recorded subarc. -/
-theorem oneSidedAccess_of_lifted_bank {c : Curve} {u w : ℝ → ℂ}
+theorem exists_transported_bank {u w : ℝ → ℂ}
     {O B' B P : Set ℂ} {f g v : ℂ → ℂ} {x y : ℂ}
     (hB'O : B' ⊆ O) (hBmap : MapsTo f B' B)
     (huO : arc u ⊆ closure O) (hw : EqOn (f ∘ u) w (Icc 0 1))
-    (hwc : ContinuousOn w (Icc 0 1)) (hwi : InjOn w (Icc 0 1))
-    (hrecord : ∀ s t, 0 ≤ s → s < t → t ≤ 1 →
-      (c.part s t).Simple ∧ pt ⁻¹' (c.part s t).openTrace = arcInt (N30_1Disk.sub w s t))
     {W : ℂ ≃ₜ ℂ} {r : ℝ} (hr : 0 < r)
     (hW : EqOn W f (ball y r ∩ closure O)) (hW0 : W y = v x)
     (E : ℂ ≃ₜ ℂ) (hE0 : E 0 = y)
     (hEbank : E '' (Complex.ofReal '' Ioo (-1) 1) ⊆ arcInt u)
     (hEside : E '' (H ∩ D) ⊆ B')
     (hg : Tendsto g (𝓝[P] x) (𝓝 y)) (hEq : EqOn (f ∘ g) v P)
-    (hEapp : ∀ᶠ z in 𝓝[P] x, g z ∈ E '' (H ∩ D))
-    (hvc : ContinuousWithinAt v P x) :
-    oneSidedAccess c B P v x := by
+    (hEapp : ∀ᶠ z in 𝓝[P] x, g z ∈ E '' (H ∩ D)) :
+    ∃ G : ℂ ≃ₜ ℂ, G 0 = v x ∧
+      MapsTo (G ∘ Complex.ofReal) (Icc (-1) 1) (arcInt w) ∧
+      G '' (H ∩ D) ⊆ B ∧ ∀ᶠ z in 𝓝[P] x, v z ∈ G '' (H ∩ D) := by
   have heBall : (0 : ℂ) ∈ E ⁻¹' ball y r := by
     change E 0 ∈ ball y r
     rw [hE0]
@@ -90,7 +88,31 @@ theorem oneSidedAccess_of_lifted_bank {c : Curve} {u w : ℝ → ℂ}
     refine ⟨E q,mem_image_of_mem E ⟨hq.1,hqa⟩,?_⟩
     rw [hW ⟨hρE (ball_subset_ball haρ hqa),subset_closure (hB'O hqB)⟩,he]
     exact hEq hzP
+  exact ⟨Z,hZ0,hZdiam,hZside,happ⟩
+
+
+/-- A lifted simple bank and its incident side transport through a
+local closed-domain extension of the old chart. The physical
+parametrization identifies the actual recorded subarc. -/
+theorem oneSidedAccess_of_lifted_bank {c : Curve} {u w : ℝ → ℂ}
+    {O B' B P : Set ℂ} {f g v : ℂ → ℂ} {x y : ℂ}
+    (hB'O : B' ⊆ O) (hBmap : MapsTo f B' B)
+    (huO : arc u ⊆ closure O) (hw : EqOn (f ∘ u) w (Icc 0 1))
+    (hwc : ContinuousOn w (Icc 0 1)) (hwi : InjOn w (Icc 0 1))
+    (hrecord : ∀ s t, 0 ≤ s → s < t → t ≤ 1 →
+      (c.part s t).Simple ∧ pt ⁻¹' (c.part s t).openTrace = arcInt (N30_1Disk.sub w s t))
+    {W : ℂ ≃ₜ ℂ} {r : ℝ} (hr : 0 < r)
+    (hW : EqOn W f (ball y r ∩ closure O)) (hW0 : W y = v x)
+    (E : ℂ ≃ₜ ℂ) (hE0 : E 0 = y)
+    (hEbank : E '' (Complex.ofReal '' Ioo (-1) 1) ⊆ arcInt u)
+    (hEside : E '' (H ∩ D) ⊆ B')
+    (hg : Tendsto g (𝓝[P] x) (𝓝 y)) (hEq : EqOn (f ∘ g) v P)
+    (hEapp : ∀ᶠ z in 𝓝[P] x, g z ∈ E '' (H ∩ D))
+    (hvc : ContinuousWithinAt v P x) :
+    oneSidedAccess c B P v x := by
+  obtain ⟨G,hG0,hGd,hGs,hGapp⟩ := exists_transported_bank hB'O hBmap huO hw hr hW hW0
+    E hE0 hEbank hEside hg hEq hEapp
   exact N30_1ShrinkAccess.oneSidedAccess_of_restricted_bank hwc hwi one_pos le_rfl
-    hZ0 hZdiam hZside hvc happ hrecord
+    hG0 hGd hGs hvc hGapp hrecord
 
 end IGBlueprint.Lib.N30_1ChartBankTransport
