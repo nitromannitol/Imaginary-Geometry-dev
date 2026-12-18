@@ -11,7 +11,7 @@ namespace IGBlueprint.Lib.N29_1
 
 open IGBlueprint
 
-private theorem connected_turn_constant {X : Type} [TopologicalSpace X] {U : Set X}
+theorem connected_turn_constant {X : Type} [TopologicalSpace X] {U : Set X}
     (hU : IsPreconnected U) {d : X → ℝ} (hd : ContinuousOn d U)
     (hint : ∀ x ∈ U, ∃ j : ℤ, d x = j * fullTurn) {x y : X} (hx : x ∈ U) (hy : y ∈ U) :
     d x = d y := by
@@ -129,7 +129,7 @@ theorem localArc_of_logSecants {a : Passage} (hI : a.I = univ) (ha : ProperLine 
   exact ⟨1, zero_lt_one, hsub, ha.cont.continuousOn, ha.inj.injOn,
     h.1.mono hsec, fun p hp => h.2 p (hsec hp)⟩
 
-private theorem exp_slope_pos : ∃ ε > (0 : ℝ), ∀ z : ℂ, ‖z‖ < ε → z ≠ 0 →
+theorem exp_slope_pos : ∃ ε > (0 : ℝ), ∀ z : ℂ, ‖z‖ < ε → z ≠ 0 →
     0 < ((Complex.exp z - 1) / z).re := by
   let Q := Function.update (fun z : ℂ => (Complex.exp z - Complex.exp 0) / (z - 0)) 0
     (Complex.exp 0)
@@ -142,7 +142,7 @@ private theorem exp_slope_pos : ∃ ε > (0 : ℝ), ∀ z : ℂ, ‖z‖ < ε �
   have h := hball (show dist z 0 < ε by simpa using hz)
   simpa [Q, Function.update_of_ne hz0] using h
 
-private theorem argOf_product {x y : ℝ} {z w : ℂ} (hz : ArgOf x z) (hw : ArgOf y w) :
+theorem argOf_product {x y : ℝ} {z w : ℂ} (hz : ArgOf x z) (hw : ArgOf y w) :
     ArgOf (x + y) (z * w) := by
   refine ⟨mul_ne_zero hz.1 hw.1, ?_⟩
   rw [norm_mul, Complex.ofReal_mul, N21_2.cis_add, ← mul_mul_mul_comm, ← hz.2, ← hw.2]
