@@ -41,23 +41,25 @@ theorem closedValue_eq_half_extension {F G : ℂ → ℂ} {x r : ℝ}
 
 /-- A continuous half-plane inverse is continuous up to any real interval
 covered by closed-half-ball extensions. -/
-theorem continuousOn_physical_closed {F : ℂ → ℂ} (hF : ContinuousOn F QuantumZipper.H)
-    {l r : ℝ} (hext : ∀ x ∈ Ioo l r, ∃ δ > 0, ∃ G : ℂ → ℂ,
+theorem continuousOn_partial_closed {F : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
+    (hUH : U ⊆ QuantumZipper.H) (hF : ContinuousOn F U)
+    {J : Set ℝ} (hext : ∀ x ∈ J, ∃ δ > 0, ∃ G : ℂ → ℂ,
       ContinuousOn G (ball (x : ℂ) δ ∩ Hbar) ∧ EqOn G F (ball (x : ℂ) δ ∩ QuantumZipper.H)) :
-    ContinuousOn (closedValue F) (QuantumZipper.H ∪ Complex.ofReal '' Ioo l r) := by
-  let D := QuantumZipper.H ∪ Complex.ofReal '' Ioo l r
+    ContinuousOn (closedValue F) (U ∪ Complex.ofReal '' J) := by
+  let D := U ∪ Complex.ofReal '' J
   have hD : D ⊆ Hbar := by
     rintro z (hz | ⟨y,hy,rfl⟩)
-    · exact le_of_lt (show 0 < z.im from hz)
+    · exact le_of_lt (show 0 < z.im from hUH hz)
     · simp [Hbar]
   intro z hz
   change ContinuousWithinAt (closedValue F) D z
-  by_cases hzH : z ∈ QuantumZipper.H
-  · rw [ContinuousWithinAt,closedValue,if_pos hzH]
-    refine ((hF.continuousAt (QuantumZipper.isOpen_H.mem_nhds hzH)).tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
+  by_cases hzU : z ∈ U
+  · have hzH := hUH hzU
+    rw [ContinuousWithinAt,closedValue,if_pos hzH]
+    refine ((hF.continuousAt (hU.mem_nhds hzU)).tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
     filter_upwards [nhdsWithin_le_nhds (QuantumZipper.isOpen_H.mem_nhds hzH)] with u hu
     exact (if_pos hu).symm
-  · obtain ⟨y,hy,rfl⟩ := (show z ∈ D from hz).resolve_left hzH
+  · obtain ⟨y,hy,rfl⟩ := (show z ∈ D from hz).resolve_left hzU
     obtain ⟨δ,hδ,G,hGc,hGe⟩ := hext y hy
     have hEq := closedValue_eq_half_extension hGc hGe ⟨mem_ball_self hδ,by simp [Hbar]⟩
     have hwithin : ∀ᶠ u in 𝓝[D] (y : ℂ), u ∈ ball (y : ℂ) δ ∩ Hbar := by
@@ -67,6 +69,13 @@ theorem continuousOn_physical_closed {F : ℂ → ℂ} (hF : ContinuousOn F Quan
     refine ((hGc _ ⟨mem_ball_self hδ,by simp [Hbar]⟩).tendsto.mono_left
       (le_inf nhdsWithin_le_nhds (le_principal_iff.2 hwithin))).congr' ?_
     exact hwithin.mono fun u hu => (closedValue_eq_half_extension hGc hGe hu).symm
+
+/-- Specialization to the entire upper half-plane and one real interval. -/
+theorem continuousOn_physical_closed {F : ℂ → ℂ} (hF : ContinuousOn F QuantumZipper.H)
+    {l r : ℝ} (hext : ∀ x ∈ Ioo l r, ∃ δ > 0, ∃ G : ℂ → ℂ,
+      ContinuousOn G (ball (x : ℂ) δ ∩ Hbar) ∧ EqOn G F (ball (x : ℂ) δ ∩ QuantumZipper.H)) :
+    ContinuousOn (closedValue F) (QuantumZipper.H ∪ Complex.ofReal '' Ioo l r) :=
+  continuousOn_partial_closed QuantumZipper.isOpen_H subset_rfl hF hext
 
 /-- The common physical map is continuous on a compact receiving cap and
 takes values in the original physical closed cap. -/
