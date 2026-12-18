@@ -17,7 +17,7 @@ def criticalGapDrift (q μ : ℝ) (a : CircleWord) (R : Radial) (j : a.Idx) (t :
   -q*μ+∑ i : a.Idx,(a.ρ i/2)*cutSpreadRate a R i j t
 
 theorem criticalGapDrift_integrable {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hR : R.frozen a)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hR : R.frozen a)
     {t : ℝ≥0} (ht : t ≤ T) (j : a.Idx) :
     IntervalIntegrable (fun r : ℝ => criticalGapDrift q μ a R j r.toNNReal) volume 0 t := by
   have hi : IntervalIntegrable (fun r : ℝ => ∑ i : a.Idx,(a.ρ i/2)*cutSpreadRate a R i j r.toNNReal) volume 0 t := by
@@ -26,7 +26,7 @@ theorem criticalGapDrift_integrable {q μ : ℝ} {a : CircleWord} {B : Angle} {z
   exact intervalIntegrable_const.add hi
 
 theorem criticalGapDrift_equation {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hR : R.frozen a)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hR : R.frozen a)
     (hB : B 0=0) (hρ : a.total = -2) (t : ℝ≥0) (ht : t ≤ T) (j : a.Idx) :
     R.gap a j t=R.gap a j 0-Real.sqrt q*(B t-B 0)+
       ∫ r in (0:ℝ)..t, criticalGapDrift q μ a R j r.toNNReal := by
@@ -74,7 +74,7 @@ theorem criticalGapDrift_equation {q μ : ℝ} {a : CircleWord} {B : Angle} {z :
   ring
 
 theorem rawPrefix_spreadRate_integral_le {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hR : R.frozen a) (hB : B 0=0)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hR : R.frozen a) (hB : B 0=0)
     {t : ℝ≥0} (ht : t ≤ T) {i j : a.Idx} (hij : i ≤ j) :
     (∫ r in (0:ℝ)..t, cutSpreadRate a R i j r.toNNReal) ≤ 2*π := by
   rw [rawPrefix_spreadRate_primitive h hR hB t ht]
@@ -89,7 +89,7 @@ theorem rawPrefix_spreadRate_integral_le {q μ : ℝ} {a : CircleWord} {B : Angl
 /-- The absolute drift of an outermost critical gap has a uniform
 total-variation bound on a finite live prefix. -/
 theorem criticalGapDrift_abs_le {q μ : ℝ} {a : CircleWord} {B : Angle} {z : RawState a}
-    {R : Radial} {T : ℝ≥0} (h : RawPrefix q μ a B z R T) (hR : R.frozen a)
+    {R : Radial} {T : ℝ≥0} (h : RawThrough q μ a B z R T) (hR : R.frozen a)
     (hB : B 0=0) {t : ℝ≥0} (ht : t ≤ T) {j : a.Idx} (hj : ∀ i : a.Idx,i ≤ j) :
     (∫ r in (0:ℝ)..t, |criticalGapDrift q μ a R j r.toNNReal|)≤
       |q*μ| *t+∑ i : a.Idx,|a.ρ i/2| *(2*π) := by

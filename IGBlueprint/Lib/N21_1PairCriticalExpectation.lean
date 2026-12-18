@@ -42,7 +42,7 @@ theorem critical_outer_reciprocal_expectation {Ω : Type} [mΩ : MeasurableSpace
     (hRf : ∀ ω, (R ω).frozen a) {z : Ω → RawState a}
     {τ : Ω → ℝ≥0} (hτ : IsStoppingTime F (fun ω => (τ ω : WithTop ℝ≥0)))
     {H : ℝ≥0} (hτH : ∀ ω, τ ω≤H)
-    (hR : ∀ᵐ ω ∂P, RawPrefix q μ a (B · ω) (z ω) (R ω) (τ ω))
+    (hR : ∀ᵐ ω ∂P, RawThrough q μ a (B · ω) (z ω) (R ω) (τ ω))
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε≤1) :
     Integrable (fun ω => ∫ r in (0:ℝ)..τ ω, xlogxReg'' ε ((R ω).gap a j r.toNNReal)) P ∧
       (∫ ω, (∫ r in (0:ℝ)..τ ω, xlogxReg'' ε ((R ω).gap a j r.toNNReal)) ∂P) ≤
