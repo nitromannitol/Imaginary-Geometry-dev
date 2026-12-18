@@ -12,7 +12,7 @@ namespace IGBlueprint.Lib.N29_2
 
 open IGBlueprint N21_3
 
-private theorem exp_extQ_eq {e : PlaneRay} {s : ℝ} {w : ℂ}
+theorem exp_extQ_eq {e : PlaneRay} {s : ℝ} {w : ℂ}
     (hf : reciprocalDisk (e.trace s) s (e.inv s)) (hw : w ∈ D) :
     Complex.exp (extQ e s w) = (denQ e s w)⁻¹ := by
   by_cases hz : w = 0
@@ -28,7 +28,7 @@ private theorem exp_extQ_eq {e : PlaneRay} {s : ℝ} {w : ℂ}
     denQ, dslope_of_ne _ hz, slope_def_field, recipChart_zero hf, sub_zero, sub_zero]
   field_simp [hz, hne, hexp]
 
-private theorem exp_extL_eq {e : PlaneRay} {s : ℝ} {w : ℂ}
+theorem exp_extL_eq {e : PlaneRay} {s : ℝ} {w : ℂ}
     (hf : reciprocalDisk (e.trace s) s (e.inv s)) (hw : w ∈ D) :
     Complex.exp (extL e s w) = (denL e s w)⁻¹ := by
   by_cases hz : w = 0
