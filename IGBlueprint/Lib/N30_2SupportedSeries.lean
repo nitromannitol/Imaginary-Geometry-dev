@@ -16,9 +16,9 @@ variable {Ω E F : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
 
 /-- Mean-square convergence with values in the closed support subspace. -/
-theorem hasSum_codRestrict (S : Submodule ℝ F) (hS : IsClosed (S : Set F))
-    (A : E →L[ℝ] F) (hA : ∀ x, A x ∈ S) {v : ℕ → E} (hv : Orthonormal ℝ v)
-    (ξ : ℕ → Lp ℝ 2 μ) (hξ : Orthonormal ℝ ξ) {C : ℝ} (hC : 0 ≤ C)
+theorem hasSum_codRestrict {ι : Type*} (S : Submodule ℝ F) (hS : IsClosed (S : Set F))
+    (A : E →L[ℝ] F) (hA : ∀ x, A x ∈ S) {v : ι → E} (hv : Orthonormal ℝ v)
+    (ξ : ι → Lp ℝ 2 μ) (hξ : Orthonormal ℝ ξ) {C : ℝ} (hC : 0 ≤ C)
     (hHS : ∀ (m : ℕ) (w : Fin m → E), Orthonormal ℝ w → ∑ i, ‖A (w i)‖^2 ≤ C) :
     ∃ Y : Lp S 2 μ, HasSum (fun n => N30_2GaussianSeries.coefficientTerm (ξ n) (A.codRestrict S hA (v n))) Y := by
   have : CompleteSpace S := hS.completeSpace_coe

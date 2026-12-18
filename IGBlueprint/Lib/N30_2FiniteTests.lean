@@ -46,16 +46,21 @@ theorem exists_uniform_sum_bound_of_tests (A : E →L[ℝ] F)
     (fun n x hx => hsmall n x (hz n x hx))
 
 /-- A uniform bound on finite orthonormal-family sums implies actual
-summability on a countable orthonormal sequence. -/
-theorem summable_sq_of_uniform {A : E →L[ℝ] F} {M : ℝ}
+summability on an arbitrary orthonormal family. -/
+theorem summable_sq_of_uniform {ι : Type*} {A : E →L[ℝ] F} {M : ℝ}
     (hM : 0 ≤ M) (h : ∀ (l : ℕ) (v : Fin l → E), Orthonormal ℝ v →
-      ∑ i, ‖A (v i)‖ ^ 2 ≤ M) {v : ℕ → E} (hv : Orthonormal ℝ v) :
+      ∑ i, ‖A (v i)‖ ^ 2 ≤ M) {v : ι → E} (hv : Orthonormal ℝ v) :
     Summable (fun n => ‖A (v n)‖ ^ 2) ∧ ∑' n, ‖A (v n)‖ ^ 2 ≤ M := by
-  have hsum (n : ℕ) : ∑ i ∈ Finset.range n, ‖A (v i)‖ ^ 2 ≤ M := by
-    have hx : Orthonormal ℝ (v ∘ (fun i : Fin n => (i : ℕ))) := hv.comp _ Fin.val_injective
-    rw [← Fin.sum_univ_eq_sum_range]
-    exact h n _ hx
-  have hs : Summable (fun n => ‖A (v n)‖ ^ 2) := summable_of_sum_range_le (fun _ => sq_nonneg _) hsum
-  exact ⟨hs,hs.tsum_le_of_sum_range_le hsum⟩
+  classical
+  have hsum (s : Finset ι) : ∑ i ∈ s, ‖A (v i)‖ ^ 2 ≤ M := by
+    let e := (Fintype.equivFin s).symm
+    have hx : Orthonormal ℝ (v ∘ (fun i : Fin (Fintype.card s) => (e i : ι))) :=
+      hv.comp _ (Subtype.val_injective.comp e.injective)
+    have hb := h (Fintype.card s) _ hx
+    rw [← Finset.sum_attach s (fun i => ‖A (v i)‖ ^ 2)]
+    exact (Fintype.sum_equiv e (fun i => ‖A (v (e i))‖ ^ 2) (fun i => ‖A (v (i : ι))‖ ^ 2)
+      (fun i => rfl)).symm.le.trans hb
+  have hs : Summable (fun n => ‖A (v n)‖ ^ 2) := summable_of_sum_le (fun _ => sq_nonneg _) hsum
+  exact ⟨hs,hs.tsum_le_of_sum_le hsum⟩
 
 end IGBlueprint.Lib.N30_2FiniteTests
