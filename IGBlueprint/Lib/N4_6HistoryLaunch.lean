@@ -26,6 +26,40 @@ open QuantumZipper (Hbar fwdHull)
 
 /-- Normalized inverse and its lift read from a single stopped prefix, with
 a prescribed countable pole parameter. -/
+theorem exists_history_normalization_with_lift {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
+    (hA : A.good C v s) {V : Set ℂ} (hV : IsOpen V) (hVsc : IsSimplyConnected V)
+    (hsub : V ⊆ points C.inside) (hproper : V ≠ univ) (probe : ℂ) (q : ℚ) (nL nR : ℕ) :
+    let Ω := DrivingHist nL nR
+    ∃ Φ Ψ : Curve → ℂ → ℂ, ∃ P : Ω → ℂ → ℂ, ∃ θ : Ω → ℂ → ℝ,
+      Measurable (fun p : Curve × ℂ => Φ p.1 p.2) ∧
+      Measurable (fun p : Curve × ℂ => Ψ p.1 p.2) ∧
+      Measurable (fun p : Ω × ℂ => P p.1 p.2) ∧
+      Measurable (fun p : Ω × ℂ => θ p.1 p.2) ∧
+      (∀ c, c.start = pt 0 → pole ∉ c.trace → probe ∈ localOff V A c →
+        let U := connectedComponentIn (localOff V A c) probe
+        IsConformalBijection (Φ c) U (ball 0 1) ∧ Φ c probe = 0 ∧ 0 < deriv (Φ c) probe ∧
+          (∀ z ∉ U, Φ c z = 0) ∧ IsConformalBijection (Ψ c) (ball 0 1) U ∧
+          (∀ z ∈ U, Ψ c (Φ c z) = z)) ∧
+      (∀ y, P y = receiveInverse (- (histOpening C A Φ y)⁻¹) (poleRotation q) (Ψ (histPrefix y))) ∧
+      (∀ y, DifferentiableOn ℂ (P y) QuantumZipper.H → InjOn (P y) QuantumZipper.H → Lift QuantumZipper.H (P y) (θ y) ∧ θ y Complex.I = Complex.arg (deriv (P y) Complex.I)) := by
+  let Ω := DrivingHist nL nR
+  obtain ⟨Φ,Ψ,hΦm,hΨm,hΦ⟩ := exists_prefix_inverse hC hA hV hVsc hsub hproper probe
+  let β (y : Ω) := - (histOpening C A Φ y)⁻¹
+  have hβm : Measurable β := (measurable_histOpening hC hA hΦm).inv.neg
+  let Ξ (y : Ω) := Ψ (histPrefix y)
+  have hΞm : Measurable fun p : Ω × ℂ => Ξ p.1 p.2 :=
+    hΨm.comp (((measurable_histPrefix nL nR).comp measurable_fst).prodMk measurable_snd)
+  let P (y : Ω) := receiveInverse (β y) (poleRotation q) (Ξ y)
+  have hPm : Measurable fun p : Ω × ℂ => P p.1 p.2 :=
+    measurable_receiveInverse (Ω := Ω) (Ψ := Ξ) (β := β) (γ := fun _ : Ω => poleRotation q) hΞm hβm measurable_const
+  obtain ⟨θ,hθm,hθ⟩ := exists_normalized_physical_lift_code (Ω := Ω) (F := P) hPm
+  refine ⟨Φ,Ψ,P,fun y z => θ (y,z),hΦm,hΨm,hPm,hθm,?_,fun y => rfl,fun y hd hi => hθ y hd hi⟩
+  intro c hc hf hp
+  obtain ⟨hF,h0,hd,hz,hG,hI,-⟩ := hΦ c hc hf hp
+  exact ⟨hF,h0,hd,hz,hG,hI⟩
+
+/-- Normalized inverse and its lift read from a single stopped prefix, with
+a prescribed countable pole parameter. -/
 theorem exists_history_normalization {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
     (hA : A.good C v s) {V : Set ℂ} (hV : IsOpen V) (hVsc : IsSimplyConnected V)
     (hsub : V ⊆ points C.inside) (hproper : V ≠ univ) (probe : ℂ) (q : ℚ) (nL nR : ℕ) :
@@ -42,21 +76,9 @@ theorem exists_history_normalization {C : Cap} (hC : C.valid) {A : BankView} {v 
           (∀ z ∈ U, Ψ c (Φ c z) = z)) ∧
       (∀ y, P y = receiveInverse (- (histOpening C A Φ y)⁻¹) (poleRotation q) (Ψ (histPrefix y))) ∧
       (∀ y, DifferentiableOn ℂ (P y) QuantumZipper.H → InjOn (P y) QuantumZipper.H → Lift QuantumZipper.H (P y) (θ y)) := by
-  let Ω := DrivingHist nL nR
-  obtain ⟨Φ,Ψ,hΦm,hΨm,hΦ⟩ := exists_prefix_inverse hC hA hV hVsc hsub hproper probe
-  let β (y : Ω) := - (histOpening C A Φ y)⁻¹
-  have hβm : Measurable β := (measurable_histOpening hC hA hΦm).inv.neg
-  let Ξ (y : Ω) := Ψ (histPrefix y)
-  have hΞm : Measurable fun p : Ω × ℂ => Ξ p.1 p.2 :=
-    hΨm.comp (((measurable_histPrefix nL nR).comp measurable_fst).prodMk measurable_snd)
-  let P (y : Ω) := receiveInverse (β y) (poleRotation q) (Ξ y)
-  have hPm : Measurable fun p : Ω × ℂ => P p.1 p.2 :=
-    measurable_receiveInverse (Ω := Ω) (Ψ := Ξ) (β := β) (γ := fun _ : Ω => poleRotation q) hΞm hβm measurable_const
-  obtain ⟨θ,hθm,hθ⟩ := exists_physical_lift_code (Ω := Ω) (F := P) hPm
-  refine ⟨Φ,Ψ,P,fun y z => θ (y,z),hΦm,hΨm,hPm,hθm,?_,fun y => rfl,fun y hd hi => hθ y hd hi⟩
-  intro c hc hf hp
-  obtain ⟨hF,h0,hd,hz,hG,hI,-⟩ := hΦ c hc hf hp
-  exact ⟨hF,h0,hd,hz,hG,hI⟩
+  obtain ⟨Φ,Ψ,P,θ,hΦ,hΨ,hP,hθ,hC₀,hP₀,hL⟩ :=
+    exists_history_normalization_with_lift hC hA hV hVsc hsub hproper probe q nL nR
+  exact ⟨Φ,Ψ,P,θ,hΦ,hΨ,hP,hθ,hC₀,hP₀,fun y hd hi => (hL y hd hi).1⟩
 
 /-- The forward coordinate and its argument composed with any Borel
 physical inverse can be read jointly from the history on the live domain. -/
