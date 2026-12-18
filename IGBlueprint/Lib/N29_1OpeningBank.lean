@@ -27,6 +27,42 @@ theorem opening_log_specs (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R) (hz 
         l 0 = (Real.log ‖deriv o.f 0‖ : ℂ)+((w : ℂ)+(π : ℂ)/2)*Complex.I ∧
         ∀ u ∈ U, Complex.exp (l u) = deriv o.f u) ⟨d,hd⟩
 
+/-- The derivative divided by the boundary value is a positive imaginary multiple. -/
+theorem opening_real_ratio_positive (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hzim : 0 < z.im) (u : ℝ) :
+    let o := PlaneTurn.before w v ρ z R x
+    ∃ a > (0 : ℝ), deriv o.f (u : ℂ) / o.f (u : ℂ) = (a : ℂ)*Complex.I := by
+  intro o
+  have hz0 : z ≠ 0 := fun h => by simp [h] at hzim
+  have hzn : (u : ℂ)-z ≠ 0 := by
+    intro h
+    have he := congrArg Complex.im h
+    simp at he
+    linarith
+  have hczn : (u : ℂ)-star z ≠ 0 := by
+    intro h
+    have he := congrArg Complex.im h
+    simp at he
+    linarith
+  have hP : Complex.exp (w*Complex.I)*star z/z ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
+  have hf : o.f (u : ℂ) = Complex.exp (w*Complex.I)*star z/z*((u : ℂ)-z)/((u : ℂ)-star z) := rfl
+  have hd := (PlaneTurn.hasDerivAt_f w v ρ z R x (hczn)).deriv
+  change deriv o.f (u : ℂ) = _ at hd
+  let a := 2*z.im/Complex.normSq ((u : ℂ)-z)
+  have ha : 0 < a := div_pos (by positivity) (Complex.normSq_pos.2 (hzn))
+  refine ⟨a,ha,?_⟩
+  have hconj : (u : ℂ)-star z = star ((u : ℂ)-z) := by simp
+  have hdiff : z-star z = 2*z.im*Complex.I := by apply Complex.ext <;> simp <;> ring
+  rw [hf,hd,div_div_eq_mul_div,hdiff]
+  have he : ((u : ℂ)-z)*((u : ℂ)-star z) = (Complex.normSq ((u : ℂ)-z) : ℂ) := by
+    rw [hconj]; exact Complex.mul_conj _
+  dsimp [a]
+  push_cast
+  rw [← he]
+  field_simp [hP,hzn,hczn,hz0]
+  ring
+  change (z.im : ℂ)*(u : ℂ)*((u : ℂ)-star z)⁻¹ - (z.im : ℂ)*star z*((u : ℂ)-star z)⁻¹ = (z.im : ℂ)
+  rw [← sub_mul,← mul_sub,mul_assoc,mul_inv_cancel₀ hczn,mul_one]
+
 /-- In a reciprocal opening the real bank maps to the unit circle. Its derivative
 is a positive multiple of i times the boundary value, so the two normalized real
 argument lifts differ by π/2 throughout the real interval of the opening ball. -/
@@ -72,31 +108,12 @@ theorem opening_real_arguments (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R)
       simp [hreal u hu]
     · change (o.lift (u : ℂ)).im = _
       simp
-  have hratio (u : ℝ) : ∃ a > (0 : ℝ), deriv o.f (u : ℂ) / o.f (u : ℂ) = (a : ℂ)*Complex.I := by
-    have hnz : o.f (u : ℂ) ≠ 0 := norm_ne_zero_iff.1 (by rw [hnorm]; norm_num)
-    have hP : Complex.exp (w*Complex.I)*star z/z ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
-    have hf : o.f (u : ℂ) = Complex.exp (w*Complex.I)*star z/z*((u : ℂ)-z)/((u : ℂ)-star z) := rfl
-    have hd := (PlaneTurn.hasDerivAt_f w v ρ z R x (hczn u)).deriv
-    change deriv o.f (u : ℂ) = _ at hd
-    let a := 2*z.im/Complex.normSq ((u : ℂ)-z)
-    have ha : 0 < a := div_pos (by positivity) (Complex.normSq_pos.2 (hzn u))
-    refine ⟨a,ha,?_⟩
-    have hconj : (u : ℂ)-star z = star ((u : ℂ)-z) := by simp
-    have hdiff : z-star z = 2*z.im*Complex.I := by apply Complex.ext <;> simp <;> ring
-    rw [hf,hd,div_div_eq_mul_div,hdiff]
-    have he : ((u : ℂ)-z)*((u : ℂ)-star z) = (Complex.normSq ((u : ℂ)-z) : ℂ) := by
-      rw [hconj]; exact Complex.mul_conj _
-    dsimp [a]
-    push_cast
-    rw [← he]
-    field_simp [hP,hzn u,hczn u,hz0]
-    ring <;> rfl
   let A := fun u : ℝ => (o.dlift (u : ℂ)).im-(o.lift (u : ℂ)).im-π/2
   have hA : ContinuousOn A I := ((Complex.continuous_im.comp_continuousOn (hDg.1.continuousOn.comp
     Complex.continuous_ofReal.continuousOn huU)).sub (Complex.continuous_im.comp_continuousOn
     (hLg.1.continuousOn.comp Complex.continuous_ofReal.continuousOn huU))).sub continuousOn_const
   have hAint (u : ℝ) (hu : u ∈ I) : ∃ j : ℤ, A u = j*fullTurn := by
-    obtain ⟨a,ha,he⟩ := hratio u
+    obtain ⟨a,ha,he⟩ := opening_real_ratio_positive w v ρ z R x hzim u
     have hExp : Complex.exp (o.dlift (u : ℂ)-o.lift (u : ℂ)) = (a : ℂ)*Complex.I := by
       rw [Complex.exp_sub,hDg.2.2 _ (huU _ hu),hLg.2.2 _ (huU _ hu),he]
     have harg : ArgOf (π/2) ((a : ℂ)*Complex.I) := by
