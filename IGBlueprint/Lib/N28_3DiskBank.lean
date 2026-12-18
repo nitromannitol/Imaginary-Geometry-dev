@@ -1,4 +1,5 @@
-import IGBlueprint.Lib.N29_1CutBankCovariance
+import IGBlueprint.Lib.N29_1CutBankMeas
+import IGBlueprint.Lib.N29_1GivenBank
 import IGBlueprint.Lib.N1_1Cond
 
 set_option autoImplicit false
@@ -7,37 +8,6 @@ open Set Filter Topology MeasureTheory Metric
 
 namespace IGBlueprint.Lib.N28_3
 open IGBlueprint IGBlueprint.Lib.N29_1 IGBlueprint.Lib.N29_2
-
-/-- The canonical representative on any nonempty window is measurable. -/
-theorem measurable_mod_rep_window {V : Window} (hV : (points V).Nonempty) {r : ℝ} (hr : 0 < r) :
-    Measurable (fun h : ModField V r => h.rep) := by
-  intro B hB
-  change MeasurableSet (reduceField r ⁻¹' ((fun h : ModField V r => h.rep) ⁻¹' B))
-  have he : reduceField r ⁻¹' ((fun h : ModField V r => h.rep) ⁻¹' B) = N25_2Pin.canon r ⁻¹' B := by
-    ext g
-    simp only [mem_preimage,N25_2Pin.rep_reduce hV hr]
-  rw [he]
-  exact N25_2Pin.measurable_canon r hB
-
-/-- The selected bank reading is Borel directly in the reciprocal disk
-field and the two observed real force coordinates. -/
-theorem measurable_capBankRead (p : Seed) (n : ℕ) :
-    Measurable (fun y : Fld punctured × (ℝ × ℝ) => capBankRead p y.2.1 y.2.2 y.1 n) := by
-  let i := fun y : Fld punctured × (ℝ × ℝ) => openingCodeIndex p.ρ y.2.1 y.2.2
-  have hi : Measurable i := (measurable_openingCodeIndex p.ρ).comp measurable_snd
-  let B := fun m (y : Fld punctured × (ℝ × ℝ)) =>
-    let a := code m
-    let o := PlaneTurn.before y.2.1 y.2.2 p.ρ (target a) (radius a) (anchor a)
-    let φ := bankTest (hCap (2*radius a)) (bumpIn (unmarkedAnchorInterval (radius a) (anchor a))) n
-    pullAdd (hCap (2*radius a)) o.f (o.correction p.q p.b) y.1 φ -
-      (if anchor a < 0 then -lam p.q else lam p.q)
-  have hB (m : ℕ) : Measurable (B m) := by
-    let a := code m
-    let φ := bankTest (hCap (2*radius a)) (bumpIn (unmarkedAnchorInterval (radius a) (anchor a))) n
-    exact ((N25_2.measurable_eval φ).comp (measurable_inner_pullback_fixed p (target a) (radius a) (anchor a)
-      (opening_parameters a).1 (opening_parameters a).2.1)).sub_const _
-  change Measurable (fun y => B (i y) y)
-  exact measurable_countable_read i hi B hB
 
 /-- A true anchored law of the selected normalized opening forces the
 unanchored real representative's bank limit to be an integer period. -/
