@@ -64,19 +64,27 @@ variable [StandardBorelSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
 /-- The record from the stopped kernel reads the actual restarted word, lifted
 future and active field almost surely on every positive alive stop. -/
-theorem restart_identified_at (hκ : 0 < κ) (hw : w.ordered)
+theorem restart_identified_with_history (hκ : 0 < κ) (hw : w.ordered)
     (hC : IsOptionalHullCoupling κ w.xL w.xR w.ρL w.ρR P 𝓕 W VL VR B ζ h)
     (hX : IsMeasurableKilledDriving W VL VR ζ) (T : Ω → ℝ≥0)
     (hT : IsStoppingTime (drivingFiltration P hX) fun ω => (T ω : WithTop ℝ≥0)) :
+    ∃ K : Ω → DrivingHist w.left.length w.right.length, Measurable[hT.measurableSpace] K ∧
     ∃ R : Restart κ w.left.length w.right.length hT.measurableSpace P,
-      ∀ᵐ ω ∂P, 0 < T ω → (T ω : ℝ≥0∞) < ζ ω → ω ∈ R.F ∧
+      ∀ᵐ ω ∂P, 0 < T ω → (T ω : ℝ≥0∞) < ζ ω →
+        K ω = stoppedHistory (completedState W VL VR ζ) (fun ω => (T ω : WithTop ℝ≥0)) ω ∧
+        (pvStage w W VL VR ζ T ω).generated ∧ Continuous (pvStage w W VL VR ζ T ω).W ∧
+        (pvStage w W VL VR ζ T ω).W 0 = 0 ∧
+        (pvStage w W VL VR ζ T ω).life = (stageOfC w W VL VR ζ ω).life - T ω ∧
+        (∀ s : ℝ≥0, (s : ℝ≥0∞) < (pvStage w W VL VR ζ T ω).life →
+          (pvStage w W VL VR ζ T ω).W s = (stageOfC w W VL VR ζ ω).W (T ω+s)-(stageOfC w W VL VR ζ ω).W (T ω)) ∧
+        ω ∈ R.F ∧
         R.u ω = (stageOfC w W VL VR ζ ω).reword w (T ω) ∧
         R.Y ω = ((stageOfC w W VL VR ζ ω).liftedFuture (T ω),
           (stageOfC w W VL VR ζ ω).active κ (h ω) (T ω)) := by
   obtain ⟨K,hKm,hK,R,hRF,hRY,hRu⟩ := restart_at hκ hC hX T hT
   let A := stageOfC w W VL VR ζ
   let D := pvStage w W VL VR ζ T
-  refine ⟨R,?_⟩
+  refine ⟨K,hKm,R,?_⟩
   filter_upwards [ae_stageOfC_gen hκ hw hC,ae_good_stageOfC hκ hC,
     ae_pvStage_gen hκ hC hX T hT K hKm hK,hC.1.2.2.2.2,hK,hRu]
     with ω hA hgood hD hp hKω hu hT0 ht
@@ -87,10 +95,27 @@ theorem restart_identified_at (hκ : 0 < κ) (hw : w.ordered)
   have hpath := N4_6Lifted.liftedFuture_eq ha hb hA.1.1.1 hD'.1.1.1 hA.1.2.1 hD'.1.2.1
     hT0 ht (show (D ω).life = (A ω).life-T ω from rfl) (fun s _ => congrFun hs s)
   have hfield := N4_6Active.restartField_eq_active (T := T) (h ω) hp hgood ht
-  refine ⟨hRF ▸ ht,(hu ht).trans (reword_eq_of_good hgood ht).symm,?_⟩
+  refine ⟨hKω ht,hb,hD'.1.1.1,hD'.1.2.1,rfl,fun s _ => congrFun hs s,
+    hRF ▸ ht,(hu ht).trans (reword_eq_of_good hgood ht).symm,?_⟩
   rw [hRY]
   change (Curve.ofRaw (PathMeasurable.raw (D ω)),restartField κ (h ω,K ω)) = _
   rw [hKω ht,← PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated hb),← hpath,hfield]
+
+/-- The history-free form used by the original restart graph. -/
+theorem restart_identified_at (hκ : 0 < κ) (hw : w.ordered)
+    (hC : IsOptionalHullCoupling κ w.xL w.xR w.ρL w.ρR P 𝓕 W VL VR B ζ h)
+    (hX : IsMeasurableKilledDriving W VL VR ζ) (T : Ω → ℝ≥0)
+    (hT : IsStoppingTime (drivingFiltration P hX) fun ω => (T ω : WithTop ℝ≥0)) :
+    ∃ R : Restart κ w.left.length w.right.length hT.measurableSpace P,
+      ∀ᵐ ω ∂P, 0 < T ω → (T ω : ℝ≥0∞) < ζ ω → ω ∈ R.F ∧
+        R.u ω = (stageOfC w W VL VR ζ ω).reword w (T ω) ∧
+        R.Y ω = ((stageOfC w W VL VR ζ ω).liftedFuture (T ω),
+          (stageOfC w W VL VR ζ ω).active κ (h ω) (T ω)) := by
+  obtain ⟨K,hKm,R,hR⟩ := restart_identified_with_history hκ hw hC hX T hT
+  refine ⟨R,?_⟩
+  filter_upwards [hR] with ω hω ht0 ht
+  obtain ⟨-, -, -, -, -, -,hF,hu,hY⟩ := hω ht0 ht
+  exact ⟨hF,hu,hY⟩
 
 end Restart
 end IGBlueprint.Lib.N4_6RestartActual
