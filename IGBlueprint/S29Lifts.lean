@@ -1,4 +1,5 @@
 import IGBlueprint.S28Graph
+import IGBlueprint.Lib.N29_1SublinearOrdering
 
 set_option autoImplicit false
 noncomputable section
@@ -46,7 +47,7 @@ theorem n29_1 (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
       A.crossPairs B = ∅ ∧ ¬A.sharedAny B ∧
       (∀ i j, (a i).line ∧ (b j).line ∧ (a i).crossPairs (b j) = ∅) ∧
       ∀ j, ∃ i, (a i).between (b j) (a (i+1)) := by
-  sorry
+  exact Lib.N29_1.ae_ordering_of_sublinear hp hk hg ha hb hc
 
 /-- 29.2. The section in Background.plane is taken only once,
 before the two distinct angle shifts. -/
