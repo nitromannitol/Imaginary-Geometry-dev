@@ -13,11 +13,14 @@ open IGBlueprint IGBlueprint.Lib.N29_1 IGBlueprint.Lib.N29_2
 /-- The arbitrary reciprocal opening bank test, transported to the full
 disk. Its exact Jacobian pairing and covariance use the full disk noise,
 although the observed field is restricted to the punctured disk. -/
-theorem exists_arbitrary_bank_disk_tests {p : Seed} (U X : ℝ) (z : ℂ) (R x : ℝ)
+theorem exists_arbitrary_bank_disk_tests_push {p : Seed} (U X : ℝ) (z : ℂ) (R x : ℝ)
     (hv : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).valid) :
     let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
     let φ := fun n => bankTest (hCap (2*o.R)) (bumpIn o.interval) n
     ∃ ψ : ℕ → DiskTest,
+      (∀ n, ψ n = confPushTest (opening_full_disk (-U) (-(U+X)) p.ρ z R x (by linarith [hv.2.1,hv.2.2.1]))
+        (⟨(φ n : ℂ → ℝ),(φ n).contDiff,(φ n).hasCompactSupport,
+          (φ n).tsupport_subset.trans (fun _ hw => (PlaneTurn.mem_of_points_hCap hw).1)⟩ : HTest)) ∧
       (∀ (n : ℕ) (K : DiskField), pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured K) (φ n) =
         K (ψ n)+∫ w, o.correction p.q p.b w*φ n w) ∧
       (∀ (n : ℕ) (m : ℂ → ℝ), ∫ w, m w*ψ n w = ∫ w, m (o.f w)*φ n w) ∧
@@ -69,7 +72,7 @@ theorem exists_arbitrary_bank_disk_tests {p : Seed} (U X : ℝ) (z : ℂ) (R x :
       ext y
       exact congrFun (InteractingSLE.GFF.coe_testIncl hsub (Ψ n)) y
     rw [he]
-  refine ⟨ψ,fun n K => ?_,fun n m => ?_,?_⟩
+  refine ⟨ψ,fun _ => rfl,fun n K => ?_,fun n m => ?_,?_⟩
   · rw [hPe (restrictField punctured K) (φ n),hEq,heval]
   · have hI := hPi m (φ n)
     rw [hEq] at hI
@@ -81,29 +84,49 @@ theorem exists_arbitrary_bank_disk_tests {p : Seed} (U X : ℝ) (z : ℂ) (R x :
     rw [zeroGFFTestCov_conformal hbij]
     exact hn
 
-/-- The absolute disk sample has the calibrated bank reading at each fixed
-valid unforced opening. The event of full measure may depend on the opening. -/
-theorem ae_arbitrary_opening_disk_reads {p : Seed} (hp : p.good) (U X : ℝ) (hX : X ∈ Icc 0 fullTurn)
+/-- The arbitrary reciprocal opening bank test, transported to the full
+disk. Its exact Jacobian pairing and covariance use the full disk noise,
+although the observed field is restricted to the punctured disk. -/
+theorem exists_arbitrary_bank_disk_tests {p : Seed} (U X : ℝ) (z : ℂ) (R x : ℝ)
+    (hv : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).valid) :
+    let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
+    let φ := fun n => bankTest (hCap (2*o.R)) (bumpIn o.interval) n
+    ∃ ψ : ℕ → DiskTest,
+      (∀ (n : ℕ) (K : DiskField), pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured K) (φ n) =
+        K (ψ n)+∫ w, o.correction p.q p.b w*φ n w) ∧
+      (∀ (n : ℕ) (m : ℂ → ℝ), ∫ w, m w*ψ n w = ∫ w, m (o.f w)*φ n w) ∧
+      ∃ C ≥ 0, ∀ᶠ n in atTop, greenCov (points dWin) (ψ n) (ψ n) ≤ C*((1/2 : ℝ)^n) := by
+  obtain ⟨ψ,-,hp,hI,hvar⟩ := exists_arbitrary_bank_disk_tests_push U X z R x hv
+  exact ⟨ψ,hp,hI,hvar⟩
+
+/-- For the same full disk test the deterministic bank mean and a vanishing
+centered reading give the actual anchored bank limit. -/
+theorem arbitrary_disk_reads_of_centered_limit {p : Seed} (hp : p.good) (U X : ℝ) (hX : X ∈ Icc 0 fullTurn)
     (z : ℂ) (R x : ℝ)
     (hv : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).valid)
     (hu : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).unforced)
-    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {g : Ω → DiskField}
-    (hg : GFF P g ((CircleWord.reciprocal (-U) (-(U+X)) p.ρ).harmonic p.q p.C)) :
+    (K : DiskField) (ψ : ℕ → DiskTest)
+    (hψ : let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
+      let φ := fun n => bankTest (hCap (2*o.R)) (bumpIn o.interval) n
+      ∀ n, pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured K) (φ n) =
+        K (ψ n)+∫ w, o.correction p.q p.b w*φ n w)
+    (hI : let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
+      let φ := fun n => bankTest (hCap (2*o.R)) (bumpIn o.interval) n
+      ∀ n (m : ℂ → ℝ), ∫ w, m w*ψ n w = ∫ w, m (o.f w)*φ n w)
+    (hw : Tendsto (fun n => K (ψ n)-∫ w, (CircleWord.reciprocal (-U) (-(U+X)) p.ρ).harmonic p.q p.C w*ψ n w)
+      atTop (𝓝 0)) :
     let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
-    ∀ᵐ ω ∂P, o.reads p.q (pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured (g ω))) := by
+    o.reads p.q (pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured K)) := by
   intro o
-  obtain ⟨ψ,hψ,hI,C,hC,hV⟩ := exists_arbitrary_bank_disk_tests U X z R x hv
-  have hnoise := ae_centered_gff_geometric hg ψ C hC hV
-  have hmean := arbitrary_opening_bank_mean hp U X hX z R x hv hu
-  filter_upwards [hnoise] with ω hw
   let φ := fun n => bankTest (hCap (2*o.R)) (bumpIn o.interval) n
   let m := o.a.harmonic p.q p.C
   let b := o.word.heights p.q o.x
-  have hlimit : Tendsto (fun n => (g ω (ψ n)-∫ w, m w*ψ n w) +
+  have hmean := arbitrary_opening_bank_mean hp U X hX z R x hv hu
+  have hlimit : Tendsto (fun n => (K (ψ n)-∫ w, m w*ψ n w) +
     ∫ w, (m (o.f w)+o.correction p.q p.b w-b)*φ n w) atTop (𝓝 0) := by
     simpa only [add_zero] using hw.add hmean
   have hmass := BankTest.eventually_mass_bankTest hv
-  change Tendsto (fun n => pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured (g ω)) (φ n)) atTop (𝓝 b)
+  change Tendsto (fun n => pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured (K)) (φ n)) atTop (𝓝 b)
   have hl := hlimit.add_const b
   rw [zero_add] at hl
   refine hl.congr' ?_
@@ -123,7 +146,7 @@ theorem ae_arbitrary_opening_disk_reads {p : Seed} (hp : p.good) (U X : ℝ) (hX
   have hib := N4_6FieldCompose.integrable_mul_test (continuousOn_const (c := b)) (φ n)
   have hEq : (fun w => (m (o.f w)+o.correction p.q p.b w-b)*φ n w) =
       fun w => (m (o.f w)*φ n w+o.correction p.q p.b w*φ n w)-b*φ n w := funext fun _ => by ring
-  change (g ω (ψ n)-(∫ w, m w*ψ n w))+
+  change (K (ψ n)-(∫ w, m w*ψ n w))+
     (∫ w, (m (o.f w)+o.correction p.q p.b w-b)*φ n w)+b = _
   have hI₁ : (∫ w, (m (o.f w)*φ n w+o.correction p.q p.b w*φ n w)-b*φ n w) =
       (∫ w, m (o.f w)*φ n w+o.correction p.q p.b w*φ n w)-(∫ w, b*φ n w) :=
@@ -131,7 +154,24 @@ theorem ae_arbitrary_opening_disk_reads {p : Seed} (hp : p.good) (U X : ℝ) (hX
   have hI₂ : (∫ w, m (o.f w)*φ n w+o.correction p.q p.b w*φ n w) =
       (∫ w, m (o.f w)*φ n w)+(∫ w, o.correction p.q p.b w*φ n w) := integral_add hiM hiC
   rw [hEq,hI₁,hI₂,integral_const_mul,
-    show (∫ w, φ n w) = 1 from hn,mul_one,hI n m,hψ n (g ω)]
+    show (∫ w, φ n w) = 1 from hn,mul_one,hI n m,hψ n]
   ring
+
+
+/-- The absolute disk sample has the calibrated bank reading at each fixed
+valid unforced opening. The event of full measure may depend on the opening. -/
+theorem ae_arbitrary_opening_disk_reads {p : Seed} (hp : p.good) (U X : ℝ) (hX : X ∈ Icc 0 fullTurn)
+    (z : ℂ) (R x : ℝ)
+    (hv : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).valid)
+    (hu : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).unforced)
+    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {g : Ω → DiskField}
+    (hg : GFF P g ((CircleWord.reciprocal (-U) (-(U+X)) p.ρ).harmonic p.q p.C)) :
+    let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
+    ∀ᵐ ω ∂P, o.reads p.q (pullAdd (hCap (2*o.R)) o.f (o.correction p.q p.b) (restrictField punctured (g ω))) := by
+  intro o
+  obtain ⟨ψ,hψ,hI,C,hC,hV⟩ := exists_arbitrary_bank_disk_tests U X z R x hv
+  have hnoise := ae_centered_gff_geometric hg ψ C hC hV
+  filter_upwards [hnoise] with ω hw
+  exact arbitrary_disk_reads_of_centered_limit hp U X hX z R x hv hu (g ω) ψ (fun n => hψ n (g ω)) hI hw
 
 end IGBlueprint.Lib.N28_3
