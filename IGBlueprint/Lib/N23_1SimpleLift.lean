@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N29_1RadialInterior
+import IGBlueprint.Lib.N23_1SeedAvoid
 import Mathlib.Analysis.Complex.CoveringMap
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Topology.Homotopy.Lifting
@@ -13,17 +14,30 @@ open IGBlueprint IGBlueprint.Lib.N29_1
 
 /-- A continuous nonzero plane path on the entire real capacity clock
 has a continuous logarithm, by lifting the path through the exponential
-covering map. An injective projected path has an injective lift. -/
-theorem exists_simple_logLift {f : ℝ → ℂ} (hc : Continuous f)
-    (hn : ∀ t, f t ≠ 0) (hi : Function.Injective f) :
-    ∃ L : ℝ → ℂ, Continuous L ∧ Function.Injective L ∧ ∀ t, Complex.exp (L t) = f t := by
+covering map. -/
+theorem exists_logLift {f : ℝ → ℂ} (hc : Continuous f) (hn : ∀ t, f t ≠ 0) :
+    ∃ L : ℝ → ℂ, Continuous L ∧ ∀ t, Complex.exp (L t) = f t := by
   let F : C(ℝ,{z : ℂ // z ≠ 0}) := ⟨fun t => ⟨f t,hn t⟩,hc.subtype_mk _⟩
   have h₀ : (⟨Complex.exp (Complex.log (f 0)),Complex.exp_ne_zero _⟩ : {z : ℂ // z ≠ 0}) = F 0 :=
     Subtype.ext (Complex.exp_log (hn 0))
   obtain ⟨L,⟨-,hL⟩,-⟩ :=
     Complex.isCoveringMap_exp.existsUnique_continuousMap_lifts F 0 (Complex.log (f 0)) h₀
   have he : ∀ t, Complex.exp (L t) = f t := fun t => congrArg Subtype.val (congrFun hL t)
-  exact ⟨L,L.continuous,fun s t h => hi (by rw [← he s,← he t,h]),he⟩
+  exact ⟨L,L.continuous,he⟩
+
+/-- An injective projected path has an injective logarithmic lift. -/
+theorem exists_simple_logLift {f : ℝ → ℂ} (hc : Continuous f)
+    (hn : ∀ t, f t ≠ 0) (hi : Function.Injective f) :
+    ∃ L : ℝ → ℂ, Continuous L ∧ Function.Injective L ∧ ∀ t, Complex.exp (L t) = f t := by
+  obtain ⟨L,hL,he⟩ := exists_logLift hc hn
+  exact ⟨L,hL,fun s t h => hi (by rw [← he s,← he t,h]),he⟩
+
+/-- All whole-plane samples have a continuous logarithmic lift on
+the original clock, also in the colliding regime. -/
+theorem ae_continuous_logLift {p : Seed} (hp : p.good) :
+    ∀ᵐ e ∂p.rayLaw, ∃ L : ℝ → ℂ, Continuous L ∧ ∀ t, Complex.exp (L t) = e.η t := by
+  filter_upwards [(N24_5.planeLaw_rayLaw hp).2.1,ae_nonzero_rayLaw hp] with e he hn
+  exact exists_logLift (N24_5.continuous_η_of_generated he.1) hn
 
 /-- At or above the ordinary boundary avoidance weight, the actual
 stationary plane trace has no zero tip and a simple continuous lift on
