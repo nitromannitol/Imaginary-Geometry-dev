@@ -11,6 +11,27 @@ namespace IGBlueprint.Lib.N1_1.GapCutoff
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
     {𝓕 : Filtration ℝ≥0 mΩ} {X : Ω → ℝ → ℝ}
 
+private theorem increment_setIntegral {N : ℝ≥0 → Ω → ℝ}
+    (ha : StronglyAdapted 𝓕 N) (hc : ∀ ω, Continuous (N · ω))
+    {C : ℝ} (hb : ∀ᵐ ω ∂P, ∀ t, ‖N t ω‖ ≤ C) {u v : ℝ≥0}
+    {H : Ω → ℝ≥0} (hH : IsStoppingTime 𝓕 (fun ω => (H ω : WithTop ℝ≥0)))
+    (hv : ∀ ω, H ω ≤ v) {D : Set Ω}
+    (hstep : ∀ f : Ω → ℝ, Measurable f → Integrable f P →
+      f = (fun ω => N (H ω) ω - N u ω) → (∫ ω in D, f ω ∂P) = 0) :
+    (∫ ω in D, N (H ω) ω ∂P) = ∫ ω in D, N u ω ∂P := by
+  have hm : Measurable fun ω => N (H ω) ω := by
+    have hh := ((adapted_min hH ha hc v).mono (𝓕.le v)).measurable
+    simpa only [min_eq_right (hv _)] using hh
+  have hm' := ((ha u).mono (𝓕.le u)).measurable
+  have hi : Integrable (fun ω => N (H ω) ω) P :=
+    Integrable.of_bound hm.aestronglyMeasurable C (hb.mono fun _ h => h _)
+  have hi' : Integrable (N u) P :=
+    Integrable.of_bound hm'.aestronglyMeasurable C (hb.mono fun _ h => h _)
+  have hz := hstep _ (hm.sub hm') (hi.sub hi') rfl
+  simp only [Pi.sub_apply] at hz
+  rw [integral_sub hi.integrableOn hi'.integrableOn] at hz
+  exact sub_eq_zero.mp hz
+
 theorem cutoff_martingales (b σ x : ℝ) (n k : ℕ)
     (ha : Adapted 𝓕 (fun t ω => X ω t)) (hc : ∀ ω, Continuous (X ω))
     (ha' : Adapted 𝓕 (control X)) (hc' : ∀ ω, Continuous (control X · ω))
@@ -22,8 +43,9 @@ theorem cutoff_martingales (b σ x : ℝ) (n k : ℕ)
     let Q := fun t ω => M t ω ^ 2 - A t ω
     (∀ u v, u ≤ v → ∀ D, MeasurableSet[𝓕 u] D →
       let τ := hittingBtwn (fun (t : ℝ≥0) ω => X ω t) (Iic ε) u v
-      (∫ ω in D, M (τ ω) ω ∂P) = (∫ ω in D, M u ω ∂P) ∧
-      (∫ ω in D, Q (τ ω) ω ∂P) = (∫ ω in D, Q u ω ∂P)) →
+      ∀ f : Ω → ℝ, Measurable f → Integrable f P →
+        (f = (fun ω => M (τ ω) ω - M u ω) ∨ f = (fun ω => Q (τ ω) ω - Q u ω)) →
+        (∫ ω in D, f ω ∂P) = 0) →
     Martingale M 𝓕 P ∧ Martingale Q 𝓕 P := by
   intro M A Q hstep
   obtain ⟨C,R,hbound⟩ := test_bounds b σ x k hc'
@@ -48,9 +70,13 @@ theorem cutoff_martingales (b σ x : ℝ) (n k : ℕ)
   have hqc : ∀ ω, Continuous (Q · ω) := fun ω => ((hmc ω).pow 2).sub (hac ω)
   have hxc (ω) := (hc ω).comp NNReal.continuous_coe
   refine ⟨martingale_of_barrier hm hmc C (hb.mono fun _ h t => (h t).1) ha hxc hε ?_
-    (fun u v huv D hD => (hstep u v huv D hD).1),
+    (fun u v huv D hD => increment_setIntegral hm hmc (C := C) (hb.mono fun _ h t => (h t).1)
+      (stopping_barrier ha hxc ε u v) (v := v) (fun _ => hittingBtwn_le _)
+      (fun f hf hi he => hstep u v huv D hD f hf hi (.inl he))),
     martingale_of_barrier hq hqc R (hb.mono fun _ h t => (h t).2) ha hxc hε ?_
-    (fun u v huv D hD => (hstep u v huv D hD).2)⟩
+    (fun u v huv D hD => increment_setIntegral hq hqc (C := R) (hb.mono fun _ h t => (h t).2)
+      (stopping_barrier ha hxc ε u v) (v := v) (fun _ => hittingBtwn_le _)
+      (fun f hf hi he => hstep u v huv D hD f hf hi (.inr he)))⟩
   · exact Eventually.of_forall fun ω _ _ huv h => (test_flat b σ n k ω (hc ω) hsmall huv h).1
   · refine Eventually.of_forall fun ω u v huv h => ?_
     obtain ⟨he,hf⟩ := test_flat b σ n k ω (hc ω) hsmall huv h

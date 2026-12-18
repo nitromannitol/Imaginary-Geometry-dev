@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N1_1Marked
 import IGBlueprint.Lib.N1_2Tail
 import IGBlueprint.Chordal
 import IGBlueprint.Lib.SectorSeparation
@@ -82,7 +83,10 @@ def OneForceConclusion (s : Side) (F : ℝ → Measure Curve) (q ρ : ℝ) : Pro
 /-- 1.1. One pair for *all* finite distances on the chosen side, including zero. -/
 theorem n1_1 (s : Side) (F : ℝ → Measure Curve) (h : MarkedFamily s F) :
     ∃ q ρ, OneForceConclusion s F q ρ := by
-  sorry
+  let G := fun x => inChart s.toRight (F x)
+  obtain ⟨q,ρ,hq⟩ := Lib.N1_1.GapCutoff.marked_right (G := G)
+    (fun x hx => (h x hx).1) (fun x hx => (h x hx).2)
+  exact ⟨q,ρ,Lib.N1_1.oneBody_of_right s F q ρ hq⟩
 
 def axis : Curve :=
   Curve.ofFun fun t => if t < 1 then north (t/(1-t)) else pole
