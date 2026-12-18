@@ -39,6 +39,17 @@ theorem affine_preimage {u t : ℝ} (hut : u < t) {a b : unitInterval} {z : ℝ}
     rw [mul_div_cancel₀ _ hpos.ne']
     ring
 
+/-- The affine clock also covers the closed interval, including both ends. -/
+theorem affine_preimage_closed {u t : ℝ} (hut : u < t) {a b : unitInterval} (hab : a ≤ b) {z : ℝ}
+    (hz : z ∈ Icc (u+(t-u)*(a : ℝ)) (u+(t-u)*(b : ℝ))) :
+    ∃ θ ∈ Icc a b, u+(t-u)*(θ : ℝ) = z := by
+  rcases hz.1.eq_or_lt with he | he
+  · exact ⟨a,⟨le_rfl,hab⟩,he⟩
+  rcases hz.2.eq_or_lt with he' | he'
+  · exact ⟨b,⟨hab,le_rfl⟩,he'.symm⟩
+  obtain ⟨θ,hθ,heθ⟩ := affine_preimage hut ⟨he,he'⟩
+  exact ⟨θ,Ioo_subset_Icc_self hθ,heθ⟩
+
 /-- A continuous common incoming arc ending in an open neighborhood has a
 nontrivial terminal interval contained in that neighborhood. -/
 theorem tail_in_open {p : RawCurve} {O : Set Sph} (hO : IsOpen O) (h1 : p 1 ∈ O) :
@@ -58,7 +69,7 @@ theorem tail_in_open {p : RawCurve} {O : Set Sph} (hO : IsOpen O) (h1 : p 1 ∈ 
 /-- In a terminal neighborhood of a common incoming arc, the first contact
 following any interior visit is a genuine excursion end in both capacity
 clocks. Its two stopped prefixes have identical physical pasts there. -/
-theorem exists_matched_landing {C : Cap} (hC : C.valid) {A B : BankView} {v : ℝ} {s : Side}
+theorem exists_matched_landing_with_tail {C : Cap} (hC : C.valid) {A B : BankView} {v : ℝ} {s : Side}
     (hA : A.good C v s) (hB : B.good C v s) {x : ℝ} (hx : x ∈ Ioo C.l C.r)
     {a b : Stage} (ha : a.generated) (hb : b.generated) (hWa : Continuous a.W) (hWb : Continuous b.W)
     (ha0 : a.W 0 = 0) (hb0 : b.W 0 = 0) (hla : 0 < a.life) (hlb : 0 < b.life)
@@ -72,7 +83,11 @@ theorem exists_matched_landing {C : Cap} (hC : C.valid) {A B : BankView} {v : �
           pt (a.η i) = A.f (realPt y) ∧ pt (b.η j) = B.f (realPt y) ∧
           cl a i ≤ t ∧ cl b j ≤ q ∧
           (∀ z ∈ O ∩ closure (onSphere C.inside),
-            A.f z ∈ (a.segment i).trace ↔ B.f z ∈ (b.segment j).trace) := by
+            A.f z ∈ (a.segment i).trace ↔ B.f z ∈ (b.segment j).trace) ∧
+          (∀ τ ∈ Icc (cl a i) t, InverseOn A.f (closure (onSphere C.inside)) (a.path.run τ) ∈
+            (O ∩ V) ∩ closure (onSphere C.inside)) ∧
+          (∀ τ ∈ Icc (cl b j) q, InverseOn B.f (closure (onSphere C.inside)) (b.path.run τ) ∈
+            (O ∩ V) ∩ closure (onSphere C.inside)) := by
   have hic := (injOn_run_before_end ha hWa ha0 hla hsa).mono
     (show Icc u t ⊆ Ico (0 : ℝ) 1 from fun z hz => ⟨hc.1.trans hz.1,hz.2.trans_lt hc.2.2.1⟩)
   have hid := (injOn_run_before_end hb hWb hb0 hlb hsb).mono
@@ -165,7 +180,7 @@ theorem exists_matched_landing {C : Cap} (hC : C.valid) {A B : BankView} {v : �
   have hLb := clock_raw_pos_alive hb hWb hb0 hlb
   have htip : pt (a.η i) = A.f (realPt y) := by rw [← run_cl_eq ha hLa,hi,hmreal,hwe]
   have htip' : pt (b.η j) = B.f (realPt y) := by rw [← run_cl_eq hb hLb,hj,hmreal',hwe']
-  refine ⟨y,hy,?_,i,j,hend,hend',htip,htip',?_,?_,?_⟩
+  refine ⟨y,hy,?_,i,j,hend,hend',htip,htip',?_,?_,?_,?_,?_⟩
   · rw [← hpy]; exact hηtail
   · rw [hi]; exact hm
   · rw [hj]; exact hm'
@@ -174,5 +189,42 @@ theorem exists_matched_landing {C : Cap} (hC : C.valid) {A B : BankView} {v : �
       N15_1.trace_part a.path le_rfl (hl.trans hlm.le) (hm.trans hc.2.2.1.le),
       N15_1.trace_part b.path le_rfl (hl'.trans hlm'.le) (hm'.trans hd.2.2.1.le)]
     exact hpast η z ⟨hz.1.1,hz.2⟩
+  · intro τ hτ
+    have hτ' : τ ∈ Icc m (u+(t-u)*((1 : unitInterval) : ℝ)) := by
+      have he1 : u+(t-u)*((1 : unitInterval) : ℝ) = t := by change u+(t-u)*1 = t; ring
+      rwa [he1,← hi]
+    obtain ⟨k,hk,heK⟩ := affine_preimage_closed hc.2.1 (a := η) (b := 1) η.2.2 hτ'
+    rw [← heK,← (hp k).2.1,inverse_left hA (hp k).1]
+    exact ⟨hθtail k ((hθ.1.trans hθη).le.trans hk.1),(hp k).1⟩
+  · intro τ hτ
+    have hτ' : τ ∈ Icc m' (r+(q-r)*((1 : unitInterval) : ℝ)) := by
+      have he1 : r+(q-r)*((1 : unitInterval) : ℝ) = q := by change r+(q-r)*1 = q; ring
+      rwa [he1,← hj]
+    obtain ⟨k,hk,heK⟩ := affine_preimage_closed hd.2.1 (a := e η) (b := 1) (e η).2.2 hτ'
+    have hηk : η ≤ e.symm k := by simpa using e.symm.monotone hk.1
+    rw [← heK,← e.apply_symm_apply k,← (hp (e.symm k)).2.2,inverse_left hB (hp (e.symm k)).1]
+    exact ⟨hθtail _ ((hθ.1.trans hθη).le.trans hηk),(hp _).1⟩
+
+/-- The same matched landing conclusion when no tail observation is needed. -/
+theorem exists_matched_landing {C : Cap} (hC : C.valid) {A B : BankView} {v : ℝ} {s : Side}
+    (hA : A.good C v s) (hB : B.good C v s) {x : ℝ} (hx : x ∈ Ioo C.l C.r)
+    {a b : Stage} (ha : a.generated) (hb : b.generated) (hWa : Continuous a.W) (hWb : Continuous b.W)
+    (ha0 : a.W 0 = 0) (hb0 : b.W 0 = 0) (hla : 0 < a.life) (hlb : 0 < b.life)
+    (hsa : SimpleStage a) (hsb : SimpleStage b)
+    {u t r q : ℝ} (hc : A.clear C a.path u t x) (hd : B.clear C b.path r q x)
+    (he : A.piece C a.path u t = B.piece C b.path r q) :
+    ∃ O : Set Sph, IsOpen O ∧ realPt x ∈ O ∧
+      ∀ V : Set Sph, IsOpen V → realPt x ∈ V →
+        ∃ y ∈ Ioo C.l C.r, realPt y ∈ O ∩ V ∧ ∃ i j : ℝ≥0,
+          a.landingEnd A.w s v i ∧ b.landingEnd B.w s v j ∧
+          pt (a.η i) = A.f (realPt y) ∧ pt (b.η j) = B.f (realPt y) ∧
+          cl a i ≤ t ∧ cl b j ≤ q ∧
+          (∀ z ∈ O ∩ closure (onSphere C.inside),
+            A.f z ∈ (a.segment i).trace ↔ B.f z ∈ (b.segment j).trace) := by
+  obtain ⟨O,hO,hxO,h⟩ := exists_matched_landing_with_tail hC hA hB hx ha hb hWa hWb ha0 hb0 hla hlb hsa hsb hc hd he
+  refine ⟨O,hO,hxO,?_⟩
+  intro V hV hxV
+  obtain ⟨y,hy,hyOV,i,j,hi,hj,htip,htip',hcA,hcB,hpast,-,-⟩ := h V hV hxV
+  exact ⟨y,hy,hyOV,i,j,hi,hj,htip,htip',hcA,hcB,hpast⟩
 
 end IGBlueprint.Lib.N4_6MatchedLanding
