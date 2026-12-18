@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N21_1DiskMean
 import IGBlueprint.Lib.N21_1PairKilled
-import IGBlueprint.Lib.N25_2Markov
+import IGBlueprint.Lib.N25_2GffLaw
 import QuantumZipper.Proofs.GFF.K3.GreenLower3
 
 set_option autoImplicit false
