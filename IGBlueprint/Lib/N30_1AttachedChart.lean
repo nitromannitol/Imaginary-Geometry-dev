@@ -22,7 +22,7 @@ private theorem locConn_convex {S : Set ℂ} (hS : Convex ℝ S) : LocConn S := 
     (hS.inter (convex_ball _ _)).isPreconnected,
     inter_mem self_mem_nhdsWithin (nhdsWithin_le_nhds (ball_mem_nhds x hr))⟩
 
-private theorem locConn_arc {w : ℝ → ℂ} (hwc : ContinuousOn w (Icc 0 1))
+theorem locConn_arc {w : ℝ → ℂ} (hwc : ContinuousOn w (Icc 0 1))
     (hwi : InjOn w (Icc 0 1)) : LocConn (arc w) := by
   let S := Icc (0 : ℝ) 1
   have hloc : LocConn S := by
@@ -70,6 +70,65 @@ private theorem image_invert_closed_disk : invertHomeo '' (pt '' closedBall (0 :
         exact (inv_le_one₀ (norm_pos_iff.mpr hz0)).mpr hz
       · change invert (pt z⁻¹) = pt z
         rw [invert_pt_of_ne (inv_ne_zero hz0), inv_inv]
+
+/-- A finite union of closed locally connected sets is locally connected. -/
+private theorem locConn_finset_iUnion {ι : Type*} (I : Finset ι) (K : ι → Region)
+    (hKc : ∀ i, IsClosed (K i)) (hKL : ∀ i, LocConn (K i)) :
+    LocConn (⋃ i ∈ I, K i) := by
+  classical
+  induction I using Finset.induction_on with
+  | empty =>
+    intro x hx
+    simp at hx
+  | insert i I hi hind =>
+    rw [Finset.set_biUnion_insert]
+    exact HydroTrack.locConn_union (hKc i)
+      (I.finite_toSet.isClosed_biUnion fun j _ => hKc j) (hKL i) hind
+
+/-- If the recorded finite arc network together with the disk exterior is
+connected, every complementary face has a genuine extended disk chart.
+This gives the simply connected part of the finite-domain uniformization
+required by 30.1. -/
+theorem exists_extended_of_connected_arc_union {n : ℕ} (w : Fin n → ℝ → ℂ)
+    (hwc : ∀ i, ContinuousOn (w i) (Icc 0 1)) (hwi : ∀ i, InjOn (w i) (Icc 0 1))
+    (hconn : IsConnected (discᶜ ∪ pt '' (⋃ i, arc (w i)))) {A : Set ℂ}
+    (hA : IsComp (D \ ⋃ i, arc (w i)) A) :
+    ∃ G, Extended G disc (pt '' A) := by
+  let K : Region := discᶜ ∪ pt '' (⋃ i, arc (w i))
+  let W (i : Fin n) := pt '' arc (w i)
+  have hWc : ∀ i, IsCompact (W i) := fun i =>
+    (isCompact_Icc.image_of_continuousOn (hwc i)).image OnePoint.continuous_coe
+  have hDc : IsCompact discᶜ := image_invert_closed_disk ▸
+    ((isCompact_closedBall (0 : ℂ) 1).image OnePoint.continuous_coe).image invertHomeo.continuous
+  have hDL : LocConn discᶜ := image_invert_closed_disk ▸
+    (HydroTrack.locConn_pt_image (locConn_convex (convex_closedBall 0 1))).image_homeomorph invertHomeo
+  have hW_eq : pt '' (⋃ i, arc (w i)) = ⋃ i, W i := image_iUnion
+  have hWlc : LocConn (⋃ i, W i) := by
+    have h := locConn_finset_iUnion Finset.univ W (fun i => (hWc i).isClosed)
+      (fun i => HydroTrack.locConn_pt_image (locConn_arc (hwc i) (hwi i)))
+    simpa using h
+  have hWcompact : IsCompact (⋃ i, W i) := isCompact_iUnion hWc
+  have hKc : IsCompact K := by unfold K; rw [hW_eq]; exact hDc.union hWcompact
+  have hKL : LocConn K := by
+    unfold K
+    rw [hW_eq]
+    exact HydroTrack.locConn_union hDc.isClosed hWcompact.isClosed hDL hWlc
+  have hpole : pole ∈ discᶜ := fun ⟨z,_,he⟩ => OnePoint.coe_ne_infty z he
+  have hp : pt (1 : ℂ) ∈ discᶜ := by
+    rintro ⟨z,hz,he⟩
+    have hh := mem_ball_zero_iff.1 hz
+    rw [OnePoint.coe_injective he,norm_one] at hh
+    exact lt_irrefl _ hh
+  have hKn : K.Nontrivial := ⟨pole,Or.inl hpole,pt 1,Or.inl hp,(OnePoint.coe_ne_infty (1 : ℂ)).symm⟩
+  have hEq : Kᶜ = pt '' (D \ ⋃ i, arc (w i)) := by
+    change (discᶜ ∪ pt '' (⋃ i, arc (w i)))ᶜ = _
+    rw [compl_union,compl_compl]
+    exact (Set.image_sdiff (f := pt) OnePoint.coe_injective D _).symm
+  have hAK : IsComp Kᶜ (pt '' A) := by
+    obtain ⟨x,hx,rfl⟩ := hA
+    rw [hEq,HydroTrack.pt_image_connectedComponentIn]
+    exact ⟨pt x,mem_image_of_mem pt hx,rfl⟩
+  exact SphereRiemann.exists_extended hKc hconn hKn (locallyConnectedSpace_of_locConn hKL) hAK
 
 /-- Every disk face cut off by a continuous simple arc attached to the circle has a
 Carathéodory extension of its disk uniformization. -/
