@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N10_1MarkedTail
 import IGBlueprint.Updates
 import IGBlueprint.S03
 
@@ -42,7 +43,8 @@ theorem n9_1 (k : ℝ) (p : Profile) (hk : ordinary k) (hp : p.valid) :
 theorem n9_2 (k : ℝ) (hk : ordinary k) :
     ∃ a : ℝ, 0 < a ∧ ∀ B : ℝ, 0 ≤ B → ∃ C : ℝ, 0 < C ∧
       CapPower k B (avoid k) (avoid k) a C := by
-  sorry
+  exact Lib.N10_1.uniform_cap_estimate k (avoid k) (avoid k) hk
+    (by unfold avoid; linarith [hk.1])
 
 /-- 9.3. Uniformity extends over the *entire* class of invariant inputs. -/
 theorem n9_3 (k : ℝ) (hk : ordinary k) (n : ℕ) (B : ℝ) (hB : 0 ≤ B)
