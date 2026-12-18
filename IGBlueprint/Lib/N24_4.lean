@@ -45,7 +45,7 @@ theorem tendsto_of_approx {a : ℕ → ℝ} {ak : ℕ → ℕ → ℝ} {L : ℝ}
   have t2 := abs_sub_le (ak k n) (Lk k) L
   linarith
 
-variable {Ω : Type} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+variable {Ω : Type} {m' : MeasurableSpace Ω} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {T : Ω → Ω}
 
 /-- The iterates preserve `P`. -/
@@ -212,53 +212,55 @@ theorem mix_iUnion_left (hT : Measurable T) {B : Set Ω} (hB : MeasurableSet B)
   rw [abs_of_nonneg (by linarith)]
   exact hdiff
 
-/-- **Mixing from a generating π-system.** The conclusion is the body of `IGBlueprint.Mixing`. -/
-theorem mixing_of_isPiSystem (hT : Measurable T) (hP : P.map T = P) {S : Set (Set Ω)}
-    (hgen : m = MeasurableSpace.generateFrom S) (hpi : IsPiSystem S)
-    (hmix : ∀ A ∈ S, ∀ B ∈ S,
-      Tendsto (fun n : ℕ => P.real (A ∩ (T^[n]) ⁻¹' B)) atTop (𝓝 (P.real A * P.real B))) :
-    HasLawOn P T P ∧ ∀ A B : Set Ω, MeasurableSet A → MeasurableSet B →
-      Tendsto (fun n : ℕ => P.real (A ∩ (T^[n]) ⁻¹' B)) atTop (𝓝 (P.real A * P.real B)) := by
-  refine ⟨⟨hT.aemeasurable, hP⟩, ?_⟩
-  have hS : ∀ A ∈ S, MeasurableSet A := fun A hA => by
-    rw [hgen]
-    exact MeasurableSpace.measurableSet_generateFrom hA
+/-- Extend the moving event over a smaller observation sigma field. -/
+theorem extend_right (hT : Measurable T) (hP : P.map T = P)
+    (hle : m' ≤ m) {S : Set (Set Ω)}
+    (hgen : m' = MeasurableSpace.generateFrom S) (hpi : IsPiSystem S)
+    {A : Set Ω} (hAm : MeasurableSet A)
+    (hmix : ∀ B ∈ S, Tendsto (corr P T A B) atTop (𝓝 (P.real A * P.real B)))
+    {B : Set Ω} (hB : MeasurableSet[m'] B) : Tendsto (corr P T A B) atTop (𝓝 (P.real A * P.real B)) := by
   have hpre : ∀ n (X : Set Ω), MeasurableSet X → MeasurableSet (T^[n] ⁻¹' X) :=
     fun n X hX => (hT.iterate n) hX
-  -- first slot in `S`, second slot measurable
-  have step1 : ∀ A ∈ S, ∀ B : Set Ω, MeasurableSet B →
-      Tendsto (corr P T A B) atTop (𝓝 (P.real A * P.real B)) := by
-    intro A hA B hB
-    have hAm := hS A hA
-    induction B, hB using MeasurableSpace.induction_on_inter hgen hpi with
-    | empty =>
-      have h0 : corr P T A ∅ = fun _ => (0 : ℝ) := funext fun n => by simp [corr]
-      rw [h0, measureReal_empty, mul_zero]
-      exact tendsto_const_nhds
-    | basic t ht => exact hmix A hA t ht
-    | compl t htm iht =>
-      have e : ∀ n, corr P T A tᶜ n = P.real A - corr P T A t n := by
-        intro n
-        simp only [corr]
-        rw [Set.preimage_compl, ← Set.diff_eq, ← measureReal_diff Set.inter_subset_left
-          (hAm.inter (hpre n t htm))]
-        congr 1
-        ext x
-        simp only [Set.mem_diff, Set.mem_inter_iff]
-        tauto
-      rw [show corr P T A tᶜ = fun n => P.real A - corr P T A t n from funext e]
-      rw [probReal_compl_eq_one_sub htm]
-      have := (tendsto_const_nhds (x := P.real A)).sub iht
-      convert this using 2
-      ring
-    | iUnion f hfd hfm ihf => exact mix_iUnion_right hT hP hAm hfd hfm ihf
-  intro A B hA hB
-  induction A, hA using MeasurableSpace.induction_on_inter hgen hpi with
+  induction B, hB using MeasurableSpace.induction_on_inter (show m' = _ from hgen) hpi with
+  | empty =>
+    have h0 : corr P T A ∅ = fun _ => (0 : ℝ) := funext fun n => by simp [corr]
+    rw [h0, measureReal_empty, mul_zero]
+    exact tendsto_const_nhds
+  | basic t ht => exact hmix t ht
+  | compl t htm iht =>
+    have htm := hle _ htm
+    have e : ∀ n, corr P T A tᶜ n = P.real A - corr P T A t n := by
+      intro n
+      simp only [corr]
+      rw [Set.preimage_compl, ← Set.diff_eq, ← measureReal_diff Set.inter_subset_left
+        (hAm.inter (hpre n t htm))]
+      congr 1
+      ext x
+      simp only [Set.mem_diff, Set.mem_inter_iff]
+      tauto
+    rw [show corr P T A tᶜ = fun n => P.real A - corr P T A t n from funext e]
+    rw [probReal_compl_eq_one_sub htm]
+    have := (tendsto_const_nhds (x := P.real A)).sub iht
+    convert this using 2
+    ring
+  | iUnion f hfd hfm ihf => exact mix_iUnion_right hT hP hAm hfd (fun i => hle _ (hfm i)) ihf
+
+/-- Extend the fixed event over a smaller observation sigma field. -/
+theorem extend_left (hT : Measurable T) (hP : P.map T = P)
+    (hle : m' ≤ m) {S : Set (Set Ω)}
+    (hgen : m' = MeasurableSpace.generateFrom S) (hpi : IsPiSystem S)
+    {B : Set Ω} (hB : MeasurableSet B)
+    (hmix : ∀ A ∈ S, Tendsto (corr P T A B) atTop (𝓝 (P.real A * P.real B)))
+    {A : Set Ω} (hA : MeasurableSet[m'] A) : Tendsto (fun n : ℕ => P.real (A ∩ (T^[n]) ⁻¹' B)) atTop (𝓝 (P.real A * P.real B)) := by
+  have hpre : ∀ n (X : Set Ω), MeasurableSet X → MeasurableSet (T^[n] ⁻¹' X) :=
+    fun n X hX => (hT.iterate n) hX
+  induction A, hA using MeasurableSpace.induction_on_inter (show m' = _ from hgen) hpi with
   | empty =>
     simp only [Set.empty_inter, measureReal_empty, zero_mul]
     exact tendsto_const_nhds
-  | basic t ht => exact step1 t ht B hB
+  | basic t ht => exact hmix t ht
   | compl t htm iht =>
+    have htm := hle _ htm
     have e : ∀ n, P.real (tᶜ ∩ T^[n] ⁻¹' B) = P.real B - P.real (t ∩ T^[n] ⁻¹' B) := by
       intro n
       rw [← real_preimage_iterate hT hP n hB, ← measureReal_diff Set.inter_subset_right
@@ -272,6 +274,21 @@ theorem mixing_of_isPiSystem (hT : Measurable T) (hP : P.map T = P) {S : Set (Se
     have := (tendsto_const_nhds (x := P.real B)).sub iht
     convert this using 2
     ring
-  | iUnion f hfd hfm ihf => exact mix_iUnion_left hT hB hfd hfm ihf
+  | iUnion f hfd hfm ihf => exact mix_iUnion_left hT hB hfd (fun i => hle _ (hfm i)) ihf
+
+/-- **Mixing from a generating π-system.** The conclusion is the body of `IGBlueprint.Mixing`. -/
+theorem mixing_of_isPiSystem (hT : Measurable T) (hP : P.map T = P) {S : Set (Set Ω)}
+    (hgen : m = MeasurableSpace.generateFrom S) (hpi : IsPiSystem S)
+    (hmix : ∀ A ∈ S, ∀ B ∈ S,
+      Tendsto (fun n : ℕ => P.real (A ∩ (T^[n]) ⁻¹' B)) atTop (𝓝 (P.real A * P.real B))) :
+    HasLawOn P T P ∧ ∀ A B : Set Ω, MeasurableSet A → MeasurableSet B →
+      Tendsto (fun n : ℕ => P.real (A ∩ (T^[n]) ⁻¹' B)) atTop (𝓝 (P.real A * P.real B)) := by
+  refine ⟨⟨hT.aemeasurable, hP⟩, ?_⟩
+  intro A B hA hB
+  refine extend_left hT hP le_rfl hgen hpi hB (fun C hC => ?_) hA
+  have hCm : MeasurableSet C := by
+    rw [hgen]
+    exact MeasurableSpace.measurableSet_generateFrom hC
+  exact extend_right hT hP le_rfl hgen hpi hCm (hmix C hC) hB
 
 end IGBlueprint.Lib.N24_4
