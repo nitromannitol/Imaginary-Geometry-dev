@@ -35,13 +35,12 @@ theorem exists_common_clock {p q : RawCurve} (hp : Function.Injective p) (hq : F
 
 /-- The actual bank piece is the raw affine restriction of the original
 curve, mapped by the inverse bank chart. -/
-theorem bank_piece_raw {C : Cap} {A : BankView} {v : ℝ} {s : Side}
-    (hA : A.good C v s) {c : Curve} {u t x : ℝ} (hc : A.clear C c u t x)
-    (hinj : InjOn c.run (Icc u t)) :
+theorem bank_piece_raw_of_interval {C : Cap} {A : BankView} {v : ℝ} {s : Side}
+    (hA : A.good C v s) {c : Curve} {u t : ℝ} (hu : 0 ≤ u) (hut : u < t) (ht : t ≤ 1)
+    (hinside : c.run '' Icc u t ⊆ A.neighborhood C) (hinj : InjOn c.run (Icc u t)) :
     ∃ p : RawCurve, A.piece C c u t = Curve.ofRaw p ∧
       Function.Injective p ∧ ∀ θ : unitInterval,
         p θ = InverseOn A.f (closure (onSphere C.inside)) (c.run (u+(t-u)*θ)) := by
-  obtain ⟨hu,hut,ht,hx,hinside,hbefore,hs⟩ := hc
   let K := A.neighborhood C
   let f := InverseOn A.f (closure (onSphere C.inside))
   let P := partP c u t
@@ -68,5 +67,14 @@ theorem bank_piece_raw {C : Cap} {A : BankView} {v : ℝ} {s : Side}
   have hh := congrArg A.f he
   change A.f (f (P θ)) = A.f (f (P θ')) at hh
   rwa [(inverse_spec hA (hP θ)).2,(inverse_spec hA (hP θ')).2] at hh
+
+/-- The original cleared-bank form of the raw piece representation. -/
+theorem bank_piece_raw {C : Cap} {A : BankView} {v : ℝ} {s : Side}
+    (hA : A.good C v s) {c : Curve} {u t x : ℝ} (hc : A.clear C c u t x)
+    (hinj : InjOn c.run (Icc u t)) :
+    ∃ p : RawCurve, A.piece C c u t = Curve.ofRaw p ∧
+      Function.Injective p ∧ ∀ θ : unitInterval,
+        p θ = InverseOn A.f (closure (onSphere C.inside)) (c.run (u+(t-u)*θ)) :=
+  bank_piece_raw_of_interval hA hc.1 hc.2.1 hc.2.2.1.le hc.2.2.2.2.1 hinj
 
 end IGBlueprint.Lib.N4_6CommonClock
