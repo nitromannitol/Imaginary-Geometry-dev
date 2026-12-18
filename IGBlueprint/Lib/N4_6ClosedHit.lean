@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N4_6PrefixStop
 import IGBlueprint.Lib.N6_1Curve
 import IGBlueprint.Lib.N1_1Join
+import IGBlueprint.Lib.N15_3G1Cut
 
 /-! First hits of closed physical test sets are valid ordered prefix stops.
 In particular the images of the countable rational closed balls in a
@@ -14,6 +15,7 @@ open Set Filter Topology MeasureTheory
 namespace IGBlueprint.Lib.N4_6ClosedHit
 
 open IGBlueprint IGBlueprint.Lib.N37_3
+open IGBlueprint.Lib.N15_3G1Cut (firstTime_bdd firstTime_mem firstTime_le trace_eq_range)
 open IGBlueprint.Lib.StrongMarkov
 
 /-- A closed target met by the trace is met at the first hitting time. -/
