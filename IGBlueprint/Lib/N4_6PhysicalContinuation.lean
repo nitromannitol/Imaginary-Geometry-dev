@@ -26,7 +26,7 @@ open QuantumZipper (Hbar)
 /-- In the observed rational window a later proper curve interval is confined
 to the shared component closure, including its genuine forward contacts. The
 initial boundary point need not itself admit a complete physical upper collar. -/
-theorem continuation_in_receiving_component {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
+theorem continuation_in_receiving_domain {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
     (hA : A.good C v s) {x : ℝ} (hx : x ∈ Ioo C.l C.r) {j : ℚ × ℚ}
     (hxO : realPt x ∈ rationalNeighborhood j)
     (hVeq : points C.inside ∩ pt ⁻¹' rationalNeighborhood j = rationalWindow j)
@@ -43,7 +43,9 @@ theorem continuation_in_receiving_component {C : Cap} (hC : C.valid) {A : BankVi
     (∀ y ∈ forward C s x, realPt y ∈ O → ∃ ε > 0, ball (y : ℂ) ε ∩ H ⊆ L) →
     (x : ℂ) ∈ closure L →
     (∃ t ∈ Ioc (cl a i) b, bankRun C A a.path t ∈ closure L) →
-    MapsTo (bankRun C A a.path) (Icc (cl a i) b) (closure L) := by
+    MapsTo (bankRun C A a.path) (Icc (cl a i) b) (closure L) ∧
+    MapsTo (bankRun C A a.path) (Ioc (cl a i) b)
+      (L ∪ Complex.ofReal '' (forward C s x ∩ {y | realPt y ∈ O})) := by
   let O := rationalNeighborhood j
   let V := points C.inside ∩ pt ⁻¹' O
   let U := localOff V A (a.segment i)
@@ -99,6 +101,12 @@ theorem continuation_in_receiving_component {C : Cap} (hC : C.valid) {A : BankVi
     (isPreconnected_Ioc.image γ (hγc.mono Ioc_subset_Icc_self))
     (image_subset_iff.2 (fun z hz => hH z ⟨hz.1.le,hz.2⟩))
     (image_subset_iff.2 hdom) (by obtain ⟨t,ht,htL⟩ := hentry; exact ⟨γ t,⟨t,ht,rfl⟩,htL⟩)
+  refine ⟨?_,?_⟩
+  swap
+  · intro τ hτ
+    rcases hdom τ hτ with hU | hJ
+    · exact Or.inl (mem_component_of_mem_closure hUo (hS ⟨τ,hτ,rfl⟩) hU)
+    · exact Or.inr hJ
   intro τ hτ
   rcases hτ.1.eq_or_lt with he | he
   · have htip : a.path.run (cl a i) = A.f (realPt x) := (run_cl_eq hg hL i).trans hcontact
@@ -109,5 +117,28 @@ theorem continuation_in_receiving_component {C : Cap} (hC : C.valid) {A : BankVi
     rw [htip,IGBlueprint.Lib.N4_6ClearArc.inverse_left hA hxK]
     exact hxL
   · exact hS ⟨τ,⟨he,hτ.2⟩,rfl⟩
+
+/-- The component closure conclusion of the receiving domain lemma. -/
+theorem continuation_in_receiving_component {C : Cap} (hC : C.valid) {A : BankView} {v : ℝ} {s : Side}
+    (hA : A.good C v s) {x : ℝ} (hx : x ∈ Ioo C.l C.r) {j : ℚ × ℚ}
+    (hxO : realPt x ∈ rationalNeighborhood j)
+    (hVeq : points C.inside ∩ pt ⁻¹' rationalNeighborhood j = rationalWindow j)
+    (hbase : ∀ y : ℝ, realPt y ∈ rationalNeighborhood j → y ∈ Ioo C.l C.r)
+    {a : Stage} (hg : a.generated) (hW : Continuous a.W) (h0 : a.W 0 = 0) (hl : 0 < a.life) (hs : SimpleStage a)
+    {i : ℝ≥0} (hi : (i : ℝ≥0∞) < a.life) (hrec : NewRecord a s i) (hcontact : pt (a.η i) = A.f (realPt x))
+    {b : ℝ} (hib : cl a i < b) (hb : b < 1)
+    (hobs : ∀ τ ∈ Icc (cl a i) b, a.path.run τ ∈ A.neighborhood C ∧
+      InverseOn A.f (closure (onSphere C.inside)) (a.path.run τ) ∈ rationalNeighborhood j)
+    {p₀ : ℂ} :
+    let O := rationalNeighborhood j
+    let U := localOff (points C.inside ∩ pt ⁻¹' O) A (a.segment i)
+    let L := connectedComponentIn U p₀
+    (∀ y ∈ forward C s x, realPt y ∈ O → ∃ ε > 0, ball (y : ℂ) ε ∩ H ⊆ L) →
+    (x : ℂ) ∈ closure L →
+    (∃ t ∈ Ioc (cl a i) b, bankRun C A a.path t ∈ closure L) →
+    MapsTo (bankRun C A a.path) (Icc (cl a i) b) (closure L) := by
+  dsimp only
+  intro hcol hxL hentry
+  exact (continuation_in_receiving_domain hC hA hx hxO hVeq hbase hg hW h0 hl hs hi hrec hcontact hib hb hobs hcol hxL hentry).1
 
 end IGBlueprint.Lib.N4_6PhysicalContinuation
