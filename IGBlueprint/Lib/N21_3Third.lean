@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N21_3Pas
-import IGBlueprint.S20
-import IGBlueprint.S21Radial
+import IGBlueprint.Lib.N20_0EntranceLaw
+import IGBlueprint.Lib.N20_0Kernel
 import IGBlueprint.Seeds
 
 set_option autoImplicit false
@@ -11,9 +11,9 @@ open scoped NNReal ENNReal Real Classical
 
 /-! # Node 21.3, third conjunct: the mark is restored from the unmarked capacity history
 
-Under the plane law of 20.0 the restart kernel at a deterministic cut is the radial law of the
-reciprocal one-force word (`PlaneRestart`). By 21.1 that law is carried by solutions of the radial
-equation, whose separator gap is passive (`mem_pasSet_of_solves`). Hence almost surely the separator
+Under the established plane law the restart kernel at a deterministic cut is the radial law of the
+reciprocal one-force word (`PlaneRestart`). Transport of the one-force radial law shows that it is
+carried by solutions of the radial equation, whose separator gap is passive (`mem_pasSet_of_solves`). Hence almost surely the separator
 is passive from every integer cut, hence from every cut (`passiveFrom_shift`), and the recovery map
 `markMap` of `N21_3Meas` gives `e.past t` from `e.unmarked t` (`recovers_past`). -/
 
@@ -23,25 +23,26 @@ open IGBlueprint
 
 /-- 20.0 gives the plane law for `p.rayLaw`. -/
 theorem rayLaw_planeLaw (p : Seed) (hp : p.good) : PlaneLaw p.q p.ρ p.μ p.rayLaw := by
-  obtain ⟨P, hP, -⟩ := (n20_0 p.q p.ρ p.μ hp.1 hp.2).2.2.2.2.1
+  obtain ⟨P, hP⟩ := N20_0.exists_planeLaw (μ := p.μ) hp.1 hp.2
   exact Classical.epsilon_spec (p := PlaneLaw p.q p.ρ p.μ) ⟨P, hP⟩
 
 theorem neg_seed_μ (p : Seed) : -p.μ = p.b / Real.sqrt p.q := by
   simp [Seed.μ, neg_div]
 
-/-- 21.1 for the reciprocal word with an admissible gap. -/
+/-- The reciprocal one-force word with an admissible gap has the transported
+radial law of its one-mark representative. -/
 theorem radialLaw_reciprocal (p : Seed) (hp : p.good) {w v : ℝ} (hX : w - v ∈ Icc 0 (2 * π)) :
     RadialLaw p.q (-p.μ) (CircleWord.reciprocal w v p.ρ)
       (radial p.q (-p.μ) (CircleWord.reciprocal w v p.ρ)) := by
-  have hord : (CircleWord.reciprocal w v p.ρ).ordered := by
-    rw [reciprocal_eq]
-    refine sw_ordered _ _ _ _ ?_
-    push_cast
-    exact ⟨by linarith [hX.2], by linarith [hX.1]⟩
-  have h := ((n21_1 p.q p.b 0 hp.1).1 _ hord).2.1
-  rw [← neg_seed_μ] at h
-  obtain ⟨ν, hν, -⟩ := h
-  exact Classical.epsilon_spec (p := RadialLaw p.q (-p.μ) (CircleWord.reciprocal w v p.ρ)) ⟨ν, hν⟩
+  have hx : v + 2 * π - w ∈ Icc 0 (2 * π) := ⟨by linarith [hX.2], by linarith [hX.1]⟩
+  have h1 := OneUnique.radialLaw_radial (q := p.q) (μ := -p.μ) (w := w) hp.2 hx
+  have hword : CircleWord.one w (w + (v + 2 * π - w)) p.ρ =
+      N20_1R.a1 w (v - -(2 * π)) p.ρ 0 := by
+    change (⟨w, [(w + (v + 2 * π - w), p.ρ, 0)]⟩ : CircleWord) = ⟨w, [(v - -(2 * π), p.ρ, 0)]⟩
+    rw [show w + (v + 2 * π - w) = v - -(2 * π) by ring]
+  rw [hword] at h1
+  have h2 := N20_1R.radialLaw_shift (c := -(2 * π)) (v := v) (k := 1) (k' := 0) (by push_cast; ring) h1
+  exact Classical.epsilon_spec (p := RadialLaw p.q (-p.μ) (CircleWord.reciprocal w v p.ρ)) ⟨_, h2⟩
 
 theorem isProbabilityMeasure_of_radialLaw {q μ : ℝ} {a : CircleWord} {ν : Measure Radial}
     (h : RadialLaw q μ a ν) : IsProbabilityMeasure ν := by
