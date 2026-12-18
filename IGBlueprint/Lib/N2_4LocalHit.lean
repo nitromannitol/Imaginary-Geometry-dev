@@ -32,26 +32,26 @@ theorem measure_eventually_mem_le {E : ℕ → Set Ω} {ε : ℝ≥0∞}
 /-- Optional stopping specialized to the two gaps in the truncated one-mark dynamics. -/
 theorem tamed_measure_exit_le {L H V : ℝ} {F : OneMarkState → ℝ}
     (hB : IsFilteredBrownianReal 𝓖 B Q) (hBc : ∀ ω, Continuous (B · ω))
-    (hB0 : ∀ ω, B 0 ω = 0) (hρ : -2 < ρ) (hc : 0 < c) (ha : a ∈ Ioo 0 1)
+    (hB0 : ∀ ω, B 0 ω = 0) (hc : 0 < c) (ha : a ∈ Ioo 0 1)
     (hF : ContDiffOn ℝ 3 F (scaleRegion sk 0))
-    (hgen : ∀ p ∈ landingRegion sk c a d R, Ito.itoGen F p (tPsi sk ρ c p) = 0)
+    (hgen : ∀ p ∈ landingRegion sk c a d R, Ito.itoGen F p (pairDrift sk ρ c p) = 0)
     (hlow : ∀ p ∈ landingRegion sk c a d R, L ≤ F p)
-    (h0 : ∀ ω, statePath (tState sk ρ c y (fun _ => x) B) B 0 ω ∉ landingExit sk c a d R)
-    (hstart : ∀ ω, F (tState sk ρ c y (fun _ => x) B 0 ω, 0) = V) :
-    let Λ := tState sk ρ c y (fun _ => x) B
+    (h0 : ∀ ω, statePath (pairState sk ρ c y x B) B 0 ω ∉ landingExit sk c a d R)
+    (hstart : ∀ ω, F (pairState sk ρ c y x B 0 ω, 0) = V) :
+    let Λ := pairState sk ρ c y x B
     (H - L) * Q.real {ω | H ≤ F (statePath Λ B (hitStop Λ B (landingExit sk c a d R) N ω) ω)}
       ≤ V - L :=
   mul_measure_ge_hitStop_le hB hBc hB0
-    (measurable_tState hρ hc hB.2.1 measurable_const)
-    (fun ω => continuous_tState hρ hc (hBc ω))
-    (fun ω t => tState_eq hρ hc (hBc ω) t)
-    (isOpen_scaleRegion sk 0) hF (continuous_tPsi hρ hc).continuousOn isCompact_landingRegion
+    (measurable_pairState hc hB.2.1 hBc)
+    (fun ω => continuous_pairState hc (hBc ω))
+    (fun ω t => pairState_eq hc (hBc ω) t)
+    (isOpen_scaleRegion sk 0) hF (continuous_pairDrift hc).continuousOn isCompact_landingRegion
     (landingRegion_subset hc ha) isClosed_landingExit closure_compl_landingExit_subset h0 hgen hlow hstart
 
 /-- The compact exit estimates use deterministic initial gaps. -/
 theorem tamed_state_zero (ω : Ω) :
-    tState sk ρ c y (fun _ : Ω => x) B 0 ω = (0, fun _ => x, fun _ => 0, y) := by
-  simp [tState, tU1, tU2, Sec2.markFlow_zero]
+    pairState sk ρ c y x B 0 ω = (0, fun _ => x, fun _ => 0, y) := by
+  simp [pairState, tU1, passiveIncrement, gapShift, Sec2.markFlow_zero]
 
 /-- The positive scale function, as an observable on the full state. Outside the gap interval
 its additive normalization does not affect the localized generator. -/
@@ -71,12 +71,12 @@ theorem scaleFromZero_le_scaleFromZero {α β u v : ℝ}
 
 theorem measure_scale_exit_le (hB : IsFilteredBrownianReal 𝓖 B Q)
     (hBc : ∀ ω, Continuous (B · ω)) (hB0 : ∀ ω, B 0 ω = 0)
-    (hq : 0 < q) (hsk : sk ^ 2 = q) (hρ : -2 < ρ) (hc : 0 < c) (ha : a ∈ Ioo 0 1)
+    (hq : 0 < q) (hsk : sk ^ 2 = q) (hc : 0 < c) (ha : a ∈ Ioo 0 1)
     (hα : 2 * (2 + ρ) / q < 1)
     (h0 : ((0, fun _ : Fin 1 => x, fun _ : Fin 0 => 0, y), 0) ∉ landingExit sk c a d R) :
     let α := 2 * (2 + ρ) / q
     let β := 2 * (4 + ρ - q) / q
-    let Λ := tState sk ρ c y (fun _ => x) B
+    let Λ := pairState sk ρ c y x B
     scaleFromZero α β a *
         Q.real {ω | a ≤ gapRatio sk 0 (statePath Λ B (hitStop Λ B (landingExit sk c a d R) N ω) ω)}
       ≤ scaleFromZero α β (x / y) := by
@@ -84,7 +84,7 @@ theorem measure_scale_exit_le (hB : IsFilteredBrownianReal 𝓖 B Q)
   dsimp only
   let α := 2 * (2 + ρ) / q
   let β := 2 * (4 + ρ - q) / q
-  let Λ := tState sk ρ c y (fun _ => x) B
+  let Λ := pairState sk ρ c y x B
   let F := positiveScaleObs α β sk
   let p₀ : OneMarkState := ((0, fun _ => x, fun _ => 0, y), 0)
   have hstart (ω : Ω) : statePath Λ B 0 ω = p₀ := by
@@ -94,9 +94,9 @@ theorem measure_scale_exit_le (hB : IsFilteredBrownianReal 𝓖 B Q)
     landingRegion_subset hc ha (closure_compl_landingExit_subset (subset_closure h0))
   have hg₀ : gapRatio sk 0 p₀ = x / y := by simp [p₀, gapRatio, gapU, gapX, stW]
   have hdiff : ContDiffOn ℝ 3 F (scaleRegion sk 0) := (contDiffOn_scaleObs α β sk 0).add contDiffOn_const
-  have hgen p (hp : p ∈ landingRegion sk c a d R) : Ito.itoGen F p (tPsi sk ρ c p) = 0 := by
+  have hgen p (hp : p ∈ landingRegion sk c a d R) : Ito.itoGen F p (pairDrift sk ρ c p) = 0 := by
     have hreg := landingRegion_subset hc ha hp
-    obtain ⟨hU, hX⟩ := tPsi_eq_on_landingRegion hc ha hρ hp
+    obtain ⟨hU, hX⟩ := pairDrift_eq_on_landingRegion hc ha hp
     have hscale : ContDiffAt ℝ 2 (scaleObs α β sk (0 : Fin 1)) p :=
       ((contDiffOn_scaleObs α β sk (0 : Fin 1)).contDiffAt
         ((isOpen_scaleRegion sk (0 : Fin 1)).mem_nhds hreg)).of_le (by norm_num)
@@ -113,14 +113,14 @@ theorem measure_scale_exit_le (hB : IsFilteredBrownianReal 𝓖 B Q)
     rw [he]
     change positiveScaleObs α β sk p₀ = _
     rw [positiveScaleObs_eq (show α < 1 from hα) hp₀, hg₀]
-  have hbound := tamed_measure_exit_le (H := scaleFromZero α β a) (N := N) hB hBc hB0 hρ hc ha
+  have hbound := tamed_measure_exit_le (H := scaleFromZero α β a) (N := N) hB hBc hB0 hc ha
     hdiff hgen hlow h0' hvalue
   rw [sub_zero, sub_zero] at hbound
   have hsub :
       {ω | a ≤ gapRatio sk 0 (statePath Λ B (hitStop Λ B (landingExit sk c a d R) N ω) ω)} ⊆
         {ω | scaleFromZero α β a ≤ F (statePath Λ B (hitStop Λ B (landingExit sk c a d R) N ω) ω)} := by
     intro ω hω
-    have hmem := mem_K_of_le_hitStop (N := N) (fun ω => continuous_tState hρ hc (hBc ω))
+    have hmem := mem_K_of_le_hitStop (N := N) (fun ω => continuous_pairState hc (hBc ω))
       hBc closure_compl_landingExit_subset (h0' ω) le_rfl
     have hreg := landingRegion_subset hc ha hmem
     exact (scaleFromZero_le_scaleFromZero hα ha (ratio_mem hreg) hω).trans_eq
@@ -132,14 +132,14 @@ theorem measure_scale_exit_le (hB : IsFilteredBrownianReal 𝓖 B Q)
 before the ratio barrier or a compact exit. -/
 theorem measure_distance_exit_le {K M : ℝ} (hB : IsFilteredBrownianReal 𝓖 B Q)
     (hBc : ∀ ω, Continuous (B · ω)) (hB0 : ∀ ω, B 0 ω = 0)
-    (hq : 0 < q) (hsk : sk ^ 2 = q) (hρ : -2 < ρ) (hc : 0 < c)
+    (hq : 0 < q) (hsk : sk ^ 2 = q) (hc : 0 < c)
     (ha : a ∈ Ioo 0 1) (hd : 0 < d) (hdM : d ≤ M)
     (hK : ∀ r ∈ Ioc 0 a, |exposureCorrector q (2 * (2 + ρ) / q) (2 * (4 + ρ - q) / q) a r| ≤ K)
     (hM : ∀ p ∈ Metric.closedBall (0 : OneMarkState) R, pointDistance 0 p ≤ M)
     (h0 : ((0, fun _ : Fin 1 => x, fun _ : Fin 0 => 0, y), 0) ∉ landingExit sk c a d R) :
     let α := 2 * (2 + ρ) / q
     let β := 2 * (4 + ρ - q) / q
-    let Λ := tState sk ρ c y (fun _ => x) B
+    let Λ := pairState sk ρ c y x B
     (Real.log M - Real.log d) *
         Q.real {ω | pointDistance 0 (statePath Λ B (hitStop Λ B (landingExit sk c a d R) N ω) ω) ≤ d}
       ≤ -Real.log (y - x) + exposureCorrector q α β a (x / y) + Real.log M + K := by
@@ -147,19 +147,18 @@ theorem measure_distance_exit_le {K M : ℝ} (hB : IsFilteredBrownianReal 𝓖 B
   dsimp only
   let α := 2 * (2 + ρ) / q
   let β := 2 * (4 + ρ - q) / q
-  let Λ := tState sk ρ c y (fun _ => x) B
+  let Λ := pairState sk ρ c y x B
   let F : OneMarkState → ℝ := correctedDistance q α β a sk (0 : Fin 1)
   let p₀ : OneMarkState := ((0, fun _ => x, fun _ => 0, y), 0)
-  have hα : 0 < α := div_pos (mul_pos (by norm_num) (by linarith)) hq
   have hstart (ω : Ω) : statePath Λ B 0 ω = p₀ := by
     simp only [statePath, Λ, tamed_state_zero, hB0, p₀]
   have h0' (ω : Ω) : statePath Λ B 0 ω ∉ landingExit sk c a d R := by simpa only [hstart] using h0
   have hg₀ : gapRatio sk 0 p₀ = x / y := by simp [p₀, gapRatio, gapU, gapX, stW]
   have hpoint₀ : pointDistance 0 p₀ = y - x := rfl
-  have hdiff : ContDiffOn ℝ 3 F (scaleRegion sk 0) := contDiffOn_correctedDistance hq.ne' hα ha
-  have hgen p (hp : p ∈ landingRegion sk c a d R) : Ito.itoGen F p (tPsi sk ρ c p) = 0 := by
-    obtain ⟨hU, hX⟩ := tPsi_eq_on_landingRegion hc ha hρ hp
-    exact itoGen_correctedDistance hq hsk hρ ha (landingRegion_subset hc ha hp) hU hX
+  have hdiff : ContDiffOn ℝ 3 F (scaleRegion sk 0) := contDiffOn_correctedDistance hq.ne' ha
+  have hgen p (hp : p ∈ landingRegion sk c a d R) : Ito.itoGen F p (pairDrift sk ρ c p) = 0 := by
+    obtain ⟨hU, hX⟩ := pairDrift_eq_on_landingRegion hc ha hp
+    exact itoGen_correctedDistance hq hsk ha (landingRegion_subset hc ha hp) hU hX
   have hcorr p (hp : p ∈ landingRegion sk c a d R) :
       -K ≤ exposureCorrector q α β a (gapRatio sk 0 p) :=
     (abs_le.1 (hK _ ⟨(ratio_mem (landingRegion_subset hc ha hp)).1,
@@ -174,7 +173,7 @@ theorem measure_distance_exit_le {K M : ℝ} (hB : IsFilteredBrownianReal 𝓖 B
     rw [he]
     change -Real.log (pointDistance (0 : Fin 1) p₀) + exposureCorrector q α β a (gapRatio sk 0 p₀) = _
     rw [hg₀, hpoint₀]
-  have hbound := tamed_measure_exit_le (H := -Real.log d - K) (N := N) hB hBc hB0 hρ hc ha
+  have hbound := tamed_measure_exit_le (H := -Real.log d - K) (N := N) hB hBc hB0 hc ha
     hdiff hgen hlow h0' hvalue
   have hsub :
       {ω | pointDistance 0 (statePath Λ B (hitStop Λ B (landingExit sk c a d R) N ω) ω) ≤ d} ⊆
@@ -182,7 +181,7 @@ theorem measure_distance_exit_le {K M : ℝ} (hB : IsFilteredBrownianReal 𝓖 B
     intro ω hω
     set p := statePath Λ B (hitStop Λ B (landingExit sk c a d R) N ω) ω
     have hmem : p ∈ landingRegion sk c a d R := mem_K_of_le_hitStop
-      (fun ω => continuous_tState hρ hc (hBc ω)) hBc closure_compl_landingExit_subset (h0' ω) le_rfl
+      (fun ω => continuous_pairState hc (hBc ω)) hBc closure_compl_landingExit_subset (h0' ω) le_rfl
     have heq : pointDistance 0 p = d := le_antisymm hω hmem.2.2.1
     change -Real.log d - K ≤ -Real.log (pointDistance 0 p) + exposureCorrector q α β a (gapRatio sk 0 p)
     rw [heq]
