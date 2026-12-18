@@ -1,3 +1,5 @@
+import IGBlueprint.Lib.N24_5H
+import IGBlueprint.Lib.N23_1InteriorRestarts
 import IGBlueprint.Lib.N29_1InteriorCanon
 import IGBlueprint.Lib.N29_1InteriorEvent
 
