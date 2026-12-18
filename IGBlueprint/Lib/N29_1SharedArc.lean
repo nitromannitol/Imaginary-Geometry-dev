@@ -49,40 +49,67 @@ private theorem exists_normalized_clock {R : ℝ → ℝ} (hc : ContinuousOn R u
   field_simp
   ring
 
-/-- Inclusion of the first log passage's unit-time arc in a proper second log passage gives
-an actual matched piece in their projections, with possibly reversed orientation. -/
-theorem sharedAny_of_unit_arc {a b : Passage} {z : ℂ}
+/-- Inclusion of any nondegenerate closed lifted arc in a proper second log passage gives
+an actual matched piece of their projections, with possibly reversed orientation. -/
+theorem sharedAny_of_closed_arc {a b : Passage} {z : ℂ}
     (ha : ProperLine a.pos) (hb : ProperLine b.pos) (hIa : a.I = univ) (hIb : b.I = univ)
-    (hsub : a.pos '' unitInterval ⊆ range b.pos) : (a.project z).sharedAny (b.project z) := by
-  let R := Function.invFun b.pos ∘ a.pos
-  have hR (u : ℝ) (hu : u ∈ unitInterval) : b.pos (R u) = a.pos u :=
-    Function.invFun_eq (hsub (mem_image_of_mem _ hu))
+    {s t : ℝ} (hst : s < t) (hsub : a.pos '' Icc s t ⊆ range b.pos) :
+    (a.project z).sharedAny (b.project z) := by
+  let ATime := fun u : ℝ => s + (t-s)*u
+  have hAc : Continuous ATime := continuous_const.add (continuous_const.mul continuous_id)
+  have hAi : Function.Injective ATime := by
+    intro u v he
+    exact mul_left_cancel₀ (sub_ne_zero.2 hst.ne') (add_left_cancel he)
+  have hMap : MapsTo ATime unitInterval (Icc s t) := by
+    intro u hu
+    have hst' : 0 ≤ t-s := sub_nonneg.2 hst.le
+    have h1 : 0 ≤ (t-s)*u := mul_nonneg hst' hu.1
+    have h2 : (t-s)*u ≤ t-s := mul_le_of_le_one_right hst' hu.2
+    change s ≤ s+(t-s)*u ∧ s+(t-s)*u ≤ t
+    exact ⟨by linarith, by linarith⟩
+  let R := Function.invFun b.pos ∘ a.pos ∘ ATime
+  have hR (u : ℝ) (hu : u ∈ unitInterval) : b.pos (R u) = a.pos (ATime u) :=
+    Function.invFun_eq (hsub (mem_image_of_mem _ (hMap hu)))
   have hRc : ContinuousOn R unitInterval :=
-    (continuousOn_time hb).comp ha.cont.continuousOn fun u hu => hsub (mem_image_of_mem _ hu)
+    (continuousOn_time hb).comp (ha.cont.comp hAc).continuousOn fun u hu =>
+      hsub (mem_image_of_mem _ (hMap hu))
   have hRi : InjOn R unitInterval := by
     intro u hu v hv he
+    apply hAi
     apply ha.inj
     rw [← hR u hu, ← hR v hv, he]
   have h0 : (0 : ℝ) ∈ unitInterval := ⟨le_rfl, zero_le_one⟩
   have h1 : (1 : ℝ) ∈ unitInterval := ⟨zero_le_one, le_rfl⟩
   obtain ⟨e, he⟩ := exists_normalized_clock hRc hRi
   have hpt : Continuous pt := OnePoint.continuous_coe
-  let A : RawCurve := ⟨fun u => pt (Complex.exp (a.pos u) + z),
-    hpt.comp ((Complex.continuous_exp.comp (ha.cont.comp continuous_subtype_val)).add continuous_const)⟩
+  let A : RawCurve := ⟨fun u => pt (Complex.exp (a.pos (ATime u)) + z),
+    hpt.comp ((Complex.continuous_exp.comp (ha.cont.comp (hAc.comp continuous_subtype_val))).add continuous_const)⟩
   let B : RawCurve := ⟨fun u => pt (Complex.exp (b.pos (R 0 + (R 1 - R 0) * u)) + z),
     hpt.comp ((Complex.continuous_exp.comp (hb.cont.comp
       (continuous_const.add (continuous_const.mul continuous_subtype_val)))).add continuous_const)⟩
   have hcost : matchCost A B = 0 := N1_2.matchCost_eq_zero_of e fun u => by
-    change pt (Complex.exp (a.pos u) + z) = pt (Complex.exp (b.pos (R 0 + (R 1 - R 0) * (e u : ℝ))) + z)
+    change pt (Complex.exp (a.pos (ATime u)) + z) = pt (Complex.exp (b.pos (R 0 + (R 1 - R 0) * (e u : ℝ))) + z)
     rw [← he u, hR u u.2]
-  have haeq : (a.project z).piece 0 1 = Curve.ofRaw A := N17_2Chart.ofFun_eq fun u => by
-    simp [A, Passage.project]
+  have haeq : (a.project z).piece s t = Curve.ofRaw A := N17_2Chart.ofFun_eq fun u => rfl
   have hbeq : (b.project z).piece (R 0) (R 1) = Curve.ofRaw B := N17_2Chart.ofFun_eq fun u => rfl
-  refine ⟨0, by simp [Passage.project, hIa], 1, by simp [Passage.project, hIa], R 0,
-    by simp [Passage.project, hIb], R 1, by simp [Passage.project, hIb], zero_lt_one, ?_, ?_⟩
+  refine ⟨s, by simp [Passage.project, hIa], t, by simp [Passage.project, hIa], R 0,
+    by simp [Passage.project, hIb], R 1, by simp [Passage.project, hIb], hst, ?_, ?_⟩
   · exact fun h => zero_ne_one (hRi h0 h1 h)
   · rw [haeq, hbeq]
     exact Quot.sound hcost
+
+/-- Inclusion of a unit-time arc in another proper passage gives a matched projected piece. -/
+theorem sharedAny_of_unit_arc {a b : Passage} {z : ℂ}
+    (ha : ProperLine a.pos) (hb : ProperLine b.pos) (hIa : a.I = univ) (hIb : b.I = univ)
+    (hsub : a.pos '' unitInterval ⊆ range b.pos) : (a.project z).sharedAny (b.project z) :=
+  sharedAny_of_closed_arc ha hb hIa hIb zero_lt_one hsub
+
+/-- Distinct projected pieces preclude running along any nondegenerate lifted arc. -/
+theorem no_runAlong_of_no_sharedAny {a b : Passage} {z : ℂ}
+    (ha : ProperLine a.pos) (hb : ProperLine b.pos) (hIa : a.I = univ) (hIb : b.I = univ)
+    (h : ¬ (a.project z).sharedAny (b.project z)) {s t : ℝ} (hst : s < t) :
+    ¬ a.pos '' Icc s t ⊆ range b.pos :=
+  fun hs => h (sharedAny_of_closed_arc ha hb hIa hIb hst hs)
 
 /-- Equal proper lifted ranges imply a nondegenerate common projected piece. -/
 theorem sharedAny_of_equal_ranges {a b : Passage} {z : ℂ}
