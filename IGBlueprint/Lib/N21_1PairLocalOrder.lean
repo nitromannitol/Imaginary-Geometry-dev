@@ -13,11 +13,10 @@ namespace IGBlueprint.Lib.N21_1Pair
 /-- Order is preserved by the local integrated force equations, with
 any common continuous driver and admissible endpoint occupation.
 This applies before the global lifetime and killing are constructed. -/
-theorem local_radial_order {a : CircleWord} {R : Radial} {T : ℝ≥0}
-    (hR : R.frozen a) (hinit : ∀ i : a.Idx, R.gap a i 0=a.gap i)
-    (ha : a.ordered)
+theorem local_radial_order_from_initial {a : CircleWord} {R : Radial} {T : ℝ≥0}
+    (hR : R.frozen a) (ha : Monotone (fun i : a.Idx => R.gap a i 0))
     (hno : ∀ i : a.Idx, ∀ t ≤ T, noCollisionTime (R.gap a i) t)
-    (hforce : ∀ i : a.Idx, ∀ t ≤ T, R.V i.val t=a.v i+cotInt (R.gap a i) t) :
+    (hforce : ∀ i : a.Idx, ∀ t ≤ T, R.V i.val t=R.V i.val 0+cotInt (R.gap a i) t) :
     ∀ t ≤ T, Monotone (fun i : a.Idx => R.gap a i t) := by
   have hc (i : a.Idx) : Continuous (R.gap a i) := ((hR.2.1 _).add continuous_const).sub hR.1
   have hdistance (i j : a.Idx) (s t : ℝ≥0) (hst : s≤t) (ht : t≤T) :
@@ -50,9 +49,7 @@ theorem local_radial_order {a : CircleWord} {R : Radial} {T : ℝ≥0}
   intro t ht i j hij
   by_contra hbad
   have hb : 0 < R.gap a i t-R.gap a j t := sub_pos.2 (lt_of_not_ge hbad)
-  have hstart : R.gap a i 0-R.gap a j 0 ≤ 0 := by
-    rw [hinit i,hinit j]
-    exact sub_nonpos.2 (ha.1 hij)
+  have hstart : R.gap a i 0-R.gap a j 0 ≤ 0 := sub_nonpos.2 (ha hij)
   obtain ⟨s,hs,he⟩ := intermediate_value_Icc (show (0:ℝ≥0)≤t from zero_le)
     (((hc i).sub (hc j)).continuousOn) (show (0:ℝ) ∈ Icc _ _ from ⟨hstart,hb.le⟩)
   have hle := hdistance i j s t hs.2 ht
@@ -60,6 +57,18 @@ theorem local_radial_order {a : CircleWord} {R : Radial} {T : ℝ≥0}
   rw [he,abs_zero] at hle
   rw [abs_of_pos hb] at hle
   exact (not_le_of_gt hb) hle
+
+/-- Specialize order preservation to the prescribed initial word. -/
+theorem local_radial_order {a : CircleWord} {R : Radial} {T : ℝ≥0}
+    (hR : R.frozen a) (hinit : ∀ i : a.Idx, R.gap a i 0=a.gap i)
+    (ha : a.ordered)
+    (hno : ∀ i : a.Idx, ∀ t ≤ T, noCollisionTime (R.gap a i) t)
+    (hforce : ∀ i : a.Idx, ∀ t ≤ T, R.V i.val t=a.v i+cotInt (R.gap a i) t) :
+    ∀ t ≤ T, Monotone (fun i : a.Idx => R.gap a i t) := by
+  have hv (i : a.Idx) : R.V i.val 0=a.v i := by simpa [cotInt] using hforce i 0 zero_le
+  exact local_radial_order_from_initial hR
+    (fun i j hij => by simpa only [hinit] using ha.1 hij) hno
+      (fun i t ht => by rw [hv i]; exact hforce i t ht)
 
 /-- A local radial path stays alive whenever all its labels away from
 the two initial contact groups are separated from the endpoints and
