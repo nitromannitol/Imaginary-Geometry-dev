@@ -29,11 +29,11 @@ theorem locallyConnected_range_interval {Y : Type} [TopologicalSpace Y] [T2Space
     exact ⟨x,Subtype.ext hx⟩
   exact (IsQuotientMap.of_surjective_continuous hsurj hF).isCoinducing.locallyConnectedSpace
 
-/-- The continuous compact parametrization of every generated prefix
-has exactly the prescribed physical trace, without any simplicity
-assumption. -/
-theorem prefix_trace_raw {e : PlaneRay} (hg : e.generated) (T : ℝ) :
-    ∃ f : RawCurve, e.prefixTo T = Curve.ofRaw f ∧ range f = pt '' e.trace T := by
+/-- The raw compact parametrization of a generated prefix in the
+actual capacity times, including the seed at zero. -/
+theorem prefix_raw_values {e : PlaneRay} (hg : e.generated) (T : ℝ) :
+    ∃ p : RawCurve, e.prefixTo T = Curve.ofRaw p ∧
+      ∀ u : unitInterval, p u = pt (N24_5Ray.arcFun e T u) := by
   let f := fun τ : ℝ => pt (N24_5Ray.arcFun e T τ)
   have hf : ContinuousOn f unitInterval := OnePoint.continuous_coe.continuousOn.comp
     (N24_5Ray.continuousOn_arcFun hg T) (fun _ _ => mem_univ _)
@@ -46,14 +46,22 @@ theorem prefix_trace_raw {e : PlaneRay} (hg : e.generated) (T : ℝ) :
       split_ifs <;> rfl
     rw [he]
     exact N1_1.ofFun_eq_rawOf hf
+  exact ⟨p,hp,fun _ => rfl⟩
+
+/-- The continuous compact parametrization of every generated prefix
+has exactly the prescribed physical trace, without any simplicity
+assumption. -/
+theorem prefix_trace_raw {e : PlaneRay} (hg : e.generated) (T : ℝ) :
+    ∃ f : RawCurve, e.prefixTo T = Curve.ofRaw f ∧ range f = pt '' e.trace T := by
+  obtain ⟨p,hp,hval⟩ := prefix_raw_values hg T
   refine ⟨p,hp,?_⟩
   rw [← N24_5Ray.image_arcFun e T]
   ext y
   constructor
   · rintro ⟨u,rfl⟩
-    exact ⟨N24_5Ray.arcFun e T u,⟨u,u.2,rfl⟩,rfl⟩
+    exact ⟨N24_5Ray.arcFun e T u,⟨u,u.2,rfl⟩,(hval u).symm⟩
   · rintro ⟨_,⟨u,hu,rfl⟩,rfl⟩
-    exact ⟨⟨u,hu⟩,rfl⟩
+    exact ⟨⟨u,hu⟩,hval ⟨u,hu⟩⟩
 
 theorem prefix_trace_eq {e : PlaneRay} (hg : e.generated) (T : ℝ) :
     (e.prefixTo T).trace = pt '' e.trace T := by
