@@ -180,6 +180,18 @@ theorem kernel_pairTest {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal) :
     ae_avoid_full hk hV .right fun r hr => (hV0 r hr).ge] with c hc hcav
   exact pairTest_map hRg hav hq hqs hc hcav
 
+/-- Once the two actual conditional laws have been identified, the pair is a
+bichord for any legal ordinary word. This also gives the interface needed
+for the direct pocket-graph argument at four. -/
+theorem pairLaw_bichord_of_conditionals {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
+    (hL : Given (pairLaw k w) Prod.snd Prod.fst
+      (fun y => shoreLaw k w (alongRay .left) y true false))
+    (hR : Given (pairLaw k w) Prod.fst Prod.snd
+      (fun x => shoreLaw k w x (alongRay .right) false true)) :
+    Bichord k w (pairLaw k w) :=
+  ⟨isProb_pairLaw hk.1 hw.1,
+    ae_orderedPair_of_given_kernel hk hw hL (kernel_pairTest hk hw),hL,hR⟩
+
 /-- **The two flow lines form an ordered pair almost surely.** -/
 theorem ae_orderedPair {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
     (h4 : k = 4 → Raywise (w.more 0 2) ∧ Raywise (w.more 2 0)) :
@@ -189,8 +201,7 @@ theorem ae_orderedPair {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
 /-- **The law of the two flow lines is a `Bichord`** (κ = 4 needs the `Raywise` words of 5.3). -/
 theorem pairLaw_bichord {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
     (h4 : k = 4 → Raywise (w.more 0 2) ∧ Raywise (w.more 2 0)) : Bichord k w (pairLaw k w) :=
-  ⟨isProb_pairLaw hk.1 hw.1, ae_orderedPair hk hw h4, pair_given_left hk hw h4,
-    pair_given_right hk hw h4⟩
+  pairLaw_bichord_of_conditionals hk hw (pair_given_left hk hw h4) (pair_given_right hk hw h4)
 
 /-- **14.1 below four, given uniqueness of `Bichord` laws.** -/
 theorem n14_1_of_unique {k : ℝ} (hk : ordinary k) (hk4 : k ≠ 4) {w : Word} (hw : w.legal)

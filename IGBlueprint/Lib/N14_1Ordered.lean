@@ -20,18 +20,26 @@ namespace IGBlueprint.Lib.N14_1
 open IGBlueprint
 
 /-- **From the conditional law to the joint law.** -/
-theorem ae_orderedPair_of_kernel {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
-    (h4 : k = 4 → Raywise (w.more 0 2) ∧ Raywise (w.more 2 0))
+theorem ae_orderedPair_of_given_kernel {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
+    (hG : Given (pairLaw k w) Prod.snd Prod.fst
+      (fun y => shoreLaw k w (alongRay .left) y true false))
     (hker : ∀ᵐ R ∂chordal k (w.more 2 0),
       ∀ᵐ L ∂shoreLaw k w (alongRay .left) R true false, PairTest (L, R)) :
     ∀ᵐ z ∂pairLaw k w, OrderedPair z.1 z.2 := by
   haveI := isProb_pairLaw hk.1 hw.1
-  have hG := pair_given_left hk hw h4
   have hE : MeasurableSet {p : Curve × Curve | PairTest (p.2, p.1)} :=
     (measurable_snd.prodMk measurable_fst) measurableSet_pairTest
   have hmap : (pairLaw k w).map Prod.snd = chordal k (w.more 2 0) := (pair_marginals hk.1 hw.1).2
   have h1 := N1_1.ae_of_given hG hE (by rw [hmap]; exact hker)
   filter_upwards [h1, ae_pair_pockets hk hw] with z hz hp
   exact orderedPair_of_test hp.1.1 hp.1.2.1 hp.2.1 hp.2.2.1 hp.2.2.2 hz
+
+/-- The original specialization uses the two-angle conditional law. -/
+theorem ae_orderedPair_of_kernel {k : ℝ} (hk : ordinary k) {w : Word} (hw : w.legal)
+    (h4 : k = 4 → Raywise (w.more 0 2) ∧ Raywise (w.more 2 0))
+    (hker : ∀ᵐ R ∂chordal k (w.more 2 0),
+      ∀ᵐ L ∂shoreLaw k w (alongRay .left) R true false, PairTest (L, R)) :
+    ∀ᵐ z ∂pairLaw k w, OrderedPair z.1 z.2 :=
+  ae_orderedPair_of_given_kernel hk hw (pair_given_left hk hw h4) hker
 
 end IGBlueprint.Lib.N14_1
