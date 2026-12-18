@@ -34,20 +34,15 @@ theorem continuousOn_exterior_mul {U K O : Set ℂ} {q : ℂ → ℝ}
     have hc : ContinuousAt (fun w => ψ.ψ w*q w) z := continuousAt_const.congr he'.symm
     exact hc.continuousWithinAt
 
-/-- At each fixed positive level, select nested exterior cutoffs. The
-inner cutoff's harmonic representative is below the level by the
-completed positive-part test, and hence so is the original function. -/
-theorem le_level_of_exterior_energy {U : TopologicalSpace.Opens ℂ} (hUne : (U : Set ℂ).Nonempty)
-    (hU : ZBAdmissible U) {K : Set ℂ} (hK : IsCompact K) {q : ℂ → ℝ}
+/-- The positive level estimate using two prescribed nested exterior
+cutoffs. This form also permits countably chosen cutoffs. -/
+theorem le_level_of_nested_cutoffs {U : TopologicalSpace.Opens ℂ} (hUne : (U : Set ℂ).Nonempty)
+    (hU : ZBAdmissible U) {K O : Set ℂ} {q : ℂ → ℝ}
     (hh : InnerProductSpace.HarmonicOnNhd q ((U : Set ℂ) \ K)) {a : ℝ} (ha : 0 < a)
-    {O : Set ℂ} (hO : IsOpen O) (hKO : K ⊆ O) (hOU : O ⊆ U)
     (hnear : ∀ z ∈ ((U : Set ℂ) \ K) ∩ O, q z ≤ a)
-    (hloc : ∀ {V : Set ℂ}, V ⊆ U → ∀ ψ : ExteriorCutoff K V,
-      ∃ v : supportedEnergy U ψ.Fᶜ, EnergyRep v.1 (fun z => ψ.ψ z*q z)) :
+    (θ : ExteriorCutoff K O) (ψ : ExteriorCutoff K (interior θ.F))
+    (v : supportedEnergy U ψ.Fᶜ) (hv : EnergyRep v.1 (fun z => ψ.ψ z*q z)) :
     ∀ z ∈ (U : Set ℂ) \ K, q z ≤ a := by
-  obtain ⟨θ⟩ := exists_exterior_cutoff hK hO hKO
-  obtain ⟨ψ⟩ := exists_exterior_cutoff hK isOpen_interior θ.inside
-  obtain ⟨v,hv⟩ := hloc (interior_subset.trans (θ.subset.trans hOU)) ψ
   let B : TopologicalSpace.Opens ℂ := ⟨θ.Fᶜ,θ.compact.isClosed.isOpen_compl⟩
   let p (z : ℂ) := ψ.ψ z*q z
   have hp : ContinuousOn p U := continuousOn_exterior_mul hh ψ
@@ -81,6 +76,22 @@ theorem le_level_of_exterior_energy {U : TopologicalSpace.Opens ℂ} (hUne : (U 
     have hpz := hple z hz.1
     change ψ.ψ z*q z ≤ a at hpz
     rwa [hψone,one_mul] at hpz
+
+/-- At each fixed positive level, select nested exterior cutoffs. The
+inner cutoff's harmonic representative is below the level by the
+completed positive-part test, and hence so is the original function. -/
+theorem le_level_of_exterior_energy {U : TopologicalSpace.Opens ℂ} (hUne : (U : Set ℂ).Nonempty)
+    (hU : ZBAdmissible U) {K : Set ℂ} (hK : IsCompact K) {q : ℂ → ℝ}
+    (hh : InnerProductSpace.HarmonicOnNhd q ((U : Set ℂ) \ K)) {a : ℝ} (ha : 0 < a)
+    {O : Set ℂ} (hO : IsOpen O) (hKO : K ⊆ O) (hOU : O ⊆ U)
+    (hnear : ∀ z ∈ ((U : Set ℂ) \ K) ∩ O, q z ≤ a)
+    (hloc : ∀ {V : Set ℂ}, V ⊆ U → ∀ ψ : ExteriorCutoff K V,
+      ∃ v : supportedEnergy U ψ.Fᶜ, EnergyRep v.1 (fun z => ψ.ψ z*q z)) :
+    ∀ z ∈ (U : Set ℂ) \ K, q z ≤ a := by
+  obtain ⟨θ⟩ := exists_exterior_cutoff hK hO hKO
+  obtain ⟨ψ⟩ := exists_exterior_cutoff hK isOpen_interior θ.inside
+  obtain ⟨v,hv⟩ := hloc (interior_subset.trans (θ.subset.trans hOU)) ψ
+  exact le_level_of_nested_cutoffs hUne hU hh ha hnear θ ψ v hv
 
 /-- Compact trace boundary values and the localized completed energy
 estimates force the harmonic difference to vanish pointwise away from
