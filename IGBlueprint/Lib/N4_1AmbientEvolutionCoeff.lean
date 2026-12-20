@@ -17,6 +17,26 @@ def ambientProtectedCoeff (W : ℝ≥0 → Ω → ℝ) (ζ : Ω → ℝ≥0∞) 
     (G : Set Ω) (z : ℂ) (ω : Ω) (u : ℝ) : ℝ :=
   if ω∈G ∧ ENNReal.ofReal u < (σ ω:ℝ≥0∞) then pkW W ζ G u (z,ω) else 0
 
+theorem ambient_protected_coeff_rightCont
+    (hGc : ∀ ω∈G, ContinuousOn (W · ω) {t | (t:ℝ≥0∞)<ζ ω})
+    (z : ℂ) (ω : Ω) (s : ℝ) :
+    ContinuousWithinAt (ambientProtectedCoeff W ζ σ G z ω) (Ici s) s := by
+  by_cases hs : ω ∈ G ∧ ENNReal.ofReal s < (σ ω : ℝ≥0∞)
+  · have hev : ∀ᶠ v in 𝓝[Ici s] s, ω ∈ G ∧ ENNReal.ofReal v < (σ ω : ℝ≥0∞) :=
+      nhdsWithin_le_nhds ((ENNReal.continuous_ofReal.continuousAt.eventually_lt
+        (continuousAt_const (y := (σ ω : ℝ≥0∞))) hs.2).mono fun v hv => ⟨hs.1,hv⟩)
+    refine (rightCont_pkW hGc (z,ω) s).congr_of_eventuallyEq
+      (hev.mono fun v hv => by simp [ambientProtectedCoeff,hv]) (by simp [ambientProtectedCoeff,hs])
+  · have h0 (v : ℝ) (hv : s ≤ v) : ambientProtectedCoeff W ζ σ G z ω v = 0 := by
+      unfold ambientProtectedCoeff
+      rw [if_neg fun h => hs ⟨h.1,(ENNReal.ofReal_le_ofReal hv).trans_lt h.2⟩]
+    exact continuousWithinAt_const.congr (fun v hv => h0 v hv) (h0 s le_rfl)
+
+theorem ambient_protected_coeff_nonpos (z : ℂ) (ω : Ω) (u : ℝ) (hu : u≤0) :
+    ambientProtectedCoeff W ζ σ G z ω u=ambientProtectedCoeff W ζ σ G z ω 0 := by
+  simp only [ambientProtectedCoeff,pkW,ENNReal.ofReal_eq_zero.2 hu,ENNReal.ofReal_zero,
+    max_eq_right hu,max_self]
+
 theorem ambient_protected_coeff_slab (hW : AdaptedBefore F ζ W)
     (hGc : ∀ ω∈G, ContinuousOn (W · ω) {t | (t:ℝ≥0∞)<ζ ω})
     (hGm : MeasurableSet[F 0] G) (hσ : IsStoppingTime F (fun ω => (σ ω:WithTop ℝ≥0)))
@@ -42,17 +62,7 @@ theorem ambient_protected_coeff_slab (hW : AdaptedBefore F ζ W)
       exact (F).mono hst _ hm
     exact Measurable.ite (((F).mono (zero_le : (0:ℝ≥0) ≤ t) _ hGm).inter hcut)
       hpk measurable_const
-  · have hrc (s : ℝ) : ContinuousWithinAt (fun v => ambientProtectedCoeff W ζ σ G z ω v) (Ici s) s := by
-      by_cases hs : ω ∈ G ∧ ENNReal.ofReal s < (σ ω : ℝ≥0∞)
-      · have hev : ∀ᶠ v in 𝓝[Ici s] s, ω ∈ G ∧ ENNReal.ofReal v < (σ ω : ℝ≥0∞) :=
-          nhdsWithin_le_nhds ((ENNReal.continuous_ofReal.continuousAt.eventually_lt
-            (continuousAt_const (y := (σ ω : ℝ≥0∞))) hs.2).mono fun v hv => ⟨hs.1,hv⟩)
-        refine (rightCont_pkW hGc (z,ω) s).congr_of_eventuallyEq
-          (hev.mono fun v hv => by simp [ambientProtectedCoeff,hv]) (by simp [ambientProtectedCoeff,hs])
-      · have h0 (v : ℝ) (hv : s ≤ v) : ambientProtectedCoeff W ζ σ G z ω v = 0 := by
-          unfold ambientProtectedCoeff
-          rw [if_neg fun h => hs ⟨h.1,(ENNReal.ofReal_le_ofReal hv).trans_lt h.2⟩]
-        exact continuousWithinAt_const.congr (fun v hv => h0 v hv) (h0 s le_rfl)
+  · have hrc := ambient_protected_coeff_rightCont (σ:=σ) hGc z ω
     rcases lt_or_ge u (t:ℝ) with hu | hu
     · have hev : ∀ᶠ v in 𝓝[Ici u] u, v < (t:ℝ) :=
         nhdsWithin_le_nhds (eventually_lt_nhds hu)
