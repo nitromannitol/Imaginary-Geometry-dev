@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N23_1RadialContact
+import IGBlueprint.Lib.N23_1LastForceRead
 import IGBlueprint.Lib.ChartFinC
 
 set_option autoImplicit false
@@ -7,11 +7,18 @@ open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
 open scoped NNReal ENNReal Real
 
 namespace IGBlueprint.Lib.N23_1
-open IGBlueprint IGBlueprint.Lib OneRad OneLaw ChartRad ChartProc ChartInst RadSew WinDet GapPath
+open IGBlueprint IGBlueprint.Lib ChartPath OneRad OneLaw ChartRad ChartProc ChartInst RadSew WinDet GapPath
+
+/-- The physical force impression at each interior horizon reads the
+last circle contact, or the initial force in the absence of a hit. -/
+def RadialWindowForceRead (W g : Angle) (T : ℝ) : Prop :=
+  ∀ (t τ : ℝ≥0), (t : ℝ) < T → τ ≤ t → radialTip W τ ∈ circle →
+    (∀ r ≤ t, radialTip W r ∈ circle → r ≤ τ) →
+    radialInv W t (cis (W t+g t)) = if τ = 0 then cis (W 0+g 0) else radialTip W τ
 
 /-- Contact geometry of the actual driver after a deterministic cut,
 for every smaller cleared window in a fixed rational pole chart. -/
-theorem ae_cut_window_geometry {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+theorem ae_cut_window_geometry_full {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {B : ℝ≥0 → Ω → ℝ} {q ρ μ w x : ℝ}
     (hq : flowing q) (hρ : -2 < ρ) (hx : x ∈ Icc 0 (2*π))
     (hB : IsBrownianReal B P) (hBm : ∀ r, Measurable (B r)) (hBc : ∀ ω, Continuous (B · ω))
@@ -21,7 +28,9 @@ theorem ae_cut_window_geometry {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measu
       ∀ T : ℝ, 0 < T → T < 1 →
       (∀ a ∈ Icc 0 T, Yp (1/((n : ℝ)+1)/4) (pole - wOf r.W s 0 - 2*π*k)
         (wOf r.W s) a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
-      RadialWindowGeometry (shiftW r.W s) pole (pole-wOf r.W s 0-2*π*k) (r.V 0 s-r.W s) T := by
+      RadialWindowGeometry (shiftW r.W s) pole (pole-wOf r.W s 0-2*π*k) (r.V 0 s-r.W s) T ∧
+      RadialWindowForceRead (shiftW r.W s) (fun t => r.V 0 (s+t)-r.W (s+t)) T ∧
+      ContinuousOn (radialTip (shiftW r.W s)) {r : ℝ≥0 | (r : ℝ) ≤ T} := by
   set 𝓗s := ChartRad.𝓗 q ρ μ x hBm hBc hρ P s with h𝓗s
   let p := prmOf pole k n
   let ws := wS q ρ μ w x B s
@@ -73,10 +82,91 @@ theorem ae_cut_window_geometry {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measu
   change RadialWindowGeometry (shiftW (radProc q ρ μ w x B ω).W s) pole
     (y0 (prmOf pole k n) (wS q ρ μ w x B s) ω) (gS q ρ μ w x B s 0 ω) T at hgeom
   rw [hy0,gS,add_zero] at hgeom
-  exact hgeom
+  refine ⟨hgeom,?_,?_⟩
+  · obtain ⟨η,hη,hηc,side,hside,hcontact⟩ := hpo T hT.le (by simpa only [NNReal.coe_one] using hTc) hin'
+    have hgap := gapOn_of_goodE (w := w) hq.1 hρ hBc (hGood ω hω) s hT.le
+    intro t τ ht hτt hcircle hlast
+    have hs' : 0 < side.sign*Real.sin (bb p.ε (y0 p ws ω) (rp ws ω) (rp gs ω) 0) := by
+      rw [bb,ChartInst.Yp_zero hwc hε hεπ,rp_zero]
+      exact hside
+    have hread := radial_signed_force_eq_last_contact (hwc ω) hε hεπ ha hT hin' hgap hs' hη hηc hcontact ht hτt hcircle hlast
+    exact hread
+  · obtain ⟨hw,h0,hcd,-,-⟩ := canonical_window (hwc ω) hε hεπ ha hT hin'
+    obtain ⟨η,hη,hηc,-,-,-⟩ := hpo T hT.le (by simpa only [NNReal.coe_one] using hTc) hin'
+    exact hw.continuousOn_radialTip h0 (hcd.symm ▸ hη) hηc
+
+theorem ae_cut_window_geometry_read {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : ℝ≥0 → Ω → ℝ} {q ρ μ w x : ℝ}
+    (hq : flowing q) (hρ : -2 < ρ) (hx : x ∈ Icc 0 (2*π))
+    (hB : IsBrownianReal B P) (hBm : ∀ r, Measurable (B r)) (hBc : ∀ ω, Continuous (B · ω))
+    (s : ℝ≥0) (pole : ℝ) (k : ℤ) (n : ℕ) :
+    ∀ᵐ ω ∂P, let r := radProc q ρ μ w x B ω
+      AvoidsMod pole (r.V 0 s) →
+      ∀ T : ℝ, 0 < T → T < 1 →
+      (∀ a ∈ Icc 0 T, Yp (1/((n : ℝ)+1)/4) (pole - wOf r.W s 0 - 2*π*k)
+        (wOf r.W s) a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
+      RadialWindowGeometry (shiftW r.W s) pole (pole-wOf r.W s 0-2*π*k) (r.V 0 s-r.W s) T ∧
+      RadialWindowForceRead (shiftW r.W s) (fun t => r.V 0 (s+t)-r.W (s+t)) T := by
+  filter_upwards [ae_cut_window_geometry_full (μ := μ) (w := w) hq hρ hx hB hBm hBc s pole k n] with ω h
+  dsimp only at h ⊢
+  intro hav T hT hTc hin
+  obtain ⟨hgeo,hread,-⟩ := h hav T hT hTc hin
+  exact ⟨hgeo,hread⟩
+
+theorem ae_cut_window_geometry {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : ℝ≥0 → Ω → ℝ} {q ρ μ w x : ℝ}
+    (hq : flowing q) (hρ : -2 < ρ) (hx : x ∈ Icc 0 (2*π))
+    (hB : IsBrownianReal B P) (hBm : ∀ r, Measurable (B r)) (hBc : ∀ ω, Continuous (B · ω))
+    (s : ℝ≥0) (pole : ℝ) (k : ℤ) (n : ℕ) :
+    ∀ᵐ ω ∂P, let r := radProc q ρ μ w x B ω
+      AvoidsMod pole (r.V 0 s) →
+      ∀ T : ℝ, 0 < T → T < 1 →
+      (∀ a ∈ Icc 0 T, Yp (1/((n : ℝ)+1)/4) (pole - wOf r.W s 0 - 2*π*k)
+        (wOf r.W s) a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
+      RadialWindowGeometry (shiftW r.W s) pole (pole-wOf r.W s 0-2*π*k) (r.V 0 s-r.W s) T := by
+  filter_upwards [ae_cut_window_geometry_read (μ := μ) (w := w) hq hρ hx hB hBm hBc s pole k n] with ω h
+  dsimp only at h ⊢
+  intro hav T hT hTc hin
+  exact (h hav T hT hTc hin).1
 
 /-- All deterministic rational cuts and rational cleared pole windows
 have the strict contact geometry, simultaneously under the actual law. -/
+theorem ae_radial_window_geometry_full {q ρ μ w x : ℝ} (hq : flowing q) (hρ : -2 < ρ)
+    (hx : x ∈ Icc 0 (2*π)) :
+    ∀ᵐ r ∂OneRadial q ρ μ w x, ∀ (s pole : ℚ), 0 ≤ s → ∀ (k : ℤ) (n : ℕ),
+      let s' := (s : ℝ).toNNReal
+      AvoidsMod pole (r.V 0 s') →
+      ∀ T : ℝ, 0 < T → T < 1 →
+      (∀ a ∈ Icc 0 T, Yp (1/((n : ℝ)+1)/4) ((pole : ℝ)-wOf r.W s' 0-2*π*k)
+        (wOf r.W s') a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
+      RadialWindowGeometry (shiftW r.W s') pole ((pole : ℝ)-wOf r.W s' 0-2*π*k) (r.V 0 s'-r.W s') T ∧
+      RadialWindowForceRead (shiftW r.W s') (fun t => r.V 0 (s'+t)-r.W (s'+t)) T ∧
+      ContinuousOn (radialTip (shiftW r.W s')) {r : ℝ≥0 | (r : ℝ) ≤ T} := by
+  obtain ⟨P,hP,hB,hP0⟩ := RadTransfer.exists_wiener
+  letI := hP
+  apply RadTransfer.ae_radial_of_ae (μ := μ) (w := w) hq.1 hρ hx hB hP0
+  have hAll := ae_all_iff.2 fun s : ℚ => ae_all_iff.2 fun pole : ℚ =>
+    ae_all_iff.2 fun k : ℤ => ae_all_iff.2 fun n : ℕ =>
+      ae_cut_window_geometry_full (μ := μ) (w := w) hq hρ hx hB RadTransfer.measurable_canonBM0
+        RadTransfer.continuous_canonBM0 (s : ℝ).toNNReal (pole : ℝ) k n
+  exact hAll.mono fun f hf s pole _ k n => hf s pole k n
+
+theorem ae_radial_window_geometry_read {q ρ μ w x : ℝ} (hq : flowing q) (hρ : -2 < ρ)
+    (hx : x ∈ Icc 0 (2*π)) :
+    ∀ᵐ r ∂OneRadial q ρ μ w x, ∀ (s pole : ℚ), 0 ≤ s → ∀ (k : ℤ) (n : ℕ),
+      let s' := (s : ℝ).toNNReal
+      AvoidsMod pole (r.V 0 s') →
+      ∀ T : ℝ, 0 < T → T < 1 →
+      (∀ a ∈ Icc 0 T, Yp (1/((n : ℝ)+1)/4) ((pole : ℝ)-wOf r.W s' 0-2*π*k)
+        (wOf r.W s') a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
+      RadialWindowGeometry (shiftW r.W s') pole ((pole : ℝ)-wOf r.W s' 0-2*π*k) (r.V 0 s'-r.W s') T ∧
+      RadialWindowForceRead (shiftW r.W s') (fun t => r.V 0 (s'+t)-r.W (s'+t)) T := by
+  filter_upwards [ae_radial_window_geometry_full (μ := μ) (w := w) hq hρ hx] with r h
+  dsimp only at h ⊢
+  intro s pole hs k n hav T hT hTc hin
+  obtain ⟨hgeo,hread,-⟩ := h s pole hs k n hav T hT hTc hin
+  exact ⟨hgeo,hread⟩
+
 theorem ae_radial_window_geometry {q ρ μ w x : ℝ} (hq : flowing q) (hρ : -2 < ρ)
     (hx : x ∈ Icc 0 (2*π)) :
     ∀ᵐ r ∂OneRadial q ρ μ w x, ∀ (s pole : ℚ), 0 ≤ s → ∀ (k : ℤ) (n : ℕ),
@@ -86,13 +176,9 @@ theorem ae_radial_window_geometry {q ρ μ w x : ℝ} (hq : flowing q) (hρ : -2
       (∀ a ∈ Icc 0 T, Yp (1/((n : ℝ)+1)/4) ((pole : ℝ)-wOf r.W s' 0-2*π*k)
         (wOf r.W s') a ∈ Icc (1/((n : ℝ)+1)) (2*π-1/((n : ℝ)+1))) →
       RadialWindowGeometry (shiftW r.W s') pole ((pole : ℝ)-wOf r.W s' 0-2*π*k) (r.V 0 s'-r.W s') T := by
-  obtain ⟨P,hP,hB,hP0⟩ := RadTransfer.exists_wiener
-  letI := hP
-  apply RadTransfer.ae_radial_of_ae (μ := μ) (w := w) hq.1 hρ hx hB hP0
-  have hAll := ae_all_iff.2 fun s : ℚ => ae_all_iff.2 fun pole : ℚ =>
-    ae_all_iff.2 fun k : ℤ => ae_all_iff.2 fun n : ℕ =>
-      ae_cut_window_geometry (μ := μ) (w := w) hq hρ hx hB RadTransfer.measurable_canonBM0
-        RadTransfer.continuous_canonBM0 (s : ℝ).toNNReal (pole : ℝ) k n
-  exact hAll.mono fun f hf s pole _ k n => hf s pole k n
+  filter_upwards [ae_radial_window_geometry_read (μ := μ) (w := w) hq hρ hx] with r h
+  dsimp only at h ⊢
+  intro s pole hs k n hav T hT hTc hin
+  exact (h s pole hs k n hav T hT hTc hin).1
 
 end IGBlueprint.Lib.N23_1
