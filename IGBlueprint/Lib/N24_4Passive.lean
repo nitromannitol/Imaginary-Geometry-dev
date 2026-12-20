@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N24_5Scale
+import IGBlueprint.Lib.N24_5ScaleCore
 import IGBlueprint.Marks
 
 /-! Transport old boundary points under time translation. Compensate

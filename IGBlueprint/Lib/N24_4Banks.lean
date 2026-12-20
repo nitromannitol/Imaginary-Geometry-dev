@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N24_4Exit
 import IGBlueprint.Lib.N21_3Adm
 import IGBlueprint.Lib.N21_3CenterChart
-import IGBlueprint.Lib.N4_1CorrA
+import IGBlueprint.Lib.N21_3Fixed
 
 /-! The same integer works on every bank, even after disconnection.
 Use the limit from below, where the exterior formula still applies. -/
@@ -60,8 +60,10 @@ theorem banks_view (he : e.generated) (hb : e.hasBanks p (s+d)) :
       (e.viewedAt d).mean p s :=
     (ho.eventually_mem hz).mono fun w hw => (h w hw).1.symm
   apply (harmonicAt_congr_nhds hloc).mp
-  have hc := N4_1.harmonicAt_comp (f := fun w => (Real.exp d : ℂ)*w)
-    (hb.1 _ ((outside_view e d s z).mp hz)) (analyticAt_const.mul analyticAt_id)
+  have hOld := he (s+d)
+  have hoOld := (isClosed_trace _ _ hOld.1 hOld.2.2.1).isOpen_compl
+  have hc := N21_3.harmonicAt_comp hoOld hb.1
+    (g := fun w => (Real.exp d : ℂ)*w) (analyticAt_const.mul analyticAt_id) ((outside_view e d s z).mp hz)
   exact (hc.sub (harmonicAt_const _ _)).add (harmonicAt_const _ _)
 
 end IGBlueprint.Lib.N24_4

@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N24_5D
+import IGBlueprint.Lib.N24_5DCore
 
 /-! Dilation of the whole-plane covariance on zero-mass tests.
 Change variables in each integral separately. The diagonal is null

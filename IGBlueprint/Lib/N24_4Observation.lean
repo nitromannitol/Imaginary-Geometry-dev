@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N24_4View
-import IGBlueprint.Lib.N24_5D
+import IGBlueprint.Lib.N24_5DCore
 import IGBlueprint.RadialMarkov
 
 /-! Deterministic translations of observations. These identities hold

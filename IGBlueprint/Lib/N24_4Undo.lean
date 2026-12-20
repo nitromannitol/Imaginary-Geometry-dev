@@ -1,7 +1,6 @@
 import IGBlueprint.Lib.N24_4View
 import IGBlueprint.Lib.N24_4Passive
-import IGBlueprint.Lib.N24_5D
-import IGBlueprint.S21Entrance
+import IGBlueprint.Lib.N24_5DCore
 import IGBlueprint.Lib.N20_0PlaneMeas
 
 /-! The dilation has a measurable inverse on normalized samples. This
