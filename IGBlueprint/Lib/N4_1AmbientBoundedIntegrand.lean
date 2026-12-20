@@ -11,6 +11,46 @@ namespace IGBlueprint.Lib.N4_1
 open N2_2Ito N2_2Avg
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {F : Filtration ℝ≥0 mΩ}
 
+/-- Joint measurability of each past slab gives adapted block averages,
+without a boundedness assumption on the coefficient. -/
+theorem ambient_avgB_adapted_of_slab {g : Ω → ℝ → ℝ}
+    (hm : ∀ t : ℝ≥0, @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (F t)) _
+      (fun p => g p.2 (min p.1 (t:ℝ)))) (n i : ℕ) :
+    StronglyMeasurable[F (gridT n i)] fun ω => avgB n (g ω) i := by
+  let t := gridT n i
+  letI mt : MeasurableSpace Ω := F t
+  have hJ : Measurable (fun p : ℝ × Ω => g p.2 (min p.1 (t:ℝ))) := hm t
+  have heq : (fun ω => avgB n (g ω) i) =
+      fun ω => (∫ u in grid n (i-1)..grid n i,g ω (min u (t:ℝ)))/mesh n := by
+    funext ω
+    unfold avgB
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro u hu
+    rw [uIcc_of_le (grid_mono n (Nat.sub_le i 1))] at hu
+    have hut : u ≤ t := by rw [show (t:ℝ) = grid n i from rfl]; exact hu.2
+    change g ω u = g ω (min u (t:ℝ))
+    rw [min_eq_left hut]
+  rw [heq]
+  apply Measurable.stronglyMeasurable
+  apply Measurable.div_const
+  simp only [intervalIntegral]
+  have hm (a b : ℝ) : Measurable fun ω : Ω => ∫ u in Ioc a b,g ω (min u (t:ℝ)) := by
+    convert ((hJ.indicator ((measurableSet_Ioc : MeasurableSet (Ioc a b)).preimage measurable_fst)).stronglyMeasurable.integral_prod_left' (μ := volume)).measurable using 1
+    funext ω
+    rw [← integral_indicator measurableSet_Ioc]
+    apply integral_congr_ae
+    exact ae_of_all _ fun u => by
+      by_cases hu : u ∈ Ioc a b <;> simp [Set.indicator,hu]
+  exact (hm _ _).sub (hm _ _)
+
+theorem isIntegrand_of_slab {g : Ω → ℝ → ℝ} {K : ℝ}
+    (hLp : ∀ ω, MemLp (g ω) 2 (volume.restrict (Ioi 0)))
+    (henergy : ∀ ω, ∫ u in Ioi 0, g ω u ^ 2 ≤ K)
+    (hm : ∀ t : ℝ≥0, @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (F t)) _
+      (fun p => g p.2 (min p.1 (t:ℝ)))) :
+    IsIntegrand F g K := ⟨hLp,henergy,ambient_avgB_adapted_of_slab hm⟩
+
 /-- Bounded jointly measurable discrepancy on every past time slab,
 vanishing past the deterministic bound. -/
 theorem isIntegrand_of_bounded_slab {g : Ω → ℝ → ℝ} {K : ℝ} {T : ℝ≥0}
@@ -61,31 +101,6 @@ theorem isIntegrand_of_bounded_slab {g : Ω → ℝ → ℝ} {K : ℝ} {T : ℝ�
       rw [← sq_abs]
       exact pow_le_pow_left₀ (abs_nonneg _) (hb ω u) 2
     rwa [setIntegral_const,smul_eq_mul,Real.volume_real_Ioc,sub_zero,max_eq_left T.coe_nonneg,mul_comm] at hb'
-  · let t := gridT n i
-    letI mt : MeasurableSpace Ω := F t
-    have hJ : Measurable (fun p : ℝ × Ω => g p.2 (min p.1 (t:ℝ))) := hm t
-    have heq : (fun ω => avgB n (g ω) i) =
-        fun ω => (∫ u in grid n (i-1)..grid n i,g ω (min u (t:ℝ)))/mesh n := by
-      funext ω
-      unfold avgB
-      congr 1
-      apply intervalIntegral.integral_congr
-      intro u hu
-      rw [uIcc_of_le (grid_mono n (Nat.sub_le i 1))] at hu
-      have hut : u ≤ t := by rw [show (t:ℝ) = grid n i from rfl]; exact hu.2
-      change g ω u = g ω (min u (t:ℝ))
-      rw [min_eq_left hut]
-    rw [heq]
-    apply Measurable.stronglyMeasurable
-    apply Measurable.div_const
-    simp only [intervalIntegral]
-    have hm (a b : ℝ) : Measurable fun ω : Ω => ∫ u in Ioc a b,g ω (min u (t:ℝ)) := by
-      convert ((hJ.indicator ((measurableSet_Ioc : MeasurableSet (Ioc a b)).preimage measurable_fst)).stronglyMeasurable.integral_prod_left' (μ := volume)).measurable using 1
-      funext ω
-      rw [← integral_indicator measurableSet_Ioc]
-      apply integral_congr_ae
-      exact ae_of_all _ fun u => by
-        by_cases hu : u ∈ Ioc a b <;> simp [Set.indicator,hu]
-    exact (hm _ _).sub (hm _ _)
+  · exact ambient_avgB_adapted_of_slab hm n i
 
 end IGBlueprint.Lib.N4_1
