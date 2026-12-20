@@ -11,7 +11,7 @@ open scoped Classical
 namespace IGBlueprint.Lib.N4_1
 open IGBlueprint InteractingSLE QuantumZipper
 
-theorem common_target_words {N : Nest} {A B : Launch} {q : ℝ}
+theorem common_target_words_data {N : Nest} {A B : Launch} {q : ℝ}
     (hq : 0<q) (hN : N.valid) (hA : A.valid N) (hB : B.valid N) (hAB : A.matchesOn N q B)
     {x L R : ℝ} (hx : x∈Ioo N.inner.r N.middle.r)
     (hL : N.middle.l<L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x)
@@ -27,7 +27,7 @@ theorem common_target_words {N : Nest} {A B : Launch} {q : ℝ}
       0<c ∧
       let u := prefixWord A.word hAL hAR (initialRealChart (A.wall x) φ)
       let v := prefixWord B.word hBL hBR (fun y => initialRealChart (B.wall x) ψ y/c)
-      u.ready ∧ v.ready ∧ chordal q u=chordal q v ∧
+      u.ready ∧ v.ready ∧ (∀ s r,u.cum s r=v.cum s r) ∧ chordal q u=chordal q v ∧
       (∀ i : Fin nAL, A.word.xL (Fin.castLE hAL i)∈Ioo (A.wall L) (A.wall R)) ∧
       (∀ i : Fin nAR, A.word.xR (Fin.castLE hAR i)∈Ioo (A.wall L) (A.wall R)) ∧
       (∀ i : Fin nBL, B.word.xL (Fin.castLE hBL i)∈Ioo (B.wall L) (B.wall R)) ∧
@@ -63,12 +63,43 @@ theorem common_target_words {N : Nest} {A B : Launch} {q : ℝ}
   let gB := fun y => initialRealChart (B.wall x) ψ y/c
   have hgmB' : StrictMonoOn gB (Icc (B.wall L) (B.wall R)) :=
     fun i hi j hj hij => div_lt_div_of_pos_right (hgmB hi hj hij) hc
-  obtain ⟨hu,hv,_,hlaw⟩ := common_image_word_law hq hN hA hB hAB hL0 hR0 hI hAL hAR hBL hBR
+  obtain ⟨hu,hv,hcum,hlaw⟩ := common_image_word_law hq hN hA hB hAB hL0 hR0 hI hAL hAR hBL hBR
     hgmA hgmB' (initialRealChart_zero _ _) (by simp [gB]) hgcA
     (fun y hy => (hagree y hy).symm)
     (fun i => Ioo_subset_Icc_self (hmAL i)) (fun i => Ioo_subset_Icc_self (hmAR i))
     (fun i => Ioo_subset_Icc_self (hmBL i)) (fun i => Ioo_subset_Icc_self (hmBR i))
     hoAL hoAR hoBL hoBR
+  exact ⟨c,nAL,nAR,nBL,nBR,hAL,hAR,hBL,hBR,hc,hu,hv,hcum,hlaw,hmAL,hmAR,hmBL,hmBR,hoAL,hoAR,hoBL,hoBR,hchart⟩
+
+theorem common_target_words {N : Nest} {A B : Launch} {q : ℝ}
+    (hq : 0<q) (hN : N.valid) (hA : A.valid N) (hB : B.valid N) (hAB : A.matchesOn N q B)
+    {x L R : ℝ} (hx : x∈Ioo N.inner.r N.middle.r)
+    (hL : N.middle.l<L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x)
+    (hmL : A.wall L∉A.word.marks ∧ B.wall L∉B.word.marks)
+    (hmR : A.wall R∉A.word.marks ∧ B.wall R∉B.word.marks)
+    {φ ψ : ℂ → ℂ}
+    (hE : IsHPHull (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)))
+    (hF : IsHPHull (H \ Sec7.targetChange (B.wall x) '' (localCoord B.embed '' points N.outer.inside)))
+    (hφ : IsMapOut (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)) φ)
+    (hψ : IsMapOut (H \ Sec7.targetChange (B.wall x) '' (localCoord B.embed '' points N.outer.inside)) ψ) :
+    ∃ (c : ℝ) (nAL nAR nBL nBR : ℕ) (hAL : nAL≤A.word.left.length) (hAR : nAR≤A.word.right.length)
+      (hBL : nBL≤B.word.left.length) (hBR : nBR≤B.word.right.length),
+      0<c ∧
+      let u := prefixWord A.word hAL hAR (initialRealChart (A.wall x) φ)
+      let v := prefixWord B.word hBL hBR (fun y => initialRealChart (B.wall x) ψ y/c)
+      u.ready ∧ v.ready ∧ chordal q u=chordal q v ∧
+      (∀ i : Fin nAL, A.word.xL (Fin.castLE hAL i)∈Ioo (A.wall L) (A.wall R)) ∧
+      (∀ i : Fin nAR, A.word.xR (Fin.castLE hAR i)∈Ioo (A.wall L) (A.wall R)) ∧
+      (∀ i : Fin nBL, B.word.xL (Fin.castLE hBL i)∈Ioo (B.wall L) (B.wall R)) ∧
+      (∀ i : Fin nBR, B.word.xR (Fin.castLE hBR i)∈Ioo (B.wall L) (B.wall R)) ∧
+      (∀ i, i∉range (Fin.castLEEmb hAL) → A.word.xL i<A.wall L) ∧
+      (∀ i, i∉range (Fin.castLEEmb hAR) → A.wall R<A.word.xR i) ∧
+      (∀ i, i∉range (Fin.castLEEmb hBL) → B.word.xL i<B.wall L) ∧
+      (∀ i, i∉range (Fin.castLEEmb hBR) → B.wall R<B.word.xR i) ∧
+      (∀ z∈closure (points N.inner.inside), targetInitialChart (B.wall x) ψ (localCoord B.embed z)=
+        (c:ℂ)*targetInitialChart (A.wall x) φ (localCoord A.embed z)) := by
+  obtain ⟨c,nAL,nAR,nBL,nBR,hAL,hAR,hBL,hBR,hc,hu,hv,_,hlaw,hmAL,hmAR,hmBL,hmBR,hoAL,hoAR,hoBL,hoBR,hchart⟩ :=
+    common_target_words_data hq hN hA hB hAB hx hL hLi hRi hRx hmL hmR hE hF hφ hψ
   exact ⟨c,nAL,nAR,nBL,nBR,hAL,hAR,hBL,hBR,hc,hu,hv,hlaw,hmAL,hmAR,hmBL,hmBR,hoAL,hoAR,hoBL,hoBR,hchart⟩
 
 end IGBlueprint.Lib.N4_1
