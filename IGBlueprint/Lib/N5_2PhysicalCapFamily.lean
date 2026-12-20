@@ -13,7 +13,7 @@ attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable
 /-- The inner cap's relative interior in the closed half-plane includes
 its open flat as well as its two-dimensional interior. -/
 def innerRelative (N : Nest) : Set (closure half) :=
-  interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside))
+  interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside)) \ (Subtype.val ⁻¹' N.inner.edge.trace)
 
 /-- The compact outer region in the closed half-plane. -/
 def outerRelative (N : Nest) : Set (closure half) :=
@@ -28,7 +28,7 @@ theorem countable_physical_nests :
         ∃ M∈F,K⊆innerRelative M.val ∧ outerRelative M.val⊆V := by
   haveI : CompactSpace (closure half : Set Sph) := isCompact_iff_compactSpace.1 (isClosed_closure.isCompact)
   exact countable_buffer_family (fun N : {N : Nest // N.valid}=>innerRelative N.val)
-    (fun N=>outerRelative N.val) (fun _=>isOpen_interior)
+    (fun N=>outerRelative N.val) (fun N=>isOpen_interior.sdiff ((isCompact_trace N.val.inner.edge).isClosed.preimage continuous_subtype_val))
     (fun _=>(isClosed_closure.preimage continuous_subtype_val).isCompact)
 
 /-- Away from the cap edge, every point of the inner closed cap lies
@@ -36,6 +36,7 @@ in the relative interior, including a genuine point of the flat. -/
 theorem innerRelative_of_mem {N : Nest} (hN : N.valid) {z : closure half}
     (hz : z.val∈closure (onSphere N.inner.inside)) (he : z.val∉N.inner.edge.trace) :
     z∈innerRelative N := by
+  refine ⟨?_,he⟩
   change z∈interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside))
   apply mem_interior_iff_mem_nhds.2
   by_cases h : z.val∈onSphere N.inner.inside
