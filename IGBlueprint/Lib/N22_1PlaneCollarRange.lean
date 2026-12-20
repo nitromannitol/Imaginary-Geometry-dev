@@ -57,10 +57,13 @@ theorem cmIso_inner_pair_zero (hh : IsWholePlaneGFF h P) {A : Opens ℂ}
 inner and outer zero-boundary energies, and each component is itself
 orthogonal to the observations. The thinner excluded collar makes
 the already-proved unbounded germ-range theorem applicable. -/
-theorem plane_collar_split (hh : IsNormalizedWPGFF h P)
+theorem plane_collar_split_of_range (hh : IsNormalizedWPGFF h P)
     {V B C : Opens ℂ} (hVne : (V:Set ℂ).Nonempty)
-    (hV : Disjoint (V:Set ℂ) (sphere (0:ℂ) 1)) (hBC : Disjoint (B:Set ℂ) (C:Set ℂ))
+    (hAdm : ZBAdmissible V) (hBC : Disjoint (B:Set ℂ) (C:Set ℂ))
     {X Y : Set ℂ} {ε : ℝ} (hε : 0<ε)
+    (hRange : ∀ v : gradClosure (⊤ : Opens ℂ) (zeroSpace (⊤ : Opens ℂ)),
+      (∀ u∈germSpan hh.1 (nbhdO ε (V:Set ℂ)ᶜ),⟪u,cmIso hh.1 ⊤ v⟫=0) →
+      cmIso hh.1 ⊤ v∈Set.range (cmIso hh.1 V))
     (hX : (nbhdO ε (V:Set ℂ)ᶜ : Set ℂ)⊆X) (hY : Disjoint (V:Set ℂ) Y)
     (α : PlaneTest) (hα : mass α=1) (hαX : tsupport α⊆X)
     (hαV : Disjoint (tsupport α) (V:Set ℂ))
@@ -80,13 +83,12 @@ theorem plane_collar_split (hh : IsNormalizedWPGFF h P)
   let D := V⊓C
   obtain ⟨v₀,hv₀⟩ := gaussSpace_le_range_cmIso_top hh.1 (pair_mem_range_cmIso_top hh.1) hw
   have hIn : cmIso hh.1 ⊤ v₀∈Set.range (cmIso hh.1 V) := by
-    apply mem_range_cmIso_of_orth_unbdd hh hV hε v₀
+    apply hRange v₀
     intro u hu
     rw [hv₀]
     exact (Submodule.mem_orthogonal _ _).1 hwX _ (germSpan_mono hh.1 hX hu)
   obtain ⟨v₁,hv₁⟩ := hIn
   have hEq : cmIso hh.1 V v₁=w := hv₁.trans hv₀
-  have hAdm := MarkovAdm.zbAdmissible_of_disjoint_sphere hV
   have hNull (φ : Test V) (hφ : tsupport φ⊆Y) : ⟪testVector φ,v₁⟫=0 := by
     have he : φ=0 := by
       ext z
@@ -159,5 +161,32 @@ theorem plane_collar_split (hh : IsNormalizedWPGFF h P)
   refine ⟨u,v,hsum,hUorth,?_⟩
   rw [show cmIso hh.1 D v=w-cmIso hh.1 A u by rw [hsum,add_sub_cancel_left]] 
   exact Submodule.sub_mem _ hwX hUorth
+
+
+
+/-- The original circle-normalized collar splitting is a special case
+of the general range formulation. -/
+theorem plane_collar_split (hh : IsNormalizedWPGFF h P)
+    {V B C : Opens ℂ} (hVne : (V:Set ℂ).Nonempty)
+    (hV : Disjoint (V:Set ℂ) (sphere (0:ℂ) 1)) (hBC : Disjoint (B:Set ℂ) (C:Set ℂ))
+    {X Y : Set ℂ} {ε : ℝ} (hε : 0<ε)
+    (hX : (nbhdO ε (V:Set ℂ)ᶜ : Set ℂ)⊆X) (hY : Disjoint (V:Set ℂ) Y)
+    (α : PlaneTest) (hα : mass α=1) (hαX : tsupport α⊆X)
+    (hαV : Disjoint (tsupport α) (V:Set ℂ))
+    {ψ θ : ℂ→ℝ} (hψ : smooth ψ) (hθ : smooth θ)
+    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
+    (hψB : tsupport ψ⊆(B:Set ℂ)) (hθC : tsupport θ⊆(C:Set ℂ))
+    (hψb : ∀ z,|ψ z|≤1) (hθb : ∀ z,|θ z|≤1)
+    (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Y)
+    {w : Lp ℝ 2 P} (hw : w∈gaussSpace (pairProc h) (memLp_pair hh.1))
+    (hwX : w∈(germSpan hh.1 X)ᗮ) :
+    ∃ u : gradClosure (V⊓B : Opens ℂ) (zeroSpace (V⊓B : Opens ℂ)),
+      ∃ v : gradClosure (V⊓C : Opens ℂ) (zeroSpace (V⊓C : Opens ℂ)),
+      w=cmIso hh.1 (V⊓B) u+cmIso hh.1 (V⊓C) v ∧
+      cmIso hh.1 (V⊓B) u∈(germSpan hh.1 X)ᗮ ∧
+      cmIso hh.1 (V⊓C) v∈(germSpan hh.1 X)ᗮ :=
+  plane_collar_split_of_range hh hVne (MarkovAdm.zbAdmissible_of_disjoint_sphere hV)
+    hBC hε (fun v hv=>mem_range_cmIso_of_orth_unbdd hh hV hε v hv)
+    hX hY α hα hαX hαV hψ hθ hψK hθK hψB hθC hψb hθb hcut hw hwX
 
 end IGBlueprint.Lib.N22_1
