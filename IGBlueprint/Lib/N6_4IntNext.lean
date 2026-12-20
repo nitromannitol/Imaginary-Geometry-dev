@@ -38,9 +38,9 @@ theorem int_tip_next {v w : Word} (hv : v.ordered) (hvr : v.ready) (hw : w.ready
     (hfield : (bankA v x ρ).read C k h = (bankB M x ρ).read C k h')
     {K : Set Sph} (hK : IsCompact K) (hXK : a.path.trace ⊆ K) (hΦ : ContinuousOn M.Φ K)
     (hΦi : InjOn M.Φ K) (hX : a.path.Simple) (hY : b.path.Simple)
-    (hXP : a.path.trace ⊆ (fun z : ℂ => pt z) '' (points M.W ∪ Complex.ofReal '' M.I))
     {t s' : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (hs : s' ∈ Ioo (0 : ℝ) 1)
     (hpre : (a.path.part 0 t).map M.Φ = b.path.part 0 s')
+    (hXP : a.path.run '' Icc 0 t ⊆ (fun z : ℂ => pt z) '' (points M.W ∪ Complex.ofReal '' M.I))
     {p : ℂ} (hp : p ∈ points C.inside) (hrun : a.path.run t = (bankA v x ρ).f (pt p)) :
     ∃ d e, t < d ∧ d ≤ 1 ∧ s' < e ∧ e ≤ 1 ∧ (a.path.part 0 d).map M.Φ = b.path.part 0 e := by
   have hga := hsa.1
@@ -67,10 +67,10 @@ theorem int_tip_next {v w : Word} (hv : v.ordered) (hvr : v.ready) (hw : w.ready
     rw [segment_eq_part_alive hga hLa τ,segment_eq_part_alive hgb hLb σ,hτc,hσc]
     exact hpre
   have hsub : ∀ u ≤ τ, a.η u ∈ points M.W ∪ Complex.ofReal '' M.I := by
-    intro u _
-    have hm : pt (a.η u) ∈ a.path.trace := by
+    intro u hu
+    have hm : pt (a.η u) ∈ a.path.run '' Icc 0 t := by
       rw [← run_cl_eq hga hLa u]
-      exact mem_image_of_mem _ (cl_mem a u)
+      exact mem_image_of_mem _ ⟨(cl_mem a u).1,(cl_mono a hu).trans hτc.le⟩
     obtain ⟨z,hz,he⟩ := hXP hm
     rwa [OnePoint.coe_injective he] at hz
   obtain ⟨d,e,hd,hd1,he,he1,hrA,hrB,hpiece,-⟩ := int_extend hv hvr hw hI hC hfit D D' R S G Sa Sb hSab
