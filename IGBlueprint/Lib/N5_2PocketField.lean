@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N5_3ExteriorWord
+import IGBlueprint.Lib.N5_3PocketWordAssemble
 import IGBlueprint.Lib.N5_2WeightRead
 import IGBlueprint.Lib.N2_3Couple
 import IGBlueprint.Lib.N4_1Mk
@@ -19,6 +19,58 @@ private theorem heights_cum_formula {w : Word} (hw : w.ordered) (k : ℝ) {x : �
   · rw [if_neg h,abs_of_nonneg (le_of_not_gt h)]
     exact heights_right hw k (le_of_not_gt h)
 
+/-- The component word reads the genuine boundary heights away from the
+finite pulled candidates. -/
+theorem pocketWord_heights_eqOn {k : ℝ} {c : Curve} {p : Pocket} {w : Word}
+    (hw : w.ordered) (hp : p.ofChord c) :
+    EqOn ((pocketWord p w (-2)).heights k) (p.pocketHeights w k) (p.changes w)ᶜ := by
+  let u := pocketWord p w (-2)
+  have hm := pocket_atReal_strictMono hp
+  have hordered := pocketWord_ordered hp hm w (-2)
+  have hmark : u.marks ⊆ p.changes w := pocketWord_marks hp hw _
+  intro x hx
+  have hx0 : x ≠ 0 := fun he => hx (he ▸ mem_insert _ _)
+  have hxm : x ∉ u.marks := fun h => hx (hmark h)
+  rw [heights_cum_formula hordered k hxm]
+  unfold Pocket.pocketHeights
+  by_cases hxr : x ∈ p.side.ray
+  · rw [if_pos hxr]
+    have hxm' : p.atReal x ∉ w.marks := fun hh => hx (Or.inr ⟨hxr,hh⟩)
+    rw [heights_cum_formula hw k hxm']
+    have hxR : p.atReal x ∈ p.side.ray := (N4_5ZE.base_pt hp hxr).2
+    have he : p.side.sign*|x|=x := by
+      cases hs : p.side with
+      | left => simp [hs,Side.sign,abs_of_neg (N4_5ZI.ray_left hs hxr)]
+      | right => simp [hs,Side.sign,abs_of_pos (N4_5ZI.ray_right hs hxr)]
+    have hreadx := pocketWord_cum_pos hp hm w (-2) (abs_pos.2 hx0)
+    unfold pocketRadius at hreadx
+    rw [he] at hreadx
+    cases hs : p.side with
+    | left =>
+      have hx' := N4_5ZI.ray_left hs hxr
+      have hy' := N4_5ZI.ray_left hs hxR
+      simp only [hs] at hreadx
+      rw [if_pos hx',if_pos hy',hreadx]
+    | right =>
+      have hx' := N4_5ZI.ray_right hs hxr
+      have hy' := N4_5ZI.ray_right hs hxR
+      simp only [hs] at hreadx
+      rw [if_neg hx'.not_gt,if_neg hy'.not_gt,hreadx]
+  · rw [if_neg hxr]
+    have hother := pocketWord_other_cum p w (-2) |x| (abs_nonneg _)
+    cases hs : p.side with
+    | left =>
+      have hx' : 0 ≤ x := N4_5ZI.not_ray_left hs hxr
+      simp only [hs,Side.opp] at hother
+      rw [if_neg hx'.not_gt,hother]
+      simp [Side.sign]; ring
+    | right =>
+      have hx' : x ≤ 0 := N4_5ZI.not_ray_right hs hxr
+      have hx'' : x < 0 := lt_of_le_of_ne hx' hx0
+      simp only [hs,Side.opp] at hother
+      rw [if_pos hx'',hother]
+      simp [Side.sign]; ring
+
 /-- The actual unshifted component field is represented by its pulled
 genuine marks, with a constant minus-two cumulative on the path bank. -/
 theorem eligible_pocket_field_law {k : ℝ} {c : Curve} {p : Pocket} {w : Word}
@@ -28,46 +80,8 @@ theorem eligible_pocket_field_law {k : ℝ} {c : Curve} {p : Pocket} {w : Word}
   have hg := hP.1 p hp
   have hp := hp.1
   let u := pocketWord p w (-2)
-  have hread := pocketWord_reads hp w (-2)
   have hmark : u.marks ⊆ p.changes w := pocketWord_marks hp hw _
-  have hE : EqOn (u.heights k) (p.pocketHeights w k) (p.changes w)ᶜ := by
-    intro x hx
-    have hx0 : x ≠ 0 := fun he => hx (he ▸ mem_insert _ _)
-    have hxm : x ∉ u.marks := fun h => hx (hmark h)
-    rw [heights_cum_formula hread.1 k hxm]
-    unfold Pocket.pocketHeights
-    by_cases hxr : x ∈ p.side.ray
-    · rw [if_pos hxr]
-      have hxm' : p.atReal x ∉ w.marks := fun hh => hx (Or.inr ⟨hxr,hh⟩)
-      rw [heights_cum_formula hw k hxm']
-      have hxR : p.atReal x ∈ p.side.ray := (N4_5ZE.base_pt hp hxr).2
-      have hreadx := hread.2.2 x hxr
-      unfold Pocket.read at hreadx
-      cases hs : p.side with
-      | left =>
-        have hx' := N4_5ZI.ray_left hs hxr
-        have hy' := N4_5ZI.ray_left hs hxR
-        simp only [hs] at hreadx
-        rw [if_pos hx',if_pos hy',hreadx]
-      | right =>
-        have hx' := N4_5ZI.ray_right hs hxr
-        have hy' := N4_5ZI.ray_right hs hxR
-        simp only [hs] at hreadx
-        rw [if_neg hx'.not_gt,if_neg hy'.not_gt,hreadx]
-    · rw [if_neg hxr]
-      have hother := hread.2.1 |x| (abs_nonneg _)
-      cases hs : p.side with
-      | left =>
-        have hx' : 0 ≤ x := N4_5ZI.not_ray_left hs hxr
-        simp only [hs,Side.opp] at hother
-        rw [if_neg hx'.not_gt,hother]
-        simp [Side.sign]; ring
-      | right =>
-        have hx' : x ≤ 0 := N4_5ZI.not_ray_right hs hxr
-        have hx'' : x < 0 := lt_of_le_of_ne hx' hx0
-        simp only [hs,Side.opp] at hother
-        rw [if_pos hx'',hother]
-        simp [Side.sign]; ring
+  have hE := pocketWord_heights_eqOn (k := k) hw hp
   have hm := N4_1.mean_spec' k u
   have hm' : InteractingSLE.IsBoundedHarmonicExtension (p.pocketHeights w k) (p.changes w) (u.mean k) :=
     ⟨hm.1,hm.2.1,fun x hx => by rw [←hE hx]; exact hm.2.2 x (fun hz => hx (hmark hz))⟩
@@ -109,6 +123,6 @@ theorem gff_eligible_pocket {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
     InteractingSLE.IsGFFWithBoundaryData P (p.inPocket k)
       (wordSteps k (pocketWord p w (-2))).value (wordSteps k (pocketWord p w (-2))).changes := by
   have hLaw := eligible_pocket_field_law hw hp hP
-  exact gff_wordSteps hk (pocketWord_reads hp.1 w (-2)).1 (hP.1 p hp).1 hLaw.2
+  exact gff_wordSteps hk (pocketWord_ordered hp.1 (pocket_atReal_strictMono hp.1) w (-2)) (hP.1 p hp).1 hLaw.2
 
 end IGBlueprint.Lib.N5_2

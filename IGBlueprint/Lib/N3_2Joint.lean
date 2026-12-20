@@ -28,12 +28,12 @@ theorem prob_pair {k : ℝ} (hk : 0 < k) (a b : ℝ) : IsProbabilityMeasure (pai
 variable {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
 
 include hk ha hb in
-theorem joint_rect {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
+theorem joint_rect_of_rectangle (rect : AdjacentRectangle k a b) {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
     pairLaw k a b (B ×ˢ A) =
       ∫⁻ r in B, holderDraw k (Word.adjacent a (b+2)) .left b r A ∂adjLaw k (a+b+2) 0 := by
   haveI := prob_adj hk.1 a (b+2)
   haveI := prob_adj hk.1 b 0
-  rw [← adjacent_rectangle hk ha hb hA hB,pairLaw,pairInput,
+  rw [← rect hA hB,pairLaw,pairInput,
     Measure.map_apply measurable_pairRead (hB.prod hA),
     Measure.prod_apply (measurable_pairRead (hB.prod hA)),← lintegral_indicator hA]
   apply lintegral_congr_ae
@@ -54,12 +54,18 @@ theorem joint_rect {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet 
   · rw [indicator_of_notMem h]
     simp [pairRead,Set.preimage,h]
 
+include hk ha hb in
+theorem joint_rect {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
+    pairLaw k a b (B ×ˢ A) =
+      ∫⁻ r in B, holderDraw k (Word.adjacent a (b+2)) .left b r A ∂adjLaw k (a+b+2) 0 :=
+  joint_rect_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) hA hB
+
 /-- The only existence assertion needed to identify the second order. -/
 def LeftPastes (k a b : ℝ) : Prop :=
   ∀ᵐ r ∂adjLaw k (a+b+2) 0, ∃ μ, HolderLaw k (Word.adjacent a (b+2)) .left b r μ
 
 include hk ha hb in
-theorem second_order (h : LeftPastes k a b) :
+theorem second_order_of_rectangle (rect : AdjacentRectangle k a b) (h : LeftPastes k a b) :
     letI := prob_pair hk.1 a b
     (pairInput k a b).map joinRight = adjLaw k (a+b+2) 0 ∧
       ∀ᵐ r ∂adjLaw k (a+b+2) 0,
@@ -70,7 +76,7 @@ theorem second_order (h : LeftPastes k a b) :
   have hl : ∀ᵐ r ∂adjLaw k (a+b+2) 0, HolderLaw k (Word.adjacent a (b+2)) .left b r (L r) :=
     h.mono fun r hr => Classical.epsilon_spec hr
   obtain ⟨e,he⟩ := probability_of_rectangles (J := pairLaw k a b) (L := L)
-    (hl.mono fun _ h => h.1) (fun _ _ hB hA => joint_rect hk ha hb hA hB)
+    (hl.mono fun _ h => h.1) (fun _ _ hB hA => joint_rect_of_rectangle hk ha hb rect hA hB)
   constructor
   · rw [pairLaw,Measure.fst,Measure.map_map measurable_fst measurable_pairRead] at e
     exact e
@@ -78,10 +84,18 @@ theorem second_order (h : LeftPastes k a b) :
     rw [hr];exact hr'
 
 include hk ha hb in
-theorem factorization (hl : LeftPastes k a b) :
+theorem second_order (h : LeftPastes k a b) :
+    letI := prob_pair hk.1 a b
+    (pairInput k a b).map joinRight = adjLaw k (a+b+2) 0 ∧
+      ∀ᵐ r ∂adjLaw k (a+b+2) 0,
+        HolderLaw k (Word.adjacent a (b+2)) .left b r ((pairLaw k a b).condKernel r) :=
+  second_order_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) h
+
+include hk ha hb in
+theorem factorization_of_rectangle (rect : AdjacentRectangle k a b) (hl : LeftPastes k a b) :
     Nonempty (Factorization (adjLaw k a (b+2)) (adjLaw k b 0) (adjLaw k (a+b+2) 0)) := by
   obtain ⟨D,hD,he⟩ := exists_decode
-  have hJ := (second_order hk ha hb hl).1
+  have hJ := (second_order_of_rectangle hk ha hb rect hl).1
   have ho : ordinary k := ⟨hk.1,hk.2.le⟩
   have hc := free_adj ho ha (show 0 ≤ b+2 by linarith)
   have hy := free_adj ho hb le_rfl
@@ -98,5 +112,10 @@ theorem factorization (hl : LeftPastes k a b) :
   · filter_upwards [Measure.quasiMeasurePreserving_fst.ae hc,
       Measure.quasiMeasurePreserving_snd.ae hy,h] with x hx hy' hr'
     exact reflected_product_code hx hy' hr'
+
+include hk ha hb in
+theorem factorization (hl : LeftPastes k a b) :
+    Nonempty (Factorization (adjLaw k a (b+2)) (adjLaw k b 0) (adjLaw k (a+b+2) 0)) :=
+  factorization_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) hl
 
 end IGBlueprint.Lib.N3_2
