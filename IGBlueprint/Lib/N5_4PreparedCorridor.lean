@@ -11,20 +11,26 @@ open SupercriticalConformalCovariance (IsConformalBijection)
 
 namespace IGBlueprint.Lib.N5_4
 
-theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
+theorem prepare_unforced_corridor_with_launch {k r x : ℝ} {w : Word} {J : Set ℝ}
     (hk : flowing k) (hw : w.ready) (hu : ∀ s, w.cum s 0 = 0)
     (hJ : OpenReading w .right J r) (hmarks : Disjoint J w.marks)
     (hr : r ∈ Ioo (crit k) (avoid k)) (hx : x ∈ J)
     {c : Curve} {T : Region} (hc : Crosscut half c) (h0 : c.start = pt 0)
     (h1 : c.finish = realPt x) (hT : IsOpen T) (ht : c.trace ⊆ T) :
     ∃ (U : Set ℂ) (F : SphereMap) (b e : ℝ) (a : ℂ → ℝ) (n : ℕ),
-      IsOpen U ∧ U ⊆ H ∧ 0 < b ∧ 0 < e ∧ e < b/2 ∧
+      IsOpen U ∧ U ⊆ H ∧ 0 < b ∧ 0 < e ∧ e < b/4 ∧
       ContinuousOn F (closure half) ∧ InjOn F (closure half) ∧
       F '' closure half = pt '' closure U ∧ F '' closure half ⊆ T ∧
       F (pt 0) = pt 0 ∧ F (realPt b) = realPt x ∧
       IsConformalBijection (localCoord F) H U ∧ MapsTo F half half ∧
       Lift H (localCoord F) a ∧
       MapsTo F (realPt '' Icc (b-e/2) (b+e/2)) (realPt '' J) ∧
+      (∀ t ∈ Ioo (-e) e, F (realPt t) = realPt ((localCoord F t).re)) ∧
+      StrictMonoOn (fun t : ℝ => (localCoord F t).re) (Ioo (-e) e) ∧
+      (∀ t ∈ Ioo (-e) e, Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0)) ∧
+      (∀ t ∈ Ioo (-e) e, t ≠ 0 →
+        (localCoord F t).re ∉ w.marks ∧ t ∉ (Word.one .right (b/2) r).marks ∧
+        w.heights k (localCoord F t).re = (Word.one .right (b/2) r).heights k t) ∧
       let I := Ioo (-e) e ∪ Ioo (b-e) (b+e)
       let K := realPt '' Icc (b-e/2) (b+e/2)
       Positive (chordal k (.one .right (b/2) r)) {c | CLQ K (pt '' innerRecord I n) ∅ c} ∧
@@ -98,6 +104,7 @@ theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
   have he1 : e < e₁ := by dsimp [e]; linarith [min_le_right e₀ e₁]
   have hed : e < d := he0.trans he₀d
   have heb : e < b/2 := he0.trans he₀b
+  have heb4 : e < b/4 := by dsimp [e]; linarith [min_le_left e₀ e₁]
   have hsub₀ : Ioo (-e) e ⊆ Ioo (-d) d := Ioo_subset_Ioo (by linarith) hed.le
   have hsub₁ : Ioo (b-e) (b+e) ⊆ Ioo (b-d) (b+d) :=
     Ioo_subset_Ioo (by linarith) (by linarith)
@@ -109,8 +116,9 @@ theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
     (fun t ht => ht.elim (fun h => hfr₀ t (hsub₀ h)) (fun h => hfr₁ t (hsub₁ h)))
     (fun t ht => ht.elim (fun h => ha₀ t (hsub₀ h)) (fun h => ha₁ t (hsub₁ h)))
     (fun t ht => hmatch t (hsub ht))
-  refine ⟨U,F,b,e,a,n,hUo,hUH,hb,he,heb,hFc,hFi,hFim,hFim.symm ▸ hUT,hF0,hFb,
-    hF,?_,ha,?_,hpos,hequiv⟩
+  refine ⟨U,F,b,e,a,n,hUo,hUH,hb,he,heb4,hFc,hFi,hFim,hFim.symm ▸ hUT,hF0,hFb,
+    hF,?_,ha,?_,?_,hmono₀.mono hsub₀,fun t ht => ha₀ t (hsub₀ ht),
+    fun t ht => hmatch t (hsub (Or.inl ht)),hpos,hequiv⟩
   · rintro _ ⟨z,hz,rfl⟩
     rw [hfin z (show 0 < z.im from hz).le]
     exact mem_image_of_mem pt (hm hz)
@@ -119,5 +127,32 @@ theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
     have htJ : (localCoord F t).re ∈ J := he₁' (by rw [Real.dist_eq,abs_lt]; constructor <;> linarith [ht.1,ht.2,he1])
     rw [hreal₁ t (hsub₁ ht')]
     exact ⟨_,htJ,rfl⟩
+  · intro t ht
+    exact hreal₀ t (hsub₀ ht)
+
+theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
+    (hk : flowing k) (hw : w.ready) (hu : ∀ s, w.cum s 0 = 0)
+    (hJ : OpenReading w .right J r) (hmarks : Disjoint J w.marks)
+    (hr : r ∈ Ioo (crit k) (avoid k)) (hx : x ∈ J)
+    {c : Curve} {T : Region} (hc : Crosscut half c) (h0 : c.start = pt 0)
+    (h1 : c.finish = realPt x) (hT : IsOpen T) (ht : c.trace ⊆ T) :
+    ∃ (U : Set ℂ) (F : SphereMap) (b e : ℝ) (a : ℂ → ℝ) (n : ℕ),
+      IsOpen U ∧ U ⊆ H ∧ 0 < b ∧ 0 < e ∧ e < b/2 ∧
+      ContinuousOn F (closure half) ∧ InjOn F (closure half) ∧
+      F '' closure half = pt '' closure U ∧ F '' closure half ⊆ T ∧
+      F (pt 0) = pt 0 ∧ F (realPt b) = realPt x ∧
+      IsConformalBijection (localCoord F) H U ∧ MapsTo F half half ∧
+      Lift H (localCoord F) a ∧
+      MapsTo F (realPt '' Icc (b-e/2) (b+e/2)) (realPt '' J) ∧
+      let I := Ioo (-e) e ∪ Ioo (b-e) (b+e)
+      let K := realPt '' Icc (b-e/2) (b+e/2)
+      Positive (chordal k (.one .right (b/2) r)) {c | CLQ K (pt '' innerRecord I n) ∅ c} ∧
+      Equivalent ((w.field k).map (coordField (observation I n) (localCoord F) a (chi k)))
+        (((Word.one .right (b/2) r).field k).map (restrictField (observation I n))) := by
+  obtain ⟨U,F,b,e,a,n,hUo,hUH,hb,he,heb,hFc,hFi,hFim,hFT,hF0,hFb,
+    hF,hFH,ha,hFJ,-,-,-,-,hpos,hequiv⟩ :=
+    prepare_unforced_corridor_with_launch hk hw hu hJ hmarks hr hx hc h0 h1 hT ht
+  exact ⟨U,F,b,e,a,n,hUo,hUH,hb,he,by linarith,hFc,hFi,hFim,hFT,hF0,hFb,
+    hF,hFH,ha,hFJ,hpos,hequiv⟩
 
 end IGBlueprint.Lib.N5_4
