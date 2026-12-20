@@ -1,4 +1,5 @@
 import IGBlueprint.DiskMean
+import IGBlueprint.Lib.N21_1DiskKernelsAll
 
 set_option autoImplicit false
 noncomputable section
@@ -40,6 +41,10 @@ theorem n21_1 (q b C : ℝ) (hq : 0 < q) :
       RadialStrong q μ a ∧ RadialMarkov q μ a ∧
       ∀ᵐ r ∂radial q μ a, r.valid ∧ (r.life = 0 ↔ a.killed)) ∧
     ∃ L, DiskKernels q b C L := by
-  sorry
+  refine ⟨?_,Lib.N21_1Pair.exists_diskKernels_all q b C hq⟩
+  intro a ha
+  exact ⟨Lib.N21_1.boundary a q C,Lib.N21_1Pair.existsUnique_radialLaw_all hq ha,
+    Lib.N21_1Pair.radialStrong_all hq a,Lib.N21_1Pair.radialMarkov_all hq ha,
+    Lib.N21_1Pair.ae_radial_valid_all hq ha⟩
 
 end IGBlueprint
