@@ -11,7 +11,7 @@ open scoped NNReal ENNReal
 namespace IGBlueprint.Lib.N4_1
 open N2_2Ito
 
-variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
 
 theorem ambient_drift_tendsto_loss {v : Ω → ℝ → ℝ}
     {τ : ℕ → Ω → ℝ≥0∞} {σ : Ω → ℝ≥0∞}
