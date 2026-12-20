@@ -1,4 +1,4 @@
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 import IGBlueprint.Lib.N22_1Restrict
 import IGBlueprint.Lib.N22_1Exhaust
 import IGBlueprint.Lib.N22_1MaxGraph
