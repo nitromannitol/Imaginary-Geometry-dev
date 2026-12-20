@@ -73,13 +73,15 @@ theorem ordinary_local_window_family {Ω : Type} [mΩ : MeasurableSpace Ω] {P :
           Z t x = U t x^2-4*((X x).cap (cutAt τ t x) : ℝ)) :
     ∃ ν : Measure Drive, IsProbabilityMeasure ν ∧
       (∀ᵐ a ∂ν, a.life = ⊤ ∧ Continuous a.W ∧ ∀ s i, Continuous (a.V s i)) ∧
+      (∀ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (P' : Measure Ω') (F' : Filtration ℝ≥0 mΩ')
+        (X' : Ω' → Drive) B', Evolves q w P' F' X' B' → P'.map (fun x => (X' x).killed w) = ν) ∧
       ∀ (R : ℝ), 0 < R → ∀ (T : ℝ≥0), 0 < T →
         ∃ (P₀ : Measure (ℕ → ℝ)) (_ : IsProbabilityMeasure P₀) (Y : Ω × (ℕ → ℝ) → Drive),
           HasLawOn (P.prod P₀) Y ν ∧
           ∀ᵐ p ∂(P.prod P₀), (X p.1).track T ⊆ ball 0 R →
             ∀ t ≤ T, (Y p).W ((X p.1).cap t) = V p.1 t := by
   obtain ⟨ν,hν,hνc,hνlaw⟩ := reference_driving_law hq hw
-  refine ⟨ν,hν,hνc,fun R hR T hT => ?_⟩
+  refine ⟨ν,hν,hνc,hνlaw,fun R hR T hT => ?_⟩
   obtain ⟨τ,hτ,hτT,hτe,U,Z,hU,hZ,hUZ⟩ := hfirst R hR T
   have hg : ∀ᵐ x ∂P, (X x).valid ∧ Continuous (V x) ∧ (X x).driven (V x) ∧
       ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ x → (X x).track t ⊆ closedBall 0 R ∧
