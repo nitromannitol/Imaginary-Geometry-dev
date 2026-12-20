@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N42_1ChartRead
+import IGBlueprint.Walk
 import IGBlueprint.Lib.N42_1ListCode
 import IGBlueprint.Lib.N4_6RandomMap
 import IGBlueprint.Lib.N1_1Join
