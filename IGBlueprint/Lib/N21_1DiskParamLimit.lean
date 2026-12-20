@@ -43,8 +43,11 @@ instance paramRadialKernel_finite (q μ : ℝ) (hq : 0<q) (N : ℕ) : IsFiniteKe
 set_option maxHeartbeats 3000000 in
 /-- A single jointly Borel family of terminal test limits, valid in every
 ordered-word radial experiment. -/
-theorem exists_paramDiskTerminalRead (q b : ℝ) (hq : 0<q) (N : ℕ) :
+theorem exists_paramDiskTerminalRead_withLimit (q b : ℝ) (hq : 0<q) (N : ℕ) :
     ∃ J : DiskTest → ParamWord N × Radial → ℝ,(∀ φ,Measurable (J φ)) ∧
+      (∀ (u : ParamWord N), (paramWord N u).ordered → ∀ φ : DiskTest,
+        TendstoInMeasure (radial q (b/Real.sqrt q) (paramWord N u))
+          (fun n r => diskPredRead (paramWord N u) q b Radial.life φ n (encodeRadial r)) atTop (fun r => J φ (u,r))) ∧
       ∀ (u : ParamWord N), (paramWord N u).ordered →
         ∀ (Ω : Type) [mΩ : MeasurableSpace Ω] (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
           (X : Ω → Radial) (B : ℝ≥0 → Ω → ℝ),
@@ -81,7 +84,13 @@ theorem exists_paramDiskTerminalRead (q b : ℝ) (hq : 0<q) (N : ℕ) :
       intro ε hε
       simp
   choose J hJm hJ using fun φ => exists_measurable_kernel_limit κ (A φ) (hA φ) (hConv φ)
-  refine ⟨J,hJm,?_⟩
+  refine ⟨J,hJm,?_,?_⟩
+  · intro u hu φ
+    obtain ⟨j,hj⟩ := hConv φ u
+    have he := hJ φ u j hj
+    have hκ : κ u=radial q (b/Real.sqrt q) (paramWord N u) := by simp [κ,paramRadialKernel,hu]
+    rw [← hκ]
+    exact hj.congr_right he.symm
   intro u hu Ω mΩ P F X B hs hL hc φ I hI
   obtain ⟨j,hjm,hj,hEq⟩ := disk_terminal_read_limit hq hu hs hL hc φ hI
   have hκ : κ u=radial q (b/Real.sqrt q) (paramWord N u) := by simp [κ,paramRadialKernel,hu]
@@ -89,5 +98,23 @@ theorem exists_paramDiskTerminalRead (q b : ℝ) (hq : 0<q) (N : ℕ) :
   rw [hκ,← hL] at h1
   have hp : (fun ω => J φ (u,X ω))=ᵐ[P] j ∘ X := ae_of_ae_map hs.2.1.aemeasurable h1
   exact hp.trans hEq
+
+set_option maxHeartbeats 3000000 in
+/-- A single jointly Borel family of terminal test limits, valid in every
+ordered-word radial experiment. -/
+theorem exists_paramDiskTerminalRead (q b : ℝ) (hq : 0<q) (N : ℕ) :
+    ∃ J : DiskTest → ParamWord N × Radial → ℝ,(∀ φ,Measurable (J φ)) ∧
+      ∀ (u : ParamWord N), (paramWord N u).ordered →
+        ∀ (Ω : Type) [mΩ : MeasurableSpace Ω] (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
+          (X : Ω → Radial) (B : ℝ≥0 → Ω → ℝ),
+          RadialSDE q (b/Real.sqrt q) (paramWord N u) P F X B →
+          P.map X=radial q (b/Real.sqrt q) (paramWord N u) →
+          (∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i)) →
+          ∀ (φ : DiskTest) (I : Ω → ℝ),
+            TendstoInMeasure P (predSum (stoppedProcess B (Radial.life ∘ X))
+              (diskIntegrand (paramWord N u).data.length X φ)) atTop I →
+            (fun ω => J φ (u,X ω))=ᵐ[P] I := by
+  obtain ⟨J,hJm,_,hJ⟩ := exists_paramDiskTerminalRead_withLimit q b hq N
+  exact ⟨J,hJm,hJ⟩
 
 end IGBlueprint.Lib.N21_1Pair
