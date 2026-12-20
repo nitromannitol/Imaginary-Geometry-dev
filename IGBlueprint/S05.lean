@@ -1,6 +1,7 @@
 import IGBlueprint.Boundary
 import IGBlueprint.Lib.N5_1Full
 import IGBlueprint.Lib.N5_3Complete
+import IGBlueprint.Lib.N5_2Complete
 import IGBlueprint.Lib.N5_4CorridorLaw
 import IGBlueprint.Lib.N4_1ExperimentEquivActual
 
@@ -28,7 +29,10 @@ theorem n5_2 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabili
       ∀ᵐ ω ∂P, NoMeeting (A ω) (B ω) ∨ FirstJoin (A ω) (B ω)) ∧
     (∀ᵐ ω ∂P, ∀ p : Pocket, StrictBase (A ω) p u v (b.word k v θ) →
       JoinsInside ((A ω).map (translate (-u))) ((B ω).map (translate (-u))) p) := by
-  sorry
+  exact Lib.N5_2.n5_2_of_launch41 P hP k u v θ hk (fun N A B hN hA hB hAB => by
+    have hE := Lib.N4_1.experiment_equiv_actual_record hk.1 hN hA hB hAB
+    exact ⟨hE, Lib.N4_1.agreement_common hk.1 hN hA hB hE⟩)
+    huv b hb h hh A B hA hB
 
 /-- 5.3. Absorb the higher angle in h, and subtract d for the other level.
 Below four d is (θL-θR)χ. At four use the actual additive height difference. -/

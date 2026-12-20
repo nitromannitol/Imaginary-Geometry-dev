@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N14_2Adjacent
+import IGBlueprint.Lib.N14_3Yu
 import IGBlueprint.S03
 import IGBlueprint.Bichords
 import IGBlueprint.S01
@@ -63,7 +64,7 @@ of the right marginals. -/
 theorem n14_3 :
     ∃ μ ν, Bichord 2 (.one .right 1 1) μ ∧ Bichord 2 (.one .right 2 1) ν ∧
       μ.map Prod.snd ≠ ν.map Prod.snd := by
-  sorry
+  exact Lib.N14_3.n14_3_of_yu
 
 /-- 14.4. All sites are resampled given the entire complement.
 The field in H is the one for the leftmost path. -/
