@@ -1,4 +1,4 @@
-import IGBlueprint.S42Continuation
+import IGBlueprint.OutwardAssertions
 import IGBlueprint.Lib.N21_1DiskJointStop
 import IGBlueprint.Lib.RMkGiven
 
