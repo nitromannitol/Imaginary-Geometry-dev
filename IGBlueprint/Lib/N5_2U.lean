@@ -28,7 +28,7 @@ theorem coupledByLaw {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) : Couple
   intro Ω mΩ P _ F X B h _ hS hfg
   obtain ⟨-, hC, -⟩ := hS
   obtain ⟨e₂, X₂, h₂, F₂, B₂, hP₂, -, hC₂, hr₂, he⟩ :=
-    N2_3.isCoupledLaw_data (N37_3.coupled_spec hk hw)
+    N2_3.isCoupledLaw_data (N4_1.coupled_spec hk hw)
   have hr₁ : ∀ᵐ ω ∂P, N2_3.Regular w (X ω) := by
     filter_upwards [hfg, hC.1.2.2.2.2] with ω hω hp
     exact ⟨hω.1, hω.2, hp.1, hp.2.1, hp.2.2.1⟩
