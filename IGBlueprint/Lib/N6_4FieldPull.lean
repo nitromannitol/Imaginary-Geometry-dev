@@ -113,7 +113,7 @@ theorem exists_pair_coupling {k : ℝ} (hk : 0 < k) {v w : Word} (hv : v.ordered
     (hP₁ : P.map Prod.fst = v.field k) (hP₂ : P.map Prod.snd ≪ w.field k)
     (hrel : ∀ᵐ z ∂P, restrictField W' z.1 = coordField W' f a (chi k) z.2) :
     ∃ J : Measure ((Curve × HField) × (Curve × HField)), IsProbabilityMeasure J ∧
-      J.map Prod.fst ≪ paired k w ∧ J.map Prod.snd ≪ paired k v ∧
+      J.map Prod.fst ≪ paired k w ∧ J.map Prod.snd = paired k v ∧
       ∀ᵐ p ∂J, restrictField W' p.2.2 = coordField W' f a (chi k) p.1.2 := by
   have hvG := (N15_6.fieldGraph_graphPath hk hv).1
   have hwG := (N15_6.fieldGraph_graphPath hk hw).1
@@ -134,7 +134,7 @@ theorem exists_pair_coupling {k : ℝ} (hk : 0 < k) {v w : Word} (hv : v.ordered
     rw [← Measure.map_map hΦwm measurable_snd, ← hpw]
     exact hP₂.map hΦwm
   · rw [Measure.map_map measurable_snd hG]
-    change P.map (Φv ∘ Prod.fst) ≪ _
+    change P.map (Φv ∘ Prod.fst) = _
     rw [← Measure.map_map hΦvm measurable_fst, hP₁, hpv]
   · have hR : Measurable (restrictField (U := hWin) W') := N25_2.measurable_restrictField hW'H
     have hC : Measurable (coordField W' f a (chi k) : HField → Fld W') :=
