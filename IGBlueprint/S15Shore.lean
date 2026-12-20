@@ -3,6 +3,8 @@ import IGBlueprint.Lib.N15_1Gt4
 import IGBlueprint.CounterBands
 import IGBlueprint.Lib.N15_3Ret
 import IGBlueprint.Lib.N15_2Fill
+import IGBlueprint.Lib.N15_4Complete
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
 
 set_option autoImplicit false
 noncomputable section
@@ -73,6 +75,9 @@ theorem n15_4 (k b x r : ℝ) (hk : flowing k) (hw : 0 < x) (hr : 0 < r)
     (hit : 0 < inChart (translate x) (adjLaw k (-b / lam k) (b / lam k - 2))
       {c | hitsWithin E (Metric.closedBall (x : ℂ) r) c}) :
     ∀ H₀ : ℝ, r < H₀ → 0 < chordal k w {c | hitsWithin E {z | z.im < H₀} c} := by
-  sorry
+  exact Lib.N15_4.n15_4_of_launch41 k b x r hk hw hr w hlegal hb hd hh E he hs hit
+    (fun q hq N A B hN hA hB hAB => by
+      have hE := Lib.N4_1.experiment_equiv_actual_record hq.1 hN hA hB hAB
+      exact ⟨hE, Lib.N4_1.agreement_common hq.1 hN hA hB hE⟩)
 
 end IGBlueprint
