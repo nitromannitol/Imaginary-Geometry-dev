@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N14_1ConditionalRead
+import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 import Mathlib.Probability.Kernel.Composition.AbsolutelyContinuous
 
 set_option autoImplicit false
@@ -7,7 +7,6 @@ open Set Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
 namespace IGBlueprint.Lib.N14_1
-open IGBlueprint
 
 /-- Extend an existing realization by a second experiment that reads the same
 observation. Absolute continuity of the observation laws suffices. The
