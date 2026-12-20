@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N5_3IndependentGiven
 import IGBlueprint.Lib.N5_3FullLawReduction
-import IGBlueprint.Lib.N5_3PairCellGeometry
+import IGBlueprint.Lib.N5_3RationalRepresentative
 import IGBlueprint.Lib.N14_1PocketShift
 
 set_option autoImplicit false
@@ -13,10 +13,35 @@ open IGBlueprint
 
 def AllDisks (c : Curve) := {U : Window // ∃ p : Pocket, p.ofChord c ∧ p.dom = U}
 
-def allRepresentative {c : Curve} (i : AllDisks c) : Pocket := i.property.choose
+def representativeMark {c : Curve} (i : AllDisks c) (n : ℕ) : Prop :=
+  N9_8.ispec c (rationalMark n) (incident c (rationalMark n)) ∧
+    (incident c (rationalMark n)).dom = i.val
+
+theorem representativeMark_exists {c : Curve} (hc : c.Simple ∧ halfChord c) (i : AllDisks c) :
+    ∃ n, representativeMark i n := by
+  obtain ⟨p,hp,he⟩ := i.property
+  obtain ⟨n,hn,hn'⟩ := rational_incident_cover hc hp
+  exact ⟨n,hn,hn'.trans he⟩
+
+/-- Choose the first rational boundary mark of a physical pocket, when
+available. This gives the same physical disk and makes its chart readable
+from the observed chord by countable Borel tests. -/
+def allRepresentative {c : Curve} (i : AllDisks c) : Pocket :=
+  if h : ∃ n, representativeMark i n then incident c (rationalMark (Nat.find h))
+  else i.property.choose
 
 theorem all_rep_info {c : Curve} (i : AllDisks c) :
-    (allRepresentative i).ofChord c ∧ (allRepresentative i).dom = i.val := i.property.choose_spec
+    (allRepresentative i).ofChord c ∧ (allRepresentative i).dom = i.val := by
+  unfold allRepresentative
+  split_ifs with h
+  · exact ⟨(Nat.find_spec h).1.1,(Nat.find_spec h).2⟩
+  · exact i.property.choose_spec
+
+theorem allRepresentative_rational {c : Curve} (hc : c.Simple ∧ halfChord c) (i : AllDisks c) :
+    ∃ n, representativeMark i n ∧ (∀ m < n, ¬ representativeMark i m) ∧
+      allRepresentative i = incident c (rationalMark n) := by
+  have h := representativeMark_exists hc i
+  exact ⟨Nat.find h,Nat.find_spec h,fun m hm => Nat.find_min h hm,by rw [allRepresentative,dif_pos h]⟩
 
 theorem countable_all_disks {c : Curve} (hc : c.Simple ∧ halfChord c) : Countable (AllDisks c) := by
   letI := countable_disks (side := .left) hc
