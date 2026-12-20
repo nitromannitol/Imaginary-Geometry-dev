@@ -1,4 +1,6 @@
 import IGBlueprint.Restart
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
+import IGBlueprint.Lib.N4_6Complete
 
 set_option autoImplicit false
 noncomputable section
@@ -17,7 +19,8 @@ theorem n4_1 (q : ℝ) (hq : 0 < q) :
       ∃ G, Measurable G ∧ A.agreement N q G ∧ B.agreement N q G) ∧
     (∀ (C : Corridor) (V : Window) (w : Word) (m : ℂ → ℝ), C.fits V →
       w.ordered → Harmonic (points V) m → C.matched q w m → C.comparison V q w m) := by
-  sorry
+  exact Lib.N4_1.n4_1_of hq (fun N A B hN hA hB hAB =>
+    Lib.N4_1.experiment_equiv_actual_record hq hN hA hB hAB) (Lib.N4_1.corridor_clause q)
 
 /-- 4.6. Local graphs and continuation. The comparison is on arbitrary joint
 versions with the individual laws absolutely continuous. In particular no
@@ -33,6 +36,6 @@ theorem n4_6 (k : ℝ) (hk : ordinary k) (s : Side) (v : ℝ) (hv : -2 < v) :
         J.map Prod.fst ≪ paired k A.w → J.map Prod.snd ≪ paired k B.w →
         ∀ᵐ p ∂J, A.read C k p.1.2 = B.read C k p.2.2 →
           BankView.agreesPast C A B p.1.1 p.2.1) := by
-  sorry
+  exact Lib.N4_6Complete.of_launch41 hk (n4_1 k hk.1).1 s hv
 
 end IGBlueprint
