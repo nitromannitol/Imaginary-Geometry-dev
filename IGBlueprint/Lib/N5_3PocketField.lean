@@ -126,14 +126,15 @@ theorem shifted_word_cum {k d : ℝ} (hk : 0 < k) {w v : Word}
 /-- The shifted conditional field data, on every genuine component, is
 that of the legal second word read in the actual pocket chart. The same
 formula covers the two orders by choosing the appropriate signed shift. -/
-theorem shifted_pocket_fieldLaw {k d b : ℝ} (hk : 0 < k) {w v : Word} (hw : w.legal) (hv : v.legal)
+theorem shifted_pocket_fieldLaw_fixed {k d b : ℝ} (hk : 0 < k) {w v : Word} (hw : w.legal) (hv : v.legal)
     (h : DiffBy k d w v) {c : Curve} {p : Pocket} (hp : p.ofChord c)
     (hb : -2 < b) (hsep : p.side.sign*lam k-d = -p.side.sign*lam k*(1+b))
     {P : Measure HField} [IsProbabilityMeasure P] (hP : PocketFields k w c P) :
-    ∃ u : Word, u.legal ∧ p.readsWord v u b ∧ HasLawOn P (fun H => p.inPocket k (shift H (-d))) (u.field k) := by
+    let u := pocketWord p (w.more (d/lam k) (-(d/lam k))) b
+    u.legal ∧ p.readsWord v u b ∧ HasLawOn P (fun H => p.inPocket k (shift H (-d))) (u.field k) := by
   let u₀ := w.more (d/lam k) (-(d/lam k))
   obtain ⟨hu₀,hcum,hmarks,hheight⟩ := shifted_word_cum hk hw.1 hv h
-  let u := pocketWord p u₀ b
+  intro u
   have hm := pocket_atReal_strictMono hp
   obtain ⟨hu,hread⟩ := pocketWord_legal_reads hp hm hu₀ hb
   have hread' : p.readsWord v u b := by
@@ -192,8 +193,15 @@ theorem shifted_pocket_fieldLaw {k d b : ℝ} (hk : 0 < k) {w v : Word} (hw : w.
         simp only [hs,Side.opp,Side.sign,one_mul,neg_mul] at hother hsep ⊢
         rw [if_pos hx'',hother]
         linarith
-  refine ⟨u,hu,hread',hG.1.aemeasurable,?_⟩
+  refine ⟨hu,hread',hG.1.aemeasurable,?_⟩
   exact map_eq_word_field_of_boundary hG k u huMarks hbu
+
+theorem shifted_pocket_fieldLaw {k d b : ℝ} (hk : 0 < k) {w v : Word} (hw : w.legal) (hv : v.legal)
+    (h : DiffBy k d w v) {c : Curve} {p : Pocket} (hp : p.ofChord c)
+    (hb : -2 < b) (hsep : p.side.sign*lam k-d = -p.side.sign*lam k*(1+b))
+    {P : Measure HField} [IsProbabilityMeasure P] (hP : PocketFields k w c P) :
+    ∃ u : Word, u.legal ∧ p.readsWord v u b ∧ HasLawOn P (fun H => p.inPocket k (shift H (-d))) (u.field k) := by
+  exact ⟨_,shifted_pocket_fieldLaw_fixed hk hw hv h hp hb hsep hP⟩
 
 /-- Shifting by the fixed height difference preserves independence of all
 finite families of conditional component fields. -/
