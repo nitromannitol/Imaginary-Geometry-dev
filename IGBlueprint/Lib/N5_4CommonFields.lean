@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N14_1CommonObservation
 import IGBlueprint.Lib.N4_1Meas
-import IGBlueprint.Lib.N15_6
+import IGBlueprint.Lib.N5_4GraphLaw
 import IGBlueprint.Lib.N7_1Field
 import LQGMetric.Field.StandardBorelRange
 
@@ -41,17 +41,17 @@ theorem corridor_graph_marginals {k : ℝ} (hk : 0 < k) {w v : Word}
     let G := fun z : HField × HField => (graphPath k v z.1,graphPath k w z.2)
     (P.map G).map Prod.fst = chordal k v ∧ (P.map G).map Prod.snd ≪ chordal k w := by
   intro G
-  have hvG := (N15_6.fieldGraph_graphPath hk hv).1
-  have hwG := (N15_6.fieldGraph_graphPath hk hw).1
+  have hvG := (fieldGraph_graphPath hk hv).1
+  have hwG := (fieldGraph_graphPath hk hw).1
   have hG : Measurable G := (hvG.comp measurable_fst).prodMk (hwG.comp measurable_snd)
   constructor
   · rw [Measure.map_map measurable_fst hG]
     change P.map (graphPath k v ∘ Prod.fst) = _
     rw [← Measure.map_map hvG measurable_fst,hP₁]
-    exact (N15_6.hasLawOn_graphPath hk hv).2
+    exact (hasLawOn_graphPath hk hv).2
   · rw [Measure.map_map measurable_snd hG]
     change P.map (graphPath k w ∘ Prod.snd) ≪ _
-    rw [← Measure.map_map hwG measurable_snd,← (N15_6.hasLawOn_graphPath hk hw).2]
+    rw [← Measure.map_map hwG measurable_snd,← (hasLawOn_graphPath hk hw).2]
     exact hP₂.map hwG
 
 end IGBlueprint.Lib.N5_4

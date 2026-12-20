@@ -1,4 +1,5 @@
-import IGBlueprint.Lib.N15_6
+import IGBlueprint.Lib.N5_4GraphLaw
+import IGBlueprint.Lib.N4_1SegmentMap
 import IGBlueprint.Lib.N4_6
 import IGBlueprint.Lib.N1_1Mirror
 
@@ -16,11 +17,11 @@ theorem graph_agreement_field {k : ℝ} (hk : 0 < k) {N : Nest} {A : Launch}
     (hw : A.word.ordered) {G : Fld N.middle.inside → Curve}
     (h : A.agreement N k G) :
     ∀ᵐ H ∂A.word.field k, G (A.localField N k H) = A.segment N (graphPath k A.word H) := by
-  obtain ⟨hGm,hG⟩ := N15_6.fieldGraph_graphPath hk hw
+  obtain ⟨hGm,hG⟩ := fieldGraph_graphPath hk hw
   let Φ := fun g : HField => (graphPath k A.word g,g)
   have hΦm : Measurable Φ := hGm.prodMk measurable_id
   have he : (A.word.field k).map Φ = paired k A.word := by
-    rw [← N37_3.paired_snd hk hw,Measure.map_map hΦm measurable_snd]
+    rw [← N4_1.paired_snd' hk hw,Measure.map_map hΦm measurable_snd]
     conv_rhs => rw [← Measure.map_id (μ := paired k A.word)]
     apply Measure.map_congr
     filter_upwards [hG] with p hp
@@ -32,54 +33,26 @@ theorem graph_agreement_field {k : ℝ} (hk : 0 < k) {N : Nest} {A : Launch}
 
 theorem segment_trace_closed {N : Nest} (hN : N.valid) {A : Launch} (hA : A.valid N)
     {c : Curve} (h0 : c.start = pt 0) (hc : c.trace ⊆ closure half) :
-    (A.segment N c).trace ⊆ closure (onSphere N.outer.inside) := by
-  let K := closure (onSphere N.outer.inside)
-  let J := A.embed '' closure (onSphere N.inner.inside)
-  let V := InverseOn A.embed K
-  let d := c.through (A.embed '' N.inner.edge.trace)
-  have hd : d.trace ⊆ J := N4_1.segment_trace_subset hN hA h0 hc
-  have hV : MapsTo V J K := by
-    rintro _ ⟨x,hx,rfl⟩
-    exact (Classical.epsilon_spec (show ∃ p ∈ K, A.embed p = A.embed x from
-      ⟨x,N4_1.closure_inner_subset hN hx,rfl⟩)).1
-  change (d.map V).trace ⊆ K
-  rw [N17_2Chart.map_eq (N4_1.isCompact_F hN hA) hd (N4_1.continuousOn_inverseOn hN hA),
-    N4_1.trace_ofRaw]
-  rintro _ ⟨u,rfl⟩
-  exact hV (hd (N17_2Chart.rep_mem_trace d u))
+    (A.segment N c).trace ⊆ closure (onSphere N.outer.inside) :=
+  (N4_1.launch_segment_map_spec hN hA h0 hc).1
 
 theorem segment_map_embed {N : Nest} (hN : N.valid) {A : Launch} (hA : A.valid N)
     {c : Curve} (h0 : c.start = pt 0) (hc : c.trace ⊆ closure half) :
-    (A.segment N c).map A.embed = c.through (A.embed '' N.inner.edge.trace) := by
-  let K := closure (onSphere N.outer.inside)
-  let J := A.embed '' closure (onSphere N.inner.inside)
-  let V := InverseOn A.embed K
-  let d := c.through (A.embed '' N.inner.edge.trace)
-  have hd : d.trace ⊆ J := N4_1.segment_trace_subset hN hA h0 hc
-  have hV : MapsTo V J K := by
-    rintro _ ⟨x,hx,rfl⟩
-    exact (Classical.epsilon_spec (show ∃ p ∈ K, A.embed p = A.embed x from
-      ⟨x,N4_1.closure_inner_subset hN hx,rfl⟩)).1
-  have hI : EqOn (A.embed ∘ V) id J := by
-    rintro _ ⟨x,hx,rfl⟩
-    exact (Classical.epsilon_spec (show ∃ p ∈ K, A.embed p = A.embed x from
-      ⟨x,N4_1.closure_inner_subset hN hx,rfl⟩)).2
-  change (d.map V).map A.embed = d
-  rw [N17_2Chart.map_map (N4_1.isCompact_F hN hA) isClosed_closure.isCompact
-    hd (N4_1.continuousOn_inverseOn hN hA) hV hA.2.2.1,
-    N17_2Chart.map_congr hd hI]
-  exact N1_1.map_id d
+    (A.segment N c).map A.embed = c.through (A.embed '' N.inner.edge.trace) :=
+  (N4_1.launch_segment_map_spec hN hA h0 hc).2
 
 theorem ae_graph_geom {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) :
     ∀ᵐ H ∂w.field k, (graphPath k w H).start = pt 0 ∧
       (graphPath k w H).trace ⊆ closure half := by
-  have h := N15_6.hasLawOn_graphPath hk hw
-  have hgeom : ∀ᵐ c ∂chordal k w, c.start = pt 0 ∧ c.trace ⊆ closure half := by
-    simpa only [realPt,Complex.ofReal_zero] using
-      (N4_3Start.ae_start hk hw (PathMeasurable.aemeasurable_path hk hw)).and
-        (N3_2.ae_trace hk hw)
-  rw [← h.2] at hgeom
-  exact ae_of_ae_map h.1 hgeom
+  obtain ⟨hGm,hG⟩ := fieldGraph_graphPath hk hw
+  rw [← N4_1.paired_snd' hk hw]
+  have hm : MeasurableSet {H : HField | (graphPath k w H).start = pt 0 ∧
+      (graphPath k w H).trace ⊆ closure half} :=
+    ((N4_3Start.measurableSet_start (pt 0)).inter
+      (N17_2Chart.isClosed_traceIn isClosed_closure).measurableSet).preimage hGm
+  apply (ae_map_iff measurable_snd.aemeasurable hm).2
+  filter_upwards [hG,N4_1.ae_paired_geom hk hw] with p hp hg
+  rwa [hp]
 
 /-- Any matched two launches whose coordinate fields agree on the
 coupled samples have the same physical cut after chart composition. -/
