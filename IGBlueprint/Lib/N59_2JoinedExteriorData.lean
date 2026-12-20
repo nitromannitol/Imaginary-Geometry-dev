@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N59_2JoinedAccess
 import IGBlueprint.Lib.N59_2CoverFarReal
 import IGBlueprint.Lib.N4_1PhysicalRecordTrace
-import IGBlueprint.S59Deck
+import IGBlueprint.S59Side
 
 set_option autoImplicit false
 noncomputable section
@@ -28,7 +28,15 @@ theorem cover_out_mem_closure_half {u : ℂ} (hu : u∈H) {p : Sph}
 cover neighborhood. Its interior visits lie in both unbounded
 exteriors, with the corresponding physical cover coordinate. -/
 theorem joined_exterior_data {u : ℂ} (hu : u∈H) {A B Y : Curve}
-    (hj : A.joinedWord B Y u) (hb : B.exposedTip) :
+    (hj :
+      let P := coverOut u
+      let T := Y.map P
+      A.liftedStem u ∧ (A.map P).commonIncoming B 1 1 ∧
+        B.start ∈ frontier half ∧ B.finish = T.start ∧
+        T.Simple ∧ T.finish = pole ∧ T.trace ∩ B.trace = {B.finish} ∧
+        pt (-u⁻¹) ∉ T.trace ∧ Y.Simple ∧ Y.trace ⊆ closure half ∧
+        Y.start = A.finish ∧ Y.finish = pole ∧ ContinuousOn P Y.trace ∧
+        Y.trace ∩ A.trace = {A.finish}) (hb : B.exposedTip) :
     ∃ N : Set Sph,IsOpen N ∧ Y.trace⊆N ∧ pt 0∉N ∧ InjOn (coverOut u) N ∧
       ∀ t∈Ioo (0:ℝ) 1,Y.run t∈half →
         value (Y.run t)∈H\InteractingSLE.fillH (A.halfCut.track 1) ∧
