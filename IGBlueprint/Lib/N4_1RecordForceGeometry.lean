@@ -1,6 +1,4 @@
-import IGBlueprint.Lib.N4_1ProtectedStoppedControls
 import IGBlueprint.Lib.N4_1RecordInnovation
-import IGBlueprint.Lib.N4_1CanonicalChartPrefix
 
 /-! Canonical closed force reads on every continuous driving record.
 The retained and omitted coordinates are the actual original labels. -/
