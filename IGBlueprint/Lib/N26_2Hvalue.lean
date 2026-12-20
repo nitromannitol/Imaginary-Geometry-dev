@@ -1,5 +1,5 @@
 import IGBlueprint.Fields
-import InteractingSLE.GFF.LocalSets.PointVariance
+import IGBlueprint.Lib.N25_5BankProbe
 
 /-! Pointwise uniqueness of a harmonic distribution representative,
 independently of any numbered reflection statement. -/
@@ -12,8 +12,7 @@ open Set Filter Topology MeasureTheory Metric
 namespace IGBlueprint.Lib.N26_2
 
 open IGBlueprint
-open InteractingSLE.GFF (bumpFun bumpTest bumpMass bumpMass_pos coe_bumpTest
-  integral_mul_bumpFun_of_harmonic tsupport_bumpFun_subset)
+open IGBlueprint.Lib.N25_5BankProbe
 
 /-- The point value `hvalue` agrees with any harmonic representative on an open set. -/
 theorem hvalue_eq {U : Window} {T : Fld U} {A : Set ℂ} (hA : IsOpen A) (hAU : A ⊆ points U)
@@ -28,14 +27,22 @@ theorem hvalue_eq {U : Window} {T : Fld U} {A : Set ℂ} (hA : IsOpen A) (hAU : 
   have hBA : closedBall z (ε / 2) ⊆ A ∩ A' :=
     (closedBall_subset_ball (half_lt_self hε)).trans hεA
   have hBU : closedBall z (ε / 2) ⊆ (U : Set ℂ) := hBA.trans (inter_subset_left.trans hAU)
-  have hs : tsupport (bumpFun z (ε / 2)) ⊆ closedBall z (ε / 2) := tsupport_bumpFun_subset hδ
-  have e1 := hT (bumpTest z hδ hBU) (hs.trans (hBA.trans inter_subset_left))
-  have e2 := hT' (bumpTest z hδ hBU) (hs.trans (hBA.trans inter_subset_right))
-  rw [coe_bumpTest, integral_mul_bumpFun_of_harmonic hA hg hδ
-    (hBA.trans inter_subset_left)] at e1
-  rw [coe_bumpTest, integral_mul_bumpFun_of_harmonic hA' hg' hδ
-    (hBA.trans inter_subset_right)] at e2
-  have hm : 0 < (ε / 2) ^ 2 * bumpMass := by have := bumpMass_pos; positivity
-  exact mul_right_cancel₀ hm.ne' (e2.symm.trans e1)
+  let V : Window := ⟨A ∩ A', hA.inter hA'⟩
+  let φ := meanTest z hδ (V := V) hBA
+  let ψ := meanTest z hδ (V := U) hBU
+  have hφψ : (φ : ℂ → ℝ) = ψ := rfl
+  have hs := tsupport_meanTest z hδ hBU
+  have e1 := hT ψ (hs.trans (hBA.trans inter_subset_left))
+  have e2 := hT' ψ (hs.trans (hBA.trans inter_subset_right))
+  have hgV : Harmonic (points V) g := hg.mono inter_subset_left
+  have hgV' : Harmonic (points V) g' := hg'.mono inter_subset_right
+  have h1 := integral_meanTest hgV z hδ hBA
+  have h2 := integral_meanTest hgV' z hδ hBA
+  change (∫ y, g y * φ y) = g z at h1
+  change (∫ y, g' y * φ y) = g' z at h2
+  rw [hφψ] at h1 h2
+  rw [h1] at e1
+  rw [h2] at e2
+  exact e2.symm.trans e1
 
 end IGBlueprint.Lib.N26_2

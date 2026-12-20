@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N4_6FieldCompose
-import InteractingSLE.GFF.PushforwardMeas
+import IGBlueprint.Lib.N4_6TestCode
 
 /-! Joint measurability of the frozen field pullback under a varying conformal
 embedding of an arbitrary fixed observation window. The test push uses the
@@ -14,7 +14,6 @@ open scoped Classical
 namespace IGBlueprint.Lib.N4_6FieldRandom
 
 open IGBlueprint IGBlueprint.Lib.N4_6FieldCompose
-open InteractingSLE
 
 /-- A Borel version of the derivative at a fixed coordinate, agreeing with the
 actual complex derivative wherever that derivative exists. -/
@@ -68,8 +67,13 @@ theorem measurable_pullAdd_family {Ω : Type*} [MeasurableSpace Ω] {U V : Windo
         exact image_eq_zero_of_notMem_tsupport fun ht => hz (hPs ω φ ht)
     rw [he]
     exact Measurable.ite (hdom z) ((hdm.norm.pow_const 2).mul (φ.continuous.measurable.comp (hGm z))) measurable_const
-  have hEval : Measurable fun p : Ω × Fld U => p.2 (P p.1 φ) :=
-    RandomTest.measurable_apply_of_forall_measurable measurable_snd (fun z => (hP z).comp measurable_fst)
+  obtain ⟨E,hEm,hE⟩ := N4_6TestCode.exists_test_pairing_version hP
+  have hEval : Measurable fun p : Ω × Fld U => p.2 (P p.1 φ) := by
+    have he : (fun p : Ω × Fld U => p.2 (P p.1 φ)) = E := by
+      funext p
+      exact (hE p.1 p.2 (P p.1 φ) (fun _ => rfl)).symm
+    rw [he]
+    exact hEm
   have hIntegrand : Measurable fun p : Ω × ℂ => b p.1 p.2 * φ p.2 := hbm.mul (φ.continuous.measurable.comp measurable_snd)
   have hInt : Measurable fun ω => ∫ z, b ω z * φ z :=
     hIntegrand.stronglyMeasurable.integral_prod_right'.measurable

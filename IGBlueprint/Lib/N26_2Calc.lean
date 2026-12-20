@@ -1,6 +1,5 @@
 import IGBlueprint.Lib.N26_2Base
 import InteractingSLE.Spec.Analysis.SchwarzHarmonic
-import InteractingSLE.Spec.Supplement.FlowDilateCov
 import LQGMetric.Field.HarmLocA
 import QuantumZipper.Proofs.GFF.K3.HalfDiscTV
 
@@ -26,8 +25,6 @@ namespace IGBlueprint.Lib.N26_2
 open IGBlueprint
 open QuantumZipper.K3 (gradInner laplacian_eq_fderiv_fderiv contDiff_fderiv_apply_K3
   continuous_laplacian_K3 hasCompactSupport_laplacian_K3 laplacian_eq_zero_of_notMem_tsupport)
-open InteractingSLE.FlowDilate (aff aff_im laplacian_comp_aff norm_fderiv_comp_aff
-  setIntegral_comp_aff contDiff_comp_aff)
 
 theorem oddExt_eq_oddExtension (f : ℂ → ℝ) :
     oddExt f = InteractingSLE.Analysis.SchwarzHarmonic.oddExtension f := by

@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_5BankKernelMoment
-import InteractingSLE.GFF.PushforwardMeas
+import LQGMetric.Field.StandardBorelTest
 import IGBlueprint.Lib.N30_2CountableCutoffs
 
 /-! A countable family of physical compact test spaces is enough for

@@ -1,4 +1,10 @@
-import IGBlueprint.Lib.N4_6ChartCode
+import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
+import Mathlib.MeasureTheory.Constructions.Polish.Basic
+import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Topology.UniformSpace.CompactConvergence
+import Mathlib.Topology.Maps.Proper.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-! Continuous maps on a fixed compact set have a Borel injectivity event
 and a Borel inverse on their image whenever injective. This can be used

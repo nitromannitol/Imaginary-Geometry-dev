@@ -1,4 +1,6 @@
-import IGBlueprint.Lib.N4_6FieldRandom
+import IGBlueprint.Fields
+import LQGMetric.Field.StandardBorelDist
+import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 import LQGMetric.Field.RandomDistComplete
 
 /-! Pointwise Borel candidate test evaluations suffice even when geometric
@@ -10,11 +12,14 @@ set_option autoImplicit false
 noncomputable section
 
 open Set Filter Topology MeasureTheory
-open scoped Distributions Classical InteractingSLE.RandomTest
+open scoped Distributions Classical
 
 namespace IGBlueprint.Lib.N4_6TestCode
 
-open IGBlueprint InteractingSLE
+open IGBlueprint
+
+local instance (K : TopologicalSpace.Compacts ℂ) : MeasurableSpace 𝓓^{⊤}_{K}(ℂ,ℝ) := borel _
+local instance (K : TopologicalSpace.Compacts ℂ) : BorelSpace 𝓓^{⊤}_{K}(ℂ,ℝ) := ⟨rfl⟩
 
 /-- On every fiber where the candidate is a smooth function supported in
 the fixed compact, recover its actual smooth test by a Borel map. -/
@@ -53,9 +58,13 @@ theorem exists_test_pairing_version {Ω : Type*} [MeasurableSpace Ω] {U : Windo
   choose T hTm hT using fun n => exists_supported_test_code (LQGMetric.exhaustK U n) hm
   let v (n : ℕ) (p : Ω × Fld U) :=
     p.2 (TestFunction.ofSupportedInCLM ℝ (LQGMetric.exhaustK_subset U n) (T n p.1))
-  have hvm (n : ℕ) : Measurable (v n) :=
-    (RandomTest.measurable_pair_testK (LQGMetric.exhaustK U n)
-      (LQGMetric.exhaustK_subset U n)).comp (((hTm n).comp measurable_fst).prodMk measurable_snd)
+  have hvm (n : ℕ) : Measurable (v n) := by
+    have hpair := measurable_uncurry_of_continuous_of_measurable
+      (u := fun (f : 𝓓^{⊤}_{LQGMetric.exhaustK U n}(ℂ,ℝ)) (g : Fld U) =>
+        g (TestFunction.ofSupportedInCLM ℝ (LQGMetric.exhaustK_subset U n) f))
+      (fun g => g.continuous.comp (TestFunction.ofSupportedInCLM ℝ (LQGMetric.exhaustK_subset U n)).continuous)
+      (fun f => LQGMetric.measurable_distOn_apply _)
+    exact hpair.comp (((hTm n).comp measurable_fst).prodMk measurable_snd)
   let E (p : Ω × Fld U) := limUnder atTop fun n => v n p
   refine ⟨E,(StronglyMeasurable.limUnder fun n => (hvm n).stronglyMeasurable).measurable,?_⟩
   intro ω h f hf

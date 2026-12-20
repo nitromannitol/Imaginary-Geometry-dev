@@ -11,7 +11,8 @@ noncomputable section
 
 open Set Filter Topology MeasureTheory Metric
 open scoped ENNReal
-open IGBlueprint QuantumZipper LQGMetric InteractingSLE.GFF
+open IGBlueprint QuantumZipper LQGMetric
+open LQGMetric.GM
 
 namespace IGBlueprint.Lib.N25_5BankLocalL1
 
@@ -49,11 +50,11 @@ theorem ae_integrable_bankStrip {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω
     rw [(N26_2.isOpen_halfDisk r).interior_eq] at h
     exact h.2
   letI : IsFiniteMeasure ν := ⟨by rw [Measure.restrict_apply_univ]; exact (measure_mono hQb).trans_lt measure_ball_lt_top⟩
-  let M : ℝ := 16*C*(expNegInvGlue 1 / bumpMass)
+  let M : ℝ := 16*C*(expNegInvGlue 1 / (∫ y, radProf 1 y))
   have hM0 : 0 ≤ M := by
-    have hb : 0 ≤ expNegInvGlue 1 := (bumpFun_nonneg 0 1 0).trans (bumpFun_le 0 1 0)
+    have hb : 0 ≤ expNegInvGlue 1 := expNegInvGlue.nonneg _
     dsimp [M]
-    exact mul_nonneg (mul_nonneg (by norm_num) hC) (div_nonneg hb bumpMass_pos.le)
+    exact mul_nonneg (mul_nonneg (by norm_num) hC) (div_nonneg hb (integral_radProf_pos one_pos).le)
   have hMomF (z : ℂ) : (∫⁻ ω, ENNReal.ofReal ((F (ω,z))^2) ∂P) ≤ ENNReal.ofReal M := by
     by_cases hz : z ∈ Q
     · have hP : p z = meanTest z (hδ z hz) (hB z hz) := dif_pos hz
@@ -74,7 +75,7 @@ theorem ae_integrable_bankStrip {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω
       have hsq := meanTest_sq_le z (hδ z hz) (hB z hz)
       refine (mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ C*(2*z.im)^2)).trans_eq ?_
       dsimp [δ,M]
-      field_simp [hz.2.1.ne',bumpMass_pos.ne']
+      field_simp [hz.2.1.ne',(integral_radProf_pos one_pos).ne']
       <;> ring
     · have hP : p z = 0 := dif_neg hz
       have hzero : ∀ ω, F (ω,z) = 0 := fun ω => by change R ω (p z) = 0; rw [hP,map_zero]
