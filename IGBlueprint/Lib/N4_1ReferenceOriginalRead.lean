@@ -27,6 +27,7 @@ theorem reference_original_stage_clock {N : Nest} {A : Launch} (hN : N.valid) (h
     ∃ (a : Stage) (T : ℝ≥0) (s : ℝ≥0 → ℝ≥0), a.generated ∧ Continuous a.W ∧ a.W 0=0 ∧ 0<a.life ∧ a.life≠⊤ ∧
       (∀ t : ℝ≥0, a.life≤t → a.W t=a.W a.life.toNNReal) ∧
       a.path=launchRecordMap N A d ∧ a.path.trace⊆pt '' launchClosedCap N A ∧
+      d.trace⊆closure (onSphere N.outer.inside) ∧
       0<T ∧ (T:ℝ≥0∞)≤b.life ∧
       (∀ t<T, b.η t∉targetInitialChart (A.wall x) φ '' launchCapEdge N A) ∧
       ((T:ℝ≥0∞)=b.life ∨ b.η T∈targetInitialChart (A.wall x) φ '' launchCapEdge N A) ∧
@@ -113,7 +114,7 @@ theorem reference_original_stage_clock {N : Nest} {A : Launch} (hN : N.valid) (h
     rw [launchRecordMap,if_pos hdout,hd,N17_2Chart.map_map hFKc hK hbcut hic hiK hAcont,hcut,hraw,
       map_ofFun_closed hFKc (hAcont.comp hic hiK) hγc.continuousOn hγK,hpath]
     exact N1_2.ofFun_congr fun u hu => hpoint _ (hγT u hu)
-  refine ⟨a,T,s,hgen,hAc,hA0,hl ▸ ENNReal.coe_pos.2 hS,hl ▸ ENNReal.coe_ne_top,hfr,heq.symm,?_,
+  refine ⟨a,T,s,hgen,hAc,hA0,hl ▸ ENNReal.coe_pos.2 hS,hl ▸ ENNReal.coe_ne_top,hfr,heq.symm,?_,hdK.trans (closure_inner_subset hN),
     hT,hTl,hbefore,hterm,hs0,by rw [hsT,hl],hsc,hsm,?_⟩
   · rw [hpath]
     have hζ : ContinuousOn (fun u : ℝ => pt (g (b.η ((T:ℝ)*u).toNNReal))) unitInterval := by
