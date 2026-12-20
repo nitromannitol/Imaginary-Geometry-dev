@@ -11,15 +11,15 @@ open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3
 
 /-- The plane continuous angle lift and the normalized original radial
 word differ by one fixed integer turn throughout the continuation. -/
-theorem lifted_atCut_harmonic (p : Seed) (hp : p.good) (e : PlaneRay) (s : ℝ) :
-    ∃ k : ℤ,∀ (T : ℝ≥0) (z : ℂ),(e.lifted p.ρ (s+T)).harmonic p.q p.C z=
+theorem lifted_atCut_harmonic_turn (p : Seed) (hp : p.good) (e : PlaneRay) (s : ℝ) :
+    ∃ k : ℤ,e.U s-fracTurn (e.U s)=2*π*(k:ℝ) ∧ ∀ (T : ℝ≥0) (z : ℂ),(e.lifted p.ρ (s+T)).harmonic p.q p.C z=
       ((e.inward s).atCut (e.initial p.ρ s) T).harmonic p.q p.C z+(k:ℝ)*p.r := by
   have hc := N21_3.cis_fracTurn' (e.U s)
   obtain ⟨n,hn⟩ := Complex.exp_eq_exp_iff_exists_int.mp hc
   have h := congrArg Complex.im hn
   norm_num [Complex.mul_re,Complex.mul_im] at h
   have he : fracTurn (e.U s)=e.U s+2*π*n := by linarith
-  refine ⟨-n,fun T z=>?_⟩
+  refine ⟨-n,by push_cast;linarith,fun T z=>?_⟩
   let r := e.inward s
   have hw : -e.U (s+T)=r.W T+2*π*n := by
     change -e.U (s+T)=-fracTurn (e.U s)-(e.U (s+T)-e.U s)+2*π*n
@@ -39,12 +39,12 @@ theorem lifted_atCut_harmonic (p : Seed) (hp : p.good) (e : PlaneRay) (s : ℝ) 
 /-- The physical exterior mean over a continuation agrees pointwise
 with the original radial survivor mean and its original correction,
 up to the single fixed lift determined at the initial cut. -/
-theorem plane_survivor_mean_transport (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generated) (s : ℝ) :
-    ∃ k : ℤ,∀ (T : ℝ≥0) {z : ℂ},z∈e.exterior (s+T) →
+theorem plane_survivor_mean_transport_turn (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generated) (s : ℝ) :
+    ∃ k : ℤ,e.U s-fracTurn (e.U s)=2*π*(k:ℝ) ∧ ∀ (T : ℝ≥0) {z : ℂ},z∈e.exterior (s+T) →
       e.extMean p (s+T) z=(e.inward s).survivorMean (e.initial p.ρ s) p.q p.b p.C T (e.jCoord s z)+
         e.chartTerm p s z+(k:ℝ)*p.r := by
-  obtain ⟨k,hk⟩ := lifted_atCut_harmonic p hp e s
-  refine ⟨k,fun T z hz=>?_⟩
+  obtain ⟨k,hturn,hk⟩ := lifted_atCut_harmonic_turn p hp e s
+  refine ⟨k,hturn,fun T z hz=>?_⟩
   let r := e.inward s
   let a := e.initial p.ρ s
   let v := e.jCoord (s+T) z
@@ -73,5 +73,18 @@ theorem plane_survivor_mean_transport (p : Seed) (hp : p.good) {e : PlaneRay} (h
   rw [hk T v,hterm]
   change _=r.survivorMean a p.q p.b p.C T (e.jCoord s z)+e.chartTerm p s z+(k:ℝ)*p.r
   linarith
+
+theorem lifted_atCut_harmonic (p : Seed) (hp : p.good) (e : PlaneRay) (s : ℝ) :
+    ∃ k : ℤ,∀ (T : ℝ≥0) (z : ℂ),(e.lifted p.ρ (s+T)).harmonic p.q p.C z=
+      ((e.inward s).atCut (e.initial p.ρ s) T).harmonic p.q p.C z+(k:ℝ)*p.r := by
+  obtain ⟨k,_,hk⟩ := lifted_atCut_harmonic_turn p hp e s
+  exact ⟨k,hk⟩
+
+theorem plane_survivor_mean_transport (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generated) (s : ℝ) :
+    ∃ k : ℤ,∀ (T : ℝ≥0) {z : ℂ},z∈e.exterior (s+T) →
+      e.extMean p (s+T) z=(e.inward s).survivorMean (e.initial p.ρ s) p.q p.b p.C T (e.jCoord s z)+
+        e.chartTerm p s z+(k:ℝ)*p.r := by
+  obtain ⟨k,_,hk⟩ := plane_survivor_mean_transport_turn p hp he s
+  exact ⟨k,hk⟩
 
 end IGBlueprint.Lib.N21_2

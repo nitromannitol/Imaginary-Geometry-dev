@@ -43,18 +43,18 @@ theorem radial_harmonic_rep_agrees {r : Radial} (hc : Continuous r.W) (hv : r.va
 
 /-- The same fixed radial sealed representative gives the continuous
 lift of the physical pointwise mean on a locally surviving exterior. -/
-theorem plane_bank_local (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generated)
+theorem plane_bank_local_turn (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generated)
     (s : ℝ) (T : ℝ≥0) {M : ℝ≥0→DiskField}
     (hv : (e.inward s).valid)
     (hM : (e.inward s).sealedMeans (e.initial p.ρ s) p.q p.b p.C M)
     (hW : ∀ φ : DiskTest,Continuous (fun t=>M t φ))
     {g : ℂ→ℝ} (hg : Harmonic ((e.inward s).residual T) g)
     (hRep : Represents (M T) ((e.inward s).residual T) g) :
-    ∃ k : ℤ,∀ {z : ℂ},z∈e.exterior (s+1) → z∈e.outside (s+T) →
+    ∃ k : ℤ,e.U s-fracTurn (e.U s)=2*π*(k:ℝ) ∧ ∀ {z : ℂ},z∈e.exterior (s+1) → z∈e.outside (s+T) →
       e.mean p (s+T) z=g (e.jCoord s z)+e.chartTerm p s z+(k:ℝ)*p.r ∧
       (z∉e.exterior (s+T)→Tendsto (fun t=>e.extMean p t z) (𝓝[<] (e.loss z)) (𝓝 (e.mean p (s+T) z))) := by
-  obtain ⟨k,hk⟩ := plane_survivor_mean_transport p hp he s
-  refine ⟨k,?_⟩
+  obtain ⟨k,hturn,hk⟩ := plane_survivor_mean_transport_turn p hp he s
+  refine ⟨k,hturn,?_⟩
   intro z hz hOutside
   let r := e.inward s
   let a := e.initial p.ρ s
@@ -115,5 +115,18 @@ theorem plane_bank_local (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generat
       rw [PlaneRay.mean,if_neg hz']
       exact hLim'.limUnder_eq
     exact ⟨hMean,fun _=>hMean.symm ▸ hLim'⟩
+
+theorem plane_bank_local (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generated)
+    (s : ℝ) (T : ℝ≥0) {M : ℝ≥0→DiskField}
+    (hv : (e.inward s).valid)
+    (hM : (e.inward s).sealedMeans (e.initial p.ρ s) p.q p.b p.C M)
+    (hW : ∀ φ : DiskTest,Continuous (fun t=>M t φ))
+    {g : ℂ→ℝ} (hg : Harmonic ((e.inward s).residual T) g)
+    (hRep : Represents (M T) ((e.inward s).residual T) g) :
+    ∃ k : ℤ,∀ {z : ℂ},z∈e.exterior (s+1) → z∈e.outside (s+T) →
+      e.mean p (s+T) z=g (e.jCoord s z)+e.chartTerm p s z+(k:ℝ)*p.r ∧
+      (z∉e.exterior (s+T)→Tendsto (fun t=>e.extMean p t z) (𝓝[<] (e.loss z)) (𝓝 (e.mean p (s+T) z))) := by
+  obtain ⟨k,_,hk⟩ := plane_bank_local_turn p hp he s T hv hM hW hg hRep
+  exact ⟨k,hk⟩
 
 end IGBlueprint.Lib.N21_2
