@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N74_1Prop
+import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.N4_5B
 import IGBlueprint.Lib.N15_1Simple
 import IGBlueprint.Lib.N7_1Curve
@@ -40,11 +40,25 @@ theorem map_simple {A : Curve} (hA : A.Simple) {f : Sph→Sph}
   have huv : u=v := hpI he'
   exact congrArg Subtype.val (hu.symm.trans ((congrArg (Phi p) huv).trans hv))
 
+/-- The start and finish of a continuously mapped compact trace are its
+actual mapped endpoints. -/
+theorem map_endpoints {A : Curve} {f : SphereMap} (hf : ContinuousOn f A.trace) :
+    (A.map f).start=f A.start ∧ (A.map f).finish=f A.finish := by
+  let p := N17_2Chart.comp f A.rep hf (fun u => N17_2Chart.rep_mem_trace A u)
+  have hm : A.map f=Curve.ofRaw p := N17_2Chart.map_eq
+    (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run A)) subset_rfl hf
+  rw [hm,N4_3Rep.start_ofRaw,N4_3Rep.finish_ofRaw]
+  constructor
+  · change f (A.rep 0)=f (A.run 0)
+    exact congrArg f (N1_2.run_eq_rep A 0).symm
+  · change f (A.rep 1)=f (A.run 1)
+    exact congrArg f (N1_2.run_eq_rep A 1).symm
+
 /-- Under global injectivity, the interior trace also maps exactly. -/
 theorem map_openTrace {A : Curve} (hA : A.Simple) {f : Sph→Sph}
     (hf : Continuous f) (hi : Injective f) : (A.map f).openTrace=f '' A.openTrace := by
   have hs := map_simple hA hf hi
-  obtain ⟨h0,h1⟩ := N74_1Prop.start_finish_map hA hf hi
+  obtain ⟨h0,h1⟩ := map_endpoints hf.continuousOn
   have htrace (c : Curve) (hc : c.Simple) : c.openTrace=c.trace\{c.start,c.finish} := by
     ext y
     constructor
