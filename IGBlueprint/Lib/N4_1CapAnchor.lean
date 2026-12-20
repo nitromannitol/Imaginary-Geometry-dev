@@ -127,5 +127,3 @@ theorem exists_common_retarget_anchor {N : Nest} {A B : Launch}
   exact ⟨x,hx,houtside,launch_retarget_hull hN hA hx,launch_retarget_hull hN hB hx⟩
 
 end IGBlueprint.Lib.N4_1
-
-
