@@ -39,13 +39,16 @@ private theorem across_factor_any {Ω X Y : Type} [MeasurableSpace Ω] [Measurab
 
 /-- For a fixed holder, the actual shifted conditional field recovers a
 measurable pasted path whose full joint law satisfies ReadsSecond. -/
-theorem fixed_holder_graph {k d b : ℝ} (hk : ordinary k)
+theorem fixed_holder_graph_explicit {k d b : ℝ} (hk : ordinary k)
     {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
     {side : Side} {c : Curve} (hc : c.Simple ∧ halfChord c) (hm : SideThin side c)
     (hb : -2 < b) (hsep : side.sign*lam k-d = -side.sign*lam k*(1+b))
     {P : Measure HField} [IsProbabilityMeasure P] (hP : PocketFields k w c P) :
     ∃ C : HField → Curve, Measurable C ∧
-      ReadsSecond k side v b c (P.map fun H => (C H,shift H (-d))) := by
+      ReadsSecond k side v b c (P.map fun H => (C H,shift H (-d))) ∧
+      (∀ᵐ H ∂P, ∃ hY : ∀ i : SideDisks side c, SidePiece side c i
+        ((secondPocketPath k d b w (sideRepresentative i) H).map (sideRepresentative i).chart),
+        C H = pastedPath hc hY) := by
   letI := countable_disks (side := side) hc
   let G := secondPocketPath k d b w
   let U := secondPocketWord k d b w
@@ -155,7 +158,7 @@ theorem fixed_holder_graph {k d b : ℝ} (hk : ordinary k)
     refine ⟨(hFieldLaw p hp hs).1,graphPath k (U p),hG.1,?_⟩
     apply AeFactor.ae_map_of_ae hZm
     exact (hbranch p hp hs).mono fun _ h => h
-  refine ⟨C,hCm,?_⟩
+  refine ⟨C,hCm,?_,hCa⟩
   change ReadsSecond k side v b c Q
   refine ⟨by rw [hQfst]; exact hHolder,?_,?_⟩
   · intro p hp hs
@@ -163,5 +166,15 @@ theorem fixed_holder_graph {k d b : ℝ} (hk : ordinary k)
   · intro n p hp hinj
     exact across_factor_any hZm (fun i => (hFieldLaw _ (hp i).1 (hp i).2).1)
       (hInd n p hp hinj) (fun _ => ae_of_all _ fun _ => rfl)
+
+theorem fixed_holder_graph {k d b : ℝ} (hk : ordinary k)
+    {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
+    {side : Side} {c : Curve} (hc : c.Simple ∧ halfChord c) (hm : SideThin side c)
+    (hb : -2 < b) (hsep : side.sign*lam k-d = -side.sign*lam k*(1+b))
+    {P : Measure HField} [IsProbabilityMeasure P] (hP : PocketFields k w c P) :
+    ∃ C : HField → Curve, Measurable C ∧
+      ReadsSecond k side v b c (P.map fun H => (C H,shift H (-d))) := by
+  obtain ⟨C,hCm,hC,_⟩ := fixed_holder_graph_explicit hk hw hv h hc hm hb hsep hP
+  exact ⟨C,hCm,hC⟩
 
 end IGBlueprint.Lib.N5_3
