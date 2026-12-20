@@ -18,7 +18,7 @@ open IGBlueprint.Lib.N2_2Integrand (filt)
 
 /-- The common distribution mean satisfies every sealed-mean clause and
 the stopped Green and field martingale laws. -/
-theorem exists_diskCommonSealed {q b C : ℝ} (hq : 0<q) {a : CircleWord} (ha : a.ordered)
+theorem exists_diskCommonSealed_withStop {q b C : ℝ} (hq : 0<q) {a : CircleWord} (ha : a.ordered)
     {P : Measure PCode} {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace PCode)}
     {X : PCode → Radial} {B : ℝ≥0 → PCode → ℝ}
     (hs : RadialSDE q (b/Real.sqrt q) a P F X B) (hLaw : P.map X=radial q (b/Real.sqrt q) a)
@@ -29,7 +29,12 @@ theorem exists_diskCommonSealed {q b C : ℝ} (hq : 0<q) {a : CircleWord} (ha : 
     (hEval : ∀ᵐ p ∂(P.prod gam),∀ n,diskGaussField a.data.length X (Radial.life ∘ X) J' p (diskGen n)=
       diskGaussValues a.data.length X (Radial.life ∘ X) J' p n) :
     let Q := diskGaussJoint a q C P X (Radial.life ∘ X) J'
-    ∃ M : Radial × ℝ≥0 → DiskField,Measurable M ∧
+    ∃ (M : Radial × ℝ≥0 → DiskField) (J : DiskTest → Radial × ℝ≥0 → ℝ),Measurable M ∧
+      (∀ φ,Measurable (J φ)) ∧
+      (∀ (T : PCode → ℝ≥0),IsStoppingTime (filt (hullFilt F P) P) (fun ω => (T ω:WithTop ℝ≥0)) →
+        ∀ φ,TendstoInMeasure P (predSum (stoppedProcess B (fun ω => min (T ω:ℝ≥0∞) (X ω).life))
+          (diskIntegrand a.data.length X φ)) atTop (fun ω => J φ (X ω,T ω)) ∧
+        (∀ᵐ ω ∂P.restrict {ω | (T ω:ℝ≥0∞)<(X ω).life},M (X ω,T ω) φ=-J φ (X ω,T ω)+against (a.harmonic q C) φ)) ∧
       (∀ᵐ r ∂radial q (b/Real.sqrt q) a,
         r.sealedMeans a q b C (fun t => M (r,t))) ∧
       ∀ τ : Radial → ℝ≥0,RecordStop (radial q (b/Real.sqrt q) a) Radial.past τ →
@@ -69,7 +74,13 @@ theorem exists_diskCommonSealed {q b C : ℝ} (hq : 0<q) {a : CircleWord} (ha : 
   have hP := ae_radial_of_experiment (P := P) hs.2.1 hc (p := fun r => ∀ t : ℝ≥0,(t:ℝ≥0∞)<r.life →
     Represents (A (r,t)) (r.dom t) (r.survivorMean a q b C t)) hProfile
   rw [hLaw] at hP
-  refine ⟨A,(IGBlueprint.Lib.N25_2.measurable_add_fld _).comp hMm,?_,?_⟩
+  refine ⟨A,J,(IGBlueprint.Lib.N25_2.measurable_add_fld _).comp hMm,hJm,?_,?_,?_⟩
+  · intro T hT φ
+    refine ⟨(hStop T hT φ).1,?_⟩
+    filter_upwards [(hStop T hT φ).2] with ω hω
+    change M (X ω,T ω) φ+_ = _
+    rw [hω]
+    exact congrArg (fun v : ℝ => -J φ (X ω,T ω)+v) (IGBlueprint.Lib.N25_2.regular_apply (locallyIntegrable_diskHarmonic a q C) φ)
   · filter_upwards [hP,hH,hS'] with r hp hh hseal
     intro t ht
     refine ⟨hp t ht,hh t ht,?_⟩
@@ -77,5 +88,30 @@ theorem exists_diskCommonSealed {q b C : ℝ} (hq : 0<q) {a : CircleWord} (ha : 
     change M (r,s) φ+_ = M (r,t) φ+_
     rw [hseal s t hst ht φ hφ]
   · exact diskGaussJoint_recordStop_of_common hq ha hs hLaw hc hBc hJ'm hJ' hG hEval hMm hStop
+
+/-- Common sealed and stopped-law version. -/
+theorem exists_diskCommonSealed {q b C : ℝ} (hq : 0<q) {a : CircleWord} (ha : a.ordered)
+    {P : Measure PCode} {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace PCode)}
+    {X : PCode → Radial} {B : ℝ≥0 → PCode → ℝ}
+    (hs : RadialSDE q (b/Real.sqrt q) a P F X B) (hLaw : P.map X=radial q (b/Real.sqrt q) a)
+    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i)) (hBc : ∀ ω,Continuous (B · ω))
+    {J' : DiskTest → PCode → ℝ} (hJ'm : ∀ φ,Measurable (J' φ))
+    (hJ' : ∀ φ,TendstoInMeasure P (predSum (stoppedProcess B (Radial.life ∘ X)) (diskIntegrand a.data.length X φ)) atTop (J' φ))
+    (hG : (P.prod gam).map (diskGaussField a.data.length X (Radial.life ∘ X) J')=gffLaw dWin (fun _ => 0))
+    (hEval : ∀ᵐ p ∂(P.prod gam),∀ n,diskGaussField a.data.length X (Radial.life ∘ X) J' p (diskGen n)=
+      diskGaussValues a.data.length X (Radial.life ∘ X) J' p n) :
+    let Q := diskGaussJoint a q C P X (Radial.life ∘ X) J'
+    ∃ M : Radial × ℝ≥0 → DiskField,Measurable M ∧
+      (∀ᵐ r ∂radial q (b/Real.sqrt q) a,
+        r.sealedMeans a q b C (fun t => M (r,t))) ∧
+      ∀ τ : Radial → ℝ≥0,RecordStop (radial q (b/Real.sqrt q) a) Radial.past τ →
+        let ν := Q.restrict {p | (τ p.1:ℝ≥0∞)<p.1.life}
+        let H := fun p : DiskPair => p.1.record a (τ p.1)
+        let M' := fun p : DiskPair => M (p.1,τ p.1)
+        GreenGiven ν (readSigma ν H) Prod.snd M' (fun p : DiskPair => p.1.residual (τ p.1)) ∧
+          FieldMartAt ν (fun t p => p.1.innovation a q b t) (fun p => (τ p.1:ℝ≥0∞))
+            (fun p => p.1.poisson) (a.harmonic q C) (fun p => p.1.residual (τ p.1)) M' := by
+  obtain ⟨M,J,hM,hJ,hStop,hSealed,hLaw'⟩ := exists_diskCommonSealed_withStop hq ha hs hLaw hc hBc hJ'm hJ' hG hEval
+  exact ⟨M,hM,hSealed,hLaw'⟩
 
 end IGBlueprint.Lib.N21_1Pair
