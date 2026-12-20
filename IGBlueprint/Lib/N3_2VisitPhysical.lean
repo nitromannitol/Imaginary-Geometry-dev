@@ -108,12 +108,13 @@ theorem actual_branch_physical_clock {R : ℝ≥0→ℂ} (hR : IsProperCurve R)
 /-- The physical clock supplies the native visit-clock hypothesis of the
 relative-capacity stopping rule. Its dense visits use the absence of real
 intervals in the actual normalized branch. -/
-theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R)
+theorem actual_branch_visit_clock_with_image {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R)
     (hNo : Sec7.Lemma71I.NoCommonArc L R) {c y : Curve} (hc : c.Simple ∧ halfChord c)
     (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
     {p : Pocket} (hp : p.ofChord c) (hPaste : Pasted c y p.side) (hthin : N5_3.SideThin p.side y) :
     ∃ κ : ℝ→ℝ,Sec7.Lemma71L.IsVisitClock p.dom (fun z=>value (InverseOn p.chart (closure half) (pt z))) R
-      (fun u=>properParam (p.branch y) u.toNNReal) κ := by
+      (fun u=>properParam (p.branch y) u.toNNReal) κ ∧
+    (∀ u : ℝ,p.chart (pt (properParam (p.branch y) u.toNNReal))=pt (R (κ u).toNNReal)) := by
   obtain ⟨T,hTc,hTm,hT,hcov⟩ := actual_branch_physical_clock hR hc.1 hyR hp hPaste
   let B := p.branch y
   let κ : ℝ→ℝ := fun u=>T u.toNNReal
@@ -135,7 +136,7 @@ theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (
     rw [hchart] at hi
     obtain ⟨z,hz,he⟩ := hi
     exact (OnePoint.coe_injective he) ▸ hz
-  refine ⟨κ,(NNReal.continuous_coe.comp (hTc.comp continuous_real_toNNReal)).continuousOn,?_,(T _).2,?_,?_,?_⟩
+  refine ⟨κ,⟨(NNReal.continuous_coe.comp (hTc.comp continuous_real_toNNReal)).continuousOn,?_,(T _).2,?_,?_,?_⟩,hchart⟩
   · intro u hu v hv huv
     have he : u.toNNReal<v.toNNReal := by exact_mod_cast (show (u.toNNReal:ℝ)<(v.toNNReal:ℝ) by rwa [Real.coe_toNNReal _ hu,Real.coe_toNNReal _ hv])
     exact_mod_cast hTm he
@@ -162,5 +163,15 @@ theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (
     have hi := interior_maximal hzero isOpen_Ioo
     rw [branch_real_time_interior_empty hL hR hNo hc hPaste.2.1 hcL hyR hp hfollow hthin] at hi
     exact (nonempty_Ioo.mpr hlt).not_subset_empty hi
+
+/-- The native visit-clock hypothesis for the actual normalized branch. -/
+theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R)
+    (hNo : Sec7.Lemma71I.NoCommonArc L R) {c y : Curve} (hc : c.Simple ∧ halfChord c)
+    (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
+    {p : Pocket} (hp : p.ofChord c) (hPaste : Pasted c y p.side) (hthin : N5_3.SideThin p.side y) :
+    ∃ κ : ℝ→ℝ,Sec7.Lemma71L.IsVisitClock p.dom (fun z=>value (InverseOn p.chart (closure half) (pt z))) R
+      (fun u=>properParam (p.branch y) u.toNNReal) κ := by
+  obtain ⟨κ,hκ,-⟩ := actual_branch_visit_clock_with_image hL hR hNo hc hcL hyR hp hPaste hthin
+  exact ⟨κ,hκ⟩
 
 end IGBlueprint.Lib.N3_2
