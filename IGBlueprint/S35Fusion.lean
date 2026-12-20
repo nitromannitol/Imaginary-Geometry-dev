@@ -1,5 +1,7 @@
 import IGBlueprint.S31Inverse
 import IGBlueprint.S34Projection
+import IGBlueprint.Lib.N35_2FusionGiven
+import IGBlueprint.Lib.N35_2ClusterConvergence
 
 set_option autoImplicit false
 noncomputable section
@@ -54,6 +56,11 @@ theorem n35_2 (K b C : ℝ) (a : CircleWord) (hK : 0 < K)
     (∀ᵐ r ∂radial K (b/Real.sqrt K) a,
       r.life = ⊤ ∧ r.valid ∧ Tendsto r.tip atTop (𝓝 0)) ∧
     (a.total < K/2-2 → lastFusion K b C a) := by
-  sorry
+  refine ⟨?_, fun hsub => ⟨
+    (IGBlueprint.Lib.N35_2.diskK_fusion_given (b := b) (C := C) hK ha hc hsub).1,
+    IGBlueprint.Lib.N35_2.diskK_normalized_fusion_given (b := b) (C := C) hK ha hc hsub⟩⟩
+  filter_upwards [IGBlueprint.Lib.N35_2.legal_radial_global (μ := b/Real.sqrt K) hK ha,
+    IGBlueprint.Lib.N35_2.ae_allword_tip_convergence (μ := b/Real.sqrt K) hK ha hc] with r hr ht
+  exact ⟨hr.1, hr.2, ht⟩
 
 end IGBlueprint
