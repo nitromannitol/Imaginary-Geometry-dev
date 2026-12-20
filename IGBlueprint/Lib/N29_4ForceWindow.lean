@@ -35,6 +35,9 @@ theorem actual_force_window {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure 
       IsLocalMartingaleBefore G P (fun x => (C x : WithTop ℝ≥0)) (fun t x =>
         martProc (jointρ (augRho w .left e) (augRho w .right e)) W
           (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right))) t x^2-q*t) ∧
+      Martingale (stoppedProcess (martProc (jointρ (augRho w .left e) (augRho w .right e)) W
+        (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right))))
+        (fun x => (C x : WithTop ℝ≥0))) G P ∧
       ∀ᵐ x ∂P, C x = (X x).cap (cutAt σ T x) ∧
         ∀ t : ℝ≥0, t ≤ cutAt σ T x → W ((X x).cap t) x = V x t := by
   have hg' : ∀ᵐ x ∂P, (X x).valid ∧ Continuous (V x) ∧ V x 0 = 0 ∧
@@ -111,7 +114,7 @@ theorem actual_force_window {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure 
     exact (condExp_congr_ae (hsM2 t)).trans ((hh.2 s t hst).trans (hsM2 s).symm)
   refine ⟨G,W,C,hWc,hW0,fun t x => (hstop t x).2,hWa,hC,
     ⟨fun _ => C',fun _ => hC,fun _ _ => le_rfl,ae_of_all _ fun x r hr => Eventually.of_forall fun _ => hr,fun _ => hMs⟩,
-    ⟨fun _ => C',fun _ => hC,fun _ _ => le_rfl,ae_of_all _ fun x r hr => Eventually.of_forall fun _ => hr,fun _ => hM2s⟩,?_⟩
+    ⟨fun _ => C',fun _ => hC,fun _ _ => le_rfl,ae_of_all _ fun x r hr => Eventually.of_forall fun _ => hr,fun _ => hM2s⟩,hMs,?_⟩
   filter_upwards [hgeom,hEq] with x hx he
   refine ⟨he.1,fun t ht => ?_⟩
   obtain ⟨v,hv,hVv⟩ := hx.2.2.1.2.1
