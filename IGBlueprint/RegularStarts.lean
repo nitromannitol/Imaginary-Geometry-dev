@@ -77,10 +77,10 @@ def continuation {U : Window} (a : OffRay) (p : Seed) (u : ℂ) (v : ℝ) (h : F
   let w := Complex.exp u
   a.maximal U u ∧
   (∀ d : TravelDisk, d.allowed U → w ∈ points d.inside →
-    ∀ l : Sheet, l.z = 0 → l.over d.collar → l.log w = u →
+    ∀ l : Sheet, l.z = 0 → l.«over» d.collar → l.log w = u →
       ∃ t > 0, a.front t = d.read p w v l h) ∧
   ∀ t > 0, ∃ (d : TravelDisk) (l : Sheet) (z : ℂ),
-    d.allowed U ∧ ratPoint z ∧ z ∈ points d.inside ∧ l.z = 0 ∧ l.over d.collar ∧
+    d.allowed U ∧ ratPoint z ∧ z ∈ points d.inside ∧ l.z = 0 ∧ l.«over» d.collar ∧
     ∃ s r i j, 0 < s ∧ s < t ∧ t < r ∧
       (∀ m ∈ Icc s r, a.pos m ∈ points d.inside ∧ l.log (a.pos m) = a.u m) ∧
       0 < i ∧ i < j ∧ j < 1 ∧ a.piece s r = (d.read p z v l h).part i j

@@ -38,7 +38,7 @@ def valid (u : Wall) : Prop := StrictMono u.pos ∧ ∀ i, 0 < u.pos i
 def top (u : Wall) := u.bottom + ∑ i, u.diff i
 def val (u : Wall) (r : ℝ) := u.bottom + ∑ i, if u.pos i ≤ r then u.diff i else 0
 def prior (u : Wall) (r : ℝ) := u.bottom + ∑ i, if u.pos i < r then u.diff i else 0
-def over (u : Wall) (y : ℝ) := u.val (stripPos y)
+def «over» (u : Wall) (y : ℝ) := u.val (stripPos y)
 def bounded (u : Wall) (n : ℕ) (B : ℝ) : Prop :=
   u.steps.length ≤ n ∧ ∀ r, 0 ≤ r → |u.val r| ≤ B
 
@@ -110,7 +110,7 @@ def turned (p : Profile) : Profile :=
   ⟨fun s => (p.wall s.opp).flip,p.one.map Side.opp,p.r⟩
 
 def wallHeight (p : Profile) (k : ℝ) (s : Side) (y : ℝ) :=
-  s.sign * (lp k + lam k * (p.wall s).over y)
+  s.sign * (lp k + lam k * (p.wall s).«over» y)
 
 def wallWeights (p : Profile) (k : ℝ) (f : ℝ → ℝ) (s : Side) :=
   if p.required s then ((p.wall s).change fun x => avoid k + f x).marks s else [(0,p.r)]

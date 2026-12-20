@@ -24,7 +24,7 @@ def helperAt {U : Window} (h : Fld U) (γ : Ray) (p : Seed) (θ s : ℝ)
   let β := θ + j*p.r/p.σ
   ∃ (V O : Window) (l : Sheet) (i : ℕ),
     Greenian V ∧ IsConnected (points V) ∧ insideCompactly V U ∧
-    insideCompactly O V ∧ IsConnected (points O) ∧ l.z = 0 ∧ l.over V ∧
+    insideCompactly O V ∧ IsConnected (points O) ∧ l.z = 0 ∧ l.«over» V ∧
     l.marked U γ s j ∧ z i ∈ points O ∧
     ∃ y ∈ B V (z i) β,
       let c := Passage.ray V (z i) y.1 p.q β
@@ -49,7 +49,7 @@ theorem n28_2 (p : Seed) (hp : p.good) (hk : p.q < 4) (hc : p.ρ < avoid p.q) :
     ∀ {Ω : Type} [MeasurableSpace Ω] (b : Background) (P : Measure Ω)
       (θ : Fin 2 → ℝ) (h : Ω → Fld b.U) (γ : Ω → Fin 2 → Ray),
       RayFamily b p P (fun _ => 0) θ h γ →
-      ∀ (O : Window) (l : Sheet), O ≤ b.U → l.z = 0 → l.over O →
+      ∀ (O : Window) (l : Sheet), O ≤ b.U → l.z = 0 → l.«over» O →
       ∀ T, Typical p.q T →
       ∀ᵐ x ∂P, ∀ (m n : ℤ) (s t : ℝ),
         let a := Passage.fromRay b.U 0 (γ x 0) p (θ 0) m
