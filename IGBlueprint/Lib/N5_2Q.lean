@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N5_2P
-import IGBlueprint.Lib.N37_3G1
+import IGBlueprint.Lib.N4_1Meas
+import IGBlueprint.Lib.N61_1U
 
 /-!
 # Node 5.2, step 1: a boundary line moved to its root is a path of its field
@@ -270,9 +271,9 @@ theorem pathOf_boundary {Ω : Type} [mΩ : MeasurableSpace Ω] {k : ℝ} (hk : 0
       (P.map fun ω => (flowStage W VL VR ζ η x ω, h' ω)) := by
     refine ⟨fun a => (Curve.ofRaw (PathMeasurable.raw a.1), a.2),
       (PathMeasurable.measurable_path'.comp measurable_fst).prodMk measurable_snd, ?_⟩
-    have hG : ∀ᵐ a ∂(P.map fun ω => (flowStage W VL VR ζ η x ω, h' ω)), a ∈ N37_3.Good2 :=
-      (ae_map_iff hlaw.1 N37_3.measurableSet_Good2).2
-        (hfg.mono fun ω hω => N37_3.good2_of_generated hω.2 (h' ω))
+    have hG : ∀ᵐ a ∂(P.map fun ω => (flowStage W VL VR ζ η x ω, h' ω)), a ∈ N4_1.Good2 :=
+      (ae_map_iff hlaw.1 N4_1.measurableSet_Good2).2
+        (hfg.mono fun ω hω => N4_1.good2_of_generated hω.2 (h' ω))
     filter_upwards [hG] with a ha
     rw [PathMeasurable.path_eq_raw ha.1]
   have heq : (fun ω => ((A ω).map (translate (-x)), h' ω)) =ᵐ[P]
