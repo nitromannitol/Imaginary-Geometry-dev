@@ -16,9 +16,11 @@ variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityM
     {VR : Fin w.right.length → ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞}
 
 set_option maxHeartbeats 500000 in
-theorem exists_stage_of_image_evolution (hq : 0 < q) (hw : w.ordered)
+theorem exists_stage_of_image_evolution_data (hq : 0 < q) (hw : w.ordered)
     (hE : IsIntegratedSLEEvolution q w.xL w.xR w.ρL w.ρR P F W VL VR B ζ) :
     ∃ X : Ω → Stage, Measurable X ∧ (∀ ω, (X ω).life = ζ ω) ∧
+      Evolves q w P (usualAugmentation F P) (Stage.toDrive ∘ X) B ∧
+      (∀ ω, Continuous (X ω).W ∧ ∀ s i, Continuous ((X ω).V s i)) ∧
       (∀ᵐ ω ∂P, (X ω).toDrive.frozen w ∧ (X ω).generated ∧
         ∀ t : ℝ≥0, (t : ℝ≥0∞)<ζ ω → (X ω).W t=W t ω ∧
           (∀ i, (X ω).toDrive.left w i t=VL i t ω) ∧
@@ -48,10 +50,23 @@ theorem exists_stage_of_image_evolution (hq : 0 < q) (hw : w.ordered)
     exact (mkDrive_good hp fun x hx hT => by
       obtain ⟨a,b,c,hh,-⟩ := hl x hx hT
       exact ⟨a,b,c,hh⟩).2.2
-  refine ⟨X,hXm,fun _ => rfl,?_,hp.comp_measurable hXm,?_⟩
+  refine ⟨X,hXm,fun _ => rfl,hEv,continuous_driveOf,?_,hp.comp_measurable hXm,?_⟩
   · filter_upwards [hfrz,hgen,hAgree] with ω h₁ h₂ h₃
     exact ⟨h₁,h₂,h₃⟩
   · rw [← AEMeasurable.map_map_of_aemeasurable hp hXm.aemeasurable]
     exact hl
+
+
+set_option maxHeartbeats 500000 in
+theorem exists_stage_of_image_evolution (hq : 0 < q) (hw : w.ordered)
+    (hE : IsIntegratedSLEEvolution q w.xL w.xR w.ρL w.ρR P F W VL VR B ζ) :
+    ∃ X : Ω → Stage, Measurable X ∧ (∀ ω, (X ω).life = ζ ω) ∧
+      (∀ᵐ ω ∂P, (X ω).toDrive.frozen w ∧ (X ω).generated ∧
+        ∀ t : ℝ≥0, (t : ℝ≥0∞)<ζ ω → (X ω).W t=W t ω ∧
+          (∀ i, (X ω).toDrive.left w i t=VL i t ω) ∧
+          (∀ j, (X ω).toDrive.right w j t=VR j t ω)) ∧
+      HasLawOn P (Stage.path ∘ X) (chordal q w) := by
+  obtain ⟨Y,hYm,hYlife,_,_,hY,hYlaw⟩ := exists_stage_of_image_evolution_data hq hw hE
+  exact ⟨Y,hYm,hYlife,hY,hYlaw⟩
 
 end IGBlueprint.Lib.N4_1

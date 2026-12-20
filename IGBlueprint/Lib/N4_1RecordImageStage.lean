@@ -5,6 +5,7 @@ import IGBlueprint.Lib.N4_1PrefixWordPath
 import IGBlueprint.Lib.N4_1ClosedHorizonStage
 import IGBlueprint.Lib.N4_1ContinuedTrace
 import InteractingSLE.Spec.Sec2.Assembly2Stage
+import InteractingSLE.Spec.Sec2.T24BrFiltration
 
 /-! The actual sampled normalized image SLE continues to a full
 chordal stage of the retained word. Its closed trace through the
@@ -22,7 +23,7 @@ variable {Ω : Type} {mΩ : MeasurableSpace Ω} {F : Filtration ℝ≥0 mΩ} {Q 
   [IsProbabilityMeasure Q] {w : ℝ≥0 → Ω → ℝ} {σ : Ω → ℝ≥0}
 
 set_option maxHeartbeats 1500000 in
-theorem record_image_stage (hw : Adapted F w) (hc : ∀ ω, Continuous (w · ω))
+theorem record_image_stage_data (hw : Adapted F w) (hc : ∀ ω, Continuous (w · ω))
     (h0 : ∀ ω, w 0 ω=0) (hσ : IsStoppingTime F (fun ω => (σ ω:WithTop ℝ≥0)))
     (hσpos : ∀ ω, 0<σ ω)
     {a l r : ℝ} (ha : 0<a) (hl : l<0) (hr : 0<r) (hra : r<a)
@@ -68,8 +69,21 @@ theorem record_image_stage (hw : Adapted F w) (hc : ∀ ω, Continuous (w · ω)
       ∀ ω, Continuous (fun u => Y (invClockT (extendedRecordClock I σ) u ω) ω)) :
     let u := prefixWord word hL hR (initialRealChart a (mapOut K))
     ∃ Y : Ω → Stage, Measurable Y ∧ HasLawOn Q (Stage.path ∘ Y) (chordal q u) ∧
+      Evolves q u Q (usualAugmentation (Zhan.Retarget.timeChangeFilt F hτ hm) Q) (Stage.toDrive ∘ Y) B ∧
+      (∀ ω, Continuous (Y ω).W ∧ ∀ s i, Continuous ((Y ω).V s i)) ∧
       ∀ᵐ ω ∂Q, (Y ω).generated ∧ (Y ω).toDrive.frozen u ∧ (Y ω).W 0=0 ∧
         (0<(I (σ ω) ω).toNNReal) ∧ ((I (σ ω) ω).toNNReal:ℝ≥0∞)≤(Y ω).life ∧
+        (∀ t≤(I (σ ω) ω).toNNReal, (Y ω).W t=(p ω).U t-(p ω).U 0 ∧
+          (∀ i : Fin u.left.length, (Y ω).toDrive.left u i t=
+            chartImageForces (σ ω) ((p ω).s ∘ (p ω).C)
+              (fun z => canonicalChart a K (w · ω) z.toNNReal)
+              (fun z => retainedRecordForces word.xL word.xR (Fin.castLEEmb hL) (Fin.castLEEmb hR) (w · ω) z.toNNReal)
+              t (.inl (Fin.cast (prefixWord_left_length (w:=word) (hL:=hL) (hR:=hR) (g:=initialRealChart a (mapOut K))) i))-(p ω).U 0) ∧
+          (∀ i : Fin u.right.length, (Y ω).toDrive.right u i t=
+            chartImageForces (σ ω) ((p ω).s ∘ (p ω).C)
+              (fun z => canonicalChart a K (w · ω) z.toNNReal)
+              (fun z => retainedRecordForces word.xL word.xR (Fin.castLEEmb hL) (Fin.castLEEmb hR) (w · ω) z.toNNReal)
+              t (.inr (Fin.cast (prefixWord_right_length (w:=word) (hL:=hL) (hR:=hR) (g:=initialRealChart a (mapOut K))) i))-(p ω).U 0)) ∧
         (∀ t≤σ ω, (Y ω).η ((p ω).s ((p ω).C t)).toNNReal=
           targetInitialChart a (mapOut K) (η ω t)) ∧
         (ForceWord.ThresholdCondition word.ρL word.ρR (w (σ ω) ω)
@@ -198,13 +212,15 @@ theorem record_image_stage (hw : Adapted F w) (hc : ∀ ω, Continuous (w · ω)
       (word.ρL ∘ eL) L₀ (word.ρR ∘ eR) R₀ 0
     rw [hPair,hρL,hρR]
     exact ⟨h.1.imp hGood.1 hThresh.1,fun hT => hThresh.1 (h.2.1 hT)⟩
-  obtain ⟨Y,hYm,hYlaw,hY⟩ := exists_stage_of_closed_horizon_exact hq hword
+  obtain ⟨Y,hYm,hYlaw,hYE,hYc,hY⟩ := exists_stage_of_closed_horizon_data hq hword
     (Ito.isFilteredBrownianReal_usualAugmentation hB) hWa hLa hRa hWc hLc hRc hBc hS hSp
     (ae_of_all Q hlocal) (ae_of_all Q fun ω => (hEnd ω).1)
-  refine ⟨Y,hYm,hYlaw,?_⟩
+  have hYE' : Evolves q u Q F'' (Stage.toDrive ∘ Y) B := by
+    simpa only [F'',Sec2.T24Bridge.usualAugmentation_idempotent] using hYE
+  refine ⟨Y,hYm,hYlaw,hYE',hYc,?_⟩
   filter_upwards [hY] with ω hω
   have hW0' : (Y ω).W 0=0 := by
-    rw [hω.2.2.2.1 0 (hSp ω),hWe ω 0 bot_le,NNReal.coe_zero,sub_self]
+    rw [(hω.2.2.2.1 0 (hSp ω).le).1,hWe ω 0 bot_le,NNReal.coe_zero,sub_self]
   let s := fun t : ℝ≥0 => ((p ω).s ((p ω).C t)).toNNReal
   have hs := (p ω).image_clock
   have hgen : IsGeneratingTrace (fun t : ℝ≥0 => (p ω).U t-(p ω).U 0) (S ω)
@@ -216,13 +232,81 @@ theorem record_image_stage (hw : Adapted F w) (hc : ∀ ω, Continuous (w · ω)
       (by simpa only [Function.comp_apply,Real.toNNReal_coe] using hη ω) (htrace ω)
   have htrace' := continued_trace_agrees hgen hω.1 hω.2.2.1
     (((p ω).Ucont.comp NNReal.continuous_coe).sub continuous_const).continuousOn (by simp)
-    (fun t ht => (hω.2.2.2.1 t ht).trans (hWe ω t ht.le))
-  refine ⟨hω.1,hω.2.1,hW0',hSp ω,hω.2.2.1,?_,fun hT => hω.2.2.2.2 ((hEnd ω).2 hT)⟩
+    (fun t ht => ((hω.2.2.2.1 t ht.le).1).trans (hWe ω t ht.le))
+  refine ⟨hω.1,hω.2.1,hW0',hSp ω,hω.2.2.1,?_,?_,fun hT => hω.2.2.2.2 ((hEnd ω).2 hT)⟩
+  · intro t ht
+    obtain ⟨hW,hL,hR⟩ := hω.2.2.2.1 t ht
+    exact ⟨hW.trans (hWe ω t ht),fun i => (hL i).trans (hLe ω t ht i),
+      fun j => (hR j).trans (hRe ω t ht j)⟩
   intro t ht
   have hmem : s t∈Icc 0 (S ω) := ⟨bot_le,by rw [hSc ω]; exact hs.2.1.monotoneOn ⟨bot_le,ht⟩ ⟨bot_le,le_rfl⟩ ht⟩
   have h := htrace' hmem
   change (Y ω).η (s t)=targetInitialChart a (mapOut K) (η ω (clockInverse s (σ ω) (s t))) at h
   rw [show clockInverse s (σ ω) (s t)=t from hs.2.1.injOn.leftInvOn_invFunOn ⟨bot_le,ht⟩] at h
   exact h
+
+
+set_option maxHeartbeats 1500000 in
+theorem record_image_stage (hw : Adapted F w) (hc : ∀ ω, Continuous (w · ω))
+    (h0 : ∀ ω, w 0 ω=0) (hσ : IsStoppingTime F (fun ω => (σ ω:WithTop ℝ≥0)))
+    (hσpos : ∀ ω, 0<σ ω)
+    {a l r : ℝ} (ha : 0<a) (hl : l<0) (hr : 0<r) (hra : r<a)
+    {K C : Set ℂ} (hK : IsHPHull K) (hC : IsCompact C) (hCH : C⊆Hbar)
+    (hfillC : fillH C⊆C) (hCU : C⊆targetChartDomain a l r K)
+    (hclear : ∀ y∈Icc (Sec7.targetChangeReal a l) (Sec7.targetChangeReal a r), (y:ℂ)∉closure K)
+    (p : ∀ ω, ProtectedChartGeometry (fun t : ℝ => w t.toNNReal ω) (σ ω) a l r K (mapOut K))
+    {η : Ω → ℝ≥0 → ℂ} (hη : ∀ ω, IsGeneratingTrace (w · ω) (σ ω) (η ω))
+    (htrace : ∀ ω t, t∈Icc 0 (σ ω) → η ω t∈C)
+    {q : ℝ} (hq : 0<q) (word : Word) {nL nR : ℕ}
+    (hL : nL≤word.left.length) (hR : nR≤word.right.length)
+    (hord : word.ordered)
+    (hXL : ∀ i : Fin nL, word.xL (Fin.castLE hL i)∈Icc l 0)
+    (hXR : ∀ i : Fin nR, word.xR (Fin.castLE hR i)∈Icc 0 r)
+    (hLo : ∀ i, i∉range (Fin.castLEEmb hL) → word.xL i≤l)
+    (hRo : ∀ i, i∉range (Fin.castLEEmb hR) → r≤word.xR i)
+    (hword : (prefixWord word hL hR (initialRealChart a (mapOut K))).ordered)
+    (hfL : ∀ ω i, ClosedForce (fun t : ℝ => w t.toNNReal ω)
+      (fun t : ℝ => recordLeft (word.xL i) (w · ω) t.toNNReal) (σ ω))
+    (hfR : ∀ ω j, ClosedForce (fun t : ℝ => w t.toNNReal ω)
+      (fun t : ℝ => recordRight (word.xR j) (w · ω) t.toNNReal) (σ ω))
+    (horder : ∀ ω t, t≤σ ω → Antitone (fun i => recordLeft (word.xL i) (w · ω) t) ∧
+      (∀ i, recordLeft (word.xL i) (w · ω) t≤w t ω) ∧
+      (∀ j, w t ω≤recordRight (word.xR j) (w · ω) t) ∧
+      Monotone (fun j => recordRight (word.xR j) (w · ω) t))
+    (hthr : ∀ ω t, t<σ ω → ¬ ForceWord.ThresholdCondition word.ρL word.ρR (w t ω)
+      (fun i => recordLeft (word.xL i) (w · ω) t) (fun j => recordRight (word.xR j) (w · ω) t))
+    (I : ℝ≥0 → Ω → ℝ) (hI : ∀ t ω, I t ω=recordImageClock a K (w · ω) (min t (σ ω)))
+    (hτ : ∀ u, IsStoppingTime F (invClock (extendedRecordClock I σ) u))
+    (hm : ∀ u v, u≤v→∀ ω, invClock (extendedRecordClock I σ) u ω ≤ invClock (extendedRecordClock I σ) v ω)
+    (B : ℝ≥0 → Ω → ℝ)
+    (hB : IsFilteredBrownianReal (Zhan.Retarget.timeChangeFilt F hτ hm) B Q)
+    (hBc : ∀ ω, Continuous (B · ω))
+    (hBr : ∀ ω t, t≤σ ω → B (I t ω).toNNReal ω=
+      recordImageInnovation q a K word.xL word.ρL word.xR word.ρR (Fin.castLEEmb hL) (Fin.castLEEmb hR)
+        (w · ω) t)
+    (hSstop : IsStoppingTime (Zhan.Retarget.timeChangeFilt F hτ hm)
+      (fun ω => ((I (σ ω) ω).toNNReal:WithTop ℝ≥0)))
+    (hSpos : ∀ ω, 0<I (σ ω) ω)
+    (hInv : ∀ ω u, I (invClockT (extendedRecordClock I σ) u ω) ω=min (u:ℝ) (I (σ ω) ω))
+    (hSample : ∀ Y : ℝ≥0 → Ω → ℝ, StoppedScalarRead F σ Y →
+      Adapted (Zhan.Retarget.timeChangeFilt F hτ hm) (fun u ω => Y (invClockT (extendedRecordClock I σ) u ω) ω) ∧
+      ∀ ω, Continuous (fun u => Y (invClockT (extendedRecordClock I σ) u ω) ω)) :
+    let u := prefixWord word hL hR (initialRealChart a (mapOut K))
+    ∃ Y : Ω → Stage, Measurable Y ∧ HasLawOn Q (Stage.path ∘ Y) (chordal q u) ∧
+      ∀ᵐ ω ∂Q, (Y ω).generated ∧ (Y ω).toDrive.frozen u ∧ (Y ω).W 0=0 ∧
+        (0<(I (σ ω) ω).toNNReal) ∧ ((I (σ ω) ω).toNNReal:ℝ≥0∞)≤(Y ω).life ∧
+        (∀ t≤σ ω, (Y ω).η ((p ω).s ((p ω).C t)).toNNReal=
+          targetInitialChart a (mapOut K) (η ω t)) ∧
+        (ForceWord.ThresholdCondition word.ρL word.ρR (w (σ ω) ω)
+          (fun i => recordLeft (word.xL i) (w · ω) (σ ω))
+          (fun j => recordRight (word.xR j) (w · ω) (σ ω)) →
+          (Y ω).life=(I (σ ω) ω).toNNReal) := by
+  intro u
+  obtain ⟨Y,hYm,hYlaw,_,_,hY⟩ := record_image_stage_data hw hc h0 hσ hσpos ha hl hr hra hK hC hCH hfillC hCU hclear p
+    hη htrace hq word hL hR hord hXL hXR hLo hRo hword hfL hfR horder hthr I hI hτ hm B hB hBc hBr
+    hSstop hSpos hInv hSample
+  refine ⟨Y,hYm,hYlaw,?_⟩
+  filter_upwards [hY] with ω hω
+  exact ⟨hω.1,hω.2.1,hω.2.2.1,hω.2.2.2.1,hω.2.2.2.2.1,hω.2.2.2.2.2.2.1,hω.2.2.2.2.2.2.2⟩
 
 end IGBlueprint.Lib.N4_1
