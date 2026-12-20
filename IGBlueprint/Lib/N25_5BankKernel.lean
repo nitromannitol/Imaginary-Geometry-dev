@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N25_5BankResidual
+import IGBlueprint.Lib.N25_5BankKernelIntegral
 
 /-! The actual centered residual has a conditional probability kernel on
 ambient distributions. Its fixed test characteristics hold simultaneously
@@ -14,11 +14,12 @@ namespace IGBlueprint.Lib.N25_5BankKernel
 
 /-- Disintegrate the actual residual relative to the original observation
 sigma algebra, with no countable-generation hypothesis on the experiment. -/
-theorem exists_residual_kernel {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+theorem residual_measure_spec {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
     {U : Window} {Y : Ω → Fld U} {A : Ω → Set ℂ}
     (h : letI := mΩ; GreenGiven P G Y (fun _ => 0) A) :
-    ∃ κ : Ω → Measure (Fld U), Measurable[G] κ ∧ (∀ ω, IsProbabilityMeasure (κ ω)) ∧
+    let κ := N25_5BankKernelIntegral.residualMeasure mΩ G P Y
+    Measurable[G] κ ∧ (∀ ω, IsProbabilityMeasure (κ ω)) ∧
       (∀ φ : Test U, (fun ω => ∫ T, cis (T φ) ∂κ ω) =ᵐ[P]
         fun ω => charGaussian 0 (greenCov (A ω) φ φ)) ∧
       ∀ F : Ω × Fld U → ℂ,
@@ -37,7 +38,7 @@ theorem exists_residual_kernel {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measu
     infer_instance
   let κ : Ω → Measure (Fld U) := @Kernel.toFun Ω (Fld U) G inferInstance k
   have hκ : Measurable[G] κ := @Kernel.measurable' Ω (Fld U) G inferInstance k
-  refine ⟨κ,hκ,fun ω => ?_,?_,?_⟩
+  refine ⟨hκ,fun ω => ?_,?_,?_⟩
   · letI := G
     letI : IsMarkovKernel k := hk
     exact inferInstanceAs (IsProbabilityMeasure (k ω))
@@ -55,5 +56,21 @@ theorem exists_residual_kernel {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measu
     have he := condExp_prod_ae_eq_integral_condDistrib (mβ := G) (X := id) hid hY hF.stronglyMeasurable hi
     rw [MeasurableSpace.comap_id] at he
     exact he
+
+/-- Existential form of the actual residual kernel specification. -/
+theorem exists_residual_kernel {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
+    {U : Window} {Y : Ω → Fld U} {A : Ω → Set ℂ}
+    (h : letI := mΩ; GreenGiven P G Y (fun _ => 0) A) :
+    ∃ κ : Ω → Measure (Fld U), Measurable[G] κ ∧ (∀ ω, IsProbabilityMeasure (κ ω)) ∧
+      (∀ φ : Test U, (fun ω => ∫ T, cis (T φ) ∂κ ω) =ᵐ[P]
+        fun ω => charGaussian 0 (greenCov (A ω) φ φ)) ∧
+      ∀ F : Ω × Fld U → ℂ,
+        Measurable[(G.prod inferInstance)] F →
+        Integrable (fun ω => F (ω,Y ω)) P →
+        condExp G P (fun ω => F (ω,Y ω)) =ᵐ[P]
+          fun ω => ∫ T, F (ω,T) ∂κ ω := by
+  letI := mΩ
+  exact ⟨_,residual_measure_spec hG h⟩
 
 end IGBlueprint.Lib.N25_5BankKernel
