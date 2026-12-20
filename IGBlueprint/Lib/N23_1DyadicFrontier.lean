@@ -22,10 +22,40 @@ def RationalWindowFull (W g : Angle) : Prop :=
       RadialWindowForceRead (shiftW W s') (shiftW g s') T ∧
       ContinuousOn (radialTip (shiftW W s')) {r : ℝ≥0 | (r : ℝ) ≤ T}
 
+/-- At each rational cut there is an actual cleared chart for every
+sufficiently short continuation, with the initial pole angle in the opposite
+semicircle. This form allows the chart grid to be relative to that cut. -/
+def LocalWindowFull (W g : Angle) : Prop :=
+  ∀ s : ℚ, 0 ≤ s → let s' := (s : ℝ).toNNReal
+    ∀ T : ℝ, 0 < T → T < 1 → Real.cot (1/8)*T ≤ 1/4 →
+    (∀ a ∈ Icc 0 T, |W (s'+a.toNNReal)-W s'| ≤ 1/4) →
+    ∃ pole y : ℝ, y ∈ Icc (π/2) (3*π/2) ∧ pole = W s'+y ∧
+      RadialWindowGeometry (shiftW W s') pole y (g s') T ∧
+      RadialWindowForceRead (shiftW W s') (shiftW g s') T ∧
+      ContinuousOn (radialTip (shiftW W s')) {r : ℝ≥0 | (r : ℝ) ≤ T}
+
+/-- Rational absolute-pole availability implies the local chart property. -/
+theorem RationalWindowFull.local {W g : Angle} (h : RationalWindowFull W g) (hW : Continuous W) :
+    LocalWindowFull W g := by
+  intro s hs
+  dsimp only
+  intro T hT hT1 hTc hosc
+  let s' := (s : ℝ).toNNReal
+  obtain ⟨pole,hpole1,hpole2,havoid⟩ := exists_rat_avoids
+    (show W s'+π/2 < W s'+3*π/2 by linarith [Real.pi_pos])
+    (by linarith [Real.pi_pos]) (W s'+g s')
+  let y := (pole : ℝ)-W s'
+  have hy : y ∈ Icc (π/2) (3*π/2) := ⟨by dsimp [y]; linarith,by dsimp [y]; linarith⟩
+  have hclear := canonical_window_clear_of_osc (continuous_wOf hW s') hy hT.le hTc (fun r hr => by
+    simpa [wOf,shiftW] using hosc r hr)
+  have hwin := h s pole hs 0 0 havoid T hT hT1 (by simpa [y,wOf,shiftW] using hclear)
+  obtain ⟨hgeom,hread,hc⟩ := hwin
+  exact ⟨pole,y,hy,by dsimp [y]; ring,by simpa [y,wOf,shiftW] using hgeom,hread,hc⟩
+
 /-- On a compact capacity horizon, a sufficiently fine rational mesh
 preserves the periodic invariant up to its final integer endpoint. -/
-theorem periodicFrontier_integer {W g : Angle} (hW : Continuous W) (hg : Continuous g)
-    (hgen : ∀ t, diskGenerated W t) (hwin : RationalWindowFull W g)
+theorem periodicFrontier_integer_of_local {W g : Angle} (hW : Continuous W) (hg : Continuous g)
+    (hgen : ∀ t, diskGenerated W t) (hwin : LocalWindowFull W g)
     (hgap : ∀ s : ℚ, 0 ≤ s → g ((s : ℝ).toNNReal) ∈ Ioo (0 : ℝ) (2*π))
     (N : ℕ) : PeriodicFrontier W g N := by
   have hWu := isCompact_Icc.uniformContinuousOn_of_continuous (s := Icc (0 : ℝ≥0) ((N : ℝ≥0)+1)) hW.continuousOn
@@ -96,22 +126,13 @@ theorem periodicFrontier_integer {W g : Angle} (hW : Continuous W) (hg : Continu
           rw [NNReal.dist_eq,NNReal.coe_add,add_sub_cancel_left,abs_of_nonneg (NNReal.coe_nonneg _)]
           exact hdT.trans hTδ'
         exact hδF (a j+d) (hI d hdT.le) (a j) hIs hdist
-      obtain ⟨pole,hpole1,hpole2,havoid⟩ := exists_rat_avoids
-        (show W (a j)+π/2 < W (a j)+3*π/2 by linarith [Real.pi_pos])
-        (by linarith [Real.pi_pos]) (W (a j)+g (a j))
-      let y := (pole : ℝ)-W (a j)
-      have hy : y ∈ Icc (π/2) (3*π/2) := ⟨by dsimp [y]; linarith,by dsimp [y]; linarith⟩
-      have hclear := canonical_window_clear_of_osc (continuous_wOf hW (a j)) hy hT.le hTc (fun r hr => by
-        have hh := hosc r.toNNReal (by rw [Real.coe_toNNReal _ hr.1]; exact hr.2)
-        simpa [wOf,shiftW] using hh.trans (by norm_num : (1/100 : ℝ) ≤ 1/4))
-      have hwin' := hwin (b j) pole (hb j) 0 0
-      dsimp only at hwin'
-      rw [hab] at hwin'
-      have hfull := hwin' havoid T hT hT1 (by simpa [y,wOf,shiftW] using hclear)
-      obtain ⟨hgeom,hread,hc⟩ := hfull
-      have hgeom' : RadialWindowGeometry (shiftW W (a j)) pole y (g (a j)) T := by simpa [y,wOf,shiftW] using hgeom
+      have hlocal := hwin (b j) (hb j)
+      dsimp only at hlocal
+      rw [hab] at hlocal
+      obtain ⟨pole,y,hy,hpole,hgeom',hread,hc⟩ := hlocal T hT hT1 hTc (fun r hr =>
+        (hosc r.toNNReal (by rw [Real.coe_toNNReal _ hr.1]; exact hr.2)).trans (by norm_num))
       have hnext := (ih (Nat.le_of_succ_le hj)).step_of_small_window hW (fun r _ => hgen r) hdpos hdT hgeom' hread hc hy
-        (k := 0) (by dsimp [y]; push_cast; ring) (hgap' j) (by rw [←hsucc]; exact hgap' (j+1)) hdsmall
+        (k := 0) (by simpa using hpole) (hgap' j) (by rw [←hsucc]; exact hgap' (j+1)) hdsmall
         (fun r hr => hosc r ((NNReal.coe_le_coe.2 hr).trans hdT.le)) hmotion
       rwa [hsucc]
   have hlast : a (N*n) = N := by
@@ -121,5 +142,11 @@ theorem periodicFrontier_integer {W g : Angle} (hW : Continuous W) (hg : Continu
     field_simp
   rw [←hlast]
   exact hmain (N*n) le_rfl
+
+theorem periodicFrontier_integer {W g : Angle} (hW : Continuous W) (hg : Continuous g)
+    (hgen : ∀ t, diskGenerated W t) (hwin : RationalWindowFull W g)
+    (hgap : ∀ s : ℚ, 0 ≤ s → g ((s : ℝ).toNNReal) ∈ Ioo 0 (2*π))
+    (N : ℕ) : PeriodicFrontier W g N :=
+  periodicFrontier_integer_of_local hW hg hgen (hwin.local hW) hgap N
 
 end IGBlueprint.Lib.N23_1
