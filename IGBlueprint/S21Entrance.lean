@@ -1,5 +1,7 @@
 import IGBlueprint.S21Radial
 import IGBlueprint.Marks
+import IGBlueprint.Lib.N21_2Complete
+import IGBlueprint.Lib.N21_2Unique
 
 set_option autoImplicit false
 noncomputable section
@@ -29,7 +31,7 @@ Seed.total. There is one height quotient, also after disconnection. -/
 theorem n21_2 (p : Seed) (hp : p.good) :
     (∃! ν : Measure (WPField p.r), IsWPField ν) ∧
     ∃ J, IsEntrance p J := by
-  sorry
+  exact ⟨Lib.N21_2.existsUnique_isWPField_seed hp, Lib.N21_2.exists_complete_entrance p hp⟩
 
 /-- 21.3. No SDE or radial joint restart in the hypothesis. At zero
 weight the unmarked law is always fixed. The geometric mark can be
