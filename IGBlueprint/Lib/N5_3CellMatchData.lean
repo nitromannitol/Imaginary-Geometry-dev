@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N5_3CellFiber
-import IGBlueprint.Lib.N14_1InitialCoupling
+import IGBlueprint.Lib.N4_7
 
 set_option autoImplicit false
 noncomputable section
@@ -69,6 +69,18 @@ theorem cell_read_active_law {k d b : ℝ} {w : Word} {c y : Curve} {side : Side
   rw [he]
   simpa [cellWord,hs,p,q] using h
 
+/-- Restricting an ambient half-plane field commutes with its height shift. -/
+theorem restrict_field_shift_H {V : Window} (hV : V ≤ hWin) (H : HField) (d : ℝ) :
+    restrictField V (shift H d) = shift (restrictField V H) d := by
+  refine N25_2Pin.fld_ext fun φ => ?_
+  rw [N4_7.restrictField_apply hV,N25_2Pin.shift_apply,N25_2Pin.shift_apply,
+    N4_7.restrictField_apply hV]
+  have hm : mass (asTest hWin φ) = mass φ := by
+    unfold mass
+    apply integral_congr_ae
+    exact ae_of_all _ fun z => N4_7.asTest_apply hV φ z
+  rw [hm]
+
 theorem shifted_measure_physical {U : Window} (hU : U ≤ hWin) (P : Measure HField) (d : ℝ) :
     (P.map (fun H => shift H d)).map (restrictField U) =
       (P.map (restrictField U)).map (fun T : Fld U => shift T d) := by
@@ -76,7 +88,7 @@ theorem shifted_measure_physical {U : Window} (hU : U ≤ hWin) (P : Measure HFi
     Measure.map_map (show Measurable (fun T : Fld U => shift T d) from N25_2.measurable_add_fld _) (N25_2.measurable_restrictField hU)]
   congr 1
   funext H
-  exact N14_1.restrictField_shift_H hU H d
+  exact restrict_field_shift_H hU H d
 
 theorem shifted_measure_cancel (P : Measure HField) (d : ℝ) :
     (P.map (fun H => shift H (-d))).map (fun H => shift H d) = P := by

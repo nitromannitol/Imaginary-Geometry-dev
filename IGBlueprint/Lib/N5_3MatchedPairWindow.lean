@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N5_3MatchedCellLaw
 import IGBlueprint.Lib.N5_3CellPhysical
+import IGBlueprint.Lib.N25_2Cut
 
 set_option autoImplicit false
 noncomputable section
@@ -40,7 +41,7 @@ theorem matched_pairWindow_law {k d : ℝ} (hk : 0 < k) {w v : Word}
   have hIndS : iIndepFun (fun i : I => restrictField i.val) S := by
     have h := hIndQ.comp (fun i T => shift T d) (fun _ => N25_2.measurable_add_fld _)
     have he : ∀ i : I, (fun H : HField => restrictField i.val (shift H d)) =
-        fun H => shift (restrictField i.val H) d := fun i => funext fun H => N14_1.restrictField_shift_H (hU' i) H d
+        fun H => shift (restrictField i.val H) d := fun i => funext fun H => restrict_field_shift_H (hU' i) H d
     have h' : iIndepFun (fun i : I => restrictField i.val ∘ (fun H : HField => shift H d)) Q :=
       h.congr (fun i => ae_of_all _ fun H => (congrFun (he i) H).symm)
     have hms (i : I) : Measurable (restrictField i.val : HField → Fld i.val) := N25_2.measurable_restrictField (hU' i)

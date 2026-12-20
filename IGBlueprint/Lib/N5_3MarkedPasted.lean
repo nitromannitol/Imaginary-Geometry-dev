@@ -43,7 +43,7 @@ theorem measurable_precedes_points : MeasurableSet {z : Curve × Sph × Sph | z.
   have hA : Measurable A := measurable_fst.prodMk measurable_snd.fst
   have hB : Measurable B := measurable_fst.prodMk measurable_snd.snd
   let F : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
-  have hF : Measurable F := N14_1.measurable_firstTime_point
+  have hF : Measurable F := measurable_firstTime_point
   have hFA : Measurable (F ∘ A) := hF.comp hA
   have hFB : Measurable (F ∘ B) := hF.comp hB
   change MeasurableSet (A ⁻¹' {z : Curve × Sph | z.2 ∈ z.1.trace} ∩
@@ -61,7 +61,7 @@ def markedBetween (n : ℕ) (z : Curve × Curve) : Curve :=
 theorem measurable_markedBetween (n : ℕ) : Measurable (markedBetween n) := by
   let F : Curve × Sph × Sph → Curve := fun z => z.1.between z.2.1 z.2.2
   let M : Curve × Curve → Curve × Sph × Sph := fun z => (z.2,markEnds n z.1)
-  have hF : Measurable F := N14_1.measurable_between_points
+  have hF : Measurable F := measurable_between_points
   have hM : Measurable M := measurable_snd.prodMk ((measurable_markEnds n).comp measurable_fst)
   change Measurable (F ∘ M)
   exact hF.comp hM
@@ -73,7 +73,7 @@ theorem measurable_markedTimes (n : ℕ) : Measurable (markedTimes n) := by
   let R : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
   let A : Curve → Curve × Sph := fun c => (c,(markEnds n c).1)
   let B : Curve → Curve × Sph := fun c => (c,(markEnds n c).2)
-  have hR : Measurable R := N14_1.measurable_firstTime_point
+  have hR : Measurable R := measurable_firstTime_point
   have hA : Measurable A := measurable_id.prodMk (measurable_markEnds n).fst
   have hB : Measurable B := measurable_id.prodMk (measurable_markEnds n).snd
   change Measurable (fun c => ((R ∘ A) c,(R ∘ B) c))

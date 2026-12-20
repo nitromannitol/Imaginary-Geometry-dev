@@ -1,7 +1,6 @@
 import IGBlueprint.Lib.N5_3IndependentGiven
 import IGBlueprint.Lib.N5_3FullLawReduction
 import IGBlueprint.Lib.N5_3RationalRepresentative
-import IGBlueprint.Lib.N14_1PocketShift
 
 set_option autoImplicit false
 noncomputable section
@@ -127,7 +126,7 @@ theorem fixed_pocket_conditioning {k d b : ℝ} (hk : ordinary k) {w v : Word}
       exact measurable_id
   have he (i : AllDisks c) (H : HField) : V i H = f i ((allRepresentative i).inPocket k H) := by
     by_cases hs : (allRepresentative i).side = side
-    · simpa only [V,f,if_pos hs] using N14_1.inPocket_shift (all_rep_info i).1 k (-d) H
+    · simpa only [V,f,if_pos hs] using pocket_read_shift (all_rep_info i).1 k (-d) H
     · simp [V,f,hs]
   have hInd : iIndepFun V P := ((independent_all_fields hw hP).comp f hf).congr
     fun i => ae_of_all _ fun H => (he i H).symm

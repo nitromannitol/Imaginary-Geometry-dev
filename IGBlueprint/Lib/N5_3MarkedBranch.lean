@@ -23,7 +23,7 @@ theorem measurable_markedBranch (n : ℕ) : Measurable (markedBranch n) := by
   let M : Curve × Curve → Curve × Sph × Sph := fun z => (z.2,markEnds n z.1)
   let R : Curve × Sph × Sph → Curve := fun z => z.1.between z.2.1 z.2.2
   have hM : Measurable M := measurable_snd.prodMk ((measurable_markEnds n).comp measurable_fst)
-  have hR : Measurable R := N14_1.measurable_between_points
+  have hR : Measurable R := measurable_between_points
   have hRM : Measurable (R ∘ M) := hR.comp hM
   have hC : Measurable (markChart n ∘ (Prod.fst : Curve × Curve → Curve)) :=
     (measurable_markChart n).comp measurable_fst
