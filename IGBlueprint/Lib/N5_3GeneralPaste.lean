@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N3_2Pasted
+import IGBlueprint.Lib.N5_3ShoreGeometry
 
 set_option autoImplicit false
 noncomputable section
@@ -9,75 +9,62 @@ namespace IGBlueprint.Lib.N5_3
 open IGBlueprint IGBlueprint.Lib.N3_2 N4_5D N6_6Region N4_3Rep N4_5B
 local notation "I" => unitInterval
 
-/-! The left-side component paste for a simple half-plane chord may have contacts
+/-! The side component paste for a simple half-plane chord may have contacts
 on the opposite shore. The contact order, gap geometry and compactness arguments
 of the free-chord paste use only simplicity and the half-chord condition. -/
 
-section
+def SideDisks (side : Side) (c : Curve) := {U : Window // ∃ p : Pocket, p.ofChord c ∧ p.side = side ∧ p.dom = U}
 
-theorem contact_order {c : Curve} (hc : (c.Simple ∧ halfChord c)) :
-    StrictMonoOn (heightOf ∘ c.run) (contacts c) := by
-  intro u hu v hv huv
-  change heightOf (c.run u) < heightOf (c.run v)
-  have h1 : c.run 1 = pole := hc.2.2.1
-  rcases negative_cases hu.2 with e|⟨a,ha,ea⟩
-  · have := hc.1 hu.1 (end_contacts hc.2).2.1 (e.trans h1.symm)
-    exact (huv.not_ge (by rw [this];exact hv.1.2)).elim
-  rw [ea]
-  rcases negative_cases hv.2 with e|⟨b,hb,eb⟩
-  · rw [e,height_infty];exact real_height_lt _
-  rw [eb]
-  rcases lt_trichotomy b a with h|h|h
-  · exact height_order ha h
-  · exact (huv.ne (hc.1 hu.1 hv.1 (by rw [ea,eb,h]))).elim
-  · have hr := N6_6Rec.rec_of_simple hc.1 hc.2.1 h1 hc.2.2.2
-    have h' := times_lt hc.1 hc.2.1 h1 hr hv.1 hu.1 eb ea
-      (by rw [abs_of_nonpos hb,abs_of_nonpos ha];linarith) (mul_nonneg_of_nonpos_of_nonpos hb ha)
-    exact (huv.not_ge h'.le).elim
+def sideRepresentative {side : Side} {c : Curve} (i : SideDisks side c) : Pocket := Classical.choose i.property
 
-end
+theorem side_rep_info {side : Side} {c : Curve} (i : SideDisks side c) :
+    (sideRepresentative i).ofChord c ∧ (sideRepresentative i).side = side ∧
+      (sideRepresentative i).dom = i.val := Classical.choose_spec i.property
+
+def sideDiskOf {side : Side} {c : Curve} {p : Pocket} (hp : p.ofChord c) (hs : p.side = side) : SideDisks side c :=
+  ⟨p.dom,p,hp,hs,rfl⟩
+
+def SidePiece (side : Side) (c : Curve) (i : SideDisks side c) (z : Curve) : Prop :=
+  z.Simple ∧ z.start = c.run (sideRepresentative i).first ∧ z.finish = c.run (sideRepresentative i).last ∧
+    z.trace ⊆ closure (onSphere i.val)
 
 section
-variable {c : Curve} {p : Pocket}
+variable {side : Side} {c : Curve} {p : Pocket}
 
-theorem height_base (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = .left) :
+theorem height_base (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = side) :
     heightOf '' p.base = Ioo (heightOf (c.run p.first)) (heightOf (c.run p.last)) := by
-  obtain ⟨hf,hl⟩ := left_contacts hp hs
-  have hsub := (left_base hp hs).trans negative_subset
+  obtain ⟨hf,hl⟩ := side_contacts hp hs
+  have hsub := (side_base hp hs).trans (shore_subset side)
   have hcont := height_cont.mono hsub
-  have hr : Side.left.ray = Iio 0 := by ext x; simp [Side.ray,Side.sign]
-  have hconn : IsPreconnected Side.left.physicalRay := by
-    unfold Side.physicalRay
-    rw [hr]
-    exact isPreconnected_Iio.image _ (OnePoint.continuous_coe.comp Complex.continuous_ofReal).continuousOn
+  have hconn := side_ray_preconnected side
   have hb : IsPreconnected p.base := by
     unfold Pocket.base bank
     rw [hs]
-    exact hconn.image _ (hp.2.2.2.2.1.1.1.2.mono (subset_closure.trans negative_subset))
-  have he := left_limits hp hs
-  exact open_interval_of_ends (hb.image _ hcont) (contact_order hc hf hl hp.2.1)
-    (((height_cont _ (negative_subset hf.2)).mono hsub).mem_closure_image he.1)
-    (((height_cont _ (negative_subset hl.2)).mono hsub).mem_closure_image he.2)
-    (height_not_base hp hs hf) (height_not_base hp hs hl)
+    exact hconn.image _ (hp.2.2.2.2.1.1.1.2.mono (subset_closure.trans (shore_subset side)))
+  have he := side_limits hp hs
+  exact open_interval_of_ends (hb.image _ hcont) (side_contact_order hc hf hl hp.2.1)
+    (((height_cont _ ((shore_subset side) hf.2)).mono hsub).mem_closure_image he.1)
+    (((height_cont _ ((shore_subset side) hl.2)).mono hsub).mem_closure_image he.2)
+    (side_height_not_base hp hs hf) (side_height_not_base hp hs hl)
 
-theorem gap_left (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = .left) :
-    Disjoint (Ioo p.first p.last) (contacts c) := by
-  obtain ⟨hf,hl⟩ := left_contacts hp hs
-  refine disjoint_left.2 fun t ht htc => height_not_base hp hs htc ?_
+theorem gap_side (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = side) :
+    Disjoint (Ioo p.first p.last) (sideContacts side c) := by
+  obtain ⟨hf,hl⟩ := side_contacts hp hs
+  refine disjoint_left.2 fun t ht htc => side_height_not_base hp hs htc ?_
   rw [height_base hc hp hs]
-  exact ⟨contact_order hc hf htc ht.1,contact_order hc htc hl ht.2⟩
+  exact ⟨side_contact_order hc hf htc ht.1,side_contact_order hc htc hl ht.2⟩
 
 end
 
 section
-variable {c : Curve} {t a b : ℝ}
+variable {side : Side} {c : Curve} {t a b : ℝ}
 
-theorem gap_ends (hc : (c.Simple ∧ halfChord c)) (ht : t ∈ unitInterval) (hn : t ∉ contacts c) :
-    ∃ a ∈ contacts c, ∃ b ∈ contacts c, t ∈ Ioo a b ∧ Disjoint (Ioo a b) (contacts c) := by
-  obtain ⟨h0,h1⟩ := end_contacts hc.2
-  obtain ⟨a,⟨ha,hat⟩,hma⟩ := ((contacts_compact c).inter_right (isClosed_Iic (a := t))).exists_isMaxOn
+theorem gap_ends (hc : (c.Simple ∧ halfChord c)) (ht : t ∈ unitInterval) (hn : t ∉ sideContacts side c) :
+    ∃ a ∈ sideContacts side c, ∃ b ∈ sideContacts side c, t ∈ Ioo a b ∧ Disjoint (Ioo a b) (sideContacts side c) := by
+  obtain ⟨h0,h1⟩ := side_end_contacts (side := side) hc.2
+  obtain ⟨a,⟨ha,hat⟩,hma⟩ := ((sideContacts_compact side c).inter_right (isClosed_Iic (a := t))).exists_isMaxOn
     ⟨0,h0,ht.1⟩ continuous_id.continuousOn
-  obtain ⟨b,⟨hb,hbt⟩,hmb⟩ := ((contacts_compact c).inter_right (isClosed_Ici (a := t))).exists_isMinOn
+  obtain ⟨b,⟨hb,hbt⟩,hmb⟩ := ((sideContacts_compact side c).inter_right (isClosed_Ici (a := t))).exists_isMinOn
     ⟨1,h1,ht.2⟩ continuous_id.continuousOn
   refine ⟨a,ha,b,hb,⟨lt_of_le_of_ne hat (fun h => hn (h ▸ ha)),
     lt_of_le_of_ne hbt (fun h => hn (h.symm ▸ hb))⟩,disjoint_left.2 ?_⟩
@@ -86,38 +73,39 @@ theorem gap_ends (hc : (c.Simple ∧ halfChord c)) (ht : t ∈ unitInterval) (hn
   · exact hu.1.not_ge (hma ⟨huc,h⟩)
   · exact hu.2.not_ge (hmb ⟨huc,h⟩)
 
-theorem between_contacts (hc : (c.Simple ∧ halfChord c)) (ha : a ∈ contacts c) (hb : b ∈ contacts c)
-    (hab : a < b) (hd : Disjoint (Ioo a b) (contacts c)) :
-    ∃ p : Pocket, p.ofChord c ∧ p.side = .left ∧ p.first = a ∧ p.last = b := by
-  have hm := contact_order hc
+theorem between_contacts (hc : (c.Simple ∧ halfChord c)) (ha : a ∈ sideContacts side c) (hb : b ∈ sideContacts side c)
+    (hab : a < b) (hd : Disjoint (Ioo a b) (sideContacts side c)) :
+    ∃ p : Pocket, p.ofChord c ∧ p.side = side ∧ p.first = a ∧ p.last = b := by
+  have hm := side_contact_order (side := side) hc
   obtain ⟨r,har,hrb⟩ := exists_between (hm ha hb hab)
-  have hr : r ∈ heightOf '' negativeShore := by
-    have hconn : IsPreconnected negativeShore := by
-      have h : Side.left.ray = Iio 0 := by ext x; simp [Side.ray,Side.sign]
-      unfold negativeShore Side.physicalRay
-      rw [h]
-      exact (isPreconnected_Iio.image _ (OnePoint.continuous_coe.comp Complex.continuous_ofReal).continuousOn).closure
-    exact (hconn.image _ (height_cont.mono negative_subset)).ordConnected.out
+  have hr : r ∈ heightOf '' (sideShore side) := by
+    have hconn : IsPreconnected (sideShore side) := (side_ray_preconnected side).closure
+    exact (hconn.image _ (height_cont.mono (shore_subset side))).ordConnected.out
       (mem_image_of_mem _ ha.2) (mem_image_of_mem _ hb.2) ⟨har.le,hrb.le⟩
   obtain ⟨z,hz,rfl⟩ := hr
   have hmiss : z ∉ c.trace := by
     rintro ⟨u,hu,rfl⟩
-    have huc : u ∈ contacts c := ⟨hu,hz⟩
+    have huc : u ∈ sideContacts side c := ⟨hu,hz⟩
     exact disjoint_left.1 hd ⟨(hm.lt_iff_lt ha huc).1 har,(hm.lt_iff_lt huc hb).1 hrb⟩ huc
-  rcases negative_cases hz with rfl|⟨x,hx,rfl⟩
+  rcases shore_cases hz with rfl|⟨x,hx,rfl⟩
   · exact (hmiss (hc.2.2.1 ▸ N9_8.run_mem_trace c 1)).elim
   obtain ⟨p,hp,hxp,-⟩ := N6_6Pocket.exists_ispec hc.1 hc.2.1 hc.2.2.1 hc.2.2.2 hmiss
-  have hs : p.side = .left := by
+  have hs : p.side = side := by
     obtain ⟨y,hy,he⟩ := hp.2.2.2.2.2.1 hxp
     have e := N4_5D.realPt_inj he
     subst y
-    cases h : p.side with
-    | left => rfl
-    | right => exact (hx.not_gt (by simpa [h,Side.ray,Side.sign] using hy)).elim
+    have hs0 : 0 < side.sign*x := lt_of_le_of_ne hx (fun h => by
+      have h' : x = 0 := (mul_eq_zero.1 h.symm).resolve_left (by cases side <;> norm_num [Side.sign])
+      subst x
+      apply hmiss
+      change pt 0 ∈ c.trace
+      rw [←hc.2.1]
+      exact N9_8.run_mem_trace c 0)
+    exact N6_6.side_eq_of_sign hy hs0
   have hmem := mem_image_of_mem heightOf hxp
   rw [height_base hc hp hs] at hmem
-  obtain ⟨hf,hl⟩ := left_contacts hp hs
-  have hd' := disjoint_left.1 (gap_left hc hp hs)
+  obtain ⟨hf,hl⟩ := side_contacts hp hs
+  have hd' := disjoint_left.1 (gap_side hc hp hs)
   have hfb := (hm.lt_iff_lt hf hb).1 (hmem.1.trans hrb)
   have hal := (hm.lt_iff_lt ha hl).1 (har.trans hmem.2)
   refine ⟨p,hp,hs,le_antisymm (le_of_not_gt fun h => disjoint_left.1 hd ⟨h,hfb⟩ hf)
@@ -127,20 +115,20 @@ theorem between_contacts (hc : (c.Simple ∧ halfChord c)) (ha : a ∈ contacts 
 end
 
 section
-variable {c : Curve} {p q : Pocket}
+variable {side : Side} {c : Curve} {p q : Pocket}
 
-theorem dom_of_times (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = .left)
-    (hq : q.ofChord c) (ht : q.side = .left)
+theorem dom_of_times (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = side)
+    (hq : q.ofChord c) (ht : q.side = side)
     (hf : p.first = q.first) (hl : p.last = q.last) : p.dom = q.dom := by
-  obtain ⟨a,b⟩ := left_contacts hp hs
-  obtain ⟨r,hr⟩ := nonempty_Ioo.2 (contact_order hc a b hp.2.1)
+  obtain ⟨a,b⟩ := side_contacts hp hs
+  obtain ⟨r,hr⟩ := nonempty_Ioo.2 (side_contact_order hc a b hp.2.1)
   change r ∈ Ioo (heightOf (c.run p.first)) (heightOf (c.run p.last)) at hr
   have hr' := hr
   rw [← height_base hc hp hs] at hr
   rw [hf,hl,← height_base hc hq ht] at hr'
   obtain ⟨z,hz,rfl⟩ := hr
   obtain ⟨u,hu,he⟩ := hr'
-  have e := height_inj (left_base hq ht hu) (left_base hp hs hz) he
+  have e := shore_height_inj (side_base hq ht hu) (side_base hp hs hz) he
   subst u
   obtain ⟨x,_,rfl⟩ := hp.2.2.2.2.2.1 hz
   have hm : realPt x ∉ c.trace := disjoint_left.1 hp.2.2.2.2.2.2.1 hz
@@ -160,47 +148,47 @@ theorem times_of_dom (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hq : 
   have hl' {r : Pocket} (hr : r.ofChord c) : r.last ∈ unitInterval := ⟨hr.1.trans hr.2.1.le,hr.2.2.1⟩
   exact ⟨hc.1 (hf' hp) (hf' hq) hf,hc.1 (hl' hp) (hl' hq) hl⟩
 
-theorem dom_of_overlap (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = .left)
-    (hq : q.ofChord c) (ht : q.side = .left) {t : ℝ}
+theorem dom_of_overlap (hc : (c.Simple ∧ halfChord c)) (hp : p.ofChord c) (hs : p.side = side)
+    (hq : q.ofChord c) (ht : q.side = side) {t : ℝ}
     (hu : t ∈ Ioo p.first p.last) (hv : t ∈ Ioo q.first q.last) : p.dom = q.dom := by
-  have h := disjoint_left.1 (gap_left hc hp hs)
-  have h' := disjoint_left.1 (gap_left hc hq ht)
-  obtain ⟨a,b⟩ := left_contacts hp hs
-  obtain ⟨a',b'⟩ := left_contacts hq ht
+  have h := disjoint_left.1 (gap_side hc hp hs)
+  have h' := disjoint_left.1 (gap_side hc hq ht)
+  obtain ⟨a,b⟩ := side_contacts hp hs
+  obtain ⟨a',b'⟩ := side_contacts hq ht
   exact dom_of_times hc hp hs hq ht
     (le_antisymm (le_of_not_gt fun e => h' ⟨e,hu.1.trans hv.2⟩ a)
       (le_of_not_gt fun e => h ⟨e,hv.1.trans hu.2⟩ a'))
     (le_antisymm (le_of_not_gt fun e => h ⟨hu.1.trans hv.2,e⟩ b')
       (le_of_not_gt fun e => h' ⟨hv.1.trans hu.2,e⟩ b))
 
-theorem countable_disks (hc : (c.Simple ∧ halfChord c)) : Countable (Disks c) := by
-  have h (i : Disks c) := exists_rat_btwn (rep_info i).1.2.1
+theorem countable_disks (hc : (c.Simple ∧ halfChord c)) : Countable (SideDisks side c) := by
+  have h (i : SideDisks side c) := exists_rat_btwn (side_rep_info i).1.2.1
   choose r hr using h
   refine Function.Injective.countable (f := r) ?_
   intro i j hij
   have hi := hr i
   rw [hij] at hi
-  have he := dom_of_overlap hc (rep_info i).1 (rep_info i).2.1
-    (rep_info j).1 (rep_info j).2.1 hi (hr j)
-  rw [(rep_info i).2.2,(rep_info j).2.2] at he
+  have he := dom_of_overlap hc (side_rep_info i).1 (side_rep_info i).2.1
+    (side_rep_info j).1 (side_rep_info j).2.1 hi (hr j)
+  rw [(side_rep_info i).2.2,(side_rep_info j).2.2] at he
   exact Subtype.ext he
 
 end
 
 section
-variable {c : Curve} {t : ℝ}
+variable {side : Side} {c : Curve} {t : ℝ}
 
-theorem small_disk (hc : (c.Simple ∧ halfChord c)) (ht : t ∈ contacts c)
+theorem small_disk (hc : (c.Simple ∧ halfChord c)) (ht : t ∈ sideContacts side c)
     {U : Set Sph} (hu : U ∈ 𝓝 (c.run t)) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ p : Pocket, p.ofChord c → p.side = .left →
+    ∃ δ : ℝ, 0 < δ ∧ ∀ p : Pocket, p.ofChord c → p.side = side →
       t-δ < p.first → p.last < t+δ → closure (onSphere p.dom) ⊆ U := by
-  have ht' := negative_subset ht.2
+  have ht' := (shore_subset side) ht.2
   have htc : ContinuousOn Tsph (closure half) := fun _ h => (continuousAt_Tsph h).continuousWithinAt
   obtain ⟨r,hr,hball⟩ := compact_coordinate isClosed_closure.isCompact htc Tsph_inj ht' hu
   have hr' : Tsph ⁻¹' ball (Tsph (c.run t)) r ∈ 𝓝 (c.run t) :=
     (continuousAt_Tsph ht').preimage_mem_nhds (ball_mem_nhds _ hr)
   obtain ⟨s,hs,hout⟩ := compact_coordinate isClosed_closure.isCompact
-    (height_cont.mono negative_subset) height_inj ht.2 hr'
+    (height_cont.mono (shore_subset side)) shore_height_inj ht.2 hr'
   have hc' : ContinuousAt c.run t := (N17_2Window.continuous_run c).continuousAt
   have hh : ContinuousAt (heightOf ∘ c.run) t :=
     (continuousAt_const.add (Complex.continuous_im.continuousAt.comp (continuousAt_Tsph ht'))).comp hc'
@@ -214,7 +202,7 @@ theorem small_disk (hc : (c.Simple ∧ halfChord c)) (ht : t ∈ contacts c)
     constructor <;> linarith [h.1,h.2]
   refine disk_estimate hp ?_ (fun u h => (hnear (hmem h)).1) z hz
   intro w hw
-  apply hout w (left_base hp hp' hw)
+  apply hout w (side_base hp hp' hw)
   have h := mem_image_of_mem heightOf hw
   rw [height_base hc hp hp'] at h
   have he {u : ℝ} (h : u ∈ Icc p.first p.last) :
@@ -230,20 +218,20 @@ theorem small_disk (hc : (c.Simple ∧ halfChord c)) (ht : t ∈ contacts c)
 end
 
 section
-variable {c : Curve} {y : ℝ → Sph}
+variable {side : Side} {c : Curve} {y : ℝ → Sph}
 
-theorem interval_exists (hc : (c.Simple ∧ halfChord c)) {x : ℝ} (hx : x ∈ unitInterval) (hn : x ∉ contacts c) :
-    ∃ p : Pocket, p.ofChord c ∧ p.side = .left ∧ x ∈ Ioo p.first p.last := by
+theorem interval_exists (hc : (c.Simple ∧ halfChord c)) {x : ℝ} (hx : x ∈ unitInterval) (hn : x ∉ sideContacts side c) :
+    ∃ p : Pocket, p.ofChord c ∧ p.side = side ∧ x ∈ Ioo p.first p.last := by
   obtain ⟨a,ha,b,hb,hu,hd⟩ := gap_ends hc hx hn
   obtain ⟨p,hp,hs,hf,hl⟩ := between_contacts hc ha hb (hu.1.trans hu.2) hd
   exact ⟨p,hp,hs,by rwa [hf,hl]⟩
 
 theorem control_one (hc : (c.Simple ∧ halfChord c))
-    (hpiece : ∀ p : Pocket, p.ofChord c → p.side = .left → ContinuousOn y (Icc p.first p.last))
+    (hpiece : ∀ p : Pocket, p.ofChord c → p.side = side → ContinuousOn y (Icc p.first p.last))
     {t : ℝ} {U : Set Sph} (hu : U ∈ 𝓝 (y t)) (a : ℝ) :
-    ∀ᶠ x in 𝓝 t, ∀ p : Pocket, p.ofChord c → p.side = .left →
+    ∀ᶠ x in 𝓝 t, ∀ p : Pocket, p.ofChord c → p.side = side →
       a ∈ Ioo p.first p.last → x ∈ Icc p.first p.last → y x ∈ U := by
-  by_cases h : ∃ p : Pocket, p.ofChord c ∧ p.side = .left ∧ a ∈ Ioo p.first p.last
+  by_cases h : ∃ p : Pocket, p.ofChord c ∧ p.side = side ∧ a ∈ Ioo p.first p.last
   swap
   · exact Eventually.of_forall fun _ p hp hs ha => (h ⟨p,hp,hs,ha⟩).elim
   obtain ⟨q,hq,ht,ha⟩ := h
@@ -257,13 +245,13 @@ theorem control_one (hc : (c.Simple ∧ halfChord c))
   rwa [hf,hl]
 
 theorem continuous_pieces (hc : (c.Simple ∧ halfChord c))
-    (he : EqOn y c.run (contacts c))
-    (hpiece : ∀ p : Pocket, p.ofChord c → p.side = .left → ContinuousOn y (Icc p.first p.last))
-    (himage : ∀ p : Pocket, p.ofChord c → p.side = .left →
+    (he : EqOn y c.run (sideContacts side c))
+    (hpiece : ∀ p : Pocket, p.ofChord c → p.side = side → ContinuousOn y (Icc p.first p.last))
+    (himage : ∀ p : Pocket, p.ofChord c → p.side = side →
       MapsTo y (Icc p.first p.last) (closure (onSphere p.dom))) :
     ContinuousOn y unitInterval := by
   intro t ht
-  by_cases hn : t ∈ contacts c
+  by_cases hn : t ∈ sideContacts side c
   swap
   · obtain ⟨p,hp,hs,h⟩ := interval_exists hc ht hn
     exact ((hpiece p hp hs).continuousAt (Icc_mem_nhds h.1 h.2)).continuousWithinAt
@@ -276,7 +264,7 @@ theorem continuous_pieces (hc : (c.Simple ∧ halfChord c))
   have hct : ContinuousAt c.run t := (N17_2Window.continuous_run c).continuousAt
   filter_upwards [hnear,hct.preimage_mem_nhds hu',control_one hc hpiece hu (t-δ/2),
       control_one hc hpiece hu (t+δ/2)] with x hx hcx hleft hright hx'
-  by_cases hn' : x ∈ contacts c
+  by_cases hn' : x ∈ sideContacts side c
   · rw [he hn'];exact hcx
   obtain ⟨p,hp,hs,h⟩ := interval_exists hc hx' hn'
   have hm := Ioo_subset_Icc_self h
@@ -289,15 +277,15 @@ theorem continuous_pieces (hc : (c.Simple ∧ halfChord c))
 end
 
 section
-variable {c : Curve} {y : ℝ → Sph} {p q : Pocket} {x : ℝ}
+variable {side : Side} {c : Curve} {y : ℝ → Sph} {p q : Pocket} {x : ℝ}
 
-theorem membership_time (hc : (c.Simple ∧ halfChord c)) (he : EqOn y c.run (contacts c))
-    (hi : ∀ p : Pocket, p.ofChord c → p.side = .left → InjOn y (Icc p.first p.last))
-    (hm : ∀ p : Pocket, p.ofChord c → p.side = .left →
+theorem membership_time (hc : (c.Simple ∧ halfChord c)) (he : EqOn y c.run (sideContacts side c))
+    (hi : ∀ p : Pocket, p.ofChord c → p.side = side → InjOn y (Icc p.first p.last))
+    (hm : ∀ p : Pocket, p.ofChord c → p.side = side →
       MapsTo y (Icc p.first p.last) (closure (onSphere p.dom)))
-    (hq : q.ofChord c) (ht : q.side = .left) (hx : x ∈ unitInterval)
+    (hq : q.ofChord c) (ht : q.side = side) (hx : x ∈ unitInterval)
     (hz : y x ∈ closure (onSphere q.dom)) : x ∈ Icc q.first q.last := by
-  by_cases hh : x ∈ contacts c
+  by_cases hh : x ∈ sideContacts side c
   · rw [he hh] at hz
     exact (run_mem hq hc.1 hx).mp hz
   obtain ⟨p,hp,hs,hxp⟩ := interval_exists hc hx hh
@@ -313,30 +301,30 @@ theorem membership_time (hc : (c.Simple ∧ halfChord c)) (he : EqOn y c.run (co
   rw [← heu] at hu hz
   have hup := (run_mem hp hc.1 hu').mp hu
   have huq := (run_mem hq hc.1 hu').mp hz
-  have hn : u ∉ contacts c := by
+  have hn : u ∉ sideContacts side c := by
     intro huc
     have e := hi p hp hs hup hx' ((he huc).trans heu)
     exact hh (e ▸ huc)
-  have hmem {r : Pocket} (hr : r.ofChord c) (hr' : r.side = .left)
+  have hmem {r : Pocket} (hr : r.ofChord c) (hr' : r.side = side)
       (hru : u ∈ Icc r.first r.last) : u ∈ Ioo r.first r.last := by
-    obtain ⟨ha,hb⟩ := left_contacts hr hr'
+    obtain ⟨ha,hb⟩ := side_contacts hr hr'
     exact ⟨lt_of_le_of_ne hru.1 (fun e => hn (e ▸ ha)),
       lt_of_le_of_ne hru.2 (fun e => hn (e.symm ▸ hb))⟩
   exact dom_of_overlap hc hp hs hq ht (hmem hp hs hup) (hmem hq ht huq)
 
-theorem pieces_inj (hc : (c.Simple ∧ halfChord c)) (he : EqOn y c.run (contacts c))
-    (hi : ∀ p : Pocket, p.ofChord c → p.side = .left → InjOn y (Icc p.first p.last))
-    (hm : ∀ p : Pocket, p.ofChord c → p.side = .left →
+theorem pieces_inj (hc : (c.Simple ∧ halfChord c)) (he : EqOn y c.run (sideContacts side c))
+    (hi : ∀ p : Pocket, p.ofChord c → p.side = side → InjOn y (Icc p.first p.last))
+    (hm : ∀ p : Pocket, p.ofChord c → p.side = side →
       MapsTo y (Icc p.first p.last) (closure (onSphere p.dom))) :
     InjOn y unitInterval := by
   have h {t u : ℝ} (ht : t ∈ unitInterval) (hu : u ∈ unitInterval)
-      (e : y t = y u) (hn : t ∉ contacts c) : t = u := by
+      (e : y t = y u) (hn : t ∉ sideContacts side c) : t = u := by
     obtain ⟨p,hp,hs,h⟩ := interval_exists hc ht hn
     have ht' := Ioo_subset_Icc_self h
     exact hi p hp hs ht' (membership_time hc he hi hm hp hs hu (e ▸ hm p hp hs ht')) e
   intro t ht u hu e
-  by_cases ht' : t ∈ contacts c
-  · by_cases hu' : u ∈ contacts c
+  by_cases ht' : t ∈ sideContacts side c
+  · by_cases hu' : u ∈ sideContacts side c
     · exact hc.1 ht hu ((he ht').symm.trans (e.trans (he hu')))
     · exact (h hu ht e.symm hu').symm
   · exact h ht hu e ht'
@@ -344,40 +332,40 @@ theorem pieces_inj (hc : (c.Simple ∧ halfChord c)) (he : EqOn y c.run (contact
 end
 
 section
-variable {c : Curve} {p : Pocket}
+variable {side : Side} {c : Curve} {p : Pocket}
 
-def pasteRun (hc : (c.Simple ∧ halfChord c)) (Y : Disks c → Curve) (x : ℝ) : Sph :=
-  if h : x ∈ unitInterval ∧ x ∉ contacts c then
+def pasteRun (hc : (c.Simple ∧ halfChord c)) (Y : SideDisks side c → Curve) (x : ℝ) : Sph :=
+  if h : x ∈ unitInterval ∧ x ∉ sideContacts side c then
     let hgap := interval_exists hc h.1 h.2
     let hp := hgap.choose_spec
-    (Y (diskOf hp.1 hp.2.1)).run (localTime hgap.choose x)
+    (Y (sideDiskOf hp.1 hp.2.1)).run (localTime hgap.choose x)
   else c.run x
-variable (hc : (c.Simple ∧ halfChord c)) {Y : Disks c → Curve}
+variable (hc : (c.Simple ∧ halfChord c)) {Y : SideDisks side c → Curve}
 
-theorem paste_contact : EqOn (pasteRun hc Y) c.run (contacts c) := by
+theorem paste_contact : EqOn (pasteRun hc Y) c.run (sideContacts side c) := by
   intro x hx
   exact dif_neg (fun h => h.2 hx)
 
-theorem paste_open (hp : p.ofChord c) (hs : p.side = .left) {x : ℝ}
+theorem paste_open (hp : p.ofChord c) (hs : p.side = side) {x : ℝ}
     (hx : x ∈ Ioo p.first p.last) :
-    pasteRun hc Y x = (Y (diskOf hp hs)).run (localTime p x) := by
-  have h : x ∈ unitInterval ∧ x ∉ contacts c :=
-    ⟨⟨hp.1.trans hx.1.le,hx.2.le.trans hp.2.2.1⟩,disjoint_left.mp (gap_left hc hp hs) hx⟩
+    pasteRun hc Y x = (Y (sideDiskOf hp hs)).run (localTime p x) := by
+  have h : x ∈ unitInterval ∧ x ∉ sideContacts side c :=
+    ⟨⟨hp.1.trans hx.1.le,hx.2.le.trans hp.2.2.1⟩,disjoint_left.mp (gap_side hc hp hs) hx⟩
   rw [pasteRun,dif_pos h]
   let hgap := interval_exists hc h.1 h.2
   obtain ⟨hq,ht,hy⟩ := hgap.choose_spec
   have hd := dom_of_overlap hc hq ht hp hs hy hx
   obtain ⟨hf,hl⟩ := times_of_dom hc hq hp hd
-  change (Y (diskOf hq ht)).run (localTime hgap.choose x) = _
-  rw [show diskOf hq ht = diskOf hp hs from Subtype.ext hd,localTime,hf,hl]
+  change (Y (sideDiskOf hq ht)).run (localTime hgap.choose x) = _
+  rw [show sideDiskOf hq ht = sideDiskOf hp hs from Subtype.ext hd,localTime,hf,hl]
   rfl
 
-theorem paste_closed (hY : ∀ i, Piece c i (Y i)) (hp : p.ofChord c) (hs : p.side = .left) :
-    EqOn (pasteRun hc Y) ((Y (diskOf hp hs)).run ∘ localTime p) (Icc p.first p.last) := by
-  let i := diskOf hp hs
+theorem paste_closed (hY : ∀ i, SidePiece side c i (Y i)) (hp : p.ofChord c) (hs : p.side = side) :
+    EqOn (pasteRun hc Y) ((Y (sideDiskOf hp hs)).run ∘ localTime p) (Icc p.first p.last) := by
+  let i := sideDiskOf hp hs
   have h := hY i
-  obtain ⟨hf,hl⟩ := times_of_dom hc (rep_info i).1 hp (rep_info i).2.2
-  obtain ⟨ht,hu⟩ := left_contacts hp hs
+  obtain ⟨hf,hl⟩ := times_of_dom hc (side_rep_info i).1 hp (side_rep_info i).2.2
+  obtain ⟨ht,hu⟩ := side_contacts hp hs
   intro x hx
   rcases hx.1.eq_or_lt with e | e
   · subst x
@@ -392,47 +380,59 @@ theorem paste_closed (hY : ∀ i, Piece c i (Y i)) (hp : p.ofChord c) (hs : p.si
 end
 
 section
-variable {c : Curve} {a b : ℝ}
+variable {side : Side} {c : Curve} {a b : ℝ}
 
-theorem not_all_contacts (hc : (c.Simple ∧ halfChord c)) (hm : Thin c) (hab : a < b) (hb : b < 1) :
-    ¬ Icc a b ⊆ contacts c := by
+theorem not_all_contacts (hc : (c.Simple ∧ halfChord c)) (hm : SideThin side c) (hab : a < b) (hb : b < 1) :
+    ¬ Icc a b ⊆ sideContacts side c := by
   intro h
-  have hfin {t : ℝ} (ht : t ∈ Icc a b) : ∃ x : ℝ, x ≤ 0 ∧ c.run t = realPt x := by
-    rcases negative_cases (h ht).2 with e|e
+  have hfin {t : ℝ} (ht : t ∈ Icc a b) : ∃ x : ℝ, 0 ≤ side.sign*x ∧ c.run t = realPt x := by
+    rcases shore_cases (h ht).2 with e|e
     · have h1 : c.run 1 = pole := hc.2.2.1
-      exact ((ht.2.trans_lt hb).ne (hc.1 (h ht).1 (end_contacts hc.2).2.1 (e.trans h1.symm))).elim
+      exact ((ht.2.trans_lt hb).ne (hc.1 (h ht).1 (side_end_contacts (side := side) hc.2).2.1 (e.trans h1.symm))).elim
     exact e
   obtain ⟨x,hx,ex⟩ := hfin (left_mem_Icc.2 hab.le)
   obtain ⟨y,hy,ey⟩ := hfin (right_mem_Icc.2 hab.le)
-  have ho := contact_order hc (h (left_mem_Icc.2 hab.le)) (h (right_mem_Icc.2 hab.le)) hab
+  have ho := side_contact_order hc (h (left_mem_Icc.2 hab.le)) (h (right_mem_Icc.2 hab.le)) hab
   simp only [Function.comp_apply,ex,ey] at ho
-  have hyx : y < x := by
-    rcases lt_trichotomy y x with h'|h'|h'
+  have hyx : side.sign*x < side.sign*y := by
+    rw [sign_abs hx,sign_abs hy]
+    rcases lt_trichotomy |x| |y| with h'|h'|h'
     · exact h'
-    · exact (ho.ne (by rw [h'])).elim
-    · exact (ho.not_ge (height_order hy h').le).elim
+    · rw [←sign_abs hx,←sign_abs hy] at h'
+      have e : x = y := mul_left_cancel₀ (by cases side <;> norm_num [Side.sign]) h'
+      have e : heightOf (realPt x) = heightOf (realPt y) := by rw [e]
+      exact (ho.ne e).elim
+    · exact (ho.not_ge (height_radius_order h').le).elim
   obtain ⟨q,hq,hq'⟩ := exists_rat_btwn hyx
-  have hq0 := hq'.trans_le hx
-  have hqc : realPt q ∈ negativeShore :=
-    subset_closure (N9_8.mem_physicalRay.mpr (by simp [Side.sign,hq0]))
+  have hq0 : (0 : ℝ) < q := hx.trans_lt hq
+  let z : ℚ := if side = .left then -q else q
+  have hz : (z : ℝ) = side.sign*(q : ℝ) := by cases side <;> simp [z,Side.sign]
+  have hz' : (z : ℝ) ∈ side.ray := by
+    change 0 < side.sign*(z : ℝ)
+    rw [hz,←mul_assoc,N6_6.sign_mul_self,one_mul]
+    exact hq0
+  have hzabs : |(z : ℝ)| = q := by rw [hz,abs_mul,abs_of_pos hq0,show |side.sign| = 1 by cases side <;> norm_num [Side.sign],one_mul]
+  have hqc : realPt z ∈ sideShore side := subset_closure (N9_8.mem_physicalRay.mpr hz')
   have hcont : ContinuousOn (heightOf ∘ c.run) (Icc a b) :=
-    height_cont.comp (N17_2Window.continuous_run c).continuousOn (fun _ ht => negative_subset (h ht).2)
+    height_cont.comp (N17_2Window.continuous_run c).continuousOn (fun _ ht => shore_subset side (h ht).2)
   obtain ⟨t,ht,he⟩ := intermediate_value_Icc hab.le hcont
-    (show heightOf (realPt q) ∈ Icc _ _ from by
+    (show heightOf (realPt z) ∈ Icc _ _ from by
       simp only [Function.comp_apply,ex,ey]
-      exact ⟨(height_order hx hq').le,(height_order hq0.le hq).le⟩)
-  exact hm q hq0 ⟨t,(h ht).1,height_inj (h ht).2 hqc he⟩
+      rw [sign_abs hx] at hq
+      rw [sign_abs hy] at hq'
+      exact ⟨(height_radius_order (by rwa [hzabs])).le,(height_radius_order (by rwa [hzabs])).le⟩)
+  exact hm z hz' ⟨t,(h ht).1,shore_height_inj (h ht).2 hqc he⟩
 
-theorem exists_noncontact (hc : (c.Simple ∧ halfChord c)) (hm : Thin c) (hab : a < b) (hb : b ≤ 1) :
-    ∃ t ∈ Ioo a b, t ∉ contacts c := by
+theorem exists_noncontact (hc : (c.Simple ∧ halfChord c)) (hm : SideThin side c) (hab : a < b) (hb : b ≤ 1) :
+    ∃ t ∈ Ioo a b, t ∉ sideContacts side c := by
   obtain ⟨s,has,hsb⟩ := exists_between hab
   obtain ⟨u,hsu,hub⟩ := exists_between hsb
   by_contra! h
   exact not_all_contacts hc hm hsu (hub.trans_le hb) fun t ht =>
     h t ⟨has.trans_le ht.1,ht.2.trans_lt hub⟩
 
-theorem gaps_dense (hc : (c.Simple ∧ halfChord c)) (hm : Thin c) :
-    unitInterval ⊆ closure (unitInterval \ contacts c) := by
+theorem gaps_dense (hc : (c.Simple ∧ halfChord c)) (hm : SideThin side c) :
+    unitInterval ⊆ closure (unitInterval \ sideContacts side c) := by
   intro t ht
   rw [Metric.mem_closure_iff]
   intro ε hε
@@ -448,14 +448,14 @@ theorem gaps_dense (hc : (c.Simple ∧ halfChord c)) (hm : Thin c) :
 end
 
 section
-variable {c : Curve} (hc : (c.Simple ∧ halfChord c)) {Y : Disks c → Curve} (hY : ∀ i, Piece c i (Y i))
+variable {side : Side} {c : Curve} (hc : (c.Simple ∧ halfChord c)) {Y : SideDisks side c → Curve} (hY : ∀ i, SidePiece side c i (Y i))
 
 include hY in
-theorem paste_in {p : Pocket} (hp : p.ofChord c) (hs : p.side = .left) :
+theorem paste_in {p : Pocket} (hp : p.ofChord c) (hs : p.side = side) :
     MapsTo (pasteRun hc Y) (Icc p.first p.last) (closure (onSphere p.dom)) := by
   intro x hx
   rw [paste_closed hc hY hp hs hx]
-  exact (hY (diskOf hp hs)).2.2.2 ⟨_,(time_bij hp).1 hx,rfl⟩
+  exact (hY (sideDiskOf hp hs)).2.2.2 ⟨_,(time_bij hp).1 hx,rfl⟩
 
 include hY in
 theorem paste_cont : ContinuousOn (pasteRun hc Y) I := by
@@ -471,7 +471,7 @@ theorem paste_inj : InjOn (pasteRun hc Y) I := by
   intro p hp hs x hx y hy e
   rw [paste_closed hc hY hp hs hx,paste_closed hc hY hp hs hy] at e
   have h := time_bij hp
-  exact h.2.1 hx hy ((hY (diskOf hp hs)).1 (h.1 hx) (h.1 hy) e)
+  exact h.2.1 hx hy ((hY (sideDiskOf hp hs)).1 (h.1 hx) (h.1 hy) e)
 
 def pasteRaw : RawCurve :=
   ⟨fun t => pasteRun hc Y t,(paste_cont hc hY).restrict⟩
@@ -503,25 +503,25 @@ theorem pasted_precedes {s t : ℝ} (hs : s ∈ I) (ht : t ∈ I) (hst : s ≤ t
 end
 
 section
-variable {c : Curve} {p : Pocket} (hc : (c.Simple ∧ halfChord c)) {Y : Disks c → Curve} (hY : ∀ i, Piece c i (Y i))
+variable {side : Side} {c : Curve} {p : Pocket} (hc : (c.Simple ∧ halfChord c)) {Y : SideDisks side c → Curve} (hY : ∀ i, SidePiece side c i (Y i))
 
 include hY in
-theorem in_pasted (hp : p.ofChord c) (hs : p.side = .left) :
-    (Y (diskOf hp hs)).trace = pasteRun hc Y '' Icc p.first p.last := by
+theorem in_pasted (hp : p.ofChord c) (hs : p.side = side) :
+    (Y (sideDiskOf hp hs)).trace = pasteRun hc Y '' Icc p.first p.last := by
   rw [image_congr (paste_closed hc hY hp hs),image_comp,(time_bij hp).image_eq]
   rfl
 
-theorem ends_pasted (hp : p.ofChord c) (hs : p.side = .left) :
+theorem ends_pasted (hp : p.ofChord c) (hs : p.side = side) :
     p.entry = pasteRun hc Y p.first ∧ p.exit = pasteRun hc Y p.last := by
-  obtain ⟨ha,hb⟩ := left_contacts hp hs
+  obtain ⟨ha,hb⟩ := side_contacts hp hs
   rw [paste_contact hc ha,paste_contact hc hb]
   exact hp.2.2.2.2.1.1.2
 
-theorem between_pasted (hp : p.ofChord c) (hs : p.side = .left) :
-    (pastedPath hc hY).between p.entry p.exit = Y (diskOf hp hs) := by
-  let i := diskOf hp hs
-  obtain ⟨ha,hb⟩ := left_contacts hp hs
-  obtain ⟨hf,hl⟩ := times_of_dom hc (rep_info i).1 hp (rep_info i).2.2
+theorem between_pasted (hp : p.ofChord c) (hs : p.side = side) :
+    (pastedPath hc hY).between p.entry p.exit = Y (sideDiskOf hp hs) := by
+  let i := sideDiskOf hp hs
+  obtain ⟨ha,hb⟩ := side_contacts hp hs
+  obtain ⟨hf,hl⟩ := times_of_dom hc (side_rep_info i).1 hp (side_rep_info i).2.2
   have h := hY i
   obtain ⟨he,hx⟩ := ends_pasted (Y := Y) hc hp hs
   have he' : p.entry = (Y i).start := by
@@ -538,10 +538,10 @@ theorem between_pasted (hp : p.ofChord c) (hs : p.side = .left) :
 end
 
 section
-variable {c : Curve} (hc : (c.Simple ∧ halfChord c)) {Y : Disks c → Curve} (hY : ∀ i, Piece c i (Y i))
+variable {side : Side} {c : Curve} (hc : (c.Simple ∧ halfChord c)) {Y : SideDisks side c → Curve} (hY : ∀ i, SidePiece side c i (Y i))
 
 theorem pasted_chord : halfChord (pastedPath hc hY) := by
-  obtain ⟨ha,hb⟩ := end_contacts hc.2
+  obtain ⟨ha,hb⟩ := side_end_contacts (side := side) hc.2
   have h₀ := run_Phi (raw_inj hc hY) 0
   have h₁ := run_Phi (raw_inj hc hY) 1
   rw [Phi_zero _ (clock_pos (raw_inj hc hY))] at h₀
@@ -550,14 +550,14 @@ theorem pasted_chord : halfChord (pastedPath hc hY) := by
     h₁.trans ((paste_contact hc hb).trans hc.2.2.1),?_⟩
   rw [pasted_trace]
   rintro _ ⟨x,hx,rfl⟩
-  by_cases h : x ∈ contacts c
+  by_cases h : x ∈ sideContacts side c
   · rw [paste_contact hc h]
-    exact negative_subset h.2
+    exact (shore_subset side) h.2
   obtain ⟨p,hp,hs,hu⟩ := interval_exists hc hx h
   exact closure_mono ((N6_6Region.dom_in hp).trans diff_subset)
     (paste_in hc hY hp hs (Ioo_subset_Icc_self hu))
 
-theorem pasted (hm : Thin c) : Pasted c (pastedPath hc hY) .left := by
+theorem pasted (hm : SideThin side c) : Pasted c (pastedPath hc hY) side := by
   refine ⟨pasted_chord hc hY,pasted_simple hc hY,?_,?_,?_,?_⟩
   · rintro _ ⟨⟨x,hx,rfl⟩,hz⟩
     rw [pasted_trace]
@@ -565,14 +565,14 @@ theorem pasted (hm : Thin c) : Pasted c (pastedPath hc hY) .left := by
   · intro p hp hs
     refine ⟨?_,?_⟩
     · obtain ⟨he,hx⟩ := ends_pasted (Y := Y) hc hp hs
-      obtain ⟨ha,hb⟩ := left_contacts hp hs
+      obtain ⟨ha,hb⟩ := side_contacts hp hs
       rw [he,hx]
       exact pasted_precedes hc hY ha.1 hb.1 hp.2.1.le
     · rw [between_pasted hc hY hp hs]
-      exact (hY (diskOf hp hs)).2.2.2
+      exact (hY (sideDiskOf hp hs)).2.2.2
   · intro p q hp hs hq ht h
     rw [(ends_pasted (Y := Y) hc hp hs).2,(ends_pasted (Y := Y) hc hq ht).1]
-    exact pasted_precedes hc hY (left_contacts hp hs).2.1 (left_contacts hq ht).1.1 h
+    exact pasted_precedes hc hY (side_contacts hp hs).2.1 (side_contacts hq ht).1.1 h
   · rw [pasted_trace]
     rintro _ ⟨x,hx,rfl⟩
     refine closure_mono ?_ (((paste_cont hc hY x hx).mono diff_subset).mem_closure_image
