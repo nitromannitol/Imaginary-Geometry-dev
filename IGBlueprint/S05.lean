@@ -1,6 +1,8 @@
 import IGBlueprint.Boundary
 import IGBlueprint.Lib.N5_1Full
 import IGBlueprint.Lib.N5_3Complete
+import IGBlueprint.Lib.N5_4CorridorLaw
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
 
 set_option autoImplicit false
 noncomputable section
@@ -48,6 +50,9 @@ theorem n5_4 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.ready)
     (a : Curve) (ha : Crosscut half a) (h0 : a.start = pt 0) (h1 : a.finish ∈ realPt '' J)
     (T U : Region) (hT : IsOpen T) (ht : a.trace ⊆ T) (hU : U ∈ 𝓝 (pt 0)) :
     Positive (chordal k w) {c | ConfinedLanding c J T U (∀ e, w.cum e 0 = 0)} := by
-  sorry
+  exact Lib.N5_4.n5_4_of_launch41 k w hk hw (fun q hq N A B hN hA hB hAB => by
+    have hE := Lib.N4_1.experiment_equiv_actual_record hq.1 hN hA hB hAB
+    exact ⟨hE, Lib.N4_1.agreement_common hq.1 hN hA hB hE⟩)
+    s J r hJ hj hr a ha h0 h1 T U hT ht hU
 
 end IGBlueprint

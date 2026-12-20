@@ -47,7 +47,7 @@ theorem fusedCutPath_word (a : CircleWord) (w : ℝ) :
 theorem fusedCutPath_gap (a : CircleWord) (w : ℝ) (i : a.Idx) :
     (fusedCutPath a w).gap a i 0 = 0 := by
   simp [fusedCutPath,Radial.gap]
-  
+
 theorem fusedWord_legal {a : CircleWord} (hc : -2 < a.total) : (fusedWord a).legal := by
   apply zero_gap_legal
   · intro i
