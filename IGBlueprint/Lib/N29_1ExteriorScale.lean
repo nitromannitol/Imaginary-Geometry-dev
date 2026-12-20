@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N29_2ExteriorCorrection
-import IGBlueprint.Lib.N24_5Scale
+import IGBlueprint.Lib.N24_5ScaleCore
 import IGBlueprint.Lib.RadialLog
 
 set_option autoImplicit false
