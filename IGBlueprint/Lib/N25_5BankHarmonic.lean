@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_5BankPairing
-import IGBlueprint.Lib.N26_2L
+import IGBlueprint.Lib.N26_2Hvalue
 import LQGMetric.Complex.HarmonicComp
 
 /-! The actual difference of the two prescribed lifts is harmonic in
@@ -13,6 +13,8 @@ open Set Filter Topology MeasureTheory Metric
 open IGBlueprint QuantumZipper LQGMetric
 open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
 open InteractingSLE.GFF
+
+open scoped N25Bank
 
 namespace IGBlueprint.Lib.N25_5BankHarmonic
 
@@ -49,7 +51,7 @@ Its distribution pairings are the actual transported pairings. -/
 theorem harmonic_bank_difference {U A B : Window} {M₁ M : Fld U}
     (hBA : B ≤ A) (hBU : B ≤ U)
     (hM₁ : HarmonicDist M₁ (points A)) (hM : HarmonicDist M (points B))
-    {r : ℝ} {f : ℂ → ℂ} (hf : bankChart (points A) r f)
+    {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[points A, r, f])
     (havoid : MapsTo f (halfDisk r) (points B)) :
     Harmonic (halfDisk r) (hvalue (M-M₁) ∘ f) ∧
       ∀ ψ : Test (hCap r),

@@ -14,12 +14,14 @@ open Set Filter Topology MeasureTheory Metric
 open scoped ENNReal
 open IGBlueprint QuantumZipper QuantumZipper.K3 LQGMetric
 
+open scoped N25Bank
+
 namespace IGBlueprint.Lib.N25_5BankChartEnergy
 
 open N25_5BankRectangle N25_5BankPull
 
 /-- The actual frozen bank chart is conformal onto its open image. -/
-theorem bankChart_conformal {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart A r f) :
+theorem bankChart_conformal {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[A, r, f]) :
     IsConformalOnto f (halfDisk r) (f '' halfDisk r) := by
   have hD : IsOpen (halfDisk r) := isOpen_H.inter isOpen_ball
   exact ⟨hD,hf.2.1,hf.2.2.1,rfl,fun w hw => QuantumZipper.CA.deriv_ne_zero_of_injOn hD hf.2.1 hf.2.2.1 hw⟩
@@ -27,7 +29,7 @@ theorem bankChart_conformal {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bank
 /-- The gradient integral in a bank rectangle contracts under conformal
 substitution whenever the localized pullback agrees there to first order. -/
 theorem bankChart_collar_energy_le {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ}
-    (hf : bankChart A r f) {u v : ℂ → ℝ} (hu : smooth u) (hv : smooth v)
+    (hf : BankChartHyp[A, r, f]) {u v : ℂ → ℝ} (hu : smooth u) (hv : smooth v)
     (huK : HasCompactSupport u) (hvK : HasCompactSupport v) {a b e : ℝ}
     (hRectD : bankRect a b e ⊆ halfDisk r)
     (hvfd : ∀ w ∈ bankRect a b e, fderiv ℝ v w = fderiv ℝ (u ∘ f) w) :
@@ -50,7 +52,7 @@ theorem bankChart_collar_energy_le {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ}
 /-- A bank-chart pullback has the squared-width local collar estimate
 for all compact smooth original energy tests, through arbitrary
 conformal charts of genuine prime-end banks. -/
-theorem bankChart_collar_sq_le {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart A r f)
+theorem bankChart_collar_sq_le {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[A, r, f])
     {u : ℂ → ℝ} (hu : u ∈ zeroSpace A) {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e)
     (hs : s < r) (hRect : bankRect a b e ⊆ ball 0 s) :
     ∫ w in bankRect a b e, (u (f w))^2 ≤ e^2*(∫ w, ‖fderiv ℝ u w‖^2) := by

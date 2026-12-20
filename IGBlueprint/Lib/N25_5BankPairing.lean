@@ -12,6 +12,8 @@ open scoped ENNReal
 open IGBlueprint QuantumZipper QuantumZipper.K3 LQGMetric
 open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
 
+open scoped N25Bank
+
 namespace IGBlueprint.Lib.N25_5BankPairing
 
 open N25_5BankRectangle N25_5BankPull N25_5BankChartEnergy N30_2AnnulusPairing
@@ -63,7 +65,7 @@ theorem bank_pair_sq {v g : ℂ → ℝ} (hv : Continuous v) (hg : Continuous g)
 
 /-- Actual pulled-back energy pairing against a continuous compact
 collar density, with the squared-width energy estimate. -/
-theorem bankChart_pair_sq {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart A r f)
+theorem bankChart_pair_sq {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[A, r, f])
     {u g : ℂ → ℝ} (hu : u ∈ zeroSpace A) (hg : Continuous g) (hgK : HasCompactSupport g)
     {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e) (hs : s < r)
     (hRect : bankRect a b e ⊆ ball 0 s) (hgS : tsupport g ⊆ bankRect a b e) :
@@ -96,12 +98,12 @@ theorem bankChart_pair_sq {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankCh
     (integral_nonneg fun _ => sq_nonneg _)
 
 /-- The actual image window of a bank chart. -/
-def bankImage {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart A r f) : Window :=
+def bankImage {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[A, r, f]) : Window :=
   ⟨f '' halfDisk r,QuantumZipper.CA.isOpen_image_of_injOn
     (isOpen_H.inter isOpen_ball) hf.2.1 hf.2.2.1 (isOpen_H.inter isOpen_ball) subset_rfl⟩
 
 /-- A frozen bank chart is a conformal bijection onto this image. -/
-theorem bankBijection {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart A r f) :
+theorem bankBijection {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[A, r, f]) :
     IsConformalBijection f (hCap r) (bankImage hf) := by
   change IsConformalBijection f (interior (halfDisk r)) (f '' halfDisk r)
   have hD : IsOpen (halfDisk r) := isOpen_H.inter isOpen_ball
