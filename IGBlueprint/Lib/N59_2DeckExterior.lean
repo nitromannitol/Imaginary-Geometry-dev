@@ -46,7 +46,7 @@ theorem coverShift_liftedStem {A : Curve} {u : ℂ} (hu : u∈H)
   have hi := coverShift_injective n
   have hm := (coverShift_bijOn_half n).mapsTo
   have hs := map_simple ha.1 hc hi
-  obtain ⟨h0,h1⟩ := N74_1Prop.start_finish_map ha.1 hc hi
+  obtain ⟨h0,h1⟩ := map_endpoints hc.continuousOn
   have h0' : (A.map T).start=pt 0 := by rw [h0,ha.2.1]; exact coverShift_zero n
   have hfin : (A.map T).finish∈half := by rw [h1]; exact hm ha.2.2.1.2.1
   have ho : (A.map T).openTrace⊆half := by
