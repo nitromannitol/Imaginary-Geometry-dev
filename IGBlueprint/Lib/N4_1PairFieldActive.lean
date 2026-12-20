@@ -1,0 +1,53 @@
+import IGBlueprint.Lib.N4_1Flat
+import IGBlueprint.Lib.N25_2GffLaw
+
+/-! Active fields can be compared after removing the entire reference
+conditional mean. Only the harmonic difference on the buffered unzipped
+observation must be realized as a Cameron--Martin shift. -/
+set_option autoImplicit false
+noncomputable section
+open MeasureTheory ProbabilityTheory Set Filter Topology Metric
+namespace IGBlueprint.Lib.N4_1
+open LQGMetric N25_2
+
+/-- The centered active laws in their two flat coordinates, with the
+actual harmonic mean difference added in the first, are equivalent. -/
+theorem equivalent_active_mean_difference {O Ob : Window} {f₁ f₂ : ℂ → ℂ} {a₁ a₂ d : ℂ → ℝ}
+    (hOH : points O ⊆ H) (hObO : points Ob ⊆ points O)
+    (hObc : IsCompact (closure (points Ob))) (hclO : closure (points Ob) ∩ H ⊆ points O)
+    (hne : (points Ob).Nonempty)
+    (hd₁ : DifferentiableOn ℂ f₁ (points O)) (hi₁ : InjOn f₁ (points O))
+    (hf₁ : MapsTo f₁ (points O) H) (hl₁ : Lift (points O) f₁ a₁) (hfl₁ : FlatAt O Ob f₁)
+    (hd₂ : DifferentiableOn ℂ f₂ (points O)) (hi₂ : InjOn f₂ (points O))
+    (hf₂ : MapsTo f₂ (points O) H) (hl₂ : Lift (points O) f₂ a₂) (hfl₂ : FlatAt O Ob f₂)
+    (hd : InnerProductSpace.HarmonicOnNhd d (points O))
+    (hlim : ∀ x : ℝ, (x : ℂ) ∈ closure (points Ob) → ∃ r : ℝ, 0 < r ∧
+      ∀ t ∈ Ioo (x-r) (x+r), Tendsto d (𝓝[H] (t : ℂ)) (𝓝 0)) :
+    Equivalent (((gffLaw hWin fun _ => 0).map (coordField Ob f₁ a₁ 0)).map
+      (fun T => T + regular Ob d)) ((gffLaw hWin fun _ => 0).map (coordField Ob f₂ a₂ 0)) := by
+  have e₁ := equivalent_pull_hWin (m := fun _ => 0) (σ := 0) continuousOn_const hOH hObO hObc hclO hne
+    hd₁ hi₁ hf₁ (fun z hz => (hl₁.2 z hz).1) hl₁.1 hfl₁
+  have e₂ := equivalent_pull_hWin (m := fun _ => 0) (σ := 0) continuousOn_const hOH hObO hObc hclO hne
+    hd₂ hi₂ hf₂ (fun z hz => (hl₂.2 z hz).1) hl₂.1 hfl₂
+  simp only [zero_mul,sub_zero] at e₁ e₂
+  have hmap := equivalent_map (measurable_add_fld (regular Ob d)) e₁
+  have href : (ref O Ob (fun _ => 0)).map (fun T => T + regular Ob d) = ref O Ob d := by
+    unfold ref
+    have hread : Measurable (fun T : Fld O => restrictField Ob T + regular Ob (fun _ => 0)) :=
+      (measurable_add_fld _).comp (measurable_restrictField hObO)
+    rw [Measure.map_map (measurable_add_fld _) hread]
+    congr 1
+    funext T
+    simp [N25_2.regular_zero]
+  rw [href] at hmap
+  have hshift := equivalent_ref_shift hOH hObO hObc hclO (hne.mono hObO)
+    (hd.continuousOn.mono hObO) (continuousOn_const : ContinuousOn (fun _ : ℂ => (0 : ℝ)) (points Ob))
+    (by simpa only [sub_zero] using hd) (fun x hx => ?_)
+  · exact ⟨hmap.1.trans (hshift.1.trans e₂.2),e₂.1.trans (hshift.2.trans hmap.2)⟩
+  · obtain ⟨r,hr,hball,-⟩ := hfl₁ x hx
+    obtain ⟨s,hs,hzero⟩ := hlim x hx
+    refine ⟨min r s,lt_min hr hs,fun z hz => hball ⟨ball_subset_ball (min_le_left _ _) hz.1,hz.2⟩,?_⟩
+    intro t ht
+    simpa only [sub_zero] using hzero t ⟨by linarith [ht.1,min_le_right r s],by linarith [ht.2,min_le_right r s]⟩
+
+end IGBlueprint.Lib.N4_1
