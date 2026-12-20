@@ -21,14 +21,19 @@ open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 N25_2
 /-- Reverse an arbitrary proper compact-exit prescription to a genuine
 absolute unpinned intensity with the same stopped rays and exact plane
 field marginal. -/
-theorem reverse_absolute_exit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+theorem reverse_absolute_exit_retained {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
     {p : Seed} {U V O : Window} {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U)
     (G : ExitSeamSetup U O (closure (points V)))
     {J : Measure (ExitPair U)} (hJ : ExitPrescription p m V J) :
     ∃ S : Measure (PlaneRay×PlaneField),AbsoluteExitLaw p V S ∧
       S.map Prod.snd=(P.prod volume).map (model 1 h) ∧
-      Equivalent (S.map Prod.fst) (J.map Prod.fst) := by
+      Equivalent (S.map Prod.fst) (J.map Prod.fst) ∧
+      let W := ((P.prod volume).map (model 1 h)).map (restrictDist G.A)
+      let Q := (gffLaw U m).map (restrictDist G.A)
+      let d : Fld G.A→ℝ≥0∞ := ((Q.map (restrictDist G.Y)).rnDeriv (W.map (restrictDist G.Y)))∘restrictDist G.Y
+      (S.map (fun z=>(z.1,restrictDist G.A z.2))).withDensity (d∘Prod.snd)=
+        J.map (fun z=>(z.1,restrictDist G.A z.2)) := by
   letI := hJ.1.1
   have hUne : (points U).Nonempty := ⟨0,hU.2.2.1⟩
   have hKne : (closure (points V)).Nonempty := ⟨0,subset_closure hV.1⟩
@@ -121,7 +126,54 @@ theorem reverse_absolute_exit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} 
   have hSgeo : ∀ᵐ x∂S,x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧
       (p.ρ=0→x.1.passiveTo (x.1.exitTime V)) :=
     ae_map_continuous_pair_sigmaFinite hIm.aemeasurable hIc (hLift hJ.2.1)
-  refine ⟨S,⟨inferInstance,hSgeo,?_⟩,hSfield,hRayEq⟩
+  have hRet : ∀ᵐ z∂Jraw,restrictDist G.A z.2=F z.1 :=
+    resample_retains_observation hF (measurable_restrictDist G.A) hTmap (G.planeGlue Lw) hLwFull
+  let A₀ (z : ExitPair U) := (z.1,restrictDist G.A z.2)
+  let A₁ (z : PlaneRay×PlaneField) := (z.1,restrictDist G.A z.2)
+  have hA₀ : Measurable A₀ := measurable_fst.prodMk ((measurable_restrictDist G.A).comp measurable_snd)
+  have hA₁ : Measurable A₁ := measurable_fst.prodMk ((measurable_restrictDist G.A).comp measurable_snd)
+  let Jr := J.map A₀
+  have hBr : B.map (fun z=>(R z,F z))=Jr := by
+    change B.map (A₀∘D)=_
+    rw [←Measure.map_map hA₀ hD,hBD]
+  have hSr : S.map A₁=T.map (fun z=>(R z,F z)) := by
+    rw [Measure.map_map hA₁ hIm]
+    have he : A₁∘I=ᵐ[Jraw] (fun z=>(R z.1,F z.1)) := hRet.mono fun z hz=>by
+      change (R z.1,restrictDist G.A z.2)=(R z.1,F z.1)
+      exact Prod.ext rfl hz
+    rw [Measure.map_congr he]
+    change Jraw.map ((fun z=>(R z,F z))∘Prod.fst)=_
+    rw [←Measure.map_map (hR.prodMk hF) measurable_fst,hSfst]
+  have hSr' : S.map A₁=Jr.withDensity ((fun y=>(d y)⁻¹)∘Prod.snd) := by
+    rw [hSr]
+    change (B.withDensity (((fun y=>(d y)⁻¹)∘Prod.snd)∘fun z=>(R z,F z))).map (fun z=>(R z,F z))=_
+    have hInv : Measurable ((fun y : Fld G.A=>(d y)⁻¹)∘(Prod.snd : PlaneRay×Fld G.A→Fld G.A)) := hd.inv.comp measurable_snd
+    rw [map_withDensity_read (P:=B) (hR.prodMk hF) hInv,hBr]
+  have hPos : ∀ᵐ y∂Q,d y≠0 := by
+    apply hEq.1.ae_le
+    filter_upwards [hRN,Measure.rnDeriv_pos' hEq.2] with y hy hz
+    rw [←hy]
+    exact hz.ne'
+  have hTop : ∀ᵐ y∂Q,d y≠∞ := by
+    apply hEq.1.ae_le
+    filter_upwards [hRN,Measure.rnDeriv_lt_top Q W] with y hy hz
+    rw [←hy]
+    exact hz.ne
+  have hJrQ : Jr.map Prod.snd=Q := by
+    rw [show Jr=J.map A₀ from rfl,Measure.map_map measurable_snd hA₀]
+    change J.map (restrictDist G.A∘Prod.snd)=_
+    rw [←Measure.map_map (measurable_restrictDist G.A) measurable_snd,hField]
+  have hJrPos : ∀ᵐ z∂Jr,(d z.2)⁻¹≠0 :=
+    ae_of_ae_map measurable_snd.aemeasurable (hJrQ.symm ▸ hTop.mono fun _ hz=>ENNReal.inv_ne_zero.2 hz)
+  have hJrTop : ∀ᵐ z∂Jr,(d z.2)⁻¹≠∞ :=
+    ae_of_ae_map measurable_snd.aemeasurable (hJrQ.symm ▸ hPos.mono fun _ hz=>ENNReal.inv_ne_top.2 hz)
+  have hRecover : (S.map A₁).withDensity (d∘Prod.snd)=Jr := by
+    rw [hSr']
+    have hInv : Measurable ((fun y : Fld G.A=>(d y)⁻¹)∘(Prod.snd : PlaneRay×Fld G.A→Fld G.A)) := hd.inv.comp measurable_snd
+    have he := withDensity_inv_same hInv hJrPos hJrTop
+    change (Jr.withDensity ((fun y=>(d y)⁻¹)∘Prod.snd)).withDensity (fun z=>(d z.2))=Jr
+    simpa only [Function.comp_apply,inv_inv] using he
+  refine ⟨S,⟨inferInstance,hSgeo,?_⟩,hSfield,hRayEq,hRecover⟩
   intro τ hτ hbound
   have hRayBound : ∀ᵐ e∂S.map Prod.fst,τ e≤e.exitTime V := by
     rw [Measure.map_map measurable_fst hIm]
@@ -152,5 +204,19 @@ theorem reverse_absolute_exit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} 
       rw [show K'=K.map (restrictDist G.A) from rfl,Kernel.map_apply _ (measurable_restrictDist G.A)]
       exact hSeam⟩
   exact reverse_exit_given_of_seam hR hBc hF (hH.comp hD) hGivenB' (G.planeGlue Lw) hd.inv hObsH hPath hT inferInstance hτ.1
+
+/-- Reverse an arbitrary proper compact-exit prescription to a genuine
+absolute unpinned intensity with the same stopped rays and exact plane
+field marginal. -/
+theorem reverse_absolute_exit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
+    {p : Seed} {U V O : Window} {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U)
+    (G : ExitSeamSetup U O (closure (points V)))
+    {J : Measure (ExitPair U)} (hJ : ExitPrescription p m V J) :
+    ∃ S : Measure (PlaneRay×PlaneField),AbsoluteExitLaw p V S ∧
+      S.map Prod.snd=(P.prod volume).map (model 1 h) ∧
+      Equivalent (S.map Prod.fst) (J.map Prod.fst) := by
+  obtain ⟨S,hS,hField,hRay,_⟩ := reverse_absolute_exit_retained hh hU hV G hJ
+  exact ⟨S,hS,hField,hRay⟩
 
 end IGBlueprint.Lib.N22_1
