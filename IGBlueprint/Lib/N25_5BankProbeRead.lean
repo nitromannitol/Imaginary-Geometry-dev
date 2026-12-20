@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_5BankProbe
-import InteractingSLE.GFF.PushforwardMeas
+import IGBlueprint.Lib.N4_6TestCode
 import IGBlueprint.DiskWindow
 
 /-! The normalized probe varies jointly measurably with its center and
@@ -10,7 +10,8 @@ set_option autoImplicit false
 noncomputable section
 
 open Set Filter Topology MeasureTheory Metric
-open IGBlueprint QuantumZipper LQGMetric InteractingSLE.GFF
+open IGBlueprint QuantumZipper LQGMetric
+open LQGMetric.GM
 open scoped Classical
 
 namespace IGBlueprint.Lib.N25_5BankProbeRead
@@ -80,19 +81,22 @@ theorem measurable_localProbe_read {V : Window} {Q : Set ℂ} {δ : ℂ → ℝ}
     (hQ : MeasurableSet Q) (hm : Measurable δ)
     (hδ : ∀ z ∈ Q, 0 < δ z) (hB : ∀ z ∈ Q, closedBall z (δ z) ⊆ points V) :
     Measurable fun p : ℂ × Fld V => p.2 (localProbe Q δ hδ hB p.1) := by
-  apply InteractingSLE.RandomTest.measurable_apply_of_forall_measurable measurable_snd
-  intro w
-  have h (z : ℂ) : localProbe Q δ hδ hB z w =
-      if z ∈ Q then ((δ z)^2*bumpMass)⁻¹*bumpFun z (δ z) w else 0 := by
-    unfold localProbe
-    split_ifs with hz
-    · exact congrFun (meanTest_fun z (hδ z hz) (hB z hz)) w
-    · rfl
-  simp_rw [h]
-  have hr : Measurable fun z : ℂ => bumpFun z (δ z) w :=
-    (LQGMetric.GM.contDiff_radProf 1).continuous.measurable.comp ((measurable_const.sub measurable_id).div (Complex.continuous_ofReal.measurable.comp hm))
-  have hM : Measurable (fun z : ℂ => if z ∈ Q then ((δ z)^2*bumpMass)⁻¹*bumpFun z (δ z) w else 0) :=
-    Measurable.ite hQ (((hm.pow_const 2).mul_const _).inv.mul hr) measurable_const
-  exact hM.comp measurable_fst
+  let T := localProbe Q δ hδ hB
+  have hEval (w : ℂ) : Measurable fun z => T z w := by
+    have h (z : ℂ) : T z w = if z ∈ Q then
+        ((δ z)^2*(∫ y, radProf 1 y))⁻¹*radProf 1 ((w-z)/(δ z:ℂ)) else 0 := by
+      unfold T localProbe
+      split_ifs with hz
+      · exact congrFun (meanTest_fun z (hδ z hz) (hB z hz)) w
+      · rfl
+    simp_rw [h]
+    exact Measurable.ite hQ (((hm.pow_const 2).mul_const _).inv.mul
+      ((contDiff_radProf 1).continuous.measurable.comp
+        ((measurable_const.sub measurable_id).div (Complex.continuous_ofReal.measurable.comp hm)))) measurable_const
+  obtain ⟨E,hEm,hE⟩ := N4_6TestCode.exists_test_pairing_version hEval
+  have he : (fun p : ℂ × Fld V => p.2 (T p.1)) = E := by
+    funext p
+    exact (hE p.1 p.2 (T p.1) (fun _ => rfl)).symm
+  exact he.symm ▸ hEm
 
 end IGBlueprint.Lib.N25_5BankProbeRead

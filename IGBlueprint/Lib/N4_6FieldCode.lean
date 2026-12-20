@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N4_6TestCode
+import IGBlueprint.Lib.N4_6FieldRandom
 import LQGMetric.Field.StandardBorelRange
 
 /-! Recover actual random local fields from countably many Borel candidate
