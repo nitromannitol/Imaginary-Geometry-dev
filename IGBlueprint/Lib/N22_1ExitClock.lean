@@ -51,7 +51,7 @@ theorem absolute_min_exit {e : PlaneRay} {V : Window} (he : e.stoppedAt V) (t : 
     e.absolute (min t (e.exitTime V))=e.absolute t := by
   have he' : e.absolute (e.exitTime V)=e := he.2.2
   rw [min_comm,←absolute_absolute,he']
-  
+
 /-- The two marked records (deterministic cut on a stopped ray, or cut
 at the minimum of capacity and the actual exit) generate the same
 completed history field. -/

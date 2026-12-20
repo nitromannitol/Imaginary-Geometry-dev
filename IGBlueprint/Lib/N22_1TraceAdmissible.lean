@@ -48,7 +48,7 @@ theorem trace_ambient_dual_finite {e : PlaneRay} {t : ℝ} (he : e.geometricTo t
   have hBfin : IntegrableOn (fun z=>g z^2) K := integrableOn_meshSquare (hg.pow 2) _ _ _
   apply lt_of_le_of_lt ?_ (ENNReal.ofReal_lt_top (r:=B*C))
   unfold dualNormSq
-  refine iSup₂_le fun f hf=>?_ 
+  refine iSup₂_le fun f hf=>?_
   have hE : 0<dirichletEnergyOn U f := hf.2
   have hI : ∫ z,f z∂testMeasPos φ=∫ z in K,g z*f z := by
     rw [integral_testMeasPos_K3 φ.continuous.measurable]

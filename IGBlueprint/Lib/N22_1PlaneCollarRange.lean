@@ -159,7 +159,7 @@ theorem plane_collar_split_of_range (hh : IsNormalizedWPGFF h P)
       exact (Submodule.mem_orthogonal_singleton_iff_inner_left).2 (hGen φ hφ)
     exact (Submodule.mem_orthogonal _ _).2 fun z hz=>(Submodule.mem_orthogonal_singleton_iff_inner_left).1 (hle hz)
   refine ⟨u,v,hsum,hUorth,?_⟩
-  rw [show cmIso hh.1 D v=w-cmIso hh.1 A u by rw [hsum,add_sub_cancel_left]] 
+  rw [show cmIso hh.1 D v=w-cmIso hh.1 A u by rw [hsum,add_sub_cancel_left]]
   exact Submodule.sub_mem _ hwX hUorth
 
 

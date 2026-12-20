@@ -173,7 +173,7 @@ theorem relative_gap_sqrt_inv_integrable {p : Seed} (hp : p.good) (hu : uu p≠0
     have hKey := hD.integral_mul_ito_eq_zero_smooth hF (bot_le : (0:ℝ≥0)≤T) (ξ:=fun _=>(1:ℝ)) stronglyMeasurable_const (by simp)
     have hKey' : ∫ x,F (X T x)-F (X 0 x)-(∫ u in (0:ℝ)..T,G u x)∂J=0 := by simpa [G] using hKey
     have hFi' : Integrable (fun x=>F (X T x)-F (X 0 x)) J := (hFi T).sub (hFi 0)
-    rw [integral_sub hFi' hGint,sub_eq_zero] at hKey' 
+    rw [integral_sub hFi' hGint,sub_eq_zero] at hKey'
     have hGup : (∫ x,(∫ u in (0:ℝ)..T,G u x)∂J)≤2 := by
       rw [← hKey']
       have h := integral_mono hFi' (integrable_const (2:ℝ)) (fun x=>by linarith [(hFlo (X T x)).2,(hFlo (X 0 x)).1])
@@ -235,7 +235,7 @@ theorem relative_gap_sqrt_inv_integrable {p : Seed} (hp : p.good) (hu : uu p≠0
       have h' := Real.continuous_sqrt.continuousAt.tendsto.comp hh
       rw [add_zero] at h'
       exact h'.congr (fun _=>rfl)
-    exact hs.inv₀ (Real.sqrt_pos.2 hpos).ne' 
+    exact hs.inv₀ (Real.sqrt_pos.2 hpos).ne'
   have hbound : (∫⁻ u,ENNReal.ofReal (f u)∂μ)≤ENNReal.ofReal D := by
     have he : ∀ᵐ u∂μ, liminf (fun n=>ENNReal.ofReal (r n u x)) atTop=ENNReal.ofReal (f u) := hlim.mono fun u hu=>hu.liminf_eq
     rw [← lintegral_congr_ae he]
