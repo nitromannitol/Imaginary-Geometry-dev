@@ -22,7 +22,7 @@ variable {Ω : Type} {mΩ : MeasurableSpace Ω} {F : Filtration ℝ≥0 mΩ} {P 
     {β : ℝ≥0 → Ω → ℝ} {T τ : Ω → ℝ≥0} {X : Ω → Stage}
 
 set_option maxHeartbeats 2100000 in
-theorem ambient_launch_local_mean_data {N : Nest} {A : Launch} (hN : N.valid) (hA : A.valid N)
+theorem ambient_launch_local_mean_full_data {N : Nest} {A : Launch} (hN : N.valid) (hA : A.valid N)
     {x L R : ℝ} (hx : x∈Ioo N.inner.r N.middle.r)
     (hL : N.middle.l≤L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x)
     (hl : A.wall L<0) (hr : 0<A.wall R)
@@ -78,8 +78,22 @@ theorem ambient_launch_local_mean_data {N : Nest} {A : Launch} (hN : N.valid) (h
       (∀ ω, (Y ω).generated ∧ (Y ω).toDrive.frozen u ∧ (Y ω).W 0=0 ∧ 0<(Y ω).life) ∧
       IsStoppingTime F' (stopE S) ∧
       (∀ ω, 0<S ω ∧ (S ω:ℝ≥0∞)≤(Y ω).life ∧ (S ω:ℝ)≤B₀) ∧
+      (∀ ω, (S ω:ℝ)=(p ω).s ((p ω).C (τ ω)) ∧
+        ∀ t≤S ω, (Y ω).W t=(p ω).U t-d₀ ∧
+          (∀ i : Fin u.left.length, (Y ω).toDrive.left u i t=
+            chartImageForces (τ ω) ((p ω).s ∘ (p ω).C)
+              (fun z => canonicalChart (A.wall x) K (X ω).W z.toNNReal)
+              (fun z => retainedRecordForces A.word.xL A.word.xR (Fin.castLEEmb eL) (Fin.castLEEmb eR) (X ω).W z.toNNReal)
+              t (.inl (Fin.cast (prefixWord_left_length (w:=A.word) (hL:=eL) (hR:=eR) (g:=initialRealChart (A.wall x) φ)) i))-d₀) ∧
+          (∀ i : Fin u.right.length, (Y ω).toDrive.right u i t=
+            chartImageForces (τ ω) ((p ω).s ∘ (p ω).C)
+              (fun z => canonicalChart (A.wall x) K (X ω).W z.toNNReal)
+              (fun z => retainedRecordForces A.word.xL A.word.xR (Fin.castLEEmb eL) (Fin.castLEEmb eR) (X ω).W z.toNNReal)
+              t (.inr (Fin.cast (prefixWord_right_length (w:=A.word) (hL:=eL) (hR:=eR) (g:=initialRealChart (A.wall x) φ)) i))-d₀)) ∧
       (∀ ω t, |B (min t (S ω)) ω|≤B₀) ∧ MemLp Jref 2 Q ∧
       TendstoInMeasure Q (predSum (stoppedProcess B (stopE S)) (ambientTestedPoisson (drvW Y) S ξ')) atTop Jref ∧
+      (∀ᵐ ω ∂Q, Integrable (fun z => ambientPointTarget q A.word u (drvW X) (drvW Y) (drvL A.word X) (drvR A.word X)
+          (drvL u Y) (drvR u Y) τ S J ψ a₀ (ω,z)*ξ z)) ∧
       (M₀=ᵐ[Q] fun ω => against (u.mean q) ξ'-chi q*against a₀ ξ-Jref ω-
         against (fun z => ambientPointTarget q A.word u (drvW X) (drvW Y) (drvL A.word X) (drvR A.word X)
           (drvL u Y) (drvR u Y) τ S J ψ a₀ (ω,z)) ξ) ∧
@@ -224,7 +238,7 @@ theorem ambient_launch_local_mean_data {N : Nest} {A : Launch} (hN : N.valid) (h
     apply NNReal.coe_le_coe.1
     rw [←hSread ω,hSreal]
     exact hNI ω
-  obtain ⟨Jref,hJref,hRef,hEq⟩ := ambient_local_tested_mean hQ.ac hF hS' hSm hs hInv₁ hInv₂ hs0 hsc hac hsm
+  obtain ⟨Jref,hJref,hRef,hInt,hEq⟩ := ambient_local_tested_mean_data hQ.ac hF hS' hSm hs hInv₁ hInv₂ hs0 hsc hac hsm
     (fun u => ⟨U+u,fun ω => hSb u ω⟩) hNτ hSN hSU hτ hM hMc hG hGread.continuous hGB
     hDread.adapted.adapted hDread.continuous hcross hIe hsi
     (add_nonneg hBpos.le (sq_nonneg B₀)) hBpos.le (inv_pos.2 hBpos) hBpos.le
@@ -236,6 +250,10 @@ theorem ambient_launch_local_mean_data {N : Nest} {A : Launch} (hN : N.valid) (h
   have hRef' : TendstoInMeasure Q (predSum (stoppedProcess B (stopE S)) (ambientTestedPoisson (drvW Y') S ξ')) atTop Jref := by
     rw [hSE]
     exact hRef
+  have hInt' : ∀ᵐ ω ∂Q, Integrable (fun z => ambientPointTarget q A.word u (drvW X) (drvW Y') (drvL A.word X) (drvR A.word X)
+          (drvL u Y') (drvR u Y') τ S J ψ a₀ (ω,z)*ξ z) := by
+    rw [hSE]
+    exact hInt
   have hEq' : M₀=ᵐ[Q] fun ω => against (u.mean q) ξ'-chi q*against a₀ ξ-Jref ω-
         against (fun z => ambientPointTarget q A.word u (drvW X) (drvW Y') (drvL A.word X) (drvR A.word X)
           (drvL u Y') (drvR u Y') τ S J ψ a₀ (ω,z)) ξ := by
@@ -257,24 +275,103 @@ theorem ambient_launch_local_mean_data {N : Nest} {A : Launch} (hN : N.valid) (h
     rw [←hv,←hGB ω (aS v ω) hle]
     exact hGK ω _
   refine ⟨Q,hQ,F',Y',B,S,Jref,inferInstance,hFusual,hY'm,hY'law,⟨hQ.isProb,hY'E⟩,hBc,hY'good,
-    hSstop',fun ω => ⟨hSpos ω,hSle ω,(hSreal ω).trans_le (hIB ω)⟩,hBK,hJref,hRef',hEq',?_⟩
-  filter_upwards [hYa,hYr,hY'e] with ω hy hr he hsuccess
-  obtain ⟨zg,hzg,hzW,hz0,hzp,hzf,hzfr,hzpath,hztrace,hzlife,hzWcon,hzfull⟩ := hr
-  have hrecord := (hzfull hsuccess).2
-  have htrace' (t : ℝ≥0) (ht : t∈Icc 0 (T ω)) :
-      (Y ω).η (s t ω)=targetInitialChart (A.wall x) φ ((X ω).η t) := by
-    have ht' : t≤τ ω := hsuccess.symm ▸ ht.2
-    have he' : s t ω=((p ω).s ((p ω).C t)).toNNReal := by rw [←hclock ω t ht',Real.toNNReal_coe]
-    rw [he']
-    exact hy.2.2.2.2.2.2.1 t ht'
-  have hcap : ((s (T ω) ω):ℝ≥0∞)≤(Y ω).life := by rw [←hsuccess,←hSread]; exact hy.2.2.2.2.1
-  have hkill (h : (T ω:ℝ≥0∞)=(X ω).life) : (Y ω).life=s (T ω) ω := by
-    rw [←hsuccess,←hSread]
-    exact hy.2.2.2.2.2.2.2 hsuccess h
-  obtain ⟨_,hBbefore,hBterm,hBsupport⟩ := ambient_reference_successful_cap hN hA hx hL hLi hRi hRx hK hφ
-    (hX ω).1 (hWc ω) hy.1 (hYc ω).1 (hT ω) (hTl ω) (hbefore ω) (hterminal ω)
-    (hsc ω).continuousOn ((hs ω).strictMonoOn _) (hs0 ω) hcap htrace' hkill
-  rw [he,hSread ω,hsuccess]
-  exact ⟨hrecord,hBbefore,hBterm,hBsupport⟩
+    hSstop',fun ω => ⟨hSpos ω,hSle ω,(hSreal ω).trans_le (hIB ω)⟩,?_,hBK,hJref,hRef',hInt',hEq',?_⟩
+  · intro ω
+    refine ⟨by rw [hSread ω]; exact hclock ω (τ ω) le_rfl,fun t ht => ?_⟩
+    rw [hcent ω]
+    exact (hY'g ω).2.2.2.2 t ht
+  · filter_upwards [hYa,hYr,hY'e] with ω hy hr he hsuccess
+    obtain ⟨zg,hzg,hzW,hz0,hzp,hzf,hzfr,hzpath,hztrace,hzlife,hzWcon,hzfull⟩ := hr
+    have hrecord := (hzfull hsuccess).2
+    have htrace' (t : ℝ≥0) (ht : t∈Icc 0 (T ω)) :
+        (Y ω).η (s t ω)=targetInitialChart (A.wall x) φ ((X ω).η t) := by
+      have ht' : t≤τ ω := hsuccess.symm ▸ ht.2
+      have he' : s t ω=((p ω).s ((p ω).C t)).toNNReal := by rw [←hclock ω t ht',Real.toNNReal_coe]
+      rw [he']
+      exact hy.2.2.2.2.2.2.1 t ht'
+    have hcap : ((s (T ω) ω):ℝ≥0∞)≤(Y ω).life := by rw [←hsuccess,←hSread]; exact hy.2.2.2.2.1
+    have hkill (h : (T ω:ℝ≥0∞)=(X ω).life) : (Y ω).life=s (T ω) ω := by
+      rw [←hsuccess,←hSread]
+      exact hy.2.2.2.2.2.2.2 hsuccess h
+    obtain ⟨_,hBbefore,hBterm,hBsupport⟩ := ambient_reference_successful_cap hN hA hx hL hLi hRi hRx hK hφ
+      (hX ω).1 (hWc ω) hy.1 (hYc ω).1 (hT ω) (hTl ω) (hbefore ω) (hterminal ω)
+      (hsc ω).continuousOn ((hs ω).strictMonoOn _) (hs0 ω) hcap htrace' hkill
+    rw [he,hSread ω,hsuccess]
+    exact ⟨hrecord,hBbefore,hBterm,hBsupport⟩
+
+set_option maxHeartbeats 2100000 in
+theorem ambient_launch_local_mean_data {N : Nest} {A : Launch} (hN : N.valid) (hA : A.valid N)
+    {x L R : ℝ} (hx : x∈Ioo N.inner.r N.middle.r)
+    (hL : N.middle.l≤L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x)
+    (hl : A.wall L<0) (hr : 0<A.wall R)
+    (hK : IsHPHull (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)))
+    {q : ℝ} (hq : 0<q)
+    {nL nR : ℕ} (eL : nL≤A.word.left.length) (eR : nR≤A.word.right.length)
+    (hXL : ∀ i : Fin nL, A.word.xL (Fin.castLE eL i)∈Icc (A.wall L) 0)
+    (hXR : ∀ i : Fin nR, A.word.xR (Fin.castLE eR i)∈Icc 0 (A.wall R))
+    (hLo : ∀ i, i∉range (Fin.castLEEmb eL) → A.word.xL i≤A.wall L)
+    (hRo : ∀ i, i∉range (Fin.castLEEmb eR) → A.wall R≤A.word.xR i)
+    (hWord : (prefixWord A.word eL eR (initialRealChart (A.wall x)
+      (mapOut (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside))))).ready)
+    (hF : usualAugmentation F P=F) (hXm : Measurable X)
+    (hX : ∀ ω, (X ω).generated ∧ (X ω).toDrive.frozen A.word ∧ (X ω).W 0=0 ∧ 0<(X ω).life)
+    (hE : IsIntegratedSLEEvolution q A.word.xL A.word.xR A.word.ρL A.word.ρR P F
+      (drvW X) (drvL A.word X) (drvR A.word X) β (drvζ X))
+    (hpath : ∀ ω, IsIntegratedSLEPath q A.word.xL A.word.xR A.word.ρL A.word.ρR (X ω).W
+      (fun i => (X ω).toDrive.left A.word i) (fun j => (X ω).toDrive.right A.word j) (β · ω) (X ω).life)
+    (hT : ∀ ω, 0<T ω) (hTl : ∀ ω, (T ω:ℝ≥0∞)≤(X ω).life)
+    (hbefore : ∀ ω t, t<T ω → pt ((X ω).η t)∉A.embed '' N.inner.edge.trace)
+    (hterminal : ∀ ω, (T ω:ℝ≥0∞)=(X ω).life ∨ pt ((X ω).η (T ω))∈A.embed '' N.inner.edge.trace)
+    (hβc : ∀ ω, Continuous (β · ω))
+    (hτ : IsStoppingTime F (fun ω => (τ ω:WithTop ℝ≥0)))
+    (hτpos : ∀ ω, 0<τ ω) (hτT : ∀ ω, τ ω≤T ω)
+    (p : ∀ ω, ProtectedChartGeometry (fun t : ℝ => (X ω).W t.toNNReal) (τ ω)
+      (A.wall x) (A.wall L) (A.wall R)
+      (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside))
+      (mapOut (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside))))
+    {B₀ : ℝ} (hB₀ : 1≤B₀) (hτB : ∀ ω, (τ ω:ℝ)≤B₀)
+    (hbound : ∀ ω t, t≤τ ω →
+      recordControlEnvelope q (A.wall x) (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside))
+        A.word.xL A.word.ρL A.word.xR A.word.ρR (Fin.castLEEmb eL) (Fin.castLEEmb eR)
+        (X ω).W (τ ω) t≤B₀)
+    {a₀ : ℂ → ℝ} (ξ ξ' : HTest) {M₀ : Ω → ℝ}
+    (hOld : TendstoInMeasure P (predSum (stoppedProcess β (stopE τ)) (ambientTestedPoisson (drvW X) τ ξ))
+      atTop (fun ω => against (A.word.mean q) ξ-M₀ ω)) :
+    let K := H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)
+    let φ := mapOut K
+    let u := prefixWord A.word eL eR (initialRealChart (A.wall x) φ)
+    let J := H∩(Sec7.targetChange (A.wall x)) ⁻¹' Kᶜ
+    let d₀ := recordImageValue (A.wall x) K (fun _ => 0) 0
+    let ψ := fun z => φ (Sec7.targetChange (A.wall x) z)-(d₀:ℂ)
+    MeasurableSet J → ContinuousOn ψ J → MapsTo ψ J H → ContinuousOn a₀ J →
+    (∀ z∈J, ArgOf (a₀ z) (deriv (φ ∘ Sec7.targetChange (A.wall x)) z)) →
+    Tendsto a₀ (𝓝[H] (A.wall L:ℂ)) (𝓝 0) → tsupport ξ⊆J →
+    (∀ f, against f ξ'=against (f ∘ ψ) ξ) →
+    ∃ Q : Measure Ω, MathFin.IsEquivProbMeasure P Q ∧
+      ∃ (F' : Filtration ℝ≥0 mΩ) (Y : Ω → Stage) (B : ℝ≥0 → Ω → ℝ)
+        (S : Ω → ℝ≥0) (Jref : Ω → ℝ),
+      F'.IsRightContinuous ∧ usualAugmentation F' Q=F' ∧ Measurable Y ∧
+      HasLawOn Q (Stage.path ∘ Y) (chordal q u) ∧ Evolves q u Q F' (Stage.toDrive ∘ Y) B ∧
+      (∀ ω, Continuous (B · ω)) ∧
+      (∀ ω, (Y ω).generated ∧ (Y ω).toDrive.frozen u ∧ (Y ω).W 0=0 ∧ 0<(Y ω).life) ∧
+      IsStoppingTime F' (stopE S) ∧
+      (∀ ω, 0<S ω ∧ (S ω:ℝ≥0∞)≤(Y ω).life ∧ (S ω:ℝ)≤B₀) ∧
+      (∀ ω t, |B (min t (S ω)) ω|≤B₀) ∧ MemLp Jref 2 Q ∧
+      TendstoInMeasure Q (predSum (stoppedProcess B (stopE S)) (ambientTestedPoisson (drvW Y) S ξ')) atTop Jref ∧
+      (M₀=ᵐ[Q] fun ω => against (u.mean q) ξ'-chi q*against a₀ ξ-Jref ω-
+        against (fun z => ambientPointTarget q A.word u (drvW X) (drvW Y) (drvL A.word X) (drvR A.word X)
+          (drvL u Y) (drvR u Y) τ S J ψ a₀ (ω,z)) ξ) ∧
+      (∀ᵐ ω ∂Q, τ ω=T ω →
+        let G := targetPhysicalChart A x φ
+        referenceRecord N G (Y ω).path=A.segment N (X ω).path ∧
+        (∀ t<S ω, pt ((Y ω).η t)∉G '' N.inner.edge.trace) ∧
+        ((S ω:ℝ≥0∞)=(Y ω).life ∨ pt ((Y ω).η (S ω))∈G '' N.inner.edge.trace) ∧
+        ((Y ω).path.through (G '' N.inner.edge.trace)).trace⊆G '' closure (onSphere N.inner.inside)) := by
+  intro K φ u J d₀ ψ hJm hψc hψH ha₀c ha₀ ha₀lim hξ hpush
+  obtain ⟨Q,hQ,F',Y,B,S,Jref,hRc,hFu,hYm,hYlaw,hYE,hBc,hYg,hS,hSle,_,hBK,hJref,hRef,_,hEq,hSuc⟩ :=
+    ambient_launch_local_mean_full_data hN hA hx hL hLi hRi hRx hl hr hK hq eL eR hXL hXR hLo hRo hWord hF hXm hX
+      hE hpath hT hTl hbefore hterminal hβc hτ hτpos hτT p hB₀ hτB hbound ξ ξ' hOld
+      hJm hψc hψH ha₀c ha₀ ha₀lim hξ hpush
+  exact ⟨Q,hQ,F',Y,B,S,Jref,hRc,hFu,hYm,hYlaw,hYE,hBc,hYg,hS,hSle,hBK,hJref,hRef,hEq,hSuc⟩
 
 end IGBlueprint.Lib.N4_1

@@ -1,4 +1,6 @@
 import IGBlueprint.Lib.N4_1AmbientOneLaunchPoints
+import IGBlueprint.Lib.N4_1AmbientDomainWeightData
+import IGBlueprint.Lib.N4_1AmbientTestedTargetIntegrability
 import IGBlueprint.Lib.N4_1AmbientOneLaunchMean
 import IGBlueprint.Lib.N4_1AmbientInitialPairing
 import IGBlueprint.Lib.N4_1AmbientFrozenAdapted
@@ -26,7 +28,7 @@ variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P Q : Measure Ω}
     {a₁ l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
 
 set_option maxHeartbeats 2000000 in
-theorem ambient_local_tested_mean
+theorem ambient_local_tested_mean_data
     (hQP : Q ≪ P) (hF : usualAugmentation F P=F)
     (ha : ∀ u, IsStoppingTime F (fun ω => (a u ω:WithTop ℝ≥0)))
     (ham : ∀ ω, Monotone (a · ω)) (hs : ∀ ω, StrictMono (s · ω))
@@ -83,6 +85,7 @@ theorem ambient_local_tested_mean
     ∃ Jref : Ω → ℝ, MemLp Jref 2 Q ∧
       TendstoInMeasure Q (predSum (stoppedProcess B (stopE (fun ω => s (σ ω) ω)))
         (ambientTestedPoisson (drvW Y) (fun ω => s (σ ω) ω) ξ')) atTop Jref ∧
+      (∀ᵐ ω ∂Q, Integrable (fun z => d (ω,z)*ξ z)) ∧
       M₀=ᵐ[Q] fun ω => against (v.mean q) ξ'-chi q*against a₀ ξ-Jref ω-against (fun z => d (ω,z)) ξ := by
   intro J ψ d hJm hψc hψH ha₀c hξ hpush hLost
   let F' := samplingFiltration ha ham
@@ -145,13 +148,32 @@ theorem ambient_local_tested_mean
       (fun i t => (N4_1Stage.measurable_V_at .right i.val t).comp hYm) (fun i ω => (hY ω).2.1.2.1 .right i)
       hσm hSm hJm hψ₀ ha₁₀
   have hVm := ambient_point_drift_measurable hW hWc hCm hCc hσ hσm
-  obtain ⟨μ,b,hμ,hbm,⟨Lφ,hLφ,hbL⟩,hμH,hheight,hbJ,hb0,hread⟩ := exists_ambient_domain_weight ξ hξ
+  obtain ⟨μ,b,hμ,hbm,⟨Lφ,hLφ,hbL⟩,hμH,hheight,hbJ,hb0,hread,htransfer⟩ := exists_ambient_domain_weight_data ξ hξ
   letI := hμ
   obtain ⟨hmm,hm⟩ := ambient_initial_point_data (q:=q) (Q:=μ) w v hJm inter_subset_left hψc hψH ha₀c ξ hξ hbm hLφ hbL hb0
   have hpoint := ambient_one_launch_point_family hQP hF ha ham hs hInv hInv' hs0 hsc hac hsm hSb
     hT hSN hU hσ hM hMc hG hGc hGB hDm hDc hcross hIe hsi hKₘ hL hε hKc hMK hDK hDpos
     hMβ hCm hCc hCK hE hE' hF' hq hβc hBc hW hV hWc hVc hFc p hφ d₀ hclock hYp
     hτ hη hτm hηm hτζ hηζ hτle hηle hτlim hηlim (a₀:=a₀) (μ:=μ) hgm hgs' hLost
+  let drift (p : Ω × ℂ) := J.indicator (fun z => ambientPointDrift (drvW X) C σ (p.1,z)) p.2
+  have hdriftm : Measurable drift := hVm.indicator (hJm.preimage measurable_snd)
+  have hVi (ω : Ω) : Integrable (fun z => drift (ω,z)*b z) μ := by
+    have hM := hdriftm.comp (measurable_const.prodMk measurable_id : Measurable (fun z : ℂ => (ω,z)))
+    refine (hheight.const_mul (Kc*Lφ)).mono' (hM.mul hbm).aestronglyMeasurable ?_
+    filter_upwards [hμH] with z hz
+    rw [Real.norm_eq_abs,abs_mul]
+    by_cases hzJ : z∈J
+    · rw [show drift (ω,z)=ambientPointDrift (drvW X) C σ (ω,z) from indicator_of_mem hzJ _]
+      have h := mul_le_mul (ambient_point_drift_bound (W:=drvW X) (σ:=σ) ω (hWc ω) hKc (hCc ω) (hCK ω) hz)
+        (hbL z) (abs_nonneg _) (mul_nonneg hKc (show 0≤z.im from (show 0<z.im from hz).le))
+      exact h.trans_eq (by ring)
+    · rw [show drift (ω,z)=0 from indicator_of_notMem hzJ _,abs_zero,zero_mul]
+      exact mul_nonneg (mul_nonneg hKc hLφ) (show 0≤z.im from (show 0<z.im from hz).le)
+  have hDint := ambient_tested_target_integrable
+    (g:=g) (ambient_continuous_brownian_sqMart hM hMc hσ) hσm hgm hgs'
+    (fun p u hu => ambient_discrepancy_cut hT hs p.1 p.2 u hu) hbound hLφ hbm hbL hm hmm hdriftm hdm
+    (ae_of_all _ hVi) hpoint
+  have hInt : ∀ᵐ ω ∂Q, Integrable (fun z => d (ω,z)*ξ z) := hDint.mono fun ω h => htransfer _ h
   have hp := ambient_tested_poisson_data hW hWc (fun ω => (hX ω).2.2.1)
     (fun ω => (hX ω).1.1) hσ hXl ξ
   have hb := ambient_tested_poisson_data hV hVc (fun ω => (hY ω).2.2.1)
@@ -175,9 +197,75 @@ theorem ambient_local_tested_mean
     hσm hWc hJm hgm hgs'
     hbound hμH hheight hbm hLφ hbL hbJ hread hCK hm hmm hdm hVm
     hpoint'
-  refine ⟨Jref,hJref,hRef,?_⟩
+  refine ⟨Jref,hJref,hRef,hInt,?_⟩
   filter_upwards [hEq] with ω he
   rw [hm₀] at he
   linarith
+
+set_option maxHeartbeats 2000000 in
+theorem ambient_local_tested_mean
+    (hQP : Q ≪ P) (hF : usualAugmentation F P=F)
+    (ha : ∀ u, IsStoppingTime F (fun ω => (a u ω:WithTop ℝ≥0)))
+    (ham : ∀ ω, Monotone (a · ω)) (hs : ∀ ω, StrictMono (s · ω))
+    (hInv : ∀ u ω, s (a u ω) ω=u) (hInv' : ∀ t ω, a (s t ω) ω=t)
+    (hs0 : ∀ ω, s 0 ω=0) (hsc : ∀ ω, Continuous (s · ω)) (hac : ∀ ω, Continuous (a · ω))
+    (hsm : ∀ t, Measurable[F t] (s t)) (hSb : ∀ u, ∃ R, ∀ ω, a u ω≤R)
+    {T U N : ℝ≥0} (hT : ∀ ω, σ ω≤T) (hSN : ∀ ω, T≤a N ω) (hU : ∀ ω, s (σ ω) ω≤U)
+    (hσ : IsStoppingTime F (stopE σ))
+    (hM : IsFilteredBrownianReal F M Q) (hMc : ∀ ω, Continuous (M · ω))
+    (hG : Martingale G F Q) (hGc : ∀ ω, Continuous (G · ω))
+    (hGB : ∀ ω t, t≤σ ω → G t ω=B (s t ω) ω)
+    (hDm : ∀ t, Measurable[F t] (D t)) (hDc : ∀ ω, Continuous (D · ω))
+    (hcross : Martingale (fun t ω => G t ω*M (min t (σ ω)) ω-
+      ∫ u in (0:ℝ)..((min t (σ ω):ℝ≥0):ℝ),D u.toNNReal ω) F Q)
+    (hIe : ∀ ω t, t≤σ ω → I t ω=∫ u in (0:ℝ)..t,D u.toNNReal ω^2)
+    (hsi : ∀ ω t, t≤σ ω → (s t ω:ℝ)=I t ω)
+    {Kₘ L ε Kc : ℝ} (hKₘ : 0≤Kₘ) (hL : 0≤L) (hε : 0<ε) (hKc : 0≤Kc)
+    (hMK : ∀ ω t, |M (min t (σ ω)) ω|≤Kₘ) (hDK : ∀ ω t, |D t ω|≤L)
+    (hDpos : ∀ ω t, t≤σ ω → ε≤D t ω)
+    (hMβ : ∀ ω t, t≤σ ω → M t ω=β t ω+∫ u in (0:ℝ)..t,C u.toNNReal ω)
+    (hCm : ∀ t, Measurable (C t)) (hCc : ∀ ω, Continuous (C · ω)) (hCK : ∀ ω t, |C t ω|≤Kc)
+    (hE : IsIntegratedSLEEvolution q w.xL w.xR w.ρL w.ρR P F (drvW X) (drvL w X) (drvR w X) β (drvζ X))
+    (hE' : IsIntegratedSLEEvolution q v.xL v.xR v.ρL v.ρR Q (samplingFiltration ha ham) (drvW Y) (drvL v Y) (drvR v Y) B (drvζ Y))
+    (hF' : usualAugmentation (samplingFiltration ha ham) Q=samplingFiltration ha ham)
+
+    (hq : 0<q) (hw : w.ready) (hv : v.ready)
+    (hβc : ∀ ω, Continuous (β · ω)) (hBc : ∀ ω, Continuous (B · ω))
+    (hXm : Measurable X) (hYm : Measurable Y)
+    (hX : ∀ ω, (X ω).generated ∧ (X ω).toDrive.frozen w ∧ (X ω).W 0=0 ∧ 0<(X ω).life)
+    (hY : ∀ ω, (Y ω).generated ∧ (Y ω).toDrive.frozen v ∧ (Y ω).W 0=0 ∧ 0<(Y ω).life)
+    (hXl : ∀ ω, (σ ω:ℝ≥0∞)≤(X ω).life)
+    (hYl : ∀ ω, (s (σ ω) ω:ℝ≥0∞)≤(Y ω).life)
+    (p : ∀ ω, ProtectedChartGeometry (Ito.rpath (X ω).W) (σ ω) a₁ l r K φ)
+    (hl : l<0) (hr : 0<r) (hra : r<a₁) (hK : IsHPHull K) (hφ : IsMapOut K φ) (d₀ : ℝ)
+    (hclock : ∀ ω t, t≤σ ω → (s t ω:ℝ)=(p ω).s ((p ω).C t))
+    (hYp : ∀ ω u, u ≤ s (σ ω) ω → (Y ω).W u=(p ω).U u-d₀)
+    (hD : ∀ ω t, t≤σ ω → D t ω=(deriv (canonicalChart a₁ K (X ω).W t) ((X ω).W t)).re)
+    {a₀ : ℂ → ℝ} (ξ ξ' : HTest) {M₀ : Ω → ℝ}
+    (hOld : TendstoInMeasure P (predSum (stoppedProcess β (stopE σ)) (ambientTestedPoisson (drvW X) σ ξ))
+      atTop (fun ω => against (w.mean q) ξ-M₀ ω)) :
+    let J := H∩(Sec7.targetChange a₁) ⁻¹' Kᶜ
+    let ψ := fun z => φ (Sec7.targetChange a₁ z)-(d₀:ℂ)
+    let d := ambientPointTarget q w v (drvW X) (drvW Y) (drvL w X) (drvR w X) (drvL v Y) (drvR v Y)
+      σ (fun ω => s (σ ω) ω) J ψ a₀
+    MeasurableSet J → ContinuousOn ψ J → MapsTo ψ J H → ContinuousOn a₀ J → tsupport ξ⊆J →
+    (∀ f, against f ξ'=against (f ∘ ψ) ξ) →
+    (∀ z∈J, ∀ᵐ ω ∂Q, z∈fwdHull (rpath (X ω).W) (σ ω) →
+      Tendsto (fun t =>
+        ((X ω).reword w t.toNNReal).mean q (fwdMap (rpath (X ω).W) t z)-
+          chi q*(logDerivFwd (rpath (X ω).W) t z).im-
+        (((Y ω).reword v (s t.toNNReal ω)).mean q (fwdMap (rpath (Y ω).W) (s t.toNNReal ω) (ψ z))-
+          chi q*((logDerivFwd (rpath (Y ω).W) (s t.toNNReal ω) (ψ z)).im+a₀ z)))
+        (𝓝[<] (swallowTime (rpath (X ω).W) z).toReal) (𝓝 0)) →
+    ∃ Jref : Ω → ℝ, MemLp Jref 2 Q ∧
+      TendstoInMeasure Q (predSum (stoppedProcess B (stopE (fun ω => s (σ ω) ω)))
+        (ambientTestedPoisson (drvW Y) (fun ω => s (σ ω) ω) ξ')) atTop Jref ∧
+      M₀=ᵐ[Q] fun ω => against (v.mean q) ξ'-chi q*against a₀ ξ-Jref ω-against (fun z => d (ω,z)) ξ := by
+  intro J ψ d hJm hψc hψH ha₀c hξ hpush hLost
+  obtain ⟨Jref,hJref,hRef,_,hEq⟩ := ambient_local_tested_mean_data hQP hF ha ham hs hInv hInv' hs0 hsc hac hsm hSb
+    hT hSN hU hσ hM hMc hG hGc hGB hDm hDc hcross hIe hsi hKₘ hL hε hKc hMK hDK hDpos
+    hMβ hCm hCc hCK hE hE' hF' hq hw hv hβc hBc hXm hYm hX hY hXl hYl p hl hr hra hK hφ d₀
+    hclock hYp hD ξ ξ' hOld hJm hψc hψH ha₀c hξ hpush hLost
+  exact ⟨Jref,hJref,hRef,hEq⟩
 
 end IGBlueprint.Lib.N4_1
