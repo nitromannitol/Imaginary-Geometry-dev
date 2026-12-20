@@ -17,12 +17,17 @@ open InteractingSLE.Sec2.Assembly (PCode)
 
 /-- Select the Borel disk kernel with the usual-augmented stopped
 identities needed when disintegrating a plane record stop. -/
-theorem exists_diskKernels_rational (q b C : ℝ) (hq : 0<q) :
+theorem exists_diskKernels_rational_common (q b C : ℝ) (hq : 0<q) :
     ∃ L : CircleWord→Measure DiskPair,DiskKernels q b C L ∧
     ∀ a : CircleWord,a.ordered→¬a.killed→
       ∃ M : Radial×ℝ≥0→DiskField,Measurable M ∧
       (∀ᵐ r∂radial q (b/Real.sqrt q) a,r.sealedMeans a q b C (fun t=>M (r,t)) ∧
         ∀ φ : DiskTest,ContinuousOn (fun t=>M (r,t) φ) {t : ℝ≥0 | (t:ℝ≥0∞)<r.life}) ∧
+      (∀ τ : Radial→ℝ≥0,RecordStop (radial q (b/Real.sqrt q) a) Radial.past τ→
+        let ν := (L a).restrict {p | (τ p.1:ℝ≥0∞)<p.1.life}
+        GreenGiven ν (readSigma ν (fun p : DiskPair=>p.1.record a (τ p.1))) Prod.snd (fun p=>M (p.1,τ p.1)) (fun p=>p.1.residual (τ p.1)) ∧
+        FieldMartAt ν (fun t p=>p.1.innovation a q b t) (fun p=>(τ p.1:ℝ≥0∞)) (fun p=>p.1.poisson) (a.harmonic q C) (fun p=>p.1.residual (τ p.1)) (fun p=>M (p.1,τ p.1)) ∧
+        Given ν (fun p : DiskPair=>p.1.record a (τ p.1)) (fun p=>(p.1.rest (τ p.1),p.1.rechart (a.strength q) (chi q) b (τ p.1) p.2)) (fun z=>L z.2.2)) ∧
       ∀ τ : Radial→ℝ≥0,RationalRecordStop (radial q (b/Real.sqrt q) a) τ→
         let ν := (L a).restrict {p | (τ p.1:ℝ≥0∞)<p.1.life}
         GreenGiven ν (readSigma ν (fun p : DiskPair=>p.1.record a (τ p.1))) Prod.snd (fun p=>M (p.1,τ p.1)) (fun p=>p.1.residual (τ p.1)) ∧
@@ -95,6 +100,21 @@ theorem exists_diskKernels_rational (q b C : ℝ) (hq : 0<q) :
     exact ⟨fun r t=>M (r,t),hS.mono fun _ h=>h.1,hO⟩
   · intro a ha hk
     obtain ⟨M,hM,hS,hO,hR⟩ := hLive a ha hk
-    exact ⟨M,hM,hS,hR⟩
+    exact ⟨M,hM,hS,hO,hR⟩
+
+theorem exists_diskKernels_rational (q b C : ℝ) (hq : 0<q) :
+    ∃ L : CircleWord→Measure DiskPair,DiskKernels q b C L ∧
+    ∀ a : CircleWord,a.ordered→¬a.killed→
+      ∃ M : Radial×ℝ≥0→DiskField,Measurable M ∧
+      (∀ᵐ r∂radial q (b/Real.sqrt q) a,r.sealedMeans a q b C (fun t=>M (r,t)) ∧
+        ∀ φ : DiskTest,ContinuousOn (fun t=>M (r,t) φ) {t : ℝ≥0 | (t:ℝ≥0∞)<r.life}) ∧
+      ∀ τ : Radial→ℝ≥0,RationalRecordStop (radial q (b/Real.sqrt q) a) τ→
+        let ν := (L a).restrict {p | (τ p.1:ℝ≥0∞)<p.1.life}
+        GreenGiven ν (readSigma ν (fun p : DiskPair=>p.1.record a (τ p.1))) Prod.snd (fun p=>M (p.1,τ p.1)) (fun p=>p.1.residual (τ p.1)) ∧
+        Given ν (fun p : DiskPair=>p.1.record a (τ p.1)) (fun p=>(p.1.rest (τ p.1),p.1.rechart (a.strength q) (chi q) b (τ p.1) p.2)) (fun z=>L z.2.2) := by
+  obtain ⟨L,hL,hR⟩ := exists_diskKernels_rational_common q b C hq
+  refine ⟨L,hL,fun a ha hk=>?_⟩
+  obtain ⟨M,hMm,hSeal,_,hStop⟩ := hR a ha hk
+  exact ⟨M,hMm,hSeal,hStop⟩
 
 end IGBlueprint.Lib.N21_2

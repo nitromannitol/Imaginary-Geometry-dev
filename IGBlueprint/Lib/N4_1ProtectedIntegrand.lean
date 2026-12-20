@@ -13,7 +13,9 @@ variable {Ω : Type} [mΩ : MeasurableSpace Ω] {q : ℝ} {w : Word} {P : Measur
   {F : Filtration ℝ≥0 mΩ} {X : Ω → Stage} {B : ℝ≥0 → Ω → ℝ} {h : Ω → HField}
   {ψ : HTest} {σ : Ω → ℝ≥0} {G : Set Ω} {δ R N : ℝ}
 
-theorem protected_theta_measurable_clamp (hp : IsProt P F q w X B ψ σ G δ R N)
+theorem protected_theta_measurable_clamp_of_stop
+    (hstop : IsStoppingTime (filt F P) (fun ω => (σ ω : WithTop ℝ≥0)))
+    (hGm : MeasurableSet[filt F P 0] G)
     (hC : SignedCoupling q w P F X B h) (z : ℂ) (t : ℝ≥0) :
     @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (filt F P t)) _
       (fun p => thetaZ P X σ G z p.2 (min p.1 (t:ℝ))) := by
@@ -27,14 +29,14 @@ theorem protected_theta_measurable_clamp (hp : IsProt P F q w X B ψ σ G δ R N
         exact measurable_const.prodMk measurable_id)
     have hst : s.toNNReal ≤ t := Real.toNNReal_le_iff_le_coe.2 hs
     have hcut : MeasurableSet[filt F P t] {ω | ENNReal.ofReal s < (σ ω : ℝ≥0∞)} := by
-      have hm := (hp.stop.measurableSet_gt s.toNNReal)
+      have hm := (hstop.measurableSet_gt s.toNNReal)
       have hmeq : {ω | ENNReal.ofReal s < (σ ω : ℝ≥0∞)} =
           {ω | (s.toNNReal : WithTop ℝ≥0) < (σ ω : WithTop ℝ≥0)} := by
         ext ω
         simp only [mem_setOf_eq,WithTop.coe_lt_coe,ENNReal.ofReal,ENNReal.coe_lt_coe]
       rw [hmeq]
       exact (filt F P).mono hst _ hm
-    exact Measurable.ite (((filt F P).mono (zero_le : (0:ℝ≥0) ≤ t) _ hp.meas).inter hcut)
+    exact Measurable.ite (((filt F P).mono (zero_le : (0:ℝ≥0) ≤ t) _ hGm).inter hcut)
       hpk measurable_const
   · have hrc (s : ℝ) : ContinuousWithinAt (fun v => thetaZ P X σ G z ω v) (Ici s) s := by
       by_cases hs : ω ∈ G ∧ ENNReal.ofReal s < (σ ω : ℝ≥0∞)
@@ -54,6 +56,12 @@ theorem protected_theta_measurable_clamp (hp : IsProt P F q w X B ψ σ G δ R N
         (hev.mono fun v hv => by simp only [min_eq_left hv.le]) (by simp only [min_eq_left hu.le])
     · exact (continuousWithinAt_const (b := thetaZ P X σ G z ω (t:ℝ))).congr
         (fun v hv => by simp only [min_eq_right (hu.trans hv)]) (by simp only [min_eq_right hu])
+
+theorem protected_theta_measurable_clamp (hp : IsProt P F q w X B ψ σ G δ R N)
+    (hC : SignedCoupling q w P F X B h) (z : ℂ) (t : ℝ≥0) :
+    @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (filt F P t)) _
+      (fun p => thetaZ P X σ G z p.2 (min p.1 (t:ℝ))) :=
+  protected_theta_measurable_clamp_of_stop hp.stop hp.meas hC z t
 
 theorem protected_theta_isIntegrand (hp : IsProt P F q w X B ψ σ G δ R N)
     (hC : SignedCoupling q w P F X B h) {z : ℂ} (hz : z ∈ tsupport ψ) :
