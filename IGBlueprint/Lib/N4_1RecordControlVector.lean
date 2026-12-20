@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N4_1RecordForceGeometry
+import IGBlueprint.Lib.N4_1CanonicalChartPrefix
 import IGBlueprint.Lib.N4_1CanonicalLocalize
 import IGBlueprint.Lib.N4_1CanonicalClockProcess
 
