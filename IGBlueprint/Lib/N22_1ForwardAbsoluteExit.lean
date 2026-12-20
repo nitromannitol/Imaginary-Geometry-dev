@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N22_1ResampleRetainsObservation
 import IGBlueprint.Lib.GivenOutput
 import IGBlueprint.Lib.N22_1ForwardExitCertificates
 import IGBlueprint.Lib.N22_1ForwardExitGiven
@@ -18,13 +19,15 @@ open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 N25_2
 /-- Transfer a genuine absolute plane compact-exit intensity to the
 proper field law. All marked conditional Gaussian prescriptions
 are preserved by the exact seam weight and exterior resampling. -/
-theorem forward_absolute_exit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+theorem forward_absolute_exit_graph {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
     {p : Seed} {U V O : Window} {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U)
     (G : ExitSeamSetup U O (closure (points V)))
     {S : Measure (PlaneRay×PlaneField)} (hS : AbsoluteExitLaw p V S)
     (hField : S.map Prod.snd=(P.prod volume).map (model 1 h)) :
-    ∃ J : Measure (ExitPair U),ExitPrescription p m V J := by
+    ∃ J : Measure (ExitPair U),ExitPrescription p m V J ∧
+      (Recovers S (fun x=>reduceField p.r (restrictDist G.A x.2)) (fun x=>x.1.exitPath V) →
+        Recovers J (fun x=>reduceField p.r (restrictDist G.A x.2)) (fun x=>x.1.exitPath V)) := by
   haveI : SigmaFinite S := hS.1
   have hUne : (points U).Nonempty := ⟨0,hU.2.2.1⟩
   have hKne : (closure (points V)).Nonempty := ⟨0,subset_closure hV.1⟩
@@ -137,65 +140,89 @@ theorem forward_absolute_exit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} 
   have hJgeo : ∀ᵐ x∂J,x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧
       (p.ρ=0→x.1.passiveTo (x.1.exitTime V)) :=
     ae_map_continuous_pair_sigmaFinite hIm.aemeasurable hIc (hLift hS.2.1)
-  refine ⟨J,?_,hJgeo,?_⟩
-  · have hm : LocallyIntegrableOn m (points U) := (continuousOn_of_harmonic hU.2.2.2.2).locallyIntegrableOn U.isOpen.measurableSet
-    apply (gff_iff hm).2
-    refine ⟨inferInstance,measurable_snd,?_⟩
-    apply InteractingSLE.WangWu.isZeroBoundaryGFF_of_map_eq (isZeroBoundaryGFF_gffLaw hU.1.2 hm)
-      ((measurable_sub_fld _).comp measurable_snd)
-    rw [←Measure.map_map (measurable_sub_fld _) measurable_snd,hJfield]
-  · intro τ hτ
-    have hRayBound : ∀ᵐ e∂J.map Prod.fst,τ e≤e.exitTime V := by
-      rw [Measure.map_map measurable_fst hIm]
-      exact ae_map_continuous_ray_sigmaFinite (hR.comp measurable_fst).aemeasurable hIc
-        (ae_of_ae_map hIm.aemeasurable hτ.2)
-    have hSbound : ∀ᵐ x∂S,τ x.1≤x.1.exitTime V :=
-      ae_of_ae_map measurable_fst.aemeasurable (hSRayAC.ae_le hRayBound)
-    have hCert := forward_exit_certificates hh G hV hU.1.2 hUne hU.2.2.2.2 Lw hLwG Lp hLpG hS
-      (recordStop_mono_ac hSRayAC hτ.1) hSbound
-    obtain ⟨hFin,K,hK,hGiven,hCert⟩ := hCert
-    letI := hK
-    let H₀ := markedObservation τ
-    let Hraw := H₀∘D
-    have hHraw : AEMeasurable Hraw B :=
-      (hBD.symm ▸ hGiven.1).comp_measurable hD
-    let H := hHraw.mk Hraw
-    have hHm := hHraw.measurable_mk
-    have hHlaw : B.map H=S.map H₀ := by
-      rw [Measure.map_congr hHraw.ae_eq_mk.symm,
-        ←AEMeasurable.map_map_of_aemeasurable (hBD.symm ▸ hGiven.1) hD.aemeasurable,hBD]
-    letI : SigmaFinite (B.map H) := hHlaw.symm ▸ hFin
-    have hGivenB := given_pull_ae hD K (hBD.symm ▸ hGiven)
-    let K' := K.map (restrictDist G.A)
-    letI : IsMarkovKernel K' := Kernel.IsMarkovKernel.map _ (measurable_restrictDist G.A)
-    have hGivenB' := N20_0.given_kernel_congr
-      (N29_2.given_comp_output hGivenB (measurable_restrictDist G.A))
-      (ae_of_all _ fun z=>(Kernel.map_apply K (measurable_restrictDist G.A) z).symm)
-    have hGivenH : Given B H F K' := RMk.given_congr hGivenB' hHraw.ae_eq_mk (EventuallyEq.rfl)
-    have hObsH : H=ᵐ[B] fun x=>(τ (R x),(R x).absolute (τ (R x))) := hHraw.ae_eq_mk.symm
-    have hPath : ∀ᵐ x∂B,∃ Q₁ : Measure (Fld U),IsProbabilityMeasure Q₁ ∧
-        Given Q₁ (restrictDist G.A) id (G.properGlue Lp) ∧
-        (∃ M : Fld U,(R x).grounded p m (τ (R x)) M ∧ ∀ φ : Test U,
-          0≤greenCov (points U\(R x).trace (τ (R x))) φ φ ∧
-          Q₁.map (fun g=>g φ)=gaussianReal (M φ) (greenCov (points U\(R x).trace (τ (R x))) φ φ).toNNReal) ∧
-        ∃ c : ℝ≥0∞,c≠0 ∧ c≠∞ ∧ (K' (H x)).withDensity d=c • Q₁.map (restrictDist G.A) := by
-      filter_upwards [ae_of_ae_map hD.aemeasurable (hBD.symm ▸ hCert),hObsH,
-        ae_of_ae_map hD.aemeasurable (hBD.symm ▸ hS.2.1),ae_of_ae_map hD.aemeasurable (hBD.symm ▸ hSbound)] with x hx hr hg hb
-      obtain ⟨_,_,_,_,Q₁,hQ₁,hL₁,⟨M,hM,hEval⟩,c,hc,hSeam⟩ := hx
-      have hGeo := N30_1PastGeometry.geometricTo_mono hg.2.1.1 hb
-      let D' : Window := ⟨points U\(R x).trace (τ (R x)),
-        U.isOpen.sdiff (isClosed_trace (R x) _ hGeo.1 hGeo.2.2.1)⟩
-      have hDV : D'≤U := sdiff_subset
-      have hnon (φ : Test U) : 0≤greenCov (points U\(R x).trace (τ (R x))) φ φ := by
-        rw [←show points D'=points U\(R x).trace (τ (R x)) from rfl]
-        change 0≤QuantumZipper.zeroGFFTestCov D' φ φ
-        rw [N30_2AmbientCov.ambient_cov_eq_inner hU.1.2 hDV]
-        exact real_inner_self_nonneg
-      refine ⟨Q₁,hQ₁,hL₁,⟨M,hM,fun φ=>⟨hnon φ,hEval φ⟩⟩,ENNReal.ofReal c,
-        ENNReal.ofReal_ne_zero_iff.2 hc,ENNReal.ofReal_ne_top,?_⟩
-      change H x=H₀ (D x) at hr
-      rw [show K'=K.map (restrictDist G.A) from rfl,Kernel.map_apply _ (measurable_restrictDist G.A),hr]
-      exact hSeam
-    exact forward_exit_given_of_seam hR hBc hF hHm hGivenH (G.properGlue Lp) hd hObsH hPath hT hτ.1.1
+  refine ⟨J,?_,?_⟩
+  · refine ⟨?_,hJgeo,?_⟩
+    · have hm : LocallyIntegrableOn m (points U) := (continuousOn_of_harmonic hU.2.2.2.2).locallyIntegrableOn U.isOpen.measurableSet
+      apply (gff_iff hm).2
+      refine ⟨inferInstance,measurable_snd,?_⟩
+      apply InteractingSLE.WangWu.isZeroBoundaryGFF_of_map_eq (isZeroBoundaryGFF_gffLaw hU.1.2 hm)
+        ((measurable_sub_fld _).comp measurable_snd)
+      rw [←Measure.map_map (measurable_sub_fld _) measurable_snd,hJfield]
+    · intro τ hτ
+      have hRayBound : ∀ᵐ e∂J.map Prod.fst,τ e≤e.exitTime V := by
+        rw [Measure.map_map measurable_fst hIm]
+        exact ae_map_continuous_ray_sigmaFinite (hR.comp measurable_fst).aemeasurable hIc
+          (ae_of_ae_map hIm.aemeasurable hτ.2)
+      have hSbound : ∀ᵐ x∂S,τ x.1≤x.1.exitTime V :=
+        ae_of_ae_map measurable_fst.aemeasurable (hSRayAC.ae_le hRayBound)
+      have hCert := forward_exit_certificates hh G hV hU.1.2 hUne hU.2.2.2.2 Lw hLwG Lp hLpG hS
+        (recordStop_mono_ac hSRayAC hτ.1) hSbound
+      obtain ⟨hFin,K,hK,hGiven,hCert⟩ := hCert
+      letI := hK
+      let H₀ := markedObservation τ
+      let Hraw := H₀∘D
+      have hHraw : AEMeasurable Hraw B :=
+        (hBD.symm ▸ hGiven.1).comp_measurable hD
+      let H := hHraw.mk Hraw
+      have hHm := hHraw.measurable_mk
+      have hHlaw : B.map H=S.map H₀ := by
+        rw [Measure.map_congr hHraw.ae_eq_mk.symm,
+          ←AEMeasurable.map_map_of_aemeasurable (hBD.symm ▸ hGiven.1) hD.aemeasurable,hBD]
+      letI : SigmaFinite (B.map H) := hHlaw.symm ▸ hFin
+      have hGivenB := given_pull_ae hD K (hBD.symm ▸ hGiven)
+      let K' := K.map (restrictDist G.A)
+      letI : IsMarkovKernel K' := Kernel.IsMarkovKernel.map _ (measurable_restrictDist G.A)
+      have hGivenB' := N20_0.given_kernel_congr
+        (N29_2.given_comp_output hGivenB (measurable_restrictDist G.A))
+        (ae_of_all _ fun z=>(Kernel.map_apply K (measurable_restrictDist G.A) z).symm)
+      have hGivenH : Given B H F K' := RMk.given_congr hGivenB' hHraw.ae_eq_mk (EventuallyEq.rfl)
+      have hObsH : H=ᵐ[B] fun x=>(τ (R x),(R x).absolute (τ (R x))) := hHraw.ae_eq_mk.symm
+      have hPath : ∀ᵐ x∂B,∃ Q₁ : Measure (Fld U),IsProbabilityMeasure Q₁ ∧
+          Given Q₁ (restrictDist G.A) id (G.properGlue Lp) ∧
+          (∃ M : Fld U,(R x).grounded p m (τ (R x)) M ∧ ∀ φ : Test U,
+            0≤greenCov (points U\(R x).trace (τ (R x))) φ φ ∧
+            Q₁.map (fun g=>g φ)=gaussianReal (M φ) (greenCov (points U\(R x).trace (τ (R x))) φ φ).toNNReal) ∧
+          ∃ c : ℝ≥0∞,c≠0 ∧ c≠∞ ∧ (K' (H x)).withDensity d=c • Q₁.map (restrictDist G.A) := by
+        filter_upwards [ae_of_ae_map hD.aemeasurable (hBD.symm ▸ hCert),hObsH,
+          ae_of_ae_map hD.aemeasurable (hBD.symm ▸ hS.2.1),ae_of_ae_map hD.aemeasurable (hBD.symm ▸ hSbound)] with x hx hr hg hb
+        obtain ⟨_,_,_,_,Q₁,hQ₁,hL₁,⟨M,hM,hEval⟩,c,hc,hSeam⟩ := hx
+        have hGeo := N30_1PastGeometry.geometricTo_mono hg.2.1.1 hb
+        let D' : Window := ⟨points U\(R x).trace (τ (R x)),
+          U.isOpen.sdiff (isClosed_trace (R x) _ hGeo.1 hGeo.2.2.1)⟩
+        have hDV : D'≤U := sdiff_subset
+        have hnon (φ : Test U) : 0≤greenCov (points U\(R x).trace (τ (R x))) φ φ := by
+          rw [←show points D'=points U\(R x).trace (τ (R x)) from rfl]
+          change 0≤QuantumZipper.zeroGFFTestCov D' φ φ
+          rw [N30_2AmbientCov.ambient_cov_eq_inner hU.1.2 hDV]
+          exact real_inner_self_nonneg
+        refine ⟨Q₁,hQ₁,hL₁,⟨M,hM,fun φ=>⟨hnon φ,hEval φ⟩⟩,ENNReal.ofReal c,
+          ENNReal.ofReal_ne_zero_iff.2 hc,ENNReal.ofReal_ne_top,?_⟩
+        change H x=H₀ (D x) at hr
+        rw [show K'=K.map (restrictDist G.A) from rfl,Kernel.map_apply _ (measurable_restrictDist G.A),hr]
+        exact hSeam
+      exact forward_exit_given_of_seam hR hBc hF hHm hGivenH (G.properGlue Lp) hd hObsH hPath hT hτ.1.1
+  · rintro ⟨_,g,hgm,hGraph⟩
+    have hRet : ∀ᵐ z∂Jraw,restrictDist G.A z.2=F z.1 :=
+      resample_retains_observation hF (measurable_restrictDist G.A) hTmap
+        (G.properGlue Lp) hLpFull
+    refine ⟨((show Measurable (reduceField (U:=G.A) p.r) from fun _ h=>h).comp ((measurable_restrictDist G.A).comp measurable_snd)).aemeasurable,g,hgm,?_⟩
+    apply ae_map_continuous_pair_sigmaFinite hIm.aemeasurable hIc
+    filter_upwards [hRet,hLift hGraph] with z hz hg
+    change g (reduceField p.r (restrictDist G.A z.2))=(R z.1).exitPath V
+    rw [hz]
+    exact hg
+
+/-- Transfer a genuine absolute plane compact-exit intensity to the
+proper field law. All marked conditional Gaussian prescriptions
+are preserved by the exact seam weight and exterior resampling. -/
+theorem forward_absolute_exit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
+    {p : Seed} {U V O : Window} {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U)
+    (G : ExitSeamSetup U O (closure (points V)))
+    {S : Measure (PlaneRay×PlaneField)} (hS : AbsoluteExitLaw p V S)
+    (hField : S.map Prod.snd=(P.prod volume).map (model 1 h)) :
+    ∃ J : Measure (ExitPair U),ExitPrescription p m V J := by
+  obtain ⟨J,hJ,_⟩ := forward_absolute_exit_graph hh hU hV G hS hField
+  exact ⟨J,hJ⟩
 
 end IGBlueprint.Lib.N22_1

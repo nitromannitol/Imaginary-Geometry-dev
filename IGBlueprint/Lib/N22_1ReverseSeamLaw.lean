@@ -14,7 +14,7 @@ open IGBlueprint N25_2 N21_2 N21_3 N30_2EnergyDistribution
 /-- Reverse grounding and resampling the proper conditional law gives
 the full-plane Gaussian conditional mean, including any distribution
 carried on the stopped trace. -/
-theorem reverse_seam_law {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+theorem reverse_seam_law_with_proper {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
     {U O : Window} {K : Set ℂ} (G : ExitSeamSetup U O K) (hK : IsCompact K) (hKne : K.Nonempty)
     (hU : ZBAdmissible U) (hUne : (points U).Nonempty)
@@ -37,6 +37,7 @@ theorem reverse_seam_law {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
     Given W₀ (restrictDist G.A) id (G.planeGlue Lw) ∧
     Given P₀ (restrictDist G.A) id (G.properGlue Lp) ∧
     (P'.rnDeriv W'=ᵐ[W'] d) ∧
+    Given Q (restrictDist G.A) id (G.properGlue Lp) ∧
     ∃ W : Measure PlaneField,IsProbabilityMeasure W ∧ Given W (restrictDist G.A) id (G.planeGlue Lw) ∧
       (∃ MW : PlaneField,Represents MW (e.outside s) (e.mean p s) ∧ ∀ φ : PlaneTest,
         W.map (fun g=>g φ)=gaussianReal (MW φ) (greenCov (e.outside s) φ φ).toNNReal) ∧
@@ -82,7 +83,41 @@ theorem reverse_seam_law {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
   have hc0 : ENNReal.ofReal c≠0 := ENNReal.ofReal_ne_zero_iff.2 hc
   have hct : ENNReal.ofReal c≠∞ := ENNReal.ofReal_ne_top
   have hReverse := reverse_seam_tilt hdm hc0 hct (hd.mono fun _ h=>h.1) (hd.mono fun _ h=>h.2) hSeam
-  refine ⟨hW₀,hP₀,hRN,W,inferInstance,hWK,⟨MW,hMW,hEval⟩,_,ENNReal.inv_ne_zero.2 hct,ENNReal.inv_ne_top.2 hc0,?_⟩
+  refine ⟨hW₀,hP₀,hRN,hQ.symm ▸ hPK,W,inferInstance,hWK,⟨MW,hMW,hEval⟩,_,ENNReal.inv_ne_zero.2 hct,ENNReal.inv_ne_top.2 hc0,?_⟩
   simpa only [hQ] using hReverse
+
+/-- Reverse grounding and resampling the proper conditional law gives
+the full-plane Gaussian conditional mean, including any distribution
+carried on the stopped trace. -/
+theorem reverse_seam_law {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
+    {U O : Window} {K : Set ℂ} (G : ExitSeamSetup U O K) (hK : IsCompact K) (hKne : K.Nonempty)
+    (hU : ZBAdmissible U) (hUne : (points U).Nonempty)
+    {m : ℂ→ℝ} (hm : Harmonic (points U) m)
+    (Lw : Kernel (Fld G.Y) (Fld G.E)) [IsMarkovKernel Lw]
+    (hLw : Given ((P.prod volume).map (model 1 h)) (restrictDist G.Y) (restrictDist G.E) Lw)
+    (Lp : Kernel (Fld G.Y) (Fld G.EU)) [IsMarkovKernel Lp]
+    (hLp : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) Lp)
+    {e : PlaneRay} (p : Seed) (s : ℝ) (he : e.admissibleTo s) (hTK : e.trace s⊆K)
+    {MP : Fld U} (hMP : e.grounded p m s MP)
+    {D : Window} (hD : points D=points U\e.trace s)
+    {ξ : Measure (Fld U)} [IsProbabilityMeasure ξ] (hξ : IsZBGFFExtOn D U id ξ)
+    {Q : Measure (Fld U)} [IsProbabilityMeasure Q] (hQ : Q=ξ.map (fun T=>T+MP))
+    (hQChar : ∀ φ : Test U,(∫ T,cis (T φ)∂Q)=charGaussian (MP φ) (greenCov (points D) φ φ)) :
+    let W₀ := (P.prod volume).map (model 1 h)
+    let P₀ := gffLaw U m
+    let W' := W₀.map (restrictDist G.A)
+    let P' := P₀.map (restrictDist G.A)
+    let d := ((P'.map (restrictDist G.Y)).rnDeriv (W'.map (restrictDist G.Y)))∘restrictDist G.Y
+    Given W₀ (restrictDist G.A) id (G.planeGlue Lw) ∧
+    Given P₀ (restrictDist G.A) id (G.properGlue Lp) ∧
+    (P'.rnDeriv W'=ᵐ[W'] d) ∧
+    ∃ W : Measure PlaneField,IsProbabilityMeasure W ∧ Given W (restrictDist G.A) id (G.planeGlue Lw) ∧
+      (∃ MW : PlaneField,Represents MW (e.outside s) (e.mean p s) ∧ ∀ φ : PlaneTest,
+        W.map (fun g=>g φ)=gaussianReal (MW φ) (greenCov (e.outside s) φ φ).toNNReal) ∧
+      ∃ c : ℝ≥0∞,c≠0 ∧ c≠∞ ∧ (Q.map (restrictDist G.A)).withDensity (fun x=>(d x)⁻¹)=c • W.map (restrictDist G.A) := by
+  obtain ⟨hW₀,hP₀,hRN,_,hRest⟩ := reverse_seam_law_with_proper hh G hK hKne hU hUne hm
+    Lw hLw Lp hLp p s he hTK hMP hD hξ hQ hQChar
+  exact ⟨hW₀,hP₀,hRN,hRest⟩
 
 end IGBlueprint.Lib.N22_1

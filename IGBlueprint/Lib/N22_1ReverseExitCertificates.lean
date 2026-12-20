@@ -16,7 +16,7 @@ open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 N25_2 N21_1Pair
 
 /-- Every proper exit prescription supplies reverse seam certificates
 for the actual conditional field law at each marked stop. -/
-theorem reverse_exit_certificates {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+theorem reverse_exit_certificates_with_proper {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
     {U V O : Window} (G : ExitSeamSetup U O (closure (points V)))
     (hV : exitWindow V U) (hU : ZBAdmissible U) (hUne : (points U).Nonempty)
@@ -38,6 +38,7 @@ theorem reverse_exit_certificates {Ω : Type} [MeasurableSpace Ω] {P : Measure 
         ∀ᵐ x∂J,Given W₀ (restrictDist G.A) id (G.planeGlue Lw) ∧
           Given P₀ (restrictDist G.A) id (G.properGlue Lp) ∧
           (P'.rnDeriv W'=ᵐ[W'] d) ∧
+          Given (K (R x)) (restrictDist G.A) id (G.properGlue Lp) ∧
           ∃ W : Measure PlaneField,IsProbabilityMeasure W ∧ Given W (restrictDist G.A) id (G.planeGlue Lw) ∧
             (∃ MW : PlaneField,x.1.hasBanks p (τ x.1) ∧
               Represents MW (x.1.outside (τ x.1)) (x.1.mean p (τ x.1)) ∧
@@ -89,9 +90,43 @@ theorem reverse_exit_certificates {Ω : Type} [MeasurableSpace Ω] {P : Measure 
     dsimp [points]
     change -(1/2 : ℂ) * (greenCov (points D) ψ ψ : ℂ) = I * 0 - (greenCov (points D) ψ ψ : ℂ) / 2
     ring
-  obtain ⟨hW₀,hP₀,hRN,W,hW,hWG,⟨MW,hMW,hEval⟩,c,hc0,hct,hSeam⟩ :=
-    reverse_seam_law hh G hV.2.2.1 hKne hU hUne hm Lw hLw Lp hLp p (τ x.1) he hTK
+  obtain ⟨hW₀,hP₀,hRN,hProper,W,hW,hWG,⟨MW,hMW,hEval⟩,c,hc0,hct,hSeam⟩ :=
+    reverse_seam_law_with_proper hh G hV.2.2.1 hKne hU hUne hm Lw hLw Lp hLp p (τ x.1) he hTK
       hMx hD hξG hQEq hChar
-  exact ⟨hW₀,hP₀,hRN,W,hW,hWG,⟨MW,hMx.1,hMW,hEval⟩,c,hc0,hct,hSeam⟩
+  exact ⟨hW₀,hP₀,hRN,hProper,W,hW,hWG,⟨MW,hMx.1,hMW,hEval⟩,c,hc0,hct,hSeam⟩
+
+/-- Every proper exit prescription supplies reverse seam certificates
+for the actual conditional field law at each marked stop. -/
+theorem reverse_exit_certificates {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
+    {U V O : Window} (G : ExitSeamSetup U O (closure (points V)))
+    (hV : exitWindow V U) (hU : ZBAdmissible U) (hUne : (points U).Nonempty)
+    {m : ℂ→ℝ} (hm : Harmonic (points U) m)
+    (Lw : Kernel (Fld G.Y) (Fld G.E)) [IsMarkovKernel Lw]
+    (hLw : Given ((P.prod volume).map (model 1 h)) (restrictDist G.Y) (restrictDist G.E) Lw)
+    (Lp : Kernel (Fld G.Y) (Fld G.EU)) [IsMarkovKernel Lp]
+    (hLp : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) Lp)
+    {p : Seed} {J : Measure (ExitPair U)} (hJ : ExitPrescription p m V J)
+    {τ : PlaneRay→ℝ} (hτ : exitStop V J τ) :
+    let W₀ := (P.prod volume).map (model 1 h)
+    let P₀ := gffLaw U m
+    let W' := W₀.map (restrictDist G.A)
+    let P' := P₀.map (restrictDist G.A)
+    let d := ((P'.map (restrictDist G.Y)).rnDeriv (W'.map (restrictDist G.Y)))∘restrictDist G.Y
+    let H := fun x : ExitPair U=>(τ x.1,x.1.absolute (τ x.1))
+    ∃ R : ExitPair U→MarkedHistory,Measurable R ∧ R=ᵐ[J] H ∧
+      ∃ K : Kernel MarkedHistory (Fld U),∃ _ : IsMarkovKernel K,Given J R Prod.snd K ∧
+        ∀ᵐ x∂J,Given W₀ (restrictDist G.A) id (G.planeGlue Lw) ∧
+          Given P₀ (restrictDist G.A) id (G.properGlue Lp) ∧
+          (P'.rnDeriv W'=ᵐ[W'] d) ∧
+          ∃ W : Measure PlaneField,IsProbabilityMeasure W ∧ Given W (restrictDist G.A) id (G.planeGlue Lw) ∧
+            (∃ MW : PlaneField,x.1.hasBanks p (τ x.1) ∧
+              Represents MW (x.1.outside (τ x.1)) (x.1.mean p (τ x.1)) ∧
+              ∀ φ : PlaneTest,W.map (fun g=>g φ)=gaussianReal (MW φ) (greenCov (x.1.outside (τ x.1)) φ φ).toNNReal) ∧
+            ∃ c : ℝ≥0∞,c≠0 ∧ c≠∞ ∧ ((K (R x)).map (restrictDist G.A)).withDensity (fun x=>(d x)⁻¹)=c • W.map (restrictDist G.A) := by
+  obtain ⟨R,hR,hRH,K,hK,hGiven,hCert⟩ := reverse_exit_certificates_with_proper hh G hV hU hUne hm Lw hLw Lp hLp hJ hτ
+  refine ⟨R,hR,hRH,K,hK,hGiven,?_⟩
+  filter_upwards [hCert] with x hx
+  exact ⟨hx.1,hx.2.1,hx.2.2.1,hx.2.2.2.2⟩
 
 end IGBlueprint.Lib.N22_1

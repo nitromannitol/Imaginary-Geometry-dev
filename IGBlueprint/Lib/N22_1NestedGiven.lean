@@ -10,7 +10,7 @@ open IGBlueprint
 /-- A conditional field kernel whose exterior disintegration is the
 same at almost every history yields the exterior disintegration of the
 joint history and retained-field observation. -/
-theorem nested_given_exterior {Ω R X Y Z : Type}
+theorem nested_given_exterior_source {Ω R X Y Z : Type}
     [MeasurableSpace Ω] [MeasurableSpace R] [MeasurableSpace X]
     [MeasurableSpace Y] [MeasurableSpace Z]
     {P : Measure Ω} {A : Ω→R} {F : Ω→X}
@@ -18,7 +18,7 @@ theorem nested_given_exterior {Ω R X Y Z : Type}
     (K : Kernel R X) [IsMarkovKernel K] (hK : Given P A F K)
     {B : X→Y} {C : X→Z} (hB : Measurable B) (hC : Measurable C)
     (L : Kernel Y Z) [IsMarkovKernel L]
-    (hL : ∀ᵐ r∂P.map A,Given (K r) B C L) :
+    (hL : ∀ᵐ x∂P,Given (K (A x)) B C L) :
     P.map (fun x=>((A x,B (F x)),C (F x)))=
       P.map (fun x=>(A x,B (F x))) ⊗ₘ L.comap Prod.snd measurable_snd := by
   let μ := P.map A
@@ -45,8 +45,14 @@ theorem nested_given_exterior {Ω R X Y Z : Type}
   rw [lintegral_map hg hS]
   change _=(∫⁻ x,(g∘S) x∂μ ⊗ₘ K)
   rw [Measure.lintegral_compProd (hg.comp hS)]
+  have h₁ : Measurable (fun r=>∫⁻ x,f ((r,B x),C x)∂K r) := Measurable.lintegral_kernel_prod_right' (hf.comp hT)
+  have h₂ : Measurable (fun r=>∫⁻ x,g (S (r,x))∂K r) := Measurable.lintegral_kernel_prod_right' (hg.comp hS)
+  change (∫⁻ r,∫⁻ x,f ((r,B x),C x)∂K r∂P.map A)=(∫⁻ r,∫⁻ x,g (S (r,x))∂K r∂P.map A)
+  rw [lintegral_map h₁ hA,lintegral_map h₂ hA]
   apply lintegral_congr_ae
-  filter_upwards [hL] with r hr
+  filter_upwards [hL] with ω hr
+  let r := A ω
+  change (∫⁻ x,f ((r,B x),C x)∂K r) = ∫⁻ x,g (S (r,x))∂K r
   haveI : IsProbabilityMeasure ((K r).map B) := (Measure.isProbabilityMeasure_map_iff hB.aemeasurable).2 inferInstance
   have hpair := given_sigmaFinite_pair hB hC hr
   have hm : Measurable (fun p : Y×Z=>f ((r,p.1),p.2)) :=
@@ -60,5 +66,21 @@ theorem nested_given_exterior {Ω R X Y Z : Type}
       change (∫⁻ y,g (r,y)∂(K r).map B)=_
       rw [lintegral_map (show Measurable (fun y : Y=>g (r,y)) from hg.comp measurable_prodMk_left) hB]
       try rfl
+
+/-- A conditional field kernel whose exterior disintegration is the
+same at almost every history yields the exterior disintegration of the
+joint history and retained-field observation. -/
+theorem nested_given_exterior {Ω R X Y Z : Type}
+    [MeasurableSpace Ω] [MeasurableSpace R] [MeasurableSpace X]
+    [MeasurableSpace Y] [MeasurableSpace Z]
+    {P : Measure Ω} {A : Ω→R} {F : Ω→X}
+    (hA : Measurable A) (hF : Measurable F) [SigmaFinite (P.map A)]
+    (K : Kernel R X) [IsMarkovKernel K] (hK : Given P A F K)
+    {B : X→Y} {C : X→Z} (hB : Measurable B) (hC : Measurable C)
+    (L : Kernel Y Z) [IsMarkovKernel L]
+    (hL : ∀ᵐ r∂P.map A,Given (K r) B C L) :
+    P.map (fun x=>((A x,B (F x)),C (F x)))=
+      P.map (fun x=>(A x,B (F x))) ⊗ₘ L.comap Prod.snd measurable_snd := by
+  exact nested_given_exterior_source hA hF K hK hB hC L (ae_of_ae_map hA.aemeasurable hL)
 
 end IGBlueprint.Lib.N22_1
