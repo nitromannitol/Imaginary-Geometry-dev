@@ -35,20 +35,24 @@ def ambientRiesz {U : TopologicalSpace.Opens ℂ} (A : TopologicalSpace.Opens �
 theorem ambientRiesz_mem {U : TopologicalSpace.Opens ℂ} (A : TopologicalSpace.Opens ℂ) (φ : TestOn U) :
     ambientRiesz A φ ∈ gradClosure A (zeroSpace A) := sub_mem rieszVec_mem rieszVec_mem
 
-/-- Full ambient covariance is the Gram form of the actual subdomain
-energy Riesz vectors, by restricting the two measures of each test. -/
-theorem ambient_cov_eq_inner {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissible U)
-    (hAU : (A : Set ℂ) ⊆ U) (φ ψ : TestOn U) :
+/-- For individually admissible tests, the subdomain covariance is the Gram
+form of the actual subdomain Riesz vectors. -/
+theorem ambient_cov_eq_inner_of_adm {U A : TopologicalSpace.Opens ℂ}
+    (hAU : (A : Set ℂ) ⊆ U) (φ ψ : TestOn U)
+    (hφ : IsAdmissibleDual U (zeroSpace U) (testMeasPos φ) ∧
+      IsAdmissibleDual U (zeroSpace U) (testMeasNeg φ))
+    (hψ : IsAdmissibleDual U (zeroSpace U) (testMeasPos ψ) ∧
+      IsAdmissibleDual U (zeroSpace U) (testMeasNeg ψ)) :
     zeroGFFTestCov A φ ψ = ⟪ambientRiesz A φ,ambientRiesz A ψ⟫ := by
-  haveI := (hU φ).1.1
-  haveI := (hU φ).2.1
-  haveI := (hU ψ).1.1
-  haveI := (hU ψ).2.1
+  haveI := hφ.1.1
+  haveI := hφ.2.1
+  haveI := hψ.1.1
+  haveI := hψ.2.1
   have hV := isDNSpace_zeroSpace (A : Set ℂ)
-  have hp := admissible_restrict hAU (hU φ).1
-  have hn := admissible_restrict hAU (hU φ).2
-  have hpp := admissible_restrict hAU (hU ψ).1
-  have hpn := admissible_restrict hAU (hU ψ).2
+  have hp := admissible_restrict hAU hφ.1
+  have hn := admissible_restrict hAU hφ.2
+  have hpp := admissible_restrict hAU hψ.1
+  have hpn := admissible_restrict hAU hψ.2
   unfold zeroGFFTestCov ambientRiesz
   rw [dualCov_zeroSpace_restrict A.isOpen (μ := testMeasPos φ) (ν := testMeasPos ψ),
     dualCov_zeroSpace_restrict A.isOpen (μ := testMeasPos φ) (ν := testMeasNeg ψ),
@@ -59,29 +63,52 @@ theorem ambient_cov_eq_inner {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissib
   simp only [inner_sub_left,inner_sub_right]
   ring
 
-/-- Exact Dirichlet test pairing even when the ambient test crosses
-holes or the observed trace. -/
-theorem inner_ambientRiesz_gradFeat {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissible U)
+/-- Full ambient covariance is the Gram form of the actual subdomain
+energy Riesz vectors, by restricting the two measures of each test. -/
+theorem ambient_cov_eq_inner {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissible U)
+    (hAU : (A : Set ℂ) ⊆ U) (φ ψ : TestOn U) :
+    zeroGFFTestCov A φ ψ = ⟪ambientRiesz A φ,ambientRiesz A ψ⟫ :=
+  ambient_cov_eq_inner_of_adm hAU φ ψ (hU φ) (hU ψ)
+
+/-- Exact Dirichlet pairing for an individually admissible ambient test. -/
+theorem inner_ambientRiesz_gradFeat_of_adm {U A : TopologicalSpace.Opens ℂ}
     (hAU : (A : Set ℂ) ⊆ U) (hpos : ∃ g ∈ zeroSpace A, 0 < dirichletEnergyOn A g)
-    (φ : TestOn U) {f : ℂ → ℝ} (hf : f ∈ zeroSpace A) :
+    (φ : TestOn U)
+    (hφ : IsAdmissibleDual U (zeroSpace U) (testMeasPos φ) ∧
+      IsAdmissibleDual U (zeroSpace U) (testMeasNeg φ)) {f : ℂ → ℝ} (hf : f ∈ zeroSpace A) :
     ⟪ambientRiesz A φ,gradFeat A f⟫ = ∫ z, f z*φ z := by
   have hV := isDNSpace_zeroSpace (A : Set ℂ)
-  have hp := admissible_restrict hAU (hU φ).1
-  have hn := admissible_restrict hAU (hU φ).2
+  have hp := admissible_restrict hAU hφ.1
+  have hn := admissible_restrict hAU hφ.2
   rw [ambientRiesz,inner_sub_left,pair_rieszVec hV hp hpos f hf,pair_rieszVec hV hn hpos f hf]
   have hvan : ∀ z ∉ (A : Set ℂ), f z = 0 := fun z hz => image_eq_zero_of_notMem_tsupport (fun hs => hz (hf.2.2 hs))
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero hvan,setIntegral_eq_integral_of_forall_compl_eq_zero hvan]
   exact integral_mul_test_eq φ ⟨hf.1,hf.2.1,hf.2.2.trans hAU⟩
 
-/-- Covariance scales quadratically for genuine ambient tests on any
-open surviving subdomain. -/
-theorem ambient_cov_smul_self {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissible U)
-    (hAU : (A : Set ℂ) ⊆ U) (t : ℝ) (φ : TestOn U) :
+/-- Exact Dirichlet test pairing even when the ambient test crosses
+holes or the observed trace. -/
+theorem inner_ambientRiesz_gradFeat {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissible U)
+    (hAU : (A : Set ℂ) ⊆ U) (hpos : ∃ g ∈ zeroSpace A, 0 < dirichletEnergyOn A g)
+    (φ : TestOn U) {f : ℂ → ℝ} (hf : f ∈ zeroSpace A) :
+    ⟪ambientRiesz A φ,gradFeat A f⟫ = ∫ z, f z*φ z :=
+  inner_ambientRiesz_gradFeat_of_adm hAU hpos φ (hU φ) hf
+
+set_option maxHeartbeats 1000000 in
+/-- Covariance scales quadratically for an individually admissible test
+and its admissible scalar multiple. -/
+theorem ambient_cov_smul_self_of_adm {U A : TopologicalSpace.Opens ℂ}
+    (hAU : (A : Set ℂ) ⊆ U) (t : ℝ) (φ : TestOn U)
+    (hφ : IsAdmissibleDual U (zeroSpace U) (testMeasPos φ) ∧
+      IsAdmissibleDual U (zeroSpace U) (testMeasNeg φ))
+    (htφ : IsAdmissibleDual U (zeroSpace U) (testMeasPos (t • φ)) ∧
+      IsAdmissibleDual U (zeroSpace U) (testMeasNeg (t • φ))) :
     zeroGFFTestCov A (t • φ) (t • φ) = t^2 * zeroGFFTestCov A φ φ := by
   have he : ambientRiesz A (t • φ) = t • ambientRiesz A φ := by
     by_cases hp : ∃ g ∈ zeroSpace A, 0 < dirichletEnergyOn A g
     · refine LQGMetric.eq_of_mem_gradClosure (ambientRiesz_mem A _) (Submodule.smul_mem _ _ (ambientRiesz_mem A φ)) (fun f hf => ?_)
-      rw [inner_ambientRiesz_gradFeat hU hAU hp _ hf,real_inner_smul_left,inner_ambientRiesz_gradFeat hU hAU hp φ hf,← integral_const_mul]
+      have h1 := inner_ambientRiesz_gradFeat_of_adm (U := U) (A := A) hAU hp (t • φ) htφ hf
+      have h2 := inner_ambientRiesz_gradFeat_of_adm (U := U) (A := A) hAU hp φ hφ hf
+      rw [h1,real_inner_smul_left,h2,← integral_const_mul]
       congr 1
       funext z
       change f z*(t*φ z) = t*(f z*φ z)
@@ -90,8 +117,17 @@ theorem ambient_cov_smul_self {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissi
         eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace (A : Set ℂ)) hp (ambientRiesz_mem A φ),smul_zero]
   change zeroGFFTestCov (A : Set ℂ) ((t • φ : TestOn U) : ℂ → ℝ) ((t • φ : TestOn U) : ℂ → ℝ) =
     t^2 * zeroGFFTestCov (A : Set ℂ) φ φ
-  rw [ambient_cov_eq_inner hU hAU (t • φ) (t • φ),ambient_cov_eq_inner hU hAU φ φ,he,real_inner_smul_left,real_inner_smul_right]
+  have h1 := ambient_cov_eq_inner_of_adm (U := U) (A := A) hAU (t • φ) (t • φ) htφ htφ
+  have h2 := ambient_cov_eq_inner_of_adm (U := U) (A := A) hAU φ φ hφ hφ
+  rw [h1,h2,he,real_inner_smul_left,real_inner_smul_right]
   ring
+
+/-- Covariance scales quadratically for genuine ambient tests on any
+open surviving subdomain. -/
+theorem ambient_cov_smul_self {U A : TopologicalSpace.Opens ℂ} (hU : ZBAdmissible U)
+    (hAU : (A : Set ℂ) ⊆ U) (t : ℝ) (φ : TestOn U) :
+    zeroGFFTestCov A (t • φ) (t • φ) = t^2 * zeroGFFTestCov A φ φ :=
+  ambient_cov_smul_self_of_adm hAU t φ (hU φ) (hU (t • φ))
 
 /-- The surviving subdomain covariance of every ambient test is
 nonnegative and bounded by its original Greenian covariance. -/
