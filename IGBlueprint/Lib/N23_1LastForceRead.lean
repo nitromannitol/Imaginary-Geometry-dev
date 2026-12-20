@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N23_1CanonForceImpression
+import IGBlueprint.Lib.N23_1SignedForceRead
 import IGBlueprint.Lib.N23_1RadialContact
 
 set_option autoImplicit false
@@ -31,22 +31,22 @@ theorem mobInv_real_mem_circle {A C : ℝ} {p : ℂ} (hp : ‖p‖ = 1) (b : ℝ
 positive-time original-circle contact. The real maximum in the chordal
 force formula is attained there, by clock inversion and the strict
 contact record. -/
-theorem radial_right_force_eq_last_contact {Ω : Type} {p : Prm} {w g : ℝ≥0 → Ω → ℝ} {ω : Ω}
+theorem radial_signed_force_eq_last_contact {Ω : Type} {p : Prm} {w g : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hc : Continuous (w · ω)) (hε : 0 < p.ε) (hεπ : p.ε < π)
     (hA : 0 < a0F p w g ω) {T : ℝ} (hT : 0 < T)
     (hy : ∀ r ∈ Icc 0 T, Yp p.ε (y0 p w ω) (rp w ω) r ∈ Icc (4*p.ε) (2*π-4*p.ε))
-    (hgap : GapOn (rp w ω) (rp g ω) T) (hs : 0 < Real.sin (bb p.ε (y0 p w ω) (rp w ω) (rp g ω) 0))
+    (hgap : GapOn (rp w ω) (rp g ω) T) {s : Side} (hs : 0 < s.sign*Real.sin (bb p.ε (y0 p w ω) (rp w ω) (rp g ω) 0))
     {η : ℝ → ℂ}
     (hη : IsLoewnerTraceLT (chD (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T)
       (up (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T) η)
     (hηc : ContinuousOn η (Icc 0 (up (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T)))
-    (hcontact : WinHyp.ContactOrder .right
+    (hcontact : WinHyp.ContactOrder s
       (Vh (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) (rp g ω) 0)
       η (up (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T))
-    {t τ : ℝ≥0} (ht : (t : ℝ) < T) (hτ : 0 < τ) (hτt : τ ≤ t)
+    {t τ : ℝ≥0} (ht : (t : ℝ) < T) (hτt : τ ≤ t)
     (hcircle : radialTip (fun r => w r ω) τ ∈ circle)
     (hlast : ∀ r ≤ t, radialTip (fun r => w r ω) r ∈ circle → r ≤ τ) :
-    radialInv (fun r => w r ω) t (cis (w t ω+g t ω)) = radialTip (fun r => w r ω) τ := by
+    radialInv (fun r => w r ω) t (cis (w t ω+g t ω)) = (if τ = 0 then cis (w 0 ω+g 0 ω) else radialTip (fun r => w r ω) τ) := by
   let W : Angle := fun t => w t ω
   let f := rp w ω
   let y := y0 p w ω
@@ -73,18 +73,26 @@ theorem radial_right_force_eq_last_contact {Ω : Type} {p : Prm} {w g : ℝ≥0 
     rw [←he] at hr'
     rw [←hr']
     exact im_mob_eq_zero (norm_cis _) (mem_sphere_zero_iff_norm.1 hcirc)
-  let m := (η (u τ)).re
-  have hmread : η (u τ) = (m : ℂ) := Complex.ext (by simp [m]) (by simpa using him τ hτI.2 hcircle)
-  have hτu : 0 < u τ := by
+  let m := s.sign*(η (u τ)).re
+  have hmread : η (u τ) = ((s.sign*m : ℝ) : ℂ) := by
+    apply Complex.ext
+    · cases s <;> simp [m,Side.sign]
+    · simpa using him τ hτI.2 hcircle
+  have hτuT : u τ ≤ u T := (hwin.u_mem hτI).2
+  have hτu : 0 ≤ u τ := (hwin.u_mem hτI).1
+  have hτupos (hτ : 0 < τ) : 0 < u τ := by
     have h := hwin.strictMonoOn_u ⟨le_rfl,hT.le⟩ hτI (NNReal.coe_pos.2 hτ)
     rwa [hwin.u_zero] at h
-  have hτuT : u τ ≤ u T := (hwin.u_mem hτI).2
-  obtain ⟨hmV,hmrec⟩ := hcontact.2 (u τ) ⟨hτu,hτuT⟩ (him τ hτI.2 hcircle)
-  have hmV' : V 0 < m := by simpa [Side.sign,V,m] using hmV
+  have hmV (hτ : 0 < τ) : s.sign*V 0 < m :=
+    (hcontact.2 (u τ) ⟨hτupos hτ,hτuT⟩ (him τ hτI.2 hcircle)).1
+  have hmrec (hτ : 0 < τ) := (hcontact.2 (u τ) ⟨hτupos hτ,hτuT⟩ (him τ hτI.2 hcircle)).2
+  have hmzero (hτ : τ = 0) : m = 0 := by simp [m,hτ,hwin.u_zero,hη.1]
   have hm0 : 0 ≤ m := by
-    have hh := hmrec 0 ⟨le_rfl,hτu⟩ (by rw [hη.1]; simp)
-    simpa [Side.sign,hη.1,m] using hh.le
-  have hmax : ∀ v ∈ Icc 0 (u t), ∀ b : ℝ, η v = b → b ≤ m := by
+    rcases eq_or_lt_of_le (zero_le : (0 : ℝ≥0) ≤ τ) with h | h
+    · rw [hmzero h.symm]
+    · have hh := hmrec h 0 ⟨le_rfl,hτupos h⟩ (by rw [hη.1]; simp)
+      simpa [hη.1,m] using hh.le
+  have hmax : ∀ v ∈ Icc 0 (u t), ∀ b : ℝ, η v = b → s.sign*b ≤ m := by
     intro v hv b he
     let r := (invClock u t v).toNNReal
     have hr := invClock_spec t.coe_nonneg ((hwin.restrict htI).continuousOn_u) hwin.u_zero hv
@@ -98,17 +106,71 @@ theorem radial_right_force_eq_last_contact {Ω : Type} {p : Prm} {w g : ℝ≥0 
     rcases lt_or_eq_of_le hrτ with hlt | heq
     · have hlt' := hwin.strictMonoOn_u ⟨r.coe_nonneg,(NNReal.coe_le_coe.2 hrt).trans ht.le⟩ hτI (NNReal.coe_lt_coe.2 hlt)
       rw [hru] at hlt'
-      have hh := hmrec v ⟨hv.1,hlt'⟩ (by rw [he]; simp)
-      simpa [Side.sign,he,m] using hh.le
+      have hh := hmrec (zero_le.trans_lt hlt) v ⟨hv.1,hlt'⟩ (by rw [he]; simp)
+      simpa [he,m] using hh.le
     · rw [heq] at hru
-      have hh := congrArg Complex.re (hru ▸ hmread)
-      simpa [he] using hh.le
-  have hhit : ∃ v ∈ Icc 0 (u t), η v = (m : ℂ) :=
-    ⟨u τ,⟨hτu.le,hwin.strictMonoOn_u.monotoneOn hτI htI (NNReal.coe_le_coe.2 hτt)⟩,hmread⟩
-  have hforce := radial_right_force_impression hc hε hεπ hA hT hy hgap hs hη hηc ht hm0 hmax hhit
-  change radialInv W t (cis (w t ω+g t ω)) = mobInv A0 (C 0) (cis p.x) ((max (V 0) m : ℝ) : ℂ) at hforce
-  rw [max_eq_right hmV'.le] at hforce
-  rw [hwin.radialTip_eq h0 hη' hηc hτI.2,hmread,hA0,hθ0]
-  exact hforce
+      rw [← hru] at he
+      have hh := congrArg Complex.re he
+      dsimp [m]
+      rw [hh,Complex.ofReal_re]
+  have hhit : ∃ v ∈ Icc 0 (u t), η v = ((s.sign*m : ℝ) : ℂ) :=
+    ⟨u τ,⟨hτu,hwin.strictMonoOn_u.monotoneOn hτI htI (NNReal.coe_le_coe.2 hτt)⟩,hmread⟩
+  have hforce := radial_signed_force_impression hc hε hεπ hA hT hy hgap hs hη hηc ht hm0 hmax hhit
+  change radialInv W t (cis (w t ω+g t ω)) = mobInv A0 (C 0) (cis p.x) ((s.sign*max (s.sign*V 0) m : ℝ) : ℂ) at hforce
+  by_cases hτ : τ = 0
+  · rw [if_pos hτ]
+    have hDc : Continuous D' := hcd ▸ hwin.continuous_chordDriver
+    have hD0 : D' 0 = 0 := by rw [←hcd]; exact h0
+    have hin : Inside p.ε y f T := fun r hr => ⟨by linarith [(hy r hr).1],by linarith [(hy r hr).2]⟩
+    have hforce0 := canonical_force_eq_rightImg (hc.comp continuous_real_toNNReal) hε hεπ hT.le hA hgap hin hs hDc hD0
+      (r := 0) ⟨le_rfl,hT.le⟩
+    change s.sign*V 0 = rightImg (fun r => s.sign*D' r) (s.sign*V 0) (u 0) at hforce0
+    have hh := le_rightImg (show Continuous (fun r => s.sign*D' r) from continuous_const.mul hDc) (s.sign*V 0) (t := 0) le_rfl
+    rw [hwin.u_zero] at hforce0
+    rw [← hforce0,hD0,mul_zero] at hh
+    have hsign : s.sign*(s.sign*V 0) = V 0 := by cases s <;> simp [Side.sign]
+    rw [hmzero hτ,max_eq_left hh,hsign] at hforce
+    have hsin : Real.sin (bb p.ε y f (rp g ω) 0) ≠ 0 := by
+      intro h; rw [h,mul_zero] at hs; exact (lt_irrefl 0) hs
+    obtain ⟨hneq,hmob⟩ := canonical_force_mob hc hε hεπ hT.le hgap hin hsin (t := 0) (by simpa using hT.le)
+    change cis (θ 0) ≠ cis (w 0 ω+g 0 ω) at hneq
+    change mob (A 0) (C 0-wch A C θ W 0) (cis (θ 0)) (cis (w 0 ω+g 0 ω)) =
+      ((V 0-Wh A0 p.ε y f 0 : ℝ) : ℂ) at hmob
+    have hwch0 : wch A C θ W 0 = 0 := by rw [←hwin.chordDriver_zero]; exact h0
+    have hWh0 : Wh A0 p.ε y f 0 = 0 := by
+      have he := hwin.chordDriver_clock (left_mem_Icc.2 hT.le)
+      rw [hwin.u_zero,h0] at he
+      obtain ⟨-, -, -, -, hze⟩ := canonical_window hc hε hεπ hA hT hy
+      change ∀ r ∈ Icc 0 T, zc θ W r = Zp p.ε y f r at hze
+      rw [wch,hze 0 ⟨le_rfl,hT.le⟩] at he
+      exact he.symm
+    rw [hwch0,sub_zero,hWh0,sub_zero,hA0,hθ0] at hmob
+    rw [←hmob,mobInv_mob hA.ne' (cis_ne_zero _) (sub_ne_zero.2 (by simpa only [hθ0] using hneq))] at hforce
+    exact hforce
+  · rw [if_neg hτ]
+    rw [max_eq_right (hmV (lt_of_le_of_ne zero_le (Ne.symm hτ))).le] at hforce
+    rw [hwin.radialTip_eq h0 hη' hηc hτI.2,hmread,hA0,hθ0]
+    exact hforce
+
+
+/-- The right-contact specialization of the signed force impression. -/
+theorem radial_right_force_eq_last_contact {Ω : Type} {p : Prm} {w g : ℝ≥0 → Ω → ℝ} {ω : Ω}
+    (hc : Continuous (w · ω)) (hε : 0 < p.ε) (hεπ : p.ε < π)
+    (hA : 0 < a0F p w g ω) {T : ℝ} (hT : 0 < T)
+    (hy : ∀ r ∈ Icc 0 T, Yp p.ε (y0 p w ω) (rp w ω) r ∈ Icc (4*p.ε) (2*π-4*p.ε))
+    (hgap : GapOn (rp w ω) (rp g ω) T) (hs : 0 < Real.sin (bb p.ε (y0 p w ω) (rp w ω) (rp g ω) 0))
+    {η : ℝ → ℂ}
+    (hη : IsLoewnerTraceLT (chD (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T)
+      (up (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T) η)
+    (hηc : ContinuousOn η (Icc 0 (up (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T)))
+    (hcontact : WinHyp.ContactOrder .right
+      (Vh (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) (rp g ω) 0)
+      η (up (a0F p w g ω) p.ε (y0 p w ω) (rp w ω) T))
+    {t τ : ℝ≥0} (ht : (t : ℝ) < T) (hτ : 0 < τ) (hτt : τ ≤ t)
+    (hcircle : radialTip (fun r => w r ω) τ ∈ circle)
+    (hlast : ∀ r ≤ t, radialTip (fun r => w r ω) r ∈ circle → r ≤ τ) :
+    radialInv (fun r => w r ω) t (cis (w t ω+g t ω)) = radialTip (fun r => w r ω) τ := by
+  simpa only [if_neg hτ.ne'] using radial_signed_force_eq_last_contact hc hε hεπ hA hT hy hgap
+    (s := .right) (by simpa [Side.sign] using hs) hη hηc hcontact ht hτt hcircle hlast
 
 end IGBlueprint.Lib.N23_1
