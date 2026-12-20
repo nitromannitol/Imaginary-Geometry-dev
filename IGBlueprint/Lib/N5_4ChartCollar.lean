@@ -13,16 +13,14 @@ open SupercriticalConformalCovariance (IsConformalBijection)
 
 namespace IGBlueprint.Lib.N5_4
 
-theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y : ℂ}
-    {a b : ℝ} (hU : U ⊆ H) (hFc : ContinuousOn F (closure half))
-    (hFi : InjOn F (closure half)) (hFim : F '' closure half = pt '' closure U)
-    (hF : IsConformalBijection (localCoord F) H U)
-    (hΨc : ContinuousOn Ψ (closure U \ {y}))
-    (hΨ : MapsTo Ψ U H) (hInv : ∀ z ∈ closure U, z ≠ y → F (pt (Ψ z)) = pt z)
-    (hyU : y ∉ U) (hy : 0 < y.im) (ha : Ψ (a : ℂ) = (b : ℂ))
-    (haU : (a : ℂ) ∈ closure U) {r : ℝ} (hr : 0 < r)
-    (hcol : ball (a : ℂ) r ∩ H ⊆ U) :
-    UpperCollar H F b := by
+/-- The finite inverse collar has continuous and injective planar
+coordinates on the entire closed upper half-plane. -/
+theorem coord_on_closed_half {U : Set ℂ} {F : SphereMap}
+    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
+    (hFim : F '' closure half = pt '' closure U) :
+    (∀ z ∈ QuantumZipper.Hbar, F (pt z) = pt (localCoord F z)) ∧
+      ContinuousOn (localCoord F) QuantumZipper.Hbar ∧
+      InjOn (localCoord F) QuantumZipper.Hbar := by
   let f := localCoord F
   have hpa (z : ℂ) (hz : z ∈ QuantumZipper.Hbar) : pt z ∈ closure half :=
     N4_5.pt_mem_closure_half hz
@@ -42,6 +40,22 @@ theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y : 
   have hfi : InjOn f QuantumZipper.Hbar := fun z hz v hv he =>
     OnePoint.coe_injective (hFi (hpa z hz) (hpa v hv)
       ((hfin z hz).trans ((congrArg pt he).trans (hfin v hv).symm)))
+  exact ⟨hfin,hfc,hfi⟩
+
+theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y : ℂ}
+    {a b : ℝ} (hU : U ⊆ H) (hFc : ContinuousOn F (closure half))
+    (hFi : InjOn F (closure half)) (hFim : F '' closure half = pt '' closure U)
+    (hF : IsConformalBijection (localCoord F) H U)
+    (hΨc : ContinuousOn Ψ (closure U \ {y}))
+    (hΨ : MapsTo Ψ U H) (hInv : ∀ z ∈ closure U, z ≠ y → F (pt (Ψ z)) = pt z)
+    (hyU : y ∉ U) (hy : 0 < y.im) (ha : Ψ (a : ℂ) = (b : ℂ))
+    (haU : (a : ℂ) ∈ closure U) {r : ℝ} (hr : 0 < r)
+    (hcol : ball (a : ℂ) r ∩ H ⊆ U) :
+    UpperCollar H F b := by
+  let f := localCoord F
+  have hpa (z : ℂ) (hz : z ∈ QuantumZipper.Hbar) : pt z ∈ closure half :=
+    N4_5.pt_mem_closure_half hz
+  obtain ⟨hfin,hfc,hfi⟩ := coord_on_closed_half hFc hFi hFim
   have han : (a : ℂ) ≠ y := fun he => hy.ne' (by rw [← he,Complex.ofReal_im])
   have hFb : F (realPt b) = realPt a := by
     have h := hInv (a : ℂ) haU han
@@ -52,6 +66,7 @@ theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y : 
     have hm : F (pt z) ∈ pt '' closure U := hFim ▸ mem_image_of_mem F (hpa z hz)
     rw [hfin z hz] at hm
     obtain ⟨v,hv,he⟩ := hm
+    change localCoord F z ∈ closure U
     exact (OnePoint.coe_injective he) ▸ hv
   have hbd (t : ℝ) : f t ∉ U := by
     intro ht
@@ -62,7 +77,7 @@ theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y : 
     simp at this
   have hcont := (hfc (b:ℂ) (by change 0 ≤ (b:ℂ).im; simp)).tendsto
   have hnear : ∀ᶠ z in 𝓝[QuantumZipper.Hbar] (b : ℂ), f z ∈ ball (a : ℂ) r :=
-    hcont.eventually (by rw [hfb]; exact ball_mem_nhds _ hr)
+    hcont.eventually (by change ball (a:ℂ) r ∈ 𝓝 (f b); rw [hfb]; exact ball_mem_nhds _ hr)
   obtain ⟨d,hd,hd'⟩ := Metric.eventually_nhds_iff.1 (eventually_nhdsWithin_iff.1 hnear)
   have hreal (z : ℂ) (hz : z ∈ ball (b : ℂ) d) (him : z.im = 0) : (f z).im = 0 := by
     have hzH : z ∈ QuantumZipper.Hbar := him.symm.le
