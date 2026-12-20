@@ -47,9 +47,9 @@ theorem actual_full_holder_collar {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Me
       IsLocalSetMean K₂ (WholeField.centredField f u₀) P g₂ ∧
       ∀ᵐ ω ∂P,∃ u : ℂ → ℝ,InnerProductSpace.HarmonicOnNhd u (H\K ω) ∧
         (∀ φ : TestOn upperHalfPlaneOpens,tsupport φ ⊆ H\K ω → g ω φ-g₂ ω φ=∫ z,u z*φ z) ∧
-        ∀ y ρ : ℝ,0<ρ → 
-          (∀ z∈H\fillH (L ω '' Icc 0 s),ConformalImage.mapOut (fillH (L ω '' Icc 0 s)) z∈ball (y:ℂ) ρ → z∉K ω) → 
-          ∀ F : Filter ℂ,F ≤ 𝓟 (H\fillH (L ω '' Icc 0 s)) → 
+        ∀ y ρ : ℝ,0<ρ →
+          (∀ z∈H\fillH (L ω '' Icc 0 s),ConformalImage.mapOut (fillH (L ω '' Icc 0 s)) z∈ball (y:ℂ) ρ → z∉K ω) →
+          ∀ F : Filter ℂ,F ≤ 𝓟 (H\fillH (L ω '' Icc 0 s)) →
             Tendsto (ConformalImage.mapOut (fillH (L ω '' Icc 0 s))) F (𝓝 (y:ℂ)) → Tendsto u F (𝓝 0) := by
   classical
   obtain ⟨Lc,hc,hm,h0,_,ha,_,_⟩ := exists_capped_version AuditFix.ContactInputs.lemma75 hk.1 hk.2 hD hG hL u₀ (capR s s)
