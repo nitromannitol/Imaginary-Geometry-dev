@@ -34,14 +34,14 @@ theorem new_boundary_of_fill_growth {A B : Set ℂ} (hA : IsCompact A) (hB : IsC
 capacity clock, must agree at every physical time of nontrivial local
 hull growth. -/
 theorem collapse_of_hull_agreement {a : HalfPath} (ha : a.valid) {b : Stage}
-    (hb : b.life = ⊤) (hgen : b.generated) (hinf : Tendsto a.cap atTop atTop)
+    (hb : b.life = ⊤) (hgen : IsGeneratingTrace b.W b.life b.η) (hinf : Tendsto a.cap atTop atTop)
     (hEq : ∀ t, a.exterior t = H \ b.toDrive.hull (a.cap t)) : a.collapse b := by
   refine ⟨hb,hinf,hEq,fun t ht => ?_⟩
-  have hηc : Continuous b.η := continuousOn_univ.1 (by simpa [hb] using hgen.1.2.1)
+  have hηc : Continuous b.η := continuousOn_univ.1 (by simpa [hb] using hgen.2.1)
   have hfill (t : ℝ≥0) : fillH (a.track t) = fillH (b.track (a.cap t)) := by
     have h := hEq t
     rw [exterior_eq_fill ha] at h
-    have hg := hgen.1.2.2 (a.cap t) (by simp [hb])
+    have hg := hgen.2.2 (a.cap t) (by simp [hb])
     have hg' : b.toDrive.hull (a.cap t) = fillH (b.track (a.cap t)) :=
       (fillH_eq_iff_isFilling_of_isClosed (N29_3.isCompact_image hηc _).isBounded (N29_3.isCompact_image hηc _).isClosed (fun z hz => hz.1)).1 hg
     rw [hg'] at h
@@ -88,7 +88,7 @@ theorem collapse_of_hull_agreement {a : HalfPath} (ha : a.valid) {b : Stage}
       rw [hfill s]
       exact mem_fillH_of_mem_closure hz.1 (subset_closure ⟨v,⟨hv.1,h⟩,he⟩)
   by_cases h0 : t = 0
-  · subst t; rw [ha.2.1,(n29_3 a ha).2.1,hgen.1.1]
+  · subst t; rw [ha.2.1,(n29_3 a ha).2.1,hgen.1]
   · apply eq_of_dist_eq_zero
     apply le_antisymm _ dist_nonneg
     apply le_of_forall_pos_le_add fun ε hε => ?_
