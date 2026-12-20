@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N22_1PlaneCollarResidual
+import IGBlueprint.Lib.N22_1PlaneGermAnchor
 import IGBlueprint.Lib.N22_1CollarTransport
 
 set_option autoImplicit false
@@ -32,13 +33,16 @@ theorem cmIso_inner_localTest (hh : IsWholePlaneGFF h P) {A : Window}
 /-- For any Gaussian coordinate orthogonal to the outer side, its
 plane collar residual is exactly the same projected supported energy
 in a common proper interior. -/
-theorem plane_local_residual_transport (hh : IsNormalizedWPGFF h P)
+theorem plane_local_residual_transport_of_range (hh : IsNormalizedWPGFF h P)
     {V B C A : Window} (hVne : (points V).Nonempty)
-    (hV : Disjoint (points V) (sphere (0:ℂ) 1))
+    (hAdm : ZBAdmissible V)
     (hBC : Disjoint (points B) (points C))
     (hA : ZBAdmissible A) (hAne : (points A).Nonempty) (hBA : B≤A)
     {X Y : Set ℂ} {ε : ℝ} (hε : 0<ε)
     (hXA : X⊆points A)
+    (hRange : ∀ v : gradClosure (⊤ : Window) (zeroSpace (⊤ : Window)),
+      (∀ u∈germSpan hh.1 (nbhdO ε (points V)ᶜ),⟪u,cmIso hh.1 ⊤ v⟫=0) →
+      cmIso hh.1 ⊤ v∈Set.range (cmIso hh.1 V))
     (hX : (nbhdO ε (points V)ᶜ : Set ℂ)⊆X) (hY : Disjoint (points V) Y)
     (α : PlaneTest) (hα : mass α=1) (hαX : tsupport α⊆X)
     (hαV : Disjoint (tsupport α) (points V))
@@ -92,7 +96,7 @@ theorem plane_local_residual_transport (hh : IsNormalizedWPGFF h P)
   · intro x hx
     exact ⟨cmIso_mem_gaussSpace hh.1 A x,hLocal x hx.1⟩
   · intro y hy
-    obtain ⟨u,v,hyuv,hu,hv⟩ := plane_collar_split hh hVne hV hBC hε hX hY α hα hαX hαV
+    obtain ⟨u,v,hyuv,hu,hv⟩ := plane_collar_split_of_range hh hVne hAdm hBC hε hRange hX hY α hα hαX hαV
       hψ hθ hψK hθK hψB hθC hψb hθb hcut hy.1 hy.2
     let x := inclEnergy hIA u
     have hx : x∈S := by
@@ -139,5 +143,67 @@ theorem plane_local_residual_transport (hh : IsNormalizedWPGFF h P)
       change inclEnergy (inf_le_left : A'≤A) w'=w.1 at hw'
       rw [←hw',cmIso_inclEnergy hh.1]
       exact (real_inner_comm _ _).trans (cmIso_disjoint hh.1 (hBC.mono inter_subset_right inter_subset_right) w' v)
+
+
+
+/-- The circle-normalized local transport follows from the general
+collar-range argument. -/
+theorem plane_local_residual_transport (hh : IsNormalizedWPGFF h P)
+    {V B C A : Window} (hVne : (points V).Nonempty)
+    (hV : Disjoint (points V) (sphere (0:ℂ) 1))
+    (hBC : Disjoint (points B) (points C))
+    (hA : ZBAdmissible A) (hAne : (points A).Nonempty) (hBA : B≤A)
+    {X Y : Set ℂ} {ε : ℝ} (hε : 0<ε)
+    (hXA : X⊆points A)
+    (hX : (nbhdO ε (points V)ᶜ : Set ℂ)⊆X) (hY : Disjoint (points V) Y)
+    (α : PlaneTest) (hα : mass α=1) (hαX : tsupport α⊆X)
+    (hαV : Disjoint (tsupport α) (points V))
+    {ψ θ : ℂ→ℝ} (hψ : smooth ψ) (hθ : smooth θ)
+    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
+    (hψB : tsupport ψ⊆points B) (hθC : tsupport θ⊆points C)
+    (hψb : ∀ z,|ψ z|≤1) (hθb : ∀ z,|θ z|≤1)
+    (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Y)
+    (f : Lp ℝ 2 P) (hf : f∈gaussSpace (pairProc h) (memLp_pair hh.1))
+    (q : gradClosure A (zeroSpace A))
+    (hpair : ∀ x : gradClosure A (zeroSpace A),⟪f,cmIso hh.1 A x⟫=⟪q,x⟫)
+    (hOuter : ∀ v : gradClosure (V⊓C : Window) (zeroSpace (V⊓C : Window)),⟪f,cmIso hh.1 (V⊓C) v⟫=0) :
+    let S := collarNull A X ⊓ supportedEnergy A (points B)
+    let T := gaussSpace (pairProc h) (memLp_pair hh.1) ⊓ (germSpan hh.1 X)ᗮ
+    letI : CompleteSpace ↥S := (isClosed_collarNull A X |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
+    letI : CompleteSpace ↥T := ((Submodule.isClosed_topologicalClosure _).inter (Submodule.isClosed_orthogonal _)).completeSpace_coe
+    T.starProjection f=cmIso hh.1 A (S.starProjection q) :=
+  plane_local_residual_transport_of_range hh hVne (MarkovAdm.zbAdmissible_of_disjoint_sphere hV)
+    hBC hA hAne hBA hε hXA (fun v hv=>mem_range_cmIso_of_orth_unbdd hh hV hε v hv)
+    hX hY α hα hαX hαV hψ hθ hψK hθK hψB hθC hψb hθb hcut f hf q hpair hOuter
+
+/-- The arbitrary collar anchor removes the unit-circle placement requirement. -/
+theorem plane_local_residual_transport_anchored (hh : IsNormalizedWPGFF h P)
+    {V B C A : Window} (hVne : (points V).Nonempty)
+    (hAdm : ZBAdmissible V)
+    (hBC : Disjoint (points B) (points C))
+    (hA : ZBAdmissible A) (hAne : (points A).Nonempty) (hBA : B≤A)
+    {X Y : Set ℂ} {ε : ℝ} (hε : 0<ε)
+    (hXA : X⊆points A)
+    (hX : (nbhdO ε (points V)ᶜ : Set ℂ)⊆X) (hY : Disjoint (points V) Y)
+    (α : PlaneTest) (hα : mass α=1) (hαX : tsupport α⊆X)
+    (hαV : Disjoint (tsupport α) (points V))
+    (hαO : tsupport α⊆(nbhdO ε (points V)ᶜ : Set ℂ))
+    {ψ θ : ℂ→ℝ} (hψ : smooth ψ) (hθ : smooth θ)
+    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
+    (hψB : tsupport ψ⊆points B) (hθC : tsupport θ⊆points C)
+    (hψb : ∀ z,|ψ z|≤1) (hθb : ∀ z,|θ z|≤1)
+    (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Y)
+    (f : Lp ℝ 2 P) (hf : f∈gaussSpace (pairProc h) (memLp_pair hh.1))
+    (q : gradClosure A (zeroSpace A))
+    (hpair : ∀ x : gradClosure A (zeroSpace A),⟪f,cmIso hh.1 A x⟫=⟪q,x⟫)
+    (hOuter : ∀ v : gradClosure (V⊓C : Window) (zeroSpace (V⊓C : Window)),⟪f,cmIso hh.1 (V⊓C) v⟫=0) :
+    let S := collarNull A X ⊓ supportedEnergy A (points B)
+    let T := gaussSpace (pairProc h) (memLp_pair hh.1) ⊓ (germSpan hh.1 X)ᗮ
+    letI : CompleteSpace ↥S := (isClosed_collarNull A X |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
+    letI : CompleteSpace ↥T := ((Submodule.isClosed_topologicalClosure _).inter (Submodule.isClosed_orthogonal _)).completeSpace_coe
+    T.starProjection f=cmIso hh.1 A (S.starProjection q) :=
+  plane_local_residual_transport_of_range hh hVne hAdm
+    hBC hA hAne hBA hε hXA (fun v hv=>plane_germ_range_anchor hh hε α hα hαO v hv)
+    hX hY α hα hαX hαV hψ hθ hψK hθK hψB hθC hψb hθb hcut f hf q hpair hOuter
 
 end IGBlueprint.Lib.N22_1
