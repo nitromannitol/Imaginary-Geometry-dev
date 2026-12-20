@@ -37,8 +37,7 @@ theorem deck_fresh_transition {A : Curve} {u : ℂ} (hu : u∈H)
   let T := coverShift n
   obtain ⟨hb,ho⟩ := coverShift_liftedStem hu ha hopen n
   have hhydro := finite_halfCut_hydro ⟨0,hb.2.1⟩ hb.2.2.1.1
-  have hfinish : B.finish=T A.finish := (N74_1Prop.start_finish_map ha.1
-    (coverShift_continuous n) (coverShift_injective n)).2
+  have hfinish : B.finish=T A.finish := (map_endpoints (coverShift_continuous n).continuousOn).2
   have hxR : realPt x∈frontier half := by
     rw [N1_1.isOpen_half.frontier_eq]
     exact N4_5B.realPt_mem_frontier x
