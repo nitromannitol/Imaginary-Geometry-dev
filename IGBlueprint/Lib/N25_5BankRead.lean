@@ -12,7 +12,6 @@ noncomputable section
 open Set Filter Topology MeasureTheory
 open IGBlueprint QuantumZipper LQGMetric
 open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
-open InteractingSLE.GFF
 
 open scoped N25Bank
 
@@ -24,7 +23,7 @@ open N25_5BankPairing
 theorem pullAdd_zero_bank {U A : Window} {r : ℝ} {f : ℂ → ℂ}
     (hf : BankChartHyp[points A, r, f]) (hAU : A ≤ U) (T : Fld U) (ψ : Test (hCap r)) :
     pullAdd (hCap r) f (fun _ => 0) T ψ =
-      T (testIncl (bankImage hf) U (confPushTest (bankBijection hf) ψ)) := by
+      T ((TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := bankImage hf) (Ω₂ := U)) (confPushTest (bankBijection hf) ψ)) := by
   let V := hCap r
   let W := bankImage hf
   let F := bankBijection hf
@@ -32,8 +31,8 @@ theorem pullAdd_zero_bank {U A : Window} {r : ℝ} {f : ℂ → ℂ}
   obtain ⟨P,hP,hPe,_,hPJ⟩ := N4_6FieldCompose.pullAdd_rule (U := U) (V := V) F.1 F.2.injOn
     (fun z hz => hWU (F.2.mapsTo hz)) (b := fun _ => 0) continuousOn_const
   let ρ := confPushTest F ψ
-  let χ := testIncl W U ρ
-  have hχ : (χ : ℂ → ℝ) = ρ := coe_testIncl hWU ρ
+  let χ := (TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := W) (Ω₂ := U)) ρ
+  have hχ : (χ : ℂ → ℝ) = ρ := by simp [χ, TestFunction.monoCLM_apply, hWU]
   have hEq : P ψ = χ := by
     ext y
     by_cases hy : y ∈ f '' points V
