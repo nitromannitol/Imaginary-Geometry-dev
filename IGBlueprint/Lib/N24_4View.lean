@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N24_5Scale
+import IGBlueprint.Lib.N24_5ScaleCore
 import IGBlueprint.Lib.N21_2
 
 set_option autoImplicit false

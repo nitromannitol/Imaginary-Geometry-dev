@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N24_4Exit
-import IGBlueprint.Lib.N24_5D
+import IGBlueprint.Lib.N24_5DCore
 import InteractingSLE.Spec.Supplement.FlowDilateCov
 
 /-! The zero-boundary covariance transforms for all plane tests,

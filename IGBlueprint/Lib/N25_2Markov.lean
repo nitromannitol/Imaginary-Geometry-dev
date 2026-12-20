@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N25_2TestIntegrable
 import IGBlueprint.Lib.N25_2CM
 import IGBlueprint.Lib.N25_2GffLaw
 import InteractingSLE.GFF.Markov
@@ -61,16 +62,6 @@ theorem map_add_eq_addLaw {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsP
   rw [addLaw, ← (indepFun_iff_map_prod_eq_prod_map_map hX.aemeasurable hY.aemeasurable).1 hXY,
     Measure.map_map measurable_add (hX.prodMk hY)]
   rfl
-
-/-- `g φ` is integrable when `g` is continuous on `W` and `φ` is a test on `W`. -/
-theorem integrable_mul_test {g : ℂ → ℝ} (hg : ContinuousOn g (points W)) (φ : Test W) :
-    Integrable fun z => g z * φ z := by
-  have hK : IsCompact (tsupport φ) := φ.hasCompactSupport.isCompact
-  have hsub : tsupport φ ⊆ points W := φ.tsupport_subset
-  refine IntegrableOn.integrable_of_forall_notMem_eq_zero (s := tsupport φ)
-    (ContinuousOn.integrableOn_compact hK ((hg.mono hsub).mul φ.continuous.continuousOn)) ?_
-  intro z hz
-  rw [image_eq_zero_of_notMem_tsupport hz, mul_zero]
 
 theorem continuousOn_of_harmonic {g : ℂ → ℝ} {A : Set ℂ}
     (hg : InnerProductSpace.HarmonicOnNhd g A) : ContinuousOn g A :=
