@@ -1,0 +1,56 @@
+import IGBlueprint.Lib.N4_1CommonInitialChart
+
+set_option autoImplicit false
+noncomputable section
+open Set Filter Topology Complex
+open InteractingSLE QuantumZipper ConformalImage IGBlueprint
+namespace IGBlueprint.Lib.N4_1
+
+/-- The positively centered common target chart agrees on the entire
+physical outer cap, with the same scale as the real buffer. -/
+theorem common_initial_chart_outer {N : Nest} {A B : Launch} (hN : N.valid) (hA : A.valid N) (hB : B.valid N)
+    {x L R : ℝ} (hx : x∈Ioo N.inner.r N.middle.r)
+    (hL : N.middle.l≤L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x)
+    {φ ψ : ℂ → ℂ}
+    (hE : IsHPHull (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)))
+    (hF : IsHPHull (H \ Sec7.targetChange (B.wall x) '' (localCoord B.embed '' points N.outer.inside)))
+    (hφ : IsMapOut (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)) φ)
+    (hψ : IsMapOut (H \ Sec7.targetChange (B.wall x) '' (localCoord B.embed '' points N.outer.inside)) ψ) :
+    ∃ c : ℝ, 0<c ∧
+      (∀ y∈Icc L R, initialRealChart (B.wall x) ψ (B.wall y)/c=initialRealChart (A.wall x) φ (A.wall y)) ∧
+      (∀ z∈points N.outer.inside,
+        targetInitialChart (B.wall x) ψ (localCoord B.embed z)=
+          (c:ℂ)*targetInitialChart (A.wall x) φ (localCoord A.embed z)) := by
+  obtain ⟨c,hc,d,he⟩ := common_target_cap_affine hN hA hB hx hφ hψ
+  let F₀ := fun y : ℝ => reflectMapOut φ (Sec7.targetChangeReal (A.wall x) (A.wall y):ℂ)
+  let G₀ := fun y : ℝ => reflectMapOut ψ (Sec7.targetChangeReal (B.wall x) (B.wall y):ℂ)
+  have hmid : Icc L R⊆N.middle.flat := fun y hy =>
+    ⟨hL.trans hy.1,hy.2.trans (hRx.trans hx.2).le⟩
+  have hout : ∀ y∈Icc L R, y∈N.outer.flat := fun y hy =>
+    Ioo_subset_Icc_self (contact_strict hN (cap_real_mem_closure hN.2.1 (hmid hy))).1
+  have hz : (0:ℝ)∈Icc L R := ⟨(hLi.trans hN.1.1).le,(hN.1.2.1.trans hRi).le⟩
+  have hwall : ∀ y∈Icc L R, G₀ y=(c:ℂ)*F₀ y+d := by
+    intro y hy
+    exact boundary_affine_of_tendsto (cap_real_mem_closure hN.2.2.1 (hout y hy)) he
+      (target_wall_limit hN hA hx hL hLi hRi hRx hE hφ hy)
+      (target_wall_limit hN hB hx hL hLi hRi hRx hF hψ hy)
+  have hf0 : F₀ 0=reflectMapOut φ 0 := by simp [F₀,wall_origin hA]
+  have hg0 : G₀ 0=reflectMapOut ψ 0 := by simp [G₀,wall_origin hB]
+  have hr0 := congrArg Complex.re (hwall 0 hz)
+  rw [hf0,hg0,add_re,mul_re,ofReal_re,ofReal_im,zero_mul,sub_zero,ofReal_re] at hr0
+  refine ⟨c,hc,?_,?_⟩
+  · intro y hy
+    have h := centered_affine_values hc hz hwall y hy
+    rw [hf0,hg0] at h
+    exact h
+  · intro z hz
+    have haff : reflectMapOut ψ (Sec7.targetChange (B.wall x) (localCoord B.embed z))=
+        (c:ℂ)*reflectMapOut φ (Sec7.targetChange (A.wall x) (localCoord A.embed z))+d := by
+      rw [reflectMapOut_of_pos ψ (Sec7.targetChange_mem_H (right_anchor_wall_pos hN hB hx) (embed_pt hB hz).2),
+        reflectMapOut_of_pos φ (Sec7.targetChange_mem_H (right_anchor_wall_pos hN hA hx) (embed_pt hA hz).2)]
+      exact he hz
+    unfold targetInitialChart
+    rw [haff,hr0,ofReal_add,ofReal_mul]
+    ring
+
+end IGBlueprint.Lib.N4_1
