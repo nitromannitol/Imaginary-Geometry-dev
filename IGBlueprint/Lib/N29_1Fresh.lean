@@ -79,7 +79,7 @@ theorem exp_sheetLog {b : Fin 2} (N : ℤ) {w : ℂ} (hw : w ≠ 0) :
   · rw [if_neg hb]
     exact Complex.exp_log hw
 
-theorem sheetAt_over (b : Fin 2) (N : ℤ) : (sheetAt b N).over (sheetWin b) := by
+theorem sheetAt_over (b : Fin 2) (N : ℤ) : (sheetAt b N).«over» (sheetWin b) := by
   refine ⟨?_, fun w hw => ?_⟩
   · intro w hw
     show DifferentiableWithinAt ℂ (sheetLog b N) _ w
