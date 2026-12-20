@@ -224,4 +224,40 @@ theorem actual_arg_far {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
       (funext fun z => hphase z z.2) ⟨z₀,hz₀U⟩ h0
   exact ⟨R,hR,fun z hz hzr => congrFun h ⟨z,hz,hzr⟩⟩
 
+/-- The selected argument is the imaginary part of the globally calibrated
+holomorphic logarithm, so it is harmonic throughout the surviving component. -/
+theorem actual_arg_harmonic {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
+    InnerProductSpace.HarmonicOnNhd (a.argDeriv t) (a.exterior t) := by
+  obtain ⟨L,hL,hLe,R,hR,hfar⟩ := exists_calibrated_log ha t
+  obtain ⟨B,hB,hBfar⟩ := actual_arg_far ha t
+  obtain ⟨C,hC,hest⟩ := actual_hydro_expansion ha t
+  let r := max R (max B (4*C))+1
+  let z₀ := (r : ℂ)*I
+  have hr : 0 < r := by dsimp [r]; linarith [le_max_left R (max B (4*C))]
+  have hzH : z₀ ∈ H := by change 0 < ((r : ℂ)*I).im; simpa [mul_im] using hr
+  have hzN : ‖z₀‖ = r := by simp [z₀,norm_mul,abs_of_pos hr]
+  have hz₀ : z₀ ∈ a.exterior t := (hest _ hzH (by rw [hzN]; dsimp [r]; linarith [le_max_right R (max B (4*C)),le_max_right B (4*C)])).1
+  have he₀ : a.argDeriv t z₀ = (L z₀).im := by
+    rw [hBfar z₀ hzH (by rw [hzN]; dsimp [r]; linarith [le_max_left B (4*C),le_max_right R (max B (4*C))]),
+      hfar z₀ hzH (by rw [hzN]; dsimp [r]; linarith [le_max_left R (max B (4*C))]),log_im]
+  have hs := (actual_arg_spec ha t).1
+  have hconn : IsPreconnected (a.exterior t) := by
+    rw [exterior_eq_fill ha]; exact (prefix_hull ha t).isConnected.isPreconnected
+  letI : PreconnectedSpace (a.exterior t) := isPreconnected_iff_preconnectedSpace.mp hconn
+  have hphase (z : ℂ) (hz : z ∈ a.exterior t) : Circle.exp (a.argDeriv t z) = Circle.exp (L z).im := by
+    apply Subtype.ext
+    rw [Circle.coe_exp,Circle.coe_exp]
+    have h1 := hs.2 z hz
+    have h2 := arg_exp_read (L z)
+    rw [hLe z hz] at h2
+    exact mul_left_cancel₀ (by exact_mod_cast norm_ne_zero_iff.2 h1.1 : (‖deriv (a.g t) z‖ : ℂ) ≠ 0)
+      (h1.2.symm.trans h2.2)
+  have he : (fun z : a.exterior t => a.argDeriv t z) = fun z : a.exterior t => (L z).im :=
+    Circle.isCoveringMap_exp.eq_of_comp_eq hs.1.domRestrict (continuous_im.comp_continuousOn hL.continuousOn).domRestrict
+      (funext fun z => hphase z z.2) ⟨z₀,hz₀⟩ he₀
+  intro z hz
+  refine (InnerProductSpace.harmonicAt_congr_nhds ?_).2 (hL.analyticAt ((exterior_open ha t).mem_nhds hz)).harmonicAt_im
+  filter_upwards [(exterior_open ha t).mem_nhds hz] with w hw
+  exact congrFun he ⟨w,hw⟩
+
 end IGBlueprint.Lib.N29_4
