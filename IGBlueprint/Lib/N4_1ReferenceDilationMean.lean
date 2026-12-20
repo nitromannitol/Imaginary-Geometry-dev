@@ -1,0 +1,58 @@
+import IGBlueprint.Lib.N4_1ReferenceStageDilation
+import IGBlueprint.Lib.N4_1ReferenceMeanScale
+import InteractingSLE.Spec.Ito.Loewner
+import IGBlueprint.Lib.N4_1AmbientAffineRead
+
+set_option autoImplicit false
+noncomputable section
+open Set Complex QuantumZipper InteractingSLE IGBlueprint
+open scoped NNReal Real
+open scoped ENNReal
+namespace IGBlueprint.Lib.N4_1
+open N61_1 InteractingSLE.Sec7.Dilation
+
+/-- Positive capacity dilation of a stopped reference stage preserves
+the restarted harmonic value and the actual logarithmic winding. -/
+theorem reference_sdil_mean {c : ℝ≥0} (hc : c≠0) (a : Stage) (w : Word) (T : ℝ≥0)
+    (q : ℝ) (hw : (a.reword w T).ordered) {z : ℂ}
+    (hz : fwdMap (fun r : ℝ => a.W r.toNNReal) T z∈H) :
+    let k := (√(c:ℝ))⁻¹
+    let a' := sdil c a
+    let W := fun r : ℝ => a.W r.toNNReal
+    let W' := fun r : ℝ => a'.W r.toNNReal
+    (a'.reword (wdil k w) (T/c)).mean q (fwdMap W' (T/c) ((k:ℂ)*z))-
+      chi q*(logDerivFwd W' (T/c) ((k:ℂ)*z)).im =
+    (a.reword w T).mean q (fwdMap W T z)-chi q*(logDerivFwd W T z).im := by
+  intro k a' W W'
+  let d := √(c:ℝ)
+  have hd : 0<d := Real.sqrt_pos.2 (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc))
+  have hk : 0<k := inv_pos.2 hd
+  have hd2 : d^2=(c:ℝ) := Real.sq_sqrt c.coe_nonneg
+  let U := fun r => W (d^2*r)/d
+  have hEq : EqOn W' U (Icc 0 ((T/c:ℝ≥0):ℝ)) := by
+    intro r hr
+    have he : c*r.toNNReal=(d^2*r).toNNReal := by
+      apply NNReal.coe_injective
+      rw [NNReal.coe_mul,Real.coe_toNNReal _ hr.1,Real.coe_toNNReal _ (mul_nonneg (sq_nonneg _) hr.1),hd2]
+    change (√(c:ℝ))⁻¹*a.W (c*r.toNNReal)=a.W (d^2*r).toNNReal/d
+    rw [he,div_eq_mul_inv,mul_comm]
+  have ht : d^2*((T/c:ℝ≥0):ℝ)=T := by
+    rw [hd2,NNReal.coe_div,←mul_div_assoc,mul_div_cancel_left₀ _ (NNReal.coe_ne_zero.2 hc)]
+  have hz' : (d:ℂ)*((k:ℂ)*z)=z := by
+    change (d:ℂ)*(((d⁻¹:ℝ):ℂ)*z)=z
+    rw [←mul_assoc,←ofReal_mul,mul_inv_cancel₀ hd.ne',ofReal_one,one_mul]
+  have hmap : fwdMap W' (T/c) ((k:ℂ)*z)=(k:ℂ)*fwdMap W T z := by
+    change fwdMap W' ((T/c:ℝ≥0):ℝ) ((k:ℂ)*z)=_
+    rw [Ito.fwdMap_congr_of_eqOn hEq,B3d.fwdMap_scale_of W hd (T/c).coe_nonneg,hz',ht]
+    change fwdMap W T z/(d:ℂ)=((d⁻¹:ℝ):ℂ)*fwdMap W T z
+    rw [div_eq_mul_inv,ofReal_inv,mul_comm]
+  have hlog : logDerivFwd W' (T/c) ((k:ℂ)*z)=logDerivFwd W T z := by
+    change logDerivFwd W' ((T/c:ℝ≥0):ℝ) ((k:ℂ)*z)=_
+    rw [Ito.logDerivFwd_congr_of_eqOn hEq (T/c).coe_nonneg le_rfl,
+      Theorem14.GW2Sdl.logDerivFwd_scale_of W hd (T/c).coe_nonneg,hz',ht]
+  change ((sdil c a).reword (wdil (√(c:ℝ))⁻¹ w) (T/c)).mean q (fwdMap W' (T/c) ((k:ℂ)*z))-
+    chi q*(logDerivFwd W' (T/c) ((k:ℂ)*z)).im = _
+  rw [reword_sdil_eq hc,hmap,hlog]
+  exact congrArg (fun m : ℝ => m-chi q*(logDerivFwd W T z).im) (word_mean_wdil hk hw q hz)
+
+end IGBlueprint.Lib.N4_1
