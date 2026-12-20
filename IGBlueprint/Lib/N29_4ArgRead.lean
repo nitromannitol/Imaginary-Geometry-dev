@@ -153,7 +153,7 @@ theorem actual_arg_spec {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
     rw [hfar z (diff_subset he) hz,log_im]
 
 /-- Real argument lifts with the same complex value differ by a whole turn. -/
-private theorem arg_eq_of_close {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z)
+theorem arg_eq_of_close {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z)
     (h : |x-y| < 2*π) : x = y := by
   have hn : (‖z‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 hx.1
   have he : exp ((x : ℂ)*I) = exp ((y : ℂ)*I) :=
