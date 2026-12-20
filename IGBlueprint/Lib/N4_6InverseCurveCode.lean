@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N4_6CompactInverse
+import IGBlueprint.Lib.N4_6ChartCode
 import IGBlueprint.Lib.N4_6RandomMap
 import IGBlueprint.Lib.N4_1Seg
 import IGBlueprint.Lib.LiftedFuture

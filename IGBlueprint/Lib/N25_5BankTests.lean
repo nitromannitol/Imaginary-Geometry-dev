@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_5BankCovariance
-import IGBlueprint.Lib.N26_6O
+import IGBlueprint.Lib.N26_6OddBase
 
 /-! The actual frozen dyadic transverse tests, with squared norm of
 order the reciprocal collar width and Green variance of order the
@@ -12,6 +12,8 @@ open Set Filter Topology MeasureTheory Metric
 open scoped ENNReal
 open IGBlueprint QuantumZipper LQGMetric
 open SupercriticalConformalCovariance
+
+open scoped N25Bank
 
 namespace IGBlueprint.Lib.N25_5BankTests
 
@@ -124,7 +126,7 @@ theorem bankTest_exact {ψ : ℝ → ℝ} {ρ r : ℝ} (hρ : 0 ≤ ρ)
 /-- Green variance of the actual transverse test through an exposed
 bank decreases geometrically, also for any smaller surviving window. -/
 theorem bankTest_cov_decay {A B : Window} {r : ℝ} {f : ℂ → ℂ}
-    (hf : bankChart (points A) r f) (hBA : B ≤ A)
+    (hf : BankChartHyp[points A, r, f]) (hBA : B ≤ A)
     {ψ : ℝ → ℝ} {ρ s : ℝ} (hρ : 0 ≤ ρ) (hψ : smoothReal ψ)
     (hψS : tsupport ψ ⊆ Ioo (-ρ) ρ) {n : ℕ} (hn : ρ+((2:ℝ)^n)⁻¹ < s) (hs : s < r) :
     let χ := confPushTest (bankBijection hf) (bankTest (hCap r) ψ n)

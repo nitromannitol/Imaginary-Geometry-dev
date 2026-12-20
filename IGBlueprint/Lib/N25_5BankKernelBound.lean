@@ -14,7 +14,8 @@ open scoped ENNReal Distributions
 open IGBlueprint LQGMetric QuantumZipper
 open SupercriticalConformalCovariance SupercriticalConformalCovariance.Reversal
 open SmallGammaGeodesics.CC
-open InteractingSLE.GFF
+
+open scoped N25Bank
 
 namespace IGBlueprint.Lib.N25_5BankKernelBound
 
@@ -44,12 +45,12 @@ def BankChars {U : Window} (μ : Measure (Fld U)) (B : Window) : Prop :=
 /-- The kernel bound holds for every test compactly supported in an open
 subrectangle of the collar. No chart-dependent exceptional set is taken. -/
 theorem bankKernel_sq_le {U A B : Window} {r : ℝ} {f : ℂ → ℂ}
-    (hf : bankChart (points A) r f) (hAU : A ≤ U) (hBA : B ≤ A)
+    (hf : BankChartHyp[points A, r, f]) (hAU : A ≤ U) (hBA : B ≤ A)
     (μ : Measure (Fld U)) [IsProbabilityMeasure μ] (hc : BankChars μ B)
     {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e) (hs : s < r) (hRect : bankRect a b e ⊆ ball 0 s)
     {O : Set ℂ} (hO : IsOpen O) (hOV : O ⊆ points (hCap r)) (hOR : O ⊆ bankRect a b e)
     (ψ : Test (hCap r)) (hψ : tsupport ψ ⊆ O) :
-    (∫⁻ T, ENNReal.ofReal ((T (testIncl (bankImage hf) U (confPushTest (bankBijection hf) ψ)))^2) ∂μ) ≤
+    (∫⁻ T, ENNReal.ofReal ((T ((TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := bankImage hf) (Ω₂ := U)) (confPushTest (bankBijection hf) ψ)))^2) ∂μ) ≤
       ENNReal.ofReal (2*Real.pi*e^2*(∫ z, (ψ z)^2)) := by
   let V := hCap r
   let W := bankImage hf
@@ -106,10 +107,10 @@ theorem bankKernel_sq_le {U A B : Window} {r : ℝ} {f : ℂ → ℂ}
   let p : 𝓓^{⊤}_{supportK j}(ℂ,ℝ) :=
     ⟨ρ,ρ.contDiff,fun z hz => image_eq_zero_of_notMem_tsupport (fun hzρ => hz (hj hzρ))⟩
   have hpW : TestFunction.ofSupportedIn hjW p = ρ := by ext z; rfl
-  have hpU : TestFunction.ofSupportedIn j.2 p = testIncl W U ρ := by
+  have hpU : TestFunction.ofSupportedIn j.2 p = (TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := W) (Ω₂ := U)) ρ := by
     ext z
-    change ρ z = testIncl W U ρ z
-    rw [coe_testIncl (hW.trans hAU)]
+    change ρ z = (TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := W) (Ω₂ := U)) ρ z
+    simp [TestFunction.monoCLM_apply, hW.trans hAU]
   have hp : L p = ψ := by
     change confPushTest (inverse_conformal F) (TestFunction.ofSupportedIn hjW p) = ψ
     rw [hpW,confPushTest_inverse_left]

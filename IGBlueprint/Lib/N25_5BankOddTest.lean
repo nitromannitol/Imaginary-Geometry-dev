@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_5BankWeyl
-import IGBlueprint.Lib.N26_2R
+import IGBlueprint.Lib.N26_2Calc
 
 /-! Pairing an odd extension against a full-disk test equals pairing the
 upper function against the antisymmetrized test. The Laplacian commutes
@@ -34,15 +34,15 @@ theorem oddBank_eq_sub (g : ℂ → ℝ) (z : ℂ) :
   · have hz : z ∉ H := not_lt_of_ge h.le
     have hsz : star z ∈ H := by change 0 < (star z).im; rw [hs]; exact neg_pos.2 h
     rw [indicator_of_notMem hz,indicator_of_mem hsz]
-    simp [oddBank,h,not_lt_of_ge h.le]
+    simp [oddBank,N26_2.oddExt,h,not_lt_of_ge h.le]
   · have hz : z ∉ H := by change ¬ 0 < z.im; simp [h]
     have hsz : star z ∉ H := by change ¬ 0 < (star z).im; simp [hs,h]
     rw [indicator_of_notMem hz,indicator_of_notMem hsz]
-    simp [oddBank,h]
+    simp [oddBank,N26_2.oddExt,h]
   · have hz : z ∈ H := h
     have hsz : star z ∉ H := by change ¬ 0 < (star z).im; rw [hs]; exact not_lt_of_ge (neg_nonpos.mpr h.le)
     rw [indicator_of_mem hz,indicator_of_notMem hsz]
-    simp [oddBank,h]
+    simp [oddBank,N26_2.oddExt,h]
 
 /-- Pair a reflected odd function with a test by using the upper-bank
 antisymmetric pairing. The hypotheses are met by compact tests in a

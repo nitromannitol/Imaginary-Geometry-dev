@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_5BankPairing
-import IGBlueprint.Lib.N26_2L
+import IGBlueprint.Lib.N26_2Hvalue
 import LQGMetric.Complex.HarmonicComp
 
 /-! The actual difference of the two prescribed lifts is harmonic in
@@ -12,7 +12,8 @@ noncomputable section
 open Set Filter Topology MeasureTheory Metric
 open IGBlueprint QuantumZipper LQGMetric
 open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
-open InteractingSLE.GFF
+
+open scoped N25Bank
 
 namespace IGBlueprint.Lib.N25_5BankHarmonic
 
@@ -49,11 +50,11 @@ Its distribution pairings are the actual transported pairings. -/
 theorem harmonic_bank_difference {U A B : Window} {M₁ M : Fld U}
     (hBA : B ≤ A) (hBU : B ≤ U)
     (hM₁ : HarmonicDist M₁ (points A)) (hM : HarmonicDist M (points B))
-    {r : ℝ} {f : ℂ → ℂ} (hf : bankChart (points A) r f)
+    {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[points A, r, f])
     (havoid : MapsTo f (halfDisk r) (points B)) :
     Harmonic (halfDisk r) (hvalue (M-M₁) ∘ f) ∧
       ∀ ψ : Test (hCap r),
-        (M-M₁) (testIncl (bankImage hf) U (confPushTest (bankBijection hf) ψ)) =
+        (M-M₁) ((TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := bankImage hf) (Ω₂ := U)) (confPushTest (bankBijection hf) ψ)) =
           ∫ z, hvalue (M-M₁) (f z)*ψ z := by
   obtain ⟨g,hg,hr⟩ := harmonicDist_sub_of_le hBA hBU hM₁ hM
   have hval : EqOn (hvalue (M-M₁)) g (points B) :=
@@ -69,8 +70,8 @@ theorem harmonic_bank_difference {U A B : Window} {M₁ M : Fld U}
     exact (InnerProductSpace.harmonicAt_congr_nhds hev).2 (hg' z hz)
   · have hV : bankImage hf ≤ B := image_subset_iff.2 havoid
     let ρ := confPushTest (bankBijection hf) ψ
-    have hχ : (testIncl (bankImage hf) U ρ : ℂ → ℝ) = ρ :=
-      coe_testIncl (hV.trans hBU) ρ
+    have hχ : ((TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := bankImage hf) (Ω₂ := U)) ρ : ℂ → ℝ) = ρ :=
+      by simp [TestFunction.monoCLM_apply, hV.trans hBU]
     rw [hr _ (by rw [hχ]; exact ρ.tsupport_subset.trans hV),hχ,
       integral_mul_confPushTest (bankBijection hf) ψ g]
     apply integral_congr_ae

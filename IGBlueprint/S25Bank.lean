@@ -1,5 +1,6 @@
 import IGBlueprint.S24Window
 import IGBlueprint.Gauges
+import IGBlueprint.Lib.N25_5BankComplete
 
 set_option autoImplicit false
 noncomputable section
@@ -33,6 +34,6 @@ theorem n25_5 {Ω : Type} (G₁ G : MeasurableSpace Ω) [mΩ : MeasurableSpace �
     (hc : Recorded P G₁ f) (hf : ∀ᵐ x ∂P, bankChart (points (A x)) r (f x)) :
     ∀ᵐ x ∂P, MapsTo (f x) (halfDisk r) (points (B x)) →
       ∀ u ∈ Ioo 0 r, oddAcross u (hvalue (M x - M₁ x) ∘ f x) := by
-  sorry
+  exact IGBlueprint.Lib.N25_5BankComplete.splitMean_oddAcross G₁ G P b h M₁ M A B f r hp hg ha hs hm₁ hm hc hf
 
 end IGBlueprint

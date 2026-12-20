@@ -13,6 +13,8 @@ open scoped ENNReal RealInnerProductSpace
 open IGBlueprint QuantumZipper QuantumZipper.K3 LQGMetric
 open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
 
+open scoped N25Bank
+
 namespace IGBlueprint.Lib.N25_5BankCovariance
 
 open N25_5BankRectangle N25_5BankPairing N30_2AmbientCov
@@ -33,7 +35,7 @@ theorem admissible_of_pair_bound {A : Set ℂ} {ρ : ℂ → ℝ} (hρ : Continu
 
 /-- The pushed test has both dual measures admissible, from the actual
 bank collar estimate alone. -/
-theorem bankPush_admissible {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart A r f)
+theorem bankPush_admissible {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[A, r, f])
     (ψ : Test (hCap r))
     {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e) (hs : s < r)
     (hRect : bankRect a b e ⊆ ball 0 s) (hψ : tsupport ψ ⊆ bankRect a b e) :
@@ -84,7 +86,7 @@ theorem bankPush_admissible {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bank
 /-- Actual covariance of this pushed test on every subdomain of the
 original bank domain, bounded by the chart collar width squared times
 the squared test norm. -/
-theorem bankPush_cov_le {A B : Window} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart (points A) r f)
+theorem bankPush_cov_le {A B : Window} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[points A, r, f])
     (hBA : B ≤ A)
     (ψ : Test (hCap r))
     {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e) (hs : s < r)
@@ -155,7 +157,7 @@ theorem bankPush_cov_le {A B : Window} {r : ℝ} {f : ℂ → ℂ} (hf : bankCha
 /-- The actual bank-pushed variance scales quadratically even when the
 ambient window has not been assumed globally Greenian. -/
 theorem bankPush_cov_smul_self {A B : Window} {r : ℝ} {f : ℂ → ℂ}
-    (hf : bankChart (points A) r f) (hBA : B ≤ A)
+    (hf : BankChartHyp[points A, r, f]) (hBA : B ≤ A)
     (ψ : Test (hCap r)) {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e) (hs : s < r)
     (hRect : bankRect a b e ⊆ ball 0 s) (hψ : tsupport ψ ⊆ bankRect a b e) (t : ℝ) :
     let ρ := confPushTest (bankBijection hf) ψ

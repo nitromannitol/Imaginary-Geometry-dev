@@ -1,4 +1,4 @@
-import IGBlueprint.S25Bank
+import IGBlueprint.Lib.N25_5BankHyp
 import QuantumZipper.Proofs.GFF.K3.Conformal
 
 /-! Compactly localized pullback of a genuine smooth Dirichlet test
@@ -12,6 +12,8 @@ noncomputable section
 open Set Filter Topology MeasureTheory Metric
 open QuantumZipper QuantumZipper.K3 IGBlueprint
 
+open scoped N25Bank
+
 namespace IGBlueprint.Lib.N25_5BankPull
 
 /-- Cut off the pulled-back smooth function in the interior disk and
@@ -22,7 +24,7 @@ def bankPullCut (r : ℝ) (f : ℂ → ℂ) (ζ u : ℂ → ℝ) : ℂ → ℝ :
 /-- The fixed compact smooth Dirichlet approximants vanish near every
 true bank point, so their pulled-back cutoff extends smoothly across
 that diameter even if the physical boundary is irregular. -/
-theorem smooth_bankPullCut {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : bankChart A r f)
+theorem smooth_bankPullCut {A : Set ℂ} {r : ℝ} {f : ℂ → ℂ} (hf : BankChartHyp[A, r, f])
     {ζ u : ℂ → ℝ} (hζ : smooth ζ) (hζS : tsupport ζ ⊆ ball 0 r)
     (hu : u ∈ zeroSpace A) : smooth (bankPullCut r f ζ u) := by
   classical

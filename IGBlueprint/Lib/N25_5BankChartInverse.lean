@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N25_5BankChartCode
+import LQGMetric.Field.StandardBorelDist
 
 /-! Joint observation-measurable inverse of a recorded chart on its actual
 image. The image and inverse are assembled from countably many compact
