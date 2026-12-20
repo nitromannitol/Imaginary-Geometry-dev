@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N4_1AmbientReferenceActiveRead
+import IGBlueprint.Geometry
 import Mathlib.Topology.MetricSpace.Thickening
 
 /-! A countable measurable certificate records uniform smallness of the
@@ -28,7 +28,7 @@ theorem ambient_bank_certificate_measurable_at_probes {Y : Type} [MeasurableSpac
   have hc (n m k : ℕ) : MeasurableSet {y | D k∈ambientBankStrip (a y) (b y) (1/((m:ℝ)+1)) →
       |f (y,D k)|≤1/((n:ℝ)+1)} := by
     have hbound : MeasurableSet {y | |f (y,D k)|≤1/((n:ℝ)+1)} :=
-      measurableSet_le ((hf k).abs) measurable_const
+      measurableSet_le ((continuous_abs.measurable.comp (hf k))) measurable_const
     have he : {y | D k∈ambientBankStrip (a y) (b y) (1/((m:ℝ)+1)) →
         |f (y,D k)|≤1/((n:ℝ)+1)} =
         {y | D k∈ambientBankStrip (a y) (b y) (1/((m:ℝ)+1))}ᶜ ∪
@@ -51,8 +51,9 @@ theorem ambient_bank_certificate_measurable {Y : Type} [MeasurableSpace Y] {a b 
     MeasurableSet {y | ambientBankCertificate D (a y) (b y) (fun z => f (y,z))} :=
   ambient_bank_certificate_measurable_at_probes ha hb D (fun _ => hf.comp (measurable_id.prodMk measurable_const))
 
-theorem ambient_bank_certificate_of_limits (D : ℕ → ℂ) {a b : ℝ} (hab : a≤b) {f : ℂ → ℝ}
-    (hlim : ∀ x∈Icc a b, Tendsto f (𝓝[H] (x:ℂ)) (𝓝 0)) : ambientBankCertificate D a b f := by
+theorem ambient_bank_uniform_bound_of_limits {a b : ℝ} (hab : a≤b) {f : ℂ → ℝ}
+    (hlim : ∀ x∈Icc a b, Tendsto f (𝓝[H] (x:ℂ)) (𝓝 0)) :
+    ∀ n : ℕ, ∃ m : ℕ, ∀ z∈ambientBankStrip a b (1/((m:ℝ)+1)), |f z|≤1/((n:ℝ)+1) := by
   intro n
   let ε := 1/((n:ℝ)+1)
   have hε : 0<ε := by positivity
@@ -68,8 +69,7 @@ theorem ambient_bank_certificate_of_limits (D : ℕ → ℂ) {a b : ℝ} (hab : 
   have hO : IsOpen O := isOpen_iUnion fun _ => isOpen_iUnion fun _ => isOpen_iUnion fun _ => isOpen_iUnion fun _ => isOpen_ball
   obtain ⟨δ,hδ,hδsub⟩ := ((isCompact_Icc : IsCompact (Icc a b)).image Complex.continuous_ofReal).exists_thickening_subset_open hO hKO
   obtain ⟨m,hm⟩ := exists_nat_one_div_lt (show 0<δ/2 from half_pos hδ)
-  refine ⟨m,fun k hk => ?_⟩
-  let z := D k
+  refine ⟨m,fun z hk => ?_⟩
   let x := max a (min z.re b)
   have hx : x∈Icc a b := ⟨le_max_left _ _,max_le hab (min_le_right _ _)⟩
   have hzx : |z.re-x|<1/((m:ℝ)+1) := by
@@ -98,6 +98,12 @@ theorem ambient_bank_certificate_of_limits (D : ℕ → ℂ) {a b : ℝ} (hab : 
   obtain ⟨x',hx',r,hr,hmem⟩ := by
     simpa only [O,mem_iUnion] using hzO
   exact hr z ⟨hmem,hk.2.2.1⟩
+
+theorem ambient_bank_certificate_of_limits (D : ℕ → ℂ) {a b : ℝ} (hab : a≤b) {f : ℂ → ℝ}
+    (hlim : ∀ x∈Icc a b, Tendsto f (𝓝[H] (x:ℂ)) (𝓝 0)) : ambientBankCertificate D a b f := by
+  intro n
+  obtain ⟨m,hm⟩ := ambient_bank_uniform_bound_of_limits hab hlim n
+  exact ⟨m,fun k => hm (D k)⟩
 
 theorem ambient_bank_limits_of_certificate {D : ℕ → ℂ} (hD : DenseRange D)
     {a b : ℝ} {f : ℂ → ℝ} (hcert : ambientBankCertificate D a b f)
