@@ -60,7 +60,7 @@ theorem coordinate_read_dilation {a : ℝ} (ha : 0 < a) {f g : ℂ → ℂ} {u v
   have hsd : DifferentiableOn ℂ (fun z : ℂ => (a : ℂ)*z) H := (differentiable_id.const_mul _).differentiableOn
   rw [dilField_eq_pullAdd (inv_pos.2 ha)]
   simp only [inv_inv]
-  have h := N14_1.coordField_comp_on (U := hWin) (V := hWin) (W := hWin) (c := v) (chi k) hf hi hm hu hsd hsi hsm
+  have h := coordField_comp_H (c := v) (chi k) hf hi hm hu hsd hsi hsm
     (continuousOn_const : ContinuousOn (fun _ : ℂ => (0 : ℝ)) H) hge.symm
     (fun z hz => by change u ((a : ℂ)*z)+0 = v z; rw [hve hz,add_zero]) T
   simpa [coordField] using h.symm

@@ -15,7 +15,7 @@ namespace IGBlueprint.Lib.N5_3
 open IGBlueprint IGBlueprint.Lib
 
 /-- Adding a real constant commutes with the actual conformal pocket field. -/
-private theorem inPocket_shift {c : Curve} {p : Pocket} (hp : p.ofChord c) (k d : ℝ) (h : HField) :
+theorem pocket_read_shift {c : Curve} {p : Pocket} (hp : p.ofChord c) (k d : ℝ) (h : HField) :
     p.inPocket k (shift h d) = shift (p.inPocket k h) d := by
   obtain ⟨hd,hm,hi,_,ha⟩ := N4_5J.pocket_facts hp
   have hb : ContinuousOn (fun z => -chi k*p.arg z) (points hWin) :=
@@ -143,7 +143,7 @@ theorem shifted_pocket_fieldLaw_fixed {k d b : ℝ} (hk : 0 < k) {w v : Word} (h
     rw [hread.2.2 x hx,Pocket.read,Pocket.read,hcum _ _ (abs_nonneg _)]
   have hshift := gff_boundary_shift (hP.1 p ⟨hp,Or.inr (Or.inl hw)⟩) (-d)
   have he : (fun H => p.inPocket k (shift H (-d))) = fun H => shift (p.inPocket k H) (-d) :=
-    funext fun H => inPocket_shift hp k _ H
+    funext fun H => pocket_read_shift hp k _ H
   have hG : InteractingSLE.IsGFFWithBoundaryData P (fun H => p.inPocket k (shift H (-d)))
       (fun x => p.pocketHeights w k x-d) (p.changes w) := by
     rw [he]
@@ -213,7 +213,7 @@ theorem shifted_pocket_across {k d : ℝ} {w : Word} (hw : w.legal) {c : Curve}
   have hm : Measurable (fun H : HField => shift H (-d)) := N25_2.measurable_add_fld _
   refine (h.comp (fun _ H => shift H (-d)) (fun _ => hm)).congr ?_
   intro i
-  exact ae_of_all _ fun H => (inPocket_shift (hp i).1 k (-d) H).symm
+  exact ae_of_all _ fun H => (pocket_read_shift (hp i).1 k (-d) H).symm
 
 /-- **A graph path of a field with the field law is a path of the word.** -/
 theorem pathOf_graphPath {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {Ω : Type}
