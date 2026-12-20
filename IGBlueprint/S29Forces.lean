@@ -1,4 +1,5 @@
 import IGBlueprint.ForceMeans
+import IGBlueprint.Lib.N29_4Assembly
 
 set_option autoImplicit false
 noncomputable section
@@ -32,6 +33,6 @@ theorem n29_4 {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
           (∀ t ∈ S x, W x t = (Y x).W ((X x).cap t) ∧
             (0 < (X x).cap t → n x t = 0)) ∧
           ∀ t, (X x).formula q w b t ((Y x).W ((X x).cap t)) 0 (N x t) := by
-  sorry
+  exact Lib.N29_4.n29_4_assembly P F hF X hX hA q hq hq' w hw d hd b hb h hh M hm S W n p hs hp hc
 
 end IGBlueprint
