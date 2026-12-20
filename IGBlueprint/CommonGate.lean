@@ -17,7 +17,7 @@ structure Sheet where
 
 namespace Sheet
 
-def over (l : Sheet) (O : Window) :=
+def «over» (l : Sheet) (O : Window) :=
   DifferentiableOn ℂ l.log (points O) ∧ ∀ w ∈ points O, Complex.exp (l.log w) = w-l.z
 
 def insertion (l : Sheet) (p : Seed) (w : ℂ) :=

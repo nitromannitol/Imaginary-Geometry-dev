@@ -15,7 +15,7 @@ set_option maxHeartbeats 1300000 in
 /-- Combine the two protected-bank zero profiles and the exterior
 real-boundary mean comparison. The finitely many original marked real
 points are removable for the harmonic common profile. -/
-theorem paired_bank_zero {N : Nest} {A B : Launch} (hn : N.valid) (ha : A.valid N) (hb : B.valid N)
+theorem paired_bank_zero_of_inner {N : Nest} {A B : Launch} (hn : N.valid) (ha : A.valid N) (hb : B.valid N)
     {L R x₀ : ℝ} (hx : x₀∈Ioo N.inner.r N.middle.r)
     (hL : N.middle.l≤L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x₀)
     (hlA : A.wall L<0) (hrA : 0<A.wall R) (hlB : B.wall L<0) (hrB : 0<B.wall R)
@@ -33,12 +33,13 @@ theorem paired_bank_zero {N : Nest} {A B : Launch} (hn : N.valid) (ha : A.valid 
     (hJH : MapsTo J (points O) H) (hflat : FlatAt O S J)
     (hJ : ∀ z∈points N.outer.inside, localCoord A.embed z∈H\fwdHull W₁ s →
       J (fwdMap W₁ s (localCoord A.embed z))=fwdMap W₂ t (localCoord B.embed z))
-    {m r₁ r₂ : ℂ → ℝ} (hMh : InnerProductSpace.HarmonicOnNhd m (points O))
-    (hcompare : ∀ z∈points O, m z=r₁ z-r₂ (J z))
-    (hbankA : ∀ y : ℝ, y+W₁ s∈Icc (gmap W₁ s (A.wall L)).re (gmap W₁ s (A.wall R)).re →
-      Tendsto r₁ (𝓝[H] (y:ℂ)) (𝓝 0))
-    (hbankB : ∀ y : ℝ, y+W₂ t∈Icc (gmap W₂ t (B.wall L)).re (gmap W₂ t (B.wall R)).re →
-      Tendsto r₂ (𝓝[H] (y:ℂ)) (𝓝 0)) :
+    {m : ℂ → ℝ} (hMh : InnerProductSpace.HarmonicOnNhd m (points O))
+    (hInner : ∀ y y' : ℝ,
+      y+W₁ s∈Icc (gmap W₁ s (A.wall L)).re (gmap W₁ s (A.wall R)).re →
+      y'+W₂ t∈Icc (gmap W₂ t (B.wall L)).re (gmap W₂ t (B.wall R)).re →
+      Tendsto J (𝓝[H] (y:ℂ)) (𝓝[H] (y':ℂ)) →
+      (∀ᶠ z in 𝓝[H] (y:ℂ), z∈points O) →
+      Tendsto m (𝓝[H] (y:ℂ)) (𝓝 0)) :
     let f := localCoord A.embed
     let g := localCoord B.embed
     let i := Function.invFunOn f (closure (points N.outer.inside))
@@ -96,10 +97,7 @@ theorem paired_bank_zero {N : Nest} {A B : Launch} (hn : N.valid) (ha : A.valid 
       have hB := inner_physical_bank_interval hn hb hx hL hLi hRi hRx hlB hrB hW₂ hW₂0 hK₂ hFe₂ hFc₂ hvC
         (by rw [hey]; exact hgb.symm)
       have hJlim' : Tendsto J (𝓝[H] (y:ℂ)) (𝓝[H] (y':ℂ)) := by rw [hey]; exact hJlim
-      have hlim : Tendsto m (𝓝[H] (y:ℂ)) (𝓝 0) := by
-        have h := (hbankA y ⟨hA.1.le,hA.2.le⟩).sub ((hbankB y' ⟨hB.1.le,hB.2.le⟩).comp hJlim')
-        rw [sub_zero] at h
-        exact h.congr' (hnear.mono fun z hz => (hcompare z hz).symm)
+      have hlim := hInner y y' ⟨hA.1.le,hA.2.le⟩ ⟨hB.1.le,hB.2.le⟩ hJlim' hnear
       refine ⟨⟨1,?_⟩,fun _ => hlim⟩
       have h := hlim.abs
       rw [abs_zero] at h
@@ -142,5 +140,51 @@ theorem paired_bank_zero {N : Nest} {A B : Launch} (hn : N.valid) (ha : A.valid 
     exact ⟨r,hr,C,hball⟩
   · intro y hy hye
     exact (hcase y hy).2 hye
+
+/-- The separate one-launch bank limits imply the paired inner boundary condition. -/
+theorem paired_bank_zero {N : Nest} {A B : Launch} (hn : N.valid) (ha : A.valid N) (hb : B.valid N)
+    {L R x₀ : ℝ} (hx : x₀∈Ioo N.inner.r N.middle.r)
+    (hL : N.middle.l≤L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x₀)
+    (hlA : A.wall L<0) (hrA : 0<A.wall R) (hlB : B.wall L<0) (hrB : 0<B.wall R)
+    {W₁ W₂ : ℝ → ℝ} (hW₁ : Continuous W₁) (hW₂ : Continuous W₂) (hW₁0 : W₁ 0=0) (hW₂0 : W₂ 0=0)
+    {s t : ℝ≥0}
+    (hK₁ : fwdHull W₁ s⊆launchClosedCap N A) (hK₂ : fwdHull W₂ t⊆launchClosedCap N B)
+    (hfill : ∀ z∈closure (points N.outer.inside),
+      localCoord A.embed z∈fwdHull W₁ s ↔ localCoord B.embed z∈fwdHull W₂ t)
+    {F₁ F₂ J : ℂ → ℂ} (hFe₁ : EqOn F₁ (fwdMapInv W₁ s) H) (hFe₂ : EqOn F₂ (fwdMapInv W₂ t) H)
+    (hFc₁ : ContinuousOn F₁ Hbar) (hFc₂ : ContinuousOn F₂ Hbar)
+    (hFlost : ∀ x : ℝ, F₁ x∉H\fwdHull W₁ s)
+    {O S : Window}
+    (hO : points O=H∩F₁ ⁻¹' (localCoord A.embed '' points N.outer.inside))
+    (hS : points S=H∩F₁ ⁻¹' (localCoord A.embed '' points N.middle.inside))
+    (hJH : MapsTo J (points O) H) (hflat : FlatAt O S J)
+    (hJ : ∀ z∈points N.outer.inside, localCoord A.embed z∈H\fwdHull W₁ s →
+      J (fwdMap W₁ s (localCoord A.embed z))=fwdMap W₂ t (localCoord B.embed z))
+    {m r₁ r₂ : ℂ → ℝ} (hMh : InnerProductSpace.HarmonicOnNhd m (points O))
+    (hcompare : ∀ z∈points O, m z=r₁ z-r₂ (J z))
+    (hbankA : ∀ y : ℝ, y+W₁ s∈Icc (gmap W₁ s (A.wall L)).re (gmap W₁ s (A.wall R)).re →
+      Tendsto r₁ (𝓝[H] (y:ℂ)) (𝓝 0))
+    (hbankB : ∀ y : ℝ, y+W₂ t∈Icc (gmap W₂ t (B.wall L)).re (gmap W₂ t (B.wall R)).re →
+      Tendsto r₂ (𝓝[H] (y:ℂ)) (𝓝 0)) :
+    let f := localCoord A.embed
+    let g := localCoord B.embed
+    let i := Function.invFunOn f (closure (points N.outer.inside))
+    let v := i ∘ F₁
+    (∀ y x : ℝ, x∈Ioo N.outer.l N.outer.r → x≠0 →
+      A.wall x≠0 → B.wall x≠0 →
+      (A.wall x:ℂ)∉closure (fwdHull W₁ s) → (B.wall x:ℂ)∉closure (fwdHull W₂ t) →
+      Tendsto v (𝓝[H] (y:ℂ)) (𝓝[points N.outer.inside] (x:ℂ)) →
+      Tendsto (f ∘ v) (𝓝[H] (y:ℂ)) (𝓝[H] (A.wall x:ℂ)) →
+      Tendsto (g ∘ v) (𝓝[H] (y:ℂ)) (𝓝[H] (B.wall x:ℂ)) →
+      (∃ C : ℝ, ∀ᶠ z in 𝓝[H] (y:ℂ), |m z|≤C) ∧
+      (A.wall x∉A.word.marks → Tendsto m (𝓝[H] (y:ℂ)) (𝓝 0))) →
+    ∀ x : ℝ, (x:ℂ)∈closure (points S) → ∃ ε>0, ∀ y∈Ioo (x-ε) (x+ε),
+      Tendsto m (𝓝[H] (y:ℂ)) (𝓝 0) := by
+  refine paired_bank_zero_of_inner hn ha hb hx hL hLi hRi hRx hlA hrA hlB hrB hW₁ hW₂ hW₁0 hW₂0
+    hK₁ hK₂ hfill hFe₁ hFe₂ hFc₁ hFc₂ hFlost hO hS hJH hflat hJ hMh ?_
+  intro y y' hy hy' hJlim hnear
+  have h := (hbankA y hy).sub ((hbankB y' hy').comp hJlim)
+  rw [sub_zero] at h
+  exact h.congr' (hnear.mono fun z hz => (hcompare z hz).symm)
 
 end IGBlueprint.Lib.N4_1
