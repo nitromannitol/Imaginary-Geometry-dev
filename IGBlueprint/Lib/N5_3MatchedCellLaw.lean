@@ -21,7 +21,7 @@ theorem nested_read_shift_law {k d : ℝ} {c y : Curve} {p q : Pocket}
   rw [Measure.map_map hR hm',Measure.map_map hm' hR]
   congr 1
   funext H
-  simp only [Function.comp_apply,←nested_field_eq hp hq,N14_1.inPocket_shift hp,N14_1.inPocket_shift hq]
+  simp only [Function.comp_apply,←nested_field_eq hp hq,pocket_read_shift hp,pocket_read_shift hq]
 
 /-- The actual conditional physical restriction in each common cell has
 the same law in the two sampling orders after the original height shift. -/
