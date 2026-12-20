@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N37_3Exh
+import IGBlueprint.Lib.N4_7Dim
 import IGBlueprint.Lib.N6_3Nest
 
 /-!
@@ -81,7 +81,7 @@ theorem gArc_finish : (Curve.ofFun (pt ∘ F)).finish = pt (F 1) := by
 
 include hF in
 theorem gArc_trace : (Curve.ofFun (pt ∘ F)).trace = range (gRaw hF) := by
-  rw [gArc_eq hF]; exact N37_3.trace_ofRaw _
+  rw [gArc_eq hF]; exact N4_7Dim.trace_ofRaw _
 
 include hF hinj in
 theorem gArc_openTrace : (Curve.ofFun (pt ∘ F)).openTrace ⊆ pt '' (F '' Ioo 0 1) := by
