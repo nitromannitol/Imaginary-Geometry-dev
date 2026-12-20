@@ -22,13 +22,14 @@ def diskRechartShift (r : Radial) (a : CircleWord) (q b : ℝ) (s : ℝ≥0) (z 
 /-- A test in the continuation disk has an old ambient test supported
 inside the active domain, with exact transformation of field, all future
 Poisson factors, and the conditional initial harmonic mean. -/
-theorem exists_diskRechartTest {r : Radial} (hc : Continuous r.W) (a : CircleWord) (q b C : ℝ)
+theorem exists_diskRechartTest_read {r : Radial} (hc : Continuous r.W) (a : CircleWord) (q b C : ℝ)
     (s : ℝ≥0) (φ : DiskTest) :
     ∃ ψ : DiskTest,tsupport ψ⊆r.dom s ∧
       (∀ h : DiskField,r.rechart (a.strength q) (chi q) b s h φ=h ψ+against (diskRechartShift r a q b s) φ) ∧
       (∀ t : ℝ≥0,against (r.poisson (s+t)) ψ=against ((r.rest s).poisson t) φ) ∧
       against (r.survivorMean a q b C s) ψ+against (diskRechartShift r a q b s) φ=against ((r.atCut a s).harmonic q C) φ ∧
-      greenCov (r.dom s) ψ ψ=greenCov D φ φ := by
+      greenCov (r.dom s) ψ ψ=greenCov D φ φ ∧
+      ∀ z : ℂ,ψ z=if z∈r.dom s then ‖deriv (r.g s) z‖^2*φ (r.g s z) else 0 := by
   let U : Window := ⟨r.dom s,RadGen.isOpen_radialDomain (contW hc s)⟩
   have hU : U≤dWin := by
     change r.dom s⊆(dWin:Set ℂ)
@@ -54,7 +55,7 @@ theorem exists_diskRechartTest {r : Radial} (hc : Continuous r.W) (a : CircleWor
     exact ((continuousOn_const.mul (continuous_im.comp_continuousOn hl.continuousOn)).sub
       (continuousOn_const.mul (continuous_im.comp_continuousOn hd.continuousOn))).add
       (continuousOn_const.mul (continuous_re.comp_continuousOn hl.continuousOn))
-  refine ⟨ψ,hS,?_,?_,?_,?_⟩
+  refine ⟨ψ,hS,?_,?_,?_,?_,?_⟩
   · intro h
     obtain ⟨P,hP,_,hF⟩ := IGBlueprint.Lib.PlaneTurn.pullAdd_formula_with_testValues (U := dWin) (V := dWin)
       hbij.1 hbij.2.injOn (fun _ hz => hU (hbij.2.mapsTo hz))
@@ -104,5 +105,36 @@ theorem exists_diskRechartTest {r : Radial} (hc : Continuous r.W) (a : CircleWor
     unfold greenCov at *
     rw [hψ]
     exact hh
+
+  · intro z
+    by_cases hz : z∈r.dom s
+    · rw [if_pos hz,hψ]
+      change (U:Set ℂ).indicator (fun y => ‖deriv (Function.invFunOn (r.inv s) (points dWin)) y‖^2 *
+        φ (Function.invFunOn (r.inv s) (points dWin) y)) z = _
+      rw [indicator_of_mem (show z∈(U:Set ℂ) from hz)]
+      have hEq : EqOn (Function.invFunOn (r.inv s) (points dWin)) (r.g s) (r.dom s) := by
+        intro y hy
+        obtain ⟨x,hx,rfl⟩ := hbij.2.surjOn hy
+        have hleft : Function.invFunOn (r.inv s) (points dWin) (r.inv s x)=x := hbij.2.injOn.leftInvOn_invFunOn hx
+        exact hleft.trans ((RadGen.invOn_radial (contW hc s)).1 (points_diskWin ▸ hx)).symm
+      have hN : r.dom s∈𝓝 z := (RadGen.isOpen_radialDomain (contW hc s)).mem_nhds hz
+      have heq : Function.invFunOn (r.inv s) (points dWin)=ᶠ[𝓝 z] r.g s := Filter.mem_of_superset hN hEq
+      have hD : deriv (Function.invFunOn (r.inv s) (points dWin)) z=deriv (r.g s) z := heq.deriv_eq
+      rw [hD,hEq hz]
+    · rw [if_neg hz]
+      exact image_eq_zero_of_notMem_tsupport (fun h => hz (hS h))
+
+/-- A test in the continuation disk has an old ambient test supported
+inside the active domain, with exact transformation of field, all future
+Poisson factors, and the conditional initial harmonic mean. -/
+theorem exists_diskRechartTest {r : Radial} (hc : Continuous r.W) (a : CircleWord) (q b C : ℝ)
+    (s : ℝ≥0) (φ : DiskTest) :
+    ∃ ψ : DiskTest,tsupport ψ⊆r.dom s ∧
+      (∀ h : DiskField,r.rechart (a.strength q) (chi q) b s h φ=h ψ+against (diskRechartShift r a q b s) φ) ∧
+      (∀ t : ℝ≥0,against (r.poisson (s+t)) ψ=against ((r.rest s).poisson t) φ) ∧
+      against (r.survivorMean a q b C s) ψ+against (diskRechartShift r a q b s) φ=against ((r.atCut a s).harmonic q C) φ ∧
+      greenCov (r.dom s) ψ ψ=greenCov D φ φ := by
+  obtain ⟨ψ,hS,hF,hP,hM,hCov,_⟩ := exists_diskRechartTest_read hc a q b C s φ
+  exact ⟨ψ,hS,hF,hP,hM,hCov⟩
 
 end IGBlueprint.Lib.N21_1Pair
