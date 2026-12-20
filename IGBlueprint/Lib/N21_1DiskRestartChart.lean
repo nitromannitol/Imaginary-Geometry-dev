@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N21_1DiskWindowSew
 import IGBlueprint.Lib.N21_1DiskMeanSew
-import IGBlueprint.Lib.PlaneFieldChart
+import IGBlueprint.Lib.N4_6FieldCompose
+import IGBlueprint.Lib.N4_7
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -57,16 +58,30 @@ theorem exists_diskRechartTest_read {r : Radial} (hc : Continuous r.W) (a : Circ
       (continuousOn_const.mul (continuous_re.comp_continuousOn hl.continuousOn))
   refine ⟨ψ,hS,?_,?_,?_,?_,?_⟩
   · intro h
-    obtain ⟨P,hP,_,hF⟩ := IGBlueprint.Lib.PlaneTurn.pullAdd_formula_with_testValues (U := dWin) (V := dWin)
-      hbij.1 hbij.2.injOn (fun _ hz => hU (hbij.2.mapsTo hz))
+    obtain ⟨P,hPs,hF,_,hPj⟩ := IGBlueprint.Lib.N4_6FieldCompose.pullAdd_rule (U := dWin) (V := dWin)
+      hbij.1 hbij.2.injOn (fun _ hz => hU (hbij.2.mapsTo hz)) (points_diskWin.symm ▸ hShift)
+    have hImage : r.inv s '' points dWin = (U:Set ℂ) := hbij.2.image_eq
     have hEq : P φ=ψ := by
       ext z
-      rw [hP,hψ]
-      have hImage : r.inv s '' points dWin = (U:Set ℂ) := hbij.2.image_eq
-      rw [hImage]
-      rfl
+      by_cases hz : z∈r.dom s
+      · obtain ⟨x,hx,rfl⟩ := hbij.2.surjOn hz
+        have hleft : ∀ y∈points dWin,Function.invFunOn (r.inv s) (points dWin) (r.inv s y)=y :=
+          fun y hy => hbij.2.injOn.leftInvOn_invFunOn hy
+        have hd := SmallGammaGeodesics.CC.hasDerivAt_leftInv dWin.isOpen hbij.1 hbij.2.injOn hleft ⟨x,hx,rfl⟩
+        rw [hleft x hx] at hd
+        have hn : ‖deriv (r.inv s) x‖≠0 := norm_ne_zero_iff.2
+          (QuantumZipper.CA.deriv_ne_zero_of_injOn dWin.isOpen hbij.1 hbij.2.injOn hx)
+        apply mul_right_cancel₀ (pow_ne_zero 2 hn)
+        rw [hPj φ x hx,hψ]
+        symm
+        change (U:Set ℂ).indicator (fun y => ‖deriv (Function.invFunOn (r.inv s) (points dWin)) y‖^2*
+          φ (Function.invFunOn (r.inv s) (points dWin) y)) (r.inv s x)*‖deriv (r.inv s) x‖^2=φ x
+        rw [indicator_of_mem (hbij.2.mapsTo hx),hd.deriv,hleft x hx,norm_inv]
+        field_simp
+      · have hNot : z∉tsupport (P φ : ℂ→ℝ) := fun h => hz (show z∈(U:Set ℂ) from hImage ▸ hPs φ h)
+        rw [image_eq_zero_of_notMem_tsupport hNot,image_eq_zero_of_notMem_tsupport (fun h => hz (hS h))]
     change pullAdd dWin (r.inv s) (diskRechartShift r a q b s) h φ=_
-    rw [hF _ (points_diskWin.symm ▸ hShift),hEq]
+    rw [hF h φ,hEq]
     rfl
   · intro t
     rw [hInt]
@@ -93,12 +108,12 @@ theorem exists_diskRechartTest_read {r : Radial} (hc : Continuous r.W) (a : Circ
         · rw [h z hz]
         · have h0 : φ z=0 := φ.zero_on_compl (by change z∉points dWin; rw [points_diskWin];exact hz)
           simp [h0]
-    · apply IGBlueprint.Lib.N25_2.integrable_mul_test
+    · apply IGBlueprint.Lib.N4_6FieldCompose.integrable_mul_test
       rw [points_diskWin]
       have hcont : ContinuousOn (r.survivorMean a q b C s) (r.dom s) :=
         fun z hz => ((survivorMean_harmonic r hc a q b C s) z hz).1.continuousAt.continuousWithinAt
       exact hcont.comp (radialInv_differentiableOn (contW hc s)).continuousOn (RadGen.bijOn_radialInv (contW hc s)).mapsTo
-    · exact IGBlueprint.Lib.N25_2.integrable_mul_test (points_diskWin.symm ▸ hShift) φ
+    · exact IGBlueprint.Lib.N4_6FieldCompose.integrable_mul_test (points_diskWin.symm ▸ hShift) φ
   · have hh := zeroGFFTestCov_conformal hbij φ φ
     change greenCov (r.dom s) ψU ψU=greenCov (points dWin) φ φ at hh
     rw [points_diskWin] at hh
