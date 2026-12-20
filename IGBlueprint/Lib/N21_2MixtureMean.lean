@@ -28,8 +28,17 @@ theorem disk_harmonicDist_dirTest_zero {M : DiskField} {O : Set ℂ} (hO : IsOpe
 
 /-- One measurable event and jointly Borel mean read work for every
 reciprocal entrance word, allowing disintegration over the random word. -/
-theorem exists_reciprocal_mean_certificate (p : Seed) (hp : p.good) :
+theorem exists_reciprocal_mean_certificate_common (p : Seed) (hp : p.good) :
     ∃ A : ((ℝ×ℝ)×Radial)×ℝ≥0→DiskField,Measurable A ∧
+      (∀ {w v : ℝ},w-v∈Icc 0 (2*π) →
+        ∀ {M : Radial×ℝ≥0→DiskField},Measurable M →
+        (∀ᵐ r∂radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ),
+          ∀ φ : DiskTest,Continuous (fun t=>M (r,t) φ)) →
+        (∀ (φ : DiskTest) (t : ℝ≥0),TendstoInMeasure
+          (radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ))
+          (fun n r=>diskPredRead (CircleWord.reciprocal w v p.ρ) p.q p.b (fun _=>(t:ℝ≥0∞)) φ n (encodeRadial r)) atTop
+          (fun r=>against ((CircleWord.reciprocal w v p.ρ).harmonic p.q p.C) φ-M (r,t) φ)) →
+        ∀ᵐ r∂radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ),∀ t,A (((w,v),r),t)=M (r,t)) ∧
       ∃ E : Set ((ℝ×ℝ)×Radial),MeasurableSet E ∧
       (∀ {w v : ℝ},w-v∈Icc 0 (2*π) →
         ∀ᵐ r∂radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ),((w,v),r)∈E) ∧
@@ -80,7 +89,9 @@ theorem exists_reciprocal_mean_certificate (p : Seed) (hp : p.good) :
       MeasurableSet.iInter fun m'=>MeasurableSet.iInter fun k'=>MeasurableSet.iInter fun _=>?_
     rw [show {z : Z|z.2∈S i j m k → A (z,dyad m k) (diskLocalTest i j)=A (z,dyad m' k') (diskLocalTest i j)}=(Prod.snd ⁻¹' S i j m k)ᶜ ∪ {z|A (z,dyad m k) (diskLocalTest i j)=A (z,dyad m' k') (diskLocalTest i j)} from by ext z; simp [imp_iff_not_or,Set.mem_setOf_eq] <;> rfl]
     exact (measurable_snd (hSm i j m k)).compl.union (measurableSet_eq_fun (hEval _ _) (hEval _ _))
-  refine ⟨A,hA,E,((hWm.inter hHm).inter hTm).inter hFm,?_ ,?_⟩
+  refine ⟨A,hA,?_,E,((hWm.inter hHm).inter hTm).inter hFm,?_ ,?_⟩
+  · intro w v hw M hM hC hL
+    exact (hRead hw hM hC hL).mono fun _ hr=>hr.1
   · intro w v hw
     obtain ⟨L,hL⟩ := exists_diskKernels_all p.q p.b p.C hp.1
     obtain ⟨M,hMm,hSeal,hLim⟩ := disk_kernel_mean_limits p hp hL hw
@@ -127,5 +138,17 @@ theorem exists_reciprocal_mean_certificate (p : Seed) (hp : p.good) :
       exact he
     · intro i j m k m' k' ht hs
       exact hE.2 i j m k m' k' ht ((hS i j m k r hv hl hc.1).2 hs)
+
+theorem exists_reciprocal_mean_certificate (p : Seed) (hp : p.good) :
+    ∃ A : ((ℝ×ℝ)×Radial)×ℝ≥0→DiskField,Measurable A ∧
+      ∃ E : Set ((ℝ×ℝ)×Radial),MeasurableSet E ∧
+      (∀ {w v : ℝ},w-v∈Icc 0 (2*π) →
+        ∀ᵐ r∂radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ),((w,v),r)∈E) ∧
+      ∀ (u : ℝ×ℝ) (r : Radial), (u,r)∈E → r.valid → r.life=⊤ →
+        Continuous r.W ∧ (∀ i,Continuous (r.V i)) →
+        r.sealedMeans (CircleWord.reciprocal u.1 u.2 p.ρ) p.q p.b p.C (fun t=>A ((u,r),t)) ∧
+        ∀ φ : DiskTest,Continuous (fun t=>A ((u,r),t) φ) := by
+  obtain ⟨A,hA,_,E,hE,hAE,hS⟩ := exists_reciprocal_mean_certificate_common p hp
+  exact ⟨A,hA,E,hE,hAE,hS⟩
 
 end IGBlueprint.Lib.N21_2
