@@ -2,6 +2,8 @@ import IGBlueprint.S21Radial
 import IGBlueprint.Marks
 import IGBlueprint.Lib.N21_2Complete
 import IGBlueprint.Lib.N21_2Unique
+import IGBlueprint.Lib.N21_3JointRecordLaw
+import IGBlueprint.Lib.N21_3JointVisibleLaw
 
 set_option autoImplicit false
 noncomputable section
@@ -41,6 +43,9 @@ theorem n21_3 (p : Seed) (hp : p.good) (J : Measure (PlanePair p))
     J.map (markless p) = (entrance p).map (markless p) ∧
     (p.ρ ≠ 0 ∨ (∀ᵐ x ∂J, x.1.canonical) → J = entrance p) ∧
     (∀ t, Recovers p.rayLaw (fun e => e.unmarked t) (fun e => e.past t)) := by
-  sorry
+  have hK : IsEntrance p (entrance p) := Classical.epsilon_spec (n21_2 p hp).2
+  obtain ⟨hMark, hFull⟩ := Lib.N21_3.plane_prescription_unique hp hJ hK.2.1
+    hK.1.1 hK.2.2.1 (Lib.N21_3.visible_joint_record_law hp hJ hK.2.1 hK.1.1)
+  exact ⟨hMark, hFull, Lib.N21_3.recovers_past p hp⟩
 
 end IGBlueprint
