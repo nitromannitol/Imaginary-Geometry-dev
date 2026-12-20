@@ -12,11 +12,12 @@ open IGBlueprint IGBlueprint.Lib N21_2 N21_1Pair N25_2 LQGMetric
 /-- One unpinned entrance intensity, with its actual standard Borel
 sampling assembly, has the exact entrance quotient, whole-plane field
 marginal, and all absolute stopped conditional Gaussian laws. -/
-theorem exists_absolute_law (p : Seed) (hp : p.good)
+theorem exists_absolute_law_with_lift (p : Seed) (hp : p.good)
     {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P) :
     ∃ Q : Measure EntranceSample,∃ _ : IsProbabilityMeasure Q,∃ F : EntranceSample→PlaneField,
       Measurable F ∧ Q.map (entranceJoin p)=entrance p ∧
+      (∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2) ∧
       let J := ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)
       J.map Prod.snd=(P.prod volume).map (model 1 h) ∧ SigmaFinite J ∧
       (∀ᵐ x∂J,∀ t,x.1.canonicalTo t) ∧
@@ -31,7 +32,7 @@ theorem exists_absolute_law (p : Seed) (hp : p.good)
   letI := hQ
   have hJoin := absolute_entrance_join_eq p hp hRay hAnchor hRed hBanks hData
   obtain ⟨hMarg,hFin,hGeom⟩ := absolute_entrance_marginal p hp hCuts hAnchor hF hRed hh
-  refine ⟨Q,hQ,F,hF,hJoin,hMarg,hFin,hGeom,?_⟩
+  refine ⟨Q,hQ,F,hF,hJoin,hRed,hMarg,hFin,hGeom,?_⟩
   intro τ hτ
   let I := (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)
   let J := ENNReal.ofReal p.r • I
@@ -48,5 +49,26 @@ theorem exists_absolute_law (p : Seed) (hp : p.good)
   · intro φ
     exact Measure.smul_absolutelyContinuous.ae_le (hChar φ)
   · exact Measure.smul_absolutelyContinuous.ae_le hRep
+
+/-- One unpinned entrance intensity, with its actual standard Borel
+sampling assembly, has the exact entrance quotient, whole-plane field
+marginal, and all absolute stopped conditional Gaussian laws. -/
+theorem exists_absolute_law (p : Seed) (hp : p.good)
+    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P) :
+    ∃ Q : Measure EntranceSample,∃ _ : IsProbabilityMeasure Q,∃ F : EntranceSample→PlaneField,
+      Measurable F ∧ Q.map (entranceJoin p)=entrance p ∧
+      let J := ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)
+      J.map Prod.snd=(P.prod volume).map (model 1 h) ∧ SigmaFinite J ∧
+      (∀ᵐ x∂J,∀ t,x.1.canonicalTo t) ∧
+      ∀ τ : PlaneRay→ℝ,RecordStop (J.map Prod.fst) PlaneRay.absolute τ →
+        let H := markedObservation τ
+        ∃ K : Kernel MarkedHistory PlaneField,∃ _ : IsMarkovKernel K,∃ M : MarkedHistory→PlaneField,
+          Measurable M ∧ Given J H Prod.snd K ∧
+          (∀ φ : PlaneTest,∀ᵐ x∂J,(K (H x)).map (fun g=>g φ)=gaussianReal (M (H x) φ)
+            (greenCov (x.1.outside (τ x.1)) φ φ).toNNReal) ∧
+          ∀ᵐ x∂J,x.1.hasBanks p (τ x.1) ∧ Represents (M (H x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1)) := by
+  obtain ⟨Q,hQ,F,hF,hJoin,_,hMarg,hFin,hGeom,hGiven⟩ := exists_absolute_law_with_lift p hp hh
+  exact ⟨Q,hQ,F,hF,hJoin,hMarg,hFin,hGeom,hGiven⟩
 
 end IGBlueprint.Lib.N22_1
