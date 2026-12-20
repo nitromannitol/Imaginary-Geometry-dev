@@ -27,7 +27,7 @@ theorem cutCorrection_continuous {e : PlaneRay} (he : e.generated) (p : Seed) (s
 theorem inward_continuous {e : PlaneRay} (he : e.generated) (s : ℝ) (T : ℝ≥0) :
     ContinuousOn (fun u : ℝ => (e.inward s).W u.toNNReal) (Icc 0 (T : ℝ)) := by
   change ContinuousOn (fun u : ℝ => e.w s-(e.U (s+(u.toNNReal : ℝ))-e.U s)) _
-  exact (continuous_const.sub (((N24_5.continuous_U_of_generated he).comp
+  exact (continuous_const.sub ((((N20_0.continuous_of_generated he).1).comp
     (continuous_const.add (NNReal.continuous_coe.comp continuous_real_toNNReal))).sub continuous_const)).continuousOn
 
 /-- The inverse radial transition maps the punctured disk conformally into the
