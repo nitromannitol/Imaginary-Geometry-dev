@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N24_4Banks
-import IGBlueprint.Lib.N24_5D
+import IGBlueprint.Lib.N24_5DCore
 
 /-! Change coordinates on the harmonic representative. The same integer
 correction as on the banks must be subtracted from the representative period. -/

@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N25_2FieldMeas
 import IGBlueprint.Gauges
 
 /-!
@@ -162,17 +163,6 @@ end Shift
 section Fields
 
 variable {U : Window}
-
-theorem measurable_fld_iff {α : Type} [MeasurableSpace α] {f : α → Fld U} :
-    Measurable f ↔ ∀ φ : Test U, Measurable fun a => f a φ := by
-  rw [measurable_iff_comap_le]
-  show MeasurableSpace.comap f (MeasurableSpace.comap (fun (h : Fld U) (φ : Test U) => h φ)
-    MeasurableSpace.pi) ≤ _ ↔ _
-  rw [MeasurableSpace.comap_comp, ← measurable_iff_comap_le, measurable_pi_iff]
-  rfl
-
-theorem measurable_eval (φ : Test U) : Measurable fun h : Fld U => h φ :=
-  measurable_fld_iff.1 measurable_id φ
 
 theorem measurableAdd₂_fld : MeasurableAdd₂ (Fld U) where
   measurable_add := measurable_fld_iff.2 fun φ => by

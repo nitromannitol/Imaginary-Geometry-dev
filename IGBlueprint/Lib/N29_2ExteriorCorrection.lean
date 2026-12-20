@@ -1,6 +1,6 @@
-import IGBlueprint.Lib.N29_2AnalyticRead
+import IGBlueprint.Lib.N29_2AnalyticReadCore
 import IGBlueprint.Lib.N29_2ChartPullback
-import IGBlueprint.Lib.N29_2ExteriorRead
+import IGBlueprint.Lib.N29_2ExteriorReadCore
 import IGBlueprint.Lib.N21_3CenterChart
 
 set_option autoImplicit false
@@ -133,7 +133,7 @@ theorem exists_measurable_exteriorChartCorrection (p : Seed) :
         EqOn (F e) (localCoord (e.inv 0)) (points punctured) ∧
         EqOn (G e) (fun w => -e.chartTerm p 0 (localCoord (e.inv 0) w)) (points punctured) := by
   obtain ⟨F,G,hF,hG,-,h⟩ := exists_measurable_exteriorCorrection_from_trace p 0
-  exact ⟨fun e => F e.η,fun e => G e.η,hF.comp (Measurable.of_eval N24_5.measurable_rayη),
-    hG.comp (Measurable.of_eval N24_5.measurable_rayη),h⟩
+  exact ⟨fun e => F e.η,fun e => G e.η,hF.comp N20_0.measurable_planeη,
+    hG.comp N20_0.measurable_planeη,h⟩
 
 end IGBlueprint.Lib.N29_2
