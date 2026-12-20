@@ -104,15 +104,7 @@ theorem bankPush_cov_le {A B : Window} {r : ℝ} {f : ℂ → ℂ} (hf : bankCha
   let v := ambientRiesz B χ
   have hc : greenCov (points B) ρ ρ = ‖v‖^2 := by
     change zeroGFFTestCov (B : Set ℂ) χ χ = ‖ambientRiesz B χ‖^2
-    unfold zeroGFFTestCov ambientRiesz
-    rw [dualCov_zeroSpace_restrict B.isOpen (μ := testMeasPos χ) (ν := testMeasPos χ),
-      dualCov_zeroSpace_restrict B.isOpen (μ := testMeasPos χ) (ν := testMeasNeg χ),
-      dualCov_zeroSpace_restrict B.isOpen (μ := testMeasNeg χ) (ν := testMeasPos χ),
-      dualCov_zeroSpace_restrict B.isOpen (μ := testMeasNeg χ) (ν := testMeasNeg χ),
-      dualCov_eq_inner_rieszVec hV hpB hpB,dualCov_eq_inner_rieszVec hV hpB hnB,
-      dualCov_eq_inner_rieszVec hV hnB hpB,dualCov_eq_inner_rieszVec hV hnB hnB,← real_inner_self_eq_norm_sq]
-    simp only [inner_sub_left,inner_sub_right]
-    ring
+    rw [ambient_cov_eq_inner_of_adm hBA χ χ ⟨hp,hn⟩ ⟨hp,hn⟩,real_inner_self_eq_norm_sq]
   change 0 ≤ greenCov (points B) ρ ρ ∧ greenCov (points B) ρ ρ ≤ _
   rw [hc]
   let C := 2*Real.pi*e^2*(∫ z, (ψ z)^2)
@@ -159,5 +151,28 @@ theorem bankPush_cov_le {A B : Window} {r : ℝ} {f : ℂ → ℂ} (hf : bankCha
   · have hzero : v = 0 := eq_zero_of_mem_gradClosure_of_nopos hV hpos (ambientRiesz_mem B χ)
     rw [hzero,norm_zero,zero_pow two_ne_zero]
     exact hC
+
+/-- The actual bank-pushed variance scales quadratically even when the
+ambient window has not been assumed globally Greenian. -/
+theorem bankPush_cov_smul_self {A B : Window} {r : ℝ} {f : ℂ → ℂ}
+    (hf : bankChart (points A) r f) (hBA : B ≤ A)
+    (ψ : Test (hCap r)) {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e) (hs : s < r)
+    (hRect : bankRect a b e ⊆ ball 0 s) (hψ : tsupport ψ ⊆ bankRect a b e) (t : ℝ) :
+    let ρ := confPushTest (bankBijection hf) ψ
+    greenCov (points B) (t • ρ : Test (bankImage hf)) (t • ρ : Test (bankImage hf)) =
+      t^2 * greenCov (points B) ρ ρ := by
+  let ρ := confPushTest (bankBijection hf) ψ
+  have hρA : tsupport ρ ⊆ A := ρ.tsupport_subset.trans (image_subset_iff.2 hf.2.2.2.1)
+  let χ : Test A := ⟨ρ,ρ.contDiff,ρ.hasCompactSupport,hρA⟩
+  have hψt : tsupport (t • ψ : Test (hCap r)) ⊆ bankRect a b e :=
+    (tsupport_smul_subset_right (fun _ : ℂ => t) (ψ : ℂ → ℝ)).trans hψ
+  have hχ := bankPush_admissible hf ψ hab he hs hRect hψ
+  have htχ := bankPush_admissible hf (t • ψ) hab he hs hRect hψt
+  have hpush : confPushTest (bankBijection hf) (t • ψ) = t • ρ := map_smul _ _ _
+  dsimp only at htχ
+  rw [hpush] at htχ
+  change zeroGFFTestCov (B : Set ℂ) (t • χ : Test A) (t • χ : Test A) =
+    t^2 * zeroGFFTestCov (B : Set ℂ) χ χ
+  exact ambient_cov_smul_self_of_adm hBA t χ hχ htχ
 
 end IGBlueprint.Lib.N25_5BankCovariance
