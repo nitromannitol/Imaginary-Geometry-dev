@@ -23,7 +23,7 @@ theorem ofReal_le_bound {A V : ℝ} {S : Set Ω} [IsFiniteMeasure P] (hA : 0 < A
 at the initial ratio divided by the scale at the barrier. -/
 theorem measure_ratio_reaches_le
     (hB : IsFilteredBrownianReal 𝓕 B P) (hBc : ∀ ω, Continuous (B · ω))
-    (hB0 : ∀ ω, B 0 ω = 0) (hq : 0 < q) (hsk : sk ^ 2 = q) (hρ : -2 < ρ)
+    (hB0 : ∀ ω, B 0 ω = 0) (hq : 0 < q) (hsk : sk ^ 2 = q)
     (hx : 0 < x) (hxy : x < y) (ha : a ∈ Ioo 0 1) (ha₀ : x / y < a)
     (hα : 2 * (2 + ρ) / q < 1)
     (hA : 0 < scaleFromZero (2 * (2 + ρ) / q) (2 * (4 + ρ - q) / q) a)
@@ -39,7 +39,7 @@ theorem measure_ratio_reaches_le
   let p₀ := liftGaps sk 0 x y
   let R (n : ℕ) : ℝ := ‖p₀‖ + (n : ℝ) + 1
   let c (n : ℕ) : ℝ := x / ((n : ℝ) + 2)
-  let Λ (n : ℕ) := tState sk ρ (c n) y (fun _ => x) B
+  let Λ (n : ℕ) := pairState sk ρ (c n) y x B
   let E (n : ℕ) := {ω | a ≤ gapRatio sk 0
     (statePath (Λ n) B (hitStop (Λ n) B (landingExit sk (c n) a 0 (R n)) (n : ℝ≥0) ω) ω)}
   have hy : 0 < y := hx.trans hxy
@@ -51,7 +51,7 @@ theorem measure_ratio_reaches_le
         not_or, not_le]
       exact ⟨hn, (div_lt_iff₀ hy).1 ha₀, sub_pos.2 hxy,
         by dsimp [R]; linarith only [Nat.cast_nonneg (α := ℝ) n]⟩
-    exact ofReal_le_bound hA (measure_scale_exit_le (N := (n : ℝ≥0)) hB hBc hB0 hq hsk hρ
+    exact ofReal_le_bound hA (measure_scale_exit_le (N := (n : ℝ≥0)) hB hBc hB0 hq hsk
       (hcoin n) ha hα (by simpa only [p₀, liftGaps, mul_zero, add_zero] using h0))
   refine (measure_mono_ae ?_).trans (measure_eventually_mem_le hE)
   filter_upwards [hpaths] with ω hp hω
@@ -73,7 +73,7 @@ theorem measure_ratio_reaches_le
       tendsto_atTop_add_const_right atTop (‖p₀‖ + 1) tendsto_natCast_atTop_atTop
   have hevR : ∀ᶠ n : ℕ in atTop, ∀ s : ℝ≥0, s ≤ T → ‖liftGaps sk (B s ω) (u ω s) (v ω s)‖ < R n :=
     (hR.eventually (eventually_gt_atTop R₀)).mono fun _ hn s hs => (hR₀ s hs).trans_lt hn
-  have he := hp.eventually_first_exit (hBc ω) hρ hTτ hcoin hevR
+  have he := hp.eventually_first_exit (hBc ω) hTτ hcoin hevR
     (fun s hs => ⟨sub_pos.1 (hbefore s hs), sub_pos.2
       (hp.ordered s ⟨s.2, NNReal.coe_lt_coe.2 (hs.trans hTτ)⟩).2⟩)
     (Or.inl (sub_nonpos.1 hT))
@@ -88,15 +88,13 @@ theorem measure_ratio_reaches_le
 bounded away from one throughout the interval before contact. -/
 theorem ae_ratio_bounded
     (hB : IsFilteredBrownianReal 𝓕 B P) (hBc : ∀ ω, Continuous (B · ω))
-    (hB0 : ∀ ω, B 0 ω = 0) (hq : 0 < q) (hsk : sk ^ 2 = q) (hρ : -2 < ρ)
+    (hB0 : ∀ ω, B 0 ω = 0) (hq : 0 < q) (hsk : sk ^ 2 = q)
     (hx : 0 < x) (hxy : x < y) (hcritical : ρ ≤ q / 2 - 4)
     (hpaths : ∀ᵐ ω ∂P, GapPathBefore sk ρ x y (B · ω) (u ω) (v ω) (τ ω)) :
     ∀ᵐ ω ∂P, ∃ a ∈ Ioo (x / y) 1, ∀ t : ℝ≥0, t < τ ω → u ω t / v ω t < a := by
   let α := 2 * (2 + ρ) / q
   let β := 2 * (4 + ρ - q) / q
-  have hα : α ∈ Ico 0 1 := by
-    refine ⟨div_nonneg (mul_nonneg (by norm_num) (by linarith)) hq.le, (div_lt_iff₀ hq).2 ?_⟩
-    linarith
+  have hα : α < 1 := (div_lt_iff₀ hq).2 (by linarith)
   have hβ : β ≤ -1 := (div_le_iff₀ hq).2 (by linarith)
   have hy := hx.trans hxy
   have hr₀ : x / y ∈ Ioo 0 1 := ⟨div_pos hx hy, (div_lt_one hy).2 hxy⟩
@@ -114,11 +112,11 @@ theorem ae_ratio_bounded
     have hab : b ≤ a := by dsimp [a]; linarith [le_max_left b (x / y)]
     have ha₀ : x / y < a := by dsimp [a]; linarith [le_max_right b (x / y)]
     have ha : a ∈ Ioo 0 1 := ⟨hr₀.1.trans ha₀, by dsimp [a]; linarith⟩
-    have hA := hlarge.trans (scaleFromZero_le_scaleFromZero hα.2 hb ha hab)
+    have hA := hlarge.trans (scaleFromZero_le_scaleFromZero hα hb ha hab)
     have hA₀ : 0 < scaleFromZero α β a :=
       lt_of_lt_of_le (by linarith [div_nonneg hV hε'.le]) hA
-    have hmeasure := measure_ratio_reaches_le (a := a) hB hBc hB0 hq hsk hρ hx hxy
-      ha ha₀ hα.2 hA₀ hpaths
+    have hmeasure := measure_ratio_reaches_le (a := a) hB hBc hB0 hq hsk hx hxy
+      ha ha₀ hα hA₀ hpaths
     have hsub : S ⊆ {ω | ∃ t : ℝ≥0, t < τ ω ∧ a ≤ u ω t / v ω t} := by
       intro ω hω
       by_contra hnone

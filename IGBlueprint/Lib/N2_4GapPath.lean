@@ -21,7 +21,7 @@ structure GapPathBefore (sk ρ x y : ℝ) (B : ℝ≥0 → ℝ) (u v : ℝ → �
   force_eq : ∀ t ∈ Ico (0 : ℝ) τ,
     u t + sk * B t.toNNReal - x = ∫ s in (0 : ℝ)..t, (2 + ρ) / u s
   passive_eq : ∀ t ∈ Ico (0 : ℝ) τ,
-    v t + sk * B t.toNNReal - y - (ρ / (2 + ρ)) * (u t + sk * B t.toNNReal - x) =
+    v t + sk * B t.toNNReal - y - (∫ s in (0 : ℝ)..t, ρ / u s) =
       ∫ s in (0 : ℝ)..t, 2 / v s
 
 variable {Ω : Type*} {B : ℝ≥0 → Ω → ℝ} {ω : Ω} {sk ρ x y a d : ℝ}
@@ -51,7 +51,7 @@ theorem GapPathBefore.compact_bounds
 
 /-- A first crossing before contact is seen by every large enough compact localization. -/
 theorem GapPathBefore.eventually_first_exit
-    (h : GapPathBefore sk ρ x y (B · ω) u v τ) (hBc : Continuous (B · ω)) (hρ : -2 < ρ)
+    (h : GapPathBefore sk ρ x y (B · ω) u v τ) (hBc : Continuous (B · ω))
     (hT : T < τ) (hc : ∀ n : ℕ, 0 < x / (n + 2))
     {R : ℕ → ℝ} (hR : ∀ᶠ n : ℕ in atTop, ∀ t : ℝ≥0, t ≤ T →
       ‖liftGaps sk (B t ω) (u t) (v t)‖ < R n)
@@ -59,7 +59,7 @@ theorem GapPathBefore.eventually_first_exit
     (hbarrier : a * v T ≤ u T ∨ v T - u T ≤ d) :
     ∀ᶠ n : ℕ in atTop,
       let c := x / ((n : ℝ) + 2)
-      let Λ := tState sk ρ c y (fun _ => x) B
+      let Λ := pairState sk ρ c y x B
       statePath Λ B (hitStop Λ B (landingExit sk c a d (R n)) (n : ℝ≥0) ω) ω =
         liftGaps sk (B T ω) (u T) (v T) := by
   obtain ⟨⟨c₀, hc₀, hmin⟩, -⟩ := h.compact_bounds hBc hT
@@ -76,8 +76,10 @@ theorem GapPathBefore.eventually_first_exit
     have h₁ : x / c₀ < (n : ℝ) + 2 := by linarith only [hm, hnm, NNReal.coe_nonneg T]
     rw [div_lt_iff₀ hc₀] at h₁
     exact (div_lt_iff₀ (by positivity)).2 (by linarith)
-  exact (first_exit_eq hρ (hc n) hBc (h.force_cont.mono hsub) (h.passive_cont.mono hsub)
-    (fun s hs => ⟨hcn.trans_le (hmin s hs).1, hcn.le.trans (hmin s hs).2⟩)
-    (fun s hs => h.force_eq s (hsub hs)) (fun s hs => h.passive_eq s (hsub hs)) htN hnR hbefore hbarrier).2
+  exact (first_exit_eq (hc n) hBc (h.force_cont.mono hsub) (h.passive_cont.mono hsub)
+    (fun s hs => ⟨hcn.le.trans (hmin s hs).1, hcn.le.trans (hmin s hs).2⟩)
+    (fun s hs => h.force_eq s (hsub hs)) (fun s hs => h.passive_eq s (hsub hs)) htN hnR
+    (fun t ht => hcn.trans_le (hmin t ⟨t.2,NNReal.coe_le_coe.2 ht.le⟩).1)
+    hbefore (Or.inr hbarrier)).2
 
 end IGBlueprint.Lib.N2_4

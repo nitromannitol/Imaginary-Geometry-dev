@@ -1,4 +1,7 @@
-import IGBlueprint.Lib.N74_1Prefix
+import IGBlueprint.Lib.KoebeReciprocal
+import IGBlueprint.Lib.N74_1InvValue
+import QuantumZipper.Proofs.Complex.KoebeBasic
+import Mathlib.Analysis.Complex.RemovableSingularity
 import IGBlueprint.Lib.N76_11
 import IGBlueprint.Lib.SphereRiemann
 

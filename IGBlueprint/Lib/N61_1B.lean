@@ -1,5 +1,6 @@
 import IGBlueprint.Lib.N61_1P
-import IGBlueprint.S06
+import IGBlueprint.Lib.N6_1Final
+import IGBlueprint.Lib.Koebe
 
 /-!
 # Node 61.1, steps (B) and (2): boxes around the marks and the stopped laws
@@ -281,7 +282,8 @@ theorem stopped_jumpNull {q : ℝ} {w : Word} (hq : 0 < q) (hw : w.ordered) (L :
   have hk1 : |k - 1| < ε := abs_sub_lt_iff.2
     ⟨by linarith [hkS.2], by linarith [(le_max_left (1 - ε) 0).trans_lt hkS.1]⟩
   obtain ⟨δ, hc⟩ := hL k hk1
-  have heq := (n6_1 q hq).1 L w (wdil k w) δ hc
+  obtain ⟨K, -, hK⟩ := IGBlueprint.Lib.Koebe.norm_ratio_sub_one_le
+  have heq := (N6_1.n6_1_of_distortion q hq hK).1 L w (wdil k w) δ hc
   rw [ae_iff]
   refine measure_mono_null (fun A hA => ?_) (heq.1 hB0)
   by_contra hAB

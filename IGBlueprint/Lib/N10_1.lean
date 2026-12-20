@@ -1,4 +1,4 @@
-import IGBlueprint.S09
+import IGBlueprint.Lib.N9_2Tail
 
 /-!
 # Node 10.1: the deterministic part of the printed proof
@@ -188,19 +188,8 @@ theorem supermart_drift {a α d J Y : ℝ} (hJ : 0 < J) (hY : 0 ≤ Y)
 theorem capPower_of_tail {k B r m a C' : ℝ} (ha : 0 < a) (hC' : 0 < C')
     (htail : ∀ w : Word, w.ready → (∀ z, 0 ≤ z → w.cum .left z ≤ B) → ∀ x : ℝ, 0 < x →
       (∀ z ∈ Ico 0 (2 * x), r ≤ w.cum .right z) → (∀ z, 2 * x ≤ z → m ≤ w.cum .right z) →
-      ∀ u : ℝ, 2 < u → (chordal k w).real (approaches x (1 / (4 * u))) ≤ C' * u ^ (-a)) :
-    CapPower k B r m a (C' * 4 ^ a) := by
-  intro w hw hL x hx hr hm h hh
-  have hh0 : 0 < h := hh.1
-  have hu : 2 < 1 / (4 * h) := by
-    rw [lt_div_iff₀ (by positivity)]
-    linarith [hh.2]
-  have h1 := htail w hw hL x hx hr hm (1 / (4 * h)) hu
-  have e1 : 1 / (4 * (1 / (4 * h))) = h := by field_simp
-  have e2 : (1 / (4 * h)) ^ (-a) = 4 ^ a * h ^ a := by
-    rw [one_div, Real.inv_rpow (by positivity), Real.rpow_neg (by positivity), inv_inv,
-      Real.mul_rpow (by norm_num) hh0.le]
-  rw [e1, e2] at h1
-  exact h1.trans (le_of_eq (by ring))
+      ∀ u : ℝ, 2 < u → (chordal k w).real (N9_2.approaches x (1 / (4 * u))) ≤ C' * u ^ (-a)) :
+    N9_2.CapPower k B r m a (C' * 4 ^ a) := by
+  exact N9_2Tail.capPower_of_tail ha hC' htail
 
 end IGBlueprint.Lib.N10_1

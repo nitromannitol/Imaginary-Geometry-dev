@@ -2,7 +2,7 @@ import IGBlueprint.Lib.N5_2G
 import IGBlueprint.Lib.N17_2Rev
 import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.N6_3Iso
-import IGBlueprint.Lib.N37_3G1
+import IGBlueprint.Lib.N15_3G1Cut
 import IGBlueprint.Lib.N3_2
 import IGBlueprint.Lib.N1_1Mirror
 
@@ -61,7 +61,7 @@ theorem ofRaw_eq_of_range {p q : RawCurve} (hp : Function.Injective p) (hq : Fun
 
 theorem trace_eq_range (c : Curve) : c.trace = range c.rep := by
   conv_lhs => rw [← N1_2.ofRaw_rep (N4_3Rep.hasRep c)]
-  exact N37_3.trace_ofRaw _
+  exact N15_3G1Cut.trace_ofRaw _
 
 theorem trace_map (c : Curve) {f : Sph → Sph} (hf : Continuous f) :
     (c.map f).trace = f '' c.trace := by

@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N6_3Nest
+import IGBlueprint.Lib.N6_3Open
 
 /-!
 # Node 6.3: matching a launch of the adjacent word with the identity launch

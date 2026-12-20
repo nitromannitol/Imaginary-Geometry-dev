@@ -1,4 +1,4 @@
-import IGBlueprint.External.Beffara
+import IGBlueprint.Lib.N4_7Sharp
 import IGBlueprint.Lib.PathMeasurable
 import IGBlueprint.Lib.N17_2Chart
 import InteractingSLE.Spec.Dimension.Finite
@@ -11,8 +11,7 @@ has Hausdorff dimension at most `1 + κ/8` (`\cite[Theorem, p.~2]{Beffara}`).
 
 * `ae_dimH_le_of_gaps`, `ae_dimH_le`: Leo's localization of a finite-force evolution
   (`exists_brownian_localization`, the first-visit cover `dimH_image_inter_H_le_of_cover`) with
-  Beffara's bound (`External.Beffara.dimH_trace`) transferred through the localized change of law, in place
-  of Leo's weaker interior bound.
+  the sharp upper estimate proved from the ordinary one-point bound in N4_7Sharp.
 * `ae_dim_runs`: the bound for the path of every run of a stage law.
 * `conj1_of_meas`: the first conjunct of node 4.7, given that the dimension condition is a
   measurable set of curves.
@@ -52,11 +51,8 @@ theorem ae_dimH_le_of_gaps {κ : ℝ} (hκ : 0 < κ) (hκ8 : κ < 8) {nL nR : �
         ENNReal.ofReal (1 + κ / 8) := fun p => by
     have := hμprob p
     have hB : ∀ᵐ f ∂μ p, dimH (trace (drive κ canonBM f) '' Ici 0 ∩ QuantumZipper.H) ≤
-        ENNReal.ofReal (1 + κ / 8) := by
-      filter_upwards [IGBlueprint.External.Beffara.dimH_trace hκ (μ p) canonBM (hμBM p)]
-        with f hf
-      refine (dimH_mono inter_subset_left).trans ?_
-      exact (le_of_eq hf).trans (ENNReal.ofReal_le_ofReal (min_le_right _ _))
+        ENNReal.ofReal (1 + κ / 8) :=
+      trace_dimension hκ hκ8 (μ p) canonBM (hμBM p)
     filter_upwards [ae_trace_good_of_absolutelyContinuous hκ hκ8 (hXm p).aemeasurable
       (hμBM p) (hac p), ae_of_ae_map (hXm p).aemeasurable ((hac p).ae_le hB)] with ω h1 h2
     exact ⟨h1.1, h2⟩

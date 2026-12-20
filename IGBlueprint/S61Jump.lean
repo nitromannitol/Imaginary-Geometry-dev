@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N61_1After
 import IGBlueprint.S60Lap
 
 set_option autoImplicit false
@@ -22,7 +23,9 @@ def jumpNull (w : Word) (J : Measure Curve) :=
 in its conditional law J. The null set can depend on that chart. -/
 theorem n61_1 (q : ℝ) (w : Word) (hq : 0 < q) (hw : w.legal) :
     jumpNull w (chordal q w) ∧ ∀ J, IsChordal q w J → jumpNull w J := by
-  sorry
+  have h : jumpNull w (chordal q w) := Lib.N61_1.ae_jump_null hq hw
+  refine ⟨h, fun J hJ => ?_⟩
+  rwa [Lib.N61_1.isChordal_eq hq hw.1 hJ]
 
 namespace Fusion
 

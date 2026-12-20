@@ -1,5 +1,7 @@
 import IGBlueprint.S28Returns
 import IGBlueprint.S24Order
+import IGBlueprint.Lib.N28_3RestartAlignment
+import IGBlueprint.Lib.N28_3EntranceRanks
 
 set_option autoImplicit false
 noncomputable section
@@ -22,7 +24,12 @@ theorem n28_3 (k α β : ℝ) (hk : flowing k) (ha : -chi k < α) :
     p.good ∧ p.r = fullTurn*(chi k+α) ∧ PlaneGraph p ∧ (∃ F, PlaneVersion p F) ∧
     ∀ U m, properData U m → ProperGraph p U m ∧
       ∀ V O, exitWindow V U → exitWindow O U → insideCompactly V O → ExitGraph p m V O U := by
-  sorry
+  intro p
+  have hp : p.good := Lib.N28_3.flow_good k α β hk ha
+  have hAlign := Lib.N28_3.ae_entrance_aligned hp
+  have hRank := Lib.N28_3.exists_ranks_of_entrance_alignment hp hk.2 (n24_4 p hp).1 hAlign
+  obtain ⟨hp,hr,hgraph,hrec,hproper⟩ := Lib.N28_3.n28_3_of_ranks k α β hk ha hRank
+  exact ⟨hp,hr,hgraph,hrec.2,hproper⟩
 
 namespace Curve
 

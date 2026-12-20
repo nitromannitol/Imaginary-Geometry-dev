@@ -87,7 +87,7 @@ theorem itoGen_gapRatio {q ρ : ℝ} (hq : 0 < q) (hsk : sk ^ 2 = q)
 def correctedDistance (q α β a sk : ℝ) (k : Fin nR) (p : StateE nL nR × ℝ) : ℝ :=
   -Real.log (pointDistance k p) + exposureCorrector q α β a (gapRatio sk k p)
 
-theorem contDiffOn_correctedDistance {q α β a : ℝ} (hq : q ≠ 0) (hα : 0 < α)
+theorem contDiffOn_correctedDistance {q α β a : ℝ} (hq : q ≠ 0)
     (ha : a ∈ Ioo 0 1) :
     ContDiffOn ℝ 3 (correctedDistance (nL := nL) q α β a sk k) (scaleRegion sk k) := by
   unfold correctedDistance
@@ -97,7 +97,7 @@ theorem contDiffOn_correctedDistance {q α β a : ℝ} (hq : q ≠ 0) (hα : 0 <
   · intro p hp
     rw [pointDistance_eq (sk := sk)]
     exact (sub_pos.2 hp.2).ne'
-  · exact (contDiffOn_exposureCorrector hq hα ha).comp contDiffOn_gapRatio fun _ hp => ratio_mem hp
+  · exact (contDiffOn_exposureCorrector hq ha).comp contDiffOn_gapRatio fun _ hp => ratio_mem hp
 
 theorem itoGen_logDistance {ρ : ℝ} {p : StateE nL nR × ℝ} (hp : p ∈ scaleRegion sk k)
     {v : StateE nL nR}
@@ -143,18 +143,17 @@ theorem itoGen_logDistance {ρ : ℝ} {p : StateE nL nR × ℝ} (hp : p ∈ scal
   <;> ring
 
 theorem itoGen_correctedDistance {q ρ a : ℝ} (hq : 0 < q) (hsk : sk ^ 2 = q)
-    (hρ : -2 < ρ) (ha : a ∈ Ioo 0 1) {p : StateE nL nR × ℝ} (hp : p ∈ scaleRegion sk k)
+    (ha : a ∈ Ioo 0 1) {p : StateE nL nR × ℝ} (hp : p ∈ scaleRegion sk k)
     {v : StateE nL nR} (hU : v.2.1 k - v.1 = (2 + ρ) / gapU sk k p)
     (hX : v.2.2.2 - v.1 = 2 / gapX sk p + ρ / gapU sk k p) :
     Ito.itoGen (correctedDistance q (2 * (2 + ρ) / q) (2 * (4 + ρ - q) / q) a sk k) p v = 0 := by
   let α := 2 * (2 + ρ) / q
   let β := 2 * (4 + ρ - q) / q
-  have hα : 0 < α := div_pos (mul_pos (by norm_num) (by linarith)) hq
   have hr : gapRatio sk k p ∈ Ioo 0 1 := ratio_mem hp
   have hR : ContDiffAt ℝ 2 (gapRatio sk k) p :=
     (contDiffOn_gapRatio.contDiffAt ((isOpen_scaleRegion sk k).mem_nhds hp)).of_le (by norm_num)
   have hC : ContDiffAt ℝ 2 (exposureCorrector q α β a) (gapRatio sk k p) :=
-    ((contDiffOn_exposureCorrector hq.ne' hα ha).contDiffAt (isOpen_Ioo.mem_nhds hr)).of_le (by norm_num)
+    ((contDiffOn_exposureCorrector hq.ne' ha).contDiffAt (isOpen_Ioo.mem_nhds hr)).of_le (by norm_num)
   have hpos : 0 < pointDistance k p := by rw [pointDistance_eq (sk := sk)]; exact sub_pos.2 hp.2
   have hlog : ContDiffAt ℝ 2 (fun y : StateE nL nR × ℝ => -Real.log (pointDistance k y)) p := by
     refine ContDiffAt.neg (ContDiffAt.log ?_ hpos.ne')
@@ -162,8 +161,8 @@ theorem itoGen_correctedDistance {q ρ a : ℝ} (hq : 0 < q) (hsk : sk ^ 2 = q)
     fun_prop
   have hr' : ∀ᶠ s in 𝓝 (gapRatio sk k p), s ∈ Ioo (0 : ℝ) 1 := isOpen_Ioo.mem_nhds hr
   have hchain := itoGen_comp_of_hasDerivAt hC hR
-    (hr'.mono fun _ hz => hasDerivAt_exposureCorrector (q := q) (β := β) hα ha hz)
-    (hasDerivAt_exposureSlope (q := q) (β := β) hα hr) v
+    (hr'.mono fun _ hz => hasDerivAt_exposureCorrector (q := q) (β := β) ha hz)
+    (hasDerivAt_exposureSlope (q := q) (β := β) ha hr) v
   change Ito.itoGen (fun z => -Real.log (pointDistance k z) +
     (exposureCorrector q α β a ∘ gapRatio sk k) z) p v = 0
   rw [Ito.itoGen_add hlog (hC.comp p hR)]
@@ -174,10 +173,10 @@ theorem itoGen_correctedDistance {q ρ a : ℝ} (hq : 0 < q) (hsk : sk ^ 2 = q)
   set r := gapRatio sk k p with hrdef
   have hY := (gapX_pos hp).ne'
   have hIdentity : gapU sk k p = r * gapX sk p := (div_mul_cancel₀ _ hY).symm
-  have hgen := exposureSlope_generator hq hρ hr
-  change q / 2 * (1 - r) ^ 2 * deriv (exposureSlope q α β) r +
-    ((2 + ρ) / r - ρ - q + (q - 2) * r) * exposureSlope q α β r + 2 / r = 0 at hgen
-  rw [(hasDerivAt_exposureSlope (q := q) (β := β) hα hr).deriv] at hgen
+  have hgen := exposureSlope_generator (ρ := ρ) hq ha hr
+  change q / 2 * (1 - r) ^ 2 * deriv (exposureSlope q α β a) r +
+    ((2 + ρ) / r - ρ - q + (q - 2) * r) * exposureSlope q α β a r + 2 / r = 0 at hgen
+  rw [(hasDerivAt_exposureSlope (q := q) (β := β) ha hr).deriv] at hgen
   rw [hIdentity, div_pow, mul_pow, hsk]
   convert congrArg (fun z : ℝ => z / gapX sk p ^ 2) hgen using 1 <;>
     field_simp [hY, hr.1.ne', hq.ne', (sub_pos.2 hr.2).ne'] <;> ring

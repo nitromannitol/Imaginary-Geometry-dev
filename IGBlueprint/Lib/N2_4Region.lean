@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N2_4Observable
-import InteractingSLE.Spec.Sec4.Aux25Hit
+import IGBlueprint.Lib.N2_4CDFState
 
 set_option autoImplicit false
 noncomputable section
@@ -66,18 +66,16 @@ theorem ratio_le_of_landingRegion {sk c a d R : ℝ} (hc : 0 < c) (ha : a ∈ Io
     {p : OneMarkState} (hp : p ∈ landingRegion sk c a d R) : gapRatio sk 0 p ≤ a :=
   (div_le_iff₀ (gapX_pos (landingRegion_subset hc ha hp))).2 hp.2.1
 
-theorem tPsi_eq_on_landingRegion {sk c a d R ρ : ℝ} (hc : 0 < c) (ha : a ∈ Ioo 0 1)
-    (hρ : -2 < ρ) {p : OneMarkState} (hp : p ∈ landingRegion sk c a d R) :
-    let v := tPsi sk ρ c p
+theorem pairDrift_eq_on_landingRegion {sk c a d R ρ : ℝ} (hc : 0 < c) (ha : a ∈ Ioo 0 1)
+    {p : OneMarkState} (hp : p ∈ landingRegion sk c a d R) :
+    let v := pairDrift sk ρ c p
     v.2.1 0 - v.1 = (2 + ρ) / gapU sk 0 p ∧
       v.2.2.2 - v.1 = 2 / gapX sk p + ρ / gapU sk 0 p := by
   have hXc := hp.1.trans (landingRegion_subset hc ha hp).2.le
   constructor
   · show Bessel.regDrift (2 + ρ) c (gapU sk 0 p) - 0 = _
     rw [Bessel.regDrift_of_le hp.1, sub_zero]
-  · show Bessel.regDrift 2 c (gapX sk p) + ρ / (2 + ρ) *
-      Bessel.regDrift (2 + ρ) c (gapU sk 0 p) - 0 = _
+  · show Bessel.regDrift 2 c (gapX sk p) + Bessel.regDrift ρ c (gapU sk 0 p) - 0 = _
     rw [Bessel.regDrift_of_le hp.1, Bessel.regDrift_of_le hXc, sub_zero]
-    field_simp [show 2 + ρ ≠ 0 by linarith]
 
 end IGBlueprint.Lib.N2_4
