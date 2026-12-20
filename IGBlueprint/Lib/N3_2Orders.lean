@@ -90,6 +90,13 @@ theorem shifted_adjacent {k a b : ℝ} (hk : 0 < k) (ha : -2 < a) (hb : -2 < b) 
   rw [he _ _ hr,cum_adjacent_side _ _ _ hr]
   cases s <;> simp [Side.select] <;> linarith
 
+/-- The rectangle identity needed for the two adjacent sampling orders. -/
+def AdjacentRectangle (k a b : ℝ) : Prop :=
+    ∀ {A B : Set Curve}, MeasurableSet A → MeasurableSet B →
+    (∫⁻ c in A, holderDraw k (tildeWord (Word.adjacent a (b+2)) b) .right b c B
+      ∂adjLaw k a (b+2)) =
+      ∫⁻ y in B, holderDraw k (Word.adjacent a (b+2)) .left b y A ∂adjLaw k (a+b+2) 0
+
 theorem adjacent_rectangle {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
     {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
     (∫⁻ c in A, holderDraw k (tildeWord (Word.adjacent a (b+2)) b) .right b c B
