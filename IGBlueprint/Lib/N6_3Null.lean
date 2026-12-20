@@ -21,7 +21,7 @@ comparison."
   the conditional kernel).
 * `term_null_of`: the conditional terminal null transfer from `TermIdent` for every legal word
   and `StubMarkov`; `n6_3_of_ident` the node.
-* `termIdent_adj`: `TermIdent` for adjacent words from the statement of 3.2.
+* The adjacent specialization is in `N6_3Adj`.
 -/
 
 noncomputable section
@@ -110,14 +110,6 @@ theorem total_adjacent (a b : ℝ) :
     simp
   · show (∑ i : Fin 1, ([((0 : ℝ), b)].get i).2) = b
     simp
-
-/-- **The terminal identification of an adjacent word**, from the statement of 3.2. -/
-theorem termIdent_adj {k a b : ℝ} (hrev : AdjacentReversal k a b) :
-    TermIdent k (Word.adjacent a b) := by
-  intro G hG
-  obtain ⟨hl, hr⟩ := total_adjacent a b
-  rw [hl, hr]
-  exact term_adj hrev G hG
 
 /-- The terminal identification depends on the word only through its chord and its final
 cumulatives. -/

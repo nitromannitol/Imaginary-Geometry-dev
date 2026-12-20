@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N6_3Keep
 import IGBlueprint.Lib.N37_3G1
 import IGBlueprint.Lib.N3_2
-import IGBlueprint.S03
+import IGBlueprint.Lib.N6_3Adj
 
 /-!
 # Node 6.3: the null half of `hgerm` from the opening comparison (node 4.1)

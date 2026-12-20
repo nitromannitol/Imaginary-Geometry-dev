@@ -1,5 +1,7 @@
 import IGBlueprint.S22
 import IGBlueprint.Lib.N24_5K
+import IGBlueprint.Lib.N24_4PairMix
+import IGBlueprint.Lib.N24_4Stationary
 
 set_option autoImplicit false
 noncomputable section
@@ -22,7 +24,13 @@ def dyadicJoint (p : Seed) (x : PlanePair p) := (dyadicRay x.1,dyadicField p x.2
 /-- 24.4. The shift is on the regular field. -/
 theorem n24_4 (p : Seed) (hp : p.good) :
     Mixing (entrance p) (dyadicJoint p) := by
-  sorry
+  have he : Lib.N24_4.rescale p (Real.log 2) = dyadicJoint p := by
+    funext x
+    simp only [Lib.N24_4.rescale, Real.exp_log (by norm_num : (0 : ℝ) < 2), Complex.ofReal_ofNat]
+    rfl
+  rw [← he]
+  exact Lib.N24_4.pair_mix hp (Lib.N24_5.isEntrance hp) (Real.log_pos one_lt_two)
+    (Lib.N24_4.stationary hp _)
 
 def Curve.sameTail (c d : Curve) :=
   ∃ s ∈ Ioo (0 : ℝ) 1, ∃ t ∈ Ioo (0 : ℝ) 1, c.part s 1 = d.part t 1

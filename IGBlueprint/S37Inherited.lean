@@ -1,4 +1,5 @@
 import IGBlueprint.Inherited
+import IGBlueprint.Lib.N37_3Finish
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n37_3 (d : RootData) (u : ℂ → ℝ) (hd : d.valid u) :
           d.edge (d.version u h) N.inner) ∧
         ∀ᵐ h ∂gffLaw hWin v, G (restrictField N.middle.inside h) =
           e.edge (e.version v h) N.inner := by
-  sorry
+  exact Lib.N37_3Ed.n37_3_of_core Lib.N37_3Cy.inherited_core d u hd
 
 end IGBlueprint

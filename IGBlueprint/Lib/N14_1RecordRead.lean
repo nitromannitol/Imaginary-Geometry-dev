@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.CurveMeasBase
 import IGBlueprint.Lib.N2_9Base
 import IGBlueprint.Lib.N37_3MC
 import IGBlueprint.Lib.N17_2Step

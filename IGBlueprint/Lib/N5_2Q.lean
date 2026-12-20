@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N5_2P
+import IGBlueprint.Lib.N37_3G1
 
 /-!
 # Node 5.2, step 1: a boundary line moved to its root is a path of its field

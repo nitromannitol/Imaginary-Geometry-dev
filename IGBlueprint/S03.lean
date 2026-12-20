@@ -1,5 +1,6 @@
 import IGBlueprint.Chordal
 import IGBlueprint.Lib.N3_1Assembly
+import IGBlueprint.Lib.N3_2Left
 
 set_option autoImplicit false
 noncomputable section
@@ -40,6 +41,6 @@ def AdjacentReversal (k a b : ℝ) : Prop :=
 /-- 3.2. IG II, Theorem 1.1. -/
 theorem n3_2 (k a b : ℝ) (hk : flowing k) (ha : -2 < a) (hb : -2 < b) :
     AdjacentReversal k a b := by
-  sorry
+  exact Lib.N3_2.adjacentReversal_of_invariance hk.1 (Lib.N3_2.reversed_adjacent hk ha hb)
 
 end IGBlueprint
