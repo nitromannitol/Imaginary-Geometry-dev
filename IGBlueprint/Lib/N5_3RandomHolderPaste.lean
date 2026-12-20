@@ -121,13 +121,15 @@ private theorem first_gap_exists {c : Curve} {side : Side} (hc : c.Simple ∧ ha
 
 /-- A jointly Borel sampler of the actual second path, valid in every
 fixed simple holder conditional field law. -/
-theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
+theorem exists_random_holder_graph_explicit (k d b : ℝ) (w : Word) (side : Side) :
     ∃ F : Curve × HField → Curve, Measurable F ∧
       ∀ {v : Word} {c : Curve} {P : Measure HField} [IsProbabilityMeasure P],
         ordinary k → w.legal → v.legal → DiffBy k d w v →
         (c.Simple ∧ halfChord c) → SideThin side c → -2 < b →
         side.sign*lam k-d = -side.sign*lam k*(1+b) → PocketFields k w c P →
-        ReadsSecond k side v b c (P.map fun H => (F (c,H),shift H (-d))) := by
+        ReadsSecond k side v b c (P.map fun H => (F (c,H),shift H (-d))) ∧
+        (∀ p : Pocket, p.ofChord c → p.side = side →
+          secondPocketPath k d b w p =ᵐ[P] fun H => p.branch (F (c,H))) := by
   obtain ⟨A,hAm,hAe⟩ := exists_random_pocket_graph k d b w side
   let gap (t : I) (n : ℕ) (c : Curve) :=
     ((rats n : ℚ) : ℝ) ∈ side.ray ∧ (t : ℝ) ∈ Ioo (clockAt side (rats n) c).1 (clockAt side (rats n) c).2
@@ -166,7 +168,7 @@ theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
   have hFm := CurveBorel.continuous_ofRaw.measurable.comp hRm
   refine ⟨F,hFm,?_⟩
   intro v c P _ hk hw hv hd hc hm hb hsep hP
-  obtain ⟨C,hCm,hC,hCa⟩ := fixed_holder_graph_explicit hk hw hv hd hc hm hb hsep hP
+  obtain ⟨C,hCm,hC,hCa,hCb⟩ := fixed_holder_graph_explicit_reads hk hw hv hd hc hm hb hsep hP
   let Y := fun H (i : SideDisks side c) =>
     (secondPocketPath k d b w (sideRepresentative i) H).map (sideRepresentative i).chart
   let q (n : ℕ) := incident c (rats n)
@@ -217,7 +219,18 @@ theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
     exact congrArg Curve.ofRaw (ContinuousMap.ext fun t => (hr' t).trans (hr t))
   have heq : (fun H => (F (c,H),shift H (-d))) =ᵐ[P] (fun H => (C H,shift H (-d))) :=
     hEq.mono fun _ h => Prod.ext h rfl
-  rw [Measure.map_congr heq]
-  exact hC
+  refine ⟨by rw [Measure.map_congr heq]; exact hC,?_⟩
+  intro p hp hs
+  exact (hCb p hp hs).trans (hEq.symm.mono fun H he => congrArg p.branch he)
+
+theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
+    ∃ F : Curve × HField → Curve, Measurable F ∧
+      ∀ {v : Word} {c : Curve} {P : Measure HField} [IsProbabilityMeasure P],
+        ordinary k → w.legal → v.legal → DiffBy k d w v →
+        (c.Simple ∧ halfChord c) → SideThin side c → -2 < b →
+        side.sign*lam k-d = -side.sign*lam k*(1+b) → PocketFields k w c P →
+        ReadsSecond k side v b c (P.map fun H => (F (c,H),shift H (-d))) := by
+  obtain ⟨F,hFm,hF⟩ := exists_random_holder_graph_explicit k d b w side
+  exact ⟨F,hFm,fun hk hw hv hd hc hm hb hs hP => (hF hk hw hv hd hc hm hb hs hP).1⟩
 
 end IGBlueprint.Lib.N5_3
