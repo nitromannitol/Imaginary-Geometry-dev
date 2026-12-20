@@ -16,6 +16,8 @@ open SupercriticalConformalCovariance SupercriticalConformalCovariance.Reversal
 open SmallGammaGeodesics.CC
 open InteractingSLE.GFF
 
+open scoped N25Bank
+
 namespace IGBlueprint.Lib.N25_5BankKernelBound
 
 open N25_5BankRectangle N25_5BankPairing N25_5BankCovariance N25_5BankDenseMoment
@@ -44,7 +46,7 @@ def BankChars {U : Window} (μ : Measure (Fld U)) (B : Window) : Prop :=
 /-- The kernel bound holds for every test compactly supported in an open
 subrectangle of the collar. No chart-dependent exceptional set is taken. -/
 theorem bankKernel_sq_le {U A B : Window} {r : ℝ} {f : ℂ → ℂ}
-    (hf : bankChart (points A) r f) (hAU : A ≤ U) (hBA : B ≤ A)
+    (hf : BankChartHyp[points A, r, f]) (hAU : A ≤ U) (hBA : B ≤ A)
     (μ : Measure (Fld U)) [IsProbabilityMeasure μ] (hc : BankChars μ B)
     {a b e s : ℝ} (hab : a ≤ b) (he : 0 ≤ e) (hs : s < r) (hRect : bankRect a b e ⊆ ball 0 s)
     {O : Set ℂ} (hO : IsOpen O) (hOV : O ⊆ points (hCap r)) (hOR : O ⊆ bankRect a b e)

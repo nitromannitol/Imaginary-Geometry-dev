@@ -15,6 +15,8 @@ open Set Filter Topology MeasureTheory Metric
 open scoped ENNReal
 open IGBlueprint LQGMetric
 
+open scoped N25Bank
+
 namespace IGBlueprint.Lib.N25_5BankRandomMoment
 
 open N25_5BankRectangle N25_5BankPairing N25_5BankKernelBound N25_5BankKernelIntegral
@@ -26,7 +28,7 @@ theorem exists_pulled_residual {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measu
     {U : Window} {A B : Ω → Window} {Y : Ω → Fld U} {f : Ω → ℂ → ℂ} {r : ℝ}
     (h : letI := mΩ; GreenGiven P G Y (fun _ => 0) (points ∘ B))
     (hf : letI := mΩ; Recorded P G f)
-    (hs : ∀ᵐ ω ∂P, B ω ≤ A ω ∧ A ω ≤ U ∧ bankChart (points (A ω)) r (f ω)) :
+    (hs : ∀ᵐ ω ∂P, B ω ≤ A ω ∧ A ω ≤ U ∧ BankChartHyp[points (A ω), r, f ω]) :
     ∃ R : Ω → Fld (hCap r), AEMeasurable R P ∧
       (∀ᵐ ω ∂P, R ω = pullAdd (hCap r) (f ω) (fun _ => 0) (Y ω)) ∧
       ∀ {a b e s : ℝ}, a ≤ b → 0 ≤ e → s < r → bankRect a b e ⊆ ball 0 s →

@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N26_2E
+import IGBlueprint.Lib.N26_2Hvalue
 import InteractingSLE.GFF.LocalSets.BoundaryVanishing
 import LQGMetric.Field.MarkovWeyl2Fam
 
@@ -206,29 +207,6 @@ theorem lintegral_exp_abs_condExp_le {Ω : Type*} [mΩ : MeasurableSpace Ω] {P 
         ofReal_integral_eq_lintegral_ofReal (hint t)
           (Eventually.of_forall fun ω => (Real.exp_pos _).le)
     _ ≤ _ := hL t
-
-/-- The point value `hvalue` agrees with any harmonic representative on an open set. -/
-theorem hvalue_eq {U : Window} {T : Fld U} {A : Set ℂ} (hA : IsOpen A) (hAU : A ⊆ points U)
-    {g : ℂ → ℝ} (hg : Harmonic A g) (hT : Represents T A g) {z : ℂ} (hz : z ∈ A) :
-    hvalue T z = g z := by
-  have hex : ∃ v, ∃ A' g', IsOpen A' ∧ z ∈ A' ∧ A' ⊆ points U ∧ Harmonic A' g' ∧
-      Represents T A' g' ∧ g' z = v := ⟨g z, A, g, hA, hz, hAU, hg, hT, rfl⟩
-  obtain ⟨A', g', hA', hz', hA'U, hg', hT', hv⟩ := Classical.epsilon_spec hex
-  rw [hvalue, ← hv]
-  obtain ⟨ε, hε, hεA⟩ := Metric.isOpen_iff.1 (hA.inter hA') z ⟨hz, hz'⟩
-  have hδ : 0 < ε / 2 := half_pos hε
-  have hBA : closedBall z (ε / 2) ⊆ A ∩ A' :=
-    (closedBall_subset_ball (half_lt_self hε)).trans hεA
-  have hBU : closedBall z (ε / 2) ⊆ (U : Set ℂ) := hBA.trans (inter_subset_left.trans hAU)
-  have hs : tsupport (bumpFun z (ε / 2)) ⊆ closedBall z (ε / 2) := tsupport_bumpFun_subset hδ
-  have e1 := hT (bumpTest z hδ hBU) (hs.trans (hBA.trans inter_subset_left))
-  have e2 := hT' (bumpTest z hδ hBU) (hs.trans (hBA.trans inter_subset_right))
-  rw [coe_bumpTest, integral_mul_bumpFun_of_harmonic hA hg hδ
-    (hBA.trans inter_subset_left)] at e1
-  rw [coe_bumpTest, integral_mul_bumpFun_of_harmonic hA' hg' hδ
-    (hBA.trans inter_subset_right)] at e2
-  have hm : 0 < (ε / 2) ^ 2 * bumpMass := by have := bumpMass_pos; positivity
-  exact mul_right_cancel₀ hm.ne' (e2.symm.trans e1)
 
 open Classical in
 /-- The normalized bump pairing `y ↦ T(ρ_{y,δ}) / ∫ ρ_{y,δ}` on `Q`, extended by `0`. -/
