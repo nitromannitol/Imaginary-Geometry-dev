@@ -11,8 +11,10 @@ open Set Filter Topology MeasureTheory
 
 namespace IGBlueprint.Lib.N5_4
 
-theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve × Curve)}
-    (hμ : P.map Prod.fst = μ) (hν : P.map Prod.snd ≪ ν)
+theorem positive_of_measurable_prefixes {Ω : Type} [MeasurableSpace Ω]
+    {μ ν : Measure Curve} {P : Measure Ω} {C D : Ω → Curve}
+    (hC : Measurable C) (hD : Measurable D)
+    (hμ : P.map C = μ) (hν : P.map D ≪ ν)
     {K A : Set Sph} {L J : Set ℝ} {T U : Region} {F : SphereMap}
     (hK : IsCompact K) (hKn : K.Nonempty) (hKL : K ⊆ realPt '' L)
     (hKhalf : K ⊆ closure half) (hA : IsClosed A)
@@ -23,11 +25,11 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
     (hKJ : F '' K ⊆ realPt '' J)
     (hpos : Positive μ {c | CLQ K A ∅ c})
     (hgeom : ∀ᵐ c ∂μ, c.start = pt 0 ∧ c.trace ⊆ closure half)
-    (hpre : ∀ᵐ z ∂P, CLQ K A ∅ z.1 →
-      ∀ t ∈ Ioc (0 : ℝ) 1, (z.1.map F).run t ∈ F '' K →
-        (z.1.map F).run '' Ioo 0 t ⊆ half →
+    (hpre : ∀ᵐ z ∂P, CLQ K A ∅ (C z) →
+      ∀ t ∈ Ioc (0 : ℝ) 1, ((C z).map F).run t ∈ F '' K →
+        ((C z).map F).run '' Ioo 0 t ⊆ half →
         ∃ u : ℕ → ℝ, Tendsto u atTop (𝓝 t) ∧
-          (∀ n, u n ∈ Ioo 0 t ∧ ((z.1.map F).part 0 (u n)).Prefix z.2)) :
+          (∀ n, u n ∈ Ioo 0 t ∧ (((C z).map F).part 0 (u n)).Prefix (D z))) :
     Positive ν {c | ConfinedLanding c J T U True} := by
   let K' := F '' K
   let FT := F '' closure half
@@ -58,9 +60,9 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
   let S' := {c : Curve | CLQ K' FT ∅ c}
   have hSm : MeasurableSet S := measurableSet_CLQ K A ∅ hA
   have hS'm : MeasurableSet S' := measurableSet_CLQ K' FT ∅ hFTc.isClosed
-  have hgeomP := ae_of_ae_map (μ := P) measurable_fst.aemeasurable
+  have hgeomP := ae_of_ae_map (μ := P) hC.aemeasurable
     (by rw [hμ]; exact hgeom)
-  have himp : Prod.fst ⁻¹' S ≤ᵐ[P] Prod.snd ⁻¹' S' := by
+  have himp : C ⁻¹' S ≤ᵐ[P] D ⁻¹' S' := by
     filter_upwards [hgeomP,hpre] with z hz hpr hS
     obtain ⟨t,ht,hland,hT,-,hdir⟩ := map_direct_landing hz.2 hz.1 hFc hFi hFH
       (subset_rfl : F '' closure half ⊆ FT) hL₀ hFJ₀
@@ -73,17 +75,17 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
         rw [← he]
         by_contra hn
         exact hu v hv hn)
-    have hland' : (z.1.map F).run t ∈ K' := by
+    have hland' : ((C z).map F).run t ∈ K' := by
       obtain ⟨x,hx,he⟩ := hland
       rw [← he]
       exact hx
-    have hstart : (z.1.map F).start = pt 0 := by
+    have hstart : ((C z).map F).start = pt 0 := by
       rw [N17_2Chart.map_eq isClosed_closure.isCompact hz.2 hFc,N4_3Rep.start_ofRaw]
-      change F (z.1.rep 0) = pt 0
-      rw [← N1_2.run_eq_rep z.1 (0:unitInterval)]
+      change F ((C z).rep 0) = pt 0
+      rw [← N1_2.run_eq_rep (C z) (0:unitInterval)]
       exact (congrArg F hz.1).trans hF0
-    have hne : (z.1.map F).run 0 ≠ (z.1.map F).run t := by
-      rw [show (z.1.map F).run 0 = pt 0 from hstart]
+    have hne : ((C z).map F).run 0 ≠ ((C z).map F).run t := by
+      rw [show ((C z).map F).run 0 = pt 0 from hstart]
       intro he
       obtain ⟨x,hx,hxe⟩ := hland
       exact hJ₀ (Complex.ofReal_injective (OnePoint.coe_injective (hxe.trans he.symm)) ▸ hx)
@@ -92,12 +94,12 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
     exact clq_of (by rintro _ ⟨x,hx,rfl⟩; exact hx) subset_rfl subset_rfl isOpen_empty hconf
   obtain ⟨B,hBm,hBS,hBp⟩ := hpos
   have hSp : 0 < μ S := hBp.trans_le (measure_mono hBS)
-  have hS'P : 0 < P (Prod.snd ⁻¹' S') := by
+  have hS'P : 0 < P (D ⁻¹' S') := by
     have hle := measure_mono_ae himp
-    rw [← Measure.map_apply measurable_fst hSm,hμ] at hle
+    rw [← Measure.map_apply hC hSm,hμ] at hle
     exact hSp.trans_le hle
   have hS'ν : 0 < ν S' := by
-    rw [← Measure.map_apply measurable_snd hS'm] at hS'P
+    rw [← Measure.map_apply hD hS'm] at hS'P
     exact pos_iff_ne_zero.2 fun h0 => hS'P.ne' (hν h0)
   refine ⟨S',hS'm,fun c hc => ?_,hS'ν⟩
   obtain ⟨t,ht,hl,htrace,hreal,-⟩ := confinedLanding_of_clq hK'.isClosed
@@ -110,5 +112,26 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
   obtain ⟨s,hs,he⟩ := hy
   rw [← he]
   exact hdirect s hs
+
+theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve × Curve)}
+    (hμ : P.map Prod.fst = μ) (hν : P.map Prod.snd ≪ ν)
+    {K A : Set Sph} {L J : Set ℝ} {T U : Region} {F : SphereMap}
+    (hK : IsCompact K) (hKn : K.Nonempty) (hKL : K ⊆ realPt '' L)
+    (hKhalf : K ⊆ closure half) (hA : IsClosed A)
+    (hL : 0 ∉ L) (hJ : 0 ∉ J)
+    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
+    (hF0 : F (pt 0) = pt 0) (hFH : MapsTo F half half)
+    (hFT : F '' closure half ⊆ T)
+    (hKJ : F '' K ⊆ realPt '' J)
+    (hpos : Positive μ {c | CLQ K A ∅ c})
+    (hgeom : ∀ᵐ c ∂μ, c.start = pt 0 ∧ c.trace ⊆ closure half)
+    (hpre : ∀ᵐ z ∂P, CLQ K A ∅ z.1 →
+      ∀ t ∈ Ioc (0 : ℝ) 1, (z.1.map F).run t ∈ F '' K →
+        (z.1.map F).run '' Ioo 0 t ⊆ half →
+        ∃ u : ℕ → ℝ, Tendsto u atTop (𝓝 t) ∧
+          (∀ n, u n ∈ Ioo 0 t ∧ ((z.1.map F).part 0 (u n)).Prefix z.2)) :
+    Positive ν {c | ConfinedLanding c J T U True} :=
+  positive_of_measurable_prefixes measurable_fst measurable_snd hμ hν hK hKn hKL
+    hKhalf hA hL hJ hFc hFi hF0 hFH hFT hKJ hpos hgeom hpre
 
 end IGBlueprint.Lib.N5_4
