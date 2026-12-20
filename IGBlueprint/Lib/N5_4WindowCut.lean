@@ -1,7 +1,8 @@
 import IGBlueprint.Lib.N4_1Seg
 import IGBlueprint.Lib.N37_3MC
 import IGBlueprint.Lib.N2_9Base
-import IGBlueprint.Lib.N37_3MushE
+import IGBlueprint.Lib.N37_3MushParams
+import IGBlueprint.Lib.N15_1Simple
 
 /-! An inner edge avoided by an earlier prefix and separating a later point is reached strictly between those two times. -/
 
