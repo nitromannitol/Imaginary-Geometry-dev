@@ -21,7 +21,7 @@ theorem extLogs_step {e : PlaneRay} (he : e.generated) (s : ℝ) (T : ℝ≥0) :
   intro W G
   let t := s+(T : ℝ)
   let R := fun u => recipChart (e.inv u)
-  have hU := N24_5.continuous_U_of_generated he
+  have hU := (N20_0.continuous_of_generated he).1
   have hW : ContinuousOn (fun u : ℝ => W u.toNNReal) (Icc 0 (T : ℝ)) := by
     change ContinuousOn (fun u : ℝ => e.w s-(e.U (s+(u.toNNReal : ℝ))-e.U s)) _
     exact (continuous_const.sub ((hU.comp (continuous_const.add (NNReal.continuous_coe.comp continuous_real_toNNReal))).sub continuous_const)).continuousOn
