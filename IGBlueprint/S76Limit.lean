@@ -8,7 +8,7 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-abbrev MarkedConeSample := (Curve × (ℝ → ℝ) × PlaneField) × ℝ
+abbrev MarkedConeSample := (Curve × C(ℝ, ℝ) × PlaneField) × ℝ
 
 def smallBead (γ r : ℝ) (D : BeadSequence) (ℓ : ℝ) :=
   let δ := Real.exp (-γ*r/2)
@@ -39,8 +39,8 @@ def beadBounds (γ r C : ℝ) (φ : ℝ → ℝ) (D : BeadSequence) (x : MarkedC
       |H y+r| ≤ C ∧ |shoreClock γ D .left (A.firstRadius (Real.exp (-y)))-ℓ| ≤ C*δ
 
 theorem n76_5 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
-    (P : Measure ((ℝ → ℝ) × PlaneField)) (hP : thinCone γ W P)
-    (D : (Curve × (ℝ → ℝ) × PlaneField) → BeadSequence)
+    (P : Measure (C(ℝ, ℝ) × PlaneField)) (hP : thinCone γ W P)
+    (D : (Curve × C(ℝ, ℝ) × PlaneField) → BeadSequence)
     (q : ℝ → ℝ × ℝ → ℝ) (K : (ℝ × ℝ) → Measure Curve)
     (hD : AEMeasurable D ((zipperOrientedLaw γ W).prod P))
     (hWeld : ∀ᵐ x ∂(zipperOrientedLaw γ W).prod P, weldedSeam γ (D x) x.1)
@@ -60,6 +60,7 @@ theorem n76_5 (γ W : ℝ) (hγ : γ ∈ Ioo 0 2) (hW : W ∈ Ioo 0 (γ^2/2))
     let B := normalize (weight (volume.restrict (Icc (1 : ℝ) 2 ×ˢ Icc (1 : ℝ) 2))
       (fun u => q u.1 (u.2,u.2)))
     let Q := Measure.bind B K
+    ProbKernelOn (Icc (1 : ℝ) 2 ×ˢ Icc (1 : ℝ) 2) K ∧ AEMeasurable K B ∧
     (∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ r in atTop,
       c*(δ r)^(1+p) ≤ (J (E r)).toReal ∧ (J (E r)).toReal ≤ C*(δ r)^(1+p)) ∧
     WeakFor Curve.fd atTop
