@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N5_3RandomPocketGraph
 import IGBlueprint.Lib.N5_3FixedHolderGraph
 import IGBlueprint.Lib.N4_6ChartCode
-import IGBlueprint.Lib.N14_1RecordRead
+import IGBlueprint.Lib.N5_3RecordRead
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -26,7 +26,7 @@ private theorem measurable_chart_clock (side : Side) (x : ℝ) (y : BankDomain) 
     Measurable (fun c : Curve => c.firstTime {wallChartAt side x c y}) := by
   let R : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
   let G : Curve → Curve × Sph := fun c => (c,wallChartAt side x c y)
-  have hR : Measurable R := N14_1.measurable_firstTime_point
+  have hR : Measurable R := measurable_firstTime_point
   have he : Measurable (fun f : BankMap => f y) := ContinuousMap.measurable_eval y
   have hG : Measurable G := measurable_id.prodMk (he.comp (measurable_wallChartAt side x))
   change Measurable (R ∘ G)
