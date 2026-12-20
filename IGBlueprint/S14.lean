@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N14_2Adjacent
 import IGBlueprint.S03
 import IGBlueprint.Bichords
 import IGBlueprint.S01
@@ -41,7 +42,21 @@ theorem n14_2 (k : ℝ) (hk : ordinary k) :
     ∀ l r, -2 < l → -2 < r → ∀ μ, AlternatingPlaneChords k l r μ →
       (∀ ν, AlternatingPlaneChords k l r ν → ν = μ) →
         μ.map (Prod.map reciprocalReverse reciprocalReverse) = μ := by
-  sorry
+  have ha := Lib.N14_2.ordinary_adjacent hk
+  have h0 : (-2 : ℝ) < 0 := by norm_num
+  refine ⟨fun _ _ _ _ hf => Lib.N14_2.bare_reversal hk.1 (ha 0 0 h0 h0) hf,?_,?_⟩
+  · intro s r hr _
+    apply Lib.N14_2.marked_reversal hk s hr
+    cases s
+    · exact ha 0 r h0 hr
+    · exact ha r 0 hr h0
+  · intro l r hl hr μ hμ hun
+    exact Lib.N14_2.pair_invariant (R := planeSlitLaw k l r) (S := planeSlitLaw k r l)
+      (A := AlternatingPlaneChords k l r) (fun _ => Iff.rfl)
+      (fun _ hp => Lib.N14_2.dilation_rule hk.1 hp)
+      (fun _ hp => Lib.N14_2.dilation_rule hk.1 hp)
+      (fun _ hc => Lib.N14_2.inversion_rule hk.1 (ha l r hl hr) hc)
+      (fun _ hc => Lib.N14_2.inversion_rule hk.1 (ha r l hr hl) hc) hμ hun
 
 /-- 14.3. Equality of the increments alone would imply a false equality
 of the right marginals. -/
