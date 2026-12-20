@@ -67,8 +67,7 @@ theorem exists_replica_family {p : Seed} (hp : p.good)
   have hγ : Measurable γ := measurable_replicaSequences hS
   have hfits : (Background.plane p.r).fits p := by
     refine ⟨Or.inr ⟨rfl,rfl,hr⟩,?_,fun _ => rfl⟩
-    change IsConnected (points (⊤ : Window))
-    rw [points_top]
+    change IsConnected (univ : Set ℂ)
     exact isConnected_univ
   have hlaw : HasLawOn P h (Background.plane p.r).law := by
     refine ⟨hh.aemeasurable,?_⟩
@@ -81,7 +80,7 @@ theorem exists_replica_family {p : Seed} (hp : p.good)
       (hPair : P.map (fun z => (E z,z.1)) = entrance p)
       (hEq : ∀ z, γ z i = S (E z,z.1)) :
       RaySample (.plane p.r) p P 0 0 h (fun z => γ z i) := by
-    refine ⟨by change (0 : ℂ) ∈ points (⊤ : Window); rw [points_top]; exact mem_univ _,
+    refine ⟨by change (0 : ℂ) ∈ (univ : Set ℂ); exact mem_univ _,
       ((measurable_pi_apply i).comp hγ).aemeasurable,?_⟩
     simp only [show (Background.plane p.r).U = ⊤ from rfl,ite_true,zero_mul]
     change ∃ e : ReplicaSpace p → PlaneRay,
