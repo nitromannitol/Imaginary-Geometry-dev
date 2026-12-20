@@ -73,6 +73,6 @@ theorem measurable_paramCodeSolves {N : ℕ} (q μ : ℝ) :
   · exact hD
   apply Measurable.and
   · exact hEnd
-  exact hEarly.and hKill' 
+  exact hEarly.and hKill'
 
 end IGBlueprint.Lib.N21_1Pair

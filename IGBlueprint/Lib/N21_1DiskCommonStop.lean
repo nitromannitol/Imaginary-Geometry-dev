@@ -262,4 +262,3 @@ theorem exists_diskGaussJoint_common_recordStop (hq : 0<q) (ha : a.ordered)
       exact hh
 
 end IGBlueprint.Lib.N21_1Pair
-
