@@ -25,7 +25,7 @@ theorem ambient_collar_approx_plane {V Y : Window} (hV : ZBAdmissible V)
     rw [coe_testIncl le_top,coe_testIncl le_top,coe_testIncl hYV]
   refine hχ.congr fun n=>?_
   rw [he n,plane_ambientVector_incl hV]
-  
+
 /-- A retained test and two nested surviving Greenian domains share
 one sequence of collar predictors and one residual energy magnitude. -/
 theorem ambient_common_projection {V D A Y : Window}

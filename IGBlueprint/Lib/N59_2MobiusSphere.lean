@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N59_2DeckSphere
-import IGBlueprint.Lib.N74_1Prop
+import IGBlueprint.Lib.N1_1DilStage
 import IGBlueprint.Lib.N5_2L
 import IGBlueprint.Lib.N7_1Curve
 import QuantumZipper.Proofs.Complex.BasicsCayley
@@ -32,15 +32,18 @@ theorem mobiusSphere_continuous {a b c d : ℝ} (hdet : 0<a*d-b*c) :
 
 theorem mobiusSphere_injective {a b c d : ℝ} (hdet : 0<a*d-b*c) :
     Injective (mobiusSphere a b c d) := by
+  have hDil {k : ℝ} (hk : k≠0) : Injective (dilation k) := by
+    show Injective (Option.map fun z : ℂ => (k:ℂ)*z)
+    exact Option.map_injective (mul_right_injective₀ (Complex.ofReal_ne_zero.2 hk))
   unfold mobiusSphere
   split
   · rename_i hc
     have hd : d≠0 := by intro h; simp [hc,h] at hdet
     have ha : a≠0 := by intro h; simp [hc,h] at hdet
-    exact (N5_2L.translate_injective _).comp (N74_1Prop.injective_dilation (div_ne_zero ha hd))
+    exact (N5_2L.translate_injective _).comp (hDil (div_ne_zero ha hd))
   · rename_i hc
     have hq : (a*d-b*c)/c^2≠0 := div_ne_zero hdet.ne' (pow_ne_zero _ hc)
-    exact (N5_2L.translate_injective _).comp ((N74_1Prop.injective_dilation hq).comp
+    exact (N5_2L.translate_injective _).comp ((hDil hq).comp
       (N7_1C.exchange_injective.comp (N5_2L.translate_injective _)))
 
 theorem mobiusSphere_pt {a b c d : ℝ} (hdet : 0<a*d-b*c) {z : ℂ}

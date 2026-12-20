@@ -107,7 +107,7 @@ theorem relative_append_chart {Ω : Type} [mΩ : MeasurableSpace Ω]
           rw [hdEq _ x hx]
           rfl
         simp only [g,H,indicator_of_mem hx,Option.elim_none]
-        rw [hd] 
+        rw [hd]
         rw [hi]
         simp
       | some j=>
