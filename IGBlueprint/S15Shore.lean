@@ -1,3 +1,5 @@
+import IGBlueprint.Lib.N15_1Diagonal
+import IGBlueprint.Lib.N15_1Gt4
 import IGBlueprint.CounterBands
 import IGBlueprint.Lib.N15_3Ret
 import IGBlueprint.Lib.N15_2Fill
@@ -30,7 +32,8 @@ theorem n15_1 (K : ℝ) (hK : 4 < K) :
       NoSimplePiece c ∧ ((∀ s, w.cum s 0 ∈ Ioo (-2) (avoid K)) →
         RayStart c ∧ EndScreen c ∧ c.times (pt 0) = {0})) ∧
     FrontierCase K := by
-  sorry
+  exact ⟨Lib.N15_1.chord_clauses_gt4 K hK,
+    Lib.N15_1.frontier_of_entry hK (Lib.N15_1.all_entries hK)⟩
 
 /-- 15.2. Below and at the threshold the event is simultaneous.
 Above it the null set may depend on the prescribed point. -/
@@ -55,7 +58,7 @@ theorem n15_3 (K : ℝ) (hK : narrow K) (w : Word) (hw : w.ready)
       w.cum s |x| ∈ Ioc (-2) (crit K) ∧
       ∀ᵐ c ∂chordal K w, c.visits (realPt x) = 1 ∧ soleAccess c (realPt x) := by
   exact Lib.N15_3Ret.n15_3_of_band K hK w hw hc s J hs hf
-    (fun w' hw' hq => ((n15_1 K hK.1).1 w' hw').mono fun c hc => (hc.2 hq).2.2)
+    (fun w' hw' hq => (Lib.N15_1.chord_clauses_gt4 K hK.1 w' hw').mono fun c hc => (hc.2 hq).2.2)
 
 def hitsWithin (E : Set ℝ) (U : Set ℂ) (c : Curve) :=
   ∃ t ∈ unitInterval, c.run t ∈ realPt '' E ∧ c.run '' Icc 0 t ⊆ pt '' U

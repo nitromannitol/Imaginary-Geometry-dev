@@ -130,9 +130,12 @@ variable {T : ℂ → ℂ} {α β δ : ℝ} (hδ : 0 < δ)
   (hlim : ∀ z₀, ‖z₀‖ = 1 → z₀ ∈ V α β (2 * δ) → ∃ L, ‖L‖ = 1 ∧ Tendsto T (𝓝[D] z₀) (𝓝 L))
 include hδ hTd hTD hTi hT0 hlim
 
-/-- **Univalence across a collar** (Schwarz reflection in the circle). -/
-theorem collar : ∃ Ψ : ℂ → ℂ, DifferentiableOn ℂ Ψ (V α β δ) ∧ InjOn Ψ (V α β δ) ∧
-    EqOn Ψ T (D ∩ V α β δ) := by
+/-- Univalence across a collar with the inside, boundary and outside of the circle
+preserved by the reflected extension. -/
+theorem collar_with_norm : ∃ Ψ : ℂ → ℂ, DifferentiableOn ℂ Ψ (V α β δ) ∧ InjOn Ψ (V α β δ) ∧
+    EqOn Ψ T (D ∩ V α β δ) ∧
+    (∀ z ∈ V α β δ, (‖z‖ < 1 → ‖Ψ z‖ < 1) ∧ (‖z‖ = 1 → ‖Ψ z‖ = 1) ∧
+      (1 < ‖z‖ → 1 < ‖Ψ z‖)) := by
   classical
   set W := D ∩ V α β (2 * δ) with hW
   have hWo : IsOpen W := isOpen_ball.inter (isOpen_V _ _ _)
@@ -264,7 +267,7 @@ theorem collar : ∃ Ψ : ℂ → ℂ, DifferentiableOn ℂ Ψ (V α β δ) ∧ 
       rw [hΨout z h, norm_rf]
       exact one_lt_inv₀ (norm_pos_iff.2 (hT0 _ hrW)) |>.2 (mem_ball_zero_iff.1 (hTD hrW))
   -- injectivity
-  refine ⟨Ψ, hd, ?_, hΨT⟩
+  refine ⟨Ψ, hd, ?_, hΨT, hval⟩
   intro z₁ hz₁ z₂ hz₂ heq
   have hv₁ := hval z₁ hz₁
   have hv₂ := hval z₂ hz₂
@@ -362,6 +365,12 @@ theorem collar : ∃ Ψ : ℂ → ℂ, DifferentiableOn ℂ Ψ (V α β δ) ∧ 
       have := congrArg rf this; rwa [rf_rf, rf_rf] at this
     have := congrArg rf (hTi hr1 hr2 h')
     rwa [rf_rf, rf_rf] at this
+
+/-- **Univalence across a collar** (Schwarz reflection in the circle). -/
+theorem collar : ∃ Ψ : ℂ → ℂ, DifferentiableOn ℂ Ψ (V α β δ) ∧ InjOn Ψ (V α β δ) ∧
+    EqOn Ψ T (D ∩ V α β δ) := by
+  obtain ⟨Ψ, hd, hi, he, -⟩ := collar_with_norm hδ hTd hTD hTi hT0 hlim
+  exact ⟨Ψ, hd, hi, he⟩
 
 end Collar
 

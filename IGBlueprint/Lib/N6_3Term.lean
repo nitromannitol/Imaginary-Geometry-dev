@@ -1,5 +1,4 @@
 import IGBlueprint.Lib.N6_3Init
-import IGBlueprint.S03
 
 /-!
 # Node 6.3: the terminal bridge read through the conditional law given the initial stub
@@ -92,15 +91,6 @@ theorem hterm_of_null (k : ℝ) (w : Word) (hk : flowing k) (hw : w.legal)
   refine term_of_kernel _ _ N ?_ E hE hs
   filter_upwards [hnull N] with c hc
   exact eq_of_null h01 hc
-
-/-- **The terminal germ of an adjacent chord** (unconditional), from the first clause of the
-adjacent reversal (the statement of 3.2): the reversed adjacent chord is the reference with the
-exchanged weights. -/
-theorem term_adj {k a b : ℝ} (hrev : AdjacentReversal k a b) (G : Set Curve)
-    (hG : Germ stubSeq G) :
-    adjLaw k a b (Curve.rev ⁻¹' G) = inChart exchange (adjLaw k b a) G := by
-  have hGm : MeasurableSet G := germ_measurable (measurable_stub _) hG
-  rw [← hrev.1, backwards, Measure.map_apply N17_2Rev.continuous_rev.measurable hGm]
 
 /-- **The terminal null transfer, integrated**: the conditional null transfer gives the
 unconditional terminal identification. -/

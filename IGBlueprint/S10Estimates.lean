@@ -15,7 +15,7 @@ namespace IGBlueprint
 the left sums apart from the opening test. -/
 theorem n10_1 (k B r m : ℝ) (hk : ordinary k) (hB : 0 ≤ B) (hr : -2 < r) :
     ∃ a C : ℝ, 0 < a ∧ 0 < C ∧ CapPower k B r m a C := by
-  sorry
+  exact Lib.N10_1.cap_estimate k B r m hk hB hr
 
 /-- 10.2. Take an index set with one element for a single cut. The cost
 is summed before applying the exponential bound. -/

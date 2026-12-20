@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N2_4CDF
 import IGBlueprint.Lib.N2_6Close
 import IGBlueprint.Lib.N2_8Transfer
 import IGBlueprint.Lib.N2_5NoDefect
@@ -50,7 +51,12 @@ theorem n2_4 (q ρ x : ℝ) (hq : 0 < q) (hx : 0 < x) :
       a.toDrive.swallows x t ∧ (a.η t).im = 0) ∧
     (ρ ≤ crit q → ∀ᵐ a ∂μ, landing .right 0 a = x) ∧
     (crit q < ρ → ρ < avoid q → PositiveDensity (μ.map (landing .right 0)) (Ioi x)) := by
-  sorry
+  refine ⟨Lib.N2_4.conj1 q ρ x hq hx, Lib.N2_4Swallow.conj2 q ρ x hq hx, ?_, ?_⟩
+  · intro hc
+    exact Lib.N2_4Land.conj3_of_rat_exposed hq hx hc fun _ _ hR =>
+      Lib.N2_4.ae_rat_exposed_general hq hc hx hR
+  · intro hc ha
+    exact Lib.N2_4Law.conj4_of_cdf hq hx hc ha (Lib.N2_4.exposure_cdf hq hx hc ha)
 
 /-- 2.5. The mark may have zero weight. -/
 theorem n2_5 (q : ℝ) (w : Word) (s : Side) (x : ℝ) (hq : 0 < q) (hw : w.ordered)
@@ -102,7 +108,7 @@ theorem n2_9 :
         {a | ∃ t : ℝ≥0, (t : ℝ≥0∞) < a.life ∧ a.toDrive.swallows 1 t ∧
           a.toDrive.swallows (1+ε) t ∧ ∀ u, u ≤ t → r < ‖a.η u - 1‖} := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := Lib.N2_9.wP_hyps
-  exact Lib.N2_9.n2_9_of ((n2_4 6 0 1 (by norm_num) one_pos).2.1 Lib.N2_9.zero_lt_avoid)
+  exact Lib.N2_9.n2_9_of (Lib.N2_4Swallow.conj2 6 0 1 (by norm_num) one_pos Lib.N2_9.zero_lt_avoid)
     (n2_5 6 Lib.N2_9.wP .right 1 (by norm_num) h1 h2 h3 h4 h5)
 
 end IGBlueprint

@@ -3,6 +3,7 @@ import IGBlueprint.Lib.N6_2Germ
 import IGBlueprint.Lib.N6_1Final
 import IGBlueprint.Lib.Koebe
 import IGBlueprint.Lib.N6_3Hid
+import IGBlueprint.Lib.N6_6Compose
 
 set_option autoImplicit false
 noncomputable section
@@ -56,6 +57,7 @@ theorem n6_6 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.ordered)
     (hy : Holder Y .right w) :
     componentProduct k (changeEnds C) (changeEnds Y) w.right =
       sideTilt k w.right (changeEnds Y) / sideTilt k w.right (changeEnds C) := by
-  sorry
+  exact Lib.N6_6.componentProduct_eq_of_witnesses k _ _ w.right
+    (Lib.N6_6Compose.witnesses hw hc hp hy)
 
 end IGBlueprint

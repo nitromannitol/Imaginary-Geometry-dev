@@ -1,5 +1,5 @@
 import IGBlueprint.Boundary
-import IGBlueprint.Lib.N37_3G1
+import IGBlueprint.Lib.N15_3G1Cut
 import IGBlueprint.Lib.N1_2Axis
 import InteractingSLE.Frozen.Spec.IsFlowLine_merges_of_contact
 
@@ -143,7 +143,7 @@ theorem continuousOn_ctFun {η : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} (hr : Regula
 theorem trace_ofFun {f : ℝ → Sph} (hf : ContinuousOn f unitInterval) :
     (Curve.ofFun f).trace = f '' unitInterval := by
   unfold Curve.ofFun
-  rw [N37_3.trace_ofRaw]
+  rw [N15_3G1Cut.trace_ofRaw]
   ext y
   constructor
   · rintro ⟨u, rfl⟩

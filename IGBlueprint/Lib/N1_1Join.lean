@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N5_2G
+import IGBlueprint.Lib.CurvePartClock
 import IGBlueprint.Lib.N17_2Glue
 import IGBlueprint.Lib.CurveRepMeasurable
 import IGBlueprint.Lib.N1_1Lift

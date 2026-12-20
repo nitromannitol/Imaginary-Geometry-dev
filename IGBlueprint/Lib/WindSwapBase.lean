@@ -2,7 +2,8 @@ import IGBlueprint.Lib.N17_2Rev
 import IGBlueprint.Lib.N17_2Window
 import IGBlueprint.Lib.N1_2Clock
 import IGBlueprint.Lib.CurveBorel
-import IGBlueprint.S28Graph
+import IGBlueprint.PlaneGrowth
+import IGBlueprint.Lib.N1_1Curve
 
 /-!
 # Winding of a map of the unit interval (base, without `Curve.winds`)

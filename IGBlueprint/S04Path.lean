@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N4_3Finish
 import IGBlueprint.Lib.N4_4
 import IGBlueprint.Pockets
 import IGBlueprint.S02Path
@@ -60,7 +61,8 @@ readings use the pole chart with real launch derivative. -/
 theorem n4_3 (k x : ℝ) (w : Word) (hk : ordinary k) (hw : w.ordered) :
     ∀ᵐ c ∂chordal k w, FreshLanding c x →
       jump w k x ≤ -2 ∧ avoid k ≤ terminalLeft w k x ∧ avoid k ≤ terminalRight w k x := by
-  sorry
+  exact Lib.N4_3.reduce_chordal hk.1 hw (Lib.PathMeasurable.aemeasurable_path hk.1 hw)
+    (Lib.N4_3.terminal hk hw)
 
 /-- 4.4. No legality restriction on earlier separated cumulatives. -/
 theorem n4_4 (k : ℝ) (w : Word) (s : Side) (x : ℝ) (hk : ordinary k)

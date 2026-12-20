@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.CurveMeasBase
+import IGBlueprint.Lib.CurveMeasCore
 
 /-!
 # The turning of an arc about a point

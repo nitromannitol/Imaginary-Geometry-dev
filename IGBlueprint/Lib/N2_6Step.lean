@@ -87,11 +87,12 @@ theorem sig_of_not {ω : Ω} (hω : ω ∉ G) : S.sig D G T ε n m ω = 0 := by
   simp only [sig, InteractingSLE.Zhan.locStop, hω, ↓reduceIte]
   exact min_eq_left zero_le
 
-/-- **(L1) The variation bound.** -/
-theorem integral_norm_lamG_le (hq : 0 < S.q) (hG : ∀ ω ∈ G, S.Good T ω)
-    (hX0 : ((((0 : ℝ), S.xL, S.xR), 0) : Co nL nR × ℝ) ∉
-      InteractingSLE.Zhan.exitSet (obsRegion D) (gauge D) (-ε) n) (ω : Ω) :
-    ∫ s in (0 : ℝ)..(S.sig D G T ε n m ω), ‖S.lamG G s ω‖ ≤
+/-- The variation bound needs only a bound on the terminal coordinates
+and a time dominated by the announcing sequence. -/
+theorem integral_norm_lamG_of_bound (hG : ∀ ω ∈ G, S.Good T ω)
+    (ω : Ω) (σ : ℝ≥0) (hσT : σ ≤ T m ω) (hoff : ω ∉ G → σ = 0)
+    (hnorm : ‖(S.Lam G (T m) σ ω, S.Bg G σ ω)‖ ≤ (n : ℝ)) :
+    ∫ s in (0 : ℝ)..σ, ‖S.lamG G s ω‖ ≤
       ∑ j, (1 + |S.ρL j| / 2) * (|S.xL j| + n) + ∑ i, (1 + |S.ρR i| / 2) * (|S.xR i| + n) := by
   have hRHS : 0 ≤ ∑ j, (1 + |S.ρL j| / 2) * (|S.xL j| + n) +
       ∑ i, (1 + |S.ρR i| / 2) * (|S.xR i| + n) :=
@@ -99,20 +100,16 @@ theorem integral_norm_lamG_le (hq : 0 < S.q) (hG : ∀ ω ∈ G, S.Good T ω)
       (Finset.sum_nonneg fun i _ => by positivity)
   by_cases hω : ω ∈ G
   swap
-  · rw [sig_of_not hω]
+  · rw [hoff hω]
     simp only [NNReal.coe_zero, intervalIntegral.integral_same]
     exact hRHS
   obtain ⟨hp, hBc, hTm⟩ := hG ω hω
   have hpc := hp
-  have hσT : S.sig D G T ε n m ω ≤ T m ω := sig_le_T D ε n m ω
-  have hkeep := mem_keepSet_of_le_sig D ε n m hq hG hX0 (ω := ω) le_rfl
-  set σ := S.sig D G T ε n m ω with hσ
   have hσζ : (σ : ℝ≥0∞) < S.ζ ω := lt_of_le_of_lt (ENNReal.coe_le_coe.2 hσT) (hTm m)
   have hsζ : ∀ s ∈ Icc (0 : ℝ) σ, (s.toNNReal : ℝ≥0∞) < S.ζ ω := fun s hs =>
     lt_of_le_of_lt (ENNReal.coe_le_coe.2 (Real.toNNReal_le_iff_le_coe.2 hs.2)) hσζ
   obtain ⟨-, -, -, -, -, -, -, hLw, hwR, -, hintL, hintR, -, hvLeq, hvReq, -⟩ := hp
   have hLσ : S.Lam G (T m) σ ω = S.cof σ ω := Lam_of_le hω hσT
-  have hnorm := hkeep.2.1
   rw [hLσ] at hnorm
   have hVLσ : ∀ j, |S.VL j σ ω| ≤ n := fun j => by
     have h1 : |S.VL j σ ω| ≤ ‖((S.cof σ ω, S.Bg G σ ω) : Co nL nR × ℝ)‖ :=
@@ -226,6 +223,15 @@ theorem integral_norm_lamG_le (hq : 0 < S.q) (hG : ∀ ω ∈ G, S.Good T ω)
             (by positivity : (0 : ℝ) ≤ 1 + |S.ρL j| / 2))
           (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (IR i)
             (by positivity : (0 : ℝ) ≤ 1 + |S.ρR i| / 2))
+
+/-- **(L1) The variation bound.** -/
+theorem integral_norm_lamG_le (hq : 0 < S.q) (hG : ∀ ω ∈ G, S.Good T ω)
+    (hX0 : ((((0 : ℝ), S.xL, S.xR), 0) : Co nL nR × ℝ) ∉
+      InteractingSLE.Zhan.exitSet (obsRegion D) (gauge D) (-ε) n) (ω : Ω) :
+    ∫ s in (0 : ℝ)..(S.sig D G T ε n m ω), ‖S.lamG G s ω‖ ≤
+      ∑ j, (1 + |S.ρL j| / 2) * (|S.xL j| + n) + ∑ i, (1 + |S.ρR i| / 2) * (|S.xR i| + n) := by
+  exact integral_norm_lamG_of_bound hG ω _ (sig_le_T D ε n m ω)
+    (fun h => sig_of_not h) (mem_keepSet_of_le_sig D ε n m hq hG hX0 (ω := ω) le_rfl).2.1
 
 /-- **(L2) The drift is nonpositive** for almost every time up to `sig`. -/
 theorem ae_itoGen_le (hq : 0 < S.q) (hG : ∀ ω ∈ G, S.Good T ω)
