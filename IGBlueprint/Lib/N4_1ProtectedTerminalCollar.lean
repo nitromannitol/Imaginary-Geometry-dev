@@ -13,7 +13,7 @@ set_option maxHeartbeats 900000 in
 /-- At the closed protected stop the actual uncentered transition has
 positive real derivative on a single collar of the entire protected
 real interval, with the calibrated winding and all shared jump limits. -/
-theorem ProtectedChartGeometry.terminal_collar_limits {W : ℝ → ℝ} {T : ℝ≥0} {a l r : ℝ}
+theorem ProtectedChartGeometry.terminal_collar_data {W : ℝ → ℝ} {T : ℝ≥0} {a l r : ℝ}
     {K : Set ℂ} {φ : ℂ → ℂ} (hW : Continuous W) (hW0 : W 0=0)
     (p : ProtectedChartGeometry W T a l r K φ) (hT : 0<T) (hl : l<0) (hr : 0<r) (hra : r<a)
     (hK : IsHPHull K) (hφ : IsMapOut K φ)
@@ -23,6 +23,9 @@ theorem ProtectedChartGeometry.terminal_collar_limits {W : ℝ → ℝ} {T : ℝ
     let B := Icc (gmap W T l).re (gmap W T r).re
     let G := canonicalChart a K (fun u => W u) T
     let F := fun z : ℂ => fwdMapInv W T (z-W T)
+    (∀ v∈B, (G (v:ℂ)).im=0) ∧
+    (∀ x∈B, ∀ᶠ y in 𝓝[H] (x:ℂ), F y∈H\fwdHull W T ∧
+      gmap W T (F y)=y ∧ Sec7.targetChange a (F y)∉K ∧ G y∈H) ∧
     (∀ x∈B, Tendsto (fun y =>
       (logDerivFwd p.U (p.s (p.C T)) (φ (Sec7.targetChange a (F y)))).im+
         a₀ (F y)-(logDerivFwd W T (F y)).im) (𝓝[H] (x:ℂ)) (𝓝 0)) ∧
@@ -72,7 +75,14 @@ theorem ProtectedChartGeometry.terminal_collar_limits {W : ℝ → ℝ} {T : ℝ
   have hnear (x : ℝ) (hx : x∈B) : ∀ᶠ z in 𝓝[H] (x:ℂ), z∈O'∩H := by
     filter_upwards [nhdsWithin_le_nhds (hO'o.mem_nhds (self_subset_thickening hδ C ⟨x,hx,rfl⟩)),self_mem_nhdsWithin] with z hz hH
     exact ⟨hz,hH⟩
-  constructor
+  refine ⟨?_,?_,?_,?_⟩
+  · intro v hv
+    rw [heq,hreal v hv,ofReal_im]
+  · intro x hx
+    filter_upwards [hnear x hx] with y hy
+    obtain ⟨hFy,hgy,hK',hU,hG'⟩ := hpoint y ⟨hδO hy.1,hy.2⟩
+    have hGy := (ambient_composite_upper p.pull.pos hEH).1 ⟨hy.2,hcl T hTJ y (hδO hy.1)⟩
+    exact ⟨hFy,hgy,hK',by rw [heq]; exact hGy⟩
   · intro x hx
     have he : Tendsto (fun z => deriv (Q T) z) (𝓝[H] (x:ℂ)) (𝓝 (deriv (Q T) (x:ℂ))) := by
       have hc := ((hhol T hTJ).1.deriv hO).continuousOn.continuousAt (hO.mem_nhds (hint ⟨x,hx,rfl⟩))
@@ -109,5 +119,27 @@ theorem ProtectedChartGeometry.terminal_collar_limits {W : ℝ → ℝ} {T : ℝ
       exact ⟨hz.2,hU⟩
     rw [heq]
     exact ambient_shared_jump_limit (f:=fun _ => Q T) (v:=fun _ => (v:ℂ)) (z:=id) hb hlim hupper
+
+
+set_option maxHeartbeats 900000 in
+/-- At the closed protected stop the actual uncentered transition has
+positive real derivative on a single collar of the entire protected
+real interval, with the calibrated winding and all shared jump limits. -/
+theorem ProtectedChartGeometry.terminal_collar_limits {W : ℝ → ℝ} {T : ℝ≥0} {a l r : ℝ}
+    {K : Set ℂ} {φ : ℂ → ℂ} (hW : Continuous W) (hW0 : W 0=0)
+    (p : ProtectedChartGeometry W T a l r K φ) (hT : 0<T) (hl : l<0) (hr : 0<r) (hra : r<a)
+    (hK : IsHPHull K) (hφ : IsMapOut K φ)
+    {a₀ : ℂ → ℝ} (ha₀c : ContinuousOn a₀ (H∩(Sec7.targetChange a)⁻¹' Kᶜ))
+    (ha₀ : ∀ z∈H∩(Sec7.targetChange a)⁻¹' Kᶜ, ArgOf (a₀ z) (deriv (φ ∘ Sec7.targetChange a) z))
+    (ha₀lim : Tendsto a₀ (𝓝[H] (l:ℂ)) (𝓝 0)) :
+    let B := Icc (gmap W T l).re (gmap W T r).re
+    let G := canonicalChart a K (fun u => W u) T
+    let F := fun z : ℂ => fwdMapInv W T (z-W T)
+    (∀ x∈B, Tendsto (fun y =>
+      (logDerivFwd p.U (p.s (p.C T)) (φ (Sec7.targetChange a (F y)))).im+
+        a₀ (F y)-(logDerivFwd W T (F y)).im) (𝓝[H] (x:ℂ)) (𝓝 0)) ∧
+    ∀ x∈B, ∀ v∈B, Tendsto (fun y => arg (G y-G (v:ℂ))-arg (y-v)) (𝓝[H] (x:ℂ)) (𝓝 0) := by
+  intro B G F
+  exact (p.terminal_collar_data hW hW0 hT hl hr hra hK hφ ha₀c ha₀ ha₀lim).2.2
 
 end IGBlueprint.Lib.N4_1
