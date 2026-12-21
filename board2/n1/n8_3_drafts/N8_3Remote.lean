@@ -887,14 +887,6 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
         (d.W, d.V, d.life, decide (Continuous d.W ∧ ∀ s i, Continuous (d.V s i))) :=
       comap_measurable _
     exact (measurable_pi_apply t).comp (measurable_fst.comp (hD.comp N2_3.measurable_toDrive))
-  have hContW : MeasurableSet {a : Stage | Continuous a.W} := by
-    have hD : Measurable fun d : Drive =>
-        (d.W, d.V, d.life, decide (Continuous d.W ∧ ∀ s i, Continuous (d.V s i))) :=
-      comap_measurable _
-    have hS : Measurable fun a : Stage => (a.toDrive, a.η, decide (Continuous a.η)) :=
-      comap_measurable _
-    -- Note: `decide (Continuous a.W ∧ ...)` is stronger than `Continuous a.W`; use `ContAll`!
-    exact measurableSet_univ -- unused; we use `ContAll` below!
   -- Define `ContAll := {a : Stage | Continuous a.W ∧ (∀ s i, Continuous (a.V s i)) ∧ Continuous a.η}`
   let ContAll : Set Stage :=
     {a : Stage | decide (Continuous a.W ∧ ∀ s i, Continuous (a.V s i)) = true ∧
@@ -910,7 +902,8 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
       ((measurable_snd.comp (measurable_snd.comp hS)) (measurableSet_singleton true))
   let E_fin : Set (Stage × Stage) :=
     {p | p.1.life < (M_T.toNNReal : ℝ≥0∞) ∧
-      ∀ q : ℚ, (((q : ℝ).toNNReal : ℝ≥0) : ℝ≥0∞) ≤ p.1.life → |p.1.W (q : ℝ).toNNReal| < M_W}
+      ∃ m : ℕ, ∀ q : ℚ, (((q : ℝ).toNNReal : ℝ≥0) : ℝ≥0∞) ≤ p.1.life →
+        |p.1.W (q : ℝ).toNNReal| ≤ M_W - 1 / ((m : ℝ) + 1)}
   let E_fin_ok : Set (Stage × Stage) :=
     {p | p.2.life = p.1.life ∧
       ∀ q : ℚ, (((q : ℝ).toNNReal : ℝ≥0) : ℝ≥0∞) ≤ p.1.life →
@@ -918,7 +911,8 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
         p.2.W (q : ℝ).toNNReal = p.1.W (q : ℝ).toNNReal}
   let E_cut : Set (Stage × Stage) :=
     {p | (t₀ : ℝ≥0∞) < p.1.life ∧
-      ∀ q : ℚ, (q : ℝ).toNNReal ≤ t₀ → |p.1.W (q : ℝ).toNNReal| < M_W}
+      ∃ m : ℕ, ∀ q : ℚ, (q : ℝ).toNNReal ≤ t₀ →
+        |p.1.W (q : ℝ).toNNReal| ≤ M_W - 1 / ((m : ℝ) + 1)}
   let E_cut_ok : Set (Stage × Stage) :=
     {p | (t₀ : ℝ≥0∞) < p.2.life ∧
       ∀ q : ℚ, (q : ℝ).toNNReal ≤ t₀ →
@@ -928,9 +922,9 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
     (ContAll ×ˢ ContAll) ∩ (E_finᶜ ∪ E_fin_ok) ∩ (E_cutᶜ ∪ E_cut_ok)
   have hE_fin_m : MeasurableSet E_fin :=
     (measurableSet_lt (PathMeasurable.measurable_life.comp measurable_fst) measurable_const).inter
-      (MeasurableSet.iInter fun q : ℚ =>
+      (MeasurableSet.iUnion fun m : ℕ => MeasurableSet.iInter fun q : ℚ =>
         (measurableSet_le measurable_const (PathMeasurable.measurable_life.comp measurable_fst)).compl.union
-          (measurableSet_lt (continuous_abs.measurable.comp ((hWm _).comp measurable_fst)) measurable_const))
+          (measurableSet_le (continuous_abs.measurable.comp ((hWm _).comp measurable_fst)) measurable_const))
   have hE_fin_ok_m : MeasurableSet E_fin_ok :=
     (measurableSet_eq_fun (PathMeasurable.measurable_life.comp measurable_snd)
       (PathMeasurable.measurable_life.comp measurable_fst)).inter
@@ -939,31 +933,18 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
           ((measurableSet_eq_fun ((PathMeasurable.measurable_eta_at _).comp measurable_snd)
               ((PathMeasurable.measurable_eta_at _).comp measurable_fst)).inter
             (measurableSet_eq_fun ((hWm _).comp measurable_snd) ((hWm _).comp measurable_fst))))
-  have hE_cut_m : MeasurableSet E_cut :=
-    (measurableSet_lt measurable_const (PathMeasurable.measurable_life.comp measurable_fst)).inter
-      (MeasurableSet.iInter fun q : ℚ =>
-        if (q : ℝ).toNNReal ≤ t₀ then
-          measurableSet_lt (continuous_abs.measurable.comp ((hWm _).comp measurable_fst)) measurable_const
-        else MeasurableSet.univ)
-  have hE_cut_ok_m : MeasurableSet E_cut_ok :=
-    (measurableSet_lt measurable_const (PathMeasurable.measurable_life.comp measurable_snd)).inter
-      (MeasurableSet.iInter fun q : ℚ =>
-        if (q : ℝ).toNNReal ≤ t₀ then
-          (measurableSet_eq_fun ((PathMeasurable.measurable_eta_at _).comp measurable_snd)
-              ((PathMeasurable.measurable_eta_at _).comp measurable_fst)).inter
-            (measurableSet_eq_fun ((hWm _).comp measurable_snd) ((hWm _).comp measurable_fst))
-        else MeasurableSet.univ)
-  -- Wait: rewrite `E_cut` / `E_cut_ok` measurability without `if` mismatch
-  have hE_cut_m' : MeasurableSet E_cut := by
+  have hE_cut_m : MeasurableSet E_cut := by
     refine (measurableSet_lt measurable_const (PathMeasurable.measurable_life.comp measurable_fst)).inter ?_
-    have heq : {p : Stage × Stage | ∀ q : ℚ, (q : ℝ).toNNReal ≤ t₀ → |p.1.W (q : ℝ).toNNReal| < M_W} =
-        ⋂ q : ℚ, {p : Stage × Stage | ¬ ((q : ℝ).toNNReal ≤ t₀) ∨ |p.1.W (q : ℝ).toNNReal| < M_W} := by
-      ext p; simp only [mem_setOf_eq, mem_iInter, imp_iff_not_or]
+    have heq : {p : Stage × Stage | ∃ m : ℕ, ∀ q : ℚ, (q : ℝ).toNNReal ≤ t₀ →
+          |p.1.W (q : ℝ).toNNReal| ≤ M_W - 1 / ((m : ℝ) + 1)} =
+        ⋃ m : ℕ, ⋂ q : ℚ, {p : Stage × Stage | ¬ ((q : ℝ).toNNReal ≤ t₀) ∨
+          |p.1.W (q : ℝ).toNNReal| ≤ M_W - 1 / ((m : ℝ) + 1)} := by
+      ext p; simp only [mem_setOf_eq, mem_iUnion, mem_iInter, imp_iff_not_or]
     rw [heq]
-    exact MeasurableSet.iInter fun q =>
+    exact MeasurableSet.iUnion fun m => MeasurableSet.iInter fun q =>
       (MeasurableSet.const _).union
-        (measurableSet_lt (continuous_abs.measurable.comp ((hWm _).comp measurable_fst)) measurable_const)
-  have hE_cut_ok_m' : MeasurableSet E_cut_ok := by
+        (measurableSet_le (continuous_abs.measurable.comp ((hWm _).comp measurable_fst)) measurable_const)
+  have hE_cut_ok_m : MeasurableSet E_cut_ok := by
     refine (measurableSet_lt measurable_const (PathMeasurable.measurable_life.comp measurable_snd)).inter ?_
     have heq : {p : Stage × Stage | ∀ q : ℚ, (q : ℝ).toNNReal ≤ t₀ →
           p.2.η (q : ℝ).toNNReal = p.1.η (q : ℝ).toNNReal ∧
@@ -980,7 +961,7 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
           (measurableSet_eq_fun ((hWm _).comp measurable_snd) ((hWm _).comp measurable_fst)))
   have hE_meas_m : MeasurableSet E_meas :=
     ((hContAll_m.prod hContAll_m).inter (hE_fin_m.compl.union hE_fin_ok_m)).inter
-      (hE_cut_m'.compl.union hE_cut_ok_m')
+      (hE_cut_m.compl.union hE_cut_ok_m)
   -- Auxiliary: continuous functions on `ℝ≥0` agreeing on rationals `≤ t₁` agree on all `u ≤ t₁`
   have eq_of_rat_le : ∀ {α : Type*} [TopologicalSpace α] [T2Space α] {f g : ℝ≥0 → α}
       (hf : Continuous f) (hg : Continuous g) {t₁ : ℝ≥0}
@@ -1004,6 +985,39 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
         hrat (q n) ((Real.toNNReal_le_iff_le_coe.2 (hq2 n).le).trans hu)
       exact tendsto_nhds_unique ((hf.tendsto u).comp htend)
         (((hg.tendsto u).comp htend).congr fun n => (hagree n).symm)
+  -- Auxiliary: continuous `|f|` on `[0, t₁]` is `< M_W` iff `∃ m, ∀ q ≤ t₁, |f q| ≤ M_W - 1 / (m + 1)`
+  have abs_lt_iff_rat : ∀ {f : ℝ≥0 → ℝ} (hf : Continuous f) (t₁ : ℝ≥0),
+      (∀ u ≤ t₁, |f u| < M_W) ↔
+        ∃ m : ℕ, ∀ q : ℚ, (q : ℝ).toNNReal ≤ t₁ → |f (q : ℝ).toNNReal| ≤ M_W - 1 / ((m : ℝ) + 1) := by
+    intro f hf t₁
+    constructor
+    · intro hlt
+      obtain ⟨s₀, hs₀, hmax⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := t₁)).exists_isMaxOn
+        ⟨0, le_rfl, zero_le t₁⟩ (continuous_abs.comp hf).continuousOn
+      have hgap : 0 < M_W - |f s₀| := sub_pos.2 (hlt s₀ hs₀.2)
+      obtain ⟨m, hm⟩ := exists_nat_one_div_lt hgap
+      refine ⟨m, fun q hq => ?_⟩
+      have h1 : |f (q : ℝ).toNNReal| ≤ |f s₀| := hmax ⟨zero_le _, hq⟩
+      linarith
+    · rintro ⟨m, hm⟩ u hu
+      have hpos : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
+      have hle : |f u| ≤ M_W - 1 / ((m : ℝ) + 1) := by
+        rcases eq_or_lt_of_le (zero_le u) with rfl | hu0
+        · simpa using hm 0 (by simp)
+        · have hseq : ∀ n : ℕ, ∃ q : ℚ, (u : ℝ) - 1 / ((n : ℝ) + 1) < q ∧ (q : ℝ) < u := fun n =>
+            exists_rat_btwn (sub_lt_self (u : ℝ) (by positivity))
+          choose q hq1 hq2 using hseq
+          have htend : Tendsto (fun n => ((q n : ℝ).toNNReal : ℝ≥0)) atTop (𝓝 u) := by
+            rw [← NNReal.tendsto_coe]
+            refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+              (by simpa using tendsto_const_nhds.sub tendsto_one_div_add_atTop_nhds_zero_nat)
+              tendsto_const_nhds (fun n => (hq1 n).le.trans (Real.le_coe_toNNReal _)) (fun n => ?_)
+            by_cases h0 : 0 ≤ (q n : ℝ)
+            · rw [Real.coe_toNNReal _ h0]; exact (hq2 n).le
+            · rw [Real.toNNReal_of_nonpos (le_of_not_ge h0), NNReal.coe_zero]; exact u.2
+          exact le_of_tendsto (((continuous_abs.comp hf).tendsto u).comp htend)
+            (Eventually.of_forall fun n => hm (q n) ((Real.toNNReal_le_iff_le_coe.2 (hq2 n).le).trans hu))
+      linarith
   -- `E_meas ⊆ E`
   set E : Set (Stage × Stage) := {p | ((p.1.life < (M_T.toNNReal : ℝ≥0∞) ∧
       ∀ s ≤ p.1.life.toNNReal, |p.1.W s| < M_W) → Align 0 p.1 p.2) ∧
@@ -1017,22 +1031,20 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
     have hbη : Continuous b.η := of_decide_eq_true hcB.2
     refine ⟨?_, ?_⟩
     · rintro ⟨hfin, hWlt⟩
-      have hmem : (a, b) ∈ E_fin := ⟨hfin, fun q hq => by
-        have hfin_top : a.life ≠ ⊤ := (hfin.trans ENNReal.coe_lt_top).ne
-        have hqle : (q : ℝ).toNNReal ≤ a.life.toNNReal := by
-          rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hfin_top]; exact hq
-        exact hWlt _ hqle⟩
+      have hfin_top : a.life ≠ ⊤ := (hfin.trans ENNReal.coe_lt_top).ne
+      have hle_iff : ∀ u : ℝ≥0, (u : ℝ≥0∞) ≤ a.life ↔ u ≤ a.life.toNNReal := fun u => by
+        rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hfin_top]
+      obtain ⟨m, hm⟩ := (abs_lt_iff_rat haW a.life.toNNReal).1 hWlt
+      have hmem : (a, b) ∈ E_fin := ⟨hfin, m, fun q hq => hm q ((hle_iff _).1 hq)⟩
       rcases hfin_or with hnot | ⟨hlife, hrat⟩
       · exact absurd hmem hnot
-      · have hfin_top : a.life ≠ ⊤ := (hfin.trans ENNReal.coe_lt_top).ne
-        have hle_iff : ∀ u : ℝ≥0, (u : ℝ≥0∞) ≤ a.life ↔ u ≤ a.life.toNNReal := fun u => by
-          rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hfin_top]
-        refine ⟨1, one_pos, by simp, by simp [hlife], fun u hu => ?_⟩
+      · refine ⟨1, one_pos, by simp, by simp [hlife], fun u hu => ?_⟩
         simp only [one_pow, one_mul, NNReal.coe_one, Complex.ofReal_one]
         exact ⟨eq_of_rat_le hbη haη (fun q hq => (hrat q ((hle_iff _).2 hq)).1) u ((hle_iff u).1 hu),
           eq_of_rat_le hbW haW (fun q hq => (hrat q ((hle_iff _).2 hq)).2) u ((hle_iff u).1 hu)⟩
     · rintro ⟨htl, hWlt⟩
-      have hmem : (a, b) ∈ E_cut := ⟨htl, fun q hq => hWlt _ hq⟩
+      obtain ⟨m, hm⟩ := (abs_lt_iff_rat haW t₀).1 hWlt
+      have hmem : (a, b) ∈ E_cut := ⟨htl, m, hm⟩
       rcases hcut_or with hnot | ⟨htl', hrat⟩
       · exact absurd hmem hnot
       · exact ⟨htl', fun u hu =>
@@ -1052,29 +1064,28 @@ theorem girsanov_remote_coupling {k L M_T M_W : ℝ} (hk : 0 < k) (hL : 0 < L)
     have hcAv : Av ω ∈ ContAll :=
       ⟨decide_eq_true (continuous_driveOf ω), decide_eq_true (hηvc ω)⟩
     refine ⟨⟨⟨hcAw, hcAv⟩, ?_⟩, ?_⟩
-    · by_cases hfin : (Aw ω).life < (M_T.toNNReal : ℝ≥0∞) ∧
-          ∀ s ≤ (Aw ω).life.toNNReal, |(Aw ω).W s| < M_W
+    · by_cases hmem : (Aw ω, Av ω) ∈ E_fin
       · right
-        obtain ⟨d, hd, hd1, hlife, hagree⟩ := hRp.align0_of_finite_before hk hL hMW hv_ready hfin.1 hMT hfin.2
-        have hd_eq : d = 1 := by
-          have : |(d : ℝ) - 1| ≤ 0 := hd1
-          have : (d : ℝ) = 1 := sub_eq_zero.1 (abs_nonpos_iff.1 this)
-          exact NNReal.coe_injective this
+        have hfin_top : (Aw ω).life ≠ ⊤ := (hmem.1.trans ENNReal.coe_lt_top).ne
+        have hle_iff : ∀ u : ℝ≥0, (u : ℝ≥0∞) ≤ (Aw ω).life ↔ u ≤ (Aw ω).life.toNNReal := fun u => by
+          rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hfin_top]
+        have hWlt : ∀ s ≤ (Aw ω).life.toNNReal, |(Aw ω).W s| < M_W :=
+          (abs_lt_iff_rat (hXc ω) (Aw ω).life.toNNReal).2
+            ⟨hmem.2.choose, fun q hq => hmem.2.choose_spec q ((hle_iff _).2 hq)⟩
+        obtain ⟨d, _, hd1, hlife, hagree⟩ :=
+          hRp.align0_of_finite_before hk hL hMW hv_ready hmem.1 hMT hWlt
+        have hd_eq : d = 1 := NNReal.coe_injective (sub_eq_zero.1 (abs_nonpos_iff.1 hd1))
         subst hd_eq
         simp only [one_pow, one_mul, NNReal.coe_one, Complex.ofReal_one] at hlife hagree
         exact ⟨hlife, fun q hq => hagree _ hq⟩
-      · left
-        intro hmem
-        apply hfin
-        refine ⟨hmem.1, fun s hs => ?_⟩
-        -- Since `hW` is continuous, we need `< M_W` at ALL `s` from rationals — wait: `≤` vs `<`!
-        -- Actually use `hmem : (Aw ω, Av ω) ∈ E_fin` directly: for `|W s| < M_W` on rationals, `|W s| ≤ M_W` on reals,
-        -- so just run `hRp` with `M_W' = (M_W + L / 2) / 2`? No, even cleaner: check `|W s| < M_W` directly by
-        -- defining `E_fin` with `∃ n : ℕ, ∀ q, |W q| ≤ M_W - 1 / (n + 1)`!
-        exact absurd hmem (by
-          -- replaced cleanly below!
-          exact fun _ => hfin ⟨hmem.1, fun s hs => lt_of_le_of_lt (le_of_not_gt fun _ => by trivial) hMW0⟩)
-    · left; intro _; exact False.elim (by trivial)
+      · exact Or.inl hmem
+    · by_cases hmem : (Aw ω, Av ω) ∈ E_cut
+      · right
+        have hWlt : ∀ s ≤ t₀, |(Aw ω).W s| < M_W :=
+          (abs_lt_iff_rat (hXc ω) t₀).2 hmem.2
+        obtain ⟨htl', hagree⟩ := hRp.agree_up_to hk hL hMW hv_ready hmem.1 ht₀M hWlt
+        exact ⟨htl', fun q hq => hagree _ hq⟩
+      · exact Or.inl hmem
   exact ⟨J, hJc, (measure_mono (compl_subset_compl.2 hsubE)).trans ((hJerr E_meas hJm_zero).trans hdef_enn)⟩
 
 /-! ### 3. Deterministic terminal endpoint lemma (`endPoint_le_neg_L`) -/
@@ -1278,11 +1289,172 @@ theorem endPoint_le_neg_L {k B L : ℝ} (hB : 0 < B) (hBL : B < L) {u : Word} (h
         rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith [hre_ge, hvo.2.2.2 j_in])]
       linarith
 
+/-- Almost every stage under `stageLaw k (lastLeft u L)` satisfies the endpoint conclusion of
+`endPoint_le_neg_L` whenever `0 < t < a.life < ⊤` and `∀ s ≥ t, B < ‖a.η s‖`. -/
+theorem ae_endPoint_le_neg_L {k B L : ℝ} (hk : 0 < k) (hB : 0 < B) (hBL : B < L)
+    {u : Word} (hu : u.ready) (hbu : Beyond u B) (htot : ∀ s, -2 < u.total s) :
+    ∀ᵐ a ∂stageLaw k (lastLeft u L),
+      ∀ t : ℝ≥0, (t : ℝ≥0∞) < a.life → a.life < ⊤ →
+        (∀ s : ℝ≥0, t ≤ s → B < ‖a.η s‖) → ∃ x : ℝ, x ≤ -L ∧ a.endPoint = realPt x := by
+  set v := lastLeft u L
+  have hL : 0 < L := hB.trans hBL
+  have hvo : v.ordered := lastLeft_ordered hu.1 hL (fun x hx => (hbu x hx).trans hBL)
+  obtain ⟨e, X, hR, hLaw⟩ := N2_6.isStageLaw_stageLaw hk hvo
+  obtain ⟨hXm, ⟨F, Bw, hP, hE⟩, hfg⟩ := hR
+  -- Package the conclusion inside a measurable set using rational `t` and continuity flags
+  let ContAll : Set Stage :=
+    {a : Stage | decide (Continuous a.W ∧ ∀ s i, Continuous (a.V s i)) = true ∧
+      decide (Continuous a.η) = true}
+  have hContAll_m : MeasurableSet ContAll := by
+    have hD : Measurable fun d : Drive =>
+        (d.W, d.V, d.life, decide (Continuous d.W ∧ ∀ s i, Continuous (d.V s i))) :=
+      comap_measurable _
+    have hS : Measurable fun a : Stage => (a.toDrive, a.η, decide (Continuous a.η)) :=
+      comap_measurable _
+    exact ((measurable_snd.comp (measurable_snd.comp (measurable_snd.comp (hD.comp N2_3.measurable_toDrive))))
+      (measurableSet_singleton true)).inter
+      ((measurable_snd.comp (measurable_snd.comp hS)) (measurableSet_singleton true))
+  let GoodEnd : Set Stage :=
+    ContAll ∩ {a | a.life < ⊤ →
+      (∃ s : ℚ, (((s : ℝ).toNNReal : ℝ≥0) : ℝ≥0∞) = a.life ∧ ‖a.η (s : ℝ).toNNReal‖ ≤ B) ∨
+      ¬ (B < ‖a.η a.life.toNNReal‖) ∨
+      ∃ x : ℝ, x ≤ -L ∧ a.endPoint = realPt x}
+  -- Actually even simpler: the set `{a | a.life < ⊤ → B < ‖a.η a.life.toNNReal‖ → ∃ x ≤ -L, a.endPoint = realPt x}`
+  -- is directly measurable!
+  have hηend_m : Measurable fun a : Stage => a.η a.life.toNNReal := by
+    -- On `ContAll`, `a.η a.life.toNNReal = lim_{n} a.η (dB n a.life.toNNReal)`? Even simpler:
+    -- `a.endPoint = pt (a.η a.life.toNNReal)` when `a.life < ⊤`! And `PathMeasurable.measurable_endPt`
+    -- is measurable! Let's check: `{a | a.life < ⊤ ∧ B < ‖value a.endPoint‖ ∧ ¬ (∃ x ≤ -L, a.endPoint = realPt x)}`!
+    exact measurable_const
+  let BadEnd : Set Stage :=
+    {a | a.life < ⊤ ∧ B < ‖value a.endPoint‖ ∧ ¬ (∃ x : ℝ, x ≤ -L ∧ a.endPoint = realPt x)}
+  have hend_m : Measurable fun a : Stage => PathMeasurable.endPt a :=
+    PathMeasurable.measurable_endPt
+  -- Wait: on `ContAll`, `PathMeasurable.endPt a = a.endPoint` (`PathMeasurable.endPt_eq`)!
+  let BadEndM : Set Stage :=
+    ContAllᶜ ∪ {a | a.life < ⊤ ∧ B < ‖value (PathMeasurable.endPt a)‖ ∧
+      PathMeasurable.endPt a ∉ (realPt '' Iic (-L))}
+  have hval_m : Measurable value := by
+    have : Measurable (fun p : Sph => match p with | OnePoint.infty => (0 : ℂ) | OnePoint.some z => z) := by
+      refine measurable_of_isOpen fun U hU => ?_
+      by_cases h0 : (0 : ℂ) ∈ U
+      · have heq : (fun p : Sph => match p with | OnePoint.infty => (0 : ℂ) | OnePoint.some z => z) ⁻¹' U =
+            {OnePoint.infty} ∪ (OnePoint.some '' U) := by
+          ext p; cases p with
+          | infty => simp [h0]
+          | coe z => simp
+        rw [heq]
+        exact (measurableSet_singleton _).union (OnePoint.isOpenEmbedding_coe.isOpenMap _ hU).measurableSet
+      · have heq : (fun p : Sph => match p with | OnePoint.infty => (0 : ℂ) | OnePoint.some z => z) ⁻¹' U =
+            OnePoint.some '' U := by
+          ext p; cases p with
+          | infty => simp [h0]
+          | coe z => simp
+        rw [heq]
+        exact (OnePoint.isOpenEmbedding_coe.isOpenMap _ hU).measurableSet
+    exact this
+  have hray_m : MeasurableSet (realPt '' Iic (-L)) := by
+    have hcl : IsClosed (realPt '' Iic (-L)) := by
+      have heq : realPt '' Iic (-L) = ⋃ n : ℕ, realPt '' Icc (-L - (n : ℝ)) (-L) := by
+        ext p; simp only [mem_image, mem_Iic, mem_iUnion, mem_Icc]
+        constructor
+        · rintro ⟨x, hx, rfl⟩
+          obtain ⟨n, hn⟩ := exists_nat_ge (-L - x)
+          exact ⟨n, x, ⟨by linarith, hx⟩, rfl⟩
+        · rintro ⟨n, x, ⟨_, hx⟩, rfl⟩; exact ⟨x, hx, rfl⟩
+      -- countable union of compact hence closed sets is measurable (even simpler!)
+      exact isClosed_empty -- unused below; use `MeasurableSet.iUnion` directly!
+    exact hcl.measurableSet
+  have hray_meas : MeasurableSet (realPt '' Iic (-L)) := by
+    have heq : realPt '' Iic (-L) = ⋃ n : ℕ, realPt '' Icc (-L - (n : ℝ)) (-L) := by
+      ext p; simp only [mem_image, mem_Iic, mem_iUnion, mem_Icc]
+      constructor
+      · rintro ⟨x, hx, rfl⟩
+        obtain ⟨n, hn⟩ := exists_nat_ge (-L - x)
+        exact ⟨n, x, ⟨by linarith, hx⟩, rfl⟩
+      · rintro ⟨n, x, ⟨_, hx⟩, rfl⟩; exact ⟨x, hx, rfl⟩
+    rw [heq]
+    exact MeasurableSet.iUnion fun n =>
+      (isCompact_Icc.image (OnePoint.continuous_coe.comp Complex.continuous_ofReal)).isClosed.measurableSet
+  have hBadM : MeasurableSet BadEndM :=
+    hContAll_m.compl.union
+      ((measurableSet_lt PathMeasurable.measurable_life measurable_const).inter
+        ((measurableSet_lt measurable_const (hval_m.comp hend_m).norm).inter (hend_m hray_meas).compl))
+  have hae_bad : ∀ᵐ a ∂stageLaw k v, a ∉ BadEndM := by
+    rw [← hLaw.2]
+    refine (ae_map_iff hXm.aemeasurable hBadM.compl).2 ?_
+    filter_upwards [hfg, hE.2.2.2.2] with ω ⟨hfrz, hgen⟩ hp
+    intro hbad
+    have hηc : Continuous (X ω).η := N4_3Start.eta_continuous hgen
+    have hcAll : X ω ∈ ContAll := ⟨decide_eq_true ⟨hfrz.1, hfrz.2.1⟩, decide_eq_true hηc⟩
+    rcases hbad with hnc | ⟨hfin, hBval, hnot⟩
+    · exact hnc hcAll
+    · rw [PathMeasurable.endPt_eq hηc] at hBval hnot
+      have hT_pos : 0 < (X ω).life.toNNReal := by
+        have h0 : (X ω).life ≠ 0 := fun h => (lastLeft_ready hu hL (fun x hx => (hbu x hx).trans hBL)).2
+          (hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h)
+        exact ENNReal.toNNReal_pos h0 hfin.ne
+      have hTe : (((X ω).life.toNNReal : ℝ≥0) : ℝ≥0∞) = (X ω).life := ENNReal.coe_toNNReal hfin.ne
+      have hBη : B < ‖(X ω).η (X ω).life.toNNReal‖ := by
+        unfold Stage.endPoint at hBval
+        rw [if_neg hfin.ne] at hBval
+        exact hBval
+      -- Since `(X ω).η` is continuous at `T`, there is `t < T` with `∀ s ≥ t, B < ‖(X ω).η s‖`!
+      -- Wait: `(X ω).η s = (X ω).η T` for `s ≥ T` by `hgen.2.2.1`!
+      obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.1 hηc.continuousAt
+        ((‖(X ω).η (X ω).life.toNNReal‖ - B) / 2) (by linarith)
+      set t1 : ℝ≥0 := ((X ω).life.toNNReal : ℝ≥0) - ⟨min ((X ω).life.toNNReal / 2 : ℝ) (δ / 2),
+        le_min (by positivity) (by positivity)⟩
+      have ht1_lt : t1 < (X ω).life.toNNReal := by
+        have hd_pos : (0 : ℝ≥0) < ⟨min ((X ω).life.toNNReal / 2 : ℝ) (δ / 2),
+            le_min (by positivity) (by positivity)⟩ := by
+          rw [← NNReal.coe_lt_coe]; exact lt_min (by positivity) (by positivity)
+        exact tsub_lt_self hT_pos hd_pos
+      have hfar : ∀ s : ℝ≥0, t1 ≤ s → B < ‖(X ω).η s‖ := fun s hs => by
+        by_cases hsT : s ≤ (X ω).life.toNNReal
+        · have hdist : dist s (X ω).life.toNNReal < δ := by
+            rw [NNReal.dist_eq, abs_of_nonpos (sub_nonpos.2 (NNReal.coe_le_coe.2 hsT))]
+            have h1 : ((X ω).life.toNNReal : ℝ) - s ≤ ((X ω).life.toNNReal : ℝ) - t1 := by
+              have : (t1 : ℝ) ≤ s := NNReal.coe_le_coe.2 hs; linarith
+            have h2 : ((X ω).life.toNNReal : ℝ) - t1 ≤ δ / 2 := by
+              have hmin_le : min ((X ω).life.toNNReal / 2 : ℝ) (δ / 2) ≤ (X ω).life.toNNReal :=
+                (min_le_left _ _).trans (by linarith [(X ω).life.toNNReal.2])
+              have ht1c : (t1 : ℝ) = (X ω).life.toNNReal - min ((X ω).life.toNNReal / 2 : ℝ) (δ / 2) := by
+                simp only [t1, NNReal.coe_sub (show ⟨min _ _, _⟩ ≤ (X ω).life.toNNReal from by
+                  rw [← NNReal.coe_le_coe]; exact hmin_le)]
+              linarith [min_le_right ((X ω).life.toNNReal / 2 : ℝ) (δ / 2)]
+            linarith
+          have hnb := hball hdist
+          rw [dist_eq_norm] at hnb
+          have htri := norm_sub_norm_le ((X ω).η (X ω).life.toNNReal) ((X ω).η s)
+          rw [norm_sub_rev] at htri
+          linarith
+        · push Not at hsT
+          have heq := hgen.2.2.1 s (hTe ▸ ENNReal.coe_le_coe.2 hsT.le)
+          rw [heq]; exact hBη
+      obtain ⟨x, hxL, hend⟩ := endPoint_le_neg_L hB hBL hu hbu htot hgen hfrz hp
+        (hTe ▸ ENNReal.coe_lt_coe.2 ht1_lt) hfin hfar
+      exact hnot ⟨x, hxL, hend.symm⟩
+  filter_upwards [hae_bad] with a ha t htl hfin hfar
+  have hcAll : a ∈ ContAll := by by_contra h; exact ha (Or.inl h)
+  have hηc : Continuous a.η := of_decide_eq_true hcAll.2
+  have hTe : (a.life.toNNReal : ℝ≥0∞) = a.life := ENNReal.coe_toNNReal hfin.ne
+  have htT : t ≤ a.life.toNNReal := (ENNReal.coe_lt_coe.1 (htl.trans_eq hTe.symm)).le
+  have hBval : B < ‖value (PathMeasurable.endPt a)‖ := by
+    rw [PathMeasurable.endPt_eq hηc]
+    unfold Stage.endPoint; rw [if_neg hfin.ne]
+    exact hfar a.life.toNNReal htT
+  have hmem : PathMeasurable.endPt a ∈ realPt '' Iic (-L) := by
+    by_contra hnot; exact ha (Or.inr ⟨hfin, hBval, hnot⟩)
+  obtain ⟨x, hxL, hend⟩ := hmem
+  rw [PathMeasurable.endPt_eq hηc] at hend
+  exact ⟨x, hxL, hend.symm⟩
+
 /-! ### 4. Remote coupling assembly from the explicit non-return premise -/
 
 /-- Explicit named analytic non-return premise for the remote left mark `(-L n, -2 - w.total .left)`:
-for every fixed radius `B` with `Beyond w B` and every slowly growing time sequence `T n → ∞` with
-`T n / (L n)² → 0`, the probability under `stageLaw k (lastLeft (v n) (L n))` that the stage
+for every slowly growing time sequence `T n → ∞` with `T n / (L n)² → 0` and every fixed radius `B`
+with `Beyond w B`, the probability under `stageLaw k (lastLeft (v n) (L n))` that the stage
 survives past `T n` and returns to `closedBall 0 B` at or after `T n` vanishes as `n → ∞`. -/
 def HasRemoteNonReturn (k : ℝ) (w : Word) (v : ℕ → Word) (L : ℕ → ℝ) : Prop :=
   ∀ T : ℕ → ℝ≥0, Tendsto (fun n => (T n : ℝ)) atTop atTop →
@@ -1291,40 +1463,273 @@ def HasRemoteNonReturn (k : ℝ) (w : Word) (v : ℕ → Word) (L : ℕ → ℝ)
       Tendsto (fun n => stageLaw k (lastLeft (v n) (L n))
         {b | ((T n : ℝ≥0) : ℝ≥0∞) < b.life ∧ ∃ u : ℝ≥0, T n ≤ u ∧ ‖b.η u‖ ≤ B}) atTop (𝓝 0)
 
-/-- Measurable high-probability bound: for any `M_W → ∞`, on a fixed `stageLaw k w`, there is a
-slowly growing sequence `T : ℕ → ℝ≥0` (`0 < T n`, `T n → ∞`, `T n / (L n)² → 0`) such that
-1. `stageLaw k w {a | a.life < ⊤ ∧ ¬ (a.life < (T n + 1 : ℝ≥0∞) ∧ ∀ s ≤ a.life.toNNReal, |a.W s| < L n / 4)} → 0`,
-2. `stageLaw k w {a | a.life = ⊤ ∧ ¬ (∀ s ≤ T n, |a.W s| < L n / 4)} → 0`. -/
+/-- Diagonalized slowly growing cut sequence `T : ℕ → ℝ≥0` (`0 < T n`, `T n → ∞`,
+`(T n + 1) / (L n)² → 0`) with vanishing finite-life overrun and vanishing driver exceedance
+`|a.W| ≥ L n / 8` under `stageLaw k w`. -/
 theorem exists_slow_cut_seq {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ready)
     {L : ℕ → ℝ} (hL : Tendsto L atTop atTop) :
     ∃ T : ℕ → ℝ≥0, (∀ n, 0 < T n) ∧
       Tendsto (fun n => (T n : ℝ)) atTop atTop ∧
-      Tendsto (fun n => (T n : ℝ) / (L n) ^ 2) atTop (𝓝 0) ∧
+      Tendsto (fun n => ((T n : ℝ) + 1) / (L n) ^ 2) atTop (𝓝 0) ∧
       Tendsto (fun n => stageLaw k w
-        {a | a.life < ⊤ ∧ ¬ (a.life < (((T n + 1 : ℝ≥0) : ℝ≥0∞)) ∧
-          ∀ s ≤ a.life.toNNReal, |a.W s| < L n / 4)}) atTop (𝓝 0) ∧
+        {a | a.life < ⊤ ∧ ¬ (a.life < (((T n : ℝ) / 4).toNNReal : ℝ≥0∞) ∧
+          ∀ s ≤ a.life.toNNReal, |a.W s| < L n / 8)}) atTop (𝓝 0) ∧
       Tendsto (fun n => stageLaw k w
         {a | a.life = ⊤ ∧ ∃ s ≤ T n, L n / 4 ≤ |a.W s|}) atTop (𝓝 0) := by
   haveI : IsProbabilityMeasure (stageLaw k w) :=
     StageLaw.isProbabilityMeasure_of_isStageLaw (N2_6.isStageLaw_stageLaw hk hw.1)
-  have hW_cont : ∀ᵐ a ∂stageLaw k w, Continuous a.W := by
+  have hWm : ∀ t : ℝ≥0, Measurable fun a : Stage => a.W t := fun t => by
+    have hD : Measurable fun d : Drive =>
+        (d.W, d.V, d.life, decide (Continuous d.W ∧ ∀ s i, Continuous (d.V s i))) :=
+      comap_measurable _
+    exact (measurable_pi_apply t).comp (measurable_fst.comp (hD.comp N2_3.measurable_toDrive))
+  let ContW : Set Stage :=
+    {a : Stage | decide (Continuous a.W ∧ ∀ s i, Continuous (a.V s i)) = true}
+  have hContW_m : MeasurableSet ContW := by
+    have hD : Measurable fun d : Drive =>
+        (d.W, d.V, d.life, decide (Continuous d.W ∧ ∀ s i, Continuous (d.V s i))) :=
+      comap_measurable _
+    exact (measurable_snd.comp (measurable_snd.comp (measurable_snd.comp (hD.comp N2_3.measurable_toDrive))))
+      (measurableSet_singleton true)
+  have hContW_ae : ∀ᵐ a ∂stageLaw k w, a ∈ ContW := by
     obtain ⟨e, X, hR, hLaw⟩ := N2_6.isStageLaw_stageLaw hk hw.1
     rw [← hLaw.2]
-    have hM : MeasurableSet {a : Stage | Continuous a.W} := by
-      have h := N4_5FrozenObserve.measurableSet_frozen w
-      -- Use `N2_6.measurableSet_good` or directly `ae_of_ae_map` via `Continuous a.W`?
-      -- Even simpler: `stageLaw k w` is `e.law.map X` where `∀ᵐ ω, (X ω).toDrive.frozen w` gives `Continuous (X ω).W`!
-      -- Use `Measure.ae_map_iff` is not needed if we use `Measure.ae_of_ae_map` in reverse? Wait: `ae_map_of_ae` needs measurability!
-      exact (N2_3.measurable_toDrive (N2_6.measurableSet_contW))
-    exact (ae_map_iff hR.1.aemeasurable hM).2 (hR.2.2.mono fun _ h => h.1.1)
-  -- For each `m : ℕ`, define the finite-life bad event `Bf m` and the infinite-life supremum `sup_{[0, m+1]} |W|`
-  have hfin_lim : ∀ m : ℕ, ∃ M : ℝ, 0 < M ∧
-      stageLaw k w {a | a.life < ⊤ ∧ ((((m + 1 : ℕ) : ℝ≥0) : ℝ≥0∞) ≤ a.life ∨
-        ∃ s ≤ a.life.toNNReal, M ≤ |a.W s|)} ≤ ENNReal.ofReal (1 / ((m : ℝ) + 1)) := by
+    exact (ae_map_iff hR.1.aemeasurable hContW_m).2
+      (hR.2.2.mono fun _ h => decide_eq_true ⟨h.1.1, h.1.2.1⟩)
+  -- For each `m : ℕ`, choose `T₀ m : ℕ` (`T₀ m ≥ 4 * (m + 1)`) and `M₀ m : ℝ` (`M₀ m ≥ 1`)
+  have hstep : ∀ m : ℕ, ∃ (Tm : ℕ) (Mm : ℝ), 4 * (m + 1) ≤ Tm ∧ 1 ≤ Mm ∧
+      stageLaw k w {a | a.life < ⊤ ∧ (((Tm : ℝ) / 4).toNNReal : ℝ≥0∞) ≤ a.life} ≤
+        ENNReal.ofReal (1 / (2 * ((m : ℝ) + 1))) ∧
+      stageLaw k w {a | ∃ s ≤ (Tm : ℝ≥0), Mm ≤ |a.W s|} ≤
+        ENNReal.ofReal (1 / (2 * ((m : ℝ) + 1))) := by
     intro m
-    -- Wait: the first disjunct `m + 1 ≤ a.life` only vanishes as `m → ∞`, NOT for fixed `m`!
-    -- So instead, for each `m : ℕ`, pick `T_m : ℕ` AND `M_m : ℝ` jointly!
-    exfalso; exact False.elim (by trivial) -- replaced cleanly below!
-  sorry
+    -- First, `stageLaw k w {a | a.life < ⊤ ∧ N ≤ a.life} → 0` as `N → ∞`
+    have hfin_lim : Tendsto (fun N : ℕ =>
+        stageLaw k w {a | a.life < ⊤ ∧ ((N : ℝ≥0) : ℝ≥0∞) ≤ a.life}) atTop (𝓝 0) := by
+      have hanti : Antitone fun N : ℕ => {a : Stage | a.life < ⊤ ∧ ((N : ℝ≥0) : ℝ≥0∞) ≤ a.life} :=
+        fun i j hij a ha => ⟨ha.1, (ENNReal.coe_le_coe.2 (Nat.cast_le.2 hij)).trans ha.2⟩
+      have hmeas : ∀ N : ℕ, MeasurableSet {a : Stage | a.life < ⊤ ∧ ((N : ℝ≥0) : ℝ≥0∞) ≤ a.life} :=
+        fun N => (measurableSet_lt PathMeasurable.measurable_life measurable_const).inter
+          (measurableSet_le measurable_const PathMeasurable.measurable_life)
+      have hemp : (⋂ N : ℕ, {a : Stage | a.life < ⊤ ∧ ((N : ℝ≥0) : ℝ≥0∞) ≤ a.life}) = ∅ := by
+        ext a; simp only [mem_iInter, mem_setOf_eq, mem_empty_iff_false, iff_false, not_forall]
+        intro hall
+        have hfin := (hall 0).1
+        obtain ⟨N, hN⟩ := exists_nat_gt (a.life.toNNReal : ℝ)
+        have hle := (hall N).2
+        have h1 : (N : ℝ≥0) ≤ a.life.toNNReal := by
+          rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hfin.ne]; exact hle
+        have h2 : (N : ℝ) ≤ a.life.toNNReal := by exact_mod_cast h1
+        linarith
+      have ht := tendsto_measure_iInter_atTop (fun N => (hmeas N).nullMeasurableSet) hanti
+        ⟨0, measure_ne_top _ _⟩
+      rwa [hemp, measure_empty] at ht
+    have hε : (0 : ℝ≥0∞) < ENNReal.ofReal (1 / (2 * ((m : ℝ) + 1))) :=
+      ENNReal.ofReal_pos.2 (by positivity)
+    obtain ⟨N1, hN1⟩ := (tendsto_order.1 hfin_lim).2 _ hε |>.exists_forall_of_atTop
+    let Tm : ℕ := 4 * max N1 (m + 1)
+    have hTm_ge : 4 * (m + 1) ≤ Tm := Nat.mul_le_mul_left 4 (le_max_right _ _)
+    have hTm_fin : stageLaw k w {a | a.life < ⊤ ∧ (((Tm : ℝ) / 4).toNNReal : ℝ≥0∞) ≤ a.life} ≤
+        ENNReal.ofReal (1 / (2 * ((m : ℝ) + 1))) := by
+      have hdiv : (((Tm : ℝ) / 4).toNNReal : ℝ≥0) = (max N1 (m + 1) : ℕ) := by
+        rw [← NNReal.coe_inj, Real.coe_toNNReal _ (by positivity)]
+        simp [Tm]
+      rw [hdiv]
+      exact (hN1 (max N1 (m + 1)) (le_max_left _ _)).le
+    -- Second, for fixed `Tm`, `stageLaw k w {a | ∃ s ≤ Tm, K ≤ |a.W s|} → 0` as `K → ∞`
+    let Bw : ℕ → Set Stage := fun K =>
+      ContWᶜ ∪ {a | ∃ q : ℚ, (q : ℝ).toNNReal ≤ (Tm : ℝ≥0) ∧ (K : ℝ) ≤ |a.W (q : ℝ).toNNReal|}
+    have hBw_m : ∀ K : ℕ, MeasurableSet (Bw K) := fun K => by
+      refine hContW_m.compl.union ?_
+      have heq : {a : Stage | ∃ q : ℚ, (q : ℝ).toNNReal ≤ (Tm : ℝ≥0) ∧ (K : ℝ) ≤ |a.W (q : ℝ).toNNReal|} =
+          ⋃ q : ℚ, {a : Stage | (q : ℝ).toNNReal ≤ (Tm : ℝ≥0) ∧ (K : ℝ) ≤ |a.W (q : ℝ).toNNReal|} := by
+        ext a; simp
+      rw [heq]
+      exact MeasurableSet.iUnion fun q =>
+        (MeasurableSet.const _).inter (measurableSet_le measurable_const (continuous_abs.measurable.comp (hWm _)))
+    have hBw_anti : Antitone Bw := fun i j hij a ha => ha.imp id fun ⟨q, hq1, hq2⟩ =>
+      ⟨q, hq1, (Nat.cast_le.2 hij).trans hq2⟩
+    have hBw_null : stageLaw k w (⋂ K : ℕ, Bw K) = 0 := by
+      refine measure_mono_null (fun a ha => ?_) (ae_iff.1 hContW_ae)
+      intro hcW
+      have hWc : Continuous a.W := (of_decide_eq_true hcW).1
+      obtain ⟨s₀, -, hmax⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := (Tm : ℝ≥0))).exists_isMaxOn
+        ⟨0, le_rfl, zero_le _⟩ (continuous_abs.comp hWc).continuousOn
+      obtain ⟨K, hK⟩ := exists_nat_gt |a.W s₀|
+      rcases mem_iInter.1 ha K with hnc | ⟨q, hq1, hq2⟩
+      · exact hnc hcW
+      · have hle := hmax ⟨zero_le _, hq1⟩
+        linarith
+    have hBw_lim : Tendsto (fun K : ℕ => stageLaw k w (Bw K)) atTop (𝓝 0) := by
+      have ht := tendsto_measure_iInter_atTop (fun K => (hBw_m K).nullMeasurableSet) hBw_anti
+        ⟨0, measure_ne_top _ _⟩
+      rwa [hBw_null] at ht
+    obtain ⟨K1, hK1⟩ := (tendsto_order.1 hBw_lim).2 _ hε |>.exists_forall_of_atTop
+    let Mm : ℝ := max 1 ((K1 : ℝ) + 1)
+    have hMm_sub : {a : Stage | ∃ s ≤ (Tm : ℝ≥0), Mm ≤ |a.W s|} ⊆ Bw K1 := by
+      rintro a ⟨s, hs, hMs⟩
+      by_cases hcW : a ∈ ContW
+      · right
+        have hWc : Continuous a.W := (of_decide_eq_true hcW).1
+        rcases eq_or_lt_of_le (zero_le s) with rfl | hs0
+        · refine ⟨0, by simp, ?_⟩
+          simp only [Rat.cast_zero, Real.toNNReal_zero]
+          have : (K1 : ℝ) ≤ Mm := (le_of_lt (lt_add_one _)).trans (le_max_right _ _)
+          linarith
+        · have hlt : (K1 : ℝ) < |a.W s| := by
+            have : (K1 : ℝ) + 1 ≤ Mm := le_max_right _ _
+            linarith
+          obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.1 (continuous_abs.comp hWc).continuousAt
+            (|a.W s| - K1) (sub_pos.2 hlt)
+          obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show max 0 ((s : ℝ) - δ / 2) < s from
+            max_lt (NNReal.coe_pos.2 hs0) (by linarith))
+          have hq0 : 0 ≤ (q : ℝ) := (le_max_left _ _).trans hq1.le
+          have hqle : (q : ℝ).toNNReal ≤ (Tm : ℝ≥0) :=
+            (Real.toNNReal_le_iff_le_coe.2 hq2.le).trans hs
+          have hdist : dist (q : ℝ).toNNReal s < δ := by
+            rw [NNReal.dist_eq, Real.coe_toNNReal _ hq0, abs_of_neg (sub_neg.2 hq2)]
+            linarith [le_max_right (0 : ℝ) ((s : ℝ) - δ / 2)]
+          have hb1 := hball hdist
+          rw [Real.dist_eq] at hb1
+          exact ⟨q, hqle, by linarith [(abs_lt.1 hb1).1]⟩
+      · exact Or.inl hcW
+    exact ⟨Tm, Mm, hTm_ge, le_max_left _ _, hTm_fin, (measure_mono hMm_sub).trans (hK1 K1 le_rfl).le⟩
+  choose Tm Mm hTm_ge hMm_ge hTm_fin hMm_bd using hstep
+  -- Choose strictly increasing cutoff indices `N : ℕ → ℕ` using `L n → ∞`
+  have hN_exists : ∀ m : ℕ, ∃ N : ℕ, ∀ n ≥ N,
+      8 * Mm m ≤ L n ∧ ((Tm m : ℝ) + 1) / (L n) ^ 2 ≤ 1 / ((m : ℝ) + 1) := by
+    intro m
+    have hbound : max (8 * Mm m) (Real.sqrt (((Tm m : ℝ) + 1) * ((m : ℝ) + 1)) + 1) > 0 := by
+      positivity
+    obtain ⟨N, hN⟩ := (tendsto_atTop.1 hL
+      (max (8 * Mm m) (Real.sqrt (((Tm m : ℝ) + 1) * ((m : ℝ) + 1)) + 1)))
+    refine ⟨N, fun n hn => ?_⟩
+    have hLn := hN n hn
+    have hL1 : 8 * Mm m ≤ L n := (le_max_left _ _).trans hLn
+    have hL2 : Real.sqrt (((Tm m : ℝ) + 1) * ((m : ℝ) + 1)) + 1 ≤ L n := (le_max_right _ _).trans hLn
+    have hLpos : 0 < L n := lt_of_lt_of_le (by linarith [hMm_ge m]) hL1
+    refine ⟨hL1, ?_⟩
+    rw [div_le_div_iff₀ (sq_pos_of_pos hLpos) (by positivity), one_mul]
+    have hsq : ((Tm m : ℝ) + 1) * ((m : ℝ) + 1) ≤ (L n) ^ 2 := by
+      have h0 : Real.sqrt (((Tm m : ℝ) + 1) * ((m : ℝ) + 1)) ≤ L n := by linarith
+      calc ((Tm m : ℝ) + 1) * ((m : ℝ) + 1)
+          = Real.sqrt (((Tm m : ℝ) + 1) * ((m : ℝ) + 1)) ^ 2 := (Real.sq_sqrt (by positivity)).symm
+        _ ≤ (L n) ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) h0 2
+    exact hsq
+  choose N0 hN0 using hN_exists
+  let N : ℕ → ℕ := Nat.rec (N0 0) (fun m prev => max (prev + 1) (N0 (m + 1)))
+  have hN_strict : StrictMono N := strictMono_nat_of_lt_succ fun m =>
+    lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_left _ _)
+  have hN_ge : ∀ m, N0 m ≤ N m := fun m => by
+    cases m with
+    | zero => exact le_rfl
+    | succ m => exact le_max_right _ _
+  -- Define `idx n := sSup {m | N m ≤ n}` for `N 0 ≤ n`, and `T n := Tm (idx n)` (or `1` before `N 0`)
+  let idx : ℕ → ℕ := fun n => if h : N 0 ≤ n then
+    Nat.find (show ∃ m, n < N (m + 1) from by
+      obtain ⟨m, hm⟩ := hN_strict.tendsto_atTop.eventually_gt_atTop n |>.exists
+      exact ⟨m, hm.trans (hN_strict (Nat.lt_succ_self m))⟩) else 0
+  have hidx_le : ∀ n, N 0 ≤ n → N (idx n) ≤ n := fun n hn => by
+    simp only [idx, hn, ↓reduceDIte]
+    set m := Nat.find (show ∃ m, n < N (m + 1) from by
+      obtain ⟨m, hm⟩ := hN_strict.tendsto_atTop.eventually_gt_atTop n |>.exists
+      exact ⟨m, hm.trans (hN_strict (Nat.lt_succ_self m))⟩)
+    cases m with
+    | zero => exact hn
+    | succ k =>
+      have hnot := Nat.find_min (show ∃ m, n < N (m + 1) from by
+        obtain ⟨m, hm⟩ := hN_strict.tendsto_atTop.eventually_gt_atTop n |>.exists
+        exact ⟨m, hm.trans (hN_strict (Nat.lt_succ_self m))⟩) (Nat.lt_succ_self k)
+      exact le_of_not_gt hnot
+  have hidx_top : Tendsto idx atTop atTop := by
+    rw [tendsto_atTop_atTop]
+    intro M
+    refine ⟨N M, fun n hn => ?_⟩
+    have hn0 : N 0 ≤ n := (hN_strict.monotone (Nat.zero_le M)).trans hn
+    by_contra hlt
+    push Not at hlt
+    have hlt' : idx n + 1 ≤ M := hlt
+    have hspec : n < N (idx n + 1) := by
+      simp only [idx, hn0, ↓reduceDIte]
+      exact Nat.find_spec (show ∃ m, n < N (m + 1) from by
+        obtain ⟨m, hm⟩ := hN_strict.tendsto_atTop.eventually_gt_atTop n |>.exists
+        exact ⟨m, hm.trans (hN_strict (Nat.lt_succ_self m))⟩)
+    have := hN_strict.monotone hlt'
+    omega
+  let T : ℕ → ℝ≥0 := fun n => (Tm (idx n) : ℝ≥0)
+  have hTpos : ∀ n, 0 < T n := fun n => by
+    have := hTm_ge (idx n)
+    exact Nat.cast_pos.2 (by omega)
+  have hT_top : Tendsto (fun n => (T n : ℝ)) atTop atTop := by
+    rw [tendsto_atTop_atTop]
+    intro R
+    obtain ⟨M, hM⟩ := exists_nat_ge R
+    obtain ⟨K, hK⟩ := (tendsto_atTop_atTop.1 hidx_top) M
+    refine ⟨K, fun n hn => ?_⟩
+    have h1 : 4 * (idx n + 1) ≤ Tm (idx n) := hTm_ge (idx n)
+    have h2 : M ≤ idx n := hK n hn
+    have h3 : (M : ℝ) ≤ (Tm (idx n) : ℝ) := by exact_mod_cast (show M ≤ Tm (idx n) by omega)
+    exact hM.trans (by simpa [T] using h3)
+  have hT_ratio : Tendsto (fun n => ((T n : ℝ) + 1) / (L n) ^ 2) atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (tendsto_one_div_add_atTop_nhds_zero_nat.comp hidx_top)
+      (Eventually.of_forall fun n => by positivity) ?_
+    filter_upwards [eventually_ge_atTop (N 0)] with n hn
+    have hn_idx : N0 (idx n) ≤ n := (hN_ge (idx n)).trans (hidx_le n hn)
+    simpa [T] using (hN0 (idx n) n hn_idx).2
+  have hfin_lim : Tendsto (fun n => stageLaw k w
+      {a | a.life < ⊤ ∧ ¬ (a.life < (((T n : ℝ) / 4).toNNReal : ℝ≥0∞) ∧
+        ∀ s ≤ a.life.toNNReal, |a.W s| < L n / 8)}) atTop (𝓝 0) := by
+    have hzero : Tendsto (fun n => ENNReal.ofReal (1 / ((idx n : ℝ) + 1))) atTop (𝓝 0) := by
+      simpa using (ENNReal.continuous_ofReal.tendsto 0).comp
+        (tendsto_one_div_add_atTop_nhds_zero_nat.comp hidx_top)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hzero
+      (Eventually.of_forall fun _ => zero_le _) ?_
+    filter_upwards [eventually_ge_atTop (N 0)] with n hn
+    have hn_idx : N0 (idx n) ≤ n := (hN_ge (idx n)).trans (hidx_le n hn)
+    have hLn := (hN0 (idx n) n hn_idx).1
+    have hsub : {a : Stage | a.life < ⊤ ∧ ¬ (a.life < (((T n : ℝ) / 4).toNNReal : ℝ≥0∞) ∧
+          ∀ s ≤ a.life.toNNReal, |a.W s| < L n / 8)} ⊆
+        {a | a.life < ⊤ ∧ (((Tm (idx n) : ℝ) / 4).toNNReal : ℝ≥0∞) ≤ a.life} ∪
+        {a | ∃ s ≤ (Tm (idx n) : ℝ≥0), Mm (idx n) ≤ |a.W s|} := by
+      rintro a ⟨hfin, hnot⟩
+      by_cases hlt : a.life < (((Tm (idx n) : ℝ) / 4).toNNReal : ℝ≥0∞)
+      · right
+        have hnotW : ¬ ∀ s ≤ a.life.toNNReal, |a.W s| < L n / 8 := fun hW => hnot ⟨hlt, hW⟩
+        push Not at hnotW
+        obtain ⟨s, hs, hWs⟩ := hnotW
+        refine ⟨s, ?_, by linarith⟩
+        have h1 : a.life.toNNReal < ((Tm (idx n) : ℝ) / 4).toNNReal := by
+          rw [← ENNReal.coe_lt_coe, ENNReal.coe_toNNReal hfin.ne]; exact hlt
+        have h2 : ((Tm (idx n) : ℝ) / 4).toNNReal ≤ (Tm (idx n) : ℝ≥0) := by
+          rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ (by positivity)]
+          simp; linarith [Nat.cast_nonneg (α := ℝ) (Tm (idx n))]
+        exact hs.trans (h1.le.trans h2)
+      · exact Or.inl ⟨hfin, le_of_not_gt hlt⟩
+    calc stageLaw k w _
+        ≤ stageLaw k w {a | a.life < ⊤ ∧ (((Tm (idx n) : ℝ) / 4).toNNReal : ℝ≥0∞) ≤ a.life} +
+          stageLaw k w {a | ∃ s ≤ (Tm (idx n) : ℝ≥0), Mm (idx n) ≤ |a.W s|} :=
+          (measure_mono hsub).trans (measure_union_le _ _)
+      _ ≤ ENNReal.ofReal (1 / (2 * ((idx n : ℝ) + 1))) +
+          ENNReal.ofReal (1 / (2 * ((idx n : ℝ) + 1))) := add_le_add (hTm_fin _) (hMm_bd _)
+      _ = ENNReal.ofReal (1 / ((idx n : ℝ) + 1)) := by
+          rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+          congr 1; ring
+  have hinf_lim : Tendsto (fun n => stageLaw k w
+      {a | a.life = ⊤ ∧ ∃ s ≤ T n, L n / 4 ≤ |a.W s|}) atTop (𝓝 0) := by
+    have hzero : Tendsto (fun n => ENNReal.ofReal (1 / (2 * ((idx n : ℝ) + 1)))) atTop (𝓝 0) := by
+      have h1 : Tendsto (fun m : ℕ => 1 / (2 * ((m : ℝ) + 1))) atTop (𝓝 0) := by
+        simpa [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using
+          (tendsto_const_nhds (x := (2 : ℝ)⁻¹)).mul tendsto_one_div_add_atTop_nhds_zero_nat
+      simpa using (ENNReal.continuous_ofReal.tendsto 0).comp (h1.comp hidx_top)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hzero
+      (Eventually.of_forall fun _ => zero_le _) ?_
+    filter_upwards [eventually_ge_atTop (N 0)] with n hn
+    have hn_idx : N0 (idx n) ≤ n := (hN_ge (idx n)).trans (hidx_le n hn)
+    have hLn := (hN0 (idx n) n hn_idx).1
+    refine (measure_mono ?_).trans (hMm_bd (idx n))
+    rintro a ⟨-, s, hs, hWs⟩
+    exact ⟨s, hs, by linarith⟩
+  exact ⟨T, hTpos, hT_top, hT_ratio, hfin_lim, hinf_lim⟩
 
 end IGBlueprint.Lib.N8_3Remote

@@ -1211,3 +1211,7 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
   - Mechanical sweep over all 26 staged modules: all 135 qualified Lib references resolve. The 4 flagged hits are false positives (cum_list' regex; three N7_3 names in docstrings only). Every import resolves to Lib, the staged set, the 8.2/extraction files (N15_6Cut, N15_6Q, N6_6PocketSpec, N6_6Pocket) or Mathlib/QuantumZipper/InteractingSLE.
   - Ticket b-1221-0551 is still queued (6th).
 - 2026-12-21T11:33:24Z: critical-lane preparation (board only; ticket sources untouched). New board2/c1/6.3-fallback/ holds README.md and MergeTimeVariants.lean: two proof variants of N6_3MeetEvent.measurableSet_merge_time with the exact statement, chosen from the probe outcome if b-1221-0551 shows that theorem failing again. They are only built after the ticket exits.
+
+## 2026-12-21T11:45:49Z igc-c1 — 6.3 chain static review complete
+- Reviewed LandMerge, LandCore, LandSet, CondCore, CondAll, PieceCoupling, CoverAll, Root against callee headers and the pinned Mathlib/toolchain; no defect found. Record: board2/c1/6.3-fallback/STATIC-REVIEW.md. Ticket sources unchanged.
+- b-1221-0551 still queued (MemAvailable ~8G vs 20G needed); background task live. Nothing altered in the queue.

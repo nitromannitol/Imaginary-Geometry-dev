@@ -28,7 +28,7 @@ theorem represents_pull_const {U V A B : Window} {F : ℂ→ℂ} {m : ℂ→ℝ}
   have hH := harmonicOnNhd_comp_holo B.isOpen A.isOpen hm hDA hB
   have hG : Harmonic (points A) (fun z=>m (F z)+c) := by
     intro z hz
-    exact (hH z hz).add_const _
+    exact (hH z hz).add (InnerProductSpace.harmonicAt_const c)
   refine ⟨hG,?_⟩
   intro φ hφ
   let ψ : Test A := ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ⟩

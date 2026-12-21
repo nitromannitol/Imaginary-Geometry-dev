@@ -1167,3 +1167,9 @@ Next, L2a, the explicit aux lens chart:
 
 ## 2026-12-21T11:38Z — heartbeat (board only)
 - HEAD e6d187de; b64 still 3rd. New draft N27_1OpeningWord.lean (20 declarations): explicit circle inverse, pivot = 2π − 2·arg z, and o.word.ready for lifted openings. Totals: 41 drafts, 83 imports, 318 axiom lines; qualcheck clean.
+
+## 2026-12-21T11:42Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd (ticket 3941449). Drafts since 11:30Z: N27_1OpeningWord (word readiness for lifted openings, nonzero location, ae_decode_ray_lifted) and N27_1TotalField (pullAdd of h + regular g; ray read = pure read of the total field). Totals: 42 drafts, 83 imports, 324 axiom lines, none compiled (first compile is b65). Disk 109G.
+
+## 2026-12-21T11:44Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. New draft N27_1RayTotal.lean: ray_read_total (ray read = coordField-type pure read of the total field x.2 + regular(−A·ψ − b·log|·|)). 43 drafts, 329 axiom lines.

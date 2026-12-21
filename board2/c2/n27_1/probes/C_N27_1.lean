@@ -80,6 +80,7 @@ import IGBlueprint.Lib.N22_1AmbientGaussian
 import IGBlueprint.Lib.N22_1AmbientCollarEquiv
 import IGBlueprint.Lib.N22_1GroundedHarmonic
 import IGBlueprint.Lib.N15_4CapTransfer
+import IGBlueprint.Lib.N25_2FieldBasics
 
 -- ===== N27_1ArgGrid =====
 section
@@ -6122,6 +6123,223 @@ theorem ray_cap_step_maximal (h22 : H22) {k : ℝ} (hk : flowing k) (hIT : Inter
 
 end IGBlueprint.Lib.N27_1
 end
+
+-- ===== N27_1TotalField =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): pulling back a field plus a regular function.
+
+A conformal pull-back of `h + regular U g` is the pull-back of `h` with `g ∘ f` moved into the
+additive term (`pullAdd_add_regular`). This is how the ray read (pull-back through
+`F = chart ∘ o.f` with the term `−A·θ − b·log‖F‖ − σ·φ + c`) becomes the pure flow-line read of
+the total field `h + (−A·arg − b·log|·|)`. Here `θ` is a lift of `arg F`: on the slit window the
+term `−A·θ − b·log‖F‖` is `g ∘ F` for the total-field correction `g` (continuous branch). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology MeasureTheory
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+namespace TotalField
+
+theorem integrable_mul_test' {V : Window} {c : ℂ → ℝ} (hc : ContinuousOn c (points V))
+    (φ : Test V) : Integrable fun x => c x * φ x := by
+  have hI : IntegrableOn (fun x => c x * φ x) (tsupport φ) :=
+    ((hc.mono φ.tsupport_subset).mul φ.continuous.continuousOn).integrableOn_compact
+      φ.hasCompactSupport.isCompact
+  refine (integrableOn_iff_integrable_of_support_subset fun x hx => ?_).1 hI
+  by_contra hns
+  exact hx (by simp only [image_eq_zero_of_notMem_tsupport hns, mul_zero])
+
+/-- **Pulling back `h + regular U g` moves `g ∘ f` into the additive term.** -/
+theorem pullAdd_add_regular {U V : Window} {f : ℂ → ℂ} {b g : ℂ → ℝ}
+    (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (points V))
+    (hm : MapsTo f (points V) (points U)) (hb : ContinuousOn b (points V))
+    (hgc : ContinuousOn (fun z => g (f z)) (points V)) (hgU : LocallyIntegrableOn g (points U))
+    (h : Fld U) :
+    pullAdd V f b (h + regular U g) = pullAdd V f (fun z => b z + g (f z)) h := by
+  obtain ⟨P, hPs, hPe, hPi, hPj⟩ := N4_6FieldCompose.pullAdd_rule hd hi hm hb
+  obtain ⟨Q, hQs, hQe, -, hQj⟩ := N4_6FieldCompose.pullAdd_rule hd hi hm (hb.add hgc)
+  have hd0 (z : ℂ) (hz : z ∈ points V) : deriv f z ≠ 0 :=
+    QuantumZipper.CA.deriv_ne_zero_of_injOn V.isOpen hd hi hz
+  refine ContinuousLinearMap.ext fun φ => ?_
+  have hPQ : P φ = Q φ := by
+    ext y
+    by_cases hy : y ∈ f '' points V
+    · obtain ⟨z, hz, rfl⟩ := hy
+      have hn : ‖deriv f z‖ ^ 2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.2 (hd0 z hz))
+      exact mul_right_cancel₀ hn ((hPj φ z hz).trans (hQj φ z hz).symm)
+    · rw [image_eq_zero_of_notMem_tsupport (fun h' => hy (hPs φ h')),
+        image_eq_zero_of_notMem_tsupport (fun h' => hy (hQs φ h'))]
+  have hi1 := integrable_mul_test' hb φ
+  have hi2 := integrable_mul_test' hgc φ
+  calc pullAdd V f b (h + regular U g) φ
+      = (h + regular U g) (P φ) + ∫ z, b z * φ z := hPe _ φ
+    _ = h (P φ) + ∫ z, g (f z) * φ z + ∫ z, b z * φ z := by
+        rw [show (h + regular U g) (P φ) = h (P φ) + regular U g (P φ) from rfl,
+          N25_2.regular_apply hgU, hPi]
+    _ = h (Q φ) + ∫ z, (b z + g (f z)) * φ z := by
+        rw [hPQ, add_assoc, add_comm (∫ z, g (f z) * φ z), ← integral_add hi1 hi2]
+        congr 1
+        exact integral_congr_ae (Eventually.of_forall fun z => by ring)
+    _ = _ := (hQe h φ).symm
+
+/-- **The ray read is the pure read of the total field.** If the additive term of a pull-back
+through `F` is `g ∘ F + t` on the source window, then it reads `h + regular U g` with the term
+`t` alone. -/
+theorem pullAdd_total {U V : Window} {F : ℂ → ℂ} {t g : ℂ → ℝ} {T : ℂ → ℝ}
+    (hd : DifferentiableOn ℂ F (points V)) (hi : InjOn F (points V))
+    (hm : MapsTo F (points V) (points U)) (ht : ContinuousOn t (points V))
+    (hgc : ContinuousOn (fun z => g (F z)) (points V)) (hgU : LocallyIntegrableOn g (points U))
+    (hT : EqOn T (fun z => t z + g (F z)) (points V)) (h : Fld U) :
+    pullAdd V F T h = pullAdd V F t (h + regular U g) := by
+  rw [pullAdd_add_regular hd hi hm ht hgc hgU h]
+  exact N4_6FieldRead.pullAdd_congr_on h (fun _ _ => rfl) hT
+
+end TotalField
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1RayTotal =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the ray read is the pure read of the total field.
+
+`ray_read_eq` gives the ray read as a pull-back through `F = chart ∘ o.f` with the term
+`−A·θ − b·log‖F‖ − σ·φ + c`. For any continuous argument branch `ψ` on the field window
+(for instance the slit-window branch of the total-field insertion), `θ = ψ ∘ F + const` on the
+middle cap (`lift_shift_const`). Then `pullAdd_total` moves `−A·ψ − b·log|·|` into the field:
+the read is the pull-back of `h + regular U (−A·ψ − b·log|·|)` with the coordinate term
+`−σ·φ + c'` alone (`ray_read_total`). `F` is conformal on the middle cap (`differentiableOn_F`,
+`injOn_F`). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology Metric MeasureTheory
+open scoped Real
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- Two continuous lifts of the same argument on a preconnected set differ by a constant. -/
+theorem lift_shift_const {S : Set ℂ} (hS : IsPreconnected S) {F : ℂ → ℂ} {θ ψ : ℂ → ℝ}
+    (hθ : ContinuousOn θ S) (hψ : ContinuousOn (fun z => ψ (F z)) S)
+    (hθa : ∀ z ∈ S, ArgOf (θ z) (F z)) (hψa : ∀ z ∈ S, ArgOf (ψ (F z)) (F z))
+    {z₀ : ℂ} (hz₀ : z₀ ∈ S) : ∀ z ∈ S, θ z = ψ (F z) + (θ z₀ - ψ (F z₀)) := by
+  intro z hz
+  have h := turn_const hS (hθ.sub hψ)
+    (fun y hy => ArcTurn.argOf_sub (hθa y hy) (hψa y hy)) hz hz₀
+  simp only [Pi.sub_apply] at h
+  linarith
+
+namespace OpeningLift
+
+theorem injOn_f (o : Opening) (hz : 0 < o.z.im) : InjOn o.f {w : ℂ | 0 < w.im} := by
+  intro w₁ hw₁ w₂ hw₂ h
+  have hne : ∀ w : ℂ, 0 < w.im → w - star o.z ≠ 0 := fun w hw h0 => by
+    have := congrArg Complex.im h0
+    simp only [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.zero_im] at this
+    linarith
+  have hP : o.poleImage ≠ 0 := by
+    have h1 := z_ne_zero o hz
+    have h2 := star_z_ne_zero o hz
+    show IGBlueprint.cis o.a.w * star o.z / o.z ≠ 0
+    exact div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) h2) h1
+  have hzz : o.z - star o.z ≠ 0 := by
+    intro h0
+    have := congrArg Complex.im h0
+    simp only [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.zero_im] at this
+    linarith
+  have h1 := hne w₁ hw₁
+  have h2 := hne w₂ hw₂
+  change o.poleImage * (w₁ - o.z) / (w₁ - star o.z) =
+    o.poleImage * (w₂ - o.z) / (w₂ - star o.z) at h
+  rw [div_eq_div_iff h1 h2] at h
+  have h3 : o.poleImage * ((w₁ - w₂) * (o.z - star o.z)) = 0 := by linear_combination h
+  rcases mul_eq_zero.1 h3 with h4 | h4
+  · exact absurd h4 hP
+  · exact sub_eq_zero.1 ((mul_eq_zero.1 h4).resolve_right hzz)
+
+end OpeningLift
+
+variable {e : PlaneRay} {s : ℝ}
+
+theorem differentiableOn_F (hf : reciprocalDisk (e.trace s) s (e.inv s)) (o : Opening)
+    (hz : 0 < o.z.im) {S : Set ℂ} (hS : ∀ w ∈ S, 0 < w.im) (hSz : o.z ∉ S) :
+    DifferentiableOn ℂ (fun z => N21_3.chart (e.inv s) (o.f z)) S := by
+  have hc := (N21_3.isConformalBijection_chart hf).1
+  have hfd : DifferentiableOn ℂ o.f S := fun w hw => by
+    have hne : w ≠ star o.z := fun h => by
+      have := congrArg Complex.im h
+      simp only [Complex.star_def, Complex.conj_im] at this
+      linarith [hS w hw]
+    exact (OpeningLift.hasDerivAt_f o hne).differentiableAt.differentiableWithinAt
+  exact hc.comp hfd fun w hw =>
+    OpeningLift.f_mem_puncDisc o hz (hS w hw) (fun h => hSz (h ▸ hw))
+
+theorem injOn_F (hf : reciprocalDisk (e.trace s) s (e.inv s)) (o : Opening)
+    (hz : 0 < o.z.im) {S : Set ℂ} (hS : ∀ w ∈ S, 0 < w.im) (hSz : o.z ∉ S) :
+    InjOn (fun z => N21_3.chart (e.inv s) (o.f z)) S := by
+  have hc := (N21_3.isConformalBijection_chart hf).2.injOn
+  have hmaps : MapsTo o.f S (N21_3.puncDisc : Set ℂ) := fun w hw =>
+    OpeningLift.f_mem_puncDisc o hz (hS w hw) (fun h => hSz (h ▸ hw))
+  exact hc.comp ((OpeningLift.injOn_f o hz).mono fun w hw => hS w hw) hmaps
+
+/-- **The ray read is the pure read of the total field.** For a continuous argument branch `ψ`
+on the field window, the ray read is the pull-back through `F` of `h + regular U g`, with
+`g = −A·ψ − b·log|·|`, carrying only the coordinate term `−σ·φ + c'`. -/
+theorem ray_read_total {U : Window} (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed)
+    (hq : 0 < p.q) (o : Opening) (N : Nest) (hu : o.usable N)
+    (ho : o.a = e.lifted p.ρ s)
+    (hsmall : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R))
+    (x : ExitPair U) (hx : x.1 = e) {ψ : ℂ → ℝ} (hψc : ContinuousOn ψ (points U))
+    (hψa : ∀ w ∈ points U, ArgOf (ψ w) w)
+    (hmaps : MapsTo (fun z => N21_3.chart (e.inv s) (o.f z)) (points N.middle.inside) (points U))
+    (hgU : LocallyIntegrableOn (fun w => -p.A * ψ w - p.b * Real.log ‖w‖) (points U)) :
+    ∃ (φ : ℂ → ℝ) (c : ℝ), ContinuousOn φ (points N.outer.inside) ∧
+      (∀ z ∈ points N.outer.inside,
+        ArgOf (φ z) (deriv (N21_3.chart (e.inv s)) (o.f z) * deriv o.f z)) ∧
+      (o.fromExit N p s x).2 = pullAdd N.middle.inside (fun z => N21_3.chart (e.inv s) (o.f z))
+        (fun z => -p.σ * φ z + c)
+        (x.2 + regular U (fun w => -p.A * ψ w - p.b * Real.log ‖w‖)) := by
+  obtain ⟨θ, φ, c, hθc, hθa, hφc, hφa, hread⟩ := ray_read_eq hf p hq o N hu ho hsmall x hx
+  obtain ⟨hv, hN, hzo⟩ := hu
+  have hz : 0 < o.z.im := by linarith [hv.2.1, hv.2.2.1]
+  have hmo : points N.middle.inside ⊆ points N.outer.inside := points_subset_of_within hN.2.2.2.2
+  have hS : ∀ w ∈ points N.middle.inside, 0 < w.im := fun w hw => im_pos_of_mem hN.2.1 hw
+  have hSz : o.z ∉ points N.middle.inside := fun h => hzo (subset_closure (hmo h))
+  have hdF : DifferentiableOn ℂ (fun z => N21_3.chart (e.inv s) (o.f z)) (points N.middle.inside) := differentiableOn_F hf o hz hS hSz
+  have hiF : InjOn (fun z => N21_3.chart (e.inv s) (o.f z)) (points N.middle.inside) := injOn_F hf o hz hS hSz
+  have hψF : ContinuousOn (fun z => ψ (N21_3.chart (e.inv s) (o.f z))) (points N.middle.inside) :=
+    hψc.comp hdF.continuousOn hmaps
+  have hconn := isConnected_points' hN.2.1
+  obtain ⟨z₀, hz₀⟩ := hconn.1
+  have hshift := lift_shift_const hconn.2 (hθc.mono hmo) hψF (fun z hz => hθa z (hmo hz))
+    (fun z hz => hψa (N21_3.chart (e.inv s) (o.f z)) (hmaps hz)) hz₀
+  have hlog : ContinuousOn (fun z => Real.log ‖N21_3.chart (e.inv s) (o.f z)‖) (points N.middle.inside) :=
+    ContinuousOn.log (continuous_norm.comp_continuousOn hdF.continuousOn)
+      fun z hz => norm_ne_zero_iff.2 (hψa (N21_3.chart (e.inv s) (o.f z)) (hmaps hz)).1
+  have hgc : ContinuousOn (fun z => -p.A * ψ (N21_3.chart (e.inv s) (o.f z)) - p.b * Real.log ‖N21_3.chart (e.inv s) (o.f z)‖)
+      (points N.middle.inside) :=
+    (continuousOn_const.mul hψF).sub (continuousOn_const.mul hlog)
+  refine ⟨φ, c - p.A * (θ z₀ - ψ (N21_3.chart (e.inv s) (o.f z₀))), hφc, hφa, ?_⟩
+  rw [hread]
+  refine TotalField.pullAdd_total hdF hiF hmaps
+    (continuousOn_const.mul (hφc.mono hmo) |>.add continuousOn_const) hgc hgU
+    (fun z hz => ?_) x.2
+  try beta_reduce
+  rw [hshift z hz]
+  ring
+
+end IGBlueprint.Lib.N27_1
+end
 #print axioms IGBlueprint.Lib.N27_1.wallTrial_mono
 #print axioms IGBlueprint.Lib.N27_1.exists_Ioo_subset
 #print axioms IGBlueprint.Lib.N27_1.wallTrial_of_small
@@ -6443,3 +6661,11 @@ end
 #print axioms IGBlueprint.Lib.N27_1.OpeningWord.location_ne_zero
 #print axioms IGBlueprint.Lib.N27_1.OpeningWord.word_locations_outside
 #print axioms IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted
+#print axioms IGBlueprint.Lib.N27_1.TotalField.integrable_mul_test'
+#print axioms IGBlueprint.Lib.N27_1.TotalField.pullAdd_add_regular
+#print axioms IGBlueprint.Lib.N27_1.TotalField.pullAdd_total
+#print axioms IGBlueprint.Lib.N27_1.lift_shift_const
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.injOn_f
+#print axioms IGBlueprint.Lib.N27_1.differentiableOn_F
+#print axioms IGBlueprint.Lib.N27_1.injOn_F
+#print axioms IGBlueprint.Lib.N27_1.ray_read_total

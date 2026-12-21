@@ -24,7 +24,7 @@ theorem tube_capacity_isStoppingTime {q b C : ℝ} (hq : 0<q) {o : Opening} {N :
     have hT : Measurable[observed H] (fun x : DiskPair=>(H x).1) := measurable_fst.comp (comap_measurable _)
     have hW : Measurable[observed H] (fun x : DiskPair=>(H x).2.1.1) :=
       (measurable_fst.comp (measurable_fst.comp measurable_snd)).comp (comap_measurable _)
-    refine MeasurableSet.iUnion fun n=>MeasurableSet.iInter fun m=>MeasurableSet.iInter fun k=>?_ 
+    refine MeasurableSet.iUnion fun n=>MeasurableSet.iInter fun m=>MeasurableSet.iInter fun k=>?_
     exact (measurableSet_le measurable_const hT).compl.union (measurableSet_le measurable_const
       (continuous_infEDist.measurable.comp ((N20_1T.measurable_tipM _).comp hW)))
   have hmCap : MeasurableSet {x : DiskPair | (tubeStopCap cfg x.1:WithTop ℝ≥0)≤s} :=

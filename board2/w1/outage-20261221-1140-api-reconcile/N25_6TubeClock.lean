@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N25_6TubeWindow
 import IGBlueprint.Lib.N25_6TubeStop
 import IGBlueprint.Lib.N24_1ChordalMart
+import IGBlueprint.Lib.N21_1PairStoppedRead
 
 /-! The actual fixed natural-filtration time change with a configurable
 continuous safe driver, pole clearance and finite measured stop. -/
@@ -478,19 +479,11 @@ def tubeFiltration {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
         let f_cut : ℝ × (o.a.Idx → ℝ) → CircleWord := fun z =>
           ⟨z.1, List.ofFn fun i : o.a.Idx => (z.2 i, o.a.ρ i, o.a.turns i)⟩
         have hf_cut : Measurable f_cut := by
-          refine measurable_iff_comap_le.2 (MeasurableSpace.comap_le_iff_le_map.2 ?_)
-          -- `CircleWord` has `observed (fun a => (a.w, a.data))`!
-          have hm_w : Measurable (fun z : ℝ × (o.a.Idx → ℝ) => (f_cut z).w) := measurable_fst
-          have hm_d : Measurable (fun z : ℝ × (o.a.Idx → ℝ) => (f_cut z).data) := by
-            have h1 : ∀ l : List o.a.Idx, Measurable fun z : ℝ × (o.a.Idx → ℝ) =>
-                l.map (fun i => (z.2 i, o.a.ρ i, o.a.turns i)) := by
-              intro l; induction l with
-              | nil => exact measurable_const
-              | cons a t ih =>
-                exact measurable_cons.comp (((((measurable_pi_apply a).comp measurable_snd).prodMk
-                  measurable_const)).prodMk ih)
-            simpa only [f_cut, List.ofFn_eq_map] using h1 (List.finRange o.a.data.length)
-          exact Measurable.comap_le (hm_w.prodMk hm_d)
+          have he : f_cut=N21_1Pair.rawStateWord o.a := by
+            funext z
+            simp [f_cut,N21_1Pair.rawStateWord,Radial.atCut,N21_1Pair.rawStatePath]
+          rw [he]
+          exact N21_1Pair.measurable_rawStateWord o.a
         have hcomp : (fun p : Ωr => (rec1 p.1).2.2) =
             f_cut ∘ fun p : Ωr => (w2 (tubeTauCh cfg s₁ p.1.1) p, fun i : o.a.Idx => (rec2 p.1).2.1.2.1 i.val (tubeTauCh cfg s₁ p.1.1)) := by
           funext p; dsimp only [f_cut, w2, rec1, rec2, Radial.record, Radial.atCut, Radial.past]

@@ -18,7 +18,7 @@ theorem measurableSet_landingEvent (U : Window) (z : ℂ) (x : Sph) :
     MeasurableSet (landingEvent U z x) := by
   unfold landingEvent
   simp only [setOf_forall,setOf_exists]
-  refine MeasurableSet.iInter fun n=>MeasurableSet.iUnion fun i=>MeasurableSet.iInter fun q=>?_ 
+  refine MeasurableSet.iInter fun n=>MeasurableSet.iUnion fun i=>MeasurableSet.iInter fun q=>?_
   have hLive : MeasurableSet {γ:Ray|∃ j,(q:ℝ)≤tailEndVersion (around U z) γ j} := by
     simp only [setOf_exists]
     exact MeasurableSet.iUnion fun j=>measurableSet_le measurable_const (measurable_tailEndVersion _ j)

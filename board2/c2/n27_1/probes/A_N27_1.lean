@@ -320,3 +320,11 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.OpeningWord.location_ne_zero
 #print axioms IGBlueprint.Lib.N27_1.OpeningWord.word_locations_outside
 #print axioms IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted
+#print axioms IGBlueprint.Lib.N27_1.TotalField.integrable_mul_test'
+#print axioms IGBlueprint.Lib.N27_1.TotalField.pullAdd_add_regular
+#print axioms IGBlueprint.Lib.N27_1.TotalField.pullAdd_total
+#print axioms IGBlueprint.Lib.N27_1.lift_shift_const
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.injOn_f
+#print axioms IGBlueprint.Lib.N27_1.differentiableOn_F
+#print axioms IGBlueprint.Lib.N27_1.injOn_F
+#print axioms IGBlueprint.Lib.N27_1.ray_read_total
