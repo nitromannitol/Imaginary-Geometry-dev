@@ -210,14 +210,20 @@ theorem addIndex_grounded {e : PlaneRay} {p : Seed} (hp : p.good) (j : ℤ)
         (contDiffAt_const.mul hψ.1.contDiffAt).of_le (by simp)
       have hneg_eq : negLap (ψ * ((e.addIndex j).mean p s - m)) z =
           negLap (fun w => (ψ * (e.mean p s - m)) w + ((j : ℝ) * p.r) * ψ w) z := by
-        rw [N22_1.negLap_eq_at ((h1.add h2).congr_of_eventuallyEq hev),
-          N22_1.negLap_eq_at (h1.add h2)]
-        congr 1
-        exact (InnerProductSpace.laplacian_congr_nhds hev)
+        have hD : ∀ v : ℂ, d2 (ψ * ((e.addIndex j).mean p s - m)) v z =
+            d2 (fun w => (ψ * (e.mean p s - m)) w + ((j : ℝ) * p.r) * ψ w) v z := fun v => by
+          unfold d2
+          have hD' : (fun w => fderiv ℝ (ψ * ((e.addIndex j).mean p s - m)) w v) =ᶠ[𝓝 z]
+              (fun w => fderiv ℝ (fun u => (ψ * (e.mean p s - m)) u + ((j : ℝ) * p.r) * ψ u) w v) :=
+            (hev.fderiv (𝕜 := ℝ)).mono fun w hw => congrArg (fun L : ℂ →L[ℝ] ℝ => L v) hw
+          exact hD'.fderiv_eq
+        unfold negLap
+        rw [hD 1, hD Complex.I]
       rw [hneg_eq, N22_1.negLap_eq_at (h1.add h2), N22_1.negLap_eq_at h1,
         N22_1.negLap_eq_at (hψ.1.contDiffAt.of_le (by simp))]
       change -(-(2 * π)⁻¹ * Laplacian.laplacian ((ψ * (e.mean p s - m)) + ((j : ℝ) * p.r) • ψ) z) = _
-      rw [h1.laplacian_add h2, (hψ.1.contDiffAt.of_le (by simp)).laplacian_const_smul]
+      rw [h1.laplacian_add h2, InnerProductSpace.laplacian_smul ((j : ℝ) * p.r) (hψ.1.contDiffAt.of_le (by simp)),
+        smul_eq_mul]
       ring
     · rw [indicator_of_notMem hz, indicator_of_notMem hz]
       obtain ⟨V₀, hV₀, hKV₀, hzero⟩ := negLap_plateau_zero_near hψ
@@ -420,7 +426,7 @@ theorem gff_tilt_shift_marginal {U : Window} (hG : Greenian U)
   have hml : LocallyIntegrableOn m (points U) :=
     (continuousOn_of_harmonic hm).locallyIntegrableOn U.isOpen.measurableSet
   haveI : IsProbabilityMeasure P₀ := isProbabilityMeasure_gffLaw hG.2 hml
-  have hGFF : GFF P₀ id m := Classical.epsilon_spec (exists_gff_law hG.2 hml)
+  have hGFF : GFF P₀ id m := gff_gffLaw hG.2 hml
   let X : Test U → Fld U → ℝ := fun φ h => h φ - ∫ z, m z * φ z
   have hX : IsZBGFFProcess U X P₀ := hGFF.2.2
   let gzs : zsSub U := ⟨g, hg⟩
@@ -433,7 +439,7 @@ theorem gff_tilt_shift_marginal {U : Window} (hG : Greenian U)
     have ha : ContDiffAt ℝ 2 g z := (hg.1.of_le (by simp)).contDiffAt
     rw [N22_1.negLap_eq_at (contDiffAt_const.mul ha), N22_1.negLap_eq_at ha]
     change -(2 * π)⁻¹ * Laplacian.laplacian (t • g) z = _
-    rw [ha.laplacian_const_smul]; ring
+    rw [InnerProductSpace.laplacian_smul t ha, smul_eq_mul]; ring
   have hcomb : ∀ h : Fld U, comb X (LQGMetric.MQ.cmSigma f) h = t * plateY m g h := fun h => by
     simp only [comb, LQGMetric.MQ.cmSigma, Finsupp.support_single_ne_zero _ one_ne_zero,
       Finset.sum_singleton, Finsupp.single_eq_same, one_mul, hcm_smul]
@@ -623,13 +629,13 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
   have hloc_g : LocallyIntegrableOn g (points U) :=
     hg.1.continuous.locallyIntegrable.locallyIntegrableOn _
   have hGFF_J : J.map Prod.snd = gffLaw U m := by
-    have hP0 : GFF (gffLaw U m) id m := Classical.epsilon_spec (exists_gff_law hu.1.2 hml)
+    have hP0 : GFF (gffLaw U m) id m := gff_gffLaw hu.1.2 hml
     have h1 := ((gff_iff hml).1 hJ.1).2.2
     have h2 := ((gff_iff hml).1 hP0).2.2
     have hsub : (J.map Prod.snd).map (fun h => h - regular U m) =
         (gffLaw U m).map (fun h => h - regular U m) := by
       rw [Measure.map_map (measurable_sub_fld _) measurable_snd]
-      exact InteractingSLE.WangWu.isZeroBoundaryGFF_unique h1 h2
+      exact h1.map_eq h2
     have hadd_inv : ∀ μ : Measure (Fld U),
         (μ.map (fun h => h - regular U m)).map (fun h => h + regular U m) = μ := fun μ => by
       rw [Measure.map_map (measurable_add_fld _) (measurable_sub_fld _)]
@@ -824,7 +830,7 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
         rw [show L_raw z = (K_J z).withDensity (fun h => ENNReal.ofReal (plateDensity m g p.r h)) from rfl,
           withDensity_apply _ hC, lintegral_indicator hC]
       rw [heq]
-      exact Measure.measurable_lintegral_kernel (hDens_m.indicator hC)
+      exact (hDens_m.indicator hC).comp measurable_snd |>.lintegral_kernel_prod_right'
     unfold L normalize
     simp only [Measure.smul_apply, smul_eq_mul]
     exact (hraw univ MeasurableSet.univ).inv.mul (hraw B hB)
@@ -845,7 +851,7 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
       rw [h1, ← hcomp, Measure.setLIntegral_compProd (hS.prod MeasurableSet.univ) (hf.comp measurable_snd)]
       have h2 : ∫⁻ z in S, ∫⁻ h, f h ∂K_J z ∂(J.map H₀m) =
           ∫⁻ x in H₀m ⁻¹' S, (∫⁻ h, f h ∂K_J (H₀m x)) ∂J := by
-        rw [setLIntegral_map hS (Measure.measurable_lintegral_kernel hf) hH₀m]
+        rw [setLIntegral_map hS ((hf.comp measurable_snd).lintegral_kernel_prod_right') hH₀m]
       rw [← h2]
       refine setLIntegral_congr_fun hS fun z hz => ?_
       simp [hz]
@@ -889,7 +895,7 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
               rw [show L_raw z = (K_J z).withDensity (fun h => ENNReal.ofReal (plateDensity m g p.r h)) from rfl,
                 withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]]
         rw [h2, setLIntegral_map hS
-          ((Measure.measurable_lintegral_kernel hDens_m |>.congr fun z => by
+          (((hDens_m.comp measurable_snd).lintegral_kernel_prod_right' |>.congr fun z => by
             rw [show L_raw z = (K_J z).withDensity (fun h => ENNReal.ofReal (plateDensity m g p.r h)) from rfl,
               withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]).mul (hL_meas B hB)) hH₀m]
       rw [hmul_dis]
@@ -915,32 +921,64 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
     -- On Standard Borel `Fld U`, countable generating sets (`measurableEquivReal` / `distGen`) identify measures!
     -- Even simpler: check equality via `fld_measure_eq_of_comb_char` (same `cis (T (comb U c))` integral)!
     have hchar_eq : ∀ c : CoordJ, ∀ᵐ x ∂J_tilt,
-        (∫ T, cis (T (comb U c)) ∂K_t (H₀m x)) = ∫ T, cis (T (comb U c)) ∂L (H₀m x) := by
+        (∫ T, cis (T (LQGMetric.comb U c)) ∂K_t (H₀m x)) = ∫ T, cis (T (LQGMetric.comb U c)) ∂L (H₀m x) := by
       intro c
       have hcond_Kt := condExp_readSigma_given_ae hGiven_t
-        (N21_2.continuous_cis.measurable.comp (measurable_distOn_apply (comb U c)))
+        (N21_2.continuous_cis.measurable.comp (measurable_distOn_apply (LQGMetric.comb U c)))
         (fun _ => (norm_cis _).le)
-      -- Both `K_t z` and `L z` agree on all measurable sets `B` of the form `(· (comb U c)) ⁻¹' I`
-      -- for rational intervals `I` (countably many!), so their `· (comb U c)` pushforwards agree a.e.!
+      -- Both `K_t z` and `L z` agree on all measurable sets `B` of the form `(· (LQGMetric.comb U c)) ⁻¹' I`
+      -- for rational intervals `I` (countably many!), so their `· (LQGMetric.comb U c)` pushforwards agree a.e.!
       have hq_eq : ∀ q : ℚ, ∀ᵐ x ∂J_tilt,
-          K_t (H₀m x) ((fun T : Fld U => T (comb U c)) ⁻¹' Iic (q : ℝ)) =
-            L (H₀m x) ((fun T : Fld U => T (comb U c)) ⁻¹' Iic (q : ℝ)) :=
-        fun q => hK_rect_eq _ (measurableSet_Iic.preimage (measurable_distOn_apply (comb U c)))
+          K_t (H₀m x) ((fun T : Fld U => T (LQGMetric.comb U c)) ⁻¹' Iic (q : ℝ)) =
+            L (H₀m x) ((fun T : Fld U => T (LQGMetric.comb U c)) ⁻¹' Iic (q : ℝ)) :=
+        fun q => hK_rect_eq _ (measurableSet_Iic.preimage (measurable_distOn_apply (LQGMetric.comb U c)))
       filter_upwards [ae_all_iff.2 hq_eq, hAC_tj.ae_le hL_raw_mass] with x hx ⟨_, _, ν, hν, _, hLeq⟩
       letI := hν
       have hprobL : IsProbabilityMeasure (L (H₀m x)) := hLeq ▸ inferInstance
-      have hmap_eq : (K_t (H₀m x)).map (fun T : Fld U => T (comb U c)) =
-          (L (H₀m x)).map (fun T : Fld U => T (comb U c)) := by
-        apply Measure.ext_of_Iic_rat
-        intro q
-        rw [Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic,
-          Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic]
-        exact hx q
+      have hmap_eq : (K_t (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c)) =
+          (L (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c)) := by
+        refine Measure.ext_of_Iic _ _ fun a => ?_
+        -- Approximate `Iic a` from above by `Iic (q_n : ℝ)` with rationals `q_n ↓ a`.
+        have hq_ex : ∀ n : ℕ, ∃ q : ℚ, a < (q : ℝ) ∧ (q : ℝ) < a + 1 / ((n : ℝ) + 1) := fun n =>
+          exists_rat_btwn (by linarith [show (0 : ℝ) < 1 / ((n : ℝ) + 1) by positivity])
+        choose qseq hq_gt hq_lt using hq_ex
+        let rseq : ℕ → ℚ := fun n => Nat.rec (qseq 0) (fun k rk => min rk (qseq (k + 1))) n
+        have hr_anti : Antitone (fun n => (rseq n : ℝ)) :=
+          antitone_nat_of_succ_le fun n => by exact_mod_cast min_le_left (rseq n) (qseq (n + 1))
+        have hr_gt : ∀ n, a < (rseq n : ℝ) := fun n => by
+          induction n with
+          | zero => exact hq_gt 0
+          | succ k ih => exact lt_min ih (hq_gt (k + 1))
+        have hr_le : ∀ n, (rseq n : ℝ) ≤ qseq n := fun n => by
+          cases n with
+          | zero => exact le_rfl
+          | succ k => exact_mod_cast min_le_right (rseq k) (qseq (k + 1))
+        have hIic_eq : Iic a = ⋂ n : ℕ, Iic (rseq n : ℝ) := by
+          ext t; simp only [mem_Iic, mem_iInter]
+          constructor
+          · intro ht n; exact ht.trans (hr_gt n).le
+          · intro ht
+            by_contra! hlt
+            obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hlt)
+            have h1 := ht n
+            have h2 := (hr_le n).trans_lt (hq_lt n)
+            linarith
+        have hlim : ∀ (μ : Measure ℝ) [IsFiniteMeasure μ],
+            Tendsto (fun n => μ (Iic (rseq n : ℝ))) atTop (𝓝 (μ (Iic a))) := fun μ _ => by
+          rw [hIic_eq]
+          exact tendsto_measure_iInter_atTop (fun n => measurableSet_Iic.nullMeasurableSet)
+            (fun i j hij => Iic_subset_Iic.2 (hr_anti hij)) ⟨0, measure_ne_top μ _⟩
+        have hEq_n : ∀ n, (K_t (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c)) (Iic (rseq n : ℝ)) =
+            (L (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c)) (Iic (rseq n : ℝ)) := fun n => by
+          rw [Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic,
+            Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic]
+          exact hx (rseq n)
+        exact tendsto_nhds_unique (hlim _) ((hlim _).congr (fun n => (hEq_n n).symm))
       have hf : AEStronglyMeasurable (fun y : ℝ => cis y)
-          ((K_t (H₀m x)).map (fun T : Fld U => T (comb U c))) :=
+          ((K_t (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c))) :=
         N21_2.continuous_cis.aestronglyMeasurable
       have hf' : AEStronglyMeasurable (fun y : ℝ => cis y)
-          ((L (H₀m x)).map (fun T : Fld U => T (comb U c))) :=
+          ((L (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c))) :=
         N21_2.continuous_cis.aestronglyMeasurable
       rw [← integral_map (measurable_distOn_apply _).aemeasurable hf,
         ← integral_map (measurable_distOn_apply _).aemeasurable hf', hmap_eq]
@@ -955,19 +993,19 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
     filter_upwards [hKt_eq_L, hAC_tj.ae_le hL_raw_mass] with x hKeq ⟨_, _, ν, hν, hZ, hLeq⟩
     letI := hν
     have hK_ν : K_t (H₀m x) = ν.map (fun h => h + M_tilt x) := hKeq.trans hLeq
-    have hcoord : ∀ c : CoordJ, (∫ g, g (comb U c) ∂K_t (H₀m x)) = pairJ U (M_tilt x) c := by
+    have hcoord : ∀ c : CoordJ, (∫ g, g (LQGMetric.comb U c) ∂K_t (H₀m x)) = pairJ U (M_tilt x) c := by
       intro c
       rw [hK_ν, integral_map (measurable_add_fld _).aemeasurable
         (measurable_distOn_apply _).aestronglyMeasurable]
-      have hψ := hZ.gaussian.hasGaussianLaw_eval (comb U c)
-      have hint : Integrable (fun h : Fld U => h (comb U c)) ν :=
+      have hψ := hZ.gaussian.hasGaussianLaw_eval (LQGMetric.comb U c)
+      have hint : Integrable (fun h : Fld U => h (LQGMetric.comb U c)) ν :=
         (hψ.memLp_two.integrable one_le_two)
-      change ∫ h, (h + M_tilt x) (comb U c) ∂ν = M_tilt x (comb U c)
+      change ∫ h, (h + M_tilt x) (LQGMetric.comb U c) ∂ν = M_tilt x (LQGMetric.comb U c)
       simp_rw [ContinuousLinearMap.add_apply]
-      rw [integral_add hint (integrable_const _), hZ.centered (comb U c), zero_add,
+      rw [integral_add hint (integrable_const _), hZ.centered (LQGMetric.comb U c), zero_add,
         integral_const, probReal_univ, one_smul]
-    change pairJInv U (fun c => ∫ g, g (comb U c) ∂K_t (H₀m x)) = M_tilt x
-    rw [show (fun c => ∫ g, g (comb U c) ∂K_t (H₀m x)) = pairJ U (M_tilt x) from funext hcoord,
+    change pairJInv U (fun c => ∫ g, g (LQGMetric.comb U c) ∂K_t (H₀m x)) = M_tilt x
+    rw [show (fun c => ∫ g, g (LQGMetric.comb U c) ∂K_t (H₀m x)) = pairJ U (M_tilt x) from funext hcoord,
       pairJInv_pairJ]
   -- Step 3c: Push `M_t_meas - regular U (p.r • g)` across `shiftEquiv p U g` to get `M₁` on `J'`.
   let M₁ : ExitPair U → Fld U := fun y => M_t_meas ((shiftEquiv p U g).symm y) - regular U (p.r • g)

@@ -202,3 +202,7 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.markovInt_all
 #print axioms IGBlueprint.Lib.N27_1.exists_restart_graph
 #print axioms IGBlueprint.Lib.N27_1.exists_restart_graphs
+#print axioms IGBlueprint.Lib.N27_1.positive_of_corridor_coupled
+#print axioms IGBlueprint.Lib.N27_1.capStepDecoder
+#print axioms IGBlueprint.Lib.N27_1.measurable_capStepDecoder
+#print axioms IGBlueprint.Lib.N27_1.measurable_indexed

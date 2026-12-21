@@ -1101,3 +1101,16 @@ Next, L2a, the explicit aux lens chart:
 - New drafts/N27_1ChordalStep.lean: per-cap chordal restart graphs for the countable FlaredIndex family from the proved n4_1 + 4.6 (RestartInt), with no premise beyond 0 < k.
 - 32 drafts; C_N27_1 regenerated with 70 imports (all built) and 203 probe lines.
 - HEAD e6d187de. b64 is still queued.
+
+## 2026-12-21T10:41Z — 27.1 heartbeat (board only)
+- Route.positive_of_corridor_coupled added: the chordal chain runs under coupled k w, so 4.6 RestartInt applies directly.
+- The chordal h2s breakdown (P1)–(P4) is recorded in DESIGN. All four are technical, none mathematical; no MATH QUESTION.
+- 32 drafts, 204 probe lines. HEAD e6d187de. b64 is still 3rd.
+
+## 2026-12-21T10:43Z — 27.1 plan correction (board only)
+- Opening is a rigid disk opening, so the common receiving map is E_c = C.f⁻¹ ∘ inv_{K(c)} ∘ o.f, and HullRead.exists_hull_chart (radial chart from the hull) is on the critical path. The chordal side uses Launch41 with embed fwd_c ∘ E_c (pointwise only). Details in DESIGN.
+- HEAD e6d187de. b64 is still queued.
+
+## 2026-12-21T10:44Z — 27.1 heartbeat (board only)
+- Final Φ form and its S27-free measurability toolbox (joinC, mapCurve/rawImage, measurable_pullAdd_chartFamily with an admissible-set default, HullRead) are recorded in DESIGN.
+- HEAD e6d187de. b64 is still queued.

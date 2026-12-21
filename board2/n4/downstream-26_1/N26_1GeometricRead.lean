@@ -17,7 +17,6 @@ import IGBlueprint.Lib.N15_3G1Cut
 import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.KoebeChartUnique
 import IGBlueprint.Lib.CurveRepMeasurable
-import InteractingSLE.Spec.Exist.Uniq
 import LQGMetric.Field.ExistGFF
 
 /-!
@@ -147,7 +146,7 @@ theorem exitJoint_passive_ae {p : Seed} (hp : p.good) {U V O : Window} {m : ℂ 
     exact ae_of_ae_map (measurable_entranceJoin p).aemeasurable hmap
   have hS_src_can : ∀ᵐ x ∂S_src, ∀ t, (I x).1.canonicalTo t := by
     have hprod : ∀ᵐ x ∂Q.prod (Measure.count : Measure ℤ), (entranceJoin p x.1).1.canonical :=
-      Measure.ae_prod_of_ae_fst hQ_can
+      Measure.quasiMeasurePreserving_fst.ae hQ_can
     refine Measure.smul_absolutelyContinuous.ae_le ?_
     filter_upwards [hprod] with x hx t
     have hbase := hx.2 t

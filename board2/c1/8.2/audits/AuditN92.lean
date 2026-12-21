@@ -5,6 +5,7 @@ import IGBlueprint.Lib.N8_2FarCum
 import IGBlueprint.Lib.N8_2Lift
 import IGBlueprint.Lib.N8_2Chain
 import IGBlueprint.Lib.N8_2TV
+import IGBlueprint.Lib.N8_2Totals
 -- C1 audit: the unfolded Lib premise N92 is exactly the frozen n9_2 (CapPower, approaches unfolded).
 open IGBlueprint
 example (k : ℝ) (hk : ordinary k) : Lib.N8_2Cap.N92 k := n9_2 k hk
@@ -31,3 +32,6 @@ example (k : ℝ) (h : Lib.N8_2Cap.N92 k) :
 #print axioms Lib.N8_2Heights.atNewRoot_heights
 #print axioms Lib.N8_2TV.farStage_tv
 #print axioms Lib.N8_2TV.farStage_tv_on
+#print axioms Lib.N8_2Totals.total_atNewRoot
+#print axioms Lib.N8_2Totals.total_cursor
+#print axioms Lib.N8_2Totals.cum_left_zero_of_last

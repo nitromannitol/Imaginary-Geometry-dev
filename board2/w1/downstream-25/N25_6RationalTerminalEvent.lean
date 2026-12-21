@@ -17,7 +17,9 @@ ordinary and admissible records, and their full generated sources.
 The comparison from an arbitrary receiving chart to the countable
 event is a deterministic geometric step. -/
 theorem rational_terminal_event {z : ℂ} (hz : z∈H) {k x : ℝ} (hk : flowing k)
-    {d : Steps} (hd : d.valid) (hInt : InteriorTests k) :
+    {d : Steps} (hd : d.valid) (hInt : InteriorTests k)
+    (hOrdInput : ∀ U V m,properData U m→exitWindow V U→
+      ∀ᵐ y∂exitJoint (Seed.flow k 0 0) m V U,y.1.ordinaryTo (y.1.exitTime V)) :
     let U:=around hWin z
     let p:=Seed.flow k 0 0
     let m (w:ℂ):=d.mean (w+z)
@@ -57,7 +59,7 @@ theorem rational_terminal_event {z : ℂ} (hz : z∈H) {k x : ℝ} (hk : flowing
     exact ae_of_ae_map (hMax.2.2 n).1 h
   have hCont := ae_all_iff.2 hContOne
   have hOrd := maximal_ordinary_levels hEx hMax
-    (fun V hV=>(n23_1 p hp hk.2).2.1 U V m hU hV)
+    (fun V hV=>hOrdInput U V m hU hV)
   have hGen := maximal_generated_sources p hp hU hEx hMax
   have hSep := maximal_rational_separated p hp hU hEx hMax
   have hEvery (q : ℚ) (n : ℕ) := maximal_cut_terminal hz hk hd hInt hEx hMax hPres hAd hCont n q

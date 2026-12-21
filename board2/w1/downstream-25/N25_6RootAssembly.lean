@@ -12,7 +12,9 @@ open IGBlueprint IGBlueprint.Lib N30_1
 /-- Assemble the exact receiving assertion from one rational-cut
 conditional event and absolute angle transport of every Aimed
 chart to a later separated rational cut. -/
-theorem terminal_complete {k : ℝ} (hk : flowing k) (hInt : InteriorTests k) :
+theorem terminal_complete {k : ℝ} (hk : flowing k) (hInt : InteriorTests k)
+    (hOrdInput : ∀ U V m,properData U m→exitWindow V U→
+      ∀ᵐ y∂exitJoint (Seed.flow k 0 0) m V U,y.1.ordinaryTo (y.1.exitTime V)) :
     ∀ d : Steps,d.valid→∀ z∈H,∀ x : ℝ,
       let J:=maximal (.flow k 0 0) (around hWin z) (fun u=>d.mean (u+z))
       ∀ᵐ y∂J,terminalLands z x y.1→
@@ -33,7 +35,7 @@ theorem terminal_complete {k : ℝ} (hk : flowing k) (hInt : InteriorTests k) :
     intro h
     field_simp [hp.ne'] at h
     nlinarith [hk.2]
-  obtain ⟨hEx,hEvent⟩:=rational_terminal_event hz hk (x:=x) hd hInt
+  obtain ⟨hEx,hEvent⟩:=rational_terminal_event hz hk (x:=x) hd hInt hOrdInput
   filter_upwards [hEvent] with y hy
   obtain ⟨hC,hAd,hOrd,hCont,hGen,hSep,hTerminal⟩:=hy
   intro hLand

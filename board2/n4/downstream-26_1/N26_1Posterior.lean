@@ -195,8 +195,11 @@ theorem bankLaw_of_recurrence {U : Window} {r c : ℝ} {m g : ℂ → ℝ} {K : 
         have hmul := congrArg (· * (ENNReal.ofReal e_step)⁻¹) hr1
         rw [mul_assoc, ENNReal.mul_inv_cancel (ENNReal.ofReal_pos.2 he_pos).ne' ENNReal.ofReal_ne_top,
           mul_one] at hmul
-        rw [← hmul, mul_assoc, ← ENNReal.ofReal_inv_of_pos he_pos,
-          ← ENNReal.ofReal_mul (Real.exp_pos _).le]
+        have hinv_e : (ENNReal.ofReal e_step)⁻¹ = ENNReal.ofReal e_step⁻¹ := by
+          symm
+          refine ENNReal.inv_eq_of_mul_eq_one_right ?_
+          rw [← ENNReal.ofReal_mul he_pos.le, mul_inv_cancel₀ he_pos.ne', ENNReal.ofReal_one]
+        rw [← hmul, mul_assoc, hinv_e, ← ENNReal.ofReal_mul (Real.exp_pos _).le]
         congr 2
         unfold discreteGaussian e_step
         rw [← Real.exp_neg, ← Real.exp_add]
@@ -223,7 +226,7 @@ theorem bankLaw_of_recurrence {U : Window} {r c : ℝ} {m g : ℂ → ℝ} {K : 
       exact hdown n
   -- Verify `μ.map (· - i) = discreteLaw r B₀ c`.
   have hmeas_M : Measurable (fun k : ℤ => (k, M_fn k)) :=
-    measurable_id.prodMk (measurable_from_countable' _)
+    measurable_id.prodMk (measurable_of_countable _)
   have hlaw_shift : (μ.map (fun k => (k, M_fn k))).map (fun y => y.1 - i) = discreteLaw r B₀ c := by
     rw [Measure.map_map (measurable_fst.sub measurable_const) hmeas_M]
     change μ.map (fun k : ℤ => k - i) = normalize (weight Measure.count (discreteGaussian r B₀ c))
@@ -421,7 +424,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
     have heq : W_kern = fun z => ∫⁻ h, ENNReal.ofReal (plateDensity m g p.r h) ∂K_ZN z := by
       funext z; unfold W_kern L_raw; rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
     rw [heq]
-    exact Measure.measurable_lintegral_kernel hDens_m
+    exact (hDens_m.comp measurable_snd).lintegral_kernel_prod_right'
   let L_sh : Curve × ℤ → Measure (Fld U) :=
     fun z => (normalize (L_raw z)).map (fun h => h - regular U (p.r • g))
   have hL_sh_meas : ∀ B : Set (Fld U), MeasurableSet B → Measurable (fun z => L_sh z B) := by
@@ -431,7 +434,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
           ∫⁻ h, C.indicator (fun h => ENNReal.ofReal (plateDensity m g p.r h)) h ∂K_ZN z := by
         funext z; unfold L_raw; rw [withDensity_apply _ hC, lintegral_indicator hC]
       rw [heq]
-      exact Measure.measurable_lintegral_kernel (hDens_m.indicator hC)
+      exact ((hDens_m.indicator hC).comp measurable_snd).lintegral_kernel_prod_right'
     have heq : (fun z => L_sh z B) = fun z => (W_kern z)⁻¹ * L_raw z ((fun h => h - regular U (p.r • g)) ⁻¹' B) := by
       funext z
       unfold L_sh normalize W_kern
@@ -558,7 +561,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
             refine setLIntegral_congr_fun hS fun z _ => ?_
             unfold L_raw; rw [withDensity_apply _ hB', lintegral_indicator hB']
           rw [h2, setLIntegral_map hS
-            ((Measure.measurable_lintegral_kernel (hDens_m.indicator hB')).congr fun z => by
+            ((((hDens_m.indicator hB').comp measurable_snd).lintegral_kernel_prod_right').congr fun z => by
               unfold L_raw; rw [withDensity_apply _ hB', lintegral_indicator hB']) hZNm_m]
         have hRHS1 : ∫⁻ x in ZNm ⁻¹' S, L_sh (ZNm x) B ∂J_tilt =
             ∫⁻ x in ZNm ⁻¹' S, L_raw (ZNm x) B' ∂J := by
@@ -603,11 +606,42 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
       haveI : IsProbabilityMeasure (L_sh (ZNm x)) := hLeq ▸ inferInstance
       have hmap_eq : (K_ZN (sh (ZNm x))).map (fun T : Fld U => T (comb U c)) =
           (L_sh (ZNm x)).map (fun T : Fld U => T (comb U c)) := by
-        apply Measure.ext_of_Iic_rat
-        intro q
-        rw [Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic,
-          Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic]
-        exact hx q
+        refine Measure.ext_of_Iic _ _ fun a => ?_
+        have hq_ex : ∀ n : ℕ, ∃ q : ℚ, a < (q : ℝ) ∧ (q : ℝ) < a + 1 / ((n : ℝ) + 1) := fun n =>
+          exists_rat_btwn (by linarith [show (0 : ℝ) < 1 / ((n : ℝ) + 1) by positivity])
+        choose qseq hq_gt hq_lt using hq_ex
+        let rseq : ℕ → ℚ := fun n => Nat.rec (qseq 0) (fun k rk => min rk (qseq (k + 1))) n
+        have hr_anti : Antitone (fun n => (rseq n : ℝ)) :=
+          antitone_nat_of_succ_le fun n => by exact_mod_cast min_le_left (rseq n) (qseq (n + 1))
+        have hr_gt : ∀ n, a < (rseq n : ℝ) := fun n => by
+          induction n with
+          | zero => exact hq_gt 0
+          | succ k ih => exact lt_min ih (hq_gt (k + 1))
+        have hr_le : ∀ n, (rseq n : ℝ) ≤ qseq n := fun n => by
+          cases n with
+          | zero => exact le_rfl
+          | succ k => exact_mod_cast min_le_right (rseq k) (qseq (k + 1))
+        have hIic_eq : Iic a = ⋂ n : ℕ, Iic (rseq n : ℝ) := by
+          ext t; simp only [mem_Iic, mem_iInter]
+          constructor
+          · intro ht n; exact ht.trans (hr_gt n).le
+          · intro ht
+            by_contra! hlt
+            obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hlt)
+            have h1 := ht n
+            have h2 := (hr_le n).trans_lt (hq_lt n)
+            linarith
+        have hlim : ∀ (μ : Measure ℝ) [IsFiniteMeasure μ],
+            Tendsto (fun n => μ (Iic (rseq n : ℝ))) atTop (𝓝 (μ (Iic a))) := fun μ _ => by
+          rw [hIic_eq]
+          exact tendsto_measure_iInter_atTop (fun n => measurableSet_Iic.nullMeasurableSet)
+            (fun i j hij => Iic_subset_Iic.2 (hr_anti hij)) ⟨0, measure_ne_top μ _⟩
+        have hEq_n : ∀ n, (K_ZN (sh (ZNm x))).map (fun T : Fld U => T (comb U c)) (Iic (rseq n : ℝ)) =
+            (L_sh (ZNm x)).map (fun T : Fld U => T (comb U c)) (Iic (rseq n : ℝ)) := fun n => by
+          rw [Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic,
+            Measure.map_apply (measurable_distOn_apply _) measurableSet_Iic]
+          exact hx (rseq n)
+        exact tendsto_nhds_unique (hlim _) ((hlim _).congr (fun n => (hEq_n n).symm))
       rw [← integral_map (measurable_distOn_apply _).aemeasurable N21_2.continuous_cis.aestronglyMeasurable,
         ← integral_map (measurable_distOn_apply _).aemeasurable N21_2.continuous_cis.aestronglyMeasurable,
         hmap_eq]
@@ -716,7 +750,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
         rw [setLIntegral_map (hS.prod (measurableSet_singleton k)) hW_meas hZNm_m]; rfl
       rw [h1, ← hcomp_N, Measure.setLIntegral_compProd (hS.prod (measurableSet_singleton k)) hW_meas]
       refine setLIntegral_congr_fun hS fun z _ => ?_
-      rw [setLIntegral_singleton, mul_comm]
+      rw [lintegral_singleton, mul_comm]
     rw [hLHS, hLHS_tilt, hRHS1, hRHS2]
   -- Step 4: Assemble `ν z := (ν_N z).map (fun k => (k, m_fn (z, k)))` and verify `BankLaw` a.e.!
   let ν_post : Curve → Measure (ℤ × Fld U) := fun z => (ν_N z).map (fun k => (k, m_fn (z, k)))
@@ -732,9 +766,8 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
           Measure.map_apply (hmk z) hC, ← lintegral_indicator_one ((hmk z) hC)]
         rfl
       rw [heq]
-      exact Measure.measurable_lintegral_kernel
-        ((measurable_const.indicator hC).comp (measurable_snd.prodMk
-          (hm_fn_m.comp (measurable_fst.prodMk measurable_snd))))
+      exact (((measurable_const.indicator hC).comp (measurable_snd.prodMk
+          (hm_fn_m.comp (measurable_fst.prodMk measurable_snd))))).lintegral_kernel_prod_right'
     have hGiven_m : Given J Zm (fun x => (Nm x, m_fn (Zm x, Nm x))) ν_post := by
       refine ⟨hZm_m.aemeasurable, (hNm_m.prodMk (hm_fn_m.comp hZNm_m)).aemeasurable,
         hν_m.aemeasurable, ae_of_all _ fun z => (Measure.isProbabilityMeasure_map_iff (hmk z).aemeasurable).2 inferInstance,
@@ -745,7 +778,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
       have h1 : J {x | Zm x ∈ S ∧ (Nm x, m_fn (Zm x, Nm x)) ∈ B} = (J.map ZNm) E := by
         rw [Measure.map_apply hZNm_m hE]; rfl
       rw [h1, ← hcomp_N, Measure.compProd_apply hE, ← setLIntegral_map hS
-        (by exact (Measure.measurable_coe ν_post hB)) hZm_m]
+        ((Measure.measurable_coe hB).comp hν_m) hZm_m]
       rw [← lintegral_indicator hS]
       refine lintegral_congr fun z => ?_
       by_cases hz : z ∈ S

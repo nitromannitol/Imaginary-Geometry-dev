@@ -75,9 +75,11 @@ theorem turnRead_joint {Ω : Type} [MeasurableSpace Ω] {f : Ω→ℂ→ℂ}
 
 /-- The Borel read is exactly a single globally normalized lift,
 including the correct real branch at the diagonal base. -/
-theorem turnRead_spec {f : ℂ→ℂ} (hf : DifferentiableOn ℂ f H) (hi : InjOn f H) :
+theorem turnRead_full_spec {f : ℂ→ℂ} (hf : DifferentiableOn ℂ f H) (hi : InjOn f H) :
     Lift H f (fun z=>turnRead f z z) ∧ PairLift H f (turnRead f) ∧
-      ∀ z∈H,Tendsto (turnRead f z) (𝓝[≠] z) (𝓝 (turnRead f z z)) := by
+      (∀ z∈H,Tendsto (turnRead f z) (𝓝[≠] z) (𝓝 (turnRead f z z))) ∧
+      ContinuousOn (Function.uncurry (turnRead f)) (H×ˢ H) ∧
+      ∀ z∈H,∀ w∈H,ArgOf (turnRead f z w) (dslope f z w) := by
   have hI : I∈H := by simp [QuantumZipper.H]
   obtain ⟨a,L,ha,hL,hDiag,hCont,hEq,hBase⟩ :=
     exists_pair_diagonal_lift_full_at QuantumZipper.isOpen_H N10_1.convex_H hI hf hi
@@ -103,7 +105,8 @@ theorem turnRead_spec {f : ℂ→ℂ} (hf : DifferentiableOn ℂ f H) (hi : InjO
     rw [turnRead,derivativeRead_eq (hf.differentiableAt (QuantumZipper.isOpen_H.mem_nhds hI)),
       hPhase,liftInc_eq hV 0 (by norm_num : (0:ℝ)≤1),hEnd,hStart,hBase]
     ring
-  refine ⟨⟨ha.1.congr (fun z hz=>(hRead hz hz).trans (hEq z hz)),?_⟩,?_ ,?_⟩
+  refine ⟨⟨ha.1.congr (fun z hz=>(hRead hz hz).trans (hEq z hz)),?_⟩,?_ ,?_,
+    hCont.congr (fun p hp=>hRead hp.1 hp.2),?_⟩
   · intro z hz
     rw [hRead hz hz,hEq z hz]
     exact ha.2 z hz
@@ -116,8 +119,24 @@ theorem turnRead_spec {f : ℂ→ℂ} (hf : DifferentiableOn ℂ f H) (hi : InjO
     refine (hDiag z hz).congr' ?_
     filter_upwards [nhdsWithin_le_nhds (QuantumZipper.isOpen_H.mem_nhds hz)] with w hw
     exact (hRead hz hw).symm
+  · intro z hz w hw
+    rw [hRead hz hw]
+    by_cases he : z=w
+    · subst w
+      rw [dslope_same,hEq z hz]
+      exact ha.2 z hz
+    · rw [dslope_of_ne f he.symm,slope_def_field]
+      exact (hL.2 z hz w hw he).1
+
+theorem turnRead_spec {f : ℂ→ℂ} (hf : DifferentiableOn ℂ f H) (hi : InjOn f H) :
+    Lift H f (fun z=>turnRead f z z) ∧ PairLift H f (turnRead f) ∧
+      ∀ z∈H,Tendsto (turnRead f z) (𝓝[≠] z) (𝓝 (turnRead f z z)) :=
+  let h := turnRead_full_spec hf hi
+  ⟨h.1,h.2.1,h.2.2.1⟩
 
 end IGBlueprint.Lib.N27_5GateChartRead
 
 #print axioms IGBlueprint.Lib.N27_5GateChartRead.turnRead_joint
 #print axioms IGBlueprint.Lib.N27_5GateChartRead.turnRead_spec
+
+#print axioms IGBlueprint.Lib.N27_5GateChartRead.turnRead_full_spec

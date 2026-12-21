@@ -30,7 +30,7 @@ lake build \
 rc2=$?
 echo "STAGE 2 rc=$rc2"
 
-echo "=== STAGE 3: BUILD TOP-LEVEL N27_3 GEOMETRY, FIBER, AND LAUNCH MODULES ==="
+echo "=== STAGE 3: BUILD TOP-LEVEL N27_3 GEOMETRY, FIBER, LAUNCH, AND CAPSTONE MODULES ==="
 lake build \
   IGBlueprint.Lib.N27_3LocalGraph \
   IGBlueprint.Lib.N27_3BallChart \
@@ -39,7 +39,11 @@ lake build \
   IGBlueprint.Lib.N27_3Regime4 \
   IGBlueprint.Lib.N27_3FiberLaw \
   IGBlueprint.Lib.N27_3BankHeights \
-  IGBlueprint.Lib.N27_3ChartLaunch
+  IGBlueprint.Lib.N27_3ChartLaunch \
+  IGBlueprint.Lib.N27_3PlaneStop \
+  IGBlueprint.Lib.N27_3PersistenceComplete \
+  IGBlueprint.Lib.N27_3FirstContactComplete \
+  IGBlueprint.Lib.N27_3Complete
 rc3=$?
 echo "STAGE 3 rc=$rc3"
 
@@ -68,7 +72,11 @@ for mod in \
   IGBlueprint.Lib.N27_3Regime4 \
   IGBlueprint.Lib.N27_3FiberLaw \
   IGBlueprint.Lib.N27_3BankHeights \
-  IGBlueprint.Lib.N27_3ChartLaunch
+  IGBlueprint.Lib.N27_3ChartLaunch \
+  IGBlueprint.Lib.N27_3PlaneStop \
+  IGBlueprint.Lib.N27_3PersistenceComplete \
+  IGBlueprint.Lib.N27_3FirstContactComplete \
+  IGBlueprint.Lib.N27_3Complete
 do
   rel="${mod//./\/}"
   olean=".lake/build/lib/lean/${rel}.olean"

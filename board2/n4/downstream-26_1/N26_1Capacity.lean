@@ -5,6 +5,7 @@ import IGBlueprint.Lib.N30_2EnergyDistribution
 import IGBlueprint.Lib.N39_1
 import IGBlueprint.Lib.CurveRepMeasurable
 import IGBlueprint.Lib.N15_3G1Cut
+import IGBlueprint.Lib.N21_2KernelMean
 import LQGMetric.Papers.MQ.ZBCM
 
 /-!
@@ -551,9 +552,7 @@ theorem isClosed_finiteTrace (z : Curve) : IsClosed z.finiteTrace := by
 /-- For any fixed `φ : Test U`, `z ↦ greenCov (points U \ z.finiteTrace) φ φ` is lower
 semicontinuous on `Curve` (in the Fréchet metric topology), hence Borel measurable. -/
 theorem lowerSemicontinuous_greenCov_self {U : Window} (hG : Greenian U) (φ : Test U) :
-    letI : MetricSpace Curve := CurveBorel.curveMetric
     LowerSemicontinuous (fun z : Curve => greenCov (points U \ z.finiteTrace) φ φ) := by
-  letI : MetricSpace Curve := CurveBorel.curveMetric
   letI : MetricSpace Sph := CurveBorel.sphMetric
   intro z₀ a ha
   -- If `a < 0`, every `z` satisfies `a < greenCov ...` since `0 ≤ greenCov ...`.
@@ -668,13 +667,8 @@ theorem lowerSemicontinuous_greenCov_self {U : Window} (hG : Greenian U) (φ : T
   exact hf_gt.trans_le hdiv
 
 theorem measurable_greenCov_self_curve {U : Window} (hG : Greenian U) (φ : Test U) :
-    Measurable (fun z : Curve => greenCov (points U \ z.finiteTrace) φ φ) := by
-  -- The `MeasurableSpace Curve` is the Borel σ-algebra of `CurveBorel.curveMetric`.
-  have hBorel : (inferInstance : MeasurableSpace Curve) = @borel Curve CurveBorel.curveMetric.toUniformSpace.toTopologicalSpace :=
-    CurveBorel.curveBorel_eq
-  letI : MetricSpace Curve := CurveBorel.curveMetric
-  have hm := (lowerSemicontinuous_greenCov_self hG φ).measurable
-  rwa [← hBorel] at hm
+    Measurable (fun z : Curve => greenCov (points U \ z.finiteTrace) φ φ) :=
+  (lowerSemicontinuous_greenCov_self hG φ).measurable
 
 theorem measurable_greenCov_curve {U : Window} (hG : Greenian U) (φ ψ : Test U) :
     Measurable (fun z : Curve => greenCov (points U \ z.finiteTrace) φ ψ) := by
@@ -723,19 +717,19 @@ theorem measurable_plateU_curve_on {U : Window} (hG : Greenian U) {K₀ : Set �
   let ψ : Test U := cmTestOn (plateauZS hg)
   have hψ : (ψ : ℂ → ℝ) = negLap g := cmTestOn_eq_negLap (plateauZS hg)
   let F : Curve → Fld U := fun z =>
-    regular U g - N21_2.pairJInv U (fun c => greenCov (points U \ z.finiteTrace) ψ (N21_2.comb U c))
-  refine ⟨F, measurable_const.sub ((N21_2.measurable_pairJInv U).comp
-    (measurable_pi_lambda _ fun c => measurable_greenCov_curve hG ψ (N21_2.comb U c))), ?_⟩
+    regular U g - LQGMetric.pairJInv U (fun c => greenCov (points U \ z.finiteTrace) ψ (LQGMetric.comb U c))
+  refine ⟨F, measurable_const.sub ((LQGMetric.measurable_pairJInv U).comp
+    (measurable_pi_lambda _ fun c => measurable_greenCov_curve hG ψ (LQGMetric.comb U c))), ?_⟩
   intro z hz
   have hg_z : plateau z.finiteTrace U g 1 :=
     ⟨hg.1, hg.2.1, hg.2.2.1, by obtain ⟨V, hV, hKV, hone⟩ := hg.2.2.2; exact ⟨V, hV, hz.trans hKV, hone⟩⟩
-  have hcoord : (fun c => greenCov (points U \ z.finiteTrace) ψ (N21_2.comb U c)) =
-      N21_2.pairJ U (plateProj U z.finiteTrace g) := by
+  have hcoord : (fun c => greenCov (points U \ z.finiteTrace) ψ (LQGMetric.comb U c)) =
+      LQGMetric.pairJ U (plateProj U z.finiteTrace g) := by
     funext c
-    rw [hψ, ← plateProj_apply hG (isClosed_finiteTrace z) hg_z (N21_2.comb U c)]
+    rw [hψ, ← plateProj_apply hG (isClosed_finiteTrace z) hg_z (LQGMetric.comb U c)]
     rfl
   dsimp only [F]
-  rw [hcoord, N21_2.pairJInv_pairJ]
+  rw [hcoord, LQGMetric.pairJInv_pairJ]
   rfl
 
 /-- The Borel set of curves starting at `0`, lying in `closure (points O)`, and nontrivial. -/

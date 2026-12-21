@@ -83,7 +83,7 @@ theorem aimed_finite_path {F : SphereMap} {c : Sph} {x : ℝ}
     rcases hu.1.eq_or_lt with h0|h0
     · rw [←h0]
       have h : ContinuousWithinAt γ (Ioo (0:ℝ) 1) 0 := by
-        simpa only [hγ0] using hγL0
+        simpa only [ContinuousWithinAt,hγ0] using hγL0
       have h' : ContinuousWithinAt γ (insert 1 (insert 0 (Ioo (0:ℝ) 1))) 0 :=
         continuousWithinAt_insert.2 (continuousWithinAt_insert_self.2 h)
       refine h'.mono ?_
@@ -96,7 +96,7 @@ theorem aimed_finite_path {F : SphereMap} {c : Sph} {x : ℝ}
     rcases hu.2.eq_or_lt with h1|h1
     · rw [h1]
       have h : ContinuousWithinAt γ (Ioo (0:ℝ) 1) 1 := by
-        simpa only [hγ1] using hγL1
+        simpa only [ContinuousWithinAt,hγ1] using hγL1
       have h' : ContinuousWithinAt γ (insert 0 (insert 1 (Ioo (0:ℝ) 1))) 1 :=
         continuousWithinAt_insert.2 (continuousWithinAt_insert_self.2 h)
       refine h'.mono ?_

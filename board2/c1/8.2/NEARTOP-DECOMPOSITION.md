@@ -161,3 +161,34 @@ DownMatch (C3-C6, open):
   - stepCode_matches_cursor: iterated stepCode = Pass.cursor n under CursorGeom.
   - The far lift on codes is (F, w, done, past) ↦ (F, farLeft w xf c, done, past). N8_2Lift.record_stepWith_lift / connect_lift are the two branches of stepCode, with the active branch under CommonStage.
   - So the C1 induction runs as: law(code_{n+1}) = bind over law(code_n) of the stage kernel pushed through stepCode, with N8_2TV.tvLe_bind + farStage_tv_on at each step.
+- 10:41Z: **Traced missing input N8_2TV.LeftFiniteLife k** (exhaustion side of farStage_tv_on).
+  - IG: "outercluster forces finite threshold, since swallowing the last left mark itself kills".
+  - Frozen n2_6 (S02Path:70) and Lib N5_2.ae_finite_life_of_right_total (N5_2PocketDeath:21, S08-free) are right-sided. n2_6_of_left (N2_6Glue) is still the right-mark statement, with a left mark present.
+  - The left pass needs the exact mirror. It follows from the right-sided statement and a reflection symmetry of stage laws, stageLaw q (w reflected) = (stageLaw q w).map (reflect: z ↦ -z̄, sides exchanged). That symmetry is not in Lib (searched: no Stage/Word mirror or reflect with stageLaw).
+  - Natural proof route: uniqueness in n2_1 (∃! IsDrivingLaw) + reflection equivariance of Evolves.
+  - This is a formalization gap, not a suspected math error.
+  - Without it, 7.3's Pass.good still gives termination (finitely many steps), but not life < ⊤ for each original launch.
+
+## Consolidated open-premise table (2026-12-21T10:41:59Z) for the proposed body n8_2_body_check_readingTV
+Status legend: PROVED-B = board draft, uncompiled, no sorry. OPEN = named premise. ANC = frozen ancestor used exactly.
+
+| # | Premise / step | Status | Lean name | Named inputs (ancestors / other lanes) |
+|---|---|---|---|---|
+| 1 | 7.3 conclusion | ANC | N8_2Half.N73 (= n7_3, audited defeq) | 7.3 |
+| 2 | passes a.e. measurable | OPEN (other lane) | N8_2Root.PassesMeasurable | N1 N7_3OnePass.aemeasurable_bothPasses (exact type match) |
+| 3 | down arc = Φ(end data, noise) a.e. | OPEN (other lane) | hae in nearTop_of_readingTV | N1 wallChartAt code on good events (N7_3OnePass, N7_3Pocket) |
+| 4 | readKernel k Φ measurable | OPEN | hKm | word field kernel measurable in (side, remaining); N1 measurable_remCode |
+| 5 | NearTop ⇐ 2-4 + RecordNearTV | PROVED-B | N8_2Split.nearTop_of_readingTV | |
+| 6 | RecordNearTV ⇐ TV of up records + DownMatch | PARTLY PROVED-B | near_of_given_tv, recordNear_of_match, downMatch_of_levels | |
+| 7 | stage law along the pass | PROVED-B | N8_2Chain.stage_given | 7.3 fresh clause 1, Sampler |
+| 8 | step algebra of the far lift | PROVED-B | N8_2Lift.* , N8_2NewRoot.newRootFar | |
+| 9 | per-step TV from FarStage on good set | PROVED-B | N8_2TV.farStage_tv_on | |
+| 10 | FarStage (Girsanov, far drift) | OPEN | N8_2Up.FarStage | IG: bounded Girsanov "as in" 6.1; Lib N6_1Tilt framework (frozen 6.1 not directly applicable) |
+| 11 | finite threshold of original left launches | OPEN | N8_2TV.LeftFiniteLife | 2.6 (right-sided) + reflection symmetry of stage laws (not in Lib) |
+| 12 | chain composition (finite iteration) | OPEN (toolkit PROVED-B) | N8_2TV.tvLe_bind/map | measurable chain = N1 CodedCursor/stepCode |
+| 13 | extra arc misses B(0,R) | PROVED-B modulo 14 | N8_2Cap.tendsto_meet_ball + N8_2FarCum.protected_far_last | 9.2 (n9_2 = N92, audited) |
+| 14 | last-connector word facts | OPEN | hypotheses of protected_far_last | 2.6 ("final totals -2-w"), 7.3 shieldorder ("t along the middle") |
+| 15 | DownMatch C3: inverse charts converge | OPEN (support in Lib) | | Pommerenke 1.8/2.4; Lib N8_2Kernel.kernel_uniform |
+| 16 | DownMatch C4: drifts and Jacobi increments | OPEN | | Girsanov as in 6.1; 2.1 |
+| 17 | DownMatch C5: thresholds and relaunches | OPEN (audited input) | N8_2Prem.N81Words | 8.1 |
+| 18 | DownMatch C6: hull displacement O(δ) | OPEN | | elementary Loewner estimate |

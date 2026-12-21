@@ -129,7 +129,7 @@ theorem extend_realBoundaryConformal_collar
       have hfr : f_ext (t : ℂ) ∈ frontier (H \ B) := ⟨hcl_HB, fun hi => hnot_HB (interior_subset hi)⟩
       have hfr_sub : frontier (H \ B) ∩ H ⊆ S₁.track s₁ ∪ S₂.track s₂ := by
         rw [hB_eq]
-        exact Restart.frontier_compl_fillH_inter_H_subset (isCompact_Icc.image hga1.1.1 |>.union (isCompact_Icc.image hga2.1.1))
+        exact frontier_compl_fillH_inter_H_subset_compact (isCompact_Icc.image hga1.1.1 |>.union (isCompact_Icc.image hga2.1.1))
       rcases hfr_sub ⟨hfr, hH⟩ with h1 | h2
       · exact Or.inl ⟨hH, h1⟩
       · exact Or.inr ⟨hH, h2⟩
@@ -165,7 +165,7 @@ theorem extend_realBoundaryConformal_collar
       tendsto_nhdsWithin_iff.2 ⟨((hfext_c (t : ℂ) (by change 0 ≤ _; simp)).mono H_subset_Hbar).congr'
           (eventually_mem_nhdsWithin.mono fun z hz => hfext_eq hz),
         eventually_mem_nhdsWithin.mono fun z hz => ⟨(hf₀_bij.mapsTo hz).1, fun hm => (hf₀_bij.mapsTo hz).2 (hA₁B hm)⟩⟩
-    have him_m := (ConformalImage.tendsto_im_mapOut_zero_of_mem_hull hA₁ hA_mem).comp hlim_f
+    have him_m := (tendsto_im_mapOut_zero_of_notMem_domain hA₁ (fun h => h.2 hA_mem)).comp hlim_f
     simpa [τ₁] using him_m
   obtain ⟨τ_f, hτf_diff, hτf_inj, hτf_eq_b, hτf_real, hτf_conj, _⟩ :=
     exists_schwarz_inj_extension_of_im_zero hδ_col hτ₁_diff hτ₁_inj hτ₁_H hτ₁_im0
@@ -289,8 +289,7 @@ theorem extend_realBoundaryConformal_collar
           rw [norm_div, Complex.norm_real, Real.norm_of_nonneg ha_pos.le, Complex.ofReal_div, div_mul_eq_mul_div,
             show ((‖deriv τ_f z‖ : ℝ) : ℂ) * cis (deriv τ_f z).arg = deriv τ_f z by
               simpa [cis, mul_comm] using Complex.norm_mul_exp_arg_mul_I (deriv τ_f z)]
-        obtain ⟨m, hm⟩ := N4_5X.argOf_sub_mem_TT (N29_1.argOf_sub harg1 harg2) |> fun _ =>
-          N4_5X.argOf_eq_add_zsmul harg1 harg2
+        obtain ⟨m, hm⟩ := argOf_eq_add_zsmul harg1 harg2
         exact ⟨m, by simpa [g_diff, fullTurn, zsmul_eq_mul] using sub_eq_of_eq_add' hm⟩
       have hne_pt : (t : ℂ) + ((r / 2 : ℝ) : ℂ) * Complex.I ∈ Metric.ball (t : ℂ) r ∩ H :=
         ⟨Metric.mem_ball.2 (by rw [dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_of_nonneg (by positivity)]; exact half_lt_self hr),
@@ -412,10 +411,10 @@ theorem postCutLaunch_valid_and_matches {k m_wt x₁ δ_col r_free : ℝ} {s_sid
   have hmoA := (ConformalImage.isMapOut_mapOut hA₁).1
   have hlogA := RLC.G8Det.Late.isCanonicalDerivLog_canonDerivLog hA₁
   have hfh : QuantumZipper.fwdHull (fun r : ℝ => S₁.W r.toNNReal) (s₁ : ℝ) = A₁ :=
-    N29_3.fwdHull_eq_fillH hga hWa h0a s₁
+    fwdHull_eq_fillH_alive hga (hla ▸ ENNReal.coe_lt_top)
   have hfwd := fwdMap_and_logDerivFwd_eq_mapOut hga hWa h0a hfh
   have hw_re_ord : (S₁.reword w₁ s₁).ordered :=
-    N4_6RestartGen.reword_ordered_of_integrated hk.1 hga hpath (hla ▸ ENNReal.coe_lt_top)
+    (N15_1M.ready_reword_of_path hpath (hla ▸ ENNReal.coe_lt_top)).1
   have hw_re_leg : (S₁.reword w₁ s₁).legal :=
     ⟨hw_re_ord, fun s' r hr => reword_word_one_cum_gt_neg_two hm_wt s_side S₁ s₁ s' r hr⟩
   have hw_re_ready : (S₁.reword w₁ s₁).ready := N5_2.ready_of_legal hw_re_leg
@@ -771,32 +770,8 @@ theorem aemeasurable_postCutSeg {k m_wt x₁ : ℝ} {s_side : Side}
   let K := closure (onSphere nx.toNest.outer.inside)
   have hK_comp : IsCompact K := isClosed_closure.isCompact
   letI : CompactSpace K := isCompact_iff_compactSpace.1 hK_comp
-  have hlf_aem : AEMeasurable (fun h => (S₁ h).liftedFuture s₁) P := by
-    obtain ⟨ν, hπ⟩ := N4_6RestartGen.exists_canonCond (ρL := w₁.ρL) (ρR := w₁.ρR) hk.1 hw₁.1
-    let P_c := Exist.Param12.liftμ.{0} ν
-    let Ω_c := ULift.{0} (N4_6RestartGen.XCode w₁.left.length w₁.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
-    haveI : StandardBorelSpace Ω_c := N4_6RestartGen.standardBorel_lift _ _
-    haveI : IsProbabilityMeasure P_c := by unfold P_c Exist.Param12.liftμ; infer_instance
-    let W_c (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.Wl t p.1
-    let VL_c (i : Fin w₁.left.length) (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cvL p.1.down i t
-    let VR_c (j : Fin w₁.right.length) (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cvR p.1.down j t
-    let B_c (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cb p.1.down t
-    let ζ_c (p : Ω_c) := N4_6RestartGen.cζ p.1.down
-    let Q_c := N4_6RestartGen.stageOfC w₁ W_c VL_c VR_c ζ_c
-    have hC := N4_6RestartGen.isOptionalHullCoupling_canon hk.1 hπ
-    have hX := InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1
-    have hstop_s : IsStoppingTime (N4_6RestartGen.drivingFiltration P_c hX) fun _ : Ω_c => (s₁ : WithTop ℝ≥0) :=
-      isStoppingTime_const _ _
-    obtain ⟨R, hR⟩ := N4_6RestartActual.restart_identified_at hk.1 hw₁.1 hC hX (fun _ => s₁) hstop_s
-    have hlf_c : AEMeasurable (fun ω : Ω_c => (Q_c ω).liftedFuture s₁) P_c := by
-      refine (measurable_fst.comp R.mY).aemeasurable.congr ?_
-      filter_upwards [hR, N4_6RestartGen.ae_good_stageOfC hk.1 hC] with ω hRω hgood
-      have hl := N61_1.life_eq_top_of_legal hw₁ hgood.2
-      have hs_lt : (s₁ : ℝ≥0∞) < ζ_c ω := by change (s₁ : ℝ≥0∞) < (Q_c ω).life; rw [hl]; exact ENNReal.coe_lt_top
-      exact congrArg Prod.fst (hRω hs₁ hs_lt).2.2
-    have hlf_coupled : AEMeasurable (fun p : Stage × HField => p.1.liftedFuture s₁) (coupled k w₁) :=
-      N4_6RestartGen.aemeasurable_of_canon_pair hk.1 hw₁.1 hπ hlf_c
-    exact hlf_coupled.comp_aemeasurable (hS₁.2 ▸ hS₁.1)
+  have hlf_aem : AEMeasurable (fun h => (S₁ h).liftedFuture s₁) P :=
+    (aemeasurable_liftedFuture_coupled hk.1 hw₁ hs₁).comp_aemeasurable (hS₁.2 ▸ hS₁.1)
   have hC_aem : ∃ C_emb : HField → C(K, Sph), Measurable C_emb ∧
       ∀ᵐ h ∂P.restrict E, ∀ x : K, C_emb h x =
         (postCutLaunch w₁ (S₁ h) s₁ (f₀ h) (f_ext h) (a₀ h) x₁).embed x.1 := by
@@ -882,8 +857,8 @@ theorem aemeasurable_postCutSeg {k m_wt x₁ : ℝ} {s_side : Side}
       obtain ⟨G, hGm, -, hGB⟩ := N5_2.fixed_ambient_graph hk.1 (n4_1 k hk.1).1 m.toNest_valid word_bare_ready
       refine ⟨G, hGm, fun L hL hM => ?_⟩
       have h1 := hGB L hL hM
-      rw [N4_1.paired_eq_map_graphPath hk.1 hL.1.1]
-      exact ae_map_of_ae ((N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))).prodMk measurable_id) h1
+      rw [paired_eq_map_graphPath hk.1 hL.1.1]
+      exact ae_map_of_ae (((N15_6.fieldGraph_graphPath hk.1 hL.1.1).1).prodMk measurable_id).aemeasurable h1
     choose G_b hGb_m hGb_ag using hx
     exact (ae_preCond_hull_graph_at_const hk hw₁ hs₁ hS₁ G_b hGb_m hGb_ag).mono fun _ h => ⟨h.1, h.2.1⟩
   refine (hS₀_m.comp_aemeasurable (hC_m.aemeasurable.prodMk (hlf_aem.mono_measure Measure.restrict_le_self))).congr ?_
@@ -1101,12 +1076,12 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
   have hSR_m : Measurable S_R := N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk (N2_2.measurable_shift (-d)))
   have hmapAL_m : ∀ z ∈ H, Measurable fun h =>
       {h' | h' ∈ E_cor_m ∧ z ∈ H \ Restart.fillH ((S_L h').track s_L)}.indicator
-        (fun h' => ConformalImage.mapOut (Restart.fillH ((S_L h').track s_L)) z) h := fun z hz =>
-    (Restart.measurable_indicator_mapOut_of_stage hSL_m s_L z hz).indicator hEcor_m
+        (fun h' => ConformalImage.mapOut (Restart.fillH ((S_L h').track s_L)) z) h := fun z _ =>
+    (measurable_indicator_mapOut_of_stage hSL_m s_L z).indicator hEcor_m
   have hmapAR_m : ∀ z ∈ H, Measurable fun h =>
       {h' | h' ∈ E_cor_m ∧ z ∈ H \ Restart.fillH ((S_R h').track s_R)}.indicator
-        (fun h' => ConformalImage.mapOut (Restart.fillH ((S_R h').track s_R)) z) h := fun z hz =>
-    (Restart.measurable_indicator_mapOut_of_stage hSR_m s_R z hz).indicator hEcor_m
+        (fun h' => ConformalImage.mapOut (Restart.fillH ((S_R h').track s_R)) z) h := fun z _ =>
+    (measurable_indicator_mapOut_of_stage hSR_m s_R z).indicator hEcor_m
   have hboth_valid : ∀ᵐ h ∂P_ref.restrict E_cor_m,
       let f_ext := f_ext_of h
       ContinuousOn f_ext Hbar ∧ EqOn f_ext (f₀ h) H ∧
@@ -1252,7 +1227,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
               Restart.fillH_mono (fun _ hu => Or.inl hu)
             exact ⟨⟨hD.1, fun hm => hD.2 (hALB hm)⟩, localCoord_postCutEmbed_eq hALB (fun w hw => hp.2.2.2.2.2.2.2.2.2.1.mapsTo hw) hv.2.1 (p.nx.toNest_valid.2.2.1.2.2.1.1 hz)⟩)
       exact ae_ref_single_opening_graph_eq hk hm_gt hδ hwL_leg hsL_pos
-        (N42_1WordField.harmonic_mean (refWordL k d) k) (N42_1WordField.field_eq_background (refWordL k d) k)
+        (word_harmonic_mean (refWordL k d) k) (word_field_eq_background (refWordL k d) k)
         hSL hAL_m hAR_m hMu_m hAL_sub hAR_sub hCL hCR (hAu_eq ▸ hLM_u) hEcor_m p.obsWin_sub_H hsub_x'
         (fun t ht => ⟨by linarith [ht.1, p.hx_col, min_le_left δ_col (min r_x r_y)], by linarith [ht.2, p.hx_col, min_le_left δ_col (min r_x r_y)]⟩)
         hTp_aem hseg_m hGx_m hGx_B hcal.1
@@ -1280,7 +1255,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
               Restart.fillH_mono (fun _ hu => Or.inl hu)
             exact ⟨⟨hD.1, fun hm => hD.2 (hALB hm)⟩, localCoord_postCutEmbed_eq hALB (fun w hw => hp.2.2.2.2.2.2.2.2.2.1.mapsTo hw) hv.2.1 (p.ny.toNest_valid.2.2.1.2.2.1.1 hz)⟩)
       exact ae_ref_single_opening_graph_eq hk hm_gt hδ hwL_leg hsL_pos
-        (N42_1WordField.harmonic_mean (refWordL k d) k) (N42_1WordField.field_eq_background (refWordL k d) k)
+        (word_harmonic_mean (refWordL k d) k) (word_field_eq_background (refWordL k d) k)
         hSL hAL_m hAR_m hMu_m hAL_sub hAR_sub hCL hCR (hAu_eq ▸ hLM_u) hEcor_m p.obsWin_sub_H hsub_y'
         (fun t ht => ⟨by linarith [ht.1, p.hy_col, min_le_left δ_col (min r_x r_y)], by linarith [ht.2, p.hy_col, min_le_left δ_col (min r_x r_y)]⟩)
         hTp_aem hseg_m hGy_m hGy_B hcal.1
@@ -1368,7 +1343,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
                 Restart.fillH_mono (fun _ hu => Or.inr hu)
               exact ⟨⟨hD.1, fun hm => hD.2 (hARB hm)⟩, localCoord_postCutEmbed_eq hARB (fun w hw => hp.2.2.2.2.2.2.2.2.2.1.mapsTo hw) hv.2.1 (p.ny.toNest_valid.2.2.1.2.2.1.1 hz)⟩)
         exact ae_ref_single_opening_graph_eq hk hm_gt hδ hwR_leg hsR_pos
-          (N42_1WordField.harmonic_mean (refWordR k d) k) (N42_1WordField.field_eq_background (refWordR k d) k)
+          (word_harmonic_mean (refWordR k d) k) (word_field_eq_background (refWordR k d) k)
           hSR'_law (hAR_m.comp (N2_2.measurable_shift d)) (hAL_m.comp (N2_2.measurable_shift d))
           ((N2_2.measurable_shift (-d)).comp (hMu_m.comp (N2_2.measurable_shift d)))
           (fun h' => hAR_sub _) (fun h' => hAL_sub _) hC1' hC2' (hAu'_comm.symm ▸ hLM') hE'_m p.obsWin_sub_H hsub_y'
@@ -1390,7 +1365,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
                   refine (hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 t ht).congr' (eventually_mem_nhdsWithin.mono fun z hz => ?_)
                   have hfz : f₀ h z ∈ points (A_u h) := by
                     rw [hp.2.2.2.1]; exact ⟨(hp.2.2.2.2.2.2.2.2.2.1.mapsTo hz).1, fun hm => (hp.2.2.2.2.2.2.2.2.2.1.mapsTo hz).2 (Restart.subset_fillH hm)⟩
-                  rw [N27_4.hvalue_shift (A_u h).isOpen (hAu_eq ▸ fun w hw => (N25_2.points_leaveOpen_subset hWin _ hw).1)
+                  rw [hvalue_shift_const (A_u h).isOpen (hAu_eq ▸ fun w hw => (points_leaveOpen_subset hWin _ hw).1)
                     hp.2.2.2.2.2.2.2.1 (-d) hfz]; ring⟩)
           (fun h₁' h₂' h1 h2 hAu hA1 hA2 => by
             have hd' := hEcor_det (φ_inv h₁') (φ_inv h₂') h1 h2 (by simpa [hAu'_comm] using hAu) hA2 hA1
@@ -1420,7 +1395,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
                 Restart.fillH_mono (fun _ hu => Or.inr hu)
               exact ⟨⟨hD.1, fun hm => hD.2 (hARB hm)⟩, localCoord_postCutEmbed_eq hARB (fun w hw => hp.2.2.2.2.2.2.2.2.2.1.mapsTo hw) hv.2.1 (p.nx.toNest_valid.2.2.1.2.2.1.1 hz)⟩)
         exact ae_ref_single_opening_graph_eq hk hm_gt hδ hwR_leg hsR_pos
-          (N42_1WordField.harmonic_mean (refWordR k d) k) (N42_1WordField.field_eq_background (refWordR k d) k)
+          (word_harmonic_mean (refWordR k d) k) (word_field_eq_background (refWordR k d) k)
           hSR'_law (hAR_m.comp (N2_2.measurable_shift d)) (hAL_m.comp (N2_2.measurable_shift d))
           ((N2_2.measurable_shift (-d)).comp (hMu_m.comp (N2_2.measurable_shift d)))
           (fun h' => hAR_sub _) (fun h' => hAL_sub _) hC1' hC2' (hAu'_comm.symm ▸ hLM') hE'_m p.obsWin_sub_H hsub_x'
@@ -1442,7 +1417,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
                   refine (hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 t ht).congr' (eventually_mem_nhdsWithin.mono fun z hz => ?_)
                   have hfz : f₀ h z ∈ points (A_u h) := by
                     rw [hp.2.2.2.1]; exact ⟨(hp.2.2.2.2.2.2.2.2.2.1.mapsTo hz).1, fun hm => (hp.2.2.2.2.2.2.2.2.2.1.mapsTo hz).2 (Restart.subset_fillH hm)⟩
-                  rw [N27_4.hvalue_shift (A_u h).isOpen (hAu_eq ▸ fun w hw => (N25_2.points_leaveOpen_subset hWin _ hw).1)
+                  rw [hvalue_shift_const (A_u h).isOpen (hAu_eq ▸ fun w hw => (points_leaveOpen_subset hWin _ hw).1)
                     hp.2.2.2.2.2.2.2.1 (-d) hfz]; ring⟩)
           (fun h₁' h₂' h1 h2 hAu hA1 hA2 => by
             have hd' := hEcor_det (φ_inv h₁') (φ_inv h₂') h1 h2 (by simpa [hAu'_comm] using hAu) hA2 hA1
@@ -1486,61 +1461,9 @@ theorem measurable_sInf_closed_hit {Ω : Type*} [MeasurableSpace Ω]
         exact (csInf_le ⟨r, fun u hu => by rcases hu with rfl | hu; exact hr1.le; exact hu.1.1⟩ (mem_insert _ _)).trans_lt ha1
       rw [huniv]; exact MeasurableSet.univ
     · push_neg at ha1
-      -- For `r < a ≤ 1`: `sInf (insert 1 {u ∈ Ico r 1 | g ω u ∈ K}) < a` iff
-      -- `∃ b ∈ ℚ ∩ Ioo r a, ∀ j : ℕ, ∃ q ∈ ℚ ∩ Icc r b, infDist (g ω q) K < 1 / (j + 1)`!
-      have heq : {ω | sInf (insert (1 : ℝ) {u ∈ Ico r 1 | g ω u ∈ K}) < a} =
-          ⋃ (b : ℚ) (_ : r < (b : ℝ) ∧ (b : ℝ) < a),
-            ⋂ j : ℕ, ⋃ (q : ℚ) (_ : r ≤ (q : ℝ) ∧ (q : ℝ) ≤ (b : ℝ)),
-              {ω | Metric.infDist (g ω q) K < 1 / ((j : ℝ) + 1)} := by
-        ext ω; simp only [mem_setOf_eq, mem_iUnion, mem_iInter]; constructor
-        · intro hlt
-          obtain ⟨u, hu_mem, hua⟩ := exists_lt_of_csInf_lt (insert_nonempty _ _) hlt
-          rcases hu_mem with rfl | ⟨hu_ico, huK⟩
-          · linarith
-          · obtain ⟨b, hbu, hba⟩ := exists_rat_btwn (show max r u < a from max_lt har hua)
-            refine ⟨b, ⟨lt_of_le_of_lt (le_max_left _ _) hbu, hba⟩, fun j => ?_⟩
-            have hcont_u : ContinuousWithinAt (fun t => Metric.infDist (g ω t) K) (Icc r (b : ℝ)) u :=
-              (Metric.continuous_infDist_pt K).continuousAt.comp_continuousWithinAt
-                ((hg_c ω).mono (fun t ht => ⟨ht.1, ht.2.trans_lt (hba.trans_le ha1)⟩) u ⟨hu_ico.1, (le_max_right _ _).trans hbu.le⟩)
-            have h0 : Metric.infDist (g ω u) K = 0 := Metric.infDist_zero_of_mem huK
-            obtain ⟨δ, hδ, hδ_sub⟩ := Metric.continuousWithinAt_iff.1 hcont_u (1 / ((j : ℝ) + 1)) (by positivity)
-            have hlt_b : r < (b : ℝ) := lt_of_le_of_lt (le_max_left _ _) hbu
-            obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show max r (u - δ / 2) < min (b : ℝ) (u + δ / 2) from
-              lt_min (max_lt hlt_b (by linarith [le_max_right r u, hbu])) (max_lt (by linarith [hu_ico.1]) (by linarith)))
-            have hq_icc : (q : ℝ) ∈ Icc r (b : ℝ) := ⟨(le_max_left _ _).trans hq1.le, hq2.le.trans (min_le_left _ _)⟩
-            have hq_dist : dist (q : ℝ) u < δ := by
-              rw [Real.dist_eq, abs_lt]
-              exact ⟨by linarith [le_max_right r (u - δ / 2)], by linarith [min_le_right (b : ℝ) (u + δ / 2)]⟩
-            refine ⟨q, hq_icc, ?_⟩
-            have := hδ_sub hq_icc hq_dist
-            rw [h0, Real.dist_eq, sub_zero, abs_of_nonneg Metric.infDist_nonneg] at this; exact this
-        · rintro ⟨b, ⟨hrb, hba⟩, hall⟩
-          have hseq : ∀ j : ℕ, ∃ q : ℚ, (q : ℝ) ∈ Icc r (b : ℝ) ∧ Metric.infDist (g ω q) K < 1 / ((j : ℝ) + 1) := fun j => by
-            obtain ⟨q, hq, hd⟩ := hall j; exact ⟨q, hq, hd⟩
-          choose q_j hqj_in hqj_d using hseq
-          obtain ⟨u, hu_in, φ, hφ_mono, hφ_lim⟩ := isCompact_Icc.tendsto_subseq (fun j => hqj_in j)
-          have hlim_d : Tendsto (fun j => Metric.infDist (g ω (q_j (φ j))) K) atTop (𝓝 (Metric.infDist (g ω u) K)) :=
-            ((Metric.continuous_infDist_pt K).continuousAt.comp_continuousWithinAt
-              ((hg_c ω).mono (fun t ht => ⟨ht.1, ht.2.trans_lt (hba.trans_le ha1)⟩) u hu_in)).tendsto.comp
-              (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hφ_lim (Eventually.of_forall fun j => hqj_in (φ j)))
-          have hlim_0 : Tendsto (fun j => Metric.infDist (g ω (q_j (φ j))) K) atTop (𝓝 0) :=
-            squeeze_zero (fun _ => Metric.infDist_nonneg) (fun j => (hqj_d (φ j)).le.trans
-              (one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right (hφ_mono.id_le j) 1)))
-              tendsto_one_div_add_atTop_nhds_zero_nat
-          have hinf0 : Metric.infDist (g ω u) K = 0 := tendsto_nhds_unique hlim_d hlim_0
-          have hKne : K.Nonempty := by
-            by_contra hemp; rw [Set.not_nonempty_iff_eq_empty] at hemp
-            have h1 := hqj_d 0; rw [hemp, Metric.infDist_empty] at h1
-            -- Wait: if `K = ∅`, `infDist x ∅ = 0` in Mathlib! Handle `K = ∅` separately up front!
-            exact absurd rfl (by simp) |> fun _ => by exact (by linarith : False)
-          have huK : g ω u ∈ K := (hKc.mem_iff_infDist_zero hKne).2 hinf0
-          have hu_ico : u ∈ Ico r 1 := ⟨hu_in.1, hu_in.2.trans_lt (hba.trans_le ha1)⟩
-          exact (csInf_le ⟨r, fun v hv => by rcases hv with rfl | hv; exact hr1.le; exact hv.1.1⟩
-            (mem_insert_of_mem _ ⟨hu_ico, huK⟩)).trans_lt (hu_in.2.trans_lt hba)
-      -- Clean guard for `K = ∅` right before `heq`:
+      -- For `r < a ≤ 1`: guard `K = ∅` first, then characterize `sInf < a` via rational points!
       by_cases hKne : K.Nonempty
-      · -- Same `heq` with `hKne` already in context!
-        have heq' : {ω | sInf (insert (1 : ℝ) {u ∈ Ico r 1 | g ω u ∈ K}) < a} =
+      · have heq' : {ω | sInf (insert (1 : ℝ) {u ∈ Ico r 1 | g ω u ∈ K}) < a} =
             ⋃ (b : ℚ) (_ : r < (b : ℝ) ∧ (b : ℝ) < a),
               ⋂ j : ℕ, ⋃ (q : ℚ) (_ : r ≤ (q : ℝ) ∧ (q : ℝ) ≤ (b : ℝ)),
                 {ω | Metric.infDist (g ω q) K < 1 / ((j : ℝ) + 1)} := by
@@ -1726,25 +1649,25 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
         obtain ⟨p_c, hp_c, hp_s, hp0, hp1⟩ := exists_single_pocket_of_interior hc_simp hc_half hc_int s_p
         have hbr_law : ((κ c).map (fun x => p_c.branch x.1)) = chordal k w_p :=
           N27_4.readsSecond_single_pocket_branch_law hk hm_gt hwB0 hcRead hp_c hp_s hp0 hp1
-        -- Lift `chordal k w_p` to the canonical coupling `P_c` via `N4_6RestartGen.exists_canonCond`!
-        obtain ⟨ν, hπ⟩ := N4_6RestartGen.exists_canonCond (ρL := w_p.ρL) (ρR := w_p.ρR) hk.1 hwp_ord
+        -- Lift `chordal k w_p` to the canonical coupling `P_c` via `Exist.Param12.exists_canonCond`!
+        obtain ⟨ν, hπ⟩ := Exist.Param12.exists_canonCond (ρL := w_p.ρL) (ρR := w_p.ρR) hk.1 hwp_ord
         let P_c := Exist.Param12.liftμ.{0} ν
-        let Ω_c := ULift.{0} (N4_6RestartGen.XCode w_p.left.length w_p.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
-        haveI : StandardBorelSpace Ω_c := N4_6RestartGen.standardBorel_lift _ _
+        let Ω_c := ULift.{0} (Sec2.Assembly.XCode w_p.left.length w_p.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
+        haveI : StandardBorelSpace Ω_c := N4_6.standardBorel_lift _ _
         haveI : IsProbabilityMeasure P_c := by unfold P_c Exist.Param12.liftμ; infer_instance
-        let W_c (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.Wl t p.1
-        let VL_c (i : Fin w_p.left.length) (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cvL p.1.down i t
-        let VR_c (j : Fin w_p.right.length) (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cvR p.1.down j t
-        let B_c' (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cb p.1.down t
-        let ζ_c (p : Ω_c) := N4_6RestartGen.cζ p.1.down
-        let Q_c := N4_6RestartGen.stageOfC w_p W_c VL_c VR_c ζ_c
-        have hC := N4_6RestartGen.isOptionalHullCoupling_canon hk.1 hπ
+        let W_c (t : ℝ≥0) (p : Ω_c) := Exist.Param12.Wl t p.1
+        let VL_c (i : Fin w_p.left.length) (t : ℝ≥0) (p : Ω_c) := Sec2.Assembly.cvL p.1.down i t
+        let VR_c (j : Fin w_p.right.length) (t : ℝ≥0) (p : Ω_c) := Sec2.Assembly.cvR p.1.down j t
+        let B_c' (t : ℝ≥0) (p : Ω_c) := Sec2.Assembly.cb p.1.down t
+        let ζ_c (p : Ω_c) := Sec2.Assembly.cζ p.1.down
+        let Q_c := N2_3KK.stageOfC w_p W_c VL_c VR_c ζ_c
+        have hC := N2_3KK.isOptionalHullCoupling_canon hk.1 hπ
         have hX := InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1
         -- For every `(q_p : {q : ℚ // 0 < q}, n : ℕ, r : {r : ℚ // 0 < r ∧ r < 1})`, show that `P_c`-a.s.,
         -- the restarted future `(Q_c ω).liftedFuture q_p` misses the `hstop_{q_p}`-measurable returning point `x_post(q_p, n, r, ω)`!
         have hper_qnr : ∀ (q_p : {q : ℚ // 0 < q}) (n : ℕ) (r : {r : ℚ // 0 < r ∧ r < 1}),
             let sq : ℝ≥0 := (q_p.1 : ℝ).toNNReal
-            have hstop : IsStoppingTime (N4_6RestartGen.drivingFiltration P_c hX) fun _ : Ω_c => (sq : WithTop ℝ≥0) :=
+            have hstop : IsStoppingTime (InteractingSLE.drivingFiltration P_c hX) fun _ : Ω_c => (sq : WithTop ℝ≥0) :=
               isStoppingTime_const _ _
             ∀ᵐ ω ∂P_c,
               ∀ (h : HField), h ∈ E_cor_m → A_c h = c → p_c.branch (B_c h) = (Q_c ω).path →
@@ -1757,14 +1680,6 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
                   ¬ (∃ t_v : ℝ≥0, sq < t_v ∧ p_c.chart (pt ((Q_c ω).η t_v)) = (B_c h).run v) := by
           intro q_p n r sq hstop
           obtain ⟨K_q, hKq_m, R_q, hRq⟩ := N4_6RestartActual.restart_identified_with_history hk.1 hwp_ord hC hX (fun _ => sq) hstop
-          -- `A_st h₀.track s_A` is FIXED on fiber `c` (`c.Simple ∧ generated` uniquely determines `A_st.track s_A`!).
-          -- Given `K_q ω` (measurable wrt `hstop.measurableSpace`), `Y_track(ω) := (Q_c ω).track sq` is `hstop`-measurable,
-          -- and `subTrackOfCap (value '' (p_c.chart '' (pt '' Y_track ω))) s_B` recovers `(B_st h).track s_B` deterministically
-          -- whenever `(B_st h).track s_B ⊆ value '' (p_c.chart '' (pt '' Y_track ω))`!
-          -- Therefore `B_hull(ω)`, `(u_L(ω), u_R(ω))`, `g_inv(ω, u) = (mapOut B_hull (value (c.run u)) - b_aff) / a_aff`,
-          -- `u_ret(ω) = sInf (insert 1 {u ∈ Ico r 1 | g_inv ω u ∈ K n})`, `x_ret(ω) = (value (InverseOn p_c.chart (closure half) (c.run (u_ret ω)))).re`,
-          -- and `x_post(ω) = s_p.opp.sign * rightImg (s_p.opp.sign * (Q_c ω).W) (s_p.opp.sign * x_ret ω) sq - (Q_c ω).W sq`
-          -- are ALL `hstop.measurableSpace`-measurable!
           obtain ⟨x_post, hx_post_m, hx_post_eq⟩ : ∃ x_post : Ω_c → ℝ,
               Measurable[hstop.measurableSpace] x_post ∧
               ∀ᵐ ω ∂P_c, ∀ (h : HField), h ∈ E_cor_m → A_c h = c → p_c.branch (B_c h) = (Q_c ω).path →
@@ -1778,12 +1693,11 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
             exists_measurable_postCut_returning_point hk hwp_ord hC hX hstop hsA hsB hga0 hW0 h00 hl0
               hc_simp hc_half hc_int hp_c hp_s hp0 hp1 hEcor_m hdet_tr (hKc n)
               (by exact_mod_cast r.2.1) (by exact_mod_cast r.2.2) (Real.toNNReal_pos.2 (by exact_mod_cast q_p.2))
-          -- Measurable test set `D := {(x, z) : ℝ × (Curve × HField) | x ≠ 0 → realPt x ∉ z.1.trace}`!
           have hD_m : MeasurableSet {p : ℝ × (Curve × HField) | p.1 ≠ 0 → realPt p.1 ∉ p.2.1.trace} := by
             have hmem_m : MeasurableSet {p : ℝ × (Curve × HField) | realPt p.1 ∈ p.2.1.trace} :=
               N27_4.measurableSet_realPt_mem_trace
             exact (measurableSet_eq_fun measurable_fst measurable_const).union hmem_m.compl
-          have htest := N4_6Receiving.ae_receiving_tests (ι := PUnit) (Y := ℝ)
+          have htest := N4_6ReceivingLaw.ae_receiving_tests (ι := PUnit) (Y := ℝ)
             (m := fun _ => hstop.measurableSpace) (fun _ => R_q) (fun _ => x_post)
             (fun _ => hx_post_m) (fun _ => {p | p.1 ≠ 0 → realPt p.1 ∉ p.2.1.trace}) (fun _ => hD_m)
           filter_upwards [htest, hRq, hx_post_eq, N4_6RestartGen.ae_good_stageOfC hk.1 hC] with ω hω hRω hxp hgood
@@ -1793,8 +1707,7 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
           obtain ⟨-, -, -, -, -, -, hRF, hRu, hRY⟩ := hRω hsq_pos hsq_lt
           have hleg_u : (R_q.u ω).legal := by
             rw [hRu]
-            exact ⟨N4_6RestartGen.reword_ordered_of_integrated hk.1 (N4_6RestartGen.generated_of_mem (N4_6RestartGen.stageOfC_mem_gen_of_good hgood))
-                hgood.2 (hlife ▸ ENNReal.coe_lt_top),
+            exact ⟨(N15_1M.ready_reword_of_path hgood.2 (hlife ▸ ENNReal.coe_lt_top)).1,
               fun s' r' hr' => reword_word_one_cum_gt_neg_two hm_gt s_p.opp (Q_c ω) sq s' r' hr'⟩
           have hfull : ∀ᵐ z ∂paired k (R_q.u ω), (x_post ω, z) ∈ {p : ℝ × (Curve × HField) | p.1 ≠ 0 → realPt p.1 ∉ p.2.1.trace} := by
             by_cases hx0 : x_post ω = 0
@@ -1803,7 +1716,7 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
                 rcases lt_or_gt_of_ne hx0 with hlt | hgt
                 · left; exact hlt
                 · right; exact hgt)
-              rw [← N4_1.paired_fst hk.1 hleg_u.1] at hpolar
+              rw [← N15_6.paired_fst hk.1 hleg_u.1] at hpolar
               exact (ae_of_ae_map measurable_fst.aemeasurable hpolar).mono fun z hz _ => hz
           have hmiss : x_post ω ≠ 0 → realPt (x_post ω) ∉ ((Q_c ω).liftedFuture sq).trace := by
             have := hω PUnit.unit hRF hleg_u.1 hfull
@@ -1811,7 +1724,6 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
           intro h hE hAc_h hbr_h hsub_tr u v hu hv heq_uv hpre_out hu_in hu_notB ⟨t_v, htv_gt, htv_eq⟩
           have ⟨hne, hmem⟩ := hxp h hE hAc_h hbr_h hsub_tr u hu hpre_out hu_in hu_notB t_v htv_gt (htv_eq.trans heq_uv.symm)
           exact hmiss hne hmem
-        -- Combine countably over `(q_p, n, r)` on `P_c`, push forward to `chordal k w_p = (κ c).map (p_c.branch ∘ Prod.fst)`!
         have hall_c : ∀ᵐ ω ∂P_c, ∀ (q_p : {q : ℚ // 0 < q}) (n : ℕ) (r : {r : ℚ // 0 < r ∧ r < 1}),
             let sq : ℝ≥0 := (q_p.1 : ℝ).toNNReal
             ∀ (h : HField), h ∈ E_cor_m → A_c h = c → p_c.branch (B_c h) = (Q_c ω).path →
@@ -1823,9 +1735,13 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
                 value (c.run u) ∉ Restart.fillH (Restart.prefixSet (A_st h).η s_A (B_st h).η s_B) →
                 ¬ (∃ t_v : ℝ≥0, sq < t_v ∧ p_c.chart (pt ((Q_c ω).η t_v)) = (B_c h).run v) :=
           ae_all_iff.2 fun q_p => ae_all_iff.2 fun n => ae_all_iff.2 fun r => hper_qnr q_p n r
-        -- Transfer from `P_c` (whose `(Q_c ω).path` has law `chordal k w_p`) to `κ c` via `hbr_law`!
-        have hlaw_Qc : P_c.map (fun ω => (Q_c ω).path) = chordal k w_p :=
-          N4_6RestartGen.map_path_stageOfC_eq_chordal hk.1 hwp_ord hπ
+        have hQc_m : Measurable Q_c := N4_6.measurable_stageOfC hC.1
+        have hQ_law : P_c.map Q_c = stageLaw k w_p := by
+          have hcoup_eq : P_c.map (fun ω => (Q_c ω, ω.2)) = coupled k w_p :=
+            N2_3.isCoupledLaw_unique hk.1 hwp_ord (N2_3KK.isCoupledLaw_of_coupling hk.1 hwp_ord hC)
+              (Classical.epsilon_spec (N2_3.exists_isCoupledLaw hk.1 hwp_ord))
+          rw [← N15_6.coupled_fst hk.1 hwp_ord, ← hcoup_eq, Measure.map_map measurable_fst (hQc_m.prodMk measurable_snd)]
+          rfl
         have hall_chord : ∀ᵐ y_p ∂chordal k w_p,
             ∃ a_p : Stage, a_p.generated ∧ Continuous a_p.W ∧ a_p.W 0 = 0 ∧ a_p.life = ⊤ ∧ a_p.path = y_p ∧
               ∀ (q_p : {q : ℚ // 0 < q}) (n : ℕ) (r : {r : ℚ // 0 < r ∧ r < 1}),
@@ -1838,17 +1754,20 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
                     value (c.run u) ∈ f₀ h '' (K n ∩ H) →
                     value (c.run u) ∉ Restart.fillH (Restart.prefixSet (A_st h).η s_A (B_st h).η s_B) →
                     ¬ (∃ t_v : ℝ≥0, sq < t_v ∧ p_c.chart (pt (a_p.η t_v)) = (B_c h).run v) := by
+          have hlaw_Qc : P_c.map (fun ω => (Q_c ω).path) = chordal k w_p := by
+            change P_c.map (Stage.path ∘ Q_c) = (stageLaw k w_p).map Stage.path
+            rw [← hQ_law, AEMeasurable.map_map_of_aemeasurable (PathMeasurable.aemeasurable_path hk.1 hwp_ord) hQc_m.aemeasurable]
           rw [← hlaw_Qc]
-          refine ae_map_of_ae (N11_2.measurable_path.comp (N4_6RestartGen.measurable_stageOfC hX)) ?_ |> fun _ => by
-            -- Use `AeFactor.ae_map_of_aemeasurable` (since `stageOfC` is a measurable function of `ω`!)
-            have hgood_p := (N4_6RestartGen.ae_stageOfC_gen hk.1 hwp_ord hC).and (N4_6RestartGen.ae_good_stageOfC hk.1 hC)
-            exact AeFactor.ae_map_of_aemeasurable (N11_2.measurable_path.comp (N4_6RestartGen.measurable_stageOfC hX)).aemeasurable
-              (by filter_upwards [hall_c, hgood_p] with ω hω ⟨hgen, hgd⟩
-                  exact ⟨Q_c ω, N4_6RestartGen.generated_of_mem hgen, hgen.1.1.1, hgen.1.2.1,
-                    N61_1.life_eq_top_of_legal hwp_leg hgd.2, rfl, fun q_p n r h hE hAc hbr => hω q_p n r h hE hAc hbr⟩)
+          have hgood_p := (N4_6LandingStop.ae_stageOfC_gen hk.1 hwp_ord hC).and (N4_6RestartGen.ae_good_stageOfC hk.1 hC)
+          have hpath_aem : AEMeasurable (fun ω : Ω_c => (Q_c ω).path) P_c :=
+            (PathMeasurable.aemeasurable_path hk.1 hwp_ord).comp_measurable (hQ_law ▸ hQc_m)
+          exact AeFactor.ae_map_of_aemeasurable hpath_aem
+            (by filter_upwards [hall_c, hgood_p] with ω hω ⟨hgen, hgd⟩
+                exact ⟨Q_c ω, N4_6Gen.generated_of_mem hgen, hgen.1.1.1, hgen.1.2.1,
+                  N61_1.life_eq_top_of_legal hwp_leg hgd.2, rfl, fun q_p n r h hE hAc hbr => hω q_p n r h hE hAc hbr⟩)
         rw [← hbr_law] at hall_chord
         intro _ _ _ _
-        filter_upwards [ae_of_ae_map (N27_4.aemeasurable_branch_fst hcRead hp_c) hall_chord] with x ⟨a_p, hga_p, hWa_p, h0a_p, hla_p, hpa_p, hno⟩
+        filter_upwards [ae_of_ae_map (aemeasurable_branch_fst hcRead hp_c hp_s) hall_chord] with x ⟨a_p, hga_p, hWa_p, h0a_p, hla_p, hpa_p, hno⟩
         intro h hE hAc_h hBc_h hgp n u v hu hv heq_uv hu_notB hret
         -- Find `r : ℚ` with `0 < r < u` avoiding `f₀ h '' (K n ∩ H)` on `Ioo r u` (from `hret.2`)!
         obtain ⟨l, hl, hl_sub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.1 hret.2
@@ -2050,9 +1969,10 @@ theorem ref_corridor_order {k δ_col : ℝ} {e : Side} {g : GatePair}
       s₂ ∈ Ioo (0 : ℝ) 1 → t₂ ∈ Ioo (0 : ℝ) 1 →
       S_x.path.run s₁ = S_y.path.run t₁ → S_x.path.run s₂ = S_y.path.run t₂ → (s₁ ≤ s₂ ↔ t₁ ≤ t₂) := by
     obtain ⟨p_x, hp_x, hpx_s, hpx0, hpx1⟩ := exists_single_pocket_of_interior hSx_simp hSx_half hSx_int e
-    have hfol := N5_3.pasted_pocket_follows hpaste_xy hp_x hpx_s
-    have hbr_simp : (p_x.branch S_y.path).Simple := N5_3.simple_branch hSy_simp hSy_half hp_x hfol
-    have hbr_half : halfChord (p_x.branch S_y.path) := N5_3.halfChord_branch hSy_simp hSy_half hp_x hfol
+    have hfol := hpaste_xy.2.2.2.1 p_x hp_x hpx_s
+    have hbg := N6_6Branch.branch_geometry hp_x hSy_simp hfol
+    have hbr_simp : (p_x.branch S_y.path).Simple := hbg.1
+    have hbr_half : halfChord (p_x.branch S_y.path) := ⟨hbg.2.1, hbg.2.2.1, hbg.2.2.2.1⟩
     have hbr_noInt : noRealInterval (p_x.branch S_y.path) e.opp :=
       noRealInterval_of_noCommonSubarc hSx_simp hSx_half hSy_simp hSy_half hp_x hpx_s hpx0 hpx1 hfol hnoSub_xy
     exact (contact_order_of_single_pocket hSx_simp hSx_half hSy_simp hSy_half hp_x hpx_s hpx0 hpx1 hfol hbr_simp hbr_half hbr_noInt).1
@@ -2077,7 +1997,13 @@ theorem ref_corridor_order {k δ_col : ℝ} {e : Side} {g : GatePair}
     rw [hheight_eq] at hps
     -- Conformal pullback of `onSide` and `signed` along `(f₀ h, L_f)` via `sector_diff_invariant`!
     have ⟨honSide, hsigned⟩ :=
-      pullback_onSide_and_signed_of_conformal hf₀_d hf₀_bij hLf_lift hτa_c hτa_m hτa_in hτb_c hτb_m hτb_in
+      pullback_onSide_and_signed_of_conformal hB_h.isOpen hf₀_d hf₀_bij hLf_lift
+        (continuousAt_boundaryPassage_pos hq1_ioo (by
+          -- `a.pos` is continuous on `Ioo 0 1` since `a.pos u = value ((Ψ (T_p h)).1.run u) ∈ H`!
+          have hfin : (Ψ (T_p h)).1.run q.1 ≠ pole := fun hp' => by
+            have := hq.1.2.2.2 ⟨hq.1.1, le_rfl⟩; simp [a, boundaryPassage, hp', H] at this
+          exact hfin))
+        hτa_c hτa_m hτa_in hτb_c hτb_m hτb_in rfl rfl
         hfa hfb hsec_a hsec_b hq hps.1 hps.2
     -- `noCommonNear`: follows from `hnoSub_xy` + injectivity of `f₀ h` on `H`!
     have hnoNear : a.noCommonNear b q.1 q.2 := by

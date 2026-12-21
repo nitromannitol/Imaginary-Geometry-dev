@@ -66,7 +66,7 @@ theorem aimed_exterior {e : PlaneRay} {s : ℝ} {z : ℂ} {x : ℝ}
     rw [hGe ⟨hw.le,hB⟩]
     change value (F (exchange (pt w)))=_
     rw [N17_2Raw.exchange_pt hn]
-    rfl
+    simp [localCoord]
   have hLow : (f (-w⁻¹)-z).im≤a-z.im := by
     rw [←heq,sub_im]
     linarith

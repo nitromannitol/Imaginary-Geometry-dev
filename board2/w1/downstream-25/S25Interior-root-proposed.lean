@@ -63,6 +63,7 @@ theorem n25_6 (k : ℝ) (hk : flowing k) :
         ∀ s F α, Aimed k z y.1 x s F α → terminalTest k d x α := by
   have hInt := IGBlueprint.Lib.N25_6.interior_complete hk.1
   exact ⟨hInt,IGBlueprint.Lib.N25_6.corridor_comparison k hk,
-    IGBlueprint.Lib.N25_6.terminal_complete hk hInt⟩
+    IGBlueprint.Lib.N25_6.terminal_complete hk hInt
+      (n23_1 (Seed.flow k 0 0) (IGBlueprint.Lib.N25_6.ordinary_seed_good hk) hk.2).2.1⟩
 
 end IGBlueprint

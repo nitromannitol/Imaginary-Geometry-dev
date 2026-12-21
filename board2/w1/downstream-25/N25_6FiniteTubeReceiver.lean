@@ -103,7 +103,7 @@ theorem finite_tube_receiver {e : PlaneRay} {s : ℝ} {z : ℂ} {x : ℝ}
     have hw' := ψ_half 1 (mem_image_of_mem pt hw.2)
     apply pt_injective
     apply injective_ψ 1
-    apply T.chord.1.1.2.2.2 hv' hw'
+    apply T.chord.1.1.2.2.1.injOn hv' hw'
     exact ((N4_5.pt_value' (fun h=>N17_2Comp.pole_not_mem_half
       (h ▸ (T.upper (mem_image_of_mem T.F hv')).1))).symm.trans (congrArg pt he)).trans
       (N4_5.pt_value' (fun h=>N17_2Comp.pole_not_mem_half

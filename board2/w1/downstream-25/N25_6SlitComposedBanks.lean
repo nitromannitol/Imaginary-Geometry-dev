@@ -80,7 +80,7 @@ theorem slit_composed_receiving_bank {F L : SphereMap} {G : ℂ→ℂ} {U a b M 
   obtain ⟨q,hq⟩:=hR hnear
   refine ⟨q,?_⟩
   change F (L (exchange (pt (u:ℂ))))=realPt q
-  rw [N17_2Raw.exchange_pt (Complex.ofReal_ne_zero.2 h0),hL _ (by simp [Hbar])]
+  rw [N6_3.exchange_pt (Complex.ofReal_ne_zero.2 h0),hL _ (by simp [Hbar])]
   have he : -(u:ℂ)⁻¹+(U:ℂ)=(y:ℂ):=by push_cast; rfl
   rw [he,hv]
   rw [←hq]

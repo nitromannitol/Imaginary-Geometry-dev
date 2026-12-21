@@ -51,13 +51,13 @@ theorem ψ_neg_pt {y : ℝ} {z : ℂ} (hz : denom y z≠0) :
   · subst z
     rw [ψ_zero,zero_div]
   change exchange (translate ((-y:ℝ):ℂ) (exchange (pt z)))=pt (z/denom y z)
-  rw [N17_2Raw.exchange_pt h0]
+  rw [N6_3.exchange_pt h0]
   change exchange (pt (-z⁻¹+((-y:ℝ):ℂ)))=pt (z/denom y z)
   have hE : -z⁻¹+((-y:ℝ):ℂ) = -denom y z / z := by
     simp only [Complex.ofReal_neg,denom]
     field_simp
     ring
-  rw [hE,N17_2Raw.exchange_pt (div_ne_zero (neg_ne_zero.mpr hz) h0)]
+  rw [hE,N6_3.exchange_pt (div_ne_zero (neg_ne_zero.mpr hz) h0)]
   congr 1
   field_simp
 

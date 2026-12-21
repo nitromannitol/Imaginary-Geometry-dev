@@ -22,6 +22,7 @@ theorem proper_exit_generated_source (p : Seed) (hp : p.good)
   letI := hΩ
   letI := hne
   letI := hProb
+  letI : IsProbabilityMeasure (ν.map Φ) := (Measure.isProbabilityMeasure_map_iff hΦ.aemeasurable).2 inferInstance
   have hgGen : ∀ᵐ ω∂ν,(g ω).generated :=
     ae_of_ae_map hg.aemeasurable
       (hAC.ae_le ((N24_5.planeLaw_rayLaw hp).2.1.mono fun _ he=>he.1))

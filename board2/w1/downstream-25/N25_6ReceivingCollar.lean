@@ -84,7 +84,7 @@ theorem receiving_reflection {F : SphereMap} {A : Region} {p : Sph} {x : ℝ}
     intro z hz w hw he
     apply OnePoint.coe_injective
     apply N7_1C.exchange_injective
-    apply hF.1.1.2.2.2 (hζ z hz) (hζ w hw)
+    apply hF.1.1.2.2.1.injOn (hζ z hz) (hζ w hw)
     exact ((N4_5.pt_value' (hfin z ⟨hz.1.le,hz.2⟩)).symm.trans (congrArg pt he)).trans
       (N4_5.pt_value' (hfin w ⟨hw.1.le,hw.2⟩))
   have hψreal : ∀ z∈ball (0:ℂ) R,z.im=0→(ψ z).im=0 := by

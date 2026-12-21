@@ -107,6 +107,44 @@ theorem wallTrial_of_slices {k : ℝ} {e : Side} {J : Set ℝ} {Y : Type} [Measu
   rw [wallTrial_iff]
   exact N5_4.positive_mono (fun _ h => hEsub h.2) (positive_of_given hG hA hE hApos hK)
 
+/-- **Corridor transfer with the chordal side under the coupled law.** As `positive_of_corridor`,
+with the chordal prefix sequence defined on the coupled space `Stage × HField` (law `coupled k w`).
+The chordal step identities of 4.6 (`N4_6.RestartInt`, from `ChordalStep.exists_restart_graph`) are
+statements about the coupled stage at stops of its path, so no stage-from-path reconstruction is
+needed. Only the field law enters the comparison (`N4_1.coupled_snd'`). -/
+theorem positive_of_corridor_coupled {k : ℝ} (hk : flowing k) {Ω : Type} [MeasurableSpace Ω]
+    {L : Measure Ω} {V : Window} {m : ℂ → ℝ} {R : Ω → Fld V} (hR : Measurable R)
+    (hlaw : L.map R = gffLaw V m) (hharm : Harmonic (points V) m) {C : Corridor} {w : Word}
+    (hfits : C.fits V) (hw : w.ordered) (hmatch : C.matched k w m)
+    (hcoord : Measurable (coordField (U := V) C.obs C.f C.a (chi k)))
+    {Φ₀ : Fld C.obs → Curve} {Φ : ℕ → Fld C.obs × Curve → Curve} (hΦ₀ : Measurable Φ₀)
+    (hΦ : ∀ n, Measurable (Φ n)) {X₁ : Ω → ℕ → Curve} {X₂ : Stage × HField → ℕ → Curve}
+    (h10 : ∀ᵐ x ∂L, X₁ x 0 = Φ₀ (coordField C.obs C.f C.a (chi k) (R x)))
+    (h1s : ∀ n, ∀ᵐ x ∂L, X₁ x (n + 1) = Φ n (coordField C.obs C.f C.a (chi k) (R x), X₁ x n))
+    (h20 : ∀ᵐ x ∂coupled k w, X₂ x 0 = Φ₀ (restrictField C.obs x.2))
+    (h2s : ∀ n, ∀ᵐ x ∂coupled k w, X₂ x (n + 1) = Φ n (restrictField C.obs x.2, X₂ x n))
+    {B : Set (ℕ → Curve)} (hB : MeasurableSet B) (hpos : 0 < coupled k w (X₂ ⁻¹' B)) :
+    Positive L (X₁ ⁻¹' B) := by
+  have hcomp := (IGBlueprint.n4_1 k hk.1).2 C V w m hfits hw hharm hmatch
+  have hres : Measurable (restrictField (U := hWin) C.obs) :=
+    N25_2.measurable_restrictField (obs_le_hWin hfits)
+  have hF₁ : Measurable fun x => coordField C.obs C.f C.a (chi k) (R x) := hcoord.comp hR
+  have hF₂ : Measurable fun x : Stage × HField => restrictField C.obs x.2 :=
+    hres.comp measurable_snd
+  have e1 : L.map (fun x => coordField C.obs C.f C.a (chi k) (R x)) =
+      (gffLaw V m).map (coordField C.obs C.f C.a (chi k)) := by
+    rw [← hlaw, Measure.map_map hcoord hR]
+    rfl
+  have e2 : (coupled k w).map (fun x : Stage × HField => restrictField C.obs x.2) =
+      (w.field k).map (restrictField C.obs) := by
+    rw [← N4_1.coupled_snd' hk.1 hw, Measure.map_map hres measurable_snd]
+    rfl
+  have hac : (coupled k w).map (fun x : Stage × HField => restrictField C.obs x.2) ≪
+      L.map (fun x => coordField C.obs C.f C.a (chi k) (R x)) := by
+    rw [e1, e2]
+    exact hcomp.2
+  exact positive_of_chain hΦ₀ hΦ hF₁.aemeasurable hF₂.aemeasurable h10 h1s h20 h2s hac hB hpos
+
 /-- **Positivity test of 27.1 from the conditional corridor route** (layers 1 and 2 combined).
 Per slice `y ∈ A`, the conditional law `K y` has the slit window `V y`, mean `m y`, field map `R y`
 and corridor data. The prefix sequence `X` is measurable, and the path event `B` is the same for all

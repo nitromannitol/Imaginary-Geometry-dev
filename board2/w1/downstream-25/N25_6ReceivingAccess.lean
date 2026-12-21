@@ -31,14 +31,14 @@ theorem receiving_inverse_limit {F : SphereMap} {A : Region} {p : Sph} {x : ℝ}
   have hfi : InjOn f H := by
     intro u hu v hv he
     apply pt_injective
-    apply hF.1.1.2.2.2 (N1_1.pt_mem_half_iff.2 hu) (N1_1.pt_mem_half_iff.2 hv)
+    apply hF.1.1.2.2.1.injOn (N1_1.pt_mem_half_iff.2 hu) (N1_1.pt_mem_half_iff.2 hv)
     exact ((N4_5.pt_value' (hFfin u hu)).symm.trans (congrArg pt he)).trans (N4_5.pt_value' (hFfin v hv))
   have hGexpr (w:ℂ) (hw:w∈ball (0:ℂ) R∩H) : G w=f (-w⁻¹) := by
     have hn : w≠0:=fun he=>by have hh:=hw.2;rw [he] at hh;simpa [H] using hh
     rw [hGe ⟨hw.2.le,hw.1⟩]
     change value (F (exchange (pt w)))=_
     rw [N17_2Raw.exchange_pt hn]
-    rfl
+    simp [localCoord]
   have hinvH (w:ℂ) (hw:w∈H) : -w⁻¹∈H := by
     change 0<(-w⁻¹).im
     rw [neg_im,inv_im,neg_div,neg_neg]

@@ -14,20 +14,20 @@ theorem trace_union_slit {e : PlaneRay} {s t : ℝ} (hst : s≤t)
     {F : ℂ→ℂ} {A : Set ℂ}
     (hArc : e.η '' Ioc s t=F '' A) :
     e.trace t=e.trace s∪F '' A := by
+  have hSplit : Iic t=Iic s∪Ioc s t := by
+    ext u
+    simp only [mem_Iic,mem_union,mem_Ioc]
+    constructor
+    · intro h
+      by_cases h' : u≤s
+      · exact Or.inl h'
+      · exact Or.inr ⟨lt_of_not_ge h',h⟩
+    · rintro (h|h)
+      · exact h.trans hst
+      · exact h.2
   rw [←hArc]
   unfold PlaneRay.trace
-  rw [insert_union,←image_union]
-  congr 2
-  ext u
-  simp only [mem_Iic,mem_union,mem_Ioc]
-  constructor
-  · intro h
-    by_cases h' : u≤s
-    · exact Or.inl h'
-    · exact Or.inr ⟨lt_of_not_ge h',h⟩
-  · rintro (h|h)
-    · exact h.trans hst
-    · exact h.2
+  rw [hSplit,image_union,insert_union]
 
 /-- The surviving slit chart belongs to the true later exterior.
 It is a connected set avoiding the enlarged trace, with an approach

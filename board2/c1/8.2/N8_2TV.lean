@@ -182,6 +182,17 @@ theorem farStage_tv_on {k : ℝ} (hfar : N8_2Up.FarStage k) {w : Word} {c : ℝ}
         measure_union_le _ _
     _ = J n {p | ¬ N8_2Up.AgreeWithin w R p.1 p.2} + stageLaw k w Gᶜ := by rw [hfst]
 
+/-- **Finite threshold of the original left launches (open input, traced).** IG (proof of
+`lem:inwardshieldlimit`): "each original upward launch has final totals `-2-w, t`, so Lemma
+outercluster forces finite threshold, since swallowing the last left mark itself kills". The frozen
+`n2_6` and its consequence `N5_2.ae_finite_life_of_right_total` concern the outermost *right* mark.
+The left pass needs the mirror statement below. It follows from them by the reflection symmetry of
+stage laws (`z ↦ -z̄`, exchanging the sides), which is not in Lib. This is the exact left mirror of
+`N5_2.ae_finite_life_of_right_total`. -/
+def LeftFiniteLife (q : ℝ) : Prop :=
+  ∀ w : Word, w.ready → ∀ i : Fin w.left.length, w.xL i < 0 → (∀ j : Fin w.left.length, j ≤ i) →
+    w.total .left ≤ -2 → -2 < w.total .right → ∀ᵐ a ∂stageLaw q w, a.life < ⊤
+
 /-- **Total variation gives `Near`** at every positive radius. -/
 theorem near_of_tvLe {X : Type} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] {ρ : ℝ}
     (hρ : 0 < ρ) {μ ν : Measure X} {δ : ℝ≥0∞} (h : TVLe μ ν δ) : N8_2Prox.Near ρ δ μ ν :=
