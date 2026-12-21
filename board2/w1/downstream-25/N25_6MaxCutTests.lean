@@ -1,5 +1,7 @@
 import IGBlueprint.Lib.N25_6MaxCutRead
-import IGBlueprint.Lib.N25_6InteriorAssembly
+import IGBlueprint.InteriorTests
+import IGBlueprint.Lib.N22_1Posterior
+import IGBlueprint.Lib.N1_1Cond
 
 set_option autoImplicit false
 noncomputable section

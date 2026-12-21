@@ -120,49 +120,50 @@ theorem turn_const {K : Set ℂ} (hK : IsPreconnected K) {d : ℂ → ℝ} (hd :
   rw [hn]; exact N4_5.mem_TT n
 
 /-- **(G2-id): the window term minus the chart term is the singular total-field term plus a
-constant.** `θ` lifts `arg F`, `φ` lifts `arg F′ = arg (chart′ ∘ o.f · o.f′)`. -/
+constant.** `θ` lifts `arg F`, `φ` lifts `arg F′ = arg (chart′ ∘ o.f · o.f′)`, on a preconnected
+set `S` where `o.f` lands in the punctured disc. Typically `S` is the open outer cap: on its real
+boundary `o.f` is unimodular, outside `puncDisc`. -/
 theorem exists_window_chart_const (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed)
-    (o : Opening) (N : Nest) (hK : IsPreconnected (closure (points N.outer.inside)))
+    (o : Opening) (N : Nest) {S : Set ℂ} (hK : IsPreconnected S)
     (hstr : o.a.strength p.q = p.a)
-    (hfc : ContinuousOn o.f (closure (points N.outer.inside)))
-    (hfK : MapsTo o.f (closure (points N.outer.inside)) (N21_3.puncDisc : Set ℂ))
-    (h₁ : ContinuousOn (Opening.sameBranch N o.f o.a.w) (closure (points N.outer.inside)))
-    (h₁a : ∀ z ∈ closure (points N.outer.inside),
+    (hfc : ContinuousOn o.f S)
+    (hfK : MapsTo o.f (S) (N21_3.puncDisc : Set ℂ))
+    (h₁ : ContinuousOn (Opening.sameBranch N o.f o.a.w) S)
+    (h₁a : ∀ z ∈ S,
       ArgOf (Opening.sameBranch N o.f o.a.w z) (o.f z))
     (h₂ : ContinuousOn (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2))
-      (closure (points N.outer.inside)))
-    (h₂a : ∀ z ∈ closure (points N.outer.inside),
+      S)
+    (h₂a : ∀ z ∈ S,
       ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) z) (deriv o.f z))
-    {θ φ : ℂ → ℝ} (hθ : ContinuousOn θ (closure (points N.outer.inside)))
-    (hθa : ∀ z ∈ closure (points N.outer.inside), ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z)))
-    (hφ : ContinuousOn φ (closure (points N.outer.inside)))
-    (hφa : ∀ z ∈ closure (points N.outer.inside),
+    {θ φ : ℂ → ℝ} (hθ : ContinuousOn θ S)
+    (hθa : ∀ z ∈ S, ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z)))
+    (hφ : ContinuousOn φ S)
+    (hφa : ∀ z ∈ S,
       ArgOf (φ z) (deriv (N21_3.chart (e.inv s)) (o.f z) * deriv o.f z)) :
-    ∃ c : ℝ, ∀ z ∈ closure (points N.outer.inside),
+    ∃ c : ℝ, ∀ z ∈ S,
       o.windowTerm N p.q p.b z - e.chartTerm p s (N21_3.chart (e.inv s) (o.f z)) =
         -p.A * θ z - p.b * Real.log ‖N21_3.chart (e.inv s) (o.f z)‖ - p.σ * φ z + c := by
-  set K := closure (points N.outer.inside) with hKdef
   set Q := e.extLog s (fun x => x * e.jCoord s x / Real.exp s) with hQdef
   set L := e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s) with hLdef
   set α₁ := Opening.sameBranch N o.f o.a.w
   set α₂ := Opening.sameBranch N (deriv o.f) (o.a.w + π / 2)
-  rcases K.eq_empty_or_nonempty with hE | ⟨z₀, hz₀⟩
+  rcases S.eq_empty_or_nonempty with hE | ⟨z₀, hz₀⟩
   · exact ⟨0, fun z hz => by rw [hE] at hz; exact absurd hz (notMem_empty z)⟩
   have hch := (N21_3.isConformalBijection_chart hf).1.continuousOn
-  have hFc : ContinuousOn (fun z => N21_3.chart (e.inv s) (o.f z)) K := hch.comp hfc hfK
-  have hFx : MapsTo (fun z => N21_3.chart (e.inv s) (o.f z)) K (e.exterior s) :=
+  have hFc : ContinuousOn (fun z => N21_3.chart (e.inv s) (o.f z)) S := hch.comp hfc hfK
+  have hFx : MapsTo (fun z => N21_3.chart (e.inv s) (o.f z)) S (e.exterior s) :=
     fun z hz => chart_mem_exterior hf (hfK hz)
-  have hQc : ContinuousOn (fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im) K :=
+  have hQc : ContinuousOn (fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im) S :=
     Complex.continuous_im.comp_continuousOn ((N21_3.extLog_Q_spec hf).1.continuousOn.comp hFc hFx)
-  have hLc : ContinuousOn (fun z => (L (N21_3.chart (e.inv s) (o.f z))).im) K :=
+  have hLc : ContinuousOn (fun z => (L (N21_3.chart (e.inv s) (o.f z))).im) S :=
     Complex.continuous_im.comp_continuousOn ((N21_3.extLog_L_spec hf).1.continuousOn.comp hFc hFx)
   -- the two integer-turn differences
   set d₁ : ℂ → ℝ := fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im - (θ z + α₁ z) with hd₁
   set d₂ : ℂ → ℝ := fun z =>
     (L (N21_3.chart (e.inv s) (o.f z))).im - (π + (θ z + θ z) + -(φ z - α₂ z)) with hd₂
-  have hd₁T : ∀ z ∈ K, ∃ n : ℤ, d₁ z = n * fullTurn := fun z hz =>
+  have hd₁T : ∀ z ∈ S, ∃ n : ℤ, d₁ z = n * fullTurn := fun z hz =>
     ArcTurn.argOf_sub (chartTerm_phase hf (hfK hz)).1 (N29_1.argOf_product (hθa z hz) (h₁a z hz))
-  have hd₂T : ∀ z ∈ K, ∃ n : ℤ, d₂ z = n * fullTurn := by
+  have hd₂T : ∀ z ∈ S, ∃ n : ℤ, d₂ z = n * fullTurn := by
     intro z hz
     have hne : deriv o.f z ≠ 0 := (h₂a z hz).1
     have hc : ArgOf (φ z - α₂ z) (deriv (N21_3.chart (e.inv s)) (o.f z)) := by
@@ -175,8 +176,8 @@ theorem exists_window_chart_const (hf : reciprocalDisk (e.trace s) s (e.inv s)) 
       rwa [e2] at this
     exact ArcTurn.argOf_sub (chartTerm_phase hf (hfK hz)).2.2
       (N29_1.argOf_product hsq (argOf_inv_ci hc))
-  have hd₁c : ContinuousOn d₁ K := hQc.sub (hθ.add h₁)
-  have hd₂c : ContinuousOn d₂ K :=
+  have hd₁c : ContinuousOn d₁ S := hQc.sub (hθ.add h₁)
+  have hd₂c : ContinuousOn d₂ S :=
     hLc.sub ((continuousOn_const.add (hθ.add hθ)).add (hφ.sub h₂).neg)
   refine ⟨2 * π * p.σ - p.a * d₁ z₀ + p.σ * d₂ z₀, fun z hz => ?_⟩
   have e₁ := turn_const hK hd₁c hd₁T hz hz₀
@@ -202,9 +203,9 @@ theorem exists_window_chart_const (hf : reciprocalDisk (e.trace s) s (e.inv s)) 
 part is the pullback of `x.2` through `F` with additive term `−A·θ − b·log‖F‖ − σ·φ + c`. -/
 theorem fromExit_read_eq {U : Window} (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed)
     (o : Opening) (N : Nest) (x : ExitPair U) (hx : x.1 = e)
-    (hMK : points N.middle.inside ⊆ closure (points N.outer.inside))
+    {S : Set ℂ} (hMK : points N.middle.inside ⊆ S)
     {θ φ : ℂ → ℝ} {c : ℝ}
-    (hc : ∀ z ∈ closure (points N.outer.inside),
+    (hc : ∀ z ∈ S,
       o.windowTerm N p.q p.b z - e.chartTerm p s (N21_3.chart (e.inv s) (o.f z)) =
         -p.A * θ z - p.b * Real.log ‖N21_3.chart (e.inv s) (o.f z)‖ - p.σ * φ z + c) :
     (o.fromExit N p s x).2 = pullAdd N.middle.inside (fun z => N21_3.chart (e.inv s) (o.f z))

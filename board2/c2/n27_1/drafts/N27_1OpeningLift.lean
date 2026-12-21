@@ -1,0 +1,259 @@
+import IGBlueprint.InteriorTests
+import IGBlueprint.Lib.N29_1Secants
+import IGBlueprint.Lib.N4_5X
+
+/-! Node 27.1 (board draft, igc-c2): the opening's argument lifts on small nests.
+
+A `DiskWindow.Opening` is the Möbius map `o.f w = P·(w − z)/(w − z̄)` with `P = cis a.w · z̄/z` and
+`Im z > 8R`. On the closed ball of radius `3R`, `w/z` and `w/z̄` have modulus `< 3/8`, so
+`o.f w / cis a.w = (1 − w/z)/(1 − w/z̄)` and `o.f′ w / o.f′ 0 = 1/(1 − w/z̄)²` have positive real
+part. That gives explicit continuous lifts based at `0`, the `sameBranch` specifications that
+`InteriorTests` reads (`sameBranch_f_spec`, `sameBranch_df_spec`) on every nest whose closed
+outer cap lies in that ball. The cap-chain admissible family is restricted to such nests; the
+restriction costs nothing, since steps are local at the tip.
+
+`o.f` maps the open upper half-plane minus `z` into the punctured unit disc (`f_mem_puncDisc`). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology Metric
+open scoped Real ComplexConjugate
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem argOf_cis' (u : ℝ) : ArgOf u (cis u) := by
+  refine ⟨Complex.exp_ne_zero _, ?_⟩
+  have h : ‖cis u‖ = 1 := Complex.norm_exp_ofReal_mul_I u
+  rw [h, Complex.ofReal_one, one_mul]
+
+theorem argOf_arg' {z : ℂ} (hz : z ≠ 0) : ArgOf (Complex.arg z) z :=
+  ⟨hz, by unfold cis; exact (Complex.norm_mul_exp_arg_mul_I z).symm⟩
+
+/-- Two small perturbations of `1`: their ratio has positive real part. -/
+theorem re_ratio_pos {a b : ℂ} (ha : ‖a‖ < 3 / 8) (hb : ‖b‖ < 3 / 8) :
+    0 < ((1 - a) / (1 - b)).re := by
+  have hb1 : 1 - b ≠ 0 := by
+    intro h
+    have hb' : b = 1 := by linear_combination -h
+    rw [hb', norm_one] at hb; norm_num at hb
+  have hn : 0 < Complex.normSq (1 - b) := Complex.normSq_pos.2 hb1
+  have h1 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_re_le_norm a) ha)
+  have h2 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_im_le_norm a) ha)
+  have h3 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_re_le_norm b) hb)
+  have h4 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_im_le_norm b) hb)
+  rw [Complex.div_re, ← add_div]
+  apply div_pos _ hn
+  simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im]
+  nlinarith [mul_pos (by linarith : (0:ℝ) < 3/8 - a.im) (by linarith : (0:ℝ) < 3/8 - b.im),
+    mul_pos (by linarith : (0:ℝ) < 3/8 + a.im) (by linarith : (0:ℝ) < 3/8 + b.im),
+    mul_pos (by linarith : (0:ℝ) < 1 - a.re - 5/8) (by linarith : (0:ℝ) < 1 - b.re - 5/8)]
+
+/-- A small perturbation of `1`: the reciprocal of its square has positive real part. -/
+theorem re_inv_sq_pos {b : ℂ} (hb : ‖b‖ < 3 / 8) : 0 < (1 / (1 - b) ^ 2).re := by
+  have hb1 : 1 - b ≠ 0 := by
+    intro h
+    have hb' : b = 1 := by linear_combination -h
+    rw [hb', norm_one] at hb; norm_num at hb
+  have hn : 0 < Complex.normSq ((1 - b) ^ 2) := Complex.normSq_pos.2 (pow_ne_zero 2 hb1)
+  have h3 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_re_le_norm b) hb)
+  have h4 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_im_le_norm b) hb)
+  rw [one_div, Complex.inv_re]
+  apply div_pos _ hn
+  simp only [pow_two, Complex.mul_re, Complex.sub_re, Complex.one_re, Complex.sub_im,
+    Complex.one_im]
+  nlinarith [mul_pos (by linarith : (0:ℝ) < 3/8 - b.im) (by linarith : (0:ℝ) < 3/8 + b.im),
+    mul_pos (by linarith : (0:ℝ) < 1 - b.re - 5/8) (by linarith : (0:ℝ) < 1 - b.re - 5/8)]
+
+namespace OpeningLift
+
+variable (o : Opening)
+
+theorem z_ne_zero (hz : 0 < o.z.im) : o.z ≠ 0 := by
+  intro h; rw [h, Complex.zero_im] at hz; exact lt_irrefl 0 hz
+
+theorem star_z_ne_zero (hz : 0 < o.z.im) : star o.z ≠ 0 := by
+  rw [Ne, star_eq_zero]; exact z_ne_zero o hz
+
+theorem norm_div_lt (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {w : ℂ} (hw : ‖w‖ ≤ 3 * o.R) :
+    ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := by
+  have hzn : 8 * o.R < ‖o.z‖ := lt_of_lt_of_le hz ((le_abs_self _).trans (Complex.abs_im_le_norm _))
+  have hpos : 0 < ‖o.z‖ := by linarith
+  have key : ‖w‖ / ‖o.z‖ < 3 / 8 := by rw [div_lt_iff₀ hpos]; nlinarith
+  exact ⟨by rw [norm_div]; exact key, by rw [norm_div, norm_star]; exact key⟩
+
+theorem ne_star_of_small {w : ℂ} (hz : 0 < o.z.im) (hb : ‖w / star o.z‖ < 3 / 8) :
+    w ≠ star o.z := by
+  intro h
+  rw [h, div_self (star_z_ne_zero o hz), norm_one] at hb; norm_num at hb
+
+/-- The opening as `cis a.w` times a ratio of perturbations of `1`. -/
+theorem f_eq_ratio (hz : 0 < o.z.im) {w : ℂ} (hw : w ≠ star o.z) :
+    o.f w = cis o.a.w * ((1 - w / o.z) / (1 - w / star o.z)) := by
+  have h1 := z_ne_zero o hz
+  have h2 := star_z_ne_zero o hz
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hw
+  have h5 : star o.z - w ≠ 0 := sub_ne_zero.2 (Ne.symm hw)
+  simp only [Opening.f, Opening.poleImage]
+  field_simp
+  ring
+
+theorem hasDerivAt_f {w : ℂ} (hw : w ≠ star o.z) :
+    HasDerivAt o.f (o.poleImage * (o.z - star o.z) / (w - star o.z) ^ 2) w := by
+  have h := (((hasDerivAt_id' w).sub_const o.z).const_mul o.poleImage).div
+    ((hasDerivAt_id' w).sub_const (star o.z)) (sub_ne_zero.2 hw)
+  have hfun : o.f = fun x => o.poleImage * (x - o.z) / (x - star o.z) := rfl
+  rw [hfun]
+  convert h using 1
+  ring
+
+theorem deriv_f_eq (hz : 0 < o.z.im) {w : ℂ} (hw : w ≠ star o.z) :
+    deriv o.f w = deriv o.f 0 * (1 / (1 - w / star o.z) ^ 2) := by
+  have h0 : (0 : ℂ) ≠ star o.z := Ne.symm (star_z_ne_zero o hz)
+  have h2 := star_z_ne_zero o hz
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hw
+  have h5 : star o.z - w ≠ 0 := sub_ne_zero.2 (Ne.symm hw)
+  rw [(hasDerivAt_f o hw).deriv, (hasDerivAt_f o h0).deriv]
+  field_simp
+  ring
+
+/-- `o.f′(0)` has argument `a.w + π/2`. -/
+theorem argOf_deriv_f_zero (hz : 0 < o.z.im) :
+    ArgOf (o.a.w + π / 2) (deriv o.f 0) := by
+  have h0 : (0 : ℂ) ≠ star o.z := Ne.symm (star_z_ne_zero o hz)
+  have h1 := z_ne_zero o hz
+  have h2 := star_z_ne_zero o hz
+  have hns : 0 < Complex.normSq o.z := Complex.normSq_pos.2 h1
+  have hc : 0 < 2 * o.z.im / Complex.normSq o.z := div_pos (by linarith) hns
+  have hI : cis (π / 2) = Complex.I := by
+    unfold cis; push_cast; exact Complex.exp_pi_div_two_mul_I
+  have hval : deriv o.f 0 =
+      cis o.a.w * (cis (π / 2) * ((2 * o.z.im / Complex.normSq o.z : ℝ) : ℂ)) := by
+    rw [(hasDerivAt_f o h0).deriv, hI]
+    simp only [Opening.poleImage]
+    have hsub : o.z - star o.z = (2 * o.z.im : ℝ) * Complex.I := by
+      apply Complex.ext <;> simp [Complex.star_def] <;> ring
+    have hmul : o.z * star o.z = (Complex.normSq o.z : ℂ) := by
+      rw [Complex.star_def]; exact Complex.mul_conj o.z
+    have hns' : (Complex.normSq o.z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hns.ne'
+    rw [hsub]
+    push_cast
+    field_simp
+    rw [← hmul]
+    ring
+  rw [hval]
+  have := N29_1.argOf_product (argOf_cis' o.a.w)
+    (N29_1.argOf_product (argOf_cis' (π / 2)) (N4_5X.argOf_pos hc))
+  rwa [add_zero] at this
+
+/-- **The lift of `arg o.f` on a small set.** -/
+theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
+    (hK : K ⊆ closedBall 0 (3 * o.R)) :
+    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w ∧ ∀ w ∈ K, ArgOf (l w) (o.f w) := by
+  have hz0 : 0 < o.z.im := by linarith
+  have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
+    norm_div_lt o hR hz (by simpa using hK hw)
+  refine ⟨fun w => o.a.w + Complex.arg ((1 - w / o.z) / (1 - w / star o.z)), ?_, ?_, ?_⟩
+  · intro w hw
+    obtain ⟨ha, hb⟩ := hsmall w hw
+    have hden : 1 - w / star o.z ≠ 0 := by
+      intro h
+      have : w / star o.z = 1 := by linear_combination -h
+      rw [this, norm_one] at hb; norm_num at hb
+    have hslit : (1 - w / o.z) / (1 - w / star o.z) ∈ Complex.slitPlane :=
+      Complex.mem_slitPlane_iff.2 (Or.inl (re_ratio_pos ha hb))
+    have hc : ContinuousAt (fun w : ℂ => (1 - w / o.z) / (1 - w / star o.z)) w :=
+      (continuousAt_const.sub (continuousAt_id.div_const _)).div
+        (continuousAt_const.sub (continuousAt_id.div_const _)) hden
+    exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
+  · simp
+  · intro w hw
+    obtain ⟨ha, hb⟩ := hsmall w hw
+    have hne : (1 - w / o.z) / (1 - w / star o.z) ≠ 0 := by
+      intro h; have := re_ratio_pos ha hb; rw [h, Complex.zero_re] at this
+      exact lt_irrefl 0 this
+    rw [f_eq_ratio o hz0 (ne_star_of_small o hz0 hb)]
+    exact N29_1.argOf_product (argOf_cis' _) (argOf_arg' hne)
+
+/-- **The lift of `arg o.f′` on a small set.** -/
+theorem exists_lift_df (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
+    (hK : K ⊆ closedBall 0 (3 * o.R)) :
+    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w + π / 2 ∧
+      ∀ w ∈ K, ArgOf (l w) (deriv o.f w) := by
+  have hz0 : 0 < o.z.im := by linarith
+  have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
+    norm_div_lt o hR hz (by simpa using hK hw)
+  refine ⟨fun w => o.a.w + π / 2 + Complex.arg (1 / (1 - w / star o.z) ^ 2), ?_, ?_, ?_⟩
+  · intro w hw
+    obtain ⟨-, hb⟩ := hsmall w hw
+    have hden : (1 - w / star o.z) ^ 2 ≠ 0 := by
+      refine pow_ne_zero 2 fun h => ?_
+      have : w / star o.z = 1 := by linear_combination -h
+      rw [this, norm_one] at hb; norm_num at hb
+    have hslit : 1 / (1 - w / star o.z) ^ 2 ∈ Complex.slitPlane :=
+      Complex.mem_slitPlane_iff.2 (Or.inl (re_inv_sq_pos hb))
+    have hc : ContinuousAt (fun w : ℂ => 1 / (1 - w / star o.z) ^ 2) w :=
+      continuousAt_const.div ((continuousAt_const.sub (continuousAt_id.div_const _)).pow 2) hden
+    exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
+  · simp
+  · intro w hw
+    obtain ⟨-, hb⟩ := hsmall w hw
+    have hne : 1 / (1 - w / star o.z) ^ 2 ≠ 0 := by
+      intro h; have := re_inv_sq_pos hb; rw [h, Complex.zero_re] at this
+      exact lt_irrefl 0 this
+    rw [deriv_f_eq o hz0 (ne_star_of_small o hz0 hb)]
+    exact N29_1.argOf_product (argOf_deriv_f_zero o hz0) (argOf_arg' hne)
+
+/-- **`sameBranch` of the opening is a continuous lift, on a small nest.** -/
+theorem sameBranch_f_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
+    (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ContinuousOn (Opening.sameBranch N o.f o.a.w) (closure (points N.outer.inside)) ∧
+      Opening.sameBranch N o.f o.a.w 0 = o.a.w ∧
+      ∀ w ∈ closure (points N.outer.inside), ArgOf (Opening.sameBranch N o.f o.a.w w) (o.f w) :=
+  Classical.epsilon_spec (exists_lift_f o hR hz hK)
+
+/-- **`sameBranch` of the opening's derivative is a continuous lift, on a small nest.** -/
+theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
+    (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ContinuousOn (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2))
+        (closure (points N.outer.inside)) ∧
+      Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) 0 = o.a.w + π / 2 ∧
+      ∀ w ∈ closure (points N.outer.inside),
+        ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w) (deriv o.f w) :=
+  Classical.epsilon_spec (exists_lift_df o hR hz hK)
+
+/-- **The opening maps the upper half-plane minus `z` into the punctured disc.** -/
+theorem f_mem_puncDisc (hz : 0 < o.z.im) {w : ℂ} (hw : 0 < w.im) (hwz : w ≠ o.z) :
+    o.f w ∈ ball (0 : ℂ) 1 \ {0} := by
+  have h1 := z_ne_zero o hz
+  have h2 := star_z_ne_zero o hz
+  have hws : w ≠ star o.z := by
+    intro h; have := congrArg Complex.im h
+    rw [Complex.star_def, Complex.conj_im] at this; linarith
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hws
+  have h4 : w - o.z ≠ 0 := sub_ne_zero.2 hwz
+  have hP : ‖o.poleImage‖ = 1 := by
+    simp only [Opening.poleImage]
+    rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, norm_star, one_mul,
+      div_self (norm_ne_zero_iff.2 h1)]
+  have hlt : ‖w - o.z‖ < ‖w - star o.z‖ := by
+    have hsq : ‖w - o.z‖ ^ 2 < ‖w - star o.z‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+      simp only [Complex.sub_re, Complex.sub_im, Complex.star_def, Complex.conj_re,
+        Complex.conj_im]
+      nlinarith [mul_pos hw hz]
+    exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hsq
+  refine ⟨?_, ?_⟩
+  · rw [mem_ball_zero_iff]
+    show ‖o.poleImage * (w - o.z) / (w - star o.z)‖ < 1
+    rw [norm_div, norm_mul, hP, one_mul, div_lt_one (norm_pos_iff.2 h3)]
+    exact hlt
+  · show o.poleImage * (w - o.z) / (w - star o.z) ∉ ({0} : Set ℂ)
+    rw [mem_singleton_iff]
+    exact div_ne_zero (mul_ne_zero (fun h => by rw [h, norm_zero] at hP; norm_num at hP) h4) h3
+
+end OpeningLift
+
+end IGBlueprint.Lib.N27_1

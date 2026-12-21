@@ -2,6 +2,7 @@ import IGBlueprint.InteriorTests
 import IGBlueprint.RayFamilies
 import IGBlueprint.Boundary
 import IGBlueprint.Lib.N25_6RootAssembly
+import IGBlueprint.Lib.N25_6InteriorComplete
 
 set_option autoImplicit false
 noncomputable section

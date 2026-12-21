@@ -1,5 +1,6 @@
 """Read-only proposed 25.6 closure check. Run from the worker Lean root."""
 from pathlib import Path
+import sys
 
 board = Path(__file__).resolve().parent
 team_board = board.parent.parent
@@ -51,10 +52,13 @@ def visit(module):
     active.remove(module)
 
 visit('IGBlueprint.Lib.N25_6RootAssembly')
+terminal_only = '--terminal-only' in sys.argv
+if not terminal_only:
+    visit('IGBlueprint.Lib.N25_6InteriorComplete')
 report = (f'closure {len(seen)}\nmissing {missing}\ncycles {cycles}\n'
           f'S25Interior? {"IGBlueprint.S25Interior" in seen}\n'
           'External board-only draft source locations (pending owner verification):\n')
 report += '\n'.join(f'{module}\t{path}' for module, path in borrowed.items())
-(board / 'ROOT-STATIC-OVERLAY.txt').write_text(report + '\n')
-(board / 'ROOT-CLOSURE.txt').write_text('\n'.join(order) + '\n')
+(board / ('TERMINAL-STATIC-OVERLAY.txt' if terminal_only else 'ROOT-STATIC-OVERLAY.txt')).write_text(report + '\n')
+(board / ('TERMINAL-CLOSURE.txt' if terminal_only else 'ROOT-CLOSURE.txt')).write_text('\n'.join(order) + '\n')
 print(report)

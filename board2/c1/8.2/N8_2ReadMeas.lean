@@ -36,8 +36,7 @@ theorem measurable_map_section {R Y Z : Type*} [MeasurableSpace R] [MeasurableSp
   have e : (fun r => ((κ r).map fun y => g (r, y)) S) =
       fun r => K r (Prod.mk r ⁻¹' (g ⁻¹' S)) := by
     funext r
-    rw [Measure.map_apply (f := fun y => g (r, y)) (hg.comp measurable_prodMk_left) hS]
-    rfl
+    rw [Measure.map_apply (f := fun y => g (r, y)) (hg.comp measurable_prodMk_left) hS] <;> rfl
   rw [e]
   exact ProbabilityTheory.Kernel.measurable_kernel_prodMk_left (hg hS)
 

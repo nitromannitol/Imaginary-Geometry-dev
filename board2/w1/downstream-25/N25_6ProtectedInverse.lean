@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N4_1ReflectionOrientation
-import IGBlueprint.Lib.N24_1ProjApprox
+import IGBlueprint.Lib.N4_6ReflectedInverse
 
 set_option autoImplicit false
 noncomputable section
@@ -19,63 +19,27 @@ theorem protected_inverse {E : Set ℂ} (hE : IsHPHull E) {k F : ℂ→ℂ}
       EqOn V F (ball w₀ δ∩H) ∧
       ∀ w∈ball w₀ δ,w.im=0→(V w).im=0 := by
   intro w₀
-  obtain ⟨G,hGd,hGS,hGconj,hGx,-,hGinj,hGup,hGlo,hGreal⟩ :=
-    ConformalImageFull.IsMapOut.exists_reflection_full hE hk hρ hd
-  let r := ρ/2
-  have hr : 0<r := half_pos hρ
-  have hGx_eq : G (x:ℂ)=w₀ := hGx.trans (by rw [←reflectMapOut_of_eq k (by simp)])
-  have hGdnz : deriv G (x:ℂ)≠0 :=
-    QuantumZipper.CA.deriv_ne_zero_of_injOn isOpen_ball hGd hGinj (mem_ball_self hr)
-  have hstrict : HasStrictDerivAt G (deriv G (x:ℂ)) (x:ℂ) :=
-    (hGd.analyticOnNhd isOpen_ball (x:ℂ) (mem_ball_self hr)).hasStrictDerivAt
-  let φ : OpenPartialHomeomorph ℂ ℂ :=
-    (hstrict.hasStrictFDerivAt_equiv hGdnz).toOpenPartialHomeomorph G
-  let V : ℂ→ℂ := φ.symm
-  have hw : w₀∈φ.target := by
-    rw [←hGx_eq]
-    exact (hstrict.hasStrictFDerivAt_equiv hGdnz).image_mem_toOpenPartialHomeomorph_target
-  have hV0 : V w₀=(x:ℂ) := by
-    rw [←hGx_eq]
-    exact (hstrict.hasStrictFDerivAt_equiv hGdnz).localInverse_apply_image
-  have hVc : ContinuousAt V w₀ := φ.continuousAt_symm hw
-  have hev : ∀ᶠ w in 𝓝 w₀,w∈φ.target ∧ V w∈ball (x:ℂ) r ∧ deriv G (V w)≠0 := by
-    have h1 := φ.open_target.mem_nhds hw
-    have h2 : ∀ᶠ w in 𝓝 w₀,V w∈ball (x:ℂ) r :=
-      hVc.eventually (by rw [hV0];exact ball_mem_nhds _ hr)
-    have h3 : ∀ᶠ w in 𝓝 w₀,deriv G (V w)≠0 := by
-      have hne := ((hGd.deriv isOpen_ball).continuousOn.continuousAt
-        (isOpen_ball.mem_nhds (mem_ball_self hr))).eventually_ne hGdnz
-      rw [←hV0] at hne
-      exact hVc.eventually hne
-    filter_upwards [h1,h2,h3] with w h1 h2 h3
-    exact ⟨h1,h2,h3⟩
-  obtain ⟨δ,hδ,hball⟩ := Metric.eventually_nhds_iff.1 hev
-  have hGV : ∀ w∈ball w₀ δ,G (V w)=w := fun w hw=>φ.right_inv (hball hw).1
-  have hVd : DifferentiableOn ℂ V (ball w₀ δ) := by
-    intro w hw
-    obtain ⟨hwt,hwb,hwd⟩ := hball hw
-    have hG := (hGd.differentiableAt (isOpen_ball.mem_nhds hwb)).hasDerivAt
-    exact (φ.hasDerivAt_symm hwt hwd hG).differentiableAt.differentiableWithinAt
-  refine ⟨δ,hδ,V,hVd,hV0,?_,?_⟩
-  · intro w ⟨hwB,hwH⟩
-    have hwb := (hball hwB).2.1
-    have hGw := hGV w hwB
-    have hp : 0<(V w).im := by
-      rcases lt_trichotomy (V w).im 0 with hn|hz|hp
-      · have h := hGlo (V w) hwb hn;rw [hGw] at h;linarith [show 0<w.im from hwH]
-      · have h := hGreal (V w) hwb hz;rw [hGw] at h;linarith [show 0<w.im from hwH]
-      · exact hp
-    have hzD : V w∈H\E :=
-      ⟨hp,fun hm=>Set.disjoint_left.1 hd (ball_subset_ball (by dsimp [r];linarith) hwb) hm⟩
-    have hkEq : k (V w)=w := by rw [←hGS ⟨hwb,hp⟩,hGw]
-    rw [←hFk (V w) hzD,hkEq]
-  · intro w hw hwi
-    have hwb := (hball hw).2.1
-    have hGw := hGV w hw
-    rcases lt_trichotomy (V w).im 0 with hn|hz|hp
-    · have h := hGlo (V w) hwb hn;rw [hGw,hwi] at h;linarith
-    · exact hz
-    · have h := hGup (V w) hwb hp;rw [hGw,hwi] at h;linarith
+  let G:=reflectMapOut k
+  let r:=ρ/2
+  have hr : 0<r:=half_pos hρ
+  obtain ⟨hGd,hGi,_,_,hGr⟩:=N4_1.reflectMapOut_protected hE hk hρ hd
+  have hDom : ball (x:ℂ) r∩H⊆H\E := by
+    intro z hz
+    exact ⟨hz.2,fun h=>Set.disjoint_left.1 hd
+      (ball_subset_ball (by dsimp [r];linarith) hz.1) h⟩
+  have hGm : MapsTo G (ball (x:ℂ) r∩H) H := by
+    intro z hz
+    change reflectMapOut k z∈H
+    rw [reflectMapOut_of_pos k hz.2]
+    exact hk.1.2.mapsTo (hDom hz)
+  have hGF (z:ℂ) (hz:z∈ball (x:ℂ) r∩H) : F (G z)=z := by
+    change F (reflectMapOut k z)=z
+    rw [reflectMapOut_of_pos k hz.2]
+    exact hFk z (hDom hz)
+  obtain ⟨δ,hδ,V,hVd,hV0,hVe,hVr,_⟩ :=
+    N4_6ReflectedInverse.reflected_inverse hr hGd hGr hGm
+      (hGi.mono inter_subset_left) hGF
+  exact ⟨δ,hδ,V,hVd,hV0,hVe,hVr⟩
 
 /-- Protected real boundary points of a conformal map-out have
 distinct images, even when they lie in different real intervals. -/
@@ -91,7 +55,7 @@ theorem protected_real_injective {E : Set ℂ} (hE : IsHPHull E) {k F : ℂ→�
     (N4_1.reflectMapOut_protected hE hk hρ hdx).2.2.2.2 _ (mem_ball_self (half_pos hρ)) (by simp)
   haveI hbot : (𝓝[H] w).NeBot := by
     apply mem_closure_iff_nhdsWithin_neBot.1
-    rw [QuantumZipper.CA.Car.closure_H_eq_Hbar]
+    rw [InteractingSLE.closure_H]
     exact hwim.ge
   have hVt : Tendsto V (𝓝[H] w) (𝓝 (x:ℂ)) := by
     rw [←hV0]

@@ -21,12 +21,19 @@ Newest status is in STATUS.md. Nothing here is integrated into main by C1, and t
 - After the build: results/status.tsv, axioms, gates, cleanup, commit/push of the verified subset, READY.
 
 ## C. 8.2 (lem:inwardshieldlimit) board drafts, uncompiled, staged for b-next-82 (8.2/stage-next.sh)
-- **Modules:** N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV.
+- **Modules (24):** N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV N8_2Totals N8_2ReadMeas N8_2Match N8_2Iter N8_2Mirror.
 - **Audits:** AuditRoot82 (proposed S08 body against the frozen n8_2, with explicit premises), AuditN81Words, AuditN92.
-- **Import hygiene:** all 19 modules have S07/S08/S09-free closures (8.2/tools/closure.py).
+- **Import hygiene:** every staged module has an S07/S08/S09-free closure (8.2/tools/closure.py).
 - **Proposed body (n8_2_body_check_readingTV) premises:**
   - PassesMeasurable: N1 N7_3OnePass.aemeasurable_bothPasses, exact match;
   - a.e. reading Φ: N1 7.3 machinery;
   - Measurable (readKernel k Φ);
   - RecordNearTV.
   - Trace table: 8.2/NEARTOP-DECOMPOSITION.md.
+- **Refined body (n8_2_body_check_matchTV, AuditRoot82) premises:**
+  - hmeas, the three word facts: N1 exports;
+  - a.e. reading Φ: N1;
+  - UpMatchTV (C1+C2);
+  - DownMatch (C3-C6).
+  - Rows 4, 6, 11, 13 and 14 are now PROVED-B. Row 11 needed no new math: Lib N15_3.isStageLaw_swap already gives the mirror.
+  - Open analytic rows: 10 (FarStage), 12 (pass Markov representation + lift Ψ), 15-18 (DownMatch), 3 (N1). See the v2 table in NEARTOP-DECOMPOSITION.md.

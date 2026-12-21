@@ -256,3 +256,39 @@ R1 is preferred: it is smaller and reusable. Neither route fits this board sessi
     - `leftFiniteLife : ∀ q > 0, N8_2TV.LeftFiniteLife q`, via `N5_2.ae_finite_life_of_right_total` on w.swap.
   - My 10:53Z search missed these: it looked for mirror/swap names of Stage and stageLaw, but the Lib names are reflStage and isStageLaw_swap.
 - Row 12 generic part: N8_2Iter.tvLe_chain (finite iteration of TV step bounds over chainLaw) and tvLe_chain_bounded.
+
+## Consolidated open-premise table v2 (2026-12-21T11:05:31Z) for the audit body n8_2_body_check_matchTV
+Legend:
+- PROVED-B = board draft, uncompiled, no sorry.
+- OPEN = named premise.
+- ANC = frozen ancestor used exactly.
+- N1-EXPORT = exact statement in N1's uncompiled 7.3 drafts.
+
+| # | Premise / step | Status | Lean name | Named inputs |
+|---|---|---|---|---|
+| 1 | 7.3 conclusion | ANC | N8_2Half.N73 (= n7_3) | 7.3 |
+| 2 | passes a.e. measurable | N1-EXPORT | hmeas | N7_3OnePass.aemeasurable_bothPasses |
+| 3 | down arc = Φ(end data, noise) a.e. | OPEN (N1 lane) | hread.hae | N1 wall chart code on good events |
+| 4 | readKernel measurable | PROVED-B ⇐ N1-EXPORT | N8_2ReadMeas.measurable_readKernel | measurable_passWord_joint, measurable_word_field, isProbabilityMeasure_word_field |
+| 5 | NearTop ⇐ 2-4 + RecordNearTV | PROVED-B | N8_2Split.nearTop_of_readingTV | |
+| 6 | RecordNearTV ⇐ UpMatchTV + DownMatch | PROVED-B | N8_2Match.recordNearTV_of_match, nearTop_of_matchTV | |
+| 6a | UpMatchTV ⇐ kernel lift Ψ (TV + matched mass) | PROVED-B | N8_2Match.upMatchTV_of_kernelLift (also deterministic upMatchTV_of_lift) | |
+| 7 | stage law along the pass | PROVED-B | N8_2Chain.stage_given | 7.3 fresh clause 1 |
+| 8 | step algebra of the far lift | PROVED-B | N8_2Lift.*, N8_2NewRoot.newRootFar | |
+| 9 | per-step TV from FarStage on good set | PROVED-B | N8_2TV.farStage_tv_on | |
+| 10 | FarStage (Girsanov, far drift) | OPEN | N8_2Up.FarStage | bounded Girsanov as in 6.1 (frozen n6_1 not applicable: totals differ outside boxes; n8_1 Moving keeps mark count) |
+| 11 | finite threshold, original left launches | PROVED-B | N8_2Mirror.leftFiniteLife | Lib N15_3.isStageLaw_swap + N2_3.isStageLaw_unique + N5_2.ae_finite_life_of_right_total |
+| 12 | chain composition | PARTLY PROVED-B | N8_2Iter.tvLe_chain(_bounded), N8_2TV.tvLe_bind | OPEN: Markov representation of the pass (N1 CodedCursor/stepCode) + construction of Ψ |
+| 13 | extra arc misses B(0,R) | PROVED-B ⇐ 14 | N8_2Cap.tendsto_meet_ball, N8_2Totals.protected_at_last_of_ok | 9.2 (audited) |
+| 14 | last-connector word facts | PROVED-B ⇐ N1-EXPORT | N8_2Totals (totals invariance, total_passWord_left, last_facts) | hok = PassWordOK along the pass (CursorGeom.word_ok) |
+| 15 | DownMatch C3: inverse charts converge | OPEN | | Pommerenke 1.8/2.4; Lib N8_2Kernel.kernel_uniform |
+| 16 | DownMatch C4: drifts and Jacobi increments | OPEN | | Girsanov as in 6.1; 2.1 |
+| 17 | DownMatch C5: thresholds and relaunches | OPEN (audited input) | N8_2Prem.N81Words | 8.1 |
+| 18 | DownMatch C6: hull displacement O(δ) | OPEN | | elementary Loewner estimate |
+
+Genuinely open analytic rows:
+- 10 (FarStage);
+- 12 (pass Markov representation + Ψ);
+- 15-18 (DownMatch);
+- 3 (N1).
+Every other row is PROVED-B or an exact N1 export.
