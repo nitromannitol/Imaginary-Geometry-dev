@@ -25,7 +25,7 @@ theorem n33_2 (U : Window) (m : ℂ → ℝ) (hu : scDomain U) (hm : Harmonic (p
     ProjectionTest P hs.measurableSpace h m (points ∘ e.atTime S) ∧
     Recorded P hs.measurableSpace (e.atTime S) ∧
     ∃ M : Ω → Fld U,
-      SplitMean (.proper U m) P (hs.measurableSpace ⊔ readSigma P M) h (e.atTime S) M :=
-  Lib.N33_2.n33_2 U m hu hm P h hh e he ht F hf S hs hl
+      SplitMean (.proper U m) P (hs.measurableSpace ⊔ readSigma P M) h (e.atTime S) M := by
+  exact Lib.N33_2.n33_2 U m hu hm P h hh e he ht F hf S hs hl
 
 end IGBlueprint
