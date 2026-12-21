@@ -2,7 +2,7 @@ import IGBlueprint.Lib.N24_5G
 import IGBlueprint.Lib.N24_5Scale
 import IGBlueprint.S20
 import IGBlueprint.S21Entrance
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 
 /-!
 # Node 24.5: assembly
