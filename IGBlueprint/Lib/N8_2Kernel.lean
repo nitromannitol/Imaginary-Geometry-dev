@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.MathlibAll
 import QuantumZipper.Proofs.Complex.KernelTheorem
-import IGBlueprint.External.Pommerenke
+import IGBlueprint.Lib.N8_2Cor24
 
 set_option autoImplicit false
 
@@ -14,8 +14,9 @@ open scoped ComplexOrder
 The downward step of the printed proof of 8.2 (IG.tex 3317-3333) applies Pommerenke, *Boundary
 Behaviour of Conformal Maps* (1992), Theorem 1.8 and Corollary 2.4. Theorem 1.8 (Carathéodory's
 kernel theorem) is `QuantumZipper.CA.Kernel.caratheodory_kernel_theorem` in Leo's library.
-Corollary 2.4 is the External theorem `IGBlueprint.External.Pommerenke.cor_2_4`; the proposition
-`PommerenkeCor24` restates it and follows from it (`pommerenkeCor24`).
+The proposition `PommerenkeCor24` states Corollary 2.4. `pommerenkeCor24` proves it as
+`IGBlueprint.Lib.N8_2Cor24.pommerenke_cor_2_4`, from Leo's quantitative Carathéodory modulus
+(`QuantumZipper.CA.Car.exists_modulus`, Pommerenke Prop. 2.3). No External theorem is used.
 
 * `kernel_uniform`: kernel convergence, the normalization at `0` and uniform local connectivity
   of the complements give uniform convergence of the maps on the disk.
@@ -46,12 +47,11 @@ def PommerenkeCor24 : Prop :=
     (∀ z ∈ ball (0 : ℂ) 1, Tendsto (fun n => φ n z) atTop (𝓝 (ψ z))) →
     TendstoUniformlyOn φ ψ atTop (ball 0 1)
 
-/-- `PommerenkeCor24` holds: it is the External theorem `External.Pommerenke.cor_2_4`, whose
-bounded-domain hypothesis follows from `G n ⊆ ball 0 R`. -/
+/-- `PommerenkeCor24` holds: it is `N8_2Cor24.pommerenke_cor_2_4`, whose uniform local
+connectivity hypothesis is `UnifLocConn` unfolded. -/
 theorem pommerenkeCor24 : PommerenkeCor24 := by
   intro G φ ψ r R hr hrR hG hB hU hφ hlim
-  exact External.Pommerenke.cor_2_4 G φ ψ r R hr hrR
-    (fun n => ⟨(hG n).1, (hG n).2, isBounded_ball.subset (hB n).2⟩) hB hU hφ hlim
+  exact N8_2Cor24.pommerenke_cor_2_4 hr hrR hG hB hU hφ hlim
 
 /-- **Uniform convergence of the normalized maps** from kernel convergence (Pommerenke 1.8 and
 2.4). -/
