@@ -524,13 +524,13 @@ theorem plane_greenCov_annulus_le {e : PlaneRay} (he : e.generated) (t : ℝ) (�
         rw [integral_withDensity_eq_integral_toReal_smul
           (ENNReal.measurable_ofReal.comp φ.continuous.measurable)
           (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-        congr 1; funext w; rw [ENNReal.toReal_ofReal_eq_max, smul_eq_mul, mul_comm]
+        congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
       have hneg_int : ∫ w, u w ∂testMeasNeg (φ : ℂ → ℝ) = ∫ w, u w * max (-φ w) 0 := by
         unfold testMeasNeg
         rw [integral_withDensity_eq_integral_toReal_smul
           (ENNReal.measurable_ofReal.comp φ.continuous.neg.measurable)
           (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-        congr 1; funext w; rw [ENNReal.toReal_ofReal_eq_max, smul_eq_mul, mul_comm]
+        congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
       rw [hpos_int, hneg_int, ← integral_sub
         ((hu.1.continuous.mul (φ.continuous.max continuous_const)).integrable_of_hasCompactSupport
           hu.2.1.mul_right)
@@ -602,13 +602,13 @@ theorem plane_greenCov_convolveCell_le {e : PlaneRay} (he : e.generated) (t : �
       rw [integral_withDensity_eq_integral_toReal_smul
         (ENNReal.measurable_ofReal.comp χ.continuous.measurable)
         (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-      congr 1; funext w; rw [ENNReal.toReal_ofReal_eq_max, smul_eq_mul, mul_comm]
+      congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
     have hneg_int : ∫ w, u w ∂testMeasNeg (χ : ℂ → ℝ) = ∫ w, u w * max (-χ w) 0 := by
       unfold testMeasNeg
       rw [integral_withDensity_eq_integral_toReal_smul
         (ENNReal.measurable_ofReal.comp χ.continuous.neg.measurable)
         (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-      congr 1; funext w; rw [ENNReal.toReal_ofReal_eq_max, smul_eq_mul, mul_comm]
+      congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
     rw [hpos_int, hneg_int, ← integral_sub
       ((hu.1.continuous.mul (χ.continuous.max continuous_const)).integrable_of_hasCompactSupport
         hu.2.1.mul_right)

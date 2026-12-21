@@ -55,3 +55,5 @@ example (k : ℝ) (h : Lib.N8_2Cap.N92 k) :
 #print axioms Lib.N8_2Mirror.leftFiniteLife
 #print axioms Lib.N8_2Markov.compProd_map_eq_bind
 #print axioms Lib.N8_2Markov.map_step_of_given
+#print axioms Lib.N8_2Markov.map_stop_step
+#print axioms Lib.N8_2Markov.map_iterate_of_given

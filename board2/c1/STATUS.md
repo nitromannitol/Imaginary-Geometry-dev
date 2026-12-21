@@ -1185,3 +1185,17 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
 - Board module N8_2Mirror proves stageLaw_swap and leftFiniteLife : ∀ q>0, N8_2TV.LeftFiniteLife q. Row 11 is now PROVED-B (uncompiled, S08-free).
 - My earlier search used the wrong names (Stage.mirror etc.); corrected here.
 - Also new: N8_2Iter (row 12 generic finite iteration of TV bounds).
+
+## 2026-12-21T11:11:01Z — 30-minute record
+- **Ticket b-1221-0551:** still waiting (6th of 13; the queue has not moved since ~05:30Z; external memory holders). No action available within the rules.
+- **New since 10:56Z** (board, uncompiled, S08-free, names checked free):
+  - N8_2Mirror (row 11 proved from Lib reflection; C1-Q82-MIRROR resolved);
+  - N8_2Iter (finite TV iteration);
+  - N8_2Markov (fresh steps → chainLaw of Markov stop kernels; row 12 generic Markov representation).
+- Static hardening of Totals and ReadMeas (explicit types, robust rw;rfl).
+- Premise table v2 in NEARTOP-DECOMPOSITION.md. Open analytic rows:
+  - 10 FarStage: needs a far-mark GirsanovSetup analogous to N6_1Input/Setup. Frozen n6_1 doesn't apply because totals differ outside the boxes.
+  - 12-instantiation: needs N1's CodedCursor/stepCode; not duplicated.
+  - 15-18 DownMatch.
+  - 3 (N1).
+- Staged for b-next-82: 25 modules + AuditRoot82 (n8_2_body_check_matchTV) + AuditN92 (41 #print axioms) + AuditN81Words.

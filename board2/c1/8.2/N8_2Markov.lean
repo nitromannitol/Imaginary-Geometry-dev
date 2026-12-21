@@ -52,4 +52,104 @@ theorem map_step_of_given [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P] {F :
   show P.map (fun ω => T (F ω, G ω)) = (Measure.compProd (P.map F) κ).map T
   rw [← hpair, AEMeasurable.map_map_of_aemeasurable hT.aemeasurable hFG] <;> rfl
 
+/-- The step kernel: the identity on finished states, the fresh step otherwise. -/
+def stopKernel (D : Set S) (κ : Kernel S Y) (T : S × Y → S) (x : S) : Measure S :=
+  if x ∈ D then Measure.dirac x else (κ x).map fun y => T (x, y)
+
+theorem measurable_stopKernel {D : Set S} (hD : MeasurableSet D) (κ : Kernel S Y)
+    [IsMarkovKernel κ] {T : S × Y → S} (hT : Measurable T) : Measurable (stopKernel D κ T) := by
+  unfold stopKernel
+  exact Measurable.ite hD Measure.measurable_dirac
+    (N8_2ReadMeas.measurable_map_section κ.measurable (fun _ => inferInstance) hT)
+
+theorem isProbabilityMeasure_stopKernel (D : Set S) (κ : Kernel S Y) [IsMarkovKernel κ]
+    (T : S × Y → S) (x : S) : IsProbabilityMeasure (stopKernel D κ T x) := by
+  unfold stopKernel
+  split_ifs <;> infer_instance
+
+/-- **One stopped fresh step.** Finished states stay; otherwise the next state is `T` of the
+state and a fresh input. -/
+theorem map_stop_step [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P] {F F' : Ω → S}
+    {G : Ω → Y} {K : S → Measure Y} (hF : Measurable F) (hF' : Measurable F') {D : Set S}
+    (hD : MeasurableSet D) {T : S × Y → S} (hT : Measurable T)
+    (hstep : ∀ ω, F' ω = if F ω ∈ D then F ω else T (F ω, G ω))
+    (hg : Given (P.restrict (F ⁻¹' D)ᶜ) F G K) :
+    ∃ κ : Kernel S Y, IsMarkovKernel κ ∧ P.map F' = (P.map F).bind (stopKernel D κ T) := by
+  obtain ⟨κ, hκ, -, hmap⟩ := map_step_of_given hg hT
+  haveI := hκ
+  refine ⟨κ, hκ, ?_⟩
+  have hA : MeasurableSet (F ⁻¹' D) := hF hD
+  have hsk := measurable_stopKernel hD κ hT
+  have hpush : Measurable fun x => (κ x).map fun y => T (x, y) :=
+    N8_2ReadMeas.measurable_map_section κ.measurable (fun _ => inferInstance) hT
+  ext s hs
+  rw [Measure.map_apply hF' hs, Measure.bind_apply hs hsk.aemeasurable,
+    lintegral_map ((Measure.measurable_coe hs).comp hsk) hF,
+    ← measure_inter_add_sdiff (F' ⁻¹' s) hA, ← lintegral_add_compl _ hA]
+  congr 1
+  · -- finished states do not move
+    have e1 : F' ⁻¹' s ∩ F ⁻¹' D = F ⁻¹' s ∩ F ⁻¹' D := by
+      ext ω
+      simp only [mem_inter_iff, mem_preimage]
+      constructor
+      · rintro ⟨h1, h2⟩
+        rw [hstep ω, if_pos h2] at h1
+        exact ⟨h1, h2⟩
+      · rintro ⟨h1, h2⟩
+        rw [hstep ω, if_pos h2]
+        exact ⟨h1, h2⟩
+    have e2 : ∫⁻ ω in F ⁻¹' D, stopKernel D κ T (F ω) s ∂P =
+        ∫⁻ ω in F ⁻¹' D, (F ⁻¹' s).indicator 1 ω ∂P := by
+      refine setLIntegral_congr_fun hA fun ω hω => ?_
+      have hωD : F ω ∈ D := hω
+      by_cases h : F ω ∈ s
+      · rw [Set.indicator_of_mem (show ω ∈ F ⁻¹' s from h), Pi.one_apply]
+        simp only [stopKernel, if_pos hωD]
+        exact Measure.dirac_apply_of_mem h
+      · rw [Set.indicator_of_notMem (show ω ∉ F ⁻¹' s from h)]
+        simp only [stopKernel, if_pos hωD]
+        rw [Measure.dirac_apply' _ hs, Set.indicator_of_notMem h]
+    rw [e1, e2, lintegral_indicator_one (hF hs), Measure.restrict_apply (hF hs)]
+  · -- unfinished states take the fresh step
+    have e3 : ∫⁻ ω in (F ⁻¹' D)ᶜ, stopKernel D κ T (F ω) s ∂P =
+        ∫⁻ ω in (F ⁻¹' D)ᶜ, ((κ (F ω)).map fun y => T (F ω, y)) s ∂P := by
+      refine setLIntegral_congr_fun hA.compl fun ω hω => ?_
+      have hωD : F ω ∉ D := hω
+      simp only [stopKernel, if_neg hωD]
+    have hTm : AEMeasurable (fun ω => T (F ω, G ω)) (P.restrict (F ⁻¹' D)ᶜ) :=
+      hT.comp_aemeasurable (hg.1.prodMk hg.2.1)
+    have e4 : ∫⁻ ω in (F ⁻¹' D)ᶜ, ((κ (F ω)).map fun y => T (F ω, y)) s ∂P =
+        (P.restrict (F ⁻¹' D)ᶜ) ((fun ω => T (F ω, G ω)) ⁻¹' s) := by
+      rw [← Measure.map_apply_of_aemeasurable hTm hs, hmap,
+        Measure.bind_apply hs hpush.aemeasurable,
+        lintegral_map ((Measure.measurable_coe hs).comp hpush) hF]
+    have e5 : F' ⁻¹' s \ F ⁻¹' D = (fun ω => T (F ω, G ω)) ⁻¹' s ∩ (F ⁻¹' D)ᶜ := by
+      ext ω
+      simp only [mem_diff, mem_inter_iff, mem_preimage, mem_compl_iff]
+      constructor
+      · rintro ⟨h1, h2⟩
+        rw [hstep ω, if_neg h2] at h1
+        exact ⟨h1, h2⟩
+      · rintro ⟨h1, h2⟩
+        rw [hstep ω, if_neg h2]
+        exact ⟨h1, h2⟩
+    rw [e3, e4, e5, Measure.restrict_apply' hA.compl]
+
+/-- **Iterated stopped fresh steps form a chain.** The law of the state after `n` steps is the
+`n`-step `chainLaw` of Markov stop kernels. -/
+theorem map_iterate_of_given [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
+    {X : ℕ → Ω → S} {H : ℕ → Ω → Y} {K : S → Measure Y} (hX : ∀ n, Measurable (X n))
+    {D : Set S} (hD : MeasurableSet D) {T : S × Y → S} (hT : Measurable T)
+    (hstep : ∀ n ω, X (n + 1) ω = if X n ω ∈ D then X n ω else T (X n ω, H n ω))
+    (hg : ∀ n, Given (P.restrict (X n ⁻¹' D)ᶜ) (X n) (H n) K) :
+    ∃ κ : ℕ → Kernel S Y, (∀ n, IsMarkovKernel (κ n)) ∧
+      ∀ n, P.map (X n) = N8_2Iter.chainLaw (P.map (X 0)) (fun m => stopKernel D (κ m) T) n := by
+  choose κ hκ hmap using fun n => map_stop_step (hX n) (hX (n + 1)) hD hT (hstep n) (hg n)
+  refine ⟨κ, hκ, fun n => ?_⟩
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [N8_2Iter.chainLaw_succ, ← ih]
+    exact hmap n
+
 end IGBlueprint.Lib.N8_2Markov

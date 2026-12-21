@@ -1,5 +1,6 @@
 import IGBlueprint.Capacity
 import IGBlueprint.Lib.N26_1GeometricRead
+import IGBlueprint.Lib.N26_1ShiftInvariance
 import IGBlueprint.Lib.N26_3Topology
 import IGBlueprint.Lib.N26_3AnnulusApprox
 import IGBlueprint.Lib.N4_6FieldCompose
@@ -438,9 +439,7 @@ theorem map_translate_neg_cancel (c : Curve) (z₀ : ℂ) :
         change (translate (-z₀) ∘ translate z₀) (p (e u)) = p (e u); rw [hcomp]; rfl
       rw [hp_u] at h2
       exact h2.le
-    have hle_mc : matchCost p2 p ≤ CurveBorel.mc p2 p e :=
-      ciInf_le ⟨0, by rintro _ ⟨e', rfl⟩; exact le_ciSup_of_le (CurveBorel.bddAbove_mc p2 p e') 0
-        (dist_nonneg.trans (CurveBorel.dist_le_sdist _ _))⟩ e
+    have hle_mc : matchCost p2 p ≤ CurveBorel.mc p2 p e := CurveBorel.matchCost_le_mc p2 p e
     linarith
   exact h1
 
@@ -612,7 +611,7 @@ theorem recovers_proper_of_large {Ω : Type} [MeasurableSpace Ω] {b : Backgroun
       rw [← (hLaw_i i).2]
       exact (ae_map_iff (hLaw_i i).1 hE_div_m).2 hE_P
     have hRest_eq : (maximal p V m_i).restrict {y | divergent V (Ray.code V y.1)} = maximal p V m_i := by
-      rw [Measure.restrict_congr_set hE_eq_ae, Measure.restrict_eq_self_of_ae_mem hE_div_max]
+      rw [Measure.restrict_congr_set (hE_eq_ae.trans (ae_eq_univ.2 (ae_iff.1 hE_div_max))), Measure.restrict_univ]
     rw [hRest_eq] at hidx_ae
     -- Pull `idx_fn (Ray.code V (γ x i)) n = (γ x i n).index ((γ x i n).exitTime (W n))` to `P`!
     have hidx_P : ∀ᵐ x ∂P, idx_fn (Ray.code V (γ x i)) n = (γ x i n).index ((γ x i n).exitTime (W n)) := by
@@ -751,8 +750,8 @@ theorem recovers_proper_of_large {Ω : Type} [MeasurableSpace Ω] {b : Backgroun
     have hδ₀ : 0 < δ₀ := by positivity
     have hMargin : ∀ x ∈ tsupport (f : ℂ → ℝ), closedBall x (3 * δ₀) ⊆ points b.U := by
       intro x hx w hw
-      refine hδ_sub (Metric.mem_cthickening_of_dist_le x w (3 * δ₀) δ_raw hx ?_ (by dsimp [δ₀]; linarith))
-      rw [dist_comm]; exact mem_closedBall.1 hw
+      refine hδ_sub (Metric.mem_cthickening_of_dist_le w x δ_raw (tsupport (f : ℂ → ℝ)) hx ?_)
+      exact (mem_closedBall.1 hw).trans (by dsimp [δ₀]; linarith)
     -- For each `m : ℕ`, construct `ρ_m`, finite partition `{C j | j ∈ F_m}`, exit levels `N j`, and `Est m : (ℕ → OpenPath) → ℝ`.
     let r_seq : ℕ → ℝ := fun m => δ₀ / ((m : ℝ) + 1)
     have hr_pos : ∀ m, 0 < r_seq m := fun m => by dsimp [r_seq]; positivity
@@ -931,7 +930,9 @@ theorem recovers_proper_of_large {Ω : Type} [MeasurableSpace Ω] {b : Backgroun
               have := congrArg (fun S : Set Sph => pt q ∈ S) hraw_img
               simpa [OnePoint.coe_injective.mem_set_image, prefixRaw] using this
             rw [← himg]
-            exact isPreconnected_univ.image _ (continuous_prefixParam hadm.1.2.2.1 hadm.1.1).continuousOn
+            exact isPreconnected_univ.image _
+              ((N30_1PrefixParts.continuousOn_prefixParam hadm.1.2.2.1 hadm.1.1).comp_continuous
+                continuous_subtype_val (fun u => u.2)).continuousOn
           have himg_ord := (hpc_tr.image (fun w : ℂ => dist w u) (continuous_id.dist continuous_const).continuousOn).ordConnected
           have hm1 : dist (0 : ℂ) u ∈ (fun w : ℂ => dist w u) '' K_tr := ⟨0, Or.inl rfl, rfl⟩
           have hm2 : dist ((γ x j.1 n).η ((γ x j.1 n).exitTime (exhauster V n))) u ∈ (fun w : ℂ => dist w u) '' K_tr :=

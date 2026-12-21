@@ -1134,3 +1134,11 @@ Next, L2a, the explicit aux lens chart:
 ## 2026-12-21T11:05Z — heartbeat (board only)
 - HEAD e6d187de (= team/c2). b64 still 3rd in lq (ticket …3941449). The output tail still reads "12 ahead … 05:34Z".
 - New draft N27_1ChartIdent.lean: (G2-id) in Lean (9 declarations, probes added: 216 lines). C_N27_1 regenerated: 34 drafts, 79 external imports, all built and S27-free. qualcheck: 15 qualified refs, 0 unresolved. NEXT-TICKET counts refreshed.
+
+## 2026-12-21T11:11Z — heartbeat (board only)
+- HEAD e6d187de (= team/c2). b64 still 3rd in lq; the output tail has not changed since 05:34Z.
+- New draft N27_1OpeningLift.lean (17 declarations): explicit sameBranch lifts on small nests, and o.f maps into puncDisc. ChartIdent generalised to a preconnected S; exists_lifts_F added. Combined probe regenerated: 35 drafts, 79 imports, 234 axiom lines. qualcheck: 0 unresolved.
+
+## 2026-12-21T11:13Z — heartbeat (board only)
+- HEAD e6d187de. b64 still 3rd in lq (tail unchanged since 05:34Z).
+- New draft N27_1RayRead.lean: ray_read_eq assembles the ray-step read (G2-id, ray side) from frozen definitions + Lib + ChartIdent + OpeningLift. Totals: 36 drafts, 79 imports, 239 axiom lines; qualcheck clean. All still uncompiled until b65.

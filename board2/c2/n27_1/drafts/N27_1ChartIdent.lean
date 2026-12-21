@@ -199,6 +199,56 @@ theorem exists_window_chart_const (hf : reciprocalDisk (e.trace s) s (e.inv s)) 
   rw [hW, hC]
   linear_combination α₁ z * hstr + α₂ z * hσ - θ z * ha - p.a * hQi + p.σ * hLi - p.b * hQr
 
+/-- **Both lifts come from the extLog terms.** On `S`, `θ := Im Q∘F − α₁` lifts `arg F` and
+`φ := π + 2θ − Im L∘F + α₂` lifts `arg F′ = arg (chart′ ∘ o.f · o.f′)`; no topology is needed beyond
+the `sameBranch` lifts. -/
+theorem exists_lifts_F (hf : reciprocalDisk (e.trace s) s (e.inv s)) (o : Opening) (N : Nest)
+    {S : Set ℂ} (hfc : ContinuousOn o.f S) (hfK : MapsTo o.f S (N21_3.puncDisc : Set ℂ))
+    (h₁ : ContinuousOn (Opening.sameBranch N o.f o.a.w) S)
+    (h₁a : ∀ z ∈ S, ArgOf (Opening.sameBranch N o.f o.a.w z) (o.f z))
+    (h₂ : ContinuousOn (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2)) S)
+    (h₂a : ∀ z ∈ S,
+      ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) z) (deriv o.f z)) :
+    ∃ θ φ : ℂ → ℝ, ContinuousOn θ S ∧
+      (∀ z ∈ S, ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z))) ∧ ContinuousOn φ S ∧
+      ∀ z ∈ S, ArgOf (φ z) (deriv (N21_3.chart (e.inv s)) (o.f z) * deriv o.f z) := by
+  set Q := e.extLog s (fun x => x * e.jCoord s x / Real.exp s) with hQdef
+  set L := e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s) with hLdef
+  set α₁ := Opening.sameBranch N o.f o.a.w
+  set α₂ := Opening.sameBranch N (deriv o.f) (o.a.w + π / 2)
+  have hch := (N21_3.isConformalBijection_chart hf).1.continuousOn
+  have hFc : ContinuousOn (fun z => N21_3.chart (e.inv s) (o.f z)) S := hch.comp hfc hfK
+  have hFx : MapsTo (fun z => N21_3.chart (e.inv s) (o.f z)) S (e.exterior s) :=
+    fun z hz => chart_mem_exterior hf (hfK hz)
+  have hQc : ContinuousOn (fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im) S :=
+    Complex.continuous_im.comp_continuousOn ((N21_3.extLog_Q_spec hf).1.continuousOn.comp hFc hFx)
+  have hLc : ContinuousOn (fun z => (L (N21_3.chart (e.inv s) (o.f z))).im) S :=
+    Complex.continuous_im.comp_continuousOn ((N21_3.extLog_L_spec hf).1.continuousOn.comp hFc hFx)
+  set θ : ℂ → ℝ := fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im - α₁ z with hθdef
+  have hθa : ∀ z ∈ S, ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z)) := by
+    intro z hz
+    have h := N5_3LiftDivide.argOf_quotient (chartTerm_phase hf (hfK hz)).1 (h₁a z hz)
+    rwa [mul_div_cancel_right₀ _ (h₁a z hz).1] at h
+  refine ⟨θ, fun z => π + (θ z + θ z) - (L (N21_3.chart (e.inv s) (o.f z))).im + α₂ z,
+    hQc.sub h₁, hθa,
+    ((continuousOn_const.add ((hQc.sub h₁).add (hQc.sub h₁))).sub hLc).add h₂, ?_⟩
+  intro z hz
+  have hsq : ArgOf (π + (θ z + θ z)) (-(N21_3.chart (e.inv s) (o.f z)) ^ 2) := by
+    have := N29_1.argOf_product argOf_neg_one (N29_1.argOf_product (hθa z hz) (hθa z hz))
+    have e2 : (-1 : ℂ) * (N21_3.chart (e.inv s) (o.f z) * N21_3.chart (e.inv s) (o.f z)) =
+        -(N21_3.chart (e.inv s) (o.f z)) ^ 2 := by ring
+    rwa [e2] at this
+  have hci : ArgOf ((L (N21_3.chart (e.inv s) (o.f z))).im - (π + (θ z + θ z)))
+      (deriv (N21_3.chart (e.inv s)) (o.f z))⁻¹ := by
+    have h := N5_3LiftDivide.argOf_quotient (chartTerm_phase hf (hfK hz)).2.2 hsq
+    rwa [mul_div_cancel_left₀ _ hsq.1] at h
+  have hc := argOf_inv_ci hci
+  rw [inv_inv] at hc
+  have h := N29_1.argOf_product hc (h₂a z hz)
+  have e3 : -((L (N21_3.chart (e.inv s) (o.f z))).im - (π + (θ z + θ z))) + α₂ z =
+      π + (θ z + θ z) - (L (N21_3.chart (e.inv s) (o.f z))).im + α₂ z := by ring
+  rwa [e3] at h
+
 /-- **The ray read is the total-field coordinate change.** On the middle cap, `fromExit`'s field
 part is the pullback of `x.2` through `F` with additive term `−A·θ − b·log‖F‖ − σ·φ + c`. -/
 theorem fromExit_read_eq {U : Window} (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed)

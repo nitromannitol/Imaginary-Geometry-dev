@@ -292,3 +292,22 @@ Genuinely open analytic rows:
 - 15-18 (DownMatch);
 - 3 (N1).
 Every other row is PROVED-B or an exact N1 export.
+- 11:10Z: **Row 12, Markov representation (generic) → PROVED-B (N8_2Markov, new, S08-free).**
+  - compProd_map_eq_bind and map_step_of_given: one fresh step is a bind against a Markov version of the Given kernel (via Lib N1_1.map_pair_eq_compProd).
+  - stopKernel / map_stop_step: identity on finished states.
+  - map_iterate_of_given: a stopped fresh-input process has law = N8_2Iter.chainLaw of stop kernels.
+  - With N8_2Iter.tvLe_chain, the TV comparison of two such chains is a sum of expected step costs.
+  - Remaining for row 12:
+    - instantiation on the coded cursor state: N1 CodedCursor/stepCode/measurable_stepCode/stepCode_matches_cursor; 7.3 fresh clause 1 gives hg; done = Bool field;
+    - the kernel lift Ψ (the lifted original chain vs the changed chain, step costs = FarStage on good set, row 9/10).
+
+## Row 10 (FarStage) — precise reduction plan to Lib's 6.1 Girsanov machinery (11:12Z)
+- Lib template (S08-free, verified):
+  - `N6_1Gir.girsanov_energy`: a progressive drift θ with energy ∫θ² ≤ b gives a density Z > 0 with E Z² ≤ e^b, and B + ∫θ is Brownian under Z·P;
+  - `N6_1Tilt.GirsanovSetup` / `densityBound_of_setup` → TV bound.
+- Plan (mirrors N6_1Input/N6_1Setup with the far mark in place of the boxes):
+  1. Ω = an evolution of the original word w (N6_1Law.chordal_eq_of_evolves gives the law). f = the stage stopped at the first exit of the closed ball B(0,R). Write stopR; its measurability is the main technical lemma.
+  2. Drift θ = c/(W − V_far)/√q up to the exit, 0 after. While η ⊆ B(0,R), the far force point satisfies |W − V_far| ≥ |x_n| − 2R (hull containment / driver bound, as in N6_1Input.vpath_beyond). The capacity time to exit is ≤ R²/2. So the energy is e_n ≤ c²R²/(2q(|x_n| − 2R)²) → 0.
+  3. Under the tilt, the driver with V_far is a local path of farLeft w x_n c up to the exit (as N6_1Input.vpath_beyond), so the stopped changed law = (Z·P).map f.
+  4. densityBound_of_tilt: TV(stopped changed, stopped original) ≤ g(e_n) → 0. This is FarStageTV. It suffices for farStage_tv/farStage_tv_on, whose observables only read the stage within R. Replace the coupling form of N8_2Up.FarStage by FarStageTV, plus `tvLe_map` for observables factoring through stopR.
+- Size estimate: comparable to N6_1Input + N6_1Setup (~500 lines). Not drafted blind; it needs compile feedback.

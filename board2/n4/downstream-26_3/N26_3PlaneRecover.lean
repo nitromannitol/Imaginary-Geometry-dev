@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N26_1GeometricRead
 import IGBlueprint.Lib.N26_3Topology
 import IGBlueprint.Lib.N26_3AnnulusApprox
 import IGBlueprint.Lib.N26_3ProperRecover
+import IGBlueprint.Lib.N21_1ParamWord
 import IGBlueprint.Lib.N21_2EntranceAssembly
 import IGBlueprint.Lib.N21_2AnchorRestrict
 import IGBlueprint.Lib.N21_2PlaneCovVec
@@ -340,9 +341,13 @@ theorem plane_exit_mean_estimator {p : Seed} (hp : p.good) {W : Window} (hW : ex
       -- `CircleWord` has `MeasurableSpace CircleWord := MeasurableSpace.comap (fun a => (a.u, a.v, a.r)) _`
       -- Actually `CircleWord.reciprocal` is a fixed-length constructor: prove measurability directly from `CircleWord`'s `MeasurableSpace`!
       have hcw : Measurable (fun p2 : ℝ × ℝ => CircleWord.reciprocal p2.1 p2.2 p.ρ) := by
-        unfold CircleWord.reciprocal
-        exact N21_1Pair.measurable_paramWord 1 |>.comp
-          (measurable_fst.prodMk (measurable_pi_lambda _ fun _ => measurable_snd.prodMk measurable_const))
+        have heq : (fun p2 : ℝ × ℝ => CircleWord.reciprocal p2.1 p2.2 p.ρ) =
+            fun p2 => N21_1Pair.paramWord 1 (p2.1, fun _ => (p2.2, p.ρ, (1 : ℤ))) := by
+          funext p2; rfl
+        rw [heq]
+        exact (N21_1Pair.measurable_paramWord 1).comp
+          (measurable_fst.prodMk (measurable_pi_lambda _ fun _ =>
+            measurable_snd.prodMk (measurable_const.prodMk measurable_const)))
       exact hcw.comp (hw_m.prodMk hv_m)
     exact measurable_fst.prodMk (hpast_m.prodMk hinit_m)
   have hSig_le : readSigma J (fun q : PlanePair p => q.1.record p.ρ (τ q.1)) ≤
@@ -465,16 +470,17 @@ theorem phaseInv_cis {r t : ℝ} (hr : 0 < r) (ht : t ∈ Ico 0 r) :
   have hα_eq : t = (r / (2 * π)) * α := by dsimp [α]; field_simp [hr.ne', h2pi.ne']
   unfold phaseInv cis
   by_cases hle : α ≤ π
-  · have harg : Complex.arg (Complex.exp ((α : ℂ) * I)) = α :=
-      Complex.arg_exp_mul_I α ⟨by linarith [Real.pi_pos], hle⟩
+  · have harg : Complex.arg (Complex.exp ((α : ℂ) * I)) = α := by
+      rw [Complex.exp_mul_I]
+      exact Complex.arg_cos_add_sin_mul_I ⟨by linarith [Real.pi_pos], hle⟩
     rw [harg, if_pos hα0, ← hα_eq]
   · push_neg at hle
     have hshift : Complex.exp ((α : ℂ) * I) = Complex.exp (((α - 2 * π : ℝ) : ℂ) * I) := by
       have h1 : ((α : ℂ) * I) = (((α - 2 * π : ℝ) : ℂ) * I) + (2 * π * I) := by push_cast; ring
       rw [h1, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
     have harg : Complex.arg (Complex.exp ((α : ℂ) * I)) = α - 2 * π := by
-      rw [hshift]
-      exact Complex.arg_exp_mul_I (α - 2 * π) ⟨by linarith, by linarith⟩
+      rw [hshift, Complex.exp_mul_I]
+      exact Complex.arg_cos_add_sin_mul_I ⟨by linarith, by linarith⟩
     rw [harg, if_neg (by linarith : ¬ (0 ≤ α - 2 * π)), sub_add_cancel, ← hα_eq]
 
 /-- **Main Stage 4 theorem: whole-plane field reconstruction (`b.U = ⊤ → Recovers P Z h`).**
@@ -704,7 +710,9 @@ theorem recovers_plane {Ω : Type} [MeasurableSpace Ω] {b : Background} {k : �
           have := congrArg (fun S : Set Sph => pt q ∈ S) hraw_img
           simpa [OnePoint.coe_injective.mem_set_image, prefixRaw] using this
         rw [← himg]
-        exact isPreconnected_univ.image _ (continuous_prefixParam (hge tN).2.2.1 (hge tN).1).continuousOn
+        exact isPreconnected_univ.image _
+          ((N30_1PrefixParts.continuousOn_prefixParam (hge tN).2.2.1 (hge tN).1).comp_continuous
+            continuous_subtype_val (fun u => u.2)).continuousOn
       have himg_ord := (hpc_tr.image (fun w : ℂ => dist w (-z j)) (continuous_id.dist continuous_const).continuousOn).ordConnected
       have hm1 : dist (0 : ℂ) (-z j) ∈ (fun w : ℂ => dist w (-z j)) '' e.trace tN := ⟨0, Or.inl rfl, rfl⟩
       have hm2 : dist (e.η tN) (-z j) ∈ (fun w : ℂ => dist w (-z j)) '' e.trace tN :=
@@ -774,7 +782,9 @@ theorem recovers_plane {Ω : Type} [MeasurableSpace Ω] {b : Background} {k : �
               have := congrArg (fun S : Set Sph => pt q' ∈ S) hraw_img
               simpa [OnePoint.coe_injective.mem_set_image, prefixRaw] using this
             rw [← himg]
-            exact isPreconnected_univ.image _ (continuous_prefixParam (hgq tN).2.2.1 (hgq tN).1).continuousOn
+            exact isPreconnected_univ.image _
+              ((N30_1PrefixParts.continuousOn_prefixParam (hgq tN).2.2.1 (hgq tN).1).comp_continuous
+                continuous_subtype_val (fun u => u.2)).continuousOn
           have himg_ord := (hpc_tr.image (fun w : ℂ => dist w u) (continuous_id.dist continuous_const).continuousOn).ordConnected
           have hm1 : dist (0 : ℂ) u ∈ (fun w : ℂ => dist w u) '' q.1.trace tN := ⟨0, Or.inl rfl, rfl⟩
           have hm2 : dist (q.1.η tN) u ∈ (fun w : ℂ => dist w u) '' q.1.trace tN :=

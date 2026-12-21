@@ -808,7 +808,8 @@ theorem thickBoundary_imp_large {Ω : Type} [MeasurableSpace Ω] {b : Background
         have := congrArg (fun S : Set Sph => pt q ∈ S) hraw_img
         simpa [OnePoint.coe_injective.mem_set_image, prefixRaw] using this.symm
       rw [← himg]
-      exact hpc_I.image _ (continuous_prefixParam hgeo.2.2.1 hgeo.1).continuousOn
+      exact hpc_I.image _ ((N30_1PrefixParts.continuousOn_prefixParam hgeo.2.2.1 hgeo.1).comp_continuous
+        continuous_subtype_val (fun u => u.2)).continuousOn
     exact hpc_tr.image (· + z i) (continuous_id.add continuous_const).continuousOn
   · -- Subset of `points b.U`
     intro n

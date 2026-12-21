@@ -82,7 +82,7 @@ theorem norm_div_lt (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {w : ℂ} (hw : ‖w�
   have hzn : 8 * o.R < ‖o.z‖ := lt_of_lt_of_le hz ((le_abs_self _).trans (Complex.abs_im_le_norm _))
   have hpos : 0 < ‖o.z‖ := by linarith
   have key : ‖w‖ / ‖o.z‖ < 3 / 8 := by rw [div_lt_iff₀ hpos]; nlinarith
-  exact ⟨by rw [norm_div]; exact key, by rw [norm_div, norm_star]; exact key⟩
+  exact ⟨by rw [norm_div]; exact key, by rw [norm_div, Complex.star_def, Complex.norm_conj]; exact key⟩
 
 theorem ne_star_of_small {w : ℂ} (hz : 0 < o.z.im) (hb : ‖w / star o.z‖ < 3 / 8) :
     w ≠ star o.z := by
@@ -137,11 +137,10 @@ theorem argOf_deriv_f_zero (hz : 0 < o.z.im) :
       apply Complex.ext <;> simp [Complex.star_def] <;> ring
     have hmul : o.z * star o.z = (Complex.normSq o.z : ℂ) := by
       rw [Complex.star_def]; exact Complex.mul_conj o.z
-    have hns' : (Complex.normSq o.z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hns.ne'
     rw [hsub]
-    push_cast
-    field_simp
+    simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat]
     rw [← hmul]
+    field_simp
     ring
   rw [hval]
   have := N29_1.argOf_product (argOf_cis' o.a.w)
@@ -235,9 +234,9 @@ theorem f_mem_puncDisc (hz : 0 < o.z.im) {w : ℂ} (hw : 0 < w.im) (hwz : w ≠ 
   have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hws
   have h4 : w - o.z ≠ 0 := sub_ne_zero.2 hwz
   have hP : ‖o.poleImage‖ = 1 := by
-    simp only [Opening.poleImage]
-    rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, norm_star, one_mul,
-      div_self (norm_ne_zero_iff.2 h1)]
+    simp only [Opening.poleImage, cis]
+    rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, Complex.star_def, Complex.norm_conj,
+      one_mul, div_self (norm_ne_zero_iff.2 h1)]
   have hlt : ‖w - o.z‖ < ‖w - star o.z‖ := by
     have hsq : ‖w - o.z‖ ^ 2 < ‖w - star o.z‖ ^ 2 := by
       rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]

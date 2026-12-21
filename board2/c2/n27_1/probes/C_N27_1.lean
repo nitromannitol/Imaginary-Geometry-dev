@@ -4067,49 +4067,50 @@ theorem turn_const {K : Set ℂ} (hK : IsPreconnected K) {d : ℂ → ℝ} (hd :
   rw [hn]; exact N4_5.mem_TT n
 
 /-- **(G2-id): the window term minus the chart term is the singular total-field term plus a
-constant.** `θ` lifts `arg F`, `φ` lifts `arg F′ = arg (chart′ ∘ o.f · o.f′)`. -/
+constant.** `θ` lifts `arg F`, `φ` lifts `arg F′ = arg (chart′ ∘ o.f · o.f′)`, on a preconnected
+set `S` where `o.f` lands in the punctured disc. Typically `S` is the open outer cap: on its real
+boundary `o.f` is unimodular, outside `puncDisc`. -/
 theorem exists_window_chart_const (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed)
-    (o : Opening) (N : Nest) (hK : IsPreconnected (closure (points N.outer.inside)))
+    (o : Opening) (N : Nest) {S : Set ℂ} (hK : IsPreconnected S)
     (hstr : o.a.strength p.q = p.a)
-    (hfc : ContinuousOn o.f (closure (points N.outer.inside)))
-    (hfK : MapsTo o.f (closure (points N.outer.inside)) (N21_3.puncDisc : Set ℂ))
-    (h₁ : ContinuousOn (Opening.sameBranch N o.f o.a.w) (closure (points N.outer.inside)))
-    (h₁a : ∀ z ∈ closure (points N.outer.inside),
+    (hfc : ContinuousOn o.f S)
+    (hfK : MapsTo o.f (S) (N21_3.puncDisc : Set ℂ))
+    (h₁ : ContinuousOn (Opening.sameBranch N o.f o.a.w) S)
+    (h₁a : ∀ z ∈ S,
       ArgOf (Opening.sameBranch N o.f o.a.w z) (o.f z))
     (h₂ : ContinuousOn (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2))
-      (closure (points N.outer.inside)))
-    (h₂a : ∀ z ∈ closure (points N.outer.inside),
+      S)
+    (h₂a : ∀ z ∈ S,
       ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) z) (deriv o.f z))
-    {θ φ : ℂ → ℝ} (hθ : ContinuousOn θ (closure (points N.outer.inside)))
-    (hθa : ∀ z ∈ closure (points N.outer.inside), ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z)))
-    (hφ : ContinuousOn φ (closure (points N.outer.inside)))
-    (hφa : ∀ z ∈ closure (points N.outer.inside),
+    {θ φ : ℂ → ℝ} (hθ : ContinuousOn θ S)
+    (hθa : ∀ z ∈ S, ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z)))
+    (hφ : ContinuousOn φ S)
+    (hφa : ∀ z ∈ S,
       ArgOf (φ z) (deriv (N21_3.chart (e.inv s)) (o.f z) * deriv o.f z)) :
-    ∃ c : ℝ, ∀ z ∈ closure (points N.outer.inside),
+    ∃ c : ℝ, ∀ z ∈ S,
       o.windowTerm N p.q p.b z - e.chartTerm p s (N21_3.chart (e.inv s) (o.f z)) =
         -p.A * θ z - p.b * Real.log ‖N21_3.chart (e.inv s) (o.f z)‖ - p.σ * φ z + c := by
-  set K := closure (points N.outer.inside) with hKdef
   set Q := e.extLog s (fun x => x * e.jCoord s x / Real.exp s) with hQdef
   set L := e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s) with hLdef
   set α₁ := Opening.sameBranch N o.f o.a.w
   set α₂ := Opening.sameBranch N (deriv o.f) (o.a.w + π / 2)
-  rcases K.eq_empty_or_nonempty with hE | ⟨z₀, hz₀⟩
+  rcases S.eq_empty_or_nonempty with hE | ⟨z₀, hz₀⟩
   · exact ⟨0, fun z hz => by rw [hE] at hz; exact absurd hz (notMem_empty z)⟩
   have hch := (N21_3.isConformalBijection_chart hf).1.continuousOn
-  have hFc : ContinuousOn (fun z => N21_3.chart (e.inv s) (o.f z)) K := hch.comp hfc hfK
-  have hFx : MapsTo (fun z => N21_3.chart (e.inv s) (o.f z)) K (e.exterior s) :=
+  have hFc : ContinuousOn (fun z => N21_3.chart (e.inv s) (o.f z)) S := hch.comp hfc hfK
+  have hFx : MapsTo (fun z => N21_3.chart (e.inv s) (o.f z)) S (e.exterior s) :=
     fun z hz => chart_mem_exterior hf (hfK hz)
-  have hQc : ContinuousOn (fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im) K :=
+  have hQc : ContinuousOn (fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im) S :=
     Complex.continuous_im.comp_continuousOn ((N21_3.extLog_Q_spec hf).1.continuousOn.comp hFc hFx)
-  have hLc : ContinuousOn (fun z => (L (N21_3.chart (e.inv s) (o.f z))).im) K :=
+  have hLc : ContinuousOn (fun z => (L (N21_3.chart (e.inv s) (o.f z))).im) S :=
     Complex.continuous_im.comp_continuousOn ((N21_3.extLog_L_spec hf).1.continuousOn.comp hFc hFx)
   -- the two integer-turn differences
   set d₁ : ℂ → ℝ := fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im - (θ z + α₁ z) with hd₁
   set d₂ : ℂ → ℝ := fun z =>
     (L (N21_3.chart (e.inv s) (o.f z))).im - (π + (θ z + θ z) + -(φ z - α₂ z)) with hd₂
-  have hd₁T : ∀ z ∈ K, ∃ n : ℤ, d₁ z = n * fullTurn := fun z hz =>
+  have hd₁T : ∀ z ∈ S, ∃ n : ℤ, d₁ z = n * fullTurn := fun z hz =>
     ArcTurn.argOf_sub (chartTerm_phase hf (hfK hz)).1 (N29_1.argOf_product (hθa z hz) (h₁a z hz))
-  have hd₂T : ∀ z ∈ K, ∃ n : ℤ, d₂ z = n * fullTurn := by
+  have hd₂T : ∀ z ∈ S, ∃ n : ℤ, d₂ z = n * fullTurn := by
     intro z hz
     have hne : deriv o.f z ≠ 0 := (h₂a z hz).1
     have hc : ArgOf (φ z - α₂ z) (deriv (N21_3.chart (e.inv s)) (o.f z)) := by
@@ -4122,8 +4123,8 @@ theorem exists_window_chart_const (hf : reciprocalDisk (e.trace s) s (e.inv s)) 
       rwa [e2] at this
     exact ArcTurn.argOf_sub (chartTerm_phase hf (hfK hz)).2.2
       (N29_1.argOf_product hsq (argOf_inv_ci hc))
-  have hd₁c : ContinuousOn d₁ K := hQc.sub (hθ.add h₁)
-  have hd₂c : ContinuousOn d₂ K :=
+  have hd₁c : ContinuousOn d₁ S := hQc.sub (hθ.add h₁)
+  have hd₂c : ContinuousOn d₂ S :=
     hLc.sub ((continuousOn_const.add (hθ.add hθ)).add (hφ.sub h₂).neg)
   refine ⟨2 * π * p.σ - p.a * d₁ z₀ + p.σ * d₂ z₀, fun z hz => ?_⟩
   have e₁ := turn_const hK hd₁c hd₁T hz hz₀
@@ -4145,13 +4146,63 @@ theorem exists_window_chart_const (hf : reciprocalDisk (e.trace s) s (e.inv s)) 
   rw [hW, hC]
   linear_combination α₁ z * hstr + α₂ z * hσ - θ z * ha - p.a * hQi + p.σ * hLi - p.b * hQr
 
+/-- **Both lifts come from the extLog terms.** On `S`, `θ := Im Q∘F − α₁` lifts `arg F` and
+`φ := π + 2θ − Im L∘F + α₂` lifts `arg F′ = arg (chart′ ∘ o.f · o.f′)`; no topology is needed beyond
+the `sameBranch` lifts. -/
+theorem exists_lifts_F (hf : reciprocalDisk (e.trace s) s (e.inv s)) (o : Opening) (N : Nest)
+    {S : Set ℂ} (hfc : ContinuousOn o.f S) (hfK : MapsTo o.f S (N21_3.puncDisc : Set ℂ))
+    (h₁ : ContinuousOn (Opening.sameBranch N o.f o.a.w) S)
+    (h₁a : ∀ z ∈ S, ArgOf (Opening.sameBranch N o.f o.a.w z) (o.f z))
+    (h₂ : ContinuousOn (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2)) S)
+    (h₂a : ∀ z ∈ S,
+      ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) z) (deriv o.f z)) :
+    ∃ θ φ : ℂ → ℝ, ContinuousOn θ S ∧
+      (∀ z ∈ S, ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z))) ∧ ContinuousOn φ S ∧
+      ∀ z ∈ S, ArgOf (φ z) (deriv (N21_3.chart (e.inv s)) (o.f z) * deriv o.f z) := by
+  set Q := e.extLog s (fun x => x * e.jCoord s x / Real.exp s) with hQdef
+  set L := e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s) with hLdef
+  set α₁ := Opening.sameBranch N o.f o.a.w
+  set α₂ := Opening.sameBranch N (deriv o.f) (o.a.w + π / 2)
+  have hch := (N21_3.isConformalBijection_chart hf).1.continuousOn
+  have hFc : ContinuousOn (fun z => N21_3.chart (e.inv s) (o.f z)) S := hch.comp hfc hfK
+  have hFx : MapsTo (fun z => N21_3.chart (e.inv s) (o.f z)) S (e.exterior s) :=
+    fun z hz => chart_mem_exterior hf (hfK hz)
+  have hQc : ContinuousOn (fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im) S :=
+    Complex.continuous_im.comp_continuousOn ((N21_3.extLog_Q_spec hf).1.continuousOn.comp hFc hFx)
+  have hLc : ContinuousOn (fun z => (L (N21_3.chart (e.inv s) (o.f z))).im) S :=
+    Complex.continuous_im.comp_continuousOn ((N21_3.extLog_L_spec hf).1.continuousOn.comp hFc hFx)
+  set θ : ℂ → ℝ := fun z => (Q (N21_3.chart (e.inv s) (o.f z))).im - α₁ z with hθdef
+  have hθa : ∀ z ∈ S, ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z)) := by
+    intro z hz
+    have h := N5_3LiftDivide.argOf_quotient (chartTerm_phase hf (hfK hz)).1 (h₁a z hz)
+    rwa [mul_div_cancel_right₀ _ (h₁a z hz).1] at h
+  refine ⟨θ, fun z => π + (θ z + θ z) - (L (N21_3.chart (e.inv s) (o.f z))).im + α₂ z,
+    hQc.sub h₁, hθa,
+    ((continuousOn_const.add ((hQc.sub h₁).add (hQc.sub h₁))).sub hLc).add h₂, ?_⟩
+  intro z hz
+  have hsq : ArgOf (π + (θ z + θ z)) (-(N21_3.chart (e.inv s) (o.f z)) ^ 2) := by
+    have := N29_1.argOf_product argOf_neg_one (N29_1.argOf_product (hθa z hz) (hθa z hz))
+    have e2 : (-1 : ℂ) * (N21_3.chart (e.inv s) (o.f z) * N21_3.chart (e.inv s) (o.f z)) =
+        -(N21_3.chart (e.inv s) (o.f z)) ^ 2 := by ring
+    rwa [e2] at this
+  have hci : ArgOf ((L (N21_3.chart (e.inv s) (o.f z))).im - (π + (θ z + θ z)))
+      (deriv (N21_3.chart (e.inv s)) (o.f z))⁻¹ := by
+    have h := N5_3LiftDivide.argOf_quotient (chartTerm_phase hf (hfK hz)).2.2 hsq
+    rwa [mul_div_cancel_left₀ _ hsq.1] at h
+  have hc := argOf_inv_ci hci
+  rw [inv_inv] at hc
+  have h := N29_1.argOf_product hc (h₂a z hz)
+  have e3 : -((L (N21_3.chart (e.inv s) (o.f z))).im - (π + (θ z + θ z))) + α₂ z =
+      π + (θ z + θ z) - (L (N21_3.chart (e.inv s) (o.f z))).im + α₂ z := by ring
+  rwa [e3] at h
+
 /-- **The ray read is the total-field coordinate change.** On the middle cap, `fromExit`'s field
 part is the pullback of `x.2` through `F` with additive term `−A·θ − b·log‖F‖ − σ·φ + c`. -/
 theorem fromExit_read_eq {U : Window} (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed)
     (o : Opening) (N : Nest) (x : ExitPair U) (hx : x.1 = e)
-    (hMK : points N.middle.inside ⊆ closure (points N.outer.inside))
+    {S : Set ℂ} (hMK : points N.middle.inside ⊆ S)
     {θ φ : ℂ → ℝ} {c : ℝ}
-    (hc : ∀ z ∈ closure (points N.outer.inside),
+    (hc : ∀ z ∈ S,
       o.windowTerm N p.q p.b z - e.chartTerm p s (N21_3.chart (e.inv s) (o.f z)) =
         -p.A * θ z - p.b * Real.log ‖N21_3.chart (e.inv s) (o.f z)‖ - p.σ * φ z + c) :
     (o.fromExit N p s x).2 = pullAdd N.middle.inside (fun z => N21_3.chart (e.inv s) (o.f z))
@@ -4432,6 +4483,369 @@ theorem exists_prefix_chart_read :
 theorem curveHull_prefixTo {e : PlaneRay} (hg : e.generated) (s : ℝ)
     (h0 : (e.prefixTo s).run 0 = pt 0) : (curveHull (e.prefixTo s) : Set ℂ) = e.trace s :=
   coe_curveHull (N23_1.prefix_trace_eq hg s) h0
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1OpeningLift =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the opening's argument lifts on small nests.
+
+A `DiskWindow.Opening` is the Möbius map `o.f w = P·(w − z)/(w − z̄)` with `P = cis a.w · z̄/z` and
+`Im z > 8R`. On the closed ball of radius `3R`, `w/z` and `w/z̄` have modulus `< 3/8`, so
+`o.f w / cis a.w = (1 − w/z)/(1 − w/z̄)` and `o.f′ w / o.f′ 0 = 1/(1 − w/z̄)²` have positive real
+part. That gives explicit continuous lifts based at `0`, the `sameBranch` specifications that
+`InteriorTests` reads (`sameBranch_f_spec`, `sameBranch_df_spec`) on every nest whose closed
+outer cap lies in that ball. The cap-chain admissible family is restricted to such nests; the
+restriction costs nothing, since steps are local at the tip.
+
+`o.f` maps the open upper half-plane minus `z` into the punctured unit disc (`f_mem_puncDisc`). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology Metric
+open scoped Real ComplexConjugate
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem argOf_cis' (u : ℝ) : ArgOf u (cis u) := by
+  refine ⟨Complex.exp_ne_zero _, ?_⟩
+  have h : ‖cis u‖ = 1 := Complex.norm_exp_ofReal_mul_I u
+  rw [h, Complex.ofReal_one, one_mul]
+
+theorem argOf_arg' {z : ℂ} (hz : z ≠ 0) : ArgOf (Complex.arg z) z :=
+  ⟨hz, by unfold cis; exact (Complex.norm_mul_exp_arg_mul_I z).symm⟩
+
+/-- Two small perturbations of `1`: their ratio has positive real part. -/
+theorem re_ratio_pos {a b : ℂ} (ha : ‖a‖ < 3 / 8) (hb : ‖b‖ < 3 / 8) :
+    0 < ((1 - a) / (1 - b)).re := by
+  have hb1 : 1 - b ≠ 0 := by
+    intro h
+    have hb' : b = 1 := by linear_combination -h
+    rw [hb', norm_one] at hb; norm_num at hb
+  have hn : 0 < Complex.normSq (1 - b) := Complex.normSq_pos.2 hb1
+  have h1 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_re_le_norm a) ha)
+  have h2 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_im_le_norm a) ha)
+  have h3 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_re_le_norm b) hb)
+  have h4 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_im_le_norm b) hb)
+  rw [Complex.div_re, ← add_div]
+  apply div_pos _ hn
+  simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im]
+  nlinarith [mul_pos (by linarith : (0:ℝ) < 3/8 - a.im) (by linarith : (0:ℝ) < 3/8 - b.im),
+    mul_pos (by linarith : (0:ℝ) < 3/8 + a.im) (by linarith : (0:ℝ) < 3/8 + b.im),
+    mul_pos (by linarith : (0:ℝ) < 1 - a.re - 5/8) (by linarith : (0:ℝ) < 1 - b.re - 5/8)]
+
+/-- A small perturbation of `1`: the reciprocal of its square has positive real part. -/
+theorem re_inv_sq_pos {b : ℂ} (hb : ‖b‖ < 3 / 8) : 0 < (1 / (1 - b) ^ 2).re := by
+  have hb1 : 1 - b ≠ 0 := by
+    intro h
+    have hb' : b = 1 := by linear_combination -h
+    rw [hb', norm_one] at hb; norm_num at hb
+  have hn : 0 < Complex.normSq ((1 - b) ^ 2) := Complex.normSq_pos.2 (pow_ne_zero 2 hb1)
+  have h3 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_re_le_norm b) hb)
+  have h4 := abs_lt.1 (lt_of_le_of_lt (Complex.abs_im_le_norm b) hb)
+  rw [one_div, Complex.inv_re]
+  apply div_pos _ hn
+  simp only [pow_two, Complex.mul_re, Complex.sub_re, Complex.one_re, Complex.sub_im,
+    Complex.one_im]
+  nlinarith [mul_pos (by linarith : (0:ℝ) < 3/8 - b.im) (by linarith : (0:ℝ) < 3/8 + b.im),
+    mul_pos (by linarith : (0:ℝ) < 1 - b.re - 5/8) (by linarith : (0:ℝ) < 1 - b.re - 5/8)]
+
+namespace OpeningLift
+
+variable (o : Opening)
+
+theorem z_ne_zero (hz : 0 < o.z.im) : o.z ≠ 0 := by
+  intro h; rw [h, Complex.zero_im] at hz; exact lt_irrefl 0 hz
+
+theorem star_z_ne_zero (hz : 0 < o.z.im) : star o.z ≠ 0 := by
+  rw [Ne, star_eq_zero]; exact z_ne_zero o hz
+
+theorem norm_div_lt (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {w : ℂ} (hw : ‖w‖ ≤ 3 * o.R) :
+    ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := by
+  have hzn : 8 * o.R < ‖o.z‖ := lt_of_lt_of_le hz ((le_abs_self _).trans (Complex.abs_im_le_norm _))
+  have hpos : 0 < ‖o.z‖ := by linarith
+  have key : ‖w‖ / ‖o.z‖ < 3 / 8 := by rw [div_lt_iff₀ hpos]; nlinarith
+  exact ⟨by rw [norm_div]; exact key, by rw [norm_div, Complex.star_def, Complex.norm_conj]; exact key⟩
+
+theorem ne_star_of_small {w : ℂ} (hz : 0 < o.z.im) (hb : ‖w / star o.z‖ < 3 / 8) :
+    w ≠ star o.z := by
+  intro h
+  rw [h, div_self (star_z_ne_zero o hz), norm_one] at hb; norm_num at hb
+
+/-- The opening as `cis a.w` times a ratio of perturbations of `1`. -/
+theorem f_eq_ratio (hz : 0 < o.z.im) {w : ℂ} (hw : w ≠ star o.z) :
+    o.f w = cis o.a.w * ((1 - w / o.z) / (1 - w / star o.z)) := by
+  have h1 := z_ne_zero o hz
+  have h2 := star_z_ne_zero o hz
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hw
+  have h5 : star o.z - w ≠ 0 := sub_ne_zero.2 (Ne.symm hw)
+  simp only [Opening.f, Opening.poleImage]
+  field_simp
+  ring
+
+theorem hasDerivAt_f {w : ℂ} (hw : w ≠ star o.z) :
+    HasDerivAt o.f (o.poleImage * (o.z - star o.z) / (w - star o.z) ^ 2) w := by
+  have h := (((hasDerivAt_id' w).sub_const o.z).const_mul o.poleImage).div
+    ((hasDerivAt_id' w).sub_const (star o.z)) (sub_ne_zero.2 hw)
+  have hfun : o.f = fun x => o.poleImage * (x - o.z) / (x - star o.z) := rfl
+  rw [hfun]
+  convert h using 1
+  ring
+
+theorem deriv_f_eq (hz : 0 < o.z.im) {w : ℂ} (hw : w ≠ star o.z) :
+    deriv o.f w = deriv o.f 0 * (1 / (1 - w / star o.z) ^ 2) := by
+  have h0 : (0 : ℂ) ≠ star o.z := Ne.symm (star_z_ne_zero o hz)
+  have h2 := star_z_ne_zero o hz
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hw
+  have h5 : star o.z - w ≠ 0 := sub_ne_zero.2 (Ne.symm hw)
+  rw [(hasDerivAt_f o hw).deriv, (hasDerivAt_f o h0).deriv]
+  field_simp
+  ring
+
+/-- `o.f′(0)` has argument `a.w + π/2`. -/
+theorem argOf_deriv_f_zero (hz : 0 < o.z.im) :
+    ArgOf (o.a.w + π / 2) (deriv o.f 0) := by
+  have h0 : (0 : ℂ) ≠ star o.z := Ne.symm (star_z_ne_zero o hz)
+  have h1 := z_ne_zero o hz
+  have h2 := star_z_ne_zero o hz
+  have hns : 0 < Complex.normSq o.z := Complex.normSq_pos.2 h1
+  have hc : 0 < 2 * o.z.im / Complex.normSq o.z := div_pos (by linarith) hns
+  have hI : cis (π / 2) = Complex.I := by
+    unfold cis; push_cast; exact Complex.exp_pi_div_two_mul_I
+  have hval : deriv o.f 0 =
+      cis o.a.w * (cis (π / 2) * ((2 * o.z.im / Complex.normSq o.z : ℝ) : ℂ)) := by
+    rw [(hasDerivAt_f o h0).deriv, hI]
+    simp only [Opening.poleImage]
+    have hsub : o.z - star o.z = (2 * o.z.im : ℝ) * Complex.I := by
+      apply Complex.ext <;> simp [Complex.star_def] <;> ring
+    have hmul : o.z * star o.z = (Complex.normSq o.z : ℂ) := by
+      rw [Complex.star_def]; exact Complex.mul_conj o.z
+    rw [hsub]
+    simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat]
+    rw [← hmul]
+    field_simp
+    ring
+  rw [hval]
+  have := N29_1.argOf_product (argOf_cis' o.a.w)
+    (N29_1.argOf_product (argOf_cis' (π / 2)) (N4_5X.argOf_pos hc))
+  rwa [add_zero] at this
+
+/-- **The lift of `arg o.f` on a small set.** -/
+theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
+    (hK : K ⊆ closedBall 0 (3 * o.R)) :
+    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w ∧ ∀ w ∈ K, ArgOf (l w) (o.f w) := by
+  have hz0 : 0 < o.z.im := by linarith
+  have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
+    norm_div_lt o hR hz (by simpa using hK hw)
+  refine ⟨fun w => o.a.w + Complex.arg ((1 - w / o.z) / (1 - w / star o.z)), ?_, ?_, ?_⟩
+  · intro w hw
+    obtain ⟨ha, hb⟩ := hsmall w hw
+    have hden : 1 - w / star o.z ≠ 0 := by
+      intro h
+      have : w / star o.z = 1 := by linear_combination -h
+      rw [this, norm_one] at hb; norm_num at hb
+    have hslit : (1 - w / o.z) / (1 - w / star o.z) ∈ Complex.slitPlane :=
+      Complex.mem_slitPlane_iff.2 (Or.inl (re_ratio_pos ha hb))
+    have hc : ContinuousAt (fun w : ℂ => (1 - w / o.z) / (1 - w / star o.z)) w :=
+      (continuousAt_const.sub (continuousAt_id.div_const _)).div
+        (continuousAt_const.sub (continuousAt_id.div_const _)) hden
+    exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
+  · simp
+  · intro w hw
+    obtain ⟨ha, hb⟩ := hsmall w hw
+    have hne : (1 - w / o.z) / (1 - w / star o.z) ≠ 0 := by
+      intro h; have := re_ratio_pos ha hb; rw [h, Complex.zero_re] at this
+      exact lt_irrefl 0 this
+    rw [f_eq_ratio o hz0 (ne_star_of_small o hz0 hb)]
+    exact N29_1.argOf_product (argOf_cis' _) (argOf_arg' hne)
+
+/-- **The lift of `arg o.f′` on a small set.** -/
+theorem exists_lift_df (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
+    (hK : K ⊆ closedBall 0 (3 * o.R)) :
+    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w + π / 2 ∧
+      ∀ w ∈ K, ArgOf (l w) (deriv o.f w) := by
+  have hz0 : 0 < o.z.im := by linarith
+  have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
+    norm_div_lt o hR hz (by simpa using hK hw)
+  refine ⟨fun w => o.a.w + π / 2 + Complex.arg (1 / (1 - w / star o.z) ^ 2), ?_, ?_, ?_⟩
+  · intro w hw
+    obtain ⟨-, hb⟩ := hsmall w hw
+    have hden : (1 - w / star o.z) ^ 2 ≠ 0 := by
+      refine pow_ne_zero 2 fun h => ?_
+      have : w / star o.z = 1 := by linear_combination -h
+      rw [this, norm_one] at hb; norm_num at hb
+    have hslit : 1 / (1 - w / star o.z) ^ 2 ∈ Complex.slitPlane :=
+      Complex.mem_slitPlane_iff.2 (Or.inl (re_inv_sq_pos hb))
+    have hc : ContinuousAt (fun w : ℂ => 1 / (1 - w / star o.z) ^ 2) w :=
+      continuousAt_const.div ((continuousAt_const.sub (continuousAt_id.div_const _)).pow 2) hden
+    exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
+  · simp
+  · intro w hw
+    obtain ⟨-, hb⟩ := hsmall w hw
+    have hne : 1 / (1 - w / star o.z) ^ 2 ≠ 0 := by
+      intro h; have := re_inv_sq_pos hb; rw [h, Complex.zero_re] at this
+      exact lt_irrefl 0 this
+    rw [deriv_f_eq o hz0 (ne_star_of_small o hz0 hb)]
+    exact N29_1.argOf_product (argOf_deriv_f_zero o hz0) (argOf_arg' hne)
+
+/-- **`sameBranch` of the opening is a continuous lift, on a small nest.** -/
+theorem sameBranch_f_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
+    (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ContinuousOn (Opening.sameBranch N o.f o.a.w) (closure (points N.outer.inside)) ∧
+      Opening.sameBranch N o.f o.a.w 0 = o.a.w ∧
+      ∀ w ∈ closure (points N.outer.inside), ArgOf (Opening.sameBranch N o.f o.a.w w) (o.f w) :=
+  Classical.epsilon_spec (exists_lift_f o hR hz hK)
+
+/-- **`sameBranch` of the opening's derivative is a continuous lift, on a small nest.** -/
+theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
+    (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ContinuousOn (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2))
+        (closure (points N.outer.inside)) ∧
+      Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) 0 = o.a.w + π / 2 ∧
+      ∀ w ∈ closure (points N.outer.inside),
+        ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w) (deriv o.f w) :=
+  Classical.epsilon_spec (exists_lift_df o hR hz hK)
+
+/-- **The opening maps the upper half-plane minus `z` into the punctured disc.** -/
+theorem f_mem_puncDisc (hz : 0 < o.z.im) {w : ℂ} (hw : 0 < w.im) (hwz : w ≠ o.z) :
+    o.f w ∈ ball (0 : ℂ) 1 \ {0} := by
+  have h1 := z_ne_zero o hz
+  have h2 := star_z_ne_zero o hz
+  have hws : w ≠ star o.z := by
+    intro h; have := congrArg Complex.im h
+    rw [Complex.star_def, Complex.conj_im] at this; linarith
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hws
+  have h4 : w - o.z ≠ 0 := sub_ne_zero.2 hwz
+  have hP : ‖o.poleImage‖ = 1 := by
+    simp only [Opening.poleImage, cis]
+    rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, Complex.star_def, Complex.norm_conj,
+      one_mul, div_self (norm_ne_zero_iff.2 h1)]
+  have hlt : ‖w - o.z‖ < ‖w - star o.z‖ := by
+    have hsq : ‖w - o.z‖ ^ 2 < ‖w - star o.z‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+      simp only [Complex.sub_re, Complex.sub_im, Complex.star_def, Complex.conj_re,
+        Complex.conj_im]
+      nlinarith [mul_pos hw hz]
+    exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hsq
+  refine ⟨?_, ?_⟩
+  · rw [mem_ball_zero_iff]
+    show ‖o.poleImage * (w - o.z) / (w - star o.z)‖ < 1
+    rw [norm_div, norm_mul, hP, one_mul, div_lt_one (norm_pos_iff.2 h3)]
+    exact hlt
+  · show o.poleImage * (w - o.z) / (w - star o.z) ∉ ({0} : Set ℂ)
+    rw [mem_singleton_iff]
+    exact div_ne_zero (mul_ne_zero (fun h => by rw [h, norm_zero] at hP; norm_num at hP) h4) h3
+
+end OpeningLift
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1RayRead =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the ray-step read, assembled.
+
+For a usable opening with a small nest (closed outer cap in `closedBall 0 (3R)`) and the lifted
+word of the exit stop, `InteriorTests`' read `o.fromExit N p s x` has as field part the pullback of
+`x.2` through `F = chart (inv s) ∘ o.f`, plus `−A·θ − b·log‖F‖ − σ·φ + c`. Here `θ` and `φ` are
+continuous lifts of `arg F` and `arg F′` on the open outer cap (`ray_read_eq`).
+
+Cap facts: `isConnected_points'` reproduces the proof of `N37_3.isConnected_points` (N37_3G1
+reaches S27, so it is not imported; provenance recorded). The other facts come from `Cap.valid`
+and `Cap.within`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology Metric
+open scoped Real
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- (Proof as in `N37_3.isConnected_points`.) -/
+theorem isConnected_points' {A : Cap} (hA : A.valid) : IsConnected (points A.inside) := by
+  obtain ⟨z₀, hz₀, hU⟩ := hA.2.2.2.2.2.1
+  have hind : Topology.IsInducing ((↑) : ℂ → OnePoint ℂ) :=
+    OnePoint.isOpenEmbedding_coe.isInducing
+  have hc : IsConnected (onSphere A.inside) := by
+    rw [hU]
+    exact isConnected_connectedComponentIn_iff.2 hz₀
+  obtain ⟨_, z, hz, -⟩ := hc.1
+  exact ⟨⟨z, hz⟩, hind.isPreconnected_image.1 hc.2⟩
+
+theorem im_pos_of_mem {A : Cap} (hA : A.valid) {w : ℂ} (hw : w ∈ points A.inside) :
+    0 < w.im := by
+  obtain ⟨z₀, -, hU⟩ := hA.2.2.2.2.2.1
+  have h1 : pt w ∈ onSphere A.inside := ⟨w, hw, rfl⟩
+  rw [hU] at h1
+  obtain ⟨y, hy, hyw⟩ := (connectedComponentIn_subset _ _ h1).1
+  have : y = w := OnePoint.coe_injective hyw
+  rw [← this]; exact hy
+
+theorem points_subset_of_within {A B : Cap} (h : A.within B) :
+    points A.inside ⊆ points B.inside := by
+  intro w hw
+  obtain ⟨y, hy, hyw⟩ := h.2.2.1 ⟨w, hw, rfl⟩
+  have : y = w := OnePoint.coe_injective hyw
+  rw [← this]; exact hy
+
+theorem continuousOn_f_of_im (o : Opening) (hz : 0 < o.z.im) {S : Set ℂ}
+    (hS : ∀ w ∈ S, 0 < w.im) : ContinuousOn o.f S := by
+  have hne : ∀ w ∈ S, w - star o.z ≠ 0 := by
+    intro w hw h
+    have := congrArg Complex.im (sub_eq_zero.1 h)
+    rw [Complex.star_def, Complex.conj_im] at this
+    linarith [hS w hw]
+  show ContinuousOn (fun w => o.poleImage * (w - o.z) / (w - star o.z)) S
+  exact (continuousOn_const.mul (continuousOn_id.sub continuousOn_const)).div
+    (continuousOn_id.sub continuousOn_const) hne
+
+variable {e : PlaneRay} {s : ℝ}
+
+/-- **The ray-step read.** -/
+theorem ray_read_eq {U : Window} (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed)
+    (hq : 0 < p.q) (o : Opening) (N : Nest) (hu : o.usable N)
+    (ho : o.a = e.lifted p.ρ s)
+    (hsmall : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R))
+    (x : ExitPair U) (hx : x.1 = e) :
+    ∃ (θ φ : ℂ → ℝ) (c : ℝ), ContinuousOn θ (points N.outer.inside) ∧
+      (∀ z ∈ points N.outer.inside, ArgOf (θ z) (N21_3.chart (e.inv s) (o.f z))) ∧
+      ContinuousOn φ (points N.outer.inside) ∧
+      (∀ z ∈ points N.outer.inside,
+        ArgOf (φ z) (deriv (N21_3.chart (e.inv s)) (o.f z) * deriv o.f z)) ∧
+      (o.fromExit N p s x).2 = pullAdd N.middle.inside (fun z => N21_3.chart (e.inv s) (o.f z))
+        (fun z => -p.A * θ z - p.b * Real.log ‖N21_3.chart (e.inv s) (o.f z)‖ - p.σ * φ z + c)
+        x.2 := by
+  obtain ⟨⟨-, hR, hz8, -⟩, hN, hzc⟩ := hu
+  have hz : 0 < o.z.im := by linarith
+  set S := points N.outer.inside with hSdef
+  have hSH : ∀ w ∈ S, 0 < w.im := fun w hw => im_pos_of_mem hN.2.2.1 hw
+  have hfc : ContinuousOn o.f S := continuousOn_f_of_im o hz hSH
+  have hfK : MapsTo o.f S (N21_3.puncDisc : Set ℂ) := fun w hw =>
+    OpeningLift.f_mem_puncDisc o hz (hSH w hw) (fun h => hzc (h ▸ subset_closure hw))
+  have hs1 := OpeningLift.sameBranch_f_spec o N hR hz8 hsmall
+  have hs2 := OpeningLift.sameBranch_df_spec o N hR hz8 hsmall
+  have h₁ := hs1.1.mono (subset_closure : S ⊆ closure S)
+  have h₁a : ∀ z ∈ S, ArgOf (Opening.sameBranch N o.f o.a.w z) (o.f z) :=
+    fun z hz => hs1.2.2 z (subset_closure hz)
+  have h₂ := hs2.1.mono (subset_closure : S ⊆ closure S)
+  have h₂a : ∀ z ∈ S,
+      ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) z) (deriv o.f z) :=
+    fun z hz => hs2.2.2 z (subset_closure hz)
+  have hK : IsPreconnected S := (isConnected_points' hN.2.2.1).2
+  have hstr : o.a.strength p.q = p.a := by rw [ho]; exact strength_lifted p e s hq
+  obtain ⟨θ, φ, hθ, hθa, hφ, hφa⟩ := exists_lifts_F hf o N hfc hfK h₁ h₁a h₂ h₂a
+  obtain ⟨c, hc⟩ := exists_window_chart_const hf p o N hK hstr hfc hfK h₁ h₁a h₂ h₂a hθ hθa hφ hφa
+  have hMS : points N.middle.inside ⊆ S := points_subset_of_within hN.2.2.2.2
+  exact ⟨θ, φ, c, hθ, hθa, hφ, hφa, fromExit_read_eq hf p o N x hx hMS hc⟩
 
 end IGBlueprint.Lib.N27_1
 end
@@ -4794,3 +5208,26 @@ end
 #print axioms IGBlueprint.Lib.N27_1.turn_const
 #print axioms IGBlueprint.Lib.N27_1.exists_window_chart_const
 #print axioms IGBlueprint.Lib.N27_1.fromExit_read_eq
+#print axioms IGBlueprint.Lib.N27_1.argOf_cis'
+#print axioms IGBlueprint.Lib.N27_1.argOf_arg'
+#print axioms IGBlueprint.Lib.N27_1.re_ratio_pos
+#print axioms IGBlueprint.Lib.N27_1.re_inv_sq_pos
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.z_ne_zero
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.star_z_ne_zero
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.norm_div_lt
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.ne_star_of_small
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.f_eq_ratio
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.hasDerivAt_f
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.deriv_f_eq
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.argOf_deriv_f_zero
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.exists_lift_f
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.exists_lift_df
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.sameBranch_f_spec
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.sameBranch_df_spec
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.f_mem_puncDisc
+#print axioms IGBlueprint.Lib.N27_1.exists_lifts_F
+#print axioms IGBlueprint.Lib.N27_1.isConnected_points'
+#print axioms IGBlueprint.Lib.N27_1.im_pos_of_mem
+#print axioms IGBlueprint.Lib.N27_1.points_subset_of_within
+#print axioms IGBlueprint.Lib.N27_1.continuousOn_f_of_im
+#print axioms IGBlueprint.Lib.N27_1.ray_read_eq
