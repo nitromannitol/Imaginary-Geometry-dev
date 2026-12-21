@@ -1079,3 +1079,18 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
   - (i) and (iii) are IG's "final totals -2-w" and "left weight -2+w". 2.6 is cited for the forced threshold.
   - (ii) is "t along the middle by Lemma shieldorder" (7.3).
 - **Disk:** 109G free.
+
+## 2026-12-21T10:13:53Z — 8.2 board progress (uncompiled drafts; b-1221-0551 still 6th of 13)
+- **N8_2Down, now kernel-parametric:**
+  - DownGivenK, readKernel, RecordNearK, nearTop_of_recordsK;
+  - downGivenK_of_ae: DownGiven from N73 + a measurable Φ equal to the downward arc a.e. This is N1's form: the retained chart is replaced by the wallChartAt code on the good event. It removes the everywhere-measurability premise on downRead, which was probably unprovable;
+  - nearTop_of_reading.
+  - The old theorems are kept as special cases.
+- **N8_2Split:** DownMatch and recordNear_of_match now take the kernel K.
+- **N8_2Lift (new, name checked free; deterministic C1 step algebra):**
+  - liftCursor, liftRec, stepWith (activeStep_eq rfl), CommonStage;
+  - zipChart_eq, path_eq, reword_eq;
+  - record_stepWith_lift, ready_farLeft_iff, connect_lift (via newRootFar), connect_lift_last.
+- **AuditRoot82:** added n8_2_body_check_reading (premises: PassesMeasurable, ∃Φ a.e. reading + RecordNearK). AuditN92 prints the axioms of the new theorems.
+- **Ancestor trace table:** appended to 8.2/NEARTOP-DECOMPOSITION.md.
+- **Staged in stage-next.sh** (after the critical ticket): N8_2Split, N8_2Cap, N8_2FarCum, N8_2Lift, AuditN92.

@@ -1046,3 +1046,24 @@ Next, L2a, the explicit aux lens chart:
   - C: b64 pending.
   - D: 27.1 board drafts.
 - Hourly fetch at 2026-12-21T10:05Z: github/main is still 534eea09, so no merge is needed. HEAD e6d187de (= team/c2). b64 (lq 3941449) is still 3rd in the queue, MemAvailable ~21G.
+
+## 2026-12-21T10:07Z — 27.1 a.e. version of the ray step (board only)
+- Tested.ae_decoder_of_conditional_ae and RayStep.ray_cap_step_ae added.
+- hφ interface made precise in DESIGN (two pieces with Lib ingredients; W1 25.6 drafts are related and stay reserved, used by provenance only).
+- 29 drafts, 188 probe lines. HEAD e6d187de. b64 (lq 3941449) is still queued.
+
+## 2026-12-21T10:10Z — 27.1 statement-match harness (board only)
+- OUTAGE.md asks for a root application with an exact statement-match harness. Added drafts/N27_1Harness.lean: examples checking the ROOT-PATCH premise lambdas give exactly H22…H26 from the frozen n22_1…n26_1, and `Goal k = verbatim frozen n27_1 conclusion := rfl`. Added probes/H_N27_1.lean (imports S27Arrival; the frozen n27_1 has that verbatim type). Both are in the b65 command in NEXT-TICKET.
+- ROOT-PATCH.md still names `n27_1_of` (five premises ⇒ Goal). It is not yet provable: open are the hφ measurability, cap geometry and chaining for Part A, and EventLower for Part B. The current conditional roots are n27_1_of_parts and n27_1_of_eventLower, intermediate only.
+- Note: the 27.1 drafts (30 files) have never been compiled. b65 is their first compile.
+- HEAD e6d187de. b64 (lq 3941449) is still 3rd.
+
+## 2026-12-21T10:12Z — 27.1 static name check of the uncompiled drafts (board only)
+- Indexed all declarations: Mathlib, ig packages, tree, drafts; 319k names.
+- Two stale names fixed:
+  - `ENNReal.two_ne_top` (removed from this Mathlib) → `ENNReal.ofNat_ne_top` (Levy, Limsup).
+  - `isProbabilityMeasure_map` (now an unconditional instance) → `inferInstance` (Decoder, Fields, Seq).
+- All namespace-qualified Lib references (N*_*.name) resolve to a declaration in the matching namespace.
+- Remaining unmatched tokens were checked by hand: tactics, module names, Lean-core lemmas, to_dual/to_additive-generated names (gt_mem_nhds, iInf_congr, le_liminf_of_le, eventually_le_atBot, abs_lt …), structure fields, and a deprecated alias (measurable_pi_lambda, warning only).
+- DESIGN correction: in this Mathlib, Measure.map of a non-AEMeasurable map is a Dirac mass, not 0. This was used in no proof.
+- HEAD e6d187de. b64 (lq 3941449) is still queued.

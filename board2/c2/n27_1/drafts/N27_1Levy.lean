@@ -52,7 +52,7 @@ theorem ae_tsum_eq_top_of_lower {Ω : Type} {m0 : MeasurableSpace Ω} {P : Measu
   have hE : MeasurableSet[⨆ i, ℱ i] {ω | ∑' n, p n ω = ∞} := by
     letI : MeasurableSpace Ω := ⨆ i, ℱ i
     exact (Measurable.ennreal_tsum hpm) (measurableSet_singleton ∞)
-  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.two_ne_top
+  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.ofNat_ne_top
   refine N20_1Z.ae_mem_of_lower ℱ hE hpos (Eventually.of_forall fun n S hS => ?_)
   have hSm : MeasurableSet S := ℱ.le n S hS
   by_cases hS0 : P S = 0

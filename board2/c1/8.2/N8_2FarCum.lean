@@ -37,7 +37,8 @@ open IGBlueprint IGBlueprint.Lib InteractingSLE N8_2Up
 theorem ordered_farLeft {w : Word} (hw : w.ordered) {x c : ℝ} (hx : ∀ p ∈ w.left, x ≤ p.1)
     (hx0 : x < 0) : (farLeft w x c).ordered := by
   obtain ⟨h1, h2, h3, h4⟩ := hw
-  exact ⟨antitone_append (a := (x, c)) h1 hx, nonpos_append (a := (x, c)) h2 hx0.le, h3, h4⟩
+  exact ⟨antitone_append (l := w.left) (a := (x, c)) h1 hx,
+    nonpos_append (l := w.left) (a := (x, c)) h2 hx0.le, h3, h4⟩
 
 theorem ordered_newRoot (u : Word) (k x : ℝ) : (u.atNewRoot k x).ordered := by
   unfold Word.atNewRoot

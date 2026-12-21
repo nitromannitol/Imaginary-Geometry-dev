@@ -54,7 +54,7 @@ instance pairedKernel_markov (q : ℝ) : IsMarkovKernel (pairedKernel q) := by
       else Measure.dirac ((default : Curve), (0 : HField)))
   split_ifs with h
   · haveI : IsProbabilityMeasure (N2_3KK.exists_coupled_kernel.choose (q, w)) := ⟨h⟩
-    exact isProbabilityMeasure_map N4_6.measurable_rawPair.aemeasurable
+    exact inferInstance
   · infer_instance
 
 theorem pairedKernel_spec {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.ordered) :

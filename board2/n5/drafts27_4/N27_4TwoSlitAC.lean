@@ -644,6 +644,7 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
           MapsTo f_ext (Ioo (x_min - δ_col) (x_min + δ_col) |> (fun S => (fun t : ℝ => (t : ℂ)) '' S)) H ∧
           MapsTo f_ext (Ioo (x_max - δ_col) (x_max + δ_col) |> (fun S => (fun t : ℝ => (t : ℂ)) '' S)) H) ∧
         Lift H (f₀ h) (a₀ h) ∧
+        (∀ w ∈ H, a₀ h w = -(RLC.G8Det.Late.canonDerivLog B (f₀ h w)).im) ∧
         (∀ t ∈ Ioo (x_min - δ_col) (x_min + δ_col),
           Tendsto (fun z =>
             hvalue (M_u h) (f₀ h z) +
@@ -3309,6 +3310,7 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
         MapsTo f_ext ((fun t : ℝ => (t : ℂ)) '' Ioo (x_min - δ_col) (x_min + δ_col)) H ∧
         MapsTo f_ext ((fun t : ℝ => (t : ℂ)) '' Ioo (x_max - δ_col) (x_max + δ_col)) H) ∧
       Lift H (f₀ h) (a₀ h) ∧
+      (∀ w ∈ H, a₀ h w = -(RLC.G8Det.Late.canonDerivLog (B_of h) (f₀ h w)).im) ∧
       (∀ t ∈ Ioo (x_min - δ_col) (x_min + δ_col),
         Tendsto (fun z =>
           hvalue (M_u h) (f₀ h z) +
@@ -3513,7 +3515,7 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
       hfp.1, hfp.2.2.1,
       ⟨f_ext, hfext_c, hfext_eq, hfext_L, hfext_R,
         fun _ ⟨t, ht, rfl⟩ => (hlimL_res t ht).1, fun _ ⟨t, ht, rfl⟩ => (hlimR_res t ht).1⟩,
-      hfp.2.2.2.1, fun t ht => (hlimL_res t ht).2, fun t ht => (hlimR_res t ht).2,
+      hfp.2.2.2.1, fun _ _ => if_pos hEf, fun t ht => (hlimL_res t ht).2, fun t ht => (hlimR_res t ht).2,
       hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2.1, hp.2.2.2.2.2.2.1,
       hp.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.2.2.1,
       hp.2.2.2.2.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.2.2.2.2.2.1,

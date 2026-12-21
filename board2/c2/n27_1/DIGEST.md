@@ -1,4 +1,4 @@
-# 27.1 digest for lead (igc-c2, board only) — 2026-12-21T09:13Z
+# 27.1 digest for lead (igc-c2, board only) — 2026-12-21T09:13Z, updated 2026-12-21T10:12Z
 
 All drafts are under drafts/; none has been compiled yet. One check route needs no tree edit: probes/mkcombined.py
 builds probes/C_N27_1.lean (all 23 drafts concatenated in dependency order, 40 built external imports, none with
@@ -87,6 +87,42 @@ Correction posted 08:31Z: (L1′) without the H0 restriction was false. I have f
     through the lead's kernel-uniqueness route.
 - Part B cap input (a): constant absorption drafted (CapTV.restrictDist_regular_congr, exists_const_shift via
   N25_2.exists_cutoff).
+
+## Update 2026-12-21T10:12Z (outage period; all board-only, uncompiled until b65)
+Counts: 30 drafts, 188 `#print axioms` lines, 58 built S27-free external imports.
+
+**Resolved since 09:13Z**
+- Fixing G (lead 07:24Z kernel route), done in a simpler form:
+  - Tested.decoder_eq_of_tested: any fixed measurable D with the identity-launch graph property recovers the actual continuation under every tested law (G = D on the model experiment, then J' ≪ experiment).
+  - CapDecoders.exists_cap_decoders: such D_i exist, one per ready word, from proven 4.1 (Lib N4_1.agreement_graph_L3).
+  - CapDecoders.chordal_decoder_eq: the same D decodes every valid launch matching the identity launch (N4_1.agreement_common + experiment_equiv_actual_record). The chordal side needs proven 4.1 only.
+- Ray-side step:
+  - Tested.ae_decoder_of_conditional / _ae: fiberwise decoder identities integrate along Conditional (Lib N1_1.ae_of_conditional; the _ae version via N1_1.map_pair_eq_compProd + Measure.ae_ae_of_ae_compProd).
+  - RayStep.ray_cap_step / _ae / _family: at a cap stop of exitJoint, D_ι(cap field) = actual continuation a.s. on the admissible set (H22 + H25 clause 1).
+- Step decoders as functions of the corridor field:
+  - CapChart.cap_field_factor: a ray cap field is a pullAdd of coordField (Lib N4_6FieldCompose.pullAdd_comp).
+  - CapChart.pullAdd_restrict_input and chordal_step: chordal cap fields read only restrictField C.obs.
+  - CapChart.measurable_capStep: a countable cap family with a measurable index is a measurable Φ.
+- I-c(iii) matched:
+  - CorridorFit.matched_of_limits (Word.mean boundary values via Lib N4_1.mean_spec').
+  - CorridorFit.contact_turn (lift → n·2π on contact intervals via my S27-free N6_4Reflect/N6_4Turn).
+  - WallGap.wall_reading_mem / lam_one_add_wall: the wall corridor word reads k − 4 ∈ (crit k, avoid k), exactly n5_4's OpenReading window for flowing k; λ(1 + (k − 4)) = λ − period k.
+- Root harness: Harness.lean (ROOT-PATCH premise lambdas have types H22…H26; Goal k = verbatim n27_1 conclusion) and probes/H_N27_1.lean (verbatim text against S27Arrival's n27_1).
+
+**Precise technical interface (not a mathematical gap)**: hφ, the a.e.-measurability of the InteriorTests reading fromExit.
+- Design: countably-valued cap stops, so that only fixed-time measurability is needed.
+- Field part at fixed s: Lib N29_2ExteriorCorrection.exists_measurable_exteriorCorrection_from_trace + N29_2.measurable_pullAdd_chartFamily (pattern N29_2OpeningField.measurable_exterior_pullback).
+- Curve part: Lib measurable_inward_of_cont + N20_1T.exists_measurable_tip. W1's reserved, unverified board drafts N25_6CurveRead.aemeasurable_toEdge(_of_escape) would be used by provenance after verification.
+
+**Still open for Part A**
+- (G1) Cap geometry: the countable opening family O_i, a fixed nest N and a measurable index ι from the stop data; admissibility (lifted word, usable, unforced, MapsTo into V); the matching corridor launch B_i with chart = C.f ∘ (cap map); matchesOn.
+- (G2) Chaining over successive cap stops (τ_n, V_n): the exit laws of V_n vs the maximal law (Maximal's exit marginals) to obtain h1s for positive_of_corridor.
+- (G3) e2 (fresh) and the terminal-index limit, read off the decoded chordal segments (simple a.s. by n23_1 clause 3; landing with the reading λ − P).
+- I-c residue (i) collar boundary values and (ii) arc-tip normalisation.
+
+**Still open for Part B**: inputs (a)/(b) of the cap section bound (unchanged).
+
+No MATH QUESTION.
 
 ## Next on return of b64
 1. 6.4 critical path: parse, fix or commit, gates, push, READY.

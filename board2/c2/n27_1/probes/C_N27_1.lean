@@ -561,7 +561,7 @@ theorem half_le_measure_tsum_eq_top {Ω : Type} [MeasurableSpace Ω] {P : Measur
   show ∑' n, p n ω = ∞
   by_contra hne
   have ht := ENNReal.tendsto_atTop_zero_of_tsum_ne_top hne
-  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.two_ne_top
+  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.ofNat_ne_top
   obtain ⟨n, hn1, hn2⟩ := (hω.and_eventually (ht.eventually (gt_mem_nhds hpos))).exists
   have hn1' : c / 2 ≤ p n ω := hn1
   exact absurd hn1' (not_le.2 hn2)
@@ -580,7 +580,7 @@ theorem ae_tsum_eq_top {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
   have hhalf := half_le_measure_tsum_eq_top hpm hp1 hc0 hc
   rcases h01 with h0 | h1
   · rw [h0] at hhalf
-    exact absurd (le_zero_iff.1 hhalf) (ENNReal.div_pos hc0 ENNReal.two_ne_top).ne'
+    exact absurd (le_zero_iff.1 hhalf) (ENNReal.div_pos hc0 ENNReal.ofNat_ne_top).ne'
   · exact (ae_iff_measure_eq hS.nullMeasurableSet).2 (by rw [h1, measure_univ])
 
 end IGBlueprint.Lib.N27_1
@@ -812,7 +812,7 @@ theorem ae_map_fst_eq_condDistrib {Ω Y A B : Type} [MeasurableSpace Ω] [Measur
     refine ⟨hF, ha, (Measure.measurable_map _ measurable_fst).comp_aemeasurable hK, ?_, ?_⟩
     · filter_upwards [hp] with y hy
       haveI := hy
-      exact isProbabilityMeasure_map measurable_fst.aemeasurable
+      exact inferInstance
     · intro S T hS hT
       have e : {ω | F ω ∈ S ∧ a ω ∈ T} = {ω | F ω ∈ S ∧ (a ω, b ω) ∈ T ×ˢ (univ : Set B)} := by
         ext ω
@@ -1211,7 +1211,7 @@ theorem ae_frequently_fibre {X : Type} [MeasurableSpace X] {ν : Measure (ℕ �
       have h2 := hj0 r b
       have hab' : j r a - 1 = j r b - 1 := hab
       exact hjinj r (by omega)
-    haveI : IsProbabilityMeasure (ν.map tail) := isProbabilityMeasure_map htm.aemeasurable
+    haveI : IsProbabilityMeasure (ν.map tail) := inferInstance
     rw [hset]
     refine measure_limsup_coord_eq_one' (iIndepFun_coord_map htm (hind.precomp Nat.succ_injective))
       hinj (fun n => measurable_prodMk_left (hA n)) ?_
@@ -1533,7 +1533,7 @@ instance pairedKernel_markov (q : ℝ) : IsMarkovKernel (pairedKernel q) := by
       else Measure.dirac ((default : Curve), (0 : HField)))
   split_ifs with h
   · haveI : IsProbabilityMeasure (N2_3KK.exists_coupled_kernel.choose (q, w)) := ⟨h⟩
-    exact isProbabilityMeasure_map N4_6.measurable_rawPair.aemeasurable
+    exact inferInstance
   · infer_instance
 
 theorem pairedKernel_spec {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.ordered) :
@@ -1840,7 +1840,7 @@ theorem ae_tsum_eq_top_of_lower {Ω : Type} {m0 : MeasurableSpace Ω} {P : Measu
   have hE : MeasurableSet[⨆ i, ℱ i] {ω | ∑' n, p n ω = ∞} := by
     letI : MeasurableSpace Ω := ⨆ i, ℱ i
     exact (Measurable.ennreal_tsum hpm) (measurableSet_singleton ∞)
-  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.two_ne_top
+  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.ofNat_ne_top
   refine N20_1Z.ae_mem_of_lower ℱ hE hpos (Eventually.of_forall fun n S hS => ?_)
   have hSm : MeasurableSet S := ℱ.le n S hS
   by_cases hS0 : P S = 0
@@ -3291,9 +3291,7 @@ theorem ae_decoder_of_conditional_ae {Ω X Y W : Type} [MeasurableSpace Ω] [Mea
     ∀ᵐ ω ∂P, F ω ∈ A → D (F ω) (φ (F ω) (G ω)).2 = (φ (F ω) (G ω)).1 := by
   obtain ⟨K, hG, hR⟩ := hC
   obtain ⟨κ, hκ, hκK, hlaw⟩ := N1_1.map_pair_eq_compProd hG
-  set φ' := hφ.mk _ with hφ'_def
-  have hφ' : Measurable φ' := hφ.measurable_mk
-  have heq : ∀ᵐ z ∂(P.map fun ω => (F ω, G ω)), φ z.1 z.2 = φ' z := hφ.ae_eq_mk
+  obtain ⟨φ', hφ', heq⟩ := hφ
   have hfib : ∀ᵐ x ∂P.map F, ∀ᵐ y ∂κ x, φ x y = φ' (x, y) := by
     rw [hlaw] at heq
     exact Measure.ae_ae_of_ae_compProd heq
@@ -3823,6 +3821,31 @@ theorem chordal_decoder_eq {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid) {w :
 end IGBlueprint.Lib.N27_1
 end
 
+-- ===== N27_1Harness =====
+section
+
+/-! Node 27.1, statement-match harness for ROOT-PATCH.md (board probe; not for installation).
+The premise lambdas of the root patch have exactly the types `H22`…`H26` built from the frozen
+originals, and `Goal k` is the verbatim text of the frozen `n27_1` conclusion. The standalone
+probe `probes/H_N27_1.lean` checks that verbatim text against `IGBlueprint.S27Arrival.n27_1`. -/
+
+set_option autoImplicit false
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+example : H22 := fun p U m hp hU => IGBlueprint.n22_1 p U m hp hU
+example : H23 := fun p hp hq => IGBlueprint.n23_1 p hp hq
+example : H24 := fun c k m hk hc hm => IGBlueprint.n24_3 c k m hk hc hm
+example : H25 := fun k hk => IGBlueprint.n25_6 k hk
+example : H26 := fun k hk U m hu => IGBlueprint.n26_1 k hk U m hu
+example (k : ℝ) : Goal k =
+    ((∀ (e : Side) (J : Set ℝ), IsOpen J → 0 ∈ J → WallTrial k e J) ∧ ShrinkingTrials k) := rfl
+
+end IGBlueprint.Lib.N27_1
+end
+
 -- ===== N27_1RayStep =====
 section
 
@@ -3869,6 +3892,34 @@ theorem ray_cap_step (h22 : H22) {k : ℝ} (hk : 0 < k) (hIT : InteriorTests k)
   haveI : IsProbabilityMeasure (exitJoint p m V U) := (exitJoint_spec h22 hp hU hV).1.1
   have hC := hIT.2 U V m hU hV p hp hpk τ hτ
   exact ae_decoder_of_conditional (F := stopData τ) (G := id)
+    (φ := fun x y => (o x).fromExit N p x.1 y) (D := D) hC hA hφ hD
+    fun x ν hR hx => decoder_eq_of_tested hk hN (ho x hx).2.2.2.2
+      (hR (o x) N (ho x hx).1 (ho x hx).2.1 (ho x hx).2.2.1 (ho x hx).2.2.2.1)
+      (hD.comp (measurable_const.prodMk measurable_id)) (hDmod x hx)
+
+/-- **Ray-side cap step, a.e.-measurable reading.** As `ray_cap_step`, with the cap reading only
+a.e.-measurable for the joint law of (stop data, exit pair). -/
+theorem ray_cap_step_ae (h22 : H22) {k : ℝ} (hk : 0 < k) (hIT : InteriorTests k)
+    {U V : Window} {m : ℂ → ℝ} (hU : properData U m) (hV : exitWindow V U) {p : Seed}
+    (hp : p.good) (hpk : p.q = k) {τ : PlaneRay → ℝ} (hτ : exitStop V (exitJoint p m V U) τ)
+    {N : Nest} (hN : N.valid) {A : Set (ℝ × PlaneRay)} (hA : MeasurableSet A)
+    {o : ℝ × PlaneRay → Opening}
+    (ho : ∀ x ∈ A, (o x).a = x.2.lifted p.ρ x.1 ∧ (o x).usable N ∧ (o x).unforced ∧
+      MapsTo (localCoord (x.2.inv x.1) ∘ (o x).f) (closure (points N.outer.inside)) (points V) ∧
+      (o x).word.ready)
+    {D : ℝ × PlaneRay → Fld N.middle.inside → Curve}
+    (hD : Measurable fun z : (ℝ × PlaneRay) × Fld N.middle.inside => D z.1 z.2)
+    (hDmod : ∀ x ∈ A, ∀ᵐ c ∂paired k (o x).word,
+      D x ((N4_6.idLaunch (o x).word).localField N k c.2) =
+        (N4_6.idLaunch (o x).word).segment N c.1)
+    (hφ : AEMeasurable (fun z : (ℝ × PlaneRay) × ExitPair U => (o z.1).fromExit N p z.1.1 z.2)
+      ((exitJoint p m V U).map fun y => (stopData τ y, id y))) :
+    ∀ᵐ y ∂exitJoint p m V U, stopData τ y ∈ A →
+      D (stopData τ y) ((o (stopData τ y)).fromExit N p (τ y.1) y).2 =
+        ((o (stopData τ y)).fromExit N p (τ y.1) y).1 := by
+  haveI : IsProbabilityMeasure (exitJoint p m V U) := (exitJoint_spec h22 hp hU hV).1.1
+  have hC := hIT.2 U V m hU hV p hp hpk τ hτ
+  exact ae_decoder_of_conditional_ae (F := stopData τ) (G := id)
     (φ := fun x y => (o x).fromExit N p x.1 y) (D := D) hC hA hφ hD
     fun x ν hR hx => decoder_eq_of_tested hk hN (ho x hx).2.2.2.2
       (hR (o x) N (ho x hx).1 (ho x hx).2.1 (ho x hx).2.2.1 (ho x hx).2.2.2.1)
@@ -4087,3 +4138,4 @@ end
 #print axioms IGBlueprint.Lib.N27_1.chordal_decoder_eq
 #print axioms IGBlueprint.Lib.N27_1.ray_cap_step_family
 #print axioms IGBlueprint.Lib.N27_1.ae_decoder_of_conditional_ae
+#print axioms IGBlueprint.Lib.N27_1.ray_cap_step_ae

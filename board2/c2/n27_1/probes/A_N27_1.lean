@@ -186,3 +186,4 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.chordal_decoder_eq
 #print axioms IGBlueprint.Lib.N27_1.ray_cap_step_family
 #print axioms IGBlueprint.Lib.N27_1.ae_decoder_of_conditional_ae
+#print axioms IGBlueprint.Lib.N27_1.ray_cap_step_ae

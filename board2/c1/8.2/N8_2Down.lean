@@ -96,6 +96,37 @@ theorem given_comp_pair_ae {Ω H X Y : Type} [MeasurableSpace Ω] [MeasurableSpa
   filter_upwards [he] with ω hω
   rw [hω]
 
+/-- **The downward arc given the upward end data, with any kernel `K`.** -/
+def DownGivenK (k : ℝ) (u : Wall) (K : UpData → Measure Curve) : Prop :=
+  Given ((passWord k .left u).field k) (upData k u) (fun h => (bothPasses k .left u h).2) K
+
+/-- The kernel of a reading `Φ` of the end data and fresh noise. -/
+def readKernel (k : ℝ) (Φ : UpData × HField → Curve) (r : UpData) : Measure Curve :=
+  ((passWord k r.2.2.1 r.2.2.2).field k).map fun y => Φ (r, y)
+
+/-- **DownGiven from 7.3 and an a.e. measurable reading.** If a jointly measurable `Φ` reads the
+downward arc from the end data and the upward noise almost surely, the downward arc has conditional
+law `readKernel k Φ`. This is the form N1's `N7_3OnePass` machinery supplies: there the retained
+chart is replaced, on the good event, by the measurable wall chart code. -/
+theorem downGivenK_of_ae (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k) {u : Wall}
+    (hu : u.valid) {Φ : UpData × HField → Curve} (hΦ : Measurable Φ)
+    (hae : ∀ᵐ h ∂(passWord k .left u).field k,
+      (bothPasses k .left u h).2 = Φ (upData k u h, (upPass k .left u h).noise)) :
+    DownGivenK k u (readKernel k Φ) := by
+  haveI hP : IsProbabilityMeasure ((passWord k .left u).field k) := (h73 k .left u hk hu).2.1
+  haveI : Nonempty HField := nonempty_of_isProbabilityMeasure ((passWord k .left u).field k)
+  have h2 := (h73 k .left u hk hu).2.2.2.1.2
+  obtain ⟨κ, -, hκK, hg⟩ := given_comp_pair_ae h2 hΦ
+  have hg' : Given ((passWord k .left u).field k) (upData k u)
+      (fun h => (bothPasses k .left u h).2) (fun x => (κ x).map fun y => Φ (x, y)) := by
+    refine RMk.given_congr hg (Eventually.of_forall fun _ => rfl) ?_
+    filter_upwards [hae] with h hh
+    exact hh.symm
+  refine given_congr_kernel hg' ?_
+  filter_upwards [hκK] with x hx
+  rw [hx]
+  rfl
+
 /-- **DownGiven from 7.3 and joint measurability of the reading.** -/
 theorem downGiven_of_measurable (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k) {u : Wall}
     (hu : u.valid) (hΦ : Measurable fun z : UpData × HField => downRead k z.1 z.2) :
@@ -112,8 +143,9 @@ theorem downGiven_of_measurable (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k)
   rw [hx]
   rfl
 
-/-- **Matched upward end data (open analytic input, C1-C6).** -/
-def RecordNear (k : ℝ) : Prop :=
+/-- **Matched upward end data (open analytic input, C1-C6)**, for a kernel `K` of the downward arc
+given the end data. -/
+def RecordNearK (k : ℝ) (K : UpData → Measure Curve) : Prop :=
   ∀ (w : Wall) (c : ℕ → ℝ), w.valid → w.top < 0 → (∀ n, 0 < c n ∧ ∀ i, w.pos i < c n) →
     Tendsto c atTop atTop → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
       ∃ (J : Measure (UpData × UpData)) (G : Set (UpData × UpData)),
@@ -122,7 +154,10 @@ def RecordNear (k : ℝ) : Prop :=
           ((passWord k .left (w.changeTop (c n))).field k).map (upData k (w.changeTop (c n))) ∧
         J.map Prod.snd = ((passWord k .left w).field k).map (upData k w) ∧
         J Gᶜ ≤ ENNReal.ofReal (ε / 2) ∧
-        ∀ l ∈ G, N8_2Prox.Near ε (ENNReal.ofReal (ε / 2)) (downKernel k l.1) (downKernel k l.2)
+        ∀ l ∈ G, N8_2Prox.Near ε (ENNReal.ofReal (ε / 2)) (K l.1) (K l.2)
+
+/-- `RecordNearK` for the literal downward reading. -/
+def RecordNear (k : ℝ) : Prop := RecordNearK k (downKernel k)
 
 /-- The downward marginal of the directed walk law is the law of the downward arc. -/
 theorem map_snd_directWalkLaw {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k) {u : Wall}
@@ -133,9 +168,9 @@ theorem map_snd_directWalkLaw {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k) {u
   exact AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable (hmeas u hu)
 
 /-- **NearTop from the downward conditional laws and matched end data.** -/
-theorem nearTop_of_records {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
-    (hdown : ∀ u : Wall, u.valid → DownGiven k u) (hrec : RecordNear k) :
-    N8_2Root.NearTop k := by
+theorem nearTop_of_recordsK {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
+    {K : UpData → Measure Curve} (hdown : ∀ u : Wall, u.valid → DownGivenK k u K)
+    (hrec : RecordNearK k K) : N8_2Root.NearTop k := by
   intro w c hw ht hc hcl ε hε
   filter_upwards [hrec w c hw ht hc hcl ε hε] with n hn
   obtain ⟨J, G, hJ, hG, hJ1, hJ2, hGc, hnear⟩ := hn
@@ -152,5 +187,19 @@ theorem nearTop_of_records {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
   calc ENNReal.ofReal (ε / 2) + J Gᶜ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) := by
         gcongr
     _ = ENNReal.ofReal ε := h2
+
+/-- `nearTop_of_recordsK` for the literal downward reading. -/
+theorem nearTop_of_records {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
+    (hdown : ∀ u : Wall, u.valid → DownGiven k u) (hrec : RecordNear k) :
+    N8_2Root.NearTop k :=
+  nearTop_of_recordsK (K := downKernel k) hmeas hdown hrec
+
+/-- **NearTop from 7.3, an a.e. reading and matched end data.** -/
+theorem nearTop_of_reading (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k)
+    (hmeas : N8_2Root.PassesMeasurable k) {Φ : UpData × HField → Curve} (hΦ : Measurable Φ)
+    (hae : ∀ u : Wall, u.valid → ∀ᵐ h ∂(passWord k .left u).field k,
+      (bothPasses k .left u h).2 = Φ (upData k u h, (upPass k .left u h).noise))
+    (hrec : RecordNearK k (readKernel k Φ)) : N8_2Root.NearTop k :=
+  nearTop_of_recordsK hmeas (fun u hu => downGivenK_of_ae h73 hk hu hΦ (hae u hu)) hrec
 
 end IGBlueprint.Lib.N8_2Down

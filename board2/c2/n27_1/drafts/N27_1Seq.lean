@@ -131,7 +131,7 @@ theorem ae_frequently_fibre {X : Type} [MeasurableSpace X] {ν : Measure (ℕ �
       have h2 := hj0 r b
       have hab' : j r a - 1 = j r b - 1 := hab
       exact hjinj r (by omega)
-    haveI : IsProbabilityMeasure (ν.map tail) := isProbabilityMeasure_map htm.aemeasurable
+    haveI : IsProbabilityMeasure (ν.map tail) := inferInstance
     rw [hset]
     refine measure_limsup_coord_eq_one' (iIndepFun_coord_map htm (hind.precomp Nat.succ_injective))
       hinj (fun n => measurable_prodMk_left (hA n)) ?_

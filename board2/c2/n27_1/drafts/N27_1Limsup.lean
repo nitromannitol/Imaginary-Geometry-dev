@@ -102,7 +102,7 @@ theorem half_le_measure_tsum_eq_top {Ω : Type} [MeasurableSpace Ω] {P : Measur
   show ∑' n, p n ω = ∞
   by_contra hne
   have ht := ENNReal.tendsto_atTop_zero_of_tsum_ne_top hne
-  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.two_ne_top
+  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.ofNat_ne_top
   obtain ⟨n, hn1, hn2⟩ := (hω.and_eventually (ht.eventually (gt_mem_nhds hpos))).exists
   have hn1' : c / 2 ≤ p n ω := hn1
   exact absurd hn1' (not_le.2 hn2)
@@ -121,7 +121,7 @@ theorem ae_tsum_eq_top {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
   have hhalf := half_le_measure_tsum_eq_top hpm hp1 hc0 hc
   rcases h01 with h0 | h1
   · rw [h0] at hhalf
-    exact absurd (le_zero_iff.1 hhalf) (ENNReal.div_pos hc0 ENNReal.two_ne_top).ne'
+    exact absurd (le_zero_iff.1 hhalf) (ENNReal.div_pos hc0 ENNReal.ofNat_ne_top).ne'
   · exact (ae_iff_measure_eq hS.nullMeasurableSet).2 (by rw [h1, measure_univ])
 
 end IGBlueprint.Lib.N27_1

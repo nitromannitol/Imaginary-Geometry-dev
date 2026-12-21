@@ -658,3 +658,25 @@ Performed independent read-only review of Q012 (`IGBlueprint/S25Interior.lean`, 
   - Fixed primary-lane `n7_2_drafts/` pre-compile catches: 19 bare `zero_le` -> `zero_le _` (`N7_2Girsanov`, `N7_2ItoLog`, `N7_2Pocket`), `Finset.cons_nonempty a t` -> `Finset.cons_nonempty ha` (`N7_2Girsanov`), `hqof.2.2.2.2.1.1.1.continuousOn` -> `.2` (`N7_2LoewnerLim`), `InteractingSLE.Girsanov.memLp_riemannSum` explicit `(n, T)` args (`N7_2ItoLog`), `ENNReal.ofReal_eq_coe_nnreal` -> `ENNReal.ofReal_coe_nnreal` + `NNReal.coe_pos.1` in `proportional` packaging (`N7_2`), and missing `hrem` arg in `N7_3.lean` call to `N7_3Base.aemeasurable_turned_word_field`.
   - Verified all 180+ `N7_3Pocket.*` call sites across all 7 rewired modules match exact signatures, and all 323 unique qualified Mathlib symbols in `n7_2_drafts/*.lean` exist in Lean 4.29 / Mathlib 4.29.
 - **Next**: Complete full Mathlib 4.29 qualified-symbol & signature audit across `n7_3_drafts/` and `n8_1_drafts/`, check `dependency-review.tsv` + active boards for next prospective high-descendant unreserved lane (board-only while `PID 3933257` waits), and immediately execute safe-idle setup-JSON cleanup + `76.1` Checkpoint 1 release + `7.2` root verification the moment `PID 3933257` exits.
+
+## 2026-12-21 10:12Z — Board-Only Lane Reservation: Node 9.1 (`IGBlueprint.n9_1`, 199 open descendants)
+
+- **Active boards checked (`c1, c2, n2..n5, w1..w3, lead`)**: Confirmed 100% zero overlap / zero prior reservation for `9.1` (`IGBlueprint.n9_1`, `IGBlueprint/Lib/N9_1*`).
+- **Reserved exclusive scope (board-only while `PID 3933257` waits)**:
+  - `IGBlueprint/Lib/N9_1.lean` (drafted first at `board2/n1/n9_1_drafts/N9_1.lean`),
+  - ONLY the `n9_1` proof body and additive leading `import IGBlueprint.S06` + `import IGBlueprint.Lib.N9_1` in `IGBlueprint/S09.lean` (verified `S06`, `N6_3Field`, `N7_1All` are all 100% `S09`-free!).
+- **Exact proof architecture**:
+  - For `0 < k < 4` (`flowing k`): `p.protectedWord k` is `legal`, so exact frozen `IGBlueprint.n6_3` gives `EndTrivial (p.reference k)` directly (passed as an explicit premise `h63` to `IGBlueprint.Lib.N9_1.n9_1_of_n6_3`, with `IGBlueprint/S09.lean` applying `IGBlueprint.n6_3`).
+  - For `k = 4`: `N7_1All.reversal_four` (sole reviewed carrier `External.WangWuLevel.level_line_reversal`) gives `TermIdent 4 w` for every `legal` word `w` via `0 < k` generalization of `N6_3Init.init_germ`, and `N6_3.n6_3_of_bridges` + `N6_3Field.hrest_of` + `N6_3Arg.hsemi_of_rest` + `N6_3Open.null_of_open` (all already taking `hk : 0 < k`!) yield `EndTrivial (chordal 4 w)` for every `legal` word `w`, hence `EndTrivial (p.reference 4)`.
+- **Priority unchanged**: `PID 3933257` (`task-4576`) remains the sole immutable `lq` ticket; `76.1` Checkpoint 1 -> `7.2` -> `7.3` -> `8.1` remain strictly ahead of `9.1` in live verification order.
+
+## 2026-12-21 10:16Z — Node 9.1 Board Draft Complete & Node 8.3 Board-Only Reservation
+
+- **Node 9.1 (`IGBlueprint.n9_1`, 199 open descendants) — Board-only draft COMPLETE (UNVERIFIED)**:
+  - Drafted `board2/n1/n9_1_drafts/N9_1.lean` (592 lines, `0 sorry/admit/axiom`, `(0,0,0)` balance, `S09=False`, imports ONLY already-compiled `main` modules: `N6_3Field`, `N6_3Init`, `N6_3Match`, `N7_1All`, `N7_1`) + exact 1-line root patch `board2/n1/n9_1_drafts/S09-n9_1-patch.md`.
+  - Exports `IGBlueprint.Lib.N9_1.n9_1_of_n6_3` (exact `n6_3` premise for `0 < k < 4`; `N7_1All.reversal_four` + `0 < k` generalization of `N6_3` initial-germ/restart pipeline for `k = 4`).
+- **New Board-Only Lane Reservation — Node 8.3 (`IGBlueprint.n8_3`, 201 open descendants)**:
+  - Active boards checked (`c1, c2, n2..n5, w1..w3, lead`): Confirmed 100% zero overlap / zero prior reservation for `8.3` (`IGBlueprint.n8_3`, `IGBlueprint/Lib/N8_3*`).
+  - Reserved exclusive scope (board-only while `PID 3933257` waits): `IGBlueprint/Lib/N8_3*` (`board2/n1/n8_3_drafts/{N8_3Moving,N8_3Remote,N8_3}.lean`) + ONLY the `n8_3` proof body & additive leading `Lib` import in `IGBlueprint/S08.lean` (100% `S07`/`S08`-free closure!).
+  - Exact 100% strict proof architecture: (1) `N8_3Moving`: `N4_4.n4_4` + `N2_8` + `N6_1.n6_1_of_distortion` on tiny boxes around nonzero marks + `N8_1StageAlign` -> coupling `stageLaw k w` and `stageLaw k (v n)` with `Align (ε n)` on `life < ⊤` and exact equality `p.1 = p.2` on `life = ⊤`; (2) `N8_3Remote`: single-remote-mark Girsanov up to `τ_{R_n}` + `τ_{δ L n}` + Joukowsky diameter bound + `N6_1` 2-box collapse + `N10_1.uniform_cap_estimate` -> coupling `stageLaw k (v n)` and `stageLaw k ((v n).lastLeft (L n))` with exact equality on `life < ⊤` and `CommonCut B (L n)` on `life = ⊤`; (3) `N8_3`: disintegration gluing along `stageLaw k (v n)` -> `n8_3_strict` (100% strict, zero open upstream inputs!).
+- **Active `lq` ticket**: `PID 3933257` (`task-4576`) still alive & queued (`04:43` elapsed). Live tree, `.lake`, and git remain 100% untouched.

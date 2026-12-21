@@ -16,7 +16,9 @@ tolerance `ρ > 0`:
 * `UpMatch k M`: for every tolerance the end data couple with unmatched mass tending to zero.
 * `DownMatch k M`: for every `ε` some tolerance makes matched kernels `ε`-near, for original records
   in a measurable set of mass `≥ 1 - ε`. This set lets the bound be uniform.
-* `recordNear_of_match`: `UpMatch` and `DownMatch` give `RecordNear`.
+* `recordNear_of_match`: `UpMatch` and `DownMatch` give `RecordNearK` (for any kernel `K` of the
+  downward arc given the end data: the literal `downKernel k` or a measurable reading
+  `readKernel k Φ`).
 * `downMatch_of_levels`: `DownMatch` from measurable increasing levels covering almost every
   original record. This is the "for fixed common record, then bounded convergence" step, which uses
   continuity of the (probability) record law from above.
@@ -48,11 +50,11 @@ def UpMatch (k : ℝ) (M : ℝ → Set (UpData × UpData)) : Prop :=
 /-- **The downward comparison at matched records (C3-C6).** For every `ε`, some tolerance makes the
 downward kernels of matched pairs `ε`-near, for original records in a measurable set whose
 complement has mass at most `ε`. -/
-def DownMatch (k : ℝ) (M : ℝ → Set (UpData × UpData)) : Prop :=
+def DownMatch (k : ℝ) (K : UpData → Measure Curve) (M : ℝ → Set (UpData × UpData)) : Prop :=
   ∀ w : Wall, w.valid → w.top < 0 → ∀ ε : ℝ, 0 < ε →
     ∃ ρ : ℝ, 0 < ρ ∧ ∃ A : Set UpData, MeasurableSet A ∧ upLaw k w Aᶜ ≤ ENNReal.ofReal ε ∧
       ∀ l ∈ M ρ, l.2 ∈ A →
-        N8_2Prox.Near ε (ENNReal.ofReal ε) (downKernel k l.1) (downKernel k l.2)
+        N8_2Prox.Near ε (ENNReal.ofReal ε) (K l.1) (K l.2)
 
 theorem ofReal_quarter {ε : ℝ} (hε : 0 < ε) :
     ENNReal.ofReal (ε / 4) + ENNReal.ofReal (ε / 4) = ENNReal.ofReal (ε / 2) := by
@@ -62,9 +64,9 @@ theorem ofReal_quarter {ε : ℝ} (hε : 0 < ε) :
   ring
 
 /-- **RecordNear from matched records and the matched downward comparison.** -/
-theorem recordNear_of_match {k : ℝ} {M : ℝ → Set (UpData × UpData)}
-    (hM : ∀ ρ, MeasurableSet (M ρ)) (hup : UpMatch k M) (hdown : DownMatch k M) :
-    RecordNear k := by
+theorem recordNear_of_match {k : ℝ} {K : UpData → Measure Curve} {M : ℝ → Set (UpData × UpData)}
+    (hM : ∀ ρ, MeasurableSet (M ρ)) (hup : UpMatch k M) (hdown : DownMatch k K M) :
+    RecordNearK k K := by
   intro w c hw ht hc hcl ε hε
   have hε4 : 0 < ε / 4 := by linarith
   obtain ⟨ρ, hρ, A, hA, hAc, hnear⟩ := hdown w hw ht (ε / 4) hε4
@@ -96,13 +98,13 @@ For each `ε`, measurable increasing levels `A m` of original records cover almo
 and at level `m` the tolerance `1/(m+1)` makes matched kernels `ε`-near. Continuity of the finite
 record law from above then gives `DownMatch`. -/
 theorem downMatch_of_levels (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k)
-    {M : ℝ → Set (UpData × UpData)}
+    {K : UpData → Measure Curve} {M : ℝ → Set (UpData × UpData)}
     (hlev : ∀ w : Wall, w.valid → w.top < 0 → ∀ ε : ℝ, 0 < ε →
       ∃ A : ℕ → Set UpData, (∀ m, MeasurableSet (A m)) ∧ Monotone A ∧
         (∀ᵐ l ∂upLaw k w, ∃ m, l ∈ A m) ∧
         ∀ m, ∀ l ∈ M (1 / ((m : ℝ) + 1)), l.2 ∈ A m →
-          N8_2Prox.Near ε (ENNReal.ofReal ε) (downKernel k l.1) (downKernel k l.2)) :
-    DownMatch k M := by
+          N8_2Prox.Near ε (ENNReal.ofReal ε) (K l.1) (K l.2)) :
+    DownMatch k K M := by
   intro w hw ht ε hε
   obtain ⟨A, hAm, hAmono, hAae, hAnear⟩ := hlev w hw ht ε hε
   haveI := isFinite_upLaw h73 hk hw

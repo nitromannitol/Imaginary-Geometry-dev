@@ -33,6 +33,7 @@ for m in order:
     lines = [l for l in mods[m].splitlines() if not re.match(r'^import\s', l)]
     body.append(f'-- ===== {m} =====\nsection\n' + '\n'.join(lines) + '\nend\n')
 axl = [l for l in open(probe).read().splitlines() if l.startswith('#print axioms')]
+assert all(not l.startswith('example') for l in open(probe).read().splitlines()), 'harness examples belong in drafts/N27_1Harness.lean'
 with open(out, 'w') as fh:
     fh.write('\n'.join(f'import {e}' for e in ext) + '\n\n' + '\n'.join(body) + '\n' + '\n'.join(axl) + '\n')
 print('order:', ' '.join(order)); print('external imports:', len(ext), 'axiom lines:', len(axl))

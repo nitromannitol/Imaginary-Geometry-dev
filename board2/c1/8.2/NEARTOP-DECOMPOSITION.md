@@ -82,3 +82,37 @@ Then topCore_of_near (with the exact 7.3 premise) gives TopCore, and n8_2_of_cor
   assembly, N8_2Prem (8.1 word premise), PocketTop, WalksInHalf (given measurability).
 - Open analytic inputs: C1 stage level (FarStage) and its walk-level iteration, C2, C3, C4, C6. C5 comes from the 8.1 premise.
 - G1 is done (given_comp_pair). The C1 algebra is done (N8_2Up). Neither is compiled yet: both are staged for b-next-82.
+
+## Trace to named ancestors (2026-12-21T10:13:53Z, lead 09:51Z directive; all board drafts, uncompiled)
+The 8.2 node row uses 2.1 2.6 6.1 7.3 8.1 9.2. The proposed S08 body (audits/AuditRoot82, n8_2_body_check_reading) needs:
+
+| Premise in the body | Status | Named inputs |
+|---|---|---|
+| N73 | exact frozen n7_3 (defeq audit) | 7.3 |
+| PassesMeasurable k | open | N1 board N7_3OnePass.aemeasurable_bothPasses (7.3 Lib output) |
+| Φ measurable with downArc = Φ(upData, noise) a.e. | open | N1 N7_3OnePass machinery (wallChartAt code on the good event, measurable_stepCode, measurable_remCode); 7.3 |
+| RecordNearK k (readKernel k Φ) | reduced, see below | |
+
+RecordNearK ⇐ (N8_2Split.recordNear_of_match) UpMatch k M + DownMatch k K M for one measurable tolerance family M.
+DownMatch ⇐ (downMatch_of_levels) measurable increasing levels: "for fixed common record", then bounded convergence (proved).
+
+UpMatch (C1 + C2):
+- C1, step algebra (proved, N8_2Lift):
+  - record_stepWith_lift: an active step with common stages keeps the far lift;
+  - connect_lift: a connector to an original site keeps the lift (uses N8_2NewRoot.newRootFar, proved);
+  - ready_farLeft_iff: the lift has the same readiness;
+  - connect_lift_last: at the last connector the original completes along the ray and the lift re-roots at the far mark.
+- C1, stage level (open: FarStage, refined to CommonStage): the far force drift is O(c/|xf|) on fixed capacity and driver bounds; bounded Girsanov "as in" 6.1. The technique is the Lib Girsanov framework (N6_1Tilt.GirsanovSetup, N6_1Gir); frozen 6.1 itself does not apply, because cumulatives beyond the boxes differ.
+- C1, iteration (open): the record chain record_{n+1} = step(record_n, stage_n), with stage_n | history ~ stageLaw k word_n. The inputs are 7.3 fresh clause 1 and Sampler (N42_1Sampler.sampler_given), plus exhaustion: the original's finitely many killed stages have compact traces.
+- C2 (proved modulo LastWord facts, N8_2Cap + N8_2FarCum):
+  - the extra arc meets B(0,R) with probability ≤ C (R/X)^a → 0 (n9_2 = N92, audited);
+  - its word v is Protected (protected_far) given the original last-connector word's facts:
+    - (i) left cumulatives ≤ -2-avoid k: "final totals -2-w" (2.6);
+    - (ii) right cumulatives ≥ avoid k: "t along the middle" (7.3 shieldorder);
+    - (iii) changed left total in (-2,B]: "left weight -2+w".
+
+DownMatch (C3-C6, open):
+- C3: inverse strip charts converge uniformly (Pommerenke 1.8/2.4; published Lib N8_2Kernel.kernel_uniform).
+- C4: drop drifts to width δ at cost O(δ) (Girsanov as in 6.1), common Jacobi increments (2.1), Gronwall.
+- C5: continuation through thresholds and relaunches (8.1 word clause = N8_2Prem.N81Words, audited).
+- C6: hull displacement O(δ) (elementary Loewner estimate).

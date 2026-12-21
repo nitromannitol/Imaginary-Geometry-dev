@@ -149,6 +149,8 @@ structure CorridorNestSpec (g : GatePair) (δ_col : ℝ) where
   nx : MushroomNestSpec
   ny : MushroomNestSpec
   hb : b.valid g.x g.y δ_col
+  hx_col : (nx.m₃.δ : ℝ) < δ_col
+  hy_col : (ny.m₃.δ : ℝ) < δ_col
   hsub_x : (fun z => z + (g.x : ℂ)) '' points nx.toNest.middle.inside ⊆ b.obsSet g.x g.y
   hsub_y : (fun z => z + (g.y : ℂ)) '' points ny.toNest.middle.inside ⊆ b.obsSet g.x g.y
 
@@ -241,7 +243,9 @@ theorem exists_corridorNestSpec_covering_pair {g : GatePair} {δ_col : ℝ}
       exact Or.inr ⟨t, ⟨by linarith [ht.1], by linarith [ht.2]⟩, rfl⟩
   obtain ⟨b_spec, hb_val, hb_cov_x, hb_cov_y⟩ :=
     BridgeSpec.exists_bridgeSpec_covering_pair hδ hxy hMx_comp hMy_comp hMx_sub' hMy_sub'
-  refine ⟨⟨b_spec, nx, ny, hb_val, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨b_spec, nx, ny, hb_val,
+    hxδ₃.trans_le ((min_le_left _ _).trans (by linarith)),
+    hyδ₃.trans_le ((min_le_left _ _).trans (by linarith)), ?_, ?_⟩, ?_, ?_⟩
   · intro w hw
     have hmem : w ∈ closure ((fun z => z + (g.x : ℂ)) '' points nx.toNest.middle.inside) ∩ H := by
       refine ⟨subset_closure hw, ?_⟩

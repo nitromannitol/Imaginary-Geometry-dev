@@ -4,7 +4,7 @@ import IGBlueprint.Lib.N8_2Root
 import IGBlueprint.Lib.N8_2Down
 
 -- C1 audit for the proposed n8_2 body (no frozen edit). The open premises are explicit hypotheses.
-open IGBlueprint
+open IGBlueprint MeasureTheory
 
 /-- N73 is exactly the frozen n7_3, quantified. -/
 example : Lib.N8_2Half.N73 := fun k s u hk hu => n7_3 k s u hk hu
@@ -49,8 +49,29 @@ theorem n8_2_body_check_meas
       hk hu' (hread k hk))
     hrec k hk M hm u hu h b hc hb
 
+/-- The same body with an a.e. measurable reading `Φ` of the downward arc (N1's 7.3 interface:
+`N7_3OnePass` replaces the retained chart by the measurable wall chart code on the good event),
+and matched end data for its kernel `readKernel k Φ`. -/
+theorem n8_2_body_check_reading
+    (hmeas : ∀ k, ordinary k → Lib.N8_2Root.PassesMeasurable k)
+    (hread : ∀ k, ordinary k → ∃ Φ : Lib.N8_2Down.UpData × HField → Curve, Measurable Φ ∧
+      (∀ u : Wall, u.valid → ∀ᵐ h ∂(passWord k .left u).field k,
+        (bothPasses k .left u h).2 = Φ (Lib.N8_2Down.upData k u h, (upPass k .left u h).noise)) ∧
+      Lib.N8_2Down.RecordNearK k (Lib.N8_2Down.readKernel k Φ))
+    (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
+    (u : Wall) (hu : u.valid) (h : u.top < 0) (b : ℕ → ℝ)
+    (hc : ∀ n, 0 < b n ∧ ∀ i, u.pos i < b n) (hb : Filter.Tendsto b Filter.atTop Filter.atTop) :
+    u.shieldLimit (fun n => u.changeTop (b n)) k .left M :=
+  n8_2_body_check hmeas
+    (fun k hk => by
+      obtain ⟨Φ, hΦ, hae, hrec⟩ := hread k hk
+      exact Lib.N8_2Down.nearTop_of_reading (fun k s u hk hu => n7_3 k s u hk hu) hk
+        (hmeas k hk) hΦ hae hrec)
+    k hk M hm u hu h b hc hb
+
 #print axioms n8_2_body_check
 #print axioms n8_2_body_check_meas
+#print axioms n8_2_body_check_reading
 #print axioms n8_2_body_check_down
 #print axioms Lib.N8_2Down.nearTop_of_records
 #print axioms Lib.N8_2Down.downArc_eq

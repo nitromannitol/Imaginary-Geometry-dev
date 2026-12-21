@@ -531,11 +531,13 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
     (hGb_ag : ∀ (m : MushroomNestSpec) (L : Launch), L.valid m.toNest →
       (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k L →
       ∀ᵐ z ∂paired k L.word, G_bare m (L.localField m.toNest k z.2) = L.segment m.toNest z.1) :
-    ∀ᵐ h ∂P, ∀ (q : PreHullSpec) (m : MushroomNestSpec),
-      (q.toLaunch ((S h).reword w₀ s)).valid m.toNest →
-      (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch ((S h).reword w₀ s)) →
-      G_bare m ((q.toLaunch ((S h).reword w₀ s)).localField m.toNest k ((S h).active k h s)) =
-        (q.toLaunch ((S h).reword w₀ s)).segment m.toNest ((S h).liftedFuture s) := by
+    ∀ᵐ h ∂P,
+      ((S h).liftedFuture s).start = pt 0 ∧ ((S h).liftedFuture s).trace ⊆ closure half ∧
+      ∀ (q : PreHullSpec) (m : MushroomNestSpec),
+        (q.toLaunch ((S h).reword w₀ s)).valid m.toNest →
+        (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch ((S h).reword w₀ s)) →
+        G_bare m ((q.toLaunch ((S h).reword w₀ s)).localField m.toNest k ((S h).active k h s)) =
+          (q.toLaunch ((S h).reword w₀ s)).segment m.toNest ((S h).liftedFuture s) := by
   -- Use `N4_6RestartActual.restart_identified_at` on the canonical coupling at constant stopping time `T ≡ s`!
   obtain ⟨ν, hπ⟩ := N4_6RestartGen.exists_canonCond (ρL := w₀.ρL) (ρR := w₀.ρR) hk.1 hw₀.1
   let π : Measure (N4_6RestartGen.XCode w₀.left.length w₀.right.length × LQGMetric.DistOn upperHalfPlaneOpens) := ν
@@ -556,7 +558,7 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
     InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1
   have hstop_s : IsStoppingTime (N4_6RestartGen.drivingFiltration P_c hX) fun _ : Ω_c => (s : WithTop ℝ≥0) :=
     isStoppingTime_const _ _
-  obtain ⟨R, hR⟩ := N4_6RestartActual.restart_identified_at hk.1 hw₀.1 hC hX (fun _ => s) hstop_s
+  obtain ⟨K_c, -, R, hR⟩ := N4_6RestartActual.restart_identified_with_history hk.1 hw₀.1 hC hX (fun _ => s) hstop_s
   -- For each countable `(q, m)`, show a.s. on `P_c` that `(R.u ω).ordered` & validity & matching imply `G_bare m ... = ...`!
   have hper_qm : ∀ (q : PreHullSpec) (m : MushroomNestSpec),
       ∀ᵐ ω ∂P_c, ω ∈ R.F → (q.toLaunch (R.u ω)).valid m.toNest →
@@ -622,24 +624,32 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
       rwa [hS₀_eq C_q (q.toLaunch (R.u ω)) hval (fun _ => rfl) (R.Y ω).1 h0 htr] at heq
     · exact ae_of_all _ fun ω _ hval _ => (hchart_ok ⟨R.u ω, hval⟩).elim
   -- Combine `hR`, `hper_qm`, and `life = ⊤` on `P_c`, then transfer to `P` via `ae_coupled_of_canon`!
-  have hall_c : ∀ᵐ ω ∂P_c, ∀ (q : PreHullSpec) (m : MushroomNestSpec),
-      (q.toLaunch ((Q_c ω).reword w₀ s)).valid m.toNest →
-      (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch ((Q_c ω).reword w₀ s)) →
-      G_bare m ((q.toLaunch ((Q_c ω).reword w₀ s)).localField m.toNest k ((Q_c ω).active k (h_c ω) s)) =
-        (q.toLaunch ((Q_c ω).reword w₀ s)).segment m.toNest ((Q_c ω).liftedFuture s) := by
+  have hall_c : ∀ᵐ ω ∂P_c,
+      ((Q_c ω).liftedFuture s).start = pt 0 ∧ ((Q_c ω).liftedFuture s).trace ⊆ closure half ∧
+      ∀ (q : PreHullSpec) (m : MushroomNestSpec),
+        (q.toLaunch ((Q_c ω).reword w₀ s)).valid m.toNest →
+        (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch ((Q_c ω).reword w₀ s)) →
+        G_bare m ((q.toLaunch ((Q_c ω).reword w₀ s)).localField m.toNest k ((Q_c ω).active k (h_c ω) s)) =
+          (q.toLaunch ((Q_c ω).reword w₀ s)).segment m.toNest ((Q_c ω).liftedFuture s) := by
     have hgood_c := N4_6RestartGen.ae_good_stageOfC hk.1 hC
-    filter_upwards [hR, ae_all_iff.2 fun q => ae_all_iff.2 fun m => hper_qm q m, hgood_c]
-      with ω hRω hqm hgood q m hval hmatch
+    have hgen_c := N4_6RestartGen.ae_stageOfC_gen hk.1 hw₀.1 hC
+    filter_upwards [hR, ae_all_iff.2 fun q => ae_all_iff.2 fun m => hper_qm q m, hgood_c, hgen_c]
+      with ω hRω hqm hgood hgen
     have hlife : (Q_c ω).life = ⊤ := N61_1.life_eq_top_of_legal hw₀ hgood.2
     have hs_lt : (s : ℝ≥0∞) < ζ_c ω := by change (s : ℝ≥0∞) < (Q_c ω).life; rw [hlife]; exact ENNReal.coe_lt_top
-    obtain ⟨hRF, hRu, hRY⟩ := hRω hs hs_lt
+    obtain ⟨-, hb_g, hb_W, hb_0, hb_l, hb_sh, hRF, hRu, hRY⟩ := hRω hs hs_lt
+    have hlf_eq : (Q_c ω).liftedFuture s = (N4_6RestartGen.pvStage w₀ W_c VL_c VR_c ζ_c (fun _ => s) ω).path :=
+      N4_6Lifted.liftedFuture_eq (N4_6RestartGen.generated_of_mem hgen) hb_g hgen.1.1.1 hb_W hgen.1.2.1 hb_0 hs hs_lt hb_l hb_sh
+    refine ⟨hlf_eq ▸ N4_3Start.path_start hb_g, hlf_eq ▸ N4_1.trace_path_subset hb_g, fun q m hval hmatch => ?_⟩
     have h1 := hqm q m hRF (hRu.symm ▸ hval) (hRu.symm ▸ hmatch)
     simpa only [hRu, hRY] using h1
-  have hall_coupled : ∀ᵐ p ∂coupled k w₀, ∀ (q : PreHullSpec) (m : MushroomNestSpec),
-      (q.toLaunch (p.1.reword w₀ s)).valid m.toNest →
-      (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch (p.1.reword w₀ s)) →
-      G_bare m ((q.toLaunch (p.1.reword w₀ s)).localField m.toNest k (p.1.active k p.2 s)) =
-        (q.toLaunch (p.1.reword w₀ s)).segment m.toNest (p.1.liftedFuture s) := by
+  have hall_coupled : ∀ᵐ p ∂coupled k w₀,
+      (p.1.liftedFuture s).start = pt 0 ∧ (p.1.liftedFuture s).trace ⊆ closure half ∧
+      ∀ (q : PreHullSpec) (m : MushroomNestSpec),
+        (q.toLaunch (p.1.reword w₀ s)).valid m.toNest →
+        (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch (p.1.reword w₀ s)) →
+        G_bare m ((q.toLaunch (p.1.reword w₀ s)).localField m.toNest k (p.1.active k p.2 s)) =
+          (q.toLaunch (p.1.reword w₀ s)).segment m.toNest (p.1.liftedFuture s) := by
     refine N4_6RestartGen.ae_coupled_of_canon hk.1 hw₀.1 hπ ?_
     have hA : ∀ ω : Ω_c, Q_c ω = (N4_6RestartGen.canonPair w₀ (ω.1.down, ω.2)).1 := fun ω => by
       unfold Q_c N4_6RestartGen.canonPair N4_6RestartGen.stageOfC N4_6RestartGen.stageN; congr 1
@@ -654,7 +664,7 @@ with `s₁ > 0`, if `wall : ℝ → ℝ` is continuous on `Ioo (-δ) δ` with `w
 `extendFrom H (fwdMapInv U s₁) (wall t : ℂ) ∈ H` for all `t ∈ Ioo (-δ) δ`, then `(a.reword w₁ s₁)`
 has NO nonzero marks on `wall '' Ioo (-δ) δ` and has bare heights `if u < 0 then -lam k else lam k` there! -/
 theorem reword_free_on_open_wall_of_mapsTo_H {k m_wt δ : ℝ} {s_side : Side}
-    (hk : 0 < k) (hm : 0 < m_wt) (hδ : 0 < δ) {a : Stage} {s₁ : ℝ≥0} (hs₁ : 0 < s₁)
+    (hk : 0 < k) (hm : -2 < m_wt) (hδ : 0 < δ) {a : Stage} {s₁ : ℝ≥0} (hs₁ : 0 < s₁)
     (hga : a.generated) (hWa : Continuous a.W) (h0a : a.W 0 = 0) (hla : a.life = ⊤)
     (hsimp : a.path.Simple) (hch : halfChord a.path) (hHmap : MapsTo a.path.run (Ioo 0 1) half)
     {B_bm : ℝ≥0 → ℝ}
@@ -997,7 +1007,7 @@ cut time `s₁`, opening `x₁`, angle `θ₁`, nest `N₁ = nx.toNest`, field s
 `θ₁ * chi k`), the common ambient graph `G₁ : Fld N₁.middle.inside → Curve` from
 `N5_2.fixed_ambient_graph` reconstructs `seg_target h = (postCutLaunch ...).segment N₁ ((S₁ h).liftedFuture s₁)` a.s.! -/
 theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} {s_side : Side}
-    (hk : flowing k) (hm_wt : 0 < m_wt) (hδ_col : 0 < δ_col)
+    (hk : flowing k) (hm_wt : -2 < m_wt) (hδ_col : 0 < δ_col)
     (hw₁ : (Word.one s_side 0 m_wt).legal) {s₁ : ℝ≥0} (hs₁ : 0 < s₁)
     {P_ref : Measure HField} [IsProbabilityMeasure P_ref]
     {m_bg : ℂ → ℝ} (hm_bg : Harmonic (points hWin) m_bg)
@@ -1115,11 +1125,12 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
     have h1 := (ae_restrict_iff' hEtip_m).1 hEtip_good
     exact measure_mono_null (fun h hh hgood => hh.2 (hgood hh.1)) (ae_iff.1 h1)
   let N_bad_pre : Set HField := toMeasurable P_ref
-    {h | ¬ ∀ (q : PreHullSpec) (m : MushroomNestSpec),
-      (q.toLaunch ((S₁ h).reword w₁ s₁)).valid m.toNest →
-      (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch ((S₁ h).reword w₁ s₁)) →
-      G_bare m ((q.toLaunch ((S₁ h).reword w₁ s₁)).localField m.toNest k ((S₁ h).active k h s₁)) =
-        (q.toLaunch ((S₁ h).reword w₁ s₁)).segment m.toNest ((S₁ h).liftedFuture s₁)}
+    {h | ¬ (((S₁ h).liftedFuture s₁).start = pt 0 ∧ ((S₁ h).liftedFuture s₁).trace ⊆ closure half ∧
+      ∀ (q : PreHullSpec) (m : MushroomNestSpec),
+        (q.toLaunch ((S₁ h).reword w₁ s₁)).valid m.toNest →
+        (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch ((S₁ h).reword w₁ s₁)) →
+        G_bare m ((q.toLaunch ((S₁ h).reword w₁ s₁)).localField m.toNest k ((S₁ h).active k h s₁)) =
+          (q.toLaunch ((S₁ h).reword w₁ s₁)).segment m.toNest ((S₁ h).liftedFuture s₁))}
   have hNpre0 : P_ref N_bad_pre = 0 := by rw [measure_toMeasurable]; exact ae_iff.1 hpre_ae
   have hker_Fp : ∀ᵐ z ∂P_ref.map F_pair, ∀ᵐ h ∂condDistrib id F_pair P_ref z, F_pair h = z := by
     have hdiag : MeasurableSet {q : (Window × (ℕ → ℝ) × Window × Window) × HField | F_pair q.2 = q.1} :=
@@ -3502,15 +3513,6 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                 ((Measure.ae_map_iff (hGb_m m).aemeasurable (N17_2Chart.isClosed_traceIn isClosed_closure).measurableSet).2 hGb_trace)).comp_aemeasurable (hGb_m m).aemeasurable
             have hth : AEMeasurable (fun u => ((G_bare m u).map q_sym.embed).through (B₀.embed '' nx.toNest.inner.edge.trace)) μ_re0 :=
               (N37_3.measurable_through (N4_1.isClosed_E nx.toNest_valid hB0_val)).comp_aemeasurable hmap1
-            have hth_trace : ∀ᵐ u ∂μ_re0, (((G_bare m u).map q_sym.embed).through (B₀.embed '' nx.toNest.inner.edge.trace)).trace ⊆
-                B₀.embed '' closure (onSphere nx.toNest.inner.inside) := by
-              have hS := ((N17_2Chart.isClosed_traceIn (N4_1.isCompact_F nx.toNest_valid hB0_val).isClosed).preimage hth.measurable_mk).measurableSet
-              have hae_mk := hth.ae_eq_mk
-              refine (Measure.ae_map_iff hloc_m.aemeasurable (NullMeasurableSet.of_null ?_)).2 ?_
-              · -- Use `ae_eq_mk` directly on `μ_re0` instead:
-                exact measure_empty
-              -- Wait: cleaner via `ae_of_ae_map` on `hth.mk`!
-            -- Even simpler: prove `NullMeasurableSet` directly via `hth.ae_eq_mk`!
             have hth_tr_mk : ∀ᵐ c ∂μ_re0.map (fun u => ((G_bare m u).map q_sym.embed).through (B₀.embed '' nx.toNest.inner.edge.trace)),
                 c.trace ⊆ B₀.embed '' closure (onSphere nx.toNest.inner.inside) := by
               refine (ae_map_iff hth (N17_2Chart.isClosed_traceIn (N4_1.isCompact_F nx.toNest_valid hB0_val).isClosed).measurableSet).2 ?_
@@ -3654,19 +3656,18 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
         have hq_reh := hqsym_valid_of ((S₁ h).reword w₁ s₁) hBh_val.1 fun u hu hu0 => by
           obtain ⟨t, ht, rfl⟩ := hIcc_wall_sub (Ioo_subset_Icc_self hu)
           exact hfree_h (B₀.wall t) ⟨t, ⟨htL_gt.trans_le ht.1, ht.2.trans_lt htR_lt⟩, rfl⟩ hu0
+        have hall_pre : ((S₁ h).liftedFuture s₁).start = pt 0 ∧ ((S₁ h).liftedFuture s₁).trace ⊆ closure half ∧
+            ∀ (q : PreHullSpec) (m : MushroomNestSpec),
+              (q.toLaunch ((S₁ h).reword w₁ s₁)).valid m.toNest →
+              (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch ((S₁ h).reword w₁ s₁)) →
+              G_bare m ((q.toLaunch ((S₁ h).reword w₁ s₁)).localField m.toNest k ((S₁ h).active k h s₁)) =
+                (q.toLaunch ((S₁ h).reword w₁ s₁)).segment m.toNest ((S₁ h).liftedFuture s₁) := by
+          by_contra hbad; exact hpre_h (subset_toMeasurable P_ref _ hbad)
         have hpre_spec : G_bare m ((q_sym.toLaunch ((S₁ h).reword w₁ s₁)).localField m.toNest k ((S₁ h).active k h s₁)) =
-            (q_sym.toLaunch ((S₁ h).reword w₁ s₁)).segment m.toNest ((S₁ h).liftedFuture s₁) := by
-          have hall_pre : _ := by by_contra hbad; exact hpre_h (subset_toMeasurable P_ref _ hbad)
-          exact hall_pre q_sym m hq_reh.1 hq_reh.2
-        have hlf_geom : ((S₁ h).liftedFuture s₁).start = pt 0 ∧ ((S₁ h).liftedFuture s₁).trace ⊆ closure half := by
-          -- By `N4_6Lifted.liftedFuture_eq`, `liftedFuture` is chosen via `Classical.epsilon` over `{c | c.start = pt 0 ∧ c.trace ⊆ closure half ∧ c.map (zipChart) = future}`
-          -- which is nonempty because `S₁ h` has `generated`, `Continuous W`, `W 0 = 0`, `life = ⊤`!
-          have hpre_spec_ex : ∃ c : Curve, c.start = pt 0 ∧ c.trace ⊆ closure half ∧ c.map ((S₁ h).zipChart s₁) = (S₁ h).future s₁ := by
-            obtain ⟨b, hb_g, hb_W, hb_0, hb_l, hb_sh⟩ := N4_6RestartGen.exists_shifted_stage hga_h hWa_h h0a_h hs₁ (hla_h ▸ ENNReal.coe_lt_top)
-            exact ⟨b.path, N4_3Start.path_start hb_g, N4_1.trace_path_subset hb_g,
-              (N4_6FutureMap.future_eq_map hga_h hb_g hWa_h hb_W h0a_h hb_0 hs₁ (hla_h ▸ ENNReal.coe_lt_top) hb_l hb_sh).symm⟩
-          have hspec := Classical.epsilon_spec hpre_spec_ex
-          exact ⟨hspec.1, hspec.2.1⟩
+            (q_sym.toLaunch ((S₁ h).reword w₁ s₁)).segment m.toNest ((S₁ h).liftedFuture s₁) :=
+          hall_pre.2.2 q_sym m hq_reh.1 hq_reh.2
+        have hlf_geom : ((S₁ h).liftedFuture s₁).start = pt 0 ∧ ((S₁ h).liftedFuture s₁).trace ⊆ closure half :=
+          ⟨hall_pre.1, hall_pre.2.1⟩
         have hseg_same : seg_target h = B₀.segment nx.toNest ((S₁ h).liftedFuture s₁) := by
           rw [hseg_h]
           have hsub_Hbar : closure (onSphere nx.toNest.outer.inside) ⊆ pt '' Hbar := by

@@ -88,7 +88,7 @@ theorem ae_map_fst_eq_condDistrib {Ω Y A B : Type} [MeasurableSpace Ω] [Measur
     refine ⟨hF, ha, (Measure.measurable_map _ measurable_fst).comp_aemeasurable hK, ?_, ?_⟩
     · filter_upwards [hp] with y hy
       haveI := hy
-      exact isProbabilityMeasure_map measurable_fst.aemeasurable
+      exact inferInstance
     · intro S T hS hT
       have e : {ω | F ω ∈ S ∧ a ω ∈ T} = {ω | F ω ∈ S ∧ (a ω, b ω) ∈ T ×ˢ (univ : Set B)} := by
         ext ω

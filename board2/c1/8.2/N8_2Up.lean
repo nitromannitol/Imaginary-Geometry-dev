@@ -147,7 +147,8 @@ theorem thresholdSum_append (l : Marks) (a : ℝ × ℝ) (ha : a.1 ≠ 0) :
 theorem ready_farLeft {w : Word} (hw : w.ready) {x c : ℝ} (hx : ∀ p ∈ w.left, x ≤ p.1)
     (hx0 : x < 0) : (farLeft w x c).ready := by
   obtain ⟨⟨h1, h2, h3, h4⟩, h5⟩ := hw
-  refine ⟨⟨antitone_append (a := (x, c)) h1 hx, nonpos_append (a := (x, c)) h2 hx0.le, h3, h4⟩,
+  refine ⟨⟨antitone_append (l := w.left) (a := (x, c)) h1 hx,
+    nonpos_append (l := w.left) (a := (x, c)) h2 hx0.le, h3, h4⟩,
     fun h => h5 ?_⟩
   rcases h with h | h
   · exact Or.inl ((thresholdSum_append w.left (x, c) hx0.ne).symm.trans_le h)
