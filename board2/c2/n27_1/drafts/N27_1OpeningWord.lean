@@ -342,22 +342,30 @@ theorem ae_decode_ray_lifted {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o :
 
 theorem ofFn_eq_singleton (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx) :
     (List.ofFn fun i : o.a.Idx => i) = [i0] := by
-  have h := List.eq_replicate_iff.2
+  have h : (List.ofFn fun i : o.a.Idx => i) = List.replicate 1 i0 := List.eq_replicate_iff.2
     ⟨(by simp [hlen] : (List.ofFn fun i : o.a.Idx => i).length = 1), fun b _ =>
       Fin.ext (by have := b.isLt; have := i0.isLt; omega)⟩
   simpa using h
+
+theorem word_eq (o : Opening) : o.word =
+    ⟨((List.ofFn fun i : o.a.Idx => i).reverse.filter fun i => o.pivot < o.a.gap i).map
+        (fun i => (o.location i, o.a.ρ i)),
+      ((List.ofFn fun i : o.a.Idx => i).filter fun i => o.a.gap i < o.pivot).map
+        (fun i => (o.location i, o.a.ρ i))⟩ := rfl
 
 theorem word_of_lt_pivot (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx)
     (h : o.a.gap i0 < o.pivot) : o.word = ⟨[], [(o.location i0, o.a.ρ i0)]⟩ := by
   have hl := ofFn_eq_singleton o hlen i0
   have hn : ¬ o.pivot < o.a.gap i0 := not_lt.2 h.le
-  simp [Opening.word, hl, hn, h]
+  rw [word_eq, hl]
+  simp [hn, h]
 
 theorem word_of_pivot_lt (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx)
     (h : o.pivot < o.a.gap i0) : o.word = ⟨[(o.location i0, o.a.ρ i0)], []⟩ := by
   have hl := ofFn_eq_singleton o hlen i0
   have hn : ¬ o.a.gap i0 < o.pivot := not_lt.2 h.le
-  simp [Opening.word, hl, hn, h]
+  rw [word_eq, hl]
+  simp [hn, h]
 
 theorem location_zero_of_gap (o : Opening) (hz : 0 < o.z.im) (i : o.a.Idx)
     (hg : o.a.gap i = 0 ∨ o.a.gap i = 2 * π) : o.location i = 0 := by
@@ -398,7 +406,7 @@ theorem ae_decode_ray_lifted_right0 {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 
   have hword : o.word = ⟨[], [(0, ρ)]⟩ := by
     rw [word_of_lt_pivot o hlen i0 hlt, location_zero_of_gap o hz i0 (Or.inl (hgap i0)),
       lifted_ρ_eq o ho i0]
-  have hw0 : (⟨[], [(0, ρ)]⟩ : Word).ready := hword ▸ hw
+  have hw0 : (⟨[], [(0, ρ)]⟩ : Word).ready := by rw [← hword]; exact hw
   have hmatch : o.model.matchesOn N k (N4_6.idLaunch ⟨[], [(0, ρ)]⟩) := by
     show (N4_6.idLaunch o.word).matchesOn N k _
     rw [hword]
@@ -422,12 +430,86 @@ theorem ae_decode_ray_lifted_left0 {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k
   have hword : o.word = ⟨[(0, ρ)], []⟩ := by
     rw [word_of_pivot_lt o hlen i0 hlt, location_zero_of_gap o hz i0 (Or.inr (hgap i0)),
       lifted_ρ_eq o ho i0]
-  have hw0 : (⟨[(0, ρ)], []⟩ : Word).ready := hword ▸ hw
+  have hw0 : (⟨[(0, ρ)], []⟩ : Word).ready := by rw [← hword]; exact hw
   have hmatch : o.model.matchesOn N k (N4_6.idLaunch ⟨[(0, ρ)], []⟩) := by
     show (N4_6.idLaunch o.word).matchesOn N k _
     rw [hword]
     exact N4_6.idLaunch_matches N k _
   exact ae_decode_ray_step_word hk h41 hN ht (model_valid hN hw) hw0 hmatch hG
+
+theorem gap_lifted' (o : Opening) {e : PlaneRay} {ρ s : ℝ} (ho : o.a = e.lifted ρ s)
+    (j : o.a.Idx) : o.a.gap j = fullTurn - e.X s := by
+  obtain ⟨a, z, R, x⟩ := o
+  change a = e.lifted ρ s at ho
+  subst ho
+  obtain ⟨k, hk⟩ := j
+  have hk1 : k < 1 := hk
+  obtain rfl : k = 0 := by omega
+  change -(e.U s + e.X s) + 2 * π * ((1 : ℤ) : ℝ) - (-e.U s) = _
+  unfold fullTurn
+  push_cast
+  ring
+
+/-- **The force-angle selector** of the three fixed graphs of a nest: `right0` at `X = 2π`,
+`left0` at `X = 0`, bare otherwise. -/
+def selGraph {N : Nest} (G₀ G₁ G₂ : Fld N.middle.inside → Curve) (X : ℝ)
+    (h : Fld N.middle.inside) : Curve :=
+  if X = fullTurn then G₁ h else if X = 0 then G₂ h else G₀ h
+
+theorem measurable_selGraph {N : Nest} {G₀ G₁ G₂ : Fld N.middle.inside → Curve}
+    (h₀ : Measurable G₀) (h₁ : Measurable G₁) (h₂ : Measurable G₂) :
+    Measurable fun p : ℝ × Fld N.middle.inside => selGraph G₀ G₁ G₂ p.1 p.2 := by
+  unfold selGraph
+  refine Measurable.ite (measurableSet_eq_fun measurable_fst measurable_const)
+    (h₁.comp measurable_snd) (Measurable.ite (measurableSet_eq_fun measurable_fst measurable_const)
+      (h₂.comp measurable_snd) (h₀.comp measurable_snd))
+
+/-- **The ray-step decoder for every lifted opening.** With `X = e.X s ∈ [0, 2π]` (from
+`geometricTo`), the selected fixed graph decodes every tested ray read a.s. In the generic case
+`X ∈ (0, 2π)` the single mark must avoid the outer flat. -/
+theorem ae_decode_ray_select {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}
+    (hv : o.valid) {e : PlaneRay} {ρ s : ℝ} (hρ : -2 < ρ) (ho : o.a = e.lifted ρ s)
+    (hX : e.X s ∈ Icc 0 fullTurn) {N : Nest} (hN : N.valid)
+    (hfar : 0 < e.X s → e.X s < fullTurn → ∀ j, o.location j ∉ Ioo N.outer.l N.outer.r)
+    {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    {G₀ G₁ G₂ : Fld N.middle.inside → Curve} (h₀ : atOpening N k .bare G₀)
+    (h₁ : atOpening N k ⟨[], [(0, ρ)]⟩ G₁) (h₂ : atOpening N k ⟨[(0, ρ)], []⟩ G₂) :
+    ∀ᵐ y ∂J, selGraph G₀ G₁ G₂ (e.X s) y.2 = y.1 := by
+  by_cases e1 : e.X s = fullTurn
+  · have hg : ∀ j, o.a.gap j = 0 := fun j => by rw [gap_lifted' o ho j, e1, sub_self]
+    filter_upwards [ae_decode_ray_lifted_right0 hk h41 hv hρ ho hg hN ht h₁] with y hy
+    rw [selGraph, if_pos e1]
+    exact hy
+  by_cases e2 : e.X s = 0
+  · have hg : ∀ j, o.a.gap j = 2 * π := fun j =>
+      (gap_lifted' o ho j).trans (by rw [e2]; exact sub_zero _)
+    filter_upwards [ae_decode_ray_lifted_left0 hk h41 hv hρ ho hg hN ht h₂] with y hy
+    rw [selGraph, if_neg e1, if_pos e2]
+    exact hy
+  have hlt : 0 < e.X s := lt_of_le_of_ne hX.1 (Ne.symm e2)
+  have hgt : e.X s < fullTurn := lt_of_le_of_ne hX.2 e1
+  filter_upwards [ae_decode_ray_lifted hk h41 hv hρ ho hN (hfar hlt hgt) ht h₀] with y hy
+  rw [selGraph, if_neg e1, if_neg e2]
+  exact hy
+
+theorem ready_right0 {ρ : ℝ} (hρ : -2 < ρ) : (⟨[], [(0, ρ)]⟩ : Word).ready :=
+  N4_6.ready_one Side.right hρ
+
+theorem ready_left0 {ρ : ℝ} (hρ : -2 < ρ) : (⟨[(0, ρ)], []⟩ : Word).ready :=
+  N4_6.ready_one Side.left hρ
+
+/-- **The three fixed ray-step graphs of a nest.** For `−2 < ρ`, the bare word and the two
+one-mark words at the tip each have a restriction-level opening graph (`N4_6.exists_atOpening`).
+These are the only decoders the lifted ray step needs (`ae_decode_ray_lifted`,
+`ae_decode_ray_lifted_right0`, `ae_decode_ray_lifted_left0`). -/
+theorem exists_edge_graphs {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {ρ : ℝ} (hρ : -2 < ρ)
+    {N : Nest} (hN : N.valid) :
+    ∃ G₀ G₁ G₂ : Fld N.middle.inside → Curve, atOpening N k .bare G₀ ∧
+      atOpening N k ⟨[], [(0, ρ)]⟩ G₁ ∧ atOpening N k ⟨[(0, ρ)], []⟩ G₂ := by
+  obtain ⟨G₀, h₀⟩ := N4_6.exists_atOpening hk h41 N4_6.ready_bare hN
+  obtain ⟨G₁, h₁⟩ := N4_6.exists_atOpening hk h41 (ready_right0 hρ) hN
+  obtain ⟨G₂, h₂⟩ := N4_6.exists_atOpening hk h41 (ready_left0 hρ) hN
+  exact ⟨G₀, G₁, G₂, h₀, h₁, h₂⟩
 
 end OpeningWord
 

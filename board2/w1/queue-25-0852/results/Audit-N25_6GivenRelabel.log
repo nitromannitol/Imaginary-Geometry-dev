@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N25_6.given_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]

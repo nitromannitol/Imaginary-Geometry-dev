@@ -1,0 +1,156 @@
+{
+  "IGBlueprint.Lib.N3_2ActiveMarked": {
+    "sha256": "3f4729f14691c3759834cced37233cb07eb0dfeb7d1dd58d85470d03854b599e",
+    "declarations": [
+      "activeChart_marked_of_union"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ActualWitnessClose": {
+    "sha256": "bbc81e5ed5409475e23fe945b51105956da4d9b2c1d057c34eaa3e56f4e1bc97",
+    "declarations": [
+      "adjacent_rectangle_of_one_actual_pair"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2GlobalAdjacent": {
+    "sha256": "2980e233106e1f1e4b1f133db38acd1438909c51f7c27714e1d015268375d4c3",
+    "declarations": [
+      "exists_global_adjacent_chart",
+      "integrated_adjacent_of_chart",
+      "adjacent_evolution_over_holder"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2RootForceData": {
+    "sha256": "afbba80e84e47efeaf9e8070b4220f500cda80bb8d03249d6a95d9e4527269b7",
+    "declarations": [
+      "coincident_left_force_data",
+      "coincident_right_force_data",
+      "coincident_left_jump_set",
+      "coincident_right_jump_set"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanLogAssembly": {
+    "sha256": "371131802edd24fa2da7ebcbe3965bcdce909bbe68accb8e86e285af1160d8c4",
+    "declarations": [
+      "intermediateOneLog",
+      "exp_intermediateOneLog",
+      "intermediateOneLog_space",
+      "intermediateOneLog_time",
+      "intermediate_log_generator"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanPositiveIto": {
+    "sha256": "51a4c0541ecb9ec988368883e431b5969abae24db1c88ccc29214d55fd3f5798",
+    "declarations": [
+      "IntermediatePositiveLogIto",
+      "intermediate_log_doleans_ae_of_positiveIto",
+      "intermediate_girsanov_of_positiveIto"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanTraceGlue": {
+    "sha256": "0b5e0286f606f0605d3fc788ee595936177b3260ddf1ec2cc4da0a803d9101ef",
+    "declarations": [
+      "trace_of_unbounded_local_horizons"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3CapacityRead": {
+    "sha256": "d19a4f569db1a5a70006e8ec2a280ff5d1a6202598f77c3b83a0e53d49525da0",
+    "declarations": [
+      "tendsto_hullCapacity",
+      "exists_measurable_hullCapacity",
+      "hullCapacity_lt"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3EnergyChart": {
+    "sha256": "f71620fb3b956614fd12890522e427fc32ca44fd2b7e89e13c95f50638e7dc8b",
+    "declarations": [
+      "energyPullTest",
+      "norm_energyPullTest",
+      "pullEnergy",
+      "pullEnergy_gradLin",
+      "energyRep_pullEnergy"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3GreenPush": {
+    "sha256": "b6463df5428e657f02bfdade9325e3ef7a1ab2754dea30d1acd75b5da5bf940f",
+    "declarations": [
+      "greenGiven_push_chartExit"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3GroundEnergy": {
+    "sha256": "8acf5c44d7eaf115b76877f063c63555410d5103eb3b8011e10c4bfcb456059d",
+    "declarations": [
+      "grounded_energy_unique",
+      "grounded_source_cancel"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3Herglotz": {
+    "sha256": "4206b03d215ff943164af36b949f5f7434626ff550a6ceb9cd1b0861633cabcf",
+    "declarations": [
+      "herglotz_single_access"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3InverseStop": {
+    "sha256": "500b55889454bb6e4321356c2854f28b1291b9035faa5ae757bc8600dda9b496",
+    "declarations": [
+      "strict_inverse_clock_stop"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3LocalLaw": {
+    "sha256": "f0565a4794e3e2af4954b2bbf3abffec5fa64d787706eeb633c09a6f9c732eb3",
+    "declarations": [
+      "exit_path_compact_trace",
+      "aemeasurable_image_exitPath",
+      "localKernel_of_pair"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3ProperOldTrack": {
+    "sha256": "6a52e5f3f7cb2f8c00b0bc732557a98a619f3d9206e5164388222b236ac8bfc8",
+    "declarations": [
+      "proper_old_point_angle",
+      "proper_old_point_forward_limit"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3RadialGerm": {
+    "sha256": "46e4b412b0827b7ddb28f8458ba8759608a179a992d830de0b21320d9058e5e5",
+    "declarations": [
+      "brownian_completed_germ_zero_one",
+      "radial_completed_germ_zero_one"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3RadialGermFiber": {
+    "sha256": "28fa10ba72f13cd1d7577c5f51950241faa425deeb7074388f1939e66967af19",
+    "declarations": [
+      "RadialPast",
+      "radialPastClip",
+      "measurable_radialPastClip",
+      "radialPastClip_eq",
+      "radialFiberLimsup",
+      "measurableSet_radialFiberLimsup",
+      "radialFiberLimsup_known",
+      "radialFiberLimsup_record"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3RadialRightODE": {
+    "sha256": "7a5964cb19f50ed6aaa4816245fb3163e1a4ddb354224a0f6cc6c6a45d0d3973",
+    "declarations": [
+      "radial_field_continuousOn",
+      "diskSol_of_right_radial_derivative"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3ShrinkHull": {
+    "sha256": "eedfde017b4224e0de1c3cb19f20da098d9e74f4d0cccfcaee12fb847f974211",
+    "declarations": [
+      "radial_segment_clear",
+      "radial_hull_small_cap"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3StrictRecordCore": {
+    "sha256": "a039e4d4a1dd8de30df34e50c0f8c0e49d9557f265c41aebdd79c75d54e5e25a",
+    "declarations": [
+      "StrictPlaneRecordStop",
+      "strictAbsoluteRead",
+      "measurable_strictAbsoluteRead",
+      "strictAbsoluteRead_eq"
+    ]
+  }
+}

@@ -83,7 +83,6 @@ theorem shieldLaw_eq (k : ℝ) (s : Side) (u : Wall) {M : Curve}
     (hm.measurable.comp measurable_fst).prodMk (hm.measurable.comp measurable_snd)
   have hshield : Measurable shield := N17_2Rev.continuous_rev.measurable.comp measurable_snd
   rw [shieldLaw, bufferedWalks]
-  simp only
   rw [Measure.map_congr hae, Measure.map_map hshield hpair,
     Measure.map_map (continuous_readDown hch).measurable measurable_snd]
   rfl

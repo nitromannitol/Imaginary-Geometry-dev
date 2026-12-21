@@ -37,6 +37,8 @@ open TopologicalSpace (NonemptyCompacts)
 namespace IGBlueprint.Lib.N27_1
 open IGBlueprint IGBlueprint.Lib
 
+attribute [local instance] N21_3.ncSigma N21_3.ncBorel
+
 /-- **The radial capacity of a hull is unique.** Two normalised exterior maps of the same hull
 `K ∋ 0`, at capacities `s` and `t`, have `s = t`. The comparison map `g_t⁻¹ ∘ g_s` is a holomorphic
 self-map of the unit disc fixing `0` with `log ‖(g_t⁻¹ ∘ g_s)'(0)‖ = t - s`
@@ -135,8 +137,8 @@ theorem coe_curveHull {c : Curve} {T : Set ℂ} (hT : c.trace = pt '' T) (h0 : c
     · obtain ⟨z, -, hz⟩ := hmem _ (hcl t)
       have hv := N1_1.continuousAt_value z
       rw [← hz] at hv
-      exact hv.comp ((N17_2Window.continuous_run c).comp
-        (Real.continuous_exp.min continuous_const)).continuousAt
+      exact hv.comp_of_eq (((N17_2Window.continuous_run c).comp
+        (Real.continuous_exp.min continuous_const)).continuousAt (x := t)) rfl
     · have h1 : Tendsto (fun t => min (Real.exp t) 1) atBot (𝓝 0) := by
         have h := Real.tendsto_exp_atBot.min
           (tendsto_const_nhds : Tendsto (fun _ : ℝ => (1 : ℝ)) atBot (𝓝 1))

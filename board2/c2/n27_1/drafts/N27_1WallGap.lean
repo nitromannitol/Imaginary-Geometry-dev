@@ -86,6 +86,6 @@ theorem lam_one_add_wall {k : ℝ} (hk : 0 < k) : lam k * (1 + (k - 4)) = lam k 
   rw [Real.sqrt_sq hs0.le]
   have hs1 : s ≠ 0 := hs0.ne'
   field_simp
-  ring
+  try ring
 
 end IGBlueprint.Lib.N27_1

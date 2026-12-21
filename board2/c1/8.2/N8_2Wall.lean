@@ -1,4 +1,5 @@
 import IGBlueprint.Walk
+import IGBlueprint.Updates
 
 /-!
 # Node 8.2: wall algebra of the top change (C1 board draft, not yet compiled)
@@ -144,12 +145,17 @@ theorem changeTop_valid {u : Wall} (hu : u.valid) {b : ℝ} (hb0 : 0 < b)
   have hpos : ∀ i : (u.changeTop b).Idx, (u.changeTop b).pos i =
       if h : i.1 < u.steps.length then u.pos ⟨i.1, h⟩ else b := by
     intro i
-    unfold Wall.pos
+    have hi2 : i.1 < u.steps.length + 1 := lt_of_lt_of_eq i.2 hlen
     split_ifs with h
-    · simp [Wall.changeTop, List.getElem_append_left h]
-    · have hi : i.1 = u.steps.length := by
-        have := i.2; rw [hlen] at this; omega
-      simp [Wall.changeTop, List.getElem_append_right (le_of_eq hi.symm), hi]
+    · have e1 : (u.steps ++ [(b, -2 * u.top)])[i.1]'(lt_of_lt_of_eq i.2 rfl) = u.steps[i.1]'h :=
+        List.getElem_append_left h
+      show ((u.steps ++ [(b, -2 * u.top)])[i.1]'i.2).1 = (u.steps[i.1]'h).1
+      exact congrArg Prod.fst e1
+    · have hi : i.1 = u.steps.length := by omega
+      have e1 : (u.steps ++ [(b, -2 * u.top)])[i.1]'(lt_of_lt_of_eq i.2 rfl) = (b, -2 * u.top) :=
+        List.getElem_concat_length hi _
+      show ((u.steps ++ [(b, -2 * u.top)])[i.1]'i.2).1 = b
+      exact congrArg Prod.fst e1
   refine ⟨fun i j hij => ?_, fun i => ?_⟩
   · rw [hpos i, hpos j]
     have hij' : i.1 < j.1 := hij
@@ -158,7 +164,7 @@ theorem changeTop_valid {u : Wall} (hu : u.valid) {b : ℝ} (hb0 : 0 < b)
     · exact hb _
     · exfalso; omega
     · exfalso
-      have := j.2; rw [hlen] at this; omega
+      have := lt_of_lt_of_eq j.2 hlen; omega
   · rw [hpos i]
     split_ifs with hi
     · exact hu.2 _

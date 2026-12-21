@@ -1,0 +1,42 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ChartAffine.lean:36:2: error: Type mismatch: After simplification, term
+  InnerProductSpace.HarmonicAt.const_smul
+    (AnalyticAt.harmonicAt_im (DifferentiableOn.analyticAt hh (IsOpen.mem_nhds isOpen_H hz)))
+ has type
+  @InnerProductSpace.HarmonicAt ℂ Complex.instNormedAddCommGroup instInnerProductSpaceRealComplex ⋯ ℝ
+    Real.normedAddCommGroup RCLike.toInnerProductSpaceReal.toNormedSpace
+    (chi k • fun z => ((logDerivFwd W ↑T ∘ fwdMapInv W ↑T) z).im) z
+but is expected to have type
+  @InnerProductSpace.HarmonicAt ℂ Complex.instNormedAddCommGroup instInnerProductSpaceRealComplex
+    Complex.instFiniteDimensionalReal ℝ Real.normedAddCommGroup RCLike.toInnerProductSpaceReal.toNormedSpace
+    (fun z => chi k * N37_3.logTerm a.realDriver (↑T) z) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ChartAffine.lean:62:34: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (pullAdd hWin f (α + fun z => d) ?h) ?φ
+in the target expression
+  (g (P φ) + ∫ (z : ℂ), α z * φ z) + d * mass φ = (pullAdd hWin f (fun z => α z + d) g) φ
+
+f : ℂ → ℂ
+α : ℂ → ℝ
+hf : DifferentiableOn ℂ f H
+hi : InjOn f H
+hm : MapsTo f H H
+ha : ContinuousOn α H
+d : ℝ
+g : HField
+P : Test hWin → Test hWin
+hPs : ∀ (φ : Test hWin), tsupport ⇑(P φ) ⊆ f '' points hWin
+hP : ∀ (h : Fld hWin) (φ : Test hWin), (pullAdd hWin f α h) φ = h (P φ) + ∫ (z : ℂ), α z * φ z
+hPi : ∀ (a : ℂ → ℝ) (φ : Test hWin), ∫ (y : ℂ), a y * (P φ) y = ∫ (z : ℂ), a (f z) * φ z
+hPj : ∀ (φ : Test hWin), ∀ z ∈ points hWin, (P φ) (f z) * ‖deriv f z‖ ^ 2 = φ z
+Q : Test hWin → Test hWin
+hQs : ∀ (φ : Test hWin), tsupport ⇑(Q φ) ⊆ f '' points hWin
+hQ :
+  ∀ (h : Fld hWin) (φ : Test hWin),
+    (pullAdd hWin f (α + fun z => d) h) φ = h (Q φ) + ∫ (z : ℂ), (α + fun z => d) z * φ z
+hQi : ∀ (a : ℂ → ℝ) (φ : Test hWin), ∫ (y : ℂ), a y * (Q φ) y = ∫ (z : ℂ), a (f z) * φ z
+hQj : ∀ (φ : Test hWin), ∀ z ∈ points hWin, (Q φ) (f z) * ‖deriv f z‖ ^ 2 = φ z
+hPQ : ∀ (φ : HTest), P φ = Q φ
+φ : Test hWin
+⊢ (g (P φ) + ∫ (z : ℂ), α z * φ z) + d * mass φ = (pullAdd hWin f (fun z => α z + d) g) φ
+'IGBlueprint.Lib.N42_1ChartAffine.flow_affine' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ChartAffine.compose_harmonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ChartAffine.shift_pullAdd' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

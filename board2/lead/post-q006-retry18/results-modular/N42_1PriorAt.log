@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1PriorAt.lean:35:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1PriorAt.lean:57:15: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1PriorAt.lean:69:13: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1PriorAt.lean:69:31: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1PriorAt.lean:71:16: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1PriorAt.lean:75:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1PriorAt.length_atStage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PriorAt.priorAt_atStage' depends on axioms: [propext, Classical.choice, Quot.sound]

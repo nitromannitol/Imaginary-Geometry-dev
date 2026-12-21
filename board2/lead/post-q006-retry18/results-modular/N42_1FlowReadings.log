@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N42_1FlowReadings.flow_readings' depends on axioms: [propext, Classical.choice, Quot.sound]

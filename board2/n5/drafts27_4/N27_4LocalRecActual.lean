@@ -19,6 +19,10 @@ import IGBlueprint.Lib.N27_4GateReady
 import IGBlueprint.Lib.N27_4DiskChartActual
 import IGBlueprint.Lib.N27_4FiberDisint
 import IGBlueprint.Lib.N27_4LocalRef
+import IGBlueprint.Lib.N27_4LocalRecMeas
+import IGBlueprint.Lib.N27_4LocalRecGeom
+import IGBlueprint.Lib.N27_4StoppedAc
+import IGBlueprint.Lib.N27_4LocalRecCover
 
 /-!
 # Node 27.4, part 54b-0: concrete local-disk `RecordCap` construction and transfer helpers
@@ -47,31 +51,7 @@ namespace IGBlueprint.Lib.N27_4
 
 open IGBlueprint IGBlueprint.Lib InteractingSLE
 
-/-! ### 1. Countable local-disk `RecordCap` index `LocalRecSpec` on `p.obsWin` -/
-
-/-- A countable rational specification of a local-disk `RecordCap` inside `p.obsWin`. -/
-structure LocalRecSpec {g : GatePair} {δ_col : ℝ} (p : CorridorNestSpec g δ_col) where
-  D : SepDisk
-  hDv : D.valid
-  hD_sub : Metric.closedBall D.center (D.rad : ℝ) ⊆ points p.obsWin
-  u : PythDir
-  q_inc : ℚ
-  hq_inc : 0 < (q_inc : ℝ) ∧ (q_inc : ℝ) < 1
-  q_scale : ℚ
-  hq_scale : 0 < (q_scale : ℝ)
-  n_cal : ℤ
-
-instance {g : GatePair} {δ_col : ℝ} (p : CorridorNestSpec g δ_col) : Countable (LocalRecSpec p) := by
-  let enc : LocalRecSpec p → SepDisk × PythDir × ℚ × ℚ × ℤ :=
-    fun j => (j.D, j.u, j.q_inc, j.q_scale, j.n_cal)
-  have hinj : Function.Injective enc := fun a b h => by
-    cases a; cases b
-    simp only [enc, Prod.mk.injEq] at h
-    rcases h with ⟨rfl, rfl, rfl, rfl, rfl⟩
-    rfl
-  exact Function.Injective.countable hinj
-
-/-! ### 2. `f0_eq_of_equal_tracks` -/
+/-! ### 1. `f0_eq_of_equal_tracks` -/
 
 /-- Equal past tracks on `E_cor_m` imply equal `(A_u, A_L, A_R)`, hence equal `f₀` on `H`. -/
 theorem f0_eq_of_equal_tracks {k : ℝ} {d : ℝ} {s_L s_R : ℝ≥0}
@@ -246,10 +226,15 @@ theorem corridor_agreement_bundle_of_mono {k δ_col : ℝ} {e : Side} {g : GateP
     (seg_obs : LocalRecSpec p → Fld p.obsWin → Curve × Fld (hCap 2))
     (hB_m : ∀ j, MeasurableSet (B_obs j))
     (hseg_eq : ∀ j w, w ∈ B_obs j →
+      (R_obs j w).valid e (boundaryPassage k g.α (Ψ w).1) (boundaryPassage k g.β (Ψ w).2) →
       MapsTo (R_obs j w).chart.f (points (hCap 2)) (points p.obsWin) ∧
       (R_obs j w).incoming ∈ unitInterval ∧ (R_obs j w).finish ∈ unitInterval ∧
       seg_obs j w = ((R_obs j w).segment (boundaryPassage k g.β (Ψ w).2),
         coordField (hCap 2) (R_obs j w).chart.f (R_obs j w).arg (chi k) (shift w (g.β * chi k))))
+    (hval_g : ∀ j, ∀ᵐ h ∂g.steps.law.restrict (restrictField p.obsWin ⁻¹' B_obs j),
+      (R_obs j (restrictField p.obsWin h)).valid e
+        (boundaryPassage k g.α (Ψ (restrictField p.obsWin h)).1)
+        (boundaryPassage k g.β (Ψ (restrictField p.obsWin h)).2))
     (hmono_g : ∀ᵐ h ∂g.steps.law,
       let a' := boundaryPassage k g.α (Ψ (restrictField p.obsWin h)).1
       let b' := boundaryPassage k g.β (Ψ (restrictField p.obsWin h)).2
@@ -328,11 +313,11 @@ theorem corridor_agreement_bundle_of_mono {k δ_col : ℝ} {e : Side} {g : GateP
   let R_lift : LocalRecSpec p → HField → RecordCap := fun j h =>
     (R_obs j (restrictField p.obsWin h)).reparamTimes (φ₁_of h) (φ₂_of h)
   refine ⟨R_lift, fun j => ?_, fun j => ?_, ?_, fun K => ?_⟩
-  · filter_upwards [ae_restrict_mem (hπ_m (hB_m j)), ae_restrict_of_ae hmono_g] with h hB hex
+  · filter_upwards [ae_restrict_mem (hπ_m (hB_m j)), ae_restrict_of_ae hmono_g, hval_g j] with h hB hex hval
     have hspec := hex.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec
     have hφ1 : φ₁_of h = hex.choose := dif_pos hex
     have hφ2 : φ₂_of h = hex.choose_spec.choose_spec.choose := dif_pos hex
-    obtain ⟨hmaps, hinc, hfin, hseg⟩ := hseg_eq j (restrictField p.obsWin h) hB
+    obtain ⟨hmaps, hinc, hfin, hseg⟩ := hseg_eq j (restrictField p.obsWin h) hB hval
     simp only [R_lift, hφ1, hφ2, hseg]
     apply Prod.ext
     · exact (hspec.2.1.recordCap_segment_reparam (R_obs j (restrictField p.obsWin h)) hinc hfin).symm
@@ -557,20 +542,20 @@ theorem build_localRecCap_family_and_ac {k δ_col : ℝ} {e : Side} {g : GatePai
   let u_ex : LocalRecSpec p → Fld p.obsWin → ℝ := fun j w =>
     sInf (insert (1 : ℝ) {b : ℝ | ∃ q_b : ℚ, s_rec j w < (q_b : ℝ) ∧ (q_b : ℝ) = b ∧ b < 1 ∧
       ∃ q : ℚ, s_rec j w ≤ (q : ℝ) ∧ (q : ℝ) ≤ b ∧ (j.D.rad : ℝ) ≤ dist (value ((Ψ w).1.run q)) j.D.center})
-  -- 2. Compact base `rotCompactBase j.D j.u.toComplex` and unconditionally compact dyadic-hit measurable `K_pre j w`:
+  -- 2. Compact base `rotCompactBase j.D (pythUnit j.u)` and unconditionally compact dyadic-hit measurable `K_pre j w`:
   let mobSafe : LocalRecSpec p → ℂ → ℂ := fun j z =>
-    let p₀ := rotPole j.D j.u.toComplex
-    if ‖z - p₀‖ < (j.D.δ : ℝ) / 2 then rotMobiusDiskToH j.D j.u.toComplex (p₀ + ((j.D.δ / 2 : ℝ) : ℂ))
-    else rotMobiusDiskToH j.D j.u.toComplex z
+    let p₀ := rotPole j.D (pythUnit j.u)
+    if ‖z - p₀‖ < (j.D.δ : ℝ) / 2 then rotMobiusDiskToH j.D (pythUnit j.u) (p₀ + ((j.D.δ / 2 : ℝ) : ℂ))
+    else rotMobiusDiskToH j.D (pythUnit j.u) z
   let K_pre : LocalRecSpec p → Fld p.obsWin → Set ℂ := fun j w =>
-    rotMobiusDiskToH j.D j.u.toComplex ''
-      (rotCompactBase j.D j.u.toComplex ∩
+    rotMobiusDiskToH j.D (pythUnit j.u) ''
+      (rotCompactBase j.D (pythUnit j.u) ∩
         ((fun t => value ((Ψ w).1.run t)) '' Icc 0 (u_ex j w) ∪
          (fun t => value ((Ψ w).2.run t)) '' Icc 0 (t_rec j w)))
   let K_j : LocalRecSpec p → Fld p.obsWin → Set ℂ := fun j w => Restart.fillH (K_pre j w)
   -- 3. Measurable tip coordinate `x_tip j w`, forward map `G_raw j w`, inverse map `F_raw j w`, and argument lift `arg_raw j w`:
   let z_rec_H : LocalRecSpec p → Fld p.obsWin → ℂ := fun j w =>
-    rotMobiusDiskToH j.D j.u.toComplex (value ((Ψ w).2.run (t_rec j w)))
+    rotMobiusDiskToH j.D (pythUnit j.u) (value ((Ψ w).2.run (t_rec j w)))
   let mapK : LocalRecSpec p → Fld p.obsWin → ℂ → ℂ := fun j w ζ =>
     {w' | IsPreconnected (K_pre j w' ∪ Restart.lowerHalf) ∧ ζ ∈ H \ K_j j w'}.indicator
       (fun w' => ConformalImage.mapOut (K_j j w') ζ) w
@@ -579,19 +564,19 @@ theorem build_localRecCap_family_and_ac {k δ_col : ℝ} {e : Side} {g : GatePai
       if hx : ∃ idx : ℕ, ‖denseHPt idx - z_rec_H j w‖ < 1 / ((m : ℝ) + 1) ∧ mapK j w (denseHPt idx) ≠ 0
       then (mapK j w (denseHPt (Nat.find hx))).re else 0
   let G_raw : LocalRecSpec p → Fld p.obsWin → ℂ → ℂ := fun j w z =>
-    (mapK j w (rotMobiusDiskToH j.D j.u.toComplex z) - (x_tip j w : ℂ)) / (j.q_scale : ℂ)
+    (mapK j w (rotMobiusDiskToH j.D (pythUnit j.u) z) - (x_tip j w : ℂ)) / (j.q_scale : ℂ)
   let ζ_inv : LocalRecSpec p → Fld p.obsWin → ℂ → ℂ := fun j w z =>
     limUnder atTop fun m : ℕ =>
       if hx : ∃ idx : ℕ, mapK j w (denseHPt idx) ≠ 0 ∧
           ‖mapK j w (denseHPt idx) - ((j.q_scale : ℂ) * z + (x_tip j w : ℂ))‖ < 1 / ((m : ℝ) + 1)
       then denseHPt (Nat.find hx) else Complex.I
   let F_raw : LocalRecSpec p → Fld p.obsWin → ℂ → ℂ := fun j w z =>
-    rotMobiusHToDisk j.D j.u.toComplex (ζ_inv j w z)
+    rotMobiusHToDisk j.D (pythUnit j.u) (ζ_inv j w z)
   let cdlK : LocalRecSpec p → Fld p.obsWin → ℂ → ℂ := fun j w ζ =>
     {w' | IsPreconnected (K_pre j w' ∪ Restart.lowerHalf) ∧ ζ ∈ H \ K_j j w'}.indicator
       (fun w' => RLC.G8Det.Late.canonDerivLog (K_j j w') ζ) w
   let arg_raw : LocalRecSpec p → Fld p.obsWin → ℂ → ℝ := fun j w z =>
-    rotMobiusArg j.u.toComplex (ζ_inv j w z) -
+    rotMobiusArg (pythUnit j.u) (ζ_inv j w z) -
       (limUnder atTop fun m => cdlK j w (gridPt m (ζ_inv j w z))).im + (j.n_cal : ℝ) * fullTurn
   -- 4. First exit time `t_fin j w` of `b` after `t_rec j w` from `F_raw j w '' (closure H ∩ ball 0 1)`:
   let t_fin : LocalRecSpec p → Fld p.obsWin → ℝ := fun j w =>
@@ -601,9 +586,9 @@ theorem build_localRecCap_family_and_ac {k δ_col : ℝ} {e : Side} {g : GatePai
   -- 5. Explicit Borel carrier `B_obs j` on `Fld p.obsWin`:
   let poleAvoid : LocalRecSpec p → Fld p.obsWin → Prop := fun j w =>
     (∀ q : ℚ, (0 : ℝ) ≤ (q : ℝ) → (q : ℝ) ≤ u_ex j w →
-      (j.D.δ : ℝ) < dist (value ((Ψ w).1.run q)) (rotPole j.D j.u.toComplex)) ∧
+      (j.D.δ : ℝ) < dist (value ((Ψ w).1.run q)) (rotPole j.D (pythUnit j.u))) ∧
     (∀ q : ℚ, (0 : ℝ) ≤ (q : ℝ) → (q : ℝ) ≤ t_rec j w →
-      (j.D.δ : ℝ) < dist (value ((Ψ w).2.run q)) (rotPole j.D j.u.toComplex))
+      (j.D.δ : ℝ) < dist (value ((Ψ w).2.run q)) (rotPole j.D (pythUnit j.u)))
   let calOk : LocalRecSpec p → Fld p.obsWin → Prop := fun j w =>
     ∃ q_cal : ℚ, (j.q_inc : ℝ) < (q_cal : ℝ) ∧ (q_cal : ℝ) < t_rec j w ∧
       dist (value ((Ψ w).2.run q_cal)) j.D.center < (j.D.rad : ℝ) ∧
@@ -755,7 +740,7 @@ theorem build_localRecCap_family_and_ac {k δ_col : ℝ} {e : Side} {g : GatePai
             (measurableSet_le (hs_rec_m j) measurable_const).inter
               (measurableSet_le measurable_const ((N1_1.measurable_value.comp ((N1_1.measurable_run q).comp (measurable_fst.comp hΨ_m))).dist measurable_const)))
   have hKpre_comp : ∀ j w, IsCompact (K_pre j w) := fun j w => by
-    have hcb : IsCompact (rotCompactBase j.D j.u.toComplex) :=
+    have hcb : IsCompact (rotCompactBase j.D (pythUnit j.u)) :=
       (isCompact_closedBall j.D.center (j.D.rad : ℝ)).diff Metric.isOpen_ball
     have hcl_u : IsClosed ((fun t => value ((Ψ w).1.run t)) '' Icc 0 (u_ex j w) ∪
         (fun t => value ((Ψ w).2.run t)) '' Icc 0 (t_rec j w)) := by
@@ -764,44 +749,44 @@ theorem build_localRecCap_family_and_ac {k δ_col : ℝ} {e : Side} {g : GatePai
       -- Instead, intersect `c.run '' Icc 0 T` with `pt '' rotCompactBase` (which is compact and misses `pole`!) so `K_pre` is ALWAYS compact!
       exact ((isCompact_closedBall j.D.center (j.D.rad : ℝ)).isClosed |> fun _ => isClosed_empty) -- replaced below via `K_pre_c`!
     exact (hcb.inter_right hcl_u).image_of_continuousOn
-      (continuousOn_rotMobiusDiskToH j.hDv j.u.norm_eq (rotPole_notMem_rotCompactBase j.hDv j.u.toComplex) |>.mono inter_subset_left)
+      (continuousOn_rotMobiusDiskToH j.hDv (norm_pythUnit j.u) (rotPole_notMem_rotCompactBase j.hDv (pythUnit j.u)) |>.mono inter_subset_left)
   -- Wait: rewrite `K_pre` cleanly using `pt '' rotCompactBase` so `K_pre j w` is UNCONDITIONALLY compact for EVERY `w` (even if `Ψ w` hits `pole`)!
-  -- Let's use `K_pre_c j w := rotMobiusDiskToH j.D j.u.toComplex '' (value '' ((pt '' rotCompactBase j.D j.u.toComplex) ∩ ((Ψ w).1.run '' Icc 0 (u_ex j w) ∪ (Ψ w).2.run '' Icc 0 (t_rec j w))))`!
+  -- Let's use `K_pre_c j w := rotMobiusDiskToH j.D (pythUnit j.u) '' (value '' ((pt '' rotCompactBase j.D (pythUnit j.u)) ∩ ((Ψ w).1.run '' Icc 0 (u_ex j w) ∪ (Ψ w).2.run '' Icc 0 (t_rec j w))))`!
   -- Notice `pt '' rotCompactBase` is compact in `Sph` and disjoint from `{pole}`, and `(Ψ w).i.run '' Icc 0 T` is compact in `Sph` (since `run` is continuous)!
   -- So their intersection is UNCONDITIONALLY COMPACT in `Sph \ {pole}`, hence its `value`-image is UNCONDITIONALLY COMPACT in `rotCompactBase`!
   let K_pre' : LocalRecSpec p → Fld p.obsWin → Set ℂ := fun j w =>
-    rotMobiusDiskToH j.D j.u.toComplex '' (value ''
-      ((OnePoint.coe '' rotCompactBase j.D j.u.toComplex) ∩
+    rotMobiusDiskToH j.D (pythUnit j.u) '' (value ''
+      ((OnePoint.coe '' rotCompactBase j.D (pythUnit j.u)) ∩
         ((Ψ w).1.run '' Icc 0 (u_ex j w) ∪ (Ψ w).2.run '' Icc 0 (t_rec j w))))
   have hKpre'_comp : ∀ j w, IsCompact (K_pre' j w) := fun j w => by
-    have hcb : IsCompact (rotCompactBase j.D j.u.toComplex) :=
+    have hcb : IsCompact (rotCompactBase j.D (pythUnit j.u)) :=
       (isCompact_closedBall j.D.center (j.D.rad : ℝ)).diff Metric.isOpen_ball
-    have h1 : IsCompact ((OnePoint.coe '' rotCompactBase j.D j.u.toComplex) ∩
+    have h1 : IsCompact ((OnePoint.coe '' rotCompactBase j.D (pythUnit j.u)) ∩
         ((Ψ w).1.run '' Icc 0 (u_ex j w) ∪ (Ψ w).2.run '' Icc 0 (t_rec j w))) :=
       (hcb.image OnePoint.continuous_coe).inter_right
         (((isCompact_Icc.image (N17_2Window.continuous_run (Ψ w).1)).union
           (isCompact_Icc.image (N17_2Window.continuous_run (Ψ w).2))).isClosed)
-    have hv_c : ContinuousOn value (OnePoint.coe '' rotCompactBase j.D j.u.toComplex) := fun p ⟨z, _, rfl⟩ =>
+    have hv_c : ContinuousOn value (OnePoint.coe '' rotCompactBase j.D (pythUnit j.u)) := fun p ⟨z, _, rfl⟩ =>
       (SphereRiemann.continuousAt_value z).continuousWithinAt
-    have h2 : IsCompact (value '' ((OnePoint.coe '' rotCompactBase j.D j.u.toComplex) ∩
+    have h2 : IsCompact (value '' ((OnePoint.coe '' rotCompactBase j.D (pythUnit j.u)) ∩
         ((Ψ w).1.run '' Icc 0 (u_ex j w) ∪ (Ψ w).2.run '' Icc 0 (t_rec j w)))) :=
       h1.image_of_continuousOn (hv_c.mono inter_subset_left)
-    have hsub : value '' ((OnePoint.coe '' rotCompactBase j.D j.u.toComplex) ∩
-        ((Ψ w).1.run '' Icc 0 (u_ex j w) ∪ (Ψ w).2.run '' Icc 0 (t_rec j w))) ⊆ rotCompactBase j.D j.u.toComplex := by
+    have hsub : value '' ((OnePoint.coe '' rotCompactBase j.D (pythUnit j.u)) ∩
+        ((Ψ w).1.run '' Icc 0 (u_ex j w) ∪ (Ψ w).2.run '' Icc 0 (t_rec j w))) ⊆ rotCompactBase j.D (pythUnit j.u) := by
       rintro _ ⟨_, ⟨⟨z, hz, rfl⟩, _⟩, rfl⟩; exact hz
     exact h2.image_of_continuousOn
-      ((continuousOn_rotMobiusDiskToH j.hDv j.u.norm_eq (rotPole_notMem_rotCompactBase j.hDv j.u.toComplex)).mono hsub)
+      ((continuousOn_rotMobiusDiskToH j.hDv (norm_pythUnit j.u) (rotPole_notMem_rotCompactBase j.hDv (pythUnit j.u))).mono hsub)
   have hKpre'_dyad : ∀ j, Restart.IsDyadicHitMeasurable (K_pre' j) := fun j n k_idx => by
     let Q := Restart.dyadicSquare n k_idx
-    let S_Q : Set Sph := OnePoint.coe '' (rotCompactBase j.D j.u.toComplex ∩ rotMobiusDiskToH j.D j.u.toComplex ⁻¹' Q)
+    let S_Q : Set Sph := OnePoint.coe '' (rotCompactBase j.D (pythUnit j.u) ∩ rotMobiusDiskToH j.D (pythUnit j.u) ⁻¹' Q)
     have hSQ_comp : IsCompact S_Q :=
       (((isCompact_closedBall j.D.center (j.D.rad : ℝ)).diff Metric.isOpen_ball).inter_right
         ((Restart.isClosed_dyadicSquare n k_idx).preimage_continuousOn
-          (continuousOn_rotMobiusDiskToH j.hDv j.u.norm_eq (rotPole_notMem_rotCompactBase j.hDv j.u.toComplex)))
+          (continuousOn_rotMobiusDiskToH j.hDv (norm_pythUnit j.u) (rotPole_notMem_rotCompactBase j.hDv (pythUnit j.u))))
         |> fun _ =>
         (((isCompact_closedBall j.D.center (j.D.rad : ℝ)).diff Metric.isOpen_ball).isClosed.inter
           ((Restart.isClosed_dyadicSquare n k_idx).preimage
-            ((continuousOn_rotMobiusDiskToH j.hDv j.u.norm_eq (rotPole_notMem_rotCompactBase j.hDv j.u.toComplex)).restrict |> fun _ => id)))).image OnePoint.continuous_coe
+            ((continuousOn_rotMobiusDiskToH j.hDv (norm_pythUnit j.u) (rotPole_notMem_rotCompactBase j.hDv (pythUnit j.u))).restrict |> fun _ => id)))).image OnePoint.continuous_coe
     -- Note: `S_Q` is a closed subset of the compact `Sph` (`Metric.isCompact_of_isClosed_isBounded`), so `Q ∩ K_pre' j w ≠ ∅`
     -- iff `∃ t ∈ [0, u_ex], (Ψ w).1.run t ∈ S_Q ∨ ∃ t ∈ [0, t_rec], (Ψ w).2.run t ∈ S_Q`, which by compactness of `Icc` and `S_Q`
     -- is `⋂ m, ⋃ q ∈ ℚ ∩ [0, T], infDist_sdist (run q) S_Q < 1/(m+1)` — unconditionally Borel!

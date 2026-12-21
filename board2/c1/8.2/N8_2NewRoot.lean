@@ -49,7 +49,7 @@ theorem ofFn_orderEmb_rev {α : Type} (s : Finset ℝ) (g : ℝ → α) :
     have e : (List.map g s.sort).length - 1 - n = s.card - (n + 1) := by
       simp only [List.length_map, Finset.length_sort]
       omega
-    simp only [Finset.orderEmbOfFin_apply, Fin.val_rev, e]
+    simp only [Finset.orderEmbOfFin_apply, Fin.getElem_fin, Fin.val_rev, e]
 
 theorem ofFn_orderEmb {α : Type} (s : Finset ℝ) (g : ℝ → α) :
     List.ofFn (fun i : Fin s.card => g (s.orderEmbOfFin rfl i)) = s.sort.map g := by
@@ -57,7 +57,7 @@ theorem ofFn_orderEmb {α : Type} (s : Finset ℝ) (g : ℝ → α) :
   · simp
   · intro n h1 h2
     rw [List.getElem_ofFn, List.getElem_map]
-    simp only [Finset.orderEmbOfFin_apply]
+    simp only [Finset.orderEmbOfFin_apply, Fin.getElem_fin]
 
 /-- The left list of a word at a new root, through the sorted jumps before the root. -/
 theorem word_left (b : ℝ → ℝ) (J : Finset ℝ) (k x θ : ℝ) :
@@ -192,7 +192,8 @@ theorem heights_far_right (w : Word) {xf q : ℝ} (c k : ℝ) (hq : xf < q) :
     (farLeft w xf c).heights k q = w.heights k q := by
   have e : (farLeft w xf c).left = w.left ++ [(xf, c)] := rfl
   simp only [Word.heights, InteractingSLE.forceBoundaryData, Word.xL, Word.ρL, Word.xR, Word.ρR]
-  rw [sumLeft (farLeft w xf c).left q, sumLeft w.left q, e]
+  erw [sumLeft (farLeft w xf c).left q, sumLeft w.left q]
+  rw [e]
   simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
     List.sum_nil, not_lt.2 hq.le, ↓reduceIte, add_zero]
   try rfl
@@ -202,7 +203,8 @@ theorem heights_far_left (w : Word) {xf q : ℝ} (c k : ℝ) (hq : q < xf) (hxf 
   have e : (farLeft w xf c).left = w.left ++ [(xf, c)] := rfl
   have hq0 : q < 0 := hq.trans hxf
   simp only [Word.heights, InteractingSLE.forceBoundaryData, Word.xL, Word.ρL, hq0, ↓reduceIte]
-  rw [sumLeft (farLeft w xf c).left q, sumLeft w.left q, e]
+  erw [sumLeft (farLeft w xf c).left q, sumLeft w.left q]
+  rw [e]
   simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
     List.sum_nil, hq, ↓reduceIte, add_zero]
   ring
@@ -213,7 +215,8 @@ theorem heights_eq_of_near (w : Word) (k : ℝ) {r : ℝ} (hr0 : r < 0)
   have hmap : (w.left.map fun p => if r < p.1 then p.2 else 0) = w.left.map Prod.snd :=
     List.map_congr_left fun p hp => if_pos (hrl p hp)
   simp only [Word.heights, InteractingSLE.forceBoundaryData, Word.xL, Word.ρL, hr0, ↓reduceIte]
-  rw [sumLeft w.left r, hmap]
+  erw [sumLeft w.left r]
+  rw [hmap]
 
 theorem heights_const_near (w : Word) (k : ℝ) {xf : ℝ} (hxf0 : xf < 0)
     (hL : ∀ p ∈ w.left, xf < p.1) : ∀ᶠ q in 𝓝 xf, w.heights k q = w.heights k xf := by

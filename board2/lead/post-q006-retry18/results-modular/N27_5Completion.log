@@ -1,0 +1,25 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Completion.lean:34:38: error: Application type mismatch: The argument
+  hE
+has type
+  Filter.Eventually.{u_2} (fun a => E (r a)) (ae Q)
+but is expected to have type
+  Filter.Eventually.{0} (fun ω => ?m.123 (?m.121 ω)) (ae ?m.119)
+in the application
+  ae_map_pred_standard ?m.122 hE
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Completion.lean:73:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N27_5Completion.ae_completion_of_ac' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_5Completion.ae_two_completions' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Completion.ae_typical_gate_completions' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

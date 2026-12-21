@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N8_2Half.N73' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Half.mapsTo_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Half.arc_inHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Half.downArc_inHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Half.measurableSet_inHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Half.walksInHalf_of_n73' depends on axioms: [propext, Classical.choice, Quot.sound]

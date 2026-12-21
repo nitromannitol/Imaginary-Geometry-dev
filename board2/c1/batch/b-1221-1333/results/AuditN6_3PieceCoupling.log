@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N6_3PieceCoupling.altSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3PieceCoupling.map_finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3PieceCoupling.map_translate_back' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3PieceCoupling.fw_ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3PieceCoupling.piece_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3PieceCoupling.cover_piece_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]

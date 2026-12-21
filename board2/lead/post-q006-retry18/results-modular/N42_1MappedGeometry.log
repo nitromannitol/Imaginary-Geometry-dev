@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:110:13: error: Function expected at
+  |(value (c.chart (realPt X))).re|
+but this term has type
+  ℝ
+
+Note: Expected a function because this term is being applied to the argument
+  (value (c.chart (realPt Y))).re
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:110:79: error: unexpected token '|'; expected command
+'IGBlueprint.Lib.N42_1MappedGeometry.real_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1MappedGeometry.new_real_beyond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1MappedGeometry.mapped_records' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

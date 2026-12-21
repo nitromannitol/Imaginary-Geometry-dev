@@ -310,7 +310,7 @@ theorem opening_real_ratio_positive (o : Opening) (hzim : 0 < o.z.im) (u : ℝ) 
   have ha : 0 < a := div_pos (by positivity) (Complex.normSq_pos.2 hzn)
   refine ⟨a, ha, ?_⟩
   have hconj : (u : ℂ) - star o.z = star ((u : ℂ) - o.z) := by simp
-  have hdiff : o.z - star o.z = 2 * o.z.im * Complex.I := by apply Complex.ext <;> (simp; ring)
+  have hdiff : o.z - star o.z = 2 * o.z.im * Complex.I := by apply Complex.ext <;> simp; ring
   rw [hf, hd, div_div_eq_mul_div, hdiff]
   have he : ((u : ℂ) - o.z) * ((u : ℂ) - star o.z) = (Complex.normSq ((u : ℂ) - o.z) : ℂ) := by
     rw [hconj]; exact Complex.mul_conj _
@@ -345,7 +345,7 @@ theorem opening_real_arguments (o : Opening) (hR : 0 < o.R) (hz : 8 * o.R < o.z.
   have hreal (u : ℝ) (hu : u ∈ I) : (o.lift (u : ℂ)).re = 0 := by
     have he := congrArg norm (hLg.2.2 _ (huU u hu))
     rw [Complex.norm_exp, hnorm] at he
-    exact Real.exp_eq_one_iff.1 he
+    exact (Real.exp_eq_one_iff _).1 he
   have hcis (u : ℝ) (hu : u ∈ I) : o.f (u : ℂ) = cis (o.lift (u : ℂ)).im := by
     rw [← hLg.2.2 _ (huU u hu)]
     unfold cis
@@ -421,7 +421,7 @@ theorem opening_real_gap (o : Opening) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) :
   have hθc : ContinuousOn θ I :=
     (Complex.continuous_im.comp_continuousOn (hL.1.continuousOn.comp Complex.continuous_ofReal.continuousOn huU)).sub
       continuousOn_const
-  have hθ0 : θ 0 = 0 := by dsimp [θ]; rw [Complex.ofReal_zero, hL.2.1]; simp
+  have hθ0 : θ 0 = 0 := by dsimp [θ]; rw [hL.2.1]; simp
   have hθd (u : ℝ) (hu : u ∈ I) : 0 < deriv θ u := by
     have hu' := Metric.isOpen_ball.mem_nhds (huU u hu)
     have hd := (hL.1.differentiableAt hu').hasDerivAt
@@ -551,12 +551,16 @@ theorem inv_cis_eq_cot (o : Opening) (hz : 0 < o.z.im) {θ : ℝ}
       rw [hsub, hadd, Real.cot_eq_cos_div_sin, Complex.ofReal_div]
       have hs' : (Real.sin u : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hsin_ne
       field_simp [hs']
-      ring
     rw [Complex.ofReal_add, Complex.ofReal_mul, add_mul, mul_assoc, hcot_id]
     have h1 : (o.z.re : ℂ) * cis o.pivot + (o.z.im : ℂ) * Complex.I * cis o.pivot = star o.z := by
-      rw [← hmul_z, hz_decomp]; ring
+      calc (o.z.re : ℂ) * cis o.pivot + (o.z.im : ℂ) * Complex.I * cis o.pivot
+          = cis o.pivot * ((o.z.re : ℂ) + (o.z.im : ℂ) * Complex.I) := by ring
+        _ = cis o.pivot * o.z := by rw [← hz_decomp]
+        _ = star o.z := hmul_z
     have h2 : (o.z.re : ℂ) * cis θ - (o.z.im : ℂ) * Complex.I * cis θ = cis θ * star o.z := by
-      rw [hzs_decomp]; ring
+      calc (o.z.re : ℂ) * cis θ - (o.z.im : ℂ) * Complex.I * cis θ
+          = cis θ * ((o.z.re : ℂ) - (o.z.im : ℂ) * Complex.I) := by ring
+        _ = cis θ * star o.z := by rw [← hzs_decomp]
     linear_combination -h2 + h1
   calc
     cis o.a.w * cis θ * star o.z - cis o.a.w * star o.z
@@ -766,8 +770,8 @@ theorem opening_word_legal {o : Opening} (hv : o.valid) : o.word.legal := by
         ∑ i : o.a.Idx, if o.a.gap i < o.pivot ∧ o.location i ≤ r then o.a.ρ i else 0 := by
       have hcum : o.word.cum .right r =
           ∑ i : Fin o.word.right.length, if |o.word.right[i].1| ≤ r then o.word.right[i].2 else 0 := by
-        simp only [Word.cum, Word.atSide, Side.select]
-        convert rfl
+        simp [Word.cum, Word.atSide, Side.select]
+        exact Finset.sum_congr rfl fun i _ => if_congr Iff.rfl rfl rfl
       rw [hcum, sum_get_eq_list_sum o.word.right (fun p => if |p.1| ≤ r then p.2 else 0), hwordR_eq, List.map_map]
       have hmap_eq : idxR.map ((fun p : ℝ × ℝ => if |p.1| ≤ r then p.2 else 0) ∘
           fun i => (o.location i, o.a.ρ i)) =
@@ -779,7 +783,7 @@ theorem opening_word_legal {o : Opening} (hv : o.valid) : o.word.legal := by
       ext i
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset, idxR,
         List.mem_filter, List.mem_ofFn, decide_eq_true_eq]
-      exact ⟨fun h => ⟨⟨⟨i, rfl⟩, h.1⟩, h.2⟩, fun h => ⟨h.1.2, h.2⟩⟩
+      tauto
     rw [hsumR]
     by_cases hne : ∃ i : o.a.Idx, o.a.gap i < o.pivot ∧ o.location i ≤ r
     · let S : Finset o.a.Idx := Finset.univ.filter fun i => o.a.gap i < o.pivot ∧ o.location i ≤ r
@@ -819,8 +823,8 @@ theorem opening_word_legal {o : Opening} (hv : o.valid) : o.word.legal := by
         ∑ i : o.a.Idx, if o.pivot < o.a.gap i ∧ -r ≤ o.location i then o.a.ρ i else 0 := by
       have hcum : o.word.cum .left r =
           ∑ i : Fin o.word.left.length, if |o.word.left[i].1| ≤ r then o.word.left[i].2 else 0 := by
-        simp only [Word.cum, Word.atSide, Side.select]
-        convert rfl
+        simp [Word.cum, Word.atSide, Side.select]
+        exact Finset.sum_congr rfl fun i _ => if_congr Iff.rfl rfl rfl
       rw [hcum, sum_get_eq_list_sum o.word.left (fun p => if |p.1| ≤ r then p.2 else 0), hwordL_eq, List.map_map]
       have hmap_eq : idxL.map ((fun p : ℝ × ℝ => if |p.1| ≤ r then p.2 else 0) ∘
           fun i => (o.location i, o.a.ρ i)) =
@@ -835,7 +839,7 @@ theorem opening_word_legal {o : Opening} (hv : o.valid) : o.word.legal := by
       ext i
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset, idxL,
         List.mem_filter, List.mem_reverse, List.mem_ofFn, decide_eq_true_eq]
-      exact ⟨fun h => ⟨⟨⟨i, rfl⟩, h.1⟩, h.2⟩, fun h => ⟨h.1.2, h.2⟩⟩
+      tauto
     rw [hsumL]
     by_cases hne : ∃ i : o.a.Idx, o.pivot < o.a.gap i ∧ -r ≤ o.location i
     · let S : Finset o.a.Idx := Finset.univ.filter fun i => o.pivot < o.a.gap i ∧ -r ≤ o.location i

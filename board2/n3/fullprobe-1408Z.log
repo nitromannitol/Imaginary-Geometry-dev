@@ -1,0 +1,66 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 51G, need 20G) 14:08Z
+lq: slot 2 14:09Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n3/batch-n25_1-fullprobe.sh in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/neon3/lean
+LAKE FAILED rc=1 (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n3/batch-n25_1-fullprobe.sh in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/neon3/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-140815-722896-lean.log
+IGBlueprint.Lib.N25_1MarkovGrid
+IGBlueprint.Lib.N25_1RecordMeas
+IGBlueprint.Lib.N25_1ZeroOnly
+error: IGBlueprint/Lib/N25_1RecordMeas.lean:970:21: typeclass instance problem is stuck
+  MeasurableSpace (Reports n × Option ?m.1651)
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `MeasurableSpace` contains metavariables. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unr
+error: IGBlueprint/Lib/N25_1MarkovGrid.lean:163:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⟪?y, gradFeat ↑U ↑(inclZ f)⟫
+in the target expression
+  ⟪gradFeat ↑U ↑(inclZ f), zbRiesz U φ⟫ = ⟪gradFeat ↑V ↑f, N30_2AmbientCov.ambientRiesz V φ⟫
+
+U V : Window
+error: IGBlueprint/Lib/N25_1MarkovGrid.lean:191:93: unsolved goals
+U V : Window
+hU : ZBAdmissible U
+hVU : V ≤ U
+φ : TestOn U
+hSV_closed : IsClosed ↑(supportedEnergy U (points V))
+error: IGBlueprint/Lib/N25_1MarkovGrid.lean:220:12: Invalid projection: Projections cannot be used on functions, and
+  Submodule.mem_bot
+has function type
+  ∀ (R : Type ?u.510) {M : Type ?u.509} [inst : Semiring R] [inst_1 : AddCommMonoid M] [inst_2 : Module R M] {x : M},
+    x ∈ ⊥ ↔ x = 0
+warning: IGBlueprint/Lib/N25_1MarkovGrid.lean:248:2: Try this: 
+error: IGBlueprint/Lib/N25_1MarkovGrid.lean:342:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : Ω), ⟪↑↑A a, ↑↑(MemLp.toLp (fun ω => (h₀ ω) (cmTestOn f)) ⋯) a⟫ ∂P
+in the target expression
+  ∫ (a : Ω),
+      ⟪↑↑A a,
+        ↑↑({ toFun := fun f => MemLp.toLp (fun ω => (h₀ ω) (cmTestOn f)) ⋯, map_add' := ⋯, map_smul' := ⋯ } f) a⟫ ∂P =
+error: IGBlueprint/Lib/N25_1ZeroOnly.lean:174:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (400000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: IGBlueprint/Lib/N25_1ZeroOnly.lean:434:8: (kernel) unknown constant 'IGBlueprint.Lib.N25_1.dualNormSq_sdiff_finset'
+warning: IGBlueprint/Lib/N25_1ZeroOnly.lean:556:58: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+error: IGBlueprint/Lib/N25_1ZeroOnly.lean:652:40: unsolved goals
+U V W : Window
+hWV : W ≤ V
+hVU : V ≤ U
+T : Fld U
+hWne : (points W).Nonempty
+error: build failed
+STAGE 1 rc=1
+=== STAGE 2: BUILD 4 DOWNSTREAM N25_1 MODULES ===
+⚠ [3319/3341] Replayed QuantumZipper.LQG.Measures
+warning: ig/quantum_zipper/QuantumZipper/LQG/Measures.lean:110:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [3371/3463] Replayed QuantumZipper.Proofs.GFF.Existence.GaussianSeries
+error: IGBlueprint/Lib/N25_1MarkovGrid.lean:163:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⟪?y, gradFeat ↑U ↑(inclZ f)⟫
+in the target expression
+  ⟪gradFeat ↑U ↑(inclZ f), zbRiesz U φ⟫ = ⟪gradFeat ↑V ↑f, N30_2AmbientCov.ambientRiesz V φ⟫
+
+U V : Window
+error: IGBlueprint/Lib/N25_1MarkovGrid.lean:191:93: unsolved goals
+U V : Window
+hU : ZBAdmissible U
+hVU : V ≤ U
+φ : TestOn U

@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N6_3Root.n6_3_of_completed' depends on axioms: [propext, Classical.choice, Quot.sound]

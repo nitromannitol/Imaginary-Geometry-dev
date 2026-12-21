@@ -45,7 +45,7 @@ theorem measure_eq_setLIntegral_section {Ω α β : Type} [MeasurableSpace Ω] [
       congr 1
       ext x
       simp only [mem_preimage, mem_inter_iff, mem_prod, mem_univ, true_and, mem_setOf_eq,
-        and_iff_left hw]
+        and_iff_left hw, and_true]
     · rw [indicator_of_notMem hw]
       convert (measure_empty : (P.map X) (∅ : Set α) = 0)
       ext x
@@ -75,7 +75,7 @@ theorem eventually_half_le_lintegral {R : Type} [MeasurableSpace R] {ν : Measur
     ∀ᶠ m in atTop, c * (∫⁻ r, g r ∂ν) / 2 ≤ ∫⁻ r, f m r ∂ν := by
   by_cases h0 : c * ∫⁻ r, g r ∂ν = 0
   · rw [h0, ENNReal.zero_div]
-    exact Eventually.of_forall fun _ => zero_le _
+    exact Eventually.of_forall fun _ => zero_le
   have hlim : c * ∫⁻ r, g r ∂ν ≤ liminf (fun m => ∫⁻ r, f m r ∂ν) atTop :=
     calc c * ∫⁻ r, g r ∂ν = ∫⁻ r, c * g r ∂ν := (lintegral_const_mul c hg).symm
       _ ≤ ∫⁻ r, liminf (fun m => f m r) atTop ∂ν :=

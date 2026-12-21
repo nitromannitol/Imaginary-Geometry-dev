@@ -1,0 +1,9 @@
+ProbeMeetEvent	FAIL
+ActualGroup	FAIL
+VerifiedSubset	PASS
+AuditN23_1Strict	PASS
+AuditN6_3LandCore	PASS
+AuditN6_3LandMerge	PASS
+AuditN6_3LandSet	PASS
+AuditN6_3MeetEvent	PASS
+AuditRoot23Strict	PASS

@@ -59,7 +59,7 @@ theorem map_head_tail {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
     ν.map (fun z => (z 0, fun n => z (n + 1))) =
       (ν.map fun z => z 0).prod (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1)) := by
   let tail : (ℕ → X) → ℕ → X := fun z n => z (n + 1)
-  have htm : Measurable tail := measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  have htm : Measurable tail := Measurable.of_eval fun n => measurable_pi_apply (n + 1)
   have h0m : Measurable fun z : ℕ → X => z 0 := measurable_pi_apply 0
   -- coordinate 0 is independent of the tail
   let m : ℕ → MeasurableSpace (ℕ → X) := fun i => MeasurableSpace.comap (fun z => z i) inferInstance
@@ -68,9 +68,14 @@ theorem map_head_tail {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
     measurable_iff_comap_le.1 (measurable_pi_apply i)
   have hdis : Disjoint ({0} : Set ℕ) {i | i ≠ 0} := Set.disjoint_singleton_left.2 (by simp)
   have hInd := indep_iSup_of_disjoint hle hiI hdis
-  have htail : @Measurable _ _ (⨆ i ∈ ({i | i ≠ 0} : Set ℕ), m i) _ tail :=
-    measurable_pi_iff.2 fun n => measurable_iff_comap_le.2
-      (le_iSup₂ (f := fun i (_ : i ∈ ({i | i ≠ 0} : Set ℕ)) => m i) (n + 1) (Nat.succ_ne_zero n))
+  have htail : @Measurable _ _ (⨆ i ∈ ({i | i ≠ 0} : Set ℕ), m i) _ tail := by
+    rw [measurable_iff_comap_le]
+    show MeasurableSpace.comap tail
+      (⨆ n, MeasurableSpace.comap (fun f : ℕ → X => f n) inferInstance) ≤ _
+    rw [MeasurableSpace.comap_iSup]
+    refine iSup_le fun n => ?_
+    rw [MeasurableSpace.comap_comp]
+    exact le_iSup₂ (f := fun i (_ : i ∈ ({i | i ≠ 0} : Set ℕ)) => m i) (n + 1) (Nat.succ_ne_zero n)
   have hInd' : Indep (MeasurableSpace.comap (fun z : ℕ → X => z 0) inferInstance)
       (MeasurableSpace.comap tail inferInstance) ν :=
     indep_of_indep_of_le_right
@@ -91,7 +96,7 @@ theorem ae_frequently_fibre {X : Type} [MeasurableSpace X] {ν : Measure (ℕ �
     (hsum : ∀ r, ∑' n, ν {z | (r, z (j r n)) ∈ A n} = ∞) :
     ∀ᵐ z ∂ν, ∃ᶠ n in atTop, (z 0, z (j (z 0) n)) ∈ A n := by
   let tail : (ℕ → X) → ℕ → X := fun z n => z (n + 1)
-  have htm : Measurable tail := measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  have htm : Measurable tail := Measurable.of_eval fun n => measurable_pi_apply (n + 1)
   have h0m : Measurable fun z : ℕ → X => z 0 := measurable_pi_apply 0
   have hprod : ν.map (fun z => (z 0, tail z)) = (ν.map fun z => z 0).prod (ν.map tail) :=
     map_head_tail hind
@@ -112,7 +117,7 @@ theorem ae_frequently_fibre {X : Type} [MeasurableSpace X] {ν : Measure (ℕ �
     exact MeasurableSet.iUnion fun k =>
       (((hjm n).comp measurable_fst) (measurableSet_singleton k)).inter
         ((measurable_fst.prodMk ((measurable_pi_apply (k - 1)).comp measurable_snd)) (hA n))
-  have hGm : MeasurableSet (limsup E atTop) := measurableSet_limsup hEm
+  have hGm : MeasurableSet (limsup E atTop) := MeasurableSet.measurableSet_limsup hEm
   have hpre : {z : ℕ → X | ∃ᶠ n in atTop, (z 0, z (j (z 0) n)) ∈ A n} =
       (fun z => (z 0, tail z)) ⁻¹' limsup E atTop := by
     ext z
@@ -235,7 +240,7 @@ theorem lintegral_head_trial {X : Type} [MeasurableSpace X] {ν : Measure (ℕ �
     ∫⁻ z, T.indicator 1 (z 0) * ν {w | (z 0, fun n => w (n + 1)) ∈ E} ∂ν =
       ν {z | z 0 ∈ T ∧ (z 0, fun n => z (n + 1)) ∈ E} := by
   have htm : Measurable fun (z : ℕ → X) (n : ℕ) => z (n + 1) :=
-    measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+    Measurable.of_eval fun n => measurable_pi_apply (n + 1)
   have h0m : Measurable fun z : ℕ → X => z 0 := measurable_pi_apply 0
   have hprod := map_head_tail hind
   have hfib : ∀ r, ν {w | (r, fun n => w (n + 1)) ∈ E} =
@@ -288,7 +293,7 @@ theorem setLIntegral_trial_eq {Ω G Y : Type} [MeasurableSpace Ω] [MeasurableSp
   haveI := hκ
   have h0 : Measurable fun z : ℕ → Y => z 0 := measurable_pi_apply 0
   have htm : Measurable fun (z : ℕ → Y) (n : ℕ) => z (n + 1) :=
-    measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+    Measurable.of_eval fun n => measurable_pi_apply (n + 1)
   have hFΓ : AEMeasurable (fun ω => (F ω, Γ ω)) P := hF.prodMk hΓ
   have hTq : MeasurableSet {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T} :=
     (measurable_fst.prodMk (h0.comp measurable_snd)) hT
@@ -389,8 +394,9 @@ theorem ballTrials_of_trialBound {k : ℝ} (hB : TrialBound k) : BallTrials k :=
   intro Ω _ b P z θ h γ hfam T s i e V X a hind hrec j
   obtain ⟨K, jf, Good, A, hG, hindep, hjm, hj0, hjinj, hGood, hA, hE, hlink, hc⟩ :=
     hB b P z θ h γ hfam T s i e hind hrec j
-  rcases isEmpty_or_nonempty Ω with hΩ | ⟨x₀⟩
+  rcases isEmpty_or_nonempty Ω with hΩ | hΩne
   · exact Eventually.of_forall fun x => isEmptyElim x
+  obtain ⟨x₀⟩ := hΩne
   haveI : Nonempty Ray := ⟨γ x₀ 0⟩
   haveI : IsProbabilityMeasure P := hfam.2.2.1
   have H := ae_frequently_of_independentOver hG hindep (fun _ => jf) (fun _ => hjm) (fun _ => hj0)

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N25_6.tube_buffer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.exists_tube_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]

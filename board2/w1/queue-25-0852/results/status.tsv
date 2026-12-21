@@ -1,0 +1,12 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+Audit-N25_6AbsoluteKernelTurn	PASS
+Audit-N25_6BranchAgreement	PASS
+Audit-N25_6Clock	PASS
+Audit-N25_6FiberEquiv	PASS
+Audit-N25_6FirstHit	PASS
+Audit-N25_6GivenRelabel	PASS
+Audit-N25_6LocalLift	PASS
+Audit-N25_6RawReadMeas	PASS
+Audit-N25_6RawRestartGiven	PASS
+Audit-N25_6TubeCutoff	PASS

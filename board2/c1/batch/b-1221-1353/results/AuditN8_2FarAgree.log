@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N8_2FarAgree.vpath_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarAgree.zpath_beyond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarAgree.sample_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarAgree.mem_at_of_before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarAgree.eq_at_of_before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarAgree.agreeWithin_far' depends on axioms: [propext, Classical.choice, Quot.sound]

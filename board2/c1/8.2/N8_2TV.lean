@@ -38,12 +38,12 @@ theorem tvLe_refl (μ : Measure S) : TVLe μ μ 0 := fun f _ _ => by rw [add_zer
 
 theorem tvLe_mono {μ ν : Measure S} {δ δ' : ℝ≥0∞} (h : δ ≤ δ') (hμ : TVLe μ ν δ) :
     TVLe μ ν δ' :=
-  fun f hf hf1 => (hμ f hf hf1).trans (add_le_add_left h _)
+  fun f hf hf1 => (hμ f hf hf1).trans (add_le_add le_rfl h)
 
 theorem tvLe_trans {μ ν ρ : Measure S} {δ δ' : ℝ≥0∞} (h1 : TVLe μ ν δ) (h2 : TVLe ν ρ δ') :
     TVLe μ ρ (δ + δ') := fun f hf hf1 => by
   calc ∫⁻ x, f x ∂μ ≤ ∫⁻ x, f x ∂ν + δ := h1 f hf hf1
-    _ ≤ (∫⁻ x, f x ∂ρ + δ') + δ := add_le_add_right (h2 f hf hf1) _
+    _ ≤ (∫⁻ x, f x ∂ρ + δ') + δ := add_le_add (h2 f hf hf1) le_rfl
     _ = ∫⁻ x, f x ∂ρ + (δ + δ') := by ring
 
 /-- **Images under one measurable map.** -/
@@ -89,7 +89,7 @@ theorem tvLe_bind {μ' μ : Measure S} {δ : ℝ≥0∞} (hμ : TVLe μ' μ δ) 
   calc ∫⁻ s, ∫⁻ a, f a ∂(κ' s) ∂μ' ≤ ∫⁻ s, (∫⁻ a, f a ∂(κ s) + τ s) ∂μ' :=
         lintegral_mono_ae (hκκ.mono fun s hs => hs f hf hf1)
     _ = ∫⁻ s, ∫⁻ a, f a ∂(κ s) ∂μ' + ∫⁻ s, τ s ∂μ' := lintegral_add_left hg _
-    _ ≤ (∫⁻ s, ∫⁻ a, f a ∂(κ s) ∂μ + δ) + ∫⁻ s, τ s ∂μ' := add_le_add_right (hμ _ hg hg1) _
+    _ ≤ (∫⁻ s, ∫⁻ a, f a ∂(κ s) ∂μ + δ) + ∫⁻ s, τ s ∂μ' := add_le_add (hμ _ hg hg1) le_rfl
     _ = ∫⁻ s, ∫⁻ a, f a ∂(κ s) ∂μ + (∫⁻ s, τ s ∂μ' + δ) := by ring
 
 /-- **Observables of coupled laws.** An observable that is equal off a set `E` of pairs moves by at

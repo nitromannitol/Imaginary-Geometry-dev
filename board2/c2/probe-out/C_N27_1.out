@@ -1,0 +1,982 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:170:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:182:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:533:64: warning: This simp argument is unused:
+  QuantumZipper.H
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:617:32: warning: `Set.setOf_true` has been deprecated: Use `Set.ofPred_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:817:5: warning: `Measurable.ennreal_tsum` has been deprecated: Use `Measurable.tsum` from `Mathlib.MeasureTheory.Constructions.Polish.Basic` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:878:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N27_1.chain_zero`:
+  [MeasurableSpace Y]
+  [MeasurableSpace Z]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [MeasurableSpace Y] [MeasurableSpace Z] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:880:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N27_1.chain_succ`:
+  [MeasurableSpace Y]
+  [MeasurableSpace Z]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [MeasurableSpace Y] [MeasurableSpace Z] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1052:6: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1057:19: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1065:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1308:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1322:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1361:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1375:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1502:20: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1519:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1526:72: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1532:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1541:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1601:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1613:21: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1660:37: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1664:39: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1686:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1793:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1794:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1854:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1861:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1868:6: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1919:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1988:19: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:1966:36: warning: Variable name `hk` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hk
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2022:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2160:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2161:11: warning: `Measurable.ennreal_tsum` has been deprecated: Use `Measurable.tsum` from `Mathlib.MeasureTheory.Constructions.Polish.Basic` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2168:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2210:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2247:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2247:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2248:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2248:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2283:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2291:46: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2319:27: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2322:27: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2331:25: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2373:41: warning: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2385:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2444:3: warning: `Measurable.ennreal_tsum` has been deprecated: Use `Measurable.tsum` from `Mathlib.MeasureTheory.Constructions.Polish.Basic` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2456:5: warning: `Measurable.ennreal_tsum` has been deprecated: Use `Measurable.tsum` from `Mathlib.MeasureTheory.Constructions.Polish.Basic` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2466:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2493:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2498:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2524:66: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2525:65: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2577:64: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2664:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2669:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2670:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2721:44: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2730:76: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2730:66: warning: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_preimage, mem_inter_iff, mem_prod, mem_univ, mem_setOf_eq, and_iff_left hw, and_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2810:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2810:78: warning: This simp argument is unused:
+  ge_iff_le
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_setOf_eq, mem_iUnion, mem_iInter, Filter.eventually_atTop]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2862:44: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2904:11: warning: Variable name `q` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _q
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2910:26: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2939:31: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2944:31: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2954:13: warning: Variable name `q` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _q
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2955:11: warning: Variable name `q` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _q
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2960:2: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2967:69: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:2969:56: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3179:29: warning: Variable name `x` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _x
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3350:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3377:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3422:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3422:46: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3428:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3428:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3678:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3694:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3769:17: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3772:17: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3790:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:3825:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:4127:34: warning: This simp argument is unused:
+  Complex.star_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:4127:52: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:4424:6: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:4703:8: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:4858:50: warning: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5397:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5398:26: warning: `Set.restrict` has been deprecated: Use `Set.domRestrict` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5398:44: warning: `ContinuousOn.restrict` has been deprecated: Use `ContinuousOn.domRestrict` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5399:39: warning: `Set.restrict` has been deprecated: Use `Set.domRestrict` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5409:17: warning: `Set.restrict` has been deprecated: Use `Set.domRestrict` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5493:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5520:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5541:6: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:5674:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6249:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6250:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6266:28: warning: `ContinuousOn.restrict` has been deprecated: Use `ContinuousOn.domRestrict` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6332:63: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6333:84: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6337:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6347:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6352:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6364:6: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6423:63: warning: Unused tactic linter: `simp` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6423:63: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6452:6: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6465:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6461:63: warning: Unused tactic linter: `simp` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:6461:63: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7004:31: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7011:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7033:14: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7040:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7040:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7061:74: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7064:16: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7082:31: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7089:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7112:14: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7123:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7123:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7136:74: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7139:16: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7382:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7382:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7383:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7383:21: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7388:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7388:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7389:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7389:21: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7682:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7683:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7953:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7975:4: error: Type mismatch
+  h.right
+has type
+  sSup (Icc a t ∩ (fun u => e'.V u - e.V u) ⁻¹' Iic 0) ∈ (fun u => e'.V u - e.V u) ⁻¹' Iic 0
+but is expected to have type
+  e'.V (sSup S) - e.V (sSup S) ≤ 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:7979:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8012:44: warning: Variable name `u` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _u
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8248:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8253:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8336:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8547:18: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8553:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8553:29: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8558:16: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8558:27: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8629:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8633:6: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8824:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:8852:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/n27_1/probes/C_N27_1.lean:9181:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N27_1.TipReader.prefixRead_eq_of`:
+  [MeasurableSpace Ω]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [MeasurableSpace Ω] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'IGBlueprint.Lib.N27_1.wallTrial_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_Ioo_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallTrial_of_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.flow_good'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exhausts_exhauster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.maximal_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.isProb_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.hasLawOn_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.hWin_ne_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.points_aroundI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.mem_aroundI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.properData_aroundI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallLaw_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_nullMeasurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_hasLawOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_given' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.period_pos'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallGap_ray_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.n27_1_of_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.le_measure_limsup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_frequently' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measure_limsup_coord_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measure_preimage_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chain_zero' does not depend on any axioms
+'IGBlueprint.Lib.N27_1.chain_succ' does not depend on any axioms
+'IGBlueprint.Lib.N27_1.measurable_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_eq_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_same_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.map_eq_gffLaw_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exitJoint_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exitJoint_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.maximal_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wall_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallTrial_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.obs_le_hWin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_corridor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pos_of_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallTrial_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallTrial_of_condRoute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.trial_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.forall_nhds_frequently' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_forall_nhds_frequently' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.iIndepFun_coord_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_frequently_fibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.shrinkingTrials_of_ballTrials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_frequently_of_independentOver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pairedKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pairedKernel_markov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pairedKernel_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_measurable_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_measurable_fieldGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.fieldGraph_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_measurable_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_restart_decoded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_measurable_capDecoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_borel_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_measurable_capDecoder_of_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TrialBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ballTrials_of_trialBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.shrinkingTrials_of_trialBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measure_limsup_coord_eq_one'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.half_le_measure_tsum_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_tsum_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_tsum_eq_top_of_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.map_head_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.lintegral_head_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.setLIntegral_trial_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.iInf_rat_ite_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_factor_of_recordStop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallTrial_of_fieldRoute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_map_fst_eq_condDistrib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_slice_gffLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.half_le_measure_tsum_eq_top_of_eventually' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_eval_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_trialProb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurableSet_goodSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurableSet_goodEvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_mem_goodSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.trialBound_of_eventLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.shrinkingTrials_of_eventLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.setLIntegral_trialProb_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.le_setLIntegral_ite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_markov_of_independentOver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_factor_of_recovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.mul_le_measure_of_indepFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_half_le_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measure_eq_setLIntegral_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_half_mul_le_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurableSet_labelGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_safeLabels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.safeLabels_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.safeLabels_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.safeLabels_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.planeRay_addIndex_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_historyRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.history_eq_historyRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.absolute_mem_planeCont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_historyShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_historyReadW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.history_eq_historyReadW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.n27_1_of_eventLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.planeContinuous_eq_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_planeCont_of_exitLaws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_not_mem_of_leftInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ofReal_mem_ball_of_mem_Ioo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.corridor_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ofReal_mem_closure_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.mem_interior_contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_lift_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.fits_of_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_not_mem_of_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.obs_of_crosscut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.tendsto_sqrt_exp_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_half_le_of_tv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_half_le_of_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_ofReal_half_le_of_tv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurableSet_eventually_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_sectionProb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_half_mul_le_measure_H0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_le_of_H0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.comapFiltration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.comap_le_of_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_trialProb_iSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.tendsto_localCoord_of_continuousWithinAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_1.fits_of_conformal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.dirichletEnergyOn_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.tendsto_energy_of_osc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_cut_seq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.restrictDist_regular_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_const_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurableSet_finiteTrace_subset_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.rangeAt_subset_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurableSet_prefixes_in_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.period_pos_flowing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.offset_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.select_sub_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallGap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_wallGap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wallTrial_of_fieldRoute_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pos_of_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.model_eq_idLaunch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.hitSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pos_of_tested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.confinedLanding_mem_hitSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pos_hitSet_of_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.tested_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_index_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.mem_wallSet_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.lands_of_traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.geometry_finiteTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.front_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.atPoint_eq_eta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eta_agree_of_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.atPoint_agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.atPoint_agree_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.step_of_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exitTime_mono_of_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.mono_step_of_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.lands_of_decoded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.prefixRegular_of_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.absolute_mem_prefixRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_prefixRegular_of_exitLaws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.lands_of_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_lands_of_decoded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.matched_of_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.contact_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wall_reading_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.lam_one_add_wall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.decoder_eq_of_tested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.cap_field_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_pullAdd_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_capStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decoder_of_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.pullAdd_restrict_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chordal_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.stopData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_cap_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_cap_decoders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_decoder_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chordal_decoder_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_cap_step_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decoder_of_conditional_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_cap_step_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_maximal_of_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_cap_step_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.capacity_eq_of_reciprocalDisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.hullCapacity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.hullChart_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_hull_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_curveDriver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_curveHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.coe_curveHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_prefix_chart_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.curveHull_prefixTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.launch41_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.markovInt_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_restart_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_restart_graphs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_corridor_coupled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.capStepDecoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_capStepDecoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.argOf_inv_ci' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.argOf_neg_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.argOf_re_of_exp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.strength_lifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chart_mem_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chartTerm_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.turn_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_window_chart_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.fromExit_read_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.argOf_cis'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.argOf_arg'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.re_ratio_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.re_inv_sq_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.z_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.star_z_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.norm_div_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.ne_star_of_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.f_eq_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.hasDerivAt_f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.deriv_f_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.argOf_deriv_f_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.exists_lift_f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.exists_lift_df' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.sameBranch_f_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.sameBranch_df_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.f_mem_puncDisc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exists_lifts_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.isConnected_points'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.im_pos_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.points_subset_of_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.continuousOn_f_of_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_read_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_of_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_experiment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decoders_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_model_of_launch41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_of_tested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_idLaunch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_ray_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.factTwoPi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.gridArg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_gridArg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.coe_eq_of_argOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_gridArg_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.tendsto_chart_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.logQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.gQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.continuousAt_logQ_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.continuousOn_logQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exp_logQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.mapsTo_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_gridArg_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.logL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.gL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.continuousAt_logL_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.continuousOn_logL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.exp_logL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_gridArg_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.eventually_chartTerm_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chartRd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.uSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.capRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.derivRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.gQr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.gLr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chartTermSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chartTermRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_chartRd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_capRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_derivRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_gQr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_gLr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_chartTermRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.tendsto_uSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.norm_uSeq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chartRd_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.tendsto_mul_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.capRead_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.derivRead_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.gridArg_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.chartTermRead_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.zero_mem_closure_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.sameBranch_f_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.sameBranch_df_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.windowTerm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.liftF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.liftDF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.wall_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.model_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.model_matches_bare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_ray_step'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.star_exp_mul_I' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ofReal_sin_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.arg_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.inv_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.inv_cis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.cis_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.location_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.poleImage_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.pivot_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.location_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.location_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.mem_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.mem_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.length_left_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.length_right_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.sum_gt_of_subsingleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.word_ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.lifted_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.lifted_ρ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.word_ready_lifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.location_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.word_locations_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TotalField.integrable_mul_test'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TotalField.pullAdd_add_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TotalField.pullAdd_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.lift_shift_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.injOn_f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.differentiableOn_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.injOn_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ray_read_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.AdmissibleMeas.exists_countable_dense_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_1.AdmissibleMeas.mapsTo_of_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.AdmissibleMeas.exists_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.AdmissibleMeas.measurableSet_mapsTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapEnergy.contDiff_one_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapEnergy.energy_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapEnergy.tendsto_energy_combined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapEnergy.combined_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ofFn_eq_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.word_of_lt_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.word_of_pivot_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.location_zero_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.lifted_ρ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.lifted_length_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted_right0' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted_left0' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_idLaunch_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ae_decode_ray_step_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.word_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ready_right0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ready_left0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.exists_edge_graphs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.positive_of_corridor_coupled_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.gap_lifted'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.selGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.measurable_selGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.ofFun_congr_I' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.run_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.run_part0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.part_suffix_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.joinC_prefix_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.idLaunch_matches_bare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.firstTime_ofRaw_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.continuous_Phi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.part_ofRaw_Phi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.mem_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.suffixRaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.part_suffix_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.exists_first_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.through_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.firstTime_eq_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CurveSplit.through_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.capStepDecoderX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.measurable_capStepDecoderX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.poleImage_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.f_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.trace_ofRaw_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.imageRaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.ofRaw_rawImage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.ofRaw_rawImage_ofFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.mapBack_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.inward_good_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.continuous_inward_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.continuous_edgeFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.edgeRaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.toEdge_eq_ofRaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.mapped_toEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.trace_joinC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.start_joinC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.finish_joinC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.continuousOn_portionFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.trace_portion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.start_portion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.finish_portion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.continuousOn_prefixFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.trace_prefixTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.start_prefixTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.finish_prefixTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.Inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.inv_prefixTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.state_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixState.inv_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.ofFun_tip_eq_portion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.mapped_toEdge_portion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.norm_f_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.continuousAt_f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.continuousOn_fvalue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.exists_mapBack_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.mapBack_code_portion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapStepState.capStep_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapStepState.chainState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapStepState.inv_chainState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapStepState.chainState_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapRead.capChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapRead.capTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapRead.capRead_eq_fromExit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.one_lt_norm_f' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.im_inv_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.tip_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.edge_mem_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.im_pos_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.local_mem_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.mem_closure_of_isPreconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.exists_norm_le_of_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.tendsto_norm_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.trap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.continuous_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.before_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.bound_before_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.inv_cis_w' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.cis_w_ne_poleImage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.bound_before_exit_of_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.tip_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapTrap.edgeRaw_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.MapBack.toNNReal_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.OpeningLift.continuousAt_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapExit.exists_tip_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapExit.zero_not_mem_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapExit.exit_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapExit.edge_clock_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapExit.cis_neg_fracTurn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapExit.inward_tip_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapExit.stop_side_conditions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapChain.isCompact_halfBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapChain.exists_capBox_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapChain.side_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.CapChain.chainState_succ_of_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.trace_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.inv_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.radialInv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.cis_eq_of_radialInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.cis_U_eq_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.cis_U_eq_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.U_eq_of_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.lifted_w_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipRead.cis_lifted_w_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.rawPrefix_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.prefixFun_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.prefixFun_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.image_rawPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.time_eq_of_trace_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.match_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.eq_of_prefixTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.lifted_w_eq_of_prefixTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.PrefixPath.cis_lifted_w_eq_of_prefixTo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_1.TipReader.prefixRead_eq_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipReader.measurable_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipReader.recovers_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipReader.recovers_cis_lifted_w' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.TipReader.recovers_lifted_w' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ForceUnique.cot_half_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ForceUnique.V_le_of_interior' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ForceUnique.V_eq_of_interior' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_1.ForceUnique.X_eq_of_prefix_interior' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N6_4.hloc_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.sideLaw_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.cum_zero_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.marks_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.cum_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.tgt_legal_of' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -27,7 +27,7 @@ theorem step_of_consistent {V : ℕ → Window} {γ : Ray} (hc : Ray.consistent 
   set τ := (γ (n + 1)).exitTime (V n) with hτ
   have hη : ∀ r, (γ n).η r = (γ (n + 1)).η (min τ r) := fun r => by
     rw [← he]
-    rfl
+    try rfl
   have hle : (γ n).exitTime (V n) ≤ τ := by
     by_contra hlt
     push_neg at hlt
@@ -146,7 +146,7 @@ theorem geometry_finiteTrace {U : Window} {z : ℂ} {γ : Ray} {i : ℕ}
         congr 2
         ring
       · rw [hagree r hr']
-        rfl
+        try rfl
 
 /-- `hfront` of `lands_of_traces`, from continuity of the front parametrisation and agreement of
 earlier `atPoint`s with the clock ray at `s`. -/

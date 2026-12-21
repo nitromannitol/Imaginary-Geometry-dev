@@ -50,7 +50,7 @@ theorem energy_add_le {U D : Set ℂ} {f g : ℂ → ℝ} (hf : f ∈ QuantumZip
   unfold QuantumZipper.dirichletEnergyOn
   have hπ : 0 ≤ (2 * Real.pi)⁻¹ := inv_nonneg.2 (by positivity)
   calc (2 * Real.pi)⁻¹ * ∫ z in D, ‖fderiv ℝ (f + g) z‖ ^ 2
-      ≤ (2 * Real.pi)⁻¹ * (2 * ∫ z in D, ‖fderiv ℝ f z‖ ^ 2 +
+      ≤ (2 * Real.pi)⁻¹ * (2 * (∫ z in D, ‖fderiv ℝ f z‖ ^ 2) +
           2 * ∫ z in D, ‖fderiv ℝ g z‖ ^ 2) := mul_le_mul_of_nonneg_left hint hπ
     _ = _ := by ring
 

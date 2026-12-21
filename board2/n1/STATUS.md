@@ -707,3 +707,64 @@ Performed independent read-only review of Q012 (`IGBlueprint/S25Interior.lean`, 
     2. `N9_3SideDBound.lean`: Schwarz reflection of `p.chart⁻¹` across `(x - h|x|, x + h|x|)` into `±slitPlane`, square-root Cayley map `F(z) = (s(z) - 1)/(s(z) + 1)` to `𝔻` with `F(x) = 0, |F'(x)| = |g'(x)|/4`, and Cauchy/Schwarz derivative bound -> deterministic `sideD c x ≤ 4 / h` whenever `c.isMiddle` and `c ∉ approaches x h` (`0 < h < 1`).
     3. `N9_3UpdateBound.lean` + `N9_3.lean`: 3-step conditional union bound (`r = |x|/2 → v₁ = h^{1/3}|x|` upward pass, `r = h^{1/3}|x| → v₂ = h^{2/3}|x|` downward pass, `r = h^{2/3}|x| → v₃ = h|x|` redraw) using `N7_3` (`one_pass_good_and_fresh`) and `p.stationary k μ`, proving both clauses of `IGBlueprint.n9_3` strictly and uniformly in `(p, μ, x)`.
 - **Verification priority unchanged**: `76.1` Checkpoint 1 -> `7.2` -> `7.3` -> `8.1` -> `9.1` -> `8.3` -> `9.3` (all triggered strictly after `PID 3933257` exits and mandatory setup-JSON cleanup completes). Next 30-min heartbeat due by `12:28Z`.
+
+
+## 2026-12-21 12:33Z — 30-Minute Heartbeat (`PID 3933257` ADMITTED TO SLOT 1 at `12:29Z`!; Node 9.3 Modules 1–3 Complete)
+
+- **Active managed `lq` ticket (sole ticket, NOW RUNNING!)**: `PID 3933257` (`task-4576`, `batch_ckpt1_and_7_2.sh`) **ADMITTED to `lq` slot 1 at `12:29Z`** (`cap 16G threads 2`, host `MemAvailable = 55Gi`). Live workspace (`HEAD = e6881cd15c235270a202a99c5954c5be1c62aa76`), `.lake`, and git remain 100% immutable while it builds; disk `/mnt/bigfiles` = `109G` free (`≥ 60G` reserve).
+- **Board-only Node 9.3 (`board2/n1/n9_3_drafts/`, UNVERIFIED, 100% `S07`/`S08`/`S09`-free) progress since `11:58Z`**:
+  - Completed `N9_3StripCrossing.lean` (`0 sorry/admit/axiom`): explicit `C¹` cubic Hermite radial logarithmic cutoff `logCutoff`, exact polar-coordinate energy `≤ (9π/2)/log(3r/(8v))`, `WeakPartial` on `SWin` via explicit product cutoff, conformal energy invariance, relaxed `OpenStripMap` (no boundary injectivity needed, working for pinched slit charts!), radial-segment bank join via `K := closure (β '' Ico 0 t₀)`, and universal `strip_crossing_bound_open` + `strip_crossing_bound` for BOTH inner-bank orientations (`N10_1.uniform_cap_estimate` + `N10_2Ext.exists_ext` + `N10_2.n10_2_of_ext` + `N15_3.chordal_swap`).
+  - Completed `N9_3SideDBound.lean` (`0 sorry/admit/axiom`): deterministic `sideD c x ≤ 4 / h` whenever `c` is a simple half-plane chord avoiding the ray of `x ≠ 0` and missing `ball (x : ℂ) (h * |x|)` (`0 < h < 1`), via `N7_3Pocket.exists_ispec`, `IsRealBoundaryConformal` Schwarz reflection into `±slitPlane`, square-root Cayley map into `𝔻`, and Schwarz's lemma (`Complex.norm_deriv_le_one_of_mapsTo_ball`).
+  - Completed `N9_3Between.lean` (`0 sorry/admit/axiom`): `exists_continuousOn_log_closedBall`, Blaschke argument change `arg_change_of_simple_zero` (`Δ arg = +2π`), `exists_isBetween_of_safeWalks` (`P₁.chart ∘ P₂.chart`), unconditional `isBetween_region_unique` (`+2π = -2π` contradiction via Möbius map sending `f₁(i) ↦ 0, f₂(i) ↦ ∞`), and `betweenChart_safeWalks_spec` (`∃ U, points U ⊆ H ∧ IsBetween S_L S_R (onSphere U) (betweenChart S_L S_R)`).
+  - In progress: finishing `N9_3UpdateBound.lean` (`word_cum_le_of_cursorGeom`, `openStripMap_of_cursorGeom`, `wall_eq_of_ae_val_eq`, `remaining_flip_bounded_of_pieces`, `hit_ball_iff_rat`, `pass_crossing_bound`, and 3-step `stationary_approaches_bound`) + `N9_3.lean` + `S09-n9_3-patch.md`.
+- **Immediate action when `PID 3933257` exits**: run mandatory safe-idle setup-JSON cleanup, inspect `task-4576.log` + `n76_1_ckpt1_axioms.log`, immediately ship 76.1 Checkpoint 1 (`READY FOR LEAD REVIEW` + `team/n1` push) if Steps 1–2 passed, and submit the next consolidated verification batch in strict priority order (`7.2` → `7.3` → `8.1` → `9.1` → `8.3` → `9.3`). Next 30-min heartbeat due by `13:03Z`.
+
+## 2026-12-21 13:00 UTC — Outage Heartbeat: `task-7207` queued (`76.1` Ckpt 1 + `7.2`), Node `9.3` (199 desc) 100% drafted & audited clean, `N7_3Geometry` pre-build fix, reserving Node `8.4` (199 desc)
+
+- **Active Managed `lq` Ticket (`task-7207`, immutable live sources)**:
+  - Submitted at `12:39Z` after clean safe-idle setup-JSON cleanup (`setup-cleanup-1234.log`, 20.3 MiB freed) and static gates PASS (`dupcheck` 4303/0, `NOLEAK 0`, `check-frozen` 0 breaches, `git diff --check` clean).
+  - Running `batch_ckpt1_and_7_2.sh` (`N76_1FreeWindowPotential` + `N76_1FreeWindowCore` + imported 15-decl `#print axioms` probe -> `n76_1_ckpt1_axioms.log`; `N7_2Algebra .. N7_2` + imported `#print axioms` probe -> `n7_2_lib_axioms.log`).
+  - Live repo `HEAD = e6881cd15c235270a202a99c5954c5be1c62aa76` (`github/main = 534eea0925c38413326b4882d32c1fc6736ecf3d` merged; `frozen-base = 1f79c7a09ea5d82f68fe9396865114e9536e41f6`), untouched while `task-7207` runs.
+- **Disk**: `/mnt/bigfiles` = **106 GiB free** (`≥ 60 GiB` reserve).
+- **Completed Board-Only Work Since 12:33Z**:
+  1. **Node `9.3` (`IGBlueprint.n9_3`, 199 open descendants) — COMPLETE, 100% STRICT, 100% `S07`/`S08`/`S09`-FREE (`board2/n1/n9_3_drafts/`, 6,789 lines across 5 modules + `S09-n9_3-patch.md`)**:
+     - `N9_3StripCrossing.lean` (1,514 lines): `C¹` radial log cutoff, conformal energy invariance, relaxed `OpenStripMap`, bank-join continuum, universal `strip_crossing_bound_open` for both inner-bank orientations (`N10_1` + `N10_2Ext` + `N15_3.chordal_swap`).
+     - `N9_3SideDBound.lean` (424 lines): `sideD_le_of_not_approaches` (`sideD c x ≤ 4 / h` via Schwarz reflection + square-root Cayley + Schwarz lemma).
+     - `N9_3Between.lean` (1,783 lines): `betweenChart_safeWalks_spec` (existence via iterated pockets `P₁ ∘ P₂`, orientation uniqueness via Blaschke argument jump `+2π = -2π`, inlined 4 tiny `N14_1` helpers to drop `N14_1Between`/`N14_1Right` and eliminate all `S08` transitive imports!).
+     - `N9_3UpdateBound.lean` (2,963 lines): `pass_piece_count_le`, `remaining_flip_bounded_of_pieces`, `pass_crossing_bound`, `shield_crossing_bound` (opposite-side shield `s = if x < 0 then .right else .left` with radii `|x|/2 → h^{1/3}|x| → h^{2/3}|x|`), and `stationary_approaches_bound` (`≤ (2*n + 4) * K₀ * (2 * h^{1/3})^c₀` via 3-step conditional union bound on `J`).
+     - `N9_3.lean` (105 lines) + `S09-n9_3-patch.md`: exact frozen `IGBlueprint.n9_3` assembly.
+     - **Full static + symbol + closure audit PASS**: `0 sorry/admit/axiom`, `(0,0,0,0)` delimiter balance, `0` missing Lib refs, `S07=False, S08=False, S09=False` on all 5 files!
+  2. **Pre-Build Bug Catch & Fix in `board2/n1/n7_3_drafts/N7_3Geometry.lean` (7,673 lines)**:
+     - Caught and fixed all 4 places that treated `(a.path.map c.chart).run r` / `(linePiece 0 x).map c.chart` as definitionally equal to `c.chart (a.path.run r)` (which ignores `Curve.map` clock reparametrization). Replaced with explicit `pAct : RawCurve` + `hd_raw : d = Curve.ofRaw pAct` + `N4_5B.simple_ofRaw` + `N4_3Rep.Phi` pullback. Re-audited clean (`0 sorry`, `(0,0,0,0)` balance, `0` remaining `show d.run`).
+- **New Nonoverlapping Board-Only Reservation (`OUTAGE.md`)**:
+  - Checked peer boards (`c1`: 6.3/8.2, `c2`: 6.4/27.1, `n2`: 15.5/15.7/7.4, `n3`: 25.1/27.3, `n4`: 24.1/29.7, `n5`: 6.5/27.4) — **0 overlap**.
+  - Reserving **Node `8.4`** (`IGBlueprint.n8_4`, 199 open descendants, `open_in = [8.1, 8.2, 8.3]`, board-only drafts in `board2/n1/n8_4_drafts/`).
+- **Next**:
+  - Draft **Node `8.4`** (`board2/n1/n8_4_drafts/`) and work on discharging `N8_3Remote.HasRemoteNonReturn` (`board2/n1/n8_3_drafts/`) while `task-7207` runs.
+  - Immediately on `task-7207` exit: run mandatory safe-idle setup-JSON cleanup, inspect `n76_1_ckpt1_axioms.log` + `n7_2_lib_axioms.log`, commit & push **76.1 Checkpoint 1** to `team/n1` (`READY FOR LEAD REVIEW`), and advance `7.2 → 7.3 → 8.1 → 9.1 → 8.3 → 9.3 → 8.4`.
+- **Next heartbeat due**: by `13:30 UTC` (or immediately on `task-7207` completion).
+
+
+### 2026-12-21 14:03 UTC — Heartbeat & Outage Progress Update
+- **Active `lq` verification**: `task-7431` (`batch_ckpt1_and_7_2.sh`: Checkpoint 1 `N76_1FreeWindowPotential` + `N76_1FreeWindowCore` + 15-decl `#print axioms` probe, then `N7_2Algebra .. N7_2` + `N7_2.n7_2_of_reversal` `#print axioms` probe) was admitted to slot 1 at `13:58Z` and is actively compiling. Live tree, `.lake`, and git remain completely untouched (`HEAD = e6881cd15c235270a202a99c5954c5be1c62aa76`, `/mnt/bigfiles` 109 GiB free).
+- **Board-only progress during build**:
+  - Audited `board2/n1/n8_4_drafts/N8_4Pocket.lean` (`409` lines, 0 `sorry`/`admit`/`axiom`, `S07/08/09`-free; all `N15_3`/`N2_6`/`N2_3` refs confirmed present under `N15_3Mirror`/`N2_6Close`/`N2_3Stage`).
+  - Audited exact `IG.tex` proof architecture for both:
+    1. Discharging `N8_3Remote.HasRemoteNonReturn` strictly in `board2/n1/n8_3_drafts/` via already-strict live `N6_1Final`, `N10_1`, and `N10_5` (`lem:optionalmark` + `lem:shiftmarks` + `lem:frontcap`).
+    2. Completing Node `8.4` (`N8_4Up.lean`, `N8_4Down.lean`, `N8_4.lean`, `S08-n8_4-patch.md`) in `board2/n1/n8_4_drafts/` (first-step rescaled `tinyWord` Girsanov coupling + upward pass convergence + flipped `A_n.remaining.flip = (v_n).lastLeft (ε_n⁻¹)` coupling via Node `8.3`).
+- **Next**: On `task-7431` exit, immediately run mandatory safe-idle setup-JSON cleanup, commit & push verified Checkpoint 1 (`N76_1FreeWindowPotential` + `N76_1FreeWindowCore`) to `github HEAD:refs/heads/team/n1` and post `READY FOR LEAD REVIEW`, then advance `7.2 -> 7.3 -> 8.1 -> 9.1 -> 8.3 -> 9.3 -> 8.4`. While builds run, finish `n8_4_drafts/` and discharge `HasRemoteNonReturn` in `n8_3_drafts/`.
+
+
+### 2026-12-21 14:11 UTC — READY FOR LEAD REVIEW: 76.1 Checkpoint 1 (Standalone Strict Free-Window Core & Potential)
+- **Commit SHA**: `212f3ce568f5ad04fd6af173630ffec43c860fa7` on branch `ig-neon1`, pushed to `github` remote `team/n1` (`40c5a8a9..212f3ce5`). Based on merged published `github/main = 534eea0925c38413326b4882d32c1fc6736ecf3d` (`refs/tags/frozen-base = 1f79c7a09ea5d82f68fe9396865114e9536e41f6`).
+- **Exact changed/added files & SHA-256**:
+  - `IGBlueprint/Lib/N76_1FreeWindowPotential.lean` (`211` lines): `a5e513e4a8d7eba1982e8cef5376b1125cc8b8cd03eeac50a75c28dd06a8b7f7`
+  - `IGBlueprint/Lib/N76_1FreeWindowCore.lean` (`1,048` lines): `b2ea177307451c3ebce0d70d00037c6eada544f91a2a737906637c124e885c66`
+  - Original `S76Quantum` imports preserved verbatim per Q017 (`6a79ad85`); zero frozen-statement edits; zero root edits.
+- **Actual targeted build log**: `/mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-140610-719482-lean.log` (`STEP 1 RC=0`, `STEP 2 RC=0`).
+- **Actual imported `#print axioms` log** (`board2/n1/n76_1_ckpt1_axioms.log`, `STEP 2 RC=0`):
+  - **100% STRICT `[propext, Classical.choice, Quot.sound]` ONLY** across all 17 exported declarations:
+    `N76_1FreeWindowCore.{coarseRad, clampProcess, qDens, qMeasure, HasWindowProperty, qMeasure_compact_lt_top, integral_qMeasure, hasWindowProperty_of_add_continuous, tendsto_varScale_nonneg_of_hasWindowProperty, tendsto_varScale_of_hasWindowProperty, vagueLocal_of_hasWindowProperty, dyadicVague_of_hasWindowProperty, tendsto_varScale_perturb_of_hasWindowProperty}`, `N76_1FreeTransferArea.{concPot, continuous_concPot, areaDiffCov}`, `N76_1FreeTransferLength.lenDiffCov`.
+- **Static gates**: `dupcheck.py` PASS (`4303 files checked, 0 duplicate name(s)`), `leakcheck.py` PASS (`NOLEAK 0`), `check-frozen.py` PASS (`0 breach(es); 73 of 367 placeholders replaced by proof text`), `git diff --check` clean.
+- **Safe-idle setup-JSON cleanup**: `board2/n1/setup-cleanup-1409.log` (`1 regenerated setup JSONs, 9900032 allocated bytes (0.01 GiB)`, `32714 other IR artifacts retained`, `/mnt/bigfiles` **108 GiB free**).
+- **Next**: Submitting consolidated `lq` verification for Node `7.2` (`N7_2Algebra .. N7_2` + imported `#print axioms` probe), then advancing `7.2 -> 7.3 -> 8.1 -> 9.1 -> 8.3 -> 9.3 -> 8.4`.

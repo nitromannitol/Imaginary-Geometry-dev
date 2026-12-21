@@ -1,0 +1,1 @@
+'IGBlueprint.n23_1_strict_root_check' depends on axioms: [propext, Classical.choice, Quot.sound]

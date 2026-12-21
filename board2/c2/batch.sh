@@ -12,6 +12,9 @@ shift
 for f in "$@"; do
   echo "=== probe $f $(date -u +%H:%M:%S)"
   lake env lean "$f" > /tmp/c2-batch-probe.out 2>&1; prc=$?
-  head -c 20000 /tmp/c2-batch-probe.out
+  O=/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c2/probe-out
+  mkdir -p $O; cp /tmp/c2-batch-probe.out $O/$(basename $f .lean).out
+  echo "(full output saved: $O/$(basename $f .lean).out, $(wc -c < /tmp/c2-batch-probe.out) bytes)"
+  awk '/: error/{c=14} /: warning/{c=0} /depends on axioms/{print; next} c>0{print; c--}' /tmp/c2-batch-probe.out | head -c 150000
   echo "=== probe rc $prc $f"
 done

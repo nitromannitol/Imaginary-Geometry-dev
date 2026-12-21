@@ -1,0 +1,12 @@
+w1: 10 exact imported records PASS
+w2: 21 exact imported records PASS
+w3: 47 exact imported records PASS
+c1: 61 exact imported records PASS
+c2: 39 exact imported records PASS
+n1: 0 exact imported records PASS
+n2: 0 exact imported records PASS
+n3: 8 exact imported records PASS
+n4: 0 exact imported records PASS
+n5: 0 exact imported records PASS
+lead: 51 exact imported records PASS
+Imported axiom probes PASS: 237 standard-only, 0 awaiting exact inherited-carrier verification.

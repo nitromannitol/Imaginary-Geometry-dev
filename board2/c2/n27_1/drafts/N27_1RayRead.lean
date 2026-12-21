@@ -85,7 +85,7 @@ theorem sameBranch_f_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
       (fun z => Opening.sameBranch N o.f o.a.w z - OpeningLift.liftF o z) z = n * fullTurn :=
     fun z hz' => ArcTurn.argOf_sub (ha₁ z hz') (ha₂ z hz')
   have := turn_const hpc (hc₁.sub hc₂) hT hw h0
-  simp only [h0₁, h0₂, sub_self] at this
+  simp only [Pi.sub_apply, h0₁, h0₂, sub_self] at this
   linarith
 
 /-- **`sameBranch` of the opening's derivative is the explicit lift on a small nest.** -/
@@ -104,7 +104,7 @@ theorem sameBranch_df_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
         n * fullTurn :=
     fun z hz' => ArcTurn.argOf_sub (ha₁ z hz') (ha₂ z hz')
   have := turn_const hpc (hc₁.sub hc₂) hT hw h0
-  simp only [h0₁, h0₂, sub_self] at this
+  simp only [Pi.sub_apply, h0₁, h0₂, sub_self] at this
   linarith
 
 /-- **The window term in closed form on a small nest.** -/

@@ -1,0 +1,29 @@
+'IGBlueprint.Lib.N76_1FreeWindowCore.coarseRad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.clampProcess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeTransferArea.concPot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeTransferArea.continuous_concPot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeTransferArea.areaDiffCov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeTransferLength.lenDiffCov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.qDens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.qMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.HasWindowProperty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.qMeasure_compact_lt_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.integral_qMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.hasWindowProperty_of_add_continuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.tendsto_varScale_nonneg_of_hasWindowProperty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.tendsto_varScale_of_hasWindowProperty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.vagueLocal_of_hasWindowProperty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.dyadicVague_of_hasWindowProperty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1FreeWindowCore.tendsto_varScale_perturb_of_hasWindowProperty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

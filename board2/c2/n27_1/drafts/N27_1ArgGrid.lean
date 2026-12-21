@@ -34,7 +34,7 @@ instance factTwoPi : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
 def gridArg (g : ℂ → ℂ) (w : ℂ) (m : ℕ) : ℝ :=
   ∑ i ∈ Finset.range m, N21_3.circRep (2 * π)
     (((Complex.arg (g ((N21_3.tgrid 0 1 m (i + 1) : ℂ) * w)) -
-      Complex.arg (g ((N21_3.tgrid 0 1 m i : ℂ) * w)) : ℝ) : AddCircle (2 * π))
+      Complex.arg (g ((N21_3.tgrid 0 1 m i : ℂ) * w)) : ℝ) : AddCircle (2 * π)))
 
 theorem measurable_gridArg {X : Type*} [MeasurableSpace X] {g : X → ℂ → ℂ}
     (hg : Measurable (Function.uncurry g)) (m : ℕ) :

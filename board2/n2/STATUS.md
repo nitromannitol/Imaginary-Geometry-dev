@@ -160,3 +160,60 @@ Continuing board-only drafting of `N15_7Chamber.lean` (`freeArc_of_avoid_arc` de
     - Proved `universal_launch_graph` (ONE `B`-independent `n4_1` Borel graph `G₀` per `semiNest`), `radialExtend` + `radialExtend_geom`, `opening_prefix_match_at_zero`, and `exists_intermediate_chart_launch` (transition map `Ψ = q_U⁻¹ ∘ q_{γ₀}` + field/segment restoration on `semiNest η'`).
     - Static audit: **`4,667 lines, bad=0, refs=181, missing=0`**.
   - **Next**: write & audit FINAL Module 36 (`board2/n2/drafts/N7_4AmbientCoupling.lean`: Comparison 1, Comparison 2, `exchange` symmetry, **`upExchangeOppPos_of_n7_2_n7_3`**, **`upPassExchange_of_n7_2_n7_3`**), update `N7_4Root.lean` so `n7_4_root` takes ONLY exact frozen `N7_2At k` + `N7_3At k` (zero `UpPassExchange` hypothesis!), write `N7_4RootPatch.md`, and run complete 36-file static audit!
+
+- **2026-12-21 07:11 EST (12:11Z)** — **Heartbeat: PID `4026644` still queued (`05:54+`); `7.4` Module 35 (`N7_4RandomLocality.lean`) generalized to arbitrary `{sd : Side}` (4,789 lines); actively completing FINAL Module 36 (`N7_4AmbientCoupling.lean`)**:
+  - **Live LQ job**: PID `4026644` (`run-n15_5-batch.sh`, started `06:16Z`) still alive & queued (`05:53:56` elapsed; worktree & `.lake` cache untouched; `/mnt/bigfiles` **109 GiB free** ≥ 60 GiB).
+  - **Published `github/main`**: last fetched `11:39Z` (`534eea0925c38413326b4882d32c1fc6736ecf3d`; next hourly fetch due by `12:39Z`).
+  - **Module 35 upgrade (`board2/n2/drafts/N7_4RandomLocality.lean`, 4,789 lines + updated `probes/probe_N7_4RandomLocality.lean`)**:
+    - Generalized the entire random-locality engine (`exists_ratPoly_bank`, `SideRealCapIndex`, `GoodPolyIndex`, `FixedPolySamples`, `PocketPolySamples`, `pocket_int_bridge`, **`pocket_prefix_continue`**, `radialExtend_geom`, `exists_intermediate_chart_launch`) from hardcoded `.right` to arbitrary `{sd : Side}` (`.left` AND `.right` directly, avoiding any anti-holomorphic mirroring of `HField`!).
+    - Strengthened `pocket_prefix_continue` to exact 4-way maximal-prefix trichotomy with weakened mark-avoidance hypothesis on `a` or `b`.
+  - **In progress — FINAL Module 36 (`board2/n2/drafts/N7_4AmbientCoupling.lean`)**:
+    - Completed `exists_chordal_reader`, `run_Ioo_eq_eta_alive`, and `not_alive_iff_visit_beyond` (both sides via `N1_1.reflStage` + `N4_1.closed_generating_hull` + `Sec5.Aux22Strip` + `ZhanGT4` + `GB7a`).
+    - Next: complete Section 1 (`ae_avoid_side_marks_chord`, `finite_life_and_reword_cum_on_side`, `exists_measurable_inPocket_window`, `prefix_of_trace_sub`, `ambCursor_step1_connector_geom`), Section 2 (`opening_prefix_ambient`, `comparison1`), Section 3 (`comparison2`), Section 4 (`upExchangeOppPos_of_n7_2_n7_3`), Section 5 (`upPassExchange_of_n7_2_n7_3`), update `N7_4Root.lean` + `N7_4RootPatch.md`, and run complete 36-file static audit.
+
+
+## 2026-12-21 12:52Z — `15.5` task-636 completed, safe-idle cleanup done, 10 trivial fixes in `N15_5HitTransfer`, consolidated per-module ticket `task-3049` live; `7.4` Module 36 Sections 1–2 complete (0 `sorry`)
+- **Hourly published-main check (`12:41Z`)**: `git fetch github main` → unchanged at `534eea0925c38413326b4882d32c1fc6736ecf3d` (active `frozen-base` `1f79c7a09ea5d82f68fe9396865114e9536e41f6`). Next hourly fetch due by `13:41Z`.
+- **Previous LQ ticket (`task-636`, `1221-061646-4026644-lean.log`)**: admitted slot 3 at `12:44Z`, finished `12:46Z` (`rc=1`). All 4 already-built `15.5` modules (`N15_5LeftFree`, `N15_5Accumulate`, `N15_5PlaneArms`, `N15_5CriticalExchange`) remained cached and untouched; `N15_5HitTransfer.lean` had only 10 trivial elaboration/coercion lines (direction of `OnePoint.coe_injective`, `huB.le`/`hpA_inj h3`, `change IsProbabilityMeasure (w0.field k)`, `(A H).Simple` precedence, `adjLaw` `change` before `rw [← hA_law]`, explicit `(0 : ℝ) < (q.1 : ℝ)` in `exact_mod_cast`, `dsimp [x]`, `dsimp [b_h, lam, sleLambda]; ring`, and `simpa using ae_iff.1 hcontra`).
+- **Safe-idle setup-JSON cleanup (`board2/n2/cleanup-1246.log`)**: ran `cleanup-setup.py "$PWD" --remove` at safe idle prior to submitting the next ticket: removed **1** regenerated setup JSON, **10,399,744 allocated bytes (0.01 GiB)**; **32,716 other IR artifacts retained** with identical size, mtime, and inode; `/mnt/bigfiles` **107 GiB free** (≥ 60 GiB required).
+- **Live consolidated background LQ ticket (`task-3049`, submitted `12:50Z`, `WaitMsBeforeAsync: 500`, `5 ahead`, `MemAvailable 55G`)**: running `board2/n2/run-n15_5-permod.sh` (per-module build + imported standard-only axiom probes for all 6 `N15_5*` library modules + `N15_5Root` carrier audit + `IGBlueprint.S15Arms` build & `n15_5` carrier audit). Worktree `.lean` files, `run-n15_5-permod.sh`, probes, and `.lake` cache are frozen until `task-3049` finishes. No `READY FOR LEAD REVIEW` yet (awaiting actual build + imported probe logs).
+- **Board-only unverified drafts**:
+  - Secondary `15.7`: 6/6 modules + probes + `run-n15_7-permod.sh` complete & statically audited, queued for promotion immediately after `15.5`.
+  - Exclusive `7.4`: upgraded `exists_intermediate_chart_launch` in Module 35 (`N7_4RandomLocality.lean`); completed **Sections 1 & 2** (`comparison1` + symmetric avoidance + `opening_two_angle_trace_sub` + `opening_prefix_match_at_zero_inv` + `reword_cum_at_newRecord` + `finite_life_endpoint_on_side` + `exists_measurable_factor_of_ae_det` + `ae_of_tower_disintegrate`) of FINAL Module 36 (`board2/n2/drafts/N7_4AmbientCoupling.lean`, 4,198 lines, **0 `sorry`**). Now drafting Sections 3 (`comparison2`), 4 (`upExchangeOppPos_of_n7_2_n7_3`), and 5 (`upPassExchange_of_n7_2_n7_3`) while `task-3049` waits.
+
+
+## 2026-12-21 13:56Z — READY FOR LEAD REVIEW (verified 4-module standard-only `15.5` subset pushed to `github team/n2` at `97460db8`); remaining `15.5` modules + root live on LQ Slot 3 (`task-3134`); `7.4` Module 36 full draft complete (0 `sorry`)
+
+### READY FOR LEAD REVIEW — Verified 4-Module Standard-Only `15.5` Subset
+- **Branch / Remote / Commit**: `ig-neon2` pushed to `github team/n2` at **`97460db88e42763e498a74dd60ae74e8abc113e6`** (based on published `github/main` `534eea0925c38413326b4882d32c1fc6736ecf3d`, active `frozen-base` `1f79c7a09ea5d82f68fe9396865114e9536e41f6`, hourly fetch `13:52Z` unchanged).
+- **Verified committed modules (4 files, 1,600 lines, 0 `sorry`, strictly standard axioms only)**:
+  1. `IGBlueprint/Lib/N15_5LeftFree.lean`
+  2. `IGBlueprint/Lib/N15_5Accumulate.lean`
+  3. `IGBlueprint/Lib/N15_5PlaneArms.lean`
+  4. `IGBlueprint/Lib/N15_5CriticalExchange.lean`
+- **Actual targeted build + imported standard-only axiom probe evidence** (LQ log `/mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-125057-586038-lean.log`, slot 1 admitted `13:12Z`):
+  - `BUILD PASS` + `PROBE PASS IGBlueprint.Lib.N15_5LeftFree`: `ae_freeLeft_adj`, `mirror_conjugate_chart_right`, `free_left_holderDraw`, `free_right_holderDraw` → all `[propext, Classical.choice, Quot.sound]`.
+  - `BUILD PASS` + `PROBE PASS IGBlueprint.Lib.N15_5Accumulate`: `measurableSet_hits_Icc`, `measurableSet_hasPosRealAccum`, `visit_at_swallow_one`, `ae_pos_real_accum` → all `[propext, Classical.choice, Quot.sound]`.
+  - `BUILD PASS` + `PROBE PASS IGBlueprint.Lib.N15_5PlaneArms`: `n15_5_exists_unique`, `n15_5_incident_base`, `measurable_exchangeArms`, `map_exchangeArms_invol`, `ae_disjoint_right_of_planeArms_exchange`, `planeArms_given_reversed` → all `[propext, Classical.choice, Quot.sound]`.
+  - `BUILD PASS` + `PROBE PASS IGBlueprint.Lib.N15_5CriticalExchange`: `tildeArmsLaw_props`, `tildeArmsLaw_rect`, `tildeArmsLaw_fst`, `planeArms_eq_tilde_at_crit`, `planeArms_exchange_critical` → all `[propext, Classical.choice, Quot.sound]`.
+- **Static gates (PASS at `13:54Z`)**: `check-frozen.py` 0 breach(es) (74/367 placeholders in working tree; 0 frozen edits in committed subset); `leakcheck.py` `NOLEAK 0`; `dupcheck.py` 4,302 files checked, 0 duplicate name(s); `git diff --check` clean.
+- **Dependencies**: published `github/main` `534eea09` only; zero `sorry`, zero external carriers, zero `WangWuLevel`, zero self-integration to `main`.
+
+### Safe-Idle Cleanup & Active Consolidated LQ Ticket (`task-3134`)
+- **Safe-idle setup-JSON cleanup (`board2/n2/cleanup-1352.log`)**: removed **1** regenerated setup JSON, **10,399,744 allocated bytes (0.01 GiB)**; **32,716 other IR artifacts retained** identically; `/mnt/bigfiles` **109 GiB free** (≥ 60 GiB required).
+- **Fixed remaining 7 trivial elaboration/coercion lines in `IGBlueprint/Lib/N15_5HitTransfer.lean`** (unstaged until verified); `N15_5Assembly.lean`, `N15_5Root.lean`, and `IGBlueprint/S15Arms.lean` untouched.
+- **Live consolidated background LQ ticket (`task-3134`, admitted immediately on Slot 3 at `13:55Z`, `WaitMsBeforeAsync: 500`)**: running `board2/n2/run-n15_5-permod.sh` (per-module build + imported probes for `N15_5HitTransfer`, `N15_5Assembly`, `N15_5Root` carrier audit, and `IGBlueprint.S15Arms` `n15_5` carrier audit). Worktree `.lean` files, scripts, probes, and `.lake` cache frozen until `task-3134` finishes.
+
+### Unverified Board-Only Drafts (NOT READY FOR LEAD REVIEW)
+- **Secondary `15.7`**: 6/6 modules + probes + `run-n15_7-permod.sh` complete & statically audited, ready to promote immediately after `15.5` completes.
+- **Exclusive `7.4` (`IGBlueprint.n7_4`, 201 open descendants)**: completed full 5-section draft of FINAL Module 36 (`board2/n2/drafts/N7_4AmbientCoupling.lean`, 6,240 lines, **0 code `sorry`**), including `comparison1`, `comparison2`, `upExchangeOppPos_of_n7_2_n7_3`, and `upPassExchange_of_n7_2_n7_3`. Running full static symbol-existence audit and closing every remaining local helper lemma in Module 36 while `task-3134` compiles on Slot 3.
+
+2026-12-21 14:21 UTC — Outage-mode heartbeat (30-min cadence; `/mnt/bigfiles` 108 GiB free; published `github/main` `534eea09`, next hourly fetch due `14:52 UTC`; committed verified `15.5` 4-module checkpoint on `github team/n2` remains `97460db8`):
+- **Primary lane `15.5`**:
+  - `task-3134` (`1221-135514-698089-lean.log`) exited `rc=1` at `14:01Z` with 4 1-line errors in `N15_5HitTransfer.lean`; ran safe-idle cleanup (`cleanup-1402.log`: 1 setup JSON, 10,399,744 allocated bytes removed, 32,716 other IR artifacts retained identically), fixed all 4 errors, and launched `task-3186` (`1221-140529-718029-lean.log`).
+  - `task-3186` exited `rc=1` at `14:10Z` with ONLY 1 single `linarith` line left in all of `N15_5HitTransfer.lean` (line 1089); ran safe-idle cleanup (`cleanup-1410.log`: 1 setup JSON, 10,399,744 allocated bytes removed, 32,716 other IR artifacts retained identically), fixed line 1089, and launched consolidated background LQ ticket `task-3267` (`run-n15_5-permod.sh`, queued at `14:11Z`, WaitMsBeforeAsync 500; worktree sources frozen until exit).
+- **Exclusive board-only lane `7.4` (unverified draft audit while `task-3267` runs)**:
+  - Completed static qualified-symbol audit across all 36 `board2/n2/drafts/N7_4*.lean` drafts (0 code `sorry` across all 36 files).
+  - Fixed all missing qualified refs in `N7_4AmbientGeom.lean`, `N7_4TwoSideUp.lean`, `N7_4TwoWallOrderB.lean`, and `N7_4RandomLocality.lean` (124 replacements): **35/36 `N7_4*.lean` drafts now have 0 missing qualified symbols**.
+  - Reduced `N7_4AmbientCoupling.lean` (final Module 36) from 103 → 26 missing qualified refs across 3 batches (327 replacements + sorry-free local helper wrappers); finishing the last ~26 refs while `task-3267` runs.
+- Next upon `task-3267` completion: run safe-idle cleanup, verify all 7 `N15_5*` + `S15Arms.n15_5` probes & gates, commit/push `15.5` to `github team/n2`, record `READY FOR LEAD REVIEW`, then immediately promote & verify secondary lane `15.7` (`IGBlueprint.n15_7`).

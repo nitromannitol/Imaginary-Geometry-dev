@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N8_2FarPath.vpath_of_thr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarPath.thr_farLeft_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarPath.limg_le_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarPath.vpath_farLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarPath.hull_subset_closedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarPath.window_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

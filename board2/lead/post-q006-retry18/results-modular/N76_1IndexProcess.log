@@ -1,0 +1,148 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:34:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:46:8: warning: `continuousOn_iff_continuous_restrict` has been deprecated: Use `continuousOn_iff_continuous_domRestrict` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:45:62: error: unsolved goals
+U : Window
+hU : ZBAdmissible U
+R : ℝ≥0
+hR : 1 < ↑R
+B : ℕ
+a m K : ℝ
+ha : 0 < a
+haB : a ≤ ↑B
+hm : 0 < m
+hK : 4 ≤ K
+hmK : 2 * K * m ≤ 1
+hKpos : 0 < K
+P : Measure (Fld U) := gffLaw U fun x => 0
+this : IsProbabilityMeasure P := N25_2.isProbabilityMeasure_gffLaw hU locallyIntegrableOn_zero
+X : ℕ → Set CircleIndex := fun n => closure (good U (↑R) (↑B) a m n)
+A : (n : ℕ) → Set ↑(X n) := fun n => {x | ↑x ∈ good U (↑R) (↑B) a m n}
+δ : ℕ → ℕ → ℝ := fun n j => (1 / 2) ^ (2 * n + j)
+C : ℝ
+hC : 0 < C
+E : (n : ℕ) → ℕ → Finset ↑(closure (good U (↑R) (↑B) a m n))
+hcard : ∀ (n j : ℕ), ↑(E n j).card ≤ Real.exp (C * (↑n + ↑j + 1) ^ 2)
+hE : ∀ (n j : ℕ), ∀ x ∈ E n j, ↑x ∈ good U (↑R) (↑B) a m n
+hcov : ∀ (n j : ℕ) (x : ↑(closure (good U (↑R) (↑B) a m n))), ∃ y ∈ E n j, dist y x ≤ (1 / 2) ^ (2 * n + j)
+hcover : ∀ (n j : ℕ) (x : ↑(X n)), ∃ e, dist (↑e) x ≤ δ n j
+hE' : ∀ (n j : ℕ), ↑(E n j) ⊆ A n
+F : (n : ℕ) → Fld U → ↑(X n) → ℝ := fun n g x => if hx : ↑x ∈ good U (↑R) (↑B) a m n then g (test ha ⟨↑x, hx⟩) else 0
+n : ℕ
+g : Fld U
+M : ↑(A n) → ↑(good U (↑R) (↑B) a m n) := fun x => ⟨↑↑x, ⋯⟩
+hM : Continuous M
+x : ↑(A n)
+⊢ ↑↑x ∉ good U (↑R) (↑B) a m n → g (test ha ⟨↑↑x, ⋯⟩) = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:60:8: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:60:44: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:60:44: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  dite (rightPoint E (↑i).2 ∈ A n) ?m.566 ?m.567
+in the target expression
+  (g (test ha ⟨↑↑(↑i).1, ⋯⟩) -
+      if hx : ↑(rightPoint E (↑i).2) ∈ good U (↑R) (↑B) a m n then g (test ha ⟨↑(rightPoint E (↑i).2), hx⟩) else 0) =
+    g (test ha ⟨↑↑(↑i).1, ⋯⟩) - g (test ha ⟨↑(rightPoint E (↑i).2), ⋯⟩)
+
+U : Window
+hU : ZBAdmissible U
+R : ℝ≥0
+hR : 1 < ↑R
+B : ℕ
+a m K : ℝ
+ha : 0 < a
+haB : a ≤ ↑B
+hm : 0 < m
+hK : 4 ≤ K
+hmK : 2 * K * m ≤ 1
+hKpos : 0 < K
+P : Measure (Fld U) := gffLaw U fun x => 0
+this : IsProbabilityMeasure P := N25_2.isProbabilityMeasure_gffLaw hU locallyIntegrableOn_zero
+X : ℕ → Set CircleIndex := fun n => closure (good U (↑R) (↑B) a m n)
+A : (n : ℕ) → Set ↑(X n) := fun n => {x | ↑x ∈ good U (↑R) (↑B) a m n}
+δ : ℕ → ℕ → ℝ := fun n j => (1 / 2) ^ (2 * n + j)
+C : ℝ
+hC : 0 < C
+E : (n : ℕ) → ℕ → Finset ↑(closure (good U (↑R) (↑B) a m n))
+hcard : ∀ (n j : ℕ), ↑(E n j).card ≤ Real.exp (C * (↑n + ↑j + 1) ^ 2)
+hE : ∀ (n j : ℕ), ∀ x ∈ E n j, ↑x ∈ good U (↑R) (↑B) a m n
+hcov : ∀ (n j : ℕ) (x : ↑(closure (good U (↑R) (↑B) a m n))), ∃ y ∈ E n j, dist y x ≤ (1 / 2) ^ (2 * n + j)
+hcover : ∀ (n j : ℕ) (x : ↑(X n)), ∃ e, dist (↑e) x ≤ δ n j
+hE' : ∀ (n j : ℕ), ↑(E n j) ⊆ A n
+F : (n : ℕ) → Fld U → ↑(X n) → ℝ := fun n g x => if hx : ↑x ∈ good U (↑R) (↑B) a m n then g (test ha ⟨↑x, hx⟩) else 0
+hF : ∀ (n : ℕ) (g : Fld U), ContinuousOn (F n g) (A n)
+left : (n j : ℕ) → Edge E δ K n j → ↑(good U (↑R) (↑B) a m n) := fun n j i => ⟨↑↑(↑i).1, ⋯⟩
+right : (n j : ℕ) → Edge E δ K n j → ↑(good U (↑R) (↑B) a m n) := fun n j i => ⟨↑(rightPoint E (↑i).2), ⋯⟩
+n j : ℕ
+i : Edge E δ K n j
+g : Fld U
+⊢ (g (test ha ⟨↑↑(↑i).1, ⋯⟩) -
+      if hx : ↑(rightPoint E (↑i).2) ∈ good U (↑R) (↑B) a m n then g (test ha ⟨↑(rightPoint E (↑i).2), hx⟩) else 0) =
+    g (test ha ⟨↑↑(↑i).1, ⋯⟩) - g (test ha ⟨↑(rightPoint E (↑i).2), ⋯⟩)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:81:91: error: unsolved goals
+U : Window
+hU : ZBAdmissible U
+R : ℝ≥0
+hR : 1 < ↑R
+B : ℕ
+a m K : ℝ
+ha : 0 < a
+haB : a ≤ ↑B
+hm : 0 < m
+hK : 4 ≤ K
+hmK : 2 * K * m ≤ 1
+hKpos : 0 < K
+P : Measure (Fld U) := gffLaw U fun x => 0
+this : IsProbabilityMeasure P := N25_2.isProbabilityMeasure_gffLaw hU locallyIntegrableOn_zero
+X : ℕ → Set CircleIndex := fun n => closure (good U (↑R) (↑B) a m n)
+A : (n : ℕ) → Set ↑(X n) := fun n => {x | ↑x ∈ good U (↑R) (↑B) a m n}
+δ : ℕ → ℕ → ℝ := fun n j => (1 / 2) ^ (2 * n + j)
+C : ℝ
+hC : 0 < C
+E : (n : ℕ) → ℕ → Finset ↑(closure (good U (↑R) (↑B) a m n))
+hcard : ∀ (n j : ℕ), ↑(E n j).card ≤ Real.exp (C * (↑n + ↑j + 1) ^ 2)
+hE : ∀ (n j : ℕ), ∀ x ∈ E n j, ↑x ∈ good U (↑R) (↑B) a m n
+hcov : ∀ (n j : ℕ) (x : ↑(closure (good U (↑R) (↑B) a m n))), ∃ y ∈ E n j, dist y x ≤ (1 / 2) ^ (2 * n + j)
+hcover : ∀ (n j : ℕ) (x : ↑(X n)), ∃ e, dist (↑e) x ≤ δ n j
+hE' : ∀ (n j : ℕ), ↑(E n j) ⊆ A n
+F : (n : ℕ) → Fld U → ↑(X n) → ℝ := fun n g x => if hx : ↑x ∈ good U (↑R) (↑B) a m n then g (test ha ⟨↑x, hx⟩) else 0
+hF : ∀ (n : ℕ) (g : Fld U), ContinuousOn (F n g) (A n)
+left : (n j : ℕ) → Edge E δ K n j → ↑(good U (↑R) (↑B) a m n) := fun n j i => ⟨↑↑(↑i).1, ⋯⟩
+right : (n j : ℕ) → Edge E δ K n j → ↑(good U (↑R) (↑B) a m n) := fun n j i => ⟨↑(rightPoint E (↑i).2), ⋯⟩
+hEval :
+  ∀ (n j : ℕ) (i : Edge E δ K n j) (g : Fld U),
+    F n g ↑(↑i).1 - F n g (rightPoint E (↑i).2) = g (test ha (left n j i)) - g (test ha (right n j i))
+V : (n j : ℕ) → Edge E δ K n j → ℝ≥0 :=
+  fun n j i =>
+    (zeroGFFTestCov (↑U) (⇑(test ha (left n j i)) - ⇑(test ha (right n j i)))
+        (⇑(test ha (left n j i)) - ⇑(test ha (right n j i)))).toNNReal
+hMeas : ∀ (n j : ℕ) (i : Edge E δ K n j), Measurable fun g => F n g ↑(↑i).1 - F n g (rightPoint E (↑i).2)
+hLaw :
+  ∀ (n j : ℕ) (i : Edge E δ K n j),
+    Measure.map (fun g => F n g ↑(↑i).1 - F n g (rightPoint E (↑i).2)) P = gaussianReal 0 (V n j i)
+V0 : ℝ := 14 * √(2 * K / m)
+hV0 : 0 < V0
+n j : ℕ
+i : Edge E δ K n j
+D : ℝ := 2 * K * δ n j
+hD : 0 < D
+hδle : δ n j ≤ 1
+hmn : m * (1 / 2) ^ n ≤ m
+hsmall : D * (m * (1 / 2) ^ n) ≤ 1
+⊢ 0 ≤ ?m.915
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N76_1IndexProcess.lean:52:14: warning: This simp argument is unused:
+  x.property
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [F, M]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N76_1IndexProcess.ae_index_readings' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

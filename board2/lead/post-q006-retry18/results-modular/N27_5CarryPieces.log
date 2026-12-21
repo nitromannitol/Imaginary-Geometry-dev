@@ -1,0 +1,53 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CarryPieces.lean:53:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CarryPieces.lean:107:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  τ p + (τ q - τ p) * ↑(e r)
+in the target expression
+  pt (a.pos (L ↑r)) = pt (C.map (v.pos (M ↑(e r))))
+
+O : Window
+C : GateChart
+hC : C.good O
+a v : Passage
+k s u : ℝ
+ha : ContinuousOn a.pos a.I
+hv : ContinuousOn v.pos v.I
+left✝ : v.gateArc u
+I : Set ℝ
+hIs : I ∈ 𝓝 s
+hIa : I ⊆ a.I
+τ : ℝ → ℝ
+hτs : τ s = u
+hτV : MapsTo τ I v.I
+hτm : StrictMonoOn τ I
+hτc : ContinuousOn τ I
+hPos : ∀ r ∈ I, v.pos (τ r) ∈ points C.cap ∧ C.map (v.pos (τ r)) = a.pos r
+hArg :
+  ∀ r ∈ I,
+    ∀ w ∈ I,
+      r < w → a.offset + chi k * a.arg r w = v.offset + chi k * (v.arg (τ r) (τ w) + C.turn (v.pos (τ r)) (v.pos (τ w)))
+p q : ℝ
+hpq : p < q
+hsub : Icc p q ⊆ I
+hpI : p ∈ I
+hqI : q ∈ I
+hτpq : τ p < τ q
+hct : ContinuousOn τ (Icc p q)
+hmt : StrictMonoOn τ (Icc p q)
+e : ↑unitInterval ≃o ↑unitInterval
+he : ∀ (u : ↑unitInterval), τ (p + (q - p) * ↑u) = τ p + (τ q - τ p) * ↑(e u)
+hV : Icc (τ p) (τ q) ⊆ v.I
+hCap : MapsTo v.pos (Icc (τ p) (τ q)) (points C.cap)
+L : ℝ → ℝ := fun r => p + (q - p) * r
+M : ℝ → ℝ := fun r => τ p + (τ q - τ p) * r
+hL : MapsTo L unitInterval (Icc p q)
+hM : MapsTo M unitInterval (Icc (τ p) (τ q))
+hAc : Continuous fun r => pt (a.pos (L ↑r))
+hBc : Continuous fun r => pt (C.map (v.pos (M ↑r)))
+A : RawCurve := { toFun := fun r => pt (a.pos (L ↑r)), continuous_toFun := hAc }
+B : RawCurve := { toFun := fun r => pt (C.map (v.pos (M ↑r))), continuous_toFun := hBc }
+r : ↑unitInterval
+⊢ pt (a.pos (L ↑r)) = pt (C.map (v.pos (M ↑(e r))))
+'IGBlueprint.Lib.N27_5CarryPieces.normalize_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5CarryPieces.carried_piece' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

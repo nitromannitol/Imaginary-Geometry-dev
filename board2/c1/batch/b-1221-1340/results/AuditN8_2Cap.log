@@ -1,0 +1,8 @@
+'IGBlueprint.Lib.N8_2Cap.N92' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Cap.Protected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Cap.MeetsBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Cap.radius_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Cap.meet_ball_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Cap.tendsto_meet_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Cap.finiteTrace_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Cap.meets_translate' depends on axioms: [propext, Classical.choice, Quot.sound]

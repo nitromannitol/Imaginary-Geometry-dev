@@ -55,14 +55,16 @@ theorem life_eq_top_of_solves_legal {q μ : ℝ} {a : CircleWord} (ha : a.legal)
     let x := S.sup' hSne a.gap
     obtain ⟨j, hjS, hjx⟩ := Finset.exists_mem_eq_sup' hSne a.gap
     have hj0 : r.gap a j T = 0 := (Finset.mem_filter.1 hjS).2
-    have hx_mem : x ∈ Icc (0 : ℝ) fullTurn := hjx ▸ ha.1.2 j
+    have hx_eq : x = a.gap j := hjx
+    have hx_mem : x ∈ Icc (0 : ℝ) fullTurn := by rw [hx_eq]; exact ha.1.2 j
     have hiff : ∀ i : a.Idx, r.gap a i T = 0 ↔ a.gap i ≤ x := by
       intro i
       constructor
       · intro hi0
         exact Finset.le_sup' a.gap (Finset.mem_filter.2 ⟨Finset.mem_univ _, hi0⟩)
       · intro hix
-        rcases eq_or_lt_of_le (hjx ▸ hix) with heq | hlt
+        rw [hx_eq] at hix
+        rcases eq_or_lt_of_le hix with heq | hlt
         · rw [radial_same_gap_persist h heq T hT.le, hj0]
         · have hij : i ≤ j := by
             by_contra hji
@@ -84,14 +86,16 @@ theorem life_eq_top_of_solves_legal {q μ : ℝ} {a : CircleWord} (ha : a.legal)
     let x := S.inf' hSne a.gap
     obtain ⟨j, hjS, hjx⟩ := Finset.exists_mem_eq_inf' hSne a.gap
     have hj2 : r.gap a j T = 2 * π := (Finset.mem_filter.1 hjS).2
-    have hx_mem : x ∈ Icc (0 : ℝ) fullTurn := hjx ▸ ha.1.2 j
+    have hx_eq : x = a.gap j := hjx
+    have hx_mem : x ∈ Icc (0 : ℝ) fullTurn := by rw [hx_eq]; exact ha.1.2 j
     have hiff : ∀ i : a.Idx, r.gap a i T = 2 * π ↔ x ≤ a.gap i := by
       intro i
       constructor
       · intro hi2
         exact Finset.inf'_le a.gap (Finset.mem_filter.2 ⟨Finset.mem_univ _, hi2⟩)
       · intro hxi
-        rcases eq_or_lt_of_le (hjx ▸ hxi) with heq | hlt
+        rw [hx_eq] at hxi
+        rcases eq_or_lt_of_le hxi with heq | hlt
         · rw [radial_same_gap_persist h heq.symm T hT.le, hj2]
         · have hji : j ≤ i := by
             by_contra hij
@@ -112,6 +116,7 @@ theorem ae_life_eq_top_of_legal {q μ : ℝ} (hq : 0 < q) {a : CircleWord} (ha :
     (measurableSet_singleton ⊤).preimage (measurable_snd.snd.fst.comp
       (comap_measurable fun r : Radial =>
         (r.W, r.V, r.life, decide (Continuous r.W ∧ ∀ i, Continuous (r.V i)))))
+  unfold radial
   rw [← hlaw, ae_map_iff hXm hm]
   filter_upwards [hSDE.2.2.2.2] with ω hω
   exact life_eq_top_of_solves_legal ha hω
@@ -138,7 +143,7 @@ def confCompTest {φ : ℂ → ℂ} {U V : Window} (hφ : IsConformalBijection �
     have hzU : z ∈ (U : Set ℂ) := by
       by_contra hnot
       exact hz (if_neg hnot)
-    have hvz : v (φ z) ≠ 0 := by simpa [g, hzU] using hz
+    have hvz : v (φ z) ≠ 0 := by intro h0; exact hz (by simp [g, hzU, h0])
     exact ⟨φ z, subset_tsupport _ hvz, hφ.2.injOn.leftInvOn_invFunOn hzU⟩
   have htsupp_sub : tsupport g ⊆ Function.invFunOn φ (U : Set ℂ) '' tsupport (v : ℂ → ℝ) :=
     closure_minimal hsupp_sub hK.isClosed
@@ -181,7 +186,7 @@ theorem confCompTest_tsupport {φ : ℂ → ℂ} {U V : Window} (hφ : IsConform
     have hwU : w ∈ (U : Set ℂ) := by
       by_contra hnot
       exact hw (if_neg hnot)
-    exact ⟨φ w, subset_tsupport _ (by simpa [confCompTest, hwU] using hw),
+    exact ⟨φ w, subset_tsupport _ (by intro h0; exact hw (by simp [confCompTest, hwU, h0])),
       hφ.2.injOn.leftInvOn_invFunOn hwU⟩
   obtain ⟨y, hy, hyz⟩ := hsub hz
   have hφz : φ z = y := by
@@ -216,16 +221,18 @@ theorem dirTest_apply {U : Window} (v : Test U) (z : ℂ) :
       funext fun w => N2_2Integrand.negLap_eq (v.contDiff.of_le (by simp)) w
     rw [heq]
     have h1 : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun w => fderiv ℝ (fun u => fderiv ℝ (v : ℂ → ℝ) u 1) w 1) :=
-      (((v.contDiff.fderiv_right (by simp)).clm_apply contDiff_const).fderiv_right (by simp)).clm_apply contDiff_const
+      (((v.contDiff.fderiv_right (m := ((⊤ : ℕ∞) : WithTop ℕ∞)) (by simp)).clm_apply contDiff_const).fderiv_right
+        (m := ((⊤ : ℕ∞) : WithTop ℕ∞)) (by simp)).clm_apply contDiff_const
     have h2 : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun w => fderiv ℝ (fun u => fderiv ℝ (v : ℂ → ℝ) u Complex.I) w Complex.I) :=
-      (((v.contDiff.fderiv_right (by simp)).clm_apply contDiff_const).fderiv_right (by simp)).clm_apply contDiff_const
+      (((v.contDiff.fderiv_right (m := ((⊤ : ℕ∞) : WithTop ℕ∞)) (by simp)).clm_apply contDiff_const).fderiv_right
+        (m := ((⊤ : ℕ∞) : WithTop ℕ∞)) (by simp)).clm_apply contDiff_const
     have hlap : Laplacian.laplacian (v : ℂ → ℝ) = fun w =>
         fderiv ℝ (fun u => fderiv ℝ (v : ℂ → ℝ) u 1) w 1 +
           fderiv ℝ (fun u => fderiv ℝ (v : ℂ → ℝ) u Complex.I) w Complex.I := by
       funext w
       rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane,
-        N2_2Integrand.d2_eq (v.contDiff.of_le (by simp)),
-        N2_2Integrand.d2_eq (v.contDiff.of_le (by simp))]
+        ← N2_2Integrand.d2_eq (v.contDiff.of_le (by simp)),
+        ← N2_2Integrand.d2_eq (v.contDiff.of_le (by simp))]
       rfl
     rw [hlap]
     exact contDiff_const.mul (h1.add h2)
@@ -257,8 +264,6 @@ theorem confPushTest_dirTest {φ : ℂ → ℂ} {U V : Window} (hφ : IsConforma
       have hm := congrArg norm (SupercriticalConformalCovariance.Reversal.inverse_deriv_mul hφ hz)
       rw [norm_mul, norm_one] at hm
       rw [← mul_pow, hm, one_pow]
-    have hφ2 : ContDiffAt ℝ 2 φ z :=
-      ((hφ.1.analyticAt (U.isOpen.mem_nhds hz)).contDiffAt.of_le (by simp)).restrict_scalars ℝ
     -- `Δ(v ∘ φ)(z) = ‖φ'(z)‖² * Δv(φ z)` locally near `z`
     have hlap : Laplacian.laplacian (confCompTest hφ v : ℂ → ℝ) z =
         ‖deriv φ z‖ ^ 2 * Laplacian.laplacian (v : ℂ → ℝ) (φ z) := by
@@ -279,7 +284,7 @@ theorem confPushTest_dirTest {φ : ℂ → ℂ} {U V : Window} (hφ : IsConforma
         intro w
         by_cases hw : w ∈ Metric.ball z r
         · exact (Complex.ofRealCLM.contDiff.comp hχs |>.contDiffAt.of_le (by simp)).mul
-            ((hφ.1.analyticAt (U.isOpen.mem_nhds (hbr hw))).contDiffAt.of_le (by simp) |>.restrict_scalars ℝ)
+            ((hφ.1.analyticAt (U.isOpen.mem_nhds (hbr hw))).contDiffAt.of_le le_top |>.restrict_scalars ℝ)
         · have hw' : w ∉ tsupport χ := fun h => hw (Metric.ball_subset_ball (by linarith) (hχsub h))
           refine (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq ?_
           filter_upwards [(isClosed_tsupport χ).isOpen_compl.mem_nhds hw'] with u hu
@@ -330,6 +335,7 @@ theorem projectionTest_of_distPullback {Ω : Type} {G : MeasurableSpace Ω} [mΩ
       distPullback_apply, confPushTest_dirTest hφ (v i),
       N25_2.regular_apply hmφ, N25_2.regular_apply hm]
     congr 1
+    simp only [Function.comp_apply]
     rw [← integral_mul_confPushTest hφ (dirTest (v' i)) m, confPushTest_dirTest hφ (v i)]
   have hrem : ∀ T : Fld V,
       remainder v' (m ∘ φ) (distPullback hφ T) = distPullback hφ (remainder v m T) := by
@@ -347,6 +353,7 @@ theorem projectionTest_of_distPullback {Ω : Type} {G : MeasurableSpace Ω} [mΩ
       (v i).continuous.continuousOn.locallyIntegrableOn V.isOpen.measurableSet
     rw [N25_2.regular_apply hloc1, N25_2.regular_apply hloc2, integral_mul_confPushTest hφ ψ (v i)]
     refine integral_congr_ae (ae_of_all _ fun z => ?_)
+    dsimp only
     by_cases hz : z ∈ (U : Set ℂ)
     · rw [confCompTest_apply_of_mem hφ (v i) hz]
     · rw [image_eq_zero_of_notMem_tsupport (fun h => hz (ψ.tsupport_subset h)), mul_zero, mul_zero]
@@ -404,7 +411,7 @@ theorem projectionTest_of_distPullback {Ω : Type} {G : MeasurableSpace Ω} [mΩ
   rw [hobs_eq] at hmain
   have hY_eq : (fun ω => cis (∑ i, u i * coefficients v' (m ∘ φ) (distPullback hφ (h ω)) i)) =
       (fun ω => cis (∑ i, u i * coefficients v m (h ω) i)) := by
-    funext ω; congr 2; exact Finset.sum_congr rfl fun i _ => by rw [hcoeff]
+    funext ω; congr 1; exact Finset.sum_congr rfl fun i _ => by rw [hcoeff]
   rw [hY_eq] at hmain
   filter_upwards [hmain] with ω hω hsupp
   exact hω fun i => confCompTest_tsupport hφ (v i) (hsupp i)
@@ -471,14 +478,15 @@ theorem diskSurvival_of_diskKernels {q b C : ℝ} (hq : 0 < q)
       Prod.snd (a.harmonic q C) (fun x => x.1.dom (τ x.1)) := by
     let φ : ℂ → ℂ := QuantumZipper.CA.cayley
     have hφ : IsConformalBijection φ hWin dWin := by
+      change IsConformalBijection φ (points hWin) (points dWin)
       have h1 : points hWin = QuantumZipper.H := rfl
-      have h2 : points dWin = D := isOpen_ball.interior_eq
+      have h2 : points dWin = D := RadGen.isOpen_D.interior_eq
       rw [h1, h2]
       exact ⟨QuantumZipper.CA.differentiableOn_cayley_Hbar.mono fun z h => (show 0 < z.im from h).le,
         QuantumZipper.CA.bijOn_cayley_H⟩
     have hm_harm : Harmonic (points dWin) (a.harmonic q C) := by
       change Harmonic (interior D) _
-      rw [isOpen_ball.interior_eq]
+      rw [RadGen.isOpen_D.interior_eq]
       exact N21_1.harmonic_harmonic a q C
     have hm_loc : LocallyIntegrableOn (a.harmonic q C) (points dWin) :=
       hm_harm.continuousOn.locallyIntegrableOn dWin.isOpen.measurableSet
@@ -492,8 +500,8 @@ theorem diskSurvival_of_diskKernels {q b C : ℝ} (hq : 0 < q)
         (fun x => (hWin : Set ℂ) ∩ φ ⁻¹' x.1.residual (τ x.1)) := by
       have hmh : InteractingSLE.IsHarmonicDistOn (regular hWin (a.harmonic q C ∘ φ)) H :=
         ⟨a.harmonic q C ∘ φ, hmφ_harm, fun ψ _ => N25_2.regular_apply hmφ_loc ψ⟩
-      refine N2_2Integrand.projectionTest_of (readSigma_le _ _)
-        ((measurable_distPullback hφ).comp measurable_snd) hmh ?_ ?_
+      refine N2_2Integrand.projectionTest_of (M := fun x : DiskPair => distPullback hφ (M x.1 (τ x.1)))
+        (readSigma_le _ _) ((measurable_distPullback hφ).comp measurable_snd) hmh ?_ ?_
       · filter_upwards [hclopen, hvalid, hlife] with x hx hval hl
         obtain ⟨-, -, -, -, ⟨g, hgharm, hgrep⟩⟩ := hx
         have hres_open : IsOpen (x.1.residual (τ x.1)) := by
@@ -617,7 +625,7 @@ theorem diskSurvival_of_diskKernels {q b C : ℝ} (hq : 0 < q)
     -- Monotonicity of `ProjectionTest`: `dom ⊆ residual` a.e.
     intro n v hv u
     filter_upwards [hPT_res n v hv u, hclopen] with x hx hcl hsupp
-    exact hx fun i => (hsupp i).trans (inter_subset_inter_right _ hcl.2.1)
+    exact hx fun i => (hsupp i).trans (inter_subset_inter_right _ (preimage_mono hcl.2.1))
   -- Clause 2: conditional characteristic function on `tsupport φ ⊆ x.1.dom (τ x.1)`
   refine ⟨hPT, fun φ => ?_⟩
   filter_upwards [hGreen.2.2 φ, hclopen] with x hx hcl hsupp

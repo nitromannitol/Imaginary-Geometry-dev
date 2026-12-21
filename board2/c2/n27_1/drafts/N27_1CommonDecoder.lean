@@ -135,21 +135,20 @@ theorem model_valid {o : Opening} {N : Nest} (hN : N.valid) (hw : o.word.ready) 
     o.model.valid N :=
   N4_6.idLaunch_valid hN hw
 
-/-- **The model matches the bare identity launch** when the opening word is ordered and has no
-mark location in the outer flat's interior. -/
-theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
-    (hord : o.word.ordered)
-    (hno : ∀ x ∈ Ioo N.outer.l N.outer.r, x ∉ Set.range o.word.xL ∪ Set.range o.word.xR) :
-    o.model.matchesOn N k (N4_6.idLaunch .bare) := by
+/-- **A word with no mark in the outer flat matches the bare word** (word level; the chordal
+stage words at the cap stops use this). -/
+theorem idLaunch_matches_bare {w : Word} {N : Nest} (hN : N.valid) (k : ℝ) (hord : w.ordered)
+    (hno : ∀ x ∈ Ioo N.outer.l N.outer.r, x ∉ Set.range w.xL ∪ Set.range w.xR) :
+    (N4_6.idLaunch w).matchesOn N k (N4_6.idLaunch .bare) := by
   have hl : N.outer.l < 0 := hN.2.2.1.1
   have hr : 0 < N.outer.r := hN.2.2.1.2.1
   intro x hx
-  have hwA : o.model.wall x = x := wall_id _ _ x
+  have hwA : (N4_6.idLaunch w).wall x = x := wall_id _ _ x
   have hwB : (N4_6.idLaunch .bare).wall x = x := wall_id _ _ x
   have hnx := hno x hx
   refine ⟨?_, ⟨0, tendsto_const_nhds, tendsto_const_nhds⟩, ?_⟩
   · rw [hwA, hwB]
-    show x ∈ InteractingSLE.forceJumpSet o.word.xL o.word.xR ↔
+    show x ∈ InteractingSLE.forceJumpSet w.xL w.xR ↔
       x ∈ InteractingSLE.forceJumpSet Word.bare.xL Word.bare.xR
     unfold InteractingSLE.forceJumpSet
     have hb : ∀ y, y ∉ Set.range Word.bare.xL ∪ Set.range Word.bare.xR := by
@@ -166,11 +165,11 @@ theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
       · exact absurd h (hb x)
   · intro _
     rw [hwA, hwB]
-    show InteractingSLE.forceBoundaryData k o.word.ρL o.word.ρR o.word.xL o.word.xR x =
+    show InteractingSLE.forceBoundaryData k w.ρL w.ρR w.xL w.xR x =
       InteractingSLE.forceBoundaryData k Word.bare.ρL Word.bare.ρR Word.bare.xL Word.bare.xR x
-    have hL' : ∀ i, ¬ (x < o.word.xL i) := fun i hxi =>
+    have hL' : ∀ i, ¬ (x < w.xL i) := fun i hxi =>
       hno _ ⟨hx.1.trans hxi, lt_of_le_of_lt (hord.2.1 i) hr⟩ (Or.inl ⟨i, rfl⟩)
-    have hR' : ∀ i, ¬ (o.word.xR i ≤ x) := fun i hxi =>
+    have hR' : ∀ i, ¬ (w.xR i ≤ x) := fun i hxi =>
       hno _ ⟨lt_of_lt_of_le hl (hord.2.2.2 i), lt_of_le_of_lt hxi hx.2⟩ (Or.inr ⟨i, rfl⟩)
     haveI : IsEmpty (Fin Word.bare.left.length) := ⟨fun i => absurd i.isLt (Nat.not_lt_zero _)⟩
     haveI : IsEmpty (Fin Word.bare.right.length) := ⟨fun i => absurd i.isLt (Nat.not_lt_zero _)⟩
@@ -178,6 +177,14 @@ theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
     rw [Finset.sum_eq_zero fun i hi => absurd (Finset.mem_filter.1 hi).2 (hL' i),
       Finset.sum_eq_zero fun i hi => absurd (Finset.mem_filter.1 hi).2 (hR' i)]
     simp only [Finset.univ_eq_empty, Finset.filter_empty, Finset.sum_empty]
+
+/-- **The model matches the bare identity launch** when the opening word is ordered and has no
+mark location in the outer flat's interior. -/
+theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
+    (hord : o.word.ordered)
+    (hno : ∀ x ∈ Ioo N.outer.l N.outer.r, x ∉ Set.range o.word.xL ∪ Set.range o.word.xR) :
+    o.model.matchesOn N k (N4_6.idLaunch .bare) :=
+  idLaunch_matches_bare hN k hord hno
 
 /-- **The uniform ray-step decoder under the family conditions.** -/
 theorem ae_decode_ray_step' {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}

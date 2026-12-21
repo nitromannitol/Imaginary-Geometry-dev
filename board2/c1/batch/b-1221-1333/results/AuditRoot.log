@@ -1,0 +1,1 @@
+'n6_3_root_check' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -47,7 +47,8 @@ theorem measurable_pullAdd_fixed {V W : Window} {g : ℂ → ℂ} {b : ℂ → �
     Measurable (pullAdd W g b : Fld V → Fld W) :=
   (N29_2.measurable_pullAdd_chartFamily (Ω := Unit) (fun _ => g) (fun _ => b)
     (fun _ => hg) (fun _ => hgi) (fun _ => hgm) (fun _ _ => measurable_const)
-    (fun _ => hb) (fun _ _ => measurable_const)).comp (measurable_id.prodMk measurable_const)
+    (fun _ => hb) (fun _ _ => measurable_const)).comp
+    (measurable_id.prodMk (measurable_const : Measurable fun _ : Fld V => ()))
 
 /-- **A countable cap step decoder is measurable.** The cap index is a measurable function of the
 previous decoded curve; cap `i` reads the field through its chart `g i` with correction `b i` and
@@ -83,7 +84,9 @@ theorem chordal_step {N : Nest} {k : ℝ} {B : Launch} {G : Fld N.middle.inside 
     ∀ᵐ x ∂paired k B.word, G (pullAdd N.middle.inside (localCoord B.embed)
       (fun z => -chi k * B.arg z) (restrictField O x.2)) = B.segment N x.1 := by
   filter_upwards [hB.1] with x hx
-  rw [pullAdd_restrict_input hO hd hi hm (continuousOn_const.mul ha)]
+  rw [pullAdd_restrict_input hO hd hi hm
+    (show ContinuousOn (fun z => -chi k * B.arg z) (points N.middle.inside) from
+      continuousOn_const.mul ha)]
   exact hx
 
 end IGBlueprint.Lib.N27_1

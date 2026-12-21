@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N23_1Strict.n23_1_strict' depends on axioms: [propext, Classical.choice, Quot.sound]

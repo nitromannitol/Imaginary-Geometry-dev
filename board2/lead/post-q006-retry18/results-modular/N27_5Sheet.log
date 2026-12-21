@@ -1,0 +1,26 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Sheet.lean:54:61: error(lean.unknownIdentifier): Unknown constant `differentiableOn_const.mul`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Sheet.lean:107:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Sheet.lean:136:117: error: Application type mismatch: The argument
+  s
+has type
+  ℝ
+of sort `Type` but is expected to have type
+  ContinuousAt ξ s
+of sort `Prop` in the application
+  ContinuousAt.comp
+    (ContinuousWithinAt.continuousAt (DifferentiableOn.continuousOn hl.left (ξ s) hs)
+      (IsOpen.mem_nhds (TopologicalSpace.Opens.isOpen O) hs))
+    s
+'IGBlueprint.Lib.N27_5Sheet.shifted_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.shifted_insertion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.insertion_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.shifted_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.fromRay_pos_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.fromRay_arg_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.fromRay_height_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.measurable_sheet_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.sheet_field_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.sheet_mark_near' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5Sheet.insertion_harmonic' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

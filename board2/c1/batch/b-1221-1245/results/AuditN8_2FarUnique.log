@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N8_2FarUnique.agree_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarUnique.agree_of_agree_before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarUnique.not_lifetime_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarUnique.not_threshold_of_agree' depends on axioms: [propext, Classical.choice, Quot.sound]

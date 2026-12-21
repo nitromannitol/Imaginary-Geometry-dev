@@ -1105,10 +1105,10 @@ theorem twoSide_up_exchange {k : ℝ} {p : Profile}
               rw [trace_eq_ends_union_openTrace, hch.1, hch.2.1] at hxc
               rcases hxc with (rfl | rfl) | ho
               · obtain ⟨t, ht, htr⟩ := hxUL
-                have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [htr, ← Curve.start_eq_rep_zero, hULh.1])
+                have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [N7_1C.rep_zero]; exact htr.trans hULh.1.symm)
                 exact (ne_of_gt ht.1) (congrArg Subtype.val h0)
               · obtain ⟨t, ht, htr⟩ := hxUL
-                have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [htr, ← Curve.finish_eq_rep_one, hULh.2.1])
+                have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [N7_1C.rep_one]; exact htr.trans hULh.2.1.symm)
                 exact (ne_of_lt ht.2) (congrArg Subtype.val h1)
               · exact disjoint_left.1 hd hxUL ho
             · rintro ⟨hch, hd⟩; exact ⟨hch, disjoint_left.2 fun x hxUL hxc => disjoint_left.1 hd (openTrace_subset_trace c hxc) hxUL⟩
@@ -1139,10 +1139,10 @@ theorem twoSide_up_exchange {k : ℝ} {p : Profile}
               rw [trace_eq_ends_union_openTrace, hch.1, hch.2.1] at hxc
               rcases hxc with (rfl | rfl) | ho
               · obtain ⟨t, ht, htr⟩ := hxUL
-                have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [htr, ← Curve.start_eq_rep_zero, hULh.1])
+                have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [N7_1C.rep_zero]; exact htr.trans hULh.1.symm)
                 exact (ne_of_gt ht.1) (congrArg Subtype.val h0)
               · obtain ⟨t, ht, htr⟩ := hxUL
-                have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [htr, ← Curve.finish_eq_rep_one, hULh.2.1])
+                have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [N7_1C.rep_one]; exact htr.trans hULh.2.1.symm)
                 exact (ne_of_lt ht.2) (congrArg Subtype.val h1)
               · exact disjoint_left.1 hd hxUL ho
             · rintro ⟨hch, hd⟩; exact ⟨hch, disjoint_left.2 fun x hxUL hxc => disjoint_left.1 hd (openTrace_subset_trace c hxc) hxUL⟩
@@ -1252,10 +1252,10 @@ theorem twoSide_up_exchange {k : ℝ} {p : Profile}
           rw [trace_eq_ends_union_openTrace, hch.1, hch.2.1] at hxc
           rcases hxc with (rfl | rfl) | ho
           · obtain ⟨t, ht, htr⟩ := hxUL
-            have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [htr, ← Curve.start_eq_rep_zero, hULh.1])
+            have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [N7_1C.rep_zero]; exact htr.trans hULh.1.symm)
             exact (ne_of_gt ht.1) (congrArg Subtype.val h0)
           · obtain ⟨t, ht, htr⟩ := hxUL
-            have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [htr, ← Curve.finish_eq_rep_one, hULh.2.1])
+            have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [N7_1C.rep_one]; exact htr.trans hULh.2.1.symm)
             exact (ne_of_lt ht.2) (congrArg Subtype.val h1)
           · exact disjoint_left.1 hd hxUL ho
         · rintro ⟨hch, hd⟩; exact ⟨hch, disjoint_left.2 fun x hxUL hxc => disjoint_left.1 hd (openTrace_subset_trace c hxc) hxUL⟩
@@ -1316,10 +1316,10 @@ theorem twoSide_up_exchange {k : ℝ} {p : Profile}
           rw [trace_eq_ends_union_openTrace, hch.1, hch.2.1] at hxc
           rcases hxc with (rfl | rfl) | ho
           · obtain ⟨t, ht, htr⟩ := hxUL
-            have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [htr, ← Curve.start_eq_rep_zero, hULh.1])
+            have h0 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 0 by rw [N7_1C.rep_zero]; exact htr.trans hULh.1.symm)
             exact (ne_of_gt ht.1) (congrArg Subtype.val h0)
           · obtain ⟨t, ht, htr⟩ := hxUL
-            have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [htr, ← Curve.finish_eq_rep_one, hULh.2.1])
+            have h1 := N7_1C.injective_rep hULs (show U_L.rep t = U_L.rep 1 by rw [N7_1C.rep_one]; exact htr.trans hULh.2.1.symm)
             exact (ne_of_lt ht.2) (congrArg Subtype.val h1)
           · exact disjoint_left.1 hd hxUL ho
         · rintro ⟨hch, hd⟩; exact ⟨hch, disjoint_left.2 fun x hxUL hxc => disjoint_left.1 hd (openTrace_subset_trace c hxc) hxUL⟩

@@ -1557,10 +1557,10 @@ theorem survivorMean_eq_couplingMean_add_diffExt {q b C : ℝ} (hq : 0 < q) {o :
       have hf_ox : o.f (o.x : ℂ) = cis (φ_0 o.x) := by
         have hne : (o.x : ℂ) ≠ star o.z := fun h => by
           have := congrArg Complex.im h; simp at this; linarith
-        rw [← mobInv_eq_opening_f o hne]
+        rw [← mobInv_eq_opening_f o hz_pos.ne' hne]
         have h1 : SW.mobInv o.z.im o.z.re o.poleImage (o.x : ℂ) =
             o.poleImage * ((o.x : ℂ) - o.z) / ((o.x : ℂ) - star o.z) := by
-          rw [mobInv_eq_opening_f o hne]; rfl
+          rw [mobInv_eq_opening_f o hz_pos.ne' hne]; rfl
         rw [h1]
         have hst : (o.x : ℂ) - o.z = star ((o.x : ℂ) - star o.z) := by simp
         have hnorm : ‖-I * ((o.x : ℂ) - star o.z)‖ ≠ 0 :=
@@ -1594,7 +1594,7 @@ theorem survivorMean_eq_couplingMean_add_diffExt {q b C : ℝ} (hq : 0 < q) {o :
         have h1 : SW.mob o.z.im o.z.re (cis (θ 0)) (cis (φ_0 o.x)) = (o.z.im * Real.cot ((θ 0 - φ_0 o.x) / 2) + o.z.re : ℝ) := by
           rw [SW.mob_eq, SW.cay_cis hne]; push_cast; ring
         have h2 : SW.mob o.z.im o.z.re (cis (θ 0)) (cis (φ_0 o.x)) = (o.x : ℂ) := by
-          rw [← hf_ox, hθ0_val, (opening_pivot_spec o hz_pos).2, ← mobInv_eq_opening_f o (fun h => by
+          rw [← hf_ox, hθ0_val, (opening_pivot_spec o hz_pos).2, ← mobInv_eq_opening_f o hz_pos.ne' (fun h => by
             have := congrArg Complex.im h; simp at this; linarith)]
           exact SW.mob_mobInv hz_pos.ne' (by rw [← (opening_pivot_spec o hz_pos).2]; exact Complex.exp_ne_zero _) (by
             intro h; have := congrArg Complex.im h; simp at this; linarith)

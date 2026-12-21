@@ -1,5 +1,7 @@
 import IGBlueprint.Lib.N29_5Packed
-import InteractingSLE.Foundations.Schoenflies
+import InteractingSLE.Foundations.Topology.Schoenflies.Disc
+import InteractingSLE.Foundations.Topology.ThetaCurve
+import InteractingSLE.WangWu.ChamberJordan
 
 /-!
 # Node 29.5 (Stage 2): Packed wall Jordan domains, vertical crosscuts, contact ordering & gap exhaustion
@@ -2212,7 +2214,7 @@ theorem exists_gapInterval_of_mem_gap {a b c : ℝ → ℂ}
   obtain ⟨Kfam, hK_disj, hK_uc⟩ := exists_crosscut_family ha hb hc hbet
   let E_a : Set ℝ := {u ∈ Icc (0 : ℝ) 1 | packedRun a u ∈ contactSet a c}
   have hEa_cl : IsClosed E_a :=
-    isClosed_Icc.inter ((isClosed_contactSet ha hc).preimage_continuousOn isClosed_Icc (packedRun_continuousOn ha))
+    (packedRun_continuousOn ha).preimage_isClosed_of_isClosed isClosed_Icc (isClosed_contactSet ha hc)
   have h0_Ea : (0 : ℝ) ∈ E_a := ⟨⟨le_rfl, zero_le_one⟩, packedRun_zero a ▸ neg_one_mem_contactSet a c⟩
   have h1_Ea : (1 : ℝ) ∈ E_a := ⟨⟨zero_le_one, le_rfl⟩, packedRun_one a ▸ one_mem_contactSet a c⟩
   let Ku : ∀ u, u ∈ E_a → VerticalCrosscut a c (packedRun a u) :=

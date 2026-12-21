@@ -1,0 +1,14 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+AuditN6_3CoverAll	PASS
+AuditN6_3PieceCoupling	PASS
+AuditN6_3Root	PASS
+AuditN8_2Cap	PASS
+AuditN8_2Couple	PASS
+AuditN8_2FarGap	PASS
+AuditN8_2Half	PASS
+AuditN8_2Heights	PASS
+AuditN8_2PocketTop	PASS
+AuditN8_2Prox	PASS
+AuditN8_2Wall	PASS
+AuditRoot	PASS

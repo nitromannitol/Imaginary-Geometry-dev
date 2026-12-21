@@ -1191,3 +1191,200 @@ Next, L2a, the explicit aux lens chart:
 
 ## 2026-12-21T11:57Z — heartbeat (board only)
 - HEAD e6d187de; b64 still 3rd. Edge case location 0 drafted: ae_decode_ray_lifted_right0/left0 plus word-general decoders. The ray decoder now covers all lifted openings. 347 axiom lines.
+
+## 2026-12-21T12:06Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. Added OpeningWord.exists_edge_graphs (three fixed graphs per nest). Self-review fixes made across AdmissibleMeas, TotalField, RayTotal, OpeningWord and CapEnergy.
+- Recorded (G2-class), the selection of the graph by the force-angle class at each stop, as a precise construction interface in DESIGN. Preferred route: carry X in the decoded state.
+- 351 axiom lines; disk 109G.
+
+## 2026-12-21T12:07Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. (G2-class) ray side closed in drafts: OpeningWord.ae_decode_ray_select with selGraph/measurable_selGraph, plus Route.positive_of_corridor_coupled_state (decoded state in a general space). 356 axiom lines.
+
+## 2026-12-21T12:13Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd (since 05:34Z).
+- New draft N27_1CurveSplit: joinC_prefix_split and part_suffix_prefix, for the cap-stop recursion. Recorded the suffix reparametrisation caveat and a (G2) alignment constraint (chordal stops need force-point marks off the flat) in DESIGN.
+- 46 drafts, 85 imports, 361 axiom lines.
+
+## 2026-12-21T12:16Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd (waiting since 05:34Z).
+- Pre-compile sweeps over all 46 drafts:
+  - 18 fragile closings made robust;
+  - unqualified-name existence check against Mathlib, core, ig/ and the repo: 0 nonexistent names (12 heuristic flags all occur in Mathlib);
+  - qualified-name check: 0 unresolved outside doc comments.
+- Added CommonDecoder.idLaunch_matches_bare (word level). 362 axiom lines.
+
+## 2026-12-21T12:23Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd.
+- (P4)(a) recursion drafted: CurveSplit.through_join (cut at E₂ = joinC (cut at E₁, first-hit cut of the tail)), via clock-reparametrisation lemmas (firstTime_ofRaw_set, part_ofRaw_Phi, through_suffix, firstTime_eq_suffix) and Lib N6_3.ofRaw_comp_mono, N1_1.after_part and N15_1.run_ofRaw_Phi.
+- 46 drafts, 88 imports, 372 axiom lines; all uncompiled until b65.
+
+- 12:30Z c2 heartbeat: b64 (task bc19zj273, ticket ...3941449) still queued, 3rd, memory-bound; no queue change. 27.1 board-only: CapStep.capStepDecoderX (angle-state cap step, measurable), OpeningLift.f_inv, new draft N27_1MapBack.lean (5 decls). C_N27_1: 47 drafts, 381 axiom lines. Disk 109G free. Next fetch of github/main about 12:48Z.
+
+## 2026-12-21T12:37Z — b64 returned; READY FOR LEAD REVIEW c1a86e59 (N6_4TransRaw); b65 submitted
+- b64 (lq ticket 1797831284975089647.3941449, log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-053444-3941449-lean.log, build 12:30:00–12:32:57Z at HEAD e6d187de plus the uncommitted ticket files): **N6_4TransRaw built OK**, imported probe A_N6_4TransRaw is standard-only (ntrans_lift, ntrans_hasDerivAt, ntrans_eq, τraw_argOf, lcInv_hasDerivAt, narg_lim: [propext, Classical.choice, Quot.sound]). **N6_4Trans failed** (build rc 1), 4 errors:
+  1. 49:2, unknown N15_1.openTrace_part'. Fix: additive `import IGBlueprint.Lib.N15_1Gaps` (built, S06-compatible).
+  2. 589:31, the section variable S was auto-included into tgt_marks_nonneg. Fix: `omit S in`.
+  3, 4. 617:67 and 652:77, "expected token" at `≪`. Fix: `open scoped Real MeasureTheory`.
+  Hloc and S06 did not build; the S06 probe used the old olean (n6_4 still sorryAx), as expected.
+- **READY FOR LEAD REVIEW: c1a86e59** "Prove the raw transition between the two normalized pocket charts, with its argument lift and derivative."
+  - Path: IGBlueprint/Lib/N6_4TransRaw.lean, the only file in the commit, byte-identical to the b64-built source.
+  - Build log: 1221-053444-3941449.
+  - Imported axiom probe: standard-only, 6 declarations.
+  - Gates on the clean detached checkout of exact c1a86e59 against seal 1f79c7a0: check-frozen 0 breaches (73/367); NOLEAK 0; dupcheck 4300 files, 0 duplicates. Logs: gc1a86e59-{frozen,leak,dup}.log.
+  - Dependencies: N4_1/N5/N6_4 Lib modules only, no new external dependency.
+  - Pushed to github team/c2 (e6d187de..c1a86e59). Added to READY-CUMULATIVE §B.
+- Cleanup after b64: setup-cleanup-1233Z.log, 2 setup JSONs, 21073920 bytes removed. Disk 109G free.
+- **b65 submitted** at about 12:36Z: lq ticket 1797856573647146879.554668, background task b3q9i2eho, 7 ahead.
+  - Modules: N6_4Trans, N6_4Hloc, S06.
+  - Probes: A_N6_4Trans, A_N6_4Hloc, A_S06_n6_4, and the 27.1 probes C_N27_1 (47 drafts / 387 axiom lines), H_N27_1, P_n5_4, P_n4_1.
+  - Ticket sources are immutable while queued: N6_4Trans, N6_4Hloc and S06 uncommitted, sha256 prefixes 9b509d9f / 6b8cac2b / 75dd5e61; C_N27_1 38a4197e, not regenerated while queued.
+- 27.1 board-only, since the last heartbeat (draft edits only; C_N27_1 frozen for b65):
+  - N27_1MapBack.lean: inward_good_at, continuous_inward_tip, continuous_edgeFun, edgeRaw, toEdge_eq_ofRaw, mapped_toEdge. The mapped decoded segment is the plane curve u ↦ η(s + (T u)₊), which is the frozen PlaneRay.portion s (s+T).
+  - CapStep.capStepDecoderX.
+  - OpeningLift.f_inv.
+
+- 12:44Z c2 heartbeat. b65 (task b3q9i2eho, ticket ...554668) queued, no queue change. Hourly fetch at 12:44Z: github/main still 534eea09, contained in HEAD c1a86e59; no merge needed. 27.1 board-only drafts written after b65 was frozen (C_N27_1 not regenerated):
+  - N27_1PrefixState.lean: chain state invariant, base prefixTo, step joinC with portion.
+  - N27_1MapBackCode.lean: measurable map-back code via N4_6ChartCode.exists_continuous_code; the (G2-meas) interface is closed.
+  - MapBack.mapped_toEdge_portion.
+  - OpeningLift.norm_f_le_one and continuousAt_f.
+  A_N27_1: 410 axiom lines. Disk 109G.
+
+- 12:49Z c2 heartbeat. b65 (ticket ...554668) 2nd in the queue, MemAvailable about 71G. 27.1 board-only since 12:45Z (drafts only; C_N27_1 frozen for b65):
+  - N27_1CapStepState.lean: capStep_valid, chainState, inv_chainState, chainState_succ (deterministic h1s).
+  - N27_1CapRead.lean: capRead_eq_fromExit (the cap read from the prefix equals the fromExit read on valid prefixes).
+  So h1s reduces to the RayStep a.s. decode plus per-cap side conditions.
+  A_N27_1: 417 axiom lines. Open: (G2-class) Ξ, (G2) alignment, e4, Part B (a)/(b). No MATH QUESTION.
+
+## 2026-12-21T13:13Z — b65 returned; Trans committed as d94e9053 (READY FOR LEAD REVIEW); b66 submitted
+- **b65** (ticket 1797856573647146879.554668, log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-123613-554668-lean.log; build 13:05:01–13:07:41Z at HEAD c1a86e59): build rc 1.
+  - **N6_4Trans built** ✔. Imported probe A_N6_4Trans: 10 of 10 decls depend only on [propext, Classical.choice, Quot.sound] (chartD, lensD_ac, aux_ac, ΦD_spec, fD_mono, aD_lim, fD_far, real_of_arc, real_of_base, arc_shared).
+  - **N6_4Hloc** ✖: 1 error, line 271: Unknown identifier `isProbabilityMeasure_map` (Mathlib renamed it). Fixed to `(Measure.isProbabilityMeasure_map_iff (N14_1.aemeasurable_map_chordal …)).2 inferInstance`; the instance comes from StageLaw.isProbabilityMeasure_chordal, already `haveI`'d in the proof. No other Hloc error was reported.
+  - A_S06_n6_4: n6_4 still uses sorryAx, as expected: the S06 olean is the old one because Hloc did not build.
+  - Audits: H_N27_1 statement harness rc 0. P_n5_4 and P_n4_1 are standard-only.
+  - C_N27_1 (27.1 board-only combined probe): 14 errors in 6 drafts (ArgGrid 1, Limsup 1, Kernel 1, Seq 7, Levy 1, Bridge 3), all toolchain renames or elaboration issues, no mathematical ones. Fixes:
+    - `measurableSet_limsup` → `MeasurableSet.measurableSet_limsup`;
+    - `measurable_pi_lambda _ f` → `Measurable.of_eval f`;
+    - `zero_le _` → `zero_le`;
+    - gridArg was missing a closing paren;
+    - destructured the Nonempty case properly (`obtain ⟨x₀⟩`);
+    - gave le_setLIntegral_ite its P/c/f explicitly;
+    - Seq tail measurability is now proved through comap_iSup/comap_comp.
+  - The probe output was truncated at 20000 bytes, so later C_N27_1 errors were not visible.
+  - batch.sh now saves each probe's full output to board2/c2/probe-out/<probe>.out and prints only error windows and axiom lines (pre-b65 copy: batch.sh.bak-b65).
+- **Committed** d94e9053 "Prove the auxiliary chart read in the second pocket and the comparison of the auxiliary law with the second pocket's normalized law." (IGBlueprint/Lib/N6_4Trans.lean; sha256 9b509d9f matches the b65 build source).
+  - Gates on the exact clean checkout of d94e9053 vs local frozen-base 1f79c7a0: check-frozen 0 breaches (73 of 367 placeholders replaced); NOLEAK 0; dupcheck 4301 files, 0 duplicates. Logs: board2/c2/gd94e9053-{frozen,leak,dup}.log.
+  - Pushed c1a86e59..d94e9053 → github team/c2.
+- **READY FOR LEAD REVIEW**: d94e9053 IGBlueprint/Lib/N6_4Trans.lean. Build log 1221-123613-554668; dependency audit: imported standard-only for all 10 public decls listed above; gates as above. It is additive Lib only: no frozen statement and no root file touched.
+- Cleanup after b65: setup-cleanup-1309Z.log, 2 setup JSONs, 21401600 bytes.
+- **b66 submitted 13:13Z** (background task, lq ticket 1797858795490110928.627039, 2nd in queue). It builds IGBlueprint.Lib.N6_4Hloc and IGBlueprint.S06, then runs probes A_N6_4Hloc, A_S06_n6_4, C_N27_1 (51 drafts, 92 external imports, 420 axiom lines; all imports built) and H_N27_1.
+  - Immutable while queued: N6_4Hloc b014d27d, S06 75dd5e61, C_N27_1 f5b6b3d7, H_N27_1 d1399719, batch.sh 6fbb1421.
+- Disk 104G free. github/main 534eea09 is already contained in HEAD; next fetch due about 13:44Z (fetch only while the ticket is pending).
+
+## 2026-12-21T13:23Z — **READY FOR LEAD REVIEW: 6.4 root n6_4 closed, imported standard-only** (da124a69)
+- **b66** (lq ticket 1797858795490110928.627039, log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-131315-627039-lean.log; build 13:17:46–13:20:41Z): `lake build IGBlueprint.Lib.N6_4Hloc IGBlueprint.S06` **rc 0**.
+  - Imported probe A_S06_n6_4: **'IGBlueprint.n6_4' depends on axioms: [propext, Classical.choice, Quot.sound]**.
+  - A_N6_4Hloc: 6 of 6 decls standard-only (hloc_of, sideLaw_eq, cum_zero_transfer, marks_transfer, cum_transfer, tgt_legal_of).
+  - Full probe outputs are in board2/c2/probe-out/.
+  - Sources match the built ones byte for byte (`sha256sum -c` b66.sha OK).
+- **Commits** (one sentence each, no trailers), pushed d94e9053..da124a69 → github team/c2:
+  - ab3ec98a — IGBlueprint/Lib/N6_4Hloc.lean (new).
+  - da124a69 — IGBlueprint/S06.lean: n6_4 body plus one additive import IGBlueprint.Lib.N6_4Hloc.
+- **Gates** on the exact clean checkout of da124a69 against frozen-base 1f79c7a0:
+  - check-frozen 0 breaches; 74 of 367 placeholders replaced, +1 for n6_4.
+  - NOLEAK 0.
+  - dupcheck 4302 files, 0 duplicates.
+  - Logs: gda124a69-{frozen,leak,dup}.log.
+- **Root-type match**: the frozen n6_4 statement is unchanged; only `sorry` was replaced.
+- **Dependency audit**: this lane's IGBlueprint.Lib.N6_4* chain plus earlier READY and published Lib modules. No axioms, no new named external dependencies, no frozen edits.
+- **Remaining carriers for n6_4: none.**
+- **The full READY increment chain for the 6.4 root**: 7ebb29f3, cf83793f, 09a3d3db (b61), e6d187de (b63), c1a86e59 (b64), d94e9053 (b65), ab3ec98a + da124a69 (b66). Exact record: READY-n6_4-draft.md; cumulative list: READY-CUMULATIVE.md §B.
+- Cleanup after b66: setup-cleanup-1322Z.log (2 setup JSONs, 21405696 bytes).
+- No 6.4 work is left. Next: C2 subsequent lane 27.1 (conditional, board-only), per OUTAGE.md. C_N27_1 in b66 still has elaboration errors; triaging them now.
+
+## 2026-12-21T13:32Z — 27.1 board-only: b66 combined-probe triage done; CapTrap drafted; b67 running
+- b66's C_N27_1 (full output in board2/c2/probe-out/C_N27_1.out, 100132 bytes) had 37 errors in 13 drafts. 418 decls were already standard-only. All 37 are fixed in the drafts; none was mathematical. The fixes:
+  - Mathlib API changes: rcases on Nonempty, Measurable.of_eval, the HO-unification pitfall of ContinuousAt.comp (now comp_of_eq), unspecified implicit Unit/MeasurableSpace arguments, and the epsilon_spec target given explicitly via p.
+  - Precedence bugs: `∫ … + …` swallowed the sum (CapEnergy, TotalField).
+  - Pi-arithmetic forms needed Pi.add_apply/Pi.sub_apply.
+  - The unknown Complex.cis_ne_zero is replaced by Complex.exp_ne_zero.
+  - HullRead's NonemptyCompacts σ-algebra now comes from local instances N21_3.ncSigma/ncBorel.
+  - Wrong argument order in CapRead.
+- New draft **N27_1CapTrap.lean** (DESIGN entry 2026-12-21T13:32Z). It discharges the per-cap side conditions R-bound and tip ≠ poleImage up to the exit clock, from Cap.valid plus elementary topology.
+- **b67** submitted 13:32Z (background task, slot 1 immediately). Builds IGBlueprint.S06 (no-op), then probes C_N27_1 (52 drafts, 93 external imports, 434 axiom lines; sha256 5fcdd15f) and H_N27_1 (d1399719).
+- Tree: HEAD da124a69, clean. github/main 534eea09 (fetched 13:28Z) is contained in HEAD. Disk 104G.
+
+## 2026-12-21T13:40Z — 27.1 board-only verification loop (b67, b68 returned; b69 running)
+- **b67** (log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-133219-660565-lean.log): C_N27_1 5 errors (from 37), 432 axiom lines, H_N27_1 rc 0. The remaining errors:
+  - strength_lifted: now proved by Lib N21_2.reciprocal_strength;
+  - CapTrap: a stuck NeBot instance, and notMem_of_lt_csInf unifying with the wrong set. Both fixed.
+- **b68** (log 1221-133547-665956): 2 parse errors from doubled doc comments, introduced when continuousAt_inv/toNNReal_mul_le were inserted; fixed. **434 axiom lines, all standard-only, 0 sorryAx.**
+- MapBack refactor: the tip-avoids-pole hypothesis hne is now bounded, ∀ t ≤ exitClock. The edge curve is continuous on the unit interval only. The change is propagated to MapBackCode and CapStepState.
+- New drafts:
+  - **CapTrap.edgeRaw_mem**: gives hne and hK from the stop data.
+  - **N27_1CapExit.lean**:
+    - exists_tip_lt: Schwarz bound on g_t, so the radial tip comes arbitrarily close to 0;
+    - exit_mem: the exit clock is attained on the inner edge when o.z ∉ closure(inner);
+    - zero_not_mem_edge;
+    - edge_clock_pos: MapBack's hL.
+  - **All three per-cap side conditions (hne, hK, hL) of the map-back now have drafted proofs** from frozen definitions + Lib. The stop data needed: Continuous r.W, r valid with infinite life (inward_good_at), r.tip 0 = cis o.a.w (tip_zero + lifted angle), o.z ∉ closure(inner) (usable).
+- **b69** submitted (background; C_N27_1 sha256 d6fd7d9d: 53 drafts, 95 external imports, 440 axiom lines; H_N27_1 d1399719).
+- Cleanup after b67: 0 JSONs, 0 bytes (b67/b68 built nothing new).
+
+## 2026-12-21T13:44Z — b69 returned: 27.1 combined probe CLEAN; b70 running
+- **b69** (lean log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-134019-673465-lean.log; build IGBlueprint.S06 rc 0 at 13:40:37):
+  - C_N27_1 (sha256 d6fd7d9d, 53 drafts): probe rc 0, **0 errors**;
+  - **440/440 requested #print axioms present: 438 [propext, Classical.choice, Quot.sound], 2 with no axioms (chain_zero, chain_succ), 0 sorryAx**;
+  - H_N27_1 (d1399719, frozen-side statement harness): rc 0.
+  - Board-verified (unverified as tree source; board-only per lead 06:09Z) and standard-only: CapTrap (trap, before_exit, bound_before_exit, edgeRaw_mem, …) and CapExit (exists_tip_lt, zero_not_mem_edge, exit_mem, edge_clock_pos).
+- Cleanup after b69 (setup-cleanup-1342Z.log): 0 JSONs, 0 bytes. Disk 109G free.
+- New since b69:
+  - CapExit stop-data lemmas: cis_neg_fracTurn, inward_tip_zero (inward tip at 0 = cis of the lifted opening's angle), stop_side_conditions.
+  - **N27_1CapChain.lean**:
+    - capBox R compact (isCompact_halfBox), with a measurable map-back code on it (exists_capBox_code);
+    - side_of_bound, with a nest-uniform R;
+    - **chainState_succ_of_stop**: the h1s chain identity at a cap stop. The only inputs left are the stop data (o.a = e.lifted ρ (τ n), o.z ∉ closure inner, τ (n+1) = exit) and the a.s. decode hD; the side conditions hne/hK/hL are discharged.
+- **b70** submitted: C_N27_1 a99d2cc6 (54 drafts, 96 imports, 447 axiom lines), H d1399719, batch.sh 6fbb1421.
+- Remaining 27.1 carriers (unchanged list): G2-class Ξ / X-interior; (G2) chordal alignment (P3) for h2s; Part B (a) O(y_m) and (b) positivity; e4 (waits on lead's reserved 27.5, not duplicated); the hD probabilistic half (RayStep.ray_cap_step_maximal at the chain state under the n-th exit law); n27_1_of root patch. No MATH QUESTION.
+
+## 2026-12-21T14:03Z — b70 clean; (G2-class) tip half via Lib N24_5J/N24_5K prefix versions; b71 submitted
+- **b70** (lean log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-134445-679759-lean.log; build rc 0 at 13:45:02):
+  - C_N27_1 a99d2cc6: rc 0, **0 errors, 447/447 prints, 445 standard-only plus 2 with no axioms, 0 sorryAx**;
+  - H_N27_1 rc 0.
+  - CapChain.chainState_succ_of_stop is now compiler-checked.
+  - Cleanup after b70: setup-cleanup-1345Z.log, 0 JSONs, 0 bytes.
+- DIGEST.md header refreshed to the compiled state, with a precise list of the open interfaces. READY-CUMULATIVE §D updated.
+- **(G2-class) refinement** (DESIGN entry below), built from Lib results I found:
+  - N24_5J: the trace determines the driver;
+  - N24_5K: the path determines η;
+  - N22_1DecodedFiberRead: pointwise uniqueness on a conull set gives a Borel reader;
+  - N29_1RadialInterior / N23_1SimpleLift: in the avoid regime (k ≤ 8/3) the ray is injective and the tip interior a.s.
+- New drafts:
+  - **N27_1TipRead**: prefix versions of N24_5J (cis U, and U for s ≥ 0, from η on Iic s);
+  - **N27_1PrefixPath**: prefix version of N24_5K. e.prefixTo s = e'.prefixTo s' gives s = s' and η equal on Iic s, hence equal lifted tip angles.
+- **b71** submitted: C_N27_1 d75f02e5 (56 drafts, 99 imports, 465 axiom lines), H d1399719, batch.sh 6fbb1421. One other job is in the queue ahead of it.
+- Next fetch of github/main is due about 14:28Z (fetch only while b71 is pending).
+
+## 2026-12-21T14:08Z — b71 clean (TipRead, PrefixPath); b72 submitted (TipReader, ForceUnique)
+- **b71** (lean log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-140252-713828-lean.log; build rc 0 at 14:03:30):
+  - C_N27_1 d75f02e5: rc 0, **0 errors, 465/465 prints (463 standard-only, 2 no-axiom), 0 sorryAx**;
+  - H_N27_1 rc 0.
+  - Checked on the board: TipRead (prefix N24_5J: cis U and U from η on Iic s) and PrefixPath (prefix N24_5K: e.prefixTo s = e'.prefixTo s' ⇒ s = s' ∧ η = η' on Iic s; lifted tip angle from the prefix curve).
+  - Cleanup: setup-cleanup-1407Z.log, 0 JSONs, 0 bytes.
+- New drafts:
+  - **N27_1TipReader**: Borel readers via Lib N22_1.recovers_of_decoded_conull_fiber_unique. The prefix read N22_1.prefixRead (S, R) recovers a.s. the stop time, cis of the lifted tip angle (any stop), and the lifted tip angle (normalized rays, stops ≥ 0). This closes the tip half (1a) of (G2-class), modulo the turn index for stops < 0.
+  - **N27_1ForceUnique**: cot comparison. For admissible rays with equal U on [a,b] and both separators interior, V is unique (V_eq_of_interior). With TipRead, the separator on an interior interval is a function of the path and of X at the start (X_eq_of_prefix_interior). (1b) is reduced to the boundary case X ∈ {0, 2π}.
+- **b72** submitted: C_N27_1 d8553afe (58 drafts, 101 imports, 474 axiom lines), H d1399719, batch.sh 6fbb1421.
+
+## 2026-12-21T14:14Z — b72: 1 error (ForceUnique, fixed); b73 submitted
+- **b72** (lean log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-140822-723494-lean.log; build rc 0 at 14:11:06):
+  - C_N27_1 d8553afe: rc 1 with **1 error**, ForceUnique.V_le_of_interior: `rw [hS] at h` also rewrote S inside sSup S.
+  - Every other declaration printed standard-only: 469 standard-only plus 2 no-axiom, including TipReader. The 3 sorryAx prints were the failing declaration and its two dependents.
+  - H_N27_1 rc 0.
+- Fixed with a subset lemma. The same pattern in the new draft N27_1ForceUniqueAE is fixed the same way.
+- **N27_1ForceUniqueAE (new)**: comparison in integral form, V(s+t) − V(s) = cotInt X with noCollisionTime. This form is exactly what Lib N22_1.absolute_force / force_of_rational_horizons supply a.s. (ρ ≠ 0).
+  - V_le/V_eq_of_integral: the force point is unique given U and V(s), including across boundary touches X ∈ {0, 2π}.
+  - X_eq_of_prefix_integral: with TipRead, X on [s, s+T] is a function of the path and X(s) (s ≥ 0).
+  - This is the pathwise uniqueness behind a Borel force transport Ξ. **(1b) is reduced to the a.s. integral form under the chain's laws** (Lib 22.1 lane: absolute_force, with its hypotheses).
+- Cleanup: setup-cleanup-1413Z.log, 0 JSONs, 0 bytes.
+- **b73** submitted: C_N27_1 14316b65 (59 drafts, 102 imports, 481 axiom lines), H d1399719, batch.sh 6fbb1421.

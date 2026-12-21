@@ -1,0 +1,4 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:40:72: error: unexpected token 'include'; expected 'lemma'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:47:73: error: unexpected token 'include'; expected 'lemma'
+'IGBlueprint.Lib.N42_1AmbientFiber.active_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1AmbientFiber.ambient_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -58,6 +58,35 @@ theorem measurable_capStepDecoder {U W : Window} {K : Set Sph} (hK : IsCompact K
   exact N1_1J.measurable_joinC.comp
     (measurable_snd.prodMk (CurveBorel.continuous_ofRaw.measurable.comp h3))
 
+/-- **The cap step with the force angle in the state** ((G2-class)). The decoder `D` now reads the
+angle (for instance `OpeningWord.selGraph G₀ G₁ G₂`), and `Ξ` gives the next angle (the force
+transport, an explicit input). -/
+def capStepDecoderX {U W : Window} {K : Set Sph} (E : Curve → ℂ → ℂ) (g : Curve → ℂ → ℝ)
+    (D : ℝ × Fld W → Curve) (F : Curve → C(K, Sph)) (Ξ : Fld U × (Curve × ℝ) → ℝ)
+    (p : Fld U × (Curve × ℝ)) : Curve × ℝ :=
+  (N1_1J.joinC (p.2.1, Curve.ofRaw (N4_6RandomMap.rawImage (F p.2.1)
+    (D (p.2.2, pullAdd W (E p.2.1) (g p.2.1) p.1)))), Ξ p)
+
+theorem measurable_capStepDecoderX {U W : Window} {K : Set Sph} (hK : IsCompact K) (a : K)
+    {E : Curve → ℂ → ℂ} {g : Curve → ℂ → ℝ}
+    (hE : ∀ c, DifferentiableOn ℂ (E c) (points W)) (hEi : ∀ c, InjOn (E c) (points W))
+    (hEU : ∀ c, MapsTo (E c) (points W) (points U))
+    (hEm : ∀ z ∈ points W, Measurable fun c => E c z)
+    (hg : ∀ c, ContinuousOn (g c) (points W)) (hgm : ∀ z ∈ points W, Measurable fun c => g c z)
+    {D : ℝ × Fld W → Curve} (hD : Measurable D) {F : Curve → C(K, Sph)} (hF : Measurable F)
+    {Ξ : Fld U × (Curve × ℝ) → ℝ} (hΞ : Measurable Ξ) :
+    Measurable (capStepDecoderX (U := U) E g D F Ξ) := by
+  have h0 : Measurable fun q : Fld U × Curve => pullAdd W (E q.2) (g q.2) q.1 :=
+    N29_2.measurable_pullAdd_chartFamily E g hE hEi hEU hEm hg hgm
+  have h1 : Measurable fun p : Fld U × (Curve × ℝ) => pullAdd W (E p.2.1) (g p.2.1) p.1 :=
+    h0.comp (measurable_fst.prodMk measurable_snd.fst)
+  have h3 : Measurable fun p : Fld U × (Curve × ℝ) =>
+      N4_6RandomMap.rawImage (F p.2.1) (D (p.2.2, pullAdd W (E p.2.1) (g p.2.1) p.1)) :=
+    (N4_6RandomMap.measurable_rawImage hK a).comp
+      ((hF.comp measurable_snd.fst).prodMk (hD.comp (measurable_snd.snd.prodMk h1)))
+  exact (N1_1J.measurable_joinC.comp
+    (measurable_snd.fst.prodMk (CurveBorel.continuous_ofRaw.measurable.comp h3))).prodMk hΞ
+
 /-- **Measurable cap choice.** A countable family of measurable steps, indexed measurably by the
 prefix, is a measurable step. -/
 theorem measurable_indexed {ι : Type} [Countable ι] [MeasurableSpace ι]

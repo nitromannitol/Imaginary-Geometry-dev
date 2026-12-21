@@ -1,0 +1,7 @@
+'IGBlueprint.Lib.N8_2PocketTop.strictMonoOn_Iio_or' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2PocketTop.pocketTop_of_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2PocketTop.realPt_notMem_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2PocketTop.realPt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2PocketTop.eq_end_of_mem_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2PocketTop.boundary_of_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2PocketTop.pocketTop_of_middle' depends on axioms: [propext, Classical.choice, Quot.sound]

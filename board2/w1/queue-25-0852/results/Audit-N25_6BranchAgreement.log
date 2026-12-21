@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N25_6.sameBranch_eq_of_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.cap_frontier_jordan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.exists_log_jordan_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.sameBranch_spec_of_jordan' depends on axioms: [propext, Classical.choice, Quot.sound]

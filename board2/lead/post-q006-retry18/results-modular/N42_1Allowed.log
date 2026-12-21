@@ -1,0 +1,9 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1Allowed.lean:95:18: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.719 = ?m.719
+but is expected to have type
+  R d = x✝¹
+in the application
+  ⟨hd, rfl⟩
+'IGBlueprint.Lib.N42_1Allowed.cum_gt_crit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

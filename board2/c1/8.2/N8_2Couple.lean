@@ -223,7 +223,7 @@ theorem weakFor_of_coupling_approx {ι : Type} {L : Filter ι} {μ : ι → Meas
 /-- **Weak convergence of the probability laws gives `WeakFor`.** -/
 theorem weakFor_of_tendsto {ι : Type} {L : Filter ι} {μ : ι → Measure X} {ν : Measure X}
     (hμ : ∀ i, IsProbabilityMeasure (μ i)) [IsProbabilityMeasure ν]
-    (h : Tendsto (fun i => (⟨μ i, hμ i⟩ : ProbabilityMeasure X)) L
+    (h : Tendsto (β := ProbabilityMeasure X) (fun i => (⟨μ i, hμ i⟩ : ProbabilityMeasure X)) L
       (𝓝 (⟨ν, inferInstance⟩ : ProbabilityMeasure X))) :
     WeakFor dist L μ ν := by
   intro f hf hC

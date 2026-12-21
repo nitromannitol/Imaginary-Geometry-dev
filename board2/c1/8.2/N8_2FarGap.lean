@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Fin
 import InteractingSLE.Frozen.Spec.IsIntegratedSLEPath
 import InteractingSLE.Spec.ZhanGT4.D9Upper
 import QuantumZipper.Proofs.Zipper.TipXE0Hcap
@@ -162,6 +163,31 @@ variable {a : ℝ} {nL nR : ℕ} {xL : Fin nL → ℝ} {xR : Fin nR → ℝ} {ρ
   {ρR : Fin nR → ℝ} {w : ℝ≥0 → ℝ} {vL : Fin nL → ℝ≥0 → ℝ} {vR : Fin nR → ℝ≥0 → ℝ}
   {b : ℝ≥0 → ℝ} {ζ : ℝ≥0∞} {Ω : Type*}
 
+/-- **The energy of removing a left mark beyond the driver range** over `[0, t]`: with `|w| ≤ M` on
+`[0, t]` and the mark left of `-M`, the removal drift has accumulated energy at most
+`t (|ρ| / (√a (-M - xL i)))²`. With `t ≤ δ²/16`, `M = δ` and the marks at a fixed distance this is
+`O(δ²)` (row 16, Girsanov drop at cost `O(δ)`). -/
+theorem drift_energyL_le (h : IsIntegratedSLEPath a xL xR ρL ρR w vL vR b ζ) {t : ℝ≥0}
+    (ht : (t : ℝ≥0∞) < ζ) (i : Fin nL) {M : ℝ} (hM : ∀ u : ℝ≥0, u ≤ t → |w u| ≤ M)
+    (hfar : M < -xL i) (ha : 0 < a) {θ : ℝ≥0 → Ω → ℝ} {ω : Ω}
+    (hθ : ∀ u : ℝ≥0, u ≤ t → θ u ω = ρL i / (Real.sqrt a * (w u - vL i u))) :
+    N6_1.eAcc θ t ω ≤ ENNReal.ofReal (t * (|ρL i| / (Real.sqrt a * (-M - xL i))) ^ 2) := by
+  refine eAcc_le_of_bound fun u hu => ?_
+  have hu' : (u : ℝ≥0∞) < ζ := lt_of_le_of_lt (ENNReal.coe_le_coe.2 hu) ht
+  rw [hθ u hu]
+  exact abs_driftL_le h hu' i (hM u hu) hfar ha
+
+/-- **The energy of removing a right mark beyond the driver range** over `[0, t]`. -/
+theorem drift_energyR_le (h : IsIntegratedSLEPath a xL xR ρL ρR w vL vR b ζ) {t : ℝ≥0}
+    (ht : (t : ℝ≥0∞) < ζ) (i : Fin nR) {M : ℝ} (hM : ∀ u : ℝ≥0, u ≤ t → |w u| ≤ M)
+    (hfar : M < xR i) (ha : 0 < a) {θ : ℝ≥0 → Ω → ℝ} {ω : Ω}
+    (hθ : ∀ u : ℝ≥0, u ≤ t → θ u ω = ρR i / (Real.sqrt a * (w u - vR i u))) :
+    N6_1.eAcc θ t ω ≤ ENNReal.ofReal (t * (|ρR i| / (Real.sqrt a * (xR i - M))) ^ 2) := by
+  refine eAcc_le_of_bound fun u hu => ?_
+  have hu' : (u : ℝ≥0∞) < ζ := lt_of_le_of_lt (ENNReal.coe_le_coe.2 hu) ht
+  rw [hθ u hu]
+  exact abs_driftR_le h hu' i (hM u hu) hfar ha
+
 /-- **The energy of removing a far left mark before the hull leaves `B̄(0, R)`** is at most
 `(R²/2) (|ρ| / (√a (|x| - 7R)))²`, which tends to `0` as the mark recedes (row 10 (c)). Here `W` is
 the real-indexed driver of the hull, agreeing with the path driver `w` on `ℝ≥0`, and `θ` is any
@@ -189,5 +215,21 @@ theorem far_drift_energy (h : IsIntegratedSLEPath a xL xR ρL ρR w vL vR b ζ) 
   exact mul_le_mul_of_nonneg_right hτR (sq_nonneg _)
 
 end Combined
+
+section Threshold
+
+/-- **A non-colliding outermost left force point does not change the threshold condition** (TiltData
+sub-item (L1)): the continuation threshold sums the weights of the force points at the driver, so a
+last left point away from the driver contributes nothing. -/
+theorem thresholdCondition_castSucc_iff {nL nR : ℕ} (ρL : Fin (nL + 1) → ℝ) (ρR : Fin nR → ℝ)
+    (w : ℝ) (vL : Fin (nL + 1) → ℝ) (vR : Fin nR → ℝ) (hlast : vL (Fin.last nL) ≠ w) :
+    ForceWord.ThresholdCondition ρL ρR w vL vR ↔
+      ForceWord.ThresholdCondition (ρL ∘ Fin.castSucc) ρR w (vL ∘ Fin.castSucc) vR := by
+  unfold ForceWord.ThresholdCondition
+  simp only [Finset.sum_filter]
+  rw [Fin.sum_univ_castSucc, if_neg hlast, add_zero]
+  rfl
+
+end Threshold
 
 end IGBlueprint.Lib.N8_2FarGap

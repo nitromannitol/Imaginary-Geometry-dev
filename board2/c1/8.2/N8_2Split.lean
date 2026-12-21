@@ -187,9 +187,9 @@ theorem near_of_given_tv {Ω Ω' H X : Type} [MeasurableSpace Ω] [MeasurableSpa
     calc ∫⁻ l, min (K l B) 1 ∂(P'.map F')
         ≤ ∫⁻ l, min (K l B) 1 ∂(J.map Prod.fst) + δ := htv _ hf fun _ => min_le_right _ _
       _ ≤ ∫⁻ l, K l B ∂(J.map Prod.fst) + δ :=
-          add_le_add_right (lintegral_mono fun l => min_le_left _ _) _
+          add_le_add (lintegral_mono fun l => min_le_left _ _) le_rfl
   calc (P'.map D') B ≤ ((J.map Prod.fst).bind K) B + δ := htvB
-    _ ≤ ((P.map D) (Metric.thickening ρ B) + (η + J Gᶜ)) + δ := add_le_add_right (hmix B hB) _
+    _ ≤ ((P.map D) (Metric.thickening ρ B) + (η + J Gᶜ)) + δ := add_le_add (hmix B hB) le_rfl
     _ = (P.map D) (Metric.thickening ρ B) + (δ + (η + J Gᶜ)) := by ring
 
 /-- **Matched end data with an approximate changed law (open analytic input, C1-C6).** -/
@@ -223,7 +223,7 @@ theorem nearTop_of_recordsTV {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
   have hε2 : 0 ≤ ε / 2 := by linarith
   calc ENNReal.ofReal (ε / 4) + (ENNReal.ofReal (ε / 2) + J Gᶜ)
       ≤ ENNReal.ofReal (ε / 4) + (ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 4)) :=
-        add_le_add_left (add_le_add_left hGc _) _
+        add_le_add le_rfl (add_le_add le_rfl hGc)
     _ = ENNReal.ofReal ε := by
         rw [← ENNReal.ofReal_add hε2 hε4,
           ← ENNReal.ofReal_add hε4 (by linarith : (0 : ℝ) ≤ ε / 2 + ε / 4)]

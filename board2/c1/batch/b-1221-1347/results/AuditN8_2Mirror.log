@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N8_2Mirror.total_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Mirror.stageLaw_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Mirror.leftFiniteLife' depends on axioms: [propext, Classical.choice, Quot.sound]

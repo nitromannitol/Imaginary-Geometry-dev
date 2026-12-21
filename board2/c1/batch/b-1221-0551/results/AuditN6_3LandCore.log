@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N6_3LandCore.realPt_notMem_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3LandCore.translate_translate_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3LandCore.translate_pt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3LandCore.land_merge' depends on axioms: [propext, Classical.choice, Quot.sound]

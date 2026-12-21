@@ -1,0 +1,49 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1InteriorHistory.lean:48:44: error: Function expected at
+  zero_le
+but this term has type
+  0 ≤ ?m.66
+
+Note: Expected a function because this term is being applied to the argument
+  _
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1InteriorHistory.lean:48:88: error: Function expected at
+  zero_le
+but this term has type
+  0 ≤ ?m.82
+
+Note: Expected a function because this term is being applied to the argument
+  (n : ℝ≥0)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1InteriorHistory.lean:81:4: error: linarith failed to find a contradiction
+case mpr
+r : Radial
+s : ℝ≥0
+hs : 0 < s
+hW : Continuous r.W
+hc : Continuous r.tip
+hg : ∀ t ≤ s, diskGenerated r.W t
+a : ℕ → ℝ≥0 := fun n => s / (↑n + 1)
+ha : ∀ (n : ℕ), 0 < a n
+has : ∀ (n : ℕ), a n ≤ s
+h : MapsTo r.tip (Ioc 0 s) D
+n : ℕ
+u : ℝ≥0
+hu : u ∈ Icc (a n) s
+hmax : IsMaxOn (fun x => ‖r.tip x‖) (Icc (a n) s) u
+huD : ‖r.tip u‖ < 1
+m : ℕ
+hm : 1 / (↑m + 1) < 1 - ‖r.tip u‖
+t : ℝ≥0
+ht : t ∈ segmentSamples s
+hts : max (a n) t ≤ s
+hh : max (a n) t ∈ {x | (fun x => (fun x => ‖r.tip x‖) x ≤ (fun x => ‖r.tip x‖) u) x}
+a✝ : 1 - 1 / (↑m + 1) < ‖r.tip (max (a n) t)‖
+⊢ False
+failed
+'IGBlueprint.Lib.N28_1InteriorHistory.interiorHistory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1InteriorHistory.measurableSet_interiorHistory' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1InteriorHistory.tipM_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1InteriorHistory.interiorHistory_iff' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

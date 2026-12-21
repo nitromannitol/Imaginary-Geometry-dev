@@ -1,0 +1,31 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:34:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:47:42: warning: `Set.setOf_forall` has been deprecated: Use `Set.ofPred_forall` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:47:55: warning: `Set.setOf_or` has been deprecated: Use `Set.ofPred_or` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:52:37: warning: `Set.setOf_forall` has been deprecated: Use `Set.ofPred_forall` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:52:50: warning: `Set.setOf_or` has been deprecated: Use `Set.ofPred_or` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:61:17: warning: `Set.setOf_or` has been deprecated: Use `Set.ofPred_or` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:61:26: warning: `Set.setOf_forall` has been deprecated: Use `Set.ofPred_forall` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:61:39: warning: `Set.setOf_and` has been deprecated: Use `Set.ofPred_and` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:74:54: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:118:6: error: Type mismatch: After simplification, term
+  he
+ has type
+  a.V Side.left i 0 = w.left[i].1
+but is expected to have type
+  a.V Side.left i 0 = (w.left[i]?.getD (0, 0)).1
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1RegularWord.lean:120:6: error: Type mismatch: After simplification, term
+  he
+ has type
+  a.V Side.right i 0 = w.right[i].1
+but is expected to have type
+  a.V Side.right i 0 = (w.right[i]?.getD (0, 0)).1
+'IGBlueprint.Lib.N42_1RegularWord.measurableSet_regularCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RegularWord.regular_of_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RegularWord.code_of_regular' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N8_2Prem.N81Words' depends on axioms: [propext, Classical.choice, Quot.sound]

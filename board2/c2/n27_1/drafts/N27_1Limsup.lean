@@ -38,7 +38,7 @@ events gives a positive event of infinitely many successes. -/
 theorem positive_frequently {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
     {E : ℕ → Set Ω} (hE : ∀ n, MeasurableSet (E n)) {c : ℝ≥0∞} (hc0 : 0 < c)
     (hc : ∀ n, c ≤ P (E n)) : Positive P (limsup E atTop) :=
-  ⟨limsup E atTop, measurableSet_limsup hE, subset_rfl, hc0.trans_le (le_measure_limsup hE hc)⟩
+  ⟨limsup E atTop, MeasurableSet.measurableSet_limsup hE, subset_rfl, hc0.trans_le (le_measure_limsup hE hc)⟩
 
 /-- B3, second half, for a fixed receiver: under independent coordinates (the conditional form of
 `IndependentOver`), trials on distinct coordinates `j n` with a uniform lower bound succeed

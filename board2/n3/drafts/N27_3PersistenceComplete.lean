@@ -3697,7 +3697,7 @@ private theorem inv_not_const_on_arc {r : PlaneRay} {s : ℝ} (htip : r.atTip s)
   -- Shrink `r₁ ≤ min r₀ (1 / 2)` so `m (ball 0 r₁ ∩ Hbar)` maps under `r.inv s` into `pt '' ℂ` (away from `pole`!)
   have hinv_lim_ball : ∃ r₁ > 0, r₁ ≤ min r₀ (1 / 2) ∧
       ∀ w ∈ Metric.ball (0 : ℂ) r₁ ∩ H, r.inv s (pt (m w)) ≠ pole ∧ m w ≠ 0 := by
-    have hcl_inv : ContinuousOn (r.inv s) (closure disc) := htip.1.1.1
+    have hcl_inv : ContinuousOn (r.inv s) (closure disc) := htip.1.1.2
     have hζ_cl : pt ζ₀ ∈ closure disc := by
       have h1 : ζ₀ ∈ closure D := by rw [closure_ball _ one_ne_zero, mem_closedBall_zero_iff]; exact Lib.norm_cis _
       exact image_closure_subset_closure_image OnePoint.continuous_coe ⟨ζ₀, h1, rfl⟩
@@ -3705,9 +3705,6 @@ private theorem inv_not_const_on_arc {r : PlaneRay} {s : ℝ} (htip : r.atTip s)
       have hmem : θ_m ∈ Ioo a b := ⟨by dsimp [θ_m]; linarith, by dsimp [θ_m]; linarith⟩
       exact hall θ_m hmem
     have hopen_fin : IsOpen {z : Sph | z ≠ pole} := isClosed_singleton.isOpen_compl
-    obtain ⟨δ_s, hδ_s, hδ_sub⟩ := Metric.mem_nhdsWithin_iff.1
-      ((hcl_inv (pt ζ₀) hζ_cl).preimage_mem_nhdsWithin (hopen_fin.mem_nhds (by rw [hval_ζ]; exact OnePoint.coe_ne_infty _)))
-    -- Wait: `Sph` has a `TopologicalSpace`, use `isOpen_iff_mem_nhds` directly without `Metric` on `Sph`!
     have hmem_nhds : (fun w => r.inv s (pt (m w))) ⁻¹' {z : Sph | z ≠ pole} ∈ 𝓝[Hbar] (0 : ℂ) := by
       have hmt : Tendsto (fun w => pt (m w)) (𝓝[Hbar] (0 : ℂ)) (𝓝[closure disc] (pt ζ₀)) := by
         refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
@@ -3740,10 +3737,10 @@ private theorem inv_not_const_on_arc {r : PlaneRay} {s : ℝ} (htip : r.atTip s)
     have hinv_d : DifferentiableOn ℂ (localCoord (r.inv s)) (D \ {0}) := by
       intro z hz
       have hz_ne_pole : r.inv s (pt z) ≠ pole := fun hp =>
-        hz.2 (OnePoint.coe_injective (htip.1.1.2.1 (by simpa [disc] using hz.1)
+        hz.2 (OnePoint.coe_injective (htip.1.1.1.2.2.1.injOn (by simpa [disc] using hz.1)
           (by simpa [disc] using Metric.mem_ball_self one_pos) (hp.trans htip.1.2.1.symm)))
       -- From `htip.1.1 : Extended (r.inv s) disc (unboundedComp (r.trace s))`, `r.inv s` is `ConformalOn` / `HolomorphicOn` on `disc`!
-      exact (htip.1.1.2.2.2 z hz.1 hz_ne_pole).differentiableWithinAt.mono diff_subset
+      exact (htip.1.1.1.2.2.2.2 z ⟨z, hz.1, rfl⟩ hz_ne_pole).differentiableWithinAt.mono diff_subset
     exact (hinv_d.comp hm_diff fun w hw => ⟨hm_H_D w hw.2, (hr₁_spec w hw).2⟩).sub (differentiableOn_const _)
   have hg_diff : DifferentiableOn ℂ g (Metric.ball (0 : ℂ) r₁ ∩ H) := hf_diff.cexp
   have hf_lim : ∀ t : ℝ, (t : ℂ) ∈ Metric.ball (0 : ℂ) r₁ → Tendsto f (𝓝[H] (t : ℂ)) (𝓝 0) := fun t ht => by
@@ -3763,7 +3760,7 @@ private theorem inv_not_const_on_arc {r : PlaneRay} {s : ℝ} (htip : r.atTip s)
       filter_upwards [self_mem_nhdsWithin] with w hw
       exact subset_closure (by exact ⟨m w, hm_H_D w hw, rfl⟩)
     have hinv_t : Tendsto (fun w => r.inv s (pt (m w))) (𝓝[H] (t : ℂ)) (𝓝 (pt (r.η s))) :=
-      hval_t ▸ (htip.1.1.1 (pt (m (t : ℂ))) (by
+      hval_t ▸ (htip.1.1.2 (pt (m (t : ℂ))) (by
         rw [hm_t]; exact image_closure_subset_closure_image OnePoint.continuous_coe
           ⟨cis (w₀ + θ), by rw [closure_ball _ one_ne_zero, mem_closedBall_zero_iff]; exact Lib.norm_cis _, rfl⟩)).comp hmt
     have hloc_t : Tendsto (fun w => localCoord (r.inv s) (m w)) (𝓝[H] (t : ℂ)) (𝓝 (r.η s)) := by
@@ -3854,7 +3851,7 @@ private theorem inv_not_const_on_arc {r : PlaneRay} {s : ℝ} (htip : r.atTip s)
         simp only [localCoord, value, hv1, hv2] at heq_f
         rw [heq_f]
   have hm_eq : m w₁ = m w₂ := OnePoint.coe_injective
-    (htip.1.1.2.1 (by simpa [disc] using hm_H_D w₁ hw₁.2) (by simpa [disc] using hm_H_D w₂ hw₂.2) heq_inv)
+    (htip.1.1.1.2.2.1.injOn (by simpa [disc] using hm_H_D w₁ hw₁.2) (by simpa [disc] using hm_H_D w₂ hw₂.2) heq_inv)
   have hden1 : Complex.I + w₁ ≠ 0 := fun h0 => by have := congrArg Complex.im h0; simp [w₁] at this; linarith
   have hden2 : Complex.I + w₂ ≠ 0 := fun h0 => by have := congrArg Complex.im h0; simp [w₂] at this; linarith
   have hcross : (Complex.I - w₁) * (Complex.I + w₂) = (Complex.I - w₂) * (Complex.I + w₁) := by
@@ -3983,7 +3980,7 @@ theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s T : ℝ}
             (by rw [mem_closedBall_zero_iff]; exact (Lib.norm_cis _).le) hζ_ne ha_pos hb_pos hab
           simpa [interior_closedBall _ one_ne_zero] using hlt
         have hmem_dom : r.inv s (pt (a • ζ₁ + b • ζ₂)) ∈ unboundedComp (r.trace s) :=
-          htip_s.1.1.2.2.1 (by simpa [disc] using hzD)
+          htip_s.1.1.1.2.2.1.mapsTo (by simpa [disc] using hzD)
         have hnot_tr : r.inv s (pt (a • ζ₁ + b • ζ₂)) ∉ pt '' r.trace s :=
           (connectedComponentIn_subset _ _ hmem_dom)
         exact hnot_tr (hzv ▸ ⟨r.η s, Or.inr ⟨s, le_rfl, rfl⟩, rfl⟩)
@@ -3992,7 +3989,7 @@ theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s T : ℝ}
     have hsub : pt '' Γ ⊆ closure disc := by
       rintro _ ⟨z, hz, rfl⟩
       exact image_closure_subset_closure_image OnePoint.continuous_coe ⟨z, hΓ_clD hz, rfl⟩
-    exact (hK_c.image_of_continuousOn (htip_s.1.1.1.mono hsub)).isClosed
+    exact (hK_c.image_of_continuousOn (htip_s.1.1.2.mono hsub)).isClosed
   have hopen_miss : IsOpen (pt ⁻¹' (r.inv s '' (pt '' Γ))ᶜ) :=
     hKΓ_cl.isOpen_compl.preimage OnePoint.continuous_coe
   obtain ⟨ρ, hρ, hρ_sub⟩ := Metric.mem_nhds_iff.1 (hopen_miss.mem_nhds hΓ_miss)
@@ -4381,14 +4378,16 @@ theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s T : ℝ}
         have hcomp_open : IsOpen (r.domain τ) :=
           ((isCompact_trace_of_geometricTo hgeo (hτ.2.le.trans hsT.le)).image OnePoint.continuous_coe).isClosed.isOpen_compl.connectedComponentIn
         have hmem_c : p ∈ r.domain τ :=
-          isClosed_connectedComponentIn_inter_compl ⟨hp.1, hnot⟩
+          isClosed_connectedComponentIn_inter_compl
+            ((isCompact_trace_of_geometricTo hgeo (hτ.2.le.trans hsT.le)).image OnePoint.continuous_coe).isClosed.isOpen_compl
+            ⟨hp.1, hnot⟩
         exact hp.2 (hcomp_open.interior_eq ▸ hmem_c)
       obtain ⟨y, hy, hyeq⟩ := hfr_sub hinv_fr
       exact hs_not_tr (OnePoint.coe_injective hyeq ▸ hy)
     have hs_dom : pt (r.η s) ∈ r.domain τ := by
       have hs_eq := hstep_τs.2.1; rw [hu_coe, add_sub_cancel] at hs_eq
       rw [← hs_eq]
-      exact (hgeo.2.2.2 τ (hτ.2.le.trans hsT.le)).2.1.1.1.2.2.1 (by simpa [disc] using htip_u_D)
+      exact (hgeo.2.2.2 τ (hτ.2.le.trans hsT.le)).2.1.1.1.1.2.2.1.mapsTo (by simpa [disc] using htip_u_D)
     have hU_sub_compl : (fun y => pt (y - z₀)) '' U_slit ⊆ (pt '' r.trace τ)ᶜ := by
       rintro _ ⟨y, hy, rfl⟩ ⟨q, hq, hqeq⟩
       exact (connectedComponentIn_subset _ _ hy).2 ⟨q, hq, by rw [← OnePoint.coe_injective hqeq]; ring⟩
@@ -4425,7 +4424,7 @@ theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s T : ℝ}
       intro w hw
       have hj_c : ContinuousAt (r.j τ) (pt (w - z₀)) :=
         ((hgeo.2.2.2 τ (hτ.2.le.trans hsT.le)).2.1.1.1.continuousOn_inverseOn).continuousAt
-          (isOpen_unboundedComp.mem_nhds (hU_sub_dom w hw))
+          ((isOpen_unboundedComp (isCompact_trace_of_geometricTo hgeo (hτ.2.le.trans hsT.le))).mem_nhds (hU_sub_dom w hw))
       have hj_mem := ((hgeo.2.2.2 τ (hτ.2.le.trans hsT.le)).2.1.1.1.inverseOn_bijOn).mapsTo (hU_sub_dom w hw)
       obtain ⟨q, _, hqeq⟩ := hj_mem
       have h1 := hj_c.comp (OnePoint.continuous_coe.continuousAt.comp (continuous_id.sub continuous_const).continuousAt)
@@ -4484,9 +4483,9 @@ theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s T : ℝ}
             rw [isOpen_disc.interior_eq]; rintro ⟨z, hz, hzeq⟩; exact hnotD (OnePoint.coe_injective hzeq ▸ hz)
           have hinv_fr := (hgeo.2.2.2 τ (hτ.2.le.trans hsT.le)).2.1.1.1.mapsTo_frontier hfr
           rw [hstep_t'.2.1] at hinv_fr
-          exact hinv_fr.2 (isOpen_unboundedComp.interior_eq ▸ hdom)
+          exact hinv_fr.2 ((isOpen_unboundedComp (isCompact_trace_of_geometricTo hgeo (hτ.2.le.trans hsT.le))).interior_eq ▸ hdom)
         have hq_eq : q = (r.inward τ).tip t' := OnePoint.coe_injective
-          ((hgeo.2.2.2 τ (hτ.2.le.trans hsT.le)).2.1.1.1.2.1 (by simpa [disc] using hqD)
+          ((hgeo.2.2.2 τ (hτ.2.le.trans hsT.le)).2.1.1.1.1.2.2.1.injOn (by simpa [disc] using hqD)
             (by simpa [disc] using htip_t'_D) hinv_q)
         simp [localCoord, value, hqeq, hq_eq]
       have hv0_near : ‖(r.inward τ).tip t' - cis (r.w τ)‖ < κ_all / 4 := by

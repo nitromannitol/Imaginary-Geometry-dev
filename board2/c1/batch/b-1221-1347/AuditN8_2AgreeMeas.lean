@@ -1,0 +1,29 @@
+import IGBlueprint.Lib.N8_2AgreeMeas
+
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.rt
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.denseRange_rt
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.mem_closure_rt
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.of_closed
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.Cont
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.Agr
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.RatAgree
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.EndAgree
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.isClosed_agr
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.bound_of_rat
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.agreeWithin_iff
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_stageObs
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_eta_at
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_W_at
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_V_at
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_life
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurableSet_cont
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_agr
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_norm_eta
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_ratAgree
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurable_endAgree
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.measurableSet_agree
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.exists_agree_coupling
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.TiltData
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.exists_coupling_of_tiltData
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.farStage_of_tiltData
+#print axioms IGBlueprint.Lib.N8_2AgreeMeas.eta_eq_of_W_eq

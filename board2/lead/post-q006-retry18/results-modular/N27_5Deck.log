@@ -1,0 +1,7 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Deck.lean:44:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Deck.lean:44:26: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Deck.lean:46:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5Deck.lean:46:41: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N29_1.exp_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N29_1.logSecants_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N29_1.expTurn_deck' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -484,3 +484,17 @@ Actual 11:57Z — ActualFiniteTargetCoupling draft instantiates native cofinal G
 Actual 11:58Z — NormalizedPrefixRead drafts Borel inverse of countable sampled normalized capacity clock, avoiding terminal stop values, exact equality to physical invClk at all strictly interior capacity times. Combined with physicalPrefixCapacity and actual hull identity gives stopped Borel observation at prescribed normalized time. 194 drafts hashed; live ticket still unadmitted.
 
 Actual 11:59Z — FrozenPrefixParameters drafts initial physical chart target and deterministic intermediate gap as explicit Borel frozen force reads α₀=w₂(y)−v₂,₁(y) and d=(v₂,₀(y)−v₂,₁(y))/(w₂(y)−v₂,₀(y)); exact native remote original force equation provides φ(0). 195 drafts hashed. Next normalized Borel prefix source/image maps.
+
+Actual 12:00Z — BorelTargetChart drafts jointly measurable frozen physical inverse at any interior point via native random-point inverse map measurability, then Borel forward normalized chart as inverse of injective record-preserving (frozen record, interior point) embedding, with seed explicitly zero. Supplies actual stopped sample reads without random-hull forward-map measurability issues. 196 board drafts. Queue remains live.
+
+Actual 12:01Z — StoppedTraceRecord draft obtains native LP11 stopped trace from the genuinely stopped progressive driver and stop; Borel in actual stopped sigma including endpoint, and exact continuous-map record under every-sample actual generating trace. 197 board hashes refreshed. Next pair record and normalized capacity read at selected tests.
+
+Actual 12:02Z — NormalizedObservation drafts measurable live normalized-capacity tests on stopped trace/frozen chart, exact iff u<physical capacity, and measurable actual tip observation via sampled capacity inverse, with exact agreement under real hull identity. 198 board sources hashed. Next actual source/simple image hull equality and joint least covering test.
+
+Actual 12:03Z — ActualColumnSampleHull draft identifies genuine normalized image hull with positive-time physical trace range, using native simple interior source arc filling and exact actual image hull composition. Supplies sampled capacity equality in previous NormalizedObservation. 199 board sources hashed. Next frozen-parameter record and least actual covering selector.
+
+Actual 12:04Z — PhysicalCoverSelector drafts concrete Borel covering predicate from physical sampled prefix capacity and enclosure containment, proves exact equivalence to actual lifetime-capped exit reaching the prefix, and measurable disjoint least covering index plus union coverage. These tests work on both actual and universal inverse physical trace records, giving disjoint common-path selections. 200 board sources. Remaining joint actual records and prefix-to-global domination.
+
+Actual 12:05Z — NormalizedHorizon draft reads exact stopped capacity as countable supremum of strict earlier sampled capacities and extends inverse/normalized prefix observations to attained endpoint. This handles equality at the first covering enclosure's stop without changing selection. 201 drafts inventoried. No source/queue edits.
+
+Actual 12:06Z — ActualColumnTipIdentity draft compares actual and universal generating traces at all attained normalized capacities including protected stop endpoint, using identical LP11 stopped driver reconstruction. This resolves equality-at-selected-enclosure endpoint issue for domination events. 202 drafts inventoried. Next assemble actual column law through endpoint sample record.

@@ -1,0 +1,26 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5RecruitmentProbability.lean:61:4: error: Type mismatch
+  MeasurableSet.union (MeasurableSet.compl hp) hs
+has type
+  MeasurableSet ({p | 0 < ν {x | (p.1, x) ∈ E i}}ᶜ ∪ {p | ∃ n, (p.1, p.2 n) ∈ E i})
+but is expected to have type
+  MeasurableSet {p | G i p.1 p.2}
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5RecruitmentProbability.lean:80:38: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (a : A), f a ∂?m.39 = 0
+in the target expression
+  ∫⁻ (a : A), f a ∂ν ≠ 0 ↔ ν {a | 0 < f a} ≠ 0
+
+A : Type u_1
+inst✝ : MeasurableSpace A
+ν : Measure A
+f : A → ℝ≥0∞
+hf : Measurable f
+⊢ ∫⁻ (a : A), f a ∂ν ≠ 0 ↔ ν {a | 0 < f a} ≠ 0
+'IGBlueprint.Lib.N27_5RecruitmentProbability.ae_exists_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5RecruitmentProbability.exists_fixed_seed_list' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_5RecruitmentProbability.positive_integrated_iff' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

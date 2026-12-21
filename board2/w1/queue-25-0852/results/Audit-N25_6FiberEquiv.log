@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N25_6.kernel_equiv_of_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.joint_equiv_of_positive_observation_tilt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

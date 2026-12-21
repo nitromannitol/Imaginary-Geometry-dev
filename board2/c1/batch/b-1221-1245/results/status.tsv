@@ -1,0 +1,10 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+AuditN6_3CondAll	PASS
+AuditN6_3CondCore	PASS
+AuditN8_2Cap	PASS
+AuditN8_2FarGap	PASS
+AuditN8_2FarUnique	PASS
+AuditN8_2Heights	PASS
+AuditN8_2Hull	PASS
+AuditN8_2Prem	PASS

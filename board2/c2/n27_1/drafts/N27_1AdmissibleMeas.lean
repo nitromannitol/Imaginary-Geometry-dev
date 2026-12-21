@@ -20,10 +20,12 @@ namespace AdmissibleMeas
 theorem exists_countable_dense_subset (K : Set ℂ) :
     ∃ D ⊆ K, D.Countable ∧ K ⊆ closure D := by
   obtain ⟨s, hsc, hsd⟩ := TopologicalSpace.exists_countable_dense K
-  refine ⟨Subtype.val '' s, fun _ ⟨y, _, hy⟩ => hy ▸ y.2, hsc.image _, fun z hz => ?_⟩
+  refine ⟨Subtype.val '' s, ?_, hsc.image _, fun z hz => ?_⟩
+  · rintro _ ⟨y, _, rfl⟩
+    exact y.2
   have h := mem_closure_image (f := (Subtype.val : K → ℂ)) continuous_subtype_val.continuousAt
     (hsd ⟨z, hz⟩)
-  simpa using h
+  exact h
 
 /-- A margin from the complement on a dense subset gives `MapsTo` on the whole compact set. -/
 theorem mapsTo_of_dense {K D V : Set ℂ} (hK : IsClosed K) (hDK : K ⊆ closure D) (hDs : D ⊆ K)
@@ -53,7 +55,7 @@ theorem exists_margin {K V : Set ℂ} (hK : IsCompact K) (hV : IsOpen V) (hVc : 
     rw [← hV.isClosed_compl.notMem_iff_infDist_pos hVc]
     exact fun h => h (hm hz₀)
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt hpos
-  exact ⟨n, fun z hz => hn.le.trans (hmin hz)⟩
+  exact ⟨n, fun z hz => hn.le.trans (isMinOn_iff.1 hmin z hz)⟩
 
 /-- **`MapsTo` into an open set is a measurable condition on the parameter.** -/
 theorem measurableSet_mapsTo {Ω : Type*} [MeasurableSpace Ω] {F : Ω → ℂ → ℂ} {K V : Set ℂ}
@@ -67,7 +69,7 @@ theorem measurableSet_mapsTo {Ω : Type*} [MeasurableSpace Ω] {F : Ω → ℂ �
       by_contra h
       have : F ω z ∈ Vᶜ := h
       rw [hVe] at this
-      exact this
+      exact (notMem_empty _) this
     rw [this]
     exact MeasurableSet.univ
   obtain ⟨D, hDs, hDc, hDK⟩ := exists_countable_dense_subset K

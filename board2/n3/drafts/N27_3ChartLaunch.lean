@@ -1,4 +1,5 @@
-import IGBlueprint.Lib.N27_3BankHeights
+import IGBlueprint.Lib.N27_3FiberLaw
+import IGBlueprint.Lib.N27_3Persistence
 import IGBlueprint.Lib.N27_3BallChart
 import IGBlueprint.Lib.N4_6CommonRotation
 import IGBlueprint.Lib.N4_6AdjustedAccess

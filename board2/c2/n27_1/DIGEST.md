@@ -1,9 +1,13 @@
-# 27.1 digest for lead (igc-c2, board only) — 2026-12-21T09:13Z, updated 2026-12-21T10:12Z
+# 27.1 digest for lead (igc-c2, board only). Started 2026-12-21T09:13Z; header refreshed 2026-12-21T13:49Z
 
-All drafts are under drafts/; none has been compiled yet. One check route needs no tree edit: probes/mkcombined.py
-builds probes/C_N27_1.lean (all 23 drafts concatenated in dependency order, 40 built external imports, none with
-S27Arrival in its closure, 130 `#print axioms` lines). I will run it as an extra probe in my next combined ticket
-after b64 returns.
+**Compile state (supersedes the original header).** All 54 drafts under drafts/ compile together as the combined probe
+probes/C_N27_1.lean (mkcombined.py; 96 built external imports, none with S27Arrival in its closure).
+- Last clean ticket: **b70**, lean log /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-134445-679759-lean.log, C sha256 a99d2cc6.
+  - 0 errors.
+  - 447 of 447 `#print axioms` lines present: 445 are [propext, Classical.choice, Quot.sound]; 2 (chain_zero, chain_succ) use no axioms; 0 sorryAx.
+  - The frozen-side statement harness H_N27_1 (d1399719) is rc 0.
+- These are compiler-checked board drafts, not tree source. The root patch (ROOT-PATCH.md) waits on the open interfaces
+  listed at the end of this file. The root keeps no premise beyond the five originals.
 
 ## Root shape
 `n27_1_of (h22 … h26) k hk : Goal k` (ROOT-PATCH.md). The body patch replaces only `sorry`. The root has no premise
@@ -170,4 +174,53 @@ New drafts (45 total; 337 probe lines; 84 built S27-free imports):
 - **N27_1CapEnergy**: Part B cap input (a), energy half: energy_add_le and tendsto_energy_combined. Part B (a) now reduces to the geometric O(y_m) bound on the cap correction.
 Design closures (DESIGN, 11:46Z): U's lift is ray data (N22_1RayMeas, N21_3VisibleDecode.driverAtRecord_eq), so no prefix-curve read of U is needed.
 Edge case location 0 (X(s) ∈ {0, 2π}), drafted at 11:57Z: ae_decode_ray_lifted_right0/left0 add two fixed decoders per nest (words ⟨[], [(0,ρ)]⟩ and ⟨[(0,ρ)], []⟩) via idLaunch_matches. The ray decoder covers every lifted opening.
+No MATH QUESTION.
+
+## Part A ray-step status table (updated 2026-12-21T12:45Z; rows above CapStep in b65, new rows after it)
+| piece | status | where |
+|---|---|---|
+| ray read explicit and measurable (chart term, lifts, window term) | drafted | ChartTermMeas, OpeningLift, RayRead, ChartIdent |
+| ray read = pure read of the total field | drafted (off critical path) | TotalField, RayTotal |
+| fixed decoders per nest, every lifted opening (bare, right0, left0) plus selector | drafted | CommonDecoder, OpeningWord.ae_decode_ray_select, exists_edge_graphs |
+| admissibility (MapsTo) measurable | drafted | AdmissibleMeas |
+| chart from the decoded prefix (hull read) | drafted | HullRead |
+| step decoder measurable (joinC ∘ rawImage ∘ D ∘ pullAdd) | drafted | CapStep |
+| step decoder with force angle in the state | drafted | CapStep.capStepDecoderX |
+| map-back measurable and correct on valid prefixes ((G2-meas)) | drafted (closed) | MapBackCode.exists_mapBack_code (Lib N4_6ChartCode), MapBack |
+| decoded segment = ray portion between stop and exit | drafted | MapBack.mapped_toEdge_portion |
+| chain state invariant (trace, start, finish) and actual chain chainState | drafted | PrefixState, CapStepState |
+| h1s deterministic half: chainState (n+1) = capStep (field, chainState n) given hD | drafted | CapStepState.chainState_succ |
+| h1s probabilistic half: hD a.s. at each cap | reduced to RayStep.ray_cap_step_maximal via CapRead.capRead_eq_fromExit (cap read = fromExit read on valid prefixes) | CapRead, CapStepState |
+| corridor transfer, general state | drafted | Route.positive_of_corridor_coupled_state |
+| (G2-class) force-angle transport, or X ∈ (0, 2π) at cap stops | **open (construction/geometry)** | DESIGN 12:2xZ |
+| (P4) stops valid + recursion | Lib (closedHit_valid); recursion drafted (CurveSplit.through_join) | CurveSplit |
+| (G2) chordal alignment with 4.6 receiving (Word.one s 0 v, turn index) | **open (construction)** | DESIGN 10:42Z |
+| I-e (e2 fresh, e4 terminal index) | partially drafted; e4 core **open** | Range, WallGap |
+| I-f (chordal positivity) | source = frozen n5_4 (audit probe P_n5_4 queued in b65) | DESIGN 09:11Z |
+| map-back per-cap side conditions hne (tip off the pole image up to the exit), hK (compact box), hL (positive edge length) | **closed, compiled b69/b70** | CapTrap (trap, before_exit), CapExit (exists_tip_lt: Schwarz on g_t; exit_mem; edge_clock_pos), CapChain |
+| h1s chain identity at a cap stop with side conditions discharged | **compiled b70** | CapChain.chainState_succ_of_stop |
+
+## Open interfaces after b70 (2026-12-21T13:49Z), precise forms
+1. **(G2-class) stop data from the decoded state.** The ray cap step at stop τ_n needs the opening o with
+   o.a = e.lifted ρ τ_n = CircleWord.reciprocal (−U τ_n) (−V τ_n) ρ. Concretely:
+   - o.f depends only on cis(−U τ_n), the circle preimage of the tip under e.inv τ_n (PlaneRay.atTip);
+   - the decoder depends on X τ_n ∈ [0, 2π] only through its class (bare / right0 / left0, OpeningWord) and through the
+     cap-cover choice, whose outer flat must avoid the word location o.inv(cis(−V)).
+   Both must be Borel functions of the decoded state on both sides. Frozen PlaneRay imposes no equation on X
+   ("No equation is imposed here on the separator X"), so any transport of X is an a.s. statement under the law
+   (coherence; Lib N21_3InteriorDerivative.hasDerivAt_force_of_interior). In Lean, CapStep.capStepDecoderX carries the
+   transport Ξ as an explicit measurable input.
+   **Update 14:20Z, mostly closed on the board:**
+   - TipRead, PrefixPath and TipReader (b71/b72 clean) read the tip data from the prefix curve: time, cis lifted w, and the real lifted w for s ≥ 0.
+   - ForceUniqueAE and ForceReader (b73/b74) give a Borel Ξ with X(S₂) = Ξ((prefix S₁, prefix S₂), X(S₁)) a.s. on the integral-form good set. Boundary touches are included.
+   - Residue (law level): the a.s. integral form V(s+t) − V(s) = cotInt X on the chain's stop windows. Supply is Lib 22.1-lane N22_1.absolute_force (ρ ≠ 0, AbsoluteExitLaw, centre = volume, radial test data). ρ = 0 is passive marks, handled separately.
+2. **(G2) chordal alignment** for h2s: Word.one s 0 v and the turn index, with the chordal stops chosen so that the
+   force-point locations avoid the outer flat (P3).
+3. **hD at the chain state:** RayStep.ray_cap_step_maximal at o = o(stopData), transported to the state read by
+   CapRead.capRead_eq_fromExit. It is deterministic once item 1 provides o as a function of the state.
+4. **I-c residue:** (i) collar values, (ii) slit-window placement, (iii) matched.
+5. **I-e:** e2 (fresh) and the e4 terminal-index limit. e4 waits on the lead's reserved 27.5 (N27_5AccessSecantLimit);
+   I am not duplicating it.
+6. **Part B (a)/(b):** the cap kernel as model plus a small-energy shift (H24 localKernel plus the GFF domain Markov
+   property), and unit-scale model positivity.
 No MATH QUESTION.

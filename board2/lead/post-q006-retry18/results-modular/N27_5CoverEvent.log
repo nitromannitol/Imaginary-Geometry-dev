@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CoverEvent.lean:28:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CoverEvent.lean:31:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N27_5CoverEvent.measurable_leave'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CoverEvent.lean:34:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N27_5CoverEvent.measurable_leave'
+'IGBlueprint.Lib.N27_5CoverEvent.measurableSet_covers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N27_5CoverEvent.measurableSet_covers]
+'IGBlueprint.Lib.N27_5CoverEvent.covers_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]

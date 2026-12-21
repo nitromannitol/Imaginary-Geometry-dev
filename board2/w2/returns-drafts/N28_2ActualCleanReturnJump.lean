@@ -8,22 +8,21 @@ open Set Filter Topology Complex
 
 namespace IGBlueprint.Lib.N28_2
 open N29_1
+open InteractingSLE.WangWu (jordanIn)
 
 /-- At a clean actual maximal-ray closure, charged early access
 and a common marked logarithmic sheet determine the actual
 incoming side and the full real signed return height. The
 flattening and all local-arc/absolute-secants data are constructed
 from the actual ray. -/
-theorem actual_clean_return_jump {V : Window} {γ : Ray} {p : Seed} {θ r₀ u s : ℝ}
+theorem actual_return_jump_of_approach {V : Window} {γ : Ray} {p : Seed} {θ r₀ u s : ℝ}
     (hE : Exhausts (around V 0) (exhauster (around V 0)))
     (hC : Ray.consistent (exhauster (around V 0)) γ)
     (hG : ∀ n,(γ n).geometricTo (Ray.endTime (around V 0) γ n))
     (hL : ∀ n,(γ n).simpleLiftTo (Ray.endTime (around V 0) γ n))
     {N : ℕ} (hs : s≤Ray.endTime (around V 0) γ N)
     (hru : r₀<u) (hc : (γ N).closes u s)
-    (hD : Disjoint ((γ N).η '' Icc u s) ((γ N).trace r₀))
-    (hI : InjOn (γ N).η (Icc r₀ u))
-    (hLoop : Disjoint ((γ N).η '' Ioo u s) ((γ N).trace u))
+    (hBefore : ∀ v∈Ico r₀ u,(γ N).η v∈jordanIn ((γ N).η '' Icc u s))
     (hEarly : let a := γ N
       let e := if a.X s=0 then Side.left else Side.right
       ∀ ε>0,∃ v∈Ioo u (min s (u+ε)),∃ x∈Ioo 0 ε,
@@ -59,8 +58,33 @@ theorem actual_clean_return_jump {V : Window} {γ : Ray} {p : Seed} {θ r₀ u s
     hEllc (fun v hv=>hExp v hv.2)
   have hArc := localArc_of_live_exit i hE hC hG hL (show Ray.live U γ u from ⟨N,hc.1.le.trans hs⟩)
   obtain ⟨F,hF⟩ := exists_flattening_of_localArc hArc
-  have hIn := actual_closure_side (hG N) hs hru hc hD hI hLoop e hXc hXm hXu hXs hLog
+  have hIn := actual_closure_side_of_approach (hG N) hs hru hc hBefore e hXc hXm hXu hXs hLog
     (fun v hv=>hExp v hv.2) hArc (hPos i) (fun v hv=>hPos m v hv.2) hF
   exact actual_ray_closure_signed hE hC hG hL hs hc hEarly hMark hF hIn
+
+
+/-- The initial clean closure is a special case of the interior approach theorem. -/
+theorem actual_clean_return_jump {V : Window} {γ : Ray} {p : Seed} {θ r₀ u s : ℝ}
+    (hE : Exhausts (around V 0) (exhauster (around V 0)))
+    (hC : Ray.consistent (exhauster (around V 0)) γ)
+    (hG : ∀ n,(γ n).geometricTo (Ray.endTime (around V 0) γ n))
+    (hL : ∀ n,(γ n).simpleLiftTo (Ray.endTime (around V 0) γ n))
+    {N : ℕ} (hs : s≤Ray.endTime (around V 0) γ N)
+    (hru : r₀<u) (hc : (γ N).closes u s)
+    (hD : Disjoint ((γ N).η '' Icc u s) ((γ N).trace r₀))
+    (hI : InjOn (γ N).η (Icc r₀ u))
+    (hLoop : Disjoint ((γ N).η '' Ioo u s) ((γ N).trace u))
+    (hEarly : let a := γ N
+      let e := if a.X s=0 then Side.left else Side.right
+      ∀ ε>0,∃ v∈Ioo u (min s (u+ε)),∃ x∈Ioo 0 ε,
+        pt (a.η v)=a.inv s (pt (cis (a.w s+e.sign*x))))
+    {i m : ℤ}
+    (hMark : (Passage.logLine (around V 0) γ p θ i).pos u=
+      (Passage.logLine (around V 0) γ p θ m).pos s) :
+    let e := if (γ N).X s=0 then Side.left else Side.right
+    (Passage.fromRay V 0 γ p θ i).signed (Passage.fromRay V 0 γ p θ m)
+      p.q u s e.opp (e.opp.sign*p.r) := by
+  exact actual_return_jump_of_approach hE hC hG hL hs hru hc
+    (fun v hv=>clean_approach_inside (hG N) hs hru hc hD hI hLoop v hv.2) hEarly hMark
 
 end IGBlueprint.Lib.N28_2

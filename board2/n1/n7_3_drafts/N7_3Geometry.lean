@@ -2081,24 +2081,27 @@ theorem cursorGeom_connect {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} {h0
           · have hrx : r + x ∈ s.ray := by show 0 < s.sign * (r + x); rw [mul_add]; exact add_pos hrr hx_ray
             exact Set.disjoint_left.1 hs_disj ⟨realPt (r + x), ⟨r + x, hrx, rfl⟩,
               by simpa [translate, realPt, ← Complex.ofReal_add] using hzr⟩ hz1
-          · obtain ⟨t, ht, htz⟩ := hz2
-            -- `t * x` has `s.sign * (t * x) ≤ s.sign * x < s.sign * (r + x)`!
+          · rw [hd_raw, N4_1.trace_ofRaw] at hz2
+            obtain ⟨u, htz⟩ := hz2
+            -- `u * x` has `s.sign * (u * x) ≤ s.sign * x < s.sign * (r + x)`!
             have hrx : r + x ∈ s.ray := by show 0 < s.sign * (r + x); rw [mul_add]; exact add_pos hrr hx_ray
-            rcases eq_or_lt_of_le ht.1 with rfl | ht0
-            · exact Set.disjoint_left.1 hs_disj ⟨realPt (r + x), ⟨r + x, hrx, rfl⟩,
+            rcases eq_or_lt_of_le u.2.1 with hu0 | hu0
+            · subst (show u = 0 from Subtype.ext hu0.symm)
+              have h0 : pLine 0 = c.past.finish := by
+                rw [hfin_c]; simp [pLine, N17_2Chart.comp, N42_1RecordOperations.rawLine, realPt]
+              exact Set.disjoint_left.1 hs_disj ⟨realPt (r + x), ⟨r + x, hrx, rfl⟩,
                 by simpa [translate, realPt, ← Complex.ofReal_add] using hzr⟩
-                (htz ▸ hd_start ▸ hfin_c ▸ ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩)
-            · have htx : t * x ∈ s.ray := by show 0 < s.sign * (t * x); rw [mul_left_comm]; exact mul_pos ht0 hx_ray
-              have hne_re : s.sign * (value (c.chart (realPt (t * x)))).re ≠
+                (htz ▸ h0 ▸ ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩)
+            · have hne_re : s.sign * (value (c.chart (realPt ((u : ℝ) * x)))).re ≠
                   s.sign * (value (c.chart (realPt (r + x)))).re := by
                 have hr_pos : 0 < s.sign * r := hrr
-                have h1' : t * x = s.sign * (t * |x|) := by rw [← hx_sign]; ring
+                have h1' : (u : ℝ) * x = s.sign * ((u : ℝ) * |x|) := by rw [← hx_sign]; ring
                 have h2' : r + x = s.sign * (s.sign * r + |x|) := by
                   rw [mul_add, ← mul_assoc, Side.sign_sq, one_mul, hx_sign]
                 rw [h1', h2']
-                exact (hs_mono (mul_pos ht0 hx_abs_pos) (add_pos hr_pos hx_abs_pos) (by nlinarith [ht.2])).ne
-              have heq_pt : c.chart (realPt (t * x)) = c.chart (realPt (r + x)) := by
-                have h1 : d.run t = c.chart (realPt (t * x)) := by simp [d, linePiece]
+                exact (hs_mono (mul_pos hu0 hx_abs_pos) (add_pos hr_pos hx_abs_pos) (by nlinarith [u.2.2])).ne
+              have heq_pt : c.chart (realPt ((u : ℝ) * x)) = c.chart (realPt (r + x)) := by
+                have h1 : pLine u = c.chart (realPt ((u : ℝ) * x)) := rfl
                 have h2 : (c.chart ∘ translate x) (realPt r) = c.chart (realPt (r + x)) := by
                   simp [translate, realPt, ← Complex.ofReal_add]
                 exact h1.symm.trans (htz.trans (hzr.symm.trans h2))
@@ -2953,114 +2956,16 @@ theorem cursorGeom_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} 
   set a := sampleStage (k, c.w, c.h)
   obtain ⟨hgen, hW, hW0, hasimp, hadisj, hlife_top, hlife_fin⟩ := hreg
   let d := a.path.map c.chart
-  -- `a.path` contains NO nondegenerate real interval (`not_real_interval_of_generated`)!
-  have hd_no_real : ∀ t ∈ Ioo (0 : ℝ) 1, ¬ ∀ᶠ r in 𝓝 t, d.run r ∈ s.physicalRay := fun t ht hev => by
-    obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (hev.and (isOpen_Ioo.mem_nhds ht))
-    let r₁ := t - δ / 2
-    let r₂ := t + δ / 2
-    have hr1 : r₁ ∈ Ioo (0 : ℝ) 1 := (hball (show dist r₁ t < δ by rw [Real.dist_eq]; simp [r₁]; linarith)).2
-    have hr2 : r₂ ∈ Ioo (0 : ℝ) 1 := (hball (show dist r₂ t < δ by rw [Real.dist_eq]; simp [r₂]; linarith)).2
-    have hnot_half : ∀ r ∈ Icc r₁ r₂, a.path.run r ∉ half := fun r hr hhalf => by
-      have hmem := (hball (show dist r t < δ by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr.1, hr.2])).1
-      obtain ⟨z, hz, hzr⟩ := hhalf
-      have hmem_dom : localCoord c.chart z ∈ QH := (hdom ▸ mem_image_of_mem _ hz).1
-      have hpt : c.chart (pt z) = pt (localCoord c.chart z) :=
-        (N17_2Chart.pt_value (hgeom.finite_on_cl hnd z (le_of_lt hz))).symm
-      have hval : c.chart (a.path.run r) = pt (localCoord c.chart z) := hzr ▸ hpt
-      rw [show d.run r = c.chart (a.path.run r) from rfl, hval] at hmem
-      obtain ⟨x, _, hx⟩ := hmem
-      have : localCoord c.chart z = (x : ℂ) := OnePoint.coe_injective hx.symm
-      rw [this] at hmem_dom; simp [QuantumZipper.H] at hmem_dom
-    -- Pull `[r₁, r₂]` back to `[t₁, t₂] ⊂ (0, a.life)` via `N4_3Rep.Phi` on `PathMeasurable.raw a`!
-    have hgood := PathMeasurable.good_of_generated hgen
-    have hpath_raw : a.path = Curve.ofRaw (PathMeasurable.raw a) := PathMeasurable.path_eq_raw hgood
-    have hLpos : 0 < Curve.clock (PathMeasurable.raw a) 1 := by
-      refine N5_2.clock_pos_of_ne (PathMeasurable.raw a) (a := 0) (b := 1) fun h01 => zero_ne_one ?_
-      refine hasimp unitInterval.zero_mem unitInterval.one_mem ?_
-      have hst : a.path.start = PathMeasurable.raw a 0 := hpath_raw ▸ N4_3Rep.start_ofRaw _
-      have hfn : a.path.finish = PathMeasurable.raw a 1 := hpath_raw ▸ N4_3Rep.finish_ofRaw _
-      exact hst.trans (h01.trans hfn.symm)
-    obtain ⟨v₁, hv₁⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw a) hLpos ⟨r₁, hr1.1.le, hr1.2.le⟩
-    obtain ⟨v₂, hv₂⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw a) hLpos ⟨r₂, hr2.1.le, hr2.2.le⟩
-    have hv12 : v₁ < v₂ := by
-      by_contra hle; push_neg at hle
-      have hmono := N4_3Rep.Phi_mono (PathMeasurable.raw a) hle
-      rw [hv₁, hv₂] at hmono
-      exact (not_le.2 (show r₁ < r₂ by linarith)) hmono
-    have hv2_lt1 : (v₂ : ℝ) < 1 := lt_of_le_of_ne v₂.2.2 fun h1 => by
-      have hv2eq : v₂ = 1 := Subtype.ext h1
-      rw [hv2eq, N4_3Rep.Phi_one _ hLpos] at hv₂
-      exact hr2.2.ne (congrArg Subtype.val hv₂).symm
-    have hv1_pos : 0 < (v₁ : ℝ) := lt_of_le_of_ne v₁.2.1 fun h0 => by
-      have hv1eq : v₁ = 0 := Subtype.ext h0.symm
-      rw [hv1eq, N4_3Rep.Phi_zero _ hLpos] at hv₁
-      exact hr1.1.ne' (congrArg Subtype.val hv₁).symm
-    let t₁ : ℝ≥0 := ((v₁ : ℝ) / (1 - (v₁ : ℝ))).toNNReal
-    let t₂ : ℝ≥0 := ((v₂ : ℝ) / (1 - (v₂ : ℝ))).toNNReal
-    have ht12 : t₁ < t₂ := by
-      rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ (div_nonneg v₁.2.1 (sub_pos.2 (hv12.trans_lt hv2_lt1)).le),
-          Real.coe_toNNReal _ (div_nonneg v₂.2.1 (sub_pos.2 hv2_lt1).le),
-          div_lt_div_iff₀ (sub_pos.2 (hv12.trans_lt hv2_lt1)) (sub_pos.2 hv2_lt1)]
-      nlinarith [show (v₁ : ℝ) < v₂ from hv12]
-    have ht2l : (t₂ : ℝ≥0∞) < a.life := by
-      by_contra hge
-      have hconst_tail : ∀ v : unitInterval, v₂ ≤ v → PathMeasurable.raw a v = a.endPoint := fun v hv => by
-        rw [PathMeasurable.raw_apply, if_pos hgood]
-        by_cases hv1' : (v : ℝ) = 1
-        · exact (Subtype.ext hv1' : v = 1) ▸ N6_2.fromTime_one a
-        · have hvlt : (v : ℝ) < 1 := lt_of_le_of_ne v.2.2 hv1'
-          unfold Stage.fromTime; split_ifs with hlt
-          · exfalso
-            have hmono : (v₂ : ℝ) / (1 - (v₂ : ℝ)) ≤ (v : ℝ) / (1 - (v : ℝ)) := by
-              rw [div_le_div_iff₀ (sub_pos.2 hv2_lt1) (sub_pos.2 hvlt)]; nlinarith [show (v₂ : ℝ) ≤ v from hv]
-            exact hge ((ENNReal.coe_le_coe.2 (Real.toNNReal_le_toNNReal hmono)).trans_lt hlt)
-          · rfl
-      have hck := N1_1.clock_eq_of_const (PathMeasurable.raw a) (show v₂ ≤ 1 from v₂.2.2)
-        (fun v hv _ => (hconst_tail v hv).trans (hconst_tail v₂ le_rfl).symm)
-      have hPhi1 : N4_3Rep.Phi (PathMeasurable.raw a) v₂ = 1 := Subtype.ext (by
-        rw [N4_3Rep.Phi_coe _ hLpos, hck, div_self hLpos.ne']; rfl)
-      rw [hPhi1] at hv₂; exact hr2.2.ne (congrArg Subtype.val hv₂).symm
-    have hreal : ∀ u ∈ Icc t₁ t₂, (a.η u).im = 0 := fun u hu => by
-      let vu : unitInterval := ⟨(u : ℝ) / (1 + (u : ℝ)), div_nonneg u.coe_nonneg (by positivity),
-        (div_le_one (by positivity)).2 (by linarith)⟩
-      have hvu_eq : ((vu : ℝ) / (1 - (vu : ℝ))).toNNReal = u := by
-        have h1 : 1 - (vu : ℝ) = 1 / (1 + (u : ℝ)) := by
-          dsimp only [vu]; field_simp [show (1 : ℝ) + u ≠ 0 by positivity]; ring
-        have h2 : (vu : ℝ) / (1 - (vu : ℝ)) = (u : ℝ) := by
-          rw [h1]; dsimp only [vu]; field_simp [show (1 : ℝ) + u ≠ 0 by positivity]
-        rw [h2, Real.toNNReal_coe]
-      have hvu1 : v₁ ≤ vu := by
-        show (v₁ : ℝ) ≤ (u : ℝ) / (1 + (u : ℝ))
-        rw [le_div_iff₀ (by positivity)]
-        have : (v₁ : ℝ) / (1 - (v₁ : ℝ)) ≤ (u : ℝ) := by
-          rw [← Real.coe_toNNReal _ (div_nonneg v₁.2.1 (sub_pos.2 (hv12.trans_lt hv2_lt1)).le)]
-          exact NNReal.coe_le_coe.2 hu.1
-        rw [div_le_iff₀ (sub_pos.2 (hv12.trans_lt hv2_lt1))] at this; nlinarith
-      have hvu2 : vu ≤ v₂ := by
-        show (u : ℝ) / (1 + (u : ℝ)) ≤ (v₂ : ℝ)
-        rw [div_le_iff₀ (by positivity)]
-        have : (u : ℝ) ≤ (v₂ : ℝ) / (1 - (v₂ : ℝ)) := by
-          rw [← Real.coe_toNNReal _ (div_nonneg v₂.2.1 (sub_pos.2 hv2_lt1).le)]
-          exact NNReal.coe_le_coe.2 hu.2
-        rw [le_div_iff₀ (sub_pos.2 hv2_lt1)] at this; nlinarith
-      have hPhi_mem : (N4_3Rep.Phi (PathMeasurable.raw a) vu : ℝ) ∈ Icc r₁ r₂ :=
-        ⟨by rw [← congrArg Subtype.val hv₁]; exact N4_3Rep.Phi_mono _ hvu1,
-         by rw [← congrArg Subtype.val hv₂]; exact N4_3Rep.Phi_mono _ hvu2⟩
-      have hrun_eq : a.path.run (N4_3Rep.Phi (PathMeasurable.raw a) vu) = pt (a.η u) := by
-        rw [hpath_raw, N61_1.run_of_mem (N4_3Rep.Phi (PathMeasurable.raw a) vu).2,
-            N5_2.run_Phi (PathMeasurable.raw a).continuous.continuousOn hLpos vu,
-            PathMeasurable.raw_apply, if_pos hgood]
-        unfold Stage.fromTime
-        rw [hvu_eq, if_pos ((ENNReal.coe_le_coe.2 hu.2).trans_lt ht2l)]
-      have hnh := hnot_half _ hPhi_mem
-      rw [hrun_eq] at hnh
-      exact le_antisymm (not_lt.1 fun hpos => hnh ⟨a.η u, hpos, rfl⟩)
-        (hgen.2.1 u ((ENNReal.coe_le_coe.2 hu.2).trans_lt ht2l).le)
-    obtain ⟨u, hu, hu_pos⟩ := not_real_interval_of_generated hgen hW hW0 ht12 ht2l
-    linarith [hreal u ⟨hu.1.le, hu.2.le⟩]
-  have hd_start : d.start = c.chart (pt 0) := by simp [d, Curve.start, N4_3Start.path_start hgen]
   have ha_cl : a.path.trace ⊆ closure half := path_in_closure_half hgen
-  have hd_in_cl : d.trace ⊆ closure half := fun _ ⟨r, hr, rfl⟩ => hmaps (ha_cl ⟨r, hr, rfl⟩)
+  let pAct : RawCurve := ⟨fun r : unitInterval => c.chart (a.path.run r),
+    hcont.comp_continuous ((N17_2Window.continuous_run a.path).comp continuous_subtype_val)
+      fun r => ha_cl ⟨r, r.2, rfl⟩⟩
+  have hd_raw : d = Curve.ofRaw pAct := by
+    dsimp only [d]; unfold Curve.map; exact N1_2.ofFun_eq_ofRaw (fun _ => rfl)
+  have hd_start : d.start = c.chart (pt 0) := by
+    rw [hd_raw, N4_3Rep.start_ofRaw]; simp [pAct, N4_3Start.path_start hgen]
+  have hd_in_cl : d.trace ⊆ closure half := by
+    rw [hd_raw, N4_1.trace_ofRaw]; rintro _ ⟨r, rfl⟩; exact hmaps (ha_cl ⟨r, r.2, rfl⟩)
   -- Classify points of `a.path.trace`: interior `half`, `pt 0` (at `r = 0`), `s.physicalRay`, or `pole` (at `r = 1` when `a.life = ⊤`)!
   have ha_cases : ∀ r ∈ Icc (0 : ℝ) 1,
       a.path.run r = pt 0 ∨ a.path.run r = pole ∨ a.path.run r ∈ half ∨ a.path.run r ∈ s.physicalRay := fun r hr => by
@@ -3092,8 +2997,9 @@ theorem cursorGeom_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} 
         · exact Or.inr (Or.inr (Or.inr ⟨_, hpos, hre.symm⟩))
       · exact Or.inr (Or.inr (Or.inl ⟨_, himpos, hv.symm⟩))
   -- `c.chart` is injective on `a.path.trace`, so `d = a.path.map c.chart` is `Simple`!
-  have hd_simp : d.Simple := fun r₁ r₂ h1 h2 heq => by
-    apply hasimp h1 h2
+  have hpAct_inj : Function.Injective pAct := fun r₁ r₂ heq => by
+    apply Subtype.ext
+    apply hasimp r₁.2 r₂.2
     have hpt_H : ∀ z ∈ QH, c.chart (pt z) = pt (localCoord c.chart z) ∧ localCoord c.chart z ∈ QH := fun z hz =>
       ⟨(N17_2Chart.pt_value (hgeom.finite_on_cl hnd z (le_of_lt hz))).symm, (hdom ▸ mem_image_of_mem _ hz).1⟩
     have hc_not_H : ∀ z ∈ QH, c.chart (pt z) ∉ s.physicalRay ∧ c.chart (pt z) ≠ pole := fun z hz => by
@@ -3108,80 +3014,177 @@ theorem cursorGeom_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} 
       obtain ⟨hpt, hmem⟩ := hpt_H z hz
       have hmem_tr : pt (localCoord c.chart z) ∈ c.past.trace := hpt ▸ he ▸ hfin_c ▸ ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩
       exact (hdom ▸ mem_image_of_mem _ hz).2 (N7_3Base.mem_fillH_of_mem ⟨hmem, hmem_tr⟩)
-    rcases ha_cases r₁ h1 with h10 | h1p | ⟨z₁, hz₁, h1H⟩ | ⟨x₁, hx₁, h1R⟩ <;>
-    rcases ha_cases r₂ h2 with h20 | h2p | ⟨z₂, hz₂, h2H⟩ | ⟨x₂, hx₂, h2R⟩
+    dsimp only [pAct, ContinuousMap.coe_mk] at heq
+    rcases ha_cases r₁ r₁.2 with h10 | h1p | ⟨z₁, hz₁, h1H⟩ | ⟨x₁, hx₁, h1R⟩ <;>
+    rcases ha_cases r₂ r₂.2 with h20 | h2p | ⟨z₂, hz₂, h2H⟩ | ⟨x₂, hx₂, h2R⟩
     · exact h10.trans h20.symm
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h10, h2p, hpole] at heq; exact hgeom.finite_on_cl hnd 0 (by simp) heq
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h10, h2H] at heq; exact hc_H_ne_0 z₂ hz₂ heq.symm
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h10, h2R] at heq; exact hc_ray_ne_0 x₂ hx₂ heq.symm
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1p, h20, hpole] at heq; exact hgeom.finite_on_cl hnd 0 (by simp) heq.symm
+    · exfalso; rw [h10, h2p, hpole] at heq; exact hgeom.finite_on_cl hnd 0 (by simp) heq
+    · exfalso; rw [h10, h2H] at heq; exact hc_H_ne_0 z₂ hz₂ heq.symm
+    · exfalso; rw [h10, h2R] at heq; exact hc_ray_ne_0 x₂ hx₂ heq.symm
+    · exfalso; rw [h1p, h20, hpole] at heq; exact hgeom.finite_on_cl hnd 0 (by simp) heq.symm
     · exact h1p.trans h2p.symm
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1p, h2H, hpole] at heq; exact (hc_not_H z₂ hz₂).2 heq.symm
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1p, h2R, hpole] at heq; exact hgeom.finite_on_cl hnd (x₂ : ℂ) (by simp) heq.symm
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1H, h20] at heq; exact hc_H_ne_0 z₁ hz₁ heq
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1H, h2p, hpole] at heq; exact (hc_not_H z₁ hz₁).2 heq
+    · exfalso; rw [h1p, h2H, hpole] at heq; exact (hc_not_H z₂ hz₂).2 heq.symm
+    · exfalso; rw [h1p, h2R, hpole] at heq; exact hgeom.finite_on_cl hnd (x₂ : ℂ) (by simp) heq.symm
+    · exfalso; rw [h1H, h20] at heq; exact hc_H_ne_0 z₁ hz₁ heq
+    · exfalso; rw [h1H, h2p, hpole] at heq; exact (hc_not_H z₁ hz₁).2 heq
     · rw [h1H, h2H]; congr 1
-      have h1' := (hpt_H z₁ hz₁).1; have h2' := (hpt_H z₂ hz₂).1
-      rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1H, h2H, h1', h2'] at heq
+      rw [h1H, h2H, (hpt_H z₁ hz₁).1, (hpt_H z₂ hz₂).1] at heq
       exact hinj hz₁ hz₂ (OnePoint.coe_injective heq)
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1H, h2R] at heq; exact (hc_not_H z₁ hz₁).1 (heq ▸ hs_ray x₂ hx₂)
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1R, h20] at heq; exact hc_ray_ne_0 x₁ hx₁ heq
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1R, h2p, hpole] at heq; exact hgeom.finite_on_cl hnd (x₁ : ℂ) (by simp) heq
-    · exfalso; rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1R, h2H] at heq; exact (hc_not_H z₂ hz₂).1 (heq.symm ▸ hs_ray x₁ hx₁)
+    · exfalso; rw [h1H, h2R] at heq; exact (hc_not_H z₁ hz₁).1 (heq ▸ hs_ray x₂ hx₂)
+    · exfalso; rw [h1R, h20] at heq; exact hc_ray_ne_0 x₁ hx₁ heq
+    · exfalso; rw [h1R, h2p, hpole] at heq; exact hgeom.finite_on_cl hnd (x₁ : ℂ) (by simp) heq
+    · exfalso; rw [h1R, h2H] at heq; exact (hc_not_H z₂ hz₂).1 (heq.symm ▸ hs_ray x₁ hx₁)
     · rw [h1R, h2R]; congr 1
       have h1' : x₁ = s.sign * (s.sign * x₁) := by rw [← mul_assoc, Side.sign_sq, one_mul]
       have h2' : x₂ = s.sign * (s.sign * x₂) := by rw [← mul_assoc, Side.sign_sq, one_mul]
       by_contra hne
       have hne' : s.sign * x₁ ≠ s.sign * x₂ := fun h => hne (by rw [h1', h2', h])
-      rw [show d.run r₁ = c.chart (a.path.run r₁) from rfl, show d.run r₂ = c.chart (a.path.run r₂) from rfl,
-        h1R, h2R] at heq
+      rw [h1R, h2R] at heq
       rcases lt_or_gt_of_ne hne' with hlt | hgt
       · exact (hs_mono hx₁ hx₂ hlt).ne (by rw [← h1', ← h2', heq])
       · exact (hs_mono hx₂ hx₁ hgt).ne' (by rw [← h1', ← h2', heq])
+  have hd_simp : d.Simple := hd_raw ▸ N4_5B.simple_ofRaw hpAct_inj
+  -- `a.path` contains NO nondegenerate real interval (`not_real_interval_of_generated`)!
+  have hd_no_real : ∀ t ∈ Ioo (0 : ℝ) 1, ¬ ∀ᶠ r in 𝓝 t, d.run r ∈ s.physicalRay := fun t ht hev => by
+    obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (hev.and (isOpen_Ioo.mem_nhds ht))
+    have hLd : 0 < Curve.clock pAct 1 := N4_5B.clock_pos hpAct_inj
+    let r₁ := t - δ / 2; let r₂ := t + δ / 2
+    have hr1 : r₁ ∈ Ioo (0 : ℝ) 1 := (hball (show dist r₁ t < δ by rw [Real.dist_eq]; simp [r₁]; linarith)).2
+    have hr2 : r₂ ∈ Ioo (0 : ℝ) 1 := (hball (show dist r₂ t < δ by rw [Real.dist_eq]; simp [r₂]; linarith)).2
+    obtain ⟨u₁, hu₁⟩ := N4_3Rep.Phi_surj pAct hLd ⟨r₁, hr1.1.le, hr1.2.le⟩
+    obtain ⟨u₂, hu₂⟩ := N4_3Rep.Phi_surj pAct hLd ⟨r₂, hr2.1.le, hr2.2.le⟩
+    have hu12 : u₁ < u₂ := by
+      by_contra hle; push_neg at hle
+      have := N4_3Rep.Phi_mono pAct hle; rw [hu₁, hu₂] at this
+      exact (not_le.2 (show r₁ < r₂ by linarith)) this
+    have hu1_pos : 0 < (u₁ : ℝ) := lt_of_le_of_ne u₁.2.1 fun h0 => by
+      rw [show u₁ = 0 from Subtype.ext h0.symm, N4_3Rep.Phi_zero _ hLd] at hu₁
+      exact hr1.1.ne' (congrArg Subtype.val hu₁).symm
+    have hu2_lt1 : (u₂ : ℝ) < 1 := lt_of_le_of_ne u₂.2.2 fun h1 => by
+      rw [show u₂ = 1 from Subtype.ext h1, N4_3Rep.Phi_one _ hLd] at hu₂
+      exact hr2.2.ne (congrArg Subtype.val hu₂).symm
+    have hnot_half : ∀ r ∈ Icc (u₁ : ℝ) (u₂ : ℝ), a.path.run r ∉ half := fun r hr hhalf => by
+      let ur : unitInterval := ⟨r, hu1_pos.le.trans hr.1, hr.2.trans hu2_lt1.le⟩
+      have hPhi_r : (N4_3Rep.Phi pAct ur : ℝ) ∈ Icc r₁ r₂ :=
+        ⟨by rw [← congrArg Subtype.val hu₁]; exact N4_3Rep.Phi_mono pAct hr.1,
+         by rw [← congrArg Subtype.val hu₂]; exact N4_3Rep.Phi_mono pAct hr.2⟩
+      have hmem := (hball (show dist (N4_3Rep.Phi pAct ur : ℝ) t < δ by
+        rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hPhi_r.1, hPhi_r.2])).1
+      have hrun_d : d.run (N4_3Rep.Phi pAct ur : ℝ) = c.chart (a.path.run r) := by
+        rw [hd_raw, N61_1.run_of_mem (N4_3Rep.Phi pAct ur).2,
+          N5_2.run_Phi pAct.continuous.continuousOn hLd ur]; rfl
+      obtain ⟨z, hz, hzr⟩ := hhalf
+      have hmem_dom : localCoord c.chart z ∈ QH := (hdom ▸ mem_image_of_mem _ hz).1
+      have hpt := (N17_2Chart.pt_value (hgeom.finite_on_cl hnd z (le_of_lt hz))).symm
+      rw [hrun_d, hzr, hpt] at hmem
+      obtain ⟨x, _, hx⟩ := hmem
+      have : localCoord c.chart z = (x : ℂ) := OnePoint.coe_injective hx.symm
+      rw [this] at hmem_dom; simp [QuantumZipper.H] at hmem_dom
+    have hgood := PathMeasurable.good_of_generated hgen
+    have hpath_raw : a.path = Curve.ofRaw (PathMeasurable.raw a) := PathMeasurable.path_eq_raw hgood
+    have hLpos : 0 < Curve.clock (PathMeasurable.raw a) 1 := by
+      refine N5_2.clock_pos_of_ne (PathMeasurable.raw a) (a := 0) (b := 1) fun h01 => zero_ne_one ?_
+      refine hasimp unitInterval.zero_mem unitInterval.one_mem ?_
+      have hst : a.path.start = PathMeasurable.raw a 0 := hpath_raw ▸ N4_3Rep.start_ofRaw _
+      have hfn : a.path.finish = PathMeasurable.raw a 1 := hpath_raw ▸ N4_3Rep.finish_ofRaw _
+      exact hst.trans (h01.trans hfn.symm)
+    obtain ⟨v₁, hv₁⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw a) hLpos u₁
+    obtain ⟨v₂, hv₂⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw a) hLpos u₂
+    have hv12 : v₁ < v₂ := by
+      by_contra hle; push_neg at hle
+      have hmono := N4_3Rep.Phi_mono (PathMeasurable.raw a) hle
+      rw [hv₁, hv₂] at hmono
+      exact (not_le.2 hu12) hmono
+    have hv2_lt1 : (v₂ : ℝ) < 1 := lt_of_le_of_ne v₂.2.2 fun h1 => by
+      have hv2eq : v₂ = 1 := Subtype.ext h1
+      rw [hv2eq, N4_3Rep.Phi_one _ hLpos] at hv₂
+      exact hu2_lt1.ne (congrArg Subtype.val hv₂).symm
+    let t₁ : ℝ≥0 := ((v₁ : ℝ) / (1 - (v₁ : ℝ))).toNNReal
+    let t₂ : ℝ≥0 := ((v₂ : ℝ) / (1 - (v₂ : ℝ))).toNNReal
+    have ht12 : t₁ < t₂ := by
+      rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ (div_nonneg v₁.2.1 (sub_pos.2 (hv12.trans_lt hv2_lt1)).le),
+          Real.coe_toNNReal _ (div_nonneg v₂.2.1 (sub_pos.2 hv2_lt1).le),
+          div_lt_div_iff₀ (sub_pos.2 (hv12.trans_lt hv2_lt1)) (sub_pos.2 hv2_lt1)]
+      nlinarith [show (v₁ : ℝ) < v₂ from hv12]
+    have ht2l : (t₂ : ℝ≥0∞) < a.life := by
+      by_contra hge
+      have hconst_tail : ∀ v : unitInterval, v₂ ≤ v → PathMeasurable.raw a v = a.endPoint := fun v hv => by
+        rw [PathMeasurable.raw_apply, if_pos hgood]
+        by_cases hv1' : (v : ℝ) = 1
+        · exact (Subtype.ext hv1' : v = 1) ▸ N6_2.fromTime_one a
+        · have hvlt : (v : ℝ) < 1 := lt_of_le_of_ne v.2.2 hv1'
+          unfold Stage.fromTime; split_ifs with hlt
+          · exfalso
+            have hmono : (v₂ : ℝ) / (1 - (v₂ : ℝ)) ≤ (v : ℝ) / (1 - (v : ℝ)) := by
+              rw [div_le_div_iff₀ (sub_pos.2 hv2_lt1) (sub_pos.2 hvlt)]; nlinarith [show (v₂ : ℝ) ≤ v from hv]
+            exact hge ((ENNReal.coe_le_coe.2 (Real.toNNReal_le_toNNReal hmono)).trans_lt hlt)
+          · rfl
+      have hck := N1_1.clock_eq_of_const (PathMeasurable.raw a) (show v₂ ≤ 1 from v₂.2.2)
+        (fun v hv _ => (hconst_tail v hv).trans (hconst_tail v₂ le_rfl).symm)
+      have hPhi1 : N4_3Rep.Phi (PathMeasurable.raw a) v₂ = 1 := Subtype.ext (by
+        rw [N4_3Rep.Phi_coe _ hLpos, hck, div_self hLpos.ne']; rfl)
+      rw [hPhi1] at hv₂; exact hu2_lt1.ne (congrArg Subtype.val hv₂).symm
+    obtain ⟨u', hu', hu'_pos⟩ := not_real_interval_of_generated hgen hW hW0 ht12 ht2l
+    let vu : unitInterval := ⟨(u' : ℝ) / (1 + (u' : ℝ)), div_nonneg u'.coe_nonneg (by positivity),
+      (div_le_one (by positivity)).2 (by linarith)⟩
+    have hvu_eq : ((vu : ℝ) / (1 - (vu : ℝ))).toNNReal = u' := by
+      have h1 : 1 - (vu : ℝ) = 1 / (1 + (u' : ℝ)) := by
+        dsimp only [vu]; field_simp [show (1 : ℝ) + u' ≠ 0 by positivity]; ring
+      rw [h1]; dsimp only [vu]; rw [div_div_eq_mul_div, mul_one_div, div_self (by positivity), Real.toNNReal_coe]
+    have hvu1 : v₁ ≤ vu := by
+      show (v₁ : ℝ) ≤ (u' : ℝ) / (1 + (u' : ℝ)); rw [le_div_iff₀ (by positivity)]
+      have : (v₁ : ℝ) / (1 - (v₁ : ℝ)) ≤ (u' : ℝ) := by
+        rw [← Real.coe_toNNReal _ (div_nonneg v₁.2.1 (sub_pos.2 (hv12.trans_lt hv2_lt1)).le)]
+        exact NNReal.coe_le_coe.2 hu'.1.le
+      rw [div_le_iff₀ (sub_pos.2 (hv12.trans_lt hv2_lt1))] at this; nlinarith
+    have hvu2 : vu ≤ v₂ := by
+      show (u' : ℝ) / (1 + (u' : ℝ)) ≤ (v₂ : ℝ); rw [div_le_iff₀ (by positivity)]
+      have : (u' : ℝ) ≤ (v₂ : ℝ) / (1 - (v₂ : ℝ)) := by
+        rw [← Real.coe_toNNReal _ (div_nonneg v₂.2.1 (sub_pos.2 hv2_lt1).le)]
+        exact NNReal.coe_le_coe.2 hu'.2.le
+      rw [le_div_iff₀ (sub_pos.2 hv2_lt1)] at this; nlinarith
+    have hrun_eq : a.path.run (N4_3Rep.Phi (PathMeasurable.raw a) vu) = pt (a.η u') := by
+      rw [hpath_raw, N61_1.run_of_mem (N4_3Rep.Phi (PathMeasurable.raw a) vu).2,
+        N5_2.run_Phi (PathMeasurable.raw a).continuous.continuousOn hLpos vu,
+        PathMeasurable.raw_apply, if_pos hgood]
+      unfold Stage.fromTime; rw [hvu_eq, if_pos ((ENNReal.coe_le_coe.2 hu'.2.le).trans_lt ht2l)]
+    exact hnot_half _ ⟨by rw [← congrArg Subtype.val hv₁]; exact N4_3Rep.Phi_mono _ hvu1,
+      by rw [← congrArg Subtype.val hv₂]; exact N4_3Rep.Phi_mono _ hvu2⟩ (hrun_eq.symm ▸ ⟨a.η u', hu'_pos, rfl⟩)
   have hdis_tr : c.past.trace ∩ d.trace = {c.past.finish} := by
     ext z; constructor
-    · rintro ⟨hz1, r, hr, rfl⟩
-      rcases ha_cases r hr with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
-      · exact mem_singleton_iff.2 (by rw [show d.run r = c.chart (a.path.run r) from rfl, hr0, hfin_c])
-      · exact (hgeom.pole_not_mem hnd (by rwa [show d.run r = c.chart (a.path.run r) from rfl, hrp, hpole] at hz1)).elim
+    · rintro ⟨hz1, hz2⟩
+      rw [hd_raw, N4_1.trace_ofRaw] at hz2; obtain ⟨r, rfl⟩ := hz2
+      dsimp only [pAct, ContinuousMap.coe_mk] at hz1 ⊢
+      rcases ha_cases r r.2 with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
+      · exact mem_singleton_iff.2 (by rw [hr0, hfin_c])
+      · exact (hgeom.pole_not_mem hnd (by rwa [hrp, hpole] at hz1)).elim
       · exfalso
         have hpt := (N17_2Chart.pt_value (hgeom.finite_on_cl hnd w (le_of_lt hw))).symm
         have hmem := hdom ▸ mem_image_of_mem (localCoord c.chart) hw
-        rw [show d.run r = c.chart (a.path.run r) from rfl, hrH, hpt] at hz1
+        rw [hrH, hpt] at hz1
         exact hmem.2 (N7_3Base.mem_fillH_of_mem ⟨hmem.1, hz1⟩)
       · exfalso
-        rw [show d.run r = c.chart (a.path.run r) from rfl, hrR] at hz1
+        rw [hrR] at hz1
         exact Set.disjoint_left.1 hs_disj ⟨realPt x, ⟨x, hx, rfl⟩, rfl⟩ hz1
     · rintro rfl
       exact ⟨⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩, ⟨0, ⟨le_rfl, zero_le_one⟩, hd_start.trans hfin_c.symm⟩⟩
-  have hd_disj_opp : Disjoint d.trace s.opp.physicalRay := Set.disjoint_left.2 fun z ⟨r, hr, rfl⟩ hz2 => by
-    rcases ha_cases r hr with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
+  have hd_disj_opp : Disjoint d.trace s.opp.physicalRay := Set.disjoint_left.2 fun z hz1 hz2 => by
+    rw [hd_raw, N4_1.trace_ofRaw] at hz1; obtain ⟨r, rfl⟩ := hz1
+    dsimp only [pAct, ContinuousMap.coe_mk] at hz2
+    rcases ha_cases r r.2 with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
     · exact Set.disjoint_left.1 hpc.disj_opp
-        (by rw [show d.run r = c.chart (a.path.run r) from rfl, hr0, ← hfin_c]; exact ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩) hz2
+        (by rw [hr0, ← hfin_c]; exact ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩) hz2
     · obtain ⟨y, _, hy⟩ := hz2
-      rw [show d.run r = c.chart (a.path.run r) from rfl, hrp, hpole] at hy
+      rw [hrp, hpole] at hy
       exact OnePoint.coe_ne_infty y hy
     · have hpt := (N17_2Chart.pt_value (hgeom.finite_on_cl hnd w (le_of_lt hw))).symm
       have hmem := (hdom ▸ mem_image_of_mem (localCoord c.chart) hw).1
       obtain ⟨y, _, hy⟩ := hz2
-      rw [show d.run r = c.chart (a.path.run r) from rfl, hrH, hpt] at hy
+      rw [hrH, hpt] at hy
       have := OnePoint.coe_injective hy.symm
       rw [this] at hmem; simp [QuantumZipper.H] at hmem
     · have h1 := hs_ray x hx
-      rw [show d.run r = c.chart (a.path.run r) from rfl, hrR] at hz2
+      rw [hrR] at hz2
       obtain ⟨a1, ha1, h1'⟩ := h1; obtain ⟨a2, ha2, h2'⟩ := hz2
       have heq := Complex.ofReal_injective (OnePoint.coe_injective (h1'.trans h2'.symm))
       subst heq; have : 0 < s.sign * a1 := ha1; have : 0 < -s.sign * a1 := by simpa [Side.ray, Side.opp_sign] using ha2
@@ -3744,24 +3747,24 @@ theorem cursorGeom_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} 
             refine ⟨hw.1, fun htr => ?_⟩
             have htr' : pt (localCoord c.chart z) ∈ (c.past.join d).trace := htr
             rw [N7_3Pocket.trace_join (hfin_c.trans hd_start.symm)] at htr'
-            rcases htr' with h1 | ⟨r, hr, h2⟩
+            rcases htr' with h1 | h2_tr
             · exact hw.2 (N7_3Base.mem_fillH_of_mem ⟨hw.1, h1⟩)
-            · have hpt_z : c.chart (pt z) = pt (localCoord c.chart z) :=
-                (N17_2Chart.pt_value (hgeom.finite_on_cl hnd z (le_of_lt hzH))).symm
-              rcases ha_cases r hr with hr0 | hrp | ⟨w, hwH, hrH⟩ | ⟨x, hx, hrR⟩
-              · rw [show d.run r = c.chart (a.path.run r) from rfl, hr0, ← hfin_c] at h2
+            · rw [hd_raw, N4_1.trace_ofRaw] at h2_tr; obtain ⟨r, h2⟩ := h2_tr
+              dsimp only [pAct, ContinuousMap.coe_mk] at h2
+              rcases ha_cases r r.2 with hr0 | hrp | ⟨w, hwH, hrH⟩ | ⟨x, hx, hrR⟩
+              · rw [hr0, ← hfin_c] at h2
                 exact hw.2 (N7_3Base.mem_fillH_of_mem ⟨hw.1, h2 ▸ ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩⟩)
-              · exact ha_no_pole ⟨r, hr, hrp⟩
+              · exact ha_no_pole ⟨r, r.2, hrp⟩
               · have hpt_w : c.chart (pt w) = pt (localCoord c.chart w) :=
                   (N17_2Chart.pt_value (hgeom.finite_on_cl hnd w (le_of_lt hwH))).symm
-                rw [show d.run r = c.chart (a.path.run r) from rfl, hrH, hpt_w] at h2
+                rw [hrH, hpt_w] at h2
                 have hzw : w = z := hinj hwH hzH (OnePoint.coe_injective h2)
                 have hw_tr : w ∈ a.track t := by
-                  have : pt w ∈ pt '' a.track t := ha_track_eq ▸ ⟨r, hr, hrH⟩
+                  have : pt w ∈ pt '' a.track t := ha_track_eq ▸ ⟨r, r.2, hrH⟩
                   obtain ⟨u', hu', hu'w⟩ := this; rwa [OnePoint.coe_injective hu'w] at hu'
                 exact hznot (N7_3Base.mem_fillH_of_mem ⟨hzH, hzw ▸ hw_tr⟩)
               · obtain ⟨y, _, hy⟩ := hs_ray x hx
-                rw [show d.run r = c.chart (a.path.run r) from rfl, hrR, hy] at h2
+                rw [hrR, hy] at h2
                 have := OnePoint.coe_injective h2; rw [← this] at hw; simp [QuantumZipper.H] at hw
           have hU_conn : IsPreconnected (localCoord c.chart '' (QH \ InteractingSLE.fillH (a.track t))) :=
             hdom_a_conn.image _ (hdiff.continuousOn.mono fun _ h => h.1)
@@ -4172,18 +4175,20 @@ theorem cursorGeom_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} 
           have hzx' : c.chart (realPt y) = z := by
             rw [← hzx]; show c.chart (realPt y) = c.chart (a.zipChart t (realPt x)); rw [hZ_real, hyEq]; rfl
           rw [N7_3Pocket.trace_join (hfin_c.trans hd_start.symm)] at hz
-          rcases hz with h1 | ⟨r, hr, h2⟩
+          rcases hz with h1 | h2_tr
           · exact Set.disjoint_left.1 hs_disj ⟨realPt y, ⟨y, hy, rfl⟩, hzx'⟩ h1
-          · rcases ha_cases r hr with hr0 | hrp | ⟨w, hwH, hrH⟩ | ⟨x', hx', hrR⟩
+          · rw [hd_raw, N4_1.trace_ofRaw] at h2_tr; obtain ⟨r, h2⟩ := h2_tr
+            dsimp only [pAct, ContinuousMap.coe_mk] at h2
+            rcases ha_cases r r.2 with hr0 | hrp | ⟨w, hwH, hrH⟩ | ⟨x', hx', hrR⟩
             · exact Set.disjoint_left.1 hs_disj ⟨realPt y, ⟨y, hy, rfl⟩, hzx'⟩
-                (by rw [← h2, show d.run r = c.chart (a.path.run r) from rfl, hr0, ← hfin_c]; exact ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩)
-            · exact ha_no_pole ⟨r, hr, hrp⟩
+                (by rw [← h2, hr0, ← hfin_c]; exact ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩)
+            · exact ha_no_pole ⟨r, r.2, hrp⟩
             · have hpt_w := (N17_2Chart.pt_value (hgeom.finite_on_cl hnd w (le_of_lt hwH))).symm
               have hmem := (hdom ▸ mem_image_of_mem (localCoord c.chart) hwH).1
               obtain ⟨a0, _, ha0⟩ := hs_ray y hy
-              rw [show d.run r = c.chart (a.path.run r) from rfl, hrH, hpt_w, ← hzx', ha0] at h2
+              rw [hrH, hpt_w, ← hzx', ha0] at h2
               have := OnePoint.coe_injective h2; rw [this] at hmem; simp [QuantumZipper.H] at hmem
-            · rw [show d.run r = c.chart (a.path.run r) from rfl, hrR, ← hzx'] at h2
+            · rw [hrR, ← hzx'] at h2
               have h1' : x' = s.sign * (s.sign * x') := by rw [← mul_assoc, Side.sign_sq, one_mul]
               have h2' : y = s.sign * (s.sign * y) := by rw [← mul_assoc, Side.sign_sq, one_mul]
               have heq_xy : x' = y := by
@@ -4193,7 +4198,7 @@ theorem cursorGeom_activeStep {k : ℝ} (hk : ordinary k) {s : Side} {u : Wall} 
                 · exact (hs_mono hx' hy hlt).ne (by rw [← h1', ← h2', h2])
                 · exact (hs_mono hy hx' hgt).ne' (by rw [← h1', ← h2', h2])
               have hmem_tr : (x' : ℂ) ∈ a.track t := by
-                have : pt (x' : ℂ) ∈ pt '' a.track t := ha_track_eq ▸ ⟨r, hr, hrR⟩
+                have : pt (x' : ℂ) ∈ pt '' a.track t := ha_track_eq ▸ ⟨r, r.2, hrR⟩
                 obtain ⟨u', hu', hu'x⟩ := this; rwa [OnePoint.coe_injective hu'x] at hu'
               exact hyoff (heq_xy ▸ hmem_tr)),
         fun t₁ h1 t₂ h2 h12 => by
@@ -6450,9 +6455,16 @@ theorem pieceSpec_terminal_active_of_cursor {k : ℝ} (hk : ordinary k) {s : Sid
   have hpc := hgeomN.piece
   have hfin_c : cN.past.finish = cN.chart (pt 0) := by simpa [hndN] using hgeomN.finish_eq
   let d := aN.path.map cN.chart
-  have hd_start : d.start = cN.chart (pt 0) := by simp [d, Curve.start, N4_3Start.path_start hgen]
   have ha_cl : aN.path.trace ⊆ closure half := path_in_closure_half hgen
-  have hd_in_cl : d.trace ⊆ closure half := fun _ ⟨r, hr, rfl⟩ => hmaps (ha_cl ⟨r, hr, rfl⟩)
+  let pAct : RawCurve := ⟨fun r : unitInterval => cN.chart (aN.path.run r),
+    hcont.comp_continuous ((N17_2Window.continuous_run aN.path).comp continuous_subtype_val)
+      fun r => ha_cl ⟨r, r.2, rfl⟩⟩
+  have hd_raw : d = Curve.ofRaw pAct := by
+    dsimp only [d]; unfold Curve.map; exact N1_2.ofFun_eq_ofRaw (fun _ => rfl)
+  have hd_start : d.start = cN.chart (pt 0) := by
+    rw [hd_raw, N4_3Rep.start_ofRaw]; simp [pAct, N4_3Start.path_start hgen]
+  have hd_in_cl : d.trace ⊆ closure half := by
+    rw [hd_raw, N4_1.trace_ofRaw]; rintro _ ⟨r, rfl⟩; exact hmaps (ha_cl ⟨r, r.2, rfl⟩)
   have ha_cases : ∀ r ∈ Icc (0 : ℝ) 1,
       aN.path.run r = pt 0 ∨ aN.path.run r = pole ∨ aN.path.run r ∈ half ∨ aN.path.run r ∈ s.physicalRay := fun r hr => by
     have hcl := ha_cl ⟨r, hr, rfl⟩
@@ -6478,8 +6490,9 @@ theorem pieceSpec_terminal_active_of_cursor {k : ℝ} (hk : ordinary k) {s : Sid
           rw [hre, hre0]; rfl
         · exact Or.inr (Or.inr (Or.inr ⟨_, hpos, hre.symm⟩))
       · exact Or.inr (Or.inr (Or.inl ⟨_, himpos, hv.symm⟩))
-  have hd_simp : d.Simple := fun r₁ r₂ h1 h2 heq => by
-    apply hasimp h1 h2
+  have hpAct_inj : Function.Injective pAct := fun r₁ r₂ heq => by
+    apply Subtype.ext
+    apply hasimp r₁.2 r₂.2
     have hpt_H : ∀ z ∈ QH, cN.chart (pt z) = pt (localCoord cN.chart z) ∧ localCoord cN.chart z ∈ QH := fun z hz =>
       ⟨(N17_2Chart.pt_value (hgeomN.finite_on_cl hndN z (le_of_lt hz))).symm, (hdom ▸ mem_image_of_mem _ hz).1⟩
     have hc_not_H : ∀ z ∈ QH, cN.chart (pt z) ∉ s.physicalRay ∧ cN.chart (pt z) ≠ pole := fun z hz => by
@@ -6491,87 +6504,101 @@ theorem pieceSpec_terminal_active_of_cursor {k : ℝ} (hk : ordinary k) {s : Sid
     have hc_H_ne_0 : ∀ z ∈ QH, cN.chart (pt z) ≠ cN.chart (pt 0) := fun z hz he => by
       obtain ⟨hpt, hmem⟩ := hpt_H z hz
       exact (hdom ▸ mem_image_of_mem _ hz).2 (N7_3Base.mem_fillH_of_mem ⟨hmem, hpt ▸ he ▸ hfin_c ▸ ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩⟩)
-    rcases ha_cases r₁ h1 with h10 | h1p | ⟨z₁, hz₁, h1H⟩ | ⟨x₁, hx₁, h1R⟩ <;>
-    rcases ha_cases r₂ h2 with h20 | h2p | ⟨z₂, hz₂, h2H⟩ | ⟨x₂, hx₂, h2R⟩
+    dsimp only [pAct, ContinuousMap.coe_mk] at heq
+    rcases ha_cases r₁ r₁.2 with h10 | h1p | ⟨z₁, hz₁, h1H⟩ | ⟨x₁, hx₁, h1R⟩ <;>
+    rcases ha_cases r₂ r₂.2 with h20 | h2p | ⟨z₂, hz₂, h2H⟩ | ⟨x₂, hx₂, h2R⟩
     · exact h10.trans h20.symm
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h10, h2p, hpole] at heq
-      exact hgeomN.finite_on_cl hndN 0 (by simp) heq
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h10, h2H] at heq
-      exact hc_H_ne_0 z₂ hz₂ heq.symm
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h10, h2R] at heq
-      exact hc_ray_ne_0 x₂ hx₂ heq.symm
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1p, h20, hpole] at heq
-      exact hgeomN.finite_on_cl hndN 0 (by simp) heq.symm
+    · exfalso; rw [h10, h2p, hpole] at heq; exact hgeomN.finite_on_cl hndN 0 (by simp) heq
+    · exfalso; rw [h10, h2H] at heq; exact hc_H_ne_0 z₂ hz₂ heq.symm
+    · exfalso; rw [h10, h2R] at heq; exact hc_ray_ne_0 x₂ hx₂ heq.symm
+    · exfalso; rw [h1p, h20, hpole] at heq; exact hgeomN.finite_on_cl hndN 0 (by simp) heq.symm
     · exact h1p.trans h2p.symm
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1p, h2H, hpole] at heq
-      exact (hc_not_H z₂ hz₂).2 heq.symm
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1p, h2R, hpole] at heq
-      exact hgeomN.finite_on_cl hndN (x₂ : ℂ) (by simp) heq.symm
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1H, h20] at heq
-      exact hc_H_ne_0 z₁ hz₁ heq
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1H, h2p, hpole] at heq
-      exact (hc_not_H z₁ hz₁).2 heq
+    · exfalso; rw [h1p, h2H, hpole] at heq; exact (hc_not_H z₂ hz₂).2 heq.symm
+    · exfalso; rw [h1p, h2R, hpole] at heq; exact hgeomN.finite_on_cl hndN (x₂ : ℂ) (by simp) heq.symm
+    · exfalso; rw [h1H, h20] at heq; exact hc_H_ne_0 z₁ hz₁ heq
+    · exfalso; rw [h1H, h2p, hpole] at heq; exact (hc_not_H z₁ hz₁).2 heq
     · rw [h1H, h2H]; congr 1
-      rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl,
-        h1H, h2H, (hpt_H z₁ hz₁).1, (hpt_H z₂ hz₂).1] at heq
+      rw [h1H, h2H, (hpt_H z₁ hz₁).1, (hpt_H z₂ hz₂).1] at heq
       exact hinj hz₁ hz₂ (OnePoint.coe_injective heq)
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1H, h2R] at heq
-      exact (hc_not_H z₁ hz₁).1 (heq ▸ hs_ray x₂ hx₂)
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1R, h20] at heq
-      exact hc_ray_ne_0 x₁ hx₁ heq
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1R, h2p, hpole] at heq
-      exact hgeomN.finite_on_cl hndN (x₁ : ℂ) (by simp) heq
-    · exfalso; rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1R, h2H] at heq
-      exact (hc_not_H z₂ hz₂).1 (heq.symm ▸ hs_ray x₁ hx₁)
+    · exfalso; rw [h1H, h2R] at heq; exact (hc_not_H z₁ hz₁).1 (heq ▸ hs_ray x₂ hx₂)
+    · exfalso; rw [h1R, h20] at heq; exact hc_ray_ne_0 x₁ hx₁ heq
+    · exfalso; rw [h1R, h2p, hpole] at heq; exact hgeomN.finite_on_cl hndN (x₁ : ℂ) (by simp) heq
+    · exfalso; rw [h1R, h2H] at heq; exact (hc_not_H z₂ hz₂).1 (heq.symm ▸ hs_ray x₁ hx₁)
     · rw [h1R, h2R]; congr 1
       have h1' : x₁ = s.sign * (s.sign * x₁) := by rw [← mul_assoc, Side.sign_sq, one_mul]
       have h2' : x₂ = s.sign * (s.sign * x₂) := by rw [← mul_assoc, Side.sign_sq, one_mul]
       by_contra hne
       have hne' : s.sign * x₁ ≠ s.sign * x₂ := fun h => hne (by rw [h1', h2', h])
-      rw [show d.run r₁ = cN.chart (aN.path.run r₁) from rfl, show d.run r₂ = cN.chart (aN.path.run r₂) from rfl, h1R, h2R] at heq
+      rw [h1R, h2R] at heq
       rcases lt_or_gt_of_ne hne' with hlt | hgt
       · exact (hs_mono hx₁ hx₂ hlt).ne (by rw [← h1', ← h2', heq])
       · exact (hs_mono hx₂ hx₁ hgt).ne' (by rw [← h1', ← h2', heq])
+  have hd_simp : d.Simple := hd_raw ▸ N4_5B.simple_ofRaw hpAct_inj
   have hdis_tr : cN.past.trace ∩ d.trace = {cN.past.finish} := by
     ext z; constructor
-    · rintro ⟨hz1, r, hr, rfl⟩
-      rcases ha_cases r hr with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
-      · exact mem_singleton_iff.2 (by rw [show d.run r = cN.chart (aN.path.run r) from rfl, hr0, hfin_c])
-      · exact (hgeomN.pole_not_mem hndN (by rwa [show d.run r = cN.chart (aN.path.run r) from rfl, hrp, hpole] at hz1)).elim
+    · rintro ⟨hz1, hz2⟩
+      rw [hd_raw, N4_1.trace_ofRaw] at hz2; obtain ⟨r, rfl⟩ := hz2
+      dsimp only [pAct, ContinuousMap.coe_mk] at hz1 ⊢
+      rcases ha_cases r r.2 with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
+      · exact mem_singleton_iff.2 (by rw [hr0, hfin_c])
+      · exact (hgeomN.pole_not_mem hndN (by rwa [hrp, hpole] at hz1)).elim
       · exfalso
         have hpt := (N17_2Chart.pt_value (hgeomN.finite_on_cl hndN w (le_of_lt hw))).symm
         have hmem := hdom ▸ mem_image_of_mem (localCoord cN.chart) hw
-        rw [show d.run r = cN.chart (aN.path.run r) from rfl, hrH, hpt] at hz1
+        rw [hrH, hpt] at hz1
         exact hmem.2 (N7_3Base.mem_fillH_of_mem ⟨hmem.1, hz1⟩)
       · exfalso
-        rw [show d.run r = cN.chart (aN.path.run r) from rfl, hrR] at hz1
+        rw [hrR] at hz1
         exact Set.disjoint_left.1 hs_disj ⟨realPt x, ⟨x, hx, rfl⟩, rfl⟩ hz1
     · rintro rfl; exact ⟨⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩, ⟨0, ⟨le_rfl, zero_le_one⟩, hd_start.trans hfin_c.symm⟩⟩
-  have hd_disj_opp : Disjoint d.trace s.opp.physicalRay := Set.disjoint_left.2 fun z ⟨r, hr, rfl⟩ hz2 => by
-    rcases ha_cases r hr with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
+  have hd_disj_opp : Disjoint d.trace s.opp.physicalRay := Set.disjoint_left.2 fun z hz1 hz2 => by
+    rw [hd_raw, N4_1.trace_ofRaw] at hz1; obtain ⟨r, rfl⟩ := hz1
+    dsimp only [pAct, ContinuousMap.coe_mk] at hz2
+    rcases ha_cases r r.2 with hr0 | hrp | ⟨w, hw, hrH⟩ | ⟨x, hx, hrR⟩
     · exact Set.disjoint_left.1 hpc.disj_opp
-        (by rw [show d.run r = cN.chart (aN.path.run r) from rfl, hr0, ← hfin_c]; exact ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩) hz2
-    · obtain ⟨y, _, hy⟩ := hz2; rw [show d.run r = cN.chart (aN.path.run r) from rfl, hrp, hpole] at hy; exact OnePoint.coe_ne_infty y hy
+        (by rw [hr0, ← hfin_c]; exact ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩) hz2
+    · obtain ⟨y, _, hy⟩ := hz2; rw [hrp, hpole] at hy; exact OnePoint.coe_ne_infty y hy
     · have hpt := (N17_2Chart.pt_value (hgeomN.finite_on_cl hndN w (le_of_lt hw))).symm
       have hmem := (hdom ▸ mem_image_of_mem (localCoord cN.chart) hw).1
-      obtain ⟨y, _, hy⟩ := hz2; rw [show d.run r = cN.chart (aN.path.run r) from rfl, hrH, hpt] at hy
+      obtain ⟨y, _, hy⟩ := hz2; rw [hrH, hpt] at hy
       have := OnePoint.coe_injective hy.symm; rw [this] at hmem; simp [QuantumZipper.H] at hmem
-    · have h1 := hs_ray x hx; rw [show d.run r = cN.chart (aN.path.run r) from rfl, hrR] at hz2
+    · have h1 := hs_ray x hx; rw [hrR] at hz2
       obtain ⟨a1, ha1, h1'⟩ := h1; obtain ⟨a2, ha2, h2'⟩ := hz2
       have heq := Complex.ofReal_injective (OnePoint.coe_injective (h1'.trans h2'.symm))
       subst heq; have : 0 < s.sign * a1 := ha1; have : 0 < -s.sign * a1 := by simpa [Side.ray, Side.opp_sign] using ha2
       linarith
   have hd_no_real : ∀ t ∈ Ioo (0 : ℝ) 1, ¬ ∀ᶠ r in 𝓝 t, d.run r ∈ s.physicalRay := fun t ht hev => by
     obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (hev.and (isOpen_Ioo.mem_nhds ht))
+    have hLd : 0 < Curve.clock pAct 1 := N4_5B.clock_pos hpAct_inj
     let r₁ := t - δ / 2; let r₂ := t + δ / 2
     have hr1 : r₁ ∈ Ioo (0 : ℝ) 1 := (hball (show dist r₁ t < δ by rw [Real.dist_eq]; simp [r₁]; linarith)).2
     have hr2 : r₂ ∈ Ioo (0 : ℝ) 1 := (hball (show dist r₂ t < δ by rw [Real.dist_eq]; simp [r₂]; linarith)).2
-    have hnot_half : ∀ r ∈ Icc r₁ r₂, aN.path.run r ∉ half := fun r hr hhalf => by
-      have hmem := (hball (show dist r t < δ by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr.1, hr.2])).1
+    obtain ⟨u₁, hu₁⟩ := N4_3Rep.Phi_surj pAct hLd ⟨r₁, hr1.1.le, hr1.2.le⟩
+    obtain ⟨u₂, hu₂⟩ := N4_3Rep.Phi_surj pAct hLd ⟨r₂, hr2.1.le, hr2.2.le⟩
+    have hu12 : u₁ < u₂ := by
+      by_contra hle; push_neg at hle
+      have := N4_3Rep.Phi_mono pAct hle; rw [hu₁, hu₂] at this
+      exact (not_le.2 (show r₁ < r₂ by linarith)) this
+    have hu1_pos : 0 < (u₁ : ℝ) := lt_of_le_of_ne u₁.2.1 fun h0 => by
+      rw [show u₁ = 0 from Subtype.ext h0.symm, N4_3Rep.Phi_zero _ hLd] at hu₁
+      exact hr1.1.ne' (congrArg Subtype.val hu₁).symm
+    have hu2_lt1 : (u₂ : ℝ) < 1 := lt_of_le_of_ne u₂.2.2 fun h1 => by
+      rw [show u₂ = 1 from Subtype.ext h1, N4_3Rep.Phi_one _ hLd] at hu₂
+      exact hr2.2.ne (congrArg Subtype.val hu₂).symm
+    have hnot_half : ∀ r ∈ Icc (u₁ : ℝ) (u₂ : ℝ), aN.path.run r ∉ half := fun r hr hhalf => by
+      let ur : unitInterval := ⟨r, hu1_pos.le.trans hr.1, hr.2.trans hu2_lt1.le⟩
+      have hPhi_r : (N4_3Rep.Phi pAct ur : ℝ) ∈ Icc r₁ r₂ :=
+        ⟨by rw [← congrArg Subtype.val hu₁]; exact N4_3Rep.Phi_mono pAct hr.1,
+         by rw [← congrArg Subtype.val hu₂]; exact N4_3Rep.Phi_mono pAct hr.2⟩
+      have hmem := (hball (show dist (N4_3Rep.Phi pAct ur : ℝ) t < δ by
+        rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hPhi_r.1, hPhi_r.2])).1
+      have hrun_d : d.run (N4_3Rep.Phi pAct ur : ℝ) = cN.chart (aN.path.run r) := by
+        rw [hd_raw, N61_1.run_of_mem (N4_3Rep.Phi pAct ur).2,
+          N5_2.run_Phi pAct.continuous.continuousOn hLd ur]; rfl
       obtain ⟨z, hz, hzr⟩ := hhalf
       have hmem_dom : localCoord cN.chart z ∈ QH := (hdom ▸ mem_image_of_mem _ hz).1
       have hpt := (N17_2Chart.pt_value (hgeomN.finite_on_cl hndN z (le_of_lt hz))).symm
-      rw [show d.run r = cN.chart (aN.path.run r) from rfl, hzr, hpt] at hmem
+      rw [hrun_d, hzr, hpt] at hmem
       obtain ⟨x, _, hx⟩ := hmem
       have := OnePoint.coe_injective hx.symm; rw [this] at hmem_dom; simp [QuantumZipper.H] at hmem_dom
     have hgood_a := PathMeasurable.good_of_generated hgen
@@ -6582,14 +6609,15 @@ theorem pieceSpec_terminal_active_of_cursor {k : ℝ} (hk : ordinary k) {s : Sid
       have hst : aN.path.start = PathMeasurable.raw aN 0 := hpath_raw ▸ N4_3Rep.start_ofRaw _
       have hfn : aN.path.finish = PathMeasurable.raw aN 1 := hpath_raw ▸ N4_3Rep.finish_ofRaw _
       exact hst.trans (h01.trans hfn.symm)
-    obtain ⟨v₁, hv₁⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw aN) hLpos ⟨r₁, hr1.1.le, hr1.2.le⟩
-    obtain ⟨v₂, hv₂⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw aN) hLpos ⟨r₂, hr2.1.le, hr2.2.le⟩
+    obtain ⟨v₁, hv₁⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw aN) hLpos u₁
+    obtain ⟨v₂, hv₂⟩ := N4_3Rep.Phi_surj (PathMeasurable.raw aN) hLpos u₂
     have hv12 : v₁ < v₂ := by
       by_contra hle; push_neg at hle
-      have := N4_3Rep.Phi_mono (PathMeasurable.raw aN) hle; rw [hv₁, hv₂] at this; linarith
+      have := N4_3Rep.Phi_mono (PathMeasurable.raw aN) hle; rw [hv₁, hv₂] at this
+      exact (not_le.2 hu12) this
     have hv2_lt1 : (v₂ : ℝ) < 1 := lt_of_le_of_ne v₂.2.2 fun h1 => by
       have : v₂ = 1 := Subtype.ext h1; rw [this, N4_3Rep.Phi_one _ hLpos] at hv₂
-      exact hr2.2.ne (congrArg Subtype.val hv₂).symm
+      exact hu2_lt1.ne (congrArg Subtype.val hv₂).symm
     let t₁ : ℝ≥0 := ((v₁ : ℝ) / (1 - (v₁ : ℝ))).toNNReal
     let t₂ : ℝ≥0 := ((v₂ : ℝ) / (1 - (v₂ : ℝ))).toNNReal
     have ht12 : t₁ < t₂ := by

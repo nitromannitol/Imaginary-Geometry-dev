@@ -55,12 +55,14 @@ theorem reword_farLeft (a : Stage) (w : Word) (x c : ℝ) (t : ℝ≥0) :
   · simp [Stage.reword, farLeft]
   · intro n h1 h2
     by_cases hn : n < w.left.length
-    · simp [Stage.reword, farLeft, Drive.left, Word.ρL, List.getElem_append, hn]
+    · simp [Stage.reword, farLeft, Drive.left, Word.ρL, List.getElem_append, hn, -List.ofFn_succ,
+        List.getElem_ofFn]
     · have hn' : n = w.left.length := by
         simp [Stage.reword, farLeft] at h1
         omega
       subst hn'
-      simp [Stage.reword, farLeft, Drive.left, Word.ρL, List.getElem_append]
+      simp [Stage.reword, farLeft, Drive.left, Word.ρL, List.getElem_append, -List.ofFn_succ,
+        List.getElem_ofFn]
 
 theorem atSide_left' (w : Word) : w.atSide .left = w.left := by
   simp [Word.atSide, Side.select]

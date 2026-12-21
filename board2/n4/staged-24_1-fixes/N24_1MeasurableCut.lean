@@ -66,13 +66,13 @@ theorem measurable_timeM (o : Opening) : Measurable (timeM o) := by
         have hb0 : (0 : ℚ) ≤ b := by exact_mod_cast (x.2.trans hxb.le)
         refine ⟨b, ⟨hb0, hba⟩, fun n => ?_⟩
         obtain ⟨q, hq0, hqx, hqn⟩ := hxS n
-        exact ⟨q, hq0, hqx.trans hxb.le, hqn⟩
+        exact ⟨q, ⟨hq0, hqx.trans hxb.le⟩, hqn⟩
     · rintro (hcap | ⟨b, ⟨hb0, hba⟩, hb⟩)
       · exact ⟨cap, mem_insert _ _, hcap⟩
       · have hb_nn : ((b : ℝ).toNNReal : ℝ) = (b : ℝ) := Real.coe_toNNReal _ (by exact_mod_cast hb0)
         refine ⟨(b : ℝ).toNNReal, mem_insert_of_mem _ fun n => ?_,
           NNReal.coe_lt_coe.1 (by rwa [hb_nn])⟩
-        obtain ⟨q, hq0, hqb, hqn⟩ := hb n
+        obtain ⟨q, ⟨hq0, hqb⟩, hqn⟩ := hb n
         exact ⟨q, hq0, by rwa [hb_nn], hqn⟩
   rw [heq]
   refine (MeasurableSet.const _).union (MeasurableSet.iUnion fun b => MeasurableSet.iUnion fun _ =>
@@ -105,23 +105,23 @@ theorem timeM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
         have hu0 : u = 0 := le_antisymm hu.2 hu.1
         subst hu0
         simp only [NNReal.coe_zero, Icc_self]
-        rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]
+        rw [hasDerivWithinAt_iff_tendsto_slope, Set.sdiff_self, nhdsWithin_empty]
         exact tendsto_bot
       have hdom : z ∈ r.dom 0 := ⟨fun _ => z, hsol⟩
       have hg0 : r.g 0 z = z := (Classical.epsilon_spec hdom).1
-      rw [← hg0]
-      exact (RadGen.invOn_radial hW).2 hdom
+      calc r.inv 0 z = r.inv 0 (r.g 0 z) := by rw [hg0]
+        _ = z := (RadGen.invOn_radial hW).2 hdom
     have htip0 : r.tip 0 = cis o.a.w := by
       have hlim : Tendsto (r.inv 0) (𝓝[D] (cis (r.W 0))) (𝓝 (cis (r.W 0))) :=
         (tendsto_id.mono_left nhdsWithin_le_nhds).congr'
           (Eventually.mono self_mem_nhdsWithin fun z hzD => (hinv0 z hzD).symm)
       have hcl : Tendsto (r.inv 0) (𝓝[D] (cis (r.W 0))) (𝓝 (r.inv 0 (cis (r.W 0)))) :=
         (hgen.1 _ (by rw [D, closure_ball (0 : ℂ) one_ne_zero, mem_closedBall, dist_zero_right,
-          Complex.norm_exp_ofReal_mul_I])).tendsto.mono_left (nhdsWithin_mono _ subset_closure)
+          cis, Complex.norm_exp_ofReal_mul_I])).tendsto.mono_left (nhdsWithin_mono _ subset_closure)
       have hne : (𝓝[D] (cis (r.W 0))).NeBot := by
-        rw [mem_closure_iff_nhdsWithin_neBot, D, closure_ball (0 : ℂ) one_ne_zero,
-          mem_closedBall, dist_zero_right, Complex.norm_exp_ofReal_mul_I]
-      simpa only [Radial.tip, radialTip, hW0] using tendsto_nhds_unique hcl hlim
+        rw [← mem_closure_iff_nhdsWithin_neBot, D, closure_ball (0 : ℂ) one_ne_zero,
+          mem_closedBall, dist_zero_right, cis, Complex.norm_exp_ofReal_mul_I]
+      simpa only [Radial.tip, Radial.inv, radialTip, hW0] using tendsto_nhds_unique hcl hlim
     have hf0 : o.f 0 = cis o.a.w := by
       have hz0 : o.z ≠ 0 := fun h => by rw [h, Complex.zero_im] at hz_pos; exact lt_irrefl _ hz_pos
       unfold Opening.f Opening.poleImage
@@ -182,7 +182,7 @@ theorem timeM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
         -- Since `r.tip 0 ≠ o.poleImage` and `r.tip t = o.poleImage`, `‖r.tip s - o.poleImage‖` hits a small positive value!
         have hz0 : o.z ≠ 0 := fun h => by rw [h, Complex.zero_im] at hz_pos; exact lt_irrefl _ hz_pos
         have hPnorm : ‖o.poleImage‖ = 1 := by
-          unfold Opening.poleImage
+          unfold Opening.poleImage cis
           rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, norm_star, one_mul,
             div_self (norm_ne_zero_iff.2 hz0)]
         set δ := 2 * o.z.im / (o.R + ‖o.z‖)
@@ -214,21 +214,23 @@ theorem timeM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
             have hu0 : u = 0 := le_antisymm hu.2 hu.1
             subst hu0
             simp only [NNReal.coe_zero, Icc_self]
-            rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]
+            rw [hasDerivWithinAt_iff_tendsto_slope, Set.sdiff_self, nhdsWithin_empty]
             exact tendsto_bot
           have hdom : z ∈ r.dom 0 := ⟨fun _ => z, hsol⟩
-          rw [← (Classical.epsilon_spec hdom).1]; exact (RadGen.invOn_radial hW).2 hdom
+          have hg0 : r.g 0 z = z := (Classical.epsilon_spec hdom).1
+          calc r.inv 0 z = r.inv 0 (r.g 0 z) := by rw [hg0]
+            _ = z := (RadGen.invOn_radial hW).2 hdom
         have htip0 : r.tip 0 = cis o.a.w := by
           have hlim : Tendsto (r.inv 0) (𝓝[D] (cis (r.W 0))) (𝓝 (cis (r.W 0))) :=
             (tendsto_id.mono_left nhdsWithin_le_nhds).congr'
               (Eventually.mono self_mem_nhdsWithin fun z hzD => (hinv0 z hzD).symm)
           have hcl : Tendsto (r.inv 0) (𝓝[D] (cis (r.W 0))) (𝓝 (r.inv 0 (cis (r.W 0)))) :=
             (hgen.1 _ (by rw [D, closure_ball (0 : ℂ) one_ne_zero, mem_closedBall, dist_zero_right,
-              Complex.norm_exp_ofReal_mul_I])).tendsto.mono_left (nhdsWithin_mono _ subset_closure)
+              cis, Complex.norm_exp_ofReal_mul_I])).tendsto.mono_left (nhdsWithin_mono _ subset_closure)
           have hne : (𝓝[D] (cis (r.W 0))).NeBot := by
-            rw [mem_closure_iff_nhdsWithin_neBot, D, closure_ball (0 : ℂ) one_ne_zero,
-              mem_closedBall, dist_zero_right, Complex.norm_exp_ofReal_mul_I]
-          simpa only [Radial.tip, radialTip, hW0] using tendsto_nhds_unique hcl hlim
+            rw [← mem_closure_iff_nhdsWithin_neBot, D, closure_ball (0 : ℂ) one_ne_zero,
+              mem_closedBall, dist_zero_right, cis, Complex.norm_exp_ofReal_mul_I]
+          simpa only [Radial.tip, Radial.inv, radialTip, hW0] using tendsto_nhds_unique hcl hlim
         have hf0 : o.f 0 = cis o.a.w := by
           unfold Opening.f Opening.poleImage; field_simp [hz0, star_ne_zero.2 hz0]; ring
         have h0_ge : δ ≤ ‖r.tip 0 - o.poleImage‖ := by
@@ -253,14 +255,14 @@ theorem timeM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
           exact ((continuousAt_id.mul continuousAt_const).sub continuousAt_const).div
             (continuousAt_id.sub continuousAt_const) (sub_ne_zero.2 (hne_pole_on t ht))
         exact (hinv_c.comp htip_cont.continuousAt).norm.continuousWithinAt
-      obtain ⟨tm, htm, hmax⟩ := isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.2 (zero_le a)⟩ hcont_on
+      obtain ⟨tm, htm, hmax⟩ := isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.2 bot_le⟩ hcont_on
       have hmax_lt : ‖o.inv (r.tip tm)‖ < o.R := hT_lt tm (htm.2.trans_lt hlt)
       obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hmax_lt)
       obtain ⟨q, hq0, hqa, hqn⟩ := haS n
       have hq_mem : (q : ℝ).toNNReal ∈ Icc (0 : ℝ≥0) a :=
         ⟨bot_le, NNReal.coe_le_coe.1 (by rw [Real.coe_toNNReal _ (by exact_mod_cast hq0)]; exact hqa)⟩
       rw [htip_eq] at hqn
-      have hle_max := hmax hq_mem
+      have hle_max : ‖o.inv (r.tip (q : ℝ).toNNReal)‖ ≤ ‖o.inv (r.tip tm)‖ := hmax hq_mem
       linarith
   exact le_antisymm hle hge
 
@@ -333,7 +335,7 @@ private theorem tendsto_unitRat (u : unitInterval) :
         rw [sub_div' hpos.ne', div_lt_div_iff₀ hpos hpos]
         exact mul_lt_mul_of_pos_right (by linarith) hpos
       linarith
-    · linarith
+    · linarith [show (0 : ℝ) < 1 / ((n : ℝ) + 1) by positivity]
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
@@ -380,14 +382,17 @@ theorem continuous_cutExtPt {o : Opening} {r : Radial} (hr : r ∈ CutRegSet o) 
     exact lt_of_le_of_lt h1 hk
   have hlim (u : unitInterval) : Tendsto (fun n : ℕ => cutPtM o (unitRat u n) r) atTop (𝓝 (cutExtPt o r u)) := by
     obtain ⟨L, hL⟩ := CompleteSpace.complete (hcauchy u)
-    simpa [cutExtPt, hL.limUnder_eq] using hL
+    have hL' : Tendsto (fun n : ℕ => cutPtM o (unitRat u n) r) atTop (𝓝 L) := hL
+    simpa [cutExtPt, hL'.limUnder_eq] using hL'
   rw [Metric.continuous_iff]
   intro u ε hε
   obtain ⟨k, hk⟩ := exists_nat_one_div_lt (show 0 < ε / 2 by positivity)
   obtain ⟨m, hm⟩ := hr k
   refine ⟨1 / (2 * ((m : ℝ) + 1)), by positivity, fun v hvu => ?_⟩
-  have hev_u := (Metric.tendsto_atTop.1 (tendsto_unitRat u)) (1 / (4 * ((m : ℝ) + 1))) (by positivity)
-  have hev_v := (Metric.tendsto_atTop.1 (tendsto_unitRat v)) (1 / (4 * ((m : ℝ) + 1))) (by positivity)
+  have hev_u : ∀ᶠ n : ℕ in atTop, dist (unitRat u n : ℝ) (u : ℝ) < 1 / (4 * ((m : ℝ) + 1)) :=
+    Filter.eventually_atTop.2 ((Metric.tendsto_atTop.1 (tendsto_unitRat u)) (1 / (4 * ((m : ℝ) + 1))) (by positivity))
+  have hev_v : ∀ᶠ n : ℕ in atTop, dist (unitRat v n : ℝ) (v : ℝ) < 1 / (4 * ((m : ℝ) + 1)) :=
+    Filter.eventually_atTop.2 ((Metric.tendsto_atTop.1 (tendsto_unitRat v)) (1 / (4 * ((m : ℝ) + 1))) (by positivity))
   have hdist_lim : Tendsto (fun n : ℕ => dist (cutPtM o (unitRat u n) r) (cutPtM o (unitRat v n) r))
       atTop (𝓝 (dist (cutExtPt o r u) (cutExtPt o r v))) :=
     (hlim u).dist (hlim v)
@@ -404,7 +409,7 @@ theorem continuous_cutExtPt {o : Opening} {r : Radial} (hr : r ∈ CutRegSet o) 
         simpa [Subtype.dist_eq, dist_comm] using hvu
       calc dist (unitRat u n : ℝ) (unitRat v n : ℝ)
           ≤ dist (unitRat u n : ℝ) (u : ℝ) + dist (u : ℝ) (v : ℝ) + dist (v : ℝ) (unitRat v n : ℝ) :=
-            (dist_triangle _ _ _).trans (add_le_add_right (dist_triangle _ _ _) _)
+            (dist_triangle _ (v : ℝ) _).trans (add_le_add (dist_triangle _ (u : ℝ) _) le_rfl)
         _ ≤ 1 / (4 * ((m : ℝ) + 1)) + 1 / (2 * ((m : ℝ) + 1)) + 1 / (4 * ((m : ℝ) + 1)) := by
             rw [dist_comm (v : ℝ)]; linarith
         _ = 1 / ((m : ℝ) + 1) := by ring
@@ -457,7 +462,7 @@ theorem cutM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
       rw [h0, norm_zero] at hT_norm; linarith
     · have hz0 : o.z ≠ 0 := fun h => by rw [h, Complex.zero_im] at hz_pos; exact lt_irrefl _ hz_pos
       have hPnorm : ‖o.poleImage‖ = 1 := by
-        unfold Opening.poleImage
+        unfold Opening.poleImage cis
         rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, norm_star, one_mul,
           div_self (norm_ne_zero_iff.2 hz0)]
       set δ := 2 * o.z.im / (o.R + ‖o.z‖)
@@ -489,21 +494,23 @@ theorem cutM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
           have hu0 : u = 0 := le_antisymm hu.2 hu.1
           subst hu0
           simp only [NNReal.coe_zero, Icc_self]
-          rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]
+          rw [hasDerivWithinAt_iff_tendsto_slope, Set.sdiff_self, nhdsWithin_empty]
           exact tendsto_bot
         have hdom : z ∈ r.dom 0 := ⟨fun _ => z, hsol⟩
-        rw [← (Classical.epsilon_spec hdom).1]; exact (RadGen.invOn_radial hW).2 hdom
+        have hg0 : r.g 0 z = z := (Classical.epsilon_spec hdom).1
+        calc r.inv 0 z = r.inv 0 (r.g 0 z) := by rw [hg0]
+          _ = z := (RadGen.invOn_radial hW).2 hdom
       have htip0 : r.tip 0 = cis o.a.w := by
         have hlim : Tendsto (r.inv 0) (𝓝[D] (cis (r.W 0))) (𝓝 (cis (r.W 0))) :=
           (tendsto_id.mono_left nhdsWithin_le_nhds).congr'
             (Eventually.mono self_mem_nhdsWithin fun z hzD => (hinv0 z hzD).symm)
         have hcl : Tendsto (r.inv 0) (𝓝[D] (cis (r.W 0))) (𝓝 (r.inv 0 (cis (r.W 0)))) :=
           (hgen.1 _ (by rw [D, closure_ball (0 : ℂ) one_ne_zero, mem_closedBall, dist_zero_right,
-            Complex.norm_exp_ofReal_mul_I])).tendsto.mono_left (nhdsWithin_mono _ subset_closure)
+            cis, Complex.norm_exp_ofReal_mul_I])).tendsto.mono_left (nhdsWithin_mono _ subset_closure)
         have hne : (𝓝[D] (cis (r.W 0))).NeBot := by
-          rw [mem_closure_iff_nhdsWithin_neBot, D, closure_ball (0 : ℂ) one_ne_zero,
-            mem_closedBall, dist_zero_right, Complex.norm_exp_ofReal_mul_I]
-        simpa only [Radial.tip, radialTip, hW0] using tendsto_nhds_unique hcl hlim
+          rw [← mem_closure_iff_nhdsWithin_neBot, D, closure_ball (0 : ℂ) one_ne_zero,
+            mem_closedBall, dist_zero_right, cis, Complex.norm_exp_ofReal_mul_I]
+        simpa only [Radial.tip, Radial.inv, radialTip, hW0] using tendsto_nhds_unique hcl hlim
       have hf0 : o.f 0 = cis o.a.w := by
         unfold Opening.f Opening.poleImage; field_simp [hz0, star_ne_zero.2 hz0]; ring
       have h0_ge : δ ≤ ‖r.tip 0 - o.poleImage‖ := by
@@ -524,15 +531,19 @@ theorem cutM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
   have hf_cont : Continuous f := by
     rw [continuous_iff_continuousAt]
     intro u
+    have hcoe_u : (((o.time r : ℝ) * (u : ℝ)).toNNReal : ℝ) = (o.time r : ℝ) * (u : ℝ) :=
+      Real.coe_toNNReal _ (mul_nonneg (o.time r).2 u.2.1)
     have ht_le : ((o.time r : ℝ) * (u : ℝ)).toNNReal ≤ o.time r :=
-      NNReal.coe_le_coe.1 (by rw [Real.coe_toNNReal _ (mul_nonneg (o.time r).2 u.2.1)]; nlinarith [u.2.2, (o.time r).2])
+      NNReal.coe_le_coe.1 (by rw [hcoe_u]; nlinarith [u.2.2, (o.time r).2])
     have hinv_c : ContinuousAt o.inv (r.tip ((o.time r : ℝ) * (u : ℝ)).toNNReal) := by
       unfold Opening.inv
       exact ((continuousAt_id.mul continuousAt_const).sub continuousAt_const).div
         (continuousAt_id.sub continuousAt_const) (sub_ne_zero.2 (hT_ne _ ht_le))
     have harg_c : Continuous fun v : unitInterval => ((o.time r : ℝ) * (v : ℝ)).toNNReal :=
       continuous_real_toNNReal.comp (continuous_const.mul continuous_subtype_val)
-    exact OnePoint.continuous_coe.continuousAt.comp (hinv_c.comp (htip_cont.continuousAt.comp harg_c.continuousAt))
+    have htip_arg : Continuous fun v : unitInterval => r.tip ((o.time r : ℝ) * (v : ℝ)).toNNReal :=
+      htip_cont.comp harg_c
+    exact OnePoint.continuous_coe.continuousAt.comp (hinv_c.comp htip_arg.continuousAt)
   have hpt_eq (u : unitInterval) : cutPtM o u r = f u := by
     unfold cutPtM
     have hseq : Tendsto (fun n : ℕ => (((Nat.floor ((2 : ℝ) ^ n * (o.time r : ℝ)) : ℝ) / (2 : ℝ) ^ n) * (u : ℝ)).toNNReal)
@@ -556,12 +567,14 @@ theorem cutM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
             rw [sub_div' hpos.ne', div_lt_div_iff₀ hpos hpos]
             exact mul_lt_mul_of_pos_right (by linarith) hpos
           linarith
-        · have : (Nat.floor ((2 : ℝ) ^ n * (o.time r : ℝ)) : ℝ) / (2 : ℝ) ^ n ≤ (o.time r : ℝ) := by
-            rw [div_le_iff₀ hpos]; linarith
-          linarith
+        · have hle' : (Nat.floor ((2 : ℝ) ^ n * (o.time r : ℝ)) : ℝ) / (2 : ℝ) ^ n ≤ (o.time r : ℝ) := by
+            rw [div_le_iff₀ hpos]; exact hle.trans_eq (mul_comm _ _)
+          linarith [hε]
       exact continuous_real_toNNReal.continuousAt.tendsto.comp (hdyad.mul_const (u : ℝ))
+    have hcoe_u : (((o.time r : ℝ) * (u : ℝ)).toNNReal : ℝ) = (o.time r : ℝ) * (u : ℝ) :=
+      Real.coe_toNNReal _ (mul_nonneg (o.time r).2 u.2.1)
     have ht_le : ((o.time r : ℝ) * (u : ℝ)).toNNReal ≤ o.time r :=
-      NNReal.coe_le_coe.1 (by rw [Real.coe_toNNReal _ (mul_nonneg (o.time r).2 u.2.1)]; nlinarith [u.2.2, (o.time r).2])
+      NNReal.coe_le_coe.1 (by rw [hcoe_u]; nlinarith [u.2.2, (o.time r).2])
     have hinv_c : ContinuousAt o.inv (r.tip ((o.time r : ℝ) * (u : ℝ)).toNNReal) := by
       unfold Opening.inv
       exact ((continuousAt_id.mul continuousAt_const).sub continuousAt_const).div

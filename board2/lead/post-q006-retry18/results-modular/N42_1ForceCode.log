@@ -1,0 +1,117 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:174:7: error: unknown tactic
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:173:6: error: Type mismatch
+  uc_killedCode
+has type
+  a.W 0 = ?m.570 →
+    ContinuousOn (fun x => a.W x) {t | ↑t < a.life} →
+      ∀ {d : ℝ≥0}, ↑d < a.life → UC (killedCode (fun t x => a.W t) ?m.570 (fun x => a.life) ()) d
+but is expected to have type
+  UC C.2.2.1 (dyad n l)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:171:25: error: unsolved goals
+case refine_2
+k : ℝ
+hk : 0 < k
+w : Word
+a : Stage
+ha : N2_3.Regular w a
+β : ℝ≥0 → ℝ
+hβc : Continuous β
+hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+p : WordData (List.length w.left) (List.length w.right) × Stage := (wdOf w, a)
+D : XCode (List.length w.left) (List.length w.right) := zeroCode p
+C : XCode (List.length w.left) (List.length w.right) := integratedCode k p
+h0w : cw D 0 = a.W 0
+h0L : ∀ (i : Fin (List.length w.left)), cvL D i 0 = a.left w i 0
+h0R : ∀ (j : Fin (List.length w.right)), cvR D j 0 = a.right w j 0
+hw : ∀ (t : ℝ≥0), ↑t < a.life → cw (zeroCode (wdOf w, a)) t = a.W t
+hL : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (i : Fin (List.length w.left)), cvL (zeroCode (wdOf w, a)) i t = a.left w i t
+hR : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (j : Fin (List.length w.right)), cvR (zeroCode (wdOf w, a)) j t = a.right w j t
+hb0 : ∀ (t : ℝ≥0), cb D t = 0
+hpred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw D) (cvL D) (cvR D) β a.life
+hNoise : ∀ (t : ℝ≥0), ↑t < a.life → noise k p t = β t
+hNoise0 : noise k p 0 = 0
+hNc : ContinuousOn (noise k p) {t | ↑t < a.life}
+hLim : ∀ (t : ℝ≥0), 0 < t → ↑t = a.life → ∃ l, Tendsto (noise k p) (𝓝[<] t) (𝓝 l)
+hFrozen : Continuous (StageLaw.frzVal 0 a.life (noise k p))
+left✝ : StageLaw.frzVal 0 a.life (noise k p) 0 = 0
+hFrozenRead : ∀ (t : ℝ≥0), ↑t < a.life → StageLaw.frzVal 0 a.life (noise k p) t = noise k p t
+right✝ :
+  ∀ (t : ℝ≥0),
+    a.life ≤ ↑t → StageLaw.frzVal 0 a.life (noise k p) t = StageLaw.frzVal 0 a.life (noise k p) a.life.toNNReal
+hB : ∀ (t : ℝ≥0), ↑t < a.life → cb C t = β t
+n l : ℕ
+hlt : ↑(dyad n l) < C.2.1
+i : Fin (List.length w.left)
+⊢ UC (C.2.2.2.1 i) (dyad n l)
+
+case refine_3
+k : ℝ
+hk : 0 < k
+w : Word
+a : Stage
+ha : N2_3.Regular w a
+β : ℝ≥0 → ℝ
+hβc : Continuous β
+hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+p : WordData (List.length w.left) (List.length w.right) × Stage := (wdOf w, a)
+D : XCode (List.length w.left) (List.length w.right) := zeroCode p
+C : XCode (List.length w.left) (List.length w.right) := integratedCode k p
+h0w : cw D 0 = a.W 0
+h0L : ∀ (i : Fin (List.length w.left)), cvL D i 0 = a.left w i 0
+h0R : ∀ (j : Fin (List.length w.right)), cvR D j 0 = a.right w j 0
+hw : ∀ (t : ℝ≥0), ↑t < a.life → cw (zeroCode (wdOf w, a)) t = a.W t
+hL : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (i : Fin (List.length w.left)), cvL (zeroCode (wdOf w, a)) i t = a.left w i t
+hR : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (j : Fin (List.length w.right)), cvR (zeroCode (wdOf w, a)) j t = a.right w j t
+hb0 : ∀ (t : ℝ≥0), cb D t = 0
+hpred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw D) (cvL D) (cvR D) β a.life
+hNoise : ∀ (t : ℝ≥0), ↑t < a.life → noise k p t = β t
+hNoise0 : noise k p 0 = 0
+hNc : ContinuousOn (noise k p) {t | ↑t < a.life}
+hLim : ∀ (t : ℝ≥0), 0 < t → ↑t = a.life → ∃ l, Tendsto (noise k p) (𝓝[<] t) (𝓝 l)
+hFrozen : Continuous (StageLaw.frzVal 0 a.life (noise k p))
+left✝ : StageLaw.frzVal 0 a.life (noise k p) 0 = 0
+hFrozenRead : ∀ (t : ℝ≥0), ↑t < a.life → StageLaw.frzVal 0 a.life (noise k p) t = noise k p t
+right✝ :
+  ∀ (t : ℝ≥0),
+    a.life ≤ ↑t → StageLaw.frzVal 0 a.life (noise k p) t = StageLaw.frzVal 0 a.life (noise k p) a.life.toNNReal
+hB : ∀ (t : ℝ≥0), ↑t < a.life → cb C t = β t
+n l : ℕ
+hlt : ↑(dyad n l) < C.2.1
+j : Fin (List.length w.right)
+⊢ UC (C.2.2.2.2 j) (dyad n l)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:122:30: error: unsolved goals
+k : ℝ
+hk : 0 < k
+w : Word
+a : Stage
+ha : N2_3.Regular w a
+β : ℝ≥0 → ℝ
+hβc : Continuous β
+hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+p : WordData (List.length w.left) (List.length w.right) × Stage := (wdOf w, a)
+D : XCode (List.length w.left) (List.length w.right) := zeroCode p
+C : XCode (List.length w.left) (List.length w.right) := integratedCode k p
+h0w : cw D 0 = a.W 0
+h0L : ∀ (i : Fin (List.length w.left)), cvL D i 0 = a.left w i 0
+h0R : ∀ (j : Fin (List.length w.right)), cvR D j 0 = a.right w j 0
+hw : ∀ (t : ℝ≥0), ↑t < a.life → cw (zeroCode (wdOf w, a)) t = a.W t
+hL : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (i : Fin (List.length w.left)), cvL (zeroCode (wdOf w, a)) i t = a.left w i t
+hR : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (j : Fin (List.length w.right)), cvR (zeroCode (wdOf w, a)) j t = a.right w j t
+hb0 : ∀ (t : ℝ≥0), cb D t = 0
+hpred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw D) (cvL D) (cvR D) β a.life
+hNoise : ∀ (t : ℝ≥0), ↑t < a.life → noise k p t = β t
+hNoise0 : noise k p 0 = 0
+hNc : ContinuousOn (noise k p) {t | ↑t < a.life}
+hLim : ∀ (t : ℝ≥0), 0 < t → ↑t = a.life → ∃ l, Tendsto (noise k p) (𝓝[<] t) (𝓝 l)
+hFrozen : Continuous (StageLaw.frzVal 0 a.life (noise k p))
+left✝ : StageLaw.frzVal 0 a.life (noise k p) 0 = 0
+hFrozenRead : ∀ (t : ℝ≥0), ↑t < a.life → StageLaw.frzVal 0 a.life (noise k p) t = noise k p t
+right✝ :
+  ∀ (t : ℝ≥0),
+    a.life ≤ ↑t → StageLaw.frzVal 0 a.life (noise k p) t = StageLaw.frzVal 0 a.life (noise k p) a.life.toNNReal
+hB : ∀ (t : ℝ≥0), ↑t < a.life → cb C t = β t
+hGood : Good C
+⊢ validCode k (wdOf w, a)
+'IGBlueprint.Lib.N42_1ForceCode.measurableSet_validCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ForceCode.path_of_validCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ForceCode.validCode_of_path' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

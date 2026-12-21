@@ -1,0 +1,7 @@
+'IGBlueprint.Lib.N8_2Shield.weakFor_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Shield.readChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Shield.readDown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Shield.continuous_readDown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Shield.InHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Shield.shieldLaw_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2Shield.shieldLimit_of_walks' depends on axioms: [propext, Classical.choice, Quot.sound]

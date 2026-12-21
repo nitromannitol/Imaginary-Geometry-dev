@@ -16,11 +16,10 @@ by the charged old-circle clock. The first approach lies inside
 the loop, whereas the real late flank and the exterior halfdisk
 miss the receiver's whole local arc except on its early real
 diameter. -/
-theorem actual_closure_side {a : PlaneRay} {r₀ u s T : ℝ}
+theorem actual_closure_side_of_approach {a : PlaneRay} {r₀ u s T : ℝ}
     (hg : a.geometricTo T) (hsT : s≤T) (hru : r₀<u)
-    (hc : a.closes u s) (hD : Disjoint (a.η '' Icc u s) (a.trace r₀))
-    (hI : InjOn a.η (Icc r₀ u))
-    (hLoop : Disjoint (a.η '' Ioo u s) (a.trace u))
+    (hc : a.closes u s)
+    (hBefore : ∀ v∈Ico r₀ u,a.η v∈jordanIn (a.η '' Icc u s))
     (e : Side) {X : ℝ→ℝ}
     (hXc : ContinuousOn X (Icc u s)) (hXm : StrictMonoOn X (Icc u s))
     (hXu : X u=0) (hXs : X s=fullTurn)
@@ -54,11 +53,14 @@ theorem actual_closure_side {a : PlaneRay} {r₀ u s T : ℝ}
     rfl
   obtain ⟨N,hN,hFmono,hFreal⟩ := hF.2.2
   obtain ⟨δ₀,hδ₀,hNB⟩ := Metric.mem_nhds_iff.1 hN
-  let ε := min (δ₀/2) ((s-u)/4)
-  have hε : 0<ε := lt_min (half_pos hδ₀) (div_pos (sub_pos.2 hc.1) (by norm_num))
+  let ε := min (δ₀/2) (min ((s-u)/4) ((u-r₀)/2))
+  have hε : 0<ε := lt_min (half_pos hδ₀) (lt_min (div_pos (sub_pos.2 hc.1) (by norm_num)) (half_pos (sub_pos.2 hru)))
+  have hεpast : ε<(u-r₀) := ((min_le_right _ _).trans (min_le_right _ _)).trans_lt (half_lt_self (sub_pos.2 hru))
+  have hεfuture : ε≤(s-u)/4 := (min_le_right _ _).trans (min_le_left _ _)
+  have hεN : ε≤δ₀/2 := min_le_left _ _
   let w₀ := (u+s)/2
   have hw₀ : w₀∈Ioo u s := ⟨by dsimp [w₀];linarith [hc.1],by dsimp [w₀];linarith [hc.1]⟩
-  have hεw : u+ε<w₀ := by dsimp [w₀,ε];linarith [min_le_right (δ₀/2) ((s-u)/4),hc.1]
+  have hεw : u+ε<w₀ := by dsimp [w₀];linarith [hεfuture,hc.1]
   have hu : u∈Icc u s := ⟨le_rfl,hc.1.le⟩
   have hs : s∈Icc u s := ⟨hc.1.le,le_rfl⟩
   have hεI : u+ε∈Icc u s := ⟨by linarith,hεw.le.trans hw₀.2.le⟩
@@ -76,7 +78,6 @@ theorem actual_closure_side {a : PlaneRay} {r₀ u s T : ℝ}
       extendFrom (RightHalf×ˢRightHalf) (Function.uncurry L) (W z,W w)+expTurn (P z) (P w)) :=
     ⟨hPair.1.mono (fun p hp=>⟨hSub hp.1,hSub hp.2.1,hp.2.2⟩),
       fun z hz w hw hn=>hPair.2 z (hSub hz) w (hSub hw) hn⟩
-  have hBefore := clean_approach_inside hg hsT hru hc hD hI hLoop
   have hAvoid (z : ℂ) (hz : z∈K)
       (hSide : 0<z.im ∨ (z.im=0 ∧ z.re∈e.opp.ray)) :
       f z∉A.pos '' Icc (u-ε) (u+ε) := by
@@ -105,7 +106,7 @@ theorem actual_closure_side {a : PlaneRay} {r₀ u s T : ℝ}
       have hFz : f z=a.η w := by rw [hZ,←hyw,hfl w hw']
       rw [hFz] at he
       by_cases hvu : v<u
-      · have hh := hBefore v hvu
+      · have hh := hBefore v ⟨by linarith [hv.1,hεpast],hvu⟩
         rw [he] at hh
         exact hh.1 ⟨w,hw',rfl⟩
       · have hEq := hc.2.2.1 ⟨le_of_not_gt hvu,hvs⟩ ⟨hw'.1,hws⟩ he
@@ -113,8 +114,7 @@ theorem actual_closure_side {a : PlaneRay} {r₀ u s T : ℝ}
   have hFearly (v : ℝ) (hv : v∈Icc u (u+ε)) : v∈N := by
     apply hNB
     rw [mem_ball,Real.dist_eq,abs_lt]
-    dsimp [ε] at hv
-    constructor <;> linarith [hv.1,hv.2,min_le_left (δ₀/2) ((s-u)/4)]
+    constructor <;> linarith [hv.1,hv.2,hεN]
   have hEarlyChart (r' : ℝ) (hr' : r'∈Ioo 0 r) : ∃ q d : ℝ,0<d ∧ |q|+d<r' ∧
       (∀ t∈Icc (q-d) (q+d),(F.F (f t)).im=0) ∧
       StrictMonoOn (fun t=>e.sign*(F.F (f t)).re) (Icc (q-d) (q+d)) := by
@@ -156,5 +156,29 @@ theorem actual_closure_side {a : PlaneRay} {r₀ u s T : ℝ}
     rw [h,hPosA u hc.1.le]
   exact flattened_closure_side ha hF hr (hfC.mono hSub) (hfi.mono hSub) hPair' h0 e hε
     hAvoid hEarlyChart hy hLateRead'
+
+
+/-- Specialization to the whole clean incoming history. -/
+theorem actual_closure_side {a : PlaneRay} {r₀ u s T : ℝ}
+    (hg : a.geometricTo T) (hsT : s≤T) (hru : r₀<u)
+    (hc : a.closes u s) (hD : Disjoint (a.η '' Icc u s) (a.trace r₀))
+    (hI : InjOn a.η (Icc r₀ u))
+    (hLoop : Disjoint (a.η '' Ioo u s) (a.trace u))
+    (e : Side) {X : ℝ→ℝ}
+    (hXc : ContinuousOn X (Icc u s)) (hXm : StrictMonoOn X (Icc u s))
+    (hXu : X u=0) (hXs : X s=fullTurn)
+    {ell : ℝ→ℂ} {n : ℤ}
+    (hE : ∀ v∈Icc u s,
+      ell v=(s:ℂ)+bdLog s (a.inv s) (cis (a.w s+e.sign*X v))-
+        ((a.w s+e.sign*X v):ℂ)*Complex.I+(n:ℂ)*(2*Real.pi*Complex.I))
+    (hExp : ∀ v∈Icc u s,Complex.exp (ell v)=a.η v)
+    {A B : Passage} (ha : A.localArc u)
+    (hPosA : ∀ v≤s,A.pos v=a.η v)
+    (hPosB : ∀ v∈Icc u s,B.pos v=a.η v)
+    {F : Flattening} (hF : F.straight A u) :
+    ∀ᶠ w in 𝓝[<] s,0<F.height e.opp B w := by
+  exact actual_closure_side_of_approach hg hsT hru hc
+    (fun v hv=>clean_approach_inside hg hsT hru hc hD hI hLoop v hv.2)
+    e hXc hXm hXu hXs hE hExp ha hPosA hPosB hF
 
 end IGBlueprint.Lib.N28_2

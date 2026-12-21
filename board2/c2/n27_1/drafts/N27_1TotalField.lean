@@ -54,9 +54,9 @@ theorem pullAdd_add_regular {U V : Window} {f : ℂ → ℂ} {b g : ℂ → ℝ}
   have hi2 := integrable_mul_test' hgc φ
   calc pullAdd V f b (h + regular U g) φ
       = (h + regular U g) (P φ) + ∫ z, b z * φ z := hPe _ φ
-    _ = h (P φ) + ∫ z, g (f z) * φ z + ∫ z, b z * φ z := by
+    _ = h (P φ) + (∫ z, g (f z) * φ z) + ∫ z, b z * φ z := by
         rw [show (h + regular U g) (P φ) = h (P φ) + regular U g (P φ) from rfl,
-          N25_2.regular_apply hgU, hPi]
+          N25_2.regular_apply hgU, hPi g φ]
     _ = h (Q φ) + ∫ z, (b z + g (f z)) * φ z := by
         rw [hPQ, add_assoc, add_comm (∫ z, g (f z) * φ z), ← integral_add hi1 hi2]
         congr 1

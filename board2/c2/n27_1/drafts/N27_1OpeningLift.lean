@@ -98,16 +98,15 @@ theorem f_eq_ratio (hz : 0 < o.z.im) {w : ℂ} (hw : w ≠ star o.z) :
   have h5 : star o.z - w ≠ 0 := sub_ne_zero.2 (Ne.symm hw)
   simp only [Opening.f, Opening.poleImage]
   field_simp
-  ring
+  try ring
 
 theorem hasDerivAt_f {w : ℂ} (hw : w ≠ star o.z) :
     HasDerivAt o.f (o.poleImage * (o.z - star o.z) / (w - star o.z) ^ 2) w := by
   have h := (((hasDerivAt_id' w).sub_const o.z).const_mul o.poleImage).div
     ((hasDerivAt_id' w).sub_const (star o.z)) (sub_ne_zero.2 hw)
-  have hfun : o.f = fun x => o.poleImage * (x - o.z) / (x - star o.z) := rfl
-  rw [hfun]
-  convert h using 1
-  ring
+  have hval : (o.poleImage * 1 * (w - star o.z) - o.poleImage * (w - o.z) * 1) /
+      (w - star o.z) ^ 2 = o.poleImage * (o.z - star o.z) / (w - star o.z) ^ 2 := by ring
+  exact h.congr_deriv hval
 
 theorem deriv_f_eq (hz : 0 < o.z.im) {w : ℂ} (hw : w ≠ star o.z) :
     deriv o.f w = deriv o.f 0 * (1 / (1 - w / star o.z) ^ 2) := by
@@ -117,7 +116,7 @@ theorem deriv_f_eq (hz : 0 < o.z.im) {w : ℂ} (hw : w ≠ star o.z) :
   have h5 : star o.z - w ≠ 0 := sub_ne_zero.2 (Ne.symm hw)
   rw [(hasDerivAt_f o hw).deriv, (hasDerivAt_f o h0).deriv]
   field_simp
-  ring
+  try ring
 
 /-- `o.f′(0)` has argument `a.w + π/2`. -/
 theorem argOf_deriv_f_zero (hz : 0 < o.z.im) :
@@ -141,7 +140,7 @@ theorem argOf_deriv_f_zero (hz : 0 < o.z.im) :
     simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat]
     rw [← hmul]
     field_simp
-    ring
+    try ring
   rw [hval]
   have := N29_1.argOf_product (argOf_cis' o.a.w)
     (N29_1.argOf_product (argOf_cis' (π / 2)) (N4_5X.argOf_pos hc))
@@ -172,7 +171,8 @@ theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
     have hc : ContinuousAt (fun w : ℂ => (1 - w / o.z) / (1 - w / star o.z)) w :=
       (continuousAt_const.sub (continuousAt_id.div_const _)).div
         (continuousAt_const.sub (continuousAt_id.div_const _)) hden
-    exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
+    exact (continuousAt_const.add
+      ((Complex.continuousAt_arg hslit).comp_of_eq hc rfl)).continuousWithinAt
   · simp [liftF]
   · intro w hw
     obtain ⟨ha, hb⟩ := hsmall w hw
@@ -201,7 +201,8 @@ theorem exists_lift_df (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
       Complex.mem_slitPlane_iff.2 (Or.inl (re_inv_sq_pos hb))
     have hc : ContinuousAt (fun w : ℂ => 1 / (1 - w / star o.z) ^ 2) w :=
       continuousAt_const.div ((continuousAt_const.sub (continuousAt_id.div_const _)).pow 2) hden
-    exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
+    exact (continuousAt_const.add
+      ((Complex.continuousAt_arg hslit).comp_of_eq hc rfl)).continuousWithinAt
   · simp [liftDF]
   · intro w hw
     obtain ⟨-, hb⟩ := hsmall w hw
@@ -217,7 +218,12 @@ theorem sameBranch_f_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
     ContinuousOn (Opening.sameBranch N o.f o.a.w) (closure (points N.outer.inside)) ∧
       Opening.sameBranch N o.f o.a.w 0 = o.a.w ∧
       ∀ w ∈ closure (points N.outer.inside), ArgOf (Opening.sameBranch N o.f o.a.w w) (o.f w) :=
-  Classical.epsilon_spec ⟨liftF o, exists_lift_f o hR hz hK⟩
+  by
+    have h := Classical.epsilon_spec (p := fun l : ℂ → ℝ =>
+      ContinuousOn l (closure (points N.outer.inside)) ∧ l 0 = o.a.w ∧
+        ∀ z ∈ closure (points N.outer.inside), ArgOf (l z) (o.f z))
+      ⟨liftF o, exists_lift_f o hR hz hK⟩
+    exact h
 
 /-- **`sameBranch` of the opening's derivative is a continuous lift, on a small nest.** -/
 theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
@@ -227,7 +233,12 @@ theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
       Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) 0 = o.a.w + π / 2 ∧
       ∀ w ∈ closure (points N.outer.inside),
         ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w) (deriv o.f w) :=
-  Classical.epsilon_spec ⟨liftDF o, exists_lift_df o hR hz hK⟩
+  by
+    have h := Classical.epsilon_spec (p := fun l : ℂ → ℝ =>
+      ContinuousOn l (closure (points N.outer.inside)) ∧ l 0 = o.a.w + π / 2 ∧
+        ∀ z ∈ closure (points N.outer.inside), ArgOf (l z) (deriv o.f z))
+      ⟨liftDF o, exists_lift_df o hR hz hK⟩
+    exact h
 
 /-- **The opening maps the upper half-plane minus `z` into the punctured disc.** -/
 theorem f_mem_puncDisc (hz : 0 < o.z.im) {w : ℂ} (hw : 0 < w.im) (hwz : w ≠ o.z) :
@@ -258,6 +269,120 @@ theorem f_mem_puncDisc (hz : 0 < o.z.im) {w : ℂ} (hw : 0 < w.im) (hwz : w ≠ 
   · show o.poleImage * (w - o.z) / (w - star o.z) ∉ ({0} : Set ℂ)
     rw [mem_singleton_iff]
     exact div_ne_zero (mul_ne_zero (fun h => by rw [h, norm_zero] at hP; norm_num at hP) h4) h3
+
+/-- **The opening maps the closed upper half-plane into the closed disc.** -/
+theorem norm_f_le_one (hz : 0 < o.z.im) {w : ℂ} (hw : 0 ≤ w.im) : ‖o.f w‖ ≤ 1 := by
+  have h1 := z_ne_zero o hz
+  have hws : w ≠ star o.z := by
+    intro h; have := congrArg Complex.im h
+    rw [Complex.star_def, Complex.conj_im] at this; linarith
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hws
+  have hP : ‖o.poleImage‖ = 1 := by
+    simp only [Opening.poleImage, cis]
+    rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, Complex.star_def, Complex.norm_conj,
+      one_mul, div_self (norm_ne_zero_iff.2 h1)]
+  have hle : ‖w - o.z‖ ≤ ‖w - star o.z‖ := by
+    have hsq : ‖w - o.z‖ ^ 2 ≤ ‖w - star o.z‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+      simp only [Complex.sub_re, Complex.sub_im, Complex.star_def, Complex.conj_re,
+        Complex.conj_im]
+      nlinarith [mul_nonneg hw hz.le]
+    exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) hsq
+  show ‖o.poleImage * (w - o.z) / (w - star o.z)‖ ≤ 1
+  rw [norm_div, norm_mul, hP, one_mul, div_le_one (norm_pos_iff.2 h3)]
+  exact hle
+
+/-- The opening map is continuous at every point of the closed upper half-plane. -/
+theorem continuousAt_f (hz : 0 < o.z.im) {w : ℂ} (hw : 0 ≤ w.im) : ContinuousAt o.f w := by
+  have hws : w - star o.z ≠ 0 := by
+    refine sub_ne_zero.2 fun h => ?_
+    have := congrArg Complex.im h
+    rw [Complex.star_def, Complex.conj_im] at this; linarith
+  show ContinuousAt (fun w : ℂ => o.poleImage * (w - o.z) / (w - star o.z)) w
+  exact (continuousAt_const.mul (continuousAt_id.sub continuousAt_const)).div
+    (continuousAt_id.sub continuousAt_const) hws
+
+/-- The pole image is nonzero. -/
+theorem poleImage_ne_zero (hz : 0 < o.z.im) : o.poleImage ≠ 0 := by
+  unfold Opening.poleImage
+  exact div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_z_ne_zero o hz)) (z_ne_zero o hz)
+
+/-- The opening inverse is continuous off the pole image. -/
+theorem continuousAt_inv {v : ℂ} (hv : v ≠ o.poleImage) : ContinuousAt o.inv v := by
+  show ContinuousAt (fun v => (v * star o.z - o.poleImage * o.z) / (v - o.poleImage)) v
+  exact ((continuousAt_id.mul continuousAt_const).sub continuousAt_const).div
+    (continuousAt_id.sub continuousAt_const) (sub_ne_zero.2 hv)
+
+/-- **The opening map undoes its inverse** off the pole image (map-back of decoded segments). -/
+theorem f_inv (hz : 0 < o.z.im) {v : ℂ} (hv : v ≠ o.poleImage) : o.f (o.inv v) = v := by
+  have hP : o.poleImage ≠ 0 := poleImage_ne_zero o hz
+  have hvP : v - o.poleImage ≠ 0 := sub_ne_zero.2 hv
+  have hD : star o.z - o.z ≠ 0 := by
+    intro h
+    have h' := congrArg Complex.im h
+    rw [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.zero_im] at h'
+    linarith
+  have h1 : o.inv v - o.z = v * (star o.z - o.z) / (v - o.poleImage) := by
+    rw [eq_div_iff hvP]
+    unfold Opening.inv
+    rw [sub_mul, div_mul_cancel₀ _ hvP]
+    ring
+  have h2 : o.inv v - star o.z = o.poleImage * (star o.z - o.z) / (v - o.poleImage) := by
+    rw [eq_div_iff hvP]
+    unfold Opening.inv
+    rw [sub_mul, div_mul_cancel₀ _ hvP]
+    ring
+  have hfe : o.f (o.inv v) = o.poleImage * (o.inv v - o.z) / (o.inv v - star o.z) := rfl
+  rw [hfe, h1, h2]
+  field_simp
+  try ring
+
+/-- The opening map sends the open lower half-plane (minus the conjugate pole) outside the closed
+disc. -/
+theorem one_lt_norm_f (hz : 0 < o.z.im) {w : ℂ} (hw : w.im < 0) (hws : w ≠ star o.z) :
+    1 < ‖o.f w‖ := by
+  have h1 := z_ne_zero o hz
+  have h3 : w - star o.z ≠ 0 := sub_ne_zero.2 hws
+  have hP : ‖o.poleImage‖ = 1 := by
+    simp only [Opening.poleImage, cis]
+    rw [norm_div, norm_mul, Complex.norm_exp_ofReal_mul_I, Complex.star_def, Complex.norm_conj,
+      one_mul, div_self (norm_ne_zero_iff.2 h1)]
+  have hlt : ‖w - star o.z‖ < ‖w - o.z‖ := by
+    have hsq : ‖w - star o.z‖ ^ 2 < ‖w - o.z‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+      simp only [Complex.sub_re, Complex.sub_im, Complex.star_def, Complex.conj_re,
+        Complex.conj_im]
+      nlinarith [mul_pos (neg_pos.2 hw) hz]
+    exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hsq
+  show 1 < ‖o.poleImage * (w - o.z) / (w - star o.z)‖
+  rw [norm_div, norm_mul, hP, one_mul, one_lt_div (norm_pos_iff.2 h3)]
+  exact hlt
+
+/-- **The inverse opening map lands in the closed upper half-plane** on the closed disc minus the
+pole image. -/
+theorem im_inv_nonneg (hz : 0 < o.z.im) {v : ℂ} (hv1 : ‖v‖ ≤ 1) (hv : v ≠ o.poleImage) :
+    0 ≤ (o.inv v).im := by
+  have hP : o.poleImage ≠ 0 := poleImage_ne_zero o hz
+  have hvP : v - o.poleImage ≠ 0 := sub_ne_zero.2 hv
+  have hD : star o.z - o.z ≠ 0 := by
+    intro h
+    have h' := congrArg Complex.im h
+    rw [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.zero_im] at h'
+    linarith
+  have h2 : o.inv v - star o.z = o.poleImage * (star o.z - o.z) / (v - o.poleImage) := by
+    rw [eq_div_iff hvP]
+    unfold Opening.inv
+    rw [sub_mul, div_mul_cancel₀ _ hvP]
+    ring
+  have hws : o.inv v ≠ star o.z := by
+    intro h
+    have h0 : o.inv v - star o.z = 0 := sub_eq_zero.2 h
+    rw [h2] at h0
+    exact div_ne_zero (mul_ne_zero hP hD) hvP h0
+  by_contra hneg
+  have hlt : 1 < ‖o.f (o.inv v)‖ := one_lt_norm_f o hz (not_le.1 hneg) hws
+  rw [f_inv o hz hv] at hlt
+  linarith
 
 end OpeningLift
 

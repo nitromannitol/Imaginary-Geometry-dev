@@ -1,0 +1,1 @@
+'IGBlueprint.n6_4' depends on axioms: [propext, Classical.choice, Quot.sound]

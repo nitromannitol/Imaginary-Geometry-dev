@@ -31,7 +31,7 @@ theorem map_eq_gffLaw_of {W : Window} (hW : LQGMetric.ZBAdmissible W) {Ω : Type
   have e3 : P.map (fun ω => h ω - regular W m) =
       (gffLaw W m).map (fun T => T - regular W m) := by
     rw [e1, ← e2]
-    rfl
+    try rfl
   calc P.map h = (P.map (fun ω => h ω - regular W m)).map (fun T => T + regular W m) := by
         rw [Measure.map_map (f := fun ω => h ω - regular W m) ha (hs.comp hh)]
         congr 1

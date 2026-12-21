@@ -410,11 +410,11 @@ theorem firstTime_outerCircle_eq_arc {R : ℝ} (hR : 0 < R) {c : Curve}
   have harc_sub : (openingArc R).trace ⊆ outerCircle R := by
     rintro p hp
     obtain ⟨s, -, hs⟩ := mem_openingArc_trace hp
-    rw [← hs]
+    rw [hs]
     intro hmem
     obtain ⟨z, hz, he⟩ := hmem
     have hze := OnePoint.coe_injective he
-    rw [← hze, Metric.mem_ball, dist_zero_right, norm_openingArcF hR.le] at hz
+    rw [hze, Metric.mem_ball, dist_zero_right, norm_openingArcF hR.le] at hz
     exact lt_irrefl _ hz
   have hle : c.firstTime (outerCircle R) ≤ c.firstTime (openingArc R).trace := by
     unfold Curve.firstTime
@@ -505,8 +505,7 @@ theorem firstTime_outerCircle_eq_arc {R : ℝ} (hR : 0 < R) {c : Curve}
             induction p using OnePoint.rec with
             | infty => simp [pole, pt]
             | coe u =>
-              simp only [mem_compl_iff, mem_insert_iff, OnePoint.coe_ne_infty, false_or,
-                mem_image, pt, OnePoint.coe_inj, exists_eq_right, mem_setOf_eq, not_le]
+              simp [pole, pt, OnePoint.coe_eq_coe, not_le]
           rw [heq]
           exact isOpen_pt_image_local (isOpen_lt Complex.continuous_im continuous_const)
       rcases mem_insert_iff.1 (hcl_H htr) with h1 | ⟨u, hu, he⟩

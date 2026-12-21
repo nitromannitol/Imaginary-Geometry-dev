@@ -89,3 +89,17 @@ Actual 11:57Z: ActualFiniteTargetCoupling drafts the actual common countable Rec
 Actual 11:58Z: NormalizedPrefixRead drafts Borel sampled capacity inverse with exact strict-interior clock match. 194 board modules. Next concrete joint stopped prefix records and least-enclosure event transfer.
 
 Actual 11:59Z: FrozenPrefixParameters drafts explicit Borel frozen target scale and initial intermediate second gap from original stopped driver/force reads. 195 board modules.
+
+Actual 12:00Z: BorelTargetChart drafts joint Borel physical inverse and forward normalized chart via measurable embedding, seed read 0. 196 board files. Next actual stopped measurable sample observation from full terminal trace, finite test selection and transfer.
+
+Actual 12:01Z: StoppedTraceRecord drafts actual stopped-sigma Borel physical trace including endpoint through native LP11 reconstruction. 197 board files. Use these as source/frozen records in actual tests.
+
+Actual 12:02Z: NormalizedObservation drafts stopped-record Borel live capacity and tip observation, exact physical-clock interpretation. 198 drafts.
+
+Actual 12:03Z: ActualColumnSampleHull proves written actual normalized image physical trace-range hull identity for all strict prefixes. 199 drafts.
+
+Actual 12:04Z: PhysicalCoverSelector drafts concrete Borel selector and exact exit equivalence, least-index disjoint coverage. 200 draft modules hashed. Combine with stopped and universal prefix read to derive finite test measure domination.
+
+Actual 12:05Z: NormalizedHorizon drafts exact Borel sampled capacity endpoint and extends sampled inverse/observation to equality at stop. 201 sources hashed.
+
+Actual 12:06Z: ActualColumnTipIdentity drafts exact closed-prefix normalized physical tip identity via LP11, including stop endpoint. 202 board sources.

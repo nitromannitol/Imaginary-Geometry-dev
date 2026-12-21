@@ -1,0 +1,10 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1CleanReturn.lean:28:54: error: Type mismatch
+  le_rfl
+has type
+  ?m.151 ≤ ?m.151
+but is expected to have type
+  s ∈ Iic s
+'IGBlueprint.Lib.N28_1CleanReturn.clean_of_first_repeat' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

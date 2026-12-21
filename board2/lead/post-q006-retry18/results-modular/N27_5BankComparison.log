@@ -1,0 +1,50 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:58:34: warning: `if_false` has been deprecated: Use `ite_false` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:61:15: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:87:51: error: unexpected token '|*'; expected '|' or '|ₘ'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:84:88: error(lean.invalidField): Invalid field `mul_pos`: The environment does not contain `Real.lt.mul_pos`, so it is not possible to project the field `mul_pos` from an expression
+  Real.pi_pos
+of type `Real.lt✝ 0 π`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:84:88: error(lean.invalidField): Invalid field `mul_pos`: The environment does not contain `Real.lt.mul_pos`, so it is not possible to project the field `mul_pos` from an expression
+  Real.pi_pos
+of type `Real.lt✝ 0 π`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:84:88: error(lean.invalidField): Invalid field `mul_pos`: The environment does not contain `Real.lt.mul_pos`, so it is not possible to project the field `mul_pos` from an expression
+  Real.pi_pos
+of type `Real.lt✝ 0 π`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:84:88: error(lean.invalidField): Invalid field `mul_pos`: The environment does not contain `Real.lt.mul_pos`, so it is not possible to project the field `mul_pos` from an expression
+  Real.pi_pos
+of type `Real.lt✝ 0 π`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:87:34: error: unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:87:4: error: Identifier <missing> not found
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5BankComparison.lean:69:78: error: unsolved goals
+k : ℝ
+hk : flowing k
+a b : Passage
+s t : ℝ
+hr : a.rule b k s t
+hχ : 0 < chi k
+hP : 0 < period k
+e : Side
+hc : a.crossesAt b s t e
+d : ℝ
+hs : a.signed b k s t e d
+hd : e.sign * d ∈ Ioo (-π * chi k) 0
+i : ℤ
+hi : d = b.offset - a.offset + ↑i * period k
+j : ℤ
+hj : 0 = b.offset - a.offset + ↑j * period k
+he : d = ↑(i - j) * period k
+habs : |d| < period k
+hins : |↑(i - j)| < 1
+⊢ False
+'IGBlueprint.Lib.N27_5BankComparison.equal_bank_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5BankComparison.both_bank_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5BankComparison.gap_reversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5BankComparison.no_reversed_bank_difference' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_5BankComparison.compare_carried_banks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5BankComparison.equal_residue_no_cross' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

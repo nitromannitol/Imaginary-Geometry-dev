@@ -1220,3 +1220,172 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
 - Critical: b-1221-0551 still queued (host MemAvailable ~8G < 20G). 6.3 chain + N23_1Strict static review complete, no defect (6.3-fallback/STATIC-REVIEW.md).
 - 8.2 row 10 (b)-(c): new board module 8.2/N8_2FarGap.lean (name checked free on all branches): far force points stay far under the frozen IsIntegratedSLEPath spec; removal drift bound; accumulated-energy bound and energy-cut identity against Lib N6_1Prog. Added to stage-next.sh (27 modules), READY-INCREMENTS C, AuditN92 axiom prints. Not compiled; READY only after the managed ticket.
 - Next: row 10 (a) driver/exit bound and GirsanovSetup trace; main fetch due ~12:15Z.
+
+## 2026-12-21T12:01:43Z igc-c1 — 8.2 row 10 glue
+- New board module 8.2/N8_2DensCoup.lean (name checked free on all branches): exists_coupling_of_density (density -> coupling with disagreement <= int (1-rho)), lintegral_one_sub_le (<= sqrt(int rho^2 - 1)), exists_coupling_of_weight (6.1 DensityBound form, no measurability assumed). Staged as module 28; AuditN92 prints added.
+- Checked that frozen n6_1 cannot give FarStage directly (Boxes.comparison forces equal cumulatives beyond the far mark). Row 10 is now traced to named ancestors: 6.1 splice + uniqueness (N6_1Input/Setup/Law, N2_1.law_eq), board N8_2FarGap energy, board N8_2DensCoup coupling, and a stopped-to-full lifting. Recorded in NEARTOP-DECOMPOSITION.md.
+- b-1221-0551 still queued; MemAvailable ~4.7G.
+
+## 2026-12-21T12:03:15Z igc-c1 — main fetch
+- github/main still 534eea09, ancestor of HEAD 8e7c2a41; no merge needed. Next fetch due by ~13:05Z.
+- 8.2 row 16: added drift_energyL_le / drift_energyR_le to board N8_2FarGap (generic removal-drift energy, O(delta^2) in the N8_2Hull window).
+
+## 2026-12-21T12:13:56Z igc-c1 — 8.2 C1 reduction
+- New board module 8.2/N8_2AgreeMeas.lean (staged as 29th): measurable agreement event (rational-time reduction), and farStage_of_tiltData: N8_2Up.FarStage k follows from per-mark TiltData (tilted splice with energies e_n -> 0). N8_2DensCoup gained exists_coupling_of_tilt (no disintegration) and tendsto lemmas. AuditN92 prints added.
+- Row 10 remaining: only TiltData (the 6.1-pattern splice; energy via N8_2FarGap, law identification via Lib N2_3Stage.isStageLaw_unique).
+- b-1221-0551 still queued (MemAvailable ~2.7G).
+
+## 2026-12-21T12:20:19Z igc-c1 — 30-min record
+- Board 8.2 since 12:05: N8_2AgreeMeas (measurable agreement event, farStage_of_tiltData, eta_eq_of_W_eq), N8_2DensCoup (exists_coupling_of_tilt, energy limits), N8_2FarGap (drift_energyL/R_le, thresholdCondition_castSucc_iff). Self-review fixed 3 elaboration risks in N8_2AgreeMeas (explicit Surjective, typed subset lambdas, local Countable Side as in Lib N4_5FrozenObserve).
+- Row 10 (C1) is now FarStage <- TiltData. TiltData is traced to the N6_1Setup splice ancestors; (T) is discharged and (L1) proved-B. Open: (L2), a stop equal to the lifetime in Leo's contClosed assembly.
+- Ticket b-1221-0551 still waiting (12 ahead; MemAvailable 1.8G vs 20G needed). github/main 534eea09 unchanged at 12:03Z. 29 modules staged for the next 8.2 ticket.
+
+## 2026-12-21T12:26:57Z igc-c1 — 8.2 row 10: last pathwise piece drafted
+- New board module 8.2/N8_2FarPath.lean (staged as 30th): vpath_of_thr (Lib vpath with explicit order/threshold premises), thr_farLeft_iff, limg_le_start, vpath_farLeft. With N8_2AgreeMeas.farStage_of_tiltData, FarStage now needs only the TiltData assembly (a port of N6_1Setup), with every ingredient named or PROVED-B.
+- Queue unchanged (b-1221-0551 waiting; MemAvailable 1.6G).
+
+## 2026-12-21T12:32Z checkpoint
+- Queue is moving: MemAvailable 57G; builds for lead, neon1 and claude2 are active. b-1221-0551 is still queued (immutable, untouched).
+- 8.2 board (uncompiled, staged):
+  - New module 31, N8_2FarDrift: drift_thDrift_eq_of_energy (Lib proof with energy_le made a premise), msum_append_single, wdrift_sub_farLeft, farLeft_energy_le.
+  - N8_2FarPath gains bridge (H) hull_subset_closedBall (via N15_3Good.isPreconnected_farReg; N37_3Cross is NOT usable since it reaches S08) and window_bounds.
+  - Row 10 TiltData inputs are complete; the remaining step is the assembly port of N6_1Setup.girsanovSetup.
+
+## 2026-12-21T12:43Z READY FOR LEAD REVIEW: 4d54757b on team/c1
+- Ticket b-1221-0551 got a slot at 12:34Z and finished at 12:40:58Z. LQ log 1221-055234-3976438; results in batch/b-1221-0551/results/.
+  - VerifiedSubset PASS ("Build completed successfully", 22714 jobs); hashes all OK.
+  - ActualGroup FAIL in N6_3CondCore only, which is section B in READY-INCREMENTS.
+- Pushed 4d54757b, with 12 Lib files:
+  - the 7 exact W1 N22_1 blobs: AbsoluteExitUnique, AbsoluteRayUniqueness, AbsoluteRayUniquenessActive, AbsoluteRayUniquenessPassive, AbsoluteSlabCharComparison, ExitWitnessComplete, FullLocalUnique;
+  - N23_1Strict;
+  - N6_3MeetEvent, N6_3LandMerge, N6_3LandCore, N6_3LandSet.
+- Axioms are standard-only: n23_1_strict, n23_1_strict_root_check and 17 N6_3 declarations (audit logs in results/).
+- Gates: frozen 0, NOLEAK 0, dup 0. The commit closure imports only tracked files. Main 534eea09 (fetched 12:43Z) is an ancestor.
+- Storage cleanup: storage-cleanup/remove-1241.log removed 35 setup JSONs, 345841664 bytes (0.32 GiB); disk 108G free.
+- 6.3 remainder:
+  - CondCore has a universe error: pos_of_law uses {Ω α : Type*}, but Positive is at Type. The fix is {Ω α : Type}, with no statement change.
+  - CondAll, PieceCoupling, CoverAll and Root are uncompiled (they import CondCore).
+  - These 5 go to the next ticket, with the 8.2 board modules.
+
+## 2026-12-21T12:46Z ticket b-1221-1245 submitted (the only C1 ticket; b-1221-0551 is done)
+- Contents:
+  - the 6.3 remainder: N6_3CondCore (universe fix {Ω α : Type}, and h1 ▸ replaced by an explicit rw), CondAll, PieceCoupling, CoverAll, Root, and AuditRoot (S06 body vs frozen n6_3);
+  - the 24 extraction-free 8.2 board modules (closure free of S07-S09 and of the extraction files), copied into the tree untracked for compile verification only.
+- The 8 extraction-dependent 8.2 modules (Pocket, Root, Down, Split, Chain, ReadMeas, Match, Markov) and the extraction stay for the following ticket, so 6.3 CoverAll and Root do not depend on the N6_6Pocket extraction.
+- Staging: batch/stage-63b.sh. Gates 0/0/0 including the new modules. 29 hashed sources, 253 axiom probes.
+- The cleanup after b-1221-0551 was logged at 12:41 (remove-1241.log).
+
+## 2026-12-21T13:02Z 30-min record
+- Ticket b-1221-1245 (6.3 remainder + 24 extraction-free 8.2 modules) is still queued, about 4th of 8 entries; MemAvailable 54G. The 29 tree sources are frozen for the ticket.
+- 8.2 row 10 (FarStage), board only, uncompiled:
+  - N8_2FarTilt (module 33): map_eq_stageLaw, FarSetup (the 8.2 GirsanovSetup), tiltData_of_setup via girsanov_energy, farStage_of_farSetup.
+  - N8_2FarAgree (module 34):
+    - vpath_far, zpath_beyond;
+    - sample_far (sample_v analogue);
+    - mem_at_of_before, eq_at_of_before;
+    - agreeWithin_far (P): pathwise AgreeWithin from the splice + U1/U2/U3 + eta_eq_of_W_eq + threshold transfer at the lifetime.
+  - Row 10 is now reduced to (M), the measure-level port of N6_1Setup.girsanovSetup feeding sample_far/agreeWithin_far a.e. Every pathwise ingredient is PROVED-B.
+- Main was last fetched at 12:42 (534eea09); next fetch by 13:42.
+
+## 2026-12-21T13:25Z READY FOR LEAD REVIEW: 6e2d4c2d (team/c1)
+- **Commit:** 6e2d4c2d = github/team/c1, "Add the ticket-verified 6.3 conditional-line modules N6_3CondCore and N6_3CondAll."
+- **Files:** IGBlueprint/Lib/N6_3CondCore.lean (sha 1c0ec885…), IGBlueprint/Lib/N6_3CondAll.lean (sha 36bf877b…).
+- **Build:** ticket b-1221-1245, LQ log 1221-124621-574327-lean.log (slot 13:14Z, exit 13:20Z, rc=1 for other modules). VerifiedSubset PASS; hashes all OK.
+- **Audit:** standard axioms only (AuditN6_3CondCore 2 declarations, AuditN6_3CondAll 1).
+- **Gates:** frozen 0, NOLEAK 0, dup 0. The commit closure imports only tracked files plus CondCore. Main 534eea09 is an ancestor (fetched 13:25Z).
+- **Storage cleanup:** remove-1320.log, 14 setup JSONs, 114397184 bytes; 103G free.
+- **Ticket b-1221-1245, other results:**
+  - Also PASS: N8_2Prem, N8_2Cap, N8_2Heights, N8_2Hull, N8_2FarGap, N8_2FarUnique (audits standard-only; board-only, uncommitted).
+  - Failures:
+    - N6_3PieceCoupling: implicit y; fixed.
+    - N8_2Wall: missing import IGBlueprint.Updates; rw-motive on Fin length (replaced by explicit getElem show and lt_of_lt_of_eq).
+    - N8_2Couple and N8_2Prox: Tendsto codomain inferred as the bare subtype; (β := ProbabilityMeasure X).
+    - N8_2PocketTop: Middle import; HO unification in comp_continuousWithinAt, fixed with explicit f and x.
+    - N8_2DensCoup: Measure.map_smul AEMeasurable side goals; comp-vs-lambda show; zero_le now implicit, also fixed in AgreeMeas and FarTilt.
+- **Next ticket b-1221-1323 submitted 13:25Z:**
+  - 6.3 remainder: PieceCoupling, CoverAll, Root + AuditRoot.
+  - 24 refreshed 8.2 copies.
+  - Row-10 modules: FarTilt, FarAgree, FarSetup (30 modules, 31 audits, gates 0/0/0).
+  - Extraction and its 8 dependents deferred (8.2/stage-next2.sh), so that 6.3 CoverAll is verified against the integrated N6_6Pocket.
+- **Row 10 (FarStage):** fully drafted on the board, no named missing input.
+  - N8_2FarSetup.farStage : FarStage q (q > 0), via farSetup (port of N6_1Setup.girsanovSetup) and FarTilt.farStage_of_farSetup_eventually.
+
+## 2026-12-21T13:29Z ticket b-1221-1323 exited (rc=1); b-1221-1328 submitted
+- **b-1221-1323:** slot 13:24Z, exit 13:26Z.
+  - PASS with standard audits: N6_3PieceCoupling (the implicit-y fix), N8_2Couple, N8_2PocketTop, N8_2DensCoup, and again Cap, Heights, FarGap. VerifiedSubset PASS.
+  - N6_3CoverAll failed: `le_or_lt` is renamed to `le_or_gt`; `Denumerable.ofNat_encode` failed to rewrite because of an Encodable-instance mismatch (now an explicit equation checked by defeq). Both fixed with no statement change. Root was blocked.
+  - Other failures:
+    - N8_2Wall: getElem bound proof type, fixed via congrArg on an explicit equation.
+    - N8_2Shield: empty `simp only` removed.
+    - N8_2Prox: empty `dsimp only` removed; LevyProkhorov.ofMeasure (α := ProbabilityMeasure X).
+- **Storage cleanup:** remove-1328.log, 8 regenerated setup JSONs, 67149824 allocated bytes.
+- **b-1221-1328 submitted:** same 30 modules / 31 audits, with the board fixes refreshed into the tree (batch/stage-63d.sh, PREV=b-1221-1323). Gates 0/0/0.
+
+## 2026-12-21T13:34Z ticket b-1221-1328 exited (rc=1); b-1221-1333 submitted
+- **b-1221-1328:** slot 13:29Z, exit ~13:31Z.
+  - Newly PASS with standard audits: N8_2Prox, N8_2Shield, N8_2Half.
+  - PieceCoupling, Couple, PocketTop, Cap, Heights, FarGap PASS again; VerifiedSubset PASS.
+  - Remaining failures:
+    - N6_3CoverAll 277: whnf timeout. The witness `encode` used the searched Encodable instance, while `ofNat_encode` uses `Denumerable.toEncodable`. Fixed by building the witness with `@Encodable.encode _ Denumerable.toEncodable`; no statement change.
+    - N8_2Wall 156: fixed with `List.getElem_concat_length`.
+- **Storage cleanup:** remove-1333.log, 5 setup JSONs, 43601920 bytes.
+- **b-1221-1333 submitted:** same 30 modules / 31 audits (stage-63d.sh, PREV=b-1221-1328). Gates 0/0/0.
+
+## 2026-12-21T13:42Z READY FOR LEAD REVIEW — 23e89063 (team/c1): 6.3 lane complete
+- **Commit:** 23e89063, "Add the ticket-verified 6.3 cover modules N6_3PieceCoupling and N6_3CoverAll and the root module N6_3Root."
+  - Paths: IGBlueprint/Lib/N6_3PieceCoupling.lean, IGBlueprint/Lib/N6_3CoverAll.lean, IGBlueprint/Lib/N6_3Root.lean.
+  - Parent 6e2d4c2d. Main 534eea09 is an ancestor.
+- **Build:** LQ 1221-133406-662797-lean.log, ticket batch/b-1221-1333.
+  - VerifiedSubset PASS (22300 jobs). hashes.log 30/30 OK; committed hashes equal the manifest.
+- **Axioms:**
+  - Standard only: PieceCoupling 6, CoverAll 6, N6_3Root.n6_3_of_completed.
+  - AuditRoot PASS: frozen-type rfl for n6_3; CompletedPocketLaw = conditional_completed_pocket.
+  - n6_3_root_check carries sorryAx only through frozen n3_2. Main audit 534eea09: n3_2 rests on the named externals Yu.prop_2_1 and Zhan.reversal_one_force; n6_1 and conditional_completed_pocket are standard only. Same carrier as the frozen n6_3 row. No new hole.
+- **Gates:** frozen 0, NOLEAK 0, dupcheck 0.
+- **Integration text:** S06-n6_3-patch.md (statement unchanged). Details in READY-INCREMENTS.md A.5.
+- **Earlier tickets:**
+  - b-1221-1328: LQ log in batch/b-1221-1328/lq.out.
+  - b-1221-1333: also verified N8_2Wall (board-only, uncommitted).
+- **Next:**
+  - Ticket b-1221-1340 is running: the 8.2 chain only, 27 modules (stage-82a.sh), with the N8_2Up `-List.ofFn_succ` fix.
+  - Decision: the four-file extraction + 9 DEP modules come in one later ticket, after the 27-module chain compiles. The extraction rebuilds 216 downstream modules (S03–S07, all N3_2), so iterating the chain first is cheaper.
+  - Cleanup remove-1340.log: 4 setup JSONs, 41050112 bytes.
+
+## 2026-12-21T13:48Z 8.2 chain tickets (board-only modules; nothing committed)
+- **b-1221-1340** (LQ 1221-134129-675248, exit 13:44Z, rc=1):
+  - PASS with standard audits: N8_2Up (the `-List.ofFn_succ` fix), N8_2FarCum, N8_2Totals, N8_2FarDrift. Wall, Couple, Prox, Half, PocketTop, Cap, Heights, FarGap passed again.
+  - Failures were all Mathlib drift; fixes on the board change no statement:
+    - N8_2TV / N8_2Split: `add_le_add_left/right` swapped meaning; now `add_le_add … le_rfl`.
+    - N8_2AgreeMeas / N8_2FarAgree: `closure_Iio' (a := t)`; `Set.mem_Iio` / `Set.mem_Iic` made explicit.
+    - N8_2FarPath: `refine (sum_get ..).trans ?_ |>.trans (sum_get ..).symm` replaces an instance-sensitive rw.
+    - N8_2NewRoot: `erw` for `sumLeft` (the target sums over `Fin F.nL`); `Fin.getElem_fin` for the orderEmbOfFin lists.
+- **Cleanup:** remove-1347.log, 8 setup JSONs, 80052224 bytes.
+- **b-1221-1347 submitted:** the same 27 modules (stage-82a.sh, PREV=b-1221-1340). Gates 0/0/0.
+- **Rows 15-18 plan (8.2):** downRead factors as chart_r ∘ Pass.arc(s, rem). Since full-curve laws with a far force point are not TV-close, the honest inputs are:
+  - (a) TV of arc laws truncated at a ball exit (C4/C5);
+  - (b) truncation displacement (C6);
+  - (c) chart closeness on one arc (C3).
+  - Generic reduction DownMatch ⇐ (a)+(b)+(c) via near_trans / tvLe_map / near_of_tvLe / diagonal coupling. Drafting now as board module N8_2DownArc.
+
+## 2026-12-21T14:01Z 30-min record; 8.2 chain nearly compiled; extraction ticket b-1221-1400 submitted
+- **Ticket b-1221-1347** (LQ 1221-134756-683462): NewRoot, Lift, TV, Iter, Mirror, AgreeMeas, FarPath PASS with standard audits.
+  - Fixed after it: FarTilt `open scoped Classical in` (the `decide` instance, as in the integrated N14_3Strict); FarAgree gained its missing N8_2AgreeMeas import.
+- **Ticket b-1221-1353** (LQ 1221-135504-697772):
+  - FarTilt and FarAgree PASS. 26 of the 27 modules in the 8.2 chain now compile with standard-only audits; VerifiedSubset PASS.
+  - FarSetup had 2 errors, fixed on the board:
+    - `open scoped Classical in` on measurable_stageMk;
+    - the Xv continuity is stated as a `have` before the anonymous Stage constructor.
+- **New board work:**
+  - N8_2DownArc (module 37): rows 15-18 reduced to local estimates (a)/(b)/(c), plus dist_map_map_le (deterministic part of row 15).
+  - DownCouple's union membership hardened.
+  - AuditN92 now prints DownCouple and DownArc.
+- **Ticket b-1221-1400 submitted** (8.2/stage-next2.sh, PREV=b-1221-1353), 48 modules / 52 audits / 458 probes:
+  - the lead-approved four-file extraction (conservation and prospective hashes OK; new names N15_6Cut and N6_6PocketSpec checked free on all branches);
+  - its consumers N14_1Law, N15_6R, N3_2ActualLeftCover, N3_2ShoreGap, N5_3RationalRepresentative, N6_3CoverAll, N6_6Branch;
+  - the 27-module chain (with FarSetup);
+  - the 10 DEP modules (Pocket, Root, Down, Split, Chain, ReadMeas, Match, Markov, DownCouple, DownArc);
+  - ProbeDeclOld, AuditDeclNew, AuditN81Words, AuditRoot82, AuditN92.
+  - Gates 0/0/0 (4374 files).
+- **Tree state:** the owner files N15_6Q.lean and N6_6Pocket.lean now carry the extraction locally. They are uncommitted, kept only for verification, and will be restored with git checkout before any non-8.2 commit verification. No commit includes them.
+- **Cleanup:** remove-1400.log, 3 setup JSONs, 30076928 bytes. Disk 109G free; MemAvailable 52G.
+- **Main:** 534eea09, unchanged (fetched 13:56Z).

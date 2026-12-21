@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N8_2FarTilt.map_eq_stageLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarTilt.FarSetup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarTilt.tiltData_of_setup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarTilt.farStage_of_farSetup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarTilt.farStage_of_farSetup_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]

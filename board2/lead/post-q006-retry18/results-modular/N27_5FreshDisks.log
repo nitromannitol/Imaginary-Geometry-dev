@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5FreshDisks.lean:24:33: error: Application type mismatch: The argument
+  not_lt_of_ge ?m.73
+has type
+  ¬?m.70 < ?m.69
+but is expected to have type
+  t ∉ Ioi u
+in the application
+  ⟨⟨ht.left, LE.le.trans ht.right (LT.lt.le hu)⟩, not_lt_of_ge ?m.73⟩
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5FreshDisks.lean:39:25: error(lean.invalidField): Invalid field `insert`: The environment does not contain `IsClosed.insert`, so it is not possible to project the field `insert` from an expression
+  isClosed_singleton
+of type `IsClosed[?m.126] {?m.128}`
+'IGBlueprint.Lib.N27_5FreshDisks.notMem_earlier' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5FreshDisks.common_fresh_disk' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N27_5FreshDisks.rational_local_segment' depends on axioms: [propext, Classical.choice, Quot.sound]

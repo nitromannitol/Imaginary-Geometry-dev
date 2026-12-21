@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N8_2Root
 import IGBlueprint.Lib.N8_2Down
 import IGBlueprint.Lib.N8_2Split
 import IGBlueprint.Lib.N8_2Match
+import IGBlueprint.Lib.N8_2DownArc
 
 -- C1 audit for the proposed n8_2 body (no frozen edit). The open premises are explicit hypotheses.
 open IGBlueprint MeasureTheory
@@ -117,6 +118,33 @@ theorem n8_2_body_check_matchTV
         (hmeas k hk) hPW hF hprob hΦ hae hMt hup hdown)
     k hk M hm u hu h b hc hb
 
+/-- The same body with the downward comparison in truncated form: rows 15-18 are the single named
+premise `DownArc` (a: truncated TV, b: truncation displacement, c: chart closeness), for a reading
+`Φ` that factors through the downward arc as `F r ∘ arcRead`. -/
+theorem n8_2_body_check_arc
+    (hmeas : ∀ k, ordinary k → Lib.N8_2Root.PassesMeasurable k)
+    (hword : ∀ k, ordinary k → (Measurable fun p : Side × Wall => passWord k p.1 p.2) ∧
+      (Measurable fun w : Word => w.field k) ∧ ∀ w : Word, IsProbabilityMeasure (w.field k))
+    (hread : ∀ k, ordinary k → ∃ Φ : Lib.N8_2Down.UpData × HField → Curve, Measurable Φ ∧
+      (∀ u : Wall, u.valid → ∀ᵐ h ∂(passWord k .left u).field k,
+        (bothPasses k .left u h).2 = Φ (Lib.N8_2Down.upData k u h, (upPass k .left u h).noise)) ∧
+      ∃ F : Lib.N8_2Down.UpData → Curve → Curve, (∀ r, Measurable (F r)) ∧
+        (∀ r y, Φ (r, y) = F r (Lib.N8_2DownArc.arcRead k r.2.2.1 r.2.2.2 y)) ∧
+        (∀ s u, AEMeasurable (Lib.N8_2DownArc.arcRead k s u) ((passWord k s u).field k)) ∧
+      ∃ Mt : ℝ → Set (Lib.N8_2Down.UpData × Lib.N8_2Down.UpData),
+        (∀ ρ, MeasurableSet (Mt ρ)) ∧ Lib.N8_2Match.UpMatchTV k Mt ∧
+        Lib.N8_2DownArc.DownArc k F Mt)
+    (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
+    (u : Wall) (hu : u.valid) (h : u.top < 0) (b : ℕ → ℝ)
+    (hc : ∀ n, 0 < b n ∧ ∀ i, u.pos i < b n) (hb : Filter.Tendsto b Filter.atTop Filter.atTop) :
+    u.shieldLimit (fun n => u.changeTop (b n)) k .left M :=
+  n8_2_body_check_matchTV hmeas hword
+    (fun k hk => by
+      obtain ⟨Φ, hΦ, hae, F, hF, hΦF, hθ, Mt, hMt, hup, harc⟩ := hread k hk
+      exact ⟨Φ, hΦ, hae, Mt, hMt, hup, Lib.N8_2DownArc.downMatch_of_arc hF hΦF hθ harc⟩)
+    k hk M hm u hu h b hc hb
+
+#print axioms n8_2_body_check_arc
 #print axioms n8_2_body_check
 #print axioms n8_2_body_check_matchTV
 #print axioms n8_2_body_check_readingTV

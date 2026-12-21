@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N8_2FarDrift.drift_thDrift_eq_of_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarDrift.msum_append_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarDrift.wdrift_sub_farLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2FarDrift.farLeft_energy_le' depends on axioms: [propext, Classical.choice, Quot.sound]

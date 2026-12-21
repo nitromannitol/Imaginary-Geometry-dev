@@ -1,0 +1,158 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5HelperKernel.lean:47:39: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (x : ?m.433 × ?m.434), (f ∘ ?m.449) x ∂?m.437 ⊗ₘ ?m.438
+in the target expression
+  ∫⁻ (a : (Y × X) × Z), f (a.1.2, a.2) ∂Measure.map Prod.swap (μ ⊗ₘ K) ⊗ₘ L.comap Prod.snd ⋯ =
+    ∫⁻ (a : X × Z), f a ∂μ ⊗ₘ L
+
+Ω : Type u_1
+X : Type u_2
+Y : Type u_3
+Z : Type u_4
+inst✝⁸ : MeasurableSpace Ω
+inst✝⁷ : MeasurableSpace X
+inst✝⁶ : MeasurableSpace Y
+inst✝⁵ : MeasurableSpace Z
+P : Measure Ω
+inst✝⁴ : SigmaFinite P
+read : Ω → X
+hist : Ω → Y
+exterior : Ω → Z
+hRead : Measurable read
+hHist : Measurable hist
+hExt : Measurable exterior
+inst✝³ : SigmaFinite (Measure.map read P)
+inst✝² : SigmaFinite (Measure.map (fun ω => (hist ω, read ω)) P)
+K : Kernel X Y
+inst✝¹ : IsMarkovKernel K
+L : Kernel X Z
+inst✝ : IsMarkovKernel L
+hRet : Measure.map (fun ω => (read ω, hist ω)) P = Measure.map read P ⊗ₘ K
+hExtGiven :
+  Measure.map (fun ω => ((hist ω, read ω), exterior ω)) P =
+    Measure.map (fun ω => (hist ω, read ω)) P ⊗ₘ L.comap Prod.snd ⋯
+μ : Measure X := Measure.map read P
+A : Ω → Y × X := fun ω => (hist ω, read ω)
+B : Ω → X × Z := fun ω => (read ω, exterior ω)
+hA : Measurable A
+hB : Measurable B
+hAmap : Measure.map A P = Measure.map Prod.swap (μ ⊗ₘ K)
+he : Measure.map B P = Measure.map (fun p => (p.1.2, p.2)) (Measure.map A P ⊗ₘ L.comap Prod.snd ⋯)
+f : X × Z → ℝ≥0∞
+hf : Measurable f
+⊢ ∫⁻ (a : (Y × X) × Z), f (a.1.2, a.2) ∂Measure.map Prod.swap (μ ⊗ₘ K) ⊗ₘ L.comap Prod.snd ⋯ =
+    ∫⁻ (a : X × Z), f a ∂μ ⊗ₘ L
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5HelperKernel.lean:47:79: error: `fun_prop` was unable to prove `Measurable ?m.449`
+
+Issues:
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5HelperKernel.lean:63:41: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (x : (Y × X) × Z), (f ∘ C) x ∂?m.630 ⊗ₘ ?m.631
+in the target expression
+  ∫⁻ (a : (Y × X) × Z), f (C a) ∂Measure.map Prod.swap (μ ⊗ₘ K) ⊗ₘ L.comap Prod.snd ⋯ =
+    ∫⁻ (a : (X × Z) × Y), f a ∂μ ⊗ₘ L ⊗ₘ K.comap Prod.fst ⋯
+
+Ω : Type u_1
+X : Type u_2
+Y : Type u_3
+Z : Type u_4
+inst✝⁸ : MeasurableSpace Ω
+inst✝⁷ : MeasurableSpace X
+inst✝⁶ : MeasurableSpace Y
+inst✝⁵ : MeasurableSpace Z
+P : Measure Ω
+inst✝⁴ : SigmaFinite P
+read : Ω → X
+hist : Ω → Y
+exterior : Ω → Z
+hRead : Measurable read
+hHist : Measurable hist
+hExt : Measurable exterior
+inst✝³ : SigmaFinite (Measure.map read P)
+inst✝² : SigmaFinite (Measure.map (fun ω => (hist ω, read ω)) P)
+K : Kernel X Y
+inst✝¹ : IsMarkovKernel K
+L : Kernel X Z
+inst✝ : IsMarkovKernel L
+hRet : Measure.map (fun ω => (read ω, hist ω)) P = Measure.map read P ⊗ₘ K
+hExtGiven :
+  Measure.map (fun ω => ((hist ω, read ω), exterior ω)) P =
+    Measure.map (fun ω => (hist ω, read ω)) P ⊗ₘ L.comap Prod.snd ⋯
+μ : Measure X := Measure.map read P
+A : Ω → Y × X := fun ω => (hist ω, read ω)
+B : Ω → X × Z := fun ω => (read ω, exterior ω)
+hA : Measurable A
+hB : Measurable B
+hAmap : Measure.map A P = Measure.map Prod.swap (μ ⊗ₘ K)
+hBmap : Measure.map B P = μ ⊗ₘ L
+f : (X × Z) × Y → ℝ≥0∞
+hf : Measurable f
+C : (Y × X) × Z → (X × Z) × Y := fun p => ((p.1.2, p.2), p.1.1)
+hC : Measurable C
+he : Measure.map (fun ω => ((read ω, exterior ω), hist ω)) P = Measure.map C (Measure.map A P ⊗ₘ L.comap Prod.snd ⋯)
+⊢ ∫⁻ (a : (Y × X) × Z), f (C a) ∂Measure.map Prod.swap (μ ⊗ₘ K) ⊗ₘ L.comap Prod.snd ⋯ =
+    ∫⁻ (a : (X × Z) × Y), f a ∂μ ⊗ₘ L ⊗ₘ K.comap Prod.fst ⋯
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5HelperKernel.lean:90:6: error: don't know how to synthesize implicit argument `mγ`
+  @Kernel.comap X Y inst✝⁶ inst✝⁵ (X × Z) Prod.instMeasurableSpace (condDistrib hist read P) Prod.fst ⋯
+context:
+Ω : Type u_1
+X : Type u_2
+Y : Type u_3
+Z : Type u_4
+inst✝⁷ : MeasurableSpace Ω
+inst✝⁶ : MeasurableSpace X
+inst✝⁵ : MeasurableSpace Y
+inst✝⁴ : StandardBorelSpace Y
+inst✝³ : Nonempty Y
+inst✝² : MeasurableSpace Z
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+read : Ω → X
+hist : Ω → Y
+exterior : Ω → Z
+hRead : Measurable read
+hHist : Measurable hist
+hExt : Measurable exterior
+L : Kernel X Z
+inst✝ : IsMarkovKernel L
+hExtGiven :
+  Measure.map (fun ω => ((hist ω, read ω), exterior ω)) P =
+    Measure.map (fun ω => (hist ω, read ω)) P ⊗ₘ L.comap Prod.snd ⋯
+⊢ MeasurableSpace (X × Z)
+
+Note: All parameter types and holes (e.g., `_`) in the header of a theorem are resolved before the proof is processed; information from the proof cannot be used to infer what these values should be
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5HelperKernel.lean:90:47: error: don't know how to synthesize implicit argument
+  @measurable_fst X Z inst✝⁶ (?m.115 hRead hHist hExt L hExtGiven)
+context:
+Ω : Type u_1
+X : Type u_2
+Y : Type u_3
+Z : Type u_4
+inst✝⁷ : MeasurableSpace Ω
+inst✝⁶ : MeasurableSpace X
+inst✝⁵ : MeasurableSpace Y
+inst✝⁴ : StandardBorelSpace Y
+inst✝³ : Nonempty Y
+inst✝² : MeasurableSpace Z
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+read : Ω → X
+hist : Ω → Y
+exterior : Ω → Z
+hRead : Measurable read
+hHist : Measurable hist
+hExt : Measurable exterior
+L : Kernel X Z
+inst✝ : IsMarkovKernel L
+hExtGiven :
+  Measure.map (fun ω => ((hist ω, read ω), exterior ω)) P =
+    Measure.map (fun ω => (hist ω, read ω)) P ⊗ₘ L.comap Prod.snd ⋯
+⊢ MeasurableSpace Z
+
+Note: All parameter types and holes (e.g., `_`) in the header of a theorem are resolved before the proof is processed; information from the proof cannot be used to infer what these values should be
+'IGBlueprint.Lib.N27_5HelperKernel.joint_from_retained' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_5HelperKernel.condDistrib_from_retained' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

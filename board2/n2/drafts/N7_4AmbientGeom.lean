@@ -2461,7 +2461,7 @@ theorem conformal_factor_of_comp {s : Side} {U : Curve} {q_U : Pocket} {g : Sphe
     apply hz_out
     refine ⟨pt (θ z), ⟨θ z, ⟨by simpa [mem_closedBall_zero_iff] using hltR.le, (hθ_conf.2.1 hzH).le⟩, rfl⟩, ?_⟩
     rw [hg_pt _ (hθ_conf.2.1 hzH), hθ_eq z hzH, hq_pt z hzH]
-  obtain ⟨a, c, ha0, hθ_aff⟩ := N1_1Aut.affine_of_aut_H hθ_conf hθ_inf
+  obtain ⟨a, c, ha0, hθ_aff⟩ := N1_1.affine_of_aut_H hθ_conf hθ_inf
   have hH_eq : EqOn q_U.chart (g ∘ translate c ∘ dilation a) half := by
     rintro _ ⟨z, hz, rfl⟩
     rw [hq_pt z hz, ← hθ_eq z hz, hθ_aff z hz, ← hg_pt _ (hθ_aff z hz ▸ hθ_conf.2.1 hz)]

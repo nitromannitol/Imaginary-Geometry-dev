@@ -6,6 +6,7 @@ import IGBlueprint.Lib.N5_3LiftDivide
 import IGBlueprint.Lib.N4_5X
 import IGBlueprint.Lib.ArcTurn
 import IGBlueprint.Lib.N4_6PullCongr
+import IGBlueprint.Lib.N21_2Lift
 
 /-! Node 27.1 (board draft, igc-c2): the step identity (G2-id).
 
@@ -64,19 +65,10 @@ theorem argOf_re_of_exp_eq {G u : ℂ} {s : ℝ} (h : Complex.exp G = u / (Real.
 
 /-- **The lifted word has the seed's strength.** `strength = χ + (2 + ρ)/(2√q)` and
 `Seed.a = 2σ + A = χ + (ρ + 2)·λ/(2π)` with `λ = π/√q`. -/
-theorem strength_lifted (p : Seed) (e : PlaneRay) (s : ℝ) (hq : 0 < p.q) :
+theorem strength_lifted (p : Seed) (e : PlaneRay) (s : ℝ) (_hq : 0 < p.q) :
     (e.lifted p.ρ s).strength p.q = p.a := by
-  have ht : (e.lifted p.ρ s).total = p.ρ := by
-    simp [PlaneRay.lifted, CircleWord.reciprocal, CircleWord.total, CircleWord.ρ]
-  have hsq : 0 < Real.sqrt p.q := Real.sqrt_pos.2 hq
-  rw [CircleWord.strength, ht]
-  show chi p.q + (2 + p.ρ) / (2 * Real.sqrt p.q) =
-    2 * chi p.q + ((p.ρ + 2) * InteractingSLE.sleLambda p.q / fullTurn - chi p.q)
-  rw [InteractingSLE.sleLambda, fullTurn]
-  have hπ : (π : ℝ) ≠ 0 := Real.pi_ne_zero
-  have hs' : Real.sqrt p.q ≠ 0 := hsq.ne'
-  field_simp
-  ring
+  show (CircleWord.reciprocal (-e.U s) (-e.V s) p.ρ).strength p.q = p.a
+  exact N21_2.reciprocal_strength p (-e.U s) (-e.V s)
 
 section Chart
 

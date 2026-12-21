@@ -75,7 +75,7 @@ theorem measurableSet_goodEvent {G Y : Type} [MeasurableSpace G] [MeasurableSpac
     simp only [mem_setOf_eq, mem_union, mem_compl_iff, Filter.mem_limsup_iff_frequently_mem]
     tauto
   rw [e]
-  exact hgood.compl.union (measurableSet_limsup hB)
+  exact hgood.compl.union (MeasurableSet.measurableSet_limsup hB)
 
 /-- Set integral of one conditional trial probability over a finite-information event of
 (field, receiver): it is the joint probability of the event and the realized success. -/
@@ -123,7 +123,7 @@ theorem le_setLIntegral_ite {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {H
         rw [← mul_add, measure_inter_add_sdiff _ hH]
     _ ≤ c * P (S ∩ H) + P (S \ H) :=
         add_le_add (by gcongr; exact min_le_left _ _)
-          (mul_le_of_le_one_left (zero_le _) (min_le_right _ _))
+          (mul_le_of_le_one_left zero_le (min_le_right _ _))
     _ ≤ ∫⁻ ω in S ∩ H, f ω ∂P + ∫⁻ ω in S \ H, 1 ∂P := by
         rw [setLIntegral_one]
         gcongr
@@ -173,7 +173,8 @@ theorem ae_mem_goodSet {Ω G Y : Type} {m0 : MeasurableSpace Ω} [MeasurableSpac
     obtain ⟨T, hT, rfl⟩ := (MeasurableSpace.measurableSet_comap).1 (hle n S hS)
     have hT' : MeasurableSet (T ∩ {q : G × Y | q.2 ∈ H0}) := hT.inter (measurable_snd hH0m)
     have hI := setLIntegral_trialProb_eq hG hind hjf hj0 hA hT' m
-    refine le_setLIntegral_ite hHm hSm ?_
+    refine le_setLIntegral_ite (P := P) (c := c)
+      (f := fun ω => K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m}) hHm hSm ?_
     calc c * P ((fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | Γ ω 0 ∈ H0})
         ≤ P ((fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | Γ ω 0 ∈ H0} ∩
             {ω | (Γ ω 0, Γ ω (jf (Γ ω 0) m)) ∈ A m}) := hm
@@ -271,8 +272,9 @@ theorem trialBound_of_eventLower {k : ℝ} (hL : EventLower k) : TrialBound k :=
     hL b P z θ h γ hfam T s i e hind hrec j
   haveI := hK
   have hgood : ∀ᵐ x ∂P, γ x 0 ∈ H0 → γ x 0 ∈ goodSet K jf A (h x) := by
-    rcases isEmpty_or_nonempty Ω with hΩ | ⟨x₀⟩
+    rcases isEmpty_or_nonempty Ω with hΩ | hΩne
     · exact Eventually.of_forall fun x => isEmptyElim x
+    obtain ⟨x₀⟩ := hΩne
     haveI : Nonempty Ray := ⟨γ x₀ 0⟩
     haveI : IsProbabilityMeasure P := hfam.2.2.1
     exact ae_mem_goodSet hG hindep hjm hj0 hA ℱ hle hpm hH0m hH0 hc0 hlow

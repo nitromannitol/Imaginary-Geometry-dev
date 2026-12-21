@@ -215,11 +215,11 @@ theorem opposite_pockets_separated {M L R : Curve}
     exact disjoint_left.1 hL_disjM (openTrace_subset_trace L hpL) hpM
   · subst h0
     obtain ⟨t, ht, htr⟩ := hpL
-    have h0 := N7_1C.injective_rep hLs (show L.rep t = L.rep 0 by rw [htr, ← Curve.start_eq_rep_zero, hLh.1])
+    have h0 := N7_1C.injective_rep hLs (show L.rep t = L.rep 0 by rw [N7_1C.rep_zero]; exact htr.trans hLh.1.symm)
     exact (ne_of_gt ht.1) (congrArg Subtype.val h0)
   · subst h1
     obtain ⟨t, ht, htr⟩ := hpL
-    have h1 := N7_1C.injective_rep hLs (show L.rep t = L.rep 1 by rw [htr, ← Curve.finish_eq_rep_one, hLh.2.1])
+    have h1 := N7_1C.injective_rep hLs (show L.rep t = L.rep 1 by rw [N7_1C.rep_one]; exact htr.trans hLh.2.1.symm)
     exact (ne_of_lt ht.2) (congrArg Subtype.val h1)
   · obtain ⟨x, hxL, rfl⟩ := hrayL
     exact disjoint_left.1 hRfL (openTrace_subset_trace R hpR) hxL
@@ -1857,9 +1857,9 @@ theorem twoWall_orderB_of_up_exchange {k : ℝ} {p : Profile}
         rcases mem_closure_half_cases (hch.2.2 (openTrace_subset_trace c hp)) with hph | h0 | h1 | hL | hR
         · exact hph
         · exfalso; subst h0; obtain ⟨t, ht, htr⟩ := hp
-          exact (ne_of_gt ht.1) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 0 by rw [htr, ← Curve.start_eq_rep_zero, hch.1])))
+          exact (ne_of_gt ht.1) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 0 by rw [N7_1C.rep_zero]; exact htr.trans hch.1.symm)))
         · exfalso; subst h1; obtain ⟨t, ht, htr⟩ := hp
-          exact (ne_of_lt ht.2) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 1 by rw [htr, ← Curve.finish_eq_rep_one, hch.2.1])))
+          exact (ne_of_lt ht.2) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 1 by rw [N7_1C.rep_one]; exact htr.trans hch.2.1.symm)))
         · exact absurd hL (fun h => disjoint_left.1 hcfL (openTrace_subset_trace c hp) h)
         · exact absurd hR (fun h => disjoint_left.1 hcfR (openTrace_subset_trace c hp) h)
       have hM_open_half : M.openTrace ⊆ half := by
@@ -2172,9 +2172,9 @@ theorem twoWall_orderB_of_up_exchange {k : ℝ} {p : Profile}
               rcases mem_closure_half_cases (hch.2.2 (openTrace_subset_trace c hp)) with hph | h0 | h1 | hL | hR
               · exact hph
               · exfalso; subst h0; obtain ⟨t, ht, htr⟩ := hp
-                exact (ne_of_gt ht.1) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 0 by rw [htr, ← Curve.start_eq_rep_zero, hch.1])))
+                exact (ne_of_gt ht.1) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 0 by rw [N7_1C.rep_zero]; exact htr.trans hch.1.symm)))
               · exfalso; subst h1; obtain ⟨t, ht, htr⟩ := hp
-                exact (ne_of_lt ht.2) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 1 by rw [htr, ← Curve.finish_eq_rep_one, hch.2.1])))
+                exact (ne_of_lt ht.2) (congrArg Subtype.val (N7_1C.injective_rep hcs (show c.rep t = c.rep 1 by rw [N7_1C.rep_one]; exact htr.trans hch.2.1.symm)))
               · exact absurd hL (fun h => disjoint_left.1 hcfL (openTrace_subset_trace c hp) h)
               · exact absurd hR (fun h => disjoint_left.1 hcfR (openTrace_subset_trace c hp) h)
             have hM1_open_half : M₁.openTrace ⊆ half := by

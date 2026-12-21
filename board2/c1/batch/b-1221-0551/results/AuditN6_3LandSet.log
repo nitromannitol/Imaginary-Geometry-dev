@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N6_3LandSet.exists_landing_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3LandSet.exists_launch_nbhd' depends on axioms: [propext, Classical.choice, Quot.sound]

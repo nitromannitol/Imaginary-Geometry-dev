@@ -100,7 +100,8 @@ theorem measurable_gLr (hG : Measurable Gc) :
 
 theorem measurable_chartTermRead (hG : Measurable Gc) (p : Seed) :
     Measurable (fun q : Curve × ℂ => chartTermRead Gc p q.1 q.2) := by
-  have hcap := (measurable_capRead hG).comp (measurable_fst (α := Curve) (β := ℂ))
+  have hcap : Measurable fun q : Curve × ℂ => capRead Gc q.1 :=
+    (measurable_capRead hG).comp measurable_fst
   have h (m : ℕ) : Measurable fun q : Curve × ℂ => chartTermSeq Gc p q.1 q.2 m := by
     unfold chartTermSeq
     have h1 := measurable_gridArg (measurable_gQr hG) m

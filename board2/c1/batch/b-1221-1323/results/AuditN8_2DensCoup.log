@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N8_2DensCoup.exists_coupling_of_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2DensCoup.lintegral_one_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2DensCoup.exists_coupling_of_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2DensCoup.exists_coupling_of_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2DensCoup.tendsto_sqrt_exp_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N8_2DensCoup.tendsto_bad_of_energy' depends on axioms: [propext, Classical.choice, Quot.sound]

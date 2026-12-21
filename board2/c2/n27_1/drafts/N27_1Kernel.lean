@@ -55,7 +55,7 @@ theorem chain_succ (Φ₀ : Y → Z) (Φ : ℕ → Y × Z → Z) (y : Y) (n : �
 
 theorem measurable_chain {Φ₀ : Y → Z} {Φ : ℕ → Y × Z → Z} (h₀ : Measurable Φ₀)
     (h : ∀ n, Measurable (Φ n)) : Measurable (chain Φ₀ Φ) := by
-  refine measurable_pi_lambda _ fun n => ?_
+  refine Measurable.of_eval fun n => ?_
   induction n with
   | zero => exact h₀
   | succ n ih =>

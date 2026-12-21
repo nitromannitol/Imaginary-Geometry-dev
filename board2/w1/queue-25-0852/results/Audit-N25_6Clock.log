@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N25_6.adjacent_strict_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.ordered_absolute_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.atClock_absolute_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.live_point_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.atClock_geometric' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1AvoidCode.lean:97:86: error: Type mismatch
+  min_le_left ?m.976 ?m.977
+has type
+  min ?m.976 ?m.977 ≤ ?m.976
+but is expected to have type
+  min s ↑u ∈ Iic s
+'IGBlueprint.Lib.N28_1AvoidCode.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.radius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.avoidCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.avoidCode_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

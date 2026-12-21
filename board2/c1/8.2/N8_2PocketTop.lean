@@ -5,6 +5,7 @@ import IGBlueprint.Lib.N19_2Geo
 import IGBlueprint.Lib.N4_5
 import IGBlueprint.Lib.N5_2RayGeometry
 import IGBlueprint.Lib.N17_2Chart
+import IGBlueprint.Updates
 
 /-!
 # Node 8.2: top geometry of the incident left pocket, generic part (C1 board draft, not compiled)
@@ -164,7 +165,7 @@ theorem boundary_of_middle {M : Curve} (hm : Middle M) {q : Pocket} (hq : N9_8.i
       exact Complex.continuous_re.continuousAt.comp
         (N4_5.continuousAt_value (OnePoint.coe_ne_infty _))
     rw [hφdef]
-    exact h2.comp_continuousWithinAt h1
+    exact ContinuousAt.comp_continuousWithinAt (f := fun v : ℝ => q.chart (realPt v)) (x := u) h2 h1
   have hφi : InjOn φ (Iio 0) := by
     intro u hu v hv he
     have h : q.chart (realPt u) = q.chart (realPt v) := by rw [hφ u hu, hφ v hv, he]

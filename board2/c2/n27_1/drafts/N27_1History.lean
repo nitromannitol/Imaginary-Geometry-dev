@@ -30,7 +30,7 @@ def historyRead (q : Ray × ℝ) : ℕ → PlaneRay :=
   fun i => (N20_0.planeContinuous (q.1 i)).absolute q.2
 
 theorem measurable_historyRead : Measurable historyRead :=
-  measurable_pi_lambda _ fun i =>
+  Measurable.of_eval fun i =>
     N22_1.measurable_absolute_cont (R := fun q : Ray × ℝ => N20_0.planeContinuous (q.1 i))
       (N20_0.measurable_planeContinuous.comp ((measurable_pi_apply i).comp measurable_fst))
       (fun q => N20_0.planeContinuous_cont _) measurable_snd
@@ -78,7 +78,7 @@ theorem measurable_historyShift (U : Window) : Measurable (historyShift U) := by
     exact measurable_const
 
 theorem measurable_historyReadW (U : Window) : Measurable (historyReadW U) :=
-  measurable_pi_lambda _ fun i =>
+  Measurable.of_eval fun i =>
     (N22_1.measurable_liftRay
       (E := fun q : Ray × ℝ => (N20_0.planeContinuous (q.1 i)).absolute q.2)
       (N22_1.measurable_absolute_cont (R := fun q : Ray × ℝ => N20_0.planeContinuous (q.1 i))

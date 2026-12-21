@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N6_3LandMerge.translate_realPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3LandMerge.mem_mergeEvent' depends on axioms: [propext, Classical.choice, Quot.sound]

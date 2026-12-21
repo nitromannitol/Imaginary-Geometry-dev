@@ -57,7 +57,7 @@ theorem ae_tsum_eq_top_of_lower {Ω : Type} {m0 : MeasurableSpace Ω} {P : Measu
   have hSm : MeasurableSet S := ℱ.le n S hS
   by_cases hS0 : P S = 0
   · rw [hS0, mul_zero]
-    exact zero_le _
+    exact zero_le
   haveI : IsProbabilityMeasure (P[|S]) := cond_isProbabilityMeasure hS0
   have hSt : P S ≠ ∞ := measure_ne_top P S
   have hμ : ∀ᶠ m in atTop, c ≤ ∫⁻ ω, p m ω ∂(P[|S]) := (hc n S hS).mono fun m hm => by

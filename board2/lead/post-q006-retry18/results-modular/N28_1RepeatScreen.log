@@ -1,0 +1,27 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1RepeatScreen.lean:90:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1RepeatScreen.lean:101:58: error: Type mismatch: After simplification, term
+  hrv.left
+ has type
+  @Continuous ℝ≥0 ℂ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace r.tip
+but is expected to have type
+  @Continuous ℝ≥0 ℂ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace (radialTip r.W)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1RepeatScreen.lean:102:58: error: Type mismatch: After simplification, term
+  hsv.left
+ has type
+  @Continuous ℝ≥0 ℂ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace s.tip
+but is expected to have type
+  @Continuous ℝ≥0 ℂ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace (radialTip s.W)
+'IGBlueprint.Lib.N28_1RepeatScreen.screen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatScreen.measurableSet_screen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatScreen.screen_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatScreen.exists_pos_screen' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,77 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:47:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:70:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:118:18: error: unexpected token ':='; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:118:15: error: Application type mismatch: The argument
+  m
+has type
+  ℕ
+of sort `Type` but is expected to have type
+  Type ?u.111
+of sort `Type (?u.111 + 1)` in the application
+  @PrincipalSeg m
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:109:2: error: unsolved goals
+case hm'
+a : PlaneRay
+s T U : ℝ
+hsT : s ≤ T
+hTU : T ≤ U
+Rule : ℝ → Prop
+Next : ℝ → ℝ → Prop
+hRead : ∀ (x t : ℝ), Next x t → InjOn a.η (Ico x t)
+n : ℕ
+c : ℕ → ℝ
+h0 : c 0 = s
+hn : c n ≤ U
+hStep : ∀ i < n, Next (c i) (c (i + 1))
+hRule : ∀ i ≤ n, Rule (c i)
+hI : InjOn a.η (Icc (c n) U)
+ht : ¬c n ≤ T
+hex : ∃ i, T < c i
+i : ℕ := Nat.find hex
+hi : T < c i
+hin : i ≤ n
+hi0 : i ≠ 0
+m : ℕ
+hm : i = m.succ
+⊢ PrincipalSeg (fun x1 x2 => sorry) fun x1 x2 => sorry
+
+case neg
+a : PlaneRay
+s T U : ℝ
+hsT : s ≤ T
+hTU : T ≤ U
+Rule : ℝ → Prop
+Next : ℝ → ℝ → Prop
+hRead : ∀ (x t : ℝ), Next x t → InjOn a.η (Ico x t)
+n : ℕ
+c : ℕ → ℝ
+h0 : c 0 = s
+hn : c n ≤ U
+hStep : ∀ i < n, Next (c i) (c (i + 1))
+hRule : ∀ i ≤ n, Rule (c i)
+hI : InjOn a.η (Icc (c n) U)
+ht : ¬c n ≤ T
+hex : ∃ i, T < c i
+i : ℕ := Nat.find hex
+hi : T < c i
+hin : i ≤ n
+hi0 : i ≠ 0
+m : ℕ
+hm : i = m.succ
+hm' : PrincipalSeg (fun x1 x2 => sorry) fun x1 x2 => sorry
+⊢ ∃ n c, c 0 = s ∧ c n ≤ T ∧ (∀ i < n, Next (c i) (c (i + 1))) ∧ (∀ i ≤ n, Rule (c i)) ∧ InjOn a.η (Icc (c n) T)
+'IGBlueprint.Lib.N28_1CoverCap.covers_at_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1CoverCap.truncate_chain' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1CoverCap.covers_all_caps' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

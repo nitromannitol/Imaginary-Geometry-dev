@@ -222,7 +222,6 @@ theorem given_comp_pair {Ω Y : Type} [MeasurableSpace Ω] [MeasurableSpace Y] [
     intro x
     by_cases hx : x ∈ A
     · rw [Set.indicator_of_mem hx]
-      dsimp only
       congr 1
       ext y
       simp [hx]
@@ -255,17 +254,18 @@ theorem weakFor_of_near {ι : Type} {L : Filter ι} {μ : ι → Measure X} {ν 
     (hμ : ∀ i, IsProbabilityMeasure (μ i)) [IsProbabilityMeasure ν]
     (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ i in L, Near ε (ENNReal.ofReal ε) (μ i) ν) :
     WeakFor dist L μ ν := by
-  have hLP : Tendsto (fun i => LevyProkhorov.ofMeasure (⟨μ i, hμ i⟩ : ProbabilityMeasure X)) L
-      (𝓝 (LevyProkhorov.ofMeasure (⟨ν, inferInstance⟩ : ProbabilityMeasure X))) := by
+  have hLP : Tendsto (β := LevyProkhorov (ProbabilityMeasure X))
+      (fun i => LevyProkhorov.ofMeasure (α := ProbabilityMeasure X) ⟨μ i, hμ i⟩) L
+      (𝓝 (LevyProkhorov.ofMeasure (α := ProbabilityMeasure X) ⟨ν, inferInstance⟩)) := by
     refine Metric.tendsto_nhds.2 fun ε hε => ?_
     filter_upwards [h (ε / 2) (half_pos hε)] with i hi
     haveI := hμ i
     rw [LevyProkhorov.dist_probabilityMeasure_def]
     exact (levyProkhorovDist_le_of_near (half_pos hε).le hi).trans_lt (half_lt_self hε)
-  have hW : Tendsto (fun i => (⟨μ i, hμ i⟩ : ProbabilityMeasure X)) L
+  have hW : Tendsto (β := ProbabilityMeasure X) (fun i => (⟨μ i, hμ i⟩ : ProbabilityMeasure X)) L
       (𝓝 (⟨ν, inferInstance⟩ : ProbabilityMeasure X)) :=
     ((LevyProkhorov.continuous_toMeasure_probabilityMeasure (Ω := X)).tendsto
-      (LevyProkhorov.ofMeasure (⟨ν, inferInstance⟩ : ProbabilityMeasure X))).comp hLP
+      (LevyProkhorov.ofMeasure (α := ProbabilityMeasure X) ⟨ν, inferInstance⟩)).comp hLP
   exact N8_2Couple.weakFor_of_tendsto hμ hW
 
 /-- **Approximate bounds give `WeakFor`.** -/

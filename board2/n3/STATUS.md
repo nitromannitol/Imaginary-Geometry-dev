@@ -405,3 +405,102 @@ Single consolidated LQ build ticket for `N25_1Dichotomy`, `N25_1Grid`, `N25_1Zer
     3. Exact deck identity `Φ_u (u_of p) = e.tipLog p` on `Ioc q r₁` via `N29_1.tendsto_logAt_diskB`.
     4. Exact homotopy along the two glued `ProperLine`s `M_line = -Γ` and `Λ` comparing `(p₁, p₂)` with `(t_* + R_big, t_* + R_big + 1)` via `logSecants_eq_arg_of_re_gt_Iic` + `hLstrip_far` (`< 2π/3 < 2π`, hence identically `0`).
 - **Next**: Finish wiring `board2/n3/drafts/N27_3FirstContactComplete.lean` (shared `M₂_of` + `n_glob = 0` for `b.U = ⊤` + real `hbank_turn`, `hactive_close`, Case 3 critical bank landing) and fix `reciprocalDisk` projections in `N27_3PersistenceComplete.lean`, then run full static audit across all 28 `N27_3*.lean` drafts while PID `3993547` waits.
+
+## 2026-12-21 12:24 UTC — 30-min cadence update (OUTAGE PROTOCOL); PID `3993547` still queued; `N27_3FirstContactHelpers` upgraded & `N27_3FirstContactComplete` Step B2 in progress
+- **Primary 25.1 lane**:
+  - Verified pushed checkpoint #1: `e5209403437efeafb0f7347351d0559c94baac10` (`IGBlueprint/Lib/N25_1Dichotomy.lean`, ACCEPTED by Lead).
+  - Sole active managed background LQ ticket (OS PID `3993547`, `batch-n25_1-fullprobe.sh`) confirmed **ALIVE AND QUEUED** at `12:20:28 UTC` (`06:17:40` elapsed, `SNs+`, `0.0%` CPU, `11 ahead`). Worktree (`HEAD` `e5209403`, `github/main` `534eea09` last fetched `11:40 UTC`, next due `12:40 UTC`) and `.lake` cache remain **100% immutable**; zero extra LQ tickets submitted.
+- **Secondary 27.3 board-only progress (zero worktree changes)**:
+  - `board2/n3/drafts/N27_3FirstContactHelpers.lean`: **100% sorry-free**; additionally proved `exists_measurable_oneCut_tipUnit` (Borel measurable 1-cut unit boundary rotation `β_tip γ₁ tip = -(ζ⁻¹)`), `normalizedChart_eqOn_of_same_domain` (via `N1_1Aut.rot_of_disc`), and `exists_gateChart_of_conformal_H` (global `GateChart` on `hWin` matching `(f_e, a_e)` identically!).
+  - `board2/n3/drafts/N27_3FirstContactComplete.lean`: executing Step B2 now — factoring shared `M₂_of`/`M₁_of`/`c_pair_of`/`c₁_of`/`Φ₂_of`/`Ψ₂_of`/`P_rec_of`/`a_rec_of`/`tipC_of`/`P₁_tip_of`/`a₁_tip_of`/`G_nest_of` across all 5 countable bundles (active, critical with `+β_p·χ` shift, 0-shift 1-cut bank oddness, `ae_twoCut_graph_subset_oneCut`, and `ae_raySample_physical_turnGraph` + `exists_bare_bank_pinning_event`), then closing `hbank_turn`, `hactive_close` (Cases 1 & 2 via `mobius_inversion_H_props` + `winding_calibration_of_opening_lift`), and Case 3 (`Δ₊ = -πχ`) cleanly with zero placeholders.
+- **Next**: Finish Step B2 in `N27_3FirstContactComplete.lean`, fix `reciprocalDisk` projections in `N27_3PersistenceComplete.lean`, and run full Python static audit across all 28 `N27_3*.lean` drafts; hourly `github/main` fetch at `12:40 UTC`. Immediately process PID `3993547` + mandatory safe-idle `cleanup-setup.py --remove` the moment it exits.
+
+
+## 2026-12-21 12:50 UTC — Primary 25.1 LQ `task-1678` Processed, Safe-Idle Cleanup Done, All Elaboration Fixes Applied, New Consolidated LQ `task-4319` Queued
+
+- **Completed prior LQ ticket (`task-1678` / PID `3993547`)**:
+  - Exited at `12:43:27 UTC` (`rc=1`; log `/mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-060249-3993547-lean.log`).
+  - Only 3 foundational modules had tiny local elaboration errors (`N25_1Grid.lean:377`, `N25_1RecordMeas.lean:242,866`, `N25_1PlaneMarkov.lean:455,467,527,833,940,989,992,1022`).
+- **Mandatory safe-idle storage cleanup (12:43:48 UTC)**:
+  - Ran `python3 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/storage-cleanup-1945/cleanup-setup.py "$PWD" --remove` (`board2/n3/cleanup-setup-1244Z.log`).
+  - Removed **3** regenerated setup JSONs (**22,757,376 allocated bytes / 0.02 GiB**), retained **32,712** other IR artifacts identically; `/mnt/bigfiles` = **108 GiB** free (≥ 60 GiB reserve).
+- **Fixes applied across 6 `IGBlueprint/Lib/N25_1*.lean` files (all reported errors + proactive downstream audit)**:
+  - `N25_1Grid.lean`: explicit `(μ := (volume : Measure ℂ))` for `integrable_of_hasCompactSupport`.
+  - `N25_1RecordMeas.lean`: `.isNone = true` for `Decidable`, parenthesized `(... != RayCut.seed) = true` precedence fix.
+  - `N25_1PlaneMarkov.lean`: `set f := toZs ...`, explicit `hfst` / `(p := ...)` in `ae_of_ae_map`, `congrArg (g z * ·)` on `coe_testIncl`, explicit `MemLp.toLp` unfolding before `MemLp.toLp_congr` (lines 833, 992, 1022), explicit `closure (Function.support g)` + `isClosed_tsupport f.1` in `hg_mem`, and `hf_fun : (zsTest f.2 : ℂ → ℝ) = f.1 := rfl` before `field_simp`.
+  - Proactively fixed `hχ.of_le (by norm_num)` in `N25_1MarkovGrid.lean` and all `congrFun (coe_testIncl ...) z` sites in `N25_1MarkovGrid.lean`, `N25_1GermLimit.lean`, and `N25_1LocalExits.lean`.
+- **Static gates PASS (12:49 UTC)**:
+  - `check-frozen`: `0 breach(es); 73 of 367 placeholders replaced by proof text` (`frozen-base` `1f79c7a0`)
+  - `leakcheck`: `NOLEAK 0`
+  - `dupcheck`: `4226 files checked, 0 duplicate name(s)`
+  - 0 `sorry` / `axiom` in `IGBlueprint/Lib/N25_1*.lean`.
+- **New sole active managed background LQ ticket**:
+  - `task-4319` (`LQ_LOCAL=1 bash /mnt/bigfiles/lean-coord-suna/teams/bin/lq --cmd /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/neon3/lean bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n3/batch-n25_1-fullprobe.sh`, `tee` to `board2/n3/fullprobe-1250Z.log`) queued at `12:50 UTC` (**4 ahead**).
+  - Worktree (`HEAD` = `e5209403437efeafb0f7347351d0559c94baac10`, `github/main` = `534eea09` last fetched `12:38 UTC`, next fetch due `13:38 UTC`) and `.lake` cache are **100% immutable** while `task-4319` runs.
+- **Cumulative READY FOR LEAD REVIEW inventory**:
+  1. `e5209403437efeafb0f7347351d0559c94baac10` (`IGBlueprint/Lib/N25_1Dichotomy.lean`, pushed to `github/team/n3`, ACCEPTED by Lead in `LEAD-E5209403-REVIEW.md`, 8-decl standard-only probes).
+- **Continuing board-only while `task-4319` queues (Node 27.3 + Lead 27.5 / Q016 local transport)**:
+  - Finishing Steps 2–4 and Cases 1–3 of `board2/n3/drafts/N27_3FirstContactComplete.lean` (zero placeholders), fixing `reciprocalDisk` tuple projections & `isOpen_unboundedComp` / `isClosed_connectedComponentIn_inter_compl` args in `board2/n3/drafts/N27_3PersistenceComplete.lean`, and running comprehensive static audit across all 28 `board2/n3/drafts/N27_3*.lean` files. Next ≤ 30-min cadence update due by `13:20 UTC` (or immediately when `task-4319` exits).
+
+
+## 2026-12-21 13:59 UTC — Verified Checkpoint #2 (`N25_1Grid`, `eb38ae43`) Pushed to `team/n3`; Safe-Idle Cleanup Done; All Remaining Stage 1 Fixes Applied & New Consolidated LQ Queued
+
+- **Completed prior LQ ticket (`task-4319`)**:
+  - Exited at `13:09:49 UTC` (`rc=1`; log `/mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-125000-583798-lean.log`).
+  - **`IGBlueprint.Lib.N25_1Grid` BUILT AND PASSED ALL 15 PUBLIC-DECLARATION IMPORTED AXIOM PROBES** (`rc=0`, strictly `[propext, Classical.choice, Quot.sound]`):
+    `exists_dyadic_square`, `dyadic_square_coord_dist`, `dyadic_square_child_subset`, `inter_subset_rawGrid_win`, `rawGrid_succ_subset`, `rawGrid_win_antitone`, `rawGrid_thickening_subset`, `isClosed_rawGrid`, `closure_rawGrid_win_subset`, `isBounded_rawGrid_sdiff`, `exists_rawGrid_cutoff`, `countable_range_rawGrid`, `countable_range_rawGrid_win`, `exists_disjoint_rawGrid_of_compact`, `iUnion_sdiff_closure_rawGrid_win`.
+- **Verified committed & pushed checkpoint #2 (READY FOR LEAD REVIEW)**:
+  - Commit **`eb38ae43ea1b20fc2d323c772ed134973d233d1a`** (`IGBlueprint/Lib/N25_1Grid.lean`), pushed to `github` `team/n3`.
+- **Mandatory safe-idle storage cleanup (13:52:57 UTC)**:
+  - Ran `cleanup-setup.py "$PWD" --remove` (`board2/n3/cleanup-setup-1356Z.log`): removed **5** regenerated setup JSONs (**42,463,232 allocated bytes / 0.04 GiB**), retained **32,714** other IR artifacts identically; `/mnt/bigfiles` = **109 GiB** free (≥ 60 GiB reserve).
+- **Hourly sync & Lead message**:
+  - `git fetch github main` at `13:52 UTC`: `github/main` = `534eea0925c38413326b4882d32c1fc6736ecf3d` (next fetch due `14:52 UTC`).
+  - Read `board2/n3/LEAD-Q016-GATE-1039.md`: acknowledged Lead's board-only Q016 common chart/field completion interfaces (`N27_5*`); preserving exact literal local transport + persistence (`LocalChartGood`, `LocalChartCarries`, `gateChart_same_side_local`, `gateChart_carries_local_iff_core`, plus all original `pairedAt` and `firstAt` wrappers, acyclic below both `S27Common` and `S27Arrival`) and full Node 27.3 root.
+- **Fixes applied across all 4 remaining Stage 1 files (`N25_1RecordMeas`, `N25_1PlaneMarkov`, `N25_1MarkovGrid`, `N25_1ZeroOnly`) + `N25_1LocalExits`**:
+  - `N25_1RecordMeas`: `Bool.noConfusion`, `simp only [Function.comp_apply, min_comm]`.
+  - `N25_1PlaneMarkov`: `rw [..., e, sub_self]`, `InnerProductSpace.harmonicAt_const c`, `top_nonempty`, `hfun`, `inner_self_eq_zero (𝕜 := ℝ)`, `⟨z₀, hz₀⟩`, `dsimp only [h_loc, Gauge.localize]`, `hMeq`.
+  - `N25_1MarkovGrid`: `import IGBlueprint.Lib.N30_2GridSelection`, `hleft`, `dsimp only [LinearMap.comp_apply]`, `Submodule.starProjection` ambient-space fixes (5 sites), `change ⟪A, zbIso hh hU (gradLin U f)⟫ = 0`, explicit `hVm`/`hcent`/`hcov`, `hAQ`, `letI : MeasurableSpace Ω := readSigma P ...`.
+  - `N25_1ZeroOnly`: `fderiv_comp_sub` arg order, `Finset.induction_on` for `contDiff_finLogCutoff` & `finLogCutoff_mem_Icc`, `fderiv_const_apply`, explicit `AEStronglyMeasurable ... volume`, `set_option maxHeartbeats 400000`, `linarith [hr_pos k]`, `withDensity_absolutelyContinuous` on `testMeasPos`/`testMeasNeg`, explicit `iInf_le` motive, `le_trans`, `zbAdmissible_of_isBounded`, `InnerProductSpace.harmonicAt_const 0`, factored `localize_comp_localize` helper, `← Set.preimage_comp`.
+  - `N25_1LocalExits`: `InnerProductSpace.harmonicAt_const`.
+- **Static gates PASS (13:58 UTC)**:
+  - `check-frozen`: `0 breach(es); 73 of 367 placeholders replaced by proof text` (`frozen-base` `1f79c7a0`)
+  - `leakcheck`: `NOLEAK 0`
+  - `dupcheck`: `4226 files checked, 0 duplicate name(s)`
+  - 0 `sorry` / `axiom` in `IGBlueprint/Lib/N25_1*.lean`.
+- **New sole active managed background LQ ticket**:
+  - `batch-n25_1-fullprobe.sh` (`tee` to `board2/n3/fullprobe-1359Z.log`) queued at `13:59 UTC`; worktree (`HEAD` = `eb38ae43ea1b20fc2d323c772ed134973d233d1a`) and `.lake` cache are **100% immutable** while running.
+- **Cumulative READY FOR LEAD REVIEW inventory (pushed to `github/team/n3`)**:
+  1. `e5209403437efeafb0f7347351d0559c94baac10` — `IGBlueprint/Lib/N25_1Dichotomy.lean` (8/8 public decls strictly standard-only; ACCEPTED by Lead in `LEAD-E5209403-REVIEW.md`).
+  2. `eb38ae43ea1b20fc2d323c772ed134973d233d1a` — `IGBlueprint/Lib/N25_1Grid.lean` (15/15 public decls strictly standard-only, `rc=0`, verified in `task-4319`).
+- **Continuing board-only while LQ runs (Node 27.3 + Lead 27.5 / Q016)**:
+  - Added Section 6 to `board2/n3/drafts/N27_3FirstContactHelpers.lean` (`mobiusRot_props`, `real_deriv_pos_of_holo_maps_H`, `exists_launch_of_realSymm_embed`), fixed all `reciprocalDisk` tuple projections & `isOpen_unboundedComp`/`isClosed_connectedComponentIn_inter_compl` args in `board2/n3/drafts/N27_3PersistenceComplete.lean`, and upgraded `ae_twoCut_graph_subset_oneCut` + Bundles 4a/4b to 2-shift `(α₂, α₁)`. Next: finish Steps 2–4 & Cases 1–3 of `board2/n3/drafts/N27_3FirstContactComplete.lean` (zero placeholders) and run comprehensive Python static audit across all 28 `N27_3*.lean` drafts. Next ≤ 30-min cadence update due by `14:29 UTC` (or immediately when LQ finishes).
+
+
+## 2026-12-21 14:09 UTC — Verified Checkpoint #3 (`N25_1PlaneMarkov`, `d0a1b138`) Pushed to `team/n3`; Safe-Idle Cleanup Done; Remaining Stage 1 Fixes Applied & New Consolidated LQ Queued
+
+- **Completed prior LQ ticket (`task-4456`)**:
+  - Exited at `14:04:47 UTC` (`rc=1`; log `/mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-135854-705978-lean.log`).
+  - **`IGBlueprint.Lib.N25_1PlaneMarkov` BUILT AND PASSED ALL 5 PUBLIC-DECLARATION IMPORTED AXIOM PROBES** (`rc=0`, strictly `[propext, Classical.choice, Quot.sound]`):
+    `map_fract_add_Icc`, `indepFun_fst_fract_add`, `exists_plane_markovMap`, `isWholePlaneGFF_of_turnsLaw`, `plane_markovCompl_measurable_of_thickening`.
+- **Verified committed & pushed checkpoint #3 (READY FOR LEAD REVIEW)**:
+  - Commit **`d0a1b13856ec903ce0e217cb9e829b5f8a029513`** (`IGBlueprint/Lib/N25_1PlaneMarkov.lean`), pushed to `github` `team/n3`.
+- **Mandatory safe-idle storage cleanup (14:05:05 UTC)**:
+  - Ran `cleanup-setup.py "$PWD" --remove` (`board2/n3/cleanup-setup-1405Z.log`): removed **4** regenerated setup JSONs (**39,448,576 allocated bytes / 0.04 GiB**), retained **32,716** other IR artifacts identically; `/mnt/bigfiles` = **109 GiB** free (≥ 60 GiB reserve).
+- **Fixes applied across all 3 remaining Stage 1 files (`N25_1RecordMeas`, `N25_1MarkovGrid`, `N25_1ZeroOnly`)**:
+  - `N25_1RecordMeas.lean:872`: `exact absurd rfl hnot` (only error in file!).
+  - `N25_1MarkovGrid.lean`: `real_inner_comm` argument order (`:163`), `change ⟪ι (gradLin V fV), ...⟫ = 0` (`:181`), direct orthogonal-complement uniqueness proof for `starProjection` (`:183`), `Submodule.mem_bot.1 (hSV0 ▸ hm)` (`:210`), `dsimp only [zbLin]` (`:331`), `(real_inner_comm _ _).trans ...` (`:342`), explicit `(inferInstance : MeasurableSpace (Fld O))` (`:382`).
+  - `N25_1ZeroOnly.lean`: `funext` for `finLogCutoff ∅` (`:61`), `nlinarith [ha_b.1, ha_b.2, ih.1, ih.2]` (`:82`), replaced heavy `MemLp`/`eLpNorm` proof in `dualNormSq_sdiff_finset` with an elementary 25-line Young-inequality ε-δ proof (eliminates the `400000`-heartbeat `whnf` timeout!), added missing `restrictDist_apply` & `dsimp only [j]` in `localize_comp_localize` (`:604,:622`), and `change Bornology.IsBounded ...` (`:655`).
+- **Static gates PASS (14:07 UTC)**:
+  - `check-frozen`: `0 breach(es); 73 of 367 placeholders replaced by proof text` (`frozen-base` `1f79c7a0`)
+  - `leakcheck`: `NOLEAK 0`
+  - `dupcheck`: `4226 files checked, 0 duplicate name(s)`
+  - 0 `sorry` / `axiom` in `IGBlueprint/Lib/N25_1*.lean`.
+- **New sole active managed background LQ ticket**:
+  - `task-4573` (`batch-n25_1-fullprobe.sh`, `tee` to `board2/n3/fullprobe-1408Z.log`) queued at `14:08 UTC` (1 ahead); worktree (`HEAD` = `d0a1b13856ec903ce0e217cb9e829b5f8a029513`) and `.lake` cache are **100% immutable** while running.
+- **Cumulative READY FOR LEAD REVIEW inventory (pushed to `github/team/n3`)**:
+  1. `e5209403437efeafb0f7347351d0559c94baac10` — `IGBlueprint/Lib/N25_1Dichotomy.lean` (8/8 public decls strictly standard-only; ACCEPTED by Lead in `LEAD-E5209403-REVIEW.md`).
+  2. `eb38ae43ea1b20fc2d323c772ed134973d233d1a` — `IGBlueprint/Lib/N25_1Grid.lean` (15/15 public decls strictly standard-only, `rc=0`, verified in `task-4319`).
+  3. `d0a1b13856ec903ce0e217cb9e829b5f8a029513` — `IGBlueprint/Lib/N25_1PlaneMarkov.lean` (5/5 public decls strictly standard-only, `rc=0`, verified in `task-4456`).
+- **Continuing board-only while `task-4573` runs (Node 27.3 + Lead 27.5 / Q016)**:
+  - Fixed ALL 9 remaining non-existent `N*.*` qualified symbols across all 28 `board2/n3/drafts/N27_3*.lean` files (`lift_sub_int_of_isPreconnected`, `N22_1FieldChar.fld_measure_eq_of_char`, `N4_6FieldRead.pullAdd_congr_on`, `N4_1.paired_snd'`, `N4_6FieldCompose.pullAdd_rule`, `N29_2.code` matching, `hex_mono`, `N20_0.planeContinuous`).
+  - Now rewriting Steps 3, 4, and Cases 1–3 of `ae_firstAt_rule_of_hyps` in `board2/n3/drafts/N27_3FirstContactComplete.lean` to use 100% real shared families and zero shorthand placeholders, followed by a full 28-file Python static audit. Next hourly `git fetch github main` due `14:52 UTC`; next ≤ 30-min cadence update due by `14:39 UTC` (or immediately when `task-4573` exits).

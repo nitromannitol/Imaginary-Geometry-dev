@@ -29,7 +29,7 @@ theorem lift_shift_const {S : Set ℂ} (hS : IsPreconnected S) {F : ℂ → ℂ}
   intro z hz
   have h := turn_const hS (hθ.sub hψ)
     (fun y hy => ArcTurn.argOf_sub (hθa y hy) (hψa y hy)) hz hz₀
-  simp only [Pi.sub_apply] at h
+  have h' : θ z - ψ (F z) = θ z₀ - ψ (F z₀) := h
   linarith
 
 namespace OpeningLift
@@ -129,6 +129,7 @@ theorem ray_read_total {U : Window} (hf : reciprocalDisk (e.trace s) s (e.inv s)
     (fun z hz => ?_) x.2
   try beta_reduce
   rw [hshift z hz]
+  try simp only [Pi.add_apply, Pi.mul_apply]
   ring
 
 end IGBlueprint.Lib.N27_1

@@ -106,13 +106,19 @@ theorem prior_of_le_pos {u : Wall} {r : ℝ} (hr : ∀ i, r ≤ u.pos i) :
 
 theorem val_change_pos_eq {u : Wall} (f : ℝ → ℝ) (i : (u.change f).Idx) :
     (u.change f).pos i = u.pos (Fin.cast (List.length_map ..) i) := by
-  simp only [Wall.change, Wall.pos, List.get_eq_getElem, List.getElem_map, Fin.val_cast]
+  unfold Wall.pos
+  rw [List.get_eq_getElem, List.get_eq_getElem]
+  simp [Wall.change]
+  rfl
 
 theorem diff_change_eq (u : Wall) (f : ℝ → ℝ) (i : (u.change f).Idx) :
     (u.change f).diff i =
       f (u.val (u.pos (Fin.cast (List.length_map ..) i))) -
         f (u.prior (u.pos (Fin.cast (List.length_map ..) i))) := by
-  simp only [Wall.change, Wall.diff, Wall.pos, List.get_eq_getElem, List.getElem_map, Fin.val_cast]
+  unfold Wall.diff Wall.pos
+  rw [List.get_eq_getElem, List.get_eq_getElem]
+  simp [Wall.change]
+  rfl
 
 theorem valid_change {u : Wall} (hu : u.valid) (f : ℝ → ℝ) : (u.change f).valid := by
   refine ⟨fun i j hij => ?_, fun i => ?_⟩
@@ -248,8 +254,7 @@ theorem top_change_eq {u : Wall} (hu : u.valid) (f : ℝ → ℝ) :
   let i' : (u.change f).Idx := i
   change (u.change f).diff i' = _
   rw [diff_change_eq]
-  have hi : (i : ℕ) < u.steps.length := by
-    have h1 := i.2; rw [List.length_map] at h1; exact h1
+  have hi : (i : ℕ) < u.steps.length := by simpa [Wall.change] using i.2
   simp only [finCongr_apply, Fin.val_cast, hi, ↓reduceIte, i']
 
 theorem valid_reverse {u : Wall} (hu : u.valid) : u.reverse.valid := by
@@ -257,10 +262,11 @@ theorem valid_reverse {u : Wall} (hu : u.valid) : u.reverse.valid := by
   have hpos : ∀ i : u.reverse.Idx, u.reverse.pos i = (u.pos (Fin.rev (Fin.cast hlen i)))⁻¹ := by
     intro i
     have hi : (i : ℕ) < u.steps.length := hlen ▸ i.2
-    dsimp only [Wall.reverse, Wall.pos]
-    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_reverse, Fin.val_rev, Fin.val_cast]
     have hidx : u.steps.length - 1 - (i : ℕ) = u.steps.length - ((i : ℕ) + 1) := by omega
-    simp only [hidx]
+    unfold Wall.pos
+    rw [List.get_eq_getElem, List.get_eq_getElem]
+    simp only [Wall.reverse, List.getElem_map, List.getElem_reverse, Fin.val_rev, hidx]
+    rfl
   refine ⟨fun i j hij => ?_, fun i => ?_⟩
   · rw [hpos i, hpos j]
     refine inv_strictAnti₀ (hu.2 _) (hu.1 ?_)
@@ -277,10 +283,11 @@ theorem val_reverse_pos {u : Wall} (hu : u.valid) (i : u.reverse.Idx) :
   have hdiff : ∀ i' : u.reverse.Idx, u.reverse.diff i' = -u.diff (Fin.rev (Fin.cast hlen i')) := by
     intro i'
     have hi' : (i' : ℕ) < u.steps.length := hlen ▸ i'.2
-    dsimp only [Wall.reverse, Wall.diff]
-    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_reverse, Fin.val_rev, Fin.val_cast]
     have hidx : u.steps.length - 1 - (i' : ℕ) = u.steps.length - ((i' : ℕ) + 1) := by omega
-    simp only [hidx]
+    unfold Wall.diff
+    rw [List.get_eq_getElem, List.get_eq_getElem]
+    simp only [Wall.reverse, List.getElem_map, List.getElem_reverse, Fin.val_rev, hidx]
+    rfl
   have hrev := valid_reverse hu
   rw [val_pos_eq_sum_le hrev i, prior_pos_eq_sum_lt hrev i,
     prior_pos_eq_sum_lt hu j, val_pos_eq_sum_le hu j]
@@ -364,19 +371,20 @@ theorem flip_steps_eq {u : Wall} (hu : u.valid) :
   have hv := val_reverse_pos hu i
   have hn_u : n < u.steps.length := hrev_len ▸ hn
   have hpos_i : u.reverse.pos i = (u.pos j)⁻¹ := by
-    dsimp only [Wall.reverse, Wall.pos, j, i]
-    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_reverse, Fin.val_rev, Fin.val_cast]
     have hidx : u.steps.length - 1 - n = u.steps.length - (n + 1) := by omega
-    simp only [hidx]
+    unfold Wall.pos
+    rw [List.get_eq_getElem, List.get_eq_getElem]
+    simp only [Wall.reverse, List.getElem_map, List.getElem_reverse, j, i, Fin.val_rev, hidx]
+    rfl
   have h1' : u.flip.steps.get ⟨n, h1⟩ =
       (u.reverse.pos i, -(u.reverse.val (u.reverse.pos i)) - -(u.reverse.prior (u.reverse.pos i))) := by
     simp [Wall.flip, Wall.change, Wall.pos, i, List.get_eq_getElem]
   have h2' : (u.steps.reverse.map fun x => (x.1⁻¹, x.2)).get ⟨n, h2⟩ =
       ((u.pos j)⁻¹, u.diff j) := by
-    dsimp only [Wall.pos, Wall.diff, j, i]
-    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_reverse, Fin.val_rev, Fin.val_cast]
     have hidx : u.steps.length - 1 - n = u.steps.length - (n + 1) := by omega
-    simp only [hidx]
+    unfold Wall.pos Wall.diff
+    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_reverse, j, i, Fin.val_rev, hidx]
+    rfl
   rw [h1', h2', hv.1, hv.2, hpos_i]
   ext
   · rfl
@@ -401,10 +409,11 @@ theorem flip_change_abs_steps_eq {u : Wall} (hu : u.valid) (k : ℝ) :
     simp [Wall.flip, Wall.change, Wall.pos, i', i, List.get_eq_getElem]
   have hn_u : n < u.steps.length := hrev_len ▸ hn_rev
   have hpos_i : u.reverse.pos i = (u.pos j)⁻¹ := by
-    dsimp only [Wall.reverse, Wall.pos, j, i]
-    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_reverse, Fin.val_rev, Fin.val_cast]
     have hidx : u.steps.length - 1 - n = u.steps.length - (n + 1) := by omega
-    simp only [hidx]
+    unfold Wall.pos
+    rw [List.get_eq_getElem, List.get_eq_getElem]
+    simp only [Wall.reverse, List.getElem_map, List.getElem_reverse, j, i, Fin.val_rev, hidx]
+    rfl
   have hval_flip : u.flip.val (u.flip.pos i') = -u.prior (u.pos j) := by
     rw [hpos_i']
     change (u.reverse.change (fun x => -x)).val (u.reverse.pos i) = _
@@ -422,10 +431,11 @@ theorem flip_change_abs_steps_eq {u : Wall} (hu : u.valid) (k : ℝ) :
       have h2'' := congrArg Prod.snd h
       change (u.flip.steps[n]'(by omega)).2 = u.diff j
       rw [h2'']
-      dsimp only [Wall.diff, j, i]
-      simp only [List.get_eq_getElem, List.getElem_map, List.getElem_reverse, Fin.val_rev, Fin.val_cast]
       have hidx : u.steps.length - 1 - n = u.steps.length - (n + 1) := by omega
-      simp only [hidx]
+      unfold Wall.diff
+      rw [List.get_eq_getElem]
+      simp only [List.getElem_map, List.getElem_reverse, j, i, Fin.val_rev, hidx]
+      rfl
     have hsub_u := val_sub_prior_pos hu j
     linarith
   have hL : (u.flip.change fun x => avoid k + |x|).steps.get ⟨n, h1⟩ =
@@ -436,10 +446,12 @@ theorem flip_change_abs_steps_eq {u : Wall} (hu : u.valid) (k : ℝ) :
       (by simp [Wall.pos, List.get_eq_getElem, i'])
   have hR : ((u.change fun x => avoid k + |x|).steps.reverse.map fun x => (x.1⁻¹, -x.2)).get ⟨n, h2⟩ =
       ((u.pos j)⁻¹, -((avoid k + |u.val (u.pos j)|) - (avoid k + |u.prior (u.pos j)|))) := by
-    simp only [Wall.change, Wall.pos, List.get_eq_getElem, List.getElem_map, List.getElem_reverse,
-      j, i, Fin.val_rev, Fin.val_cast, List.length_map]
     have hidx : u.steps.length - 1 - n = u.steps.length - (n + 1) := by omega
-    simp only [hidx]
+    unfold Wall.pos
+    rw [List.get_eq_getElem, List.get_eq_getElem]
+    simp only [Wall.change, List.getElem_map, List.getElem_reverse,
+      j, i, Fin.val_rev, List.length_map, hidx]
+    rfl
   rw [hL, hR, hval_flip, hprior_flip, abs_neg, abs_neg]
   ext
   · rfl
@@ -497,8 +509,10 @@ theorem cum_marks_eq_val {u : Wall} (hu : u.valid) (s : Side) {r : ℝ} (hr : 0 
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
   have hget : l.get (Fin.cast hlen.symm i.succ) = (s.sign * u.pos i, u.diff i) := by
-    simp only [l, Wall.marks, Wall.pos, Wall.diff, List.get_eq_getElem, Fin.val_cast, Fin.val_succ,
-      List.getElem_cons_succ, List.getElem_map]
+    unfold Wall.pos Wall.diff
+    change ((0, u.bottom) :: u.steps.map fun x => (s.sign * x.1, x.2))[(i : ℕ) + 1] =
+      (s.sign * u.steps[(i : ℕ)].1, u.steps[(i : ℕ)].2)
+    simp
   rw [hget, abs_mul, Side.abs_sign, one_mul, abs_of_pos (hu.2 i)]
 
 theorem total_marks_eq_top (u : Wall) (s : Side) :
@@ -512,8 +526,10 @@ theorem total_marks_eq_top (u : Wall) (s : Side) :
   show u.bottom + _ = u.bottom + _
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [l, Wall.marks, Wall.diff, List.get_eq_getElem, Fin.val_cast, Fin.val_succ,
-    List.getElem_cons_succ, List.getElem_map]
+  unfold Wall.diff
+  rw [List.get_eq_getElem, List.get_eq_getElem]
+  change (((0, u.bottom) :: u.steps.map fun x => (s.sign * x.1, x.2))[(i : ℕ) + 1]).2 = _
+  simp
 
 theorem marks_ordered_left {u : Wall} (hu : u.valid) :
     let l := u.marks .left
@@ -526,9 +542,13 @@ theorem marks_ordered_left {u : Wall} (hu : u.valid) :
     cases i using Fin.cases with
     | zero => simp [l, Wall.marks]
     | succ j =>
-      simp only [l, Wall.marks, Wall.pos, Side.sign, List.get_eq_getElem, Fin.val_succ,
-        List.getElem_cons_succ, List.getElem_map, Nat.succ_ne_zero, ↓reduceDIte, Nat.add_sub_cancel,
-        neg_mul, one_mul]
+      have hne : ((j.succ : Fin l.length) : ℕ) ≠ 0 := Nat.succ_ne_zero _
+      rw [dif_neg hne]
+      unfold Wall.pos
+      change (((0, u.bottom) :: u.steps.map fun x => (Side.left.sign * x.1, x.2))[(j : ℕ) + 1]'(by
+          simpa [l, Wall.marks] using j.succ.2)).1 =
+        -(u.steps[(j : ℕ)]'(by simpa [l, Wall.marks] using j.2)).1
+      simp [Side.sign]
   refine ⟨fun i j hij => ?_, fun i => ?_⟩
   · dsimp only
     rw [hval i, hval j]
@@ -560,9 +580,13 @@ theorem marks_ordered_right {u : Wall} (hu : u.valid) :
     cases i using Fin.cases with
     | zero => simp [l, Wall.marks]
     | succ j =>
-      simp only [l, Wall.marks, Wall.pos, Side.sign, List.get_eq_getElem, Fin.val_succ,
-        List.getElem_cons_succ, List.getElem_map, Nat.succ_ne_zero, ↓reduceDIte, Nat.add_sub_cancel,
-        one_mul]
+      have hne : ((j.succ : Fin l.length) : ℕ) ≠ 0 := Nat.succ_ne_zero _
+      rw [dif_neg hne]
+      unfold Wall.pos
+      change (((0, u.bottom) :: u.steps.map fun x => (Side.right.sign * x.1, x.2))[(j : ℕ) + 1]'(by
+          simpa [l, Wall.marks] using j.succ.2)).1 =
+        (u.steps[(j : ℕ)]'(by simpa [l, Wall.marks] using j.2)).1
+      simp [Side.sign]
   refine ⟨fun i j hij => ?_, fun i => ?_⟩
   · dsimp only
     rw [hval i, hval j]
@@ -583,20 +607,31 @@ theorem marks_ordered_right {u : Wall} (hu : u.valid) :
 
 theorem wordFor_ordered {p : Profile} (hp : p.valid) (k : ℝ) (f : ℝ → ℝ) :
     (p.wordFor k f).ordered := by
-  have hleft : ∀ l : Marks,
+  have hord_mk : ∀ {l r : Marks},
       (Antitone (fun i : Fin l.length => (l.get i).1) ∧ ∀ i : Fin l.length, (l.get i).1 ≤ 0) →
-      ∀ l' : Marks,
-      (Monotone (fun i : Fin l'.length => (l'.get i).1) ∧ ∀ i : Fin l'.length, 0 ≤ (l'.get i).1) →
-      Word.ordered ⟨l, l'⟩ := fun _ h1 _ h2 => ⟨h1.1, h1.2, h2.1, h2.2⟩
-  refine hleft _ ?_ _ ?_
-  · dsimp only [Profile.wallWeights]
-    split_ifs with hL
-    · exact marks_ordered_left (Wall.valid_change (hp.1 .left) _)
-    · exact ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
-  · dsimp only [Profile.wallWeights]
-    split_ifs with hR
-    · exact marks_ordered_right (Wall.valid_change (hp.1 .right) _)
-    · exact ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
+      (Monotone (fun i : Fin r.length => (r.get i).1) ∧ ∀ i : Fin r.length, 0 ≤ (r.get i).1) →
+      Word.ordered ⟨l, r⟩ := fun h1 h2 => ⟨h1.1, h1.2, h2.1, h2.2⟩
+  have hL_ok : Antitone (fun i : Fin ([(0, p.r)] : Marks).length => (([(0, p.r)] : Marks).get i).1) ∧
+      ∀ i : Fin ([(0, p.r)] : Marks).length, (([(0, p.r)] : Marks).get i).1 ≤ 0 :=
+    ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
+  have hR_ok : Monotone (fun i : Fin ([(0, p.r)] : Marks).length => (([(0, p.r)] : Marks).get i).1) ∧
+      ∀ i : Fin ([(0, p.r)] : Marks).length, 0 ≤ (([(0, p.r)] : Marks).get i).1 :=
+    ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
+  by_cases hL : p.required .left <;> by_cases hR : p.required .right
+  · rw [show p.wordFor k f = ⟨((p.wall .left).change fun x => avoid k + f x).marks .left,
+        ((p.wall .right).change fun x => avoid k + f x).marks .right⟩ by
+      simp [Profile.wordFor, Profile.wallWeights, hL, hR]]
+    exact hord_mk (marks_ordered_left (Wall.valid_change (hp.1 .left) _))
+      (marks_ordered_right (Wall.valid_change (hp.1 .right) _))
+  · rw [show p.wordFor k f = ⟨((p.wall .left).change fun x => avoid k + f x).marks .left, [(0, p.r)]⟩ by
+      simp [Profile.wordFor, Profile.wallWeights, hL, hR]]
+    exact hord_mk (marks_ordered_left (Wall.valid_change (hp.1 .left) _)) hR_ok
+  · rw [show p.wordFor k f = ⟨[(0, p.r)], ((p.wall .right).change fun x => avoid k + f x).marks .right⟩ by
+      simp [Profile.wordFor, Profile.wallWeights, hL, hR]]
+    exact hord_mk hL_ok (marks_ordered_right (Wall.valid_change (hp.1 .right) _))
+  · rw [show p.wordFor k f = ⟨[(0, p.r)], [(0, p.r)]⟩ by
+      simp [Profile.wordFor, Profile.wallWeights, hL, hR]]
+    exact hord_mk hL_ok hR_ok
 
 theorem wordFor_cum {p : Profile} (hp : p.valid) (k : ℝ) (f : ℝ → ℝ) (s : Side) {r : ℝ}
     (hr : 0 ≤ r) :
@@ -718,16 +753,15 @@ theorem turned_protectedWord_eq_check {p : Profile} (hp : p.valid) (k : ℝ) :
         simpa using mul_ne_zero hsn hpos.ne'
       rw [hfilt, ← List.map_reverse, List.map_map, Wall.flip_change_abs_steps_eq hu k,
         List.map_map]
-      congr 1
-      · exact hhead
-      · refine List.map_congr_left fun x _ => ?_
-        simp only [Function.comp_apply]
-        ext
-        · dsimp only; cases s <;> (simp [Side.opp, Side.sign]; try ring)
-        · rfl
+      refine congrArg₂ List.cons hhead ?_
+      refine List.map_congr_left fun x _ => ?_
+      simp only [Function.comp_apply]
+      ext
+      · dsimp only; cases s <;> (simp [Side.opp, Side.sign]; try ring)
+      · rfl
     · have hst : ¬ p.turned.required s := fun h => hs (hreq.1 h)
       rw [if_neg hst, if_neg hs]
-      simp [Profile.wallWeights, hs]
+      simp [Profile.wallWeights, Profile.turned, hs]
   unfold Profile.protectedWord Profile.wordFor Word.check
   congr 1
   · exact hside .left
@@ -750,18 +784,29 @@ theorem singleWall_valid (k : ℝ) (u : Wall) : (singleWall k u).valid := by
 
 theorem singleProtectedWord_ordered (p : Profile) (k : ℝ) :
     (singleProtectedWord p k).ordered := by
-  have hord : ∀ l : Marks,
+  have hord_mk : ∀ {l r : Marks},
       (Antitone (fun i : Fin l.length => (l.get i).1) ∧ ∀ i : Fin l.length, (l.get i).1 ≤ 0) →
-      ∀ l' : Marks,
-      (Monotone (fun i : Fin l'.length => (l'.get i).1) ∧ ∀ i : Fin l'.length, 0 ≤ (l'.get i).1) →
-      Word.ordered ⟨l, l'⟩ := fun _ h1 _ h2 => ⟨h1.1, h1.2, h2.1, h2.2⟩
-  refine hord _ ?_ _ ?_
-  · split_ifs with hL
-    · exact marks_ordered_left (singleWall_valid k (p.wall .left))
-    · exact ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
-  · split_ifs with hR
-    · exact marks_ordered_right (singleWall_valid k (p.wall .right))
-    · exact ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
+      (Monotone (fun i : Fin r.length => (r.get i).1) ∧ ∀ i : Fin r.length, 0 ≤ (r.get i).1) →
+      Word.ordered ⟨l, r⟩ := fun h1 h2 => ⟨h1.1, h1.2, h2.1, h2.2⟩
+  have hL_ok : Antitone (fun i : Fin ([(0, p.r)] : Marks).length => (([(0, p.r)] : Marks).get i).1) ∧
+      ∀ i : Fin ([(0, p.r)] : Marks).length, (([(0, p.r)] : Marks).get i).1 ≤ 0 :=
+    ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
+  have hR_ok : Monotone (fun i : Fin ([(0, p.r)] : Marks).length => (([(0, p.r)] : Marks).get i).1) ∧
+      ∀ i : Fin ([(0, p.r)] : Marks).length, 0 ≤ (([(0, p.r)] : Marks).get i).1 :=
+    ⟨fun i j _ => by fin_cases i; fin_cases j; exact le_rfl, fun i => by fin_cases i; exact le_rfl⟩
+  by_cases hL : p.required .left <;> by_cases hR : p.required .right
+  · rw [show singleProtectedWord p k = ⟨(singleWall k (p.wall .left)).marks .left,
+        (singleWall k (p.wall .right)).marks .right⟩ by simp [singleProtectedWord, hL, hR]]
+    exact hord_mk (marks_ordered_left (singleWall_valid k (p.wall .left)))
+      (marks_ordered_right (singleWall_valid k (p.wall .right)))
+  · rw [show singleProtectedWord p k = ⟨(singleWall k (p.wall .left)).marks .left, [(0, p.r)]⟩ by
+      simp [singleProtectedWord, hL, hR]]
+    exact hord_mk (marks_ordered_left (singleWall_valid k (p.wall .left))) hR_ok
+  · rw [show singleProtectedWord p k = ⟨[(0, p.r)], (singleWall k (p.wall .right)).marks .right⟩ by
+      simp [singleProtectedWord, hL, hR]]
+    exact hord_mk hL_ok (marks_ordered_right (singleWall_valid k (p.wall .right)))
+  · rw [show singleProtectedWord p k = ⟨[(0, p.r)], [(0, p.r)]⟩ by simp [singleProtectedWord, hL, hR]]
+    exact hord_mk hL_ok hR_ok
 
 theorem singleProtectedWord_legal {p : Profile} (hp : p.valid) {k : ℝ} (hk : 0 < k) :
     (singleProtectedWord p k).legal := by

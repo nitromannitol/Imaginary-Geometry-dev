@@ -14,6 +14,15 @@ import IGBlueprint.Lib.N8_2Markov
 import IGBlueprint.Lib.N8_2Hull
 import IGBlueprint.Lib.N8_2FarGap
 import IGBlueprint.Lib.N8_2DensCoup
+import IGBlueprint.Lib.N8_2AgreeMeas
+import IGBlueprint.Lib.N8_2FarPath
+import IGBlueprint.Lib.N8_2FarDrift
+import IGBlueprint.Lib.N8_2FarUnique
+import IGBlueprint.Lib.N8_2FarTilt
+import IGBlueprint.Lib.N8_2FarAgree
+import IGBlueprint.Lib.N8_2FarSetup
+import IGBlueprint.Lib.N8_2DownCouple
+import IGBlueprint.Lib.N8_2DownArc
 -- C1 audit: the unfolded Lib premise N92 is exactly the frozen n9_2 (CapPower, approaches unfolded).
 open IGBlueprint
 example (k : ℝ) (hk : ordinary k) : Lib.N8_2Cap.N92 k := n9_2 k hk
@@ -71,3 +80,65 @@ example (k : ℝ) (h : Lib.N8_2Cap.N92 k) :
 #print axioms Lib.N8_2FarGap.driver_time_of_hull
 #print axioms Lib.N8_2FarGap.far_drift_energy
 #print axioms Lib.N8_2DensCoup.exists_coupling_of_density
+#print axioms Lib.N8_2DensCoup.lintegral_one_sub_le
+#print axioms Lib.N8_2DensCoup.exists_coupling_of_weight
+#print axioms Lib.N8_2FarGap.drift_energyL_le
+#print axioms Lib.N8_2FarGap.drift_energyR_le
+#print axioms Lib.N8_2DensCoup.exists_coupling_of_tilt
+#print axioms Lib.N8_2DensCoup.tendsto_sqrt_exp_sub_one
+#print axioms Lib.N8_2DensCoup.tendsto_bad_of_energy
+#print axioms Lib.N8_2AgreeMeas.denseRange_rt
+#print axioms Lib.N8_2AgreeMeas.mem_closure_rt
+#print axioms Lib.N8_2AgreeMeas.of_closed
+#print axioms Lib.N8_2AgreeMeas.isClosed_agr
+#print axioms Lib.N8_2AgreeMeas.bound_of_rat
+#print axioms Lib.N8_2AgreeMeas.agreeWithin_iff
+#print axioms Lib.N8_2AgreeMeas.measurableSet_cont
+#print axioms Lib.N8_2AgreeMeas.measurable_agr
+#print axioms Lib.N8_2AgreeMeas.measurable_ratAgree
+#print axioms Lib.N8_2AgreeMeas.measurable_endAgree
+#print axioms Lib.N8_2AgreeMeas.measurableSet_agree
+#print axioms Lib.N8_2AgreeMeas.exists_agree_coupling
+#print axioms Lib.N8_2AgreeMeas.exists_coupling_of_tiltData
+#print axioms Lib.N8_2AgreeMeas.farStage_of_tiltData
+#print axioms Lib.N8_2AgreeMeas.eta_eq_of_W_eq
+#print axioms Lib.N8_2FarGap.thresholdCondition_castSucc_iff
+#print axioms Lib.N8_2FarPath.vpath_of_thr
+#print axioms Lib.N8_2FarPath.thr_farLeft_iff
+#print axioms Lib.N8_2FarPath.limg_le_start
+#print axioms Lib.N8_2FarPath.vpath_farLeft
+#print axioms Lib.N8_2FarDrift.drift_thDrift_eq_of_energy
+#print axioms Lib.N8_2FarDrift.msum_append_single
+#print axioms Lib.N8_2FarDrift.wdrift_sub_farLeft
+#print axioms Lib.N8_2FarDrift.farLeft_energy_le
+#print axioms Lib.N8_2FarPath.hull_subset_closedBall
+#print axioms Lib.N8_2FarPath.window_bounds
+#print axioms Lib.N8_2FarUnique.agree_at
+#print axioms Lib.N8_2FarUnique.agree_of_agree_before
+#print axioms Lib.N8_2FarUnique.not_lifetime_eq
+#print axioms Lib.N8_2FarUnique.not_threshold_of_agree
+#print axioms Lib.N8_2FarTilt.map_eq_stageLaw
+#print axioms Lib.N8_2FarTilt.tiltData_of_setup
+#print axioms Lib.N8_2FarTilt.farStage_of_farSetup
+#print axioms Lib.N8_2FarAgree.vpath_far
+#print axioms Lib.N8_2FarAgree.zpath_beyond
+#print axioms Lib.N8_2FarAgree.mem_at_of_before
+#print axioms Lib.N8_2FarAgree.eq_at_of_before
+#print axioms Lib.N8_2FarAgree.agreeWithin_far
+#print axioms Lib.N8_2FarAgree.sample_far
+#print axioms Lib.N8_2FarTilt.farStage_of_farSetup_eventually
+#print axioms Lib.N8_2FarSetup.measurable_stageMk
+#print axioms Lib.N8_2FarSetup.farSetup_mono
+#print axioms Lib.N8_2FarSetup.farSetup
+#print axioms Lib.N8_2FarSetup.farStage
+#print axioms IGBlueprint.Lib.N8_2DownCouple.near_map_of_coupling
+#print axioms IGBlueprint.Lib.N8_2DownCouple.downMatch_of_couple
+#print axioms IGBlueprint.Lib.N8_2DownArc.near_map_self
+#print axioms IGBlueprint.Lib.N8_2DownArc.near_of_trunc
+#print axioms IGBlueprint.Lib.N8_2DownArc.downRead_eq
+#print axioms IGBlueprint.Lib.N8_2DownArc.readKernel_eq
+#print axioms IGBlueprint.Lib.N8_2DownArc.four_quarters
+#print axioms IGBlueprint.Lib.N8_2DownArc.downMatch_of_arc
+#print axioms IGBlueprint.Lib.N8_2DownArc.dist_map_map_le
+#print axioms IGBlueprint.Lib.N8_2DownArc.measure_far_eq_zero
+#print axioms IGBlueprint.Lib.N8_2DownArc.dist_stopAt_le

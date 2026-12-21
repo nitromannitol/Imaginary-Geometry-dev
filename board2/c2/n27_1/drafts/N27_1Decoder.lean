@@ -288,7 +288,7 @@ theorem exists_borel_segment {N : Nest} (hN : N.valid) {w₀ : Word}
   have hsub : (x.1.through E) ∈ T := N4_1.segment_trace_subset hN hw hx.1 hx.2
   show T.piecewise (fun d : Curve => d.map g) (fun _ => default) (x.1.through E) = _
   rw [Set.piecewise_eq_of_mem _ _ _ hsub]
-  rfl
+  try rfl
 
 /-- **I-d at a cap, unconditional form.** With a valid identity launch on the nest, the Borel segment
 and the identity local field give a jointly Borel cap decoder for every opening whose identity

@@ -74,7 +74,7 @@ theorem continuousAt_logQ_zero (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
   have hu0 : u ≠ 0 := hu
   show _ = logQ e s u
   rw [logQ, if_neg hu0]
-  rfl
+  try rfl
 
 theorem continuousOn_logQ (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
     ContinuousOn (logQ e s) (ball 0 1) := by
@@ -152,7 +152,7 @@ theorem continuousAt_logL_zero (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
   have hu0 : u ≠ 0 := hu
   show _ = logL e s u
   rw [logL, if_neg hu0]
-  rfl
+  try rfl
 
 theorem continuousOn_logL (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
     ContinuousOn (logL e s) (ball 0 1) := by
@@ -213,6 +213,6 @@ theorem eventually_chartTerm_grid (hf : reciprocalDisk (e.trace s) s (e.inv s)) 
   filter_upwards [eventually_gridArg_Q hf hw, eventually_gridArg_L hf hw] with m hQ hL
   have hre := (chartTerm_phase hf hw).2.1
   rw [hQ, hL, ← hre]
-  rfl
+  try rfl
 
 end IGBlueprint.Lib.N27_1

@@ -1,0 +1,50 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:30:58: error: unexpected token ')'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:30:55: error: Application type mismatch: The argument
+  ℝ
+has type
+  Type
+of sort `Type 1` but is expected to have type
+  Set ℝ
+of sort `Type` in the application
+  Complex.reProdIm ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:28:52: error: unsolved goals
+P : Measure PlaneRay
+hP : ∀ᵐ (a : PlaneRay) ∂P, a ∈ planeCont
+t : ℝ
+s : PlaneRay → ℝ
+hs : Measurable s
+G : MeasurableSpace PlaneRay := readSigma P fun a => a.past t
+X : PlaneRay → ℝ → ℝ := fun a u => if a ∈ planeCont then a.X (min u t) else 0
+hc : ∀ (a : PlaneRay), Continuous (X a)
+u : ℝ
+hX : Measurable fun a => a.X (min u t)
+⊢ Measurable fun a => X a u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:21:63: error: unsolved goals
+P : Measure PlaneRay
+hP : ∀ᵐ (a : PlaneRay) ∂P, a ∈ planeCont
+t : ℝ
+s : PlaneRay → ℝ
+hs : Measurable s
+G : MeasurableSpace PlaneRay := readSigma P fun a => a.past t
+X : PlaneRay → ℝ → ℝ := fun a u => if a ∈ planeCont then a.X (min u t) else 0
+hc : ∀ (a : PlaneRay), Continuous (X a)
+hm : ∀ (u : ℝ), Measurable fun a => X a u
+⊢ Measurable fun a => if a ∈ planeCont then a.X (min (s a) t) else 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:108:67: error: unexpected token ')'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:69:35: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:77:38: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:88:33: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:99:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N28_1GapStop.lean:108:64: error: Application type mismatch: The argument
+  ℝ
+has type
+  Type
+of sort `Type 1` but is expected to have type
+  Set ℝ
+of sort `Type` in the application
+  Complex.reProdIm ℝ
+'IGBlueprint.Lib.N28_1GapStop.measurable_stopped_gap' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1GapStop.exists_pi_stop' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

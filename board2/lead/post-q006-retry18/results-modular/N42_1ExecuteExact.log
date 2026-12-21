@@ -1,0 +1,128 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:60:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:64:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:80:40: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:86:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:132:49: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:153:72: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:163:15: error: Application type mismatch: The argument
+  hread.left
+has type
+  piece
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := none, direction := some s, duration := ↑T, naturalEnd := decide (L ≤ τ),
+            used := decide (τ ≤ L) }) =
+    linePiece 0 (s.sign * ↑T)
+but is expected to have type
+  piece
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := none, direction := some s, duration := t, naturalEnd := decide (L ≤ τ),
+            used := decide (τ ≤ L) }) =
+    linePiece 0 (s.sign * ↑T)
+in the application
+  And.intro hread.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:165:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  min τ L
+in the target expression
+  N42_1FieldUpdate.field k
+      ((p.1,
+          encodeEvent
+            { θ := i.θ, active := none, direction := some s, duration := t, naturalEnd := decide (L ≤ τ),
+              used := decide (τ ≤ L) }),
+        c.state.h) =
+    (c.push { toCursor := d, last := i.θ, record := c.state.record } i none (some s) τ L).state.h
+
+case neg.refine_2
+k : ℝ
+i : BoundaryTurn
+p : State
+c : Outward
+hr : StateMatches p c
+hl : ∀ e ∈ c.log, continuousEvent e
+hc : ContinuousOn c.state.chart (closure half)
+ho : (c.state.turn k i.θ).ordered
+hdone : c.state.done = false
+hrun : ¬c.state.runs k i.θ
+w : Word := c.state.turn k i.θ
+s : Side := Outward.forward w i.atTie
+L : ℝ≥0∞ := Outward.lengthToVertex w s
+τ : ℝ≥0∞ := i.walk c.log s
+t : ℝ≥0∞ := min τ L
+x : ℝ := s.sign * t.toReal
+d : Cursor :=
+  if t = ∞ then c.state.complete (alongRay s)
+  else
+    { chart := c.state.chart ∘ translate ↑x, w := w.atNewRoot k x,
+      h := pullAdd hWin (fun z => z + ↑x) (fun x => 0) c.state.h,
+      past := c.state.past.join ((linePiece 0 x).map c.state.chart), done := false }
+e : WordEvent :=
+  { θ := i.θ, active := none, direction := some s, duration := t, naturalEnd := decide (L ≤ τ), used := decide (τ ≤ L) }
+he : event k i p = encodeEvent e
+hfull :
+  min (i.walk c.log (Outward.forward (c.state.turn k i.θ) i.atTie))
+        (Outward.lengthToVertex (c.state.turn k i.θ) (Outward.forward (c.state.turn k i.θ) i.atTie)) =
+      ∞ →
+    (alongRay (Outward.forward (c.state.turn k i.θ) i.atTie)).trace ⊆ closure half ∧
+      c.state.past.finish = ((alongRay (Outward.forward (c.state.turn k i.θ) i.atTie)).map c.state.chart).start
+hfinite :
+  min (i.walk c.log (Outward.forward (c.state.turn k i.θ) i.atTie))
+        (Outward.lengthToVertex (c.state.turn k i.θ) (Outward.forward (c.state.turn k i.θ) i.atTie)) ≠
+      ∞ →
+    have d :=
+      linePiece 0
+        ((Outward.forward (c.state.turn k i.θ) i.atTie).sign *
+          (min (i.walk c.log (Outward.forward (c.state.turn k i.θ) i.atTie))
+              (Outward.lengthToVertex (c.state.turn k i.θ) (Outward.forward (c.state.turn k i.θ) i.atTie))).toReal);
+    d.trace ⊆ closure half ∧ c.state.past.finish = (d.map c.state.chart).start
+ht : ¬t = ∞
+T : ℝ≥0 := t.toNNReal
+hT : ↑T = t
+hMin : ↑T = min τ L
+hx : x = s.sign * ↑T
+hd :
+  d =
+    { chart := c.state.chart ∘ translate ↑x, w := w.atNewRoot k x,
+      h := pullAdd hWin (fun z => z + ↑x) (fun x => 0) c.state.h,
+      past := c.state.past.join ((linePiece 0 x).map c.state.chart), done := false }
+htr :
+  (linePiece 0
+        ((Outward.forward (c.state.turn k i.θ) i.atTie).sign *
+          (min (i.walk c.log (Outward.forward (c.state.turn k i.θ) i.atTie))
+              (Outward.lengthToVertex (c.state.turn k i.θ)
+                (Outward.forward (c.state.turn k i.θ) i.atTie))).toReal)).trace ⊆
+    closure half
+hjoin :
+  c.state.past.finish =
+    ((linePiece 0
+            ((Outward.forward (c.state.turn k i.θ) i.atTie).sign *
+              (min (i.walk c.log (Outward.forward (c.state.turn k i.θ) i.atTie))
+                  (Outward.lengthToVertex (c.state.turn k i.θ)
+                    (Outward.forward (c.state.turn k i.θ) i.atTie))).toReal)).map
+        c.state.chart).start
+hread :
+  have x := s.sign * ↑T;
+  have e :=
+    { θ := i.θ, active := none, direction := some s, duration := ↑T, naturalEnd := decide (L ≤ τ),
+      used := decide (τ ≤ L) };
+  have p := (p.1, encodeEvent e);
+  piece p = linePiece 0 x ∧
+    nextWord k p = (c.state.turn k i.θ).atNewRoot k x ∧
+      (∀ (z : ↑K), (nextChart p) z = c.state.chart (translate ↑x ↑z)) ∧
+        N42_1FieldUpdate.field k (p, c.state.h) = pullAdd hWin (fun z => z + ↑x) (fun x => 0) c.state.h
+⊢ N42_1FieldUpdate.field k
+      ((p.1,
+          encodeEvent
+            { θ := i.θ, active := none, direction := some s, duration := t, naturalEnd := decide (L ≤ τ),
+              used := decide (τ ≤ L) }),
+        c.state.h) =
+    (c.push { toCursor := d, last := i.θ, record := c.state.record } i none (some s) τ L).state.h
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:178:28: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:178:60: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:181:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:181:40: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:189:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:192:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1ExecuteExact.execute_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ExecuteExact.execute_walk' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ExecuteExact.step_matches' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

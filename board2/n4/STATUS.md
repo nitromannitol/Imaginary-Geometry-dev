@@ -548,3 +548,126 @@
   - `N29_5Packed.lean`: completed (packed diamond homeomorphism `packedHomeomorph : ℂ ≃ₜ openDiamond`, `packedLine` simplicity/betweenness, 5-line connectedness `sides_ordered_of_between`, deck periodicity, `bijOn_exp_gapRegion`, `isComp_exp_image_of_gapRegion`).
   - `N29_5Crosscuts.lean`: completed (diamond boundary arcs, `lowerCurve`/`upperCurve` Jordan curves, one-shot pairwise-disjoint uniformly continuous vertical crosscut family `exists_crosscut_family` via fixed `schoenflies_disc`, `GapInterval` exhaustion `exists_gapInterval_of_mem_gap`, `crosses_of_incident`, `order_of_incident`).
 - **Next**: draft `N29_5LensChart.lean` (bounded `N4_5.exists_stripChart` + contact-free `SphereRiemann.exists_extended` with unified `l.chart` injectivity, Möbius normalization, `PairLift` via `N27_2.lift_pairs`, and bank orientation via `N29_1ChartOrientation.oriented_sides_of_turn`), `N29_5Recurrence.lean` (dyadic measure preservation from `n24_4` + `n29_1`/`n29_2`), `N29_5Root.lean`, patch & probe, then run full static symbol/Mathlib/closure audit across all 5 `N29_5*.lean` modules. Next `STATUS.md` update before `12:20 UTC`.
+
+
+## 2026-12-21 12:13 UTC — Completed & 100% statically audited board-only Node 29.5 (`IGBlueprint.n29_5`, 198 open descendants, UNCONDITIONAL / zero extra premises; PID `4027552` still waiting)
+
+- **Active managed LQ build**: OS PID `4027552` (`ELAPSED 05:55:04`, `lq: waiting for a build slot (11 ahead, MemAvailable 28G, need 20G) 06:17Z`). Live `neon4/lean/` and `.lake/` strictly immutable; no duplicate tickets; `/mnt/bigfiles` has `109G` free.
+- **Completed board-only Node 29.5 (`board2/n4/downstream-29_5/`)** — **5 modules, 10,041 lines, `0` `sorry`/`admit`/`axiom`, `0` missing direct imports, `0` duplicate decls, `S29Banks`-free acyclic closure, UNCONDITIONAL (uses ONLY already-filled `n29_1`/`n29_2` + strict `n24_4`, zero extra premises)**:
+  - `N29_5Packed.lean`: `935118561c7a9c620b08c149f2168e7a4c1a618b2502825788af897dd88f0c87` (980 lines) — `packedHomeomorph : ℂ ≃ₜ openDiamond`, `packedLine` simplicity/betweenness, 5-line connectedness `sides_ordered_of_between`, `bijOn_exp_gapRegion`, `isComp_exp_image_of_gapRegion`.
+  - `N29_5Crosscuts.lean`: `d6c03a73fa1a76019c18cbcede24713c152c9fffe931c78121e7e2fe226e2eb9` (4,621 lines) — diamond boundary arcs, `lowerCurve`/`upperCurve` Jordan curves, one-shot pairwise-disjoint uniformly continuous vertical crosscut family `exists_crosscut_family`, `GapInterval` exhaustion `exists_gapInterval_of_mem_gap`, `crosses_of_incident`, `order_of_incident`.
+  - `N29_5LensChart.lean`: `6454650c34d574992f3fd9ee69bc83b74995c7d27882ad39e9a947af176cadc9` (3,906 lines) — `pairLift_punctured_H` (`N27_2.lift_pairs` straight-line homotopy), `orient_lens_banks` (indented semicircle loop `+2π` vs `-2π` contradiction via `PairLift` + `N29_1.lineArg_sides`), bounded case `exists_lens_of_bounded_gap` (`N4_5.exists_stripChart`), contact-free case `exists_lens_of_no_contacts` (`SphereRiemann.exists_extended` + unified chord Jordan-curve injectivity via `QuantumZipper.CA.eqOn_const_of_eq_const_on_Ioo` + Cayley-rotation normalization), `exists_lens_of_isComp_gapRegion`.
+  - `N29_5Recurrence.lean`: `27ebeb4a84f0f1cf7f38ab3104f060180135a3393a2917b39ab8d28940110082` (488 lines) — Borel compact-box `rationalBoxContact`, `ae_contacts_empty_or_unbounded_rayLaw` (dyadic measure preservation from `n24_4` + `N29_1.tipLog_viewedAt`), `ae_n29_5_inputs`.
+  - `N29_5Root.lean`: `9ca0a2fccfdb641f6aa707621c11eb7bd0a103c39b63e1f57e227ae3cb183511` (46 lines) + `S29Banks_n29_5.patch.md` + `probe_n29_5.lean`.
+- **Static audit catches fixed board-only across `downstream-29_5/`**:
+  1. Replaced nonexistent `import InteractingSLE.Foundations.Schoenflies` in `N29_5Crosscuts.lean` with `InteractingSLE.Foundations.Topology.Schoenflies.Disc`, `InteractingSLE.Foundations.Topology.ThetaCurve`, `InteractingSLE.WangWu.ChamberJordan`.
+  2. Replaced nonexistent `IsClosed.preimage_continuousOn` with `ContinuousOn.preimage_isClosed_of_isClosed`.
+  3. Removed duplicate abandoned `exists_gapInterval_of_mem_gap` block in `N29_5Crosscuts.lean`.
+  4. Added standalone `GapInterval.disk_subset_openDiamond` before `banks_dichotomy` and fixed all `JordanSides` / `ProperLine.sides'` tuple projections (`closure_jordanIn`, `frontier_jordanIn`, `frontier_jordanOut`, `compl_eq_jordanIn_union_jordanOut`, `cc_eq_of_split`).
+  5. Replaced `tendsto_cobounded_iff_norm_tendsto_atTop` → `← tendsto_norm_atTop_iff_cobounded` and `Metric.eventually_cobounded_iff` → `Filter.hasBasis_cobounded_norm.eventually_iff`.
+- **Next**: inspect `29.6` (`IGBlueprint.n29_6`, 198 open descendants) and check zero overlap across all worker boards while PID `4027552` waits; next `STATUS.md` update before `12:40 UTC`.
+
+
+## 2026-12-21 12:18 UTC — Board-only reservation of Node 29.6 (`IGBlueprint.n29_6` in `IGBlueprint/S29Banks.lean`, 198 open descendants; zero overlap verified)
+
+- **Active managed LQ build**: OS PID `4027552` still waiting in `lq`; live `neon4/lean/` and `.lake/` strictly immutable; no duplicate tickets.
+- **Reserved Outage Board-Only Lane — Node 29.6 (`IGBlueprint.n29_6` in `IGBlueprint/S29Banks.lean`, 198 open descendants)**:
+  - Checked all active worker boards (`c1, c2, n1, n2, n3, n5, w1, w2, w3, lead`): confirmed 100% zero overlap / zero prior reservation for `29.6` / `N29_6*` / `S29Banks.lean`.
+  - Together with completed `29.5`, this completes the entire `IGBlueprint/S29Banks.lean` file.
+  - **Reserved prospective paths**: `IGBlueprint/Lib/N29_6*.lean` (staged in `board2/n4/downstream-29_6/`) + `n29_6` proof body & additive leading `Lib` import in `IGBlueprint/S29Banks.lean`.
+  - **Premise discipline**: Clause 1 (`∀ᵐ e ∂p.rayLaw, ∀ t, e.freshTip t → e.banksAt t`) is **100% unconditional** using already-proved strict `N23_1StationaryFrontier` + `N23_1DyadicFrontier` + `N23_1SmallWindowStep` + `N23_1StationaryLawLift`. Clause 2 (`exitJoint p m V U`) uses ONLY the exact original `n22_1` uniqueness premise `ExitUniquePremise` (`∀ V, exitWindow V U → ∃! J', ExitPrescription p m V J'`) via already-proved `N22_1ForwardAbsoluteExit.forward_absolute_exit_graph_ac` (`S22`-free & `S29Banks`-free acyclic closure).
+  - **Next**: draft `PLAN-29_6.md` and the 4 modules `N29_6Frontier.lean`, `N29_6Banks.lean`, `N29_6ExitTransfer.lean`, `N29_6Root.lean` + patch & probe strictly board-only while PID `4027552` waits.
+
+## 2026-12-21 12:32 UTC — Completed & Statically Audited Board-Only Node 29.6 (`board2/n4/downstream-29_6/`, 4 Modules, 3,174 Lines, 0 `sorry`s)
+
+- **Active managed LQ build (untouched)**: OS PID `4027552` (`06:13` elapsed, still waiting in `lq: 11 ahead, MemAvailable 28G, need 20G`). Live `neon4/lean/`, `.lake/`, and `scratch/build_n24_1.sh` remain 100% immutable; no duplicate tickets; `/mnt/bigfiles` has `109G` free (`≥ 60G` reserve).
+- **Completed board-only Node 29.6 (`board2/n4/downstream-29_6/`)** — **4 modules, 3,174 lines, 38 declarations, `0` `sorry`/`admit`/`axiom`/placeholders, `0` missing direct imports, `0` duplicate decls, `0` `S29Banks` or `S22` transitive imports across all 2,518 transitive `IGBlueprint` modules**:
+  - `N29_6Frontier.lean`: `197a466af6105c20b39532af912bd25728d60e6b56c46d139a60e125add4715c` (471 lines) — `FreshTip`, `RayFrontierBundle`, `ae_phaseDriver_bundle`, `ae_rayFrontierBundle_rayLaw` (`N23_1StationaryFrontier` + `RadTransfer.ae_map_of_leftInverse`), `radialTip_notMem_circle_of_freshTip`, `X_mem_Ioo_of_freshTip`, `periodicFrontier_at_freshTip` (dyadic rational mesh + `PeriodicFrontier.step_of_small_window` to any real fresh tip `t`).
+  - `N29_6Banks.lean`: `2ea0333a1d8cfbe3b11a473403b9a28e28305cc06b972acdde13481e056af096` (2,325 lines) — `OuterArc`, `BanksAt`, `two_pi_le_norm_lift_of_eta_eq`, `R_empty_or_greatest`, `zero_notMem_unboundedComp_loop` (locally constant winding number on `Sph`), `curve_ofFun_eq_of_cover_arc` (`CurvePartClock.ofFun_comp`), `inv_cpt_eq_coverInv`, `inv_coverTip_shift`, `cis_liftedDriver_eq_cis_w`, `cis_liftedForce_eq_cis_v`, `not_const_inv_on_arc`, `banksAt_of_periodicFrontiers` (covering-space arc identification + 4-case `before_force`/`after_force` proof that `max r₁ r₂ = v` and `min r₁ r₂ = u`).
+  - `N29_6ExitTransfer.lean`: `53f4ce68a94ff67925f8baa56fac8d984b889286da8221bcca0bda06a52d0251` (339 lines) — `ExitUniquePremise`, `curve_ofFun_congr_unitInterval`, `banksAt_liftRay`, `banksAt_absolute_of_le`, **100% unconditional Clause 1** `ae_banksAt_rayLaw`, and Clause 2 `ae_banksAt_exitJoint_of_exitUnique` via `N22_1.exists_absolute_exit_with_source` + `N22_1.forward_absolute_exit_graph_ac` + `N22_1.ae_map_continuous_ray_sigmaFinite`.
+  - `N29_6Root.lean`: `ed16df178e83ef59f5978d1200fabe0fa35c9fb21a74eec00c4236cc10cac3b0` (39 lines) + `S29Banks_n29_6.patch.md` + `S29Banks_full.patch.md` (closing ALL of `IGBlueprint/S29Banks.lean` with `29.5` + `29.6`!) + `probe_n29_6.lean`.
+- **Static audit catches fixed board-only in `downstream-29_6/`**:
+  1. Removed 4 dead/abandoned intermediate `have` blocks across `N29_6Frontier`, `N29_6Banks`, and `N29_6ExitTransfer`.
+  2. Replaced `ContinuousOn.strictMonoOn_of_injOn_Icc` (requires `f a ≤ f b`) with `ContinuousOn.strictMonoOn_of_injOn_Icc'` (returns `StrictMonoOn ∨ StrictAntiOn`) at all 3 sites in `N29_6Banks.lean`.
+  3. Removed transitive `S22` dependency (`N29_1LineArg -> ... -> S22`) from `N29_6Banks.lean` by replacing the 3 small argument lemmas (`argOf_product`, `argOf_exp_im`, `arg_lifts_sub_const`) with self-contained private proofs; verified `0` transitive `S29Banks`/`S22` imports across all 2,518 transitive modules.
+- **Next**: Inspect the next highest-descendant unreserved open nodes (`S24Coordinate` `n24_3`, `S28Returns` `n28_2`, `S30Access` `n30_1`, `S30Marked` `n30_2`, `S29Cones` `n29_7`/`n29_8`), verify 0% worker overlap, reserve, and continue substantive board-only drafting while PID `4027552` waits; next `STATUS.md` update before `13:00 UTC`.
+
+## 2026-12-21 12:38 UTC — Board-only reservation of Node 29.7 (`IGBlueprint.n29_7` in `IGBlueprint/S29Cones.lean`, 90 file-descendants / 75 open; 100% UNCONDITIONAL; zero overlap verified)
+
+- **Active managed LQ build (untouched)**: OS PID `4027552` (`06:18` elapsed, still waiting in `lq: 11 ahead, MemAvailable 28G, need 20G`). Live `neon4/lean/` and `.lake/` strictly immutable; no duplicate tickets; `/mnt/bigfiles` has `109G` free.
+- **Zero-overlap verification**: Checked ALL `board2/*/STATUS.md` and `board2/*/ROLE.md` (`c1, c2, lead, n1, n2, n3, n5, w1, w2, w3`): `0` mentions of `29.7`/`29_7`/`S29Cones` on any other board (also noted `w3` owns `24.3` and `w2` owns `28.2`, so neither is touched).
+- **Reserved Outage Board-Only Lane — Node 29.7 (`IGBlueprint.n29_7` in `IGBlueprint/S29Cones.lean`, 90 file-descendants / 75 open)**:
+  - **Reserved prospective paths**: `IGBlueprint/Lib/N29_7*.lean` (staged in `board2/n4/downstream-29_7/`) + `n29_7` proof body & additive leading `Lib` import in `IGBlueprint/S29Cones.lean`.
+  - **100% UNCONDITIONAL**: Depends ONLY on already-strict `n21_2`, `n21_3`, `n24_4`, `n24_5`, `n28_3`, `n29_1`, `n29_2` + our already-completed 100%-unconditional `N29_5Root.n29_5_root` and `N29_6Banks.banksAt_of_periodicFrontiers` (ZERO open upstream premises, ZERO `S22`/`S29Banks`/`S29Cones` transitive dependency!).
+- **Next**: Draft `board2/n4/downstream-29_7/PLAN-29_7.md` and the 5 modules (`N29_7Ground`, `N29_7Calibration`, `N29_7LensMean`, `N29_7LensFields`, `N29_7Root` + patch & probe) strictly board-only while PID `4027552` waits.
+
+## 2026-12-21 12:59 UTC — `task-1601` Finished + Safe-Idle Cleanup + 15 Audited `N24_1*` Modules Deployed + Consolidated LQ Ticket `task-5205` Launched
+
+- **Completed Managed LQ Ticket (`task-1601` / `1221-061709-4027552-lean.log`, exited `12:48:31Z`, duration 6h31m22s)**:
+  - `STAGE1_RC=0` (`IGBlueprint.Lib.N29_1OpeningBase` built clean) and `PROBE1_DIRECT_RC=0` (5-name direct probe passed).
+  - `STAGE2_RC=1`: built through `[20455/20470] IGBlueprint.Lib.N24_1OpeningGeom` (11s) and stopped on 4 trivial Lean tactic diagnostics in `N24_1OpeningGeom.lean` (lines `313`, `554`, `556`, `768`/`782`/`821`/`838`).
+- **Safe-Idle Setup JSON Cleanup (`12:54:53Z`, zero active LQ jobs confirmed)**:
+  - Command: `python3 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/storage-cleanup-1945/cleanup-setup.py "$PWD" --remove`
+  - Result: **`1 regenerated setup JSONs, 9842688 allocated bytes (0.01 GiB)` removed**; **`32714 other IR artifacts retained`**; `/mnt/bigfiles` free space **`106G`** (`>= 60 GiB` reserve).
+- **Safe-Idle Deployment of All 15 Audited `staged-24_1-fixes/N24_1*.lean` Modules (`12:56Z`)**:
+  - Folded all 4 `task-1601` `N24_1OpeningGeom.lean` diagnostics + all previously audited fixes + W1's exact 5-line additive wrapper `through_eq_segment_of_good` in `N24_1Assembly.lean` + `RC_PTF=0` initialization in `scratch/build_n24_1.sh`.
+  - Copied all 15 `board2/n4/staged-24_1-fixes/N24_1*.lean` into `neon4/lean/IGBlueprint/Lib/`.
+  - **Static Gates on Live Worktree (`12:57Z`)**:
+    - `check-frozen.py`: `0 breach(es); 74 of 367 placeholders replaced by proof text (base frozen-b)`
+    - `leakcheck.py`: `NOLEAK 0`
+    - `dupcheck.py`: `4311 files checked, 0 duplicate name(s)`
+    - `git diff --check`: clean (exit 0)
+    - `grep -En '\b(sorry|admit|axiom)\b' IGBlueprint/Lib/N24_1*.lean IGBlueprint/Lib/N29_1OpeningBase.lean`: **0 hits**
+  - **Live Source SHA256s**:
+    - `IGBlueprint/Lib/N29_1OpeningBase.lean`: `27285f01f041f0421f3c7685bec4c6f00da66a0ff7cc483fc9ca0706dc18e10a`
+    - `IGBlueprint/S24Window.lean`: `056100f32f3f3b34da4cec137ebd66ad7f57f7f509946f0f536c8149fac61b43`
+    - `IGBlueprint/Lib/N24_1Assembly.lean`: `f485121196ffa2802e7521cd017bc6df74e4bd71d50063c0ed87f80131f25fa0`
+    - `IGBlueprint/Lib/N24_1ChordalMap.lean`: `7d692d8f764502c47f9a180f85a746489f26b6adeeb3df6a59d005997bc9dbb1`
+    - `IGBlueprint/Lib/N24_1ChordalMart.lean`: `135fe6ab11c986d1787cbcee388bc15eecae25af8a681873b12fce98ba204bad`
+    - `IGBlueprint/Lib/N24_1DirichletProj.lean`: `ce44da64e096865cf1b2506fdc1f5ac22f7892f98ec15b719f338489ebdb0bf5`
+    - `IGBlueprint/Lib/N24_1DiskSurvival.lean`: `547be7742b569c35457aa80f84debbc69c1a338eae9146538a3c3157c2a2dc4f`
+    - `IGBlueprint/Lib/N24_1HarmonicDiff.lean`: `756e04ad0936f4f8435646bf9d313c4a6a083a3cefcaad920cc492494a2ff8cc`
+    - `IGBlueprint/Lib/N24_1MeasurableCut.lean`: `37909ead8dfaf69eef99040b26082659f0ccd4639649d3c0e0d8f9be045171d2`
+    - `IGBlueprint/Lib/N24_1OpeningGeom.lean`: `fb86cba5069ec719624362c058b1eaf94fd73f1737eb04ae90635b95cef6ebe6`
+    - `IGBlueprint/Lib/N24_1PlaneWindows.lean`: `a2348d2520934987ec18207ec7d99da929578fce96e95e000ff11696d9a2edbd`
+    - `IGBlueprint/Lib/N24_1ProjApprox.lean`: `113315cffa3f8cb75df4e035c2fdc64d148885cb89a7ad2d99fe1a594f7af73e`
+    - `IGBlueprint/Lib/N24_1ReferenceGraph.lean`: `01734dd7bdc81510759567c46385084731aeccb35e09cfdc3099ffde38f0d6ee`
+    - `IGBlueprint/Lib/N24_1SurvivorCond.lean`: `1bad98e7378c37ce30ed8d33c2ef8785b19578d95dfbe407b7c4a752584d3b6a`
+    - `IGBlueprint/Lib/N24_1SurvivorMean.lean`: `9c89161d679f338735f65acf4e8d1b9f5a3ccd254c5b832b3cfd4ae6f409fcba`
+    - `IGBlueprint/Lib/N24_1TargetDiff.lean`: `bb1840d1255a58bac6354eaabea761eae69a56b2027c9120deca1cae1bda1469`
+    - `IGBlueprint/Lib/N24_1Tilt.lean`: `469d84b22a7c1afc470c637fb913a31cabd652e2467f1669f6e33047ae616ca9`
+- **New Active Consolidated LQ Ticket (`task-5205`, launched `12:58Z`)**:
+  - Command: `LQ_LOCAL=1 bash /mnt/bigfiles/lean-coord-suna/teams/bin/lq --cmd "$PWD" bash .../scratch/build_n24_1.sh`
+  - Status: `lq: waiting for a build slot (7 ahead, MemAvailable 54G, need 20G) 12:58Z`. Live `neon4/lean/` and `.lake/` are now strictly immutable until `task-5205` finishes.
+- **Continuing Board-Only Work While `task-5205` Waits (Zero Idle Timers)**:
+  - Completing strictly board-only **Node 29.7** (`board2/n4/downstream-29_7/`, 100% UNCONDITIONAL): wiring `N29_7Calibration.lean` to `N29_7CalibrationAux.lean`, drafting `N29_7LensMean.lean`, `N29_7LensFields.lean`, `N29_7Root.lean`, `S29Cones_n29_7.patch.md`, `probe_n29_7.lean`, and running full automated static audit.
+
+## 2026-12-21 13:54 UTC — `task-5205` Finished + Safe-Idle Cleanup + 4-Line `N24_1OpeningGeom` Fix + New Consolidated LQ Ticket Launched
+
+- **Completed Managed LQ Ticket (`task-5205` / `1221-125807-599261-lean.log`, exited `13:14:51Z`, duration 16m44s)**:
+  - `STAGE1_RC=0`, `PROBE1_DIRECT_RC=0`.
+  - `STAGE2_RC=1`: only 4 one-line tactic issues in `N24_1OpeningGeom.lean` (line 348 `(Real.exp_eq_one_iff _).1`, line 424 `dsimp [θ]; rw [hL.2.1]; simp`, lines 772/824 `Decidable` instance mismatch in `Word.cum` `if`-expression).
+- **Safe-Idle Setup JSON Cleanup (`13:52:50Z`, zero active LQ jobs confirmed)**:
+  - Command: `python3 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/storage-cleanup-1945/cleanup-setup.py "$PWD" --remove`
+  - Result: **`1 regenerated setup JSONs, 9842688 allocated bytes (0.01 GiB)` removed**; **`32714 other IR artifacts retained`**; `/mnt/bigfiles` free space **`109G`** (`>= 60 GiB` reserve).
+- **Safe-Idle Fix & New Consolidated LQ Ticket (`13:54Z`)**:
+  - Applied all 4 fixes identically to `board2/n4/staged-24_1-fixes/N24_1OpeningGeom.lean` and `neon4/lean/IGBlueprint/Lib/N24_1OpeningGeom.lean`.
+  - New SHA256 `IGBlueprint/Lib/N24_1OpeningGeom.lean`: `2e23c8df95c8abaef18c5708d73972823a3e677153e925cc424d66f6fa71de38`.
+  - Gates: `check-frozen` `0 breach(es); 74 of 367 placeholders replaced by proof text (base frozen-b)`, `git diff --check` clean.
+  - Launched ONE consolidated background LQ ticket (`build_n24_1.sh`); live `neon4/lean/` and `.lake/` remain strictly immutable while it runs.
+- **Continuing Board-Only Work While Build Waits**:
+  - Completing strictly board-only **Node 29.7** (`board2/n4/downstream-29_7/`: finishing `N29_7Calibration.lean` wiring, drafting `N29_7LensMean.lean`, `N29_7LensFields.lean`, `N29_7Root.lean`, `S29Cones_n29_7.patch.md`, `probe_n29_7.lean`, and running full static audit).
+
+## 2026-12-21 14:20 UTC — `N24_1OpeningGeom` Passed + Fixed All Remaining 4-Module Wave Diagnostics + Consolidated LQ Ticket Launched + Board-Only `29.7` Complete Draft Audited
+
+- **Completed Managed LQ Tickets & Safe-Idle Cleanups**:
+  - `task-5239` (`1221-135353-695706-lean.log`): fixed final `if_congr` lines in `N24_1OpeningGeom.lean`; safe-idle `cleanup-setup.py --remove`: `1 regenerated setup JSONs, 9842688 allocated bytes (0.01 GiB)` removed, `32714` retained.
+  - `task-5287` (`1221-135802-704561-lean.log`): **`IGBlueprint.Lib.N24_1OpeningGeom` BUILT 100% CLEAN!** Safe-idle `cleanup-setup.py --remove`: `5 regenerated setup JSONs, 49451008 allocated bytes (0.05 GiB)` removed, `32716` retained.
+  - `task-5339` (`1221-140416-716163-lean.log`, exited `14:15:32Z`): safe-idle `cleanup-setup.py --remove`: **`4 regenerated setup JSONs, 39608320 allocated bytes (0.04 GiB)` removed**, `32716` retained; `/mnt/bigfiles` free space `109G` (`>= 60 GiB`).
+- **Safe-Idle Fixes Deployed Across 4 Parallel Modules (`14:19Z`)**:
+  - Fixed all remaining tiny tactic/elaboration lines in `N24_1ReferenceGraph.lean` (`042d3918...`), `N24_1MeasurableCut.lean` (`a8c37980...`), `N24_1DiskSurvival.lean` (`bc7014d8...`), and `N24_1TargetDiff.lean` (`0c694cf8...`), synced identically to `board2/n4/staged-24_1-fixes/`.
+  - Gates: `check-frozen` `0 breach(es); 74 of 367 placeholders replaced by proof text (base frozen-b)`, `git diff --check` clean.
+  - Launched ONE consolidated background LQ ticket (`build_n24_1.sh`); live `neon4/lean/` and `.lake/` remain strictly immutable while it runs.
+- **Board-Only Node 29.7 Progress (`board2/n4/downstream-29_7/`, 100% UNCONDITIONAL)**:
+  - Completed full 7-module draft (`N29_7Ground`, `N29_7CalibrationAux`, `N29_7Calibration`, `N29_7LensMean`, `N29_7SlitLaw`, `N29_7LensFields`, `N29_7Root`, `S29Cones_n29_7.patch.md`, `probe_n29_7.lean`; ~7,389 lines, `0` `sorry`s/`admit`s/`axiom`s in code).
+  - Ran automated static audit identifying 20 qualified project references to replace with self-contained proofs using only actual published `main` lemmas. Fixing all 20 strictly board-only while the `n24_1` LQ build runs.

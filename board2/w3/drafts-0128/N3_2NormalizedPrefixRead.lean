@@ -34,16 +34,13 @@ theorem measurable_sampledCapacityInverse {Ω : Type} [MeasurableSpace Ω]
 image hull, the Borel read equals its genuine inverse at every
 strictly interior capacity time. -/
 theorem sampledCapacityInverse_eq {v : ℝ→ℝ} {S u : ℝ≥0} (hv : IsRate v S)
-    (hu : (u:ℝ)<clk v S)
+    (hu : (u:ℝ)≤clk v S)
     {C : ℝ≥0→ℝ≥0∞} (hC : ∀ t<S,C t=ENNReal.ofReal (2*clk v t)) :
     (sampledCapacityInverse C S u:ℝ)=invClk v u := by
   let t := invClk v u
-  have ht := hv.invClk_mem ⟨u.coe_nonneg,hu.le⟩
-  have hclk : clk v t=u := hv.clk_invClk ⟨u.coe_nonneg,hu.le⟩
-  have htS : t<S := by
-    rcases ht.2.eq_or_lt with he|he
-    · rw [he] at hclk;linarith
-    · exact he
+  have ht := hv.invClk_mem ⟨u.coe_nonneg,hu⟩
+  have hclk : clk v t=u := hv.clk_invClk ⟨u.coe_nonneg,hu⟩
+  have htS : t≤S := ht.2
   let c q := if 0≤(q:ℝ) ∧ (q:ℝ).toNNReal<S ∧ C (q:ℝ).toNNReal<ENNReal.ofReal (2*u)
     then ((q:ℝ).toNNReal:ℝ≥0∞) else 0
   have hUpper : (⨆ q : ℚ,c q)≤ENNReal.ofReal t := by
@@ -72,8 +69,8 @@ theorem sampledCapacityInverse_eq {v : ℝ→ℝ} {S u : ℝ≥0} (hv : IsRate v
     · obtain ⟨q,hq₁,hq₂⟩ := exists_rat_btwn (show max 0 (t-ε)<t by
         exact max_lt (by linarith) (by linarith))
       have hq : 0≤(q:ℝ) := (le_max_left _ _).trans hq₁.le
-      have hqi : ((q:ℝ).toNNReal:ℝ)∈Icc 0 S := by rw [Real.coe_toNNReal _ hq];exact ⟨hq,(hq₂.trans htS).le⟩
-      have hqS : (q:ℝ).toNNReal<S := by rw [←NNReal.coe_lt_coe,Real.coe_toNNReal _ hq];exact hq₂.trans htS
+      have hqi : ((q:ℝ).toNNReal:ℝ)∈Icc 0 S := by rw [Real.coe_toNNReal _ hq];exact ⟨hq,(hq₂.trans_le htS).le⟩
+      have hqS : (q:ℝ).toNNReal<S := by rw [←NNReal.coe_lt_coe,Real.coe_toNNReal _ hq];exact hq₂.trans_le htS
       have hqclk : clk v (q:ℝ).toNNReal<clk v t := hv.clk_lt hqi ht (by rwa [Real.coe_toNNReal _ hq])
       have hqt : C (q:ℝ).toNNReal<ENNReal.ofReal (2*u) := by
         rw [hC _ hqS,←hclk]

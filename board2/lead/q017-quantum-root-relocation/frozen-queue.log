@@ -1,1 +1,4 @@
 lq: waiting for a build slot (10 ahead, MemAvailable 26G, need 20G) 06:16Z
+lq: slot 1 12:46Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/q017-quantum-root-relocation/verify.sh frozen in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/q017-quantum-root-relocation/verify.sh frozen in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-061647-4026828-lean.log
+frozen PASS 115 exact elaborated records, only n76_1 moved, 367 unchanged umbrella root types.

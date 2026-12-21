@@ -34,23 +34,32 @@ theorem mob_eq_opening_inv (o : Opening) {v : ℂ} (hv : v ≠ o.poleImage) :
     SW.mob o.z.im o.z.re o.poleImage v = o.inv v := by
   have h1 : o.poleImage - v ≠ 0 := sub_ne_zero.2 hv.symm
   have h2 : v - o.poleImage ≠ 0 := sub_ne_zero.2 hv
-  have hz : o.z = (o.z.re : ℂ) + (o.z.im : ℂ) * I := by apply Complex.ext <;> simp
-  have hzs : star o.z = (o.z.re : ℂ) - (o.z.im : ℂ) * I := by apply Complex.ext <;> simp
+  set xr : ℂ := (o.z.re : ℂ)
+  set yi : ℂ := (o.z.im : ℂ)
+  have hz : o.z = xr + yi * I := by apply Complex.ext <;> simp [xr, yi]
+  have hzs : star o.z = xr - yi * I := by apply Complex.ext <;> simp [xr, yi]
   unfold SW.mob Opening.inv
-  rw [hz, hzs]
+  change yi * (I * (o.poleImage + v) / (o.poleImage - v)) + xr =
+    (v * star o.z - o.poleImage * o.z) / (v - o.poleImage)
+  rw [hzs, hz]
   field_simp [h1, h2]
   ring
 
-theorem mobInv_eq_opening_f (o : Opening) {w : ℂ} (hw : w ≠ star o.z) :
+theorem mobInv_eq_opening_f (o : Opening) (hz_im : o.z.im ≠ 0) {w : ℂ} (hw : w ≠ star o.z) :
     SW.mobInv o.z.im o.z.re o.poleImage w = o.f w := by
-  have hz : o.z = (o.z.re : ℂ) + (o.z.im : ℂ) * I := by apply Complex.ext <;> simp
-  have hzs : star o.z = (o.z.re : ℂ) - (o.z.im : ℂ) * I := by apply Complex.ext <;> simp
+  set xr : ℂ := (o.z.re : ℂ)
+  set yi : ℂ := (o.z.im : ℂ)
+  have hyi : yi ≠ 0 := Complex.ofReal_ne_zero.2 hz_im
+  have hz : o.z = xr + yi * I := by apply Complex.ext <;> simp [xr, yi]
+  have hzs : star o.z = xr - yi * I := by apply Complex.ext <;> simp [xr, yi]
   have hden : w - star o.z ≠ 0 := sub_ne_zero.2 hw
-  have hden' : w - (o.z.re : ℂ) + I * (o.z.im : ℂ) ≠ 0 := by
+  have hden' : w - xr + I * yi ≠ 0 := by
     convert hden using 1; rw [hzs]; ring
   unfold SW.mobInv Opening.f
-  rw [hz, hzs]
-  field_simp [hden, hden']
+  change o.poleImage * (((w - xr) / yi - I) / ((w - xr) / yi + I)) =
+    o.poleImage * (w - o.z) / (w - star o.z)
+  rw [hzs, hz]
+  field_simp [hden, hden', hyi]
   ring
 
 /-! ### The target difference function `targetDiff` -/
@@ -149,8 +158,8 @@ theorem harmonicOnNhd_targetDiff (a_str b : ℝ) {a_t : ℂ} (ha : 0 < a_t.im) :
       b * ((Complex.log (I * (w - a_t))).re - (Complex.log (-I * (w - star a_t))).re)) w := by
     have ha1 := h1.analyticOnNhd isOpen_ball w hw
     have ha2 := h2.analyticOnNhd isOpen_ball w hw
-    exact ((ha1.harmonicAt_im.add ha2.harmonicAt_im).const_smul a_str).add
-      ((ha1.harmonicAt_re.sub ha2.harmonicAt_re).const_smul b)
+    exact ((ha1.harmonicAt_im.add ha2.harmonicAt_im).const_smul (c := a_str)).add
+      ((ha1.harmonicAt_re.sub ha2.harmonicAt_re).const_smul (c := b))
   exact (InnerProductSpace.harmonicAt_congr_nhds
     (Eventually.mono (isOpen_ball.mem_nhds hw) fun u hu => heq hu)).2 hharm
 
@@ -168,9 +177,9 @@ theorem opening_lift_dlift_formula {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < 
   have hB_pre : IsPreconnected B := (convex_ball (0 : ℂ) (3 * o.R)).isPreconnected
   have h0B : (0 : ℂ) ∈ B := mem_ball_self (by positivity)
   have hslit1 : ∀ w ∈ B, I * (w - o.z) ∈ slitPlane := fun w hw => Or.inl (re_I_mul_sub_pos
-    ((Complex.im_le_norm w).trans_lt (by have : ‖w‖ < 3 * o.R := by simpa [B, Metric.mem_ball] using hw; linarith)))
+    ((Complex.im_le_norm w).trans_lt (by have h1 : ‖w‖ < 3 * o.R := mem_ball_zero_iff.1 hw; linarith)))
   have hslit2 : ∀ w ∈ B, -I * (w - star o.z) ∈ slitPlane := fun w hw => Or.inl (re_neg_I_mul_sub_star_pos
-    (by have h := (Complex.abs_im_le_norm w).trans_lt (by simpa [B, Metric.mem_ball] using hw); linarith [(abs_lt.1 h).1]))
+    (by have h := (Complex.abs_im_le_norm w).trans_lt (mem_ball_zero_iff.1 hw); linarith [(abs_lt.1 h).1]))
   have hg1_diff : DifferentiableOn ℂ g₁ B := fun w hw =>
     (((Complex.differentiableAt_log (hslit1 w hw)).comp w
       ((differentiableAt_id.sub (differentiableAt_const o.z)).const_mul I)).sub
@@ -184,30 +193,28 @@ theorem opening_lift_dlift_formula {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < 
   have hfz : ∀ w ∈ B, Complex.exp ((o.a.w : ℂ) * I + g₁ w - g₁ 0) = o.f w := by
     intro w hw
     rw [Complex.exp_sub, Complex.exp_add]
+    have hws : w - star o.z ≠ 0 := fun h => hne2 w hw (by rw [h, mul_zero])
     have he1 : Complex.exp (g₁ w) = -(w - o.z) / (w - star o.z) := by
       dsimp only [g₁]
-      rw [Complex.exp_sub, Complex.exp_log (hne1 w hw), Complex.exp_log (hne2 w hw)]
-      have hws : w - star o.z ≠ 0 := fun h => hne2 w hw (by simp [h])
-      field_simp [I_ne_zero, hws]
+      rw [Complex.exp_sub, Complex.exp_log (hne1 w hw), Complex.exp_log (hne2 w hw),
+        div_eq_div_iff (hne2 w hw) hws]
       ring
     have he0 : Complex.exp (g₁ 0) = -(o.z / star o.z) := by
-      have := he1
       dsimp only [g₁]
-      rw [Complex.exp_sub, Complex.exp_log (hne1 0 h0B), Complex.exp_log (hne2 0 h0B)]
-      field_simp [I_ne_zero, star_ne_zero.2 hz0]
+      rw [Complex.exp_sub, Complex.exp_log (hne1 0 h0B), Complex.exp_log (hne2 0 h0B),
+        ← neg_div, div_eq_div_iff (hne2 0 h0B) (star_ne_zero.2 hz0)]
       ring
     rw [he1, he0]
     unfold Opening.f Opening.poleImage cis
-    have hws : w - star o.z ≠ 0 := fun h => hne2 w hw (by simp [h])
-    field_simp [hz0, star_ne_zero.2 hz0, hws]
-    ring
+    have hne0 : -(o.z / star o.z) ≠ 0 := neg_ne_zero.2 (div_ne_zero hz0 (star_ne_zero.2 hz0))
+    field_simp [hz0, star_ne_zero.2 hz0, hws, hne0]
   have hdf0_spec := (opening_log_specs o hR hz).2
   have hdf0 : Complex.exp ((Real.log ‖deriv o.f 0‖ : ℂ) + ((o.a.w : ℂ) + (π : ℂ) / 2) * I) = deriv o.f 0 := by
     rw [← hdf0_spec.2.1]
     exact hdf0_spec.2.2 0 h0B
   have hderiv_f : ∀ w ∈ B, deriv o.f w = o.poleImage * (o.z - star o.z) / (w - star o.z) ^ 2 := by
     intro w hw
-    have hws : w - star o.z ≠ 0 := fun h => hne2 w hw (by simp [h])
+    have hws : w - star o.z ≠ 0 := fun h => hne2 w hw (by rw [h, mul_zero])
     exact (hasDerivAt_f o hws).deriv
   have hdfz : ∀ w ∈ B, Complex.exp ((Real.log ‖deriv o.f 0‖ : ℂ) + ((o.a.w : ℂ) + (π : ℂ) / 2) * I + g₂ w - g₂ 0) = deriv o.f w := by
     intro w hw
@@ -218,12 +225,15 @@ theorem opening_lift_dlift_formula {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < 
       rw [show (-2 : ℂ) * Complex.log (-I * (u - star o.z)) = -(2 * Complex.log (-I * (u - star o.z))) by ring,
         Complex.exp_neg, show (2 : ℂ) * Complex.log (-I * (u - star o.z)) = ((2 : ℕ) : ℂ) * Complex.log (-I * (u - star o.z)) by norm_num,
         Complex.exp_nat_mul, Complex.exp_log (hne2 u hu)]
-      have hus : u - star o.z ≠ 0 := fun h => hne2 u hu (by simp [h])
+      have hus : u - star o.z ≠ 0 := fun h => hne2 u hu (by rw [h, mul_zero])
       rw [mul_pow, neg_sq, I_sq, neg_one_mul]
-      field_simp [hus]
+      have hsq : -((u - star o.z) ^ 2) ≠ 0 := neg_ne_zero.2 (pow_ne_zero 2 hus)
+      rw [inv_eq_one_div, div_eq_div_iff hsq (pow_ne_zero 2 hus)]; ring
     rw [he2 w hw, he2 0 h0B, hderiv_f w hw, hderiv_f 0 h0B]
-    have hws : w - star o.z ≠ 0 := fun h => hne2 w hw (by simp [h])
-    field_simp [star_ne_zero.2 hz0, hws]
+    have hws : w - star o.z ≠ 0 := fun h => hne2 w hw (by rw [h, mul_zero])
+    have h0sq : (0 - star o.z) ^ 2 ≠ 0 := by simp [star_ne_zero.2 hz0]
+    have hne_he20 : (-1 : ℂ) / (0 - star o.z) ^ 2 ≠ 0 := div_ne_zero (by norm_num) h0sq
+    field_simp [star_ne_zero.2 hz0, hws, h0sq, hne_he20]
     ring
   constructor
   · exact logAt_unique hB_pre h0B ⟨(hg1_diff.const_add _).sub_const _, by ring, hfz⟩
@@ -259,7 +269,7 @@ private theorem const_of_continuous_hasDerivAt_zero_off_finset {f : ℝ → ℝ}
     | succ n ih =>
       intro a b hab hcard
       let T := S.filter (fun t => t ∈ Ioo a b)
-      have hTne : T.Nonempty := Finset.card_pos.1 (by omega)
+      have hTne : T.Nonempty := Finset.card_pos.1 (by have hTc : T.card = n + 1 := hcard; omega)
       let m := T.min' hTne
       have hmT : m ∈ T := Finset.min'_mem T hTne
       have hmIoo : m ∈ Ioo a b := (Finset.mem_filter.1 hmT).2
@@ -300,6 +310,7 @@ private theorem const_of_continuous_hasDerivAt_zero_off_finset {f : ℝ → ℝ}
             simp only [Finset.mem_filter, mem_Ioo, lt_irrefl, false_and, and_false, not_false_eq_true]
           have hcard' := congrArg Finset.card heq_ins
           rw [Finset.card_insert_of_notMem hm_not] at hcard'
+          have hTcard : T.card = n + 1 := hcard
           omega
         exact ih m b hmIoo.2.le hge
       exact hleft.trans hright
@@ -333,7 +344,7 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
         -((2 + o.a.total) / Real.sqrt q) * Complex.arg (-I * (u - star o.z)) + K₀ := by
     intro u hu
     have hu_abs : |u.im| < o.z.im := by
-      have h1 : ‖u‖ < 3 * o.R := by simpa [Metric.mem_ball] using hu
+      have h1 : ‖u‖ < 3 * o.R := mem_ball_zero_iff.1 hu
       exact (Complex.abs_im_le_norm u).trans_lt (by linarith)
     have hn1 : ‖u - o.z‖ ≠ 0 := norm_ne_zero_iff.2 fun h => by
       have := congrArg Complex.im h; simp at this; linarith [(abs_lt.1 hu_abs).2]
@@ -371,9 +382,13 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
   -- Show `h_ext = o.word.mean q` on `H` via `IsBoundedHarmonicExtension` uniqueness!
   have hh_harm : Harmonic QuantumZipper.H h_ext := by
     have hbij := opening_full_disk o hz_pos
+    have hmaps : MapsTo o.f QuantumZipper.H D := fun w hw => by
+      have hm := hbij.2.mapsTo (show w ∈ points hWin from hw)
+      change o.f w ∈ interior D at hm
+      rwa [RadGen.isOpen_D.interior_eq] at hm
     have h1 : Harmonic QuantumZipper.H (o.a.harmonic q C ∘ o.f) :=
       LQGMetric.harmonicOnNhd_comp_holo RadGen.isOpen_D QuantumZipper.isOpen_H
-        (N21_1.harmonic_harmonic o.a q C) hbij.1 (by simpa [points, dWin, isOpen_ball.interior_eq] using hbij.2.mapsTo)
+        (N21_1.harmonic_harmonic o.a q C) hbij.1 hmaps
     have hlog_diff : DifferentiableOn ℂ (fun u => Complex.log (-I * (u - star o.z))) QuantumZipper.H := by
       intro u hu
       have hslit : -I * (u - star o.z) ∈ slitPlane :=
@@ -385,7 +400,8 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
       have ha := (hlog_diff.analyticOnNhd QuantumZipper.isOpen_H u hu).harmonicAt_im
       exact (InnerProductSpace.harmonicAt_congr_nhds
         (Eventually.of_forall fun v => (Complex.log_im _).symm)).2 ha
-    exact (((h1 u hu).sub (h2.const_smul _)).add (InnerProductSpace.harmonicAt_const _)).sub (InnerProductSpace.harmonicAt_const _)
+    exact (((h1 u hu).sub (h2.const_smul (c := (2 + o.a.total) / Real.sqrt q))).add
+      (InnerProductSpace.harmonicAt_const _)).sub (InnerProductSpace.harmonicAt_const _)
   have hh_bdd : ∃ M : ℝ, ∀ u ∈ QuantumZipper.H, |h_ext u| ≤ M := by
     refine ⟨|C| + |(o.a.w + (∑ i, o.a.ρ i * o.a.v i) / 2) / Real.sqrt q| +
       |2 / Real.sqrt q| * π + (∑ i : o.a.Idx, |o.a.ρ i / Real.sqrt q| * π) +
@@ -425,11 +441,15 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
         ≤ |o.a.harmonic q C (o.f u) - (2 + o.a.total) / Real.sqrt q * Complex.arg (-I * (u - star o.z)) + K₀| +
           |o.calibration q b C| := abs_sub _ _
       _ ≤ |o.a.harmonic q C (o.f u) - (2 + o.a.total) / Real.sqrt q * Complex.arg (-I * (u - star o.z))| +
-          |K₀| + |o.calibration q b C| := by linarith [abs_add_le (o.a.harmonic q C (o.f u) -
-            (2 + o.a.total) / Real.sqrt q * Complex.arg (-I * (u - star o.z))) K₀]
+          |K₀| + |o.calibration q b C| := by
+            have h := abs_add_le (o.a.harmonic q C (o.f u) -
+              (2 + o.a.total) / Real.sqrt q * Complex.arg (-I * (u - star o.z))) K₀
+            linarith
       _ ≤ |o.a.harmonic q C (o.f u)| + |(2 + o.a.total) / Real.sqrt q * Complex.arg (-I * (u - star o.z))| +
-          |K₀| + |o.calibration q b C| := by linarith [abs_sub (o.a.harmonic q C (o.f u))
-            ((2 + o.a.total) / Real.sqrt q * Complex.arg (-I * (u - star o.z)))]
+          |K₀| + |o.calibration q b C| := by
+            have h := abs_sub (o.a.harmonic q C (o.f u))
+              ((2 + o.a.total) / Real.sqrt q * Complex.arg (-I * (u - star o.z)))
+            linarith
       _ ≤ _ := by linarith
   -- Real boundary parameterization: `ψ u = arg(-I * (u - star o.z)) = -arctan((u - o.z.re) / o.z.im)`
   -- and `θ u = o.a.w + o.pivot + π - 2 * ψ u`, so `o.f (u : ℂ) = cis (θ u)` for all `u : ℝ`!
@@ -438,7 +458,7 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
   have hψ_eq : ∀ u : ℝ, ψ u = -Real.arctan ((u - o.z.re) / o.z.im) := by
     intro u
     have h1 : -I * ((u : ℂ) - star o.z) = (o.z.im : ℂ) + (-(u - o.z.re) : ℝ) * I := by
-      apply Complex.ext <;> simp <;> ring
+      apply Complex.ext <;> simp; ring
     have hre : 0 < (-I * ((u : ℂ) - star o.z)).re := by rw [h1]; simp [hz_pos]
     dsimp only [ψ]
     have harg := abs_lt.1 (Complex.abs_arg_lt_pi_div_two_iff.2 (Or.inl hre))
@@ -453,7 +473,6 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
     have h2 := ((Real.hasDerivAt_arctan _).comp u h1).neg
     refine h2.congr_deriv ?_
     field_simp [hz_pos.ne']
-    ring
   have hθ_deriv : ∀ u : ℝ, HasDerivAt θ (2 * (o.z.im / (o.z.im ^ 2 + (u - o.z.re) ^ 2))) u := by
     intro u
     have h := (hψ_deriv u).const_mul 2
@@ -478,15 +497,16 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
       simp only [← mul_assoc, mul_neg, I_mul_I, neg_neg, one_mul] at h
       exact h
     have hnum : (u : ℂ) - o.z = -I * (‖(u : ℂ) - star o.z‖ : ℂ) * cis (-ψ u) := by
-      have h := congrArg star hden
-      simp only [map_sub, Complex.star_def, Complex.conj_ofReal, Complex.conj_I, star_star,
-        map_mul, Complex.conj_ofReal] at h
+      have h := congrArg (starRingEnd ℂ) hden
+      simp only [map_sub, map_mul, Complex.conj_ofReal, Complex.conj_I, Complex.star_def,
+        starRingEnd_self_apply] at h
       have hcis_star : (starRingEnd ℂ) (cis (ψ u)) = cis (-ψ u) := by
         unfold cis
         rw [← Complex.exp_conj]
         simp
       rw [hcis_star] at h
-      convert h using 1; ring
+      calc (u : ℂ) - o.z = -I * (‖(u : ℂ) - star o.z‖ : ℂ) * cis (-ψ u) := by
+        rw [h]; ring
     have hnorm_ne : (‖(u : ℂ) - star o.z‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 fun h => by
       have := congrArg Complex.im h; simp at this; linarith)
     unfold Opening.f
@@ -495,7 +515,7 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
     have hcis_eq : cis (θ u) = cis (o.a.w + o.pivot) * (-cis (-2 * ψ u)) := by
       dsimp only [θ]
       rw [show o.a.w + o.pivot + π - 2 * ψ u = (o.a.w + o.pivot) + (π + (-2 * ψ u)) by ring,
-        N21_2.cis_add, N21_2.cis_add, hcis_pi]
+        N21_2.cis_add (o.a.w + o.pivot), N21_2.cis_add π, hcis_pi]
       ring
     rw [hcis_eq]
     have hdiv : cis (-ψ u) / cis (ψ u) = cis (-2 * ψ u) := by
@@ -525,8 +545,8 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
       unfold Opening.f Opening.poleImage; field_simp [hz0, star_ne_zero.2 hz0]; ring
     constructor
     · intro h
-      have h1 := (opening_inv_f_real o hz_pos u).2
-      have h0 := (opening_inv_f_real o hz_pos 0).2
+      have h1 := (N29_1.opening_inv_f_real o hz_pos u).2
+      have h0 := (N29_1.opening_inv_f_real o hz_pos 0).2
       rw [h, ← hf0] at h1
       exact Complex.ofReal_injective (h1.symm.trans (by simpa using h0))
     · rintro rfl; exact hf0
@@ -535,7 +555,7 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
     rw [← hf_cis u]
     constructor
     · intro h
-      have h1 := (opening_inv_f_real o hz_pos u).2
+      have h1 := (N29_1.opening_inv_f_real o hz_pos u).2
       rw [h] at h1
       unfold Opening.location
       rw [h1, Complex.ofReal_re]
@@ -552,9 +572,11 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
       have hne_p : cis (o.a.v i) ≠ o.poleImage := hv.2.2.2.1 i
       have hne_z : (o.location i : ℂ) ≠ star o.z := fun h => by
         have := congrArg Complex.im h; simp at this; linarith
-      rw [← mobInv_eq_opening_f o hne_z, ← hinv_real, ← mob_eq_opening_inv o hne_p]
-      exact SW.mobInv_mob hz_pos.ne' (by unfold Opening.poleImage; exact div_ne_zero
-        (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0) (sub_ne_zero.2 hne_p.symm)
+      have hpole_ne : o.poleImage ≠ 0 := by
+        unfold Opening.poleImage
+        exact div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
+      rw [← mobInv_eq_opening_f o hz_pos.ne' hne_z, ← hinv_real, ← mob_eq_opening_inv o hne_p]
+      exact SW.mobInv_mob hz_pos.ne' hpole_ne (sub_ne_zero.2 hne_p.symm)
   -- `marks` of `o.word` equals `{0} ∪ range o.location`!
   have hmarks_eq : ∀ u : ℝ, u ∈ o.word.marks ↔ u = 0 ∨ ∃ i : o.a.Idx, u = o.location i := by
     intro u

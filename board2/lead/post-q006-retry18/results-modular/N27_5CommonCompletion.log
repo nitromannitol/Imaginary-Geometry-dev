@@ -1,0 +1,90 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CommonCompletion.lean:28:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (a : X × A), f a ∂Measure.map (fun a => ((read ∘ Prod.fst) a, a.2)) ?m.120
+in the target expression
+  ∫⁻ (a : X × A), f a ∂Measure.map (fun z => (read z.1, z.2)) (P ⊗ₘ K.comap read hRead) =
+    ∫⁻ (a : X × A), f a ∂Measure.map read P ⊗ₘ K
+
+Ω : Type u_1
+A : Type u_2
+X : Type u_3
+inst✝⁶ : MeasurableSpace Ω
+inst✝⁵ : MeasurableSpace A
+inst✝⁴ : StandardBorelSpace A
+inst✝³ : Nonempty A
+inst✝² : MeasurableSpace X
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure A
+inst✝ : IsProbabilityMeasure Q
+read : Ω → X
+ref : A → X
+hRead : Measurable read
+hRef : Measurable ref
+hAC : Measure.map read P ≪ Measure.map ref Q
+K : Kernel X A := condDistrib id ref Q
+f : X × A → ℝ≥0∞
+hf : Measurable f
+⊢ ∫⁻ (a : X × A), f a ∂Measure.map (fun z => (read z.1, z.2)) (P ⊗ₘ K.comap read hRead) =
+    ∫⁻ (a : X × A), f a ∂Measure.map read P ⊗ₘ K
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CommonCompletion.lean:39:16: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map Prod.snd (Measure.map (fun a => ((read ∘ Prod.fst) a, a.2)) ?m.261)
+in the target expression
+  Measure.map Prod.snd (Measure.map (fun z => (read z.1, z.2)) (P ⊗ₘ K.comap read hRead)) =
+    Measure.map Prod.snd (P ⊗ₘ K.comap read hRead)
+
+Ω : Type u_1
+A : Type u_2
+X : Type u_3
+inst✝⁶ : MeasurableSpace Ω
+inst✝⁵ : MeasurableSpace A
+inst✝⁴ : StandardBorelSpace A
+inst✝³ : Nonempty A
+inst✝² : MeasurableSpace X
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure A
+inst✝ : IsProbabilityMeasure Q
+read : Ω → X
+ref : A → X
+hRead : Measurable read
+hRef : Measurable ref
+hAC : Measure.map read P ≪ Measure.map ref Q
+K : Kernel X A := condDistrib id ref Q
+hJoint : Measure.map (fun z => (read z.1, z.2)) (P ⊗ₘ K.comap read hRead) = Measure.map read P ⊗ₘ K
+hK : Measure.map ref Q ⊗ₘ K = Measure.map (fun a => (ref a, a)) Q
+hDom : Measure.map read P ⊗ₘ K ≪ Measure.map ref Q ⊗ₘ K
+⊢ Measure.map Prod.snd (Measure.map (fun z => (read z.1, z.2)) (P ⊗ₘ K.comap read hRead)) =
+    Measure.map Prod.snd (P ⊗ₘ K.comap read hRead)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry18/trial-root/IGBlueprint/Lib/N27_5CommonCompletion.lean:42:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map Prod.snd (Measure.map (fun a => (ref a, id a)) ?m.317)
+in the target expression
+  Measure.map Prod.snd (Measure.map (fun a => (ref a, a)) Q) = Q
+
+Ω : Type u_1
+A : Type u_2
+X : Type u_3
+inst✝⁶ : MeasurableSpace Ω
+inst✝⁵ : MeasurableSpace A
+inst✝⁴ : StandardBorelSpace A
+inst✝³ : Nonempty A
+inst✝² : MeasurableSpace X
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure A
+inst✝ : IsProbabilityMeasure Q
+read : Ω → X
+ref : A → X
+hRead : Measurable read
+hRef : Measurable ref
+hAC : Measure.map read P ≪ Measure.map ref Q
+K : Kernel X A := condDistrib id ref Q
+hJoint : Measure.map (fun z => (read z.1, z.2)) (P ⊗ₘ K.comap read hRead) = Measure.map read P ⊗ₘ K
+hK : Measure.map ref Q ⊗ₘ K = Measure.map (fun a => (ref a, a)) Q
+hDom : Measure.map read P ⊗ₘ K ≪ Measure.map ref Q ⊗ₘ K
+hSnd : Measure.map Prod.snd (Measure.map read P ⊗ₘ K) = Measure.map Prod.snd (P ⊗ₘ K.comap read hRead)
+⊢ Measure.map Prod.snd (Measure.map (fun a => (ref a, a)) Q) = Q
+'IGBlueprint.Lib.N27_5CommonCompletion.completion_marginal_ac' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N27_5CommonCompletion.ae_same_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
