@@ -76,7 +76,7 @@ theorem cutImageClock_properties {θ : PlaneRay×ℝ→ℝ} {e : PlaneRay} {T : 
   have he (s : ℝ) : f s=θ (e,min s T)+max 0 (s-T) := rfl
   have hleft (s : ℝ) (hs : s≤T) : f s=θ (e,s) := by
     rw [he,min_eq_left hs,max_eq_left (sub_nonpos.2 hs),add_zero]
-  have hright (s : ℝ) (hs : T≤s) : f s=θ (e,T)+(s-T) := by
+  have hright (s : ℝ) (hs : T≤ s) : f s=θ (e,T)+(s-T) := by
     rw [he,min_eq_right hs,max_eq_right (sub_nonneg.2 hs)]
   have hfc : Continuous f := by
     have h₁ : ContinuousOn f (Iic T) := hθc.congr (fun s hs=>hleft s hs)

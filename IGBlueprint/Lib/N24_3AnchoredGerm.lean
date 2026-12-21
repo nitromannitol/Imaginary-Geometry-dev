@@ -90,7 +90,7 @@ theorem anchored_exit_right_germ (p : Seed) (hp : p.good) (s : ℝ) (i : ℤ)
       let z := (anchoredRay s i e).exitRay V
       have hz : z∈planeCont := hy ▸ hYc (F e)
       intro h
-      have ht : z.exitTime V≤s := (hitPast_absolute_iff hz hg.2.1.1 hg.2.1.2.1).1 h
+      have ht : z.exitTime V≤ s := (hitPast_absolute_iff hz hg.2.1.1 hg.2.1.2.1).1 h
       rw [←hg.2.1.2.2,absolute_absolute,min_eq_left (ht.trans (le_add_of_nonneg_right (epsSeq n).coe_nonneg)),absolute_absolute,min_eq_left ht])
     rw [hPair] at h
     exact h.mono fun x hx=>by simpa only [hReadEq] using hx

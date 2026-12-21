@@ -26,7 +26,7 @@ theorem recordStop_of_strict_right_germ {P : Measure PlaneRay}
         strictAbsoluteRead (s+epsSeq (max j n)) (e.absolute (s+epsSeq n))∈D := by
     obtain ⟨C,hC,hCe⟩ := hσ.2 (s+epsSeq (max j n))
     obtain ⟨D,hD,rfl⟩ := MeasurableSpace.measurableSet_comap.1 hC
-    have hle : s+(epsSeq (max j n):ℝ)≤s+epsSeq n :=
+    have hle : s+(epsSeq (max j n):ℝ)≤ s+epsSeq n :=
       add_le_add_left (by exact_mod_cast epsSeq_antitone (le_max_right j n)) s
     refine ⟨D,hD,?_⟩
     filter_upwards [hCe,hc] with e he hce
@@ -38,7 +38,7 @@ theorem recordStop_of_strict_right_germ {P : Measure PlaneRay}
   refine ⟨(fun e=>e.absolute (s+epsSeq n)) ⁻¹' C,MeasurableSpace.measurableSet_comap.2
     ⟨_,hCm,rfl⟩,?_⟩
   filter_upwards [ae_all_iff.2 hDe] with e he
-  change σ e≤s↔e.absolute (s+epsSeq n)∈C
+  change σ e≤ s↔e.absolute (s+epsSeq n)∈C
   simp only [C,mem_iInter,mem_preimage,←he]
   constructor
   · intro h j

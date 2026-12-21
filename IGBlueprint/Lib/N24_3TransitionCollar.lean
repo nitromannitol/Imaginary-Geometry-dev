@@ -22,12 +22,12 @@ theorem transition_circle_limit {A B : Region} {f g : SphereMap}
   have hfcl : ContinuousOn (fun z : ℂ=>f (pt z)) (closedBall 0 1) := by
     refine hf.2.comp OnePoint.continuous_coe.continuousOn ?_
     intro z hz
-    rw [N20_0.closure_disc_eq_image,closure_ball 0 one_ne_zero]
+    rw [N20_0.closure_disc_eq_image,show D=ball (0:ℂ) 1 from rfl,closure_ball (0:ℂ) one_ne_zero]
     exact mem_image_of_mem pt hz
   have hgcl : ContinuousOn (fun z : ℂ=>g (pt z)) (closedBall 0 1) := by
     refine hg.2.comp OnePoint.continuous_coe.continuousOn ?_
     intro z hz
-    rw [N20_0.closure_disc_eq_image,closure_ball 0 one_ne_zero]
+    rw [N20_0.closure_disc_eq_image,show D=ball (0:ℂ) 1 from rfl,closure_ball (0:ℂ) one_ne_zero]
     exact mem_image_of_mem pt hz
   have hfront : f (pt z₀)∈frontier A :=
     ArcNonconstancy.mapsTo_frontier hf ⟨z₀,mem_sphere_zero_iff_norm.2 hz₀,rfl⟩
@@ -46,7 +46,7 @@ theorem transition_circle_limit {A B : Region} {f g : SphereMap}
     apply ArcNonconstancy.not_const_on_arc hg haa (H (f (pt z₀)))
     exact h
   have hzcl : z₀∈closure D := by
-    rw [closure_ball 0 one_ne_zero]
+    rw [show D=ball (0:ℂ) 1 from rfl,closure_ball (0:ℂ) one_ne_zero]
     exact mem_closedBall_zero_iff.2 hz₀.le
   have hP := ((H.continuous.comp_continuousOn hfcl) z₀ (mem_closedBall_zero_iff.2 hz₀.le)).mono ball_subset_closedBall
   exact N74_1Refl.tendsto_of_fiber hgcl hnc (convex_ball (0:ℂ) 1) hzcl hT hTD hP hEq hb

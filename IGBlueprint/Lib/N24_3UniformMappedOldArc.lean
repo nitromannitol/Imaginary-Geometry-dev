@@ -48,7 +48,7 @@ theorem radial_uniform_bound_after_shift {W : Angle} {T : ℝ≥0}
   refine ⟨N,2/m,fun n t ht=>?_⟩
   have hnear := hN (n+N) (Nat.le_add_left _ _) t ht
   rw [dist_eq_norm] at hnear
-  have hσ : m≤s t := hmin ht
+  have hσ : m≤ s t := hmin ht
   have hgap : m≤‖1-Y (n+N) t*cis (-W t.toNNReal)‖ := by
     have h := N20_2.le_norm_one_sub (hsep t ht).le (ζ:=Y (n+N) t)
       (show ‖Y (n+N) t-cis (θ t)‖≤Real.sin ((θ t-W t.toNNReal)/2)/2 by dsimp [s] at hσ; linarith)

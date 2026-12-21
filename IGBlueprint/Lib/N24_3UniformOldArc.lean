@@ -14,7 +14,7 @@ every intermediate time and is bounded by a single Gronwall constant. -/
 theorem old_arc_uniform_approx {W : Angle} {T : ℝ≥0} {v : ℝ→ℝ} (hC : ColHyp W v T) :
     ∃ δ C : ℝ,0<δ ∧ 0<C ∧ ∀ z∈D,dist z (cis (v 0))<δ→
       ∃ a,DiskSol W T z a ∧
-        (∀ u∈Icc 0 (T:ℝ),‖a u-cis (v u)‖≤sg W v u/8) ∧
+        (∀ u∈Icc 0 (T:ℝ),‖a u-cis (v u)‖≤ sg W v u/8) ∧
         ∀ u∈Icc 0 (T:ℝ),dist (a u) (cis (v u))≤dist z (cis (v 0))*C := by
   obtain ⟨m,hm,hm'⟩ := hC.exists_min
   let k := fun u => 1/(2*sg W v u^2)
@@ -70,7 +70,7 @@ theorem old_arc_uniform_approx {W : Angle} {T : ℝ≥0} {v : ℝ→ℝ} (hC : C
       (fun u hu => hvfar u (Ico_subset_Icc_self hu))
       (δ := dist z (cis (v 0))) (by rw [ha.1]) r hr
     have hKr : (K:ℝ)*r≤K*T := mul_le_mul_of_nonneg_left hr.2 K.coe_nonneg
-    exact hg.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hKr) dist_nonneg)
+    exact hg.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by simpa using hKr)) dist_nonneg)
 
 /-- One sequence of genuinely surviving interior points approximates
 the intact circle trajectory uniformly over the entire time window. -/
@@ -83,7 +83,7 @@ theorem exists_uniform_old_arc_sequence {W : Angle} {T : ℝ≥0} {v : ℝ→ℝ
   obtain ⟨N,hN⟩ := eventually_atTop.1 ((Metric.tendsto_nhds.1 hseq) δ hδ)
   let z := fun n : ℕ=>rseq (cis (v 0)) (n+N)
   have hgood (n : ℕ) : ∃ y,DiskSol W T (z n) y ∧
-      (∀ u∈Icc 0 (T:ℝ),‖y u-cis (v u)‖≤sg W v u/8) ∧
+      (∀ u∈Icc 0 (T:ℝ),‖y u-cis (v u)‖≤ sg W v u/8) ∧
       ∀ u∈Icc 0 (T:ℝ),dist (y u) (cis (v u))≤dist (z n) (cis (v 0))*C :=
     hnear _ (rseq_mem (norm_cis _) _) (hN _ (Nat.le_add_left _ _))
   choose y hy _ hbound using hgood

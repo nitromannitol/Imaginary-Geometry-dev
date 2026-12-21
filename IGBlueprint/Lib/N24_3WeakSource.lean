@@ -25,7 +25,7 @@ theorem local_negLap_pairing {D : Window} {δ : ℂ→ℝ}
     by_cases h : z∈points D
     · exact (hχd.contDiffAt.of_le (by norm_num)).mul (hd.contDiffAt (D.isOpen.mem_nhds h))
     · have hout : z∉tsupport χ := fun h'=>h (hχD h')
-      apply contDiffAt_const.congr_of_eventuallyEq
+      apply (contDiffAt_const (c:=(0:ℝ))).congr_of_eventuallyEq
       filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hout] with w hw
       simp [u,hw]
   have he (z : ℂ) (hz : z∈tsupport f.1) : u=ᶠ[𝓝 z] δ := by
@@ -38,12 +38,14 @@ theorem local_negLap_pairing {D : Window} {δ : ℂ→ℝ}
   have hleft : (∫ z,δ z*cmTestOn f z)=∫ z,u z*cmTestOn f z := by
     apply integral_congr_ae
     exact ae_of_all _ fun z=>by
+      dsimp only
       by_cases hz : z∈tsupport f.1
       · rw [(he z hz).eq_of_nhds]
       · rw [congrFun htest z,laplacian_eq_zero_of_notMem_tsupport hz,mul_zero,mul_zero,mul_zero]
   have hright : (∫ z,f.1 z*negLap u z)=∫ z,f.1 z*negLap δ z := by
     apply integral_congr_ae
     exact ae_of_all _ fun z=>by
+      dsimp only
       by_cases hz : z∈tsupport f.1
       · rw [N22_1.negLap_eq_at hu.contDiffAt,
           N22_1.negLap_eq_at (hd.contDiffAt (D.isOpen.mem_nhds (f.2.2.2 hz)))]

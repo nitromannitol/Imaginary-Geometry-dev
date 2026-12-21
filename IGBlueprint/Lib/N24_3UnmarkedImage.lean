@@ -49,7 +49,7 @@ theorem actual_unmarked_image {e : PlaneRay} {T : ℝ}
   have htrace (s : ℝ) (hs : s≤T) : y.trace (σ s)=W '' e.trace s := by
     have h := trace_chart_of_order_clock W hW σ.symm (t:=σ s) (e:=e) (y:=y)
       (fun v hv=>by
-        have hvs : σ.symm v≤s := by
+        have hvs : σ.symm v≤ s := by
           rw [←σ.symm_apply_apply s];exact σ.symm.monotone hv
         change W (e.η (min T (σ.symm v)))=W (e.η (σ.symm v))
         rw [min_eq_right (hvs.trans hs)])

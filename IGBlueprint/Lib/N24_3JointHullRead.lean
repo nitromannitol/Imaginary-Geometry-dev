@@ -35,7 +35,9 @@ theorem measurable_jointHullRead : Measurable jointHullRead := by
   by_cases hx : x∈A
   · have h := tendsto_gridNC (goodRay_of_goodCond hx.2) x.2
     simpa [H,A,hx,jointHullRead,planeContinuous,hx.1,hx.2] using h
-  · simpa [H,A,hx,jointHullRead] using (tendsto_const_nhds (x:=finNC (m:=0) Fin.elim0))
+  · have hx' : ¬(x.1∈planeCont∧GoodCond x.1) := hx
+    simp only [H,jointHullRead,if_neg hx,if_neg hx']
+    exact tendsto_const_nhds
 
 theorem jointHullRead_eq {e : PlaneRay} (hc : e∈planeCont) (hg : GoodCond e) (s : ℝ) :
     jointHullRead (e,s)=hullNC e s := by simp [jointHullRead,hc,hg]

@@ -42,7 +42,7 @@ theorem actual_pair_of_unique {c : InteriorChart} (hc : c.good)
       change ContinuousOn (pt∘c.f) (closure (points B))
       exact OnePoint.continuous_coe.comp_continuousOn
         ((chart_bijections hc).1.1.continuousOn.mono hB.2.2.2)
-    have hTrace := stopped_trace_subset_closure hB.1 hxg.1 hxg.2.1 (show s≤s from le_rfl)
+    have hTrace := stopped_trace_subset_closure hB.1 hxg.1 hxg.2.1 (show s≤ s from le_rfl)
     have hFK : MapsTo (prefixFun e s) unitInterval K := by
       intro u hu
       by_cases h : u≤0
@@ -52,7 +52,7 @@ theorem actual_pair_of_unique {c : InteriorChart} (hc : c.good)
         refine mem_image_of_mem pt (hTrace (mem_insert_of_mem _ ?_))
         exact ⟨s+Real.log u,by linarith [Real.log_nonpos (le_of_not_ge h) hu.2],rfl⟩
     have hη' (v : ℝ) (hv : v≤t) : pt (y.η v)=atInfinity c.f (pt (e.η (σ.symm v))) := by
-      have hu : σ.symm v≤s := by rw [←σ.symm_apply_apply s,←hσ];exact σ.symm.monotone hv
+      have hu : σ.symm v≤ s := by rw [←σ.symm_apply_apply s,←hσ];exact σ.symm.monotone hv
       have hw : e.η (σ.symm v)∈closure (points B) :=
         hTrace (mem_insert_of_mem _ ⟨_,hu,rfl⟩)
       rw [hη,min_eq_right hu,hWF hw]

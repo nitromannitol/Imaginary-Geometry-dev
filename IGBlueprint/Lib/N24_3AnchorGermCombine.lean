@@ -26,14 +26,14 @@ theorem absolute_limsup_later_known {P : Measure PlaneRay}
   constructor
   · intro h j
     obtain ⟨n,hn,hDn⟩ := h (max j k)
-    have hle : s+(epsSeq n:ℝ)≤s+epsSeq k :=
+    have hle : s+(epsSeq n:ℝ)≤ s+epsSeq k :=
       add_le_add_left (by exact_mod_cast epsSeq_antitone ((le_max_right j k).trans hn)) s
     refine ⟨n,hn,?_⟩
     rw [strictAbsoluteRead_eq he hle]
     simpa [strictAbsoluteRead,planeContinuous,he] using hDn
   · intro h j
     obtain ⟨n,hn,hDn⟩ := h j
-    have hle : s+(epsSeq n:ℝ)≤s+epsSeq k :=
+    have hle : s+(epsSeq n:ℝ)≤ s+epsSeq k :=
       add_le_add_left (by exact_mod_cast epsSeq_antitone ((le_max_right j k).trans hn)) s
     refine ⟨n,(le_max_left j k).trans hn,?_⟩
     rw [strictAbsoluteRead_eq he hle] at hDn
@@ -87,9 +87,9 @@ theorem absolute_right_germ_anchor_sum {P : Measure PlaneRay} {ν : ℤ→Measur
     have hcs : e.absolute s∈planeCont := ⟨⟨hc.1.1.comp (continuous_const.min continuous_id),
       hc.1.2.comp (continuous_const.min continuous_id)⟩,hc.2.comp (continuous_const.min continuous_id)⟩
     have hHit := hitPast_absolute_iff hc hs.1 hs.2.1 (s:=s)
-    by_cases h : e.exitTime V≤s
+    by_cases h : e.exitTime V≤ s
     · have heq (n : ℕ) : strictAbsoluteRead (s+epsSeq n) e=e.absolute s := by
-        have hns : e.exitTime V≤s+epsSeq n := h.trans (le_add_of_nonneg_right (epsSeq n).coe_nonneg)
+        have hns : e.exitTime V≤ s+epsSeq n := h.trans (le_add_of_nonneg_right (epsSeq n).coe_nonneg)
         rw [strictAbsoluteRead,planeContinuous,if_pos hc,←hs.2.2,absolute_absolute,min_eq_left hns]
         rw [←hs.2.2,absolute_absolute,min_eq_left h]
       simp [C,S,E₀,heq,hHit,h]

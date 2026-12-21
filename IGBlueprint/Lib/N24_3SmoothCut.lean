@@ -80,7 +80,9 @@ theorem heightCut_support {H G : ℂ→ℝ} (hH : Continuous H) {K : Set ℂ} (h
   refine closure_minimal (fun z hz=>?_) (hK.isClosed.inter (isClosed_le continuous_const (continuous_const.mul hH)))
   change G z*heightLift H n z≠0 at hz
   have h : ¬((n:ℝ)+1)*H z-1≤0 := fun hh=>(right_ne_zero_of_mul hz) (heightLift_zero hh)
-  exact ⟨hGK z (positive_height fun hh=>h hh.le) (left_ne_zero_of_mul hz),by linarith [not_le.1 h]⟩
+  exact ⟨hGK z (positive_height fun hh=>h hh.le) (left_ne_zero_of_mul hz),by
+    change 1≤((n:ℝ)+1)*H z
+    linarith [not_le.1 h]⟩
 
 theorem heightCut_zeroSpace {W : Window} {H G : ℂ→ℝ} (hG : SmoothCut W H G) (n : ℕ) :
     heightCut H G n∈zeroSpace (points W) := by
@@ -111,7 +113,7 @@ theorem heightCut_gradient_bound {W : Window} {H G : ℂ→ℝ} (hG : SmoothCut 
   have e : fderiv ℝ (heightCut H G n) z=G z • fderiv ℝ (heightLift H n) z+heightLift H n z • fderiv ℝ G z :=
     fderiv_mul hdG hdL
   obtain ⟨hGz,hGrad⟩ := hM z hz
-  have hKey : |G z|*‖fderiv ℝ (heightLift H n) z‖≤M*2*B*A := by
+  have hKey : |G z| * ‖fderiv ℝ (heightLift H n) z‖≤M*2*B*A := by
     by_cases h1 : 1<((n:ℝ)+1)*H z-1
     · have he : heightLift H n=ᶠ[𝓝 z] fun _=>1 := by
         have ho : IsOpen {w : ℂ|1<((n:ℝ)+1)*H w-1} :=

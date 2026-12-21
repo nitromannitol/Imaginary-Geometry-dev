@@ -31,9 +31,9 @@ theorem actual_grounded_transport {e y : PlaneRay} {T : ℝ} {σ : ℝ≃oℝ}
   let p := Seed.flow k 0 0
   have he' := N30_1PastGeometry.geometricTo_mono he hs
   have hy' := N30_1PastGeometry.geometricTo_mono hy (σ.monotone hs)
-  have hKO' (u : ℝ) (hu : u≤s) := hKO u (hu.trans hs)
-  have htrace' (u : ℝ) (hu : u≤s) := htrace u (hu.trans hs)
-  have hMarks' (u : ℝ) (hu : u≤s) := hMarks u (hu.trans hs)
+  have hKO' (u : ℝ) (hu : u≤ s) := hKO u (hu.trans hs)
+  have htrace' (u : ℝ) (hu : u≤ s) := htrace u (hu.trans hs)
+  have hMarks' (u : ℝ) (hu : u≤ s) := hMarks u (hu.trans hs)
   have hAC' : PhysicalChartHistory e y s σ W c O A C :=
     ⟨fun u hu=>hAC.contA u (hu.trans hs),fun u hu=>hAC.contB u (hu.trans hs),
       fun u hu=>hAC.bijA u (hu.trans hs),fun u hu=>hAC.bijB u (hu.trans hs),

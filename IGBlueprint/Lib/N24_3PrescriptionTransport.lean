@@ -86,7 +86,7 @@ theorem map_proper_exit_prescription {c : InteriorChart} (hc : c.good) {k : ℝ}
   refine ⟨N,?_ ,hNG⟩
   apply ae_map_chartExit_pred hIm.aemeasurable hJc hTc
   filter_upwards [hM,hGround,hN] with x hx hG hn
-  change (T x.1).grounded p (c.imageMean k m) (τ (T x.1)) (N (I x))
+  change (T x.1).grounded p (c.imageMean k m) (τ (T x.1)) ((N∘I) x)
   rw [←hn]
   exact hG (M x) hx
 

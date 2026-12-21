@@ -20,7 +20,7 @@ theorem radial_cap_shrinks {W : Angle} {T : ℝ≥0}
   have hδ1 : δ<1 := (min_le_right _ _).trans_lt (by norm_num)
   have hδε : 2*δ≤ε := by dsimp [δ];linarith [min_le_left (ε/4) (1/2),hε]
   have hc : ContinuousWithinAt (fun u=>cis (W u)) (Icc 0 T) 0 :=
-    N21_2.continuous_cis.continuousAt.comp_continuousWithinAt (hW 0 ⟨le_rfl,zero_le⟩)
+    (by unfold cis;fun_prop : Continuous cis).continuousAt.comp_continuousWithinAt (hW 0 ⟨le_rfl,zero_le⟩)
   obtain ⟨a,ha,ha'⟩ := Metric.continuousWithinAt_iff.1 hc (δ/4) (by positivity)
   have htlim' : Tendsto (fun n=>(t n:ℝ)) atTop (𝓝 0) := NNReal.continuous_coe.continuousAt.tendsto.comp htlim
   filter_upwards [htlim'.eventually (Iio_mem_nhds (show 0<δ^2/64 by positivity)),

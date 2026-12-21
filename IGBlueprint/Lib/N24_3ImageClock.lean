@@ -56,7 +56,8 @@ theorem continuous_image_hullNC {e : PlaneRay} (he : GoodRay e) (W : ℂ ≃ₜ 
       fun s=>C.map (F s) (by exact hF.comp (continuous_const.prodMk continuous_id)) := by
     funext s
     apply NonemptyCompacts.ext
-    rw [NonemptyCompacts.coe_map,coe_hullNC he,NonemptyCompacts.coe_map]
+    rw [NonemptyCompacts.coe_map,coe_hullNC he]
+    change W '' closure (e.trace s) = F s '' (C : Set ℝ)
     have hCompact : IsCompact (e.trace s) := by
       rw [←image_arcFun e s]
       exact isCompact_Icc.image_of_continuousOn
@@ -99,7 +100,9 @@ theorem image_hull_exterior {e : PlaneRay} (he : GoodRay e) {s : ℝ}
       exact ⟨u,u.2,congrArg (pt ∘ W) (hEq u).symm⟩
     · rintro ⟨u,hu,rfl⟩
       exact ⟨⟨u,hu⟩,congrArg (pt ∘ W) (hEq u)⟩
-  have h0 : (0:ℂ)∈K := by rw [hK,←hW];exact mem_image_of_mem W (mem_insert _ _)
+  have h0 : (0:ℂ)∈K := by
+    change (0:ℂ)∈(K:Set ℂ)
+    rw [hK,←hW];exact mem_image_of_mem W (mem_insert _ _)
   have hRec := (hg.2.2.2 s le_rfl).2.1.1
   obtain ⟨z,hz,hz0⟩ := exists_ne_zero_of_reciprocalDisk hRec (mem_insert _ _)
   have hnon : (pt '' (K:Set ℂ)).Nontrivial := by
@@ -116,6 +119,7 @@ theorem capacity_eq_of_exterior_eq {K L : Set ℂ} {s t : ℝ} {f g : SphereMap}
     (hf : reciprocalDisk K s f) (hg : reciprocalDisk L t g)
     (he : unboundedComp K=unboundedComp L) : s=t := by
   have himg : recipChart f '' D=recipChart g '' D := by
+    change recipChart f '' ball (0:ℂ) 1=recipChart g '' ball (0:ℂ) 1
     rw [image_recipChart hf hK,image_recipChart hg hL]
     unfold recipDom
     rw [he]
@@ -177,7 +181,7 @@ theorem image_clock_continuous_strict {e : PlaneRay} (he : GoodRay e) {T : ℝ}
       ←unboundedComp_chart_image (W:=W) (f:=W) (fun _ _=>rfl)]
     have hsub : unboundedComp (e.trace t)⊆unboundedComp (e.trace s) := by
       apply connectedComponentIn_mono pole
-      exact compl_subset_compl.2 (insert_subset_insert (image_mono (Iic_subset_Iic.2 hst.le)))
+      exact compl_subset_compl.2 (image_mono (insert_subset_insert (image_mono (Iic_subset_Iic.2 hst.le))))
     have hne : unboundedComp (e.trace t)≠unboundedComp (e.trace s) := by
       intro h
       have hs' := (hg.2.2.2 s hs).2.1.1

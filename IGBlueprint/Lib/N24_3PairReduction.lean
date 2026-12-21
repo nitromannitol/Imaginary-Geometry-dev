@@ -46,8 +46,10 @@ theorem pair_of_transport {c : InteriorChart} (hc : c.good) {k : ℝ}
     exact hLI
   have hJc := N22_1.exit_continuous hJ
   have hLc := N22_1.exit_continuous hLspec
-  have hP1c := ae_of_ae_map (μ:=P) measurable_fst.aemeasurable (hP1.symm ▸ hJc)
-  have hP2c := ae_of_ae_map (μ:=P) measurable_snd.aemeasurable (hP2.symm ▸ hLc)
+  have hP1c := ae_of_ae_map (μ:=P) (p:=fun x : ExitPair c.U=>x.1∈N20_0.planeCont)
+    measurable_fst.aemeasurable (by rw [hP1];exact hJc)
+  have hP2c := ae_of_ae_map (μ:=P) (p:=fun x : ExitPair c.V=>x.1∈N20_0.planeCont)
+    measurable_snd.aemeasurable (by rw [hP2];exact hLc)
   let G : ExitPair c.U → Curve := fun x=>(x.1.exitPath B).map (atInfinity c.f)
   let G' : ExitPair c.V → Curve := fun x=>x.1.exitPath (c.image B)
   have hG := aemeasurable_image_exitPath hc hJ hB

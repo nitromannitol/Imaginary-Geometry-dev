@@ -102,7 +102,7 @@ theorem old_circle_ode_of_interior_limits {W : Angle} {T : ℝ≥0}
         ((diskSol_continuousOn (hsol n)).mono (Icc_subset_Icc_right ht.2))
         (fun u hu=>(((hsol n).2.2 u ⟨hu.1.le,hu.2.le.trans ht.2⟩).hasDerivAt
           (Icc_mem_nhds hu.1 (hu.2.trans_le ht.2))).hasDerivWithinAt)
-        (((hFnc n).mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)
+        (((hFnc n).mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc (μ:=volume) ht.1)
       change y n t=y n 0+∫ u in (0:ℝ)..t,radField W u (y n u)
       have h' : (∫ u in (0:ℝ)..t,radField W u (y n u))=y n t-y n 0 := h
       rw [h']
@@ -110,7 +110,7 @@ theorem old_circle_ode_of_interior_limits {W : Angle} {T : ℝ≥0}
     exact tendsto_nhds_unique (hlim t ht) (((hlim 0 (left_mem_Icc.2 T.coe_nonneg)).add hI).congr'
       (Eventually.of_forall fun n=>(hEq n).symm))
   intro t ht
-  have hi := (hFc.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
+  have hi := (hFc.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc (μ:=volume) ht.1
   letI : Fact (t∈Icc 0 (T:ℝ)) := ⟨ht⟩
   have hder := intervalIntegral.integral_hasDerivWithinAt_right
     (s:=Icc 0 (T:ℝ)) (t:=Icc 0 (T:ℝ)) hi

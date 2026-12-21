@@ -6,6 +6,7 @@ open Set Filter Topology Metric MeasureTheory
 namespace IGBlueprint.Lib.N24_3
 open IGBlueprint IGBlueprint.Lib N21_3
 
+set_option maxHeartbeats 1000000 in
 /-- A jointly Borel logarithm reader from a complex exponential
 record. It agrees with every continuous logarithm normalized at
 zero on the disk, even when the record is only known to be valid
@@ -26,9 +27,10 @@ theorem exists_normalized_log_reader {Ω : Type} [MeasurableSpace Ω]
   have hPm : Measurable P := by
     apply Measurable.of_eval
     intro t
-    have h := hF.comp (measurable_fst.prodMk
-      ((continuous_const_smul (max 0 (min t 1))).measurable.comp measurable_snd :
-        Measurable (fun b : (Prod Ω ℂ)=>q b.2 t)))
+    have hqm : Measurable (fun b : (Prod Ω ℂ)=>q b.2 t) :=
+      (continuous_const_smul (max 0 (min t 1)) :
+        Continuous (fun z : ℂ=>max 0 (min t 1) • z)).measurable.comp measurable_snd
+    have h : Measurable (fun b : (Prod Ω ℂ)=>F (b.1,q b.2 t)) := hF.comp (measurable_fst.prodMk hqm)
     exact h.div (Complex.continuous_ofReal.measurable.comp h.norm)
   let PP := fun b : (Prod Ω ℂ)=>fun t : ℝ=>(P b t,(0:ℂ))
   have hPP : Measurable PP := Measurable.of_eval fun t=>

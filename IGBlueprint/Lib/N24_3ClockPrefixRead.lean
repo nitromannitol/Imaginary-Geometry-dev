@@ -18,7 +18,7 @@ theorem goodCond_absolute {e : PlaneRay} (he : GoodCond e) (s : ℝ) : GoodCond 
   refine ⟨max N M,?_⟩
   intro q
   have hqN : (q.1:ℝ)≤-(N:ℝ) := q.2.trans (by exact_mod_cast neg_le_neg (le_max_left N M))
-  have hqs : (q.1:ℝ)≤s := q.2.trans (by
+  have hqs : (q.1:ℝ)≤ s := q.2.trans (by
     have hm : -(max N M:ℝ)≤-(M:ℝ) := by exact_mod_cast neg_le_neg (le_max_right N M)
     linarith)
   simpa [PlaneRay.absolute,min_eq_right hqs] using hN ⟨q.1,hqN⟩
@@ -44,7 +44,7 @@ theorem image_clock_prefix_reader {V : Window} {W : ℂ≃ₜℂ} (hW : W 0=0)
   intro e hc hg he hgeo
   let t := min s (e.exitTime V)
   have ht : t≤e.exitTime V := min_le_right _ _
-  have hts : t≤s := min_le_left _ _
+  have hts : t≤ s := min_le_left _ _
   have hgc : e.geometricTo t := by
     refine ⟨hgeo.1,hgeo.2.1.mono (Iic_subset_Iic.2 ht),
       hgeo.2.2.1.mono (Iic_subset_Iic.2 ht),fun u hu=>?_⟩
