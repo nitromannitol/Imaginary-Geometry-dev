@@ -2,6 +2,7 @@ import IGBlueprint.Updates
 import IGBlueprint.S03
 import IGBlueprint.Lib.N7_1
 import IGBlueprint.Lib.N7_1Core
+import IGBlueprint.Lib.N7_2Root
 
 set_option autoImplicit false
 noncomputable section
@@ -28,7 +29,8 @@ theorem n7_2 (k : ℝ) (p : Profile) (hk : ordinary k) (hp : p.valid) :
     0 < p.weighted k univ ∧ proportional (reverseLaw (p.weighted k)) (p.turned.weighted k) ∧
     (p.endsOK → p.weighted k univ < ⊤ ∧ 0 < p.mass k ∧
       proportional (p.weighted k) (p.restricted k)) := by
-  sorry
+  exact Lib.N7_2.n7_2_of_reversal k p hk hp
+    (Lib.N7_2Root.reversal_of_four k hk (fun w hw h => (n7_1.2.1 w hw h).1))
 
 /-- 7.3. The field here is already written in the normalized side strip.
 Return to the physical chart in the last clause. -/
