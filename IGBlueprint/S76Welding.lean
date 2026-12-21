@@ -1,6 +1,6 @@
 import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 import Mathlib.Probability.Distributions.Poisson.Basic
-import IGBlueprint.S76Quantum
+import IGBlueprint.S76QuantumArea
 
 set_option autoImplicit false
 noncomputable section
