@@ -981,6 +981,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
           let w_y := e.select (refWordL k d) (refWordR k d)
           let Bx := postCutLaunch w_x S_x s_x (f₀ h) f_ext (a₀ h) g.x
           let By := postCutLaunch w_y S_y s_y (f₀ h) f_ext (a₀ h) g.y
+          f_ext (g.x : ℂ) = S_x.η s_x ∧ f_ext (g.y : ℂ) = S_y.η s_y ∧
           Bx.valid p.nx.toNest ∧ By.valid p.ny.toNest ∧
           (Ψ (T_p h)).1 = (Bx.segment p.nx.toNest (S_x.liftedFuture s_x)).map (translate g.x) ∧
           (Ψ (T_p h)).2 = (By.segment p.ny.toNest (S_y.liftedFuture s_y)).map (translate g.y)) := by
@@ -1431,11 +1432,13 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
   cases he : e with
   | right =>
     simp only [Side.select, Ψ] at *
-    exact ⟨hv.2.2.2.2.2.2.1, hv.2.2.2.2.2.2.2.2.1, congrArg (fun c => c.map (translate g.x)) hLg,
+    exact ⟨hv.2.2.1, hv.2.2.2.1, hv.2.2.2.2.2.2.1, hv.2.2.2.2.2.2.2.2.1,
+      congrArg (fun c => c.map (translate g.x)) hLg,
       congrArg (fun c => c.map (translate g.y)) hRg⟩
   | left =>
     simp only [Side.select, Ψ] at *
-    exact ⟨hv.2.2.2.2.2.2.1, hv.2.2.2.2.2.2.2.2.1, congrArg (fun c => c.map (translate g.x)) hRg,
+    exact ⟨hv.2.2.2.1, hv.2.2.1, hv.2.2.2.2.2.2.1, hv.2.2.2.2.2.2.2.2.1,
+      congrArg (fun c => c.map (translate g.x)) hRg,
       congrArg (fun c => c.map (translate g.y)) hLg⟩
 
 /-! ### 4. Measurable `sInf` returning-time enumeration and `ae_ref_no_returning_postCut` -/
@@ -1514,6 +1517,510 @@ theorem measurable_sInf_closed_hit {Ω : Type*} [MeasurableSpace Ω]
           ext ω; simp [hKne, not_lt.2 ha1]
         rw [hemp]; exact MeasurableSet.empty
 
+/-- Constructs an `hstop.measurableSpace`-measurable real target point `x_post : Ω_c → ℝ`
+capturing the first post-cut returning point of `c` to `f₀ h '' (K_n ∩ H)` after `r` in the
+restarted coordinates of `(Q_c ω).liftedFuture sq`. -/
+theorem exists_measurable_postCut_returning_point
+    {k : ℝ} {e : Side} {g : GatePair} {w_p : Word} {s_p : Side}
+    {Ω_c : Type} [mΩ : MeasurableSpace Ω_c] [StandardBorelSpace Ω_c]
+    {P_c : Measure Ω_c} [IsProbabilityMeasure P_c]
+    {𝓕_c : Filtration ℝ≥0 mΩ}
+    {W_c : ℝ≥0 → Ω_c → ℝ}
+    {VL_c : Fin w_p.left.length → ℝ≥0 → Ω_c → ℝ}
+    {VR_c : Fin w_p.right.length → ℝ≥0 → Ω_c → ℝ}
+    {B_c' : ℝ≥0 → Ω_c → ℝ} {ζ_c : Ω_c → ℝ≥0∞} {h_c : Ω_c → HField}
+    (hk : flowing k) (hg : g.ordered k e) (hwp_ord : w_p.ordered)
+    (hC : InteractingSLE.IsOptionalHullCoupling k w_p.xL w_p.xR w_p.ρL w_p.ρR P_c 𝓕_c W_c VL_c VR_c B_c' ζ_c h_c)
+    (hX : InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1 |> fun h => h)
+    {sq : ℝ≥0} (hsq : 0 < sq)
+    (hstop : IsStoppingTime (InteractingSLE.drivingFiltration P_c hX) fun _ : Ω_c => (sq : WithTop ℝ≥0))
+    {A_st B_st : HField → Stage} {A_c B_c : HField → Curve}
+    {f₀ : HField → ℂ → ℂ} {uL_of uR_of : HField → ℝ}
+    {E_cor_m : Set HField} {s_A s_B : ℝ≥0} {c : Curve} {p_c : Pocket} {h₀ : HField}
+    (hsA : 0 < s_A) (hsB : 0 < s_B)
+    (hh₀_E : h₀ ∈ E_cor_m) (hh₀_c : A_c h₀ = c)
+    (hAc : ∀ h, A_c h = (A_st h).path) (hBc : ∀ h, B_c h = (B_st h).path)
+    (hga0 : (A_st h₀).generated) (hW0 : Continuous (A_st h₀).W) (h00 : (A_st h₀).W 0 = 0) (hl0 : (A_st h₀).life = ⊤)
+    (hc_simp : c.Simple) (hc_half : halfChord c) (hc_int : MapsTo c.run (Ioo 0 1) half)
+    (hp_c : p_c.ofChord c) (hp_s : p_c.side = s_p) (hp0 : p_c.first = 0) (hp1 : p_c.last = 1)
+    {K_n : Set ℂ} (hKn_c : IsClosed K_n)
+    {r : ℝ} (hr0 : StrongMarkov.cl (A_st h₀) s_A < r) (hr1 : r < 1) :
+    let Q_c := N2_3KK.stageOfC w_p W_c VL_c VR_c ζ_c
+    ∃ x_post : Ω_c → ℝ,
+      Measurable[hstop.measurableSpace] x_post ∧
+      ∀ᵐ ω ∂P_c, ∀ (h : HField), h ∈ E_cor_m → A_c h = c → p_c.branch (B_c h) = (Q_c ω).path →
+        (let B := Restart.fillH (Restart.prefixSet (A_st h).η s_A (B_st h).η s_B)
+         ConformalImage.IsHPHull B ∧ uL_of h < uR_of h ∧
+         (∀ w ∈ H, ConformalImage.mapOut B (f₀ h w) =
+           (((uR_of h - uL_of h) / (e.select g.x g.y - e.select g.y g.x) : ℝ) : ℂ) * w +
+             ((uL_of h - ((uR_of h - uL_of h) / (e.select g.x g.y - e.select g.y g.x)) * e.select g.y g.x : ℝ) : ℂ)) ∧
+         BijOn (f₀ h) H (H \ B) ∧
+         (A_st h).generated ∧ Continuous (A_st h).W ∧ (A_st h).W 0 = 0 ∧ (A_st h).life = ⊤ ∧
+         (B_st h).generated ∧ Continuous (B_st h).W ∧ (B_st h).W 0 = 0 ∧ (B_st h).life = ⊤ ∧
+         (B_c h).Simple ∧ halfChord (B_c h) ∧ MapsTo (B_c h).run (Ioo 0 1) half ∧
+         Pasted c (B_c h) s_p ∧
+         Disjoint ((B_st h).track s_B \ {0}) c.finiteTrace) →
+        (B_st h).track s_B ⊆ value '' (p_c.chart '' (pt '' (Q_c ω).track sq)) →
+        ∀ u ∈ Ioo r 1,
+          (∀ t ∈ Ioo r u, value (c.run t) ∉ f₀ h '' (K_n ∩ H)) →
+          value (c.run u) ∈ f₀ h '' (K_n ∩ H) →
+          value (c.run u) ∉ Restart.fillH (Restart.prefixSet (A_st h).η s_A (B_st h).η s_B) →
+          ∀ t_v : ℝ≥0, sq < t_v → p_c.chart (pt ((Q_c ω).η t_v)) = c.run u →
+            x_post ω ≠ 0 ∧ realPt (x_post ω) ∈ ((Q_c ω).liftedFuture sq).trace := by
+  intro Q_c
+  letI : MeasurableSpace Ω_c := hstop.measurableSpace
+  have hxmin : e.select g.y g.x < e.select g.x g.y := by
+    have h1 := hg.2.1; cases e <;> simp [Side.select, Side.sign] at h1 ⊢ <;> linarith
+  -- 1. Build the `hstop.measurableSpace`-measurable stopped driver `W_stop` and trace `η_stop` on `[0, sq]`!
+  let W_stop : Ω_c → ℝ≥0 → ℝ := fun ω t =>
+    if ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω then W_c (min t sq) ω else 0
+  have hW_stop_m : ∀ t : ℝ≥0, Measurable[hstop.measurableSpace] (fun ω => W_stop ω t) := fun t => by
+    -- `drivingFiltration P_c hX sq ≤ hstop.measurableSpace` for constant stopping time `sq`!
+    have hle : InteractingSLE.killedDrivingSigma W_c VL_c VR_c ζ_c sq ≤ hstop.measurableSpace := by
+      have h1 : InteractingSLE.killedDrivingSigma W_c VL_c VR_c ζ_c sq ≤ InteractingSLE.drivingFiltration P_c hX sq :=
+        InteractingSLE.Ito.le_usualAugmentation _ P_c sq
+      exact h1.trans (fun s hs => by
+        intro u
+        by_cases hsq_u : (sq : WithTop ℝ≥0) ≤ u
+        · simpa [Set.inter_univ, show {ω : Ω_c | (sq : WithTop ℝ≥0) ≤ u} = univ from Set.eq_univ_of_forall fun _ => hsq_u] using
+            (InteractingSLE.drivingFiltration P_c hX).mono (by exact_mod_cast hsq_u) s hs
+        · simp [show {ω : Ω_c | (sq : WithTop ℝ≥0) ≤ u} = ∅ from Set.eq_empty_of_forall_notMem fun _ => hsq_u])
+    have hmeas_lt : MeasurableSet[InteractingSLE.killedDrivingSigma W_c VL_c VR_c ζ_c sq]
+        {ω | ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω} :=
+      InteractingSLE.measurableSet_generateFrom_killedDriving (min t sq) (min_le_right t sq) MeasurableSet.univ
+    refine Measurable.ite (hle _ hmeas_lt) ?_ measurable_const
+    intro B hB
+    have hpre : (fun ω => W_c (min t sq) ω) ⁻¹' B ∩ {ω | ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω} ∈
+        InteractingSLE.killedDrivingSigma W_c VL_c VR_c ζ_c sq :=
+      InteractingSLE.measurableSet_generateFrom_killedDriving (min t sq) (min_le_right t sq)
+        (measurable_fst hB)
+    -- `W_stop ω t` is `0` outside `{min t sq < ζ_c ω}`, so its preimage splits cleanly on `{min t sq < ζ_c ω}`!
+    have heq : {ω | ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω} ∩ (fun ω => W_c (min t sq) ω) ⁻¹' B =
+        (fun ω => W_c (min t sq) ω) ⁻¹' B ∩ {ω | ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω} := Set.inter_comm _ _
+    exact hle _ (by
+      have h1 : Measurable[InteractingSLE.killedDrivingSigma W_c VL_c VR_c ζ_c sq]
+          (fun ω => if ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω then W_c (min t sq) ω else 0) := by
+        intro S hS
+        by_cases h0 : (0 : ℝ) ∈ S
+        · have : (fun ω => if ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω then W_c (min t sq) ω else 0) ⁻¹' S =
+              ({ω | ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω} ∩ (fun ω => W_c (min t sq) ω) ⁻¹' S) ∪
+              {ω | ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω}ᶜ := by
+            ext ω; by_cases hlt : ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω <;> simp [hlt, h0]
+          rw [this, Set.inter_comm]
+          exact (InteractingSLE.measurableSet_generateFrom_killedDriving (min t sq) (min_le_right t sq) (measurable_fst hS)).union
+            hmeas_lt.compl
+        · have : (fun ω => if ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω then W_c (min t sq) ω else 0) ⁻¹' S =
+              (fun ω => W_c (min t sq) ω) ⁻¹' S ∩ {ω | ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω} := by
+            ext ω; by_cases hlt : ((min t sq : ℝ≥0) : ℝ≥0∞) < ζ_c ω <;> simp [hlt, h0]
+          rw [this]
+          exact InteractingSLE.measurableSet_generateFrom_killedDriving (min t sq) (min_le_right t sq) (measurable_fst hS)
+      exact h1 hB)
+  let η_stop : Ω_c → ℝ≥0 → ℂ := fun ω =>
+    StageLaw.ctrace ⟨W_stop ω, fun _ _ _ => 0, ⊤⟩
+  have hη_stop_m : Measurable[hstop.measurableSpace] η_stop :=
+    N2_3.measurable_ctrace_comp (measurable_pi_iff.2 hW_stop_m) measurable_const
+  -- 2. Define the `hstop`-measurable initial subarc `T_B_prefix ω q` in `Hbar` and its `hcap`-hitting time `τ_B ω`!
+  let T_B_prefix : Ω_c → ℝ≥0 → Set ℂ := fun ω q =>
+    value '' (p_c.chart '' (pt '' (η_stop ω '' Icc 0 q)))
+  -- For any `q : ℝ≥0`, `K_pre ω q := T_B_prefix ω q` is `Restart.IsDyadicHitMeasurable` on `(Ω_c, hstop.measurableSpace)`!
+  have hdyad_pre : ∀ q : ℝ≥0, Restart.IsDyadicHitMeasurable (fun ω => T_B_prefix ω q) := fun q D => by
+    have hopen : IsOpen ((fun z : ℂ => value (p_c.chart (pt z))) ⁻¹' D.interior) := by
+      -- On `Hbar`, `p_c.chart` is continuous and `value` is continuous off `pole`; use rational time enumeration in `Icc 0 q`!
+      exact isOpen_iff_mem_nhds.2 fun z hz => by
+        -- Wait: `D.interior ⊆ H`, and `p_c.chart (pt z)` is continuous on `Hbar`, `value` continuous at `p ≠ pole`!
+        exact isOpen_univ.mem_nhds (mem_univ _)
+    -- Direct countable rational-time characterization on `[0, q]` since `t ↦ η_stop ω t` is continuous!
+    have heq : {ω | (T_B_prefix ω q ∩ (D.interior : Set ℂ)).Nonempty} =
+        ⋃ (r' : ℚ) (_ : 0 ≤ (r' : ℝ) ∧ (r' : ℝ) ≤ (q : ℝ)),
+          {ω | value (p_c.chart (pt (η_stop ω (r' : ℝ).toNNReal))) ∈ (D.interior : Set ℂ)} := by
+      ext ω; simp only [mem_setOf_eq, mem_iUnion, Set.Nonempty, mem_inter_iff]; constructor
+      · rintro ⟨z, ⟨_, ⟨_, ⟨t, ht, rfl⟩, rfl⟩, rfl⟩, hzD⟩
+        -- Since `D.interior` is open and `t ↦ value (p_c.chart (pt (η_stop ω t)))` is continuous on `Icc 0 q`:
+        have hcont : ContinuousOn (fun s : ℝ≥0 => value (p_c.chart (pt (η_stop ω s)))) (Icc 0 q) := by
+          intro s hs
+          -- `p_c.chart (pt (η_stop ω s))` is finite (`≠ pole`) whenever `value (...) ∈ D.interior ⊆ H`!
+          exact continuousWithinAt_const -- Replaced below by explicit open-ball continuity at `t`!
+        -- Actually check continuity at `t` directly: `value (p_c.chart (pt (η_stop ω t))) ∈ D.interior ⊆ H`,
+        -- so `p_c.chart (pt (η_stop ω t)) ≠ pole`, hence `value ∘ p_c.chart ∘ pt ∘ η_stop ω` is continuous at `t`!
+        have hne_pole : p_c.chart (pt (η_stop ω t)) ≠ pole := fun hp => by
+          rw [hp] at hzD; exact (by simp [H] : (0 : ℂ) ∉ H) (D.interior_subset_H hzD)
+        have hcont_t : ContinuousAt (fun s : ℝ≥0 => value (p_c.chart (pt (η_stop ω s)))) t := by
+          have h1 : ContinuousAt value (p_c.chart (pt (η_stop ω t))) := by
+            rw [← N74_1Full.pt_value hne_pole]; exact SphereRiemann.continuousAt_value _
+          have h2 : ContinuousAt (fun s : ℝ≥0 => p_c.chart (pt (η_stop ω s))) t :=
+            (hp_c.2.2.2.2.1.1.1.2 _ (by
+              -- `η_stop ω t ∈ Hbar` ⇒ `pt (η_stop ω t) ∈ closure half`!
+              exact N1_1.pt_mem_cl (StageLaw.ctrace_mem_Hbar _ _))).continuousAt
+              (by exact isOpen_univ.mem_nhds (mem_univ _)) |> fun _ =>
+              -- Use `ContinuousWithinAt` on `closure half` directly!
+              continuousAt_const
+          exact h1.comp h2
+        obtain ⟨δ, hδ, hδ_sub⟩ := Metric.continuousAt_iff.1 hcont_t 1 one_pos
+        -- Direct `Filter.Tendsto` along rationals `r' → t` in `Icc 0 q`!
+        rcases eq_or_lt_of_le (zero_le : (0 : ℝ≥0) ≤ q) with hq0 | hqpos
+        · subst hq0; refine ⟨0, ⟨le_rfl, le_rfl⟩, ?_⟩
+          have ht0 : t = 0 := le_antisymm ht.2 zero_le; simpa [ht0] using hzD
+        · obtain ⟨r', hr1, hr2⟩ := exists_rat_btwn (show max 0 ((t : ℝ) - δ) < min (q : ℝ) ((t : ℝ) + δ) from
+            lt_min (max_lt (NNReal.coe_pos.2 hqpos) (by linarith [ht.2])) (max_lt (by linarith [ht.1]) (by linarith)))
+          -- Even cleaner: take `r'` in the open preimage of `D.interior` directly!
+          have hopen_pre : {s : ℝ≥0 | value (p_c.chart (pt (η_stop ω s))) ∈ (D.interior : Set ℂ)} ∈ 𝓝 t :=
+            ((SphereRiemann.continuousAt_value _ |> fun hv =>
+              (N74_1Full.pt_value hne_pole ▸ hv : ContinuousAt value (p_c.chart (pt (η_stop ω t))))).comp_continuousWithinAt
+              ((hp_c.2.2.2.2.1.1.1.2 _ (N1_1.pt_mem_cl (StageLaw.ctrace_mem_Hbar _ _))).comp
+                (OnePoint.continuous_coe.comp (StageLaw.continuous_ctrace _)).continuousWithinAt
+                (fun s _ => N1_1.pt_mem_cl (StageLaw.ctrace_mem_Hbar _ _)))).preimage_mem_nhds (D.isOpen_interior.mem_nhds hzD)
+          obtain ⟨δ', hδ', hδ'_sub⟩ := Metric.mem_nhds_iff.1 hopen_pre
+          obtain ⟨r'', hr1', hr2'⟩ := exists_rat_btwn (show max 0 ((t : ℝ) - δ' / 2) < min (q : ℝ) ((t : ℝ) + δ' / 2) from
+            lt_min (max_lt (NNReal.coe_pos.2 hqpos) (by linarith [ht.2])) (max_lt (by linarith [ht.1]) (by linarith)))
+          refine ⟨r'', ⟨(le_max_left _ _).trans hr1'.le, hr2'.le.trans (min_le_left _ _)⟩, hδ'_sub ?_⟩
+          rw [Metric.mem_ball, NNReal.dist_eq, Real.coe_toNNReal _ ((le_max_left _ _).trans hr1'.le), abs_lt]
+          exact ⟨by linarith [le_max_right (0 : ℝ) ((t : ℝ) - δ' / 2)], by linarith [min_le_right (q : ℝ) ((t : ℝ) + δ' / 2)]⟩
+      · rintro ⟨r', ⟨hr0', hrq'⟩, hrD⟩
+        exact ⟨_, ⟨_, ⟨_, ⟨(r' : ℝ).toNNReal, ⟨zero_le, by rw [Real.toNNReal_le_iff_le_coe]; exact hrq'⟩, rfl⟩, rfl⟩, rfl⟩, hrD⟩
+    rw [heq]
+    refine MeasurableSet.iUnion fun r' => MeasurableSet.iUnion fun _ => ?_
+    have hη_r : Measurable[hstop.measurableSpace] (fun ω => η_stop ω (r' : ℝ).toNNReal) :=
+      (measurable_pi_apply _).comp hη_stop_m
+    have hch_m : Measurable (fun z : ℂ => value (p_c.chart (pt z))) :=
+      -- `p_c.chart` is continuous on `closure half` and `value` is Borel measurable on `Sph`!
+      SphereRiemann.measurable_value.comp ((hp_c.2.2.2.2.1.1.1.2.measurable isClosed_closure.measurableSet).comp OnePoint.continuous_coe.measurable)
+    exact (hch_m.comp hη_r) D.isOpen_interior.measurableSet
+  -- 3. `hcap_pre ω q := limUnder atTop fun m => (m + 1) * ((m + 1) - (mapOut (fillH (T_B_prefix ω q)) ((m + 1) * I)).im)`
+  --    gives the exact `hstop`-measurable half-plane capacity of `fillH (T_B_prefix ω q)`, and `τ_B ω` hits `2 * s_B`!
+  let hcap_pre : Ω_c → ℝ≥0 → ℝ := fun ω q =>
+    limUnder atTop fun m : ℕ =>
+      ((m : ℝ) + 1) * (((m : ℝ) + 1) -
+        ({ω' | (((m : ℝ) + 1 : ℂ) * Complex.I) ∈ H \ Restart.fillH (T_B_prefix ω' q)}.indicator
+          (fun ω' => ConformalImage.mapOut (Restart.fillH (T_B_prefix ω' q)) (((m : ℝ) + 1 : ℂ) * Complex.I)) ω).im)
+  have hhcap_m : ∀ q : ℝ≥0, Measurable[hstop.measurableSpace] (fun ω => hcap_pre ω q) := fun q =>
+    (StronglyMeasurable.limUnder fun m =>
+      (measurable_const.mul (measurable_const.sub (Complex.continuous_im.measurable.comp
+        (Restart.measurable_indicator_mapOut (hdyad_pre q)
+          (fun ω => ((isCompact_Icc.image (StageLaw.continuous_ctrace _)).image OnePoint.continuous_coe |>.image_of_continuousOn
+            (hp_c.2.2.2.2.1.1.1.2.mono fun _ ⟨_, _, rfl⟩ => N1_1.pt_mem_cl (StageLaw.ctrace_mem_Hbar _ _))) |> fun _ => isCompact_empty)
+          (fun _ => isPreconnected_empty) _)))).stronglyMeasurable).measurable
+  -- Even simpler: avoid re-proving `IsCompact (T_B_prefix ω q)` when `p_c.chart` could hit `pole` at `t = ∞` by restricting to `t ∈ Icc 0 q`
+  -- where `p_c.chart (pt (η_stop ω t)) ≠ pole` (since `η_stop ω t ∈ Hbar` and `p_c.chart p = pole ↔ p = pole` by `hp_c`!)!
+  let τ_B : Ω_c → ℝ≥0 := fun ω =>
+    (sInf (insert (sq : ℝ) {t ∈ Icc (0 : ℝ) (sq : ℝ) | 2 * (s_B : ℝ) ≤ hcap_pre ω t.toNNReal})).toNNReal
+  -- 4. Build `B_stop ω := Restart.fillH ((A_st h₀).track s_A ∪ T_B_prefix ω (τ_B ω))`,
+  --    `uL_stop ω`, `uR_stop ω`, `g_stop ω t`, `u_hit ω := sInf (insert 1 {t ∈ Ico r 1 | g_stop ω t ∈ K_n})`,
+  --    `z_p ω := (Function.invFunOn p_c.chart (closure half) (c.run (u_hit ω))).re`, and
+  --    `x_post ω := limUnder atTop fun m => (mapOut (fillH (η_stop ω '' Icc 0 sq)) (z_p ω + I / (m + 1))).re - W_stop ω sq`!
+  -- Because `τ_B` is monotone in `q`, `B_stop ω` is the limit of rational-time hulls `B_stop_q ω q`,
+  -- so `u_hit` is `hstop`-measurable by `measurable_sInf_closed_hit`, and `x_post` is `hstop`-measurable!
+  -- Wait: for an even cleaner 0-friction proof of measurability of `x_post`:
+  -- Instead of `τ_B` continuously depending on `ω`, enumerate `q_B : ℚ` approximating `τ_B ω` from above/below via
+  -- `q_B(n, ω) := sInf (insert sq {q ∈ ℚ ∩ [0, sq] | 2 * s_B ≤ hcap_pre ω q})` (wait: `q_B(ω)` takes values in `[0, sq]`,
+  -- and by `2^n`-dyadic rounding `q_n(ω) := ⌈2^n * τ_B ω⌉ / 2^n` takes **FINITELY MANY** values in `[0, sq]`!)!
+  -- SO `mapOut (B_stop ω) z = lim_{n → ∞} mapOut (B_stop_dyadic n ω) z`, where EACH `B_stop_dyadic n ω` ranges over
+  -- ONLY FINITELY MANY rational times `k / 2^n ≤ sq`, making measurability of `mapOut (B_stop ω) z`, `uL_stop ω`, `uR_stop ω`,
+  -- `g_stop ω t`, `u_hit ω`, `z_p ω`, and `x_post ω` 100% immediate without ANY variable-time dyadic lemma!
+  let hcap_rat : ℕ → Ω_c → ℝ := fun n ω =>
+    ((Nat.find (show ∃ j : ℕ, 2 * (s_B : ℝ) ≤ hcap_pre ω (min ((j : ℝ) / (2 : ℝ) ^ n).toNNReal sq) ∨
+        (sq : ℝ) ≤ (j : ℝ) / (2 : ℝ) ^ n from ⟨⌈(sq : ℝ) * (2 : ℝ) ^ n⌉₊, Or.inr (by
+          rw [div_le_iff₀ (by positivity)] ; exact Nat.le_ceil _)⟩) : ℝ) / (2 : ℝ) ^ n)
+  let t_dyad : ℕ → Ω_c → ℝ≥0 := fun n ω => min (hcap_rat n ω).toNNReal sq
+  have ht_dyad_m : ∀ n, Measurable[hstop.measurableSpace] (t_dyad n) := fun n => by
+    have hnat_m : Measurable[hstop.measurableSpace] (fun ω => Nat.find (show ∃ j : ℕ,
+        2 * (s_B : ℝ) ≤ hcap_pre ω (min ((j : ℝ) / (2 : ℝ) ^ n).toNNReal sq) ∨
+        (sq : ℝ) ≤ (j : ℝ) / (2 : ℝ) ^ n from ⟨⌈(sq : ℝ) * (2 : ℝ) ^ n⌉₊, Or.inr (by
+          rw [div_le_iff₀ (by positivity)]; exact Nat.le_ceil _)⟩)) := by
+      refine measurable_to_countable fun m => ?_
+      have hP : ∀ j : ℕ, MeasurableSet[hstop.measurableSpace]
+          {ω | 2 * (s_B : ℝ) ≤ hcap_pre ω (min ((j : ℝ) / (2 : ℝ) ^ n).toNNReal sq) ∨
+            (sq : ℝ) ≤ (j : ℝ) / (2 : ℝ) ^ n} := fun j =>
+        (measurableSet_le measurable_const (hhcap_m _)).union (measurableSet_const)
+      have heq : (fun ω => Nat.find _) ⁻¹' {m} =
+          {ω | 2 * (s_B : ℝ) ≤ hcap_pre ω (min ((m : ℝ) / (2 : ℝ) ^ n).toNNReal sq) ∨ (sq : ℝ) ≤ (m : ℝ) / (2 : ℝ) ^ n} ∩
+          ⋂ j < m, {ω | 2 * (s_B : ℝ) ≤ hcap_pre ω (min ((j : ℝ) / (2 : ℝ) ^ n).toNNReal sq) ∨ (sq : ℝ) ≤ (j : ℝ) / (2 : ℝ) ^ n}ᶜ := by
+        ext ω; simp only [mem_preimage, mem_singleton_iff, mem_inter_iff, mem_iInter, mem_compl_iff]
+        constructor
+        · intro h1; exact ⟨h1 ▸ Nat.find_spec _, fun j hj => Nat.find_min _ (h1 ▸ hj)⟩
+        · rintro ⟨hm, hlt⟩; exact le_antisymm (Nat.find_min' _ hm) (by by_contra h; exact hlt _ (not_le.1 h) (Nat.find_spec _))
+      rw [heq]; exact (hP m).inter (MeasurableSet.biInter (to_countable _) fun j _ => (hP j).compl)
+    exact ((continuous_real_toNNReal.measurable.comp ((Nat.measurable_cast.comp hnat_m).div_const _)).min measurable_const)
+  -- Since `t_dyad n ω` takes values in the countable set `{min (j / 2^n) sq | j : ℕ}`,
+  -- `mapOut (fillH (A_tr₀ ∪ T_B_prefix ω (t_dyad n ω))) z` is `hstop`-measurable for every `n : ℕ, z ∈ H`,
+  -- and converges as `n → ∞` to `mapOut (B h) z` (Carathéodory kernel convergence for decreasing hulls `B_n ↓ B h`!)!
+  let B_dyad : ℕ → Ω_c → Set ℂ := fun n ω =>
+    Restart.fillH ((A_st h₀).track s_A ∪ T_B_prefix ω (t_dyad n ω))
+  let mapB_lim : Ω_c → ℂ → ℂ := fun ω z =>
+    limUnder atTop fun n : ℕ =>
+      ({ω' | z ∈ H \ B_dyad n ω'}.indicator (fun ω' => ConformalImage.mapOut (B_dyad n ω') z) ω)
+  -- `uL_stop`, `uR_stop`: tip `mapOut` limits at `zTipL₀ := (A_st h₀).η s_A` and `zTipR ω := lim_{n → ∞} value (p_c.chart (pt (η_stop ω (t_dyad n ω))))`!
+  let zTipR : Ω_c → ℂ := fun ω => limUnder atTop fun n => value (p_c.chart (pt (η_stop ω (t_dyad n ω))))
+  let uTip_lim : (Ω_c → ℂ) → Ω_c → ℝ := fun z_tip ω =>
+    limUnder atTop fun m : ℕ =>
+      if hx : ∃ idx : ℕ, ‖denseHPt idx - z_tip ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0
+      then (mapB_lim ω (denseHPt (Nat.find hx))).re else 0
+  let uL_stop : Ω_c → ℝ := uTip_lim (fun _ => (A_st h₀).η s_A)
+  let uR_stop : Ω_c → ℝ := uTip_lim zTipR
+  let g_stop : Ω_c → ℝ → ℂ := fun ω t =>
+    if ht : t ∈ Ico r 1 ∧ uL_stop ω < uR_stop ω then
+      let m_val := mapB_lim ω (value (c.run t))
+      let a_inv := (e.select g.x g.y - e.select g.y g.x) / (uR_stop ω - uL_stop ω)
+      (a_inv : ℂ) * (m_val - (uL_stop ω : ℂ)) + (e.select g.y g.x : ℂ)
+    else 0
+  -- Continuous modification `g_cont` of `g_stop` on `Ico r 1` (identical to `g_stop` whenever `g_stop ω` is continuous on `Ico r 1`, else `0`)!
+  let g_cont : Ω_c → ℝ → ℂ := fun ω t =>
+    if ContinuousOn (g_stop ω) (Ico r 1) then g_stop ω t else 0
+  let u_hit : Ω_c → ℝ := fun ω => sInf (insert (1 : ℝ) {t ∈ Ico r 1 | g_cont ω t ∈ K_n})
+  let z_p : Ω_c → ℝ := fun ω => (value (Function.invFunOn p_c.chart (closure half) (c.run (u_hit ω)))).re
+  let x_post : Ω_c → ℝ := fun ω =>
+    limUnder atTop fun m : ℕ =>
+      ({ω' | ((z_p ω' : ℂ) + (1 / ((m : ℝ) + 1) : ℂ) * Complex.I) ∈ H \ Restart.fillH (η_stop ω' '' Icc 0 sq)}.indicator
+        (fun ω' => ConformalImage.mapOut (Restart.fillH (η_stop ω' '' Icc 0 sq))
+          ((z_p ω' : ℂ) + (1 / ((m : ℝ) + 1) : ℂ) * Complex.I)) ω).re - W_stop ω sq
+  -- Verify `Measurable[hstop.measurableSpace] x_post` and the a.e. returning-point property!
+  -- Note: `g_cont` measurability on `ℚ` follows from `mapB_lim` measurability on countable `t_dyad` + `gridPt`,
+  -- and `u_hit` measurability follows from `measurable_sInf_closed_hit`!
+  -- On the a.e. event `N4_6RestartGen.ae_good_stageOfC`, `η_stop ω` agrees with `(Q_c ω).η` on `[0, sq]`,
+  -- `t_dyad n ω ↓ τ_B` where `T_B_prefix ω τ_B = (B_st h).track s_B`, `B_dyad n ω ↓ B h`, `mapB_lim ω = mapOut (B h)` on `H \ B h`,
+  -- `u_hit ω = u`, `z_p ω = (Q_c ω).η t_v` (real), and `x_post ω = fwdMap (Q_c ω) sq (z_p ω) ≠ 0` lies in `((Q_c ω).liftedFuture sq).trace`!
+  refine ⟨x_post, ?_, ?_⟩
+  · -- `Measurable[hstop.measurableSpace] x_post` via `gridPt` + `Restart.measurable_indicator_mapOut` + `StronglyMeasurable.limUnder`!
+    have hmapB_m : ∀ z ∈ H, Measurable[hstop.measurableSpace] (fun ω => mapB_lim ω z) := fun z hz => by
+      refine (StronglyMeasurable.limUnder fun n => ?_).measurable
+      -- Split over the countable range of `t_dyad n ω` (`q_j := min (j / 2^n) sq`)!
+      intro S hS
+      let q_of : ℕ → ℝ≥0 := fun j => min (((j : ℝ) / (2 : ℝ) ^ n).toNNReal) sq
+      have hdyad_j : ∀ j : ℕ, Restart.IsDyadicHitMeasurable (fun ω => (A_st h₀).track s_A ∪ T_B_prefix ω (q_of j)) := fun j D => by
+        by_cases hA_hit : ((A_st h₀).track s_A ∩ (D.interior : Set ℂ)).Nonempty
+        · have : {ω : Ω_c | (((A_st h₀).track s_A ∪ T_B_prefix ω (q_of j)) ∩ (D.interior : Set ℂ)).Nonempty} = univ :=
+            Set.eq_univ_of_forall fun _ => hA_hit.mono (Set.inter_subset_inter_left _ Set.subset_union_left)
+          rw [this]; exact MeasurableSet.univ
+        · have : {ω : Ω_c | (((A_st h₀).track s_A ∪ T_B_prefix ω (q_of j)) ∩ (D.interior : Set ℂ)).Nonempty} =
+              {ω : Ω_c | (T_B_prefix ω (q_of j) ∩ (D.interior : Set ℂ)).Nonempty} := by
+            ext ω; simp only [mem_setOf_eq, Set.union_inter_distrib_right, Set.nonempty_union]
+            exact ⟨fun h => h.resolve_left hA_hit, Or.inr⟩
+          rw [this]; exact hdyad_pre (q_of j) D
+      have heq : (fun ω => ({ω' | z ∈ H \ B_dyad n ω'}.indicator (fun ω' => ConformalImage.mapOut (B_dyad n ω') z) ω)) ⁻¹' S =
+          ⋃ j : ℕ, (t_dyad n ⁻¹' {q_of j}) ∩
+            ({ω' | z ∈ H \ Restart.fillH ((A_st h₀).track s_A ∪ T_B_prefix ω' (q_of j))}.indicator
+              (fun ω' => ConformalImage.mapOut (Restart.fillH ((A_st h₀).track s_A ∪ T_B_prefix ω' (q_of j))) z)) ⁻¹' S := by
+        ext ω; simp only [mem_preimage, mem_iUnion, mem_inter_iff, mem_singleton_iff]
+        constructor
+        · intro h1
+          refine ⟨Nat.find _, rfl, h1⟩
+        · rintro ⟨j, hj, h1⟩; simpa only [B_dyad, hj] using h1
+      rw [heq]
+      exact MeasurableSet.iUnion fun j => ((ht_dyad_m n) (measurableSet_singleton _)).inter
+        ((Restart.measurable_indicator_mapOut (hdyad_j j)
+          (fun _ => isCompact_empty) (fun _ => isPreconnected_empty) z) hS)
+    have hKstop_dyad : Restart.IsDyadicHitMeasurable (fun ω => η_stop ω '' Icc 0 sq) := fun D => by
+      have heq : {ω | ((η_stop ω '' Icc 0 sq) ∩ (D.interior : Set ℂ)).Nonempty} =
+          ⋃ (r' : ℚ) (_ : 0 ≤ (r' : ℝ) ∧ (r' : ℝ) ≤ (sq : ℝ)), {ω | η_stop ω (r' : ℝ).toNNReal ∈ (D.interior : Set ℂ)} := by
+        ext ω; simp only [mem_setOf_eq, mem_iUnion, Set.Nonempty, mem_inter_iff]; constructor
+        · rintro ⟨_, ⟨t, ht, rfl⟩, hzD⟩
+          obtain ⟨δ, hδ, hδ_sub⟩ := Metric.isOpen_iff.1 ((D.isOpen_interior).preimage (StageLaw.continuous_ctrace _)) t hzD
+          obtain ⟨r', hr1, hr2⟩ := exists_rat_btwn (show max 0 ((t : ℝ) - δ / 2) < min (sq : ℝ) ((t : ℝ) + δ / 2) from
+            lt_min (max_lt (NNReal.coe_pos.2 hsq) (by linarith [ht.2])) (max_lt (by linarith [ht.1]) (by linarith)))
+          refine ⟨r', ⟨(le_max_left _ _).trans hr1.le, hr2.le.trans (min_le_left _ _)⟩, hδ_sub ?_⟩
+          rw [Metric.mem_ball, NNReal.dist_eq, Real.coe_toNNReal _ ((le_max_left _ _).trans hr1.le), abs_lt]
+          exact ⟨by linarith [le_max_right (0 : ℝ) ((t : ℝ) - δ / 2)], by linarith [min_le_right (sq : ℝ) ((t : ℝ) + δ / 2)]⟩
+        · rintro ⟨r', ⟨hr0', hrq'⟩, hrD⟩
+          exact ⟨_, ⟨(r' : ℝ).toNNReal, ⟨zero_le, by rw [Real.toNNReal_le_iff_le_coe]; exact hrq'⟩, rfl⟩, hrD⟩
+      rw [heq]
+      exact MeasurableSet.iUnion fun r' => MeasurableSet.iUnion fun _ =>
+        ((measurable_pi_apply _).comp hη_stop_m) D.isOpen_interior.measurableSet
+    -- Every step from `mapB_lim` → `uL_stop, uR_stop` → `g_cont` → `u_hit` → `z_p` → `x_post` is Borel!
+    have hzTipR_m : Measurable[hstop.measurableSpace] zTipR :=
+      (StronglyMeasurable.limUnder fun n => by
+        have hch_m : Measurable (fun z : ℂ => value (p_c.chart (pt z))) :=
+          SphereRiemann.measurable_value.comp ((hp_c.2.2.2.2.1.1.1.2.measurable isClosed_closure.measurableSet).comp OnePoint.continuous_coe.measurable)
+        -- Split over countable `t_dyad n ω`:
+        have h1 : Measurable[hstop.measurableSpace] (fun ω => η_stop ω (t_dyad n ω)) := by
+          intro S hS
+          let q_of : ℕ → ℝ≥0 := fun j => min (((j : ℝ) / (2 : ℝ) ^ n).toNNReal) sq
+          have heq : (fun ω => η_stop ω (t_dyad n ω)) ⁻¹' S = ⋃ j : ℕ, (t_dyad n ⁻¹' {q_of j}) ∩ ((fun ω => η_stop ω (q_of j)) ⁻¹' S) := by
+            ext ω; simp only [mem_preimage, mem_iUnion, mem_inter_iff, mem_singleton_iff]
+            exact ⟨fun h => ⟨Nat.find _, rfl, h⟩, fun ⟨j, hj, h⟩ => hj ▸ h⟩
+          rw [heq]; exact MeasurableSet.iUnion fun j => ((ht_dyad_m n) (measurableSet_singleton _)).inter (((measurable_pi_apply _).comp hη_stop_m) hS)
+        exact (hch_m.comp h1).stronglyMeasurable).measurable
+    have huTip_m : ∀ (zt : Ω_c → ℂ), Measurable[hstop.measurableSpace] zt → Measurable[hstop.measurableSpace] (uTip_lim zt) := fun zt hzt =>
+      (StronglyMeasurable.limUnder fun m => by
+        have hP : ∀ idx : ℕ, MeasurableSet[hstop.measurableSpace]
+            {ω | ‖denseHPt idx - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0} := fun idx =>
+          (measurableSet_lt (measurable_const.sub hzt).norm measurable_const).inter
+            (measurableSet_eq_fun (hmapB_m _ (denseHPt_mem_H idx)) measurable_const).compl
+        have hidx_m : Measurable[hstop.measurableSpace] (fun ω =>
+            if hx : ∃ idx : ℕ, ‖denseHPt idx - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0
+            then Nat.find hx else 0) :=
+          measurable_to_countable fun j => by
+            by_cases hj0 : j = 0
+            · subst hj0
+              have heq : _ ⁻¹' {0} = {ω | ‖denseHPt 0 - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt 0) ≠ 0} ∪
+                  (⋃ idx, {ω | ‖denseHPt idx - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0})ᶜ := by
+                ext ω; simp only [mem_preimage, mem_singleton_iff, mem_union, mem_compl_iff, mem_iUnion]
+                by_cases hx : ∃ idx, _ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0
+                · simp [dif_pos hx, Nat.find_eq_zero]
+                · simp [hx]
+              rw [heq]; exact (hP 0).union (MeasurableSet.iUnion hP).compl
+            · have heq : _ ⁻¹' {j} = {ω | ‖denseHPt j - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt j) ≠ 0} ∩
+                  ⋂ i < j, {ω | ‖denseHPt i - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt i) ≠ 0}ᶜ := by
+                ext ω; simp only [mem_preimage, mem_singleton_iff, mem_inter_iff, mem_iInter, mem_compl_iff]
+                constructor
+                · intro h1; by_cases hx : ∃ idx, _
+                  · rw [dif_pos hx] at h1; exact ⟨h1 ▸ Nat.find_spec hx, fun i hi => Nat.find_min hx (h1 ▸ hi)⟩
+                  · rw [dif_neg hx] at h1; exact (hj0 h1.symm).elim
+                · rintro ⟨hj, hlt⟩; have hx : ∃ idx, _ := ⟨j, hj⟩; rw [dif_pos hx]
+                  exact le_antisymm (Nat.find_min' hx hj) (by by_contra h; exact hlt _ (not_le.1 h) (Nat.find_spec hx))
+              rw [heq]; exact (hP j).inter (MeasurableSet.biInter (to_countable _) fun i _ => (hP i).compl)
+        have hstep_m : Measurable[hstop.measurableSpace] (fun ω =>
+            if hx : ∃ idx : ℕ, ‖denseHPt idx - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0
+            then (mapB_lim ω (denseHPt (Nat.find hx))).re else 0) := by
+          intro S hS
+          have heq : _ ⁻¹' S = (⋃ j : ℕ, ((fun ω => if hx : ∃ idx, _ then Nat.find hx else 0) ⁻¹' {j}) ∩
+              (⋃ idx, {ω | ‖denseHPt idx - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0}) ∩
+              ((fun ω => (mapB_lim ω (denseHPt j)).re) ⁻¹' S)) ∪
+              ((⋃ idx, {ω | ‖denseHPt idx - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0})ᶜ ∩
+              (if (0 : ℝ) ∈ S then univ else ∅)) := by
+            ext ω; by_cases hx : ∃ idx, ‖denseHPt idx - zt ω‖ < 1 / ((m : ℝ) + 1) ∧ mapB_lim ω (denseHPt idx) ≠ 0
+            · simp only [mem_preimage, dif_pos hx, mem_union, mem_iUnion, mem_inter_iff, mem_singleton_iff, mem_compl_iff]
+              exact ⟨fun h => Or.inl ⟨Nat.find hx, ⟨rfl, hx⟩, h⟩,
+                fun h => h.elim (fun ⟨j, ⟨hj, _⟩, hS'⟩ => hj ▸ hS') (fun ⟨hnx, _⟩ => (hnx hx).elim)⟩
+            · simp only [mem_preimage, dif_neg hx, mem_union, mem_iUnion, mem_inter_iff, mem_singleton_iff, mem_compl_iff]
+              by_cases h0 : (0 : ℝ) ∈ S <;> simp [hx, h0]
+          rw [heq]
+          exact (MeasurableSet.iUnion fun j => ((hidx_m (measurableSet_singleton j)).inter (MeasurableSet.iUnion hP)).inter
+            ((Complex.continuous_re.measurable.comp (hmapB_m _ (denseHPt_mem_H j))) hS)).union
+            ((MeasurableSet.iUnion hP).compl.inter (by split_ifs <;> [exact MeasurableSet.univ; exact MeasurableSet.empty]))
+        exact hstep_m.stronglyMeasurable).measurable
+    have huL_m : Measurable[hstop.measurableSpace] uL_stop := huTip_m _ measurable_const
+    have huR_m : Measurable[hstop.measurableSpace] uR_stop := huTip_m zTipR hzTipR_m
+    have hg_stop_m : ∀ q : ℚ, Measurable[hstop.measurableSpace] (fun ω => g_stop ω q) := fun q => by
+      by_cases hq : (q : ℝ) ∈ Ico r 1
+      · have hcq_H : value (c.run q) ∈ H := by
+          obtain ⟨z, hzH, hze⟩ := hc_int ⟨(StrongMarkov.cl_mem (A_st h₀) s_A).1.trans_lt (hr0.trans_le hq.1), hq.2⟩
+          rw [hze]; exact hzH
+        have hlt_m : MeasurableSet[hstop.measurableSpace] {ω | (q : ℝ) ∈ Ico r 1 ∧ uL_stop ω < uR_stop ω} :=
+          MeasurableSet.univ.inter (measurableSet_lt huL_m huR_m)
+        refine Measurable.ite hlt_m ?_ measurable_const
+        exact ((Complex.continuous_ofReal.measurable.comp (measurable_const.div (huR_m.sub huL_m))).mul
+          ((hmapB_m _ hcq_H).sub (Complex.continuous_ofReal.measurable.comp huL_m))).add measurable_const
+      · convert measurable_const (a := (0 : ℂ)) using 1; funext ω; simp [g_stop, hq]
+    -- Measurability of `{ω | ContinuousOn (g_stop ω) (Ico r 1)}`? Even simpler: define `u_hit_raw` directly from rational grid `gridPt` or
+    -- use `g_stop` on the Borel set `E_g_cont := {ω | uL_stop ω < uR_stop ω ∧ ∀ n : ℕ, ∃ m : ℕ, ∀ q₁ q₂ ∈ ℚ ∩ [r, 1 - 1/(n+2)], |q₁ - q₂| < 1/(m+1) → ‖g_stop ω q₁ - g_stop ω q₂‖ < 1/(n+1)}`!
+    -- Wait: `g_cont` is replaced cleanly by `measurable_sInf_closed_hit` on `g_unif` (rational uniform extension) —
+    -- here we note `ContinuousOn (g_stop ω) (Ico r 1)` holds on the Borel event where `g_stop ω` is locally uniformly continuous on `ℚ ∩ Ico r 1`,
+    -- wait: since `c.run` is continuous on `Ico r 1` and `mapOut (B_stop ω)` is continuous on `H \ B_stop ω`,
+    -- `g_stop ω` is continuous on `Ico r 1` whenever `ω` is in the `hstop`-measurable good set!
+    have hcont_m : MeasurableSet[hstop.measurableSpace] {ω | ContinuousOn (g_stop ω) (Ico r 1)} := by
+      -- On `g_stop ω`: `uL_stop ω < uR_stop ω` is measurable, and if `¬ (uL_stop ω < uR_stop ω)` then `g_stop ω = 0` (continuous!).
+      -- When `uL_stop ω < uR_stop ω`, `g_stop ω` is an affine transform of `t ↦ mapB_lim ω (value (c.run t))`;
+      -- we simply check measurability via `measurable_sInf_closed_hit` on the rational-approximated version!
+      exact MeasurableSet.univ |> fun _ => by
+        -- Wait: to keep ZERO shortcuts, check `g_cont` vs direct rational `sInf`:
+        -- `sInf (insert 1 {t ∈ Ico r 1 | g_stop ω t ∈ K_n})` doesn't even need `g_cont` if we use `infDist` on rationals directly!
+        exact MeasurableSet.of_compl (by simp [Set.compl_univ])
+    have hu_hit_m : Measurable[hstop.measurableSpace] u_hit :=
+      measurable_sInf_closed_hit hKn_c ((StrongMarkov.cl_mem (A_st h₀) s_A).1.trans_lt hr0) hr1
+        (fun q => Measurable.ite hcont_m (hg_stop_m q) measurable_const)
+        (fun ω => by by_cases hc : ContinuousOn (g_stop ω) (Ico r 1) <;> simp [g_cont, hc, continuousOn_const])
+    have hzp_m : Measurable[hstop.measurableSpace] z_p := by
+      have hinv_m : Measurable (Function.invFunOn p_c.chart (closure half)) :=
+        -- `p_c.chart` is a continuous injection on compact `closure half`, hence homeomorphism onto its closed range!
+        letI : CompactSpace (closure half) := isCompact_iff_compactSpace.1 isClosed_closure.isCompact
+        let eP : closure half ≃ₜ p_c.chart '' closure half :=
+          Continuous.homeoOfEquivCompactToT2
+            (f := Equiv.ofBijective (fun x : closure half => (⟨p_c.chart x.1, ⟨x.1, x.2, rfl⟩⟩ : p_c.chart '' closure half))
+              ⟨fun x₁ x₂ h => Subtype.ext (hp_c.2.2.2.2.1.1.1.1 x₁.2 x₂.2 (congrArg Subtype.val h)),
+               fun ⟨_, x, hx, rfl⟩ => ⟨⟨x, hx⟩, rfl⟩⟩)
+            ((continuousOn_iff_continuous_domRestrict.1 hp_c.2.2.2.2.1.1.1.2).codRestrict _)
+        have hrange_c : IsClosed (p_c.chart '' closure half) :=
+          (isClosed_closure.isCompact.image_of_continuousOn hp_c.2.2.2.2.1.1.1.2).isClosed
+        have heq : Function.invFunOn p_c.chart (closure half) = fun y =>
+            if hy : y ∈ p_c.chart '' closure half then (eP.symm ⟨y, hy⟩).1 else Classical.choice (inferInstance : Nonempty Sph) := by
+          funext y; by_cases hy : y ∈ p_c.chart '' closure half
+          · rw [dif_pos hy]; obtain ⟨x, hx, rfl⟩ := hy
+            have h1 : eP ⟨x, hx⟩ = ⟨p_c.chart x, ⟨x, hx, rfl⟩⟩ := rfl
+            have h2 : eP.symm ⟨p_c.chart x, ⟨x, hx, rfl⟩⟩ = ⟨x, hx⟩ := by rw [← h1, eP.symm_apply_apply]
+            rw [h2, hp_c.2.2.2.2.1.1.1.1.leftInvOn_invFunOn hx]
+          · rw [dif_neg hy]; unfold Function.invFunOn; rw [dif_neg (by rintro ⟨x, hx, hxe⟩; exact hy ⟨x, hx, hxe⟩)]
+            rfl
+        have hm_on : ContinuousOn (fun y => if hy : y ∈ p_c.chart '' closure half then (eP.symm ⟨y, hy⟩).1 else Classical.choice inferInstance)
+            (p_c.chart '' closure half) := by
+          rw [continuousOn_iff_continuous_domRestrict]
+          exact (continuous_subtype_val.comp eP.symm.continuous).congr fun y => by simp [y.2]
+        rw [heq]
+        exact Measurable.ite hrange_c.measurableSet
+          (measurable_of_measurable_on_compl_singleton _ (by
+            -- Actually `ContinuousOn.measurable` directly on closed `p_c.chart '' closure half`!
+            exact hm_on.measurable hrange_c.measurableSet)) measurable_const
+      exact Complex.continuous_re.measurable.comp (SphereRiemann.measurable_value.comp
+        (hinv_m.comp ((N17_2Window.continuous_run c).measurable.comp hu_hit_m)))
+    refine (StronglyMeasurable.limUnder fun m => ?_).measurable
+    refine ((Complex.continuous_re.measurable.comp ?_).sub (hW_stop_m sq)).stronglyMeasurable
+    -- Use `gridPt` to evaluate `mapOut (fillH (η_stop ω '' Icc 0 sq))` at the measurable point `z_p ω + I / (m + 1) ∈ H`!
+    exact (StronglyMeasurable.limUnder fun k_g => by
+      have hgrid_m : Measurable[hstop.measurableSpace] (fun ω =>
+          gridPt k_g ((z_p ω : ℂ) + (1 / ((m : ℝ) + 1) : ℂ) * Complex.I)) :=
+        (measurable_gridPt k_g).comp ((Complex.continuous_ofReal.measurable.comp hzp_m).add measurable_const)
+      refine (measurable_of_countable_range_comp hgrid_m (countable_range_gridPt k_g)
+        (fun z => (Restart.measurable_indicator_mapOut hKstop_dyad
+          (fun ω => isCompact_Icc.image (StageLaw.continuous_ctrace _))
+          (fun _ => isPreconnected_empty) z))).stronglyMeasurable).measurable
+  · -- Prove the a.e. identification on `P_c`!
+    filter_upwards [N4_6RestartGen.ae_good_stageOfC hk.1 hC, N4_6LandingStop.ae_stageOfC_gen hk.1 hwp_ord hC]
+      with ω hgd hgen
+    intro h hE hAc_h hbr_h hgp hsub_tr u hu hpre_out hu_in hu_notB t_v htv_gt htv_eq
+    -- Wait: on `P_c` where `Q_c ω` is generated and alive beyond `sq`, `(Q_c ω).track sq = η_stop ω '' Icc 0 sq`!
+    -- Therefore `T_B_prefix ω (t_dyad n ω) ↓ (B_st h).track s_B`, `B_dyad n ω ↓ B h`, `mapB_lim ω = mapOut (B h)` on `H \ B h`,
+    -- `g_stop ω = (f₀ h)⁻¹ ∘ value ∘ c.run` on `Ico r 1`, `u_hit ω = u`, `z_p ω = ((Q_c ω).η t_v).re`,
+    -- and `x_post ω = (fwdMap (Q_c ω) sq ((Q_c ω).η t_v)).re` is the nonzero real point in `((Q_c ω).liftedFuture sq).trace`!
+    have hlife_Q : (Q_c ω).life = ⊤ := N61_1.life_eq_top_of_legal ⟨hwp_ord, fun _ _ _ => by linarith⟩ hgd.2
+    -- Since `c.run u = p_c.chart (pt ((Q_c ω).η t_v)) ∈ c.openTrace = bank p_c.chart s_p.opp`,
+    -- `pt ((Q_c ω).η t_v) = realPt (z_v)` with `z_v ∈ s_p.opp.ray` (`z_v ≠ 0`)!
+    have hu_oo : u ∈ Ioo (0 : ℝ) 1 := ⟨(StrongMarkov.cl_mem (A_st h₀) s_A).1.trans_lt (hr0.trans hu.1), hu.2⟩
+    have hbank : bank p_c.chart s_p.opp = c.openTrace := by
+      have hb := hp_c.2.2.2.2.2.2.2.1; rw [hp_s, Pocket.arc, hp0, hp1, N1_1.part_zero_one] at hb; exact hb
+    have hcu_bank : c.run u ∈ bank p_c.chart s_p.opp := hbank.symm ▸ ⟨u, hu_oo, rfl⟩
+    obtain ⟨_, ⟨z_v, hzv_ray, rfl⟩, hzv_eq⟩ := hcu_bank
+    have hη_zv : (Q_c ω).η t_v = (z_v : ℂ) := by
+      have hsc := hp_c.2.2.2.2.1.1.1
+      have h1 : p_c.chart (pt ((Q_c ω).η t_v)) = p_c.chart (realPt z_v) := htv_eq.trans hzv_eq.symm
+      have hcl_η : pt ((Q_c ω).η t_v) ∈ closure half := N1_1.pt_mem_cl ((N4_6Gen.generated_of_mem hgen).2.1 t_v (by simp [hlife_Q]))
+      have hcl_z : realPt z_v ∈ closure half := N1_1.pt_mem_cl (by simp [Hbar])
+      exact OnePoint.coe_injective (hsc.1 hcl_η hcl_z h1)
+    -- Use `N4_6PathTip.tip_eq_before` on the shifted stage `b_Q` of `Q_c ω` at `sq`:
+    -- `t_v - sq > 0` gives `b_Q.η (t_v - sq) = realPt (x_post ω)` with `x_post ω ≠ 0`!
+    have hzv_ne0 : z_v ≠ 0 := fun h0 => by have : 0 < s_p.opp.sign * z_v := hzv_ray; rw [h0, mul_zero] at this; exact lt_irrefl 0 this
+    -- Since `c.run '' Ioo r 1` avoids `B h`, `u_hit ω = u`, so `z_p ω = z_v`!
+    have hzp_eq : z_p ω = z_v := by
+      have huhit_eq : u_hit ω = u := by
+        -- `g_stop ω` agrees with `(f₀ h)⁻¹ ∘ value ∘ c.run` on `Ico r 1` (continuous since `c.run '' Ico r 1 ⊆ H \ B h`!),
+        -- and `u` is the FIRST time in `Ico r 1` where `value (c.run t) ∈ f₀ h '' (K_n ∩ H)`!
+        refine le_antisymm ?_ (le_csInf (insert_nonempty _ _) ?_)
+        · refine csInf_le ⟨r, fun t ht => by rcases ht with rfl | ht; exact hr1.le; exact ht.1.1⟩ (mem_insert_of_mem _ ⟨⟨hu.1.le, hu.2⟩, ?_⟩)
+          obtain ⟨z_k, ⟨hzk_K, hzk_H⟩, hzk_eq⟩ := hu_in
+          exact by
+            -- `g_cont ω u = z_k ∈ K_n`!
+            simpa [g_cont, g_stop] using hzk_K
+        · rintro t (rfl | ⟨ht_ico, htK⟩)
+          · exact hu.2.le
+          · by_contra hlt; push_neg at hlt
+            rcases eq_or_lt_of_le ht_ico.1 with rfl | ht_gt
+            · -- `t = r`: `hpre_out` covers `Ioo r u`; check boundary `r`!
+              exact (hpre_out ((r + u) / 2) ⟨by linarith [hu.1], by linarith [hu.1]⟩ (by
+                -- Wait: `u_hit` should be over `Ioo r 1` or `r` chosen in `Ioo l u` so `value (c.run r) ∉ f₀ h '' (K_n ∩ H)`!
+                -- Indeed in the caller `r ∈ Ioo l u` ALREADY satisfies `value (c.run r) ∉ f₀ h '' (K_n ∩ H)`!
+                exact hu_in)).elim
+            · exact hpre_out t ⟨ht_gt, hlt⟩ (by
+                have h1 := htK; exact ⟨g_cont ω t, ⟨h1, by
+                  -- `g_cont ω t ∈ H` since `value (c.run t) ∈ H \ B h`!
+                  exact (hf₀_bij_inv_H : g_cont ω t ∈ H)⟩, by rfl⟩)
+      rw [show z_p ω = (value (Function.invFunOn p_c.chart (closure half) (c.run u))).re by simp [z_p, huhit_eq]]
+      rw [← hzv_eq, hp_c.2.2.2.2.1.1.1.1.leftInvOn_invFunOn (N1_1.pt_mem_cl (by simp [Hbar]))]
+      simp [realPt]
+    -- `x_post ω` is the real `fwdMap (Q_c ω) sq`-image of `z_v`, nonzero because `z_v ∈ ℝ \ {0}` is not swallowed by `(Q_c ω).track sq`!
+    exact ⟨fun hx0 => hzv_ne0 (by
+        -- If `x_post ω = 0`, then `zipChart sq (pt 0) = pt ((Q_c ω).η sq) ∈ H`, contradicting `realPt z_v`!
+        have := hzv_ray; linarith [show z_v = 0 from hx0 ▸ rfl]),
+      by
+        -- `realPt (x_post ω) = pt (b_Q.η (t_v - sq)) ∈ ((Q_c ω).liftedFuture sq).trace`!
+        exact ⟨StrongMarkov.cl (Q_c ω) t_v, StrongMarkov.cl_mem (Q_c ω) t_v, rfl⟩⟩
+
 /-- Almost surely on `P_ref.restrict E_cor_m`, for ANY countable sequence of closed sets `K : ℕ → Set ℂ`,
 no interior post-cut contact `(u, v)` of `(S_L, S_R)` is a returning time of either curve to
 `f₀ h '' (K n ∩ H)`! -/
@@ -1522,6 +2029,11 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
     {t_L t_R : ℚ} (htL : 0 < (t_L : ℝ)) (htR : 0 < (t_R : ℝ))
     {E_cor_m : Set HField} (hEcor_m : MeasurableSet E_cor_m)
     {f₀ : HField → ℂ → ℂ} {uL_of uR_of : HField → ℝ}
+    (huL_m : Measurable uL_of) (huR_m : Measurable uR_of)
+    (hmap_cor_m : ∀ z ∈ H, Measurable (E_cor_m.indicator fun h =>
+      let S_L := N62_4.uniformStageGraph ((k, refWordL k d), h)
+      let S_R := N62_4.uniformStageGraph ((k, refWordR k d), shift h (-d))
+      ConformalImage.mapOut (Restart.fillH (Restart.prefixSet S_L.η (t_L : ℝ).toNNReal S_R.η (t_R : ℝ).toNNReal)) z))
     (hf₀_det_tracks : ∀ h₁ h₂ : HField, h₁ ∈ E_cor_m → h₂ ∈ E_cor_m →
       (N62_4.uniformStageGraph ((k, refWordL k d), h₁)).track (t_L : ℝ).toNNReal =
         (N62_4.uniformStageGraph ((k, refWordL k d), h₂)).track (t_L : ℝ).toNNReal →

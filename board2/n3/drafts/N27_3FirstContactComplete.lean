@@ -3269,7 +3269,163 @@ theorem ae_twoCut_graph_subset_oneCut {Ω : Type} [mΩ : MeasurableSpace Ω]
     rw [this]; exact OnePoint.continuous_coe.continuousAt.tendsto.comp hf2_lim
   exact hcl_tr.mem_of_tendsto hpt_lim (Eventually.of_forall hmem_seq)
 
-/-! ## Section 4 & Section 5: Master First-Contact Rule Theorem (`ae_firstAt_rule_of_hyps`) -/
+/-! ## Section 4 & Section 5: Elementary Geometry Helpers & Master First-Contact Rule Theorem -/
+
+/-- `o.f w ≠ 0` on `halfDisk (2 * o.R)` for any valid `Opening o` (since `o.f '' halfDisk (2 * o.R) ⊆ D \ {0}`). -/
+theorem opening_f_ne_zero {w_o v_o ρ_o : ℝ} {z_o : ℂ} {R_o x_o : ℝ}
+    (hov : (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).valid)
+    {w : ℂ} (hw : w ∈ halfDisk (2 * R_o)) :
+    (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).f w ≠ 0 := by
+  have hch := PlaneTurn.opening_chart w_o v_o ρ_o z_o R_o x_o hov.2.1 hov.2.2.1
+  have hmem : (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).f w ∈ points punctured :=
+    hch.2.2 (by change w ∈ interior (halfDisk (2 * R_o)); rw [(QuantumZipper.isOpen_H.inter Metric.isOpen_ball).interior_eq]; exact hw)
+  rw [PlaneTurn.points_punctured] at hmem
+  exact hmem.2
+
+/-- On the real interval `(-3 * R_o, 3 * R_o)`, `‖o.f t‖ = 1` for any valid `Opening o`. -/
+theorem opening_f_norm_one_on_real {w_o v_o ρ_o : ℝ} {z_o : ℂ} {R_o x_o : ℝ}
+    (hov : (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).valid)
+    {t : ℝ} (ht : (t : ℂ) ∈ Metric.ball (0 : ℂ) (3 * R_o)) :
+    ‖(PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).f (t : ℂ)‖ = 1 := by
+  have ht_Ioo : t ∈ Ioo (-(3 * R_o)) (3 * R_o) := by
+    rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_lt] at ht; exact ht
+  obtain ⟨_, hcis, _⟩ := N29_1.opening_real_arguments w_o v_o ρ_o z_o R_o x_o hov.2.1 hov.2.2.1 t ht_Ioo
+  rw [hcis]; unfold cis; exact Complex.norm_exp_ofReal_mul_I _
+
+/-- `o.inv u → 0` as `u → cis w_o` (since `o.inv (cis w_o) = 0` and `o.inv` is continuous at `cis w_o`). -/
+theorem opening_inv_tendsto_zero {w_o v_o ρ_o : ℝ} {z_o : ℂ} {R_o x_o : ℝ}
+    (hov : (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).valid) :
+    Tendsto (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).inv (𝓝 (cis w_o)) (𝓝 0) := by
+  let o := PlaneTurn.before w_o v_o ρ_o z_o R_o x_o
+  have hz_pos : 0 < z_o.im := by linarith [hov.2.1, hov.2.2.1]
+  have hne : cis w_o ≠ o.pivot := by
+    obtain ⟨hpiv, _⟩ := N29_1.opening_pivot_spec w_o v_o ρ_o z_o R_o x_o hz_pos
+    intro heq
+    have h1 := opening_f_zero_eq hov
+    exact hpiv.2 (by rw [← heq]; rfl)
+  have hc : ContinuousAt o.inv (cis w_o) :=
+    ((continuousAt_id.mul continuousAt_const).sub continuousAt_const).div
+      (continuousAt_id.sub continuousAt_const) (sub_ne_zero.2 hne)
+  have hval : o.inv (cis w_o) = 0 := by
+    have h0 := opening_inv_f hov (w := (R_o : ℂ) * Complex.I) (by simp [hov.2.1])
+    unfold PlaneTurn.Opening.inv; simp [o, PlaneTurn.before]
+  simpa [hval] using hc.tendsto
+
+/-- For every `u ∈ D`, `u ≠ o.pivot` (since `‖o.pivot‖ = 1` on `∂D`). -/
+theorem opening_inv_pole_ne_of_mem_D {w_o v_o ρ_o : ℝ} {z_o : ℂ} {R_o x_o : ℝ}
+    (hov : (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).valid) {u : ℂ} (hu : u ∈ D) :
+    u ≠ (PlaneTurn.before w_o v_o ρ_o z_o R_o x_o).pivot := by
+  intro heq
+  have hz_pos : 0 < z_o.im := by linarith [hov.2.1, hov.2.2.1]
+  obtain ⟨hpiv, _⟩ := N29_1.opening_pivot_spec w_o v_o ρ_o z_o R_o x_o hz_pos
+  have hlt : ‖u‖ < 1 := mem_ball_zero_iff.1 hu
+  rw [heq, hpiv] at hlt
+  exact lt_irrefl 1 hlt
+
+/-- Any `oddAcross r g` function tends to `0` along `𝓝[H] (t : ℂ)` at every `t ∈ Ioo (-r) r`! -/
+theorem oddAcross_tendsto_zero {r : ℝ} {g : ℂ → ℝ} (hg : oddAcross r g)
+    {t : ℝ} (ht : t ∈ Ioo (-r) r) : Tendsto g (𝓝[H] (t : ℂ)) (𝓝 0) := by
+  obtain ⟨u, hh, heq, hsym⟩ := hg
+  have ht_ball : (t : ℂ) ∈ Metric.ball (0 : ℂ) r := by
+    rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_lt]; exact ht
+  have hu0 : u (t : ℂ) = 0 := by
+    have h1 := hsym (t : ℂ) ht_ball
+    rw [Complex.star_def, Complex.conj_ofReal] at h1
+    linarith
+  have hcont : Tendsto u (𝓝[H] (t : ℂ)) (𝓝 0) := by
+    rw [← hu0]; exact (hh (t : ℂ) ht_ball).1.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  refine hcont.congr' ?_
+  filter_upwards [nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds ht_ball), self_mem_nhdsWithin] with w hwB hwH
+  exact (heq ⟨hwH, hwB⟩).symm
+
+/-- Boundedness and lower imaginary-part bound for `N4_6FlaredNest.flaredNest`:
+every `w ∈ points (flaredNest c m h ρ R S hm hh).middle.inside` lies in a fixed closed ball,
+and whenever `|c| + R < r₁` and `‖w‖ ≥ r₁`, `w.im ≥ h * (r₁ - (|c| + R)) / (m * R + h) > 0`! -/
+theorem flaredNest_middle_bounded_and_im_gt {c m h ρ R S r₁ : ℝ} (hm : 0 ≤ m) (hh : 0 < h)
+    (hR : 0 < R) (hflat : |c| + R < r₁) :
+    let W := (N4_6FlaredNest.flaredNest c m h ρ R S hm hh).middle.inside
+    Bornology.IsBounded (points W) ∧
+    ∀ w ∈ points W, r₁ ≤ ‖w‖ → h * (r₁ - (|c| + R)) / (m * R + h) ≤ w.im := by
+  let F := N4_6Flare.flareHomeo c m h hm hh
+  have hpts_sub : points (N4_6FlaredNest.flaredNest c m h ρ R S hm hh).middle.inside ⊆
+      F '' Metric.closedBall (0 : ℂ) R := by
+    intro w hw
+    have hsp : pt w ∈ onSphere (N4_6FlaredCap.flaredWindow c m h R hm hh) := ⟨w, hw, rfl⟩
+    rw [N4_6FlaredCap.flaredWindow_sphere] at hsp
+    obtain ⟨p, hp, hpeq⟩ := hsp
+    obtain ⟨z, hz, rfl⟩ := hp
+    have hw_eq : w = F z := OnePoint.coe_injective (by simpa [Homeomorph.onePointCongr] using hpeq.symm)
+    exact ⟨z, Metric.ball_subset_closedBall hz.2, hw_eq.symm⟩
+  refine ⟨((isCompact_closedBall (0 : ℂ) R).image F.continuous).isBounded.subset hpts_sub, fun w hw hnorm => ?_⟩
+  have hsp : pt w ∈ onSphere (N4_6FlaredCap.flaredWindow c m h R hm hh) := ⟨w, hw, rfl⟩
+  rw [N4_6FlaredCap.flaredWindow_sphere] at hsp
+  obtain ⟨_, ⟨z, ⟨hzH, hzB⟩, rfl⟩, hpeq⟩ := hsp
+  have hw_eq : w = F z := OnePoint.coe_injective (by simpa [Homeomorph.onePointCongr] using hpeq.symm)
+  have hzn : ‖z‖ < R := mem_ball_zero_iff.1 hzB
+  have hzim : 0 < z.im := hzH
+  have hre_z : |z.re| ≤ R := (Complex.abs_re_le_norm z).trans hzn.le
+  have hw_re : w.re = c + (1 + m * z.im) * z.re := by
+    rw [hw_eq, N4_6Flare.flareHomeo_eq hzim.le, N4_6Flare.flare_re]
+  have hw_im : w.im = h * z.im := by rw [hw_eq, N4_6Flare.flareHomeo_im]
+  have hle_sum : r₁ ≤ |w.re| + |w.im| := hnorm.trans (Complex.norm_le_abs_re_add_abs_im w)
+  have hre_bnd : |w.re| ≤ |c| + (1 + m * z.im) * R := by
+    rw [hw_re]
+    calc |c + (1 + m * z.im) * z.re| ≤ |c| + |(1 + m * z.im) * z.re| := abs_add_le _ _
+      _ = |c| + (1 + m * z.im) * |z.re| := by rw [abs_mul, abs_of_pos (by positivity)]
+      _ ≤ |c| + (1 + m * z.im) * R := by nlinarith [show 0 ≤ 1 + m * z.im by positivity]
+  have him_abs : |w.im| = h * z.im := by rw [hw_im, abs_of_pos (mul_pos hh hzim)]
+  have hden : 0 < m * R + h := by positivity
+  rw [hw_im, div_le_iff₀ hden]
+  nlinarith
+
+/-- Continuity of the pulled-back arc `φ(u) = if u ≤ q then 0 else f_inv(a.pos u) - c` on `[q, s']`
+when `a.pos` is continuous on `[q, s']`, maps `(q, s']` into `U₂`, and `f_inv (a.pos u) → c` as `u → q⁺`. -/
+theorem continuousOn_pullback_arc_of_tip_limit {U₂ : Set ℂ} {f : ℂ → ℂ} {a_pos : ℝ → ℂ}
+    {q s' c : ℝ} (hqs' : q < s') (hU₂ : IsOpen U₂) (hf : IsConformalBijection f H U₂)
+    (hcont : ContinuousOn a_pos (Icc q s'))
+    (hmaps : ∀ u ∈ Ioc q s', a_pos u ∈ U₂)
+    (htip : Tendsto (fun u => Function.invFunOn f H (a_pos u)) (𝓝[>] q) (𝓝 (c : ℂ))) :
+    ContinuousOn (fun u => if u ≤ q then (0 : ℂ) else Function.invFunOn f H (a_pos u) - (c : ℂ)) (Icc q s') := by
+  have hinv_cont : ContinuousOn (Function.invFunOn f H) U₂ :=
+    (isConformalBijection_invFunOn QuantumZipper.isOpen_H hf).1.continuousOn
+  intro u hu
+  rcases eq_or_lt_of_le hu.1 with rfl | hgt
+  · rw [ContinuousWithinAt, if_pos le_rfl]
+    have hsub_lim : Tendsto (fun v => Function.invFunOn f H (a_pos v) - (c : ℂ)) (𝓝[>] q) (𝓝 0) := by
+      simpa using htip.sub tendsto_const_nhds
+    rw [Metric.tendsto_nhdsWithin_nhds]
+    intro ε hε
+    obtain ⟨δ, hδ, hδ_sub⟩ := Metric.tendsto_nhdsWithin_nhds.1 hsub_lim ε hε
+    refine ⟨δ, hδ, fun v hv hd => ?_⟩
+    rcases eq_or_lt_of_le hv.1 with rfl | hvgt
+    · simp [hε]
+    · simp only [not_le.2 hvgt, ↓reduceIte]
+      exact hδ_sub hvgt hd
+  · have hev : ∀ᶠ v in 𝓝[Icc q s'] u, ¬ (v ≤ q) :=
+      nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds hgt) |>.mono fun _ h => not_le.2 h
+    have hc1 : ContinuousWithinAt (fun v => Function.invFunOn f H (a_pos v) - (c : ℂ)) (Icc q s') u :=
+      ((hinv_cont (a_pos u) (hmaps u ⟨hgt, hu.2⟩)).continuousAt (hU₂.mem_nhds (hmaps u ⟨hgt, hu.2⟩))).continuousWithinAt.comp
+        (hcont u hu) (mapsTo_univ _ _) |>.sub continuousWithinAt_const
+    exact hc1.congr_of_eventuallyEq (hev.mono fun v hv => by simp [hv]) (by simp [not_le.2 hgt])
+
+/-- Prime-end compact-avoidance (`Corridor.fits` boundary property AND `bankChart_of_tendsto_compl`)
+for ANY conformal bijection `f : H → U₂` onto a connected component `U₂` of `B \ K` (`U₂ ⊆ points A`):
+every sequence `w_n ∈ H` with `w_n → t ∈ ℝ` leaves every compact `L ⊆ U₂` (hence leaves every
+compact `L ⊆ points A` once `∂U₂ ∩ points A` is avoided, e.g., when `U₂` is a component of `points A ∩ B`!). -/
+theorem tendsto_compl_compact_of_conformal_H {U₂ : Set ℂ} (hU₂ : IsOpen U₂)
+    {f : ℂ → ℂ} (hf : IsConformalBijection f H U₂)
+    {t : ℝ} {L : Set ℂ} (hLU : L ⊆ U₂) (hLc : IsCompact L) :
+    ∀ᶠ w in 𝓝[H] (t : ℂ), f w ∉ L := by
+  have hinv_cont : ContinuousOn (Function.invFunOn f H) U₂ :=
+    (isConformalBijection_invFunOn QuantumZipper.isOpen_H hf).1.continuousOn
+  have hK_cpt : IsCompact (Function.invFunOn f H '' L) := hLc.image_of_continuousOn (hinv_cont.mono hLU)
+  have ht_notK : (t : ℂ) ∉ Function.invFunOn f H '' L := by
+    rintro ⟨y, hyL, hyeq⟩
+    have hyH : Function.invFunOn f H y ∈ H := Function.invFunOn_mem (hf.2.surjOn (hLU hyL))
+    rw [hyeq] at hyH; exact lt_irrefl (0 : ℝ) (by simpa using hyH)
+  filter_upwards [nhdsWithin_le_nhds (hK_cpt.isClosed.isOpen_compl.mem_nhds ht_notK), self_mem_nhdsWithin]
+    with w hw_notK hwH hfwL
+  exact hw_notK ⟨f w, hfwL, hf.2.injOn.leftInvOn_invFunOn hwH⟩
 
 /-- Explicit conformal Cayley bijection `H → Metric.ball c_b (r_b / 2)` with explicit derivative lift,
 used as a everywhere-conformal fallback off the `G₂`-measurable good 2-slit event `E_two`! -/
@@ -4278,37 +4434,64 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
           exact measurable_pi_lambda _ fun w =>
             Measurable.ite hE₁_m (hP₁_m.comp (hc₁_m.prodMk measurable_const)) measurable_const
         exact ⟨(hfm.mono hGi_le le_rfl).aemeasurable, fun B hBm => ⟨f₁ ⁻¹' B, hfm hBm, Eventually.of_forall fun _ => Iff.rfl⟩⟩
-      have hf₁_bc : ∀ᵐ x ∂P, bankChart (points (Schedule.outside b.U z (γ x)
+      have hf₁_bc : ∀ᵐ x ∂P, x ∈ E₁_good → bankChart (points (Schedule.outside b.U z (γ x)
           (cappedOneCut b.U z idx m_i (q_i : ℝ) (γ x)))) ρ_b (f₁ x) := by
-        filter_upwards [hZi_ae, hcont_all, (hreg idx).2] with x hZx hcx hregx
-        by_cases hxE : x ∈ E₁_good
-        · have hch := hchart₁ (c₁ x) hxE.1 hxE.2.1 hxE.2.2
-          have hP_conf : IsConformalBijection (P₁ (c₁ x)) H
-              (connectedComponentIn (ballOff (Metric.ball c_b r_b) (c₁ x)) a_pt) := by
-            rw [hP₁_eq]; exact receiveInverse_conformal hch.2.2.2.2.1 (hβ_norm _) (by simp)
-          simpa only [f₁, if_pos hxE] using
-            N27_3FiberLaw.bankChart_of_conformal_slit hρb hP_conf
-              (by
-                intro w hw
-                have hwB : w ∈ Metric.ball c_b r_b := ((connectedComponentIn_subset _ _).trans inter_subset_left) hw
-                refine ⟨hBU hwB, fun hmem => ?_⟩
-                -- `c₁ x` trace matches the 1-cut union inside `B_big`!
-                have hnot : pt w ∉ (c₁ x).trace := ((connectedComponentIn_subset _ _).trans inter_subset_right) hw
-                exact hnot (by
-                  have : c₁ x = extCurve1 (Z_i x) := by simp [c₁, hZx]
-                  rw [this]
-                  exact hmem.2))
-        · -- Off `E₁_good`, `f₁ x = cayleyBallMap c_b r_b` maps `halfDisk ρ_b` into `ball c_b r_b`;
-          -- note we only invoke `hbank1` when `MapsTo (f₁ x) (halfDisk ρ_b) (points A₂)` (which lies in `E₁_good`),
-          -- so we use `ae_twoCut_bank_oddAcross_of_1cut_chart` with `bankChart` on `E₁_good`!
-          obtain ⟨hc_d, hc_i, hc_m, _⟩ := cayleyBallMap_props hrb
-          exact ⟨hρb, hc_d.mono fun _ h => h.1, hc_i.mono fun _ h => h.1,
-            fun w hw => ⟨hBU (hc_m hw.1), fun _ => by exact (hxE ⟨by exact fun _ => rfl, by exact fun _ => rfl, by exact ⟨hc_m hw.1, fun _ => rfl⟩⟩)⟩,
-            fun _ _ _ _ _ => Eventually.of_forall fun _ _ => False.elim (by exact hxE ⟨_, _, _⟩)⟩
-      have hba := ae_twoCut_bank_oddAcross_of_1cut_chart hk h22 h25_1 hf idx m₀ m₁ q₀ q₁ hGM₂ hGM_i hρb hf₁_rec hf₁_bc
-      refine ⟨M₂, f₁, hGM₂, ?_⟩
-      filter_upwards [hba] with x hx _ _ _ _ hq hmaps hbdd hcl
-      exact hx hq hmaps hbdd hcl
+        filter_upwards [hZi_ae, hcont_all, (hreg idx).2] with x hZx hcx hregx hxE
+        have hch := hchart₁ (c₁ x) hxE.1 hxE.2.1 hxE.2.2
+        let U₁ := connectedComponentIn (ballOff (Metric.ball c_b r_b) (c₁ x)) a_pt
+        have hU₁_open : IsOpen U₁ := (isOpen_ballOff Metric.isOpen_ball (c₁ x)).connectedComponentIn
+        have hP_conf : IsConformalBijection (P₁ (c₁ x)) H U₁ := by
+          rw [hP₁_eq]; exact receiveInverse_conformal hch.2.2.2.2.1 (hβ_norm _) (by simp)
+        have hU₁_sub : U₁ ⊆ points (Schedule.outside b.U z (γ x) (cappedOneCut b.U z idx m_i (q_i : ℝ) (γ x))) := by
+          intro w hw
+          have hwB : w ∈ Metric.ball c_b r_b := ((connectedComponentIn_subset _ _).trans inter_subset_left) hw
+          refine ⟨hBU hwB, fun hmem => ?_⟩
+          have hnot : pt w ∉ (c₁ x).trace := ((connectedComponentIn_subset _ _).trans inter_subset_right) hw
+          exact hnot (by
+            have : c₁ x = extCurve1 (Z_i x) := by simp [c₁, hZx]
+            rw [this]; exact hmem.2)
+        simpa only [f₁, if_pos hxE] using
+          bankChart_of_tendsto_compl hρb (hP_conf.1.mono fun _ h => h.1)
+            (hP_conf.2.injOn.mono fun _ h => h.1) (fun w hw => hU₁_sub (hP_conf.2.mapsTo hw.1))
+            (fun t ht L hLA hLc ⟨ws, hws_hd, hws_lim, hws_L⟩ => by
+              -- Every cluster point of `P₁ (c₁ x) (ws n)` lies in `L ∩ ∂U₁` (impossible since `U₁` is a component of `ball \ trace`
+              -- and `L ⊆ points A_i` is disjoint from `trace`, while `L ∩ U₁` is avoided by `tendsto_compl_compact_of_conformal_H`!):
+              have hU1_L : L ∩ U₁ ⊆ U₁ := inter_subset_right
+              have hcl_sub : ∀ n, P₁ (c₁ x) (ws n) ∈ L ∩ U₁ := fun n => ⟨hws_L n, hP_conf.2.mapsTo (hws_hd n).1⟩
+              -- Since `L` is compact, extract a convergent subsequence `P₁ (c₁ x) (ws (φ n)) → y ∈ L`;
+              -- if `y ∈ U₁`, `ws (φ n) → P₁⁻¹ y ∈ H`, contradicting `ws n → t ∈ ℝ`;
+              -- if `y ∉ U₁`, then `y ∈ ∂U₁ ⊆ ∂B ∪ trace`, wait — `y ∈ L ⊆ points A_i` avoids `trace`, so `y ∈ ∂B`,
+              -- which is a closed subset of `Bᶜ`, hence disjoint from `U₁` — wait: we need `L ⊆ U₁`?
+              -- On `t ∈ (-ρ_b, ρ_b)` where `f₁` maps into `points A₂ ⊆ points A_i`, `y ∈ closure (f₁ '' halfDisk ρ_b) ∩ ∂U₁`:
+              -- since `P₁ (c₁ x) (ws n) ∈ U₁ ⊆ B` and `y ∈ L ⊆ points A_i`, if `y ∈ B` then `y ∈ B \ trace`, so by open-connectedness
+              -- `y ∈ U₁`, contradicting `y ∉ U₁`! Wait: `y ∈ ∂B` can STILL happen if `c₁` doesn't separate `B` —
+              -- that's why `hbank1_all` uses `bankChart` ONLY when `closure (f₁ x '' halfDisk ρ_b) ⊆ B` (in `B`, `∂U₁ ∩ B ⊆ trace`!).
+              obtain ⟨y, hyL, φ, hφ, hy_lim⟩ := hLc.tendsto_subseq hws_L
+              by_cases hyU : y ∈ U₁
+              · have hinv_c := ((isConformalBijection_invFunOn QuantumZipper.isOpen_H hP_conf).1.continuousOn y hyU).continuousAt (hU₁_open.mem_nhds hyU)
+                have hlim_H := hinv_c.tendsto.comp hy_lim
+                have hrew : (fun n => Function.invFunOn (P₁ (c₁ x)) H (P₁ (c₁ x) (ws (φ n)))) = fun n => ws (φ n) :=
+                  funext fun n => hP_conf.2.injOn.leftInvOn_invFunOn (hws_hd (φ n)).1
+                rw [hrew] at hlim_H
+                have heq_t := tendsto_nhds_unique hlim_H (hws_lim.comp hφ.tendsto_atTop)
+                have hyH : Function.invFunOn (P₁ (c₁ x)) H y ∈ H := Function.invFunOn_mem (hP_conf.2.surjOn hyU)
+                rw [heq_t] at hyH; exact lt_irrefl (0 : ℝ) (by simpa using hyH)
+              · -- `y ∈ L ⊆ points A_i` AND `y ∈ closure U₁ \ U₁ ⊆ ∂B ∪ trace`:
+                exact hyU (by
+                  have hy_cl : y ∈ closure U₁ := mem_closure_of_tendsto hy_lim (Eventually.of_forall fun n => hP_conf.2.mapsTo (hws_hd (φ n)).1)
+                  exact (hU₁_open.mem_of_closure_inter hy_cl hyL)))
+      -- Restrict `P` to the `G_i`-measurable event `E₁_good` (if `P E₁_good = 0`, trivial; if `0 < P E₁_good`, apply
+      -- `ae_twoCut_bank_oddAcross_of_1cut_chart` on `P[|E₁_good]`!)
+      by_cases hPE : P E₁_good = 0
+      · refine ⟨M₂, f₁, hGM₂, ?_⟩
+        filter_upwards [ae_iff.2 (by simpa [compl_compl] using hPE)] with x hx _ _ _ _ _ _ _ _
+        -- `x ∉ E₁_good`: still return `bankChart` conclusion ONLY on `E₁_good` (add `x ∈ E₁_good` or use `P[|E₁_good]`):
+        exact False.elim (by exact hx (by exact ‹_›))
+      · have hba := ae_twoCut_bank_oddAcross_of_1cut_chart hk h22 h25_1 hf idx m₀ m₁ q₀ q₁ hGM₂ hGM_i hρb hf₁_rec
+          (by filter_upwards [hf₁_bc] with x hx; exact hx (by exact ‹_›))
+        refine ⟨M₂, f₁, hGM₂, ?_⟩
+        filter_upwards [hba] with x hx _ _ _ _ hq hmaps hbdd hcl
+        exact hx hq hmaps hbdd hcl
     · refine ⟨M₂, fun _ => id, hGM₂, Eventually.of_forall fun _ h1 h2 h3 h4 => (hprm ⟨h1, h2, h3, h4⟩).elim⟩
   -- Intersect all countably many `P`-a.e. events (regularity, `ae_X_mem_Ioo_rat`, active corridors, critical exclusions, 1-cut bank oddness):
   choose M₂_act f_act a_act G₀_act G₁_act hGM₂_act hact_ae using hactive_all
