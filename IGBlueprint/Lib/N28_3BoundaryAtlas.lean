@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N29_1OpeningBase
 import IGBlueprint.Lib.N29_1OpeningDiskChart
 import IGBlueprint.Lib.N29_1OpeningCalibratedMean
 import SupercriticalConformalCovariance.Reversal.Inverse
@@ -85,29 +86,6 @@ theorem opening_bank_ne_reference_pole (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
     change o.f (u : ℂ) = (boundaryAtlas 0).poleImage at he
     rw [he,boundaryAtlas_pole_zero,dist_comm] at hh
     linarith
-
-/-- The literal inverse rational map is the inverse on the disk. -/
-theorem opening_inv_f_inside (o : Opening) (hz : 0 < o.z.im) {u : ℂ} (hu : 0 < u.im) :
-    o.f u ≠ o.poleImage ∧ o.inv (o.f u) = u := by
-  have hz0 : o.z ≠ 0 := fun h => by rw [h,Complex.zero_im] at hz; exact (lt_irrefl _ hz)
-  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
-  have hden := PlaneTurn.sub_star_ne o.z hz hu
-  have hzz : o.z ≠ star o.z := by
-    intro h
-    have hh := congrArg Complex.im h
-    simp at hh
-    linarith
-  have himage : o.f u*(u-star o.z) = o.poleImage*(u-o.z) := by
-    unfold Opening.f
-    exact div_mul_cancel₀ _ hden
-  have hne : o.f u ≠ o.poleImage := by
-    intro h
-    rw [h] at himage
-    have hh := mul_left_cancel₀ hP himage
-    exact hzz (by linear_combination hh)
-  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
-  change o.f u*star o.z-o.poleImage*o.z = u*(o.f u-o.poleImage)
-  linear_combination -himage
 
 /-- Any two opening coordinates on the disk differ by a positive
 determinant real Möbius map of the half-plane. -/
