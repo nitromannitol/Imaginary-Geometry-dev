@@ -1,0 +1,18 @@
+diff --git a/IGBlueprint/S27Order.lean b/IGBlueprint/S27Order.lean
+--- a/IGBlueprint/S27Order.lean
++++ b/IGBlueprint/S27Order.lean
+@@ -1,4 +1,5 @@
+ import IGBlueprint.GateLines
++import IGBlueprint.Lib.N27_4Root
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -78,6 +79,6 @@
+ theorem n27_4 (k : ℝ) (e : Side) (g : GatePair) (hk : flowing k) (hg : g.ordered k e) :
+     g.sideGraph k e ∧
+     ∀ K : ℕ → Set ℂ, (∀ i, IsClosed (K i)) →
+       ∀ᵐ h ∂g.steps.law, (g.first k h).gateOrder (g.second k h) k e (g.height k) K := by
+-  sorry
++  exact IGBlueprint.Lib.N27_4.n27_4_actual k e g hk hg
+ 
+ end IGBlueprint

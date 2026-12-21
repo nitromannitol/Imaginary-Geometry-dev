@@ -123,3 +123,13 @@ DownMatch (C3-C6, open):
     - (b) right cumulatives ≥ avoid k;
     - (c) left weight + c ∈ (-2, B].
   - IG: "final totals -2-w, t" (2.6 forced threshold; 7.3 shieldorder). With c = -2·top = 2w: (a) is -2-w ≤ -k/2, true for k ≤ 4; (c) is -2+w > -2.
+- 10:26Z:
+  - **N8_2Chain (new):**
+    - cursor_succ_of_ready: a live ready step = N8_2Lift.stepWith with the sampled stage;
+    - stage_given: under 7.3 fresh clause 1, on {live at n, word ready} the sampled stage has conditional law stageLaw k word given (prior, history n, word). Proof: N42_1Sampler.sampler_given + N15_6.coupled_fst + N14_1.given_fst + N37_3Kl.given_restrictK.
+    - So the upward record chain is driven by the universal stage kernel, and C1's iteration needs no further 7.3 input.
+  - **N8_2Split additions:**
+    - near_of_given_tv;
+    - RecordNearTV / nearTop_of_recordsTV: NearTop from DownGivenK + RecordNearTV for an everywhere measurable probability kernel K.
+    - The coupling need only couple a law within ε/4 in total variation of the changed record law. That law is the original records + the far lift + the extra-arc kernel, and the TV bound is exactly the Girsanov output (FarStage), so no maximal coupling or gluing is needed.
+    - Open for K = readKernel k Φ: Measurable (readKernel k Φ) and probability of each Word.field k (gffLaw; N25_2.isProbabilityMeasure_gffLaw needs local integrability of the mean).

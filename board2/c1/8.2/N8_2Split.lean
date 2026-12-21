@@ -123,4 +123,111 @@ theorem downMatch_of_levels (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k)
   refine ⟨1 / ((m : ℝ) + 1), by positivity, A m, hAm m, hm.le, ?_⟩
   exact hAnear m
 
+/-! ### Matching with an approximate changed record law
+
+The changed pass first follows the far lift of the original records and then, after the last
+connector, adds the extra arc from the far mark. The natural output of the step comparison
+(bounded Girsanov changes of drift, as in 6.1) is a total-variation bound between the changed
+record law and a law `J.map Prod.fst` built from the original records. An exact coupling of the
+changed law is then not needed. -/
+
+/-- **Resume with an approximate record law.** As `N8_2Prox.near_of_given`, for one everywhere
+measurable kernel `K`. The coupling `J` couples a law that is only within `δ` in total variation of
+the changed record law (tested by measurable `[0,1]`-valued functions). -/
+theorem near_of_given_tv {Ω Ω' H X : Type} [MeasurableSpace Ω] [MeasurableSpace Ω']
+    [MeasurableSpace H] [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    {P : Measure Ω} {P' : Measure Ω'} {F : Ω → H} {F' : Ω' → H} {D : Ω → X} {D' : Ω' → X}
+    {K : H → Measure X} (hg : Given P F D K) (hg' : Given P' F' D' K) (hKm : Measurable K)
+    {J : Measure (H × H)} [IsProbabilityMeasure J]
+    (hKp : ∀ᵐ l ∂J.map Prod.fst, IsProbabilityMeasure (K l)) {δ : ℝ≥0∞}
+    (htv : ∀ f : H → ℝ≥0∞, Measurable f → (∀ x, f x ≤ 1) →
+      ∫⁻ x, f x ∂(P'.map F') ≤ ∫⁻ x, f x ∂(J.map Prod.fst) + δ)
+    (hJ2 : J.map Prod.snd = P.map F) {G : Set (H × H)} (hG : MeasurableSet G) {ρ : ℝ}
+    {η : ℝ≥0∞} (hnear : ∀ l ∈ G, N8_2Prox.Near ρ η (K l.1) (K l.2)) :
+    N8_2Prox.Near ρ (δ + (η + J Gᶜ)) (P'.map D') (P.map D) := by
+  -- the coupling step, as in `near_of_given`
+  have hprob : ∀ᵐ l ∂J, IsProbabilityMeasure (K l.1) :=
+    ae_of_ae_map measurable_fst.aemeasurable hKp
+  have hind : Measurable (Gᶜ.indicator fun _ : H × H => (1 : ℝ≥0∞)) :=
+    measurable_const.indicator hG.compl
+  have hmix := N8_2Prox.near_bind J (hKm.comp measurable_fst).aemeasurable
+    (hKm.comp measurable_snd).aemeasurable
+    (η := fun l => Gᶜ.indicator (fun _ => (1 : ℝ≥0∞)) l + η)
+    (hind.add measurable_const).aemeasurable (ρ := ρ) (by
+      filter_upwards [hprob] with l hl
+      by_cases hlG : l ∈ G
+      · exact N8_2Prox.near_mono le_rfl le_add_self (hnear l hlG)
+      · intro B _
+        have e1 : Gᶜ.indicator (fun _ : H × H => (1 : ℝ≥0∞)) l = 1 :=
+          Set.indicator_of_mem (show l ∈ Gᶜ from hlG) _
+        show K l.1 B ≤ K l.2 (Metric.thickening ρ B) +
+          (Gᶜ.indicator (fun _ => (1 : ℝ≥0∞)) l + η)
+        rw [e1]
+        calc K l.1 B ≤ 1 := prob_le_one
+          _ ≤ 1 + η := le_self_add
+          _ ≤ K l.2 (Metric.thickening ρ B) + (1 + η) := le_add_self)
+  have hmass : ∫⁻ l, (Gᶜ.indicator (fun _ => (1 : ℝ≥0∞)) l + η) ∂J = η + J Gᶜ := by
+    rw [lintegral_add_left hind, lintegral_indicator_const hG.compl, lintegral_const,
+      measure_univ, one_mul, mul_one, add_comm]
+  rw [hmass, ← N8_2Prox.bind_map_eq measurable_fst hKm.aemeasurable,
+    ← N8_2Prox.bind_map_eq measurable_snd hKm.aemeasurable, hJ2,
+    ← N8_2Prox.map_eq_bind_of_given hg] at hmix
+  -- the total-variation step
+  intro B hB
+  have hKB : Measurable fun l => K l B := (Measure.measurable_coe hB).comp hKm
+  have hf : Measurable fun l => min (K l B) 1 := hKB.min measurable_const
+  have htvB : (P'.map D') B ≤ ((J.map Prod.fst).bind K) B + δ := by
+    rw [N8_2Prox.map_eq_bind_of_given hg', Measure.bind_apply hB hKm.aemeasurable,
+      Measure.bind_apply hB hKm.aemeasurable]
+    have e : ∫⁻ l, K l B ∂(P'.map F') = ∫⁻ l, min (K l B) 1 ∂(P'.map F') := by
+      refine lintegral_congr_ae ?_
+      filter_upwards [hg'.2.2.2.1] with l hl
+      exact (min_eq_left prob_le_one).symm
+    rw [e]
+    calc ∫⁻ l, min (K l B) 1 ∂(P'.map F')
+        ≤ ∫⁻ l, min (K l B) 1 ∂(J.map Prod.fst) + δ := htv _ hf fun _ => min_le_right _ _
+      _ ≤ ∫⁻ l, K l B ∂(J.map Prod.fst) + δ :=
+          add_le_add_right (lintegral_mono fun l => min_le_left _ _) _
+  calc (P'.map D') B ≤ ((J.map Prod.fst).bind K) B + δ := htvB
+    _ ≤ ((P.map D) (Metric.thickening ρ B) + (η + J Gᶜ)) + δ := add_le_add_right (hmix B hB) _
+    _ = (P.map D) (Metric.thickening ρ B) + (δ + (η + J Gᶜ)) := by ring
+
+/-- **Matched end data with an approximate changed law (open analytic input, C1-C6).** -/
+def RecordNearTV (k : ℝ) (K : UpData → Measure Curve) : Prop :=
+  ∀ (w : Wall) (c : ℕ → ℝ), w.valid → w.top < 0 → (∀ n, 0 < c n ∧ ∀ i, w.pos i < c n) →
+    Tendsto c atTop atTop → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      ∃ (J : Measure (UpData × UpData)) (G : Set (UpData × UpData)),
+        IsProbabilityMeasure J ∧ MeasurableSet G ∧
+        (∀ f : UpData → ℝ≥0∞, Measurable f → (∀ x, f x ≤ 1) →
+          ∫⁻ x, f x ∂(upLaw k (w.changeTop (c n))) ≤
+            ∫⁻ x, f x ∂(J.map Prod.fst) + ENNReal.ofReal (ε / 4)) ∧
+        J.map Prod.snd = upLaw k w ∧
+        J Gᶜ ≤ ENNReal.ofReal (ε / 4) ∧
+        ∀ l ∈ G, N8_2Prox.Near ε (ENNReal.ofReal (ε / 2)) (K l.1) (K l.2)
+
+/-- **NearTop from the downward conditional laws and approximately matched end data.** -/
+theorem nearTop_of_recordsTV {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
+    {K : UpData → Measure Curve} (hKm : Measurable K) (hKp : ∀ l, IsProbabilityMeasure (K l))
+    (hdown : ∀ u : Wall, u.valid → DownGivenK k u K) (hrec : RecordNearTV k K) :
+    N8_2Root.NearTop k := by
+  intro w c hw ht hc hcl ε hε
+  filter_upwards [hrec w c hw ht hc hcl ε hε] with n hn
+  obtain ⟨J, G, hJ, hG, htv, hJ2, hGc, hnear⟩ := hn
+  haveI := hJ
+  have hw' : (w.changeTop (c n)).valid := N8_2Wall.changeTop_valid hw (hc n).1 (hc n).2
+  rw [map_snd_directWalkLaw hmeas hw', map_snd_directWalkLaw hmeas hw]
+  have h := near_of_given_tv (hdown w hw) (hdown _ hw') hKm
+    (Eventually.of_forall fun l => hKp l) htv hJ2 hG hnear
+  refine N8_2Prox.near_mono le_rfl ?_ h
+  have hε4 : 0 ≤ ε / 4 := by linarith
+  have hε2 : 0 ≤ ε / 2 := by linarith
+  calc ENNReal.ofReal (ε / 4) + (ENNReal.ofReal (ε / 2) + J Gᶜ)
+      ≤ ENNReal.ofReal (ε / 4) + (ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 4)) :=
+        add_le_add_left (add_le_add_left hGc _) _
+    _ = ENNReal.ofReal ε := by
+        rw [← ENNReal.ofReal_add hε2 hε4,
+          ← ENNReal.ofReal_add hε4 (by linarith : (0 : ℝ) ≤ ε / 2 + ε / 4)]
+        congr 1
+        ring
+
 end IGBlueprint.Lib.N8_2Split

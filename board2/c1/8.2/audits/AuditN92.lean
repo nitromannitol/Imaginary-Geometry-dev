@@ -21,3 +21,5 @@ example (k : ℝ) (h : Lib.N8_2Cap.N92 k) :
 #print axioms Lib.N8_2FarCum.protected_far_last
 #print axioms Lib.N8_2Chain.cursor_succ_of_ready
 #print axioms Lib.N8_2Chain.stage_given
+#print axioms Lib.N8_2Split.near_of_given_tv
+#print axioms Lib.N8_2Split.nearTop_of_recordsTV

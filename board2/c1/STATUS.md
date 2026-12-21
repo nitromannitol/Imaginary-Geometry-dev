@@ -1094,3 +1094,22 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
 - **AuditRoot82:** added n8_2_body_check_reading (premises: PassesMeasurable, ∃Φ a.e. reading + RecordNearK). AuditN92 prints the axioms of the new theorems.
 - **Ancestor trace table:** appended to 8.2/NEARTOP-DECOMPOSITION.md.
 - **Staged in stage-next.sh** (after the critical ticket): N8_2Split, N8_2Cap, N8_2FarCum, N8_2Lift, AuditN92.
+
+## 2026-12-21T10:26:25Z — 30-minute record
+- **HEAD** 8e7c2a41 = team/c1. Main 534eea09 (fetched 10:0xZ; next fetch ~11:05Z).
+- **Critical ticket b-1221-0551** (task b47wxe11n): still 6th of 13, waiting for a build slot since 05:52Z. Sources immutable. Disk 109G free.
+- **8.2 board (uncompiled drafts; no sorry/admit; staged for b-next-82):**
+  - N8_2Lift: robustness fixes (explicit Fin bounds, he0 before destructuring).
+  - N8_2FarCum:
+    - cum_left_const, cum_farLeft_beyond;
+    - **protected_far_last**: at the last connector the far word is Protected from three scalar conditions: left weight ≤ -2-avoid k, right cumulatives ≥ avoid k, left weight + c ∈ (-2,B]. This is IG's "final totals -2-w, t".
+  - **N8_2Chain (new, name checked free):**
+    - cursor_succ_of_ready;
+    - **stage_given**: the conditional stage law along a pass, from 7.3 fresh clause 1 and the sampler.
+  - **N8_2Split:**
+    - near_of_given_tv;
+    - RecordNearTV;
+    - nearTop_of_recordsTV: total-variation form of the up matching, the natural Girsanov output with no exact coupling.
+  - AuditN92 prints the axioms of all new theorems.
+  - stage-next.sh now includes N8_2Chain.
+- **Trace table:** 8.2/NEARTOP-DECOMPOSITION.md (premise ↔ IG ↔ named ancestors 2.1/2.6/6.1/7.3/8.1/9.2).

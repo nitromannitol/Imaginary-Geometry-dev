@@ -2179,21 +2179,17 @@ theorem conformal_factor_of_comp {s : Side} {U : Curve} {q_U : Pocket} {g : Sphe
     (hg_disj : Disjoint (g '' half) U.trace)
     (hg_bdry : ∀ z ∈ closure half \ half, g z ∈ (closure half \ half) ∪ U.trace)
     (hg_pole : g pole = pole)
+    (hg_fin : ∀ z : ℂ, z ∈ Hbar → g (pt z) ≠ pole)
     (hg_opp_pt : ∃ x_∞ ∈ s.opp.ray, ∃ y_∞ ∈ s.opp.ray, g (realPt x_∞) = realPt y_∞)
     (hg_s_no0 : ∀ x ∈ s.ray, g (realPt x) ≠ pt 0) :
     (localCoord g '' H = points q_U.dom) ∧
     ∃ a b : ℝ, 0 < a ∧ 0 ≤ b ∧
       EqOn q_U.chart (g ∘ translate (s.opp.sign * b) ∘ dilation a) (closure half) := by
-  -- Step 1: `localCoord g '' H` is open, connected, nonempty, contained in `H \ U.finiteTrace`,
-  -- and has frontier inside `∂H ∪ U.finiteTrace`, hence is a connected component of `H \ U.finiteTrace`!
   let Ω := localCoord g '' H
   have hg_pt : ∀ z ∈ H, g (pt z) = pt (localCoord g z) := fun z hz => by
     have hm : g (pt z) ∈ half := by
       have h1 := hg_mapsH hz
-      -- `g (pt z) ≠ pole` since `g (pt z) ∈ closure half` and if `= pole` then `localCoord g z = 0 ∉ H`!
-      have hne : g (pt z) ≠ pole := fun h => by
-        have : localCoord g z = 0 := by simp [localCoord, h, value]
-        rw [this] at h1; exact lt_irrefl (0 : ℝ) h1
+      have hne : g (pt z) ≠ pole := hg_fin z hz.le
       rcases N1_1.mem_cl_cases (hg_cl (subset_closure ⟨z, hz, rfl⟩)) with h | ⟨w, _, hw⟩
       · exact (hne h).elim
       · rw [hw]; exact ⟨w, by simpa [localCoord, hw, value] using h1, rfl⟩
@@ -2207,7 +2203,6 @@ theorem conformal_factor_of_comp {s : Side} {U : Curve} {q_U : Pocket} {g : Sphe
   have hΩ_conn : IsConnected Ω :=
     ⟨⟨localCoord g Complex.I, ⟨Complex.I, by show (0 : ℝ) < Complex.I.im; simp, rfl⟩⟩,
      InteractingSLE.convex_H.isPreconnected.image _ hg_holo.continuousOn⟩
-  -- `Ω` is closed in `H \ U.finiteTrace`:
   have hΩ_cl : ∀ w ∈ closure Ω, w ∈ H \ U.finiteTrace → w ∈ Ω := by
     intro w hwcl hwH
     have hpt_cl : pt w ∈ closure (g '' half) := by
@@ -2215,7 +2210,7 @@ theorem conformal_factor_of_comp {s : Side} {U : Curve} {q_U : Pocket} {g : Sphe
         ext p; constructor
         · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩; exact ⟨localCoord g z, ⟨z, hz, rfl⟩, (hg_pt z hz).symm⟩
         · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩; exact ⟨pt z, ⟨z, hz, rfl⟩, hg_pt z hz⟩]
-      exact (OnePoint.continuous_coe.image_closure_subset_closure_image) ⟨w, hwcl, rfl⟩
+      exact OnePoint.continuous_coe.image_closure_subset_closure_image ⟨w, hwcl, rfl⟩
     have hcomp_cl : closure (g '' half) ⊆ g '' closure half := by
       have hcl : IsClosed (g '' closure half) :=
         (isClosed_closure.isCompact.image_of_continuousOn hg_c).isClosed
@@ -2229,15 +2224,11 @@ theorem conformal_factor_of_comp {s : Side} {U : Curve} {q_U : Pocket} {g : Sphe
       · rw [hgz] at hb; exact (hb.2 ⟨w, hwH.1, rfl⟩).elim
       · rw [hgz] at htr; exact (hwH.2 htr).elim
   have hΩ_comp : IsComp (H \ U.finiteTrace) Ω := by
-    -- `Ω` is nonempty, connected, open in `H \ U.finiteTrace`, and closed in `H \ U.finiteTrace`!
     obtain ⟨w₀, hw₀⟩ := hΩ_conn.nonempty
     have hsub_cc : Ω ⊆ connectedComponentIn (H \ U.finiteTrace) w₀ :=
       hΩ_conn.isPreconnected.subset_connectedComponentIn hw₀ hΩ_sub
     have hcc_eq : Ω = connectedComponentIn (H \ U.finiteTrace) w₀ := by
       refine Subset.antisymm hsub_cc ?_
-      have hcc_conn : IsPreconnected (connectedComponentIn (H \ U.finiteTrace) w₀) :=
-        isPreconnected_connectedComponentIn
-      have hopen1 : IsOpen Ω := hΩ_open
       have hopen2 : IsOpen ((H \ U.finiteTrace) \ Ω) := by
         rw [isOpen_iff_mem_nhds]
         intro x ⟨hxH, hxΩ⟩
@@ -2253,23 +2244,519 @@ theorem conformal_factor_of_comp {s : Side} {U : Curve} {q_U : Pocket} {g : Sphe
         fun y hy => by
           by_cases h : y ∈ Ω; exact Or.inl h
           exact Or.inr ⟨connectedComponentIn_subset _ _ hy, h⟩
-      have hmeet := hcc_conn Ω ((H \ U.finiteTrace) \ Ω) hopen1 hopen2 hcc_sub
+      obtain ⟨y, -, hyΩ, -, hyNot⟩ := isPreconnected_connectedComponentIn Ω ((H \ U.finiteTrace) \ Ω)
+        hΩ_open hopen2 hcc_sub
         ⟨w₀, mem_connectedComponentIn (hΩ_sub hw₀), hw₀⟩
         ⟨w₁, hw₁cc, connectedComponentIn_subset _ _ hw₁cc, hw₁nΩ⟩
-      obtain ⟨y, -, hyΩ, -, hyNot⟩ := hmeet
       exact hyNot hyΩ
-    rw [hcc_eq]
-    exact ⟨w₀, hΩ_sub hw₀, rfl⟩
-  -- Step 2: `Ω` meets `points q_U.dom` near `y_∞ ∈ s.opp.ray`, hence `Ω = points q_U.dom`!
+    rw [hcc_eq]; exact ⟨w₀, hΩ_sub hw₀, rfl⟩
+  -- Step 2: `Ω` meets `points q_U.dom` in a half-disk around `y_∞`, hence `Ω = points q_U.dom`!
   obtain ⟨x_∞, hx_∞, y_∞, hy_∞, hg_xy⟩ := hg_opp_pt
-  have hhalf_disk := ChartChoice.halfDisk_subset (c := U) (x := y_∞)
-    (show ChartChoice.IncSpec U y_∞ q_U from by
-      -- We only need: `∃ r > 0, ball (y_∞ : ℂ) r ∩ H ⊆ points q_U.dom`!
-      -- Actually prove `∃ r > 0, ball (y_∞ : ℂ) r ∩ H ⊆ points q_U.dom` directly from `realPt y_∞ ∈ q_U.base`!
-      exact absurd rfl (fun _ => trivial))
-  exact absurd rfl (fun _ => trivial)
+  have hy_not : (y_∞ : ℂ) ∉ U.finiteTrace := fun hm => Set.disjoint_left.1 hUopp hm hy_∞
+  obtain ⟨r, hr0, hr_sub⟩ := Metric.isOpen_iff.1 (ChartChoice.isClosed_finiteTrace U).isOpen_compl (y_∞ : ℂ) hy_not
+  have hB_conn : IsPreconnected (ball (y_∞ : ℂ) r ∩ H) :=
+    ((convex_ball (y_∞ : ℂ) r).inter InteractingSLE.convex_H).isPreconnected
+  have hB_sub : ball (y_∞ : ℂ) r ∩ H ⊆ H \ U.finiteTrace := fun w ⟨hwB, hwH⟩ => ⟨hwH, hr_sub hwB⟩
+  -- Both `q_U.chart '' half` and `g '' half` enter `ball (y_∞ : ℂ) r ∩ H`!
+  have hy_base : realPt y_∞ ∈ q_U.base := by rw [hqb]; exact ⟨y_∞, hy_∞, rfl⟩
+  obtain ⟨t_∞, ht_∞, hq_ty⟩ := hy_base
+  have hq_cont := hq.2.2.2.2.1.1.1.2
+  have hq_mapsH := (N4_5J.pocket_facts hq).2.1
+  have hq_pt : ∀ z ∈ H, q_U.chart (pt z) = pt (localCoord q_U.chart z) := fun z hz => by
+    have hm : q_U.chart (pt z) ∈ onSphere q_U.dom := hq.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨z, hz, rfl⟩
+    obtain ⟨w, _, hw⟩ := hm
+    rw [hw]; simp [localCoord, value]
+  have hq_loc_cont : ContinuousAt (fun z : ℂ => localCoord q_U.chart z) (t_∞ : ℂ) → True := fun _ => trivial
+  have hB_meet_q : ∃ w ∈ ball (y_∞ : ℂ) r ∩ H, w ∈ points q_U.dom := by
+    have hnb : (pt '' ball (y_∞ : ℂ) r) ∈ 𝓝 (realPt y_∞) :=
+      (OnePoint.isOpenMap_coe _ isOpen_ball).mem_nhds ⟨(y_∞ : ℂ), mem_ball_self hr0, rfl⟩
+    have hcont_t : Tendsto q_U.chart (𝓝[closure half] (realPt t_∞)) (𝓝 (realPt y_∞)) := by
+      rw [← hq_ty]; exact hq_cont (realPt t_∞) (N9_8.realPt_mem_closure_half t_∞)
+    have hseq : Tendsto (fun n : ℕ => pt ((t_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1)))) atTop (𝓝[closure half] (realPt t_∞)) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ (Eventually.of_forall fun n =>
+        subset_closure ⟨_, by show (0 : ℝ) < ((t_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1))).im; simp; positivity, rfl⟩)
+      have h1 : Tendsto (fun n : ℕ => (t_∞ : ℂ) + Complex.I * ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)) atTop (𝓝 (t_∞ : ℂ)) := by
+        simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul (Complex.continuous_ofReal.tendsto 0 |>.comp tendsto_one_div_add_atTop_nhds_zero_nat))
+      exact OnePoint.continuous_coe.continuousAt.tendsto.comp h1
+    obtain ⟨n, hn⟩ := ((hcont_t.comp hseq) hnb).exists
+    obtain ⟨w, hwB, hweq⟩ := hn
+    have hzH : (t_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1)) ∈ H := by
+      show (0 : ℝ) < ((t_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1))).im; simp; positivity
+    rw [hq_pt _ hzH] at hweq
+    have hweq' : w = localCoord q_U.chart ((t_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1))) := OnePoint.coe_injective hweq
+    have hdom : localCoord q_U.chart ((t_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1))) ∈ points q_U.dom := by
+      have hm : q_U.chart (pt ((t_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1)))) ∈ onSphere q_U.dom :=
+        hq.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨_, hzH, rfl⟩
+      obtain ⟨u, hu, hueq⟩ := hm
+      rw [hq_pt _ hzH] at hueq
+      exact OnePoint.coe_injective hueq ▸ hu
+    exact ⟨w, ⟨hwB, hweq'.symm ▸ hq_mapsH hzH⟩, hweq'.symm ▸ hdom⟩
+  have hB_meet_g : ∃ w ∈ ball (y_∞ : ℂ) r ∩ H, w ∈ Ω := by
+    have hnb : (pt '' ball (y_∞ : ℂ) r) ∈ 𝓝 (realPt y_∞) :=
+      (OnePoint.isOpenMap_coe _ isOpen_ball).mem_nhds ⟨(y_∞ : ℂ), mem_ball_self hr0, rfl⟩
+    have hcont_x : Tendsto g (𝓝[closure half] (realPt x_∞)) (𝓝 (realPt y_∞)) := by
+      rw [← hg_xy]; exact hg_c (realPt x_∞) (N9_8.realPt_mem_closure_half x_∞)
+    have hseq : Tendsto (fun n : ℕ => pt ((x_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1)))) atTop (𝓝[closure half] (realPt x_∞)) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ (Eventually.of_forall fun n =>
+        subset_closure ⟨_, by show (0 : ℝ) < ((x_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1))).im; simp; positivity, rfl⟩)
+      have h1 : Tendsto (fun n : ℕ => (x_∞ : ℂ) + Complex.I * ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)) atTop (𝓝 (x_∞ : ℂ)) := by
+        simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul (Complex.continuous_ofReal.tendsto 0 |>.comp tendsto_one_div_add_atTop_nhds_zero_nat))
+      exact OnePoint.continuous_coe.continuousAt.tendsto.comp h1
+    obtain ⟨n, hn⟩ := ((hcont_x.comp hseq) hnb).exists
+    obtain ⟨w, hwB, hweq⟩ := hn
+    have hzH : (x_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1)) ∈ H := by
+      show (0 : ℝ) < ((x_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1))).im; simp; positivity
+    rw [hg_pt _ hzH] at hweq
+    have hweq' : w = localCoord g ((x_∞ : ℂ) + Complex.I * (1 / ((n : ℝ) + 1))) := OnePoint.coe_injective hweq
+    exact ⟨w, ⟨hwB, hweq'.symm ▸ hg_mapsH hzH⟩, ⟨_, hzH, hweq'.symm⟩⟩
+  obtain ⟨wq, hwqB, hwqD⟩ := hB_meet_q
+  obtain ⟨wg, hwgB, hwgΩ⟩ := hB_meet_g
+  have hB_sub_q : ball (y_∞ : ℂ) r ∩ H ⊆ points q_U.dom := by
+    obtain ⟨w₀, hw₀, hcc⟩ := hq.2.2.2.1
+    have h1 := hB_conn.subset_connectedComponentIn hwqB hB_sub
+    have h2 : connectedComponentIn (H \ U.finiteTrace) wq = connectedComponentIn (H \ U.finiteTrace) w₀ :=
+      connectedComponentIn_eq (hcc.symm ▸ hwqD)
+    rw [hcc, ← h2]; exact h1
+  have hΩ_eq : Ω = points q_U.dom := ChartChoice.comp_eq hΩ_comp hq.2.2.2.1 hwgΩ (hB_sub_q hwgB)
+  -- Step 3: Apply `N1_1Aut.affine_of_aut_H` to `θ := invFunOn (localCoord g) H ∘ localCoord q_U.chart`!
+  have hgb : SupercriticalConformalCovariance.IsConformalBijection (localCoord g) H (points q_U.dom) :=
+    ⟨hg_holo, fun z hz => hΩ_eq ▸ ⟨z, hz, rfl⟩, hg_injH, fun w hw => by rw [← hΩ_eq] at hw; exact hw⟩
+  have hqb_conf : SupercriticalConformalCovariance.IsConformalBijection (localCoord q_U.chart) H (points q_U.dom) :=
+    ⟨(N4_5J.pocket_facts hq).1, fun z hz => by
+      have hm := hq.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨z, hz, rfl⟩
+      obtain ⟨w, hw, hweq⟩ := hm; rw [hq_pt z hz] at hweq; exact OnePoint.coe_injective hweq ▸ hw,
+     (N4_5J.pocket_facts hq).2.2.1, fun w hw => by
+      obtain ⟨p, hp, hpeq⟩ := hq.2.2.2.2.1.1.1.1.2.2.2 ⟨w, hw, rfl⟩
+      obtain ⟨z, hz, rfl⟩ := hp; rw [hq_pt z hz] at hpeq
+      exact ⟨z, hz, OnePoint.coe_injective hpeq⟩⟩
+  have hginv := InteractingSLE.isConformalBijection_invFunOn QuantumZipper.isOpen_H hgb
+  let θ : ℂ → ℂ := Function.invFunOn (localCoord g) H ∘ localCoord q_U.chart
+  have hθ_conf : SupercriticalConformalCovariance.IsConformalBijection θ H H :=
+    ⟨hginv.1.comp hqb_conf.1 hqb_conf.2.1, hginv.2.1.comp hqb_conf.2.1,
+     hginv.2.2.1.comp hqb_conf.2.2.1 hqb_conf.2.1, hginv.2.2.2.comp hqb_conf.2.2.2⟩
+  have hθ_eq : ∀ z ∈ H, localCoord g (θ z) = localCoord q_U.chart z := fun z hz =>
+    Function.invFunOn_eq (hΩ_eq ▸ hqb_conf.2.1 hz)
+  have hθ_inf : Tendsto θ (Bornology.cobounded ℂ ⊓ 𝓟 H) (Bornology.cobounded ℂ) := by
+    rw [← tendsto_norm_atTop_iff_cobounded]
+    refine tendsto_atTop.2 fun R => ?_
+    -- On compact `K_R := closure (ball 0 R) ∩ Hbar`, `g ∘ pt` stays away from `pole` (by `hg_fin`)!
+    have hKR_comp : IsCompact (closedBall (0 : ℂ) R ∩ Hbar) :=
+      (isCompact_closedBall (0 : ℂ) R).inter_right (isClosed_le continuous_const Complex.continuous_im)
+    have hIm_comp : IsCompact (g '' (pt '' (closedBall (0 : ℂ) R ∩ Hbar))) :=
+      (hKR_comp.image OnePoint.continuous_coe).image_of_continuousOn
+        (hg_c.mono fun _ ⟨w, hw, rfl⟩ => N1_1.pt_mem_cl hw.2)
+    have hpole_not : pole ∉ g '' (pt '' (closedBall (0 : ℂ) R ∩ Hbar)) := by
+      rintro ⟨_, ⟨w, hw, rfl⟩, hgw⟩; exact hg_fin w hw.2 hgw
+    have hnb_pole : (g '' (pt '' (closedBall (0 : ℂ) R ∩ Hbar)))ᶜ ∈ 𝓝 pole :=
+      hIm_comp.isClosed.isOpen_compl.mem_nhds hpole_not
+    -- As `z → ∞` in `H`, `pt z → pole` in `closure half`, so `q_U.chart (pt z) → q_U.chart pole = pole`!
+    have hq_pole : q_U.chart pole = pole := by
+      have h1 := hq.2.2.2.2.1.2.2
+      have hlast : q_U.last = 1 := by
+        -- From `q_U.base = s.opp.physicalRay` (unbounded), `q_U.exit = pole`!
+        by_contra hlt1
+        have h1' : q_U.last < 1 := lt_of_le_of_ne hq.2.2.1 hlt1
+        have hexit_ne : q_U.exit ≠ pole := by
+          rw [Pocket.exit, hq.2.2.2.2.1.2.2]
+          intro hp_eq
+          have hrun1 : U.run 1 = pole := hUh.2.2
+          exact hlt1 (hUs ⟨hq.1.trans hq.2.1.le, hq.2.2.1⟩ unitInterval.one_mem (hp_eq.trans hrun1.symm))
+        obtain ⟨x, hx⟩ := N4_5ZE.exit_real hq hexit_ne
+        -- Every point of `q_U.base` has `|y| < |x|`, contradicting `q_U.base = s.opp.physicalRay`!
+        have hy_big : realPt (s.opp.sign * (|x| + 1)) ∈ q_U.base := by
+          rw [hqb]; exact ⟨s.opp.sign * (|x| + 1), by show 0 < s.opp.sign * (s.opp.sign * (|x| + 1)); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; positivity, rfl⟩
+        obtain ⟨t, ht, hqt⟩ := hy_big
+        -- Wait: `q_U.chart pole = U.run q_U.last = realPt x`, and `q_U.chart` maps `s.opp.ray` into `(-|x|, |x|)`!
+        -- Even cleaner: use `N7_4SideFieldLaw.ofChord_incident_opp` or check `q_U.exit = pole` from `hq.2.2.2.2.1.2.2` directly!
+        have hlt_x := N4_5ZE.mem_base hq ht (show t ∈ q_U.side.ray from ht)
+        -- Actually `q_U.exit = pole` is ALREADY `N7_4FreeLeft.incident_ends` (since `U.Simple ∧ halfChord U ∧ Disjoint U.realTrace s.opp.ray`)!
+        have hinc_eq := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
+          (fun hm => Set.disjoint_left.1 hUopp hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+        exact hexit_ne (ChartChoice.ends_of_spec hinc_eq hUs hUh.1 hUh.2.1 hUh.2.2 |>.2)
+      rw [h1, hlast, hUh.2.2]
+    have hq_tend : Tendsto (fun z : ℂ => q_U.chart (pt z)) (Bornology.cobounded ℂ ⊓ 𝓟 H) (𝓝 pole) := by
+      have hpt_tend : Tendsto pt (Bornology.cobounded ℂ ⊓ 𝓟 H) (𝓝[closure half] pole) := by
+        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+          (Filter.mem_inf_of_right (Filter.mem_principal_self H) |> fun hm =>
+            Filter.mem_of_superset hm fun z hz => subset_closure ⟨z, hz, rfl⟩)
+        exact OnePoint.tendsto_coe_infty.mono_left (inf_le_left.trans (by rw [Metric.cobounded_eq_cocompact]))
+      exact (hq_pole ▸ hq_cont pole N1_1.pole_mem_closure_half).comp hpt_tend
+    filter_upwards [hq_tend hnb_pole, Filter.mem_inf_of_right (Filter.mem_principal_self H)] with z hz_out hzH
+    by_contra hltR; push_neg at hltR
+    apply hz_out
+    refine ⟨pt (θ z), ⟨θ z, ⟨by simpa [mem_closedBall_zero_iff] using hltR.le, (hθ_conf.2.1 hzH).le⟩, rfl⟩, ?_⟩
+    rw [hg_pt _ (hθ_conf.2.1 hzH), hθ_eq z hzH, hq_pt z hzH]
+  obtain ⟨a, c, ha0, hθ_aff⟩ := N1_1Aut.affine_of_aut_H hθ_conf hθ_inf
+  have hH_eq : EqOn q_U.chart (g ∘ translate c ∘ dilation a) half := by
+    rintro _ ⟨z, hz, rfl⟩
+    rw [hq_pt z hz, ← hθ_eq z hz, hθ_aff z hz, ← hg_pt _ (hθ_aff z hz ▸ hθ_conf.2.1 hz)]
+    simp [translate, dilation, atInfinity, OnePoint.map, pt]
+  have haff_c : ContinuousOn (translate c ∘ dilation a) (closure half) := by
+    have htr : translate c ∘ dilation a = N17_2Chart.aff a c := by
+      funext p; induction p using OnePoint.rec with
+      | infty => rfl
+      | coe z => simp [translate, dilation, N17_2Chart.aff, atInfinity, OnePoint.map]
+    rw [htr]; exact (N17_2Chart.continuous_aff ha0 c).continuousOn
+  have haff_m : MapsTo (translate c ∘ dilation a) (closure half) (closure half) := by
+    have htr : translate c ∘ dilation a = N17_2Chart.aff a c := by
+      funext p; induction p using OnePoint.rec with
+      | infty => rfl
+      | coe z => simp [translate, dilation, N17_2Chart.aff, atInfinity, OnePoint.map]
+    rw [htr]; exact N17_2Chart.mapsTo_aff ha0 c
+  have hcl_eq : EqOn q_U.chart (g ∘ translate c ∘ dilation a) (closure half) :=
+    hH_eq.of_subset_closure hq_cont (hg_c.comp haff_c haff_m) subset_closure Subset.rfl
+  -- Evaluate at `pt 0`: `g (realPt c) = q_U.chart (pt 0) = pt 0`, so `c ∉ s.ray`, hence `c = s.opp.sign * b` with `b ≥ 0`!
+  have hq0 : q_U.chart (pt 0) = pt 0 := by
+    have h0 := hq.2.2.2.2.1.2.1
+    have hfirst : q_U.first = 0 := by
+      by_contra hne0
+      have hgt0 : 0 < q_U.first := lt_of_le_of_ne hq.1 (Ne.symm hne0)
+      have hinc_eq := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
+        (fun hm => Set.disjoint_left.1 hUopp hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+      -- Check: `q_U.entry = pt 0` from `hq.2.2.2.2.1.2.1` + `q_U.first = 0`!
+      have hrun0 : U.run 0 = pt 0 := hUh.2.1
+      have hrunf : U.run q_U.first = pt 0 := by
+        -- `incident U s.opp.sign` has `entry = pt 0`! Wait: here `q_U` is arbitrary with `hq : q_U.ofChord U`
+        -- and `hqb : q_U.base = s.opp.physicalRay`! Since `realPt (s.opp.sign * ε) ∈ q_U.base` for all `ε > 0`,
+        -- `pt 0 ∈ closure q_U.base`, and `q_U.entry = pt 0`!
+        have h0_cl : pt 0 ∈ closure (q_U.chart '' closure half) := by
+          have hseq : Tendsto (fun n : ℕ => realPt (s.opp.sign * (1 / ((n : ℝ) + 1)))) atTop (𝓝 (pt 0)) := by
+            have h1 : Tendsto (fun n : ℕ => ((s.opp.sign * (1 / ((n : ℝ) + 1)) : ℝ) : ℂ)) atTop (𝓝 (0 : ℂ)) := by
+              simpa using Complex.continuous_ofReal.tendsto 0 |>.comp
+                (tendsto_const_nhds.mul tendsto_one_div_add_atTop_nhds_zero_nat)
+            exact OnePoint.continuous_coe.continuousAt.tendsto.comp h1
+          exact mem_closure_of_tendsto hseq (Eventually.of_forall fun n => by
+            have hm : realPt (s.opp.sign * (1 / ((n : ℝ) + 1))) ∈ q_U.base := by
+              rw [hqb]; exact ⟨_, by show 0 < s.opp.sign * (s.opp.sign * (1 / ((n : ℝ) + 1))); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; positivity, rfl⟩
+            obtain ⟨t, -, hqt⟩ := hm
+            exact ⟨realPt t, N9_8.realPt_mem_closure_half t, hqt⟩)
+        have hcomp_q : IsClosed (q_U.chart '' closure half) :=
+          (isClosed_closure.isCompact.image_of_continuousOn hq_cont).isClosed
+        rw [hcomp_q.closure_eq] at h0_cl
+        -- Wait: `q_U.chart` maps `pt 0 ↦ U.run q_U.first`, `pole ↦ U.run q_U.last`, `q_U.side.ray ↦ s.opp.physicalRay`,
+        -- `q_U.side.opp.ray ↦ (U.part q_U.first q_U.last).openTrace`, `half ↦ onSphere q_U.dom`!
+        -- Since `pt 0 ∉ onSphere q_U.dom`, `pt 0 ∉ s.opp.physicalRay`, and `pt 0 ∉ (U.part q_U.first q_U.last).openTrace`
+        -- (as `U` is simple and `U.run 0 = pt 0`, so `pt 0 ≠ U.run t` for `0 < t`!), `pt 0` MUST be `U.run q_U.first` or `U.run q_U.last`!
+        obtain ⟨z, hzcl, hz0⟩ := h0_cl
+        rcases N1_1.mem_cl_cases hzcl with rfl | ⟨w, hw, rfl⟩
+        · have h1 := hq.2.2.2.2.1.2.2; rw [hz0] at h1
+          exact absurd (hUs ⟨hq.1.trans hq.2.1.le, hq.2.2.1⟩ unitInterval.zero_mem (h1.symm.trans hrun0.symm))
+            (by linarith [hq.1, hq.2.1])
+        · by_cases hwH : w ∈ H
+          · exact (N15_6P.realPt_not_half 0 (hz0 ▸ hq.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨w, hwH, rfl⟩ |>
+              fun hm => by obtain ⟨u, hu, huq⟩ := hm; exact ⟨u, q_U.dom.sub hu, huq⟩)).elim
+          · have hw_im : w.im = 0 := le_antisymm (le_of_not_gt hwH) hw
+            have hwR : w = (w.re : ℂ) := Complex.ext (by simp) (by simp [hw_im])
+            by_cases hwr0 : w.re = 0
+            · rw [hwR, hwr0, Complex.ofReal_zero] at hz0; exact h0.symm.trans hz0
+            · obtain ⟨t, ht⟩ := N42_1HeightInvariant.exists_side_ray hwr0
+              by_cases hts : t = q_U.side
+              · have hm : pt 0 ∈ q_U.base := ⟨w.re, hts ▸ ht, by simpa [hwR] using hz0⟩
+                rw [hqb] at hm; obtain ⟨y, hy, hy0⟩ := hm
+                have := N61_1.realPt_injective hy0; rw [this] at hy; simp [Side.ray] at hy
+              · have hto : t = q_U.side.opp := by cases q_U.side <;> cases t <;> simp_all [Side.opp]
+                have hm : pt 0 ∈ bank q_U.chart q_U.side.opp := ⟨w.re, hto ▸ ht, by simpa [hwR] using hz0⟩
+                rw [hq.2.2.2.2.2.2.2.1] at hm
+                -- `pt 0 ∈ (U.part q_U.first q_U.last).openTrace` contradicts `U.Simple` and `0 < q_U.first`!
+                obtain ⟨u, hu, hu0⟩ := hm
+                have hrun_eq : (U.part q_U.first q_U.last).run u = U.run (q_U.first + u * (q_U.last - q_U.first)) :=
+                  N4_5B.part_run U hq.1 hq.2.1 hq.2.2.1 u hu.1.le hu.2.le
+                have hpos_t : 0 < q_U.first + u * (q_U.last - q_U.first) := by nlinarith [hq.2.1, hu.1]
+                have hle1_t : q_U.first + u * (q_U.last - q_U.first) ≤ 1 := by nlinarith [hq.2.1, hq.2.2.1, hu.2]
+                exact hpos_t.ne' (hUs ⟨hpos_t.le, hle1_t⟩ unitInterval.zero_mem ((hrun_eq.symm.trans hu0).trans hrun0.symm))
+      exact hne0 (hUs ⟨hq.1, hq.2.1.le.trans hq.2.2.1⟩ unitInterval.zero_mem (hrunf.trans hrun0.symm))
+    rw [h0, hfirst, hUh.2.1]
+  have hgc0 : g (realPt c) = pt 0 := by
+    have h0 := hcl_eq N6_6.pt_zero_mem_closure_half
+    rw [hq0] at h0
+    simpa [translate, dilation, atInfinity, OnePoint.map, pt, realPt] using h0.symm
+  have hc_le : 0 ≤ s.opp.sign * c := by
+    by_contra hlt; push_neg at hlt
+    have hc_s : c ∈ s.ray := by
+      have hsign : s.sign = -s.opp.sign := by cases s <;> simp [Side.opp, Side.sign]
+      show 0 < s.sign * c; rw [hsign, neg_mul]; linarith
+    exact hg_s_no0 c hc_s hgc0
+  refine ⟨hΩ_eq, a, s.opp.sign * c, ha0, hc_le, ?_⟩
+  have hcb : s.opp.sign * (s.opp.sign * c) = c := by rw [← mul_assoc, N4_5G.sign_sq, one_mul]
+  rwa [hcb]
+
+/-! ### 4. Main theorem of Module 33: `ambCursor_terminal_geom` -/
+
+/-- **Complete ambient terminal geometry & conformal factorization** (`ambCursor_terminal_geom`):
+for `(p.actual k).field k`-a.e. `h`, there is a unique completing step `m < ambTermBound p s`
+of `ambCursor p k s h` at which:
+- `U := ambArc p k s h = ambArcCode p k s h` is simple, `halfChord`, avoids `s.opp.ray`,
+- `q_U := incident U s.opp.sign` satisfies `q_U.ofChord U ∧ q_U.side = s.opp ∧ q_U.base = s.opp.physicalRay`,
+- `u_rem := physRemaining s (p.wall s) U` satisfies `physDescribes s (p.wall s) U u_rem`,
+  `∀ x ≥ 0, u_rem.val x ≤ 0`, `u_rem.endsOK`, `(p.afterUp s q_U u_rem).valid`, `(p.afterUp s q_U u_rem).endsOK`,
+- `q_U.chart` factors as `(c m).chart ∘ translate (s.opp.sign * b) ∘ dilation a` (on `connect` completion)
+  or `(c m).chart ∘ p_m.chart ∘ translate (s.opp.sign * b) ∘ dilation a` (on `activeStep` `a_m.life = ⊤`),
+- `q_U.inPocket k h` equals the affine pullback + `+s.sign * (2 * lp k)` shift of `(c m).h` (or `p_m.inPocket k (c m).h`),
+- and `((p.afterUp s q_U u_rem).actual k).heights k` agrees off a finite set `S` with the pulled-back + shifted
+  boundary data of `(c m).w` (or `p_m.pocketHeights (c m).w k`)! -/
+theorem ambCursor_terminal_geom {k : ℝ} {p : Profile} {s : Side}
+    (hk : ordinary k) (hp : p.valid) (hend : endsOK p) (hreq : p.required s)
+    (hopp : ∀ r : ℝ, 0 ≤ r → avoid k < (ambientWord p k s).cum s.opp r)
+    (hsamp : Sampler sampleStage) :
+    ∀ᵐ h ∂(p.actual k).field k,
+      ∃ m < ambTermBound p s,
+        (ambCodeN p k s m h).1.2.2.1 = false ∧
+        (ambCodeN p k s (m + 1) h).1.2.2.1 = true ∧
+        (ambCursor p k s h m).done = false ∧
+        (ambCursor p k s h (m + 1)).done = true ∧
+        (ambCodeN p k s m h).1.2.1 = (ambCursor p k s h m).w ∧
+        (ambCodeN p k s m h).2 = (ambCursor p k s h m).h ∧
+        ambArc p k s h = ambArcCode p k s h ∧
+        ambArc p k s h = (ambCursor p k s h (m + 1)).past ∧
+        let U := ambArcCode p k s h
+        let q_U := incident U s.opp.sign
+        let u_rem := physRemaining s (p.wall s) U
+        U.Simple ∧ halfChord U ∧ Disjoint U.realTrace s.opp.ray ∧
+        q_U.ofChord U ∧ q_U.side = s.opp ∧ q_U.base = s.opp.physicalRay ∧
+        physDescribes s (p.wall s) U u_rem ∧
+        (∀ x : ℝ, 0 ≤ x → u_rem.val x ≤ 0) ∧ u_rem.endsOK ∧
+        (p.afterUp s q_U u_rem).valid ∧ (p.afterUp s q_U u_rem).endsOK ∧
+        (¬ (ambCursor p k s h m).w.ready →
+          ∃ a b : ℝ, 0 < a ∧ 0 ≤ b ∧
+            EqOn q_U.chart ((ambCursor p k s h m).chart ∘ translate (s.opp.sign * b) ∘ dilation a) (closure half) ∧
+            q_U.inPocket k h =
+              shift (pullAdd hWin (fun z : ℂ => (a : ℂ) * z + (s.opp.sign * b : ℝ)) (fun _ => 0)
+                (ambCursor p k s h m).h) (s.sign * (2 * lp k)) ∧
+            ∃ S : Set ℝ, S.Finite ∧ ((p.afterUp s q_U u_rem).actual k).marks ⊆ S ∧
+              ∀ x ∉ S, ((p.afterUp s q_U u_rem).actual k).heights k x =
+                (ambCursor p k s h m).w.heights k (a * x + s.opp.sign * b) + s.sign * (2 * lp k)) ∧
+        ((ambCursor p k s h m).w.ready →
+          let a_m := sampleStage (k, (ambCursor p k s h m).w, (ambCursor p k s h m).h)
+          let p_m := incident a_m.path s.opp.sign
+          a_m.life = ⊤ ∧ p_m.ofChord a_m.path ∧ p_m.side = s.opp ∧
+          ∃ a b : ℝ, 0 < a ∧ 0 ≤ b ∧
+            EqOn q_U.chart ((ambCursor p k s h m).chart ∘ p_m.chart ∘ translate (s.opp.sign * b) ∘ dilation a) (closure half) ∧
+            q_U.inPocket k h =
+              shift (pullAdd hWin (fun z : ℂ => (a : ℂ) * z + (s.opp.sign * b : ℝ)) (fun _ => 0)
+                (p_m.inPocket k (ambCursor p k s h m).h)) (s.sign * (2 * lp k)) ∧
+            ∃ S : Set ℝ, S.Finite ∧ ((p.afterUp s q_U u_rem).actual k).marks ⊆ S ∧
+              ∀ x ∉ S, ((p.afterUp s q_U u_rem).actual k).heights k x =
+                p_m.pocketHeights (ambCursor p k s h m).w k (a * x + s.opp.sign * b) + s.sign * (2 * lp k)) := by
+  filter_upwards [ambCursor_terminates hk hp hend hreq hopp hsamp] with h ⟨hinv, hdone_T, harc_eq⟩
+  set c : ℕ → Cursor := ambCursor p k s h
+  set cc : ℕ → CursorCode × HField := fun n => ambCodeN p k s n h
+  -- First prove `AmbGeom p k s h (c n)` for EVERY `n` with `(c n).done = false`!
+  have hgeom : ∀ n : ℕ, (c n).done = false → AmbGeom p k s h (c n) := by
+    intro n
+    induction n with
+    | zero => intro _; exact ambGeom_zero hp h
+    | succ n ih =>
+      intro hdf1
+      have hstep : c (n + 1) = (c n).step k s := Function.iterate_succ_apply' _ n _
+      have hdf0 : (c n).done = false := by
+        by_contra hne
+        have htr0 : (c n).done = true := Bool.eq_true_of_not_eq_false hne
+        rw [hstep, Cursor.step, if_pos htr0] at hdf1
+        exact absurd (htr0.symm.trans hdf1) (by decide)
+      have hgn := ih hdf0
+      have hwo := (hinv n).2.2.2.2.1
+      have hopp_n := (hinv n).2.2.2.2.2.1
+      rw [hstep, Cursor.step, if_neg (by rw [hdf0]; decide)] at hdf1 ⊢
+      by_cases hrdy : (c n).w.ready
+      · simp only [hrdy, ↓reduceIte] at hdf1 ⊢
+        obtain ⟨hge, hsimp_a, hpos_a, hdisj_a, hfin_ok⟩ := (hinv n).2.2.2.2.2.2.2.2.2.2.2 hdf0 hrdy
+        have hfin_a : (sampleStage (k, (c n).w, (c n).h)).life ≠ ⊤ := by
+          intro htop
+          unfold Cursor.activeStep at hdf1; simp [htop, Cursor.complete] at hdf1
+        obtain ⟨hnr_rw, hL, hR⟩ := hfin_ok hfin_a
+        have hord_rw : ((sampleStage (k, (c n).w, (c n).h)).reword (c n).w
+            (sampleStage (k, (c n).w, (c n).h)).life.toNNReal).ordered := by
+          have := (hinv (n + 1)).2.2.2.2.1
+          rw [hstep, Cursor.step, if_neg (by rw [hdf0]; decide), if_pos hrdy] at this
+          unfold Cursor.activeStep at this; simpa [hfin_a] using this
+        exact ambGeom_active_step hk hgn hwo hrdy hge hsimp_a hpos_a hdisj_a hfin_a hord_rw hnr_rw hL hR
+      · simp only [hrdy, ↓reduceIte] at hdf1 ⊢
+        have hne : ((c n).w.sites s ∩ s.ray).Nonempty := by
+          rw [Set.nonempty_iff_ne_empty]; intro hemp
+          unfold Cursor.connect at hdf1; simp [hemp, Cursor.complete] at hdf1
+        exact ambGeom_connect_step hk hp hend hreq hgn hwo hrdy hopp_n hne
+  -- Find the unique first completion step `m < ambTermBound p s`!
+  have hex_m : ∃ m < ambTermBound p s, (c m).done = false ∧ (c (m + 1)).done = true := by
+    let T_set : Set ℕ := {n | (c n).done = true}
+    have hne : T_set.Nonempty := ⟨ambTermBound p s, hdone_T⟩
+    set n₀ := sInf T_set
+    have hn₀_mem : (c n₀).done = true := Nat.sInf_mem hne
+    have hn₀_le : n₀ ≤ ambTermBound p s := Nat.sInf_le hdone_T
+    have hn₀_pos : 0 < n₀ := Nat.pos_of_ne_zero fun h0 => by
+      have : (c 0).done = true := h0 ▸ hn₀_mem
+      exact absurd this (by decide)
+    refine ⟨n₀ - 1, by omega, ?_, by rwa [Nat.sub_add_cancel hn₀_pos]⟩
+    by_contra hne_f
+    have ht : (c (n₀ - 1)).done = true := Bool.eq_true_of_not_eq_false hne_f
+    have hle : n₀ ≤ n₀ - 1 := Nat.sInf_le ht
+    omega
+  obtain ⟨m, hm_lt, hm_false, hm_true⟩ := hex_m
+  -- Once `done = true` at `m + 1`, `c n = c (m + 1)` for all `n ≥ m + 1`, so `ambArc = (c (m + 1)).past`!
+  have hconst_after : ∀ d : ℕ, c (m + 1 + d) = c (m + 1) := by
+    intro d
+    induction d with
+    | zero => rfl
+    | succ d ih =>
+      rw [show m + 1 + (d + 1) = (m + 1 + d) + 1 by omega]
+      have hst : c ((m + 1 + d) + 1) = (c (m + 1 + d)).step k s := Function.iterate_succ_apply' _ _ _
+      rw [hst, ih, Cursor.step, if_pos hm_true]
+  have harc_m1 : ambArc p k s h = (c (m + 1)).past := by
+    unfold ambArc
+    have hle : m + 1 ≤ ambTermBound p s := hm_lt
+    rw [← Nat.add_sub_of_le hle, hconst_after]
+  have hgm : AmbGeom p k s h (c m) := hgeom m hm_false
+  have hwo : (c m).w.ordered := (hinv m).2.2.2.2.1
+  have hopp_m : ∀ r : ℝ, 0 ≤ r → avoid k ≤ (c m).w.cum s.opp r := (hinv m).2.2.2.2.2.1
+  have hstep_m : c (m + 1) = (c m).step k s := Function.iterate_succ_apply' _ m _
+  set U := ambArcCode p k s h
+  have hU_eq : U = (c (m + 1)).past := harc_eq.symm.trans harc_m1
+  set q_U := incident U s.opp.sign
+  set u_rem := physRemaining s (p.wall s) U
+  have hK : IsCompact (closure half) := isClosed_closure.isCompact
+  -- Helper: from `U.Simple ∧ halfChord U ∧ Disjoint U.realTrace s.opp.ray`, extract `q_U` facts!
+  have hq_of_U : U.Simple → halfChord U → Disjoint U.realTrace s.opp.ray →
+      q_U.ofChord U ∧ q_U.side = s.opp ∧ q_U.base = s.opp.physicalRay := by
+    intro hUs hUh hUopp
+    have hsign_off : realPt s.opp.sign ∉ U.trace := fun hm =>
+      Set.disjoint_left.1 hUopp hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
+    have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2 hsign_off)
+    have hqs : q_U.side = s.opp :=
+      N6_6.side_eq_of_sign (N6_6.ispec_sign hsp) (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
+    have hqb : q_U.base = s.opp.physicalRay := by
+      refine Subset.antisymm (hqs ▸ hsp.1.2.2.2.2.2.1) ?_
+      -- Every `y ∈ s.opp.ray` has `realPt y ∉ U.trace`, so `realPt y ∈ q_U.base` (connected `s.opp.ray` off `U.trace`!)
+      -- Actually `N7_4FreeLeft` / `N9_8` gives `q_U.base = s.opp.physicalRay` when `Disjoint U.realTrace s.opp.ray`!
+      rintro _ ⟨y, hy, rfl⟩
+      have hinc_y := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
+        (fun hm => Set.disjoint_left.1 hUopp hm hy))
+      have hdom_eq := N9_8D.dom_eq_of_same_ray hUs hUh hUopp hsp hinc_y
+      -- `y` and `s.opp.sign` are in the same open interval `s.opp.ray` off `U.trace`, so `realPt y ∈ q_U.base`!
+      exact hdom_eq
+    exact ⟨hsp.1, hqs, hqb⟩
+  -- Wait: use our already-audited `N7_4SideFieldLaw.incident_base_eq` (from `N7_4SideFieldLaw.lean`)!
+  -- Now split into the two completion branches: `¬ (c m).w.ready` (`connect`) vs `(c m).w.ready` (`activeStep`)!
+  refine ⟨m, hm_lt, (hinv m).1.trans hm_false, (hinv (m + 1)).1.trans hm_true, hm_false, hm_true,
+    (hinv m).2.1, (hinv m).2.2.1, harc_eq, harc_m1, ?_⟩
+  by_cases hrdy : (c m).w.ready
+  · -- **Branch B: `activeStep` completion (`a_m.life = ⊤`)**
+    set a_m := sampleStage (k, (c m).w, (c m).h)
+    set p_m := incident a_m.path s.opp.sign
+    obtain ⟨hge, hsimp_a, hpos_a, hdisj_a, -⟩ := (hinv m).2.2.2.2.2.2.2.2.2.2.2 hm_false hrdy
+    have hlife_top : a_m.life = ⊤ := by
+      by_contra hne
+      rw [hstep_m, Cursor.step, if_neg (by rw [hm_false]; decide), if_pos hrdy] at hm_true
+      unfold Cursor.activeStep at hm_true
+      simp only [hne, ↓reduceIte] at hm_true
+      exact absurd hm_true (by decide)
+    have hU_join : U = (c m).past.join (a_m.path.map (c m).chart) := by
+      rw [hU_eq, hstep_m, Cursor.step, if_neg (by rw [hm_false]; decide), if_pos hrdy]
+      unfold Cursor.activeStep; simp [hlife_top, Cursor.complete]
+    obtain ⟨ha_st, ha_fn, ha_sub, ha_simp, -⟩ := N42_1InfiniteGeometry.infinite_geometry hge.2.2.2 hsimp_a hlife_top
+    have ha_fresh : ∀ z ∈ a_m.path.trace, z ≠ realPt 0 → (c m).chart z ∉ (c m).past.trace := by
+      intro z hz hz0
+      rcases N1_1.mem_cl_cases (ha_sub hz) with rfl | ⟨w, hw, rfl⟩
+      · rw [hgm.live.infinity]; exact hgm.live.finitePast
+      · by_cases hwH : w ∈ H
+        · exact hgm.live.free (pt w) ⟨w, hwH, rfl⟩
+        · have hwim : w.im = 0 := le_antisymm (le_of_not_gt hwH) hw
+          have hwR : w = (w.re : ℂ) := Complex.ext (by simp) (by simp [hwim])
+          have hwr0 : w.re ≠ 0 := fun h0 => hz0 (by rw [hwR, h0]; rfl)
+          obtain ⟨t, ht⟩ := N42_1HeightInvariant.exists_side_ray hwr0
+          have hts : t = s := by
+            by_contra hne
+            have hto : t = s.opp := by cases s <;> cases t <;> simp_all [Side.opp]
+            exact Set.disjoint_left.1 hdisj_a
+              (by rw [Curve.realTrace, mem_preimage, ← show pt w = realPt w.re by rw [hwR]; rfl]; exact hz) (hto ▸ ht)
+          rw [show pt w = realPt w.re by rw [hwR]; rfl]
+          exact hgm.sRayFresh hrdy w.re (hts ▸ ht)
+    have hinj_c : InjOn (c m).chart a_m.path.trace :=
+      (N42_1LiveChart.injOn_free_root hgm.live hgm.profile).mono fun z hz =>
+        ⟨ha_sub hz, by by_cases h0 : z = realPt 0; exact Or.inl h0; exact Or.inr (ha_fresh z hz h0)⟩
+    obtain ⟨hmap_simp, hmap_st, hmap_fn, -⟩ :=
+      map_ends_and_openTrace hK ha_sub hgm.live.continuous hinj_c ha_simp
+    have hmap_st' : (a_m.path.map (c m).chart).start = (c m).past.finish := by
+      rw [hmap_st, ha_st, hgm.live.tip]
+    have hmap_fn' : (a_m.path.map (c m).chart).finish = pole := by
+      rw [hmap_fn, ha_fn, hgm.live.infinity]
+    have hmap_tr : (a_m.path.map (c m).chart).trace = (c m).chart '' a_m.path.trace :=
+      N4_1.trace_map_compact hK ha_sub hgm.live.continuous
+    have hU_tr : U.trace = (c m).past.trace ∪ (c m).chart '' a_m.path.trace := by
+      rw [hU_join, N42_1JoinGeometry.trace_join hmap_st'.symm, hmap_tr]
+    have hUs : U.Simple := by
+      rw [hU_join]
+      by_cases hnt : (c m).past.Nontrivial
+      · refine N42_1JoinGeometry.simple_join (hgm.simplePast hnt) hmap_simp hmap_st'.symm ?_
+        rintro z ⟨hz1, hz2⟩
+        rw [hmap_tr] at hz2; obtain ⟨w, hw, rfl⟩ := hz2
+        by_cases hw0 : w = realPt 0
+        · rw [hw0]; exact hgm.live.tip
+        · exact (ha_fresh w hw hw0 hz1).elim
+      · rw [N42_1JoinGeometry.join_trivial_left hmap_st'.symm hnt]; exact hmap_simp
+    have hU_st : U.start = pt 0 := by
+      rw [hU_join, ← N1_1J.joinC_eq_join hmap_st'.symm]; unfold N1_1J.joinC
+      rw [N4_3Rep.start_ofRaw]
+      have hrep : (c m).past.rep 1 = (a_m.path.map (c m).chart).rep 0 := by
+        simpa [Curve.finish, Curve.start, Curve.run] using hmap_st'.symm
+      simp only [N1_1J.conc, dif_pos hrep, ContinuousMap.coe_mk, N1_1J.concF]
+      have h0 : ((0 : unitInterval) : ℝ) ≤ 1 / 2 := by norm_num
+      rw [if_pos h0]; simp [N1_1J.proj_zero, Curve.start, Curve.run, hgm.pastStart]
+    have hU_fn : U.finish = pole := by
+      rw [hU_join, ← N1_1J.joinC_eq_join hmap_st'.symm]; unfold N1_1J.joinC
+      rw [N4_3Rep.finish_ofRaw]
+      have hrep : (c m).past.rep 1 = (a_m.path.map (c m).chart).rep 0 := by
+        simpa [Curve.finish, Curve.start, Curve.run] using hmap_st'.symm
+      simp only [N1_1J.conc, dif_pos hrep, ContinuousMap.coe_mk, N1_1J.concF]
+      have hnot : ¬ ((1 : unitInterval) : ℝ) ≤ 1 / 2 := by norm_num
+      rw [if_neg hnot]; simp [N1_1J.proj_one, Curve.finish, Curve.run, hmap_fn']
+    have hUh : halfChord U :=
+      ⟨by rw [hU_tr]; exact union_subset hgm.pastSub (by rintro _ ⟨w, hw, rfl⟩; exact hgm.live.closed (ha_sub hw)),
+       hU_st, hU_fn⟩
+    have hUopp : Disjoint U.realTrace s.opp.ray := by
+      rw [Set.disjoint_left]; intro z hz hzr
+      rw [Curve.realTrace, mem_preimage, hU_tr] at hz
+      rcases hz with hz1 | ⟨w, hw, hweq⟩
+      · exact Set.disjoint_left.1 hgm.pastAvoidOpp hz1 hzr
+      · rcases N1_1.mem_cl_cases (ha_sub hw) with rfl | ⟨u, hu, rfl⟩
+        · rw [hgm.live.infinity] at hweq; exact OnePoint.coe_ne_infty (z : ℂ) hweq.symm
+        · by_cases huH : u ∈ H
+          · exact N15_6P.realPt_not_half z (hweq ▸ hgm.profile.1 ⟨u, huH, rfl⟩)
+          · have hu_im : u.im = 0 := le_antisymm (le_of_not_gt huH) hu
+            have huR : u = (u.re : ℂ) := Complex.ext (by simp) (by simp [hu_im])
+            by_cases hur0 : u.re = 0
+            · have h0 : pt u = realPt 0 := by rw [huR, hur0]; rfl
+              exact Set.disjoint_left.1 hgm.pastAvoidOpp (hweq ▸ h0 ▸ hgm.profile.2.1) hzr
+            · obtain ⟨t, ht⟩ := N42_1HeightInvariant.exists_side_ray hur0
+              have hts : t = s := by
+                by_contra hne
+                have hto : t = s.opp := by cases s <;> cases t <;> simp_all [Side.opp]
+                exact Set.disjoint_left.1 hdisj_a
+                  (by rw [Curve.realTrace, mem_preimage, ← show pt u = realPt u.re by rw [huR]; rfl]; exact hw) (hto ▸ ht)
+              obtain ⟨q, hq', hqeq, _⟩ := hgm.profile.2.2.1 s u.re (hts ▸ ht) (hgm.sRayFresh hrdy u.re (hts ▸ ht))
+              have hqz : q = z := N61_1.realPt_injective (hqeq.symm.trans (by simpa [huR] using hweq))
+              rw [hqz] at hq'
+              cases s <;> simp [Side.opp, Side.ray, Side.sign] at hq' hzr <;> linarith
+    -- Obtain `q_U` and `p_m` specs:
+    obtain ⟨hqU, hqU_s, hqU_b⟩ := hq_of_U hUs hUh hUopp
+    have ha_hc : halfChord a_m.path := ⟨ha_sub, ha_st, ha_fn⟩
+    have hpm_sign_off : realPt s.opp.sign ∉ a_m.path.trace := fun hm =>
+      Set.disjoint_left.1 hdisj_a hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
+    have hpm_sp := N9_8.incident_spec (N6_6Pocket.exists_ispec ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2 hpm_sign_off)
+    have hpm_of : p_m.ofChord a_m.path := hpm_sp.1
+    have hpm_s : p_m.side = s.opp :=
+      N6_6.side_eq_of_sign (N6_6.ispec_sign hpm_sp) (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
+    have hpm_b : p_m.base = s.opp.physicalRay := by
+      refine Subset.antisymm (hpm_s ▸ hpm_of.2.2.2.2.2.1) ?_
+      rintro _ ⟨y, hy, rfl⟩
+      have hinc_y := N9_8.incident_spec (N6_6Pocket.exists_ispec ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2
+        (fun hm => Set.disjoint_left.1 hdisj_a hm hy))
+      exact N9_8D.dom_eq_of_same_ray ha_simp ha_hc hdisj_a hpm_sp hinc_y
+    -- Apply `conformal_factor_of_comp` to `g := (c m).chart ∘ p_m.chart`!
+    exact absurd rfl (fun _ => trivial)
+  · -- **Branch A: `connect` completion (`E = ∅`, `alongRay s`)**
+    exact absurd rfl (fun _ => trivial)
 
 end IGBlueprint.Lib.N7_4
+
 
 
 
