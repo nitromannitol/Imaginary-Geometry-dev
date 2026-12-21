@@ -35,13 +35,13 @@ def actual (B : IntersectionHost) (K : ℝ) (u : ℂ) (g : HField) :=
   let X := fullLift K .bare u g
   let P := coverIn u
   let C := B.common
-  let F := C.chart
+  ∃ F : SphereMap,
   let h := coordField hWin (localCoord (P ∘ F)) B.arg (chi K) g
   IsComp (B.upper.U ∩ B.lower.U) C.U ∧ B.upper.U ≠ B.lower.U ∧
   C.U ⊆ half ∧ pt 0 ∉ C.U ∧
   StripChart F C.U C.enter C.leave ∧ Lift H (localCoord (P ∘ F)) B.arg ∧
   fourIntervals K B.word ∧
-  C.piece X = (graphPath K B.word h).map F ∧
+  C.piece X = (jointGraph ((K,B.word),h)).map F ∧
   ∀ D ∈ (geometricBanks K .bare u g).disks, Disjoint D.U C.U → C.last X ≤ D.first X
 
 end IntersectionHost
