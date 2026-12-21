@@ -1,4 +1,5 @@
-import IGBlueprint.S24Coordinate
+import IGBlueprint.S22
+import IGBlueprint.S24Data
 import IGBlueprint.Gauges
 
 set_option autoImplicit false
