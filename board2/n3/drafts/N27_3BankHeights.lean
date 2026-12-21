@@ -1,11 +1,13 @@
 import IGBlueprint.Lib.N27_3FiberLaw
 import IGBlueprint.Lib.N27_3Persistence
+import IGBlueprint.Lib.N27_3PlaneStop
 import IGBlueprint.Lib.N25_5BankWeak
 import IGBlueprint.Lib.N25_5BankCovariance
 import IGBlueprint.Lib.N22_1GroundedHarmonic
 import IGBlueprint.Lib.N29_1HarmonicBank
 import IGBlueprint.Lib.N29_1OpeningCalibratedMean
 import IGBlueprint.Lib.N29_1OpeningClearance
+import IGBlueprint.Lib.N29_1B
 
 /-!
 # Node 27.3 — 1-Cut Grounded Bank Limits & 2-Cut `Corridor.matched` Assembly (`N27_3BankHeights`)
@@ -249,23 +251,39 @@ and `t ∈ Ioo (-2 * o.R) (2 * o.R)` with `t ≠ 0` such that `t` does not cross
 for `t > 0`, `(o.lift t).im + e.U s < o.a.gap 0` — which holds whenever `|t| < |o.location 0|`!),
   `e.extMean p s (g w) - chi k * α_g w → (if t < 0 then -lam k else lam k) - m_int * period k`
 along `𝓝[H] (t : ℂ)`! -/
-theorem tendsto_flow_extMean_opening_bank {k : ℝ} (hk : flowing k)
-    {e : PlaneRay} (he : e.generated) (s : ℝ)
+/-- Every `CircleWord.harmonic a k C` is globally bounded on `D` (each `.arg` is bounded by `π`). -/
+theorem bounded_circleWord_harmonic {k : ℝ} (_hk : flowing k) {a : CircleWord} (_ha : a.legal) (C : ℝ) :
+    ∃ M > 0, ∀ z ∈ D, |a.harmonic k C z| ≤ M := by
+  let M : ℝ := |C - (a.w + (∑ i : a.Idx, a.ρ i * a.v i) / 2) / Real.sqrt k| +
+    |2 / Real.sqrt k| * π + (∑ i : a.Idx, |a.ρ i / Real.sqrt k| * π) + 1
+  refine ⟨M, by positivity, fun z _ => ?_⟩
+  unfold CircleWord.harmonic
+  have h1 : |2 / Real.sqrt k * (1 - z * cis (-a.w)).arg| ≤ |2 / Real.sqrt k| * π := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left (Complex.abs_arg_le_pi _) (abs_nonneg _)
+  have h2 : |∑ i : a.Idx, a.ρ i / Real.sqrt k * (1 - z * cis (-a.v i)).arg| ≤
+      ∑ i : a.Idx, |a.ρ i / Real.sqrt k| * π := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left (Complex.abs_arg_le_pi _) (abs_nonneg _)
+  have hsub1 := abs_sub (C - (a.w + (∑ i : a.Idx, a.ρ i * a.v i) / 2) / Real.sqrt k -
+      2 / Real.sqrt k * (1 - z * cis (-a.w)).arg)
+    (∑ i : a.Idx, a.ρ i / Real.sqrt k * (1 - z * cis (-a.v i)).arg)
+  have hsub2 := abs_sub (C - (a.w + (∑ i : a.Idx, a.ρ i * a.v i) / 2) / Real.sqrt k)
+    (2 / Real.sqrt k * (1 - z * cis (-a.w)).arg)
+  dsimp only [M]; linarith
+
+/-- Boundary limit `o.a.harmonic k (.flow k 0 0).C (o.f w) + o.correction k 0 w → ±lam k`
+along `𝓝[H] (t : ℂ)` at every off-tip real point `t ∈ Ioo (-2R) (2R)`! -/
+theorem tendsto_opening_harmonic_add_correction {k s : ℝ} (hk : flowing k)
+    {e : PlaneRay} (hX : e.X s ∈ Icc 0 fullTurn)
     {z : ℂ} {R x : ℝ}
     (ho_valid : (PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x).valid)
-    {α_g : ℂ → ℝ}
-    (hα_g : Lift (halfDisk (2 * R))
-      (fun w => localCoord (e.inv s) ((PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x).f w)) α_g)
-    (hmaps_ext : MapsTo (fun w => localCoord (e.inv s)
-      ((PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x).f w)) (halfDisk (2 * R)) (e.exterior s))
     {t : ℝ} (ht_mem : t ∈ Ioo (-(2 * R)) (2 * R)) (ht0 : t ≠ 0)
     (hside_mark : let o := PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x
       (t < 0 → fullTurn - e.X s < (o.lift (t : ℂ)).im + e.U s + fullTurn) ∧
       (0 < t → (o.lift (t : ℂ)).im + e.U s < fullTurn - e.X s)) :
     let o := PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x
-    ∃ m_int : ℤ,
-      Tendsto (fun w => e.extMean (.flow k 0 0) s (localCoord (e.inv s) (o.f w)) - chi k * α_g w)
-        (𝓝[H] (t : ℂ)) (𝓝 ((if t < 0 then -lam k else lam k) - (m_int : ℝ) * period k)) := by
+    Tendsto (fun w => o.a.harmonic k (.flow k 0 0).C (o.f w) + o.correction k 0 w)
+      (𝓝[H] (t : ℂ)) (𝓝 (if t < 0 then -lam k else lam k)) := by
   let o := PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x
   let p : Seed := .flow k 0 0
   have hp : p.good := ⟨hk.1, by simp [p, Seed.flow]; linarith [hk.2]⟩
@@ -273,39 +291,6 @@ theorem tendsto_flow_extMean_opening_bank {k : ℝ} (hk : flowing k)
   have hz : 8 * R < z.im := ho_valid.2.2.1
   have hz_pos : 0 < z.im := by linarith
   have hV_eq : -e.V s = -(e.U s + e.X s) := by unfold PlaneRay.V; ring
-  have ho_a : o.a = e.lifted (2 - k) s := rfl
-  obtain ⟨m_int, hcancel⟩ := opening_correction_sub_chartTerm_lift hk he s
-    (by simpa [PlaneRay.lifted, p, Seed.flow] using ho_a) ho_valid hα_g hmaps_ext
-  refine ⟨m_int, ?_⟩
-  have hrew : ∀ w ∈ halfDisk (2 * R),
-      e.extMean p s (localCoord (e.inv s) (o.f w)) - chi k * α_g w =
-      o.a.harmonic k p.C (o.f w) + o.correction k 0 w - (m_int : ℝ) * period k := fun w hw => by
-    have hrec := (N24_5Ray.atTip_of_generated he s).1
-    have hj_inv : e.jCoord s (localCoord (e.inv s) (o.f w)) = o.f w := by
-      have hf_in : o.f w ∈ points punctured := by
-        have hch := PlaneTurn.opening_chart (-e.U s) (-e.V s) (2 - k) z R x hR hz
-        exact hch.2.2 (by
-          change w ∈ interior (halfDisk (2 * R))
-          rw [(QuantumZipper.isOpen_H.inter Metric.isOpen_ball).interior_eq]; exact hw)
-      have hpt : e.j s (e.inv s (pt (o.f w))) = pt (o.f w) := by
-        have h1 : o.f w ∈ D \ {0} := by rwa [PlaneTurn.points_punctured] at hf_in
-        have hmem : pt (o.f w) ∈ disc := ⟨o.f w, h1.1, rfl⟩
-        have hex : ∃ x, x ∈ disc ∧ e.inv s x = e.inv s (pt (o.f w)) := ⟨pt (o.f w), hmem, rfl⟩
-        have hspec := Classical.epsilon_spec hex
-        exact hrec.1.2.1 (Or.inl hspec.1) (Or.inl hmem) hspec.2
-      have hne_p : e.inv s (pt (o.f w)) ≠ pole := fun h0 => by
-        have h1 : o.f w ∈ D \ {0} := by rwa [PlaneTurn.points_punctured] at hf_in
-        have := hrec.1.2.2.2.1 (pt (o.f w)) (Or.inl ⟨o.f w, h1.1, rfl⟩)
-        exact absurd h0 (fun h => h1.2 (by
-          have h0' := hrec.1.2.2.2.2.2
-          have hinj := hrec.1.2.1 (Or.inl ⟨o.f w, h1.1, rfl⟩) (Or.inl ⟨0, Metric.mem_ball_self zero_lt_one, rfl⟩) (h.trans h0'.symm)
-          exact pt_injective hinj))
-      unfold PlaneRay.jCoord localCoord
-      rw [N4_5.pt_value' hne_p, hpt]; rfl
-    unfold PlaneRay.extMean
-    rw [hj_inv, ← ho_a]
-    have hc := hcancel w hw
-    linarith
   have ht_Ioo3 : t ∈ Ioo (-(3 * R)) (3 * R) := ⟨by linarith [ht_mem.1], by linarith [ht_mem.2]⟩
   have ht_ball3 : (t : ℂ) ∈ Metric.ball (0 : ℂ) (3 * R) := by
     rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_lt]; exact ht_Ioo3
@@ -326,18 +311,14 @@ theorem tendsto_flow_extMean_opening_bank {k : ℝ} (hk : flowing k)
       exact ((differentiableAt_const _).mul (differentiableAt_id.sub (differentiableAt_const _))).div
         (differentiableAt_id.sub (differentiableAt_const _)) hne |>.differentiableWithinAt
     exact hdiff.continuousOn.continuousAt (Metric.isOpen_ball.mem_nhds ht_ball3)
-  have hne_w : o.f (t : ℂ) ≠ cis o.a.w :=
-    N29_1.opening_f_ne_driver hz_pos ht0
-  -- Also `o.f (t : ℂ) ≠ cis (o.a.v 0)` directly from `hside_mark`!
+  have hne_w : o.f (t : ℂ) ≠ cis o.a.w := N29_1.opening_f_ne_driver hz_pos ht0
   have hθgap : (o.lift (t : ℂ)).im + e.U s ∈ Ioo (o.pivot - fullTurn) o.pivot := by
     simpa only [sub_neg_eq_add] using hgap t ht_Ioo3
   have h0I : (0 : ℝ) ∈ Ioo (-(3 * R)) (3 * R) := ⟨by linarith, by linarith⟩
-  have hX : e.X s ∈ Icc 0 fullTurn := ((he s).2.2.2 s le_rfl).1
   have hne_v : ∀ i : o.a.Idx, o.f (t : ℂ) ≠ cis (o.a.v i) := fun i heq => by
     have hi0 : i = (0 : Fin 1) := Subsingleton.elim _ _
     subst hi0
-    have hav : o.a.v (0 : Fin 1) = -(e.U s + e.X s) := by
-      change -e.V s = -(e.U s + e.X s); exact hV_eq
+    have hav : o.a.v (0 : Fin 1) = -(e.U s + e.X s) := by change -e.V s = -(e.U s + e.X s); exact hV_eq
     rw [hcis, hav] at heq
     have hexp1 : Complex.exp ((((o.lift (t : ℂ)).im - (-(e.U s + e.X s)) : ℝ) : ℂ) * Complex.I) = 1 := by
       rw [Complex.ofReal_sub, sub_mul, Complex.exp_sub]
@@ -351,8 +332,7 @@ theorem tendsto_flow_extMean_opening_bank {k : ℝ} (hk : flowing k)
       have him := congrArg Complex.im hj
       simp [fullTurn] at him ⊢; linarith
     by_cases ht_neg : t < 0
-    · have hlt := hmono ht_Ioo3 h0I ht_neg
-      rw [h0] at hlt
+    · have hlt := hmono ht_Ioo3 h0I ht_neg; rw [h0] at hlt
       have hθ_neg : (o.lift (t : ℂ)).im + e.U s < 0 := by simpa only [sub_neg_eq_add] using hlt
       have h1 := hside_mark.1 ht_neg
       have hlo : (0 : ℝ) < (o.lift (t : ℂ)).im + e.U s + fullTurn := by linarith [hθgap.1, hpiv.1]
@@ -366,8 +346,7 @@ theorem tendsto_flow_extMean_opening_bank {k : ℝ} (hk : flowing k)
       have hj2 : j + 1 < 2 := by exact_mod_cast (mul_lt_mul_right hft).1 hbd2
       omega
     · have ht_pos : 0 < t := lt_of_le_of_ne (not_lt.1 ht_neg) ht0.symm
-      have hgt := hmono h0I ht_Ioo3 ht_pos
-      rw [h0] at hgt
+      have hgt := hmono h0I ht_Ioo3 ht_pos; rw [h0] at hgt
       have hθ_pos : 0 < (o.lift (t : ℂ)).im + e.U s := by simpa only [sub_neg_eq_add] using hgt
       have h1 := hside_mark.2 ht_pos
       have hbd1 : (0 : ℝ) * fullTurn < (j : ℝ) * fullTurn := by linarith [hX.1]
@@ -424,8 +403,54 @@ theorem tendsto_flow_extMean_opening_bank {k : ℝ} (hk : flowing k)
       simp only [p, Seed.flow, mul_zero, zero_div, add_zero] at hrbm hC1 hr_ft hr_eq ⊢
       rw [hrbm, if_pos hx_lt, hcor_val, hr_ft, hr_eq]
       dsimp only [x_t]; unfold period fullTurn at hC1 ⊢; linarith
-  have hlim := (htot_cont.tendsto.mono_left nhdsWithin_le_nhds).sub_const ((m_int : ℝ) * period k)
-  rw [hval_eq] at hlim
+  have hlim := htot_cont.tendsto.mono_left nhdsWithin_le_nhds
+  rwa [hval_eq] at hlim
+
+theorem tendsto_flow_extMean_opening_bank {k : ℝ} (hk : flowing k)
+    {e : PlaneRay} (he : e.generated) (s : ℝ)
+    {z : ℂ} {R x : ℝ}
+    (ho_valid : (PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x).valid)
+    {α_g : ℂ → ℝ}
+    (hα_g : Lift (halfDisk (2 * R))
+      (fun w => localCoord (e.inv s) ((PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x).f w)) α_g)
+    (hmaps_ext : MapsTo (fun w => localCoord (e.inv s)
+      ((PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x).f w)) (halfDisk (2 * R)) (e.exterior s))
+    {t : ℝ} (ht_mem : t ∈ Ioo (-(2 * R)) (2 * R)) (ht0 : t ≠ 0)
+    (hside_mark : let o := PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x
+      (t < 0 → fullTurn - e.X s < (o.lift (t : ℂ)).im + e.U s + fullTurn) ∧
+      (0 < t → (o.lift (t : ℂ)).im + e.U s < fullTurn - e.X s)) :
+    let o := PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x
+    ∃ m_int : ℤ,
+      Tendsto (fun w => e.extMean (.flow k 0 0) s (localCoord (e.inv s) (o.f w)) - chi k * α_g w)
+        (𝓝[H] (t : ℂ)) (𝓝 ((if t < 0 then -lam k else lam k) - (m_int : ℝ) * period k)) := by
+  let o := PlaneTurn.before (-e.U s) (-e.V s) (2 - k) z R x
+  let p : Seed := .flow k 0 0
+  have hR : 0 < R := ho_valid.2.1
+  have hz : 8 * R < z.im := ho_valid.2.2.1
+  have ho_a : o.a = e.lifted (2 - k) s := rfl
+  obtain ⟨m_int, hcancel⟩ := opening_correction_sub_chartTerm_lift hk he s
+    (by simpa [PlaneRay.lifted, p, Seed.flow] using ho_a) ho_valid hα_g hmaps_ext
+  refine ⟨m_int, ?_⟩
+  have hrew : ∀ w ∈ halfDisk (2 * R),
+      e.extMean p s (localCoord (e.inv s) (o.f w)) - chi k * α_g w =
+      o.a.harmonic k p.C (o.f w) + o.correction k 0 w - (m_int : ℝ) * period k := fun w hw => by
+    have hrec := (N24_5Ray.atTip_of_generated he s).1
+    have hj_inv : e.jCoord s (localCoord (e.inv s) (o.f w)) = o.f w := by
+      have hf_in : o.f w ∈ points punctured := by
+        have hch := PlaneTurn.opening_chart (-e.U s) (-e.V s) (2 - k) z R x hR hz
+        exact hch.2.2 (by
+          change w ∈ interior (halfDisk (2 * R))
+          rw [(QuantumZipper.isOpen_H.inter Metric.isOpen_ball).interior_eq]; exact hw)
+      have h1 : o.f w ∈ D \ {0} := by rwa [PlaneTurn.points_punctured] at hf_in
+      have hpt : e.j s (e.inv s (pt (o.f w))) = pt (o.f w) := hrec.1.inverseOn_inv ⟨o.f w, h1.1, rfl⟩
+      have hne_p : e.inv s (pt (o.f w)) ≠ pole := N29_1.rd_ne_pole hrec h1.1 h1.2
+      unfold PlaneRay.jCoord localCoord
+      rw [N4_5.pt_value' hne_p, hpt]; rfl
+    unfold PlaneRay.extMean
+    rw [hj_inv, ← ho_a]
+    linarith [hcancel w hw]
+  have hlim := (tendsto_opening_harmonic_add_correction hk ((he s).2.2.2 s le_rfl).1 ho_valid ht_mem ht0 hside_mark).sub_const
+    ((m_int : ℝ) * period k)
   refine hlim.congr' ?_
   have ht_ball2 : (t : ℂ) ∈ Metric.ball (0 : ℂ) (2 * R) := by
     rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_lt]; exact ht_mem

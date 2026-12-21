@@ -60,7 +60,7 @@ theorem grounded_character_restriction {U A : Window} (hU : ZBAdmissible U) (hAU
     (continuousOn_of_harmonic hg).locallyIntegrableOn A.isOpen
   letI : IsProbabilityMeasure (gffLaw A g):=isProbabilityMeasure_gffLaw hA hgm
   letI : IsProbabilityMeasure (ν.map (restrictField A)) :=
-    Measure.isProbabilityMeasure_map (N25_2.measurable_restrictField hAU).aemeasurable
+    (Measure.isProbabilityMeasure_map_iff (N25_2.measurable_restrictField hAU).aemeasurable).2 inferInstance
   apply fld_measure_eq_of_char
   intro φ
   rw [proper_gff_char hA hgm φ,integral_map (N25_2.measurable_restrictField hAU).aemeasurable

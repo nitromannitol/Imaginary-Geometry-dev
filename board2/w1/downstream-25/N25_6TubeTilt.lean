@@ -49,7 +49,7 @@ theorem restrict_tilted_eq_windowField {q b C : ℝ} {o : Opening} {N : Nest} (h
   have hres : ∀ φ : Test N.middle.inside,
       restrictField N.middle.inside (tiltedFieldOfShift o q C uShift hz_pos x) φ =
         tiltedFieldOfShift o q C uShift hz_pos x (asTest hWin φ) :=
-    fun φ => N4_1.restrictField_apply h2R_sub _ φ
+    fun φ => N4_7.restrictField_apply h2R_sub _ φ
   ext φ
   rw [hres φ]
   show (pulledCentered o q C hz_pos x + regular hWin (o.word.mean q) +
@@ -65,17 +65,24 @@ theorem restrict_tilted_eq_windowField {q b C : ℝ} {o : Opening} {N : Nest} (h
       have hzH : z ∈ points hWin := h2R_sub hzV
       have hdnz : ‖deriv o.f z‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 (ho.deriv_ne_zero hzH))
       have h1 : confPushTest ho (asTest hWin φ) (o.f z) * ‖deriv o.f z‖ ^ 2 = (asTest hWin φ) z := by
-        simpa using confPushTest_apply_mul ho (asTest hWin φ) hzH
+        have hfy : o.f z ∈ (dWin : Set ℂ) := ho.2.mapsTo hzH
+        have hinv_z : Function.invFunOn o.f (hWin : Set ℂ) (o.f z) = z := ho.2.injOn.leftInvOn_invFunOn hzH
+        have hinv_mul : ‖deriv (Function.invFunOn o.f (hWin : Set ℂ)) (o.f z)‖ ^ 2 * ‖deriv o.f z‖ ^ 2 = 1 := by
+          have hm := congrArg norm (SupercriticalConformalCovariance.Reversal.inverse_deriv_mul ho hzH)
+          rw [norm_mul, norm_one] at hm; rw [← mul_pow, hm, one_pow]
+        change SmallGammaGeodesics.CC.confPullFun (Function.invFunOn o.f (hWin : Set ℂ)) dWin (asTest hWin φ) (o.f z) *
+            ‖deriv o.f z‖ ^ 2 = _
+        rw [SmallGammaGeodesics.CC.confPullFun_of_mem hfy, hinv_z, mul_right_comm, hinv_mul, one_mul]
       have h2 : P φ (o.f z) * ‖deriv o.f z‖ ^ 2 = φ z := hPj φ z hzV
-      have h3 : (asTest hWin φ) z = φ z := N25_2.asTest_apply h2R_sub φ z
+      have h3 : (asTest hWin φ) z = φ z := N4_7.asTest_apply h2R_sub φ z
       exact mul_right_cancel₀ hdnz (h1.trans (h3.trans h2.symm))
     · have h1 : confPushTest ho (asTest hWin φ) y = 0 := by
         refine image_eq_zero_of_notMem_tsupport fun hmem => hy ?_
         -- `tsupport (confPushTest ho (asTest hWin φ)) ⊆ o.f '' tsupport (asTest hWin φ) ⊆ o.f '' points (hCap (2*o.R))`
-        have hsub_ts := confPushTest_tsupport_subset ho (asTest hWin φ) hmem
+        have hsub_ts := InteractingSLE.WangWu.tsupport_confPushTest_subset ho (asTest hWin φ) hmem
         obtain ⟨z, hzts, rfl⟩ := hsub_ts
         have hts_eq : tsupport (asTest hWin φ : ℂ → ℝ) = tsupport (φ : ℂ → ℝ) := by
-          congr 1; funext w; exact N25_2.asTest_apply h2R_sub φ w
+          congr 1; funext w; exact N4_7.asTest_apply h2R_sub φ w
         rw [hts_eq] at hzts
         exact ⟨z, φ.tsupport_subset hzts, rfl⟩
       have h2 : P φ y = 0 := image_eq_zero_of_notMem_tsupport fun hmem => hy (hPs φ hmem)
@@ -97,7 +104,7 @@ theorem restrict_tilted_eq_windowField {q b C : ℝ} {o : Opening} {N : Nest} (h
       ∫ z, (o.windowTerm N q b z - o.calibration q b C) * φ z := by
     rw [← integral_neg, ← integral_add hi1.neg hi2, ← integral_add (hi1.neg.add hi2) hi3]
     refine integral_congr_ae (ae_of_all _ fun z => ?_)
-    have hφz : (asTest hWin φ) z = φ z := N25_2.asTest_apply h2R_sub φ z
+    have hφz : (asTest hWin φ) z = φ z := N4_7.asTest_apply h2R_sub φ z
     by_cases h0 : φ z = 0
     · simp [hφz, h0]
     · have hz2 : z ∈ points N.middle.inside := φ.tsupport_subset (subset_tsupport _ h0)

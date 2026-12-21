@@ -156,7 +156,7 @@ theorem far_martingales_of_conditional_chars {q : ℝ} {o : Opening}
           ((N25_2.measurable_eval ψ).sub measurable_const) (hF)]
         rfl
       have hgi : Integrable (id : ℝ → ℝ) (gaussianReal 0 (greenCov (points hWin) ψ ψ).toNNReal) :=
-        ProbabilityTheory.integrable_id_gaussianReal
+        (memLp_id_gaussianReal 1).integrable (by norm_num)
       rw [← hmap_law] at hgi
       exact hgi.comp_measurable (hm.sub measurable_const)
     simpa using hsub_int.add (integrable_const (∫ w, o.word.mean q w * ψ w))

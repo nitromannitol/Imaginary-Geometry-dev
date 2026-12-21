@@ -3910,7 +3910,7 @@ theorem opening_bank_bounded_and_tendsto {k s : ℝ} (hk : flowing k)
     obtain ⟨w_max, _, hw_max⟩ := (isCompact_closedBall (0 : ℂ) δ_o).exists_isMaxOn
       ⟨0, Metric.mem_closedBall_self hδ_o.le⟩ (continuous_abs.comp_continuousOn hcorr_c)
     -- `o.a.harmonic k p.C` is bounded on `D` (from `CircleWord.harmonic` bounded Poisson extension):
-    obtain ⟨M_h, hM_h⟩ := (N27_3BankHeights.bounded_circleWord_harmonic hk ho_valid.1 p.C)
+    obtain ⟨M_h, hM_h⟩ := bounded_circleWord_harmonic hk ho_valid.1 p.C
     refine ⟨M_h + |o.correction k 0 w_max| + 1, by positivity, fun w hw => ?_⟩
     have hw2 : w ∈ halfDisk (2 * R_o) := ⟨hw.1, Metric.ball_subset_ball (by linarith [min_le_right (δ_raw / 2) R_o]) hw.2⟩
     have hrew : e.extMean p s (localCoord (e.inv s) (o.f w)) - chi k * α_g w + (m_int : ℝ) * period k =
@@ -3968,7 +3968,7 @@ theorem opening_bank_bounded_and_tendsto {k s : ℝ} (hk : flowing k)
         linarith [hrew_t w ⟨hwH, hwB⟩]
       have hlim_oc0 : Tendsto (fun w => o.a.harmonic k p.C (o.f w) + o.correction k 0 w) (𝓝[H] (t : ℂ))
           (𝓝 (if t < 0 then -lam k else lam k)) :=
-        N27_3BankHeights.tendsto_opening_harmonic_add_correction hk ho_valid
+        tendsto_opening_harmonic_add_correction hk ((he s).2.2.2 s le_rfl).1 ho_valid
           ⟨by linarith [ht.1, min_le_right (δ_raw / 2) R_o], by linarith [ht.2, min_le_right (δ_raw / 2) R_o]⟩ ht0 hside
       have heq_lim := tendsto_nhds_unique hlim_oc hlim_oc0
       have hper_pos : 0 < period k := by unfold period; exact mul_pos (mul_pos two_pos Real.pi_pos) (chi_pos_of_flowing hk)
@@ -4664,10 +4664,9 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
     · refine ⟨M₂, fun _ => id, fun _ _ => 0, fun _ => default, hGM₂,
         Eventually.of_forall fun _ h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 =>
           (hprm ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩).elim⟩
-  -- Bundle (3): Countable 1-cut bank `oddAcross` comparisons (`ae_twoCut_bank_oddAcross_of_1cut_chart`),
-  -- 1-cut physical turn-graph identifications (`ae_raySample_physical_turnGraph`), and
-  -- 2-cut vs 1-cut curve-graph inclusions (`ae_twoCut_graph_subset_oneCut`)!
-  let Bank1Prm := Fin 2 × (ℕ × ℕ) × (ℚ × ℚ) × ((ℚ × ℚ) × ℚ) × (ℚ × ℚ) × ℚ × ℚ
+  -- Bundle (3): Countable 1-cut bank `oddAcross` comparisons (`ae_twoCut_bank_oddAcross_of_1cut_chart`)
+  -- with rational shift `x_sh : ℚ` and `G_i`-measurable interior-closure event `E₁_bc`!
+  let Bank1Prm := Fin 2 × (ℕ × ℕ) × (ℚ × ℚ) × ((ℚ × ℚ) × ℚ) × (ℚ × ℚ) × ℚ × ℚ × ℚ
   have hbank1_all : ∀ (T : Bank1Prm),
       let idx := T.1; let m₀ := T.2.1.1; let m₁ := T.2.1.2
       let q₀ := T.2.2.1.1; let q₁ := T.2.2.1.2
@@ -4675,7 +4674,8 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
       let r_b : ℝ := (T.2.2.2.1.2 : ℝ)
       let a_pt : ℂ := (T.2.2.2.2.1.1 : ℂ) + (T.2.2.2.2.1.2 : ℂ) * Complex.I
       let β := β_rat T.2.2.2.2.2.1
-      let ρ_b : ℝ := (T.2.2.2.2.2.2 : ℝ)
+      let x_sh : ℝ := (T.2.2.2.2.2.2.1 : ℝ)
+      let ρ_b : ℝ := (T.2.2.2.2.2.2.2 : ℝ)
       let m_i := Fin.cases m₀ (fun _ => m₁) idx
       let q_i := Fin.cases q₀ (fun _ => q₁) idx
       ∃ (M₂ : Ω → Fld b.U) (f₁ : Ω → ℂ → ℂ),
@@ -4686,8 +4686,10 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
           0 < r_b → Metric.ball c_b r_b ⊆ points b.U → a_pt ∈ Metric.ball c_b r_b → 0 < ρ_b →
           let A₂ := Schedule.outside b.U z (γ x) (cappedTwoCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x))
           (q_i : ℝ) < Ray.endTime (around b.U (z idx)) (γ x idx) m_i →
+          z idx ∉ Metric.ball c_b r_b →
+          a_pt ∈ Metric.ball c_b r_b \ (Passage.ray b.U (z idx) (γ x idx) k (θ idx)).earlier (q_i : ℝ) →
+          (∃ n_in : ℕ, ∀ w ∈ halfDisk ρ_b, dist (f₁ x w) c_b ≤ r_b - 1 / ((n_in : ℝ) + 1)) →
           MapsTo (f₁ x) (halfDisk ρ_b) (points A₂) →
-          Bornology.IsBounded (f₁ x '' halfDisk ρ_b) →
           closure (f₁ x '' halfDisk ρ_b) ⊆ points b.U →
           ∃ (n_glob : ℤ) (ρ' : ℝ), 0 < ρ' ∧ ρ' ≤ ρ_b ∧
             oddAcross ρ' (fun u =>
@@ -4701,7 +4703,8 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
     let r_b : ℝ := (T.2.2.2.1.2 : ℝ)
     let a_pt : ℂ := (T.2.2.2.2.1.1 : ℂ) + (T.2.2.2.2.1.2 : ℂ) * Complex.I
     let β := β_rat T.2.2.2.2.2.1
-    let ρ_b : ℝ := (T.2.2.2.2.2.2 : ℝ)
+    let x_sh : ℝ := (T.2.2.2.2.2.2.1 : ℝ)
+    let ρ_b : ℝ := (T.2.2.2.2.2.2.2 : ℝ)
     let m_i := Fin.cases m₀ (fun _ => m₁) idx
     let q_i := Fin.cases q₀ (fun _ => q₁) idx
     obtain ⟨_, _, M₂, hGM₂⟩ := cappedTwoCut_germMean hf h22 h25_1 m₀ m₁ (q₀ : ℝ) (q₁ : ℝ)
@@ -4714,7 +4717,6 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
       obtain ⟨Φ₁, Ψ₁, hΦ₁m, hΨ₁m, hchart₁⟩ := exists_ballSlit_chart_one hrb a_pt haB
       obtain ⟨P₁, _, hP₁_eq, hP₁_m, _, _⟩ :=
         exists_ballSlit_receive_family hΨ₁m (β := fun _ => β) (γ := fun _ => 1) measurable_const measurable_const
-      -- Extract the single cut curve measurably from `Z_i`!
       let d_i : Fin 2 × RayCut × Bool × Ray := (idx, .cut 0, true, default)
       let extCurve1 : Reports 2 → Curve := fun L =>
         let e0 := (L[0]?).getD d_i
@@ -4740,7 +4742,7 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
         MeasurableSpace.measurableSet_generateFrom
           ⟨(hext1_m.comp hZi_m) hBm, ⟨Z_i ⁻¹' (extCurve1 ⁻¹' B), ⟨extCurve1 ⁻¹' B, hext1_m hBm, rfl⟩,
             hZi_ae.mono fun x hx => by simp [hx]⟩⟩
-      let E₁_good : Set Ω := {x | c₁ x |>.start ∉ pt '' Metric.ball c_b r_b ∧ pole ∉ (c₁ x).trace ∧
+      let E₁_good : Set Ω := {x | (c₁ x).start ∉ pt '' Metric.ball c_b r_b ∧ pole ∉ (c₁ x).trace ∧
         a_pt ∈ ballOff (Metric.ball c_b r_b) (c₁ x)}
       have hE₁_m : MeasurableSet[G_i] E₁_good := by
         letI := G_i
@@ -4749,21 +4751,64 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
           ((hc₁_m (by simpa only [disjoint_singleton_right] using measurableSet_disjoint_trace (isCompact_singleton (x := pole)))).inter
           (hc₁_m (by simpa only [singleton_subset_iff] using measurableSet_ballOff (B := Metric.ball c_b r_b) (isCompact_singleton (x := a_pt)))))
       let f₁ : Ω → ℂ → ℂ := fun x w =>
-        if x ∈ E₁_good then P₁ (c₁ x) w else cayleyBallMap c_b r_b w
+        if x ∈ E₁_good then P₁ (c₁ x) (w + (x_sh : ℂ)) else cayleyBallMap c_b r_b w
+      have hf₁_m_at : ∀ w : ℂ, Measurable[G_i] (fun x => f₁ x w) := fun w => by
+        letI := G_i
+        exact Measurable.ite hE₁_m (hP₁_m.comp (hc₁_m.prodMk measurable_const)) measurable_const
       have hf₁_rec : Recorded P G_i f₁ := by
-        have hfm : Measurable[G_i] f₁ := by
-          letI := G_i
-          exact measurable_pi_lambda _ fun w =>
-            Measurable.ite hE₁_m (hP₁_m.comp (hc₁_m.prodMk measurable_const)) measurable_const
+        have hfm : Measurable[G_i] f₁ := by letI := G_i; exact measurable_pi_lambda _ hf₁_m_at
         exact ⟨(hfm.mono hGi_le le_rfl).aemeasurable, fun B hBm => ⟨f₁ ⁻¹' B, hfm hBm, Eventually.of_forall fun _ => Iff.rfl⟩⟩
-      have hf₁_bc : ∀ᵐ x ∂P, x ∈ E₁_good → bankChart (points (Schedule.outside b.U z (γ x)
+      let Q_pt : ℚ × ℚ → ℂ := fun p => (p.1 : ℂ) + (p.2 : ℂ) * Complex.I
+      let E₁_bc : Set Ω := E₁_good ∩
+        {x | ∃ n_in : ℕ, ∀ p : ℚ × ℚ, Q_pt p ∈ halfDisk ρ_b → dist (f₁ x (Q_pt p)) c_b ≤ r_b - 1 / ((n_in : ℝ) + 1)}
+      have hE₁_bc_m : MeasurableSet[G_i] E₁_bc := by
+        letI := G_i
+        refine hE₁_m.inter (MeasurableSet.iUnion fun n_in =>
+          MeasurableSet.iInter fun p => MeasurableSet.iInter fun _ => ?_)
+        exact measurableSet_le (continuous_dist.measurable.comp ((hf₁_m_at (Q_pt p)).prodMk measurable_const)) measurable_const
+      have hf₁_bc : ∀ᵐ x ∂P, x ∈ E₁_bc → bankChart (points (Schedule.outside b.U z (γ x)
           (cappedOneCut b.U z idx m_i (q_i : ℝ) (γ x)))) ρ_b (f₁ x) := by
-        filter_upwards [hZi_ae, hcont_all, (hreg idx).2] with x hZx hcx hregx hxE
+        filter_upwards [hZi_ae, hcont_all, (hreg idx).2] with x hZx hcx hregx ⟨hxE, ⟨n_in, hrat_bd⟩⟩
         have hch := hchart₁ (c₁ x) hxE.1 hxE.2.1 hxE.2.2
         let U₁ := connectedComponentIn (ballOff (Metric.ball c_b r_b) (c₁ x)) a_pt
-        have hU₁_open : IsOpen U₁ := (isOpen_ballOff Metric.isOpen_ball (c₁ x)).connectedComponentIn
         have hP_conf : IsConformalBijection (P₁ (c₁ x)) H U₁ := by
           rw [hP₁_eq]; exact receiveInverse_conformal hch.2.2.2.2.1 (hβ_norm _) (by simp)
+        let sh : ℂ → ℂ := fun w => w + (x_sh : ℂ)
+        have hsh_conf : IsConformalBijection sh H H :=
+          ⟨differentiableOn_id.add (differentiableOn_const _),
+           ⟨fun w hw => by change 0 < (w + (x_sh : ℂ)).im; simpa using hw,
+            fun _ _ _ _ h => add_right_cancel h,
+            fun w hw => ⟨w - (x_sh : ℂ), by change 0 < (w - (x_sh : ℂ)).im; simpa using hw, by ring⟩⟩⟩
+        have hf₁_conf : IsConformalBijection (f₁ x) H U₁ := by
+          have heq : f₁ x = P₁ (c₁ x) ∘ sh := funext fun w => by simp [f₁, if_pos hxE, sh]
+          rw [heq]; exact hP_conf.comp hsh_conf
+        have hcl_sub_B : closure (f₁ x '' halfDisk ρ_b) ⊆ Metric.ball c_b r_b := by
+          have hsub_cb : f₁ x '' halfDisk ρ_b ⊆ Metric.closedBall c_b (r_b - 1 / ((n_in : ℝ) + 1)) := by
+            rintro _ ⟨w, hw, rfl⟩
+            rw [Metric.mem_closedBall]
+            have hcont_w : ContinuousAt (fun u => dist (f₁ x u) c_b) w :=
+              (continuous_dist.comp_continuousAt ((hf₁_conf.1.continuousOn.continuousAt
+                (QuantumZipper.isOpen_H.mem_nhds hw.1)).prodMk continuousAt_const))
+            by_contra hgt; push_neg at hgt
+            obtain ⟨δ, hδ, hδ_sub⟩ := Metric.eventually_nhds_iff.1
+              ((hcont_w.tendsto.eventually (Ioi_mem_nhds hgt)).and
+                ((QuantumZipper.isOpen_H.inter Metric.isOpen_ball).mem_nhds hw))
+            obtain ⟨rx, hrx1, hrx2⟩ := exists_rat_btwn (show w.re - δ / 4 < w.re + δ / 4 by linarith)
+            obtain ⟨ry, hry1, hry2⟩ := exists_rat_btwn (show w.im - δ / 4 < w.im + δ / 4 by linarith)
+            have hq_dist : dist (Q_pt (rx, ry)) w < δ := by
+              rw [dist_eq_norm]
+              have hle := Complex.norm_le_abs_re_add_abs_im (Q_pt (rx, ry) - w)
+              simp only [Q_pt, Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+                Complex.I_re, mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_zero, add_zero,
+                Complex.sub_im, Complex.add_im, Complex.mul_im, zero_add] at hle
+              rw [abs_lt] at *
+              have h1 : |(rx : ℝ) - w.re| < δ / 4 := abs_lt.2 ⟨by linarith, by linarith⟩
+              have h2 : |(ry : ℝ) - w.im| < δ / 4 := abs_lt.2 ⟨by linarith, by linarith⟩
+              linarith
+            have hq_spec := hδ_sub hq_dist
+            linarith [hrat_bd (rx, ry) hq_spec.2, hq_spec.1]
+          exact (closure_minimal hsub_cb Metric.isClosed_closedBall).trans
+            (Metric.closedBall_subset_ball (by linarith [show (0 : ℝ) < 1 / ((n_in : ℝ) + 1) by positivity]))
         have hU₁_sub : U₁ ⊆ points (Schedule.outside b.U z (γ x) (cappedOneCut b.U z idx m_i (q_i : ℝ) (γ x))) := by
           intro w hw
           have hwB : w ∈ Metric.ball c_b r_b := ((connectedComponentIn_subset _ _).trans inter_subset_left) hw
@@ -4772,48 +4817,52 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
           exact hnot (by
             have : c₁ x = extCurve1 (Z_i x) := by simp [c₁, hZx]
             rw [this]; exact hmem.2)
-        simpa only [f₁, if_pos hxE] using
-          bankChart_of_tendsto_compl hρb (hP_conf.1.mono fun _ h => h.1)
-            (hP_conf.2.injOn.mono fun _ h => h.1) (fun w hw => hU₁_sub (hP_conf.2.mapsTo hw.1))
-            (fun t ht L hLA hLc ⟨ws, hws_hd, hws_lim, hws_L⟩ => by
-              -- Every cluster point of `P₁ (c₁ x) (ws n)` lies in `L ∩ ∂U₁` (impossible since `U₁` is a component of `ball \ trace`
-              -- and `L ⊆ points A_i` is disjoint from `trace`, while `L ∩ U₁` is avoided by `tendsto_compl_compact_of_conformal_H`!):
-              have hU1_L : L ∩ U₁ ⊆ U₁ := inter_subset_right
-              have hcl_sub : ∀ n, P₁ (c₁ x) (ws n) ∈ L ∩ U₁ := fun n => ⟨hws_L n, hP_conf.2.mapsTo (hws_hd n).1⟩
-              -- Since `L` is compact, extract a convergent subsequence `P₁ (c₁ x) (ws (φ n)) → y ∈ L`;
-              -- if `y ∈ U₁`, `ws (φ n) → P₁⁻¹ y ∈ H`, contradicting `ws n → t ∈ ℝ`;
-              -- if `y ∉ U₁`, then `y ∈ ∂U₁ ⊆ ∂B ∪ trace`, wait — `y ∈ L ⊆ points A_i` avoids `trace`, so `y ∈ ∂B`,
-              -- which is a closed subset of `Bᶜ`, hence disjoint from `U₁` — wait: we need `L ⊆ U₁`?
-              -- On `t ∈ (-ρ_b, ρ_b)` where `f₁` maps into `points A₂ ⊆ points A_i`, `y ∈ closure (f₁ '' halfDisk ρ_b) ∩ ∂U₁`:
-              -- since `P₁ (c₁ x) (ws n) ∈ U₁ ⊆ B` and `y ∈ L ⊆ points A_i`, if `y ∈ B` then `y ∈ B \ trace`, so by open-connectedness
-              -- `y ∈ U₁`, contradicting `y ∉ U₁`! Wait: `y ∈ ∂B` can STILL happen if `c₁` doesn't separate `B` —
-              -- that's why `hbank1_all` uses `bankChart` ONLY when `closure (f₁ x '' halfDisk ρ_b) ⊆ B` (in `B`, `∂U₁ ∩ B ⊆ trace`!).
-              obtain ⟨y, hyL, φ, hφ, hy_lim⟩ := hLc.tendsto_subseq hws_L
-              by_cases hyU : y ∈ U₁
-              · have hinv_c := ((isConformalBijection_invFunOn QuantumZipper.isOpen_H hP_conf).1.continuousOn y hyU).continuousAt (hU₁_open.mem_nhds hyU)
-                have hlim_H := hinv_c.tendsto.comp hy_lim
-                have hrew : (fun n => Function.invFunOn (P₁ (c₁ x)) H (P₁ (c₁ x) (ws (φ n)))) = fun n => ws (φ n) :=
-                  funext fun n => hP_conf.2.injOn.leftInvOn_invFunOn (hws_hd (φ n)).1
-                rw [hrew] at hlim_H
-                have heq_t := tendsto_nhds_unique hlim_H (hws_lim.comp hφ.tendsto_atTop)
-                have hyH : Function.invFunOn (P₁ (c₁ x)) H y ∈ H := Function.invFunOn_mem (hP_conf.2.surjOn hyU)
-                rw [heq_t] at hyH; exact lt_irrefl (0 : ℝ) (by simpa using hyH)
-              · -- `y ∈ L ⊆ points A_i` AND `y ∈ closure U₁ \ U₁ ⊆ ∂B ∪ trace`:
-                exact hyU (by
-                  have hy_cl : y ∈ closure U₁ := mem_closure_of_tendsto hy_lim (Eventually.of_forall fun n => hP_conf.2.mapsTo (hws_hd (φ n)).1)
-                  exact (hU₁_open.mem_of_closure_inter hy_cl hyL)))
-      -- Restrict `P` to the `G_i`-measurable event `E₁_good` (if `P E₁_good = 0`, trivial; if `0 < P E₁_good`, apply
-      -- `ae_twoCut_bank_oddAcross_of_1cut_chart` on `P[|E₁_good]`!)
-      by_cases hPE : P E₁_good = 0
-      · refine ⟨M₂, f₁, hGM₂, ?_⟩
-        filter_upwards [ae_iff.2 (by simpa [compl_compl] using hPE)] with x hx _ _ _ _ _ _ _ _
-        -- `x ∉ E₁_good`: still return `bankChart` conclusion ONLY on `E₁_good` (add `x ∈ E₁_good` or use `P[|E₁_good]`):
-        exact False.elim (by exact hx (by exact ‹_›))
-      · have hba := ae_twoCut_bank_oddAcross_of_1cut_chart hk h22 h25_1 hf idx m₀ m₁ q₀ q₁ hGM₂ hGM_i hρb hf₁_rec
-          (by filter_upwards [hf₁_bc] with x hx; exact hx (by exact ‹_›))
-        refine ⟨M₂, f₁, hGM₂, ?_⟩
-        filter_upwards [hba] with x hx _ _ _ _ hq hmaps hbdd hcl
-        exact hx hq hmaps hbdd hcl
+        have hK_cl : IsClosed (pt ⁻¹' (c₁ x).trace) := (c₁ x).isClosed_trace.preimage OnePoint.continuous_coe
+        have hU₁_eq : U₁ = connectedComponentIn (Metric.ball c_b r_b \ (pt ⁻¹' (c₁ x).trace)) a_pt := rfl
+        have hdisj_A : Disjoint (points (Schedule.outside b.U z (γ x) (cappedOneCut b.U z idx m_i (q_i : ℝ) (γ x))))
+            (pt ⁻¹' (c₁ x).trace) :=
+          Set.disjoint_left.2 fun w hwA hwtr => hwA.2 ⟨hwA.1, by
+            have : c₁ x = extCurve1 (Z_i x) := by simp [c₁, hZx]
+            rw [this] at hwtr; exact hwtr⟩
+        refine ⟨hρb, hf₁_conf.1.mono fun _ h => h.1, hf₁_conf.2.injOn.mono fun _ h => h.1,
+          fun w hw => hU₁_sub (hf₁_conf.2.mapsTo hw.1), fun t ht L hLA hLc => ?_⟩
+        have hcl_sh : closure (f₁ x '' shiftedHalfDisk 0 ρ_b) ⊆ Metric.ball c_b r_b := by
+          simpa [shiftedHalfDisk, halfDisk] using hcl_sub_B
+        have havoid := slitBall_boundary_avoidance Metric.isOpen_ball hK_cl hdisj_A
+          (hU₁_eq ▸ hf₁_conf) hcl_sh (by simpa using ht) hLA hLc
+        exact havoid.filter_mono (nhdsWithin_mono _ fun _ hw => hw.1)
+      have hba := ae_twoCut_bank_oddAcross_of_1cut_chart hk h22 h25_1 hf idx m₀ m₁ q₀ q₁ hGM₂ hGM_i hρb
+        hf₁_rec hE₁_bc_m hf₁_bc
+      refine ⟨M₂, f₁, hGM₂, ?_⟩
+      filter_upwards [hba, hZi_ae, (hreg idx).2] with x hx hZx hregx _ _ _ _ hq hz_out ha_off ⟨n_in, hbd_all⟩ hmaps hcl
+      have hc1_eq : c₁ x = prefixCurveOfRay (z idx) (γ x idx m_i, (q_i : ℝ)) := by
+        simp [c₁, hZx, extCurve1, Z_i, cappedOneCut, min_eq_left hq.le]
+      have hxE : x ∈ E₁_good := by
+        refine ⟨?_, ?_, ?_⟩
+        · rw [hc1_eq]; intro hmem; obtain ⟨u, huB, hueq⟩ := hmem
+          have hst : (prefixCurveOfRay (z idx) (γ x idx m_i, (q_i : ℝ))).start = pt (z idx) := by
+            simp [prefixCurveOfRay, (hregx.2.2.1 m_i).1, Curve.ofRaw]
+          rw [hst] at hueq; exact hz_out (OnePoint.coe_injective hueq.symm ▸ huB)
+        · rw [hc1_eq]; intro hmem
+          obtain ⟨u, hu, hueq⟩ := hmem
+          simp [prefixCurveOfRay, (hregx.2.2.1 m_i).1, Curve.ofRaw] at hueq
+          split_ifs at hueq <;> exact OnePoint.coe_ne_infty _ hueq
+        · refine ⟨ha_off.1, fun hmem => ha_off.2 ?_⟩
+          rw [hc1_eq] at hmem
+          exact subset_closure (by
+            obtain ⟨u, hu, hueq⟩ := hmem
+            simp [prefixCurveOfRay, (hregx.2.2.1 m_i).1, Curve.ofRaw] at hueq
+            split_ifs at hueq with hu0
+            · exact ⟨(q_i : ℝ), ⟨hregx.1.2.1.1 hq.le, le_rfl⟩, by
+                have := OnePoint.coe_injective hueq; exact hregx.1.2.1 (q_i : ℝ) ▸ this⟩
+            · exact ⟨(q_i : ℝ) + Real.log u.1,
+                ⟨hregx.1.2.1.1 (by linarith [Real.log_nonpos (not_le.1 hu0).le u.2.2, hq.le]),
+                 by linarith [Real.log_nonpos (not_le.1 hu0).le u.2.2]⟩,
+                by rw [hregx.1.2.2.2 m_i _ (by linarith [Real.log_nonpos (not_le.1 hu0).le u.2.2, hq.le])]; exact OnePoint.coe_injective hueq⟩)
+      have hx_bc : x ∈ E₁_bc := ⟨hxE, n_in, fun p hp => hbd_all (Q_pt p) hp⟩
+      have hbdd : Bornology.IsBounded (f₁ x '' halfDisk ρ_b) :=
+        Metric.isBounded_closedBall.subset fun _ ⟨w, hw, rfl⟩ => Metric.mem_closedBall.2 (hbd_all w hw)
+      exact hx hx_bc hq hmaps hbdd hcl
     · refine ⟨M₂, fun _ => id, hGM₂, Eventually.of_forall fun _ h1 h2 h3 h4 => (hprm ⟨h1, h2, h3, h4⟩).elim⟩
   -- Intersect all countably many `P`-a.e. events (regularity, `ae_X_mem_Ioo_rat`, active corridors, critical exclusions, 1-cut bank oddness):
   choose M₂_act f_act a_act G₀_act G₁_act hGM₂_act hact_ae using hactive_all
@@ -4893,55 +4942,75 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
     (ρ := 2 - k) (N29_1.legal_lifted_of_generated (hreg₁.2.1 m₁) (by linarith [hk.2]) (q₁ : ℝ))
   let o₀ := PlaneTurn.before (r₀.w (q₀ : ℝ)) (r₀.v (q₀ : ℝ)) (2 - k) zo₀ (1 / 16) xo₀
   let o₁ := PlaneTurn.before (r₁.w (q₁ : ℝ)) (r₁.v (q₁ : ℝ)) (2 - k) zo₁ (1 / 16) xo₁
-  -- Real Schwarz reflection at each isolated slit tip `idx ∈ {0, 1}` using `opening_f_conformal_H`,
-  -- `opening_inv_f`, `exists_reflected_launch_of_slitBall`, and the Schwarz reflection formula `‖G(star w)‖ = ‖G w‖⁻¹`!
+  -- Real Schwarz reflection at each isolated slit tip `idx ∈ {0, 1}` using `Extended.*`, `opening_f_maps_Hbar`,
+  -- `opening_f_norm_real`, and `exists_reflected_launch_of_slitBall`!
   have hex_refl_tip : ∀ (idx : Fin 2),
       let r_c := if idx = 0 then r₀ else r₁
       let q_c : ℚ := if idx = 0 then q₀ else q₁
       let o_c := if idx = 0 then o₀ else o₁
       let tip_c := (a idx).pos (q_c : ℝ)
-      ∃ (G_c : ℂ → ℂ) (ρ_c : ℝ), 0 < ρ_c ∧
+      let g_c : ℂ → ℂ := fun w => localCoord (r_c.inv (q_c : ℝ)) (o_c.f w) + z idx
+      let g_inv_c : ℂ → ℂ := fun w => o_c.inv (localCoord (r_c.j (q_c : ℝ)) (w - z idx))
+      ∃ (G_c : ℂ → ℂ) (ρ_c : ℝ), 0 < ρ_c ∧ ρ_c ≤ o_c.R ∧
         DifferentiableOn ℂ G_c (Metric.ball 0 ρ_c) ∧
-        EqOn G_c (Φ₂ ∘ fun w => localCoord (r_c.inv (q_c : ℝ)) (o_c.f w) + z idx) (halfDisk ρ_c) ∧
+        EqOn G_c (Φ₂ ∘ g_c) (Metric.ball (0 : ℂ) ρ_c ∩ H) ∧
         (∀ w ∈ Metric.ball (0 : ℂ) ρ_c, w.im = 0 → ‖G_c w‖ = 1) ∧
-        (∀ w ∈ Metric.ball (0 : ℂ) ρ_c, w.im < 0 → 1 < ‖G_c w‖) ∧
-        IsOpen (G_c '' Metric.ball 0 ρ_c) ∧
-        (∀ w ∈ halfDisk ρ_c, localCoord (r_c.inv (q_c : ℝ)) (o_c.f w) + z idx ∈
-          U₂ ∩ Metric.ball tip_c (dist ((a 0).pos (q₀ : ℝ)) ((a 1).pos (q₁ : ℝ)) / 3)) := by
+        (∀ w ∈ Metric.ball (0 : ℂ) ρ_c ∩ H, g_c w ∈
+          U₂ ∩ Metric.ball tip_c (dist ((a 0).pos (q₀ : ℝ)) ((a 1).pos (q₁ : ℝ)) / 3)) ∧
+        (∀ w ∈ Metric.ball (0 : ℂ) ρ_c ∩ H, g_inv_c (g_c w) = w) ∧
+        DifferentiableOn ℂ g_inv_c U₂ ∧ InjOn g_inv_c U₂ ∧ MapsTo g_inv_c U₂ H ∧
+        (∀ w ∈ U₂, g_c (g_inv_c w) = w) ∧
+        (∀ (β : ℂ), ‖β‖ = 1 → β * G_c 0 = -1 →
+          Tendsto (g_inv_c ∘ receiveInverse β 1 Ψ₂) (𝓝[H] (0 : ℂ)) (𝓝 0)) := by
     intro idx
     have hsep_pos : 0 < dist ((a 0).pos (q₀ : ℝ)) ((a 1).pos (q₁ : ℝ)) / 3 :=
       div_pos (dist_pos.2 htips_ne) three_pos
-    -- Uniform proof for `idx = 0` or `idx = 1` via `opening_f_maps_H`, `opening_inv_f`, `exists_reflected_launch_of_slitBall`!
     let r_c := if idx = 0 then r₀ else r₁
     let q_c : ℚ := if idx = 0 then q₀ else q₁
+    let s_c : ℝ := if idx = 0 then s else t
+    let s'_c : ℝ := if idx = 0 then s' else t'
     let o_c := if idx = 0 then o₀ else o₁
     let tip_c := (a idx).pos (q_c : ℝ)
+    have hqs_c : (q_c : ℝ) < s_c := by fin_cases idx <;> simpa [q_c, s_c] using ‹_›
+    have hss'_c : s_c < s'_c := by fin_cases idx <;> simpa [s_c, s'_c] using ‹_›
+    have hs'm_c : s'_c < (if idx = 0 then Ray.endTime (around b.U (z 0)) (γ x 0) m₀ else Ray.endTime (around b.U (z 1)) (γ x 1) m₁) := by
+      fin_cases idx <;> simpa [s'_c] using ‹_›
     have hov : o_c.valid := by fin_cases idx <;> simpa [o_c] using ‹_›
-    have hgeo_c : r_c.geometricTo (q_c : ℝ) := by
+    have hgeo_c : r_c.geometricTo s'_c := by
       fin_cases idx
-      · exact (hreg₀.2.2.1 m₀).mono (hq₀s.le.trans (hss'.le.trans hm₀.le))
-      · exact (hreg₁.2.2.1 m₁).mono (hq₁t.le.trans (htt'.le.trans hm₁.le))
-    have htip_c : r_c.atTip (q_c : ℝ) := (hgeo_c.2.2.2 (q_c : ℝ) le_rfl).2.1
+      · exact (hreg₀.2.2.1 m₀).mono hm₀.le
+      · exact (hreg₁.2.2.1 m₁).mono hm₁.le
+    have hq_le_s' : (q_c : ℝ) ≤ s'_c := hqs_c.le.trans hss'_c.le
+    have htip_c : r_c.atTip (q_c : ℝ) := (hgeo_c.2.2.2 (q_c : ℝ) hq_le_s').2.1
+    have hK_cpt : IsCompact (r_c.trace (q_c : ℝ)) := isCompact_trace_of_geometricTo hgeo_c hq_le_s'
+    have hof0 : o_c.f 0 = cis (r_c.w (q_c : ℝ)) := by
+      unfold Opening.f Opening.poleImage
+      have hz_ne : o_c.z ≠ 0 := fun h => by have := congrArg Complex.im h; simp at this; linarith [hov.2.1, hov.2.2.1]
+      have hsz_ne : star o_c.z ≠ 0 := by rw [ne_eq, star_eq_zero]; exact hz_ne
+      field_simp [hz_ne, hsz_ne]; ring
     have hof_H : ∀ w ∈ H, o_c.f w ∈ D := fun w hw => opening_f_maps_H hov hw
-    have hof_diff : DifferentiableOn ℂ o_c.f (Metric.ball 0 (3 * o_c.R)) := opening_f_differentiableOn hov
+    have hof_diff : DifferentiableOn ℂ o_c.f (Metric.ball (0 : ℂ) (2 * o_c.R)) := opening_f_differentiableOn hov
+    have hof_cont0 : ContinuousAt o_c.f 0 :=
+      (hof_diff.differentiableAt (Metric.ball_mem_nhds 0 (by linarith [hov.2.1]))).continuousAt
+    have hinv_cont : ContinuousOn (r_c.inv (q_c : ℝ)) (closure disc) := htip_c.1.1.2
     let g_c : ℂ → ℂ := fun w => localCoord (r_c.inv (q_c : ℝ)) (o_c.f w) + z idx
     let g_inv_c : ℂ → ℂ := fun w => o_c.inv (localCoord (r_c.j (q_c : ℝ)) (w - z idx))
-    -- Pick small `r_g ∈ (0, 2 * o_c.R)` such that `g_c '' halfDisk r_g ⊆ U₂ ∩ ball tip_c (sep/3)` and `g_c '' (ball 0 r_g ∩ ℝ)`
-    -- lands on the isolated slit `(a idx).earlier q_c ⊆ ∂U₂` (away from the other slit `(a (1-idx)).earlier`)!
-    have hg_tendsto_tip : Tendsto g_c (𝓝[H] (0 : ℂ)) (𝓝 tip_c) := by
-      have hof_0 : Tendsto o_c.f (𝓝[H] (0 : ℂ)) (𝓝 (cis (r_c.w (q_c : ℝ)))) := by
-        have hc := (hof_diff.continuousOn.continuousAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (by linarith [hov.2.1])))).tendsto
-        simpa [o_c, PlaneTurn.opening_f_zero] using hc.mono_left nhdsWithin_le_nhds
-      have hinv_c : ContinuousWithinAt (fun u => localCoord (r_c.inv (q_c : ℝ)) u + z idx) D (cis (r_c.w (q_c : ℝ))) :=
-        (htip_c.1.1.continuousWithinAt_inv_at_tip htip_c.2).add continuousWithinAt_const
-      have hcomp := hinv_c.tendsto.comp (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hof_0
-        (eventually_nhdsWithin_of_forall fun w hw => hof_H w hw))
-      have hval_tip : localCoord (r_c.inv (q_c : ℝ)) (cis (r_c.w (q_c : ℝ))) + z idx = tip_c := by
-        fin_cases idx
-        · simp [tip_c, htip_c.2, hreg₀.1.2.2.2 m₀ (q₀ : ℝ) (hq₀s.le.trans (hss'.le.trans hm₀.le)), localCoord, value]
-        · simp [tip_c, htip_c.2, hreg₁.1.2.2.2 m₁ (q₁ : ℝ) (hq₁t.le.trans (htt'.le.trans hm₁.le)), localCoord, value]
-      rwa [hval_tip] at hcomp
-    -- Separate `tip_c` from the complementary slit `(a (1-idx)).earlier` and `B_bigᶜ` by positive distance `δ_sep`:
+    have hpos_rc : ∀ u ≤ s'_c, (a idx).pos u = r_c.η u + z idx := fun u hu => by
+      fin_cases idx
+      · exact hreg₀.1.2.2.2 m₀ u (hu.trans hm₀.le)
+      · exact hreg₁.1.2.2.2 m₁ u (hu.trans hm₁.le)
+    have htr_sub_earl : (fun u => u + z idx) '' r_c.trace (q_c : ℝ) ⊆ (a idx).earlier (q_c : ℝ) := by
+      rintro _ ⟨u, hu, rfl⟩
+      rcases hu with rfl | ⟨v, hv, rfl⟩
+      · simpa using hreg₀.1.2.1 (q₀ : ℝ) |> fun _ => by
+          fin_cases idx
+          · simpa using hreg₀.1.2.1 (q₀ : ℝ)
+          · simpa using hreg₁.1.2.1 (q₁ : ℝ)
+      · exact subset_closure ⟨v, ⟨by
+          fin_cases idx
+          · exact hreg₀.1.2.1.1 (hv.trans (hq_le_s'.trans hm₀.le))
+          · exact hreg₁.1.2.1.1 (hv.trans (hq_le_s'.trans hm₁.le)), hv⟩,
+          (hpos_rc v (hv.trans hq_le_s')).symm⟩
     have htip_B : tip_c ∈ B_big := by
       fin_cases idx
       · exact hB₀ ⟨(q₀ : ℝ), ⟨le_rfl, hq₀s.le.trans hss'.le⟩, rfl⟩
@@ -4950,103 +5019,245 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
       fin_cases idx
       · exact fun hm => Set.disjoint_left.1 hdisj₀ ⟨(q₀ : ℝ), ⟨le_rfl, hq₀s.le.trans hss'.le⟩, rfl⟩ hm
       · exact fun hm => Set.disjoint_left.1 hdisj₁ ⟨(q₁ : ℝ), ⟨le_rfl, hq₁t.le.trans htt'.le⟩, rfl⟩ hm
-    have hopen_nbr : IsOpen (B_big ∩ Metric.ball tip_c (dist ((a 0).pos (q₀ : ℝ)) ((a 1).pos (q₁ : ℝ)) / 3) ∩
-        (if idx = 0 then (a 1).earlier (q₁ : ℝ) else (a 0).earlier (q₀ : ℝ))ᶜ) :=
+    let W_nbr : Set ℂ := B_big ∩ Metric.ball tip_c (dist ((a 0).pos (q₀ : ℝ)) ((a 1).pos (q₁ : ℝ)) / 3) ∩
+      (if idx = 0 then (a 1).earlier (q₁ : ℝ) else (a 0).earlier (q₀ : ℝ))ᶜ
+    have hopen_W : IsOpen W_nbr :=
       (Metric.isOpen_ball.inter Metric.isOpen_ball).inter (by fin_cases idx <;> exact isClosed_closure.isOpen_compl)
-    obtain ⟨r_g', hr_g', hr_g'_maps⟩ := Metric.eventually_nhdsWithin_iff.1
-      (hg_tendsto_tip.eventually (hopen_nbr.mem_nhds ⟨⟨htip_B, Metric.mem_ball_self hsep_pos⟩, htip_not_other⟩))
-    let r_g := min (r_g' / 2) o_c.R
-    have hr_g : 0 < r_g := lt_min (half_pos hr_g') hov.2.1
-    have hg_maps_U : MapsTo g_c (Metric.ball (0 : ℂ) r_g ∩ H) U₂ := by
-      -- `g_c '' (ball 0 r_g ∩ H)` is connected, avoids BOTH slits, lies in `B_big`, and touches `U₂` near the tip!
-      have hconn : IsPreconnected (g_c '' (Metric.ball (0 : ℂ) r_g ∩ H)) := by
-        have hhd_conn : IsPreconnected (Metric.ball (0 : ℂ) r_g ∩ H) :=
-          ((convex_ball (0 : ℂ) r_g).inter (convex_halfSpace_im_gt 0)).isPreconnected
-        refine hhd_conn.image g_c fun w hw => ?_
-        have h1 : o_c.f w ∈ D := hof_H w hw.2
-        have hne_p : r_c.inv (q_c : ℝ) (pt (o_c.f w)) ≠ pole := by
-          have := htip_c.1.1.2.2.2.1 (pt (o_c.f w)) (Or.inl ⟨o_c.f w, h1, rfl⟩)
-          exact fun hp => by
-            have h0 := htip_c.1.1.2.2.2.2.2
-            have heq := htip_c.1.1.2.1 (Or.inl ⟨o_c.f w, h1, rfl⟩) (Or.inl ⟨0, Metric.mem_ball_self zero_lt_one, rfl⟩) (hp.trans h0.symm)
-            have := OnePoint.coe_injective heq
-            exact absurd this (opening_f_ne_zero hov ⟨hw.2, Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1⟩)
-        exact ((htip_c.1.1.2.2.2 (o_c.f w) h1 hne_p).continuousAt.comp
-          ((hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1))).continuousAt)).add continuousAt_const |>.continuousWithinAt
-      have hsub_off : g_c '' (Metric.ball (0 : ℂ) r_g ∩ H) ⊆ B_big \ ((a 0).earlier (q₀ : ℝ) ∪ (a 1).earlier (q₁ : ℝ)) := by
-        rintro _ ⟨w, hw, rfl⟩
-        have hmem := hr_g'_maps (Metric.mem_ball.2 ((Metric.mem_ball.1 hw.1).trans_le ((min_le_left _ _).trans (half_lt_self hr_g').le))) hw.2
-        refine ⟨hmem.1.1, fun hu => ?_⟩
-        -- `g_c w - z idx ∈ unboundedComp (r_c.trace q_c)` is disjoint from `r_c.trace q_c = (a idx).earlier q_c - z idx`,
-        -- and `hmem.2` already excludes the other slit!
+    have hopen_sph : IsOpen (pt '' ((fun w => w - z idx) '' W_nbr)) :=
+      OnePoint.isOpenEmbedding_coe.isOpenMap _ ((Homeomorph.subRight (z idx)).isOpenMap _ hopen_W)
+    have hval0 : r_c.inv (q_c : ℝ) (pt (o_c.f 0)) ∈ pt '' ((fun w => w - z idx) '' W_nbr) := by
+      rw [hof0, htip_c.2]
+      refine ⟨r_c.η (q_c : ℝ), ⟨tip_c, ⟨⟨htip_B, Metric.mem_ball_self hsep_pos⟩, htip_not_other⟩, ?_⟩, rfl⟩
+      rw [hpos_rc (q_c : ℝ) hq_le_s']; ring
+    have hpre_nhds : (fun w => r_c.inv (q_c : ℝ) (pt (o_c.f w))) ⁻¹' (pt '' ((fun w => w - z idx) '' W_nbr)) ∈ 𝓝[Hbar] (0 : ℂ) := by
+      have hmt : Tendsto (fun w => pt (o_c.f w)) (𝓝[Hbar] (0 : ℂ)) (𝓝[closure disc] (pt (o_c.f 0))) := by
+        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+          (OnePoint.continuous_coe.continuousAt.tendsto.comp (hof_cont0.tendsto.mono_left nhdsWithin_le_nhds)) ?_
+        filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds (0 : ℂ) (by linarith [hov.2.1])), self_mem_nhdsWithin]
+          with w _ hwH
+        exact image_closure_subset_closure_image OnePoint.continuous_coe ⟨o_c.f w, opening_f_maps_Hbar hov hwH, rfl⟩
+      have h0cl : pt (o_c.f 0) ∈ closure disc := by
+        rw [hof0]; exact image_closure_subset_closure_image OnePoint.continuous_coe
+          ⟨cis (r_c.w (q_c : ℝ)), by rw [closure_ball _ one_ne_zero, mem_closedBall_zero_iff]; exact (Lib.norm_cis _).le, rfl⟩
+      exact hmt ((hinv_cont (pt (o_c.f 0)) h0cl) (hopen_sph.mem_nhds hval0))
+    obtain ⟨r_g', hr_g', hr_g'_sub⟩ := Metric.mem_nhdsWithin_iff.1 hpre_nhds
+    let r_g := min r_g' o_c.R
+    have hr_g : 0 < r_g := lt_min hr_g' hov.2.1
+    -- Every point `w ∈ U₂` has `pt (w - z idx) ∈ r_c.domain q_c`:
+    have hU_dom : ∀ w ∈ U₂, pt (w - z idx) ∈ r_c.domain (q_c : ℝ) := by
+      have hs_U2 : (a idx).pos s_c ∈ U₂ := by
         fin_cases idx
-        · rcases hu with h0 | h1
-          · exact htip_c.1.1.inv_notMem_trace (hof_H w hw.2) (by simpa [g_c] using h0)
-          · exact hmem.2 h1
-        · rcases hu with h0 | h1
-          · exact hmem.2 h0
-          · exact htip_c.1.1.inv_notMem_trace (hof_H w hw.2) (by simpa [g_c] using h1)
-      -- Since the tail `(a idx).pos '' Ioc q_c ...` enters `U₂` and approaches `tip_c`, it meets `g_c '' (ball 0 r_g ∩ H)`,
-      -- forcing `g_c '' (ball 0 r_g ∩ H) ⊆ U₂`!
+        · exact hU_sub (Or.inl ⟨s, ⟨hq₀s, hss'.le⟩, rfl⟩)
+        · exact hU_sub (Or.inr ⟨t, ⟨hq₁t, htt'.le⟩, rfl⟩)
+      have hs_not_tr : r_c.η s_c ∉ r_c.trace (q_c : ℝ) := fun htr => by
+        have hmem_e : (a idx).pos s_c ∈ (a idx).earlier (q_c : ℝ) :=
+          htr_sub_earl ⟨r_c.η s_c, htr, (hpos_rc s_c hss'_c.le).symm⟩
+        have hnot := (connectedComponentIn_subset _ _ hs_U2).2
+        fin_cases idx
+        · exact hnot (Or.inl hmem_e)
+        · exact hnot (Or.inr hmem_e)
+      set u_c : ℝ≥0 := (s_c - (q_c : ℝ)).toNNReal
+      have hu_coe : (u_c : ℝ) = s_c - (q_c : ℝ) := Real.coe_toNNReal _ (sub_nonneg.2 hqs_c.le)
+      have hstep := (hgeo_c.2.2.2 (q_c : ℝ) hq_le_s').2.2.2 u_c (by rw [hu_coe, add_sub_cancel]; exact hss'_c.le)
+      have htip_D : (r_c.inward (q_c : ℝ)).tip u_c ∈ D := by
+        by_contra hnotD
+        have hfr_d : pt ((r_c.inward (q_c : ℝ)).tip u_c) ∈ frontier disc := by
+          refine ⟨image_closure_subset_closure_image OnePoint.continuous_coe ⟨_, RadSew.radialInv_mem_closure, rfl⟩, ?_⟩
+          rw [isOpen_disc.interior_eq]; rintro ⟨z', hz', hzeq⟩; exact hnotD (OnePoint.coe_injective hzeq ▸ hz')
+        have hinv_fr := htip_c.1.1.mapsTo_frontier hfr_d
+        have h1 := hstep.2.1; rw [hu_coe, add_sub_cancel] at h1; rw [h1] at hinv_fr
+        have hcomp_open : IsOpen (r_c.domain (q_c : ℝ)) := isOpen_unboundedComp hK_cpt
+        have hmem_c : pt (r_c.η s_c) ∈ r_c.domain (q_c : ℝ) :=
+          isClosed_connectedComponentIn_inter_compl (hK_cpt.image OnePoint.continuous_coe).isClosed.isOpen_compl
+            ⟨hinv_fr.1, fun ⟨y, hy, heq⟩ => hs_not_tr (OnePoint.coe_injective heq ▸ hy)⟩
+        exact hinv_fr.2 (hcomp_open.interior_eq ▸ hmem_c)
+      have hs_dom : pt (r_c.η s_c) ∈ r_c.domain (q_c : ℝ) := by
+        have h1 := hstep.2.1; rw [hu_coe, add_sub_cancel] at h1; rw [← h1]
+        exact htip_c.1.1.1.2.2.1.mapsTo ⟨_, htip_D, rfl⟩
+      have hU_conn : IsPreconnected ((fun y => pt (y - z idx)) '' U₂) :=
+        isPreconnected_connectedComponentIn.image _
+          (OnePoint.continuous_coe.comp (continuous_id.sub continuous_const)).continuousOn
+      have hU_compl : (fun y => pt (y - z idx)) '' U₂ ⊆ (pt '' r_c.trace (q_c : ℝ))ᶜ := by
+        rintro _ ⟨y, hy, rfl⟩ ⟨q, hq, hqeq⟩
+        have hy_e : y ∈ (a idx).earlier (q_c : ℝ) :=
+          htr_sub_earl ⟨q, hq, by rw [← OnePoint.coe_injective hqeq]; ring⟩
+        have hnot := (connectedComponentIn_subset _ _ hy).2
+        fin_cases idx
+        · exact hnot (Or.inl hy_e)
+        · exact hnot (Or.inr hy_e)
+      have hcc : r_c.domain (q_c : ℝ) = connectedComponentIn (pt '' r_c.trace (q_c : ℝ))ᶜ (pt (r_c.η s_c)) :=
+        (connectedComponentIn_eq hs_dom).symm
+      rw [hcc]
       intro w hw
-      have hmeet : (g_c '' (Metric.ball (0 : ℂ) r_g ∩ H) ∩ U₂).Nonempty := by
-        -- For `u` slightly past `q_c`, `(a idx).pos u ∈ U₂` and `g_inv_c ((a idx).pos u) ∈ ball 0 r_g ∩ H`!
-        have hlim_tip : Tendsto (fun u => (a idx).pos u) (𝓝[>] (q_c : ℝ)) (𝓝 tip_c) := by
-          fin_cases idx
-          · exact (hcont₀ (q₀ : ℝ) ⟨le_rfl, hq₀s.le.trans hss'.le⟩).tendsto.mono_left (nhdsWithin_mono _ fun u hu => ⟨hu.le, by linarith⟩)
-          · exact (hcont₁ (q₁ : ℝ) ⟨le_rfl, hq₁t.le.trans htt'.le⟩).tendsto.mono_left (nhdsWithin_mono _ fun u hu => ⟨hu.le, by linarith⟩)
-        have hopen_im : IsOpen (g_c '' (Metric.ball (0 : ℂ) r_g ∩ H)) :=
-          QuantumZipper.CA.isOpen_image_of_injOn (Metric.isOpen_ball.inter QuantumZipper.isOpen_H)
-            (fun w' hw' => by
-              have h1 := hof_H w' hw'.2
-              exact ((htip_c.1.1.2.2.2 (o_c.f w') h1 (htip_c.1.1.inv_ne_pole_of_ne_zero h1 (opening_f_ne_zero hov ⟨hw'.2, Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw'.1⟩))).comp w'
-                (hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw'.1)))).add (differentiableAt_const _) |>.differentiableWithinAt)
-            (fun w₁ hw₁ w₂ hw₂ h => by
-              have := add_right_cancel h
-              exact opening_f_injOn hov hw₁.2 hw₂.2 (OnePoint.coe_injective (htip_c.1.1.2.1 (Or.inl ⟨_, hof_H w₁ hw₁.2, rfl⟩) (Or.inl ⟨_, hof_H w₂ hw₂.2, rfl⟩) (by simpa [localCoord] using this))))
-            Subset.rfl (Metric.isOpen_ball.inter QuantumZipper.isOpen_H)
-        -- Every point of `(a idx).pos '' Ioc q_c ...` near `q_c` maps under `r_c.j q_c` close to `cis (r_c.w q_c)`, hence into `o_c.f '' (ball 0 r_g ∩ H)`!
-        obtain ⟨v, hv_in, hv_U2⟩ : ∃ v ∈ g_c '' (Metric.ball (0 : ℂ) r_g ∩ H), v ∈ U₂ := by
-          have hstep : ∀ᶠ u in 𝓝[>] (q_c : ℝ), (a idx).pos u ∈ U₂ ∧ g_inv_c ((a idx).pos u) ∈ Metric.ball (0 : ℂ) r_g ∩ H := by
-            -- By `(hgeo_c.2.2.2 q_c le_rfl).2.2.1`: `r_c.inward q_c` tip is continuous at `0` with value `cis (r_c.w q_c)`,
-            -- so `o_c.inv (r_c.inward q_c |>.tip (u - q_c)) → o_c.inv (cis (r_c.w q_c)) = 0` in `H`!
-            have h1 := (hgeo_c.2.2.2 (q_c : ℝ) le_rfl).2.2.1
-            have h2 : Tendsto (fun u => g_inv_c ((a idx).pos u)) (𝓝[>] (q_c : ℝ)) (𝓝 (0 : ℂ)) :=
-              (opening_inv_tendsto_zero hov).comp (h1.tendsto_tip_of_pos)
-            filter_upwards [h2.eventually (Metric.ball_mem_nhds 0 hr_g),
-              (hopen_nbr.mem_nhds ⟨⟨htip_B, Metric.mem_ball_self hsep_pos⟩, htip_not_other⟩ |> hlim_tip.eventually),
-              eventually_nhdsWithin_iff.2 (Ioo_mem_nhdsWithin_Ioi ⟨le_rfl, by fin_cases idx; exact hq₀s; exact hq₁t⟩)]
-              with u huB _ huI
-            have hu_U2 : (a idx).pos u ∈ U₂ := by
-              fin_cases idx
-              · exact hU_sub (Or.inl ⟨u, ⟨huI.1, huI.2.le.trans hss'.le⟩, rfl⟩)
-              · exact hU_sub (Or.inr ⟨u, ⟨huI.1, huI.2.le.trans htt'.le⟩, rfl⟩)
-            exact ⟨hu_U2, huB, opening_inv_maps_D hov (htip_c.1.1.jCoord_mem_D_of_notMem_trace (by simpa using hu_U2))⟩
-          obtain ⟨u, huU2, huB⟩ := hstep.exists
-          exact ⟨(a idx).pos u, ⟨g_inv_c ((a idx).pos u), huB, by
-            simp [g_c, g_inv_c, opening_f_inv hov (htip_c.1.1.jCoord_mem_D_of_notMem_trace (by simpa using huU2)),
-              htip_c.1.1.inv_jCoord_eq (by simpa using huU2)]⟩, huU2⟩
-        exact ⟨v, hv_in, hv_U2⟩
-      obtain ⟨v, hv1, hv2⟩ := hmeet
-      exact (isPreconnected_iff_subset_connectedComponentIn.1 hconn hsub_off hv1) |> fun hsub =>
-        by rw [connectedComponentIn_eq hv2] at hsub; exact hsub ⟨w, hw, rfl⟩
-    have hnorm_bdry : ∀ t : ℝ, (t : ℂ) ∈ Metric.ball (0 : ℂ) r_g →
-        Tendsto (fun w => ‖Φ₂ (g_c w)‖) (𝓝[H] (t : ℂ)) (𝓝 1) := by
-      intro t ht
-      -- As `w → t` in `H`, `g_c w` approaches a point `y ∈ r_c.trace q_c + z idx ⊆ U₂ᶜ`, so `Φ₂ (g_c w)` leaves every compact disk `closedBall 0 r_in`!
-      have hg_lim : ∃ y ∉ U₂, Tendsto g_c (𝓝[H] (t : ℂ)) (𝓝 y) := by
-        have ht_ball : (t : ℂ) ∈ Metric.ball (0 : ℂ) (3 * o_c.R) :=
-          Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) ht
-        have hof_lim : Tendsto o_c.f (𝓝[H] (t : ℂ)) (𝓝 (o_c.f (t : ℂ))) :=
-          (hof_diff.continuousOn.continuousAt (Metric.isOpen_ball.mem_nhds ht_ball)).tendsto.mono_left nhdsWithin_le_nhds
-        obtain ⟨y, hy_tr, hy_lim⟩ := htip_c.1.1.tendsto_inv_boundary_of_norm_one
-          (opening_f_norm_one_on_real hov ht_ball) hof_lim
-        refine ⟨y + z idx, fun hyU2 => ?_, hy_lim.add tendsto_const_nhds⟩
-        have hnot := ((connectedComponentIn_subset _ _).trans diff_subset) hyU2
+      exact (hU_conn.subset_connectedComponentIn ⟨(a idx).pos s_c, hs_U2, by rw [hpos_rc s_c hss'_c.le]; simp⟩ hU_compl) ⟨w, hw, rfl⟩
+    -- Prove `0 ∈ closure (g_inv_c '' U₂)` along `(a idx).pos (q_c + (s_c - q_c) / (n + 2)) ∈ U₂`!
+    have h0_cl : (0 : ℂ) ∈ closure (g_inv_c '' U₂) := by
+      have hIoc_U : ∀ v ∈ Ioc (q_c : ℝ) s_c, r_c.η v + z idx ∈ U₂ := fun v hv => by
+        rw [← hpos_rc v (hv.2.trans hss'_c.le)]
         fin_cases idx
-        · exact ((connectedComponentIn_subset _ _ hyU2).2) (Or.inl (by simpa using hy_tr))
-        · exact ((connectedComponentIn_subset _ _ hyU2).2) (Or.inr (by simpa using hy_tr))
-      obtain ⟨y, hy_notU, hg_lim⟩ := hg_lim
+        · exact hU_sub (Or.inl ⟨v, ⟨hv.1, hv.2.trans hss'.le⟩, rfl⟩)
+        · exact hU_sub (Or.inr ⟨v, ⟨hv.1, hv.2.trans htt'.le⟩, rfl⟩)
+      have heq_tip : ∀ v ∈ Ioc (q_c : ℝ) s_c, localCoord (r_c.j (q_c : ℝ)) (r_c.η v) =
+          (r_c.inward (q_c : ℝ)).tip (v - (q_c : ℝ)).toNNReal := fun v hv => by
+        have hdom := hU_dom _ (hIoc_U v hv); rw [add_sub_cancel_right] at hdom
+        set u_v : ℝ≥0 := (v - (q_c : ℝ)).toNNReal
+        have hu_coe : (u_v : ℝ) = v - (q_c : ℝ) := Real.coe_toNNReal _ (sub_nonneg.2 hv.1.le)
+        have hstep := (hgeo_c.2.2.2 (q_c : ℝ) hq_le_s').2.2.2 u_v (by rw [hu_coe, add_sub_cancel]; exact hv.2.trans hss'_c.le)
+        have htip_D : (r_c.inward (q_c : ℝ)).tip u_v ∈ D := by
+          by_contra hnotD
+          have hfr_d : pt ((r_c.inward (q_c : ℝ)).tip u_v) ∈ frontier disc := by
+            refine ⟨image_closure_subset_closure_image OnePoint.continuous_coe ⟨_, RadSew.radialInv_mem_closure, rfl⟩, ?_⟩
+            rw [isOpen_disc.interior_eq]; rintro ⟨z', hz', hzeq⟩; exact hnotD (OnePoint.coe_injective hzeq ▸ hz')
+          have hinv_fr := htip_c.1.1.mapsTo_frontier hfr_d
+          have h1 := hstep.2.1; rw [hu_coe, add_sub_cancel] at h1; rw [h1] at hinv_fr
+          exact hinv_fr.2 ((isOpen_unboundedComp hK_cpt).interior_eq ▸ hdom)
+        obtain ⟨q, hqD, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo hdom
+        have hinv_q : r_c.inv (q_c : ℝ) (pt q) = r_c.inv (q_c : ℝ) (pt ((r_c.inward (q_c : ℝ)).tip u_v)) := by
+          have h1 := hstep.2.1; rw [hu_coe, add_sub_cancel] at h1
+          rw [h1, ← hqeq]; exact htip_c.1.1.inv_inverseOn hdom
+        have hq_eq : q = (r_c.inward (q_c : ℝ)).tip u_v := OnePoint.coe_injective
+          (htip_c.1.1.1.2.2.1.injOn ⟨q, hqD, rfl⟩ ⟨_, htip_D, rfl⟩ hinv_q)
+        simp [localCoord, value, hqeq, hq_eq]
+      have hUc : Continuous r_c.U := by
+        fin_cases idx
+        · exact (hcx 0 m₀).1.1
+        · exact (hcx 1 m₁).1.1
+      have hW_c : Continuous (r_c.inward (q_c : ℝ)).W :=
+        continuous_const.sub ((hUc.comp (continuous_const.add continuous_subtype_val)).sub continuous_const)
+      have htip0 : (r_c.inward (q_c : ℝ)).tip 0 = cis o_c.a.w := by
+        have hW0 : (r_c.inward (q_c : ℝ)).W 0 = r_c.w (q_c : ℝ) := by simp [PlaneRay.inward]
+        change (r_c.inward (q_c : ℝ)).tip 0 = cis (r_c.w (q_c : ℝ))
+        rw [← hW0]; exact radialTip_zero hW_c
+      have hseq_lim : Tendsto (fun n : ℕ => ((s_c - (q_c : ℝ)) / ((n : ℝ) + 2)).toNNReal) atTop (𝓝 0) := by
+        have h1 : Tendsto (fun n : ℕ => (s_c - (q_c : ℝ)) / ((n : ℝ) + 2)) atTop (𝓝 0) := by
+          simpa [mul_zero] using tendsto_const_nhds.mul
+            (tendsto_one_div_add_atTop_nhds_zero_nat.comp (tendsto_add_atTop_nat 1))
+        simpa using continuous_real_toNNReal.continuousAt.tendsto.comp h1
+      have htip_lim : Tendsto (fun n : ℕ => (r_c.inward (q_c : ℝ)).tip ((s_c - (q_c : ℝ)) / ((n : ℝ) + 2)).toNNReal)
+          atTop (𝓝 (cis o_c.a.w)) := by
+        rw [← htip0]
+        refine ((hgeo_c.2.2.2 (q_c : ℝ) hq_le_s').2.2.1 0 (by simpa using hq_le_s')).tendsto.comp ?_
+        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hseq_lim (Eventually.of_forall fun n => ?_)
+        change (q_c : ℝ) + (((s_c - (q_c : ℝ)) / ((n : ℝ) + 2)).toNNReal : ℝ) ≤ s'_c
+        rw [Real.coe_toNNReal _ (div_nonneg (sub_nonneg.2 hqs_c.le) (by positivity))]
+        have hle1 : (s_c - (q_c : ℝ)) / ((n : ℝ) + 2) ≤ s_c - (q_c : ℝ) :=
+          div_le_self (sub_nonneg.2 hqs_c.le) (by linarith)
+        linarith
+      have hlim_inv : Tendsto (fun n : ℕ => o_c.inv ((r_c.inward (q_c : ℝ)).tip ((s_c - (q_c : ℝ)) / ((n : ℝ) + 2)).toNNReal))
+          atTop (𝓝 0) := (opening_inv_tendsto_zero hov).comp htip_lim
+      refine mem_closure_of_tendsto hlim_inv (Eventually.of_forall fun n => ?_)
+      let v_n : ℝ := (q_c : ℝ) + (s_c - (q_c : ℝ)) / ((n : ℝ) + 2)
+      have hv_n : v_n ∈ Ioc (q_c : ℝ) s_c :=
+        ⟨by dsimp [v_n]; linarith [div_pos (sub_pos.2 hqs_c) (show (0 : ℝ) < (n : ℝ) + 2 by positivity)],
+         by dsimp [v_n]; linarith [div_le_self (sub_nonneg.2 hqs_c.le) (show (1 : ℝ) ≤ (n : ℝ) + 2 by linarith)]⟩
+      refine ⟨r_c.η v_n + z idx, hIoc_U v_n hv_n, ?_⟩
+      change o_c.inv (localCoord (r_c.j (q_c : ℝ)) (r_c.η v_n + z idx - z idx)) = _
+      rw [add_sub_cancel_right, heq_tip v_n hv_n]
+      congr 2; dsimp [v_n]; ring_nf
+    -- Now prove `g_c '' (ball 0 r_g ∩ H) ⊆ U₂ ∩ ball tip_c (sep / 3)`:
+    have hg_maps_W : ∀ w ∈ Metric.ball (0 : ℂ) r_g ∩ H, g_c w ∈ W_nbr ∧ g_c w ∉ (a idx).earlier (q_c : ℝ) := fun w hw => by
+      obtain ⟨_, ⟨y, hyW, rfl⟩, hy_eq⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) hw.1, hw.2.le⟩
+      have hgc : g_c w = y := by simp [g_c, localCoord, value, hy_eq]
+      rw [hgc]; refine ⟨hyW, fun hmem_a => ?_⟩
+      -- Note `r_c.inv q_c (pt (o_c.f w)) ∈ r_c.domain q_c`, so `y - z idx ∉ r_c.trace q_c`;
+      -- since `y ∈ B_big` and `r_c.trace q_c + z idx = (a idx).earlier q_c`!
+      have hdom : r_c.inv (q_c : ℝ) (pt (o_c.f w)) ∈ r_c.domain (q_c : ℝ) :=
+        htip_c.1.1.1.2.2.1.mapsTo ⟨o_c.f w, hof_H w hw.2, rfl⟩
+      rw [hy_eq] at hdom
+      have hnot_tr : y - z idx ∉ r_c.trace (q_c : ℝ) := fun h =>
+        (connectedComponentIn_subset _ _ hdom) ⟨y - z idx, h, rfl⟩
+      have hcl_tr : IsClosed ((fun u => u + z idx) '' r_c.trace (q_c : ℝ)) :=
+        (hK_cpt.image (continuous_id.add continuous_const)).isClosed
+      have hearl_sub : (a idx).earlier (q_c : ℝ) ⊆ (fun u => u + z idx) '' r_c.trace (q_c : ℝ) :=
+        closure_minimal (by
+          rintro _ ⟨v, ⟨_, hv⟩, rfl⟩
+          exact ⟨r_c.η v, Or.inr ⟨v, hv, rfl⟩, (hpos_rc v (hv.trans hq_le_s')).symm⟩) hcl_tr
+      obtain ⟨u, hu, hueq⟩ := hearl_sub hmem_a
+      exact hnot_tr (by rw [← hueq, add_sub_cancel_right]; exact hu)
+    have hg_maps_U : MapsTo g_c (Metric.ball (0 : ℂ) r_g ∩ H) U₂ := by
+      have h_hit : ∃ w ∈ Metric.ball (0 : ℂ) r_g ∩ H, g_c w ∈ U₂ := by
+        obtain ⟨u_hit, ⟨w_hit, hw_hit_U, rfl⟩, hu_dist⟩ := Metric.mem_closure_iff.1 h0_cl r_g hr_g
+        have hD_hit : localCoord (r_c.j (q_c : ℝ)) (w_hit - z idx) ∈ D := by
+          obtain ⟨q, hqD, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w_hit hw_hit_U)
+          simpa [localCoord, value, hqeq] using hqD
+        refine ⟨g_inv_c w_hit, ⟨by simpa [Metric.mem_ball, dist_comm] using hu_dist,
+          opening_inv_maps_D hov hD_hit⟩, ?_⟩
+        have hof_back : o_c.f (g_inv_c w_hit) = localCoord (r_c.j (q_c : ℝ)) (w_hit - z idx) :=
+          opening_f_inv hov hD_hit
+        have hgc_eq : g_c (g_inv_c w_hit) = w_hit := by
+          dsimp [g_c]; rw [hof_back]
+          obtain ⟨q, _, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w_hit hw_hit_U)
+          have hinv_back := htip_c.1.1.inv_inverseOn (hU_dom w_hit hw_hit_U)
+          rw [hqeq] at hinv_back
+          simp [localCoord, value, hqeq, hinv_back]
+        rw [hgc_eq]; exact hw_hit_U
+      have hpc : IsPreconnected (g_c '' (Metric.ball (0 : ℂ) r_g ∩ H)) := by
+        have hconv : Convex ℝ (Metric.ball (0 : ℂ) r_g ∩ H) := (convex_ball _ _).inter (convex_halfSpace_im_gt 0)
+        refine hconv.isPreconnected.image _ fun w hw => ?_
+        obtain ⟨_, ⟨_, _, rfl⟩, hy_eq⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) hw.1, hw.2.le⟩
+        have hne_p : r_c.inv (q_c : ℝ) (pt (o_c.f w)) ≠ pole := by rw [hy_eq]; exact OnePoint.coe_ne_infty _
+        exact (((htip_c.1.1.1.2.2.2.2 (o_c.f w) ⟨_, hof_H w hw.2, rfl⟩ hne_p).continuousAt.comp
+          (hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds
+            (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1))).continuousAt).add
+          continuousAt_const).continuousWithinAt
+      obtain ⟨w₀, hw₀, hgw₀⟩ := h_hit
+      have hcc_eq : U₂ = connectedComponentIn (B_big \ ((a 0).earlier (q₀ : ℝ) ∪ (a 1).earlier (q₁ : ℝ))) (g_c w₀) :=
+        (connectedComponentIn_eq hgw₀).symm
+      rw [hcc_eq]
+      exact fun w hw => hpc.subset_connectedComponentIn ⟨w₀, hw₀, rfl⟩
+        (by rintro _ ⟨u, hu, rfl⟩
+            have h1 := hg_maps_W u hu
+            refine ⟨h1.1.1.1, fun hm => ?_⟩
+            fin_cases idx
+            · rcases hm with h0 | h1'; exact h1.2 h0; exact h1.1.2 h1'
+            · rcases hm with h0 | h1'; exact h1.1.2 h0; exact h1.2 h1')
+        ⟨w, hw, rfl⟩
+    have hnorm_bdry : ∀ t_r : ℝ, (t_r : ℂ) ∈ Metric.ball (0 : ℂ) r_g →
+        Tendsto (fun w => ‖Φ₂ (g_c w)‖) (𝓝[H] (t_r : ℂ)) (𝓝 1) := fun t_r ht_r => by
+      obtain ⟨_, ⟨y, hyW, rfl⟩, hy_eq⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) ht_r, by simp [Hbar]⟩
+      have hy_notU : y ∉ U₂ := by
+        have hft_bdry : ‖o_c.f (t_r : ℂ)‖ = 1 := opening_f_norm_real hov t_r
+        have hfr_disc : pt (o_c.f (t_r : ℂ)) ∈ frontier disc := by
+          refine ⟨image_closure_subset_closure_image OnePoint.continuous_coe
+            ⟨o_c.f (t_r : ℂ), by rw [closure_ball _ one_ne_zero, mem_closedBall_zero_iff, hft_bdry], rfl⟩, ?_⟩
+          rw [isOpen_disc.interior_eq]; rintro ⟨z', hz', hzeq⟩
+          have : ‖o_c.f (t_r : ℂ)‖ < 1 := by simpa [OnePoint.coe_injective hzeq] using hz'
+          linarith
+        have hinv_fr := htip_c.1.1.mapsTo_frontier hfr_disc
+        rw [hy_eq] at hinv_fr
+        have hy_tr : y - z idx ∈ r_c.trace (q_c : ℝ) := by
+          by_contra hnot
+          have hcomp_open : IsOpen (r_c.domain (q_c : ℝ)) := isOpen_unboundedComp hK_cpt
+          have hmem_c : pt (y - z idx) ∈ r_c.domain (q_c : ℝ) :=
+            isClosed_connectedComponentIn_inter_compl (hK_cpt.image OnePoint.continuous_coe).isClosed.isOpen_compl
+              ⟨hinv_fr.1, fun ⟨u, hu, heq⟩ => hnot (OnePoint.coe_injective heq ▸ hu)⟩
+          exact hinv_fr.2 (hcomp_open.interior_eq ▸ hmem_c)
+        have hy_a : y ∈ (a idx).earlier (q_c : ℝ) := htr_sub_earl ⟨y - z idx, hy_tr, by ring⟩
+        intro hyU
+        have hnot := (connectedComponentIn_subset _ _ hyU).2
+        fin_cases idx
+        · exact hnot (Or.inl hy_a)
+        · exact hnot (Or.inr hy_a)
+      have hg_lim : Tendsto g_c (𝓝[H] (t_r : ℂ)) (𝓝 y) := by
+        have hof_ct : ContinuousAt o_c.f (t_r : ℂ) :=
+          (hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds
+            (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) ht_r))).continuousAt
+        have hmt : Tendsto (fun w => pt (o_c.f w)) (𝓝[H] (t_r : ℂ)) (𝓝[closure disc] (pt (o_c.f (t_r : ℂ)))) :=
+          tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+            (OnePoint.continuous_coe.continuousAt.tendsto.comp (hof_ct.tendsto.mono_left nhdsWithin_le_nhds))
+            (eventually_nhdsWithin_of_forall fun w hw => subset_closure ⟨o_c.f w, hof_H w hw, rfl⟩)
+        have hcl_t : pt (o_c.f (t_r : ℂ)) ∈ closure disc :=
+          image_closure_subset_closure_image OnePoint.continuous_coe
+            ⟨o_c.f (t_r : ℂ), opening_f_maps_Hbar hov (by simp [Hbar]), rfl⟩
+        have hinv_t : Tendsto (fun w => r_c.inv (q_c : ℝ) (pt (o_c.f w))) (𝓝[H] (t_r : ℂ)) (𝓝 (pt (y - z idx))) :=
+          hy_eq ▸ (hinv_cont _ hcl_t).comp hmt
+        have hloc_t : Tendsto (fun w => localCoord (r_c.inv (q_c : ℝ)) (o_c.f w)) (𝓝[H] (t_r : ℂ)) (𝓝 (y - z idx)) := by
+          rw [← OnePoint.isOpenEmbedding_coe.tendsto_nhds_iff]
+          refine hinv_t.congr' ?_
+          filter_upwards [nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds ht_r), self_mem_nhdsWithin] with w hw hwH
+          obtain ⟨_, ⟨yw, _, rfl⟩, hyw⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) hw, hwH.le⟩
+          simp [localCoord, value, hyw]
+        simpa [g_c] using hloc_t.add tendsto_const_nhds
       rw [Metric.tendsto_nhds]
       intro η hη
       let r_in := max 0 (1 - η / 2)
@@ -5057,7 +5268,7 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
       have hy_notK : y ∉ Ψ₂ '' Metric.closedBall (0 : ℂ) r_in := by
         rintro ⟨v, hv, rfl⟩; exact hy_notU (hΨ₂.2.mapsTo (Metric.closedBall_subset_ball hr_in_lt hv))
       filter_upwards [hg_lim (hK_cl.isOpen_compl.mem_nhds hy_notK),
-        nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds ht), self_mem_nhdsWithin] with w hw_notK hwB hwH
+        nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds ht_r), self_mem_nhdsWithin] with w hw_notK hwB hwH
       have hgw_U : g_c w ∈ U₂ := hg_maps_U ⟨hwB, hwH⟩
       have hΦ_lt1 : ‖Φ₂ (g_c w)‖ < 1 := mem_ball_zero_iff.1 (hΦ₂.2.mapsTo hgw_U)
       have hΦ_gt : r_in < ‖Φ₂ (g_c w)‖ := by
@@ -5065,138 +5276,110 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
         exact hw_notK ⟨Φ₂ (g_c w), mem_closedBall_zero_iff.2 hle, hΨΦ₂ (g_c w) hgw_U⟩
       rw [Real.dist_eq, abs_of_neg (sub_neg.2 hΦ_lt1)]
       linarith [le_max_right (0 : ℝ) (1 - η / 2)]
-    -- Apply `exists_reflected_launch_of_slitBall` cleanly!
-    have hg_diff : DifferentiableOn ℂ g_c (Metric.ball (0 : ℂ) r_g ∩ H) := fun w hw =>
-      ((htip_c.1.1.2.2.2 (o_c.f w) (hof_H w hw.2) (htip_c.1.1.inv_ne_pole_of_ne_zero (hof_H w hw.2)
-        (opening_f_ne_zero hov ⟨hw.2, Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1⟩))).comp w
+    have hg_diff : DifferentiableOn ℂ g_c (Metric.ball (0 : ℂ) r_g ∩ H) := fun w hw => by
+      obtain ⟨_, ⟨yw, _, rfl⟩, hyw⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) hw.1, hw.2.le⟩
+      have hne_p : r_c.inv (q_c : ℝ) (pt (o_c.f w)) ≠ pole := by rw [hyw]; exact OnePoint.coe_ne_infty _
+      exact (((htip_c.1.1.1.2.2.2.2 (o_c.f w) ⟨_, hof_H w hw.2, rfl⟩ hne_p).comp w
         (hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds
           (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1)))).add
-        (differentiableAt_const _) |>.differentiableWithinAt
-    have hg_inj : InjOn g_c (Metric.ball (0 : ℂ) r_g ∩ H) := fun w₁ hw₁ w₂ hw₂ h =>
-      opening_f_injOn hov hw₁.2 hw₂.2 (OnePoint.coe_injective
-        (htip_c.1.1.2.1 (Or.inl ⟨_, hof_H w₁ hw₁.2, rfl⟩) (Or.inl ⟨_, hof_H w₂ hw₂.2, rfl⟩)
-          (by simpa [g_c, localCoord] using add_right_cancel h)))
+        (differentiableAt_const _)).differentiableWithinAt
+    have hg_inj : InjOn g_c (Metric.ball (0 : ℂ) r_g ∩ H) := fun w₁ hw₁ w₂ hw₂ heq => by
+      have h1 := add_right_cancel heq
+      obtain ⟨_, ⟨y₁, _, rfl⟩, hy₁⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) hw₁.1, hw₁.2.le⟩
+      obtain ⟨_, ⟨y₂, _, rfl⟩, hy₂⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) hw₂.1, hw₂.2.le⟩
+      have hinv_eq : r_c.inv (q_c : ℝ) (pt (o_c.f w₁)) = r_c.inv (q_c : ℝ) (pt (o_c.f w₂)) := by
+        rw [hy₁, hy₂]; simp only [localCoord, value, hy₁, hy₂] at h1; rw [h1]
+      exact opening_f_injOn hov hw₁.2 hw₂.2 (OnePoint.coe_injective
+        (htip_c.1.1.1.2.2.1.injOn ⟨_, hof_H w₁ hw₁.2, rfl⟩ ⟨_, hof_H w₂ hw₂.2, rfl⟩ hinv_eq))
     have hg_left : ∀ w ∈ Metric.ball (0 : ℂ) r_g ∩ H, g_inv_c (g_c w) = w := fun w hw => by
-      simp only [g_inv_c, g_c, add_sub_cancel_right, htip_c.1.1.jCoord_inv_eq (hof_H w hw.2)]
+      obtain ⟨_, ⟨y, _, rfl⟩, hy_eq⟩ := hr_g'_sub ⟨Metric.ball_subset_ball (min_le_left _ _) hw.1, hw.2.le⟩
+      have hgc : g_c w - z idx = y - z idx := by simp [g_c, localCoord, value, hy_eq]
+      have hj_eq : r_c.j (q_c : ℝ) (pt (g_c w - z idx)) = pt (o_c.f w) := by
+        rw [hgc, ← hy_eq]; exact htip_c.1.1.inverseOn_inv ⟨_, hof_H w hw.2, rfl⟩
+      simp only [g_inv_c, localCoord, value, hj_eq]
       exact opening_inv_f hov hw.2
     have hginv_diff : DifferentiableOn ℂ g_inv_c U₂ := fun w hw => by
-      have hdom := htip_c.1.1.mem_unboundedComp_of_notMem_trace (by
-        have hnot := (connectedComponentIn_subset _ _ hw).2
-        fin_cases idx
-        · exact fun hm => hnot (Or.inl (by simpa using hm))
-        · exact fun hm => hnot (Or.inr (by simpa using hm)))
+      have hdom := hU_dom w hw
+      have hD : localCoord (r_c.j (q_c : ℝ)) (w - z idx) ∈ D := by
+        obtain ⟨q, hqD, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo hdom
+        simpa [localCoord, value, hqeq] using hqD
       have hd1 := (htip_c.1.1.differentiableOn_inverseOn (w - z idx) hdom).differentiableAt
-        (isOpen_unboundedComp.preimage OnePoint.continuous_coe |>.mem_nhds hdom) |>.comp w
+        (((isOpen_unboundedComp hK_cpt).preimage OnePoint.continuous_coe).mem_nhds hdom) |>.comp w
         (differentiableAt_id.sub (differentiableAt_const _))
       have hd2 : DifferentiableAt ℂ o_c.inv (localCoord (r_c.j (q_c : ℝ)) (w - z idx)) :=
         ((differentiableAt_id.mul (differentiableAt_const _)).sub (differentiableAt_const _)).div
           (differentiableAt_id.sub (differentiableAt_const _))
-          (sub_ne_zero.2 (opening_inv_pole_ne_of_mem_D hov (htip_c.1.1.jCoord_mem_D_of_notMem_trace hdom)))
+          (sub_ne_zero.2 (opening_inv_pole_ne_of_mem_D hov hD))
       exact (hd2.comp w hd1).differentiableWithinAt
     have hginv_inj : InjOn g_inv_c U₂ := fun w₁ hw₁ w₂ hw₂ heq => by
-      have hD₁ := htip_c.1.1.jCoord_mem_D_of_notMem_trace (by
-        have hnot := (connectedComponentIn_subset _ _ hw₁).2; fin_cases idx <;> simp_all)
-      have hD₂ := htip_c.1.1.jCoord_mem_D_of_notMem_trace (by
-        have hnot := (connectedComponentIn_subset _ _ hw₂).2; fin_cases idx <;> simp_all)
-      have h1 := congrArg o_c.f heq
-      rw [opening_f_inv hov hD₁, opening_f_inv hov hD₂] at h1
-      exact sub_left_inj.1 (htip_c.1.1.jCoord_injOn hD₁ hD₂ h1)
-    have hginv_maps : MapsTo g_inv_c U₂ H := fun w hw =>
-      opening_inv_maps_D hov (htip_c.1.1.jCoord_mem_D_of_notMem_trace (by
-        have hnot := (connectedComponentIn_subset _ _ hw).2; fin_cases idx <;> simp_all))
-    obtain ⟨G, ρ_G, hρ_G, hρ_le, hGd, hGe, hGreal, _⟩ :=
+      have hD₁ : localCoord (r_c.j (q_c : ℝ)) (w₁ - z idx) ∈ D := by
+        obtain ⟨q, hqD, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w₁ hw₁)
+        simpa [localCoord, value, hqeq] using hqD
+      have hD₂ : localCoord (r_c.j (q_c : ℝ)) (w₂ - z idx) ∈ D := by
+        obtain ⟨q, hqD, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w₂ hw₂)
+        simpa [localCoord, value, hqeq] using hqD
+      have hj_eq : localCoord (r_c.j (q_c : ℝ)) (w₁ - z idx) = localCoord (r_c.j (q_c : ℝ)) (w₂ - z idx) := by
+        have h1 := congrArg o_c.f heq
+        rwa [opening_f_inv hov hD₁, opening_f_inv hov hD₂] at h1
+      obtain ⟨q₁, _, hq₁⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w₁ hw₁)
+      obtain ⟨q₂, _, hq₂⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w₂ hw₂)
+      have hpt_eq : r_c.j (q_c : ℝ) (pt (w₁ - z idx)) = r_c.j (q_c : ℝ) (pt (w₂ - z idx)) := by
+        simp only [localCoord, value, hq₁, hq₂] at hj_eq; rw [hq₁, hq₂, hj_eq]
+      exact sub_left_inj.1 (OnePoint.coe_injective (htip_c.1.1.inverseOn_bijOn.injOn (hU_dom w₁ hw₁) (hU_dom w₂ hw₂) hpt_eq))
+    have hginv_maps : MapsTo g_inv_c U₂ H := fun w hw => by
+      obtain ⟨q, hqD, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w hw)
+      exact opening_inv_maps_D hov (by simpa [localCoord, value, hqeq] using hqD)
+    have hginv_right : ∀ w ∈ U₂, g_c (g_inv_c w) = w := fun w hw => by
+      obtain ⟨q, hqD, hqeq⟩ := htip_c.1.1.inverseOn_bijOn.mapsTo (hU_dom w hw)
+      have hD : localCoord (r_c.j (q_c : ℝ)) (w - z idx) ∈ D := by simpa [localCoord, value, hqeq] using hqD
+      have hinv_b := htip_c.1.1.inv_inverseOn (hU_dom w hw)
+      rw [hqeq] at hinv_b
+      dsimp only [g_c, g_inv_c]
+      rw [opening_f_inv hov hD]
+      simp [localCoord, value, hqeq, hinv_b]
+    obtain ⟨G, ρ_G, hρ_G, hρ_le, hGd, hGe, hGreal, hG_rest⟩ :=
       exists_reflected_launch_of_slitBall hΦ₂ hΨ₂ hΨΦ₂ hr_g hg_diff hg_inj hg_maps_U hg_left
         hginv_diff hginv_inj hginv_maps hnorm_bdry
-    -- By Schwarz reflection (`G(z) * star (G (star z)) = 1` on `ball 0 ρ_G`), `‖G w‖ > 1` for `w.im < 0`,
-    -- and `G '' ball 0 ρ_G` is open since `G` is nonconstant holomorphic on `ball 0 ρ_G`!
-    have hG_refl : ∀ w ∈ Metric.ball (0 : ℂ) ρ_G, G w * star (G (star w)) = 1 := by
-      have hfun_hol : AnalyticOnNhd ℂ (fun w => G w * star (G (star w))) (Metric.ball 0 ρ_G) := by
-        intro w hw
-        have h1 := hGd.analyticAt (Metric.isOpen_ball.mem_nhds hw)
-        have hsw : star w ∈ Metric.ball (0 : ℂ) ρ_G := by simpa [Metric.mem_ball, dist_zero_right] using hw
-        have h2 := (hGd.analyticAt (Metric.isOpen_ball.mem_nhds hsw)).schwarz_conj
-        exact h1.mul h2
-      have hconst_eq : EqOn (fun w => G w * star (G (star w))) (fun _ => (1 : ℂ)) (Metric.ball 0 ρ_G) :=
-        hfun_hol.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const (convex_ball 0 ρ_G).isPreconnected
-          (Metric.mem_ball_self hρ_G) (by
-            -- Agrees on the real segment `(-ρ_G, ρ_G)` accumulating at `0`!
-            have hreal_eq : ∀ t : ℝ, (t : ℂ) ∈ Metric.ball (0 : ℂ) ρ_G → G (t : ℂ) * star (G (star (t : ℂ))) = 1 := fun t ht => by
-              rw [Complex.star_def, Complex.conj_ofReal, Complex.mul_conj, hGreal (t : ℂ) ht (by simp)]
-              simp
-            exact hfun_hol.eqOn_of_real_segment_eq hρ_G hreal_eq)
-      exact fun w hw => hconst_eq hw
-    have hG_neg_im : ∀ w ∈ Metric.ball (0 : ℂ) ρ_G, w.im < 0 → 1 < ‖G w‖ := fun w hw him => by
-      have hsw_H : star w ∈ Metric.ball (0 : ℂ) ρ_G ∩ H :=
-        ⟨by simpa [Metric.mem_ball, dist_zero_right] using hw, by simp; linarith⟩
-      have hlt1 : ‖G (star w)‖ < 1 := by
-        rw [hGe hsw_H]; exact mem_ball_zero_iff.1 (hΦ₂.2.mapsTo (hg_maps_U ⟨Metric.ball_subset_ball hρ_le hsw_H.1, hsw_H.2⟩))
-      have hprod := congrArg norm (hG_refl w hw)
-      rw [norm_mul, norm_star, norm_one] at hprod
-      have hpos : 0 < ‖G (star w)‖ := by by_contra h0; push_neg at h0; have := le_antisymm h0 (norm_nonneg _); rw [this, mul_zero] at hprod; norm_num at hprod
-      nlinarith
-    have hG_open : IsOpen (G '' Metric.ball 0 ρ_G) := by
-      have hnonconst : ¬ ∀ w ∈ Metric.ball (0 : ℂ) ρ_G, G w = G 0 := fun hcon => by
-        have h1 := hcon ((ρ_G / 2 : ℝ) * Complex.I) (by
-          rw [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-            Real.norm_eq_abs, abs_of_pos (half_pos hρ_G)]; exact half_lt_self hρ_G)
-        have hnorm1 : ‖G 0‖ = 1 := hGreal 0 (Metric.mem_ball_self hρ_G) rfl
-        have hnorm_lt : ‖G ((ρ_G / 2 : ℝ) * Complex.I)‖ < 1 := by
-          have hmem : ((ρ_G / 2 : ℝ) * Complex.I) ∈ Metric.ball (0 : ℂ) ρ_G ∩ H :=
-            ⟨by rw [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-              Real.norm_eq_abs, abs_of_pos (half_pos hρ_G)]; exact half_lt_self hρ_G, by simp [half_pos hρ_G]⟩
-          rw [hGe hmem]; exact mem_ball_zero_iff.1 (hΦ₂.2.mapsTo (hg_maps_U ⟨Metric.ball_subset_ball hρ_le hmem.1, hmem.2⟩))
-        rw [h1, hnorm1] at hnorm_lt; exact lt_irrefl 1 hnorm_lt
-      exact (hGd.analyticOnNhd Metric.isOpen_ball).isOpenMap_of_nonconst (convex_ball 0 ρ_G).isPreconnected
-        hnonconst _ Metric.isOpen_ball
-    refine ⟨G, ρ_G, hρ_G, hGd, fun w hw => hGe ⟨hw.2, hw.1⟩, hGreal, hG_neg_im, hG_open, fun w hw => ?_⟩
-    have hw_rg : w ∈ Metric.ball (0 : ℂ) r_g ∩ H := ⟨Metric.ball_subset_ball hρ_le hw.2, hw.1⟩
-    exact ⟨hg_maps_U hw_rg, (hr_g'_maps (Metric.mem_ball.2 ((Metric.mem_ball.1 hw_rg.1).trans_le
-      ((min_le_left _ _).trans (half_lt_self hr_g').le))) hw.1).1.2⟩
-  obtain ⟨G₀, ρ₀, hρ₀, hG₀d, hG₀e, hG₀r, hG₀neg, hG₀open, hG₀m⟩ := hex_refl_tip 0
-  obtain ⟨G₁, ρ₁, hρ₁, hG₁d, hG₁e, hG₁r, hG₁neg, hG₁open, hG₁m⟩ := hex_refl_tip 1
+    refine ⟨G, ρ_G, hρ_G, hρ_le.trans (min_le_right _ _), hGd, hGe, hGreal,
+      fun w hw => ⟨hg_maps_U ⟨Metric.ball_subset_ball hρ_le hw.1, hw.2⟩,
+        (hg_maps_W w ⟨Metric.ball_subset_ball hρ_le hw.1, hw.2⟩).1.1.2⟩,
+      fun w hw => hg_left w ⟨Metric.ball_subset_ball hρ_le hw.1, hw.2⟩,
+      hginv_diff, hginv_inj, hginv_maps, hginv_right, fun β hβ hβ0 => ?_⟩
+    obtain ⟨_, _, _, _, _, hF0, _, _⟩ := hG_rest β 1 hβ (by simp) hβ0 (by norm_num)
+    exact hF0
+  obtain ⟨G₀, ρ₀, hρ₀, hρ₀R, hG₀d, hG₀e, hG₀r, hG₀m, hG₀l, hgi₀d, hgi₀i, hgi₀m, hgi₀r, hG₀lim⟩ := hex_refl_tip 0
+  obtain ⟨G₁, ρ₁, hρ₁, hρ₁R, hG₁d, hG₁e, hG₁r, hG₁m, hG₁l, hgi₁d, hgi₁i, hgi₁m, hgi₁r, hG₁lim⟩ := hex_refl_tip 1
   let ζ₀ := G₀ 0; let ζ₁ := G₁ 0
   have hζ₀_n : ‖ζ₀‖ = 1 := hG₀r 0 (Metric.mem_ball_self hρ₀) rfl
   have hζ₁_n : ‖ζ₁‖ = 1 := hG₁r 0 (Metric.mem_ball_self hρ₁) rfl
+  -- Direct 12-line proof of `ζ₀ ≠ ζ₁` from `hG₀lim` + `hG₁lim` (no open-mapping theorem needed!):
   have hζ_ne : ζ₀ ≠ ζ₁ := by
     intro heq
-    obtain ⟨δ_o, hδ_o, hδ_sub⟩ := Metric.isOpen_iff.1 (hG₀open.inter hG₁open) ζ₀
-      ⟨⟨0, Metric.mem_ball_self hρ₀, rfl⟩, ⟨0, Metric.mem_ball_self hρ₁, heq.symm⟩⟩
-    let v : ℂ := ((1 - min (δ_o / 2) (1 / 2) : ℝ) : ℂ) * ζ₀
-    have hv_ball : v ∈ Metric.ball ζ₀ δ_o := by
-      rw [Metric.mem_ball, dist_eq_norm]
-      have : v - ζ₀ = ((-(min (δ_o / 2) (1 / 2)) : ℝ) : ℂ) * ζ₀ := by dsimp [v]; push_cast; ring
-      rw [this, norm_mul, hζ₀_n, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_neg,
-        abs_of_pos (lt_min (half_pos hδ_o) (by norm_num))]
-      exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ_o)
-    have hv_norm : ‖v‖ < 1 := by
-      rw [norm_mul, hζ₀_n, mul_one, Complex.norm_real, Real.norm_eq_abs]
-      have hmin_pos : 0 < min (δ_o / 2) (1 / 2) := lt_min (half_pos hδ_o) (by norm_num)
-      have hmin_le : min (δ_o / 2) (1 / 2) ≤ 1 / 2 := min_le_right _ _
-      rw [abs_of_pos (by linarith)]; linarith
-    obtain ⟨⟨w₀, hw₀b, hw₀v⟩, ⟨w₁, hw₁b, hw₁v⟩⟩ := hδ_sub hv_ball
-    have hw₀_im : 0 < w₀.im := by
-      rcases lt_trichotomy w₀.im 0 with hneg | hzero | hpos
-      · linarith [hG₀neg w₀ hw₀b hneg, hw₀v ▸ hv_norm]
-      · linarith [hG₀r w₀ hw₀b hzero, hw₀v ▸ hv_norm]
-      · exact hpos
-    have hw₁_im : 0 < w₁.im := by
-      rcases lt_trichotomy w₁.im 0 with hneg | hzero | hpos
-      · linarith [hG₁neg w₁ hw₁b hneg, hw₁v ▸ hv_norm]
-      · linarith [hG₁r w₁ hw₁b hzero, hw₁v ▸ hv_norm]
-      · exact hpos
-    have hdisj_sep : Disjoint (Metric.ball ((a 0).pos (q₀ : ℝ)) (dist ((a 0).pos (q₀ : ℝ)) ((a 1).pos (q₁ : ℝ)) / 3))
-        (Metric.ball ((a 1).pos (q₁ : ℝ)) (dist ((a 0).pos (q₀ : ℝ)) ((a 1).pos (q₁ : ℝ)) / 3)) :=
-      Set.disjoint_left.2 fun p hp0 hp1 => by
-        have := dist_triangle ((a 0).pos (q₀ : ℝ)) p ((a 1).pos (q₁ : ℝ))
-        rw [dist_comm p] at hp1
-        linarith [Metric.mem_ball.1 hp0, Metric.mem_ball.1 hp1, dist_pos.2 htips_ne]
-    exact Set.disjoint_left.1 hdisj_sep (hG₀m w₀ ⟨hw₀_im, hw₀b⟩).2
-      (by
-        have hΨ_eq : localCoord (r₀.inv (q₀ : ℝ)) (o₀.f w₀) + z 0 = localCoord (r₁.inv (q₁ : ℝ)) (o₁.f w₁) + z 1 := by
-          have h0 : Φ₂ (localCoord (r₀.inv (q₀ : ℝ)) (o₀.f w₀) + z 0) = v := (hG₀e ⟨hw₀_im, hw₀b⟩).symm.trans hw₀v
-          have h1 : Φ₂ (localCoord (r₁.inv (q₁ : ℝ)) (o₁.f w₁) + z 1) = v := (hG₁e ⟨hw₁_im, hw₁b⟩).symm.trans hw₁v
-          exact hΦ₂.2.injOn (hG₀m w₀ ⟨hw₀_im, hw₀b⟩).1 (hG₁m w₁ ⟨hw₁_im, hw₁b⟩).1 (h0.trans h1.symm)
-        rw [hΨ_eq]; exact (hG₁m w₁ ⟨hw₁_im, hw₁b⟩).2)
+    let β_c : ℂ := -(ζ₀⁻¹)
+    have hζ₀_ne : ζ₀ ≠ 0 := norm_ne_zero_iff.1 (by rw [hζ₀_n]; norm_num)
+    have hβ_c : ‖β_c‖ = 1 := by simp [β_c, hζ₀_n]
+    have hβ0 : β_c * G₀ 0 = -1 := by dsimp [β_c, ζ₀]; rw [neg_mul, inv_mul_cancel₀ hζ₀_ne]
+    have hβ1 : β_c * G₁ 0 = -1 := by rw [← heq]; exact hβ0
+    have hlim0 := hG₀lim β_c hβ_c hβ0
+    have hlim1 := hG₁lim β_c hβ_c hβ1
+    let P_c := receiveInverse β_c 1 Ψ₂
+    have hPc_conf : IsConformalBijection P_c H U₂ := receiveInverse_conformal hΨ₂ hβ_c (by simp)
+    have hev := (hlim0.eventually (Metric.ball_mem_nhds 0 hρ₀)).and (hlim1.eventually (Metric.ball_mem_nhds 0 hρ₁))
+    obtain ⟨δ, hδ, hδ_sub⟩ := Metric.eventually_nhdsWithin_iff.1 hev
+    let w_t : ℂ := ((δ / 2 : ℝ) : ℂ) * Complex.I
+    have hw_H : w_t ∈ H := by change 0 < w_t.im; simp [w_t, half_pos hδ]
+    have hw_d : dist w_t 0 < δ := by
+      rw [dist_zero_right, show ‖w_t‖ = δ / 2 by simp [w_t, abs_of_pos (half_pos hδ)]]
+      exact half_lt_self hδ
+    obtain ⟨hb0, hb1⟩ := hδ_sub hw_d hw_H
+    have hPw_U : P_c w_t ∈ U₂ := hPc_conf.2.mapsTo hw_H
+    have h0_in := (hG₀m _ ⟨hb0, hgi₀m hPw_U⟩).2
+    have h1_in := (hG₁m _ ⟨hb1, hgi₁m hPw_U⟩).2
+    rw [hgi₀r _ hPw_U] at h0_in
+    rw [hgi₁r _ hPw_U] at h1_in
+    have := dist_triangle ((a 0).pos (q₀ : ℝ)) (P_c w_t) ((a 1).pos (q₁ : ℝ))
+    rw [dist_comm (P_c w_t)] at h1_in
+    linarith [Metric.mem_ball.1 h0_in, Metric.mem_ball.1 h1_in, dist_pos.2 htips_ne]
   -- Step 3: Pick the two opposite rational rotations `t₊, t₋ : ℚ` from `hβ_dense` (`x₀₊ < x₁₊`, `x₁₋ < x₀₋`),
   -- extract exact integer bank turns `(j₀₊, j₁₊)` from `hbk` + `tendsto_flow_extMean_opening_bank`,
   -- and apply `corridor_matched_of_bounded_bank_limits`!

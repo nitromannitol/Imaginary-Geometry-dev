@@ -137,7 +137,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
     have hfzD : o.f z ∈ D := by simpa [points, dWin, isOpen_ball.interior_eq] using hbij.2.mapsTo hzD.1
     have hrg_D : r.g s (o.f z) ∈ D := by
       have hdom : o.f z ∈ r.dom s := (tube_fwdMap_chart hz_pos hval hlife hWc hW0 hs hWin).1 z hzD.1 |>.2 hzD.2
-      exact (hval.2 s (by rw [hlife]; exact ENNReal.coe_lt_top)).2.2.2.1.1.mapsTo hdom
+      exact radialMap_mem hdom
     have hne_p : cis (θ s) - r.g s (o.f z) ≠ 0 := fun h => by
       have h1 : ‖r.g s (o.f z)‖ < 1 := by simpa [D, Metric.mem_ball] using hrg_D
       have h2 : r.g s (o.f z) = cis (θ s) := by linear_combination -h
@@ -167,7 +167,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
     have h1 : (k s z).im=(QuantumZipper.fwdMap Wc (u s) z).im := by simp [k]
     have h2 : (QuantumZipper.fwdMap Wc (u s) z).im≤z.im := by
       have hzD := hU_sub_D s hs z hzU
-      have hsol := QuantumZipper.FwdHolo.isForwardSol_fwdMap hWc_cont (hu_nonneg s hs) hzD
+      have hsol := QuantumZipper.FwdClock.isForwardSol_fwdMap hWc_cont (hu_nonneg s hs) hzD
       exact (QuantumZipper.im_isForwardSol_le hWc_cont hzU.1 hsol).1 (u s) ⟨hu_nonneg s hs,le_rfl⟩
     have hA : δ≤A s := (hStep s hs).2.2.1
     have h4 : (a_pt s).im=A s := by simp [a_pt]
@@ -257,8 +257,6 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       have hne2 : -I * (z - star o.z) ≠ 0 := mul_ne_zero (neg_ne_zero.2 I_ne_zero) (sub_ne_zero.2 fun h => by
         have := congrArg Complex.im h; simp at this; linarith [show 0 < z.im from hzU.1])
       have h0ne2 : -I * (0 - star o.z) ≠ 0 := mul_ne_zero (neg_ne_zero.2 I_ne_zero) (by simp [star_ne_zero.2 hz0])
-      rw [hdlift_eq z, Complex.exp_add, Complex.exp_sub, Complex.exp_add, Complex.exp_mul_nat,
-        Complex.exp_nat_mul]
       -- Directly compute `deriv o.f z`:
       have hden_z : z - star o.z ≠ 0 := sub_ne_zero.2 fun h => by
         have := congrArg Complex.im h; simp at this; linarith [show 0 < z.im from hzU.1]
@@ -281,12 +279,12 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         rw [hsub, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity), Complex.norm_I, mul_one]
       have hnorm_pos : 0 < ‖deriv o.f 0‖ := by rw [hnorm_df0]; positivity
       rw [hdlift_eq z]
-      have hExp : Complex.exp ((Real.log ‖deriv o.f 0‖ : ℂ) + ((o.a.w + π / 2 : ℝ) : ℂ) * I +
-          ((-2 : ℂ) * Complex.log (-I * (z - star o.z)) - (-2 : ℂ) * Complex.log (-I * (0 - star o.z)))) =
+      have hExp : Complex.exp ((Real.log ‖deriv o.f 0‖ : ℂ) + ((o.a.w : ℂ) + (π : ℂ) / 2) * I +
+          (-2 : ℂ) * Complex.log (-I * (z - star o.z)) - (-2 : ℂ) * Complex.log (-I * (0 - star o.z))) =
           (‖deriv o.f 0‖ : ℂ) * (cis o.a.w * I) * (((-I * (0 - star o.z)) ^ 2) / ((-I * (z - star o.z)) ^ 2)) := by
-        rw [Complex.exp_add, Complex.exp_add, ← Complex.ofReal_exp, Real.exp_log hnorm_pos]
-        have hcis_pi2 : Complex.exp (((o.a.w + π / 2 : ℝ) : ℂ) * I) = cis o.a.w * I := by
-          push_cast; rw [add_mul, Complex.exp_add, Complex.exp_pi_div_two_mul_I]; rfl
+        rw [add_sub_assoc, Complex.exp_add, Complex.exp_add, ← Complex.ofReal_exp, Real.exp_log hnorm_pos]
+        have hcis_pi2 : Complex.exp (((o.a.w : ℂ)+(π : ℂ)/2) * I) = cis o.a.w * I := by
+          rw [add_mul, Complex.exp_add, Complex.exp_pi_div_two_mul_I]; rfl
         rw [hcis_pi2, Complex.exp_sub,
           show (-2 : ℂ) * Complex.log (-I * (z - star o.z)) = -((2 : ℕ) * Complex.log (-I * (z - star o.z))) by push_cast; ring,
           show (-2 : ℂ) * Complex.log (-I * (0 - star o.z)) = -((2 : ℕ) * Complex.log (-I * (0 - star o.z))) by push_cast; ring,
@@ -357,10 +355,10 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         ((QuantumZipper.FwdHolo.differentiableOn_fwdMap hWc_cont (hu_nonneg s hs)).continuousOn.mono
           (hU_sub_D s hs)).add continuousOn_const
       have h1_c : ContinuousOn (fun z => Complex.log (I * (k s z - a_pt s))) U_ann := fun z hzU =>
-        (Complex.continuousAt_log (Or.inl (re_I_mul_sub_pos (hk_im_lt s hs z hzU)))).comp_continuousWithinAt
+        (continuousAt_clog (Or.inl (re_I_mul_sub_pos (hk_im_lt s hs z hzU)))).comp_continuousWithinAt
           (continuousWithinAt_const.mul ((hk_c z hzU).sub continuousWithinAt_const))
       have h2_c : ContinuousOn (fun z => Complex.log (-I * (k s z - star (a_pt s)))) U_ann := fun z hzU =>
-        (Complex.continuousAt_log (Or.inl (re_neg_I_mul_sub_star_pos (by
+        (continuousAt_clog (Or.inl (re_neg_I_mul_sub_star_pos (by
           have : (a_pt s).im = A s := by simp [a_pt]
           linarith [hk_im_pos s hs z hzU, hA_pos s hs])))).comp_continuousWithinAt
           (continuousWithinAt_const.mul ((hk_c z hzU).sub continuousWithinAt_const))
@@ -383,9 +381,9 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
               ((Complex.log (I * (v - o.z)) - Complex.log (-I * (v - star o.z))) -
                (Complex.log (I * (0 - o.z)) - Complex.log (-I * (0 - star o.z))))) ?_ (fun v hv => by rw [hlift_eq];ring)
           refine continuousOn_const.add (((?_.sub ?_).sub continuousOn_const))
-          · exact fun v hv => (Complex.continuousAt_log (Or.inl (re_I_mul_sub_pos (by
+          · exact fun v hv => (continuousAt_clog (Or.inl (re_I_mul_sub_pos (by
               exact (hOloc v hv.2).2.2.1)))).comp_continuousWithinAt (continuousWithinAt_const.mul (continuousWithinAt_id.sub continuousWithinAt_const))
-          · exact fun v hv => (Complex.continuousAt_log (Or.inl (re_neg_I_mul_sub_star_pos (by
+          · exact fun v hv => (continuousAt_clog (Or.inl (re_neg_I_mul_sub_star_pos (by
               linarith [show 0 < v.im from hv.1])))).comp_continuousWithinAt
                 (continuousWithinAt_const.mul (continuousWithinAt_id.sub continuousWithinAt_const))
         exact (h1.comp (hbij.1.continuousOn.mono fun _ hv => hv.1) h2).add h3
@@ -401,11 +399,11 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
               ((-2 : ℂ) * Complex.log (-I * (v - star o.z)) - (-2 : ℂ) * Complex.log (-I * (0 - star o.z))))
             ?_ (fun v hv => by rw [hdlift_eq];push_cast;ring)
           refine continuousOn_const.add ((continuousOn_const.mul ?_).sub continuousOn_const)
-          exact fun v hv => (Complex.continuousAt_log (Or.inl (re_neg_I_mul_sub_star_pos (by
+          exact fun v hv => (continuousAt_clog (Or.inl (re_neg_I_mul_sub_star_pos (by
             linarith [show 0 < v.im from hv.1])))).comp_continuousWithinAt
               (continuousWithinAt_const.mul (continuousWithinAt_id.sub continuousWithinAt_const))
         have h4 : ContinuousOn (fun v => QuantumZipper.logDerivFwd Wc (u t) v) U_ann := fun v hv =>
-          (InteractingSLE.DerivLog.continuousAt_logDerivFwd hWc_cont hu_t_nonneg (hU_sub_D t ht v hv)).continuousWithinAt
+          (InteractingSLE.continuousAt_logDerivFwd hWc_cont hu_t_nonneg (hU_sub_D t ht v hv)).continuousWithinAt
         exact ((h1.comp (hbij.1.continuousOn.mono fun _ hv => hv.1) h2).add h3).sub h4
       exact ⟨eq_of_exp_eq_of_isPreconnected hU_conn hlr_c (hL_cont_z t ht).1 (hexp_l t ht) hzU hz₀_U,
         eq_of_exp_eq_of_isPreconnected hU_conn hld_c (hL_cont_z t ht).2 (hexp_d t ht) hzU hz₀_U⟩
@@ -427,23 +425,24 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         have hr : ((f s - g s) / (2 * π * I)).re = (n : ℝ) := by rw [hn]; simp
         rw [hr]; congr 1; dsimp only [kfn]; rw [hr]; symm; rw [Int.floor_eq_iff]; constructor <;> linarith
       have hk_cont : ContinuousOn kfn I_T := fun s hs => by
-        rw [continuousWithinAt_discrete_iff]
         obtain ⟨n, hn⟩ := him s hs
         have hr : ((f s - g s) / (2 * π * I)).re = (n : ℝ) := by rw [hn]; simp
         have hev : ∀ᶠ r' in 𝓝[I_T] s, |((f r' - g r') / (2 * π * I)).re - (n : ℝ)| < 1 / 2 :=
           ((hre_cont s hs).sub continuousWithinAt_const).norm.eventually
             (gt_mem_nhds (by rw [hr, sub_self, Real.norm_eq_abs, abs_zero]; norm_num))
-        filter_upwards [hev, self_mem_nhdsWithin] with r' hr' hr'I
-        obtain ⟨m, hm⟩ := him r' hr'I
-        have hrm : ((f r' - g r') / (2 * π * I)).re = (m : ℝ) := by rw [hm]; simp
-        rw [hrm] at hr'
-        have hmn : m = n := by
-          by_contra hne
-          have hge : (1 : ℝ) ≤ |(m - n : ℤ)| := by exact_mod_cast Int.one_le_abs (sub_ne_zero.2 hne)
-          push_cast at hge; linarith [abs_lt.1 hr']
-        have h1 : kfn s = n := by have := hk_eq s hs; rw [hr] at this; exact_mod_cast this.symm
-        have h2 : kfn r' = m := by have := hk_eq r' hr'I; rw [hrm] at this; exact_mod_cast this.symm
-        rw [h1, h2, hmn]
+        have hev_eq : kfn =ᶠ[𝓝[I_T] s] fun _ => kfn s := by
+          filter_upwards [hev, self_mem_nhdsWithin] with r' hr' hr'I
+          obtain ⟨m, hm⟩ := him r' hr'I
+          have hrm : ((f r' - g r') / (2 * π * I)).re = (m : ℝ) := by rw [hm]; simp
+          rw [hrm] at hr'
+          have hmn : m = n := by
+            by_contra hne
+            have hge : (1 : ℝ) ≤ |(m - n : ℤ)| := by exact_mod_cast Int.one_le_abs (sub_ne_zero.2 hne)
+            push_cast at hge; linarith [abs_lt.1 hr']
+          have h1 : kfn s = n := by have := hk_eq s hs; rw [hr] at this; exact_mod_cast this.symm
+          have h2 : kfn r' = m := by have := hk_eq r' hr'I; rw [hrm] at this; exact_mod_cast this.symm
+          rw [h1, h2, hmn]
+        exact continuousWithinAt_const.congr_of_eventuallyEq hev_eq rfl
       have heq_k : kfn (t : ℝ) = kfn 0 :=
         (hIT_conn.image kfn hk_cont).subsingleton ⟨(t : ℝ), htIcc, rfl⟩ ⟨0, ⟨le_rfl, hT0⟩, rfl⟩
       obtain ⟨nt, hnt⟩ := him (t : ℝ) htIcc
@@ -456,9 +455,10 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       have h2 : (2 * π * I : ℂ) ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero)) I_ne_zero
       exact (div_left_inj' h2).1 hdiv_eq
     have hθ_cont : ContinuousOn θ I_T :=
-      (continuousOn_θp (x0 := o.a.w + o.pivot) (y0 := o.pivot) hwc hε hεπ hT0)
+      (hwc.continuousOn.add (continuousOn_Yp (y0 := o.pivot) hwc hε hεπ hT0)).add continuousOn_const
     have hA_cont : ContinuousOn A I_T := continuousOn_Ap hwc hε hεπ hT0
-    have hC_cont : ContinuousOn C' I_T := continuousOn_Cp hwc hε hεπ hT0
+    have hC_cont : ContinuousOn C' I_T := fun s hs =>
+      (hasDerivWithinAt_Cp (A0 := o.z.im) (y0 := o.pivot) hwc hε hεπ hT0 hs).continuousWithinAt
     have hu_cont : ContinuousOn u I_T := fun s hs =>
       (hasDerivWithinAt_up hwc hε hεπ hT0 (A0 := o.z.im) (y0 := o.pivot) hs).continuousWithinAt
     have hmaps_u : MapsTo u I_T (Icc 0 (u (T₀ : ℝ))) := fun s hs => hWin.u_mem hs
@@ -479,11 +479,11 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       have hθ' : ContinuousOn (fun s : ℝ => (θ s.toNNReal : ℂ)) I_T :=
         (Complex.continuous_ofReal.comp_continuousOn hθ_cont).congr fun s hs => by rw [Real.coe_toNNReal s hs.1]
       have hlog1 : ContinuousOn (fun s : ℝ => Complex.log (I * (k s.toNNReal z₀ - a_pt s.toNNReal))) I_T := fun s hs =>
-        (Complex.continuousAt_log (Or.inl (re_I_mul_sub_pos
+        (continuousAt_clog (Or.inl (re_I_mul_sub_pos
           (hk_im_lt s.toNNReal (Real.toNNReal_le_iff_le_coe.2 hs.2) z₀ hz₀_U)))).comp_continuousWithinAt
           (continuousWithinAt_const.mul ((hk_t_cont s hs).sub (ha_t_cont s hs)))
       have hlog2 : ContinuousOn (fun s : ℝ => Complex.log (-I * (k s.toNNReal z₀ - star (a_pt s.toNNReal)))) I_T := fun s hs =>
-        (Complex.continuousAt_log (Or.inl (re_neg_I_mul_sub_star_pos (by
+        (continuousAt_clog (Or.inl (re_neg_I_mul_sub_star_pos (by
           have : (a_pt s.toNNReal).im = A s.toNNReal := by simp [a_pt]
           linarith [hk_im_pos s.toNNReal (Real.toNNReal_le_iff_le_coe.2 hs.2) z₀ hz₀_U,
             hA_pos s.toNNReal (Real.toNNReal_le_iff_le_coe.2 hs.2)])))).comp_continuousWithinAt
@@ -500,7 +500,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
               rw [Real.coe_toNNReal s hs.1] at hpos; positivity)
         exact h1.congr fun s hs => by rw [Real.coe_toNNReal s hs.1]
       have hlog2 : ContinuousOn (fun s : ℝ => Complex.log (-I * (k s.toNNReal z₀ - star (a_pt s.toNNReal)))) I_T := fun s hs =>
-        (Complex.continuousAt_log (Or.inl (re_neg_I_mul_sub_star_pos (by
+        (continuousAt_clog (Or.inl (re_neg_I_mul_sub_star_pos (by
           have : (a_pt s.toNNReal).im = A s.toNNReal := by simp [a_pt]
           linarith [hk_im_pos s.toNNReal (Real.toNNReal_le_iff_le_coe.2 hs.2) z₀ hz₀_U,
             hA_pos s.toNNReal (Real.toNNReal_le_iff_le_coe.2 hs.2)])))).comp_continuousWithinAt
@@ -511,9 +511,9 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         ((tube_fwdMap_chart hz_pos hval hlife hWc hW0 le_rfl hWin).1 z₀ hz₀_U.1).2 hz0_D_T.2
       have hrad_c : ContinuousOn (fun s : ℝ => N21_1Pair.radialImageFactor r.W s (o.f z₀)) I_T := by
         have hWct := (hWc.comp continuous_real_toNNReal).continuousOn
-        have h1 := (N21_1Pair.continuousOn_radialMap2 (RadGen.isOpen_radialDomain hWct) (RadGen.continuousOn_radialMap hWct)).comp
+        have h1 := (N21_3.continuousOn_radialMap2 (RadGen.isOpen_radialDomain hWct) (RadGen.continuousOn_radialMap hWct)).comp
           (continuousOn_id.prodMk continuousOn_const) (fun s hs => ⟨hs, hfz_dom_T⟩)
-        exact h1.mul (N21_1Pair.cis_continuousOn hWct)
+        exact h1.mul (IGBlueprint.Lib.cis_continuousOn hWct)
       have hrad_D : MapsTo (fun s : ℝ => N21_1Pair.radialImageFactor r.W s (o.f z₀)) I_T D := fun s hs =>
         N21_1Pair.radialImageFactor_mem hs hfz_dom_T
       have hq_c : ContinuousOn (fun s : ℝ => radQ (N21_1Pair.radialImageFactor r.W s (o.f z₀))) I_T :=
@@ -534,9 +534,9 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         ((tube_fwdMap_chart hz_pos hval hlife hWc hW0 le_rfl hWin).1 z₀ hz₀_U.1).2 hz0_D_T.2
       have hrad_c : ContinuousOn (fun s : ℝ => N21_1Pair.radialImageFactor r.W s (o.f z₀)) I_T := by
         have hWct := (hWc.comp continuous_real_toNNReal).continuousOn
-        have h1 := (N21_1Pair.continuousOn_radialMap2 (RadGen.isOpen_radialDomain hWct) (RadGen.continuousOn_radialMap hWct)).comp
+        have h1 := (N21_3.continuousOn_radialMap2 (RadGen.isOpen_radialDomain hWct) (RadGen.continuousOn_radialMap hWct)).comp
           (continuousOn_id.prodMk continuousOn_const) (fun s hs => ⟨hs, hfz_dom_T⟩)
-        exact h1.mul (N21_1Pair.cis_continuousOn hWct)
+        exact h1.mul (IGBlueprint.Lib.cis_continuousOn hWct)
       have hrad_D : MapsTo (fun s : ℝ => N21_1Pair.radialImageFactor r.W s (o.f z₀)) I_T D := fun s hs =>
         N21_1Pair.radialImageFactor_mem hs hfz_dom_T
       have hq_c : ContinuousOn (fun s : ℝ => N21_1Pair.radialDerivFactor (N21_1Pair.radialImageFactor r.W s (o.f z₀))) I_T :=
@@ -587,8 +587,14 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       dsimp only [C']; rw [Cp_zero, hZ0]; linarith [location_zero_val o hz_pos]
     rw [hA0, hC0]; apply Complex.ext <;> simp
   have hk0_z0 : k 0 z₀ = z₀ := by
-    dsimp only [k]; rw [show u 0 = 0 from up_zero, hWc0, Complex.ofReal_zero, add_zero,
-      QuantumZipper.B5.fwdMap_zero_time Wc (by rw [hWc0]; exact hz₀_U.1)]
+    have hz0_ne : z₀ ≠ (Wc 0 : ℂ) := by
+      rw [hWc0, Complex.ofReal_zero]
+      intro h
+      have him := congrArg Complex.im h
+      simp at him
+      linarith [(hOloc z₀ hz₀).1]
+    dsimp only [k]; rw [show u 0 = 0 from up_zero, QuantumZipper.B5.fwdMap_zero_time Wc hz0_ne,
+      hWc0, Complex.ofReal_zero, sub_zero, add_zero]
   -- Express `r.survivorMean + o.correction - o.calibration - targetDiff(a_t, k_t z) + chi q * Im(logDerivFwd)` on `U_ann` as `H_t (k t z)`!
   let g₁ := fun v : ℂ => Complex.log (I * (v - o.z)) - Complex.log (-I * (v - star o.z))
   let g₂ := fun v : ℂ => -2 * Complex.log (-I * (v - star o.z))
@@ -648,14 +654,16 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         Complex.log_im, g₂, Complex.re_ofNat, Complex.im_ofNat, Complex.div_ofNat_im,
         Complex.div_ofNat_re, Complex.neg_re, Complex.neg_im] at him
       linarith
-    have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-      unfold CircleWord.strength; ring
+    have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+      unfold CircleWord.strength
+      rw [add_sub_cancel_left, div_mul_eq_div_div]
+      ring
     unfold Radial.survivorMean correctionExt targetDiff
     dsimp only [H_t, K₀]
     rw [hrg_eq_mobInv t ht z (hU_sub_D t ht z hzU)]
     simp only [Complex.add_re, Complex.add_im, Complex.sub_im] at hl_re hl_im hd_im
     linear_combination b * hl_re + o.a.strength q * hl_im - chi q * hd_im -
-      (2 * Complex.arg (-I * (k t z - star (a_pt t)))) * hstr
+      Complex.arg (-I * (k t z - star (a_pt t))) * hstr
   obtain ⟨hlift_eq_round,hdlift_eq_round⟩ := opening_lift_dlift_formula hR hz
   -- Now identify `H_t (v + Wc (u t)) = u_t v` on ALL of `H` via `IsBoundedHarmonicExtension` uniqueness!
   let VL : Fin o.word.left.length → ℝ := fun j => limg Wc (o.word.xL j) (u t) - Wc (u t)
@@ -697,9 +705,10 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         (((differentiableAt_id.add (differentiableAt_const _)).sub (differentiableAt_const _)).const_mul (-I))).differentiableWithinAt
     intro v hvH
     have h2 : InnerProductSpace.HarmonicAt (fun w => Complex.arg (-I * (w + (Wc (u t) : ℂ) - star (a_pt t)))) v :=
-      (hlog_d.analyticOnNhd QuantumZipper.isOpen_H v hvH).harmonicAt_im.congr_of_eventuallyEq
-        (Eventually.of_forall fun w => (Complex.log_im _).symm)
-    exact ((((h1 v hvH).sub (h2.const_smul _)).add (harmonicAt_const _)).add (harmonicAt_const _)).sub (harmonicAt_const _)
+      (InnerProductSpace.harmonicAt_congr_nhds
+        (Eventually.of_forall fun w => (Complex.log_im _).symm)).2
+        (hlog_d.analyticOnNhd QuantumZipper.isOpen_H v hvH).harmonicAt_im
+    exact ((((h1 v hvH).sub (h2.const_smul _)).add (InnerProductSpace.harmonicAt_const _)).add (InnerProductSpace.harmonicAt_const _)).sub (InnerProductSpace.harmonicAt_const _)
   have hH_bdd : ∃ M : ℝ, ∀ v ∈ QuantumZipper.H, |H_shift v| ≤ M := by
     let a' := r.atCut o.a t
     refine ⟨|C| + |(a'.w + (∑ i, a'.ρ i * a'.v i) / 2) / Real.sqrt q| +
@@ -781,7 +790,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       have hre : 0 < (-I * ((y : ℂ) - star (a_pt t))).re := re_neg_I_mul_sub_star_pos (by
         have : (a_pt t).im = A t := by simp [a_pt]
         simp; linarith [hA_pos t ht])
-      exact Complex.arg_mem_Ioo_of_re_pos hre
+      exact abs_lt.1 (Complex.abs_arg_lt_pi_div_two_iff.2 (Or.inl hre))
     have hφ_mem : ∀ y : ℝ, φ_t y ∈ Ioo (θ t) (θ t + 2 * π) := fun y => by
       dsimp only [φ_t]; constructor <;> linarith [(hψ_mem y).1, (hψ_mem y).2]
     have hcot_φ : ∀ y : ℝ, A t * Real.cot ((θ t - φ_t y) / 2) + C' t = y := fun y => by
@@ -849,16 +858,17 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       have hYp_t : Yp ε o.pivot w t ∈ Ioo 0 (2 * π) :=
         ⟨by linarith [(hYp_in t htIcc).1], by linarith [(hYp_in t htIcc).2]⟩
       have hθ_sub_W : θ t - r.W t = Yp ε o.pivot w t := by
-        have := θp_sub_w (x0 := o.a.w + o.pivot) (y0 := o.pivot) hwc hε hεπ hT0 htIcc
+        have := WinDet.θp_sub (ε := ε) (y0 := o.pivot) (w := w) (o.a.w + o.pivot) (t : ℝ)
         simpa [θ, w, hW0] using this
       have hαw_mem : r.W t + 2 * π ∈ Ioo (θ t) (θ t + 2 * π) := ⟨by linarith [hYp_t.2], by linarith [hYp_t.1]⟩
       have hWc_cot : A t * Real.cot ((θ t - (r.W t + 2 * π)) / 2) + C' t = Wc (u t) := by
         rw [hWin.chordDriver_clock htIcc]; unfold wch
         have h1 : (θ t - (r.W t + 2 * π)) / 2 = Yp ε o.pivot w t / 2 - π := by linarith
         rw [h1, cot_sub_pi_local]
-        have hzc := zc_eq_of_inside (fun _ _ => rfl) (by simp [θ, θp, hW0]) t.2
+        have hin_t : Yp ε o.pivot w t ∈ Icc ε (2 * π - ε) :=
           ⟨by linarith [(hYp_in t htIcc).1], by linarith [(hYp_in t htIcc).2]⟩
-        rw [hzc]
+        have hzc := zc_eq_of_inside (k := 0) (fun _ _ => rfl) (by simp [w, hW0]) t.2 hin_t
+        rw [hzc, Zp, GapPath.gDrift_of_mem hin_t]; ring
       have hfl_W : (⌊(φ_t y - r.W t) / (2 * π)⌋ : ℝ) = if Wc (u t) ≤ y then 1 else 0 := by
         rcases lt_or_gt_of_ne hyW with hlt | hgt
         · rw [if_neg (not_le.2 hlt)]
@@ -1028,10 +1038,12 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
           (r.atCut o.a t).harmonic q C (cis (φ_t y)) + (o.a.strength q - chi q) * φ_t y +
           (K₀ - o.calibration q b C - (o.a.strength q - chi q) * (θ 0 + π)) := by
         dsimp only [H_t]; rw [hmob_real y]
-        have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-          unfold CircleWord.strength; ring
+        have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+          unfold CircleWord.strength
+          rw [add_sub_cancel_left, div_mul_eq_div_div]
+          ring
         dsimp only [φ_t, ψ_t]
-        linear_combination (-2 * Complex.arg (-I * ((y : ℂ) - star (a_pt t)))) * hstr
+        linear_combination (Complex.arg (-I * ((y : ℂ) - star (a_pt t)))) * hstr
       rw [hH_rew, ← ha'_str, hcw, ha'_sum, show (r.atCut o.a t).w = r.W t from rfl, hfl_W]
       have hsplit1 : ∑ i : o.a.Idx, lam q * o.a.ρ i * (1 / 2 + (⌊(φ_t y - r.V i.val t) / (2 * π)⌋ : ℝ)) =
           (∑ i : o.a.Idx, lam q * o.a.ρ i * (1 / 2 + (o.a.turns i : ℝ))) +
@@ -1073,7 +1085,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
             (∑ j : Fin o.word.left.length, if y - Wc (u t) < VL j then o.word.ρL j else 0) +
             (∑ j : Fin o.word.right.length, if VR j ≤ y - Wc (u t) then o.word.ρR j else 0)) := by
         unfold forceBoundaryData
-        have hlam : QuantumZipper.lamC q = lam q := by unfold QuantumZipper.lamC lam; rfl
+        have hlam : InteractingSLE.sleLambda q = lam q := rfl
         rw [hlam]
         by_cases hsign : y - Wc (u t) < 0
         · rw [if_pos hsign, if_neg (by linarith)]
@@ -1136,7 +1148,8 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
           Complex.exp_add, Complex.exp_add, Complex.exp_pi_mul_I]; ring
       -- Repeat the exact floor evaluation at `t = 0, y = o.x`!
       have hψ0_mem : ψ_0 o.x ∈ Ioo (-(π / 2)) (π / 2) :=
-        Complex.arg_mem_Ioo_of_re_pos (re_neg_I_mul_sub_star_pos (by simp; linarith))
+        abs_lt.1 (Complex.abs_arg_lt_pi_div_two_iff.2
+          (Or.inl (re_neg_I_mul_sub_star_pos (by simp; linarith))))
       have hφ0_mem : φ_0 o.x ∈ Ioo (θ 0) (θ 0 + 2 * π) := ⟨by linarith [hψ0_mem.2], by linarith [hψ0_mem.1]⟩
       have hcot_φ0 : o.z.im * Real.cot ((θ 0 - φ_0 o.x) / 2) + o.z.re = o.x := by
         have hne : Real.sin ((θ 0 - φ_0 o.x) / 2) ≠ 0 := by
@@ -1329,16 +1342,20 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         have him2 : (o.dlift (o.x : ℂ)).im = o.a.w + π / 2 - 2 * ψ_0 o.x - (g₂ 0).im := by
           rw [hdlift_eq_round hox_ball]; simp [g₂, Complex.log_im, ψ_0]; ring
         unfold Opening.correction; rw [hre0, him1, him2]
-        have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-          unfold CircleWord.strength; ring
-        dsimp only [K₀]; linear_combination (-2 * ψ_0 o.x) * hstr
+        have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+          unfold CircleWord.strength
+          rw [add_sub_cancel_left, div_mul_eq_div_div]
+          ring
+        dsimp only [K₀]; linear_combination (-ψ_0 o.x) * hstr
       have hcal0 : o.a.harmonic q C (cis (φ_0 o.x)) + (o.a.strength q - chi q) * φ_0 o.x +
           (K₀ - o.calibration q b C - (o.a.strength q - chi q) * (θ 0 + π)) = o.word.heights q o.x := by
         rw [← hf_ox]; unfold Opening.calibration
-        have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-          unfold CircleWord.strength; ring
+        have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+          unfold CircleWord.strength
+          rw [add_sub_cancel_left, div_mul_eq_div_div]
+          ring
         dsimp only [φ_0]; rw [hcorr_ox]
-        linear_combination (-2 * ψ_0 o.x) * hstr
+        linear_combination (-ψ_0 o.x) * hstr
       have hcw0 := circleWord_harmonic_cis_eq o.a hq C (φ_0 o.x) hcis0_w hcis0_v
       rw [hcw0, hfl0_W] at hcal0
       have hsplit0 : ∑ i : o.a.Idx, lam q * o.a.ρ i * (1 / 2 + (⌊(φ_0 o.x - o.a.v i) / (2 * π)⌋ : ℝ)) =
@@ -1367,7 +1384,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
             (∑ j : Fin o.word.left.length, if o.x < o.word.xL j then o.word.ρL j else 0) +
             (∑ j : Fin o.word.right.length, if o.word.xR j ≤ o.x then o.word.ρR j else 0)) := by
         unfold Word.heights forceBoundaryData
-        have hlam : QuantumZipper.lamC q = lam q := by unfold QuantumZipper.lamC lam; rfl
+        have hlam : InteractingSLE.sleLambda q = lam q := rfl
         rw [hlam]
         by_cases hsign : o.x < 0
         · rw [if_pos hsign, if_neg (not_le.2 hsign)]
@@ -1429,13 +1446,15 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
     have hYp_t : Yp ε o.pivot w t ∈ Ioo 0 (2 * π) :=
       ⟨by linarith [(hYp_in t htIcc).1], by linarith [(hYp_in t htIcc).2]⟩
     have hθ_sub_W : θ t - r.W t = Yp ε o.pivot w t := by
-      simpa [θ, w, hW0] using θp_sub_w (x0 := o.a.w + o.pivot) (y0 := o.pivot) hwc hε hεπ hT0 htIcc
+      simpa [θ, w, hW0] using WinDet.θp_sub (ε := ε) (y0 := o.pivot) (w := w) (o.a.w + o.pivot) (t : ℝ)
     have hαw_mem : r.W t + 2 * π ∈ Ioo (θ t) (θ t + 2 * π) := ⟨by linarith [hYp_t.2], by linarith [hYp_t.1]⟩
     have hWc_cot : A t * Real.cot ((θ t - (r.W t + 2 * π)) / 2) + C' t = Wc (u t) := by
       rw [hWin.chordDriver_clock htIcc]; unfold wch
+      have hin_t : Yp ε o.pivot w t ∈ Icc ε (2 * π - ε) :=
+        ⟨by linarith [(hYp_in t htIcc).1], by linarith [(hYp_in t htIcc).2]⟩
       rw [show (θ t - (r.W t + 2 * π)) / 2 = Yp ε o.pivot w t / 2 - π by linarith, cot_sub_pi_local,
-        zc_eq_of_inside (fun _ _ => rfl) (by simp [θ, θp, hW0]) t.2
-          ⟨by linarith [(hYp_in t htIcc).1], by linarith [(hYp_in t htIcc).2]⟩]
+        zc_eq_of_inside (k := 0) (fun _ _ => rfl) (by simp [w, hW0]) t.2 hin_t,
+        Zp, GapPath.gDrift_of_mem hin_t]; ring
     have hcw_ne : cis (φ_t y) ≠ cis (r.W t) := by
       intro heq; obtain ⟨m, hm⟩ := cis_eq_iff_local.1 heq
       have hm1 : m = 1 := by
@@ -1539,7 +1558,9 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         have he:=congrArg Complex.im h;simp at he;linarith [show 0<z.im from hzU.1])
       have hg1_0_re : (g₁ 0).re=0 := by
         simp [g₁,Complex.log_re,norm_mul,Complex.norm_I,norm_neg,norm_star]
-      have hstr : o.a.strength q-chi q=(2+o.a.total)/(2*Real.sqrt q) := by unfold CircleWord.strength;ring
+      have hstr : o.a.strength q-chi q=(2+o.a.total)/(2*Real.sqrt q) := by
+        unfold CircleWord.strength
+        rw [add_sub_cancel_left]
       have hLre : (liftExt z).re=Real.log (‖z-o.z‖/‖z-star o.z‖) := by
         rw [hlift_eq]
         simp only [Complex.sub_re,Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.I_re,
@@ -1567,7 +1588,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
     have h4 := hDiffEq hzU.2
     rw [ha_eq_k t ht] at h4
     unfold couplingMean
-    have hchi : QuantumZipper.chiC q = chi q := by unfold QuantumZipper.chiC chi; rfl
+    have hchi : QuantumZipper.chiC q = chi q := rfl
     rw [hchi, ← h2]
     linarith
   -- Extend from `U_ann` to ALL of `D_t = H \ fwdHull Wc (u t)` by harmonic identity principle!
@@ -1596,7 +1617,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       have hrg_d : DifferentiableOn ℂ (r.g t) (r.dom t) := fun z hz =>
         (N21_1Pair.radialMap_deriv_inverse hWct hz).differentiableAt.differentiableWithinAt
       have hrg_maps : MapsTo (r.g t) (r.dom t) D :=
-        (hval.2 t (by rw [hlife]; exact ENNReal.coe_lt_top)).2.2.2.1.1.mapsTo
+        fun _ hz => radialMap_mem hz
       have h1 : Harmonic (r.dom t) (fun v => (r.atCut o.a t).harmonic q C (r.g t v)) :=
         LQGMetric.harmonicOnNhd_comp_holo RadGen.isOpen_D hdom_open
           (N21_1.harmonic_harmonic (r.atCut o.a t) q C) hrg_d hrg_maps
@@ -1642,11 +1663,29 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
         Eventually.mono (hDt_open.mem_nhds hzD) fun w hw =>
           (QuantumZipper.FwdHolo.hasDerivAt_fwdMap hWc_cont hu_t_nonneg hw).deriv.symm
       have hcont_z : ContinuousAt (QuantumZipper.logDerivFwd Wc (u t)) z :=
-        InteractingSLE.DerivLog.continuousAt_logDerivFwd hWc_cont hu_t_nonneg hzD
-      have hstr := (Complex.hasDerivAt_exp (QuantumZipper.logDerivFwd Wc (u t) z)).hasDerivAt
-      exact (HasDerivAt.of_comp_left hcont_z hstr hfd.hasDerivAt (Complex.exp_ne_zero _) hev_exp).differentiableAt.differentiableWithinAt
+        InteractingSLE.continuousAt_logDerivFwd hWc_cont hu_t_nonneg hzD
+      let c := deriv (QuantumZipper.fwdMap Wc (u t)) z
+      let L0 := QuantumZipper.logDerivFwd Wc (u t) z
+      have hlog_eq : (fun w => QuantumZipper.logDerivFwd Wc (u t) w) =ᶠ[𝓝 z]
+          fun w => Complex.log (deriv (QuantumZipper.fwdMap Wc (u t)) w / c) + L0 := by
+        have hsmall : ∀ᶠ w in 𝓝 z, ‖QuantumZipper.logDerivFwd Wc (u t) w - L0‖ < π :=
+          ((hcont_z.sub continuousAt_const).norm).eventually (gt_mem_nhds (by simp [Real.pi_pos]))
+        filter_upwards [hev_exp, hsmall] with w hw hsm
+        have hratio : Complex.exp (QuantumZipper.logDerivFwd Wc (u t) w - L0) =
+            deriv (QuantumZipper.fwdMap Wc (u t)) w / c := by
+          rw [Complex.exp_sub, hw, (QuantumZipper.FwdHolo.hasDerivAt_fwdMap hWc_cont hu_t_nonneg hzD).deriv.symm]
+        have him : |((QuantumZipper.logDerivFwd Wc (u t) w - L0).im)| < π :=
+          (Complex.abs_im_le_norm _).trans_lt hsm
+        have hlog := Complex.log_exp (abs_lt.1 him).1 (abs_lt.1 him).2.le
+        rw [hratio] at hlog
+        linear_combination hlog
+      have hd_log : DifferentiableAt ℂ (fun w => Complex.log (deriv (QuantumZipper.fwdMap Wc (u t)) w / c) + L0) z := by
+        have h1 : deriv (QuantumZipper.fwdMap Wc (u t)) z / c ∈ Complex.slitPlane := by
+          rw [div_self hne]; exact Or.inl zero_lt_one
+        exact ((Complex.differentiableAt_log h1).comp z (hfd.div_const c)).add (differentiableAt_const L0)
+      exact (hd_log.congr_of_eventuallyEq hlog_eq).differentiableWithinAt
     intro z hzD
     exact (h1 z hzD).sub ((hldf_d.analyticOnNhd hDt_open z hzD).harmonicAt_im.const_smul _)
-  exact harmonic_eqOn_of_eqOn_open hDt_open hD_conn hU_open (hU_sub_D t ht) ⟨z₀, hz₀_U⟩ hLHS_harm hRHS_harm hEq_U
+  exact harmonic_eqOn_of_eqOn_open hDt_open hD_conn hLHS_harm hRHS_harm hU_open ⟨z₀, hz₀_U⟩ (hU_sub_D t ht) hEq_U
 
 end IGBlueprint.Lib.N25_6

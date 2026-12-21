@@ -143,7 +143,7 @@ theorem maximal_cut_terminal {z : ℂ} (hz : z∈H) {x k : ℝ} (hk : flowing k)
       (((MeasurableSet.const _).inter hRbound).inter hLbound)
   have hInner : ∀ᵐ r∂Q.map R,∀ᵐ y∂K r,Good y := by
     have hAC : Q.map R≪P.map R := by
-      rw [hQmap];exact Measure.restrict_absolutelyContinuous
+      rw [hQmap];exact Measure.absolutelyContinuous_restrict
     filter_upwards [hTests,hSupport,hAC.ae_le hGround,hAC.ae_le hExact,
       hAC.ae_le hGlobal,hAC.ae_le hLocal,
       (by rw [hQmap];exact ae_restrict_mem hEm : ∀ᵐ r∂Q.map R,r∈E)]

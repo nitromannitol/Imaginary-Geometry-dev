@@ -1164,3 +1164,6 @@ Next, L2a, the explicit aux lens chart:
 
 ## 2026-12-21T11:31Z — heartbeat (board only)
 - HEAD e6d187de; b64 still 3rd. CommonDecoder adds model_matches_bare and ae_decode_ray_step' (the uniform ray decoder under family conditions only). 298 axiom lines.
+
+## 2026-12-21T11:38Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. New draft N27_1OpeningWord.lean (20 declarations): explicit circle inverse, pivot = 2π − 2·arg z, and o.word.ready for lifted openings. Totals: 41 drafts, 83 imports, 318 axiom lines; qualcheck clean.

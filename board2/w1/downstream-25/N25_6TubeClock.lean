@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N25_6TubeWindow
 import IGBlueprint.Lib.N25_6TubeStop
 import IGBlueprint.Lib.N24_1ChordalMart
+import IGBlueprint.Lib.N21_1PairStoppedRead
 
 /-! The actual fixed natural-filtration time change with a configurable
 continuous safe driver, pole clearance and finite measured stop. -/
@@ -70,7 +71,9 @@ theorem continuous_tubeDrvM (hz : 0 < o.z.im) (r : Radial) : Continuous (tubeDrv
       univ (Icc 0 (cfg.time r : ℝ)) := fun s _ => ⟨le_max_left _ _, max_le hT (min_le_left _ _)⟩
   have hAp_c := continuousOn_Ap (A0 := o.z.im) (y0 := o.pivot) hw hε hεπ hT
   have hZp_c := continuousOn_Zp (y0 := o.pivot) hw hε hεπ hT
-  have hCp_c := continuousOn_Cp (A0 := o.z.im) (y0 := o.pivot) hw hε hεπ hT
+  have hCp_c : ContinuousOn (Cp o.z.im (tubeEps o cfg.bound) o.pivot (fun u => wSafe o r u.toNNReal))
+      (Icc 0 (cfg.time r : ℝ)) := fun s hs =>
+    (hasDerivWithinAt_Cp (A0 := o.z.im) (y0 := o.pivot) hw hε hεπ hT hs).continuousWithinAt
   have heq : tubeDrvM cfg r = fun s =>
       Ap o.z.im (tubeEps o cfg.bound) o.pivot (fun u => wSafe o r u.toNNReal)
         (max 0 (min (cfg.time r : ℝ) (invClock (tubeClockM cfg r) (cfg.time r : ℝ) s))) *
@@ -156,7 +159,9 @@ theorem measurable_tubeStopCap (hz : 0 < o.z.im) : Measurable (tubeStopCap cfg) 
       have hc := (hasDerivWithinAt_up hw (tubeEps_pos (B := cfg.bound) hz) (tubeEps_lt_pi (B := cfg.bound) hz) (by positivity : (0 : ℝ) ≤ t + 1)
         (A0 := o.z.im) (y0 := o.pivot) ⟨t.2, by linarith⟩).continuousWithinAt
       have h1 : ContinuousWithinAt (tubeClockM cfg r) (Ici (0 : ℝ)) (t : ℝ) :=
-        hc.mono_of_mem_nhdsWithin (mem_nhdsWithin_Ici_iff_exists_Icc_subset.2 ⟨t + 1, by linarith, subset_rfl⟩)
+        hc.mono_of_mem_nhdsWithin (Filter.mem_of_superset
+          (inter_mem_nhdsWithin (Ici (0 : ℝ)) (Iio_mem_nhds (by linarith : (t : ℝ) < (t : ℝ) + 1)))
+          fun u hu => ⟨hu.2, hu.1.le⟩)
       exact h1.comp NNReal.continuous_coe.continuousAt.continuousWithinAt (fun x => x.2)
   have hm_u : Measurable fun r : Radial => tubeClockM cfg r (cfg.time r : ℝ) :=
     (measurable_uncurry_of_continuous_of_measurable hcont (measurable_tubeClockM cfg hz)).comp
@@ -254,11 +259,11 @@ theorem recordStop_tubeTauCh {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
         exact MeasurableSpace.comap_mono hf.comap_le
       le' := fun u => by
         have hm : Measurable (fun r : Radial => r.past u) :=
-          (measurable_pi_lambda _ fun a => N20_1T.measurable_W.eval _).prodMk
+          (measurable_pi_lambda _ fun a => (measurable_pi_apply _).comp N20_1T.measurable_W).prodMk
             ((measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun a =>
-              (N20_1T.measurable_V i).eval _).prodMk
-              (Measurable.ite (measurableSet_le N20_1T.measurable_life measurable_const)
-                N20_1T.measurable_life measurable_const))
+              (measurable_pi_apply _).comp ((measurable_pi_apply i).comp N20_1Z.measurable_V)).prodMk
+              (Measurable.ite (measurableSet_le N20_1Z.measurable_life measurable_const)
+                N20_1Z.measurable_life measurable_const))
         rw [show (fun p : Ωc => p.1.past u) = (fun r : Radial => r.past u) ∘ Subtype.val from rfl,
           ← MeasurableSpace.comap_comp]
         exact MeasurableSpace.comap_mono hm.comap_le }
@@ -324,7 +329,8 @@ theorem recordStop_tubeTauCh {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
           rwa [hinv_t] at hst
   rw [htau_eq]
   filter_upwards [hB₁_ae, hB₂_ae] with r h1 h2
-  simp only [eq_iff_iff, mem_union] at h1 h2 ⊢
+  simp only [eq_iff_iff] at h1 h2
+  simp only [mem_union]
   exact ⟨fun h => h.elim (fun a => Or.inl (h1.1 a)) (fun b => Or.inr (h2.1 b)),
     fun h => h.elim (fun a => Or.inl (h1.2 a)) (fun b => Or.inr (h2.2 b))⟩
 
@@ -440,7 +446,7 @@ def tubeFiltration {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
           dsimp only [w2, rec1, rec2, Radial.record, Radial.past]
           rw [min_eq_right ((min_le_left _ _).trans (tubeTauCh_mono cfg hz_pos h12 p.1.1))]
         rw [heq]
-        exact (@measurable_uncurry_of_continuous_of_measurable _ _ _ _ m2 _ _ _ _ _ hw2_c
+        exact (measurable_uncurry_of_continuous_of_measurable (m := m2) hw2_c
           (fun v => (hw2_a v).measurable)).comp ((htau1_m.min measurable_const).prodMk measurable_id)
       have hm_V : Measurable[m2] fun p : Ωr => (rec1 p.1).2.1.2.1 := by
         refine measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun u => ?_
@@ -453,7 +459,7 @@ def tubeFiltration {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
           dsimp only [v2, rec1, rec2, Radial.record, Radial.past]
           rw [min_eq_right ((min_le_left _ _).trans (tubeTauCh_mono cfg hz_pos h12 p.1.1))]
         rw [heq]
-        exact (@measurable_uncurry_of_continuous_of_measurable _ _ _ _ m2 _ _ _ _ _ hv2_c hv2_m).comp
+        exact (measurable_uncurry_of_continuous_of_measurable (m := m2) hv2_c hv2_m).comp
           ((htau1_m.min measurable_const).prodMk measurable_id)
       have hm_life : Measurable[m2] fun p : Ωr => (rec1 p.1).2.1.2.2 := by
         have heq : (fun p : Ωr => (rec1 p.1).2.1.2.2) =
@@ -465,7 +471,7 @@ def tubeFiltration {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
           · rw [if_neg h, if_neg (fun h' => h (h'.trans h12')), if_neg (not_le.2 ENNReal.coe_lt_top)]
         rw [heq]
         exact Measurable.ite (measurableSet_le ((measurable_snd.comp (measurable_snd.comp (measurable_fst.comp measurable_snd))).comp (comap_measurable _))
-          (ENNReal.measurable_coe.comp htau1_m))
+          (ENNReal.continuous_coe.measurable.comp htau1_m))
           ((measurable_snd.comp (measurable_snd.comp (measurable_fst.comp measurable_snd))).comp (comap_measurable _))
           measurable_const
       have hm_cut : Measurable[m2] fun p : Ωr => (rec1 p.1).2.2 := by
@@ -473,30 +479,22 @@ def tubeFiltration {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
         let f_cut : ℝ × (o.a.Idx → ℝ) → CircleWord := fun z =>
           ⟨z.1, List.ofFn fun i : o.a.Idx => (z.2 i, o.a.ρ i, o.a.turns i)⟩
         have hf_cut : Measurable f_cut := by
-          refine measurable_iff_comap_le.2 (MeasurableSpace.comap_le_iff_le_map.2 ?_)
-          -- `CircleWord` has `observed (fun a => (a.w, a.data))`!
-          have hm_w : Measurable (fun z : ℝ × (o.a.Idx → ℝ) => (f_cut z).w) := measurable_fst
-          have hm_d : Measurable (fun z : ℝ × (o.a.Idx → ℝ) => (f_cut z).data) := by
-            have h1 : ∀ l : List o.a.Idx, Measurable fun z : ℝ × (o.a.Idx → ℝ) =>
-                l.map (fun i => (z.2 i, o.a.ρ i, o.a.turns i)) := by
-              intro l; induction l with
-              | nil => exact measurable_const
-              | cons a t ih =>
-                exact measurable_cons.comp (((((measurable_pi_apply a).comp measurable_snd).prodMk
-                  measurable_const)).prodMk ih)
-            simpa only [f_cut, ← List.map_finRange] using h1 (List.finRange o.a.data.length)
-          exact Measurable.comap_le (hm_w.prodMk hm_d)
+          have he : f_cut=N21_1Pair.rawStateWord o.a := by
+            funext z
+            simp [f_cut,N21_1Pair.rawStateWord,Radial.atCut,N21_1Pair.rawStatePath]
+          rw [he]
+          exact N21_1Pair.measurable_rawStateWord o.a
         have hcomp : (fun p : Ωr => (rec1 p.1).2.2) =
             f_cut ∘ fun p : Ωr => (w2 (tubeTauCh cfg s₁ p.1.1) p, fun i : o.a.Idx => (rec2 p.1).2.1.2.1 i.val (tubeTauCh cfg s₁ p.1.1)) := by
           funext p; dsimp only [f_cut, w2, rec1, rec2, Radial.record, Radial.atCut, Radial.past]
           have h12' := tubeTauCh_mono cfg hz_pos h12 p.1.1
           simp [min_eq_right h12']
         rw [hcomp]
-        refine hf_cut.comp (((@measurable_uncurry_of_continuous_of_measurable _ _ _ _ m2 _ _ _ _ _ hw2_c
+        refine hf_cut.comp (((measurable_uncurry_of_continuous_of_measurable (m := m2) hw2_c
           (fun v => (hw2_a v).measurable)).comp (htau1_m.prodMk measurable_id)).prodMk
           (measurable_pi_lambda _ fun i => ?_))
         let v2 : ℝ≥0 → Ωr → ℝ := fun a p => (rec2 p.1).2.1.2.1 i.val a
-        exact (@measurable_uncurry_of_continuous_of_measurable _ _ _ _ m2 _ _ _ _ _
+        exact (measurable_uncurry_of_continuous_of_measurable (m := m2)
           (fun p => (p.2.2.1 i.val).comp (continuous_const.min continuous_id))
           (fun a => ((measurable_pi_apply a).comp ((measurable_pi_apply i.val).comp
             (measurable_fst.comp (measurable_snd.comp (measurable_fst.comp measurable_snd))))).comp (comap_measurable _))).comp
@@ -569,13 +567,13 @@ theorem adapted_tubeDrvM {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
     (((measurable_pi_apply u).comp (measurable_fst.comp (measurable_fst.comp measurable_snd))).comp
       (comap_measurable _)).stronglyMeasurable
   have ht_m : Measurable[mr] fun p : Ωr => (rec p.1).1 := measurable_fst.comp (comap_measurable _)
-  have hAr := (@measurable_uncurry_of_continuous_of_measurable _ _ _ _ mr _ _ _ _ _
+  have hAr := (measurable_uncurry_of_continuous_of_measurable (m := mr)
       (continuous_At (p := tubePO cfg) (a0 := fun _ => o.z.im) hwr_c hε hεπ)
       (fun u => measurable_At (𝓗 := Fr) hwr_a hwr_c measurable_const hε hεπ u)).comp (ht_m.prodMk measurable_id)
-  have hZr := (@measurable_uncurry_of_continuous_of_measurable _ _ _ _ mr _ _ _ _ _
+  have hZr := (measurable_uncurry_of_continuous_of_measurable (m := mr)
       (continuous_Zt (p := tubePO cfg) hwr_c hε hεπ)
       (fun u => measurable_Zt (𝓗 := Fr) hwr_a hwr_c hε hεπ u)).comp (ht_m.prodMk measurable_id)
-  have hCr := (@measurable_uncurry_of_continuous_of_measurable _ _ _ _ mr _ _ _ _ _
+  have hCr := (measurable_uncurry_of_continuous_of_measurable (m := mr)
       (continuous_Ct (p := tubePO cfg) (a0 := fun _ => o.z.im) hwr_c hε hεπ)
       (fun u => measurable_Ct (𝓗 := Fr) hwr_a hwr_c measurable_const hε hεπ u)).comp (ht_m.prodMk measurable_id)
   have hdrv_r : Measurable[mr] fun p : Ωr => tubeDrvM cfg p.1.1 s := by
