@@ -1,6 +1,7 @@
 import IGBlueprint.Arms
 import IGBlueprint.Lib.N15_6S
 import IGBlueprint.Lib.N15_5Root
+import IGBlueprint.Lib.N15_7Root
 
 set_option autoImplicit false
 noncomputable section
@@ -33,7 +34,7 @@ theorem n15_6 (K : ℝ) (hK : narrow K) (z : ℝ) :
 theorem n15_7 (K : ℝ) (hK : narrow K) (μ : Measure Arms)
     (h : PlaneArms (dual K) (-dual K/2) μ) :
     (∀ᵐ z ∂μ, overOne z.2) ∧ Positive μ {z | overOne z.2 ∧ freeArc z} := by
-  sorry
+  exact IGBlueprint.Lib.N15_7.n15_7_root K hK μ h
 
 def stripGraphPair (k z : ℝ) (h : Fld UnitHeight) : Arms :=
   let a := stripFlow k z h
