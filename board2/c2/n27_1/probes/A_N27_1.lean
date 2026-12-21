@@ -336,3 +336,13 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.CapEnergy.energy_add_le
 #print axioms IGBlueprint.Lib.N27_1.CapEnergy.tendsto_energy_combined
 #print axioms IGBlueprint.Lib.N27_1.CapEnergy.combined_mem
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.ofFn_eq_singleton
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.word_of_lt_pivot
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.word_of_pivot_lt
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.location_zero_of_gap
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.lifted_ρ_eq
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.lifted_length_eq
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted_right0
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted_left0
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_idLaunch_word
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_ray_step_word

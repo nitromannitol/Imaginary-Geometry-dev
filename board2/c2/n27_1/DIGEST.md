@@ -160,3 +160,14 @@ Explicit family conditions now in use, choices rather than open mathematics:
 - o.word has no marks in the outer flat;
 - o.word.ready (InteractingSLE ordered + threshold; single-mark lifted word with ρ > −2; to be proved);
 - o.model.valid N (= idLaunch_valid, given ready).
+
+## Addendum 2026-12-21T11:56Z (board only, uncompiled until b65)
+New drafts (45 total; 337 probe lines; 84 built S27-free imports):
+- **N27_1ChartTermMeas**: the chart term as a measurable read from any measurable chart read Gc (HullRead): capRead, derivRead, chartTermRead, identified with s, chart′ and e.chartTerm (chartTermRead_eq).
+- **N27_1OpeningWord**: closed form o.inv(cis(w+y)) = ‖z‖·sin(y/2)/sin(arg z + y/2), pivot = 2π − 2·arg z, so locations sit on the side the word assigns. word_ready_lifted (o.word.ready for lifted openings, −2 < ρ). location_ne_zero. **ae_decode_ray_lifted**: the bare 4.6 nest graph decodes every tested ray read of a valid lifted opening whose single location avoids the outer flat. No open family hypothesis remains.
+- **N27_1TotalField / N27_1RayTotal**: pullAdd of h + regular g = pullAdd with g∘f in the term. ray_read_total writes the ray read as a coordField-type read of the total field. Scope: this is a structural identity, off the critical path, because the worlds link at the level of laws through o.model.experiment.
+- **N27_1AdmissibleMeas**: measurableSet_mapsTo, the measurability of the cap admissibility MapsTo F (closure outer) V.
+- **N27_1CapEnergy**: Part B cap input (a), energy half: energy_add_le and tendsto_energy_combined. Part B (a) now reduces to the geometric O(y_m) bound on the cap correction.
+Design closures (DESIGN, 11:46Z): U's lift is ray data (N22_1RayMeas, N21_3VisibleDecode.driverAtRecord_eq), so no prefix-curve read of U is needed.
+Edge case location 0 (X(s) ∈ {0, 2π}), drafted at 11:57Z: ae_decode_ray_lifted_right0/left0 add two fixed decoders per nest (words ⟨[], [(0,ρ)]⟩ and ⟨[(0,ρ)], []⟩) via idLaunch_matches. The ray decoder covers every lifted opening.
+No MATH QUESTION.

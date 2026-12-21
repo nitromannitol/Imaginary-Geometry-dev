@@ -41,15 +41,17 @@ structure LaunchRead (F : ℂ→ℂ) (m : ℂ→ℝ) (k θ x : ℝ) where
 /-- The actual integer of one protected launch is independent of
 the other step height. For that integer, the mean matches any
 reference word with the same two local flank heights. -/
-theorem calibrated_match {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ x : ℝ}
+theorem calibrated_match_full {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ x : ℝ}
     (hF : DifferentiableOn ℂ F H) (hFM : MapsTo F H (points S))
     (hm : Harmonic (points S) m) (ha : Lift H F a) (d : LaunchRead F m k θ x) :
-    ∃ j : ℤ,∀ (B : Steps) (ρ : ℝ),B.valid→0<ρ→
+    ∃ (δ : ℝ) (j : ℤ),0<δ ∧ δ<d.r ∧
+      (∀ z∈halfDisk δ,d.b z-a (d.T z)=(deriv d.T z).arg+(j:ℝ)*fullTurn) ∧
+      (∀ (B : Steps) (ρ : ℝ),B.valid→0<ρ→
       (∀ y∈Ioo (-ρ) ρ,y≠0→y+x∉B.changes ∧
         B.value (y+x)=(if y<0 then -lam k else lam k)-(θ-(j:ℝ)*fullTurn)*chi k)→
       ∃ R>0,∀ t∈Ioo (-R) R,Tendsto
         (fun z=>m (F (z+(x:ℂ)))-chi k*a (z+(x:ℂ))-B.mean (z+(x:ℂ)))
-        (𝓝[H] (t:ℂ)) (𝓝 0) := by
+        (𝓝[H] (t:ℂ)) (𝓝 0)) := by
   obtain ⟨D,hD,hDeriv⟩ := reflected_deriv_positive (x:=0) (by simpa using d.pos)
     (by simpa using d.T_diff) (by simpa using d.T_real)
     (fun _ hz=>d.T_map ⟨hz.2,hz.1⟩) (d.T_inj.mono fun _ hz=>⟨hz.2,hz.1⟩)
@@ -60,7 +62,7 @@ theorem calibrated_match {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ x 
   have hI : Ioo (-δ) δ⊆Ioo (-d.r) d.r := fun t ht=>⟨by linarith [ht.1],by linarith [ht.2]⟩
   obtain ⟨C,hC⟩ := d.union_bound
   obtain ⟨C₀,hC₀⟩ := d.own_bound
-  refine ⟨j,fun B ρ hB hρ hSteps=>?_⟩
+  refine ⟨δ,j,hδ,hδr,hLift,fun B ρ hB hρ hSteps=>?_⟩
   exact actual_launch_match hδ hρ hF hFM hm ha
     (d.T_diff.mono (ball_subset_ball hδr.le)) (fun z hz=>d.T_real z (ball_subset_ball hδr.le hz))
     (d.T_map.mono_left hSub) (d.T_inj.mono hSub) d.T_base (d.same_chart.mono hSub)
@@ -69,20 +71,36 @@ theorem calibrated_match {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ x 
     hLift (fun t ht=>hLiftLim t (by rw [mem_ball_zero_iff,norm_real,Real.norm_eq_abs,abs_lt];exact ht))
     B hB hSteps
 
+/-- Mean-only consequence of the full calibrated read. -/
+theorem calibrated_match {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ x : ℝ}
+    (hF : DifferentiableOn ℂ F H) (hFM : MapsTo F H (points S))
+    (hm : Harmonic (points S) m) (ha : Lift H F a) (d : LaunchRead F m k θ x) :
+    ∃ j : ℤ,∀ (B : Steps) (ρ : ℝ),B.valid→0<ρ→
+      (∀ y∈Ioo (-ρ) ρ,y≠0→y+x∉B.changes ∧
+        B.value (y+x)=(if y<0 then -lam k else lam k)-(θ-(j:ℝ)*fullTurn)*chi k)→
+      ∃ R>0,∀ t∈Ioo (-R) R,Tendsto
+        (fun z=>m (F (z+(x:ℂ)))-chi k*a (z+(x:ℂ))-B.mean (z+(x:ℂ)))
+        (𝓝[H] (t:ℂ)) (𝓝 0) := by
+  obtain ⟨δ,j,hδ,hδr,hLift,hMatch⟩ := calibrated_match_full hF hFM hm ha d
+  exact ⟨j,hMatch⟩
+
 /-- Both actual ordinary launch reads determine one common gate
 word, whose two real collar means match the same corrected union
 field. The integer data are exactly from the two individual lifts. -/
-theorem paired_match {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ φ : ℝ}
+theorem paired_match_full {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ φ : ℝ}
     (hF : DifferentiableOn ℂ F H) (hFM : MapsTo F H (points S))
     (hm : Harmonic (points S) m) (ha : Lift H F a)
     (left : LaunchRead F m k θ 0) (right : LaunchRead F m k φ 1) :
-    ∃ (i j : ℤ) (R₀ R₁ : ℝ),0<R₀ ∧ 0<R₁ ∧
+    ∃ (i j : ℤ) (δ₀ δ₁ R₀ R₁ : ℝ),0<δ₀ ∧ δ₀<left.r ∧ 0<δ₁ ∧ δ₁<right.r ∧
+      (∀ z∈halfDisk δ₀,left.b z-a (left.T z)=(deriv left.T z).arg+(i:ℝ)*fullTurn) ∧
+      (∀ z∈halfDisk δ₁,right.b z-a (right.T z)=(deriv right.T z).arg+(j:ℝ)*fullTurn) ∧
+      0<R₀ ∧ 0<R₁ ∧
       let B := gateSteps k (θ-(i:ℝ)*fullTurn) (φ-(j:ℝ)*fullTurn)
       (∀ t∈Ioo (-R₀) R₀,Tendsto (fun z=>m (F z)-chi k*a z-B.mean z) (𝓝[H] (t:ℂ)) (𝓝 0)) ∧
       ∀ t∈Ioo (-R₁) R₁,Tendsto (fun z=>m (F (z+1))-chi k*a (z+1)-B.mean (z+1))
         (𝓝[H] (t:ℂ)) (𝓝 0) := by
-  obtain ⟨i,hi⟩ := calibrated_match hF hFM hm ha left
-  obtain ⟨j,hj⟩ := calibrated_match hF hFM hm ha right
+  obtain ⟨δ₀,i,hδ₀,hδ₀r,hLift₀,hi⟩ := calibrated_match_full hF hFM hm ha left
+  obtain ⟨δ₁,j,hδ₁,hδ₁r,hLift₁,hj⟩ := calibrated_match_full hF hFM hm ha right
   let α := θ-(i:ℝ)*fullTurn
   let β := φ-(j:ℝ)*fullTurn
   let B := gateSteps k α β
@@ -104,11 +122,28 @@ theorem paired_match {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ φ : �
     simp [B,gateSteps,hZero',hHalf,hOne']
   obtain ⟨R₀,hR₀,hM₀⟩ := hi B (1/4) hB (by norm_num) hZero
   obtain ⟨R₁,hR₁,hM₁⟩ := hj B (1/4) hB (by norm_num) hOne
-  refine ⟨i,j,R₀,R₁,hR₀,hR₁,?_,?_⟩
+  refine ⟨i,j,δ₀,δ₁,R₀,R₁,hδ₀,hδ₀r,hδ₁,hδ₁r,hLift₀,hLift₁,hR₀,hR₁,?_,?_⟩
   · simpa [B,α,β] using hM₀
   · simpa [B,α,β] using hM₁
+
+/-- Mean-only paired statement with its original signature. -/
+theorem paired_match {S : Window} {F : ℂ→ℂ} {m a : ℂ→ℝ} {k θ φ : ℝ}
+    (hF : DifferentiableOn ℂ F H) (hFM : MapsTo F H (points S))
+    (hm : Harmonic (points S) m) (ha : Lift H F a)
+    (left : LaunchRead F m k θ 0) (right : LaunchRead F m k φ 1) :
+    ∃ (i j : ℤ) (R₀ R₁ : ℝ),0<R₀ ∧ 0<R₁ ∧
+      let B := gateSteps k (θ-(i:ℝ)*fullTurn) (φ-(j:ℝ)*fullTurn)
+      (∀ t∈Ioo (-R₀) R₀,Tendsto (fun z=>m (F z)-chi k*a z-B.mean z) (𝓝[H] (t:ℂ)) (𝓝 0)) ∧
+      ∀ t∈Ioo (-R₁) R₁,Tendsto (fun z=>m (F (z+1))-chi k*a (z+1)-B.mean (z+1))
+        (𝓝[H] (t:ℂ)) (𝓝 0) := by
+  obtain ⟨i,j,δ₀,δ₁,R₀,R₁,hδ₀,hδ₀r,hδ₁,hδ₁r,hLift₀,hLift₁,hR₀,hR₁,hM₀,hM₁⟩ :=
+    paired_match_full hF hFM hm ha left right
+  exact ⟨i,j,R₀,R₁,hR₀,hR₁,hM₀,hM₁⟩
 
 end IGBlueprint.Lib.N27_5PairedMeanMatch
 
 #print axioms IGBlueprint.Lib.N27_5PairedMeanMatch.calibrated_match
 #print axioms IGBlueprint.Lib.N27_5PairedMeanMatch.paired_match
+
+#print axioms IGBlueprint.Lib.N27_5PairedMeanMatch.calibrated_match_full
+#print axioms IGBlueprint.Lib.N27_5PairedMeanMatch.paired_match_full

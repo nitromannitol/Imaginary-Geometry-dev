@@ -41,12 +41,12 @@ theorem conjugate_of_real {T : ℂ→ℂ} {x r : ℝ} (hr : 0<r)
 /-- Transport a complete one-sided limit through a positive
 reflected local coordinate change. The inverse chart exists on
 a full neighborhood of the target and preserves the upper side. -/
-theorem tendsto_of_comp {T : ℂ→ℂ} {g : ℂ→ℝ} {x y r : ℝ}
+theorem tendsto_of_comp {A : Type*} [TopologicalSpace A] {T : ℂ→ℂ} {g : ℂ→A} {x y r : ℝ}
     (hr : 0<r) (hT : DifferentiableOn ℂ T (ball (x:ℂ) r))
     (hReal : ∀ z∈ball (x:ℂ) r,z.im=0→(T z).im=0)
     (hMap : MapsTo T (ball (x:ℂ) r∩H) H)
     (hxy : T x=(y:ℂ)) {d : ℝ} (hd : 0<d) (hDeriv : deriv T x=(d:ℂ))
-    {c : ℝ} (hlim : Tendsto (g∘T) (𝓝[H] (x:ℂ)) (𝓝 c)) :
+    {c : A} (hlim : Tendsto (g∘T) (𝓝[H] (x:ℂ)) (𝓝 c)) :
     Tendsto g (𝓝[H] (y:ℂ)) (𝓝 c) := by
   have hConj := conjugate_of_real hr hT hReal
   obtain ⟨s,hs,hsr,R,hR,_,F,hF,_,_,_,_,hFT,hTF,_,_,_⟩ :=

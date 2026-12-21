@@ -101,6 +101,31 @@ theorem ae_decode_ray_step {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : O
   ae_decode_of_tested hk h41 hN ht hmod (N4_6.idLaunch_valid hN N4_6.ready_bare) hmB
     (ae_decode_idLaunch hk hN hG)
 
+/-- `ae_decode_idLaunch` for any ready word. -/
+theorem ae_decode_idLaunch_word {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid) {w : Word}
+    (hw : w.ready) {G : Fld N.middle.inside → Curve} (hG : atOpening N k w G) :
+    ∀ᵐ y ∂(N4_6.idLaunch w).experiment N k, G y.2 = y.1 := by
+  have hB := N4_6.idLaunch_valid hN hw
+  unfold Launch.experiment
+  have hf := N4_1.experiment_aemeasurable hN hB hk
+  have hs : MeasurableSet {y : Curve × Fld N.middle.inside | G y.2 = y.1} :=
+    measurableSet_eq_fun (hG.1.comp measurable_snd) measurable_fst
+  rw [ae_map_iff hf hs]
+  filter_upwards [hG.2, N4_1.ae_paired_geom hk hw.1] with x hx hg
+  show G ((N4_6.idLaunch w).localField N k x.2) = (N4_6.idLaunch w).segment N x.1
+  rw [N4_6.localField_id hN k w, N4_6.segment_id hN hw hg.1 hg.2]
+  exact hx
+
+/-- **The ray-step decoder for a fixed ready word `w`.** -/
+theorem ae_decode_ray_step_word {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}
+    {N : Nest} (hN : N.valid) {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    (hmod : o.model.valid N) {w : Word} (hw : w.ready)
+    (hmB : o.model.matchesOn N k (N4_6.idLaunch w))
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k w G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 :=
+  ae_decode_of_tested hk h41 hN ht hmod (N4_6.idLaunch_valid hN hw) hmB
+    (ae_decode_idLaunch_word hk hN hw hG)
+
 theorem wall_id (w : Word) (a : ℂ → ℝ) (x : ℝ) : (⟨w, id, a⟩ : Launch).wall x = x := by
   show (value (pt (x : ℂ))).re = x
   rfl
@@ -127,16 +152,18 @@ theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
     show x ∈ InteractingSLE.forceJumpSet o.word.xL o.word.xR ↔
       x ∈ InteractingSLE.forceJumpSet Word.bare.xL Word.bare.xR
     unfold InteractingSLE.forceJumpSet
-    have hb : Set.range Word.bare.xL ∪ Set.range Word.bare.xR = ∅ := by
-      ext y; simp [Word.xL, Word.xR, Word.bare]
-    rw [hb, mem_insert_iff, mem_insert_iff]
+    have hb : ∀ y, y ∉ Set.range Word.bare.xL ∪ Set.range Word.bare.xR := by
+      rintro y (⟨i, -⟩ | ⟨i, -⟩)
+      · exact absurd i.isLt (Nat.not_lt_zero _)
+      · exact absurd i.isLt (Nat.not_lt_zero _)
+    rw [mem_insert_iff, mem_insert_iff]
     constructor
     · rintro (h | h)
       · exact Or.inl h
       · exact absurd h hnx
     · rintro (h | h)
       · exact Or.inl h
-      · exact absurd h (notMem_empty x)
+      · exact absurd h (hb x)
   · intro _
     rw [hwA, hwB]
     show InteractingSLE.forceBoundaryData k o.word.ρL o.word.ρR o.word.xL o.word.xR x =
@@ -145,7 +172,12 @@ theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
       hno _ ⟨hx.1.trans hxi, lt_of_le_of_lt (hord.2.1 i) hr⟩ (Or.inl ⟨i, rfl⟩)
     have hR' : ∀ i, ¬ (o.word.xR i ≤ x) := fun i hxi =>
       hno _ ⟨lt_of_lt_of_le hl (hord.2.2.2 i), lt_of_le_of_lt hxi hx.2⟩ (Or.inr ⟨i, rfl⟩)
-    simp [InteractingSLE.forceBoundaryData, hL', hR', Word.bare]
+    haveI : IsEmpty (Fin Word.bare.left.length) := ⟨fun i => absurd i.isLt (Nat.not_lt_zero _)⟩
+    haveI : IsEmpty (Fin Word.bare.right.length) := ⟨fun i => absurd i.isLt (Nat.not_lt_zero _)⟩
+    unfold InteractingSLE.forceBoundaryData
+    rw [Finset.sum_eq_zero fun i hi => absurd (Finset.mem_filter.1 hi).2 (hL' i),
+      Finset.sum_eq_zero fun i hi => absurd (Finset.mem_filter.1 hi).2 (hR' i)]
+    simp only [Finset.univ_eq_empty, Finset.filter_empty, Finset.sum_empty]
 
 /-- **The uniform ray-step decoder under the family conditions.** -/
 theorem ae_decode_ray_step' {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}

@@ -227,7 +227,7 @@ theorem tube_chordal_window {o : Opening} {K : Set ℂ} {R δ M : ℝ}
         have he := congrArg Complex.re haEq
         simp at he
         rw [←he]
-        exact (abs_add _ _).trans (add_le_add (Complex.abs_re_le_norm _ |>.trans hB.2) hdriver)
+        exact (abs_add_le _ _).trans (add_le_add (Complex.abs_re_le_norm _ |>.trans hB.2) hdriver)
       exact ⟨hHull_sub,hcap,hA,hC⟩
     refine ⟨hWin,hcd0,fun s hs=>?_⟩
     obtain ⟨hHull_sub,hcap,hA_gt,hC_le⟩ := hHull_u_A s hs

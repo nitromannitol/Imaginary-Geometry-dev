@@ -42,7 +42,7 @@ theorem terminalWord_heights {k : ℝ} (hk : 0<k) (hL hR a : ℝ) :
   · change limUnder (𝓝[<] 1) (w.heights k)=_
     rw [h.2]
     simp [w,terminalWord,Word.xR,Word.ρR,Fin.sum_univ_two,Finset.sum_filter]
-    field_simp [hlam]
+    field_simp [hlam] <;> ring
   · change limUnder (𝓝[>] 1) (w.heights k)=_
     rw [h.1]
     simp [w,terminalWord,Word.xR,Word.ρR,Fin.sum_univ_two,Finset.sum_filter]

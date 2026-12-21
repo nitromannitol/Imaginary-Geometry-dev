@@ -1180,3 +1180,14 @@ Next, L2a, the explicit aux lens chart:
 
 ## 2026-12-21T11:49Z — heartbeat (board only)
 - HEAD e6d187de; b64 still 3rd. New draft N27_1CapEnergy.lean (Part B cap input (a), energy half: energy_add_le, tendsto_energy_combined). 45 drafts, 84 imports, 337 axiom lines.
+
+## 2026-12-21T11:55Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd (since 05:34Z). Self-review pass of this session's drafts for likely compile errors:
+  - OpeningWord: div_eq_div_iff side conditions hoisted into typed haves; hs2 rewritten without ring_nf; monotonicity via congrArg.
+  - CommonDecoder.model_matches_bare: bare-word sums handled with IsEmpty instances and Finset.sum_eq_zero, not simp on dependent Fin types.
+  - CapEnergy: explicit window arguments.
+  - ChartTermMeas, TotalField, RayTotal and AdmissibleMeas checked against actual Lib signatures (tgrid_*, chartRecip_*, pullAdd_rule, pullAdd_congr_on, fderiv_add).
+- Still uncompiled until b65.
+
+## 2026-12-21T11:57Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. Edge case location 0 drafted: ae_decode_ray_lifted_right0/left0 plus word-general decoders. The ray decoder now covers all lifted openings. 347 axiom lines.

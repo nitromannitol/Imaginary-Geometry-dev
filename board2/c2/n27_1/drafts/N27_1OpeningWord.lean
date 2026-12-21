@@ -264,8 +264,8 @@ theorem word_ready (o : Opening) (hz : 0 < o.z.im) (hord : o.a.ordered)
     obtain ⟨j, hj, hm⟩ := mem_right (List.get_mem o.word.right i)
     rw [hm]
     exact ⟨location_nonneg o hz j (hord.2 j) hj, hρ j⟩
-  refine ⟨⟨fun a b _ => by rw [hsubL a b], fun i => (hL i).1, fun a b _ => by rw [hsubR a b],
-    fun i => (hR i).1⟩, ?_⟩
+  refine ⟨⟨fun a b _ => le_of_eq (congrArg o.word.xL (hsubL b a)), fun i => (hL i).1,
+    fun a b _ => le_of_eq (congrArg o.word.xR (hsubR a b)), fun i => (hR i).1⟩, ?_⟩
   unfold InteractingSLE.ForceWord.ThresholdCondition
   push_neg
   exact ⟨sum_gt_of_subsingleton hsubL _ _ fun i => (hL i).2,
@@ -337,6 +337,97 @@ theorem ae_decode_ray_lifted {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o :
   have hz : 0 < o.z.im := by linarith [hv.2.1, hv.2.2.1]
   exact ae_decode_ray_step' hk h41 hN ht (word_ready_lifted o hv hz hρ ho)
     (word_locations_outside hfar) hG
+
+/-! ### The edge case: the mark at the tip (location `0`) -/
+
+theorem ofFn_eq_singleton (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx) :
+    (List.ofFn fun i : o.a.Idx => i) = [i0] := by
+  have h := List.eq_replicate_iff.2
+    ⟨(by simp [hlen] : (List.ofFn fun i : o.a.Idx => i).length = 1), fun b _ =>
+      Fin.ext (by have := b.isLt; have := i0.isLt; omega)⟩
+  simpa using h
+
+theorem word_of_lt_pivot (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx)
+    (h : o.a.gap i0 < o.pivot) : o.word = ⟨[], [(o.location i0, o.a.ρ i0)]⟩ := by
+  have hl := ofFn_eq_singleton o hlen i0
+  have hn : ¬ o.pivot < o.a.gap i0 := not_lt.2 h.le
+  simp [Opening.word, hl, hn, h]
+
+theorem word_of_pivot_lt (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx)
+    (h : o.pivot < o.a.gap i0) : o.word = ⟨[(o.location i0, o.a.ρ i0)], []⟩ := by
+  have hl := ofFn_eq_singleton o hlen i0
+  have hn : ¬ o.a.gap i0 < o.pivot := not_lt.2 h.le
+  simp [Opening.word, hl, hn, h]
+
+theorem location_zero_of_gap (o : Opening) (hz : 0 < o.z.im) (i : o.a.Idx)
+    (hg : o.a.gap i = 0 ∨ o.a.gap i = 2 * π) : o.location i = 0 := by
+  rcases hg with h | h
+  · rw [location_eq o hz, h, zero_div, Real.sin_zero, mul_zero, zero_div]
+  · rw [location_eq o hz, h, show 2 * π / 2 = π by ring, Real.sin_pi, mul_zero, zero_div]
+
+theorem lifted_ρ_eq (o : Opening) {e : PlaneRay} {ρ s : ℝ} (ho : o.a = e.lifted ρ s) :
+    ∀ j, o.a.ρ j = ρ := by
+  obtain ⟨a, z, R, x⟩ := o
+  change a = e.lifted ρ s at ho
+  subst ho
+  intro j
+  obtain ⟨k, hk⟩ := j
+  have hk1 : k < 1 := hk
+  obtain rfl : k = 0 := by omega
+  rfl
+
+theorem lifted_length_eq (o : Opening) {e : PlaneRay} {ρ s : ℝ} (ho : o.a = e.lifted ρ s) :
+    o.a.data.length = 1 := by
+  rw [ho]; rfl
+
+/-- **Ray decoder in the edge case `gap = 0`** (force point at the tip, `X(s) = 2π`): the
+opening word is the fixed word with one mark `(0, ρ)` on the right, decoded by its own fixed
+4.6 opening graph. -/
+theorem ae_decode_ray_lifted_right0 {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k)
+    {o : Opening} (hv : o.valid) {e : PlaneRay} {ρ s : ℝ} (hρ : -2 < ρ)
+    (ho : o.a = e.lifted ρ s) (hgap : ∀ j, o.a.gap j = 0) {N : Nest} (hN : N.valid)
+    {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k ⟨[], [(0, ρ)]⟩ G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 := by
+  have hz : 0 < o.z.im := by linarith [hv.2.1, hv.2.2.1]
+  have hw := word_ready_lifted o hv hz hρ ho
+  have hlen := lifted_length_eq o ho
+  let i0 : o.a.Idx := ⟨0, by rw [hlen]; exact Nat.one_pos⟩
+  have hlt : o.a.gap i0 < o.pivot := by
+    rw [hgap i0, pivot_eq o hz]; linarith [(arg_mem hz).2]
+  have hword : o.word = ⟨[], [(0, ρ)]⟩ := by
+    rw [word_of_lt_pivot o hlen i0 hlt, location_zero_of_gap o hz i0 (Or.inl (hgap i0)),
+      lifted_ρ_eq o ho i0]
+  have hw0 : (⟨[], [(0, ρ)]⟩ : Word).ready := hword ▸ hw
+  have hmatch : o.model.matchesOn N k (N4_6.idLaunch ⟨[], [(0, ρ)]⟩) := by
+    show (N4_6.idLaunch o.word).matchesOn N k _
+    rw [hword]
+    exact N4_6.idLaunch_matches N k _
+  exact ae_decode_ray_step_word hk h41 hN ht (model_valid hN hw) hw0 hmatch hG
+
+/-- **Ray decoder in the edge case `gap = 2π`** (force point at the tip, `X(s) = 0`): one mark
+`(0, ρ)` on the left. -/
+theorem ae_decode_ray_lifted_left0 {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k)
+    {o : Opening} (hv : o.valid) {e : PlaneRay} {ρ s : ℝ} (hρ : -2 < ρ)
+    (ho : o.a = e.lifted ρ s) (hgap : ∀ j, o.a.gap j = 2 * π) {N : Nest} (hN : N.valid)
+    {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k ⟨[(0, ρ)], []⟩ G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 := by
+  have hz : 0 < o.z.im := by linarith [hv.2.1, hv.2.2.1]
+  have hw := word_ready_lifted o hv hz hρ ho
+  have hlen := lifted_length_eq o ho
+  let i0 : o.a.Idx := ⟨0, by rw [hlen]; exact Nat.one_pos⟩
+  have hlt : o.pivot < o.a.gap i0 := by
+    rw [hgap i0, pivot_eq o hz]; linarith [(arg_mem hz).1]
+  have hword : o.word = ⟨[(0, ρ)], []⟩ := by
+    rw [word_of_pivot_lt o hlen i0 hlt, location_zero_of_gap o hz i0 (Or.inr (hgap i0)),
+      lifted_ρ_eq o ho i0]
+  have hw0 : (⟨[(0, ρ)], []⟩ : Word).ready := hword ▸ hw
+  have hmatch : o.model.matchesOn N k (N4_6.idLaunch ⟨[(0, ρ)], []⟩) := by
+    show (N4_6.idLaunch o.word).matchesOn N k _
+    rw [hword]
+    exact N4_6.idLaunch_matches N k _
+  exact ae_decode_ray_step_word hk h41 hN ht (model_valid hN hw) hw0 hmatch hG
 
 end OpeningWord
 

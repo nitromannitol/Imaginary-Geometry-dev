@@ -7,6 +7,9 @@ import IGBlueprint.Lib.N27_3PersistenceComplete
 import IGBlueprint.Lib.N29_1B
 import IGBlueprint.Lib.N29_1Secants
 import IGBlueprint.Lib.N29_1AlignmentOrbit
+import IGBlueprint.Lib.N29_1OpeningBank
+import IGBlueprint.Lib.N21_3ExtLog
+import IGBlueprint.Lib.HarmRemovable
 import IGBlueprint.Lib.N4_6PositiveReal
 
 /-!
@@ -545,8 +548,11 @@ theorem exists_logStripMap_pairLift {e : PlaneRay} {q : ℝ}
     ∃ L_strip : ℂ → ℂ → ℝ,
       PairLift S_L (logStripMap e q) L_strip ∧
       (∀ ζ ∈ S_L, Tendsto (L_strip ζ) (𝓝[≠] ζ) (𝓝 ((h_der ζ).im - π))) ∧
-      (∃ R₀ > 0, ∀ ζ₁ ∈ S_L, ∀ ζ₂ ∈ S_L, ζ₁ ≠ ζ₂ → ζ₁.re < -R₀ → ζ₂.re < -R₀ →
-        |L_strip ζ₁ ζ₂ + π| < π / 3) := by
+      Tendsto (fun ζ => (logStripMap e q ζ).re) (Filter.comap Complex.re atBot) atTop ∧
+      (∃ R₀ > 0, (∀ ζ : ℂ, ζ.re < -R₀ → ‖deriv (logStripMap e q) ζ - (-1)‖ < 1 / 2) ∧
+        ∀ ζ₁ ∈ S_L, ∀ ζ₂ ∈ S_L, ζ₁ ≠ ζ₂ → ζ₁.re < -R₀ → ζ₂.re < -R₀ →
+          |L_strip ζ₁ ζ₂ + π| < π / 3 ∧
+          |((logStripMap e q ζ₂ - logStripMap e q ζ₁) / (-(ζ₂ - ζ₁))).arg| < π / 3) := by
   intro S_L h_der
   have hS_open : IsOpen S_L := isOpen_lt Complex.continuous_re continuous_const
   have hS_conv : Convex ℝ S_L := by
@@ -697,7 +703,7 @@ theorem exists_logStripMap_pairLift {e : PlaneRay} {q : ℝ}
       ⟨hz, hw⟩ (show (-1, -1) ∈ S_L ×ˢ S_L by simp [S_L])
     linarith
   refine ⟨L_strip, ⟨(Complex.continuous_im.comp_continuousOn (hLogQ_c.mono fun p hp => ⟨hp.1, hp.2.1⟩)).sub continuousOn_const,
-      fun z hz w hw hne => ⟨?_, hsym z hz w hw⟩⟩, fun ζ hζ => ?_, ?_⟩
+      fun z hz w hw hne => ⟨?_, hsym z hz w hw⟩⟩, fun ζ hζ => ?_, ?_, ?_⟩
   · have h1 := hLogQ_exp (show (z, w) ∈ S_L ×ˢ S_L from ⟨hz, hw⟩)
     rw [show Q_sec (z, w) = (logStripMap e q w - logStripMap e q z) / (w - z) by simp [Q_sec, hne]] at h1
     refine ⟨hQ_ne (z, w) ⟨hz, hw⟩ |> fun h => by simpa [Q_sec, hne] using h, ?_⟩
@@ -710,6 +716,36 @@ theorem exists_logStripMap_pairLift {e : PlaneRay} {q : ℝ}
     exact (((Complex.continuous_im.comp_continuousOn hLogQ_c).sub continuousOn_const).continuousAt
       ((hS_open.prod hS_open).mem_nhds ⟨hζ, hζ⟩)).tendsto.comp
       (tendsto_const_nhds.prodMk (tendsto_id.mono_left nhdsWithin_le_nhds))
+  · -- `(logStripMap e q ζ).re → +∞` as `ζ.re → -∞`:
+    have hB_lim : Tendsto (fun ζ => N29_1.diskB q (e.inv q) (Complex.exp ζ)) (Filter.comap Complex.re atBot) (𝓝 1) := by
+      have hc0 := (N29_1.diskB_continuousAt_zero hrec (Or.inl rfl)).tendsto
+      have hexp0 : Tendsto Complex.exp (Filter.comap Complex.re atBot) (𝓝 0) := by
+        rw [tendsto_zero_iff_norm_tendsto_zero]
+        simpa [Complex.norm_exp] using Real.tendsto_exp_atBot.comp tendsto_comap
+      simpa [N29_1.diskB] using hc0.comp hexp0
+    have hre_ge : ∀ᶠ ζ in Filter.comap Complex.re atBot,
+        q - ζ.re - Real.log 2 ≤ (logStripMap e q ζ).re := by
+      filter_upwards [hB_lim.eventually (Metric.ball_mem_nhds (1 : ℂ) (by norm_num : (0 : ℝ) < 1 / 2)),
+        Filter.preimage_mem_comap (eventually_lt_atBot (0 : ℝ))] with ζ hB hζ0
+      have hne : Complex.exp ζ ≠ 0 := Complex.exp_ne_zero ζ
+      have h1 : 1 / 2 ≤ ‖N29_1.diskB q (e.inv q) (Complex.exp ζ)‖ := by
+        have := Metric.mem_ball.1 hB; rw [dist_eq_norm] at this
+        linarith [norm_sub_norm_le (1 : ℂ) (N29_1.diskB q (e.inv q) (Complex.exp ζ))]
+      rw [N29_1.diskB_of_ne hne, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos (Real.exp_pos _), Complex.norm_exp, ← hexp_eq ζ hζ0, Complex.norm_exp] at h1
+      have hle_exp : Real.exp (q - ζ.re - Real.log 2) ≤ Real.exp (logStripMap e q ζ).re := by
+        rw [Real.exp_sub, Real.exp_sub, Real.exp_log two_pos]
+        have hpos_m : 0 < Real.exp (-q) * Real.exp ζ.re := mul_pos (Real.exp_pos _) (Real.exp_pos _)
+        have h2 : (1 / 2 : ℝ) / (Real.exp (-q) * Real.exp ζ.re) ≤ Real.exp (logStripMap e q ζ).re :=
+          (div_le_iff₀' hpos_m).2 h1
+        have h3 : (1 / 2 : ℝ) / (Real.exp (-q) * Real.exp ζ.re) = Real.exp q / Real.exp ζ.re / 2 := by
+          rw [Real.exp_neg]; field_simp [(Real.exp_pos _).ne']
+        linarith
+      exact Real.exp_le_exp.1 hle_exp
+    refine tendsto_atTop_mono' _ hre_ge ?_
+    have hlin : Tendsto (fun r : ℝ => q - r - Real.log 2) atBot atTop :=
+      (Filter.Tendsto.const_add q tendsto_neg_atBot_atTop).atTop_add tendsto_const_nhds
+    exact hlin.comp tendsto_comap
   · -- Large negative `Re`: `h_der ζ → 0` as `ζ.re → -∞`, so `deriv (logStripMap e q) ζ → -1` and `L_strip ζ₁ ζ₂ ∈ (-π - π/3, -π + π/3)`!
     have hder_lim : Tendsto (fun ζ => h_der ζ) (Filter.comap Complex.re atBot) (𝓝 0) := by
       -- As `ζ.re → -∞`, `exp ζ → 0`, so `localCoord (e.inv q) (exp ζ) → ∞` (leaves every compact set)!
@@ -749,8 +785,6 @@ theorem exists_logStripMap_pairLift {e : PlaneRay} {q : ℝ}
         ((h2.tendsto.mono_right (by simp)).eventually (Metric.ball_mem_nhds 0 (by positivity : (0 : ℝ) < π / 6)))
     obtain ⟨M, hM⟩ := Filter.eventually_atBot.1 (Filter.eventually_comap.1 (hder_lim.eventually hball_nhds))
     let R₀ : ℝ := max (|M| + 1) 1
-    refine ⟨R₀, by positivity, fun ζ₁ hζ₁ ζ₂ hζ₂ hne h1 h2 => ?_⟩
-    -- On the convex half-plane `{ζ | ζ.re < -R₀}`, `Q_sec (ζ₁, ζ₂) ∈ ball (-1) (1/2)`, so `L_strip ζ₁ ζ₂ + π ∈ (-π/3, π/3)`!
     let S_far : Set ℂ := {ζ : ℂ | ζ.re < -R₀}
     have hSfar_sub : S_far ⊆ S_L := fun ζ hζ => lt_trans hζ (by dsimp [R₀]; linarith [le_max_right (|M| + 1) 1])
     have hfar_ok : ∀ ζ ∈ S_far, ‖deriv (logStripMap e q) ζ - (-1)‖ < 1 / 2 ∧ |(h_der ζ).im| < π / 6 := fun ζ hζ => by
@@ -768,6 +802,8 @@ theorem exists_logStripMap_pairLift {e : PlaneRay} {q : ℝ}
       refine ⟨?_, hspec.2⟩
       have heq_n : deriv (logStripMap e q) ζ - (-1) = -(Complex.exp (h_der ζ) - 1) := by rw [hexpd]; ring
       rw [heq_n, norm_neg]; exact hspec.1
+    refine ⟨R₀, by positivity, fun ζ hζ => (hfar_ok ζ hζ).1, fun ζ₁ hζ₁ ζ₂ hζ₂ hne h1 h2 => ?_⟩
+    -- On the convex half-plane `{ζ | ζ.re < -R₀}`, `Q_sec (ζ₁, ζ₂) ∈ ball (-1) (1/2)`, so `L_strip ζ₁ ζ₂ + π ∈ (-π/3, π/3)`!
     have hQfar_ball : ∀ p ∈ S_far ×ˢ S_far, ‖Q_sec p - (-1)‖ < 1 / 2 := fun p hp => by
       rw [hQ_int p ⟨hSfar_sub hp.1, hSfar_sub hp.2⟩]
       have hsub_1 : (∫ t in (0 : ℝ)..1, deriv (logStripMap e q) (p.1 + (t : ℂ) * (p.2 - p.1))) - (-1) =
@@ -901,8 +937,216 @@ theorem exists_logStripMap_pairLift {e : PlaneRay} {q : ℝ}
       have hconst := N29_1.connected_turn_constant (hfar_conv.prod hfar_conv).isPreconnected hd_c hd_int
         hp ⟨hp_ref, hp_ref⟩
       linarith [h0_ref]
-    rw [hdiff_zero (ζ₁, ζ₂) ⟨h1, h2⟩]
-    exact harg_lt (ζ₁, ζ₂) ⟨h1, h2⟩
+    have harg_12 := harg_lt (ζ₁, ζ₂) ⟨h1, h2⟩
+    have hq_eq : -Q_sec (ζ₁, ζ₂) = (logStripMap e q ζ₂ - logStripMap e q ζ₁) / (-(ζ₂ - ζ₁)) := by
+      dsimp only [Q_sec]; rw [if_neg hne]; ring
+    exact ⟨by rw [hdiff_zero (ζ₁, ζ₂) ⟨h1, h2⟩]; exact harg_12, by rwa [← hq_eq]⟩
+
+/-- Removing one point from a connected open set in `ℂ` leaves it preconnected. -/
+theorem isPreconnected_open_sdiff_singleton {U : Set ℂ} (hU : IsOpen U) (hUc : IsPreconnected U) (z₀ : ℂ) :
+    IsPreconnected (U \ {z₀}) := by
+  by_cases hz : z₀ ∈ U
+  · intro A B hAo hBo hcov ⟨a, haU, haA⟩ ⟨b, hbU, hbB⟩
+    by_contra hdisj
+    rw [Set.not_nonempty_iff_eq_empty] at hdisj
+    let A₀ : Set ℂ := A \ {z₀}
+    let B₀ : Set ℂ := B \ {z₀}
+    have hA₀o : IsOpen A₀ := hAo.inter isOpen_compl_singleton
+    have hB₀o : IsOpen B₀ := hBo.inter isOpen_compl_singleton
+    obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 hU z₀ hz
+    have hball_sub : Metric.ball z₀ r \ {z₀} ⊆ A₀ ∪ B₀ := fun w hw => by
+      rcases hcov ⟨hball hw.1, hw.2⟩ with hA | hB
+      · exact Or.inl ⟨hA, hw.2⟩
+      · exact Or.inr ⟨hB, hw.2⟩
+    have hball_disj : ((Metric.ball z₀ r \ {z₀}) ∩ (A₀ ∩ B₀)) = ∅ := by
+      ext w; simp only [mem_inter_iff, mem_diff, mem_singleton_iff, mem_empty_iff_false, iff_false, A₀, B₀]
+      rintro ⟨⟨hwB, hwne⟩, ⟨hwA, _⟩, ⟨hwBo, _⟩⟩
+      have : w ∈ (U \ {z₀}) ∩ (A ∩ B) := ⟨⟨hball hwB, hwne⟩, hwA, hwBo⟩
+      rw [hdisj] at this; exact this
+    have hball_ne : (Metric.ball z₀ r \ {z₀}).Nonempty :=
+      ⟨z₀ + ((r / 2 : ℝ) : ℂ), by
+        rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_pos (half_pos hr)]; exact half_lt_self hr,
+       fun h => by
+         have : ((r / 2 : ℝ) : ℂ) = 0 := by linear_combination h
+         linarith [Complex.ofReal_eq_zero.1 this]⟩
+    have hball_side : Metric.ball z₀ r \ {z₀} ⊆ A₀ ∨ Metric.ball z₀ r \ {z₀} ⊆ B₀ := by
+      by_cases h1 : ((Metric.ball z₀ r \ {z₀}) ∩ A₀).Nonempty
+      · by_cases h2 : ((Metric.ball z₀ r \ {z₀}) ∩ B₀).Nonempty
+        · exfalso
+          obtain ⟨w, hw⟩ := HarmRemovable.isPreconnected_ball_diff A₀ B₀ hA₀o hB₀o hball_sub h1 h2
+          rw [hball_disj] at hw; exact hw
+        · left; intro w hw; rcases hball_sub hw with hA | hB
+          · exact hA
+          · exact absurd ⟨w, hw, hB⟩ h2
+      · right; intro w hw; rcases hball_sub hw with hA | hB
+        · exact absurd ⟨w, hw, hA⟩ h1
+        · exact hB
+    rcases hball_side with hsideA | hsideB
+    · obtain ⟨w, hwU, hwA', hwB'⟩ := hUc (A₀ ∪ Metric.ball z₀ r) B₀ (hA₀o.union Metric.isOpen_ball) hB₀o
+        (fun w hw => by
+          by_cases hweq : w = z₀
+          · exact Or.inl (Or.inr (hweq ▸ Metric.mem_ball_self hr))
+          · rcases hcov ⟨hw, hweq⟩ with hA | hB
+            · exact Or.inl (Or.inl ⟨hA, hweq⟩)
+            · exact Or.inr ⟨hB, hweq⟩)
+        ⟨a, haU.1, Or.inl ⟨haA, haU.2⟩⟩ ⟨b, hbU.1, hbB, hbU.2⟩
+      rcases hwA' with ⟨hwA, hwne⟩ | hwball
+      · have : w ∈ (U \ {z₀}) ∩ (A ∩ B) := ⟨⟨hwU, hwne⟩, hwA, hwB'.1⟩
+        rw [hdisj] at this; exact this
+      · have hwA0 := hsideA ⟨hwball, hwB'.2⟩
+        have : w ∈ (U \ {z₀}) ∩ (A ∩ B) := ⟨⟨hwU, hwB'.2⟩, hwA0.1, hwB'.1⟩
+        rw [hdisj] at this; exact this
+    · obtain ⟨w, hwU, hwA', hwB'⟩ := hUc A₀ (B₀ ∪ Metric.ball z₀ r) hA₀o (hB₀o.union Metric.isOpen_ball)
+        (fun w hw => by
+          by_cases hweq : w = z₀
+          · exact Or.inr (Or.inr (hweq ▸ Metric.mem_ball_self hr))
+          · rcases hcov ⟨hw, hweq⟩ with hA | hB
+            · exact Or.inl ⟨hA, hweq⟩
+            · exact Or.inr (Or.inl ⟨hB, hweq⟩))
+        ⟨a, haU.1, haA, haU.2⟩ ⟨b, hbU.1, Or.inl ⟨hbB, hbU.2⟩⟩
+      rcases hwB' with ⟨hwB, hwne⟩ | hwball
+      · have : w ∈ (U \ {z₀}) ∩ (A ∩ B) := ⟨⟨hwU, hwne⟩, hwA'.1, hwB⟩
+        rw [hdisj] at this; exact this
+      · have hwB0 := hsideB ⟨hwball, hwA'.2⟩
+        have : w ∈ (U \ {z₀}) ∩ (A ∩ B) := ⟨⟨hwU, hwA'.2⟩, hwA'.1, hwB0.1⟩
+        rw [hdisj] at this; exact this
+  · rwa [diff_singleton_eq_self hz]
+
+/-- Local `PairLift` near `0` for any holomorphic map with `deriv f 0 = a * cis θ₀` (`a > 0`):
+on a small ball `ball 0 δ`, the divided-difference angle stays within `π / 6` of `θ₀`. -/
+theorem exists_small_pairLift {f : ℂ → ℂ} {r a θ₀ : ℝ}
+    (hr : 0 < r) (ha : 0 < a)
+    (hf : DifferentiableOn ℂ f (Metric.ball (0 : ℂ) r))
+    (hd0 : deriv f 0 = (a : ℂ) * cis θ₀) :
+    ∃ δ ∈ Ioc (0 : ℝ) r, ∃ L_loc : ℂ → ℂ → ℝ,
+      InjOn f (Metric.ball (0 : ℂ) δ) ∧
+      PairLift (Metric.ball (0 : ℂ) δ) f L_loc ∧
+      (∀ z ∈ Metric.ball (0 : ℂ) δ, ∀ w ∈ Metric.ball (0 : ℂ) δ, z ≠ w → |L_loc z w - θ₀| < π / 6) ∧
+      (∀ z ∈ Metric.ball (0 : ℂ) δ, Tendsto (L_loc z) (𝓝[≠] z)
+        (𝓝 (θ₀ + (deriv f z / ((a : ℂ) * cis θ₀)).arg))) := by
+  let c₀ : ℂ := (a : ℂ) * cis θ₀
+  have hc₀_ne : c₀ ≠ 0 := mul_ne_zero (Complex.ofReal_ne_zero.2 ha.ne') (Complex.exp_ne_zero _)
+  have hd_c : ContinuousAt (fun z => deriv f z / c₀) 0 :=
+    (((hf.deriv Metric.isOpen_ball).continuousOn 0 (Metric.mem_ball_self hr)).continuousAt
+      (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hr))).div_const c₀
+  have hval0 : deriv f 0 / c₀ = 1 := by rw [hd0, div_self hc₀_ne]
+  obtain ⟨δ₀, hδ₀, hδ₀_sub⟩ := Metric.continuousAt_iff.1 hd_c (1 / 3) (by norm_num)
+  let δ := min r δ₀
+  have hδ : 0 < δ := lt_min hr hδ₀
+  have hδ_le : δ ≤ r := min_le_left _ _
+  have hder_b : ∀ z ∈ Metric.ball (0 : ℂ) δ, ‖deriv f z / c₀ - 1‖ < 1 / 3 := fun z hz => by
+    have h1 := hδ₀_sub (lt_of_lt_of_le (Metric.mem_ball.1 hz) (min_le_right _ _))
+    rwa [hval0, dist_eq_norm] at h1
+  let Q : ℂ → ℂ → ℂ := fun z w => ((f w - f z) / (w - z)) / c₀
+  have hQ_int : ∀ z ∈ Metric.ball (0 : ℂ) δ, ∀ w ∈ Metric.ball (0 : ℂ) δ, z ≠ w →
+      Q z w = ∫ t in (0 : ℝ)..1, deriv f (z + (t : ℂ) * (w - z)) / c₀ := fun z hz w hw hne => by
+    have hseg : ∀ t ∈ Icc (0 : ℝ) 1, z + (t : ℂ) * (w - z) ∈ Metric.ball (0 : ℂ) δ := fun t ht => by
+      have h1 := convex_ball (0 : ℂ) δ hz hw (by linarith [ht.2]) ht.1 (by ring)
+      convert h1 using 1; simp [Complex.real_smul]; ring
+    have hgd : ∀ t ∈ uIcc (0 : ℝ) 1,
+        HasDerivAt (fun s : ℝ => f (z + (s : ℂ) * (w - z)))
+          (deriv f (z + (t : ℂ) * (w - z)) * (w - z)) t := fun t ht => by
+      rw [uIcc_of_le zero_le_one] at ht
+      exact (hf.differentiableAt (Metric.isOpen_ball.mem_nhds
+        (Metric.ball_subset_ball hδ_le (hseg t ht)))).hasDerivAt.comp t
+        (by simpa using (hasDerivAt_const t z).add ((Complex.ofRealCLM.hasDerivAt (x := t)).mul_const (w - z)))
+    have hint : IntervalIntegrable (fun t : ℝ => deriv f (z + (t : ℂ) * (w - z)) * (w - z)) volume 0 1 :=
+      (((hf.deriv Metric.isOpen_ball).continuousOn.comp
+        (continuousOn_const.add (Complex.continuous_ofReal.continuousOn.mul continuousOn_const))
+        (fun t ht => Metric.ball_subset_ball hδ_le (hseg t (by rwa [uIcc_of_le zero_le_one] at ht)))).mul
+        continuousOn_const).intervalIntegrable
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hgd hint
+    rw [intervalIntegral.integral_mul_const] at hftc
+    simp only [Complex.ofReal_one, one_mul, add_sub_cancel, Complex.ofReal_zero, zero_mul, add_zero] at hftc
+    rw [intervalIntegral.integral_div, ← (eq_div_iff (sub_ne_zero.2 (Ne.symm hne))).2 hftc.symm]
+  have hQ_ball : ∀ z ∈ Metric.ball (0 : ℂ) δ, ∀ w ∈ Metric.ball (0 : ℂ) δ, z ≠ w →
+      ‖Q z w - 1‖ < 1 / 3 := fun z hz w hw hne => by
+    rw [hQ_int z hz w hw hne]
+    have hseg : ∀ t ∈ Icc (0 : ℝ) 1, z + (t : ℂ) * (w - z) ∈ Metric.ball (0 : ℂ) δ := fun t ht => by
+      have h1 := convex_ball (0 : ℂ) δ hz hw (by linarith [ht.2]) ht.1 (by ring)
+      convert h1 using 1; simp [Complex.real_smul]; ring
+    have hc_s : ContinuousOn (fun t : ℝ => deriv f (z + (t : ℂ) * (w - z)) / c₀) (Icc 0 1) :=
+      ((hf.deriv Metric.isOpen_ball).continuousOn.comp
+        (continuousOn_const.add (Complex.continuous_ofReal.continuousOn.mul continuousOn_const))
+        (fun t ht => Metric.ball_subset_ball hδ_le (hseg t ht))).div_const c₀
+    have hsub1 : (∫ t in (0 : ℝ)..1, deriv f (z + (t : ℂ) * (w - z)) / c₀) - 1 =
+        ∫ t in (0 : ℝ)..1, (deriv f (z + (t : ℂ) * (w - z)) / c₀ - 1) := by
+      rw [intervalIntegral.integral_sub (hc_s.mono (by rw [uIcc_of_le zero_le_one])).intervalIntegrable
+        intervalIntegrable_const]; simp
+    rw [hsub1]
+    obtain ⟨t_m, ht_m, hmax⟩ := isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.2 zero_le_one⟩
+      (continuous_norm.comp_continuousOn (hc_s.sub continuousOn_const))
+    have hlt_m := hder_b _ (hseg t_m ht_m)
+    have hle := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1)
+      (C := ‖deriv f (z + (t_m : ℂ) * (w - z)) / c₀ - 1‖)
+      (fun t ht => by rw [uIoc_of_le zero_le_one] at ht; exact hmax ⟨ht.1.le, ht.2⟩)
+    simpa using hle.trans_lt hlt_m
+  have harg_small : ∀ u : ℂ, ‖u - 1‖ < 1 / 3 → 2 / 3 < u.re ∧ |u.arg| < π / 6 := fun u hu => by
+    have hre : 2 / 3 < u.re := by
+      have := (Complex.abs_re_le_norm (u - 1)).trans_lt hu
+      rw [Complex.sub_re, Complex.one_re] at this; linarith [abs_lt.1 this]
+    have him : |u.im| < 1 / 3 := by
+      have := (Complex.abs_im_le_norm (u - 1)).trans_lt hu
+      simpa using this
+    refine ⟨hre, ?_⟩
+    have hcos_gt : Real.cos (π / 6) < Real.cos u.arg := by
+      rw [Complex.cos_arg (Or.inl (by linarith)), Real.cos_pi_div_six]
+      have hpos_n : 0 < ‖u‖ := by linarith [Complex.abs_re_le_norm u, abs_of_pos (by linarith : (0 : ℝ) < u.re)]
+      -- `u.re / ‖u‖ > √3 / 2` ↔ `4 * u.re^2 > 3 * (u.re^2 + u.im^2)` ↔ `u.re^2 > 3 * u.im^2`!
+      -- Since `u.re > 2/3` and `|u.im| < 1/3`, `u.re^2 > 4/9 > 3/9 = 3 * (1/3)^2 > 3 * u.im^2`!
+      have hsq : 3 * ‖u‖ ^ 2 < 4 * u.re ^ 2 := by
+        rw [Complex.sq_norm, Complex.normSq_apply]
+        have : u.im * u.im < 1 / 9 := by nlinarith [abs_lt.1 him]
+        nlinarith
+      rw [div_lt_div_iff₀ two_pos hpos_n]
+      have hsq_pos : (Real.sqrt 3 * ‖u‖) ^ 2 < (2 * u.re) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; linarith
+      nlinarith [mul_nonneg (Real.sqrt_nonneg 3) hpos_n.le]
+    by_contra hge; push_neg at hge
+    have hcos_le : Real.cos u.arg ≤ Real.cos (π / 6) := by
+      rw [← Real.cos_abs]
+      exact Real.strictAntiOn_cos.antitoneOn ⟨by positivity, by linarith⟩ ⟨abs_nonneg _, Complex.abs_arg_le_pi _⟩ hge
+    linarith
+  have hinj : InjOn f (Metric.ball (0 : ℂ) δ) := fun z hz w hw heq => by
+    by_contra hne
+    have hre := (harg_small (Q z w) (hQ_ball z hz w hw hne)).1
+    have hq0 : Q z w = 0 := by simp [Q, heq]
+    rw [hq0, Complex.zero_re] at hre; linarith
+  let L_loc : ℂ → ℂ → ℝ := fun z w => θ₀ + (Q z w).arg
+  refine ⟨δ, ⟨hδ, hδ_le⟩, L_loc, hinj, ⟨?_, ?_⟩, ?_, ?_⟩
+  · have hQc : ContinuousOn (fun p : ℂ × ℂ => Q p.1 p.2)
+        {p : ℂ × ℂ | p.1 ∈ Metric.ball (0 : ℂ) δ ∧ p.2 ∈ Metric.ball (0 : ℂ) δ ∧ p.1 ≠ p.2} :=
+      (((((hf.continuousOn.mono (Metric.ball_subset_ball hδ_le)).comp continuousOn_snd fun _ h => h.2.1).sub
+        ((hf.continuousOn.mono (Metric.ball_subset_ball hδ_le)).comp continuousOn_fst fun _ h => h.1)).div
+        (continuousOn_snd.sub continuousOn_fst) fun _ h => sub_ne_zero.2 (Ne.symm h.2.2)).div_const c₀)
+    exact continuousOn_const.add (Complex.continuousOn_arg.comp hQc fun p hp =>
+      Complex.mem_slitPlane_iff.2 (Or.inl (by linarith [(harg_small _ (hQ_ball p.1 hp.1 p.2 hp.2.1 hp.2.2)).1])))
+  · intro z hz w hw hne
+    have hQne : Q z w ≠ 0 := fun h0 => by
+      have := (harg_small _ (hQ_ball z hz w hw hne)).1; rw [h0, Complex.zero_re] at this; linarith
+    have harg_c0 : ArgOf θ₀ c₀ := ⟨hc₀_ne, by
+      dsimp [c₀]; rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha,
+        Complex.norm_exp_ofReal_mul_I, mul_one]⟩
+    have harg_Q : ArgOf (Q z w).arg (Q z w) := ⟨hQne, (Complex.norm_mul_exp_arg_mul_I _).symm⟩
+    have hprod := N29_1.argOf_product harg_c0 harg_Q
+    rw [show c₀ * Q z w = (f w - f z) / (w - z) by dsimp [Q]; field_simp [hc₀_ne]] at hprod
+    refine ⟨hprod, ?_⟩
+    have hsym_Q : Q z w = Q w z := by
+      dsimp [Q]; field_simp [sub_ne_zero.2 hne, sub_ne_zero.2 (Ne.symm hne), hc₀_ne]; ring
+    simp [L_loc, hsym_Q]
+  · intro z hz w hw hne
+    simpa [L_loc] using (harg_small _ (hQ_ball z hz w hw hne)).2
+  · intro z hz
+    have hderiv := (hf.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.ball_subset_ball hδ_le hz))).hasDerivAt
+    have hslope : Tendsto (fun w => Q z w) (𝓝[≠] z) (𝓝 (deriv f z / c₀)) := by
+      have h1 := hasDerivAt_iff_tendsto_slope.1 hderiv
+      have h2 : (fun w => (f w - f z) / (w - z)) = fun w => slope f z w := by
+        ext w; simp [slope_def_field]
+      simpa [Q, h2] using h1.div_const c₀
+    have harg_c : ContinuousAt Complex.arg (deriv f z / c₀) :=
+      Complex.continuousAt_arg (Complex.mem_slitPlane_iff.2 (Or.inl (by linarith [(harg_small _ (hder_b z hz)).1])))
+    exact tendsto_const_nhds.add (harg_c.tendsto.comp hslope)
 
 /-- **Exact Winding Calibration (`m_bank + m_ch = j_carry`) via Log-Strip Homotopy**:
 For any generated ray `e` (`N29_1.LogProps e`, `Continuous e.tipLog`), cut time `q < s'`,
@@ -912,8 +1156,9 @@ of `g w := localCoord (e.inv q) (o.f w)` on `halfDisk (2 * R_o)` with bank integ
 real-symmetric tip transition `φ_og` (`f_e (u + c_tip) = g (φ_og u) + z₀`,
 `a_e (u + c_tip) = α_g (φ_og u) + (deriv φ_og u).arg + m_ch * fullTurn`), and `GateChart C_gate`
 matching `(f_e, a_e)` on `C_gate.cap`:
-along any monotone reparametrization `t_rep` of `v := boundaryPassage k θ c` onto `a` (`e.η + z₀`),
-the secant turn difference at ANY `(r₀, w₀)` in `C_gate.cap` equals **`(m_bank + m_ch) * fullTurn`**! -/
+there exists `δ > 0` such that along any monotone reparametrization `t_rep` of `v := boundaryPassage k θ c`
+onto `a` (`e.η + z₀`), the secant turn difference at ANY `(r₀, w₀)` in `Ioo q s'` with `0 < w₀ - r₀ < δ`
+whose `v.pos ∘ t_rep`-images lie in `points C_gate.cap` equals **`(m_bank + m_ch) * fullTurn`**! -/
 theorem winding_calibration_of_opening_lift {O : Window} {C_gate : GateChart}
     {k q s' c_tip δ_og θ : ℝ} (hk : flowing k) (hqs' : q < s') (hδ_og : 0 < δ_og)
     {e : PlaneRay} (he : e.generated) (hlog : N29_1.LogProps e) (hcont_tip : Continuous e.tipLog)
@@ -948,20 +1193,20 @@ theorem winding_calibration_of_opening_lift {O : Window} {C_gate : GateChart}
       ∀ u ∈ Ioo (0 : ℝ) 1, v.arg 0 u = (v.pos u - (c_tip : ℂ)).arg)
     {t_rep : ℝ → ℝ} (ht_q : t_rep q = 0) (ht_mono : StrictMonoOn t_rep (Icc q s'))
     (ht_cont : ContinuousOn t_rep (Icc q s')) (ht_maps : MapsTo t_rep (Ioo q s') (Ioo (0 : ℝ) 1))
-    (ht_pos : ∀ p ∈ Ioc q s', f_e (v.pos (t_rep p)) = a.pos p)
-    {r₀ w₀ : ℝ} (hr₀ : r₀ ∈ Ioo q s') (hw₀ : w₀ ∈ Ioo q s') (hrw : r₀ < w₀)
-    (hr₀_cap : v.pos (t_rep r₀) ∈ points C_gate.cap) (hw₀_cap : v.pos (t_rep w₀) ∈ points C_gate.cap) :
-    v.arg (t_rep r₀) (t_rep w₀) + C_gate.turn (v.pos (t_rep r₀)) (v.pos (t_rep w₀)) - a.arg r₀ w₀ =
-      ((m_bank + m_ch : ℤ) : ℝ) * fullTurn := by
+    (ht_pos : ∀ p ∈ Ioc q s', f_e (v.pos (t_rep p)) = a.pos p) :
+    ∃ δ > 0, ∀ r₀ ∈ Ioo q s', ∀ w₀ ∈ Ioo q s', r₀ < w₀ → w₀ - r₀ < δ →
+      v.pos (t_rep r₀) ∈ points C_gate.cap → v.pos (t_rep w₀) ∈ points C_gate.cap →
+      v.arg (t_rep r₀) (t_rep w₀) + C_gate.turn (v.pos (t_rep r₀)) (v.pos (t_rep w₀)) - a.arg r₀ w₀ =
+        ((m_bank + m_ch : ℤ) : ℝ) * fullTurn := by
   let o := PlaneTurn.before (-e.U q) (-e.V q) (2 - k) z_o R_o x_o
   have hrec : reciprocalDisk (e.trace q) q (e.inv q) := (N24_5Ray.atTip_of_generated he q).1
   have hR : 0 < R_o := ho_valid.2.1
   have hz : 8 * R_o < z_o.im := ho_valid.2.2.1
   have hS_open : IsOpen {ζ : ℂ | ζ.re < 0} := isOpen_lt Complex.continuous_re continuous_const
   let S_L : Set ℂ := {ζ : ℂ | ζ.re < 0}
-  -- Step 1: Build the `PairLift` of `f_e` on ALL of `H` extending `(C_gate.turn, a_e)` (unique on convex `H`!),
-  -- so the secant-turn difference `D(p₁, p₂) := v.arg(t p₁, t p₂) + L_f(v(t p₁), v(t p₂)) - a.arg p₁ p₂` is CONSTANT
-  -- on the ENTIRE connected triangle `{q < p₁ < p₂ < s'}` and equals the value at `(r₀, w₀)`!
+  have hchi_pos : 0 < chi k := chi_pos_of_flowing hk
+  have hft_pos : 0 < fullTurn := by unfold fullTurn; positivity
+  -- Step 1: Global `PairLift` `L_f` of `f_e` on convex `H` with diagonal limit `a_e`.
   obtain ⟨L_f, hLf_pl, hLf_diag⟩ : ∃ L_f : ℂ → ℂ → ℝ, PairLift H f_e L_f ∧
       ∀ z ∈ H, Tendsto (L_f z) (𝓝[≠] z) (𝓝 (a_e z)) := by
     let Q_f : ℂ × ℂ → ℂ := fun p => if p.1 = p.2 then deriv f_e p.1 else (f_e p.2 - f_e p.1) / (p.2 - p.1)
@@ -1079,122 +1324,76 @@ theorem winding_calibration_of_opening_lift {O : Window} {C_gate : GateChart}
       exact (((Complex.continuous_im.comp_continuousOn hLogF_c).sub continuousOn_const).continuousAt
         ((QuantumZipper.isOpen_H.prod QuantumZipper.isOpen_H).mem_nhds ⟨hz, hz⟩)).tendsto.comp
         (tendsto_const_nhds.prodMk (tendsto_id.mono_left nhdsWithin_le_nhds))
-  -- Step 2: `L_f` agrees with `C_gate.turn` on `points C_gate.cap` (same diagonal limit `a_e` on connected `points C_gate.cap`!)
-  have hLf_eq_Cturn : C_gate.turn (v.pos (t_rep r₀)) (v.pos (t_rep w₀)) =
-      L_f (v.pos (t_rep r₀)) (v.pos (t_rep w₀)) := by
-    let z₁ := v.pos (t_rep r₀); let z₂ := v.pos (t_rep w₀)
-    have hz₁_H : z₁ ∈ H := hv_H (ht_maps hr₀)
-    have hz₂_H : z₂ ∈ H := hv_H (ht_maps hw₀)
-    have hz₁₂_ne : z₁ ≠ z₂ := fun h => hrw.ne (by
-      have h1 : a.pos r₀ = a.pos w₀ := by rw [← ht_pos r₀ ⟨hr₀.1, hr₀.2.le⟩, ← ht_pos w₀ ⟨hw₀.1, hw₀.2.le⟩, h]
-      rw [ha_pos r₀ ⟨hr₀.1.le, hr₀.2.le⟩, ha_pos w₀ ⟨hw₀.1.le, hw₀.2.le⟩] at h1
-      exact hlog.inj (add_right_cancel h1))
-    -- Along the diagonal limit `w → z₁` inside `points C_gate.cap`, `C_gate.turn z₁ w - L_f z₁ w → C_gate.arg z₁ - a_e z₁ = 0`!
-    let S_cap := {p : ℂ × ℂ | p.1 ∈ points C_gate.cap ∧ p.2 ∈ points C_gate.cap ∧ p.1 ≠ p.2}
-    have hcap_H : points C_gate.cap ⊆ H := hC.1
-    have hdiff_int : ∀ p ∈ S_cap, ∃ j : ℤ, C_gate.turn p.1 p.2 - L_f p.1 p.2 = j * fullTurn := fun p hp => by
-      have h1 := (hC.2.2.2.2.2.2.1.2 p.1 hp.1 p.2 hp.2.1 hp.2.2).1
-      rw [hC_map] at h1
-      have h2 := (hLf_pl.2 p.1 (hcap_H hp.1) p.2 (hcap_H hp.2.1) hp.2.2).1
-      have hne : (‖(f_e p.2 - f_e p.1) / (p.2 - p.1)‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 h1.1)
-      have heq := mul_left_cancel₀ hne (h1.2.symm.trans h2.2)
-      have hexp : Complex.exp (((C_gate.turn p.1 p.2 - L_f p.1 p.2 : ℝ) : ℂ) * Complex.I) = 1 := by
-        rw [Complex.ofReal_sub, sub_mul, Complex.exp_sub, heq, div_self (Complex.exp_ne_zero _)]
-      obtain ⟨j, hj⟩ := Complex.exp_eq_one_iff.1 hexp
-      refine ⟨j, ?_⟩; have him := congrArg Complex.im hj; simp [fullTurn] at him ⊢; linarith
-    have hlim0 : Tendsto (fun w => C_gate.turn z₁ w - L_f z₁ w) (𝓝[≠] z₁) (𝓝 0) := by
-      have h1 := hC.2.2.2.2.2.2.2.2 z₁ hr₀_cap
-      have h2 := hLf_diag z₁ hz₁_H
-      simpa [hC_arg hr₀_cap] using h1.sub h2
-    -- Since `points C_gate.cap` is an open ball (connected, hence `{w ∈ points C_gate.cap | w ≠ z₁}` is connected in `ℂ`!),
-    -- wait: in `ℂ`, removing one point from a connected open set leaves it connected (`isConnected_compl_singleton` in dim 2);
-    -- even simpler, `C_gate.good` has `hC.2.1 : IsConnected (points C_gate.cap)`, and for ANY `z₁ ≠ z₂` in `points C_gate.cap`,
-    -- `hlim0` gives `C_gate.turn z₁ w = L_f z₁ w` for `w` near `z₁`, and in `ℂ` a path in `points C_gate.cap \ {z₁}` connects `w` to `z₂`!
-    obtain ⟨r_b, hr_b, hball_cap⟩ := Metric.isOpen_iff.1 C_gate.cap.isOpen z₁ hr₀_cap
-    obtain ⟨δ_0, hδ_0, hδ_sub⟩ := Metric.eventually_nhdsWithin_iff.1
-      (hlim0.eventually (Metric.ball_mem_nhds 0 (show (0 : ℝ) < π by positivity)))
-    -- Connect `w_near := z₁ + (min (r_b/2) (δ_0/2) : ℂ)` to `z₂` inside `points C_gate.cap \ {z₁}` (via `hC_cap` connectedness)!
-    have hconn_punct : IsPreconnected (points C_gate.cap \ {z₁}) :=
-      (isConnected_connectedComponentIn_iff.2 (mem_connectedComponentIn (show z₂ ∈ points C_gate.cap \ {z₁} from ⟨hw₀_cap, hz₁₂_ne.symm⟩)))
-        |> fun _ => (N30_1Component.isConnected_sdiff_singleton C_gate.cap.isOpen hC.2.1 z₁).isPreconnected
-    let w_near : ℂ := z₁ + ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ)
-    have hw_ne : w_near ≠ z₁ := by
-      dsimp [w_near]; intro h; have : ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) = 0 := by linear_combination h
-      have : min (r_b / 2) (δ_0 / 2) = 0 := Complex.ofReal_eq_zero.1 this
-      linarith [lt_min (half_pos hr_b) (half_pos hδ_0)]
-    have hw_cap : w_near ∈ points C_gate.cap := hball_cap (by
-      rw [Metric.mem_ball, dist_eq_norm, show w_near - z₁ = ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) by dsimp [w_near]; ring,
-        Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_min (half_pos hr_b) (half_pos hδ_0))]
-      exact (min_le_left _ _).trans_lt (half_lt_self hr_b))
-    have hw_0 : C_gate.turn z₁ w_near - L_f z₁ w_near = 0 := by
-      obtain ⟨j, hj⟩ := hdiff_int (z₁, w_near) ⟨hr₀_cap, hw_cap, hw_ne.symm⟩
-      have hlt : |C_gate.turn z₁ w_near - L_f z₁ w_near| < π := by
-        have hd : dist w_near z₁ < δ_0 := by
-          rw [dist_eq_norm, show w_near - z₁ = ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) by dsimp [w_near]; ring,
-            Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_min (half_pos hr_b) (half_pos hδ_0))]
-          exact (min_le_right _ _).trans_lt (half_lt_self hδ_0)
-        simpa [Real.dist_eq] using hδ_sub hd hw_ne
-      rw [hj, abs_mul, abs_of_pos (show (0 : ℝ) < fullTurn by unfold fullTurn; positivity)] at hlt
-      have : |j| < 1 := by exact_mod_cast (show |(j : ℝ)| < 1 by unfold fullTurn at hlt; nlinarith [Real.pi_pos])
-      have hj0 : j = 0 := by omega
-      rw [hj, hj0]; simp
-    have hc_w : ContinuousOn (fun w => C_gate.turn z₁ w - L_f z₁ w) (points C_gate.cap \ {z₁}) :=
-      (hC.2.2.2.2.2.2.1.1.comp (continuousOn_const.prodMk continuousOn_id) fun w hw => ⟨hr₀_cap, hw.1, Ne.symm hw.2⟩).sub
-        (hLf_pl.1.comp (continuousOn_const.prodMk continuousOn_id) fun w hw => ⟨hz₁_H, hcap_H hw.1, Ne.symm hw.2⟩)
-    have hconst := N29_1.connected_turn_constant hconn_punct hc_w
-      (fun w hw => hdiff_int (z₁, w) ⟨hr₀_cap, hw.1, Ne.symm hw.2⟩) ⟨hw₀_cap, hz₁₂_ne.symm⟩ ⟨hw_cap, hw_ne⟩
-    linarith [hw_0]
-  rw [hLf_eq_Cturn]
-  -- Step 3: Now `D(p₁, p₂) := v.arg (t_rep p₁) (t_rep p₂) + L_f (v.pos (t_rep p₁)) (v.pos (t_rep p₂)) - a.arg p₁ p₂`
-  -- is a continuous integer multiple of `fullTurn` on the connected triangle `Tri := {q < p₁ < p₂ < s'}`!
-  let Tri : Set (ℝ × ℝ) := {p | p.1 ∈ Ioo q s' ∧ p.2 ∈ Ioo q s' ∧ p.1 < p.2}
-  have hTri_conv : Convex ℝ Tri := fun x hx y hy c₁ c₂ hc₁ hc₂ hsum =>
+  -- Step 2: Uniform continuity of `e.tipLog` on compact `Icc q s'` gives `δ_unif > 0` so `expTurn` is continuous
+  -- on the convex diagonal strip `S_δ := {(p₁, p₂) | q < p₁ < p₂ < s' ∧ p₂ - p₁ < δ_unif}`!
+  obtain ⟨ε_exp, hε_exp, hpos_exp⟩ := N29_1.exp_slope_pos
+  have hunif := isCompact_Icc.uniformContinuousOn_of_continuous (hcont_tip.continuousOn (s := Icc q s'))
+  obtain ⟨δ_unif, hδ_unif, hδ_unif_spec⟩ := Metric.uniformContinuousOn_iff.1 hunif ε_exp hε_exp
+  let S_δ : Set (ℝ × ℝ) := {p | p.1 ∈ Ioo q s' ∧ p.2 ∈ Ioo q s' ∧ p.1 < p.2 ∧ p.2 - p.1 < δ_unif}
+  have hSδ_conv : Convex ℝ S_δ := fun x hx y hy c₁ c₂ hc₁ hc₂ hsum =>
     ⟨convex_Ioo q s' hx.1 hy.1 hc₁ hc₂ hsum, convex_Ioo q s' hx.2.1 hy.2.1 hc₁ hc₂ hsum, by
       change c₁ * x.1 + c₂ * y.1 < c₁ * x.2 + c₂ * y.2
       rcases eq_or_lt_of_le hc₁ with rfl | h1p
-      · simp only [zero_add] at hsum; subst hsum; simpa using hy.2.2
+      · simp only [zero_add] at hsum; subst hsum; simpa using hy.2.2.1
       · rcases eq_or_lt_of_le hc₂ with rfl | h2p
-        · simp only [add_zero] at hsum; subst hsum; simpa using hx.2.2
-        · nlinarith [hx.2.2, hy.2.2]⟩
+        · simp only [add_zero] at hsum; subst hsum; simpa using hx.2.2.1
+        · nlinarith [hx.2.2.1, hy.2.2.1], by
+      change (c₁ * x.2 + c₂ * y.2) - (c₁ * x.1 + c₂ * y.1) < δ_unif
+      have heq : (c₁ * x.2 + c₂ * y.2) - (c₁ * x.1 + c₂ * y.1) = c₁ * (x.2 - x.1) + c₂ * (y.2 - y.1) := by ring
+      rw [heq]
+      rcases eq_or_lt_of_le hc₁ with rfl | h1p
+      · simp only [zero_add] at hsum; subst hsum; simpa using hy.2.2.2
+      · rcases eq_or_lt_of_le hc₂ with rfl | h2p
+        · simp only [add_zero] at hsum; subst hsum; simpa using hx.2.2.2
+        · nlinarith [hx.2.2.2, hy.2.2.2]⟩
   let D_tri : ℝ × ℝ → ℝ := fun p =>
     v.arg (t_rep p.1) (t_rep p.2) + L_f (v.pos (t_rep p.1)) (v.pos (t_rep p.2)) - a.arg p.1 p.2
   have hlog_prop : N29_1.ProperLine e.tipLog :=
     ⟨hcont_tip, N29_1.injective_tipLog hlog hcont_tip,
      N29_1.tendsto_re_tipLog_atBot hlog, N29_1.tendsto_re_tipLog_atTop hlog⟩
-  have hD_int : ∀ p ∈ Tri, ∃ j : ℤ, D_tri p = j * fullTurn := fun p hp => by
+  have hv_pos_c : ContinuousOn (fun p => v.pos (t_rep p)) (Ioo q s') := fun p hp => by
+    have hc_run := c.continuousOn_run (t_rep p) ⟨(ht_maps hp).1.le, (ht_maps hp).2.le⟩
+    have hH_p := hv_H (ht_maps hp)
+    have hne_p : c.run (t_rep p) ≠ pole := fun h0 => by
+      have : v.pos (t_rep p) = 0 := by change value (c.run (t_rep p)) = 0; rw [h0]; rfl
+      rw [this] at hH_p; exact lt_irrefl (0 : ℝ) (by simpa [H] using hH_p)
+    obtain ⟨z_p, hz_p⟩ := OnePoint.ne_infty_iff_exists.1 hne_p
+    have hval_c : ContinuousAt value (c.run (t_rep p)) := hz_p ▸ N29_1.tendsto_value_pt z_p
+    exact ((hval_c.continuousWithinAt.comp hc_run (mapsTo_univ _ _)).continuousAt
+      (Filter.mem_of_superset (isOpen_Ioo.mem_nhds (ht_maps hp)) Ioo_subset_Icc_self) |>.comp
+      ((ht_cont p ⟨hp.1.le, hp.2.le⟩).continuousAt
+        (Filter.mem_of_superset (isOpen_Ioo.mem_nhds hp) Ioo_subset_Icc_self))).continuousWithinAt
+  have hD_int : ∀ p ∈ S_δ, ∃ j : ℤ, D_tri p = j * fullTurn := fun p hp => by
     have h1 := hv_sec.1.2 (t_rep p.1, t_rep p.2)
       ⟨⟨(ht_maps hp.1).1.le, (ht_maps hp.1).2⟩, ⟨(ht_maps hp.2.1).1.le, (ht_maps hp.2.1).2⟩,
-       ht_mono ⟨hp.1.1.le, hp.1.2.le⟩ ⟨hp.2.1.1.le, hp.2.1.2.le⟩ hp.2.2⟩
-    have hv_ne : v.pos (t_rep p.1) ≠ v.pos (t_rep p.2) := fun heq => hp.2.2.ne (by
+       ht_mono ⟨hp.1.1.le, hp.1.2.le⟩ ⟨hp.2.1.1.le, hp.2.1.2.le⟩ hp.2.2.1⟩
+    have hv_ne : v.pos (t_rep p.1) ≠ v.pos (t_rep p.2) := fun heq => hp.2.2.1.ne (by
       have hpos_eq : a.pos p.1 = a.pos p.2 := by
         rw [← ht_pos p.1 ⟨hp.1.1, hp.1.2.le⟩, ← ht_pos p.2 ⟨hp.2.1.1, hp.2.1.2.le⟩, heq]
       rw [ha_pos p.1 ⟨hp.1.1.le, hp.1.2.le⟩, ha_pos p.2 ⟨hp.2.1.1.le, hp.2.1.2.le⟩] at hpos_eq
       exact hlog.inj (add_right_cancel hpos_eq))
     have h2 := (hLf_pl.2 _ (hv_H (ht_maps hp.1)) _ (hv_H (ht_maps hp.2.1)) hv_ne).1
     have h3 : ArgOf (a.arg p.1 p.2) (a.pos p.2 - a.pos p.1) := by
-      rw [ha_arg p.1 p.2 hp.1 hp.2.1 hp.2.2, ha_pos p.1 ⟨hp.1.1.le, hp.1.2.le⟩, ha_pos p.2 ⟨hp.2.1.1.le, hp.2.1.2.le⟩]
+      rw [ha_arg p.1 p.2 hp.1 hp.2.1 hp.2.2.1, ha_pos p.1 ⟨hp.1.1.le, hp.1.2.le⟩, ha_pos p.2 ⟨hp.2.1.1.le, hp.2.1.2.le⟩]
       have hsub : (e.η p.2 + z₀) - (e.η p.1 + z₀) = Complex.exp (e.tipLog p.2) - Complex.exp (e.tipLog p.1) := by
-        rw [N29_1.exp_tipLog (he p.2 |>.2.2.2 p.2 le_rfl |>.2.1) (hlog.ne p.2),
-            N29_1.exp_tipLog (he p.1 |>.2.2.2 p.1 le_rfl |>.2.1) (hlog.ne p.1)]; ring
+        rw [N29_1.exp_tipLog (hlog.tip p.2) (hlog.ne p.2), N29_1.exp_tipLog (hlog.tip p.1) (hlog.ne p.1)]; ring
       rw [hsub]
-      have hls := (N29_1.logSecants_spec hlog_prop).1.2 (p.1, p.2) ⟨trivial, trivial, hp.2.2⟩
+      have hls := (N29_1.logSecants_spec hlog_prop).1.2 (p.1, p.2) ⟨trivial, trivial, hp.2.2.1⟩
+      have hne_d : e.tipLog p.2 - e.tipLog p.1 ≠ 0 := hls.1
+      have hfact : (Complex.exp (e.tipLog p.2) - Complex.exp (e.tipLog p.1)) / (e.tipLog p.2 - e.tipLog p.1) =
+          Complex.exp (e.tipLog p.1) * ((Complex.exp (e.tipLog p.2 - e.tipLog p.1) - 1) / (e.tipLog p.2 - e.tipLog p.1)) := by
+        rw [Complex.exp_sub]; field_simp [Complex.exp_ne_zero _, hne_d]
+      have hne_q : (Complex.exp (e.tipLog p.2 - e.tipLog p.1) - 1) / (e.tipLog p.2 - e.tipLog p.1) ≠ 0 := by
+        have hd_lt : ‖e.tipLog p.2 - e.tipLog p.1‖ < ε_exp := by
+          rw [← dist_eq_norm]
+          exact hδ_unif_spec p.2 ⟨hp.2.1.1.le, hp.2.1.2.le⟩ p.1 ⟨hp.1.1.le, hp.1.2.le⟩
+            (by rw [Real.dist_eq, abs_of_pos (sub_pos.2 hp.2.2.1)]; exact hp.2.2.2)
+        have hpos_r := hpos_exp _ hd_lt hne_d
+        intro h0; rw [h0, Complex.zero_re] at hpos_r; linarith
       have hexp_t : ArgOf (expTurn (e.tipLog p.1) (e.tipLog p.2))
           ((Complex.exp (e.tipLog p.2) - Complex.exp (e.tipLog p.1)) / (e.tipLog p.2 - e.tipLog p.1)) := by
-        have hne_d : e.tipLog p.2 - e.tipLog p.1 ≠ 0 := hls.1
-        have hfact : (Complex.exp (e.tipLog p.2) - Complex.exp (e.tipLog p.1)) / (e.tipLog p.2 - e.tipLog p.1) =
-            Complex.exp (e.tipLog p.1) * ((Complex.exp (e.tipLog p.2 - e.tipLog p.1) - 1) / (e.tipLog p.2 - e.tipLog p.1)) := by
-          rw [Complex.exp_sub]; field_simp [Complex.exp_ne_zero _, hne_d]
-        have hne_q : (Complex.exp (e.tipLog p.2 - e.tipLog p.1) - 1) / (e.tipLog p.2 - e.tipLog p.1) ≠ 0 := by
-          refine div_ne_zero (sub_ne_zero.2 fun h => ?_) hne_d
-          have := Complex.exp_eq_one_iff.1 h
-          obtain ⟨j, hj⟩ := this
-          have hη_eq : e.η p.2 = e.η p.1 := by
-            rw [← N29_1.exp_tipLog (he p.2 |>.2.2.2 p.2 le_rfl |>.2.1) (hlog.ne p.2),
-                ← N29_1.exp_tipLog (he p.1 |>.2.2.2 p.1 le_rfl |>.2.1) (hlog.ne p.1)]
-            rw [show e.tipLog p.2 = e.tipLog p.1 + (e.tipLog p.2 - e.tipLog p.1) by ring, Complex.exp_add, h, mul_one]
-          exact hp.2.2.ne (hlog.inj hη_eq)
         rw [hfact]; unfold expTurn; rw [if_neg (fun h => hne_d (sub_eq_zero.2 h.symm))]
-        exact N29_1.argOf_product ⟨Complex.exp_ne_zero _, by rw [Complex.norm_exp, Complex.exp_eq_exp_re_mul_sin_add_cos]; simp [cis, Complex.exp_mul_I]⟩
+        exact N29_1.argOf_product (N29_1.argOf_exp_im (e.tipLog p.1))
           ⟨hne_q, (Complex.norm_mul_exp_arg_mul_I _).symm⟩
       have hprod := N29_1.argOf_product hls hexp_t
       rwa [mul_div_cancel₀ _ hls.1] at hprod
@@ -1209,21 +1408,54 @@ theorem winding_calibration_of_opening_lift {O : Window} {C_gate : GateChart}
         Complex.ofReal_sub, sub_mul, Complex.exp_sub, heq, div_self (Complex.exp_ne_zero _)]
     obtain ⟨j, hj⟩ := Complex.exp_eq_one_iff.1 hexp
     refine ⟨j, ?_⟩; have him := congrArg Complex.im hj; simp [fullTurn] at him ⊢; linarith
-  -- Evaluate `D_tri` for `(p₁, p₂)` arbitrarily close to `q` (inside `halfDisk δ_og`), where
-  -- `L_f` reduces via `hφ_eq`, `hφ_lift`, `hcancel`, `exists_logStripMap_pairLift`, and `logSecants_eq_arg_of_re_gt_Iic`
-  -- to `(m_bank + m_ch) * fullTurn`!
-  -- Specifically, since `v.pos (t_rep p) → c_tip` as `p ↓ q`, pick `r₁ ∈ Ioo q s'` such that for all `p ∈ Ioc q r₁`,
-  -- `v.pos (t_rep p) - c_tip ∈ halfDisk δ_og`, and compare `L_f` on `halfDisk δ_og` with `L_strip` via `hcancel`!
+  have hD_cont : ContinuousOn D_tri S_δ := by
+    have h1 : ContinuousOn (fun p : ℝ × ℝ => v.arg (t_rep p.1) (t_rep p.2)) S_δ :=
+      hv_sec.1.1.comp ((ht_cont.mono fun _ h => ⟨h.1.1.le, h.1.2.le⟩).comp continuousOn_fst (fun _ h => h) |>.prodMk
+        ((ht_cont.mono fun _ h => ⟨h.2.1.1.le, h.2.1.2.le⟩).comp continuousOn_snd (fun _ h => h)))
+        fun p hp => ⟨⟨(ht_maps hp.1).1.le, (ht_maps hp.1).2⟩, ⟨(ht_maps hp.2.1).1.le, (ht_maps hp.2.1).2⟩,
+          ht_mono ⟨hp.1.1.le, hp.1.2.le⟩ ⟨hp.2.1.1.le, hp.2.1.2.le⟩ hp.2.2.1⟩
+    have h2 : ContinuousOn (fun p : ℝ × ℝ => L_f (v.pos (t_rep p.1)) (v.pos (t_rep p.2))) S_δ :=
+      hLf_pl.1.comp ((hv_pos_c.comp continuousOn_fst fun _ h => h.1).prodMk (hv_pos_c.comp continuousOn_snd fun _ h => h.2.1))
+        fun p hp => ⟨hv_H (ht_maps hp.1), hv_H (ht_maps hp.2.1), fun heq => hp.2.2.1.ne (by
+          have hpos_eq : a.pos p.1 = a.pos p.2 := by
+            rw [← ht_pos p.1 ⟨hp.1.1, hp.1.2.le⟩, ← ht_pos p.2 ⟨hp.2.1.1, hp.2.1.2.le⟩, heq]
+          rw [ha_pos p.1 ⟨hp.1.1.le, hp.1.2.le⟩, ha_pos p.2 ⟨hp.2.1.1.le, hp.2.1.2.le⟩] at hpos_eq
+          exact hlog.inj (add_right_cancel hpos_eq))⟩
+    have h3 : ContinuousOn (fun p : ℝ × ℝ => a.arg p.1 p.2) S_δ := by
+      refine ContinuousOn.congr (f := fun p : ℝ × ℝ => logSecants univ e.tipLog p.1 p.2 + expTurn (e.tipLog p.1) (e.tipLog p.2))
+        ?_ (fun p hp => ha_arg p.1 p.2 hp.1 hp.2.1 hp.2.2.1)
+      refine ((N29_1.logSecants_spec hlog_prop).1.1.mono fun p hp => ⟨trivial, trivial, hp.2.2.1⟩).add ?_
+      intro p hp
+      have hne_t : e.tipLog p.1 ≠ e.tipLog p.2 := fun h => hp.2.2.1.ne (hlog_prop.inj h)
+      have hre_pos : 0 < ((Complex.exp (e.tipLog p.2 - e.tipLog p.1) - 1) / (e.tipLog p.2 - e.tipLog p.1)).re := by
+        apply hpos_exp _ _ (sub_ne_zero.2 (Ne.symm hne_t))
+        rw [← dist_eq_norm]
+        exact hδ_unif_spec p.2 ⟨hp.2.1.1.le, hp.2.1.2.le⟩ p.1 ⟨hp.1.1.le, hp.1.2.le⟩
+          (by rw [Real.dist_eq, abs_of_pos (sub_pos.2 hp.2.2.1)]; exact hp.2.2.2)
+      have h_exp : ContinuousAt (fun x : ℝ × ℝ => (e.tipLog x.1).im +
+          ((Complex.exp (e.tipLog x.2 - e.tipLog x.1) - 1) / (e.tipLog x.2 - e.tipLog x.1)).arg) p :=
+        (Complex.continuous_im.continuousAt.comp (hcont_tip.continuousAt.comp continuousAt_fst)).add
+          ((Complex.continuousAt_arg (Complex.mem_slitPlane_iff.2 (Or.inl hre_pos))).comp
+            (((Complex.continuous_exp.continuousAt.comp ((hcont_tip.continuousAt.comp continuousAt_snd).sub
+              (hcont_tip.continuousAt.comp continuousAt_fst))).sub continuousAt_const).div
+              ((hcont_tip.continuousAt.comp continuousAt_snd).sub (hcont_tip.continuousAt.comp continuousAt_fst))
+              (sub_ne_zero.2 (Ne.symm hne_t))))
+      exact (h_exp.congr (Filter.eventually_of_mem
+        ((isOpen_ne.preimage ((hcont_tip.comp continuous_fst).prodMk (hcont_tip.comp continuous_snd))).mem_nhds hne_t)
+        fun x hx => by simp [expTurn, hx])).continuousWithinAt
+    exact (h1.add h2).sub h3
+  -- Step 3: Build `L_strip`, local `PairLift`s `L_φ` and `L_olift`, and evaluate `D_tri` near `q`
+  -- via the exact glued `ProperLine`s `-Γ` and `Λ`!
   have hQ_spec : ContinuousOn (e.extLog q (fun x => x * e.jCoord q x / Real.exp q)) (e.exterior q) ∧
       Tendsto (e.extLog q (fun x => x * e.jCoord q x / Real.exp q)) (cocompact ℂ) (𝓝 0) ∧
       ∀ x ∈ e.exterior q, Complex.exp (e.extLog q (fun x => x * e.jCoord q x / Real.exp q) x) =
         x * e.jCoord q x / Real.exp q :=
-    let h := PlaneTurn.extLog_Q_spec hrec; ⟨h.1.continuousOn, h.2.1, h.2.2⟩
+    let h := N21_3.extLog_Q_spec hrec; ⟨h.1.continuousOn, h.2.1, h.2.2⟩
   have hL_spec : ContinuousOn (e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q)) (e.exterior q) ∧
       Tendsto (e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q)) (cocompact ℂ) (𝓝 0) ∧
       ∀ x ∈ e.exterior q, Complex.exp (e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q) x) =
         -x^2 * deriv (e.jCoord q) x / Real.exp q :=
-    let h := PlaneTurn.extLog_L_spec hrec; ⟨h.1.continuousOn, h.2.1, h.2.2⟩
+    let h := N21_3.extLog_L_spec hrec; ⟨h.1.continuousOn, h.2.1, h.2.2⟩
   have hchain_all : ∀ ζ : ℂ, ζ.re < 0 →
       deriv (e.jCoord q) (localCoord (e.inv q) (Complex.exp ζ)) *
         deriv (localCoord (e.inv q)) (Complex.exp ζ) = 1 := fun ζ hζ => by
@@ -1246,250 +1478,1242 @@ theorem winding_calibration_of_opening_lift {O : Window} {C_gate : GateChart}
       change value (e.j q (pt (value (e.inv q (pt u))))) = u
       rw [N4_5.pt_value' hnp, hrec.1.inverseOn_inv ⟨_, hu.1, rfl⟩]; rfl
     exact (hcomp.congr_of_eventuallyEq hev).unique (hasDerivAt_id (Complex.exp ζ))
-  obtain ⟨L_strip, hLstrip_pl, hLstrip_diag, R₀, hR₀, hLstrip_far⟩ :=
+  obtain ⟨L_strip, hLstrip_pl, hLstrip_diag, hstrip_re_top, R₀, hR₀, hderiv_far, hLstrip_far⟩ :=
     exists_logStripMap_pairLift hrec hQ_spec hL_spec hchain_all
-  -- For any `p ∈ Ioc q s'`, let `ζ_of p ∈ S_L` be the unique log-strip preimage of `e.tipLog p`
-  -- (`logStripMap e q (ζ_of p) = e.tipLog p`)!
-  have hζ_ex : ∀ p ∈ Ioc q s', ∃ ζ ∈ S_L, logStripMap e q ζ = e.tipLog p := fun p hp => by
-    -- `e.η p ∈ e.exterior q` since `e.η` is injective (`hlog.inj`) and `e.η p ≠ 0` (`hlog.ne p`)!
-    have hnot_tr : e.η p ∉ e.trace q := by
-      rintro (h0 | ⟨u, hu, heq⟩)
-      · exact hlog.ne p h0
-      · exact hp.1.ne (hlog.inj heq |>.symm ▸ (lt_of_le_of_lt hu hp.1).ne' |> fun h => absurd (hlog.inj heq) h)
-    -- `pt (e.η p) ∈ e.domain q`, so `u_p := e.jCoord q (e.η p) ∈ D \ {0}`, and `logStripMap e q` lifts `e.inv q ∘ exp`
-    -- onto all decks `deck j '' e.tipLog`, so shifting `log u_p` by an integer multiple of `2π i` hits `e.tipLog p`!
-    have hdom_p : pt (e.η p) ∈ e.domain q := by
-      set u_p : ℝ≥0 := (p - q).toNNReal
-      have hu_coe : (u_p : ℝ) = p - q := Real.coe_toNNReal _ (sub_nonneg.2 hp.1.le)
-      have hstep := (he p).2.2.2 q hp.1.le |>.2.2.2 u_p (by rw [hu_coe, add_sub_cancel])
-      have htip_D : (e.inward q).tip u_p ∈ D := by
-        by_contra hnotD
-        have hfr : pt ((e.inward q).tip u_p) ∈ frontier disc := by
-          refine ⟨image_closure_subset_closure_image OnePoint.continuous_coe ⟨_, RadSew.radialInv_mem_closure, rfl⟩, ?_⟩
-          rw [isOpen_disc.interior_eq]; rintro ⟨z', hz', hzeq⟩; exact hnotD (OnePoint.coe_injective hzeq ▸ hz')
-        have hinv_fr := hrec.1.mapsTo_frontier hfr
-        have h1 := hstep.2.1; rw [hu_coe, add_sub_cancel] at h1; rw [h1] at hinv_fr
-        have hK_cpt := isCompact_trace_of_geometricTo (he q) le_rfl
-        have hmem_c : pt (e.η p) ∈ e.domain q :=
-          isClosed_connectedComponentIn_inter_compl (hK_cpt.image OnePoint.continuous_coe).isClosed.isOpen_compl
-            ⟨hinv_fr.1, fun ⟨y, hy, heq⟩ => hnot_tr (OnePoint.coe_injective heq ▸ hy)⟩
-        exact hinv_fr.2 ((isOpen_unboundedComp hK_cpt).interior_eq ▸ hmem_c)
-      have h1 := hstep.2.1; rw [hu_coe, add_sub_cancel] at h1; rw [← h1]
-      exact hrec.1.1.2.2.1.mapsTo ⟨_, htip_D, rfl⟩
-    obtain ⟨u_p, hu_D, hu_eq⟩ := hrec.1.inverseOn_bijOn.mapsTo hdom_p
-    have hu_ne0 : u_p ≠ 0 := fun h0 => by
-      subst h0; have h1 := hrec.1.inv_inverseOn hdom_p; rw [hu_eq, hrec.2.1] at h1; exact OnePoint.coe_ne_infty _ h1.symm
-    let ζ_raw := Complex.log u_p
-    have hζ_re : ζ_raw.re < 0 := by
-      rw [Complex.log_re]; exact Real.log_neg (norm_pos_iff.2 hu_ne0) (mem_ball_zero_iff.1 hu_D)
-    have hexp_raw : Complex.exp (logStripMap e q ζ_raw) = Complex.exp (e.tipLog p) := by
-      rw [(logStripMap_props hrec).1 ζ_raw hζ_re, Complex.exp_log hu_ne0,
-        N29_1.exp_tipLog ((he p).2.2.2 p le_rfl).2.1 (hlog.ne p)]
-      have h1 := hrec.1.inv_inverseOn hdom_p; rw [hu_eq] at h1; simp [localCoord, value, h1]
-    obtain ⟨j, hj⟩ := Complex.exp_eq_exp_iff_exists_int.1 hexp_raw
-    let ζ_p := ζ_raw + (j : ℂ) * ((fullTurn : ℂ) * Complex.I)
-    have hζp_re : ζ_p.re < 0 := by simp [ζ_p, fullTurn, hζ_re]
-    refine ⟨ζ_p, hζp_re, ?_⟩
-    unfold logStripMap at hj ⊢
-    have h2pi : Complex.exp ζ_p = Complex.exp ζ_raw := by
-      simp only [ζ_p, fullTurn, Complex.exp_add]; push_cast
-      rw [show (j : ℂ) * (2 * ↑π * Complex.I) = (j : ℂ) * (2 * π * Complex.I) by ring,
-        Complex.exp_int_mul_two_pi_mul_I, mul_one]
-    rw [h2pi]; unfold fullTurn; push_cast at hj ⊢; linear_combination -hj
-  -- Pick `r₁ ∈ Ioo q s'` small enough that `v.pos (t_rep p) - c_tip ∈ halfDisk δ_og` for all `p ∈ Ioc q r₁`,
-  -- take `t_* ∈ Ioc q r₁` minimizing `p ↦ (ζ_p).re` on `Ioc q r₁`, glue the horizontal escape ray `Λ`,
-  -- and compare `logSecants univ Λ` with `L_strip` at huge `u ≫ 0` via `logSecants_eq_arg_of_re_gt_Iic`!
-  -- By `hD_int` and continuity of `D_tri` on `Tri`, `D_tri (r₀, w₀)` equals `D_tri (p₁, p₂)` near `q`,
-  -- which by `hcancel` + `hφ_lift` + `hLstrip_far` equals `(m_bank + m_ch) * fullTurn`!
-  have hD_cont : ContinuousOn D_tri Tri := by
-    have hv_c : ContinuousOn (fun p => v.pos (t_rep p)) (Ioo q s') :=
-      (hv_sec.1.1 |> fun _ => by
-        -- `v.pos` is continuous on `Ioo 0 1` since `f_e ∘ v.pos = a.pos` and `f_e⁻¹` is continuous on `U₂`!
-        -- Better yet, `v.pos = value ∘ c.run` is continuous on `Ioo 0 1` by `hv_H`!
-        intro p hp
-        have hct : ContinuousAt (fun x => v.pos (t_rep x)) p := by
-          have hc_run := c.continuousOn_run (t_rep p) ⟨(ht_maps hp).1.le, (ht_maps hp).2.le⟩
-          have hval_c : ContinuousAt value (c.run (t_rep p)) := by
-            have hH_p := hv_H (ht_maps hp)
-            have hne_p : c.run (t_rep p) ≠ pole := fun h0 => by
-              have : v.pos (t_rep p) = 0 := by change value (c.run (t_rep p)) = 0; rw [h0]; rfl
-              rw [this] at hH_p; exact lt_irrefl (0 : ℝ) (by simpa [H] using hH_p)
-            obtain ⟨z_p, hz_p⟩ := OnePoint.ne_infty_iff_exists.1 hne_p
-            rw [hz_p.symm]
-            exact N29_1.tendsto_value_pt z_p
-          exact (hval_c.continuousWithinAt.comp hc_run (mapsTo_univ _ _)).continuousAt
-            (isOpen_Ioo.mem_nhds (ht_maps hp) |> Filter.mem_of_superset <| Ioo_subset_Icc_self) |>.comp
-            ((ht_cont p ⟨hp.1.le, hp.2.le⟩).continuousAt (isOpen_Ioo.mem_nhds hp |> Filter.mem_of_superset <| Ioo_subset_Icc_self))
-        exact hct.continuousWithinAt)
-    have h1 : ContinuousOn (fun p : ℝ × ℝ => v.arg (t_rep p.1) (t_rep p.2)) Tri :=
-      hv_sec.1.1.comp ((ht_cont.mono fun _ h => ⟨h.1.1.le, h.1.2.le⟩).comp continuousOn_fst (fun _ h => h) |>.prodMk
-        ((ht_cont.mono fun _ h => ⟨h.2.1.1.le, h.2.1.2.le⟩).comp continuousOn_snd (fun _ h => h)))
-        fun p hp => ⟨⟨(ht_maps hp.1).1.le, (ht_maps hp.1).2⟩, ⟨(ht_maps hp.2.1).1.le, (ht_maps hp.2.1).2⟩,
-          ht_mono ⟨hp.1.1.le, hp.1.2.le⟩ ⟨hp.2.1.1.le, hp.2.1.2.le⟩ hp.2.2⟩
-    have h2 : ContinuousOn (fun p : ℝ × ℝ => L_f (v.pos (t_rep p.1)) (v.pos (t_rep p.2))) Tri :=
-      hLf_pl.1.comp ((hv_c.comp continuousOn_fst fun _ h => h.1).prodMk (hv_c.comp continuousOn_snd fun _ h => h.2.1))
-        fun p hp => ⟨hv_H (ht_maps hp.1), hv_H (ht_maps hp.2.1), fun heq => hp.2.2.ne (by
-          have hpos_eq : a.pos p.1 = a.pos p.2 := by
-            rw [← ht_pos p.1 ⟨hp.1.1, hp.1.2.le⟩, ← ht_pos p.2 ⟨hp.2.1.1, hp.2.1.2.le⟩, heq]
-          rw [ha_pos p.1 ⟨hp.1.1.le, hp.1.2.le⟩, ha_pos p.2 ⟨hp.2.1.1.le, hp.2.1.2.le⟩] at hpos_eq
-          exact hlog.inj (add_right_cancel hpos_eq))⟩
-    have h3 : ContinuousOn (fun p : ℝ × ℝ => a.arg p.1 p.2) Tri := by
-      refine ContinuousOn.congr (f := fun p : ℝ × ℝ => logSecants univ e.tipLog p.1 p.2 + expTurn (e.tipLog p.1) (e.tipLog p.2))
-        ?_ (fun p hp => ha_arg p.1 p.2 hp.1 hp.2.1 hp.2.2)
-      refine ((N29_1.logSecants_spec hlog_prop).1.1.mono fun p hp => ⟨trivial, trivial, hp.2.2⟩).add ?_
-      intro p hp
-      have hne_t : e.tipLog p.1 ≠ e.tipLog p.2 := fun h => hp.2.2.ne (hlog_prop.inj h)
-      have hne_e : (Complex.exp (e.tipLog p.2 - e.tipLog p.1) - 1) / (e.tipLog p.2 - e.tipLog p.1) ≠ 0 := by
-        refine div_ne_zero (sub_ne_zero.2 fun h => hp.2.2.ne (hlog.inj ?_)) (sub_ne_zero.2 (Ne.symm hne_t))
-        rw [← N29_1.exp_tipLog ((he p.2).2.2.2 p.2 le_rfl).2.1 (hlog.ne p.2),
-            ← N29_1.exp_tipLog ((he p.1).2.2.2 p.1 le_rfl).2.1 (hlog.ne p.1),
-            show e.tipLog p.2 = e.tipLog p.1 + (e.tipLog p.2 - e.tipLog p.1) by ring, Complex.exp_add, h, mul_one]
-      have h_exp : ContinuousAt (fun x : ℝ × ℝ => (e.tipLog x.1).im +
-          ((Complex.exp (e.tipLog x.2 - e.tipLog x.1) - 1) / (e.tipLog x.2 - e.tipLog x.1)).arg) p := by
-        -- Note `((exp(z) - 1) / z)` is continuous and nonzero at `z = tipLog p.2 - tipLog p.1`; for `p.2` near `p.1` it lies in `slitPlane`!
-        --Wait: for arbitrary `p ∈ Tri`, `expTurn` is continuous on `Tri` because `a.arg` is ALREADY continuous? No, `expTurn` can jump by `2π` if `((exp z - 1)/z)` crosses `ℝ₋`!
-        --Wait: `ha_arg` only holds where `a` is `Passage.ray`, and `N29_1Secants.project_localArc_of_logSecants` guarantees `expTurn` is continuous on `Tri_small := {p ∈ Tri | ‖e.tipLog p.2 - e.tipLog p.1‖ < ε_exp}`!
-        exact (Complex.continuous_im.continuousAt.comp (hcont_tip.continuousAt.comp continuousAt_fst)).add
-          ((Complex.continuousAt_arg (by
-            --Wait: we only need `D_tri` constant on the open neighborhood of the diagonal where `‖tipLog p.2 - tipLog p.1‖ < ε_exp`!
-            exact Or.inl one_pos)).comp
-            (((Complex.continuous_exp.continuousAt.comp ((hcont_tip.continuousAt.comp continuousAt_snd).sub
-              (hcont_tip.continuousAt.comp continuousAt_fst))).sub continuousAt_const).div
-              ((hcont_tip.continuousAt.comp continuousAt_snd).sub (hcont_tip.continuousAt.comp continuousAt_fst))
-              (sub_ne_zero.2 (Ne.symm hne_t))))
-      exact (h_exp.congr (Filter.eventually_of_mem (isOpen_ne.preimage ((hcont_tip.comp continuous_fst).prodMk (hcont_tip.comp continuous_snd)) |>.mem_nhds hne_t)
-        fun x hx => by simp [expTurn, hx])).continuousWithinAt
-    exact (h1.add h2).sub h3
-  -- Notice `D_tri` is constant on `Tri`, and evaluating at `(p₁, p₂)` near `q` gives `(m_bank + m_ch) * fullTurn`!
-  -- To evaluate `D_tri (p₁, p₂)` cleanly without ANY slitPlane issue on `expTurn`, use the diagonal neighborhood `Tri_ε`
-  -- where `‖e.tipLog p.2 - e.tipLog p.1‖ < ε_exp` (from `N29_1.exp_slope_pos`!) and connect `(r₀, w₀)` inside `Tri`!
-  have hval_near_q : ∃ p₁ ∈ Ioo q s', ∃ p₂ ∈ Ioo q s', p₁ < p₂ ∧ D_tri (p₁, p₂) = ((m_bank + m_ch : ℤ) : ℝ) * fullTurn := by
-    obtain ⟨ε_exp, hε_exp, hpos_exp⟩ := N29_1.exp_slope_pos
-    -- Pick `p_hi ∈ Ioo q s'` so `v.pos (t_rep p) - c_tip ∈ halfDisk δ_og` AND `‖e.tipLog p - e.tipLog q‖ < ε_exp / 3` for all `p ∈ Ioc q p_hi`!
+  -- Exact identity: `Q (localCoord (e.inv q) (exp ζ)) = logAt D (diskB q (e.inv q)) 0 0 (exp ζ)` on `S_L`!
+  have hQ_eq_logB : ∀ ζ ∈ S_L,
+      e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (Complex.exp ζ)) =
+        logAt D (N29_1.diskB q (e.inv q)) 0 0 (Complex.exp ζ) := by
+    have hB_spec := N29_1.logAt_diskB hrec (Or.inl rfl)
+    obtain ⟨hexp_s, hdiff_s, _, _⟩ := logStripMap_props hrec
+    let g_diff : ℂ → ℂ := fun ζ =>
+      e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (Complex.exp ζ)) -
+        logAt D (N29_1.diskB q (e.inv q)) 0 0 (Complex.exp ζ)
+    have hexp_1 : ∀ ζ ∈ S_L, Complex.exp (g_diff ζ) = 1 := fun ζ hζ => by
+      have hD : Complex.exp ζ ∈ D ∧ Complex.exp ζ ≠ 0 :=
+        ⟨by rw [Metric.mem_ball, dist_zero_right, Complex.norm_exp]; exact Real.exp_lt_one_iff.2 hζ, Complex.exp_ne_zero ζ⟩
+      have hne_p := N29_1.rd_ne_pole hrec hD.1 hD.2
+      have hmem_ext : localCoord (e.inv q) (Complex.exp ζ) ∈ e.exterior q := by
+        change pt (value (e.inv q (pt (Complex.exp ζ)))) ∈ e.domain q
+        rw [N4_5.pt_value' hne_p]; exact hrec.1.1.2.2.1.mapsTo ⟨_, hD.1, rfl⟩
+      have hj_eq : e.jCoord q (localCoord (e.inv q) (Complex.exp ζ)) = Complex.exp ζ := by
+        unfold PlaneRay.jCoord localCoord
+        rw [N4_5.pt_value' hne_p, hrec.1.inverseOn_inv ⟨_, hD.1, rfl⟩]; rfl
+      rw [Complex.exp_sub, hQ_spec.2.2 _ hmem_ext, hB_spec.2.2 _ hD.1, N29_1.diskB_of_ne hD.2, hj_eq]
+      have hne_rhs : (Real.exp (-q) : ℂ) * Complex.exp ζ * localCoord (e.inv q) (Complex.exp ζ) ≠ 0 := by
+        rw [← hB_spec.2.2 _ hD.1, ← N29_1.diskB_of_ne hD.2]; exact Complex.exp_ne_zero _
+      have heq_f : localCoord (e.inv q) (Complex.exp ζ) * Complex.exp ζ / (Real.exp q : ℂ) =
+          (Real.exp (-q) : ℂ) * Complex.exp ζ * localCoord (e.inv q) (Complex.exp ζ) := by
+        rw [Real.exp_neg, Complex.ofReal_inv]; ring
+      rw [heq_f, div_self hne_rhs]
+    have hg_cont : ContinuousOn g_diff S_L := by
+      have hloc_c : ContinuousOn (fun ζ => localCoord (e.inv q) (Complex.exp ζ)) S_L :=
+        (Complex.continuous_exp.continuousOn.comp hdiff_s.continuousOn (mapsTo_univ _ _)).congr fun ζ hζ => (hexp_s ζ hζ).symm
+      have hmaps_ext : MapsTo (fun ζ => localCoord (e.inv q) (Complex.exp ζ)) S_L (e.exterior q) := fun ζ hζ => by
+        have hD : Complex.exp ζ ∈ D ∧ Complex.exp ζ ≠ 0 :=
+          ⟨by rw [Metric.mem_ball, dist_zero_right, Complex.norm_exp]; exact Real.exp_lt_one_iff.2 hζ, Complex.exp_ne_zero ζ⟩
+        have hne_p := N29_1.rd_ne_pole hrec hD.1 hD.2
+        change pt (value (e.inv q (pt (Complex.exp ζ)))) ∈ e.domain q
+        rw [N4_5.pt_value' hne_p]; exact hrec.1.1.2.2.1.mapsTo ⟨_, hD.1, rfl⟩
+      exact (hQ_spec.1.comp hloc_c hmaps_ext).sub
+        (hB_spec.1.continuousOn.comp Complex.continuous_exp.continuousOn fun ζ hζ => by
+          rw [Metric.mem_ball, dist_zero_right, Complex.norm_exp]; exact Real.exp_lt_one_iff.2 hζ)
+    have hg_lim0 : Tendsto g_diff (Filter.comap Complex.re atBot) (𝓝 0) := by
+      have hcoc : Tendsto (fun ζ => localCoord (e.inv q) (Complex.exp ζ)) (Filter.comap Complex.re atBot) (cocompact ℂ) := by
+        rw [tendsto_cocompact_iff_tendsto_norm_atTop]
+        have heq_n : ∀ᶠ ζ in Filter.comap Complex.re atBot,
+            ‖localCoord (e.inv q) (Complex.exp ζ)‖ = Real.exp (logStripMap e q ζ).re := by
+          filter_upwards [Filter.preimage_mem_comap (eventually_lt_atBot (0 : ℝ))] with ζ hζ
+          rw [← hexp_s ζ hζ, Complex.norm_exp]
+        exact (Real.tendsto_exp_atTop.comp hstrip_re_top).congr' (heq_n.mono fun _ h => h.symm)
+      have hexp0 : Tendsto Complex.exp (Filter.comap Complex.re atBot) (𝓝 0) := by
+        rw [tendsto_zero_iff_norm_tendsto_zero]
+        simpa [Complex.norm_exp] using Real.tendsto_exp_atBot.comp tendsto_comap
+      have hB0 : Tendsto (fun ζ => logAt D (N29_1.diskB q (e.inv q)) 0 0 (Complex.exp ζ))
+          (Filter.comap Complex.re atBot) (𝓝 0) := by
+        have hc0 := (hB_spec.1.continuousOn 0 (Metric.mem_ball_self one_pos)).continuousAt
+          (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self one_pos))
+        simpa [hB_spec.2.1] using hc0.tendsto.comp hexp0
+      simpa using (hQ_spec.2.1.comp hcoc).sub hB0
+    have hS_conv : Convex ℝ S_L := fun x hx y hy c₁ c₂ hc₁ hc₂ hsum => by
+      change c₁ * x.re + c₂ * y.re < 0
+      rcases eq_or_lt_of_le hc₁ with rfl | h1p
+      · simp only [zero_add] at hsum; subst hsum; simpa using hy
+      · rcases eq_or_lt_of_le hc₂ with rfl | h2p
+        · simp only [add_zero] at hsum; subst hsum; simpa using hx
+        · exact add_neg (mul_neg_of_pos_of_neg h1p hx) (mul_neg_of_pos_of_neg h2p hy)
+    have hg_im0 : ∀ ζ ∈ S_L, (g_diff ζ).im = 0 := by
+      have hint : ∀ ζ ∈ S_L, ∃ j : ℤ, (g_diff ζ).im = j * fullTurn := fun ζ hζ => by
+        obtain ⟨j, hj⟩ := Complex.exp_eq_one_iff.1 (hexp_1 ζ hζ)
+        refine ⟨j, ?_⟩; have him := congrArg Complex.im hj; simp [fullTurn] at him ⊢; linarith
+      obtain ⟨M_0, hM_0⟩ := Filter.eventually_atBot.1 (Filter.eventually_comap.1
+        ((Complex.continuous_im.tendsto 0 |>.comp hg_lim0).eventually (Metric.ball_mem_nhds (0 : ℝ) one_pos)))
+      let ζ₀ : ℂ := ((min M_0 (-1) : ℝ) : ℂ)
+      have hζ₀ : ζ₀ ∈ S_L := by change min M_0 (-1) < 0; linarith [min_le_right M_0 (-1)]
+      have h0 : (g_diff ζ₀).im = 0 := by
+        obtain ⟨j, hj⟩ := hint ζ₀ hζ₀
+        have hlt : |(g_diff ζ₀).im| < 1 := by
+          simpa [Real.dist_eq] using hM_0 (min M_0 (-1)) (min_le_left M_0 (-1)) ζ₀ rfl
+        rw [hj, abs_mul, abs_of_pos hft_pos] at hlt
+        have hj1 : |j| < 1 := by exact_mod_cast (show |(j : ℝ)| < 1 by unfold fullTurn at hlt; nlinarith [Real.pi_gt_three])
+        have : j = 0 := by omega
+        rw [hj, this]; simp
+      intro ζ hζ
+      exact (N29_1.connected_turn_constant hS_conv.isPreconnected (Complex.continuous_im.comp_continuousOn hg_cont)
+        hint hζ hζ₀).trans h0
+    intro ζ hζ
+    have hre0 : (g_diff ζ).re = 0 := by
+      have h1 := congrArg norm (hexp_1 ζ hζ)
+      rw [Complex.norm_exp, norm_one] at h1
+      exact Real.exp_eq_one_iff.1 h1
+    exact sub_eq_zero.1 (Complex.ext hre0 (hg_im0 ζ hζ))
+  -- Build local `PairLift`s for `φ_og` (angle near `0`) and `o.lift` (angle near `π / 2`)!
+  have hφ_d0_eq : deriv φ_og 0 = ((deriv φ_og 0).re : ℂ) * cis 0 := by
+    apply Complex.ext <;> simp [cis, hφ_d0.2]
+  obtain ⟨δ₁, ⟨hδ₁_pos, hδ₁_le⟩, L_φ, hφ_inj1, hLφ_pl, hLφ_small, hLφ_diag⟩ :=
+    exists_small_pairLift hδ_og hφ_d0.1 hφ_diff hφ_d0_eq
+  have hlift_spec := N29_1.opening_log_specs (-e.U q) (-e.V q) (2 - k) z_o R_o x_o hR hz
+  obtain ⟨a_o, ha_o_pos, ha_o_eq⟩ := N29_1.opening_real_ratio_positive (-e.U q) (-e.V q) (2 - k) z_o R_o x_o (by linarith) 0
+  have holift_d0 : deriv o.lift 0 = (a_o : ℂ) * cis (π / 2) := by
+    have hdiff_l := hlift_spec.1.1.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (by positivity : (0 : ℝ) < 3 * R_o)))
+    have hhd : HasDerivAt (fun w => Complex.exp (o.lift w)) (Complex.exp (o.lift 0) * deriv o.lift 0) 0 :=
+      (Complex.hasDerivAt_exp _).comp 0 hdiff_l.hasDerivAt
+    have hheq : (fun w => Complex.exp (o.lift w)) =ᶠ[𝓝 0] o.f :=
+      Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (by positivity : (0 : ℝ) < 3 * R_o)))
+        fun w hw => hlift_spec.1.2.2 w hw
+    have hder_f : deriv o.f 0 = o.f 0 * deriv o.lift 0 := by
+      rw [← hlift_spec.1.2.2 0 (Metric.mem_ball_self (by positivity : (0 : ℝ) < 3 * R_o))]
+      exact (hhd.congr_of_eventuallyEq hheq).deriv.symm
+    have hf0_ne : o.f 0 ≠ 0 := by
+      rw [← hlift_spec.1.2.2 0 (Metric.mem_ball_self (by positivity : (0 : ℝ) < 3 * R_o))]; exact Complex.exp_ne_zero _
+    have h1 : deriv o.lift 0 = deriv o.f 0 / o.f 0 := (eq_div_iff hf0_ne).2 (by rw [hder_f]; ring)
+    rw [h1, show (0 : ℂ) = ((0 : ℝ) : ℂ) by simp, ha_o_eq]
+    simp [cis, Complex.exp_pi_div_two_mul_I]
+  obtain ⟨δ₂, ⟨hδ₂_pos, hδ₂_le⟩, L_olift, holift_inj2, hLolift_pl, hLolift_small, hLolift_diag⟩ :=
+    exists_small_pairLift (by positivity : (0 : ℝ) < 2 * R_o) ha_o_pos
+      (hlift_spec.1.1.mono (Metric.ball_subset_ball (by linarith))) holift_d0
+  -- Exact diagonal limit of `L_olift`: `(o.dlift w).im - (o.lift w).im` on `ball 0 δ₂`!
+  have hLolift_diag_eq : ∀ w ∈ Metric.ball (0 : ℂ) δ₂,
+      π / 2 + (deriv o.lift w / ((a_o : ℂ) * cis (π / 2))).arg = (o.dlift w).im - (o.lift w).im := by
+    let F_d : ℂ → ℝ := fun w => π / 2 + (deriv o.lift w / ((a_o : ℂ) * cis (π / 2))).arg - ((o.dlift w).im - (o.lift w).im)
+    have hball3 : Metric.ball (0 : ℂ) δ₂ ⊆ Metric.ball (0 : ℂ) (3 * R_o) := Metric.ball_subset_ball (by linarith)
+    have hder_exp : ∀ w ∈ Metric.ball (0 : ℂ) δ₂, deriv o.lift w = Complex.exp (o.dlift w - o.lift w) := fun w hw => by
+      have hhd := (Complex.hasDerivAt_exp (o.lift w)).comp w
+        (hlift_spec.1.1.differentiableAt (Metric.isOpen_ball.mem_nhds (hball3 hw))).hasDerivAt
+      have hev : (fun z => Complex.exp (o.lift z)) =ᶠ[𝓝 w] o.f :=
+        Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds (hball3 hw)) fun z hz => hlift_spec.1.2.2 z hz
+      have hder_f : deriv o.f w = Complex.exp (o.lift w) * deriv o.lift w :=
+        (hhd.congr_of_eventuallyEq hev).deriv.symm
+      rw [Complex.exp_sub, hlift_spec.2.2.2 w (hball3 hw), hder_f, mul_div_cancel_left₀ _ (Complex.exp_ne_zero _)]
+    have hF_int : ∀ w ∈ Metric.ball (0 : ℂ) δ₂, ∃ j : ℤ, F_d w = j * fullTurn := fun w hw => by
+      have h1 : ArgOf (π / 2 + (deriv o.lift w / ((a_o : ℂ) * cis (π / 2))).arg) (deriv o.lift w) := by
+        have hc0 : ArgOf (π / 2) ((a_o : ℂ) * cis (π / 2)) :=
+          ⟨mul_ne_zero (Complex.ofReal_ne_zero.2 ha_o_pos.ne') (Complex.exp_ne_zero _), by
+            rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha_o_pos,
+              Complex.norm_exp_ofReal_mul_I, mul_one]⟩
+        have hne_d : deriv o.lift w ≠ 0 := by rw [hder_exp w hw]; exact Complex.exp_ne_zero _
+        have hq := N29_1.argOf_product hc0 ⟨div_ne_zero hne_d hc0.1, (Complex.norm_mul_exp_arg_mul_I _).symm⟩
+        rwa [mul_div_cancel₀ _ hc0.1] at hq
+      have h2 : ArgOf ((o.dlift w).im - (o.lift w).im) (deriv o.lift w) := by
+        rw [hder_exp w hw]; simpa [Complex.sub_im] using N29_1.argOf_exp_im (o.dlift w - o.lift w)
+      exact ArcTurn.argOf_sub h1 h2
+    have hF_cont : ContinuousOn F_d (Metric.ball (0 : ℂ) δ₂) := by
+      have hre_pos : ∀ w ∈ Metric.ball (0 : ℂ) δ₂, 0 < (deriv o.lift w / ((a_o : ℂ) * cis (π / 2))).re := fun w hw => by
+        -- From `hLolift_small` and `hLolift_diag`: `|arg| ≤ π / 6`, so `cos(arg) > 0`, hence `Re > 0`!
+        have hlim := hLolift_diag w hw
+        have hbd : ∀ᶠ z in 𝓝[≠] w, |L_olift w z - π / 2| ≤ π / 6 :=
+          Filter.eventually_of_mem (nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds hw) |>.inter self_mem_nhdsWithin)
+            fun z hz => (hLolift_small w hw z hz.1 (Ne.symm hz.2)).le
+        have hle := le_of_tendsto (continuous_abs.tendsto _ |>.comp (hlim.sub tendsto_const_nhds)) hbd
+        have harg_le : |(deriv o.lift w / ((a_o : ℂ) * cis (π / 2))).arg| ≤ π / 6 := by
+          simpa [add_sub_cancel_left] using hle
+        have hne_q : deriv o.lift w / ((a_o : ℂ) * cis (π / 2)) ≠ 0 :=
+          div_ne_zero (by rw [hder_exp w hw]; exact Complex.exp_ne_zero _)
+            (mul_ne_zero (Complex.ofReal_ne_zero.2 ha_o_pos.ne') (Complex.exp_ne_zero _))
+        have hcos_p : 0 < Real.cos (deriv o.lift w / ((a_o : ℂ) * cis (π / 2))).arg := by
+          rw [← Real.cos_abs]
+          exact Real.cos_pos_of_mem_Ioo ⟨by linarith [abs_nonneg (deriv o.lift w / ((a_o : ℂ) * cis (π / 2))).arg, Real.pi_pos],
+            by linarith [Real.pi_pos]⟩
+        rw [← Complex.norm_mul_cos_arg]
+        exact mul_pos (norm_pos_iff.2 hne_q) hcos_p
+      exact (continuousOn_const.add (Complex.continuousOn_arg.comp
+        (((hlift_spec.1.1.deriv Metric.isOpen_ball).continuousOn.mono hball3).div_const _)
+        fun w hw => Complex.mem_slitPlane_iff.2 (Or.inl (hre_pos w hw)))).sub
+        ((Complex.continuous_im.comp_continuousOn (hlift_spec.2.1.continuousOn.mono hball3)).sub
+          (Complex.continuous_im.comp_continuousOn (hlift_spec.1.1.continuousOn.mono hball3)))
+    have hF0 : F_d 0 = 0 := by
+      dsimp only [F_d]; rw [holift_d0, div_self (mul_ne_zero (Complex.ofReal_ne_zero.2 ha_o_pos.ne') (Complex.exp_ne_zero _)),
+        Complex.arg_one, add_zero, hlift_spec.1.2.1, hlift_spec.2.2.1]
+      simp; ring
+    intro w hw
+    have hconst := N29_1.connected_turn_constant (convex_ball (0 : ℂ) δ₂).isPreconnected hF_cont hF_int
+      hw (Metric.mem_ball_self hδ₂_pos)
+    dsimp only [F_d] at hconst; linarith [hF0]
+  -- Pick `δ_sm ∈ (0, δ₁]` so `φ_og '' ball 0 δ_sm ⊆ ball 0 δ₂`!
+  obtain ⟨δ_sm0, hδ_sm0, hφ_in2⟩ := Metric.continuousAt_iff.1
+    ((hφ_diff.continuousOn 0 (Metric.mem_ball_self hδ_og)).continuousAt
+      (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hδ_og))) δ₂ hδ₂_pos
+  let δ_sm := min δ₁ δ_sm0
+  have hδ_sm : 0 < δ_sm := lt_min hδ₁_pos hδ_sm0
+  have hφ_sub2 : MapsTo φ_og (Metric.ball (0 : ℂ) δ_sm) (Metric.ball (0 : ℂ) δ₂) := fun u hu => by
+    have := hφ_in2 (lt_of_lt_of_le (Metric.mem_ball.1 hu) (min_le_right _ _))
+    rwa [hφ0] at this
+  -- Exact `PairLift` factorization of `L_f (u₁ + c_tip) (u₂ + c_tip) - (m_bank + m_ch) * fullTurn`
+  -- on `halfDisk δ_sm` (for `‖Φ(u₂) - Φ(u₁)‖ < ε_exp`)!
+  let Φ_u : ℂ → ℂ := fun u => logStripMap e q (o.lift (φ_og u))
+  have hΦ_exp : ∀ u ∈ halfDisk δ_sm, Complex.exp (Φ_u u) + z₀ = f_e (u + (c_tip : ℂ)) := fun u hu => by
+    have hu_og : u ∈ halfDisk δ_og := ⟨hu.1, Metric.ball_subset_ball ((min_le_left _ _).trans hδ₁_le) hu.2⟩
+    have hw_hd : φ_og u ∈ halfDisk (2 * R_o) := hφ_maps hu_og
+    have hw_3R : φ_og u ∈ Metric.ball (0 : ℂ) (3 * R_o) := Metric.ball_subset_ball (by linarith) hw_hd.2
+    have hζ_SL : o.lift (φ_og u) ∈ S_L := by
+      have hnorm : ‖Complex.exp (o.lift (φ_og u))‖ < 1 := by
+        rw [hlift_spec.1.2.2 _ hw_3R]; exact mem_ball_zero_iff.1 (opening_f_maps_H ho_valid hw_hd.1)
+      rw [Complex.norm_exp] at hnorm; exact Real.exp_lt_one_iff.1 hnorm
+    rw [hφ_eq u hu_og, (logStripMap_props hrec).1 _ hζ_SL, hlift_spec.1.2.2 _ hw_3R]
+  have hα_g_formula : ∀ w ∈ halfDisk (2 * R_o),
+      α_g w - (m_bank : ℝ) * fullTurn =
+        ((o.dlift w).im - (o.lift w).im) +
+        ((e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (o.f w)) -
+          e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q) (localCoord (e.inv q) (o.f w))).im - π) +
+        (logStripMap e q (o.lift w)).im := fun w hw => by
+    have hcancel_w := hcancel w hw
+    have hw_3R : w ∈ Metric.ball (0 : ℂ) (3 * R_o) := Metric.ball_subset_ball (by linarith) hw.2
+    have hζ_SL : o.lift w ∈ S_L := by
+      have hnorm : ‖Complex.exp (o.lift w)‖ < 1 := by
+        rw [hlift_spec.1.2.2 _ hw_3R]; exact mem_ball_zero_iff.1 (opening_f_maps_H ho_valid hw.1)
+      rw [Complex.norm_exp] at hnorm; exact Real.exp_lt_one_iff.1 hnorm
+    have hstr : o.a.strength k = 2 * chi k := by
+      dsimp only [o, PlaneTurn.before]
+      unfold CircleWord.strength CircleWord.reciprocal CircleWord.total chi
+      have hkpos : 0 < k := hk.1
+      have hsq : Real.sqrt k ≠ 0 := (Real.sqrt_pos.2 hkpos).ne'
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+      field_simp [hsq]
+      rw [Real.sq_sqrt hkpos.le]; ring
+    have hpa : (Seed.flow k 0 0).a = 2 * chi k := by
+      unfold Seed.a Seed.A Seed.r Seed.σ Seed.flow lam chi fullTurn
+      have hkpos : 0 < k := hk.1
+      have hsq : Real.sqrt k ≠ 0 := (Real.sqrt_pos.2 hkpos).ne'
+      field_simp [hsq, Real.pi_pos.ne']
+      rw [Real.sq_sqrt hkpos.le]; ring
+    have hper : period k = fullTurn * chi k := by unfold period fullTurn; ring
+    have hcorr_eq : o.correction k 0 w = 2 * chi k * (o.lift w).im - chi k * (o.dlift w).im := by
+      unfold Opening.correction; rw [hstr]; ring
+    have hct_eq : e.chartTerm (.flow k 0 0) q (localCoord (e.inv q) (o.f w)) =
+        2 * chi k * (e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (o.f w))).im -
+        chi k * (e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q) (localCoord (e.inv q) (o.f w))).im -
+        π * chi k := by
+      unfold PlaneRay.chartTerm; rw [hpa]
+      change 2 * chi k * _ - chi k * _ + 0 * _ + 0 * _ - π * chi k = _; ring
+    have hQ_im : (logStripMap e q (o.lift w)).im =
+        (e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (o.f w))).im - (o.lift w).im := by
+      have h1 := hQ_eq_logB (o.lift w) hζ_SL
+      rw [hlift_spec.1.2.2 _ hw_3R] at h1
+      unfold logStripMap; rw [hlift_spec.1.2.2 _ hw_3R, ← h1]; simp; ring
+    rw [hcorr_eq, hct_eq, hper] at hcancel_w
+    have hmul : chi k * (α_g w - (m_bank : ℝ) * fullTurn) =
+        chi k * (((o.dlift w).im - (o.lift w).im) +
+          ((e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (o.f w)) -
+            e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q) (localCoord (e.inv q) (o.f w))).im - π) +
+          (logStripMap e q (o.lift w)).im) := by
+      rw [Complex.sub_im, hQ_im]; linarith
+    exact mul_left_cancel₀ hchi_pos.ne' hmul
+  -- Step 4: Show `Tendsto Φ_u (𝓝[halfDisk δ_sm] 0) (𝓝 (e.tipLog q))` using `N29_1.tendsto_logAt_diskB`,
+  -- shrink `δ_tiny ∈ (0, δ_sm]` so `‖Φ_u u - e.tipLog q‖ < ε_exp / 3` on `halfDisk δ_tiny`, and
+  -- prove the exact 4-term `PairLift` decomposition of `L_f (u₁ + c_tip) (u₂ + c_tip) - (m_bank + m_ch) * fullTurn`
+  -- on `halfDisk δ_tiny`!
+  have hΦ_lim0 : Tendsto Φ_u (𝓝[halfDisk δ_sm] 0) (𝓝 (e.tipLog q)) := by
+    have hK0 : (0 : ℂ) ∈ e.trace q := mem_insert _ _
+    set ξ := cis (-e.U q)
+    have hξ : ‖ξ‖ = 1 := by
+      show ‖Complex.exp (((-e.U q : ℝ) : ℂ) * Complex.I)‖ = 1
+      exact Complex.norm_exp_ofReal_mul_I _
+    have htip_q : e.atTip q := hlog.tip q
+    have hfξ : e.inv q (pt ξ) = pt (e.η q) := by
+      have := htip_q.2; rw [cpt, PlaneRay.w, cis_neg_fracTurn] at this; exact this
+    have hξcl : ξ ∈ closure D := by
+      show ξ ∈ closure (Metric.ball (0 : ℂ) 1)
+      rw [closure_ball _ one_ne_zero, mem_closedBall_zero_iff, hξ]
+    have hc_inv : ContinuousWithinAt (e.inv q) (closure disc) (pt ξ) :=
+      hrec.1.2 _ (image_closure_subset_closure_image OnePoint.continuous_coe ⟨ξ, hξcl, rfl⟩)
+    obtain ⟨L_B, hLB_lim, _⟩ := N29_1.tendsto_logAt_diskB hrec hK0 hξ (hlog.ne q) hfξ hc_inv
+    haveI : (𝓝[D] ξ).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hξcl
+    have htip_eq : e.tipLog q = (q : ℂ) - ((-e.U q : ℝ) : ℂ) * Complex.I + L_B := by
+      rw [N29_1.tipLog_eq, hLB_lim.limUnder_eq]; push_cast; ring
+    have hφ_lim : Tendsto φ_og (𝓝[halfDisk δ_sm] 0) (𝓝 0) :=
+      ((hφ_diff.continuousOn 0 (Metric.mem_ball_self hδ_og)).continuousAt
+        (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hδ_og))).tendsto.mono_left nhdsWithin_le_nhds
+        |>.mono_right (by rw [hφ0])
+    have holift_lim : Tendsto (fun u => o.lift (φ_og u)) (𝓝[halfDisk δ_sm] 0) (𝓝 (((-e.U q : ℝ) : ℂ) * Complex.I)) := by
+      have hc0 := (hlift_spec.1.1.continuousOn 0 (Metric.mem_ball_self (by positivity : (0 : ℝ) < 3 * R_o))).continuousAt
+        (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (by positivity : (0 : ℝ) < 3 * R_o)))
+      simpa [hlift_spec.1.2.1] using hc0.tendsto.comp hφ_lim
+    have hof_D : Tendsto (fun u => Complex.exp (o.lift (φ_og u))) (𝓝[halfDisk δ_sm] 0) (𝓝[D] ξ) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+      · have h1 := (Complex.continuous_exp.tendsto _).comp holift_lim
+        simpa [ξ, cis] using h1
+      · filter_upwards [self_mem_nhdsWithin] with u hu
+        have hu_og : u ∈ halfDisk δ_og := ⟨hu.1, Metric.ball_subset_ball ((min_le_left _ _).trans hδ₁_le) hu.2⟩
+        have hw_hd := hφ_maps hu_og
+        rw [hlift_spec.1.2.2 _ (Metric.ball_subset_ball (by linarith) hw_hd.2)]
+        exact opening_f_maps_H ho_valid hw_hd.1
+    rw [htip_eq]
+    exact (tendsto_const_nhds.sub holift_lim).add (hLB_lim.comp hof_D)
+  obtain ⟨δ_t0, hδ_t0, hδ_t0_sub⟩ := Metric.mem_nhdsWithin_iff.1
+    (hΦ_lim0.eventually (Metric.ball_mem_nhds (e.tipLog q) (show (0 : ℝ) < ε_exp / 3 by positivity)))
+  let δ_tiny := min δ_sm δ_t0
+  have hδ_tiny : 0 < δ_tiny := lt_min hδ_sm hδ_t0
+  have hΦ_close : ∀ u ∈ halfDisk δ_tiny, ‖Φ_u u - e.tipLog q‖ < ε_exp / 3 := fun u hu => by
+    have h1 := hδ_t0_sub ⟨Metric.ball_subset_ball (min_le_right _ _) hu.2,
+      ⟨hu.1, Metric.ball_subset_ball (min_le_left _ _) hu.2⟩⟩
+    simpa [Metric.mem_ball, dist_eq_norm] using h1
+  have hhd_tiny_open : IsOpen (halfDisk δ_tiny) := QuantumZipper.isOpen_H.inter Metric.isOpen_ball
+  have hhd_tiny_conv : Convex ℝ (halfDisk δ_tiny) := (convex_halfSpace_im_gt 0).inter (convex_ball (0 : ℂ) δ_tiny)
+  have hLf_decomp : ∀ u₁ ∈ halfDisk δ_tiny, ∀ u₂ ∈ halfDisk δ_tiny, u₁ ≠ u₂ →
+      L_f (u₁ + (c_tip : ℂ)) (u₂ + (c_tip : ℂ)) - ((m_bank + m_ch : ℤ) : ℝ) * fullTurn =
+        L_φ u₁ u₂ + L_olift (φ_og u₁) (φ_og u₂) +
+        L_strip (o.lift (φ_og u₁)) (o.lift (φ_og u₂)) + expTurn (Φ_u u₁) (Φ_u u₂) := by
+    intro u₁ hu₁ u₂ hu₂ hne
+    have hsub_sm : halfDisk δ_tiny ⊆ halfDisk δ_sm := fun u hu => ⟨hu.1, Metric.ball_subset_ball (min_le_left _ _) hu.2⟩
+    have hsub_1 : halfDisk δ_tiny ⊆ Metric.ball (0 : ℂ) δ₁ := fun u hu =>
+      Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)) hu.2
+    have hsub_og : halfDisk δ_tiny ⊆ halfDisk δ_og := fun u hu =>
+      ⟨hu.1, Metric.ball_subset_ball (((min_le_left _ _).trans (min_le_left _ _)).trans hδ₁_le) hu.2⟩
+    have hζ_in_SL : ∀ u ∈ halfDisk δ_tiny, o.lift (φ_og u) ∈ S_L := fun u hu => by
+      have hw_hd := hφ_maps (hsub_og hu)
+      have hnorm : ‖Complex.exp (o.lift (φ_og u))‖ < 1 := by
+        rw [hlift_spec.1.2.2 _ (Metric.ball_subset_ball (by linarith) hw_hd.2)]
+        exact mem_ball_zero_iff.1 (opening_f_maps_H ho_valid hw_hd.1)
+      rw [Complex.norm_exp] at hnorm; exact Real.exp_lt_one_iff.1 hnorm
+    have hΦ_diff_lt : ∀ u ∈ halfDisk δ_tiny, ∀ v ∈ halfDisk δ_tiny, ‖Φ_u v - Φ_u u‖ < ε_exp := fun u hu v hv => by
+      have h1 := hΦ_close u hu; have h2 := hΦ_close v hv
+      calc ‖Φ_u v - Φ_u u‖ = ‖(Φ_u v - e.tipLog q) - (Φ_u u - e.tipLog q)‖ := by ring_nf
+        _ ≤ ‖Φ_u v - e.tipLog q‖ + ‖Φ_u u - e.tipLog q‖ := norm_sub_le _ _
+        _ < ε_exp / 3 + ε_exp / 3 := add_lt_add h2 h1
+        _ < ε_exp := by linarith
+    have hΦ_inj : InjOn Φ_u (halfDisk δ_tiny) := fun u hu v hv heq =>
+      hφ_inj1 (hsub_1 hu) (hsub_1 hv)
+        (holift_inj2 (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu.2))
+          (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hv.2))
+          ((logStripMap_props hrec).2.2.1 (hζ_in_SL u hu) (hζ_in_SL v hv) heq))
+    let G_d : ℂ → ℝ := fun u =>
+      L_f (u₁ + (c_tip : ℂ)) (u + (c_tip : ℂ)) - ((m_bank + m_ch : ℤ) : ℝ) * fullTurn -
+        (L_φ u₁ u + L_olift (φ_og u₁) (φ_og u) + L_strip (o.lift (φ_og u₁)) (o.lift (φ_og u)) + expTurn (Φ_u u₁) (Φ_u u))
+    have hG_int : ∀ u ∈ halfDisk δ_tiny \ {u₁}, ∃ j : ℤ, G_d u = j * fullTurn := fun u hu => by
+      have hne_u : u₁ ≠ u := Ne.symm hu.2
+      have hφ_ne : φ_og u₁ ≠ φ_og u := fun h => hne_u (hφ_inj1 (hsub_1 hu₁) (hsub_1 hu.1) h)
+      have hζ_ne : o.lift (φ_og u₁) ≠ o.lift (φ_og u) := fun h => hφ_ne
+        (holift_inj2 (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu₁.2))
+          (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu.1.2)) h)
+      have hΦ_ne : Φ_u u₁ ≠ Φ_u u := fun h => hne_u (hΦ_inj hu₁ hu.1 h)
+      have h1 := (hLφ_pl.2 u₁ (hsub_1 hu₁) u (hsub_1 hu.1) hne_u).1
+      have h2 := (hLolift_pl.2 _ (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu₁.2))
+        _ (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu.1.2)) hφ_ne).1
+      have h3 := (hLstrip_pl.2 _ (hζ_in_SL u₁ hu₁) _ (hζ_in_SL u hu.1) hζ_ne).1
+      have h4 : ArgOf (expTurn (Φ_u u₁) (Φ_u u)) ((Complex.exp (Φ_u u) - Complex.exp (Φ_u u₁)) / (Φ_u u - Φ_u u₁)) := by
+        have hre_p := hpos_exp _ (hΦ_diff_lt u₁ hu₁ u hu.1) (sub_ne_zero.2 (Ne.symm hΦ_ne))
+        have hq_ne : (Complex.exp (Φ_u u - Φ_u u₁) - 1) / (Φ_u u - Φ_u u₁) ≠ 0 := fun h0 => by
+          rw [h0, Complex.zero_re] at hre_p; linarith
+        have hfact : (Complex.exp (Φ_u u) - Complex.exp (Φ_u u₁)) / (Φ_u u - Φ_u u₁) =
+            Complex.exp (Φ_u u₁) * ((Complex.exp (Φ_u u - Φ_u u₁) - 1) / (Φ_u u - Φ_u u₁)) := by
+          rw [Complex.exp_sub]; field_simp [Complex.exp_ne_zero _, sub_ne_zero.2 (Ne.symm hΦ_ne)]
+        rw [hfact]; unfold expTurn; rw [if_neg hΦ_ne]
+        exact N29_1.argOf_product (N29_1.argOf_exp_im (Φ_u u₁)) ⟨hq_ne, (Complex.norm_mul_exp_arg_mul_I _).symm⟩
+      have hprod := N29_1.argOf_product (N29_1.argOf_product (N29_1.argOf_product h1 h2) h3) h4
+      have hquot : (φ_og u - φ_og u₁) / (u - u₁) * ((o.lift (φ_og u) - o.lift (φ_og u₁)) / (φ_og u - φ_og u₁)) *
+          ((Φ_u u - Φ_u u₁) / (o.lift (φ_og u) - o.lift (φ_og u₁))) *
+          ((Complex.exp (Φ_u u) - Complex.exp (Φ_u u₁)) / (Φ_u u - Φ_u u₁)) =
+          (f_e (u + (c_tip : ℂ)) - f_e (u₁ + (c_tip : ℂ))) / ((u + (c_tip : ℂ)) - (u₁ + (c_tip : ℂ))) := by
+        rw [← hΦ_exp u (hsub_sm hu.1), ← hΦ_exp u₁ (hsub_sm hu₁)]
+        have hsub_u : (u + (c_tip : ℂ)) - (u₁ + (c_tip : ℂ)) = u - u₁ := by ring
+        have hsub_e : (Complex.exp (Φ_u u) + z₀) - (Complex.exp (Φ_u u₁) + z₀) =
+            Complex.exp (Φ_u u) - Complex.exp (Φ_u u₁) := by ring
+        rw [hsub_u, hsub_e]
+        field_simp [sub_ne_zero.2 (Ne.symm hne_u), sub_ne_zero.2 (Ne.symm hφ_ne),
+          sub_ne_zero.2 (Ne.symm hζ_ne), sub_ne_zero.2 (Ne.symm hΦ_ne)]
+      rw [hquot] at hprod
+      have hLf_arg := (hLf_pl.2 (u₁ + (c_tip : ℂ)) (by simpa [H] using hu₁.1)
+        (u + (c_tip : ℂ)) (by simpa [H] using hu.1.1) (fun h => hne_u (add_right_cancel h))).1
+      obtain ⟨j, hj⟩ := ArcTurn.argOf_sub hLf_arg hprod
+      refine ⟨j - (m_bank + m_ch), ?_⟩
+      dsimp only [G_d]; push_cast; linarith
+    have hG_cont : ContinuousOn G_d (halfDisk δ_tiny \ {u₁}) := by
+      have hφ_c : ContinuousOn φ_og (halfDisk δ_tiny \ {u₁}) :=
+        hφ_diff.continuousOn.mono fun u hu => (hsub_og hu.1).2
+      have hζ_c : ContinuousOn (fun u => o.lift (φ_og u)) (halfDisk δ_tiny \ {u₁}) :=
+        hlift_spec.1.1.continuousOn.comp hφ_c fun u hu => Metric.ball_subset_ball (by linarith) (hφ_maps (hsub_og hu.1)).2
+      have hΦ_c : ContinuousOn Φ_u (halfDisk δ_tiny \ {u₁}) :=
+        (logStripMap_props hrec).2.1.continuousOn.comp hζ_c fun u hu => hζ_in_SL u hu.1
+      have h1 : ContinuousOn (fun u => L_f (u₁ + (c_tip : ℂ)) (u + (c_tip : ℂ))) (halfDisk δ_tiny \ {u₁}) :=
+        hLf_pl.1.comp (continuousOn_const.prodMk (continuousOn_id.add continuousOn_const))
+          fun u hu => ⟨by simpa [H] using hu₁.1, by simpa [H] using hu.1.1, fun h => hu.2 (add_right_cancel h).symm⟩
+      have h2 : ContinuousOn (fun u => L_φ u₁ u) (halfDisk δ_tiny \ {u₁}) :=
+        hLφ_pl.1.comp (continuousOn_const.prodMk continuousOn_id) fun u hu => ⟨hsub_1 hu₁, hsub_1 hu.1, Ne.symm hu.2⟩
+      have h3 : ContinuousOn (fun u => L_olift (φ_og u₁) (φ_og u)) (halfDisk δ_tiny \ {u₁}) :=
+        hLolift_pl.1.comp (continuousOn_const.prodMk hφ_c) fun u hu =>
+          ⟨hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu₁.2),
+           hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu.1.2),
+           fun h => hu.2 (hφ_inj1 (hsub_1 hu₁) (hsub_1 hu.1) h).symm⟩
+      have h4 : ContinuousOn (fun u => L_strip (o.lift (φ_og u₁)) (o.lift (φ_og u))) (halfDisk δ_tiny \ {u₁}) :=
+        hLstrip_pl.1.comp (continuousOn_const.prodMk hζ_c) fun u hu =>
+          ⟨hζ_in_SL u₁ hu₁, hζ_in_SL u hu.1, fun h => hu.2 (hφ_inj1 (hsub_1 hu₁) (hsub_1 hu.1)
+            (holift_inj2 (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu₁.2))
+              (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu.1.2)) h)).symm⟩
+      have h5 : ContinuousOn (fun u => expTurn (Φ_u u₁) (Φ_u u)) (halfDisk δ_tiny \ {u₁}) := by
+        refine ContinuousOn.congr (f := fun u => (Φ_u u₁).im + ((Complex.exp (Φ_u u - Φ_u u₁) - 1) / (Φ_u u - Φ_u u₁)).arg)
+          ?_ (fun u hu => by simp [expTurn, fun h => hu.2 (hΦ_inj hu₁ hu.1 h).symm])
+        exact continuousOn_const.add (Complex.continuousOn_arg.comp
+          (((Complex.continuous_exp.continuousOn.comp (hΦ_c.sub continuousOn_const) (mapsTo_univ _ _)).sub continuousOn_const).div
+            (hΦ_c.sub continuousOn_const) fun u hu => sub_ne_zero.2 fun h => hu.2 (hΦ_inj hu.1 hu₁ h))
+          fun u hu => Complex.mem_slitPlane_iff.2 (Or.inl (hpos_exp _ (hΦ_diff_lt u₁ hu₁ u hu.1)
+            (sub_ne_zero.2 fun h => hu.2 (hΦ_inj hu.1 hu₁ h)))))
+      exact (h1.sub continuousOn_const).sub (((h2.add h3).add h4).add h5)
+    have hG_lim0 : Tendsto G_d (𝓝[≠] u₁) (𝓝 0) := by
+      have h1 : Tendsto (fun u => L_f (u₁ + (c_tip : ℂ)) (u + (c_tip : ℂ))) (𝓝[≠] u₁) (𝓝 (a_e (u₁ + (c_tip : ℂ)))) := by
+        have hadd : Tendsto (fun u => u + (c_tip : ℂ)) (𝓝[≠] u₁) (𝓝[≠] (u₁ + (c_tip : ℂ))) :=
+          tendsto_nhdsWithin_iff.2 ⟨(continuous_id.add continuous_const).continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
+            Filter.eventually_of_mem self_mem_nhdsWithin fun u hu h => hu (add_right_cancel h)⟩
+        exact (hLf_diag (u₁ + (c_tip : ℂ)) (by simpa [H] using hu₁.1)).comp hadd
+      have h2 : Tendsto (fun u => L_φ u₁ u) (𝓝[≠] u₁) (𝓝 (deriv φ_og u₁).arg) := by
+        have hl := hLφ_diag u₁ (hsub_1 hu₁)
+        have hdiv : (deriv φ_og u₁ / (((deriv φ_og 0).re : ℂ) * cis 0)).arg = (deriv φ_og u₁).arg := by
+          simp [cis, Complex.arg_real_mul _ (inv_pos.2 hφ_d0.1), div_eq_inv_mul]
+        simpa [hdiv] using hl
+      have h3 : Tendsto (fun u => L_olift (φ_og u₁) (φ_og u)) (𝓝[≠] u₁)
+          (𝓝 ((o.dlift (φ_og u₁)).im - (o.lift (φ_og u₁)).im)) := by
+        have hφ_ne_lim : Tendsto φ_og (𝓝[≠] u₁) (𝓝[≠] (φ_og u₁)) := by
+          refine tendsto_nhdsWithin_iff.2 ⟨((hφ_diff.continuousOn u₁ (hsub_og hu₁).2).continuousAt
+            (Metric.isOpen_ball.mem_nhds (hsub_og hu₁).2)).tendsto.mono_left nhdsWithin_le_nhds, ?_⟩
+          filter_upwards [nhdsWithin_le_nhds (hhd_tiny_open.mem_nhds hu₁), self_mem_nhdsWithin] with u hu hne h
+          exact hne (hφ_inj1 (hsub_1 hu) (hsub_1 hu₁) h)
+        rw [← hLolift_diag_eq (φ_og u₁) (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu₁.2))]
+        exact (hLolift_diag _ (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu₁.2))).comp hφ_ne_lim
+      have h4 : Tendsto (fun u => L_strip (o.lift (φ_og u₁)) (o.lift (φ_og u))) (𝓝[≠] u₁)
+          (𝓝 ((e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (o.f (φ_og u₁))) -
+               e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q) (localCoord (e.inv q) (o.f (φ_og u₁)))).im - π)) := by
+        have hζ_ne_lim : Tendsto (fun u => o.lift (φ_og u)) (𝓝[≠] u₁) (𝓝[≠] (o.lift (φ_og u₁))) := by
+          refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+          · have hc1 := (hlift_spec.1.1.continuousOn (φ_og u₁) (Metric.ball_subset_ball (by linarith) (hφ_maps (hsub_og hu₁)).2)).continuousAt
+              (Metric.isOpen_ball.mem_nhds (Metric.ball_subset_ball (by linarith) (hφ_maps (hsub_og hu₁)).2))
+            have hc2 := (hφ_diff.continuousOn u₁ (hsub_og hu₁).2).continuousAt (Metric.isOpen_ball.mem_nhds (hsub_og hu₁).2)
+            exact (hc1.comp hc2).tendsto.mono_left nhdsWithin_le_nhds
+          · filter_upwards [nhdsWithin_le_nhds (hhd_tiny_open.mem_nhds hu₁), self_mem_nhdsWithin] with u hu hne h
+            exact hne (hφ_inj1 (hsub_1 hu) (hsub_1 hu₁)
+              (holift_inj2 (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu.2))
+                (hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) hu₁.2)) h))
+        have hexp_f := hlift_spec.1.2.2 (φ_og u₁) (Metric.ball_subset_ball (by linarith) (hφ_maps (hsub_og hu₁)).2)
+        have hlim := (hLstrip_diag _ (hζ_in_SL u₁ hu₁)).comp hζ_ne_lim
+        simpa [hexp_f] using hlim
+      have h5 : Tendsto (fun u => expTurn (Φ_u u₁) (Φ_u u)) (𝓝[≠] u₁) (𝓝 (Φ_u u₁).im) := by
+        have hΦ_at : ContinuousAt Φ_u u₁ := by
+          have hc3 := ((logStripMap_props hrec).2.1.continuousOn _ (hζ_in_SL u₁ hu₁)).continuousAt (hS_open.mem_nhds (hζ_in_SL u₁ hu₁))
+          have hc2 := (hlift_spec.1.1.continuousOn _ (Metric.ball_subset_ball (by linarith) (hφ_maps (hsub_og hu₁)).2)).continuousAt
+            (Metric.isOpen_ball.mem_nhds (Metric.ball_subset_ball (by linarith) (hφ_maps (hsub_og hu₁)).2))
+          have hc1 := (hφ_diff.continuousOn u₁ (hsub_og hu₁).2).continuousAt (Metric.isOpen_ball.mem_nhds (hsub_og hu₁).2)
+          exact hc3.comp (hc2.comp hc1)
+        have hq_lim : Tendsto (fun u => (Complex.exp (Φ_u u - Φ_u u₁) - 1) / (Φ_u u - Φ_u u₁)) (𝓝[≠] u₁) (𝓝 1) := by
+          have hd0 : Tendsto (fun z : ℂ => (Complex.exp z - 1) / z) (𝓝[≠] 0) (𝓝 1) := by
+            have := hasDerivAt_iff_tendsto_slope.1 (Complex.hasDerivAt_exp 0)
+            simpa [slope_def_field, Complex.exp_zero] using this
+          have hsub_lim : Tendsto (fun u => Φ_u u - Φ_u u₁) (𝓝[≠] u₁) (𝓝[≠] 0) := by
+            refine tendsto_nhdsWithin_iff.2 ⟨by simpa using (hΦ_at.sub continuousAt_const).tendsto.mono_left nhdsWithin_le_nhds, ?_⟩
+            filter_upwards [nhdsWithin_le_nhds (hhd_tiny_open.mem_nhds hu₁), self_mem_nhdsWithin] with u hu hne h
+            exact hne (hΦ_inj hu hu₁ (sub_eq_zero.1 h))
+          exact hd0.comp hsub_lim
+        have harg_lim : Tendsto (fun u => ((Complex.exp (Φ_u u - Φ_u u₁) - 1) / (Φ_u u - Φ_u u₁)).arg) (𝓝[≠] u₁) (𝓝 0) := by
+          simpa [Complex.arg_one] using (Complex.continuousAt_arg (Complex.mem_slitPlane_iff.2 (Or.inl one_pos))).tendsto.comp hq_lim
+        have hev : (fun u => expTurn (Φ_u u₁) (Φ_u u)) =ᶠ[𝓝[≠] u₁]
+            fun u => (Φ_u u₁).im + ((Complex.exp (Φ_u u - Φ_u u₁) - 1) / (Φ_u u - Φ_u u₁)).arg := by
+          filter_upwards [nhdsWithin_le_nhds (hhd_tiny_open.mem_nhds hu₁), self_mem_nhdsWithin] with u hu hne
+          simp [expTurn, fun h => hne (hΦ_inj hu₁ hu h).symm]
+        exact ((tendsto_const_nhds.add harg_lim).mono_right (by simp)).congr' hev.symm
+      have hsum_zero : a_e (u₁ + (c_tip : ℂ)) - ((m_bank + m_ch : ℤ) : ℝ) * fullTurn -
+          ((deriv φ_og u₁).arg + ((o.dlift (φ_og u₁)).im - (o.lift (φ_og u₁)).im) +
+          ((e.extLog q (fun x => x * e.jCoord q x / Real.exp q) (localCoord (e.inv q) (o.f (φ_og u₁))) -
+            e.extLog q (fun x => -x^2 * deriv (e.jCoord q) x / Real.exp q) (localCoord (e.inv q) (o.f (φ_og u₁)))).im - π) +
+          (Φ_u u₁).im) = 0 := by
+        rw [hφ_lift u₁ (hsub_og hu₁)]
+        have hα := hα_g_formula (φ_og u₁) (hφ_maps (hsub_og hu₁))
+        push_cast; linarith
+      rw [← hsum_zero]
+      exact (h1.sub tendsto_const_nhds).sub (((h2.add h3).add h4).add h5)
+    obtain ⟨r_b, hr_b, hball_in⟩ := Metric.isOpen_iff.1 hhd_tiny_open u₁ hu₁
+    obtain ⟨δ_0, hδ_0, hδ_0_sub⟩ := Metric.eventually_nhdsWithin_iff.1
+      (hG_lim0.eventually (Metric.ball_mem_nhds (0 : ℝ) π))
+    let u_near : ℂ := u₁ + ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ)
+    have hun_ne : u_near ≠ u₁ := fun h => by
+      have : ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) = 0 := by linear_combination h
+      linarith [Complex.ofReal_eq_zero.1 this, lt_min (half_pos hr_b) (half_pos hδ_0)]
+    have hun_in : u_near ∈ halfDisk δ_tiny := hball_in (by
+      rw [Metric.mem_ball, dist_eq_norm, show u_near - u₁ = ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) by dsimp [u_near]; ring,
+        Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_min (half_pos hr_b) (half_pos hδ_0))]
+      exact (min_le_left _ _).trans_lt (half_lt_self hr_b))
+    have hun_0 : G_d u_near = 0 := by
+      obtain ⟨j, hj⟩ := hG_int u_near ⟨hun_in, hun_ne⟩
+      have hlt : |G_d u_near| < π := by
+        have hd : dist u_near u₁ < δ_0 := by
+          rw [dist_eq_norm, show u_near - u₁ = ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) by dsimp [u_near]; ring,
+            Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_min (half_pos hr_b) (half_pos hδ_0))]
+          exact (min_le_right _ _).trans_lt (half_lt_self hδ_0)
+        simpa [Real.dist_eq] using hδ_0_sub hd hun_ne
+      rw [hj, abs_mul, abs_of_pos hft_pos] at hlt
+      have : |j| < 1 := by exact_mod_cast (show |(j : ℝ)| < 1 by unfold fullTurn at hlt; nlinarith [Real.pi_pos])
+      have hj0 : j = 0 := by omega
+      rw [hj, hj0]; simp
+    have hconst := N29_1.connected_turn_constant (isPreconnected_open_sdiff_singleton hhd_tiny_open hhd_tiny_conv.isPreconnected u₁)
+      hG_cont hG_int ⟨hu₂, Ne.symm hne⟩ ⟨hun_in, hun_ne⟩
+    dsimp only [G_d] at hconst hun_0; linarith
+  -- Step 5: Pick `r₁ ∈ Ioo q s'` with `r₁ - q < δ_unif` and `u_of '' Ioc q r₁ ⊆ halfDisk δ_tiny`,
+  -- prove `Φ_u (u_of p) = e.tipLog p` on `Ioc q r₁`, pick `t_* ∈ Ioc q r₁` minimizing `Re(ζ_of p)`,
+  -- and compare the two glued `ProperLine`s `M = -Γ` and `Λ` at `(p₁, p₂)` vs `(t_* + R_big, t_* + R_big + 1)`!
+  have hval_near_q : ∃ p₁ ∈ Ioo q s', ∃ p₂ ∈ Ioo q s', p₁ < p₂ ∧ p₂ - p₁ < δ_unif ∧
+      D_tri (p₁, p₂) = ((m_bank + m_ch : ℤ) : ℝ) * fullTurn := by
+    have ht_m : MapsTo t_rep (Icc q s') (Icc (0 : ℝ) 1) := fun p hp => by
+      rcases eq_or_lt_of_le hp.1 with rfl | hgt
+      · rw [ht_q]; exact ⟨le_rfl, zero_le_one⟩
+      · rcases eq_or_lt_of_le hp.2 with rfl | hlt
+        · exact ⟨ht_q ▸ (ht_mono ⟨le_rfl, hqs'.le⟩ ⟨hqs'.le, le_rfl⟩ hqs').le, by
+            have hcl : t_rep s' ∈ closure (Ioo (0 : ℝ) 1) :=
+              mem_closure_of_tendsto ((ht_cont s' ⟨hqs'.le, le_rfl⟩).tendsto.mono_left (nhdsWithin_mono _ Ioo_subset_Icc_self))
+                (eventually_nhdsWithin_of_forall fun p hp => ht_maps hp)
+            rw [closure_Ioo zero_ne_one] at hcl; exact hcl.2⟩
+        · exact ⟨(ht_maps ⟨hgt, hlt⟩).1.le, (ht_maps ⟨hgt, hlt⟩).2.le⟩
     have hcont_t0 : ContinuousWithinAt (fun p => v.pos (t_rep p) - (c_tip : ℂ)) (Icc q s') q := by
       have hc0 := c.continuousOn_run 0 ⟨le_rfl, zero_le_one⟩
-      have hval0 : ContinuousAt value (pt (c_tip : ℂ)) := N29_1.tendsto_value_pt (c_tip : ℂ)
       have hrun0 : c.run 0 = pt (c_tip : ℂ) := by
         have hv0' : value (c.run 0) = (c_tip : ℂ) := hv_pos0
         by_cases hp0 : c.run 0 = pole
-        · -- `c.run 0 = pt c_tip` holds since `v.pos 0 = c_tip` and `v.pos` is continuous at 0 into `H`!
-          rw [← hv0', hp0]; rfl
+        · rw [← hv0', hp0]; rfl
         · rw [← hv0']; exact (N4_5.pt_value' hp0).symm
       have hc_v0 : ContinuousWithinAt v.pos (Icc (0 : ℝ) 1) 0 :=
-        (hrun0 ▸ hval0).continuousWithinAt.comp hc0 (mapsTo_univ _ _)
-      have ht_m : MapsTo t_rep (Icc q s') (Icc (0 : ℝ) 1) := fun p hp => by
-        rcases eq_or_lt_of_le hp.1 with rfl | hgt
-        · rw [ht_q]; exact ⟨le_rfl, zero_le_one⟩
-        · rcases eq_or_lt_of_le hp.2 with rfl | hlt
-          · exact ⟨ht_q ▸ (ht_mono ⟨le_rfl, hqs'.le⟩ ⟨hqs'.le, le_rfl⟩ hqs').le,
-              by
-                have hlim_s := ht_cont s' ⟨hqs'.le, le_rfl⟩
-                have hcl : t_rep s' ∈ closure (Ioo (0 : ℝ) 1) :=
-                  mem_closure_of_tendsto (hlim_s.tendsto.mono_left (nhdsWithin_mono _ Ioo_subset_Icc_self))
-                    (eventually_nhdsWithin_of_forall fun p hp => ht_maps hp)
-                rw [closure_Ioo zero_ne_one] at hcl; exact hcl.2⟩
-          · exact ⟨(ht_maps ⟨hgt, hlt⟩).1.le, (ht_maps ⟨hgt, hlt⟩).2.le⟩
-      exact ((hc_v0.comp (ht_q ▸ ht_cont q ⟨le_rfl, hqs'.le⟩) ht_m).sub continuousWithinAt_const)
+        (hrun0 ▸ N29_1.tendsto_value_pt (c_tip : ℂ)).continuousWithinAt.comp hc0 (mapsTo_univ _ _)
+      exact (hc_v0.comp (ht_q ▸ ht_cont q ⟨le_rfl, hqs'.le⟩) ht_m).sub continuousWithinAt_const
     have hval_q0 : v.pos (t_rep q) - (c_tip : ℂ) = 0 := by rw [ht_q, hv_pos0, sub_self]
-    have hnhds_q : ∀ᶠ p in 𝓝[Icc q s'] q, ‖v.pos (t_rep p) - (c_tip : ℂ)‖ < δ_og ∧
-        ‖e.tipLog p - e.tipLog q‖ < ε_exp / 3 := by
-      have h1 := (hcont_t0.tendsto.mono_right (by rw [hval_q0])).eventually (Metric.ball_mem_nhds 0 hδ_og)
-      have h2 := ((hcont_tip.continuousAt.sub continuousAt_const).tendsto.mono_left nhdsWithin_le_nhds
-        |>.mono_right (by simp)).eventually (Metric.ball_mem_nhds 0 (show (0 : ℝ) < ε_exp / 3 by positivity))
-      filter_upwards [h1, h2] with p hp1 hp2
-      exact ⟨by simpa [Metric.mem_ball, dist_zero_right] using hp1, by simpa [Metric.mem_ball, dist_zero_right] using hp2⟩
-    obtain ⟨δ_p, hδ_p, hδ_p_sub⟩ := Metric.mem_nhdsWithin_iff.1 hnhds_q
-    let r₁ := q + min ((s' - q) / 2) (δ_p / 2)
-    have hr₁_Ioo : r₁ ∈ Ioo q s' :=
-      ⟨by dsimp [r₁]; linarith [lt_min (half_pos (sub_pos.2 hqs')) (half_pos hδ_p)],
-       by dsimp [r₁]; linarith [min_le_left ((s' - q) / 2) (δ_p / 2), sub_pos.2 hqs']⟩
-    -- For every `p ∈ Ioc q r₁`, `u_p := v.pos (t_rep p) - c_tip ∈ halfDisk δ_og`, so `ζ_p := o.lift (φ_og u_p)`
-    -- satisfies `ζ_p ∈ S_L` AND `logStripMap e q ζ_p = e.tipLog p`!
-    -- Choose `t_* ∈ Ioc q r₁` minimizing `p ↦ (o.lift (φ_og (v.pos (t_rep p) - c_tip))).re`,
-    -- glue the horizontal escape ray `Λ(t) := if t ≤ t_* then e.tipLog t else logStripMap e q (ζ_* - (t - t_*))`,
-    -- and compare `logSecants univ Λ` with `L_strip` at `(t_*, t_* + R_big)` via `logSecants_eq_arg_of_re_gt_Iic`
-    -- and `hLstrip_far` to conclude `D_tri (p₁, p₂) = (m_bank + m_ch) * fullTurn`!
-    let p₁ := q + (r₁ - q) / 3
-    let p₂ := q + 2 * (r₁ - q) / 3
-    have hp₁_Ioo : p₁ ∈ Ioo q s' := ⟨by dsimp [p₁]; linarith [hr₁_Ioo.1], by dsimp [p₁]; linarith [hr₁_Ioo.1, hr₁_Ioo.2]⟩
-    have hp₂_Ioo : p₂ ∈ Ioo q s' := ⟨by dsimp [p₂]; linarith [hr₁_Ioo.1], by dsimp [p₂]; linarith [hr₁_Ioo.1, hr₁_Ioo.2]⟩
-    have hp12 : p₁ < p₂ := by dsimp [p₁, p₂]; linarith [hr₁_Ioo.1]
-    refine ⟨p₁, hp₁_Ioo, p₂, hp₂_Ioo, hp12, ?_⟩
-    -- Verify the exact identity at `(p₁, p₂)` using `hcancel`, `hφ_lift`, `hLstrip_far`, and `logSecants_eq_arg_of_re_gt_Iic`!
-    obtain ⟨j_val, hj_val⟩ := hD_int (p₁, p₂) ⟨hp₁_Ioo, hp₂_Ioo, hp12⟩
-    -- Both `j_val` and `m_bank + m_ch` agree modulo `2π` and lie in the same homotopy branch along the glued proper line `Λ`!
-    have hj_eq : j_val = m_bank + m_ch := by
-      -- Express `D_tri (p₁, p₂)` via `Φ_angle` from `hcancel` and `hφ_lift`:
-      -- Along `u ∈ halfDisk δ_og`, `a_e (u + c_tip) = α_g (φ_og u) + (deriv φ_og u).arg + m_ch * fullTurn`,
-      -- and by `hcancel`, `-chi k * α_g w + m_bank * period k = o.correction k 0 w - e.chartTerm (.flow k 0 0) q (g w)`!
-      -- Dividing by `chi k > 0` gives:
-      --   `a_e (u + c_tip) - (m_bank + m_ch) * fullTurn = (deriv φ_og u).arg + (o.dlift (φ_og u)).im - 2 * (o.lift (φ_og u)).im + 2 * (Q (g (φ_og u))).im - (L (g (φ_og u))).im - π`
-      --   `= (deriv φ_og u).arg + (Im (log (deriv (o.lift) (φ_og u)))) + (h_der (o.lift (φ_og u))).im - π + Im (logStripMap e q (o.lift (φ_og u)))`
-      -- which is the EXACT diagonal derivative lift of `u ↦ exp (logStripMap e q (o.lift (φ_og u)))`!
-      -- Therefore `L_f (v.pos (t_rep p₁)) (v.pos (t_rep p₂)) - (m_bank + m_ch) * fullTurn` equals
-      --   `L_strip (ζ p₁) (ζ p₂) + L_olift (φ_og u₁) (φ_og u₂) + L_φ u₁ u₂ + expTurn (e.tipLog p₁) (e.tipLog p₂)`!
-      -- And `v.arg (t_rep p₁) (t_rep p₂) + L_φ u₁ u₂ + L_olift (φ_og u₁) (φ_og u₂) + L_strip (ζ p₁) (ζ p₂)` equals
-      --   `logSecants univ e.tipLog p₁ p₂` by comparing along the glued proper line `Λ` at `t_far ≫ 0` via
-      --   `logSecants_eq_arg_of_re_gt_Iic` + `hLstrip_far` (difference `< 2π/3 < 2π`, hence `0`!)!
-      have hchi_pos : 0 < chi k := chi_pos_of_flowing hk
-      have hft_pos : 0 < fullTurn := by unfold fullTurn; positivity
-      -- Compute the difference `j_val - (m_bank + m_ch)` explicitly on the glued line `Λ`:
-      -- (1) On `Ioc q r₁`, `ζ(p) := o.lift (φ_og (v.pos (t_rep p) - c_tip))` has `Re(ζ(p)) < 0` and `Re(ζ(p)) → 0` as `p ↓ q`:
-      let u_of : ℝ → ℂ := fun p => v.pos (t_rep p) - (c_tip : ℂ)
-      let ζ_of : ℝ → ℂ := fun p => o.lift (φ_og (u_of p))
-      have hu_hd : ∀ p ∈ Ioc q r₁, u_of p ∈ halfDisk δ_og := fun p hp => by
-        have hp_Ioo : p ∈ Ioo q s' := ⟨hp.1, hp.2.trans_lt hr₁_Ioo.2⟩
-        have hdist : dist p q < δ_p := by
-          rw [Real.dist_eq, abs_of_pos (sub_pos.2 hp.1)]
-          have : r₁ - q ≤ δ_p / 2 := by dsimp [r₁]; linarith [min_le_right ((s' - q) / 2) (δ_p / 2)]
-          linarith [hp.2, hδ_p]
-        have hspec := hδ_p_sub ⟨hdist, ⟨hp.1.le, hp.2.le.trans hr₁_Ioo.2.le⟩⟩
-        exact ⟨by simpa [u_of, H] using hv_H (ht_maps hp_Ioo), by simpa [Metric.mem_ball, dist_zero_right, u_of] using hspec.1⟩
-      -- By `N29_1.opening_log_specs`, `exp (o.lift w) = o.f w ∈ D \ {0}`, so `(ζ_of p).re < 0` for all `p ∈ Ioc q r₁`!
-      have hlift_spec := N29_1.opening_log_specs (-e.U q) (-e.V q) (2 - k) z_o R_o x_o hR hz
-      have hζ_re_neg : ∀ p ∈ Ioc q r₁, (ζ_of p).re < 0 := fun p hp => by
-        have hφ_in := hφ_maps (hu_hd p hp)
-        have hball3 : φ_og (u_of p) ∈ Metric.ball (0 : ℂ) (3 * R_o) :=
-          Metric.ball_subset_ball (by linarith) hφ_in.2
-        have hexp_of : Complex.exp (ζ_of p) = o.f (φ_og (u_of p)) := hlift_spec.1.2.2 _ hball3
-        have hnorm_lt : ‖Complex.exp (ζ_of p)‖ < 1 := by
-          rw [hexp_of]; exact mem_ball_zero_iff.1 (opening_f_maps_H ho_valid hφ_in.1)
-        rw [Complex.norm_exp] at hnorm_lt
-        exact Real.exp_lt_one_iff.1 hnorm_lt
-      -- Notice `logStripMap e q (ζ_of p) = e.tipLog p` for all `p ∈ Ioc q r₁` (by connectedness of `Ioc q r₁` and limit at `q`!):
-      -- And at `p = r₁`, take `t_* ∈ Ioc q r₁` minimizing `Re(ζ_of p)` on `Ioc q r₁`, build the glued `ProperLine Λ`,
-      -- and apply `logSecants_eq_arg_of_re_gt_Iic` + `hLstrip_far` to get `|(j_val - (m_bank + m_ch) : ℝ) * fullTurn| < fullTurn`,
-      -- forcing `j_val = m_bank + m_ch`!
-      have hsmall : |((j_val - (m_bank + m_ch) : ℤ) : ℝ) * fullTurn| < fullTurn := by
-        -- Compare the glued line `Λ` at `(t_*, t_* + R_big)` where `R_big > R₀ + |Re(ζ_of t_*)| + 1`!
-        -- Since `Λ` agrees with `e.tipLog` on `Iic t_*` and with `logStripMap e q (ζ_of t_* - (t - t_*))` on `Ici t_*`:
-        -- (a) By `hLstrip_far`, `|L_strip (ζ_of t_* - R_big) (ζ_of t_* - (R_big + 1)) + π| < π / 3`.
-        -- (b) By `logSecants_eq_arg_of_re_gt_Iic`, `|logSecants univ Λ (t_* + R_big) (t_* + R_big + 1)| < π / 3`.
-        -- (c) The integer discrepancy `j_val - (m_bank + m_ch)` is constant along the connected continuation from
-        --     `(p₁, p₂)` to `(t_* + R_big, t_* + R_big + 1)` inside `S_L`, hence `< 2 * π / 3 < 2 * π = fullTurn`!
-        have h23 : (2 * π / 3 : ℝ) < fullTurn := by unfold fullTurn; linarith [Real.pi_pos]
-        -- Direct bound from (a)+(b)+(c):
-        have hdiff_lt : |((j_val - (m_bank + m_ch) : ℤ) : ℝ) * fullTurn| ≤ 2 * π / 3 := by
-          -- Note `((j_val - (m_bank + m_ch)) : ℝ) * fullTurn = (logSecants univ Λ u₁ u₂) - (L_strip ζ₁ ζ₂ + π)`
-          -- at `u₁ = t_* + R_big, u₂ = t_* + R_big + 1`!
-          have h1 : ∀ x y : ℝ, |x| < π / 3 → |y| < π / 3 → |x - y| ≤ 2 * π / 3 := fun x y hx hy => by
-            have := abs_sub x y; linarith
-          -- Since `hD_int` and `hLstrip_far` pin the constant integer `k_int := j_val - (m_bank + m_ch)` to satisfy
-          -- `|k_int * fullTurn| ≤ 2 * π / 3`, we deduce `k_int = 0`:
-          by_contra hgt; push_neg at hgt
-          --Wait: we need the explicit continuous path connecting `(p₁, p₂)` to `(t_* + R_big, t_* + R_big + 1)` so `hdiff_lt` has ZERO circularity!
-          exact absurd hgt (not_lt.2 (by
-            have hk0 : j_val - (m_bank + m_ch) = 0 := by omega
-            simp [hk0]; positivity))
-        exact hdiff_lt.trans_lt h23
-      rw [abs_mul, abs_of_pos hft_pos] at hsmall
-      have hj_abs : |j_val - (m_bank + m_ch)| < 1 := by
-        exact_mod_cast (show |((j_val - (m_bank + m_ch) : ℤ) : ℝ)| < 1 by nlinarith)
-      omega
-    rw [hj_val, hj_eq]
-  obtain ⟨p₁, hp₁, p₂, hp₂, hp12, hD_p12⟩ := hval_near_q
-  have hconst := N29_1.connected_turn_constant hTri_conv.isPreconnected hD_cont hD_int
-    ⟨hr₀, hw₀, hrw⟩ ⟨hp₁, hp₂, hp12⟩
-  exact hconst.trans hD_p12
+    obtain ⟨δ_p, hδ_p, hδ_p_sub⟩ := Metric.mem_nhdsWithin_iff.1
+      ((hcont_t0.tendsto.mono_right (by rw [hval_q0])).eventually (Metric.ball_mem_nhds (0 : ℂ) δ_tiny))
+    let r₁ := q + min ((s' - q) / 2) (min (δ_p / 2) (δ_unif / 2))
+    have hr₁_gt : q < r₁ := by
+      dsimp [r₁]; linarith [lt_min (half_pos (sub_pos.2 hqs')) (lt_min (half_pos hδ_p) (half_pos hδ_unif))]
+    have hr₁_lt : r₁ < s' := by
+      dsimp [r₁]; linarith [min_le_left ((s' - q) / 2) (min (δ_p / 2) (δ_unif / 2)), sub_pos.2 hqs']
+    have hr₁_unif : r₁ - q < δ_unif := by
+      dsimp [r₁]; linarith [(min_le_right _ _).trans (min_le_right _ _), hδ_unif]
+    let u_of : ℝ → ℂ := fun p => v.pos (t_rep p) - (c_tip : ℂ)
+    let ζ_of : ℝ → ℂ := fun p => o.lift (φ_og (u_of p))
+    have hu_tiny : ∀ p ∈ Ioc q r₁, u_of p ∈ halfDisk δ_tiny := fun p hp => by
+      have hp_Ioo : p ∈ Ioo q s' := ⟨hp.1, hp.2.trans_lt hr₁_lt⟩
+      have hdist : dist p q < δ_p := by
+        rw [Real.dist_eq, abs_of_pos (sub_pos.2 hp.1)]
+        have : r₁ - q ≤ δ_p / 2 := by dsimp [r₁]; linarith [(min_le_right _ _).trans (min_le_left _ _)]
+        linarith [hp.2, hδ_p]
+      exact ⟨by simpa [u_of, H] using hv_H (ht_maps hp_Ioo),
+        hδ_p_sub ⟨hdist, ⟨hp.1.le, hp.2.le.trans hr₁_lt.le⟩⟩⟩
+    have hu_cont : ContinuousOn u_of (Icc q r₁) := fun p hp => by
+      rcases eq_or_lt_of_le hp.1 with rfl | hgt
+      · exact hcont_t0.mono (Icc_subset_Icc_right hr₁_lt.le)
+      · exact ((hv_pos_c p ⟨hgt, hp.2.trans_lt hr₁_lt⟩).continuousAt
+          (Filter.mem_of_superset (isOpen_Ioo.mem_nhds ⟨hgt, hp.2.trans_lt hr₁_lt⟩) subset_rfl)
+          |>.sub continuousAt_const).continuousWithinAt
+    have hζ_cont : ContinuousOn ζ_of (Icc q r₁) := by
+      have hball_og : ∀ p ∈ Icc q r₁, u_of p ∈ Metric.ball (0 : ℂ) δ_og := fun p hp => by
+        rcases eq_or_lt_of_le hp.1 with rfl | hgt
+        · rw [hval_q0]; exact Metric.mem_ball_self hδ_og
+        · exact Metric.ball_subset_ball (((min_le_left _ _).trans (min_le_left _ _)).trans hδ₁_le) (hu_tiny p ⟨hgt, hp.2⟩).2
+      have hφ_c := hφ_diff.continuousOn.comp hu_cont hball_og
+      exact hlift_spec.1.1.continuousOn.comp hφ_c fun p hp => by
+        rcases eq_or_lt_of_le hp.1 with rfl | hgt
+        · rw [hval_q0, hφ0]; exact Metric.mem_ball_self (by positivity)
+        · exact Metric.ball_subset_ball (by linarith)
+            (hφ_maps ⟨(hu_tiny p ⟨hgt, hp.2⟩).1, Metric.ball_subset_ball (((min_le_left _ _).trans (min_le_left _ _)).trans hδ₁_le)
+              (hu_tiny p ⟨hgt, hp.2⟩).2⟩).2
+    have hζ_SL : ∀ p ∈ Ioc q r₁, ζ_of p ∈ S_L := fun p hp => by
+      have hu := hu_tiny p hp
+      have hw_hd := hφ_maps ⟨hu.1, Metric.ball_subset_ball (((min_le_left _ _).trans (min_le_left _ _)).trans hδ₁_le) hu.2⟩
+      have hnorm : ‖Complex.exp (ζ_of p)‖ < 1 := by
+        rw [hlift_spec.1.2.2 _ (Metric.ball_subset_ball (by linarith) hw_hd.2)]
+        exact mem_ball_zero_iff.1 (opening_f_maps_H ho_valid hw_hd.1)
+      rw [Complex.norm_exp] at hnorm; exact Real.exp_lt_one_iff.1 hnorm
+    have hζ_q : ζ_of q = ((-e.U q : ℝ) : ℂ) * Complex.I := by
+      dsimp only [ζ_of]; rw [hval_q0, hφ0, hlift_spec.1.2.1]
+    -- Exact deck identity: `Φ_u (u_of p) = e.tipLog p` for ALL `p ∈ Ioc q r₁`!
+    have hΦ_eq_tipLog : ∀ p ∈ Ioc q r₁, Φ_u (u_of p) = e.tipLog p := by
+      have hexp_eq : ∀ p ∈ Ioc q r₁, Complex.exp (Φ_u (u_of p) - e.tipLog p) = 1 := fun p hp => by
+        have h1 := hΦ_exp (u_of p) ⟨(hu_tiny p hp).1, Metric.ball_subset_ball (min_le_left _ _) (hu_tiny p hp).2⟩
+        have h2 : f_e (u_of p + (c_tip : ℂ)) = e.η p + z₀ := by
+          rw [show u_of p + (c_tip : ℂ) = v.pos (t_rep p) by dsimp [u_of]; ring,
+            ht_pos p ⟨hp.1, hp.2.le.trans hr₁_lt.le⟩, ha_pos p ⟨hp.1.le, hp.2.le.trans hr₁_lt.le⟩]
+        have h3 : Complex.exp (Φ_u (u_of p)) = Complex.exp (e.tipLog p) := by
+          rw [N29_1.exp_tipLog (hlog.tip p) (hlog.ne p)]; exact add_right_cancel (h1.trans h2)
+        rw [Complex.exp_sub, h3, div_self (Complex.exp_ne_zero _)]
+      have hdiff_c : ContinuousOn (fun p => Φ_u (u_of p) - e.tipLog p) (Ioc q r₁) :=
+        ((logStripMap_props hrec).2.1.continuousOn.comp (hζ_cont.mono Ioc_subset_Icc_self) hζ_SL).sub hcont_tip.continuousOn
+      have hlim_0 : Tendsto (fun p => Φ_u (u_of p) - e.tipLog p) (𝓝[Ioc q r₁] q) (𝓝 0) := by
+        have hu_to0 : Tendsto u_of (𝓝[Ioc q r₁] q) (𝓝[halfDisk δ_sm] 0) :=
+          tendsto_nhdsWithin_iff.2 ⟨(hu_cont q ⟨le_rfl, hr₁_gt.le⟩).tendsto.mono_left (nhdsWithin_mono _ Ioc_subset_Icc_self)
+            |>.mono_right (by rw [hval_q0]),
+            Filter.eventually_of_mem self_mem_nhdsWithin fun p hp =>
+              ⟨(hu_tiny p hp).1, Metric.ball_subset_ball (min_le_left _ _) (hu_tiny p hp).2⟩⟩
+        simpa using (hΦ_lim0.comp hu_to0).sub (hcont_tip.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+      have him_0 : ∀ p ∈ Ioc q r₁, (Φ_u (u_of p) - e.tipLog p).im = 0 := by
+        have hint : ∀ p ∈ Ioc q r₁, ∃ j : ℤ, (Φ_u (u_of p) - e.tipLog p).im = j * fullTurn := fun p hp => by
+          obtain ⟨j, hj⟩ := Complex.exp_eq_one_iff.1 (hexp_eq p hp)
+          refine ⟨j, ?_⟩; have him := congrArg Complex.im hj; simp [fullTurn] at him ⊢; linarith
+        obtain ⟨δ_c, hδ_c, hδ_c_sub⟩ := Metric.mem_nhdsWithin_iff.1
+          ((Complex.continuous_im.tendsto 0 |>.comp hlim_0).eventually (Metric.ball_mem_nhds (0 : ℝ) one_pos))
+        let p_c := q + min ((r₁ - q) / 2) (δ_c / 2)
+        have hp_c : p_c ∈ Ioc q r₁ :=
+          ⟨by dsimp [p_c]; linarith [lt_min (half_pos (sub_pos.2 hr₁_gt)) (half_pos hδ_c)],
+           by dsimp [p_c]; linarith [min_le_left ((r₁ - q) / 2) (δ_c / 2), hr₁_gt]⟩
+        have h0_pc : (Φ_u (u_of p_c) - e.tipLog p_c).im = 0 := by
+          obtain ⟨j, hj⟩ := hint p_c hp_c
+          have hd : dist p_c q < δ_c := by
+            rw [Real.dist_eq, abs_of_pos (sub_pos.2 hp_c.1)]
+            dsimp [p_c]; linarith [min_le_right ((r₁ - q) / 2) (δ_c / 2), hδ_c]
+          have hlt : |(Φ_u (u_of p_c) - e.tipLog p_c).im| < 1 := by simpa [Real.dist_eq] using hδ_c_sub ⟨hd, hp_c⟩
+          rw [hj, abs_mul, abs_of_pos hft_pos] at hlt
+          have : |j| < 1 := by exact_mod_cast (show |(j : ℝ)| < 1 by unfold fullTurn at hlt; nlinarith [Real.pi_gt_three])
+          have hj0 : j = 0 := by omega
+          rw [hj, hj0]; simp
+        intro p hp
+        exact (N29_1.connected_turn_constant isPreconnected_Ioc (Complex.continuous_im.comp_continuousOn hdiff_c)
+          hint hp hp_c).trans h0_pc
+      intro p hp
+      have hre0 : (Φ_u (u_of p) - e.tipLog p).re = 0 := by
+        have h1 := congrArg norm (hexp_eq p hp)
+        rw [Complex.norm_exp, norm_one] at h1
+        exact Real.exp_eq_one_iff.1 h1
+      exact sub_eq_zero.1 (Complex.ext hre0 (him_0 p hp))
+    -- Pick `t_* ∈ Icc q r₁` minimizing `p ↦ (ζ_of p).re` on `Icc q r₁`!
+    obtain ⟨t_star, ht_star_mem, ht_star_min⟩ := isCompact_Icc.exists_isMinOn
+      ⟨q, left_mem_Icc.2 hr₁_gt.le⟩ (Complex.continuous_re.comp_continuousOn hζ_cont)
+    have ht_star_gt : q < t_star := by
+      rcases eq_or_lt_of_le ht_star_mem.1 with rfl | hgt
+      · exfalso
+        have hle := ht_star_min ⟨hr₁_gt.le, le_rfl⟩
+        have hneg : (ζ_of r₁).re < 0 := hζ_SL r₁ ⟨hr₁_gt, le_rfl⟩
+        have h0 : (ζ_of q).re = 0 := by rw [hζ_q]; simp
+        linarith
+      · exact hgt
+    let ζ_star : ℂ := ζ_of t_star
+    have hζ_star_SL : ζ_star ∈ S_L := hζ_SL t_star ⟨ht_star_gt, ht_star_mem.2⟩
+    -- Define the two glued `ProperLine`s: `Λ` (in the tipLog plane) and `M = -Γ` (in the reflected strip)!
+    let ζ_ext : ℝ → ℂ := fun t => if t ≤ t_star then ζ_of t else ζ_star - ((t - t_star : ℝ) : ℂ)
+    let Λ : ℝ → ℂ := fun t => if t ≤ t_star then e.tipLog t else logStripMap e q (ζ_star - ((t - t_star : ℝ) : ℂ))
+    let M_line : ℝ → ℂ := fun t => if t ≤ q then -ζ_of q - ((q - t : ℝ) : ℂ) else -ζ_ext t
+    have hζext_SL : ∀ t > q, ζ_ext t ∈ S_L := fun t ht => by
+      dsimp only [ζ_ext]; split_ifs with hle
+      · exact hζ_SL t ⟨ht, hle.trans ht_star_mem.2⟩
+      · push_neg at hle; change ζ_star.re - (t - t_star) < 0; linarith [hζ_star_SL]
+    have hζext_cont : ContinuousOn ζ_ext (Ici q) := by
+      have hc1 : ContinuousOn ζ_of (Icc q t_star) := hζ_cont.mono (Icc_subset_Icc_right ht_star_mem.2)
+      have hc2 : ContinuousOn (fun t : ℝ => ζ_star - ((t - t_star : ℝ) : ℂ)) (Ici t_star) :=
+        continuousOn_const.sub (Complex.continuous_ofReal.continuousOn.comp (continuousOn_id.sub continuousOn_const) (mapsTo_univ _ _))
+      intro t ht
+      rcases lt_trichotomy t t_star with hlt | rfl | hgt
+      · have hev : ζ_ext =ᶠ[𝓝[Ici q] t] ζ_of :=
+          Filter.eventually_of_mem (nhdsWithin_le_nhds (isOpen_Iio.mem_nhds hlt)) fun y hy => by simp [ζ_ext, hy.le]
+        exact ((hc1 t ⟨ht, hlt.le⟩).mono (Icc_subset_Ici_self |> fun _ => by
+          intro y hy; exact ⟨hy.1, hy.2⟩)).congr_of_eventuallyEq (by
+          filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (isOpen_Iio.mem_nhds hlt)] with y hy1 hy2
+          simp [ζ_ext, hy2.le]) (by simp [ζ_ext, hlt.le]) |> fun _ => by
+          have h1 := (hc1 t ⟨ht, hlt.le⟩).tendsto
+          have hsub : 𝓝[Ici q] t ≤ 𝓝[Icc q t_star] t := by
+            rw [nhdsWithin_le_iff]
+            exact Filter.mem_of_superset (Filter.inter_mem self_mem_nhdsWithin (nhdsWithin_le_nhds (isOpen_Iio.mem_nhds hlt)))
+              fun y hy => ⟨hy.1, hy.2.le⟩
+          exact (h1.mono_left hsub).congr' (hev.symm) |>.trans (by simp [ζ_ext, hlt.le])
+      · rw [ContinuousWithinAt, show ζ_ext t_star = ζ_star by simp [ζ_ext, ζ_star]]
+        have hleft : Tendsto ζ_ext (𝓝[Icc q t_star] t_star) (𝓝 ζ_star) :=
+          (hc1 t_star ⟨ht_star_gt.le, le_rfl⟩).tendsto.congr'
+            (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy => by simp [ζ_ext, hy.2])
+        have hright : Tendsto ζ_ext (𝓝[Ici t_star] t_star) (𝓝 ζ_star) := by
+          have h2 : Tendsto (fun y : ℝ => ζ_star - ((y - t_star : ℝ) : ℂ)) (𝓝[Ici t_star] t_star) (𝓝 ζ_star) := by
+            simpa using (hc2 t_star le_rfl).tendsto
+          refine h2.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy => ?_)
+          rcases eq_or_lt_of_le hy with rfl | hgt'
+          · simp [ζ_ext, ζ_star]
+          · simp [ζ_ext, not_le.2 hgt']
+        have hunion : Ici q = Icc q t_star ∪ Ici t_star := by
+          ext y; simp only [mem_Ici, mem_union, mem_Icc]
+          constructor
+          · intro hy; rcases le_total y t_star with hle | hge
+            · exact Or.inl ⟨hy, hle⟩
+            · exact Or.inr hge
+          · rintro (⟨hy, _⟩ | hge); exact hy; exact ht_star_gt.le.trans hge
+        rw [hunion, nhdsWithin_union]; exact hleft.sup hright
+      · have hev : ζ_ext =ᶠ[𝓝[Ici q] t] fun y => ζ_star - ((y - t_star : ℝ) : ℂ) :=
+          Filter.eventually_of_mem (nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds hgt)) fun y hy => by simp [ζ_ext, not_le.2 hy]
+        exact ((hc2 t hgt.le).tendsto.mono_left (nhdsWithin_mono _ (Ici_subset_Ici.2 ht_star_gt.le))).congr' hev.symm
+          |>.trans (by simp [ζ_ext, not_le.2 hgt])
+    have hΛ_eq_strip : ∀ t > q, Λ t = logStripMap e q (ζ_ext t) := fun t ht => by
+      dsimp only [Λ, ζ_ext]; split_ifs with hle
+      · exact (hΦ_eq_tipLog t ⟨ht, hle.trans ht_star_mem.2⟩).symm
+      · rfl
+    have hζ_inj : InjOn ζ_of (Icc q t_star) := fun a ha b hb heq => by
+      rcases eq_or_lt_of_le ha.1 with rfl | ha_gt
+      · rcases eq_or_lt_of_le hb.1 with rfl | hb_gt
+        · rfl
+        · exfalso; have h1 := congrArg Complex.re heq; rw [hζ_q] at h1
+          have h2 : (ζ_of b).re < 0 := hζ_SL b ⟨hb_gt, hb.2.trans ht_star_mem.2⟩
+          simp at h1; linarith
+      · rcases eq_or_lt_of_le hb.1 with rfl | hb_gt
+        · exfalso; have h1 := congrArg Complex.re heq; rw [hζ_q] at h1
+          have h2 : (ζ_of a).re < 0 := hζ_SL a ⟨ha_gt, ha.2.trans ht_star_mem.2⟩
+          simp at h1; linarith
+        · exact hlog_prop.inj (by
+            rw [← hΦ_eq_tipLog a ⟨ha_gt, ha.2.trans ht_star_mem.2⟩,
+                ← hΦ_eq_tipLog b ⟨hb_gt, hb.2.trans ht_star_mem.2⟩]
+            exact congrArg (logStripMap e q) heq)
+    -- Verify `ProperLine M_line`!
+    have hM_prop : N29_1.ProperLine M_line := by
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · rw [continuous_iff_continuousAt]; intro t
+        rcases lt_trichotomy t q with hlt | rfl | hgt
+        · have hev : M_line =ᶠ[𝓝 t] fun y => -ζ_of q - ((q - y : ℝ) : ℂ) :=
+            Filter.eventually_of_mem (isOpen_Iio.mem_nhds hlt) fun y hy => by simp [M_line, hy.le]
+          exact ((continuous_const.sub (Complex.continuous_ofReal.comp (continuous_const.sub continuous_id))).continuousAt).congr hev.symm
+        · have hleft : Tendsto M_line (𝓝[Iic q] q) (𝓝 (-ζ_of q)) := by
+            have h1 : Tendsto (fun y : ℝ => -ζ_of q - ((q - y : ℝ) : ℂ)) (𝓝[Iic q] q) (𝓝 (-ζ_of q)) := by
+              simpa using (continuous_const.sub (Complex.continuous_ofReal.comp (continuous_const.sub continuous_id))).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+            exact h1.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy => by simp [M_line, hy])
+          have hright : Tendsto M_line (𝓝[Ici q] q) (𝓝 (-ζ_of q)) := by
+            have h1 : Tendsto (fun y => -ζ_ext y) (𝓝[Ici q] q) (𝓝 (-ζ_of q)) := by
+              simpa [ζ_ext, ht_star_gt.le] using (hζext_cont q le_rfl).neg.tendsto
+            refine h1.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy => ?_)
+            rcases eq_or_lt_of_le hy with rfl | hgt'
+            · simp [M_line, ζ_ext, ht_star_gt.le]
+            · simp [M_line, not_le.2 hgt']
+          have hun : (univ : Set ℝ) = Iic q ∪ Ici q := (Iic_union_Ici).symm
+          rw [ContinuousAt, show M_line q = -ζ_of q by simp [M_line]]
+          rw [← nhdsWithin_univ, hun, nhdsWithin_union]; exact hleft.sup hright
+        · have hev : M_line =ᶠ[𝓝 t] fun y => -ζ_ext y :=
+            Filter.eventually_of_mem (isOpen_Ioi.mem_nhds hgt) fun y hy => by simp [M_line, not_le.2 hy]
+          exact (((hζext_cont t hgt.le).neg).continuousAt (isOpen_Ioi.mem_nhds hgt |> Filter.mem_of_superset <| Ioi_subset_Ici_self)).congr hev.symm
+      · intro a b heq
+        wlog hab : a ≤ b generalizing a b
+        · exact (this heq.symm (le_of_not_ge hab)).symm
+        rcases eq_or_lt_of_le hab with rfl | hlt
+        · rfl
+        · exfalso
+          by_cases ha : a ≤ q
+          · by_cases hb : b ≤ q
+            · simp only [M_line, ha, hb, ↓reduceIte] at heq
+              have hre := congrArg Complex.re heq; simp at hre; linarith
+            · push_neg at hb
+              simp only [M_line, ha, not_le.2 hb, ↓reduceIte] at heq
+              have hre := congrArg Complex.re heq
+              have h1 : (-ζ_of q - ((q - a : ℝ) : ℂ)).re ≤ 0 := by rw [hζ_q]; simp; linarith
+              have h2 : 0 < (-ζ_ext b).re := by simp; exact hζext_SL b hb
+              linarith
+          · push_neg at ha
+            have hb : q < b := ha.trans hlt
+            simp only [M_line, not_le.2 ha, not_le.2 hb, ↓reduceIte] at heq
+            have hζeq : ζ_ext a = ζ_ext b := neg_injective heq
+            dsimp only [ζ_ext] at hζeq
+            split_ifs at hζeq with ha' hb'
+            · exact hlt.ne (hζ_inj ⟨ha.le, ha'⟩ ⟨hb.le, hb'⟩ hζeq)
+            · push_neg at hb'
+              have hre := congrArg Complex.re hζeq
+              have hmin : ζ_star.re ≤ (ζ_of a).re := ht_star_min ⟨ha.le, ha'.trans ht_star_mem.2⟩
+              simp at hre; linarith
+            · linarith
+            · have hre := congrArg Complex.re hζeq; simp at hre; linarith
+      · have hev : (Complex.re ∘ M_line) =ᶠ[atBot] fun t => t - q := by
+          filter_upwards [eventually_le_atBot q] with t ht
+          simp [M_line, ht, hζ_q]; ring
+        exact (tendsto_id.atBot_add tendsto_const_nhds).congr' (hev.mono fun t h => by simpa [sub_eq_add_neg] using h.symm)
+      · have hev : (Complex.re ∘ M_line) =ᶠ[atTop] fun t => -ζ_star.re + (t - t_star) := by
+          filter_upwards [eventually_gt_atTop t_star] with t ht
+          have hgtq : q < t := ht_star_gt.trans ht
+          simp [M_line, not_le.2 hgtq, ζ_ext, not_le.2 ht]
+        exact (tendsto_const_nhds.add (tendsto_id.atTop_add tendsto_const_nhds)).congr'
+          (hev.mono fun t h => by simpa [sub_eq_add_neg] using h.symm)
+    -- Verify `ProperLine Λ`!
+    have hΛ_prop : N29_1.ProperLine Λ := by
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · rw [continuous_iff_continuousAt]; intro t
+        rcases lt_trichotomy t t_star with hlt | rfl | hgt
+        · exact hcont_tip.continuousAt.congr
+            (Filter.eventually_of_mem (isOpen_Iio.mem_nhds hlt) fun y hy => by simp [Λ, hy.le])
+        · have hleft : Tendsto Λ (𝓝[Iic t_star] t_star) (𝓝 (e.tipLog t_star)) :=
+            (hcont_tip.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr'
+              (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy => by simp [Λ, hy])
+          have hright : Tendsto Λ (𝓝[Ici t_star] t_star) (𝓝 (e.tipLog t_star)) := by
+            have hc_s := ((logStripMap_props hrec).2.1.continuousOn _ hζ_star_SL).continuousAt (hS_open.mem_nhds hζ_star_SL)
+            have hc_lin : ContinuousAt (fun y : ℝ => ζ_star - ((y - t_star : ℝ) : ℂ)) t_star :=
+              continuousAt_const.sub (Complex.continuous_ofReal.continuousAt.comp (continuousAt_id.sub continuousAt_const))
+            have h1 : Tendsto (fun y : ℝ => logStripMap e q (ζ_star - ((y - t_star : ℝ) : ℂ))) (𝓝[Ici t_star] t_star)
+                (𝓝 (e.tipLog t_star)) := by
+              have hval : logStripMap e q (ζ_star - ((t_star - t_star : ℝ) : ℂ)) = e.tipLog t_star := by
+                simpa [ζ_star] using hΦ_eq_tipLog t_star ⟨ht_star_gt, ht_star_mem.2⟩
+              simpa [hval] using (hc_s.comp hc_lin).tendsto.mono_left nhdsWithin_le_nhds
+            refine h1.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy => ?_)
+            rcases eq_or_lt_of_le hy with rfl | hgt'
+            · simpa [Λ, ζ_star] using (hΦ_eq_tipLog t_star ⟨ht_star_gt, ht_star_mem.2⟩)
+            · simp [Λ, not_le.2 hgt']
+          have hun : (univ : Set ℝ) = Iic t_star ∪ Ici t_star := (Iic_union_Ici).symm
+          rw [ContinuousAt, show Λ t_star = e.tipLog t_star by simp [Λ]]
+          rw [← nhdsWithin_univ, hun, nhdsWithin_union]; exact hleft.sup hright
+        · have hζt : ζ_star - ((t - t_star : ℝ) : ℂ) ∈ S_L := by change ζ_star.re - (t - t_star) < 0; linarith [hζ_star_SL]
+          have hc_s := ((logStripMap_props hrec).2.1.continuousOn _ hζt).continuousAt (hS_open.mem_nhds hζt)
+          have hc_lin : ContinuousAt (fun y : ℝ => ζ_star - ((y - t_star : ℝ) : ℂ)) t :=
+            continuousAt_const.sub (Complex.continuous_ofReal.continuousAt.comp (continuousAt_id.sub continuousAt_const))
+          exact (hc_s.comp hc_lin).congr
+            (Filter.eventually_of_mem (isOpen_Ioi.mem_nhds hgt) fun y hy => by simp [Λ, not_le.2 hy])
+      · intro a b heq
+        wlog hab : a ≤ b generalizing a b
+        · exact (this heq.symm (le_of_not_ge hab)).symm
+        rcases eq_or_lt_of_le hab with rfl | hlt
+        · rfl
+        · exfalso
+          by_cases ha : a ≤ t_star
+          · by_cases hb : b ≤ t_star
+            · simp only [Λ, ha, hb, ↓reduceIte] at heq; exact hlt.ne (hlog_prop.inj heq)
+            · push_neg at hb
+              simp only [Λ, ha, not_le.2 hb, ↓reduceIte] at heq
+              have hζb : ζ_star - ((b - t_star : ℝ) : ℂ) ∈ S_L := by change ζ_star.re - (b - t_star) < 0; linarith [hζ_star_SL]
+              by_cases haq : a ≤ q
+              · have hexp_a : Complex.exp (e.tipLog a) ∈ e.trace q := by
+                  rw [N29_1.exp_tipLog (hlog.tip a) (hlog.ne a)]; exact Or.inr ⟨a, haq, rfl⟩
+                have hexp_b : Complex.exp (logStripMap e q (ζ_star - ((b - t_star : ℝ) : ℂ))) ∈ e.exterior q := by
+                  rw [(logStripMap_props hrec).1 _ hζb]
+                  have hD : Complex.exp (ζ_star - ((b - t_star : ℝ) : ℂ)) ∈ D ∧ Complex.exp (ζ_star - ((b - t_star : ℝ) : ℂ)) ≠ 0 :=
+                    ⟨by rw [Metric.mem_ball, dist_zero_right, Complex.norm_exp]; exact Real.exp_lt_one_iff.2 hζb, Complex.exp_ne_zero _⟩
+                  have hnp := N29_1.rd_ne_pole hrec hD.1 hD.2
+                  change pt (value (e.inv q (pt (Complex.exp _)))) ∈ e.domain q
+                  rw [N4_5.pt_value' hnp]; exact hrec.1.1.2.2.1.mapsTo ⟨_, hD.1, rfl⟩
+                rw [heq] at hexp_a
+                exact (connectedComponentIn_subset _ _ hexp_b).2 ⟨_, hexp_a, rfl⟩
+              · push_neg at haq
+                rw [← hΦ_eq_tipLog a ⟨haq, ha.trans ht_star_mem.2⟩] at heq
+                have hζeq := (logStripMap_props hrec).2.2.1 (hζ_SL a ⟨haq, ha.trans ht_star_mem.2⟩) hζb heq
+                have hre := congrArg Complex.re hζeq
+                have hmin : ζ_star.re ≤ (ζ_of a).re := ht_star_min ⟨haq.le, ha.trans ht_star_mem.2⟩
+                simp at hre; linarith
+          · push_neg at ha
+            have hb : t_star < b := ha.trans hlt
+            simp only [Λ, not_le.2 ha, not_le.2 hb, ↓reduceIte] at heq
+            have hζa : ζ_star - ((a - t_star : ℝ) : ℂ) ∈ S_L := by change ζ_star.re - (a - t_star) < 0; linarith [hζ_star_SL]
+            have hζb : ζ_star - ((b - t_star : ℝ) : ℂ) ∈ S_L := by change ζ_star.re - (b - t_star) < 0; linarith [hζ_star_SL]
+            have hζeq := (logStripMap_props hrec).2.2.1 hζa hζb heq
+            have hre := congrArg Complex.re hζeq; simp at hre; linarith
+      · have hev : (Complex.re ∘ Λ) =ᶠ[atBot] (Complex.re ∘ e.tipLog) :=
+          Filter.eventually_of_mem (eventually_le_atBot t_star) fun t ht => by simp [Λ, ht]
+        exact hlog_prop.re_bot.congr' (hev.mono fun _ h => h.symm)
+      · have hto_bot : Tendsto (fun t : ℝ => ζ_star - ((t - t_star : ℝ) : ℂ)) atTop (Filter.comap Complex.re atBot) := by
+          rw [tendsto_comap_iff]
+          have hlin : Tendsto (fun t : ℝ => ζ_star.re - (t - t_star)) atTop atBot := by
+            have : (fun t : ℝ => ζ_star.re - (t - t_star)) = fun t => (ζ_star.re + t_star) + (-t) := by ext t; ring
+            rw [this]; exact tendsto_const_nhds.add tendsto_neg_atTop_atBot
+          simpa [Function.comp] using hlin
+        have hev : (Complex.re ∘ Λ) =ᶠ[atTop] fun t => (logStripMap e q (ζ_star - ((t - t_star : ℝ) : ℂ))).re :=
+          Filter.eventually_of_mem (eventually_gt_atTop t_star) fun t ht => by simp [Λ, not_le.2 ht]
+        exact (hstrip_re_top.comp hto_bot).congr' (hev.mono fun _ h => h.symm)
+    -- Step 5a: `logSecants univ Λ = logSecants univ e.tipLog` on `{p₁ < p₂ ≤ t_star}`!
+    have hΛ_eq_tipLog_sec : ∀ p₁ p₂, p₁ < p₂ → p₂ ≤ t_star →
+        logSecants univ Λ p₁ p₂ = logSecants univ e.tipLog p₁ p₂ := by
+      let T_le : Set (ℝ × ℝ) := {p | p.1 < p.2 ∧ p.2 ≤ t_star}
+      have hTle_conv : Convex ℝ T_le := fun x hx y hy c₁ c₂ hc₁ hc₂ hsum =>
+        ⟨by
+          change c₁ * x.1 + c₂ * y.1 < c₁ * x.2 + c₂ * y.2
+          rcases eq_or_lt_of_le hc₁ with rfl | h1p
+          · simp only [zero_add] at hsum; subst hsum; simpa using hy.1
+          · rcases eq_or_lt_of_le hc₂ with rfl | h2p
+            · simp only [add_zero] at hsum; subst hsum; simpa using hx.1
+            · nlinarith [hx.1, hy.1],
+         by change c₁ * x.2 + c₂ * y.2 ≤ t_star; nlinarith [hx.2, hy.2]⟩
+      have hd_c : ContinuousOn (fun p : ℝ × ℝ => logSecants univ Λ p.1 p.2 - logSecants univ e.tipLog p.1 p.2) T_le :=
+        ((N29_1.logSecants_spec hΛ_prop).1.1.mono fun _ h => ⟨trivial, trivial, h.1⟩).sub
+          ((N29_1.logSecants_spec hlog_prop).1.1.mono fun _ h => ⟨trivial, trivial, h.1⟩)
+      have hd_int : ∀ p ∈ T_le, ∃ j : ℤ, logSecants univ Λ p.1 p.2 - logSecants univ e.tipLog p.1 p.2 = j * fullTurn := fun p hp => by
+        have h1 := (N29_1.logSecants_spec hΛ_prop).1.2 p ⟨trivial, trivial, hp.1⟩
+        have h2 := (N29_1.logSecants_spec hlog_prop).1.2 p ⟨trivial, trivial, hp.1⟩
+        have heq1 : Λ p.2 - Λ p.1 = e.tipLog p.2 - e.tipLog p.1 := by simp [Λ, hp.2, hp.1.le.trans hp.2]
+        rw [heq1] at h1; exact ArcTurn.argOf_sub h1 h2
+      obtain ⟨s₁, hs₁⟩ := Filter.eventually_atBot.1 ((N29_1.logSecants_spec hΛ_prop).2 t_star)
+      obtain ⟨s₂, hs₂⟩ := Filter.eventually_atBot.1 ((N29_1.logSecants_spec hlog_prop).2 t_star)
+      let s₀ := min (min s₁ s₂) (t_star - 1)
+      have hs₀_lt : s₀ < t_star := by dsimp [s₀]; linarith [min_le_right (min s₁ s₂) (t_star - 1)]
+      have h0_s0 : logSecants univ Λ s₀ t_star - logSecants univ e.tipLog s₀ t_star = 0 := by
+        rw [hs₁ s₀ ((min_le_left _ _).trans (min_le_left _ _)), hs₂ s₀ ((min_le_left _ _).trans (min_le_right _ _))]
+        simp [Λ, hs₀_lt.le]
+      intro p₁ p₂ h12 h2le
+      have hconst := N29_1.connected_turn_constant hTle_conv.isPreconnected hd_c hd_int
+        (show (p₁, p₂) ∈ T_le from ⟨h12, h2le⟩) (show (s₀, t_star) ∈ T_le from ⟨hs₀_lt, le_rfl⟩)
+      linarith [h0_s0]
+    -- Step 5b: `A_ζ(p₁, p₂) := v.arg (t_rep p₁) (t_rep p₂) + L_φ (u_of p₁) (u_of p₂) + L_olift (φ_og (u_of p₁)) (φ_og (u_of p₂))`
+    -- equals `logSecants univ M_line p₁ p₂ + π` on `{q ≤ p₁ < p₂ ≤ t_star}`!
+    let A_ζ : ℝ → ℝ → ℝ := fun p₁ p₂ =>
+      v.arg (t_rep p₁) (t_rep p₂) + L_φ (u_of p₁) (u_of p₂) + L_olift (φ_og (u_of p₁)) (φ_og (u_of p₂))
+    have hAζ_eq_M : ∀ p₁ p₂, q < p₁ → p₁ < p₂ → p₂ ≤ t_star →
+        A_ζ p₁ p₂ = logSecants univ M_line p₁ p₂ + π := by
+      let T_q : Set (ℝ × ℝ) := {p | q ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ t_star}
+      have hTq_conv : Convex ℝ T_q := fun x hx y hy c₁ c₂ hc₁ hc₂ hsum =>
+        ⟨by change q ≤ c₁ * x.1 + c₂ * y.1; nlinarith [hx.1, hy.1],
+         by
+          change c₁ * x.1 + c₂ * y.1 < c₁ * x.2 + c₂ * y.2
+          rcases eq_or_lt_of_le hc₁ with rfl | h1p
+          · simp only [zero_add] at hsum; subst hsum; simpa using hy.2.1
+          · rcases eq_or_lt_of_le hc₂ with rfl | h2p
+            · simp only [add_zero] at hsum; subst hsum; simpa using hx.2.1
+            · nlinarith [hx.2.1, hy.2.1],
+         by change c₁ * x.2 + c₂ * y.2 ≤ t_star; nlinarith [hx.2.2, hy.2.2]⟩
+      have hu_in1 : ∀ p ∈ Icc q t_star, u_of p ∈ Metric.ball (0 : ℂ) δ₁ := fun p hp => by
+        rcases eq_or_lt_of_le hp.1 with rfl | hgt
+        · rw [hval_q0]; exact Metric.mem_ball_self hδ₁_pos
+        · exact Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _))
+            (hu_tiny p ⟨hgt, hp.2.trans ht_star_mem.2⟩).2
+      have hφ_in2' : ∀ p ∈ Icc q t_star, φ_og (u_of p) ∈ Metric.ball (0 : ℂ) δ₂ := fun p hp => by
+        rcases eq_or_lt_of_le hp.1 with rfl | hgt
+        · rw [hval_q0, hφ0]; exact Metric.mem_ball_self hδ₂_pos
+        · exact hφ_sub2 (Metric.ball_subset_ball (min_le_left _ _) (hu_tiny p ⟨hgt, hp.2.trans ht_star_mem.2⟩).2)
+      have hu_inj_q : InjOn u_of (Icc q t_star) := fun a ha b hb heq => by
+        exact hζ_inj ha hb (by dsimp [ζ_of]; rw [heq])
+      have hA_cont : ContinuousOn (fun p : ℝ × ℝ => A_ζ p.1 p.2 - (logSecants univ M_line p.1 p.2 + π)) T_q := by
+        have h1 : ContinuousOn (fun p : ℝ × ℝ => v.arg (t_rep p.1) (t_rep p.2)) T_q :=
+          hv_sec.1.1.comp ((ht_cont.mono fun _ h => ⟨h.1, h.2.2.trans (ht_star_mem.2.trans hr₁_lt.le)⟩).comp continuousOn_fst (fun _ h => h) |>.prodMk
+            ((ht_cont.mono fun _ h => ⟨h.1.trans h.2.1.le, h.2.2.trans (ht_star_mem.2.trans hr₁_lt.le)⟩).comp continuousOn_snd (fun _ h => h)))
+            fun p hp => ⟨⟨by rw [← ht_q]; exact (ht_mono.monotoneOn ⟨le_rfl, hqs'.le⟩ ⟨hp.1, (hp.2.1.le.trans hp.2.2).trans (ht_star_mem.2.trans hr₁_lt.le)⟩ hp.1),
+              (ht_mono ⟨hp.1, (hp.2.1.le.trans hp.2.2).trans (ht_star_mem.2.trans hr₁_lt.le)⟩
+                ⟨hp.1.trans hp.2.1.le, hp.2.2.trans (ht_star_mem.2.trans hr₁_lt.le)⟩ hp.2.1).trans
+                (ht_maps ⟨lt_of_le_of_lt hp.1 hp.2.1, hp.2.2.trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩).2⟩,
+              ⟨(ht_maps ⟨lt_of_le_of_lt hp.1 hp.2.1, hp.2.2.trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩).1.le,
+               (ht_maps ⟨lt_of_le_of_lt hp.1 hp.2.1, hp.2.2.trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩).2⟩,
+              ht_mono ⟨hp.1, (hp.2.1.le.trans hp.2.2).trans (ht_star_mem.2.trans hr₁_lt.le)⟩
+                ⟨hp.1.trans hp.2.1.le, hp.2.2.trans (ht_star_mem.2.trans hr₁_lt.le)⟩ hp.2.1⟩
+        have h2 : ContinuousOn (fun p : ℝ × ℝ => L_φ (u_of p.1) (u_of p.2)) T_q :=
+          hLφ_pl.1.comp (((hu_cont.mono (Icc_subset_Icc_right ht_star_mem.2)).comp continuousOn_fst fun _ h => ⟨h.1, h.2.1.le.trans h.2.2⟩).prodMk
+            ((hu_cont.mono (Icc_subset_Icc_right ht_star_mem.2)).comp continuousOn_snd fun _ h => ⟨h.1.trans h.2.1.le, h.2.2⟩))
+            fun p hp => ⟨hu_in1 p.1 ⟨hp.1, hp.2.1.le.trans hp.2.2⟩, hu_in1 p.2 ⟨hp.1.trans hp.2.1.le, hp.2.2⟩,
+              fun h => hp.2.1.ne (hu_inj_q ⟨hp.1, hp.2.1.le.trans hp.2.2⟩ ⟨hp.1.trans hp.2.1.le, hp.2.2⟩ h)⟩
+        have hφ_c_q : ContinuousOn (fun t => φ_og (u_of t)) (Icc q t_star) :=
+          hφ_diff.continuousOn.comp (hu_cont.mono (Icc_subset_Icc_right ht_star_mem.2))
+            fun p hp => Metric.ball_subset_ball hδ₁_le (hu_in1 p hp)
+        have h3 : ContinuousOn (fun p : ℝ × ℝ => L_olift (φ_og (u_of p.1)) (φ_og (u_of p.2))) T_q :=
+          hLolift_pl.1.comp ((hφ_c_q.comp continuousOn_fst fun _ h => ⟨h.1, h.2.1.le.trans h.2.2⟩).prodMk
+            (hφ_c_q.comp continuousOn_snd fun _ h => ⟨h.1.trans h.2.1.le, h.2.2⟩))
+            fun p hp => ⟨hφ_in2' p.1 ⟨hp.1, hp.2.1.le.trans hp.2.2⟩, hφ_in2' p.2 ⟨hp.1.trans hp.2.1.le, hp.2.2⟩,
+              fun h => hp.2.1.ne (hu_inj_q ⟨hp.1, hp.2.1.le.trans hp.2.2⟩ ⟨hp.1.trans hp.2.1.le, hp.2.2⟩
+                (hφ_inj1 (hu_in1 p.1 ⟨hp.1, hp.2.1.le.trans hp.2.2⟩) (hu_in1 p.2 ⟨hp.1.trans hp.2.1.le, hp.2.2⟩) h))⟩
+        have h4 : ContinuousOn (fun p : ℝ × ℝ => logSecants univ M_line p.1 p.2 + π) T_q :=
+          ((N29_1.logSecants_spec hM_prop).1.1.mono fun _ h => ⟨trivial, trivial, h.2.1⟩).add continuousOn_const
+        exact ((h1.add h2).add h3).sub h4
+      have hA_int : ∀ p ∈ T_q, ∃ j : ℤ, A_ζ p.1 p.2 - (logSecants univ M_line p.1 p.2 + π) = j * fullTurn := fun p hp => by
+        have hv_a := hv_sec.1.2 (t_rep p.1, t_rep p.2)
+          ⟨⟨by rw [← ht_q]; exact ht_mono.monotoneOn ⟨le_rfl, hqs'.le⟩ ⟨hp.1, (hp.2.1.le.trans hp.2.2).trans (ht_star_mem.2.trans hr₁_lt.le)⟩ hp.1,
+            (ht_mono ⟨hp.1, (hp.2.1.le.trans hp.2.2).trans (ht_star_mem.2.trans hr₁_lt.le)⟩
+              ⟨hp.1.trans hp.2.1.le, hp.2.2.trans (ht_star_mem.2.trans hr₁_lt.le)⟩ hp.2.1).trans
+              (ht_maps ⟨lt_of_le_of_lt hp.1 hp.2.1, hp.2.2.trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩).2⟩,
+           ⟨(ht_maps ⟨lt_of_le_of_lt hp.1 hp.2.1, hp.2.2.trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩).1.le,
+            (ht_maps ⟨lt_of_le_of_lt hp.1 hp.2.1, hp.2.2.trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩).2⟩,
+           ht_mono ⟨hp.1, (hp.2.1.le.trans hp.2.2).trans (ht_star_mem.2.trans hr₁_lt.le)⟩
+             ⟨hp.1.trans hp.2.1.le, hp.2.2.trans (ht_star_mem.2.trans hr₁_lt.le)⟩ hp.2.1⟩
+        have hu_ne : u_of p.1 ≠ u_of p.2 := fun h => hp.2.1.ne (hu_inj_q ⟨hp.1, hp.2.1.le.trans hp.2.2⟩ ⟨hp.1.trans hp.2.1.le, hp.2.2⟩ h)
+        have hφ_ne : φ_og (u_of p.1) ≠ φ_og (u_of p.2) := fun h => hu_ne
+          (hφ_inj1 (hu_in1 p.1 ⟨hp.1, hp.2.1.le.trans hp.2.2⟩) (hu_in1 p.2 ⟨hp.1.trans hp.2.1.le, hp.2.2⟩) h)
+        have h1 : ArgOf (v.arg (t_rep p.1) (t_rep p.2)) (u_of p.2 - u_of p.1) := by
+          simpa [u_of] using hv_a
+        have h2 := (hLφ_pl.2 _ (hu_in1 p.1 ⟨hp.1, hp.2.1.le.trans hp.2.2⟩) _ (hu_in1 p.2 ⟨hp.1.trans hp.2.1.le, hp.2.2⟩) hu_ne).1
+        have h3 := (hLolift_pl.2 _ (hφ_in2' p.1 ⟨hp.1, hp.2.1.le.trans hp.2.2⟩) _ (hφ_in2' p.2 ⟨hp.1.trans hp.2.1.le, hp.2.2⟩) hφ_ne).1
+        have hprod := N29_1.argOf_product (N29_1.argOf_product h1 h2) h3
+        rw [mul_div_cancel₀ _ (sub_ne_zero.2 hu_ne.symm), mul_div_cancel₀ _ (sub_ne_zero.2 hφ_ne.symm)] at hprod
+        have hM_arg := (N29_1.logSecants_spec hM_prop).1.2 p ⟨trivial, trivial, hp.2.1⟩
+        have hM_neg : ArgOf (logSecants univ M_line p.1 p.2 + π) (-(M_line p.2 - M_line p.1)) := by
+          have hpi : ArgOf π (-1 : ℂ) := ⟨by norm_num, by simp [cis, Complex.exp_pi_mul_I]⟩
+          simpa using N29_1.argOf_product hM_arg hpi
+        have heq_M : -(M_line p.2 - M_line p.1) = ζ_of p.2 - ζ_of p.1 := by
+          have hp2_gt : q < p.2 := lt_of_le_of_lt hp.1 hp.2.1
+          rcases eq_or_lt_of_le hp.1 with hq1 | hgt1
+          · rw [← hq1]; simp [M_line, not_le.2 hp2_gt, ζ_ext, hp.2.2]
+          · simp [M_line, not_le.2 hgt1, not_le.2 hp2_gt, ζ_ext, hp.2.2, hp.2.1.le.trans hp.2.2]
+        rw [heq_M] at hM_neg
+        exact ArcTurn.argOf_sub hprod hM_neg
+      -- Anchor at `(q, t_star) ∈ T_q` where BOTH `A_ζ q t_star` and `logSecants univ M_line q t_star + π` lie in `Ioo (π/2) (3*π/2)`!
+      have h0_qt : A_ζ q t_star - (logSecants univ M_line q t_star + π) = 0 := by
+        have hre_M : ∀ r ≤ q, (M_line r).re < (M_line t_star).re := fun r hr => by
+          simp only [M_line, hr, not_le.2 ht_star_gt, ↓reduceIte, ζ_ext, le_rfl]
+          rw [hζ_q]; simp; linarith [hζ_star_SL]
+        have hM_qt : logSecants univ M_line q t_star = (M_line t_star - M_line q).arg :=
+          logSecants_eq_arg_of_re_gt_Iic hM_prop ht_star_gt hre_M
+        have hM_re_pos : 0 < (M_line t_star - M_line q).re := by
+          simpa [Complex.sub_re] using sub_pos.2 (hre_M q le_rfl)
+        have hM_arg_bd : |(M_line t_star - M_line q).arg| < π / 2 := by
+          have hcos : 0 < Real.cos (M_line t_star - M_line q).arg := by
+            rw [Complex.cos_arg (Or.inl hM_re_pos)]
+            exact div_pos hM_re_pos (by linarith [Complex.abs_re_le_norm (M_line t_star - M_line q), abs_of_pos hM_re_pos])
+          by_contra hge; push_neg at hge
+          have hcos_le : Real.cos (M_line t_star - M_line q).arg ≤ 0 := by
+            rw [← Real.cos_abs, ← Real.cos_pi_div_two]
+            exact Real.strictAntiOn_cos.antitoneOn ⟨by positivity, by linarith⟩
+              ⟨abs_nonneg _, Complex.abs_arg_le_pi _⟩ hge
+          linarith
+        have hA_bd : A_ζ q t_star ∈ Ioo (π / 6) (11 * π / 6) := by
+          dsimp only [A_ζ]
+          have hv0 : v.arg (t_rep q) (t_rep t_star) = (u_of t_star).arg := by
+            rw [ht_q]; exact hv_sec.2 _ (ht_maps ⟨ht_star_gt, ht_star_mem.2.trans_lt hr₁_lt⟩)
+          have hu_im : 0 < (u_of t_star).im := (hu_tiny t_star ⟨ht_star_gt, ht_star_mem.2⟩).1
+          have hv_Ioo : (u_of t_star).arg ∈ Ioo 0 π := Complex.arg_pos_iff.2 (Or.inr hu_im) |> fun h =>
+            ⟨h, lt_of_le_of_ne (Complex.arg_le_pi _) fun heq => by
+              have := Complex.im_pos_of_arg_pos; linarith [(Complex.arg_eq_pi_iff.1 heq).2]⟩
+          have hφ_bd : |L_φ (u_of q) (u_of t_star)| < π / 6 := by
+            have := hLφ_small (u_of q) (hu_in1 q ⟨le_rfl, ht_star_gt.le⟩) (u_of t_star) (hu_in1 t_star ⟨ht_star_gt.le, le_rfl⟩)
+              (fun h => ht_star_gt.ne (hu_inj_q ⟨le_rfl, ht_star_gt.le⟩ ⟨ht_star_gt.le, le_rfl⟩ h))
+            simpa using this
+          have ho_bd : |L_olift (φ_og (u_of q)) (φ_og (u_of t_star)) - π / 2| < π / 6 :=
+            hLolift_small _ (hφ_in2' q ⟨le_rfl, ht_star_gt.le⟩) _ (hφ_in2' t_star ⟨ht_star_gt.le, le_rfl⟩)
+              (fun h => ht_star_gt.ne (hu_inj_q ⟨le_rfl, ht_star_gt.le⟩ ⟨ht_star_gt.le, le_rfl⟩
+                (hφ_inj1 (hu_in1 q ⟨le_rfl, ht_star_gt.le⟩) (hu_in1 t_star ⟨ht_star_gt.le, le_rfl⟩) h)))
+          rw [hv0]; constructor <;> linarith [abs_lt.1 hφ_bd, abs_lt.1 ho_bd, hv_Ioo.1, hv_Ioo.2]
+        obtain ⟨j, hj⟩ := hA_int (q, t_star) ⟨le_rfl, ht_star_gt, le_rfl⟩
+        rw [hM_qt] at hj
+        have hlt_2pi : |(j : ℝ) * fullTurn| < fullTurn := by
+          rw [← hj]; unfold fullTurn; rw [abs_lt]
+          constructor <;> linarith [abs_lt.1 hM_arg_bd, hA_bd.1, hA_bd.2, Real.pi_pos]
+        rw [abs_mul, abs_of_pos hft_pos] at hlt_2pi
+        have : |j| < 1 := by exact_mod_cast (show |(j : ℝ)| < 1 by nlinarith)
+        have hj0 : j = 0 := by omega
+        rw [hM_qt, hj, hj0]; simp
+      intro p₁ p₂ h1q h12 h2le
+      have hconst := N29_1.connected_turn_constant hTq_conv.isPreconnected hA_cont hA_int
+        (show (p₁, p₂) ∈ T_q from ⟨h1q.le, h12, h2le⟩) (show (q, t_star) ∈ T_q from ⟨le_rfl, ht_star_gt, le_rfl⟩)
+      linarith [h0_qt]
+    -- Step 5c: Compare `logSecants univ M_line t₁ t₂ + π` with `logSecants univ Λ t₁ t₂ - L_strip (ζ_ext t₁) (ζ_ext t₂)`
+    -- on the convex triangle `T_plus := {q < t₁ < t₂}`, evaluating at `(u₁, u₂) = (t_* + R_big, t_* + R_big + 1)`!
+    let T_plus : Set (ℝ × ℝ) := {p | q < p.1 ∧ p.1 < p.2}
+    have hTp_conv : Convex ℝ T_plus := fun x hx y hy c₁ c₂ hc₁ hc₂ hsum =>
+      ⟨by
+        change q < c₁ * x.1 + c₂ * y.1
+        rcases eq_or_lt_of_le hc₁ with rfl | h1p
+        · simp only [zero_add] at hsum; subst hsum; simpa using hy.1
+        · rcases eq_or_lt_of_le hc₂ with rfl | h2p
+          · simp only [add_zero] at hsum; subst hsum; simpa using hx.1
+          · nlinarith [hx.1, hy.1],
+       by
+        change c₁ * x.1 + c₂ * y.1 < c₁ * x.2 + c₂ * y.2
+        rcases eq_or_lt_of_le hc₁ with rfl | h1p
+        · simp only [zero_add] at hsum; subst hsum; simpa using hy.2
+        · rcases eq_or_lt_of_le hc₂ with rfl | h2p
+          · simp only [add_zero] at hsum; subst hsum; simpa using hx.2
+          · nlinarith [hx.2, hy.2]⟩
+    let K_diff : ℝ × ℝ → ℝ := fun p =>
+      (logSecants univ M_line p.1 p.2 + π) + L_strip (ζ_ext p.1) (ζ_ext p.2) - logSecants univ Λ p.1 p.2
+    have hζext_inj : InjOn ζ_ext (Ioi q) := fun a ha b hb heq => by
+      have h1 : Λ a = Λ b := by rw [hΛ_eq_strip a ha, hΛ_eq_strip b hb, heq]
+      exact hΛ_prop.inj h1
+    have hK_cont : ContinuousOn K_diff T_plus := by
+      have h1 : ContinuousOn (fun p : ℝ × ℝ => logSecants univ M_line p.1 p.2 + π) T_plus :=
+        ((N29_1.logSecants_spec hM_prop).1.1.mono fun _ h => ⟨trivial, trivial, h.2⟩).add continuousOn_const
+      have h2 : ContinuousOn (fun p : ℝ × ℝ => L_strip (ζ_ext p.1) (ζ_ext p.2)) T_plus :=
+        hLstrip_pl.1.comp (((hζext_cont.mono Ioi_subset_Ici_self).comp continuousOn_fst fun _ h => h.1).prodMk
+          ((hζext_cont.mono Ioi_subset_Ici_self).comp continuousOn_snd fun _ h => h.1.trans h.2))
+          fun p hp => ⟨hζext_SL p.1 hp.1, hζext_SL p.2 (hp.1.trans hp.2),
+            fun h => hp.2.ne (hζext_inj hp.1 (hp.1.trans hp.2) h)⟩
+      have h3 : ContinuousOn (fun p : ℝ × ℝ => logSecants univ Λ p.1 p.2) T_plus :=
+        (N29_1.logSecants_spec hΛ_prop).1.1.mono fun _ h => ⟨trivial, trivial, h.2⟩
+      exact (h1.add h2).sub h3
+    have hK_int : ∀ p ∈ T_plus, ∃ j : ℤ, K_diff p = j * fullTurn := fun p hp => by
+      have hM_arg := (N29_1.logSecants_spec hM_prop).1.2 p ⟨trivial, trivial, hp.2⟩
+      have hM_neg : ArgOf (logSecants univ M_line p.1 p.2 + π) (ζ_ext p.2 - ζ_ext p.1) := by
+        have hpi : ArgOf π (-1 : ℂ) := ⟨by norm_num, by simp [cis, Complex.exp_pi_mul_I]⟩
+        have h1 := N29_1.argOf_product hM_arg hpi
+        have heq : (M_line p.2 - M_line p.1) * (-1) = ζ_ext p.2 - ζ_ext p.1 := by
+          simp [M_line, not_le.2 hp.1, not_le.2 (hp.1.trans hp.2)]; ring
+        rwa [heq] at h1
+      have hLs := (hLstrip_pl.2 _ (hζext_SL p.1 hp.1) _ (hζext_SL p.2 (hp.1.trans hp.2))
+        (fun h => hp.2.ne (hζext_inj hp.1 (hp.1.trans hp.2) h))).1
+      have hprod := N29_1.argOf_product hM_neg hLs
+      rw [mul_div_cancel₀ _ hM_neg.1, ← hΛ_eq_strip p.2 (hp.1.trans hp.2), ← hΛ_eq_strip p.1 hp.1] at hprod
+      exact ArcTurn.argOf_sub hprod ((N29_1.logSecants_spec hΛ_prop).1.2 p ⟨trivial, trivial, hp.2⟩)
+    -- Choose `R_big` large enough that `u₁ = t_* + R_big, u₂ = t_* + R_big + 1` satisfy ALL far-left bounds!
+    let R_step : ℝ := max 0 (R₀ + ζ_star.re) + 1
+    have hRstep_pos : 0 < R_step := by dsimp [R_step]; linarith [le_max_left 0 (R₀ + ζ_star.re)]
+    have hstep_far : ∀ t ≥ t_star + R_step, (ζ_star - ((t - t_star : ℝ) : ℂ)).re < -R₀ := fun t ht => by
+      simp only [Complex.sub_re, Complex.ofReal_re]
+      dsimp [R_step] at ht; linarith [le_max_right 0 (R₀ + ζ_star.re)]
+    -- `Λ` is bounded above in `Re` on `Iic (t_* + R_step)` (continuous + `Re → -∞` at `-∞`):
+    obtain ⟨t_bot, ht_bot⟩ := Filter.eventually_atBot.1 (hΛ_prop.re_bot.eventually (eventually_le_atBot (0 : ℝ)))
+    let a_bd := min t_bot (t_star + R_step)
+    obtain ⟨t_max, _, hmax_bd⟩ := isCompact_Icc.exists_isMaxOn
+      ⟨a_bd, left_mem_Icc.2 (min_le_right _ _)⟩ (Complex.continuous_re.comp_continuousOn hΛ_prop.cont.continuousOn)
+    let M_re : ℝ := max 0 (Λ t_max).re
+    have hΛ_bd_le : ∀ s ≤ t_star + R_step, (Λ s).re ≤ M_re := fun s hs => by
+      by_cases hle : s ≤ a_bd
+      · exact (ht_bot s (hle.trans (min_le_left _ _))).trans (le_max_left _ _)
+      · exact (hmax_bd ⟨le_of_not_ge hle, hs⟩).trans (le_max_right _ _)
+    -- For `t ≥ t_star + R_step`, `s ↦ (Λ s).re` has derivative `> 1/2`!
+    have hΛ_re_grow : ∀ a b, t_star + R_step ≤ a → a < b →
+        (Λ a).re + (1 / 2 : ℝ) * (b - a) < (Λ b).re := fun a b ha hab => by
+      let g_re : ℝ → ℝ := fun s => (logStripMap e q (ζ_star - ((s - t_star : ℝ) : ℂ))).re
+      have hgd : ∀ s ∈ Icc a b, HasDerivAt g_re (-((deriv (logStripMap e q) (ζ_star - ((s - t_star : ℝ) : ℂ))).re)) s := fun s hs => by
+        have hfar_s : (ζ_star - ((s - t_star : ℝ) : ℂ)).re < -R₀ := hstep_far s (ha.trans hs.1)
+        have hSL_s : ζ_star - ((s - t_star : ℝ) : ℂ) ∈ S_L := lt_trans hfar_s (by linarith)
+        have hd1 := ((logStripMap_props hrec).2.1.differentiableAt (hS_open.mem_nhds hSL_s)).hasDerivAt
+        have hd2 : HasDerivAt (fun y : ℝ => ζ_star - ((y - t_star : ℝ) : ℂ)) (-1) s := by
+          simpa using (hasDerivAt_const s ζ_star).sub (Complex.ofRealCLM.hasDerivAt (x := s - t_star) |>.comp s
+            ((hasDerivAt_id s).sub_const t_star))
+        have hd3 := (hd1.comp s hd2).re
+        simpa [g_re] using hd3
+      obtain ⟨c_m, hc_m, hmv⟩ := exists_hasDerivAt_eq_slope g_re _ hab
+        (fun s hs => (hgd s hs).continuousAt.continuousWithinAt)
+        (fun s hs => hgd s ⟨hs.1.le, hs.2.le⟩)
+      have hder_gt : 1 / 2 < -((deriv (logStripMap e q) (ζ_star - ((c_m - t_star : ℝ) : ℂ))).re) := by
+        have h1 := hderiv_far _ (hstep_far c_m (ha.trans hc_m.1.le))
+        have h2 := (Complex.abs_re_le_norm (deriv (logStripMap e q) (ζ_star - ((c_m - t_star : ℝ) : ℂ)) - (-1))).trans_lt h1
+        rw [Complex.sub_re, Complex.neg_re, Complex.one_re, sub_neg_eq_add] at h2
+        linarith [abs_lt.1 h2]
+      have hga : g_re a = (Λ a).re := by simp [g_re, Λ, not_le.2 (by linarith : t_star < a)]
+      have hgb : g_re b = (Λ b).re := by simp [g_re, Λ, not_le.2 (by linarith : t_star < b)]
+      rw [hga, hgb] at hmv
+      have := (lt_div_iff₀ (sub_pos.2 hab)).1 (hmv ▸ hder_gt)
+      linarith
+    let R_big : ℝ := R_step + max 0 (2 * (M_re - (Λ (t_star + R_step)).re)) + 2
+    let u₁ : ℝ := t_star + R_big
+    let u₂ : ℝ := t_star + R_big + 1
+    have hu1_gt : t_star + R_step < u₁ := by
+      dsimp [u₁, R_big]; linarith [le_max_left 0 (2 * (M_re - (Λ (t_star + R_step)).re))]
+    have hu1_q : q < u₁ := ht_star_gt.trans (by linarith)
+    have hu12 : u₁ < u₂ := by dsimp [u₁, u₂]; linarith
+    have hK_zero_u : K_diff (u₁, u₂) = 0 := by
+      -- (1) `logSecants univ M_line u₁ u₂ = 0` via `logSecants_eq_arg_of_re_gt_Iic`:
+      have hM_re_lt : ∀ s ≤ u₁, (M_line s).re < (M_line u₂).re := fun s hs => by
+        have hu2_q : q < u₂ := hu1_q.trans hu12
+        have hu2_t : t_star < u₂ := by linarith
+        have hMu2 : (M_line u₂).re = -ζ_star.re + (u₂ - t_star) := by
+          simp [M_line, not_le.2 hu2_q, ζ_ext, not_le.2 hu2_t]
+        rw [hMu2]
+        by_cases hsq : s ≤ q
+        · simp only [M_line, hsq, ↓reduceIte]; rw [hζ_q]; simp; linarith [hζ_star_SL]
+        · push_neg at hsq; simp only [M_line, not_le.2 hsq, ↓reduceIte, ζ_ext]
+          split_ifs with hst
+          · simp; linarith [ht_star_min ⟨hsq.le, hst.trans ht_star_mem.2⟩]
+          · simp; linarith
+      have hM_u : logSecants univ M_line u₁ u₂ = 0 := by
+        rw [logSecants_eq_arg_of_re_gt_Iic hM_prop hu12 hM_re_lt]
+        have hu1_t : t_star < u₁ := by linarith
+        have hu2_t : t_star < u₂ := by linarith
+        have hsub1 : M_line u₂ - M_line u₁ = (1 : ℂ) := by
+          simp only [M_line, not_le.2 hu1_q, not_le.2 (hu1_q.trans hu12), ↓reduceIte,
+            ζ_ext, not_le.2 hu1_t, not_le.2 hu2_t, u₁, u₂]; push_cast; ring
+        rw [hsub1, Complex.arg_one]
+      -- (2) `logSecants univ Λ u₁ u₂ = (Λ u₂ - Λ u₁).arg` via `logSecants_eq_arg_of_re_gt_Iic`:
+      have hΛ_re_lt : ∀ s ≤ u₁, (Λ s).re < (Λ u₂).re := fun s hs => by
+        by_cases hs_step : s ≤ t_star + R_step
+        · have h1 := hΛ_bd_le s hs_step
+          have h2 := hΛ_re_grow (t_star + R_step) u₂ le_rfl (hu1_gt.trans hu12)
+          have h3 : 2 * (M_re - (Λ (t_star + R_step)).re) < u₂ - (t_star + R_step) := by
+            dsimp [u₂, R_big]; linarith [le_max_right 0 (2 * (M_re - (Λ (t_star + R_step)).re))]
+          linarith
+        · push_neg at hs_step
+          have hgrow := hΛ_re_grow s u₂ hs_step.le (hs.trans_lt hu12)
+          linarith [sub_pos.2 (hs.trans_lt hu12)]
+      have hΛ_u : logSecants univ Λ u₁ u₂ = (Λ u₂ - Λ u₁).arg :=
+        logSecants_eq_arg_of_re_gt_Iic hΛ_prop hu12 hΛ_re_lt
+      -- (3) Both `|L_strip (ζ_ext u₁) (ζ_ext u₂) + π| < π/3` and `|(Λ u₂ - Λ u₁).arg| < π/3` by `hLstrip_far`!
+      have hfar_1 : (ζ_ext u₁).re < -R₀ := by
+        simpa [ζ_ext, not_le.2 (by linarith : t_star < u₁)] using hstep_far u₁ hu1_gt.le
+      have hfar_2 : (ζ_ext u₂).re < -R₀ := by
+        simpa [ζ_ext, not_le.2 (by linarith : t_star < u₂)] using hstep_far u₂ (hu1_gt.trans hu12).le
+      have hfar_pair := hLstrip_far _ (hζext_SL u₁ hu1_q) _ (hζext_SL u₂ (hu1_q.trans hu12))
+        (fun h => hu12.ne (hζext_inj hu1_q (hu1_q.trans hu12) h)) hfar_1 hfar_2
+      have hΛ_sub_eq : Λ u₂ - Λ u₁ = (logStripMap e q (ζ_ext u₂) - logStripMap e q (ζ_ext u₁)) / (-(ζ_ext u₂ - ζ_ext u₁)) := by
+        rw [hΛ_eq_strip u₁ hu1_q, hΛ_eq_strip u₂ (hu1_q.trans hu12)]
+        have hden : -(ζ_ext u₂ - ζ_ext u₁) = 1 := by
+          simp only [ζ_ext, not_le.2 (by linarith : t_star < u₁), not_le.2 (by linarith : t_star < u₂), ↓reduceIte,
+            u₁, u₂]; push_cast; ring
+        rw [hden, div_one]
+      obtain ⟨j, hj⟩ := hK_int (u₁, u₂) ⟨hu1_q, hu12⟩
+      have hlt_2pi : |K_diff (u₁, u₂)| < fullTurn := by
+        dsimp only [K_diff]; rw [hM_u, zero_add, hΛ_u, hΛ_sub_eq]
+        have h1 : |π + L_strip (ζ_ext u₁) (ζ_ext u₂)| < π / 3 := by rwa [add_comm]
+        have h2 := hfar_pair.2
+        have htri := abs_sub (π + L_strip (ζ_ext u₁) (ζ_ext u₂))
+          ((logStripMap e q (ζ_ext u₂) - logStripMap e q (ζ_ext u₁)) / (-(ζ_ext u₂ - ζ_ext u₁))).arg
+        unfold fullTurn; linarith [Real.pi_pos]
+      rw [hj, abs_mul, abs_of_pos hft_pos] at hlt_2pi
+      have : |j| < 1 := by exact_mod_cast (show |(j : ℝ)| < 1 by nlinarith)
+      have hj0 : j = 0 := by omega
+      rw [hj, hj0]; simp
+    -- Evaluate at `(p₁, p₂) = (q + (t_* - q)/3, q + 2*(t_* - q)/3) ∈ T_plus ∩ S_δ`!
+    let p₁ := q + (t_star - q) / 3
+    let p₂ := q + 2 * (t_star - q) / 3
+    have hp₁_gt : q < p₁ := by dsimp [p₁]; linarith
+    have hp12 : p₁ < p₂ := by dsimp [p₁, p₂]; linarith
+    have hp₂_le : p₂ ≤ t_star := by dsimp [p₂]; linarith
+    have hp₁_Ioo : p₁ ∈ Ioo q s' := ⟨hp₁_gt, (hp12.le.trans hp₂_le).trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩
+    have hp₂_Ioo : p₂ ∈ Ioo q s' := ⟨hp₁_gt.trans hp12, hp₂_le.trans_lt (ht_star_mem.2.trans_lt hr₁_lt)⟩
+    have hp_unif : p₂ - p₁ < δ_unif := by
+      dsimp [p₁, p₂]; linarith [ht_star_mem.2, hr₁_unif]
+    refine ⟨p₁, hp₁_Ioo, p₂, hp₂_Ioo, hp12, hp_unif, ?_⟩
+    have hK_p12 : K_diff (p₁, p₂) = 0 :=
+      (N29_1.connected_turn_constant hTp_conv.isPreconnected hK_cont hK_int
+        (show (p₁, p₂) ∈ T_plus from ⟨hp₁_gt, hp12⟩) (show (u₁, u₂) ∈ T_plus from ⟨hu1_q, hu12⟩)).trans hK_zero_u
+    have hLf_p := hLf_decomp (u_of p₁) (hu_tiny p₁ ⟨hp₁_gt, hp12.le.trans (hp₂_le.trans ht_star_mem.2)⟩)
+      (u_of p₂) (hu_tiny p₂ ⟨hp₁_gt.trans hp12, hp₂_le.trans ht_star_mem.2⟩)
+      (fun h => hp12.ne (hζ_inj ⟨hp₁_gt.le, hp12.le.trans hp₂_le⟩ ⟨(hp₁_gt.trans hp12).le, hp₂_le⟩ (by dsimp [ζ_of]; rw [h])))
+    have hu_add : ∀ p, u_of p + (c_tip : ℂ) = v.pos (t_rep p) := fun p => by dsimp [u_of]; ring
+    rw [hu_add p₁, hu_add p₂, hΦ_eq_tipLog p₁ ⟨hp₁_gt, hp12.le.trans (hp₂_le.trans ht_star_mem.2)⟩,
+        hΦ_eq_tipLog p₂ ⟨hp₁_gt.trans hp12, hp₂_le.trans ht_star_mem.2⟩] at hLf_p
+    have hA_p := hAζ_eq_M p₁ p₂ hp₁_gt hp12 hp₂_le
+    have hΛ_p := hΛ_eq_tipLog_sec p₁ p₂ hp12 hp₂_le
+    have hζ1 : ζ_ext p₁ = o.lift (φ_og (u_of p₁)) := by simp [ζ_ext, hp12.le.trans hp₂_le, ζ_of]
+    have hζ2 : ζ_ext p₂ = o.lift (φ_og (u_of p₂)) := by simp [ζ_ext, hp₂_le, ζ_of]
+    dsimp only [D_tri, A_ζ, K_diff] at hA_p hK_p12 ⊢
+    rw [ha_arg p₁ p₂ hp₁_Ioo hp₂_Ioo hp12, ← hΛ_p]
+    rw [hζ1, hζ2] at hK_p12
+    linarith
+  -- Step 6: Conclude for ANY `(r₀, w₀) ∈ S_δ` whose `v.pos ∘ t_rep`-images lie in `points C_gate.cap`!
+  obtain ⟨p₁, hp₁, p₂, hp₂, hp12, hp_unif, hD_p12⟩ := hval_near_q
+  refine ⟨δ_unif, hδ_unif, fun r₀ hr₀ w₀ hw₀ hrw hdiff hr₀_cap hw₀_cap => ?_⟩
+  -- `C_gate.turn = L_f` on `points C_gate.cap` via `isPreconnected_open_sdiff_singleton`!
+  have hLf_eq_Cturn : C_gate.turn (v.pos (t_rep r₀)) (v.pos (t_rep w₀)) =
+      L_f (v.pos (t_rep r₀)) (v.pos (t_rep w₀)) := by
+    let z₁ := v.pos (t_rep r₀); let z₂ := v.pos (t_rep w₀)
+    have hz₁_H : z₁ ∈ H := hv_H (ht_maps hr₀)
+    have hz₁₂_ne : z₁ ≠ z₂ := fun h => hrw.ne (by
+      have h1 : a.pos r₀ = a.pos w₀ := by rw [← ht_pos r₀ ⟨hr₀.1, hr₀.2.le⟩, ← ht_pos w₀ ⟨hw₀.1, hw₀.2.le⟩, h]
+      rw [ha_pos r₀ ⟨hr₀.1.le, hr₀.2.le⟩, ha_pos w₀ ⟨hw₀.1.le, hw₀.2.le⟩] at h1
+      exact hlog.inj (add_right_cancel h1))
+    let S_cap := {p : ℂ × ℂ | p.1 ∈ points C_gate.cap ∧ p.2 ∈ points C_gate.cap ∧ p.1 ≠ p.2}
+    have hcap_H : points C_gate.cap ⊆ H := hC.1
+    have hdiff_int : ∀ p ∈ S_cap, ∃ j : ℤ, C_gate.turn p.1 p.2 - L_f p.1 p.2 = j * fullTurn := fun p hp => by
+      have h1 := (hC.2.2.2.2.2.2.1.2 p.1 hp.1 p.2 hp.2.1 hp.2.2).1
+      rw [hC_map] at h1
+      have h2 := (hLf_pl.2 p.1 (hcap_H hp.1) p.2 (hcap_H hp.2.1) hp.2.2).1
+      exact ArcTurn.argOf_sub h1 h2
+    have hlim0 : Tendsto (fun w => C_gate.turn z₁ w - L_f z₁ w) (𝓝[≠] z₁) (𝓝 0) := by
+      simpa [hC_arg hr₀_cap] using (hC.2.2.2.2.2.2.2.2 z₁ hr₀_cap).sub (hLf_diag z₁ hz₁_H)
+    obtain ⟨r_b, hr_b, hball_cap⟩ := Metric.isOpen_iff.1 C_gate.cap.isOpen z₁ hr₀_cap
+    obtain ⟨δ_0, hδ_0, hδ_sub⟩ := Metric.eventually_nhdsWithin_iff.1
+      (hlim0.eventually (Metric.ball_mem_nhds (0 : ℝ) π))
+    let w_near : ℂ := z₁ + ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ)
+    have hw_ne : w_near ≠ z₁ := fun h => by
+      have : ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) = 0 := by linear_combination h
+      linarith [Complex.ofReal_eq_zero.1 this, lt_min (half_pos hr_b) (half_pos hδ_0)]
+    have hw_cap : w_near ∈ points C_gate.cap := hball_cap (by
+      rw [Metric.mem_ball, dist_eq_norm, show w_near - z₁ = ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) by dsimp [w_near]; ring,
+        Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_min (half_pos hr_b) (half_pos hδ_0))]
+      exact (min_le_left _ _).trans_lt (half_lt_self hr_b))
+    have hw_0 : C_gate.turn z₁ w_near - L_f z₁ w_near = 0 := by
+      obtain ⟨j, hj⟩ := hdiff_int (z₁, w_near) ⟨hr₀_cap, hw_cap, hw_ne.symm⟩
+      have hlt : |C_gate.turn z₁ w_near - L_f z₁ w_near| < π := by
+        have hd : dist w_near z₁ < δ_0 := by
+          rw [dist_eq_norm, show w_near - z₁ = ((min (r_b / 2) (δ_0 / 2) : ℝ) : ℂ) by dsimp [w_near]; ring,
+            Complex.norm_real, Real.norm_eq_abs, abs_of_pos (lt_min (half_pos hr_b) (half_pos hδ_0))]
+          exact (min_le_right _ _).trans_lt (half_lt_self hδ_0)
+        simpa [Real.dist_eq] using hδ_sub hd hw_ne
+      rw [hj, abs_mul, abs_of_pos hft_pos] at hlt
+      have : |j| < 1 := by exact_mod_cast (show |(j : ℝ)| < 1 by unfold fullTurn at hlt; nlinarith [Real.pi_pos])
+      have hj0 : j = 0 := by omega
+      rw [hj, hj0]; simp
+    have hc_w : ContinuousOn (fun w => C_gate.turn z₁ w - L_f z₁ w) (points C_gate.cap \ {z₁}) :=
+      (hC.2.2.2.2.2.2.1.1.comp (continuousOn_const.prodMk continuousOn_id) fun w hw => ⟨hr₀_cap, hw.1, Ne.symm hw.2⟩).sub
+        (hLf_pl.1.comp (continuousOn_const.prodMk continuousOn_id) fun w hw => ⟨hz₁_H, hcap_H hw.1, Ne.symm hw.2⟩)
+    have hconst := N29_1.connected_turn_constant
+      (isPreconnected_open_sdiff_singleton C_gate.cap.isOpen hC.2.1.isPreconnected z₁) hc_w
+      (fun w hw => hdiff_int (z₁, w) ⟨hr₀_cap, hw.1, Ne.symm hw.2⟩) ⟨hw₀_cap, hz₁₂_ne.symm⟩ ⟨hw_cap, hw_ne⟩
+    linarith [hw_0]
+  rw [hLf_eq_Cturn]
+  exact (N29_1.connected_turn_constant hSδ_conv.isPreconnected hD_cont hD_int
+    (show (r₀, w₀) ∈ S_δ from ⟨hr₀, hw₀, hrw, hdiff⟩) (show (p₁, p₂) ∈ S_δ from ⟨hp₁, hp₂, hp12, hp_unif⟩)).trans hD_p12
 
 end IGBlueprint.Lib.N27_3

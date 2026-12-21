@@ -79,3 +79,13 @@ Actual 11:50Z: IntermediateParameterLaw drafts joint Borel read in d and Brownia
 Actual 11:50Z: CompactPrefixExtension drafts a generic global conull extension lemma from finite live prefix domination, using compact good path approximations. 190 board drafts. Need actual test selectors and finite comparison bound.
 
 Actual 11:52Z: PhysicalPrefixCapacity drafts physical sample capacity and enclosure membership equivalences, needed to select the same rectangle from either actual or universal prefix. 191 draft sources. Queue still immutable.
+
+Actual 11:54Z: FiniteTargetTerminal drafts actual right finite-target lifetime and full simple physical chord endpoint from native infinite axis retarget and transient complete trace. 192 board files. Reflect left, derive exact normalized original ordinary chordal law, complete conditional rectangle prefix-to-contact.
+
+Actual 11:55Z: Both right and reflected left finite-target full terminal trace draft in FiniteTargetTerminal. 192 draft modules, hashes refreshed.
+
+Actual 11:57Z: ActualFiniteTargetCoupling drafts the actual common countable RectDens coupling on native cofinal enclosure family; both marginals fixed. 193 board drafts. Need establish actual law I2 from selected stopped-prefix tests and terminal contact.
+
+Actual 11:58Z: NormalizedPrefixRead drafts Borel sampled capacity inverse with exact strict-interior clock match. 194 board modules. Next concrete joint stopped prefix records and least-enclosure event transfer.
+
+Actual 11:59Z: FrozenPrefixParameters drafts explicit Borel frozen target scale and initial intermediate second gap from original stopped driver/force reads. 195 board modules.

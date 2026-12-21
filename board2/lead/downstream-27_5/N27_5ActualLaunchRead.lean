@@ -29,7 +29,7 @@ theorem assemble {W : Window} {e : PlaneRay} {z : ℂ} {q k θ x : ℝ} {S : Set
     (hBound : ∃ C : ℝ,∀ w∈halfDisk δ,|m (physical e q z P.o w)-own.mean (physical e q z P.o w)|≤C)
     (hZero : ∀ t∈Ioo (-δ) δ,Tendsto (fun w=>m (physical e q z P.o w)-own.mean (physical e q z P.o w))
       (𝓝[H] (t:ℂ)) (𝓝 0)) :
-    Nonempty (LaunchRead F m k θ x) := by
+    ∃ d : LaunchRead F m k θ x,d.f=physical e q z P.o ∧ d.T=T ∧ d.b=ownPhase e q P.o := by
   let r := min own.r (min s δ)
   have hr : 0<r := lt_min own.pos (lt_min hs hδ)
   have hrO : r≤own.r := min_le_left _ _
@@ -46,7 +46,7 @@ theorem assemble {W : Window} {e : PlaneRay} {z : ℂ} {q k θ x : ℝ} {S : Set
     hT.mono (ball_subset_ball hrS),fun w hw=>hR w (ball_subset_ball hrS hw),
     hMap.mono_left (hSub hrS),hInj.mono (hSub hrS),hBase,hChart.mono (hSub hrS),
     ⟨C,fun w hw=>hC w (hSub hrD hw)⟩,fun t ht=>hZero t (hI hrD ht),
-    ⟨C₀,fun w hw=>hC₀ w (hSub hrO hw)⟩,fun t ht=>own.flank t (hI hrO ht)⟩⟩
+    ⟨C₀,fun w hw=>hC₀ w (hSub hrO hw)⟩,fun t ht=>own.flank t (hI hrO ht)⟩,rfl,rfl,rfl⟩
 
 /-- For a genuine live cut, use precisely the successful original
 survey record, its physical field and the previously selected
@@ -74,7 +74,9 @@ theorem from_record {W B : Window} (hW : W≠⊤) {k θ : ℝ} (hk : flowing k)
     (hMap : MapsTo T (halfDisk s) H) (hInj : InjOn T (halfDisk s))
     (hBase : T 0=(x:ℂ))
     (hChart : EqOn (F∘T) (physical (Ray.atClock (around W z) γ q) q z A.opening.o) (halfDisk s)) :
-    Nonempty (LaunchRead F mUnion k θ x) := by
+    ∃ d : LaunchRead F mUnion k θ x,
+      d.f=physical (Ray.atClock (around W z) γ q) q z A.opening.o ∧ d.T=T ∧
+      d.b=ownPhase (Ray.atClock (around W z) γ q) q A.opening.o := by
   let e := Ray.atClock (around W z) γ q
   let D₀ := Passage.ray W z γ k θ
   have hq := hFresh.2.1 ⟨le_rfl,hFresh.1.le⟩

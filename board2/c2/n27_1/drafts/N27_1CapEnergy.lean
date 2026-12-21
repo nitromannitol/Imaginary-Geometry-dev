@@ -61,13 +61,13 @@ theorem tendsto_energy_combined {W : Set ℂ} {D : Set ℂ}
     (hc : Tendsto c atTop (𝓝 0)) :
     Tendsto (fun m => QuantumZipper.dirichletEnergyOn D ((f m : ℂ → ℝ) + c m • (φ : ℂ → ℝ)))
       atTop (𝓝 0) := by
-  have hφ1 : ContDiff ℝ 1 (φ : ℂ → ℝ) := contDiff_one_of_mem φ.2
+  have hφ1 : ContDiff ℝ 1 (φ : ℂ → ℝ) := contDiff_one_of_mem (U := W) φ.2
   have hbound (m : ℕ) :
       QuantumZipper.dirichletEnergyOn D ((f m : ℂ → ℝ) + c m • (φ : ℂ → ℝ)) ≤
         2 * (QuantumZipper.dirichletEnergyOn D (f m : ℂ → ℝ) +
           c m ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ)) := by
     rw [← N25_2.energy_smul hφ1 (c m)]
-    exact energy_add_le (f m).2 ((LQGMetric.MarkovZB.zsSub W).smul_mem (c m) φ.2)
+    exact energy_add_le (U := W) (f m).2 ((LQGMetric.MarkovZB.zsSub W).smul_mem (c m) φ.2)
   have hlim : Tendsto (fun m => 2 * (QuantumZipper.dirichletEnergyOn D (f m : ℂ → ℝ) +
       c m ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ))) atTop
       (𝓝 (2 * (0 + 0 ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ)))) :=

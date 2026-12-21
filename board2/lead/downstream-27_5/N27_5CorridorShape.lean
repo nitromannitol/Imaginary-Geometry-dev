@@ -161,11 +161,13 @@ def corridor (r d N : ℝ) (F : ℂ→ℂ) (a : ℂ→ℝ) : Corridor :=
   ⟨⟨shape (2*r) (d/2) (N+1),isOpen_shape _ _ _⟩,
     ⟨shape r d N,isOpen_shape _ _ _⟩,0,1,F,a⟩
 
-theorem corridor_fits {r d N : ℝ} (hr : 0<r) (hr1 : r<1/2)
+theorem corridor_fits_into {r d N : ℝ} (hr : 0<r) (hr1 : r<1/2)
     (hd : 0<d) (hdr : d<r/2) (hN : 2≤N)
     {F : ℂ→ℂ} {a : ℂ→ℝ} {V : Window}
-    (hV : Greenian V) (hF : IsConformalBijection F H (points V))
-    (ha : Lift H F a) : (corridor r d N F a).fits V := by
+    (hV : Greenian V) (hF : DifferentiableOn ℂ F H) (hFi : InjOn F H)
+    (hFm : MapsTo F H (points V)) (ha : Lift H F a)
+    (hEscape : ∀ t ∈ Ioo (-(2*r)) (2*r) ∪ Ioo (1-2*r) (1+2*r),
+      ∀ K⊆points V,IsCompact K→∀ᶠ z in 𝓝[H] (t:ℂ),F z∉K) : (corridor r d N F a).fits V := by
   let C := corridor r d N F a
   have hOut : points C.outer⊆H := shape_subset_H (by positivity : 0<d/2)
   have hObs : points C.obs⊆H := shape_subset_H hd
@@ -178,8 +180,8 @@ theorem corridor_fits {r d N : ℝ} (hr : 0<r) (hr1 : r<1/2)
     (by positivity : 0<d/2) (by linarith : d/2<2*r/2) (by linarith : 2≤N+1),
     hOut,shape_region hr (by linarith) hd hdr hN,closure_shape_compact _ _ _,
     hBuf,hObsOut,by norm_num [C,corridor],hInt (Or.inl ⟨by linarith,hr⟩),
-    hInt (Or.inr ⟨by linarith,by linarith⟩),hF.1.mono hOut,
-    hF.2.injOn.mono hOut,hF.2.mapsTo.mono_left hOut,
+    hInt (Or.inr ⟨by linarith,by linarith⟩),hF.mono hOut,
+    hFi.mono hOut,hFm.mono_left hOut,
     ⟨ha.1.mono hOut,fun z hz=>ha.2 z (hOut hz)⟩,?_⟩
   intro x hx
   have hC := real_contact hd hx
@@ -198,8 +200,20 @@ theorem corridor_fits {r d N : ℝ} (hr : 0<r) (hr1 : r<1/2)
         rw [dist_eq_norm,←ofReal_one,←ofReal_sub,norm_real,Real.norm_eq_abs,abs_le]
         constructor <;> linarith [h1.1,h1.2]
       exact mem_ball.2 (by linarith [dist_triangle z (x:ℂ) 1,mem_ball.1 hz.1])
-  · intro t _ K hKV hK
-    exact escape_compact hF t hKV hK
+  · intro t ht K hKV hK
+    apply hEscape t _ K hKV hK
+    rcases hC with h0|h1
+    · exact Or.inl ⟨by linarith [ht.1,h0.1],by linarith [ht.2,h0.2]⟩
+    · exact Or.inr ⟨by linarith [ht.1,h1.1],by linarith [ht.2,h1.2]⟩
+
+/-- The original full-image specialization. -/
+theorem corridor_fits {r d N : ℝ} (hr : 0<r) (hr1 : r<1/2)
+    (hd : 0<d) (hdr : d<r/2) (hN : 2≤N)
+    {F : ℂ→ℂ} {a : ℂ→ℝ} {V : Window}
+    (hV : Greenian V) (hF : IsConformalBijection F H (points V))
+    (ha : Lift H F a) : (corridor r d N F a).fits V :=
+  corridor_fits_into hr hr1 hd hdr hN hV hF.1 hF.2.injOn hF.2.mapsTo ha
+    fun t _ K hKV hK=>escape_compact hF t hKV hK
 
 theorem corridor_mean_matches {r d N k : ℝ} (hr : 0<r) (hd : 0<d)
     {F : ℂ→ℂ} {a m : ℂ→ℝ} {b : Steps}

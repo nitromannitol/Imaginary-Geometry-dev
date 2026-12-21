@@ -1520,7 +1520,7 @@ theorem tube_survivorMean_eq_couplingMean {q b C : ℝ} (hq : 0 < q) {o : Openin
       rw [show (x : ℂ) + (Wc (u t) : ℂ) = (y : ℂ) by dsimp only [y]; push_cast; ring, hmob_real y]
       unfold CircleWord.harmonic
       refine (continuousAt_const.sub (continuousAt_const.mul (harg_cont _ hcw_ne))).sub ?_
-      exact continuousAt_finset_sum _ fun i' _ => continuousAt_const.mul (harg_cont _ (hcv_ne i'))
+      exact tendsto_finsetSum _ fun i' _ => continuousAt_const.mul (harg_cont _ (hcv_ne i'))
     have harg2_cont : ContinuousAt (fun v : ℂ => Complex.arg (-I * (v + (Wc (u t) : ℂ) - star (a_pt t)))) (x : ℂ) :=
       (Complex.continuousAt_arg (Or.inl (re_neg_I_mul_sub_star_pos (by
         have : (a_pt t).im = A t := by simp [a_pt]

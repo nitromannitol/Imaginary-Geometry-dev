@@ -412,9 +412,9 @@ and EVERY interior point `z₀ ∈ points q.dom`, there exists `cs : List ℚ` w
 `P := ratPolyEval cs` maps `closure (halfDisk 1)` injectively into `points q.dom ∪ (Ioi 0 \ M_fin)`,
 maps `halfDisk 1` into `points q.dom`, maps `[-1, 1]` strictly increasingly into `Ioi 0 \ M_fin`,
 has `deriv P ≠ 0` on `closure (halfDisk 1)`, and satisfies `z₀ ∈ P '' halfDisk 1`! -/
-theorem exists_ratPoly_bank {U : Curve} {q : Pocket} (hUs : U.Simple) (hUh : halfChord U)
-    (hUopp : Disjoint U.realTrace Side.right.ray)
-    (hq_of : q.ofChord U) (hq_s : q.side = .right) (hq_b : q.base = Side.right.physicalRay)
+theorem exists_ratPoly_bank {sd : Side} {U : Curve} {q : Pocket} (hUs : U.Simple) (hUh : halfChord U)
+    (hUopp : Disjoint U.realTrace sd.ray)
+    (hq_of : q.ofChord U) (hq_s : q.side = sd) (hq_b : q.base = sd.physicalRay)
     {M_fin : Set ℝ} (hM_fin : M_fin.Finite)
     {z₀ : ℂ} (hz₀ : z₀ ∈ points q.dom) :
     ∃ cs : List ℚ,
@@ -422,26 +422,30 @@ theorem exists_ratPoly_bank {U : Curve} {q : Pocket} (hUs : U.Simple) (hUh : hal
       InjOn P (closure (N6_3Nest.halfDisk 1)) ∧
       MapsTo P (N6_3Nest.halfDisk 1) (points q.dom) ∧
       StrictMonoOn (fun x : ℝ => (P (x : ℂ)).re) (Icc (-1 : ℝ) 1) ∧
-      (∀ x ∈ Icc (-1 : ℝ) 1, (P (x : ℂ)).re ∈ Ioi (0 : ℝ) \ M_fin) ∧
+      (∀ x ∈ Icc (-1 : ℝ) 1, (P (x : ℂ)).re ∈ sd.ray \ M_fin) ∧
       (∀ z ∈ closure (N6_3Nest.halfDisk 1), deriv P z ≠ 0) ∧
       z₀ ∈ P '' N6_3Nest.halfDisk 1 := by
-  have hUopp' : Disjoint U.realTrace (Ioi (0 : ℝ)) := by
-    convert hUopp using 1; ext x; simp [Side.ray, Side.sign]
+  have hsd_inf : sd.ray.Infinite := by
+    cases sd
+    · convert Set.Iio_infinite (0 : ℝ) using 1; ext x; simp [Side.ray, Side.sign]
+    · convert Set.Ioi_infinite (0 : ℝ) using 1; ext x; simp [Side.ray, Side.sign]
+  have hsd_open : IsOpen sd.ray := N6_4.isOpen_ray sd
   have hpf := N4_5J.pocket_facts hq_of
-  -- Pick `ζ₀ ∈ H` with `localCoord q.chart ζ₀ = z₀`, and `[x₀ - ε, x₀ + ε] ⊂ Ioi 0` off `q.atReal ⁻¹' M_fin`!
+  -- Pick `ζ₀ ∈ H` with `localCoord q.chart ζ₀ = z₀`, and `[x₀ - ε, x₀ + ε] ⊂ sd.ray` off `q.atReal ⁻¹' M_fin`!
   obtain ⟨ζ₀, hζ₀H, hζ₀eq⟩ := hpf.2.2.2.1.symm ▸ hz₀
-  have hpre_fin : (Ioi (0 : ℝ) ∩ q.atReal ⁻¹' M_fin).Finite := by
+  have hpre_fin : (sd.ray ∩ q.atReal ⁻¹' M_fin).Finite := by
     refine hM_fin.preimage fun x₁ hx₁ x₂ hx₂ heq => ?_
     have hmo := N5_3.pocket_atReal_strictMono hq_of
     exact hmo.injOn (hq_s.symm ▸ hx₁.1) (hq_s.symm ▸ hx₂.1) heq
-  obtain ⟨x₀, hx₀_pos, hx₀_nm⟩ := ((Set.Ioi_infinite (0 : ℝ)).diff hpre_fin).nonempty
-  have hopen_good : IsOpen (Ioi (0 : ℝ) \ (Ioi (0 : ℝ) ∩ q.atReal ⁻¹' M_fin)) :=
-    isOpen_Ioi.sdiff hpre_fin.isClosed
-  obtain ⟨ε₀, hε₀, hε₀_sub⟩ := Metric.isOpen_iff.1 hopen_good x₀ ⟨hx₀_pos, hx₀_nm⟩
-  set ε := min (ε₀ / 2) (x₀ / 2)
+  obtain ⟨x₀, hx₀_ray, hx₀_nm⟩ := (hsd_inf.diff hpre_fin).nonempty
+  have hopen_good : IsOpen (sd.ray \ (sd.ray ∩ q.atReal ⁻¹' M_fin)) :=
+    hsd_open.sdiff hpre_fin.isClosed
+  obtain ⟨ε₀, hε₀, hε₀_sub⟩ := Metric.isOpen_iff.1 hopen_good x₀ ⟨hx₀_ray, hx₀_nm⟩
+  have hx₀_abs : 0 < |x₀| := abs_pos.2 fun h0 => by rw [h0] at hx₀_ray; simp [Side.ray] at hx₀_ray
+  set ε := min (ε₀ / 2) (|x₀| / 2)
   have hε : 0 < ε := lt_min (by positivity) (by positivity)
-  have hIcc_sub : Icc (x₀ - ε) (x₀ + ε) ⊆ Ioi (0 : ℝ) \ (Ioi (0 : ℝ) ∩ q.atReal ⁻¹' M_fin) := fun x hx =>
-    hε₀_sub (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hx.1, hx.2, min_le_left (ε₀ / 2) (x₀ / 2)])
+  have hIcc_sub : Icc (x₀ - ε) (x₀ + ε) ⊆ sd.ray \ (sd.ray ∩ q.atReal ⁻¹' M_fin) := fun x hx =>
+    hε₀_sub (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hx.1, hx.2, min_le_left (ε₀ / 2) (|x₀| / 2)])
   -- Solve `x₀ + ε * joukowsky r w₀ = ζ₀`!
   have hξH : (ζ₀ - (x₀ : ℂ)) / (ε : ℂ) ∈ H := by
     show 0 < ((ζ₀ - (x₀ : ℂ)) / (ε : ℂ)).im
@@ -466,8 +470,8 @@ theorem exists_ratPoly_bank {U : Curve} {q : Pocket} (hUs : U.Simple) (hUh : hal
     rw [← N17_2Chart.pt_value hne] at hc1 ⊢
     exact (SphereRiemann.continuousAt_value _).comp_continuousWithinAt (by rwa [N17_2Chart.pt_value hne])
   have hreal_F : ∀ x ∈ Ioo (x₀ - ε) (x₀ + ε), (localCoord q.chart (x : ℂ)).im = 0 := fun x hx => by
-    have hx_pos : 0 < x := (hIcc_sub ⟨hx.1.le, hx.2.le⟩).1
-    have hm : q.chart (realPt x) ∈ q.base := ⟨x, hq_s.symm ▸ hx_pos, rfl⟩
+    have hx_ray : x ∈ sd.ray := (hIcc_sub ⟨hx.1.le, hx.2.le⟩).1
+    have hm : q.chart (realPt x) ∈ q.base := ⟨x, hq_s.symm ▸ hx_ray, rfl⟩
     rw [hq_b] at hm; obtain ⟨y, -, hyeq⟩ := hm
     change (value (q.chart (realPt x))).im = 0
     rw [← hyeq]; simp [realPt, value, pt]
@@ -1082,9 +1086,9 @@ theorem exists_ratPoly_bank {U : Curve} {q : Pocket} (hUs : U.Simple) (hUh : hal
       (fun _ _ => mem_univ _)
   obtain ⟨x_d, hx_d, hmin_re⟩ := isCompact_Icc.exists_isMinOn ⟨0, by norm_num, by norm_num⟩ hre_c
   have hre_pos0 : 0 < (deriv φ (x_d : ℂ)).re := hre_d_pos x_d hx_d
-  -- Positive distance from `φ '' [-1, 1]` to `(Ioi 0 \ M_fin)ᶜ`:
-  have hreal_open : IsOpen (Ioi (0 : ℝ) \ M_fin) := isOpen_Ioi.sdiff hM_fin.isClosed
-  have hφ_real_sub : (fun x : ℝ => (φ (x : ℂ)).re) '' Icc (-1 : ℝ) 1 ⊆ Ioi (0 : ℝ) \ M_fin := by
+  -- Positive distance from `φ '' [-1, 1]` to `(sd.ray \ M_fin)ᶜ`:
+  have hreal_open : IsOpen (sd.ray \ M_fin) := hsd_open.sdiff hM_fin.isClosed
+  have hφ_real_sub : (fun x : ℝ => (φ (x : ℂ)).re) '' Icc (-1 : ℝ) 1 ⊆ sd.ray \ M_fin := by
     rintro _ ⟨x, hx, rfl⟩
     have hnw : |x| < r⁻¹ := (abs_le.2 hx).trans_lt ((one_lt_inv₀ hr0).2 hr1)
     obtain ⟨him_j, -, habs_j⟩ := joukowsky_real_mem hr0 hr1 hnw
@@ -1124,10 +1128,10 @@ theorem exists_ratPoly_bank {U : Curve} {q : Pocket} (hUs : U.Simple) (hUh : hal
       have him0 : (φ (x : ℂ)).im = 0 := by
         have h1 := hφ_conj (x : ℂ) (by rw [mem_ball_zero_iff, Complex.norm_real]; exact (abs_le.2 hx).trans_lt hR_gt)
         rw [Complex.conj_ofReal] at h1; have := congrArg Complex.im h1; simp at this; linarith
-      have hre_pos : 0 < (φ (x : ℂ)).re := (hφ_real_sub ⟨x, hx, rfl⟩).1
+      have hre_ray : (φ (x : ℂ)).re ∈ sd.ray := (hφ_real_sub ⟨x, hx, rfl⟩).1
       have hpt_eq : pt (φ (x : ℂ)) = realPt (φ (x : ℂ)).re := by
         congr 1; exact Complex.ext rfl (by simp [him0])
-      exact Set.disjoint_left.1 hUopp (by show realPt (φ (x : ℂ)).re ∈ U.trace; rw [← hpt_eq]; exact hmem) hre_pos
+      exact Set.disjoint_left.1 hUopp (by show realPt (φ (x : ℂ)).re ∈ U.trace; rw [← hpt_eq]; exact hmem) hre_ray
     have hfin_cl : IsClosed U.finiteTrace := (N9_8.isClosed_trace U).preimage OnePoint.continuous_coe
     obtain ⟨δ_c, hδc, hδc_sub⟩ := hKr_c.exists_thickening_subset_open hfin_cl.isOpen_compl hKr_sub
     refine ⟨δ_c, hδc, fun x hx z hzd hzH => ?_⟩
@@ -1310,7 +1314,7 @@ theorem exists_ratPoly_bank {U : Curve} {q : Pocket} (hUs : U.Simple) (hUh : hal
     rw [Complex.sub_re, abs_lt] at h1
     have h2 : hre_pos0 ≤ (deriv φ (x : ℂ)).re := hmin_re hxI
     linarith
-  have hP_real_sub : ∀ x ∈ Icc (-1 : ℝ) 1, (P (x : ℂ)).re ∈ Ioi (0 : ℝ) \ M_fin := fun x hx => by
+  have hP_real_sub : ∀ x ∈ Icc (-1 : ℝ) 1, (P (x : ℂ)).re ∈ sd.ray \ M_fin := fun x hx => by
     have hcb : (x : ℂ) ∈ closedBall (0 : ℂ) 1 := by simpa [mem_closedBall_zero_iff, Complex.norm_real] using abs_le.2 hx
     refine hreal_thick (Metric.mem_thickening_iff.2 ⟨(φ (x : ℂ)).re, ⟨x, hx, rfl⟩, ?_⟩)
     rw [Real.dist_eq]
@@ -1652,13 +1656,13 @@ def bankB_inv (v : Word) (q : Pocket) (x ρ : ℝ) : BankView :=
   ⟨v, fun p => InverseOn q.chart (closure half) (N6_4.capMap x ρ p),
     fun z => -q.arg (localCoord (InverseOn q.chart (closure half)) (N6_4.aff x ρ z))⟩
 
-theorem polyBankA_good {w : Word} (hw : w.ready) {cs : List ℚ}
+theorem polyBankA_good {sd : Side} {w : Word} (hw : w.ready) {cs : List ℚ}
     (hinj : InjOn (ratPolyEval cs) (closure (N6_3Nest.halfDisk 1)))
     (hmaps : MapsTo (ratPolyEval cs) (N6_3Nest.halfDisk 1) H)
     (hmono : StrictMonoOn (fun x : ℝ => (ratPolyEval cs (x : ℂ)).re) (Icc (-1 : ℝ) 1))
-    (hreal : ∀ x ∈ Icc (-1 : ℝ) 1, (ratPolyEval cs (x : ℂ)).re ∈ Ioi (0 : ℝ) \ w.marks)
+    (hreal : ∀ x ∈ Icc (-1 : ℝ) 1, (ratPolyEval cs (x : ℂ)).re ∈ sd.ray \ w.marks)
     (hderiv : ∀ w ∈ closure (N6_3Nest.halfDisk 1), deriv (ratPolyEval cs) w ≠ 0) :
-    (polyBankA w cs).good N6_4.stdCap (w.cum .right |(ratPolyEval cs (-1 : ℂ)).re|) .right := by
+    (polyBankA w cs).good N6_4.stdCap (w.cum sd |(ratPolyEval cs (-1 : ℂ)).re|) sd := by
   have hcl_eq : closure (onSphere N6_4.stdCap.inside) = pt '' closure (N6_3Nest.halfDisk 1) := by
     have h1 := N6_3Nest.closure_semi one_pos
     simpa [N6_4.stdCap, N6_3Nest.semiCap, onSphere] using h1
@@ -1701,8 +1705,12 @@ theorem polyBankA_good {w : Word} (hw : w.ready) {cs : List ℚ}
     have hne0 : (deriv (ratPolyEval cs) 0).re ≠ 0 := fun h0 =>
       hd_cb 0 (mem_closedBall_self zero_le_one) (Complex.ext h0 (ratPolyEval_deriv_real cs 0))
     exact lt_of_le_of_ne hge' hne0.symm
-  have hIcc_ray : Icc (ratPolyEval cs (-1 : ℂ)).re (ratPolyEval cs (1 : ℂ)).re ⊆ Side.right.ray := fun y hy => by
-    show 0 < (1 : ℝ) * y; rw [one_mul]; exact lt_of_lt_of_le (hreal (-1) ⟨le_rfl, by norm_num⟩).1 hy.1
+  have hIcc_ray : Icc (ratPolyEval cs (-1 : ℂ)).re (ratPolyEval cs (1 : ℂ)).re ⊆ sd.ray := fun y hy => by
+    cases sd
+    · have h1 : (ratPolyEval cs (1 : ℂ)).re < 0 := by simpa [Side.ray, Side.sign] using (hreal 1 ⟨by norm_num, le_rfl⟩).1
+      show 0 < (-1 : ℝ) * y; linarith [hy.2]
+    · have h1 : 0 < (ratPolyEval cs (-1 : ℂ)).re := by simpa [Side.ray, Side.sign] using (hreal (-1) ⟨le_rfl, by norm_num⟩).1
+      show 0 < (1 : ℝ) * y; linarith [hy.1]
   have hIcc_nm : Disjoint (Icc (ratPolyEval cs (-1 : ℂ)).re (ratPolyEval cs (1 : ℂ)).re) w.marks := by
     refine disjoint_left.2 fun y hy hmy => ?_
     have hcont : ContinuousOn (fun x : ℝ => (ratPolyEval cs (x : ℂ)).re) (Icc (-1 : ℝ) 1) :=
@@ -1727,25 +1735,25 @@ theorem polyBankA_good {w : Word} (hw : w.ready) {cs : List ℚ}
   · exact hmono
   · intro x hx
     have hxI : x ∈ Icc (-1 : ℝ) 1 := Ioo_subset_Icc_self hx
-    refine ⟨(ratPolyEval cs (x : ℂ)).re, by show 0 < (1 : ℝ) * _; rw [one_mul]; exact (hreal x hxI).1, ?_,
+    refine ⟨(ratPolyEval cs (x : ℂ)).re, (hreal x hxI).1, ?_,
       (hreal x hxI).2, ?_⟩
     · change pt (ratPolyEval cs (x : ℂ)) = realPt (ratPolyEval cs (x : ℂ)).re
       congr 1; exact Complex.ext rfl (by simp [ratPolyEval_real cs x])
     · exact N6_4.cum_const_of_noMarks hw.1 hIcc_ray hIcc_nm
         ⟨(hmono.monotoneOn ⟨le_rfl, by norm_num⟩ hxI hxI.1), (hmono.monotoneOn hxI ⟨by norm_num, le_rfl⟩ hxI.2)⟩
 
-theorem polyBankB_good {w v : Word} {U : Curve} {q : Pocket}
-    (hw : w.ready) (hv : v.ready) (hq_of : q.ofChord U) (hq_s : q.side = .right)
-    (hq_b : q.base = Side.right.physicalRay) (hq1 : q.chart pole = pole)
-    (hmk : ∀ x > 0, x ∉ v.marks ↔ q.atReal x ∉ w.marks)
-    (hcum : ∀ x > 0, v.cum .right x = w.cum .right (q.atReal x))
+theorem polyBankB_good {sd : Side} {w v : Word} {U : Curve} {q : Pocket}
+    (hw : w.ready) (hv : v.ready) (hq_of : q.ofChord U) (hq_s : q.side = sd)
+    (hq_b : q.base = sd.physicalRay) (hq1 : q.chart pole = pole)
+    (hmk : ∀ x ∈ sd.ray, x ∉ v.marks ↔ q.atReal x ∉ w.marks)
+    (hcum : ∀ x ∈ sd.ray, v.cum sd |x| = w.cum sd |q.atReal x|)
     {cs : List ℚ}
     (hinj : InjOn (ratPolyEval cs) (closure (N6_3Nest.halfDisk 1)))
     (hmaps : MapsTo (ratPolyEval cs) (N6_3Nest.halfDisk 1) (points q.dom))
     (hmono : StrictMonoOn (fun x : ℝ => (ratPolyEval cs (x : ℂ)).re) (Icc (-1 : ℝ) 1))
-    (hreal : ∀ x ∈ Icc (-1 : ℝ) 1, (ratPolyEval cs (x : ℂ)).re ∈ Ioi (0 : ℝ) \ w.marks)
+    (hreal : ∀ x ∈ Icc (-1 : ℝ) 1, (ratPolyEval cs (x : ℂ)).re ∈ sd.ray \ w.marks)
     (hderiv : ∀ z ∈ closure (N6_3Nest.halfDisk 1), deriv (ratPolyEval cs) z ≠ 0) :
-    (polyBankB v q cs).good N6_4.stdCap (w.cum .right |(ratPolyEval cs (-1 : ℂ)).re|) .right := by
+    (polyBankB v q cs).good N6_4.stdCap (w.cum sd |(ratPolyEval cs (-1 : ℂ)).re|) sd := by
   have hA := polyBankA_good hw hinj (fun z hz => (N4_5ZR.pocket_sub_offTr hq_of (hmaps hz)).1) hmono hreal hderiv
   have hq_pc : ContinuousOn q.chart (closure half) := hq_of.2.2.2.2.1.1.1.2
   have hq_pi : InjOn q.chart (closure half) := hq_of.2.2.2.2.1.2
@@ -1803,22 +1811,21 @@ theorem polyBankB_good {w v : Word} {U : Curve} {q : Pocket}
       HasDerivAt.of_local_left_inverse hcont_inv (by rw [← hζeq, hleft hζH]; exact hda.hasDerivAt)
         (Filter.eventually_of_mem (q.dom.isOpen.mem_nhds hu) fun v' hv' => hright hv')
     exact hinv_hd.differentiableAt.differentiableWithinAt
-  have hbase_eq : q.chart '' Side.right.physicalRay = Side.right.physicalRay := by
+  have hbase_eq : q.chart '' sd.physicalRay = sd.physicalRay := by
     have hb := hq_b; unfold Pocket.base bank at hb; rwa [hq_s] at hb
-  have hreal_B : ∀ x ∈ Icc (-1 : ℝ) 1, ∃ y > 0, (polyBankB v q cs).f (realPt x) = realPt y ∧ q.atReal y = (ratPolyEval cs (x : ℂ)).re := by
+  have hreal_B : ∀ x ∈ Icc (-1 : ℝ) 1, ∃ y ∈ sd.ray, (polyBankB v q cs).f (realPt x) = realPt y ∧ q.atReal y = (ratPolyEval cs (x : ℂ)).re := by
     intro x hx
-    have hpos : 0 < (ratPolyEval cs (x : ℂ)).re := (hreal x hx).1
+    have hray_x : (ratPolyEval cs (x : ℂ)).re ∈ sd.ray := (hreal x hx).1
     have hpt : pt (ratPolyEval cs (x : ℂ)) = realPt (ratPolyEval cs (x : ℂ)).re := by
       congr 1; exact Complex.ext rfl (by simp [ratPolyEval_real cs x])
-    have hm : realPt (ratPolyEval cs (x : ℂ)).re ∈ Side.right.physicalRay := ⟨_, hpos, rfl⟩
+    have hm : realPt (ratPolyEval cs (x : ℂ)).re ∈ sd.physicalRay := ⟨_, hray_x, rfl⟩
     rw [← hbase_eq] at hm
     obtain ⟨_, ⟨y, hy, rfl⟩, hqy⟩ := hm
-    have hy_pos : 0 < y := by simpa [Side.ray, Side.sign] using hy
-    refine ⟨y, hy_pos, ?_, ?_⟩
+    refine ⟨y, hy, ?_, ?_⟩
     · change InverseOn q.chart (closure half) (pt (ratPolyEval cs (x : ℂ))) = realPt y
       rw [hpt, ← hqy, N6_6Branch.inverse_at hq_of (N9_8.realPt_mem_closure_half y)]
     · unfold Pocket.atReal; rw [hqy]; simp [realPt, value, pt]
-  have hq_mono_r : StrictMonoOn q.atReal (Ioi 0) := fun y₁ hy₁ y₂ hy₂ hlt => by
+  have hq_mono_r : StrictMonoOn q.atReal sd.ray := fun y₁ hy₁ y₂ hy₂ hlt => by
     have h1 := N5_3.pocket_atReal_strictMono hq_of; rw [hq_s] at h1
     exact h1 hy₁ hy₂ hlt
   refine ⟨hv, hinv_c.comp hA.2.1 hmaps_cl, hinv_i.comp hA.2.2.1 hmaps_cl, hmaps_in, ?_, ?_, ?_, ?_, ?_⟩
@@ -1907,14 +1914,14 @@ theorem polyBankB_good {w v : Word} {U : Curve} {q : Pocket}
   · intro x hx
     have hxI := Ioo_subset_Icc_self hx
     obtain ⟨y, hy, he, ha⟩ := hreal_B x hxI
-    refine ⟨y, by show 0 < (1 : ℝ) * y; rw [one_mul]; exact hy, he, (hmk y hy).2 (ha.symm ▸ (hreal x hxI).2), ?_⟩
-    rw [abs_of_pos hy, hcum y hy, ha]
+    refine ⟨y, hy, he, (hmk y hy).2 (ha.symm ▸ (hreal x hxI).2), ?_⟩
+    rw [hcum y hy, ha]
     obtain ⟨y', -, he', -, hc'⟩ := hA.2.2.2.2.2.2.2.2 x hx
     have hy' : y' = (ratPolyEval cs (x : ℂ)).re := by
       have h1 : pt (ratPolyEval cs (x : ℂ)) = realPt (ratPolyEval cs (x : ℂ)).re := by
         congr 1; exact Complex.ext rfl (by simp [ratPolyEval_real cs x])
       exact N61_1.realPt_injective (he'.symm.trans h1)
-    rw [← hy', ← abs_of_pos (by rw [hy']; exact (hreal x hxI).1)]
+    rw [← hy']
     exact hc'
 
 theorem polyBank_read_eq {w v : Word} {U : Curve} {q : Pocket}
@@ -1985,22 +1992,22 @@ theorem polyBank_read_eq {w v : Word} {U : Curve} {q : Pocket}
   exact N4_6FieldRead.pullAdd_congr_on h hcomp_eq fun z _ => by
     simp only [polyBankB, polyBankA, Function.comp_apply]; ring
 
-/-- Index type of rational right-ray bank caps `(x, ρ)` on `Ioi 0 \ w.marks` with `w.cum .right > -2`. -/
-abbrev RightRealCapIndex (w : Word) :=
-  {q : ℚ × ℚ // 0 < (q.2 : ℝ) ∧ Icc ((q.1 : ℝ) - q.2) ((q.1 : ℝ) + q.2) ⊆ Side.right.ray ∧
+/-- Index type of rational `sd`-ray bank caps `(x, ρ)` on `sd.ray \ w.marks` with `w.cum sd > -2`. -/
+abbrev SideRealCapIndex (w : Word) (sd : Side) :=
+  {q : ℚ × ℚ // 0 < (q.2 : ℝ) ∧ Icc ((q.1 : ℝ) - q.2) ((q.1 : ℝ) + q.2) ⊆ sd.ray ∧
     Disjoint (Icc ((q.1 : ℝ) - q.2) ((q.1 : ℝ) + q.2)) w.marks ∧
-    -2 < w.cum .right |(q.1 : ℝ) - q.2|}
+    -2 < w.cum sd |(q.1 : ℝ) - q.2|}
 
-/-- Index type of good rational-polynomial `stdCap` banks for fixed word `w`. -/
-abbrev GoodPolyIndex (w : Word) :=
-  {cs : List ℚ // ∃ v : ℝ, (polyBankA w cs).good N6_4.stdCap v .right}
+/-- Index type of good rational-polynomial `stdCap` banks for fixed word `w` and side `sd`. -/
+abbrev GoodPolyIndex (w : Word) (sd : Side) :=
+  {cs : List ℚ // ∃ v : ℝ, (polyBankA w cs).good N6_4.stdCap v sd}
 
-/-- Unique boundary weight `v` of a good `polyBankA w cs`. -/
-def polyBankVal (w : Word) (cs : List ℚ) : ℝ :=
-  w.cum .right |(ratPolyEval cs (0 : ℂ)).re|
+/-- Unique boundary weight `v` of a good `polyBankA w cs` on side `sd`. -/
+def polyBankVal (w : Word) (sd : Side) (cs : List ℚ) : ℝ :=
+  w.cum sd |(ratPolyEval cs (0 : ℂ)).re|
 
-theorem polyBank_val_eq {w : Word} {cs : List ℚ} {v : ℝ}
-    (hg : (polyBankA w cs).good N6_4.stdCap v .right) : v = polyBankVal w cs := by
+theorem polyBank_val_eq {sd : Side} {w : Word} {cs : List ℚ} {v : ℝ}
+    (hg : (polyBankA w cs).good N6_4.stdCap v sd) : v = polyBankVal w sd cs := by
   obtain ⟨y, -, heq, -, hc⟩ := hg.2.2.2.2.2.2.2.2 0 ⟨by norm_num, by norm_num⟩
   have hy : y = (ratPolyEval cs (0 : ℂ)).re := by
     have h1 : pt (ratPolyEval cs (0 : ℂ)) = realPt (ratPolyEval cs (0 : ℂ)).re := by
@@ -2008,15 +2015,15 @@ theorem polyBank_val_eq {w : Word} {cs : List ℚ} {v : ℝ}
     exact N61_1.realPt_injective (heq.symm.trans h1)
   rw [← hc, hy]; rfl
 
-theorem bankB_inv_good_and_read {w v : Word} {U : Curve} {q : Pocket}
-    (hw : w.ready) (hv : v.ready) (hq_of : q.ofChord U) (hq_s : q.side = .right)
-    (hq_b : q.base = Side.right.physicalRay) (hq1 : q.chart pole = pole)
-    (hmk : ∀ x > 0, x ∉ v.marks ↔ q.atReal x ∉ w.marks)
-    (hcum : ∀ x > 0, v.cum .right x = w.cum .right (q.atReal x))
-    {x ρ : ℝ} (hρ : 0 < ρ) (hray : Icc (x - ρ) (x + ρ) ⊆ Side.right.ray)
+theorem bankB_inv_good_and_read {sd : Side} {w v : Word} {U : Curve} {q : Pocket}
+    (hw : w.ready) (hv : v.ready) (hq_of : q.ofChord U) (hq_s : q.side = sd)
+    (hq_b : q.base = sd.physicalRay) (hq1 : q.chart pole = pole)
+    (hmk : ∀ x ∈ sd.ray, x ∉ v.marks ↔ q.atReal x ∉ w.marks)
+    (hcum : ∀ x ∈ sd.ray, v.cum sd |x| = w.cum sd |q.atReal x|)
+    {x ρ : ℝ} (hρ : 0 < ρ) (hray : Icc (x - ρ) (x + ρ) ⊆ sd.ray)
     (hfree : Disjoint (Icc (x - ρ) (x + ρ)) w.marks)
     (hsub : ∀ z ∈ N6_3Nest.halfDisk 1, N6_4.aff x ρ z ∈ points q.dom) :
-    (bankB_inv v q x ρ).good N6_4.stdCap (w.cum .right |x - ρ|) .right ∧
+    (bankB_inv v q x ρ).good N6_4.stdCap (w.cum sd |x - ρ|) sd ∧
     (∀ t ∈ Ioo (-1 : ℝ) 1, Tendsto (bankB_inv v q x ρ).a (𝓝[points N6_4.stdCap.inside] (t : ℂ)) (𝓝 0)) ∧
     (∀ k h, (bankB_inv v q x ρ).read N6_4.stdCap k (q.inPocket k h) = (N6_4.bankA w x ρ).read N6_4.stdCap k h) := by
   have hA := N6_4.bankA_good hw hρ hray hfree
@@ -2081,20 +2088,18 @@ theorem bankB_inv_good_and_read {w v : Word} {U : Curve} {q : Pocket}
       HasDerivAt.of_local_left_inverse hcont_inv (by rw [← hζeq, hleft hζH]; exact hda_q.hasDerivAt)
         (Filter.eventually_of_mem (q.dom.isOpen.mem_nhds hzd) fun v' hv' => hright hv')
     exact (hinv_hd.comp z (N6_4.differentiable_aff x ρ z).hasDerivAt).differentiableAt.differentiableWithinAt
-  have hbase_eq : q.chart '' Side.right.physicalRay = Side.right.physicalRay := by
+  have hbase_eq : q.chart '' sd.physicalRay = sd.physicalRay := by
     have hb := hq_b; unfold Pocket.base bank at hb; rwa [hq_s] at hb
-  have hreal_B : ∀ t ∈ Icc (-1 : ℝ) 1, ∃ y > 0, (bankB_inv v q x ρ).f (realPt t) = realPt y ∧ q.atReal y = ρ * t + x := by
+  have hreal_B : ∀ t ∈ Icc (-1 : ℝ) 1, ∃ y ∈ sd.ray, (bankB_inv v q x ρ).f (realPt t) = realPt y ∧ q.atReal y = ρ * t + x := by
     intro t ht
     have hmem : ρ * t + x ∈ Icc (x - ρ) (x + ρ) := ⟨by nlinarith [ht.1], by nlinarith [ht.2]⟩
-    have hpos : 0 < ρ * t + x := by have := hray hmem; simpa [Side.ray, Side.sign] using this
-    have hm : realPt (ρ * t + x) ∈ Side.right.physicalRay := ⟨_, hpos, rfl⟩
+    have hm : realPt (ρ * t + x) ∈ sd.physicalRay := ⟨_, hray hmem, rfl⟩
     rw [← hbase_eq] at hm; obtain ⟨_, ⟨y, hy, rfl⟩, hqy⟩ := hm
-    have hy_pos : 0 < y := by simpa [Side.ray, Side.sign] using hy
-    refine ⟨y, hy_pos, ?_, ?_⟩
+    refine ⟨y, hy, ?_, ?_⟩
     · change InverseOn q.chart (closure half) (pt (N6_4.aff x ρ (t : ℂ))) = realPt y
       rw [N6_4.aff_real, ← hqy, N6_6Branch.inverse_at hq_of (N9_8.realPt_mem_closure_half y)]
     · unfold Pocket.atReal; rw [hqy]; simp [realPt, value, pt]
-  have hq_mono_r : StrictMonoOn q.atReal (Ioi 0) := fun y₁ hy₁ y₂ hy₂ hlt => by
+  have hq_mono_r : StrictMonoOn q.atReal sd.ray := fun y₁ hy₁ y₂ hy₂ hlt => by
     have h1 := N5_3.pocket_atReal_strictMono hq_of; rw [hq_s] at h1; exact h1 hy₁ hy₂ hlt
   refine ⟨⟨hv, hinv_c.comp hA.2.1 hmaps_cl, hinv_i.comp hA.2.2.1 hmaps_cl, hmaps_in, ?_, hinv_diff, ?_, ?_, ?_⟩, ?_, ?_⟩
   · rintro ⟨p, hp, hpeq⟩
@@ -2161,15 +2166,14 @@ theorem bankB_inv_good_and_read {w v : Word} {U : Curve} {q : Pocket}
     have htI := Ioo_subset_Icc_self ht
     obtain ⟨y, hy, he, ha⟩ := hreal_B t htI
     have hmem : ρ * t + x ∈ Icc (x - ρ) (x + ρ) := ⟨by nlinarith [htI.1], by nlinarith [htI.2]⟩
-    refine ⟨y, by show 0 < (1 : ℝ) * y; rw [one_mul]; exact hy, he,
-      (hmk y hy).2 (ha.symm ▸ disjoint_left.1 hfree hmem), ?_⟩
-    rw [abs_of_pos hy, hcum y hy, ha, ← abs_of_pos (by have := hray hmem; simpa [Side.ray, Side.sign] using this)]
+    refine ⟨y, hy, he, (hmk y hy).2 (ha.symm ▸ disjoint_left.1 hfree hmem), ?_⟩
+    rw [hcum y hy, ha]
     exact N6_4.cum_const_of_noMarks hw.1 hray hfree hmem
   · -- Angle limit `→ 0` on `(-1, 1)`!
     intro t ht
     obtain ⟨y, hy, he, -⟩ := hreal_B t (Ioo_subset_Icc_self ht)
     have harg_lim : Tendsto q.arg (𝓝[H] (y : ℂ)) (𝓝 0) := by
-      have h1 := hq_of.2.2.2.2.2.2.2.2.2.2; rw [hq_s] at h1; exact h1 y (by simpa [Side.ray, Side.sign] using hy)
+      have h1 := hq_of.2.2.2.2.2.2.2.2.2.2; rw [hq_s] at h1; exact h1 y hy
     have hconv : Tendsto (localCoord (bankB_inv v q x ρ).f) (𝓝[points N6_4.stdCap.inside] (t : ℂ)) (𝓝[H] (y : ℂ)) := by
       rw [tendsto_nhdsWithin_iff]
       refine ⟨?_, eventually_nhdsWithin_of_forall fun z hz => hmaps_H hz⟩
@@ -2195,80 +2199,80 @@ theorem bankB_inv_good_and_read {w v : Word} {U : Curve} {q : Pocket}
     exact N4_6FieldRead.pullAdd_congr_on h hcomp_eq fun z _ => by
       simp only [bankB_inv, N6_4.bankA, Function.comp_apply]; ring
 
-/-- Universal `U`-independent sample carrier on `paired k w₀`: ONE single stage `a` with `a.path = z.1`
-carrying `IntSample` for EVERY good `polyBankA w₀ cs` (`cs : GoodPolyIndex w₀`) AND `BankSample` for
-EVERY rational right-ray cap `q : RightRealCapIndex w₀`! -/
-def FixedPolySamples (k : ℝ) (w₀ : Word)
+/-- Universal `U`-independent sample carrier on `paired k w₀` for side `sd`: ONE single stage `a`
+with `a.path = z.1` carrying `IntSample` for EVERY good `polyBankA w₀ cs` (`cs : GoodPolyIndex w₀ sd`)
+AND `BankSample` for EVERY rational `sd`-ray cap `q : SideRealCapIndex w₀ sd`! -/
+def FixedPolySamples (k : ℝ) (w₀ : Word) (sd : Side)
     (G_int : N4_6ReceiverIndex.ReferenceGraphs)
-    (G_real : RightRealCapIndex w₀ → N4_6ReceiverIndex.ReferenceGraphs)
-    (D_poly : ∀ cs : GoodPolyIndex w₀, ∀ i : N6_4.IntDiskIndex N6_4.stdCap,
+    (G_real : SideRealCapIndex w₀ sd → N4_6ReceiverIndex.ReferenceGraphs)
+    (D_poly : ∀ cs : GoodPolyIndex w₀ sd, ∀ i : N6_4.IntDiskIndex N6_4.stdCap,
       N6_4.IntDiskCharts N6_4.stdCap (polyBankA w₀ cs.1) i)
-    (R_poly : ∀ cs : GoodPolyIndex w₀, ∀ i : N6_4.IntChartIndex N6_4.stdCap,
+    (R_poly : ∀ cs : GoodPolyIndex w₀ sd, ∀ i : N6_4.IntChartIndex N6_4.stdCap,
       N6_4.IntReceiverCharts N6_4.stdCap (polyBankA w₀ cs.1) w₀ i (D_poly cs i.1))
-    (D_real : ∀ q : RightRealCapIndex w₀, ∀ i : N4_6ReceiverIndex.DiskIndex N6_4.stdCap,
+    (D_real : ∀ q : SideRealCapIndex w₀ sd, ∀ i : N4_6ReceiverIndex.DiskIndex N6_4.stdCap,
       N4_6ReceiverCharts.DiskCharts N6_4.stdCap (N6_4.bankA w₀ q.1.1 q.1.2) i)
-    (R_real : ∀ q : RightRealCapIndex w₀, ∀ i : N4_6ReceiverIndex.ChartIndex N6_4.stdCap,
+    (R_real : ∀ q : SideRealCapIndex w₀ sd, ∀ i : N4_6ReceiverIndex.ChartIndex N6_4.stdCap,
       N4_6ReceiverCharts.ReceiverCharts N6_4.stdCap (N6_4.bankA w₀ q.1.1 q.1.2) w₀ i (D_real q i.1))
     (a : Stage) (h : HField) : Prop :=
   a.generated ∧ Continuous a.W ∧ a.W 0 = 0 ∧ 0 < a.life ∧ N2_8.SimpleStage a ∧
   (∃ B : ℝ≥0 → ℝ, InteractingSLE.IsIntegratedSLEPath k w₀.xL w₀.xR w₀.ρL w₀.ρR a.W
     (fun i => a.toDrive.left w₀ i) (fun j => a.toDrive.right w₀ j) B a.life) ∧
-  (∀ cs : GoodPolyIndex w₀,
-    N6_4.IntSample (N6_4.intStop N6_4.stdCap (polyBankA w₀ cs.1)) (R_poly cs) G_int k .right a h) ∧
-  (∀ q : RightRealCapIndex w₀,
-    N4_6ReceiverSample.BankSample (R_real q) (G_real q) k (w₀.cum .right |(q.1.1 : ℝ) - q.1.2|) .right a h)
+  (∀ cs : GoodPolyIndex w₀ sd,
+    N6_4.IntSample (N6_4.intStop N6_4.stdCap (polyBankA w₀ cs.1)) (R_poly cs) G_int k sd a h) ∧
+  (∀ q : SideRealCapIndex w₀ sd,
+    N4_6ReceiverSample.BankSample (R_real q) (G_real q) k (w₀.cum sd |(q.1.1 : ℝ) - q.1.2|) sd a h)
 
-theorem ae_fixedPolySamples {k : ℝ} (hk : ordinary k) {w₀ : Word} (hw₀ : w₀.ready)
+theorem ae_fixedPolySamples {k : ℝ} (hk : ordinary k) {w₀ : Word} (hw₀ : w₀.ready) (sd : Side)
     (G_int : N4_6ReceiverIndex.ReferenceGraphs)
     (hGint_m : ∀ i, Measurable (G_int i))
     (hGint : ∀ i (L : Launch), L.valid (N4_6ReceiverIndex.nest i.1) →
-      (N4_6TurnGraph.turnLaunch (Word.one .right 0 0) i.2).matchesOn (N4_6ReceiverIndex.nest i.1) k L →
+      (N4_6TurnGraph.turnLaunch (Word.one sd 0 0) i.2).matchesOn (N4_6ReceiverIndex.nest i.1) k L →
       ∀ᵐ z ∂paired k L.word, G_int i (L.localField (N4_6ReceiverIndex.nest i.1) k z.2) =
         L.segment (N4_6ReceiverIndex.nest i.1) z.1)
-    (G_real : RightRealCapIndex w₀ → N4_6ReceiverIndex.ReferenceGraphs)
+    (G_real : SideRealCapIndex w₀ sd → N4_6ReceiverIndex.ReferenceGraphs)
     (hGreal_m : ∀ q i, Measurable (G_real q i))
     (hGreal : ∀ q i (L : Launch), L.valid (N4_6ReceiverIndex.nest i.1) →
-      (N4_6TurnGraph.turnLaunch (Word.one .right 0 (w₀.cum .right |(q.1.1 : ℝ) - q.1.2|)) i.2).matchesOn
+      (N4_6TurnGraph.turnLaunch (Word.one sd 0 (w₀.cum sd |(q.1.1 : ℝ) - q.1.2|)) i.2).matchesOn
         (N4_6ReceiverIndex.nest i.1) k L →
       ∀ᵐ z ∂paired k L.word, G_real q i (L.localField (N4_6ReceiverIndex.nest i.1) k z.2) =
         L.segment (N4_6ReceiverIndex.nest i.1) z.1)
-    (D_poly : ∀ cs : GoodPolyIndex w₀, ∀ i : N6_4.IntDiskIndex N6_4.stdCap,
+    (D_poly : ∀ cs : GoodPolyIndex w₀ sd, ∀ i : N6_4.IntDiskIndex N6_4.stdCap,
       N6_4.IntDiskCharts N6_4.stdCap (polyBankA w₀ cs.1) i)
-    (R_poly : ∀ cs : GoodPolyIndex w₀, ∀ i : N6_4.IntChartIndex N6_4.stdCap,
+    (R_poly : ∀ cs : GoodPolyIndex w₀ sd, ∀ i : N6_4.IntChartIndex N6_4.stdCap,
       N6_4.IntReceiverCharts N6_4.stdCap (polyBankA w₀ cs.1) w₀ i (D_poly cs i.1))
-    (D_real : ∀ q : RightRealCapIndex w₀, ∀ i : N4_6ReceiverIndex.DiskIndex N6_4.stdCap,
+    (D_real : ∀ q : SideRealCapIndex w₀ sd, ∀ i : N4_6ReceiverIndex.DiskIndex N6_4.stdCap,
       N4_6ReceiverCharts.DiskCharts N6_4.stdCap (N6_4.bankA w₀ q.1.1 q.1.2) i)
-    (R_real : ∀ q : RightRealCapIndex w₀, ∀ i : N4_6ReceiverIndex.ChartIndex N6_4.stdCap,
+    (R_real : ∀ q : SideRealCapIndex w₀ sd, ∀ i : N4_6ReceiverIndex.ChartIndex N6_4.stdCap,
       N4_6ReceiverCharts.ReceiverCharts N6_4.stdCap (N6_4.bankA w₀ q.1.1 q.1.2) w₀ i (D_real q i.1)) :
     ∀ᵐ z ∂paired k w₀, ∃ a : Stage, a.path = z.1 ∧
-      FixedPolySamples k w₀ G_int G_real D_poly R_poly D_real R_real a z.2 := by
-  have hint_all : ∀ᵐ p ∂coupled k w₀, ∀ cs : GoodPolyIndex w₀,
+      FixedPolySamples k w₀ sd G_int G_real D_poly R_poly D_real R_real a z.2 := by
+  have hint_all : ∀ᵐ p ∂coupled k w₀, ∀ cs : GoodPolyIndex w₀ sd,
       ∀ (j : N6_4.IntStopIndex N6_4.stdCap) (t : ℝ≥0), 0 < t → (t : ℝ≥0∞) < p.1.life →
         p.1.path ∈ (N6_4.intStop N6_4.stdCap (polyBankA w₀ cs.1) j).hits →
         p.1.segment t = (N6_4.intStop N6_4.stdCap (polyBankA w₀ cs.1) j).cut p.1.path →
         ∃ K : N4_6ReceiverCharts.History w₀, ∃ b : Stage,
-          N6_4.IntCut (R_poly cs) G_int k .right p.1 p.2 t K b := by
+          N6_4.IntCut (R_poly cs) G_int k sd p.1 p.2 t K b := by
     rw [ae_all_iff]
     intro cs
     obtain ⟨v, hv⟩ := cs.2
     exact N6_4.ae_interior_receiving_family (ι := N6_4.IntReceiverIndex N6_4.stdCap) hk.1 hw₀.1
       (N6_4.intStop N6_4.stdCap (polyBankA w₀ cs.1)) (N6_4.intStop_valid hv)
       (fun i => N4_6ReceiverIndex.nest i.2.1) (fun i => N4_6ReceiverIndex.nest_valid i.2.1)
-      (fun i => N4_6TurnGraph.turnLaunch (Word.one .right 0 0) i.2.2) (fun i => G_int i.2)
+      (fun i => N4_6TurnGraph.turnLaunch (Word.one sd 0 0) i.2.2) (fun i => G_int i.2)
       (fun i => hGint_m i.2) (fun i => hGint i.2) (fun i => (R_poly cs i.1).F)
       (fun i => (R_poly cs i.1).arg) (fun i => (R_poly cs i.1).Fm) (fun i => (R_poly cs i.1).argm)
-  have hreal_all : ∀ᵐ p ∂coupled k w₀, ∀ q : RightRealCapIndex w₀,
-      ∀ t : ℝ≥0, p.1.landingEnd w₀ .right (w₀.cum .right |(q.1.1 : ℝ) - q.1.2|) t →
+  have hreal_all : ∀ᵐ p ∂coupled k w₀, ∀ q : SideRealCapIndex w₀ sd,
+      ∀ t : ℝ≥0, p.1.landingEnd w₀ sd (w₀.cum sd |(q.1.1 : ℝ) - q.1.2|) t →
         ∃ K : N4_6ReceiverCharts.History w₀, ∃ b : Stage,
           N4_6ReceiverSample.LandingSample (R_real q) (G_real q) k
-            (w₀.cum .right |(q.1.1 : ℝ) - q.1.2|) .right p.1 p.2 t K b := by
+            (w₀.cum sd |(q.1.1 : ℝ) - q.1.2|) sd p.1 p.2 t K b := by
     rw [ae_all_iff]
     intro q
     exact N4_6BoundaryFamily.ae_boundary_receiving_family
-      (ι := N4_6ReceiverIndex.ReceiverIndex N6_4.stdCap) (s := .right)
-      (v := w₀.cum .right |(q.1.1 : ℝ) - q.1.2|) hk.1 hw₀.1
+      (ι := N4_6ReceiverIndex.ReceiverIndex N6_4.stdCap) (s := sd)
+      (v := w₀.cum sd |(q.1.1 : ℝ) - q.1.2|) hk.1 hw₀.1
       (fun i => N4_6ReceiverIndex.nest i.2.1) (fun i => N4_6ReceiverIndex.nest_valid i.2.1)
-      (fun i => N4_6TurnGraph.turnLaunch (Word.one .right 0 (w₀.cum .right |(q.1.1 : ℝ) - q.1.2|)) i.2.2)
+      (fun i => N4_6TurnGraph.turnLaunch (Word.one sd 0 (w₀.cum sd |(q.1.1 : ℝ) - q.1.2|)) i.2.2)
       (fun i => G_real q i.2) (fun i => hGreal_m q i.2) (fun i => hGreal q i.2)
       (fun i => (R_real q i.1).F) (fun i => (R_real q i.1).arg)
       (fun i => (R_real q i.1).Fm) (fun i => (R_real q i.1).argm)
@@ -2278,98 +2282,98 @@ theorem ae_fixedPolySamples {k : ℝ} (hk : ordinary k) {w₀ : Word} (hw₀ : w
     fun cs => ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2, hi cs⟩,
     fun q => ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2, hr q⟩⟩
 
-/-- Matching pocket sample carrier on `paired k v₀` for a FIXED pocket `q` (`q.side = .right`,
-`q.base = Side.right.physicalRay`): ONE single stage `b` with `b.path = z'.1` carrying `IntSample`
-for every `cs : GoodPolyIndex w₀` where `polyBankB v₀ q cs.1` is good AND `BankSample` for every
-`q_r : RightRealCapIndex w₀` whose affine cap maps into `points q.dom`! -/
-def PocketPolySamples (k : ℝ) (w₀ v₀ : Word) (q : Pocket)
+/-- Matching pocket sample carrier on `paired k v₀` for a FIXED pocket `q` (`q.side = sd`,
+`q.base = sd.physicalRay`): ONE single stage `b` with `b.path = z'.1` carrying `IntSample`
+for every `cs : GoodPolyIndex w₀ sd` where `polyBankB v₀ q cs.1` is good AND `BankSample` for every
+`q_r : SideRealCapIndex w₀ sd` whose affine cap maps into `points q.dom`! -/
+def PocketPolySamples (k : ℝ) (w₀ v₀ : Word) (sd : Side) (q : Pocket)
     (G_int : N4_6ReceiverIndex.ReferenceGraphs)
-    (G_real : RightRealCapIndex w₀ → N4_6ReceiverIndex.ReferenceGraphs)
-    (D_polyB : ∀ (cs : GoodPolyIndex w₀), (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ cs.1) .right →
+    (G_real : SideRealCapIndex w₀ sd → N4_6ReceiverIndex.ReferenceGraphs)
+    (D_polyB : ∀ (cs : GoodPolyIndex w₀ sd), (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ sd cs.1) sd →
       ∀ i : N6_4.IntDiskIndex N6_4.stdCap, N6_4.IntDiskCharts N6_4.stdCap (polyBankB v₀ q cs.1) i)
-    (R_polyB : ∀ (cs : GoodPolyIndex w₀) (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ cs.1) .right),
+    (R_polyB : ∀ (cs : GoodPolyIndex w₀ sd) (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ sd cs.1) sd),
       ∀ i : N6_4.IntChartIndex N6_4.stdCap,
         N6_4.IntReceiverCharts N6_4.stdCap (polyBankB v₀ q cs.1) v₀ i (D_polyB cs hg i.1))
-    (D_realB : ∀ (qr : RightRealCapIndex w₀),
-      (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right →
+    (D_realB : ∀ (qr : SideRealCapIndex w₀ sd),
+      (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd →
       ∀ i : N4_6ReceiverIndex.DiskIndex N6_4.stdCap,
         N4_6ReceiverCharts.DiskCharts N6_4.stdCap (bankB_inv v₀ q qr.1.1 qr.1.2) i)
-    (R_realB : ∀ (qr : RightRealCapIndex w₀)
-      (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right),
+    (R_realB : ∀ (qr : SideRealCapIndex w₀ sd)
+      (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd),
       ∀ i : N4_6ReceiverIndex.ChartIndex N6_4.stdCap,
         N4_6ReceiverCharts.ReceiverCharts N6_4.stdCap (bankB_inv v₀ q qr.1.1 qr.1.2) v₀ i (D_realB qr hg i.1))
     (b : Stage) (h' : HField) : Prop :=
   b.generated ∧ Continuous b.W ∧ b.W 0 = 0 ∧ 0 < b.life ∧ N2_8.SimpleStage b ∧
   (∃ B : ℝ≥0 → ℝ, InteractingSLE.IsIntegratedSLEPath k v₀.xL v₀.xR v₀.ρL v₀.ρR b.W
     (fun i => b.toDrive.left v₀ i) (fun j => b.toDrive.right v₀ j) B b.life) ∧
-  (∀ (cs : GoodPolyIndex w₀) (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ cs.1) .right),
-    N6_4.IntSample (N6_4.intStop N6_4.stdCap (polyBankB v₀ q cs.1)) (R_polyB cs hg) G_int k .right b h') ∧
-  (∀ (qr : RightRealCapIndex w₀)
-    (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right),
-    N4_6ReceiverSample.BankSample (R_realB qr hg) (G_real qr) k (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right b h')
+  (∀ (cs : GoodPolyIndex w₀ sd) (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ sd cs.1) sd),
+    N6_4.IntSample (N6_4.intStop N6_4.stdCap (polyBankB v₀ q cs.1)) (R_polyB cs hg) G_int k sd b h') ∧
+  (∀ (qr : SideRealCapIndex w₀ sd)
+    (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd),
+    N4_6ReceiverSample.BankSample (R_realB qr hg) (G_real qr) k (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd b h')
 
-theorem ae_pocketPolySamples {k : ℝ} (hk : ordinary k) {w₀ v₀ : Word} (hv₀ : v₀.ready) (q : Pocket)
+theorem ae_pocketPolySamples {k : ℝ} (hk : ordinary k) {w₀ v₀ : Word} (hv₀ : v₀.ready) (sd : Side) (q : Pocket)
     (G_int : N4_6ReceiverIndex.ReferenceGraphs)
     (hGint_m : ∀ i, Measurable (G_int i))
     (hGint : ∀ i (L : Launch), L.valid (N4_6ReceiverIndex.nest i.1) →
-      (N4_6TurnGraph.turnLaunch (Word.one .right 0 0) i.2).matchesOn (N4_6ReceiverIndex.nest i.1) k L →
+      (N4_6TurnGraph.turnLaunch (Word.one sd 0 0) i.2).matchesOn (N4_6ReceiverIndex.nest i.1) k L →
       ∀ᵐ z ∂paired k L.word, G_int i (L.localField (N4_6ReceiverIndex.nest i.1) k z.2) =
         L.segment (N4_6ReceiverIndex.nest i.1) z.1)
-    (G_real : RightRealCapIndex w₀ → N4_6ReceiverIndex.ReferenceGraphs)
+    (G_real : SideRealCapIndex w₀ sd → N4_6ReceiverIndex.ReferenceGraphs)
     (hGreal_m : ∀ qr i, Measurable (G_real qr i))
     (hGreal : ∀ qr i (L : Launch), L.valid (N4_6ReceiverIndex.nest i.1) →
-      (N4_6TurnGraph.turnLaunch (Word.one .right 0 (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|)) i.2).matchesOn
+      (N4_6TurnGraph.turnLaunch (Word.one sd 0 (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|)) i.2).matchesOn
         (N4_6ReceiverIndex.nest i.1) k L →
       ∀ᵐ z ∂paired k L.word, G_real qr i (L.localField (N4_6ReceiverIndex.nest i.1) k z.2) =
         L.segment (N4_6ReceiverIndex.nest i.1) z.1)
-    (D_polyB : ∀ (cs : GoodPolyIndex w₀), (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ cs.1) .right →
+    (D_polyB : ∀ (cs : GoodPolyIndex w₀ sd), (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ sd cs.1) sd →
       ∀ i : N6_4.IntDiskIndex N6_4.stdCap, N6_4.IntDiskCharts N6_4.stdCap (polyBankB v₀ q cs.1) i)
-    (R_polyB : ∀ (cs : GoodPolyIndex w₀) (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ cs.1) .right),
+    (R_polyB : ∀ (cs : GoodPolyIndex w₀ sd) (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ sd cs.1) sd),
       ∀ i : N6_4.IntChartIndex N6_4.stdCap,
         N6_4.IntReceiverCharts N6_4.stdCap (polyBankB v₀ q cs.1) v₀ i (D_polyB cs hg i.1))
-    (D_realB : ∀ (qr : RightRealCapIndex w₀),
-      (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right →
+    (D_realB : ∀ (qr : SideRealCapIndex w₀ sd),
+      (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd →
       ∀ i : N4_6ReceiverIndex.DiskIndex N6_4.stdCap,
         N4_6ReceiverCharts.DiskCharts N6_4.stdCap (bankB_inv v₀ q qr.1.1 qr.1.2) i)
-    (R_realB : ∀ (qr : RightRealCapIndex w₀)
-      (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right),
+    (R_realB : ∀ (qr : SideRealCapIndex w₀ sd)
+      (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd),
       ∀ i : N4_6ReceiverIndex.ChartIndex N6_4.stdCap,
         N4_6ReceiverCharts.ReceiverCharts N6_4.stdCap (bankB_inv v₀ q qr.1.1 qr.1.2) v₀ i (D_realB qr hg i.1)) :
     ∀ᵐ z ∂paired k v₀, ∃ b : Stage, b.path = z.1 ∧
-      PocketPolySamples k w₀ v₀ q G_int G_real D_polyB R_polyB D_realB R_realB b z.2 := by
-  have hint_all : ∀ᵐ p ∂coupled k v₀, ∀ (cs : GoodPolyIndex w₀)
-      (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ cs.1) .right),
+      PocketPolySamples k w₀ v₀ sd q G_int G_real D_polyB R_polyB D_realB R_realB b z.2 := by
+  have hint_all : ∀ᵐ p ∂coupled k v₀, ∀ (cs : GoodPolyIndex w₀ sd)
+      (hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ sd cs.1) sd),
       ∀ (j : N6_4.IntStopIndex N6_4.stdCap) (t : ℝ≥0), 0 < t → (t : ℝ≥0∞) < p.1.life →
         p.1.path ∈ (N6_4.intStop N6_4.stdCap (polyBankB v₀ q cs.1) j).hits →
         p.1.segment t = (N6_4.intStop N6_4.stdCap (polyBankB v₀ q cs.1) j).cut p.1.path →
         ∃ K : N4_6ReceiverCharts.History v₀, ∃ b' : Stage,
-          N6_4.IntCut (R_polyB cs hg) G_int k .right p.1 p.2 t K b' := by
+          N6_4.IntCut (R_polyB cs hg) G_int k sd p.1 p.2 t K b' := by
     rw [ae_all_iff]
     intro cs
-    by_cases hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ cs.1) .right
+    by_cases hg : (polyBankB v₀ q cs.1).good N6_4.stdCap (polyBankVal w₀ sd cs.1) sd
     · filter_upwards [N6_4.ae_interior_receiving_family (ι := N6_4.IntReceiverIndex N6_4.stdCap) hk.1 hv₀.1
         (N6_4.intStop N6_4.stdCap (polyBankB v₀ q cs.1)) (N6_4.intStop_valid hg)
         (fun i => N4_6ReceiverIndex.nest i.2.1) (fun i => N4_6ReceiverIndex.nest_valid i.2.1)
-        (fun i => N4_6TurnGraph.turnLaunch (Word.one .right 0 0) i.2.2) (fun i => G_int i.2)
+        (fun i => N4_6TurnGraph.turnLaunch (Word.one sd 0 0) i.2.2) (fun i => G_int i.2)
         (fun i => hGint_m i.2) (fun i => hGint i.2) (fun i => (R_polyB cs hg i.1).F)
         (fun i => (R_polyB cs hg i.1).arg) (fun i => (R_polyB cs hg i.1).Fm)
         (fun i => (R_polyB cs hg i.1).argm)] with p hp _
       exact hp
     · exact Eventually.of_forall fun _ h => absurd h hg
-  have hreal_all : ∀ᵐ p ∂coupled k v₀, ∀ (qr : RightRealCapIndex w₀)
-      (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right),
-      ∀ t : ℝ≥0, p.1.landingEnd v₀ .right (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) t →
+  have hreal_all : ∀ᵐ p ∂coupled k v₀, ∀ (qr : SideRealCapIndex w₀ sd)
+      (hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd),
+      ∀ t : ℝ≥0, p.1.landingEnd v₀ sd (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) t →
         ∃ K : N4_6ReceiverCharts.History v₀, ∃ b' : Stage,
           N4_6ReceiverSample.LandingSample (R_realB qr hg) (G_real qr) k
-            (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right p.1 p.2 t K b' := by
+            (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd p.1 p.2 t K b' := by
     rw [ae_all_iff]
     intro qr
-    by_cases hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) .right
+    by_cases hg : (bankB_inv v₀ q qr.1.1 qr.1.2).good N6_4.stdCap (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) sd
     · filter_upwards [N4_6BoundaryFamily.ae_boundary_receiving_family
-        (ι := N4_6ReceiverIndex.ReceiverIndex N6_4.stdCap) (s := .right)
-        (v := w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|) hk.1 hv₀.1
+        (ι := N4_6ReceiverIndex.ReceiverIndex N6_4.stdCap) (s := sd)
+        (v := w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|) hk.1 hv₀.1
         (fun i => N4_6ReceiverIndex.nest i.2.1) (fun i => N4_6ReceiverIndex.nest_valid i.2.1)
-        (fun i => N4_6TurnGraph.turnLaunch (Word.one .right 0 (w₀.cum .right |(qr.1.1 : ℝ) - qr.1.2|)) i.2.2)
+        (fun i => N4_6TurnGraph.turnLaunch (Word.one sd 0 (w₀.cum sd |(qr.1.1 : ℝ) - qr.1.2|)) i.2.2)
         (fun i => G_real qr i.2) (fun i => hGreal_m qr i.2) (fun i => hGreal qr i.2)
         (fun i => (R_realB qr hg i.1).F) (fun i => (R_realB qr hg i.1).arg)
         (fun i => (R_realB qr hg i.1).Fm) (fun i => (R_realB qr hg i.1).argm)] with p hp _

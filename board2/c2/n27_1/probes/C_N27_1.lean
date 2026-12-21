@@ -4141,13 +4141,13 @@ theorem tendsto_energy_combined {W : Set ℂ} {D : Set ℂ}
     (hc : Tendsto c atTop (𝓝 0)) :
     Tendsto (fun m => QuantumZipper.dirichletEnergyOn D ((f m : ℂ → ℝ) + c m • (φ : ℂ → ℝ)))
       atTop (𝓝 0) := by
-  have hφ1 : ContDiff ℝ 1 (φ : ℂ → ℝ) := contDiff_one_of_mem φ.2
+  have hφ1 : ContDiff ℝ 1 (φ : ℂ → ℝ) := contDiff_one_of_mem (U := W) φ.2
   have hbound (m : ℕ) :
       QuantumZipper.dirichletEnergyOn D ((f m : ℂ → ℝ) + c m • (φ : ℂ → ℝ)) ≤
         2 * (QuantumZipper.dirichletEnergyOn D (f m : ℂ → ℝ) +
           c m ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ)) := by
     rw [← N25_2.energy_smul hφ1 (c m)]
-    exact energy_add_le (f m).2 ((LQGMetric.MarkovZB.zsSub W).smul_mem (c m) φ.2)
+    exact energy_add_le (U := W) (f m).2 ((LQGMetric.MarkovZB.zsSub W).smul_mem (c m) φ.2)
   have hlim : Tendsto (fun m => 2 * (QuantumZipper.dirichletEnergyOn D (f m : ℂ → ℝ) +
       c m ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ))) atTop
       (𝓝 (2 * (0 + 0 ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ)))) :=
@@ -5121,6 +5121,31 @@ theorem ae_decode_ray_step {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : O
   ae_decode_of_tested hk h41 hN ht hmod (N4_6.idLaunch_valid hN N4_6.ready_bare) hmB
     (ae_decode_idLaunch hk hN hG)
 
+/-- `ae_decode_idLaunch` for any ready word. -/
+theorem ae_decode_idLaunch_word {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid) {w : Word}
+    (hw : w.ready) {G : Fld N.middle.inside → Curve} (hG : atOpening N k w G) :
+    ∀ᵐ y ∂(N4_6.idLaunch w).experiment N k, G y.2 = y.1 := by
+  have hB := N4_6.idLaunch_valid hN hw
+  unfold Launch.experiment
+  have hf := N4_1.experiment_aemeasurable hN hB hk
+  have hs : MeasurableSet {y : Curve × Fld N.middle.inside | G y.2 = y.1} :=
+    measurableSet_eq_fun (hG.1.comp measurable_snd) measurable_fst
+  rw [ae_map_iff hf hs]
+  filter_upwards [hG.2, N4_1.ae_paired_geom hk hw.1] with x hx hg
+  show G ((N4_6.idLaunch w).localField N k x.2) = (N4_6.idLaunch w).segment N x.1
+  rw [N4_6.localField_id hN k w, N4_6.segment_id hN hw hg.1 hg.2]
+  exact hx
+
+/-- **The ray-step decoder for a fixed ready word `w`.** -/
+theorem ae_decode_ray_step_word {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}
+    {N : Nest} (hN : N.valid) {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    (hmod : o.model.valid N) {w : Word} (hw : w.ready)
+    (hmB : o.model.matchesOn N k (N4_6.idLaunch w))
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k w G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 :=
+  ae_decode_of_tested hk h41 hN ht hmod (N4_6.idLaunch_valid hN hw) hmB
+    (ae_decode_idLaunch_word hk hN hw hG)
+
 theorem wall_id (w : Word) (a : ℂ → ℝ) (x : ℝ) : (⟨w, id, a⟩ : Launch).wall x = x := by
   show (value (pt (x : ℂ))).re = x
   rfl
@@ -5147,16 +5172,18 @@ theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
     show x ∈ InteractingSLE.forceJumpSet o.word.xL o.word.xR ↔
       x ∈ InteractingSLE.forceJumpSet Word.bare.xL Word.bare.xR
     unfold InteractingSLE.forceJumpSet
-    have hb : Set.range Word.bare.xL ∪ Set.range Word.bare.xR = ∅ := by
-      ext y; simp [Word.xL, Word.xR, Word.bare]
-    rw [hb, mem_insert_iff, mem_insert_iff]
+    have hb : ∀ y, y ∉ Set.range Word.bare.xL ∪ Set.range Word.bare.xR := by
+      rintro y (⟨i, -⟩ | ⟨i, -⟩)
+      · exact absurd i.isLt (Nat.not_lt_zero _)
+      · exact absurd i.isLt (Nat.not_lt_zero _)
+    rw [mem_insert_iff, mem_insert_iff]
     constructor
     · rintro (h | h)
       · exact Or.inl h
       · exact absurd h hnx
     · rintro (h | h)
       · exact Or.inl h
-      · exact absurd h (notMem_empty x)
+      · exact absurd h (hb x)
   · intro _
     rw [hwA, hwB]
     show InteractingSLE.forceBoundaryData k o.word.ρL o.word.ρR o.word.xL o.word.xR x =
@@ -5165,7 +5192,12 @@ theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
       hno _ ⟨hx.1.trans hxi, lt_of_le_of_lt (hord.2.1 i) hr⟩ (Or.inl ⟨i, rfl⟩)
     have hR' : ∀ i, ¬ (o.word.xR i ≤ x) := fun i hxi =>
       hno _ ⟨lt_of_lt_of_le hl (hord.2.2.2 i), lt_of_le_of_lt hxi hx.2⟩ (Or.inr ⟨i, rfl⟩)
-    simp [InteractingSLE.forceBoundaryData, hL', hR', Word.bare]
+    haveI : IsEmpty (Fin Word.bare.left.length) := ⟨fun i => absurd i.isLt (Nat.not_lt_zero _)⟩
+    haveI : IsEmpty (Fin Word.bare.right.length) := ⟨fun i => absurd i.isLt (Nat.not_lt_zero _)⟩
+    unfold InteractingSLE.forceBoundaryData
+    rw [Finset.sum_eq_zero fun i hi => absurd (Finset.mem_filter.1 hi).2 (hL' i),
+      Finset.sum_eq_zero fun i hi => absurd (Finset.mem_filter.1 hi).2 (hR' i)]
+    simp only [Finset.univ_eq_empty, Finset.filter_empty, Finset.sum_empty]
 
 /-- **The uniform ray-step decoder under the family conditions.** -/
 theorem ae_decode_ray_step' {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}
@@ -5721,8 +5753,11 @@ theorem inv_formula (cw r c u : ℂ) (hcw : cw ≠ 0) (hr : r ≠ 0) (hc : c ≠
     have hk2 : (c * u)⁻¹ * Complex.I / 2 ≠ 0 := by simp [hc, hu, hI]
     have h1 : c * u * (c * u) - 1 ≠ 0 := sub_ne_zero.2 hd
     have h2 : 1 - c * u * (c * u) ≠ 0 := sub_ne_zero.2 (Ne.symm hd)
-    rw [div_eq_div_iff (by rw [hD1]; exact mul_ne_zero hk1 h1)
-      (by rw [hD2]; exact mul_ne_zero hk2 h2)]
+    have hden1 : cw * (u * u) - cw * (r * c⁻¹) / (r * c) ≠ 0 := by
+      rw [hD1]; exact mul_ne_zero hk1 h1
+    have hden2 : ((c * u)⁻¹ - c * u) * Complex.I / 2 ≠ 0 := by
+      rw [hD2]; exact mul_ne_zero hk2 h2
+    rw [div_eq_div_iff hden1 hden2]
     field_simp
     try ring
 
@@ -5762,9 +5797,11 @@ theorem inv_cis (o : Opening) (hz : 0 < o.z.im) (y : ℝ) :
     rw [ofReal_sin_eq, hu, ← Complex.exp_neg, neg_mul]
   have hs2 : ((Real.sin (Complex.arg o.z + y / 2) : ℝ) : ℂ) =
       ((c * u)⁻¹ - c * u) * Complex.I / 2 := by
-    rw [ofReal_sin_eq, hc, hu, ← Complex.exp_add, ← Complex.exp_neg, neg_mul]
-    push_cast
-    ring_nf
+    have e1 : ((Complex.arg o.z + y / 2 : ℝ) : ℂ) * Complex.I =
+        (Complex.arg o.z : ℂ) * Complex.I + ((y / 2 : ℝ) : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [ofReal_sin_eq, neg_mul, e1, neg_add, Complex.exp_add, Complex.exp_add, Complex.exp_neg,
+      Complex.exp_neg, ← hc, ← hu, mul_inv]
   show (cis (o.a.w + y) * star o.z - o.poleImage * o.z) / (cis (o.a.w + y) - o.poleImage) = _
   rw [Complex.ofReal_div, Complex.ofReal_mul, ← hr, hs1, hs2, hPz, hv, hsz, hP]
   exact inv_formula cw r c u hcw0 hr0 hc0 hu0
@@ -5922,8 +5959,8 @@ theorem word_ready (o : Opening) (hz : 0 < o.z.im) (hord : o.a.ordered)
     obtain ⟨j, hj, hm⟩ := mem_right (List.get_mem o.word.right i)
     rw [hm]
     exact ⟨location_nonneg o hz j (hord.2 j) hj, hρ j⟩
-  refine ⟨⟨fun a b _ => by rw [hsubL a b], fun i => (hL i).1, fun a b _ => by rw [hsubR a b],
-    fun i => (hR i).1⟩, ?_⟩
+  refine ⟨⟨fun a b _ => le_of_eq (congrArg o.word.xL (hsubL b a)), fun i => (hL i).1,
+    fun a b _ => le_of_eq (congrArg o.word.xR (hsubR a b)), fun i => (hR i).1⟩, ?_⟩
   unfold InteractingSLE.ForceWord.ThresholdCondition
   push_neg
   exact ⟨sum_gt_of_subsingleton hsubL _ _ fun i => (hL i).2,
@@ -5995,6 +6032,97 @@ theorem ae_decode_ray_lifted {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o :
   have hz : 0 < o.z.im := by linarith [hv.2.1, hv.2.2.1]
   exact ae_decode_ray_step' hk h41 hN ht (word_ready_lifted o hv hz hρ ho)
     (word_locations_outside hfar) hG
+
+/-! ### The edge case: the mark at the tip (location `0`) -/
+
+theorem ofFn_eq_singleton (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx) :
+    (List.ofFn fun i : o.a.Idx => i) = [i0] := by
+  have h := List.eq_replicate_iff.2
+    ⟨(by simp [hlen] : (List.ofFn fun i : o.a.Idx => i).length = 1), fun b _ =>
+      Fin.ext (by have := b.isLt; have := i0.isLt; omega)⟩
+  simpa using h
+
+theorem word_of_lt_pivot (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx)
+    (h : o.a.gap i0 < o.pivot) : o.word = ⟨[], [(o.location i0, o.a.ρ i0)]⟩ := by
+  have hl := ofFn_eq_singleton o hlen i0
+  have hn : ¬ o.pivot < o.a.gap i0 := not_lt.2 h.le
+  simp [Opening.word, hl, hn, h]
+
+theorem word_of_pivot_lt (o : Opening) (hlen : o.a.data.length = 1) (i0 : o.a.Idx)
+    (h : o.pivot < o.a.gap i0) : o.word = ⟨[(o.location i0, o.a.ρ i0)], []⟩ := by
+  have hl := ofFn_eq_singleton o hlen i0
+  have hn : ¬ o.a.gap i0 < o.pivot := not_lt.2 h.le
+  simp [Opening.word, hl, hn, h]
+
+theorem location_zero_of_gap (o : Opening) (hz : 0 < o.z.im) (i : o.a.Idx)
+    (hg : o.a.gap i = 0 ∨ o.a.gap i = 2 * π) : o.location i = 0 := by
+  rcases hg with h | h
+  · rw [location_eq o hz, h, zero_div, Real.sin_zero, mul_zero, zero_div]
+  · rw [location_eq o hz, h, show 2 * π / 2 = π by ring, Real.sin_pi, mul_zero, zero_div]
+
+theorem lifted_ρ_eq (o : Opening) {e : PlaneRay} {ρ s : ℝ} (ho : o.a = e.lifted ρ s) :
+    ∀ j, o.a.ρ j = ρ := by
+  obtain ⟨a, z, R, x⟩ := o
+  change a = e.lifted ρ s at ho
+  subst ho
+  intro j
+  obtain ⟨k, hk⟩ := j
+  have hk1 : k < 1 := hk
+  obtain rfl : k = 0 := by omega
+  rfl
+
+theorem lifted_length_eq (o : Opening) {e : PlaneRay} {ρ s : ℝ} (ho : o.a = e.lifted ρ s) :
+    o.a.data.length = 1 := by
+  rw [ho]; rfl
+
+/-- **Ray decoder in the edge case `gap = 0`** (force point at the tip, `X(s) = 2π`): the
+opening word is the fixed word with one mark `(0, ρ)` on the right, decoded by its own fixed
+4.6 opening graph. -/
+theorem ae_decode_ray_lifted_right0 {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k)
+    {o : Opening} (hv : o.valid) {e : PlaneRay} {ρ s : ℝ} (hρ : -2 < ρ)
+    (ho : o.a = e.lifted ρ s) (hgap : ∀ j, o.a.gap j = 0) {N : Nest} (hN : N.valid)
+    {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k ⟨[], [(0, ρ)]⟩ G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 := by
+  have hz : 0 < o.z.im := by linarith [hv.2.1, hv.2.2.1]
+  have hw := word_ready_lifted o hv hz hρ ho
+  have hlen := lifted_length_eq o ho
+  let i0 : o.a.Idx := ⟨0, by rw [hlen]; exact Nat.one_pos⟩
+  have hlt : o.a.gap i0 < o.pivot := by
+    rw [hgap i0, pivot_eq o hz]; linarith [(arg_mem hz).2]
+  have hword : o.word = ⟨[], [(0, ρ)]⟩ := by
+    rw [word_of_lt_pivot o hlen i0 hlt, location_zero_of_gap o hz i0 (Or.inl (hgap i0)),
+      lifted_ρ_eq o ho i0]
+  have hw0 : (⟨[], [(0, ρ)]⟩ : Word).ready := hword ▸ hw
+  have hmatch : o.model.matchesOn N k (N4_6.idLaunch ⟨[], [(0, ρ)]⟩) := by
+    show (N4_6.idLaunch o.word).matchesOn N k _
+    rw [hword]
+    exact N4_6.idLaunch_matches N k _
+  exact ae_decode_ray_step_word hk h41 hN ht (model_valid hN hw) hw0 hmatch hG
+
+/-- **Ray decoder in the edge case `gap = 2π`** (force point at the tip, `X(s) = 0`): one mark
+`(0, ρ)` on the left. -/
+theorem ae_decode_ray_lifted_left0 {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k)
+    {o : Opening} (hv : o.valid) {e : PlaneRay} {ρ s : ℝ} (hρ : -2 < ρ)
+    (ho : o.a = e.lifted ρ s) (hgap : ∀ j, o.a.gap j = 2 * π) {N : Nest} (hN : N.valid)
+    {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k ⟨[(0, ρ)], []⟩ G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 := by
+  have hz : 0 < o.z.im := by linarith [hv.2.1, hv.2.2.1]
+  have hw := word_ready_lifted o hv hz hρ ho
+  have hlen := lifted_length_eq o ho
+  let i0 : o.a.Idx := ⟨0, by rw [hlen]; exact Nat.one_pos⟩
+  have hlt : o.pivot < o.a.gap i0 := by
+    rw [hgap i0, pivot_eq o hz]; linarith [(arg_mem hz).1]
+  have hword : o.word = ⟨[(0, ρ)], []⟩ := by
+    rw [word_of_pivot_lt o hlen i0 hlt, location_zero_of_gap o hz i0 (Or.inr (hgap i0)),
+      lifted_ρ_eq o ho i0]
+  have hw0 : (⟨[(0, ρ)], []⟩ : Word).ready := hword ▸ hw
+  have hmatch : o.model.matchesOn N k (N4_6.idLaunch ⟨[(0, ρ)], []⟩) := by
+    show (N4_6.idLaunch o.word).matchesOn N k _
+    rw [hword]
+    exact N4_6.idLaunch_matches N k _
+  exact ae_decode_ray_step_word hk h41 hN ht (model_valid hN hw) hw0 hmatch hG
 
 end OpeningWord
 
@@ -6858,3 +6986,13 @@ end
 #print axioms IGBlueprint.Lib.N27_1.CapEnergy.energy_add_le
 #print axioms IGBlueprint.Lib.N27_1.CapEnergy.tendsto_energy_combined
 #print axioms IGBlueprint.Lib.N27_1.CapEnergy.combined_mem
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.ofFn_eq_singleton
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.word_of_lt_pivot
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.word_of_pivot_lt
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.location_zero_of_gap
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.lifted_ρ_eq
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.lifted_length_eq
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted_right0
+#print axioms IGBlueprint.Lib.N27_1.OpeningWord.ae_decode_ray_lifted_left0
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_idLaunch_word
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_ray_step_word

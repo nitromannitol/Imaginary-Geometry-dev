@@ -16,7 +16,7 @@ open N27_5ActualLaunchRead N27_5SelectedGeometry N27_5SelectedOpenings
 open N27_5SelectedFrontier N27_5SelectedTransitions N27_5PhysicalOpening
 open N27_5LiveHistory N27_5SampleLiveLog N27_5RecordedBankRead
 open N27_5PairedMeanMatch N27_5GatePairAccess N27_5GateChartRead
-open N27_5GateNormalization N27_5GateData
+open N27_5GateNormalization N27_5GateData N27_5PhysicalPhase
 
 /-- A common field survivor which excludes the actual complete old
 history is inside the individual physical survivor. -/
@@ -32,10 +32,17 @@ theorem le_individual {W B : Window} {z : ℂ} {γ : Ray} {k θ q : ℝ}
 
 /-- All calibrated mean data retain the literal normalized chart,
 the canonical Borel phase and the common pair of reference heights. -/
-structure Matched (S : Window) (F : ℂ→ℂ) (m : ℂ→ℝ) (k θ φ : ℝ) where
+structure Matched (S : Window) (F : ℂ→ℂ) (m : ℂ→ℝ) (k θ φ : ℝ)
+    (T₁ T₂ : ℂ→ℂ) (b₁ b₂ : ℂ→ℝ) where
   conformal : IsConformalBijection F H (points S)
   leftTurn : ℤ
   rightTurn : ℤ
+  δ₀ : ℝ
+  δ₁ : ℝ
+  turnPositive₀ : 0<δ₀
+  turnPositive₁ : 0<δ₁
+  turn₀ : ∀ z∈halfDisk δ₀,b₁ z-turnRead F (T₁ z) (T₁ z)=(deriv T₁ z).arg+(leftTurn:ℝ)*fullTurn
+  turn₁ : ∀ z∈halfDisk δ₁,b₂ z-turnRead F (T₂ z) (T₂ z)=(deriv T₂ z).arg+(rightTurn:ℝ)*fullTurn
   r₀ : ℝ
   r₁ : ℝ
   positive₀ : 0<r₀
@@ -74,7 +81,9 @@ theorem from_records {W B : Window} (hW : W≠⊤) {k : ℝ} (hk : flowing k)
       (physical (Ray.atClock (around W (z g.i)) (γ g.i) g.cutA.q) g.cutA.q (z g.i) A₁.opening.o)
       (physical (Ray.atClock (around W (z g.j)) (γ g.j) g.cutB.q) g.cutB.q (z g.j) A₂.opening.o)
       (3*A₁.opening.o.R) (3*A₂.opening.o.R)) :
-    Nonempty (Matched ⟨g.domain,domain_open g⟩ (F∘diskChart T.pole T.u T.v) mUnion k (θ g.i) (θ g.j)) := by
+    Nonempty (Matched ⟨g.domain,domain_open g⟩ (F∘diskChart T.pole T.u T.v) mUnion k (θ g.i) (θ g.j) T.T₁ T.T₂
+      (ownPhase (Ray.atClock (around W (z g.i)) (γ g.i) g.cutA.q) g.cutA.q A₁.opening.o)
+      (ownPhase (Ray.atClock (around W (z g.j)) (γ g.j) g.cutB.q) g.cutB.q A₂.opening.o)) := by
   let U := F∘diskChart T.pole T.u T.v
   have hBW : B≤W := by change points B⊆points W;rw [hB];exact diff_subset
   have hO : g.region.domain⊆points W := by
@@ -90,18 +99,20 @@ theorem from_records {W B : Window} (hW : W≠⊤) {k : ℝ} (hk : flowing k)
   have hBB := le_individual (hL g.j) (hH g.j) hq₂ hBW hCl₂
   obtain ⟨hA,hB'⟩ := launch_frontiers g
   have hS := domain_eq_residual g
-  obtain ⟨left⟩ := from_record hW hk (hL g.i) (hH g.i) (hGeo g.i) g.cutA.fresh A₁
+  obtain ⟨left,hf₁,hT₁,hb₁⟩ := from_record hW hk (hL g.i) (hH g.i) (hGeo g.i) g.cutA.fresh A₁
     g.region.domain_open hO isClosed_closure hA.2 hS g.tailA hSB hBW hP₁ R₁ hBA hm hRep
-    T.small₁.1 T.analytic₁ T.real₁ T.map₁ T.inj₁ (by simpa using T.base₁) T.chart₁
-  obtain ⟨right⟩ := from_record hW hk (hL g.j) (hH g.j) (hGeo g.j) g.cutB.fresh A₂
+    T.small₁.1 T.analytic₁ T.real₁ T.map₁ T.inj₁ (x:=0) (by simpa using T.base₁) T.chart₁
+  obtain ⟨right,hf₂,hT₂,hb₂⟩ := from_record hW hk (hL g.j) (hH g.j) (hGeo g.j) g.cutB.fresh A₂
     g.region.domain_open hO isClosed_closure hB'.2 (by rw [union_comm];exact hS) g.tailB hSB hBW hP₂ R₂ hBB hm hRep
-    T.small₂.1 T.analytic₂ T.real₂ T.map₂ T.inj₂ (by simpa using T.base₂) T.chart₂
+    T.small₂.1 T.analytic₂ T.real₂ T.map₂ T.inj₂ (x:=1) (by simpa using T.base₂) T.chart₂
   have hU : IsConformalBijection U H g.domain := normalized_chart hF T.order
   have hPhase := (turnRead_full_spec hU.1 hU.2.injOn).1
   let S : Window := ⟨g.domain,domain_open g⟩
   have hmS : Harmonic (points S) mUnion := hm.mono hSB
-  obtain ⟨i,j,R₀,R₁,hR₀,hR₁,hM₀,hM₁⟩ := paired_match (S:=S) hU.1 hU.2.mapsTo hmS hPhase left right
-  exact ⟨⟨hU,i,j,R₀,R₁,hR₀,hR₁,hM₀,hM₁⟩⟩
+  obtain ⟨i,j,δ₀,δ₁,R₀,R₁,hδ₀,hδ₀r,hδ₁,hδ₁r,hTurn₀,hTurn₁,hR₀,hR₁,hM₀,hM₁⟩ :=
+    paired_match_full (S:=S) hU.1 hU.2.mapsTo hmS hPhase left right
+  exact ⟨⟨hU,i,j,δ₀,δ₁,hδ₀,hδ₁,by simpa only [hT₁,hb₁] using hTurn₀,
+    by simpa only [hT₂,hb₂] using hTurn₁,R₀,R₁,hR₀,hR₁,hM₀,hM₁⟩⟩
 
 end IGBlueprint.Lib.N27_5SelectedMean
 

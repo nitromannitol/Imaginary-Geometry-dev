@@ -48,7 +48,7 @@ theorem survivor_tube_paths {q b C : ℝ} (hq : 0<q) {o : Opening} {N : Nest} (h
   filter_upwards [survivor_path_data hq hu.1 hJ] with r hr
   have hGen (t : ℝ≥0) : diskGenerated r.W t := hr.2.1.2 t (hr.1.symm ▸ ENNReal.coe_lt_top)
   have htip : Continuous r.tip := by
-    rw [continuous_iff_continuousOn_univ]
+    rw [←continuousOn_univ]
     exact hr.2.1.1.mono fun t _=>hr.1.symm ▸ ENNReal.coe_lt_top
   refine ⟨htip,fun t=>N20_1T.tipM_eq hr.2.2.1 (hGen t),?_,?_,radial_escapes_closed hr.2.2.1 hGen hK.isClosed h0⟩
   · intro t
