@@ -59,7 +59,7 @@ theorem actual_room_pair {k : ℝ} {w₁ w₂ : Word} (hw₁ : w₁.ready) (hw�
       EqOn A.embed (fun z=>pt (L₁ (primCode X (value z)))) (closure (onSphere (diskRadiiNest i).outer.inside)) ∧
       EqOn B.embed (fun z=>pt (L₂ (primCode X (value z)))) (closure (onSphere (diskRadiiNest i).outer.inside)) ∧
       (∀ v∈Icc 0 t,c₁.run v∉A.embed '' (diskRadiiNest i).inner.edge.trace) ∧
-      (∀ v∈Icc 0 u,c₂.run v∉B.embed '' (diskRadiiNest i).inner.edge.trace) := by
+      (∀ v∈Icc 0 u,c₂.run v∉B.embed '' (diskRadiiNest i).inner.edge.trace) ∧ Good X ∧ X∈ChartCodeGood := by
   obtain ⟨i,X,A,B,hAv,hBv,hSeg,hAE,hBE,hRoom,hXGood⟩ := actual_common_chart_launch
     hw₁ hw₂ hc₁ hc₂ ht₁ ht₂ hW hTest₁ hTest₂ hCode
     hL₁d hL₂d hL₁i hL₂i hL₁0 hL₂0 hL₁H hL₂H
@@ -68,7 +68,7 @@ theorem actual_room_pair {k : ℝ} {w₁ w₂ : Word} (hw₁ : w₁.ready) (hw�
   have hRmap := hXGood.1.mapsTo
   have hRsy : ∀ z∈ball (0:ℂ) 1,primCode X (conj z)=conj (primCode X z) :=
     fun z _=>primCode_conj X z
-  refine ⟨i,X,A,B,hAv,hBv,hSeg,hAE,hBE,?_,?_⟩
+  refine ⟨i,X,A,B,hAv,hBv,hSeg,hAE,hBE,?_,?_,hXGood.1,hXGood.2⟩
   · intro v hv
     have hvT : c₁.run v∈(c₁.part 0 t).trace := by
       rw [N15_1.trace_part c₁ le_rfl ht0 ht.le]
