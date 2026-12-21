@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N22_1AeMapSourceSigma
+#print axioms IGBlueprint.Lib.N22_1.ae_map_pred_source_sigmaFinite
+#print axioms IGBlueprint.Lib.N22_1.ae_map_continuous_ray_sigmaFinite

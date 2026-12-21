@@ -1,0 +1,313 @@
+commit bc985f40f68c7f2b867939950ce8095474cf53b2
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:42:07 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:42:07 2026 -0500
+
+    Prove the localized actual center-mode mixed product martingale.
+
+diff --git a/IGBlueprint/Lib/N21_3ActualCenterCross.lean b/IGBlueprint/Lib/N21_3ActualCenterCross.lean
+new file mode 100644
+index 00000000..4908ff1a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ActualCenterCross.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N21_3CenterCrossStep
++import IGBlueprint.Lib.N21_3CenterModeMart
++import IGBlueprint.Lib.N21_3CenterReads
++
++set_option autoImplicit false
++set_option maxHeartbeats 1800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito InteractingSLE QuantumZipper.CA.Koebe
++
++theorem actual_center_mode_cross {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {δ : ℝ} {T : ℝ≥0} (hδ0 : 0 ≤ δ) (hδ : δ < koebeCovConst*Real.exp (-(T:ℝ)))
++    (b ψ : LQGMetric.TestOn puncPlane) (hbs : ∀ x,δ<‖x‖ → b x=0) (hbm : ∫ z,b z=0)
++    (hψ0 : ∀ x,0 ≤ ψ x) (hψ1 : ∫ z,ψ z=1) (hψs : ∀ x,δ<‖x‖ → ψ x=0)
++    (hψr : ∀ (c : Circle) (y : ℂ),ψ (c*y)=ψ y)
++    {mval : ℝ → PlanePair p → ℝ}
++    (hmode : ∀ u : ℝ,u ≤ T  →  ∀ᵐ x∂J,∀ (M : PlaneField) (n : ℤ),
++      Represents M (x.1.outside u) (fun z=>x.1.mean p u z+n*p.r) → M (planeTest b)=mval u x)
++    {w : ℝ} (hw : w≠0) (hwr : ∃ k : ℤ,p.r*w=2*π*(k:ℝ))
++    {L Y : ℝ → PlanePair p → ℝ}
++    (hLm : ∀ u,0 ≤ u → Measurable[recFilt J p.ρ u] (L u))
++    (hLe : ∀ u,0 ≤ u → ∀ᵐ x∂J,(L u x:AddCircle p.r)=centerValue x.1 p u)
++    (hB : IsFilteredBrownianReal (recFiltNN J p.ρ) (fun t x=>L t x-L 0 x) J)
++    (hBs : IsSqMart (recFiltNN J p.ρ) J (fun t x=>L t x-L 0 x) (fun t _=>(t:ℝ)))
++    (hYm : ∀ u : ℝ,0 ≤ u → u ≤ T → Measurable[recFilt J p.ρ u] (Y u))
++    (hYe : ∀ u : ℝ,0 ≤ u → u ≤ T → Y u=ᵐ[J] mval u)
++    {S : Set (PlanePair p)} (hS : MeasurableSet[recFilt J p.ρ 0] S)
++    (hSa : ∀ x ∈ S,x.1.admissible) {U : ℝ≥0 → PlanePair p → ℝ}
++    (hM : IsSqMart (recFiltNN J p.ρ) J (fun t=>S.indicator (Y (min (t:ℝ) T))) U)
++    {K D : ℝ} (hK : 0 ≤ K) (hD : 0 ≤ D)
++    (hBd : ∀ u ∈ Icc 0 (T:ℝ),∀ x ∈ S,|mval u x| ≤ K ∧ |planeVar x.1 u b| ≤ K ∧
++      |planeCross x.1 u b ψ| ≤ K ∧ |planeVar x.1 u ψ| ≤ K)
++    (hRate : ∀ x ∈ S,∀ s t : ℝ,0 ≤ s → s ≤ t → t ≤ T → |planeCross x.1 s b ψ-planeCross x.1 t b ψ| ≤ D*(t-s)) :
++    ∃ C : ℝ → PlanePair p → ℝ,
++      (∀ u,u ∈ Icc 0 (T:ℝ) → Measurable[recFilt J p.ρ u] (C u)) ∧
++      (∀ u,u ∈ Icc 0 (T:ℝ) → C u=ᵐ[J] fun x=>planeCross x.1 u b ψ) ∧
++      Martingale (fun (t : ℝ≥0) x=>S.indicator (Y (min (t:ℝ) T)) x*(L (min (t:ℝ) T) x-L 0 x)+
++        S.indicator (C (min (t:ℝ) T)) x) (recFiltNN J p.ρ) J := by
++  haveI := hJ.1
++  have hRead (u : ℝ) : ∃ V C : PlanePair p → ℝ,
++      (u ∈ Icc 0 (T:ℝ) → StronglyMeasurable[recFilt J p.ρ u] V ∧ StronglyMeasurable[recFilt J p.ρ u] C ∧
++        (V=ᵐ[J] fun x=>planeVar x.1 u ψ) ∧ (C=ᵐ[J] fun x=>planeCross x.1 u b ψ)) := by
++    by_cases h : u ∈ Icc 0 (T:ℝ)
++    · obtain ⟨⟨V,hVm,hVe⟩,⟨C,hCm,hCe⟩⟩ := plane_center_cross_reads hJ hδ b ψ hbm hψ1 hbs hψs hw hwr h.2
++      exact ⟨V,C,fun _=>⟨hVm,hCm,hVe.symm,hCe.symm⟩⟩
++    · exact ⟨0,0,fun h'=>False.elim (h h')⟩
++  choose V C hVC using hRead
++  have hVm (u : ℝ) (hu : 0 ≤ u) (huT : u ≤ T) : Measurable[recFilt J p.ρ u] (V u) := (hVC u ⟨hu,huT⟩).1.measurable
++  have hCm (u : ℝ) (hu : 0 ≤ u) (huT : u ≤ T) : Measurable[recFilt J p.ρ u] (C u) := (hVC u ⟨hu,huT⟩).2.1.measurable
++  have hVe (u : ℝ) (hu : 0 ≤ u) (huT : u ≤ T) := (hVC u ⟨hu,huT⟩).2.2.1
++  have hCe (u : ℝ) (hu : 0 ≤ u) (huT : u ≤ T) := (hVC u ⟨hu,huT⟩).2.2.2
++  refine ⟨C,fun u hu=>hCm u hu.1 hu.2,fun u hu=>hCe u hu.1 hu.2,?_⟩
++  have hS' := (recFilt J p.ρ).le 0 _ hS
++  have hBd' (s t : ℝ≥0) (hst : s ≤ t) (ht : t ≤ T) : ∀ᵐ x∂J.restrict S,
++      |Y s x| ≤ K ∧ |Y t x| ≤ K ∧ |C s x| ≤ K ∧ |C t x| ≤ K ∧ |C s x-C t x| ≤ D*((t:ℝ)-s) := by
++    have hsT : (s:ℝ) ≤ T := NNReal.coe_le_coe.2 (hst.trans ht)
++    have htT : (t:ℝ) ≤ T := NNReal.coe_le_coe.2 ht
++    filter_upwards [ae_restrict_mem hS',ae_restrict_of_ae (hYe s s.2 hsT),ae_restrict_of_ae (hYe t t.2 htT),
++      ae_restrict_of_ae (hCe s s.2 hsT),ae_restrict_of_ae (hCe t t.2 htT)] with x hx hys hyt hcs hct
++    rw [hys,hyt,hcs,hct]
++    have hs := hBd s ⟨s.2,hsT⟩ x hx
++    have ht := hBd t ⟨t.2,htT⟩ x hx
++    exact ⟨hs.1,ht.1,hs.2.2.1,ht.2.2.1,hRate x hx s t s.2 (NNReal.coe_le_coe.2 hst) htT⟩
++  have hTw (s t : ℝ≥0) (hst : s ≤ t) (ht : t ≤ T) (A : Set (PlanePair p)) (hA : MeasurableSet[recFiltNN J p.ρ s] A) :
++      (∫ x in A∩S,cexp (I*((w*((L t x-L 0 x)-(L s x-L 0 x)):ℝ):ℂ))*(I*(Y t x:ℂ)-(w*C t x:ℝ))∂J)=
++        (Real.exp (-(w^2*((t:ℝ)-s))/2):ℂ)*∫ x in A∩S,I*(Y s x:ℂ)-(w*C s x:ℝ)∂J := by
++    have hh := center_mode_twist_step hJ hδ0 hδ b ψ hbs hbm hψ0 hψ1 hψs hψr hmode hw hwr
++      hLm hLe hYm hYe hCm hCe hVm hVe hS hSa hK hBd s.2 (NNReal.coe_le_coe.2 hst) (NNReal.coe_le_coe.2 ht) hA
++    simp_rw [sub_sub_sub_cancel_right]
++    convert hh using 2 <;> rfl
++  have h := center_mode_martingale hB hBs (T:=T)
++    (Y:=fun t=>Y t) (C:=fun t=>C t)
++    (fun t ht=>hYm t t.2 (NNReal.coe_le_coe.2 ht))
++    (fun t ht=>hCm t t.2 (NNReal.coe_le_coe.2 ht)) hS
++    (show IsSqMart (recFiltNN J p.ρ) J (fun t=>S.indicator (Y ((min t T:ℝ≥0):ℝ))) U by simpa only [NNReal.coe_min] using hM)
++    hK hD hw hBd' hTw
++  simpa only [NNReal.coe_min] using h
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3CenterModeMart.lean b/IGBlueprint/Lib/N21_3CenterModeMart.lean
+new file mode 100644
+index 00000000..9cab3e8d
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CenterModeMart.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N21_3RealCrossStep
++import IGBlueprint.Lib.N21_3DeterministicClamp
++
++set_option autoImplicit false
++set_option maxHeartbeats 1400000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito InteractingSLE
++
++theorem center_mode_martingale {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)}
++    {B : ℝ≥0→Ω→ℝ} (hB : IsFilteredBrownianReal F B P)
++    (hBs : IsSqMart F P B (fun t _=>(t:ℝ))) {T : ℝ≥0}
++    {Y C : ℝ≥0→Ω→ℝ}
++    (hY : ∀ t≤T,Measurable[F t] (Y t)) (hC : ∀ t≤T,Measurable[F t] (C t))
++    {S : Set Ω} (hS : MeasurableSet[F 0] S) {U : ℝ≥0→Ω→ℝ}
++    (hM : IsSqMart F P (fun t=>S.indicator (Y (min t T))) U)
++    {K D w : ℝ} (hK : 0≤K) (hD : 0≤D) (hw : w≠0)
++    (hBd : ∀ s t : ℝ≥0,s≤t→t≤T→∀ᵐ x∂P.restrict S,
++      |Y s x|≤K ∧ |Y t x|≤K ∧ |C s x|≤K ∧ |C t x|≤K ∧ |C s x-C t x|≤D*((t:ℝ)-s))
++    (hTw : ∀ s t : ℝ≥0,s≤t→t≤T→∀ A : Set Ω,MeasurableSet[F s] A →
++      (∫ x in A∩S,cexp (I*((w*(B t x-B s x):ℝ):ℂ))*(I*(Y t x:ℂ)-(w*C t x:ℝ))∂P)=
++        (Real.exp (-(w^2*((t:ℝ)-s))/2):ℂ)*∫ x in A∩S,I*(Y s x:ℂ)-(w*C s x:ℝ)∂P) :
++    Martingale (fun t x=>S.indicator (Y (min t T)) x*B (min t T) x+S.indicator (C (min t T)) x) F P := by
++  let B' (t : ℝ≥0) := B (min t T)
++  let M (t : ℝ≥0) := S.indicator (Y (min t T))
++  let A' (t : ℝ≥0) := -S.indicator (C (min t T))
++  have hs : MeasurableSet S := F.le 0 S hS
++  have hA' : StronglyAdapted F A' := fun t=>(((hC (min t T) (min_le_right _ _)).mono (F.mono (min_le_left _ _)) le_rfl).indicator (F.mono (zero_le : (0 : ℝ≥0) ≤ _) S hS)).stronglyMeasurable.neg
++  have hi (t : ℝ≥0) : Integrable (A' t) P := by
++    have h := hBd (min t T) (min t T) le_rfl (min_le_right _ _)
++    refine Integrable.of_bound ((hA' t).mono (F.le t)).aestronglyMeasurable K ?_
++    have hmem : ∀ᵐ x∂P,x∈S→|C (min t T) x|≤K := (ae_restrict_iff' hs).1 (h.mono fun x hx=>hx.2.2.1)
++    filter_upwards [hmem] with x hx
++    by_cases hxS : x∈S
++    · simpa [A',hxS,Real.norm_eq_abs] using hx hxS
++    · simp [A',hxS,hK]
++  let Q := 2*K*w^2/6*(∫ y,|y|^3∂gaussianReal 0 1)+D*|w| *(∫ y,|y|^1∂gaussianReal 0 1)
++  have hQ : 0≤Q := by
++    unfold Q
++    exact add_nonneg (mul_nonneg (by positivity) (integral_nonneg fun _=>pow_nonneg (abs_nonneg _) _))
++      (mul_nonneg (by positivity) (integral_nonneg fun _=>pow_nonneg (abs_nonneg _) _))
++  have hM' : IsSqMart F P M U := hM
++  have hB' : IsSqMart F P B' (fun t _=>((min t T:ℝ≥0):ℝ)) := isSqMart_min_const hBs T
++  have hCross := martingale_of_cross_mesh hM' hB' hA' hi hQ ?_
++  · simpa [M,B',A',Pi.neg_apply] using hCross
++  · intro s t hst A hA
++    by_cases hsT : s≤T
++    · let v := min t T
++      have hsv : s≤v := le_min hst hsT
++      have hvT : v≤T := min_le_right _ _
++      have hAv : MeasurableSet[F s] (A∩S) := hA.inter (F.mono (zero_le : (0 : ℝ≥0) ≤ _) S hS)
++      have hb := (hBd s v hsv hvT).mono fun x hx=>hx
++      have hAb : ∀ᵐ x∂P.restrict (A∩S),|Y s x|≤K ∧ |Y v x|≤K ∧ |C s x|≤K ∧ |C v x|≤K ∧ |C s x-C v x|≤D*((v:ℝ)-s) := by
++        rw [← Measure.restrict_restrict (F.le s A hA)]
++        exact ae_restrict_of_ae hb
++      have he := real_cross_step_error hB hsv hAv (hY s hsT) (hC s hsT)
++        ((hY v hvT).mono (F.le v) le_rfl) ((hC v hvT).mono (F.le v) le_rfl)
++        hK hD hw hAb (hTw s v hsv hvT A hA)
++      have hM' : (fun x=>(M t x-M s x)*(B' t x-B' s x))=
++        S.indicator (fun x=>(Y v x-Y s x)*(B v x-B s x)) := by
++        funext x
++        by_cases hx : x∈S <;> simp [M,B',v,min_eq_left hsT,hx]
++      have hC' : (fun x=>A' t x-A' s x)=S.indicator (fun x=>C s x-C v x) := by
++        funext x
++        by_cases hx : x∈S <;> simp [A',v,min_eq_left hsT,hx] <;> ring
++      rw [hM',hC',integral_indicator hs,integral_indicator hs,Measure.restrict_restrict hs,inter_comm S A]
++      refine he.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Real.sqrt_nonneg _) (Real.sqrt_le_sqrt ?_) 3) hQ)
++      have hv : (v:ℝ)≤t := NNReal.coe_le_coe.2 (min_le_left _ _)
++      linarith
++    · have hst' : T ≤ s := le_of_not_ge hsT
++      have htt : T ≤ t := hst'.trans hst
++      simp [M,B',A',min_eq_right hst',min_eq_right htt]
++      positivity
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3CrossRateBounds.lean b/IGBlueprint/Lib/N21_3CrossRateBounds.lean
+new file mode 100644
+index 00000000..fc2413cb
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CrossRateBounds.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.Lib.N21_3CenterCrossRate
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib QuantumZipper.CA.Koebe
++
++theorem centerCross_rate_bound {e : PlaneRay} (he : e.admissible) {T : ℝ} (hT : 0 ≤ T)
++    {b ψ : LQGMetric.TestOn puncPlane} {trg : ℝ → ℝ} (htrg : ∀ x,|trg x| ≤ 1) (htrgc : Continuous trg)
++    {c : ℝ} (hEq : ∀ u ∈ Icc 0 T,planeCross e 0 b ψ-planeCross e u b ψ=
++      ∫ v in (0:ℝ)..u,centerCrossDens trg c e v)
++    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ T) :
++    |planeCross e s b ψ-planeCross e t b ψ| ≤ Real.exp T*|c| *(t-s) := by
++  have hI : ∀ u ∈ Icc 0 T,IntervalIntegrable (centerCrossDens trg c e) volume 0 u := fun u hu=>
++    ((continuousOn_centerCrossDens htrgc c he hT).mono (Icc_subset_Icc le_rfl hu.2)).intervalIntegrable_of_Icc hu.1
++  have heq : planeCross e s b ψ-planeCross e t b ψ=∫ v in s..t,centerCrossDens trg c e v := by
++    rw [← intervalIntegral.integral_interval_sub_left (hI t ⟨hs.trans hst,ht⟩) (hI s ⟨hs,hst.trans ht⟩),
++      ← hEq _ ⟨hs,hst.trans ht⟩,← hEq _ ⟨hs.trans hst,ht⟩]
++    ring
++  rw [heq,← Real.norm_eq_abs]
++  have h := intervalIntegral.norm_integral_le_of_norm_le_const (a:=s) (b:=t) (C:=Real.exp T*|c|) (f:=centerCrossDens trg c e) (fun u hu=>by
++    rw [uIoc_of_le hst] at hu
++    simpa [Real.norm_eq_abs] using centerCrossDens_abs htrg c e (hu.2.trans ht))
++  simpa [abs_of_nonneg (sub_nonneg.2 hst)] using h
++
++theorem centerCross_initial_bound {e : PlaneRay} (he : e.admissible) {T : ℝ} (hT : 0 ≤ T)
++    {b ψ : LQGMetric.TestOn puncPlane} {trg : ℝ → ℝ} (htrg : ∀ x,|trg x| ≤ 1) (htrgc : Continuous trg)
++    {c : ℝ} (hEq : ∀ u ∈ Icc 0 T,planeCross e 0 b ψ-planeCross e u b ψ=
++      ∫ v in (0:ℝ)..u,centerCrossDens trg c e v)
++    {K : ℝ} (hK : |planeCross e 0 b ψ| ≤ K) {u : ℝ} (hu : u ∈ Icc 0 T) :
++    |planeCross e u b ψ| ≤ K+Real.exp T*|c| *T := by
++  have h := centerCross_rate_bound he hT htrg htrgc hEq le_rfl hu.1 hu.2
++  rw [sub_zero] at h
++  calc
++    |planeCross e u b ψ|  ≤  |planeCross e 0 b ψ|+|planeCross e 0 b ψ-planeCross e u b ψ| := by
++      have h' := abs_sub (planeCross e 0 b ψ) (planeCross e 0 b ψ-planeCross e u b ψ)
++      rw [sub_sub_cancel] at h'
++      exact h'
++    _  ≤  _ := add_le_add hK (h.trans (mul_le_mul_of_nonneg_left hu.2 (by positivity)))
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3LiftBrownian.lean b/IGBlueprint/Lib/N21_3LiftBrownian.lean
+new file mode 100644
+index 00000000..fe68323a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3LiftBrownian.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N21_3Global
++import IGBlueprint.Lib.N21_3BrownianCrossSupport
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib InteractingSLE N2_2Ito
++
++theorem exists_adapted_lift_center {p : Seed} {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (hr : 0<p.r) :
++    ∃ L : ℝ→PlanePair p→ℝ,(∀ u,Measurable (L u)) ∧
++      (∀ u,0≤u→Measurable[recFilt J p.ρ u] (L u)) ∧
++      (∀ x,Continuous fun u=>L u x) ∧
++      (∀ u,0≤u→∀ᵐ x∂J,(L u x:AddCircle p.r)=centerValue x.1 p u) ∧
++      IsFilteredBrownianReal (recFiltNN J p.ρ) (fun t x=>L t x-L 0 x) J := by
++  haveI : IsProbabilityMeasure J := hJ.1
++  obtain ⟨L,hLm,hLad,hLc,hLN,hLchar⟩ := exists_lift_center_all hJ hr
++  refine ⟨L,hLm,hLad,hLc,hLN,Semimart.isFilteredBrownianReal_of_char (fun t => ?_)
++    (Eventually.of_forall fun ω => by simp) (Eventually.of_forall fun ω => ?_)
++    fun ξ s t hst A hA => ?_⟩
++  · exact (hLad t t.2).sub ((hLad 0 le_rfl).mono ((recFilt J p.ρ).mono t.2) le_rfl)
++  · exact ((hLc ω).comp NNReal.continuous_coe).sub continuous_const
++  · have h := hLchar s t s.2 (NNReal.coe_le_coe.2 hst) ξ A hA
++    convert h using 2
++    · ext ω; congr 1; push_cast; ring
++    · congr 1; push_cast; ring
++
++theorem recFilt_null {p : Seed} {J : Measure (PlanePair p)} {t : ℝ} {N : Set (PlanePair p)}
++    (hNm : MeasurableSet N) (hN : J N=0) : MeasurableSet[recFilt J p.ρ t] N := by
++  apply MeasurableSpace.measurableSet_generateFrom
++  refine ⟨hNm,∅,@MeasurableSet.empty _ (observed (fun x : PlanePair p=>x.1.record p.ρ t)),?_⟩
++  filter_upwards [measure_eq_zero_iff_ae_notMem.1 hN] with x hx
++  simp [hx]
++
++theorem recFilt_measurable_congr {p : Seed} {J : Measure (PlanePair p)} {t : ℝ} {A E : Set (PlanePair p)}
++    (hA : MeasurableSet A) (hE : MeasurableSet[recFilt J p.ρ t] E) (he : ∀ᵐ x∂J,x∈A↔x∈E) :
++    MeasurableSet[recFilt J p.ρ t] A :=
++  MeasurableSpace.measurableSet_generateFrom ⟨hA,known_congr (known_of_readSigma J _ hE) he⟩
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3SqMartLocalize.lean b/IGBlueprint/Lib/N21_3SqMartLocalize.lean
+new file mode 100644
+index 00000000..c5968ba7
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3SqMartLocalize.lean
+@@ -0,0 +1,31 @@
++import IGBlueprint.Lib.N21_3Mixed
++import IGBlueprint.Lib.N21_3DeterministicClamp
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito Semimart
++
++theorem isSqMart_indicator_initial {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {M C : ℝ≥0→Ω→ℝ}
++    (h : IsSqMart F P M C) {S : Set Ω} (hS : MeasurableSet[F 0] S) :
++    IsSqMart F P (fun t=>S.indicator (M t)) (fun t=>S.indicator (C t)) := by
++  refine ⟨martingale_indicator_of_zero h.mart hS,?_,fun t=>(h.memLp t).indicator (F.le 0 S hS)⟩
++  have he : (fun t x=>S.indicator (M t) x ^ 2-S.indicator (C t) x)=
++      (fun t=>S.indicator (fun x=>M t x^2-C t x)) := by
++    funext t x
++    by_cases hx:x∈S <;> simp [hx]
++  rw [he]
++  exact martingale_indicator_of_zero h.sq hS
++
++theorem mode_isSqMart_of_ItoData {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {ι : Type} [Fintype ι] [DecidableEq ι]
++    {X : ℝ≥0→Ω→ι→ℝ} {M : ι→ℝ≥0→Ω→ℝ} {b : ι→ℝ→Ω→ℝ} {a : ι→ι→ℝ→Ω→ℝ} {K : ℝ}
++    (h : ItoData P F X M b a K) (i : ι) :
++    IsSqMart F P (M i) (Ab a i i) := by
++  refine ⟨h.mart i,?_ ,fun t=>MemLp.of_bound (((h.mart i).1 t).mono (F.le t)).aestronglyMeasurable K (ae_of_all _ fun x=>by simpa [Real.norm_eq_abs] using h.bdd i t x)⟩
++  simpa [sq] using h.bracket i i
++
++end IGBlueprint.Lib.N21_3

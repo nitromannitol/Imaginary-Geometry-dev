@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteStopTransport
+#print axioms IGBlueprint.Lib.N22_1.absolute_exit_law_of_stop

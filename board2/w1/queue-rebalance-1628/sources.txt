@@ -1,0 +1,3 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardAbsoluteExitLastDraft.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphNextDraft.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCenterMarginalDraft.lean

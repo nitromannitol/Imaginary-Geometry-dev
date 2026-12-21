@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1SlabJointProduct
+#print axioms IGBlueprint.Lib.N22_1.joint_product_of_normalized_slabs

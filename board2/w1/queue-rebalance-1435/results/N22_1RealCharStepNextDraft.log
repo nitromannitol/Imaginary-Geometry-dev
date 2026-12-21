@@ -1,0 +1,46 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepNextDraft.lean:21:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepNextDraft.lean:22:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepNextDraft.lean:35:4: error: 'change' tactic failed, pattern
+  ∫ (x : ℝ), cis (n * x) ∂Measure.map F μ = ∫ (x : ℝ), cis (n * x) ∂Measure.map F ν
+is not definitionally equal to target
+  ∫ (x : ℝ), cexp (↑n * ↑x * I) ∂Measure.map F μ = ∫ (x : ℝ), cexp (↑n * ↑x * I) ∂Measure.map F ν
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepNextDraft.lean:74:111: error(lean.unknownIdentifier): Unknown identifier `IGBlueprint.Lib.norm_cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepNextDraft.lean:74:79: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsFiniteMeasure P
+G : MeasurableSpace Ω
+hG : G ≤ mΩ
+F : Ω → ℝ
+hF : Measurable F
+v w : Ω → ℝ
+hv : Integrable v P
+hw : Integrable w P
+hwm : StronglyMeasurable w
+h : ∀ (n : ℝ), P[fun x => cis (n * F x) * ↑(v x - w x) | G] =ᵐ[P] 0
+A : Set Ω
+hA : MeasurableSet A
+C : Set ℝ
+hC : MeasurableSet C
+hAi : MeasurableSet A
+Q : Measure Ω := P.restrict A
+hint : Integrable (fun x => v x - w x) Q
+n : ℝ
+hfn : Measurable fun x => cis (n * F x)
+x : Ω
+⊢ ‖cis (n * F x)‖ ≤ 1

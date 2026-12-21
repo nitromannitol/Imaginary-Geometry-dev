@@ -1,0 +1,116 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:31:66: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+N D : ℝ≥0 → Ω → ℝ
+T : Ω → ℝ≥0
+hN : StronglyAdapted F N
+hD : StronglyAdapted F D
+hDi : ∀ (t : ℝ≥0), Integrable (D t) P
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+C a : ℝ
+hTw :
+  ∀ (s t : ℝ≥0),
+    s ≤ t →
+      P[fun x => cis (a * N t x) * ↑(rexp (-(a ^ 2 * (C - min ↑t ↑(T x))) / 2)) * I * ↑(D t x) | ↑F s] =ᵐ[P] fun x =>
+        cis (a * N s x) * ↑(rexp (-(a ^ 2 * (C - min ↑s ↑(T x))) / 2)) * I * ↑(D s x)
+Z : ℝ≥0 → Ω → ℂ := fun t x => cis (a * N t x) * ↑(rexp (-(a ^ 2 * (C - min ↑t ↑(T x))) / 2)) * I * ↑(D t x)
+w : Ω → ℂ := fun x => -I * cis (-a * N 0 x) * ↑(rexp (a ^ 2 * C / 2))
+hW : ∀ (t : ℝ≥0), StronglyMeasurable w
+x : Ω
+⊢ ‖cexp (↑a ^ 2 * ↑C / 2)‖ ≤ rexp (a ^ 2 * C / 2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:41:10: error: Application type mismatch: The argument
+  Measurable.div_const
+    (Measurable.const_mul
+      (Measurable.sub measurable_const
+        (Measurable.comp (Continuous.measurable NNReal.continuous_coe)
+          (Measurable.mono (hℓ t) (Filtration.le F t) le_rfl)))
+      (-a ^ 2))
+    2
+has type
+  Measurable fun x => -a ^ 2 * ((fun x => ?m.737) - NNReal.toReal ∘ fun x => min t (T x)) x / 2
+but is expected to have type
+  Measurable fun x => -(a ^ 2 * (C - min ↑t ↑(T x))) / 2
+in the application
+  Measurable.comp Real.measurable_exp
+    (Measurable.div_const
+      (Measurable.const_mul
+        (Measurable.sub measurable_const
+          (Measurable.comp (Continuous.measurable NNReal.continuous_coe)
+            (Measurable.mono (hℓ t) (Filtration.le F t) le_rfl)))
+        (-a ^ 2))
+      2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:50:6: error: linarith failed to find a contradiction
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+N D : ℝ≥0 → Ω → ℝ
+T : Ω → ℝ≥0
+hN : StronglyAdapted F N
+hD : StronglyAdapted F D
+hDi : ∀ (t : ℝ≥0), Integrable (D t) P
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+C a : ℝ
+hTw :
+  ∀ (s t : ℝ≥0),
+    s ≤ t →
+      P[fun x => cis (a * N t x) * ↑(rexp (-(a ^ 2 * (C - min ↑t ↑(T x))) / 2)) * I * ↑(D t x) | ↑F s] =ᵐ[P] fun x =>
+        cis (a * N s x) * ↑(rexp (-(a ^ 2 * (C - min ↑s ↑(T x))) / 2)) * I * ↑(D s x)
+Z : ℝ≥0 → Ω → ℂ := fun t x => cis (a * N t x) * ↑(rexp (-(a ^ 2 * (C - min ↑t ↑(T x))) / 2)) * I * ↑(D t x)
+w : Ω → ℂ := fun x => -I * cis (-a * N 0 x) * ↑(rexp (a ^ 2 * C / 2))
+hW : ∀ (t : ℝ≥0), StronglyMeasurable w
+hb : ∀ᵐ (x : Ω) ∂P, ‖w x‖ ≤ rexp (a ^ 2 * C / 2)
+t : ℝ≥0
+f : Ω → ℂ := fun x => cis (a * N t x) * ↑(rexp (-(a ^ 2 * (C - min ↑t ↑(T x))) / 2)) * I
+hf : Measurable f
+hD' : Integrable (fun x => ↑(D t x)) P
+x : Ω
+hh : a ^ 2 * ↑(min t (T x)) ≤ a ^ 2 * ↑t
+a✝ : a ^ 2 * (↑t - C) / 2 < -(a ^ 2 * (C - min ↑t ↑(T x))) / 2
+⊢ False
+failed
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:65:11: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:32:12: warning: This simp argument is unused:
+  norm_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [w, IGBlueprint.Lib.norm_cis, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:32:46: warning: This simp argument is unused:
+  Complex.norm_real
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [w, norm_mul, IGBlueprint.Lib.norm_cis, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:32:64: warning: This simp argument is unused:
+  Real.norm_eq_abs
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [w, norm_mul, IGBlueprint.Lib.norm_cis, Complex.norm_real, abs_of_pos (Real.exp_pos _)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TwistedClockNormalizeDraft.lean:33:6: warning: This simp argument is unused:
+  abs_of_pos (Real.exp_pos _)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [w, norm_mul, IGBlueprint.Lib.norm_cis, Complex.norm_real, Real.norm_eq_abs]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

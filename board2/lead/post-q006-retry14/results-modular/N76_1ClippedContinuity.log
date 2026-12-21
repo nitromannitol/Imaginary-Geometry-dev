@@ -1,0 +1,7 @@
+'IGBlueprint.Lib.N76_1ClippedContinuity.continuous_clipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ClippedContinuity.compact_radius_buffer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ClippedContinuity.eventually_clipped_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

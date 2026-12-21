@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AmbientPredictor
+#print axioms IGBlueprint.Lib.N22_1.ambient_predictor_to_subdomain

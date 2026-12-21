@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1LogDistance.lean:33:15: error: Type mismatch
+  add_le_add_left hyy ?m.172
+has type
+  ‖y - y'‖ + ?m.172 ≤ D + ?m.172
+but is expected to have type
+  ‖x - y‖ + ‖y - y'‖ ≤ ‖x - y‖ + D
+'IGBlueprint.Lib.N76_1LogDistance.log_one_add_le_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1LogDistance.log_ratio_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

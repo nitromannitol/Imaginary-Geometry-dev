@@ -1,0 +1,568 @@
+commit 8b9c947995c3c36e47cb2a05b7f846e35ae1b397
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:50:49 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:50:49 2026 -0500
+
+    Derive sampled force equations through legal collision groups
+
+diff --git a/IGBlueprint/Lib/N29_4AugmentedOrder.lean b/IGBlueprint/Lib/N29_4AugmentedOrder.lean
+new file mode 100644
+index 00000000..ee8d2d09
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4AugmentedOrder.lean
+@@ -0,0 +1,38 @@
++import IGBlueprint.Lib.N29_4ForceWordRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++theorem augX_signed_mono {w : Word} (hw : w.legal) (s : Side) :
++    Monotone (fun i => s.sign*augX w s i) := by
++  intro i j hij
++  revert hij
++  refine Fin.cases ?_ (fun i => ?_) i
++  · intro h
++    simpa [augX] using augX_side hw s j
++  · refine Fin.cases ?_ (fun j => ?_) j
++    · intro h
++      have hh : i.val + 1 ≤ 0 := h
++      omega
++    · intro h
++      have hh : i ≤ j := Fin.succ_le_succ_iff.mp h
++      simp only [augX,Fin.cases_succ]
++      cases s
++      · have h' := hw.1.1 hh
++        simpa [Word.atSide,Side.select,Side.sign,Word.xL] using h'
++      · simpa [Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.1 hh
++
++theorem augX_ordered {w : Word} (hw : w.legal) : IsOrderedForceWord (augX w .left) (augX w .right) := by
++  refine ⟨?_,fun i => by simpa [Side.sign] using augX_side hw .left i,?_,
++    fun j => by simpa [Side.sign] using augX_side hw .right j⟩
++  · intro i j hij
++    simpa [Side.sign] using augX_signed_mono hw .left hij
++  · intro i j hij
++    simpa [Side.sign] using augX_signed_mono hw .right hij
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ColliderRead.lean b/IGBlueprint/Lib/N29_4ColliderRead.lean
+new file mode 100644
+index 00000000..022d42b2
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ColliderRead.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N29_4ForceWordRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.MartChar.RealFlow
++
++/-- Marks outside the swallowed extent are strictly separated from the
++support end. -/
++theorem mark_strict_beyond_extent {a : HalfPath} (ha : a.valid) {t : ℝ≥0} (ht : 0 < t)
++    {W : ℝ → ℝ} (hW : Continuous W) (hW0 : W 0 = 0)
++    (hK : QuantumZipper.fwdHull W (a.cap t) = fillH (a.track t)) (side : Side) {x : ℝ}
++    (hx : 0 ≤ side.sign*x) (hxB : a.extent side t < |x|) :
++    side.sign*a.edge side t < side.sign*a.mark side x t := by
++  let σ := side.sign
++  let Ws := fun u => σ*W u
++  have hσ : σ = 1 ∨ σ = -1 := by cases side <;> simp [σ,Side.sign]
++  have hB : 0 ≤ a.extent side t := N29_3M.extent_nonneg ha.1 ha.2.1 hσ t
++  have hx' : |x| = σ*x := by
++    rcases hσ with h|h
++    · rw [h,one_mul]; exact abs_of_nonneg (by simpa [σ,h] using hx)
++    · rw [h,neg_one_mul]; exact abs_of_nonpos (by have h' := hx; change 0 ≤ σ*x at h'; rw [h] at h'; linarith)
++  rw [hx'] at hxB
++  let y := (a.extent side t+σ*x)/2
++  have hy : a.extent side t < y := by dsimp [y]; linarith
++  have hy' : y < σ*x := by dsimp [y]; linarith
++  have hy0 : 0 < y := hB.trans_lt hy
++  have hAlive := (alive_iff_extent ha ht hW hW0 hK side hy0).2 hy
++  have hAlive' := (alive_iff_extent ha ht hW hW0 hK side (hy0.trans hy')).2 hxB
++  have hWs : Continuous Ws := continuous_const.mul hW
++  have h0 := actual_mark_eq_signed_rightImg ha ht hW hW0 hK side (x := 0) (by simp)
++  have h1 := actual_mark_eq_signed_rightImg ha ht hW hW0 hK side hx
++  have hm0 : a.mark side 0 t = a.edge side t := by unfold HalfPath.mark; simp [hB]
++  rw [hm0,mul_zero] at h0
++  rw [h0,h1,rightImg_eq_gImg hWs (a.cap t).coe_nonneg hAlive']
++  refine (rightImg_le_gImg hWs (a.cap t).coe_nonneg hy0 hAlive).trans_lt ?_
++  have h := (cflow_lt_and_sub_le hWs hAlive hy' (a.cap t).coe_nonneg
++    ⟨(a.cap t).coe_nonneg,le_rfl⟩).1
++  unfold gImg
++  linarith
++
++/-- The entire colliding group in the augmented word is either empty
++or the actual cumulative word up to this side's swallowed extent,
++including the extra edge coefficient. -/
++theorem actual_augmented_collider {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal)
++    {t : ℝ≥0} (ht : 0 < t) {W : ℝ → ℝ} (hW : Continuous W) (hW0 : W 0 = 0)
++    (hK : QuantumZipper.fwdHull W (a.cap t) = fillH (a.track t))
++    (v e : ℝ) (hv : v ∈ Icc (a.edge .left t) (a.edge .right t)) (side : Side) :
++    (∑ i ∈ Finset.univ.filter (fun i : Fin ((w.atSide side).length+1) => a.mark side (augX w side i) t = v),
++      augRho w side e i) =
++      if a.edge side t = v then side.sign*e+w.cum side (a.extent side t) else 0 := by
++  have hσ : side.sign = 1 ∨ side.sign = -1 := by cases side <;> simp [Side.sign]
++  have hB : 0 ≤ a.extent side t := N29_3M.extent_nonneg ha.1 ha.2.1 hσ t
++  have hle : side.sign*v ≤ side.sign*a.edge side t := by
++    cases side
++    · simpa [Side.sign] using hv.1
++    · simpa [Side.sign] using hv.2
++  have hmark (i : Fin ((w.atSide side).length+1)) :
++      a.mark side (augX w side i) t = v ↔
++        (a.edge side t = v ∧ |augX w side i| ≤ a.extent side t) := by
++    by_cases h : |augX w side i| ≤ a.extent side t
++    · simp [HalfPath.mark,h]
++    · have hsep := mark_strict_beyond_extent ha ht hW hW0 hK side (augX_side hw side i) (lt_of_not_ge h)
++      refine ⟨fun he => ?_,by simp [h]⟩
++      rw [he] at hsep
++      exact (not_lt_of_ge hle hsep).elim
++  rw [Finset.sum_filter]
++  simp_rw [hmark]
++  by_cases he : a.edge side t = v
++  · simp only [he,true_and,if_true]
++    rw [Fin.sum_univ_succ]
++    simp only [augX,augRho,Fin.cases_zero,Fin.cases_succ,abs_zero,hB,if_true,Word.cum]
++    rfl
++  · simp [he]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ForceWindow.lean b/IGBlueprint/Lib/N29_4ForceWindow.lean
+new file mode 100644
+index 00000000..c3b6da10
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ForceWindow.lean
+@@ -0,0 +1,122 @@
++import IGBlueprint.Lib.N29_4ForceWordRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito InteractingSLE.MartChar
++open InteractingSLE.Sec7.PocketTraversal
++
++/-- The normalized capacity martingale supplies both stopped martingale
++identities for the full geometric force word, including the two support
++ends. The endpoint is a stopping time of the sampled filtration. -/
++theorem actual_force_window {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b e : ℝ)
++    {V : Ω → ℝ≥0 → ℝ} {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime (usualAugmentation F P) σ)
++    {T : ℝ≥0} (hσT : ∀ x, σ x ≤ T) {R : ℝ} (hR : 0 < R)
++    (hgeom : ∀ᵐ x ∂P, (X x).valid ∧ Continuous (V x) ∧ (X x).driven (V x) ∧
++      ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ σ x → (X x).track t ⊆ closedBall 0 R ∧
++        fillH ((X x).track t) ⊆ closedBall 0 R ∧
++        V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t))
++    (hVa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => V x t) =ᵐ[P] v)
++    {U Z : ℝ≥0 → Ω → ℝ} (hU : Martingale U (usualAugmentation F P) P)
++    (hZ : Martingale Z (usualAugmentation F P) P)
++    (hUZ : ∀ᵐ x ∂P, ∀ t, U t x = -(Real.sqrt q)⁻¹*(2*readA (X x) w (cutAt σ t x) (V x (cutAt σ t x)) e) ∧
++      Z t x = U t x^2-4*((X x).cap (cutAt σ t x) : ℝ)) :
++    ∃ (G : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (C : Ω → ℝ≥0),
++      (∀ x, Continuous (W · x)) ∧ (∀ x, W 0 x = 0) ∧
++      (∀ t x, W t x = W (min t (C x)) x) ∧ StronglyAdapted G W ∧ IsStoppingTime G (fun x => (C x : WithTop ℝ≥0)) ∧
++      IsLocalMartingaleBefore G P (fun x => (C x : WithTop ℝ≥0))
++        (martProc (jointρ (augRho w .left e) (augRho w .right e)) W
++          (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right)))) ∧
++      IsLocalMartingaleBefore G P (fun x => (C x : WithTop ℝ≥0)) (fun t x =>
++        martProc (jointρ (augRho w .left e) (augRho w .right e)) W
++          (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right))) t x^2-q*t) ∧
++      ∀ᵐ x ∂P, C x = (X x).cap (cutAt σ T x) ∧
++        ∀ t : ℝ≥0, t ≤ cutAt σ T x → W ((X x).cap t) x = V x t := by
++  have hg' : ∀ᵐ x ∂P, (X x).valid ∧ Continuous (V x) ∧ V x 0 = 0 ∧
++      (X x).capContinuous (V x) ∧ ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ σ x →
++        (X x).track t ⊆ closedBall 0 R ∧ fillH ((X x).track t) ⊆ closedBall 0 R ∧
++        V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t) ∧ |e| ≤ |e| :=
++    hgeom.mono fun x hx => ⟨hx.1,hx.2.1,hx.2.2.1.1,hx.2.2.1.2.1,
++    fun t ht => ⟨(hx.2.2.2 t ht).1,(hx.2.2.2 t ht).2.1,(hx.2.2.2 t ht).2.2,le_rfl (a := |e|)⟩⟩
++  obtain ⟨G,B,W,C,τ,hB,hB2,hWa,hC,hBc,hWc,hB0,hW0,hstop,hτb,hEq⟩ :=
++    actual_clock_model hq hw b (e := fun _ => e) hσ hσT hR (abs_nonneg e) hg' hVa hU hZ hUZ
++  let VL := geomLW W (fun _ => augX w .left)
++  let VR := geomRW W (fun _ => augX w .right)
++  let ρ := jointρ (augRho w .left e) (augRho w .right e)
++  let M := martProc ρ W (jointV VL VR)
++  let C' := fun x => (C x : WithTop ℝ≥0)
++  have hmatch : ∀ᵐ x ∂P, ∀ t ≤ C x, M t x = Real.sqrt q*B t x := by
++    filter_upwards [hgeom,hEq] with x hx he t ht
++    obtain ⟨aV,haV,hVw⟩ := hx.2.2.1.2.1
++    have hWv (u : ℝ≥0) : W u x = aV (min u (C x)) := by
++      rw [(he.2 u).2.1,hVw]
++      exact congrArg aV (he.2 u).2.2
++    let t₀ := cutAt σ T x
++    let v := cutAt σ (τ t x) x
++    have hv : v ≤ t₀ := WithTop.coe_le_coe.1 (by
++      rw [coe_cutAt,coe_cutAt]
++      exact min_le_min_right _ (WithTop.coe_le_coe.2 (hτb t x)))
++    have hcap : (X x).cap v = t := by
++      rw [show (X x).cap v = min t (C x) from (he.2 t).2.2,min_eq_left ht]
++    have hword := sampled_force_martProc hx.1 hw hx.2.2.1 haV hVw t₀ (hWc x) (hW0 x)
++      (fun u => by rw [←show C x = (X x).cap t₀ from he.1]; exact hWv u) e hv
++    rw [←hcap]
++    change M ((X x).cap v) x = Real.sqrt q*B ((X x).cap v) x
++    have hword' : M ((X x).cap v) x = readA (X x) w v (V x v) e-initialA w := by
++      change _ = _
++      simp only [M,VL,VR,ρ,martProc,martValue,Fintype.sum_sum_type,jointV,jointρ,Sum.elim_inl,Sum.elim_inr,geomLW,geomRW,Bessel.realPath] at hword ⊢
++      exact hword
++    rw [hword',hcap,(he.2 t).1]
++    change _ = Real.sqrt q*((readA (X x) w v (V x v) e-initialA w)/Real.sqrt q)
++    field_simp [(Real.sqrt_pos.2 hq).ne']
++  have hVLa : ∀ i, StronglyAdapted G (VL i) :=
++    fun i => stronglyAdapted_geomLW hWa hWc measurable_const i
++  have hVRa : ∀ j, StronglyAdapted G (VR j) :=
++    fun j => stronglyAdapted_geomRW hWa hWc measurable_const j
++  have hVLc : ∀ i x, Continuous (VL i · x) := fun i x => (isForcePath_geomLW hWc _ x i).1
++  have hVRc : ∀ j x, Continuous (VR j · x) := fun j x => (isForcePath_geomRW hWc _ x j).1
++  have hMc : ∀ x, Continuous (M · x) :=
++    fun x => continuous_martProc hWc (fun j x => by cases j with
++      | inl i => exact hVLc i x
++      | inr j => exact hVRc j x) x
++  have hMa : StronglyAdapted G M :=
++    stronglyAdapted_martProc hWa (fun j => by cases j with
++      | inl i => exact hVLa i
++      | inr j => exact hVRa j)
++  have hsM : ∀ t, stoppedProcess M C' t =ᵐ[P] fun x => Real.sqrt q*B t x := by
++    intro t
++    filter_upwards [hmatch] with x hx
++    change M (min t (C x)) x = _
++    rw [hx _ (min_le_right _ _),←(hstop t x).1]
++  have hsM2 : ∀ t, stoppedProcess (fun u x => M u x^2-q*u) C' t =ᵐ[P]
++    fun x => q*(B t x^2-min (t:ℝ) (C x:ℝ)) := by
++    intro t
++    filter_upwards [hmatch] with x hx
++    change M (min t (C x)) x^2-q*(min t (C x):ℝ) = _
++    rw [hx _ (min_le_right _ _),←(hstop t x).1,mul_pow,Real.sq_sqrt hq.le]
++    ring
++  have hMs : Martingale (stoppedProcess M C') G P := by
++    have hh := hB.smul (Real.sqrt q)
++    refine ⟨stronglyAdapted_stoppedProcess_of_continuous hMa hMc hC,fun s t hst => ?_⟩
++    exact (condExp_congr_ae (hsM t)).trans ((hh.2 s t hst).trans (hsM s).symm)
++  have hM2s : Martingale (stoppedProcess (fun u x => M u x^2-q*u) C') G P := by
++    have hh := hB2.smul q
++    refine ⟨stronglyAdapted_stoppedProcess_of_continuous (fun t => ((hMa t).pow 2).sub stronglyMeasurable_const)
++      (fun x => ((hMc x).pow 2).sub (continuous_const.mul NNReal.continuous_coe)) hC,fun s t hst => ?_⟩
++    exact (condExp_congr_ae (hsM2 t)).trans ((hh.2 s t hst).trans (hsM2 s).symm)
++  refine ⟨G,W,C,hWc,hW0,fun t x => (hstop t x).2,hWa,hC,
++    ⟨fun _ => C',fun _ => hC,fun _ _ => le_rfl,ae_of_all _ fun x r hr => Eventually.of_forall fun _ => hr,fun _ => hMs⟩,
++    ⟨fun _ => C',fun _ => hC,fun _ _ => le_rfl,ae_of_all _ fun x r hr => Eventually.of_forall fun _ => hr,fun _ => hM2s⟩,?_⟩
++  filter_upwards [hgeom,hEq] with x hx he
++  refine ⟨he.1,fun t ht => ?_⟩
++  obtain ⟨v,hv,hVv⟩ := hx.2.2.1.2.1
++  rw [(he.2 ((X x).cap t)).2.1,hVv]
++  have hh : (X x).cap t ≤ C x := by rw [he.1]; exact (n29_3 (X x) hx.1).2.2.2.1 ht
++  exact congrArg v (by rw [(he.2 ((X x).cap t)).2.2,min_eq_left hh])
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4OrdinaryEvolution.lean b/IGBlueprint/Lib/N29_4OrdinaryEvolution.lean
+new file mode 100644
+index 00000000..057d8190
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4OrdinaryEvolution.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N29_4OrdinaryThreshold
++import IGBlueprint.Lib.N29_4AugmentedOrder
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.MartChar
++open InteractingSLE.Sec7.PocketTraversal InteractingSLE.Sec2.T26Pv
++open InteractingSLE.Restart.StoppedK2
++
++/-- The stopped capacity driver of an ordinary legal word is an actual
++integrated force evolution through its sampled terminal time. The
++Brownian continuation uses an independent product factor. -/
++theorem sampled_ordinary_evolution {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {G : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal)
++    {V : Ω → ℝ≥0 → ℝ} {t₀ : Ω → ℝ≥0}
++    (hgeom : ∀ᵐ x ∂P, (X x).valid ∧ (X x).driven (V x) ∧
++      ∀ t ≤ t₀ x, V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t))
++    {W : ℝ≥0 → Ω → ℝ} {C : Ω → ℝ≥0}
++    (hWc : ∀ x, Continuous (W · x)) (hW0 : ∀ x, W 0 x = 0)
++    (hWstop : ∀ t x, W t x = W (min t (C x)) x) (hWa : StronglyAdapted G W)
++    (hC : IsStoppingTime G (fun x => (C x : WithTop ℝ≥0)))
++    (hM : IsLocalMartingaleBefore G P (fun x => (C x : WithTop ℝ≥0))
++      (martProc (jointρ (augRho w .left 0) (augRho w .right 0)) W
++        (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right)))))
++    (hM2 : IsLocalMartingaleBefore G P (fun x => (C x : WithTop ℝ≥0)) (fun t x =>
++      martProc (jointρ (augRho w .left 0) (augRho w .right 0)) W
++        (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right))) t x^2-q*t))
++    (hEq : ∀ᵐ x ∂P, C x = (X x).cap (t₀ x) ∧
++      ∀ t ≤ t₀ x, W ((X x).cap t) x = V x t) :
++    ∃ (P₀ : Measure (ℕ → ℝ)) (_ : IsProbabilityMeasure P₀)
++      (𝓦 : Filtration ℝ≥0 (inferInstance : MeasurableSpace (ℕ → ℝ))) (B : ℝ≥0 → Ω × (ℕ → ℝ) → ℝ),
++      IsRandomWordEvolutionUpTo q (P.prod P₀) ((G 0).comap Prod.fst) (Prod.fst ⁻¹' univ)
++        (fun _ => augX w .left) (fun _ => augX w .right) (augRho w .left 0) (augRho w .right 0)
++        (WholeField.prodFiltration G 𝓦) (fun t p => W t p.1)
++        (fun i t p => geomLW W (fun _ => augX w .left) i t p.1)
++        (fun j t p => geomRW W (fun _ => augX w .right) j t p.1)
++        B (fun p => (C p.1 : ℝ≥0∞)) ∧
++      (∀ p, Continuous (B · p)) ∧
++      (∀ᵐ x ∂P, (C x : ℝ≥0∞) < thresholdTime (augRho w .left 0) (augRho w .right 0) (W · x)
++        (fun i t => geomLW W (fun _ => augX w .left) i t x)
++        (fun j t => geomRW W (fun _ => augX w .right) j t x)) := by
++  have hthreshold : ∀ᵐ x ∂P, x ∈ (univ : Set Ω) → (C x : ℝ≥0∞) <
++      thresholdTime (augRho w .left 0) (augRho w .right 0) (W · x)
++        (fun i t => geomLW W (fun _ => augX w .left) i t x)
++        (fun j t => geomRW W (fun _ => augX w .right) j t x) := by
++    filter_upwards [hgeom,hEq] with x hx he _
++    obtain ⟨c,hc,hVc⟩ := hx.2.1.2.1
++    have hWv (u : ℝ≥0) : W u x = c (min u ((X x).cap (t₀ x))) := by
++      rw [hWstop u x,he.1]
++      obtain ⟨t,ht,htc⟩ := cap_range_Icc hx.1 (min_le_right u ((X x).cap (t₀ x)))
++      rw [←htc,he.2 t ht,hVc]
++      rfl
++    rw [he.1]
++    -- The unit-sample geometry and the actual sample geometry use identical drivers.
++    exact actual_clamped_threshold hx.1 hw hx.2.1 hc hVc (t₀ x) (hWc x) (hW0 x) hWv hx.2.2
++  obtain ⟨P₀,hP₀,𝓦,B,hEv,hBc,_⟩ :=
++    isRandomWordEvolutionUpTo_prod_of_martProc hq (𝒢 := G 0) (le_refl _) (F := univ)
++      MeasurableSet.univ (xL := fun _ => augX w .left) (xR := fun _ => augX w .right)
++      measurable_const measurable_const (fun _ => (augX_ordered hw).2.1)
++      (fun _ => (augX_ordered hw).2.2.2) (fun _ => (augX_ordered hw).1)
++      (fun _ => (augX_ordered hw).2.2.1) hW0 hWc hWa hC hM hM2 (hthreshold.mono fun x hx h => (hx h).le)
++  exact ⟨P₀,hP₀,𝓦,B,hEv,hBc,hthreshold.mono fun x hx => hx (mem_univ x)⟩
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4OrdinaryThreshold.lean b/IGBlueprint/Lib/N29_4OrdinaryThreshold.lean
+new file mode 100644
+index 00000000..50016a29
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4OrdinaryThreshold.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N29_4ForceWindow
++import IGBlueprint.Lib.N29_4ColliderRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.MartChar InteractingSLE.Sec7.PocketTraversal
++
++/-- Ordered legal words have no continuation threshold anywhere in an
++actual clamped capacity window. This uses the complete cumulative
++groups, including coincident marks. -/
++theorem actual_clamped_threshold {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal)
++    {V c : ℝ≥0 → ℝ} (hd : a.driven V) (hc : ContinuousOn c (range a.cap)) (hVc : V = c ∘ a.cap)
++    (T : ℝ≥0) {W : ℝ≥0 → ℝ} (hW : Continuous W) (hW0 : W 0 = 0)
++    (hWc : ∀ u, W u = c (min u (a.cap T)))
++    (hV : ∀ t ≤ T, V t ∈ Icc (a.edge .left t) (a.edge .right t)) :
++    ((a.cap T : ℝ≥0) : ℝ≥0∞) < thresholdTime (augRho w .left 0) (augRho w .right 0) W
++      (fun i u => geomLW (fun t (_ : Unit) => W t) (fun _ => augX w .left) i u ())
++      (fun j u => geomRW (fun t (_ : Unit) => W t) (fun _ => augX w .right) j u ()) := by
++  let VL := fun i u => geomLW (fun t (_ : Unit) => W t) (fun _ => augX w .left) i u ()
++  let VR := fun j u => geomRW (fun t (_ : Unit) => W t) (fun _ => augX w .right) j u ()
++  have hsum (side : Side) (t : ℝ≥0) (ht : t ≤ T) :
++      -2 < ∑ i ∈ Finset.univ.filter (fun i : Fin ((w.atSide side).length+1) =>
++        a.mark side (augX w side i) t = V t), augRho w side 0 i := by
++    have hσ : side.sign = 1 ∨ side.sign = -1 := by cases side <;> simp [Side.sign]
++    have hB := N29_3M.extent_nonneg ha.1 ha.2.1 hσ t
++    by_cases ht0 : t = 0
++    · subst t
++      have hv0 := hd.1
++      rw [hv0]
++      have he (i : Fin ((w.atSide side).length+1)) : a.mark side (augX w side i) 0 = 0 ↔
++          |augX w side i| ≤ 0 := by
++        rw [(((n29_3 a ha).2.2.2.2.2.1 side).2.2.2 _ (augX_side hw side i)).1]
++        constructor
++        · intro h; simp [h]
++        · intro h; rw [abs_le] at h; linarith
++      rw [Finset.sum_filter]
++      simp_rw [he]
++      rw [Fin.sum_univ_succ]
++      simp only [augX,augRho,Fin.cases_zero,Fin.cases_succ,abs_zero,le_rfl,if_true,mul_zero,zero_add]
++      rw [←Word.cum]
++      exact hw.2 side 0 le_rfl
++    · have ht' : 0 < t := lt_of_le_of_ne zero_le (Ne.symm ht0)
++      let W' := fun u : ℝ => W u.toNNReal
++      have hK : QuantumZipper.fwdHull W' (a.cap t) = fillH (a.track t) := by
++        simpa only [W',hWc] using clamped_hull_of_driven ha hd hc hVc T ht
++      have h := actual_augmented_collider ha hw ht' (hW.comp continuous_real_toNNReal)
++        (by simpa using hW0) hK (V t) 0 (hV t ht) side
++      rw [h]; split_ifs
++      · simp only [mul_zero,zero_add]
++        exact hw.2 side (a.extent side t) hB
++      · norm_num
++  have hnot (u : ℝ≥0) (hu : u ≤ a.cap T) :
++      u ∉ thresholdSet (augRho w .left 0) (augRho w .right 0) W VL VR := by
++    obtain ⟨t,ht,he⟩ := cap_range_Icc ha hu
++    have hWv : W u = V t := by
++      rw [hWc,hVc]
++      change c (min u (a.cap T)) = c (a.cap t)
++      rw [he,min_eq_left hu]
++    have hl (i : Fin ((w.atSide .left).length+1)) : VL i u = a.mark .left (augX w .left i) t := by
++      have h := clamped_mark_read ha hd hc hVc T ht hW hW0 hWc .left (augX w .left i) (augX_side hw .left i)
++      change -MartChar.RealFlow.rightImg (fun u : ℝ => -W u.toNNReal) (-augX w .left i) u = _
++      rw [he] at h
++      simp [Side.sign] at h
++      linarith
++    have hr (i : Fin ((w.atSide .right).length+1)) : VR i u = a.mark .right (augX w .right i) t := by
++      have h := clamped_mark_read ha hd hc hVc T ht hW hW0 hWc .right (augX w .right i) (augX_side hw .right i)
++      change MartChar.RealFlow.rightImg (fun u : ℝ => W u.toNNReal) (augX w .right i) u = _
++      rw [he] at h
++      simpa [Side.sign] using h.symm
++    rw [thresholdSet_eq_union,mem_union]
++    simp only [sideThreshold,mem_setOf_eq]
++    simp_rw [hl,hr,hWv]
++    exact not_or.mpr ⟨not_le.mpr (hsum .left t ht),not_le.mpr (hsum .right t ht)⟩
++  have hle : ((a.cap T : ℝ≥0) : ℝ≥0∞) ≤ thresholdTime (augRho w .left 0) (augRho w .right 0) W VL VR := by
++    unfold thresholdTime
++    split_ifs with h
++    · apply ENNReal.coe_le_coe.2
++      apply le_csInf h
++      intro u hu
++      by_contra! hlt
++      exact hnot u hlt.le hu
++    · exact le_top
++  refine lt_of_le_of_ne hle (fun he => hnot _ le_rfl ?_)
++  exact thresholdTime_mem_thresholdSet hW
++    (fun i => (isForcePath_geomLW (fun _ : Unit => hW) (fun _ => augX w .left) () i).1)
++    (fun j => (isForcePath_geomRW (fun _ : Unit => hW) (fun _ => augX w .right) () j).1)
++    (fun i j s t hst h => geomLW_merge (fun _ : Unit => hW) (fun _ => augX w .left) () i j s t hst h)
++    (fun i j s t hst h => geomRW_merge (fun _ : Unit => hW) (fun _ => augX w .right) () i j s t hst h) he.symm
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ShiftEntrance.lean b/IGBlueprint/Lib/N29_4ShiftEntrance.lean
+new file mode 100644
+index 00000000..718d2141
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ShiftEntrance.lean
+@@ -0,0 +1,122 @@
++import IGBlueprint.Lib.N29_4ForceWindow
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open InteractingSLE InteractingSLE.Sec2 InteractingSLE.Sec2.T26Pv
++open InteractingSLE.Sec7 InteractingSLE.MartChar InteractingSLE.Sec7.Aux117
++open InteractingSLE.Sec7.PhaseSelFull InteractingSLE.Restart.ConverseBefore
++open InteractingSLE.Restart.StoppedK2 InteractingSLE.Sec7.PocketTraversal
++
++variable {nL nR : ℕ} {Ω : Type*} {𝒢 : MeasurableSpace Ω} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
++  {𝓕 : Filtration ℝ≥0 mΩ}
++
++/-- Brownian continuation and the integrated force equations before a stop
++where each colliding group has weight different from −2. The proof uses the
++same force-defect provider as `T26Pv.isRandomWordEvolutionUpTo_prod_of_martProc`,
++with the weaker collider hypothesis needed for the shifted launch. -/
++theorem entrance_of_martProc_of_colliderNe [IsProbabilityMeasure P] {κ : ℝ} (hκ : 0 < κ)
++    {ρL : Fin nL → ℝ} {ρR : Fin nR → ℝ} (h𝒢 : 𝒢 ≤ 𝓕 0) {F : Set Ω}
++    (hF : MeasurableSet[𝒢] F) {xL : Ω → Fin nL → ℝ} {xR : Ω → Fin nR → ℝ} (hxL : Measurable[𝒢] xL)
++    (hxR : Measurable[𝒢] xR) (hxL0 : ∀ ω i, xL ω i ≤ 0) (hxR0 : ∀ ω j, 0 ≤ xR ω j)
++    (hxLa : ∀ ω, Antitone (xL ω)) (hxRm : ∀ ω, Monotone (xR ω)) {W : ℝ≥0 → Ω → ℝ}
++    (hW0 : ∀ ω, W 0 ω = 0) (hWc : ∀ ω, Continuous fun t => W t ω) (hWa : StronglyAdapted 𝓕 W)
++    {T : Ω → WithTop ℝ≥0} (hT : IsStoppingTime 𝓕 T)
++    (hM : MartChar.IsLocalMartingaleBefore 𝓕 P T
++      (martProc (jointρ ρL ρR) W (jointV (geomLW W xL) (geomRW W xR))))
++    (hM2 : MartChar.IsLocalMartingaleBefore 𝓕 P T
++      (fun t ω => martProc (jointρ ρL ρR) W (jointV (geomLW W xL) (geomRW W xR)) t ω ^ 2 - κ * t))
++    (hcoll : ∀ᵐ ω ∂P, ω ∈ F → ∀ t : ℝ≥0, 0 < t → (t : WithTop ℝ≥0) < T ω →
++      ColliderNe ρL (fun t => W t ω) (fun i t => geomLW W xL i t ω) t ∧
++      ColliderNe ρR (fun t => W t ω) (fun j t => geomRW W xR j t ω) t) :
++    ∃ (P₀ : Measure (ℕ → ℝ)) (_ : IsProbabilityMeasure P₀)
++      (𝓦 : Filtration ℝ≥0 (inferInstance : MeasurableSpace (ℕ → ℝ))) (B : ℝ≥0 → Ω × (ℕ → ℝ) → ℝ),
++      IsFilteredBrownianReal (WholeField.prodFiltration 𝓕 𝓦) B (P.prod P₀) ∧
++      (∀ p, Continuous fun t => B t p) ∧
++      ∀ᵐ p ∂(P.prod P₀), p.1 ∈ F →
++        IsWordEntrance κ (xL p.1) (xR p.1) ρL ρR (fun t => W t p.1)
++          (fun i t => geomLW W xL i t p.1) (fun j t => geomRW W xR j t p.1)
++          (fun t => B t p) (T p.1 : ℝ≥0∞) := by
++  set VL := geomLW W xL with hVLdef
++  set VR := geomRW W xR with hVRdef
++  have hxL' : Measurable[𝓕 0] xL := hxL.mono h𝒢 le_rfl
++  have hxR' : Measurable[𝓕 0] xR := hxR.mono h𝒢 le_rfl
++  have hVLa : ∀ i, StronglyAdapted 𝓕 (VL i) := fun i => stronglyAdapted_geomLW hWa hWc hxL' i
++  have hVRa : ∀ j, StronglyAdapted 𝓕 (VR j) := fun j => stronglyAdapted_geomRW hWa hWc hxR' j
++  have hordL : ∀ ω t i, VL i t ω ≤ W t ω := fun ω t i => geomLW_le hWc xL ω t i
++  have hordR : ∀ ω t j, W t ω ≤ VR j t ω := fun ω t j => le_geomRW hWc xR ω t j
++  have hpathL : ∀ ω i, MartChar.IsForcePath (fun t => W t ω) (fun t => VL i t ω) := fun ω i =>
++    isForcePath_geomLW hWc xL ω i
++  have hpathR : ∀ ω j, MartChar.IsForcePath (fun t => W t ω) (fun t => VR j t ω) := fun ω j =>
++    isForcePath_geomRW hWc xR ω j
++  have hantiL : ∀ ω i, Antitone fun t => VL i t ω := fun ω i => antitone_geomLW hWc xL ω i
++  have hmonoR : ∀ ω j, Monotone fun t => VR j t ω := fun ω j => monotone_geomRW hWc xR ω j
++  have hidxL : ∀ ω t, Antitone fun i => VL i t ω := fun ω t => antitone_index_geomLW hWc (hxLa ω) t
++  have hidxR : ∀ ω t, Monotone fun j => VR j t ω := fun ω t => monotone_index_geomRW hWc (hxRm ω) t
++  have hmergeL : ∀ ω i j s t, s ≤ t → VL i s ω = VL j s ω → VL i t ω = VL j t ω :=
++    fun ω i j s t hst h => geomLW_merge hWc xL ω i j s t hst h
++  have hmergeR : ∀ ω i j s t, s ≤ t → VR i s ω = VR j s ω → VR i t ω = VR j t ω :=
++    fun ω i j s t hst h => geomRW_merge hWc xR ω i j s t hst h
++  have hsep : ∀ ω t, 0 < t → ∀ i j, VL i t ω = W t ω → VR j t ω ≠ W t ω :=
++    fun ω t ht i j h => geom_sep hWc xL xR ω t ht i j h
++  have hVL0 : ∀ ω i, VL i 0 ω = xL ω i := fun ω i => geomLW_zero hWc hW0 (hxL0 ω i)
++  have hVR0 : ∀ ω j, VR j 0 ω = xR ω j := fun ω j => geomRW_zero hWc hW0 (hxR0 ω j)
++  obtain ⟨P₀, hP₀, 𝓦, B, hB, hBc, hBeq⟩ := exists_brownian_continuation_of_martProc hκ hWc hWa hVLa hVRa
++    (fun i ω => (hpathL ω i).1) (fun j ω => (hpathR ω j).1) hT hM hM2
++  refine ⟨P₀, hP₀, 𝓦, B, hB, hBc, ?_⟩
++  set 𝓖 := WholeField.prodFiltration 𝓕 𝓦 with h𝓖
++  have hBpre := LocalTime.isFilteredPreBrownian_of_isFilteredBrownianReal hB
++  have hsk : Real.sqrt κ ≠ 0 := (Real.sqrt_pos.2 hκ).ne'
++  have hdec : ∀ (t : ℝ≥0) (ω : Ω), W t ω = Real.sqrt κ * (martProc (jointρ ρL ρR) W (jointV VL VR) t ω /
++      Real.sqrt κ) - (1 / 2) * ((∑ i, ρL i * (VL i t ω - xL ω i)) + ∑ j, ρR j * (VR j t ω - xR ω j)) := by
++    intro t ω
++    have h := driver_eq_martProc (ρL := ρL) (ρR := ρR) (VL := VL) (VR := VR) hκ hW0 t ω
++    simp only [hVL0, hVR0] at h
++    exact h
++  have hW' : ∀ (t : ℝ≥0) (p : Ω × (ℕ → ℝ)), (t : WithTop ℝ≥0) ≤ T p.1 → W t p.1 = Real.sqrt κ * B t p
++      - (1 / 2) * ((∑ i, ρL i * (VL i t p.1 - xL p.1 i)) + ∑ j, ρR j * (VR j t p.1 - xR p.1 j)) :=
++    fun t p ht => by rw [hBeq p t ht]; exact hdec t p.1
++  have hL := ae_forceDefect_left_eq_zero_before (P := P.prod P₀) (𝓕 := 𝓖) (ρL := ρL) (ρR := ρR)
++    (xL := fun p i => xL p.1 i) (xR := fun p j => xR p.1 j) (W := fun t p => W t p.1)
++    (VL := fun i t p => VL i t p.1) (VR := fun j t p => VR j t p.1) hsk hBpre (isStoppingTime_fst hT) hW'
++    (fun p => hWc p.1) (stronglyAdapted_fst hWa) (fun i => stronglyAdapted_fst (hVLa i))
++    (fun j => stronglyAdapted_fst (hVRa j)) (fun p => hpathL p.1) (fun p => hpathR p.1)
++    (fun p => hordL p.1) (fun p => hantiL p.1) (fun p => hmonoR p.1) (fun p => hmergeL p.1)
++    (fun p => hidxL p.1) (fun p => hsep p.1)
++  have hR := ae_forceDefect_right_eq_zero_before (P := P.prod P₀) (𝓕 := 𝓖) (ρL := ρL) (ρR := ρR)
++    (xL := fun p i => xL p.1 i) (xR := fun p j => xR p.1 j) (W := fun t p => W t p.1)
++    (VL := fun i t p => VL i t p.1) (VR := fun j t p => VR j t p.1) hsk hBpre (isStoppingTime_fst hT) hW'
++    (fun p => hWc p.1) (stronglyAdapted_fst hWa) (fun i => stronglyAdapted_fst (hVLa i))
++    (fun j => stronglyAdapted_fst (hVRa j)) (fun p => hpathL p.1) (fun p => hpathR p.1)
++    (fun p => hordR p.1) (fun p => hantiL p.1) (fun p => hmonoR p.1) (fun p => hmergeR p.1)
++    (fun p => hidxR p.1) (fun p => hsep p.1)
++  have hcoll' : ∀ᵐ p ∂(P.prod P₀), p.1 ∈ F → ∀ t : ℝ≥0, 0 < t → (t : WithTop ℝ≥0) < T p.1 →
++      ColliderNe ρL (fun t => W t p.1) (fun i t => VL i t p.1) t ∧
++      ColliderNe ρR (fun t => W t p.1) (fun j t => VR j t p.1) t := Measure.quasiMeasurePreserving_fst.ae hcoll
++  filter_upwards [hL, hR, hcoll'] with p hLp hRp hCp hpF
++  set b' : ℝ≥0 → ℝ := fun t => (W t p.1 + (1 / 2) * ((∑ i, ρL i * (VL i t p.1 - xL p.1 i)) +
++    ∑ j, ρR j * (VR j t p.1 - xR p.1 j))) / Real.sqrt κ with hb'
++  have hw' : ∀ t, W t p.1 = Real.sqrt κ * b' t
++      - (1 / 2) * ((∑ i, ρL i * (VL i t p.1 - xL p.1 i)) + ∑ j, ρR j * (VR j t p.1 - xR p.1 j)) :=
++    fun t => by simp only [hb']; field_simp; ring
++  have hlt : ∀ t : ℝ≥0, (t : ℝ≥0∞) < T p.1 → (t : WithTop ℝ≥0) ≤ T p.1 := fun t ht => ht.le
++  have hnot : ∀ t : ℝ≥0, (t : ℝ≥0∞) < T p.1 → ∀ u : ℝ≥0, 0 < u → u ≤ t →
++      ColliderNe ρL (fun t => W t p.1) (fun i t => VL i t p.1) u ∧
++        ColliderNe ρR (fun t => W t p.1) (fun j t => VR j t p.1) u :=
++    fun t ht u hu hut => hCp hpF u hu (lt_of_le_of_lt (WithTop.coe_le_coe.2 hut) ht)
++  have hE := Aux117.isWordEntrance_of_forceDefect_eq_zero (a := κ) (b := b') (T := (T p.1 : ℝ≥0∞)) (hW0 p.1)
++    (fun i => hVL0 p.1 i) (fun j => hVR0 p.1 j) (hWc p.1) (hpathL p.1) (hpathR p.1) (hordL p.1) (hordR p.1)
++    (hidxL p.1) (hidxR p.1) hw'
++    (fun t ht i => hLp t (hlt t ht) (fun u hu hut => (hnot t ht u hu hut).1) i)
++    (fun t ht j => hRp t (hlt t ht) (fun u hu hut => (hnot t ht u hu hut).2) j)
++  have hE' := PhaseSelFull.IsWordEntrance.congr_b (b' := fun t => B t p) hE fun t ht => by
++    have h := hW' t p (hlt t ht)
++    simp only [hb']
++    rw [div_eq_iff hsk]
++    linarith
++  exact hE'
++
++end IGBlueprint.Lib.N29_4

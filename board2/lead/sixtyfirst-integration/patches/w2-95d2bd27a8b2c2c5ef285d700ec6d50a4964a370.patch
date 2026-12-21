@@ -1,0 +1,425 @@
+diff --git a/IGBlueprint/Lib/N59_2CompositionBound.lean b/IGBlueprint/Lib/N59_2CompositionBound.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d67173bc2a3ab99d34a7323c3f63eea930ca474
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CompositionBound.lean
+@@ -0,0 +1,70 @@
++import Mathlib.Analysis.Calculus.ContDiff.Bounds
++import Mathlib.Data.Nat.Choose.Sum
++import Mathlib.Analysis.Complex.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped ContDiff
++namespace IGBlueprint.Lib.N59_2
++
++/-- Through order three, derivatives of the Jacobian-weighted composition
++are bounded by the sum of derivatives of the original test. The map and
++weight bounds need hold only at the evaluation point. -/
++theorem weighted_comp_derivative_le {g f w : ℂ→ℂ} {U : Set ℂ} {x : ℂ}
++    (hU : IsOpen U) (hx : x∈U) (hg : ContDiff ℝ 3 g)
++    (hf : ContDiffOn ℝ 3 f U) (hw : ContDiffOn ℝ 3 w U)
++    {D : ℝ} (hD : 1≤D) (hfD : ∀ j : ℕ, 1≤j → j≤3 → ‖iteratedFDeriv ℝ j f x‖≤D)
++    (hwD : ∀ j : ℕ, j≤3 → ‖iteratedFDeriv ℝ j w x‖≤D)
++    {n : ℕ} (hn : n≤3) :
++    ‖iteratedFDeriv ℝ n (fun y => w y*g (f y)) x‖ ≤
++      48*D^4*∑ j : Fin 4, ‖iteratedFDeriv ℝ j.val g (f x)‖ := by
++  let C := ∑ j : Fin 4, ‖iteratedFDeriv ℝ j.val g (f x)‖
++  have hC : 0≤C := Finset.sum_nonneg fun _ _ => norm_nonneg _
++  have hD0 : 0≤D := le_trans zero_le_one hD
++  have hdiffF : ContDiffAt ℝ 3 f x := hf.contDiffAt (hU.mem_nhds hx)
++  have hdiffW : ContDiffAt ℝ 3 w x := hw.contDiffAt (hU.mem_nhds hx)
++  have hEq (v : ℂ→ℂ) (j : ℕ) (hj : j≤3) (hv : ContDiffAt ℝ 3 v x) :
++      iteratedFDerivWithin ℝ j v U x = iteratedFDeriv ℝ j v x :=
++    iteratedFDerivWithin_eq_iteratedFDeriv hU.uniqueDiffOn (hv.of_le (by exact_mod_cast hj)) hx
++  have hcomp (j : ℕ) (hj : j≤3) :
++      ‖iteratedFDeriv ℝ j (g ∘ f) x‖≤6*D^3*C := by
++    have ha := norm_iteratedFDerivWithin_comp_le hg.contDiffOn hf (N:=3)
++      (n:=j) (t:=univ) (by exact_mod_cast hj) uniqueDiffOn_univ hU.uniqueDiffOn (mapsTo_univ _ _) hx
++      (C:=C) (D:=D)
++      (fun i hi => by
++        rw [iteratedFDerivWithin_univ]
++        exact Finset.single_le_sum (f:=fun j : Fin 4 => ‖iteratedFDeriv ℝ j.val g (f x)‖)
++          (fun _ _ => norm_nonneg _) (Finset.mem_univ ⟨i,by omega⟩))
++      (fun i hi hij => by
++        rw [hEq f i (hij.trans hj) hdiffF]
++        exact (hfD i hi (hij.trans hj)).trans (by simpa using pow_le_pow_right₀ hD hi))
++    rw [hEq (g∘f) j hj (hg.contDiffAt.comp x hdiffF)] at ha
++    have hfac : (j.factorial:ℝ)≤6 := by exact_mod_cast (Nat.factorial_le hj)
++    have hpow := pow_le_pow_right₀ hD hj
++    calc
++      _ ≤ (j.factorial:ℝ)*C*D^j := ha
++      _ ≤ 6*C*D^3 := mul_le_mul (mul_le_mul_of_nonneg_right hfac hC) hpow (by positivity) (by positivity)
++      _ = _ := by ring
++  have hmult := norm_iteratedFDerivWithin_mul_le hw (hg.contDiffOn.comp hf (mapsTo_univ _ _))
++    hU.uniqueDiffOn hx (n:=n) (by exact_mod_cast hn : (n:ℕ∞ω)≤3)
++  rw [hEq _ n hn (hdiffW.mul (hg.contDiffAt.comp x hdiffF))] at hmult
++  calc
++    _ ≤ ∑ i ∈ Finset.range (n+1), (n.choose i:ℝ)*‖iteratedFDerivWithin ℝ i w U x‖*
++      ‖iteratedFDerivWithin ℝ (n-i) (g∘f) U x‖ := hmult
++    _ ≤ ∑ i ∈ Finset.range (n+1), (n.choose i:ℝ)*D*(6*D^3*C) := by
++      apply Finset.sum_le_sum
++      intro i hi
++      have hi' : i≤3 := by have := Finset.mem_range.1 hi; omega
++      have hj : n-i≤3 := by omega
++      rw [hEq w i hi' hdiffW,hEq (g∘f) (n-i) hj (hg.contDiffAt.comp x hdiffF)]
++      exact mul_le_mul (mul_le_mul_of_nonneg_left (hwD i hi') (by positivity))
++        (hcomp (n-i) hj) (norm_nonneg _) (by positivity)
++    _ = (2:ℝ)^n*D*(6*D^3*C) := by
++      rw [←Finset.sum_mul,←Finset.sum_mul,←Nat.cast_sum,Nat.sum_range_choose,Nat.cast_pow,Nat.cast_ofNat]
++    _ ≤ _ := by
++      have hpow : (2:ℝ)^n≤8 := by exact_mod_cast (Nat.pow_le_pow_right (by decide : 0<2) hn)
++      calc _ ≤ 8*D*(6*D^3*C) := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hpow hD0) (by positivity)
++           _ = _ := by ring
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2CrosscutActual.lean b/IGBlueprint/Lib/N59_2CrosscutActual.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..64d8d021abef97453bac5a1f1822ca1c4b926db6
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CrosscutActual.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N59_2CrosscutDirection
++import IGBlueprint.Lib.N30_1Disk
++import IGBlueprint.Lib.N4_5
++import IGBlueprint.Lib.N17_2Window
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric
++open InteractingSLE.Foundations.ThetaCurve
++open QuantumZipper.CA (cayley bijOn_cayley_H)
++namespace IGBlueprint.Lib.N59_2
++
++/-- The first real landing fixes the outgoing side, and every disjoint
++continuation to the pole stays in that face. -/
++theorem crosscut_direction_actual {C : Curve} {x : ℝ}
++    (hc : Crosscut half C) (h0 : C.start=realPt 0) (h1 : C.finish=realPt x) :
++    (∀ s : Side, (∃ V, IsComp (half\C.trace) V ∧ pole∈closure V ∧
++      ∃ ε>0,∀ t∈Ioo 0 ε,realPt (x+s.sign*t)∈closure V) ↔ x∈s.ray) ∧
++    ∀ Y : Curve,Y.Simple → Y.start=C.finish → Y.finish=pole →
++        Y.trace⊆closure half → C.trace∩Y.trace={C.finish} →
++        ∃ V, IsComp (half\C.trace) V ∧ pole∈closure V ∧ Y.trace⊆closure V := by
++  have hx : x≠0 := by
++    intro he
++    subst x
++    have he : (0:ℝ)=1 := hc.1 (by simp [unitInterval]) (by simp [unitInterval]) (h0.trans h1.symm)
++    exact zero_ne_one he
++  have hC : C.trace⊆closure half := by
++    rintro _ ⟨t,ht,rfl⟩
++    rcases eq_or_lt_of_le ht.1 with ht0|ht0
++    · rw [←ht0,show C.run 0=C.start from rfl]
++      exact frontier_subset_closure hc.2.2.1
++    rcases eq_or_lt_of_le ht.2 with ht1|ht1
++    · rw [ht1,show C.run 1=C.finish from rfl]
++      exact frontier_subset_closure hc.2.2.2
++    exact subset_closure (hc.2.1 ⟨t,⟨ht0,ht1⟩,rfl⟩)
++  have hp : pole∉C.trace := by
++    rintro ⟨t,ht,he⟩
++    rcases eq_or_lt_of_le ht.1 with ht0|ht0
++    · rw [←ht0,show C.run 0=C.start from rfl,h0] at he
++      exact OnePoint.coe_ne_infty _ he
++    rcases eq_or_lt_of_le ht.2 with ht1|ht1
++    · rw [ht1,show C.run 1=C.finish from rfl,h1] at he
++      exact OnePoint.coe_ne_infty _ he
++    have hhalf := hc.2.1 ⟨t,⟨ht0,ht1⟩,he⟩
++    obtain ⟨z,hz,h⟩ := hhalf
++    exact OnePoint.coe_ne_infty _ h
++  let F := N4_5.cS 0
++  have hF := N4_5.continuousOn_cS 0
++  have hi := N4_5.cS_injOn 0
++  have hFcl := N4_5.cS_image_closure 0
++  have hFfront := N4_5.cS_image_frontier 0
++  have hFhalf : F '' half=ball (0:ℂ) 1 := by
++    have he : F ∘ pt = cayley := by funext z; simp [F,N4_5.cS,pt]
++    rw [half, image_image]
++    change (F ∘ pt) '' H = ball 0 1
++    rw [he]
++    exact bijOn_cayley_H.image_eq
++  let a := F (realPt 0)
++  let b := F (realPt x)
++  have ha0 : realPt 0∈closure half\half := by rw [real_half_boundary]; exact Or.inr ⟨0,rfl⟩
++  have hb0 : realPt x∈closure half\half := by rw [real_half_boundary]; exact Or.inr ⟨x,rfl⟩
++  have ha : a∈sphere (0:ℂ) 1 := hFfront ▸ mem_image_of_mem F ha0
++  have hb : b∈sphere (0:ℂ) 1 := hFfront ▸ mem_image_of_mem F hb0
++  have hab : a≠b := fun he => hx (Complex.ofReal_injective (OnePoint.coe_injective (hi ha0.1 hb0.1 he))).symm
++  let w := F ∘ C.run
++  have hMaps : MapsTo C.run (Icc 0 1) (closure half) := fun t ht => hC ⟨t,ht,rfl⟩
++  have hw : IsArcFrom w a b := ⟨hF.comp (N17_2Window.continuous_run C).continuousOn hMaps,
++    hi.comp hc.1 hMaps,congrArg F h0,congrArg F h1⟩
++  have hin : arcInt w⊆ball 0 1 := by
++    rintro _ ⟨t,ht,rfl⟩
++    rw [←hFhalf]
++    exact ⟨C.run t,hc.2.1 ⟨t,ht,rfl⟩,rfl⟩
++  have hFC : F '' C.trace=arc w := by rw [Curve.trace,image_image] <;> rfl
++  obtain ⟨u,v,hu,hv,huv,hcov,hdec⟩ := N30_1Disk.disk_crosscut ha hb hab
++  obtain ⟨hE,hdis,hU,hV,hcomp⟩ := hdec w hw hin
++  obtain ⟨hdir,hcont⟩ := crosscut_direction_of_chart hx hC hp hF hi hFcl hFhalf hFfront rfl rfl ha hb
++    hu hv hw huv hcov hin hFC hE hdis hU hV hcomp
++  exact ⟨hdir,fun Y => hcont Y (N17_2Window.continuous_run Y)⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2SobolevFourier.lean b/IGBlueprint/Lib/N59_2SobolevFourier.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..81f2c895ee21f23281a3903a3143fbad4f455677
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2SobolevFourier.lean
+@@ -0,0 +1,210 @@
++import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
++import Mathlib.Analysis.InnerProductSpace.PiL2
++import Mathlib.Analysis.Real.Pi.Bounds
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Real Complex
++open scoped SchwartzMap FourierTransform ComplexInnerProductSpace
++open LineDeriv
++namespace IGBlueprint.Lib.N59_2
++
++/-- Fourier multipliers for all iterated directional derivatives of a test. -/
++theorem fourier_iterated_line {n : ℕ} (m : Fin n → ℂ) (f : 𝓢(ℂ,ℂ)) (ξ : ℂ) :
++    (𝓕 (∂^{m} f) : 𝓢(ℂ,ℂ)) ξ =
++      (∏ j : Fin n, (2*(Real.pi:ℂ)*I)*((inner ℝ ξ (m j):ℝ):ℂ))*(𝓕 f : 𝓢(ℂ,ℂ)) ξ := by
++  induction n with
++  | zero => simp
++  | succ n ih =>
++    rw [iteratedLineDerivOp_succ_left,SchwartzMap.fourier_lineDerivOp_eq,Fin.prod_univ_succ]
++    have htemp : (inner ℝ · (m 0)).HasTemperateGrowth := ((innerSL ℝ).flip (m 0)).hasTemperateGrowth
++    simp only [SchwartzMap.smul_apply,SchwartzMap.smulLeftCLM_apply htemp,Complex.real_smul,smul_eq_mul]
++    rw [ih (Fin.tail m)]
++    simp only [Fin.tail]
++    ring
++
++/-- Plancherel turns the directional derivative bound into an explicit polynomial weight. -/
++theorem iterated_line_L2 {n : ℕ} (m : Fin n → ℂ) (f : 𝓢(ℂ,ℂ)) :
++    (∫ z : ℂ, ‖∂^{m} f z‖^2) =
++      ∫ ξ : ℂ, (∏ j : Fin n, ((2*Real.pi)^2*(inner ℝ ξ (m j))^2)) * ‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2 := by
++  rw [← SchwartzMap.integral_norm_sq_fourier (∂^{m} f)]
++  apply integral_congr_ae
++  exact ae_of_all _ fun ξ => by
++    change ‖(𝓕 (∂^{m} f) : 𝓢(ℂ,ℂ)) ξ‖^2 = _
++    rw [fourier_iterated_line,norm_mul,mul_pow, norm_prod, ← Finset.prod_pow]
++    congr 1
++    apply Finset.prod_congr rfl
++    intro j hj
++    rw [norm_mul,norm_mul,norm_mul,show ‖(2:ℂ)‖=2 by norm_num,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,mul_pow,sq_abs]
++
++/-- A cubic Fourier weight controls every directional derivative of order
++at most three, uniformly for unit directions. -/
++theorem iterated_line_le_H3 {n : ℕ} (hn : n≤3) (m : Fin n → ℂ) (hm : ∀ j, ‖m j‖≤1)
++    (f : 𝓢(ℂ,ℂ))
++    (hInt : Integrable (fun ξ : ℂ => (1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2)) :
++    (∫ z : ℂ, ‖∂^{m} f z‖^2) ≤ (2*Real.pi)^6*
++      ∫ ξ : ℂ, (1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2 := by
++  rw [iterated_line_L2,←integral_const_mul]
++  refine integral_mono_of_nonneg (ae_of_all _ fun ξ => by positivity)
++    (hInt.const_mul _) (ae_of_all _ fun ξ => ?_)
++  have hprod : (∏ j : Fin n, (2*Real.pi)^2*(inner ℝ ξ (m j))^2) ≤
++      ((2*Real.pi)^2*(1+‖ξ‖^2))^n := by
++    calc _ ≤ ∏ _j : Fin n, (2*Real.pi)^2*(1+‖ξ‖^2) := ?_
++         _ = _ := by simp
++    apply Finset.prod_le_prod₀ (fun _ _ => by positivity)
++    intro j hj
++    apply mul_le_mul_of_nonneg_left _ (by positivity)
++    have he : |inner ℝ ξ (m j)|≤‖ξ‖ :=
++      (abs_real_inner_le_norm ξ (m j)).trans (mul_le_of_le_one_right (norm_nonneg _) (hm j))
++    have h := (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).2 he
++    rw [sq_abs] at h
++    linarith
++  have hbase : 1≤(2*Real.pi)^2*(1+‖ξ‖^2) := by
++    apply one_le_mul_of_one_le_of_one_le
++    · nlinarith [Real.pi_gt_three]
++    · linarith [sq_nonneg ‖ξ‖]
++  have h' := hprod.trans (pow_le_pow_right₀ hbase hn)
++  have h'' : (∏ j : Fin n, (2*Real.pi)^2*(inner ℝ ξ (m j))^2) ≤
++      (2*Real.pi)^6*(1+‖ξ‖^2)^3 := by
++    simpa only [mul_pow,←pow_mul] using h'
++  convert mul_le_mul_of_nonneg_right h'' (sq_nonneg ‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖) using 1 <;> try ring
++
++
++/-- A cubic isotropic multiplier is controlled by the two pure
++third-order directional multipliers and the zeroth-order weight. -/
++theorem cubic_weight_le (ξ : ℂ) :
++    (1+‖ξ‖^2)^3 ≤ 27*(1+((2*Real.pi)^2*(inner ℝ ξ (1:ℂ))^2)^3+
++      ((2*Real.pi)^2*(inner ℝ ξ I)^2)^3) := by
++  have hre : inner ℝ ξ (1:ℂ)=ξ.re := by
++    rw [real_inner_eq_re_inner ℂ]
++    simp [Complex.inner]
++  have him : inner ℝ ξ I=ξ.im := by
++    rw [real_inner_eq_re_inner ℂ]
++    simp [Complex.inner,mul_re]
++  rw [hre,him,←Complex.normSq_eq_norm_sq,Complex.normSq_apply]
++  let M := max 1 (max (ξ.re^2) (ξ.im^2))
++  have h1 : 1≤M := le_max_left _ _
++  have hr : ξ.re^2≤M := (le_max_left _ _).trans (le_max_right _ _)
++  have hi : ξ.im^2≤M := (le_max_right _ _).trans (le_max_right _ _)
++  have hM : 1+ (ξ.re*ξ.re+ξ.im*ξ.im)≤3*M := by nlinarith
++  have h0 : 0≤1+(ξ.re*ξ.re+ξ.im*ξ.im) := by nlinarith [sq_nonneg ξ.re,sq_nonneg ξ.im]
++  have hMp : M^3≤1+(ξ.re^2)^3+(ξ.im^2)^3 := by
++    dsimp [M]
++    rcases le_total 1 (max (ξ.re^2) (ξ.im^2)) with h|h
++    · rw [max_eq_right h]
++      rcases le_total (ξ.re^2) (ξ.im^2) with h'|h'
++      · rw [max_eq_right h']; linarith [pow_nonneg (sq_nonneg ξ.re) 3]
++      · rw [max_eq_left h']; linarith [pow_nonneg (sq_nonneg ξ.im) 3]
++    · rw [max_eq_left h]; linarith [pow_nonneg (sq_nonneg ξ.re) 3,pow_nonneg (sq_nonneg ξ.im) 3]
++  have hp : 1≤(2*Real.pi)^2 := by nlinarith [Real.pi_gt_three]
++  have hR := pow_le_pow_left₀ (sq_nonneg ξ.re) (le_mul_of_one_le_left (sq_nonneg ξ.re) hp) 3
++  have hI := pow_le_pow_left₀ (sq_nonneg ξ.im) (le_mul_of_one_le_left (sq_nonneg ξ.im) hp) 3
++  calc
++    _ ≤ (3*M)^3 := pow_le_pow_left₀ h0 hM 3
++    _ = 27*M^3 := by ring
++    _ ≤ _ := by linarith
++
++
++/-- In two real dimensions the norm of a multilinear map is bounded
++by the sum of its values on the real and imaginary unit directions. -/
++theorem multilinear_norm_basis_sum {n : ℕ} (M : ContinuousMultilinearMap ℝ (fun _ : Fin n => ℂ) ℂ) :
++    ‖M‖ ≤ ∑ e : Fin n→Fin 2, ‖M (fun j => if e j=0 then 1 else I)‖ := by
++  let b (j : Fin 2) : ℂ := if j=0 then 1 else I
++  change ‖M‖≤∑ e : Fin n→Fin 2, ‖M (fun j => b (e j))‖
++  apply ContinuousMultilinearMap.opNorm_le_bound (Finset.sum_nonneg (fun _ _ => norm_nonneg _))
++  intro m
++  let c (i : Fin n) (j : Fin 2) : ℝ := if j=0 then (m i).re else (m i).im
++  have hm : m=fun i => ∑ j : Fin 2,c i j • b j := by
++    funext i
++    rw [Fin.sum_univ_two]
++    simpa [c,b,Complex.real_smul] using (Complex.re_add_im (m i)).symm
++  calc
++    ‖M m‖ = ‖∑ e : Fin n→Fin 2,(∏ j,c j (e j)) • M (fun j => b (e j))‖ := by
++      rw [hm,M.map_sum]
++      congr 1
++      apply Finset.sum_congr rfl
++      intro e he
++      rw [M.map_smul_univ]
++    _ ≤ ∑ e : Fin n→Fin 2, ‖(∏ j,c j (e j)) • M (fun j => b (e j))‖ := norm_sum_le _ _
++    _ ≤ ∑ e : Fin n→Fin 2, (∏ j,‖m j‖)*‖M (fun j => b (e j))‖ := by
++      apply Finset.sum_le_sum
++      intro e he
++      rw [norm_smul,norm_prod]
++      apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
++      apply Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
++      intro j hj
++      rw [Real.norm_eq_abs]
++      by_cases h : e j=0
++      · simpa [c,h] using abs_re_le_norm (m j)
++      · simpa [c,h] using abs_im_le_norm (m j)
++    _ = _ := by rw [mul_comm,Finset.mul_sum]
++
++
++/-- Every directional Fourier weight is integrable by Schwartz decay. -/
++theorem iterated_line_weight_integrable {n : ℕ} (m : Fin n → ℂ) (f : 𝓢(ℂ,ℂ)) :
++    Integrable (fun ξ : ℂ => (∏ j : Fin n, ((2*Real.pi)^2*(inner ℝ ξ (m j))^2)) * ‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2) := by
++  have h := ((𝓕 (∂^{m} f) : 𝓢(ℂ,ℂ)).memLp 2).integrable_norm_pow (by decide : (2:ℕ)≠0)
++  refine h.congr (ae_of_all _ fun ξ => ?_)
++  change ‖(𝓕 (∂^{m} f) : 𝓢(ℂ,ℂ)) ξ‖^2 = _
++  rw [fourier_iterated_line,norm_mul,mul_pow,norm_prod,←Finset.prod_pow]
++  congr 1
++  apply Finset.prod_congr rfl
++  intro j hj
++  rw [norm_mul,norm_mul,norm_mul,show ‖(2:ℂ)‖=2 by norm_num,Complex.norm_real,Real.norm_eq_abs,abs_of_pos Real.pi_pos,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,mul_pow,sq_abs]
++
++theorem cubic_weight_integral_le (f : 𝓢(ℂ,ℂ)) :
++    (∫ ξ : ℂ, (1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2) ≤ 27 *
++      ((∫ ξ : ℂ, ‖f ξ‖^2) +
++      (∫ ξ : ℂ, ‖∂^{fun _ : Fin 3 => (1:ℂ)} f ξ‖^2) +
++      (∫ ξ : ℂ, ‖∂^{fun _ : Fin 3 => I} f ξ‖^2)) := by
++  let w (ξ : ℂ) := ‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2
++  let r (ξ : ℂ) := ((2*Real.pi)^2*(inner ℝ ξ (1:ℂ))^2)^3*w ξ
++  let i (ξ : ℂ) := ((2*Real.pi)^2*(inner ℝ ξ I)^2)^3*w ξ
++  have hw : Integrable w := ((𝓕 f : 𝓢(ℂ,ℂ)).memLp 2).integrable_norm_pow (by decide : (2:ℕ)≠0)
++  have hr : Integrable r := by simpa [r,w] using iterated_line_weight_integrable (fun _ : Fin 3 => (1:ℂ)) f
++  have hi : Integrable i := by simpa [i,w] using iterated_line_weight_integrable (fun _ : Fin 3 => I) f
++  rw [←SchwartzMap.integral_norm_sq_fourier f,iterated_line_L2,iterated_line_L2]
++  simp only [Finset.prod_const,Finset.card_univ,Fintype.card_fin]
++  change _ ≤ 27*((∫ ξ,w ξ)+(∫ ξ,r ξ)+(∫ ξ,i ξ))
++  have he : (∫ ξ : ℂ,w ξ+r ξ+i ξ)=(∫ ξ,w ξ)+(∫ ξ,r ξ)+(∫ ξ,i ξ) := by
++    calc
++      _ = (∫ ξ,w ξ+r ξ)+(∫ ξ,i ξ) := integral_add (hw.add hr) hi
++      _ = _ := congrArg (fun a => a+(∫ ξ,i ξ)) (integral_add hw hr)
++  rw [←he,←integral_const_mul]
++  refine integral_mono_of_nonneg (ae_of_all _ fun ξ => by positivity) (((hw.add hr).add hi).const_mul 27)
++     (ae_of_all _ fun ξ => ?_)
++  have h := mul_le_mul_of_nonneg_right (cubic_weight_le ξ) (sq_nonneg ‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖)
++  convert h using 1 <;> dsimp [w,r,i] <;> ring
++
++
++/-- The integrated operator norm of each derivative of order at most three
++is controlled by the same Fourier weight, using the finite basis. -/
++theorem iterated_fderiv_le_H3 {n : ℕ} (hn : n≤3) (f : 𝓢(ℂ,ℂ))
++    (hInt : Integrable (fun ξ : ℂ => (1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2)) :
++    (∫ z : ℂ, ‖iteratedFDeriv ℝ n f z‖^2) ≤ (2:ℝ)^(2*n)*(2*Real.pi)^6*
++      ∫ ξ : ℂ, (1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2 := by
++  let m (e : Fin n→Fin 2) (j : Fin n) : ℂ := if e j=0 then 1 else I
++  let G (e : Fin n→Fin 2) (z : ℂ) := ‖∂^{m e} f z‖^2
++  have hG (e : Fin n→Fin 2) : Integrable (G e) :=
++    ((∂^{m e} f).memLp 2).integrable_norm_pow (by decide : (2:ℕ)≠0)
++  have hpoint (z : ℂ) : ‖iteratedFDeriv ℝ n f z‖^2 ≤ (2:ℝ)^n*∑ e,G e z := by
++    have h := multilinear_norm_basis_sum (iteratedFDeriv ℝ n f z)
++    have h' := pow_le_pow_left₀ (norm_nonneg _) h 2
++    have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin n→Fin 2))
++      (fun e => ‖iteratedFDeriv ℝ n f z (m e)‖) (fun _ => (1:ℝ))
++    simp only [mul_one,one_pow,Finset.sum_const,Finset.card_univ,Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat] at hcs
++    simp only [G,SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv]
++    exact h'.trans (by simpa only [mul_comm] using hcs)
++  have hsum : Integrable (fun z => ∑ e,G e z) := integrable_finsetSum _ (fun e _ => hG e)
++  calc
++    _ ≤ ∫ z,(2:ℝ)^n*∑ e,G e z := integral_mono_of_nonneg (ae_of_all _ fun z => sq_nonneg _) (hsum.const_mul _) (ae_of_all _ hpoint)
++    _ = (2:ℝ)^n*∑ e,∫ z,G e z := by rw [integral_const_mul,integral_finsetSum _ (fun e _ => hG e)]
++    _ ≤ (2:ℝ)^n*∑ _e : Fin n→Fin 2,(2*Real.pi)^6*∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2 := by
++      apply mul_le_mul_of_nonneg_left _ (by positivity)
++      exact Finset.sum_le_sum fun e _ => iterated_line_le_H3 hn (m e) (fun j => by by_cases he : e j=0 <;> simp [m,he]) f hInt
++    _ = _ := by
++      simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat]
++      rw [show 2*n=n+n by omega,pow_add]
++      ring
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ThinTest.lean b/IGBlueprint/Lib/N59_2ThinTest.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..64dffdf0bdab15e8270cb4402ce785783e1f96d9
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ThinTest.lean
+@@ -0,0 +1,41 @@
++import IGBlueprint.Lib.N59_2ThinMass
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology MeasureTheory Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- A vertical rescaling is the actual smooth compact test selected by
++`asTest` whenever its support belongs to the window. -/
++theorem thin_asTest_apply {U : Window} (φ : PlaneTest) {d : ℝ} (hd : 0<d)
++    (hS : tsupport (fun z : ℂ => d*φ (z.re+(d*z.im:ℝ)*I))⊆points U) :
++    ∀ z, asTest U (fun z : ℂ => d*φ (z.re+(d*z.im:ℝ)*I)) z=d*φ (z.re+(d*z.im:ℝ)*I) := by
++  let f (z : ℂ) := d*φ (z.re+(d*z.im:ℝ)*I)
++  have hs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f := by
++    have hR : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun z : ℂ => (z.re:ℂ)) :=
++      Complex.ofRealCLM.contDiff.comp Complex.reCLM.contDiff
++    have hI : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun z : ℂ => (d*z.im:ℝ)) :=
++      contDiff_const.mul Complex.imCLM.contDiff
++    exact contDiff_const.mul (φ.contDiff.comp (hR.add ((Complex.ofRealCLM.contDiff.comp hI).mul contDiff_const)))
++  let K := (fun z : ℂ => (z.re:ℂ)+(z.im/d:ℝ)*I) '' tsupport φ
++  have hK : IsCompact K := φ.hasCompactSupport.image (by fun_prop)
++  have hsup : Function.support f⊆K := by
++    intro z hz
++    let w := (z.re:ℂ)+(d*z.im:ℝ)*I
++    have hw : w∈tsupport φ := subset_tsupport _ (fun h => hz (by change d*φ w=0; rw [h,mul_zero]))
++    refine ⟨w,hw,?_⟩
++    apply Complex.ext
++    · simp [w]
++    · simp [w, mul_div_cancel_left₀ _ hd.ne']
++  have hc : HasCompactSupport f := hK.of_isClosed_subset isClosed_closure (closure_minimal hsup hK.isClosed)
++  let ψ : Test U := ⟨f,hs,hc,hS⟩
++  exact Classical.epsilon_spec (p:=fun ψ : Test U => ∀ z,ψ z=f z) ⟨ψ,fun _ => rfl⟩
++
++theorem thin_asTest_mass {U : Window} (φ : PlaneTest) {d : ℝ} (hd : 0<d)
++    (hS : tsupport (fun z : ℂ => d*φ (z.re+(d*z.im:ℝ)*I))⊆points U) :
++    (∫ z, asTest U (fun z : ℂ => d*φ (z.re+(d*z.im:ℝ)*I)) z)=∫ z,φ z := by
++  rw [show (fun z => asTest U (fun z : ℂ => d*φ (z.re+(d*z.im:ℝ)*I)) z)=
++      fun z : ℂ => d*φ (z.re+(d*z.im:ℝ)*I) from funext (thin_asTest_apply φ hd hS)]
++  exact thin_mass φ hd
++
++end IGBlueprint.Lib.N59_2

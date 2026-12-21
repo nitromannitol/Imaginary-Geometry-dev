@@ -1,0 +1,29 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N42_1LiveChart.lean:120:35: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  F (pt 0)
+in the target expression
+  c.chart (F (realPt 0)) = d.past.finish
+
+case refine_5
+c d : Cursor
+hc : LiveChart c
+hp : N42_1RayProfile.Profile c
+F : SphereMap
+q : Curve
+hF : ContinuousOn F (closure half)
+hFc : MapsTo F (closure half) (closure half)
+hFi : MapsTo F half half
+hFj : InjOn F half
+hFfree : ∀ z ∈ half, F z ∉ q.trace
+hF0 : F (pt 0) = q.finish
+hFpole : F pole = pole
+hQ : q.trace ⊆ closure half
+hQf : pole ∉ q.trace
+hfresh : ∀ z ∈ q.trace, z ≠ realPt 0 → c.chart z ∉ c.past.trace
+hchart : d.chart = c.chart ∘ F
+htrace : d.past.trace = c.past.trace ∪ c.chart '' q.trace
+hfinish : d.past.finish = c.chart q.finish
+hInj : InjOn c.chart {z | z ∈ closure half ∧ (z = realPt 0 ∨ c.chart z ∉ c.past.trace)}
+⊢ c.chart (F (realPt 0)) = d.past.finish
+'IGBlueprint.Lib.N42_1LiveChart.finite_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1LiveChart.injOn_free_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1LiveChart.compose_live' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

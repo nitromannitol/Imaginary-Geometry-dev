@@ -1,0 +1,11 @@
+Verification logs in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.runner/verification-101bc5c132d54e2517725554b862878528562032.X5I8zX
+lq: slot 1 01:36Z cap 16G threads 4: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/verification-20261217/ig/ParallelAudit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/verification-20261217/ig/ParallelAudit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-013607-3695909-lean.log
+S IGBlueprint.n9_8 IGBlueprint.n9_8 IGBlueprint.S09Tilt
+audit: 0 changed frozen constant(s), 0 axiom declaration(s); 48 of 367 nodes proved (axioms within propext, Classical.choice, Quot.sound, no sorry in the closure); 2 proved modulo External theorems only
+Verified 101bc5c132d54e2517725554b862878528562032 in 59 s including queue time
+Counter({'open': 317, 'strict': 48, 'modulo': 2}) 2576 edges
+367 nodes 2576 edges, named citations 3
+Open nodes without open direct blueprint inputs, ranked by number of open descendants
+[(313, '4.1', 'lead', []), (281, '5.4', 'lead', []), (273, '5.3', 'lead', []), (248, '21.1', 'w1', []), (195, '29.4', 'lead', []), (4, '76.1', 'lead', []), (0, '14.2', 'lead', ['3.2', '7.1'])]
+Verified ledger {'strict': 48, 'modulo': 2, 'open': 317}

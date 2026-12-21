@@ -1,0 +1,286 @@
+diff --git a/IGBlueprint/Lib/N21_2ClopenCov.lean b/IGBlueprint/Lib/N21_2ClopenCov.lean
+new file mode 100644
+index 00000000..93c52d76
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2ClopenCov.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N21_2PointCov
++import IGBlueprint.Lib.N21_2PlaneResidual
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 InteractingSLE InteractingSLE.LocalSets LQGMetric
++
++/-- Restricting to a relatively clopen part is valid whenever the
++measure on the domain is carried by that part. -/
++theorem dualNormSq_eq_clopen_restrict {V C : Set ℂ} (hV : IsOpen V)
++    (hC : IsOpen C) (hCV : C⊆V) (hVC : IsOpen (V\C))
++    (μ : Measure ℂ) [IsFiniteMeasure μ] (hμ : μ (V\C)=0) :
++    dualNormSq V (zeroSpace V) μ=dualNormSq C (zeroSpace C) μ := by
++  rw [dualNormSq_zeroSpace_restrict hV]
++  have hR : μ.restrict V Cᶜ=0 := by
++    rw [Measure.restrict_apply hC.measurableSet.compl,inter_comm]
++    exact hμ
++  rw [dualNormSq_eq_of_isClopen hC hCV hVC hR,dualNormSq_zeroSpace_restrict hC,
++    Measure.restrict_restrict hC.measurableSet,inter_eq_left.mpr hCV,← dualNormSq_zeroSpace_restrict hC]
++
++theorem dualCov_eq_clopen_restrict {V C : Set ℂ} (hV : IsOpen V)
++    (hC : IsOpen C) (hCV : C⊆V) (hVC : IsOpen (V\C))
++    (μ ν : Measure ℂ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
++    (hμ : μ (V\C)=0) (hν : ν (V\C)=0) :
++    dualCov V (zeroSpace V) μ ν=dualCov C (zeroSpace C) μ ν := by
++  have hsum : (μ+ν) (V\C)=0 := by rw [Measure.add_apply,hμ,hν,add_zero]
++  unfold dualCov
++  rw [dualNormSq_eq_clopen_restrict hV hC hCV hVC μ hμ,
++    dualNormSq_eq_clopen_restrict hV hC hCV hVC ν hν,
++    dualNormSq_eq_clopen_restrict hV hC hCV hVC (μ+ν) hsum]
++
++theorem greenCov_clopen_inter {V U : Set ℂ} (hV : IsOpen V) (hU : IsOpen U)
++    (hVC : IsOpen (V\U)) (φ ψ : PlaneTest)
++    (hφ : tsupport φ⊆U) (hψ : tsupport ψ⊆U) :
++    greenCov V φ ψ=greenCov (V∩U) φ ψ := by
++  have hC := hV.inter hU
++  have hCV : V∩U⊆V := inter_subset_left
++  have hdiff : V\(V∩U)=V\U := by ext z; simp only [Set.mem_sdiff,mem_inter_iff]; tauto
++  have hVC' : IsOpen (V\(V∩U)) := hdiff.symm ▸ hVC
++  have hfin (ρ : PlaneTest) : IsFiniteMeasure (testMeasPos ρ) ∧ IsFiniteMeasure (testMeasNeg ρ) :=
++    ⟨(isGoodMeas_withDensity ρ.continuous ρ.hasCompactSupport).1,
++      (isGoodMeas_withDensity ρ.continuous.neg ρ.hasCompactSupport.neg).1⟩
++  have := (hfin φ).1
++  have := (hfin φ).2
++  have := (hfin ψ).1
++  have := (hfin ψ).2
++  have hz (ρ : PlaneTest) (hρ : tsupport ρ⊆U) :
++      testMeasPos ρ (V\(V∩U))=0 ∧ testMeasNeg ρ (V\(V∩U))=0 := by
++    have h0 (z : ℂ) (hz : z∉U) : ρ z=0 := image_eq_zero_of_notMem_tsupport (fun h=>hz (hρ h))
++    have hp := withDensity_ofReal_compl_eq_zero hU h0
++    have hn := withDensity_ofReal_compl_eq_zero hU (g:=fun z=>-ρ z) (fun z hz=>by simp [h0 z hz])
++    rw [hdiff]
++    exact ⟨measure_mono_null (fun _ hz=>hz.2) hp,measure_mono_null (fun _ hz=>hz.2) hn⟩
++  unfold greenCov zeroGFFTestCov
++  rw [dualCov_eq_clopen_restrict hV hC hCV hVC' _ _ (hz φ hφ).1 (hz ψ hψ).1,
++    dualCov_eq_clopen_restrict hV hC hCV hVC' _ _ (hz φ hφ).1 (hz ψ hψ).2,
++    dualCov_eq_clopen_restrict hV hC hCV hVC' _ _ (hz φ hφ).2 (hz ψ hψ).1,
++    dualCov_eq_clopen_restrict hV hC hCV hVC' _ _ (hz φ hφ).2 (hz ψ hψ).2]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PointTestCov.lean b/IGBlueprint/Lib/N21_2PointTestCov.lean
+new file mode 100644
+index 00000000..02d4056d
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PointTestCov.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N21_2PointCov
++import IGBlueprint.Lib.N21_3Ext
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 InteractingSLE InteractingSLE.LocalSets LQGMetric
++
++theorem testMeas_away_point {U : Window} (φ : Test U) {a : ℂ}
++    (ha : a∉tsupport φ) :
++    ∃ R : ℝ,0<R ∧ (∀ᵐ z∂testMeasPos φ,R≤‖z-a‖) ∧
++      (∀ᵐ z∂testMeasNeg φ,R≤‖z-a‖) := by
++  obtain ⟨R,hR,hB⟩ := Metric.isOpen_iff.1 (isClosed_tsupport φ).isOpen_compl a ha
++  refine ⟨R,hR,?_,?_⟩
++  · rw [testMeasPos,ae_withDensity_iff φ.continuous.measurable.ennreal_ofReal]
++    refine ae_of_all _ fun z hz=>le_of_not_gt fun h=>hz ?_
++    have hz' : z∉tsupport φ := hB (by rw [mem_ball,dist_eq_norm];exact h)
++    simp [image_eq_zero_of_notMem_tsupport hz']
++  · rw [testMeasNeg,ae_withDensity_iff (show Measurable (fun z=>ENNReal.ofReal (-φ z)) from φ.continuous.neg.measurable.ennreal_ofReal)]
++    refine ae_of_all _ fun z hz=>le_of_not_gt fun h=>hz ?_
++    have hz' : z∉tsupport φ := hB (by rw [mem_ball,dist_eq_norm];exact h)
++    simp [image_eq_zero_of_notMem_tsupport hz']
++
++theorem dualCov_remove_point {V : Set ℂ} (hV : IsOpen V) (a : ℂ)
++    {μ ν : Measure ℂ} {R : ℝ} (hR : 0<R)
++    (hμ : ∀ᵐ z∂μ,R≤‖z-a‖) (hν : ∀ᵐ z∂ν,R≤‖z-a‖) :
++    dualCov V (zeroSpace V) μ ν=dualCov (V\{a}) (zeroSpace (V\{a})) μ ν := by
++  have hsum : ∀ᵐ z∂μ+ν,R≤‖z-a‖ := ae_add_measure_iff.mpr ⟨hμ,hν⟩
++  unfold dualCov
++  rw [dualNormSq_remove_point hV a hR hμ,dualNormSq_remove_point hV a hR hν,
++    dualNormSq_remove_point hV a hR hsum]
++
++theorem greenCov_remove_point {V : Set ℂ} (hV : IsOpen V) (a : ℂ)
++    {U : Window} (φ ψ : Test U) (hφ : a∉tsupport φ) (hψ : a∉tsupport ψ) :
++    greenCov V φ ψ=greenCov (V\{a}) φ ψ := by
++  obtain ⟨R,hR,hp,hn⟩ := testMeas_away_point φ hφ
++  obtain ⟨S,hS,hp',hn'⟩ := testMeas_away_point ψ hψ
++  have hr : 0<min R S := lt_min hR hS
++  have hp₁ := hp.mono fun z hz=>(min_le_left R S).trans hz
++  have hn₁ := hn.mono fun z hz=>(min_le_left R S).trans hz
++  have hp₂ := hp'.mono fun z hz=>(min_le_right R S).trans hz
++  have hn₂ := hn'.mono fun z hz=>(min_le_right R S).trans hz
++  unfold greenCov zeroGFFTestCov
++  rw [dualCov_remove_point hV a hr hp₁ hp₂,dualCov_remove_point hV a hr hp₁ hn₂,
++    dualCov_remove_point hV a hr hn₁ hp₂,dualCov_remove_point hV a hr hn₁ hn₂]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2ResidualCov.lean b/IGBlueprint/Lib/N21_2ResidualCov.lean
+new file mode 100644
+index 00000000..3f62eae5
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2ResidualCov.lean
+@@ -0,0 +1,101 @@
++import IGBlueprint.Lib.N21_2ClopenCov
++import IGBlueprint.Lib.N21_2PointTestCov
++import IGBlueprint.Lib.N21_1DiskCovTransport
++import IGBlueprint.Lib.N21_2BanksAll
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 QuantumZipper QuantumZipper.K3 InteractingSLE InteractingSLE.LocalSets LQGMetric
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++
++theorem exterior_jCoord_bij {e : PlaneRay} (he : e.generated) (s : ℝ) :
++    IsConformalBijection (e.jCoord s) (physicalExterior e s) puncDisc := by
++  have hf := ((he s).2.2.2 s le_rfl).2.1.1
++  change IsConformalBijection (e.jCoord s) (points (physicalExterior e s)) puncDisc
++  rw [points_physicalExterior he]
++  refine ⟨differentiableOn_jCoord hf,?_,?_,?_⟩
++  · exact fun _ hz=>jCoord_mem hf hz
++  · intro z hz w hw h
++    rw [← chart_jCoord hf hz,← chart_jCoord hf hw,h]
++  · intro w hw
++    exact ⟨chart (e.inv s) w,chart_mem_exterior hf hw,jCoord_chart hf hw⟩
++
++/-- Covariance of physical tests that can cross the residual trace,
++as computed in the punctured reciprocal disk. -/
++theorem plane_residual_covariance_punctured {e : PlaneRay} (he : e.generated)
++    (s : ℝ) (T : ℝ≥0) (hv : (e.inward s).valid)
++    (φ ψ : Test (physicalExterior e s)) :
++    greenCov (e.outside (s+T)) (asTest ⊤ φ) (asTest ⊤ ψ)=
++      greenCov ((e.inward s).residual T\{0})
++        (confPushTest (exterior_jCoord_bij he s) φ) (confPushTest (exterior_jCoord_bij he s) ψ) := by
++  let V := e.outside (s+T)
++  let U := e.exterior s
++  have hs := ((he s).2.2.2 s le_rfl).2.1.1
++  have ht := isClosed_trace e (s+T) (he (s+T)).1 (he (s+T)).2.2.1
++  have hst := isClosed_trace e s (he s).1 (he s).2.2.1
++  have hV : IsOpen V := ht.isOpen_compl
++  have hU : IsOpen U := by change IsOpen (e.exterior s); rw [← points_physicalExterior he s]; exact (physicalExterior e s).isOpen
++  have hVC : IsOpen (V\U) := by
++    have hO := isOpen_compl_diff_planePart hst hs.1.1.2.1.1
++    have heq : V\U=V∩((e.trace s)ᶜ\U) := by
++      ext z
++      constructor
++      · intro hz
++        exact ⟨hz.1,fun h=>hz.1 (trace_mono e (by linarith [T.2]) h),hz.2⟩
++      · intro hz
++        exact ⟨hz.1,hz.2.2⟩
++    rw [heq]
++    exact hV.inter hO
++  let O : Window := ⟨V∩U,hV.inter hU⟩
++  let Q : Window := ⟨(e.inward s).residual T\{0},
++    (radial_residual_open hv (show (T:ℝ≥0∞)<(e.inward s).life from ENNReal.coe_lt_top)).1.sdiff isClosed_singleton⟩
++  have hOU : (O:Set ℂ)⊆physicalExterior e s := by
++    intro z hz
++    change z∈points (physicalExterior e s)
++    rw [points_physicalExterior he]
++    exact hz.2
++  have hJ := exterior_jCoord_bij he s
++  have hImage : e.jCoord s '' (O:Set ℂ)=(Q:Set ℂ) := by
++    ext w
++    constructor
++    · rintro ⟨z,hz,rfl⟩
++      have hw := jCoord_mem hs hz.2
++      exact ⟨(exterior_outside_iff_residual he s _ hz.2).1 hz.1,hw.2⟩
++    · intro hw
++      have hw' : w∈puncDisc := ⟨hw.1.1,hw.2⟩
++      let z := chart (e.inv s) w
++      have hz := chart_mem_exterior hs hw'
++      have hzj := jCoord_chart hs hw'
++      exact ⟨z,⟨(exterior_outside_iff_residual he s _ hz).2 (hzj.symm ▸ hw.1),hz⟩,hzj⟩
++  have hCov := covariance_conformal_subdomain hJ hOU (confBij_restrict hJ hOU hImage) φ ψ
++  have hφ : tsupport (asTest ⊤ φ)⊆U := by
++    rw [show (⇑(asTest ⊤ φ):ℂ→ℝ)=φ from funext (asTest_apply_of_le le_top φ)]
++    change tsupport φ⊆e.exterior s; rw [← points_physicalExterior he s]; exact φ.tsupport_subset
++  have hψ : tsupport (asTest ⊤ ψ)⊆U := by
++    rw [show (⇑(asTest ⊤ ψ):ℂ→ℝ)=ψ from funext (asTest_apply_of_le le_top ψ)]
++    change tsupport ψ⊆e.exterior s; rw [← points_physicalExterior he s]; exact ψ.tsupport_subset
++  rw [greenCov_clopen_inter hV hU hVC _ _ hφ hψ]
++  rw [show (⇑(asTest ⊤ φ):ℂ→ℝ)=φ from funext (asTest_apply_of_le le_top φ),
++    show (⇑(asTest ⊤ ψ):ℂ→ℝ)=ψ from funext (asTest_apply_of_le le_top ψ)]
++  exact hCov.symm
++
++/-- The puncture is removable for the covariance of all physical
++exterior tests, even when they cross the later trace. -/
++theorem plane_residual_covariance {e : PlaneRay} (he : e.generated)
++    (s : ℝ) (T : ℝ≥0) (hv : (e.inward s).valid)
++    (φ ψ : Test (physicalExterior e s)) :
++    greenCov (e.outside (s+T)) (asTest ⊤ φ) (asTest ⊤ ψ)=
++      greenCov ((e.inward s).residual T)
++        (confPushTest (exterior_jCoord_bij he s) φ) (confPushTest (exterior_jCoord_bij he s) ψ) := by
++  rw [plane_residual_covariance_punctured he s T hv]
++  apply (greenCov_remove_point (radial_residual_open hv
++    (show (T:ℝ≥0∞)<(e.inward s).life from ENNReal.coe_lt_top)).1 0 _ _ ?_ ?_).symm
++  all_goals
++    intro h
++    exact (confPushTest (exterior_jCoord_bij he s) _).tsupport_subset h |>.2 rfl
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2StopLift.lean b/IGBlueprint/Lib/N21_2StopLift.lean
+new file mode 100644
+index 00000000..41c7818f
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2StopLift.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N21_2AbsoluteLift
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair LQGMetric
++
++def stopAbsoluteLift (p : Seed) (n : ℕ) (t : ℝ) (x : EntranceSample) : PlaneField :=
++  shift (cutAbsoluteLift p n x)
++    (normalHeight p (((sequenceCut n x.1).1.inward (-(n:ℝ))).W (t+n).toNNReal))
++
++theorem stopAbsoluteLift_step (p : Seed) (hp : p.good) (n : ℕ) (t : ℝ) (x : EntranceSample)
++    (ht : -(n:ℝ) ≤ t)
++    (he : ∀ n,(sequenceCut n x.1).1.generated)
++    (hT : ∀ n,(x.1 (n+1)).1=(x.1 n).1 ∧
++        (x.1 n).2=shift (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x.1 (n+1)).2)
++          (normalHeight p (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).W 1))) :
++    stopAbsoluteLift p n t x=stopAbsoluteLift p (n+1) t x := by
++  have heq : (sequenceCut (n+1) x.1).1=(sequenceCut n x.1).1 :=
++    congrArg decodePlane (hT n).1
++  unfold stopAbsoluteLift
++  rw [cutAbsoluteLift_step p hp n x he hT,shift_shift_window,heq]
++  congr 1
++  simp only [normalHeight_plane,Real.coe_toNNReal _ (by linarith : 0≤t+(n:ℝ)),
++    NNReal.coe_one,Nat.cast_add,Nat.cast_one]
++  rw [Real.coe_toNNReal _ (by linarith : 0≤t+((n:ℝ)+1))]
++  have h1 : -((n:ℝ)+1)+1= -(n:ℝ) := by ring
++  have h2 : -(n:ℝ)+(t+(n:ℝ))=t := by ring
++  have h3 : -((n:ℝ)+1)+(t+((n:ℝ)+1))=t := by ring
++  rw [h1,h2,h3]
++  ring
++
++theorem stopAbsoluteLift_eq (p : Seed) (hp : p.good) (n m : ℕ) (t : ℝ) (x : EntranceSample)
++    (hnm : n ≤ m) (ht : -(n:ℝ) ≤ t)
++    (he : ∀ n,(sequenceCut n x.1).1.generated)
++    (hT : ∀ n,(x.1 (n+1)).1=(x.1 n).1 ∧
++        (x.1 n).2=shift (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x.1 (n+1)).2)
++          (normalHeight p (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).W 1))) :
++    stopAbsoluteLift p n t x=stopAbsoluteLift p m t x := by
++  induction m,hnm using Nat.le_induction with
++  | base => rfl
++  | succ m hm ih =>
++    rw [ih,stopAbsoluteLift_step p hp m t x _ he hT]
++    have h : (n:ℝ) ≤ m := by exact_mod_cast hm
++    linarith
++
++end IGBlueprint.Lib.N21_2

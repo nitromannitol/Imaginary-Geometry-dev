@@ -1,0 +1,39 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N42_1MarkOrigin.lean:79:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  N6_3Inv.uzChart ?m.138 ?m.139 (pt ↑x)
+in the target expression
+  c.chart (N6_3Inv.uzChart a.realDriver (↑T) (realPt x)) = c.chart (pt (extendFrom H (a.unzip T) ↑x))
+
+b : Steps
+c : SwitchState
+d : Cursor
+a : Stage
+β : ℝ≥0 → ℝ
+k θ : ℝ
+h : MarkOrigin b c.toCursor
+hg : a.generated
+hf : a.frozen (c.turn k θ)
+hp :
+  IsIntegratedSLEPath k (c.turn k θ).xL (c.turn k θ).xR (c.turn k θ).ρL (c.turn k θ).ρR a.W
+    (fun i => a.left (c.turn k θ) i) (fun j => a.right (c.turn k θ) j) β a.life
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+hdw : d.w = a.reword (c.turn k θ) T
+hchart : d.chart = c.chart ∘ a.zipChart T
+htrace : d.past.trace = c.past.trace ∪ c.chart ∘ pt '' a.track T
+x : ℝ
+hx : x ∈ d.w.marks
+hfree : d.chart (realPt x) ∉ d.past.trace
+hZ :
+  ContinuousOn (a.zipChart T) (closure half) ∧
+    MapsTo (a.zipChart T) (closure half) (closure half) ∧
+      (∀ z ∈ H, a.zipChart T (pt z) = pt (a.unzip T z)) ∧
+        a.zipChart T (pt 0) = pt (a.η T) ∧
+          a.zipChart T pole = pole ∧ EqOn (a.zipChart T) (N6_3Inv.uzChart a.realDriver ↑T) (closure half)
+hx0 : x ≠ 0
+s : Side
+hs : x ∈ s.ray
+⊢ c.chart (N6_3Inv.uzChart a.realDriver (↑T) (realPt x)) = c.chart (pt (extendFrom H (a.unzip T) ↑x))
+'IGBlueprint.Lib.N42_1MarkOrigin.turn_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1MarkOrigin.connector_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1MarkOrigin.flow_origin' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CompletedMeanDifferenceZero
+#print axioms IGBlueprint.Lib.N22_1.completed_mean_difference_zero

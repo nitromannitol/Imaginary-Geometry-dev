@@ -1,0 +1,378 @@
+commit 4c97c810c59a6067ba0e9f78be1dc0fe5c5bb362
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Mon Dec 21 03:56:20 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Mon Dec 21 03:56:20 2026 -0500
+
+    Verify initial compact tube, proper seed, and absolute restart helpers.
+
+diff --git a/IGBlueprint/Lib/N25_6AbsoluteRestartRead.lean b/IGBlueprint/Lib/N25_6AbsoluteRestartRead.lean
+new file mode 100644
+index 0000000..d9eae08
+--- /dev/null
++++ b/IGBlueprint/Lib/N25_6AbsoluteRestartRead.lean
+@@ -0,0 +1,111 @@
++import IGBlueprint.Lib.N21_2StopLiftRead
++import IGBlueprint.Lib.N21_2AssemblyStep
++import IGBlueprint.Lib.N22_1LiftTransport
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal
++namespace IGBlueprint.Lib.N25_6
++open IGBlueprint IGBlueprint.Lib N21_2
++
++/-- The selected real lift at a stop, restricted to its actual
++physical exterior, is precisely the unreduced normalized radial
++restart field transported into the plane. This strengthens the
++quotient equality already used in the entrance assembly. -/
++theorem selected_stop_physical (p : Seed) (hp : p.good)
++    (x : EntranceSample) (n : ℕ) (s : ℝ) (hs : s=-(n:ℝ))
++    (T : ℝ≥0) (e : PlaneRay) (heq : e=(sequenceCut n x.1).1)
++    (he : e.generated)
++    (hExt : reduceField p.r (restrictField (physicalExterior e s) x.2)=
++      reduceField p.r (physicalAt p s (physicalExterior e s) (sequenceCut n x.1))) :
++    restrictField (physicalExterior e (s+T)) (stopAbsoluteLift p n (s+T) x)=
++      pullAdd (physicalExterior e (s+T)) (e.jCoord (s+T)) (e.chartTerm p (s+T))
++        (shift ((e.inward s).rechart p.a p.σ p.b T (x.1 n).2)
++          (normalHeight p ((e.inward s).W T))) := by
++  subst s
++  subst e
++  let e := (sequenceCut n x.1).1
++  let s : ℝ := -(n:ℝ)
++  let V := physicalExterior e (s+T)
++  have hV := points_physicalExterior he (s+T)
++  have hle : V≤physicalExterior e s := physicalExterior_antitone he (by linarith [T.2])
++  have hRaw := (cutAbsoluteLift_restrict p hp n x he hExt).2
++  change restrictField (physicalExterior e s) (cutAbsoluteLift p n x)=
++    pullAdd (physicalExterior e s) (e.jCoord s) (e.chartTerm p s) (x.1 n).2 at hRaw
++  have hRest := congrArg (restrictField V) hRaw
++  rw [restrictField_trans hle le_top,exterior_pull_restrict he p s hle
++    (le_of_eq (points_physicalExterior he s))] at hRest
++  have hT : (s+(T:ℝ)+(n:ℝ)).toNNReal=T := by
++    apply NNReal.coe_injective
++    rw [Real.coe_toNNReal _ (by dsimp [s];linarith [T.2])]
++    dsimp [s]
++    ring
++  change restrictField V (stopAbsoluteLift p n (s+T) x)=_
++  unfold stopAbsoluteLift
++  change restrictField V (shift (cutAbsoluteLift p n x)
++    (normalHeight p ((e.inward s).W (s+(T:ℝ)+(n:ℝ)).toNNReal)))=_
++  rw [hT,restrict_shift le_top,hRest,←exterior_pull_step he p s T V (le_of_eq hV),
++    exterior_pull_shift he p (s+T) V (le_of_eq hV)]
++
++/-- The real field can be read back on the punctured disk without
++taking another quotient, whenever its physical exterior is the actual
++raw radial pullback. -/
++theorem raw_exterior_rechart (p : Seed) {e : PlaneRay} (he : e.generated)
++    (s : ℝ) (g : PlaneField) (h : DiskField)
++    (hExt : restrictField (physicalExterior e s) g=
++      pullAdd (physicalExterior e s) (e.jCoord s) (e.chartTerm p s) h) :
++    pullAdd punctured (localCoord (e.inv s))
++      (fun z=>-e.chartTerm p s (localCoord (e.inv s) z)) g=restrictField punctured h := by
++  let V := physicalExterior e s
++  have hV : points V=e.exterior s := points_physicalExterior he s
++  have hf := ((he s).2.2.2 s le_rfl).2.1.1
++  let f := N21_3.chart (e.inv s)
++  let b := e.chartTerm p s
++  have hfc := N21_3.isConformalBijection_chart hf
++  have hfd : DifferentiableOn ℂ f (points punctured) := by
++    rw [points_punctured_disk];exact hfc.1
++  have hfi : InjOn f (points punctured) := by
++    rw [points_punctured_disk];exact hfc.2.injOn
++  have hfm : MapsTo f (points punctured) (points V) := by
++    rw [points_punctured_disk,hV];exact fun z hz=>N21_3.chart_mem_exterior hf hz
++  have hb : ContinuousOn b (points V) := by
++    have hQ := (N21_3.extLog_Q_spec hf).1.continuousOn
++    have hL := (N21_3.extLog_L_spec hf).1.continuousOn
++    rw [hV]
++    unfold b PlaneRay.chartTerm
++    exact ((((Complex.continuous_im.comp_continuousOn hQ).const_mul p.a).sub ((Complex.continuous_im.comp_continuousOn hL).const_mul p.σ)).add
++      ((Complex.continuous_re.comp_continuousOn hQ).const_mul p.b)).add_const _ |>.sub continuousOn_const
++  have hcf : ContinuousOn (fun z=>-b (f z)) (points punctured) := (hb.comp hfd.continuousOn hfm).neg
++  have hJd : DifferentiableOn ℂ (e.jCoord s) (points V) := by rw [hV];exact N21_3.differentiableOn_jCoord hf
++  have hJi : InjOn (e.jCoord s) (points V) := by
++    intro z hz w hw hzw
++    rw [hV] at hz hw
++    rw [← N21_3.chart_jCoord hf hz,← N21_3.chart_jCoord hf hw,hzw]
++  have hJm : MapsTo (e.jCoord s) (points V) (points dWin) := by
++    rw [hV,N21_1Pair.points_diskWin]
++    exact fun z hz=>(N21_3.jCoord_mem hf hz).1
++  have hsub : punctured≤dWin := by
++    change points punctured⊆points dWin
++    rw [points_punctured_disk,N21_1Pair.points_diskWin]
++    exact fun _ hz=>hz.1
++  change pullAdd punctured f (fun z=>-b (f z)) g=_
++  calc
++    _ = pullAdd punctured f (fun z=>-b (f z)) (restrictField V g) := by
++      rw [←pullAdd_id_restrict (U:=⊤) (V:=V) le_top,
++        N4_6FieldCompose.pullAdd_comp differentiableOn_id (injOn_id _)
++          (show MapsTo id (points V) (points (⊤:Window)) from fun _ _=>trivial)
++          continuousOn_const hfd hfi hfm hcf]
++      apply N4_6FieldRead.pullAdd_congr_on
++      · intro z hz;rfl
++      · intro z hz;simp
++    _ = _ := by
++      rw [hExt,N4_6FieldCompose.pullAdd_comp hJd hJi hJm hb hfd hfi hfm hcf,
++        ←pullAdd_id_restrict hsub]
++      apply N4_6FieldRead.pullAdd_congr_on
++      · intro z hz
++        rw [points_punctured_disk] at hz
++        exact N21_3.jCoord_chart hf hz
++      · intro z hz;simp
++
++end IGBlueprint.Lib.N25_6
+diff --git a/IGBlueprint/Lib/N25_6Calibration.lean b/IGBlueprint/Lib/N25_6Calibration.lean
+new file mode 100644
+index 0000000..acf52c6
+--- /dev/null
++++ b/IGBlueprint/Lib/N25_6Calibration.lean
+@@ -0,0 +1,29 @@
++import IGBlueprint.Lib.N29_1OpeningMeanBase
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Real
++namespace IGBlueprint.Lib.N25_6
++open IGBlueprint IGBlueprint.Lib N29_1
++
++/-- The actual reciprocal lifted opening has zero calibration at an
++unforced anchor, for the exact regular seed field. -/
++theorem unforced_lifted_calibration {p : Seed} (hp : p.good) {e : PlaneRay} {s : ℝ}
++    (hX : e.X s∈Icc 0 fullTurn) {o : Opening} (ha : o.a=e.lifted p.ρ s)
++    (hv : o.valid) (hu : o.unforced) : o.calibration p.q p.b p.C=0 := by
++  have ho : o=PlaneTurn.before (-e.U s) (-(e.U s+e.X s)) p.ρ o.z o.R o.x := by
++    cases o
++    simp [PlaneTurn.before,PlaneRay.lifted,PlaneRay.V] at ha ⊢
++    exact ha
++  have hmem : o.x∈o.interval := by
++    obtain ⟨hI,hδ,-⟩ := BankTest.bump_spec hv
++    rw [hI]
++    exact ⟨by linarith [hδ.1],by linarith [hδ.1]⟩
++  have h := opening_real_mean_eq hp (e.U s) (e.X s) hX o.z o.R o.x
++    (ho ▸ hv) (ho ▸ hu) (by simpa only [←ho] using hmem)
++  rw [←ho] at h
++  unfold Opening.calibration
++  linarith
++
++end IGBlueprint.Lib.N25_6
+diff --git a/IGBlueprint/Lib/N25_6MaxOrdinary.lean b/IGBlueprint/Lib/N25_6MaxOrdinary.lean
+new file mode 100644
+index 0000000..0598845
+--- /dev/null
++++ b/IGBlueprint/Lib/N25_6MaxOrdinary.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.S23
++import IGBlueprint.RayFamilies
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N25_6
++open IGBlueprint
++
++/-- Both the actual consistency and every ordinary compact-exit prefix
++are simultaneous on the maximal coupling. The ordinary predecessor is
++used through its exact proper-exit clause. -/
++theorem maximal_ordinary_levels {p : Seed} {U : Window} {m : ℂ→ℝ}
++    {J : Measure (MaxPair U)} (hEx : Exhausts U (exhauster U))
++    (hMax : Maximal p U m (exhauster U) J)
++    (hOrd : ∀ V,exitWindow V U→∀ᵐ x∂exitJoint p m V U,
++      x.1.ordinaryTo (x.1.exitTime V)) :
++    ∀ᵐ x∂J,Ray.consistent (exhauster U) x.1 ∧
++      ∀ n,(x.1 n).ordinaryTo (Ray.endTime U x.1 n) := by
++  have hLevel (n : ℕ) := hMax.2.2 n
++  have hAll (n : ℕ) : ∀ᵐ x∂J,(x.1 n).ordinaryTo (Ray.endTime U x.1 n) := by
++    have h := hOrd (exhauster U n) (hEx.1 n).1
++    rw [←(hLevel n).2] at h
++    exact ae_of_ae_map (hLevel n).1 h
++  filter_upwards [hMax.2.1,ae_all_iff.2 hAll] with x hxc hx
++  exact ⟨hxc,hx⟩
++
++/-- A live time is represented by a compact level containing that time;
++its entire logarithmic past has a continuous injective lift. -/
++theorem atClock_ordinary_lift {U : Window} {γ : Ray} {T : ℝ}
++    (hT : Ray.live U γ T)
++    (hOrd : ∀ n,(γ n).ordinaryTo (Ray.endTime U γ n)) :
++    (Ray.atClock U γ T).simpleLiftTo T := by
++  let n := sInf {n | T≤Ray.endTime U γ n}
++  have hn : T≤Ray.endTime U γ n := Nat.sInf_mem hT
++  obtain ⟨w,hwc,hwi,hw⟩ := (hOrd n).2.1
++  refine ⟨w,hwc.mono (Iic_subset_Iic.2 hn),hwi.mono (Iic_subset_Iic.2 hn),?_⟩
++  intro t ht
++  change Complex.exp (w t)=(γ n).η (min T t)
++  rw [min_eq_right ht]
++  exact hw t (ht.trans hn)
++
++/-- Apply the exact maximal-existence and ordinary-exit clauses of the
++two predecessors to the actual chosen maximal measure. -/
++theorem maximal_ordinary_from_exhaustion {p : Seed} {U : Window} {m : ℂ→ℝ}
++    (hEx : ∃ V,Exhausts U V)
++    (hMax : ∀ V,Exhausts U V→∃! J,Maximal p U m V J)
++    (hOrd : ∀ V,exitWindow V U→∀ᵐ x∂exitJoint p m V U,
++      x.1.ordinaryTo (x.1.exitTime V)) :
++    ∀ᵐ x∂maximal p U m,Ray.consistent (exhauster U) x.1 ∧
++      ∀ n,(x.1 n).ordinaryTo (Ray.endTime U x.1 n) := by
++  have hV : Exhausts U (exhauster U) := Classical.epsilon_spec hEx
++  have hJ : Maximal p U m (exhauster U) (maximal p U m) :=
++    Classical.epsilon_spec (hMax _ hV).exists
++  exact maximal_ordinary_levels hV hJ hOrd
++
++end IGBlueprint.Lib.N25_6
+diff --git a/IGBlueprint/Lib/N25_6ProperSeed.lean b/IGBlueprint/Lib/N25_6ProperSeed.lean
+new file mode 100644
+index 0000000..0c01ac0
+--- /dev/null
++++ b/IGBlueprint/Lib/N25_6ProperSeed.lean
+@@ -0,0 +1,29 @@
++import IGBlueprint.Lib.N30_2AroundBase
++import IGBlueprint.Lib.N42_1WordField
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory
++namespace IGBlueprint.Lib.N25_6
++open IGBlueprint IGBlueprint.Lib
++
++theorem ordinary_seed_good {k : ℝ} (hk : flowing k) : (Seed.flow k 0 0).good := by
++  refine ⟨hk.1,?_⟩
++  simp [Seed.flow]
++  linarith [hk.2]
++
++/-- The compact-exit theorem applies to the actual centered half-plane
++with the literal finite-step harmonic mean. -/
++theorem proper_seed_steps {d : Steps} (hd : d.valid) {z : ℂ} (hz : z∈H) :
++    properData (around hWin z) (fun u=>d.mean (u+z)) := by
++  have hG : Greenian hWin := ⟨⟨z,hz⟩,LQGMetric.zbAdmissible_of_subset_H subset_rfl⟩
++  have htop : hWin ≠ ⊤ := by
++    intro h
++    have hzero : (0:ℂ) ∈ points hWin := by rw [h];trivial
++    change 0 < (0:ℂ).im at hzero
++    simp at hzero
++  have hc : IsConnected (points hWin) := InteractingSLE.convex_H.isConnected ⟨z,hz⟩
++  have hm : Harmonic (points hWin) d.mean := (N42_1WordField.steps_mean_spec hd).1
++  simpa only [add_zero] using N30_2Around.properData_around (c:=0) hG htop hc hm hz
++
++end IGBlueprint.Lib.N25_6
+diff --git a/IGBlueprint/Lib/N25_6Tested.lean b/IGBlueprint/Lib/N25_6Tested.lean
+new file mode 100644
+index 0000000..0c4df1c
+--- /dev/null
++++ b/IGBlueprint/Lib/N25_6Tested.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.InteriorTests
++import IGBlueprint.S04Local
++import IGBlueprint.Lib.N5_2FixedGraph
++import IGBlueprint.Lib.N4_1Mk
++import IGBlueprint.Lib.N4_1Avoid
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N25_6
++open IGBlueprint IGBlueprint.Lib
++
++/-- The joint law comparison of the compact restart suffices to transfer
++the full common Borel graph, including all avoided perturbations and all
++matching coordinates. The reference graph is chosen once for the nest. -/
++theorem tested_of_equivalent {k : ℝ} (hk : 0<k) {o : Opening} {N : Nest}
++    (hN : N.valid) (hw : o.word.ready)
++    {J : Measure (Curve×Fld N.middle.inside)}
++    (hJ : Equivalent J (o.model.experiment N k)) :
++    o.tested N k J := by
++  have hA : o.model.valid N := N5_2L.launch_valid_id hN hw
++  have hself : o.model.matchesOn N k o.model := fun _ _=>
++    ⟨Iff.rfl,⟨0,tendsto_const_nhds,tendsto_const_nhds⟩,fun _=>rfl⟩
++  obtain ⟨G,hG,hAG,hBG⟩ := N5_2.fixed_launch_graph hk (n4_1 k hk).1 hN hA hself
++  have hE : MeasurableSet {x : Curve×Fld N.middle.inside | G x.2=x.1} :=
++    measurableSet_eq_fun (hG.comp measurable_snd) measurable_fst
++  have hAG' : ∀ᵐ x∂o.model.experiment N k,G x.2=x.1 := by
++    unfold Launch.experiment
++    exact (ae_map_iff (N4_1.aemeasurable_segField hk hN hA) hE).2 hAG.1
++  exact ⟨hJ,G,hG,hJ.1.ae_le hAG',hAG,hBG⟩
++
++/-- The corridor comparison is the actual second clause of the original
++chordal local-graph theorem. -/
++theorem corridor_comparison (k : ℝ) (hk : flowing k) :
++    ∀ (C : Corridor) (V : Window) (w : Word) (m : ℂ→ℝ), C.fits V →
++      w.ordered → Harmonic (points V) m → C.matched k w m → C.comparison V k w m :=
++  (n4_1 k hk.1).2
++
++/-- The local test depends on the equivalence class of its actual
++observed joint measure. The same Borel graph and avoided-translation
++agreement are retained. -/
++theorem tested_equiv {k : ℝ} {o : Opening} {N : Nest}
++    {J J' : Measure (Curve×Fld N.middle.inside)}
++    (hJ : o.tested N k J) (hEq : Equivalent J' J) :
++    o.tested N k J' := by
++  obtain ⟨hRef,G,hG,hGraph,hAgree,hAll⟩ := hJ
++  exact ⟨⟨hEq.1.trans hRef.1,hRef.2.trans hEq.2⟩,
++    G,hG,hEq.1.ae_le hGraph,hAgree,hAll⟩
++
++end IGBlueprint.Lib.N25_6
+diff --git a/IGBlueprint/Lib/N25_6TubeHull.lean b/IGBlueprint/Lib/N25_6TubeHull.lean
+new file mode 100644
+index 0000000..363e9bb
+--- /dev/null
++++ b/IGBlueprint/Lib/N25_6TubeHull.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.InteriorTests
++import IGBlueprint.Lib.N4_1CapImageFill
++import QuantumZipper.Proofs.Thm11.ExtMeasCont
++import QuantumZipper.Proofs.Zipper.TipXE0Hcap
++import InteractingSLE.Foundations.Loewner.CapacityEstimates
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open QuantumZipper InteractingSLE
++namespace IGBlueprint.Lib.N25_6
++open IGBlueprint IGBlueprint.Lib
++
++/-- A valid cap is already filled in the half-plane. Therefore even a
++self-touching prefix contained in the closed cap cannot swallow any
++point outside the cap. -/
++theorem fill_closed_cap {C : Cap} (hC : C.valid) :
++    fillH (closure (points C.inside))=closure (points C.inside)∩H := by
++  have h := N4_1.cap_image_fill hC (f:=id) continuousOn_id (injOn_id _) differentiableOn_id
++    (fun _ hz=>N4_1.inside_le_hWin hC hz)
++    (fun z hz=>N1_1.pt_mem_half_iff.1 (hC.2.2.1.1.2.1 hz))
++    (fun x _=>by simp) (fun x _ y _ hxy=>by simpa using hxy)
++  simpa only [image_id] using h
++
++/-- Through a compact tube's first exit, the capacity has a deterministic
++finite bound and the target remains at strictly positive imaginary
++height. The positive lower bound is taken on the actual full compact
++time interval, so no round-cap radius restriction is needed. -/
++theorem tube_target_survives {C : Cap} (hC : C.valid) {W : ℝ→ℝ} (hW : Continuous W)
++    (hW0 : W 0=0) {T : ℝ} (hT : 0≤T) {η : ℝ→ℂ}
++    (hFill : fwdHull W T=fillH (η '' Icc 0 T))
++    (hTrace : η '' Icc 0 T⊆closure (points C.inside))
++    {a : ℂ} (haH : a∈H) (ha : a∉closure (points C.inside)) :
++    (∃ R>0,2*T≤R^2) ∧
++      (∃ δ>0,∀ t∈Icc 0 T,δ≤(fwdMap W t a).im) := by
++  have hHull : fwdHull W T⊆closure (points C.inside)∩H := by
++    rw [hFill,←fill_closed_cap hC]
++    exact fillH_mono hTrace
++  have hOut : a∉fwdHull W T := fun h=>ha (hHull h).1
++  have hCont : ContinuousOn (fun t=>(fwdMap W t a).im) (Icc 0 T) :=
++    Complex.continuous_im.comp_continuousOn
++      (QuantumZipper.Thm11Asm.MeasCont.continuousOn_fwdMap_Icc hW haH le_rfl hT hOut)
++  obtain ⟨s,hs,hmin⟩ := isCompact_Icc.exists_isMinOn ⟨0,⟨le_rfl,hT⟩⟩ hCont
++  have hpos : 0<(fwdMap W s a).im :=
++    QuantumZipper.Thm11Asm.MeasCont.fwdMap_im_pos_of_not_mem_fwdHull hW haH hT hOut hs
++  refine ⟨?_,(fwdMap W s a).im,hpos,fun t ht=>hmin ht⟩
++  obtain ⟨M,hM⟩ := (N4_1.isCompact_closure_cap hC).isBounded.exists_norm_le
++  let R := |M|+1
++  have hR : 0<R := by dsimp [R];positivity
++  have hKR : fwdHull W T⊆closedBall (0:ℂ) R := by
++    intro z hz
++    rw [mem_closedBall,dist_zero_right]
++    have h := hM z (hHull hz).1
++    dsimp [R]
++    linarith [le_abs_self M]
++  exact ⟨R,hR,QuantumZipper.TipXE.two_mul_le_sq_of_fwdHull_subset hW hW0 hT hR hKR⟩
++
++end IGBlueprint.Lib.N25_6

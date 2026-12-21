@@ -1,0 +1,36 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:60:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:64:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:80:40: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:86:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:132:49: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:152:72: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:162:23: error: Application type mismatch: The argument
+  hread.right.left
+has type
+  nextWord k
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := none, direction := some s, duration := ↑T, naturalEnd := decide (L ≤ τ),
+            used := decide (τ ≤ L) }) =
+    (c.state.turn k i.θ).atNewRoot k (s.sign * ↑T)
+but is expected to have type
+  nextWord k
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := none, direction := some s, duration := min τ L, naturalEnd := decide (L ≤ τ),
+            used := decide (τ ≤ L) }) =
+    { chart := c.state.chart ∘ translate ↑(s.sign * ↑T), w := w.atNewRoot k (s.sign * ↑T),
+        h := pullAdd hWin (fun z => z + ↑(s.sign * ↑T)) (fun x => 0) c.state.h,
+        past := c.state.past.join ((linePiece 0 (s.sign * ↑T)).map c.state.chart), done := false, last := i.θ,
+        record := c.state.record }.w
+in the application
+  And.intro hread.right.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:177:28: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:177:60: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:180:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:180:40: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:188:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ExecuteExact.lean:191:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1ExecuteExact.execute_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ExecuteExact.execute_walk' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ExecuteExact.step_matches' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

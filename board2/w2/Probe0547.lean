@@ -1,0 +1,21 @@
+import IGBlueprint.Lib.N4_1AmbientFullReferenceLaw
+import IGBlueprint.Lib.N4_1AmbientRecordPrefixVersion
+import IGBlueprint.Lib.N4_1AmbientReferenceClosedStop
+import IGBlueprint.Lib.N4_1AmbientReferenceDilationRecord
+import IGBlueprint.Lib.N4_1AmbientReferenceFullIntegral
+import IGBlueprint.Lib.N4_1AmbientReferenceRecordStopRead
+import IGBlueprint.Lib.N4_1AmbientReferenceScaledSuccess
+import IGBlueprint.Lib.N4_1AmbientReferenceSuccessRead
+import IGBlueprint.Lib.N4_1AmbientReferenceSuccessfulCap
+
+#print axioms IGBlueprint.Lib.N4_1.ambient_full_reference_law
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_prefix_version
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_closed_stop
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_dilation_record
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_full_integral
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_record_stop_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_physical_map_read
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_reference_physical_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_scaled_success
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_success_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_successful_cap

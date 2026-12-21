@@ -1,0 +1,385 @@
+commit cbbfdf664a13d5e3632b2e790c7837bac6ab6ecc
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:28:37 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:28:37 2026 -0500
+
+    Prove positive-force intermediate drift, endpoint and density identities
+
+diff --git a/IGBlueprint/Lib/N3_2ZhanDrift.lean b/IGBlueprint/Lib/N3_2ZhanDrift.lean
+new file mode 100644
+index 0000000..94b44d6
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanDrift.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N3_2ZhanEndpoint
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The positive-force intermediate drift of Zhan (3.5), with the zero
++force solution U₀=1 included as a separate value. -/
++def intermediateG (k ρ x : ℝ) : ℝ :=
++  if ρ=0 then 0 else ρ+k*x*eulerLogDerivative (2*ρ/k) (4/k-1) x
++
++def intermediateJ (k ρ p₁ p₂ : ℝ) : ℝ := -(1/p₁-1/p₂)*intermediateG k ρ (p₁/p₂)
++
++theorem intermediateG_lower {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hx : x∈Ico (0:ℝ) 1) : ρ+(k-4)*x/(1-x) ≤ intermediateG k ρ x := by
++  by_cases h : ρ=0
++  · rw [intermediateG,if_pos h,h,zero_add]
++    exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg (by linarith) hx.1) (by linarith [hx.2])
++  · have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    have hB := (eulerLogDerivative_bounds ha hq hx).1
++    rw [intermediateG,if_neg h]
++    have he : k*x*(-(4/k-1)/(1-x))=(k-4)*x/(1-x) := by field_simp [hk.ne',ne_of_gt (sub_pos.mpr hx.2)]; ring
++    rw [←he]
++    exact add_le_add_right (mul_le_mul_of_nonneg_left hB (mul_nonneg hk.le hx.1)) _
++
++theorem intermediateG_limit {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) :
++    Tendsto (intermediateG k ρ) (𝓝[<] (1:ℝ)) (𝓝 0) := by
++  change Tendsto (fun x=>intermediateG k ρ x) (𝓝[<] (1:ℝ)) (𝓝 0)
++  by_cases h : ρ=0
++  · simpa [intermediateG,h] using (tendsto_const_nhds : Tendsto (fun _ : ℝ=>0) (𝓝[<] (1:ℝ)) (𝓝 (0:ℝ)))
++  · have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    simp only [intermediateG,if_neg h]
++    have hL := eulerLogDerivative_limit ha hq
++    have hc : Tendsto (fun _ : ℝ=>k) (𝓝[<] (1:ℝ)) (𝓝 k) := tendsto_const_nhds
++    have hr : Tendsto (fun _ : ℝ=>ρ) (𝓝[<] (1:ℝ)) (𝓝 ρ) := tendsto_const_nhds
++    have h' := hr.add ((hc.mul (tendsto_id.mono_left nhdsWithin_le_nhds)).mul hL)
++    have e : ρ+k*1*(-(2*ρ/k)/2)=0 := by field_simp [hk.ne']; ring
++    rw [←e]
++    exact h'
++
++/-- The upper drift comparison (3.8), sufficient for the positive-force
++noncollision part of the intermediate SLE construction. -/
++theorem intermediateJ_upper {k ρ p₁ p₂ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (h₁ : 0<p₁) (h₂ : p₁<p₂) :
++    intermediateJ k ρ p₁ p₂ ≤ (2-k/2)/p₁+(2-k/2)/p₂ := by
++  have hp₂ := h₁.trans h₂
++  have hratio : p₁/p₂∈Ico (0:ℝ) 1 := ⟨div_nonneg h₁.le hp₂.le,(div_lt_one hp₂).2 h₂⟩
++  have hΔ : 0≤1/p₁-1/p₂ := sub_nonneg.mpr (one_div_le_one_div_of_le h₁ h₂.le)
++  have hG := intermediateG_lower hk hk4 hρ hratio
++  have he : -(1/p₁-1/p₂)*(ρ+(k-4)*(p₁/p₂)/(1-p₁/p₂)) =
++      -ρ*(1/p₁-1/p₂)+(4-k)/p₂ := by
++    have hne : 1-p₁/p₂≠0 := (sub_pos.mpr hratio.2).ne'
++    field_simp [h₁.ne',hp₂.ne',hne,ne_of_gt (sub_pos.mpr h₂)]
++    ring
++  calc
++    intermediateJ k ρ p₁ p₂ ≤ -(1/p₁-1/p₂)*(ρ+(k-4)*(p₁/p₂)/(1-p₁/p₂)) :=
++      mul_le_mul_of_nonpos_left hG (neg_nonpos.mpr hΔ)
++    _ = -ρ*(1/p₁-1/p₂)+(4-k)/p₂ := he
++    _ ≤ (4-k)/p₂ := by linarith [mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hρ) hΔ]
++    _ = (2-k/2)/p₂+(2-k/2)/p₂ := by ring
++    _ ≤ _ := by linarith only [div_le_div_of_nonneg_left (a:=2-k/2) (by linarith) h₁ h₂.le]
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanEndpoint.lean b/IGBlueprint/Lib/N3_2ZhanEndpoint.lean
+new file mode 100644
+index 0000000..3530283
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanEndpoint.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N3_2ZhanLimit
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++open scoped Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The endpoint beta recurrence gives the exact ratio of the two
++Euler moments at x=1. -/
++theorem euler_endpoint_identity {a q : ℝ} (ha : 0<a) (hq : 0<q) :
++    2*q*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) 1 = a*eulerIntegral a q 1 := by
++  let G := fun t : ℝ=>t^a*(1-t)^(2*q)
++  let F₀ := eulerWeight a (2*q)
++  let F₁ := eulerWeight (a+1) (2*q-1)
++  let D := fun t : ℝ=>a*F₀ t-2*q*F₁ t
++  have hi₀ : IntegrableOn F₀ (Ioo (0:ℝ) 1) := integrable_eulerWeight ha (by linarith)
++  have hi₁ : IntegrableOn F₁ (Ioo (0:ℝ) 1) := integrable_eulerWeight (by linarith) (by linarith)
++  have hD : IntegrableOn D (Ioo (0:ℝ) 1) := (hi₀.const_mul a).sub (hi₁.const_mul (2*q))
++  have hGc : ContinuousOn G (Icc (0:ℝ) 1) := by
++    change ContinuousOn (fun t : ℝ=>t^a*(1-t)^(2*q)) _
++    exact (continuous_id.continuousOn.rpow_const (fun _ _=>Or.inr ha.le)).mul
++      ((continuous_const.sub continuous_id).continuousOn.rpow_const (fun _ _=>Or.inr (by linarith)))
++  have hderiv (t : ℝ) (ht : t∈Ioo (0:ℝ) 1) : HasDerivAt G (D t) t := by
++    have ht1 : 0<1-t := by linarith [ht.2]
++    have hfirst := Real.hasDerivAt_rpow_const (p:=a) (Or.inl (ht.1.ne'))
++    have hlin : HasDerivAt (fun t : ℝ=>1-t) (-1) t := by
++      change HasDerivAt ((fun _ : ℝ=>1)-id) (-1) t
++      simpa using (hasDerivAt_const t (1:ℝ)).sub (hasDerivAt_id t)
++    have hsecond := (Real.hasDerivAt_rpow_const (p:=2*q) (Or.inl ht1.ne')).comp t hlin
++    have h := hfirst.mul hsecond
++    apply h.congr_deriv
++    dsimp [D,F₀,F₁,eulerWeight,Function.comp_def]
++    rw [show a+1-1=a by ring]
++    ring
++  have hi : IntervalIntegrable D volume 0 1 := (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num)).2 hD
++  have hzero := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by norm_num : (0:ℝ)≤1) hGc hderiv hi
++  have hG0 : G 0=0 := by simp [G,Real.zero_rpow ha.ne']
++  have hG1 : G 1=0 := by simp [G,Real.zero_rpow (show 2*q≠0 by linarith)]
++  rw [hG0,hG1,sub_zero,intervalIntegral.integral_of_le (by norm_num),integral_Ioc_eq_integral_Ioo] at hzero
++  have hdiff : (∫ t in Ioo (0:ℝ) 1,D t) =
++      (∫ t in Ioo (0:ℝ) 1,a*F₀ t)-(∫ t in Ioo (0:ℝ) 1,2*q*F₁ t) := integral_sub (hi₀.const_mul a) (hi₁.const_mul (2*q))
++  have hzero' := hdiff.symm.trans hzero
++  rw [integral_const_mul,integral_const_mul,sub_eq_zero] at hzero'
++  have he₀ : (∫ t in Ioo (0:ℝ) 1,F₀ t)=eulerIntegral a q 1 := by
++    apply integral_congr_ae
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    change t^(a-1)*(1-t)^(2*q)=t^(a-1)*(1-t)^q*(1-1*t)^q
++    rw [one_mul,mul_assoc,←Real.rpow_add (by linarith [ht.2] : 0<1-t)]
++    congr 1 <;> ring
++  have he₁ : (∫ t in Ioo (0:ℝ) 1,F₁ t)=eulerMoment (fun t=>eulerWeight a q t*t) (q-1) 1 := by
++    apply integral_congr_ae
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    change t^(a+1-1)*(1-t)^(2*q-1)=t^(a-1)*(1-t)^q*t*(1-1*t)^(q-1)
++    rw [show a+1-1=a by ring,one_mul,show 2*q-1=q+(q-1) by ring,Real.rpow_add (by linarith [ht.2] : 0<1-t),
++      show t^a=t^(a-1)*t by rw [←Real.rpow_add_one ht.1.ne']; congr 1 <;> ring]
++    ring
++  rw [he₀,he₁] at hzero'
++  exact hzero'.symm
++
++/-- Exact finite limit of the logarithmic derivative at x=1 (Zhan Lemma 3.1). -/
++theorem eulerLogDerivative_limit {a q : ℝ} (ha : 0<a) (hq : 0<q) :
++    Tendsto (eulerLogDerivative a q) (𝓝[<] (1:ℝ)) (𝓝 (-a/2)) := by
++  obtain ⟨h₀,h₁⟩ := euler_endpoint_moments ha hq
++  have hpos := eulerIntegral_pos ha hq (show (1:ℝ)∈Icc 0 1 by norm_num)
++  have he : -q*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) 1/eulerIntegral a q 1 = -a/2 := by
++    apply (div_eq_iff hpos.ne').2
++    have h := euler_endpoint_identity ha hq
++    linarith only [h]
++  have hc : Tendsto (fun _ : ℝ=>-q) (𝓝[<] (1:ℝ)) (𝓝 (-q)) := tendsto_const_nhds
++  have h := (hc.mul h₁).div h₀ hpos.ne'
++  rw [he] at h
++  apply h.congr'
++  filter_upwards [self_mem_nhdsWithin,Eventually.filter_mono nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one : (0:ℝ)<1))] with x hx hx'
++  exact (eulerLogDerivative_eq ha hq ⟨hx'.le,hx⟩).symm
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanGap.lean b/IGBlueprint/Lib/N3_2ZhanGap.lean
+new file mode 100644
+index 0000000..937fef1
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanGap.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.Lib.N3_2ZhanUniform
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter
++open scoped Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The log ratio of the two positive gaps has nonpositive drift
++(Zhan 3.10–3.11). -/
++theorem intermediate_log_ratio_drift_nonpos {k ρ X₁ X₂ : ℝ} (hk : 0<k) (hk4 : k<4)
++    (hρ : 0≤ρ) (h₁ : 0<X₁) (h₂ : X₁<X₂) :
++    -((2-k/2)/X₁^2-(2-k/2)/X₂^2)+(1/X₁-1/X₂)*intermediateJ k ρ X₁ X₂≤0 := by
++  have hΔ := sub_nonneg.mpr (one_div_le_one_div_of_le h₁ h₂.le)
++  have hJ := intermediateJ_upper hk hk4 hρ h₁ h₂
++  have he : (1/X₁-1/X₂)*((2-k/2)/X₁+(2-k/2)/X₂) = (2-k/2)/X₁^2-(2-k/2)/X₂^2 := by
++    field_simp [h₁.ne',(h₁.trans h₂).ne']
++    ring
++  linarith only [mul_le_mul_of_nonneg_left hJ hΔ,he]
++
++/-- The exact drift of log X₁ (equation 3.12). -/
++theorem intermediate_log_first_drift {k ρ X₁ X₂ : ℝ} (h₁ : X₁≠0) (h₂ : X₂≠0) :
++    (2-k/2)/X₁^2-intermediateJ k ρ X₁ X₂/X₁ =
++      (2-k/2+(1-X₁/X₂)*intermediateG k ρ (X₁/X₂))/X₁^2 := by
++  unfold intermediateJ
++  field_simp [h₁,h₂]
++  ring
++
++/-- As the positive gap ratio approaches one, the log X₁ drift coefficient
++is bounded below by a strictly positive constant. -/
++theorem intermediate_log_first_eventually_pos {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) :
++    ∀ᶠ x in 𝓝[<] (1:ℝ),0<2-k/2+(1-x)*intermediateG k ρ x := by
++  have hg := intermediateG_limit hk hk4 hρ
++  have hm : Tendsto (fun x : ℝ=>1-x) (𝓝[<] (1:ℝ)) (𝓝 0) := by
++    have h : Tendsto (fun x : ℝ=>1-x) (𝓝 (1:ℝ)) (𝓝 (1-1)) := tendsto_const_nhds.sub tendsto_id
++    simpa using h.mono_left nhdsWithin_le_nhds
++  have hc : Tendsto (fun _ : ℝ=>2-k/2) (𝓝[<] (1:ℝ)) (𝓝 (2-k/2)) := tendsto_const_nhds
++  have h := hc.add (hm.mul hg)
++  simp only [zero_mul,add_zero] at h
++  exact h.eventually (Ioi_mem_nhds (by linarith : 0<2-k/2))
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanMartAlgebra.lean b/IGBlueprint/Lib/N3_2ZhanMartAlgebra.lean
+new file mode 100644
+index 0000000..05f4063
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanMartAlgebra.lean
+@@ -0,0 +1,38 @@
++import Mathlib.Tactic.Ring
++import Mathlib.Tactic.FieldSimp
++import Mathlib.Data.Real.Basic
++
++set_option autoImplicit false
++noncomputable section
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- Algebra of Zhan's single-coordinate two-time martingale calculation
++(4.26, 4.31–4.35). Here the diffusion coefficients are divided by √κ;
++`l` is the original one-coordinate drift, `g` the intermediate drift
++coefficient, `u=A₂/A₁`, `t=A₁/E₀`, and `p,q=A₁/E_{j,j},A₁/E_{j,k}`.
++The seed gap is `s`, and `sch` is the Schwarzian correction. -/
++theorem intermediate_density_drift_zero {k ρ l g u t p q s sch : ℝ} (hk : k≠0) (hs : s≠0) :
++    let A := (3-k/2)*(u-2*t)
++    let B := g*(p-q)
++    let δ := -ρ*(k-4-ρ)/(4*k)
++    let Λ := (8-3*k)*(6-k)/(2*k)
++    let rDrift := ρ*(k-4-ρ)/(2*k*s^2)
++    let dDrift := δ*(-2*(p-q)^2+2/s^2)
++    let vDrift := B*l/k-B*A/k-ρ*(k-4-ρ)/(2*k)*(p-q)^2
++    let nDrift := A*l/k+Λ*sch
++    let fDrift := -Λ*sch
++    rDrift+dDrift+vDrift+nDrift+fDrift+(-l*B-l*A+B*A)/k=0 := by
++  dsimp
++  field_simp [hk,hs]
++  ring
++
++/-- The quotient's diffusion (4.39) is the actual intermediate correction
++in the two-hull chart plus the negative original one-coordinate drift. -/
++theorem intermediate_density_diffusion {k l g u t p q : ℝ} (hk : k≠0) :
++    -l/k+g*(p-q)/k+(3-k/2)*(u-2*t)/k =
++      ((3-k/2)*(u-2*t)+g*(p-q)-l)/k := by
++  field_simp [hk]
++  ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanUniform.lean b/IGBlueprint/Lib/N3_2ZhanUniform.lean
+new file mode 100644
+index 0000000..a18bcb0
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanUniform.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.N3_2ZhanDrift
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The logarithmic derivative is uniformly bounded all the way to the
++right endpoint, by the beta dominator and strictly positive denominator. -/
++theorem eulerLogDerivative_uniform {a q : ℝ} (ha : 0<a) (hq : 0<q) :
++    ∃ C : ℝ,0≤C ∧ ∀ x∈Ico (0:ℝ) 1,|eulerLogDerivative a q x|≤C := by
++  let B := ∫ t in Ioo (0:ℝ) 1,eulerWeight a (min q (2*q-1)) t
++  let m := eulerIntegral a q 1
++  have hB : 0≤B := by
++    apply integral_nonneg_of_ae
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    exact mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.rpow_nonneg (by linarith [ht.2]) _)
++  have hm : 0<m := eulerIntegral_pos ha hq (by norm_num)
++  refine ⟨q*B/m,div_nonneg (mul_nonneg hq.le hB) hm.le,?_⟩
++  intro x hx
++  have hxm : x∈Icc (0:ℝ) 1 := ⟨hx.1,hx.2.le⟩
++  have hx' : x∈Ioo (-1:ℝ) 1 := ⟨by linarith [hx.1],hx.2⟩
++  have hw : Measurable (eulerWeight a q) := by unfold eulerWeight; fun_prop
++  have hi := integrable_eulerWeight ha (by linarith : -1<q)
++  have hM1 : IntegrableOn (fun t=>eulerWeight a q t*t*(1-x*t)^(q-1)) (Ioo (0:ℝ) 1) :=
++    integrable_power_moment (hw.mul measurable_id) (integrable_weight_mul_id hw hi) hx'
++  have hM : eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x≤B := by
++    apply integral_mono_ae hM1 (integrable_eulerWeight ha (lt_min (by linarith) (by linarith)))
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    exact (eulerMoment_uniform_bound hq hxm ht).2
++  have hMnonneg : 0≤eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x := by
++    apply integral_nonneg_of_ae
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    exact (eulerMoment_uniform_bound hq hxm ht).1
++  obtain ⟨-,hU⟩ := eulerHyp_bounds ha hq
++  have h0 := eulerIntegral_pos ha hq (show (0:ℝ)∈Icc 0 1 by norm_num)
++  have hden : m≤eulerIntegral a q x := (div_le_div_iff_of_pos_right h0).1 (hU x hxm).1
++  have hneg := (eulerLogDerivative_bounds ha hq hx).2
++  rw [abs_of_nonpos hneg,eulerLogDerivative_eq ha hq hx,←neg_div,neg_mul,neg_neg]
++  calc
++    q*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x/eulerIntegral a q x ≤ q*B/eulerIntegral a q x :=
++      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hM hq.le) (hm.le.trans hden)
++    _ ≤ q*B/m := div_le_div_of_nonneg_left (mul_nonneg hq.le hB) hm hden
++
++/-- The positive-force intermediate drift coefficient is bounded, as
++required for the log-gap lifetime argument of Theorem 3.1. -/
++theorem intermediateG_uniform {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) :
++    ∃ C : ℝ,0≤C ∧ ∀ x∈Ico (0:ℝ) 1,|intermediateG k ρ x|≤C := by
++  by_cases h : ρ=0
++  · exact ⟨0,le_rfl,fun x hx=>by simp [intermediateG,h]⟩
++  have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++  have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++  obtain ⟨C,hC,hbound⟩ := eulerLogDerivative_uniform ha hq
++  refine ⟨ρ+k*C,by positivity,fun x hx=>?_⟩
++  rw [intermediateG,if_neg h]
++  calc
++    |ρ+k*x*eulerLogDerivative (2*ρ/k) (4/k-1) x| ≤ |ρ|+|k*x*eulerLogDerivative (2*ρ/k) (4/k-1) x| := abs_add_le _ _
++    _ = ρ+k*x*|eulerLogDerivative (2*ρ/k) (4/k-1) x| := by rw [abs_of_nonneg hρ,abs_mul,abs_mul,abs_of_nonneg hk.le,abs_of_nonneg hx.1]
++    _ ≤ ρ+k*C := by
++      have hx' := mul_le_mul_of_nonneg_left hx.2.le hk.le
++      simpa only [mul_one] using add_le_add_right (mul_le_mul hx' (hbound x hx) (abs_nonneg _) (by positivity)) ρ
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanV.lean b/IGBlueprint/Lib/N3_2ZhanV.lean
+new file mode 100644
+index 0000000..5c370de
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanV.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.Lib.N3_2ZhanDrift
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++def intermediateU (k ρ x : ℝ) := if ρ=0 then 1 else eulerHyp (2*ρ/k) (4/k-1) x
++
++def intermediateV (k ρ x : ℝ) := x^(ρ/k)*intermediateU k ρ x
++
++/-- The intermediate hypergeometric factor is strictly positive on the
++open cross-ratio region, including the zero-force endpoint. -/
++theorem intermediateU_pos {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hx : x∈Icc (0:ℝ) 1) :
++    0 < intermediateU k ρ x := by
++  by_cases h : ρ=0
++  · simp [intermediateU,h]
++  · have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    rw [intermediateU,if_neg h]
++    obtain ⟨h₀,hb⟩ := eulerHyp_bounds ha hq
++    exact h₀.trans_le (hb x hx).1
++
++/-- The normalized actual Euler factor with positive or zero force satisfies
++Zhan's original hypergeometric equation. -/
++theorem intermediateU_gauss {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hx : x∈Ioo (0:ℝ) 1) :
++    x*(1-x)*deriv (deriv (intermediateU k ρ)) x +
++      ((2*ρ/k)+(4/k-1)+1-((2*ρ/k)-(4/k-1)+1)*x)*deriv (intermediateU k ρ) x +
++      (2*ρ/k)*(4/k-1)*intermediateU k ρ x=0 := by
++  by_cases h : ρ=0
++  · have he : intermediateU k ρ=fun _=>1 := by funext x; simp [intermediateU,h]
++    rw [he,h]
++    simp
++  · have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    have he : intermediateU k ρ=eulerHyp (2*ρ/k) (4/k-1) := by funext x; simp [intermediateU,h]
++    rw [he]
++    exact eulerHyp_gauss_equation ha hq ⟨by linarith [hx.1],hx.2⟩
++
++/-- Zhan's algebraic transformation (4.30) from the Gauss equation, with
++normalized logarithmic derivatives u=U'/U, v=U''/U. -/
++theorem intermediateV_equation_algebra {k ρ x u v : ℝ} (hk : k≠0) (hx : x≠1) (hx0 : x≠0)
++    (h : x*(1-x)*v + ((2*ρ/k)+(4/k-1)+1-((2*ρ/k)-(4/k-1)+1)*x)*u + (2*ρ/k)*(4/k-1)=0) :
++    k/2*((ρ/k)*(ρ/k-1)+2*(ρ/k)*x*u+x^2*v)=
++      ((2-k/2)*(x+1)/(x-1)-k/2)*(ρ+k*x*u)/k-ρ*(k-4-ρ)/(2*k) := by
++  field_simp [hk,hx,sub_ne_zero.mpr hx,sub_ne_zero.mpr hx.symm] at h ⊢
++  linear_combination (-x)*h
++
++end IGBlueprint.Lib.N3_2

@@ -1,0 +1,559 @@
+commit b00a6f498cc6119622daa7e10dbaabf5fdb69cb3
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:15:43 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:15:43 2026 -0500
+
+    Derive global integrated Loewner equation on actual surviving charts
+
+diff --git a/IGBlueprint/Lib/N29_4GlobalLoewner.lean b/IGBlueprint/Lib/N29_4GlobalLoewner.lean
+new file mode 100644
+index 00000000..64f640d5
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4GlobalLoewner.lean
+@@ -0,0 +1,87 @@
++import IGBlueprint.Lib.N29_4StoppedLoewner
++import InteractingSLE.Spec.Ito.GenCvClock
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++open InteractingSLE.Ito.GenCont
++
++/-- Agreeing continuous clock values on a window give equal restricted
++Stieltjes measures on that window. -/
++theorem clock_restrict_eq {A B : StieltjesFunction ℝ≥0} {t : ℝ≥0}
++    (he : EqOn A B (Icc 0 t)) : A.measure.restrict (Ioc 0 t) = B.measure.restrict (Ioc 0 t) := by
++  haveI : IsFiniteMeasure (A.measure.restrict (Ioc 0 t)) := ⟨by
++    rw [Measure.restrict_apply_univ,StieltjesFunction.measure_Ioc]; exact ENNReal.ofReal_lt_top⟩
++  apply Measure.ext_of_Iic
++  intro u
++  rw [Measure.restrict_apply measurableSet_Iic,Measure.restrict_apply measurableSet_Iic]
++  have hinter : Iic u ∩ Ioc 0 t = Ioc 0 (min u t) := by
++    ext v; simp only [mem_inter_iff,mem_Iic,mem_Ioc,le_min_iff]; tauto
++  rw [hinter,StieltjesFunction.measure_Ioc,StieltjesFunction.measure_Ioc,
++    he ⟨zero_le,min_le_right _ _⟩,he ⟨le_rfl,zero_le⟩]
++
++/-- The full original-time Loewner equation follows by exhausting the
++safe bounded physical windows. -/
++theorem green_global_loewner {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hX : ∀ᵐ x ∂P, (X x).valid) (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ) {M : ChordMeans Ω}
++    (hc : GreenBrackets P F X M) {S : Ω → Set ℝ≥0} {V : Ω → ℝ≥0 → ℝ} {e : Ω → ℝ}
++    {E : ℝ} (hE : 0 ≤ E)
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ Continuous (V x) ∧ |e x| ≤ E ∧
++      ∀ t ∈ S x, (X x).formula q w b t (V x t) (e x) (M x t))
++    (hVa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => V x t) =ᵐ[P] v) :
++    ∀ᵐ x ∂P, ∀ t : ℝ≥0, ∀ z ∈ (X x).exterior t,
++      (X x).g t z-z =
++        (1/2 : ℂ)*(∫ u in Ioc 0 t, ((X x).g u z-(V x u : ℂ))⁻¹ ∂
++          (continuousClock (fun v x => 4*((X x).cap v : ℝ)) x).measure) := by
++  have hex (j : ℕ) := green_stopped_loewner hX hA hq hw b hc hE hs hVa (R := (j : ℝ)+1)
++    (by positivity) ((j : ℝ≥0)+1)
++  choose τ hτT hτe hτeq using hex
++  filter_upwards [hX,ae_all_iff.2 hτe,ae_all_iff.2 hτeq] with x ha hstop heq t z hz
++  obtain ⟨R,hR⟩ := (N29_3.isCompact_image ha.1 t).isBounded.subset_closedBall (0 : ℂ)
++  obtain ⟨j,hj⟩ := exists_nat_gt (max R (t : ℝ))
++  have htj : t ≤ (j : ℝ≥0)+1 := by exact_mod_cast ((le_max_right R (t : ℝ)).trans hj.le).trans (by linarith : (j:ℝ) ≤ j+1)
++  have htrack : (X x).track t ⊆ ball 0 ((j : ℝ)+1) := hR.trans (closedBall_subset_ball (by linarith [le_max_left R (t : ℝ)]))
++  have hExit : (t : ℝ≥0∞) ≤ exitTime (ball 0 ((j : ℝ)+1)) (X x).η := by
++    apply le_iInf₂
++    intro u hu
++    by_contra! hlt
++    have hu' : u ≤ t := by exact_mod_cast hlt.le
++    exact hu (htrack ⟨u,⟨zero_le,hu'⟩,rfl⟩)
++  have hτle : (t : WithTop ℝ≥0) ≤ τ j x := by
++    rw [hstop j]
++    exact le_min (by exact_mod_cast hExit) (WithTop.coe_le_coe.2 htj)
++  have hcut (v : ℝ≥0) (hv : v ≤ t) : cutAt (τ j) v x = v := by
++    apply WithTop.coe_injective
++    rw [coe_cutAt,min_eq_left ((WithTop.coe_le_coe.2 hv).trans hτle)]
++  have h := heq j t z (by rwa [hcut t le_rfl])
++  rw [hcut t le_rfl] at h
++  let A := fun v x => 4*((X x).cap (cutAt (τ j) v x) : ℝ)
++  let B := fun v x => 4*((X x).cap v : ℝ)
++  have hcB : Continuous (B · x) := continuous_const.mul (NNReal.continuous_coe.comp (n29_3 (X x) ha).2.2.1)
++  have hmB : Monotone (B · x) := fun i j hij => mul_le_mul_of_nonneg_left
++    (by exact_mod_cast (n29_3 (X x) ha).2.2.2.1 hij) (by norm_num)
++  have hcA : Continuous (A · x) := hcB.comp (cutAt_continuous (τ j) (ne_top_of_le_ne_top WithTop.coe_ne_top (hτT j x)))
++  have hmA : Monotone (A · x) := hmB.comp (fun i j hij => WithTop.coe_le_coe.1 (by
++    rw [coe_cutAt,coe_cutAt]; exact min_le_min_right _ (WithTop.coe_le_coe.2 hij)))
++  have hmeasure : (continuousClock A x).measure.restrict (Ioc 0 t) =
++      (continuousClock B x).measure.restrict (Ioc 0 t) := by
++    apply clock_restrict_eq
++    intro u hu
++    rw [continuousClock_apply ⟨hcA,hmA⟩,continuousClock_apply ⟨hcB,hmB⟩]
++    dsimp [A,B]; rw [hcut u hu.2]
++  rw [h]
++  congr 1
++  change (∫ u, _ ∂(continuousClock A x).measure.restrict (Ioc 0 t)) =
++    ∫ u, _ ∂(continuousClock B x).measure.restrict (Ioc 0 t)
++  rw [hmeasure]
++  apply integral_congr_ae
++  filter_upwards [ae_restrict_mem (μ := (continuousClock B x).measure) measurableSet_Ioc] with u hu
++  rw [hcut u hu.2]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4HolomorphicIdentity.lean b/IGBlueprint/Lib/N29_4HolomorphicIdentity.lean
+new file mode 100644
+index 00000000..4e926089
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4HolomorphicIdentity.lean
+@@ -0,0 +1,112 @@
++import IGBlueprint.Lib.N29_4HolomorphicIntegral
++import IGBlueprint.Lib.N29_4HighPlane
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The imaginary equation on a dense set in a high half-plane determines
++the complex equation on the whole bounded-window survivor. -/
++theorem imaginary_to_complex_clock {a : HalfPath} (ha : a.valid) {W : ℝ≥0 → ℝ} (hW : Continuous W)
++    {R L : ℝ} (hR : 0 < R) (hL : 8*R+2 < L) {T : ℝ≥0}
++    (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R)
++    (t : ℝ≥0) (ν : Measure ℝ≥0) [IsFiniteMeasure ν]
++    {D : Set {z : ℂ | L < z.im}} (hD : Dense D)
++    (hIm : ∀ z ∈ D, 2*((z : ℂ).im-(a.g (min t T) z).im) =
++      ∫ u, -((a.g (min u T) z-(W (min u T) : ℂ))⁻¹).im ∂ν) :
++    ∀ z ∈ a.exterior T, a.g (min t T) z-z =
++      (1/2 : ℂ)*(∫ u, (a.g (min u T) z-(W (min u T) : ℂ))⁻¹ ∂ν) := by
++  let U : Set ℂ := {z | L < z.im}
++  let F := fun z u => (a.g (min u T) z-(W (min u T) : ℂ))⁻¹
++  let J := fun z => ∫ u, F z u ∂ν
++  let G := fun z => a.g (min t T) z-z-(1/2 : ℂ)*J z
++  have hU : IsOpen U := isOpen_lt continuous_const continuous_im
++  have hUS : U ⊆ a.exterior T := fun z hz =>
++    high_survives_at ha hR hK (hL.trans hz) le_rfl (mem_closedBall_self zero_le_one)
++  have hGdiff : DifferentiableOn ℂ G (a.exterior T) := by
++    have hg : DifferentiableOn ℂ (a.g (min t T)) (a.exterior (min t T)) := by
++      rw [exterior_eq_fill ha]; exact (actual_mapOut ha _).1.1
++    exact ((hg.mono (exterior_antitone ha (min_le_right _ _))).sub differentiableOn_id).sub
++      ((differentiable_const (c := (1/2:ℂ))).differentiableOn.mul (surviving_integral_holomorphic ha hW T ν))
++  have hFbound (z : ℂ) (hz : 8*R+2 < z.im) (u : ℝ≥0) : ‖F z u‖ ≤ 2/z.im := by
++    have hk := (fillH_mono (image_mono (Icc_subset_Icc_right (min_le_right u T)))).trans hK
++    have hg := high_map_im_at ha (min u T) hR hk (show 8*R < z.im by linarith)
++    have hn : z.im/2 ≤ ‖a.g (min u T) z-(W (min u T) : ℂ)‖ := by
++      have h := (le_abs_self ((a.g (min u T) z-(W (min u T) : ℂ)).im)).trans (abs_im_le_norm _)
++      rw [sub_im,ofReal_im,sub_zero] at h; linarith
++    dsimp [F]; rw [norm_inv]
++    exact (inv_anti₀ (by linarith : 0 < z.im/2) hn).trans_eq (by field_simp)
++  have hFint (z : ℂ) (hz : z ∈ U) : Integrable (F z) ν := by
++    let p : ℝ≥0 → Iic T × a.exterior T := fun u => (⟨min u T,mem_Iic.2 (min_le_right _ _)⟩,⟨z,hUS hz⟩)
++    have hp : Continuous p := ((continuous_id.min continuous_const).subtype_mk _).prodMk continuous_const
++    have h := (actual_joint_read ha T).1.comp hp
++    have h' : Continuous (fun u => a.g (min u T) z-(W (min u T) : ℂ)) :=
++      h.sub (continuous_ofReal.comp (hW.comp (continuous_id.min continuous_const)))
++    have hc : Continuous (F z) := h'.inv₀ (fun u => by
++      have hi := high_map_im_at ha (min u T) hR
++        ((fillH_mono (image_mono (Icc_subset_Icc_right (min_le_right u T)))).trans hK)
++        (show 8*R < z.im by exact (by linarith : 8*R < L).trans hz)
++      intro he
++      have hh := congrArg im he
++      simp [sub_im] at hh
++      change L < z.im at hz
++      linarith)
++    exact Integrable.mono' (integrable_const (2/z.im)) hc.aestronglyMeasurable
++      (Eventually.of_forall (hFbound z (hL.trans hz)))
++  have hzeroD : ∀ z ∈ D, (G z).im = 0 := by
++    intro z hz
++    have hi := hIm z hz
++    rw [integral_neg] at hi
++    have hJ : (J z).im = ∫ u, (F z u).im ∂ν := (integral_im (hFint z z.2)).symm
++    change 2*((z : ℂ).im-(a.g (min t T) z).im) = -(∫ u, (F z u).im ∂ν) at hi
++    dsimp [G]; rw [show (1/2:ℂ) = ((1/2:ℝ):ℂ) by norm_num,mul_im,ofReal_re,ofReal_im,zero_mul,add_zero,hJ]
++    linarith
++  have hgc : Continuous (fun z : U => (G z).im) :=
++    continuous_im.comp ((hGdiff.continuousOn.mono hUS).domRestrict)
++  have hclosed : IsClosed {z : U | (G z).im = 0} := isClosed_eq hgc continuous_const
++  have hsub : D ⊆ {z : U | (G z).im = 0} := hzeroD
++  have h := closure_minimal hsub hclosed
++  rw [hD.closure_eq] at h
++  have hzero (z : ℂ) (hz : z ∈ U) : (G z).im = 0 := h (mem_univ (⟨z,hz⟩ : U))
++  have hUc : IsConnected U := (convex_halfSpace_im_gt L).isConnected ⟨((L+1:ℝ):ℂ)*I,by change L < (((L+1:ℝ):ℂ)*I).im; simp [mul_im]⟩
++  obtain ⟨c,hc⟩ := (hGdiff.mono hUS).analyticOnNhd hU |>.eq_const_of_im_eq_const hzero hU hUc
++  have hcz : c = 0 := by
++    have hb (r : ℝ) (hr : L < r) : ‖c‖ ≤ (4*R^2+ν.real univ)/r := by
++      let z := (r : ℂ)*I
++      have hz : z ∈ U := by change L < z.im; simpa [z,mul_im] using hr
++      have hr0 : 0 < r := by linarith
++      have hzH : z ∈ H := by change 0 < z.im; simpa [z,mul_im] using hr0
++      have hzN : ‖z‖ = r := by simp [z,abs_of_pos hr0]
++      have hzIm : z.im = r := by simp [z,mul_im]
++      have hk := (fillH_mono (image_mono (Icc_subset_Icc_right (min_le_right t T)))).trans hK
++      have hg := uniform_map_decay ha (min t T) hR hk hzH (by rw [hzN]; linarith)
++      rw [hzN] at hg
++      have hJ : ‖J z‖ ≤ (2/r)*ν.real univ := by
++        apply norm_integral_le_of_norm_le_const
++        exact Eventually.of_forall fun u => by simpa [hzIm] using hFbound z (hL.trans hz) u
++      rw [←hc z hz]
++      dsimp [G]
++      refine (norm_sub_le _ _).trans ?_
++      rw [norm_mul,show ‖(1/2:ℂ)‖ = 1/2 by norm_num]
++      calc
++        _ ≤ 4*R^2/r+(1/2)*((2/r)*ν.real univ) := add_le_add hg (mul_le_mul_of_nonneg_left hJ (by norm_num))
++        _ = _ := by ring
++    have hlim : Tendsto (fun r : ℝ => (4*R^2+ν.real univ)/r) atTop (𝓝 0) :=
++      tendsto_const_nhds.div_atTop tendsto_id
++    have hn := le_of_tendsto_of_tendsto tendsto_const_nhds hlim (by filter_upwards [eventually_gt_atTop L] with r hr; exact hb r hr)
++    exact norm_eq_zero.1 (le_antisymm hn (norm_nonneg _))
++  have hA := hGdiff.analyticOnNhd (exterior_open ha T)
++  have hconn : IsPreconnected (a.exterior T) := by rw [exterior_eq_fill ha]; exact (prefix_hull ha T).isConnected.isPreconnected
++  obtain ⟨z₀,hz₀⟩ := hUc.nonempty
++  have he : G =ᶠ[𝓝 z₀] (fun _ => (0:ℂ)) := by
++    filter_upwards [hU.mem_nhds hz₀] with z hz
++    exact (hc z hz).trans hcz
++  have hEq := hA.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const hconn (hUS hz₀) he
++  intro z hz
++  exact sub_eq_zero.1 (hEq hz)
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4HolomorphicIntegral.lean b/IGBlueprint/Lib/N29_4HolomorphicIntegral.lean
+new file mode 100644
+index 00000000..190befad
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4HolomorphicIntegral.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N29_4JointRead
++import Mathlib.Analysis.Calculus.ParametricIntegral
++import Mathlib.Analysis.Complex.OpenMapping
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- A finite clock integral of the surviving Loewner vector field is
++holomorphic on the entire surviving domain. -/
++theorem surviving_integral_holomorphic {a : HalfPath} (ha : a.valid) {W : ℝ≥0 → ℝ} (hW : Continuous W)
++    (T : ℝ≥0) (ν : Measure ℝ≥0) [IsFiniteMeasure ν] :
++    DifferentiableOn ℂ (fun z => ∫ u, (a.g (min u T) z-(W (min u T) : ℂ))⁻¹ ∂ν) (a.exterior T) := by
++  let F := fun z u => (a.g (min u T) z-(W (min u T) : ℂ))⁻¹
++  let G := fun z u => -(deriv (a.g (min u T)) z)/(a.g (min u T) z-(W (min u T) : ℂ))^2
++  let X := a.exterior T
++  have hX : IsOpen X := exterior_open ha T
++  have hI : IsCompact (Iic T) := by
++    convert (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)) using 1
++    ext u; simp
++  have hn (z : ℂ) (hz : z ∈ X) (u : ℝ≥0) : a.g (min u T) z-(W (min u T) : ℂ) ≠ 0 := by
++    have hs := exterior_antitone ha (min_le_right u T) hz
++    rw [exterior_eq_fill ha] at hs
++    have hi := (actual_mapOut ha (min u T)).1.2.mapsTo hs
++    intro he
++    have h := congrArg im he
++    simp [sub_im] at h
++    exact (ne_of_gt (show 0 < (a.g (min u T) z).im from hi)) h
++  have hJ (z : ℂ) (hz : z ∈ X) :
++      Continuous (F z) ∧ Continuous (G z) := by
++    let p : ℝ≥0 → Iic T × X := fun u => (⟨min u T,mem_Iic.2 (min_le_right _ _)⟩,⟨z,hz⟩)
++    have hp : Continuous p := ((continuous_id.min continuous_const).subtype_mk _).prodMk continuous_const
++    have hg := (actual_joint_read ha T).1.comp hp
++    have hd := (actual_joint_read ha T).2.comp hp
++    have hh : Continuous (fun u => a.g (min u T) z-(W (min u T) : ℂ)) :=
++      hg.sub (continuous_ofReal.comp (hW.comp (continuous_id.min continuous_const)))
++    exact ⟨hh.inv₀ (hn z hz),hd.neg.div (hh.pow 2) (fun u => pow_ne_zero _ (hn z hz u))⟩
++  have hD (z : ℂ) (hz : z ∈ X) (u : ℝ≥0) : HasDerivAt (fun v => F v u) (G z u) z := by
++    have hs := exterior_antitone ha (min_le_right u T) hz
++    have hd : DifferentiableOn ℂ (a.g (min u T)) (a.exterior (min u T)) := by
++      rw [exterior_eq_fill ha]; exact (actual_mapOut ha _).1.1
++    exact ((hd.differentiableAt ((exterior_open ha _).mem_nhds hs)).hasDerivAt.sub_const _).inv (hn z hz u)
++  have hbound (z : ℂ) (hz : z ∈ X) : ∃ δ > 0, ∃ K : ℝ, ∀ v ∈ ball z δ, ∀ u, ‖G v u‖ ≤ K := by
++    obtain ⟨δ,hδ,hball⟩ := Metric.isOpen_iff.1 hX z hz
++    have hc : closedBall z (δ/2) ⊆ X := (closedBall_subset_ball (by linarith)).trans hball
++    let K := Iic T ×ˢ closedBall z (δ/2)
++    have hK : IsCompact K := hI.prod (isCompact_closedBall z (δ/2))
++    let p : K → Iic T × X := fun x => (⟨x.1.1,x.2.1⟩,⟨x.1.2,hc x.2.2⟩)
++    have hp : Continuous p := (continuous_fst.comp continuous_subtype_val).subtype_mk _ |>.prodMk
++      ((continuous_snd.comp continuous_subtype_val).subtype_mk _)
++    have hg := (actual_joint_read ha T).1.comp hp
++    have hd := (actual_joint_read ha T).2.comp hp
++    have hw : Continuous (fun x : K => (W x.1.1 : ℂ)) :=
++      continuous_ofReal.comp (hW.comp (continuous_fst.comp continuous_subtype_val))
++    have hh : Continuous (fun x : K => a.g x.1.1 x.1.2-(W x.1.1 : ℂ)) := hg.sub hw
++    have hn' (x : K) : a.g x.1.1 x.1.2-(W x.1.1 : ℂ) ≠ 0 := by
++      have he := hn x.1.2 (hc x.2.2) x.1.1
++      rwa [min_eq_left (mem_Iic.1 x.2.1)] at he
++    have hfin : Continuous (fun x : K => -(deriv (a.g x.1.1) x.1.2)/(a.g x.1.1 x.1.2-(W x.1.1 : ℂ))^2) :=
++      hd.neg.div (hh.pow 2) (fun x => pow_ne_zero _ (hn' x))
++    haveI : CompactSpace K := isCompact_iff_compactSpace.mp hK
++    obtain ⟨B,hB⟩ := isCompact_univ.exists_bound_of_continuousOn hfin.continuousOn
++    refine ⟨δ/2,by positivity,B,fun v hv u => ?_⟩
++    exact hB ⟨(min u T,v),⟨mem_Iic.2 (min_le_right _ _),ball_subset_closedBall hv⟩⟩ (mem_univ _)
++  intro z hz
++  obtain ⟨δ,hδ,B,hB⟩ := hbound z hz
++  have hFint : Integrable (F z) ν := by
++    obtain ⟨K,hK⟩ := hI.exists_bound_of_continuousOn (hJ z hz).1.continuousOn
++    refine Integrable.mono' (integrable_const K) (hJ z hz).1.aestronglyMeasurable (Eventually.of_forall fun u => ?_)
++    have h := hK (min u T) (mem_Iic.2 (min_le_right _ _))
++    simpa [F,min_assoc] using h
++  have hmeas : ∀ᶠ v in 𝓝 z, AEStronglyMeasurable (F v) ν := by
++    filter_upwards [hX.mem_nhds hz] with v hv
++    exact (hJ v hv).1.aestronglyMeasurable
++  have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le
++    (inter_mem (ball_mem_nhds z hδ) (hX.mem_nhds hz)) hmeas hFint (hJ z hz).2.aestronglyMeasurable
++    (ae_of_all ν fun u v hv => hB v hv.1 u) (integrable_const B)
++    (ae_of_all ν fun u v hv => hD v hv.2 u)
++  exact h.2.differentiableAt.differentiableWithinAt
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4JointRead.lean b/IGBlueprint/Lib/N29_4JointRead.lean
+new file mode 100644
+index 00000000..e849ed4a
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4JointRead.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Lib.N29_4TimeGeometry
++import Mathlib.Topology.UniformSpace.UniformApproximation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The actual maps and derivatives are jointly continuous in original
++time and space on every fixed surviving domain. -/
++theorem actual_joint_read {a : HalfPath} (ha : a.valid) (T : ℝ≥0) :
++    Continuous (fun p : Iic T × a.exterior T => a.g p.1 p.2) ∧
++    Continuous (fun p : Iic T × a.exterior T => deriv (a.g p.1) p.2) := by
++  have hseq (p : Iic T × a.exterior T) (v : ℕ → Iic T × a.exterior T)
++      (hv : Tendsto v atTop (𝓝 p)) :
++      Tendsto (fun n => a.g (v n).1 (v n).2) atTop (𝓝 (a.g p.1 p.2)) ∧
++      Tendsto (fun n => deriv (a.g (v n).1) (v n).2) atTop (𝓝 (deriv (a.g p.1) p.2)) := by
++    have ht : Tendsto (fun n => ((v n).1 : ℝ≥0)) atTop (𝓝 (p.1 : ℝ≥0)) :=
++      ((continuous_subtype_val.comp continuous_fst).tendsto p).comp hv
++    have hz : Tendsto (fun n => ((v n).2 : ℂ)) atTop (𝓝 (p.2 : ℂ)) :=
++      ((continuous_subtype_val.comp continuous_snd).tendsto p).comp hv
++    have hsurv : (p.2 : ℂ) ∈ a.exterior p.1 := exterior_antitone ha p.1.2 p.2.2
++    have hzw : Tendsto (fun n => ((v n).2 : ℂ)) atTop (𝓝[a.exterior p.1] (p.2 : ℂ)) :=
++      tendsto_nhdsWithin_iff.2 ⟨hz,Eventually.of_forall fun n => exterior_antitone ha p.1.2 (v n).2.2⟩
++    have h := actual_kernel_seq ha p.1.2 ht (fun n => (v n).1.2)
++    have hg : DifferentiableOn ℂ (a.g p.1) (a.exterior p.1) := by
++      exact (exterior_eq_fill ha (p.1 : ℝ≥0)).symm ▸ (actual_mapOut ha p.1).1.1
++    have hd := hg.deriv (exterior_open ha p.1)
++    exact ⟨h.2.1.tendsto_comp (hg.continuousOn _ hsurv) hsurv hzw,
++      h.2.2.tendsto_comp (hd.continuousOn _ hsurv) hsurv hzw⟩
++  constructor <;> apply continuous_iff_continuousAt.2 <;> intro p <;> rw [ContinuousAt,tendsto_iff_seq_tendsto]
++  · exact fun v hv => (hseq p v hv).1
++  · exact fun v hv => (hseq p v hv).2
++
++theorem actual_map_zero {a : HalfPath} (ha : a.valid) {z : ℂ} (hz : z ∈ H) : a.g 0 z = z := by
++  have hext : a.exterior 0 = H := by rw [exterior_eq_fill ha]; unfold HalfPath.track; rw [N29_3.fillH_zero ha.2.1,sdiff_empty]
++  have h := (n29_3 a ha).1 0
++  unfold HalfPath.hydro at h
++  rw [hext] at h
++  exact N29_3E.localCoord_inverseOn_eq h hz
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4PlaneIdentity.lean b/IGBlueprint/Lib/N29_4PlaneIdentity.lean
+new file mode 100644
+index 00000000..b3c6a430
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4PlaneIdentity.lean
+@@ -0,0 +1,105 @@
++import IGBlueprint.Lib.N29_4PlaneFamily
++import IGBlueprint.Lib.N29_4PlaneActualMixed
++import IGBlueprint.Lib.N29_4ClockIntegral
++import IGBlueprint.Lib.N29_4JointRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++
++/-- For each fixed high point the actual imaginary Loewner equation
++holds simultaneously at all stopped cuts in the original clock. -/
++theorem green_stopped_plane_identity {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hX : ∀ᵐ x ∂P, (X x).valid) (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ) {M : ChordMeans Ω}
++    (hc : GreenBrackets P F X M) {S : Ω → Set ℝ≥0} {V : Ω → ℝ≥0 → ℝ} {e : Ω → ℝ}
++    {E : ℝ} (hE : 0 ≤ E)
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ Continuous (V x) ∧ |e x| ≤ E ∧
++      ∀ t ∈ S x, (X x).formula q w b t (V x t) (e x) (M x t))
++    (hVa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => V x t) =ᵐ[P] v)
++    {R : ℝ} (hR : 0 < R) (T : ℝ≥0) :
++    ∃ τ : Ω → WithTop ℝ≥0, (∀ x, τ x ≤ T) ∧
++      (∀ᵐ x ∂P, τ x = min ((exitTime (ball 0 R) (X x).η : ℝ≥0∞) : WithTop ℝ≥0) T) ∧
++      ∀ z : ℂ, 64*(R+1)+8*wordRadius w (R+1)+2 < z.im →
++        ∀ᵐ x ∂P, ∀ t : ℝ≥0, 2*(z.im-((X x).g (cutAt τ t x) z).im) =
++          ∫ u in Ioc 0 t, mixedCoefficient (X x) (V x) (cutAt τ u x) z ∂
++            (continuousClock (fun v x => 4*((X x).cap (cutAt τ v x) : ℝ)) x).measure := by
++  obtain ⟨τ,hτ,hτT,hτe,U,NU,hU,hNU,hUe,hfamily⟩ :=
++    green_stopped_plane_family hX hA hw b hc hE hs hR T
++  refine ⟨τ,hτT,hτe,fun z hz => ?_⟩
++  have hR' : 0 < R+1 := by linarith
++  have hB := wordRadius_ge w (R+1)
++  have hz' : 8*(R+1)+2 < z.im := by linarith
++  have hgeom : ∀ᵐ x ∂P, (X x).valid ∧ Continuous (V x) ∧ |e x| ≤ E ∧
++      ∃ T' : ℝ≥0, τ x = T' ∧ (X x).track T' ⊆ closedBall 0 (R+1) ∧
++        fillH ((X x).track T') ⊆ closedBall 0 (R+1) ∧
++        ∀ t ≤ T', V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t) := by
++    filter_upwards [hX,hs,hτe] with x hx hS hτx
++    obtain ⟨T',hT'⟩ := WithTop.ne_top_iff_exists.1 (ne_top_of_le_ne_top WithTop.coe_ne_top (hτT x))
++    have hExit : (T' : ℝ≥0∞) ≤ exitTime (ball 0 R) (X x).η := by
++      have h : (T' : WithTop ℝ≥0) = min ((exitTime (ball 0 R) (X x).η : ℝ≥0∞) : WithTop ℝ≥0) T :=
++        hT'.trans hτx
++      have he : (T' : ℝ≥0∞) = min (exitTime (ball 0 R) (X x).η) (T : ℝ≥0∞) := h
++      exact he.le.trans (min_le_left _ _)
++    have htrack := (track_bounded_of_before_exit hx hR hExit).trans (closedBall_subset_closedBall (by linarith : R ≤ R+1))
++    have hK := (hull_bounded_of_before_exit hx hR hExit).trans (closedBall_subset_closedBall (by linarith : R ≤ R+1))
++    exact ⟨hx,hS.2.1,hS.2.2.1,T',hT'.symm,htrack,hK,fun t _ =>
++      continuous_driver_between_edges hx hS.1 hS.2.1 (fun t ht => (hS.2.2.2 t ht).1) t⟩
++  have hgK : ∀ᵐ x ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ x →
++      fillH ((X x).track t) ⊆ closedBall 0 (R+1) := by
++    filter_upwards [hgeom] with x hx t ht
++    obtain ⟨T',hT',_,hK,_⟩ := hx.2.2.2
++    rw [hT'] at ht
++    exact (fillH_mono (image_mono (Icc_subset_Icc_right (WithTop.coe_le_coe.1 ht)))).trans hK
++  obtain ⟨θ,hθ,hθc,hθb,hθe⟩ := stopped_mixedCoefficient_version_at hX hA
++    (hs.mono fun x hx => hx.2.1) hVa hτ (fun x => ne_top_of_le_ne_top WithTop.coe_ne_top (hτT x)) hR' hz' hgK
++  obtain ⟨Y,NY,NC,hY,hNY,hNC,_,hYeq⟩ := hfamily z hz'
++  have heq : ∀ᵐ x ∂P, ∀ t,
++      U t x = -(Real.sqrt q)⁻¹*(2*readA (X x) w (cutAt τ t x) (V x (cutAt τ t x)) (e x)) ∧
++      Y t x = (X x).forceMean q w b (cutAt τ t x) (V x (cutAt τ t x)) (e x) z ∧
++      NU t x = U t x^2-4*((X x).cap (cutAt τ t x) : ℝ) ∧
++      NY t x = Y t x^2-actualGreenDiff (X x) (cutAt τ t x) z z ∧
++      NC t x = U t x*Y t x-2*(z.im-((X x).g (cutAt τ t x) z).im) ∧
++      θ t x = mixedCoefficient (X x) (V x) (cutAt τ t x) z := by
++    filter_upwards [hUe,hYeq,hθe] with x hu hy hθ' t
++    exact ⟨(hu t).1,(hy t).1,(hu t).2,(hy t).2.1,(hy t).2.2,hθ' t⟩
++  let A := fun u x => 4*((X x).cap (cutAt τ u x) : ℝ)
++  let C := fun u x => 2*(z.im-((X x).g (cutAt τ u x) z).im)
++  have hfixed (t : ℝ≥0) : ∀ᵐ x ∂P, C t x-C 0 x =
++      ∫ u in Ioc 0 t, θ u x ∂(continuousClock A x).measure := by
++    filter_upwards [actual_mixed_bracket_at hq hw b hR' hE hz hgeom hU hY hNU hNY hNC hθ heq (zero_le (a := t))]
++      with x hx
++    convert hx using 1
++    dsimp [C]; ring
++  have hg : ∀ᵐ x ∂P, Continuous (A · x) ∧ Monotone (A · x) ∧ Continuous (C · x) ∧
++      Continuous (θ · x) ∧ ∀ u, |θ u x| ≤ 2/z.im := by
++    filter_upwards [hgeom] with x hx
++    obtain ⟨ha,hV,he,T',hT',ht,hK,hdriver⟩ := hx
++    have hc : Continuous (fun t => cutAt τ t x) := cutAt_continuous τ (by rw [hT']; exact WithTop.coe_ne_top)
++    have hcut (u : ℝ≥0) : cutAt τ u x ≤ T' := by
++      apply WithTop.coe_le_coe.1
++      rw [coe_cutAt,hT']; exact min_le_right _ _
++    refine ⟨continuous_const.mul (NNReal.continuous_coe.comp ((n29_3 (X x) ha).2.2.1.comp hc)),?_,?_,hθc x,fun u => hθb u x⟩
++    · intro i j hij
++      have hm : cutAt τ i x ≤ cutAt τ j x := WithTop.coe_le_coe.1 (by
++        rw [coe_cutAt,coe_cutAt]; exact min_le_min_right _ (WithTop.coe_le_coe.2 hij))
++      exact mul_le_mul_of_nonneg_left (by exact_mod_cast (n29_3 (X x) ha).2.2.2.1 hm) (by norm_num)
++    · exact continuous_const.mul (continuous_const.sub (continuous_im.comp
++        ((high_read_continuous_at ha hR' hK (show 8*(R+1) < z.im by linarith)).1.comp_continuous hc hcut)))
++  have hall := simultaneous_clock_identity hg hfixed
++  filter_upwards [hall,hθe,hX] with x hx hθ' ha t
++  have hzero : cutAt τ 0 x = 0 := by apply WithTop.coe_injective; rw [coe_cutAt]; simp
++  have h0' := actual_map_zero ha (show z ∈ H by change 0 < z.im; linarith)
++  have he : C 0 x = 0 := by dsimp [C]; rw [hzero,h0']; ring
++  have h := hx t
++  rw [he,sub_zero] at h
++  convert h using 1
++  apply integral_congr_ae
++  exact Eventually.of_forall fun u => (hθ' u).symm
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4StoppedLoewner.lean b/IGBlueprint/Lib/N29_4StoppedLoewner.lean
+new file mode 100644
+index 00000000..e4722665
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4StoppedLoewner.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N29_4PlaneIdentity
++import IGBlueprint.Lib.N29_4HolomorphicIdentity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++
++/-- All actual stopped surviving charts satisfy the integrated complex
++Loewner equation, on one conull set, in the original capacity measure. -/
++theorem green_stopped_loewner {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hX : ∀ᵐ x ∂P, (X x).valid) (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ) {M : ChordMeans Ω}
++    (hc : GreenBrackets P F X M) {S : Ω → Set ℝ≥0} {V : Ω → ℝ≥0 → ℝ} {e : Ω → ℝ}
++    {E : ℝ} (hE : 0 ≤ E)
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ Continuous (V x) ∧ |e x| ≤ E ∧
++      ∀ t ∈ S x, (X x).formula q w b t (V x t) (e x) (M x t))
++    (hVa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => V x t) =ᵐ[P] v)
++    {R : ℝ} (hR : 0 < R) (T : ℝ≥0) :
++    ∃ τ : Ω → WithTop ℝ≥0, (∀ x, τ x ≤ T) ∧
++      (∀ᵐ x ∂P, τ x = min ((exitTime (ball 0 R) (X x).η : ℝ≥0∞) : WithTop ℝ≥0) T) ∧
++      ∀ᵐ x ∂P, ∀ t : ℝ≥0, ∀ z ∈ (X x).exterior (cutAt τ t x),
++        (X x).g (cutAt τ t x) z-z =
++          (1/2 : ℂ)*(∫ u in Ioc 0 t, ((X x).g (cutAt τ u x) z-(V x (cutAt τ u x) : ℂ))⁻¹ ∂
++            (continuousClock (fun v x => 4*((X x).cap (cutAt τ v x) : ℝ)) x).measure) := by
++  obtain ⟨τ,hτT,hτe,hIm⟩ := green_stopped_plane_identity hX hA hq hw b hc hE hs hVa hR T
++  refine ⟨τ,hτT,hτe,?_⟩
++  let L := 64*(R+1)+8*wordRadius w (R+1)+2
++  let U : Set ℂ := {z | L < z.im}
++  obtain ⟨D,hDc,hDd⟩ := TopologicalSpace.exists_countable_dense U
++  haveI := hDc.to_subtype
++  have hAll : ∀ᵐ x ∂P, ∀ z : D, ∀ t : ℝ≥0,
++      2*((z : U).1.im-((X x).g (cutAt τ t x) (z : U).1).im) =
++        ∫ u in Ioc 0 t, mixedCoefficient (X x) (V x) (cutAt τ u x) (z : U).1 ∂
++          (continuousClock (fun v x => 4*((X x).cap (cutAt τ v x) : ℝ)) x).measure :=
++    ae_all_iff.2 fun z => hIm (z : U).1 (z : U).2
++  filter_upwards [hAll,hX,hs,hτe] with x hx ha hS hτx t z hz
++  let t₀ := cutAt τ t x
++  have ht₀ : t₀ ≤ t := WithTop.coe_le_coe.1 (by rw [coe_cutAt]; exact min_le_left _ _)
++  have hcut (u : ℝ≥0) (hu : u ≤ t) : cutAt τ u x = min u t₀ := by
++    apply WithTop.coe_injective
++    rw [coe_cutAt,WithTop.coe_min,coe_cutAt]
++    rw [←min_assoc,min_eq_left (WithTop.coe_le_coe.2 hu)]
++  have hExit : (t₀ : ℝ≥0∞) ≤ exitTime (ball 0 R) (X x).η := by
++    have hh := coe_cutAt τ t x
++    rw [hτx] at hh
++    have he : (t₀ : ℝ≥0∞) = min (t : ℝ≥0∞) (min (exitTime (ball 0 R) (X x).η) (T : ℝ≥0∞)) := hh
++    exact he.le.trans ((min_le_right _ _).trans (min_le_left _ _))
++  have hK := (hull_bounded_of_before_exit ha hR hExit).trans (closedBall_subset_closedBall (by linarith : R ≤ R+1))
++  have hR' : 0 < R+1 := by linarith
++  have hL : 8*(R+1)+2 < L := by dsimp [L]; linarith [wordRadius_ge w (R+1)]
++  let A := continuousClock (fun v x => 4*((X x).cap (cutAt τ v x) : ℝ)) x
++  let ν := A.measure.restrict (Ioc 0 t)
++  haveI : IsFiniteMeasure ν := ⟨by
++    dsimp [ν]; rw [Measure.restrict_apply_univ,StieltjesFunction.measure_Ioc]; exact ENNReal.ofReal_lt_top⟩
++  have him : ∀ y ∈ D, 2*((y : ℂ).im-((X x).g (min t t₀) y).im) =
++      ∫ u, -(((X x).g (min u t₀) y-(V x (min u t₀) : ℂ))⁻¹).im ∂ν := by
++    intro y hy
++    rw [min_eq_right ht₀]
++    have h := hx ⟨y,hy⟩ t
++    change 2*((y : ℂ).im-((X x).g t₀ y).im) =
++      ∫ u in Ioc 0 t, mixedCoefficient (X x) (V x) (cutAt τ u x) y ∂A.measure at h
++    rw [h]
++    change (∫ u in Ioc 0 t, mixedCoefficient (X x) (V x) (cutAt τ u x) y ∂A.measure) = _
++    apply integral_congr_ae
++    filter_upwards [ae_restrict_mem (μ := A.measure) measurableSet_Ioc] with u hu
++    rw [hcut u hu.2,mixedCoefficient,if_pos]
++    exact high_survives_at ha hR' hK (hL.trans y.2) (min_le_right _ _) (mem_closedBall_self zero_le_one)
++  have h := imaginary_to_complex_clock ha hS.2.1 hR' hL hK t ν hDd him z hz
++  rw [min_eq_right ht₀] at h
++  rw [h]
++  congr 1
++  apply integral_congr_ae
++  filter_upwards [ae_restrict_mem (μ := A.measure) measurableSet_Ioc] with u hu
++  rw [hcut u hu.2]
++
++end IGBlueprint.Lib.N29_4

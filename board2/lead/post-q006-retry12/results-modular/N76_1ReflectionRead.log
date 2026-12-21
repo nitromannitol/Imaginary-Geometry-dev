@@ -1,0 +1,38 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ReflectionRead.lean:24:46: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?f (?a / ?b)
+in the target expression
+  (starRingEnd ℂ) z / ↑t = (starRingEnd ℂ) (z / ↑t)
+
+t : ℝ
+z : ℂ
+⊢ (starRingEnd ℂ) z / ↑t = (starRingEnd ℂ) (z / ↑t)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ReflectionRead.lean:31:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Real.circleAverage (scaledBump t ∘ ((fun x => ?m.35) - id)) ?c ?R
+in the target expression
+  Real.circleAverage (fun v => scaledBump t ((starRingEnd ℂ) z - v)) (↑x, r).1 (↑x, r).2 =
+    Real.circleAverage (fun v => scaledBump t (z - v)) (↑x, r).1 (↑x, r).2
+
+t x r : ℝ
+z : ℂ
+⊢ Real.circleAverage (fun v => scaledBump t ((starRingEnd ℂ) z - v)) (↑x, r).1 (↑x, r).2 =
+    Real.circleAverage (fun v => scaledBump t (z - v)) (↑x, r).1 (↑x, r).2
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ReflectionRead.lean:64:6: error: Type mismatch
+  reflected_choice_apply disk_conj h φ
+has type
+  (Classical.epsilon fun G => ∀ (ψ : Test dWin), G ψ = (h ψ + h (asTest dWin fun z => ψ (star z))) / √2) φ =
+    (h φ + h ((conjTest disk_conj) φ)) / √2
+but is expected to have type
+  (reflectedDisk h) φ = (h φ + h (asTest dWin fun z => φ (star z))) / √2
+'IGBlueprint.Lib.N76_1ReflectionRead.bump_conj' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.real_kernel_conj' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.reflected_circleTerm' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.reflected_quantumCircle' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

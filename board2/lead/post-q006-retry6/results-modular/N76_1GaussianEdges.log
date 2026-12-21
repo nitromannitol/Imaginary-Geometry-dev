@@ -1,0 +1,27 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1GaussianEdges.lean:33:39: error: unsolved goals
+Ω : Type u_1
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+Y : Ω → ℝ
+hY : Measurable Y
+V : ℝ≥0
+hYlaw : Measure.map Y P = gaussianReal 0 V
+C q : ℝ
+hC : 0 < C
+hq : 0 < q
+hq1 : q < 1
+n : ℕ
+hV : ↑V ≤ C * (q ^ 4) ^ n
+c : ℝ≥0 := (C * (q ^ 4) ^ n).toNNReal
+hc : 0 < C * (q ^ 4) ^ n
+hcoe : ↑c = C * (q ^ 4) ^ n
+hVc : V ≤ c
+ht : P.real {ω | q ^ n ≤ |Y ω|} ≤ 2 * Real.exp (-(q ^ n) ^ 2 / (2 * (C * (q ^ 4) ^ n)))
+h4 : (q ^ 4) ^ n = (q ^ n) ^ 4
+⊢ q⁻¹ ^ (n * 2) = (q ^ (n * 2))⁻¹
+'IGBlueprint.Lib.N76_1GaussianEdges.geometric_tail' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1GaussianEdges.ae_gaussian_edges' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

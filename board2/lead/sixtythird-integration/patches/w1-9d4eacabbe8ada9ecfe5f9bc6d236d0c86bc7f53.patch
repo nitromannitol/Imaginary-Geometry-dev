@@ -1,0 +1,317 @@
+commit 9d4eacabbe8ada9ecfe5f9bc6d236d0c86bc7f53
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:52:41 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:52:41 2026 -0500
+
+    Verify seam cutoff mean matching and periodic graph transfer.
+
+diff --git a/IGBlueprint/Lib/N22_1GroundedCorrection.lean b/IGBlueprint/Lib/N22_1GroundedCorrection.lean
+new file mode 100644
+index 0000000..3f1c6a3
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GroundedCorrection.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Lib.N22_1GroundedMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- The deterministic correction between the full-plane and proper
++bank means is smooth throughout the proper domain, including the
++trace itself. -/
++theorem grounded_correction_smooth {e : PlaneRay} {U : Window} (p : Seed) (s : ℝ)
++    {m ψ : ℂ→ℝ} (hm : Harmonic (points U) m) (hb : e.hasBanks p s)
++    (hψ : plateau (e.trace s) U ψ 1) :
++    ∀ z∈points U,ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
++      (fun w=>(1-ψ w)*(m w-e.mean p s w)) z := by
++  intro z hz
++  by_cases he:z∈e.outside s
++  · exact (contDiffAt_const.sub hψ.1.contDiffAt).mul
++      ((_root_.HarmonicAt.analyticAt (hm z hz)).contDiffAt.sub
++        (_root_.HarmonicAt.analyticAt (hb.1 z he)).contDiffAt)
++  · obtain ⟨N,hN,hKN,hOne⟩ := hψ.2.2.2
++    have hzN := hKN (not_not.mp he)
++    have hEq : (fun w=>(1-ψ w)*(m w-e.mean p s w))=ᶠ[𝓝 z] 0 := by
++      filter_upwards [hN.mem_nhds hzN] with w hw
++      simp [hOne hw]
++    exact contDiffAt_const.congr_of_eventuallyEq hEq
++
++/-- On a region where the grounded multiplier is one, its deterministic
++correction has zero derivative and zero Laplacian. -/
++theorem grounded_correction_harmonic_one {e : PlaneRay} (p : Seed) (s : ℝ)
++    {m ψ : ℂ→ℝ} {N : Set ℂ} (hN : IsOpen N) (hOne : EqOn ψ 1 N) :
++    Harmonic N (fun z=>(1-ψ z)*(m z-e.mean p s z)) := by
++  intro z hz
++  have hEq : (fun w=>(1-ψ w)*(m w-e.mean p s w))=ᶠ[𝓝 z] 0 := by
++    filter_upwards [hN.mem_nhds hz] with w hw
++    simp [hOne hw]
++  exact (InnerProductSpace.harmonicAt_congr_nhds hEq).2 (InnerProductSpace.harmonicAt_const 0)
++
++/-- On untouched outer regions where the multiplier is zero, the
++correction is the difference of two actual harmonic means. -/
++theorem grounded_correction_harmonic_zero {e : PlaneRay} {U : Window} (p : Seed) (s : ℝ)
++    {m ψ : ℂ→ℝ} (hm : Harmonic (points U) m) (hb : e.hasBanks p s)
++    {N : Set ℂ} (hN : IsOpen N) (hNU : N⊆points U∩e.outside s) (hZero : EqOn ψ 0 N) :
++    Harmonic N (fun z=>(1-ψ z)*(m z-e.mean p s z)) := by
++  intro z hz
++  have hEq : (fun w=>(1-ψ w)*(m w-e.mean p s w))=ᶠ[𝓝 z]
++      fun w=>m w-e.mean p s w := by
++    filter_upwards [hN.mem_nhds hz] with w hw
++    simp [hZero hw]
++  exact (InnerProductSpace.harmonicAt_congr_nhds hEq).2 ((hm z (hNU hz).1).sub (hb.1 z (hNU hz).2))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1LocalMeanPredictor.lean b/IGBlueprint/Lib/N22_1LocalMeanPredictor.lean
+new file mode 100644
+index 0000000..ca16a67
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1LocalMeanPredictor.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N22_1HarmonicPredictor
++import IGBlueprint.Lib.N22_1AmbientLaplacian
++import IGBlueprint.Lib.N22_1CutCore
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N30_2EnergyDistribution N30_2CompletedMultiplier
++
++/-- A locally smooth function on `W` agrees on `V` with a function in `C_c^∞(W)`. -/
++theorem exists_smooth_cutoff {V W : Window} (hVc : IsCompact (closure (points V)))
++    (hVW : closure (points V) ⊆ points W) {g : ℂ → ℝ} (hg : ∀ x∈points W, ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g x) :
++    ∃ f : ℂ → ℝ, f ∈ QuantumZipper.zeroSpace (points W) ∧ ∀ z ∈ points V, f z = g z := by
++  obtain ⟨O, hO, hVO, hOW, hOc⟩ :=
++    exists_open_between_and_isCompact_closure hVc W.isOpen hVW
++  obtain ⟨χ, hχ, -, hχs, hχ1⟩ := exists_contDiff_support_eq_eq_one_iff
++    (n := (⊤ : ℕ∞)) hO isClosed_closure hVO
++  have hcs : HasCompactSupport χ := by
++    rw [HasCompactSupport, tsupport, hχs]
++    exact hOc
++  refine ⟨fun z => χ z * g z, ⟨?_, hcs.mul_right, ?_⟩, fun z hz => ?_⟩
++  · rw [contDiff_iff_contDiffAt]
++    intro x
++    by_cases hx : x ∈ points W
++    · exact hχ.contDiffAt.mul (hg x hx)
++    · have hxO : x ∉ closure O := fun h => hx (hOW h)
++      have hev : (fun z => χ z * g z) =ᶠ[𝓝 x] fun _ => 0 := by
++        filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hxO] with z hz
++        have hz0 : χ z = 0 := by
++          by_contra h
++          have hzO : z ∈ O := hχs ▸ Function.mem_support.2 h
++          exact hz (subset_closure hzO)
++        rw [hz0, zero_mul]
++      exact contDiffAt_const.congr_of_eventuallyEq hev
++  · refine (tsupport_mul_subset_left (f := χ) (g := g)).trans ?_
++    rw [tsupport, hχs]
++    exact hOW
++  · have h1 : χ z = 1 := (hχ1 z).1 (subset_closure hz)
++    simp only [h1, one_mul]
++
++/-- A proper harmonic mean has the same predictor limit as its test
++value whenever the residual energy stays inside the open harmonic region. -/
++theorem local_harmonic_predictor_limit {U O : Window} (hU : ZBAdmissible U)
++    (hUne : (points U).Nonempty) (hOU : insideCompactly O U)
++    {m : ℂ→ℝ} (hm : ∀ x∈points U,ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) m x)
++    {N B : Set ℂ} (hN : IsOpen N) (hH : Harmonic N m)
++    (hBO : B⊆points O∩N)
++    (φ : Test U) (hφ : tsupport φ⊆points O)
++    (χ : ℕ→Test U) (hχO : ∀ n,tsupport (χ n)⊆points O)
++    {w : gradClosure U (zeroSpace U)} (hw : w∈supportedEnergy U B)
++    (hχ : Tendsto (fun n=>ambientVector U (χ n)) atTop (𝓝 (ambientVector U φ-w))) :
++    Tendsto (fun n=>against m (χ n)) atTop (𝓝 (against m φ)) := by
++  obtain ⟨f,hf,hfm⟩ := exists_smooth_cutoff hOU.1 hOU.2 hm
++  let F : zsSub U := ⟨f,hf⟩
++  let S := cmTestOn F
++  have hS : (S:ℂ→ℝ)=negLap f := by
++    funext z
++    rw [cmTestOn_apply,cmTest_apply,N2_2Integrand.negLap_eq (F.2.1.of_le (by simp))]
++    rfl
++  have hSzero : Disjoint (tsupport S) B := by
++    apply Set.disjoint_left.2
++    intro z hz hzb
++    obtain ⟨y,hy,hys⟩ := mem_closure_iff_nhds.1 hz _ ((O.isOpen.inter hN).mem_nhds (hBO hzb))
++    apply hys
++    have hNear : ∀ᶠ v in 𝓝 y,v∈points O := O.isOpen.mem_nhds hy.1
++    have he : f=ᶠ[𝓝 y] m := hNear.mono (fun v hv=>hfm v hv)
++    have hH := (InnerProductSpace.harmonicAt_congr_nhds he).2 (hH y hy.2)
++    rw [show S y=negLap f y from congrFun hS y,negLap_eq_at hH.1,hH.2.eq_of_nhds]
++    simp
++  have hG := grounded_predictor_limit hU (le_rfl : U≤U) hUne S φ hSzero χ hw hχ
++  have he (ψ : Test U) (hψ : tsupport ψ⊆points O) : greenCov (points U) S ψ=against m ψ := by
++    rw [hS,show f=F.1 from rfl,ambient_green_laplacian hU le_rfl F ψ]
++    apply integral_congr_ae
++    exact ae_of_all _ fun z=>by
++      change f z*ψ z=m z*ψ z
++      by_cases hz : z∈points O
++      · rw [hfm z hz]
++      · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (hψ h)),mul_zero,mul_zero]
++  rw [he φ hφ] at hG
++  exact hG.congr' (Eventually.of_forall fun n=>he (χ n) (hχO n))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PeriodGraphTilt.lean b/IGBlueprint/Lib/N22_1PeriodGraphTilt.lean
+new file mode 100644
+index 0000000..b8f8bca
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PeriodGraphTilt.lean
+@@ -0,0 +1,32 @@
++import IGBlueprint.Lib.N22_1PeriodGraph
++import IGBlueprint.Lib.N21_2NormalizeRestart
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_2
++
++/-- A geometric graph over all absolute lifts descends to the period
++quotient and survives any finite absolutely continuous retained-field
++weight on the lifted sample. -/
++theorem period_graph_tilt {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
++    {Q : Measure Ω} [SigmaFinite Q] {U : Window} {r : ℝ} (hr : 0<r)
++    (φ : Test U) (hφ : mass φ=1) {F : Ω→Fld U} (hF : Measurable F)
++    {A : Ω→X} {g : Fld U→X} (hg : Measurable g)
++    (hGraph : ∀ᵐ z∂Q.prod (Measure.count : Measure ℤ),g (shift (F z.1) ((z.2:ℝ)*r))=A z.1)
++    {T : Measure (Ω×ℤ)} (hT : T≪Q.prod (Measure.count : Measure ℤ)) :
++    Recovers T (fun z=>reduceField r (shift (F z.1) ((z.2:ℝ)*r))) (A∘Prod.fst) := by
++  obtain ⟨hB,f,hf,hRec⟩ := period_graph_of_all_lifts hr φ hφ hF hg hGraph
++  have hObs : (fun z : Ω×ℤ=>reduceField r (shift (F z.1) ((z.2:ℝ)*r)))=
++      (fun x=>reduceField r (F x))∘Prod.fst := by
++    funext z
++    change reduceField r (shift (F z.1) ((z.2:ℝ)*r))=reduceField r (F z.1)
++    symm
++    exact reduce_eq_iff_window.2 ⟨z.2,rfl⟩
++  rw [hObs]
++  refine ⟨(hB.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst).mono_ac hT,f,hf,?_⟩
++  exact hT.ae_le (Measure.quasiMeasurePreserving_fst.ae hRec)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneHarmonicMeanLimit.lean b/IGBlueprint/Lib/N22_1PlaneHarmonicMeanLimit.lean
+new file mode 100644
+index 0000000..215b2b2
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneHarmonicMeanLimit.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Lib.N22_1HarmonicPredictor
++import IGBlueprint.Lib.N22_1AmbientTestCongr
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 N30_2CompletedMultiplier
++
++/-- Translate the proper harmonic-mean predictor estimate into the
++actual plane and collar test spaces used by the common projection. -/
++theorem plane_harmonic_mean_limit {D O Y : Window} (hD : ZBAdmissible D)
++    (hDne : (points D).Nonempty) (hOD : insideCompactly O D) (hYO : Y≤O)
++    {m : ℂ→ℝ} (hm : Harmonic (points D) m) {B : Set ℂ} (hBO : B⊆points O)
++    (φ : PlaneTest) (hφ : tsupport φ⊆points O) (χ : ℕ→Test Y)
++    {w : gradClosure D (zeroSpace D)} (hw : w∈supportedEnergy D B)
++    (hχ : Tendsto (fun n=>ambientVector D (testIncl Y ⊤ (χ n))) atTop (𝓝 (ambientVector D φ-w))) :
++    Tendsto (fun n=>against m (χ n)) atTop (𝓝 (against m φ)) := by
++  have hOD' : O≤D := fun _ hz=>hOD.2 (subset_closure hz)
++  have hYD := hYO.trans hOD'
++  let φD : Test D := ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ.trans hOD'⟩
++  let χD (n : ℕ) : Test D := testIncl Y D (χ n)
++  have hχD (n : ℕ) : tsupport (χD n)⊆points O := by
++    change tsupport (testIncl Y D (χ n))⊆_
++    rw [coe_testIncl hYD]
++    exact (χ n).tsupport_subset.trans hYO
++  have hφD : ambientVector D φD=ambientVector D φ :=
++    ambientVector_congr_test φD φ rfl
++  have he (n : ℕ) : ambientVector D (χD n)=ambientVector D (testIncl Y ⊤ (χ n)) := by
++    apply ambientVector_congr_test
++    exact (coe_testIncl hYD _).trans (coe_testIncl le_top _).symm
++  have hfun : (fun n=>ambientVector D (χD n))=fun n=>ambientVector D (testIncl Y ⊤ (χ n)) :=
++    funext he
++  have h' : Tendsto (fun n=>ambientVector D (χD n)) atTop (𝓝 (ambientVector D φD-w)) := by
++    rw [hfun,hφD]
++    exact hχ
++  have hLim := harmonic_predictor_limit hD hDne hOD hm hBO φD hφ χD hχD hw h'
++  have hmean (n : ℕ) : against m (χD n)=against m (χ n) := by
++    unfold against
++    rw [show (χD n:ℂ→ℝ)=χ n from coe_testIncl hYD _]
++  exact hLim.congr hmean
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RestoreMeanPin.lean b/IGBlueprint/Lib/N22_1RestoreMeanPin.lean
+new file mode 100644
+index 0000000..30d5dfd
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RestoreMeanPin.lean
+@@ -0,0 +1,28 @@
++import IGBlueprint.Lib.N22_1PinnedPlaneSplit
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Restoring a common mass by the collar pin also restores the
++distributional mean prediction. This works for arbitrary ambient
++distributions, including trace contributions. -/
++theorem restore_mean_pin_limit (M : PlaneField) (α : PlaneTest) (hα : mass α=1)
++    (φ : PlaneTest) (χ : ℕ→PlaneTest) (hmass : ∀ n,mass (χ n)=mass φ)
++    (h : Tendsto (fun n=>M (pinZeroTest α hα (χ n)).1) atTop
++      (𝓝 (M (pinZeroTest α hα φ).1))) :
++    Tendsto (fun n=>M (χ n)) atTop (𝓝 (M φ)) := by
++  have he (ψ : PlaneTest) : M ψ=M (pinZeroTest α hα ψ).1+mass ψ*M α := by
++    change M ψ=M (ψ-mass ψ • α)+mass ψ*M α
++    rw [map_sub,map_smul]
++    change M ψ=M ψ-mass ψ*M α+mass ψ*M α
++    ring
++  have h' := h.add_const (mass φ*M α)
++  rw [←he φ] at h'
++  apply h'.congr
++  intro n
++  rw [←hmass n,←he (χ n)]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamPlateau.lean b/IGBlueprint/Lib/N22_1SeamPlateau.lean
+new file mode 100644
+index 0000000..71d84a0
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamPlateau.lean
+@@ -0,0 +1,29 @@
++import IGBlueprint.Lib.N22_1CollarWindows
++import IGBlueprint.Lib.N22_1GroundPlateau
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint LQGMetric
++
++/-- A single grounded cutoff equals one on the inner buffered region
++and zero outside the outer buffered region, for every trace lying
++inside the fixed compact exit window. -/
++theorem exists_seam_plateau {K L : Set ℂ} (hK : IsCompact K) (hLK : L⊆K)
++    {U : Window} {a b : ℝ} (ha : 0<a) (hab : a<b)
++    (hBU : thickening b K⊆points U) :
++    ∃ ψ : ℂ→ℝ,plateau L U ψ 1 ∧
++      EqOn ψ 1 (thickening a K) ∧ EqOn ψ 0 (cthickening b K)ᶜ := by
++  let W : Window := ⟨thickening b K,isOpen_thickening⟩
++  obtain ⟨χ,_,hone⟩ := InteractingSLE.Sobolev.exists_cutoff_testOn (D:=W)
++    (hK.cthickening (r:=a)) (cthickening_subset_thickening' (ha.trans hab) hab K)
++  refine ⟨χ,⟨χ.contDiff,χ.hasCompactSupport,χ.tsupport_subset.trans hBU,
++    thickening a K,isOpen_thickening,hLK.trans (self_subset_thickening ha K),?_⟩,?_,?_⟩
++  · exact fun x hx=>hone (thickening_subset_cthickening _ _ hx)
++  · exact fun x hx=>hone (thickening_subset_cthickening _ _ hx)
++  · intro x hx
++    exact image_eq_zero_of_notMem_tsupport (fun h=>hx (thickening_subset_cthickening _ _ (χ.tsupport_subset h)))
++
++end IGBlueprint.Lib.N22_1

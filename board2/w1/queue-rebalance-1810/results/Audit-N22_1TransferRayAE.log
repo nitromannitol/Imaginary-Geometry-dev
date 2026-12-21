@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N22_1.ae_transfer_ray_predicate' depends on axioms: [propext, Classical.choice, Quot.sound]

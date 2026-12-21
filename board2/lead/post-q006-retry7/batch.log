@@ -1,0 +1,3 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 87G, need 20G) 23:00Z
+lq: slot 2 23:02Z cap 16G threads 2: python3 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/run.py /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/olean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (python3 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/run.py /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/olean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-230042-3051691-lean.log

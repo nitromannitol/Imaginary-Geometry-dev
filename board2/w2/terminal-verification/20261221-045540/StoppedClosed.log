@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N62_4.stopped_closed_transition' depends on axioms: [propext, Classical.choice, Quot.sound]

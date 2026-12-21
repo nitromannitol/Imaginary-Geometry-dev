@@ -1,0 +1,364 @@
+commit a8a43dbd586a123347c9a877613f8ade5eb308f4
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 13:59:11 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 13:59:11 2026 -0500
+
+    Prove the buffered test transfer and actual live target stopping reductions.
+
+diff --git a/IGBlueprint/Lib/N15_4ActualLines.lean b/IGBlueprint/Lib/N15_4ActualLines.lean
+new file mode 100644
+index 0000000..43d9f36
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4ActualLines.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N5_2FullBoundary
++import IGBlueprint.Lib.N5_2PocketField
++import IGBlueprint.Lib.N5_2Ready
++import IGBlueprint.Lib.N7_1Flow
++import IGBlueprint.Lib.N7_1Norm
++
++set_option autoImplicit false
++set_option maxHeartbeats 900000
++noncomputable section
++open MeasureTheory ProbabilityTheory Filter Set Topology
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint IGBlueprint.Lib InteractingSLE N5_2
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- The ordinary word's normalized boundary datum preserves its cumulative
++weights and directed chord law, including passive and combined force sites. -/
++theorem wordSteps_normalized {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) :
++    ((wordSteps k w).word k 0 0).ordered ∧
++      (∀ s r, ((wordSteps k w).word k 0 0).cum s r = w.cum s r) ∧
++      chordal k ((wordSteps k w).word k 0 0) = chordal k w := by
++  have he : wordSteps k w = N7_1H.stepsOf k w := by
++    have hmarks : (wordSteps k w).changes = N7_1H.marksF w :=
++      Finset.coe_injective ((wordSteps_marks k w).trans (N7_1H.coe_marksF w).symm)
++    change Steps.mk (w.heights k) (wordSteps k w).changes = Steps.mk (w.heights k) (N7_1H.marksF w)
++    rw [hmarks]
++  rw [he]
++  exact N7_1N.norm_word hk hw
++
++/-- Completed curves of actual boundary lines are a.e. measurable even when
++remote force positions can kill the line after it leaves the test cap. -/
++theorem aemeasurable_boundary_completion {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {k x θ : ℝ} (hk : 0 < k) {D : Steps} {h : Ω → HField}
++    {η : Ω → ℝ≥0 → ℂ} {ζ : Ω → ℝ≥0∞}
++    (hF : IsFlowLine k D.value D.changes x θ P h η ζ) :
++    AEMeasurable (fun ω => completedTrace (η ω) (ζ ω)) P := by
++  let w := D.word k x θ
++  have hw := word_ordered D k x θ
++  have htr := ae_transient hk hw hF
++  have hco := ae_continuousOn hF
++  obtain ⟨h',F,W,VL,VR,B,hT,hC,hgen⟩ := hF
++  obtain ⟨-,hC',-⟩ := signed_flow hC hgen
++  obtain ⟨e,X,h₂,F₂,B₂,hP₂,hXm,hC₂,hr₂,hLaw⟩ := N2_3.isCoupledLaw_data (N4_1.coupled_spec hk hw)
++  letI := hP₂
++  have hdet : LP.HasFieldDeterminedHistories.{0} k w.xL w.xR w.ρL w.ρR :=
++    Exist.Param12.hasFieldDeterminedHistories N2_3.theorem12 N2_3.theorem13 hk hw
++  obtain ⟨Ψ,hΨ,g₁,g₂⟩ := Determination.exists_common_graph hdet hC' hC₂
++  let G : HField → Curve := fun f => (historyCurve ((Ψ f).1,(Ψ f).2.1)).map (translate x)
++  have hG : Measurable G := (N17_2Chart.continuous_mapCurve (continuous_translate _)).measurable.comp
++    (measurable_historyCurve.comp ((measurable_fst.comp hΨ).prodMk (measurable_fst.comp (measurable_snd.comp hΨ))))
++  refine (hG.comp hC'.2.1).aemeasurable.congr ?_
++  filter_upwards [hco,htr,g₁,hC.1.2.2.2.2,hgen] with ω hc ht hg hp hη
++  change (historyCurve ((Ψ (h' ω)).1,(Ψ (h' ω)).2.1)).map (translate x)=completedTrace (η ω) (ζ ω)
++  rw [hg.1]
++  change (historyCurve (ζ ω,(Ψ (h' ω)).2.1)).map (translate x) = completedTrace (η ω) (ζ ω)
++  rw [historyCurve_eq_completed hη hp.2.2.2.1 hp.1 (regular_sub_any ⟨hc,ht⟩ x) (fun t ht=>(hg.2 t ht).1)]
++  have he := map_translate_ct (regular_sub_any ⟨hc,ht⟩ x) (-x)
++  simp only [Complex.ofReal_neg,neg_neg] at he
++  rw [he]
++  congr 1
++  funext t
++  push_cast
++  ring
++
++/-- Realize two driven paths on the actual original field, with the correct
++boundary-line pairing at zero and at the test seed. -/
++theorem actual_lines {k x : ℝ} (hk : 0 < k) {w : Word} (hw : w.legal) :
++    ∃ A B : HField → Curve,
++      BoundaryLine k (wordSteps k w) 0 0 (w.field k) id A ∧
++      BoundaryLine k (wordSteps k w) x 0 (w.field k) id B ∧
++      (w.field k).map A = chordal k w := by
++  have hP : IsProbabilityMeasure (w.field k) := by
++    haveI : IsProbabilityMeasure (paired k w) := N4_1.isProbabilityMeasure_paired hk hw.1
++    rw [←N4_1.paired_snd' hk hw.1]
++    infer_instance
++  letI := hP
++  let D := wordSteps k w
++  have hD : D.valid := wordSteps_valid k w
++  have hh : IsGFFWithBoundaryData (w.field k) id D.value D.changes :=
++    gff_wordSteps hk hw.1 measurable_id Measure.map_id
++  obtain ⟨hord,hcum,hlaw⟩ := wordSteps_normalized hk hw.1
++  have hleg : (D.word k 0 0).legal := ⟨hord,fun s r hr=>by rw [hcum]; exact hw.2 s r hr⟩
++  obtain ⟨A,hA,hAm,hAlaw⟩ := N7_1L.boundaryLine_of hk hD hleg hh
++  obtain ⟨η,ζ,hF⟩ := N7_1L.exists_isFlowLine_pos hk hD (x := x) (θ := 0) hh
++  let B := fun H => completedTrace (η H) (ζ H)
++  refine ⟨A,B,hA,⟨aemeasurable_boundary_completion hk hF,η,ζ,hF,Eventually.of_forall fun _=>rfl⟩,?_⟩
++  exact hAlaw.trans hlaw
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4CapTransfer.lean b/IGBlueprint/Lib/N15_4CapTransfer.lean
+new file mode 100644
+index 0000000..0ca6dd3
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4CapTransfer.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N15_4HitEvent
++import IGBlueprint.Lib.N4_1SegmentMap
++import IGBlueprint.Lib.N4_1Loc
++import IGBlueprint.Lib.N4_5ZT
++import IGBlueprint.Lib.N4_6
++import IGBlueprint.Lib.StrongMarkovPrefix
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint
++
++/-- Confined hitting can equivalently be witnessed by a directed prefix. -/
++theorem hit_iff_prefix {c : Curve} {K T : Set Sph} :
++    (∃ t ∈ unitInterval, c.run t ∈ K ∧ c.run '' Icc 0 t ⊆ T) ↔
++    ∃ p : Curve, p.Prefix c ∧ p.finish ∈ K ∧ p.trace ⊆ T := by
++  constructor
++  · rintro ⟨t,ht,hK,hT⟩
++    exact ⟨c.part 0 t,⟨t,ht,rfl⟩,by rwa [N1_1J.part_finish],by rwa [N15_1.trace_part c le_rfl ht.1 ht.2]⟩
++  · rintro ⟨p,⟨t,ht,rfl⟩,hK,hT⟩
++    exact ⟨t,ht,by simpa only [N1_1J.part_finish] using hK,
++      by simpa only [N15_1.trace_part c le_rfl ht.1 ht.2] using hT⟩
++
++/-- Cutting on an edge disjoint from the closed tube preserves the entire
++confined hitting event, including its terminal point. -/
++theorem hit_through_iff {c : Curve} {K T G : Set Sph} (hG : IsClosed G) (hdis : Disjoint T G) :
++    (∃ t ∈ unitInterval, (c.through G).run t ∈ K ∧ (c.through G).run '' Icc 0 t ⊆ T) ↔
++    (∃ t ∈ unitInterval, c.run t ∈ K ∧ c.run '' Icc 0 t ⊆ T) := by
++  have hτ : c.firstTime G ∈ unitInterval := ⟨N6_1C.firstTime_nonneg c G,N6_1C.firstTime_le_one c G⟩
++  constructor
++  · intro h
++    obtain ⟨p,hp,hK,hT⟩ := hit_iff_prefix.mp h
++    exact hit_iff_prefix.mpr ⟨p,StrongMarkov.prefix_trans hp ⟨_,hτ,rfl⟩,hK,hT⟩
++  · rintro ⟨t,ht,hK,hT⟩
++    have hle : t ≤ c.firstTime G := by
++      by_contra! hlt
++      by_cases hn : ∃ u : unitInterval, c.rep u ∈ G
++      · obtain ⟨u,hu,huG⟩ := N6_1C.exists_first hG c hn
++        have huT : c.run u ∈ T := hT ⟨u,⟨u.property.1,hu.le.trans hlt.le⟩,rfl⟩
++        rw [N61_1.run_of_mem u.property] at huT
++        exact disjoint_left.1 hdis huT huG
++      · push_neg at hn
++        rw [N6_1C.firstTime_eq_one hn] at hlt
++        exact not_lt_of_ge ht.2 hlt
++    exact hit_iff_prefix.mpr ⟨c.part 0 t,StrongMarkov.prefix_part ht hτ hle,
++      by rwa [N1_1J.part_finish],by rwa [N15_1.trace_part c le_rfl ht.1 ht.2]⟩
++
++/-- At an identity launch the observed segment has the same directed prefix
++as the original curve cut on the inner edge. -/
++theorem id_segment {N : Nest} (hN : N.valid) {w : Word} (hw : w.ready) {c : Curve}
++    (h0 : c.start = pt 0) (hc : c.trace ⊆ closure half) :
++    (N4_6.idLaunch w).segment N c = c.through N.inner.edge.trace := by
++  have h := (N4_1.launch_segment_map_spec hN (N4_6.idLaunch_valid hN hw) h0 hc).2
++  change ((N4_6.idLaunch w).segment N c).map id = c.through (id '' N.inner.edge.trace) at h
++  simpa only [N1_1.map_id,image_id] using h
++
++/-- The actual launch experiment transports the Borel confined-hit event
++between each full chord and its common directed segment. -/
++theorem experiment_hit_measure {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid)
++    {w : Word} (hw : w.ready) {K T : Set Sph} (hK : IsClosed K) (hT : IsClosed T)
++    (hd : Disjoint T N.inner.edge.trace) :
++    let S : Set Curve := {c | ∃ t ∈ unitInterval, c.run t ∈ K ∧ c.run '' Icc 0 t ⊆ T}
++    (N4_6.idLaunch w).experiment N k (Prod.fst ⁻¹' S) = chordal k w S := by
++  intro S
++  have hS : MeasurableSet S := measurable_hit_prefix hK hT
++  have hA := N4_6.idLaunch_valid hN hw
++  rw [Launch.experiment,Measure.map_apply_of_aemeasurable (N4_1.experiment_aemeasurable hN hA hk)
++    (measurable_fst hS),←N4_5ZT.paired_fst hk hw.1,Measure.map_apply measurable_fst hS]
++  apply measure_congr
++  filter_upwards [N4_1.ae_paired_geom hk hw.1] with p hp
++  change ((N4_6.idLaunch w).segment N p.1 ∈ S) = (p.1 ∈ S)
++  rw [id_segment hN hw hp.1 hp.2]
++  exact propext (hit_through_iff (N4_1.isCompact_trace _).isClosed hd)
++
++/-- A strictly buffered compact-target test passes between two identity
++launches whenever their actual launch experiments are equivalent. -/
++theorem local_hit_transfer {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid)
++    {w v : Word} (hw : w.ready) (hv : v.ready)
++    (hE : Equivalent ((N4_6.idLaunch w).experiment N k) ((N4_6.idLaunch v).experiment N k))
++    {K T : Set Sph} (hK : IsClosed K) (hT : IsClosed T) (hd : Disjoint T N.inner.edge.trace) :
++    let S : Set Curve := {c | ∃ t ∈ unitInterval, c.run t ∈ K ∧ c.run '' Icc 0 t ⊆ T}
++    0 < chordal k v S → 0 < chordal k w S := by
++  intro S hp
++  rw [← experiment_hit_measure hk hN hv hK hT hd] at hp
++  rw [← experiment_hit_measure hk hN hw hK hT hd]
++  by_contra! hn
++  have hz : (N4_6.idLaunch w).experiment N k (Prod.fst ⁻¹' S) = 0 := nonpos_iff_eq_zero.mp hn
++  exact hp.ne' (hE.2 hz)
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4FlatBuffer.lean b/IGBlueprint/Lib/N15_4FlatBuffer.lean
+new file mode 100644
+index 0000000..5ab522d
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4FlatBuffer.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N5_2PocketField
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint
++
++/-- Since both ends of the original closed base are free of marks,
++its constant height persists on a strictly larger open base. -/
++theorem larger_flat {D : Steps} (hD : D.valid) {x r c H₀ : ℝ} (hr : 0 < r) (hH : r < H₀)
++    (hd : Disjoint (Icc (x-r) (x+r)) (D.changes : Set ℝ))
++    (hh : ∀ y ∈ Icc (x-r) (x+r), D.value y = c) :
++    ∃ R, r < R ∧ R < H₀ ∧ ∀ y ∈ Ioo (x-R) (x+R), D.value y = c := by
++  have hl : x-r ∈ Icc (x-r) (x+r) := ⟨le_rfl,by linarith⟩
++  have hu : x+r ∈ Icc (x-r) (x+r) := ⟨by linarith,le_rfl⟩
++  have hnl := hD (x-r) (fun h=>disjoint_left.1 hd hl h)
++  have hnu := hD (x+r) (fun h=>disjoint_left.1 hd hu h)
++  obtain ⟨δl,hδl,hleft⟩ := Metric.eventually_nhds_iff.1 hnl
++  obtain ⟨δu,hδu,hright⟩ := Metric.eventually_nhds_iff.1 hnu
++  let ε := min (H₀-r) (min δl δu) / 2
++  have hε : 0 < ε := half_pos (lt_min (sub_pos.2 hH) (lt_min hδl hδu))
++  have hεH : ε < H₀-r := by dsimp [ε]; linarith [min_le_left (H₀-r) (min δl δu)]
++  have hεl : ε < δl := by dsimp [ε]; linarith [(min_le_right (H₀-r) (min δl δu)).trans (min_le_left δl δu)]
++  have hεu : ε < δu := by dsimp [ε]; linarith [(min_le_right (H₀-r) (min δl δu)).trans (min_le_right δl δu)]
++  refine ⟨r+ε,by linarith,by linarith,?_⟩
++  intro y hy
++  by_cases hyl : y < x-r
++  · rw [hleft (show dist y (x-r) < δl by rw [Real.dist_eq,abs_of_neg (sub_neg.2 hyl)]; linarith [hy.1]),hh _ hl]
++  by_cases hyu : x+r < y
++  · rw [hright (show dist y (x+r) < δu by rw [Real.dist_eq,abs_of_pos (sub_pos.2 hyu)]; linarith [hy.2]),hh _ hu]
++  exact hh y ⟨le_of_not_gt hyl,le_of_not_gt hyu⟩
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4MapEvent.lean b/IGBlueprint/Lib/N15_4MapEvent.lean
+new file mode 100644
+index 0000000..52c348e
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4MapEvent.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N15_4HitEvent
++import IGBlueprint.Lib.N5_4MappedPrefix
++import IGBlueprint.Lib.N5_2L
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint
++
++/-- The confined-hit predicate is invariant under an injective continuous
++coordinate change, with the target and tube read in that coordinate. -/
++theorem hit_map_iff {c : Curve} {F : SphereMap} (hF : Continuous F) (hi : Function.Injective F)
++    (hne : ¬ c.trace.Subsingleton) {K T : Set Sph} :
++    (∃ t ∈ unitInterval, (c.map F).run t ∈ K ∧ (c.map F).run '' Icc 0 t ⊆ T) ↔
++    (∃ t ∈ unitInterval, c.run t ∈ F ⁻¹' K ∧ c.run '' Icc 0 t ⊆ F ⁻¹' T) := by
++  obtain ⟨hm,hc,hs,h0,h1,hr,hp⟩ := N5_4.mapped_prefix_clock
++    (show IsCompact (univ : Set Sph) from isCompact_univ) (subset_univ c.trace) hF.continuousOn hi.injOn hne
++  let p := N17_2Chart.comp F c.rep hF.continuousOn (fun _ => mem_univ _)
++  let φ := N4_3Rep.Phi p
++  change StrictMono φ at hm
++  change Function.Surjective φ at hs
++  change φ 0=0 at h0
++  change ∀ u : unitInterval, (c.map F).run (φ u) = F (c.run u) at hr
++  have hprefix (u : unitInterval) :
++      (c.map F).run '' Icc 0 (φ u : ℝ) = F '' (c.run '' Icc 0 (u : ℝ)) := by
++    ext z
++    constructor
++    · rintro ⟨t,ht,rfl⟩
++      have htI : t ∈ unitInterval := ⟨ht.1,ht.2.trans (φ u).property.2⟩
++      obtain ⟨v,hv⟩ := hs ⟨t,htI⟩
++      have hvu : v ≤ u := hm.le_iff_le.mp (by change (φ v : ℝ) ≤ φ u; rw [hv]; exact ht.2)
++      refine ⟨c.run v,⟨v,⟨v.property.1,hvu⟩,rfl⟩,?_⟩
++      rw [←hr v,hv]
++    · rintro ⟨_,⟨t,ht,rfl⟩,rfl⟩
++      have htI : t ∈ unitInterval := ⟨ht.1,ht.2.trans u.property.2⟩
++      let v : unitInterval := ⟨t,htI⟩
++      exact ⟨φ v,⟨(φ v).property.1,hm.monotone ht.2⟩,hr v⟩
++  constructor
++  · rintro ⟨t,ht,hK,hT⟩
++    obtain ⟨u,hu⟩ := hs ⟨t,ht⟩
++    refine ⟨u,u.property,?_,?_⟩
++    · change F (c.run u) ∈ K
++      rwa [←hr u,hu]
++    · rw [←image_subset_iff,←hprefix u,hu]
++      exact hT
++  · rintro ⟨t,ht,hK,hT⟩
++    let u : unitInterval := ⟨t,ht⟩
++    refine ⟨φ u,(φ u).property,?_,?_⟩
++    · rw [hr u]
++      exact hK
++    · rw [hprefix u,image_subset_iff]
++      exact hT
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4TargetStop.lean b/IGBlueprint/Lib/N15_4TargetStop.lean
+new file mode 100644
+index 0000000..3c760de
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4TargetStop.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N4_6ClockAlive
++import IGBlueprint.Lib.N4_6ClosedHit
++import IGBlueprint.Lib.N4_6PrefixStop
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint N4_6PrefixGeom N4_6ClockAlive N4_6LandingDensity
++open StrongMarkov N4_6ClosedHit N4_6PrefixStop
++
++/-- Once a closed target has been reached within an alive capacity prefix,
++the first-target stopping time is attained at or before that capacity.
++It reads exactly the directed first-target cut in the canonical stage. -/
++theorem target_stop_of_live_hit {a : Stage} (hg : a.generated) (hW : Continuous a.W)
++    (h0 : a.W 0=0) (hs : N2_8.SimpleStage a) {K : Set Sph} (hK : IsClosed K)
++    {t N : ℝ≥0} (ht : (t:ℝ≥0∞)<a.life) (htN : t≤N) (hmem : pt (a.η t)∈K) :
++    let T := aliveHitN (closedHit K) N a
++    T≤t ∧ (T:ℝ≥0∞)<a.life ∧ pt (a.η T)∈K ∧
++      a.segment T = a.path.through K := by
++  have hl : 0<a.life := lt_of_le_of_lt bot_le ht
++  have hL := clock_raw_pos_alive hg hW h0 hl
++  have htcl := cl_lt_one hg hs hL ht
++  have hhit : a.path.run (cl a t)∈K := by rw [run_cl_eq hg hL]; exact hmem
++  have hfirst : a.path.firstTime K ≤ cl a t :=
++    csInf_le (N6_1C.bdd_first a.path K) (mem_insert_of_mem _ ⟨cl_mem a t,hhit⟩)
++  have hp : ¬ Disjoint a.path.trace K := not_disjoint_iff.2 ⟨_,N9_8.run_mem_trace a.path _,hhit⟩
++  have hf := first_hits hK hp
++  have hfI : a.path.firstTime K∈Ico 0 1 := ⟨N6_1C.firstTime_nonneg a.path K,hfirst.trans_lt htcl⟩
++  obtain ⟨u,hu,hcu,hηu⟩ := exists_alive_time_of_run hg hW h0 hl hfI
++  have hut : u≤t := by
++    by_contra! hn
++    have h := cl_strict hg hs hL ht hu hn
++    rw [hcu] at h
++    exact h.not_ge hfirst
++  have hcut : a.segment u = a.path.through K := by
++    rw [segment_eq_part_alive hg hL,hcu]
++    rfl
++  have he := aliveHitN_eq_of_cut (closedHit_valid hK) hg hW h0 hu hp hcut (hut.trans htN)
++  intro T
++  change T=u at he
++  rw [he]
++  exact ⟨hut,hu,by rw [←hηu]; exact hf,hcut⟩
++
++end IGBlueprint.Lib.N15_4

@@ -1,0 +1,6 @@
+'IGBlueprint.n76_1' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.n76_2' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.n76_3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.n76_4' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.n76_5' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.n76_11' depends on axioms: [propext, Classical.choice, Quot.sound]

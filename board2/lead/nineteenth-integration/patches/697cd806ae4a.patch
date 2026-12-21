@@ -1,0 +1,365 @@
+diff --git a/IGBlueprint/Lib/N29_4UniformArg.lean b/IGBlueprint/Lib/N29_4UniformArg.lean
+new file mode 100644
+index 00000000..a5e98518
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4UniformArg.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N29_4UniformMarks
++import IGBlueprint.Lib.N29_4MeanRead
++import IGBlueprint.Lib.N29_4ShiftRead
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- Uniform estimate of the calibrated derivative argument on the high ray. -/
++theorem uniform_high_arg_decay {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R) (hr : 8*R < r) :
++    |a.argDeriv t (r*I)| ≤ 32*R^2/r^2 := by
++  have hr0 : 0 < r := by linarith
++  have hD := uniform_high_deriv_decay ha t hR hK hr
++  have hsmall : ‖deriv (a.g t) (r*I)-1‖ ≤ 1/2 := hD.trans (by
++    apply (div_le_iff₀ (sq_pos_of_pos hr0)).2
++    nlinarith)
++  rw [high_arg_eq ha t hR hK hr]
++  have h := abs_arg_one_add hsmall
++  rw [show 1+(deriv (a.g t) (r*I)-1) = deriv (a.g t) (r*I) by ring] at h
++  exact h.trans ((mul_le_mul_of_nonneg_left hD (by norm_num : 0 ≤ (2 : ℝ))).trans_eq (by ring))
++
++/-- Uniform inverse-height estimate for the argument relative to a bounded
++real force mark, after subtraction of its limiting angle. -/
++theorem uniform_high_mark_arg {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R B r u : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    (hB : |u| ≤ B) (hr : 8*R+4*B+2 < r) :
++    |r*((a.g t (r*I)-u).arg-π/2)| ≤ 8*R^2+2*B := by
++  have hB0 : 0 ≤ B := (abs_nonneg _).trans hB
++  have hr0 : 0 < r := by linarith
++  let z := (r : ℂ)*I
++  have hzN : ‖z‖ = r := by simp [z,abs_of_pos hr0]
++  have hzH : 0 < z.im := by simpa [z,mul_im] using hr0
++  have hz0 : z ≠ 0 := norm_pos_iff.1 (by rw [hzN]; exact hr0)
++  have hg := uniform_map_decay ha t hR hK (show z ∈ H from hzH) (by rw [hzN]; linarith)
++  rw [hzN] at hg
++  have hzE := highBump_survives ha hR hK (show 8*R+2 < r by linarith) le_rfl (mem_closedBall_self zero_le_one)
++  have hy : 0 < (a.g t z-(u : ℂ)).im := by
++    simp only [sub_im,ofReal_im,sub_zero]
++    exact (actual_mapOut ha t).1.2.mapsTo (by
++      change z ∈ H \ fillH (a.track t)
++      rw [←exterior_eq_fill ha]
++      exact hzE)
++  let δ := (a.g t z-(u : ℂ)-z)/z
++  have hδ : ‖δ‖ ≤ (4*R^2/r+B)/r := by
++    rw [show δ = ((a.g t z-z)-(u : ℂ))/z by congr 1; ring,
++      norm_div,hzN]
++    apply div_le_div_of_nonneg_right _ hr0.le
++    exact (norm_sub_le _ _).trans (by simpa using add_le_add hg hB)
++  have hsmall : ‖δ‖ ≤ 1/2 := hδ.trans (by
++    rw [div_le_iff₀ hr0]
++    have h1 : 4*R^2/r ≤ r/4 := by
++      rw [div_le_iff₀ hr0]; nlinarith
++    linarith)
++  have hq : (a.g t z-(u : ℂ))/z = 1+δ := by
++    dsimp [δ]
++    field_simp
++    ring
++  have harg := abs_arg_one_add hsmall
++  rw [←hq,←arg_sub_arg hy hzH,show z.arg = π/2 by rw [show z = I*(r : ℂ) by simp [z,mul_comm],arg_mul_real hr0,arg_I]] at harg
++  change |r*((a.g t z-(u : ℂ)).arg-π/2)| ≤ _
++  rw [abs_mul,abs_of_pos hr0]
++  calc
++    r*|(a.g t z-(u : ℂ)).arg-π/2| ≤ r*(2*((4*R^2/r+B)/r)) :=
++      mul_le_mul_of_nonneg_left (harg.trans (mul_le_mul_of_nonneg_left hδ (by norm_num))) hr0.le
++    _ = 2*(4*R^2/r+B) := by field_simp
++    _ ≤ 8*R^2+2*B := by
++      have h := div_le_self (show 0 ≤ 4*R^2 by positivity) (show 1 ≤ r by linarith)
++      linarith
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4UniformMarks.lean b/IGBlueprint/Lib/N29_4UniformMarks.lean
+new file mode 100644
+index 00000000..826d0e88
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4UniformMarks.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N29_4UniformHydro
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The boundary limit at a surviving real mark is bounded uniformly by
++the original mark and the physical hull radius. -/
++theorem survivingImage_bound {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    {s : Side} {x : ℝ} (hx : a.extent s t < s.sign*x) :
++    |a.survivingImage t x| ≤ |x|+5*R := by
++  have hσ : s.sign = 1 ∨ s.sign = -1 := by cases s <;> simp [Side.sign]
++  obtain ⟨ρ,hρ,hdis⟩ := N29_3M.free_of_extent ha.1 ha.2.1 hσ t x hx
++  have hlim := N29_3R.tendsto_bv (prefix_hull ha t) (actual_mapOut ha t) hρ hdis
++  have hlim' : Tendsto (fun z => ‖a.g t z‖) (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 ‖N29_3R.bv (a.g t) x‖) := hlim.norm
++  have hp : NeBot (𝓝[QuantumZipper.H] (x : ℂ)) := N29_3R.neBot x
++  have hm : ‖N29_3R.bv (a.g t) x‖ ≤ ‖(x : ℂ)‖+5*R := by
++    apply le_of_tendsto_of_tendsto hlim' ((continuous_norm.tendsto _).mono_left nhdsWithin_le_nhds |>.add_const (5*R))
++    filter_upwards [mem_nhdsWithin_of_mem_nhds (ball_mem_nhds (x : ℂ) hρ),self_mem_nhdsWithin] with z hz hH
++    have hz' : z ∈ QuantumZipper.H \ fillH (a.track t) := ⟨hH,fun hzK => Set.disjoint_left.1 hdis hz hzK⟩
++    simpa using (actual_mapOut ha t).norm_sub_center_le (prefix_hull ha t) (x := 0) hR (by simpa using hK) hz'
++  have he : a.survivingImage t x = (N29_3R.bv (a.g t) x).re := by
++    unfold HalfPath.survivingImage
++    rw [exterior_eq_fill ha]
++    exact congrArg Complex.re (N29_3M.limUnder_exterior_eq (prefix_hull ha t) (actual_mapOut ha t) (fun _ _ => rfl) hρ hdis)
++  rw [he]
++  exact (abs_re_le_norm _).trans (by simpa using hm)
++
++/-- The physical extent stays within the containing radius of the trace. -/
++theorem extent_bound {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R : ℝ}
++    (hK : a.track t ⊆ closedBall (0 : ℂ) R) (s : Side) :
++    a.extent s t ≤ R := by
++  unfold HalfPath.extent
++  apply csSup_le
++  · exact ⟨0,N29_3M.zero_mem_S ha.2.1 t⟩
++  · intro r hr
++    have h := hK hr.2
++    rw [mem_closedBall,dist_zero_right,norm_real,Real.norm_eq_abs,abs_mul] at h
++    have hσ : |s.sign| = 1 := by cases s <;> norm_num [Side.sign]
++    rw [hσ,one_mul,abs_of_nonneg hr.1] at h
++    exact h
++
++/-- The two outermost current force marks have a common bounded image. -/
++theorem edge_bound {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    (htrack : a.track t ⊆ closedBall (0 : ℂ) R) (s : Side) :
++    |a.edge s t| ≤ 6*R := by
++  have hσ : s.sign = 1 ∨ s.sign = -1 := by cases s <;> simp [Side.sign]
++  have hsa : |s.sign| = 1 := by rcases hσ with h|h <;> rw [h] <;> norm_num
++  have hfree := N29_3M.free_of_extent ha.1 ha.2.1 hσ t
++  have hlim := (N29_3M.tendsto_edge (prefix_hull ha t) (actual_mapOut ha t) hσ hfree).2.2
++  have he : (fun r => a.survivingImage t (s.sign*r)) =ᶠ[𝓝[>] (a.extent s t)]
++      (fun r => (N29_3R.bv (a.g t) (s.sign*r)).re) := by
++    filter_upwards [self_mem_nhdsWithin] with r hr
++    obtain ⟨ρ,hρ,hdis⟩ := hfree _ (by rw [N29_3M.sign_mul_sign_mul hσ]; exact hr)
++    unfold HalfPath.survivingImage
++    rw [exterior_eq_fill ha]
++    exact congrArg Complex.re (N29_3M.limUnder_exterior_eq (prefix_hull ha t) (actual_mapOut ha t) (fun _ _ => rfl) hρ hdis)
++  have hlim' := hlim.congr' he.symm
++  have hEq : a.edge s t = _ := hlim'.limUnder_eq
++  rw [hEq]
++  have hE : 0 ≤ a.extent s t := N29_3M.extent_nonneg ha.1 ha.2.1 hσ t
++  have hbound : |s.sign * sInf (N29_3M.F (a.g t) s.sign '' Ioi (a.extent s t))| ≤ |a.extent s t|+5*R := by
++    apply le_of_tendsto_of_tendsto hlim'.abs ((continuous_abs.tendsto _).mono_left nhdsWithin_le_nhds |>.add_const (5*R))
++    filter_upwards [self_mem_nhdsWithin] with r hr
++    have h := survivingImage_bound ha t hR hK (s := s) (x := s.sign*r)
++      (by rw [N29_3M.sign_mul_sign_mul hσ]; exact hr)
++    simpa [abs_mul,hsa] using h
++  rw [abs_of_nonneg hE] at hbound
++  change |s.sign * sInf (N29_3M.F (a.g t) s.sign '' Ioi (a.extent s t))| ≤ 6*R
++  linarith [extent_bound ha t htrack s]
++
++/-- A force mark is either swallowed at an edge or a surviving boundary read. -/
++theorem mark_bound {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    (htrack : a.track t ⊆ closedBall (0 : ℂ) R) {s : Side} {x : ℝ} (hx : 0 ≤ s.sign*x) :
++    |a.mark s x t| ≤ |x|+6*R := by
++  unfold HalfPath.mark
++  split_ifs with h
++  · linarith [edge_bound ha t hR hK htrack s,abs_nonneg x]
++  · have he : |x| = s.sign*x := by
++      cases s <;> simp [Side.sign] at hx ⊢
++      · exact hx
++      · exact hx
++    have := survivingImage_bound ha t hR hK (s := s) (x := x) (by rw [←he]; exact lt_of_not_ge h)
++    linarith
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4UniformMean.lean b/IGBlueprint/Lib/N29_4UniformMean.lean
+new file mode 100644
+index 00000000..164c0dea
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4UniformMean.lean
+@@ -0,0 +1,114 @@
++import IGBlueprint.Lib.N29_4UniformArg
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- Sum of absolute force weights, counted with multiplicity. -/
++def absTotal (w : Word) (s : Side) : ℝ :=
++  ∑ i : Fin (w.atSide s).length, |((w.atSide s).get i).2|
++
++theorem absTotal_nonneg (w : Word) (s : Side) : 0 ≤ absTotal w s :=
++  Finset.sum_nonneg fun _ _ => abs_nonneg _
++
++/-- The rescaled contribution of the marks on one side is uniformly bounded. -/
++theorem uniform_weightedArgs {a : HalfPath} (ha : a.valid) (t : ℝ≥0) (w : Word) (s : Side)
++    {R B r : ℝ} (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    (hB : ∀ i : Fin (w.atSide s).length, |a.mark s ((w.atSide s).get i).1 t| ≤ B)
++    (hr : 8*R+4*B+2 < r) :
++    |r*(a.weightedArgs w s t (a.g t (r*I))-tot w s*(π/2))| ≤
++      absTotal w s*(8*R^2+2*B) := by
++  classical
++  let l := w.atSide s
++  have he : r*(a.weightedArgs w s t (a.g t (r*I))-tot w s*(π/2)) =
++      ∑ i : Fin l.length, (l.get i).2*(r*((a.g t (r*I)-a.mark s (l.get i).1 t).arg-π/2)) := by
++    unfold HalfPath.weightedArgs tot
++    dsimp [l]
++    simp only [Finset.sum_mul,←Finset.sum_sub_distrib,Finset.mul_sum]
++    apply Finset.sum_congr rfl
++    intro i _
++    ring
++  rw [he]
++  calc
++    |∑ i : Fin l.length, (l.get i).2*(r*((a.g t (r*I)-a.mark s (l.get i).1 t).arg-π/2))| ≤
++      ∑ i : Fin l.length, |(l.get i).2*(r*((a.g t (r*I)-a.mark s (l.get i).1 t).arg-π/2))| :=
++        Finset.abs_sum_le_sum_abs _ _
++    _ ≤ ∑ i : Fin l.length, |(l.get i).2| *(8*R^2+2*B) := by
++      apply Finset.sum_le_sum
++      intro i _
++      rw [abs_mul]
++      exact mul_le_mul_of_nonneg_left (uniform_high_mark_arg ha t hR hK (hB i) hr) (abs_nonneg _)
++    _ = absTotal w s*(8*R^2+2*B) := by rw [absTotal,Finset.sum_mul]
++
++/-- The rescaled high force mean, centered by its limiting height, has a
++uniform bound when the physical hull, current marks and height shift are bounded. -/
++theorem uniform_force_mean {a : HalfPath} (ha : a.valid) (t : ℝ≥0) (q : ℝ) (w : Word)
++    (b W e : ℝ) {R B r E : ℝ} (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    (hW : |W| ≤ B) (hL : |a.edge .left t| ≤ B) (hRt : |a.edge .right t| ≤ B)
++    (hB : ∀ s (i : Fin (w.atSide s).length), |a.mark s ((w.atSide s).get i).1 t| ≤ B)
++    (he : |e| ≤ E) (hr : 8*R+4*B+2 < r) :
++    |r*(a.forceMean q w b t W e (r*I)-
++      (b-(Real.sqrt q)⁻¹*(2+tot w .left+tot w .right)*(π/2)))| ≤
++      |(Real.sqrt q)⁻¹| *(2+absTotal w .left+absTotal w .right+2*E)*(8*R^2+2*B)+
++        |chi q| *(32*R^2) := by
++  have hB0 := (abs_nonneg _).trans hW
++  have hr0 : 0 < r := by linarith
++  let y := a.g t (r*I)
++  let C := 8*R^2+2*B
++  have hC : 0 ≤ C := by dsimp [C]; positivity
++  have hw := uniform_high_mark_arg ha t hR hK hW hr
++  have hl := uniform_weightedArgs ha t w .left hR hK (hB .left) hr
++  have hh := uniform_weightedArgs ha t w .right hR hK (hB .right) hr
++  have hL' := uniform_high_mark_arg ha t hR hK hL hr
++  have hR' := uniform_high_mark_arg ha t hR hK hRt hr
++  have hd := uniform_high_arg_decay ha t hR hK (show 8*R < r by linarith)
++  have hd' : |r*a.argDeriv t (r*I)| ≤ 32*R^2 := by
++    rw [abs_mul,abs_of_pos hr0]
++    calc
++      r*|a.argDeriv t (r*I)| ≤ r*(32*R^2/r^2) := mul_le_mul_of_nonneg_left hd hr0.le
++      _ = 32*R^2/r := by field_simp
++      _ ≤ 32*R^2 := div_le_self (by positivity) (by linarith)
++  let A := 2*(r*((y-W).arg-π/2))
++  let L := r*(a.weightedArgs w .left t y-tot w .left*(π/2))
++  let U := r*(a.weightedArgs w .right t y-tot w .right*(π/2))
++  let D := r*((y-a.edge .right t).arg-π/2)-r*((y-a.edge .left t).arg-π/2)
++  have hA : |A| ≤ 2*C := by
++    dsimp [A,C,y]
++    rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
++    exact mul_le_mul_of_nonneg_left hw (by norm_num)
++  have hD : |D| ≤ 2*C := by
++    dsimp [D]
++    rw [sub_eq_add_neg]
++    refine (abs_add_le _ _).trans ?_
++    rw [abs_neg]
++    exact (add_le_add hR' hL').trans_eq (by dsimp [C]; ring)
++  have hsum : |A+L+U+e*D| ≤ (2+absTotal w .left+absTotal w .right+2*E)*C := by
++    calc
++      |A+L+U+e*D| ≤ |A| +|L| +|U| +|e*D| :=
++        calc
++          |A+L+U+e*D| ≤ |A+L+U|+|e*D| := abs_add_le _ _
++          _ ≤ |A+L|+|U|+|e*D| := add_le_add (abs_add_le _ _) le_rfl
++          _ ≤ _ := add_le_add (add_le_add (abs_add_le _ _) le_rfl) le_rfl
++      _ ≤ 2*C+absTotal w .left*C+absTotal w .right*C+E*(2*C) := by
++        have hED : |e*D| ≤ E*(2*C) := by
++          rw [abs_mul]
++          exact mul_le_mul he hD (abs_nonneg _) ((abs_nonneg _).trans he)
++        exact add_le_add (add_le_add (add_le_add hA hl) hh) hED
++      _ = _ := by ring
++  have hEq : r*(a.forceMean q w b t W e (r*I)-
++      (b-(Real.sqrt q)⁻¹*(2+tot w .left+tot w .right)*(π/2))) =
++      -(Real.sqrt q)⁻¹*(A+L+U+e*D)-chi q*(r*a.argDeriv t (r*I)) := by
++    dsimp [HalfPath.forceMean,A,L,U,D,y]
++    ring
++  rw [hEq]
++  rw [sub_eq_add_neg]
++  refine (abs_add_le _ _).trans ?_
++  rw [abs_neg,abs_mul,abs_mul,abs_neg]
++  exact (add_le_add (mul_le_mul_of_nonneg_left hsum (abs_nonneg _)) (mul_le_mul_of_nonneg_left hd' (abs_nonneg _))).trans_eq (by dsimp [C]; ring)
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4WordBound.lean b/IGBlueprint/Lib/N29_4WordBound.lean
+new file mode 100644
+index 00000000..6666d4aa
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4WordBound.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N29_4UniformMean
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- A deterministic containing radius for all the current marks of a fixed
++word, given a containing radius for the physical hull. -/
++def wordRadius (w : Word) (R : ℝ) : ℝ :=
++  6*R+(∑ i : Fin (w.atSide .left).length, |((w.atSide .left).get i).1|)+
++    (∑ i : Fin (w.atSide .right).length, |((w.atSide .right).get i).1|)
++
++theorem wordRadius_ge (w : Word) (R : ℝ) : 6*R ≤ wordRadius w R := by
++  unfold wordRadius
++  have h1 : 0 ≤ ∑ i : Fin (w.atSide .left).length, |((w.atSide .left).get i).1| :=
++    Finset.sum_nonneg fun _ _ => abs_nonneg _
++  have h2 : 0 ≤ ∑ i : Fin (w.atSide .right).length, |((w.atSide .right).get i).1| :=
++    Finset.sum_nonneg fun _ _ => abs_nonneg _
++  linarith
++
++theorem wordRadius_mark {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {w : Word} (hw : w.legal)
++    {R : ℝ} (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    (htrack : a.track t ⊆ closedBall (0 : ℂ) R) (s : Side) (i : Fin (w.atSide s).length) :
++    |a.mark s ((w.atSide s).get i).1 t| ≤ wordRadius w R := by
++  have hx : 0 ≤ s.sign*((w.atSide s).get i).1 := by
++    cases s
++    · simpa [Word.atSide,Side.select,Side.sign,Word.xL] using hw.1.2.1 i
++    · simpa [Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.2 i
++  have h := mark_bound ha t hR hK htrack hx
++  apply h.trans
++  unfold wordRadius
++  have hi : |((w.atSide s).get i).1| ≤ ∑ j : Fin (w.atSide s).length, |((w.atSide s).get j).1| :=
++    Finset.single_le_sum (f := fun j : Fin (w.atSide s).length => |((w.atSide s).get j).1|)
++      (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
++  cases s
++  · have h2 : 0 ≤ ∑ j : Fin (w.atSide .right).length, |((w.atSide .right).get j).1| :=
++      Finset.sum_nonneg fun _ _ => abs_nonneg _
++    linarith
++  · have h2 : 0 ≤ ∑ j : Fin (w.atSide .left).length, |((w.atSide .left).get j).1| :=
++      Finset.sum_nonneg fun _ _ => abs_nonneg _
++    linarith
++
++theorem wordRadius_driver {a : HalfPath} (ha : a.valid) (t : ℝ≥0) (w : Word)
++    {R : ℝ} (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R)
++    (htrack : a.track t ⊆ closedBall (0 : ℂ) R) {W : ℝ}
++    (hW : W ∈ Icc (a.edge .left t) (a.edge .right t)) :
++    |W| ≤ wordRadius w R := by
++  have h1 := abs_le.1 (edge_bound ha t hR hK htrack .left)
++  have h2 := abs_le.1 (edge_bound ha t hR hK htrack .right)
++  exact (abs_le.2 ⟨h1.1.trans hW.1,hW.2.trans h2.2⟩).trans (wordRadius_ge w R)
++
++end IGBlueprint.Lib.N29_4

@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1ClosedAccess.lean:72:90: error: Type mismatch
+  le_rfl
+has type
+  ?m.233 ≤ ?m.233
+but is expected to have type
+  s ∈ Iic s
+'IGBlueprint.Lib.N28_1ClosedAccess.closing_access_subsingleton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1ClosedAccess.no_physical_return' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

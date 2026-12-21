@@ -1,0 +1,140 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Allowed.lean:56:24: error: unsolved goals
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+hperm : b.permits k u
+c : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hgeometry : N42_1RayProfile.Profile c.state.toCursor
+hheight : c.heights k b u
+hw : c.state.w.ordered
+s : Side
+r : ℝ
+hr : 0 ≤ r
+w : Word := c.state.turn k i.θ
+hord : w.ordered
+hbad : (c.state.turn k i.θ).cum s r ≤ crit k
+E : Set ℝ := {d | 0 < d ∧ w.cum s d = w.cum s r ∧ s.sign * d ∉ w.marks}
+habs : ∀ {d : ℝ}, 0 < d → |s.sign * d| = d
+hray : ∀ {d : ℝ}, 0 < d → s.sign * d ∈ s.ray
+hE : ∀ᶠ (d : ℝ) in 𝓝[>] r, d ∈ E
+hfree : ∀ d ∈ E, c.state.chart (realPt (s.sign * d)) ∉ c.state.past.trace
+R : ℝ → ℝ := fun d => (value (c.state.chart (realPt (s.sign * d)))).re
+d : ℝ
+hd : d ∈ E
+y : ℝ
+hy : y ∈ s.ray
+he : c.state.chart (realPt (s.sign * d)) = realPt y
+right✝ : ∀ z ∈ s.ray, realPt z ∈ c.state.past.trace → |z| < |y|
+⊢ (OnePoint.elim (c.state.chart ↑(↑s.sign * ↑d)) 0 id).re = y
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Allowed.lean:81:13: error: Function expected at
+  |R a|
+but this term has type
+  ℝ
+
+Note: Expected a function because this term is being applied to the argument
+  R d
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Allowed.lean:76:25: error: unsolved goals
+case inr.inl
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+hperm : b.permits k u
+c : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hgeometry : N42_1RayProfile.Profile c.state.toCursor
+hheight : c.heights k b u
+hw : c.state.w.ordered
+s : Side
+r : ℝ
+hr : 0 ≤ r
+w : Word := c.state.turn k i.θ
+hord : w.ordered
+hbad : (c.state.turn k i.θ).cum s r ≤ crit k
+E : Set ℝ := {d | 0 < d ∧ w.cum s d = w.cum s r ∧ s.sign * d ∉ w.marks}
+habs : ∀ {d : ℝ}, 0 < d → |s.sign * d| = d
+hray : ∀ {d : ℝ}, 0 < d → s.sign * d ∈ s.ray
+hE : ∀ᶠ (d : ℝ) in 𝓝[>] r, d ∈ E
+hfree : ∀ d ∈ E, c.state.chart (realPt (s.sign * d)) ∉ c.state.past.trace
+R : ℝ → ℝ := fun d => (value (c.state.chart (realPt (s.sign * d)))).re
+hmark : ∀ d ∈ E, R d ∈ b.changes
+a : ℝ
+ha : a ∈ E
+d : ℝ
+hd : d ∈ E
+he : R a = R d
+h : a = d
+⊢ a = d
+
+case inr.inr
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+hperm : b.permits k u
+c : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hgeometry : N42_1RayProfile.Profile c.state.toCursor
+hheight : c.heights k b u
+hw : c.state.w.ordered
+s : Side
+r : ℝ
+hr : 0 ≤ r
+w : Word := c.state.turn k i.θ
+hord : w.ordered
+hbad : (c.state.turn k i.θ).cum s r ≤ crit k
+E : Set ℝ := {d | 0 < d ∧ w.cum s d = w.cum s r ∧ s.sign * d ∉ w.marks}
+habs : ∀ {d : ℝ}, 0 < d → |s.sign * d| = d
+hray : ∀ {d : ℝ}, 0 < d → s.sign * d ∈ s.ray
+hE : ∀ᶠ (d : ℝ) in 𝓝[>] r, d ∈ E
+hfree : ∀ d ∈ E, c.state.chart (realPt (s.sign * d)) ∉ c.state.past.trace
+R : ℝ → ℝ := fun d => (value (c.state.chart (realPt (s.sign * d)))).re
+hmark : ∀ d ∈ E, R d ∈ b.changes
+a : ℝ
+ha : a ∈ E
+d : ℝ
+hd : d ∈ E
+he : R a = R d
+h : d < a
+⊢ a = d
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Allowed.lean:24:45: error: unsolved goals
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+hperm : b.permits k u
+c : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hgeometry : N42_1RayProfile.Profile c.state.toCursor
+hheight : c.heights k b u
+hw : c.state.w.ordered
+s : Side
+r : ℝ
+hr : 0 ≤ r
+w : Word := c.state.turn k i.θ
+hord : w.ordered
+hbad : (c.state.turn k i.θ).cum s r ≤ crit k
+E : Set ℝ := {d | 0 < d ∧ w.cum s d = w.cum s r ∧ s.sign * d ∉ w.marks}
+habs : ∀ {d : ℝ}, 0 < d → |s.sign * d| = d
+hray : ∀ {d : ℝ}, 0 < d → s.sign * d ∈ s.ray
+hE : ∀ᶠ (d : ℝ) in 𝓝[>] r, d ∈ E
+hfree : ∀ d ∈ E, c.state.chart (realPt (s.sign * d)) ∉ c.state.past.trace
+R : ℝ → ℝ := fun d => (value (c.state.chart (realPt (s.sign * d)))).re
+hmark : ∀ d ∈ E, R d ∈ b.changes
+hR : InjOn R E
+⊢ False
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Allowed.lean:56:35: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [R, realPt, pt, value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Allowed.lean:81:23: error: unexpected token '|'; expected command
+'IGBlueprint.Lib.N42_1Allowed.cum_gt_crit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

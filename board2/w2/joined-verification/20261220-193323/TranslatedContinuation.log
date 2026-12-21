@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N59_2.translate_continuation_into_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.translated_far_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]

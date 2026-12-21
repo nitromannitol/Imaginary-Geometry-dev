@@ -1,0 +1,1360 @@
+commit b5d52e0315e2f44530de0697531d688c917638d7
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 05:31:55 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 05:31:55 2026 -0500
+
+    Recover full stage law and prove logarithmic gap entrance exclusion
+
+diff --git a/IGBlueprint/Lib/N29_4ACWeightedSum.lean b/IGBlueprint/Lib/N29_4ACWeightedSum.lean
+new file mode 100644
+index 00000000..08929355
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ACWeightedSum.lean
+@@ -0,0 +1,90 @@
++import IGBlueprint.Lib.N29_4WeightedStieltjes
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open MathFin
++
++/-- Continuous weights applied to the increments of an absolutely
++continuous primitive converge to the corresponding weighted integral. -/
++theorem tendsto_weighted_primitive_sum {f : ℝ → ℝ} {g : ℝ≥0 × ℝ≥0 → ℝ} (hg : Continuous g)
++    {s t : ℝ≥0} (hst : s ≤ t) (hf : IntervalIntegrable f volume s t) :
++    Tendsto (fun n : ℕ => ∑ k ∈ range n,
++      g (unifPartIcc s t n k,unifPartIcc s t n (k+1)) *
++        ∫ u in ((unifPartIcc s t n k : ℝ≥0) : ℝ)..(unifPartIcc s t n (k+1) : ℝ≥0), f u) atTop
++      (𝓝 (∫ u in (s:ℝ)..(t:ℝ), g (u.toNNReal,u.toNNReal)*f u)) := by
++  rw [Metric.tendsto_atTop]
++  intro ε hε
++  let D := ∫ u in (s:ℝ)..(t:ℝ), ‖f u‖
++  have hD : 0 ≤ D := intervalIntegral.integral_nonneg (by exact_mod_cast hst) fun _ _ => norm_nonneg _
++  let η := ε/(D+1)
++  have hη : 0 < η := div_pos hε (by linarith)
++  have hηD : η*D < ε := by dsimp [η]; rw [div_mul_eq_mul_div,div_lt_iff₀ (by linarith : 0 < D+1)]; nlinarith
++  obtain ⟨δ,hδ,hosc⟩ := Metric.uniformContinuousOn_iff.1
++    ((isCompact_Icc.prod isCompact_Icc).uniformContinuousOn_of_continuous hg.continuousOn) η hη
++  obtain ⟨N,hN⟩ := exists_nat_gt (((t:ℝ)-s)/δ)
++  refine ⟨N+1,fun n hn => ?_⟩
++  have hn0 : 0 < n := (Nat.succ_pos N).trans_le hn
++  have hnR : (0:ℝ) < n := by exact_mod_cast hn0
++  have hmesh : ((t:ℝ)-s)/n < δ := by
++    rw [div_lt_iff₀ hnR]
++    rw [div_lt_iff₀ hδ] at hN
++    have hh : (N:ℝ) < n := by exact_mod_cast Nat.lt_of_succ_le hn
++    nlinarith
++  let π := unifPartIcc s t n
++  have hπ : Monotone π := unifPartIcc_mono s t n
++  have h0 : π 0 = s := unifPartIcc_zero s t n
++  have hlast : π n = t := unifPartIcc_self hst hn0.ne'
++  have hmem (k : ℕ) (hk : k ≤ n) : π k ∈ Icc s t :=
++    ⟨h0 ▸ hπ (Nat.zero_le k),(hπ hk).trans_eq hlast⟩
++  have hcell (k : ℕ) (hk : k < n) {u : ℝ} (hu : u ∈ Icc (π k:ℝ) (π (k+1):ℝ)) :
++      |g (π k,π (k+1))-g (u.toNNReal,u.toNNReal)| ≤ η := by
++    have hu0 : 0 ≤ u := (π k).coe_nonneg.trans hu.1
++    have hum : u.toNNReal ∈ Icc (π k) (π (k+1)) := by
++      refine ⟨?_,Real.toNNReal_le_iff_le_coe.2 hu.2⟩
++      exact_mod_cast (show (π k : ℝ) ≤ u.toNNReal from by rw [Real.coe_toNNReal _ hu0]; exact hu.1)
++    have hu' : u.toNNReal ∈ Icc s t := ⟨(hmem k hk.le).1.trans hum.1,hum.2.trans (hmem (k+1) hk).2⟩
++    apply le_of_lt
++    rw [←Real.dist_eq]
++    apply hosc (π k,π (k+1)) ⟨hmem k hk.le,hmem (k+1) hk⟩ (u.toNNReal,u.toNNReal) ⟨hu',hu'⟩
++    rw [Prod.dist_eq, max_lt_iff, NNReal.dist_eq,NNReal.dist_eq,Real.coe_toNNReal _ hu0]
++    have hstep := unifPartIcc_succ_sub hst n k
++    change ((π (k+1):ℝ)-(π k:ℝ)) = _ at hstep
++    constructor
++    · rw [abs_of_nonpos (sub_nonpos.2 hu.1)]; linarith [hu.1,hu.2]
++    · rw [abs_of_nonneg (sub_nonneg.2 hu.2)]; linarith [hu.1,hu.2]
++  have hsT : (s:ℝ) ≤ t := by exact_mod_cast hst
++  have hi {k : ℕ} (hk : k < n) : IntervalIntegrable f volume (π k:ℝ) (π (k+1):ℝ) := by
++    apply hf.mono_set
++    rw [Set.uIcc_of_le hsT,Set.uIcc_of_le (by exact_mod_cast hπ (Nat.le_succ k))]
++    exact Icc_subset_Icc (by exact_mod_cast (hmem k hk.le).1) (by exact_mod_cast (hmem (k+1) hk).2)
++  have hgi : IntervalIntegrable (fun u : ℝ => g (u.toNNReal,u.toNNReal)*f u) volume s t :=
++    hf.continuousOn_mul (hg.comp (continuous_real_toNNReal.prodMk continuous_real_toNNReal)).continuousOn
++  have hi' {k : ℕ} (hk : k < n) : IntervalIntegrable (fun u : ℝ => g (u.toNNReal,u.toNNReal)*f u) volume (π k:ℝ) (π (k+1):ℝ) :=
++    (hi hk).continuousOn_mul (hg.comp (continuous_real_toNNReal.prodMk continuous_real_toNNReal)).continuousOn
++  have hsum := intervalIntegral.sum_integral_adjacent_intervals (a := fun k => (π k:ℝ)) (n := n) (fun k hk => hi' hk)
++  have hsumD := intervalIntegral.sum_integral_adjacent_intervals (a := fun k => (π k:ℝ)) (n := n) (fun k hk => (hi hk).norm)
++  rw [h0,hlast] at hsum hsumD
++  change dist (∑ k ∈ range n, g (π k,π (k+1))*∫ u in (π k:ℝ)..(π (k+1):ℝ), f u) _ < ε
++  rw [Real.dist_eq,←hsum,←sum_sub_distrib]
++  refine lt_of_le_of_lt ((abs_sum_le_sum_abs _ _).trans ?_) hηD
++  calc
++    (∑ k ∈ range n, |g (π k,π (k+1))*(∫ u in (π k:ℝ)..(π (k+1):ℝ), f u)-
++      ∫ u in (π k:ℝ)..(π (k+1):ℝ), g (u.toNNReal,u.toNNReal)*f u|) ≤
++      ∑ k ∈ range n, η*(∫ u in (π k:ℝ)..(π (k+1):ℝ), ‖f u‖) := by
++        apply sum_le_sum
++        intro k hk
++        have hk' := mem_range.1 hk
++        rw [←intervalIntegral.integral_const_mul,←intervalIntegral.integral_sub ((hi hk').const_mul _) (hi' hk')]
++        rw [←Real.norm_eq_abs,←intervalIntegral.integral_const_mul]
++        apply intervalIntegral.norm_integral_le_of_norm_le (by exact_mod_cast hπ (Nat.le_succ k))
++        · refine ae_of_all _ fun u hu => ?_
++          rw [←sub_mul,Real.norm_eq_abs,abs_mul]
++          exact mul_le_mul_of_nonneg_right (hcell k hk' ⟨hu.1.le,hu.2⟩) (abs_nonneg _)
++        · exact (hi hk').norm.const_mul η
++    _ = η*D := by rw [←mul_sum,hsumD]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4CanonicalStage.lean b/IGBlueprint/Lib/N29_4CanonicalStage.lean
+new file mode 100644
+index 00000000..9e272e1b
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4CanonicalStage.lean
+@@ -0,0 +1,158 @@
++import IGBlueprint.Lib.N29_4FullDriverLaw
++import InteractingSLE.Spec.Sec7.PocketMartLife
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.MartChar.RealFlow
++open InteractingSLE.Sec7.PocketTraversal InteractingSLE.Sec7.PocketMartLife
++
++/-- The canonical completed drive of a continuous capacity driver. -/
++def canonicalDrive (w : Word) (W : ℝ≥0 → ℝ) : Drive where
++  W := StageLaw.reg W
++  V := fun s i t => match s with
++    | .left => if hi : i < w.left.length then
++        -rightImg (fun u : ℝ => -(StageLaw.reg W) u.toNNReal) (-w.xL ⟨i,hi⟩) t else 0
++    | .right => if hi : i < w.right.length then
++        rightImg (fun u : ℝ => (StageLaw.reg W) u.toNNReal) (w.xR ⟨i,hi⟩) t else 0
++  life := ⊤
++
++def canonicalStage (w : Word) (W : ℝ≥0 → ℝ) : Stage :=
++  ⟨canonicalDrive w W,StageLaw.ctrace (canonicalDrive w W)⟩
++
++theorem measurable_canonicalDrive (w : Word) : Measurable (canonicalDrive w) := by
++  have hWm : Measurable (StageLaw.reg : (ℝ≥0 → ℝ) → (ℝ≥0 → ℝ)) :=
++    StageLaw.measurable_reg (X := fun t (W : ℝ≥0 → ℝ) => W t) fun t => measurable_pi_apply t
++  have hVm : Measurable fun W => (canonicalDrive w W).V := by
++    refine measurable_pi_iff.2 fun s => measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun t => ?_
++    cases s
++    · by_cases hi : i < w.left.length
++      · simp only [canonicalDrive,hi,dite_true]
++        exact (MartChar.measurable_rightImg_realPath
++          (𝓕 := Filtration.const ℝ≥0 (inferInstance : MeasurableSpace (ℝ≥0 → ℝ)) le_rfl)
++          (W := fun u p => -(StageLaw.reg p) u) (fun u => ((measurable_pi_apply u).comp hWm).neg)
++          (fun p => (StageLaw.continuous_reg p).neg) (-w.xL ⟨i,hi⟩) t).neg
++      · simpa [canonicalDrive,hi] using (measurable_const : Measurable (fun _ : ℝ≥0 → ℝ => (0:ℝ)))
++    · by_cases hi : i < w.right.length
++      · simp only [canonicalDrive,hi,dite_true]
++        exact MartChar.measurable_rightImg_realPath
++          (𝓕 := Filtration.const ℝ≥0 (inferInstance : MeasurableSpace (ℝ≥0 → ℝ)) le_rfl)
++          (W := fun u p => (StageLaw.reg p) u) (fun u => (measurable_pi_apply u).comp hWm)
++          (fun p => StageLaw.continuous_reg p) (w.xR ⟨i,hi⟩) t
++      · simpa [canonicalDrive,hi] using (measurable_const : Measurable (fun _ : ℝ≥0 → ℝ => (0:ℝ)))
++  have hVc (W : ℝ≥0 → ℝ) (s : Side) (i : ℕ) : Continuous ((canonicalDrive w W).V s i) := by
++    cases s
++    · change Continuous (fun t : ℝ≥0 => if hi : i < w.left.length then -rightImg (fun u : ℝ => -(StageLaw.reg W) u.toNNReal) (-w.xL ⟨i,hi⟩) t else 0)
++      split_ifs with hi
++      · exact (MartChar.isForcePath_rightImg ((StageLaw.continuous_reg W).neg.comp continuous_real_toNNReal) _).1.neg
++      · exact continuous_const
++    · change Continuous (fun t : ℝ≥0 => if hi : i < w.right.length then rightImg (fun u : ℝ => (StageLaw.reg W) u.toNNReal) (w.xR ⟨i,hi⟩) t else 0)
++      split_ifs with hi
++      · exact (MartChar.isForcePath_rightImg ((StageLaw.continuous_reg W).comp continuous_real_toNNReal) _).1
++      · exact continuous_const
++  have hdec : Measurable fun W => decide (Continuous (canonicalDrive w W).W ∧ ∀ s i, Continuous ((canonicalDrive w W).V s i)) := by
++    have he : (fun W => decide (Continuous (canonicalDrive w W).W ∧ ∀ s i, Continuous ((canonicalDrive w W).V s i))) = fun _ => true :=
++      funext fun W => decide_eq_true ⟨StageLaw.continuous_reg W,hVc W⟩
++    rw [he]; exact measurable_const
++  exact StageLaw.measurable_of_comap (hWm.prodMk (hVm.prodMk (measurable_const.prodMk hdec)))
++
++theorem measurable_canonicalStage (w : Word) : Measurable (canonicalStage w) := by
++  have hWm : Measurable fun W => (canonicalDrive w W).W := measurable_driveW.comp (measurable_canonicalDrive w)
++  have hdt := measurable_snd.comp (LP.measurable_drivingTrace.comp
++    (measurable_const.prodMk hWm : Measurable (fun W => ((⊤:ℝ≥0∞),(canonicalDrive w W).W))))
++  have hη : Measurable fun W => (canonicalStage w W).η :=
++    StageLaw.measurable_creg fun t => (measurable_pi_apply t).comp hdt
++  have hdec : Measurable fun W => decide (Continuous (canonicalStage w W).η) := by
++    rw [show (fun W => decide (Continuous (canonicalStage w W).η)) = fun _ => true from
++      funext fun W => decide_eq_true (StageLaw.continuous_creg _)]
++    exact measurable_const
++  exact StageLaw.measurable_of_comap ((measurable_canonicalDrive w).prodMk (hη.prodMk hdec))
++
++/-- An infinite-lifetime generated stage is reconstructed from its driver
++and the initial word, by the real flow and the Borel trace reconstruction. -/
++theorem canonicalStage_eq {w : Word} {a : Stage} (hf : a.toDrive.frozen w) (ht : a.life = ⊤)
++    (hgen : a.generated) (htrans : a.toDrive.transports w) (hW0 : a.W 0 = 0) : canonicalStage w a.W = a := by
++  have hW : (canonicalDrive w a.W).W = a.W := StageLaw.reg_eq hf.1
++  have hV : (canonicalDrive w a.W).V = a.toDrive.V := by
++    funext s i t
++    cases s
++    · by_cases hi : i < w.left.length
++      · obtain ⟨v,hv,hagree⟩ := (htrans t (by simp [ht])).1 ⟨i,hi⟩
++        have hv' := (Certify2426.isLeftForceImage_iff.1 hv).2.2.2 t
++        have he := hagree (show t ∈ Icc 0 t from ⟨zero_le,le_rfl⟩)
++        change a.V .left i t = v t at he
++        rw [he,hv']
++        simp only [canonicalDrive,dif_pos hi,StageLaw.reg_eq hf.1]
++        congr 1
++        symm
++        apply InteractingSLE.Sec7.Lemma71B.rightImg_congr ((hf.1.neg).comp continuous_real_toNNReal) t.coe_nonneg
++        intro r hr
++        simp [Drive.stopW,min_eq_right (Real.toNNReal_le_iff_le_coe.2 hr.2)]
++      · have h := hf.2.2.1 .left i (by simpa [Word.atSide,Side.select] using le_of_not_gt hi)
++        simp [canonicalDrive,hi,h]
++    · by_cases hi : i < w.right.length
++      · obtain ⟨v,hv,hagree⟩ := (htrans t (by simp [ht])).2 ⟨i,hi⟩
++        have hv' := (Certify2426.isRightForceImage_iff.1 hv).2.2.2 t
++        have he := hagree (show t ∈ Icc 0 t from ⟨zero_le,le_rfl⟩)
++        change a.V .right i t = v t at he
++        rw [he,hv']
++        simp only [canonicalDrive,dif_pos hi,StageLaw.reg_eq hf.1]
++        symm
++        apply InteractingSLE.Sec7.Lemma71B.rightImg_congr (hf.1.comp continuous_real_toNNReal) t.coe_nonneg
++        intro r hr
++        simp [Drive.stopW,min_eq_right (Real.toNNReal_le_iff_le_coe.2 hr.2)]
++      · have h := hf.2.2.1 .right i (by simpa [Word.atSide,Side.select] using le_of_not_gt hi)
++        simp [canonicalDrive,hi,h]
++  have hdrive : canonicalDrive w a.W = a.toDrive := by
++    have hl : (canonicalDrive w a.W).life = a.toDrive.life := ht.symm
++    cases hca : canonicalDrive w a.W with
++    | mk W' V' life' =>
++      cases ha : a.toDrive with
++      | mk W V life =>
++        rw [hca,ha] at hW hV hl
++        change W' = W at hW
++        change V' = V at hV
++        change life' = life at hl
++        subst W V life
++        rfl
++  have hηc : Continuous a.η := continuousOn_univ.1 (by simpa [ht] using hgen.1.2.1)
++  have hη : StageLaw.ctrace a.toDrive = a.η := by
++    unfold StageLaw.ctrace
++    have hdt := congrArg Prod.snd (LP.drivingTrace_eq hgen.1 hf.1.continuousOn hW0 fun _ _ => rfl)
++    rw [hdt,show a.toDrive.life = ⊤ from ht]
++    simpa using StageLaw.creg_eq hηc
++  cases a with
++  | mk D η => change Stage.mk _ _ = Stage.mk D η; rw [hdrive,hη]
++
++/-- The canonical reconstruction sends the reference driver law to the
++specified stage law. -/
++theorem canonical_stage_law {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) {ν : Measure Drive}
++    (hν : ∀ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
++      (X : Ω → Drive) B, Evolves q w P F X B → P.map (fun x => (X x).killed w) = ν) :
++    (ν.map Drive.W).map (canonicalStage w) = stageLaw q w := by
++  obtain ⟨e,Y,hR,hYm,hYlaw⟩ := Classical.epsilon_spec (StageLaw.exists_isStageLaw hq hw.1)
++  have htop := N61_1.life_eq_top_of_legal hw hR
++  obtain ⟨hYm',⟨F,B,hEv⟩,hG⟩ := hR
++  have htrans := N2_1.ae_reciprocal_transports hEv
++  have h0 := hEv.2.2.2.2.2
++  have hcanon : ∀ᵐ x ∂e.law, canonicalStage w (Y x).W = Y x := by
++    filter_upwards [hG,htop,htrans,h0] with x hg ht ht' hpath
++    exact canonicalStage_eq hg.1 ht hg.2 ht'.2 hpath.1
++  have hkill : ∀ᵐ x ∂e.law, ((Y x).toDrive.killed w).W = (Y x).W := by
++    filter_upwards [htop] with x hx
++    funext t; simp [Drive.killed,hx]
++  rw [←hν _ _ _ _ _ _ hEv,AEMeasurable.map_map_of_aemeasurable measurable_driveW.aemeasurable
++    (N2_1.aemeasurable_killed hq hEv)]
++  change (e.law.map (fun x => ((Y x).toDrive.killed w).W)).map (canonicalStage w) = _
++  rw [Measure.map_congr hkill]
++  have hm : Measurable (fun x => (Y x).W) := measurable_driveW.comp ((comap_measurable (fun a : Stage => (a.toDrive,a.η,decide (Continuous a.η)))).fst.comp hYm')
++  rw [Measure.map_map (measurable_canonicalStage w) hm]
++  change e.law.map (fun x => canonicalStage w (Y x).W) = _
++  rw [Measure.map_congr hcanon,hYlaw]
++  rfl
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4CollapseRead.lean b/IGBlueprint/Lib/N29_4CollapseRead.lean
+new file mode 100644
+index 00000000..64fda116
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4CollapseRead.lean
+@@ -0,0 +1,131 @@
++import IGBlueprint.Lib.N29_4FullDriverLaw
++import InteractingSLE.Foundations.Topology.JaniszewskiHalfPlane
++import InteractingSLE.Spec.Sec6.DrivingCriterion
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.HalfPlaneSep
++
++/-- Strict growth of a compact filled prefix creates a new relative
++boundary point lying outside its earlier filling. -/
++theorem new_boundary_of_fill_growth {A B : Set ℂ} (hA : IsCompact A) (hB : IsCompact B)
++    (hAB : fillH A ⊂ fillH B) :
++    ∃ z ∈ H \ fillH A, z ∈ frontier (H \ fillH B) := by
++  have hsub : H \ fillH B ⊆ H \ fillH A := sdiff_subset_sdiff_right hAB.1
++  have hnon : (H \ fillH B).Nonempty :=
++    Set.nonempty_iff_ne_empty.2 fun h => (not_isBounded_H_diff_fillH hB.isClosed hB.isBounded) (h.symm ▸ Bornology.isBounded_empty)
++  by_contra! hno
++  have hc : closure (H \ fillH B) ∩ (H \ fillH A) ⊆ H \ fillH B := by
++    intro z hz
++    by_contra h
++    exact hno z hz.2 (by change z ∈ frontier (QuantumZipper.H \ fillH B); rw [(isOpen_H_diff_fillH hB.isBounded).frontier_eq]; exact ⟨hz.1,h⟩)
++  have hh := (isPreconnected_H_diff_fillH hA.isClosed hA.isBounded).subset_of_closure_inter_subset
++    (isOpen_H_diff_fillH hB.isBounded) (hnon.mono fun z hz => ⟨hsub hz,hz⟩) hc
++  apply hAB.2
++  intro z hz
++  by_contra hh'
++  exact (hh ⟨hz.1,hh'⟩).2 hz
++
++/-- Two continuous paths with identical nested filled hulls, at a common
++capacity clock, must agree at every physical time of nontrivial local
++hull growth. -/
++theorem collapse_of_hull_agreement {a : HalfPath} (ha : a.valid) {b : Stage}
++    (hb : b.life = ⊤) (hgen : b.generated) (hinf : Tendsto a.cap atTop atTop)
++    (hEq : ∀ t, a.exterior t = H \ b.toDrive.hull (a.cap t)) : a.collapse b := by
++  refine ⟨hb,hinf,hEq,fun t ht => ?_⟩
++  have hηc : Continuous b.η := continuousOn_univ.1 (by simpa [hb] using hgen.1.2.1)
++  have hfill (t : ℝ≥0) : fillH (a.track t) = fillH (b.track (a.cap t)) := by
++    have h := hEq t
++    rw [exterior_eq_fill ha] at h
++    have hg := hgen.1.2.2 (a.cap t) (by simp [hb])
++    have hg' : b.toDrive.hull (a.cap t) = fillH (b.track (a.cap t)) :=
++      (fillH_eq_iff_isFilling_of_isClosed (N29_3.isCompact_image hηc _).isBounded (N29_3.isCompact_image hηc _).isClosed (fun z hz => hz.1)).1 hg
++    rw [hg'] at h
++    ext z
++    have hA := fillH_subset_H (a.track t)
++    have hB := fillH_subset_H (b.track (a.cap t))
++    by_cases hz : z ∈ H
++    · have hh := Set.ext_iff.1 h z
++      simp only [Set.mem_sdiff,hz,true_and] at hh
++      exact not_iff_not.mp hh
++    · exact iff_of_false (fun h => hz (hA h)) (fun h => hz (hB h))
++  have hnew (s u : ℝ≥0) (hsu : a.cap s < a.cap u) :
++      ∃ p ∈ Ioc s u, ∃ v ∈ Ioc (a.cap s) (a.cap u), a.η p = b.η v := by
++    have hs : s ≤ u := le_of_not_gt fun h => (not_lt_of_ge ((n29_3 a ha).2.2.2.1 h.le) hsu).elim
++    have hK : fillH (a.track s) ⊂ fillH (a.track u) := by
++      refine ssubset_iff_subset_ne.2 ⟨fillH_mono (image_mono (Icc_subset_Icc_right hs)),?_⟩
++      intro h
++      have ha' (t : ℝ≥0) := N29_3.two_mul_eq_hcap ha.1 ((n29_3 a ha).1 t) (prefix_hull ha t)
++      have he : (⟨fillH (a.track s),prefix_hull ha s⟩ : HPHull) = ⟨fillH (a.track u),prefix_hull ha u⟩ := by
++        exact Subtype.ext h
++      have hs' : 2*(a.cap s:ℝ) = HPHull.hcap ⟨fillH (a.track s),prefix_hull ha s⟩ := ha' s
++      have hu' : 2*(a.cap u:ℝ) = HPHull.hcap ⟨fillH (a.track u),prefix_hull ha u⟩ := ha' u
++      rw [he,←hu'] at hs'
++      exact (not_lt_of_ge (by exact_mod_cast (show (a.cap u : ℝ) ≤ a.cap s from by linarith [hs']))) hsu
++    obtain ⟨z,hz,hzf⟩ := new_boundary_of_fill_growth (N29_3.isCompact_image ha.1 _) (N29_3.isCompact_image ha.1 _) hK
++    have hzA : z ∈ a.track u := by
++      rcases frontier_H_diff_fillH_subset (N29_3.isCompact_image ha.1 u).isBounded hzf with h|h
++      · exact (ne_of_gt hz.1 h).elim
++      · rwa [(N29_3.isCompact_image ha.1 u).isClosed.closure_eq] at h
++    have hzB : z ∈ b.track (a.cap u) := by
++      change z ∈ frontier (H \ fillH (a.track u)) at hzf
++      rw [hfill u] at hzf
++      rcases frontier_H_diff_fillH_subset (N29_3.isCompact_image hηc _).isBounded hzf with h|h
++      · exact (ne_of_gt hz.1 h).elim
++      · rwa [(N29_3.isCompact_image hηc _).isClosed.closure_eq] at h
++    obtain ⟨p,hp,rfl⟩ := hzA
++    obtain ⟨v,hv,he⟩ := hzB
++    refine ⟨p,⟨?_,hp.2⟩,v,⟨?_,hv.2⟩,he.symm⟩
++    · by_contra! h
++      exact hz.2 (mem_fillH_of_mem_closure hz.1 (subset_closure ⟨p,⟨hp.1,h⟩,rfl⟩))
++    · by_contra! h
++      apply hz.2
++      change a.η p ∈ fillH (a.track s)
++      rw [hfill s]
++      exact mem_fillH_of_mem_closure hz.1 (subset_closure ⟨v,⟨hv.1,h⟩,he⟩)
++  by_cases h0 : t = 0
++  · subst t; rw [ha.2.1,(n29_3 a ha).2.1,hgen.1.1]
++  · apply eq_of_dist_eq_zero
++    apply le_antisymm _ dist_nonneg
++    apply le_of_forall_pos_le_add fun ε hε => ?_
++    have hc := (hηc.comp (n29_3 a ha).2.2.1).continuousAt (x := t)
++    obtain ⟨δ₁,hδ₁,h₁⟩ := Metric.continuousAt_iff.1 (ha.1.continuousAt (x := t)) (ε/2) (by positivity)
++    obtain ⟨δ₂,hδ₂,h₂⟩ := Metric.continuousAt_iff.1 hc (ε/2) (by positivity)
++    let δ := min (t:ℝ) (min δ₁ δ₂)/2
++    have hδ : 0 < δ := div_pos (lt_min (by exact_mod_cast (pos_iff_ne_zero.2 h0)) (lt_min hδ₁ hδ₂)) two_pos
++    have hs : t-δ.toNNReal < t := tsub_lt_self (pos_iff_ne_zero.2 h0) (Real.toNNReal_pos.2 hδ)
++    have hu : t < t+δ.toNNReal := lt_add_of_pos_right _ (Real.toNNReal_pos.2 hδ)
++    have hcap : a.cap (t-δ.toNNReal) < a.cap (t+δ.toNNReal) := by
++      refine lt_of_le_of_ne ((n29_3 a ha).2.2.2.1 (hs.le.trans hu.le)) (fun h => ht ⟨_,_,hs,hu,h⟩)
++    obtain ⟨p,hp,v,hv,he⟩ := hnew _ _ hcap
++    obtain ⟨r,hr,hrc⟩ := cap_range_Icc ha hv.2
++    have hrs : t-δ.toNNReal < r := by
++      by_contra! hn
++      exact (not_lt_of_ge ((n29_3 a ha).2.2.2.1 hn)) (hrc ▸ hv.1)
++    have hdmem (r : ℝ≥0) (hl : t-δ.toNNReal ≤ r) (hh : r ≤ t+δ.toNNReal) : dist r t ≤ δ := by
++      rw [NNReal.dist_eq,abs_le]
++      have hδt : δ ≤ t := by dsimp [δ]; linarith [min_le_left (t:ℝ) (min δ₁ δ₂)]
++      have hδt' : δ.toNNReal ≤ t := Real.toNNReal_le_iff_le_coe.2 hδt
++      have hl' : (t-δ.toNNReal : ℝ≥0) ≤ r := hl
++      have hlow : (t:ℝ)-δ ≤ (r:ℝ) := by
++        have hh : ((t-δ.toNNReal : ℝ≥0):ℝ) ≤ (r:ℝ) := by exact_mod_cast hl'
++        rw [NNReal.coe_sub hδt',Real.coe_toNNReal _ hδ.le] at hh
++        exact hh
++      have hhigh : (r:ℝ) ≤ (t:ℝ)+δ := by
++        have hh' : (r:ℝ) ≤ ((t+δ.toNNReal : ℝ≥0):ℝ) := by exact_mod_cast hh
++        rw [NNReal.coe_add,Real.coe_toNNReal _ hδ.le] at hh'
++        exact hh'
++      constructor <;> linarith
++    have hδ₁' : δ < δ₁ := by dsimp [δ]; linarith [min_le_right (t:ℝ) (min δ₁ δ₂),min_le_left δ₁ δ₂]
++    have hδ₂' : δ < δ₂ := by dsimp [δ]; linarith [min_le_right (t:ℝ) (min δ₁ δ₂),min_le_right δ₁ δ₂]
++    have hpa := h₁ ((hdmem p hp.1.le hp.2).trans_lt hδ₁')
++    have hpb := h₂ ((hdmem r hrs.le hr).trans_lt hδ₂')
++    change dist (b.η (a.cap r)) (b.η (a.cap t)) < ε/2 at hpb
++    rw [hrc,←he] at hpb
++    linarith [dist_triangle (a.η t) (a.η p) (b.η (a.cap t)),dist_comm (a.η t) (a.η p)]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4FullDriver.lean b/IGBlueprint/Lib/N29_4FullDriver.lean
+new file mode 100644
+index 00000000..46f8debd
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4FullDriver.lean
+@@ -0,0 +1,106 @@
++import IGBlueprint.Lib.N29_4InfiniteCapacity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++
++/-- Measurable least-index choice from a countable bank of measurable
++conditions. The default zero is used on the empty event. -/
++def firstIndex {Ω : Type} (E : ℕ → Set Ω) (x : Ω) : ℕ :=
++  if h : ∃ j, x ∈ E j then Nat.find h else 0
++
++theorem measurable_firstIndex {Ω : Type} [MeasurableSpace Ω] {E : ℕ → Set Ω}
++    (hE : ∀ j, MeasurableSet (E j)) : Measurable (firstIndex E) := by
++  refine measurable_to_countable' fun k => ?_
++  have he : firstIndex E ⁻¹' {k} = (E k ∩ ⋂ i, {x | i < k → x ∉ E i}) ∪
++      ((⋂ j, (E j)ᶜ) ∩ {x | k = 0}) := by
++    ext x
++    simp only [mem_preimage,mem_singleton_iff,mem_union,mem_inter_iff,mem_iInter,mem_setOf_eq,mem_compl_iff]
++    unfold firstIndex
++    by_cases h : ∃ j, x ∈ E j
++    · rw [dif_pos h,Nat.find_eq_iff]
++      exact ⟨Or.inl,fun hh => hh.elim id (fun hz => False.elim (h.elim fun j hj => hz.1 j hj))⟩
++    · rw [dif_neg h]
++      have hh : ∀ j, x ∉ E j := fun j hj => h ⟨j,hj⟩
++      simp [hh,eq_comm]
++  rw [he]
++  refine ((hE k).inter (MeasurableSet.iInter fun i => ?_)).union
++    ((MeasurableSet.iInter fun j => (hE j).compl).inter (MeasurableSet.const _))
++  by_cases hi : i < k
++  · have he : {x | i < k → x ∉ E i} = (E i)ᶜ := by ext x; simp [hi]
++    rw [he]; exact (hE i).compl
++  · have he : {x | i < k → x ∉ E i} = univ := by ext x; simp [hi]
++    rw [he]; exact MeasurableSet.univ
++
++/-- Infinite capacity makes the recovered capacity driver a measurable
++random function. Countably many observed physical times suffice. -/
++theorem full_capacity_driver {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {V : Ω → ℝ≥0 → ℝ} (hV : ∀ᵐ x ∂P, (X x).capContinuous (V x))
++    (hVa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => V x t) =ᵐ[P] v)
++    (hinf : ∀ᵐ x ∂P, Tendsto (X x).cap atTop atTop) :
++    ∃ W : Ω → ℝ≥0 → ℝ, Measurable W ∧ ∀ᵐ x ∂P, Continuous (W x) ∧ V x = W x ∘ (X x).cap := by
++  obtain ⟨enumerate,henum⟩ := exists_surjective_nat ℚ
++  let r := fun j : ℕ => ((enumerate j : ℚ) : ℝ).toNNReal
++  have hr : DenseRange r := by
++    have hsurj : Function.Surjective (Real.toNNReal : ℝ → ℝ≥0) := fun t => ⟨t,Real.toNNReal_coe⟩
++    have hr' : DenseRange (fun q : ℚ => (q:ℝ).toNNReal) := hsurj.denseRange.comp Rat.denseRange_cast continuous_real_toNNReal
++    have heq : range r = range (fun q : ℚ => (q:ℝ).toNNReal) := by
++      ext u
++      constructor
++      · rintro ⟨j,rfl⟩; exact ⟨enumerate j,rfl⟩
++      · rintro ⟨q,rfl⟩; obtain ⟨j,rfl⟩ := henum q; exact ⟨j,rfl⟩
++    unfold DenseRange
++    rw [heq]
++    exact hr'
++  choose A hAm hAe using fun j : ℕ => hVa (r j)
++  let E := fun (u : ℝ≥0) (n j : ℕ) => {x | |observedCapacity (X x) (r j)-(u:ℝ)| < 1/((n:ℝ)+1)}
++  have hEm (u : ℝ≥0) (n j : ℕ) : MeasurableSet (E u n j) := measurableSet_lt
++    (((measurable_observedCapacity hA (r j)).mono (F.le _) le_rfl).sub_const _).abs measurable_const
++  let Z := fun (u : ℝ≥0) (n : ℕ) x => A (firstIndex (E u n) x) x
++  have hZm (u : ℝ≥0) (n : ℕ) : StronglyMeasurable (Z u n) := by
++    have hm : Measurable (fun p : Ω × ℕ => A p.2 p.1) := measurable_from_prod_countable_left
++      fun j => (hAm j).mono ((usualAugmentation F P).le _) le_rfl
++    exact (hm.comp (measurable_id.prodMk (measurable_firstIndex (hEm u n)))).stronglyMeasurable
++  let W := fun x (u : ℝ≥0) => limUnder atTop (fun n => Z u n x)
++  have hWm : Measurable W := measurable_pi_iff.2 fun u => (StronglyMeasurable.limUnder (hZm u)).measurable
++  refine ⟨W,hWm,?_⟩
++  filter_upwards [hX,hV,hinf,ae_all_iff.2 hAe] with x hx hv hcap ha
++  obtain ⟨c,hc,he⟩ := hv
++  have hsurj : Function.Surjective (X x).cap := fun u => by
++    obtain ⟨T,hT⟩ := eventually_atTop.1 (hcap.eventually_ge_atTop u)
++    obtain ⟨t,_,ht⟩ := cap_range_Icc hx (hT T le_rfl)
++    exact ⟨t,ht⟩
++  have hc' : Continuous c := continuousOn_univ.1 (by rwa [hsurj.range_eq] at hc)
++  have hWc (u : ℝ≥0) : W x u = c u := by
++    have hex (n : ℕ) : ∃ j, x ∈ E u n j := by
++      obtain ⟨t,ht⟩ := hsurj u
++      have hopen : IsOpen {v : ℝ≥0 | |((X x).cap v:ℝ)-(u:ℝ)| < 1/((n:ℝ)+1)} :=
++        isOpen_lt ((NNReal.continuous_coe.comp (n29_3 _ hx).2.2.1).sub continuous_const).abs continuous_const
++      have hmem : t ∈ {v : ℝ≥0 | |((X x).cap v:ℝ)-(u:ℝ)| < 1/((n:ℝ)+1)} := by simp [ht]; positivity
++      obtain ⟨v,hv',hv⟩ := hr.inter_open_nonempty _ hopen ⟨t,hmem⟩
++      obtain ⟨j,rfl⟩ := hv
++      exact ⟨j,by rw [show x ∈ E u n j ↔ |observedCapacity (X x) (r j)-(u:ℝ)| < 1/((n:ℝ)+1) from Iff.rfl,observedCapacity_eq hx]; exact hv'⟩
++    have hnear (n : ℕ) : |((X x).cap (r (firstIndex (E u n) x)):ℝ)-(u:ℝ)| < 1/((n:ℝ)+1) := by
++      have hh := Nat.find_spec (hex n)
++      rw [←show firstIndex (E u n) x = Nat.find (hex n) from dif_pos (hex n)] at hh
++      exact (by simpa [E,observedCapacity_eq hx] using hh)
++    have ht : Tendsto (fun n => (X x).cap (r (firstIndex (E u n) x))) atTop (𝓝 u) := by
++      apply tendsto_iff_dist_tendsto_zero.2
++      refine squeeze_zero (g := fun n : ℕ => 1/((n:ℝ)+1)) (fun _ => dist_nonneg) (fun n => ?_) ?_
++      · rw [NNReal.dist_eq]; exact (hnear n).le
++      · exact tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
++    have hZ (n : ℕ) : Z u n x = c ((X x).cap (r (firstIndex (E u n) x))) := by
++      unfold Z
++      rw [←ha,he]
++      rfl
++    exact ((hc'.tendsto u).comp ht |>.congr (fun n => (hZ n).symm)).limUnder_eq
++  have hW : W x = c := funext hWc
++  exact ⟨hW ▸ hc',hW ▸ he⟩
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4FullDriverLaw.lean b/IGBlueprint/Lib/N29_4FullDriverLaw.lean
+new file mode 100644
+index 00000000..f6ca50a0
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4FullDriverLaw.lean
+@@ -0,0 +1,108 @@
++import IGBlueprint.Lib.N29_4FullDriver
++import Mathlib.MeasureTheory.Constructions.Projective
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The full capacity driver has the reference driving law, since every
++finite coordinate cylinder can be compared on a sufficiently large
++bounded physical window. -/
++theorem full_driver_law {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hX : ∀ᵐ x ∂P, (X x).valid) (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {V W : Ω → ℝ≥0 → ℝ} (hWm : Measurable W)
++    (hW : ∀ᵐ x ∂P, Continuous (W x) ∧ V x = W x ∘ (X x).cap)
++    (hinf : ∀ᵐ x ∂P, Tendsto (X x).cap atTop atTop)
++    {ν : Measure Drive} [IsProbabilityMeasure ν]
++    (hWin : ∀ (R : ℝ), 0 < R → ∀ (T : ℝ≥0), 0 < T →
++      ∃ (P₀ : Measure (ℕ → ℝ)) (_ : IsProbabilityMeasure P₀) (Y : Ω × (ℕ → ℝ) → Drive),
++        HasLawOn (P.prod P₀) Y ν ∧
++        ∀ᵐ p ∂(P.prod P₀), (X p.1).track T ⊆ ball 0 R →
++          ∀ t ≤ T, (Y p).W ((X p.1).cap t) = V p.1 t) :
++    HasLawOn P W (ν.map Drive.W) := by
++  refine ⟨hWm.aemeasurable,?_⟩
++  have hmono (I : Finset ℝ≥0) (D : Set (I → ℝ)) (hD : MeasurableSet D) :
++      P (W ⁻¹' cylinder I D) ≤ ν (Drive.W ⁻¹' cylinder I D) := by
++    let K := I.sup id
++    have hK (i : I) : (i : ℝ≥0) ≤ K := Finset.le_sup (f := id) i.2
++    let A := W ⁻¹' cylinder I D
++    let E := fun T : ℕ => A ∩ {x | (K:ℝ) ≤ observedCapacity (X x) (T+1)}
++    have hAm : MeasurableSet A := (hWm.comp measurable_id) (hD.cylinder _)
++    have hEm (T : ℕ) : MeasurableSet (E T) := hAm.inter
++      (measurableSet_le measurable_const ((measurable_observedCapacity hA _).mono (F.le _) le_rfl))
++    have hE (T : ℕ) : P (E T) ≤ ν (Drive.W ⁻¹' cylinder I D) := by
++      let t₀ : ℝ≥0 := T+1
++      let B := fun n : ℕ => E T ∩ physicalBound X t₀ n
++      have hBm (n : ℕ) : MeasurableSet (B n) := (hEm T).inter
++        (measurableSet_physicalBound (fun t => (hA t).mono (F.le t) le_rfl) t₀ n)
++      have hBmono : Monotone B := fun i j hij x hx => ⟨hx.1,fun r => (hx.2 r).trans (by exact_mod_cast hij)⟩
++      refine measure_le_of_exhaustion hBmono ?_ ?_
++      · filter_upwards [hX] with x hx he
++        obtain ⟨R,hR⟩ := (N29_3.isCompact_image hx.1 t₀).isBounded.subset_closedBall (0 : ℂ)
++        obtain ⟨n,hn⟩ := exists_nat_ge R
++        exact mem_iUnion.2 ⟨n,he,(physicalBound_iff hx.1).2 (hR.trans (closedBall_subset_closedBall hn))⟩
++      · intro n
++        obtain ⟨P₀,hP₀,Y,hY,hYeq⟩ := hWin (n+1) (by positivity) t₀ (by dsimp [t₀]; positivity)
++        letI : IsProbabilityMeasure P₀ := hP₀
++        have hx' : ∀ᵐ p ∂(P.prod P₀), (X p.1).valid ∧ Continuous (W p.1) ∧ V p.1 = W p.1 ∘ (X p.1).cap :=
++          Measure.quasiMeasurePreserving_fst.ae (hX.and hW)
++        have hs : ∀ᵐ p ∂(P.prod P₀), p.1 ∈ B n → (Y p).W ∈ cylinder I D := by
++          filter_upwards [hYeq,hx'] with p he hx hp
++          have htrack : (X p.1).track t₀ ⊆ ball 0 ((n:ℝ)+1) :=
++            ((physicalBound_iff hx.1.1).1 hp.2).trans (closedBall_subset_ball (by linarith))
++          have hcap : K ≤ (X p.1).cap t₀ := by
++            have hh := hp.1.2
++            change (K:ℝ) ≤ observedCapacity (X p.1) t₀ at hh
++            rw [observedCapacity_eq hx.1] at hh
++            exact_mod_cast hh
++          have hEq : I.restrict (Y p).W = I.restrict (W p.1) := by
++            funext i
++            obtain ⟨t,ht,hct⟩ := cap_range_Icc hx.1 ((hK i).trans hcap)
++            change (Y p).W i.val = W p.1 i.val
++            rw [←hct,he htrack t ht,hx.2.2]
++            rfl
++          change I.restrict (Y p).W ∈ D
++          rw [hEq]
++          exact hp.1.1
++        calc P (B n) = (P.prod P₀) (Prod.fst ⁻¹' B n) := by
++                rw [←Measure.map_apply measurable_fst (hBm n),Measure.map_fst_prod,measure_univ,one_smul]
++          _ ≤ (P.prod P₀) (Y ⁻¹' (Drive.W ⁻¹' cylinder I D)) := measure_mono_ae hs
++          _ = ν (Drive.W ⁻¹' cylinder I D) := by
++            rw [←hY.2,Measure.map_apply_of_aemeasurable hY.1 (measurable_driveW (hD.cylinder _))]
++    let B := fun N : ℕ => ⋂ T : ℕ, ⋂ (_ : N ≤ T), E T
++    have hBmono : Monotone B := fun i j hij x hx => mem_iInter.2 fun T => mem_iInter.2 fun ht =>
++      mem_iInter.1 (mem_iInter.1 hx T) (hij.trans ht)
++    apply measure_le_of_exhaustion hBmono ?_ (fun N => (measure_mono (iInter_subset_of_subset N (iInter_subset_of_subset le_rfl (Subset.rfl)))).trans (hE N))
++    filter_upwards [hX,hinf] with x hx hf ha
++    have ht : Tendsto (fun T : ℕ => (T : ℝ≥0)+1) atTop atTop := tendsto_atTop_mono (fun T => le_add_of_nonneg_right zero_le) tendsto_natCast_atTop_atTop
++    obtain ⟨N,hN⟩ := eventually_atTop.1 ((hf.comp ht).eventually_ge_atTop K)
++    refine mem_iUnion.2 ⟨N,mem_iInter.2 fun T => mem_iInter.2 fun ht => ⟨ha,?_⟩⟩
++    change (K:ℝ) ≤ observedCapacity (X x) ((T:ℝ≥0)+1)
++    rw [observedCapacity_eq hx]
++    exact_mod_cast hN T ht
++  have hprob : IsProbabilityMeasure (P.map W) := inferInstance
++  have hprob' : IsProbabilityMeasure (ν.map Drive.W) := inferInstance
++  refine ext_of_generate_finite (measurableCylinders (fun _ : ℝ≥0 => ℝ)) generateFrom_measurableCylinders.symm
++    isPiSystem_measurableCylinders (fun s hs => ?_) (by simp [measure_univ])
++  obtain ⟨I,D,hD,rfl⟩ := (mem_measurableCylinders _).mp hs
++  rw [Measure.map_apply hWm (hD.cylinder _),Measure.map_apply measurable_driveW (hD.cylinder _)]
++  apply le_antisymm (hmono I D hD)
++  have hcompl := hmono I Dᶜ hD.compl
++  have hAm : MeasurableSet (cylinder I D : Set (ℝ≥0 → ℝ)) := hD.cylinder I
++  have hP := measure_add_measure_compl (μ := P) (hWm hAm)
++  have hν := measure_add_measure_compl (μ := ν) (measurable_driveW hAm)
++  have hcompl' : P (W ⁻¹' cylinder I D)ᶜ ≤ ν (Drive.W ⁻¹' cylinder I D)ᶜ := hcompl
++  apply ENNReal.le_of_add_le_add_right (measure_ne_top P (W ⁻¹' cylinder I D)ᶜ)
++  calc
++    ν (Drive.W ⁻¹' cylinder I D)+P (W ⁻¹' cylinder I D)ᶜ ≤
++        ν (Drive.W ⁻¹' cylinder I D)+ν (Drive.W ⁻¹' cylinder I D)ᶜ := add_le_add_right hcompl' _
++    _ = 1 := hν.trans measure_univ
++    _ = P (W ⁻¹' cylinder I D)+P (W ⁻¹' cylinder I D)ᶜ := (hP.trans measure_univ).symm
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4JacobiAlgebra.lean b/IGBlueprint/Lib/N29_4JacobiAlgebra.lean
+new file mode 100644
+index 00000000..a6981d55
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4JacobiAlgebra.lean
+@@ -0,0 +1,47 @@
++import IGBlueprint.Lib.N29_4
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++
++/-- The negative drift bound on the physical-time normalized gap,
++expressed relative to the derivative of the total support gap. -/
++theorem jacobi_physical_drift {p vL vR b W L R : ℝ} {n : ℤ} (hp : 0 < p)
++    (hL : 0 < 2+vL ∧ 2+vL ≤ p/2) (hR : 0 < 2+vR ∧ 2+vR ≤ p/2)
++    (hLW : L < W) (hWR : W < R) (hb : |b| *(R-L) ≤ p) (hn : n ≠ 0) :
++    let X := (W-L)/(R-L)
++    let d := 2/(R-W)+2/(W-L)
++    let h := (2+vL-n*p)/(W-L)-(vR+n*p)/(R-W)+b
++    if 0 < n then h-X*d ≤ -(p/8)*d else (d-h)-(1-X)*d ≤ -(p/8)*d := by
++  let D := R-L
++  let X := (W-L)/D
++  let d := 2/(R-W)+2/(W-L)
++  let h := (2+vL-n*p)/(W-L)-(vR+n*p)/(R-W)+b
++  have hD : 0 < D := sub_pos.2 (hLW.trans hWR)
++  have hX : 0 ≤ X ∧ X ≤ 1 := ⟨div_nonneg (sub_nonneg.2 hLW.le) hD.le,
++    div_le_one_of_le₀ (by dsimp [D]; linarith) hD.le⟩
++  have halg : (h-X*d)*((W-L)*(R-W)/D) =
++      (2+vL-n*p)-(4+vL+vR)*X+b*D*X*(1-X) := by
++    dsimp [h,d,X,D]
++    field_simp [(sub_pos.2 hLW).ne',(sub_pos.2 hWR).ne',(sub_pos.2 (hLW.trans hWR)).ne']
++    ring
++  have hprod : d*((W-L)*(R-W)/D) = 2 := by
++    dsimp [d,D]
++    field_simp [(sub_pos.2 hLW).ne',(sub_pos.2 hWR).ne',(sub_pos.2 (hLW.trans hWR)).ne']
++    ring
++  have hcoef : 0 < (W-L)*(R-W)/D := div_pos (mul_pos (sub_pos.2 hLW) (sub_pos.2 hWR)) hD
++  change if 0 < n then h-X*d ≤ -(p/8)*d else (d-h)-(1-X)*d ≤ -(p/8)*d
++  split_ifs with hn'
++  · apply le_of_mul_le_mul_right _ hcoef
++    rw [halg,show -(p/8)*d*((W-L)*(R-W)/D) = -(p/8)*(d*((W-L)*(R-W)/D)) from by ring,hprod]
++    exact (jacobi_drift_neg (by omega : 1 ≤ n) hp hL hR hX hD.le hb).trans_eq (by ring)
++  · have hh := jacobi_drift_pos (by omega : n ≤ -1) hp hL hR hX hD.le hb
++    apply le_of_mul_le_mul_right _ hcoef
++    rw [show ((d-h)-(1-X)*d)*((W-L)*(R-W)/D) = -((h-X*d)*((W-L)*(R-W)/D)) from by ring,halg,
++      show -(p/8)*d*((W-L)*(R-W)/D) = -(p/8)*(d*((W-L)*(R-W)/D)) from by ring,hprod]
++    linarith
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4LocalWindowFamily.lean b/IGBlueprint/Lib/N29_4LocalWindowFamily.lean
+index 037deaae..daeba681 100644
+--- a/IGBlueprint/Lib/N29_4LocalWindowFamily.lean
++++ b/IGBlueprint/Lib/N29_4LocalWindowFamily.lean
+@@ -73,13 +73,15 @@ theorem ordinary_local_window_family {Ω : Type} [mΩ : MeasurableSpace Ω] {P :
+           Z t x = U t x^2-4*((X x).cap (cutAt τ t x) : ℝ)) :
+     ∃ ν : Measure Drive, IsProbabilityMeasure ν ∧
+       (∀ᵐ a ∂ν, a.life = ⊤ ∧ Continuous a.W ∧ ∀ s i, Continuous (a.V s i)) ∧
++      (∀ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (P' : Measure Ω') (F' : Filtration ℝ≥0 mΩ')
++        (X' : Ω' → Drive) B', Evolves q w P' F' X' B' → P'.map (fun x => (X' x).killed w) = ν) ∧
+       ∀ (R : ℝ), 0 < R → ∀ (T : ℝ≥0), 0 < T →
+         ∃ (P₀ : Measure (ℕ → ℝ)) (_ : IsProbabilityMeasure P₀) (Y : Ω × (ℕ → ℝ) → Drive),
+           HasLawOn (P.prod P₀) Y ν ∧
+           ∀ᵐ p ∂(P.prod P₀), (X p.1).track T ⊆ ball 0 R →
+             ∀ t ≤ T, (Y p).W ((X p.1).cap t) = V p.1 t := by
+   obtain ⟨ν,hν,hνc,hνlaw⟩ := reference_driving_law hq hw
+-  refine ⟨ν,hν,hνc,fun R hR T hT => ?_⟩
++  refine ⟨ν,hν,hνc,hνlaw,fun R hR T hT => ?_⟩
+   obtain ⟨τ,hτ,hτT,hτe,U,Z,hU,hZ,hUZ⟩ := hfirst R hR T
+   have hg : ∀ᵐ x ∂P, (X x).valid ∧ Continuous (V x) ∧ (X x).driven (V x) ∧
+       ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ x → (X x).track t ⊆ closedBall 0 R ∧
+diff --git a/IGBlueprint/Lib/N29_4LogGap.lean b/IGBlueprint/Lib/N29_4LogGap.lean
+new file mode 100644
+index 00000000..cc5bec25
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4LogGap.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N29_4RatioSums
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open MathFin
++
++/-- Logarithmic clock identity for a positive continuous gap with
++integrable time derivative. The two endpoint-weight sums squeeze the
++log increment, so only absolute continuity of the primitive is used. -/
++theorem integral_log_gap {D θ : ℝ≥0 → ℝ} {d : ℝ → ℝ} (hθ : Continuous θ)
++    {s t : ℝ≥0} (hst : s ≤ t) (hd : IntervalIntegrable d volume s t)
++    (hD : ∀ u ∈ Icc s t, ∀ v ∈ Icc s t, u ≤ v → D v-D u = ∫ r in (u:ℝ)..(v:ℝ), d r)
++    (hpos : ∀ u ∈ Icc s t, 0 < D u) (hinv : ∀ u ∈ Icc s t, θ u = (D u)⁻¹) :
++    (∫ r in (s:ℝ)..(t:ℝ), θ r.toNNReal*d r) = Real.log (D t)-Real.log (D s) := by
++  have hL := tendsto_weighted_primitive_sum (hθ.comp continuous_fst) hst hd
++  have hR := tendsto_weighted_primitive_sum (hθ.comp continuous_snd) hst hd
++  have help (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
++      b⁻¹*(b-a) ≤ Real.log b-Real.log a ∧ Real.log b-Real.log a ≤ a⁻¹*(b-a) := by
++    have h1 := Real.log_le_sub_one_of_pos (div_pos hb ha)
++    rw [Real.log_div hb.ne' ha.ne'] at h1
++    have h2 := Real.log_le_sub_one_of_pos (div_pos ha hb)
++    rw [Real.log_div ha.ne' hb.ne'] at h2
++    constructor
++    · calc
++        _ = -(a/b-1) := by field_simp; ring
++        _ ≤ _ := by linarith
++    · calc
++        _ ≤ b/a-1 := h1
++        _ = _ := by field_simp
++  have hb : ∀ᶠ n : ℕ in atTop,
++      (∑ k ∈ range n, θ (unifPartIcc s t n (k+1))*(∫ r in (unifPartIcc s t n k:ℝ≥0)..(unifPartIcc s t n (k+1):ℝ≥0), d r)) ≤
++          Real.log (D t)-Real.log (D s) ∧
++      Real.log (D t)-Real.log (D s) ≤ (∑ k ∈ range n, θ (unifPartIcc s t n k)*
++        (∫ r in (unifPartIcc s t n k:ℝ≥0)..(unifPartIcc s t n (k+1):ℝ≥0), d r)) := by
++    filter_upwards [eventually_ne_atTop 0] with n hn
++    let π := unifPartIcc s t n
++    have hπ : Monotone π := unifPartIcc_mono s t n
++    have h0 : π 0 = s := unifPartIcc_zero s t n
++    have hlast : π n = t := unifPartIcc_self hst hn
++    have hmem (k : ℕ) (hk : k ≤ n) : π k ∈ Icc s t := ⟨h0 ▸ hπ (Nat.zero_le k),(hπ hk).trans_eq hlast⟩
++    have hsum : (∑ k ∈ range n, (Real.log (D (π (k+1)))-Real.log (D (π k)))) = Real.log (D t)-Real.log (D s) := by
++      rw [sum_range_sub (fun k => Real.log (D (π k))) n,h0,hlast]
++    constructor
++    · rw [←hsum]
++      apply sum_le_sum
++      intro k hk
++      have hk' := mem_range.1 hk
++      rw [hinv _ (hmem (k+1) hk'),←hD _ (hmem k hk'.le) _ (hmem (k+1) hk') (hπ (Nat.le_succ k))]
++      exact (help _ _ (hpos _ (hmem k hk'.le)) (hpos _ (hmem (k+1) hk'))).1
++    · rw [←hsum]
++      apply sum_le_sum
++      intro k hk
++      have hk' := mem_range.1 hk
++      rw [hinv _ (hmem k hk'.le),←hD _ (hmem k hk'.le) _ (hmem (k+1) hk') (hπ (Nat.le_succ k))]
++      exact (help _ _ (hpos _ (hmem k hk'.le)) (hpos _ (hmem (k+1) hk'))).2
++  exact le_antisymm (le_of_tendsto hR (hb.mono fun _ hn => hn.1)) (ge_of_tendsto hL (hb.mono fun _ hn => hn.2))
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4NoGapEntrance.lean b/IGBlueprint/Lib/N29_4NoGapEntrance.lean
+new file mode 100644
+index 00000000..2d78e068
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4NoGapEntrance.lean
+@@ -0,0 +1,189 @@
++import IGBlueprint.Lib.N29_4WeightedNoise
++import IGBlueprint.Lib.N29_4LogGap
++import IGBlueprint.Lib.N29_4
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open MathFin
++
++/-- A bounded nonnegative normalized gap cannot enter from zero when its
++normalized drift is bounded above by a strictly negative multiple of
++the logarithmic clock. The estimate uses predictable increment sums and
++Fatou, and allows integrable singular force drifts at the boundary. -/
++theorem no_gap_entrance {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {M D N H : ℝ≥0 → Ω → ℝ}
++    (hM : Martingale M F P) {K : ℝ} (hK : 0 ≤ K)
++    (hMb : ∀ᵐ x ∂P, ∀ t, |M t x| ≤ K)
++    (hDa : StronglyAdapted F D) (hDc : ∀ x, Continuous (D · x))
++    (hDmono : ∀ x, Monotone (D · x)) (hD0 : ∀ x, D 0 x = 0)
++    (hNc : ∀ x, Continuous (N · x)) {T : ℝ≥0} (hT : 0 < T)
++    (hpos : ∀ᵐ x ∂P, ∀ t : ℝ≥0, 0 < t → 0 < D t x)
++    (hN : ∀ᵐ x ∂P, ∀ t, 0 ≤ N t x ∧ N t x ≤ D t x ∧ N t x = M t x+H t x)
++    {d h : ℝ → Ω → ℝ} {c : ℝ} (hc : 0 < c)
++    (hpath : ∀ᵐ x ∂P, IntervalIntegrable (d · x) volume 0 T ∧ IntervalIntegrable (h · x) volume 0 T ∧
++      (∀ u v : ℝ≥0, u ≤ v → v ≤ T → D v x-D u x = ∫ r in (u:ℝ)..(v:ℝ), d r x) ∧
++      (∀ u v : ℝ≥0, u ≤ v → v ≤ T → H v x-H u x = ∫ r in (u:ℝ)..(v:ℝ), h r x) ∧
++      ∀ᵐ r ∂(volume : Measure ℝ), r ∈ Ioc 0 (T:ℝ) →
++        h r x-(N r.toNNReal x / D r.toNNReal x)*d r x ≤ -c*d r x) : False := by
++  have estimate (s : ℝ≥0) (hs : 0 < s) (hst : s ≤ T) (δ : ℝ) (hδ : 0 < δ) :
++      ∫⁻ x in {x | δ ≤ D s x}, ENNReal.ofReal (Real.log (D T x)-Real.log (D s x)) ∂P ≤ ENNReal.ofReal c⁻¹ := by
++    let E := {x | δ ≤ D s x}
++    have hE : MeasurableSet[F s] E := measurableSet_le measurable_const (hDa s).measurable
++    have hEm := F.le s E hE
++    let θ := fun t x => (max δ (D t x))⁻¹
++    let X := fun t x => θ t x*N t x
++    have hθa : StronglyAdapted F θ := fun t => ((measurable_const.max (hDa t).measurable).inv).stronglyMeasurable
++    have hθc (x : Ω) : Continuous (θ · x) := (continuous_const.max (hDc x)).inv₀ fun t => (hδ.trans_le (le_max_left _ _)).ne'
++    have hXc (x : Ω) : Continuous (X · x) := (hθc x).mul (hNc x)
++    have hθb (t : ℝ≥0) (x : Ω) : 0 ≤ θ t x ∧ θ t x ≤ δ⁻¹ :=
++      ⟨inv_nonneg.2 (hδ.le.trans (le_max_left _ _)),(inv_le_inv₀ (hδ.trans_le (le_max_left _ _)) hδ).2 (le_max_left _ _)⟩
++    have hθmono (x : Ω) : Antitone (θ · x) := fun u v huv =>
++      (inv_le_inv₀ (hδ.trans_le (le_max_left _ _)) (hδ.trans_le (le_max_left _ _))).2 (max_le_max_left _ (hDmono x huv))
++    let J := fun x => X T x-X s x+(∫ r in (s:ℝ)..(T:ℝ), θ r.toNNReal x*X r.toNNReal x*d r x)-
++      ∫ r in (s:ℝ)..(T:ℝ), θ r.toNNReal x*h r x
++    have hpath' : ∀ᵐ x ∂P, x ∈ E →
++        Tendsto (fun n : ℕ => ∑ k ∈ range n,
++          θ (unifPartIcc s T n k) x*(M (unifPartIcc s T n (k+1)) x-M (unifPartIcc s T n k) x)) atTop (𝓝 (J x)) ∧
++        -1+c*(Real.log (D T x)-Real.log (D s x)) ≤ J x := by
++      filter_upwards [hN,hpath] with x hn hp he
++      have hsT : (s:ℝ) ≤ T := by exact_mod_cast hst
++      have hsub : uIcc (s:ℝ) T ⊆ uIcc (0:ℝ) T := by
++        rw [uIcc_of_le hsT,uIcc_of_le (by positivity : (0:ℝ) ≤ T)]
++        exact Icc_subset_Icc (by positivity) le_rfl
++      have hdi := hp.1.mono_set hsub
++      have hhi := hp.2.1.mono_set hsub
++      have hDe (t : ℝ≥0) (ht : s ≤ t) : δ ≤ D t x := he.trans (hDmono x ht)
++      have hinv (t : ℝ≥0) (ht : t ∈ Icc s T) : θ t x = (D t x)⁻¹ := by unfold θ; rw [max_eq_right (hDe t ht.1)]
++      have hpos' (t : ℝ≥0) (ht : t ∈ Icc s T) : 0 < D t x := hδ.trans_le (hDe t ht.1)
++      have hD' (u : ℝ≥0) (hu : u ∈ Icc s T) (v : ℝ≥0) (hv : v ∈ Icc s T) (huv : u ≤ v) := hp.2.2.1 u v huv hv.2
++      have hH' (u : ℝ≥0) (hu : u ∈ Icc s T) (v : ℝ≥0) (hv : v ∈ Icc s T) (huv : u ≤ v) := hp.2.2.2.1 u v huv hv.2
++      have hrel (t : ℝ≥0) (ht : t ∈ Icc s T) : D t x*X t x = M t x+H t x := by
++        unfold X; rw [hinv t ht,←mul_assoc,mul_inv_cancel₀ (hpos' t ht).ne',one_mul,(hn t).2.2]
++      have hθD (t : ℝ≥0) (ht : t ∈ Icc s T) : θ t x*D t x = 1 := by rw [hinv t ht,inv_mul_cancel₀ (hpos' t ht).ne']
++      refine ⟨ratio_increment_limit (M := (M · x)) (D := (D · x)) (H := (H · x)) (X := (X · x)) (θ := (θ · x))
++        (d := (d · x)) (h := (h · x)) (hXc x) (hθc x) hst hdi hhi hD' hH' hrel hθD,?_⟩
++      have hlog := integral_log_gap (D := (D · x)) (θ := (θ · x)) (d := (d · x)) (hθc x) hst hdi hD' hpos' hinv
++      have hXi (t : ℝ≥0) (ht : t ∈ Icc s T) : 0 ≤ X t x ∧ X t x ≤ 1 := by
++        unfold X; rw [hinv t ht]
++        exact ⟨mul_nonneg (inv_nonneg.2 (hpos' t ht).le) (hn t).1,
++          (mul_le_mul_of_nonneg_left (hn t).2.1 (inv_nonneg.2 (hpos' t ht).le)).trans_eq (inv_mul_cancel₀ (hpos' t ht).ne')⟩
++      have h1 : IntervalIntegrable (fun r : ℝ => θ r.toNNReal x*X r.toNNReal x*d r x) volume s T :=
++        hdi.continuousOn_mul (((hθc x).mul (hXc x)).comp continuous_real_toNNReal).continuousOn
++      have h2 : IntervalIntegrable (fun r : ℝ => θ r.toNNReal x*h r x) volume s T :=
++        hhi.continuousOn_mul ((hθc x).comp continuous_real_toNNReal).continuousOn
++      have h3 : IntervalIntegrable (fun r : ℝ => θ r.toNNReal x*d r x) volume s T :=
++        hdi.continuousOn_mul ((hθc x).comp continuous_real_toNNReal).continuousOn
++      have hineq : (∫ r in (s:ℝ)..(T:ℝ), c*(θ r.toNNReal x*d r x)) ≤
++          ∫ r in (s:ℝ)..(T:ℝ), θ r.toNNReal x*X r.toNNReal x*d r x-θ r.toNNReal x*h r x := by
++        apply intervalIntegral.integral_mono_ae_restrict hsT (h3.const_mul c) (h1.sub h2)
++        change ∀ᵐ r ∂(volume.restrict (Icc (s:ℝ) T)), c*(θ r.toNNReal x*d r x) ≤ θ r.toNNReal x*X r.toNNReal x*d r x-θ r.toNNReal x*h r x
++        rw [ae_restrict_iff' measurableSet_Icc]
++        filter_upwards [hp.2.2.2.2] with r hr hrmem
++        have hr0 : 0 < r := (show (0:ℝ) < s by exact_mod_cast hs).trans_le hrmem.1
++        have hrI : r.toNNReal ∈ Icc s T := by
++          constructor
++          · exact_mod_cast (show (s:ℝ) ≤ r.toNNReal from by rw [Real.coe_toNNReal _ hr0.le]; exact hrmem.1)
++          · exact Real.toNNReal_le_iff_le_coe.2 hrmem.2
++        have hXeq : X r.toNNReal x = N r.toNNReal x / D r.toNNReal x := by unfold X; rw [hinv _ hrI,div_eq_mul_inv,mul_comm]
++        have hle := mul_le_mul_of_nonneg_left (hr ⟨hr0,hrmem.2⟩) (hθb r.toNNReal x).1
++        rw [←hXeq] at hle
++        linarith
++      rw [intervalIntegral.integral_const_mul,hlog,intervalIntegral.integral_sub h1 h2] at hineq
++      change -1+c*(Real.log (D T x)-Real.log (D s x)) ≤ _
++      unfold J
++      linarith [(hXi T ⟨hst,le_rfl⟩).1,(hXi s ⟨le_rfl,hst⟩).2]
++    obtain ⟨hJi,hJ0⟩ := integral_weighted_noise_zero (θ := θ) (J := J) (E := E) hM hK hMb hθa hθb hθmono hst hE
++      (hpath'.mono fun x hx he => (hx he).1)
++    have hJi' : Integrable J (P.restrict E) := (integrable_indicator_iff (f := J) hEm).1 hJi
++    have hupper : ∀ᵐ x ∂(P.restrict E), Real.log (D T x)-Real.log (D s x) ≤ c⁻¹*(J x+1) := by
++      rw [ae_restrict_iff' hEm]
++      filter_upwards [hpath'] with x hx he
++      rw [←div_eq_inv_mul,le_div_iff₀ hc]
++      linarith [(hx he).2]
++    have hnonneg : ∀ᵐ x ∂(P.restrict E), 0 ≤ c⁻¹*(J x+1) := by
++      filter_upwards [hupper,ae_restrict_mem hEm] with x hx he
++      refine (sub_nonneg.2 (Real.log_le_log (hδ.trans_le he) (hDmono x hst))).trans hx
++    calc
++      _ ≤ ∫⁻ x in E, ENNReal.ofReal (c⁻¹*(J x+1)) ∂P := lintegral_mono_ae (hupper.mono fun _ hx => ENNReal.ofReal_le_ofReal hx)
++      _ = ENNReal.ofReal (∫ x in E, c⁻¹*(J x+1) ∂P) := (ofReal_integral_eq_lintegral_ofReal ((hJi'.add (integrable_const _)).const_mul _) hnonneg).symm
++      _ ≤ ENNReal.ofReal c⁻¹ := by
++        apply ENNReal.ofReal_le_ofReal
++        rw [integral_const_mul,integral_add hJi' (integrable_const _),hJ0,zero_add,integral_const]
++        simp only [smul_eq_mul,mul_one]
++        exact mul_le_of_le_one_right (inv_nonneg.2 hc.le) (ENNReal.toReal_le_of_le_ofReal (by norm_num) (by simpa using prob_le_one (μ := P) (s := E)))
++  -- Remove the deterministic lower cut on the gap using monotone convergence.
++  have estimate' (s : ℝ≥0) (hs : 0 < s) (hst : s ≤ T) :
++      ∫⁻ x in {x | 0 < D s x}, ENNReal.ofReal (Real.log (D T x)-Real.log (D s x)) ∂P ≤ ENNReal.ofReal c⁻¹ := by
++    let E := fun n : ℕ => {x | 1/((n:ℝ)+1) ≤ D s x}
++    let Y := fun x => ENNReal.ofReal (Real.log (D T x)-Real.log (D s x))
++    have hYm : Measurable Y := (Real.measurable_log.comp ((hDa T).mono (F.le T)).measurable |>.sub
++      (Real.measurable_log.comp ((hDa s).mono (F.le s)).measurable)).ennreal_ofReal
++    have hEm (n : ℕ) : MeasurableSet (E n) := measurableSet_le measurable_const ((hDa s).mono (F.le s)).measurable
++    have hmono : Monotone E := by
++      intro i j hij x hx
++      change 1/((i:ℝ)+1) ≤ D s x at hx
++      change 1/((j:ℝ)+1) ≤ D s x
++      refine (div_le_div_of_nonneg_left (by norm_num) (by positivity : 0 < (i:ℝ)+1) ?_).trans hx
++      exact add_le_add_left (by exact_mod_cast hij : (i:ℝ) ≤ j) 1
++    let G := fun n => (E n).indicator Y
++    have hGm (n : ℕ) : Measurable (G n) := hYm.indicator (hEm n)
++    have hGmono : Monotone G := fun i j hij => indicator_le_indicator_of_subset (hmono hij) (fun _ => bot_le)
++    have heq : (fun x => ⨆ n, G n x) = {x | 0 < D s x}.indicator Y := by
++      funext x
++      by_cases hx : 0 < D s x
++      · rw [indicator_of_mem (show x ∈ {x | 0 < D s x} from hx)]
++        obtain ⟨n,hn⟩ := exists_nat_ge (D s x)⁻¹
++        have he : x ∈ E n := by
++          change 1/((n:ℝ)+1) ≤ D s x
++          rw [div_le_iff₀ (by positivity)]
++          have hh : 1 ≤ D s x * n := by
++            calc 1 = D s x*(D s x)⁻¹ := (mul_inv_cancel₀ hx.ne').symm
++              _ ≤ _ := mul_le_mul_of_nonneg_left hn hx.le
++          nlinarith
++        refine le_antisymm (iSup_le fun i => ?_) ?_
++        · change (E i).indicator Y x ≤ Y x
++          by_cases hi : x ∈ E i <;> simp [hi]
++        · exact (indicator_of_mem he Y).symm.le.trans (le_iSup (fun i => G i x) n)
++      · rw [indicator_of_notMem (show x ∉ {x | 0 < D s x} from hx)]
++        apply iSup_eq_bot.2
++        intro n
++        apply indicator_of_notMem
++        intro hn
++        exact hx ((by positivity : (0:ℝ) < 1/((n:ℝ)+1)).trans_le hn)
++    rw [←lintegral_indicator (measurableSet_lt measurable_const ((hDa s).mono (F.le s)).measurable),←heq]
++    change (∫⁻ x, ⨆ n, G n x ∂P) ≤ _
++    rw [lintegral_iSup hGm hGmono]
++    apply iSup_le
++    intro n
++    rw [lintegral_indicator (hEm n)]
++    exact estimate s hs hst _ (by positivity)
++  let s := fun n : ℕ => T/((n:ℝ≥0)+1)
++  have hs (n : ℕ) : 0 < s n := by unfold s; positivity
++  have hst (n : ℕ) : s n ≤ T := by unfold s; exact div_le_self zero_le (by simp)
++  have hden : Tendsto (fun n : ℕ => (n:ℝ≥0)+1) atTop atTop :=
++    tendsto_atTop_mono (fun n => le_add_of_nonneg_right zero_le) tendsto_natCast_atTop_atTop
++  have hslim : Tendsto s atTop (𝓝 0) := by
++    apply NNReal.tendsto_coe.1
++    have hh : Tendsto (fun n : ℕ => (n:ℝ)+1) atTop atTop := tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
++    simpa [s,NNReal.coe_div] using (tendsto_const_nhds (x := (T:ℝ))).div_atTop hh
++  have hn := fatou_null P (A := univ) MeasurableSet.univ
++    (Ak := fun n => {x | 0 < D (s n) x}) (fun n => measurableSet_lt measurable_const ((hDa _).mono (F.le _)).measurable)
++    (Y := fun n x => ENNReal.ofReal (Real.log (D T x)-Real.log (D (s n) x)))
++    (fun n => ((Real.measurable_log.comp ((hDa T).mono (F.le T)).measurable).sub
++      (Real.measurable_log.comp ((hDa _).mono (F.le _)).measurable)).ennreal_ofReal)
++    ENNReal.ofReal_lt_top (fun n => estimate' _ (hs n) (hst n)) ?_
++  · rw [measure_univ] at hn; exact one_ne_zero hn
++  · filter_upwards [hpos] with x hx _
++    refine ⟨Eventually.of_forall fun n => hx _ (hs n),?_⟩
++    have hDlim : Tendsto (fun n => D (s n) x) atTop (𝓝 0) := by
++      simpa [Function.comp_def,hD0 x] using (hDc x).continuousAt.tendsto.comp hslim
++    have hDlim' : Tendsto (fun n => D (s n) x) atTop (𝓝[>] 0) :=
++      tendsto_nhdsWithin_iff.2 ⟨hDlim,Eventually.of_forall fun n => hx _ (hs n)⟩
++    exact ENNReal.tendsto_ofReal_atTop.comp (tendsto_atTop_add_const_left _ _ (tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsGT_zero.comp hDlim')))
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4RatioSums.lean b/IGBlueprint/Lib/N29_4RatioSums.lean
+new file mode 100644
+index 00000000..13f27397
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4RatioSums.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N29_4ACWeightedSum
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open MathFin
++
++/-- Quotient rule in predictable weighted-increment form. Only the two
++finite-variation coordinates require a time density. -/
++theorem ratio_increment_limit {M D H X θ : ℝ≥0 → ℝ} {d h : ℝ → ℝ}
++    (hX : Continuous X) (hθ : Continuous θ) {s t : ℝ≥0} (hst : s ≤ t)
++    (hd : IntervalIntegrable d volume s t) (hh : IntervalIntegrable h volume s t)
++    (hD : ∀ u ∈ Icc s t, ∀ v ∈ Icc s t, u ≤ v → D v-D u = ∫ r in (u:ℝ)..(v:ℝ), d r)
++    (hH : ∀ u ∈ Icc s t, ∀ v ∈ Icc s t, u ≤ v → H v-H u = ∫ r in (u:ℝ)..(v:ℝ), h r)
++    (hrel : ∀ u ∈ Icc s t, D u*X u = M u+H u)
++    (hinv : ∀ u ∈ Icc s t, θ u*D u = 1) :
++    Tendsto (fun n : ℕ => ∑ k ∈ range n, θ (unifPartIcc s t n k)*
++      (M (unifPartIcc s t n (k+1))-M (unifPartIcc s t n k))) atTop
++      (𝓝 (X t-X s+(∫ r in (s:ℝ)..(t:ℝ), θ r.toNNReal*X r.toNNReal*d r) -
++        ∫ r in (s:ℝ)..(t:ℝ), θ r.toNNReal*h r)) := by
++  have h1 := tendsto_weighted_primitive_sum ((hθ.comp continuous_fst).mul (hX.comp continuous_snd)) hst hd
++  have h2 := tendsto_weighted_primitive_sum (hθ.comp continuous_fst) hst hh
++  apply ((tendsto_const_nhds.add h1).sub h2).congr'
++  filter_upwards [eventually_ne_atTop 0] with n hn
++  let π := unifPartIcc s t n
++  have hπ : Monotone π := unifPartIcc_mono s t n
++  have h0 : π 0 = s := unifPartIcc_zero s t n
++  have hlast : π n = t := unifPartIcc_self hst hn
++  have hmem (k : ℕ) (hk : k ≤ n) : π k ∈ Icc s t := ⟨h0 ▸ hπ (Nat.zero_le k),(hπ hk).trans_eq hlast⟩
++  have hinc (k : ℕ) (hk : k < n) : θ (π k)*(M (π (k+1))-M (π k)) =
++      X (π (k+1))-X (π k)+ θ (π k)*X (π (k+1))*(∫ r in (π k:ℝ)..(π (k+1):ℝ), d r) -
++        θ (π k)*(∫ r in (π k:ℝ)..(π (k+1):ℝ), h r) := by
++    rw [←hD _ (hmem k hk.le) _ (hmem (k+1) hk) (hπ (Nat.le_succ k)),
++      ←hH _ (hmem k hk.le) _ (hmem (k+1) hk) (hπ (Nat.le_succ k))]
++    have ha := hrel _ (hmem k hk.le)
++    have hb := hrel _ (hmem (k+1) hk)
++    have hc := hinv _ (hmem k hk.le)
++    calc
++      _ = θ (π k)*((D (π (k+1))*X (π (k+1))-H (π (k+1)))-(D (π k)*X (π k)-H (π k))) := by rw [ha,hb]; ring
++      _ = (θ (π k)*D (π k))*(X (π (k+1))-X (π k))+
++          θ (π k)*X (π (k+1))*(D (π (k+1))-D (π k))-θ (π k)*(H (π (k+1))-H (π k)) := by ring
++      _ = _ := by rw [hc,one_mul]
++  change X t-X s + (∑ k ∈ range n, θ (π k)*X (π (k+1))*(∫ r in (π k:ℝ)..(π (k+1):ℝ), d r)) -
++    (∑ k ∈ range n, θ (π k)*(∫ r in (π k:ℝ)..(π (k+1):ℝ), h r)) = _
++  rw [show (∑ k ∈ range n, θ (π k)*(M (π (k+1))-M (π k))) =
++      ∑ k ∈ range n, (X (π (k+1))-X (π k)+θ (π k)*X (π (k+1))*(∫ r in (π k:ℝ)..(π (k+1):ℝ), d r)-
++        θ (π k)*(∫ r in (π k:ℝ)..(π (k+1):ℝ), h r)) from sum_congr rfl (fun k hk => hinc k (mem_range.1 hk)),
++    sum_sub_distrib,sum_add_distrib,sum_range_sub (fun k => X (π k)) n,h0,hlast]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4SampleBounds.lean b/IGBlueprint/Lib/N29_4SampleBounds.lean
+new file mode 100644
+index 00000000..008dea55
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4SampleBounds.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N29_4ForceWindow
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric Complex
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.MartChar InteractingSLE.Sec7.PocketTraversal
++
++/-- A bounded physical prefix bounds the sampled stopped martingale and
++the two support endpoints uniformly. -/
++theorem sampled_window_bounds {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {X : Ω → HalfPath} {V : Ω → ℝ≥0 → ℝ} {t₀ : Ω → ℝ≥0} {w : Word} (hw : w.legal)
++    (e : ℝ) {R : ℝ} (hR : 0 < R) {W : ℝ≥0 → Ω → ℝ} {C : Ω → ℝ≥0}
++    (hWc : ∀ x, Continuous (W · x)) (hW0 : ∀ x, W 0 x = 0)
++    (hWs : ∀ t x, W t x = W (min t (C x)) x)
++    (hg : ∀ᵐ x ∂P, (X x).valid ∧ (X x).driven (V x) ∧ ∀ t ≤ t₀ x,
++      (X x).track t ⊆ closedBall 0 R ∧ fillH ((X x).track t) ⊆ closedBall 0 R ∧
++        V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t))
++    (hEq : ∀ᵐ x ∂P, C x = (X x).cap (t₀ x) ∧ ∀ t ≤ t₀ x, W ((X x).cap t) x = V x t) :
++    ∃ K : ℝ, 0 ≤ K ∧ ∀ᵐ x ∂P,
++      (C x : ℝ) ≤ R^2/2 ∧ ∀ u ≤ C x, |W u x| ≤ 6*R ∧
++        |geomLW W (fun _ => augX w .left) 0 u x| ≤ 6*R ∧
++        |geomRW W (fun _ => augX w .right) 0 u x| ≤ 6*R ∧
++        |martProc (jointρ (augRho w .left e) (augRho w .right e)) W
++          (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right))) u x| ≤ K := by
++  let L := (2+absTotal w .left+absTotal w .right+2*|e|) *(8*R^2+2*wordRadius w R)+|chi (1:ℝ)| *(32*R^2)
++  let K := L/2+|initialA w|
++  have hL : 0 ≤ L := by
++    dsimp [L]
++    have hword := wordRadius_ge w R
++    have hrad : 0 ≤ wordRadius w R := by linarith
++    have hLa := absTotal_nonneg w .left
++    have hRa := absTotal_nonneg w .right
++    positivity
++  refine ⟨K,by dsimp [K]; positivity,?_⟩
++  filter_upwards [hg,hEq] with x hx he
++  refine ⟨by rw [he.1]; exact cap_le_half_radius_sq hx.1 _ (hx.2.2 _ le_rfl).2.1,fun u hu => ?_⟩
++  obtain ⟨c,hc,hVc⟩ := hx.2.1.2.1
++  have hWv (r : ℝ≥0) : W r x = c (min r ((X x).cap (t₀ x))) := by
++    rw [hWs r x,he.1]
++    obtain ⟨t,ht,htc⟩ := cap_range_Icc hx.1 (min_le_right r ((X x).cap (t₀ x)))
++    rw [←htc,he.2 t ht,hVc]
++    rfl
++  obtain ⟨t,ht,hcap⟩ := cap_range_Icc hx.1 (show u ≤ (X x).cap (t₀ x) by rwa [←he.1])
++  have hh := hx.2.2 t ht
++  have hvl := edge_bound hx.1 t hR hh.2.1 hh.1 .left
++  have hvr := edge_bound hx.1 t hR hh.2.1 hh.1 .right
++  have hWb : |W u x| ≤ 6*R := by
++    rw [←hcap,he.2 t ht]
++    exact abs_le.2 ⟨(abs_le.1 hvl).1.trans hh.2.2.1,hh.2.2.2.trans (abs_le.1 hvr).2⟩
++  have hL0 : geomLW W (fun _ => augX w .left) 0 u x = (X x).edge .left t := by
++    have h := clamped_mark_read hx.1 hx.2.1 hc hVc (t₀ x) ht (hWc x) (hW0 x) hWv .left 0 (by simp)
++    have hB : 0 ≤ (X x).extent .left t := N29_3M.extent_nonneg hx.1.1 hx.1.2.1 (by simp [Side.sign]) t
++    simp [Side.sign,HalfPath.mark,hB,hcap] at h
++    simp only [geomLW,augX,Fin.cases_zero,neg_zero,Bessel.realPath]
++    change -(X x).edge .left t = RealFlow.rightImg (Bessel.realPath (fun t ω => -W t ω) x) 0 u at h
++    linarith
++  have hR0 : geomRW W (fun _ => augX w .right) 0 u x = (X x).edge .right t := by
++    have h := clamped_mark_read hx.1 hx.2.1 hc hVc (t₀ x) ht (hWc x) (hW0 x) hWv .right 0 (by simp)
++    have hB : 0 ≤ (X x).extent .right t := N29_3M.extent_nonneg hx.1.1 hx.1.2.1 (by simp [Side.sign]) t
++    simp [Side.sign,HalfPath.mark,hB,hcap] at h
++    exact h.symm
++  refine ⟨hWb,by rwa [hL0],by rwa [hR0],?_⟩
++  have hword := sampled_force_martProc hx.1 hw hx.2.1 hc hVc (t₀ x) (hWc x) (hW0 x) hWv e ht
++  have hword' : martProc (jointρ (augRho w .left e) (augRho w .right e)) W
++      (jointV (geomLW W (fun _ => augX w .left)) (geomRW W (fun _ => augX w .right))) u x =
++      readA (X x) w t (V x t) e-initialA w := by
++    rw [←hcap]
++    simp only [martProc,martValue,Fintype.sum_sum_type,jointV,jointρ,Sum.elim_inl,Sum.elim_inr,geomLW,geomRW,Bessel.realPath] at hword ⊢
++    exact hword
++  have hA := first_moment_bound hx.1 t (1:ℝ) hw 0 (V x t) e hR hh.2.1 hh.1 hh.2.2 le_rfl
++  have hAb : |readA (X x) w t (V x t) e| ≤ L/2 := by
++    dsimp [L]
++    simp only [Real.sqrt_one,inv_one,neg_one_mul,abs_neg,abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2),abs_one,one_mul] at hA
++    linarith
++  rw [hword']
++  exact (abs_sub _ _).trans (add_le_add_left hAb _)
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ShiftSplit.lean b/IGBlueprint/Lib/N29_4ShiftSplit.lean
+new file mode 100644
+index 00000000..8f1c25d5
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ShiftSplit.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N29_4InitialCollider
++import IGBlueprint.Lib.N29_4JacobiAlgebra
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Sec7.PocketTraversal
++
++/-- The zero-site group contributes its cumulative mass times the
++common support-end gap density. -/
++theorem augmented_zero_density_split (w : Word) (s : Side) (e : ℝ)
++    (g : Fin ((w.atSide s).length+1) → ℝ)
++    (hg : ∀ i, augX w s i = 0 → g i = g 0) :
++    (∑ i, augRho w s e i*g i) = (s.sign*e+w.cum s 0)*g 0+
++      ∑ i, if augX w s i = 0 then 0 else augRho w s e i*g i := by
++  have hmass := initial_collider_sum (w := w) s e (augX w s) 0
++    (fun i hi => hi.trans (show augX w s 0 = 0 from rfl).symm) (fun _ hi => hi)
++  simp only [show augX w s 0 = 0 from rfl,ite_true] at hmass
++  rw [Finset.sum_filter] at hmass
++  rw [←hmass,Finset.sum_mul,←Finset.sum_add_distrib]
++  apply Finset.sum_congr rfl
++  intro i _
++  by_cases hi : augX w s i = 0
++  · simp [hi,hg i hi]
++  · simp [hi]
++
++/-- A uniform small-driver bound keeps every nonzero mark a fixed
++strict distance from the driver. -/
++theorem remote_left_gap {Ω : Type} {W : ℝ≥0 → Ω → ℝ} (hWc : ∀ x, Continuous (W · x))
++    (hW0 : ∀ x, W 0 x = 0) {w : Word} (hw : w.legal) {δ : ℝ} (hδ : 0 < δ)
++    {x : Ω} {t : ℝ≥0} {i : Fin (w.left.length+1)}
++    (hsite : 2*δ ≤ |augX w .left i|) (hbound : |W t x| ≤ δ) :
++    δ ≤ W t x-geomLW W (fun _ => augX w .left) i t x := by
++  have hs : augX w .left i ≤ 0 := by simpa [Side.sign] using augX_side hw .left i
++  have hh := antitone_geomLW hWc (fun _ => augX w .left) x i (zero_le (a := t))
++  change geomLW W (fun _ => augX w .left) i t x ≤ geomLW W (fun _ => augX w .left) i 0 x at hh
++  rw [geomLW_zero (xL := fun _ => augX w .left) hWc hW0 hs] at hh
++  rw [abs_of_nonpos hs] at hsite
++  linarith [(abs_le.mp hbound).1]
++
++theorem remote_right_gap {Ω : Type} {W : ℝ≥0 → Ω → ℝ} (hWc : ∀ x, Continuous (W · x))
++    (hW0 : ∀ x, W 0 x = 0) {w : Word} (hw : w.legal) {δ : ℝ} (hδ : 0 < δ)
++    {x : Ω} {t : ℝ≥0} {j : Fin (w.right.length+1)}
++    (hsite : 2*δ ≤ |augX w .right j|) (hbound : |W t x| ≤ δ) :
++    δ ≤ geomRW W (fun _ => augX w .right) j t x-W t x := by
++  have hs : 0 ≤ augX w .right j := by simpa [Side.sign] using augX_side hw .right j
++  have hh := monotone_geomRW hWc (fun _ => augX w .right) x j (zero_le (a := t))
++  change geomRW W (fun _ => augX w .right) j 0 x ≤ geomRW W (fun _ => augX w .right) j t x at hh
++  rw [geomRW_zero (xR := fun _ => augX w .right) hWc hW0 hs] at hh
++  rw [abs_of_nonneg hs] at hsite
++  linarith [(abs_le.mp hbound).2]
++
++/-- A separated site's contribution to the remote drift is bounded by
++its absolute weight divided by the common separation. -/
++theorem remote_term_bound {δ a r : ℝ} (hδ : 0 < δ) (ha : δ ≤ |a|) :
++    |r*(2/a)| ≤ |r| *(2/δ) := by
++  rw [abs_mul,abs_div,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
++  exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by norm_num) hδ ha) (abs_nonneg _)
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4StoppedForcePrimitive.lean b/IGBlueprint/Lib/N29_4StoppedForcePrimitive.lean
+new file mode 100644
+index 00000000..c25fab8a
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4StoppedForcePrimitive.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N29_4InitialCollider
++import IGBlueprint.Lib.N29_4NoGapEntrance
++import InteractingSLE.Spec.Sec7.PocketMartLife
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open InteractingSLE InteractingSLE.MartChar
++
++/-- A geometric force path with no singular defect strictly before a
++finite horizon has the same primitive equation at the horizon by
++continuity, and after stopping its density is the truncated reciprocal
++gap. -/
++theorem stopped_force_primitive {W V : ℝ≥0 → ℝ} (hV : IsForcePath W V) (C : ℝ≥0)
++    (he : ∀ t < C, V t = V 0+∫ r in (0:ℝ)..(t:ℝ), 2/(V r.toNNReal-W r.toNNReal)) :
++    let g := (Ioc (0:ℝ) (C:ℝ)).indicator (fun r => 2/(V r.toNNReal-W r.toNNReal))
++    Integrable g ∧ ∀ t : ℝ≥0, V (min t C) = V 0+∫ r in (0:ℝ)..(t:ℝ), g r := by
++  let f := fun r : ℝ => 2/(V r.toNNReal-W r.toNNReal)
++  let g := (Ioc (0:ℝ) (C:ℝ)).indicator f
++  have hf := hV.intervalIntegrable_gap (a := 0) (b := C) le_rfl C.coe_nonneg
++  have hg : Integrable g := (integrable_indicator_iff measurableSet_Ioc).2
++    ((intervalIntegrable_iff_integrableOn_Ioc_of_le C.coe_nonneg).1 hf)
++  have hlt_int (t : ℝ≥0) : (∫ r in (0:ℝ)..(t:ℝ), g r) = ∫ r in (0:ℝ)..(min t C:ℝ≥0), f r := by
++    unfold g
++    rw [intervalIntegral.integral_of_le t.coe_nonneg,intervalIntegral.integral_of_le (min t C).coe_nonneg,
++      setIntegral_indicator measurableSet_Ioc,Set.Ioc_inter_Ioc,max_self,NNReal.coe_min]
++  refine ⟨hg,fun t => ?_⟩
++  have hclosed : ∀ u ≤ C, V u = V 0+∫ r in (0:ℝ)..(u:ℝ), g r := by
++    intro u hu
++    rcases hu.lt_or_eq with h|h
++    · rw [hlt_int,min_eq_left h.le]; exact he u h
++    · subst u
++      by_cases hC : C = 0
++      · simp [hC]
++      · have hC0 : 0 < C := pos_iff_ne_zero.2 hC
++        have hc : Continuous (fun u : ℝ≥0 => V 0+∫ r in (0:ℝ)..(u:ℝ), g r) :=
++          continuous_const.add ((intervalIntegral.continuous_primitive (fun a b => hg.intervalIntegrable) 0).comp NNReal.continuous_coe)
++        have hs := (isClosed_eq hV.1 hc).closure_subset_iff.2 (show Iio C ⊆ {u | V u = V 0+∫ r in (0:ℝ)..(u:ℝ), g r} from
++          fun u hu => by
++            change V u = V 0+∫ r in (0:ℝ)..(u:ℝ), g r
++            rw [hlt_int,min_eq_left hu.le]; exact he u hu)
++        rw [_root_.closure_Iio' (show (Iio C).Nonempty from ⟨0,hC0⟩)] at hs
++        exact hs (show C ∈ Set.Iic C from mem_Iic.2 le_rfl)
++  rw [hclosed _ (min_le_right _ _),hlt_int,hlt_int,min_assoc,min_self]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4WeightedNoise.lean b/IGBlueprint/Lib/N29_4WeightedNoise.lean
+new file mode 100644
+index 00000000..4a746229
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4WeightedNoise.lean
+@@ -0,0 +1,116 @@
++import IGBlueprint.Lib.N29_4RatioSums
++import InteractingSLE.Spec.Sec7.LocalExtAStoch
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open MathFin InteractingSLE
++
++/-- Bounded monotone predictable weights give a uniform pathwise bound
++on their martingale increment sums, by summation by parts. -/
++theorem abs_weighted_increment_sum_le {M θ : ℕ → ℝ} {K L : ℝ} (hK : 0 ≤ K)
++    (hM : ∀ k, |M k| ≤ K) (hθ : ∀ k, 0 ≤ θ k ∧ θ k ≤ L) (ha : Antitone θ) (n : ℕ) :
++    |∑ k ∈ range n, θ k*(M (k+1)-M k)| ≤ 3*K*L := by
++  have he (n : ℕ) : (∑ k ∈ range n, θ k*(M (k+1)-M k)) =
++      θ n*M n-θ 0*M 0+∑ k ∈ range n, M (k+1)*(θ k-θ (k+1)) := by
++    induction n with
++    | zero => simp
++    | succ n ih => rw [sum_range_succ,ih,sum_range_succ]; ring
++  have hθb (k : ℕ) : |θ k*M k| ≤ K*L := by
++    rw [abs_mul,abs_of_nonneg (hθ k).1,mul_comm]
++    exact mul_le_mul (hM k) (hθ k).2 (hθ k).1 hK
++  have hsum : |∑ k ∈ range n, M (k+1)*(θ k-θ (k+1))| ≤ K*L := by
++    refine (abs_sum_le_sum_abs _ _).trans ?_
++    calc
++      _ ≤ ∑ k ∈ range n, K*(θ k-θ (k+1)) := by
++        apply sum_le_sum
++        intro k _
++        rw [abs_mul,abs_of_nonneg (sub_nonneg.2 (ha (Nat.le_succ k)))]
++        exact mul_le_mul_of_nonneg_right (hM _) (sub_nonneg.2 (ha (Nat.le_succ k)))
++      _ = K*(θ 0-θ n) := by rw [←mul_sum,sum_range_sub']
++      _ ≤ K*L := mul_le_mul_of_nonneg_left (by linarith [(hθ 0).2,(hθ n).1]) hK
++  rw [he]
++  exact ((abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add (hθb n) (hθb 0))) hsum)).trans_eq (by ring)
++
++/-- The limit of bounded predictable martingale increment sums has zero
++expectation on every initial event on which it exists. -/
++theorem integral_weighted_noise_zero {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {M θ : ℝ≥0 → Ω → ℝ}
++    (hM : Martingale M F P) {K L : ℝ} (hK : 0 ≤ K)
++    (hMb : ∀ᵐ x ∂P, ∀ t, |M t x| ≤ K)
++    (hθ : StronglyAdapted F θ) (hθb : ∀ t x, 0 ≤ θ t x ∧ θ t x ≤ L)
++    (hanti : ∀ x, Antitone (θ · x)) {s t : ℝ≥0} (hst : s ≤ t)
++    {E : Set Ω} (hE : MeasurableSet[F s] E)
++    {J : Ω → ℝ} (hJ : ∀ᵐ x ∂P, x ∈ E → Tendsto (fun n : ℕ => ∑ k ∈ range n,
++      θ (unifPartIcc s t n k) x*(M (unifPartIcc s t n (k+1)) x-M (unifPartIcc s t n k) x)) atTop (𝓝 (J x))) :
++    Integrable (E.indicator J) P ∧ (∫ x in E, J x ∂P) = 0 := by
++  let π := unifPartIcc s t
++  let S := fun n x => ∑ k ∈ range n, θ (π n k) x*(M (π n (k+1)) x-M (π n k) x)
++  let Q := fun n => E.indicator (S n)
++  have hEm := F.le s E hE
++  have hQm (n : ℕ) : Measurable (Q n) := by
++    apply Measurable.indicator _ hEm
++    apply Finset.measurable_sum
++    intro k _
++    exact (((hθ _).mono (F.le _)).measurable).mul
++      (((hM.1 _).mono (F.le _)).measurable.sub ((hM.1 _).mono (F.le _)).measurable)
++  have hL : 0 ≤ L := by
++    obtain ⟨x⟩ := nonempty_of_isProbabilityMeasure P
++    exact (hθb 0 x).1.trans (hθb 0 x).2
++  have hQb : ∀ᵐ x ∂P, ∀ n, ‖Q n x‖ ≤ 3*K*L := by
++    filter_upwards [hMb] with x hx n
++    by_cases h : x ∈ E
++    · simp only [Q,indicator_of_mem h,Real.norm_eq_abs]
++      exact abs_weighted_increment_sum_le hK (fun k => hx _) (fun k => hθb _ _) ((hanti x).comp_monotone (unifPartIcc_mono s t n)) n
++    · change ‖E.indicator (S n) x‖ ≤ _
++      rw [indicator_of_notMem h,norm_zero]
++      positivity
++  have hQlim : ∀ᵐ x ∂P, Tendsto (fun n => Q n x) atTop (𝓝 (E.indicator J x)) := by
++    filter_upwards [hJ] with x hx
++    by_cases he : x ∈ E
++    · simpa [Q,he,S] using hx he
++    · simp [Q,he,tendsto_const_nhds]
++  have hQi (n : ℕ) : Integrable (Q n) P := (integrable_const (3*K*L)).mono'
++    (hQm n).aestronglyMeasurable (hQb.mono fun x hx => hx n)
++  have hJm : AEStronglyMeasurable (E.indicator J) P := aestronglyMeasurable_of_tendsto_ae _
++    (fun n => (hQm n).aestronglyMeasurable) hQlim
++  have hJb : ∀ᵐ x ∂P, ‖E.indicator J x‖ ≤ 3*K*L := by
++    filter_upwards [hQlim,hQb] with x hx hb
++    exact le_of_tendsto' (hx.norm) hb
++  have hJi := (integrable_const (3*K*L)).mono' hJm hJb
++  have hQi0 (n : ℕ) : ∫ x, Q n x ∂P = 0 := by
++    let ξ := E.indicator (fun _ : Ω => (1:ℝ))
++    have hξ : StronglyMeasurable[F s] ξ := stronglyMeasurable_const.indicator hE
++    have hξb : ∀ x, |ξ x| ≤ 1 := fun x => by by_cases hx : x ∈ E <;> simp [ξ,hx]
++    have heq : Q n = fun x => ∑ k ∈ range n, (ξ x*θ (π n k) x)*(M (π n (k+1)) x-M (π n k) x) := by
++      funext x; by_cases hx : x ∈ E <;> simp [Q,S,ξ,hx]
++    rw [heq,integral_finset_sum]
++    · apply sum_eq_zero
++      intro k hk
++      have hsk : s ≤ π n k := by rw [←unifPartIcc_zero s t n]; exact unifPartIcc_mono s t n (Nat.zero_le _)
++      let a := fun x => ξ x*θ (π n k) x
++      have ha : StronglyMeasurable[F (π n k)] a := ((hξ.mono (F.mono hsk)).mul (hθ _))
++      have hab : ∀ x, |a x| ≤ L := fun x => by
++        rw [show a x = ξ x*θ (π n k) x from rfl,abs_mul,abs_of_nonneg (hθb _ x).1]
++        exact (mul_le_mul_of_nonneg_right (hξb x) (hθb _ x).1).trans (by simpa using (hθb _ x).2)
++      have hi (r : ℝ≥0) : Integrable (fun x => a x*M r x) P :=
++        (hM.integrable r).bdd_mul (ha.mono (F.le _)).aestronglyMeasurable (ae_of_all _ hab)
++      simp_rw [mul_sub]
++      rw [integral_sub (hi _) (hi _),InteractingSLE.LocalExt.integral_mul_martingale_eq_of_integrable hM
++        (unifPartIcc_mono s t n (Nat.le_succ k)) ha (hi _),sub_self]
++    · intro k hk
++      have ha : Measurable fun x => ξ x*θ (π n k) x := (hξ.mono (F.le _)).measurable.mul ((hθ _).mono (F.le _)).measurable
++      have hab : ∀ x, |ξ x*θ (π n k) x| ≤ L := fun x => by
++        rw [abs_mul,abs_of_nonneg (hθb _ x).1]
++        exact (mul_le_mul_of_nonneg_right (hξb x) (hθb _ x).1).trans (by simpa using (hθb _ x).2)
++      exact ((hM.integrable _).sub (hM.integrable _)).bdd_mul ha.aestronglyMeasurable (ae_of_all _ hab)
++  have hlim := tendsto_integral_of_dominated_convergence (fun _ : Ω => 3*K*L)
++    (fun n => (hQm n).aestronglyMeasurable) (integrable_const _) (fun n => hQb.mono fun x hx => hx n) hQlim
++  refine ⟨hJi,?_⟩
++  rw [←integral_indicator hEm]
++  exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr (fun n => (hQi0 n).symm))
++
++end IGBlueprint.Lib.N29_4

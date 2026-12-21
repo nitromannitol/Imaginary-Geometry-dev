@@ -1,0 +1,167 @@
+diff --git a/IGBlueprint/Lib/MathlibAll.lean b/IGBlueprint/Lib/MathlibAll.lean
+index 9c7b842..e77c615 100644
+--- a/IGBlueprint/Lib/MathlibAll.lean
++++ b/IGBlueprint/Lib/MathlibAll.lean
+@@ -1376,22 +1376,14 @@ import Mathlib.AlgebraicGeometry.Cover.Over
+ import Mathlib.AlgebraicGeometry.Cover.QuasiCompact
+ import Mathlib.AlgebraicGeometry.Cover.Sigma
+ import Mathlib.AlgebraicGeometry.EffectiveEpi
+-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
+ import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
+ import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
+ import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+ import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
+ import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+ import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
+-import Mathlib.AlgebraicGeometry.EllipticCurve.Jacobian.Basic
+-import Mathlib.AlgebraicGeometry.EllipticCurve.Jacobian.Formula
+-import Mathlib.AlgebraicGeometry.EllipticCurve.Jacobian.Point
+-import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+ import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
+ import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
+-import Mathlib.AlgebraicGeometry.EllipticCurve.Projective.Basic
+-import Mathlib.AlgebraicGeometry.EllipticCurve.Projective.Formula
+-import Mathlib.AlgebraicGeometry.EllipticCurve.Projective.Point
+ import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
+ import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+ import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
+@@ -5864,15 +5856,12 @@ import Mathlib.NumberTheory.AbelSummation
+ import Mathlib.NumberTheory.AlmostPrime
+ import Mathlib.NumberTheory.ArithmeticFunction.Carmichael
+ import Mathlib.NumberTheory.ArithmeticFunction.Defs
+-import Mathlib.NumberTheory.ArithmeticFunction.LFunction
+ import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+ import Mathlib.NumberTheory.ArithmeticFunction.Misc
+ import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+ import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+ import Mathlib.NumberTheory.ArithmeticFunction.Zeta
+ import Mathlib.NumberTheory.Basic
+-import Mathlib.NumberTheory.Bernoulli
+-import Mathlib.NumberTheory.BernoulliPolynomials
+ import Mathlib.NumberTheory.Bertrand
+ import Mathlib.NumberTheory.CarmichaelNumber
+ import Mathlib.NumberTheory.Chebyshev
+@@ -5918,7 +5907,6 @@ import Mathlib.NumberTheory.Harmonic.Int
+ import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+ import Mathlib.NumberTheory.HeckeRing.Defs
+ import Mathlib.NumberTheory.Height.Basic
+-import Mathlib.NumberTheory.Height.EllipticCurve
+ import Mathlib.NumberTheory.Height.MvPolynomial
+ import Mathlib.NumberTheory.Height.Northcott
+ import Mathlib.NumberTheory.Height.NumberField
+@@ -5935,7 +5923,6 @@ import Mathlib.NumberTheory.LSeries.DirichletContinuation
+ import Mathlib.NumberTheory.LSeries.HurwitzZeta
+ import Mathlib.NumberTheory.LSeries.HurwitzZetaEven
+ import Mathlib.NumberTheory.LSeries.HurwitzZetaOdd
+-import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+ import Mathlib.NumberTheory.LSeries.Injectivity
+ import Mathlib.NumberTheory.LSeries.Linearity
+ import Mathlib.NumberTheory.LSeries.MellinEqDirichlet
+@@ -5969,20 +5956,11 @@ import Mathlib.NumberTheory.ModularForms.Bounds
+ import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+ import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+ import Mathlib.NumberTheory.ModularForms.Cusps
+-import Mathlib.NumberTheory.ModularForms.DedekindEta
+-import Mathlib.NumberTheory.ModularForms.Delta
+-import Mathlib.NumberTheory.ModularForms.Derivative
+-import Mathlib.NumberTheory.ModularForms.DimensionFormulas.LevelOne
+-import Mathlib.NumberTheory.ModularForms.Discriminant
+ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Defs
+ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Defs
+-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
+-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Summable
+-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Transform
+ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.IsBoundedAtImInfty
+ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.MDifferentiable
+-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
+ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.UniformConvergence
+ import Mathlib.NumberTheory.ModularForms.Identities
+@@ -5993,13 +5971,10 @@ import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+ import Mathlib.NumberTheory.ModularForms.LFunction
+ import Mathlib.NumberTheory.ModularForms.LevelOne
+ import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+ import Mathlib.NumberTheory.ModularForms.NormTrace
+ import Mathlib.NumberTheory.ModularForms.Petersson
+ import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
+ import Mathlib.NumberTheory.ModularForms.QExpansion
+-import Mathlib.NumberTheory.ModularForms.RamanujanFormula
+ import Mathlib.NumberTheory.ModularForms.SlashActions
+ import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
+ import Mathlib.NumberTheory.MulChar.Basic
+@@ -6103,7 +6078,6 @@ import Mathlib.NumberTheory.Transcendental.Liouville.Residual
+ import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+ import Mathlib.NumberTheory.WellApproximable
+ import Mathlib.NumberTheory.Wilson
+-import Mathlib.NumberTheory.ZetaValues
+ import Mathlib.NumberTheory.Zsqrtd.Basic
+ import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+ import Mathlib.NumberTheory.Zsqrtd.QuadraticReciprocity
+@@ -6612,10 +6586,8 @@ import Mathlib.RepresentationTheory.Tannaka
+ import Mathlib.RingTheory.AdicCompletion.Algebra
+ import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
+ import Mathlib.RingTheory.AdicCompletion.Basic
+-import Mathlib.RingTheory.AdicCompletion.Completeness
+ import Mathlib.RingTheory.AdicCompletion.Exactness
+ import Mathlib.RingTheory.AdicCompletion.Functoriality
+-import Mathlib.RingTheory.AdicCompletion.LocalRing
+ import Mathlib.RingTheory.AdicCompletion.Noetherian
+ import Mathlib.RingTheory.AdicCompletion.RingHom
+ import Mathlib.RingTheory.AdicCompletion.Topology
+@@ -6787,7 +6759,6 @@ import Mathlib.RingTheory.Flat.Rank
+ import Mathlib.RingTheory.Flat.Stability
+ import Mathlib.RingTheory.Flat.Tensor
+ import Mathlib.RingTheory.Flat.TorsionFree
+-import Mathlib.RingTheory.FormalGroup.Basic
+ import Mathlib.RingTheory.FractionalIdeal.Basic
+ import Mathlib.RingTheory.FractionalIdeal.Extended
+ import Mathlib.RingTheory.FractionalIdeal.Inverse
+@@ -7017,7 +6988,6 @@ import Mathlib.RingTheory.MvPolynomial.Tower
+ import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
+ import Mathlib.RingTheory.MvPowerSeries.Basic
+ import Mathlib.RingTheory.MvPowerSeries.Derivative
+-import Mathlib.RingTheory.MvPowerSeries.Equiv
+ import Mathlib.RingTheory.MvPowerSeries.Evaluation
+ import Mathlib.RingTheory.MvPowerSeries.Expand
+ import Mathlib.RingTheory.MvPowerSeries.GaussNorm
+@@ -7121,20 +7091,15 @@ import Mathlib.RingTheory.PowerSeries.Basic
+ import Mathlib.RingTheory.PowerSeries.Binomial
+ import Mathlib.RingTheory.PowerSeries.Catalan
+ import Mathlib.RingTheory.PowerSeries.CoeffMulMem
+-import Mathlib.RingTheory.PowerSeries.Derivative
+ import Mathlib.RingTheory.PowerSeries.Evaluation
+-import Mathlib.RingTheory.PowerSeries.Exp
+-import Mathlib.RingTheory.PowerSeries.Expand
+ import Mathlib.RingTheory.PowerSeries.GaussNorm
+ import Mathlib.RingTheory.PowerSeries.Ideal
+ import Mathlib.RingTheory.PowerSeries.Inverse
+-import Mathlib.RingTheory.PowerSeries.Log
+ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+ import Mathlib.RingTheory.PowerSeries.Order
+ import Mathlib.RingTheory.PowerSeries.PiTopology
+ import Mathlib.RingTheory.PowerSeries.Restricted
+ import Mathlib.RingTheory.PowerSeries.Schroder
+-import Mathlib.RingTheory.PowerSeries.Substitution
+ import Mathlib.RingTheory.PowerSeries.Trunc
+ import Mathlib.RingTheory.PowerSeries.WeierstrassPreparation
+ import Mathlib.RingTheory.PowerSeries.WellKnown
+@@ -7393,7 +7358,6 @@ import Mathlib.SetTheory.ZFC.Ordinal
+ import Mathlib.SetTheory.ZFC.PSet
+ import Mathlib.SetTheory.ZFC.Rank
+ import Mathlib.SetTheory.ZFC.VonNeumann
+-import Mathlib.Tactic
+ import Mathlib.Tactic.Abel
+ import Mathlib.Tactic.AdaptationNote
+ import Mathlib.Tactic.AddGroup
+@@ -7714,8 +7678,6 @@ import Mathlib.Tactic.Ring
+ import Mathlib.Tactic.Ring.Basic
+ import Mathlib.Tactic.Ring.Common
+ import Mathlib.Tactic.Ring.Compare
+-import Mathlib.Tactic.Ring.NamePolyVars
+-import Mathlib.Tactic.Ring.NamePowerVars
+ import Mathlib.Tactic.Ring.PNat
+ import Mathlib.Tactic.Ring.RingNF
+ import Mathlib.Tactic.Sat.FromLRAT

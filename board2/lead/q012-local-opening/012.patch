@@ -1,0 +1,13 @@
+--- a/IGBlueprint/S25Interior.lean
++++ b/IGBlueprint/S25Interior.lean
+@@ -28,7 +28,9 @@
+   let c := Ray.front hWin z γ s
+   let p := Seed.flow k 0 0
+   let A := F '' half
+-  Ray.fresh hWin z γ s ∧ IsComp (half \ c.trace) A ∧
++  Ray.fresh hWin z γ s ∧ A ⊆ half \ c.trace ∧
++  (∀ᶠ u in 𝓝 (0 : ℝ), F (realPt u) ∈ c.trace) ∧
++  (∀ᶠ u in 𝓝 (0 : ℝ), ∃ v : ℝ, F (exchange (realPt u)) = realPt v) ∧
+   ChordChart F A c.finish (realPt x) ∧ Lift H (localCoord F) α ∧
+   (∀ t, s < t → Ray.live V γ t → pt (Ray.atPoint hWin z γ t) ∈ A) ∧
+   Tendsto (fun u => InverseOn F half (pt (Ray.atPoint hWin z γ u)))

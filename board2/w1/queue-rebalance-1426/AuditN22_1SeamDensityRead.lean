@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1SeamDensityRead
+#print axioms IGBlueprint.Lib.N22_1.retained_rnDeriv_of_shared_collar

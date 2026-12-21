@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1AnalyticEntropy.lean:42:8: error: Type mismatch
+  add_le_add_right h3 1
+has type
+  1 + 2 * ↑B * ((2 * ↑N + 1) * (2 ^ l * 4)) ≤ 1 + 2 * ↑B * ((2 * ↑K + 1) * 2 ^ l * (2 ^ l * 4))
+but is expected to have type
+  2 * ↑B * ((2 * ↑N + 1) * (2 ^ l * 4)) + 1 ≤ 2 * ↑B * ((2 * ↑K + 1) * 2 ^ l * (2 ^ l * 4)) + 1
+'IGBlueprint.Lib.N76_1AnalyticEntropy.grid_card_bound' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1AnalyticEntropy.dyadic_mesh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,46 @@
+lq: slot 2 02:01Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-020143-3771648-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:27:55: error(lean.invalidField): Invalid field `isConnected`: The environment does not contain `SimplyConnectedSpace.isConnected`, so it is no
+  cap_simplyConnected hC
+of type
+  SimplyConnectedSpace ↑(points C.inside)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:32:28: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  frontier ↑C.inside
+in the target expression
+  f '' closure U \ D = f '' frontier U
+
+C : Cap
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:38:8: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Curve.trace_ofFun`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:41:34: error: Invalid argument name `α` for function `OnePoint.coe_injective`
+
+Hint: Perhaps you meant one of the following parameter names:
+  • `X`: α̵X̲
+  • `a₁`: α̵a̲₁̲
+  • `a₂`: α̵a̲₂̲
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:42:8: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:63:71: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Curve.start_ofFun`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:63:59: error: Type mismatch: After simplification, term
+  hC.right.right.right.left
+ has type
+  (Curve.ofFun (pt ∘ γ)).start = realPt C.l
+but is expected to have type
+  γ 0 = ↑C.l
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:64:71: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Curve.finish_ofFun`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:64:59: error: Type mismatch: After simplification, term
+  hC.right.right.right.right.left
+ has type
+  (Curve.ofFun (pt ∘ γ)).finish = realPt C.r
+but is expected to have type
+  γ 1 = ↑C.r
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:71:16: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.488 = ?m.488
+but is expected to have type
+  (Curve.ofFun (pt ∘ γ)).run t = pt (γ t)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:79:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  f ∘ ofReal '' C.flat
+in the target expression
+  (fun x => f ↑x) '' C.flat = ofReal '' Icc a b
+
+C : Cap

@@ -1,0 +1,7 @@
+import IGBlueprint.Lib.N22_1PlaneCollarRange
+import IGBlueprint.Lib.N22_1PlaneLocalProjection
+#print axioms IGBlueprint.Lib.N22_1.plane_collar_split_of_range
+#print axioms IGBlueprint.Lib.N22_1.plane_collar_split
+#print axioms IGBlueprint.Lib.N22_1.plane_local_residual_transport_of_range
+#print axioms IGBlueprint.Lib.N22_1.plane_local_residual_transport
+#print axioms IGBlueprint.Lib.N22_1.plane_local_residual_transport_anchored

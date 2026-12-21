@@ -1,0 +1,3763 @@
+import IGBlueprint.Lib.N20_0Given
+import IGBlueprint.Lib.N25_2Far
+import IGBlueprint.Lib.N25_2Harm
+import IGBlueprint.Lib.N4_6LaunchLift
+import IGBlueprint.Lib.N5_4ActualCorridor
+import IGBlueprint.Lib.N6_4Reflect
+import IGBlueprint.Lib.N22_1AdmissibleBall
+import IGBlueprint.Lib.N2_3KK
+import IGBlueprint.Lib.N4_6Ident
+import IGBlueprint.Lib.N4_6Rs
+import IGBlueprint.Lib.N4_1Mk
+import IGBlueprint.Lib.N4_1Loc
+import IGBlueprint.Lib.N37_3MC
+import IGBlueprint.Lib.N17_2Chart
+import IGBlueprint.Lib.N5_4GraphLaw
+import IGBlueprint.Lib.CurveBorel
+import LQGMetric.Field.StandardBorelRange
+import IGBlueprint.Lib.N25_2GffLaw
+import IGBlueprint.Lib.N22_1MarkovCore
+import IGBlueprint.Lib.N1_1Cond
+import Mathlib.Probability.Independence.Basic
+import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+import IGBlueprint.Lib.N22_1AbsoluteRead
+import IGBlueprint.Lib.N21_3CutNoise
+import IGBlueprint.Lib.N22_1MarkedRecord
+import IGBlueprint.Lib.N22_1LiftGeometry
+import IGBlueprint.Lib.N22_1ExitRead
+import IGBlueprint.Lib.N22_1Posterior
+import IGBlueprint.S22
+import IGBlueprint.S23
+import IGBlueprint.S24Coordinate
+import IGBlueprint.S25Interior
+import IGBlueprint.S26Inverse
+import IGBlueprint.Arrivals
+import IGBlueprint.Lib.N30_2Trace
+import IGBlueprint.Lib.N22_1PrefixRead
+import IGBlueprint.Lib.N22_1CutContinuity
+import IGBlueprint.Lib.N20_1Z
+import IGBlueprint.Lib.N4_1Transfer
+import IGBlueprint.RayFamilies
+import IGBlueprint.RadialMarkov
+import IGBlueprint.Lib.N5_4
+import IGBlueprint.Lib.N21_2GivenCondDistrib
+import IGBlueprint.Lib.N2_9T
+import IGBlueprint.Lib.N22_1AmbientGaussian
+import IGBlueprint.Lib.N22_1AmbientCollarEquiv
+import IGBlueprint.Lib.N22_1GroundedHarmonic
+import IGBlueprint.Lib.N15_4CapTransfer
+import IGBlueprint.InteriorTests
+
+-- ===== N27_1Hyp =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the exact frozen propositions of the declared inputs
+22.1, 23.1, 24.3, 25.6 and 26.1, taken as explicit hypotheses of the conditional proof.
+Each abbrev is the verbatim statement of the frozen theorem, universally closed. The root
+`n27_1` instantiates them with the original declarations (see ROOT-PATCH.md). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- Exact frozen proposition of `IGBlueprint.n22_1`. -/
+abbrev H22 : Prop :=
+  ∀ (p : Seed) (U : Window) (m : ℂ → ℝ), p.good → properData U m →
+    (∀ V, exitWindow V U →
+      let J := exitJoint p m V U
+      (∃! J' : Measure (ExitPair U), ExitPrescription p m V J') ∧
+      (∀ τ, exitStop V J τ → posterior J τ) ∧
+      ∀ O, exitWindow O U → insideCompactly V O →
+        HasLawOn (exitJoint p m O U) (exitRestrict V) J ∧ (PlaneGraph p → ExitGraph p m V O U)) ∧
+    (∃ V, Exhausts U V) ∧
+    (∀ V, Exhausts U V → ∃! J, Maximal p U m V J) ∧
+    (PlaneGraph p → ProperGraph p U m)
+
+/-- Exact frozen proposition of `IGBlueprint.n23_1`. -/
+abbrev H23 : Prop :=
+  ∀ (p : Seed), p.good → p.q < 4 →
+    (∀ᵐ e ∂p.rayLaw, ∀ T, e.ordinaryTo T) ∧
+    (∀ U V m, properData U m → exitWindow V U →
+      ∀ᵐ x ∂exitJoint p m V U, x.1.ordinaryTo (x.1.exitTime V)) ∧
+    (∀ s : Side, ∀ x ∈ insert (0 : ℝ) s.ray,
+      let L := chordal p.q (.one s x p.ρ)
+      (∀ᵐ c ∂L, c.Simple ∧ (avoid p.q ≤ p.ρ → c.realTrace = {0})) ∧
+      ∀ y : ℝ, y ≠ 0 → ∀ᵐ c ∂L, y ∉ c.realTrace) ∧
+    ∀ w g, g ∈ Icc (0 : ℝ) fullTurn → ∀ y ∈ circle, y ≠ cis w →
+      ∀ᵐ r ∂OneRadial p.q p.ρ (-p.μ) w g, y ∉ range r.tip
+
+/-- Exact frozen proposition of `IGBlueprint.n24_3`. -/
+abbrev H24 : Prop :=
+  ∀ (c : InteriorChart) (k : ℝ) (m : ℂ → ℝ), flowing k → c.good → properData c.U m →
+    ∀ B, exitWindow B c.U → c.pair k m B ∧
+      ∀ O, exitWindow O c.U → insideCompactly B O → c.localKernel k m B O
+
+/-- Exact frozen proposition of `IGBlueprint.n25_6`. -/
+abbrev H25 : Prop :=
+  ∀ (k : ℝ), flowing k →
+    InteriorTests k ∧
+    (∀ (C : Corridor) (V : Window) (w : Word) (m : ℂ → ℝ), C.fits V →
+      w.ordered → Harmonic (points V) m → C.matched k w m → C.comparison V k w m) ∧
+    ∀ d : Steps, d.valid → ∀ z ∈ H, ∀ x : ℝ,
+      let J := maximal (.flow k 0 0) (around hWin z) (fun u => d.mean (u+z))
+      ∀ᵐ y ∂J, Ray.lands hWin z y.1 (realPt x) →
+        (limUnder (𝓝[>] x) d.value - limUnder (𝓝[<] x) d.value)/lam k ≤ -2 ∧
+        (∃ s F α, Aimed k z y.1 x s F α) ∧
+        ∀ s F α, Aimed k z y.1 x s F α → terminalTest k d x α
+
+/-- Exact frozen proposition of `IGBlueprint.n26_1`. -/
+abbrev H26 : Prop :=
+  ∀ (k : ℝ), flowing k → ∀ (U : Window) (m : ℂ → ℝ), properData U m →
+    let p := Seed.flow k 0 0
+    (∀ V O, exitWindow V U → exitWindow O U → insideCompactly V O →
+      let J := exitJoint p m V U
+      ∀ τ, GeometricExit V J τ → ∀ g, plateau (closure (points O)) U g 1 →
+        BankPosterior J τ (period k) m g) ∧
+    ∀ V, Exhausts U V → ∀ J, Maximal p U m V J →
+      let Z := fun y : MaxPair U => fun i => (y.1 i).exitPath (V i)
+      Recovers (J.restrict {y | divergent U (Z y)}) Z
+        (fun y => fun i => (y.1 i).index ((y.1 i).exitTime (V i)))
+
+/-- The statement of 27.1 at parameter k, for the root application. -/
+abbrev Goal (k : ℝ) : Prop :=
+  (∀ (e : Side) (J : Set ℝ), IsOpen J → 0 ∈ J → WallTrial k e J) ∧ ShrinkingTrials k
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Reduce =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): elementary reductions of `WallTrial`.
+The event in `WallTrial k e J` is monotone in `J`. Every open `J ∋ 0` contains some
+`Ioo (-δ) δ` with `0 < δ ≤ 2`, so the first conjunct of 27.1 reduces to symmetric
+intervals with radius at most 2, which makes `|x| < 2` automatic. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem wallTrial_mono {k : ℝ} {e : Side} {J J' : Set ℝ} (hJ : J ⊆ J')
+    (h : WallTrial k e J) : WallTrial k e J' := by
+  unfold WallTrial at h ⊢
+  refine N5_4.positive_mono (fun y hy => ?_) h
+  obtain ⟨h1, h2, x, hx, h3⟩ := hy
+  exact ⟨h1, h2, x, hJ hx, h3⟩
+
+theorem exists_Ioo_subset {J : Set ℝ} (hJ : IsOpen J) (h0 : (0 : ℝ) ∈ J) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 2 ∧ Ioo (-δ) δ ⊆ J := by
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 hJ 0 h0
+  refine ⟨min ε 2, lt_min hε two_pos, min_le_right _ _, fun x hx => hball ?_⟩
+  rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_lt]
+  exact ⟨lt_of_le_of_lt (neg_le_neg (min_le_left _ _)) hx.1, lt_of_lt_of_le hx.2 (min_le_left _ _)⟩
+
+/-- First conjunct of 27.1 from the small symmetric case. -/
+theorem wallTrial_of_small {k : ℝ}
+    (h : ∀ (e : Side) (δ : ℝ), 0 < δ → δ ≤ 2 → WallTrial k e (Ioo (-δ) δ)) :
+    ∀ (e : Side) (J : Set ℝ), IsOpen J → 0 ∈ J → WallTrial k e J := by
+  intro e J hJ h0
+  obtain ⟨δ, hδ, hδ2, hsub⟩ := exists_Ioo_subset hJ h0
+  exact wallTrial_mono hsub (h e δ hδ hδ2)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Law =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), step A1: identify the law in `WallTrial` from 22.1.
+`maximal p U m` is the epsilon of `Maximal p U m (exhauster U)`, and `exhauster U` is the epsilon
+of `Exhausts U`. Under `H22` both epsilons are attained, so the stopped coordinates of the maximal
+law are the exit joints. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem flow_good' {k : ℝ} (hk : flowing k) : (Seed.flow k 0 0).good := by
+  refine ⟨hk.1, ?_⟩
+  simp only [Seed.flow, mul_zero, zero_div, add_zero]
+  linarith [hk.2]
+
+theorem exhausts_exhauster (h22 : H22) {p : Seed} {U : Window} {m : ℂ → ℝ} (hp : p.good)
+    (hU : properData U m) : Exhausts U (exhauster U) := by
+  obtain ⟨-, hex, -, -⟩ := h22 p U m hp hU
+  exact Classical.epsilon_spec hex
+
+theorem maximal_spec (h22 : H22) {p : Seed} {U : Window} {m : ℂ → ℝ} (hp : p.good)
+    (hU : properData U m) : Maximal p U m (exhauster U) (maximal p U m) := by
+  obtain ⟨-, -, huniq, -⟩ := h22 p U m hp hU
+  exact Classical.epsilon_spec (huniq _ (exhausts_exhauster h22 hp hU)).exists
+
+/-- The maximal law is a probability measure. -/
+theorem isProb_maximal (h22 : H22) {p : Seed} {U : Window} {m : ℂ → ℝ} (hp : p.good)
+    (hU : properData U m) : IsProbabilityMeasure (maximal p U m) :=
+  (maximal_spec h22 hp hU).1
+
+/-- Each stopped coordinate of the maximal law has the exit joint as its law. -/
+theorem hasLawOn_maximal (h22 : H22) {p : Seed} {U : Window} {m : ℂ → ℝ} (hp : p.good)
+    (hU : properData U m) (i : ℕ) :
+    HasLawOn (maximal p U m) (fun x => (x.1 i, x.2)) (exitJoint p m (exhauster U i) U) :=
+  (maximal_spec h22 hp hU).2.2 i
+
+/-- **(e4) index decoder** (premise 26.1, clause 2). On the divergent event, the exit indices of the
+maximal ray are a measurable function of its prefix code. The decoded prefix event can therefore
+carry the terminal index. -/
+theorem exists_index_decoder (h22 : H22) (h26 : H26) {k : ℝ} (hk : flowing k) {U : Window}
+    {m : ℂ → ℝ} (hU : properData U m) :
+    ∃ ι : OpenPath → (ℕ → ℤ), Measurable ι ∧
+      ∀ᵐ y ∂maximal (.flow k 0 0) U m, divergent U (Ray.code U y.1) →
+        ι (Ray.code U y.1) = Ray.indices U y.1 := by
+  have hp := flow_good' hk
+  obtain ⟨-, hrec⟩ := h26 k hk U m hU
+  obtain ⟨-, ι, hι, hae⟩ :=
+    hrec (exhauster U) (exhausts_exhauster h22 hp hU) _ (maximal_spec h22 hp hU)
+  exact ⟨ι, hι, ae_imp_of_ae_restrict hae⟩
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Data =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), step A1 data: the window in `WallTrial` is
+`around hWin I = {w | 0 < (w + I).im}`, with a constant mean. It has proper data
+(admissible because it misses the ball of radius 1 about -3i), so `maximal_spec` applies
+to the law of every `WallTrial`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology Metric
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem hWin_ne_top : hWin ≠ ⊤ := by
+  intro h
+  have h0 : (0 : ℂ) ∈ points hWin := by rw [h]; trivial
+  have : (0 : ℝ) < (0 : ℂ).im := h0
+  simp at this
+
+theorem points_aroundI : points (around hWin Complex.I) = (· + Complex.I) ⁻¹' points hWin := by
+  have ho : IsOpen ((· + Complex.I) ⁻¹' points hWin) :=
+    hWin.2.preimage (continuous_id.add continuous_const)
+  simp only [around, hWin_ne_top, ↓reduceIte, points, win]
+  exact ho.interior_eq
+
+theorem mem_aroundI {w : ℂ} : w ∈ points (around hWin Complex.I) ↔ -1 < w.im := by
+  rw [points_aroundI, mem_preimage]
+  show 0 < (w + Complex.I).im ↔ _
+  simp only [Complex.add_im, Complex.I_im]
+  constructor <;> intro h <;> linarith
+
+theorem properData_aroundI (m : ℝ) : properData (around hWin Complex.I) (fun _ => m) := by
+  have h0 : (0 : ℂ) ∈ points (around hWin Complex.I) := mem_aroundI.2 (by norm_num)
+  have hdisj : Disjoint (points (around hWin Complex.I)) (ball (-(3 : ℂ) * Complex.I) 1) := by
+    refine Set.disjoint_left.2 fun w hw hb => ?_
+    have h1 := mem_aroundI.1 hw
+    rw [mem_ball, Complex.dist_eq] at hb
+    have h2 := (Complex.abs_im_le_norm _).trans_lt hb
+    have h3 : (w - -(3 : ℂ) * Complex.I).im = w.im + 3 := by simp
+    rw [h3] at h2
+    have h4 := (abs_lt.1 h2).2
+    linarith
+  have hH : IsConnected QuantumZipper.H :=
+    (convex_halfSpace_im_gt 0).isConnected ⟨Complex.I, by simp [QuantumZipper.H]⟩
+  refine ⟨⟨⟨0, h0⟩, N22_1.zbAdmissible_of_disjoint_ball one_pos hdisj⟩, ?_, h0, ?_, ?_⟩
+  · rw [points_aroundI]
+    exact (Homeomorph.addRight Complex.I).isConnected_preimage.2 hH
+  · intro htop
+    have : (-(2 : ℂ) * Complex.I) ∈ points (around hWin Complex.I) := by rw [htop]; trivial
+    have h := mem_aroundI.1 this
+    norm_num at h
+  · intro x _
+    exact InnerProductSpace.harmonicAt_const m
+
+/-- The law of `WallTrial k e J` is the maximal law of 22.1. -/
+theorem wallLaw_spec (h22 : H22) {k : ℝ} (hk : flowing k) (m : ℝ) :
+    Maximal (.flow k 0 0) (around hWin Complex.I) (fun _ => m)
+      (exhauster (around hWin Complex.I)) (maximal (.flow k 0 0) (around hWin Complex.I) (fun _ => m)) :=
+  maximal_spec h22 (flow_good' hk) (properData_aroundI m)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Transfer =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), step A4 measure theory: `Positive` is transported through
+mutual absolute continuity (`Equivalent`), through a law (`HasLawOn`), and out of a disintegration
+(`Given`) by a positive-mass slice on which the kernel is positive. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+variable {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
+
+theorem positive_of_nullMeasurable {P : Measure Ω} {S A : Set Ω} (hS : NullMeasurableSet S P)
+    (hSA : S ⊆ A) (hpos : 0 < P S) : Positive P A := by
+  obtain ⟨C, hCS, hC, hCe⟩ := hS.exists_measurable_subset_ae_eq
+  exact ⟨C, hC, hCS.trans hSA, by rw [measure_congr hCe]; exact hpos⟩
+
+theorem positive_of_equivalent {μ ν : Measure X} {A : Set X} (h : Equivalent μ ν)
+    (hA : Positive ν A) : Positive μ A := by
+  obtain ⟨B, hB, hBA, hpos⟩ := hA
+  refine ⟨B, hB, hBA, pos_iff_ne_zero.2 fun h0 => hpos.ne' (h.2 h0)⟩
+
+theorem positive_preimage {P : Measure Ω} {F : Ω → X} {A : Set X} (hF : AEMeasurable F P)
+    (hA : Positive (P.map F) A) : Positive P (F ⁻¹' A) := by
+  obtain ⟨B, hB, hBA, hpos⟩ := hA
+  rw [Measure.map_apply_of_aemeasurable hF hB] at hpos
+  exact positive_of_nullMeasurable (hF.nullMeasurable hB) (preimage_mono hBA) hpos
+
+theorem positive_of_hasLawOn {P : Measure Ω} {F : Ω → X} {μ : Measure X} {A : Set X}
+    (hF : HasLawOn P F μ) (hA : Positive μ A) : Positive P (F ⁻¹' A) := by
+  rw [← hF.2] at hA
+  exact positive_preimage hF.1 hA
+
+/-- A positive-mass slice `F ∈ A` on which the conditional law charges `B` gives a positive event. -/
+theorem positive_of_given {P : Measure Ω} {F : Ω → X} {G : Ω → Y} {K : X → Measure Y}
+    (hG : Given P F G K) {A : Set X} {B : Set Y} (hA : MeasurableSet A) (hB : MeasurableSet B)
+    (hFA : 0 < P (F ⁻¹' A)) (hK : ∀ᵐ x ∂P.map F, x ∈ A → 0 < K x B) :
+    Positive P {ω | F ω ∈ A ∧ G ω ∈ B} := by
+  obtain ⟨hF, hGm, hKm, -, hform⟩ := hG
+  have hS : NullMeasurableSet {ω | F ω ∈ A ∧ G ω ∈ B} P :=
+    (hF.nullMeasurable hA).inter (hGm.nullMeasurable hB)
+  refine positive_of_nullMeasurable hS subset_rfl ?_
+  rw [hform A B hA hB]
+  have hmeasK : AEMeasurable (fun ω => K (F ω) B) P :=
+    ((Measure.measurable_coe hB).comp_aemeasurable hKm).comp_aemeasurable hF
+  have hK' : ∀ᵐ ω ∂P, F ω ∈ A → 0 < K (F ω) B := ae_of_ae_map hF hK
+  rw [pos_iff_ne_zero]
+  intro h0
+  rw [lintegral_eq_zero_iff' hmeasK.restrict] at h0
+  have hfalse : ∀ᵐ ω ∂P.restrict (F ⁻¹' A), False := by
+    have h1 : ∀ᵐ ω ∂P.restrict (F ⁻¹' A), F ω ∈ A := ae_restrict_mem₀ (hF.nullMeasurable hA)
+    filter_upwards [h0, h1, ae_restrict_of_ae hK'] with ω h0ω h1ω hKω
+    have h2 := hKω h1ω
+    simp only [Pi.zero_apply] at h0ω
+    rw [h0ω] at h2
+    exact lt_irrefl _ h2
+  rw [ae_iff] at hfalse
+  simp only [not_false_eq_true, setOf_true, Measure.restrict_apply_univ] at hfalse
+  exact hFA.ne' hfalse
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Gap =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), step A6 bookkeeping: for the angle-zero ray the passage
+offset is zero. Then a zero gap against the constant wall `e.sign * λ` means exactly a
+terminal index of 1 for a right landing and 0 for a left one. These are the "+λ wall, −λ wall"
+of the frozen docstring. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem period_pos' {k : ℝ} (hk : flowing k) : 0 < period k := by
+  have hs : 0 < Real.sqrt k := Real.sqrt_pos.2 hk.1
+  have hsk := Real.sq_sqrt hk.1.le
+  have hc : 0 < chi k := by
+    change 0 < 2 / Real.sqrt k - Real.sqrt k / 2
+    apply sub_pos.2
+    apply (lt_div_iff₀ hs).2
+    nlinarith [hk.2]
+  exact mul_pos (by positivity : 0 < 2 * Real.pi) hc
+
+theorem ray_offset (U : Window) (z : ℂ) (γ : Ray) (k : ℝ) :
+    (Passage.ray U z γ k 0).offset = 0 := by
+  simp [Passage.ray, Passage.fromRay, Passage.logLine, Passage.project]
+
+/-- The zero-gap condition of `WallTrial` as a terminal index. -/
+theorem wallGap_ray_iff {k : ℝ} (hk : flowing k) (U : Window) (z : ℂ) (γ : Ray) (x : ℝ)
+    (e : Side) :
+    (Passage.ray U z γ k 0).wallGap k x (e.sign * lam k) e 0 ↔
+      (Passage.ray U z γ k 0).terminalIndex x (e.select 0 1) := by
+  have hP := (period_pos' hk).ne'
+  unfold Passage.wallGap
+  rw [ray_offset]
+  have hlS : Side.left.select (-lam k) (lam k - period k) = -lam k := rfl
+  have hrS : Side.right.select (-lam k) (lam k - period k) = lam k - period k := rfl
+  have hlI : Side.left.select (0 : ℤ) 1 = 0 := rfl
+  have hrI : Side.right.select (0 : ℤ) 1 = 1 := rfl
+  have hl1 : Side.left.sign = -1 := rfl
+  have hr1 : Side.right.sign = 1 := rfl
+  constructor
+  · rintro ⟨j, hj, hd⟩
+    cases e with
+    | left =>
+      rw [hlS, hl1] at hd
+      rw [hlI]
+      have h2 : (j : ℝ) * period k = 0 := by linear_combination -hd
+      have h3 : (j : ℝ) = 0 := (mul_eq_zero.1 h2).resolve_right hP
+      have hj0 : j = 0 := by exact_mod_cast h3
+      rw [← hj0]
+      exact hj
+    | right =>
+      rw [hrS, hr1] at hd
+      rw [hrI]
+      have h2 : ((j : ℝ) - 1) * period k = 0 := by linear_combination -hd
+      have h3 : (j : ℝ) = 1 := by linarith [(mul_eq_zero.1 h2).resolve_right hP]
+      have hj1 : j = 1 := by exact_mod_cast h3
+      rw [← hj1]
+      exact hj
+  · intro h
+    refine ⟨e.select 0 1, h, ?_⟩
+    cases e with
+    | left => rw [hlS, hl1, hlI]; push_cast; ring
+    | right => rw [hrS, hr1, hrI]; push_cast; ring
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Limsup =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), step B3 (first half): the limsup bound. If every trial
+succeeds with probability at least `c` under a finite measure, then infinitely many trials
+succeed with probability at least `c`. The 0–1 upgrade to probability one is a separate step. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem le_measure_limsup {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
+    {E : ℕ → Set Ω} (hE : ∀ n, MeasurableSet (E n)) {c : ℝ≥0∞} (hc : ∀ n, c ≤ P (E n)) :
+    c ≤ P (limsup E atTop) := by
+  rw [limsup_eq_iInf_iSup_of_nat]
+  let s : ℕ → Set Ω := fun n => ⋃ i, ⋃ (_ : i ≥ n), E i
+  show c ≤ P (⋂ n, s n)
+  have hanti : Antitone s := by
+    intro m n hmn x hx
+    simp only [s, mem_iUnion] at hx ⊢
+    obtain ⟨i, hi, hx⟩ := hx
+    exact ⟨i, le_trans hmn hi, hx⟩
+  have hmeas : ∀ n, NullMeasurableSet (s n) P := fun n =>
+    (MeasurableSet.iUnion fun i => MeasurableSet.iUnion fun _ => hE i).nullMeasurableSet
+  rw [hanti.measure_iInter hmeas ⟨0, measure_ne_top _ _⟩]
+  refine le_iInf fun n => (hc n).trans (measure_mono ?_)
+  intro x hx
+  simp only [s, mem_iUnion]
+  exact ⟨n, le_rfl, hx⟩
+
+/-- Positive-probability form: under a probability measure, a uniform lower bound for the trial
+events gives a positive event of infinitely many successes. -/
+theorem positive_frequently {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
+    {E : ℕ → Set Ω} (hE : ∀ n, MeasurableSet (E n)) {c : ℝ≥0∞} (hc0 : 0 < c)
+    (hc : ∀ n, c ≤ P (E n)) : Positive P (limsup E atTop) :=
+  ⟨limsup E atTop, measurableSet_limsup hE, subset_rfl, hc0.trans_le (le_measure_limsup hE hc)⟩
+
+/-- B3, second half, for a fixed receiver: under independent coordinates (the conditional form of
+`IndependentOver`), trials on distinct coordinates `j n` with a uniform lower bound succeed
+infinitely often almost surely (second Borel–Cantelli lemma). -/
+theorem measure_limsup_coord_eq_one' {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
+    (hind : iIndepFun (fun i (z : ℕ → X) => z i) ν) {j : ℕ → ℕ} (hj : Function.Injective j)
+    {A : ℕ → Set X} (hA : ∀ n, MeasurableSet (A n))
+    (hsum : ∑' n, ν ((fun z : ℕ → X => z (j n)) ⁻¹' A n) = ∞) :
+    ν (limsup (fun n => (fun z : ℕ → X => z (j n)) ⁻¹' A n) atTop) = 1 := by
+  have hEm : ∀ n, MeasurableSet ((fun z : ℕ → X => z (j n)) ⁻¹' A n) := fun n =>
+    measurable_pi_apply (j n) (hA n)
+  have hpre := hind.precomp hj
+  have hset : iIndepSet (fun n => (fun z : ℕ → X => z (j n)) ⁻¹' A n) ν := by
+    rw [iIndepSet_iff_meas_biInter hEm]
+    intro S
+    exact hpre.measure_inter_preimage_eq_mul S (sets := A) (fun i _ => hA i)
+  exact measure_limsup_eq_one hEm hset hsum
+
+theorem measure_limsup_coord_eq_one {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
+    (hind : iIndepFun (fun i (z : ℕ → X) => z i) ν) {j : ℕ → ℕ} (hj : Function.Injective j)
+    {A : ℕ → Set X} (hA : ∀ n, MeasurableSet (A n)) {c : ℝ≥0∞} (hc0 : c ≠ 0)
+    (hc : ∀ n, c ≤ ν ((fun z : ℕ → X => z (j n)) ⁻¹' A n)) :
+    ν (limsup (fun n => (fun z : ℕ → X => z (j n)) ⁻¹' A n) atTop) = 1 :=
+  measure_limsup_coord_eq_one' hind hj hA
+    (top_unique ((ENNReal.tsum_const_eq_top_of_ne_zero hc0).symm.le.trans (ENNReal.tsum_le_tsum hc)))
+
+/-- **Step 1 of the paper's 0–1 argument.** If the success probabilities `p n ≤ 1` have mean at
+least `c > 0`, then their sum diverges with probability at least `c/2`. A reverse Markov bound gives
+`P(p n ≥ c/2) ≥ c/2`, the limsup bound applies, and on the limsup event the sum diverges. Together with
+a 0–1 law for `{∑ p n = ∞}` this gives the S-b link. -/
+theorem half_le_measure_tsum_eq_top {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : ℕ → Ω → ℝ≥0∞} (hpm : ∀ n, Measurable (p n))
+    (hp1 : ∀ n ω, p n ω ≤ 1) {c : ℝ≥0∞} (hc0 : c ≠ 0) (hc : ∀ n, c ≤ ∫⁻ ω, p n ω ∂P) :
+    c / 2 ≤ P {ω | ∑' n, p n ω = ∞} := by
+  have hcfin : c ≠ ∞ := by
+    have h1 : ∫⁻ ω, p 0 ω ∂P ≤ 1 := by
+      calc ∫⁻ ω, p 0 ω ∂P ≤ ∫⁻ _, 1 ∂P := lintegral_mono (hp1 0)
+        _ = 1 := by rw [lintegral_const, measure_univ, one_mul]
+    exact ne_top_of_le_ne_top ENNReal.one_ne_top ((hc 0).trans h1)
+  set E : ℕ → Set Ω := fun n => {ω | c / 2 ≤ p n ω} with hE
+  have hEm : ∀ n, MeasurableSet (E n) := fun n => measurableSet_le measurable_const (hpm n)
+  have hEn : ∀ n, c / 2 ≤ P (E n) := fun n => by
+    have hpt : ∀ ω, p n ω ≤ (E n).indicator 1 ω + c / 2 := fun ω => by
+      by_cases hω : ω ∈ E n
+      · rw [indicator_of_mem hω, Pi.one_apply]
+        exact (hp1 n ω).trans le_self_add
+      · rw [indicator_of_notMem hω, zero_add]
+        have h' : ¬ c / 2 ≤ p n ω := hω
+        exact (not_le.1 h').le
+    have hint : ∫⁻ ω, p n ω ∂P ≤ P (E n) + c / 2 := by
+      calc ∫⁻ ω, p n ω ∂P ≤ ∫⁻ ω, ((E n).indicator 1 ω + c / 2) ∂P := lintegral_mono hpt
+        _ = P (E n) + c / 2 := by
+          rw [lintegral_add_right _ measurable_const, lintegral_indicator_one (hEm n),
+            lintegral_const, measure_univ, mul_one]
+    have h2 : c / 2 + c / 2 ≤ P (E n) + c / 2 := by
+      rw [ENNReal.add_halves]
+      exact (hc n).trans hint
+    exact ENNReal.le_of_add_le_add_right (ENNReal.div_ne_top hcfin two_ne_zero) h2
+  refine (le_measure_limsup hEm hEn).trans (measure_mono fun ω hω => ?_)
+  rw [Filter.mem_limsup_iff_frequently_mem] at hω
+  show ∑' n, p n ω = ∞
+  by_contra hne
+  have ht := ENNReal.tendsto_atTop_zero_of_tsum_ne_top hne
+  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.two_ne_top
+  obtain ⟨n, hn1, hn2⟩ := (hω.and_eventually (ht.eventually (gt_mem_nhds hpos))).exists
+  have hn1' : c / 2 ≤ p n ω := hn1
+  exact absurd hn1' (not_le.2 hn2)
+
+/-- **The S-b link from its two analytic inputs.**
+- (L1) every trial succeeds with probability at least `c > 0`, i.e. `∫ p n ≥ c`;
+- (L2) the divergence event satisfies a 0–1 law.
+Then almost surely the conditional success probabilities have divergent sum. -/
+theorem ae_tsum_eq_top {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p : ℕ → Ω → ℝ≥0∞} (hpm : ∀ n, Measurable (p n)) (hp1 : ∀ n ω, p n ω ≤ 1) {c : ℝ≥0∞}
+    (hc0 : c ≠ 0) (hc : ∀ n, c ≤ ∫⁻ ω, p n ω ∂P)
+    (h01 : P {ω | ∑' n, p n ω = ∞} = 0 ∨ P {ω | ∑' n, p n ω = ∞} = 1) :
+    ∀ᵐ ω ∂P, ∑' n, p n ω = ∞ := by
+  have hS : MeasurableSet {ω | ∑' n, p n ω = ∞} :=
+    (Measurable.ennreal_tsum hpm) (measurableSet_singleton ∞)
+  have hhalf := half_le_measure_tsum_eq_top hpm hp1 hc0 hc
+  rcases h01 with h0 | h1
+  · rw [h0] at hhalf
+    exact absurd (le_zero_iff.1 hhalf) (ENNReal.div_pos hc0 ENNReal.two_ne_top).ne'
+  · exact (ae_iff_measure_eq hS.nullMeasurableSet).2 (by rw [h1, measure_univ])
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Kernel =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the measure-theoretic core of the prelanding corridor route.
+1. `positive_of_graph`: the same measurable graph Ψ on both sides, with field laws ordered by
+   absolute continuity. Then positivity of a path event transfers from the model to the maximal law.
+2. `chain`, `ae_eq_chain`, `measurable_chain`: per-cap step decoders, carried through a countable cap
+   cover, give one measurable graph for the whole prelanding prefix sequence.
+3. `positive_of_same_kernel`: the kernel form (24.3 `localKernel` gives one kernel K for two laws).
+   Absolute continuity of the field laws and the same conditional kernel transfer positivity of
+   rectangle events. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+variable {Ω₁ Ω₂ Y Z : Type} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂] [MeasurableSpace Y]
+  [MeasurableSpace Z]
+
+theorem measure_preimage_graph {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {F : Ω → Y}
+    {X : Ω → Z} {Ψ : Y → Z} (hΨ : Measurable Ψ) (hF : AEMeasurable F P)
+    (hX : ∀ᵐ ω ∂P, X ω = Ψ (F ω)) {B : Set Z} (hB : MeasurableSet B) :
+    P (X ⁻¹' B) = P.map F (Ψ ⁻¹' B) := by
+  rw [Measure.map_apply_of_aemeasurable hF (hΨ hB)]
+  refine measure_congr (hX.mono fun ω h => ?_)
+  show (X ω ∈ B) = (Ψ (F ω) ∈ B)
+  rw [h]
+
+/-- Graph transfer: the maximal side (P₁) inherits positivity from the model side (P₂). -/
+theorem positive_of_graph {P₁ : Measure Ω₁} {P₂ : Measure Ω₂} {F₁ : Ω₁ → Y} {F₂ : Ω₂ → Y}
+    {X₁ : Ω₁ → Z} {X₂ : Ω₂ → Z} {Ψ : Y → Z} (hΨ : Measurable Ψ) (hF₁ : AEMeasurable F₁ P₁)
+    (hF₂ : AEMeasurable F₂ P₂) (hX₁ : ∀ᵐ ω ∂P₁, X₁ ω = Ψ (F₁ ω))
+    (hX₂ : ∀ᵐ ω ∂P₂, X₂ ω = Ψ (F₂ ω)) (hac : P₂.map F₂ ≪ P₁.map F₁) {B : Set Z}
+    (hB : MeasurableSet B) (hpos : 0 < P₂ (X₂ ⁻¹' B)) : Positive P₁ (X₁ ⁻¹' B) := by
+  rw [measure_preimage_graph hΨ hF₂ hX₂ hB] at hpos
+  have h1 : 0 < P₁.map F₁ (Ψ ⁻¹' B) := pos_iff_ne_zero.2 fun h0 => hpos.ne' (hac h0)
+  rw [← measure_preimage_graph hΨ hF₁ hX₁ hB] at h1
+  have hX1m : AEMeasurable X₁ P₁ := (hΨ.comp_aemeasurable hF₁).congr (hX₁.mono fun ω h => h.symm)
+  exact positive_of_nullMeasurable (hX1m.nullMeasurable hB) subset_rfl h1
+
+/-- The prefix sequence generated by an initial decoder and per-cap step decoders. -/
+def chain (Φ₀ : Y → Z) (Φ : ℕ → Y × Z → Z) (y : Y) : ℕ → Z
+  | 0 => Φ₀ y
+  | n + 1 => Φ n (y, chain Φ₀ Φ y n)
+
+theorem chain_zero (Φ₀ : Y → Z) (Φ : ℕ → Y × Z → Z) (y : Y) : chain Φ₀ Φ y 0 = Φ₀ y := rfl
+
+theorem chain_succ (Φ₀ : Y → Z) (Φ : ℕ → Y × Z → Z) (y : Y) (n : ℕ) :
+    chain Φ₀ Φ y (n + 1) = Φ n (y, chain Φ₀ Φ y n) := rfl
+
+theorem measurable_chain {Φ₀ : Y → Z} {Φ : ℕ → Y × Z → Z} (h₀ : Measurable Φ₀)
+    (h : ∀ n, Measurable (Φ n)) : Measurable (chain Φ₀ Φ) := by
+  refine measurable_pi_lambda _ fun n => ?_
+  induction n with
+  | zero => exact h₀
+  | succ n ih =>
+    show Measurable fun y => Φ n (y, chain Φ₀ Φ y n)
+    exact (h n).comp (measurable_id.prodMk ih)
+
+/-- Carrying the graph through a countable cap cover. If each cap's prefix is decoded from the
+field and the previous prefix by the same step decoder, the whole sequence is one graph. -/
+theorem ae_eq_chain {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {F : Ω → Y} {X : Ω → ℕ → Z}
+    {Φ₀ : Y → Z} {Φ : ℕ → Y × Z → Z} (h₀ : ∀ᵐ ω ∂P, X ω 0 = Φ₀ (F ω))
+    (hs : ∀ n, ∀ᵐ ω ∂P, X ω (n + 1) = Φ n (F ω, X ω n)) :
+    ∀ᵐ ω ∂P, X ω = chain Φ₀ Φ (F ω) := by
+  have h : ∀ n, ∀ᵐ ω ∂P, X ω n = chain Φ₀ Φ (F ω) n := by
+    intro n
+    induction n with
+    | zero => exact h₀
+    | succ n ih =>
+      filter_upwards [ih, hs n] with ω h1 h2
+      rw [h2, h1, chain_succ]
+  filter_upwards [ae_all_iff.2 h] with ω hω
+  exact funext hω
+
+/-- Chain transfer: positivity of any measurable event of the decoded prefix sequence. -/
+theorem positive_of_chain {P₁ : Measure Ω₁} {P₂ : Measure Ω₂} {F₁ : Ω₁ → Y} {F₂ : Ω₂ → Y}
+    {X₁ : Ω₁ → ℕ → Z} {X₂ : Ω₂ → ℕ → Z} {Φ₀ : Y → Z} {Φ : ℕ → Y × Z → Z}
+    (hΦ₀ : Measurable Φ₀) (hΦ : ∀ n, Measurable (Φ n)) (hF₁ : AEMeasurable F₁ P₁)
+    (hF₂ : AEMeasurable F₂ P₂)
+    (h₁0 : ∀ᵐ ω ∂P₁, X₁ ω 0 = Φ₀ (F₁ ω)) (h₁s : ∀ n, ∀ᵐ ω ∂P₁, X₁ ω (n + 1) = Φ n (F₁ ω, X₁ ω n))
+    (h₂0 : ∀ᵐ ω ∂P₂, X₂ ω 0 = Φ₀ (F₂ ω)) (h₂s : ∀ n, ∀ᵐ ω ∂P₂, X₂ ω (n + 1) = Φ n (F₂ ω, X₂ ω n))
+    (hac : P₂.map F₂ ≪ P₁.map F₁) {B : Set (ℕ → Z)} (hB : MeasurableSet B)
+    (hpos : 0 < P₂ (X₂ ⁻¹' B)) : Positive P₁ (X₁ ⁻¹' B) :=
+  positive_of_graph (measurable_chain hΦ₀ hΦ) hF₁ hF₂ (ae_eq_chain h₁0 h₁s) (ae_eq_chain h₂0 h₂s)
+    hac hB hpos
+
+/-- Kernel transfer: the same conditional kernel of the path given the field, and absolute
+continuity of the field laws, transfer positivity of a rectangle event. -/
+theorem positive_of_same_kernel {P₁ : Measure Ω₁} {P₂ : Measure Ω₂} {F₁ : Ω₁ → Y} {F₂ : Ω₂ → Y}
+    {X₁ : Ω₁ → Z} {X₂ : Ω₂ → Z} {K : Y → Measure Z} (h₁ : Given P₁ F₁ X₁ K)
+    (h₂ : Given P₂ F₂ X₂ K) (hac : P₂.map F₂ ≪ P₁.map F₁) {A : Set Y} {B : Set Z}
+    (hA : MeasurableSet A) (hB : MeasurableSet B) (hpos : 0 < P₂ {ω | F₂ ω ∈ A ∧ X₂ ω ∈ B}) :
+    Positive P₁ {ω | F₁ ω ∈ A ∧ X₁ ω ∈ B} := by
+  obtain ⟨hF₁, hX₁, hK₁, -, e₁⟩ := h₁
+  obtain ⟨hF₂, -, -, -, e₂⟩ := h₂
+  have hg : AEMeasurable (fun y => K y B) (P₁.map F₁) :=
+    (Measure.measurable_coe hB).comp_aemeasurable hK₁
+  have he₁ : (fun y => K y B) =ᵐ[P₁.map F₁] hg.mk _ := hg.ae_eq_mk
+  have he₂ : (fun y => K y B) =ᵐ[P₂.map F₂] hg.mk _ := hac.ae_le he₁
+  have hSm : MeasurableSet (A ∩ {y | hg.mk _ y ≠ 0}) :=
+    hA.inter (hg.measurable_mk (measurableSet_singleton 0).compl)
+  have hS₂ : P₂.map F₂ (A ∩ {y | hg.mk _ y ≠ 0}) ≠ 0 := by
+    intro h0
+    have hae : ∀ᵐ y ∂P₂.map F₂, y ∈ A → K y B = 0 := by
+      filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0, he₂] with y hy he hyA
+      rw [show K y B = hg.mk _ y from he]
+      by_contra hne
+      exact hy ⟨hyA, hne⟩
+    have hae' : ∀ᵐ ω ∂P₂, F₂ ω ∈ A → K (F₂ ω) B = 0 := ae_of_ae_map hF₂ hae
+    have hzero : P₂ {ω | F₂ ω ∈ A ∧ X₂ ω ∈ B} = 0 := by
+      rw [e₂ A B hA hB]
+      refine (lintegral_congr_ae ?_).trans lintegral_zero
+      rw [Filter.EventuallyEq, ae_restrict_iff'₀ (hF₂.nullMeasurable hA)]
+      filter_upwards [hae'] with ω h hω
+      exact h hω
+    exact hpos.ne' hzero
+  have hS₁ : P₁.map F₁ (A ∩ {y | hg.mk _ y ≠ 0}) ≠ 0 := fun h0 => hS₂ (hac h0)
+  have hS : NullMeasurableSet {ω | F₁ ω ∈ A ∧ X₁ ω ∈ B} P₁ :=
+    (hF₁.nullMeasurable hA).inter (hX₁.nullMeasurable hB)
+  refine positive_of_nullMeasurable hS subset_rfl (pos_iff_ne_zero.2 fun h0 => hS₁ ?_)
+  have hgm : AEMeasurable (fun ω => K (F₁ ω) B) P₁ := hg.comp_aemeasurable hF₁
+  rw [e₁ A B hA hB, lintegral_eq_zero_iff' hgm.restrict] at h0
+  rw [Filter.EventuallyEq, ae_restrict_iff'₀ (hF₁.nullMeasurable hA)] at h0
+  have he₁' : ∀ᵐ ω ∂P₁, K (F₁ ω) B = hg.mk _ (F₁ ω) := ae_of_ae_map hF₁ he₁
+  rw [Measure.map_apply_of_aemeasurable hF₁ hSm, measure_eq_zero_iff_ae_notMem]
+  filter_upwards [h0, he₁'] with ω h1 h2 hω
+  exact hω.2 (by rw [← h2]; exact h1 hω.1)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Fields =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): field marginals. Under H22 the exit joints satisfy their
+prescription, so their field marginal is `gffLaw U m` (GFF laws are unique on admissible windows).
+The maximal law projects onto an exit joint, so it has the same field marginal. This is the left
+side of the H25.2 corridor comparison. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- Uniqueness of the GFF law on an admissible window (the `hWin` argument of `N4_1.map_eq_gffLaw'`). -/
+theorem map_eq_gffLaw_of {W : Window} (hW : LQGMetric.ZBAdmissible W) {Ω : Type} [MeasurableSpace Ω]
+    {P : Measure Ω} {h : Ω → Fld W} {m : ℂ → ℝ} (hm : LocallyIntegrableOn m (points W))
+    (hG : GFF P h m) : P.map h = gffLaw W m := by
+  obtain ⟨-, hh, hZ⟩ := (N25_2.gff_iff hm).1 hG
+  obtain ⟨-, -, hZ'⟩ := (N25_2.gff_iff hm).1 (N25_2.gff_gffLaw hW hm)
+  have e1 := N25_2.map_eq_gffLaw_zero hW hZ
+  have e2 := N25_2.map_eq_gffLaw_zero hW hZ'
+  have hs := N25_2.measurable_sub_fld (W := W) (regular W m)
+  have ha := N25_2.measurable_add_fld (W := W) (regular W m)
+  have e3 : P.map (fun ω => h ω - regular W m) =
+      (gffLaw W m).map (fun T => T - regular W m) := by
+    rw [e1, ← e2]
+    rfl
+  calc P.map h = (P.map (fun ω => h ω - regular W m)).map (fun T => T + regular W m) := by
+        rw [Measure.map_map (f := fun ω => h ω - regular W m) ha (hs.comp hh)]
+        congr 1
+        funext ω
+        simp
+    _ = ((gffLaw W m).map (fun T => T - regular W m)).map (fun T => T + regular W m) := by
+        rw [e3]
+    _ = gffLaw W m := by
+        rw [Measure.map_map ha hs]
+        have : ((fun T => T + regular W m) ∘ fun T => T - regular W m) = id := by
+          funext T
+          simp
+        rw [this, Measure.map_id]
+
+theorem exitJoint_spec (h22 : H22) {p : Seed} {U : Window} {m : ℂ → ℝ} (hp : p.good)
+    (hU : properData U m) {V : Window} (hV : exitWindow V U) :
+    ExitPrescription p m V (exitJoint p m V U) := by
+  have h := (h22 p U m hp hU).1 V hV
+  exact Classical.epsilon_spec h.1.exists
+
+theorem exitJoint_field (h22 : H22) {p : Seed} {U : Window} {m : ℂ → ℝ} (hp : p.good)
+    (hU : properData U m) {V : Window} (hV : exitWindow V U)
+    (hm : LocallyIntegrableOn m (points U)) :
+    (exitJoint p m V U).map Prod.snd = gffLaw U m :=
+  map_eq_gffLaw_of hU.1.2 hm (exitJoint_spec h22 hp hU hV).1
+
+theorem maximal_field (h22 : H22) {p : Seed} {U : Window} {m : ℂ → ℝ} (hp : p.good)
+    (hU : properData U m) (hm : LocallyIntegrableOn m (points U)) :
+    (maximal p U m).map Prod.snd = gffLaw U m := by
+  have hl := (maximal_spec h22 hp hU).2.2 0
+  have hV := ((exhausts_exhauster h22 hp hU).1 0).1
+  rw [← exitJoint_field h22 hp hU hV hm, ← hl.2,
+    AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable hl.1]
+  rfl
+
+/-- The field marginal of the `WallTrial` law. -/
+theorem wall_field (h22 : H22) {k : ℝ} (hk : flowing k) (m : ℝ) :
+    (maximal (.flow k 0 0) (around hWin Complex.I) (fun _ => m)).map Prod.snd =
+      gffLaw (around hWin Complex.I) (fun _ => m) :=
+  maximal_field h22 (flow_good' hk) (properData_aroundI m) (locallyIntegrableOn_const m)
+
+/-- **I-b, step (b1).** The first marginal of a joint conditional law is the conditional distribution
+of the first component. With `a` = the field and `b` = the prefix sequence, this turns the slice
+kernel of `wallTrial_of_fieldRoute` into `condDistrib field F`. That is the object of the Lib
+domain-Markov readers (`N22_1AmbientGaussian.greenGiven_condDistrib_full`). -/
+theorem ae_map_fst_eq_condDistrib {Ω Y A B : Type} [MeasurableSpace Ω] [MeasurableSpace Y]
+    [MeasurableSpace A] [StandardBorelSpace A] [Nonempty A] [MeasurableSpace B] [Nonempty B]
+    {P : Measure Ω} [IsProbabilityMeasure P] {F : Ω → Y} {a : Ω → A} {b : Ω → B}
+    {K : Y → Measure (A × B)} (hG : Given P F (fun x => (a x, b x)) K) :
+    ∀ᵐ y ∂P.map F, (K y).map Prod.fst = condDistrib a F P y := by
+  obtain ⟨hF, hab, hK, hp, hrect⟩ := hG
+  have ha : AEMeasurable a P := hab.fst
+  have hG1 : Given P F a (fun y => (K y).map Prod.fst) := by
+    refine ⟨hF, ha, (Measure.measurable_map _ measurable_fst).comp_aemeasurable hK, ?_, ?_⟩
+    · filter_upwards [hp] with y hy
+      haveI := hy
+      exact isProbabilityMeasure_map measurable_fst.aemeasurable
+    · intro S T hS hT
+      have e : {ω | F ω ∈ S ∧ a ω ∈ T} = {ω | F ω ∈ S ∧ (a ω, b ω) ∈ T ×ˢ (univ : Set B)} := by
+        ext ω
+        simp only [mem_setOf_eq, mem_prod, mem_univ, and_true]
+      calc P {ω | F ω ∈ S ∧ a ω ∈ T}
+          = P {ω | F ω ∈ S ∧ (a ω, b ω) ∈ T ×ˢ (univ : Set B)} := by rw [e]
+        _ = ∫⁻ ω in F ⁻¹' S, K (F ω) (T ×ˢ (univ : Set B)) ∂P :=
+          hrect S _ hS (hT.prod MeasurableSet.univ)
+        _ = ∫⁻ ω in F ⁻¹' S, (K (F ω)).map Prod.fst T ∂P := lintegral_congr fun ω => by
+          rw [Measure.map_apply measurable_fst hT, Set.prod_univ]
+  obtain ⟨κ, hκ, hκK, hlaw⟩ := N1_1.map_pair_eq_compProd hG1
+  haveI := hκ
+  have h := condDistrib_ae_eq_of_measure_eq_compProd hF ha hlaw
+  filter_upwards [h, hκK] with y hy hyK
+  exact hyK.symm.trans hy.symm
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Route =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the prelanding corridor decoder route for `WallTrial`, in
+conditional form.
+
+Layer 1 (`wallTrial_of_slices`): integrate positive conditional slices over the initial arc (the
+paper's stop at the first exit from B(i,1/2)). The maximal ray starts at an interior point, so a
+corridor (whose contacts map to the boundary of its window) can only be used after this conditioning.
+
+Layer 2 (`positive_of_corridor`): in one slice, the field of the conditional law on the slit window
+`V` is the GFF with harmonic mean `m`. A fitting, matched corridor (H25.2) plus step decoders carrying
+both prefix sequences through the countable cap cover (`positive_of_chain`) transfer positivity
+from the chordal model `paired k w`.
+
+`wallTrial_of_condRoute` combines the layers. It needs a Given kernel on all of `MaxPair`, which is not
+standard Borel, so no general existence theorem supplies one. **The route in use is
+`wallTrial_of_fieldRoute`.** It disintegrates only (field, prefix sequence), which is standard Borel, via
+`condDistrib`, so the slicing (I-a) is automatic. Its hypotheses are the interface still to be supplied
+(see DESIGN-27.1.md, I-b…I-f). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- The law in `WallTrial k e J`. -/
+abbrev wallLaw (k : ℝ) (e : Side) : Measure (MaxPair (around hWin Complex.I)) :=
+  maximal (.flow k 0 0) (around hWin Complex.I) (fun _ => e.sign * lam k)
+
+/-- The event in `WallTrial k e J`. -/
+def wallSet (k : ℝ) (e : Side) (J : Set ℝ) : Set (MaxPair (around hWin Complex.I)) :=
+  {y | let b := Passage.ray hWin Complex.I y.1 k 0
+    (Ray.rangeAt hWin Complex.I y.1 ⊆ Metric.ball 0 2) ∧
+    (∃ s, Ray.fresh hWin Complex.I y.1 s) ∧
+    ∃ x ∈ J, |x| < 2 ∧ Ray.lands hWin Complex.I y.1 (realPt x) ∧ b.wallGap k x (e.sign * lam k) e 0}
+
+theorem wallTrial_iff {k : ℝ} {e : Side} {J : Set ℝ} :
+    WallTrial k e J ↔ Positive (wallLaw k e) (wallSet k e J) := Iff.rfl
+
+theorem obs_le_hWin {C : Corridor} {V : Window} (hfits : C.fits V) : C.obs ≤ hWin :=
+  SetLike.coe_subset_coe.1 fun _ hz => hfits.2.2.1 (hfits.2.2.2.2.2.2.1 hz)
+
+/-- **Layer 2, the corridor in one slice.** `L` is any law whose field `R`, restricted to a window `V`,
+is the GFF with harmonic mean `m`. A corridor fitting `V` and matched to `w`, plus step decoders that
+carry the prelanding prefixes of both `L` and the chordal model through the cap cover, transfer
+positivity of a measurable path event from `paired k w` to `L`. -/
+theorem positive_of_corridor (h25 : H25) {k : ℝ} (hk : flowing k) {Ω : Type} [MeasurableSpace Ω]
+    {L : Measure Ω} {V : Window} {m : ℂ → ℝ} {R : Ω → Fld V} (hR : Measurable R)
+    (hlaw : L.map R = gffLaw V m) (hharm : Harmonic (points V) m) {C : Corridor} {w : Word}
+    (hfits : C.fits V) (hw : w.ordered) (hmatch : C.matched k w m)
+    (hcoord : Measurable (coordField (U := V) C.obs C.f C.a (chi k)))
+    {Φ₀ : Fld C.obs → Curve} {Φ : ℕ → Fld C.obs × Curve → Curve} (hΦ₀ : Measurable Φ₀)
+    (hΦ : ∀ n, Measurable (Φ n)) {X₁ : Ω → ℕ → Curve} {X₂ : Curve × HField → ℕ → Curve}
+    (h10 : ∀ᵐ x ∂L, X₁ x 0 = Φ₀ (coordField C.obs C.f C.a (chi k) (R x)))
+    (h1s : ∀ n, ∀ᵐ x ∂L, X₁ x (n + 1) = Φ n (coordField C.obs C.f C.a (chi k) (R x), X₁ x n))
+    (h20 : ∀ᵐ x ∂paired k w, X₂ x 0 = Φ₀ (restrictField C.obs x.2))
+    (h2s : ∀ n, ∀ᵐ x ∂paired k w, X₂ x (n + 1) = Φ n (restrictField C.obs x.2, X₂ x n))
+    {B : Set (ℕ → Curve)} (hB : MeasurableSet B) (hpos : 0 < paired k w (X₂ ⁻¹' B)) :
+    Positive L (X₁ ⁻¹' B) := by
+  have hcomp := (h25 k hk).2.1 C V w m hfits hw hharm hmatch
+  have hres : Measurable (restrictField (U := hWin) C.obs) :=
+    N25_2.measurable_restrictField (obs_le_hWin hfits)
+  have hF₁ : Measurable fun x => coordField C.obs C.f C.a (chi k) (R x) := hcoord.comp hR
+  have hF₂ : Measurable fun x : Curve × HField => restrictField C.obs x.2 :=
+    hres.comp measurable_snd
+  have e1 : L.map (fun x => coordField C.obs C.f C.a (chi k) (R x)) =
+      (gffLaw V m).map (coordField C.obs C.f C.a (chi k)) := by
+    rw [← hlaw, Measure.map_map hcoord hR]
+    rfl
+  have e2 : (paired k w).map (fun x => restrictField C.obs x.2) =
+      (w.field k).map (restrictField C.obs) := by
+    rw [← N4_1.paired_snd' hk.1 hw, Measure.map_map hres measurable_snd]
+    rfl
+  have hac : (paired k w).map (fun x => restrictField C.obs x.2) ≪
+      L.map (fun x => coordField C.obs C.f C.a (chi k) (R x)) := by
+    rw [e1, e2]
+    exact hcomp.2
+  exact positive_of_chain hΦ₀ hΦ hF₁.aemeasurable hF₂.aemeasurable h10 h1s h20 h2s hac hB hpos
+
+theorem pos_of_positive {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {E : Set Ω}
+    (h : Positive P E) : 0 < P E := by
+  obtain ⟨D, -, hDE, hD⟩ := h
+  exact hD.trans_le (measure_mono hDE)
+
+/-- **Layer 1, integration over the initial arc.** If the maximal law disintegrates over a prefix
+statistic `F` with kernel `K`, a positive-mass set `A` of prefixes has `K y E > 0` for a measurable
+`E ⊆ wallSet`, then `WallTrial` holds. -/
+theorem wallTrial_of_slices {k : ℝ} {e : Side} {J : Set ℝ} {Y : Type} [MeasurableSpace Y]
+    {F : MaxPair (around hWin Complex.I) → Y} {K : Y → Measure (MaxPair (around hWin Complex.I))}
+    (hG : Given (wallLaw k e) F id K) {A : Set Y} (hA : MeasurableSet A)
+    (hApos : 0 < wallLaw k e (F ⁻¹' A)) {E : Set (MaxPair (around hWin Complex.I))}
+    (hE : MeasurableSet E) (hEsub : E ⊆ wallSet k e J)
+    (hK : ∀ᵐ y ∂(wallLaw k e).map F, y ∈ A → 0 < K y E) : WallTrial k e J := by
+  rw [wallTrial_iff]
+  exact N5_4.positive_mono (fun _ h => hEsub h.2) (positive_of_given hG hA hE hApos hK)
+
+/-- **Positivity test of 27.1 from the conditional corridor route** (layers 1 and 2 combined).
+Per slice `y ∈ A`, the conditional law `K y` has the slit window `V y`, mean `m y`, field map `R y`
+and corridor data. The prefix sequence `X` is measurable, and the path event `B` is the same for all
+slices. -/
+theorem wallTrial_of_condRoute (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
+    {Y : Type} [MeasurableSpace Y] {F : MaxPair (around hWin Complex.I) → Y}
+    {K : Y → Measure (MaxPair (around hWin Complex.I))} (hG : Given (wallLaw k e) F id K)
+    {A : Set Y} (hA : MeasurableSet A) (hApos : 0 < wallLaw k e (F ⁻¹' A))
+    {X : MaxPair (around hWin Complex.I) → ℕ → Curve} (hX : Measurable X)
+    {B : Set (ℕ → Curve)} (hB : MeasurableSet B) (hsub : X ⁻¹' B ⊆ wallSet k e J)
+    (hslice : ∀ᵐ y ∂(wallLaw k e).map F, y ∈ A →
+      ∃ (V : Window) (m : ℂ → ℝ) (R : MaxPair (around hWin Complex.I) → Fld V) (C : Corridor)
+        (w : Word) (Φ₀ : Fld C.obs → Curve) (Φ : ℕ → Fld C.obs × Curve → Curve)
+        (X₂ : Curve × HField → ℕ → Curve),
+        Measurable R ∧ (K y).map R = gffLaw V m ∧ Harmonic (points V) m ∧ C.fits V ∧
+        w.ordered ∧ C.matched k w m ∧ Measurable (coordField (U := V) C.obs C.f C.a (chi k)) ∧
+        Measurable Φ₀ ∧ (∀ n, Measurable (Φ n)) ∧
+        (∀ᵐ x ∂K y, X x 0 = Φ₀ (coordField C.obs C.f C.a (chi k) (R x))) ∧
+        (∀ n, ∀ᵐ x ∂K y, X x (n + 1) = Φ n (coordField C.obs C.f C.a (chi k) (R x), X x n)) ∧
+        (∀ᵐ x ∂paired k w, X₂ x 0 = Φ₀ (restrictField C.obs x.2)) ∧
+        (∀ n, ∀ᵐ x ∂paired k w, X₂ x (n + 1) = Φ n (restrictField C.obs x.2, X₂ x n)) ∧
+        0 < paired k w (X₂ ⁻¹' B)) :
+    WallTrial k e J := by
+  refine wallTrial_of_slices hG hA hApos (hX hB) hsub ?_
+  filter_upwards [hslice] with y hy hyA
+  obtain ⟨V, m, R, C, w, Φ₀, Φ, X₂, hR, hlaw, hharm, hfits, hw, hmatch, hcoord, hΦ₀, hΦ, h10, h1s,
+    h20, h2s, hpos⟩ := hy hyA
+  exact pos_of_positive (positive_of_corridor h25 hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
+    h10 h1s h20 h2s hB hpos)
+
+/-- **Positivity test with the slicing kernel for free (I-a removed).** Instead of disintegrating the
+whole maximal pair (`Ray` is not standard Borel), disintegrate only (field, prefix sequence). That
+codomain is standard Borel, so `condDistrib` supplies the kernel (`N21_2.given_condDistrib`). The
+corridor route only uses the field and the prefix under the slice law. The slice data are required
+for every Markov kernel of (field, prefix) given `F`, almost surely over the joint law at `y = F x₀`.
+That is the form of the domain-Markov readers of H22 (`greenGiven_condDistrib_full`, which is a.e. in
+the joint law). -/
+theorem wallTrial_of_fieldRoute (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
+    (hP : IsProbabilityMeasure (wallLaw k e))
+    {Y : Type} [MeasurableSpace Y] {F : MaxPair (around hWin Complex.I) → Y} (hF : Measurable F)
+    {X : MaxPair (around hWin Complex.I) → ℕ → Curve} (hX : Measurable X)
+    {A : Set Y} (hA : MeasurableSet A) (hApos : 0 < wallLaw k e (F ⁻¹' A))
+    {B : Set (ℕ → Curve)} (hB : MeasurableSet B) (hsub : X ⁻¹' B ⊆ wallSet k e J)
+    (hslice : ∀ K : Kernel Y (Fld (around hWin Complex.I) × (ℕ → Curve)), IsMarkovKernel K →
+      Given (wallLaw k e) F (fun x => (x.2, X x)) K →
+      ∀ᵐ x₀ ∂wallLaw k e, F x₀ ∈ A → let y := F x₀;
+      ∃ (V : Window) (m : ℂ → ℝ) (R : Fld (around hWin Complex.I) × (ℕ → Curve) → Fld V)
+        (C : Corridor) (w : Word) (Φ₀ : Fld C.obs → Curve) (Φ : ℕ → Fld C.obs × Curve → Curve)
+        (X₂ : Curve × HField → ℕ → Curve),
+        Measurable R ∧ (K y).map R = gffLaw V m ∧ Harmonic (points V) m ∧ C.fits V ∧
+        w.ordered ∧ C.matched k w m ∧ Measurable (coordField (U := V) C.obs C.f C.a (chi k)) ∧
+        Measurable Φ₀ ∧ (∀ n, Measurable (Φ n)) ∧
+        (∀ᵐ x ∂K y, x.2 0 = Φ₀ (coordField C.obs C.f C.a (chi k) (R x))) ∧
+        (∀ n, ∀ᵐ x ∂K y, x.2 (n + 1) = Φ n (coordField C.obs C.f C.a (chi k) (R x), x.2 n)) ∧
+        (∀ᵐ x ∂paired k w, X₂ x 0 = Φ₀ (restrictField C.obs x.2)) ∧
+        (∀ n, ∀ᵐ x ∂paired k w, X₂ x (n + 1) = Φ n (restrictField C.obs x.2, X₂ x n)) ∧
+        0 < paired k w (X₂ ⁻¹' B)) :
+    WallTrial k e J := by
+  haveI := hP
+  have hGm : Measurable fun x : MaxPair (around hWin Complex.I) => (x.2, X x) :=
+    measurable_snd.prodMk hX
+  have hGiv := N21_2.given_condDistrib (P := wallLaw k e) hF.aemeasurable hGm.aemeasurable
+  have hB' : MeasurableSet ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B) :=
+    measurable_snd hB
+  set κ := condDistrib (fun x : MaxPair (around hWin Complex.I) => (x.2, X x)) F (wallLaw k e)
+    with hκdef
+  have hmeas : MeasurableSet {y | y ∈ A → 0 < κ y
+      ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B)} := by
+    have e : {y | y ∈ A → 0 < κ y
+        ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B)} =
+        Aᶜ ∪ {y | 0 < κ y ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B)} := by
+      ext y
+      simp only [mem_setOf_eq, mem_union, mem_compl_iff]
+      tauto
+    rw [e]
+    exact hA.compl.union (measurableSet_lt measurable_const (Kernel.measurable_coe κ hB'))
+  have hpos := positive_of_given hGiv hA hB' hApos ?_
+  · rw [wallTrial_iff]
+    refine N5_4.positive_mono (fun x hx => ?_) hpos
+    exact hsub hx.2
+  rw [ae_map_iff hF.aemeasurable hmeas]
+  filter_upwards [hslice κ (by rw [hκdef]; infer_instance) hGiv] with x₀ hy hyA
+  obtain ⟨V, m, R, C, w, Φ₀, Φ, X₂, hR, hlaw, hharm, hfits, hw, hmatch, hcoord, hΦ₀, hΦ, h10, h1s,
+    h20, h2s, hpos⟩ := hy hyA
+  exact pos_of_positive (positive_of_corridor h25 hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
+    (X₁ := fun x => x.2) h10 h1s h20 h2s hB hpos)
+
+/-- **The field route with an almost sure decoder.** As `wallTrial_of_fieldRoute`, but the prefix
+decoder `X` only has to land in `wallSet` almost surely on `X ⁻¹' B`. This is the form available when
+`X` is the measurable version of `Ray.code` from `ProperGraph` (S22Data, a.e. recovery). -/
+theorem wallTrial_of_fieldRoute_ae (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
+    (hP : IsProbabilityMeasure (wallLaw k e))
+    {Y : Type} [MeasurableSpace Y] {F : MaxPair (around hWin Complex.I) → Y} (hF : Measurable F)
+    {X : MaxPair (around hWin Complex.I) → ℕ → Curve} (hX : Measurable X)
+    {A : Set Y} (hA : MeasurableSet A) (hApos : 0 < wallLaw k e (F ⁻¹' A))
+    {B : Set (ℕ → Curve)} (hB : MeasurableSet B) (hsub : ∀ᵐ x ∂wallLaw k e, X x ∈ B → x ∈ wallSet k e J)
+    (hslice : ∀ K : Kernel Y (Fld (around hWin Complex.I) × (ℕ → Curve)), IsMarkovKernel K →
+      Given (wallLaw k e) F (fun x => (x.2, X x)) K →
+      ∀ᵐ x₀ ∂wallLaw k e, F x₀ ∈ A → let y := F x₀;
+      ∃ (V : Window) (m : ℂ → ℝ) (R : Fld (around hWin Complex.I) × (ℕ → Curve) → Fld V)
+        (C : Corridor) (w : Word) (Φ₀ : Fld C.obs → Curve) (Φ : ℕ → Fld C.obs × Curve → Curve)
+        (X₂ : Curve × HField → ℕ → Curve),
+        Measurable R ∧ (K y).map R = gffLaw V m ∧ Harmonic (points V) m ∧ C.fits V ∧
+        w.ordered ∧ C.matched k w m ∧ Measurable (coordField (U := V) C.obs C.f C.a (chi k)) ∧
+        Measurable Φ₀ ∧ (∀ n, Measurable (Φ n)) ∧
+        (∀ᵐ x ∂K y, x.2 0 = Φ₀ (coordField C.obs C.f C.a (chi k) (R x))) ∧
+        (∀ n, ∀ᵐ x ∂K y, x.2 (n + 1) = Φ n (coordField C.obs C.f C.a (chi k) (R x), x.2 n)) ∧
+        (∀ᵐ x ∂paired k w, X₂ x 0 = Φ₀ (restrictField C.obs x.2)) ∧
+        (∀ n, ∀ᵐ x ∂paired k w, X₂ x (n + 1) = Φ n (restrictField C.obs x.2, X₂ x n)) ∧
+        0 < paired k w (X₂ ⁻¹' B)) :
+    WallTrial k e J := by
+  haveI := hP
+  have hGm : Measurable fun x : MaxPair (around hWin Complex.I) => (x.2, X x) :=
+    measurable_snd.prodMk hX
+  have hGiv := N21_2.given_condDistrib (P := wallLaw k e) hF.aemeasurable hGm.aemeasurable
+  have hB' : MeasurableSet ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B) :=
+    measurable_snd hB
+  set κ := condDistrib (fun x : MaxPair (around hWin Complex.I) => (x.2, X x)) F (wallLaw k e)
+    with hκdef
+  have hmeas : MeasurableSet {y | y ∈ A → 0 < κ y
+      ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B)} := by
+    have e : {y | y ∈ A → 0 < κ y
+        ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B)} =
+        Aᶜ ∪ {y | 0 < κ y ((fun x : Fld (around hWin Complex.I) × (ℕ → Curve) => x.2) ⁻¹' B)} := by
+      ext y
+      simp only [mem_setOf_eq, mem_union, mem_compl_iff]
+      tauto
+    rw [e]
+    exact hA.compl.union (measurableSet_lt measurable_const (Kernel.measurable_coe κ hB'))
+  have hpos := positive_of_given hGiv hA hB' hApos ?_
+  · rw [wallTrial_iff]
+    refine N2_9.positive_mono_ae hpos ?_
+    filter_upwards [hsub] with x hx hxE
+    exact hx hxE.2
+  rw [ae_map_iff hF.aemeasurable hmeas]
+  filter_upwards [hslice κ (by rw [hκdef]; infer_instance) hGiv] with x₀ hy hyA
+  obtain ⟨V, m, R, C, w, Φ₀, Φ, X₂, hR, hlaw, hharm, hfits, hw, hmatch, hcoord, hΦ₀, hΦ, h10, h1s,
+    h20, h2s, hpos⟩ := hy hyA
+  exact pos_of_positive (positive_of_corridor h25 hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
+    (X₁ := fun x => x.2) h10 h1s h20 h2s hB hpos)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Seq =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the sequence test (`ShrinkingTrials`), part B.
+* `trial_mono`, `forall_nhds_frequently`, `ae_forall_nhds_frequently`: "for every neighbourhood O" reduces
+  to the countable family of balls of radius 1/(j+1), because a trial in O is a trial in every larger set.
+* `iIndepFun_coord_map`, `ae_frequently_fibre`: second Borel–Cantelli in receiver fibres. Coordinate 0 (the
+  receiver) is independent of the other coordinates. If, for every receiver value r, trial n uses the
+  coordinate `j r n ≠ 0` (injective in n) and succeeds with probability ≥ c > 0, then almost surely
+  infinitely many trials succeed. This is the conditional form needed under `IndependentOver`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem trial_mono {a b : Passage} {k : ℝ} {e : Side} {T : ℝ} {V V' : Set ℂ} (hV : V ⊆ V')
+    (h : a.trial b k e T V) : a.trial b k e T V' := by
+  obtain ⟨s, t, h1, h2, h3, h4⟩ := h
+  exact ⟨s, t, h1, h2.trans hV, h3, h4⟩
+
+theorem forall_nhds_frequently {p : ℂ} {Q : Set ℂ → ℕ → Prop}
+    (hQ : ∀ V V' n, V ⊆ V' → Q V n → Q V' n)
+    (h : ∀ j : ℕ, ∃ᶠ n in atTop, Q (Metric.ball p (1 / ((j : ℝ) + 1))) n) :
+    ∀ O ∈ 𝓝 p, ∃ᶠ n in atTop, Q O n := by
+  intro O hO
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hO
+  obtain ⟨j, hj⟩ := exists_nat_one_div_lt hε
+  exact (h j).mono fun n hn => hQ _ _ n ((Metric.ball_subset_ball hj.le).trans hball) hn
+
+theorem ae_forall_nhds_frequently {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {p : Ω → ℂ}
+    {H : Ω → Prop} {Q : Ω → Set ℂ → ℕ → Prop} (hQ : ∀ x V V' n, V ⊆ V' → Q x V n → Q x V' n)
+    (h : ∀ j : ℕ, ∀ᵐ x ∂P, H x → ∃ᶠ n in atTop, Q x (Metric.ball (p x) (1 / ((j : ℝ) + 1))) n) :
+    ∀ᵐ x ∂P, H x → ∀ O ∈ 𝓝 (p x), ∃ᶠ n in atTop, Q x O n := by
+  filter_upwards [ae_all_iff.2 h] with x hx hH
+  exact forall_nhds_frequently (hQ x) fun j => hx j hH
+
+/-- Independence of coordinates transfers to the law of a reindexing `g`. -/
+theorem iIndepFun_coord_map {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
+    {g : (ℕ → X) → ℕ → X} (hg : Measurable g) (h : iIndepFun (fun i z => g z i) ν) :
+    iIndepFun (fun i (t : ℕ → X) => t i) (ν.map g) := by
+  rw [iIndepFun_iff_measure_inter_preimage_eq_mul] at h ⊢
+  intro S sets hsets
+  have hm : ∀ i ∈ S, MeasurableSet ((fun t : ℕ → X => t i) ⁻¹' sets i) := fun i hi =>
+    measurable_pi_apply i (hsets i hi)
+  rw [Measure.map_apply hg (Finset.measurableSet_biInter S hm),
+    Finset.prod_congr rfl fun i hi => Measure.map_apply hg (hm i hi), preimage_iInter₂]
+  exact h S hsets
+
+/-- Under independent coordinates, the head (coordinate 0) and the tail are independent: the joint
+law is the product of the marginals. -/
+theorem map_head_tail {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
+    [IsProbabilityMeasure ν] (hind : iIndepFun (fun i (z : ℕ → X) => z i) ν) :
+    ν.map (fun z => (z 0, fun n => z (n + 1))) =
+      (ν.map fun z => z 0).prod (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1)) := by
+  let tail : (ℕ → X) → ℕ → X := fun z n => z (n + 1)
+  have htm : Measurable tail := measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  have h0m : Measurable fun z : ℕ → X => z 0 := measurable_pi_apply 0
+  -- coordinate 0 is independent of the tail
+  let m : ℕ → MeasurableSpace (ℕ → X) := fun i => MeasurableSpace.comap (fun z => z i) inferInstance
+  have hiI : iIndep m ν := (iIndepFun_iff_iIndep _ _ _).1 hind
+  have hle : ∀ i, m i ≤ (inferInstance : MeasurableSpace (ℕ → X)) := fun i =>
+    measurable_iff_comap_le.1 (measurable_pi_apply i)
+  have hdis : Disjoint ({0} : Set ℕ) {i | i ≠ 0} := Set.disjoint_singleton_left.2 (by simp)
+  have hInd := indep_iSup_of_disjoint hle hiI hdis
+  have htail : @Measurable _ _ (⨆ i ∈ ({i | i ≠ 0} : Set ℕ), m i) _ tail :=
+    measurable_pi_iff.2 fun n => measurable_iff_comap_le.2
+      (le_iSup₂ (f := fun i (_ : i ∈ ({i | i ≠ 0} : Set ℕ)) => m i) (n + 1) (Nat.succ_ne_zero n))
+  have hInd' : Indep (MeasurableSpace.comap (fun z : ℕ → X => z 0) inferInstance)
+      (MeasurableSpace.comap tail inferInstance) ν :=
+    indep_of_indep_of_le_right
+      (indep_of_indep_of_le_left hInd
+        (le_iSup₂ (f := fun i (_ : i ∈ ({0} : Set ℕ)) => m i) 0 (mem_singleton 0)))
+      (measurable_iff_comap_le.1 htail)
+  have hIF : IndepFun (fun z : ℕ → X => z 0) tail ν := (IndepFun_iff_Indep _ _ _).2 hInd'
+  have hprod : ν.map (fun z => (z 0, tail z)) = (ν.map fun z => z 0).prod (ν.map tail) :=
+    (indepFun_iff_map_prod_eq_prod_map_map h0m.aemeasurable htm.aemeasurable).1 hIF
+  exact hprod
+
+/-- Second Borel–Cantelli in receiver fibres. -/
+theorem ae_frequently_fibre {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
+    [IsProbabilityMeasure ν] (hind : iIndepFun (fun i (z : ℕ → X) => z i) ν)
+    {j : X → ℕ → ℕ} (hjm : ∀ n, Measurable fun r => j r n) (hj0 : ∀ r n, j r n ≠ 0)
+    (hjinj : ∀ r, Function.Injective (j r)) {A : ℕ → Set (X × X)}
+    (hA : ∀ n, MeasurableSet (A n))
+    (hsum : ∀ r, ∑' n, ν {z | (r, z (j r n)) ∈ A n} = ∞) :
+    ∀ᵐ z ∂ν, ∃ᶠ n in atTop, (z 0, z (j (z 0) n)) ∈ A n := by
+  let tail : (ℕ → X) → ℕ → X := fun z n => z (n + 1)
+  have htm : Measurable tail := measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  have h0m : Measurable fun z : ℕ → X => z 0 := measurable_pi_apply 0
+  have hprod : ν.map (fun z => (z 0, tail z)) = (ν.map fun z => z 0).prod (ν.map tail) :=
+    map_head_tail hind
+  -- the good set on the split space
+  let E : ℕ → Set (X × (ℕ → X)) := fun n => {p | (p.1, p.2 (j p.1 n - 1)) ∈ A n}
+  have hEm : ∀ n, MeasurableSet (E n) := by
+    intro n
+    have e : E n = ⋃ k : ℕ, ({p : X × (ℕ → X) | j p.1 n = k} ∩ {p | (p.1, p.2 (k - 1)) ∈ A n}) := by
+      ext p
+      simp only [E, mem_setOf_eq, mem_iUnion, mem_inter_iff]
+      constructor
+      · intro h
+        exact ⟨_, rfl, h⟩
+      · rintro ⟨k, hk, h⟩
+        rw [hk]
+        exact h
+    rw [e]
+    exact MeasurableSet.iUnion fun k =>
+      (((hjm n).comp measurable_fst) (measurableSet_singleton k)).inter
+        ((measurable_fst.prodMk ((measurable_pi_apply (k - 1)).comp measurable_snd)) (hA n))
+  have hGm : MeasurableSet (limsup E atTop) := measurableSet_limsup hEm
+  have hpre : {z : ℕ → X | ∃ᶠ n in atTop, (z 0, z (j (z 0) n)) ∈ A n} =
+      (fun z => (z 0, tail z)) ⁻¹' limsup E atTop := by
+    ext z
+    have e : ∀ n, z (j (z 0) n - 1 + 1) = z (j (z 0) n) := fun n => by
+      rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 (hj0 _ n))]
+    simp only [mem_setOf_eq, mem_preimage, Filter.mem_limsup_iff_frequently_mem, E, tail, e]
+  -- each fibre has full measure
+  have hfib : ∀ r, (ν.map tail) (Prod.mk r ⁻¹' limsup E atTop) = 1 := by
+    intro r
+    have hset : Prod.mk r ⁻¹' limsup E atTop =
+        limsup (fun n => (fun t : ℕ → X => t (j r n - 1)) ⁻¹' (Prod.mk r ⁻¹' A n)) atTop := by
+      ext t
+      simp only [mem_preimage, Filter.mem_limsup_iff_frequently_mem, E, mem_setOf_eq]
+    have hinj : Function.Injective fun n => j r n - 1 := fun a b hab => by
+      have h1 := hj0 r a
+      have h2 := hj0 r b
+      have hab' : j r a - 1 = j r b - 1 := hab
+      exact hjinj r (by omega)
+    haveI : IsProbabilityMeasure (ν.map tail) := isProbabilityMeasure_map htm.aemeasurable
+    rw [hset]
+    refine measure_limsup_coord_eq_one' (iIndepFun_coord_map htm (hind.precomp Nat.succ_injective))
+      hinj (fun n => measurable_prodMk_left (hA n)) ?_
+    have e : ∀ n, (ν.map tail) ((fun t : ℕ → X => t (j r n - 1)) ⁻¹' (Prod.mk r ⁻¹' A n)) =
+        ν {z | (r, z (j r n)) ∈ A n} := fun n => by
+      rw [Measure.map_apply htm (measurable_pi_apply (j r n - 1) (measurable_prodMk_left (hA n)))]
+      congr 1
+      ext z
+      simp only [mem_setOf_eq, mem_preimage, tail]
+      rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 (hj0 r n))]
+    rw [tsum_congr e]
+    exact hsum r
+  -- assemble
+  have hmeas : MeasurableSet {z : ℕ → X | ∃ᶠ n in atTop, (z 0, z (j (z 0) n)) ∈ A n} := by
+    rw [hpre]
+    exact (h0m.prodMk htm) hGm
+  rw [ae_iff_measure_eq hmeas.nullMeasurableSet, hpre,
+    ← Measure.map_apply (h0m.prodMk htm) hGm, hprod, Measure.prod_apply hGm]
+  simp only [hfib, lintegral_const, one_mul, Measure.map_apply h0m MeasurableSet.univ,
+    preimage_univ]
+
+/-- `ShrinkingTrials` with "every neighbourhood" replaced by the balls of radius 1/(j+1). -/
+def BallTrials (k : ℝ) : Prop :=
+  ∀ {Ω : Type} [MeasurableSpace Ω] (b : Background) (P : Measure Ω)
+    (z : ℕ → ℂ) (θ : ℝ) (h : Ω → Fld b.U) (γ : Ω → ℕ → Ray),
+    OrdinaryFamily b k P z (fun _ => θ) h γ →
+    ∀ (T s : Ω → ℝ) (i : Ω → ℕ → ℕ) (e : Side),
+      let V := around b.U (z 0)
+      let X := fun x => γ x 0
+      let a := fun x j => Passage.ray b.U (z j) (γ x j) k θ
+      Ray.individual V P X T →
+      Recovers P (Ray.markedRecord V X T) (fun x => (s x,i x)) →
+      ∀ j : ℕ, ∀ᵐ x ∂P, s x < T x → (a x 0).isolatedIn ((a x 0).I ∩ Iic (T x)) (s x) →
+        (a x 0).pos (s x) ≠ z 0 →
+        Function.Injective (z ∘ i x) → (∀ n, i x n ≠ 0) →
+        (a x 0).approaching (s x) e (z ∘ i x) →
+        ∃ᶠ n in atTop, (a x 0).trial (a x (i x n)) k e (T x)
+          (Metric.ball ((a x 0).pos (s x)) (1 / ((j : ℝ) + 1)))
+
+/-- The sequence test reduces to countably many balls. -/
+theorem shrinkingTrials_of_ballTrials {k : ℝ} (hB : BallTrials k) : ShrinkingTrials k := by
+  intro Ω _ b P z θ h γ hfam T s i e V X a hind hrec
+  have H := fun j : ℕ => hB b P z θ h γ hfam T s i e hind hrec j
+  filter_upwards [ae_all_iff.2 H] with x hx h1 h2 h3 h4 h5 h6
+  exact forall_nhds_frequently (Q := fun W n => (a x 0).trial (a x (i x n)) k e (T x) W)
+    (fun _ _ _ hW => trial_mono hW) fun j => hx j h1 h2 h3 h4 h5 h6
+
+/-- **The sequence test under `IndependentOver`.** Conditionally on the field `F`, the rays are
+independent (`IndependentOver`). Suppose that in almost every field fibre each good receiver `r` has a
+divergent sum of conditional trial probabilities (second Borel–Cantelli lemma). Then almost surely a good receiver sees infinitely many
+successful trials. The kernel statement is lifted with `N1_1.ae_of_given`. The joint measurability of
+the event (`hE`) is interface S-c. -/
+theorem ae_frequently_of_independentOver {Ω G Y : Type} [MeasurableSpace Ω] [MeasurableSpace G]
+    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P] {F : Ω → G}
+    {Γ : Ω → ℕ → Y} {K : G → Measure (ℕ → Y)} (hG : Given P F Γ K)
+    (hind : ∀ᵐ g ∂P.map F, iIndepFun (fun i (z : ℕ → Y) => z i) (K g))
+    (j : G → Y → ℕ → ℕ) (hjm : ∀ g n, Measurable fun r => j g r n) (hj0 : ∀ g r n, j g r n ≠ 0)
+    (hjinj : ∀ g r, Function.Injective (j g r)) (Good : G → Set Y)
+    (hGood : ∀ g, MeasurableSet (Good g)) (A : G → ℕ → Set (Y × Y))
+    (hA : ∀ g n, MeasurableSet (A g n))
+    (hE : MeasurableSet {p : G × (ℕ → Y) | p.2 0 ∈ Good p.1 →
+      ∃ᶠ n in atTop, (p.2 0, p.2 (j p.1 (p.2 0) n)) ∈ A p.1 n})
+    (hc : ∀ᵐ g ∂P.map F, ∀ r ∈ Good g, ∑' n, K g {z | (r, z (j g r n)) ∈ A g n} = ∞) :
+    ∀ᵐ ω ∂P, Γ ω 0 ∈ Good (F ω) →
+      ∃ᶠ n in atTop, (Γ ω 0, Γ ω (j (F ω) (Γ ω 0) n)) ∈ A (F ω) n := by
+  have h := N1_1.ae_of_given hG hE ?_
+  · exact h
+  filter_upwards [hind, hG.2.2.2.1, hc] with g hg hgp hgc
+  haveI := hgp
+  classical
+  let A' : ℕ → Set (Y × Y) := fun n => A g n ∪ {p | p.1 ∉ Good g}
+  have hA' : ∀ n, MeasurableSet (A' n) := fun n =>
+    (hA g n).union (measurable_fst (hGood g).compl)
+  have hsum : ∀ r, ∑' n, K g {z | (r, z (j g r n)) ∈ A' n} = ∞ := fun r => by
+    by_cases hr : r ∈ Good g
+    · refine top_unique ((hgc r hr).symm.le.trans (ENNReal.tsum_le_tsum fun n => ?_))
+      exact measure_mono fun z hz => Or.inl hz
+    · have e : ∀ n, K g {z | (r, z (j g r n)) ∈ A' n} = 1 := fun n => by
+        have e' : {z : ℕ → Y | (r, z (j g r n)) ∈ A' n} = univ := by
+          ext z
+          simp only [mem_setOf_eq, mem_univ, iff_true]
+          show (r, z (j g r n)) ∈ A g n ∪ {p : Y × Y | p.1 ∉ Good g}
+          exact Or.inr hr
+        rw [e', measure_univ]
+      rw [tsum_congr e]
+      exact ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero
+  have hfib := ae_frequently_fibre hg (hjm g) (hj0 g) (hjinj g) hA' hsum
+  filter_upwards [hfib] with z hz
+  show z 0 ∈ Good g → ∃ᶠ n in atTop, (z 0, z (j g (z 0) n)) ∈ A g n
+  intro hz0
+  refine hz.mono fun n hn => ?_
+  rcases hn with hn | hn
+  · exact hn
+  · exact absurd hz0 hn
+
+/-- **Fibre identity.** Under independent coordinates, the head-conditional probability of a tail
+event, integrated over a head event `T`, is the joint probability. -/
+theorem lintegral_head_trial {X : Type} [MeasurableSpace X] {ν : Measure (ℕ → X)}
+    [IsProbabilityMeasure ν] (hind : iIndepFun (fun i (z : ℕ → X) => z i) ν) {T : Set X}
+    (hT : MeasurableSet T) {E : Set (X × (ℕ → X))} (hE : MeasurableSet E) :
+    ∫⁻ z, T.indicator 1 (z 0) * ν {w | (z 0, fun n => w (n + 1)) ∈ E} ∂ν =
+      ν {z | z 0 ∈ T ∧ (z 0, fun n => z (n + 1)) ∈ E} := by
+  have htm : Measurable fun (z : ℕ → X) (n : ℕ) => z (n + 1) :=
+    measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  have h0m : Measurable fun z : ℕ → X => z 0 := measurable_pi_apply 0
+  have hprod := map_head_tail hind
+  have hfib : ∀ r, ν {w | (r, fun n => w (n + 1)) ∈ E} =
+      (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1)) (Prod.mk r ⁻¹' E) := fun r =>
+    (Measure.map_apply (μ := ν) htm (measurable_prodMk_left hE)).symm
+  have hf : Measurable fun r => T.indicator 1 r *
+      (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1)) (Prod.mk r ⁻¹' E) :=
+    (measurable_one.indicator hT).mul (measurable_measure_prodMk_left hE)
+  have hS : MeasurableSet {p : X × (ℕ → X) | p.1 ∈ T ∧ p ∈ E} := (measurable_fst hT).inter hE
+  calc ∫⁻ z, T.indicator 1 (z 0) * ν {w | (z 0, fun n => w (n + 1)) ∈ E} ∂ν
+      = ∫⁻ z, (fun r => T.indicator 1 r *
+          (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1)) (Prod.mk r ⁻¹' E)) (z 0) ∂ν :=
+        lintegral_congr fun z => by rw [hfib (z 0)]
+    _ = ∫⁻ r, T.indicator 1 r *
+          (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1)) (Prod.mk r ⁻¹' E) ∂(ν.map fun z => z 0) :=
+        (lintegral_map hf h0m).symm
+    _ = ∫⁻ r, (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1))
+          (Prod.mk r ⁻¹' {p : X × (ℕ → X) | p.1 ∈ T ∧ p ∈ E}) ∂(ν.map fun z => z 0) :=
+        lintegral_congr fun r => by
+          by_cases hr : r ∈ T
+          · rw [indicator_of_mem hr, Pi.one_apply, one_mul]
+            congr 1
+            ext t
+            simp only [mem_preimage, mem_setOf_eq, hr, true_and]
+          · rw [indicator_of_notMem hr, zero_mul]
+            have e : Prod.mk r ⁻¹' {p : X × (ℕ → X) | p.1 ∈ T ∧ p ∈ E} = ∅ := by
+              ext t
+              simp only [mem_preimage, mem_setOf_eq, hr, false_and, mem_empty_iff_false]
+            rw [e, measure_empty]
+    _ = ((ν.map fun z => z 0).prod (ν.map fun (z : ℕ → X) (n : ℕ) => z (n + 1)))
+          {p : X × (ℕ → X) | p.1 ∈ T ∧ p ∈ E} := (Measure.prod_apply hS).symm
+    _ = (ν.map fun z => (z 0, fun n => z (n + 1))) {p : X × (ℕ → X) | p.1 ∈ T ∧ p ∈ E} := by
+        rw [hprod]
+    _ = ν {z | z 0 ∈ T ∧ (z 0, fun n => z (n + 1)) ∈ E} :=
+        Measure.map_apply (h0m.prodMk htm) hS
+
+/-- **(L1′) as an event statement.** Let the rays `Γ` be given the field `F` by `K`, with independent
+coordinates. For a test set `T` of (field, receiver) and a trial event `E` of (receiver, other rays),
+the conditional trial probability integrated over `{(F, Γ 0) ∈ T}` is the joint probability. So the
+late-trial lower bound of `ae_tsum_eq_top_of_lower`, for finite-information events of (field,
+receiver), is the plain statement `P(S ∩ trial) ≥ c P(S)`. -/
+theorem setLIntegral_trial_eq {Ω G Y : Type} [MeasurableSpace Ω] [MeasurableSpace G]
+    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsProbabilityMeasure P] {F : Ω → G}
+    {Γ : Ω → ℕ → Y} {K : G → Measure (ℕ → Y)} (hF : AEMeasurable F P) (hΓ : AEMeasurable Γ P)
+    (hG : Given P F Γ K) (hind : ∀ᵐ g ∂P.map F, iIndepFun (fun i (z : ℕ → Y) => z i) (K g))
+    {T : Set (G × Y)} (hT : MeasurableSet T) {E : Set (Y × (ℕ → Y))} (hE : MeasurableSet E) :
+    ∫⁻ ω in {ω | (F ω, Γ ω 0) ∈ T}, K (F ω) {w | (Γ ω 0, fun n => w (n + 1)) ∈ E} ∂P =
+      P {ω | (F ω, Γ ω 0) ∈ T ∧ (Γ ω 0, fun n => Γ ω (n + 1)) ∈ E} := by
+  obtain ⟨κ, hκ, hκK, hlaw⟩ := N1_1.map_pair_eq_compProd hG
+  haveI := hκ
+  have h0 : Measurable fun z : ℕ → Y => z 0 := measurable_pi_apply 0
+  have htm : Measurable fun (z : ℕ → Y) (n : ℕ) => z (n + 1) :=
+    measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  have hFΓ : AEMeasurable (fun ω => (F ω, Γ ω)) P := hF.prodMk hΓ
+  have hTq : MeasurableSet {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T} :=
+    (measurable_fst.prodMk (h0.comp measurable_snd)) hT
+  have hEq : MeasurableSet {q : G × (ℕ → Y) | (q.2 0, fun n => q.2 (n + 1)) ∈ E} :=
+    ((h0.comp measurable_snd).prodMk (htm.comp measurable_snd)) hE
+  have hS2 : MeasurableSet {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T ∧
+      (q.2 0, fun n => q.2 (n + 1)) ∈ E} := hTq.inter hEq
+  let κ' : Kernel (G × Y) (ℕ → Y) := κ.comap Prod.fst measurable_fst
+  have hκ'm : Measurable fun a : G × Y => κ' a
+      (Prod.mk a ⁻¹' {p : (G × Y) × (ℕ → Y) | (p.1.2, fun n => p.2 (n + 1)) ∈ E}) :=
+    Kernel.measurable_kernel_prodMk_left
+      (((measurable_snd.comp measurable_fst).prodMk (htm.comp measurable_snd)) hE)
+  let Φ : G × (ℕ → Y) → ℝ≥0∞ := fun q =>
+    {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T}.indicator 1 q *
+      κ q.1 {w | (q.2 0, fun n => w (n + 1)) ∈ E}
+  have hΦ : Measurable Φ :=
+    (measurable_one.indicator hTq).mul (hκ'm.comp (measurable_fst.prodMk (h0.comp measurable_snd)))
+  have hS : NullMeasurableSet {ω | (F ω, Γ ω 0) ∈ T} P :=
+    (hF.prodMk ((measurable_pi_apply 0).comp_aemeasurable hΓ)).nullMeasurableSet_preimage hT
+  have hae : ∀ᵐ ω ∂P, κ (F ω) = K (F ω) := ae_of_ae_map hF hκK
+  calc ∫⁻ ω in {ω | (F ω, Γ ω 0) ∈ T}, K (F ω) {w | (Γ ω 0, fun n => w (n + 1)) ∈ E} ∂P
+      = ∫⁻ ω, Φ (F ω, Γ ω) ∂P := by
+        rw [← lintegral_indicator₀ hS]
+        refine lintegral_congr_ae ?_
+        filter_upwards [hae] with ω hω
+        by_cases hω' : (F ω, Γ ω 0) ∈ T
+        · rw [indicator_of_mem (show ω ∈ {ω | (F ω, Γ ω 0) ∈ T} from hω')]
+          show K (F ω) {w | (Γ ω 0, fun n => w (n + 1)) ∈ E} =
+            {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T}.indicator 1 (F ω, Γ ω) *
+              κ (F ω) {w | (Γ ω 0, fun n => w (n + 1)) ∈ E}
+          rw [indicator_of_mem (show (F ω, Γ ω) ∈ {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T} from hω'),
+            Pi.one_apply, one_mul, hω]
+        · rw [indicator_of_notMem (show ω ∉ {ω | (F ω, Γ ω 0) ∈ T} from hω')]
+          show (0 : ℝ≥0∞) =
+            {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T}.indicator 1 (F ω, Γ ω) *
+              κ (F ω) {w | (Γ ω 0, fun n => w (n + 1)) ∈ E}
+          rw [indicator_of_notMem
+            (show (F ω, Γ ω) ∉ {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T} from hω'), zero_mul]
+    _ = ∫⁻ q, Φ q ∂(P.map fun ω => (F ω, Γ ω)) := (lintegral_map' hΦ.aemeasurable hFΓ).symm
+    _ = ∫⁻ g, ∫⁻ z, Φ (g, z) ∂κ g ∂(P.map F) := by rw [hlaw, Measure.lintegral_compProd hΦ]
+    _ = ∫⁻ g, κ g {z | (g, z 0) ∈ T ∧ (z 0, fun n => z (n + 1)) ∈ E} ∂(P.map F) := by
+        refine lintegral_congr_ae ?_
+        filter_upwards [hind, hκK] with g hg hgK
+        rw [← hgK] at hg
+        exact lintegral_head_trial hg (measurable_prodMk_left hT) hE
+    _ = ((P.map F) ⊗ₘ κ) {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T ∧
+          (q.2 0, fun n => q.2 (n + 1)) ∈ E} := (Measure.compProd_apply hS2).symm
+    _ = (P.map fun ω => (F ω, Γ ω)) {q : G × (ℕ → Y) | (q.1, q.2 0) ∈ T ∧
+          (q.2 0, fun n => q.2 (n + 1)) ∈ E} := by rw [hlaw]
+    _ = P {ω | (F ω, Γ ω 0) ∈ T ∧ (Γ ω 0, fun n => Γ ω (n + 1)) ∈ E} :=
+        Measure.map_apply_of_aemeasurable hFΓ hS2
+
+/-- **The per-ball sequence interface (S-b, S-c, S-d).** For each ball radius `1/(j+1)`, the
+following data are given:
+- a selection `jf` of the trial labels as a measurable function of the receiver ray (S-d);
+- measurable trial events `A n` on (receiver, trial ray) (S-c);
+- one conditional law `K` of the rays given the field, with independent coordinates (for instance
+  the kernel of `IndependentOver` in `OrdinaryFamily`), and for each field `g` a measurable set
+  `Good g` of receivers on which the `K g`-probabilities of the trial events have a divergent sum
+  (S-b). Naming the kernel avoids a uniqueness argument for conditional laws on the
+  non-standard-Borel space `ℕ → Ray`;
+- a link: on the hypotheses of the sequence test, almost surely the receiver is good for the field
+  (the paper's `E p_n ≥ c` plus the 0–1 law over compact smooth energy coordinates), and membership
+  in `A n` is a successful trial with label `i x n`.
+Rays may be determined by the field, so the conditional kernel may be a Dirac mass. A uniform
+conditional lower bound would then be false; the divergent-sum form is the correct interface. -/
+def TrialBound (k : ℝ) : Prop :=
+  ∀ {Ω : Type} [MeasurableSpace Ω] (b : Background) (P : Measure Ω)
+    (z : ℕ → ℂ) (θ : ℝ) (h : Ω → Fld b.U) (γ : Ω → ℕ → Ray),
+    OrdinaryFamily b k P z (fun _ => θ) h γ →
+    ∀ (T s : Ω → ℝ) (i : Ω → ℕ → ℕ) (e : Side),
+      let V := around b.U (z 0)
+      let X := fun x => γ x 0
+      let a := fun x j => Passage.ray b.U (z j) (γ x j) k θ
+      Ray.individual V P X T →
+      Recovers P (Ray.markedRecord V X T) (fun x => (s x,i x)) →
+      ∀ j : ℕ, ∃ (K : Fld b.U → Measure (ℕ → Ray)) (jf : Ray → ℕ → ℕ) (Good : Fld b.U → Set Ray)
+        (A : ℕ → Set (Ray × Ray)),
+        Given P h γ K ∧ (∀ᵐ g ∂P.map h, iIndepFun (fun i (w : ℕ → Ray) => w i) (K g)) ∧
+        (∀ n, Measurable fun r => jf r n) ∧ (∀ r n, jf r n ≠ 0) ∧
+        (∀ r, Function.Injective (jf r)) ∧ (∀ g, MeasurableSet (Good g)) ∧
+        (∀ n, MeasurableSet (A n)) ∧
+        MeasurableSet {p : Fld b.U × (ℕ → Ray) | p.2 0 ∈ Good p.1 →
+          ∃ᶠ n in atTop, (p.2 0, p.2 (jf (p.2 0) n)) ∈ A n} ∧
+        (∀ᵐ x ∂P, s x < T x → (a x 0).isolatedIn ((a x 0).I ∩ Iic (T x)) (s x) →
+          (a x 0).pos (s x) ≠ z 0 →
+          Function.Injective (z ∘ i x) → (∀ n, i x n ≠ 0) →
+          (a x 0).approaching (s x) e (z ∘ i x) →
+          γ x 0 ∈ Good (h x) ∧ ∀ n, (γ x 0, γ x (jf (γ x 0) n)) ∈ A n →
+            (a x 0).trial (a x (i x n)) k e (T x)
+              (Metric.ball ((a x 0).pos (s x)) (1 / ((j : ℝ) + 1)))) ∧
+        ∀ᵐ g ∂P.map h, ∀ r ∈ Good g, ∑' n, K g {w | (r, w (jf r n)) ∈ A n} = ∞
+
+/-- **The sequence test from the per-ball interface.** Conditional independence of the rays given
+the field (part of `OrdinaryFamily`) and the fibre Borel–Cantelli lemma turn the divergent sum of
+conditional success probabilities into infinitely many successful trials. -/
+theorem ballTrials_of_trialBound {k : ℝ} (hB : TrialBound k) : BallTrials k := by
+  intro Ω _ b P z θ h γ hfam T s i e V X a hind hrec j
+  obtain ⟨K, jf, Good, A, hG, hindep, hjm, hj0, hjinj, hGood, hA, hE, hlink, hc⟩ :=
+    hB b P z θ h γ hfam T s i e hind hrec j
+  rcases isEmpty_or_nonempty Ω with hΩ | ⟨x₀⟩
+  · exact Eventually.of_forall fun x => isEmptyElim x
+  haveI : Nonempty Ray := ⟨γ x₀ 0⟩
+  haveI : IsProbabilityMeasure P := hfam.2.2.1
+  have H := ae_frequently_of_independentOver hG hindep (fun _ => jf) (fun _ => hjm) (fun _ => hj0)
+    (fun _ => hjinj) Good hGood (fun _ => A) (fun _ => hA) hE hc
+  filter_upwards [H, hlink] with x hx hl h1 h2 h3 h4 h5 h6
+  obtain ⟨hgood, hsel⟩ := hl h1 h2 h3 h4 h5 h6
+  exact (hx hgood).mono fun n hn => hsel n hn
+
+theorem shrinkingTrials_of_trialBound {k : ℝ} (hB : TrialBound k) : ShrinkingTrials k :=
+  shrinkingTrials_of_ballTrials (ballTrials_of_trialBound hB)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Decoder =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), interface I-d, route (a) of the lead's 07:24Z decision: a decoder
+of the chordal model path from the field that is jointly Borel in (word, field).
+1. `pairedKernel q`: a Markov kernel `Word → Curve × HField` equal to `paired q w` on ordered words,
+   built from `N2_3KK.exists_coupled_kernel` and `N4_6.rawPair` by the pattern of
+   `N5_3.orderedWordKernel`.
+2. Swap to (field, curve) and disintegrate with Mathlib's `Kernel.condKernel`, parametrized by
+   (word, field). `Curve` is standard Borel (CurveBorel); `HField` is standard Borel (LQGMetric).
+3. Measurable inverse of `dirac`: `G (w, f) = g (∫ e dη(w, f))`, where `e = embeddingReal Curve` and `g`
+   is a measurable left inverse of `e`.
+4. For an ordered word the model path is a function of the field (`N5_4.fieldGraph_graphPath`), so the
+   swapped law is `field ⊗ₘ deterministic graphPath`. Uniqueness of conditional kernels
+   (`eq_condKernel_of_measure_eq_compProd`) gives `η (w, f) = dirac (graphPath q w f)` for a.e. `f`,
+   hence `G (w, ·) = graphPath q w` a.e. and `FieldGraph q w (G (w, ·))`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter
+open scoped ENNReal
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- The paired model law as a Markov kernel in the word. -/
+def pairedKernel (q : ℝ) : Kernel Word (Curve × HField) := by
+  let L := N2_3KK.exists_coupled_kernel.choose
+  have hL : Measurable L := N2_3KK.exists_coupled_kernel.choose_spec.1
+  have hLq : Measurable fun w : Word => L (q, w) := hL.comp (measurable_const.prodMk measurable_id)
+  let R (w : Word) : Measure (Curve × HField) :=
+    if L (q, w) univ = 1 then (L (q, w)).map N4_6.rawPair
+    else Measure.dirac ((default : Curve), (0 : HField))
+  have hR : Measurable R := Measurable.ite
+    (measurableSet_eq_fun ((Measure.measurable_coe MeasurableSet.univ).comp hLq) measurable_const)
+    ((Measure.measurable_map _ N4_6.measurable_rawPair).comp hLq) measurable_const
+  exact ⟨R, hR⟩
+
+instance pairedKernel_markov (q : ℝ) : IsMarkovKernel (pairedKernel q) := by
+  constructor
+  intro w
+  change IsProbabilityMeasure (if N2_3KK.exists_coupled_kernel.choose (q, w) univ = 1 then
+      (N2_3KK.exists_coupled_kernel.choose (q, w)).map N4_6.rawPair
+      else Measure.dirac ((default : Curve), (0 : HField)))
+  split_ifs with h
+  · haveI : IsProbabilityMeasure (N2_3KK.exists_coupled_kernel.choose (q, w)) := ⟨h⟩
+    exact isProbabilityMeasure_map N4_6.measurable_rawPair.aemeasurable
+  · infer_instance
+
+theorem pairedKernel_spec {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.ordered) :
+    pairedKernel q w = paired q w := by
+  have h := N2_3KK.exists_coupled_kernel.choose_spec.2 q w hq hw
+  haveI := N2_3KK.isProbabilityMeasure_coupled hq hw
+  have h1 : N2_3KK.exists_coupled_kernel.choose (q, w) univ = 1 := by
+    rw [h]
+    exact measure_univ
+  change (if N2_3KK.exists_coupled_kernel.choose (q, w) univ = 1 then
+      (N2_3KK.exists_coupled_kernel.choose (q, w)).map N4_6.rawPair
+      else Measure.dirac ((default : Curve), (0 : HField))) = _
+  rw [if_pos h1, h, N4_6.paired_eq_map_raw hq hw]
+
+/-- **Jointly Borel graph decoder for a kernel of graphs.** Let `κ` be a finite kernel from a
+parameter space `W` to pairs (observation, output) in standard Borel spaces. One Borel map
+`G : W × F → C` then agrees, for every parameter `w` at which the output is an a.s. Borel function
+`Gw` of the observation, with `Gw` almost surely in the observation. The proof disintegrates `κ`
+(`Kernel.condKernel`) and inverts `dirac` measurably. This is the reusable core of I-d. Applied to the
+cap-local kernel `(word, chart data) ↦ law of (local field, segment)`, it gives the cap step decoders. -/
+theorem exists_measurable_graph {W F C : Type} [MeasurableSpace W] [MeasurableSpace F]
+    [StandardBorelSpace F] [MeasurableSpace C] [StandardBorelSpace C] [Nonempty C]
+    (κ : Kernel W (F × C)) [IsFiniteKernel κ] :
+    ∃ G : W × F → C, Measurable G ∧ ∀ (w : W) (Gw : F → C), Measurable Gw →
+      (∀ᵐ p ∂κ w, Gw p.1 = p.2) → ∀ᵐ f ∂(κ w).fst, G (w, f) = Gw f := by
+  let η : Kernel (W × F) C := κ.condKernel
+  let e : C → ℝ := embeddingReal C
+  have he : MeasurableEmbedding e := measurableEmbedding_embeddingReal C
+  obtain ⟨g, hgm, hge⟩ :=
+    he.exists_measurable_extend (g := id) measurable_id fun _ => (inferInstance : Nonempty C)
+  have hint : Measurable fun p : W × F => ∫ c, e c ∂η p :=
+    (he.measurable.stronglyMeasurable.integral_kernel (κ := η)).measurable
+  refine ⟨fun p => g (∫ c, e c ∂η p), hgm.comp hint, fun w Gw hGw hgraph => ?_⟩
+  -- the law at `w` is the observation law composed with the deterministic graph
+  have h1 : κ w = (κ w).fst ⊗ₘ Kernel.deterministic Gw hGw := by
+    rw [Measure.compProd_deterministic hGw, Measure.fst, Measure.map_map
+      (measurable_id'.prodMk hGw) measurable_fst]
+    conv_lhs => rw [← Measure.map_id (μ := κ w)]
+    refine Measure.map_congr ?_
+    filter_upwards [hgraph] with p hp
+    show p = (p.1, Gw p.1)
+    exact Prod.ext rfl hp.symm
+  -- the conditional kernel at the parameter `w`
+  have h2 : κ w = (κ w).fst ⊗ₘ η.sectR w := by
+    have hd := Kernel.disintegrate κ κ.condKernel
+    calc κ w = (κ.fst ⊗ₖ κ.condKernel) w := by rw [hd]
+      _ = (κ.fst w) ⊗ₘ η.sectR w := Kernel.compProd_apply_eq_compProd_sectR _ _ w
+      _ = (κ w).fst ⊗ₘ η.sectR w := congrArg (fun μ => μ ⊗ₘ η.sectR w) (Kernel.fst_apply κ w)
+  have hA := eq_condKernel_of_measure_eq_compProd _ h1
+  have hB := eq_condKernel_of_measure_eq_compProd _ h2
+  filter_upwards [hA, hB] with f hfA hfB
+  have hη : η (w, f) = Measure.dirac (Gw f) := by
+    rw [show η (w, f) = η.sectR w f from rfl, hfB, ← hfA, Kernel.deterministic_apply]
+  show g (∫ c, e c ∂η (w, f)) = Gw f
+  rw [hη, integral_dirac' _ _ he.measurable.stronglyMeasurable]
+  exact congrFun hge (Gw f)
+
+/-- **Jointly Borel model decoder.** One Borel map of (word, field) reads the chordal model path off
+the field for every ordered word. -/
+theorem exists_measurable_fieldGraph {q : ℝ} (hq : 0 < q) :
+    ∃ G : Word × HField → Curve, Measurable G ∧
+      ∀ w : Word, w.ordered → FieldGraph q w (fun f => G (w, f)) := by
+  let κ : Kernel Word (HField × Curve) := (pairedKernel q).map Prod.swap
+  haveI : IsMarkovKernel κ := Kernel.IsMarkovKernel.map _ measurable_swap
+  obtain ⟨G, hG, hspec⟩ := exists_measurable_graph κ
+  refine ⟨G, hG, fun w hw => ⟨hG.comp measurable_prodMk_left, ?_⟩⟩
+  obtain ⟨hGwm, hGwa⟩ := N5_4.fieldGraph_graphPath hq hw
+  have hκw : κ w = (paired q w).map Prod.swap := by
+    show ((pairedKernel q).map Prod.swap) w = _
+    rw [Kernel.map_apply _ measurable_swap, pairedKernel_spec hq hw]
+  have hgr : ∀ᵐ p ∂κ w, graphPath q w p.1 = p.2 := by
+    rw [hκw]
+    exact (ae_map_iff measurable_swap.aemeasurable
+      (measurableSet_eq_fun (hGwm.comp measurable_fst) measurable_snd :
+        MeasurableSet {x : HField × Curve | graphPath q w x.1 = x.2})).2 hGwa
+  have hfst : (κ w).fst = (paired q w).map Prod.snd := by
+    rw [hκw, Measure.fst]
+    exact Measure.map_map measurable_fst measurable_swap
+  have hC := hspec w (graphPath q w) hGwm hgr
+  rw [hfst] at hC
+  filter_upwards [ae_of_ae_map measurable_snd.aemeasurable hC, hGwa] with p hp hp'
+  exact hp.trans hp'
+
+/-- Two field-graph decoders of the same ordered model agree for almost every field. -/
+theorem fieldGraph_ae_eq {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.ordered) {G G' : HField → Curve}
+    (h : FieldGraph q w G) (h' : FieldGraph q w G') : ∀ᵐ f ∂w.field q, G f = G' f := by
+  rw [← N4_1.paired_snd' hq hw, ae_map_iff measurable_snd.aemeasurable
+    (measurableSet_eq_fun h.1 h'.1)]
+  filter_upwards [h.2, h'.2] with p hp hp'
+  exact hp.trans hp'.symm
+
+/-- **I-d, the per-word agreement.** The jointly Borel decoder agrees, field-almost surely, with any
+fixed-word decoder, for instance the existential decoder of `InteriorTests` / `Launch41` once it is
+read as a field graph of the cap model. So it may replace that decoder in every per-slice statement. -/
+theorem exists_measurable_decoder {q : ℝ} (hq : 0 < q) :
+    ∃ G : Word × HField → Curve, Measurable G ∧ ∀ w : Word, w.ordered →
+      FieldGraph q w (fun f => G (w, f)) ∧
+      ∀ G₀ : HField → Curve, FieldGraph q w G₀ → ∀ᵐ f ∂w.field q, G (w, f) = G₀ f := by
+  obtain ⟨G, hG, hgraph⟩ := exists_measurable_fieldGraph hq
+  exact ⟨G, hG, fun w hw => ⟨hgraph w hw, fun G₀ h0 => fieldGraph_ae_eq hq hw (hgraph w hw) h0⟩⟩
+
+section Restart
+
+open InteractingSLE IGBlueprint.Lib.N2_3KK InteractingSLE.Exist.Staged
+
+/-- **The restarted model path is decoded by the jointly Borel decoder.** At a restart (conditional
+law of the lifted future and active field given the stopped σ-algebra equal to the paired law of the
+restarted word), the lifted future is almost surely `G (restarted word, active field)`. Here the
+decoded set depends on the restarted word. Joint Borel measurability of `G` is what makes this set
+measurable, so the parametrized disintegration (`ae_imp_of_ae_condExpKernel_param`) applies. -/
+theorem ae_restart_decoded {k : ℝ} (hk : 0 < k) {nL nR : ℕ} {Ω : Type} {m : MeasurableSpace Ω}
+    [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    (R : N4_6.Restart k nL nR m P) {G : Word × HField → Curve} (hG : Measurable G)
+    (hgraph : ∀ w : Word, w.ordered → FieldGraph k w (fun f => G (w, f))) :
+    ∀ᵐ ω ∂P, ω ∈ R.F → (R.u ω).ordered → G (R.u ω, (R.Y ω).2) = (R.Y ω).1 := by
+  set d : Ω → WordData nL nR := fun ω => N2_3KK.encN nL nR (R.u ω) with hd
+  have hdm : Measurable[m] d := (N2_3KK.measurable_encN nL nR).comp R.mu
+  have hdw : ∀ ω, N2_3KK.wordOf (d ω) = R.u ω := fun ω => N4_6.wordOf_encN (R.lenL ω) (R.lenR ω)
+  set O : Set (WordData nL nR) := {θ | IsOrderedForceWord θ.1.1 θ.1.2} with hO
+  have hOm : MeasurableSet O := Exist.Param12.measurableSet_isOrderedForceWord nL nR
+  have hF' : MeasurableSet[m] (R.F ∩ d ⁻¹' O) := R.mF.inter (hdm hOm)
+  set A : Set (WordData nL nR × Ω) :=
+    {q | G (N2_3KK.wordOf q.1, (R.Y q.2).2) = (R.Y q.2).1} with hA
+  have hAm : MeasurableSet A :=
+    measurableSet_eq_fun
+      (hG.comp ((N4_6.measurable_wordOf.comp measurable_fst).prodMk
+        ((measurable_snd.comp R.mY).comp measurable_snd)))
+      ((measurable_fst.comp R.mY).comp measurable_snd)
+  have h := InteractingSLE.Theorem14.Disintegrate.ae_imp_of_ae_condExpKernel_param
+    (P := P) R.le hdm hAm hF' ?_
+  · filter_upwards [h] with ω hω hωF hord
+    have hmem := hω ⟨hωF, (N4_6.ordered_iff_encN (R.lenL ω) (R.lenR ω)).1 hord⟩
+    simp only [hA, mem_setOf_eq, hdw ω] at hmem
+    exact hmem
+  · filter_upwards [R.law] with ω₀ h₀ hω₀
+    have hord : (R.u ω₀).ordered := (N4_6.ordered_iff_encN (R.lenL ω₀) (R.lenR ω₀)).2 hω₀.2
+    have hset : MeasurableSet {x : Curve × HField | G (R.u ω₀, x.2) = x.1} :=
+      measurableSet_eq_fun (hG.comp (measurable_const.prodMk measurable_snd)) measurable_fst
+    have h1 : ∀ᵐ x ∂(condExpKernel P m ω₀).map R.Y, G (R.u ω₀, x.2) = x.1 := by
+      rw [h₀ hω₀.1 hord]
+      exact (hgraph _ hord).2
+    filter_upwards [(ae_map_iff R.mY.aemeasurable hset).1 h1] with ω hω
+    show G (N2_3KK.wordOf (d ω₀), (R.Y ω).2) = (R.Y ω).1
+    rw [hdw ω₀]
+    exact hω
+
+end Restart
+
+/-- **Jointly Borel cap decoder (I-d at a cap).** Fix a nest `N`. Suppose the identity-launch segment
+has a word-independent Borel version `S` (a.e. for every ordered word) and the identity-launch local
+field is the Borel map `LF`. Then one Borel map `Gc (word, local field)` decodes the actual cap
+segment almost surely for every tested opening with an ordered word: `o.tested` gives a decoder `G`
+of the actual experiment that also decodes the model, `Gc (o.word, ·) = G` a.e. for the model local
+field law, and the actual local field law is absolutely continuous with respect to it. -/
+theorem exists_measurable_capDecoder {k : ℝ} (hk : 0 < k) (N : Nest)
+    {S : Curve → Curve} (hS : Measurable S) {LF : HField → Fld N.middle.inside}
+    (hLF : Measurable LF) {Cl : Word → Prop} (hCl : ∀ w, Cl w → w.ordered)
+    (hSeg : ∀ w : Word, Cl w →
+      ∀ᵐ x ∂paired k w, S x.1 = (⟨w, id, fun _ => 0⟩ : Launch).segment N x.1)
+    (hLoc : ∀ w : Word, (⟨w, id, fun _ => 0⟩ : Launch).localField N k = LF) :
+    ∃ Gc : Word × Fld N.middle.inside → Curve, Measurable Gc ∧
+      ∀ (o : Opening) (J : Measure (Curve × Fld N.middle.inside)), Cl o.word →
+        o.tested N k J → ∀ᵐ x ∂J, Gc (o.word, x.2) = x.1 := by
+  let Ψ : Curve × HField → Fld N.middle.inside × Curve := fun x => (LF x.2, S x.1)
+  have hΨ : Measurable Ψ := (hLF.comp measurable_snd).prodMk (hS.comp measurable_fst)
+  let κ : Kernel Word (Fld N.middle.inside × Curve) := (pairedKernel k).map Ψ
+  haveI : IsMarkovKernel κ := Kernel.IsMarkovKernel.map _ hΨ
+  obtain ⟨Gc, hGc, hspec⟩ := exists_measurable_graph κ
+  refine ⟨Gc, hGc, fun o J hcl htest => ?_⟩
+  have hord := hCl _ hcl
+  obtain ⟨hequiv, G, hGm, hGJ, hGmod, -⟩ := htest
+  have hκ : κ o.word = (paired k o.word).map Ψ := by
+    show ((pairedKernel k).map Ψ) o.word = _
+    rw [Kernel.map_apply _ hΨ, pairedKernel_spec hk hord]
+  -- the common decoder reads the Borel segment off the model local field
+  have hgr : ∀ᵐ p ∂κ o.word, G p.1 = p.2 := by
+    rw [hκ]
+    refine (ae_map_iff hΨ.aemeasurable
+      (measurableSet_eq_fun (hGm.comp measurable_fst) measurable_snd :
+        MeasurableSet {p : Fld N.middle.inside × Curve | G p.1 = p.2})).2 ?_
+    filter_upwards [hGmod.1, hSeg o.word hcl] with x hx hs
+    show G (LF x.2) = S x.1
+    rw [hs, ← hLoc o.word]
+    exact hx
+  have hfst : (κ o.word).fst = (paired k o.word).map fun x => LF x.2 := by
+    rw [hκ, Measure.fst]
+    exact Measure.map_map measurable_fst hΨ
+  have hC := hspec o.word G hGm hgr
+  rw [hfst] at hC
+  -- the actual local field law is absolutely continuous with respect to the model one
+  have hm2 : Measurable fun x : Curve × HField => (S x.1, LF x.2) :=
+    (hS.comp measurable_fst).prodMk (hLF.comp measurable_snd)
+  have hexp : o.model.experiment N k = (paired k o.word).map fun x => (S x.1, LF x.2) := by
+    refine Measure.map_congr ?_
+    filter_upwards [hSeg o.word hcl] with x hs
+    show ((⟨o.word, id, fun _ => 0⟩ : Launch).segment N x.1,
+      (⟨o.word, id, fun _ => 0⟩ : Launch).localField N k x.2) = (S x.1, LF x.2)
+    rw [hs, hLoc o.word]
+  have hac : J.map Prod.snd ≪ (paired k o.word).map fun x => LF x.2 := by
+    have h1 := hequiv.1.map measurable_snd
+    rw [hexp, Measure.map_map measurable_snd hm2] at h1
+    exact h1
+  filter_upwards [ae_of_ae_map measurable_snd.aemeasurable (hac.ae_le hC), hGJ] with x hx hx'
+  exact hx.trans hx'
+
+/-- **Word-independent Borel segment of identity launches.** For an identity launch the segment map
+`c ↦ (c.through E).map g` does not depend on the word. A Borel version is the piecewise map on the
+closed set of curves with trace in the image of the closed inner cap, where the curve map is
+continuous (`continuousOn_map`). It agrees with the segment almost surely for every valid
+identity launch. -/
+theorem exists_borel_segment {N : Nest} (hN : N.valid) {w₀ : Word}
+    (h₀ : (⟨w₀, id, fun _ => 0⟩ : Launch).valid N) :
+    ∃ S : Curve → Curve, Measurable S ∧ ∀ {q : ℝ}, 0 < q → ∀ w : Word,
+      (⟨w, id, fun _ => 0⟩ : Launch).valid N →
+      ∀ᵐ x ∂paired q w, S x.1 = (⟨w, id, fun _ => 0⟩ : Launch).segment N x.1 := by
+  classical
+  set A₀ : Launch := ⟨w₀, id, fun _ => 0⟩ with hA₀
+  set E : Set Sph := A₀.embed '' N.inner.edge.trace with hE
+  set F : Set Sph := A₀.embed '' closure (onSphere N.inner.inside) with hF
+  set g : SphereMap := InverseOn A₀.embed (closure (onSphere N.outer.inside)) with hg
+  set T : Set Curve := {d | d.trace ⊆ F} with hT
+  have hEc : IsClosed E := N4_1.isClosed_E hN h₀
+  have hFc : IsCompact F := N4_1.isCompact_F hN h₀
+  have hgc : ContinuousOn g F := N4_1.continuousOn_inverseOn hN h₀
+  have hTm : MeasurableSet T := (N17_2Chart.isClosed_traceIn hFc.isClosed).measurableSet
+  have hpw : Measurable (T.piecewise (fun d : Curve => d.map g) fun _ => default) :=
+    (N17_2Chart.continuousOn_map hFc hgc).measurable_piecewise continuousOn_const hTm
+  refine ⟨fun c => T.piecewise (fun d : Curve => d.map g) (fun _ => default) (c.through E),
+    hpw.comp (N37_3.measurable_through hEc), fun {q} hq w hw => ?_⟩
+  filter_upwards [N4_1.ae_paired_geom hq hw.1.1] with x hx
+  have hsub : (x.1.through E) ∈ T := N4_1.segment_trace_subset hN hw hx.1 hx.2
+  show T.piecewise (fun d : Curve => d.map g) (fun _ => default) (x.1.through E) = _
+  rw [Set.piecewise_eq_of_mem _ _ _ hsub]
+  rfl
+
+/-- **I-d at a cap, unconditional form.** With a valid identity launch on the nest, the Borel segment
+and the identity local field give a jointly Borel cap decoder for every opening whose identity
+launch is valid. -/
+theorem exists_measurable_capDecoder_of_valid {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid)
+    {w₀ : Word} (h₀ : (⟨w₀, id, fun _ => 0⟩ : Launch).valid N) :
+    ∃ Gc : Word × Fld N.middle.inside → Curve, Measurable Gc ∧
+      ∀ (o : Opening) (J : Measure (Curve × Fld N.middle.inside)),
+        (⟨o.word, id, fun _ => 0⟩ : Launch).valid N →
+        o.tested N k J → ∀ᵐ x ∂J, Gc (o.word, x.2) = x.1 := by
+  obtain ⟨S, hS, hSeg⟩ := exists_borel_segment hN h₀
+  exact exists_measurable_capDecoder hk N hS (N4_1.measurable_localField hN h₀ k)
+    (Cl := fun w => (⟨w, id, fun _ => 0⟩ : Launch).valid N) (fun w hw => hw.1.1)
+    (fun w hw => hSeg hk w hw) (fun w => rfl)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Levy =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), Part B, link step (L2) without a new premise. The paper's 0–1
+argument ("the event is independent of each finite list of uniforms and compact smooth energy
+coordinates") is used in the quantitative form of Lévy's 0–1 law already proved in Lib
+(`N20_1Z.ae_mem_of_lower`). Suppose that, given any event of the finite-information σ-algebra `ℱ n`,
+the late trials `m + n` still succeed with conditional mean at least `c`. Then the sum of the success
+probabilities diverges almost surely. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- The bound of `half_le_measure_tsum_eq_top` only needs to hold for all large `n`, because divergence
+of a series is a tail property. -/
+theorem half_le_measure_tsum_eq_top_of_eventually {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : ℕ → Ω → ℝ≥0∞} (hpm : ∀ n, Measurable (p n))
+    (hp1 : ∀ n ω, p n ω ≤ 1) {c : ℝ≥0∞} (hc0 : c ≠ 0)
+    (hc : ∀ᶠ n in atTop, c ≤ ∫⁻ ω, p n ω ∂P) :
+    c / 2 ≤ P {ω | ∑' n, p n ω = ∞} := by
+  obtain ⟨N, hN⟩ := eventually_atTop.1 hc
+  have h := half_le_measure_tsum_eq_top (fun n => hpm (n + N)) (fun n => hp1 (n + N)) hc0
+    (fun n => hN (n + N) (Nat.le_add_left N n))
+  refine h.trans (measure_mono fun ω hω => ?_)
+  have hω' : ∑' n, p (n + N) ω = ∞ := hω
+  show ∑' n, p n ω = ∞
+  exact top_unique (hω'.symm.le.trans
+    (ENNReal.tsum_comp_le_tsum_of_injective (add_left_injective N) (fun m => p m ω)))
+
+/-- **(L2) by Lévy's 0–1 law.** Let `p n ≤ 1` be measurable for the limit σ-algebra of a filtration `ℱ`.
+Assume that for every `n` and every `ℱ n`-event `S`, the late trials eventually have mean at least
+`c * P S` on `S`; the threshold may depend on `S`. Then almost surely `∑ p n = ∞`.
+- `half_le_measure_tsum_eq_top_of_eventually` under the conditional measure `P[|S]` gives
+  `P(S ∩ {∑ = ∞}) ≥ (c/2) P S`.
+- Lévy's 0–1 law (`N20_1Z.ae_mem_of_lower`) upgrades this to probability one.
+This is the quantitative form of the paper's 0–1 step: by Fatou, it follows from the asymptotic
+positivity of late trials under any finite-information conditioning. -/
+theorem ae_tsum_eq_top_of_lower {Ω : Type} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] (ℱ : Filtration ℕ m0) {p : ℕ → Ω → ℝ≥0∞}
+    (hpm : ∀ n, Measurable[⨆ i, ℱ i] (p n)) (hp1 : ∀ n ω, p n ω ≤ 1) {c : ℝ≥0∞} (hc0 : c ≠ 0)
+    (hc : ∀ n, ∀ S, MeasurableSet[ℱ n] S → ∀ᶠ m in atTop, c * P S ≤ ∫⁻ ω in S, p m ω ∂P) :
+    ∀ᵐ ω ∂P, ∑' n, p n ω = ∞ := by
+  have hle : (⨆ i, ℱ i) ≤ m0 := iSup_le ℱ.le
+  have hpm0 : ∀ n, Measurable (p n) := fun n => (hpm n).mono hle le_rfl
+  have hE : MeasurableSet[⨆ i, ℱ i] {ω | ∑' n, p n ω = ∞} := by
+    letI : MeasurableSpace Ω := ⨆ i, ℱ i
+    exact (Measurable.ennreal_tsum hpm) (measurableSet_singleton ∞)
+  have hpos : (0 : ℝ≥0∞) < c / 2 := ENNReal.div_pos hc0 ENNReal.two_ne_top
+  refine N20_1Z.ae_mem_of_lower ℱ hE hpos (Eventually.of_forall fun n S hS => ?_)
+  have hSm : MeasurableSet S := ℱ.le n S hS
+  by_cases hS0 : P S = 0
+  · rw [hS0, mul_zero]
+    exact zero_le _
+  haveI : IsProbabilityMeasure (P[|S]) := cond_isProbabilityMeasure hS0
+  have hSt : P S ≠ ∞ := measure_ne_top P S
+  have hμ : ∀ᶠ m in atTop, c ≤ ∫⁻ ω, p m ω ∂(P[|S]) := (hc n S hS).mono fun m hm => by
+    rw [ProbabilityTheory.cond, lintegral_smul_measure, smul_eq_mul]
+    calc c = (P S)⁻¹ * (c * P S) := by
+          rw [mul_comm c, ← mul_assoc, ENNReal.inv_mul_cancel hS0 hSt, one_mul]
+      _ ≤ (P S)⁻¹ * ∫⁻ ω in S, p m ω ∂P := by gcongr
+  have h2 : c / 2 ≤ (P[|S]) {ω | ∑' m, p m ω = ∞} :=
+    half_le_measure_tsum_eq_top_of_eventually (P := P[|S]) hpm0 hp1 hc0 hμ
+  rw [cond_apply hSm] at h2
+  calc c / 2 * P S ≤ (P S)⁻¹ * P (S ∩ {ω | ∑' m, p m ω = ∞}) * P S := by gcongr
+    _ = P (S ∩ {ω | ∑' m, p m ω = ∞}) := by
+      rw [mul_comm ((P S)⁻¹) _, mul_assoc, ENNReal.inv_mul_cancel hS0 hSt, mul_one]
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Record =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), Part B, interface S-d: a record stop factors through the receiver.
+If `T` is a `RecordStop` for the past `fun x => past (X x)` of a receiver `X`, and each `past · t` is
+Borel, then `T = τ ∘ X` almost surely for a Borel `τ`. With `Recovers`, this makes the trial labels a
+Borel function of the receiver alone, which is what the fibre Borel–Cantelli lemma needs. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- The infimum of the rationals above a real number is that number. -/
+theorem iInf_rat_ite_eq (t : ℝ) :
+    (⨅ q : ℚ, if t ≤ (q : ℝ) then (((q : ℝ) : EReal)) else ⊤) = ((t : ℝ) : EReal) := by
+  refine le_antisymm ?_ (le_iInf fun q => ?_)
+  · refine le_of_forall_gt_imp_ge_of_dense fun b hb => ?_
+    obtain ⟨q, hq1, hq2⟩ := EReal.lt_iff_exists_rat_btwn.1 hb
+    refine (iInf_le _ q).trans ?_
+    rw [if_pos (EReal.coe_lt_coe_iff.1 hq1).le]
+    exact hq2.le
+  · split_ifs with h
+    · exact EReal.coe_le_coe_iff.2 h
+    · exact le_top
+
+/-- **S-d: a record stop is a Borel function of the receiver.** The past only needs a Borel version
+`p'` on a set `S` that contains the receiver almost surely. Ray histories are Borel only on continuous
+rays (Lib `measurable_absolute_cont`, through `planeContinuous`). -/
+theorem exists_factor_of_recordStop {Ω R H : Type} [MeasurableSpace Ω] [MeasurableSpace R]
+    [MeasurableSpace H] {P : Measure Ω} {X : Ω → R} {past : R → ℝ → H} {S : Set R}
+    (hS : ∀ᵐ x ∂P, X x ∈ S) {p' : R → ℝ → H} (hp'm : ∀ t, Measurable fun r => p' r t)
+    (hp' : ∀ r ∈ S, ∀ t, past r t = p' r t) {T : Ω → ℝ}
+    (hT : RecordStop P (fun x => past (X x)) T) :
+    ∃ τ : R → ℝ, Measurable τ ∧ ∀ᵐ x ∂P, T x = τ (X x) := by
+  choose B hB hBe using fun q : ℚ => hT.2 (q : ℝ)
+  choose D hD hDB using fun q : ℚ => MeasurableSpace.measurableSet_comap.1 (hB q)
+  let C : ℚ → Set R := fun q => (fun r => p' r (q : ℝ)) ⁻¹' D q
+  have hC : ∀ q, MeasurableSet (C q) := fun q => (hp'm (q : ℝ)) (hD q)
+  have hae : ∀ᵐ x ∂P, ∀ q : ℚ, (T x ≤ (q : ℝ) ↔ X x ∈ C q) := by
+    rw [ae_all_iff]
+    intro q
+    filter_upwards [hBe q, hS] with x hx hxS
+    rw [← hDB q] at hx
+    have e : past (X x) (q : ℝ) = p' (X x) (q : ℝ) := hp' (X x) hxS (q : ℝ)
+    have hx' : T x ≤ (q : ℝ) ↔ past (X x) (q : ℝ) ∈ D q := hx
+    rw [e] at hx'
+    exact hx'
+  let τE : R → EReal := fun r => ⨅ q : ℚ, if r ∈ C q then (((q : ℝ) : EReal)) else ⊤
+  have hτE : Measurable τE :=
+    Measurable.iInf fun q => Measurable.ite (hC q) measurable_const measurable_const
+  refine ⟨fun r => (τE r).toReal, measurable_ereal_toReal.comp hτE, ?_⟩
+  filter_upwards [hae] with x hx
+  have e : τE (X x) = ((T x : ℝ) : EReal) := by
+    rw [← iInf_rat_ite_eq (T x)]
+    refine iInf_congr fun q => ?_
+    by_cases h : T x ≤ (q : ℝ)
+    · rw [if_pos h, if_pos ((hx q).1 h)]
+    · rw [if_neg h, if_neg fun h' => h ((hx q).2 h')]
+  show T x = (τE (X x)).toReal
+  rw [e, EReal.toReal_coe]
+
+/-- **S-d, the labels factor through the receiver.** Suppose the data `Yv` are recovered from the
+marked record `(T, hist (X, T))`, the stop is a measurable function of the receiver
+(`exists_factor_of_recordStop`), and the history agrees with a jointly measurable reading on a set
+that holds the receiver a.s. Then `Yv` is a measurable function of the receiver, almost surely. -/
+theorem exists_factor_of_recovers {Ω R Hs Y : Type} [MeasurableSpace Ω] [MeasurableSpace R]
+    [MeasurableSpace Hs] [MeasurableSpace Y] {P : Measure Ω} {X : Ω → R} {T : Ω → ℝ}
+    {hist : R → ℝ → Hs} {Yv : Ω → Y} (hrec : Recovers P (fun x => (T x, hist (X x) (T x))) Yv)
+    {τ : R → ℝ} (hτ : Measurable τ) (hT : ∀ᵐ x ∂P, T x = τ (X x))
+    {S : Set R} (hS : ∀ᵐ x ∂P, X x ∈ S) {h' : R × ℝ → Hs} (hh' : Measurable h')
+    (hh : ∀ r ∈ S, ∀ t, hist r t = h' (r, t)) :
+    ∃ g : R → Y, Measurable g ∧ ∀ᵐ x ∂P, Yv x = g (X x) := by
+  obtain ⟨-, f, hf, hfY⟩ := hrec
+  refine ⟨fun r => f (τ r, h' (r, τ r)),
+    hf.comp (hτ.prodMk (hh'.comp (measurable_id.prodMk hτ))), ?_⟩
+  filter_upwards [hfY, hT, hS] with x h1 h2 h3
+  rw [← h1, h2, hh _ h3]
+
+/-- Receivers whose recovered labels are nonzero and injective. -/
+def labelGood {R : Type} (g : R → ℕ → ℕ) : Set R :=
+  {r | (∀ n, g r n ≠ 0) ∧ Function.Injective (g r)}
+
+/-- **S-d labels.** The recovered labels on `labelGood`, and `n ↦ n + 1` elsewhere. These are the
+`jf` of `EventLower`: measurable, nonzero, injective. -/
+def safeLabels {R : Type} (g : R → ℕ → ℕ) (r : R) (n : ℕ) : ℕ :=
+  if r ∈ labelGood g then g r n else n + 1
+
+theorem measurableSet_labelGood {R : Type} [MeasurableSpace R] {g : R → ℕ → ℕ}
+    (hg : ∀ n, Measurable fun r => g r n) : MeasurableSet (labelGood g) := by
+  have heq : ∀ a b, MeasurableSet {r | g r a = g r b} := fun a b => by
+    have e : {r | g r a = g r b} = ⋃ k : ℕ, ({r | g r a = k} ∩ {r | g r b = k}) := by
+      ext r
+      simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff]
+      exact ⟨fun h => ⟨_, rfl, h.symm⟩, fun ⟨k, h1, h2⟩ => h1.trans h2.symm⟩
+    rw [e]
+    exact MeasurableSet.iUnion fun k =>
+      ((hg a) (measurableSet_singleton k)).inter ((hg b) (measurableSet_singleton k))
+  have e : labelGood g = (⋂ n, {r | g r n = 0}ᶜ) ∩ ⋂ a, ⋂ b, ({r | g r a = g r b}ᶜ ∪
+      {r | a = b}) := by
+    ext r
+    simp only [labelGood, Function.Injective, mem_setOf_eq, mem_inter_iff, mem_iInter, mem_compl_iff,
+      mem_union]
+    constructor
+    · rintro ⟨h0, hi⟩
+      exact ⟨h0, fun a b => (em (g r a = g r b)).elim (fun h => Or.inr (hi h)) Or.inl⟩
+    · rintro ⟨h0, hi⟩
+      exact ⟨h0, fun a b hab => (hi a b).resolve_left (not_not.2 hab)⟩
+  rw [e]
+  exact (MeasurableSet.iInter fun n => ((hg n) (measurableSet_singleton 0)).compl).inter
+    (MeasurableSet.iInter fun a => MeasurableSet.iInter fun b =>
+      (heq a b).compl.union (MeasurableSet.const (a = b)))
+
+theorem measurable_safeLabels {R : Type} [MeasurableSpace R] {g : R → ℕ → ℕ}
+    (hg : ∀ n, Measurable fun r => g r n) (n : ℕ) : Measurable fun r => safeLabels g r n := by
+  unfold safeLabels
+  exact Measurable.ite (p := fun r => r ∈ labelGood g) (measurableSet_labelGood hg) (hg n)
+    measurable_const
+
+theorem safeLabels_ne_zero {R : Type} (g : R → ℕ → ℕ) (r : R) (n : ℕ) : safeLabels g r n ≠ 0 := by
+  unfold safeLabels
+  split_ifs with h
+  · exact h.1 n
+  · exact Nat.succ_ne_zero n
+
+theorem safeLabels_injective {R : Type} (g : R → ℕ → ℕ) (r : R) :
+    Function.Injective (safeLabels g r) := by
+  by_cases h : r ∈ labelGood g
+  · intro a b hab
+    simp only [safeLabels, if_pos h] at hab
+    exact h.2 hab
+  · intro a b hab
+    simp only [safeLabels, if_neg h] at hab
+    omega
+
+/-- Under the trial hypotheses (nonzero labels, `z ∘ i` injective), the safe labels are the
+recovered ones. -/
+theorem safeLabels_eq {R : Type} {g : R → ℕ → ℕ} {r : R} {i : ℕ → ℕ} (hi : g r = i)
+    (h0 : ∀ n, i n ≠ 0) {z : ℕ → ℂ} (hz : Function.Injective (z ∘ i)) : safeLabels g r = i := by
+  have hgood : r ∈ labelGood g := ⟨fun n => hi ▸ h0 n, hi ▸ hz.of_comp⟩
+  funext n
+  simp only [safeLabels, if_pos hgood, hi]
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Slice =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), interface I-b assembled from Lib. At an exit stop, the conditional
+law of the field given the stopped prefix, restricted to the slit window `U \ trace`, is the
+zero-boundary GFF there plus a harmonic mean. The pieces:
+- `N22_1.greenGiven_condDistrib_full`: the conditional law is a zero-boundary extension plus `M`;
+- `N22_1.grounded_represents_harmonic`: the grounded mean represents a harmonic function on the slit;
+- `N22_1.ambient_restrict_gffLaw`: restricting gives `gffLaw`.
+The hypotheses are those of H22's `ExitPrescription`, plus compactness of the stopped trace and
+admissibility of the slit window. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- **I-b at an exit stop.** -/
+theorem ae_slice_gffLaw {U : Window} (hU : LQGMetric.ZBAdmissible U) {J : Measure (ExitPair U)}
+    [IsProbabilityMeasure J] {p : Seed} {m : ℂ → ℝ} (hm : Harmonic (points U) m)
+    {τ : PlaneRay → ℝ} {Rd : Type} [MeasurableSpace Rd] {H : ExitPair U → Rd} (hH : Measurable H)
+    {M : ExitPair U → Fld U} (hgr : ∀ᵐ x ∂J, x.1.grounded p m (τ x.1) (M x))
+    (hGG : GreenGiven J (readSigma J H) Prod.snd M (fun x => points U \ x.1.trace (τ x.1)))
+    (hgeo : ∀ᵐ x ∂J, IsCompact (x.1.trace (τ x.1)) ∧ x.1.trace (τ x.1) ⊆ points U ∧
+      LQGMetric.ZBAdmissible (win (points U \ x.1.trace (τ x.1)))) :
+    ∀ᵐ x ∂J, ∃ g : ℂ → ℝ, Harmonic (points (win (points U \ x.1.trace (τ x.1)))) g ∧
+      (condDistrib Prod.snd H J (H x)).map
+        (InteractingSLE.GFF.restrictDist (win (points U \ x.1.trace (τ x.1)))) =
+        gffLaw (win (points U \ x.1.trace (τ x.1))) g := by
+  have hA : ∀ᵐ x ∂J, IsOpen (points U \ x.1.trace (τ x.1)) ∧
+      points U \ x.1.trace (τ x.1) ⊆ points U := by
+    filter_upwards [hgeo] with x hx
+    exact ⟨U.isOpen.sdiff hx.1.isClosed, diff_subset⟩
+  have hfull := N22_1.greenGiven_condDistrib_full hU measurable_snd.aemeasurable hH hA hGG
+  filter_upwards [hfull, hgr, hgeo, hA] with x hx hxg hxgeo hxA
+  obtain ⟨ν, hν, hZ, hcd⟩ := hx
+  have hDpts : points (win (points U \ x.1.trace (τ x.1))) = points U \ x.1.trace (τ x.1) :=
+    hxA.1.interior_eq
+  have hDU : win (points U \ x.1.trace (τ x.1)) ≤ U := by
+    intro z hz
+    exact hxA.2 (interior_subset hz)
+  obtain ⟨g, hg, hrep⟩ :=
+    N22_1.grounded_represents_harmonic p (τ x.1) hU hDU hDpts hm hxgeo.1 hxgeo.2.1 hxg
+  refine ⟨g, hg, ?_⟩
+  haveI := hν
+  rw [hcd, Measure.map_map (InteractingSLE.GFF.measurable_restrictDist _)
+    (N25_2.measurable_add_fld (M x))]
+  exact N22_1.ambient_restrict_gffLaw hDU hxgeo.2.2 hZ hg hrep
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Bridge =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the bridge from the (L1′) event inequality to the
+good-receiver clause of `TrialBound`.
+
+Take the kernel `K` of the rays given the field (Markov version, independent coordinates). Put
+`Good g := {r | ∑ₙ K g {(r, w (jf r n)) ∈ A n} = ∞}`, so that the divergence clause of `TrialBound`
+holds by definition. Then the a.s. clause `γ 0 ∈ Good (field)` follows from:
+for a filtration `ℱ` of finite information about (field, receiver), every `S ∈ ℱ n` satisfies
+`P(S ∩ trial m) ≥ c P(S)` eventually in `m`.
+Proof: `setLIntegral_trial_eq` turns the event inequality into the conditional mean bound, and the
+Lévy 0–1 step `ae_tsum_eq_top_of_lower` finishes. The measurability clauses of `TrialBound` for this
+`Good` are proved here too. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- Evaluation of a sequence at a measurably chosen index is measurable. -/
+theorem measurable_eval_index {Y Z : Type} [MeasurableSpace Y] [MeasurableSpace Z] {j : Z → ℕ}
+    (hj : Measurable j) : Measurable fun q : Z × (ℕ → Y) => q.2 (j q.1) := by
+  have h : Measurable fun p : ℕ × (ℕ → Y) => p.2 p.1 :=
+    measurable_from_prod_countable_right fun k => measurable_pi_apply k
+  exact h.comp ((hj.comp measurable_fst).prodMk measurable_snd)
+
+/-- The conditional success probability of trial `n` is jointly measurable in (field, receiver). -/
+theorem measurable_trialProb {G Y : Type} [MeasurableSpace G] [MeasurableSpace Y]
+    (K : Kernel G (ℕ → Y)) [IsSFiniteKernel K] {jf : Y → ℕ → ℕ} (hjf : ∀ n, Measurable fun r => jf r n)
+    {A : ℕ → Set (Y × Y)} (hA : ∀ n, MeasurableSet (A n)) (n : ℕ) :
+    Measurable fun q : G × Y => K q.1 {w | (q.2, w (jf q.2 n)) ∈ A n} := by
+  have ht : MeasurableSet {p : (G × Y) × (ℕ → Y) | (p.1.2, p.2 (jf p.1.2 n)) ∈ A n} :=
+    ((measurable_snd.comp measurable_fst).prodMk
+      (measurable_eval_index ((hjf n).comp measurable_snd))) (hA n)
+  exact Kernel.measurable_kernel_prodMk_left (κ := K.comap Prod.fst measurable_fst) ht
+
+/-- The canonical good set: receivers along which the conditional trial probabilities diverge. -/
+def goodSet {G Y : Type} [MeasurableSpace G] [MeasurableSpace Y] (K : Kernel G (ℕ → Y))
+    (jf : Y → ℕ → ℕ) (A : ℕ → Set (Y × Y)) (g : G) : Set Y :=
+  {r | ∑' n, K g {w | (r, w (jf r n)) ∈ A n} = ∞}
+
+theorem measurableSet_goodSet {G Y : Type} [MeasurableSpace G] [MeasurableSpace Y]
+    (K : Kernel G (ℕ → Y)) [IsSFiniteKernel K] {jf : Y → ℕ → ℕ}
+    (hjf : ∀ n, Measurable fun r => jf r n) {A : ℕ → Set (Y × Y)} (hA : ∀ n, MeasurableSet (A n))
+    (g : G) : MeasurableSet (goodSet K jf A g) :=
+  (Measurable.ennreal_tsum fun n =>
+    (measurable_trialProb K hjf hA n).comp (measurable_prodMk_left (x := g)))
+    (measurableSet_singleton ∞)
+
+/-- The joint event of `TrialBound` is measurable for the canonical good set. -/
+theorem measurableSet_goodEvent {G Y : Type} [MeasurableSpace G] [MeasurableSpace Y]
+    (K : Kernel G (ℕ → Y)) [IsSFiniteKernel K] {jf : Y → ℕ → ℕ}
+    (hjf : ∀ n, Measurable fun r => jf r n) {A : ℕ → Set (Y × Y)} (hA : ∀ n, MeasurableSet (A n)) :
+    MeasurableSet {p : G × (ℕ → Y) | p.2 0 ∈ goodSet K jf A p.1 →
+      ∃ᶠ n in atTop, (p.2 0, p.2 (jf (p.2 0) n)) ∈ A n} := by
+  have h0 : Measurable fun p : G × (ℕ → Y) => p.2 0 := (measurable_pi_apply 0).comp measurable_snd
+  have hgood : MeasurableSet {p : G × (ℕ → Y) | p.2 0 ∈ goodSet K jf A p.1} :=
+    (Measurable.ennreal_tsum fun n =>
+      (measurable_trialProb K hjf hA n).comp (measurable_fst.prodMk h0)) (measurableSet_singleton ∞)
+  have hB : ∀ n, MeasurableSet {p : G × (ℕ → Y) | (p.2 0, p.2 (jf (p.2 0) n)) ∈ A n} := fun n =>
+    (h0.prodMk ((measurable_eval_index (Z := G × (ℕ → Y)) ((hjf n).comp h0)).comp
+      (measurable_id.prodMk measurable_snd))) (hA n)
+  have e : {p : G × (ℕ → Y) | p.2 0 ∈ goodSet K jf A p.1 →
+      ∃ᶠ n in atTop, (p.2 0, p.2 (jf (p.2 0) n)) ∈ A n} =
+      {p : G × (ℕ → Y) | p.2 0 ∈ goodSet K jf A p.1}ᶜ ∪
+        limsup (fun n => {p : G × (ℕ → Y) | (p.2 0, p.2 (jf (p.2 0) n)) ∈ A n}) atTop := by
+    ext p
+    simp only [mem_setOf_eq, mem_union, mem_compl_iff, Filter.mem_limsup_iff_frequently_mem]
+    tauto
+  rw [e]
+  exact hgood.compl.union (measurableSet_limsup hB)
+
+/-- Set integral of one conditional trial probability over a finite-information event of
+(field, receiver): it is the joint probability of the event and the realized success. -/
+theorem setLIntegral_trialProb_eq {Ω G Y : Type} {m0 : MeasurableSpace Ω} [MeasurableSpace G]
+    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsProbabilityMeasure P] {F : Ω → G}
+    {Γ : Ω → ℕ → Y} {K : Kernel G (ℕ → Y)} [IsMarkovKernel K] (hG : Given P F Γ K)
+    (hind : ∀ᵐ g ∂P.map F, iIndepFun (fun i (z : ℕ → Y) => z i) (K g))
+    {jf : Y → ℕ → ℕ} (hjf : ∀ n, Measurable fun r => jf r n) (hj0 : ∀ r n, jf r n ≠ 0)
+    {A : ℕ → Set (Y × Y)} (hA : ∀ n, MeasurableSet (A n)) {T : Set (G × Y)} (hT : MeasurableSet T)
+    (m : ℕ) :
+    ∫⁻ ω in (fun ω => (F ω, Γ ω 0)) ⁻¹' T, K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} ∂P =
+      P ((fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | (Γ ω 0, Γ ω (jf (Γ ω 0) m)) ∈ A m}) := by
+  have hE : MeasurableSet {q : Y × (ℕ → Y) | (q.1, q.2 (jf q.1 m - 1)) ∈ A m} :=
+    (measurable_fst.prodMk (measurable_eval_index
+      ((measurable_from_nat (f := fun k : ℕ => k - 1)).comp (hjf m)))) (hA m)
+  have h := setLIntegral_trial_eq hG.1 hG.2.1 hG hind hT hE
+  have hsub : ∀ r, jf r m - 1 + 1 = jf r m := fun r =>
+    Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 (hj0 r m))
+  have e1 : ∀ ω, {w : ℕ → Y | (Γ ω 0, fun n => w (n + 1)) ∈
+      {q : Y × (ℕ → Y) | (q.1, q.2 (jf q.1 m - 1)) ∈ A m}} =
+      {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} := by
+    intro ω
+    ext w
+    simp only [mem_setOf_eq, hsub]
+  have e2 : {ω | (F ω, Γ ω 0) ∈ T ∧ (Γ ω 0, fun n => Γ ω (n + 1)) ∈
+      {q : Y × (ℕ → Y) | (q.1, q.2 (jf q.1 m - 1)) ∈ A m}} =
+      (fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | (Γ ω 0, Γ ω (jf (Γ ω 0) m)) ∈ A m} := by
+    ext ω
+    simp only [mem_setOf_eq, mem_inter_iff, mem_preimage, hsub]
+  calc ∫⁻ ω in (fun ω => (F ω, Γ ω 0)) ⁻¹' T, K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} ∂P
+      = ∫⁻ ω in (fun ω => (F ω, Γ ω 0)) ⁻¹' T, K (F ω) {w : ℕ → Y | (Γ ω 0, fun n => w (n + 1)) ∈
+          {q : Y × (ℕ → Y) | (q.1, q.2 (jf q.1 m - 1)) ∈ A m}} ∂P :=
+        lintegral_congr fun ω => by rw [e1 ω]
+    _ = P {ω | (F ω, Γ ω 0) ∈ T ∧ (Γ ω 0, fun n => Γ ω (n + 1)) ∈
+          {q : Y × (ℕ → Y) | (q.1, q.2 (jf q.1 m - 1)) ∈ A m}} := h
+    _ = P ((fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | (Γ ω 0, Γ ω (jf (Γ ω 0) m)) ∈ A m}) := by
+        rw [e2]
+
+/-- Lower bound of a set integral for the function that is `f` on `H` and `1` off `H`. -/
+theorem le_setLIntegral_ite {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {H S : Set Ω}
+    (hH : MeasurableSet H) (hS : MeasurableSet S) {f : Ω → ℝ≥0∞} {c : ℝ≥0∞}
+    (h : c * P (S ∩ H) ≤ ∫⁻ ω in S ∩ H, f ω ∂P) :
+    min c 1 * P S ≤ ∫⁻ ω in S, (if ω ∈ H then f ω else 1) ∂P := by
+  calc min c 1 * P S = min c 1 * P (S ∩ H) + min c 1 * P (S \ H) := by
+        rw [← mul_add, measure_inter_add_sdiff _ hH]
+    _ ≤ c * P (S ∩ H) + P (S \ H) :=
+        add_le_add (by gcongr; exact min_le_left _ _)
+          (mul_le_of_le_one_left (zero_le _) (min_le_right _ _))
+    _ ≤ ∫⁻ ω in S ∩ H, f ω ∂P + ∫⁻ ω in S \ H, 1 ∂P := by
+        rw [setLIntegral_one]
+        gcongr
+    _ = ∫⁻ ω in S ∩ H, (if ω ∈ H then f ω else 1) ∂P +
+          ∫⁻ ω in S \ H, (if ω ∈ H then f ω else 1) ∂P := by
+        congr 1
+        · exact setLIntegral_congr_fun (hS.inter hH) fun ω hω => (if_pos hω.2).symm
+        · exact setLIntegral_congr_fun (hS.diff hH) fun ω hω => (if_neg hω.2).symm
+    _ = ∫⁻ ω in S, (if ω ∈ H then f ω else 1) ∂P := lintegral_inter_add_sdiff _ _ hH
+
+/-- **The bridge.** Let `H0` be a Borel set of receivers whose event is part of the initial
+finite information `ℱ 0`. Suppose the (L1′) event inequality holds on `H0`: for every `S ∈ ℱ n`,
+eventually in `m`, `c P(S ∩ H0) ≤ P(S ∩ H0 ∩ trial m)`. Then almost surely a receiver in `H0` lies in
+the canonical good set. Restricting to `H0` is necessary: off the trial geometry (for example a
+receiver that does not approach), successes may have probability zero.
+Proof: apply the Lévy step to `p' = p` on `H0` and `1` off `H0`. -/
+theorem ae_mem_goodSet {Ω G Y : Type} {m0 : MeasurableSpace Ω} [MeasurableSpace G]
+    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsProbabilityMeasure P] {F : Ω → G}
+    {Γ : Ω → ℕ → Y} {K : Kernel G (ℕ → Y)} [IsMarkovKernel K] (hG : Given P F Γ K)
+    (hind : ∀ᵐ g ∂P.map F, iIndepFun (fun i (z : ℕ → Y) => z i) (K g))
+    {jf : Y → ℕ → ℕ} (hjf : ∀ n, Measurable fun r => jf r n) (hj0 : ∀ r n, jf r n ≠ 0)
+    {A : ℕ → Set (Y × Y)} (hA : ∀ n, MeasurableSet (A n)) (ℱ : Filtration ℕ m0)
+    (hle : ∀ n, ℱ n ≤ MeasurableSpace.comap (fun ω => (F ω, Γ ω 0)) inferInstance)
+    (hpm : ∀ n, Measurable[⨆ i, ℱ i] fun ω => K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) n)) ∈ A n})
+    {H0 : Set Y} (hH0m : MeasurableSet H0) (hH0 : MeasurableSet[ℱ 0] {ω | Γ ω 0 ∈ H0})
+    {c : ℝ≥0∞} (hc0 : c ≠ 0)
+    (hL : ∀ n S, MeasurableSet[ℱ n] S → ∀ᶠ m in atTop,
+      c * P (S ∩ {ω | Γ ω 0 ∈ H0}) ≤
+        P (S ∩ {ω | Γ ω 0 ∈ H0} ∩ {ω | (Γ ω 0, Γ ω (jf (Γ ω 0) m)) ∈ A m})) :
+    ∀ᵐ ω ∂P, Γ ω 0 ∈ H0 → Γ ω 0 ∈ goodSet K jf A (F ω) := by
+  have hHsup : MeasurableSet[⨆ i, ℱ i] {ω | Γ ω 0 ∈ H0} :=
+    le_iSup (fun i => ℱ i) 0 _ hH0
+  have hHm : MeasurableSet {ω | Γ ω 0 ∈ H0} := ℱ.le 0 _ hH0
+  have hp'm : ∀ m, Measurable[⨆ i, ℱ i] fun ω =>
+      if ω ∈ {ω | Γ ω 0 ∈ H0} then K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} else 1 :=
+    fun m => Measurable.ite hHsup (hpm m) measurable_const
+  have hp'1 : ∀ m ω, (if ω ∈ {ω | Γ ω 0 ∈ H0} then
+      K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} else 1) ≤ 1 := by
+    intro m ω
+    split_ifs
+    · exact prob_le_one
+    · exact le_rfl
+  have hc'0 : min c 1 ≠ 0 := (lt_min (pos_iff_ne_zero.2 hc0) one_pos).ne'
+  have hmain := ae_tsum_eq_top_of_lower ℱ hp'm hp'1 hc'0 fun n S hS => by
+    filter_upwards [hL n S hS] with m hm
+    have hSm : MeasurableSet S := ℱ.le n S hS
+    obtain ⟨T, hT, rfl⟩ := (MeasurableSpace.measurableSet_comap).1 (hle n S hS)
+    have hT' : MeasurableSet (T ∩ {q : G × Y | q.2 ∈ H0}) := hT.inter (measurable_snd hH0m)
+    have hI := setLIntegral_trialProb_eq hG hind hjf hj0 hA hT' m
+    refine le_setLIntegral_ite hHm hSm ?_
+    calc c * P ((fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | Γ ω 0 ∈ H0})
+        ≤ P ((fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | Γ ω 0 ∈ H0} ∩
+            {ω | (Γ ω 0, Γ ω (jf (Γ ω 0) m)) ∈ A m}) := hm
+      _ = ∫⁻ ω in (fun ω => (F ω, Γ ω 0)) ⁻¹' T ∩ {ω | Γ ω 0 ∈ H0},
+            K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} ∂P := hI.symm
+  filter_upwards [hmain] with ω hω hω0
+  have e : ∀ m, (if ω ∈ {ω | Γ ω 0 ∈ H0} then
+      K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} else 1) =
+      K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} := fun m => if_pos hω0
+  show ∑' m, K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) m)) ∈ A m} = ∞
+  rw [← tsum_congr e]
+  exact hω
+
+/-- The finite-information filtration generated by an increasing family of readings `W n`. -/
+def comapFiltration {Ω β : Type} {m0 : MeasurableSpace Ω} [MeasurableSpace β] (W : ℕ → Ω → β)
+    (hW : ∀ n, Measurable (W n))
+    (hmono : ∀ n, MeasurableSpace.comap (W n) inferInstance ≤
+      MeasurableSpace.comap (W (n + 1)) inferInstance) : Filtration ℕ m0 :=
+  ⟨fun n => MeasurableSpace.comap (W n) inferInstance, monotone_nat_of_le_succ hmono,
+    fun n => (hW n).comap_le⟩
+
+/-- `hle` of `EventLower`: each reading factors measurably through (field, receiver). -/
+theorem comap_le_of_factor {Ω β Z : Type} [MeasurableSpace β] [MeasurableSpace Z] {W : Ω → β}
+    {Φ : Ω → Z} {g : Z → β} (hg : Measurable g) (hW : W = g ∘ Φ) :
+    MeasurableSpace.comap W inferInstance ≤ MeasurableSpace.comap Φ inferInstance := by
+  rw [hW, ← MeasurableSpace.comap_comp]
+  exact MeasurableSpace.comap_mono hg.comap_le
+
+/-- `hpm` of `EventLower`: if the finite information generates (field, receiver), the trial
+probabilities are measurable for the limit σ-algebra. -/
+theorem measurable_trialProb_iSup {Ω G Y : Type} {m0 : MeasurableSpace Ω} [MeasurableSpace G]
+    [MeasurableSpace Y] (ℱ : Filtration ℕ m0) {F : Ω → G} {Γ : Ω → ℕ → Y}
+    (hgen : MeasurableSpace.comap (fun ω => (F ω, Γ ω 0)) inferInstance ≤ ⨆ i, ℱ i)
+    (K : Kernel G (ℕ → Y)) [IsSFiniteKernel K] {jf : Y → ℕ → ℕ}
+    (hjf : ∀ n, Measurable fun r => jf r n) {A : ℕ → Set (Y × Y)} (hA : ∀ n, MeasurableSet (A n))
+    (n : ℕ) : Measurable[⨆ i, ℱ i] fun ω => K (F ω) {w | (Γ ω 0, w (jf (Γ ω 0) n)) ∈ A n} :=
+  (measurable_trialProb K hjf hA n).comp (Measurable.of_comap_le hgen)
+
+/-- The kernel input of `EventLower` comes from `IndependentOver` (part of `OrdinaryFamily`):
+take a Markov version of its kernel. It agrees a.e., so it is still a Given kernel with independent
+coordinates. -/
+theorem exists_markov_of_independentOver {Ω G Y : Type} [MeasurableSpace Ω] [MeasurableSpace G]
+    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P] {F : Ω → G}
+    {Γ : Ω → ℕ → Y} (hI : IndependentOver P F Γ) :
+    ∃ K : Kernel G (ℕ → Y), IsMarkovKernel K ∧ Given P F Γ K ∧
+      ∀ᵐ g ∂P.map F, iIndepFun (fun i (w : ℕ → Y) => w i) (K g) := by
+  obtain ⟨K₀, hG, hind⟩ := hI
+  obtain ⟨κ, hκ, hκK, -⟩ := N1_1.map_pair_eq_compProd hG
+  refine ⟨κ, hκ, N20_0.given_kernel_congr hG (hκK.mono fun g hg => hg.symm), ?_⟩
+  filter_upwards [hind, hκK] with g hg hgK
+  rw [hgK]
+  exact hg
+
+/-- **The per-ball interface reduced to (L1′).** Compared with `TrialBound`:
+- the good set is the canonical `goodSet` and is no longer data;
+- the divergence and measurability clauses are gone;
+- the a.s. good-receiver clause is replaced by the event inequality (L1′) on a filtration `ℱ` of
+  finite information about (field, receiver), restricted to a Borel set `H0` of good-geometry
+  receivers that contains the receiver a.s. under the trial hypotheses.
+What remains: the success sub-events `A n` (S-c), the labels `jf` (S-d), `H0` and (L1′). -/
+def EventLower (k : ℝ) : Prop :=
+  ∀ {Ω : Type} [mΩ : MeasurableSpace Ω] (b : Background) (P : Measure Ω)
+    (z : ℕ → ℂ) (θ : ℝ) (h : Ω → Fld b.U) (γ : Ω → ℕ → Ray),
+    OrdinaryFamily b k P z (fun _ => θ) h γ →
+    ∀ (T s : Ω → ℝ) (i : Ω → ℕ → ℕ) (e : Side),
+      let V := around b.U (z 0)
+      let X := fun x => γ x 0
+      let a := fun x j => Passage.ray b.U (z j) (γ x j) k θ
+      Ray.individual V P X T →
+      Recovers P (Ray.markedRecord V X T) (fun x => (s x,i x)) →
+      ∀ j : ℕ, ∃ (K : Kernel (Fld b.U) (ℕ → Ray)) (jf : Ray → ℕ → ℕ) (A : ℕ → Set (Ray × Ray))
+        (ℱ : Filtration ℕ mΩ) (H0 : Set Ray) (c : ℝ≥0∞),
+        IsMarkovKernel K ∧ Given P h γ K ∧
+        (∀ᵐ g ∂P.map h, iIndepFun (fun i (w : ℕ → Ray) => w i) (K g)) ∧
+        (∀ n, Measurable fun r => jf r n) ∧ (∀ r n, jf r n ≠ 0) ∧
+        (∀ r, Function.Injective (jf r)) ∧ (∀ n, MeasurableSet (A n)) ∧
+        (∀ n, ℱ n ≤ MeasurableSpace.comap (fun x => (h x, γ x 0)) inferInstance) ∧
+        (∀ n, Measurable[⨆ i, ℱ i] fun x => K (h x) {w | (γ x 0, w (jf (γ x 0) n)) ∈ A n}) ∧
+        MeasurableSet H0 ∧ MeasurableSet[ℱ 0] {x | γ x 0 ∈ H0} ∧ c ≠ 0 ∧
+        (∀ n S, MeasurableSet[ℱ n] S → ∀ᶠ m in atTop,
+          c * P (S ∩ {x | γ x 0 ∈ H0}) ≤
+            P (S ∩ {x | γ x 0 ∈ H0} ∩ {x | (γ x 0, γ x (jf (γ x 0) m)) ∈ A m})) ∧
+        (∀ᵐ x ∂P, s x < T x → (a x 0).isolatedIn ((a x 0).I ∩ Iic (T x)) (s x) →
+          (a x 0).pos (s x) ≠ z 0 →
+          Function.Injective (z ∘ i x) → (∀ n, i x n ≠ 0) →
+          (a x 0).approaching (s x) e (z ∘ i x) →
+          γ x 0 ∈ H0 ∧ ∀ n, (γ x 0, γ x (jf (γ x 0) n)) ∈ A n →
+            (a x 0).trial (a x (i x n)) k e (T x)
+              (Metric.ball ((a x 0).pos (s x)) (1 / ((j : ℝ) + 1))))
+
+theorem trialBound_of_eventLower {k : ℝ} (hL : EventLower k) : TrialBound k := by
+  intro Ω _ b P z θ h γ hfam T s i e V X a hind hrec j
+  obtain ⟨K, jf, A, ℱ, H0, c, hK, hG, hindep, hjm, hj0, hjinj, hA, hle, hpm, hH0m, hH0, hc0, hlow,
+    hsucc⟩ :=
+    hL b P z θ h γ hfam T s i e hind hrec j
+  haveI := hK
+  have hgood : ∀ᵐ x ∂P, γ x 0 ∈ H0 → γ x 0 ∈ goodSet K jf A (h x) := by
+    rcases isEmpty_or_nonempty Ω with hΩ | ⟨x₀⟩
+    · exact Eventually.of_forall fun x => isEmptyElim x
+    haveI : Nonempty Ray := ⟨γ x₀ 0⟩
+    haveI : IsProbabilityMeasure P := hfam.2.2.1
+    exact ae_mem_goodSet hG hindep hjm hj0 hA ℱ hle hpm hH0m hH0 hc0 hlow
+  refine ⟨K, jf, goodSet K jf A, A, hG, hindep, hjm, hj0, hjinj,
+    measurableSet_goodSet K hjm hA, hA, measurableSet_goodEvent K hjm hA, ?_,
+    Eventually.of_forall fun g r hr => hr⟩
+  filter_upwards [hgood, hsucc] with x hx hs h1 h2 h3 h4 h5 h6
+  obtain ⟨hx0, hsel⟩ := hs h1 h2 h3 h4 h5 h6
+  exact ⟨hx hx0, hsel⟩
+
+theorem shrinkingTrials_of_eventLower {k : ℝ} (hL : EventLower k) : ShrinkingTrials k :=
+  shrinkingTrials_of_trialBound (trialBound_of_eventLower hL)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Freeze =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the freezing step of the per-cap estimate (L1′_H0).
+
+For independent `X` (the zero-boundary field inside cap `m`) and `W` (everything outside: the
+harmonic part, the finitely many energy coordinates, the receiver data), assume a lower bound `c`
+on the `X`-probability of every section `{x | (x, w) ∈ E}` with `w ∈ B`. Then the joint event has
+probability at least `c` times `P(W ∈ B)`. In the application:
+- the independence is `InteractingSLE.GFF.indepFun_zbExt_sub` (domain Markov) in the fibre of the
+  receiver;
+- the section bound is Part A positivity, moved to cap `m` by the local kernel and the TV cost
+  of the harmonic shift (`N25_2.tv_shift_zb`). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter
+open scoped ENNReal
+
+namespace IGBlueprint.Lib.N27_1
+
+/-- **Freezing identity.** For independent `X` and `W`, the joint event is the integral over
+`W ∈ B` of the `X`-probability of the section. -/
+theorem measure_eq_setLIntegral_section {Ω α β : Type} [MeasurableSpace Ω] [MeasurableSpace α]
+    [MeasurableSpace β] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → α} {W : Ω → β}
+    (hX : AEMeasurable X P) (hW : AEMeasurable W P) (hind : IndepFun X W P)
+    {E : Set (α × β)} (hE : MeasurableSet E) {B : Set β} (hB : MeasurableSet B) :
+    P (W ⁻¹' B ∩ {ω | (X ω, W ω) ∈ E}) = ∫⁻ w in B, (P.map X) {x | (x, w) ∈ E} ∂(P.map W) := by
+  have hmap := (indepFun_iff_map_prod_eq_prod_map_map hX hW).1 hind
+  have hEB : MeasurableSet (E ∩ (univ ×ˢ B)) := hE.inter (MeasurableSet.univ.prod hB)
+  have h1 : P (W ⁻¹' B ∩ {ω | (X ω, W ω) ∈ E}) =
+      (P.map fun ω => (X ω, W ω)) (E ∩ (univ ×ˢ B)) := by
+    rw [Measure.map_apply_of_aemeasurable (hX.prodMk hW) hEB]
+    congr 1
+    ext ω
+    simp only [mem_inter_iff, mem_preimage, mem_setOf_eq, mem_prod, mem_univ, true_and]
+    tauto
+  have hsec : ∀ w, (P.map X) ((fun x => (x, w)) ⁻¹' (E ∩ (univ ×ˢ B))) =
+      B.indicator (fun w => (P.map X) {x | (x, w) ∈ E}) w := by
+    intro w
+    by_cases hw : w ∈ B
+    · rw [indicator_of_mem hw]
+      congr 1
+      ext x
+      simp only [mem_preimage, mem_inter_iff, mem_prod, mem_univ, true_and, mem_setOf_eq,
+        and_iff_left hw]
+    · rw [indicator_of_notMem hw]
+      convert (measure_empty : (P.map X) (∅ : Set α) = 0)
+      ext x
+      simp only [mem_preimage, mem_inter_iff, mem_prod, mem_univ, true_and, mem_empty_iff_false,
+        iff_false, not_and]
+      exact fun _ => hw
+  rw [h1, hmap, Measure.prod_apply_symm hEB]
+  simp_rw [hsec]
+  exact lintegral_indicator hB _
+
+/-- Uniform form of the freezing step: a section bound `c` on `W ∈ B` gives `c · P(W ∈ B)`. -/
+theorem mul_le_measure_of_indepFun {Ω α β : Type} [MeasurableSpace Ω] [MeasurableSpace α]
+    [MeasurableSpace β] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → α} {W : Ω → β}
+    (hX : AEMeasurable X P) (hW : AEMeasurable W P) (hind : IndepFun X W P)
+    {E : Set (α × β)} (hE : MeasurableSet E) {B : Set β} (hB : MeasurableSet B) {c : ℝ≥0∞}
+    (hc : ∀ w ∈ B, c ≤ (P.map X) {x | (x, w) ∈ E}) :
+    c * P (W ⁻¹' B) ≤ P (W ⁻¹' B ∩ {ω | (X ω, W ω) ∈ E}) := by
+  rw [measure_eq_setLIntegral_section hX hW hind hE hB,
+    ← Measure.map_apply_of_aemeasurable hW hB, ← setLIntegral_const]
+  exact setLIntegral_mono' hB hc
+
+/-- **Fatou step of (L1′_H0).** The per-cap estimate holds fibrewise (for each receiver `r`) only
+for `m ≥ m(r)`. Integrated over the receivers it still holds eventually, with constant halved. -/
+theorem eventually_half_le_lintegral {R : Type} [MeasurableSpace R] {ν : Measure R}
+    {f : ℕ → R → ℝ≥0∞} (hf : ∀ m, Measurable (f m)) {g : R → ℝ≥0∞} (hg : Measurable g)
+    {c : ℝ≥0∞} (hfin : c * ∫⁻ r, g r ∂ν ≠ ∞) (h : ∀ᵐ r ∂ν, ∀ᶠ m in atTop, c * g r ≤ f m r) :
+    ∀ᶠ m in atTop, c * (∫⁻ r, g r ∂ν) / 2 ≤ ∫⁻ r, f m r ∂ν := by
+  by_cases h0 : c * ∫⁻ r, g r ∂ν = 0
+  · rw [h0, ENNReal.zero_div]
+    exact Eventually.of_forall fun _ => zero_le _
+  have hlim : c * ∫⁻ r, g r ∂ν ≤ liminf (fun m => ∫⁻ r, f m r ∂ν) atTop :=
+    calc c * ∫⁻ r, g r ∂ν = ∫⁻ r, c * g r ∂ν := (lintegral_const_mul c hg).symm
+      _ ≤ ∫⁻ r, liminf (fun m => f m r) atTop ∂ν :=
+          lintegral_mono_ae (h.mono fun r hr => le_liminf_of_le (by isBoundedDefault) hr)
+      _ ≤ liminf (fun m => ∫⁻ r, f m r ∂ν) atTop := lintegral_liminf_le hf
+  have hlt : c * (∫⁻ r, g r ∂ν) / 2 < liminf (fun m => ∫⁻ r, f m r ∂ν) atTop :=
+    (ENNReal.half_lt_self h0 hfin).trans_le hlim
+  exact (eventually_lt_of_lt_liminf hlt).mono fun m hm => hm.le
+
+/-- **Per-cap estimate, abstract form.** Cap fields `X m`, eventually independent of the outside
+data `W` (late caps miss the supports of the finite coordinates). If for
+every outside configuration `w ∈ B` the section success probability is eventually at least `c`
+(the threshold may depend on `w`, as the TV cost of the harmonic shift does), then eventually
+`P(W ∈ B, success_m) ≥ (c/2) P(W ∈ B)`. -/
+theorem eventually_half_mul_le_measure {Ω α β : Type} [MeasurableSpace Ω] [MeasurableSpace α]
+    [MeasurableSpace β] {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → α} {W : Ω → β}
+    (hX : ∀ᶠ m in atTop, AEMeasurable (X m) P) (hW : AEMeasurable W P)
+    (hind : ∀ᶠ m in atTop, IndepFun (X m) W P)
+    {E : ℕ → Set (α × β)} (hE : ∀ m, MeasurableSet (E m)) {B : Set β} (hB : MeasurableSet B)
+    {c : ℝ≥0∞} (hct : c ≠ ∞)
+    (hc : ∀ w ∈ B, ∀ᶠ m in atTop, c ≤ (P.map (X m)) {x | (x, w) ∈ E m}) :
+    ∀ᶠ m in atTop, c * P (W ⁻¹' B) / 2 ≤ P (W ⁻¹' B ∩ {ω | (X m ω, W ω) ∈ E m}) := by
+  have hone : ∫⁻ _, (1 : ℝ≥0∞) ∂((P.map W).restrict B) = P (W ⁻¹' B) := by
+    rw [lintegral_one, Measure.restrict_apply_univ, Measure.map_apply_of_aemeasurable hW hB]
+  have hfin : c * ∫⁻ _, (1 : ℝ≥0∞) ∂((P.map W).restrict B) ≠ ∞ := by
+    rw [hone]
+    exact ENNReal.mul_ne_top hct (measure_ne_top P _)
+  have hae : ∀ᵐ w ∂((P.map W).restrict B), ∀ᶠ m in atTop,
+      c * (1 : ℝ≥0∞) ≤ (P.map (X m)) {x | (x, w) ∈ E m} :=
+    (ae_restrict_iff' hB).2 (Eventually.of_forall fun w hw =>
+      (hc w hw).mono fun m hm => by rwa [mul_one])
+  have h := eventually_half_le_lintegral (ν := (P.map W).restrict B)
+    (f := fun m w => (P.map (X m)) {x | (x, w) ∈ E m})
+    (fun m => measurable_measure_prodMk_right (hE m)) measurable_const hfin hae
+  filter_upwards [h, hX, hind] with m hm hXm hindm
+  rw [hone] at hm
+  rw [measure_eq_setLIntegral_section hXm hW hindm (hE m) hB]
+  exact hm
+
+/-- **H0 resolution.** The set where a sequence of measurable section probabilities is eventually at
+least `c` is measurable. Choosing `H0 := {r | ∀ᶠ m, c ≤ q m r}` (with `q m r` the unconditioned cap
+success probability at receiver `r`) makes (L1′_H0) hold on `H0` by construction. The remaining
+requirement, that receivers with the trial geometry lie in `H0`, is then a pointwise implication (the
+cap bound), so no measurability of the geometric conditions (analytic sets) is needed. -/
+theorem measurableSet_eventually_le {R : Type} [MeasurableSpace R] {q : ℕ → R → ℝ≥0∞}
+    (hq : ∀ m, Measurable (q m)) (c : ℝ≥0∞) : MeasurableSet {r | ∀ᶠ m in atTop, c ≤ q m r} := by
+  have e : {r | ∀ᶠ m in atTop, c ≤ q m r} = ⋃ N : ℕ, ⋂ m : ℕ, ⋂ (_ : N ≤ m), {r | c ≤ q m r} := by
+    ext r
+    simp only [mem_setOf_eq, mem_iUnion, mem_iInter, Filter.eventually_atTop, ge_iff_le]
+  rw [e]
+  exact MeasurableSet.iUnion fun N => MeasurableSet.iInter fun m => MeasurableSet.iInter fun _ =>
+    measurableSet_le measurable_const (hq m)
+
+/-- The unconditioned section probability `r ↦ (P.map X) {x | (x, r) ∈ E}` is measurable. -/
+theorem measurable_sectionProb {Ω α β : Type} [MeasurableSpace Ω] [MeasurableSpace α]
+    [MeasurableSpace β] {P : Measure Ω} [IsFiniteMeasure P] {X : Ω → α} {E : Set (α × β)}
+    (hE : MeasurableSet E) : Measurable fun r => (P.map X) {x | (x, r) ∈ E} :=
+  measurable_measure_prodMk_right hE
+
+/-- **(L1′_H0) on the H0 of the resolution.** If the section probabilities at the full finite
+information `w` agree, from some index on, with the unconditioned ones at the receiver `ρ w` (the
+paper's late caps miss the supports of the finite coordinates), then the section bound holds on
+`W ⁻¹' (B ∩ ρ ⁻¹' H0)` for every finite-information set `B`, and Freeze gives the event inequality. -/
+theorem eventually_half_mul_le_measure_H0 {Ω α β R : Type} [MeasurableSpace Ω] [MeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSpace R] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → α} {W : Ω → β} (hX : ∀ᶠ m in atTop, AEMeasurable (X m) P)
+    (hW : AEMeasurable W P) (hind : ∀ᶠ m in atTop, IndepFun (X m) W P)
+    {E : ℕ → Set (α × β)} (hE : ∀ m, MeasurableSet (E m)) {ρ : β → R} (hρ : Measurable ρ)
+    {q : ℕ → R → ℝ≥0∞} (hq : ∀ m, Measurable (q m))
+    (hlate : ∀ w, ∀ᶠ m in atTop, (P.map (X m)) {x | (x, w) ∈ E m} = q m (ρ w))
+    {c : ℝ≥0∞} (hct : c ≠ ∞) {B : Set β} (hB : MeasurableSet B) :
+    ∀ᶠ m in atTop, c * P (W ⁻¹' (B ∩ ρ ⁻¹' {r | ∀ᶠ m in atTop, c ≤ q m r})) / 2 ≤
+      P (W ⁻¹' (B ∩ ρ ⁻¹' {r | ∀ᶠ m in atTop, c ≤ q m r}) ∩ {ω | (X m ω, W ω) ∈ E m}) := by
+  have hH : MeasurableSet (ρ ⁻¹' {r | ∀ᶠ m in atTop, c ≤ q m r}) :=
+    hρ (measurableSet_eventually_le hq c)
+  refine eventually_half_mul_le_measure hX hW hind hE (hB.inter hH) hct fun w hw => ?_
+  have hw2 : ∀ᶠ m in atTop, c ≤ q m (ρ w) := hw.2
+  filter_upwards [hlate w, hw2] with m h1 h2
+  rw [h1]
+  exact h2
+
+/-- **`hL` of `EventLower` from the H0 resolution.** Finite information at stage `n` is generated by
+`W`, and the receiver is read from it: `Γ0 = ρ ∘ W`. Then every `S ∈ σ(W)` satisfies the (L1′_H0)
+event inequality with constant `c / 2` and `H0 = {r | ∀ᶠ m, c ≤ q m r}`. -/
+theorem eventually_le_of_H0 {Ω α β R : Type} {m0 : MeasurableSpace Ω} [MeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSpace R] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → α} {W : Ω → β} (hX : ∀ᶠ m in atTop, AEMeasurable (X m) P)
+    (hW : AEMeasurable W P) (hind : ∀ᶠ m in atTop, IndepFun (X m) W P) {E : ℕ → Set (α × β)}
+    (hE : ∀ m, MeasurableSet (E m))
+    {ρ : β → R} (hρ : Measurable ρ) {Γ0 : Ω → R} (hΓ : ∀ ω, Γ0 ω = ρ (W ω))
+    {q : ℕ → R → ℝ≥0∞} (hq : ∀ m, Measurable (q m))
+    (hlate : ∀ w, ∀ᶠ m in atTop, (P.map (X m)) {x | (x, w) ∈ E m} = q m (ρ w))
+    {c : ℝ≥0∞} (hct : c ≠ ∞) {S : Set Ω}
+    (hS : MeasurableSet[MeasurableSpace.comap W inferInstance] S) :
+    ∀ᶠ m in atTop, c / 2 * P (S ∩ {ω | Γ0 ω ∈ {r | ∀ᶠ m in atTop, c ≤ q m r}}) ≤
+      P (S ∩ {ω | Γ0 ω ∈ {r | ∀ᶠ m in atTop, c ≤ q m r}} ∩ {ω | (X m ω, W ω) ∈ E m}) := by
+  obtain ⟨B, hB, rfl⟩ := MeasurableSpace.measurableSet_comap.1 hS
+  have e : W ⁻¹' B ∩ {ω | Γ0 ω ∈ {r | ∀ᶠ m in atTop, c ≤ q m r}} =
+      W ⁻¹' (B ∩ ρ ⁻¹' {r | ∀ᶠ m in atTop, c ≤ q m r}) := by
+    ext ω
+    simp only [mem_inter_iff, mem_preimage, mem_setOf_eq, hΓ]
+  rw [e]
+  filter_upwards [eventually_half_mul_le_measure_H0 hX hW hind hE hρ hq hlate hct hB] with m hm
+  calc c / 2 * P (W ⁻¹' (B ∩ ρ ⁻¹' {r | ∀ᶠ m in atTop, c ≤ q m r}))
+      = c * P (W ⁻¹' (B ∩ ρ ⁻¹' {r | ∀ᶠ m in atTop, c ≤ q m r})) / 2 := by
+        rw [div_eq_mul_inv, div_eq_mul_inv, mul_right_comm]
+    _ ≤ _ := hm
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1History =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), S-d input h′: a jointly measurable reading of the ray history.
+For a bounded window the history has no index shift. On admissible rays `planeContinuous` is the
+identity, so the history at time `t` agrees with the Borel reading
+`(r, t) ↦ (i ↦ (planeContinuous (r i)).absolute t)`, which `N22_1.measurable_absolute_cont` makes
+jointly measurable. This is the `h′` of `exists_factor_of_recovers`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set
+open scoped Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem planeRay_addIndex_zero (e : PlaneRay) : e.addIndex 0 = e := by
+  cases e
+  simp [PlaneRay.addIndex]
+
+/-- The Borel history reading. -/
+def historyRead (q : Ray × ℝ) : ℕ → PlaneRay :=
+  fun i => (N20_0.planeContinuous (q.1 i)).absolute q.2
+
+theorem measurable_historyRead : Measurable historyRead :=
+  measurable_pi_lambda _ fun i =>
+    N22_1.measurable_absolute_cont (R := fun q : Ray × ℝ => N20_0.planeContinuous (q.1 i))
+      (N20_0.measurable_planeContinuous.comp ((measurable_pi_apply i).comp measurable_fst))
+      (fun q => N20_0.planeContinuous_cont _) measurable_snd
+
+/-- On a bounded window and admissible rays, the history is the Borel reading. -/
+theorem history_eq_historyRead {U : Window} (hU : U ≠ ⊤) {r : Ray}
+    (hr : ∀ i, (r i).admissible) (t : ℝ) : Ray.history U r t = historyRead (r, t) := by
+  funext i
+  simp only [Ray.history, if_neg hU, neg_zero, planeRay_addIndex_zero, historyRead,
+    N21_3.planeContinuous_eq_of_admissible (hr i)]
+
+theorem absolute_mem_planeCont {e : PlaneRay} (hc : e ∈ N20_0.planeCont) (t : ℝ) :
+    e.absolute t ∈ N20_0.planeCont :=
+  ⟨⟨hc.1.1.comp (continuous_const.min continuous_id), hc.1.2.comp (continuous_const.min continuous_id)⟩,
+    hc.2.comp (continuous_const.min continuous_id)⟩
+
+/-- The index shift of the history, read in a Borel way: for the whole plane, the bank index of ray
+0 at the clock `min t (exit from the first exhaustion window)`. -/
+def historyShift (U : Window) (q : Ray × ℝ) : ℤ :=
+  if U = ⊤ then
+    N22_1.historyIndex (min q.2 ((N20_0.planeContinuous (q.1 0)).exitTime (exhauster U 0)), q.1 0)
+  else 0
+
+/-- The Borel history reading for any window. -/
+def historyReadW (U : Window) (q : Ray × ℝ) : ℕ → PlaneRay :=
+  fun i => ((N20_0.planeContinuous (q.1 i)).absolute q.2).addIndex (-historyShift U q)
+
+theorem measurable_historyShift (U : Window) : Measurable (historyShift U) := by
+  by_cases hU : U = ⊤
+  · have h0 : Measurable fun q : Ray × ℝ => q.1 0 := (measurable_pi_apply 0).comp measurable_fst
+    have hm : Measurable fun q : Ray × ℝ =>
+        N22_1.historyIndex (min q.2 ((N20_0.planeContinuous (q.1 0)).exitTime (exhauster U 0)), q.1 0) :=
+      N22_1.measurable_historyIndex.comp
+        ((measurable_snd.min ((N22_1.measurable_exitTime_version (exhauster U 0)).comp h0)).prodMk h0)
+    have e : historyShift U = fun q : Ray × ℝ =>
+        N22_1.historyIndex (min q.2 ((N20_0.planeContinuous (q.1 0)).exitTime (exhauster U 0)), q.1 0) := by
+      funext q
+      simp only [historyShift, if_pos hU]
+    rw [e]
+    exact hm
+  · have e : historyShift U = fun _ => 0 := by
+      funext q
+      simp only [historyShift, if_neg hU]
+    rw [e]
+    exact measurable_const
+
+theorem measurable_historyReadW (U : Window) : Measurable (historyReadW U) :=
+  measurable_pi_lambda _ fun i =>
+    (N22_1.measurable_liftRay
+      (E := fun q : Ray × ℝ => (N20_0.planeContinuous (q.1 i)).absolute q.2)
+      (N22_1.measurable_absolute_cont (R := fun q : Ray × ℝ => N20_0.planeContinuous (q.1 i))
+        (N20_0.measurable_planeContinuous.comp ((measurable_pi_apply i).comp measurable_fst))
+        (fun q => N20_0.planeContinuous_cont _) measurable_snd)
+      (fun q => absolute_mem_planeCont (N20_0.planeContinuous_cont _) _)
+      ((measurable_of_countable fun n : ℤ => -n).comp (measurable_historyShift U)) :)
+
+theorem planeContinuous_eq_of_mem {e : PlaneRay} (he : e ∈ N20_0.planeCont) :
+    N20_0.planeContinuous e = e :=
+  if_pos he
+
+/-- On continuous rays the history is the Borel reading, for any window. -/
+theorem history_eq_historyReadW (U : Window) {r : Ray} (hr : ∀ i, r i ∈ N20_0.planeCont) (t : ℝ) :
+    Ray.history U r t = historyReadW U (r, t) := by
+  funext i
+  by_cases hU : U = ⊤
+  · simp only [Ray.history, Ray.endTime, historyReadW, historyShift, if_pos hU, N22_1.historyIndex,
+      planeContinuous_eq_of_mem (hr _)]
+  · simp only [Ray.history, historyReadW, historyShift, if_neg hU, planeContinuous_eq_of_mem (hr _)]
+
+/-- Under a law whose ray coordinates are exit laws (as in `Maximal`), every ray is continuous a.s.
+This discharges the hypothesis of `history_eq_historyReadW` (via `N22_1.exit_continuous`). -/
+theorem ae_planeCont_of_exitLaws {U : Window} {J : Measure (MaxPair U)} {p : Seed} {m : ℂ → ℝ}
+    {V : ℕ → Window} (hlaw : ∀ i, HasLawOn J (fun x => (x.1 i, x.2)) (exitJoint p m (V i) U))
+    (hspec : ∀ i, ExitPrescription p m (V i) (exitJoint p m (V i) U)) :
+    ∀ᵐ x ∂J, ∀ i, x.1 i ∈ N20_0.planeCont := by
+  rw [ae_all_iff]
+  intro i
+  have h := N22_1.exit_continuous (hspec i)
+  rw [← (hlaw i).2] at h
+  exact ae_of_ae_map (hlaw i).1 (p := fun z : ExitPair U => z.1 ∈ N20_0.planeCont) h
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Escape =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), I-c piece: the last clause of `Corridor.fits` (near each contact
+`f` leaves every compact of `V`) follows from a continuous left inverse `φ : V → H` of the corridor
+map on its outer region. In the 27.1 route `f` is the inverse uniformizing map of the slit window,
+so `φ` is the uniformizing map. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- One real point: if `φ ∘ f = id` on `O`, `O` contains a punctured upper half-neighbourhood of `t`,
+and `φ` is continuous on the compact `K` with values in `H`, then `f` eventually avoids `K` at `t`. -/
+theorem eventually_not_mem_of_leftInv {f φ : ℂ → ℂ} {O : Set ℂ}
+    (hinv : ∀ z ∈ O, φ (f z) = z) {K : Set ℂ} (hK : IsCompact K) (hφ : ContinuousOn φ K)
+    (hφK : φ '' K ⊆ IGBlueprint.H) {t : ℝ} (hO : ∀ᶠ z in 𝓝[IGBlueprint.H] (t : ℂ), z ∈ O) :
+    ∀ᶠ z in 𝓝[IGBlueprint.H] (t : ℂ), f z ∉ K := by
+  have hc : IsClosed (φ '' K) := (hK.image_of_continuousOn hφ).isClosed
+  have ht : (t : ℂ) ∉ φ '' K := fun h => by
+    have h' : 0 < ((t : ℂ)).im := hφK h
+    simp at h'
+  have h1 : ∀ᶠ z in 𝓝 (t : ℂ), z ∉ φ '' K := hc.isOpen_compl.mem_nhds ht
+  filter_upwards [nhdsWithin_le_nhds h1, hO] with z hz1 hz2 hfz
+  exact hz1 ⟨f z, hfz, hinv z hz2⟩
+
+/-- Escape from a boundary limit outside `V`. -/
+theorem eventually_not_mem_of_tendsto {f : ℂ → ℂ} {t : ℝ} {q : ℂ} {V K : Set ℂ} (hq : q ∉ V)
+    (hf : Tendsto f (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝 q)) (hK : IsCompact K) (hKV : K ⊆ V) :
+    ∀ᶠ z in 𝓝[IGBlueprint.H] (t : ℂ), f z ∉ K :=
+  hf (hK.isClosed.isOpen_compl.mem_nhds fun h => hq (hKV h))
+
+theorem ofReal_mem_ball_of_mem_Ioo {x r t : ℝ} (ht : t ∈ Ioo (x - r) (x + r)) :
+    (t : ℂ) ∈ Metric.ball (x : ℂ) r := by
+  rw [Metric.mem_ball, Complex.dist_of_im_eq (z := (t : ℂ)) (w := (x : ℂ)) (by simp),
+    Complex.ofReal_re, Complex.ofReal_re, Real.dist_eq, abs_sub_lt_iff]
+  constructor <;> linarith [ht.1, ht.2]
+
+/-- **Escape clause of `Corridor.fits`.** It holds for any corridor whose map has a continuous left
+inverse `φ : V → H` on its outer region, given the collar inclusions at the contacts. -/
+theorem corridor_escape {C : Corridor} {V : Window} {φ : ℂ → ℂ}
+    (hinv : ∀ z ∈ points C.outer, φ (C.f z) = z) (hφ : ContinuousOn φ (points V))
+    (hφV : MapsTo φ (points V) IGBlueprint.H)
+    (hcol : ∀ x ∈ C.contacts, ∃ r : ℝ, 0 < r ∧ Metric.ball (x : ℂ) r ∩ IGBlueprint.H ⊆ points C.outer) :
+    ∀ x ∈ C.contacts, ∃ r : ℝ, 0 < r ∧ Metric.ball (x : ℂ) r ∩ IGBlueprint.H ⊆ points C.outer ∧
+      ∀ t ∈ Ioo (x - r) (x + r), ∀ K ⊆ points V, IsCompact K →
+        ∀ᶠ z in 𝓝[IGBlueprint.H] (t : ℂ), C.f z ∉ K := by
+  intro x hx
+  obtain ⟨r, hr, hball⟩ := hcol x hx
+  refine ⟨r, hr, hball, fun t ht K hKV hK => ?_⟩
+  have hO : ∀ᶠ z in 𝓝[IGBlueprint.H] (t : ℂ), z ∈ points C.outer := by
+    have hb : ∀ᶠ z in 𝓝 (t : ℂ), z ∈ Metric.ball (x : ℂ) r :=
+      Metric.isOpen_ball.mem_nhds (ofReal_mem_ball_of_mem_Ioo ht)
+    filter_upwards [nhdsWithin_le_nhds hb, self_mem_nhdsWithin] with z hz1 hz2
+    exact hball ⟨hz1, hz2⟩
+  exact eventually_not_mem_of_leftInv hinv hK (hφ.mono hKV)
+    (fun _ ⟨w, hw, hwz⟩ => hwz ▸ hφV (hKV hw)) hO
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1CorridorFit =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), I-c: `Corridor.fits` for the paper's narrow Jordan corridor.
+Take the outer region to be the whole upper half-plane `hWin`, so the outer clauses (collars,
+closure) are trivial. `f` is the conformal map of `H` onto the Jordan corridor in the slit window `V`.
+`V` itself is doubly connected, so `f` is not onto `V`. Escape comes from boundary limits of `f`
+outside `V` near the contacts (prime-end collars at the tip `p` and at `0`). The observation window is
+the actual crosscut corridor of `N5_4.actual_crosscut_corridor`. Its collar clause makes both
+endpoints interior contacts. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem ofReal_mem_closure_H (t : ℝ) : (t : ℂ) ∈ closure IGBlueprint.H := by
+  change (t : ℂ) ∈ closure {z : ℂ | 0 < z.im}
+  rw [Complex.closure_setOfPred_lt_im 0]
+  simp
+
+/-- A collar `ball u δ ∩ H` inside the observation window makes `u` an interior contact. -/
+theorem mem_interior_contacts {C : Corridor} {u δ : ℝ} (hδ : 0 < δ)
+    (hsub : Metric.ball (u : ℂ) δ ∩ IGBlueprint.H ⊆ points C.obs) : u ∈ interior C.contacts := by
+  refine mem_interior.2 ⟨Ioo (u - δ) (u + δ), fun t ht => ?_, isOpen_Ioo,
+    ⟨by linarith, by linarith⟩⟩
+  have hb : (t : ℂ) ∈ Metric.ball (u : ℂ) δ := ofReal_mem_ball_of_mem_Ioo ht
+  exact closure_mono hsub (Metric.isOpen_ball.inter_closure ⟨hb, ofReal_mem_closure_H t⟩)
+
+/-- A continuous arg-lift of `f′` on `H` for an injective holomorphic `f` (Lib). -/
+theorem exists_lift_H {f : ℂ → ℂ} (hd : DifferentiableOn ℂ f IGBlueprint.H)
+    (hi : InjOn f IGBlueprint.H) : ∃ a : ℂ → ℝ, Lift IGBlueprint.H f a :=
+  N4_6LaunchLift.exists_physical_lift hd hi
+
+/-- **Boundary limits from a continuous extension.** If the sphere extension `F` of the corridor
+chart (as in `N5_4InverseChart.exists_inverse_chart`) is continuous within the closed half-plane at
+the real point `t` with a finite value `q`, then the corridor map `localCoord F` tends to `q` at `t`
+from `H`. This supplies the limits `hlim` of `fits_of_halfPlane` once `q ∉ V` is known on the
+collars. -/
+theorem tendsto_localCoord_of_continuousWithinAt {F : SphereMap} {t : ℝ} {q : ℂ}
+    (hF : ContinuousWithinAt F (closure half) (realPt t)) (hq : F (realPt t) = pt q) :
+    Tendsto (localCoord F) (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝 q) := by
+  have hpt : Continuous pt := OnePoint.continuous_coe
+  have h1 : Tendsto pt (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝[closure half] (realPt t)) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨(hpt.tendsto _).mono_left nhdsWithin_le_nhds, ?_⟩
+    exact eventually_nhdsWithin_of_forall fun z hz =>
+      subset_closure (show pt z ∈ half from ⟨z, hz, rfl⟩)
+  have h2 : Tendsto F (𝓝[closure half] (realPt t)) (𝓝 (pt q)) := by
+    rw [← hq]
+    exact hF
+  exact (N1_1.continuousAt_value q).tendsto.comp (h2.comp h1)
+
+/-- **`fits` with outer region `H`.** `f` is a conformal map of `H` onto a Jordan corridor inside the
+slit window `V` (the paper's narrow corridor from the tip `p` to `0`). The slit window itself is
+doubly connected, so `f` is not onto `V`. Near the contacts, `f` has boundary limits outside `V` (the
+prime-end collars at `p` and `0`). This gives the escape clause. -/
+theorem fits_of_halfPlane {V obs : Window} {f : ℂ → ℂ} {a : ℂ → ℝ} {x y : ℝ}
+    (hV : Greenian V) (hd : DifferentiableOn ℂ f IGBlueprint.H) (hi : InjOn f IGBlueprint.H)
+    (hmap : MapsTo f IGBlueprint.H (points V)) (hL : Lift IGBlueprint.H f a)
+    (hobs : IsRegion (points obs)) (hcpt : IsCompact (closure (points obs)))
+    (hobsH : points obs ⊆ IGBlueprint.H) (hxy : x ≠ y)
+    (hx : x ∈ interior (Corridor.mk hWin obs x y f a).contacts)
+    (hy : y ∈ interior (Corridor.mk hWin obs x y f a).contacts)
+    (hlim : ∀ u ∈ (Corridor.mk hWin obs x y f a).contacts, ∃ r : ℝ, 0 < r ∧
+      ∀ t ∈ Ioo (u - r) (u + r), ∃ q ∉ points V, Tendsto f (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝 q)) :
+    (Corridor.mk hWin obs x y f a).fits V := by
+  have hreg : IsRegion (points hWin) := N2_3.isRegion_H
+  refine ⟨hV, hreg, fun z hz => hz, hobs, hcpt, fun z hz => hz.2, fun z hz => hobsH hz, hxy, hx, hy,
+    hd, hi, hmap, hL, fun u hu => ?_⟩
+  obtain ⟨r, hr, ht⟩ := hlim u hu
+  refine ⟨r, hr, fun z hz => hz.2, fun t htr K hKV hK => ?_⟩
+  obtain ⟨q, hq, hfq⟩ := ht t htr
+  exact eventually_not_mem_of_tendsto hq hfq hK hKV
+
+/-- **`fits` from a conformal corridor chart.** A conformal bijection `f : H → D` onto a corridor
+`D ⊆ V` (as produced by `exists_inverse_chart`, `localCoord F`) gives the outer clauses of
+`fits_of_halfPlane`, with the lift from `exists_lift_H`. -/
+theorem fits_of_conformal {V obs : Window} {f : ℂ → ℂ} {D : Set ℂ} {x y : ℝ} (hV : Greenian V)
+    (hf : SupercriticalConformalCovariance.IsConformalBijection f IGBlueprint.H D)
+    (hDV : D ⊆ points V) (hobs : IsRegion (points obs)) (hcpt : IsCompact (closure (points obs)))
+    (hobsH : points obs ⊆ IGBlueprint.H) (hxy : x ≠ y) :
+    ∃ a : ℂ → ℝ, Lift IGBlueprint.H f a ∧
+      ((x ∈ interior (Corridor.mk hWin obs x y f a).contacts) →
+        (y ∈ interior (Corridor.mk hWin obs x y f a).contacts) →
+        (∀ u ∈ (Corridor.mk hWin obs x y f a).contacts, ∃ r : ℝ, 0 < r ∧
+          ∀ t ∈ Ioo (u - r) (u + r), ∃ q ∉ points V, Tendsto f (𝓝[IGBlueprint.H] (t : ℂ)) (𝓝 q)) →
+        (Corridor.mk hWin obs x y f a).fits V) := by
+  obtain ⟨a, ha⟩ := exists_lift_H hf.1 hf.2.injOn
+  exact ⟨a, ha, fun hx hy hlim => fits_of_halfPlane hV hf.1 hf.2.injOn
+    (fun z hz => hDV (hf.2.mapsTo hz)) ha hobs hcpt hobsH hxy hx hy hlim⟩
+
+/-- **The observation window from the actual crosscut corridor.** The image of the open disk is a
+region with compact closure inside `H`, and both crosscut endpoints are interior contacts. -/
+theorem obs_of_crosscut {g : ℂ → ℂ} {x : ℝ} (hgc : ContinuousOn g (Metric.closedBall 0 1))
+    (hgo : IsOpen (g '' Metric.ball 0 1)) (hgH : g '' Metric.ball 0 1 ⊆ IGBlueprint.H)
+    (hcol : ∀ u ∈ ({0, x} : Set ℝ), ∃ δ > 0,
+      Metric.ball (u : ℂ) δ ∩ IGBlueprint.H ⊆ g '' Metric.ball 0 1)
+    (V : Window) (f : ℂ → ℂ) (a : ℂ → ℝ) :
+    let obs : Window := ⟨g '' Metric.ball 0 1, hgo⟩
+    IsRegion (points obs) ∧ IsCompact (closure (points obs)) ∧ points obs ⊆ IGBlueprint.H ∧
+      (0 : ℝ) ∈ interior (Corridor.mk V obs 0 x f a).contacts ∧
+      x ∈ interior (Corridor.mk V obs 0 x f a).contacts := by
+  intro obs
+  have hK : IsCompact (g '' Metric.closedBall 0 1) :=
+    (isCompact_closedBall 0 1).image_of_continuousOn hgc
+  have hsub : g '' Metric.ball 0 1 ⊆ g '' Metric.closedBall 0 1 :=
+    image_mono Metric.ball_subset_closedBall
+  refine ⟨⟨hgo, (Metric.isConnected_ball one_pos).image _ (hgc.mono Metric.ball_subset_closedBall)⟩,
+    hK.of_isClosed_subset isClosed_closure (closure_minimal hsub hK.isClosed), hgH, ?_, ?_⟩
+  · obtain ⟨δ, hδ, h⟩ := hcol 0 (by simp)
+    exact mem_interior_contacts hδ h
+  · obtain ⟨δ, hδ, h⟩ := hcol x (by simp)
+    exact mem_interior_contacts hδ h
+
+/-- The lift of `arg f'` of a half-plane self-map that is real on an open real set tends to one
+integer turn along each interval of that set (reflection, `N6_4.turnRegular_of`, `N6_4.interval_turn`). -/
+theorem contact_turn {F : ℂ → ℂ} {a : ℂ → ℝ} {I : Set ℝ} (hI : IsOpen I)
+    (hc : ContinuousOn F (QuantumZipper.H ∪ Complex.ofReal '' I))
+    (hd : DifferentiableOn ℂ F QuantumZipper.H) (hreal : ∀ x ∈ I, (F x).im = 0)
+    (hm : MapsTo F QuantumZipper.H QuantumZipper.H) (hi : InjOn F QuantumZipper.H)
+    (hl : Lift QuantumZipper.H F a) {l r : ℝ} (hlr : l < r) (hsub : Ioo l r ⊆ I) :
+    ∃ n : ℤ, ∀ x ∈ Ioo l r,
+      Tendsto a (𝓝[QuantumZipper.H] (x : ℂ)) (𝓝 ((n : ℝ) * (2 * Real.pi))) :=
+  N6_4.interval_turn hlr fun x hx => N6_4.turnRegular_of hI hc hd hreal hm hi hl (hsub hx)
+
+/-- **I-c (iii): `matched` from boundary limits.** For constant ambient data `m₀`, a corridor is
+matched to a word if near every contact the lift of `arg f'` tends to one integer turn `n·2π`
+(N6_4.interval_turn gives this for corridor maps real on the contacts), the contacts avoid the
+marks, and the word heights there equal `m₀ − χ·n·2π`. The word mean has the heights as boundary
+values off the marks (`N4_1.mean_spec'`). -/
+theorem matched_of_limits {C : Corridor} {q : ℝ} {w : Word} {m₀ : ℝ} (n : ℤ)
+    (h : ∀ x ∈ C.contacts, ∃ r > 0, ∀ t ∈ Ioo (x - r) (x + r),
+      Tendsto C.a (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 ((n : ℝ) * (2 * Real.pi))) ∧
+      t ∉ w.marks ∧ w.heights q t = m₀ - chi q * ((n : ℝ) * (2 * Real.pi))) :
+    C.matched q w (fun _ => m₀) := by
+  intro x hx
+  obtain ⟨r, hr, hx'⟩ := h x hx
+  refine ⟨r, hr, fun t ht => ?_⟩
+  obtain ⟨ha, hm, hh⟩ := hx' t ht
+  have hmean : Tendsto (w.mean q) (𝓝[QuantumZipper.H] (t : ℂ)) (𝓝 (w.heights q t)) :=
+    (N4_1.mean_spec' q w).2.2 t hm
+  have hlim : Tendsto (fun z => m₀ - chi q * C.a z - w.mean q z) (𝓝[QuantumZipper.H] (t : ℂ))
+      (𝓝 (m₀ - chi q * ((n : ℝ) * (2 * Real.pi)) - w.heights q t)) :=
+    (tendsto_const_nhds.sub (ha.const_mul (chi q))).sub hmean
+  rw [hh, sub_self] at hlim
+  exact hlim
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1CapTV =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), Part B cap bound, TV step. At cap `m` the local field is the
+unit-scale model plus a harmonic correction of Dirichlet energy `E m → 0` (IG.tex, Part B: the
+correction is `O(y_m)`, cut off between radii 3 and 4). By `N25_2.tv_shift_zb` the total variation
+to the model is at most `√(exp (E m) - 1) → 0`, so each Borel success event of model probability at
+least `c > 0` has cap probability eventually at least `c / 2`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped ENNReal Real
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem tendsto_sqrt_exp_sub_one {E : ℕ → ℝ} (hE : Tendsto E atTop (𝓝 0)) :
+    Tendsto (fun m => Real.sqrt (Real.exp (E m) - 1)) atTop (𝓝 0) := by
+  have h : Tendsto (fun m => Real.exp (E m) - 1) atTop (𝓝 (Real.exp 0 - 1)) :=
+    ((Real.continuous_exp.tendsto 0).comp hE).sub_const 1
+  rw [Real.exp_zero, sub_self] at h
+  simpa using h.sqrt
+
+/-- **Abstract TV transfer.** -/
+theorem eventually_half_le_of_tv {X : Type} [MeasurableSpace X] {μ : ℕ → Measure X} {ν : Measure X}
+    [∀ m, IsFiniteMeasure (μ m)] [IsFiniteMeasure ν] {A : Set X} (hA : MeasurableSet A) {c : ℝ}
+    (hc0 : 0 < c) (hc : c ≤ (ν A).toReal) {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0))
+    (htv : ∀ m, tv (μ m) ν ≤ δ m) : ∀ᶠ m in atTop, c / 2 ≤ ((μ m) A).toReal := by
+  filter_upwards [hδ.eventually (gt_mem_nhds (half_pos hc0))] with m hm
+  have h1 := (abs_le.1 ((N25_2.le_tv (μ := μ m) (ν := ν) hA).trans (htv m))).1
+  linarith
+
+/-- ENNReal form, as consumed by `eventually_half_mul_le_measure` (Freeze, hypothesis `hc`). -/
+theorem eventually_ofReal_half_le_of_tv {X : Type} [MeasurableSpace X] {μ : ℕ → Measure X}
+    {ν : Measure X} [∀ m, IsFiniteMeasure (μ m)] [IsFiniteMeasure ν] {A : Set X}
+    (hA : MeasurableSet A) {c : ℝ} (hc0 : 0 < c) (hc : c ≤ (ν A).toReal) {δ : ℕ → ℝ}
+    (hδ : Tendsto δ atTop (𝓝 0)) (htv : ∀ m, tv (μ m) ν ≤ δ m) :
+    ∀ᶠ m in atTop, ENNReal.ofReal (c / 2) ≤ (μ m) A :=
+  (eventually_half_le_of_tv hA hc0 hc hδ htv).mono fun _ hm => ENNReal.ofReal_le_of_le_toReal hm
+
+/-- **Cap bound from Cameron–Martin shifts.** The cap laws are the model `P.map h` shifted by regular
+fields `f m` with Dirichlet energy tending to 0. -/
+theorem eventually_half_le_of_shift {W : Window} (hadm : LQGMetric.ZBAdmissible W)
+    (hne : (points W).Nonempty) {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {h : Ω → Fld W} (hh : LQGMetric.IsZeroBoundaryGFF W h P)
+    (f : ℕ → LQGMetric.MarkovZB.zsSub (W : Set ℂ))
+    (hE : Tendsto (fun m => QuantumZipper.dirichletEnergyOn (W : Set ℂ) (f m).1) atTop (𝓝 0))
+    {A : Set (Fld W)} (hA : MeasurableSet A) {c : ℝ} (hc0 : 0 < c)
+    (hc : c ≤ ((P.map h) A).toReal) :
+    ∀ᶠ m in atTop, c / 2 ≤ (((P.map h).map (· + IGBlueprint.regular W (f m).1)) A).toReal := by
+  exact eventually_half_le_of_tv hA hc0 hc (tendsto_sqrt_exp_sub_one hE)
+    fun m => N25_2.tv_shift_zb hadm hne hh (f m)
+
+theorem dirichletEnergyOn_nonneg (D : Set ℂ) (f : ℂ → ℝ) :
+    0 ≤ QuantumZipper.dirichletEnergyOn D f := by
+  unfold QuantumZipper.dirichletEnergyOn
+  exact mul_nonneg (inv_nonneg.2 (by positivity)) (integral_nonneg fun _ => sq_nonneg _)
+
+/-- Energies bounded by `K₀ s_m²` with oscillations `s_m → 0` tend to 0. -/
+theorem tendsto_energy_of_osc {E s : ℕ → ℝ} {K₀ : ℝ} (hE0 : ∀ m, 0 ≤ E m)
+    (hEs : ∀ m, E m ≤ K₀ * s m ^ 2) (hs : Tendsto s atTop (𝓝 0)) : Tendsto E atTop (𝓝 0) := by
+  have h : Tendsto (fun m => K₀ * s m ^ 2) atTop (𝓝 (K₀ * 0 ^ 2)) := (hs.pow 2).const_mul K₀
+  rw [zero_pow two_ne_zero, mul_zero] at h
+  exact squeeze_zero hE0 hEs h
+
+/-- **Cap input (a), analytic half.** For harmonic corrections `gh m` whose oscillation on
+`ball z (2r)` is at most `s m → 0`, `N25_2.exists_cut` writes each cap field as a constant shift plus a
+regular field `f m` whose energies tend to 0. So `eventually_half_le_of_shift` applies. -/
+theorem exists_cut_seq {r : ℝ} (hr : 0 < r) {W : Window} {z : ℂ}
+    (hzW : Metric.ball z (4 * r) ⊆ points W) {k : ℕ → Fld W} {gh : ℕ → ℂ → ℝ}
+    (hgh : ∀ m, Harmonic (points W) (gh m)) (hrep : ∀ m, Represents (k m) (points W) (gh m))
+    {s : ℕ → ℝ} (hs0 : ∀ m, 0 < s m) (hs : Tendsto s atTop (𝓝 0))
+    (hosc : ∀ m, ∀ w ∈ Metric.ball z (2 * r), |gh m w - gh m z| ≤ s m) :
+    ∃ f : ℕ → LQGMetric.MarkovZB.zsSub (W : Set ℂ),
+      (∀ m, InteractingSLE.GFF.restrictDist (win (Metric.ball z r)) (k m) =
+        IGBlueprint.shift
+          (InteractingSLE.GFF.restrictDist (win (Metric.ball z r)) (IGBlueprint.regular W (f m).1))
+          (gh m z)) ∧
+      Tendsto (fun m => QuantumZipper.dirichletEnergyOn (W : Set ℂ) (f m).1) atTop (𝓝 0) := by
+  obtain ⟨K₀, -, hK⟩ := N25_2.exists_cut hr
+  choose f hf hE using fun m => hK W z hzW (k m) (gh m) (hgh m) (hrep m) (s m) (hs0 m) (hosc m)
+  exact ⟨f, hf, tendsto_energy_of_osc (fun m => dirichletEnergyOn_nonneg _ _) hE hs⟩
+
+/-- A regular distribution restricted to `V` only sees the function on `V`. Used to absorb the
+constant `gh_m(z)` left by `exists_cut` into a Cameron–Martin shift `c • φ`, with `φ = 1` on the
+ball (see DESIGN). -/
+theorem restrictDist_regular_congr {V W : Window} (hVW : V ≤ W) {g g' : ℂ → ℝ}
+    (hg : LocallyIntegrableOn g (points W)) (hg' : LocallyIntegrableOn g' (points W))
+    (heq : ∀ z ∈ points V, g z = g' z) :
+    InteractingSLE.GFF.restrictDist V (IGBlueprint.regular W g) =
+      InteractingSLE.GFF.restrictDist V (IGBlueprint.regular W g') := by
+  ext φ
+  rw [InteractingSLE.GFF.restrictDist_apply, InteractingSLE.GFF.restrictDist_apply,
+    N25_2.regular_apply hg, N25_2.regular_apply hg', InteractingSLE.GFF.coe_testIncl hVW]
+  congr 1
+  funext z
+  by_cases hz : z ∈ points V
+  · rw [heq z hz]
+  · rw [image_eq_zero_of_notMem_tsupport fun h => hz (φ.tsupport_subset h), mul_zero, mul_zero]
+
+/-- **Constant absorption.** On a window `V` with compact closure inside `W`, the constant
+distribution `c` coincides after restriction with a Cameron–Martin shift `regular W f` for some
+`f ∈ zsSub W` (Lib `N25_2.exists_cutoff` applied to the constant, which is harmonic). -/
+theorem exists_const_shift {V W : Window} (hVc : IsCompact (closure (points V)))
+    (hVW : closure (points V) ⊆ points W) (hle : V ≤ W) (c : ℝ) :
+    ∃ f : LQGMetric.MarkovZB.zsSub (W : Set ℂ),
+      InteractingSLE.GFF.restrictDist V (IGBlueprint.regular W fun _ => c) =
+        InteractingSLE.GFF.restrictDist V (IGBlueprint.regular W f.1) := by
+  obtain ⟨f, hf, heq⟩ := N25_2.exists_cutoff hVc hVW (g := fun _ => c)
+    (InnerProductSpace.harmonicOnNhd_const c)
+  refine ⟨⟨f, hf⟩, restrictDist_regular_congr hle
+    (continuous_const.locallyIntegrable.locallyIntegrableOn _)
+    (hf.1.continuous.locallyIntegrable.locallyIntegrableOn _) fun z hz => (heq z hz).symm⟩
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Range =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), I-e step (e1): the range clause of `wallSet` from the decoded
+prefixes. `Ray.rangeAt U z γ` is the union of the finite traces of the prefix curves
+`geometry U z γ i`. So if each decoded prefix has finite trace in `ball 0 2`, so does the range. The
+per-curve condition is Borel: a countable intersection of `N4_1.measurableSet_disjoint_trace` over
+the compact annuli `closedBall 0 n \ ball 0 2`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology Metric
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem measurableSet_finiteTrace_subset_ball (R : ℝ) :
+    MeasurableSet {c : Curve | c.finiteTrace ⊆ ball (0 : ℂ) R} := by
+  have hpt : Continuous pt := OnePoint.continuous_coe
+  have e : {c : Curve | c.finiteTrace ⊆ ball (0 : ℂ) R} =
+      ⋂ n : ℕ, {c : Curve | Disjoint c.trace (pt '' (closedBall (0 : ℂ) n \ ball 0 R))} := by
+    ext c
+    simp only [mem_setOf_eq, mem_iInter]
+    constructor
+    · intro h n
+      rw [Set.disjoint_left]
+      rintro _ hx ⟨z, ⟨-, hz2⟩, rfl⟩
+      exact hz2 (h (show z ∈ c.finiteTrace from hx))
+    · intro h z hz
+      by_contra hzb
+      obtain ⟨n, hn⟩ := exists_nat_ge ‖z‖
+      exact Set.disjoint_left.1 (h n) (show pt z ∈ c.trace from hz)
+        ⟨z, ⟨mem_closedBall_zero_iff.2 hn, hzb⟩, rfl⟩
+  rw [e]
+  exact MeasurableSet.iInter fun n => N4_1.measurableSet_disjoint_trace
+    (((isCompact_closedBall (0 : ℂ) n).diff isOpen_ball).image hpt)
+
+/-- (e1): the range clause from the decoded prefixes. -/
+theorem rangeAt_subset_ball {U : Window} {z : ℂ} {γ : Ray} {R : ℝ}
+    (h : ∀ i, (Ray.geometry U z γ i).finiteTrace ⊆ ball (0 : ℂ) R) :
+    Ray.rangeAt U z γ ⊆ ball (0 : ℂ) R :=
+  iUnion_subset h
+
+/-- The decoded event for (e1) is Borel on prefix sequences. -/
+theorem measurableSet_prefixes_in_ball (R : ℝ) :
+    MeasurableSet {X : ℕ → Curve | ∀ i, (X i).finiteTrace ⊆ ball (0 : ℂ) R} := by
+  have e : {X : ℕ → Curve | ∀ i, (X i).finiteTrace ⊆ ball (0 : ℂ) R} =
+      ⋂ i, (fun X : ℕ → Curve => X i) ⁻¹' {c : Curve | c.finiteTrace ⊆ ball (0 : ℂ) R} := by
+    ext X
+    simp only [mem_setOf_eq, mem_iInter, mem_preimage]
+  rw [e]
+  exact MeasurableSet.iInter fun i => measurable_pi_apply i (measurableSet_finiteTrace_subset_ball R)
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1WallGap =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), I-e step (e4), arithmetic half. For the ray passage
+`Passage.ray U z γ k 0` the offset is `0`. With wall reading `m = e.sign * lam k` and target gap
+`0`, the gap equation `0 = offset + j·period k + e.select (-λ) (λ - period k) - m` forces
+`j = e.select 0 1`, since `period k ≠ 0` for flowing `k`. So the wall clause of `WallTrial` is
+exactly `terminalIndex x (e.select 0 1)`: the passage lands at `x` with the carried argument tending
+to `arg (x - pos) + j₀ · fullTurn`, where `j₀ = 0` on the left and `j₀ = 1` on the right. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint
+
+theorem period_pos_flowing {k : ℝ} (hk : flowing k) : 0 < period k := by
+  have hs : 0 < Real.sqrt k := Real.sqrt_pos.2 hk.1
+  have hsk := Real.sq_sqrt hk.1.le
+  have hc : 0 < chi k := by
+    change 0 < 2 / Real.sqrt k - Real.sqrt k / 2
+    apply sub_pos.2
+    apply (lt_div_iff₀ hs).2
+    nlinarith [hk.2]
+  exact mul_pos (by positivity : 0 < 2 * Real.pi) hc
+
+theorem offset_ray (U : Window) (z : ℂ) (γ : Ray) (k : ℝ) : (Passage.ray U z γ k 0).offset = 0 := by
+  simp [Passage.ray, Passage.fromRay, Passage.project, Passage.logLine]
+
+theorem select_sub_sign (k : ℝ) (e : Side) :
+    e.select (-lam k) (lam k - period k) - e.sign * lam k =
+      -((e.select (0 : ℤ) 1 : ℤ) : ℝ) * period k := by
+  cases e
+  · show (if Side.left = Side.left then -lam k else lam k - period k) - (-1) * lam k =
+      -(((if Side.left = Side.left then (0 : ℤ) else 1 : ℤ)) : ℝ) * period k
+    rw [if_pos (rfl : Side.left = Side.left), if_pos (rfl : Side.left = Side.left)]
+    push_cast
+    ring
+  · show (if Side.right = Side.left then -lam k else lam k - period k) - 1 * lam k =
+      -(((if Side.right = Side.left then (0 : ℤ) else 1 : ℤ)) : ℝ) * period k
+    have hne : Side.right ≠ Side.left := fun h => Side.noConfusion h
+    rw [if_neg hne, if_neg hne]
+    push_cast
+    ring
+
+/-- (e4), arithmetic half: the wall clause is a terminal index condition with a fixed index. -/
+theorem wallGap_iff {k : ℝ} (hk : flowing k) {a : Passage} (ha : a.offset = 0) (x : ℝ) (e : Side) :
+    a.wallGap k x (e.sign * lam k) e 0 ↔ a.terminalIndex x (e.select (0 : ℤ) 1) := by
+  have hP : period k ≠ 0 := (period_pos_flowing hk).ne'
+  constructor
+  · rintro ⟨j, hj, hd⟩
+    rw [ha, add_sub_assoc, select_sub_sign] at hd
+    have h1 : ((j : ℝ) - ((e.select (0 : ℤ) 1 : ℤ) : ℝ)) * period k = 0 := by
+      linear_combination -1 * hd
+    have h2 : (j : ℝ) = ((e.select (0 : ℤ) 1 : ℤ) : ℝ) :=
+      sub_eq_zero.1 ((mul_eq_zero.1 h1).resolve_right hP)
+    have h3 : j = e.select (0 : ℤ) 1 := by exact_mod_cast h2
+    subst h3
+    exact hj
+  · intro h
+    refine ⟨e.select (0 : ℤ) 1, h, ?_⟩
+    rw [ha, add_sub_assoc, select_sub_sign]
+    ring
+
+/-- The wall clause of `wallSet`, in terminal index form. -/
+theorem ray_wallGap_iff {k : ℝ} (hk : flowing k) (U : Window) (z : ℂ) (γ : Ray) (x : ℝ) (e : Side) :
+    (Passage.ray U z γ k 0).wallGap k x (e.sign * lam k) e 0 ↔
+      (Passage.ray U z γ k 0).terminalIndex x (e.select (0 : ℤ) 1) :=
+  wallGap_iff hk (offset_ray U z γ k) x e
+
+/-- The matched corridor word reads `k − 4` on the landing contacts. This lies in n5_4's window
+`(crit k, avoid k)` exactly for flowing `k`. -/
+theorem wall_reading_mem {k : ℝ} (hk : flowing k) : crit k < k - 4 ∧ k - 4 < avoid k := by
+  unfold crit avoid
+  constructor <;> linarith [hk.1, hk.2]
+
+/-- Heights `λ(1 + (k − 4)) = λ − period k`: one full turn of the corridor lift against the wall
+reading `λ` (the paper's target reading `s(λ − P)`). -/
+theorem lam_one_add_wall {k : ℝ} (hk : 0 < k) : lam k * (1 + (k - 4)) = lam k - period k := by
+  obtain ⟨s, hs0, rfl⟩ : ∃ s : ℝ, 0 < s ∧ k = s ^ 2 :=
+    ⟨Real.sqrt k, Real.sqrt_pos.2 hk, (Real.sq_sqrt hk.le).symm⟩
+  show Real.pi / Real.sqrt (s ^ 2) * (1 + (s ^ 2 - 4)) =
+    Real.pi / Real.sqrt (s ^ 2) - 2 * Real.pi * (2 / Real.sqrt (s ^ 2) - Real.sqrt (s ^ 2) / 2)
+  rw [Real.sqrt_sq hs0.le]
+  have hs1 : s ≠ 0 := hs0.ne'
+  field_simp
+  ring
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Tested =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), Part A route R2: positivity through the actual conditional joint
+graph. InteriorTests (the first conjunct of the premise n25_6) gives, conditionally on the actual
+absolute prefix at a stopping time, `o.tested N k J'` for the continuation cut at the inner cap edge,
+jointly with the middle-cap field. `tested` includes `Equivalent J' (o.model.experiment N k)`, and
+`o.model` is the identity launch. Lib `N15_4.experiment_hit_measure` computes the model mass of a
+confined hit event as a chordal probability. So a positive chordal confined landing (n5_4) gives
+positive conditional mass for the actual continuation. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem pos_of_equivalent {X : Type} [MeasurableSpace X] {μ ν : Measure X} (h : Equivalent μ ν)
+    {S : Set X} (hS : 0 < ν S) : 0 < μ S :=
+  pos_iff_ne_zero.2 fun h0 => hS.ne' (h.2 h0)
+
+theorem model_eq_idLaunch (o : Opening) : o.model = N4_6.idLaunch o.word := rfl
+
+/-- The confined hit event of `N15_4.experiment_hit_measure`. -/
+def hitSet (K T : Set Sph) : Set Curve := {c | ∃ t ∈ unitInterval, c.run t ∈ K ∧ c.run '' Icc 0 t ⊆ T}
+
+/-- **R2 transfer.** If the chordal model gives a confined hit positive probability, so does every
+law `tested` against the identity launch. -/
+theorem pos_of_tested {k : ℝ} (hk : 0 < k) {o : Opening} {N : Nest} (hN : N.valid)
+    (hw : o.word.ready) {J' : Measure (Curve × Fld N.middle.inside)} (h : o.tested N k J')
+    {K T : Set Sph} (hK : IsClosed K) (hT : IsClosed T) (hd : Disjoint T N.inner.edge.trace)
+    (hpos : 0 < chordal k o.word (hitSet K T)) : 0 < J' (Prod.fst ⁻¹' hitSet K T) := by
+  refine pos_of_equivalent h.1 ?_
+  have e : (N4_6.idLaunch o.word).experiment N k (Prod.fst ⁻¹' hitSet K T) =
+      chordal k o.word (hitSet K T) := N15_4.experiment_hit_measure hk hN hw hK hT hd
+  rw [model_eq_idLaunch, e]
+  exact hpos
+
+/-- A confined landing is a confined hit of the closed landing set inside the closed confinement. -/
+theorem confinedLanding_mem_hitSet {c : Curve} {J : Set ℝ} {T U : Region} {d : Prop}
+    (h : ConfinedLanding c J T U d) : c ∈ hitSet (closure (realPt '' J)) (closure T) := by
+  obtain ⟨t, ht, hJ, hT, -, -⟩ := h
+  exact ⟨t, ⟨ht.1.le, ht.2⟩, subset_closure hJ, hT.trans subset_closure⟩
+
+/-- n5_4's positivity, as the input `hpos` of `pos_of_tested`. -/
+theorem pos_hitSet_of_positive {μ : Measure Curve} {J : Set ℝ} {T U : Region} {d : Prop}
+    (h : Positive μ {c | ConfinedLanding c J T U d}) :
+    0 < μ (hitSet (closure (realPt '' J)) (closure T)) := by
+  obtain ⟨B, -, hB, hpos⟩ := h
+  exact hpos.trans_le (measure_mono fun c hc => confinedLanding_mem_hitSet (hB hc))
+
+/-- **The conditional joint graph of one cap.** `tested` supplies one measurable decoder `G` of the
+middle-cap field that recovers (i) the actual continuation cut at the inner edge, almost surely under
+the tested law, (ii) the identity-launch chordal segment, and (iii) the segment of every valid launch
+matching the model on the outer cap. (iii) is how a corridor launch and the actual ray share a step
+decoder on each cap of the cover. -/
+theorem tested_decoder {o : Opening} {N : Nest} {k : ℝ} {J' : Measure (Curve × Fld N.middle.inside)}
+    (h : o.tested N k J') :
+    ∃ G : Fld N.middle.inside → Curve, Measurable G ∧ (∀ᵐ x ∂J', G x.2 = x.1) ∧
+      (∀ᵐ x ∂paired k o.word, G (o.model.localField N k x.2) = o.model.segment N x.1) ∧
+      ∀ B : Launch, B.valid N → o.model.matchesOn N k B →
+        ∀ᵐ x ∂paired k B.word, G (B.localField N k x.2) = B.segment N x.1 := by
+  obtain ⟨-, G, hG, hJ, hmod, hB⟩ := h
+  exact ⟨G, hG, hJ, hmod.1, fun B hBv hBm => (hB B hBv hBm).1⟩
+
+/-- **A fixed decoder recovers the actual continuation.** If a fixed measurable `D` recovers the
+identity-launch segment from its local field almost surely under the paired law (the paired graph),
+then `D` recovers the actual continuation almost surely under every law tested against that
+launch. The existential decoder `G` of `tested` agrees with `D` on the model experiment, hence on
+the tested law by absolute continuity. This replaces the per-point `G` by one measurable `D`, as in
+the lead's kernel route. -/
+theorem decoder_eq_of_tested {k : ℝ} (hk : 0 < k) {o : Opening} {N : Nest} (hN : N.valid)
+    (hw : o.word.ready) {J' : Measure (Curve × Fld N.middle.inside)} (h : o.tested N k J')
+    {D : Fld N.middle.inside → Curve} (hD : Measurable D)
+    (hDmod : ∀ᵐ x ∂paired k o.word,
+      D ((N4_6.idLaunch o.word).localField N k x.2) = (N4_6.idLaunch o.word).segment N x.1) :
+    ∀ᵐ x ∂J', D x.2 = x.1 := by
+  obtain ⟨hEq, G, hG, hJ, hmod, -⟩ := h
+  have hf := N4_1.experiment_aemeasurable hN (N4_6.idLaunch_valid hN hw) hk
+  have hS : MeasurableSet {p : Curve × Fld N.middle.inside | G p.2 = D p.2} :=
+    measurableSet_eq_fun (hG.comp measurable_snd) (hD.comp measurable_snd)
+  have hE : ∀ᵐ p ∂(o.model.experiment N k), G p.2 = D p.2 := by
+    rw [model_eq_idLaunch, Launch.experiment, ae_map_iff hf hS]
+    filter_upwards [hmod.1, hDmod] with x h1 h2
+    exact h1.trans h2.symm
+  have hJ2 : ∀ᵐ p ∂J', G p.2 = D p.2 := hEq.1.ae_le hE
+  filter_upwards [hJ, hJ2] with p h1 h2
+  rw [← h2]
+  exact h1
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Lands =====
+section
+
+/-! Node 27.1 (board draft, igc-c2), I-e step (e3): landing from decoded traces. `Curve`s are
+reparametrisation classes, so the decoded landing condition is phrased through traces only. Once
+the ray is fresh at `s`, the points it visits after `endTime i > s` are exactly the points of later
+prefix traces that are not in the `i`-th prefix trace. So shrinking trace differences give
+`Ray.lands`. The two trace descriptions (`hfront`, `hgeo`) are deterministic facts about consistent
+continuous rays and are discharged separately. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint
+
+/-- Consistency forces each stopped ray to agree with the next one up to its own exit. -/
+theorem step_of_consistent {V : ℕ → Window} {γ : Ray} (hc : Ray.consistent V γ) (n : ℕ) :
+    (γ n).exitTime (V n) ≤ (γ (n + 1)).exitTime (V n) ∧
+      ∀ r ≤ (γ n).exitTime (V n), (γ (n + 1)).η r = (γ n).η r := by
+  obtain ⟨⟨h1, h2, -⟩, he⟩ := hc n
+  set τ := (γ (n + 1)).exitTime (V n) with hτ
+  have hη : ∀ r, (γ n).η r = (γ (n + 1)).η (min τ r) := fun r => by
+    rw [← he]
+    rfl
+  have hle : (γ n).exitTime (V n) ≤ τ := by
+    by_contra hlt
+    push_neg at hlt
+    apply h1
+    rw [hη, min_eq_left hlt.le]
+    have h3 := h2 τ hlt
+    rw [hη, min_self] at h3
+    exact h3
+  exact ⟨hle, fun r hr => by rw [hη r, min_eq_right (hr.trans hle)]⟩
+
+/-- Consistency along increasing windows makes the end times monotone. -/
+theorem exitTime_mono_of_consistent {V : ℕ → Window} {γ : Ray} (hc : Ray.consistent V γ)
+    (hV : ∀ n, points (V n) ⊆ points (V (n + 1))) (n : ℕ) :
+    (γ n).exitTime (V n) ≤ (γ (n + 1)).exitTime (V (n + 1)) := by
+  have hstep := (step_of_consistent hc n).2
+  obtain ⟨⟨-, h2, -⟩, -⟩ := hc n
+  obtain ⟨⟨h1', -, -⟩, -⟩ := hc (n + 1)
+  by_contra hlt
+  push_neg at hlt
+  apply h1'
+  rw [hstep _ hlt.le]
+  exact hV n (h2 _ hlt)
+
+/-- `hmono` and `hstep` for the exhauster of a window, from consistency. -/
+theorem mono_step_of_consistent {U : Window} {γ : Ray} (hex : Exhausts U (exhauster U))
+    (hc : Ray.consistent (exhauster U) γ) :
+    Monotone (Ray.endTime U γ) ∧
+      ∀ n, ∀ r ≤ Ray.endTime U γ n, (γ (n + 1)).η r = (γ n).η r := by
+  have hV : ∀ n, points (exhauster U n) ⊆ points (exhauster U (n + 1)) := fun n =>
+    subset_closure.trans (hex.1 n).2.2
+  exact ⟨monotone_nat_of_le_succ fun n => exitTime_mono_of_consistent hc hV n,
+    fun n => (step_of_consistent hc n).2⟩
+
+/-- `atPoint` reads the first stopped ray that is still alive. -/
+theorem atPoint_eq_eta (U : Window) (z : ℂ) (γ : Ray) (t : ℝ) :
+    Ray.atPoint U z γ t = (γ (sInf {n | t ≤ Ray.endTime (around U z) γ n})).η t + z := by
+  show (γ (sInf {n | t ≤ Ray.endTime (around U z) γ n})).η (min t t) + z = _
+  rw [min_self]
+
+/-- One-step agreement along a monotone sequence of end times propagates. -/
+theorem eta_agree_of_step {γ : Ray} {T : ℕ → ℝ} (hmono : Monotone T)
+    (hstep : ∀ n, ∀ r ≤ T n, (γ (n + 1)).η r = (γ n).η r) {n i : ℕ} (hni : n ≤ i) {r : ℝ}
+    (hr : r ≤ T n) : (γ i).η r = (γ n).η r := by
+  induction i, hni using Nat.le_induction with
+  | base => rfl
+  | succ m hnm ih => rw [hstep m r (hr.trans (hmono hnm)), ih]
+
+/-- `hagree` of `geometry_finiteTrace`. -/
+theorem atPoint_agree {U : Window} {z : ℂ} {γ : Ray}
+    (hmono : Monotone (Ray.endTime (around U z) γ))
+    (hstep : ∀ n, ∀ r ≤ Ray.endTime (around U z) γ n, (γ (n + 1)).η r = (γ n).η r) {i : ℕ}
+    {r : ℝ} (hr : r ≤ Ray.endTime (around U z) γ i) : Ray.atPoint U z γ r = (γ i).η r + z := by
+  rw [atPoint_eq_eta]
+  have hmem : i ∈ {n | r ≤ Ray.endTime (around U z) γ n} := hr
+  have h1 := Nat.sInf_le hmem
+  have h2 : r ≤ Ray.endTime (around U z) γ (sInf {n | r ≤ Ray.endTime (around U z) γ n}) :=
+    Nat.sInf_mem (s := {n | r ≤ Ray.endTime (around U z) γ n}) ⟨i, hmem⟩
+  rw [eta_agree_of_step hmono hstep h1 h2]
+
+/-- `hagree` of `front_mem`. -/
+theorem atPoint_agree_clock {U : Window} {z : ℂ} {γ : Ray}
+    (hmono : Monotone (Ray.endTime (around U z) γ))
+    (hstep : ∀ n, ∀ r ≤ Ray.endTime (around U z) γ n, (γ (n + 1)).η r = (γ n).η r) {s : ℝ}
+    (hs : Ray.live (around U z) γ s) {r : ℝ} (hr : r ≤ s) :
+    Ray.atPoint U z γ r = (Ray.atClock (around U z) γ s).η r + z := by
+  have h2 : s ≤ Ray.endTime (around U z) γ (sInf {n | s ≤ Ray.endTime (around U z) γ n}) :=
+    Nat.sInf_mem (s := {n | s ≤ Ray.endTime (around U z) γ n}) hs
+  rw [atPoint_agree hmono hstep (hr.trans h2)]
+  show _ = (γ (sInf {n | s ≤ Ray.endTime (around U z) γ n})).η (min s r) + z
+  rw [min_eq_right hr]
+
+/-- `hgeo` of `lands_of_traces`: the `i`-th prefix trace is the start point together with the ray's
+points up to `endTime i`, given continuity of the prefix parametrisation and agreement of
+`atPoint` with the `i`-th stopped ray up to its exit. -/
+theorem geometry_finiteTrace {U : Window} {z : ℂ} {γ : Ray} {i : ℕ}
+    (hcont : ContinuousOn (fun u : ℝ => if u ≤ 0 then pt 0 else
+      pt ((γ i).η (Ray.endTime (around U z) γ i + Real.log u))) unitInterval)
+    (hagree : ∀ r ≤ Ray.endTime (around U z) γ i, Ray.atPoint U z γ r = (γ i).η r + z) :
+    (Ray.geometry U z γ i).finiteTrace =
+      insert z (Ray.atPoint U z γ '' Iic (Ray.endTime (around U z) γ i)) := by
+  set T := Ray.endTime (around U z) γ i with hT
+  have htr : (Ray.geometry U z γ i).trace = translate z ''
+      ((fun u : ℝ => if u ≤ 0 then pt 0 else pt ((γ i).η (T + Real.log u))) '' unitInterval) := by
+    show ((Ray.code (around U z) γ i).map (translate z)).trace = _
+    rw [N30_2Trace.trace_map _ (N30_2Trace.continuous_translate z)]
+    congr 1
+    exact N30_2Trace.trace_ofFun hcont
+  ext q
+  show pt q ∈ (Ray.geometry U z γ i).trace ↔ q ∈ insert z (Ray.atPoint U z γ '' Iic T)
+  rw [htr, mem_insert_iff]
+  constructor
+  · rintro ⟨_, ⟨u, hu, rfl⟩, hq⟩
+    by_cases h0 : u ≤ 0
+    · simp only [if_pos h0] at hq
+      have h1 : pt (0 + z) = pt q := hq
+      exact Or.inl ((OnePoint.coe_injective h1).symm.trans (zero_add z))
+    · simp only [if_neg h0] at hq
+      have hle : T + Real.log u ≤ T := by
+        have := Real.log_nonpos hu.1 hu.2
+        linarith
+      have h1 : pt ((γ i).η (T + Real.log u) + z) = pt q := hq
+      refine Or.inr ⟨T + Real.log u, hle, ?_⟩
+      rw [hagree _ hle]
+      exact OnePoint.coe_injective h1
+  · rintro (hq | ⟨r, hr, rfl⟩)
+    · rw [hq]
+      refine ⟨pt 0, ⟨0, ⟨le_rfl, zero_le_one⟩, by simp⟩, ?_⟩
+      show pt (0 + z) = pt z
+      rw [zero_add]
+    · have hr' : r ≤ T := hr
+      refine ⟨pt ((γ i).η r), ⟨Real.exp (r - T), ⟨(Real.exp_pos _).le,
+        Real.exp_le_one_iff.2 (by linarith)⟩, ?_⟩, ?_⟩
+      · show (if Real.exp (r - T) ≤ 0 then pt 0 else pt ((γ i).η (T + Real.log (Real.exp (r - T))))) =
+          pt ((γ i).η r)
+        rw [if_neg (not_le.2 (Real.exp_pos _)), Real.log_exp]
+        congr 2
+        ring
+      · rw [hagree r hr']
+        rfl
+
+/-- `hfront` of `lands_of_traces`, from continuity of the front parametrisation and agreement of
+earlier `atPoint`s with the clock ray at `s`. -/
+theorem front_mem {U : Window} {z : ℂ} {γ : Ray} {s : ℝ}
+    (hcont : ContinuousOn (fun u : ℝ => if u ≤ 0 then pt 0 else
+      pt ((Ray.atClock (around U z) γ s).η (s + Real.log u))) unitInterval)
+    (hagree : ∀ r ≤ s, Ray.live (around U z) γ r →
+      Ray.atPoint U z γ r = (Ray.atClock (around U z) γ s).η r + z) :
+    z ∈ (Ray.front U z γ s).finiteTrace ∧
+      ∀ r ≤ s, Ray.live (around U z) γ r → Ray.atPoint U z γ r ∈ (Ray.front U z γ s).finiteTrace := by
+  have htr : (Ray.front U z γ s).trace = translate z ''
+      ((fun u : ℝ => if u ≤ 0 then pt 0 else
+        pt ((Ray.atClock (around U z) γ s).η (s + Real.log u))) '' unitInterval) := by
+    show (((Ray.atClock (around U z) γ s).prefixTo s).map (translate z)).trace = _
+    rw [N30_2Trace.trace_map _ (N30_2Trace.continuous_translate z)]
+    congr 1
+    exact N30_2Trace.trace_ofFun hcont
+  refine ⟨?_, fun r hr hlive => ?_⟩
+  · show pt z ∈ (Ray.front U z γ s).trace
+    rw [htr]
+    refine ⟨pt 0, ⟨0, ⟨le_rfl, zero_le_one⟩, by simp⟩, ?_⟩
+    show pt (0 + z) = pt z
+    rw [zero_add]
+  · show pt (Ray.atPoint U z γ r) ∈ (Ray.front U z γ s).trace
+    rw [htr, hagree r hr hlive]
+    refine ⟨pt ((Ray.atClock (around U z) γ s).η r), ⟨Real.exp (r - s), ⟨(Real.exp_pos _).le,
+      Real.exp_le_one_iff.2 (by linarith)⟩, ?_⟩, rfl⟩
+    show (if Real.exp (r - s) ≤ 0 then pt 0 else
+        pt ((Ray.atClock (around U z) γ s).η (s + Real.log (Real.exp (r - s))))) =
+      pt ((Ray.atClock (around U z) γ s).η r)
+    rw [if_neg (not_le.2 (Real.exp_pos _)), Real.log_exp]
+    congr 2
+    ring
+
+/-- (e3) from traces. -/
+theorem lands_of_traces {U : Window} {z : ℂ} {γ : Ray} {w : Sph} {s : ℝ}
+    (hfresh : Ray.fresh U z γ s)
+    (hfront : z ∈ (Ray.front U z γ s).finiteTrace ∧
+      ∀ r ≤ s, Ray.live (around U z) γ r → Ray.atPoint U z γ r ∈ (Ray.front U z γ s).finiteTrace)
+    (hgeo : ∀ i, (Ray.geometry U z γ i).finiteTrace =
+      insert z (Ray.atPoint U z γ '' Iic (Ray.endTime (around U z) γ i)))
+    (htr : ∀ ε > 0, ∃ i, s < Ray.endTime (around U z) γ i ∧ ∀ j,
+      (Ray.geometry U z γ j).finiteTrace \ (Ray.geometry U z γ i).finiteTrace ⊆
+        {q | sdist (pt q) w < ε}) :
+    Ray.lands U z γ w := by
+  intro ε hε
+  obtain ⟨i, hsi, hi⟩ := htr ε hε
+  refine ⟨i, fun t ht hit => ?_⟩
+  have hst : s < t := hsi.trans hit
+  have hE : t ∈ {t | s ≤ t ∧ Ray.live (around U z) γ t} := ⟨hst.le, ht⟩
+  have hnf : Ray.atPoint U z γ t ∉ (Ray.front U z γ s).finiteTrace := hfresh.2.2 t hE hst
+  obtain ⟨j, hj⟩ := ht
+  have hmem : Ray.atPoint U z γ t ∈ (Ray.geometry U z γ j).finiteTrace := by
+    rw [hgeo j]
+    exact mem_insert_of_mem _ ⟨t, hj, rfl⟩
+  have hnot : Ray.atPoint U z γ t ∉ (Ray.geometry U z γ i).finiteTrace := by
+    rw [hgeo i]
+    rintro (h | ⟨r, hr, hrt⟩)
+    · exact hnf (by rw [h]; exact hfront.1)
+    · by_cases hrs : s ≤ r
+      · have hrE : r ∈ {t | s ≤ t ∧ Ray.live (around U z) γ t} := ⟨hrs, i, hr⟩
+        have hrt' : r = t := hfresh.2.1 hrE hE hrt
+        have hr' : r ≤ Ray.endTime (around U z) γ i := hr
+        linarith
+      · exact hnf (by rw [← hrt]; exact hfront.2 r (not_le.1 hrs).le ⟨i, hr⟩)
+  exact hi j ⟨hmem, hnot⟩
+
+/-- **(e3), decoded form.** For a consistent ray along the exhauster, with continuous prefix and
+front parametrisations, freshness at `s` and shrinking trace differences give landing. -/
+theorem lands_of_decoded {U : Window} {z : ℂ} {γ : Ray} {w : Sph} {s : ℝ}
+    (hex : Exhausts (around U z) (exhauster (around U z)))
+    (hc : Ray.consistent (exhauster (around U z)) γ)
+    (hcont : ∀ i, ContinuousOn (fun u : ℝ => if u ≤ 0 then pt 0 else
+      pt ((γ i).η (Ray.endTime (around U z) γ i + Real.log u))) unitInterval)
+    (hcontF : ContinuousOn (fun u : ℝ => if u ≤ 0 then pt 0 else
+      pt ((Ray.atClock (around U z) γ s).η (s + Real.log u))) unitInterval)
+    (hfresh : Ray.fresh U z γ s)
+    (htr : ∀ ε > 0, ∃ i, s < Ray.endTime (around U z) γ i ∧ ∀ j,
+      (Ray.geometry U z γ j).finiteTrace \ (Ray.geometry U z γ i).finiteTrace ⊆
+        {q | sdist (pt q) w < ε}) :
+    Ray.lands U z γ w := by
+  obtain ⟨hmono, hstep⟩ := mono_step_of_consistent hex hc
+  exact lands_of_traces hfresh
+    (front_mem hcontF fun r hr _ => atPoint_agree_clock hmono hstep hfresh.1 hr)
+    (fun i => geometry_finiteTrace (hcont i) fun r hr => atPoint_agree hmono hstep hr) htr
+
+/-- A stopped admissible ray is prefix regular (continuous, tending to the centre at `−∞`). -/
+theorem prefixRegular_of_stopped {e : PlaneRay} {V : Window} (he : e.stoppedAt V)
+    (ha : e.admissibleTo (e.exitTime V)) : e ∈ N22_1.PrefixRegular :=
+  N22_1.prefixRegular_of_cont (N22_1.continuous_stopped_plane he ha) ha.1.1
+
+/-- Freezing at a time keeps prefix regularity. -/
+theorem absolute_mem_prefixRegular {e : PlaneRay} (he : e ∈ N22_1.PrefixRegular) (s : ℝ) :
+    e.absolute s ∈ N22_1.PrefixRegular := by
+  have hmin : Continuous fun r : ℝ => min s r := continuous_const.min continuous_id
+  refine N22_1.prefixRegular_of_cont ?_ ?_
+  · obtain ⟨⟨hU, hη⟩, hX⟩ := he.1
+    exact ⟨⟨hU.comp hmin, hη.comp hmin⟩, hX.comp hmin⟩
+  · refine (N22_1.prefixRegular_tendsto he).congr' ?_
+    filter_upwards [eventually_le_atBot s] with u hu
+    show e.η u = e.η (min s u)
+    rw [min_eq_right hu]
+
+/-- Almost surely every stopped coordinate of a law with exit marginals is prefix regular. -/
+theorem ae_prefixRegular_of_exitLaws {U : Window} {J : Measure (MaxPair U)} {p : Seed}
+    {m : ℂ → ℝ} {V : ℕ → Window}
+    (hlaw : ∀ i, HasLawOn J (fun x => (x.1 i, x.2)) (exitJoint p m (V i) U))
+    (hspec : ∀ i, ExitPrescription p m (V i) (exitJoint p m (V i) U)) :
+    ∀ᵐ x ∂J, ∀ i, x.1 i ∈ N22_1.PrefixRegular := by
+  rw [ae_all_iff]
+  intro i
+  have h : ∀ᵐ z ∂exitJoint p m (V i) U, z.1 ∈ N22_1.PrefixRegular := by
+    filter_upwards [(hspec i).2.1] with z hz
+    exact prefixRegular_of_stopped hz.1 hz.2.1
+  rw [← (hlaw i).2] at h
+  exact ae_of_ae_map (hlaw i).1 (p := fun z : ExitPair U => z.1 ∈ N22_1.PrefixRegular) h
+
+/-- **(e3), regular form.** `lands_of_decoded` with the continuity inputs supplied by prefix
+regularity of every stopped coordinate (almost sure, `ae_prefixRegular_of_exitLaws`). -/
+theorem lands_of_regular {U : Window} {z : ℂ} {γ : Ray} {w : Sph} {s : ℝ}
+    (hex : Exhausts (around U z) (exhauster (around U z)))
+    (hc : Ray.consistent (exhauster (around U z)) γ) (hreg : ∀ i, γ i ∈ N22_1.PrefixRegular)
+    (hfresh : Ray.fresh U z γ s)
+    (htr : ∀ ε > 0, ∃ i, s < Ray.endTime (around U z) γ i ∧ ∀ j,
+      (Ray.geometry U z γ j).finiteTrace \ (Ray.geometry U z γ i).finiteTrace ⊆
+        {q | sdist (pt q) w < ε}) :
+    Ray.lands U z γ w :=
+  lands_of_decoded hex hc
+    (fun i => (N22_1.continuous_prefixFun (hreg i) _).continuousOn)
+    (N22_1.continuous_prefixFun (absolute_mem_prefixRegular
+      (hreg (sInf {n | s ≤ Ray.endTime (around U z) γ n})) s) s).continuousOn
+    hfresh htr
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1Assembly =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): assembly. Part A (small symmetric WallTrial) and Part B
+(ShrinkingTrials) are combined into the frozen statement. The final `n27_1_of` takes the five
+exact premises once Parts A and B are proved from them. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem n27_1_of_parts {k : ℝ}
+    (hA : ∀ (e : Side) (δ : ℝ), 0 < δ → δ ≤ 2 → WallTrial k e (Ioo (-δ) δ))
+    (hB : ShrinkingTrials k) : Goal k :=
+  ⟨wallTrial_of_small hA, hB⟩
+
+/-- The current reduction: 27.1 follows from small symmetric wall trials (Part A, whose remaining
+inputs are I-c…I-f for `wallTrial_of_fieldRoute`) and the Part B interface `EventLower`
+(S-c, H0 and the per-cap estimate (L1′_H0)). Intermediate only, not a root premise. -/
+theorem n27_1_of_eventLower {k : ℝ}
+    (hA : ∀ (e : Side) (δ : ℝ), 0 < δ → δ ≤ 2 → WallTrial k e (Ioo (-δ) δ))
+    (hB : EventLower k) : Goal k :=
+  n27_1_of_parts hA (shrinkingTrials_of_eventLower hB)
+
+/-- **I-e reduction.** Membership in `wallSet` from the decoded clauses: e1 in prefix form
+(`N27_1Range`), e2 (fresh), e3 (lands), and e4 in terminal-index form (`N27_1WallGap`). -/
+theorem mem_wallSet_of {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
+    {y : MaxPair (around hWin Complex.I)}
+    (h1 : ∀ i, (Ray.geometry hWin Complex.I y.1 i).finiteTrace ⊆ Metric.ball (0 : ℂ) 2)
+    (h2 : ∃ s, Ray.fresh hWin Complex.I y.1 s) {x : ℝ} (hx : x ∈ J) (hx2 : |x| < 2)
+    (h3 : Ray.lands hWin Complex.I y.1 (realPt x))
+    (h4 : (Passage.ray hWin Complex.I y.1 k 0).terminalIndex x (e.select (0 : ℤ) 1)) :
+    y ∈ wallSet k e J :=
+  ⟨rangeAt_subset_ball h1, h2, x, hx, hx2, h3,
+    (ray_wallGap_iff hk hWin Complex.I y.1 x e).2 h4⟩
+
+/-- **(e3) under the wall law.** Almost surely, freshness at `s` and shrinking decoded trace
+differences around `w` give landing at `w` (consistency and prefix regularity are almost sure). -/
+theorem ae_lands_of_decoded (h22 : H22) {k : ℝ} (hk : flowing k) (m : ℝ) :
+    ∀ᵐ y ∂maximal (.flow k 0 0) (around hWin Complex.I) (fun _ => m), ∀ (s : ℝ) (w : Sph),
+      Ray.fresh hWin Complex.I y.1 s →
+      (∀ ε > 0, ∃ i, s < Ray.endTime (around hWin Complex.I) y.1 i ∧ ∀ j,
+        (Ray.geometry hWin Complex.I y.1 j).finiteTrace \
+          (Ray.geometry hWin Complex.I y.1 i).finiteTrace ⊆ {q | sdist (pt q) w < ε}) →
+      Ray.lands hWin Complex.I y.1 w := by
+  have hp := flow_good' hk
+  have hU := properData_aroundI m
+  have hex := exhausts_exhauster h22 hp hU
+  obtain ⟨-, hcons, hlaw⟩ := maximal_spec h22 hp hU
+  have hreg := ae_prefixRegular_of_exitLaws hlaw fun i => exitJoint_spec h22 hp hU (hex.1 i).1
+  filter_upwards [hcons, hreg] with y hc hr s w hf htr
+  exact lands_of_regular hex hc hr hf htr
+
+end IGBlueprint.Lib.N27_1
+end
+
+#print axioms IGBlueprint.Lib.N27_1.wallTrial_mono
+#print axioms IGBlueprint.Lib.N27_1.exists_Ioo_subset
+#print axioms IGBlueprint.Lib.N27_1.wallTrial_of_small
+#print axioms IGBlueprint.Lib.N27_1.flow_good'
+#print axioms IGBlueprint.Lib.N27_1.exhausts_exhauster
+#print axioms IGBlueprint.Lib.N27_1.maximal_spec
+#print axioms IGBlueprint.Lib.N27_1.isProb_maximal
+#print axioms IGBlueprint.Lib.N27_1.hasLawOn_maximal
+#print axioms IGBlueprint.Lib.N27_1.hWin_ne_top
+#print axioms IGBlueprint.Lib.N27_1.points_aroundI
+#print axioms IGBlueprint.Lib.N27_1.mem_aroundI
+#print axioms IGBlueprint.Lib.N27_1.properData_aroundI
+#print axioms IGBlueprint.Lib.N27_1.wallLaw_spec
+#print axioms IGBlueprint.Lib.N27_1.positive_of_nullMeasurable
+#print axioms IGBlueprint.Lib.N27_1.positive_of_equivalent
+#print axioms IGBlueprint.Lib.N27_1.positive_preimage
+#print axioms IGBlueprint.Lib.N27_1.positive_of_hasLawOn
+#print axioms IGBlueprint.Lib.N27_1.positive_of_given
+#print axioms IGBlueprint.Lib.N27_1.period_pos'
+#print axioms IGBlueprint.Lib.N27_1.ray_offset
+#print axioms IGBlueprint.Lib.N27_1.wallGap_ray_iff
+#print axioms IGBlueprint.Lib.N27_1.n27_1_of_parts
+#print axioms IGBlueprint.Lib.N27_1.le_measure_limsup
+#print axioms IGBlueprint.Lib.N27_1.positive_frequently
+#print axioms IGBlueprint.Lib.N27_1.measure_limsup_coord_eq_one
+#print axioms IGBlueprint.Lib.N27_1.measure_preimage_graph
+#print axioms IGBlueprint.Lib.N27_1.positive_of_graph
+#print axioms IGBlueprint.Lib.N27_1.chain_zero
+#print axioms IGBlueprint.Lib.N27_1.chain_succ
+#print axioms IGBlueprint.Lib.N27_1.measurable_chain
+#print axioms IGBlueprint.Lib.N27_1.ae_eq_chain
+#print axioms IGBlueprint.Lib.N27_1.positive_of_chain
+#print axioms IGBlueprint.Lib.N27_1.positive_of_same_kernel
+#print axioms IGBlueprint.Lib.N27_1.map_eq_gffLaw_of
+#print axioms IGBlueprint.Lib.N27_1.exitJoint_spec
+#print axioms IGBlueprint.Lib.N27_1.exitJoint_field
+#print axioms IGBlueprint.Lib.N27_1.maximal_field
+#print axioms IGBlueprint.Lib.N27_1.wall_field
+#print axioms IGBlueprint.Lib.N27_1.wallTrial_iff
+#print axioms IGBlueprint.Lib.N27_1.obs_le_hWin
+#print axioms IGBlueprint.Lib.N27_1.positive_of_corridor
+#print axioms IGBlueprint.Lib.N27_1.pos_of_positive
+#print axioms IGBlueprint.Lib.N27_1.wallTrial_of_slices
+#print axioms IGBlueprint.Lib.N27_1.wallTrial_of_condRoute
+#print axioms IGBlueprint.Lib.N27_1.trial_mono
+#print axioms IGBlueprint.Lib.N27_1.forall_nhds_frequently
+#print axioms IGBlueprint.Lib.N27_1.ae_forall_nhds_frequently
+#print axioms IGBlueprint.Lib.N27_1.iIndepFun_coord_map
+#print axioms IGBlueprint.Lib.N27_1.ae_frequently_fibre
+#print axioms IGBlueprint.Lib.N27_1.shrinkingTrials_of_ballTrials
+#print axioms IGBlueprint.Lib.N27_1.ae_frequently_of_independentOver
+#print axioms IGBlueprint.Lib.N27_1.pairedKernel
+#print axioms IGBlueprint.Lib.N27_1.pairedKernel_markov
+#print axioms IGBlueprint.Lib.N27_1.pairedKernel_spec
+#print axioms IGBlueprint.Lib.N27_1.exists_measurable_graph
+#print axioms IGBlueprint.Lib.N27_1.exists_measurable_fieldGraph
+#print axioms IGBlueprint.Lib.N27_1.fieldGraph_ae_eq
+#print axioms IGBlueprint.Lib.N27_1.exists_measurable_decoder
+#print axioms IGBlueprint.Lib.N27_1.ae_restart_decoded
+#print axioms IGBlueprint.Lib.N27_1.exists_measurable_capDecoder
+#print axioms IGBlueprint.Lib.N27_1.exists_borel_segment
+#print axioms IGBlueprint.Lib.N27_1.exists_measurable_capDecoder_of_valid
+#print axioms IGBlueprint.Lib.N27_1.TrialBound
+#print axioms IGBlueprint.Lib.N27_1.ballTrials_of_trialBound
+#print axioms IGBlueprint.Lib.N27_1.shrinkingTrials_of_trialBound
+#print axioms IGBlueprint.Lib.N27_1.measure_limsup_coord_eq_one'
+#print axioms IGBlueprint.Lib.N27_1.half_le_measure_tsum_eq_top
+#print axioms IGBlueprint.Lib.N27_1.ae_tsum_eq_top
+#print axioms IGBlueprint.Lib.N27_1.ae_tsum_eq_top_of_lower
+#print axioms IGBlueprint.Lib.N27_1.map_head_tail
+#print axioms IGBlueprint.Lib.N27_1.lintegral_head_trial
+#print axioms IGBlueprint.Lib.N27_1.setLIntegral_trial_eq
+#print axioms IGBlueprint.Lib.N27_1.iInf_rat_ite_eq
+#print axioms IGBlueprint.Lib.N27_1.exists_factor_of_recordStop
+#print axioms IGBlueprint.Lib.N27_1.wallTrial_of_fieldRoute
+#print axioms IGBlueprint.Lib.N27_1.ae_map_fst_eq_condDistrib
+#print axioms IGBlueprint.Lib.N27_1.ae_slice_gffLaw
+#print axioms IGBlueprint.Lib.N27_1.half_le_measure_tsum_eq_top_of_eventually
+#print axioms IGBlueprint.Lib.N27_1.measurable_eval_index
+#print axioms IGBlueprint.Lib.N27_1.measurable_trialProb
+#print axioms IGBlueprint.Lib.N27_1.measurableSet_goodSet
+#print axioms IGBlueprint.Lib.N27_1.measurableSet_goodEvent
+#print axioms IGBlueprint.Lib.N27_1.ae_mem_goodSet
+#print axioms IGBlueprint.Lib.N27_1.trialBound_of_eventLower
+#print axioms IGBlueprint.Lib.N27_1.shrinkingTrials_of_eventLower
+#print axioms IGBlueprint.Lib.N27_1.setLIntegral_trialProb_eq
+#print axioms IGBlueprint.Lib.N27_1.le_setLIntegral_ite
+#print axioms IGBlueprint.Lib.N27_1.exists_markov_of_independentOver
+#print axioms IGBlueprint.Lib.N27_1.exists_factor_of_recovers
+#print axioms IGBlueprint.Lib.N27_1.mul_le_measure_of_indepFun
+#print axioms IGBlueprint.Lib.N27_1.eventually_half_le_lintegral
+#print axioms IGBlueprint.Lib.N27_1.measure_eq_setLIntegral_section
+#print axioms IGBlueprint.Lib.N27_1.eventually_half_mul_le_measure
+#print axioms IGBlueprint.Lib.N27_1.measurableSet_labelGood
+#print axioms IGBlueprint.Lib.N27_1.measurable_safeLabels
+#print axioms IGBlueprint.Lib.N27_1.safeLabels_ne_zero
+#print axioms IGBlueprint.Lib.N27_1.safeLabels_injective
+#print axioms IGBlueprint.Lib.N27_1.safeLabels_eq
+#print axioms IGBlueprint.Lib.N27_1.planeRay_addIndex_zero
+#print axioms IGBlueprint.Lib.N27_1.measurable_historyRead
+#print axioms IGBlueprint.Lib.N27_1.history_eq_historyRead
+#print axioms IGBlueprint.Lib.N27_1.absolute_mem_planeCont
+#print axioms IGBlueprint.Lib.N27_1.measurable_historyShift
+#print axioms IGBlueprint.Lib.N27_1.measurable_historyReadW
+#print axioms IGBlueprint.Lib.N27_1.history_eq_historyReadW
+#print axioms IGBlueprint.Lib.N27_1.n27_1_of_eventLower
+#print axioms IGBlueprint.Lib.N27_1.planeContinuous_eq_of_mem
+#print axioms IGBlueprint.Lib.N27_1.ae_planeCont_of_exitLaws
+#print axioms IGBlueprint.Lib.N27_1.eventually_not_mem_of_leftInv
+#print axioms IGBlueprint.Lib.N27_1.ofReal_mem_ball_of_mem_Ioo
+#print axioms IGBlueprint.Lib.N27_1.corridor_escape
+#print axioms IGBlueprint.Lib.N27_1.ofReal_mem_closure_H
+#print axioms IGBlueprint.Lib.N27_1.mem_interior_contacts
+#print axioms IGBlueprint.Lib.N27_1.exists_lift_H
+#print axioms IGBlueprint.Lib.N27_1.fits_of_halfPlane
+#print axioms IGBlueprint.Lib.N27_1.eventually_not_mem_of_tendsto
+#print axioms IGBlueprint.Lib.N27_1.obs_of_crosscut
+#print axioms IGBlueprint.Lib.N27_1.tendsto_sqrt_exp_sub_one
+#print axioms IGBlueprint.Lib.N27_1.eventually_half_le_of_tv
+#print axioms IGBlueprint.Lib.N27_1.eventually_half_le_of_shift
+#print axioms IGBlueprint.Lib.N27_1.eventually_ofReal_half_le_of_tv
+#print axioms IGBlueprint.Lib.N27_1.measurableSet_eventually_le
+#print axioms IGBlueprint.Lib.N27_1.measurable_sectionProb
+#print axioms IGBlueprint.Lib.N27_1.eventually_half_mul_le_measure_H0
+#print axioms IGBlueprint.Lib.N27_1.eventually_le_of_H0
+#print axioms IGBlueprint.Lib.N27_1.comapFiltration
+#print axioms IGBlueprint.Lib.N27_1.comap_le_of_factor
+#print axioms IGBlueprint.Lib.N27_1.measurable_trialProb_iSup
+#print axioms IGBlueprint.Lib.N27_1.tendsto_localCoord_of_continuousWithinAt
+#print axioms IGBlueprint.Lib.N27_1.fits_of_conformal
+#print axioms IGBlueprint.Lib.N27_1.dirichletEnergyOn_nonneg
+#print axioms IGBlueprint.Lib.N27_1.tendsto_energy_of_osc
+#print axioms IGBlueprint.Lib.N27_1.exists_cut_seq
+#print axioms IGBlueprint.Lib.N27_1.restrictDist_regular_congr
+#print axioms IGBlueprint.Lib.N27_1.exists_const_shift
+#print axioms IGBlueprint.Lib.N27_1.measurableSet_finiteTrace_subset_ball
+#print axioms IGBlueprint.Lib.N27_1.rangeAt_subset_ball
+#print axioms IGBlueprint.Lib.N27_1.measurableSet_prefixes_in_ball
+#print axioms IGBlueprint.Lib.N27_1.period_pos_flowing
+#print axioms IGBlueprint.Lib.N27_1.offset_ray
+#print axioms IGBlueprint.Lib.N27_1.select_sub_sign
+#print axioms IGBlueprint.Lib.N27_1.wallGap_iff
+#print axioms IGBlueprint.Lib.N27_1.ray_wallGap_iff
+#print axioms IGBlueprint.Lib.N27_1.wallTrial_of_fieldRoute_ae
+#print axioms IGBlueprint.Lib.N27_1.pos_of_equivalent
+#print axioms IGBlueprint.Lib.N27_1.model_eq_idLaunch
+#print axioms IGBlueprint.Lib.N27_1.hitSet
+#print axioms IGBlueprint.Lib.N27_1.pos_of_tested
+#print axioms IGBlueprint.Lib.N27_1.confinedLanding_mem_hitSet
+#print axioms IGBlueprint.Lib.N27_1.pos_hitSet_of_positive
+#print axioms IGBlueprint.Lib.N27_1.tested_decoder
+#print axioms IGBlueprint.Lib.N27_1.exists_index_decoder
+#print axioms IGBlueprint.Lib.N27_1.mem_wallSet_of
+#print axioms IGBlueprint.Lib.N27_1.lands_of_traces
+#print axioms IGBlueprint.Lib.N27_1.geometry_finiteTrace
+#print axioms IGBlueprint.Lib.N27_1.front_mem
+#print axioms IGBlueprint.Lib.N27_1.atPoint_eq_eta
+#print axioms IGBlueprint.Lib.N27_1.eta_agree_of_step
+#print axioms IGBlueprint.Lib.N27_1.atPoint_agree
+#print axioms IGBlueprint.Lib.N27_1.atPoint_agree_clock
+#print axioms IGBlueprint.Lib.N27_1.step_of_consistent
+#print axioms IGBlueprint.Lib.N27_1.exitTime_mono_of_consistent
+#print axioms IGBlueprint.Lib.N27_1.mono_step_of_consistent
+#print axioms IGBlueprint.Lib.N27_1.lands_of_decoded
+#print axioms IGBlueprint.Lib.N27_1.prefixRegular_of_stopped
+#print axioms IGBlueprint.Lib.N27_1.absolute_mem_prefixRegular
+#print axioms IGBlueprint.Lib.N27_1.ae_prefixRegular_of_exitLaws
+#print axioms IGBlueprint.Lib.N27_1.lands_of_regular
+#print axioms IGBlueprint.Lib.N27_1.ae_lands_of_decoded
+#print axioms IGBlueprint.Lib.N27_1.matched_of_limits
+#print axioms IGBlueprint.Lib.N27_1.contact_turn
+#print axioms IGBlueprint.Lib.N27_1.wall_reading_mem
+#print axioms IGBlueprint.Lib.N27_1.lam_one_add_wall
+#print axioms IGBlueprint.Lib.N27_1.decoder_eq_of_tested

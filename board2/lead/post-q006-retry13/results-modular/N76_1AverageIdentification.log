@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N76_1AverageIdentification.identify_average' depends on axioms: [propext, Classical.choice, Quot.sound]

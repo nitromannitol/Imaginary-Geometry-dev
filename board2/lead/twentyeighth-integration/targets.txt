@@ -1,0 +1,17 @@
+IGBlueprint.Lib.N4_1AmbientAffineRead
+IGBlueprint.Lib.N4_1AmbientBankLimit
+IGBlueprint.Lib.N4_1AmbientCoefficientClip
+IGBlueprint.Lib.N4_1AmbientImageAnchor
+IGBlueprint.Lib.N4_1AmbientInitialAnchor
+IGBlueprint.Lib.N4_1AmbientInitialLift
+IGBlueprint.Lib.N4_1AmbientLossDrift
+IGBlueprint.Lib.N4_1AmbientNormalizedLift
+IGBlueprint.Lib.N4_1AmbientPointObservation
+IGBlueprint.Lib.N4_1AmbientPositiveCollar
+IGBlueprint.Lib.N4_1AmbientProtectedBanks
+IGBlueprint.Lib.N4_1AmbientProtectedMeanLoss
+IGBlueprint.Lib.N4_1AmbientProtectedWinding
+IGBlueprint.Lib.N4_1AmbientSpatialWinding
+IGBlueprint.Lib.N4_1AmbientTestedDifference
+IGBlueprint.Lib.N4_1AmbientWindingCollar
+IGBlueprint.Lib.N4_1ProtectedImageTrace

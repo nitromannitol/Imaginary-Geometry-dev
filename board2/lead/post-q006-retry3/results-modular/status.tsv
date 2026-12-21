@@ -1,0 +1,17 @@
+IGBlueprint.Lib.N6_3OpeningMobius	PASS
+IGBlueprint.Lib.N6_3OpeningLaunch	FAIL
+IGBlueprint.Lib.N76_1LogCov	PASS
+IGBlueprint.Lib.N76_1LogDistance	PASS
+IGBlueprint.Lib.N76_1ChainExtension	PASS
+IGBlueprint.Lib.N76_1ChainEvent	FAIL
+IGBlueprint.Lib.N76_1Readings	FAIL
+IGBlueprint.Lib.N42_1SampleClosed	FAIL
+IGBlueprint.Lib.N42_1RayProfile	PASS
+IGBlueprint.Lib.N42_1ConnectorProfile	FAIL
+IGBlueprint.Lib.N42_1MarkOrigin	SKIP
+IGBlueprint.Lib.N42_1GenericHeights	FAIL
+IGBlueprint.Lib.N42_1RawRecords	FAIL
+IGBlueprint.Lib.N42_1LiveChart	FAIL
+IGBlueprint.Lib.N42_1ActiveDomain	SKIP
+IGBlueprint.Lib.N42_1StagePiece	FAIL
+IGBlueprint.Lib.N42_1RestartWord	FAIL

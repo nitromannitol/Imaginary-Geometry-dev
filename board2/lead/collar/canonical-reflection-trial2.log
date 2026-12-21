@@ -1,0 +1,17 @@
+lq: slot 4 02:47Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1CanonicalReflection.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1CanonicalReflection.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-024704-3895294-lean.log
+../../board2/lead/collar/N4_1CanonicalReflection.lean:18:43: error(lean.unknownIdentifier): Unknown identifier `conj_mem_ball`
+../../board2/lead/collar/N4_1CanonicalReflection.lean:18:63: error: `simp` made no progress
+../../board2/lead/collar/N4_1CanonicalReflection.lean:47:12: error(lean.unknownIdentifier): Unknown identifier `conj_mem_ball`
+../../board2/lead/collar/N4_1CanonicalReflection.lean:49:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  reflectMapOut g z
+in the target expression
+  ‖G w - G z‖ ≤ 48 * ‖w - z‖
+
+case refine_2
+../../board2/lead/collar/N4_1CanonicalReflection.lean:52:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  reflectMapOut g z
+in the target expression
+  (G z).im = 0
+
+case refine_3

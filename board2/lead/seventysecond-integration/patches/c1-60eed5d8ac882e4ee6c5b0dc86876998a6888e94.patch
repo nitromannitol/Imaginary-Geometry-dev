@@ -1,0 +1,122 @@
+commit 60eed5d8ac882e4ee6c5b0dc86876998a6888e94
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:05:54 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:05:54 2026 -0500
+
+    Discharge the 6.3 opening comparison hypothesis with the proved opening null lemma, and record the normalization and real symmetry of the Q007 analytic codes.
+
+diff --git a/IGBlueprint/Lib/N62_4ChartLawReal.lean b/IGBlueprint/Lib/N62_4ChartLawReal.lean
+new file mode 100644
+index 00000000..449bd7aa
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawReal.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.Lib.N62_4ChartLawRoom
++
++/-!
++# Q007 §1: normalization and real symmetry of the codes
++
++Advisor answer 007 §1: "The maps `R_X` fix zero, respect conjugation and have positive derivative
++at zero."
++
++* `coef_zero`, `hasDerivAt_primCode_zero`: `A_X(0) = X_0` and `R_X'(0) = exp X_0 > 0`.
++* `logCode_ofReal_im`, `primCode_ofReal_im`: `A_X` and `R_X` are real on the real axis, so
++  `Im A_X` vanishes on the real diameter.
++* `conj_mem_ball`: the disk is conjugation invariant.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Metric Filter Topology
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++theorem coef_zero (X : ℕ → ℝ) : coef X 0 = (X 0 : ℂ) := by
++  simp [coef]
++
++/-- **Positive derivative at zero**: `R_X'(0) = exp X_0`. -/
++theorem hasDerivAt_primCode_zero {X : ℕ → ℝ} (hX : AbsGood X) :
++    HasDerivAt (primCode X) (Real.exp (X 0) : ℂ) 0 := by
++  have h := hasDerivAt_primCode hX (mem_ball_self one_pos)
++  rwa [logCode_zero, coef_zero, ← Complex.ofReal_exp] at h
++
++theorem logCode_ofReal_im (X : ℕ → ℝ) (x : ℝ) : (logCode X x).im = 0 := by
++  have h := logCode_conj X x
++  rw [Complex.conj_ofReal] at h
++  exact Complex.conj_eq_iff_im.1 h.symm
++
++theorem primCode_ofReal_im (X : ℕ → ℝ) (x : ℝ) : (primCode X x).im = 0 := by
++  have h := primCode_conj X x
++  rw [Complex.conj_ofReal] at h
++  exact Complex.conj_eq_iff_im.1 h.symm
++
++theorem conj_mem_ball {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) : starRingEnd ℂ z ∈ ball (0 : ℂ) 1 := by
++  rw [mem_ball_zero_iff, Complex.norm_conj]
++  exact mem_ball_zero_iff.1 hz
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N6_3DomOpen.lean b/IGBlueprint/Lib/N6_3DomOpen.lean
+new file mode 100644
+index 00000000..5a90b169
+--- /dev/null
++++ b/IGBlueprint/Lib/N6_3DomOpen.lean
+@@ -0,0 +1,59 @@
++import IGBlueprint.Lib.N6_3Dom
++import IGBlueprint.Lib.N6_3OpeningLaunch
++
++/-!
++# Node 6.3: domination with the opening comparison discharged
++
++IG.tex 2372: "By the opening comparison and Theorem 3.2 it is null for the terminal germ of an
++adjacent `(u,v)` chord from any fixed real `y` to infinity."
++
++`N6_3Dom` takes the opening comparison `OpeningNull k u v` as a hypothesis. The lead's
++`N6_3OpeningLaunch.opening_null` proves it for `0 < k`, `-2 < u`, `-2 < v`. This file removes the
++hypothesis from the two results of `N6_3Dom`.
++
++* `openingNull`: `OpeningNull k u v` on the admissible range.
++* `adj_null_from_open`: `N6_3Dom.adj_null_from` without `hopen`.
++* `dom_altered_open`: `N6_3Dom.dom_altered` without `hopen`.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++
++namespace IGBlueprint.Lib.N6_3DomOpen
++open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N6_3Box IGBlueprint.Lib.N6_3Pair
++  IGBlueprint.Lib.N6_3Interval IGBlueprint.Lib.N6_3Dom
++
++/-- **The opening comparison** on the admissible range. -/
++theorem openingNull {k u v : ℝ} (hk : 0 < k) (hu : -2 < u) (hv : -2 < v) :
++    OpeningNull k u v :=
++  N6_3OpeningLaunch.opening_null hk hu hv
++
++/-- **The adjacent chord from `y` charges no null terminal germ set** of the reference. -/
++theorem adj_null_from_open {k L R : ℝ} (hk : 0 < k) (hL : -2 < L) (hR : -2 < R)
++    (hrev : (adjLaw k L R).map Curve.rev = N6_3.termRef k R L)
++    (y : ℝ) {G : Set Curve} (hG : N6_3.Germ N6_3.stubSeq G) (h0 : N6_3.termRef k R L G = 0) :
++    chordal k (Word.adjacent L R) {c | (c.map (translate y)).rev ∈ G} = 0 :=
++  adj_null_from hrev (openingNull hk hR hL) y hG h0
++
++/-- **Domination of the line from `y` in the altered field**, with the opening comparison
++discharged. -/
++theorem dom_altered_open {k : ℝ} (hk : 0 < k)
++    (hcomp : ∀ (L : Boxes) (w v : Word) (δ : ℝ), L.comparison w v δ →
++      Equivalent (L.stopped k w) (L.stopped k v))
++    {w : Word} {M y e : ℝ} (hM : ∀ x ∈ w.marks, |x| < M) (hy : M + 1 < y) (he : 0 < e)
++    (he1 : e < 1) (hL : -2 < w.total .left) (hR : -2 < w.total .right)
++    (hrev : (adjLaw k (w.total .left) (w.total .right)).map Curve.rev =
++      N6_3.termRef k (w.total .right) (w.total .left))
++    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {B : Ω → Curve}
++    (hBm : AEMeasurable (fun ω => (B ω).map (translate (-y))) P)
++    (hBlaw : P.map (fun ω => (B ω).map (translate (-y))) =
++      chordal k ((N7_1H.stepsOf k (pairWord w (y - e) y
++        (-2 - w.total .left - w.total .right))).word k y 0))
++    {G : Set Curve} (hG : N6_3.Germ N6_3.stubSeq G)
++    (h0 : N6_3.termRef k (w.total .right) (w.total .left) G = 0) :
++    P ({ω | ∃ n : ℕ, (B ω).map (translate (-y)) ∈ MissS (Strip (-M - y) (-e) (N6_3.rad n))} ∩
++      (fun ω => (B ω).rev) ⁻¹' G) = 0 :=
++  dom_altered hk hcomp hM hy he he1 hL hR hrev (openingNull hk hR hL) hBm hBlaw hG h0
++
++end IGBlueprint.Lib.N6_3DomOpen

@@ -1,0 +1,215 @@
+commit 09bf7a696a4b836d0ef05d96b2b287d21a038619
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:36:14 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:36:14 2026 -0500
+
+    Identify the protected pointwise stochastic integral and its spatial version
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientBlockIntegral.lean b/IGBlueprint/Lib/N4_1AmbientBlockIntegral.lean
+new file mode 100644
+index 0000000..88761be
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientBlockIntegral.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N4_1AmbientFubini
++import IGBlueprint.Lib.N2_2Act
++
++/-! The actual block-average integral admits a joint spatial version.
++This is the precise approximation used in `FieldMartAt`, including a
++random stopping time and a final partially stopped cell. -/
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito N2_2Avg
++
++variable {Ω Z : Type} [mΩ : MeasurableSpace Ω] [mZ : MeasurableSpace Z]
++  {P : Measure Ω} {Q : Measure Z} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
++  {F : Filtration ℝ≥0 mΩ} {G : Filtration ℝ≥0 (mΩ.prod mZ)}
++  {X : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0∞}
++
++/-- Construct the joint spatial stochastic integral from the exact
++block-average stopped sums and identify almost all pointwise versions. -/
++theorem exists_ambient_block_integral (hX : IsSqMart F P X (clockA τ))
++    (hτ : Measurable τ)
++    (hXp : IsSqMart G (P.prod Q) (fun t p => X t p.1) (clockA (τ ∘ Prod.fst)))
++    {g : Ω × Z → ℝ → ℝ} {K : ℝ}
++    (hg : IsIntegrand G g K) (hgs : ∀ z, IsIntegrand F (fun ω => g (ω,z)) K) :
++    ∃ J : Ω × Z → ℝ, Measurable J ∧ MemLp J 2 (P.prod Q) ∧
++      (∀ᵐ z ∂Q, TendstoInMeasure P (predSum X (fun ω => g (ω,z))) atTop (fun ω => J (ω,z))) ∧
++      TendstoInMeasure P (fun n ω => ∫ z, predSum X (fun ω => g (ω,z)) n ω ∂Q)
++        atTop (fun ω => ∫ z, J (ω,z) ∂Q) := by
++  let R (n : ℕ) := predSum (fun t (p : Ω × Z) => X t p.1) g n
++  obtain ⟨I,hI,hIL,hlim⟩ := hXp.exists_limit_predSum (hτ.comp measurable_fst) hg
++  let J := hI.aestronglyMeasurable.mk I
++  have hJm : Measurable J := hI.aestronglyMeasurable.stronglyMeasurable_mk.measurable
++  have hIJ : I =ᵐ[P.prod Q] J := hI.aestronglyMeasurable.ae_eq_mk
++  have hJ : MemLp J 2 (P.prod Q) := hI.ae_eq hIJ
++  have hR (n : ℕ) : MemLp (R n) 2 (P.prod Q) :=
++    hXp.memLp_elemSum (hg.adapted n) (hg.abs_coef_le n)
++  have hJL : Tendsto (fun n => eLpNorm (R n-J) 2 (P.prod Q)) atTop (𝓝 0) := by
++    refine hIL.congr fun n => eLpNorm_congr_ae ((EventuallyEq.refl _ _).sub hIJ)
++  have hJlim := hlim.congr_right hIJ
++  refine ⟨J,hJm,hJ,?_,?_⟩
++  · obtain ⟨s,hs,hpoint⟩ := hJlim.exists_seq_tendsto_ae
++    have hp := Measure.ae_ae_of_ae_prod
++      ((Measure.measurePreserving_swap (μ := Q) (ν := P)).quasiMeasurePreserving.ae hpoint)
++    filter_upwards [hp] with z hz
++    obtain ⟨L,hL,-,hLim⟩ := hX.exists_limit_predSum hτ (hgs z)
++    have hseq : TendstoInMeasure P (fun n => predSum X (fun ω => g (ω,z)) (s n))
++        atTop (fun ω => J (ω,z)) := by
++      apply tendstoInMeasure_of_tendsto_ae
++        (fun n => (hX.memLp_elemSum ((hgs z).adapted (s n)) ((hgs z).abs_coef_le (s n))).aestronglyMeasurable)
++      exact hz
++    exact hLim.congr_right (tendstoInMeasure_ae_unique (hLim.comp hs.tendsto_atTop) hseq)
++  · have hintR (n : ℕ) : Integrable (R n) (P.prod Q) := (hR n).integrable one_le_two
++    have hintJ := hJ.integrable one_le_two
++    have h1 : Tendsto (fun n => eLpNorm (R n-J) 1 (P.prod Q)) atTop (𝓝 0) :=
++      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hJL (fun _ => bot_le)
++        (fun n => eLpNorm_le_eLpNorm_of_exponent_le one_le_two ((hR n).sub hJ).aestronglyMeasurable)
++    have h2 : Tendsto (fun n => ∫ p, ‖R n p-J p‖ ∂P.prod Q) atTop (𝓝 0) := by
++      have h := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1
++      simp only [Function.comp_def,ENNReal.toReal_zero] at h
++      refine h.congr fun n => ?_
++      rw [eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm
++        ((hintR n).sub hintJ),ENNReal.toReal_ofReal (integral_nonneg fun _ => norm_nonneg _)]
++      rfl
++    change TendstoInMeasure P (fun n ω => ∫ z,R n (ω,z) ∂Q) atTop (fun ω => ∫ z,J (ω,z) ∂Q)
++    exact ambient_fubini_product_L1 hintR hintJ h2
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientPointIntegral.lean b/IGBlueprint/Lib/N4_1AmbientPointIntegral.lean
+new file mode 100644
+index 0000000..49a691c
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientPointIntegral.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N2_2Act
++import IGBlueprint.Lib.N2_2Act3
++
++/-! A protected restarted harmonic mean is its pointwise stochastic
++integral. The actual point-mean martingale and its two compensators
++identify the integral by the moving-average isometry. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++
++variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
++  {F : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0∞}
++
++/-- Exact identification of the protected pointwise mean from its
++square and mixed compensators with the actual stopped innovation. -/
++theorem protected_point_integral_eq (hX : IsSqMart F P X (clockA τ)) (hτ : Measurable τ)
++    {g : Ω → ℝ → ℝ} {K : ℝ} (hg : IsIntegrand F g K)
++    {I : Ω → ℝ} (hI : MemLp I 2 P)
++    (hIL : Tendsto (fun n => eLpNorm (predSum X g n-I) 2 P) atTop (𝓝 0))
++    {M : ℝ≥0 → Ω → ℝ} (hM : Martingale M F P) {C : ℝ}
++    (hMb : ∀ t, ∀ᵐ ω ∂P, |M t ω| ≤ C) {T : ℝ≥0}
++    (hMf : ∀ t, T ≤ t → M t =ᵐ[P] M T)
++    (hM0 : M 0 =ᵐ[P] 0)
++    (hθ : ∀ ω b, IntegrableOn (g ω) (Ioc 0 b))
++    (hD : ∀ t, Integrable (driftT g τ t) P)
++    {Cross Square : ℝ≥0 → Ω → ℝ}
++    (hCross : Martingale Cross F P)
++    (hCrossRel : ∀ t, Cross t =ᵐ[P] fun ω => M t ω*X t ω-driftT g τ t ω)
++    (hSquare : Martingale Square F P)
++    (hSquareRel : ∀ t, Square t =ᵐ[P] fun ω => M t ω^2-driftT (fun ω u => g ω u^2) τ t ω)
++    (henergy : ∀ᵐ ω ∂P, driftT (fun ω u => g ω u^2) τ T ω =
++      ∫ u in below τ ω ∩ Ioi 0,g ω u^2) :
++    M T =ᵐ[P] I := by
++  have hZ : MemLp (M T) 2 P := MemLp.of_bound (hM.integrable T).aestronglyMeasurable C
++    ((hMb T).mono fun _ h => by rwa [Real.norm_eq_abs])
++  have hcross : HasCross F P (M T) X g τ := fun s t hst c hc Cc hcC =>
++    integral_mul_cross hX hM hMb hMf hCross hCrossRel hst hc hcC
++  have hpair := integral_mul_ilim hX hg hIL hI hZ hcross hθ hD
++    (fun ω => memLp_restrict_Ioi (hg.memLp ω) (below τ ω)) (K' := K)
++    (fun ω => (setIntegral_mono_set (hg.memLp ω).integrable_sq (ae_of_all _ fun _ => sq_nonneg _)
++      (ae_of_all _ inter_subset_right)).trans (hg.bound ω))
++  have hIvar := integral_sq_ilim hX hτ hg hIL hI
++  have hMvar : (∫ ω, M T ω^2 ∂P) = ∫ ω, (∫ u in below τ ω ∩ Ioi 0,g ω u^2) ∂P := by
++    have h₀ : ∫ ω, M 0 ω^2-driftT (fun ω u => g ω u^2) τ 0 ω ∂P = 0 := by
++      refine (integral_congr_ae ?_).trans (integral_zero _ _)
++      filter_upwards [hM0] with ω hω
++      simp [hω,driftT]
++    have hT := integral_mul_martingale hSquare (zero_le : (0:ℝ≥0) ≤ T)
++      (f := fun _ => 1) stronglyMeasurable_const (by simpa only [one_mul] using hSquare.integrable T)
++    simp only [one_mul] at hT
++    have hInt : Integrable (driftT (fun ω u => g ω u^2) τ T) P := by
++      refine (hZ.integrable_sq.sub (hSquare.integrable T)).congr ?_
++      filter_upwards [hSquareRel T] with ω hω
++      simp only [Pi.sub_apply,hω]
++      ring
++    have hh := (integral_congr_ae (hSquareRel T)).symm.trans
++      (hT.trans ((integral_congr_ae (hSquareRel 0)).trans h₀))
++    rw [integral_sub hZ.integrable_sq hInt,sub_eq_zero] at hh
++    exact hh.trans (integral_congr_ae henergy)
++  have hsq : ∫ ω, (M T ω-I ω)^2 ∂P = 0 := by
++    have he : (fun ω => (M T ω-I ω)^2) = fun ω => M T ω^2+I ω^2-2*(M T ω*I ω) :=
++      funext fun ω => by ring
++    have hsum : Integrable (fun ω => M T ω^2+I ω^2) P := hZ.integrable_sq.add hI.integrable_sq
++    have hprod : Integrable (fun ω => 2*(M T ω*I ω)) P := (hZ.integrable_mul hI).const_mul 2
++    rw [he,integral_sub hsum hprod,integral_add hZ.integrable_sq hI.integrable_sq,integral_const_mul,
++      hMvar,hIvar,hpair]
++    simp only [pow_two]
++    ring
++  have hz := (integral_eq_zero_iff_of_nonneg (fun ω => sq_nonneg (M T ω-I ω)) (hZ.sub hI).integrable_sq).1 hsq
++  exact hz.mono fun ω hω => sub_eq_zero.1 (by simpa using hω)
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientPointLimit.lean b/IGBlueprint/Lib/N4_1AmbientPointLimit.lean
+new file mode 100644
+index 0000000..0db9d8c
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientPointLimit.lean
+@@ -0,0 +1,45 @@
++import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
++
++/-! At a spatial point the actual corrected restart mean difference
++has the protected-stop limit, while its integrated innovation has
++the terminal stochastic limit. The two limits agree also on the lost
++set. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++namespace IGBlueprint.Lib.N4_1
++
++variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++
++/-- The pointwise bounded corrected stochastic integral and finite
++variation correction identify the terminal mean difference. The
++surviving points carry the harmonic profile and the lost points carry
++zero by the collar estimate. -/
++theorem ambient_point_difference_limit {g : ℕ → Ω → ℝ} {D : Ω → ℝ}
++    (hgm : ∀ n, AEStronglyMeasurable (g n) P)
++    (hlim : TendstoInMeasure P g atTop D)
++    {A : Set Ω} {d : Ω → ℝ}
++    (hactive : ∀ᵐ ω ∂P, ω ∈ A → Tendsto (fun n => g n ω) atTop (𝓝 (d ω)))
++    (hlost : ∀ᵐ ω ∂P, ω ∉ A → Tendsto (fun n => g n ω) atTop (𝓝 0)) :
++    D =ᵐ[P] A.indicator d := by
++  have h : ∀ᵐ ω ∂P, Tendsto (fun n => g n ω) atTop (𝓝 (A.indicator d ω)) := by
++    filter_upwards [hactive,hlost] with ω ha hl
++    by_cases hw : ω ∈ A
++    · rw [indicator_of_mem hw]
++      exact ha hw
++    · rw [indicator_of_notMem hw]
++      exact hl hw
++  exact tendstoInMeasure_ae_unique hlim (tendstoInMeasure_of_tendsto_ae hgm h)
++
++/-- A corrected restart mean bounded by a fixed multiple of the
++vanishing centered imaginary part tends to zero at a lost point. -/
++theorem ambient_lost_difference_tendsto {g z : ℕ → Ω → ℝ} {A : Set Ω} {K : ℝ}
++    (hgeom : ∀ᵐ ω ∂P, ω ∉ A →
++      Tendsto (fun n => z n ω) atTop (𝓝 0) ∧ (∀ᶠ n in atTop, |g n ω| ≤ K*z n ω)) :
++    ∀ᵐ ω ∂P, ω ∉ A → Tendsto (fun n => g n ω) atTop (𝓝 0) := by
++  filter_upwards [hgeom] with ω hω h
++  obtain ⟨hl,hbound⟩ := hω h
++  refine squeeze_zero_norm' (hbound.mono fun n hn => by simpa only [Real.norm_eq_abs] using hn) ?_
++  simpa only [mul_zero] using hl.const_mul K
++
++end IGBlueprint.Lib.N4_1

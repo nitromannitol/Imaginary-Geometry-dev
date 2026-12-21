@@ -1,0 +1,10 @@
+From https://github.com/nitromannitol/Imaginary-Geometry-dev
+   9a743afe..5a61cb74  team/w1    -> github/team/w1
+   4eaee2c9..ef5f7ea5  team/w2    -> github/team/w2
+   8b9c9479..0faacc93  team/w3    -> github/team/w3
+04ad5918cc682d5d2faae1158670c508c2f69be6
+0e2f98a5897ef50faaf71e4f88d4b08a7c7b4361
+04ad5918cc682d5d2faae1158670c508c2f69be6 refs/remotes/github/main
+5a61cb7432387e088e12f961a92621869c1a08c5 refs/remotes/github/team/w1
+ef5f7ea563abb2f70a859340e6b3b4ee8270d745 refs/remotes/github/team/w2
+0faacc936ff8494e2f14b4f8b198a79ed05c8d7a refs/remotes/github/team/w3

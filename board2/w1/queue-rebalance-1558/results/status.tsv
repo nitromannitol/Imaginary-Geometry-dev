@@ -1,0 +1,7 @@
+ActualGroup	PASS
+Audit-N22_1ProperExteriorGlue	PASS
+Audit-N22_1PlaneExteriorGlue	PASS
+Audit-N22_1ExitSeamSetup	PASS
+Audit-N22_1DeterministicSeam	PASS
+Audit-N22_1FieldBracketMartingales	PASS
+N22_1FixedSeamTransportDraft	FAIL

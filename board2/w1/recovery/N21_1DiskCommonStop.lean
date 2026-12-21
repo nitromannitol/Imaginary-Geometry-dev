@@ -1,0 +1,152 @@
+import IGBlueprint.Lib.N21_1DiskSimultMean
+import IGBlueprint.Lib.N21_1DiskJointStop
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE LQGMetric
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N21_1Pair
+
+/-- A field martingale limit determines the entire ambient distribution
+almost surely, by the countable coordinate family. -/
+theorem disk_fieldMart_mean_unique {Ω : Type} [MeasurableSpace Ω]
+    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0∞}
+    {p : Ω → ℝ≥0 → ℂ → ℝ} {m : ℂ → ℝ} {A : Ω → Set ℂ}
+    {M N : Ω → DiskField} (hM : FieldMartAt P B τ p m A M)
+    (hN : ∀ φ : DiskTest,TendstoInMeasure P
+      (predictableSum (fun ω t => against (p ω t) φ) B τ) atTop (fun ω => against m φ-N ω φ)) :
+    M =ᵐ[P] N := by
+  have h (c : CoordJ) := tendstoInMeasure_ae_unique (hM.1 (comb dWin c)) (hN (comb dWin c))
+  filter_upwards [ae_all_iff.2 h] with ω hw
+  apply injective_pairJ dWin
+  funext c
+  change M ω (comb dWin c)=N ω (comb dWin c)
+  have hc := hw c
+  change against m (comb dWin c)-M ω (comb dWin c)=against m (comb dWin c)-N ω (comb dWin c) at hc
+  linarith
+
+/-- Conditional Gaussian character and the stopped martingale identity
+survive equality almost everywhere of the chosen distribution version. -/
+theorem disk_greenGiven_mean_congr {Ω : Type} [mΩ : MeasurableSpace Ω]
+    {P : Measure Ω} {G : MeasurableSpace Ω} {h M N : Ω → DiskField} {A : Ω → Set ℂ}
+    (hM : GreenGiven (mΩ := mΩ) P G h M A) (he : M =ᵐ[P] N) : GreenGiven (mΩ := mΩ) P G h N A := by
+  refine ⟨hM.1.congr he,fun S hS => ?_,fun φ => (hM.2.2 φ).trans (he.mono fun ω hω => by
+    change charGaussian (M ω φ) _ = charGaussian (N ω φ) _
+    rw [hω])⟩
+  obtain ⟨E,hE,hEq⟩ := hM.2.1 S hS
+  exact ⟨E,hE,(he.and hEq).mono fun ω hw => by
+    change N ω ∈ S ↔ ω ∈ E
+    rw [← hw.1]
+    exact hw.2⟩
+
+open IGBlueprint.Lib.N2_2Noise (gam)
+open IGBlueprint.Lib.N2_2Ito
+open IGBlueprint.Lib.N2_2Integrand (filt)
+
+variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
+  {X : Ω → Radial} {q b C : ℝ} {a : CircleWord} {B : ℝ≥0 → Ω → ℝ}
+
+/-- The single simultaneous mean has the required stopped tested
+martingale limit on a measurable live restriction of the radial law. -/
+theorem disk_common_mean_limit (hq : 0<q) (ha : a.ordered)
+    (hs : RadialSDE q (b/Real.sqrt q) a P F X B) (hLaw : P.map X=radial q (b/Real.sqrt q) a)
+    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i))
+    {σ : Radial → ℝ≥0} (hσ : Measurable σ)
+    {J : DiskTest → Radial × ℝ≥0 → ℝ} {M : Radial × ℝ≥0 → DiskField}
+    (hM : Measurable M)
+    (hConv : ∀ φ,TendstoInMeasure P (predSum (stoppedProcess B
+      (fun ω => min (σ (X ω):ℝ≥0∞) (X ω).life)) (diskIntegrand a.data.length X φ))
+      atTop (fun ω => J φ (X ω,σ (X ω))))
+    (hEval : ∀ φ,∀ᵐ ω ∂P.restrict {ω | (σ (X ω):ℝ≥0∞)<(X ω).life},
+      M (X ω,σ (X ω)) φ=-J φ (X ω,σ (X ω))) (φ : DiskTest) :
+    let ν := (radial q (b/Real.sqrt q) a).restrict {r | (σ r:ℝ≥0∞)<r.life}
+    TendstoInMeasure ν (predictableSum (fun r t => against (r.poisson t) φ)
+      (fun t r => r.innovation a q b t) (fun r => (σ r:ℝ≥0∞))) atTop
+      (fun r => -M (r,σ r) φ) := by
+  let S : Set Radial := {r | (σ r:ℝ≥0∞)<r.life}
+  let E : Set Ω := X ⁻¹' S
+  let ν := (radial q (b/Real.sqrt q) a).restrict S
+  have hS : MeasurableSet S := measurableSet_lt (measurable_coe_nnreal_ennreal.comp hσ)
+    IGBlueprint.Lib.OneUnique.measurable_life
+  have hE := hs.2.1 hS
+  have hMap : (P.restrict E).map X=ν := by
+    change (P.restrict (X ⁻¹' S)).map X = (radial q (b/Real.sqrt q) a).restrict S
+    rw [← hLaw,Measure.restrict_map hs.2.1 hS]
+  have hg := ae_of_ae_map hs.2.1.aemeasurable (hLaw.symm ▸ ae_radialValidityEvent hq ha)
+  have hJR : TendstoInMeasure (P.restrict E) (predSum (stoppedProcess B
+      (fun ω => min (σ (X ω):ℝ≥0∞) (X ω).life)) (diskIntegrand a.data.length X φ))
+        atTop (fun ω => J φ (X ω,σ (X ω))) := by
+    intro ε hε
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ((hConv φ) ε hε)
+      (fun _ => bot_le) (fun _ => Measure.restrict_le_self _)
+  let f (n : ℕ) (r : Radial) := diskPredRead a q b (fun r => (σ r:ℝ≥0∞)) φ n (encodeRadial r)
+  let g (r : Radial) := -M (r,σ r) φ
+  have hfm (n : ℕ) : Measurable (f n) := (measurable_diskPredRead a q b
+    (measurable_coe_nnreal_ennreal.comp hσ) φ n).comp measurable_encodeRadial
+  have hgm : Measurable g := ((measurable_distOn_apply φ).comp (hM.comp (measurable_id.prodMk hσ))).neg
+  have hFC : TendstoInMeasure (P.restrict E) (fun n => f n ∘ X) atTop (g ∘ X) := by
+    refine hJR.congr (fun n => ?_) ?_
+    · filter_upwards [ae_restrict_of_ae (s := E) hs.2.2.2.2,ae_restrict_of_ae (s := E) hg,ae_restrict_mem hE] with ω hsol hgood hω
+      have hlt : (σ (X ω):ℝ≥0∞)<(X ω).life := hω
+      have h := radial_predictableSum_eq (G := univ) (mem_univ ω) (hc ω).1 hgood hq hsol
+        (fun ω => min (σ (X ω):ℝ≥0∞) (X ω).life) (min_le_right _ _) φ n
+      have he : WholeField.noiseOn B univ=B := by funext t ω; simp [WholeField.noiseOn]
+      rw [he] at h
+      refine h.symm.trans ?_
+      change _=diskPredRead a q b (fun r => (σ r:ℝ≥0∞)) φ n (encodeRadial (X ω))
+      rw [diskPredRead_encode a q b (fun r => (σ r:ℝ≥0∞)) φ n (hc ω)]
+      unfold predictableSum
+      simp only [min_eq_left hlt.le]
+    · filter_upwards [hEval φ] with ω hw
+      change J φ (X ω,σ (X ω))=-M (X ω,σ (X ω)) φ
+      rw [hw,neg_neg]
+  have hFR := (disk_tendstoInMeasure_map_iff hs.2.1 hfm hgm).2 hFC
+  rw [hMap] at hFR
+  have hcont : ∀ᵐ r ∂radial q (b/Real.sqrt q) a,r∈IGBlueprint.Lib.RadTransfer.Cont := by
+    rw [← hLaw]
+    exact (ae_map_iff hs.2.1.aemeasurable IGBlueprint.Lib.RadTransfer.measurableSet_cont).2 (ae_of_all _ hc)
+  refine hFR.congr (fun n => ?_) (EventuallyEq.refl (ae ν) _)
+  exact (ae_disk_raw_sum_eq_read (ae_restrict_of_ae (s := S) hcont) σ φ n).symm
+
+/-- Transfer a tested stochastic mean limit from the radial law to any
+joint law with that first marginal, including the live restriction. -/
+theorem disk_common_joint_limit {Q : Measure DiskPair}
+    (hQfst : Q.map Prod.fst=radial q (b/Real.sqrt q) a)
+    (hcont : ∀ᵐ r ∂radial q (b/Real.sqrt q) a,r∈IGBlueprint.Lib.RadTransfer.Cont)
+    {σ : Radial → ℝ≥0} (hσ : Measurable σ) {M : Radial × ℝ≥0 → DiskField} (hM : Measurable M)
+    (φ : DiskTest)
+    (hConv : TendstoInMeasure ((radial q (b/Real.sqrt q) a).restrict {r | (σ r:ℝ≥0∞)<r.life})
+       (predictableSum (fun r t => against (r.poisson t) φ) (fun t r => r.innovation a q b t)
+          (fun r => (σ r:ℝ≥0∞))) atTop (fun r => -M (r,σ r) φ)) :
+    TendstoInMeasure (Q.restrict {p | (σ p.1:ℝ≥0∞)<p.1.life})
+      (predictableSum (fun p t => against (p.1.poisson t) φ) (fun t p => p.1.innovation a q b t)
+        (fun p => (σ p.1:ℝ≥0∞))) atTop
+      (fun p => against (a.harmonic q C) φ-(M (p.1,σ p.1)+regular dWin (a.harmonic q C)) φ) := by
+  let S : Set Radial := {r | (σ r:ℝ≥0∞)<r.life}
+  let ν := (radial q (b/Real.sqrt q) a).restrict S
+  let νQ := Q.restrict (Prod.fst ⁻¹' S)
+  have hS : MeasurableSet S := measurableSet_lt (measurable_coe_nnreal_ennreal.comp hσ) IGBlueprint.Lib.OneUnique.measurable_life
+  have hνmap : νQ.map Prod.fst=ν := by
+    change (Q.restrict (Prod.fst ⁻¹' S)).map Prod.fst=(radial q (b/Real.sqrt q) a).restrict S
+    rw [← hQfst,Measure.restrict_map measurable_fst hS]
+  let f (n : ℕ) (r : Radial) := diskPredRead a q b (fun r => (σ r:ℝ≥0∞)) φ n (encodeRadial r)
+  let g (r : Radial) := -M (r,σ r) φ
+  have hfm (n : ℕ) : Measurable (f n) := (measurable_diskPredRead a q b (measurable_coe_nnreal_ennreal.comp hσ) φ n).comp measurable_encodeRadial
+  have hgm : Measurable g := ((measurable_distOn_apply φ).comp (hM.comp (measurable_id.prodMk hσ))).neg
+  have hC : ∀ᵐ r ∂ν,r∈IGBlueprint.Lib.RadTransfer.Cont := ae_restrict_of_ae hcont
+  have hFR : TendstoInMeasure ν f atTop g := hConv.congr (fun n => ae_disk_raw_sum_eq_read hC σ φ n) (EventuallyEq.refl _ _)
+  have hFQ := (disk_tendstoInMeasure_map_iff (P := νQ) (X := Prod.fst) measurable_fst hfm hgm).1 (hνmap.symm ▸ hFR)
+  have hQC := ae_of_ae_map measurable_fst.aemeasurable (hνmap.symm ▸ hC)
+  refine hFQ.congr (fun n => ?_) ?_
+  · filter_upwards [hQC] with p hp
+    exact diskPredRead_encode a q b (fun r => (σ r:ℝ≥0∞)) φ n hp
+  · exact ae_of_all _ fun p => by
+      change -M (p.1,σ p.1) φ = against (a.harmonic q C) φ-(M (p.1,σ p.1)+regular dWin (a.harmonic q C)) φ
+      rw [ContinuousLinearMap.add_apply,IGBlueprint.Lib.N25_2.regular_apply (locallyIntegrable_diskHarmonic a q C)]
+      unfold against
+      ring
+
+end IGBlueprint.Lib.N21_1Pair
+

@@ -1,0 +1,19 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1CoverChain.lean:32:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1CoverChain.lean:47:23: error: Application type mismatch: The argument
+  LE.le.trans (add_le_add_right (LT.lt.le hr.left) δ) ?m.442
+has type
+  δ + x ≤ ?m.439
+but is expected to have type
+  x + δ ≤ t
+in the application
+  ⟨ht, LE.le.trans (add_le_add_right (LT.lt.le hr.left) δ) ?m.442⟩
+'IGBlueprint.Lib.N28_1CoverChain.cover_by_first_repeats' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,63 @@
+lq: waiting for a build slot (2 ahead, MemAvailable 112G, need 20G) 01:29Z
+lq: slot 2 01:30Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-012908-3673621-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:131:8: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:165:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  cut T u.toNNReal
+in the target expression
+  (fun x => g (cut T x.toNNReal)) u = g u
+
+t T : ℝ≥0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:322:8: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype ι
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:336:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  cut T u.toNNReal
+in the target expression
+  (fun x => p.sliceSpeed q x x + p.a x * p.drift q b R x + p.curvature q x) u =
+    (fun x =>
+        p.sliceSpeed q (cut T x.toNNReal) (cut T x.toNNReal) + p.a (cut T x.toNNReal) * p.drift q b R x +
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:458:76: error: unsolved goals
+ι : Type
+inst✝ : Fintype ι
+T : ℝ≥0
+p : SharedSlab ι T
+q : ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:572:56: error: unsolved goals
+ι : Type
+inst✝ : Fintype ι
+T : ℝ≥0
+p : SharedSlab ι T
+q K C : ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:593:4: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:595:4: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:597:4: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:573:16: warning: This simp argument is unused:
+  min_eq_left ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [A, cut]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:942:36: error: Application type mismatch: The argument
+  continuousOn_iff_continuous_domRestrict.mp p.cont
+has type
+  Continuous ((Icc 0 ↑T).domRestrict p.w)
+but is expected to have type
+  Continuous p.w
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:943:36: error: Application type mismatch: The argument
+  continuousOn_iff_continuous_domRestrict.mp hv
+has type
+  Continuous ((Icc 0 ↑T).domRestrict fun t => p.v t i)
+but is expected to have type
+  Continuous fun u => p.v u i
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:944:31: error(lean.invalidField): Invalid field `property`: The environment does not contain `Real.property`, so it is not possible to project th
+  u
+of type `ℝ`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:944:78: error(lean.invalidField): Invalid field `property`: The environment does not contain `Real.property`, so it is not possible to project th
+  u
+of type `ℝ`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:945:24: error(lean.invalidField): Invalid field `property`: The environment does not contain `Real.property`, so it is not possible to project th

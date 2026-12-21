@@ -1,0 +1,7 @@
+ActualGroup	PASS
+Audit-N22_1AbsoluteLaw	PASS
+Audit-N22_1ReverseExitCertificates	PASS
+Audit-N22_1AbsoluteExitExistence	PASS
+N22_1ForwardAbsoluteExitLastDraft	FAIL
+N22_1AbsoluteGraphNextDraft	FAIL
+N22_1AbsoluteCenterMarginalDraft	FAIL

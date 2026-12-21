@@ -1,0 +1,34 @@
+theorem	axioms	log
+IGBlueprint.Lib.N21_2.exists_common_stopped_mean	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.exists_conditional_fiber	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.gaussian_of_rational_chars	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.condExp_readSigma_condDistrib	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.greenGiven_condDistrib_gaussian	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.gaussian_eval_char	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.gaussian_disk_all_of_coords	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.greenGiven_condDistrib_all	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.greenGiven_mean_unique_disk	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.measurableSet_prob_eq	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.exists_plane_cut_stopped_field	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.disk_greenCov_mono	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.tendsto_disk_residual_covariance	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.inward_prefix_of_plane_past	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.exists_earlier_record_read	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.lifted_atCut_harmonic_turn	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.plane_survivor_mean_transport_turn	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.lifted_atCut_harmonic	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.plane_survivor_mean_transport	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.disk_harmonicDist_dirTest_zero	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.exists_reciprocal_mean_certificate_common	propext,
+ Classical.choice,
+ Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.exists_reciprocal_mean_certificate	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.radial_harmonic_rep_agrees	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.plane_bank_local_turn	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.plane_bank_local	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.exists_diskKernels_rational_common	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.exists_diskKernels_rational	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.disk_mean_limits_of_mart	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.disk_kernel_mean_limits	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N21_2.weakMeanCert_of_continuous	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log
+IGBlueprint.Lib.N4_1.exists_stage_of_closed_horizon	propext, Classical.choice, Quot.sound	1220-082926-540687-lean.log

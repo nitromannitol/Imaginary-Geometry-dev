@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PathwiseSeamFiber
+#print axioms IGBlueprint.Lib.N22_1.candidate_fiber_of_pathwise_seam

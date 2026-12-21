@@ -1,0 +1,1825 @@
+commit e6edc77b42f6103b80db4a6640f09dd768c16c05
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 08:23:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 08:23:08 2026 -0500
+
+    Prove stopped grounded field transport and separated collar reference laws.
+
+diff --git a/IGBlueprint/Lib/N22_1AbsoluteRead.lean b/IGBlueprint/Lib/N22_1AbsoluteRead.lean
+new file mode 100644
+index 0000000..bdba296
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AbsoluteRead.lean
+@@ -0,0 +1,34 @@
++import IGBlueprint.Lib.N22_1ExitRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N29_2Seq
++
++theorem measurable_absolute_cont {Ω : Type} [MeasurableSpace Ω] {R : Ω→PlaneRay}
++    (hR : Measurable R) (hc : ∀ x,R x∈planeCont) {s : Ω→ℝ} (hs : Measurable s) :
++    Measurable (fun x=>(R x).absolute (s x)) := by
++  have hV (u : ℝ) := measurable_planeEval hR hc (hs.min (measurable_const : Measurable (fun _ : Ω=>u)))
++  refine measurable_planeRay_of (fun u=>(hV u).1) (fun u=>(hV u).2.1) (fun u=>(hV u).2.2) ?_ ?_
++  · have he : (fun x=>decide (Continuous ((R x).absolute (s x)).U ∧ Continuous ((R x).absolute (s x)).η))=fun _=>true := by
++      funext x
++      exact decide_eq_true ⟨(hc x).1.1.comp (continuous_const.min continuous_id),(hc x).1.2.comp (continuous_const.min continuous_id)⟩
++    rw [he]
++    exact measurable_const
++  · have he : (fun x=>decide (Continuous ((R x).absolute (s x)).X))=fun _=>true := by
++      funext x
++      exact decide_eq_true ((hc x).2.comp (continuous_const.min continuous_id))
++    rw [he]
++    exact measurable_const
++
++theorem aemeasurable_absolute {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {R : Ω→PlaneRay}
++    (hR : Measurable R) (hc : ∀ᵐ x∂P,R x∈planeCont) {s : Ω→ℝ} (hs : AEMeasurable s P) :
++    AEMeasurable (fun x=>(R x).absolute (s x)) P := by
++  refine (measurable_absolute_cont (measurable_planeContinuous.comp hR)
++    (fun x=>planeContinuous_cont (R x)) hs.measurable_mk).aemeasurable.congr ?_
++  filter_upwards [hc,hs.ae_eq_mk] with x hx hy
++  simp [planeContinuous,hx,←hy]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1AeFst.lean b/IGBlueprint/Lib/N22_1AeFst.lean
+new file mode 100644
+index 0000000..6769531
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AeFst.lean
+@@ -0,0 +1,41 @@
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++
++/-- Any almost-sure assertion about the first coordinate descends to the
++first marginal when the second coordinate has a standard Borel kernel. -/
++theorem ae_fst_pred {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
++    [StandardBorelSpace Y] [Nonempty Y] {P : Measure (X×Y)} [IsProbabilityMeasure P]
++    {A : X→Prop} (h : ∀ᵐ x∂P,A x.1) : ∀ᵐ x∂P.map Prod.fst,A x := by
++  let κ := condDistrib (Prod.snd : X×Y→Y) Prod.fst P
++  have hP : P=P.map Prod.fst ⊗ₘ κ := by
++    have h : P.map Prod.fst ⊗ₘ κ=P.map (fun x=>(x.1,x.2)) :=
++      compProd_map_condDistrib measurable_fst.aemeasurable measurable_snd.aemeasurable
++    rw [show (fun x : X×Y=>(x.1,x.2))=id from rfl,Measure.map_id] at h
++    exact h.symm
++  let E := toMeasurable P {z : X×Y | ¬A z.1}
++  have hE : MeasurableSet E := measurableSet_toMeasurable _ _
++  have hzero : P E=0 := by
++    change P (toMeasurable P {z : X×Y | ¬A z.1})=0
++    rw [measure_toMeasurable]
++    exact ae_iff.1 h
++  have hzero' : ∀ᵐ x∂P.map Prod.fst,κ x (Prod.mk x ⁻¹' E)=0 := by
++    have hh : ∀ᵐ z∂P.map Prod.fst ⊗ₘ κ,z∈Eᶜ := by
++      rw [←hP,ae_iff]
++      simpa using hzero
++    filter_upwards [(Measure.ae_compProd_iff hE.compl).1 hh] with x hx
++    simp only [ae_iff,mem_compl_iff,not_not] at hx
++    exact hx
++  filter_upwards [hzero'] with x hx
++  by_contra hn
++  have hFull : Prod.mk x ⁻¹' E=univ := by
++    ext y
++    exact iff_true_intro (subset_toMeasurable P _ hn)
++  rw [hFull,measure_univ] at hx
++  exact one_ne_zero hx
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CMCore.lean b/IGBlueprint/Lib/N22_1CMCore.lean
+new file mode 100644
+index 0000000..9d54e76
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CMCore.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N22_1MeasureCore
++import IGBlueprint.Lib.N25_2FieldBasics
++import LQGMetric.Papers.MQ.ZBCM
++
++/-!
++# Node 25.2, (R3): Cameron–Martin for the Dirichlet field
++
++For a zero-boundary field `h` on an admissible nonempty window `W` and `f` smooth with compact
++support in `W`, the laws of `h + f` and `h` on `Fld W` are equivalent (`equivalent_shift_zb`).
++
++Route: Leo's `LQGMetric.MQ.map_tiltMeasure_cmSigma` (the law of the shifted pairings is the law of
++the pairings under the tilt `exp(⟨h, −Δf/2π⟩ − (f,f)_∇/2) · P`); a tilt by a positive density is
++equivalent to `P`; the cylinder σ-algebra of `Fld W` is the pull-back of the product σ-algebra by
++the pairings, so `≪` between the laws of the pairings gives `≪` on `Fld W` (`ac_of_map_ev`).
++-/
++
++set_option autoImplicit false
++noncomputable section
++
++open MeasureTheory ProbabilityTheory Set
++open scoped ENNReal
++
++namespace IGBlueprint.Lib.N25_2
++
++open LQGMetric QuantumZipper.CameronMartin
++
++variable {W : Window}
++
++/-- The pairings of a field. -/
++def ev (T : Fld W) : Test W → ℝ := fun φ => T φ
++
++theorem measurable_ev : Measurable (ev (W := W)) := fun _ hs => ⟨_, hs, rfl⟩
++
++/-- The cylinder σ-algebra is pulled back by the pairings. -/
++theorem ac_of_map_ev {μ ν : Measure (Fld W)} (h : μ.map ev ≪ ν.map ev) : μ ≪ ν := by
++  refine Measure.AbsolutelyContinuous.mk fun s hs hνs => ?_
++  rcases hs with ⟨B, hB, rfl⟩
++  have h1 : ν.map ev B = ν (ev ⁻¹' B) := Measure.map_apply measurable_ev hB
++  have h2 : μ.map ev B = μ (ev ⁻¹' B) := Measure.map_apply measurable_ev hB
++  show μ (ev ⁻¹' B) = 0
++  rw [← h2]
++  exact h (by rw [h1]; exact hνs)
++
++/-- **Cameron–Martin for the Dirichlet field** on `Fld W`. -/
++theorem equivalent_shift_zb (hadm : ZBAdmissible W) (hne : (points W).Nonempty)
++    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {h : Ω → Fld W}
++    (hh : IsZeroBoundaryGFF W h P) (f : MarkovZB.zsSub (W : Set ℂ)) :
++    Equivalent ((P.map h).map (· + regular W f.1)) (P.map h) := by
++  set X : Test W → Ω → ℝ := fun φ ω => h ω φ with hXdef
++  have hX : IsZBGFFProcess W X P := hh.process
++  have hloc : LocallyIntegrableOn f.1 (points W) :=
++    f.2.1.continuous.locallyIntegrable.locallyIntegrableOn _
++  have hadd := measurable_add_fld (regular W f.1)
++  have hpath : Measurable fun ω (j : Test W) => X j ω := measurable_ev.comp hh.measurable
++  have L1 : ((P.map h).map (· + regular W f.1)).map ev =
++      P.map (fun ω j => X j ω + ∫ x, f.1 x * j x) := by
++    rw [Measure.map_map measurable_ev hadd, Measure.map_map (measurable_ev.comp hadd)
++      hh.measurable]
++    congr 1
++    funext ω j
++    show (h ω + regular W f.1) j = h ω j + ∫ x, f.1 x * j x
++    rw [show (h ω + regular W f.1) j = h ω j + regular W f.1 j from rfl, regular_apply hloc]
++  have L2 : (P.map h).map ev = P.map (fun ω j => X j ω) := by
++    rw [Measure.map_map measurable_ev hh.measurable]
++    rfl
++  have hcm := MQ.map_tiltMeasure_cmSigma hadm hne hX f
++  have hdens : Measurable fun ω => ((tiltDensity X P (MQ.cmSigma f) ω).toNNReal : ℝ≥0∞) :=
++    (measurable_tiltDensity hX.gaussian hX.measurable _).real_toNNReal.coe_nnreal_ennreal
++  have hT1 : tiltMeasure X P (MQ.cmSigma f) ≪ P := withDensity_absolutelyContinuous _ _
++  have hT2 : P ≪ tiltMeasure X P (MQ.cmSigma f) :=
++    withDensity_absolutelyContinuous' hdens.aemeasurable
++      (Filter.Eventually.of_forall fun ω => by
++        simp only [ne_eq, ENNReal.coe_eq_zero, Real.toNNReal_eq_zero, not_le]
++        exact Real.exp_pos _)
++  refine ⟨ac_of_map_ev ?_, ac_of_map_ev ?_⟩
++  · rw [L1, L2, ← hcm]
++    exact hT1.map hpath
++  · rw [L1, L2, ← hcm]
++    exact hT2.map hpath
++
++end IGBlueprint.Lib.N25_2
+diff --git a/IGBlueprint/Lib/N22_1CollarProduct.lean b/IGBlueprint/Lib/N22_1CollarProduct.lean
+new file mode 100644
+index 0000000..fd6f567
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CollarProduct.lean
+@@ -0,0 +1,116 @@
++import IGBlueprint.Lib.N22_1CutCore
++import LQGMetric.Papers.GM.S2.SpatialIndepZB
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N25_2 LQGMetric InteractingSLE.GFF
++
++/-- The independent Dirichlet reference noises in two disjoint bounded
++collars give a product reference law for their interior observations. -/
++theorem disjoint_zb_restrict_product {W₁ W₂ V₁ V₂ : Window}
++    (hb : Bornology.IsBounded (points (W₁⊔W₂))) (hd : Disjoint (points W₁) (points W₂))
++    (hV₁ : V₁≤W₁) (hV₂ : V₂≤W₂) :
++    (gffLaw (W₁⊔W₂) (fun _=>0)).map (fun T=>(restrictDist V₁ T,restrictDist V₂ T)) =
++      ((gffLaw W₁ (fun _=>0)).map (restrictDist V₁)).prod ((gffLaw W₂ (fun _=>0)).map (restrictDist V₂)) := by
++  let W := W₁⊔W₂
++  have hW : ZBAdmissible W := zbAdmissible_of_isBounded hb
++  haveI := isProbabilityMeasure_gffLaw hW (m:=fun _=>0) locallyIntegrableOn_zero
++  obtain ⟨Ω,_,P,h,hP,hh⟩ := GFFExist.exists_wholePlaneGFF
++  letI := hP
++  obtain ⟨z,_,_,hzm,hza,_,_,_,_⟩ := exists_markovMap_of_wholePlane hh (le_refl W) hW
++  let T (ω : Ω) := restrictTo W (z ω)
++  have hT := SupercriticalConformalCovariance.Markov.isZeroBoundaryGFF_restrict_of_version hh hW hzm hza
++  have hTm : Measurable T := hT.measurable
++  have hLaw : P.map T=gffLaw W (fun _=>0) := map_eq_gffLaw_zero hW hT
++  let C (i : Bool) : Window := if i then W₁ else W₂
++  have hC (i : Bool) : C i≤W := by cases i <;> simp [C,W,le_sup_left,le_sup_right]
++  have hCd : Pairwise fun i j=>Disjoint (points (C i)) (points (C j)) := by
++    intro i j hij
++    cases i <;> cases j <;> simp [C,hd,hd.symm] at *
++  have hCo (i : Bool) : IsOpen (points W\points (C i)) := by
++    cases i
++    · have he : points W\points (C false)=points W₁ := by
++        change (points W₁∪points W₂)\points W₂=points W₁
++        exact union_sdiff_cancel_right (disjoint_iff_inter_eq_empty.mp hd).subset
++      rw [he];exact W₁.isOpen
++    · have he : points W\points (C true)=points W₂ := by
++        change (points W₁∪points W₂)\points W₁=points W₂
++        rw [union_comm];exact union_sdiff_cancel_right (disjoint_iff_inter_eq_empty.mp hd.symm).subset
++      rw [he];exact W₂.isOpen
++  have hInd := GM.iIndepFun_restrictTo_of_zeroBoundary hb C hC hCd hCo hT
++  have hInd' : IndepFun (fun ω=>restrictTo W₁ (z ω)) (fun ω=>restrictTo W₂ (z ω)) P :=
++    hInd.indepFun (i:=true) (j:=false) (by decide)
++  have hZ₁ := GM.isZeroBoundaryGFF_restrict_component (hC true) (hCo true) hT
++  have hZ₂ := GM.isZeroBoundaryGFF_restrict_component (hC false) (hCo false) hT
++  change IsZeroBoundaryGFF W₁ (fun ω=>restrictTo W₁ (z ω)) P at hZ₁
++  change IsZeroBoundaryGFF W₂ (fun ω=>restrictTo W₂ (z ω)) P at hZ₂
++  have hL₁ : P.map (fun ω=>restrictTo W₁ (z ω))=gffLaw W₁ (fun _=>0) := map_eq_gffLaw_zero (zbAdmissible_mono le_sup_left hW) hZ₁
++  have hL₂ : P.map (fun ω=>restrictTo W₂ (z ω))=gffLaw W₂ (fun _=>0) := map_eq_gffLaw_zero (zbAdmissible_mono le_sup_right hW) hZ₂
++  have hR {V A : Window} (hVA : V≤A) (ω : Ω) : restrictDist V (restrictTo A (z ω))=restrictTo V (z ω) := by
++    apply fld_ext
++    intro φ
++    rw [restrictDist_apply]
++    exact (GM.restrictTo_apply_testIncl hVA (z ω) φ).symm
++  have hR₁ : (fun ω=>restrictDist V₁ (T ω))=(fun ω=>restrictDist V₁ (restrictTo W₁ (z ω))) := by
++    funext ω
++    rw [hR (hV₁.trans le_sup_left) ω,hR hV₁ ω]
++  have hR₂ : (fun ω=>restrictDist V₂ (T ω))=(fun ω=>restrictDist V₂ (restrictTo W₂ (z ω))) := by
++    funext ω
++    rw [hR (hV₂.trans le_sup_right) ω,hR hV₂ ω]
++  have hm₁ := (measurable_restrictDist (D:=W₁) V₁).comp hZ₁.measurable
++  have hm₂ := (measurable_restrictDist (D:=W₂) V₂).comp hZ₂.measurable
++  have hi := (indepFun_iff_map_prod_eq_prod_map_map hm₁.aemeasurable hm₂.aemeasurable).1
++    (hInd'.comp (measurable_restrictDist V₁) (measurable_restrictDist V₂))
++  change P.map (fun ω=>(restrictDist V₁ (restrictTo W₁ (z ω)),restrictDist V₂ (restrictTo W₂ (z ω))))=
++    (P.map (fun ω=>restrictDist V₁ (restrictTo W₁ (z ω)))).prod (P.map (fun ω=>restrictDist V₂ (restrictTo W₂ (z ω)))) at hi
++  change (gffLaw W (fun _=>0)).map _=_
++  rw [←hLaw,Measure.map_map ((measurable_restrictDist V₁).prodMk (measurable_restrictDist V₂)) hTm]
++  change P.map (fun ω=>(restrictDist V₁ (T ω),restrictDist V₂ (T ω)))=_
++  rw [show (fun ω=>(restrictDist V₁ (T ω),restrictDist V₂ (T ω)))=(fun ω=>(restrictDist V₁ (restrictTo W₁ (z ω)),restrictDist V₂ (restrictTo W₂ (z ω)))) from funext fun ω=>Prod.ext (congrFun hR₁ ω) (congrFun hR₂ ω),hi]
++  change (P.map (restrictDist V₁ ∘ fun ω=>restrictTo W₁ (z ω))).prod (P.map (restrictDist V₂ ∘ fun ω=>restrictTo W₂ (z ω)))=_
++  rw [←Measure.map_map (measurable_restrictDist V₁) hZ₁.measurable,←Measure.map_map (measurable_restrictDist V₂) hZ₂.measurable,hL₁,hL₂]
++
++end IGBlueprint.Lib.N22_1
++
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N25_2 LQGMetric InteractingSLE.GFF
++
++/-- Any proper field, also on an open complement containing the two
++collars, has a joint local restriction law equivalent to the independent
++Dirichlet reference restrictions. -/
++theorem proper_collar_equiv_product {U W₁ W₂ V₁ V₂ : Window} {m : ℂ→ℝ}
++    (hU : ZBAdmissible U) (hm : Harmonic (points U) m)
++    (hW₁ : W₁≤U) (hW₂ : W₂≤U) (hWne : (points (W₁⊔W₂)).Nonempty)
++    (hb : Bornology.IsBounded (points (W₁⊔W₂))) (hd : Disjoint (points W₁) (points W₂))
++    (hV₁ : insideCompactly V₁ W₁) (hV₂ : insideCompactly V₂ W₂) :
++    Equivalent ((gffLaw U m).map (fun T=>(restrictDist V₁ T,restrictDist V₂ T)))
++      (((gffLaw W₁ (fun _=>0)).map (restrictDist V₁)).prod ((gffLaw W₂ (fun _=>0)).map (restrictDist V₂))) := by
++  let W := W₁⊔W₂
++  let V := V₁⊔V₂
++  have hVW : V≤W := sup_le ((show V₁≤W₁ from fun z hz=>hV₁.2 (subset_closure hz)).trans le_sup_left)
++    ((show V₂≤W₂ from fun z hz=>hV₂.2 (subset_closure hz)).trans le_sup_right)
++  have hWU : W≤U := sup_le hW₁ hW₂
++  have hVc : IsCompact (closure (points V)) := by
++    change IsCompact (closure (points V₁∪points V₂))
++    rw [closure_union]
++    exact hV₁.1.union hV₂.1
++  have hcl : closure (points V)⊆points W := by
++    change closure (points V₁∪points V₂)⊆points W₁∪points W₂
++    rw [closure_union]
++    exact union_subset_union hV₁.2 hV₂.2
++  have hEq := proper_equiv_ref hU hm hWU hVc hcl hWne
++  let R (T : Fld V) := (restrictDist V₁ T,restrictDist V₂ T)
++  have hR : Measurable R := (measurable_restrictDist V₁).prodMk (measurable_restrictDist V₂)
++  have hMap := equivalent_map hR hEq
++  have hComp {A : Window} (hVA : V≤A) : R ∘ restrictField (U:=A) V=fun T=>(restrictDist V₁ T,restrictDist V₂ T) := by
++    funext T
++    rw [Function.comp_apply,restrictField_eq hVA]
++    exact Prod.ext (N25_2.restrictDist_restrictDist le_sup_left hVA T) (N25_2.restrictDist_restrictDist le_sup_right hVA T)
++  rw [Measure.map_map hR (measurable_restrictField (hVW.trans hWU)),Measure.map_map hR (measurable_restrictField hVW),hComp (hVW.trans hWU),hComp hVW] at hMap
++  rw [disjoint_zb_restrict_product hb hd (fun _ hz=>hV₁.2 (subset_closure hz)) (fun _ hz=>hV₂.2 (subset_closure hz))] at hMap
++  exact hMap
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CutCore.lean b/IGBlueprint/Lib/N22_1CutCore.lean
+new file mode 100644
+index 0000000..5ffb77b
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CutCore.lean
+@@ -0,0 +1,167 @@
++import IGBlueprint.Lib.N22_1MarkovCore
++import IGBlueprint.CompactExits
++import Mathlib.Analysis.Complex.Harmonic.Analytic
++
++/-!
++# Node 25.2, (R4): cutting off the harmonic part, and the proper side of clause one
++
++"Cutting off `H` gives equivalence" (IG.tex 10385-10386), for the proper field:
++
++* `exists_cutoff` (R4): a harmonic function on `W` agrees on `V` (with `closure V` compact in `W`)
++  with a smooth function of compact support in `W` (a smooth bump equal to `1` on `closure V`).
++* `equivalent_add_indep`: an independent shift that almost surely keeps the law equivalent keeps
++  it equivalent.
++* `proper_equiv_ref`: for `W ≤ U` and `closure V` compact in `W`, the restriction to `V` of the
++  proper field on `U` is equivalent to that of the Dirichlet field on `W` (R1 + R3 + R4).
++-/
++
++set_option autoImplicit false
++noncomputable section
++
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped ENNReal
++
++namespace IGBlueprint.Lib.N25_2
++
++open LQGMetric InteractingSLE.GFF
++
++/-- **(R4)** A harmonic function on `W` agrees on `V` with a function in `C_c^∞(W)`. -/
++theorem exists_cutoff {V W : Window} (hVc : IsCompact (closure (points V)))
++    (hVW : closure (points V) ⊆ points W) {g : ℂ → ℝ} (hg : Harmonic (points W) g) :
++    ∃ f : ℂ → ℝ, f ∈ QuantumZipper.zeroSpace (points W) ∧ ∀ z ∈ points V, f z = g z := by
++  obtain ⟨O, hO, hVO, hOW, hOc⟩ :=
++    exists_open_between_and_isCompact_closure hVc W.isOpen hVW
++  obtain ⟨χ, hχ, -, hχs, hχ1⟩ := exists_contDiff_support_eq_eq_one_iff
++    (n := (⊤ : ℕ∞)) hO isClosed_closure hVO
++  have hcs : HasCompactSupport χ := by
++    rw [HasCompactSupport, tsupport, hχs]
++    exact hOc
++  refine ⟨fun z => χ z * g z, ⟨?_, hcs.mul_right, ?_⟩, fun z hz => ?_⟩
++  · rw [contDiff_iff_contDiffAt]
++    intro x
++    by_cases hx : x ∈ points W
++    · exact hχ.contDiffAt.mul (HarmonicAt.analyticAt (hg x hx)).contDiffAt
++    · have hxO : x ∉ closure O := fun h => hx (hOW h)
++      have hev : (fun z => χ z * g z) =ᶠ[𝓝 x] fun _ => 0 := by
++        filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hxO] with z hz
++        have hz0 : χ z = 0 := by
++          by_contra h
++          have hzO : z ∈ O := hχs ▸ Function.mem_support.2 h
++          exact hz (subset_closure hzO)
++        rw [hz0, zero_mul]
++      exact contDiffAt_const.congr_of_eventuallyEq hev
++  · refine (tsupport_mul_subset_left (f := χ) (g := g)).trans ?_
++    rw [tsupport, hχs]
++    exact hOW
++  · have h1 : χ z = 1 := (hχ1 z).1 (subset_closure hz)
++    simp only [h1, one_mul]
++
++variable {U V W : Window}
++
++theorem restrictDist_add (S T : Fld W) :
++    restrictDist V (S + T) = restrictDist V S + restrictDist V T :=
++  fld_ext fun _ => rfl
++
++theorem restrictDist_restrictDist (hVW : V ≤ W) (hWU : W ≤ U) (T : Fld U) :
++    restrictDist V (restrictDist W T) = restrictDist V T :=
++  fld_ext fun φ => by
++    rw [restrictDist_apply, restrictDist_apply, restrictDist_apply]
++    congr 1
++    ext z
++    rw [coe_testIncl hWU, coe_testIncl hVW, coe_testIncl (hVW.trans hWU)]
++
++/-- An independent shift that almost surely keeps the law equivalent keeps it equivalent. -/
++theorem equivalent_add_indep {E : Type} [MeasurableSpace E] [Add E] [MeasurableAdd₂ E]
++    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X Y : Ω → E}
++    (hX : Measurable X) (hY : Measurable Y) (hXY : IndepFun X Y P)
++    (h : ∀ᵐ ω ∂P, Equivalent ((P.map X).map (· + Y ω)) (P.map X)) :
++    Equivalent (P.map fun ω => X ω + Y ω) (P.map X) := by
++  set ν := P.map X
++  have hlaw : P.map (fun ω => X ω + Y ω) = addLaw ν (P.map Y) := by
++    rw [addLaw, ← (indepFun_iff_map_prod_eq_prod_map_map hX.aemeasurable hY.aemeasurable).1 hXY,
++      Measure.map_map measurable_add (hX.prodMk hY)]
++    rfl
++  have hshift : ∀ y {A : Set E}, MeasurableSet A → ν ((· + y) ⁻¹' A) = (ν.map (· + y)) A :=
++    fun y A hA => (Measure.map_apply (measurable_add_const y) hA).symm
++  have hint : ∀ {A : Set E}, MeasurableSet A →
++      addLaw ν (P.map Y) A = ∫⁻ ω, ν ((· + Y ω) ⁻¹' A) ∂P := by
++    intro A hA
++    rw [addLaw_apply ν _ hA, lintegral_map (f := fun y => ν ((· + y) ⁻¹' A))
++      (measurable_measure_prodMk_right (measurable_add hA)) hY]
++  rw [hlaw]
++  constructor
++  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
++    rw [hint hA]
++    refine (lintegral_congr_ae ?_).trans lintegral_zero
++    filter_upwards [h] with ω hω
++    rw [hshift _ hA]
++    exact hω.1 hA0
++  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
++    rw [hint hA] at hA0
++    have hm : Measurable fun ω => ν ((· + Y ω) ⁻¹' A) :=
++      (measurable_measure_prodMk_right (measurable_add hA)).comp hY
++    have hae := (lintegral_eq_zero_iff hm).1 hA0
++    obtain ⟨ω, hω0, hωe⟩ := (hae.and h).exists
++    have h0 : (ν.map (· + Y ω)) A = 0 := by
++      rw [← hshift _ hA]
++      exact hω0
++    exact hωe.2 h0
++
++/-- **Clause one, proper side**: the proper field on `U`, seen in `V`, is equivalent to the
++Dirichlet field on `W`, seen in `V`. -/
++theorem proper_equiv_ref (hU : ZBAdmissible U) {m : ℂ → ℝ} (hm : Harmonic (points U) m)
++    (hWU : W ≤ U) (hVc : IsCompact (closure (points V)))
++    (hVW : closure (points V) ⊆ points W) (hWne : (points W).Nonempty) :
++    Equivalent ((gffLaw U m).map (restrictField (U := U) V))
++      ((gffLaw W fun _ => 0).map (restrictField (U := W) V)) := by
++  have hVW' : V ≤ W := fun z hz => hVW (subset_closure hz)
++  have hW : ZBAdmissible W := zbAdmissible_mono hWU hU
++  have hml : LocallyIntegrableOn m (points U) :=
++    (continuousOn_of_harmonic hm).locallyIntegrableOn U.isOpen.measurableSet
++  haveI := isProbabilityMeasure_gffLaw hU hml
++  have := isProbabilityMeasure_gffLaw hW (m := fun _ => 0) locallyIntegrableOn_zero
++  have : MeasurableAdd₂ (Fld V) := measurableAdd₂_fld
++  obtain ⟨Z, K, hZ, hK, hZgff, hind, hharm, hsplit⟩ := proper_markov hU hm hWU
++  set R : Fld W → Fld V := restrictDist V
++  have hR : Measurable R := measurable_restrictDist V
++  have e1 : (gffLaw U m).map (restrictField V) =
++      (gffLaw U m).map (fun T => R (Z T) + R (K T)) := by
++    congr 1
++    funext T
++    rw [restrictField_eq (hVW'.trans hWU), ← restrictDist_restrictDist hVW' hWU,
++      ← restrictField_eq hWU, hsplit, restrictDist_add]
++  have e3 : (gffLaw U m).map (fun T => R (Z T)) = (gffLaw W fun _ => 0).map R := by
++    show (gffLaw U m).map (R ∘ Z) = _
++    rw [← Measure.map_map hR hZ, map_eq_gffLaw_zero hW hZgff]
++  have e2 : (gffLaw W fun _ => 0).map (restrictField V) = (gffLaw U m).map (fun T => R (Z T)) := by
++    rw [e3]
++    congr 1
++    funext T
++    exact restrictField_eq hVW' T
++  rw [e1, e2]
++  refine equivalent_add_indep (hR.comp hZ) (hR.comp hK) (hind.comp hR hR) ?_
++  filter_upwards [hharm] with T hT
++  obtain ⟨g, hg, hgT⟩ := hT
++  obtain ⟨f, hf, hfg⟩ := exists_cutoff hVc hVW hg
++  have hfloc : LocallyIntegrableOn f (points W) :=
++    hf.1.continuous.locallyIntegrable.locallyIntegrableOn _
++  have hKf : R (K T) = R (regular W f) := fld_ext fun φ => by
++    show K T (testIncl V W φ) = regular W f (testIncl V W φ)
++    rw [hgT _ (testIncl V W φ).tsupport_subset, regular_apply hfloc]
++    congr 1
++    funext z
++    rw [coe_testIncl hVW']
++    by_cases hz : z ∈ points V
++    · rw [hfg z hz]
++    · rw [image_eq_zero_of_notMem_tsupport (fun h => hz (φ.tsupport_subset h)), mul_zero,
++        mul_zero]
++  rw [hKf, e3, Measure.map_map (measurable_add_fld _) hR]
++  have e4 : (fun x => x + R (regular W f)) ∘ R = R ∘ (· + regular W f) := by
++    funext x
++    simp only [Function.comp_apply, R, restrictDist_add]
++  rw [e4, ← Measure.map_map hR (measurable_add_fld _)]
++  have hcm := equivalent_shift_zb hW hWne (isZeroBoundaryGFF_gffLaw_zero hW) ⟨f, hf⟩
++  rw [Measure.map_id] at hcm
++  exact equivalent_map hR hcm
++
++end IGBlueprint.Lib.N25_2
+diff --git a/IGBlueprint/Lib/N22_1EnergyCollar.lean b/IGBlueprint/Lib/N22_1EnergyCollar.lean
+new file mode 100644
+index 0000000..0097d30
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1EnergyCollar.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N30_2EnergyDistribution
++import IGBlueprint.Lib.N30_2EnergyHarmonic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm
++namespace IGBlueprint.Lib.N22_1
++open N30_2MultiplierRiesz N30_2CompletedMultiplier N30_2EnergyDistribution
++
++/-- The compact distribution pairings separate all completed Dirichlet
++energy vectors. -/
++theorem energy_test_separates {U : Opens ℂ} (hU : ZBAdmissible U)
++    {v w : gradClosure U (zeroSpace U)} (h : ∀ φ : TestOn U,⟪testVector φ,v⟫=⟪testVector φ,w⟫) : v=w := by
++  obtain ⟨Ω,_,P,z,hP,hZ⟩ := GFFExist.exists_wholePlaneGFF
++  refine ext_inner_left ℝ fun u=>?_
++  refine (denseRange_gradLin U).induction_on u ?_ (fun f=>?_)
++  · exact isClosed_eq (continuous_id.inner continuous_const) (continuous_id.inner continuous_const)
++  · have he : testVector (cmTestOn f)=gradLin U f := Subtype.ext (zbRiesz_cmTestOn hZ hU f)
++    simpa only [he] using h (cmTestOn f)
++
++/-- A smooth multiplier with compactly supported derivative lands in the
++closed energy subspace of its support, even for an unbounded support such
++as the exterior of a collar. -/
++theorem mulGrad_mem_supported_of_compact_deriv {U : Opens ℂ} (hUne : (U:Set ℂ).Nonempty) (hU : ZBAdmissible U)
++    {ψ : ℂ→ℝ} (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ) (hψgradK : HasCompactSupport (fderiv ℝ ψ))
++    {P : ℝ} (hP : 0≤P) (hval : ∀ z,|ψ z|≤P) {B : Set ℂ} (hψB : tsupport ψ⊆B)
++    (v : gradClosure U (zeroSpace U)) : mulGrad U ψ hψ v∈supportedEnergy U B := by
++  refine (denseRange_gradLin U).induction_on v ?_ (fun f=>?_)
++  · exact (Submodule.isClosed_topologicalClosure _).preimage (mulGrad U ψ hψ).continuous
++  · rw [actual_mulGrad_test hUne hU hψ hψgradK hP hval]
++    apply Submodule.le_topologicalClosure
++    refine ⟨testMul U ψ hψ f,?_ ,rfl⟩
++    change (fun z=>ψ z*f.1 z)∈zeroSpace ((U : Set ℂ)∩B)
++    exact ⟨hψ.mul f.2.1,f.2.2.1.mul_left,
++      subset_inter (tsupport_mul_subset_right.trans f.2.2.2) (tsupport_mul_subset_left.trans hψB)⟩
++
++/-- An energy vector annihilating all tests in an open separating collar
++splits by smooth cutoffs into energies supported on the two sides.
++The transition cutoffs may be chosen disjointly inside that collar. -/
++theorem energy_split_of_collar {U : Opens ℂ} (hUne : (U:Set ℂ).Nonempty) (hU : ZBAdmissible U)
++    {Y B C : Set ℂ} {ψ θ : ℂ→ℝ}
++    (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ) (hθ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) θ)
++    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
++    {P Q : ℝ} (hP : 0≤P) (hQ : 0≤Q) (hvalψ : ∀ z,|ψ z|≤P) (hvalθ : ∀ z,|θ z|≤Q)
++    (hψB : tsupport ψ⊆B) (hθC : tsupport θ⊆C)
++    (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Y)
++    {v : gradClosure U (zeroSpace U)}
++    (hv : ∀ φ : TestOn U,tsupport φ⊆Y → ⟪testVector φ,v⟫=0) :
++    ∃ v₁∈supportedEnergy U B,∃ v₂∈supportedEnergy U C,
++      v=v₁+v₂ ∧ (∀ φ : TestOn U,tsupport φ⊆Y → ⟪testVector φ,v₁⟫=0 ∧ ⟪testVector φ,v₂⟫=0) := by
++  let v₁ := mulGrad U ψ hψ v
++  let v₂ := mulGrad U θ hθ v
++  have hv₁ := mulGrad_mem_supported_of_compact_deriv hUne hU hψ hψK hP hvalψ hψB v
++  have hv₂ := mulGrad_mem_supported_of_compact_deriv hUne hU hθ hθK hQ hvalθ hθC v
++  refine ⟨v₁,hv₁,v₂,hv₂,?_ ,?_⟩
++  · apply energy_test_separates hU
++    intro φ
++    rw [inner_add_right,show ⟪testVector φ,v₁⟫=⟪testVector (cutoffTest ψ hψ φ),v⟫ from inner_mulGrad_test hUne hU hψ hψK hP hvalψ φ v,
++      show ⟪testVector φ,v₂⟫=⟪testVector (cutoffTest θ hθ φ),v⟫ from inner_mulGrad_test hUne hU hθ hθK hQ hvalθ φ v]
++    have hχ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun z=>1-ψ z-θ z) := (contDiff_const.sub hψ).sub hθ
++    let ξ := cutoffTest (fun z=>1-ψ z-θ z) hχ φ
++    have hξY : tsupport ξ⊆Y := tsupport_mul_subset_left.trans hcut
++    have hξ := hv ξ hξY
++    have hsum : φ=cutoffTest ψ hψ φ+cutoffTest θ hθ φ+ξ := by
++      ext z
++      change φ z=ψ z*φ z+θ z*φ z+(1-ψ z-θ z)*φ z
++      ring
++    let D := energyDist hUne hU v
++    change D φ=D (cutoffTest ψ hψ φ)+D (cutoffTest θ hθ φ)
++    change D ξ=0 at hξ
++    conv_lhs => rw [hsum]
++    rw [map_add,map_add,hξ,add_zero]
++  · intro φ hφY
++    constructor
++    · rw [show ⟪testVector φ,v₁⟫=⟪testVector (cutoffTest ψ hψ φ),v⟫ from inner_mulGrad_test hUne hU hψ hψK hP hvalψ φ v]
++      exact hv _ (tsupport_mul_subset_right.trans hφY)
++    · rw [show ⟪testVector φ,v₂⟫=⟪testVector (cutoffTest θ hθ φ),v⟫ from inner_mulGrad_test hUne hU hθ hθK hQ hvalθ φ v]
++      exact hv _ (tsupport_mul_subset_right.trans hφY)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1Factor.lean b/IGBlueprint/Lib/N22_1Factor.lean
+new file mode 100644
+index 0000000..60dbbce
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1Factor.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N21_3TestMean
++import IGBlueprint.Lib.N21_1DiskJointStop
++import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3 N21_1Pair
++
++/-- A standard Borel variable whose events are determined by a completed
++record has a Borel version as a function of the record. -/
++theorem factor_known {Ω H Y : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    [MeasurableSpace Y] [StandardBorelSpace Y] [Nonempty Y]
++    {P : Measure Ω} [IsFiniteMeasure P] {F : Ω→H} {M : Ω→Y}
++    (hF : AEMeasurable F P) (hM : AEMeasurable M P)
++    (hKnown : ∀ B : Set Y,MeasurableSet B → Known P (readSigma P F) (M ⁻¹' B)) :
++    ∃ b : H→Y,Measurable b ∧ M=ᵐ[P] b ∘ F := by
++  let F' := hF.mk F
++  let M' := hM.mk M
++  have hEq : readSigma P F=readSigma P F' := disk_readSigma_congr hF.ae_eq_mk
++  have hRead : Measurable[readSigma P F'] M' := by
++    intro B hB
++    have hh : Known P (readSigma P F') (M' ⁻¹' B) := by
++      rw [←hEq]
++      refine known_congr (hKnown B hB) ?_
++      filter_upwards [hM.ae_eq_mk] with x hx
++      change M x=M' x at hx
++      change M' x∈B ↔ M x∈B
++      rw [←hx]
++    have hB' := hM.measurable_mk hB
++    have hh' := hh
++    obtain ⟨A,hA,he⟩ := hh'
++    exact MeasurableSpace.measurableSet_generateFrom ⟨hB',known_congr (known_of_readSigma P F' hA) he⟩
++  let f := embeddingReal Y
++  have hf := measurableEmbedding_embeddingReal Y
++  let g := Real.arctan ∘ f ∘ M'
++  have hgm : Measurable g := Real.continuous_arctan.measurable.comp (hf.measurable.comp hM.measurable_mk)
++  have hgr : Measurable[readSigma P F'] g := Real.continuous_arctan.measurable.comp (hf.measurable.comp hRead)
++  have hgi : Integrable g P := by
++    refine Integrable.of_bound hgm.aestronglyMeasurable Real.pi (ae_of_all _ fun x=>?_)
++    change ‖Real.arctan (f (M' x))‖≤Real.pi
++    rw [Real.norm_eq_abs,abs_le]
++    constructor <;> linarith [Real.arctan_lt_pi_div_two (f (M' x)),Real.neg_pi_div_two_lt_arctan (f (M' x)),Real.pi_pos]
++  obtain ⟨c,hcm,hc⟩ := exists_record_condExp hF.measurable_mk hgi
++  have hgc : g=ᵐ[P] c ∘ F' := by
++    rw [condExp_of_stronglyMeasurable (readSigma_le P F') hgr.stronglyMeasurable hgi] at hc
++    exact hc
++  let b := hf.invFun ∘ Real.tan ∘ c
++  have htan : Measurable Real.tan := by
++    rw [show Real.tan=fun x=>Real.sin x/Real.cos x from funext Real.tan_eq_sin_div_cos]
++    exact Real.continuous_sin.measurable.div Real.continuous_cos.measurable
++  refine ⟨b,hf.measurable_invFun.comp (htan.comp hcm),?_⟩
++  filter_upwards [hM.ae_eq_mk,hF.ae_eq_mk,hgc] with x hx hy hz
++  change M x=hf.invFun (Real.tan (c (F x)))
++  rw [hy,show c (F' x)=Real.arctan (f (M' x)) from hz.symm,Real.tan_arctan,hf.leftInverse_invFun]
++  exact hx
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GroundClip.lean b/IGBlueprint/Lib/N22_1GroundClip.lean
+new file mode 100644
+index 0000000..5af720c
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GroundClip.lean
+@@ -0,0 +1,120 @@
++import IGBlueprint.Lib.N22_1Clip
++import IGBlueprint.Lib.N22_1StartExterior
++import IGBlueprint.Lib.N21_3Adm
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3
++
++theorem exterior_absolute (e : PlaneRay) (T s : ℝ) :
++    (e.absolute T).exterior s=e.exterior (min T s) := by
++  unfold PlaneRay.exterior PlaneRay.domain
++  rw [trace_absolute]
++
++theorem extMean_absolute {e : PlaneRay} {T s : ℝ} (hs : s ≤ T) (p : Seed) :
++    (e.absolute T).extMean p s=e.extMean p s := by
++  have htrace : (e.absolute T).trace s=e.trace s := by rw [trace_absolute,min_eq_right hs]
++  have hinv : (e.absolute T).inv s=e.inv s := by unfold PlaneRay.inv; rw [htrace]
++  have hj : (e.absolute T).jCoord s=e.jCoord s := by unfold PlaneRay.jCoord PlaneRay.j;rw [hinv]
++  have hext : (e.absolute T).exterior s=e.exterior s := by rw [exterior_absolute,min_eq_right hs]
++  have hlog : (e.absolute T).extLog s=e.extLog s := by unfold PlaneRay.extLog;rw [hext]
++  have hchart : (e.absolute T).chartTerm p s=e.chartTerm p s := by
++    funext z
++    simp only [PlaneRay.chartTerm,hlog,hj]
++  have hlift : (e.absolute T).lifted p.ρ s=e.lifted p.ρ s := by
++    simp only [PlaneRay.lifted,PlaneRay.V,PlaneRay.absolute,Function.comp_apply,min_eq_right hs]
++  funext z
++  simp only [PlaneRay.extMean,hlift,hj,hchart]
++
++theorem exterior_times_absolute {e : PlaneRay} {T s : ℝ} (hs : s ≤ T) {z : ℂ}
++    (hz : z∉e.exterior s) : {t | z∈(e.absolute T).exterior t}={t | z∈e.exterior t} := by
++  have hn (t : ℝ) (ht : s ≤ t) : z∉e.exterior t := fun h=>hz (unboundedComp_anti (trace_mono e ht) h)
++  ext t
++  simp only [mem_setOf_eq,exterior_absolute]
++  by_cases ht : t ≤ T
++  · rw [min_eq_right ht]
++  · rw [min_eq_left (le_of_not_ge ht)]
++    simp [hn T hs,hn t (hs.trans (le_of_not_ge ht))]
++
++theorem banks_absolute {e : PlaneRay} {T s : ℝ} (hs : s ≤ T) (p : Seed)
++    (h0 : Tendsto e.η atBot (𝓝 0)) (hc : ContinuousOn e.η (Iic s)) (hb : e.hasBanks p s) :
++    EqOn ((e.absolute T).mean p s) (e.mean p s) (e.outside s) ∧ (e.absolute T).hasBanks p s := by
++  have htrace : (e.absolute T).trace s=e.trace s := by rw [trace_absolute,min_eq_right hs]
++  have hout : (e.absolute T).outside s=e.outside s := by unfold PlaneRay.outside;rw [htrace]
++  have hext : (e.absolute T).exterior s=e.exterior s := by rw [exterior_absolute,min_eq_right hs]
++  have hlim (z : ℂ) (hz : z∈e.outside s) (hn : z∉e.exterior s) :
++      Tendsto (fun t=>(e.absolute T).extMean p t z) (𝓝[<] ((e.absolute T).loss z)) (𝓝 (e.mean p s z)) := by
++    have hz0 : z≠0 := fun h=>hz (h.symm ▸ mem_insert 0 _)
++    have hne := starts_exterior_of_tendsto h0 hz0
++    have hle : e.loss z ≤ s := csSup_le hne fun t ht=>le_of_not_gt fun h=>hn (unboundedComp_anti (trace_mono e h.le) ht)
++    have hloss : (e.absolute T).loss z=e.loss z := by unfold PlaneRay.loss;rw [exterior_times_absolute hs hn]
++    rw [hloss]
++    refine (hb.2 z ⟨hz,hn⟩).congr' ?_
++    filter_upwards [self_mem_nhdsWithin (s:=Iio (e.loss z))] with t ht
++    exact congrFun (extMean_absolute ((mem_Iio.1 ht).le.trans (hle.trans hs)) p).symm z
++  have hM : EqOn ((e.absolute T).mean p s) (e.mean p s) (e.outside s) := by
++    intro z hz
++    by_cases hn : z∈e.exterior s
++    · unfold PlaneRay.mean
++      rw [hext,if_pos hn,if_pos hn,extMean_absolute hs p]
++    · have h := (hlim z hz hn).limUnder_eq
++      simpa only [PlaneRay.mean,hext,if_neg hn] using h
++  refine ⟨hM,?_⟩
++  constructor
++  · rw [hout]
++    intro z hz
++    have hopen : IsOpen (e.outside s) := (isClosed_trace e s h0 hc).isOpen_compl
++    have he : (e.absolute T).mean p s =ᶠ[𝓝 z] e.mean p s := (show ∀ᶠ w in 𝓝 z,w∈e.outside s from hopen.mem_nhds hz).mono hM
++    exact (InnerProductSpace.harmonicAt_congr_nhds he).2 (hb.1 z hz)
++  · rw [hout,hext]
++    intro z hz
++    rw [hM hz.1]
++    exact hlim z hz.1 hz.2
++
++/-- The full grounded test identity is unchanged by clipping after the
++observation time. Derivatives in the smooth source read only the surviving
++open set, where the means agree on a neighborhood. -/
++theorem grounded_absolute {e : PlaneRay} {T s : ℝ} (hs : s ≤ T) (p : Seed)
++    {U : Window} (m : ℂ→ℝ) (M : Fld U) (h0 : Tendsto e.η atBot (𝓝 0))
++    (hc : ContinuousOn e.η (Iic s)) (hb : e.grounded p m s M) :
++    (e.absolute T).grounded p m s M := by
++  obtain ⟨hmean,hbanks⟩ := banks_absolute hs p h0 hc hb.1
++  have htrace : (e.absolute T).trace s=e.trace s := by rw [trace_absolute,min_eq_right hs]
++  have hout : (e.absolute T).outside s=e.outside s := by unfold PlaneRay.outside;rw [htrace]
++  have hopen : IsOpen (e.outside s) := (isClosed_trace e s h0 hc).isOpen_compl
++  refine ⟨hbanks,?_⟩
++  intro ψ hψ φ hφ
++  rw [htrace] at hψ hφ
++  have hsource : (e.absolute T).sourceTerm p s m ψ=e.sourceTerm p s m ψ := by
++    funext z
++    unfold PlaneRay.sourceTerm
++    rw [hout]
++    by_cases hz : z∈e.outside s
++    · rw [indicator_of_mem hz,indicator_of_mem hz]
++      have he : ψ*((e.absolute T).mean p s-m) =ᶠ[𝓝 z] ψ*(e.mean p s-m) :=
++        (show ∀ᶠ w in 𝓝 z,w∈e.outside s from hopen.mem_nhds hz).mono fun w hw=>by
++          simp only [Pi.mul_apply,Pi.sub_apply,hmean hw]
++      have hD (v : ℂ) : d2 (ψ*((e.absolute T).mean p s-m)) v z=d2 (ψ*(e.mean p s-m)) v z := by
++        unfold d2
++        have hD' : (fun w=>fderiv ℝ (ψ*((e.absolute T).mean p s-m)) w v) =ᶠ[𝓝 z]
++            (fun w=>fderiv ℝ (ψ*(e.mean p s-m)) w v) :=
++          (he.fderiv (𝕜:=ℝ)).mono fun w hw=>congrArg (fun L : ℂ →L[ℝ] ℝ=>L v) hw
++        rw [hD'.fderiv_eq]
++      unfold negLap
++      rw [hD 1,hD Complex.I]
++    · rw [indicator_of_notMem hz,indicator_of_notMem hz]
++  have htest : against (m+ψ*((e.absolute T).mean p s-m)) φ=against (m+ψ*(e.mean p s-m)) φ := by
++    unfold against
++    apply integral_congr_ae
++    exact ae_of_all _ fun z=>by
++      by_cases hz : z∈e.outside s
++      · simp only [Pi.add_apply,Pi.mul_apply,Pi.sub_apply,hmean hz]
++      · have hφz : φ z=0 := image_eq_zero_of_notMem_tsupport fun h=>hz (hφ h).2
++        simp [hφz]
++  rw [htest,hsource,htrace]
++  exact hb.2 ψ hψ φ hφ
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1MarkovCore.lean b/IGBlueprint/Lib/N22_1MarkovCore.lean
+new file mode 100644
+index 0000000..ed866e4
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1MarkovCore.lean
+@@ -0,0 +1,121 @@
++import IGBlueprint.Lib.N25_2TestIntegrable
++import IGBlueprint.Lib.N22_1CMCore
++import IGBlueprint.Lib.N25_2GffLaw
++import InteractingSLE.GFF.Markov
++import InteractingSLE.WangWu.ReverseContactMartFilt2Markov
++
++/-!
++# Node 25.2, (R1): Markov decomposition of the proper field
++
++"In a slightly larger relatively compact open set decompose either field into Dirichlet noise and an
++independent harmonic `H`" (IG.tex 10381-10383), for the proper field.
++
++* `gff_iff`: `GFF P h m` says that `h − m` is a zero-boundary field (Leo's `IsZeroBoundaryGFF`).
++* `gff_gffLaw`: on an admissible window the proper field exists, so `gffLaw U m` is its law
++  (zero-boundary field from Leo's field on `ℂ` and SCC's version, as in Leo's
++  `exists_markovMap`).
++* `isZeroBoundaryGFF_gffLaw_zero`: `gffLaw W 0` is the law of the zero-boundary field on `W`.
++* `proper_markov` (R1): for `W ≤ U`, the restriction of the proper field to `W` has law
++  `addLaw (gffLaw W 0) ρ`, with `ρ` carried by distributions that are harmonic functions on `W`
++  (Leo's `exists_markovMap`, Proposition 3.1 of the specification).
++-/
++
++set_option autoImplicit false
++noncomputable section
++
++open MeasureTheory ProbabilityTheory Set
++open scoped ENNReal
++
++namespace IGBlueprint.Lib.N25_2
++
++open LQGMetric InteractingSLE.GFF
++
++variable {U W : Window}
++
++/-- `restrictField` is Leo's `restrictDist` on a subwindow. -/
++theorem restrictField_eq (hWU : W ≤ U) (T : Fld U) : restrictField W T = restrictDist W T := by
++  have hasT : ∀ φ : Test W, asTest U φ = testIncl W U φ := fun φ => by
++    have hex : ∃ ψ : Test U, ∀ z, ψ z = φ z :=
++      ⟨testIncl W U φ, fun z => by rw [coe_testIncl hWU]⟩
++    have hspec : ∀ z, asTest U φ z = φ z := by
++      unfold asTest
++      exact Classical.epsilon_spec hex
++    ext z
++    rw [hspec z, coe_testIncl hWU]
++  have hex : ∃ k : Fld W, ∀ φ : Test W, k φ = T (asTest U φ) :=
++    ⟨restrictDist W T, fun φ => by rw [restrictDist_apply, hasT]⟩
++  have hspec : ∀ φ : Test W, restrictField W T φ = T (asTest U φ) := by
++    unfold restrictField
++    exact Classical.epsilon_spec hex
++  exact fld_ext fun φ => by rw [hspec, restrictDist_apply, hasT]
++
++theorem measurable_restrictField (hWU : W ≤ U) : Measurable (restrictField (U := U) W) := by
++  have : restrictField (U := U) W = restrictDist W := funext (restrictField_eq hWU)
++  rw [this]
++  exact measurable_restrictDist W
++
++/-- The law of the sum of two independent fields. -/
++theorem map_add_eq_addLaw {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {X Y : Ω → Fld W} (hX : Measurable X) (hY : Measurable Y) (hXY : IndepFun X Y P) :
++    P.map (fun ω => X ω + Y ω) = addLaw (P.map X) (P.map Y) := by
++  have : MeasurableAdd₂ (Fld W) := measurableAdd₂_fld
++  rw [addLaw, ← (indepFun_iff_map_prod_eq_prod_map_map hX.aemeasurable hY.aemeasurable).1 hXY,
++    Measure.map_map measurable_add (hX.prodMk hY)]
++  rfl
++
++theorem continuousOn_of_harmonic {g : ℂ → ℝ} {A : Set ℂ}
++    (hg : InnerProductSpace.HarmonicOnNhd g A) : ContinuousOn g A :=
++  fun x hx => (hg x hx).1.continuousAt.continuousWithinAt
++
++/-- **(R1)** The Markov decomposition of the proper field: on `gffLaw U m`, the restriction to
++`W ≤ U` is a zero-boundary field `Z` on `W` plus an independent `K` that is almost surely a
++harmonic function on `W`. -/
++theorem proper_markov (hU : ZBAdmissible U) {m : ℂ → ℝ} (hm : Harmonic (points U) m)
++    (hWU : W ≤ U) :
++    ∃ Z K : Fld U → Fld W, Measurable Z ∧ Measurable K ∧
++      IsZeroBoundaryGFF W Z (gffLaw U m) ∧ IndepFun Z K (gffLaw U m) ∧
++      (∀ᵐ T ∂gffLaw U m, HarmonicDist (K T) (points W)) ∧
++      ∀ T, restrictField W T = Z T + K T := by
++  have hmc : ContinuousOn m (points U) := continuousOn_of_harmonic hm
++  have hml : LocallyIntegrableOn m (points U) := hmc.locallyIntegrableOn U.isOpen.measurableSet
++  haveI := isProbabilityMeasure_gffLaw hU hml
++  set μ := gffLaw U m
++  set A : Fld U → Fld U := fun T => T - regular U m
++  have hA : IsZeroBoundaryGFF U A μ := isZeroBoundaryGFF_gffLaw hU hml
++  have hW : ZBAdmissible W := zbAdmissible_mono hWU hU
++  obtain ⟨G, hGm, hG⟩ := exists_markovMap hWU hU
++  have hd := hG hA
++  have hAm : Measurable A := hA.measurable
++  set X₁ : Fld U → Fld W := fun T => restrictDist W (G (A T))
++  set X₂ : Fld U → Fld W := fun T => restrictDist W (A T - G (A T) + regular U m)
++  have hX₁ : Measurable X₁ := (measurable_restrictDist W).comp (hGm.comp hAm)
++  have hsub : Measurable fun T : Fld U => A T - G (A T) :=
++    measurable_distOn_iff.2 fun φ =>
++      ((measurable_distOn_apply φ).comp hAm).sub ((measurable_distOn_apply φ).comp (hGm.comp hAm))
++  have hX₂ : Measurable X₂ :=
++    (measurable_restrictDist W).comp ((measurable_add_fld _).comp hsub)
++  have hind : IndepFun X₁ X₂ μ := by
++    have := hd.indepFun.comp (measurable_restrictDist W)
++      ((measurable_restrictDist W).comp (measurable_add_fld (regular U m)))
++    exact this
++  have hsplit : ∀ T, restrictField W T = X₁ T + X₂ T := fun T => by
++    rw [restrictField_eq hWU]
++    refine fld_ext fun φ => ?_
++    simp only [X₁, X₂, A, restrictDist_apply]
++    show T _ = G (T - regular U m) _ + ((T - regular U m) - G (T - regular U m) + regular U m) _
++    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply]
++    ring_nf
++    try rfl
++  refine ⟨X₁, X₂, hX₁, hX₂, hd.isZeroBoundaryGFF, hind, ?_, hsplit⟩
++  filter_upwards [hd.ae_harmonic] with T ⟨g, hg, hgT⟩
++  refine ⟨g + m, fun x hx => (hg x hx).add (hm x (hWU hx)), fun φ _ => ?_⟩
++  have h1 : X₂ T φ = restrictDist W (A T - G (A T)) φ + regular U m (testIncl W U φ) := rfl
++  rw [h1, hgT φ, regular_apply hml, coe_testIncl hWU, ← integral_add
++    (integrable_mul_test (continuousOn_of_harmonic hg) φ)
++    (integrable_mul_test (hmc.mono hWU) φ)]
++  congr 1
++  funext z
++  simp only [Pi.add_apply]
++  ring
++
++end IGBlueprint.Lib.N25_2
+diff --git a/IGBlueprint/Lib/N22_1MaxGraph.lean b/IGBlueprint/Lib/N22_1MaxGraph.lean
+new file mode 100644
+index 0000000..3683a6e
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1MaxGraph.lean
+@@ -0,0 +1,41 @@
++import IGBlueprint.Lib.N22_1Maximal
++import IGBlueprint.Lib.N21_2AnchorRestrict
++import IGBlueprint.Lib.N22_1MarkovCore
++import IGBlueprint.Lib.N30_2BoundaryHilbertSchmidt
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N25_2
++
++theorem measurable_mod_part {U O : Window} {r : ℝ} (hr : 0<r) (hO : O≤U) (hU : (points U).Nonempty) :
++    Measurable (fun g : ModField U r=>g.part O) := by
++  obtain ⟨φ,hφ⟩ := N30_2BoundaryHilbertSchmidt.exists_unit_anchor hU
++  exact (show Measurable (reduceField (U:=O) r) from fun _ h=>h).comp
++    ((measurable_restrictField hO).comp (measurable_rep_window hr hφ))
++
++/-- The local quotient graphs combine to a Borel graph of the countable
++maximal code over the entire quotient field. -/
++theorem maximal_graph_of_local {p : Seed} {U : Window} (hp : p.good) (hU : (points U).Nonempty)
++    {V : ℕ→Window} (hV : ∀ n,V n≤U) {J : Measure ((ℕ→PlaneRay)×Fld U)}
++    (μ : ℕ→Measure (ExitPair U)) (hJ : ∀ n,HasLawOn J (fun x=>(x.1 n,x.2)) (μ n))
++    (hgraph : ∀ n,Recovers (μ n) (fun x=>reduceField p.r (restrictField (V (n+1)) x.2))
++      (fun x=>x.1.exitPath (V n))) :
++    Recovers J (fun x=>reduceField p.r x.2) (fun x n=>(x.1 n).exitPath (V n)) := by
++  choose f hfm hfa using fun n=>(hgraph n).2
++  obtain ⟨φ,hφ⟩ := N30_2BoundaryHilbertSchmidt.exists_unit_anchor hU
++  have hr := seed_r_pos hp
++  let F (g : ModField U p.r) (n : ℕ) : Curve := f n (g.part (V (n+1)))
++  have hF : Measurable F := Measurable.of_eval fun n=>(hfm n).comp (measurable_mod_part hr (hV (n+1)) hU)
++  refine ⟨((show Measurable (reduceField (U:=U) p.r) from fun _ h=>h).comp measurable_snd).aemeasurable,F,hF,?_⟩
++  have ha (n : ℕ) : ∀ᵐ x∂J,f n (reduceField p.r (restrictField (V (n+1)) x.2))=(x.1 n).exitPath (V n) :=
++    ae_of_ae_map (hJ n).1 ((hJ n).2.symm ▸ hfa n)
++  filter_upwards [ae_all_iff.2 ha] with x hx
++  funext n
++  change f n ((reduceField p.r x.2).part (V (n+1)))=(x.1 n).exitPath (V n)
++  rw [part_reduce hr (hV (n+1)) hφ]
++  exact hx n
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1MeasureCore.lean b/IGBlueprint/Lib/N22_1MeasureCore.lean
+new file mode 100644
+index 0000000..c392142
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1MeasureCore.lean
+@@ -0,0 +1,183 @@
++import IGBlueprint.Lib.N25_2FieldMeas
++
++
++/-!
++# Node 25.2: measure-theoretic steps of the printed route
++
++The printed proof (IG.tex 10380-10411) splits a field on a slightly larger window into Dirichlet
++noise and an independent harmonic part, cuts the harmonic part off, and concludes by Gaussian
++translation; the variation statement comes from shift estimates. This file holds the general
++steps of that route:
++
++* total variation `tv`: bounds, symmetry, triangle inequality, contraction under maps, and the
++  squeeze used to pass to the limit (`tendsto_tv_of`);
++* `Equivalent`: reflexive, symmetric, transitive, preserved by measurable maps;
++* an independent shift (`addLaw ν ρ`, the law of `X + Y` with `Y` independent of `X`) keeps the
++  law equivalent when every fixed shift does (`equivalent_addLaw`);
++* addition of distributions is measurable for the cylinder σ-algebra (`measurableAdd₂_fld`).
++-/
++
++set_option autoImplicit false
++noncomputable section
++
++open MeasureTheory Set Filter Topology
++open scoped ENNReal
++
++namespace IGBlueprint.Lib.N25_2
++
++open IGBlueprint
++
++/-! ### Total variation -/
++
++section TV
++
++variable {X : Type} [MeasurableSpace X] {μ ν ρ : Measure X}
++
++def tvSet (μ ν : Measure X) : Set ℝ :=
++  {r | ∃ A, MeasurableSet A ∧ r = |(μ A).toReal - (ν A).toReal|}
++
++theorem tv_eq (μ ν : Measure X) : tv μ ν = sSup (tvSet μ ν) := rfl
++
++theorem tvSet_bdd [IsFiniteMeasure μ] [IsFiniteMeasure ν] : BddAbove (tvSet μ ν) := by
++  refine ⟨(μ univ).toReal + (ν univ).toReal, ?_⟩
++  rintro _ ⟨A, -, rfl⟩
++  have h1 : (μ A).toReal ≤ (μ univ).toReal :=
++    ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (subset_univ _))
++  have h2 : (ν A).toReal ≤ (ν univ).toReal :=
++    ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (subset_univ _))
++  have h3 := ENNReal.toReal_nonneg (a := μ A)
++  have h4 := ENNReal.toReal_nonneg (a := ν A)
++  rw [abs_le]
++  constructor <;> linarith
++
++theorem le_tv [IsFiniteMeasure μ] [IsFiniteMeasure ν] {A : Set X} (hA : MeasurableSet A) :
++    |(μ A).toReal - (ν A).toReal| ≤ tv μ ν :=
++  le_csSup tvSet_bdd ⟨A, hA, rfl⟩
++
++theorem tv_le {c : ℝ} (h : ∀ A, MeasurableSet A → |(μ A).toReal - (ν A).toReal| ≤ c) :
++    tv μ ν ≤ c :=
++  csSup_le ⟨_, ∅, MeasurableSet.empty, rfl⟩ (by rintro _ ⟨A, hA, rfl⟩; exact h A hA)
++
++theorem tv_nonneg : 0 ≤ tv μ ν :=
++  Real.sSup_nonneg (by rintro _ ⟨A, -, rfl⟩; exact abs_nonneg _)
++
++theorem tv_self : tv μ μ = 0 :=
++  le_antisymm (tv_le fun A _ => by simp) tv_nonneg
++
++theorem tv_comm (μ ν : Measure X) : tv μ ν = tv ν μ := by
++  rw [tv_eq, tv_eq]
++  congr 1
++  ext r
++  constructor <;> rintro ⟨A, hA, rfl⟩ <;> exact ⟨A, hA, abs_sub_comm _ _⟩
++
++theorem tv_triangle [IsFiniteMeasure μ] [IsFiniteMeasure ν] [IsFiniteMeasure ρ] :
++    tv μ ρ ≤ tv μ ν + tv ν ρ :=
++  tv_le fun A hA => (abs_sub_le _ _ _).trans (add_le_add (le_tv hA) (le_tv hA))
++
++theorem tv_map_le [IsFiniteMeasure μ] [IsFiniteMeasure ν] {Y : Type} [MeasurableSpace Y]
++    {f : X → Y} (hf : Measurable f) : tv (μ.map f) (ν.map f) ≤ tv μ ν :=
++  tv_le fun A hA => by
++    rw [Measure.map_apply hf hA, Measure.map_apply hf hA]
++    exact le_tv (hf hA)
++
++/-- Passing to the limit through an intermediate family. -/
++theorem tendsto_tv_of {μ ρ : ℕ → Measure X} [∀ n, IsFiniteMeasure (μ n)]
++    [∀ n, IsFiniteMeasure (ρ n)] [IsFiniteMeasure ν]
++    (h1 : Tendsto (fun n => tv (μ n) (ρ n)) atTop (𝓝 0))
++    (h2 : Tendsto (fun n => tv (ρ n) ν) atTop (𝓝 0)) :
++    Tendsto (fun n => tv (μ n) ν) atTop (𝓝 0) := by
++  have h3 := h1.add h2
++  rw [add_zero] at h3
++  exact squeeze_zero (fun n => tv_nonneg) (fun n => tv_triangle) h3
++
++/-- Mapping by a measurable function preserves variation convergence. -/
++theorem tendsto_tv_map {μ : ℕ → Measure X} [∀ n, IsFiniteMeasure (μ n)] [IsFiniteMeasure ν]
++    {Y : Type} [MeasurableSpace Y] {f : X → Y} (hf : Measurable f)
++    (h : Tendsto (fun n => tv (μ n) ν) atTop (𝓝 0)) :
++    Tendsto (fun n => tv ((μ n).map f) (ν.map f)) atTop (𝓝 0) :=
++  squeeze_zero (fun n => tv_nonneg) (fun n => tv_map_le hf) h
++
++end TV
++
++/-! ### Equivalence of laws -/
++
++section Equiv
++
++variable {X : Type} [MeasurableSpace X] {μ ν ρ : Measure X}
++
++theorem equivalent_refl (μ : Measure X) : Equivalent μ μ :=
++  ⟨Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩
++
++theorem equivalent_symm (h : Equivalent μ ν) : Equivalent ν μ := ⟨h.2, h.1⟩
++
++theorem equivalent_trans (h1 : Equivalent μ ν) (h2 : Equivalent ν ρ) : Equivalent μ ρ :=
++  ⟨h1.1.trans h2.1, h2.2.trans h1.2⟩
++
++theorem equivalent_map {Y : Type} [MeasurableSpace Y] {f : X → Y} (hf : Measurable f)
++    (h : Equivalent μ ν) : Equivalent (μ.map f) (ν.map f) :=
++  ⟨h.1.map hf, h.2.map hf⟩
++
++end Equiv
++
++/-! ### Independent shifts -/
++
++section Shift
++
++variable {E : Type} [MeasurableSpace E] [Add E] [MeasurableAdd₂ E]
++
++/-- The law of `X + Y` for independent `X ∼ ν`, `Y ∼ ρ`. -/
++def addLaw (ν ρ : Measure E) : Measure E := (ν.prod ρ).map fun p => p.1 + p.2
++
++theorem addLaw_apply (ν ρ : Measure E) [SFinite ν] [SFinite ρ] {A : Set E}
++    (hA : MeasurableSet A) : addLaw ν ρ A = ∫⁻ y, ν ((· + y) ⁻¹' A) ∂ρ := by
++  rw [addLaw, Measure.map_apply measurable_add hA, Measure.prod_apply_symm (measurable_add hA)]
++  rfl
++
++/-- An independent shift by an a.s. admissible translation keeps the law equivalent. -/
++theorem equivalent_addLaw (ν ρ : Measure E) [SFinite ν] [IsProbabilityMeasure ρ]
++    (h : ∀ y, Equivalent (ν.map (· + y)) ν) : Equivalent (addLaw ν ρ) ν := by
++  have hshift : ∀ y {A : Set E}, MeasurableSet A → ν ((· + y) ⁻¹' A) = (ν.map (· + y)) A :=
++    fun y A hA => (Measure.map_apply (measurable_add_const y) hA).symm
++  constructor
++  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
++    rw [addLaw_apply ν ρ hA]
++    have : ∀ y, ν ((· + y) ⁻¹' A) = 0 := fun y => by
++      rw [hshift y hA]
++      exact (h y).1 hA0
++    simp [this]
++  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
++    rw [addLaw_apply ν ρ hA] at hA0
++    have hm : Measurable fun y => ν ((· + y) ⁻¹' A) :=
++      measurable_measure_prodMk_right (measurable_add hA)
++    have hae := (lintegral_eq_zero_iff hm).1 hA0
++    obtain ⟨y, hy⟩ := hae.exists
++    have hy' : (ν.map (· + y)) A = 0 := by
++      rw [← hshift y hA]
++      exact hy
++    exact (h y).2 hy'
++
++end Shift
++
++/-! ### Addition of distributions -/
++
++section Fields
++
++variable {U : Window}
++
++theorem measurableAdd₂_fld : MeasurableAdd₂ (Fld U) where
++  measurable_add := measurable_fld_iff.2 fun φ => by
++    show Measurable fun p : Fld U × Fld U => (p.1 + p.2) φ
++    simp only [ContinuousLinearMap.add_apply]
++    exact ((measurable_eval φ).comp measurable_fst).add ((measurable_eval φ).comp measurable_snd)
++
++end Fields
++
++/-! ### Assembly of the two clauses from a common reference law -/
++
++/-- Clause one of 25.2 follows once both laws are equivalent to one reference law on `V`
++(the Dirichlet noise of a slightly larger window, pinned in the gauge). -/
++theorem clause_one_of {V : Window} {μ ν ρ : Measure (Fld V)}
++    (h1 : Equivalent μ ρ) (h2 : Equivalent ν ρ) : Equivalent μ ν :=
++  equivalent_trans h1 (equivalent_symm h2)
++
++end IGBlueprint.Lib.N25_2
+diff --git a/IGBlueprint/Lib/N22_1SeamRatio.lean b/IGBlueprint/Lib/N22_1SeamRatio.lean
+new file mode 100644
+index 0000000..b9b3cdd
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamRatio.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Laws
++import Mathlib.MeasureTheory.Measure.Prod
++import Mathlib.MeasureTheory.Measure.WithDensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++
++/-- The two interface changes commute: if changing the outer law depends
++only on the outer interface and inserting the obstacle only on the inner
++interface, their ratios differ by a single positive constant. -/
++theorem seam_ratio_constant {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
++    {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
++    (w p wk pk : X×Y→ℝ) (δ δk : Y→ℝ) (α β : X→ℝ)
++    (hδ : Measurable δ) (hδk : Measurable δk)
++    (h : ∀ᵐ z∂μ.prod ν,0<w z ∧ 0<δ z.2 ∧ 0<δk z.2 ∧ 0<α z.1 ∧ 0<β z.1 ∧
++      p z=δ z.2*w z ∧ pk z=δk z.2*wk z ∧ wk z=α z.1*w z ∧ pk z=β z.1*p z) :
++    ∃ c : ℝ,0<c ∧ ∀ᵐ z∂μ.prod ν,δ z.2*wk z=c*pk z := by
++  have hEq : ∀ᵐ z∂μ.prod ν,δ z.2/δk z.2=α z.1/β z.1 ∧ 0<α z.1/β z.1 := by
++    filter_upwards [h] with z hz
++    obtain ⟨hw,hδp,hδkp,hα,hβ,hp,hpk,hwk,hpk'⟩ := hz
++    refine ⟨?_ ,div_pos hα hβ⟩
++    have hh : δk z.2*(α z.1*w z)=β z.1*(δ z.2*w z) := by rw [←hwk,←hp,←hpk,←hpk']
++    have hh' : δk z.2*α z.1=β z.1*δ z.2 := by
++      apply mul_right_cancel₀ hw.ne'
++      simpa [mul_assoc] using hh
++    apply (div_eq_div_iff hδkp.ne' hβ.ne').2
++    linarith [show δ z.2*β z.1=β z.1*δ z.2 from mul_comm _ _,show α z.1*δk z.2=δk z.2*α z.1 from mul_comm _ _]
++  obtain ⟨x,hx⟩ := (Measure.ae_ae_of_ae_prod hEq).exists
++  let c := α x/β x
++  have hc : 0<c := by
++    obtain ⟨y,hy⟩ := hx.exists
++    exact hy.2
++  have hY : ∀ᵐ y∂ν,δ y/δk y=c := hx.mono fun _ h=>h.1
++  have hZ : ∀ᵐ z∂μ.prod ν,δ z.2/δk z.2=c := by
++    apply (Measure.ae_prod_iff_ae_ae ?_).2 (ae_of_all _ fun _=>hY)
++    exact measurableSet_eq_fun ((hδ.div hδk).comp measurable_snd) measurable_const
++  refine ⟨c,hc,?_⟩
++  filter_upwards [h,hZ] with z hz he
++  obtain ⟨hw,hδp,hδkp,hα,hβ,hp,hpk,hwk,hpk'⟩ := hz
++  rw [hpk,←mul_assoc,←(div_eq_iff hδkp.ne').1 he]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StopPull.lean b/IGBlueprint/Lib/N22_1StopPull.lean
+new file mode 100644
+index 0000000..2242b57
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StopPull.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N22_1ExitRead
++import IGBlueprint.Lib.N22_1Nested
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N24_5 N29_2Seq
++
++def hitPast (V : Window) : Set PlaneRay := Good ∩ {e | ∃ t,e.η t∉points V}
++
++theorem measurableSet_hitPast (V : Window) : MeasurableSet (hitPast V) := by
++  have he : hitPast V=⋃ n : ℕ,Good ∩ hits (points V)ᶜ (-n) n := by
++    ext e
++    simp only [hitPast,mem_inter_iff,mem_setOf_eq,mem_iUnion]
++    change (e∈Good ∧ {t | e.η t∈(points V)ᶜ}.Nonempty) ↔ _
++    rw [nonempty_iff]
++    simp only [mem_iUnion]
++    constructor
++    · rintro ⟨hg,n,hn⟩;exact ⟨n,hg,hn⟩
++    · rintro ⟨n,hg,hn⟩;exact ⟨hg,n,hn⟩
++  rw [he]
++  exact MeasurableSet.iUnion fun n=>measurableSet_good_hits V.isOpen.isClosed_compl _ _
++
++theorem hitPast_absolute_iff {e : PlaneRay} {V : Window} {T s : ℝ}
++    (hc : e∈planeCont) (hhit : e.η T∉points V) (hprev : ∀ u < T,e.η u∈points V) :
++    e.absolute s∈hitPast V ↔ T ≤ s := by
++  have hcl : Continuous (min s) := continuous_const.min continuous_id
++  have hg : e.absolute s∈Good := ⟨hc.1.1.comp hcl,hc.1.2.comp hcl,hc.2.comp hcl⟩
++  constructor
++  · rintro ⟨_,u,hu⟩
++    by_contra! hs
++    exact hu (hprev _ (lt_of_le_of_lt (min_le_left _ _) hs))
++  · intro hs
++    exact ⟨hg,T,by simpa [PlaneRay.absolute,min_eq_right hs] using hhit⟩
++
++/-- Reading a stopping time on a smaller stopped ray gives a stopping time
++on the original ray. The first exit event is already determined by its
++absolute history through the deterministic observation time. -/
++theorem recordStop_comp_exit {P : Measure PlaneRay} {V O : Window}
++    (hV : 0∈points V) (hVO : points V⊆points O)
++    (hP : ∀ᵐ e∂P,e∈planeCont ∧ e.stoppedAt O ∧ Tendsto e.η atBot (𝓝 0))
++    {τ : PlaneRay→ℝ} (hτ : RecordStop (P.map (fun e=>e.exitRay V)) PlaneRay.absolute τ)
++    (hbound : ∀ᵐ e∂P.map (fun e=>e.exitRay V),τ e≤e.exitTime V) :
++    RecordStop P PlaneRay.absolute (fun e=>τ (e.exitRay V)) := by
++  have hR := aemeasurable_exitRay measurable_id (hP.mono fun _ h=>h.1) V
++  refine ⟨hτ.1.comp_aemeasurable hR,?_⟩
++  intro s
++  obtain ⟨B,hB,hBE⟩ := hτ.2 s
++  obtain ⟨C,hC,rfl⟩ := MeasurableSpace.measurableSet_comap.1 hB
++  refine ⟨(fun e=>e.absolute s) ⁻¹' (C ∪ hitPast V),MeasurableSpace.measurableSet_comap.2
++    ⟨_,hC.union (measurableSet_hitPast V),rfl⟩,?_⟩
++  filter_upwards [hP,ae_of_ae_map hR hBE,ae_of_ae_map hR hbound] with e he hE hb
++  obtain ⟨ht,hT,hstop⟩ := stoppedAt_restrict hV hVO he.2.1 he.1.1.2 he.2.2
++  simp only [id_eq] at hb hE
++  rw [hT] at hb
++  have hhit : e.η (e.exitTime V)∉points V := by
++    have hh := hstop.1
++    change (e.exitRay V).η ((e.exitRay V).exitTime V)∉points V at hh
++    rw [hT] at hh
++    simpa [PlaneRay.exitRay,PlaneRay.absolute] using hh
++  have hprev (u : ℝ) (hu : u<e.exitTime V) : e.η u∈points V := by
++    have hh := hstop.2.1 u (by rwa [hT])
++    simpa [PlaneRay.exitRay,PlaneRay.absolute,min_eq_right hu.le] using hh
++  change τ (e.exitRay V) ≤ s ↔ e.absolute s∈C ∪ hitPast V
++  rw [mem_union,hitPast_absolute_iff he.1 hhit hprev]
++  by_cases h : e.exitTime V ≤ s
++  · simp [h,hb.trans h]
++  · have hh : (e.exitRay V).absolute s=e.absolute s := by
++      simp only [PlaneRay.exitRay,absolute_absolute,min_eq_right (le_of_not_ge h)]
++    simpa [h,hh] using hE
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N25_2.lean b/IGBlueprint/Lib/N25_2.lean
+index 7c37440..2664bd1 100644
+--- a/IGBlueprint/Lib/N25_2.lean
++++ b/IGBlueprint/Lib/N25_2.lean
+@@ -1,183 +1,3 @@
+ import IGBlueprint.Lib.N25_2FieldMeas
+ import IGBlueprint.Gauges
+-
+-/-!
+-# Node 25.2: measure-theoretic steps of the printed route
+-
+-The printed proof (IG.tex 10380-10411) splits a field on a slightly larger window into Dirichlet
+-noise and an independent harmonic part, cuts the harmonic part off, and concludes by Gaussian
+-translation; the variation statement comes from shift estimates. This file holds the general
+-steps of that route:
+-
+-* total variation `tv`: bounds, symmetry, triangle inequality, contraction under maps, and the
+-  squeeze used to pass to the limit (`tendsto_tv_of`);
+-* `Equivalent`: reflexive, symmetric, transitive, preserved by measurable maps;
+-* an independent shift (`addLaw ν ρ`, the law of `X + Y` with `Y` independent of `X`) keeps the
+-  law equivalent when every fixed shift does (`equivalent_addLaw`);
+-* addition of distributions is measurable for the cylinder σ-algebra (`measurableAdd₂_fld`).
+--/
+-
+-set_option autoImplicit false
+-noncomputable section
+-
+-open MeasureTheory Set Filter Topology
+-open scoped ENNReal
+-
+-namespace IGBlueprint.Lib.N25_2
+-
+-open IGBlueprint
+-
+-/-! ### Total variation -/
+-
+-section TV
+-
+-variable {X : Type} [MeasurableSpace X] {μ ν ρ : Measure X}
+-
+-def tvSet (μ ν : Measure X) : Set ℝ :=
+-  {r | ∃ A, MeasurableSet A ∧ r = |(μ A).toReal - (ν A).toReal|}
+-
+-theorem tv_eq (μ ν : Measure X) : tv μ ν = sSup (tvSet μ ν) := rfl
+-
+-theorem tvSet_bdd [IsFiniteMeasure μ] [IsFiniteMeasure ν] : BddAbove (tvSet μ ν) := by
+-  refine ⟨(μ univ).toReal + (ν univ).toReal, ?_⟩
+-  rintro _ ⟨A, -, rfl⟩
+-  have h1 : (μ A).toReal ≤ (μ univ).toReal :=
+-    ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (subset_univ _))
+-  have h2 : (ν A).toReal ≤ (ν univ).toReal :=
+-    ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (subset_univ _))
+-  have h3 := ENNReal.toReal_nonneg (a := μ A)
+-  have h4 := ENNReal.toReal_nonneg (a := ν A)
+-  rw [abs_le]
+-  constructor <;> linarith
+-
+-theorem le_tv [IsFiniteMeasure μ] [IsFiniteMeasure ν] {A : Set X} (hA : MeasurableSet A) :
+-    |(μ A).toReal - (ν A).toReal| ≤ tv μ ν :=
+-  le_csSup tvSet_bdd ⟨A, hA, rfl⟩
+-
+-theorem tv_le {c : ℝ} (h : ∀ A, MeasurableSet A → |(μ A).toReal - (ν A).toReal| ≤ c) :
+-    tv μ ν ≤ c :=
+-  csSup_le ⟨_, ∅, MeasurableSet.empty, rfl⟩ (by rintro _ ⟨A, hA, rfl⟩; exact h A hA)
+-
+-theorem tv_nonneg : 0 ≤ tv μ ν :=
+-  Real.sSup_nonneg (by rintro _ ⟨A, -, rfl⟩; exact abs_nonneg _)
+-
+-theorem tv_self : tv μ μ = 0 :=
+-  le_antisymm (tv_le fun A _ => by simp) tv_nonneg
+-
+-theorem tv_comm (μ ν : Measure X) : tv μ ν = tv ν μ := by
+-  rw [tv_eq, tv_eq]
+-  congr 1
+-  ext r
+-  constructor <;> rintro ⟨A, hA, rfl⟩ <;> exact ⟨A, hA, abs_sub_comm _ _⟩
+-
+-theorem tv_triangle [IsFiniteMeasure μ] [IsFiniteMeasure ν] [IsFiniteMeasure ρ] :
+-    tv μ ρ ≤ tv μ ν + tv ν ρ :=
+-  tv_le fun A hA => (abs_sub_le _ _ _).trans (add_le_add (le_tv hA) (le_tv hA))
+-
+-theorem tv_map_le [IsFiniteMeasure μ] [IsFiniteMeasure ν] {Y : Type} [MeasurableSpace Y]
+-    {f : X → Y} (hf : Measurable f) : tv (μ.map f) (ν.map f) ≤ tv μ ν :=
+-  tv_le fun A hA => by
+-    rw [Measure.map_apply hf hA, Measure.map_apply hf hA]
+-    exact le_tv (hf hA)
+-
+-/-- Passing to the limit through an intermediate family. -/
+-theorem tendsto_tv_of {μ ρ : ℕ → Measure X} [∀ n, IsFiniteMeasure (μ n)]
+-    [∀ n, IsFiniteMeasure (ρ n)] [IsFiniteMeasure ν]
+-    (h1 : Tendsto (fun n => tv (μ n) (ρ n)) atTop (𝓝 0))
+-    (h2 : Tendsto (fun n => tv (ρ n) ν) atTop (𝓝 0)) :
+-    Tendsto (fun n => tv (μ n) ν) atTop (𝓝 0) := by
+-  have h3 := h1.add h2
+-  rw [add_zero] at h3
+-  exact squeeze_zero (fun n => tv_nonneg) (fun n => tv_triangle) h3
+-
+-/-- Mapping by a measurable function preserves variation convergence. -/
+-theorem tendsto_tv_map {μ : ℕ → Measure X} [∀ n, IsFiniteMeasure (μ n)] [IsFiniteMeasure ν]
+-    {Y : Type} [MeasurableSpace Y] {f : X → Y} (hf : Measurable f)
+-    (h : Tendsto (fun n => tv (μ n) ν) atTop (𝓝 0)) :
+-    Tendsto (fun n => tv ((μ n).map f) (ν.map f)) atTop (𝓝 0) :=
+-  squeeze_zero (fun n => tv_nonneg) (fun n => tv_map_le hf) h
+-
+-end TV
+-
+-/-! ### Equivalence of laws -/
+-
+-section Equiv
+-
+-variable {X : Type} [MeasurableSpace X] {μ ν ρ : Measure X}
+-
+-theorem equivalent_refl (μ : Measure X) : Equivalent μ μ :=
+-  ⟨Measure.AbsolutelyContinuous.rfl, Measure.AbsolutelyContinuous.rfl⟩
+-
+-theorem equivalent_symm (h : Equivalent μ ν) : Equivalent ν μ := ⟨h.2, h.1⟩
+-
+-theorem equivalent_trans (h1 : Equivalent μ ν) (h2 : Equivalent ν ρ) : Equivalent μ ρ :=
+-  ⟨h1.1.trans h2.1, h2.2.trans h1.2⟩
+-
+-theorem equivalent_map {Y : Type} [MeasurableSpace Y] {f : X → Y} (hf : Measurable f)
+-    (h : Equivalent μ ν) : Equivalent (μ.map f) (ν.map f) :=
+-  ⟨h.1.map hf, h.2.map hf⟩
+-
+-end Equiv
+-
+-/-! ### Independent shifts -/
+-
+-section Shift
+-
+-variable {E : Type} [MeasurableSpace E] [Add E] [MeasurableAdd₂ E]
+-
+-/-- The law of `X + Y` for independent `X ∼ ν`, `Y ∼ ρ`. -/
+-def addLaw (ν ρ : Measure E) : Measure E := (ν.prod ρ).map fun p => p.1 + p.2
+-
+-theorem addLaw_apply (ν ρ : Measure E) [SFinite ν] [SFinite ρ] {A : Set E}
+-    (hA : MeasurableSet A) : addLaw ν ρ A = ∫⁻ y, ν ((· + y) ⁻¹' A) ∂ρ := by
+-  rw [addLaw, Measure.map_apply measurable_add hA, Measure.prod_apply_symm (measurable_add hA)]
+-  rfl
+-
+-/-- An independent shift by an a.s. admissible translation keeps the law equivalent. -/
+-theorem equivalent_addLaw (ν ρ : Measure E) [SFinite ν] [IsProbabilityMeasure ρ]
+-    (h : ∀ y, Equivalent (ν.map (· + y)) ν) : Equivalent (addLaw ν ρ) ν := by
+-  have hshift : ∀ y {A : Set E}, MeasurableSet A → ν ((· + y) ⁻¹' A) = (ν.map (· + y)) A :=
+-    fun y A hA => (Measure.map_apply (measurable_add_const y) hA).symm
+-  constructor
+-  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
+-    rw [addLaw_apply ν ρ hA]
+-    have : ∀ y, ν ((· + y) ⁻¹' A) = 0 := fun y => by
+-      rw [hshift y hA]
+-      exact (h y).1 hA0
+-    simp [this]
+-  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
+-    rw [addLaw_apply ν ρ hA] at hA0
+-    have hm : Measurable fun y => ν ((· + y) ⁻¹' A) :=
+-      measurable_measure_prodMk_right (measurable_add hA)
+-    have hae := (lintegral_eq_zero_iff hm).1 hA0
+-    obtain ⟨y, hy⟩ := hae.exists
+-    have hy' : (ν.map (· + y)) A = 0 := by
+-      rw [← hshift y hA]
+-      exact hy
+-    exact (h y).2 hy'
+-
+-end Shift
+-
+-/-! ### Addition of distributions -/
+-
+-section Fields
+-
+-variable {U : Window}
+-
+-theorem measurableAdd₂_fld : MeasurableAdd₂ (Fld U) where
+-  measurable_add := measurable_fld_iff.2 fun φ => by
+-    show Measurable fun p : Fld U × Fld U => (p.1 + p.2) φ
+-    simp only [ContinuousLinearMap.add_apply]
+-    exact ((measurable_eval φ).comp measurable_fst).add ((measurable_eval φ).comp measurable_snd)
+-
+-end Fields
+-
+-/-! ### Assembly of the two clauses from a common reference law -/
+-
+-/-- Clause one of 25.2 follows once both laws are equivalent to one reference law on `V`
+-(the Dirichlet noise of a slightly larger window, pinned in the gauge). -/
+-theorem clause_one_of {V : Window} {μ ν ρ : Measure (Fld V)}
+-    (h1 : Equivalent μ ρ) (h2 : Equivalent ν ρ) : Equivalent μ ν :=
+-  equivalent_trans h1 (equivalent_symm h2)
+-
+-end IGBlueprint.Lib.N25_2
++import IGBlueprint.Lib.N22_1MeasureCore
+diff --git a/IGBlueprint/Lib/N25_2CM.lean b/IGBlueprint/Lib/N25_2CM.lean
+index 73fdd4a..7baea1b 100644
+--- a/IGBlueprint/Lib/N25_2CM.lean
++++ b/IGBlueprint/Lib/N25_2CM.lean
+@@ -1,81 +1,4 @@
+ import IGBlueprint.Lib.N25_2
+ import IGBlueprint.Lib.N25_2FieldBasics
+ import LQGMetric.Papers.MQ.ZBCM
+-
+-/-!
+-# Node 25.2, (R3): Cameron–Martin for the Dirichlet field
+-
+-For a zero-boundary field `h` on an admissible nonempty window `W` and `f` smooth with compact
+-support in `W`, the laws of `h + f` and `h` on `Fld W` are equivalent (`equivalent_shift_zb`).
+-
+-Route: Leo's `LQGMetric.MQ.map_tiltMeasure_cmSigma` (the law of the shifted pairings is the law of
+-the pairings under the tilt `exp(⟨h, −Δf/2π⟩ − (f,f)_∇/2) · P`); a tilt by a positive density is
+-equivalent to `P`; the cylinder σ-algebra of `Fld W` is the pull-back of the product σ-algebra by
+-the pairings, so `≪` between the laws of the pairings gives `≪` on `Fld W` (`ac_of_map_ev`).
+--/
+-
+-set_option autoImplicit false
+-noncomputable section
+-
+-open MeasureTheory ProbabilityTheory Set
+-open scoped ENNReal
+-
+-namespace IGBlueprint.Lib.N25_2
+-
+-open LQGMetric QuantumZipper.CameronMartin
+-
+-variable {W : Window}
+-
+-/-- The pairings of a field. -/
+-def ev (T : Fld W) : Test W → ℝ := fun φ => T φ
+-
+-theorem measurable_ev : Measurable (ev (W := W)) := fun _ hs => ⟨_, hs, rfl⟩
+-
+-/-- The cylinder σ-algebra is pulled back by the pairings. -/
+-theorem ac_of_map_ev {μ ν : Measure (Fld W)} (h : μ.map ev ≪ ν.map ev) : μ ≪ ν := by
+-  refine Measure.AbsolutelyContinuous.mk fun s hs hνs => ?_
+-  rcases hs with ⟨B, hB, rfl⟩
+-  have h1 : ν.map ev B = ν (ev ⁻¹' B) := Measure.map_apply measurable_ev hB
+-  have h2 : μ.map ev B = μ (ev ⁻¹' B) := Measure.map_apply measurable_ev hB
+-  show μ (ev ⁻¹' B) = 0
+-  rw [← h2]
+-  exact h (by rw [h1]; exact hνs)
+-
+-/-- **Cameron–Martin for the Dirichlet field** on `Fld W`. -/
+-theorem equivalent_shift_zb (hadm : ZBAdmissible W) (hne : (points W).Nonempty)
+-    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {h : Ω → Fld W}
+-    (hh : IsZeroBoundaryGFF W h P) (f : MarkovZB.zsSub (W : Set ℂ)) :
+-    Equivalent ((P.map h).map (· + regular W f.1)) (P.map h) := by
+-  set X : Test W → Ω → ℝ := fun φ ω => h ω φ with hXdef
+-  have hX : IsZBGFFProcess W X P := hh.process
+-  have hloc : LocallyIntegrableOn f.1 (points W) :=
+-    f.2.1.continuous.locallyIntegrable.locallyIntegrableOn _
+-  have hadd := measurable_add_fld (regular W f.1)
+-  have hpath : Measurable fun ω (j : Test W) => X j ω := measurable_ev.comp hh.measurable
+-  have L1 : ((P.map h).map (· + regular W f.1)).map ev =
+-      P.map (fun ω j => X j ω + ∫ x, f.1 x * j x) := by
+-    rw [Measure.map_map measurable_ev hadd, Measure.map_map (measurable_ev.comp hadd)
+-      hh.measurable]
+-    congr 1
+-    funext ω j
+-    show (h ω + regular W f.1) j = h ω j + ∫ x, f.1 x * j x
+-    rw [show (h ω + regular W f.1) j = h ω j + regular W f.1 j from rfl, regular_apply hloc]
+-  have L2 : (P.map h).map ev = P.map (fun ω j => X j ω) := by
+-    rw [Measure.map_map measurable_ev hh.measurable]
+-    rfl
+-  have hcm := MQ.map_tiltMeasure_cmSigma hadm hne hX f
+-  have hdens : Measurable fun ω => ((tiltDensity X P (MQ.cmSigma f) ω).toNNReal : ℝ≥0∞) :=
+-    (measurable_tiltDensity hX.gaussian hX.measurable _).real_toNNReal.coe_nnreal_ennreal
+-  have hT1 : tiltMeasure X P (MQ.cmSigma f) ≪ P := withDensity_absolutelyContinuous _ _
+-  have hT2 : P ≪ tiltMeasure X P (MQ.cmSigma f) :=
+-    withDensity_absolutelyContinuous' hdens.aemeasurable
+-      (Filter.Eventually.of_forall fun ω => by
+-        simp only [ne_eq, ENNReal.coe_eq_zero, Real.toNNReal_eq_zero, not_le]
+-        exact Real.exp_pos _)
+-  refine ⟨ac_of_map_ev ?_, ac_of_map_ev ?_⟩
+-  · rw [L1, L2, ← hcm]
+-    exact hT1.map hpath
+-  · rw [L1, L2, ← hcm]
+-    exact hT2.map hpath
+-
+-end IGBlueprint.Lib.N25_2
++import IGBlueprint.Lib.N22_1CMCore
+diff --git a/IGBlueprint/Lib/N25_2Cut.lean b/IGBlueprint/Lib/N25_2Cut.lean
+index 67b12fd..32f1cfa 100644
+--- a/IGBlueprint/Lib/N25_2Cut.lean
++++ b/IGBlueprint/Lib/N25_2Cut.lean
+@@ -1,167 +1,4 @@
+ import IGBlueprint.Lib.N25_2Markov
+ import IGBlueprint.CompactExits
+ import Mathlib.Analysis.Complex.Harmonic.Analytic
+-
+-/-!
+-# Node 25.2, (R4): cutting off the harmonic part, and the proper side of clause one
+-
+-"Cutting off `H` gives equivalence" (IG.tex 10385-10386), for the proper field:
+-
+-* `exists_cutoff` (R4): a harmonic function on `W` agrees on `V` (with `closure V` compact in `W`)
+-  with a smooth function of compact support in `W` (a smooth bump equal to `1` on `closure V`).
+-* `equivalent_add_indep`: an independent shift that almost surely keeps the law equivalent keeps
+-  it equivalent.
+-* `proper_equiv_ref`: for `W ≤ U` and `closure V` compact in `W`, the restriction to `V` of the
+-  proper field on `U` is equivalent to that of the Dirichlet field on `W` (R1 + R3 + R4).
+--/
+-
+-set_option autoImplicit false
+-noncomputable section
+-
+-open MeasureTheory ProbabilityTheory Set Filter Topology
+-open scoped ENNReal
+-
+-namespace IGBlueprint.Lib.N25_2
+-
+-open LQGMetric InteractingSLE.GFF
+-
+-/-- **(R4)** A harmonic function on `W` agrees on `V` with a function in `C_c^∞(W)`. -/
+-theorem exists_cutoff {V W : Window} (hVc : IsCompact (closure (points V)))
+-    (hVW : closure (points V) ⊆ points W) {g : ℂ → ℝ} (hg : Harmonic (points W) g) :
+-    ∃ f : ℂ → ℝ, f ∈ QuantumZipper.zeroSpace (points W) ∧ ∀ z ∈ points V, f z = g z := by
+-  obtain ⟨O, hO, hVO, hOW, hOc⟩ :=
+-    exists_open_between_and_isCompact_closure hVc W.isOpen hVW
+-  obtain ⟨χ, hχ, -, hχs, hχ1⟩ := exists_contDiff_support_eq_eq_one_iff
+-    (n := (⊤ : ℕ∞)) hO isClosed_closure hVO
+-  have hcs : HasCompactSupport χ := by
+-    rw [HasCompactSupport, tsupport, hχs]
+-    exact hOc
+-  refine ⟨fun z => χ z * g z, ⟨?_, hcs.mul_right, ?_⟩, fun z hz => ?_⟩
+-  · rw [contDiff_iff_contDiffAt]
+-    intro x
+-    by_cases hx : x ∈ points W
+-    · exact hχ.contDiffAt.mul (HarmonicAt.analyticAt (hg x hx)).contDiffAt
+-    · have hxO : x ∉ closure O := fun h => hx (hOW h)
+-      have hev : (fun z => χ z * g z) =ᶠ[𝓝 x] fun _ => 0 := by
+-        filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hxO] with z hz
+-        have hz0 : χ z = 0 := by
+-          by_contra h
+-          have hzO : z ∈ O := hχs ▸ Function.mem_support.2 h
+-          exact hz (subset_closure hzO)
+-        rw [hz0, zero_mul]
+-      exact contDiffAt_const.congr_of_eventuallyEq hev
+-  · refine (tsupport_mul_subset_left (f := χ) (g := g)).trans ?_
+-    rw [tsupport, hχs]
+-    exact hOW
+-  · have h1 : χ z = 1 := (hχ1 z).1 (subset_closure hz)
+-    simp only [h1, one_mul]
+-
+-variable {U V W : Window}
+-
+-theorem restrictDist_add (S T : Fld W) :
+-    restrictDist V (S + T) = restrictDist V S + restrictDist V T :=
+-  fld_ext fun _ => rfl
+-
+-theorem restrictDist_restrictDist (hVW : V ≤ W) (hWU : W ≤ U) (T : Fld U) :
+-    restrictDist V (restrictDist W T) = restrictDist V T :=
+-  fld_ext fun φ => by
+-    rw [restrictDist_apply, restrictDist_apply, restrictDist_apply]
+-    congr 1
+-    ext z
+-    rw [coe_testIncl hWU, coe_testIncl hVW, coe_testIncl (hVW.trans hWU)]
+-
+-/-- An independent shift that almost surely keeps the law equivalent keeps it equivalent. -/
+-theorem equivalent_add_indep {E : Type} [MeasurableSpace E] [Add E] [MeasurableAdd₂ E]
+-    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X Y : Ω → E}
+-    (hX : Measurable X) (hY : Measurable Y) (hXY : IndepFun X Y P)
+-    (h : ∀ᵐ ω ∂P, Equivalent ((P.map X).map (· + Y ω)) (P.map X)) :
+-    Equivalent (P.map fun ω => X ω + Y ω) (P.map X) := by
+-  set ν := P.map X
+-  have hlaw : P.map (fun ω => X ω + Y ω) = addLaw ν (P.map Y) := by
+-    rw [addLaw, ← (indepFun_iff_map_prod_eq_prod_map_map hX.aemeasurable hY.aemeasurable).1 hXY,
+-      Measure.map_map measurable_add (hX.prodMk hY)]
+-    rfl
+-  have hshift : ∀ y {A : Set E}, MeasurableSet A → ν ((· + y) ⁻¹' A) = (ν.map (· + y)) A :=
+-    fun y A hA => (Measure.map_apply (measurable_add_const y) hA).symm
+-  have hint : ∀ {A : Set E}, MeasurableSet A →
+-      addLaw ν (P.map Y) A = ∫⁻ ω, ν ((· + Y ω) ⁻¹' A) ∂P := by
+-    intro A hA
+-    rw [addLaw_apply ν _ hA, lintegral_map (f := fun y => ν ((· + y) ⁻¹' A))
+-      (measurable_measure_prodMk_right (measurable_add hA)) hY]
+-  rw [hlaw]
+-  constructor
+-  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
+-    rw [hint hA]
+-    refine (lintegral_congr_ae ?_).trans lintegral_zero
+-    filter_upwards [h] with ω hω
+-    rw [hshift _ hA]
+-    exact hω.1 hA0
+-  · refine Measure.AbsolutelyContinuous.mk fun A hA hA0 => ?_
+-    rw [hint hA] at hA0
+-    have hm : Measurable fun ω => ν ((· + Y ω) ⁻¹' A) :=
+-      (measurable_measure_prodMk_right (measurable_add hA)).comp hY
+-    have hae := (lintegral_eq_zero_iff hm).1 hA0
+-    obtain ⟨ω, hω0, hωe⟩ := (hae.and h).exists
+-    have h0 : (ν.map (· + Y ω)) A = 0 := by
+-      rw [← hshift _ hA]
+-      exact hω0
+-    exact hωe.2 h0
+-
+-/-- **Clause one, proper side**: the proper field on `U`, seen in `V`, is equivalent to the
+-Dirichlet field on `W`, seen in `V`. -/
+-theorem proper_equiv_ref (hU : ZBAdmissible U) {m : ℂ → ℝ} (hm : Harmonic (points U) m)
+-    (hWU : W ≤ U) (hVc : IsCompact (closure (points V)))
+-    (hVW : closure (points V) ⊆ points W) (hWne : (points W).Nonempty) :
+-    Equivalent ((gffLaw U m).map (restrictField (U := U) V))
+-      ((gffLaw W fun _ => 0).map (restrictField (U := W) V)) := by
+-  have hVW' : V ≤ W := fun z hz => hVW (subset_closure hz)
+-  have hW : ZBAdmissible W := zbAdmissible_mono hWU hU
+-  have hml : LocallyIntegrableOn m (points U) :=
+-    (continuousOn_of_harmonic hm).locallyIntegrableOn U.isOpen.measurableSet
+-  haveI := isProbabilityMeasure_gffLaw hU hml
+-  have := isProbabilityMeasure_gffLaw hW (m := fun _ => 0) locallyIntegrableOn_zero
+-  have : MeasurableAdd₂ (Fld V) := measurableAdd₂_fld
+-  obtain ⟨Z, K, hZ, hK, hZgff, hind, hharm, hsplit⟩ := proper_markov hU hm hWU
+-  set R : Fld W → Fld V := restrictDist V
+-  have hR : Measurable R := measurable_restrictDist V
+-  have e1 : (gffLaw U m).map (restrictField V) =
+-      (gffLaw U m).map (fun T => R (Z T) + R (K T)) := by
+-    congr 1
+-    funext T
+-    rw [restrictField_eq (hVW'.trans hWU), ← restrictDist_restrictDist hVW' hWU,
+-      ← restrictField_eq hWU, hsplit, restrictDist_add]
+-  have e3 : (gffLaw U m).map (fun T => R (Z T)) = (gffLaw W fun _ => 0).map R := by
+-    show (gffLaw U m).map (R ∘ Z) = _
+-    rw [← Measure.map_map hR hZ, map_eq_gffLaw_zero hW hZgff]
+-  have e2 : (gffLaw W fun _ => 0).map (restrictField V) = (gffLaw U m).map (fun T => R (Z T)) := by
+-    rw [e3]
+-    congr 1
+-    funext T
+-    exact restrictField_eq hVW' T
+-  rw [e1, e2]
+-  refine equivalent_add_indep (hR.comp hZ) (hR.comp hK) (hind.comp hR hR) ?_
+-  filter_upwards [hharm] with T hT
+-  obtain ⟨g, hg, hgT⟩ := hT
+-  obtain ⟨f, hf, hfg⟩ := exists_cutoff hVc hVW hg
+-  have hfloc : LocallyIntegrableOn f (points W) :=
+-    hf.1.continuous.locallyIntegrable.locallyIntegrableOn _
+-  have hKf : R (K T) = R (regular W f) := fld_ext fun φ => by
+-    show K T (testIncl V W φ) = regular W f (testIncl V W φ)
+-    rw [hgT _ (testIncl V W φ).tsupport_subset, regular_apply hfloc]
+-    congr 1
+-    funext z
+-    rw [coe_testIncl hVW']
+-    by_cases hz : z ∈ points V
+-    · rw [hfg z hz]
+-    · rw [image_eq_zero_of_notMem_tsupport (fun h => hz (φ.tsupport_subset h)), mul_zero,
+-        mul_zero]
+-  rw [hKf, e3, Measure.map_map (measurable_add_fld _) hR]
+-  have e4 : (fun x => x + R (regular W f)) ∘ R = R ∘ (· + regular W f) := by
+-    funext x
+-    simp only [Function.comp_apply, R, restrictDist_add]
+-  rw [e4, ← Measure.map_map hR (measurable_add_fld _)]
+-  have hcm := equivalent_shift_zb hW hWne (isZeroBoundaryGFF_gffLaw_zero hW) ⟨f, hf⟩
+-  rw [Measure.map_id] at hcm
+-  exact equivalent_map hR hcm
+-
+-end IGBlueprint.Lib.N25_2
++import IGBlueprint.Lib.N22_1CutCore
+diff --git a/IGBlueprint/Lib/N25_2Markov.lean b/IGBlueprint/Lib/N25_2Markov.lean
+index 0755703..bcf8421 100644
+--- a/IGBlueprint/Lib/N25_2Markov.lean
++++ b/IGBlueprint/Lib/N25_2Markov.lean
+@@ -3,119 +3,4 @@ import IGBlueprint.Lib.N25_2CM
+ import IGBlueprint.Lib.N25_2GffLaw
+ import InteractingSLE.GFF.Markov
+ import InteractingSLE.WangWu.ReverseContactMartFilt2Markov
+-
+-/-!
+-# Node 25.2, (R1): Markov decomposition of the proper field
+-
+-"In a slightly larger relatively compact open set decompose either field into Dirichlet noise and an
+-independent harmonic `H`" (IG.tex 10381-10383), for the proper field.
+-
+-* `gff_iff`: `GFF P h m` says that `h − m` is a zero-boundary field (Leo's `IsZeroBoundaryGFF`).
+-* `gff_gffLaw`: on an admissible window the proper field exists, so `gffLaw U m` is its law
+-  (zero-boundary field from Leo's field on `ℂ` and SCC's version, as in Leo's
+-  `exists_markovMap`).
+-* `isZeroBoundaryGFF_gffLaw_zero`: `gffLaw W 0` is the law of the zero-boundary field on `W`.
+-* `proper_markov` (R1): for `W ≤ U`, the restriction of the proper field to `W` has law
+-  `addLaw (gffLaw W 0) ρ`, with `ρ` carried by distributions that are harmonic functions on `W`
+-  (Leo's `exists_markovMap`, Proposition 3.1 of the specification).
+--/
+-
+-set_option autoImplicit false
+-noncomputable section
+-
+-open MeasureTheory ProbabilityTheory Set
+-open scoped ENNReal
+-
+-namespace IGBlueprint.Lib.N25_2
+-
+-open LQGMetric InteractingSLE.GFF
+-
+-variable {U W : Window}
+-
+-/-- `restrictField` is Leo's `restrictDist` on a subwindow. -/
+-theorem restrictField_eq (hWU : W ≤ U) (T : Fld U) : restrictField W T = restrictDist W T := by
+-  have hasT : ∀ φ : Test W, asTest U φ = testIncl W U φ := fun φ => by
+-    have hex : ∃ ψ : Test U, ∀ z, ψ z = φ z :=
+-      ⟨testIncl W U φ, fun z => by rw [coe_testIncl hWU]⟩
+-    have hspec : ∀ z, asTest U φ z = φ z := by
+-      unfold asTest
+-      exact Classical.epsilon_spec hex
+-    ext z
+-    rw [hspec z, coe_testIncl hWU]
+-  have hex : ∃ k : Fld W, ∀ φ : Test W, k φ = T (asTest U φ) :=
+-    ⟨restrictDist W T, fun φ => by rw [restrictDist_apply, hasT]⟩
+-  have hspec : ∀ φ : Test W, restrictField W T φ = T (asTest U φ) := by
+-    unfold restrictField
+-    exact Classical.epsilon_spec hex
+-  exact fld_ext fun φ => by rw [hspec, restrictDist_apply, hasT]
+-
+-theorem measurable_restrictField (hWU : W ≤ U) : Measurable (restrictField (U := U) W) := by
+-  have : restrictField (U := U) W = restrictDist W := funext (restrictField_eq hWU)
+-  rw [this]
+-  exact measurable_restrictDist W
+-
+-/-- The law of the sum of two independent fields. -/
+-theorem map_add_eq_addLaw {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+-    {X Y : Ω → Fld W} (hX : Measurable X) (hY : Measurable Y) (hXY : IndepFun X Y P) :
+-    P.map (fun ω => X ω + Y ω) = addLaw (P.map X) (P.map Y) := by
+-  have : MeasurableAdd₂ (Fld W) := measurableAdd₂_fld
+-  rw [addLaw, ← (indepFun_iff_map_prod_eq_prod_map_map hX.aemeasurable hY.aemeasurable).1 hXY,
+-    Measure.map_map measurable_add (hX.prodMk hY)]
+-  rfl
+-
+-theorem continuousOn_of_harmonic {g : ℂ → ℝ} {A : Set ℂ}
+-    (hg : InnerProductSpace.HarmonicOnNhd g A) : ContinuousOn g A :=
+-  fun x hx => (hg x hx).1.continuousAt.continuousWithinAt
+-
+-/-- **(R1)** The Markov decomposition of the proper field: on `gffLaw U m`, the restriction to
+-`W ≤ U` is a zero-boundary field `Z` on `W` plus an independent `K` that is almost surely a
+-harmonic function on `W`. -/
+-theorem proper_markov (hU : ZBAdmissible U) {m : ℂ → ℝ} (hm : Harmonic (points U) m)
+-    (hWU : W ≤ U) :
+-    ∃ Z K : Fld U → Fld W, Measurable Z ∧ Measurable K ∧
+-      IsZeroBoundaryGFF W Z (gffLaw U m) ∧ IndepFun Z K (gffLaw U m) ∧
+-      (∀ᵐ T ∂gffLaw U m, HarmonicDist (K T) (points W)) ∧
+-      ∀ T, restrictField W T = Z T + K T := by
+-  have hmc : ContinuousOn m (points U) := continuousOn_of_harmonic hm
+-  have hml : LocallyIntegrableOn m (points U) := hmc.locallyIntegrableOn U.isOpen.measurableSet
+-  haveI := isProbabilityMeasure_gffLaw hU hml
+-  set μ := gffLaw U m
+-  set A : Fld U → Fld U := fun T => T - regular U m
+-  have hA : IsZeroBoundaryGFF U A μ := isZeroBoundaryGFF_gffLaw hU hml
+-  have hW : ZBAdmissible W := zbAdmissible_mono hWU hU
+-  obtain ⟨G, hGm, hG⟩ := exists_markovMap hWU hU
+-  have hd := hG hA
+-  have hAm : Measurable A := hA.measurable
+-  set X₁ : Fld U → Fld W := fun T => restrictDist W (G (A T))
+-  set X₂ : Fld U → Fld W := fun T => restrictDist W (A T - G (A T) + regular U m)
+-  have hX₁ : Measurable X₁ := (measurable_restrictDist W).comp (hGm.comp hAm)
+-  have hsub : Measurable fun T : Fld U => A T - G (A T) :=
+-    measurable_distOn_iff.2 fun φ =>
+-      ((measurable_distOn_apply φ).comp hAm).sub ((measurable_distOn_apply φ).comp (hGm.comp hAm))
+-  have hX₂ : Measurable X₂ :=
+-    (measurable_restrictDist W).comp ((measurable_add_fld _).comp hsub)
+-  have hind : IndepFun X₁ X₂ μ := by
+-    have := hd.indepFun.comp (measurable_restrictDist W)
+-      ((measurable_restrictDist W).comp (measurable_add_fld (regular U m)))
+-    exact this
+-  have hsplit : ∀ T, restrictField W T = X₁ T + X₂ T := fun T => by
+-    rw [restrictField_eq hWU]
+-    refine fld_ext fun φ => ?_
+-    simp only [X₁, X₂, A, restrictDist_apply]
+-    show T _ = G (T - regular U m) _ + ((T - regular U m) - G (T - regular U m) + regular U m) _
+-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply]
+-    ring_nf
+-    try rfl
+-  refine ⟨X₁, X₂, hX₁, hX₂, hd.isZeroBoundaryGFF, hind, ?_, hsplit⟩
+-  filter_upwards [hd.ae_harmonic] with T ⟨g, hg, hgT⟩
+-  refine ⟨g + m, fun x hx => (hg x hx).add (hm x (hWU hx)), fun φ _ => ?_⟩
+-  have h1 : X₂ T φ = restrictDist W (A T - G (A T)) φ + regular U m (testIncl W U φ) := rfl
+-  rw [h1, hgT φ, regular_apply hml, coe_testIncl hWU, ← integral_add
+-    (integrable_mul_test (continuousOn_of_harmonic hg) φ)
+-    (integrable_mul_test (hmc.mono hWU) φ)]
+-  congr 1
+-  funext z
+-  simp only [Pi.add_apply]
+-  ring
+-
+-end IGBlueprint.Lib.N25_2
++import IGBlueprint.Lib.N22_1MarkovCore

@@ -1,0 +1,19 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N6_3OpeningMobius.lean:111:48: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'IGBlueprint.Lib.N6_3OpeningMobius.continuous_ψ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.ψ_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.injective_ψ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.ψ_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.ψ_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.ψ_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.ψ_neg_pt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.localCoord_ψ_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.continuous_denom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.hasDerivAt_localCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.continuousAt_argument' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.denom_pos_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.argOf_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.denom_re_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.real_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningMobius.real_argument' depends on axioms: [propext, Classical.choice, Quot.sound]

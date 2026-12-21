@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N76_1ChartGeometry.lower_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChartGeometry.derivative_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChartGeometry.circle_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]

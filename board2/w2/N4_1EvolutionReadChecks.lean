@@ -1,0 +1,16 @@
+import IGBlueprint.Lib.N4_1AmbientCanonicalClock
+import IGBlueprint.Lib.N4_1AmbientEvolutionPoint
+import IGBlueprint.Lib.N4_1AmbientEvolutionCoeff
+import IGBlueprint.Lib.N4_1AmbientEvolutionMeanRead
+import IGBlueprint.Lib.N4_1AmbientEvolutionAnnounce
+
+open IGBlueprint.Lib.N4_1
+#print axioms ambient_canonical_clock_data
+#print axioms ambient_evolution_point_mean
+#print axioms ambientProtectedCoeff
+#print axioms ambient_protected_coeff_slab
+#print axioms ambient_protected_coeff_data
+#print axioms ambientEvolutionMean
+#print axioms ambientEvolutionMean_spec
+#print axioms ambient_evolution_protected_poisson
+#print axioms ambient_evolution_point_announcing_stops

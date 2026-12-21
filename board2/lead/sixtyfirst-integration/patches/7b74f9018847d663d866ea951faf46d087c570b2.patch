@@ -1,0 +1,173 @@
+diff --git a/IGBlueprint/Lib/N22_1AnchorSampler.lean b/IGBlueprint/Lib/N22_1AnchorSampler.lean
+new file mode 100644
+index 00000000..356afd1d
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AnchorSampler.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N22_1EntranceSampler
++import IGBlueprint.Lib.N22_1ReindexLaw
++import IGBlueprint.Lib.N22_1MarkedRecord
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N21_3 LQGMetric
++
++/-- One entrance intensity component, with the integer lift fixed at an
++arbitrary deterministic anchor instead of time zero. -/
++def anchoredSampler (p : Seed) (a : ℝ) (i : ℤ) (F : EntranceSample→PlaneField) (x : EntranceSample) : PlaneRay×PlaneField :=
++    absoluteSampler p F (x,i-(entranceJoin p x).1.index a)
++
++theorem measurable_entrance_index (p : Seed) (a : ℝ) : Measurable (fun x : EntranceSample=>(entranceJoin p x).1.index a) := by
++  have he : Measurable (fun x : EntranceSample=>(entranceJoin p x).1) := measurable_fst.comp (measurable_entranceJoin p)
++  have hc (x : EntranceSample) : (entranceJoin p x).1∈N20_0.planeCont := decodePlane_cont (x.1 0).1
++  simp_rw [turnIndex_eq]
++  exact measurable_turnIndex.comp (N20_0.measurable_planeEval he hc measurable_const).1
++
++theorem measurable_anchoredSampler (p : Seed) (a : ℝ) (i : ℤ) {F : EntranceSample→PlaneField} (hF : Measurable F) :
++    Measurable (anchoredSampler p a i F) :=
++  (measurable_absoluteSampler p hF).comp (measurable_id.prodMk (measurable_const.sub (measurable_entrance_index p a)))
++
++theorem anchoredSampler_index (p : Seed) (a : ℝ) (i : ℤ) (F : EntranceSample→PlaneField) (x : EntranceSample) :
++    (anchoredSampler p a i F x).1.index a=i := by
++  change (liftRay (entranceJoin p x).1 (i-(entranceJoin p x).1.index a)).index a=i
++  rw [liftRay_index]
++  omega
++
++theorem absolute_eq_anchor_sum (p : Seed) (a : ℝ) {Q : Measure EntranceSample} [IsProbabilityMeasure Q]
++    {F : EntranceSample→PlaneField} (hF : Measurable F) :
++    (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)=
++      Measure.sum (fun i : ℤ=>Q.map (anchoredSampler p a i F)) := by
++  let j (x : EntranceSample) := -(entranceJoin p x).1.index a
++  have hj : Measurable j := (measurable_entrance_index p a).neg
++  let G (z : EntranceSample×ℤ) := absoluteSampler p F (z.1,z.2+j z.1)
++  have hG : Measurable G := (measurable_absoluteSampler p hF).comp (measurable_fst.prodMk (measurable_snd.add (hj.comp measurable_fst)))
++  rw [←map_count_reindex hj (measurable_absoluteSampler p hF)]
++  change (Q.prod (Measure.count : Measure ℤ)).map G=_
++  rw [show (Measure.count : Measure ℤ)=Measure.sum Measure.dirac from rfl,Measure.prod_sum_right,Measure.map_sum hG.aemeasurable]
++  simp_rw [Measure.prod_dirac,Measure.map_map hG measurable_prodMk_right]
++  rfl
++
++theorem anchored_sampler_rayLaw (p : Seed) (a : ℝ) (i : ℤ) {Q : Measure EntranceSample}
++    {F : EntranceSample→PlaneField} (hF : Measurable F)
++    (hQ : Q.map (fun x=>(entranceJoin p x).1)=p.rayLaw) :
++    (Q.map (anchoredSampler p a i F)).map Prod.fst=p.rayLaw.map (anchoredRay a i) := by
++  have he : Measurable (fun x : EntranceSample=>(entranceJoin p x).1) := measurable_fst.comp (measurable_entranceJoin p)
++  have hc (x : EntranceSample) : (entranceJoin p x).1∈N20_0.planeCont := decodePlane_cont (x.1 0).1
++  have hR : AEMeasurable (anchoredRay a i) p.rayLaw := aemeasurable_anchoredRay
++    (hQ ▸ (ae_map_iff he.aemeasurable N20_0.measurableSet_planeCont).2 (ae_of_all Q hc)) a i
++  rw [←hQ] at hR
++  rw [Measure.map_map measurable_fst (measurable_anchoredSampler p a i hF),←hQ,
++    AEMeasurable.map_map_of_aemeasurable hR he.aemeasurable]
++  rfl
++
++/-- Every absolute marked stopping rule induces the quotient stopping
++rule on every fixed-index component, at every deterministic anchor. -/
++theorem sampler_anchoredStop (p : Seed) (hp : p.good) (a : ℝ) (i : ℤ)
++    {Q : Measure EntranceSample} [IsProbabilityMeasure Q]
++    {F : EntranceSample→PlaneField} (hF : Measurable F)
++    (hQ : Q.map (fun x=>(entranceJoin p x).1)=p.rayLaw) {τ : PlaneRay→ℝ}
++    (hτ : RecordStop ((ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)).map Prod.fst) PlaneRay.absolute τ) :
++    RecordStop p.rayLaw PlaneRay.past (fun e=>max a (τ (anchoredRay a i e))) := by
++  let J := (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)
++  let Jᵢ := Q.map (anchoredSampler p a i F)
++  have hle : Jᵢ≤J := by
++    simp only [J,absolute_eq_anchor_sum p a hF,Jᵢ]
++    exact Measure.le_sum (fun j : ℤ=>Q.map (anchoredSampler p a j F)) i
++  have hr : ENNReal.ofReal p.r≠0 := ENNReal.ofReal_ne_zero_iff.2 (seed_r_pos hp)
++  have hac : Jᵢ≪ENNReal.ofReal p.r • J := (Measure.absolutelyContinuous_of_le hle).trans
++    (Measure.absolutelyContinuous_smul hr)
++  have hτ' := recordStop_mono_ac (hac.map measurable_fst) hτ
++  rw [anchored_sampler_rayLaw p a i hF hQ] at hτ'
++  have hc : ∀ᵐ e∂p.rayLaw,e∈N20_0.planeCont := (rayLaw_planeLaw p hp).2.1.mono fun e h=>⟨N20_0.continuous_of_generated h.1,h.2.1⟩
++  exact anchored_recordStop hc a i hτ'
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1EntranceAbsolute.lean b/IGBlueprint/Lib/N22_1EntranceAbsolute.lean
+new file mode 100644
+index 00000000..f34f5553
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1EntranceAbsolute.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N22_1EntranceSampler
++import IGBlueprint.Lib.N22_1ExactBankMean
++import IGBlueprint.Lib.N22_1MarkedRecord
++
++set_option autoImplicit false
++set_option maxHeartbeats 3500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N21_3 N21_1Pair LQGMetric
++
++/-- The whole entrance assembly carries one absolute lift at time zero.
++For every quotient stopping rule, its cut-normalized shift has a genuine
++conditional real Gaussian law with the exact bank integer. -/
++theorem exists_absolute_entrance_data (p : Seed) (hp : p.good) :
++    ∃ Q : Measure EntranceSample,∃ _ : IsProbabilityMeasure Q,∃ F : EntranceSample→PlaneField,
++      Measurable F ∧ (Q.map (fun x=>(entranceJoin p x).1)=p.rayLaw) ∧
++      (∀ n,(Q.map (sequenceCut n ∘ Prod.fst)).map Prod.fst=p.rayLaw) ∧
++      (∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2) ∧
++      (Q.map Prod.snd=(wpField p.r).map (anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor)) ∧
++      (∀ᵐ x∂Q,∀ t,(entranceJoin p x).1.hasBanks p t) ∧
++      ∀ (τ : PlaneRay→ℝ),RecordStop p.rayLaw PlaneRay.past τ →
++        let e := fun x : EntranceSample=>(entranceJoin p x).1
++        let t := τ ∘ e
++        let H := fun x=> (e x).record p.ρ (t x)
++        let G := fun x=>shift (F x) (-((e x).index (t x):ℝ)*p.r)
++        ∃ K : Kernel CutRec PlaneField,∃ _ : IsMarkovKernel K,
++          Given Q H G K ∧
++          (∀ φ : PlaneTest,∀ᵐ x∂Q,(K (H x)).map (fun g=>g φ)=gaussianReal (kernelMean ⊤ K (H x) φ)
++            (greenCov ((e x).outside (t x)) φ φ).toNNReal) ∧
++          (∀ᵐ x∂Q,Represents (kernelMean ⊤ K (H x)) ((e x).outside (t x))
++            (fun z=>(e x).mean p (t x) z+(-((e x).index (t x)):ℤ)*p.r)) := by
++  obtain ⟨L,hL,hRat,A,hA,hStop,E,hE,hAE,hSound⟩ := exists_common_stopped_mean p hp
++  obtain ⟨Q,hQ,hQs,hQf,hG,hT,hField⟩ := exists_entrance_assembly p hp hL
++  letI := hQ
++  let e (x : EntranceSample) := (entranceJoin p x).1
++  have he : Measurable e := measurable_fst.comp (measurable_entranceJoin p)
++  have hLaw : Q.map e=p.rayLaw := by
++    change Q.map (Prod.fst ∘ sequenceCut 0 ∘ Prod.fst)=_
++    rw [←Measure.map_map measurable_fst ((measurable_sequenceCut 0).comp measurable_fst)]
++    exact hQf 0
++  have hFm := aemeasurable_selectedStopLift p hp hQf (aemeasurable_const : AEMeasurable (fun _ : EntranceSample=>(0:ℝ)) Q)
++  let F := hFm.mk (selectedStopLift p (fun _=>0))
++  have hRed := selectedZero_reduces p hp hQf hT hField
++  have hRed' : ∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2 := by
++    filter_upwards [hFm.ae_eq_mk,hRed] with x hx hy
++    change selectedStopLift p (fun _=>0) x=F x at hx
++    rwa [←hx]
++  have hB := assembly_hasBanks p hp hL hQf hG hT
++  refine ⟨Q,hQ,F,hFm.measurable_mk,hLaw,hQf,hRed',hQs,hB,?_⟩
++  intro τ hτ
++  dsimp only
++  let t := τ ∘ e
++  let H := fun x : EntranceSample=>(e x).record p.ρ (t x)
++  let G := selectedStopLift p t
++  let K := condDistrib G H Q
++  have ht : AEMeasurable t Q := (hLaw.symm ▸ hτ.1).comp_measurable he
++  have hHm : AEMeasurable H Q := (assembly_restart_on p hp hL hRat hQf hG hT hField hτ).1
++  have hGm : AEMeasurable G Q := aemeasurable_selectedStopLift p hp hQf ht
++  have hGiven : Given Q H G K := given_condDistrib hHm hGm
++  obtain ⟨hRedG,hWindow⟩ := assembly_window_gaussian p hp hL hA hStop hE hAE hSound hQf hG hT hField hτ hHm
++  have hgen (n : ℕ) : ∀ᵐ x∂Q,(sequenceCut n x.1).1.generated := by
++    let U := sequenceCut n ∘ (Prod.fst : EntranceSample→EntranceSequence)
++    have hUm : Measurable U := (measurable_sequenceCut n).comp measurable_fst
++    exact ae_of_ae_map hUm.aemeasurable (ae_of_ae_map measurable_fst.aemeasurable ((hQf n).symm ▸ (rayLaw_planeLaw p hp).2.1.mono fun _ h=>h.1))
++  have hn : ∀ᵐ x∂Q,(e x).normalized := ae_of_ae_map he.aemeasurable (hLaw.symm ▸ (rayLaw_planeLaw p hp).2.1.mono fun _ h=>h.2.2)
++  have hLift : G=ᵐ[Q] fun x=>shift (F x) (-((e x).index (t x):ℝ)*p.r) := by
++    filter_upwards [ae_all_iff.2 hgen,hn,hT,hFm.ae_eq_mk] with x hg hnorm hTrans hEq
++    change selectedStopLift p t x=shift (F x) (-((e x).index (t x):ℝ)*p.r)
++    change selectedStopLift p (fun _=>0) x=F x at hEq
++    rw [selectedStopLift_absolute_transport p hp t x hg hnorm hTrans,hEq]
++    rfl
++  have hGen : ∀ᵐ x∂Q,(e x).generated := hgen 0
++  have hAll (φ : PlaneTest) := plane_kernel_gaussian_test hp hGiven hRedG hQs hGen
++    (hWindow.mono fun x hx n=>by obtain ⟨M,hM,_⟩ := hx n;exact ⟨M,hM⟩) φ
++  refine ⟨K,inferInstance,RMk.given_congr hGiven (ae_of_all _ fun _=>rfl) hLift,plane_kernel_mean_test hAll,?_⟩
++  exact kernel_mean_represents_exact_index hGen hAll hWindow
++
++end IGBlueprint.Lib.N22_1

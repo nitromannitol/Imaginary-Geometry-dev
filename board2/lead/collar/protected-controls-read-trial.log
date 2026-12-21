@@ -1,0 +1,8 @@
+lq: slot 2 07:55Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedControlsReadTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedControlsReadTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-075553-470536-lean.log
+../../board2/lead/collar/ProtectedControlsReadTrial.lean:115:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (reflectMapOut (mapOut (obstacle (p ω hω).V K (clk (rate a (fun t => W (↑t) ω) (p ω hω).vk) ↑t))) ∘
+      mobC a (fun t => W (↑t) ω) (p ω hω).vk ↑t)
+    ↑(W (↑t) ω)
+in the target expression
+  (reflectMapOut (mapOut (obstacle (p ω hω).V K ((p ω hω).C ↑t))) ∘ mobC a (fun s => W (↑s) ω) (p ω hω).vk ↑t)

@@ -1,0 +1,15 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseMeanPatchFinalDraft.lean:38:15: warning: `ContinuousLinearMap.add_apply` has been deprecated: Use `add_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.add_apply` to `add_apply x`).
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseMeanPatchFinalDraft.lean:38:4: error: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    N
+  has type
+    Fld U
+  but is expected to have type
+    TestFunction U ℝ ⊤ →L[ℝ] ℝ
+  in the application
+    ContinuousLinearMap.comp N

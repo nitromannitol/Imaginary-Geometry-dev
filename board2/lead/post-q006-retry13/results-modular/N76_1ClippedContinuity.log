@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1ClippedContinuity.lean:23:35: error(lean.invalidField): Invalid field `min`: The environment does not contain `Function.min`, so it is not possible to project the field `min` from an expression
+  Continuous.continuousOn continuous_snd
+of type
+  ∀ x ∈ ?m.81, ContinuousWithinAt Prod.snd ?m.81 x
+'IGBlueprint.Lib.N76_1ClippedContinuity.continuous_clipped' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ClippedContinuity.compact_radius_buffer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ClippedContinuity.eventually_clipped_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

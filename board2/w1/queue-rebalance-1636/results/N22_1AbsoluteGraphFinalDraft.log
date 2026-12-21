@@ -1,0 +1,15 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphFinalDraft.lean:84:36: warning: `if_false` has been deprecated: Use `ite_false` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphFinalDraft.lean:83:10: warning: This simp argument is unused:
+  PlaneRay.prefixTo
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphFinalDraft.lean:84:15: warning: This simp argument is unused:
+  PlaneRay.prefixTo
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hz, if_false, PlaneRay.exitRay, PlaneRay.absolute, Function.comp_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

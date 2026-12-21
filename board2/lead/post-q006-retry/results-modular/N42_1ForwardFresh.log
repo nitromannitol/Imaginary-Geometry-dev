@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1ForwardFresh.connector_open_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ForwardFresh.length_positive' depends on axioms: [propext, Classical.choice, Quot.sound]

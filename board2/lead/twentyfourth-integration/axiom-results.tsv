@@ -1,0 +1,48 @@
+theorem	axioms	log
+IGBlueprint.Lib.N21_2.plane_cut_sealed_means	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N21_2.assembly_hasBanks	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N21_2.disk_harmonicDist_dirTest_zero	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N21_2.exists_reciprocal_mean_certificate	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N21_2.measurable_decodeRealPath_eval	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N21_2.aemeasurable_stopAbsoluteLift	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N21_2.aemeasurable_selectedStopLift	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N21_2.selectedStopLift_eq	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.exterior_stopped_bracket_family	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.exterior_normalized_pair	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.green_stopped_bracket_family	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.bounded_raw_high_mean	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.green_stopped_pair_normalized	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.high_bracket_family	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.moment_continuous	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.readA_continuous	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.cutAt_continuous	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.continuous_first_moment_versions	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N29_4.integral_weighted_quadError_sq_le	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_composite_upper	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_composite_ball_bound	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_dslope_continuousOn	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_shared_jump_limit	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_remote_left_limit	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_remote_right_limit	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_rectangle_correction	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_compact_local_bound	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_uniform_correction	propext,
+ Classical.choice,
+ Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_shared_jump	propext,
+ Classical.choice,
+ Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_point_domain	propext,
+ Classical.choice,
+ Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_uniform_point_correction	propext,
+ Classical.choice,
+ Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_corrected_restart_limit	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ambient_centered_tendsto_swallow	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.region_trades	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.restrict_clock	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.restrict_image	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.controlEnvelope_read	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.controlEnvelope_bound	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log
+IGBlueprint.Lib.N4_1.exact_scalar_control_localization	propext, Classical.choice, Quot.sound	1220-081336-508695-lean.log

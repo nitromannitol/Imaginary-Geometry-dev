@@ -1,0 +1,588 @@
+commit d6467bb49c927e6da09f9ae6b119ef6842fac13b
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:40:53 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:40:53 2026 -0500
+
+    Prove full plane ambient Gaussian comparison, common collar tests, and real center observations.
+
+diff --git a/IGBlueprint/Lib/N22_1AmbientMultiplier.lean b/IGBlueprint/Lib/N22_1AmbientMultiplier.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0aa84eaa0b393a5c6e21d3de41c2ef0cbd8098ae
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AmbientMultiplier.lean
+@@ -0,0 +1,31 @@
++import IGBlueprint.Lib.N22_1AmbientResidual
++import IGBlueprint.Lib.N22_1CollarTransport
++
++set_option autoImplicit false
++set_option maxHeartbeats 1200000
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open N30_2CompletedMultiplier N30_2MultiplierRiesz N30_2AmbientCov N30_2EnergyDistribution
++
++/-- Moving a smooth compact multiplier to the ambient test in an energy
++pairing is valid even when the test crosses the removed trace. -/
++theorem inner_ambientVector_mulGrad {U V : Opens ℂ} (hU : ZBAdmissible U)
++    (hVU : V≤U) (hVne : (V:Set ℂ).Nonempty) {χ : ℂ→ℝ}
++    (hχ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) χ) (hχK : HasCompactSupport (fderiv ℝ χ))
++    {P : ℝ} (hP : 0≤P) (hval : ∀ z,|χ z|≤P) (φ : TestOn U)
++    (v : gradClosure V (zeroSpace V)) :
++    ⟪ambientVector V φ,mulGrad V χ hχ v⟫=⟪ambientVector V (cutoffTest χ hχ φ),v⟫ := by
++  refine (denseRange_gradLin V).induction_on v ?_ (fun f=>?_)
++  · exact isClosed_eq (continuous_const.inner (mulGrad V χ hχ).continuous) (continuous_const.inner continuous_id)
++  · rw [actual_mulGrad_test hVne (zbAdmissible_mono hVU hU) hχ hχK hP hval]
++    change ⟪ambientRiesz V φ,gradFeat V (testMul V χ hχ f)⟫=⟪ambientRiesz V (cutoffTest χ hχ φ),gradFeat V f⟫
++    have hp := exists_pos_energy_zeroSpace_m7d V.isOpen hVne
++    rw [inner_ambientRiesz_gradFeat hU hVU hp φ (testMul V χ hχ f).2,
++      inner_ambientRiesz_gradFeat hU hVU hp _ f.2]
++    apply integral_congr_ae
++    exact ae_of_all _ fun z=>by change χ z*f.1 z*φ z=f.1 z*(χ z*φ z);ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CenterCoarsen.lean b/IGBlueprint/Lib/N22_1CenterCoarsen.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b58682d84c7ed338e8b7f2c937bfde0294b5adcc
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CenterCoarsen.lean
+@@ -0,0 +1,38 @@
++import IGBlueprint.Lib.N22_1CenterIntensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- On a sigma-finite entrance intensity, forgetting a stopped history
++while retaining its conditional Gaussian center preserves that
++Gaussian kernel. No finite disintegration hypothesis is needed. -/
++theorem center_given_coarsen {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {P : Measure Ω} {A : Ω→H} {F N : Ω→ℝ}
++    (K : Kernel H ℝ) [IsMarkovKernel K] (hG : Given P A F K)
++    {T : H→ℝ} (hT : Measurable T) (hN : N=ᵐ[P] T∘A) {v : ℝ≥0}
++    (hK : ∀ᵐ x∂P,K (A x)=gaussianReal (N x) v) :
++    Given P N F (fun n=>gaussianReal n v) := by
++  have hNm : AEMeasurable N P := (hT.comp_aemeasurable hG.1).congr hN.symm
++  have hφ : Measurable (fun n : ℝ=>gaussianReal n v) := by
++    exact measurable_gaussianReal.comp (measurable_id.prodMk measurable_const)
++  refine ⟨hNm,hG.2.1,hφ.aemeasurable,ae_of_all _ fun _=>inferInstance,?_⟩
++  intro B C hB hC
++  have hRect := hG.2.2.2.2 (T⁻¹' B) C (hT hB) hC
++  have he : {x|N x∈B ∧ F x∈C}=ᵐ[P] {x|A x∈T⁻¹' B ∧ F x∈C} := by
++    filter_upwards [hN] with x hx
++    apply propext
++    change N x=T (A x) at hx
++    change (N x∈B ∧ F x∈C)↔(T (A x)∈B ∧ F x∈C)
++    rw [hx]
++  rw [measure_congr he,hRect]
++  have hr : N⁻¹' B=ᵐ[P] A⁻¹' (T⁻¹' B) := hN.mono fun x hx=>by apply propext;change N x=T (A x) at hx;change N x∈B↔T (A x)∈B;rw [hx]
++  rw [Measure.restrict_congr_set hr]
++  apply lintegral_congr_ae
++  filter_upwards [ae_restrict_of_ae hK] with x hx
++  rw [hx]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CenterObservation.lean b/IGBlueprint/Lib/N22_1CenterObservation.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..087b86169d4ff883b8899e35df76acd71050ca02
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CenterObservation.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N20_0Given
++import IGBlueprint.Lib.N22_1CenterVariance
++import IGBlueprint.Lib.N21_3CenterReal
++import IGBlueprint.Lib.GivenOutput
++import IGBlueprint.Lib.N20_0RecordMeas
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3 LQGMetric
++
++/-- The real center is exactly the evaluation of the full prescribed
++mean on a fixed exterior unit test, with its absolute integer retained. -/
++theorem center_mean_absolute {e : PlaneRay} {s R δ : ℝ} (p : Seed)
++    (hR : 0<R) (hδ : δ<R⁻¹) (hK : e.trace s⊆closedBall (0:ℂ) R)
++    (hf : reciprocalDisk (e.trace s) s (e.inv s))
++    (ψ : TestOn puncPlane) (hψ1 : ∫ z,ψ z=1)
++    (hsupp : ∀ z,δ<‖z‖→ψ z=0)
++    (hrad : ∀ (c : Circle) (z : ℂ),ψ (c*z)=ψ z)
++    {M : PlaneField} (hM : Represents M (e.outside s) (e.mean p s)) :
++    M (planeTest ψ)=centerValue e p s := by
++  have hB := (closedBall_subset_ball hδ).trans (recipBall_of_trace_subset hR hK hf)
++  have h := apply_fixed hf p hB ψ hsupp hrad (n:=0) (by simpa using hM)
++  simpa [centerValue,hψ1] using h
++
++/-- The actual real center process stopped on a continuous absolute ray
++has a continuous real version, without a circle-valued lift. -/
++theorem continuous_absolute_center (p : Seed) {e : PlaneRay} (he : e∈N20_0.planeCont) :
++    Continuous (centerValue e p) := by
++  have hV : Continuous e.V := he.1.1.add he.2
++  rw [show centerValue e p=(fun u=>p.C+cc p*e.U u+uu p*e.V u+p.b*u-π*p.σ) from
++    funext (centerValue_explicit p e)]
++  exact (((continuous_const.add (he.1.1.const_mul _)).add (hV.const_mul _)).add (continuous_id.const_mul _)).sub continuous_const
++
++/-- The exterior unit-test conditional law is exactly the real center
++with its deterministic variance constant minus observed capacity. -/
++theorem given_absolute_center {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {P : Measure Ω} {R : Ω→PlaneRay} {F : Ω→PlaneField} {A : Ω→H} {t : Ω→ℝ}
++    {K : Kernel H PlaneField} [IsMarkovKernel K] {M : Ω→PlaneField}
++    (p : Seed) {B r δ : ℝ} (hB : 0<B) (hr : 0<r) (hrB : r≤B⁻¹)
++    (hδ : 0<δ) (hδr : δ<r)
++    (ψ : TestOn puncPlane) (hψ0 : ∀ z,0≤ψ z) (hψ1 : ∫ z,ψ z=1)
++    (hsupp : ∀ z,δ<‖z‖→ψ z=0) (hrad : ∀ (c : Circle) (z : ℂ),ψ (c*z)=ψ z)
++    (hGeom : ∀ᵐ x∂P,(R x).trace (t x)⊆closedBall (0:ℂ) B ∧
++      IsClosed ((R x).trace (t x)) ∧ reciprocalDisk ((R x).trace (t x)) (t x) ((R x).inv (t x)))
++    (hGiven : Given P A F K)
++    (hG : ∀ᵐ x∂P,(K (A x)).map (fun T=>T (planeTest ψ))=
++      gaussianReal (M x (planeTest ψ)) (greenCov ((R x).outside (t x)) (planeTest ψ) (planeTest ψ)).toNNReal)
++    (hM : ∀ᵐ x∂P,Represents (M x) ((R x).outside (t x)) ((R x).mean p (t x))) :
++    let L := K.map (fun T=>T (planeTest ψ))
++    Given P A (fun x=>F x (planeTest ψ)) L ∧
++      ∀ᵐ x∂P,L (A x)=gaussianReal (centerValue (R x) p (t x))
++        (greenCov (ball (0:ℂ) r) ψ ψ-Real.log r-t x).toNNReal := by
++  intro L
++  have hm : Measurable (fun T : PlaneField=>T (planeTest ψ)) := measurable_distOn_apply _
++  have hg : Given P A (fun x=>F x (planeTest ψ)) (fun x=>(K x).map (fun T=>T (planeTest ψ))) := N29_2.given_comp_output hGiven hm
++  refine ⟨N20_0.given_kernel_congr hg (ae_of_all _ fun z=>(Kernel.map_apply _ hm z).symm),?_⟩
++  filter_upwards [hGeom,hG,hM] with x hx hG' hM'
++  rw [show L (A x)=(K (A x)).map (fun T=>T (planeTest ψ)) from Kernel.map_apply _ hm _,hG',
++    center_mean_absolute p hB (hδr.trans_le hrB) hx.1 hx.2.2 ψ hψ1 hsupp hrad hM',
++    center_variance hB hr hrB hδ hδr hx.1 hx.2.1 hx.2.2 ψ hψ0 hψ1 hsupp hrad]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CollarApprox.lean b/IGBlueprint/Lib/N22_1CollarApprox.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..092cec3c1ee861239d53f16adabb81f61f6a4430
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CollarApprox.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.N22_1CollarTransport
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open N30_2MultiplierRiesz N30_2EnergyDistribution
++
++/-- Riesz representatives are linear as a function of the actual
++ambient smooth test, as follows from the distributional energy pairing. -/
++def testVectorLin {U : Opens ℂ} (hUne : (U:Set ℂ).Nonempty) (hU : ZBAdmissible U) :
++    TestOn U →ₗ[ℝ] gradClosure U (zeroSpace U) where
++  toFun := testVector
++  map_add' φ ψ := by
++    apply ext_inner_right ℝ
++    intro v
++    change ⟪testVector (φ+ψ),v⟫=⟪testVector φ+testVector ψ,v⟫
++    rw [inner_add_left]
++    change energyDist hUne hU v (φ+ψ)=energyDist hUne hU v φ+energyDist hUne hU v ψ
++    rw [map_add]
++  map_smul' c φ := by
++    apply ext_inner_right ℝ
++    intro v
++    rw [RingHom.id_apply,real_inner_smul_left]
++    change energyDist hUne hU v (c • φ)=c*energyDist hUne hU v φ
++    rw [map_smul,smul_eq_mul]
++
++/-- A projection onto the closed span of a collar's actual smooth
++field tests is approached by a sequence of individual collar tests. -/
++theorem exists_collar_approx {U Y : Opens ℂ} (hUne : (U:Set ℂ).Nonempty) (hU : ZBAdmissible U) (hYU : Y≤U)
++    {v : gradClosure U (zeroSpace U)} (hv : v∈(collarNull U (Y:Set ℂ))ᗮ) :
++    ∃ f : ℕ→TestOn Y,Tendsto (fun n=>testVector (testIncl Y U (f n))) atTop (𝓝 v) := by
++  let T := (testVectorLin hUne hU).comp (testIncl Y U).toLinearMap
++  have hRange : (Set.range T)=testVector '' {φ : TestOn U|tsupport φ⊆(Y:Set ℂ)} := by
++    ext w
++    constructor
++    · rintro ⟨φ,rfl⟩
++      refine ⟨testIncl Y U φ,?_,rfl⟩
++      change tsupport (⇑(testIncl Y U φ))⊆(Y:Set ℂ)
++      rw [coe_testIncl hYU]
++      exact φ.tsupport_subset
++    · rintro ⟨φ,hφ,rfl⟩
++      let ψ : TestOn Y := ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ⟩
++      refine ⟨ψ,?_⟩
++      change testVector (testIncl Y U ψ)=testVector φ
++      congr 1
++      ext z
++      rw [coe_testIncl hYU]
++      rfl
++  have hS : Submodule.span ℝ (testVector '' {φ : TestOn U|tsupport φ⊆(Y:Set ℂ)})=LinearMap.range T := by
++    rw [←hRange]
++    change Submodule.span ℝ (↑(LinearMap.range T):Set (gradClosure U (zeroSpace U)))=_
++    exact Submodule.span_eq _
++  unfold collarNull at hv
++  rw [hS,Submodule.orthogonal_orthogonal_eq_closure] at hv
++  obtain ⟨g,hg,hlim⟩ := mem_closure_iff_seq_limit.1 hv
++  choose f hf using hg
++  refine ⟨f,?_⟩
++  change Tendsto (fun n=>T (f n)) atTop (𝓝 v)
++  simpa only [hf] using hlim
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GivenProd.lean b/IGBlueprint/Lib/N22_1GivenProd.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f01c19d02ba4b098158b60f7bb161fff8d7d2617
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GivenProd.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++import Mathlib.MeasureTheory.Measure.Count
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Independent sigma-finite intensity does not change the conditional law
++of the field when the independent coordinate is also observed. -/
++theorem given_independent_prod {Ω X Y Z : Type} [MeasurableSpace Z] {ν : Measure Z} [SigmaFinite ν] [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
++    {Q : Measure Ω} [SigmaFinite Q] {H : Ω→X} {F : Ω→Y}
++    (hH : Measurable H) (hF : Measurable F) (K : Kernel X Y) [IsMarkovKernel K]
++    (h : Given Q H F K) : Given (Q.prod ν)
++      (fun z : Ω×Z=>(H z.1,z.2)) (fun z : Ω×Z=>F z.1) (fun z=>K z.1) := by
++  have hHm : Measurable (fun z : Ω×Z=>(H z.1,z.2)) := (hH.comp measurable_fst).prodMk measurable_snd
++  have hFm : Measurable (fun z : Ω×Z=>F z.1) := hF.comp measurable_fst
++  refine ⟨hHm.aemeasurable,hFm.aemeasurable,(K.measurable.comp measurable_fst).aemeasurable,
++    ae_of_all _ fun _=>inferInstance,?_⟩
++  intro A B hA hB
++  let S : Set (Ω×Z) := {z | (H z.1,z.2)∈A ∧ F z.1∈B}
++  have hS : MeasurableSet S := (hHm hA).inter (hFm hB)
++  let T := (fun z : Ω×Z=>(H z.1,z.2)) ⁻¹' A
++  have hT : MeasurableSet T := hHm hA
++  change (Q.prod ν) S=∫⁻ z in T,K (H z.1) B∂Q.prod ν
++  have hI : Measurable (T.indicator (fun z : Ω×Z=>K (H z.1) B)) := ((K.measurable_coe hB).comp (hH.comp measurable_fst)).indicator hT
++  rw [Measure.prod_apply_symm hS,←lintegral_indicator hT,lintegral_prod_symm' _ hI]
++  apply lintegral_congr
++  intro n
++  let A' := (fun x : X=>(x,n)) ⁻¹' A
++  have hA' : MeasurableSet A' := measurable_prodMk_right hA
++  have he : (fun x : Ω=>(x,n)) ⁻¹' S={x|H x∈A' ∧ F x∈B} := rfl
++  rw [he,h.2.2.2.2 A' B hA' hB,←lintegral_indicator (hH hA')]
++  apply lintegral_congr
++  intro x
++  rfl
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GivenRecodeSigma.lean b/IGBlueprint/Lib/N22_1GivenRecodeSigma.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8cb91bfa72150c1eb7a6fbb441565278e1eca22
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GivenRecodeSigma.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.Lib.N22_1GivenIntensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Recode a conditioning observation and change the fresh variable by
++a map depending measurably on the old observation, provided the image
++kernel depends only on the new record. -/
++theorem given_recode_sigmaFinite {Ω X Y H Z : Type} [MeasurableSpace Ω] [MeasurableSpace X]
++    [MeasurableSpace Y] [Nonempty Y] [MeasurableSpace H] [MeasurableSpace Z]
++    {P : Measure Ω} {F : Ω→X} {G : Ω→Y} (hF : Measurable F) (hG : Measurable G)
++    [SigmaFinite (P.map F)] {K : Kernel X Y} [IsMarkovKernel K]
++    (h : Given P F G K) {R : X→H} {S : X×Y→Z}
++    (hR : Measurable R) (hS : Measurable S) (L : Kernel H Z) [IsMarkovKernel L]
++    (hK : ∀ᵐ x∂P.map F,(K x).map (fun y=>S (x,y))=L (R x)) :
++    Given P (R ∘ F) (fun x=>S (F x,G x)) L := by
++  have hFG := given_sigmaFinite_pair hF hG h
++  have hm := h.1.prodMk h.2.1
++  have hOut : AEMeasurable (fun x=>S (F x,G x)) P := hS.comp_aemeasurable hm
++  have hIn : AEMeasurable (R ∘ F) P := hR.comp_aemeasurable h.1
++  refine ⟨hIn,hOut,L.measurable.aemeasurable,ae_of_all _ fun _=>inferInstance,?_⟩
++  intro A B hA hB
++  let U : Set (X×Y) := {x | R x.1∈A ∧ S x∈B}
++  have hU : MeasurableSet U := ((hR.comp measurable_fst) hA).inter (hS hB)
++  change P ((fun x=>(F x,G x)) ⁻¹' U)=_
++  rw [← Measure.map_apply_of_aemeasurable hm hU,hFG,Measure.compProd_apply hU]
++  have hsec (x : X) : Measurable (fun y=>S (x,y)) := hS.comp measurable_prodMk_left
++  have hL : Measurable (fun x : X=>L (R x) B) := (L.measurable_coe hB).comp hR
++  have hEq : (∫⁻ x,K x (Prod.mk x ⁻¹' U) ∂P.map F)=
++      ∫⁻ x in R ⁻¹' A,L (R x) B ∂P.map F := by
++    rw [← lintegral_indicator (hR hA)]
++    apply lintegral_congr_ae
++    filter_upwards [hK] with x hKx
++    by_cases hx' : R x∈A
++    · have he : Prod.mk x ⁻¹' U=(fun y=>S (x,y)) ⁻¹' B := by ext y;simp [U,hx']
++      rw [he,indicator_of_mem (show x∈R ⁻¹' A from hx'),← hKx,Measure.map_apply (hsec x) hB]
++    · have he : Prod.mk x ⁻¹' U=∅ := by ext y;simp [U,hx']
++      rw [he,measure_empty,indicator_of_notMem (show x∉R ⁻¹' A from hx')]
++  rw [hEq,← lintegral_indicator (hR hA)]
++  rw [lintegral_map' (hL.indicator (hR hA)).aemeasurable h.1]
++  have he : (fun x=>(R ⁻¹' A).indicator (fun x=>L (R x) B) (F x))=((R ∘ F) ⁻¹' A).indicator (fun x=>L ((R ∘ F) x) B) := by
++    funext x;by_cases hx : R (F x)∈A <;> simp [hx]
++  rw [he]
++  exact lintegral_indicator₀ (hIn.nullMeasurableSet_preimage hA) _
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GroundCutoff.lean b/IGBlueprint/Lib/N22_1GroundCutoff.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3cd48ca3c555e24b5c51bc4db0bc3762870ee6ce
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GroundCutoff.lean
+@@ -0,0 +1,124 @@
++import IGBlueprint.Lib.N22_1GroundSource
++import IGBlueprint.Lib.N22_1AmbientLaplacian
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped Real Classical
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- The difference of any two cutoffs of the prescribed mean is a
++smooth compactly supported function in the surviving open complement. -/
++theorem plateau_difference_test {e : PlaneRay} {U : Window} (p : Seed) (s : ℝ)
++    {m ψ χ : ℂ→ℝ} (hm : Harmonic (points U) m) (hb : e.hasBanks p s)
++    (hK : IsClosed (e.trace s)) (hKU : e.trace s⊆points U)
++    (hψ : plateau (e.trace s) U ψ 1) (hχ : plateau (e.trace s) U χ 1) :
++    (fun z=>(ψ z-χ z)*(e.mean p s z-m z))∈zeroSpace (points U\e.trace s) := by
++  obtain ⟨hψs,hψc,hψU,N,hN,hKN,hψone⟩ := hψ
++  obtain ⟨hχs,hχc,hχU,M,hM,hKM,hχone⟩ := hχ
++  let d := fun z=>ψ z-χ z
++  have hds : tsupport d⊆tsupport ψ∪tsupport χ := by
++    apply closure_minimal _ ((isClosed_tsupport ψ).union (isClosed_tsupport χ))
++    intro z hz
++    by_contra h
++    have hψz : z∉tsupport ψ := fun h'=>h (Or.inl h')
++    have hχz : z∉tsupport χ := fun h'=>h (Or.inr h')
++    exact hz (by simp [d,image_eq_zero_of_notMem_tsupport hψz,image_eq_zero_of_notMem_tsupport hχz])
++  have hK' : Disjoint (tsupport d) (N∩M) := by
++    apply Set.disjoint_left.2
++    intro z hz hz'
++    obtain ⟨w,hw,hws⟩ := mem_closure_iff_nhds.1 hz _ ((hN.inter hM).mem_nhds hz')
++    exact hws (by simp [d,hψone hw.1,hχone hw.2])
++  have hdA : tsupport d⊆points U\e.trace s := by
++    intro z hz
++    refine ⟨(union_subset hψU hχU) (hds hz),?_⟩
++    exact fun h=>Set.disjoint_left.1 hK' hz ⟨hKN h,hKM h⟩
++  let f := fun z=>d z*(e.mean p s z-m z)
++  have hfS : tsupport f⊆tsupport d := tsupport_mul_subset_left
++  have hfC : HasCompactSupport f := (hψc.union hχc).of_isClosed_subset (isClosed_tsupport f) (hfS.trans hds)
++  refine ⟨?_,hfC,hfS.trans hdA⟩
++  apply contDiff_iff_contDiffAt.2
++  intro z
++  by_cases hz : z∈tsupport d
++  · have hzA := hdA hz
++    exact (hψs.contDiffAt.sub hχs.contDiffAt).mul
++      ((_root_.HarmonicAt.analyticAt (hb.1 z hzA.2)).contDiffAt.sub
++        (_root_.HarmonicAt.analyticAt (hm z hzA.1)).contDiffAt)
++  · have he : f=ᶠ[𝓝 z] fun _=>0 := by
++      filter_upwards [(isClosed_tsupport d).isOpen_compl.mem_nhds hz] with w hw
++      simp only [f,image_eq_zero_of_notMem_tsupport hw,zero_mul]
++    exact contDiffAt_const.congr_of_eventuallyEq he
++
++/-- The frozen grounded formula is independent of the smooth plateau.
++The change in the Laplacian source cancels the compact smooth change
++of the prescribed mean. -/
++theorem grounded_cutoff_identity {e : PlaneRay} {U : Window} (p : Seed) (s : ℝ)
++    (hU : ZBAdmissible U) {m ψ χ : ℂ→ℝ} (hm : Harmonic (points U) m) (hb : e.hasBanks p s)
++    (hK : IsClosed (e.trace s)) (hKU : e.trace s⊆points U)
++    (hψ : plateau (e.trace s) U ψ 1) (hχ : plateau (e.trace s) U χ 1)
++    (φ : Test U) (hφ : tsupport φ⊆points U\e.trace s) :
++    against (m+ψ*(e.mean p s-m)) φ+greenCov (points U\e.trace s) (e.sourceTerm p s m ψ) φ=
++      against (m+χ*(e.mean p s-m)) φ+greenCov (points U\e.trace s) (e.sourceTerm p s m χ) φ := by
++  let A : Window := ⟨points U\e.trace s,U.isOpen.sdiff hK⟩
++  have hAU : A≤U := sdiff_subset
++  let f : zsSub A := ⟨fun z=>(ψ z-χ z)*(e.mean p s z-m z),plateau_difference_test p s hm hb hK hKU hψ hχ⟩
++  obtain ⟨S,hS,hSsup⟩ := sourceTerm_test p s hm hb hK hKU hψ
++  obtain ⟨T,hT,hTsup⟩ := sourceTerm_test p s hm hb hK hKU hχ
++  have hDiff : ((S-T : Test U):ℂ→ℝ)=negLap (-f.1) := by
++    funext z
++    change S z-T z=negLap (-f.1) z
++    rw [show S z=e.sourceTerm p s m ψ z from congrFun hS z,show T z=e.sourceTerm p s m χ z from congrFun hT z]
++    by_cases hz : z∈points A
++    · have hψa : ContDiffAt ℝ 2 (ψ*(e.mean p s-m)) z := (hψ.1.contDiffAt.mul
++        ((_root_.HarmonicAt.analyticAt (hb.1 z hz.2)).contDiffAt.sub
++          (_root_.HarmonicAt.analyticAt (hm z hz.1)).contDiffAt)).of_le (by simp)
++      have hχa : ContDiffAt ℝ 2 (χ*(e.mean p s-m)) z := (hχ.1.contDiffAt.mul
++        ((_root_.HarmonicAt.analyticAt (hb.1 z hz.2)).contDiffAt.sub
++          (_root_.HarmonicAt.analyticAt (hm z hz.1)).contDiffAt)).of_le (by simp)
++      have he : -f.1=χ*(e.mean p s-m)-ψ*(e.mean p s-m) := by funext w;change -((ψ w-χ w)*(e.mean p s w-m w))=_;simp only [Pi.sub_apply,Pi.mul_apply];ring
++      have hout : z∈e.outside s := hz.2
++      simp only [PlaneRay.sourceTerm,indicator_of_mem hout]
++      rw [he]
++      change -negLap (ψ*(e.mean p s-m)) z - -negLap (χ*(e.mean p s-m)) z = negLap (fun x=>(χ*(e.mean p s-m)) x-(ψ*(e.mean p s-m)) x) z
++      rw [negLap_eq_at (hχa.sub hψa),negLap_eq_at hψa,negLap_eq_at hχa]
++      change _ = -(2*π)⁻¹*Laplacian.laplacian (χ*(e.mean p s-m)-ψ*(e.mean p s-m)) z
++      rw [hχa.laplacian_sub hψa]
++      ring
++    · have hzero : z∉tsupport (-f.1) := fun h=>hz (f.2.2.2 ((tsupport_neg f.1) ▸ h))
++      have hf0 : (-f.1)=ᶠ[𝓝 z] fun _=>0 := by
++        filter_upwards [(isClosed_tsupport (-f.1)).isOpen_compl.mem_nhds hzero] with w hw
++        exact image_eq_zero_of_notMem_tsupport hw
++      have hh : InnerProductSpace.HarmonicAt (-f.1) z := (InnerProductSpace.harmonicAt_congr_nhds hf0).2 (InnerProductSpace.harmonicAt_const 0)
++      rw [←congrFun hS z,←congrFun hT z,image_eq_zero_of_notMem_tsupport (fun h=>hz (hSsup h)),
++        image_eq_zero_of_notMem_tsupport (fun h=>hz (hTsup h)),sub_zero,negLap_eq_at hh.1,hh.2.eq_of_nhds]
++      simp
++  have hGreen : greenCov (points A) (S:ℂ→ℝ) φ-greenCov (points A) (T:ℂ→ℝ) φ=-(∫ z,f.1 z*φ z) := by
++    rw [←ambientCov_sub hU hAU S T φ]
++    change greenCov (points A) ((S-T : Test U):ℂ→ℝ) φ=_
++    rw [hDiff,show -f.1=(-f:zsSub A).1 from rfl,ambient_green_laplacian hU hAU (-f) φ]
++    simp only [Submodule.coe_neg,Pi.neg_apply,neg_mul,integral_neg]
++  rw [←hS,←hT] at *
++  have hInt (b : ℂ→ℝ) (hb' : smooth b) : Integrable (fun z=>(m z+b z*(e.mean p s z-m z))*φ z) := by
++    apply Continuous.integrable_of_hasCompactSupport
++    · apply continuous_iff_continuousAt.2
++      intro z
++      by_cases hz : z∈points A
++      · exact ((hm z hz.1).1.continuousAt.add (hb'.continuous.continuousAt.mul ((hb.1 z hz.2).1.continuousAt.sub (hm z hz.1).1.continuousAt))).mul φ.continuous.continuousAt
++      · have hn : ∀ᶠ w in 𝓝 z,w∉tsupport φ := (isClosed_tsupport (φ:ℂ→ℝ)).isOpen_compl.mem_nhds (fun h=>hz (hφ h))
++        exact (continuousAt_const (y:=(0:ℝ))).congr (hn.mono fun w hw=>by simp [image_eq_zero_of_notMem_tsupport hw])
++    · exact φ.hasCompactSupport.mul_left
++  have hMean : against (m+ψ*(e.mean p s-m)) φ-against (m+χ*(e.mean p s-m)) φ=∫ z,f.1 z*φ z := by
++    unfold against
++    simp only [Pi.add_apply,Pi.mul_apply,Pi.sub_apply]
++    rw [←integral_sub (hInt ψ hψ.1) (hInt χ hχ.1)]
++    congr 1
++    funext z
++    change _=(ψ z-χ z)*(e.mean p s z-m z)*φ z
++    ring
++  change _+greenCov (points A) (S:ℂ→ℝ) φ=_+greenCov (points A) (T:ℂ→ℝ) φ
++  linarith
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneAmbientLaw.lean b/IGBlueprint/Lib/N22_1PlaneAmbientLaw.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9517acff30c64b44543356b3aec10e93314295be
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneAmbientLaw.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N22_1AmbientGaussian
++import SupercriticalConformalCovariance.Markov.GeneralLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped ENNReal NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N25_2 N21_2 LQGMetric InteractingSLE.GFF
++
++/-- Every Greenian plane complement has its intrinsic full ambient
++zero-extended Gaussian law, including evaluations through the trace. -/
++theorem exists_plane_ambient_zb_law {V : Window} (hV : ZBAdmissible V) :
++    ∃ ν : Measure PlaneField,IsProbabilityMeasure ν ∧
++      IsZBGFFExtOn V ⊤ id ν ∧
++      ∀ φ : PlaneTest,(∫ T,cis (T φ)∂ν)=charGaussian 0 (greenCov (points V) φ φ) := by
++  obtain ⟨Ω,_,P,h,hP,hh⟩ := GFFExist.exists_wholePlaneGFF
++  letI := hP
++  obtain ⟨Z,M,hZm,hZae,hZsupp,hZg,hMm,hMh,hInd⟩ :=
++    SupercriticalConformalCovariance.Markov.exists_joint_markov_general hh hV
++  have hExt := SupercriticalConformalCovariance.Markov.isZBExtField_general hh hV hZm hZae
++  have hZ : IsZBGFFExtOn V ⊤ Z P := ⟨hZm,hExt.gaussian,hExt.centered,hExt.covariance_eq⟩
++  let ν := P.map Z
++  letI : IsProbabilityMeasure ν := inferInstance
++  have hν : IsZBGFFExtOn V ⊤ id ν :=
++    IsZBGFFExtOn.of_map_eq hZm measurable_id (by rw [Measure.map_id]) measurable_id hZ
++  refine ⟨ν,inferInstance,hν,?_⟩
++  intro φ
++  have hφ := hν.gaussian.hasGaussianLaw_eval φ
++  have hi := integral_exp_I_mul_of_hasGaussianLaw hφ (hν.centered φ)
++  rw [←covariance_self hφ.aemeasurable,hν.covariance_eq'] at hi
++  have he : (fun T : PlaneField=>cis (T φ))=fun T=>cexp (I*(T φ:ℂ)) := by
++    funext T;unfold cis;rw [mul_comm]
++  change (∫ T : PlaneField,cexp (I*(T φ:ℂ))∂ν)=_ at hi
++  rw [he,hi]
++  unfold charGaussian
++  rw [Complex.ofReal_exp]
++  congr 1
++  push_cast
++  dsimp [points]
++  ring
++
++/-- Any complete Gaussian kernel on a geometrically admissible plane
++complement equals the intrinsic zero extension translated by its full
++distributional mean. -/
++theorem plane_gaussian_law_eq {V : Window} (hV : ZBAdmissible V)
++    {K : Measure PlaneField} [IsProbabilityMeasure K] (M : PlaneField)
++    (hK : ∀ φ : PlaneTest,K.map (fun T=>T φ)=gaussianReal (M φ) (greenCov (points V) φ φ).toNNReal) :
++    ∃ ν : Measure PlaneField,IsProbabilityMeasure ν ∧ IsZBGFFExtOn V ⊤ id ν ∧
++      K=ν.map (fun T=>T+M) := by
++  obtain ⟨ν,hν,hZ,hChar⟩ := exists_plane_ambient_zb_law hV
++  letI := hν
++  haveI : IsProbabilityMeasure (ν.map (fun T=>T+M)) := inferInstance
++  refine ⟨ν,hν,hZ,?_⟩
++  apply fld_measure_eq_of_comb_char
++  intro c
++  let φ := comb (⊤:Window) c
++  change (∫ T,cis (T φ)∂K)=_
++  rw [ambient_shift_char hChar]
++  have he := hK φ
++  have hCov : 0≤greenCov (points V) φ φ := by
++    change 0≤QuantumZipper.zeroGFFTestCov V φ φ
++    rw [←hZ.covariance_eq' φ φ]
++    rw [covariance_self (hZ.gaussian.hasGaussianLaw_eval φ).aemeasurable]
++    exact variance_nonneg _ _
++  have hMeas : Measurable (fun T : PlaneField=>T φ) := measurable_distOn_apply φ
++  rw [←integral_map hMeas.aemeasurable continuous_cis.measurable.aestronglyMeasurable,he]
++  have h := charFun_gaussianReal (μ:=M φ) (v:=(greenCov (points V) φ φ).toNNReal) 1
++  rw [charFun_apply_real] at h
++  simp at h
++  rw [max_eq_left hCov] at h
++  simpa [charGaussian,cis,mul_comm Complex.I] using h
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SharedChar.lean b/IGBlueprint/Lib/N22_1SharedChar.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a21ad67dc3dfe0160632712ba1e728adc4e77f7
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SharedChar.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N22_1FieldChar
++import IGBlueprint.Lib.N22_1SeamDensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++/-- Common tested conditional characteristics identify the full kernel
++under equivalent collar observation intensities. The laws can have
++infinite mass and arbitrary distributional means. -/
++theorem shared_conditional_chars {U : Window} {Y : Type} [MeasurableSpace Y]
++    {μ ν : Measure Y} (hEq : Equivalent μ ν)
++    (K L : Kernel Y (Fld U)) [IsMarkovKernel K] [IsMarkovKernel L]
++    (g : CoordJ→Y→ℂ)
++    (hK : ∀ c : CoordJ,∀ᵐ y∂μ,(∫ T,cis (T (comb U c))∂K y)=g c y)
++    (hL : ∀ c : CoordJ,∀ᵐ y∂ν,(∫ T,cis (T (comb U c))∂L y)=g c y) :
++    K=ᵐ[ν] L := by
++  filter_upwards [ae_all_iff.2 (fun c=>hEq.2.ae_le (hK c)),ae_all_iff.2 hL] with y hy hz
++  apply fld_measure_eq_of_comb_char
++  intro c
++  exact (hy c).trans (hz c).symm
++
++/-- A shared conditional Gaussian characteristic functional forces the
++entire change of measure to be the density of the collar marginal. -/
++theorem density_of_common_chars {U : Window} {Y : Type} [MeasurableSpace Y]
++    {W P : Measure (Fld U)} {H : Fld U→Y} (hH : Measurable H)
++    (K L : Kernel Y (Fld U)) [IsMarkovKernel K] [IsMarkovKernel L]
++    (hW : Given W H id K) (hP : Given P H id L)
++    [SigmaFinite (W.map H)] [SigmaFinite (P.map H)] (hEq : Equivalent (W.map H) (P.map H))
++    (g : CoordJ→Y→ℂ)
++    (hK : ∀ c : CoordJ,∀ᵐ y∂W.map H,(∫ T,cis (T (comb U c))∂K y)=g c y)
++    (hL : ∀ c : CoordJ,∀ᵐ y∂P.map H,(∫ T,cis (T (comb U c))∂L y)=g c y) :
++    P=W.withDensity (fun T=>(P.map H).rnDeriv (W.map H) (H T)) := by
++  have he := shared_conditional_chars hEq K L g hK hL
++  exact density_of_shared_collar hH K hW (N20_0.given_kernel_congr hP he.symm) hEq.2
++
++end IGBlueprint.Lib.N22_1

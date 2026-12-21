@@ -1,0 +1,30 @@
+[ig-lead f521cf98] Prove all-time plane bank limits on the assembled coupling and measurable stopped lifts.
+ Date: Sun Dec 20 03:07:26 2026 -0500
+ 3 files changed, 299 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2CutBanks.lean
+ create mode 100644 IGBlueprint/Lib/N21_2MixtureMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_2StopLiftRead.lean
+[ig-lead 3eb1e6d3] Extract common first, diagonal, and mixed martingales in both branches
+ Date: Sun Dec 20 03:06:34 2026 -0500
+ 6 files changed, 524 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ExteriorFamily.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ExteriorPair.lean
+ create mode 100644 IGBlueprint/Lib/N29_4GreenFamily.lean
+ create mode 100644 IGBlueprint/Lib/N29_4GreenPair.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HighBracketFamily.lean
+ create mode 100644 IGBlueprint/Lib/N29_4MomentContinuity.lean
+[ig-lead e23ec32a] Prove predictable weighted quadratic sum estimate
+ Date: Sun Dec 20 03:06:35 2026 -0500
+ 1 file changed, 75 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4WeightedQV.lean
+[ig-lead df4f1b9a] Prove the uniform protected-chart correction and actual shared-jump loss limit.
+ Date: Sun Dec 20 03:10:15 2026 -0500
+ 8 files changed, 535 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientChartDomain.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientJumpLimit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLocalCorrection.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedBound.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedJump.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedPoint.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRestartLimit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSwallowCenter.lean

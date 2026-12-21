@@ -1,0 +1,516 @@
+commit 42d11860774f50151f604377846305d53d01edd1
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:07:53 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:07:53 2026 -0500
+
+    Identify collar regression residuals and the absolute center variance using the completed energy spaces.
+
+diff --git a/IGBlueprint/Lib/N22_1AmbientResidual.lean b/IGBlueprint/Lib/N22_1AmbientResidual.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d1f77d8827ae3df8e3b8098e540cc583ecea4be
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AmbientResidual.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N22_1AmbientIso
++import IGBlueprint.Lib.N22_1EnergyRange
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open N30_2AmbientCov N30_2EnergyDistribution N30_2MultiplierRiesz N30_2CompletedMultiplier
++
++/-- The ambient test pairing is preserved by the completed energy
++inclusion, also for a test crossing the traced set. -/
++theorem ambientVector_inner_incl {U V A : Opens ℂ}
++    (hU : ZBAdmissible U) (hVU : V≤U) (hAV : A≤V)
++    (hAne : (A:Set ℂ).Nonempty) (φ : TestOn U) (v : gradClosure A (zeroSpace A)) :
++    ⟪ambientVector V φ,inclEnergy hAV v⟫=⟪ambientVector A φ,v⟫ := by
++  refine (denseRange_gradLin A).induction_on v ?_ (fun f=>?_)
++  · exact isClosed_eq (continuous_const.inner (inclEnergy hAV).continuous) (continuous_const.inner continuous_id)
++  · have hVne : (V:Set ℂ).Nonempty := hAne.mono hAV
++    rw [inclEnergy_gradLin]
++    change ⟪ambientRiesz V φ,gradFeat V (inclEnergyTest hAV f).1⟫=⟪ambientRiesz A φ,gradFeat A f.1⟫
++    rw [inner_ambientRiesz_gradFeat hU hVU (exists_pos_energy_zeroSpace_m7d V.isOpen hVne) _ (inclEnergyTest hAV f).2,
++      inner_ambientRiesz_gradFeat hU (hAV.trans hVU) (exists_pos_energy_zeroSpace_m7d A.isOpen hAne) _ f.2]
++    rfl
++
++/-- An ambient test whose support is disjoint from a completed supported
++energy has zero pairing with it in the surviving domain. -/
++theorem ambientVector_inner_supported_zero {U V : Opens ℂ}
++    (hU : ZBAdmissible U) (hVU : V≤U) (hVne : (V:Set ℂ).Nonempty)
++    {B : Set ℂ} (φ : TestOn U) (hφ : Disjoint (tsupport φ) B)
++    {v : gradClosure V (zeroSpace V)} (hv : v∈supportedEnergy V B) :
++    ⟪ambientVector V φ,v⟫=0 := by
++  let T : Submodule ℝ (gradClosure V (zeroSpace V)) :=
++    ((zsSub ((V:Set ℂ)∩B)).comap (zsSub V).subtype).map (gradLin V)
++  have hT : (T:Set _)⊆{w|⟪ambientVector V φ,w⟫=0} := by
++    rintro _ ⟨f,hf,rfl⟩
++    change f.1∈zeroSpace ((V:Set ℂ)∩B) at hf
++    change ⟪ambientRiesz V φ,gradFeat V f⟫=0
++    rw [inner_ambientRiesz_gradFeat hU hVU (exists_pos_energy_zeroSpace_m7d V.isOpen hVne) _ f.2]
++    have he (z : ℂ) : f.1 z*φ z=0 := by
++      by_cases hz : z∈B
++      · rw [image_eq_zero_of_notMem_tsupport (fun h=>Set.disjoint_left.1 hφ h hz),mul_zero]
++      · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (hf.2.2 h).2),zero_mul]
++    simp [he]
++  exact closure_minimal hT (isClosed_eq (continuous_const.inner continuous_id) continuous_const) hv
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CenterVariance.lean b/IGBlueprint/Lib/N22_1CenterVariance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..cdf9081b4c1bfc9f83a8de0bf3239be6b680ecc4
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CenterVariance.lean
+@@ -0,0 +1,108 @@
++import IGBlueprint.Lib.N22_1RadialCovOffset
++import IGBlueprint.Lib.N22_1CapacityUpper
++import IGBlueprint.Lib.N21_3Mart
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex MeasureTheory TopologicalSpace Function
++open SupercriticalConformalCovariance (IsConformalBijection confPushTest)
++open QuantumZipper (H zeroGFFTestCov)
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3 InteractingSLE
++
++/-- The ambient plane test is the reciprocal test on the full
++reciprocal domain. The omitted reciprocal origin has zero capacity. -/
++theorem plane_cov_eq_recip {e : PlaneRay} {s : ℝ}
++    (hf : reciprocalDisk (e.trace s) s (e.inv s)) (hK : IsClosed (e.trace s))
++    (ψ : LQGMetric.TestOn puncPlane)
++    (hψ : tsupport ψ⊆recipChart (e.inv s) '' ball 0 1) :
++    greenCov (e.outside s) (planeTest ψ) (planeTest ψ)=
++      greenCov (recipChart (e.inv s) '' ball 0 1) ψ ψ := by
++  let P : Opens ℂ := ⟨recipChart (e.inv s) '' ball 0 1,isOpen_recipImage hf⟩
++  let P' : Opens ℂ := ⟨points P\{0},P.isOpen.sdiff isClosed_singleton⟩
++  let D : Opens ℂ := ⟨ball 0 1,isOpen_ball⟩
++  let D' : Opens ℂ := ⟨ball 0 1\{0},isOpen_ball.sdiff isClosed_singleton⟩
++  let ψ' : Test P' := ⟨ψ,ψ.contDiff,ψ.hasCompactSupport,fun z hz=>⟨hψ hz,ψ.tsupport_subset hz⟩⟩
++  let ψP : Test P := ⟨ψ,ψ.contDiff,ψ.hasCompactSupport,hψ⟩
++  have hPP : (P':Set ℂ)⊆puncPlane := fun z hz=>hz.2
++  have hi : IsConformalBijection (fun z : ℂ=>z⁻¹) P'
++      (planePart (unboundedComp (e.trace s)) hf.1.1.2.1.1) :=
++    confBij_restrict invPlane hPP (image_inv_recip hf)
++  have hc : IsConformalBijection (cInv e s) P D := isConformalBijection_cInv hf
++  have hc' : IsConformalBijection (cInv e s) P' D' :=
++    confBij_restrict hc diff_subset (image_cInv_diff hf subset_rfl)
++  have hcoe : ⇑(planeTest ψ)=⇑(confPushTest hi ψ') :=
++    (coe_confPushTest_restrict invPlane hi hPP ψ ψ' rfl).symm
++  have hpush : ⇑(confPushTest hc' ψ')=⇑(confPushTest hc ψP) :=
++    coe_confPushTest_restrict hc hc' diff_subset ψP ψ' rfl
++  calc greenCov (e.outside s) (planeTest ψ) (planeTest ψ)
++      = greenCov (e.outside s) (confPushTest hi ψ') (confPushTest hi ψ') := by rw [hcoe]
++    _ = zeroGFFTestCov (planePart (unboundedComp (e.trace s)) hf.1.1.2.1.1)
++          (confPushTest hi ψ') (confPushTest hi ψ') :=
++        greenCov_outside_eq e s hK hf.1.1.2.1.1 (fun z hz=>(confPushTest hi ψ').zero_on_compl hz)
++    _ = zeroGFFTestCov P' ψ' ψ' :=
++        SupercriticalConformalCovariance.ZBConformal.zeroGFFTestCov_conformal hi ψ' ψ'
++    _ = zeroGFFTestCov D' (confPushTest hc' ψ') (confPushTest hc' ψ') :=
++        (SupercriticalConformalCovariance.ZBConformal.zeroGFFTestCov_conformal hc' ψ' ψ').symm
++    _ = zeroGFFTestCov (ball 0 1) (confPushTest hc' ψ') (confPushTest hc' ψ') :=
++        zeroGFFTestCov_disc_diff_zero isOpen_ball subset_rfl (confPushTest hc' ψ').contDiff
++          (confPushTest hc' ψ').hasCompactSupport (confPushTest hc' ψ').tsupport_subset
++    _ = zeroGFFTestCov (ball 0 1) (confPushTest hc ψP) (confPushTest hc ψP) := by rw [hpush]
++    _ = zeroGFFTestCov P ψP ψP :=
++        SupercriticalConformalCovariance.ZBConformal.zeroGFFTestCov_conformal hc ψP ψP
++    _ = _ := rfl
++
++/-- A fixed radial unit-mass test outside all possible compact exit
++traces has exactly a deterministic variance minus capacity. The
++deterministic constant can be computed in any sufficiently small
++reference reciprocal disk. -/
++theorem center_variance {e : PlaneRay} {s R r δ : ℝ}
++    (hR : 0<R) (hr : 0<r) (hrR : r≤R⁻¹) (hδ : 0<δ) (hδr : δ<r)
++    (hK : e.trace s⊆closedBall (0:ℂ) R) (hKc : IsClosed (e.trace s))
++    (hf : reciprocalDisk (e.trace s) s (e.inv s))
++    (ψ : LQGMetric.TestOn puncPlane) (hψ0 : ∀ z,0≤ψ z)
++    (hψ1 : ∫ z,ψ z=1) (hsupp : ∀ z,δ<‖z‖→ψ z=0)
++    (hrad : ∀ (c : Circle) (z : ℂ),ψ (c*z)=ψ z) :
++    greenCov (e.outside s) (planeTest ψ) (planeTest ψ)=
++      greenCov (ball (0:ℂ) r) ψ ψ-Real.log r-s := by
++  let U : Opens ℂ := ⟨recipChart (e.inv s) '' ball 0 1,isOpen_recipImage hf⟩
++  let V : Opens ℂ := ⟨ball 0 r,isOpen_ball⟩
++  have hVU : V≤U := (ball_subset_ball hrR).trans (recipBall_of_trace_subset hR hK hf)
++  have hψB : tsupport ψ⊆closedBall (0:ℂ) δ :=
++    tsupport_subset_closedBall (z:=0) (fun x hx=>hsupp x (by rwa [sub_zero] at hx))
++  have hψV : tsupport ψ⊆points V := hψB.trans (closedBall_subset_ball hδr)
++  let φ : Test V := ⟨ψ,ψ.contDiff,ψ.hasCompactSupport,hψV⟩
++  let G (z : ℂ) := z/(r:ℂ)
++  have hG : IsConformalBijection G V (ball 0 1) := by
++    refine ⟨(differentiable_id.div_const _).differentiableOn,?_,?_,?_⟩
++    · intro z hz
++      change G z∈ball (0:ℂ) 1
++      rw [mem_ball,dist_zero_right]
++      change ‖z/(r:ℂ)‖<1
++      rw [norm_div,Complex.norm_real,Real.norm_of_nonneg hr.le,div_lt_iff₀ hr,one_mul]
++      simpa [V,mem_ball,dist_zero_right] using hz
++    · intro x hx y hy he
++      exact (div_left_inj' (Complex.ofReal_ne_zero.2 hr.ne')).1 he
++    · intro y hy
++      refine ⟨y*(r:ℂ),?_,?_⟩
++      · change y*(r:ℂ)∈ball (0:ℂ) r
++        rw [mem_ball,dist_zero_right,norm_mul,Complex.norm_real,Real.norm_of_nonneg hr.le]
++        exact (mul_lt_iff_lt_one_left hr).2 (by simpa [mem_ball,dist_zero_right] using hy)
++      · exact mul_div_cancel_right₀ _ (Complex.ofReal_ne_zero.2 hr.ne')
++  have hGd : deriv G 0=(r:ℂ)⁻¹ := by
++    unfold G
++    rw [deriv_div_const,deriv_id'',one_div]
++  have h := radial_covariance_offset hVU (isConformalBijection_cInv hf) hG (cInv_zero hf)
++    (zero_div _) (by rw [deriv_cInv_zero hf];exact Complex.ofReal_ne_zero.2 (Real.exp_ne_zero s))
++    (by rw [hGd];exact inv_ne_zero (Complex.ofReal_ne_zero.2 hr.ne')) φ hψ0 hδ
++    (closedBall_subset_ball hδr) hsupp hrad
++  change greenCov (points U) ψ ψ-greenCov (points V) ψ ψ=
++    (∫ z,ψ z)^2*(Real.log ‖deriv G 0‖-Real.log ‖deriv (cInv e s) 0‖) at h
++  rw [hψ1,one_pow,one_mul,deriv_cInv_zero hf,hGd,norm_inv,Complex.norm_real,
++    Real.norm_of_nonneg hr.le,Real.log_inv,Complex.norm_real,Real.norm_of_nonneg (Real.exp_pos s).le,
++    Real.log_exp] at h
++  rw [plane_cov_eq_recip hf hKc ψ (hψV.trans hVU)]
++  change greenCov (recipChart (e.inv s) '' ball 0 1) ψ ψ-greenCov (ball (0:ℂ) r) ψ ψ=-Real.log r-s at h
++  linarith
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CollarTransport.lean b/IGBlueprint/Lib/N22_1CollarTransport.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4630f235c542ee86e69776c482f7e837755d2448
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CollarTransport.lean
+@@ -0,0 +1,115 @@
++import IGBlueprint.Lib.N22_1CollarProjection
++import IGBlueprint.Lib.N22_1EnergyRange
++import InteractingSLE.GFF.Markov
++
++set_option autoImplicit false
++set_option maxHeartbeats 1800000
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm
++namespace IGBlueprint.Lib.N22_1
++open InteractingSLE.GFF
++open N30_2CompletedMultiplier N30_2MultiplierRiesz N30_2EnergyDistribution
++
++/-- Energy vectors invisible on the open observed collar. -/
++def collarNull (U : Opens ℂ) (Y : Set ℂ) : Submodule ℝ (gradClosure U (zeroSpace U)) :=
++  (Submodule.span ℝ (testVector '' {φ : TestOn U|tsupport φ⊆Y}))ᗮ
++
++theorem mem_collarNull {U : Opens ℂ} {Y : Set ℂ} {v : gradClosure U (zeroSpace U)} :
++    v∈collarNull U Y ↔ ∀ φ : TestOn U,tsupport φ⊆Y → ⟪testVector φ,v⟫=0 := by
++  unfold collarNull
++  constructor
++  · intro h φ hφ
++    exact (Submodule.mem_orthogonal _ _).1 h _ (Submodule.subset_span ⟨φ,hφ,rfl⟩)
++  · intro h
++    apply (Submodule.mem_orthogonal _ _).2
++    intro u hu
++    have he : Submodule.span ℝ (testVector '' {φ : TestOn U|tsupport φ⊆Y})≤(ℝ ∙ v)ᗮ := by
++      apply Submodule.span_le.2
++      rintro _ ⟨φ,hφ,rfl⟩
++      exact (Submodule.mem_orthogonal_singleton_iff_inner_left).2 (h φ hφ)
++    exact (Submodule.mem_orthogonal_singleton_iff_inner_left).1 (he hu)
++
++theorem isClosed_collarNull (U : Opens ℂ) (Y : Set ℂ) : IsClosed (↑(collarNull U Y) : Set (gradClosure U (zeroSpace U))) := Submodule.isClosed_orthogonal _
++
++def localTest {U A : Opens ℂ} (φ : TestOn U) (hφ : tsupport φ⊆(A:Set ℂ)) : TestOn A :=
++  ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ⟩
++
++theorem inner_inclEnergy_local {U A : Opens ℂ} (hUne : (U:Set ℂ).Nonempty) (hU : ZBAdmissible U)
++    (hAne : (A:Set ℂ).Nonempty) (hAU : A≤U) (φ : TestOn U) (hφ : tsupport φ⊆(A:Set ℂ))
++    (v : gradClosure A (zeroSpace A)) :
++    ⟪testVector φ,inclEnergy hAU v⟫=⟪testVector (localTest φ hφ),v⟫ := by
++  refine (denseRange_gradLin A).induction_on v ?_ (fun f=>?_)
++  · exact isClosed_eq (continuous_const.inner (inclEnergy hAU).continuous) (continuous_const.inner continuous_id)
++  · rw [inclEnergy_gradLin]
++    change ⟪zbRiesz U φ,gradFeat U (inclEnergyTest hAU f).1⟫=⟪zbRiesz A (localTest φ hφ),gradFeat A f.1⟫
++    rw [inner_zbRiesz_gradFeat hU (exists_pos_energy_zeroSpace_m7d U.isOpen hUne) φ (inclEnergyTest hAU f).2,
++      inner_zbRiesz_gradFeat (zbAdmissible_mono hAU hU) (exists_pos_energy_zeroSpace_m7d A.isOpen hAne) (localTest φ hφ) f.2]
++    rfl
++
++/-- The local side projection under conditioning on a collar can be
++computed in any common larger interior domain containing that side and
++the observed collar. It is independent of the ambient outer boundary. -/
++theorem collar_residual_transport {U A : Opens ℂ} (hUne : (U:Set ℂ).Nonempty) (hU : ZBAdmissible U)
++    (hAne : (A:Set ℂ).Nonempty) (hAU : A≤U) {B C Y : Set ℂ}
++    (hBA : B⊆(A:Set ℂ)) (hYA : Y⊆(A:Set ℂ)) (hBC : Disjoint B C)
++    {ψ θ : ℂ→ℝ} (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ) (hθ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) θ)
++    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
++    {P Q : ℝ} (hP : 0≤P) (hQ : 0≤Q) (hvalψ : ∀ z,|ψ z|≤P) (hvalθ : ∀ z,|θ z|≤Q)
++    (hψB : tsupport ψ⊆B) (hθC : tsupport θ⊆C) (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Y)
++    (φ : TestOn U) (hφ : tsupport φ⊆(A:Set ℂ)) (hφC : Disjoint (tsupport φ) C) :
++    let S := collarNull A Y ⊓ supportedEnergy A B
++    let T := collarNull U Y
++    letI : CompleteSpace ↥S := (isClosed_collarNull A Y |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
++    letI : CompleteSpace ↥T := (isClosed_collarNull U Y).completeSpace_coe
++    T.starProjection (testVector φ)=inclEnergy hAU (S.starProjection (testVector (localTest φ hφ))) := by
++  intro S T
++  letI : CompleteSpace ↥S := (isClosed_collarNull A Y |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
++  letI : CompleteSpace ↥T := (isClosed_collarNull U Y).completeSpace_coe
++  have hSA (v : gradClosure A (zeroSpace A)) : v∈supportedEnergy A B ↔ inclEnergy hAU v∈supportedEnergy U B := by
++    let R (W : Opens ℂ) := ((zsSub ((W:Set ℂ)∩B)).comap (zsSub W).subtype).map (gradLin W)
++    have hRA : (inclEnergy hAU).toLinearMap '' (R A:Set _)=R U := by
++      ext w
++      constructor
++      · rintro ⟨v,⟨f,hf,rfl⟩,rfl⟩
++        change f.1∈zeroSpace ((A:Set ℂ)∩B) at hf
++        refine ⟨inclEnergyTest hAU f,?_,(inclEnergy_gradLin hAU f).symm⟩
++        exact ⟨hf.1,hf.2.1,hf.2.2.trans (inter_subset_inter_left _ hAU)⟩
++      · rintro ⟨f,hf,rfl⟩
++        change f.1∈zeroSpace ((U:Set ℂ)∩B) at hf
++        let g : zsSub A := ⟨f.1,hf.1,hf.2.1,hf.2.2.trans (inter_subset_right.trans hBA)⟩
++        refine ⟨gradLin A g,⟨g,?_,rfl⟩,?_⟩
++        · exact ⟨hf.1,hf.2.1,hf.2.2.trans (by intro z hz;exact ⟨hBA hz.2,hz.2⟩)⟩
++        · rw [LinearIsometry.coe_toLinearMap,inclEnergy_gradLin];rfl
++    change v∈closure (R A:Set _) ↔ inclEnergy hAU v∈closure (R U:Set _)
++    rw [←hRA]
++    change v∈closure (R A:Set _) ↔ inclEnergy hAU v∈closure (Set.image (⇑(inclEnergy hAU)) (R A:Set _))
++    rw [(inclEnergy hAU).isometry.isClosedEmbedding.closure_image_eq]
++    exact ⟨fun hv=>⟨v,hv,rfl⟩,fun ⟨w,hw,he⟩=>(inclEnergy hAU).injective he ▸ hw⟩
++  have hNull (v : gradClosure A (zeroSpace A)) : v∈collarNull A Y ↔ inclEnergy hAU v∈collarNull U Y := by
++    rw [mem_collarNull,mem_collarNull]
++    constructor
++    · intro h φ hφ
++      rw [inner_inclEnergy_local hUne hU hAne hAU φ (hφ.trans hYA)]
++      exact h _ hφ
++    · intro h φ hφ
++      let χ : TestOn U := ⟨φ,φ.contDiff,φ.hasCompactSupport,φ.tsupport_subset.trans hAU⟩
++      have hχ := h χ hφ
++      rw [inner_inclEnergy_local hUne hU hAne hAU χ φ.tsupport_subset] at hχ
++      exact hχ
++  refine projection_transport (inclEnergy hAU) S T (fun x=>inner_inclEnergy_local hUne hU hAne hAU φ hφ x) ?_ ?_
++  · intro x hx
++    exact (hNull x).1 hx.1
++  · intro y hy
++    obtain ⟨v₁,hv₁,v₂,hv₂,he,hEyes⟩ := energy_split_of_collar hUne hU hψ hθ hψK hθK hP hQ hvalψ hvalθ hψB hθC hcut ((mem_collarNull).1 hy)
++    have hr : v₁∈LinearMap.range (inclEnergy hAU).toLinearMap := by
++      rw [←supportedEnergy_eq_range hAU]
++      exact Submodule.topologicalClosure_mono (by rintro _ ⟨f,hf,rfl⟩;exact ⟨f,⟨hf.1,hf.2.1,hf.2.2.trans (inter_subset_inter_right _ hBA)⟩,rfl⟩) hv₁
++    obtain ⟨x,rfl⟩ := hr
++    have hx : x∈S := ⟨(hNull x).2 ((mem_collarNull).2 fun χ hχ=>(hEyes χ hχ).1),(hSA x).2 hv₁⟩
++    refine ⟨x,hx,v₂,he,testVector_inner_supported_zero hUne hU φ hφC hv₂,?_⟩
++    intro w
++    exact (Submodule.mem_orthogonal' _ _).1 (supportedEnergy_orthogonal hBC ((hSA w.1).1 w.2.2)) v₂ hv₂
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ConditionalProjection.lean b/IGBlueprint/Lib/N22_1ConditionalProjection.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b5fd68335bc1b3406b71c160efe8d776d66a60e
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ConditionalProjection.lean
+@@ -0,0 +1,52 @@
++import IGBlueprint.Lib.N22_1GaussianEnergy
++import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondexpL2
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace
++open scoped RealInnerProductSpace ENNReal
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm LQGMetric.MarkovGauss
++namespace IGBlueprint.Lib.N22_1
++open N30_2ZeroBoundaryIso N30_2MultiplierRiesz
++
++variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++  {U : Opens ℂ} {h : Ω→DistOn U}
++
++/-- The projected Gaussian coordinate in the closed span of observed
++field tests has a representative measurable in the observation sigma
++field. This uses the closed `L²` conditional-expectation subspace. -/
++theorem obs_projection_measurable (hh : IsZeroBoundaryGFF U h P) (hU : ZBAdmissible U)
++    {J : Type*} (φ : J→TestOn U) {v : gradClosure U (zeroSpace U)}
++    (hv : v∈(Submodule.span ℝ (Set.range fun j=>testVector (φ j))).topologicalClosure) :
++    AEStronglyMeasurable[MeasurableSpace.comap (fun ω j=>h ω (φ j)) MeasurableSpace.pi]
++      (fun ω=>zbIso hh hU v ω) P := by
++  let G : MeasurableSpace Ω := MeasurableSpace.comap (fun ω j=>h ω (φ j)) MeasurableSpace.pi
++  letI : MeasurableSpace Ω := mΩ
++  have hG : G ≤ mΩ := by
++    have hM : Measurable (fun ω j=>h ω (φ j)) := measurable_pi_iff.2 fun j=>(measurable_distOn_apply (φ j)).comp hh.measurable
++    exact hM.comap_le
++  let X := zbIso hh hU
++  let S := Submodule.span ℝ (Set.range fun j=>testVector (φ j))
++  letI : Fact (1 ≤ (2:ℝ≥0∞)) := ⟨by norm_num⟩
++  have hclosed : IsClosed {w : gradClosure U (zeroSpace U)|X w∈lpMeas ℝ ℝ G 2 P} :=
++    (isComplete_aestronglyMeasurable (F:=ℝ) (p:=2) (μ:=P) hG).isClosed.preimage X.continuous
++  have hspan : (S:Set _)⊆{w|X w∈lpMeas ℝ ℝ G 2 P} := by
++    intro w hw
++    change X w∈lpMeas ℝ ℝ G 2 P
++    apply Submodule.span_induction (p:=fun w _=>X w∈lpMeas ℝ ℝ G 2 P) ?_ ?_ ?_ ?_ hw
++    · rintro _ ⟨j,rfl⟩
++      rw [show X (testVector (φ j))=(memLp_eval hh (φ j)).toLp _ from zbIso_riesz hh hU (φ j)]
++      apply (mem_lpMeas_iff_aestronglyMeasurable).2
++      have hObs : Measurable[G] (fun ω j=>h ω (φ j)) := Measurable.of_comap_le le_rfl
++      have hm : Measurable[G] (fun ω=>h ω (φ j)) := (measurable_pi_apply j : Measurable (fun f : J→ℝ=>f j)).comp hObs
++      exact hm.aestronglyMeasurable.congr (memLp_eval hh (φ j)).coeFn_toLp.symm
++    · simp
++    · intro a b ha hb ha' hb'
++      rw [map_add]
++      exact Submodule.add_mem _ ha' hb'
++    · intro a w hw hw'
++      rw [map_smul]
++      exact Submodule.smul_mem _ _ hw'
++  exact (mem_lpMeas_iff_aestronglyMeasurable (𝕜:=ℝ)).1 (closure_minimal hspan hclosed hv)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RadialCovOffset.lean b/IGBlueprint/Lib/N22_1RadialCovOffset.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..575133c52f5ebda2049e6518f2fff1c8f1dfe1f6
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RadialCovOffset.lean
+@@ -0,0 +1,109 @@
++import SupercriticalConformalCovariance.GM24.Bridge
++import IGBlueprint.Lib.N21_3VarFix
++import IGBlueprint.Lib.N21_3Coef
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex MeasureTheory TopologicalSpace Function
++open SupercriticalConformalCovariance (IsConformalBijection confPushTest)
++open SupercriticalConformalCovariance.GM24 (isConformalBijection_invFunOn)
++open QuantumZipper (H zeroGFFTestCov)
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3 InteractingSLE
++
++/-- In reciprocal physical coordinates, variance differences of a
++fixed radial test depend only on the two normalized conformal radii.
++The comparison permits arbitrary open conformal domains. -/
++theorem radial_covariance_offset {U V : Opens ℂ} (hVU : V≤U)
++    {F G : ℂ→ℂ} (hF : IsConformalBijection F U (ball 0 1))
++    (hG : IsConformalBijection G V (ball 0 1)) (hF0 : F 0=0)
++    (hG0 : G 0=0) (hFd : deriv F 0≠0) (hGd : deriv G 0≠0)
++    (ψ : Test V) (hψ0 : ∀ z,0≤ψ z) {δ : ℝ} (hδ : 0<δ)
++    (hB : closedBall (0:ℂ) δ⊆points V) (hsupp : ∀ z,δ<‖z‖→ψ z=0)
++    (hrad : ∀ (c : Circle) (z : ℂ),ψ (c*z)=ψ z) :
++    greenCov (points U) ψ ψ-greenCov (points V) ψ ψ=
++      (∫ z,ψ z)^2*(Real.log ‖deriv G 0‖-Real.log ‖deriv F 0‖) := by
++  let A : Opens ℂ := ⟨F '' points V,QuantumZipper.CA.isOpen_image_of_injOn' V.isOpen
++    (hF.1.mono hVU) (hF.2.injOn.mono hVU)⟩
++  have hAD : points A⊆ball 0 1 := by
++    rintro _ ⟨z,hz,rfl⟩
++    exact hF.2.mapsTo (hVU hz)
++  have hFV : IsConformalBijection F V A := confBij_restrict hF hVU rfl
++  let D : Opens ℂ := ⟨ball 0 1,isOpen_ball⟩
++  have hFD : IsConformalBijection F U D := hF
++  let ψU : Test U := ⟨ψ,ψ.contDiff,ψ.hasCompactSupport,ψ.tsupport_subset.trans hVU⟩
++  let a := confPushTest hFV ψ
++  have hae : ⇑(confPushTest hFD ψU)=⇑a := (coe_confPushTest_restrict hFD hFV hVU ψU ψ rfl).symm
++  have hU : greenCov (points U) ψ ψ=greenCov (ball 0 1) a a := by
++    change zeroGFFTestCov (points U) ψU ψU=_
++    rw [←hae]
++    exact (SupercriticalConformalCovariance.ZBConformal.zeroGFFTestCov_conformal hFD ψU ψU).symm
++  have hV : greenCov (points V) ψ ψ=greenCov (points A) a a :=
++    (SupercriticalConformalCovariance.ZBConformal.zeroGFFTestCov_conformal hFV ψ ψ).symm
++  let inv := invFunOn F (points V)
++  have hi := isConformalBijection_invFunOn hFV
++  let L := G∘inv
++  have hL : IsConformalBijection L A (ball 0 1) := isConformalBijection_comp hG hi
++  have h0V : (0:ℂ)∈points V := hB (mem_closedBall_self hδ.le)
++  have h0A : (0:ℂ)∈points A := hF0 ▸ mem_image_of_mem F h0V
++  have hLF (z : ℂ) (hz : z∈points V) : L (F z)=G z := by
++    change G (invFunOn F (V:Set ℂ) (F z))=G z
++    rw [hFV.2.injOn.leftInvOn_invFunOn hz]
++  have hL0 : L 0=0 := by calc
++    L 0=L (F 0) := congrArg L hF0.symm
++    _=G 0 := hLF 0 h0V
++    _=0 := hG0
++  have hdL : DifferentiableAt ℂ L 0 := hL.1.differentiableAt (A.isOpen.mem_nhds h0A)
++  have hdF : DifferentiableAt ℂ F 0 := hF.1.differentiableAt (U.isOpen.mem_nhds (hVU h0V))
++  have hcomp : (L∘F)=ᶠ[𝓝 0] G := by
++    filter_upwards [V.isOpen.mem_nhds h0V] with z hz
++    exact hLF z hz
++  have hdcomp : deriv G 0=deriv L 0*deriv F 0 := by
++    rw [←hcomp.deriv_eq,deriv_comp 0 (by rw [hF0];exact hdL) hdF,hF0]
++  have hLd : deriv L 0≠0 := fun h=>hGd (by rw [hdcomp,h,zero_mul])
++  have hlog : Real.log ‖deriv L 0‖=Real.log ‖deriv G 0‖-Real.log ‖deriv F 0‖ := by
++    rw [hdcomp,norm_mul,Real.log_mul (norm_ne_zero_iff.2 hLd) (norm_ne_zero_iff.2 hFd)]
++    ring
++  let c : ℂ := shiftH
++  let U₁ : Opens ℂ := ⟨(fun z=>z-c)⁻¹' ball 0 1,isOpen_ball.preimage (continuous_sub_right c)⟩
++  let U₂ : Opens ℂ := ⟨(fun z=>z-c)⁻¹' points A,A.isOpen.preimage (continuous_sub_right c)⟩
++  let q : Test U₂ := ⟨fun z=>a (z-c),a.contDiff.comp (contDiff_id.sub contDiff_const),
++    a.hasCompactSupport.comp_homeomorph (Homeomorph.subRight c),
++    (tsupport_comp_subset_preimage a (continuous_sub_right c)).trans (preimage_mono a.tsupport_subset)⟩
++  have hψ₁ : IsConformalBijection (fun z=>z-c) U₁ (ball 0 1) :=
++    ⟨fun _ _=>(differentiableAt_id.sub_const c).differentiableWithinAt,bijOn_sub_preimage (ball 0 1) c⟩
++  have hψ₂ : IsConformalBijection (L∘fun z=>z-c) U₂ (ball 0 1) :=
++    isConformalBijection_comp hL
++      ⟨fun _ _=>(differentiableAt_id.sub_const c).differentiableWithinAt,bijOn_sub_preimage (points A) c⟩
++  have hΛa : ∀ z∈points V,AnalyticAt ℂ (fun z=>F z+c) z :=
++    fun z hz=>((hF.1.analyticOnNhd U.isOpen) z (hVU hz)).add analyticAt_const
++  have hΛm : MapsTo (fun z=>F z+c) (points V) U₂ := by
++    intro z hz
++    change F z+c-c∈points A
++    rw [add_sub_cancel_right];exact mem_image_of_mem F hz
++  have h1 : (fun z=>z-c) (F 0+c)=0 := by simp [hF0]
++  have h2 : (L∘fun z=>z-c) (F 0+c)=0 := by simp [hF0,hL0]
++  have hq : ∀ u : ℂ→ℝ,∫ y,u y*q y=∫ x,u (F x+c)*ψ x := by
++    intro u
++    have h := integral_add_right_eq_self (μ:=(volume:Measure ℂ)) (fun y=>u y*a (y-c)) c
++    change ∫ y,u y*a (y-c)=_
++    rw [←h]
++    simp only [add_sub_cancel_right]
++    exact SupercriticalConformalCovariance.ZBConformal.integral_mul_confPushTest hFV ψ (fun x=>u (x+c))
++  have key := zeroGFFTestCov_sub_radial (U₁:=U₁) (U₂:=U₂)
++    (preimage_sub_shiftH_subset_H subset_rfl) (fun z hz=>hAD hz) hψ₁ hψ₂
++    V.isOpen hΛa hΛm h1 h2 q
++    (fun x=>confPushTest_nonneg hFV hψ0 (x-c)) hq ψ.continuous hδ.le hB hsupp hrad
++  have hd1 : deriv (L∘fun z=>z-c) (F 0+c)=deriv L 0 := by
++    rw [hF0,zero_add]
++    change deriv (fun z=>L (z-c)) c=_
++    rw [deriv_comp_sub_const,sub_self]
++  have hd2 : deriv (fun z=>z-c) (F 0+c)=1 := by rw [deriv_sub_const,deriv_id'']
++  rw [hd1,hd2,norm_one,Real.log_one,sub_zero,hlog] at key
++  rw [hU,hV]
++  change zeroGFFTestCov (ball 0 1) a a-zeroGFFTestCov (points A) a a=_
++  rw [←zeroGFFTestCov_translate (ball 0 1) c a.continuous,
++    ←zeroGFFTestCov_translate (points A) c a.continuous]
++  exact key
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamDensity.lean b/IGBlueprint/Lib/N22_1SeamDensity.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4ced0df3d73b6e57e83088c4d30bbd44d8840aaf
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamDensity.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N22_1GivenWeight
++import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- If the conditional law of the entire observation given a collar is
++shared, the full change of measure is exactly the Radon--Nikodym density
++of the collar marginal. Both measures may have infinite mass. -/
++theorem density_of_shared_collar {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
++    {W P : Measure X} {H : X→Y} (hH : Measurable H)
++    (K : Kernel Y X) [IsMarkovKernel K]
++    (hW : Given W H id K) (hP : Given P H id K)
++    [SigmaFinite (W.map H)] [SigmaFinite (P.map H)] (hac : P.map H≪W.map H) :
++    P=W.withDensity (fun x=>(P.map H).rnDeriv (W.map H) (H x)) := by
++  let d := (P.map H).rnDeriv (W.map H)
++  have hd : Measurable d := Measure.measurable_rnDeriv _ _
++  let Q := W.withDensity (d ∘ H)
++  have hQ : Given Q H id K := given_weight_observation hH measurable_id K hW hd
++  have hQmap : Q.map H=P.map H := by
++    rw [show Q.map H=(W.map H).withDensity d from ?_]
++    exact (Measure.withDensity_rnDeriv_eq _ _ hac).symm.symm
++    ext D hD
++    change (W.withDensity (d ∘ H)).map H D=(W.map H).withDensity d D
++    rw [Measure.map_apply hH hD,withDensity_apply _ (hH hD),withDensity_apply _ hD,setLIntegral_map hD hd hH]
++    rfl
++  change P=Q
++  ext B hB
++  have h₁ := hP.2.2.2.2 univ B MeasurableSet.univ hB
++  have h₂ := hQ.2.2.2.2 univ B MeasurableSet.univ hB
++  simp only [mem_univ,true_and,id_eq,preimage_univ,Measure.restrict_univ] at h₁ h₂
++  change P B=∫⁻ x,K (H x) B∂P at h₁
++  change Q B=∫⁻ x,K (H x) B∂Q at h₂
++  rw [h₁,h₂,←lintegral_map (K.measurable_coe hB) hH,←lintegral_map (K.measurable_coe hB) hH,hQmap]
++
++end IGBlueprint.Lib.N22_1

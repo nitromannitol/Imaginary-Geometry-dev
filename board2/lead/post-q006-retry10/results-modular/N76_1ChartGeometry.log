@@ -1,0 +1,23 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1ChartGeometry.lean:71:4: error: Type mismatch: After simplification, term
+  HasDerivAt.sub (DifferentiableAt.hasDerivAt hFw) (HasDerivAt.const_mul (deriv F z) (hasDerivAt_id w))
+ has type
+  @HasDerivAt ℂ DenselyNormedField.toNontriviallyNormedField ℂ Complex.instNormedAddCommGroup.toAddCommGroup
+    RCLike.innerProductSpace.toModule PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯ (F - fun y => deriv F z * y)
+    (deriv F w - deriv F z) w
+but is expected to have type
+  @HasDerivAt ℂ DenselyNormedField.toNontriviallyNormedField ℂ Complex.addCommGroup Semiring.toModule
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯ (fun w => F w - deriv F z * w) (deriv F w - deriv F z) w
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1ChartGeometry.lean:79:75: error: Application type mismatch: The argument
+  mul_le_of_le_one_right hr hu
+has type
+  r * ‖u‖ ≤ r
+but is expected to have type
+  r * (r * ‖u‖) ≤ r * r
+in the application
+  mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hr hu)
+'IGBlueprint.Lib.N76_1ChartGeometry.lower_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChartGeometry.derivative_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChartGeometry.circle_quadratic' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

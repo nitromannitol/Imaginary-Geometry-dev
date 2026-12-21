@@ -1,0 +1,18 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:71:89: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:116:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:133:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:133:29: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:134:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:134:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:123:28: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'IGBlueprint.Lib.N42_1CutLawOfCode.given_read_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CutLawOfCode.cutLaw_of_code' depends on axioms: [propext, Classical.choice, Quot.sound]

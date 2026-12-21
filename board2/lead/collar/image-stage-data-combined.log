@@ -1,0 +1,21 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 105G, need 20G) 09:42Z
+lq: slot 4 09:42Z cap 16G threads 2: env lean ../../board2/lead/collar/ImageStageDataCombinedTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ImageStageDataCombinedTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-094204-698009-lean.log
+../../board2/lead/collar/ImageStageDataCombinedTrial.lean:123:20: error: Application type mismatch: The argument
+  concatAt_of_lt ht
+has type
+  concatAt (T ω) ?m.393 ?m.395 ?m.394 t = ?m.393 t
+but is expected to have type
+  (X t ω).1 = W t ω
+../../board2/lead/collar/ImageStageDataCombinedTrial.lean:123:62: error: Application type mismatch: The argument
+  concatAt_of_lt ht
+has type
+  concatAt (T ω) ?m.405 ?m.407 ?m.406 t = ?m.405 t
+but is expected to have type
+  (X t ω).2.1 i = VL i t ω
+../../board2/lead/collar/ImageStageDataCombinedTrial.lean:124:28: error: Application type mismatch: The argument
+  concatAt_of_lt ht
+has type
+  concatAt (T ω) ?m.415 ?m.417 ?m.416 t = ?m.415 t
+but is expected to have type
+  (X t ω).2.2 j = VR j t ω

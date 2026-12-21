@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1GaussianVariance.lean:23:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1GaussianVariance.lean:44:15: warning: `TestFunction.coe_sub` has been deprecated: Use `FunLike.coe_sub` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coe_sub` to `FunLike.coe_sub x`).
+'IGBlueprint.Lib.N76_1GaussianVariance.scalar_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1GaussianVariance.covariance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1GaussianVariance.difference_law' depends on axioms: [propext, Classical.choice, Quot.sound]

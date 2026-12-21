@@ -1,0 +1,32 @@
+commit 3d99b52e8a23916b55fab6120d4e25ff040589ec
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:41:25 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:41:25 2026 -0500
+
+    Close frozen node 5.2 by actual equal-angle launch comparison
+
+diff --git a/IGBlueprint/S05.lean b/IGBlueprint/S05.lean
+index f13f4ee8887dba8980f9a4cb3de5d5d04fb0770b..5b62465d644597b3e71bdf2a3ca8bd4c63083230 100644
+--- a/IGBlueprint/S05.lean
++++ b/IGBlueprint/S05.lean
+@@ -1,6 +1,7 @@
+ import IGBlueprint.Boundary
+ import IGBlueprint.Lib.N5_1Full
+ import IGBlueprint.Lib.N5_3Complete
++import IGBlueprint.Lib.N5_2Complete
+ import IGBlueprint.Lib.N5_4CorridorLaw
+ import IGBlueprint.Lib.N4_1ExperimentEquivActual
+ 
+@@ -28,7 +29,10 @@ theorem n5_2 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabili
+       ∀ᵐ ω ∂P, NoMeeting (A ω) (B ω) ∨ FirstJoin (A ω) (B ω)) ∧
+     (∀ᵐ ω ∂P, ∀ p : Pocket, StrictBase (A ω) p u v (b.word k v θ) →
+       JoinsInside ((A ω).map (translate (-u))) ((B ω).map (translate (-u))) p) := by
+-  sorry
++  exact Lib.N5_2.n5_2_of_launch41 P hP k u v θ hk (fun N A B hN hA hB hAB => by
++    have hE := Lib.N4_1.experiment_equiv_actual_record hk.1 hN hA hB hAB
++    exact ⟨hE, Lib.N4_1.agreement_common hk.1 hN hA hB hE⟩)
++    huv b hb h hh A B hA hB
+ 
+ /-- 5.3. Absorb the higher angle in h, and subtract d for the other level.
+ Below four d is (θL-θR)χ. At four use the actual additive height difference. -/

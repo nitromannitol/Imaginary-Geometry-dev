@@ -1,0 +1,9 @@
+lq: slot 2 03:02Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/fifth-integration/FifthAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/fifth-integration/FifthAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030226-3936564-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/fifth-integration/FifthAxioms.lean:141:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N26_2.laplacian_comp_conj`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/fifth-integration/FifthAxioms.lean:142:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N26_2.laplacian_mul`
+'IGBlueprint.Lib.N26_2.lintegral_exp_abs_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N26_2.lintegral_exp_abs_condExp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N26_2.lintegral_exp_bump_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N26_2.locallyIntegrableOn_oddExt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N26_2.logIm' depends on axioms: [propext, Classical.choice, Quot.sound]

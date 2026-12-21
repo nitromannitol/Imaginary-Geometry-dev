@@ -1,0 +1,94 @@
+# 27.1 digest for lead (igc-c2, board only) — 2026-12-21T09:13Z
+
+All drafts are under drafts/; none has been compiled yet. One check route needs no tree edit: probes/mkcombined.py
+builds probes/C_N27_1.lean (all 23 drafts concatenated in dependency order, 40 built external imports, none with
+S27Arrival in its closure, 130 `#print axioms` lines). I will run it as an extra probe in my next combined ticket
+after b64 returns.
+
+## Root shape
+`n27_1_of (h22 … h26) k hk : Goal k` (ROOT-PATCH.md). The body patch replaces only `sorry`. The root has no premise
+beyond the five originals: every interface below is an intermediate lemma.
+Current top reduction (drafted): Assembly.n27_1_of_eventLower : (small symmetric WallTrial) → EventLower k → Goal k.
+
+## Part B (ShrinkingTrials): reduced to one analytic estimate
+Chain (all drafted):
+ShrinkingTrials ⇐ BallTrials ⇐ TrialBound ⇐ **EventLower** (Bridge). The proved pieces of the chain are:
+- fibre BC II;
+- canonical goodSet, with its measurability;
+- the Lévy 0–1 step (Lib N20_1Z);
+- the AEMeasurable trial identity;
+- the H0 indicator trick;
+- the Markov kernel taken from OrdinaryFamily (exists_markov_of_independentOver).
+
+EventLower asks the provider for:
+- S-c: Borel success sub-events A n, with realized success ⇒ trial. Lib cannot measure trial itself; A n := {decoded prefix ∈ B_n}
+  through Part A's decoder, so S-c shares Part A's decoder-to-event interface (I-e);
+- S-d: labels jf. Drafted end to end: Record.exists_factor_of_recovers + safeLabels, with History.historyReadW as h′ (whole-plane index shift included). Ray continuity a.s. comes from the exit laws (ae_planeCont_of_exitLaws + N22_1.exit_continuous);
+- a Borel receiver set H0. RESOLVED in design: H0 := {r | eventually c ≤ unconditioned cap probability} (Freeze.measurableSet_eventually_le, eventually_half_mul_le_measure_H0). γ0 ∈ H0 under the trial hypotheses is then the pointwise cap bound, with no analytic-set measurability needed;
+- a filtration ℱ: σ(receiver) ⊔ finitely many compact-smooth energy coordinates (paper);
+- **(L1′_H0)**: c·P(S∩H0) ≤ P(S∩H0∩trial_m), eventually in m, for S ∈ ℱ n.
+  - Abstract chain drafted (Freeze): independence + w-dependent section bounds ⇒ eventual c/2 bound.
+  - TV step drafted (CapTV): eventually_half_le_of_tv / eventually_ofReal_half_le_of_tv / eventually_half_le_of_shift
+    (Lib tv_shift_zb + N25_2.le_tv). Plugs into Freeze's hc.
+  - Open: the cap section bound's concrete inputs, namely (a) the cap kernel = model + shift with energy → 0, and (b) unit-scale model positivity. That is Part A positivity moved to cap m by the H24 local kernel, with TV cost
+    √(exp(O(y_m²))−1) from Lib tv_shift_zb, after the paper's radius 3–4 cutoff. The independence comes from ig GFF
+    indepFun_zbExt_sub.
+
+Correction posted 08:31Z: (L1′) without the H0 restriction was false. I have found no MATH QUESTION.
+
+## Part A (WallTrial)
+- I-a: automatic (fieldRoute; Given via condDistrib on (field, prefix)).
+- I-b: all pieces exist (greenGiven_condDistrib_full, grounded_represents_harmonic, ambient_restrict_gffLaw,
+  Mathlib condDistrib_map, zbAdmissible_of_disjoint_ball). b1 and the assembly at the exit stop (Slice) are drafted.
+- I-c: corridor geometry. The 6.4 field/corridor modules cannot be imported by N27_1, because they reach S27Arrival through other
+  owners' helpers. Two routes:
+  - N6_4FieldObs → N6_4FieldPull → N14_1Pair → N15_6 → N37_3Stage/G1/Opening/CapPath → … → S29Lifts → S28Graph → S28Returns → S27Arrival;
+  - N6_4FieldCorr → N14_1LiftAgreement (only for the small lift_comp_on) → … → S27Arrival.
+  A split of my own files alone does not help, and I will not copy. I-c must therefore be built from S27-free Lib pieces,
+  or the lead could ask the owners to move small lemmas (e.g. N14_1.lift_comp_on) into S27-free modules.
+  STRUCTURAL NOTE for the lead (not math). S27-free building blocks exist (N5_4ActualCorridor.actual_crosscut_corridor,
+  N5_4CorridorChart.exists_ordered_jordan_chart, N5_4CorridorLaw, N4_1CorrA, N15_4StoppedGeometry). The route is in DESIGN.
+  Checked: there is no import cycle for b64. S27Arrival's closure does not contain S06.
+  Progress (S27-free): drafts/N27_1Escape + N27_1CorridorFit. fits_of_halfPlane takes outer = hWin, f : H → the paper's
+  Jordan corridor D ⊆ V (V is doubly connected, so f is not onto V), the Lift from Lib N4_6LaunchLift, and obs from
+  actual_crosscut_corridor (obs_of_crosscut, both endpoints interior contacts). Escape comes from boundary limits outside V.
+  Chain now drafted: actual_crosscut_corridor → exists_ordered_jordan_chart + exists_inverse_chart (Lib) → fits_of_conformal
+  + obs_of_crosscut + tendsto_localCoord_of_continuousWithinAt.
+  Residue of I-c: (i) collar boundary values q ∉ V (D's collar arcs lie on ∂V); (ii) placing D in the slit window, i.e.
+  normalising at the interior arc tip p (paper Lemma ordinarygeometry); (iii) `matched`. Word.mean is an epsilon bounded
+  harmonic extension, and Lib has boundary-limit lemmas for it only in 6.4-specific form (N6_4FieldGap).
+- I-d: decoders drafted; (d1) is mapped to Lib readers.
+- I-f: SOURCE FOUND, the frozen, proved n5_4 (S27-free): chordal positivity of ConfinedLanding with OpenReading. Its axiom audit
+  (probes/P_n5_4.lean) runs in the next ticket.
+- I-e (2026-12-21T09:32Z update): split into e1–e4.
+  - e1 (range ⊆ B(0,2)) is drafted in N27_1Range: a Borel prefix event plus rangeAt_subset_ball.
+  - e4: arithmetic half drafted in N27_1WallGap. wallGap k x (e.sign·λ) e 0 ⇔ terminalIndex x (e.select 0 1), since
+    Passage.ray has offset 0 and period k > 0.
+  - e3 (2026-12-21T09:46Z) is DRAFTED down to fresh and the decoded event (N27_1Lands). lands_of_regular: Ray.consistent along the
+    exhauster + every stopped coordinate PrefixRegular + fresh at s + decoded trace shrinkage
+    (trace(geometry j) \ trace(geometry i) ⊆ ε-ball, endTime i > s) ⇒ Ray.lands. Consistency and PrefixRegular hold a.s.
+    (ae_prefixRegular_of_exitLaws). All consistency facts (agreement, monotone end times) are proved from Ray.consistent
+    alone.
+  - e4 index: Law.exists_index_decoder (premise 26.1 clause 2). On the divergent event the exit indices are a measurable
+    function of Ray.code, so the decoded event can carry the index.
+  - e2 (fresh) and the terminal-index limit remain. Both come from the cap-cover decoding: chordal segments are simple,
+    stay in the corridor away from the past, and land with the reading s(λ−P).
+  - Assembly.mem_wallSet_of: e1 + e2 + e3 + e4 (terminal-index form) ⇒ wallSet.
+  - Route.wallTrial_of_fieldRoute_ae: hsub only needs to hold a.e. (Lib N2_9.positive_mono_ae).
+- RAY-SIDE DECODER (2026-12-21T09:32Z). ProperGraph/ExitGraph need PlaneGraph, which comes from n24_5 with a Ranks order and is not
+  among the allowed premises. So they are not used. The source is InteriorTests (first conjunct of n25_6), clause 2.
+  - Conditionally on the absolute prefix at an exitStop, Opening.tested holds for the continuation cut at the inner cap
+    edge. This gives Equivalent to the identity-launch chordal experiment and one measurable G that decodes the actual
+    continuation, the model segment and every matching valid launch (Launch.agreement).
+  - Drafted in N27_1Tested: pos_of_tested (with Lib N15_4.experiment_hit_measure: chordal confined hit > 0 ⇒ actual > 0),
+    confinedLanding_mem_hitSet and pos_hitSet_of_positive (from n5_4), tested_decoder.
+  - Caps lie in compact exit windows, so landing on ∂hWin comes from the countable cap cover (the lead's plan). Remaining:
+    the cap family and its measurable choice from the prefix; matchesOn for the corridor launch on each cap; fixing G
+    through the lead's kernel-uniqueness route.
+- Part B cap input (a): constant absorption drafted (CapTV.restrictDist_regular_congr, exists_const_shift via
+  N25_2.exists_cutoff).
+
+## Next on return of b64
+1. 6.4 critical path: parse, fix or commit, gates, push, READY.
+2. Add C_N27_1.lean as a probe in the same combined ticket, if a 6.4 ticket is needed, or else as a separate ticket
+   after READY.

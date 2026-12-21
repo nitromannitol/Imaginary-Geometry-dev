@@ -1,0 +1,471 @@
+commit 03ba9bc120156dab58cb5cbd20ab8373e386f283
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:59:31 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:59:31 2026 -0500
+
+    Prove common collar energy and actual Gaussian residual identities for arbitrary Greenian plane complements.
+
+diff --git a/IGBlueprint/Lib/N22_1AdmissibleBall.lean b/IGBlueprint/Lib/N22_1AdmissibleBall.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..352d858e22dd0bc6e2b58721e136eeb2c28e083a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AdmissibleBall.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N22_1PlaneSplit
++import LQGMetric.Field.ZeroBoundaryAffine
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace Metric
++open scoped ENNReal
++open QuantumZipper LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- An arbitrary omitted open ball is sufficient for the canonical
++zero-boundary energy and covariance, including unbounded windows. -/
++theorem zbAdmissible_of_disjoint_ball {V : Window} {c : ℂ} {R : ℝ} (hR : 0<R)
++    (hV : Disjoint (points V) (ball c R)) : ZBAdmissible V := by
++  let r := 2/R
++  let z : ℂ := -(r • c)
++  have hr : 0<r := by dsimp [r]; positivity
++  have hdisj : Disjoint ((affOpens r z V):Set ℂ) (sphere 0 1) := by
++    apply Set.disjoint_left.2
++    intro x hx hs
++    have hxe : affMap r z x∈points V := hx
++    have hnorm : ‖x‖=1 := by simpa [mem_sphere_iff_norm] using hs
++    have he : affMap r z x-c=r⁻¹ • x := by
++      simp [affMap,z,smul_add,smul_smul,hr.ne']
++    have hxd : affMap r z x∈ball c R := by
++      rw [mem_ball,dist_eq_norm,he,norm_smul,hnorm,mul_one,Real.norm_eq_abs,
++        abs_of_pos (inv_pos.mpr hr)]
++      dsimp [r]
++      rw [inv_div]
++      linarith
++    exact Set.disjoint_left.1 hV hxe hxd
++  have hadm := MarkovAdm.zbAdmissible_of_disjoint_sphere hdisj
++  intro φ
++  have hK : IsCompact (tsupport φ) := φ.hasCompactSupport.isCompact
++  have hKU : tsupport φ ⊆ closure (V : Set ℂ) := φ.tsupport_subset.trans subset_closure
++  have hpos := (K3.isGoodMeas_withDensity φ.continuous φ.hasCompactSupport).1
++  have hneg := (K3.isGoodMeas_withDensity φ.continuous.neg φ.hasCompactSupport.neg).1
++  have fin : ∀ {μ' μ : Measure ℂ}, AffRel r z V μ' μ →
++      dualNormSq (affOpens r z V) (zeroSpace (affOpens r z V)) μ' < ⊤ →
++      dualNormSq V (zeroSpace V) μ < ⊤ := fun h hlt => by
++    rw [dualNormSq_affine hr.ne' h] at hlt
++    have hp : ENNReal.ofReal ((r^2)^2)≠0 := ENNReal.ofReal_ne_zero_iff.2 (sq_pos_of_pos (sq_pos_of_pos hr))
++    rcases ENNReal.mul_lt_top_iff.1 hlt with hfin | hzero | hzero
++    · exact hfin.2
++    · exact (hp hzero).elim
++    · rw [hzero]; exact ENNReal.zero_lt_top
++  exact ⟨⟨hpos, ⟨_, hK, hKU, testMeasPos_compl_tsupport φ⟩,
++      fin (affRel_testMeasPos hr.ne' φ) (hadm (zbPull r z hr.ne' φ)).1.2.2⟩,
++    ⟨hneg, ⟨_, hK, hKU, testMeasNeg_compl_tsupport φ⟩,
++      fin (affRel_testMeasNeg hr.ne' φ) (hadm (zbPull r z hr.ne' φ)).2.2.2⟩⟩
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GaussianResidual.lean b/IGBlueprint/Lib/N22_1GaussianResidual.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..201f14ac2de7869e183dbdab98a46e5b34f84044
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GaussianResidual.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N22_1CommonGaussian
++import IGBlueprint.Lib.N22_1GaussianRegressionGiven
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal RealInnerProductSpace
++open LQGMetric LQGMetric.MarkovGauss
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- An orthogonal Gaussian residual is independent of the actual
++distribution-valued observation, with any deterministic mean retained. -/
++theorem gaussian_residual_indep_field {Ω I : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {X : I→Ω→ℝ}
++    (hX : IsGaussianProcess X P) (hc : ∀ i,P[X i]=0)
++    (hX2 : ∀ i,MemLp (X i) 2 P) {Y : Window} {H : Ω→Fld Y}
++    (j : Test Y→I) (m : Test Y→ℝ)
++    (hH : ∀ ω φ,H ω φ=X (j φ) ω+m φ)
++    {u : Lp ℝ 2 P} (hu : u∈gaussSpace X hX2)
++    (ho : ∀ φ,⟪u,(hX2 (j φ)).toLp (X (j φ))⟫=0) :
++    ∃ E : Ω→ℝ,Measurable E ∧ (E=ᵐ[P] fun ω=>u ω) ∧
++      IndepFun H E P ∧ P.map E=gaussianReal 0 (‖u‖^2).toNNReal := by
++  have hInd := indepFun_of_inner_eq_zero hX hc hX2 (fun _ : Unit=>u) (fun _=>hu) j (fun _ l=>ho l)
++  let A (f : Test Y→ℝ) (φ : Test Y) := f φ+m φ
++  have hA : Measurable A := measurable_pi_iff.2 fun φ=>(measurable_pi_apply φ).add_const _
++  have hI := hInd.comp (measurable_pi_apply ()) hA
++  have he : A∘(fun ω φ=>X (j φ) ω)=fun ω φ=>H ω φ := by
++    funext ω φ
++    exact (hH ω φ).symm
++  rw [he] at hI
++  have hI' : IndepFun (fun ω=>u ω) H P := by
++    rw [IndepFun_iff_Indep] at hI ⊢
++    simp only [DistOn.measurableSpace,MeasurableSpace.comap_comp]
++    change Indep (MeasurableSpace.comap (fun ω=>u ω) inferInstance)
++      (MeasurableSpace.comap (fun ω φ=>H ω φ) MeasurableSpace.pi) P at hI
++    exact hI
++  have hU := isCGauss_of_mem_gaussSpace hX hc hX2 hu
++  have hLaw : P.map (fun ω=>u ω)=gaussianReal 0 (‖u‖^2).toNNReal := by
++    have hCov := covariance_eq_inner u (Lp.memLp u) hU.2
++    rw [Lp.toLp_coeFn,real_inner_self_eq_norm_sq] at hCov
++    rw [hU.1.map_eq_gaussianReal,hU.2,←covariance_self hU.1.aemeasurable,hCov]
++  have hm : AEMeasurable (fun ω=>u ω) P := (Lp.aestronglyMeasurable _).aemeasurable
++  let E := hm.mk (fun ω=>u ω)
++  exact ⟨E,hm.measurable_mk,hm.ae_eq_mk.symm,
++    (hI'.congr hm.ae_eq_mk EventuallyEq.rfl).symm,
++    (Measure.map_congr hm.ae_eq_mk.symm).trans hLaw⟩
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneAmbientIso.lean b/IGBlueprint/Lib/N22_1PlaneAmbientIso.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..46866ff52ca820ac587a7482e82deca1418f23d5
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneAmbientIso.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N22_1PlaneAmbientEnergy
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace
++open scoped ENNReal RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm LQGMetric.MarkovGauss InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint SupercriticalConformalCovariance.Markov N30_2ZeroBoundaryIso N30_2MultiplierRiesz N30_2AmbientCov N30_2EnergyDistribution
++
++variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++  {U A : Opens ℂ} {h : Ω→DistOn U}
++
++theorem plane_ambientVector_incl {A : Opens ℂ} (hA : ZBAdmissible A) (φ : TestOn A) :
++    ambientVector A (testIncl A ⊤ φ)=testVector φ := by
++  obtain ⟨Ω',_,P',h',hP',hh'⟩ := GFFExist.exists_wholePlaneGFF
++  letI := hP'
++  by_cases hpos : ∃ g∈zeroSpace A,0<dirichletEnergyOn A g
++  · apply ext_inner_left ℝ
++    intro v
++    refine (denseRange_gradLin A).induction_on v ?_ (fun f=>?_)
++    · exact isClosed_eq (continuous_id.inner continuous_const) (continuous_id.inner continuous_const)
++    · rw [real_inner_comm,show ⟪gradLin A f,testVector φ⟫=⟪testVector φ,gradLin A f⟫ from real_inner_comm _ _]
++      change ⟪ambientRiesz A (testIncl A ⊤ φ),gradFeat A f⟫=⟪zbRiesz A φ,gradFeat A f⟫
++      rw [ambientRiesz_eq_plane_rieszFun,inner_rieszFun_indicator_gradFeat hh' hA hpos (testIncl A ⊤ φ) f.2,inner_zbRiesz_gradFeat hA hpos φ f.2,coe_testIncl le_top]
++      exact integral_congr_ae (ae_of_all _ fun z=>mul_comm _ _)
++  · apply Subtype.ext
++    exact (eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace A) hpos (ambientVector A (testIncl A ⊤ φ)).2).trans
++      (eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace A) hpos (testVector φ).2).symm
++
++/-- The actual zero-extended Gaussian field has the same energy isometry
++on every ambient test, even a test meeting the removed area. -/
++theorem plane_zbIso_ambient {h : Ω→PlaneField} (hA : ZBAdmissible A) (hh : IsZBGFFExtOn A ⊤ h P) (φ : PlaneTest) :
++    zbIso (hh.isZeroBoundaryGFF_restrictDist le_top) hA (ambientVector A φ)=
++      (hh.gaussian.hasGaussianLaw_eval φ).memLp_two.toLp (fun ω=>h ω φ) := by
++  let h' := hh.isZeroBoundaryGFF_restrictDist le_top
++  let X := zbIso h' hA
++  let v := ambientVector A φ
++  let w := (hh.gaussian.hasGaussianLaw_eval φ).memLp_two.toLp (fun ω=>h ω φ)
++  have hnorm : ‖w‖^2=‖v‖^2 := by
++    rw [←real_inner_self_eq_norm_sq,←real_inner_self_eq_norm_sq]
++    change ⟪w,w⟫=⟪ambientRiesz A φ,ambientRiesz A φ⟫
++    rw [show ⟪w,w⟫=cov[fun ω=>h ω φ,fun ω=>h ω φ;P] from inner_toLp_eq_cov _ _ (hh.centered φ),hh.covariance_eq']
++    exact plane_ambient_cov_eq_inner hA φ φ
++  have hinner : ∀ u : gradClosure A (zeroSpace A),⟪w,X u⟫=⟪v,u⟫ := by
++    intro u
++    refine (denseRange_gradLin A).induction_on u ?_ (fun f=>?_)
++    · exact isClosed_eq (continuous_const.inner X.continuous) (continuous_const.inner continuous_id)
++    · obtain ⟨Ξ,_,Q,Z,hQ,hZ⟩ := GFFExist.exists_wholePlaneGFF
++      letI := hQ
++      change ⟪w,zbIso h' hA (gradLin A f)⟫=⟪v,gradLin A f⟫
++      rw [zbIso_gradLin]
++      let ψ := testIncl A ⊤ (cmTestOn f)
++      have he : zbLin h' f=(hh.gaussian.hasGaussianLaw_eval ψ).memLp_two.toLp (fun ω=>h ω ψ) := by
++        apply MemLp.toLp_congr (memLp_eval h' (cmTestOn f)) _
++        exact ae_of_all P fun ω=>restrictDist_apply A (h ω) (cmTestOn f)
++      rw [he,show ⟪w,(hh.gaussian.hasGaussianLaw_eval ψ).memLp_two.toLp (fun ω=>h ω ψ)⟫=
++        cov[fun ω=>h ω φ,fun ω=>h ω ψ;P] from inner_toLp_eq_cov _ _ (hh.centered φ),hh.covariance_eq']
++      change greenCov (points A) φ ψ=⟪v,gradLin A f⟫
++      rw [plane_ambient_cov_eq_inner hA φ ψ]
++      change ⟪v,ambientVector A ψ⟫=⟪v,gradLin A f⟫
++      rw [plane_ambientVector_incl hA]
++      congr 1
++      exact Subtype.ext (zbRiesz_cmTestOn hZ hA f)
++  have he : ‖w-X v‖^2=0 := by
++    rw [norm_sub_sq_real,hinner v,real_inner_self_eq_norm_sq,X.norm_map,hnorm]
++    ring
++  exact (sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [sq_nonneg ‖w-X v‖]))).symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneAmbientTransport.lean b/IGBlueprint/Lib/N22_1PlaneAmbientTransport.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c70189fdc40f0a7caa33ffea5348647c015996c
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneAmbientTransport.lean
+@@ -0,0 +1,102 @@
++import IGBlueprint.Lib.N22_1CollarTransport
++import IGBlueprint.Lib.N22_1PlaneAmbientEnergy
++
++set_option autoImplicit false
++set_option maxHeartbeats 1800000
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N30_2AmbientCov SupercriticalConformalCovariance.Markov N30_2CompletedMultiplier N30_2MultiplierRiesz N30_2EnergyDistribution
++
++/-- An ambient test whose support is disjoint from a completed supported
++energy has zero pairing with it in the surviving domain. -/
++theorem plane_ambient_inner_supported_zero {V : Opens ℂ}
++    (hV : ZBAdmissible V) (hVne : (V:Set ℂ).Nonempty)
++    {B : Set ℂ} (φ : PlaneTest) (hφ : Disjoint (tsupport φ) B)
++    {v : gradClosure V (zeroSpace V)} (hv : v∈supportedEnergy V B) :
++    ⟪ambientVector V φ,v⟫=0 := by
++  obtain ⟨Ω,_,P,h,hP,hh⟩ := GFFExist.exists_wholePlaneGFF
++  letI := hP
++  let T : Submodule ℝ (gradClosure V (zeroSpace V)) :=
++    ((zsSub ((V:Set ℂ)∩B)).comap (zsSub V).subtype).map (gradLin V)
++  have hT : (T:Set _)⊆{w|⟪ambientVector V φ,w⟫=0} := by
++    rintro _ ⟨f,hf,rfl⟩
++    change f.1∈zeroSpace ((V:Set ℂ)∩B) at hf
++    change ⟪ambientRiesz V φ,gradFeat V f⟫=0
++    rw [ambientRiesz_eq_plane_rieszFun,inner_rieszFun_indicator_gradFeat hh hV (exists_pos_energy_zeroSpace_m7d V.isOpen hVne) φ f.2]
++    have he (z : ℂ) : f.1 z*φ z=0 := by
++      by_cases hz : z∈B
++      · rw [image_eq_zero_of_notMem_tsupport (fun h=>Set.disjoint_left.1 hφ h hz),mul_zero]
++      · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (hf.2.2 h).2),zero_mul]
++    have he' (z : ℂ) : φ z*f.1 z=0 := by rw [mul_comm,he]
++    simp [he,he']
++  exact closure_minimal hT (isClosed_eq (continuous_const.inner continuous_id) continuous_const) hv
++
++
++/-- A retained test may cross the compact trace. Its residual is
++still the same completed supported energy in the common interior. -/
++theorem plane_ambient_collar_residual_transport {V A : Opens ℂ}
++    (hV : ZBAdmissible V) (hVne : (V:Set ℂ).Nonempty)
++    (hAne : (A:Set ℂ).Nonempty) (hAV : A≤V) {B C Y : Set ℂ}
++    (hBA : B⊆(A:Set ℂ)) (hYA : Y⊆(A:Set ℂ)) (hBC : Disjoint B C)
++    {ψ θ : ℂ→ℝ} (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ) (hθ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) θ)
++    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
++    {P Q : ℝ} (hP : 0≤P) (hQ : 0≤Q) (hvalψ : ∀ z,|ψ z|≤P) (hvalθ : ∀ z,|θ z|≤Q)
++    (hψB : tsupport ψ⊆B) (hθC : tsupport θ⊆C) (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Y)
++    (φ : PlaneTest) (hφC : Disjoint (tsupport φ) C) :
++    let S := collarNull A Y ⊓ supportedEnergy A B
++    let T := collarNull V Y
++    letI : CompleteSpace ↥S := (isClosed_collarNull A Y |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
++    letI : CompleteSpace ↥T := (isClosed_collarNull V Y).completeSpace_coe
++    T.starProjection (ambientVector V φ)=inclEnergy hAV (S.starProjection (ambientVector A φ)) := by
++  intro S T
++  letI : CompleteSpace ↥S := (isClosed_collarNull A Y |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
++  letI : CompleteSpace ↥T := (isClosed_collarNull V Y).completeSpace_coe
++  have hSA (v : gradClosure A (zeroSpace A)) : v∈supportedEnergy A B ↔ inclEnergy hAV v∈supportedEnergy V B := by
++    let R (W : Opens ℂ) := ((zsSub ((W:Set ℂ)∩B)).comap (zsSub W).subtype).map (gradLin W)
++    have hRA : (inclEnergy hAV).toLinearMap '' (R A:Set _)=R V := by
++      ext w
++      constructor
++      · rintro ⟨v,⟨f,hf,rfl⟩,rfl⟩
++        change f.1∈zeroSpace ((A:Set ℂ)∩B) at hf
++        refine ⟨inclEnergyTest hAV f,?_,(inclEnergy_gradLin hAV f).symm⟩
++        exact ⟨hf.1,hf.2.1,hf.2.2.trans (inter_subset_inter_left _ hAV)⟩
++      · rintro ⟨f,hf,rfl⟩
++        change f.1∈zeroSpace ((V:Set ℂ)∩B) at hf
++        let g : zsSub A := ⟨f.1,hf.1,hf.2.1,hf.2.2.trans (inter_subset_right.trans hBA)⟩
++        refine ⟨gradLin A g,⟨g,?_,rfl⟩,?_⟩
++        · exact ⟨hf.1,hf.2.1,hf.2.2.trans (by intro z hz;exact ⟨hBA hz.2,hz.2⟩)⟩
++        · rw [LinearIsometry.coe_toLinearMap,inclEnergy_gradLin];rfl
++    change v∈closure (R A:Set _) ↔ inclEnergy hAV v∈closure (R V:Set _)
++    rw [←hRA]
++    change v∈closure (R A:Set _) ↔ inclEnergy hAV v∈closure (Set.image (⇑(inclEnergy hAV)) (R A:Set _))
++    rw [(inclEnergy hAV).isometry.isClosedEmbedding.closure_image_eq]
++    exact ⟨fun hv=>⟨v,hv,rfl⟩,fun ⟨w,hw,he⟩=>(inclEnergy hAV).injective he ▸ hw⟩
++  have hNull (v : gradClosure A (zeroSpace A)) : v∈collarNull A Y ↔ inclEnergy hAV v∈collarNull V Y := by
++    rw [mem_collarNull,mem_collarNull]
++    constructor
++    · intro h φ hφ
++      rw [inner_inclEnergy_local hVne hV hAne hAV φ (hφ.trans hYA)]
++      exact h _ hφ
++    · intro h φ hφ
++      let χ : TestOn V := ⟨φ,φ.contDiff,φ.hasCompactSupport,φ.tsupport_subset.trans hAV⟩
++      have hχ := h χ hφ
++      rw [inner_inclEnergy_local hVne hV hAne hAV χ φ.tsupport_subset] at hχ
++      exact hχ
++  refine projection_transport (inclEnergy hAV) S T (fun x=>plane_ambient_inner_incl hV hAV hAne φ x) ?_ ?_
++  · intro x hx
++    exact (hNull x).1 hx.1
++  · intro y hy
++    obtain ⟨v₁,hv₁,v₂,hv₂,he,hEyes⟩ := energy_split_of_collar hVne hV hψ hθ hψK hθK hP hQ hvalψ hvalθ hψB hθC hcut ((mem_collarNull).1 hy)
++    have hr : v₁∈LinearMap.range (inclEnergy hAV).toLinearMap := by
++      rw [←supportedEnergy_eq_range hAV]
++      exact Submodule.topologicalClosure_mono (by rintro _ ⟨f,hf,rfl⟩;exact ⟨f,⟨hf.1,hf.2.1,hf.2.2.trans (inter_subset_inter_right _ hBA)⟩,rfl⟩) hv₁
++    obtain ⟨x,rfl⟩ := hr
++    have hx : x∈S := ⟨(hNull x).2 ((mem_collarNull).2 fun χ hχ=>(hEyes χ hχ).1),(hSA x).2 hv₁⟩
++    refine ⟨x,hx,v₂,he,plane_ambient_inner_supported_zero hV hVne φ hφC hv₂,?_⟩
++    intro w
++    exact (Submodule.mem_orthogonal' _ _).1 (supportedEnergy_orthogonal hBC ((hSA w.1).1 w.2.2)) v₂ hv₂
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneGermAnchor.lean b/IGBlueprint/Lib/N22_1PlaneGermAnchor.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..56171e7f299fc1ad890cc7c8e37e72d167c85bcd
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneGermAnchor.lean
+@@ -0,0 +1,159 @@
++import IGBlueprint.Lib.N22_1PinnedPlaneSplit
++import LQGMetric.Field.MarkovGermVer3F
++
++set_option autoImplicit false
++set_option maxHeartbeats 3000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace Metric
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss
++open LQGMetric.MarkovGermVer LQGMetric.MarkovGerm LQGMetric.MarkovExt LQGMetric.Blueprint
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++variable {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→PlaneField}
++
++/-- The logarithmic truncation germ argument works with a unit-mass
++test anywhere in the observed collar. Compare its mean to the ring
++mean used in the existing uniform truncation estimate. -/
++theorem plane_germ_range_anchor (hh : IsNormalizedWPGFF h P) {V : Window} {ε : ℝ}
++    (hε : 0<ε) (α : PlaneTest) (hα : mass α=1)
++    (hαO : tsupport α⊆(nbhdO ε (points V)ᶜ : Set ℂ))
++    (v : gradClosure (⊤ : Window) (zeroSpace (⊤ : Window)))
++    (hv : ∀ u∈germSpan hh.1 (nbhdO ε (points V)ᶜ),⟪u,cmIso hh.1 ⊤ v⟫=0) :
++    cmIso hh.1 ⊤ v∈Set.range (cmIso hh.1 V) := by
++  let δ : ℝ := 1/4
++  have hδ : 0<δ := by norm_num [δ]
++  have hδ4 : δ≤1/4 := le_rfl
++  obtain ⟨ζ, hζs, hζ01, hζsupp, hζ1, hζne⟩ := exists_ring_bump hδ hδ4
++  have hζR : ∀ x, 2 < ‖x‖ → ζ x = 0 := fun x hx => by
++    by_contra hne; have := (hζsupp x hne).2; dsimp [δ] at this; linarith
++  have hζc := hasCompactSupport_of_ball2 hζR
++  -- the density `ρ`
++  set A := ∫ x, ζ x * ζ x with hA
++  have hζ2i : Integrable fun x => ζ x * ζ x :=
++    integrable_of_cs (hζs.continuous.mul hζs.continuous) hζc.mul_right
++  have hApos : 0 < A := by
++    refine (integral_pos_iff_support_of_nonneg (fun x => mul_self_nonneg (ζ x)) hζ2i).2 ?_
++    have hopen : IsOpen (Function.support fun x => ζ x * ζ x) :=
++      (hζs.continuous.mul hζs.continuous).isOpen_support
++    exact hopen.measure_pos _ ⟨1, by simpa using hζne⟩
++  set ρ : ℂ → ℝ := fun x => ζ x * ζ x / A with hρ
++  have hρs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ρ := (hζs.mul hζs).div_const A
++  have hρc : HasCompactSupport ρ := hcs_of_vanish hζc fun x hx => by simp [ρ, hx]
++  have hρ1 : ∫ x, ρ x = 1 := by
++    simp only [ρ]; rw [integral_div]; exact div_self hApos.ne'
++  have hcρ : ∀ g : ℂ → ℝ, ∫ y, g y * ρ y = zmean ζ g := fun g => by
++    simp only [ρ, zmean]
++    rw [← integral_div]; congr 1; funext y; ring
++  -- the cutoffs
++  set lam : ℕ → ℂ → ℝ := fun n => logInf ((n : ℝ) + 4) (((n : ℝ) + 4) ^ 2) with hlamdef
++  have hr4 : ∀ n : ℕ, (0 : ℝ) < (n : ℝ) + 4 := fun n => by positivity
++  have h2r : ∀ n : ℕ, 2 * ((n : ℝ) + 4) < ((n : ℝ) + 4) ^ 2 := fun n => by
++    have : (4 : ℝ) ≤ (n : ℝ) + 4 := by linarith [Nat.cast_nonneg (α := ℝ) n]
++    nlinarith
++  have hlam : ∀ n, lam n ∈ zeroSpace ((⊤ : Opens ℂ) : Set ℂ) := fun n =>
++    logInf_mem_zeroSpace (hr4 n) (h2r n)
++  have hlam1 : ∀ (n : ℕ) (x : ℂ), ‖x‖ ≤ (n : ℝ) → lam n x = 1 := fun n x hx =>
++    logInf_eq_one (hr4 n) (h2r n) (by linarith)
++  have hlamE : Tendsto (fun n => gradEnergy (lam n)) atTop (𝓝 0) := by
++    have hup : ∀ n : ℕ, gradEnergy (lam n) ≤
++        logCutoffConst ^ 2 * (Real.log (((n : ℝ) + 4) / 2))⁻¹ := fun n => by
++      have hb := integral_norm_fderiv_logInf_sq_le (hr4 n) (h2r n)
++      have e : ((n : ℝ) + 4) ^ 2 / (2 * ((n : ℝ) + 4)) = ((n : ℝ) + 4) / 2 := by
++        have := (hr4 n).ne'; field_simp
++      rw [e] at hb
++      unfold gradEnergy
++      have hpi := Real.pi_pos
++      calc (2 * Real.pi)⁻¹ * ∫ z, ‖fderiv ℝ (lam n) z‖ ^ 2
++          ≤ (2 * Real.pi)⁻¹ * (2 * Real.pi * logCutoffConst ^ 2 /
++            Real.log (((n : ℝ) + 4) / 2)) := mul_le_mul_of_nonneg_left hb (by positivity)
++        _ = _ := by field_simp
++    have hlog : Tendsto (fun n : ℕ => Real.log (((n : ℝ) + 4) / 2)) atTop atTop :=
++      Real.tendsto_log_atTop.comp (Tendsto.atTop_div_const two_pos
++        (tendsto_atTop_add_const_right _ 4 tendsto_natCast_atTop_atTop))
++    have h0 : Tendsto (fun n : ℕ => logCutoffConst ^ 2 * (Real.log (((n : ℝ) + 4) / 2))⁻¹)
++        atTop (𝓝 0) := by
++      simpa using hlog.inv_tendsto_atTop.const_mul (logCutoffConst ^ 2)
++    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
++      (fun n => by
++        show (0 : ℝ) ≤ (2 * Real.pi)⁻¹ * ∫ z, ‖fderiv ℝ (lam n) z‖ ^ 2
++        exact mul_nonneg (by positivity) (integral_nonneg fun z => sq_nonneg _)) hup
++  have hα1 : ∫ x,α x=1 := hα
++  let χf := fun x : ℂ=>ρ x-α x
++  have hχs := hρs.sub α.contDiff
++  have hχc := hρc.sub α.hasCompactSupport
++  have hχ0 : ∫ x,χf x=0 := by
++    rw [integral_sub (hρs.continuous.integrable_of_hasCompactSupport hρc)
++      (α.continuous.integrable_of_hasCompactSupport α.hasCompactSupport),hρ1,hα1,sub_self]
++  let χ : TestC0 := ⟨tC hχs hχc,hχ0⟩
++  let B := ‖(memLp_pair hh.1 χ).toLp (pairProc h χ)‖
++  let C := logCutoffConst ^ 2 / Real.log 2
++  have hC : 0≤C := by dsimp [C]; positivity
++  have hE (n : ℕ) : gradEnergy (lam n)≤C := by
++    have hb := integral_norm_fderiv_logInf_sq_le (hr4 n) (h2r n)
++    have e : ((n : ℝ) + 4) ^ 2 / (2 * ((n : ℝ) + 4)) = ((n : ℝ) + 4) / 2 := by
++      have := (hr4 n).ne'; field_simp
++    rw [e] at hb
++    have hl : Real.log 2≤Real.log (((n:ℝ)+4)/2) :=
++      Real.log_le_log (by norm_num) (by linarith [Nat.cast_nonneg (α:=ℝ) n])
++    unfold gradEnergy C
++    calc
++      (2 * Real.pi)⁻¹ * ∫ z,‖fderiv ℝ (lam n) z‖^2 ≤
++          (2 * Real.pi)⁻¹ * (2 * Real.pi * logCutoffConst^2 / Real.log (((n:ℝ)+4)/2)) :=
++        mul_le_mul_of_nonneg_left hb (by positivity)
++      _ = logCutoffConst^2 / Real.log (((n:ℝ)+4)/2) := by field_simp
++      _ ≤ _ := div_le_div_of_nonneg_left (sq_nonneg _) (Real.log_pos (by norm_num)) hl
++  have hM : ∀ n,∀ g∈zeroSpace ((⊤ : Window):Set ℂ),
++      gradEnergy (fun x=>lam n x*(g x-∫ y,g y*α y)) ≤
++        (2*truncM δ+2*B^2*C)*gradEnergy g := by
++    intro n g hg
++    let G : zsSub ((⊤ : Window):Set ℂ) := ⟨g,hg⟩
++    let d := (∫ y,g y*ρ y) - (∫ y,g y*α y)
++    have hd : d=⟪cmLin hh.1 ⊤ G,(memLp_pair hh.1 χ).toLp (pairProc h χ)⟫ := by
++      rw [inner_cmLin_pair]
++      change d=∫ z,(ρ z-α z)*g z
++      rw [show (fun z=>(ρ z-α z)*g z)=(fun z=>g z*ρ z-g z*α z) from funext fun z=>by ring]
++      exact (integral_sub (f:=fun z=>g z*ρ z) (g:=fun z=>g z*α z)
++        ((hg.1.continuous.mul hρs.continuous).integrable_of_hasCompactSupport hρc.mul_left)
++        ((hg.1.continuous.mul α.continuous).integrable_of_hasCompactSupport α.hasCompactSupport.mul_left)).symm
++    have hdB : d^2≤gradEnergy g*B^2 := by
++      rw [hd,←norm_cmLin_sq hh.1 ⊤ G]
++      rw [←mul_pow]
++      rw [sq_le_sq,abs_of_nonneg (by positivity : 0≤‖cmLin hh.1 ⊤ G‖*B)]
++      exact abs_real_inner_le_norm _ _
++    let f := fun x=>lam n x*(g x-∫ y,g y*ρ y)
++    have hf : f∈zeroSpace ((⊤ : Window):Set ℂ) :=
++      ⟨(hlam n).1.mul (hg.1.sub contDiff_const),(hlam n).2.1.mul_right,subset_univ _⟩
++    have htr : gradEnergy f≤truncM δ*gradEnergy g := by
++      change gradEnergy (fun x=>lam n x*(g x-∫ y,g y*ρ y))≤_
++      rw [hcρ]
++      exact trunc_energy_le hh.1 hζs hζ01 hζR hδ (by norm_num [δ]) hζ1
++        (by linarith [Nat.cast_nonneg (α:=ℝ) n]) G
++    let F : zsSub ((⊤ : Window):Set ℂ) := ⟨f,hf⟩
++    let L : zsSub ((⊤ : Window):Set ℂ) := ⟨lam n,hlam n⟩
++    have he : (F+d • L : zsSub ((⊤ : Window):Set ℂ)).1 =
++        (fun x=>lam n x*(g x-∫ y,g y*α y)) := by
++      funext x
++      change f x+d*lam n x=_
++      dsimp [f,d]
++      ring
++    rw [←he,←norm_cmLin_sq hh.1 ⊤ (F+d • L),map_add,map_smul]
++    have hnorm := norm_add_le (cmLin hh.1 ⊤ F) (d • cmLin hh.1 ⊤ L)
++    rw [norm_smul,Real.norm_eq_abs] at hnorm
++    have hbound : ‖cmLin hh.1 ⊤ F+d • cmLin hh.1 ⊤ L‖^2≤
++        2*‖cmLin hh.1 ⊤ F‖^2 + 2*(|d| * ‖cmLin hh.1 ⊤ L‖)^2 := by
++      have hs := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
++      nlinarith [sq_nonneg (‖cmLin hh.1 ⊤ F‖ - |d| * ‖cmLin hh.1 ⊤ L‖)]
++    refine hbound.trans ?_
++    rw [norm_cmLin_sq,mul_pow,sq_abs,norm_cmLin_sq]
++    change 2*gradEnergy f+2*(d^2*gradEnergy (lam n))≤_
++    have hEL : 0≤gradEnergy (lam n) := by rw [←norm_cmLin_sq hh.1 ⊤ L]; positivity
++    have hg0 : 0≤gradEnergy g := by rw [←norm_cmLin_sq hh.1 ⊤ G]; positivity
++    have hdEL := mul_le_mul hdB (hE n) hEL (by positivity : 0≤gradEnergy g*B^2)
++    nlinarith
++  exact mem_range_cmIso_of_orth_trunc hh hε v hv α.contDiff α.hasCompactSupport hαO hα1
++    hlam hlam1 hlamE (by positivity [truncM_nonneg hδ]) hM
++
++end IGBlueprint.Lib.N22_1

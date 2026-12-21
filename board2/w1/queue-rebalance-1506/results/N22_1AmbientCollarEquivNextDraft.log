@@ -1,0 +1,61 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivNextDraft.lean:23:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivNextDraft.lean:28:4: error: Type mismatch
+  hM ((testIncl D U) φ)
+    (Eq.mpr (id (congrArg (fun _a => tsupport _a ⊆ points D) (coe_testIncl hDU φ))) (TestFunction.tsupport_subset φ))
+has type
+  M ((testIncl D U) φ) = ∫ (z : ℂ), m z * ((testIncl D U) φ) z
+but is expected to have type
+  M ((testIncl D U) φ) = ∫ (z : ℂ), m z * φ z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivNextDraft.lean:38:8: error: Ambiguous term
+  restrictDist_add
+Possible interpretations:
+  N25_2.restrictDist_add : ∀ (S T : Fld ?m.218),
+    restrictDist ?m.217 (S + T) = restrictDist ?m.217 S + restrictDist ?m.217 T
+  
+  InteractingSLE.GFF.restrictDist_add : ∀ (U : TopologicalSpace.Opens ℂ) {D : TopologicalSpace.Opens ℂ}
+    (T S : DistOn D), restrictDist U (T + S) = restrictDist U T + restrictDist U S
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivNextDraft.lean:65:45: error: Function expected at
+  h
+but this term has type
+  Equivalent
+    (Measure.map (fun T => (restrictDist V₁ T, restrictDist V₂ T)) (Measure.map (fun x => restrictDist D (h✝ x + M)) P))
+    ((Measure.map (restrictDist V₁) (gffLaw W₁ fun x => 0)).prod (Measure.map (restrictDist V₂) (gffLaw W₂ fun x => 0)))
+
+Note: Expected a function because this term is being applied to the argument
+  x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivNextDraft.lean:59:59: error: unsolved goals
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+U D W₁ W₂ V₁ V₂ : Window
+hDU : D ≤ U
+hD : ZBAdmissible D
+h✝ : Ω → Fld U
+hh : IsZBGFFExtOn D U h✝ P
+M : Fld U
+m : ℂ → ℝ
+hm : Harmonic (points D) m
+hM : Represents M (points D) m
+hW₁ : W₁ ≤ D
+hW₂ : W₂ ≤ D
+hWne : (points (W₁ ⊔ W₂)).Nonempty
+hb : Bornology.IsBounded (points (W₁ ⊔ W₂))
+hd : Disjoint (points W₁) (points W₂)
+hV₁ : insideCompactly V₁ W₁
+hV₂ : insideCompactly V₂ W₂
+h₁ : V₁ ≤ D
+h₂ : V₂ ≤ D
+h :
+  Equivalent
+    (Measure.map (fun T => (restrictDist V₁ T, restrictDist V₂ T)) (Measure.map (fun x => restrictDist D (h✝ x + M)) P))
+    ((Measure.map (restrictDist V₁) (gffLaw W₁ fun x => 0)).prod (Measure.map (restrictDist V₂) (gffLaw W₂ fun x => 0)))
+⊢ Equivalent (Measure.map (fun x => (restrictDist V₁ (h✝ x + M), restrictDist V₂ (h✝ x + M))) P)
+    ((Measure.map (restrictDist V₁) (gffLaw W₁ fun x => 0)).prod (Measure.map (restrictDist V₂) (gffLaw W₂ fun x => 0)))

@@ -1,0 +1,10 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarReferenceDraft.lean:26:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarReferenceDraft.lean:69:8: error(lean.unknownIdentifier): Unknown identifier `N25_2.restrictDist_restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarReferenceDraft.lean:73:8: error(lean.unknownIdentifier): Unknown identifier `N25_2.restrictDist_restrictDist`

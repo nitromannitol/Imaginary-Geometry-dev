@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1InnerKilledScalar
+#print axioms IGBlueprint.Lib.N22_1.inner_killed_scalar_reader

@@ -1,0 +1,28 @@
+session	trial	state
+19968	N42_1ForwardGeometry	1220-140843-1364014 sole sInf lemma error
+5375	N42_1ForwardGeometry	corrected retry queued
+65605	N42_1HarmonicLimit	PASS 1220-141036-1370350 standard-only
+59605	N42_1ClosedMean	queued
+11590	N42_1TurnField	queued final integral_add correction
+64312	ClosedReadTrial	queued Fin annotation correction
+1531	N42_1Origin	queued
+95633	N42_1RegularDriver	queued
+99122	N42_1Announced	queued stopping-time correction and naturalEnd
+75455	N42_1ActiveAnnounced	queued
+81937	full candidate 766bdf63	active
+85415	ClosedGeometryTrial	queued six board drafts
+37125	ConditionalComponentsTrial	queued five board drafts
+98513	RootChartTrial	queued Borel connector word and closed chart
+11590	N42_1TurnField	PASS 1220-141323-1380397 standard-only
+59605	N42_1ClosedMean	1220-141126-1373150 measurable space inference, corrected
+62474	N42_1ClosedMean	queued explicit mΩ correction
+42424	ProjectionTrial	queued marked recovery
+64312	ClosedReadTrial	PASS 1220-141431-1383827 all 5 standard-only; adapt frozen readAt on actual import
+87639	N42_1RefinedKernel	queued jointly Borel refined kernel and GreenGiven
+62723	N42_1ListCode	queued finite list code, namespace corrected before admission
+99122	N42_1Announced	PASS 1220-142038-1403502 all 4 standard-only
+75455	N42_1ActiveAnnounced	PASS 1220-142356-1416928 standard-only
+95633	N42_1RegularDriver	1220-141958-1400547 only two equality directions corrected
+1531	N42_1Origin	1220-141547-1388196 missing Stage import; 23326 retry after correction
+49203	N42_1RegularDriver	queued equality direction correction
+36480	ConditionalComponentsTrial2	queued corrected five board drafts; sha256 72d3a7b8974147c79cd12946530c52718ed8414179d647c15ccadf1315065412

@@ -1,0 +1,19 @@
+theorem	axioms	log
+IGBlueprint.Lib.N21_2.dualNormSq_eq_clopen_restrict	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.dualCov_eq_clopen_restrict	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.greenCov_clopen_inter	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.testMeas_away_point	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.dualCov_remove_point	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.greenCov_remove_point	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.exterior_jCoord_bij	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.plane_residual_covariance_punctured	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.plane_residual_covariance	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.stopAbsoluteLift_step	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N21_2.stopAbsoluteLift_eq	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.hol_at	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.compensator	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N4_1.chartDrift_real_read	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.drift_continuous	propext,
+ Classical.choice,
+ Quot.sound	1220-075455-468748-lean.log
+IGBlueprint.Lib.N4_1.continuous_remote_drift	propext, Classical.choice, Quot.sound	1220-075455-468748-lean.log

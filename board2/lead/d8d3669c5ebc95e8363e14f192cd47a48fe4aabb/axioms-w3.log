@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N15_4.stopped_landing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N15_4.actual_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N15_4.n15_4_of_launch41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.n15_4' depends on axioms: [propext, Classical.choice, Quot.sound]

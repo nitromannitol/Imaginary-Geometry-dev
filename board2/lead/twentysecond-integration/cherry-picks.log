@@ -1,0 +1,28 @@
+[ig-lead 6cd4be2f] Certify weak continuity and all sealed mean laws from measurable dyadic tests.
+ Date: Sun Dec 20 02:59:55 2026 -0500
+ 7 files changed, 548 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2JointMeanRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2SealedCertSound.lean
+ create mode 100644 IGBlueprint/Lib/N21_2SupportRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2SurvivorRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WeakCert.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WeakCompact.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WeakMeanLimits.lean
+[ig-lead 0450a2ad] Prove the actual ambient chart geometry and corrected conditional innovation tools.
+ Date: Sun Dec 20 02:57:16 2026 -0500
+ 9 files changed, 457 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientArgCalibration.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockJoint.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCompositeGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCorrectedPredSum.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCorrectionBound.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientImageNeighborhood.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordAC.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSealedGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientWinding.lean
+[ig-lead 7714eeea] Prove bounded variation of high charts and mixed Green bracket read
+ Date: Sun Dec 20 02:58:45 2026 -0500
+ 3 files changed, 367 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4MapVariation.lean
+ create mode 100644 IGBlueprint/Lib/N29_4MixedGreen.lean
+ create mode 100644 IGBlueprint/Lib/N29_4MixedLimit.lean

@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 105G, need 20G) 08:39Z
+lq: slot 3 08:39Z cap 16G threads 2: env lean ../../board2/lead/collar/ReferenceStopMatchTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ReferenceStopMatchTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-083906-560395-lean.log
+../../board2/lead/collar/ReferenceStopMatchTrial.lean:1:0: error: object file '/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/lib/lean/IGBlueprint/Lib/N4_1ReferenceOriginalRead.olean' of module IGBlueprint.Li

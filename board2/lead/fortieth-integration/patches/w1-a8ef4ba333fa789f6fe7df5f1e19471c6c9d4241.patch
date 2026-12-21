@@ -1,0 +1,458 @@
+commit a8ef4ba333fa789f6fe7df5f1e19471c6c9d4241
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:59:59 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:59:59 2026 -0500
+
+    Prove common stopped Itô data for the center and both physical first modes.
+
+diff --git a/IGBlueprint/Lib/N21_3ActualJointIto.lean b/IGBlueprint/Lib/N21_3ActualJointIto.lean
+new file mode 100644
+index 00000000..a0079da6
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ActualJointIto.lean
+@@ -0,0 +1,100 @@
++import IGBlueprint.Lib.N21_3JointCenterModes
++import IGBlueprint.Lib.N21_3JointItoStop
++import IGBlueprint.Lib.N21_3HitBound
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito Semimart InteractingSLE
++
++/-- The actual physical first modes and the center Brownian coordinate
++carry joint stopped Itô data, with the full prescribed covariance matrix. -/
++theorem actual_joint_ItoData {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {T : ℝ≥0} {S : Set (PlanePair p)} (hS : MeasurableSet[recFilt J p.ρ 0] S)
++    (hSa : ∀ x∈S,x.1.admissible) {L : ℝ → PlanePair p → ℝ} (hLc : ∀ x,Continuous fun u=>L u x)
++    (hB : IsFilteredBrownianReal (recFiltNN J p.ρ) (fun t x=>L t x-L 0 x) J)
++    {Y : Fin 2 → ℝ → PlanePair p → ℝ} {c K : ℝ}
++    (hData : ItoData J (recFiltNN J p.ρ) (fun t x i=>S.indicator (Y i (min (t:ℝ) T)) x)
++      (fun i t=>S.indicator (Y i (min (t:ℝ) T))) (fun _ _ _=>0)
++      (fun i j u=>S.indicator (fun x=>(Icc 0 (T:ℝ)).indicator (pairDens c x.1 i j) u)) K)
++    (hCross : ∀ i : Fin 2,Martingale (fun (t : ℝ≥0) x=>S.indicator (Y i (min (t:ℝ) T)) x*
++      S.indicator (fun y=>L (min (t:ℝ) T) y-L 0 y) x-
++      ∫ u in (0:ℝ)..t,S.indicator (fun y=>(Icc 0 (T:ℝ)).indicator
++        (centerCrossDens (![Real.cos,Real.sin] i) c y.1) u) x) (recFiltNN J p.ρ) J)
++    {R : ℝ} (hR : 0 < R) (hR1 : 1 ≤ R) (hRc : Real.exp T*|c|≤R) :
++    let B (t : ℝ≥0) := S.indicator (fun x=>L (min (t:ℝ) T) x-L 0 x)
++    let τ := hitTime (fun t x=>B t x/R) T
++    let M : Option (Fin 2) → ℝ≥0 → PlanePair p → ℝ := fun i=>i.elim B (fun i t=>S.indicator (Y i (min (t:ℝ) T)))
++    let A : Option (Fin 2) → Option (Fin 2) → ℝ → PlanePair p → ℝ := fun i j u=>S.indicator (fun x=>(Icc 0 (T:ℝ)).indicator
++      (fun u=>match i,j with
++        | none,none=>1
++        | none,some j=>centerCrossDens (![Real.cos,Real.sin] j) c x.1 u
++        | some i,none=>centerCrossDens (![Real.cos,Real.sin] i) c x.1 u
++        | some i,some j=>pairDens c x.1 i j u) u)
++    IsStoppingTime (recFiltNN J p.ρ) (fun x=>(τ x:WithTop ℝ≥0)) ∧
++    ItoData J (recFiltNN J p.ρ) (Mv (fun i t x=>M i (min t (τ x)) x))
++      (fun i t x=>M i (min t (τ x)) x) (fun _ _ _=>0)
++      (fun i j u x=>trunc (τ x) (fun w=>A i j w x) u) (max K R) := by
++  intro B τ M A
++  haveI := hJ.1
++  have hBs := filtered_brownian_sqMart hB (fun t N hm h0=>recFilt_null (t:=(t:ℝ)) hm h0)
++  have hBs' := isSqMart_indicator_initial (isSqMart_min_const hBs T) hS
++  have hBc (x : PlanePair p) : Continuous fun t : ℝ≥0=>B t x := by
++    by_cases hx:x∈S
++    · have hh : Continuous fun t : ℝ≥0=>L (min (t:ℝ) T) x-L 0 x :=
++        ((hLc x).comp (NNReal.continuous_coe.min continuous_const)).sub continuous_const
++      simpa [B,hx] using hh
++    · simpa [B,hx] using (continuous_const : Continuous fun _ : ℝ≥0=>(0:ℝ))
++  have hB0 (x : PlanePair p) : B 0 x=0 := by simp [B,T.2]
++  have hBm : Martingale B (recFiltNN J p.ρ) J := hBs'.mart
++  let d (u : ℝ) := S.indicator (fun _ : PlanePair p=>(Icc 0 (T:ℝ)).indicator (fun _=> (1:ℝ)) u)
++  let v (i : Fin 2) (u : ℝ) := S.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (centerCrossDens (![Real.cos,Real.sin] i) c x.1) u)
++  have hdI (t : ℝ≥0) (x : PlanePair p) : (∫ u in (0:ℝ)..t,d u x)=S.indicator (fun _ : PlanePair p=>((min t T:ℝ≥0):ℝ)) x := by
++    by_cases hx:x∈S
++    · simp only [d,indicator_of_mem hx]
++      have hh := integral_indicator_Icc (f:=fun _=> (1:ℝ)) T.2 t.2 (cut_facts (D:=1) (by norm_num) continuousOn_const (fun _ _=>by norm_num)).2.2
++      simpa using hh
++    · simp [d,hx]
++  have hds : Martingale (fun t x=>B t x*B t x-∫ u in (0:ℝ)..t,d u x) (recFiltNN J p.ρ) J := by
++    simpa only [hdI,sq,NNReal.coe_min] using hBs'.sq
++  have hd (u : ℝ) (x : PlanePair p) : 0≤d u x ∧ |d u x|≤R := by
++    by_cases hx:x∈S <;> by_cases hu:u∈Icc 0 (T:ℝ) <;> simp [d,hx,hu,hR.le,hR1]
++  have hdm (x : PlanePair p) : Measurable fun u=>d u x := by
++    by_cases hx:x∈S
++    · simpa [d,hx] using (measurable_const.indicator measurableSet_Icc : Measurable ((Icc 0 (T:ℝ)).indicator (fun _=>(1:ℝ))))
++    · simpa [d,hx] using (measurable_const : Measurable fun _ : ℝ=>(0:ℝ))
++  have hv (i : Fin 2) (u : ℝ) (x : PlanePair p) : |v i u x|≤R := by
++    by_cases hx:x∈S <;> by_cases hu:u∈Icc 0 (T:ℝ)
++    · simp only [v,indicator_of_mem hx,indicator_of_mem hu]
++      apply le_trans _ hRc
++      apply centerCrossDens_abs _ c x.1 hu.2
++      fin_cases i <;> simp [Real.abs_cos_le_one,Real.abs_sin_le_one]
++    all_goals simp [v,hx,hu,hR.le]
++  have hvm (i : Fin 2) (x : PlanePair p) : Measurable fun u=>v i u x := by
++    by_cases hx:x∈S
++    · have hc : Continuous (![Real.cos,Real.sin] i) := by fin_cases i <;> simp [Real.continuous_cos,Real.continuous_sin]
++      simpa [v,hx] using (cut_facts (D:=Real.exp T*|c|) (by positivity) (continuousOn_centerCrossDens hc c (hSa x hx) T.2) (fun u hu=>centerCrossDens_abs (by intro y; fin_cases i <;> simp [Real.abs_cos_le_one,Real.abs_sin_le_one]) c x.1 hu.2)).1
++    · simpa [v,hx] using (measurable_const : Measurable fun _ : ℝ=>(0:ℝ))
++  have hτ : IsStoppingTime (recFiltNN J p.ρ) (fun x=>(τ x:WithTop ℝ≥0)) :=
++    isStoppingTime_hitTime (fun t=>((hBm.1 t).measurable.div_const R)) (fun x=>(hBc x).div_const R) T
++  refine ⟨hτ,?_⟩
++  have hh := joint_ItoData_stop hData hR.le hBm hBc hds hCross hd hv hdm hvm hτ (abs_at_capped_hit hBc hB0 hR T)
++  have he : (fun i j u x=>trunc (τ x) (fun w=>A i j w x) u) =
++      (fun i j u x=>trunc (τ x) (fun w=> (match i,j with
++         | none,none=>d
++         | none,some j=>v j
++         | some i,none=>v i
++         | some i,some j=>fun u=>S.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (pairDens c x.1 i j) u)) w x) u) := by
++    funext i j u x
++    cases i <;> cases j <;> rfl
++  rw [he]
++  dsimp only at hh
++  have hM : (fun (i : Option (Fin 2)) (t : ℝ≥0) (x : PlanePair p)=>
++      M i (min t (τ x)) x) = (fun (i : Option (Fin 2)) (t : ℝ≥0) (x : PlanePair p)=>
++        (i.elim B (fun i t=>S.indicator (Y i (min (t:ℝ) T)))) (min t (τ x)) x) := by rfl
++  rw [hM]
++  convert hh using 1 <;> first | rfl | (funext i j u x; cases i <;> cases j <;> rfl)
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3HitBound.lean b/IGBlueprint/Lib/N21_3HitBound.lean
+new file mode 100644
+index 00000000..94279792
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3HitBound.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.SemimartExit
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open Semimart
++
++theorem abs_at_capped_hit {Ω : Type} {B : ℝ≥0 → Ω → ℝ}
++    (hBc : ∀ x,Continuous fun t=>B t x) (hB0 : ∀ x,B 0 x=0)
++    {R : ℝ} (hR : 0<R) (T : ℝ≥0) (t : ℝ≥0) (x : Ω) :
++    |B (min t (hitTime (fun t x=>B t x/R) T x)) x|≤R := by
++  let Y (t : ℝ≥0) (x : Ω) := B t x/R
++  let τ := hitTime Y T x
++  have hc (x : Ω) : Continuous fun t=>Y t x := (hBc x).div_const _
++  have hpre (u : ℝ≥0) (hu : u<τ) : |B u x|≤R := by
++    have hh := abs_lt_of_lt_hitTime hc (T:=T) (ω:=x) hu
++    change |B u x/R|<1 at hh
++    rw [abs_div,abs_of_pos hR,div_lt_iff₀ hR,one_mul] at hh
++    exact hh.le
++  change |B (min t τ) x|≤R
++  by_cases hτ : τ=0
++  · simp [hτ,hB0,hR.le]
++  · have hs : IsClosed {u : ℝ≥0| |B u x|≤R} := isClosed_le (hBc x).abs continuous_const
++    have hsub : Iio τ ⊆ {u : ℝ≥0| |B u x|≤R} := fun u hu=>hpre u hu
++    have hh := (closure_minimal hsub hs : closure (Iio τ) ⊆ _)
++    rw [closure_Iio' (show (Iio τ).Nonempty from ⟨0,pos_iff_ne_zero.2 hτ⟩)] at hh
++    exact hh (mem_Iic.2 (min_le_right _ _))
++
++theorem hitTime_eq_cap_of_bound {Ω : Type} {B : ℝ≥0 → Ω → ℝ}
++    (hBc : ∀ x,Continuous fun t=>B t x) {R : ℝ} (hR : 0<R)
++    (T : ℝ≥0) (x : Ω) (hb : ∀ t≤T,|B t x|<R) :
++    hitTime (fun t x=>B t x/R) T x=T := by
++  let Y (t : ℝ≥0) (x : Ω) := B t x/R
++  have hc (x : Ω) : Continuous fun t=>Y t x := (hBc x).div_const _
++  have hn : ¬ MathFin.exitTime Y 1 x ≤ (T:WithTop ℝ≥0) := by
++    intro he
++    obtain ⟨u,hu,hab⟩ := (MathFin.exitTime_le_iff hc 1 T x).1 he
++    have hh := hb u hu.2
++    have hab' : 1≤|Y u x| := by exact_mod_cast hab
++    change 1≤|B u x/R| at hab'
++    rw [abs_div,abs_of_pos hR,le_div_iff₀ hR,one_mul] at hab'
++    exact (not_le.2 hh) hab'
++  apply WithTop.coe_injective
++  rw [coe_hitTime]
++  exact min_eq_right (le_of_lt (lt_of_not_ge hn))
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3JointCenterModes.lean b/IGBlueprint/Lib/N21_3JointCenterModes.lean
+new file mode 100644
+index 00000000..dd2ff5cc
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3JointCenterModes.lean
+@@ -0,0 +1,151 @@
++import IGBlueprint.Lib.N21_3JointModeLocal
++import IGBlueprint.Lib.N21_3ActualCenterCross
++import IGBlueprint.Lib.N21_3CenterDensityMart
++import IGBlueprint.Lib.N21_3PairCrossBounds
++import IGBlueprint.Lib.N21_3ModeItoLocalize
++
++set_option autoImplicit false
++set_option maxHeartbeats 2500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito Semimart InteractingSLE QuantumZipper.CA.Koebe
++
++/-- One localization of the two physical first modes and the real
++center lift, with all three mixed bracket compensators. -/
++theorem exists_joint_center_modes {p : Seed} (hp : p.good) {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {δ : ℝ} (T : ℝ≥0) (hδ0 : 0 ≤ δ) (hδ : δ<koebeCovConst*Real.exp (-(T:ℝ)))
++    (a ψ : LQGMetric.TestOn puncPlane) (hsupp : ∀ x,δ<‖x‖ → a x=0)
++    (hrad : ∀ (c : Circle) (y : ℂ),a (c*y)=a y)
++    (hψ0 : ∀ z,0 ≤ ψ z) (hψ1 : ∫ z,ψ z=1) (hψs : ∀ z,δ<‖z‖ → ψ z=0)
++    (hψr : ∀ (c : Circle) (y : ℂ),ψ (c*y)=ψ y)
++    (bR bI : LQGMetric.TestOn puncPlane) (hre : ∀ z,bR z=a z*z.re) (him : ∀ z,bI z=a z*z.im) :
++    let c := ∫ z,a z*‖z‖^2
++    ∃ L : ℝ → PlanePair p → ℝ,∃ Y : Fin 2 → ℝ → PlanePair p → ℝ,
++      (∀ u,Measurable (L u)) ∧ (∀ x,Continuous fun u=>L u x) ∧
++      (∀ u,0 ≤ u → ∀ᵐ x∂J,(L u x:AddCircle p.r)=centerValue x.1 p u) ∧
++      IsFilteredBrownianReal (recFiltNN J p.ρ) (fun t x=>L t x-L 0 x) J ∧
++      (∀ i u,Measurable (Y i u)) ∧ (∀ i u,0 ≤ u → u ≤ (T:ℝ) → Measurable[recFilt J p.ρ u] (Y i u)) ∧
++      (∀ i x,Continuous fun u=>Y i u x) ∧
++      (∀ u,0 ≤ u → u ≤ (T:ℝ) → Y 0 u=ᵐ[J] modeRe p a u) ∧
++      (∀ u,0 ≤ u → u ≤ (T:ℝ) → Y 1 u=ᵐ[J] modeIm p a u) ∧
++      ∀ K : ℝ,0 ≤ K → ∃ S : Set (PlanePair p),MeasurableSet[recFilt J p.ρ 0] S ∧
++        (∀ x∈S,x.1.admissible) ∧
++        (∀ᵐ x∂J,x∈S ↔ |modeRe p a 0 x| ≤ K ∧ |modeIm p a 0 x| ≤ K ∧
++          modeVar p (planeTest bR) 0 x ≤ K ∧ modeVar p (planeTest bI) 0 x ≤ K ∧
++          modeVar p (planeTest (halfSum bR bI)) 0 x ≤ K ∧
++          |planeCross x.1 0 bR ψ| ≤ K ∧ |planeCross x.1 0 bI ψ| ≤ K ∧ |planeVar x.1 0 ψ| ≤ K) ∧
++        ItoData J (recFiltNN J p.ρ) (fun t x i=>S.indicator (Y i (min (t:ℝ) T)) x)
++          (fun i t=>S.indicator (Y i (min (t:ℝ) T))) (fun _ _ _=>0)
++          (fun i j u=>S.indicator (fun x=>(Icc 0 (T:ℝ)).indicator (pairDens c x.1 i j) u))
++          (K+firstIncr p T*|c|+(Real.exp T*|c|)^2) ∧
++        ∀ i : Fin 2,Martingale (fun (t : ℝ≥0) x=>S.indicator (Y i (min (t:ℝ) T)) x*
++          S.indicator (fun y=>L (min (t:ℝ) T) y-L 0 y) x-
++          ∫ u in (0:ℝ)..t,S.indicator (fun y=>(Icc 0 (T:ℝ)).indicator
++            (centerCrossDens (![Real.cos,Real.sin] i) c y.1) u) x) (recFiltNN J p.ρ) J := by
++  intro c
++  haveI := hJ.1
++  obtain ⟨L,hLm,hLad,hLc,hLe,hB⟩ := exists_adapted_lift_center hJ (N21_2.seed_r_pos hp)
++  have hBs := filtered_brownian_sqMart hB (fun t N hm h0=>recFilt_null (t:=(t:ℝ)) hm h0)
++  obtain ⟨Y,hYm,hYeR,hYeI,hYc,hIto⟩ := itoData_modes hJ hδ0 hδ a.contDiff.continuous hsupp hrad hre him T.2
++  have hYad (i : Fin 2) (u : ℝ) (hu : 0 ≤ u) (huT : u ≤ (T:ℝ)) : Measurable[recFilt J p.ρ u] (Y i u) := by
++    fin_cases i
++    · exact mode_re_version_adapted hJ hδ0 hδ a.contDiff.continuous hsupp hrad bR hre huT (hYm _ _) (hYeR u hu huT)
++    · exact mode_im_version_adapted hJ hδ0 hδ a.contDiff.continuous hsupp hrad bI him huT (hYm _ _) (hYeI u hu huT)
++  refine ⟨L,Y,hLm,hLc,hLe,hB,hYm,hYad,hYc,hYeR,hYeI,?_⟩
++  intro K hK
++  obtain ⟨S₀,hS₀,hSa₀,hSe₀,hData⟩ := hIto K hK
++  have hS₀r := pair_mode_localization_record hJ hrad hre him (fun i=>hYad i 0 le_rfl T.2) (hYeR 0 le_rfl T.2) (hYeI 0 le_rfl T.2) hS₀ hSe₀
++  let w := 2*π/p.r
++  have hw : w≠0 := by unfold w;exact div_ne_zero (by positivity) (N21_2.seed_r_pos hp).ne'
++  have hwr : ∃ k : ℤ,p.r*w=2*π*(k:ℝ) := ⟨1,by unfold w;field_simp [(N21_2.seed_r_pos hp).ne'] <;> ring⟩
++  have hbmR : ∫ z,bR z=0 := (mass_planeTest bR).symm.trans (mass_planeTest_re hrad bR hre)
++  have hbmI : ∫ z,bI z=0 := (mass_planeTest bI).symm.trans (mass_planeTest_im hrad bI him)
++  have hbsR : ∀ z,δ<‖z‖→bR z=0 := fun z hz=>by rw [hre,hsupp z hz,zero_mul]
++  have hbsI : ∀ z,δ<‖z‖→bI z=0 := fun z hz=>by rw [him,hsupp z hz,zero_mul]
++  obtain ⟨S,hSm,hSS,hSg,hSe⟩ := extend_mode_localization hJ T.2 hδ bR bI ψ hbmR hbmI hψ1 hbsR hbsI hψs hw hwr hS₀r hSe₀
++  have hSa (x : PlanePair p) (hx : x∈S) := (hSg x hx).1
++  let M (i : Fin 2) (t : ℝ≥0) := S.indicator (Y i (min (t:ℝ) T))
++  let D := Real.exp (T:ℝ)*|c|
++  let K' := K+firstIncr p T*|c|+D*T+T
++  have hD : 0≤D := by unfold D;positivity
++  have hK' : 0≤K' := by have := firstIncr_nonneg p T;unfold K';positivity
++  have hb (x : PlanePair p) (hx : x∈S) := pair_mode_center_bounds (hSa x hx) T.2 hδ0 hδ hK
++    a.contDiff.continuous hsupp hrad bR bI ψ hre him hψ0 hψ1 hψs hψr (hSg x hx).2
++  have hBR (u : ℝ) (hu : u∈Icc 0 (T:ℝ)) (x : PlanePair p) (hx : x∈S) :
++      |modeRe p a u x|≤K' ∧ |planeVar x.1 u bR|≤K' ∧ |planeCross x.1 u bR ψ|≤K' ∧ |planeVar x.1 u ψ|≤K' :=
++    (hb x hx).1 u hu
++  have hBI (u : ℝ) (hu : u∈Icc 0 (T:ℝ)) (x : PlanePair p) (hx : x∈S) :
++      |modeIm p a u x|≤K' ∧ |planeVar x.1 u bI|≤K' ∧ |planeCross x.1 u bI ψ|≤K' ∧ |planeVar x.1 u ψ|≤K' :=
++    (hb x hx).2 u hu
++  have hRateR (x : PlanePair p) (hx : x∈S) (u : ℝ) (hu : u∈Icc 0 (T:ℝ)) :=
++    planeCross_center_sub_eq_re (hSa x hx) hu.1 hu.2 hδ0 hδ a.contDiff.continuous hsupp hrad bR ψ hre hψ1 hψs hψr
++  have hRateI (x : PlanePair p) (hx : x∈S) (u : ℝ) (hu : u∈Icc 0 (T:ℝ)) :=
++    planeCross_center_sub_eq_im (hSa x hx) hu.1 hu.2 hδ0 hδ a.contDiff.continuous hsupp hrad bI ψ him hψ1 hψs hψr
++  have hMR (u : ℝ) (hu : u≤(T:ℝ)) : ∀ᵐ x∂J,∀ (m : PlaneField) (n : ℤ),Represents m (x.1.outside u) (fun z=>x.1.mean p u z+n*p.r)→m (planeTest bR)=modeRe p a u x := by
++    filter_upwards [hJ.2.2.1] with x he m n hm
++    exact apply_fixed_re (reciprocalDisk_inv he u) p hδ0 (closedBall_subset_of_le he hδ hu) a.contDiff.continuous hsupp hrad bR hre hm
++  have hMI (u : ℝ) (hu : u≤(T:ℝ)) : ∀ᵐ x∂J,∀ (m : PlaneField) (n : ℤ),Represents m (x.1.outside u) (fun z=>x.1.mean p u z+n*p.r)→m (planeTest bI)=modeIm p a u x := by
++    filter_upwards [hJ.2.2.1] with x he m n hm
++    exact apply_fixed_im (reciprocalDisk_inv he u) p hδ0 (closedBall_subset_of_le he hδ hu) a.contDiff.continuous hsupp hrad bI him hm
++  have hMS (i : Fin 2) : IsSqMart (recFiltNN J p.ρ) J (M i)
++      (fun t=>S.indicator (Semimart.Ab (fun i j u=>S₀.indicator (fun x=>(Icc 0 (T:ℝ)).indicator (pairDens c x.1 i j) u)) i i t)) := by
++    have hh := isSqMart_indicator_initial (mode_isSqMart_of_ItoData hData i) hSm
++    simpa only [M,indicator_indicator_of_subset hSS] using hh
++  obtain ⟨CR,hCRm,hCRe,hCR⟩ := actual_center_mode_cross hJ hδ0 hδ bR ψ hbsR hbmR hψ0 hψ1 hψs hψr hMR hw hwr hLad hLe hB hBs
++    (hYad 0) hYeR hSm hSa (hMS 0) hK' hD hBR
++    (fun x hx s t hs hst ht=>centerCross_rate_bound (hSa x hx) T.2 Real.abs_cos_le_one Real.continuous_cos (hRateR x hx) hs hst ht)
++  obtain ⟨CI,hCIm,hCIe,hCI⟩ := actual_center_mode_cross hJ hδ0 hδ bI ψ hbsI hbmI hψ0 hψ1 hψs hψr hMI hw hwr hLad hLe hB hBs
++    (hYad 1) hYeI hSm hSa (hMS 1) hK' hD hBI
++    (fun x hx s t hs hst ht=>centerCross_rate_bound (hSa x hx) T.2 Real.abs_sin_le_one Real.continuous_sin (hRateI x hx) hs hst ht)
++  obtain ⟨NR,hNR,hNR0,hCR'⟩ := center_density_martingale hJ hSm hSa (hYm 0) hLm (fun u hu huT=>hCRm u ⟨hu,huT⟩) (b:=bR) (ψ:=ψ)
++    (fun u hu huT=>hCRe u ⟨hu,huT⟩) hK (fun x hx=>(hSg x hx).2.2.2.2.2.1) Real.abs_cos_le_one Real.continuous_cos (hRateR) hCR
++  obtain ⟨NI,hNI,hNI0,hCI'⟩ := center_density_martingale hJ hSm hSa (hYm 1) hLm (fun u hu huT=>hCIm u ⟨hu,huT⟩) (b:=bI) (ψ:=ψ)
++    (fun u hu huT=>hCIe u ⟨hu,huT⟩) hK (fun x hx=>(hSg x hx).2.2.2.2.2.2.1) Real.abs_sin_le_one Real.continuous_sin (hRateI) hCI
++  let S' := (S\NR)\NI
++  have hS'm : MeasurableSet[recFilt J p.ρ 0] S' := (hSm.diff (recFilt_null hNR hNR0)).diff (recFilt_null hNI hNI0)
++  have hS'S : S'⊆S := diff_subset.trans diff_subset
++  have hS'R : S'⊆S\NR := diff_subset
++  have hS'I : S'⊆S\NI := fun x hx=>⟨hx.1.1,hx.2⟩
++  have hS'S₀ := hS'S.trans hSS
++  refine ⟨S',hS'm,fun x hx=>hSa x (hS'S hx),?_,?_,?_⟩
++  · filter_upwards [hSe,measure_eq_zero_iff_ae_notMem.1 hNR0,measure_eq_zero_iff_ae_notMem.1 hNI0] with x hx hr hi
++    simpa [S',hr,hi] using hx
++  · have h' := mode_ItoData_indicator (S:=S') hData hS'm
++    have he : (fun (i : Fin 2) (t : ℝ≥0)=>S'.indicator (fun x=>S₀.indicator (Y i (min (t:ℝ) T)) x)) =
++        (fun (i : Fin 2) (t : ℝ≥0)=>S'.indicator (Y i (min (t:ℝ) T))) := by
++      funext i t
++      exact indicator_indicator_of_subset hS'S₀ _
++    change ItoData J _ (Mv (fun i t=>S'.indicator (S₀.indicator (Y i (min (t:ℝ) T))))) (fun i t=>S'.indicator (S₀.indicator (Y i (min (t:ℝ) T)))) _ _ _ at h'
++    rw [he] at h'
++    change ItoData J _ (Mv (fun i t=>S'.indicator (Y i (min (t:ℝ) T)))) _ _ _ _
++    have ha : (fun (i j : Fin 2) (u : ℝ)=>S'.indicator (S₀.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (pairDens c x.1 i j) u))) =
++        (fun (i j : Fin 2) (u : ℝ)=>S'.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (pairDens c x.1 i j) u)) := by
++      funext i j u
++      exact indicator_indicator_of_subset hS'S₀ _
++    change ItoData J _ _ _ _ (fun i j u=>S'.indicator (S₀.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (pairDens c x.1 i j) u))) _ at h'
++    rw [ha] at h'
++    exact h'
++  · intro i
++    fin_cases i
++    · have h' := martingale_indicator_of_zero hCR' hS'm
++      convert h' using 1
++      funext t x
++      by_cases hx:x∈S'
++      · simp [hx,hS'R hx]
++        apply intervalIntegral.integral_congr
++        intro u hu
++        rfl
++      · simp [hx]
++    · have h' := martingale_indicator_of_zero hCI' hS'm
++      convert h' using 1
++      funext t x
++      by_cases hx:x∈S'
++      · simp [hx,hS'I hx]
++        apply intervalIntegral.integral_congr
++        intro u hu
++        rfl
++      · simp [hx]
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3JointItoStop.lean b/IGBlueprint/Lib/N21_3JointItoStop.lean
+new file mode 100644
+index 00000000..1f2aa19a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3JointItoStop.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N21_3ModeItoLocalize
++import IGBlueprint.Lib.SemimartExit
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open Semimart
++
++/-- Add a continuous scalar martingale with known mixed brackets to the
++bounded vector, localizing the extra coordinate at a finite stopping time. -/
++theorem joint_ItoData_stop {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {ι : Type} [Fintype ι] [DecidableEq ι]
++    {M : ι → ℝ≥0 → Ω → ℝ} {a : ι → ι → ℝ → Ω → ℝ} {K : ℝ}
++    (h : ItoData P F (Mv M) M (fun _ _ _=>0) a K)
++    {B : ℝ≥0 → Ω → ℝ} {d : ℝ → Ω → ℝ} {v : ι → ℝ → Ω → ℝ} {R : ℝ}
++    (hR : 0 ≤ R) (hB : Martingale B F P) (hBc : ∀ x,Continuous fun t=>B t x)
++    (hds : Martingale (fun t x=>B t x*B t x-∫ u in (0:ℝ)..t,d u x) F P)
++    (hvs : ∀ i,Martingale (fun t x=>M i t x*B t x-∫ u in (0:ℝ)..t,v i u x) F P)
++    (hd : ∀ u x,0 ≤ d u x ∧ |d u x|≤R) (hv : ∀ i u x,|v i u x|≤R)
++    (hdm : ∀ x,Measurable fun u=>d u x) (hvm : ∀ i x,Measurable fun u=>v i u x)
++    {τ : Ω → ℝ≥0} (hτ : IsStoppingTime F (fun x=>(τ x:WithTop ℝ≥0)))
++    (hBb : ∀ t x,|B (min t (τ x)) x|≤R) :
++    let N : Option ι → ℝ≥0 → Ω → ℝ := fun i=>i.elim B M
++    let A : Option ι → Option ι → ℝ → Ω → ℝ := fun i j=>
++      match i,j with
++      | none,none=>d
++      | some i,none=>v i
++      | none,some j=>v j
++      | some i,some j=>a i j
++    ItoData P F (Mv (fun i t x=>N i (min t (τ x)) x)) (fun i t x=>N i (min t (τ x)) x)
++      (fun _ _ _=>0) (fun i j u x=>trunc (τ x) (fun w=>A i j w x) u) (max K R) := by
++  intro N A
++  have hKR : 0 ≤ max K R := le_trans h.K_nonneg (le_max_left _ _)
++  have hNb (i : Option ι) (t : ℝ≥0) (x : Ω) : |N i (min t (τ x)) x| ≤ max K R := by
++    cases i with
++    | none => exact (hBb t x).trans (le_max_right _ _)
++    | some i => exact (h.bdd i _ x).trans (le_max_left _ _)
++  have hNm (i : Option ι) : Martingale (N i) F P := by cases i <;> first | exact hB | exact h.mart _
++  have hNc (i : Option ι) (x : Ω) : Continuous fun t=>N i t x := by cases i <;> first | exact hBc x | exact h.cont _ x
++  have hAb (i j : Option ι) (u : ℝ) (x : Ω) : |A i j u x| ≤ max K R := by
++    cases i <;> cases j <;> first | exact (hd u x).2.trans (le_max_right _ _) | exact (hv _ u x).trans (le_max_right _ _) | exact (h.a_bdd _ _ u x).trans (le_max_left _ _)
++  have hAm (i j : Option ι) (x : Ω) : Measurable fun u=>A i j u x := by
++    cases i <;> cases j <;> first | exact hdm x | exact hvm _ x | exact h.a_meas _ _ x
++  have hAn (i : Option ι) (u : ℝ) (x : Ω) : 0 ≤ A i i u x := by
++    cases i <;> first | exact (hd u x).1 | exact h.a_nonneg _ u x
++  have hAs (i j : Option ι) : Martingale (fun t x=>N i t x*N j t x-Semimart.Ab A i j t x) F P := by
++    cases i <;> cases j
++    · exact hds
++    · simpa [N,A,Semimart.Ab,mul_comm] using hvs _
++    · exact hvs _
++    · exact h.bracket _ _
++  refine ⟨hKR,fun i=>martingale_stopE (hNm i) (hNc i) hτ,hNb,
++    fun i x=>(hNc i x).comp (continuous_id.min continuous_const),?_,
++    fun i j u x=>abs_trunc_le (τ x) hKR (fun w=>hAb i j w x) u,?_,
++    fun i j x=>measurable_trunc (τ x) (hAm i j x),fun _ _ _=>by simp [hKR],
++    fun _ _=>measurable_const,?_,?_⟩
++  · intro i j
++    have hc (x : Ω) : Continuous fun t : ℝ≥0=>Semimart.Ab A i j t x := by
++      unfold Semimart.Ab
++      exact (intervalIntegral.continuous_primitive (fun p q=>intervalIntegrable_of_bdd (hAm i j x) (hAb i j · x) p q) 0).comp NNReal.continuous_coe
++    have hs := martingale_stopE (hAs i j) (fun x=>((hNc i x).mul (hNc j x)).sub (hc x)) hτ
++    convert hs using 1
++    funext t x
++    unfold Semimart.Ab
++    rw [integral_trunc (τ x) (hAm i j x) hKR (fun w=>hAb i j w x) t]
++  · intro i u x
++    unfold trunc
++    split_ifs
++    · exact hAn i u x
++    · exact le_rfl
++  · intro t x
++    ext i
++    simp [Mv,Dv]
++  · intro t
++    letI := F t
++    exact (measurable_pi_iff.2 (fun i=>((martingale_stopE (hNm i) (hNc i) hτ).1 t).measurable)).stronglyMeasurable
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3JointRank.lean b/IGBlueprint/Lib/N21_3JointRank.lean
+new file mode 100644
+index 00000000..063a8c4b
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3JointRank.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N21_3CenterCrossRate
++import IGBlueprint.Lib.SemimartExit
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart
++
++def jointNoise (c : ℝ) (e : PlaneRay) (u : ℝ) (i : Option (Fin 2)) : ℝ :=
++  i.elim 1 (fun j=>centerCrossDens (![Real.cos,Real.sin] j) c e u)
++
++theorem pairDens_rank_one (c : ℝ) (e : PlaneRay) (u : ℝ) (i j : Fin 2) :
++    pairDens c e i j u = jointNoise c e u (some i)*jointNoise c e u (some j) := by
++  fin_cases i <;> fin_cases j <;> simp [pairDens,modeDens,crossDens,jointNoise,centerCrossDens] <;> ring
++
++theorem jointDens_rank_one (c : ℝ) (e : PlaneRay) (u : ℝ) (i j : Option (Fin 2)) :
++    (match i,j with
++      | none,none=>1
++      | none,some j=>centerCrossDens (![Real.cos,Real.sin] j) c e u
++      | some i,none=>centerCrossDens (![Real.cos,Real.sin] i) c e u
++      | some i,some j=>pairDens c e i j u) = jointNoise c e u i*jointNoise c e u j := by
++  cases i <;> cases j <;> simp [jointNoise]
++  exact pairDens_rank_one c e u _ _
++
++theorem rank_one_psd {ι : Type} [Fintype ι] (b v : ι → ℝ) :
++    0 ≤ ∑ i, ∑ j, (b i*b j)*(v i*v j) := by
++  have he : (∑ i, ∑ j, (b i*b j)*(v i*v j)) = (∑ i,b i*v i)^2 := by
++    rw [pow_two,Finset.sum_mul]
++    apply Finset.sum_congr rfl
++    intro i hi
++    rw [Finset.mul_sum]
++    apply Finset.sum_congr rfl
++    intro j hj
++    ring
++  rw [he]
++  positivity
++
++end IGBlueprint.Lib.N21_3

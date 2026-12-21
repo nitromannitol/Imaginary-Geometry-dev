@@ -1,0 +1,8 @@
+lq: slot 1 08:10Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedRegionTradesTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedRegionTradesTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-081005-502025-lean.log
+../../board2/lead/collar/ProtectedRegionTradesTrial.lean:75:4: error: Type mismatch: After simplification, term
+  hH t
+ has type
+  H t ω = √q * (deriv (deriv (canonicalChart a K (fun v => W ↑v) (min t T))) ↑(W (min ↑t ↑T))).re / 2
+but is expected to have type
+  H t ω = √q * (deriv (deriv (canonicalChart a K (fun u => W ↑u) (min ↑t ↑T).toNNReal)) ↑(W (min ↑t ↑T))).re / 2

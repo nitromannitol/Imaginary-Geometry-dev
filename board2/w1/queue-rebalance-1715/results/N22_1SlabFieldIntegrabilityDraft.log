@@ -1,0 +1,57 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabFieldIntegrabilityDraft.lean:43:4: error: linarith failed to find a contradiction
+Ω : Type
+inst✝² : MeasurableSpace Ω
+T P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+c : ℝ≥0∞
+hc : c ≠ ∞
+hDom : P ≤ c • T
+Y X : Ω → ℝ
+hY : Measurable Y
+hX : Measurable X
+ν : Measure ℝ
+inst✝ : IsProbabilityMeasure ν
+hLaw : Measure.map (fun x => (Y x, X x)) T = ℙ.prod ν
+hY2 : Integrable (fun x => Y x ^ 2) P
+hX2 : Integrable (fun x => x ^ 2) ν
+f : ℝ × ℝ → ℝ := fun z => (1 + z.1 ^ 2)⁻¹ * z.2 ^ 2
+hf : Measurable f
+hi : Integrable f (Measure.map (fun x => (Y x, X x)) T)
+hi' : Integrable (f ∘ fun a => (Y a, X a)) T
+hW : Integrable (fun x => (1 + Y x ^ 2)⁻¹ * X x ^ 2) P
+hZ : Integrable (((fun x => 1) + fun x => Y x ^ 2) + fun x => (1 + Y x ^ 2)⁻¹ * X x ^ 2) P
+x : Ω
+hD : 0 < 1 + Y x ^ 2
+hh : 2 * |X x| ≤ 1 + Y x ^ 2 + (1 + Y x ^ 2)⁻¹ * X x ^ 2
+a✝ : (((fun x => 1) + fun x => Y x ^ 2) + fun x => (1 + Y x ^ 2)⁻¹ * X x ^ 2) x < |X x|
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabFieldIntegrabilityDraft.lean:50:26: error(lean.unknownIdentifier): Unknown identifier `model`
+
+Note: It is not possible to treat `model` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabFieldIntegrabilityDraft.lean:50:51: error: Function expected at
+  g
+but this term has type
+  ?m.26
+
+Note: Expected a function because this term is being applied to the argument
+  α
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabFieldIntegrabilityDraft.lean:50:55: error: Function expected at
+  g
+but this term has type
+  ?m.26
+
+Note: Expected a function because this term is being applied to the argument
+  φ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabFieldIntegrabilityDraft.lean:52:11: error(lean.unknownIdentifier): Unknown identifier `model`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabFieldIntegrabilityDraft.lean:51:44: error: unsolved goals
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : Measurable h
+α φ : PlaneTest
+hα : mass α = 1
+hφ : mass φ = 0
+⊢ Measure.map (fun g => (?m.35, sorry)) (Measure.map sorry (P.prod ℙ)) = ℙ.prod (Measure.map (fun x => (h x) φ) P)

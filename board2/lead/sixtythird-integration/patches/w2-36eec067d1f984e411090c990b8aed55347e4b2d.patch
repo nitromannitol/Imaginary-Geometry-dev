@@ -1,0 +1,435 @@
+commit 36eec067d1f984e411090c990b8aed55347e4b2d
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:35:51 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:35:51 2026 -0500
+
+    Prove far cover normalization and fresh exterior driver criteria
+
+diff --git a/IGBlueprint/Lib/N59_2CoverFarReal.lean b/IGBlueprint/Lib/N59_2CoverFarReal.lean
+new file mode 100644
+index 0000000..54ca07b
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CoverFarReal.lean
+@@ -0,0 +1,121 @@
++import IGBlueprint.Lib.N59_2CoverNeighborhood
++import IGBlueprint.Lib.N59_2CoverInfinity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Function
++open ComplexConjugate
++namespace IGBlueprint.Lib.N59_2
++
++/-- The outward cover sends its opening at infinity to infinity. -/
++theorem coverOut_pole {u : ℂ} (hu : u∈H) : coverOut u pole=pole := by
++  have hu0 : u≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hu
++  have hc := cover_cis_ratio hu0
++  have hne : cis (2*u.arg)≠1 := by
++    intro h
++    rw [hc] at h
++    change u/conj u=1 at h
++    have hu' : conj u≠0 := (map_ne_zero (starRingEnd ℂ)).mpr hu0
++    rw [div_eq_iff hu',one_mul] at h
++    have hh := congrArg Complex.im h
++    have hpos : 0<u.im := hu
++    simp only [conj_im] at hh
++    linarith
++  have hD : coverDisk u pole=pt (cis (2*u.arg)) := by
++    simp [coverDisk,coverTurn,pole,pt,value]
++  change exchange (diskToHalf u (coverDisk u pole))=pole
++  rw [hD,show diskToHalf u (pt (cis (2*u.arg)))=pt ((u-cis (2*u.arg)*star u)/(1-cis (2*u.arg))) from by simp [diskToHalf,pt,hne]]
++  have hN : u-cis (2*u.arg)*star u=0 := by
++    rw [hc]
++    change u-u/conj u*conj u=0
++    rw [div_mul_cancel₀ _ ((map_ne_zero (starRingEnd ℂ)).mpr hu0),sub_self]
++  rw [hN,zero_div,N17_2Ends.exchange_pt_zero]
++
++/-- On a nonzero real coordinate the outward cover stays on the
++compactified real boundary. -/
++theorem coverOut_real_boundary {u : ℂ} (hu : u∈H) {x : ℝ} (hx : x≠0) :
++    coverOut u (realPt x)∈frontier half := by
++  let w := cis (2*u.arg)*exp (-I/(x:ℂ))
++  have hn : ‖w‖=1 := by
++    rw [show w=cis (2*u.arg)*exp (-I/(x:ℂ)) from rfl,norm_mul,cis,Complex.norm_exp_ofReal_mul_I,one_mul,norm_exp]
++    have hre : (-I/(x:ℂ)).re=0 := by rw [div_eq_mul_inv,←Complex.ofReal_inv]; simp [mul_re]
++    rw [hre,Real.exp_zero]
++  have hwC : w*conj w=1 := by rw [mul_conj,←Complex.sq_norm,hn]; norm_num
++  have hD : coverDisk u (realPt x)=pt w := by simp [coverDisk,coverTurn,realPt,pt,value,hx,w]
++  change exchange (diskToHalf u (coverDisk u (realPt x)))∈frontier half
++  rw [hD]
++  by_cases h : w=1
++  · rw [h,show diskToHalf u (pt 1)=pole from by simp [diskToHalf,pt],N17_2Ends.exchange_pole]
++    exact N1_1.isOpen_half.frontier_eq.symm ▸ N4_5B.realPt_mem_frontier 0
++  · let z := (u-w*star u)/(1-w)
++    have hzreal : conj z=z := by
++      have hden : 1-w≠0 := sub_ne_zero.2 (Ne.symm h)
++      have hden' : 1-conj w≠0 := by
++        intro he
++        have hh := congrArg conj he
++        simp only [map_sub,map_one,conj_conj,map_zero] at hh
++        exact hden hh
++      dsimp [z]
++      simp only [map_div₀,map_sub,map_mul,conj_conj,map_one]
++      apply (div_eq_div_iff hden' hden).2
++      change (conj u-conj w*u)*(1-w)=(u-w*conj u)*(1-conj w)
++      linear_combination (u-conj u)*hwC
++    have hz0 : z.im=0 := by have hh := congrArg Complex.im hzreal; simp only [conj_im] at hh; linarith
++    rw [show diskToHalf u (pt w)=pt z from by simp [diskToHalf,pt,h,z]]
++    by_cases he : z=0
++    · rw [he,N17_2Ends.exchange_pt_zero]
++      exact N1_1.isOpen_half.frontier_eq.symm ▸ ⟨N4_5.pole_mem_closure_half,by rintro ⟨v,hv,he⟩; exact OnePoint.coe_ne_infty v he⟩
++    · rw [N6_3.exchange_pt he]
++      have heq : z=(z.re:ℂ) := by apply Complex.ext <;> simp [hz0]
++      rw [heq,←Complex.ofReal_inv,←Complex.ofReal_neg]
++      exact N1_1.isOpen_half.frontier_eq.symm ▸ N4_5B.realPt_mem_frontier _
++
++/-- In the finite upper half-plane the outgoing cover has positive
++linear asymptotic slope at its compactified opening. -/
++theorem cover_out_ratio_infinity {u : ℂ} (hu : u∈H) :
++    Tendsto (fun z : ℂ => localCoord (coverOut u) z/z) (cocompact ℂ⊓𝓟 H)
++      (𝓝 ((2*u.im/‖u‖^2:ℝ):ℂ)) := by
++  let l := cocompact ℂ⊓𝓟 H
++  let T (z : ℂ) := -I/z
++  have hu0 : u≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hu
++  have hH : ∀ᶠ z in l,z∈H := mem_inf_of_right (mem_principal_self _)
++  have hT0 : Tendsto T l (𝓝 0) := by
++    have hi : Tendsto (fun z : ℂ => z⁻¹) l (𝓝 0) := by
++      change Tendsto (fun z : ℂ => z⁻¹) (cocompact ℂ⊓𝓟 H) (𝓝 0)
++      rw [←Metric.cobounded_eq_cocompact]
++      exact tendsto_inv₀_cobounded.mono_left inf_le_left
++    simpa [T,div_eq_mul_inv] using (tendsto_const_nhds (x:=(-I:ℂ))).mul hi
++  have hT : Tendsto T l (𝓝[≠] (0:ℂ)) := tendsto_nhdsWithin_iff.2 ⟨hT0,hH.mono fun z hz => div_ne_zero (neg_ne_zero.mpr I_ne_zero) (fun h => by simpa [h,H,QuantumZipper.H] using hz)⟩
++  have hexp : Tendsto (fun w : ℂ => (exp w-1)/w) (𝓝[≠] (0:ℂ)) (𝓝 1) := by
++    have hd := hasDerivAt_iff_tendsto_slope.1 (hasDerivAt_exp 0)
++    have h : slope Complex.exp 0 = (fun w : ℂ => (exp w-1)/w) := by funext w; rw [slope_def_field,sub_zero,exp_zero]
++    rw [h] at hd
++    simpa only [exp_zero] using hd
++  have hP : Tendsto (fun z => z*(1-exp (T z))) l (𝓝 I) := by
++    have hh := (tendsto_const_nhds (x:=I)).mul (hexp.comp hT : Tendsto (fun z => (exp (T z)-1)/T z) l (𝓝 1))
++    have he : (fun z => I*((exp (T z)-1)/T z))=ᶠ[l] fun z => z*(1-exp (T z)) := hH.mono fun z hz => by
++      have hz0 : z≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hz
++      dsimp [T]
++      field_simp [hz0,I_ne_zero]
++      ring
++    simpa using hh.congr' he
++  have hn := ((tendsto_const_nhds (x:=cis (2*u.arg))).mul (Complex.continuous_exp.tendsto 0 |>.comp hT0)).sub (tendsto_const_nhds (x:=(1:ℂ)))
++  have hden := (tendsto_const_nhds (x:=u)).mul hP
++  have hlim := hn.div hden (mul_ne_zero hu0 I_ne_zero)
++  have he : (fun z => (cis (2*u.arg)*exp (T z)-1)/(u*(z*(1-exp (T z)))))=ᶠ[l] fun z => localCoord (coverOut u) z/z :=
++    hH.mono fun z hz => by
++      change (cis (2*u.arg)*exp (T z)-1)/(u*(z*(1-exp (T z))))=localCoord (coverOut u) z/z
++      rw [cover_out_value hu hz]
++      dsimp [T]
++      rw [div_div,show u*(z*(1-exp (-I/z)))=u*(1-exp (-I/z))*z by ring]
++  have hc : (cis (2*u.arg)-1)/(u*I)=((2*u.im/‖u‖^2:ℝ):ℂ) := by
++    rw [cover_cis_ratio hu0]
++    have hc0 : conj u≠0 := star_ne_zero.mpr hu0
++    have h1 : u-conj u=2*(u.im:ℂ)*I := by apply Complex.ext <;> simp [mul_re,mul_im] <;> ring
++    have h2 : conj u*u=(‖u‖^2:ℝ) := by rw [mul_comm,mul_conj,←Complex.sq_norm]
++    calc
++      _ = (u-conj u)/((conj u*u)*I) := by field_simp [hu0,hc0,I_ne_zero]
++      _ = _ := by rw [h1,h2]; push_cast; field_simp [I_ne_zero,norm_ne_zero_iff.2 hu0]
++  simpa only [exp_zero,mul_one,hc] using hlim.congr' he
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2FreshFromBasis.lean b/IGBlueprint/Lib/N59_2FreshFromBasis.lean
+new file mode 100644
+index 0000000..6076b5b
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FreshFromBasis.lean
+@@ -0,0 +1,115 @@
++import IGBlueprint.RealReadings
++import IGBlueprint.Lib.N59_2FiniteHydro
++import IGBlueprint.Lib.N59_2FiberUnique
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex Function
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- A finite point of a compactified hydro chart cannot have a real
++interval in its boundary fiber. -/
++theorem hydro_fiber_no_real_interval {f : SphereMap} {E : Set ℂ}
++    (hf : Extended f half (pt '' E)) {p : Sph} (hfin : p≠pole)
++    (x y : ℝ) (hxy : x<y)
++    (hs : realPt '' Icc x y⊆closure half∩f ⁻¹' {p}) : False := by
++  have hc := hf.2
++  let m := (x+y)/2
++  have hm : m∈Icc x y := ⟨by dsimp [m]; linarith,by dsimp [m]; linarith⟩
++  have hfm : f (realPt m)=p := (hs ⟨m,hm,rfl⟩).2
++  have hC : ContinuousOn (f ∘ pt) Hbar := hc.comp OnePoint.continuous_coe.continuousOn (fun z hz => N4_5.pt_mem_closure_half hz)
++  have hnear : ∀ᶠ z in 𝓝[Hbar] (m:ℂ), f (pt z)≠pole :=
++    (hC (m:ℂ) (by simp [Hbar])).tendsto.eventually_ne (by change f (realPt m)≠pole; rw [hfm]; exact hfin)
++  obtain ⟨U,hUo,hU⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 hnear
++  obtain ⟨r,hr,hrU⟩ := Metric.mem_nhds_iff.1 hUo
++  let ρ := min r ((y-x)/2)
++  have hρ : 0<ρ := lt_min hr (by linarith)
++  have hsub : Hbar∩ball (m:ℂ) ρ ⊆ Hbar∩U := fun z hz => ⟨hz.1,hrU (ball_subset_ball (min_le_left _ _) hz.2)⟩
++  have hfc := Hydro.isConformalBijection_localCoord hf.1
++  apply no_constant_boundary_interval hρ (hfc.1.mono inter_subset_left) (hfc.2.injOn.mono inter_subset_left)
++    (fun z hz => (show ContinuousWithinAt (value ∘ (f ∘ pt)) (Hbar∩ball (m:ℂ) ρ) z from
++      (N4_5.continuousAt_value (p:=f (pt z)) (hU (by simpa [inter_comm] using hsub hz))).comp_continuousWithinAt (f := f ∘ pt)
++        ((hC z hz.1).mono inter_subset_left))) (p:=value p)
++  intro z hz hz0
++  have he : (z.re:ℂ)=z := by apply Complex.ext <;> simp [hz0]
++  have hzI : z.re∈Icc x y := by
++    have hh := ball_subset_ball (min_le_right r ((y-x)/2)) hz
++    rw [←he,mem_ball,dist_eq_norm,←Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs,abs_lt] at hh
++    dsimp [m] at hh
++    exact ⟨by linarith [hh.1],by linarith [hh.2]⟩
++  change value (f (pt z))=value p
++  rw [←he,show pt (z.re:ℂ)=realPt z.re from rfl,(hs ⟨z.re,hzI,rfl⟩).2]
++
++/-- Every connected subset of a finite physical boundary fiber of a
++hydro chart is a singleton. -/
++theorem hydro_fiber_connected_subsingleton {f : SphereMap} {E : Set ℂ}
++    (hf : Extended f half (pt '' E)) (hPole : f pole=pole)
++    {p : Sph} (hfin : p≠pole) (hp : p∉pt '' E)
++    {C : Set Sph} (hC : C⊆closure half∩f ⁻¹' {p}) (hconn : IsPreconnected C) :
++    C.Subsingleton := by
++  have hr : C⊆frontier half := by
++    intro z hz
++    rw [N1_1.isOpen_half.frontier_eq]
++    exact ⟨(hC hz).1,fun h => hp ((hC hz).2 ▸ hf.1.2.2.1.mapsTo h)⟩
++  have hn : pole∉C := fun h => hfin ((hC h).2.symm.trans hPole)
++  exact real_boundary_fiber_subsingleton hconn hr hn
++    (fun x y hxy hs => hydro_fiber_no_real_interval hf hfin x y hxy (hs.trans hC))
++
++/-- A finite exposed tip with a connected exterior neighborhood basis has
++one real driver in the selected compactified hydro chart. -/
++theorem freshChart_of_exterior_basis {A : Curve} (h0 : ∃ x : ℝ,A.start=realPt x)
++    (ha : A.exposedTip) (haccess : A.finish∈closure (pt '' A.halfCut.exterior 1))
++    (hlocal : ∀ N : Set Sph,IsOpen N → A.finish∈N →
++      ∃ M,IsOpen M ∧ A.finish∈M ∧ M⊆N ∧ IsPreconnected ((pt '' A.halfCut.exterior 1)∩M)) :
++    ∃ x : ℝ,A.freshChart x := by
++  let f := A.hydroChart
++  let D := pt '' A.halfCut.exterior 1
++  let B := closure half∩f ⁻¹' {A.finish}
++  have hf := finite_halfCut_hydro h0 ha.1
++  have hbij : BijOn f half D := hf.1.1.2.2.1
++  have hc : ContinuousOn f (closure half) := hf.1.2
++  have hK : IsCompact (closure half) := isClosed_closure.isCompact
++  have hgc : ContinuousOn (A.halfCut.g 1) (A.halfCut.exterior 1) := by
++    rw [finite_halfCut_exterior h0 ha.1]
++    exact (finite_halfCut_mapOut h0 ha.1).1.1.continuousOn
++  let g : Sph→Sph := pt ∘ A.halfCut.g 1 ∘ value
++  have hval : MapsTo value D (A.halfCut.exterior 1) := by rintro _ ⟨z,hz,rfl⟩; exact hz
++  have hgc' : ContinuousOn g D := OnePoint.continuous_coe.continuousOn.comp
++    (hgc.comp (fun p hp => by obtain ⟨z,hz,rfl⟩ := hp; exact (N4_5.continuousAt_value (OnePoint.coe_ne_infty z)).continuousWithinAt) hval) (mapsTo_univ _ _)
++  obtain ⟨hη,hη0,hηH⟩ := finite_halfCut_properties h0 ha.1
++  have hHull : IsHPHull (fillH (A.halfCut.track 1)) := Hydro.isHPHull_fillH_track hη.continuousOn hη0.le
++  have hInv := (Hydro.isHydro_unique hHull (finite_halfCut_exterior h0 ha.1) hf).2 _ (finite_halfCut_mapOut h0 ha.1)
++  have hleft : LeftInvOn g f half := by
++    rintro _ ⟨z,hz,rfl⟩
++    exact congrArg pt (hInv z hz)
++  have hconn : IsPreconnected B := boundary_fiber_preconnected hK subset_closure subset_rfl hc hgc' hbij hleft hlocal
++  have hfin : A.finish≠pole := by obtain ⟨z,hz,he⟩ := ha.2.1; rw [←he]; exact OnePoint.coe_ne_infty z
++  have hBfin : pole∉B := fun h => hfin (h.2.symm.trans hf.2.1)
++  have hfinishD : A.finish∉D := by
++    rintro ⟨z,hz,he⟩
++    rw [finite_halfCut_exterior h0 ha.1] at hz
++    have ht : z∈A.halfCut.track 1 := by
++      refine ⟨1,⟨zero_le,le_rfl⟩,?_⟩
++      change value A.finish=z
++      rw [←he]; rfl
++    exact hz.2 ⟨hz.1,Or.inl (subset_closure ht)⟩
++  have hBreal : B⊆frontier half := by
++    intro p hp
++    rw [N1_1.isOpen_half.frontier_eq]
++    exact ⟨hp.1,fun h => hfinishD (hp.2 ▸ hbij.mapsTo h)⟩
++  have hsingle := hydro_fiber_connected_subsingleton hf.1 hf.2.1 hfin hfinishD (C:=B) subset_rfl hconn
++  have him : A.finish∈f '' closure half := (hK.image_of_continuousOn hc).isClosed.closure_subset_iff.2
++    (fun p hp => by obtain ⟨z,hz,rfl⟩ := hbij.surjOn hp; exact ⟨z,subset_closure hz,rfl⟩) haccess
++  obtain ⟨p,hp,hpf⟩ := him
++  have hpB : p∈B := ⟨hp,hpf⟩
++  obtain ⟨x,hpx⟩ := (N17_2Far.frontier_half_cases (hBreal hpB)).resolve_left (fun h => hBfin (h ▸ hpB))
++  refine ⟨x,ha,hf,?_,?_⟩
++  · change f (pt (x:ℂ)) = A.finish
++    rwa [←hpx]
++  · intro y hy
++    have hye := hsingle (show realPt y∈B from ⟨(N4_5B.realPt_mem_frontier y).1,hy⟩) hpB
++    rw [hpx] at hye
++    exact N4_5D.realPt_inj hye
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2JoinedAccess.lean b/IGBlueprint/Lib/N59_2JoinedAccess.lean
+new file mode 100644
+index 0000000..f18a238
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2JoinedAccess.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N59_2ExposedSlit
++import IGBlueprint.Lib.N59_2ContinuationAccess
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- Each interior point of a disjoint simple continuation to infinity is
++in the actual unbounded exterior of the finite preceding history. -/
++theorem joined_continuation_exterior {A Y : Curve} (ha : A.exposedTip)
++    (hy : Y.Simple) (hj : Y.start=A.finish) (hPole : Y.finish=pole)
++    (hY : Y.trace⊆closure half) (hdis : Y.trace∩A.trace={A.finish})
++    {s : ℝ} (hs : s∈Ioo 0 1) (hsH : Y.run s∈half) :
++    value (Y.run s)∈H\fillH (A.halfCut.track 1) := by
++  let K := A.halfCut.track 1
++  have hK : IsCompact K := by
++    change IsCompact (A.halfCut.track 1)
++    rw [halfCut_track_trace]
++    exact (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run A)).image_of_continuousOn
++      (fun p hp => (N4_5.continuousAt_value (fun h => (ha.1 hp).2 (by simp [h]))).continuousWithinAt)
++  obtain ⟨R,hR⟩ := hK.isBounded.subset_ball 0
++  let M := max R 1
++  have hM : 0<M := zero_lt_one.trans_le (le_max_right _ _)
++  have hKM : K⊆ball 0 M := hR.trans (ball_subset_ball (le_max_left _ _))
++  have hpc : IsCompact (pt '' closedBall (0:ℂ) M) := (isCompact_closedBall (0:ℂ) M).image OnePoint.continuous_coe
++  have hpout : pole∉pt '' closedBall (0:ℂ) M := by rintro ⟨z,hz,he⟩; exact OnePoint.coe_ne_infty z he
++  have h1 : Y.run 1∈(pt '' closedBall (0:ℂ) M)ᶜ := by
++    change Y.finish∉pt '' closedBall (0:ℂ) M
++    rw [hPole]
++    exact hpout
++  have hnear := (N17_2Window.continuous_run Y).continuousAt.eventually_mem (hpc.isClosed.isOpen_compl.mem_nhds h1)
++  have hnear' : ∀ᶠ t in 𝓝[<] (1:ℝ),Y.run t∉pt '' closedBall (0:ℂ) M := nhdsWithin_le_nhds hnear
++  have hst : ∀ᶠ t in 𝓝[<] (1:ℝ),s<t := nhdsWithin_le_nhds (Ioi_mem_nhds hs.2)
++  obtain ⟨t,htFar,hst,ht1⟩ := (hnear'.and (hst.and self_mem_nhdsWithin)).exists
++  have hfin (v : ℝ) (hv : v∈Icc s t) : Y.run v≠pole := by
++    intro h
++    have he : Y.run v=Y.run 1 := h.trans hPole.symm
++    have h1 := hy ⟨hs.1.le.trans hv.1,hv.2.trans ht1.le⟩ unitInterval.one_mem he
++    linarith [hv.2,ht1]
++  let C := (value ∘ Y.run) '' Icc s t
++  have hcont : ContinuousOn (value ∘ Y.run) (Icc s t) := by
++    intro v hv
++    exact (N4_5.continuousAt_value (hfin v hv)).comp (N17_2Window.continuous_run Y).continuousAt |>.continuousWithinAt
++  have hC : IsCompact C := isCompact_Icc.image_of_continuousOn hcont
++  have hCc : IsPreconnected C := isPreconnected_Icc.image _ hcont
++  have hCH : C⊆Hbar := by
++    rintro _ ⟨v,hv,rfl⟩
++    apply N1_1.mem_closure_half
++    change pt (value (Y.run v))∈closure half
++    rw [show pt (value (Y.run v))=Y.run v from N4_5.pt_value' (hfin v hv)]
++    exact hY ⟨v,⟨hs.1.le.trans hv.1,hv.2.trans ht1.le⟩,rfl⟩
++  have hdisCK : Disjoint C K := by
++    apply disjoint_left.2
++    rintro _ ⟨v,hv,rfl⟩ hk
++    rw [show K=value '' A.trace from halfCut_track_trace A] at hk
++    obtain ⟨p,hp,he⟩ := hk
++    have hpfin : p≠pole := fun h => (ha.1 hp).2 (by simp [h])
++    have hpY : p=Y.run v := by rw [←N4_5.pt_value' hpfin,he,Function.comp_apply,N4_5.pt_value' (hfin v hv)]
++    have he' : Y.run v∈Y.trace∩A.trace := ⟨⟨v,⟨hs.1.le.trans hv.1,hv.2.trans ht1.le⟩,rfl⟩,hpY ▸ hp⟩
++    rw [hdis] at he'
++    have hEq : Y.run v=Y.run 0 := (show Y.run v=A.finish from he').trans hj.symm
++    have hzero := hy ⟨hs.1.le.trans hv.1,hv.2.trans ht1.le⟩ unitInterval.zero_mem hEq
++    linarith [hs.1,hv.1]
++  have hpH : value (Y.run s)∈H := by obtain ⟨z,hz,he⟩ := hsH; rw [←he]; exact hz
++  have hqFar : M<‖value (Y.run t)‖ := by
++    by_contra! h
++    exact htFar ⟨value (Y.run t),by simpa [mem_closedBall,dist_zero_right] using h,N4_5.pt_value' (hfin t ⟨hst.le,le_rfl⟩)⟩
++  exact continuation_reaches_exterior hK.isClosed hC hCc hdisCK hCH hM hKM
++    (show value (Y.run s)∈C from ⟨s,⟨le_rfl,hst.le⟩,rfl⟩) hpH
++    (show value (Y.run t)∈C from ⟨t,⟨hst.le,le_rfl⟩,rfl⟩) hqFar
++
++/-- The initial point of such a continuation is accessible from the
++unbounded exterior even when the old history touched the real line. -/
++theorem joined_tip_access {A Y : Curve} (ha : A.exposedTip)
++    (hy : Y.Simple) (hj : Y.start=A.finish) (hPole : Y.finish=pole)
++    (hY : Y.trace⊆closure half) (hdis : Y.trace∩A.trace={A.finish}) :
++    value A.finish∈closure (H\fillH (A.halfCut.track 1)) := by
++  have h0 : Y.run 0∈half := by change Y.start∈half; rw [hj]; exact ha.2.1
++  have h0fin : Y.run 0≠pole := by obtain ⟨z,hz,he⟩ := h0; rw [←he]; exact OnePoint.coe_ne_infty z
++  have hc := (N4_5.continuousAt_value h0fin).comp (N17_2Window.continuous_run Y).continuousAt
++  have ht : Tendsto (value ∘ Y.run) (𝓝[>] (0:ℝ)) (𝓝 (value A.finish)) := by
++    rw [←hj]
++    exact hc.tendsto.mono_left nhdsWithin_le_nhds
++  apply mem_closure_of_tendsto ht
++  have hH : ∀ᶠ s in 𝓝[>] (0:ℝ),Y.run s∈half :=
++    nhdsWithin_le_nhds ((N17_2Window.continuous_run Y).continuousAt.eventually_mem (N1_1.isOpen_half.mem_nhds h0))
++  have hlt : ∀ᶠ s in 𝓝[>] (0:ℝ),s<1 := nhdsWithin_le_nhds (Iio_mem_nhds zero_lt_one)
++  filter_upwards [hH,hlt,self_mem_nhdsWithin (s:=Ioi (0:ℝ))] with s hsH hs1 hs0
++  exact joined_continuation_exterior ha hy hj hPole hY hdis ⟨hs0,hs1⟩ hsH
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ReflectedUniform.lean b/IGBlueprint/Lib/N59_2ReflectedUniform.lean
+new file mode 100644
+index 0000000..2efedbc
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ReflectedUniform.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N59_2ReflectedDerivatives
++import IGBlueprint.Lib.N59_2ParametricBounds
++import IGBlueprint.Lib.N59_2RescaledJacobian
++import IGBlueprint.Lib.N28_3MobiusRescaled
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Function Metric
++open scoped ContDiff
++open ComplexConjugate
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++/-- A regular reflected chart has uniformly bounded thin-strip
++coordinate and physical Jacobian derivatives on a compact profile,
++and a uniformly positive rescaled determinant. -/
++theorem reflected_uniform_bounds {F : ℂ→ℂ} {x ε r₀ : ℝ} {L : Set ℂ}
++    (hF : DifferentiableOn ℂ F (ball (x:ℂ) ε)) (hi : InjOn F (ball (x:ℂ) ε))
++    (href : ∀ z∈ball (x:ℂ) ε,F (conj z)=conj (F z))
++    (hL : IsCompact L) (hr₀ : 0<r₀) (hr₁ : r₀≤1)
++    (hmap : ∀ t∈Icc 0 r₀,∀ z∈L,restoreHeight (t,z)∈ball (x:ℂ) ε) :
++    ∃ D≥1,∃ δ>0,∀ (r : ℝ) (hr : r∈Ioc 0 r₀),∀ z∈L,
++      (∀ j : ℕ,j≤3 →
++        ‖iteratedFDeriv ℝ j (fun w => verticalScale r⁻¹ (inv_ne_zero hr.1.ne') (F (verticalScale r hr.1.ne' w))) z‖≤D ∧
++        ‖iteratedFDeriv ℝ j (fun w => (Complex.normSq (deriv F (verticalScale r hr.1.ne' w)):ℂ)) z‖≤D) ∧
++      δ≤|(fderiv ℝ (fun w => verticalScale r⁻¹ (inv_ne_zero hr.1.ne') (F (verticalScale r hr.1.ne' w))) z).det| := by
++  let S := Icc 0 r₀×ˢL
++  let O := restoreHeight ⁻¹' ball (x:ℂ) ε
++  have hS : IsCompact S := isCompact_Icc.prod hL
++  have hO : IsOpen O := isOpen_ball.preimage contDiff_restoreHeight.continuous
++  have hSO : S⊆O := fun p hp => hmap _ hp.1 _ hp.2
++  let K := restoreHeight '' S
++  have hK : IsCompact K := hS.image contDiff_restoreHeight.continuous
++  have hKb : K⊆ball (x:ℂ) ε := image_subset_iff.2 hSO
++  have hvert (r : ℝ) (hr : r∈Ioc 0 r₀) (z : ℂ) (hz : z∈L) (t : ℝ) (ht : t∈Icc (0:ℝ) 1) :
++      (z.re:ℂ)+(t*(r*z.im):ℝ)*I∈K := by
++    have he : restoreHeight (t*r,z)=(z.re:ℂ)+(t*(r*z.im):ℝ)*I := by apply Complex.ext <;> simp [mul_assoc]
++    rw [←he]
++    exact ⟨(t*r,z),⟨⟨mul_nonneg ht.1 hr.1.le,(mul_le_of_le_one_left hr.1.le ht.2).trans hr.2⟩,hz⟩,rfl⟩
++  have hD := hF.deriv isOpen_ball
++  let W (p : ℝ × ℂ) := (Complex.normSq (deriv F (restoreHeight p)):ℂ)
++  have hnorm : ContDiff ℝ ∞ Complex.normSq := by
++    rw [show Complex.normSq=(fun z : ℂ => z.re^2+z.im^2) from funext fun z => by rw [Complex.normSq_apply]; ring]
++    exact (Complex.reCLM.contDiff.pow 2).add (Complex.imCLM.contDiff.pow 2)
++  have hW : ContDiffOn ℝ ∞ W O := (Complex.ofRealCLM.contDiff.comp hnorm).comp_contDiffOn
++    (((hD.contDiffOn isOpen_ball).restrict_scalars ℝ).comp contDiff_restoreHeight.contDiffOn (fun p hp => hp))
++  choose D₁ hD₁ hb₁ using fun j : Fin 4 => reflected_rescaled_derivative_uniform hF href hL hK hKb hr₁ hvert j.val
++  choose D₂ hD₂ hb₂ using fun j : Fin 4 => compact_parameter_derivatives hO hS hSO hW j.val
++  let D := 1+∑ j : Fin 4,(D₁ j+D₂ j)
++  have hSum : 0≤∑ j : Fin 4,(D₁ j+D₂ j) := Finset.sum_nonneg fun j _ => add_nonneg (hD₁ j) (hD₂ j)
++  have hWbounds (r : ℝ) (hr : r∈Ioc 0 r₀) (z : ℂ) (hz : z∈L) (j : ℕ) (hj : j≤3) :
++      ‖iteratedFDeriv ℝ j (fun w => verticalScale r⁻¹ (inv_ne_zero hr.1.ne') (F (verticalScale r hr.1.ne' w))) z‖≤D ∧
++      ‖iteratedFDeriv ℝ j (fun w => (Complex.normSq (deriv F (verticalScale r hr.1.ne' w)):ℂ)) z‖≤D := by
++    let i : Fin 4 := ⟨j,by omega⟩
++    have hbound : D₁ i+D₂ i≤∑ j : Fin 4,(D₁ j+D₂ j) := Finset.single_le_sum (fun j _ => add_nonneg (hD₁ j) (hD₂ j)) (Finset.mem_univ i)
++    have he : (fun w => W (r,w))=fun w => (Complex.normSq (deriv F (verticalScale r hr.1.ne' w)):ℂ) := by
++      funext w
++      have he' : restoreHeight (r,w)=verticalScale r hr.1.ne' w := by apply Complex.ext <;> simp
++      simp [W,he']
++    refine ⟨(hb₁ i r hr z hz).trans (by dsimp [D]; linarith [hD₂ i]),?_⟩
++    rw [←he]
++    exact (hb₂ i r z ⟨⟨hr.1.le,hr.2⟩,hz⟩).trans (by dsimp [D]; linarith [hD₁ i])
++  have hpos (z : ℂ) (hz : z∈K) : 0<Complex.normSq (deriv F z) :=
++    Complex.normSq_pos.2 (QuantumZipper.CA.deriv_ne_zero_of_injOn isOpen_ball hF hi (hKb hz))
++  by_cases hne : K.Nonempty
++  · obtain ⟨z₀,hz₀,hmin⟩ := hK.exists_isMinOn hne (Complex.continuous_normSq.continuousOn.comp (hD.continuousOn.mono hKb) (mapsTo_univ _ _))
++    refine ⟨D,by dsimp [D]; linarith,Complex.normSq (deriv F z₀),hpos z₀ hz₀,fun r hr z hz => ⟨hWbounds r hr z hz,?_⟩⟩
++    have he : restoreHeight (r,z)=verticalScale r hr.1.ne' z := by apply Complex.ext <;> simp
++    have hzK : verticalScale r hr.1.ne' z∈K := by rw [←he]; exact ⟨(r,z),⟨⟨hr.1.le,hr.2⟩,hz⟩,rfl⟩
++    rw [rescaled_chart_det hr.1.ne' z ((hF _ (hKb hzK)).differentiableAt (isOpen_ball.mem_nhds (hKb hzK))),abs_of_nonneg (Complex.normSq_nonneg _)]
++    exact hmin hzK
++  · refine ⟨D,by dsimp [D]; linarith,1,zero_lt_one,fun r hr z hz => (hne ⟨restoreHeight (0,z),⟨(0,z),⟨⟨le_rfl,hr₀.le⟩,hz⟩,rfl⟩⟩).elim⟩
++
++end IGBlueprint.Lib.N59_2

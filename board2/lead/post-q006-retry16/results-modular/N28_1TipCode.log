@@ -1,0 +1,59 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TipCode.lean:47:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  OneStrong.decP (Complex.re ∘ radialTip W)
+in the target expression
+  ↑(OneStrong.decP (fun t => (radialTip W t).re) t) + ↑(OneStrong.decP (fun t => (radialTip W t).im) t) * Complex.I =
+    radialTip W t
+
+W : Angle
+hW : Continuous W
+hc : Continuous (radialTip W)
+hg : ∀ (t : ℝ≥0), diskGenerated W t
+hre : (fun t => (N20_1T.tipM t W).re) = fun t => (radialTip W t).re
+him : (fun t => (N20_1T.tipM t W).im) = fun t => (radialTip W t).im
+t : ℝ≥0
+⊢ ↑(OneStrong.decP (fun t => (radialTip W t).re) t) + ↑(OneStrong.decP (fun t => (radialTip W t).im) t) * Complex.I =
+    radialTip W t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TipCode.lean:53:53: error: Type mismatch: After simplification, term
+  hr.right.left.left
+ has type
+  @Continuous ℝ≥0 ℂ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace r.tip
+but is expected to have type
+  @Continuous ℝ≥0 ℂ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace (radialTip r.W)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TipCode.lean:64:9: error(lean.unknownIdentifier): Unknown constant `ContinuousMap.continuous_eval_const`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TipCode.lean:70:2: error: unsolved goals
+case mp
+W : Angle
+T : ℝ≥0
+hT : 0 < T
+hi : Function.Injective ⇑(segment T W)
+x : ℝ≥0
+hx : x ∈ Icc 0 T
+y : ℝ≥0
+hy : y ∈ Icc 0 T
+he : (tipCode W) x = (tipCode W) y
+u : Param := ⟨↑x / ↑T, ⋯⟩
+v : Param := ⟨↑y / ↑T, ⋯⟩
+hu : T * (↑u).toNNReal = x
+⊢ x = y
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TipCode.lean:67:74: error: unsolved goals
+case mpr
+W : Angle
+T : ℝ≥0
+hT : 0 < T
+⊢ InjOn (⇑(tipCode W)) (Icc 0 T) → Function.Injective ⇑(segment T W)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TipCode.lean:76:28: error: unexpected token '('; expected command
+'IGBlueprint.Lib.N28_1TipCode.tipCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.measurable_tipCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.tipCode_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.ae_tipCode_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.measurable_segment' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.segment_noninjective_iff' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.repeatEvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TipCode.measurableSet_repeatEvent' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

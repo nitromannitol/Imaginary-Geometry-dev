@@ -1,0 +1,8 @@
+lq: slot 4 08:20Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartInitialTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedChartInitialTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-082037-521975-lean.log
+../../board2/lead/collar/ProtectedChartInitialTrial.lean:24:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  canonicalChart a K (fun s => W ↑s) ⊥
+in the target expression
+  canonicalChart a K (fun u => W ↑u) 0 ↑x = reflectMapOut (mapOut K) ↑(Sec7.targetChangeReal a x)
+
+W : ℝ → ℝ

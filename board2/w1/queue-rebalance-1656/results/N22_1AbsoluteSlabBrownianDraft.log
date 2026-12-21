@@ -1,0 +1,491 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:38:44: error: Application type mismatch: The argument
+  add_le_add_left (NNReal.coe_le_coe.mpr huv) s
+has type
+  ↑u + s ≤ ↑v + s
+but is expected to have type
+  s + ↑u ≤ s + ↑v
+in the application
+  Filtration.mono F₀ (add_le_add_left (NNReal.coe_le_coe.mpr huv) s)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:48:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:50:55: error(lean.invalidField): Invalid field `and`: The environment does not contain `Eq.and`, so it is not possible to project the field `and` from an expression
+  Measure.AbsolutelyContinuous.ae_le hPac (Eventually.mono hJ.right.left fun x hx => hx.left)
+of type
+  ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b))
+      {x | (fun x => x.1.stoppedAt V) x}ᶜ =
+    0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:66:26: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:67:6: error: linarith failed to find a contradiction
+p : Seed
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+s : ℝ
+hs : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, s ≤ x.1.exitTime V
+hCenter : Measure.map (fun x => centerValue x.1 p s) J = ℙ
+hV : 0 ∈ points V
+B r δ : ℝ
+hB : 0 < B
+hVB : points V ⊆ closedBall 0 B
+hr : 0 < r
+hrB : r ≤ B⁻¹
+hδ : 0 < δ
+hδr : δ < r
+ψ : TestOn puncPlane
+hψ0 : ∀ (z : ℂ), 0 ≤ ψ z
+hψ1 : ∫ (z : ℂ), ψ z = 1
+hsupp : ∀ (z : ℂ), δ < ‖z‖ → ψ z = 0
+hrad : ∀ (c : Circle) (z : ℂ), ψ (↑c * z) = ψ z
+hvar : 0 ≤ greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - s
+a b : ℝ
+hab : a < b
+C : PlaneRay × PlaneField → ℝ := fun x => centerValue x.1 p s
+P : Measure (PlaneRay × PlaneField) := (ENNReal.ofReal (b - a))⁻¹ • J.restrict (C ⁻¹' Icc a b)
+hPc : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont :=
+  Measure.AbsolutelyContinuous.ae_le (absolute_slab_kernel hJ hs hCenter hab).right.left
+    (Eventually.mono hJ.right.left fun x hx => continuous_stopped_plane hx.left hx.right.left)
+F₀ : Filtration ℝ Prod.instMeasurableSpace := absoluteExitFiltration P Prod.fst hPc
+F : Filtration ℝ≥0 inferInstance := { seq := fun t => ↑F₀ (s + ↑t), mono' := ⋯, le' := ⋯ }
+T : PlaneRay × PlaneField → ℝ≥0 := fun x => ((planeContinuous x.1).exitTime V - s).toNNReal
+N : ℝ≥0 → PlaneRay × PlaneField → ℝ := fun t x => centerValue (planeContinuous x.1) p (s + ↑(min t (T x)))
+hP : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b))
+hPac : (ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b) ≪ J
+hKernel :
+  ∀ (t : ℝ≥0),
+    have τ := fun e => min (s + ↑t) (e.exitTime V);
+    have H := markedObservation τ;
+    ∃ R,
+      Measurable R ∧
+        R =ᵐ[(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)] H ∧
+          ∃ K,
+            ∃ (_ : IsMarkovKernel K),
+              ∃ M,
+                Measurable M ∧
+                  Given ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) R
+                      Prod.snd ⇑K ∧
+                    (∀ (φ : PlaneTest),
+                        ∀ᵐ (x :
+                          PlaneRay ×
+                            PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ •
+                            J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+                          Measure.map (fun g => g φ) (K (R x)) =
+                            gaussianReal ((M (R x)) φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                      ∀ᵐ (x :
+                        PlaneRay ×
+                          PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ •
+                          J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+                        x.1.hasBanks p (τ x.1) ∧ Represents (M (R x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1))
+this : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) := hP
+hGood : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont ∧ x.1.stoppedAt V ∧ s ≤ x.1.exitTime V
+hℓ : ∀ (u : ℝ≥0), Measurable fun x => min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x)
+hN :
+  ∀ (u : ℝ≥0),
+    StronglyMeasurable
+      ((fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        u)
+hNc :
+  ∀ (x : PlaneRay × PlaneField),
+    Continuous fun x_1 =>
+      (fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        x_1 x
+hNe :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+    ∀ (u : ℝ≥0),
+      (fun u x =>
+            centerValue (planeContinuous x.1) p
+              (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+          u x =
+        centerValue x.1 p (min (s + ↑u) (x.1.exitTime V))
+hTm : Measurable T
+t : ℝ≥0
+D : Set (PlaneRay × PlaneField) := (fun x => x.1.absolute (s + ↑t)) ⁻¹' hitPast V
+hDm : MeasurableSet D
+x : PlaneRay × PlaneField
+hx : x.1 ∈ planeCont ∧ x.1.stoppedAt V ∧ s ≤ x.1.exitTime V
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:80:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:98:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov (points { carrier := x.1.outside (min (s + ↑t) (x.1.exitTime V)), is_open' := ⋯ }) ⇑?φ ⇑?ψ
+in the target expression
+  0 ≤ greenCov (x.1.outside u) ⇑(planeTest ψ) ⇑(planeTest ψ)
+
+p : Seed
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+s : ℝ
+hs : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, s ≤ x.1.exitTime V
+hCenter : Measure.map (fun x => centerValue x.1 p s) J = ℙ
+hV : 0 ∈ points V
+B r δ : ℝ
+hB : 0 < B
+hVB : points V ⊆ closedBall 0 B
+hr : 0 < r
+hrB : r ≤ B⁻¹
+hδ : 0 < δ
+hδr : δ < r
+ψ : TestOn puncPlane
+hψ0 : ∀ (z : ℂ), 0 ≤ ψ z
+hψ1 : ∫ (z : ℂ), ψ z = 1
+hsupp : ∀ (z : ℂ), δ < ‖z‖ → ψ z = 0
+hrad : ∀ (c : Circle) (z : ℂ), ψ (↑c * z) = ψ z
+hvar : 0 ≤ greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - s
+a b : ℝ
+hab : a < b
+C : PlaneRay × PlaneField → ℝ := fun x => centerValue x.1 p s
+P : Measure (PlaneRay × PlaneField) := (ENNReal.ofReal (b - a))⁻¹ • J.restrict (C ⁻¹' Icc a b)
+hPc : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont :=
+  Measure.AbsolutelyContinuous.ae_le (absolute_slab_kernel hJ hs hCenter hab).right.left
+    (Eventually.mono hJ.right.left fun x hx => continuous_stopped_plane hx.left hx.right.left)
+F₀ : Filtration ℝ Prod.instMeasurableSpace := absoluteExitFiltration P Prod.fst hPc
+F : Filtration ℝ≥0 inferInstance := { seq := fun t => ↑F₀ (s + ↑t), mono' := ⋯, le' := ⋯ }
+T : PlaneRay × PlaneField → ℝ≥0 := fun x => ((planeContinuous x.1).exitTime V - s).toNNReal
+N : ℝ≥0 → PlaneRay × PlaneField → ℝ := fun t x => centerValue (planeContinuous x.1) p (s + ↑(min t (T x)))
+hP : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b))
+hPac : (ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b) ≪ J
+this : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) := hP
+hGood : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont ∧ x.1.stoppedAt V ∧ s ≤ x.1.exitTime V
+hℓ : ∀ (u : ℝ≥0), Measurable fun x => min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x)
+hN :
+  ∀ (u : ℝ≥0),
+    StronglyMeasurable
+      ((fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        u)
+hNc :
+  ∀ (x : PlaneRay × PlaneField),
+    Continuous fun x_1 =>
+      (fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        x_1 x
+hNe :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+    ∀ (u : ℝ≥0),
+      (fun u x =>
+            centerValue (planeContinuous x.1) p
+              (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+          u x =
+        centerValue x.1 p (min (s + ↑u) (x.1.exitTime V))
+hTm : Measurable T
+hT : IsStoppingTime F fun x => ↑(T x)
+A : ℝ≥0 → PlaneRay × PlaneField → MarkedHistory
+hA : ∀ (t : ℝ≥0), Measurable (A t)
+hAR :
+  ∀ (t : ℝ≥0),
+    A t =ᵐ[(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)]
+      markedObservation fun e => min (s + ↑t) (e.exitTime V)
+K : ℝ≥0 → Kernel MarkedHistory PlaneField
+hK : ∀ (t : ℝ≥0), IsMarkovKernel (K t)
+M : ℝ≥0 → MarkedHistory → PlaneField
+hM : ∀ (t : ℝ≥0), Measurable (M t)
+hGiven :
+  ∀ (t : ℝ≥0),
+    Given ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) (A t) Prod.snd ⇑(K t)
+hChar :
+  ∀ (t : ℝ≥0) (φ : PlaneTest),
+    ∀ᵐ (x :
+      PlaneRay × PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+      Measure.map (fun g => g φ) ((K t) (A t x)) =
+        gaussianReal ((M t (A t x)) φ)
+          (greenCov (x.1.outside ((fun e => min (s + ↑t) (e.exitTime V)) x.1)) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ (t : ℝ≥0),
+    ∀ᵐ (x :
+      PlaneRay × PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+      x.1.hasBanks p ((fun e => min (s + ↑t) (e.exitTime V)) x.1) ∧
+        Represents (M t (A t x)) (x.1.outside ((fun e => min (s + ↑t) (e.exitTime V)) x.1))
+          (x.1.mean p ((fun e => min (s + ↑t) (e.exitTime V)) x.1))
+hF : ∀ (t : ℝ≥0), ↑F t = readSigma P (A t)
+D₀ : ℝ := greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - s
+Y : PlaneRay × PlaneField → ℝ := fun x => x.2 (planeTest ψ)
+hCap : ∀ (t : ℝ≥0), ∀ᵐ (x : PlaneRay × PlaneField) ∂P, s + min ↑t ↑(T x) = min (s + ↑t) (x.1.exitTime V)
+hGeom :
+  ∀ (t : ℝ≥0),
+    ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+      let u := min (s + ↑t) (x.1.exitTime V);
+      x.1.trace u ⊆ closedBall 0 B ∧ IsClosed (x.1.trace u) ∧ reciprocalDisk (x.1.trace u) u (x.1.inv u)
+t : ℝ≥0
+x : PlaneRay × PlaneField
+hx :
+  let u := min (s + ↑t) (x.1.exitTime V);
+  x.1.trace u ⊆ closedBall 0 B ∧ IsClosed (x.1.trace u) ∧ reciprocalDisk (x.1.trace u) u (x.1.inv u)
+hcap : s + min ↑t ↑(T x) = min (s + ↑t) (x.1.exitTime V)
+hg : x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ = 0 → x.1.passiveTo (x.1.exitTime V))
+u : ℝ := min (s + ↑t) (x.1.exitTime V)
+hgu : x.1.geometricTo (min (s + ↑t) (x.1.exitTime V))
+W : Window := { carrier := x.1.outside u, is_open' := ⋯ }
+hZ : ZBAdmissible { carrier := x.1.outside (min (s + ↑t) (x.1.exitTime V)), is_open' := ⋯ }
+⊢ 0 ≤ greenCov (x.1.outside u) ⇑(planeTest ψ) ⇑(planeTest ψ)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:105:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:111:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  centerValue (planeContinuous x.1) p (s + ↑(min t ((planeContinuous x.1).exitTime V - s).toNNReal))
+in the target expression
+  gaussianReal (centerValue x.1 p (min (s + ↑t) (x.1.exitTime V)))
+      (greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - min (s + ↑t) (x.1.exitTime V)).toNNReal =
+    gaussianReal (N t x) (D₀ - min ↑t ↑(T x)).toNNReal
+
+p : Seed
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+s : ℝ
+hs : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, s ≤ x.1.exitTime V
+hCenter : Measure.map (fun x => centerValue x.1 p s) J = ℙ
+hV : 0 ∈ points V
+B r δ : ℝ
+hB : 0 < B
+hVB : points V ⊆ closedBall 0 B
+hr : 0 < r
+hrB : r ≤ B⁻¹
+hδ : 0 < δ
+hδr : δ < r
+ψ : TestOn puncPlane
+hψ0 : ∀ (z : ℂ), 0 ≤ ψ z
+hψ1 : ∫ (z : ℂ), ψ z = 1
+hsupp : ∀ (z : ℂ), δ < ‖z‖ → ψ z = 0
+hrad : ∀ (c : Circle) (z : ℂ), ψ (↑c * z) = ψ z
+hvar : 0 ≤ greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - s
+a b : ℝ
+hab : a < b
+C : PlaneRay × PlaneField → ℝ := fun x => centerValue x.1 p s
+P : Measure (PlaneRay × PlaneField) := (ENNReal.ofReal (b - a))⁻¹ • J.restrict (C ⁻¹' Icc a b)
+hPc : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont :=
+  Measure.AbsolutelyContinuous.ae_le (absolute_slab_kernel hJ hs hCenter hab).right.left
+    (Eventually.mono hJ.right.left fun x hx => continuous_stopped_plane hx.left hx.right.left)
+F₀ : Filtration ℝ Prod.instMeasurableSpace := absoluteExitFiltration P Prod.fst hPc
+F : Filtration ℝ≥0 inferInstance := { seq := fun t => ↑F₀ (s + ↑t), mono' := ⋯, le' := ⋯ }
+T : PlaneRay × PlaneField → ℝ≥0 := fun x => ((planeContinuous x.1).exitTime V - s).toNNReal
+N : ℝ≥0 → PlaneRay × PlaneField → ℝ := fun t x => centerValue (planeContinuous x.1) p (s + ↑(min t (T x)))
+hP : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b))
+hPac : (ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b) ≪ J
+this✝ : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) :=
+  hP
+hGood : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont ∧ x.1.stoppedAt V ∧ s ≤ x.1.exitTime V
+hℓ : ∀ (u : ℝ≥0), Measurable fun x => min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x)
+hN :
+  ∀ (u : ℝ≥0),
+    StronglyMeasurable
+      ((fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        u)
+hNc :
+  ∀ (x : PlaneRay × PlaneField),
+    Continuous fun x_1 =>
+      (fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        x_1 x
+hNe :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+    ∀ (u : ℝ≥0),
+      (fun u x =>
+            centerValue (planeContinuous x.1) p
+              (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+          u x =
+        centerValue x.1 p (min (s + ↑u) (x.1.exitTime V))
+hTm : Measurable T
+hT : IsStoppingTime F fun x => ↑(T x)
+A : ℝ≥0 → PlaneRay × PlaneField → MarkedHistory
+hA : ∀ (t : ℝ≥0), Measurable (A t)
+hAR :
+  ∀ (t : ℝ≥0),
+    A t =ᵐ[(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)]
+      markedObservation fun e => min (s + ↑t) (e.exitTime V)
+K : ℝ≥0 → Kernel MarkedHistory PlaneField
+hK : ∀ (t : ℝ≥0), IsMarkovKernel (K t)
+M : ℝ≥0 → MarkedHistory → PlaneField
+hM : ∀ (t : ℝ≥0), Measurable (M t)
+hGiven :
+  ∀ (t : ℝ≥0),
+    Given ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) (A t) Prod.snd ⇑(K t)
+hChar :
+  ∀ (t : ℝ≥0) (φ : PlaneTest),
+    ∀ᵐ (x :
+      PlaneRay × PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+      Measure.map (fun g => g φ) ((K t) (A t x)) =
+        gaussianReal ((M t (A t x)) φ)
+          (greenCov (x.1.outside ((fun e => min (s + ↑t) (e.exitTime V)) x.1)) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ (t : ℝ≥0),
+    ∀ᵐ (x :
+      PlaneRay × PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+      x.1.hasBanks p ((fun e => min (s + ↑t) (e.exitTime V)) x.1) ∧
+        Represents (M t (A t x)) (x.1.outside ((fun e => min (s + ↑t) (e.exitTime V)) x.1))
+          (x.1.mean p ((fun e => min (s + ↑t) (e.exitTime V)) x.1))
+hF : ∀ (t : ℝ≥0), ↑F t = readSigma P (A t)
+D₀ : ℝ := greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - s
+Y : PlaneRay × PlaneField → ℝ := fun x => x.2 (planeTest ψ)
+hCap : ∀ (t : ℝ≥0), ∀ᵐ (x : PlaneRay × PlaneField) ∂P, s + min ↑t ↑(T x) = min (s + ↑t) (x.1.exitTime V)
+hGeom :
+  ∀ (t : ℝ≥0),
+    ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+      let u := min (s + ↑t) (x.1.exitTime V);
+      x.1.trace u ⊆ closedBall 0 B ∧ IsClosed (x.1.trace u) ∧ reciprocalDisk (x.1.trace u) u (x.1.inv u)
+hVar : ∀ (t : ℝ≥0), ∀ᵐ (x : PlaneRay × PlaneField) ∂P, 0 ≤ D₀ - min ↑t ↑(T x)
+t : ℝ≥0
+this : IsMarkovKernel (K t) := hK t
+hL : Given P (A t) (fun x => x.2 (planeTest ψ)) ⇑((K t).map fun T => T (planeTest ψ))
+hLaw :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+    ((K t).map fun T => T (planeTest ψ)) (A t x) =
+      gaussianReal (centerValue x.1 p (min (s + ↑t) (x.1.exitTime V)))
+        (greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - min (s + ↑t) (x.1.exitTime V)).toNNReal
+L : Kernel MarkedHistory ℝ := (K t).map fun g => g (planeTest ψ)
+x : PlaneRay × PlaneField
+hx :
+  ((K t).map fun T => T (planeTest ψ)) (A t x) =
+    gaussianReal (centerValue x.1 p (min (s + ↑t) (x.1.exitTime V)))
+      (greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - min (s + ↑t) (x.1.exitTime V)).toNNReal
+hn :
+  ∀ (u : ℝ≥0),
+    centerValue (planeContinuous x.1) p (s + ↑(min u ((planeContinuous x.1).exitTime V - s).toNNReal)) =
+      centerValue x.1 p (min (s + ↑u) (x.1.exitTime V))
+hc : s + min ↑t ↑(T x) = min (s + ↑t) (x.1.exitTime V)
+⊢ gaussianReal (centerValue x.1 p (min (s + ↑t) (x.1.exitTime V)))
+      (greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - min (s + ↑t) (x.1.exitTime V)).toNNReal =
+    gaussianReal (N t x) (D₀ - min ↑t ↑(T x)).toNNReal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:116:25: error: Application type mismatch: The argument
+  N 0 x
+has type
+  ℝ
+but is expected to have type
+  Matroid ?m.1333
+in the application
+  |N 0 x|
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:116:24: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Lattice (Matroid ?m.1333)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:116:33: error(lean.unknownIdentifier): Unknown identifier `ax`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteSlabBrownianDraft.lean:45:72: error: unsolved goals
+p : Seed
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+s : ℝ
+hs : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, s ≤ x.1.exitTime V
+hCenter : Measure.map (fun x => centerValue x.1 p s) J = ℙ
+hV : 0 ∈ points V
+B r δ : ℝ
+hB : 0 < B
+hVB : points V ⊆ closedBall 0 B
+hr : 0 < r
+hrB : r ≤ B⁻¹
+hδ : 0 < δ
+hδr : δ < r
+ψ : TestOn puncPlane
+hψ0 : ∀ (z : ℂ), 0 ≤ ψ z
+hψ1 : ∫ (z : ℂ), ψ z = 1
+hsupp : ∀ (z : ℂ), δ < ‖z‖ → ψ z = 0
+hrad : ∀ (c : Circle) (z : ℂ), ψ (↑c * z) = ψ z
+hvar : 0 ≤ greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - s
+a b : ℝ
+hab : a < b
+C : PlaneRay × PlaneField → ℝ := fun x => centerValue x.1 p s
+P : Measure (PlaneRay × PlaneField) := (ENNReal.ofReal (b - a))⁻¹ • J.restrict (C ⁻¹' Icc a b)
+hPc : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont :=
+  Measure.AbsolutelyContinuous.ae_le (absolute_slab_kernel hJ hs hCenter hab).right.left
+    (Eventually.mono hJ.right.left fun x hx => continuous_stopped_plane hx.left hx.right.left)
+F₀ : Filtration ℝ Prod.instMeasurableSpace := absoluteExitFiltration P Prod.fst hPc
+F : Filtration ℝ≥0 inferInstance := { seq := fun t => ↑F₀ (s + ↑t), mono' := ⋯, le' := ⋯ }
+T : PlaneRay × PlaneField → ℝ≥0 := fun x => ((planeContinuous x.1).exitTime V - s).toNNReal
+N : ℝ≥0 → PlaneRay × PlaneField → ℝ := fun t x => centerValue (planeContinuous x.1) p (s + ↑(min t (T x)))
+hP : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b))
+hPac : (ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b) ≪ J
+this : IsProbabilityMeasure ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) := hP
+hGood : ∀ᵐ (x : PlaneRay × PlaneField) ∂P, x.1 ∈ planeCont ∧ x.1.stoppedAt V ∧ s ≤ x.1.exitTime V
+hℓ : ∀ (u : ℝ≥0), Measurable fun x => min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x)
+hN :
+  ∀ (u : ℝ≥0),
+    StronglyMeasurable
+      ((fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        u)
+hNc :
+  ∀ (x : PlaneRay × PlaneField),
+    Continuous fun x_1 =>
+      (fun u x =>
+          centerValue (planeContinuous x.1) p
+            (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+        x_1 x
+hNe :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+    ∀ (u : ℝ≥0),
+      (fun u x =>
+            centerValue (planeContinuous x.1) p
+              (s + ↑(min u ((fun x => ((planeContinuous x.1).exitTime V - s).toNNReal) x))))
+          u x =
+        centerValue x.1 p (min (s + ↑u) (x.1.exitTime V))
+hTm : Measurable T
+hT : IsStoppingTime F fun x => ↑(T x)
+A : ℝ≥0 → PlaneRay × PlaneField → MarkedHistory
+hA : ∀ (t : ℝ≥0), Measurable (A t)
+hAR :
+  ∀ (t : ℝ≥0),
+    A t =ᵐ[(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)]
+      markedObservation fun e => min (s + ↑t) (e.exitTime V)
+K : ℝ≥0 → Kernel MarkedHistory PlaneField
+hK : ∀ (t : ℝ≥0), IsMarkovKernel (K t)
+M : ℝ≥0 → MarkedHistory → PlaneField
+hM : ∀ (t : ℝ≥0), Measurable (M t)
+hGiven :
+  ∀ (t : ℝ≥0),
+    Given ((ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b)) (A t) Prod.snd ⇑(K t)
+hChar :
+  ∀ (t : ℝ≥0) (φ : PlaneTest),
+    ∀ᵐ (x :
+      PlaneRay × PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+      Measure.map (fun g => g φ) ((K t) (A t x)) =
+        gaussianReal ((M t (A t x)) φ)
+          (greenCov (x.1.outside ((fun e => min (s + ↑t) (e.exitTime V)) x.1)) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ (t : ℝ≥0),
+    ∀ᵐ (x :
+      PlaneRay × PlaneField) ∂(ENNReal.ofReal (b - a))⁻¹ • J.restrict ((fun x => centerValue x.1 p s) ⁻¹' Icc a b),
+      x.1.hasBanks p ((fun e => min (s + ↑t) (e.exitTime V)) x.1) ∧
+        Represents (M t (A t x)) (x.1.outside ((fun e => min (s + ↑t) (e.exitTime V)) x.1))
+          (x.1.mean p ((fun e => min (s + ↑t) (e.exitTime V)) x.1))
+hF : ∀ (t : ℝ≥0), ↑F t = readSigma P (A t)
+D₀ : ℝ := greenCov (ball 0 r) ⇑ψ ⇑ψ - Real.log r - s
+Y : PlaneRay × PlaneField → ℝ := fun x => x.2 (planeTest ψ)
+hCap : ∀ (t : ℝ≥0), ∀ᵐ (x : PlaneRay × PlaneField) ∂P, s + min ↑t ↑(T x) = min (s + ↑t) (x.1.exitTime V)
+hGeom :
+  ∀ (t : ℝ≥0),
+    ∀ᵐ (x : PlaneRay × PlaneField) ∂P,
+      let u := min (s + ↑t) (x.1.exitTime V);
+      x.1.trace u ⊆ closedBall 0 B ∧ IsClosed (x.1.trace u) ∧ reciprocalDisk (x.1.trace u) u (x.1.inv u)
+hVar : ∀ (t : ℝ≥0), ∀ᵐ (x : PlaneRay × PlaneField) ∂P, 0 ≤ D₀ - min ↑t ↑(T x)
+hScalar :
+  ∀ (t : ℝ≥0),
+    ∃ L,
+      ∃ (_ : IsMarkovKernel L),
+        Given P (A t) Y ⇑L ∧
+          ∀ᵐ (x : PlaneRay × PlaneField) ∂P, L (A t x) = gaussianReal (N t x) (D₀ - min ↑t ↑(T x)).toNNReal
+⊢ ∃ Q,
+    ∃ (_ : IsProbabilityMeasure Q),
+      ∃ 𝓦 W,
+        IsFilteredBrownianReal (prodFiltration F 𝓦) W (P.prod Q) ∧
+          (∀ (z : (PlaneRay × PlaneField) × (ℕ → ℝ)), Continuous fun x => W x z) ∧
+            ∀ (z : (PlaneRay × PlaneField) × (ℕ → ℝ)), ∀ t ≤ T z.1, W t z = N t z.1 - N 0 z.1

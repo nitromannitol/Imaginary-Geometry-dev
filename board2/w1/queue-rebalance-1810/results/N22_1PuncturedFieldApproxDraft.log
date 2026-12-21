@@ -1,0 +1,73 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedFieldApproxDraft.lean:26:41: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  mass (?φ - ?c • ?ψ)
+in the target expression
+  ∫ (z : ℂ), (φ - 1 • ψ n) z = 0
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h✝ : Ω → PlaneField
+hh : IsWholePlaneGFF h✝ P
+α : PlaneTest
+hα : mass α = 1
+hα₀ : 0 ∉ tsupport ⇑α
+φ : PlaneTest
+ψ : ℕ → PlaneTest
+hψ : ∀ (n : ℕ), 0 ∉ tsupport ⇑(ψ n) ∧ mass (ψ n) = mass φ
+hvar : Tendsto (fun n => logCov (⇑φ - ⇑(ψ n)) (⇑φ - ⇑(ψ n))) atTop (𝓝 0)
+n : ℕ
+h : mass (ψ n) = mass φ
+⊢ ∫ (z : ℂ), (φ - 1 • ψ n) z = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedFieldApproxDraft.lean:41:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  E n x ^ 2
+in the target expression
+  x ∈ {x | ε ^ 2 ≤ E n x ^ 2}
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+α : PlaneTest
+hα : mass α = 1
+hα₀ : 0 ∉ tsupport ⇑α
+φ : PlaneTest
+ψ : ℕ → PlaneTest
+hψ : ∀ (n : ℕ), 0 ∉ tsupport ⇑(ψ n) ∧ mass (ψ n) = mass φ
+hvar : Tendsto (fun n => logCov (⇑φ - ⇑(ψ n)) (⇑φ - ⇑(ψ n))) atTop (𝓝 0)
+ξ : ℕ → TestC0 := fun n => ⟨φ - ψ n, ⋯⟩
+E : ℕ → Ω → ℝ := fun n x => (h x) ↑(ξ n)
+hI : ∀ (n : ℕ), Integrable (fun x => E n x ^ 2) P
+hVar : Tendsto (fun n => ∫ (x : Ω), E n x ^ 2 ∂P) atTop (𝓝 0)
+ε : ℝ
+hε : 0 < ε
+n : ℕ
+x : Ω
+hx : ε ≤ |E n x|
+⊢ x ∈ {x | ε ^ 2 ≤ E n x ^ 2}
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedFieldApproxDraft.lean:22:52: error: unsolved goals
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+α : PlaneTest
+hα : mass α = 1
+hα₀ : 0 ∉ tsupport ⇑α
+φ : PlaneTest
+ψ : ℕ → PlaneTest
+hψ : ∀ (n : ℕ), 0 ∉ tsupport ⇑(ψ n) ∧ mass (ψ n) = mass φ
+hvar : Tendsto (fun n => logCov (⇑φ - ⇑(ψ n)) (⇑φ - ⇑(ψ n))) atTop (𝓝 0)
+ξ : ℕ → TestC0 := fun n => ⟨φ - ψ n, ⋯⟩
+E : ℕ → Ω → ℝ := fun n x => (h x) ↑(ξ n)
+hI : ∀ (n : ℕ), Integrable (fun x => E n x ^ 2) P
+hVar : Tendsto (fun n => ∫ (x : Ω), E n x ^ 2 ∂P) atTop (𝓝 0)
+hMeas : TendstoInMeasure P E atTop 0
+ns : ℕ → ℕ
+left✝ : StrictMono ns
+hlim : ∀ᵐ (x : Ω) ∂P, Tendsto (fun i => E (ns i) x) atTop (𝓝 (0 x))
+hm : ∀ (n : ℕ), Measurable fun g => g (ψ (ns n))
+⊢ ∀ᵐ (g : Fld ⊤) ∂Measure.map (model 1 h) (P.prod ℙ), Tendsto (fun n => g ((ψ ∘ ns) n)) atTop (𝓝 (g φ))

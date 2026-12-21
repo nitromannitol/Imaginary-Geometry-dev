@@ -1,0 +1,14 @@
+import IGBlueprint.Lib.N4_1AmbientPkDilation
+import IGBlueprint.Lib.N4_1AmbientRecordControls
+import IGBlueprint.Lib.N4_1AmbientReferenceCondMean
+import IGBlueprint.Lib.N4_1AmbientReferenceDilationCompare
+import IGBlueprint.Lib.N4_1AmbientReferenceDilationTransport
+import IGBlueprint.Lib.N4_1AmbientTestedDilationRead
+
+#print axioms IGBlueprint.Lib.N4_1.ambient_pk_dilation
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_controls
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_condExp_cexp
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_cond_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_dilation_compare
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_dilation_transport
+#print axioms IGBlueprint.Lib.N4_1.ambient_tested_dilation_read

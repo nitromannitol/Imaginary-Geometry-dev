@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N62_4StoppedWindowAssembly
+#print axioms IGBlueprint.Lib.N62_4.buffered_stopped_transition

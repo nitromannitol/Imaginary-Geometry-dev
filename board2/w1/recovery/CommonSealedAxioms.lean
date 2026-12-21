@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N21_1DiskCommonSealed
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskCommonSealed

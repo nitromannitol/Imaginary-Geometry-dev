@@ -1,0 +1,8 @@
+lq: slot 4 02:52Z cap 16G threads 2: env lean ../../board2/lead/collar/ActualChartPDECombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ActualChartPDECombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-025231-3909459-lean.log
+../../board2/lead/collar/ActualChartPDECombined.lean:76:91: error: unsolved goals
+W V : ℝ → ℝ
+hW : Continuous W
+hV : Continuous V
+J : Set ℝ
+hJ : IsOpen J

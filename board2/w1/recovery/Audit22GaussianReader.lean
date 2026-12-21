@@ -1,0 +1,6 @@
+import IGBlueprint.Lib.N22_1GaussianReader
+import IGBlueprint.Lib.N22_1GaussianRegressionGiven
+import IGBlueprint.Lib.N22_1GreenOfGiven
+#print axioms IGBlueprint.Lib.N22_1.given_gaussian_of_reader
+#print axioms IGBlueprint.Lib.N22_1.given_regression_of_gaussSpace
+#print axioms IGBlueprint.Lib.N22_1.greenGiven_of_gaussian_given

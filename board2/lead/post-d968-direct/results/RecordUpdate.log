@@ -1,0 +1,60 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:118:14: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:136:38: warning: This simp argument is unused:
+  Nat.min_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N42_1RecordOperations.measurable_mapCurve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordOperations.compCode_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordOperations.measurable_snoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordOperations.measurable_take' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:234:53: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:238:53: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:238:71: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:284:42: warning: Unused tactic linter: `congr 1 <;> rfl` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:284:42: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+'IGBlueprint.Lib.N42_1RootCode.measurable_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RootCode.root_eq_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:466:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N42_1WordReads.measurable_cum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1WordReads.measurable_add_zero_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1WordReads.measurable_rewordC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1WordReads.measurable_forward_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1WordReads.measurable_heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:601:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:620:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_pieceFrom'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:647:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean:663:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_wordFrom'
+'IGBlueprint.Lib.N42_1RecordUpdate.measurable_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_nextWord,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_piece]
+'IGBlueprint.Lib.N42_1RecordUpdate.decode_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StoppedRecord.chartCode_stopped_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StoppedRecord.reword_stopped_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StoppedRecord.segment_stopped_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.measurable_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.field_of_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.measurable_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.ready_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

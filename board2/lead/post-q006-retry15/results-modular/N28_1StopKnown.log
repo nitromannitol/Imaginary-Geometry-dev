@@ -1,0 +1,90 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:58:66: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:59:66: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:106:4: warning: Unused tactic linter: `change τm a ≤ u ↔ a ∈ B` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:125:100: error: unexpected token ')'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:125:97: error: Application type mismatch: The argument
+  ℝ
+has type
+  Type
+of sort `Type 1` but is expected to have type
+  Set ℝ
+of sort `Type` in the application
+  Complex.reProdIm ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:123:55: error: unsolved goals
+P : Measure PlaneRay
+hP : ∀ᵐ (a : PlaneRay) ∂P, a ∈ planeCont
+t : ℝ
+s : PlaneRay → ℝ
+hs : Measurable s
+G : MeasurableSpace PlaneRay := readSigma P fun a => a.past t
+η : PlaneRay → ℝ → ℂ := fun a u => if a ∈ planeCont then a.η (min u t) else 0
+hcont : ∀ (a : PlaneRay), Continuous (η a)
+u : ℝ
+hv : Measurable fun e => e.η (min u t)
+hset : MeasurableSet planeCont
+⊢ Measurable fun a => η a u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:116:63: error: unsolved goals
+P : Measure PlaneRay
+hP : ∀ᵐ (a : PlaneRay) ∂P, a ∈ planeCont
+t : ℝ
+s : PlaneRay → ℝ
+hs : Measurable s
+G : MeasurableSpace PlaneRay := readSigma P fun a => a.past t
+η : PlaneRay → ℝ → ℂ := fun a u => if a ∈ planeCont then a.η (min u t) else 0
+hcont : ∀ (a : PlaneRay), Continuous (η a)
+hmeas : ∀ (u : ℝ), Measurable fun a => η a u
+⊢ Measurable fun a => if a ∈ planeCont then a.η (min (s a) t) else 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:154:60: error: unexpected token ')'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:152:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:154:57: error: Application type mismatch: The argument
+  ℝ
+has type
+  Type
+of sort `Type 1` but is expected to have type
+  Set ℝ
+of sort `Type` in the application
+  Complex.reProdIm ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:137:94: error: unsolved goals
+P : Measure PlaneRay
+hP : ∀ᵐ (a : PlaneRay) ∂P, a ∈ planeCont
+τ : PlaneRay → ℝ
+hτ : RecordStop P PlaneRay.past τ
+t : ℝ
+G : MeasurableSpace PlaneRay := readSigma P fun a => a.past t
+l : PlaneRay → ℝ := fun a => min (AEMeasurable.mk τ ⋯ a) t
+hl : Measurable l
+η : PlaneRay → Param → ℂ := fun a u => if a ∈ planeCont then a.η (min (l a + (t - l a) * ↑u) t) else 0
+hηc : ∀ (a : PlaneRay), Continuous (η a)
+C : PlaneRay → C(Param, ℂ) := fun a => { toFun := η a, continuous_toFun := ⋯ }
+hCm : Measurable C
+hB : MeasurableSet {a | l a < t ∧ ¬Function.Injective ⇑(C a)}
+hKnown :
+  ∀ [mΩ : MeasurableSpace PlaneRay] [inst : MeasurableSpace (ℝ → ℂ × ↑(sorry ×ℂ sorry))] (P : Measure PlaneRay)
+    (F : PlaneRay → ℝ → ℂ × ↑(sorry ×ℂ sorry)) {A : Set PlaneRay}, MeasurableSet A → Known P (observed F) A
+⊢ Known P (observed fun a => a.past t) {a | τ a ≤ t ∧ ¬InjOn a.η (Icc (τ a) t)}
+'IGBlueprint.Lib.N28_1StopKnown.Param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurableSet_noninjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.injective_rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.observed_past_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurable_clipped_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurable_stopped_point' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.known_noninjective_since_stop' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

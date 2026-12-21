@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 113G, need 28G) 02:08Z
+lq: slot 2 02:09Z cap 24G threads 2: build in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-020851-3791702-lean.log
+Build completed successfully (21636 jobs).

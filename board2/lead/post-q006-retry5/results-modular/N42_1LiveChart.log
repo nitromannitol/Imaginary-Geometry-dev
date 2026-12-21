@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N42_1LiveChart.finite_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1LiveChart.injOn_free_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1LiveChart.compose_live' depends on axioms: [propext, Classical.choice, Quot.sound]

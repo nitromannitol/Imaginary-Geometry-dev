@@ -1,0 +1,19 @@
+'IGBlueprint.Lib.N14_3Strict.wallSigma_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.retSigma76_top_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.limitSigma_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.limitSigma_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.measurable_rat_fst_limitSigma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.measurable_rat_snd_limitSigma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.wallSigma_le_limitSigma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.forceBoundaryData_zero_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.bheAt_zero_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.tendsto_cfAt_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_good_versions_of_flowPair' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_isCouplingCharFun_of_disjointFlowPair2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.wallSigma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.retFilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.limitSigma' depends on axioms: [propext, Classical.choice, Quot.sound]

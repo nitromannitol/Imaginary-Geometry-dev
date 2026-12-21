@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N62_4.bhe_eq_of_same_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.integral_bhe_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.integral_stopped_bhe_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

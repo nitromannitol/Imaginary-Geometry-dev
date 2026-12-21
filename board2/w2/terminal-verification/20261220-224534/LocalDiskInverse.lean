@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N62_4LocalDiskInverse
+#print axioms IGBlueprint.Lib.N62_4.exists_symmetric_local_inverse

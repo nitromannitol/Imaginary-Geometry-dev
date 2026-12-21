@@ -1,0 +1,104 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SplitRetainedExteriorDraft.lean:40:24: error: Application type mismatch: The argument
+  φ
+has type
+  Test E
+but is expected to have type
+  TestOn A
+in the application
+  (testIncl A W) φ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SplitRetainedExteriorDraft.lean:42:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⇑((testIncl E W) ?φ)
+in the target expression
+  tsupport ⇑ψ ∩ closure (points C) ⊆ points Y
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+Q : Measure Ξ
+U V E A Y C : Window
+hEU : E ≤ U
+hEV : E ≤ V
+hAU : A ≤ U
+hAV : A ≤ V
+hYA : Y ≤ A
+H : Ω → Fld A
+G : Ξ → Fld A
+F : Ω → Fld U
+L : Ξ → Fld V
+hH : Measurable H
+hG : Measurable G
+hF : Measurable F
+hL : Measurable L
+hHF : ∀ (x : Ω), H x = restrictDist A (F x)
+hGL : ∀ (x : Ξ), G x = restrictDist A (L x)
+inst✝¹ : SigmaFinite (Measure.map H P)
+inst✝ : SigmaFinite (Measure.map G Q)
+hGeo : points E ∩ closure (points C) ⊆ points Y
+hRead :
+  ∀ (φ : Test E),
+    Disjoint (tsupport ⇑φ) (points C) →
+      ∃ r v,
+        Measurable r ∧
+          (Given P H (fun x => (F x) ((testIncl E U) φ)) fun y => gaussianReal (r (restrictDist Y y)) v) ∧
+            Given Q G (fun x => (L x) ((testIncl E V) φ)) fun y => gaussianReal (r (restrictDist Y y)) v
+hYU : Y ≤ U
+hYV : Y ≤ V
+φ : Test E
+hφ : tsupport ⇑φ ∩ closure (points C) ⊆ points Y
+W : Window := U ⊔ V
+hAW : E ≤ W
+hYW : Y ≤ W
+ψ : TestOn W := (testIncl A W) sorry
+⊢ tsupport ⇑ψ ∩ closure (points C) ⊆ points Y
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SplitRetainedExteriorDraft.lean:45:54: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⇑((testIncl E W) ?φ)
+in the target expression
+  tsupport ⇑ψ ⊆ points E
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+Q : Measure Ξ
+U V E A Y C : Window
+hEU : E ≤ U
+hEV : E ≤ V
+hAU : A ≤ U
+hAV : A ≤ V
+hYA : Y ≤ A
+H : Ω → Fld A
+G : Ξ → Fld A
+F : Ω → Fld U
+L : Ξ → Fld V
+hH : Measurable H
+hG : Measurable G
+hF : Measurable F
+hL : Measurable L
+hHF : ∀ (x : Ω), H x = restrictDist A (F x)
+hGL : ∀ (x : Ξ), G x = restrictDist A (L x)
+inst✝¹ : SigmaFinite (Measure.map H P)
+inst✝ : SigmaFinite (Measure.map G Q)
+hGeo : points E ∩ closure (points C) ⊆ points Y
+hRead :
+  ∀ (φ : Test E),
+    Disjoint (tsupport ⇑φ) (points C) →
+      ∃ r v,
+        Measurable r ∧
+          (Given P H (fun x => (F x) ((testIncl E U) φ)) fun y => gaussianReal (r (restrictDist Y y)) v) ∧
+            Given Q G (fun x => (L x) ((testIncl E V) φ)) fun y => gaussianReal (r (restrictDist Y y)) v
+hYU : Y ≤ U
+hYV : Y ≤ V
+φ : Test E
+hφ : tsupport ⇑φ ∩ closure (points C) ⊆ points Y
+W : Window := U ⊔ V
+hAW : E ≤ W
+hYW : Y ≤ W
+ψ : TestOn W := (testIncl A W) sorry
+hψ : tsupport ⇑ψ ∩ closure (points C) ⊆ points Y
+f : Test W
+g : Test Y
+hfg : ψ = f + (testIncl Y W) g
+hf : Disjoint (tsupport ⇑f) (points C)
+hfs : tsupport ⇑f ⊆ tsupport ⇑ψ
+⊢ tsupport ⇑ψ ⊆ points E

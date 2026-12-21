@@ -1,0 +1,44 @@
+lq: slot 1 01:59Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-015926-3764939-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean:30:61: error: Type mismatch
+  hDb
+has type
+  IsBounded D
+but is expected to have type
+  IsBounded (connectedComponentIn (frontier (connectedComponentIn (frontier D)ᶜ z))ᶜ z)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean:44:34: error: Application type mismatch: The argument
+  (Sec6.jordan_sides hJ hJH).right.right.right.right.right.right.left
+has type
+  IsClosed (frontier D)
+but is expected to have type
+  Disjoint ?m.221 ?m.222
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean:45:45: error: Application type mismatch: The argument
+  h
+has type
+  w ∈ frontier (Sec6.innerSide J)
+but is expected to have type
+  w ∈ J
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean:63:4: error: linarith failed to find a contradiction
+D : Set ℂ
+hDo : IsOpen D
+hDc : IsConnected D
+hDb : IsBounded D
+hDH : D ⊆ H
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean:67:13: error: Application type mismatch: The argument
+  hw
+has type
+  w ∈ closure (closure D)
+but is expected to have type
+  w ∈ closure D
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean:70:65: error: Application type mismatch: The argument
+  Subset.rfl
+has type
+  ?m.419 ⊆ ?m.419
+but is expected to have type
+  H \ closure D ⊆ H \ closure (closure D)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapFill.lean:72:22: error: Application type mismatch: The argument
+  hw
+has type
+  w ∈ closure D
+but is expected to have type
+  w ∈ closure (closure D)

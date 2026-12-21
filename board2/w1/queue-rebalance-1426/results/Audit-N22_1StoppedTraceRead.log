@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.trace_finiteExteriorTip_distance_to' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.exteriorTipM_eq_geometricTo' depends on axioms: [propext, Classical.choice, Quot.sound]

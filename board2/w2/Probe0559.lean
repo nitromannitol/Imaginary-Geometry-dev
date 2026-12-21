@@ -1,0 +1,6 @@
+import IGBlueprint.Lib.N4_1AmbientPrefixStageLoss
+import IGBlueprint.Lib.N4_1AmbientOriginalOnGoodMean
+import IGBlueprint.Lib.N4_1AmbientLocalOriginalMean
+#print axioms IGBlueprint.Lib.N4_1.ambient_prefix_stage_loss
+#print axioms IGBlueprint.Lib.N4_1.ambient_original_onGood_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_local_original_mean

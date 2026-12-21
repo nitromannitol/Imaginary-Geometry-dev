@@ -1,0 +1,26 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1StationaryEarly.lean:27:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1StationaryEarly.lean:33:65: error: invalid `▸` notation, the equality
+  Eq.symm (hM d).map_eq
+has type 
+  P = Measure.map (fun a => a.viewedAt d) P
+but neither side of the equality is mentioned in the type
+  ∀ᵐ (a : PlaneRay) ∂p.rayLaw, Good a (Z a)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1StationaryEarly.lean:34:40: error: Application type mismatch: The argument
+  ha
+has type
+  ?m.133 (a.viewedAt d)
+but is expected to have type
+  Good (a.viewedAt d) (Z (a.viewedAt d))
+in the application
+  hscale a d (Z (a.viewedAt d)) ha
+'IGBlueprint.Lib.N28_1StationaryEarly.early_of_stationary_stop' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

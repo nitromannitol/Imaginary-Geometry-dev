@@ -1,0 +1,18 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForceCloseStopDraft.lean:23:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Icc 0 ↑T
+in the target expression
+  ContinuousOn (fun u => ∫ (v : ℝ) in 0..u, (e.X (s + ↑v.toNNReal) / 2).cot) (Icc 0 ↑T)
+
+e : PlaneRay
+s : ℝ
+T : ℝ≥0
+hX : Continuous e.X
+hV : Continuous e.V
+hn : noCollisionTime (fun t => e.X (s + ↑t)) T
+hForce : ∀ t < T, e.V (s + ↑t) - e.V s = cotInt (fun u => e.X (s + ↑u)) t
+hXc : Continuous fun u => e.X (s + ↑u)
+hi : IntervalIntegrable (fun u => (e.X (s + ↑u.toNNReal) / 2).cot) volume 0 ↑T
+⊢ ContinuousOn (fun u => ∫ (v : ℝ) in 0..u, (e.X (s + ↑v.toNNReal) / 2).cot) (Icc 0 ↑T)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForceCloseStopDraft.lean:31:16: error(lean.unknownIdentifier): Unknown identifier `T`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForceCloseStopDraft.lean:32:12: error(lean.unknownIdentifier): Unknown identifier `T`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForceCloseStopDraft.lean:34:20: error(lean.unknownIdentifier): Unknown identifier `T`

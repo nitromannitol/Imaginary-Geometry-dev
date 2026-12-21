@@ -1,0 +1,4 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:20:12: error: expected token
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:46:65: error: expected token
+'IGBlueprint.Lib.N76_1SimpleMesh.exists_simple_mesh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1SimpleMesh.integral_simple_composition' does not depend on any axioms

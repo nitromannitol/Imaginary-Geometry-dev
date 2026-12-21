@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N62_4.exists_germ_transition' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,994 @@
+diff --git a/IGBlueprint/Lib/N5_2BoundaryLimits.lean b/IGBlueprint/Lib/N5_2BoundaryLimits.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..74baa28c5116b951547cc65b76291b0144b4ffe9
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2BoundaryLimits.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N5_2WeightRead
++import InteractingSLE.Spec.Sec4.ZeroMarksAvoid
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Finset
++open scoped Classical
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- Genuine one-sided heights are preserved by a continuous, strictly
++increasing real chart, even if the original equality omitted finitely
++many candidate positions. -/
++theorem one_sided_chart_heights {b d : Steps} (hb : b.valid)
++    {U S : Set ℝ} (hU : IsOpen U) (hS : S.Finite) {f : ℝ → ℝ}
++    (hc : ContinuousOn f U) (hm : StrictMonoOn f U) {height : ℝ}
++    (he : ∀ y∈U,y∉S → d.value y=b.value (f y)+height) {x : ℝ} (hx : x∈U) :
++    leftLim d.value x=leftLim b.value (f x)+height ∧
++      rightLim d.value x=rightLim b.value (f x)+height := by
++  obtain ⟨δ,hδ,hbδ⟩ := Supp7.exists_pos_eq_lims hb (f x)
++  have hN : ∀ᶠ y in 𝓝 x,y∈U ∧ dist (f y) (f x)<δ := by
++    filter_upwards [hU.mem_nhds hx,(hc.continuousAt (hU.mem_nhds hx)).tendsto (Metric.ball_mem_nhds _ hδ)] with y hUy hy
++    exact ⟨hUy,hy⟩
++  obtain ⟨ε,hε,hε'⟩ := Metric.eventually_nhds_iff.1 hN
++  refine ⟨Sec4.leftLim_eq_of_forall_notMem hS.toFinset (show x-ε<x by linarith) ?_,
++    Sec4.rightLim_eq_of_forall_notMem hS.toFinset (show x<x+ε by linarith) ?_⟩
++  · intro y hy hyS
++    have hyN := hε' (show dist y x<ε by rw [Real.dist_eq,abs_lt]; constructor <;> linarith [hy.1,hy.2])
++    have hyf := hm hyN.1 hx hy.2
++    have hεb : f x-f y<δ := by
++      have h := hyN.2
++      rw [Real.dist_eq,abs_of_neg (sub_neg.2 hyf)] at h
++      linarith
++    have hb' := (hbδ (f x-f y) (sub_pos.2 hyf) hεb).2.2.2
++    rw [sub_sub_cancel] at hb'
++    rw [he y hyN.1 (fun h=>hyS (hS.mem_toFinset.2 h)),hb']
++  · intro y hy hyS
++    have hyN := hε' (show dist y x<ε by rw [Real.dist_eq,abs_lt]; constructor <;> linarith [hy.1,hy.2])
++    have hyf := hm hx hyN.1 hy.1
++    have hεb : f y-f x<δ := by
++      have h := hyN.2
++      rw [Real.dist_eq,abs_of_pos (sub_pos.2 hyf)] at h
++      exact h
++    have hb' := (hbδ (f y-f x) (sub_pos.2 hyf) hεb).2.2.1
++    rw [add_sub_cancel] at hb'
++    rw [he y hyN.1 (fun h=>hyS (hS.mem_toFinset.2 h)),hb']
++
++/-- For piecewise-constant data the finite candidate condition is redundant
++once the two actual one-sided limits differ. -/
++theorem mem_jumpSet_iff_lims_ne {b : Steps} (hb : b.valid) (y : ℝ) :
++    y∈jumpSet b.value b.changes ↔ leftLim b.value y≠rightLim b.value y := by
++  unfold jumpSet
++  rw [Finset.mem_filter]
++  refine ⟨fun h=>h.2,fun h=>⟨?_,h⟩⟩
++  by_contra hJ
++  have hL : leftLim b.value y=b.value y := by
++    unfold leftLim
++    have he : b.value =ᶠ[𝓝[<] y] fun _=>b.value y := nhdsWithin_le_nhds (hb y hJ)
++    exact Filter.Tendsto.limUnder_eq (tendsto_const_nhds.congr' he.symm)
++  have hR : rightLim b.value y=b.value y := by
++    unfold rightLim
++    have he : b.value =ᶠ[𝓝[>] y] fun _=>b.value y := nhdsWithin_le_nhds (hb y hJ)
++    exact Filter.Tendsto.limUnder_eq (tendsto_const_nhds.congr' he.symm)
++  exact h (hL.trans hR.symm)
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2ConditionalPocket.lean b/IGBlueprint/Lib/N5_2ConditionalPocket.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b07ba20332cb698478059a62387e2a641b5c5b8d
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ConditionalPocket.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N4_5ConditionalAll
++import IGBlueprint.Lib.N1_1Cond
++import Mathlib.Probability.Kernel.Disintegration.Unique
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint
++
++/-- Condition once on the actual holder. Its canonical kernel has the
++full eligible-pocket field law, and any joint almost-sure property of
++the original coupling remains almost sure in that kernel. -/
++theorem conditional_holder {k : ℝ} {w : Word} (hk : ordinary k) (hw : w.ready) [IsProbabilityMeasure (paired k w)]
++    {R : Curve → HField → Prop} (hR : ∀ᵐ p ∂paired k w,R p.1 p.2) :
++    ∀ᵐ c ∂(paired k w).map Prod.fst,
++      PocketFields k w c ((paired k w).condKernel c) ∧ ∀ᵐ H ∂(paired k w).condKernel c,R c H := by
++  let P := paired k w
++  haveI : IsProbabilityMeasure P := N4_5K.isProb_paired hk hw
++  obtain ⟨K,hK,hPocket⟩ := N4_5ConditionalAll.C2 hk hw
++  obtain ⟨κ,hκ,hκK,hκlaw⟩ := N1_1.map_pair_eq_compProd hK
++  letI := hκ
++  have he : P=P.fst ⊗ₘ κ := by
++    have he' : (fun z : Curve×HField=>(z.1,z.2))=id := by funext z; rfl
++    rw [he',Measure.map_id] at hκlaw
++    exact hκlaw
++  have hκeq := eq_condKernel_of_measure_eq_compProd κ he
++  have hEq : K=ᵐ[P.map Prod.fst] P.condKernel := by
++    filter_upwards [hκK,hκeq] with c hK hκ
++    exact hK.symm.trans hκ
++  have hR' : ∀ᵐ c ∂P.map Prod.fst,∀ᵐ H ∂P.condKernel c,R c H := by
++    have h : ∀ᵐ p ∂P.fst ⊗ₘ P.condKernel,R p.1 p.2 := by
++      rw [P.disintegrate P.condKernel]
++      exact hR
++    exact Measure.ae_ae_of_ae_compProd h
++  filter_upwards [hEq,hPocket,hR'] with c hEq hP hR
++  exact ⟨hEq ▸ hP,hR⟩
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2FieldMatch.lean b/IGBlueprint/Lib/N5_2FieldMatch.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f696779bb6d9f6b3b6a14480e2690221384f28be
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2FieldMatch.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N4_6PullCongr
++import IGBlueprint.Lib.N5_2L
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_6FieldCompose IGBlueprint.Lib.N4_6FieldRead
++open IGBlueprint.Lib.N5_2L
++
++/-- On a common fixed physical window, the inverse pocket launch and
++the centered ambient identity launch read exactly the same field. The
++forward and inverse real argument lifts cancel pointwise. -/
++theorem common_pocket_field {k x y : ℝ} {W : Window} (hW : points W⊆H)
++    {f g : ℂ → ℂ} {a b : ℂ → ℝ}
++    (hf : DifferentiableOn ℂ f H) (hfi : InjOn f H) (hfm : MapsTo f H H) (ha : Lift H f a)
++    (hg : DifferentiableOn ℂ g (points W)) (hgi : InjOn g (points W))
++    (hgm : MapsTo g (points W) H) (hb : Lift (points W) g b)
++    (hfg : ∀ z∈points W,f (g z+x)=z+y) (hab : ∀ z∈points W,a (g z+x)+b z=0)
++    (H₀ : HField) :
++    coordField W g b (chi k) (pullAdd hWin (fun z=>z+x) (fun _=>0) (coordField hWin f a (chi k) H₀)) =
++      coordField W id (fun _=>0) (chi k) (pullAdd hWin (fun z=>z+y) (fun _=>0) H₀) := by
++  let t (v : ℝ) (z : ℂ) := z+(v:ℂ)
++  have htD (v : ℝ) : DifferentiableOn ℂ (t v) H := (differentiable_id.add_const _).differentiableOn
++  have htI (v : ℝ) : InjOn (t v) H := fun _ _ _ _ h=>add_right_cancel h
++  have htM (v : ℝ) : MapsTo (t v) H H := fun z hz=>add_real_mem hz v
++  let α := fun z=> -chi k*a z
++  let β := fun z=> -chi k*b z
++  have hα : ContinuousOn α H := continuousOn_const.mul ha.1
++  have hβ : ContinuousOn β (points W) := continuousOn_const.mul hb.1
++  change pullAdd W g β (pullAdd hWin (t x) (fun _=>0) (pullAdd hWin f α H₀))=
++    pullAdd W id (fun z=> -chi k*0) (pullAdd hWin (t y) (fun _=>0) H₀)
++  rw [pullAdd_comp (U := hWin) (V := hWin) (W := W) (htD x) (htI x) (htM x) continuousOn_const hg hgi hgm hβ]
++  simp only [zero_add]
++  rw [pullAdd_comp (U := hWin) (V := hWin) (W := W) hf hfi hfm hα ((htD x).comp hg hgm) ((htI x).comp hgi hgm)
++      ((htM x).comp hgm) hβ,
++    pullAdd_comp (U := hWin) (V := hWin) (W := W) (htD y) (htI y) (htM y) continuousOn_const differentiableOn_id (injOn_id _)
++      (show MapsTo id (points W) H from hW) continuousOn_const]
++  apply pullAdd_congr_on H₀
++  · exact hfg
++  · intro z hz
++    dsimp [α,β,t]
++    rw [zero_add,←mul_add,hab z hz,mul_zero]
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2MapCapGeometry.lean b/IGBlueprint/Lib/N5_2MapCapGeometry.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a59523403de281a9e5710a6a2751237323a4871
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2MapCapGeometry.lean
+@@ -0,0 +1,172 @@
++import IGBlueprint.Lib.N5_2MappedFlared
++import IGBlueprint.Lib.N4_1FlatL
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1 IGBlueprint.Lib.N4_6FlaredCap
++
++/-- A cap mapped by a complex coordinate with open image. -/
++def imageCap (C : Cap) (g : ℂ → ℂ) (ho : IsOpen (g '' points C.inside)) : Cap :=
++  ⟨(g C.l).re,(g C.r).re,C.edge.map (atInfinity g),⟨g '' points C.inside,ho⟩⟩
++
++/-- The closed cap has no pole and in its finite coordinate is exactly
++the closure of the complex interior. -/
++theorem closed_cap_image {C : Cap} (hC : C.valid) :
++    closure (onSphere C.inside)=pt '' closure (points C.inside) := by
++  refine subset_antisymm ?_ ?_
++  · intro z hz
++    have hfin : z≠pole := fun he=>hC.2.2.2.2.2.2.2 (he ▸ hz)
++    have hz' : pt (value z)=z := N17_2Chart.pt_value hfin
++    refine ⟨value z,?_,hz'⟩
++    rw [OnePoint.isOpenEmbedding_coe.isEmbedding.closure_eq_preimage_closure_image]
++    change pt (value z)∈closure (onSphere C.inside)
++    rw [hz']
++    exact hz
++  · exact image_closure_subset_closure_image OnePoint.continuous_coe
++
++/-- An analytic image of an ordinary flared cap is again an admissible
++physical comparison cap. Its base is an actual interval and its smooth
++edge is transverse to that interval. -/
++theorem image_flared_valid {c m h ρ : ℝ} (hm : 0 ≤ m) (hh : 0<h)
++    (hl : c-ρ<0) (hr : 0<c+ρ) {g : ℂ → ℂ} {U : Set ℂ}
++    (hU : IsOpen U) (hg : DifferentiableOn ℂ g U)
++    (hK : let C := flaredCap c m h ρ hm hh; closure (points C.inside)⊆U)
++    (hi : let C := flaredCap c m h ρ hm hh; InjOn g (closure (points C.inside)))
++    (hH : MapsTo g H H) (h0 : g 0=0)
++    (hreal : ∀ x∈Icc (c-ρ) (c+ρ),(g x).im=0)
++    (hmono : StrictMonoOn (fun x : ℝ=>(g x).re) (Icc (c-ρ) (c+ρ)))
++    (hd : ∀ x∈Icc (c-ρ) (c+ρ),∃ R : ℝ,0<R ∧ deriv g x=R) :
++    let C := flaredCap c m h ρ hm hh
++    ∃ ho : IsOpen (g '' points C.inside),
++      let D := imageCap C g ho
++      D.valid ∧ ContinuousOn (atInfinity g) (closure (onSphere C.inside)) ∧
++      InjOn (atInfinity g) (closure (onSphere C.inside)) ∧
++      onSphere D.inside=(atInfinity g) '' onSphere C.inside ∧
++      D.edge.trace=(atInfinity g) '' C.edge.trace := by
++  intro C
++  have hC := flaredCap_valid hm hh hl hr
++  have hρ : 0<ρ := by linarith
++  let K := closure (points C.inside)
++  have hcl : closure (onSphere C.inside)=pt '' K := closed_cap_image hC
++  have hCo : IsOpen (points C.inside) := C.inside.isOpen
++  have hsub : points C.inside⊆K := subset_closure
++  have ho := QuantumZipper.CA.isOpen_image_of_injOn' hCo (hg.mono (hsub.trans hK)) (hi.mono hsub)
++  let D := imageCap C g ho
++  refine ⟨ho,?_⟩
++  dsimp only
++  let F := atInfinity g
++  have hcont : ContinuousOn F (closure (onSphere C.inside)) := by
++    rw [hcl]
++    have hV : ContinuousOn value (pt '' K) := fun z hz=>(N4_5.continuousAt_value (by obtain ⟨a,ha,rfl⟩ := hz; exact OnePoint.coe_ne_infty a)).continuousWithinAt
++    have hV' : MapsTo value (pt '' K) U := by rintro z ⟨a,ha,rfl⟩; exact hK ha
++    exact (OnePoint.continuous_coe.continuousOn.comp (hg.continuousOn.comp hV hV') (mapsTo_univ _ _)).congr (by rintro z ⟨a,ha,rfl⟩; rfl)
++  have hFi : InjOn F (closure (onSphere C.inside)) := by
++    rw [hcl]
++    rintro z ⟨a,ha,rfl⟩ z' ⟨b,hb,rfl⟩ he
++    exact congrArg pt (hi ha hb (OnePoint.coe_injective he))
++  have hfin : pole∉F '' closure (onSphere C.inside) := by
++    rw [hcl]
++    rintro ⟨_,⟨a,ha,rfl⟩,he⟩
++    exact OnePoint.coe_ne_infty (g a) he
++  have hI : onSphere D.inside=F '' onSphere C.inside := by
++    change pt '' (g '' points C.inside)=F '' (pt '' points C.inside)
++    rw [image_image,image_image]
++    rfl
++  have hD : onSphere D.inside⊆half := by
++    rintro _ ⟨z,⟨a,ha,rfl⟩,rfl⟩
++    exact ⟨g a,hH (inside_le_hWin hC ha),rfl⟩
++  have hγK : MapsTo (flaredArcF c m h ρ) unitInterval K := by
++    intro s hs
++    have he : pt (flaredArcF c m h ρ s)∈C.edge.trace := by
++      change pt (flaredArcF c m h ρ s)∈(flaredArc c m h ρ).trace
++      rw [flaredArc_eq,N4_7Dim.trace_ofRaw]
++      exact ⟨⟨s,hs⟩,rfl⟩
++    have hc : pt (flaredArcF c m h ρ s)∈closure (onSphere C.inside) := by
++      apply frontier_subset_closure
++      rw [frontier_of_valid hC]
++      exact Or.inl he
++    rw [hcl] at hc
++    obtain ⟨a,ha,he⟩ := hc
++    exact (OnePoint.coe_injective he) ▸ ha
++  have hγU : MapsTo (flaredArcF c m h ρ) unitInterval U := fun s hs=>hK (hγK hs)
++  have hγc : ContinuousOn (flaredArcF c m h ρ) unitInterval := (contDiff_flaredArcF c m h ρ).continuous.continuousOn
++  have hγsphere : MapsTo (pt ∘ flaredArcF c m h ρ) unitInterval (closure (onSphere C.inside)) := fun s hs=>hcl.symm ▸ mem_image_of_mem _ (hγK hs)
++  have hEdge : D.edge=Curve.ofFun (pt ∘ g ∘ flaredArcF c m h ρ) := by
++    change (flaredArc c m h ρ).map F= _
++    unfold flaredArc
++    rw [map_ofFun_closed (γ := pt ∘ flaredArcF c m h ρ) (isCompact_univ.of_isClosed_subset isClosed_closure (subset_univ _)) hcont
++      (OnePoint.continuous_coe.continuousOn.comp hγc (mapsTo_univ _ _)) hγsphere]
++    rfl
++  have hEc : D.edge.trace=F '' C.edge.trace := by
++    rw [hEdge,trace_ofFun_closed (γ := pt ∘ g ∘ flaredArcF c m h ρ) (OnePoint.continuous_coe.continuousOn.comp
++      (hg.continuousOn.comp hγc hγU) (mapsTo_univ _ _))]
++    change _=F '' (Curve.ofFun (pt ∘ flaredArcF c m h ρ)).trace
++    rw [trace_ofFun_closed (γ := pt ∘ flaredArcF c m h ρ) (OnePoint.continuous_coe.continuousOn.comp hγc (mapsTo_univ _ _)),image_image]
++    rfl
++  have hγ0 : flaredArcF c m h ρ 0=((c-ρ:ℝ):ℂ) := by
++    unfold flaredArcF
++    rw [Function.comp_apply,N6_3Nest.arcF_zero,←Complex.ofReal_neg,N4_6Flare.flare_real,sub_eq_add_neg]
++  have hγ1 : flaredArcF c m h ρ 1=((c+ρ:ℝ):ℂ) := by
++    unfold flaredArcF
++    rw [Function.comp_apply,N6_3Nest.arcF_one,N4_6Flare.flare_real]
++  have hbaseL : c-ρ∈Icc (c-ρ) (c+ρ) := ⟨le_rfl,by linarith⟩
++  have hbaseR : c+ρ∈Icc (c-ρ) (c+ρ) := ⟨by linarith,le_rfl⟩
++  have hbase0 : (0:ℝ)∈Icc (c-ρ) (c+ρ) := ⟨hl.le,hr.le⟩
++  have hpsc : PieceSmoothCrosscut D.edge := by
++    rw [hEdge]
++    refine mapped_flared_edge hm hh hρ hU hg hγU (hi.mono hγK.image_subset) ?_ ?_ ?_ ?_ ?_
++    · intro s hs
++      apply hH
++      change 0<(N4_6Flare.flare c m h (N6_3Nest.arcF ρ s)).im
++      rw [N4_6Flare.flare_im]
++      exact mul_pos hh (N6_3Nest.arcF_im_pos hρ hs)
++    · rw [hγ0]; exact hreal _ hbaseL
++    · rw [hγ1]; exact hreal _ hbaseR
++    · rw [hγ0]; exact hd _ hbaseL
++    · rw [hγ1]; exact hd _ hbaseR
++  have hDl : D.l<0 := by
++    change (g ((c-ρ:ℝ):ℂ)).re<0
++    simpa [h0] using hmono hbaseL hbase0 hl
++  have hDr : 0<D.r := by
++    change 0<(g ((c+ρ:ℝ):ℂ)).re
++    simpa [h0] using hmono hbase0 hbaseR hr
++  have hBc : realPt '' D.flat=F '' (realPt '' C.flat) := by
++    let r := fun x : ℝ=>(g x).re
++    have hflatU : MapsTo (fun x : ℝ=>(x:ℂ)) C.flat U := by
++      intro x hx
++      have he : pt (x:ℂ)∈closure (onSphere C.inside) := realPt_mem_closure hC hx
++      rw [hcl] at he
++      obtain ⟨a,ha,hae⟩ := he
++      change (x:ℂ)∈U
++      rw [←OnePoint.coe_injective hae]
++      exact hK ha
++    have hc : ContinuousOn r C.flat := Complex.continuous_re.continuousOn.comp
++      (hg.continuousOn.comp Complex.continuous_ofReal.continuousOn hflatU) (mapsTo_univ _ _)
++    have he : r '' C.flat=D.flat := ContinuousOn.image_Icc_of_monotoneOn (by change c-ρ ≤ c+ρ; linarith) hc hmono.monotoneOn
++    rw [←he,image_image,image_image]
++    apply image_congr
++    intro x hx
++    change realPt (r x)=pt (g x)
++    exact congrArg pt (Complex.ext rfl (by simp [hreal x hx]))
++  have hs : D.edge.start=realPt D.l := by
++    rw [hEdge]
++    let p : RawCurve := ⟨fun u=>pt (g (flaredArcF c m h ρ u)),continuousOn_iff_continuous_restrict.1
++      (OnePoint.continuous_coe.continuousOn.comp (hg.continuousOn.comp hγc hγU) (mapsTo_univ _ _))⟩
++    rw [N1_2.ofFun_eq_ofRaw (q := p) (fun _=>rfl),N4_3Rep.start_ofRaw]
++    change pt (g (flaredArcF c m h ρ 0))=realPt D.l
++    rw [hγ0]
++    exact congrArg pt (Complex.ext rfl (by simpa using hreal _ hbaseL))
++  have ht : D.edge.finish=realPt D.r := by
++    rw [hEdge]
++    let p : RawCurve := ⟨fun u=>pt (g (flaredArcF c m h ρ u)),continuousOn_iff_continuous_restrict.1
++      (OnePoint.continuous_coe.continuousOn.comp (hg.continuousOn.comp hγc hγU) (mapsTo_univ _ _))⟩
++    rw [N1_2.ofFun_eq_ofRaw (q := p) (fun _=>rfl),N4_3Rep.finish_ofRaw]
++    change pt (g (flaredArcF c m h ρ 1))=realPt D.r
++    rw [hγ1]
++    exact congrArg pt (Complex.ext rfl (by simpa using hreal _ hbaseR))
++  exact ⟨mapped_cap_valid hC hcont hFi hfin hD hI hEc hBc hDl hDr hpsc hs ht,hcont,hFi,hI,hEc⟩
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2MappedNest.lean b/IGBlueprint/Lib/N5_2MappedNest.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..76e63c637d0dd602590fa485f024051497f9b885
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2MappedNest.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N5_2MappedCap
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1
++
++/-- Exact image interiors and edges preserve the strict buffering
++between two caps under an embedding on the larger closed cap. -/
++theorem mapped_cap_within {A B C D : Cap} (hB : B.valid) (hAB : A.within B)
++    {F : SphereMap} (hF : ContinuousOn F (closure (onSphere B.inside)))
++    (hi : InjOn F (closure (onSphere B.inside)))
++    (hC : onSphere C.inside=F '' onSphere A.inside)
++    (hD : onSphere D.inside=F '' onSphere B.inside)
++    (hE : D.edge.trace=F '' B.edge.trace)
++    (hl : D.l<C.l) (hr : C.r<D.r) : C.within D := by
++  refine ⟨hl,hr,?_,?_⟩
++  · rw [hC,hD]
++    exact image_mono hAB.2.2.1
++  have hcl : F '' closure (onSphere A.inside)=closure (onSphere C.inside) := by
++    rw [hC]
++    have hc : ContinuousOn F (closure (onSphere A.inside)) := hF.mono (closure_mono hAB.2.2.1)
++    exact (ContinuousWithinAt.image_closure fun z hz=>(hc z hz).mono subset_closure).antisymm
++      (closure_minimal (image_mono subset_closure) (isClosed_closure.isCompact.image_of_continuousOn hc).isClosed)
++  rw [←hcl,hE]
++  apply disjoint_left.2
++  rintro z ⟨u,hu,rfl⟩ ⟨v,hv,he⟩
++  have hv' : v∈closure (onSphere B.inside) := by
++    apply frontier_subset_closure
++    rw [frontier_of_valid hB]
++    exact Or.inl hv
++  have he' := hi hv' (closure_mono hAB.2.2.1 hu) he
++  exact disjoint_left.1 hAB.2.2.2 hu (he' ▸ hv)
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PhysicalCapFamily.lean b/IGBlueprint/Lib/N5_2PhysicalCapFamily.lean
+index ed9092aa23b55af93b9ac0a774d24d65dc5d164b..9858c52e97c264d164097af4c974ca956901dff6 100644
+--- a/IGBlueprint/Lib/N5_2PhysicalCapFamily.lean
++++ b/IGBlueprint/Lib/N5_2PhysicalCapFamily.lean
+@@ -13,7 +13,7 @@ attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable
+ /-- The inner cap's relative interior in the closed half-plane includes
+ its open flat as well as its two-dimensional interior. -/
+ def innerRelative (N : Nest) : Set (closure half) :=
+-  interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside))
++  interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside)) \ (Subtype.val ⁻¹' N.inner.edge.trace)
+ 
+ /-- The compact outer region in the closed half-plane. -/
+ def outerRelative (N : Nest) : Set (closure half) :=
+@@ -28,7 +28,7 @@ theorem countable_physical_nests :
+         ∃ M∈F,K⊆innerRelative M.val ∧ outerRelative M.val⊆V := by
+   haveI : CompactSpace (closure half : Set Sph) := isCompact_iff_compactSpace.1 (isClosed_closure.isCompact)
+   exact countable_buffer_family (fun N : {N : Nest // N.valid}=>innerRelative N.val)
+-    (fun N=>outerRelative N.val) (fun _=>isOpen_interior)
++    (fun N=>outerRelative N.val) (fun N=>isOpen_interior.sdiff ((isCompact_trace N.val.inner.edge).isClosed.preimage continuous_subtype_val))
+     (fun _=>(isClosed_closure.preimage continuous_subtype_val).isCompact)
+ 
+ /-- Away from the cap edge, every point of the inner closed cap lies
+@@ -36,6 +36,7 @@ in the relative interior, including a genuine point of the flat. -/
+ theorem innerRelative_of_mem {N : Nest} (hN : N.valid) {z : closure half}
+     (hz : z.val∈closure (onSphere N.inner.inside)) (he : z.val∉N.inner.edge.trace) :
+     z∈innerRelative N := by
++  refine ⟨?_,he⟩
+   change z∈interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside))
+   apply mem_interior_iff_mem_nhds.2
+   by_cases h : z.val∈onSphere N.inner.inside
+diff --git a/IGBlueprint/Lib/N5_2PocketBoundaryRead.lean b/IGBlueprint/Lib/N5_2PocketBoundaryRead.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1baef608fe97077db5e9aff126060acb6b097540
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketBoundaryRead.lean
+@@ -0,0 +1,91 @@
++import IGBlueprint.Lib.N5_2BoundaryLimits
++import IGBlueprint.Lib.N5_2PocketProfile
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Classical
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N5_3 InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- An ambient word reads the actual outward boundary limit, including
++at passive candidates, whenever the centered site is off its marks. -/
++theorem word_height_right_limit {k : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    (x θ : ℝ) {r : ℝ} (hr : 0<r) :
++    (b.word k x θ).heights k r=rightLim b.value (x+r)+θ*QuantumZipper.chiC k := by
++  rw [heights_right (word_ordered b k x θ) k hr.le,right_cum_height hk hb x θ hr.le]
++  unfold Sec4.cumWeightRight
++  have h := Sec4.sleLambda_pos hk
++  field_simp [h.ne'] <;> ring
++
++theorem word_height_left_limit {k : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    (x θ : ℝ) {r : ℝ} (hr : r<0) (hm : r∉(b.word k x θ).marks) :
++    (b.word k x θ).heights k r=leftLim b.value (x+r)+θ*QuantumZipper.chiC k := by
++  rw [heights_left (word_ordered b k x θ) k hr (fun i hi=>hm (Or.inr (Or.inl ⟨i,hi⟩))),abs_of_neg hr,
++    left_cum_height hk hb x θ (neg_nonneg.2 hr.le),sub_neg_eq_add]
++  unfold Sec4.cumWeightLeft
++  have h := Sec4.sleLambda_pos hk
++  field_simp [h.ne'] <;> ring
++
++/-- At every genuine pocket base point, the corresponding one-sided
++boundary limits equal the original field's angle-shifted limits. -/
++theorem pocket_base_limits {k u θ : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    {c : Curve} {p : Pocket} (hp : p.ofChord c) {r : ℝ} (hr : r∈p.side.ray) :
++    let d := wordSteps k (pocketWord p (b.word k u θ) (-2))
++    leftLim d.value r=leftLim b.value (p.atReal r+u)+θ*QuantumZipper.chiC k ∧
++      rightLim d.value r=rightLim b.value (p.atReal r+u)+θ*QuantumZipper.chiC k := by
++  intro d
++  obtain ⟨S,hS,he⟩ := pocket_height_read (u := u) (v := u) (θ := θ) hk hb hp
++  have ho : IsOpen p.side.ray := isOpen_lt continuous_const (continuous_const.mul continuous_id)
++  apply one_sided_chart_heights hb ho hS (f := fun y=>p.atReal y+u)
++    ((N4_5ZE.continuousOn_hR hp).add continuousOn_const)
++    (fun a ha b hb hab=>by linarith [pocket_atReal_strictMono hp ha hb hab])
++    (fun y hy hyS=>(he y hy hyS).2.2.2) hr
++
++/-- The recentered local and original ambient words identify exactly
++the same genuine marks at corresponding points of the common flat. -/
++theorem pocket_word_base_read {k u v θ : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    {c : Curve} {p : Pocket} (hp : p.ofChord c) {r x : ℝ} (hr : r∈p.side.ray) (hx : x∈p.side.ray)
++    (h0 : p.atReal x=v-u) :
++    let d := wordSteps k (pocketWord p (b.word k u θ) (-2))
++    let W := d.word k x 0
++    let B := b.word k v θ
++    let z := p.atReal r-(v-u)
++    (r-x∈W.marks ↔ z∈B.marks) ∧
++      (z∉B.marks → W.heights k (r-x)=B.heights k z) := by
++  intro d W B z
++  have hl := pocket_base_limits (u := u) (θ := θ) hk hb hp hr
++  have hm := pocket_atReal_strictMono hp
++  have he0 : r-x=0 ↔ z=0 := by
++    dsimp [z]
++    rw [sub_eq_zero,sub_eq_zero,←h0]
++    exact ⟨fun h=>congrArg p.atReal h,fun h=>hm.injOn hr hx h⟩
++  have hj : r∈jumpSet d.value d.changes ↔ p.atReal r+u∈jumpSet b.value b.changes := by
++    rw [mem_jumpSet_iff_lims_ne (wordSteps_valid k _),mem_jumpSet_iff_lims_ne hb,hl.1,hl.2]
++    exact not_congr add_right_cancel_iff
++  have hmark : r-x∈W.marks ↔ z∈B.marks := by
++    change r-x∈(d.word k x 0).marks ↔ z∈(b.word k v θ).marks
++    rw [marks_flowWord,marks_flowWord,sub_add_cancel,he0,show z+v=p.atReal r+u by dsimp [z]; ring,hj]
++  refine ⟨hmark,fun hn=>?_⟩
++  have hW : r-x∉W.marks := fun he=>hn (hmark.1 he)
++  have hz0 : z≠0 := fun h=>hn (Or.inl h)
++  rcases lt_or_gt_of_ne hz0 with hneg|hpos
++  · have hneg' : r-x<0 := by
++      by_contra h
++      have he := hm.monotoneOn hx hr (by linarith)
++      rw [h0] at he
++      dsimp [z] at hneg
++      linarith
++    rw [word_height_left_limit hk (wordSteps_valid k _) x 0 hneg' hW,word_height_left_limit hk hb v θ hneg hn]
++    rw [show x+(r-x)=r by ring,show v+z=p.atReal r+u by dsimp [z]; ring,hl.1,zero_mul,add_zero]
++  · have hpos' : 0<r-x := by
++      by_contra h
++      have he := hm.monotoneOn hr hx (by linarith)
++      rw [h0] at he
++      dsimp [z] at hpos
++      linarith
++    rw [word_height_right_limit hk (wordSteps_valid k _) x 0 hpos',word_height_right_limit hk hb v θ hpos]
++    rw [show x+(r-x)=r by ring,show v+z=p.atReal r+u by dsimp [z]; ring,hl.2,zero_mul,add_zero]
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketInverse.lean b/IGBlueprint/Lib/N5_2PocketInverse.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..932089d3bed0e19b5b9256a747feecdeebfac2bb
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketInverse.lean
+@@ -0,0 +1,131 @@
++import IGBlueprint.Lib.N5_2RestrictedLaunch
++import IGBlueprint.Lib.N4_1Seg
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N6_6Region IGBlueprint.Lib.N5_2L IGBlueprint.Lib.N4_1
++
++/-- The pocket inverse is holomorphic on the actual pocket domain and
++its real argument lift is the negative forward lift at the inverse point. -/
++theorem pocket_inverse_facts {p : Pocket} {c : Curve} (hp : p.ofChord c) :
++    let f := localCoord p.chart
++    let g := localCoord (InverseOn p.chart (closure half))
++    MapsTo g (points p.dom) H ∧ LeftInvOn g f H ∧ RightInvOn g f (points p.dom) ∧
++      DifferentiableOn ℂ g (points p.dom) ∧ Lift (points p.dom) g (fun z=> -p.arg (g z)) := by
++  intro f g
++  obtain ⟨hf,hm,hi,himg,_⟩ := N4_5J.pocket_facts hp
++  have hgf : LeftInvOn g f H := by
++    intro z hz
++    have hpt : pt (f z)=p.chart (pt z) := by
++      apply N17_2Chart.pt_value
++      obtain ⟨w,_,he⟩ := (pocket_chart hp).2.2.1 (show pt z∈half from ⟨_,hz,rfl⟩)
++      change p.chart (pt z)≠pole
++      rw [←he]
++      exact OnePoint.coe_ne_infty _
++    change value (InverseOn p.chart (closure half) (pt (f z)))=z
++    rw [hpt,N6_6Branch.inverse_at hp (N4_5.pt_mem_closure_half hz.le)]
++    rfl
++  have hgm : MapsTo g (points p.dom) H := by
++    intro z hz
++    obtain ⟨u,hu,rfl⟩ := himg.symm ▸ hz
++    rw [hgf hu]
++    exact hu
++  have hfg : RightInvOn g f (points p.dom) := by
++    intro z hz
++    obtain ⟨u,hu,rfl⟩ := himg.symm ▸ hz
++    rw [hgf hu]
++  exact ⟨hgm,hgf,hfg,inverse_lift N5_2L.isOpen_H p.dom.isOpen hf hp.2.2.2.2.2.2.2.2.2.1 hgf hfg hgm⟩
++
++/-- The inverse chart on the actual base is finite and strictly order
++preserving in the real coordinate. -/
++theorem pocket_inverse_base {p : Pocket} {c : Curve} (hp : p.ofChord c) :
++    let S := {y : ℝ | realPt y∈p.base}
++    (∀ y∈S,InverseOn p.chart (closure half) (realPt y)=realPt (p.realInv y)) ∧
++    StrictMonoOn p.realInv S ∧
++    ∀ y∈S,p.realInv y∈p.side.ray ∧ p.atReal (p.realInv y)=y := by
++  intro S
++  have h (y : ℝ) (hy : y∈S) : ∃ x∈p.side.ray,p.chart (realPt x)=realPt y := by
++    obtain ⟨_,⟨x,hx,rfl⟩,he⟩ := hy
++    exact ⟨x,hx,he⟩
++  have hread (y : ℝ) (hy : y∈S) : p.realInv y∈p.side.ray ∧ p.atReal (p.realInv y)=y := by
++    obtain ⟨x,hx,he⟩ := h y hy
++    rw [N6_6.realInv_of_chart hp he]
++    exact ⟨hx,by rw [Pocket.atReal,he]; rfl⟩
++  refine ⟨?_,?_,hread⟩
++  · intro y hy
++    obtain ⟨x,hx,he⟩ := h y hy
++    rw [N6_6.realInv_of_chart hp he,←he,N6_6Branch.inverse_at hp (N9_8.realPt_mem_closure_half x)]
++  · intro y hy z hz hyz
++    have hr := hread y hy
++    have hr' := hread z hz
++    by_contra hn
++    have h := (N5_3.pocket_atReal_strictMono hp).monotoneOn hr'.1 hr.1 (le_of_not_gt hn)
++    rw [hr.2,hr'.2] at h
++    exact hyz.not_ge h
++
++/-- Any fixed physical nest with closed outer cap inside the holder
++pocket and its genuine base admits the actual inverse pocket launch. -/
++theorem pocket_inverse_launch {p : Pocket} {c : Curve} (hp : p.ofChord c)
++    {N : Nest} (hN : N.valid) {w : Word} (hw : w.ready) {x y : ℝ}
++    (h0 : p.chart (realPt x)=realPt y)
++    (hsafe : MapsTo (translate (y:ℂ)) (closure (onSphere N.outer.inside)) (onSphere p.dom∪p.base)) :
++    let f := InverseOn p.chart (closure half)
++    let A : Launch := ⟨w,embedAt f y x,fun z=> -p.arg (localCoord f (z+y))⟩
++    A.valid N := by
++  intro f A
++  obtain ⟨hgm,hgf,hfg,hgd,hga⟩ := pocket_inverse_facts hp
++  obtain ⟨hbase,hm,hbr⟩ := pocket_inverse_base hp
++  have hcl : MapsTo (translate (y:ℂ)) (closure (onSphere N.outer.inside)) (closure (onSphere p.dom)) :=
++    hsafe.mono_right (union_subset subset_closure (base_closure hp))
++  have hfi : InjOn f (closure (onSphere p.dom)) := by
++    intro a ha b hb he
++    rw [←N6_6Branch.closed_image hp] at ha hb
++    obtain ⟨u,hu,rfl⟩ := ha
++    obtain ⟨v,hv,rfl⟩ := hb
++    rw [show f (p.chart u)=u from N6_6Branch.inverse_at hp hu,show f (p.chart v)=v from N6_6Branch.inverse_at hp hv] at he
++    rw [he]
++  have hF : MapsTo f (onSphere p.dom) half := by
++    intro z hz
++    rw [←N9_8.image_half hp] at hz
++    obtain ⟨u,hu,rfl⟩ := hz
++    rw [show f (p.chart u)=u from N6_6Branch.inverse_at hp (subset_closure hu)]
++    exact hu
++  have hOpen (z : ℂ) (hz : z∈points N.outer.inside) : z+y∈points p.dom := by
++    have hn := hsafe (subset_closure (show pt z∈onSphere N.outer.inside from ⟨_,hz,rfl⟩))
++    change pt (z+y)∈onSphere p.dom∪p.base at hn
++    rcases hn with hn|hn
++    · obtain ⟨a,ha,he⟩ := hn
++      exact (OnePoint.coe_injective he) ▸ ha
++    · obtain ⟨u,_,he⟩ := hp.2.2.2.2.2.1 hn
++      have hH : 0<(z+y).im := add_real_mem (inside_le_hWin hN.2.2.1 hz) y
++      rw [←OnePoint.coe_injective he] at hH
++      simp at hH
++  have hfin (z : Sph) (hz : z∈closure (onSphere N.outer.inside)) : f (translate (y:ℂ) z)≠pole := by
++    rcases hsafe hz with hd|hb
++    · intro he
++      obtain ⟨a,ha,hae⟩ := hF hd
++      exact OnePoint.coe_ne_infty a (hae.trans he)
++    · obtain ⟨r,_,he⟩ := hp.2.2.2.2.2.1 hb
++      have hrb : realPt r∈p.base := by rw [he]; exact hb
++      rw [←he]
++      change InverseOn p.chart (closure half) (realPt r)≠pole
++      rw [hbase r hrb]
++      exact OnePoint.coe_ne_infty (p.realInv r:ℂ)
++  have hflat (r : ℝ) (hr : r∈N.outer.flat) : realPt (r+y)∈p.base := by
++    have hn := hsafe (IGBlueprint.Lib.N4_1.realPt_mem_closure hN.2.2.1 hr)
++    have he : translate (y:ℂ) (realPt r)=realPt (r+y) := by
++      change pt ((r:ℂ)+y)=pt ((r+y:ℝ):ℂ)
++      rw [ofReal_add]
++    rw [he] at hn
++    rcases hn with hd|hb
++    · exact ((N4_5B.realPt_mem_frontier (r+y)).2 (dom_in hp hd).1).elim
++    · exact hb
++  have h0' : f (realPt y)=realPt x := by
++    rw [←h0]
++    exact N6_6Branch.inverse_at hp (N9_8.realPt_mem_closure_half x)
++  exact launch_valid_restricted hN hw (N6_6Branch.inverse_continuous hp) hfi hF hgd hga hcl hOpen hfin hbase hm h0' hflat
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketLanding.lean b/IGBlueprint/Lib/N5_2PocketLanding.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a71b6c6d2d300670b7b52fab0765c0da0ea1265
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketLanding.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N5_2ThresholdProfile
++import IGBlueprint.Lib.N5_4Mirror
++import IGBlueprint.Lib.N1_1LiftMeas
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++open scoped NNReal ENNReal Classical ComplexConjugate
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- A finite terminal stage has its genuine Loewner endpoint as the
++endpoint of the quotient curve. -/
++theorem finish_stage {a : Stage} (ha : a∈PathMeasurable.good) (hf : a.life<⊤) :
++    a.path.finish=pt (a.η a.life.toNNReal) := by
++  rw [PathMeasurable.path_eq_raw ha,N4_3Rep.finish_ofRaw,PathMeasurable.raw_apply,if_pos ha]
++  change a.fromTime 1=pt (a.η a.life.toNNReal)
++  simp [Stage.fromTime,Stage.endPoint,hf.ne]
++
++/-- The pure right threshold profile gives a chordal curve whose
++finite endpoint is a real point strictly beyond the outermost site. -/
++theorem ae_chordal_landing_right {q : ℝ} (hq : flowing q) {w : Word} (hw : w.ordered)
++    {R : ℝ} (hR : 0<R) (hmax : ∀ i : Fin w.right.length,w.xR i ≤ R)
++    (hcut : w.cum .right R= -2) (hprev : ∀ r,0 ≤ r → r<R → -2<w.cum .right r)
++    (hleft : ∀ r,0 ≤ r → -2<w.cum .left r) :
++    ∀ᵐ c ∂chordal q w,c.finish≠pole ∧ (value c.finish).im=0 ∧ R<(value c.finish).re := by
++  have hF : Measurable fun c : Curve=>c.finish := N1_1.measurable_run 1
++  have hV := N1_1.measurable_value.comp hF
++  have hM : MeasurableSet {c : Curve | c.finish≠pole ∧ (value c.finish).im=0 ∧ R<(value c.finish).re} :=
++    ((measurableSet_eq_fun hF measurable_const).compl).inter
++      ((measurableSet_eq_fun (Complex.continuous_im.measurable.comp hV) measurable_const).inter
++        (measurableSet_lt measurable_const (Complex.continuous_re.measurable.comp hV)))
++  unfold chordal
++  apply (ae_map_iff (PathMeasurable.aemeasurable_path hq.1 hw) hM).2
++  filter_upwards [ae_terminal_of_right_profile hq hw hR hmax hcut hprev hleft,
++    N3_2.ae_good (N2_6.isStageLaw_stageLaw hq.1 hw)] with a ha hg
++  rw [finish_stage hg ha.1]
++  exact ⟨OnePoint.coe_ne_infty _,ha.2.1,ha.2.2⟩
++
++/-- Reflection gives the corresponding landing strictly to the left
++of the outermost illegal site. -/
++theorem ae_chordal_landing_left {q : ℝ} (hq : flowing q) {w : Word} (hw : w.ordered)
++    {R : ℝ} (hR : 0<R) (hmax : ∀ i : Fin w.left.length,-w.xL i ≤ R)
++    (hcut : w.cum .left R= -2) (hprev : ∀ r,0 ≤ r → r<R → -2<w.cum .left r)
++    (hright : ∀ r,0 ≤ r → -2<w.cum .right r) :
++    ∀ᵐ c ∂chordal q w,c.finish≠pole ∧ (value c.finish).im=0 ∧ (value c.finish).re< -R := by
++  have h := ae_chordal_landing_right hq (N15_3.ordered_swap hw) hR (R := R)
++      (fun i=>by rw [N15_3.xR_swap]; exact hmax _)
++      (by rw [N5_4.cum_swap]; exact hcut)
++      (fun r hr hR=>by rw [N5_4.cum_swap]; exact hprev r hr hR)
++      (fun r hr=>by rw [N5_4.cum_swap]; exact hright r hr)
++  rw [N15_3.chordal_swap hq.1 hw] at h
++  have h' := ae_of_ae_map (N1_1.measurable_cmap N1_1.iso_mirror).aemeasurable h
++  filter_upwards [h'] with c hc
++  rw [N15_3.finish_cmap] at hc
++  have hfin : c.finish≠pole := by intro he; rw [he] at hc; exact hc.1 rfl
++  have he : c.finish=pt (value c.finish) := (N17_2Chart.pt_value hfin).symm
++  rw [he,N1_1.mirror_pt] at hc
++  refine ⟨hfin,?_,?_⟩
++  · have hh := hc.2.1
++    change (-(star (value c.finish))).im=0 at hh
++    simpa [Complex.neg_im,Complex.conj_im] using hh
++  · have hh := hc.2.2
++    change R< (-(star (value c.finish))).re at hh
++    change R< - (conj (value c.finish)).re at hh
++    rw [Complex.conj_re] at hh
++    linarith
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketReflection.lean b/IGBlueprint/Lib/N5_2PocketReflection.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e6389c8e241b21550282cb026434505b9c0e928
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketReflection.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N5_2L
++import IGBlueprint.Lib.N6_6
++import IGBlueprint.Lib.N5_3PocketWordAssemble
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint QuantumZipper.CA
++
++/-- The genuine pocket coordinate reflects holomorphically across its
++entire open base, with positive real derivative at every finite base
++point. The union of the reflection balls is an open neighbourhood of
++all compact subsets of the genuine base together with the half-plane. -/
++theorem pocket_reflection {p : Pocket} {c : Curve} (hp : p.ofChord c) :
++    let F := schwarzReflect (localCoord p.chart)
++    ∃ U : Set ℂ,IsOpen U ∧ DifferentiableOn ℂ F U ∧
++      H∪Complex.ofReal '' p.side.ray⊆U ∧
++      (∀ x∈p.side.ray,∃ d : ℝ,0<d ∧ deriv F x=d) ∧
++      EqOn F (localCoord p.chart) (closure H) := by
++  intro F
++  let U := H∪⋃ x : p.side.ray,Metric.ball ((x.val:ℝ):ℂ) |x.val|
++  have hU : IsOpen U := N5_2L.isOpen_H.union (isOpen_iUnion fun _=>Metric.isOpen_ball)
++  have hsub : H∪Complex.ofReal '' p.side.ray⊆U := by
++    rintro z (hz|⟨x,hx,rfl⟩)
++    · exact Or.inl hz
++    · right
++      have hx0 : x≠0 := fun he=>by subst x; simp [Side.ray] at hx
++      exact mem_iUnion.2 ⟨⟨x,hx⟩,Metric.mem_ball_self (abs_pos.2 hx0)⟩
++  have hF : EqOn F (localCoord p.chart) (closure H) := by
++    intro z hz
++    have hz' : 0≤z.im := by
++      change z∈closure QuantumZipper.H at hz
++      rw [InteractingSLE.closure_H] at hz
++      exact hz
++    exact if_pos hz'
++  refine ⟨U,hU,?_,hsub,?_,hF⟩
++  · intro z hz
++    rcases hz with hz|hz
++    · have hfd := (N4_5J.pocket_facts hp).1
++      have he : F=ᶠ[𝓝 z] localCoord p.chart :=
++        Filter.mem_of_superset (N5_2L.isOpen_H.mem_nhds hz) (fun _ ht=>hF (subset_closure ht))
++      exact ((hfd.differentiableAt (N5_2L.isOpen_H.mem_nhds hz)).congr_of_eventuallyEq he).differentiableWithinAt
++    · obtain ⟨x,hx⟩ := mem_iUnion.1 hz
++      have hR := (N6_6.base_conformal_and_realDerivatives hp x.2 (N4_5ZE.base_pt hp x.2).1).1
++      exact (hR.differentiableOn_schwarzReflect.differentiableAt (Metric.isOpen_ball.mem_nhds hx)).differentiableWithinAt
++  · intro x hx
++    have hR := (N6_6.base_conformal_and_realDerivatives hp hx (N4_5ZE.base_pt hp hx).1).1
++    have hx0 : x≠0 := fun he=>by subst x; simp [Side.ray] at hx
++    have hpos := hR.deriv_schwarzReflect_pos (Metric.mem_ball_self (abs_pos.2 hx0))
++    refine ⟨(deriv F x).re,hpos.2,Complex.ext rfl ?_⟩
++    simpa using hpos.1
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketSafe.lean b/IGBlueprint/Lib/N5_2PocketSafe.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..940820cd9c5f7e1fbda75e0cae168935275d159e
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketSafe.lean
+@@ -0,0 +1,52 @@
++import IGBlueprint.Lib.N6_6Region
++import IGBlueprint.Lib.N5_2L
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N6_6Region IGBlueprint.Lib.N5_2L
++
++/-- A pocket together with its genuine open base is relatively open in
++the physical closed half-plane. The path-facing bank stays outside. -/
++theorem pocket_safe_nhds {p : Pocket} {c : Curve} (hp : p.ofChord c) {z : Sph}
++    (hz : z∈onSphere p.dom∪p.base) :
++    ∃ V : Set Sph,IsOpen V ∧ z∈V ∧ V∩closure half⊆onSphere p.dom∪p.base := by
++  rcases hz with hz|hz
++  · exact ⟨onSphere p.dom,(dom_region hp).1,hz,fun _ h=>Or.inl h.1⟩
++  obtain ⟨x,_,he⟩ := hp.2.2.2.2.2.1 hz
++  subst z
++  have hmiss : realPt x∉c.trace := disjoint_left.1 hp.2.2.2.2.2.2.1 hz
++  obtain ⟨V,hVo,hxV,hV⟩ := half_near (dom_region hp).1 (dom_closed hp) hmiss (base_closure hp hz)
++    ((dom_in hp).trans sdiff_subset)
++  obtain ⟨ε,hε,hbase⟩ := Metric.mem_nhds_iff.1 (N6_6.base_nhds hp hz)
++  let Q := pt '' Metric.ball (x:ℂ) ε
++  have hQo : IsOpen Q := OnePoint.isOpenEmbedding_coe.isOpenMap _ Metric.isOpen_ball
++  refine ⟨V∩Q,hVo.inter hQo,⟨hxV,⟨x,Metric.mem_ball_self hε,rfl⟩⟩,?_⟩
++  intro w hw
++  by_cases hwH : w∈half
++  · exact Or.inl (hV ⟨hw.1.1,hwH⟩)
++  · obtain ⟨a,ha,rfl⟩ := hw.1.2
++    obtain ⟨u,hu⟩ := N4_5B.frontier_real ⟨hw.2,hwH⟩ (OnePoint.coe_ne_infty a)
++    have he : a=(u:ℂ) := OnePoint.coe_injective hu
++    subst a
++    right
++    apply hbase
++    change dist u x<ε
++    rw [Metric.mem_ball,dist_eq_norm,←Complex.ofReal_sub,Complex.norm_real] at ha
++    simpa only [Real.dist_eq,Real.norm_eq_abs] using ha
++
++/-- The physically translated safe set is open on the fixed closed
++half-plane used to select the countable family of caps. -/
++theorem translated_safe_open {p : Pocket} {c : Curve} (hp : p.ofChord c) (y : ℝ) :
++    IsOpen {z : closure half | translate (y:ℂ) z.val∈onSphere p.dom∪p.base} := by
++  apply isOpen_iff_mem_nhds.2
++  intro z hz
++  obtain ⟨V,hV,hz',hsub⟩ := pocket_safe_nhds hp hz
++  have hT : Continuous fun z : closure half=>translate (y:ℂ) z.val := (N5_2.continuous_translate _).comp continuous_subtype_val
++  refine Filter.mem_of_superset ((hV.preimage hT).mem_nhds hz') ?_
++  intro w hw
++  exact hsub ⟨hw,translate_closure (by simp) w.property⟩
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2RestrictedLaunch.lean b/IGBlueprint/Lib/N5_2RestrictedLaunch.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c6c3fbbfcd0dad2175223975b66bdde203a6d9c
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2RestrictedLaunch.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N5_2L
++import IGBlueprint.Lib.N5_2InverseLift
++import IGBlueprint.Lib.N6_6Region
++import IGBlueprint.Lib.N5_3PocketWordAssemble
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N5_2L
++
++/-- Translated coordinate identity on a genuine subdomain where the
++embedding takes finite values. -/
++theorem localCoord_embedAt_on {D : Window} {f : SphereMap} (hm : MapsTo f (onSphere D) half)
++    (x₀ c : ℝ) {z : ℂ} (hz : z+x₀∈points D) :
++    localCoord (embedAt f x₀ c) z=localCoord f (z+x₀)-(c:ℂ) := by
++  obtain ⟨y,_,hy⟩ := hm (show pt (z+x₀)∈onSphere D from ⟨_,hz,rfl⟩)
++  show value (translate (-(c:ℂ)) (f (pt (z+x₀))))=value (f (pt (z+x₀)))-(c:ℂ)
++  rw [←hy]
++  rfl
++
++/-- The comparison launch only needs a conformal coordinate on a
++neighbourhood of its outer cap, even when the rest of the half-plane
++lies outside the pocket. -/
++theorem launch_valid_restricted {N : Nest} (hN : N.valid) {w : Word} (hw : w.ready)
++    {D : Window} {f : SphereMap} {a : ℂ → ℝ} {S : Set ℝ} {g : ℝ → ℝ} {x₀ c : ℝ}
++    (hc : ContinuousOn f (closure (onSphere D))) (hi : InjOn f (closure (onSphere D)))
++    (hm : MapsTo f (onSphere D) half) (hd : DifferentiableOn ℂ (localCoord f) (points D))
++    (ha : Lift (points D) (localCoord f) a)
++    (hcl : MapsTo (translate (x₀:ℂ)) (closure (onSphere N.outer.inside)) (closure (onSphere D)))
++    (hopen : ∀ z∈points N.outer.inside,z+x₀∈points D)
++    (hfin : ∀ z∈closure (onSphere N.outer.inside), f (translate (x₀:ℂ) z)≠pole)
++    (hS : ∀ y∈S, f (realPt y)=realPt (g y)) (hmono : StrictMonoOn g S)
++    (h0 : f (realPt x₀)=realPt c) (hflat : ∀ y∈N.outer.flat,y+x₀∈S) :
++    Launch.valid N ⟨w,embedAt f x₀ c,fun z=>a (z+x₀)⟩ := by
++  refine ⟨hw,embedAt_zero h0,?_,?_,?_,?_,?_,?_,?_,?_⟩
++  · exact (continuous_translate (-(c:ℂ))).comp_continuousOn
++      (hc.comp (continuous_translate (x₀:ℂ)).continuousOn hcl)
++  · intro p hp q hq hpq
++    exact translate_injective (x₀:ℂ) (hi (hcl hp) (hcl hq) (translate_injective (-(c:ℂ)) hpq))
++  · rintro _ ⟨z,hz,rfl⟩
++    apply translate_half (a := -(c:ℂ)) (by simp)
++    apply hm
++    exact ⟨z+x₀,hopen z hz,rfl⟩
++  · rintro ⟨z,hz,he⟩
++    exact hfin z hz (translate_eq_pole he)
++  · intro z hz
++    have hz' := hopen z hz
++    have hdz := (hd _ hz').differentiableAt (D.isOpen.mem_nhds hz')
++    have hg : DifferentiableAt ℂ (fun y=>localCoord f (y+x₀)-(c:ℂ)) z :=
++      (hdz.comp z (differentiableAt_id.add_const (x₀:ℂ))).sub_const _
++    exact hg.differentiableWithinAt.congr (fun y hy=>localCoord_embedAt_on hm x₀ c (hopen y hy))
++      (localCoord_embedAt_on hm x₀ c hz')
++  · refine ⟨ha.1.comp (continuous_id.add continuous_const).continuousOn hopen,fun z hz=>?_⟩
++    have hz' := hopen z hz
++    have hev : localCoord (embedAt f x₀ c)=ᶠ[𝓝 z] fun y=>localCoord f (y+x₀)-(c:ℂ) := by
++      filter_upwards [(continuous_id.add continuous_const).continuousAt (D.isOpen.mem_nhds hz')] with y hy
++      exact localCoord_embedAt_on hm x₀ c hy
++    rw [hev.deriv_eq,deriv_sub_const,deriv_comp_add_const]
++    exact ha.2 _ hz'
++  · intro x hx y hy hxy
++    rw [wall_embedAt hS (hflat x hx),wall_embedAt hS (hflat y hy)]
++    exact sub_lt_sub_right (hmono (hflat x hx) (hflat y hy) (by linarith)) _
++  · intro x hx
++    rw [wall_embedAt hS (hflat x hx)]
++    exact embedAt_real hS (hflat x hx)
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2SegmentTransfer.lean b/IGBlueprint/Lib/N5_2SegmentTransfer.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..04926f5e4a2cafcfefcbe8ad06831f1ff48979f3
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2SegmentTransfer.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N4_1PhysicalRecordTrace
++import IGBlueprint.Lib.N4_1SegmentMap
++import IGBlueprint.Lib.N15_1Simple
++import IGBlueprint.Lib.N5_2L
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1
++
++/-- An initial subarc that avoids a closed stopping edge is retained
++in the curve stopped on that edge. -/
++theorem prefix_mem_through {c : Curve} {E : Set Sph} {t : ℝ} (ht : t∈unitInterval)
++    (he : ∀ s∈Icc 0 t,c.run s∉E) : c.run t∈(c.through E).trace := by
++  have ht' : t ≤ c.firstTime E := by
++    unfold Curve.firstTime
++    apply le_csInf (insert_nonempty _ _)
++    rintro s (rfl|⟨hs,hsE⟩)
++    · exact ht.2
++    · exact le_of_not_gt fun h=>he s ⟨hs.1,h.le⟩ hsE
++  unfold Curve.through
++  rw [N15_1.trace_part c le_rfl (firstTime_mem c E).1 (firstTime_mem c E).2]
++  exact ⟨t,⟨ht.1,ht'⟩,rfl⟩
++
++/-- A matched directed record in a fixed physical nest transfers every
++local prefix value before its first cap exit to the actual ambient trace. -/
++theorem physical_point_of_common_record {q : ℝ} {N : Nest} (hN : N.valid)
++    {w : Word} (hw : w.ready) {A : Launch} (hA : A.valid N)
++    {b l : Curve} (hb0 : b.start=pt 0) (hb : b.trace⊆closure half)
++    (hl0 : l.start=pt 0) (hl : l.trace⊆closure half)
++    (hrec : (⟨w,id,fun _=>0⟩ : Launch).segment N b=A.segment N l)
++    {F : SphereMap} (hF : ∀ z∈closure (onSphere N.outer.inside),F (A.embed z)=z)
++    {t : ℝ} (ht : t∈unitInterval) (hbefore : ∀ s∈Icc 0 t,F (l.run s)∉N.inner.edge.trace) :
++    F (l.run t)∈b.trace := by
++  have havoid (s : ℝ) (hs : s∈Icc 0 t) : l.run s∉A.embed '' N.inner.edge.trace := by
++    rintro ⟨z,hz,he⟩
++    have hzc : z∈closure (onSphere N.outer.inside) := closure_inner_subset hN
++      (frontier_subset_closure (frontier_of_valid hN.1 ▸ Or.inl hz))
++    exact hbefore s hs (he ▸ (hF z hzc).symm ▸ hz)
++  have hh := prefix_mem_through ht havoid
++  have hseg := launch_segment_map_spec hN hA hl0 hl
++  rw [←hseg.2,trace_map_compact isClosed_closure.isCompact hseg.1 hA.2.2.1] at hh
++  obtain ⟨z,hz,he⟩ := hh
++  have hze := hF z (hseg.1 hz)
++  have hId := launch_segment_map_spec hN (N5_2L.launch_valid_id hN hw) hb0 hb
++  have hz' : z∈((⟨w,id,fun _=>0⟩ : Launch).segment N b).trace := hrec.symm ▸ hz
++  have hId' : (⟨w,id,fun _=>0⟩ : Launch).segment N b=b.through N.inner.edge.trace := by
++    have he := hId.2
++    change (((⟨w,id,fun _=>0⟩ : Launch).segment N b).map id)=b.through (id '' N.inner.edge.trace) at he
++    simpa only [N1_1.map_id,image_id] using he
++  rw [hId'] at hz'
++  have he' : F (l.run t)=z := by rw [←he,hze]
++  rw [he']
++  exact (trace_through_subset b _ hz' |> fun ha=>by
++    obtain ⟨s,hs,rfl⟩ := ha
++    exact ⟨s,⟨hs.1,hs.2.trans (firstTime_mem b N.inner.edge.trace).2⟩,rfl⟩)
++
++end IGBlueprint.Lib.N5_2

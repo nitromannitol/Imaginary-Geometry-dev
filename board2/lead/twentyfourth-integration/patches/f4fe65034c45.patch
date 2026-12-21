@@ -1,0 +1,583 @@
+diff --git a/IGBlueprint/Lib/N4_1AmbientChartDomain.lean b/IGBlueprint/Lib/N4_1AmbientChartDomain.lean
+new file mode 100644
+index 00000000..abeb5b0f
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientChartDomain.lean
+@@ -0,0 +1,91 @@
++import IGBlueprint.Lib.N4_1CompositeSymmetry
++import IGBlueprint.Lib.N4_5X
++import IGBlueprint.Lib.N4_1AmbientImageNeighborhood
++import IGBlueprint.Lib.N4_1AmbientCorrectionBound
++
++/-! The upper domain of the moving composite chart is globally
++univalent. Its reflected local image neighborhoods consequently control
++all active points of the original domain. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric QuantumZipper InteractingSLE ConformalImage Zhan.Retarget
++open scoped NNReal ComplexConjugate
++namespace IGBlueprint.Lib.N4_1
++
++theorem ambient_composite_upper {a t : ℝ} (ha : 0<a) {w vk : ℝ≥0 → ℝ}
++    {E : Set ℂ} (hE : IsHPHull E) :
++    let D := H ∩ (mobC a w vk t) ⁻¹' Eᶜ
++    let F := reflectMapOut (mapOut E) ∘ mobC a w vk t
++    MapsTo F D H ∧ InjOn F D := by
++  intro D F
++  have hmap : MapsTo (mobC a w vk t) D (H \ E) := fun z hz =>
++    ⟨mobC_mem_H ha t hz.1,hz.2⟩
++  have hmapout := (ConformalImage.isMapOut_mapOut hE).1.2
++  have he (z : ℂ) (hz : z∈D) : F z=mapOut E (mobC a w vk t z) :=
++    reflectMapOut_of_pos _ (hmap hz).1
++  refine ⟨fun z hz => by rw [he z hz]; exact hmapout.mapsTo (hmap hz),?_⟩
++  intro z hz q hq h
++  rw [he z hz,he q hq] at h
++  have hn (z : ℂ) (hz : z∈D) : z≠(vk t.toNNReal:ℂ) := by
++    intro he
++    have hpos : 0<z.im := hz.1
++    rw [he,ofReal_im] at hpos
++    exact (lt_irrefl _ hpos).elim
++  exact mobC_injOn ha w vk t (hn z hz) (hn q hq)
++    (hmapout.injOn (hmap hz) (hmap hq) h)
++
++theorem ambient_composite_ball_bound {a t : ℝ} (ha : 0<a) {w vk : ℝ≥0 → ℝ}
++    {E : Set ℂ} (hE : IsHPHull E) {x r d K A : ℝ}
++    (hr : 0<r) (hd : 0<d) (hK : 0≤K) (hA : 0≤A)
++    (hclear : ∀ z∈ball (x:ℂ) r, mobC a w vk t z∉E)
++    (hhol : DifferentiableOn ℂ (reflectMapOut (mapOut E) ∘ mobC a w vk t) (ball (x:ℂ) r))
++    (hinj : InjOn (reflectMapOut (mapOut E) ∘ mobC a w vk t) (ball (x:ℂ) r))
++    {b : ℝ} (hb : d≤b) (hbA : |b|≤A)
++    (hder : deriv (reflectMapOut (mapOut E) ∘ mobC a w vk t) (x:ℂ)=(b:ℂ))
++    (hsmall : ∀ z∈ball (x:ℂ) r, ‖driverCorrection (reflectMapOut (mapOut E) ∘ mobC a w vk t) (x:ℂ) z‖≤K) :
++    let D := H ∩ (mobC a w vk t) ⁻¹' Eᶜ
++    let F := reflectMapOut (mapOut E) ∘ mobC a w vk t
++    ∀ z∈D, F (x:ℂ)≠F z ∧ ‖driverCorrection F (x:ℂ) z‖≤K+(A/(r*d/4)+1/r) := by
++  intro D F z hz
++  have hD := ambient_composite_upper ha (w:=w) (vk:=vk) (t:=t) hE
++  have hsub : ball (x:ℂ) r ∩ H ⊆ D := fun q hq => ⟨hq.2,hclear q hq.1⟩
++  have hconj (q : ℂ) (hq : q∈ball (x:ℂ) r) : F (conj q)=conj (F q) := by
++    by_cases hq0 : q.im=0
++    · have he : conj q=q := by apply Complex.ext <;> simp [hq0]
++      have hcont := hhol.continuousOn.continuousAt (isOpen_ball.mem_nhds hq)
++      have hc : ContinuousAt (fun z => F (conj z)) q :=
++        (show ContinuousAt F (conj q) by rwa [he]).comp continuous_conj.continuousAt
++      have hc' : ContinuousAt (fun z => conj (F z)) q := continuous_conj.continuousAt.comp hcont
++      have hlim : ∀ᶠ z in 𝓝[H] q, F (conj z)=conj (F z) := by
++        filter_upwards [self_mem_nhdsWithin] with z hz
++        exact composite_chart_conj_off ha w vk t _ (show 0<z.im from hz).ne'
++      haveI : NeBot (𝓝[H] q) := by
++        have hqreal : ((q.re:ℝ):ℂ)=q := by apply Complex.ext <;> simp [hq0]
++        rw [←hqreal]
++        exact N4_5X.nhdsWithin_QH_neBot _
++      exact tendsto_nhds_unique (hc.continuousWithinAt.congr' hlim) hc'.continuousWithinAt
++    · exact composite_chart_conj_off ha w vk t _ hq0
++  have hreal : (F (x:ℂ)).im=0 := by
++    have hc := hconj (x:ℂ) (mem_ball_self hr)
++    rw [conj_ofReal] at hc
++    have he := congrArg Complex.im hc
++    rw [conj_im] at he
++    linarith
++  have hne : F (x:ℂ)≠F z := by
++    intro he
++    have hp : 0<(F z).im := hD.1 hz
++    rw [←he,hreal] at hp
++    exact (lt_irrefl _ hp).elim
++  have hxz : (x:ℂ)≠z := by
++    intro he
++    have hp : 0<z.im := hz.1
++    rw [←he,ofReal_im] at hp
++    exact (lt_irrefl _ hp).elim
++  have hnorm : d≤‖deriv F (x:ℂ)‖ := by rw [hder,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (hd.trans_le hb)]; exact hb
++  have hcover := ambient_image_halfball hr hd hhol hinj hnorm (fun q hq => hD.1 (hsub hq)) hconj
++  have hcover' : ball (F (x:ℂ)) (r*d/4) ∩ H ⊆ F '' (ball (x:ℂ) r ∩ D) :=
++    hcover.trans (image_mono fun q hq => ⟨hq.1,hsub hq⟩)
++  refine ⟨hne,ambient_correction_bound hr (by positivity) hK hA hxz hne hder hbA (fun h => hsmall z (by rwa [mem_ball,dist_eq_norm])) ?_⟩
++  exact fun h => ambient_inverse_neighborhood_separation hD.2 hz (hD.1 hz) hcover' h
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientJumpLimit.lean b/IGBlueprint/Lib/N4_1AmbientJumpLimit.lean
+new file mode 100644
+index 00000000..32d0bf0c
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientJumpLimit.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N4_1JumpBranch
++import IGBlueprint.Lib.N4_1RemoteJump
++import IGBlueprint.Lib.N4_1SegmentFamily
++
++/-! The shared jump differences tend to zero through collisions as
++soon as the corresponding divided difference reaches its positive
++real limit. This only requires continuity on the actual reflected
++chart rectangle. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++open scoped Real
++namespace IGBlueprint.Lib.N4_1
++
++theorem ambient_dslope_continuousOn {J : Set ℝ} {O : Set ℂ} (hO : IsOpen O) (hOc : Convex ℝ O)
++    {f : ℝ → ℂ → ℂ} (hf : ∀ t∈J, DifferentiableOn ℂ (f t) O)
++    (h₁ : ContinuousOn (fun p : ℝ × ℂ => deriv (f p.1) p.2) (J ×ˢ O)) :
++    ContinuousOn (fun p : ℝ × (ℂ × ℂ) => dslope (f p.1) p.2.1 p.2.2) (J ×ˢ (O ×ˢ O)) := by
++  apply continuousOn_iff_continuous_domRestrict.2
++  let X := ↥(J ×ˢ (O ×ˢ O))
++  let g (p : X × ℂ) : ℝ × ℂ := (p.1.val.1,p.2)
++  have hg : Continuous g := by dsimp [g,X]; fun_prop
++  have hgO : MapsTo g (univ ×ˢ O) (J ×ˢ O) := fun p hp => ⟨p.1.property.1,hp.2⟩
++  exact continuous_dslope_family (X:=X) (f:=fun x => f x.val.1) (w:=fun x => x.val.2.1) (v:=fun x => x.val.2.2)
++    hO hOc (continuous_fst.comp (continuous_snd.comp continuous_subtype_val))
++    (continuous_snd.comp (continuous_snd.comp continuous_subtype_val))
++    (fun x => x.property.2.1) (fun x => x.property.2.2) (fun x => hf _ x.property.1)
++    (h₁.comp hg.continuousOn hgO)
++
++theorem ambient_shared_jump_limit {ι : Type*} {L : Filter ι} {f : ι → ℂ → ℂ} {v z : ι → ℂ}
++    {b : ℝ} (hb : 0<b) (h : Tendsto (fun t => dslope (f t) (v t) (z t)) L (𝓝 (b:ℂ)))
++    (hupper : ∀ᶠ t in L, (v t).im<(z t).im ∧ (f t (v t)).im<(f t (z t)).im) :
++    Tendsto (fun t => arg (f t (z t)-f t (v t))-arg (z t-v t)) L (𝓝 0) := by
++  have hslit : (b:ℂ)∈slitPlane := ofReal_mem_slitPlane.2 hb
++  have harg := (continuousAt_arg hslit).tendsto.comp h
++  rw [arg_ofReal_of_nonneg hb.le] at harg
++  apply harg.congr'
++  filter_upwards [hupper] with t ht
++  rw [← (shared_jump ht.1 ht.2).2,log_im]
++  rfl
++
++theorem ambient_remote_left_limit {ι : Type*} {L : Filter ι} {z : ι → ℂ} {v : ι → ℝ}
++    {δ : ℝ} (hd : 0<δ) (hgap : ∀ᶠ t in L, v t+δ≤(z t).re)
++    (hlim : Tendsto (fun t => (z t).im) L (𝓝 0)) :
++    Tendsto (fun t => arg (z t-v t)) L (𝓝 0) := by
++  have h := hlim.abs.const_mul δ⁻¹
++  simp only [abs_zero,mul_zero] at h
++  apply squeeze_zero_norm' _ h
++  filter_upwards [hgap] with t ht
++  simpa only [Real.norm_eq_abs] using remote_left_bound hd ht
++
++theorem ambient_remote_right_limit {ι : Type*} {L : Filter ι} {z : ι → ℂ} {v : ι → ℝ}
++    {δ : ℝ} (hd : 0<δ) (hgap : ∀ᶠ t in L, (z t).re+δ≤v t ∧ 0<(z t).im)
++    (hlim : Tendsto (fun t => (z t).im) L (𝓝 0)) :
++    Tendsto (fun t => π-arg (z t-v t)) L (𝓝 0) := by
++  have h := hlim.abs.const_mul δ⁻¹
++  simp only [abs_zero,mul_zero] at h
++  apply squeeze_zero_norm' _ h
++  filter_upwards [hgap] with t ht
++  simpa only [Real.norm_eq_abs] using remote_right_bound hd ht.1 ht.2
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientLocalCorrection.lean b/IGBlueprint/Lib/N4_1AmbientLocalCorrection.lean
+new file mode 100644
+index 00000000..10642e70
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientLocalCorrection.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N4_1DriverCorrection
++import Mathlib.Topology.Instances.Real.Lemmas
++
++/-! A compact rectangle in a moving holomorphic chart controls all
++regularized divided differences in that rectangle. Local bounds on a
++compact time interval then give one global bound. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N4_1
++
++theorem ambient_rectangle_correction {J : Set ℝ} {O B : Set ℂ} (hJ : IsCompact J)
++    (hB : IsCompact B) (hBO : B⊆O) (hO : IsOpen O) (hOc : Convex ℝ O)
++    {w : ℝ → ℂ} (hw : Continuous w) (hwO : ∀ t∈J, w t∈O)
++    {f : ℝ → ℂ → ℂ} (hf : ∀ t∈J, DifferentiableOn ℂ (f t) O ∧ InjOn (f t) O)
++    (ha : ∀ t∈J, deriv (f t) (w t)≠0)
++    (h₁ : ContinuousOn (fun p : ℝ × ℂ => deriv (f p.1) p.2) (J ×ˢ O))
++    (h₂ : ContinuousOn (fun p : ℝ × ℂ => deriv (deriv (f p.1)) p.2) (J ×ˢ O)) :
++    ∃ K>0, ∀ t∈J, ∀ z∈B, ‖driverCorrection (f t) (w t) z‖≤K := by
++  let X := ↥(J ×ˢ B)
++  letI : CompactSpace X := isCompact_iff_compactSpace.mp (hJ.prod hB)
++  let g (p : X × ℂ) : ℝ × ℂ := (p.1.val.1,p.2)
++  have hg : Continuous g := by
++    dsimp [g,X]
++    fun_prop
++  have hgO : MapsTo g (univ ×ˢ O) (J ×ˢ O) := fun p hp => ⟨p.1.property.1,hp.2⟩
++  obtain ⟨K,hK,hb⟩ := bounded_correction (X:=X) (f:=fun p => f p.val.1)
++    (w:=fun p => w p.val.1) (v:=fun p => p.val.2) hO hOc
++    (hw.comp (continuous_fst.comp continuous_subtype_val)) (continuous_snd.comp continuous_subtype_val)
++    (fun p => hwO _ p.property.1) (fun p => hBO p.property.2)
++    (fun p => (hf _ p.property.1).1) (fun p => (hf _ p.property.1).2) (fun p => ha _ p.property.1)
++    (h₁.comp hg.continuousOn hgO) (h₂.comp hg.continuousOn hgO)
++  exact ⟨K,hK,fun t ht z hz => hb ⟨(t,z),ht,hz⟩⟩
++
++theorem ambient_compact_local_bound {I : Set ℝ} (hI : IsCompact I)
++    {D : ℝ → Set ℂ} {F : ℝ → ℂ → ℂ} {w : ℝ → ℂ}
++    (hlocal : ∀ t∈I, ∃ C : ℝ, ∀ᶠ u in 𝓝[I] t,
++      ∀ z∈D u, ‖driverCorrection (F u) (w u) z‖≤C) :
++    ∃ K>0, ∀ t∈I, ∀ z∈D t, ‖driverCorrection (F t) (w t) z‖≤K := by
++  let X := ↥I
++  letI : CompactSpace X := isCompact_iff_compactSpace.mp hI
++  let U (n : ℕ) : Set X := interior {t | ∀ z∈D t.val, ‖driverCorrection (F t.val) (w t.val) z‖≤(n:ℝ)}
++  have hcover : (univ : Set X) ⊆ ⋃ n, U n := by
++    intro t ht
++    obtain ⟨C,hC⟩ := hlocal t t.property
++    obtain ⟨n,hn⟩ := exists_nat_gt C
++    refine mem_iUnion.2 ⟨n,mem_interior_iff_mem_nhds.2 ?_⟩
++    have hm : Filter.Tendsto (Subtype.val : X → ℝ) (𝓝 t) (𝓝[I] t.val) :=
++      tendsto_nhdsWithin_iff.2 ⟨continuous_subtype_val.continuousAt,Eventually.of_forall fun u => u.property⟩
++    have he : ∀ᶠ u : X in 𝓝 t, ∀ z∈D u.val, ‖driverCorrection (F u.val) (w u.val) z‖≤C := hm hC
++    exact he.mono fun u hu z hz => (hu z hz).trans hn.le
++  obtain ⟨s,hs⟩ := isCompact_univ.elim_finite_subcover U (fun _ => isOpen_interior) hcover
++  let K := 1+∑ n∈s,(n:ℝ)
++  have hK : 0<K := by dsimp [K]; positivity
++  refine ⟨K,hK,?_⟩
++  intro t ht z hz
++  have hmem := hs (show (⟨t,ht⟩:X)∈univ from mem_univ _)
++  obtain ⟨n,hn⟩ := mem_iUnion.1 hmem
++  obtain ⟨hns,hnU⟩ := mem_iUnion.1 hn
++  have hb := interior_subset hnU z hz
++  exact hb.trans ((Finset.single_le_sum (fun n _ => Nat.cast_nonneg n) hns).trans (le_add_of_nonneg_left zero_le_one))
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientProtectedBound.lean b/IGBlueprint/Lib/N4_1AmbientProtectedBound.lean
+new file mode 100644
+index 00000000..bf2e5b4f
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientProtectedBound.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N4_1AmbientChartDomain
++import IGBlueprint.Lib.N4_1AmbientLocalCorrection
++import IGBlueprint.Lib.N4_1ProtectedChartClock
++
++/-! Compactness of a full protected stopped record gives one spatial
++Poisson discrepancy bound, uniformly over all active points. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal ENNReal
++open InteractingSLE QuantumZipper ConformalImage Zhan.Retarget
++namespace IGBlueprint.Lib.N4_1
++variable {W : ℝ → ℝ} {T : ℝ≥0} {a l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
++
++set_option maxHeartbeats 700000 in
++theorem ProtectedChartGeometry.ambient_uniform_correction (hW : Continuous W) (hW0 : W 0=0)
++    (p : ProtectedChartGeometry W T a l r K φ) (hl : l<0) (hr : 0<r) (hra : r<a)
++    (hK : IsHPHull K) (hφ : IsMapOut K φ) :
++    let E := fun t => obstacle p.V K (p.C t)
++    let F := fun t => reflectMapOut (mapOut (E t)) ∘ mobC a (fun u => W u) p.vk t
++    let D := fun t => H ∩ (mobC a (fun u => W u) p.vk t) ⁻¹' (E t)ᶜ
++    ∃ M>0, ∀ t∈Icc 0 (T:ℝ), ∀ z∈D t, ‖driverCorrection (F t) (W t) z‖≤M := by
++  intro E F D
++  let I := Icc (0:ℝ) (T:ℝ)
++  let B := fun t => (deriv (F t) (W t:ℂ)).re
++  obtain ⟨hc,_,_,_,_⟩ := p.clock_read hW hW0 hl hr hra hK hφ
++  have hBc : ContinuousOn B I := by
++    refine hc.congr (fun t ht => ?_)
++    have he := p.canonical_eq hW hK (Real.toNNReal_le_iff_le_coe.2 ht.2)
++    simpa only [B,F,E,ProtectedChartGeometry.C,Real.coe_toNNReal _ ht.1] using congrArg (fun f => (deriv f (W t:ℂ)).re) he.symm
++  have hb (t : ℝ) (ht : t∈I) : 0<B t ∧ deriv (F t) (W t:ℂ)=(B t:ℂ) := (p.driver t ht).2
++  obtain ⟨u,hu,hmin⟩ := isCompact_Icc.exists_isMinOn (show I.Nonempty from ⟨0,le_rfl,T.coe_nonneg⟩) hBc
++  let b := B u
++  have hbpos : 0<b := (hb u hu).1
++  obtain ⟨A,hA⟩ := isCompact_Icc.exists_bound_of_continuousOn hBc
++  have hAw : ∀ t∈I, |B t|≤|A| := fun t ht => (by simpa only [Real.norm_eq_abs] using hA t ht : |B t|≤A).trans (le_abs_self _)
++  have hw : Continuous (fun t => (W t:ℂ)) := Complex.continuous_ofReal.comp hW
++  have hwI := (canonical_force_bounds hW hW0 T.coe_nonneg hl hr p.leftFlow p.rightFlow).1
++  apply ambient_compact_local_bound (I:=I) isCompact_Icc (D:=D) (F:=F) (w:=fun t => (W t:ℂ))
++  intro t ht
++  obtain ⟨ε,hε,η,hη,hO,hOc,hint,hhol,hFc,hFd,hFdd,hcl⟩ :=
++    actual_local_composite_chart hW p.Vcont p.Vzero p.Ucont (hl.trans hr) hra p.hTS p.pull p.Veq p.Vhull
++      p.leftFlow p.rightFlow p.anchorFlow p.targetLeft p.targetRight hK hφ p.disjoint p.scont p.s_nonneg
++      p.imageHull p.conjugation p.δpos p.clearance (Real.toNNReal_le_iff_le_coe.2 ht.2)
++  simp only [Real.coe_toNNReal _ ht.1] at hO hOc hint hhol hFc hFd hFdd hcl
++  let O := thickening η (Complex.ofReal '' Icc (gmap W t l).re (gmap W t r).re)
++  have hwO : (W t:ℂ)∈O := hint ⟨W t,Ioo_subset_Icc_self (hwI t ht),rfl⟩
++  obtain ⟨ρ,hρ,hρO⟩ := Metric.isOpen_iff.1 hO _ hwO
++  let J := (I ∩ closedBall t ε) ∩ (fun v => (W v:ℂ)) ⁻¹' closedBall (W t:ℂ) (ρ/4)
++  let L := closedBall (W t:ℂ) (ρ/2)
++  have hJc : IsCompact J := (isCompact_Icc.inter_right isClosed_closedBall).inter_right (isClosed_closedBall.preimage hw)
++  have hJI : J⊆I := fun v hv => hv.1.1
++  have hLO : L⊆O := (closedBall_subset_ball (half_lt_self hρ)).trans hρO
++  have hball (v : ℝ) (hv : v∈J) : ball (W v:ℂ) (ρ/4)⊆L := by
++    intro z hz
++    change dist z (W t:ℂ)≤ρ/2
++    have h₁ : dist z (W v:ℂ)<ρ/4 := hz
++    have h₂ : dist (W v:ℂ) (W t:ℂ)≤ρ/4 := hv.2
++    exact (dist_triangle _ (W v:ℂ) _).trans (by linarith)
++  have hWJ (v : ℝ) (hv : v∈J) : (W v:ℂ)∈O :=
++    hLO (hball v hv (mem_ball_self (by positivity)))
++  have hJF : ∀ v∈J, DifferentiableOn ℂ (F v) O ∧ InjOn (F v) O := fun v hv => hhol v hv.1
++  obtain ⟨M,hM,hMb⟩ := ambient_rectangle_correction hJc (isCompact_closedBall _ _) hLO hO hOc hw hWJ hJF
++    (fun v hv => by rw [(hb v (hJI hv)).2]; exact Complex.ofReal_ne_zero.2 (hb v (hJI hv)).1.ne')
++    (hFd.mono (prod_mono inter_subset_left subset_rfl)) (hFdd.mono (prod_mono inter_subset_left subset_rfl))
++  have hJn : J∈𝓝[I] t := inter_mem (inter_mem self_mem_nhdsWithin
++    (mem_nhdsWithin_of_mem_nhds (closedBall_mem_nhds _ hε)))
++      (mem_nhdsWithin_of_mem_nhds (hw.continuousAt (closedBall_mem_nhds _ (by positivity))))
++  refine ⟨M+(|A|/((ρ/4)*b/4)+1/(ρ/4)),?_⟩
++  filter_upwards [hJn] with v hv z hz
++  have hclear : ∀ z∈ball (W v:ℂ) (ρ/4), mobC a (fun u => W u) p.vk v z∉E v :=
++    fun z hz => hcl v hv.1 z (hLO (hball v hv hz))
++  have hsub := (hball v hv).trans hLO
++  exact (ambient_composite_ball_bound p.pull.pos (p.obstacleHull _ (p.clock_mem (hJI hv)))
++    (show 0<ρ/4 by positivity) hbpos hM.le (abs_nonneg A) hclear
++    ((hJF v hv).1.mono hsub) ((hJF v hv).2.mono hsub) (hmin (hJI hv)) (hAw v (hJI hv))
++    (hb v (hJI hv)).2 (fun z hz => hMb v hv z (hball v hv hz)) z hz).2
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientProtectedJump.lean b/IGBlueprint/Lib/N4_1AmbientProtectedJump.lean
+new file mode 100644
+index 00000000..2712a27e
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientProtectedJump.lean
+@@ -0,0 +1,103 @@
++import IGBlueprint.Lib.N4_1AmbientProtectedPoint
++import IGBlueprint.Lib.N4_1AmbientSwallowCenter
++import IGBlueprint.Lib.N4_1AmbientJumpLimit
++import IGBlueprint.Lib.N4_1RealBranch
++import IGBlueprint.Lib.N4_1CompositeRealOrder
++import IGBlueprint.Lib.N4_1ProtectedChartContact
++
++/-! Every retained real mark has the same vanishing jump discrepancy
++at a swallowed point, including when the mark meets the driver. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal ENNReal
++open InteractingSLE QuantumZipper ConformalImage Zhan.Retarget
++namespace IGBlueprint.Lib.N4_1
++open N2_2Green
++variable {W : ℝ → ℝ} {T : ℝ≥0} {a l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
++
++set_option maxHeartbeats 700000 in
++theorem ProtectedChartGeometry.ambient_shared_jump (hW : Continuous W) (hW0 : W 0=0)
++    (p : ProtectedChartGeometry W T a l r K φ) (hl : l<0) (hr : 0<r) (hra : r<a)
++    (hK : IsHPHull K) (hφ : IsMapOut K φ) {X : ℝ → ℝ} (hXc : Continuous X)
++    (hX : ∀ t∈Icc 0 (T:ℝ), X t∈Icc (gmap W t l).re (gmap W t r).re)
++    {z : ℂ} (hz : z∈H) (hzK : Sec7.targetChange a z∉K) {σ : ℝ}
++    (hσ : swallowTime W z=ENNReal.ofReal σ) (hσT : σ≤T) :
++    let F := fun t : ℝ => canonicalChart a K (fun u => W u) t.toNNReal
++    Tendsto (fun t => arg (F t (gmap W t z)-F t (X t:ℂ))-arg (gmap W t z-(X t:ℂ))) (𝓝[<] σ) (𝓝 0) := by
++  intro F
++  have hσpos : 0<σ := by
++    have h := swallowTime_pos hW hz
++    rw [hσ] at h
++    exact ENNReal.ofReal_pos.1 h
++  have hσI : σ∈Icc 0 (T:ℝ) := ⟨hσpos.le,hσT⟩
++  let E := fun t => obstacle p.V K (p.C t)
++  let G := fun t => reflectMapOut (mapOut (E t)) ∘ mobC a (fun u => W u) p.vk t
++  let A := fun t => gmap W t z
++  let I := Icc (0:ℝ) (T:ℝ)
++  let L := 𝓝[<] σ
++  have hG (t : ℝ) (ht : t∈I) : F t=G t := by
++    simpa only [F,G,E,Real.coe_toNNReal _ ht.1] using p.canonical_eq hW hK (Real.toNNReal_le_iff_le_coe.2 ht.2)
++  have hI : ∀ᶠ t in L, t∈I := by
++    filter_upwards [nhdsWithin_le_nhds (eventually_gt_nhds hσpos),self_mem_nhdsWithin] with t ht0 htσ
++    exact ⟨ht0.le,htσ.le.trans hσT⟩
++  have hA : Tendsto A L (𝓝 (W σ:ℂ)) := by
++    have h := (ambient_centered_tendsto_swallow hW hz hσ).add
++      ((Complex.continuous_ofReal.comp hW).continuousAt.tendsto.mono_left (show L≤𝓝 σ from nhdsWithin_le_nhds))
++    simpa only [A,gmap,Function.comp_apply,zero_add,L] using h
++  have hXlim : Tendsto (fun t => (X t:ℂ)) L (𝓝 (X σ:ℂ)) :=
++    (Complex.continuous_ofReal.comp hXc).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
++  have hσn : σ.toNNReal≤T := Real.toNNReal_le_iff_le_coe.2 hσT
++  obtain ⟨ε,hε,η,hη,hO,hOc,hint,hhol,hGc,hGd,hGdd,hcl⟩ := actual_local_composite_chart
++    hW p.Vcont p.Vzero p.Ucont (hl.trans hr) hra p.hTS p.pull p.Veq p.Vhull p.leftFlow p.rightFlow
++    p.anchorFlow p.targetLeft p.targetRight hK hφ p.disjoint p.scont p.s_nonneg p.imageHull p.conjugation
++    p.δpos p.clearance hσn
++  simp only [Real.coe_toNNReal _ hσpos.le] at hO hOc hint hhol hGc hGd hGdd hcl
++  let J := I ∩ closedBall σ ε
++  let O := thickening η (Complex.ofReal '' Icc (gmap W σ l).re (gmap W σ r).re)
++  let B := Icc (gmap W σ l).re (gmap W σ r).re
++  have hσJ : σ∈J := ⟨hσI,mem_closedBall_self hε.le⟩
++  have hWσ : W σ∈B := Ioo_subset_Icc_self ((canonical_force_bounds hW hW0 T.coe_nonneg hl hr p.leftFlow p.rightFlow).1 σ hσI)
++  have hXσ : X σ∈B := hX σ hσI
++  have hWO : (W σ:ℂ)∈O := hint ⟨W σ,hWσ,rfl⟩
++  have hXO : (X σ:ℂ)∈O := hint ⟨X σ,hXσ,rfl⟩
++  have hpole (x : ℝ) (hx : x∈B) : x≠p.vk σ.toNNReal := by
++    have he := (p.point_clear hW (hl.trans hr) hra hK hφ hσn (q:=x) (by simpa only [Real.coe_toNNReal _ hσpos.le] using hx)).1
++    exact he
++  have hclear := hcl σ hσJ
++  have hEH := p.obstacleHull _ (p.clock_mem hσI)
++  have hreal (x : ℝ) (hx : x∈B) : G σ (x:ℂ)=((G σ (x:ℂ)).re:ℂ) := by
++    have h := composite_real_point p.pull.pos hEH hO hclear (hint ⟨x,hx,rfl⟩) (hpole x hx)
++    change (G σ (x:ℂ)).im=0 at h
++    exact Complex.ext (by simp) (by simpa only [ofReal_im] using h)
++  have hmono : StrictMonoOn (fun x : ℝ => (G σ (x:ℂ)).re) B :=
++    composite_real_strictMonoOn p.pull.pos hEH hO hclear (fun x hx => hint ⟨x,hx,rfl⟩) hpole (hhol σ hσJ).1
++  have hder := composite_real_deriv_pos p.pull.pos hEH hO hclear hXO (hpole _ hXσ)
++  obtain ⟨b,hb,he⟩ := positive_wall_slope hreal hmono hXσ hWσ ⟨_,hder.1,hder.2⟩
++  have hJ : ∀ᶠ t in L, t∈J := hI.and (nhdsWithin_le_nhds (closedBall_mem_nhds _ hε))
++  have hO1 := hXlim.eventually (hO.mem_nhds hXO)
++  have hO2 := hA.eventually (hO.mem_nhds hWO)
++  have hd := ambient_dslope_continuousOn hO hOc (f:=G) (fun u hu => (hhol u hu).1) hGd
++  have hprod : Tendsto (fun t => (t,(X t:ℂ),A t)) L (𝓝 (σ,(X σ:ℂ),(W σ:ℂ))) :=
++    (tendsto_id.mono_left nhdsWithin_le_nhds).prodMk_nhds (hXlim.prodMk_nhds hA)
++  have hdc : ContinuousWithinAt (fun p : ℝ × (ℂ × ℂ) => dslope (G p.1) p.2.1 p.2.2) (J ×ˢ (O ×ˢ O)) (σ,(X σ:ℂ),(W σ:ℂ)) := hd _ ⟨hσJ,hXO,hWO⟩
++  have hdslope := hdc.tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨hprod,hJ.and (hO1.and hO2)⟩)
++  change Tendsto (fun t => dslope (G t) (X t:ℂ) (A t)) L (𝓝 (dslope (G σ) (X σ:ℂ) (W σ:ℂ))) at hdslope
++  rw [he] at hdslope
++  have hcontact := p.contact hW hW0 hl hr hra hK hφ hXc hX
++  have hupper : ∀ᶠ t in L, (X t:ℂ).im<(A t).im ∧ (G t (X t:ℂ)).im<(G t (A t)).im := by
++    filter_upwards [hI,self_mem_nhdsWithin] with t ht htσ
++    have hzlive : z∈H\fwdHull W t := mem_compl_hull hz (by rw [hσ,ENNReal.ofReal_lt_ofReal_iff_of_nonneg ht.1]; exact htσ)
++    have htn : t.toNNReal≤T := Real.toNNReal_le_iff_le_coe.2 ht.2
++    have hD := p.ambient_point_domain hW hK htn (by simpa only [Real.coe_toNNReal _ ht.1] using hzlive) hzK
++    simp only [Real.coe_toNNReal _ ht.1] at hD
++    have hU := (ambient_composite_upper p.pull.pos (p.obstacleHull _ (p.clock_mem ht))).1 hD
++    have hR := hcontact.2.2.1 t ht
++    change (F t (X t:ℂ)).im=0 at hR
++    rw [hG t ht] at hR
++    exact ⟨by rw [ofReal_im]; exact hD.1,by rw [hR]; exact hU⟩
++  apply (ambient_shared_jump_limit hb hdslope hupper).congr'
++  filter_upwards [hI] with t ht
++  rw [hG t ht]
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientProtectedPoint.lean b/IGBlueprint/Lib/N4_1AmbientProtectedPoint.lean
+new file mode 100644
+index 00000000..4163cff5
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientProtectedPoint.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N4_1AmbientProtectedBound
++import IGBlueprint.Lib.N4_1AmbientCompositeGeometry
++
++/-! The actual Loewner images of every active initial point lie in the
++upper domain of the moving composite chart. The uniform correction
++estimate therefore controls the actual point Poisson factors. -/
++set_option autoImplicit false
++noncomputable section
++open Set Complex
++open scoped NNReal ENNReal
++open InteractingSLE QuantumZipper ConformalImage Zhan.Retarget
++namespace IGBlueprint.Lib.N4_1
++variable {W : ℝ → ℝ} {T : ℝ≥0} {a l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
++
++theorem ProtectedChartGeometry.ambient_point_domain (hW : Continuous W)
++    (p : ProtectedChartGeometry W T a l r K φ) (hK : IsHPHull K)
++    {t : ℝ≥0} (ht : t≤T) {z : ℂ} (hz : z∈H\fwdHull W t) (hzK : Sec7.targetChange a z∉K) :
++    gmap W t z∈H ∩ (mobC a (fun u => W u) p.vk t) ⁻¹' (obstacle p.V K (p.C t))ᶜ := by
++  have hc := p.clock_mem ⟨t.coe_nonneg,NNReal.coe_le_coe.2 ht⟩
++  obtain ⟨_,hh,hdis,hconj⟩ := p.prefix ht
++  have hzV : Sec7.targetChange a z∈H\fwdHull p.V (p.C t) := by
++    refine ⟨Sec7.targetChange_mem_H p.pull.pos hz.1,?_⟩
++    rw [hh]
++    rintro ⟨q,hq,hqe⟩
++    exact hz.2 ((Sec7.bijOn_targetChange_H p.pull.pos).injOn (fwdHull_mono.2 t hq) hz.1 hqe ▸ hq)
++  refine ⟨?_,?_⟩
++  · change 0<(fwdMap W t z+(W t:ℂ)).im
++    rw [add_im,ofReal_im,add_zero]
++    exact FwdHolo.mapsTo_fwdMap hW t.coe_nonneg hz
++  · change mobC a (fun u => W u) p.vk t (gmap W t z)∉obstacle p.V K (p.C t)
++    rw [←hconj z hz]
++    rintro ⟨q,hq,hqe⟩
++    have hqV : q∈H\fwdHull p.V (p.C t) := ⟨hK.1 hq,fun h =>
++      Set.disjoint_left.1 hdis (subset_closure hq) (subset_closure h)⟩
++    have he := FwdHolo.injOn_fwdMap p.Vcont hc.1 hqV hzV (add_right_cancel hqe)
++    exact hzK (he ▸ hq)
++
++theorem ProtectedChartGeometry.ambient_uniform_point_correction (hW : Continuous W) (hW0 : W 0=0)
++    (p : ProtectedChartGeometry W T a l r K φ) (hl : l<0) (hr : 0<r) (hra : r<a)
++    (hK : IsHPHull K) (hφ : IsMapOut K φ) :
++    ∃ M>0, ∀ t : ℝ≥0, t≤T → ∀ z∈H\fwdHull W t, Sec7.targetChange a z∉K →
++      ‖driverCorrection (canonicalChart a K (fun u => W u) t) (W t:ℂ) (gmap W t z)‖≤M := by
++  obtain ⟨M,hM,hb⟩ := p.ambient_uniform_correction hW hW0 hl hr hra hK hφ
++  refine ⟨M,hM,fun t ht z hz hzK => ?_⟩
++  rw [p.canonical_eq hW hK ht]
++  exact hb t ⟨t.coe_nonneg,NNReal.coe_le_coe.2 ht⟩ _ (p.ambient_point_domain hW hK ht hz hzK)
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientRestartLimit.lean b/IGBlueprint/Lib/N4_1AmbientRestartLimit.lean
+new file mode 100644
+index 00000000..f7ae387c
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientRestartLimit.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N4_1Vanish
++
++/-! Convergence of the actual shared and remote jump differences and
++of the normalized winding difference suffices for convergence of the
++corrected restarted mean, without a prescribed rate. -/
++set_option autoImplicit false
++noncomputable section
++open Filter Topology Complex QuantumZipper
++open scoped NNReal Real
++namespace IGBlueprint.Lib.N4_1
++
++theorem ambient_corrected_restart_limit {ι : Type*} {L : Filter ι} (q : ℝ)
++    (a b : Stage) (w v : Word) (t s : ι → ℝ≥0) (z y : ι → ℂ) (A B : ι → ℝ)
++    (hactive : ∀ᶠ i in L, (a.reword w (t i)).ordered ∧ (b.reword v (s i)).ordered ∧ z i∈H ∧ y i∈H)
++    (hdriver : Tendsto (fun i => arg (z i)-arg (y i)) L (𝓝 0))
++    (hwind : Tendsto (fun i => A i-B i) L (𝓝 0))
++    (hleft : Tendsto (fun i => (∑ j,w.ρL j*arg (z i-((a.toDrive.left w j (t i)-a.W (t i):ℝ):ℂ))) -
++      (∑ j,v.ρL j*arg (y i-((b.toDrive.left v j (s i)-b.W (s i):ℝ):ℂ)))) L (𝓝 0))
++    (hright : Tendsto (fun i => (∑ j,w.ρR j*(π-arg (z i-((a.toDrive.right w j (t i)-a.W (t i):ℝ):ℂ)))) -
++      (∑ j,v.ρR j*(π-arg (y i-((b.toDrive.right v j (s i)-b.W (s i):ℝ):ℂ))))) L (𝓝 0)) :
++    Tendsto (fun i => ((a.reword w (t i)).mean q (z i)-chi q*A i)-
++      ((b.reword v (s i)).mean q (y i)-chi q*B i)) L (𝓝 0) := by
++  have hc := (((hdriver.abs.const_mul 2).add hleft.abs).add hright.abs).const_mul |lam q/π|
++  have hb := hc.add (hwind.abs.const_mul |chi q|)
++  simp only [abs_zero,mul_zero,add_zero] at hb
++  refine squeeze_zero_norm' ?_ hb
++  filter_upwards [hactive] with i hi
++  obtain ⟨hw,hv,hz,hy⟩ := hi
++  rw [Real.norm_eq_abs,sub_sub_sub_comm,←mul_sub]
++  refine (abs_sub _ _).trans (add_le_add ?_ ?_)
++  · rw [← restart_left_sum a w (t i) (z i),← restart_left_sum b v (s i) (y i),
++      ← restart_right_sum a w (t i) (z i),← restart_right_sum b v (s i) (y i)]
++    exact difference_of_means hw hv hz hy q le_rfl le_rfl le_rfl
++  · rw [abs_mul]
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientSwallowCenter.lean b/IGBlueprint/Lib/N4_1AmbientSwallowCenter.lean
+new file mode 100644
+index 00000000..94a0e142
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientSwallowCenter.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N4_1AmbientSwallowHeight
++import QuantumZipper.Proofs.Loewner.CaraRZ
++import QuantumZipper.Proofs.Loewner.ForwardFlow
++
++/-! At a finite swallowing time the entire centered Loewner image
++converges to the driving point. Apply the hull radius bound to the
++shifted remaining capacity, whose driver oscillation tends to zero. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric QuantumZipper InteractingSLE
++open scoped ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Green
++
++theorem ambient_centered_tendsto_swallow {W : ℝ → ℝ} (hW : Continuous W)
++    {z : ℂ} (hz : z∈H) {σ : ℝ} (hσ : swallowTime W z=ENNReal.ofReal σ) :
++    Tendsto (fun t => fwdMap W t z) (𝓝[<] σ) (𝓝 0) := by
++  have hσpos : 0<σ := by
++    have h := swallowTime_pos hW hz
++    rw [hσ] at h
++    exact ENNReal.ofReal_pos.1 h
++  refine Metric.tendsto_nhds.2 ?_
++  intro ε hε
++  obtain ⟨δ,hδ,hWδ⟩ := Metric.continuousAt_iff.1 hW.continuousAt (ε/8) (by positivity)
++  have hs : Tendsto (fun t : ℝ => Real.sqrt (σ-t)) (𝓝 σ) (𝓝 0) := by
++    have h : ContinuousAt (fun t : ℝ => Real.sqrt (σ-t)) σ := by fun_prop
++    simpa using h.tendsto
++  have hsmall : ∀ᶠ t in 𝓝[<] σ, Real.sqrt (σ-t)<ε/6 :=
++    (hs.mono_left nhdsWithin_le_nhds).eventually (eventually_lt_nhds (by positivity : (0:ℝ)<ε/6))
++  filter_upwards [hsmall,nhdsWithin_le_nhds (eventually_gt_nhds hσpos),self_mem_nhdsWithin,
++    nhdsWithin_le_nhds (eventually_gt_nhds (show σ-δ<σ by linarith))] with t htSmall ht0 htσ htδ
++  have hbefore : z∈H\fwdHull W t := mem_compl_hull hz (by rw [hσ,ENNReal.ofReal_lt_ofReal_iff_of_nonneg ht0.le]; exact htσ)
++  have hafter : z∈fwdHull W (t+(σ-t)) := by
++    change z∈H ∧ swallowTime W z≤ENNReal.ofReal (t+(σ-t))
++    exact ⟨hz,by rw [hσ,show t+(σ-t)=σ by ring]⟩
++  have hshift := (Set.ext_iff.mp (fwdHull_add_diff hW ht0.le (sub_nonneg.2 htσ.le)) z).1 ⟨hafter,hbefore.2⟩
++  have hosc : ∀ u∈Icc 0 (σ-t), |W (t+u)-W t|≤ε/4 := by
++    intro u hu
++    have h₁ : dist (t+u) σ<δ := by rw [Real.dist_eq,abs_of_nonpos (by linarith [hu.2])]; linarith [hu.1]
++    have h₂ : dist t σ<δ := by rw [Real.dist_eq,abs_of_neg (sub_neg.2 htσ)]; linarith
++    have ha := hWδ h₁
++    have hb := hWδ h₂
++    rw [Real.dist_eq] at ha hb
++    have he : W (t+u)-W t=(W (t+u)-W σ)-(W t-W σ) := by ring
++    rw [he]
++    exact (abs_sub _ _).trans (by linarith)
++  have hB := CaraR.fwdHull_subset_closedBall (A:=fun u => W (t+u)-W t)
++    (by fun_prop) (sub_pos.2 htσ) hosc hshift.2
++  rw [mem_closedBall,dist_zero_right] at hB
++  rw [dist_zero_right]
++  linarith
++
++end IGBlueprint.Lib.N4_1

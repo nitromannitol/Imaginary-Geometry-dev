@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:19:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:48:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RawRecords.records_ofRaw'
+'IGBlueprint.Lib.N42_1RawRecords.records_ofRaw' does not depend on any axioms
+'IGBlueprint.Lib.N42_1RawRecords.rawLine_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RawRecords.line_records' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1RawRecords.line_records]
+'IGBlueprint.Lib.N42_1RawRecords.line_trace' depends on axioms: [propext, Classical.choice, Quot.sound]

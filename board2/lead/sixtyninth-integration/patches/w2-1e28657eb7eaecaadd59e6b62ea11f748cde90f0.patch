@@ -1,0 +1,228 @@
+commit 1e28657eb7eaecaadd59e6b62ea11f748cde90f0
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:02:47 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:02:47 2026 -0500
+
+    Prove Borel landing clock and finite probe endpoint safety
+
+diff --git a/IGBlueprint/Lib/N62_4FiniteProbe.lean b/IGBlueprint/Lib/N62_4FiniteProbe.lean
+new file mode 100644
+index 0000000..6b51edd
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4FiniteProbe.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N62_4FarReady
++import IGBlueprint.Lib.N5_2G
++import IGBlueprint.Lib.N5_2FlowCompletion
++import InteractingSLE.Spec.Restart.FCK2TermSource
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N5_2 PiecewiseConstantBoundaryData
++
++/-- When the holder has infinite lifetime, a finite probe sharing its
++directed tail must have its terminal point on the holder after contact. -/
++theorem finite_probe_endpoint_on_holder {η₁ η₂ : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} {s t : ℝ≥0}
++    (h : AgreeAsCurvesAfter η₁ ⊤ s η₂ ζ t) (hζ : ζ≠⊤) :
++    ∃ u≥s, η₁ u=η₂ ζ.toNNReal := by
++  obtain ⟨a,c,ha₀,haζ,hc₀,hcζ,hend,e,he⟩ := h
++  have hc : c=ζ := hend.resolve_left (fun ha=>hζ (top_unique (top_of_iso e ha hc₀ ▸ hcζ)))
++  subst c
++  have hmem : ζ.toNNReal∈{u : ℝ≥0 | t≤u ∧ (u:ℝ≥0∞)≤ζ} :=
++    ⟨ENNReal.le_toNNReal_of_coe_le hc₀ hζ,ENNReal.coe_toNNReal_le_self⟩
++  let y : {u : ℝ≥0 // t≤u ∧ (u:ℝ≥0∞)≤ζ} := ⟨ζ.toNNReal,hmem⟩
++  refine ⟨e.symm y,(e.symm y).2.1,?_⟩
++  simpa using (he (e.symm y)).symm
++
++/-- The actual strict incident-height test rules out a finite terminal
++point anywhere on the legal late holder tail. -/
++theorem ae_probe_top_after_safe_contact {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {k v : ℝ} (hk : flowing k) {b : Steps} (hb : b.valid)
++    {h : Ω → HField} {η₁ η₂ : Ω → ℝ≥0 → ℂ} {ζ₂ : Ω → ℝ≥0∞}
++    (hv : (b.word k v 0).ready) (hF : IsFlowLine k b.value b.changes v 0 P h η₂ ζ₂) :
++    ∀ᵐ ω ∂P,∀ s t : ℝ≥0,AgreeAsCurvesAfter (η₁ ω) ⊤ s (η₂ ω) (ζ₂ ω) t →
++      (∀ u≥s,∀ y : ℝ,η₁ ω u=(y:ℂ) →
++        (y≤v → leftLim b.value y<lam k) ∧ (v≤y → -lam k<rightLim b.value y)) → ζ₂ ω=⊤ := by
++  filter_upwards [ae_flow_completion hk hv hF,Restart.FCPlumb.ae_original_terminal_bad_incident hk.1 hb hF]
++    with ω hC hend s t hag hsafe
++  by_contra hn
++  let T := (ζ₂ ω).toNNReal
++  have he : (T:ℝ≥0∞)=ζ₂ ω := ENNReal.coe_toNNReal hn
++  have hT : 0<T := ENNReal.toNNReal_pos hC.2.2.1.ne' hn
++  obtain ⟨him,hbad⟩ := hend T hT he
++  obtain ⟨u,hu,hη⟩ := finite_probe_endpoint_on_holder hag hn
++  let y := (η₂ ω T).re
++  have hy : η₂ ω T=(y:ℂ) := Complex.ext rfl (by simp [him])
++  have hs := hsafe u hu y (hη.trans hy)
++  rcases hbad with hL|hR
++  · exact not_le_of_gt (hs.1 hL.1) (by simpa using hL.2)
++  · exact not_le_of_gt (hs.2 hR.1) (by simpa using hR.2)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4LandingCode.lean b/IGBlueprint/Lib/N62_4LandingCode.lean
+new file mode 100644
+index 0000000..e6cfe0d
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4LandingCode.lean
+@@ -0,0 +1,59 @@
++import IGBlueprint.Lib.N4_6LandingStop
++import InteractingSLE.Spec.Sec7.LocalExtNRef
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N4_6LandingStop Coupling
++
++/-- The open-level landing cut, read using only rational time evaluations. -/
++def landingHitCode (q : ℝ≥0) (ε : ℝ) (a : Stage) : ℝ≥0∞ :=
++  ⨅ d : ℚ≥0, if ((d:ℝ≥0):ℝ≥0∞)<a.life ∧ landCost a q d<ε then ((d:ℝ≥0):ℝ≥0∞) else ⊤
++
++theorem measurable_landingHitCode (q : ℝ≥0) (ε : ℝ) : Measurable (landingHitCode q ε) := by
++  unfold landingHitCode
++  apply Measurable.iInf
++  intro d
++  have hm : Measurable fun a : Stage => landCost a q d := by
++    unfold landCost
++    exact ((Complex.continuous_im.measurable.comp (PathMeasurable.measurable_eta_at d)).abs).add measurable_const
++  exact Measurable.ite ((measurableSet_lt measurable_const PathMeasurable.measurable_life).inter
++    (measurableSet_lt hm measurable_const)) measurable_const measurable_const
++
++theorem landingHitCode_eq {a : Stage} (ha : Continuous a.η) (q : ℝ≥0) (ε : ℝ) :
++    landingHitCode q ε a=(hitBelow (landCost a q) a.life ε : ℝ≥0∞) := by
++  have hcont : Continuous (landCost a q) := by
++    unfold landCost
++    exact ((continuous_abs.comp (Complex.continuous_im.comp ha)).add
++      ((continuous_const.sub NNReal.continuous_coe).max continuous_const))
++  apply le_antisymm
++  · by_contra hn
++    obtain ⟨t,ht,hgt⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 (lt_of_not_ge hn)
++    have ht' : hitBelow (landCost a q) a.life ε < (t : WithTop ℝ≥0) := ht
++    obtain ⟨d,⟨r,rfl⟩,hdt,hdζ,hf⟩ := (hitBelow_lt_iff hcont.continuousOn
++      LocalExt.dense_range_coe_nnrat t).1 ht'
++    have hle := iInf_le (fun d : ℚ≥0=>if ((d:ℝ≥0):ℝ≥0∞)<a.life ∧ landCost a q d<ε then ((d:ℝ≥0):ℝ≥0∞) else ⊤) r
++    rw [if_pos ⟨hdζ,hf⟩] at hle
++    exact hgt.not_ge (hle.trans (ENNReal.coe_le_coe.2 hdt.le))
++  · apply le_iInf
++    intro d
++    split_ifs with h
++    · exact hitBelow_le h.1 h.2
++    · exact le_top
++
++/-- The actual countable capped landing clock on continuous stages has a
++total Borel read on the space of stage codes. -/
++def landingCode (q N : ℝ≥0) (a : Stage) : ℝ≥0 :=
++  (min (⨆ n : ℕ,landingHitCode q (1/((n:ℝ)+1)) a) N).toNNReal
++
++theorem measurable_landingCode (q N : ℝ≥0) : Measurable (landingCode q N) :=
++  ((Measurable.iSup fun n : ℕ=>measurable_landingHitCode q (1/((n:ℝ)+1))).min measurable_const).ennreal_toNNReal
++
++theorem landingCode_eq {a : Stage} (ha : Continuous a.η) (q N : ℝ≥0) :
++    landingCode q N a=landingStopN a q N := by
++  unfold landingCode landingStopN landingStopE
++  simp only [landingHitCode_eq ha]
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4LatePocketLeft.lean b/IGBlueprint/Lib/N62_4LatePocketLeft.lean
+new file mode 100644
+index 0000000..56a015a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4LatePocketLeft.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N62_4LatePocket
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++open N1_1 N4_5B N4_5C N4_5D N5_3 N3_2 InteractingSLE.WangWu
++
++/-- An arbitrarily late genuine skipped negative probe lies in an actual
++bounded pocket whose entire original base is farther than an earlier
++negative record. The closing time of the pocket is strictly before the
++target. -/
++theorem left_late_pocket {c : Curve} (hc : N4_5I.Good c)
++    {x y T : ℝ} (hy0 : y<0) (hyx : x<y)
++    (hY : c.run T=realPt y) (hT : T∈Icc 0 1)
++    (hskip : SideOvershot .left c x) :
++    ∃ p : Pocket,p.ofChord c ∧ p.side=.left ∧ realPt x∈p.base ∧
++      T≤p.first ∧ p.last<1 ∧ (∀ z∈p.base,(value z).re<y) ∧
++      ∃ a b, Exc c p.first p.last a b ∧ a≤y ∧ b<a ∧ points p.dom=jordanIn (J c p.first p.last a b) := by
++  have hx0 : x<0 := hyx.trans hy0
++  have hskip' : realPt x∉c.trace ∧ ∃ z<x,realPt z∈c.trace := by
++    change Overshot (cmap iso_mirror c) (-x) at hskip
++    constructor
++    · intro hxmem
++      apply hskip.1
++      obtain ⟨t,ht,he⟩ := hxmem
++      refine ⟨t,ht,?_⟩
++      rw [N1_3.run_cmap iso_mirror c t,he,N5_4.mirror_realPt]
++    · obtain ⟨z,hz,hmem⟩ := hskip.2
++      refine ⟨-z,by linarith,?_⟩
++      obtain ⟨t,ht,he⟩ := hmem
++      refine ⟨t,ht,?_⟩
++      apply N15_3S.mirror_injective
++      have he' : mirror (c.run t)=realPt z := by
++        rw [←N1_3.run_cmap iso_mirror c t]
++        exact he
++      rw [he',N15_3S.mirror_realPt]
++  obtain ⟨z,hxz,hz⟩ := hskip'.2
++  obtain ⟨u,v,a,b,he,ha,hab,hxgap⟩ := left_gap hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 hc.2.2.2.2 hx0 hskip'.1 ⟨z,hxz.le,hz⟩
++  have habx : b<x ∧ x<a := by
++    obtain ⟨t,ht,htx⟩ := hxgap
++    have htx' : a+(b-a)*t=x := Complex.ofReal_injective htx
++    constructor <;> nlinarith [mul_neg_of_neg_of_pos (sub_neg.2 hab) ht.1,mul_neg_of_neg_of_pos (sub_neg.2 hab) (sub_pos.2 ht.2)]
++  have hya : a≤y := by
++    by_contra! h
++    have hyb := habx.1.trans hyx
++    let t := (y-a)/(b-a)
++    have ht : t∈Ioo 0 1 := ⟨div_pos_of_neg_of_neg (sub_neg.2 h) (sub_neg.2 hab),(div_lt_one_of_neg (sub_neg.2 hab)).2 (by linarith)⟩
++    have heq : a+(b-a)*t=y := by dsimp [t]; field_simp [sub_ne_zero.2 hab.ne]; ring
++    exact he.gap t ht (heq.symm ▸ ⟨T,hT,hY⟩)
++  have hTu : T≤u := by
++    rcases hya.eq_or_lt with h|h
++    · subst y
++      exact (hc.1 hT ⟨he.u0,he.uv.le.trans he.v1.le⟩ (hY.trans he.ru.symm)).le
++    · exact (times_lt hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.2 hT ⟨he.u0,he.uv.le.trans he.v1.le⟩ hY he.ru
++        (by rw [abs_of_neg hy0,abs_of_nonpos ha]; linarith) (mul_nonneg_of_nonpos_of_nonpos hy0.le ha)).le
++  obtain ⟨p,hpSide,hpu,hpv,hpd,hp⟩ := exists_pocket_left he ha hab
++  have hChord : halfChord c := ⟨hc.2.1,hc.2.2.1,hc.2.2.2.1⟩
++  have hbase := N5_3.height_base ⟨hc.1,hChord⟩ hp hpSide
++  have hbx : realPt x∈p.base := by
++    have hxh : heightOf (realPt x)∈heightOf '' p.base := by
++      rw [hbase,hpu,hpv,he.ru,he.rv]
++      exact ⟨height_radius_order (by rw [abs_of_nonpos ha,abs_of_neg hx0]; linarith [habx.2]),height_radius_order
++        (by rw [abs_of_neg hx0,abs_of_neg (hab.trans_le ha)]; linarith [habx.1])⟩
++    obtain ⟨z,hz,heq⟩ := hxh
++    have hzS : z∈sideShore .left := side_base hp hpSide hz
++    have hxS : realPt x∈sideShore .left := subset_closure ⟨x,by simpa [Side.ray,Side.sign] using hx0,rfl⟩
++    exact (shore_height_inj hzS hxS heq) ▸ hz
++  refine ⟨p,hp,hpSide,hbx,hpu ▸ hTu,hpv ▸ he.v1,?_,?_⟩
++  · intro z hz
++    have hzH : heightOf z∈Ioo (heightOf (realPt a)) (heightOf (realPt b)) := by
++      rw [←he.ru,←he.rv,←hpu,←hpv,←hbase]
++      exact mem_image_of_mem _ hz
++    have hzRay : z∈Side.left.physicalRay := hpSide ▸ hp.2.2.2.2.2.1 hz
++    obtain ⟨q,hq,hqz⟩ := hzRay
++    have hq0 : q<0 := by simpa [Side.ray,Side.sign] using hq
++    have haq : q<a := by
++      by_contra! h
++      have hqA : |q|≤|a| := by rw [abs_of_neg hq0,abs_of_nonpos ha]; linarith
++      have hh : heightOf (realPt q)≤heightOf (realPt a) := by
++        rcases hqA.eq_or_lt with heq|hlt
++        · have : q=a := by
++            rw [abs_of_neg hq0,abs_of_nonpos ha] at heq
++            linarith
++          rw [this]
++        · exact (height_radius_order hlt).le
++      exact hzH.1.not_ge (hqz ▸ hh)
++    rw [←hqz]
++    exact haq.trans_le hya
++  · exact ⟨a,b,by rwa [hpu,hpv],hya,hab,by rwa [hpu,hpv]⟩
++
++end IGBlueprint.Lib.N62_4

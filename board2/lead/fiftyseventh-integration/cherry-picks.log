@@ -1,0 +1,27 @@
+[ig-lead 475a108f] Expose the existing dilation machinery independently and transport admissible prescriptions.
+ Date: Sun Dec 20 06:21:48 2026 -0500
+ 32 files changed, 169 insertions(+), 2045 deletions(-)
+ rewrite IGBlueprint/Lib/N24_5D.lean (99%)
+ copy IGBlueprint/Lib/{N24_5D.lean => N24_5DCore.lean} (99%)
+ rewrite IGBlueprint/Lib/N24_5Ray.lean (99%)
+ copy IGBlueprint/Lib/{N24_5Ray.lean => N24_5RayCore.lean} (99%)
+ rewrite IGBlueprint/Lib/N24_5Scale.lean (99%)
+ copy IGBlueprint/Lib/{N24_5Scale.lean => N24_5ScaleCore.lean} (99%)
+ create mode 100644 IGBlueprint/Lib/N25_2FieldMeas.lean
+ create mode 100644 IGBlueprint/Lib/N25_2TestIntegrable.lean
+ create mode 100644 IGBlueprint/Lib/N29_1ArgExp.lean
+ rewrite IGBlueprint/Lib/N29_2AnalyticRead.lean (99%)
+ copy IGBlueprint/Lib/{N29_2AnalyticRead.lean => N29_2AnalyticReadCore.lean} (98%)
+ rewrite IGBlueprint/Lib/N29_2ExteriorRead.lean (97%)
+ copy IGBlueprint/Lib/{N29_2ExteriorRead.lean => N29_2ExteriorReadCore.lean} (92%)
+ create mode 100644 IGBlueprint/Lib/N9_5PullMeas.lean
+ rewrite IGBlueprint/Lib/PlaneFieldChart.lean (99%)
+ copy IGBlueprint/Lib/{PlaneFieldChart.lean => PlaneFieldChartCore.lean} (97%)
+[ig-lead 61f03143] Transport actual bilateral noise and identify the unique causal gap at all cuts.
+ Date: Sun Dec 20 06:28:59 2026 -0500
+ 5 files changed, 334 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CutGap.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CutNoise.lean
+ create mode 100644 IGBlueprint/Lib/N21_3GapPullback.lean
+ create mode 100644 IGBlueprint/Lib/N21_3InwardSolves.lean
+ create mode 100644 IGBlueprint/Lib/N21_3PhaseNoise.lean

@@ -1,0 +1,66 @@
+[ig-lead 11bd79a0] Prove the jointly Borel radial experiment solution relation.
+ Date: Sat Dec 19 20:35:39 2026 -0500
+ 1 file changed, 78 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1ParamRelation.lean
+[ig-lead 49fe1aef] Transfer the simultaneous radial mean to stopped joint field laws.
+ Date: Sat Dec 19 20:36:39 2026 -0500
+ 1 file changed, 152 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskCommonStop.lean
+[ig-lead 29644131] Use one ambient distribution mean at every completed radial record stop.
+ Date: Sat Dec 19 20:40:05 2026 -0500
+ 1 file changed, 113 insertions(+)
+[ig-lead bf8fbd82] Construct the measurable radial probability kernel for all ordered words.
+ Date: Sat Dec 19 20:42:36 2026 -0500
+ 1 file changed, 308 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1ParamLawGraph.lean
+[ig-lead 79753c98] Recover the odd harmonic bank extension from its weak equation.
+ Date: Sat Dec 19 20:35:13 2026 -0500
+ 1 file changed, 81 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankWeyl.lean
+[ig-lead feec3b36] Disintegrate the residual and code recorded compact charts.
+ Date: Sat Dec 19 20:35:18 2026 -0500
+ 2 files changed, 130 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankChartCode.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankKernel.lean
+[ig-lead c86a08f5] Generalize bank covariance scaling to individually admissible tests.
+ Date: Sat Dec 19 20:35:23 2026 -0500
+ 3 files changed, 120 insertions(+), 33 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N25_5BankL2.lean
+[ig-lead bc743e7c] Make the actual random bank pullback jointly observation measurable.
+ Date: Sat Dec 19 20:47:01 2026 -0500
+ 3 files changed, 279 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankChartInverse.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankRandomPull.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankRead.lean
+[ig-lead ede01c0a] Identify the residual kernel moments on countably many compact test spaces.
+ Date: Sat Dec 19 20:47:06 2026 -0500
+ 4 files changed, 206 insertions(+), 4 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N25_5BankDenseMoment.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankKernelIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankKernelMoment.lean
+[ig-lead 718bc6b0] Bound the actual pulled residual moments and normalize harmonic probes.
+ Date: Sat Dec 19 20:47:11 2026 -0500
+ 4 files changed, 338 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankKernelBound.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankOddTest.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankProbe.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankRandomMoment.lean
+[ig-lead 3bb34d22] Prove reflected radial generation and left frontier injectivity.
+ Date: Sat Dec 19 20:39:20 2026 -0500
+ 1 file changed, 235 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1CoverReflection.lean
+[ig-lead 7184f7f6] Prove periodic frontier injectivity without circle contacts.
+ Date: Sat Dec 19 20:40:06 2026 -0500
+ 1 file changed, 167 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1NoContactFrontier.lean
+[ig-lead 735c0a90] Prove force separator and closed periodic slit decomposition.
+ Date: Sat Dec 19 20:40:12 2026 -0500
+ 1 file changed, 207 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1FrontierSeparator.lean
+[ig-lead ae3b6f8c] Identify the spine route between adjacent lifted terminal tips.
+ Date: Sat Dec 19 20:42:08 2026 -0500
+ 1 file changed, 135 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1FrontierRoute.lean
+[ig-lead 1df837ac] Prove the actual right frontier route and its strict force separation.
+ Date: Sat Dec 19 20:47:18 2026 -0500
+ 1 file changed, 165 insertions(+), 4 deletions(-)

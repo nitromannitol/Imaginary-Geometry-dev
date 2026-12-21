@@ -1,0 +1,41 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphNextDraft.lean:36:4: error: Tactic `apply` failed: could not unify the conclusion of `ae_of_ae_map (Measurable.aemeasurable hJ)`
+  ∀ᵐ (x : N21_2.EntranceSample) ∂?m.148, ?m.149 (entranceJoin p x)
+with the goal
+  ∀ᵐ (x : N21_2.EntranceSample) ∂Q, (entranceJoin p x).1.generated
+
+Note: The full type of `ae_of_ae_map (Measurable.aemeasurable hJ)` is
+  (∀ᵐ (y : PlanePair p) ∂Measure.map (entranceJoin p) ?m.148, ?m.149 y) →
+    ∀ᵐ (x : N21_2.EntranceSample) ∂?m.148, ?m.149 (entranceJoin p x)
+
+p : Seed
+hp : p.good
+U V : Window
+hV : exitWindow V U
+Q : Measure N21_2.EntranceSample
+inst✝ : IsProbabilityMeasure Q
+F : N21_2.EntranceSample → PlaneField
+hJoin : Measure.map (entranceJoin p) Q = entrance p
+hRed : ∀ᵐ (x : N21_2.EntranceSample) ∂Q, reduceField p.r (F x) = reduceField p.r x.2
+left✝ : AEMeasurable Prod.snd (entrance p)
+g : WPField p.r → Curve
+hg : Measurable g
+hRec : ∀ᵐ (ω : PlanePair p) ∂entrance p, g ω.2 = (PlaneRay.path ∘ Prod.fst) ω
+cut : Curve → Curve := fun c => c.through (pt '' points V)ᶜ
+hcut : Measurable cut
+f : WPField p.r → Curve := cut ∘ g
+hP : IsEntrance p (entrance p)
+hJ : Measurable (entranceJoin p)
+hRecQ : ∀ᵐ (x : N21_2.EntranceSample) ∂Q, g (entranceJoin p x).2 = (PlaneRay.path ∘ Prod.fst) (entranceJoin p x)
+⊢ ∀ᵐ (x : N21_2.EntranceSample) ∂Q, (entranceJoin p x).1.generated
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphNextDraft.lean:41:90: error: invalid `▸` notation, the equality
+  Eq.symm hP.left.left
+has type 
+  p.rayLaw = Measure.map Prod.fst (entrance p)
+but neither side of the equality is mentioned in the type
+  ∀ᵐ (x : PlaneRay) ∂wpLaw p.q p.ρ p.μ, Tendsto x.η atTop (Bornology.cobounded ℂ)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphNextDraft.lean:41:34: error: invalid `▸` notation, the equality
+  Eq.symm hJoin
+has type 
+  entrance p = Measure.map (entranceJoin p) Q
+but neither side of the equality is mentioned in the type
+  ∀ᵐ (x : ?m.195 × ?m.191) ∂?m.199, ?m.200 x.1

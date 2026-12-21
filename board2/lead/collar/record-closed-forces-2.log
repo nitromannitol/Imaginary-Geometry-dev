@@ -1,0 +1,14 @@
+lq: slot 3 08:56Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordClosedForcesTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordClosedForcesTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-085634-598596-lean.log
+../../board2/lead/collar/RecordClosedForcesTrial.lean:26:49: error: Type mismatch
+  EqOn.symm hV
+has type
+  EqOn V' V (Icc 0 T)
+but is expected to have type
+  EqOn V ?m.213 (Icc 0 T)
+../../board2/lead/collar/RecordClosedForcesTrial.lean:34:2: error: Type mismatch
+  hV (Ioo_subset_Icc_self hu)
+has type
+  V u = V' u
+but is expected to have type
+  V' u = V u

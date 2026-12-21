@@ -1,0 +1,16 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/N62_4Overshoot.lean:37:7: error(lean.unknownIdentifier): Unknown identifier `N15_1.threshold_iff_cum`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/N62_4Overshoot.lean:34:57: error: unsolved goals
+w : Word
+hw : w.ready
+x : ℝ
+hx : 0 < x
+hfar : ∀ q ∈ w.right, q.1 ≤ x
+ho : (addRight w x).ordered
+h :
+  InteractingSLE.ForceWord.ThresholdCondition (addRight w x).ρL (addRight w x).ρR 0 (addRight w x).xL (addRight w x).xR
+⊢ InteractingSLE.ForceWord.ThresholdCondition w.ρL w.ρR 0 w.xL w.xR
+'IGBlueprint.Lib.N62_4.addRight_cum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.addRight_ready' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.addRight_extreme' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.addRight_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.ae_right_overshoot' depends on axioms: [propext, Classical.choice, Quot.sound]

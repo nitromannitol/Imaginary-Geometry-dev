@@ -1,0 +1,3 @@
+lq: slot 1 08:17Z cap 16G threads 2: build IGBlueprint.Lib.N4_1ProtectedImageEquation IGBlueprint.Lib.N4_1ProtectedRegionSystem in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N4_1ProtectedImageEquation IGBlueprint.Lib.N4_1ProtectedRegionSystem in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-081710-516057-lean.log
+Build completed successfully (19195 jobs).

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.forward_absolute_exit_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.forward_absolute_exit' depends on axioms: [propext, Classical.choice, Quot.sound]

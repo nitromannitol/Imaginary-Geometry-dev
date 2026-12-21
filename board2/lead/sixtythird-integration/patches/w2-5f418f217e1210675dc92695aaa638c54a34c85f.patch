@@ -1,0 +1,360 @@
+commit 5f418f217e1210675dc92695aaa638c54a34c85f
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:41:21 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:41:21 2026 -0500
+
+    Prove actual joined exterior fresh driver and comparison domain
+
+diff --git a/IGBlueprint/Lib/N59_2ComparisonDomain.lean b/IGBlueprint/Lib/N59_2ComparisonDomain.lean
+new file mode 100644
+index 0000000..8f3b592
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ComparisonDomain.lean
+@@ -0,0 +1,98 @@
++import IGBlueprint.Lib.N59_2FreshApproach
++import IGBlueprint.Lib.N59_2CoverNeighborhood
++import IGBlueprint.Lib.N59_2ComparisonLift
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex Function
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- The open physical comparison set is restricted to the two actual
++unbounded exteriors and the injective cover neighborhood. -/
++def joinedPhysicalDomain (A B : Curve) (u : ℂ) (N : Set Sph) : Set ℂ :=
++  A.halfCut.exterior 1 ∩ pt ⁻¹' N ∩ localCoord (coverOut u) ⁻¹' B.halfCut.exterior 1
++
++/-- Source hydro coordinates of the open physical comparison set. -/
++def joinedSourceDomain (A B : Curve) (u : ℂ) (N : Set Sph) : Set ℂ :=
++  H ∩ localCoord A.hydroChart ⁻¹' joinedPhysicalDomain A B u N
++
++/-- The comparison chart on its open source domain. -/
++def joinedHydroComparison (A B : Curve) (u : ℂ) : ℂ→ℂ :=
++  B.halfCut.g 1 ∘ localCoord (coverOut u) ∘ localCoord A.hydroChart
++
++/-- The actual source comparison domain is open, is mapped bijectively
++onto the physical comparison set by the inverse hydro chart, and its
++actual comparison map is conformal with the specified literal lift. -/
++theorem joined_comparison_domain {A B : Curve} {u : ℂ} (hu : u∈H)
++    (hA0 : ∃ t : ℝ,A.start=realPt t) (hB0 : ∃ t : ℝ,B.start=realPt t)
++    (hA : A.trace⊆closure half\{pole}) (hB : B.trace⊆closure half\{pole})
++    {N : Set Sph} (hN : IsOpen N) (hNi : InjOn (coverOut u) N) :
++    let V := joinedPhysicalDomain A B u N
++    let U := joinedSourceDomain A B u N
++    let G := joinedHydroComparison A B u
++    IsOpen V ∧ IsOpen U ∧ BijOn (localCoord A.hydroChart) U V ∧
++    MapsTo (A.halfCut.g 1) V U ∧ DifferentiableOn ℂ G U ∧ InjOn G U ∧ MapsTo G U H ∧
++    EqOn (localCoord (coverOut u ∘ A.hydroChart)) (localCoord B.hydroChart ∘ G) U ∧
++    Lift U G (fun z => coverArgument (localCoord A.hydroChart z)+A.hydroArg z-B.hydroArg (G z)) := by
++  let V := joinedPhysicalDomain A B u N
++  let U := joinedSourceDomain A B u N
++  let G := joinedHydroComparison A B u
++  let f := localCoord A.hydroChart
++  let S := localCoord (coverOut u)
++  let g := B.halfCut.g 1
++  have hAo : IsOpen (A.halfCut.exterior 1) := by
++    obtain ⟨hc,h0,hH⟩ := finite_halfCut_properties hA0 hA
++    rw [finite_halfCut_exterior hA0 hA]
++    exact (Hydro.isHPHull_fillH_track hc.continuousOn h0.le).isOpen
++  have hBo : IsOpen (B.halfCut.exterior 1) := by
++    obtain ⟨hc,h0,hH⟩ := finite_halfCut_properties hB0 hB
++    rw [finite_halfCut_exterior hB0 hB]
++    exact (Hydro.isHPHull_fillH_track hc.continuousOn h0.le).isOpen
++  have hAH : A.halfCut.exterior 1⊆H := by rw [finite_halfCut_exterior hA0 hA]; exact diff_subset
++  have hBgm : MapsTo g (B.halfCut.exterior 1) H := by
++    rw [finite_halfCut_exterior hB0 hB]
++    exact (finite_halfCut_mapOut hB0 hB).1.2.mapsTo
++  have hBgd : DifferentiableOn ℂ g (B.halfCut.exterior 1) := by
++    rw [finite_halfCut_exterior hB0 hB]
++    exact (finite_halfCut_mapOut hB0 hB).1.1
++  have hBgi : InjOn g (B.halfCut.exterior 1) := by
++    rw [finite_halfCut_exterior hB0 hB]
++    exact (finite_halfCut_mapOut hB0 hB).1.2.injOn
++  have hSd : DifferentiableOn ℂ S H := fun z hz => (differentiableAt_of_deriv_ne_zero ((cover_out_lift hu).2 z hz).1).differentiableWithinAt
++  have hSpt (z : ℂ) (hz : z∈H) : pt (S z)=coverOut u (pt z) := by
++    obtain ⟨v,hv,he⟩ := cover_out_mem_half hu hz
++    exact N4_5.pt_value' (by change coverOut u (pt z)≠pole; rw [←he]; exact OnePoint.coe_ne_infty v)
++  have hfc := Hydro.isConformalBijection_localCoord (finite_halfCut_hydro hA0 hA).1.1
++  have hfpt (z : ℂ) (hz : z∈H) : pt (f z)=A.hydroChart (pt z) := by
++    obtain ⟨v,hv,he⟩ := (finite_halfCut_hydro hA0 hA).1.1.2.2.1.mapsTo (show pt z∈half from ⟨z,hz,rfl⟩)
++    exact N4_5.pt_value' (by change A.hydroChart (pt z)≠pole; rw [←he]; exact OnePoint.coe_ne_infty v)
++  have hVo : IsOpen V := (hSd.continuousOn.mono (inter_subset_left.trans hAH)).isOpen_inter_preimage
++    (hAo.inter (hN.preimage OnePoint.continuous_coe)) hBo
++  have hUo : IsOpen U := hfc.1.continuousOn.isOpen_inter_preimage QuantumZipper.isOpen_H hVo
++  have hUH : U⊆H := inter_subset_left
++  have hfm : MapsTo f U V := fun z hz => hz.2
++  have hSm : MapsTo S V (B.halfCut.exterior 1) := fun z hz => hz.2
++  have hSi : InjOn S V := by
++    intro z hz w hw he
++    apply OnePoint.coe_injective
++    apply hNi hz.1.2 hw.1.2
++    rw [←hSpt z (hAH hz.1.1),←hSpt w (hAH hw.1.1),he]
++  have hInv := finite_hydro_inverse hA0 hA
++  have hAgm : MapsTo (A.halfCut.g 1) V U := by
++    intro z hz
++    have hze : z∈A.halfCut.exterior 1 := hz.1.1
++    have hgH : A.halfCut.g 1 z∈H := (finite_halfCut_mapOut hA0 hA).1.2.mapsTo ((finite_halfCut_exterior hA0 hA) ▸ hze)
++    exact ⟨hgH,by change localCoord A.hydroChart (A.halfCut.g 1 z)∈V; rw [Hydro.localCoord_pt (hInv.2 z hze)]; exact hz⟩
++  have hfb : BijOn f U V := ⟨hfm,hfc.2.injOn.mono hUH,fun z hz =>
++    ⟨A.halfCut.g 1 z,hAgm hz,Hydro.localCoord_pt (hInv.2 z hz.1.1)⟩⟩
++  have hGd : DifferentiableOn ℂ G U := hBgd.comp (hSd.comp (hfc.1.mono hUH) (fun z hz => hAH (hfm hz).1.1)) (hSm.comp hfm)
++  have hGi : InjOn G U := hBgi.comp (hSi.comp hfb.injOn hfm) (hSm.comp hfm)
++  have hGm : MapsTo G U H := hBgm.comp (hSm.comp hfm)
++  have hGE : EqOn (localCoord (coverOut u ∘ A.hydroChart)) (localCoord B.hydroChart ∘ G) U := by
++    intro z hz
++    change value (coverOut u (A.hydroChart (pt z)))=value (B.hydroChart (pt (g (S (f z)))))
++    rw [←hfpt z (hUH hz), (finite_hydro_inverse hB0 hB).2 _ (hSm (hfm hz)),hSpt (f z) (hAH (hfm hz).1.1)]
++  exact ⟨hVo,hUo,hfb,hAgm,hGd,hGi,hGm,hGE,cover_hydro_comparison_lift hu hA0 hB0 hA hB hUo hUH hGd hGm hGE⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2FreshPlanarBasis.lean b/IGBlueprint/Lib/N59_2FreshPlanarBasis.lean
+new file mode 100644
+index 0000000..6804f7d
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FreshPlanarBasis.lean
+@@ -0,0 +1,35 @@
++import IGBlueprint.Lib.N59_2FreshFromBasis
++import IGBlueprint.Lib.N59_2LocalSlitBasis
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex Function
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- A connected local slit basis in finite-plane coordinates suffices
++for the spherical compactification and thus for the fresh driver. -/
++theorem freshChart_of_planar_slit {A : Curve} (h0 : ∃ x : ℝ,A.start=realPt x)
++    (ha : A.exposedTip) (F : ℂ ≃ₜ ℂ) (hp : F 0=value A.finish) {r : ℝ} (hr : 0<r)
++    (hH : F '' ball 0 r⊆H)
++    (hflat : F ⁻¹' (A.halfCut.track 1)∩ball 0 r=(Complex.ofReal '' Iic (0:ℝ))∩ball 0 r)
++    (haccess : value A.finish∈closure (H\fillH (A.halfCut.track 1))) :
++    ∃ x : ℝ,A.freshChart x := by
++  have hfin : A.finish≠pole := by obtain ⟨z,hz,he⟩ := ha.2.1; rw [←he]; exact OnePoint.coe_ne_infty z
++  have he : pt (value A.finish)=A.finish := N4_5.pt_value' hfin
++  obtain ⟨hc,hc0,hch⟩ := finite_halfCut_properties h0 ha.1
++  have htrack : IsClosed (A.halfCut.track 1) := (N29_3.isCompact_image hc 1).isClosed
++  have hE := finite_halfCut_exterior h0 ha.1
++  rw [←hE] at haccess
++  refine freshChart_of_exterior_basis h0 ha (he ▸ OnePoint.continuous_coe.continuousAt.continuousWithinAt.mem_closure_image haccess) ?_
++  intro N hN hpN
++  have hNp : value A.finish∈pt ⁻¹' N := by change pt (value A.finish)∈N; rwa [he]
++  obtain ⟨M,hMo,hMp,hMs,hconn⟩ := local_slit_exterior_basis htrack F hp hr hH hflat
++    (hE ▸ haccess) (pt ⁻¹' N) (hN.preimage OnePoint.continuous_coe) hNp
++  refine ⟨pt '' M,OnePoint.isOpenEmbedding_coe.isOpenMap M hMo,⟨value A.finish,hMp,he⟩,image_subset_iff.2 hMs,?_⟩
++  change IsPreconnected (OnePoint.some '' A.halfCut.exterior 1 ∩ OnePoint.some '' M)
++  rw [←Set.image_inter OnePoint.coe_injective]
++  rw [hE]
++  exact hconn.image pt OnePoint.continuous_coe.continuousOn
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2HydroBoundaryLift.lean b/IGBlueprint/Lib/N59_2HydroBoundaryLift.lean
+new file mode 100644
+index 0000000..c9a6034
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2HydroBoundaryLift.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N59_2FreshFromBasis
++import IGBlueprint.Lib.N59_2ConnectedCluster
++import Mathlib.Topology.ExtendFrom
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex Function
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- A physical collar in the exterior of a compactified hydro chart has
++continuous inverse boundary lifts provided its real diameter stays on
++the finite physical boundary. Connected approaching half-disks select
++one point of the boundary fiber. -/
++theorem hydro_boundary_lift {f : SphereMap} {E : Set ℂ}
++    (hf : Extended f half (pt '' E)) (hPole : f pole=pole)
++    {g : SphereMap} (hg : ContinuousOn g (pt '' E))
++    (hgmap : MapsTo g (pt '' E) half) (hInv : ∀ z∈pt '' E,f (g z)=z)
++    {x ε : ℝ} {P : ℂ→Sph}
++    (hP : ContinuousOn P (Hbar∩ball (x:ℂ) ε))
++    (hPmap : MapsTo P (H∩ball (x:ℂ) ε) (pt '' E))
++    (hPfin : ∀ z∈Hbar∩ball (x:ℂ) ε,P z≠pole)
++    (hPboundary : ∀ z∈ball (x:ℂ) ε,z.im=0 → P z∉pt '' E) :
++    ∃ G : ℂ→ℂ, ContinuousOn G (Hbar∩ball (x:ℂ) ε) ∧
++      EqOn G (value ∘ g ∘ P) (H∩ball (x:ℂ) ε) ∧
++      (∀ z∈Hbar∩ball (x:ℂ) ε,f (pt (G z))=P z) ∧
++      (∀ z∈ball (x:ℂ) ε,z.im=0 → (G z).im=0) := by
++  let V := H∩ball (x:ℂ) ε
++  let W := Hbar∩ball (x:ℂ) ε
++  let Q := g ∘ P
++  have hVW : V⊆W := fun z hz => ⟨(show 0<z.im from hz.1).le,hz.2⟩
++  have hQc : ContinuousOn Q V := hg.comp (hP.mono hVW) hPmap
++  have hQm : MapsTo Q V half := hgmap.comp hPmap
++  have hK : IsCompact (closure half) := isClosed_closure.isCompact
++  have hWcl : W⊆closure V := by
++    intro z hz
++    have hzH : z∈closure H := by change z∈closure QuantumZipper.H; rw [CA.Car.closure_H_eq_Hbar]; exact hz.1
++    haveI : NeBot (𝓝[H] z) := mem_closure_iff_nhdsWithin_neBot.1 hzH
++    apply mem_closure_iff_nhdsWithin_neBot.2
++    change NeBot (𝓝[H∩ball (x:ℂ) ε] z)
++    rw [nhdsWithin_inter_of_mem' (mem_nhdsWithin_of_mem_nhds (isOpen_ball.mem_nhds hz.2))]
++    infer_instance
++  have hlim (z : ℂ) (hz : z∈W) : ∃ p∈closure half,f p=P z ∧ Tendsto Q (𝓝[V] z) (𝓝 p) := by
++    by_cases hzH : z∈H
++    · have hzV : z∈V := ⟨hzH,hz.2⟩
++      exact ⟨Q z,subset_closure (hQm hzV),hInv _ (hPmap hzV),(hQc z hzV).tendsto⟩
++    · have hz0 : z.im=0 := le_antisymm (not_lt.1 hzH) hz.1
++      haveI : NeBot (𝓝[V] z) := mem_closure_iff_nhdsWithin_neBot.1 (hWcl hz)
++      have hP' : Tendsto (f ∘ Q) (𝓝[V] z) (𝓝 (P z)) := by
++        apply ((hP z hz).mono hVW).tendsto.congr'
++        filter_upwards [self_mem_nhdsWithin] with t ht
++        exact (hInv _ (hPmap ht)).symm
++      refine tendsto_lift_of_disconnected_fiber hK (mem_of_superset self_mem_nhdsWithin (hQm.mono_right subset_closure)) hf.2 hP' ?_ ?_
++      · intro U hU
++        obtain ⟨r,hr,hsub⟩ := Metric.nhdsWithin_basis_ball.mem_iff.1 hU
++        refine ⟨ball z r∩V,Metric.nhdsWithin_basis_ball.mem_iff.2 ⟨r,hr,subset_rfl⟩,hsub,?_⟩
++        exact ((convex_ball z r).inter ((convex_halfSpace_gt Complex.imLm.isLinear 0).inter (convex_ball _ _))).isPreconnected.image Q (hQc.mono inter_subset_right)
++      · intro C hC hc
++        exact hydro_fiber_connected_subsingleton hf hPole (hPfin z hz) (hPboundary z hz.2 hz0) hC hc
++  let L : ℂ→Sph := extendFrom V Q
++  have hLc : ContinuousOn L W := continuousOn_extendFrom hWcl (fun z hz => by obtain ⟨p,hp,he,ht⟩ := hlim z hz; exact ⟨p,ht⟩)
++  have hLV : EqOn L Q V := extendFrom_extends hQc
++  have hLf (z : ℂ) (hz : z∈W) : L z∈closure half ∧ f (L z)=P z := by
++    obtain ⟨p,hp,he,ht⟩ := hlim z hz
++    have hh : L z=p := extendFrom_eq (hWcl hz) ht
++    rw [hh]
++    exact ⟨hp,he⟩
++  have hLfin (z : ℂ) (hz : z∈W) : L z≠pole := by
++    intro h
++    have he := (hLf z hz).2
++    rw [h,hPole] at he
++    exact hPfin z hz he.symm
++  refine ⟨value ∘ L,?_,?_,?_,?_⟩
++  · exact (fun z hz => (N4_5.continuousAt_value (hLfin z hz)).comp_continuousWithinAt (hLc z hz))
++  · intro z hz
++    change value (L z)=value (Q z)
++    rw [hLV hz]
++  · intro z hz
++    change f (pt (value (L z)))=P z
++    rw [N4_5.pt_value' (hLfin z hz)]
++    exact (hLf z hz).2
++  · intro z hz hz0
++    have hzW : z∈W := ⟨hz0.ge,hz⟩
++    have hb : L z∈frontier half := by
++      rw [N1_1.isOpen_half.frontier_eq]
++      exact ⟨(hLf z hzW).1,fun h => hPboundary z hz hz0 ((hLf z hzW).2 ▸ hf.1.2.2.1.mapsTo h)⟩
++    obtain ⟨y,hy⟩ := (N17_2Far.frontier_half_cases hb).resolve_left (hLfin z hzW)
++    change (value (L z)).im=0
++    rw [hy]
++    exact Complex.ofReal_im y
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2JoinedExteriorData.lean b/IGBlueprint/Lib/N59_2JoinedExteriorData.lean
+new file mode 100644
+index 0000000..3169d06
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2JoinedExteriorData.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N59_2JoinedAccess
++import IGBlueprint.Lib.N59_2CoverFarReal
++import IGBlueprint.Lib.N4_1PhysicalRecordTrace
++import IGBlueprint.S59Deck
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- The cover preserves the compactified closed upper half-plane away
++from its singular initial seed. -/
++theorem cover_out_mem_closure_half {u : ℂ} (hu : u∈H) {p : Sph}
++    (hp : p∈closure half) (hp0 : p≠pt 0) : coverOut u p∈closure half := by
++  induction p using OnePoint.rec with
++  | infty => change coverOut u pole∈closure half; rw [coverOut_pole hu]; exact N4_5.pole_mem_closure_half
++  | coe z =>
++    have hz : 0≤z.im := N1_1.mem_closure_half hp
++    rcases eq_or_lt_of_le hz with h|h
++    · have he : z=(z.re:ℂ) := by apply Complex.ext <;> simp [←h]
++      have hreal : z.re≠0 := fun h0 => hp0 (by change pt z=pt 0; rw [he,h0]; simp)
++      change coverOut u (pt z)∈closure half
++      rw [he,show pt (z.re:ℂ)=realPt z.re from rfl]
++      exact frontier_subset_closure (coverOut_real_boundary hu hreal)
++    · exact subset_closure (cover_out_mem_half hu h)
++
++/-- The actual joined-word continuation is contained in an injective
++cover neighborhood. Its interior visits lie in both unbounded
++exteriors, with the corresponding physical cover coordinate. -/
++theorem joined_exterior_data {u : ℂ} (hu : u∈H) {A B Y : Curve}
++    (hj : A.joinedWord B Y u) (hb : B.exposedTip) :
++    ∃ N : Set Sph,IsOpen N ∧ Y.trace⊆N ∧ pt 0∉N ∧ InjOn (coverOut u) N ∧
++      ∀ t∈Ioo (0:ℝ) 1,Y.run t∈half →
++        value (Y.run t)∈H\InteractingSLE.fillH (A.halfCut.track 1) ∧
++        localCoord (coverOut u) (value (Y.run t))∈H\InteractingSLE.fillH (B.halfCut.track 1) := by
++  let P := coverOut u
++  let T := Y.map P
++  obtain ⟨ha,hcommon,hBstart,hjoint,hT,hTPole,hTB,hseed,hY,hYtrace,hYstart,hYPole,hPc,hYA⟩ := hj
++  obtain ⟨N,hN,hYN,hN0,hNi⟩ := joined_cover_injective_neighborhood hu ha hY hT hPc hYA
++  have hYcomp : IsCompact Y.trace := isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run Y)
++  have hTtrace : T.trace=P '' Y.trace := N4_1.trace_map_compact hYcomp subset_rfl hPc
++  have hTstart : T.start=P Y.start := by
++    rw [show T=Curve.ofRaw (N17_2Chart.comp P Y.rep hPc (fun u => N17_2Chart.rep_mem_trace Y u)) from N17_2Chart.map_eq hYcomp subset_rfl hPc,N4_3Rep.start_ofRaw]
++    exact congrArg P (N1_2.run_eq_rep Y 0).symm
++  have hTcl : T.trace⊆closure half := by
++    rw [hTtrace]
++    rintro _ ⟨p,hp,rfl⟩
++    exact cover_out_mem_closure_half hu (hYtrace hp) (fun h => hN0 (h ▸ hYN hp))
++  refine ⟨N,hN,hYN,hN0,hNi,?_⟩
++  intro s hs hsH
++  have hYAex := joined_continuation_exterior ha.2.2.1 hY hYstart hYPole hYtrace hYA hs hsH
++  have hsY : Y.run s∈Y.trace := ⟨s,Ioo_subset_Icc_self hs,rfl⟩
++  have hsfin : Y.run s≠pole := by obtain ⟨z,hz,he⟩ := hsH; rw [←he]; exact OnePoint.coe_ne_infty z
++  have hsP : P (Y.run s)∈half := by
++    rw [←N4_5.pt_value' hsfin]
++    exact cover_out_mem_half hu hYAex.1
++  have hsT : P (Y.run s)∈T.trace := by rw [hTtrace]; exact ⟨_,hsY,rfl⟩
++  obtain ⟨t,ht,he⟩ := hsT
++  have ht0 : 0<t := by
++    refine lt_of_le_of_ne ht.1 ?_
++    intro ht'
++    rw [←ht',show T.run 0=T.start from rfl,hTstart] at he
++    have h0 := hNi (hYN (show Y.start∈Y.trace from ⟨0,unitInterval.zero_mem,rfl⟩)) (hYN hsY) he
++    exact hs.1.ne' ((hY (Ioo_subset_Icc_self hs) unitInterval.zero_mem h0.symm))
++  have ht1 : t<1 := by
++    refine lt_of_le_of_ne ht.2 ?_
++    intro h
++    rw [h,show T.run 1=T.finish from rfl,hTPole] at he
++    have hh : pole∈half := he.symm ▸ hsP
++    obtain ⟨z,hz,heq⟩ := hh
++    exact OnePoint.coe_ne_infty z heq
++  have hTex := joined_continuation_exterior hb hT hjoint.symm hTPole hTcl hTB ⟨ht0,ht1⟩ (he.symm ▸ hsP)
++  refine ⟨hYAex,?_⟩
++  change value (P (pt (value (Y.run s))))∈H\InteractingSLE.fillH (B.halfCut.track 1)
++  rw [N4_5.pt_value' hsfin,←he]
++  exact hTex
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2JoinedFresh.lean b/IGBlueprint/Lib/N59_2JoinedFresh.lean
+new file mode 100644
+index 0000000..fed30eb
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2JoinedFresh.lean
+@@ -0,0 +1,19 @@
++import IGBlueprint.Lib.N59_2FreshPlanarBasis
++import IGBlueprint.Lib.N59_2JoinedAccess
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- At a genuine joined word, the incoming history has the unique fresh
++hydro driver required by the literal boundary-reading definition. -/
++theorem joined_freshChart {A Y : Curve} (h0 : ∃ x : ℝ,A.start=realPt x)
++    (ha : A.exposedTip) (hY : Y.Simple) (hj : Y.start=A.finish)
++    (hPole : Y.finish=pole) (htrace : Y.trace⊆closure half)
++    (hdis : Y.trace∩A.trace={A.finish}) : A.freshChart A.driver := by
++  obtain ⟨F,hF,r,hr,hH,hflat⟩ := exposed_slit_neighborhood ha hY hj hdis
++  have haccess := joined_tip_access ha hY hj hPole htrace hdis
++  exact Classical.epsilon_spec (freshChart_of_planar_slit h0 ha F hF hr hH hflat haccess)
++
++end IGBlueprint.Lib.N59_2

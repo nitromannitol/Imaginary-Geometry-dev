@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.ambient_projection_residual_of_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.ambient_projection_supported_side' depends on axioms: [propext, Classical.choice, Quot.sound]

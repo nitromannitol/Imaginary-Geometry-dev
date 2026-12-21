@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N76_1TargetBuffer.support_buffer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest_mass' depends on axioms: [propext, Classical.choice, Quot.sound]

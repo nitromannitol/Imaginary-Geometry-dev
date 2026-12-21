@@ -1,0 +1,497 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:36:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:45:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:15: error: don't know how to synthesize implicit argument `g`
+  @Measurable.prodMk ((PlaneRay × PlaneField) × ?m.421) Prod.instMeasurableSpace ℝ ?m.421 Real.measurableSpace ?m.423
+    (Z ∘ Prod.fst) Prod.snd (Measurable.comp hZ measurable_fst) measurable_snd
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ (PlaneRay × PlaneField) × ?m.421 → ?m.421
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:15: error: don't know how to synthesize implicit argument `f`
+  @Measurable.prodMk ((PlaneRay × PlaneField) × ?m.421) Prod.instMeasurableSpace ℝ ?m.421 Real.measurableSpace ?m.423
+    (Z ∘ Prod.fst) Prod.snd (Measurable.comp hZ measurable_fst) measurable_snd
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ (PlaneRay × PlaneField) × ?m.421 → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:15: error: don't know how to synthesize implicit argument
+  @Measurable.prodMk ((PlaneRay × PlaneField) × ?m.421) Prod.instMeasurableSpace ℝ ?m.421 Real.measurableSpace ?m.423
+    (Z ∘ Prod.fst) Prod.snd (Measurable.comp hZ measurable_fst) measurable_snd
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ MeasurableSpace ?m.421
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:15: error: don't know how to synthesize implicit argument `γ`
+  @Measurable.prodMk ((PlaneRay × PlaneField) × ?m.421) Prod.instMeasurableSpace ℝ ?m.421 Real.measurableSpace ?m.423
+    (Z ∘ Prod.fst) Prod.snd (Measurable.comp hZ measurable_fst) measurable_snd
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ Type ?u.250
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:15: error: don't know how to synthesize implicit argument `m`
+  @Measurable.prodMk ((PlaneRay × PlaneField) × ?m.421) Prod.instMeasurableSpace ℝ ?m.421 Real.measurableSpace ?m.423
+    (Z ∘ Prod.fst) Prod.snd (Measurable.comp hZ measurable_fst) measurable_snd
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ MeasurableSpace ((PlaneRay × PlaneField) × ?m.421)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:15: error: don't know how to synthesize implicit argument `α`
+  @Measurable.prodMk ((PlaneRay × PlaneField) × ?m.421) Prod.instMeasurableSpace ℝ ?m.421 Real.measurableSpace ?m.423
+    (Z ∘ Prod.fst) Prod.snd (Measurable.comp hZ measurable_fst) measurable_snd
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ Type ?u.250
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:47: error: don't know how to synthesize implicit argument
+  @measurable_snd (PlaneRay × PlaneField) ?m.421 Prod.instMeasurableSpace ?m.423
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ MeasurableSpace ?m.421
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:47: error: don't know how to synthesize implicit argument `β`
+  @measurable_snd (PlaneRay × PlaneField) ?m.421 Prod.instMeasurableSpace ?m.423
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ Type ?u.250
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:16: error: don't know how to synthesize implicit argument `f`
+  @Measurable.comp ((PlaneRay × PlaneField) × ?m.421) (PlaneRay × PlaneField) ℝ Prod.instMeasurableSpace
+    Prod.instMeasurableSpace Real.measurableSpace Z Prod.fst hZ measurable_fst
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ (PlaneRay × PlaneField) × ?m.421 → PlaneRay × PlaneField
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:16: error: don't know how to synthesize implicit argument
+  @Measurable.comp ((PlaneRay × PlaneField) × ?m.421) (PlaneRay × PlaneField) ℝ Prod.instMeasurableSpace
+    Prod.instMeasurableSpace Real.measurableSpace Z Prod.fst hZ measurable_fst
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ MeasurableSpace ((PlaneRay × PlaneField) × ?m.421)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:16: error: don't know how to synthesize implicit argument `α`
+  @Measurable.comp ((PlaneRay × PlaneField) × ?m.421) (PlaneRay × PlaneField) ℝ Prod.instMeasurableSpace
+    Prod.instMeasurableSpace Real.measurableSpace Z Prod.fst hZ measurable_fst
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ Type ?u.250
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:24: error: don't know how to synthesize implicit argument
+  @measurable_fst (PlaneRay × PlaneField) ?m.421 Prod.instMeasurableSpace ?m.423
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ MeasurableSpace ?m.421
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:24: error: don't know how to synthesize implicit argument `β`
+  @measurable_fst (PlaneRay × PlaneField) ?m.421 Prod.instMeasurableSpace ?m.423
+context:
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+⊢ Type ?u.250
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:50:9: error: failed to infer `have` declaration type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:58:37: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:63:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun z => (Z z.1, H z)) P
+in the target expression
+  ∀ᵐ (y : ℝ × CPath) ∂Measure.map (fun a => ((Z ∘ Prod.fst) a, H a)) P,
+    OneLaw.Fin p.q p.ρ p.μ y.1 canonBM0 y.2 ∧
+      ∀ (r : ℚ),
+        have t := (↑r).toNNReal;
+        have G := gapPath p.q p.ρ p.μ y.1 canonBM0 y.2;
+        G t = y.1 - √p.q * canonBM0 t y.2 - p.q * p.μ * ↑t + (p.ρ + 2) / 2 * cotInt G t
+
+p : Seed
+hp : p.good
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+ν : Measure (CPath × CPath)
+inst✝ : IsProbabilityMeasure ν
+hν : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) ν
+P : Measure ((PlaneRay × PlaneField) × CPath × CPath) := ⋯
+C : ℝ → (PlaneRay × PlaneField) × CPath × CPath → ℝ := ⋯
+this✝ : SigmaFinite J := ⋯
+R : PlaneRay × PlaneField → PlaneRay := ⋯
+hR : Measurable R
+T : PlaneRay × PlaneField → ℝ := ⋯
+hT : Measurable T
+Z : PlaneRay × PlaneField → ℝ := ⋯
+hZ : Measurable Z
+W : Measure CPath
+hW : IsProbabilityMeasure W
+H : (PlaneRay × PlaneField) × CPath × CPath → CPath
+hH : Measurable H
+hWB : IsBrownianReal canonBM0 W
+hHread :
+  ∀ (z : (PlaneRay × PlaneField) × CPath × CPath) (u : ℝ≥0),
+    canonBM0 u (H z) = entranceFuture bilateralNoise (T z.1) u z.2
+hPair : Measure.map (fun z => (z.1, H z)) (J.prod ν) = J.prod W
+this : IsProbabilityMeasure W := hW
+hPZ : Measure.map (Z ∘ Prod.fst) P = Measure.map Z J
+hProd : Measure.map (fun z => (Z z.1, H z)) P = (Measure.map Z J).prod W
+hGood : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, x.1 ∈ planeCont ∧ x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V)
+hZrange : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, Z x ∈ Icc 0 (2 * π)
+hS : MeasurableSet (canonicalGapEvent p.q p.ρ p.μ)
+⊢ ∀ᵐ (y : ℝ × CPath) ∂Measure.map (fun a => ((Z ∘ Prod.fst) a, H a)) P,
+    OneLaw.Fin p.q p.ρ p.μ y.1 canonBM0 y.2 ∧
+      ∀ (r : ℚ),
+        have t := (↑r).toNNReal;
+        have G := gapPath p.q p.ρ p.μ y.1 canonBM0 y.2;
+        G t = y.1 - √p.q * canonBM0 t y.2 - p.q * p.μ * ↑t + (p.ρ + 2) / 2 * cotInt G t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedGapDraft.lean:90:40: error: Type mismatch
+  fun u => bilateralNoise (z.1.1.exitTime V + u) z.2 - bilateralNoise (z.1.1.exitTime V) z.2
+has type
+  ℝ → ℝ
+but is expected to have type
+  ℝ≥0 → ℝ

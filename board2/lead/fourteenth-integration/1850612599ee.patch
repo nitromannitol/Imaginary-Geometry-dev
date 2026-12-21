@@ -1,0 +1,362 @@
+commit 1850612599ee28ad755a6f21eb72280568073691
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:02:53 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:02:53 2026 -0500
+
+    Prove ambient innovation transfer and Green noise comparison on stopped subdomains
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientMean.lean b/IGBlueprint/Lib/N4_1AmbientMean.lean
+new file mode 100644
+index 0000000..1326ca4
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientMean.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.Lib.N21_1RestartProbability
++import IGBlueprint.Couplings
++
++/-! Compare the two actual field martingales on a common stopped path
++space. Girsanov changes the measure of that path space, and hence the
++predictable-sum limits must first be transferred to a common measure. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N4_1
++
++variable {Ω : Type} [MeasurableSpace Ω] {P Q : Measure Ω} [IsFiniteMeasure P] [IsFiniteMeasure Q]
++
++/-- Absolute continuity of finite path laws preserves convergence of the
++actual predictable sums in probability. -/
++theorem ambient_tendstoInMeasure_of_ac (hPQ : P ≪ Q) {f : ℕ → Ω → ℝ} {g : Ω → ℝ}
++    (hm : ∀ n, AEStronglyMeasurable (f n) Q) (h : TendstoInMeasure Q f atTop g) :
++    TendstoInMeasure P f atTop g := by
++  apply (exists_seq_tendstoInMeasure_atTop_iff (fun n => (hm n).mono_ac hPQ)).2
++  intro ns hns
++  obtain ⟨a,ha,hlim⟩ := (h.comp hns.tendsto_atTop).exists_seq_tendsto_ae
++  exact ⟨a,ha,hPQ.ae_le hlim⟩
++
++/-- Subtract the actual two stopped conditional means after changing
++measure on the common path record. The right side is the difference of
++the two tested innovations, with the initial means restored. -/
++theorem stopped_mean_difference {U V : Window}
++    {B B' : ℝ≥0 → Ω → ℝ} {τ τ' : Ω → ℝ≥0∞}
++    {p p' : Ω → ℝ≥0 → ℂ → ℝ} {m m' : ℂ → ℝ} {D E : Ω → Set ℂ}
++    {M : Ω → Fld U} {M' : Ω → Fld V}
++    (hPQ : P ≪ Q) (hM : FieldMartAt P B τ p m D M)
++    (hM' : FieldMartAt Q B' τ' p' m' E M')
++    (φ : Test U) (ψ : Test V)
++    (hf : ∀ n, AEStronglyMeasurable
++      (predictableSum (fun ω t => against (p ω t) φ) B τ n) P)
++    (hg : ∀ n, AEStronglyMeasurable
++      (predictableSum (fun ω t => against (p' ω t) ψ) B' τ' n) Q) :
++    TendstoInMeasure P (fun n ω =>
++      predictableSum (fun ω t => against (p ω t) φ) B τ n ω -
++      predictableSum (fun ω t => against (p' ω t) ψ) B' τ' n ω) atTop
++      (fun ω => (M' ω ψ - M ω φ) - (against m' ψ - against m φ)) := by
++  have h := N21_1Pair.restart_tendstoInMeasure_sub hf (fun n => (hg n).mono_ac hPQ)
++    (hM.1 φ) (ambient_tendstoInMeasure_of_ac hPQ hg (hM'.1 ψ))
++  refine h.congr_right (Eventually.of_forall fun ω => ?_)
++  change (against m φ - M ω φ) - (against m' ψ - M' ω ψ) = _
++  ring
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1NoiseCutoff.lean b/IGBlueprint/Lib/N4_1NoiseCutoff.lean
+new file mode 100644
+index 0000000..c89fba5
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1NoiseCutoff.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N2_2Act
++import InteractingSLE.Spec.Sec7.LocalExtDCov
++import IGBlueprint.Fields
++
++/-! Ambient tests can be cut off from a lost set in the Green norm. This
++uses a local Dirichlet L² bound and never needs a null trace. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology QuantumZipper QuantumZipper.K3
++open scoped ENNReal
++namespace IGBlueprint.Lib.N4_1
++
++open InteractingSLE.LocalSets InteractingSLE.LocalExt
++
++/-- Ambient Green variance on an open subdomain is controlled by the L²
++norm on the surviving part of a compact test support. -/
++theorem greenCov_le_local_L2 {D K : Set ℂ} (hD : IsOpen D) (hDH : D ⊆ H)
++    (hK : IsCompact K) {C : ℝ} (hC : 0 ≤ C)
++    (hL2 : ∀ f ∈ zeroSpace D, ∫ z in K ∩ D, f z ^ 2 ≤ C * dirichletEnergyOn D f)
++    (φ : HTest) (hφ : tsupport (φ : ℂ → ℝ) ⊆ K) :
++    greenCov D φ φ ≤ C * ∫ z in K ∩ D, φ z ^ 2 := by
++  have hB : 0 ≤ C * ∫ z in K ∩ D, φ z ^ 2 := mul_nonneg hC (integral_nonneg fun _ => sq_nonneg _)
++  apply (ENNReal.ofReal_le_ofReal_iff hB).1
++  rw [ofReal_zeroGFFTestCov_eq_iSup hD hDH φ]
++  refine iSup₂_le fun f hf => ENNReal.ofReal_le_ofReal ?_
++  obtain ⟨hf,he⟩ := hf
++  rw [div_le_iff₀ he]
++  have henergy : dirichletEnergyOn D f = energyC f := energy_eq_of_tsupport_subset hf.2.2
++  rw [← henergy]
++  have hrestrict : ∫ z, φ z * f z = ∫ z in K ∩ D, φ z * f z := by
++    symm
++    apply setIntegral_eq_integral_of_forall_compl_eq_zero
++    intro z hz
++    by_cases hzK : z ∈ K
++    · rw [image_eq_zero_of_notMem_tsupport (f := f) (fun h => hz ⟨hzK,hf.2.2 h⟩),mul_zero]
++    · rw [image_eq_zero_of_notMem_tsupport (f := (φ : ℂ → ℝ)) (fun h => hzK (hφ h)),zero_mul]
++  rw [hrestrict]
++  have hmem (g : ℂ → ℝ) (hg : Continuous g) : MemLp g 2 (volume.restrict (K ∩ D)) :=
++    (memLp_two_iff_integrable_sq hg.aestronglyMeasurable).2
++      (((hg.pow 2).continuousOn.integrableOn_compact hK).mono_set inter_subset_left)
++  have hcs := N2_2Ito.sq_integral_mul_le (hmem φ φ.continuous) (hmem f hf.1.continuous)
++  exact hcs.trans ((mul_le_mul_of_nonneg_left (hL2 f hf) (integral_nonneg fun _ => sq_nonneg _)).trans_eq (by ring))
++
++/-- The discarded terms of a bounded smooth approximation tend to zero in
++Green variance even when the limiting discrepancy vanishes only on the
++surviving open component. -/
++theorem greenCov_cutoff_limit {D K : Set ℂ} (hD : IsOpen D) (hDH : D ⊆ H)
++    (hK : IsCompact K) {C L : ℝ} (hC : 0 ≤ C)
++    (hL2 : ∀ f ∈ zeroSpace D, ∫ z in K ∩ D, f z ^ 2 ≤ C * dirichletEnergyOn D f)
++    {φ : ℕ → HTest} (hφ : ∀ n, tsupport (φ n : ℂ → ℝ) ⊆ K)
++    (hb : ∀ n z, z ∈ K ∩ D → |φ n z| ≤ L)
++    (hlim : ∀ z ∈ K ∩ D, Tendsto (fun n => φ n z) atTop (𝓝 0)) :
++    Tendsto (fun n => greenCov D (φ n) (φ n)) atTop (𝓝 0) := by
++  let μ := (volume : Measure ℂ).restrict (K ∩ D)
++  haveI : IsFiniteMeasure μ := ⟨(Measure.restrict_apply_univ _).trans_lt
++    ((measure_mono (inter_subset_left : K ∩ D ⊆ K)).trans_lt hK.measure_lt_top)⟩
++  have hAE := ae_restrict_mem (hK.isClosed.measurableSet.inter hD.measurableSet)
++    (μ := (volume : Measure ℂ))
++  have hInt : Tendsto (fun n => ∫ z, (φ n z)^2 ∂μ) atTop (𝓝 0) := by
++    have h := tendsto_integral_of_dominated_convergence (μ := μ) (fun _ => L^2)
++      (fun n => ((φ n).continuous.pow 2).aestronglyMeasurable) (integrable_const _)
++      (fun n => hAE.mono fun z hz => by
++        change ‖(φ n z)^2‖ ≤ L^2
++        rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),← sq_abs (φ n z)]
++        exact pow_le_pow_left₀ (abs_nonneg _) (hb n z hz) 2)
++      (hAE.mono fun z hz => by simpa using (hlim z hz).pow 2)
++    simpa using h
++  refine squeeze_zero (fun n => ?_) (fun n => greenCov_le_local_L2 hD hDH hK hC hL2 _ (hφ n)) ?_
++  · unfold greenCov
++    rw [zeroGFFTestCov_self_eq_norm_sq hD hDH]
++    positivity
++  · simpa using hInt.const_mul C
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1NoiseLaw.lean b/IGBlueprint/Lib/N4_1NoiseLaw.lean
+new file mode 100644
+index 0000000..9e65187
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1NoiseLaw.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N2_2Noise
++import InteractingSLE.Spec.Sec7.LocalExtDCov
++import IGBlueprint.Fields
++
++/-! Realize the centered Green noise of any surviving open subdomain on
++countably many ambient tests. The Cholesky construction allows the law to
++be singular and the tests to meet the boundary of the subdomain. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Complex
++open scoped RealInnerProductSpace
++
++namespace IGBlueprint.Lib.N4_1
++
++open InteractingSLE.LocalExt InteractingSLE.LocalSets QuantumZipper.Thm11Asm
++
++private theorem ambient_green_psd {D : Set ℂ} (hD : IsOpen D) (hDH : D ⊆ H)
++    (φ : ℕ → HTest) (S : Finset ℕ) :
++    LQGDimension.PSDOn S (fun i j => greenCov D (φ i) (φ j)) := by
++  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
++  · ext i j
++    simp only [Matrix.conjTranspose_apply, Matrix.of_apply, star_trivial]
++    exact zeroGFFTestCov_comm hD hDH _ _
++  · have he : dotProduct (star x) (Matrix.mulVec (Matrix.of (fun i j : S => greenCov D (φ i) (φ j))) x) =
++        ‖∑ i : S, x i • covVec D (φ i)‖ ^ 2 := by
++      rw [← real_inner_self_eq_norm_sq]
++      simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, star_trivial,
++        sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right,
++        zeroGFFTestCov_eq_inner_covVec hD hDH, Finset.mul_sum]
++      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
++      rw [real_inner_comm (covVec D (φ j)) (covVec D (φ i))]
++      ring
++    rw [he]
++    positivity
++
++/-- The probability law of the complete countable sequence of ambient
++Green readings, with all finite tested characters. -/
++theorem exists_ambient_noise {D : Set ℂ} (hD : IsOpen D) (hDH : D ⊆ H)
++    (φ : ℕ → HTest) :
++    ∃ μ : Measure (ℕ → ℝ), IsProbabilityMeasure μ ∧
++      ∀ (u : ℕ → ℝ) (n : ℕ),
++        (∫ x, cexp (I * ((∑ j ∈ Finset.range (n+1), u j * x j : ℝ) : ℂ)) ∂μ) =
++          charGaussian 0 (greenCov D (∑ j ∈ Finset.range (n+1), u j • φ j : HTest)
++            (∑ j ∈ Finset.range (n+1), u j • φ j : HTest)) := by
++  let Q (i j : ℕ) := greenCov D (φ i) (φ j)
++  let f (ξ : ℕ → ℝ) (n : ℕ) := N2_2Noise.noise (N2_2Gram.chol Q) ξ n
++  have hf : Measurable f := measurable_pi_iff.2 fun n => by
++    unfold f N2_2Noise.noise
++    exact Finset.measurable_sum _ fun k _ => measurable_const.mul (measurable_pi_apply k)
++  refine ⟨N2_2Noise.gam.map f, (Measure.isProbabilityMeasure_map_iff hf.aemeasurable).2 inferInstance, ?_⟩
++  intro u n
++  rw [integral_map hf.aemeasurable ((by fun_prop : Measurable (fun x : ℕ → ℝ =>
++    cexp (I * ((∑ j ∈ Finset.range (n+1), u j * x j : ℝ) : ℂ)))).aestronglyMeasurable)]
++  change (∫ ξ, cexp (I * ((∑ j ∈ Finset.range (n+1), u j * N2_2Noise.noise (N2_2Gram.chol Q) ξ j : ℝ) : ℂ)) ∂N2_2Noise.gam) = _
++  rw [N2_2Noise.integral_cexp_noise (ambient_green_psd hD hDH φ)]
++  have hsum (S : Finset ℕ) : covVec D (∑ j ∈ S, u j • φ j : HTest) =
++      ∑ j ∈ S, u j • covVec D (φ j) := by
++    classical
++    induction S using Finset.induction_on with
++    | empty => simpa using covVec_zero D hD hDH
++    | insert j S hj ih => simp only [Finset.sum_insert hj, covVec_add hD hDH, covVec_smul hD hDH, ih]
++  have hvar : greenCov D (∑ j ∈ Finset.range (n+1), u j • φ j : HTest)
++      (∑ j ∈ Finset.range (n+1), u j • φ j : HTest) =
++      ∑ i ∈ Finset.range (n+1), ∑ j ∈ Finset.range (n+1), u i * u j * Q i j := by
++    unfold greenCov
++    rw [zeroGFFTestCov_eq_inner_covVec hD hDH, hsum, sum_inner]
++    refine Finset.sum_congr rfl fun i _ => ?_
++    rw [inner_sum]
++    refine Finset.sum_congr rfl fun j _ => ?_
++    rw [real_inner_smul_left, real_inner_smul_right, ← zeroGFFTestCov_eq_inner_covVec hD hDH]
++    unfold Q
++    ring
++  rw [hvar]
++  simp [charGaussian, Q]
++  congr 1
++  ring
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1NoiseSplit.lean b/IGBlueprint/Lib/N4_1NoiseSplit.lean
+new file mode 100644
+index 0000000..8bb8bd0
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1NoiseSplit.lean
+@@ -0,0 +1,47 @@
++import IGBlueprint.Fields
++import LQGMetric.Papers.GM.S2.SpatialIndepZB
++
++/-! The conditional Dirichlet covariance splits across the active component
++and the sealed open components, even for ambient tests meeting the trace. -/
++set_option autoImplicit false
++noncomputable section
++
++open MeasureTheory Set QuantumZipper QuantumZipper.K3
++
++namespace IGBlueprint.Lib.N4_1
++
++private theorem dualCov_union {D E : Set ℂ} (hD : IsOpen D) (hE : IsOpen E)
++    (hdis : Disjoint D E) (hDH : D ⊆ H) (hEH : E ⊆ H)
++    {μ ν : Measure ℂ} (hμ : IsAdmissibleH μ) (hν : IsAdmissibleH ν) :
++    dualCov (D ∪ E) (zeroSpace (D ∪ E)) μ ν =
++      dualCov D (zeroSpace D) μ ν + dualCov E (zeroSpace E) μ ν := by
++  have finite {A : Set ℂ} (hA : IsOpen A) (hAH : A ⊆ H) {η : Measure ℂ}
++      (hη : IsAdmissibleH η) : dualNormSq A (zeroSpace A) η < ⊤ :=
++    (dualNormSq_zeroSpace_mono hA hAH).trans_lt (isAdmissibleDual_H_of_isAdmissibleH hη).2.2
++  unfold dualCov
++  rw [dualNormSq_union_of_disjoint hD hE hdis, dualNormSq_union_of_disjoint hD hE hdis,
++    dualNormSq_union_of_disjoint hD hE hdis,
++    ENNReal.toReal_add (finite hD hDH (isAdmissibleH_add hμ hν)).ne (finite hE hEH (isAdmissibleH_add hμ hν)).ne,
++    ENNReal.toReal_add (finite hD hDH hμ).ne (finite hE hEH hμ).ne,
++    ENNReal.toReal_add (finite hD hDH hν).ne (finite hE hEH hν).ne]
++  ring
++
++/-- The whole ambient Green form is the sum of the two Green forms.
++There is no regularity or zero-area requirement on their separating set. -/
++theorem greenCov_split_ambient {D E : Set ℂ} (hD : IsOpen D) (hE : IsOpen E)
++    (hdis : Disjoint D E) (hDH : D ⊆ H) (hEH : E ⊆ H) (φ ψ : HTest) :
++    greenCov (D ∪ E) φ ψ = greenCov D φ ψ + greenCov E φ ψ := by
++  have plus (ξ : HTest) : IsAdmissibleH (testMeasPos ξ) :=
++    isAdmissibleH_testMeasPos_of ξ.continuous ξ.hasCompactSupport
++      (ξ.tsupport_subset.trans H_subset_Hbar_K3)
++  have minus (ξ : HTest) : IsAdmissibleH (testMeasNeg ξ) :=
++    isAdmissibleH_testMeasNeg_of ξ.continuous ξ.hasCompactSupport
++      (ξ.tsupport_subset.trans H_subset_Hbar_K3)
++  unfold greenCov zeroGFFTestCov
++  rw [dualCov_union hD hE hdis hDH hEH (plus φ) (plus ψ),
++    dualCov_union hD hE hdis hDH hEH (plus φ) (minus ψ),
++    dualCov_union hD hE hdis hDH hEH (minus φ) (plus ψ),
++    dualCov_union hD hE hdis hDH hEH (minus φ) (minus ψ)]
++  ring
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1NoiseTransport.lean b/IGBlueprint/Lib/N4_1NoiseTransport.lean
+new file mode 100644
+index 0000000..619c9ff
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1NoiseTransport.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Fields
++import SupercriticalConformalCovariance.ZBConformal.Covariance
++import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
++
++/-! Transport the sealed Green form through the common initial chart.
++The tests are on the whole observation and may cross the stopped trace;
++only their measures are restricted to the sealed open subset. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set TopologicalSpace QuantumZipper QuantumZipper.K3
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++
++namespace IGBlueprint.Lib.N4_1
++
++private theorem restrict_transport {U V : Opens ℂ} {f : ℂ → ℂ}
++    (hf : IsConformalBijection f U V) {D E : Set ℂ} (hDU : D ⊆ U)
++    (hD : IsOpen D) (hE : IsOpen E) (hDE : f '' D = E)
++    (μ : Measure ℂ) : (((μ.restrict U).map f).restrict E) = (μ.restrict D).map f := by
++  have hm : AEMeasurable f (μ.restrict U) := hf.1.continuousOn.aemeasurable U.isOpen.measurableSet
++  rw [Measure.restrict_map_of_aemeasurable hm hE.measurableSet,
++    Measure.restrict_restrict₀ (hm.nullMeasurableSet_preimage hE.measurableSet)]
++  congr 1
++  congr 1
++  ext x
++  constructor
++  · rintro ⟨hx,hxU⟩
++    obtain ⟨y,hy,he⟩ := hDE.symm ▸ hx
++    exact (hf.2.injOn hxU (hDU hy) he.symm) ▸ hy
++  · intro hx
++    exact ⟨hDE ▸ ⟨x,hx,rfl⟩,hDU hx⟩
++
++private theorem dual_cov_transport_subdomain {U V : Opens ℂ} {f : ℂ → ℂ}
++    (hf : IsConformalBijection f U V) {D E : Set ℂ} (hDU : D ⊆ U)
++    (hD : IsOpen D) (hE : IsOpen E) (hDE : f '' D = E)
++    (μ ν : Measure ℂ) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
++    dualCov E (zeroSpace E) ((μ.restrict U).map f) ((ν.restrict U).map f) =
++      dualCov D (zeroSpace D) μ ν := by
++  have hconf : IsConformalOnto f D E :=
++    ⟨hD,hf.1.mono hDU,hf.2.injOn.mono hDU,hDE,
++      fun z hz => (isConformalOnto hf).deriv_ne z (hDU hz)⟩
++  have hnorm (η : Measure ℂ) [IsFiniteMeasure η] :
++      dualNormSq E (zeroSpace E) ((η.restrict U).map f) = dualNormSq D (zeroSpace D) η := by
++    rw [dualNormSq_zeroSpace_restrict hE, restrict_transport hf hDU hD hE hDE,
++      ← dualNormSq_conformal hconf]
++  have hm : AEMeasurable f (μ.restrict U) := hf.1.continuousOn.aemeasurable U.isOpen.measurableSet
++  have hn : AEMeasurable f (ν.restrict U) := hf.1.continuousOn.aemeasurable U.isOpen.measurableSet
++  unfold dualCov
++  rw [← AEMeasurable.map_add₀ hm hn, ← Measure.restrict_add, hnorm (μ+ν), hnorm μ, hnorm ν]
++
++/-- Subdomain covariance is invariant for arbitrary ambient tests under a
++conformal chart. The sealed set need only be open inside the chart. -/
++theorem greenCov_subdomain_transport {U V : Window} {f : ℂ → ℂ}
++    (hf : IsConformalBijection f U V) {D E : Set ℂ} (hDU : D ⊆ points U)
++    (hD : IsOpen D) (hE : IsOpen E) (hDE : f '' D = E) (φ ψ : Test U) :
++    greenCov E (confPushTest hf φ) (confPushTest hf ψ) = greenCov D φ ψ := by
++  haveI (ξ : Test U) : IsFiniteMeasure (testMeasPos ξ) :=
++    (isGoodMeas_withDensity ξ.continuous ξ.hasCompactSupport).1
++  haveI (ξ : Test U) : IsFiniteMeasure (testMeasNeg ξ) :=
++    (isGoodMeas_withDensity ξ.continuous.neg ξ.hasCompactSupport.neg).1
++  haveI (ξ : Test U) : IsFiniteMeasure (testMeasPos (confPushTest hf ξ)) :=
++    (isGoodMeas_withDensity (confPushTest hf ξ).continuous (confPushTest hf ξ).hasCompactSupport).1
++  haveI (ξ : Test U) : IsFiniteMeasure (testMeasNeg (confPushTest hf ξ)) :=
++    (isGoodMeas_withDensity (confPushTest hf ξ).continuous.neg (confPushTest hf ξ).hasCompactSupport.neg).1
++  have hp (ξ : Test U) : testMeasPos (confPushTest hf ξ) = ((testMeasPos ξ).restrict U).map f := by
++    apply Measure.ext_of_integral_eq_on_compactlySupported
++    intro g
++    exact integral_pos_transport_measure hf ξ g g.continuous
++  have hn (ξ : Test U) : testMeasNeg (confPushTest hf ξ) = ((testMeasNeg ξ).restrict U).map f := by
++    apply Measure.ext_of_integral_eq_on_compactlySupported
++    intro g
++    exact integral_neg_transport_measure hf ξ g g.continuous
++  unfold greenCov zeroGFFTestCov
++  simp only [hp, hn, dual_cov_transport_subdomain hf hDU hD hE hDE]
++
++end IGBlueprint.Lib.N4_1

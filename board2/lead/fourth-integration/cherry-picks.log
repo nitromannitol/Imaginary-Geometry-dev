@@ -1,0 +1,41 @@
+[ig-lead 71ed459f] Construct canonical disk field experiments and transfer terminal limits to the radial law.
+ Date: Sat Dec 19 21:04:41 2026 -0500
+ 2 files changed, 118 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskParamCanonical.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskTerminalRead.lean
+[ig-lead 06339553] Select terminal stochastic integrals jointly in the ordered word and radial path.
+ Date: Sat Dec 19 21:08:38 2026 -0500
+ 1 file changed, 93 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskParamLimit.lean
+[ig-lead 945b2795] Construct the jointly measurable disk field law on all ordered words.
+ Date: Sat Dec 19 21:10:42 2026 -0500
+ 1 file changed, 166 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskJointKernel.lean
+[ig-lead eab36c87] Combine residual harmonicity and freezing with the common stopped field laws.
+ Date: Sat Dec 19 21:13:48 2026 -0500
+ 1 file changed, 162 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskCommonGeometry.lean
+[ig-lead a28b11df] Reduce surviving harmonic mean identification to rational radial bumps.
+ Date: Sat Dec 19 21:15:34 2026 -0500
+ 1 file changed, 84 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskBumpMean.lean
+[ig-lead 8822f6c1] Extend lifted strand simplicity through a rightward short window.
+ Date: Sat Dec 19 21:03:25 2026 -0500
+ 1 file changed, 168 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1RightStep.lean
+[ig-lead 6534eeab] Transport adjacent lifted frontier routes through the old inverse chart.
+ Date: Sat Dec 19 21:07:39 2026 -0500
+ 1 file changed, 106 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1RightStepRoute.lean
+[ig-lead 3e7aa279] Prove strict new shore separation for rightward frontier propagation.
+ Date: Sat Dec 19 21:11:35 2026 -0500
+ 1 file changed, 230 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1RightStepSeparate.lean
+[ig-lead 0666060e] Preserve the entire periodic frontier through oriented local routes.
+ Date: Sat Dec 19 21:11:49 2026 -0500
+ 1 file changed, 98 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1RightStepComplete.lean
+[ig-lead 83c63397] Construct periodic right-step data from actual cover contact geometry.
+ Date: Sat Dec 19 21:16:25 2026 -0500
+ 1 file changed, 164 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1RightRouteData.lean

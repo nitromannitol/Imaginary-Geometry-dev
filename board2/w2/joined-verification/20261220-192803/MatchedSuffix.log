@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N59_2.raw_suffix_clock_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.matched_raw_suffixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.raw_suffix_reparam_image' depends on axioms: [propext, Classical.choice, Quot.sound]

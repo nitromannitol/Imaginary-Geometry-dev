@@ -1,0 +1,46 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendFinalDraft.lean:35:6: error: Type mismatch
+  (hpre t ht).right.right
+has type
+  X t = X 0 + √q * (B t - B 0) - q * μ * ↑t + (ρ + 2) / 2 * cotInt X t
+but is expected to have type
+  X t = X 0 + √q * B t - q * μ * ↑t + (ρ + 2) / 2 * cotInt X t
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendFinalDraft.lean:36:4: error: unsolved goals
+case neg
+q ρ μ : ℝ
+B X : Angle
+hX : Continuous X
+h₀ : X 0 ∈ Icc 0 (2 * π)
+s : ℝ≥0
+hpre :
+  ∀ t ≤ s,
+    X t ∈ Icc 0 (2 * π) ∧ noCollisionTime X t ∧ X t = X 0 + √q * (B t - B 0) - q * μ * ↑t + (ρ + 2) / 2 * cotInt X t
+hpost : GapEq q ρ μ (fun u => B (s + u) - B s) fun u => X (s + u)
+hn : ∀ (t : ℝ≥0), noCollisionTime X t
+hi : ∀ (t : ℝ≥0), IntervalIntegrable (fun u => (X u.toNNReal / 2).cot) volume 0 ↑t
+t : ℝ≥0
+ht : ¬t ≤ s
+hst : s ≤ t
+he : s + (t - s) = t
+hsplit : cotInt X t = cotInt X s + cotInt (fun u => X (s + u)) (t - s)
+h : X t = X s + √q * (B t - B s) - q * μ * (↑t - ↑s) + (ρ + 2) / 2 * cotInt (fun u => X (s + u)) (t - s)
+hp : X s = X 0 + √q * (B s - B 0) - q * μ * ↑s + (ρ + 2) / 2 * cotInt X s
+⊢ X 0 - √q * B 0 + √q * B t - q * μ * ↑t + ρ * cotInt X s * (1 / 2) +
+          ρ * cotInt (fun u => X (s + u)) (t - s) * (1 / 2) +
+        cotInt X s +
+      cotInt (fun u => X (s + u)) (t - s) =
+    X 0 + √q * B t - q * μ * ↑t + ρ * cotInt X s * (1 / 2) + ρ * cotInt (fun u => X (s + u)) (t - s) * (1 / 2) +
+        cotInt X s +
+      cotInt (fun u => X (s + u)) (t - s)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendFinalDraft.lean:42:29: warning: This simp argument is unused:
+  sub_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [he, add_zero] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

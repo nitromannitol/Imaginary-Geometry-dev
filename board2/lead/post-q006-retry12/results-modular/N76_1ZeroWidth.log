@@ -1,0 +1,40 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ZeroWidth.lean:33:49: error(lean.unknownIdentifier): Unknown identifier `measurable_distOn_apply`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ZeroWidth.lean:46:9: error(lean.unknownIdentifier): Unknown identifier `N2_3Patch.asTest_self`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ZeroWidth.lean:43:46: error: unsolved goals
+U : Window
+R B a m : ℝ
+n : ℕ
+ha : 0 < a
+g : Fld U
+c : CurveIndex
+s : ℝ
+h : (c, s) ∈ good U R B a m n
+he : targetKernel s (Measure.map (circleEval (c, s)) (circleUnif 0 1)) = ⇑(test ha ⟨(c, s), h⟩)
+⊢ g (asTest U ⇑(test ha ⟨(c, s), h⟩)) = g (test ha ⟨(c, s), h⟩)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ZeroWidth.lean:56:4: error: Type mismatch: After simplification, term
+  Tendsto.min tendsto_const_nhds hh
+ has type
+  Tendsto (fun b => min ?m.93 (↑b + 1)⁻¹) atTop (𝓝 (min ?m.93 0))
+but is expected to have type
+  Tendsto (fun l => min a (↑l + 1)⁻¹) atTop (𝓝 0)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ZeroWidth.lean:72:40: error: Type mismatch: After simplification, term
+  Tendsto.min tendsto_const_nhds hh
+ has type
+  Tendsto (fun b => min ?m.166 (↑b + 1)⁻¹) atTop (𝓝 (min ?m.166 0))
+but is expected to have type
+  Tendsto (fun l => min a (↑l + 1)⁻¹) atTop (𝓝 0)
+'IGBlueprint.Lib.N76_1ZeroWidth.CurveIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.smoothRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.rawRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.measurable_rawRead' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.good_rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.smoothRead_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.zero_mem_closure' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.rawRead_eq_extension' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ZeroWidth.uniform_reading_limit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

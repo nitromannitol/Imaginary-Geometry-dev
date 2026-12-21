@@ -1,0 +1,385 @@
+commit e7e16c70d6893eb4c83aef8542d93b799a904510
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:45:27 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:45:27 2026 -0500
+
+    Prove actual incoming clock and far comparison crosscut geometry
+
+diff --git a/IGBlueprint/Lib/N59_2FarConnector.lean b/IGBlueprint/Lib/N59_2FarConnector.lean
+new file mode 100644
+index 0000000..58f0ab4
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FarConnector.lean
+@@ -0,0 +1,140 @@
++import IGBlueprint.Lib.N59_2StraightSegment
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- A far upper-half-plane point can be joined to a farther positive
++real access by a simple path outside the same ball: rise vertically,
++move horizontally, and descend along the real access ray. -/
++theorem exists_far_connector {U : Set ℂ} {R q : ℝ} {w : ℂ}
++    (hR : 0<R) (hfar : ∀ z∈H,R<‖z‖ → z∈U)
++    (hw : w∈H) (hwR : R<‖w‖) (hqR : R<q) (hqw : w.re<q) :
++    ∃ C : Curve,C.Simple ∧ C.start=pt w ∧ C.finish=realPt q ∧
++      C.trace⊆pt '' U∪{realPt q} ∧ C.trace⊆pt '' {z : ℂ | R<‖z‖} := by
++  let M := max R ‖w‖+1
++  have hMR : R<M := by dsimp [M]; linarith [le_max_left R ‖w‖]
++  have hMw : w.im<M := by dsimp [M]; linarith [(abs_im_le_norm w).trans (le_max_right R ‖w‖),le_abs_self w.im]
++  have hM0 : 0<M := hR.trans hMR
++  have hq0 : 0<q := hR.trans hqR
++  let a : ℂ := (w.re:ℂ)+(M:ℝ)*I
++  let b : ℂ := (q:ℂ)+(M:ℝ)*I
++  have ha_re : a.re=w.re := by simp [a]
++  have ha_im : a.im=M := by simp [a]
++  have hb_re : b.re=q := by simp [b]
++  have hb_im : b.im=M := by simp [b]
++  have hwa : w≠a := by intro he; have hh := congrArg Complex.im he; rw [ha_im] at hh; exact hMw.ne hh
++  have hab : a≠b := by intro he; have hh := congrArg Complex.re he; rw [ha_re,hb_re] at hh; exact hqw.ne hh
++  have hbq : b≠(q:ℂ) := by intro he; have hh := congrArg Complex.im he; rw [hb_im,Complex.ofReal_im] at hh; exact hM0.ne' hh
++  obtain ⟨C₁,h₁,h₁s,h₁f,h₁t⟩ := exists_straight_segment_curve hwa
++  obtain ⟨C₂,h₂,h₂s,h₂f,h₂t⟩ := exists_straight_segment_curve hab
++  obtain ⟨C₃,h₃,h₃s,h₃f,h₃t⟩ := exists_straight_segment_curve hbq
++  have h12 : C₁.finish=C₂.start := h₁f.trans h₂s.symm
++  have h23 : C₂.finish=C₃.start := h₂f.trans h₃s.symm
++  have hC₁ {z : Sph} (hz : z∈C₁.trace) : ∃ p : ℂ,pt p=z ∧ p.re=w.re ∧ w.im≤p.im ∧ p.im≤M := by
++    rw [h₁t] at hz
++    obtain ⟨t,ht,rfl⟩ := hz
++    refine ⟨w+(t:ℂ)*(a-w),rfl,?_,?_,?_⟩
++    · simp [add_re,mul_re,sub_re,ha_re]
++    · simp only [add_im,mul_im,ofReal_re,sub_im,ha_im,ofReal_im,zero_mul,add_zero]
++      nlinarith [mul_nonneg ht.1 (sub_nonneg.2 hMw.le)]
++    · simp only [add_im,mul_im,ofReal_re,sub_im,ha_im,ofReal_im,zero_mul,add_zero]
++      nlinarith [mul_nonneg (sub_nonneg.2 ht.2) (sub_nonneg.2 hMw.le)]
++  have hC₂ {z : Sph} (hz : z∈C₂.trace) : ∃ p : ℂ,pt p=z ∧ p.im=M := by
++    rw [h₂t] at hz
++    obtain ⟨t,ht,rfl⟩ := hz
++    exact ⟨_,rfl,by simp [add_im,mul_im,sub_im,ha_im,hb_im]⟩
++  have hC₃ {z : Sph} (hz : z∈C₃.trace) : ∃ p : ℂ,pt p=z ∧ p.re=q ∧ 0≤p.im ∧ p.im≤M := by
++    rw [h₃t] at hz
++    obtain ⟨t,ht,rfl⟩ := hz
++    refine ⟨b+(t:ℂ)*((q:ℂ)-b),rfl,?_,?_,?_⟩
++    · simp [add_re,mul_re,sub_re,hb_re]
++    · simp only [add_im,mul_im,ofReal_re,sub_im,ofReal_im,hb_im,zero_sub,zero_mul,add_zero]
++      nlinarith [mul_nonneg (sub_nonneg.2 ht.2) hM0.le]
++    · simp only [add_im,mul_im,ofReal_re,sub_im,ofReal_im,hb_im,zero_sub,zero_mul,add_zero]
++      nlinarith [mul_nonneg ht.1 hM0.le]
++  have hdis12 : C₁.trace∩C₂.trace={C₁.finish} := by
++    refine subset_antisymm ?_ ?_
++    · intro z hz
++      obtain ⟨p,hp,hpRe,hpIm,hpM⟩ := hC₁ hz.1
++      obtain ⟨v,hv,hvIm⟩ := hC₂ hz.2
++      have hpv : p=v := OnePoint.coe_injective (hp.trans hv.symm)
++      have he : p=a := by
++        apply Complex.ext
++        · exact hpRe.trans ha_re.symm
++        · rw [hpv,hvIm,ha_im]
++      rw [←hp,he,h₁f]
++      exact mem_singleton _
++    · rintro _ rfl
++      refine ⟨⟨1,unitInterval.one_mem,rfl⟩,?_⟩
++      rw [h12]
++      exact ⟨0,unitInterval.zero_mem,rfl⟩
++  have hdis23 : C₂.trace∩C₃.trace={C₂.finish} := by
++    refine subset_antisymm ?_ ?_
++    · intro z hz
++      obtain ⟨p,hp,hpIm⟩ := hC₂ hz.1
++      obtain ⟨v,hv,hvRe,hv0,hvM⟩ := hC₃ hz.2
++      have hpv : p=v := OnePoint.coe_injective (hp.trans hv.symm)
++      have he : p=b := by
++        apply Complex.ext
++        · rw [hpv,hvRe,hb_re]
++        · rw [hpIm,hb_im]
++      rw [←hp,he,h₂f]
++      exact mem_singleton _
++    · rintro _ rfl
++      refine ⟨⟨1,unitInterval.one_mem,rfl⟩,?_⟩
++      rw [h23]
++      exact ⟨0,unitInterval.zero_mem,rfl⟩
++  have hdis13 : Disjoint C₁.trace C₃.trace := by
++    apply disjoint_left.2
++    intro z hz₁ hz₃
++    obtain ⟨p,hp,hpRe,_,_⟩ := hC₁ hz₁
++    obtain ⟨v,hv,hvRe,_,_⟩ := hC₃ hz₃
++    have hpv : p=v := OnePoint.coe_injective (hp.trans hv.symm)
++    rw [hpv,hvRe] at hpRe
++    exact hqw.ne' hpRe
++  have hJ := simple_join_trace h₁ h₂ h12 hdis12
++  have hJ3 : (Curve.join C₁ C₂).trace∩C₃.trace={(Curve.join C₁ C₂).finish} := by
++    rw [hJ.2.2.2,hJ.2.2.1,union_inter_distrib_right,hdis23,disjoint_iff_inter_eq_empty.1 hdis13,empty_union]
++  let C := Curve.join (Curve.join C₁ C₂) C₃
++  have hC := simple_join_trace hJ.1 h₃ (hJ.2.2.1.trans h23) hJ3
++  have hCt : C.trace=C₁.trace∪C₂.trace∪C₃.trace := by change (Curve.join (Curve.join C₁ C₂) C₃).trace=_; rw [hC.2.2.2,hJ.2.2.2]
++  have h₁far (z : Sph) (hz : z∈C₁.trace) : ∃ p : ℂ,pt p=z ∧ p∈H ∧ R<‖p‖ := by
++    obtain ⟨p,hp,hpRe,hpIm,hpM⟩ := hC₁ hz
++    have hw0 : 0<w.im := hw
++    have hp0 : 0<p.im := hw0.trans_le hpIm
++    have hnorm : ‖w‖≤‖p‖ := by
++      have hsq : ‖w‖^2≤‖p‖^2 := by
++        rw [Complex.sq_norm,Complex.sq_norm,Complex.normSq_apply,Complex.normSq_apply,hpRe]
++        nlinarith [mul_nonneg (sub_nonneg.2 hpIm) (add_nonneg hw0.le hp0.le)]
++      nlinarith [norm_nonneg w,norm_nonneg p]
++    exact ⟨p,hp,hp0,hwR.trans_le hnorm⟩
++  have h₂far (z : Sph) (hz : z∈C₂.trace) : ∃ p : ℂ,pt p=z ∧ p∈H ∧ R<‖p‖ := by
++    obtain ⟨p,hp,hpIm⟩ := hC₂ hz
++    have hp0 : 0<p.im := by rwa [hpIm]
++    exact ⟨p,hp,hp0,hMR.trans_le (by rw [←hpIm]; exact (le_abs_self p.im).trans (abs_im_le_norm p))⟩
++  have h₃far (z : Sph) (hz : z∈C₃.trace) : ∃ p : ℂ,pt p=z ∧ 0≤p.im ∧ p.re=q ∧ R<‖p‖ := by
++    obtain ⟨p,hp,hpRe,hp0,hpM⟩ := hC₃ hz
++    exact ⟨p,hp,hp0,hpRe,hqR.trans_le (by rw [←hpRe]; exact (le_abs_self p.re).trans (abs_re_le_norm p))⟩
++  refine ⟨C,hC.1,hC.2.1.trans (hJ.2.1.trans h₁s),hC.2.2.1.trans h₃f,?_,?_⟩
++  · intro z hz
++    rw [hCt] at hz
++    rcases hz with (hz|hz)|hz
++    · obtain ⟨p,hp,hpH,hpR⟩ := h₁far z hz
++      exact Or.inl ⟨p,hfar p hpH hpR,hp⟩
++    · obtain ⟨p,hp,hpH,hpR⟩ := h₂far z hz
++      exact Or.inl ⟨p,hfar p hpH hpR,hp⟩
++    · obtain ⟨p,hp,hp0,hpRe,hpR⟩ := h₃far z hz
++      rcases eq_or_lt_of_le hp0 with he|he
++      · have h : p=(q:ℂ) := by apply Complex.ext <;> simp [hpRe,←he]
++        exact Or.inr (hp.symm.trans (congrArg pt h))
++      · exact Or.inl ⟨p,hfar p he hpR,hp⟩
++  · intro z hz
++    rw [hCt] at hz
++    rcases hz with (hz|hz)|hz
++    · obtain ⟨p,hp,_,hpR⟩ := h₁far z hz; exact ⟨p,hpR,hp⟩
++    · obtain ⟨p,hp,_,hpR⟩ := h₂far z hz; exact ⟨p,hpR,hp⟩
++    · obtain ⟨p,hp,_,_,hpR⟩ := h₃far z hz; exact ⟨p,hpR,hp⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2FarDomain.lean b/IGBlueprint/Lib/N59_2FarDomain.lean
+new file mode 100644
+index 0000000..49e6a4a
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FarDomain.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N59_2ComparisonDomain
++import IGBlueprint.Lib.N59_2CoverFarReal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex Function
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- A sufficiently far finite upper-half-plane point lies in the
++physical comparison domain whenever the cover neighborhood contains
++its opening at infinity. The same holds in the source hydro chart. -/
++theorem joined_far_domains {A B : Curve} {u : ℂ} (hu : u∈H)
++    (hA0 : ∃ t : ℝ,A.start=realPt t) (hB0 : ∃ t : ℝ,B.start=realPt t)
++    (hA : A.trace⊆closure half\{pole}) (hB : B.trace⊆closure half\{pole})
++    {N : Set Sph} (hN : IsOpen N) (hNPole : pole∈N) :
++    ∃ R>0,(∀ z∈H,R<‖z‖ → z∈joinedPhysicalDomain A B u N) ∧
++      (∀ z∈H,R<‖z‖ → z∈joinedSourceDomain A B u N) := by
++  let EA := A.halfCut.exterior 1
++  let EB := B.halfCut.exterior 1
++  let P := coverOut u
++  let f := A.hydroChart
++  let l := cocompact ℂ⊓𝓟 H
++  have hKA : IsHPHull (fillH (A.halfCut.track 1)) := by
++    obtain ⟨hc,h0,hH⟩ := finite_halfCut_properties hA0 hA
++    exact Hydro.isHPHull_fillH_track hc.continuousOn h0.le
++  have hKB : IsHPHull (fillH (B.halfCut.track 1)) := by
++    obtain ⟨hc,h0,hH⟩ := finite_halfCut_properties hB0 hB
++    exact Hydro.isHPHull_fillH_track hc.continuousOn h0.le
++  obtain ⟨a,ha⟩ := hKA.2.1.subset_ball (0:ℂ)
++  obtain ⟨b,hb⟩ := hKB.2.1.subset_ball (0:ℂ)
++  let KA := pt '' closedBall (0:ℂ) a
++  let KB := pt '' closedBall (0:ℂ) b
++  have hKA' : IsCompact KA := (isCompact_closedBall _ _).image OnePoint.continuous_coe
++  have hKB' : IsCompact KB := (isCompact_closedBall _ _).image OnePoint.continuous_coe
++  have hAPole : pole∉KA := by rintro ⟨z,hz,he⟩; exact OnePoint.coe_ne_infty z he
++  have hBPole : pole∉KB := by rintro ⟨z,hz,he⟩; exact OnePoint.coe_ne_infty z he
++  have hPPole : P pole=pole := coverOut_pole hu
++  have hPc : ContinuousAt P pole := coverOut_continuousAt hu (Ne.symm (OnePoint.coe_ne_infty (0:ℂ)))
++  have hPnear : P ⁻¹' KBᶜ∈𝓝 pole := hPc.preimage_mem_nhds (by rw [hPPole]; exact hKB'.isClosed.isOpen_compl.mem_nhds hBPole)
++  let O := (KAᶜ∩N)∩P ⁻¹' KBᶜ
++  have hOnear : O∈𝓝 pole := inter_mem (inter_mem (hKA'.isClosed.isOpen_compl.mem_nhds hAPole) (hN.mem_nhds hNPole)) hPnear
++  have hO (z : ℂ) (hz : z∈H) (hO : pt z∈O) : z∈joinedPhysicalDomain A B u N := by
++    have hzA : z∈EA := by
++      change z∈A.halfCut.exterior 1
++      rw [finite_halfCut_exterior hA0 hA]
++      exact ⟨hz,fun h => hO.1.1 ⟨z,ball_subset_closedBall (ha h),rfl⟩⟩
++    obtain ⟨v,hv,he⟩ := cover_out_mem_half hu hz
++    have hvB : v∈EB := by
++      change v∈B.halfCut.exterior 1
++      rw [finite_halfCut_exterior hB0 hB]
++      exact ⟨hv,fun h => hO.2 ⟨v,ball_subset_closedBall (hb h),he⟩⟩
++    exact ⟨⟨hzA,hO.1.2⟩,by change value (coverOut u (pt z))∈EB; rw [←he]; exact hvB⟩
++  have hpt : Tendsto pt (cocompact ℂ) (𝓝 pole) := by
++    have ht := OnePoint.tendsto_coe_infty (X:=ℂ)
++    rwa [Filter.coclosedCompact_eq_cocompact] at ht
++  have hfarV := hpt.eventually hOnear
++  have hf := finite_halfCut_hydro hA0 hA
++  have hpt' : Tendsto pt l (𝓝[closure half] pole) := tendsto_nhdsWithin_iff.2
++    ⟨hpt.mono_left inf_le_left,mem_of_superset (mem_inf_of_right (mem_principal_self H)) (fun z hz => subset_closure ⟨z,hz,rfl⟩)⟩
++  have hfp : Tendsto (f ∘ pt) l (𝓝 pole) := by
++    have ht := (hf.1.2 _ N4_5.pole_mem_closure_half).tendsto.comp hpt'
++    rwa [hf.2.1] at ht
++  have hfarU := hfp.eventually hOnear
++  obtain ⟨T,hT⟩ := Metric.closedBall_compl_subset_of_mem_cocompact hfarV (0:ℂ)
++  obtain ⟨D,hD,W,hW,hDW⟩ := mem_inf_iff_superset.1 hfarU
++  obtain ⟨S,hS⟩ := Metric.closedBall_compl_subset_of_mem_cocompact hD (0:ℂ)
++  let R := max (max T S) 1
++  have hR : 0<R := zero_lt_one.trans_le (le_max_right _ _)
++  refine ⟨R,hR,fun z hz hnorm => ?_,fun z hz hnorm => ?_⟩
++  · apply hO z hz
++    exact hT (by rw [mem_compl_iff,mem_closedBall,dist_zero_right,not_le]; exact ((le_max_left T S).trans (le_max_left _ _)).trans_lt hnorm)
++  · have hnear := hDW ⟨hS (by rw [mem_compl_iff,mem_closedBall,dist_zero_right,not_le]; exact ((le_max_right T S).trans (le_max_left _ _)).trans_lt hnorm),mem_principal.1 hW hz⟩
++    obtain ⟨v,hv,he⟩ := hf.1.1.2.2.1.mapsTo (show pt z∈half from ⟨z,hz,rfl⟩)
++    have he' : localCoord A.hydroChart z=v := Hydro.localCoord_pt he.symm
++    have hvH : v∈H := by rw [finite_halfCut_exterior hA0 hA] at hv; exact hv.1
++    exact ⟨hz,by change localCoord A.hydroChart z∈joinedPhysicalDomain A B u N; rw [he']; apply hO v hvH; exact he.symm ▸ hnear⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2IncomingClock.lean b/IGBlueprint/Lib/N59_2IncomingClock.lean
+new file mode 100644
+index 0000000..8177acd
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2IncomingClock.lean
+@@ -0,0 +1,98 @@
++import IGBlueprint.Lib.N59_2CommonIncomingLocal
++import IGBlueprint.Lib.N59_2CoverNeighborhood
++import IGBlueprint.Lib.N30_1CanonicalPartClock
++import IGBlueprint.S59Side
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Function Complex
++namespace IGBlueprint.Lib.N59_2
++open N4_3Rep N4_5B N17_2Chart
++
++/-- Actual common incoming canonical parts provide arbitrarily late
++matching physical suffixes of the two original curves. -/
++theorem matched_incoming_suffix_near {A B : Curve} {P : SphereMap}
++    (ha : A.Simple) (hb : B.exposedTip) (hP : ContinuousOn P A.trace)
++    (hloc : ∀ p∈A.openTrace,∃ U∈𝓝 p,InjOn P U)
++    (hcommon : (A.map P).commonIncoming B 1 1)
++    {U : Set Sph} (hU : IsOpen U) (hpU : A.finish∈U) :
++    ∃ a∈Ico (0:ℝ) 1,∃ b∈Ico (0:ℝ) 1,
++      P '' (A.run '' Icc a 1)=B.run '' Icc b 1 ∧ A.run '' Icc a 1⊆U := by
++  let C := A.map P
++  let r := N17_2Chart.comp P A.rep hP (fun u => rep_mem_trace A u)
++  have hCr : C=Curve.ofRaw r := map_eq (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run A)) subset_rfl hP
++  obtain ⟨_,_,α,hα,β,hβ,he,hop⟩ := hcommon
++  let p := partP C α 1
++  let q := partP B β 1
++  have hpq : Curve.ofRaw p=Curve.ofRaw q := by rw [←part_eq C α 1,←part_eq B β 1]; exact he
++  have hno : ∀ a b : unitInterval,a<b → ∃ t∈Icc a b,r t≠r a := map_raw_no_constant ha hP hloc
++  have hpno : ∀ a b : unitInterval,a<b → ∃ t∈Icc a b,p t≠p a := by
++    dsimp only [p]
++    rw [hCr]
++    exact N30_1CanonicalPartClock.partP_no_constant hno hα.1 hα.2 le_rfl
++  obtain ⟨hp,hpmono⟩ := N30_1RawClock.strictMono_Phi_of_no_constant hpno
++  have hqend : ∀ t : unitInterval,q t=q 1 → t=1 := by
++    intro t ht
++    have he : B.run (β+(1-β)*(t:ℝ))=B.finish := by
++      change B.run (β+(1-β)*(t:ℝ))=B.run (β+(1-β)*(1:ℝ)) at ht
++      rw [show β+(1-β)*(1:ℝ)=1 by ring] at ht
++      exact ht
++    have htB : β+(1-β)*(t:ℝ)∈B.times B.finish := ⟨⟨by nlinarith [mul_nonneg (sub_nonneg.2 hβ.2.le) t.property.1,hβ.1],by nlinarith [mul_nonneg (sub_nonneg.2 hβ.2.le) (sub_nonneg.2 t.property.2)]⟩,he⟩
++    rw [hb.2.2.1] at htB
++    have hEq : β+(1-β)*(t:ℝ)=1 := htB
++    apply Subtype.ext
++    have hprod : (1-β)*((t:ℝ)-1)=0 := by linear_combination hEq
++    exact sub_eq_zero.1 ((mul_eq_zero.1 hprod).resolve_left (sub_ne_zero.2 hβ.2.ne'))
++  have hq : 0<Curve.clock q 1 := by
++    rcases (clock_nonneg q 1).lt_or_eq with h|h
++    · exact h
++    · exact (zero_ne_one (hqend 0 ((N6_2.const_of_clock_one h.symm 1).symm))).elim
++  obtain ⟨E,hE,hEi,hE0,hE1,hErun⟩ := map_clock_of_local_openTrace ha hP hloc
++  let affA (t : unitInterval) : unitInterval := ⟨α+(1-α)*(t:ℝ),⟨by nlinarith [mul_nonneg (sub_nonneg.2 hα.2.le) t.property.1,hα.1],by nlinarith [mul_nonneg (sub_nonneg.2 hα.2.le) (sub_nonneg.2 t.property.2)]⟩⟩
++  let affB (t : unitInterval) : unitInterval := ⟨β+(1-β)*(t:ℝ),⟨by nlinarith [mul_nonneg (sub_nonneg.2 hβ.2.le) t.property.1,hβ.1],by nlinarith [mul_nonneg (sub_nonneg.2 hβ.2.le) (sub_nonneg.2 t.property.2)]⟩⟩
++  have hAc : Continuous affA := (continuous_const.add (continuous_const.mul continuous_subtype_val)).subtype_mk _
++  have hBc : Continuous affB := (continuous_const.add (continuous_const.mul continuous_subtype_val)).subtype_mk _
++  have hAm : StrictMono affA := by intro s t h; change α+(1-α)*(s:ℝ)<α+(1-α)*(t:ℝ); nlinarith [mul_pos (sub_pos.2 hα.2) (sub_pos.2 (show (s:ℝ)<t from h))]
++  have hBm : StrictMono affB := by intro s t h; change β+(1-β)*(s:ℝ)<β+(1-β)*(t:ℝ); nlinarith [mul_pos (sub_pos.2 hβ.2) (sub_pos.2 (show (s:ℝ)<t from h))]
++  have hA1 : affA 1=1 := by apply Subtype.ext; dsimp [affA]; ring
++  have hB1 : affB 1=1 := by apply Subtype.ext; dsimp [affB]; ring
++  let G := E.symm ∘ affA
++  have hGc : Continuous G := E.symm.continuous.comp hAc
++  have hGm : StrictMono G := hEi.comp hAm
++  have hG1 : G 1=1 := by change E.symm (affA 1)=1; rw [hA1]; exact E.symm_apply_eq.mpr hE1.symm
++  have hpg (t : unitInterval) : p t=(P ∘ A.run) (G t) := by
++    change C.run (affA t)=P (A.run (E.symm (affA t)))
++    have h := hErun (E.symm (affA t))
++    simpa only [E.apply_symm_apply] using h
++  have hqb (t : unitInterval) : q t=B.run (affB t) := rfl
++  have hnear : ∀ᶠ t in 𝓝 (1:unitInterval),A.run (G t)∈U := by
++    have hc : Continuous (fun t : unitInterval => A.run (G t)) := (N17_2Window.continuous_run A).comp (continuous_subtype_val.comp hGc)
++    apply hc.continuousAt.eventually_mem
++    rw [hG1]
++    exact hU.mem_nhds hpU
++  obtain ⟨δ,hδ,hδU⟩ := Metric.eventually_nhds_iff.1 hnear
++  let a₀ : unitInterval := ⟨max 0 (1-δ/2),⟨le_max_left _ _,max_le (by norm_num) (by linarith)⟩⟩
++  have ha₀ : a₀<1 := by change max 0 (1-δ/2)<1; exact max_lt (by norm_num) (by linarith)
++  obtain ⟨s,t,hs,hs1,ht,ht1,hsuf⟩ := matched_raw_suffixes hpq hp hq hpmono hqend a₀ 0 ha₀ (by norm_num)
++  have hAs := raw_suffix_reparam_image hGc hGm.monotone hG1 hpg s
++  have hBs := raw_suffix_reparam_image hBc hBm.monotone hB1 hqb t
++  have haI : (G s:ℝ)∈Ico 0 1 := ⟨(G s).property.1,by simpa [hG1] using hGm hs1⟩
++  have hbI : (affB t:ℝ)∈Ico 0 1 := ⟨(affB t).property.1,by simpa [hB1] using hBm ht1⟩
++  refine ⟨G s,haI,affB t,hbI,?_,?_⟩
++  · rw [hAs,hBs] at hsuf
++    rw [image_image P A.run]
++    exact hsuf
++  · rintro _ ⟨v,hv,rfl⟩
++    let w : unitInterval := ⟨v,⟨(G s).property.1.trans hv.1,hv.2⟩⟩
++    have hw : w∈Icc (G s) (G 1) := by rw [hG1]; exact hv
++    obtain ⟨u,hu,he⟩ := intermediate_value_Icc (show s≤(1:unitInterval) from s.property.2) hGc.continuousOn hw
++    have hu0 : a₀<u := hs.trans_le hu.1
++    have hd : dist u (1:unitInterval)<δ := by
++      change dist (u:ℝ) 1<δ
++      rw [Real.dist_eq,abs_of_nonpos (sub_nonpos.2 u.property.2)]
++      have h := (le_max_right 0 (1-δ/2)).trans_lt (show (a₀:ℝ)<u from hu0)
++      linarith
++    have h := hδU hd
++    rwa [he] at h
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MappedCrosscut.lean b/IGBlueprint/Lib/N59_2MappedCrosscut.lean
+new file mode 100644
+index 0000000..6cfffdd
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MappedCrosscut.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N59_2CoverNeighborhood
++import IGBlueprint.Lib.N4_5B
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- The continuous injective image of a crosscut is a crosscut when its
++interior stays in the half-plane and its two ends stay on the boundary. -/
++theorem mapped_crosscut {C : Curve} {F : SphereMap} (hC : Crosscut half C)
++    (hc : ContinuousOn F C.trace) (hi : InjOn F C.trace)
++    (hm : MapsTo F C.openTrace half) (h0 : F C.start∈frontier half)
++    (h1 : F C.finish∈frontier half) : Crosscut half (C.map F) := by
++  let p := N17_2Chart.comp F C.rep hc (fun u => N17_2Chart.rep_mem_trace C u)
++  have hp (u : unitInterval) : p u=F (C.run u) := by
++    change F (C.rep u)=F (C.run u)
++    rw [N17_2Chart.run_coe]
++  have hpi : Function.Injective p := by
++    intro u v he
++    apply Subtype.ext
++    exact hC.1 u.property v.property (hi ⟨u,u.property,rfl⟩ ⟨v,v.property,rfl⟩ ((hp u).symm.trans (he.trans (hp v))))
++  have he : C.map F=Curve.ofRaw p := N17_2Chart.map_eq
++    (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run C)) subset_rfl hc
++  rw [he]
++  refine ⟨N4_5B.simple_ofRaw hpi,?_,?_,?_⟩
++  · rw [N4_5B.openTrace_ofRaw hpi]
++    rintro _ ⟨t,ht,rfl⟩
++    rw [hp]
++    exact hm ⟨t,ht,rfl⟩
++  · rw [N4_3Rep.start_ofRaw,hp]
++    exact h0
++  · rw [N4_3Rep.finish_ofRaw,hp]
++    exact h1
++
++end IGBlueprint.Lib.N59_2

@@ -1,0 +1,19 @@
+lq: slot 1 07:44Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartClockTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedChartClockTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-074444-444940-lean.log
+../../board2/lead/collar/ProtectedChartClockTrial.lean:38:14: error: don't know how to synthesize implicit argument `g`
+  @ContinuousOn.mul ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace Real.instMul
+    instIsTopologicalRingReal.toContinuousMul ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    ((fun p => 1 * (deriv (deriv ((fun t => canonicalChart a K (fun u => W ↑u) (min t T)) p.1)) ↑(1 * p.2)).re / 2) ∘ g)
+    (fun x => ?m.392) (Icc 0 ↑T) (ContinuousOn.comp hO.second (Continuous.continuousOn hgc) hg) continuousOn_const
+context:
+../../board2/lead/collar/ProtectedChartClockTrial.lean:38:55: error: don't know how to synthesize implicit argument `c`
+  @continuousOn_const ℝ ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace (Icc 0 ↑T) ?m.392
+context:
+W : ℝ → ℝ
+T : ℝ≥0
+../../board2/lead/collar/ProtectedChartClockTrial.lean:38:9: error: failed to infer `have` declaration type
+'IGBlueprint.Lib.N4_1.ProtectedChartGeometry.clock_read' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

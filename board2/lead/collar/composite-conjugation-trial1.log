@@ -1,0 +1,16 @@
+lq: slot 4 02:58Z cap 16G threads 2: env lean ../../board2/lead/collar/CompositeConjugationCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/CompositeConjugationCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-025858-3925840-lean.log
+../../board2/lead/collar/CompositeConjugationCombined.lean:96:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  fwdHull V (clk (rate a (fun t => W ↑t) vk) ↑t)
+in the target expression
+  gmap U (s C) (φ (Sec7.targetChange a z)) = F (gmap W (↑t) z)
+
+case refine_2
+../../board2/lead/collar/CompositeConjugationCombined.lean:102:41: error(lean.unknownIdentifier): Unknown identifier `hzlive`
+../../board2/lead/collar/CompositeConjugationCombined.lean:103:50: error(lean.unknownIdentifier): Unknown identifier `hzlive`
+../../board2/lead/collar/CompositeConjugationCombined.lean:105:2: error: Type mismatch
+  he
+has type
+  gmap U (s C) (φ (Sec7.targetChange a z)) =
+    reflectMapOut (mapOut (obstacle V K C)) (mobC a (fun t => W ↑t) vk (↑t) (gmap W (↑t) z))
+but is expected to have type

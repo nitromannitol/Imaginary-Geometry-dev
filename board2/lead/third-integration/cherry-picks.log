@@ -1,0 +1,39 @@
+[ig-lead 11dfb6c8] Establish simultaneous weak continuity of the radial distribution means.
+ Date: Sat Dec 19 20:47:12 2026 -0500
+ 1 file changed, 249 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskWeakMean.lean
+[ig-lead 521aaae3] Prove ambient harmonicity of the common mean at all live radial times.
+ Date: Sat Dec 19 20:49:51 2026 -0500
+ 1 file changed, 212 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskHarmonicAE.lean
+[ig-lead 7dd101b9] Prove sealed-component freezing and measurable probability limits.
+ Date: Sat Dec 19 20:58:57 2026 -0500
+ 2 files changed, 360 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskSealed.lean
+ create mode 100644 IGBlueprint/Lib/N21_1KernelLimit.lean
+[ig-lead 929c0159] Read the predictable sums measurably in the lifted word parameters.
+ Date: Sat Dec 19 20:59:05 2026 -0500
+ 1 file changed, 77 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1ParamPredRead.lean
+[ig-lead f68f3b4e] Pass uniform bank probe moments to local integrability.
+ Date: Sat Dec 19 20:50:37 2026 -0500
+ 3 files changed, 216 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankFubini.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankMoments.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankProbeRead.lean
+[ig-lead ad4f180d] Identify the exact lifted force impression in a short radial window.
+ Date: Sat Dec 19 20:47:40 2026 -0500
+ 1 file changed, 45 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1CoverForceRead.lean
+[ig-lead c101547d] Identify the actual right force impression at the last circle contact.
+ Date: Sat Dec 19 20:52:23 2026 -0500
+ 1 file changed, 114 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1LastForceRead.lean
+[ig-lead 668768f1] Read both force orientations and the surviving force at a contact-free cut.
+ Date: Sat Dec 19 20:57:53 2026 -0500
+ 2 files changed, 246 insertions(+), 26 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N23_1SignedForceRead.lean
+[ig-lead 0eb10491] Represent the periodic frontier invariant and prove its initial case.
+ Date: Sat Dec 19 20:59:51 2026 -0500
+ 1 file changed, 267 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1FrontierInduction.lean

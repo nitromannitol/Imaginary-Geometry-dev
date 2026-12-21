@@ -1,0 +1,3 @@
+lq: waiting for a build slot (10 ahead, MemAvailable 38G, need 20G) 04:58Z
+lq: slot 3 05:39Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c1/batch/run-batch.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c1/batch/b-1221-0457 in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/claude1/lean
+LAKE FAILED rc=1 (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c1/batch/run-batch.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/c1/batch/b-1221-0457 in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/claude1/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-045827-3867088-lean.log

@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N22_1.given_sigmaFinite_pull' depends on axioms: [propext, Classical.choice, Quot.sound]

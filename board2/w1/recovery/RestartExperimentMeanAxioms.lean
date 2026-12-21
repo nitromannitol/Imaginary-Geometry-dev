@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N21_1DiskRestartExperimentMean
+#print axioms IGBlueprint.Lib.N21_1Pair.diskRestart_experiment_mean

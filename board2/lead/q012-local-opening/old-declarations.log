@@ -1,0 +1,2123 @@
+C IGBlueprint.Aimed def 1141422911 727039327
+Lean.Expr.forallE
+  `k
+  (Lean.Expr.const `Real [])
+  (Lean.Expr.forallE
+    `z
+    (Lean.Expr.const `Complex [])
+    (Lean.Expr.forallE
+      `γ
+      (Lean.Expr.const `IGBlueprint.Ray [])
+      (Lean.Expr.forallE
+        `x
+        (Lean.Expr.const `Real [])
+        (Lean.Expr.forallE
+          `s
+          (Lean.Expr.const `Real [])
+          (Lean.Expr.forallE
+            `F
+            (Lean.Expr.const `IGBlueprint.SphereMap [])
+            (Lean.Expr.forallE
+              `α
+              (Lean.Expr.forallE
+                (Lean.Name.mkNum `a._@._internal._hyg 0)
+                (Lean.Expr.const `Complex [])
+                (Lean.Expr.const `Real [])
+                (Lean.BinderInfo.default))
+              (Lean.Expr.sort (Lean.Level.zero))
+              (Lean.BinderInfo.default))
+            (Lean.BinderInfo.default))
+          (Lean.BinderInfo.default))
+        (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+VALUE
+Lean.Expr.lam
+  `k
+  (Lean.Expr.const `Real [])
+  (Lean.Expr.lam
+    `z
+    (Lean.Expr.const `Complex [])
+    (Lean.Expr.lam
+      `γ
+      (Lean.Expr.const `IGBlueprint.Ray [])
+      (Lean.Expr.lam
+        `x
+        (Lean.Expr.const `Real [])
+        (Lean.Expr.lam
+          `s
+          (Lean.Expr.const `Real [])
+          (Lean.Expr.lam
+            `F
+            (Lean.Expr.const `IGBlueprint.SphereMap [])
+            (Lean.Expr.lam
+              `α
+              (Lean.Expr.forallE
+                (Lean.Name.mkNum `a._@._internal._hyg 0)
+                (Lean.Expr.const `Complex [])
+                (Lean.Expr.const `Real [])
+                (Lean.BinderInfo.default))
+              (Lean.Expr.letE
+                `V
+                (Lean.Expr.const `IGBlueprint.Window [])
+                (Lean.Expr.app
+                  (Lean.Expr.app (Lean.Expr.const `IGBlueprint.around []) (Lean.Expr.const `IGBlueprint.hWin []))
+                  (Lean.Expr.bvar 5))
+                (Lean.Expr.letE
+                  `a
+                  (Lean.Expr.const `IGBlueprint.PlaneRay [])
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Ray.atClock []) (Lean.Expr.bvar 0))
+                      (Lean.Expr.bvar 5))
+                    (Lean.Expr.bvar 3))
+                  (Lean.Expr.letE
+                    `c
+                    (Lean.Expr.const `IGBlueprint.Curve [])
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.const `IGBlueprint.Ray.front [])
+                            (Lean.Expr.const `IGBlueprint.hWin []))
+                          (Lean.Expr.bvar 7))
+                        (Lean.Expr.bvar 6))
+                      (Lean.Expr.bvar 4))
+                    (Lean.Expr.letE
+                      `p
+                      (Lean.Expr.const `IGBlueprint.Seed [])
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Seed.flow []) (Lean.Expr.bvar 9))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `Zero.toOfNat0 [Lean.Level.zero])
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.const `Real.instZero []))))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                            (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `Zero.toOfNat0 [Lean.Level.zero])
+                              (Lean.Expr.const `Real []))
+                            (Lean.Expr.const `Real.instZero []))))
+                      (Lean.Expr.letE
+                        `A
+                        (Lean.Expr.app (Lean.Expr.const `Set [Lean.Level.zero]) (Lean.Expr.const `IGBlueprint.Sph []))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `Set.image [Lean.Level.zero, Lean.Level.zero])
+                                (Lean.Expr.const `IGBlueprint.Sph []))
+                              (Lean.Expr.const `IGBlueprint.Sph []))
+                            (Lean.Expr.bvar 5))
+                          (Lean.Expr.const `IGBlueprint.half []))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.const `And [])
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `IGBlueprint.Ray.fresh [])
+                                    (Lean.Expr.const `IGBlueprint.hWin []))
+                                  (Lean.Expr.bvar 10))
+                                (Lean.Expr.bvar 9))
+                              (Lean.Expr.bvar 7)))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `And [])
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `IGBlueprint.IsComp [])
+                                      (Lean.Expr.const `IGBlueprint.Sph []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `OnePoint.instTopologicalSpace [Lean.Level.zero])
+                                        (Lean.Expr.const `Complex []))
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                                          (Lean.Expr.const `Complex []))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `PseudoMetricSpace.toUniformSpace [Lean.Level.zero])
+                                            (Lean.Expr.const `Complex []))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `SeminormedRing.toPseudoMetricSpace [Lean.Level.zero])
+                                              (Lean.Expr.const `Complex []))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `SeminormedCommRing.toSeminormedRing [Lean.Level.zero])
+                                                (Lean.Expr.const `Complex []))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const
+                                                    `NormedCommRing.toSeminormedCommRing
+                                                    [Lean.Level.zero])
+                                                  (Lean.Expr.const `Complex []))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const
+                                                      `CommCStarAlgebra.toNormedCommRing
+                                                      [Lean.Level.zero])
+                                                    (Lean.Expr.const `Complex []))
+                                                  (Lean.Expr.const `instCommCStarAlgebraComplex [])))))))))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `SDiff.sdiff [Lean.Level.zero])
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `Set [Lean.Level.zero])
+                                            (Lean.Expr.const `IGBlueprint.Sph [])))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `Set.instSDiff [Lean.Level.zero])
+                                          (Lean.Expr.const `IGBlueprint.Sph [])))
+                                      (Lean.Expr.const `IGBlueprint.half []))
+                                    (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Curve.trace []) (Lean.Expr.bvar 2))))
+                                (Lean.Expr.bvar 0)))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `And [])
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.ChordChart []) (Lean.Expr.bvar 6))
+                                      (Lean.Expr.bvar 0))
+                                    (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Curve.finish []) (Lean.Expr.bvar 2)))
+                                  (Lean.Expr.app (Lean.Expr.const `IGBlueprint.realPt []) (Lean.Expr.bvar 8))))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `And [])
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `IGBlueprint.Lift [])
+                                        (Lean.Expr.const `IGBlueprint.H []))
+                                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.localCoord []) (Lean.Expr.bvar 6)))
+                                    (Lean.Expr.bvar 5)))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `And [])
+                                    (Lean.Expr.forallE
+                                      `t
+                                      (Lean.Expr.const `Real [])
+                                      (Lean.Expr.forallE
+                                        (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `LT.lt [Lean.Level.zero])
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.const `Real.instLT []))
+                                            (Lean.Expr.bvar 8))
+                                          (Lean.Expr.bvar 0))
+                                        (Lean.Expr.forallE
+                                          (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `IGBlueprint.Ray.live [])
+                                                (Lean.Expr.bvar 6))
+                                              (Lean.Expr.bvar 11))
+                                            (Lean.Expr.bvar 1))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const `Membership.mem [Lean.Level.zero, Lean.Level.zero])
+                                                    (Lean.Expr.const `IGBlueprint.Sph []))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const `Set [Lean.Level.zero])
+                                                    (Lean.Expr.const `IGBlueprint.Sph [])))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `Set.instMembership [Lean.Level.zero])
+                                                  (Lean.Expr.const `IGBlueprint.Sph [])))
+                                              (Lean.Expr.bvar 3))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `IGBlueprint.pt [])
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const `IGBlueprint.Ray.atPoint [])
+                                                      (Lean.Expr.const `IGBlueprint.hWin []))
+                                                    (Lean.Expr.bvar 13))
+                                                  (Lean.Expr.bvar 12))
+                                                (Lean.Expr.bvar 2))))
+                                          (Lean.BinderInfo.default))
+                                        (Lean.BinderInfo.default))
+                                      (Lean.BinderInfo.default)))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `And [])
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `Filter.Tendsto [Lean.Level.zero, Lean.Level.zero])
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.const `IGBlueprint.Sph []))
+                                            (Lean.Expr.lam
+                                              `u
+                                              (Lean.Expr.const `Real [])
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const `IGBlueprint.InverseOn [])
+                                                    (Lean.Expr.bvar 7))
+                                                  (Lean.Expr.const `IGBlueprint.half []))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `IGBlueprint.pt [])
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const `IGBlueprint.Ray.atPoint [])
+                                                          (Lean.Expr.const `IGBlueprint.hWin []))
+                                                        (Lean.Expr.bvar 11))
+                                                      (Lean.Expr.bvar 10))
+                                                    (Lean.Expr.bvar 0))))
+                                              (Lean.BinderInfo.default)))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `nhdsWithin [Lean.Level.zero])
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                                                    (Lean.Expr.const `Real []))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const
+                                                        `PseudoMetricSpace.toUniformSpace
+                                                        [Lean.Level.zero])
+                                                      (Lean.Expr.const `Real []))
+                                                    (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                                              (Lean.Expr.bvar 7))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `Set.Ioi [Lean.Level.zero])
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.const `Real.instPreorder []))
+                                              (Lean.Expr.bvar 7))))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `nhds [Lean.Level.zero])
+                                              (Lean.Expr.const `IGBlueprint.Sph []))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `OnePoint.instTopologicalSpace [Lean.Level.zero])
+                                                (Lean.Expr.const `Complex []))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                                                  (Lean.Expr.const `Complex []))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const
+                                                      `PseudoMetricSpace.toUniformSpace
+                                                      [Lean.Level.zero])
+                                                    (Lean.Expr.const `Complex []))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const
+                                                        `SeminormedRing.toPseudoMetricSpace
+                                                        [Lean.Level.zero])
+                                                      (Lean.Expr.const `Complex []))
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const
+                                                          `SeminormedCommRing.toSeminormedRing
+                                                          [Lean.Level.zero])
+                                                        (Lean.Expr.const `Complex []))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const
+                                                            `NormedCommRing.toSeminormedCommRing
+                                                            [Lean.Level.zero])
+                                                          (Lean.Expr.const `Complex []))
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const
+                                                              `CommCStarAlgebra.toNormedCommRing
+                                                              [Lean.Level.zero])
+                                                            (Lean.Expr.const `Complex []))
+                                                          (Lean.Expr.const `instCommCStarAlgebraComplex [])))))))))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `IGBlueprint.pt [])
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                                  (Lean.Expr.const `Complex []))
+                                                (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `Zero.toOfNat0 [Lean.Level.zero])
+                                                  (Lean.Expr.const `Complex []))
+                                                (Lean.Expr.const `Complex.instZero [])))))))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `Exists [Lean.Level.succ (Lean.Level.zero)])
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.lam
+                                        `δ
+                                        (Lean.Expr.const `Real [])
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `And [])
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const `LT.lt [Lean.Level.zero])
+                                                    (Lean.Expr.const `Real []))
+                                                  (Lean.Expr.const `Real.instLT []))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                                      (Lean.Expr.const `Real []))
+                                                    (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const `Zero.toOfNat0 [Lean.Level.zero])
+                                                      (Lean.Expr.const `Real []))
+                                                    (Lean.Expr.const `Real.instZero []))))
+                                              (Lean.Expr.bvar 0)))
+                                          (Lean.Expr.forallE
+                                            `side
+                                            (Lean.Expr.const `IGBlueprint.Side [])
+                                            (Lean.Expr.forallE
+                                              `u
+                                              (Lean.Expr.const `Real [])
+                                              (Lean.Expr.forallE
+                                                (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const
+                                                            `Membership.mem
+                                                            [Lean.Level.zero, Lean.Level.zero])
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const `Set [Lean.Level.zero])
+                                                          (Lean.Expr.const `Real [])))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const `Set.instMembership [Lean.Level.zero])
+                                                        (Lean.Expr.const `Real [])))
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const `IGBlueprint.Side.ray [])
+                                                      (Lean.Expr.bvar 1)))
+                                                  (Lean.Expr.bvar 0))
+                                                (Lean.Expr.forallE
+                                                  (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const `LT.lt [Lean.Level.zero])
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.const `Real.instLT []))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.const `abs [Lean.Level.zero])
+                                                              (Lean.Expr.const `Real []))
+                                                            (Lean.Expr.const `Real.lattice []))
+                                                          (Lean.Expr.const `Real.instAddGroup []))
+                                                        (Lean.Expr.bvar 1)))
+                                                    (Lean.Expr.bvar 3))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const
+                                                              `Filter.Tendsto
+                                                              [Lean.Level.zero, Lean.Level.zero])
+                                                            (Lean.Expr.const `Complex []))
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.lam
+                                                          `w
+                                                          (Lean.Expr.const `Complex [])
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.const
+                                                                        `HSub.hSub
+                                                                        [Lean.Level.zero,
+                                                                         Lean.Level.zero,
+                                                                         Lean.Level.zero])
+                                                                      (Lean.Expr.const `Real []))
+                                                                    (Lean.Expr.const `Real []))
+                                                                  (Lean.Expr.const `Real []))
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                                                    (Lean.Expr.const `Real []))
+                                                                  (Lean.Expr.const `Real.instSub [])))
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.const `IGBlueprint.PlaneRay.mean [])
+                                                                      (Lean.Expr.bvar 9))
+                                                                    (Lean.Expr.bvar 7))
+                                                                  (Lean.Expr.bvar 13))
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.app
+                                                                        (Lean.Expr.app
+                                                                          (Lean.Expr.app
+                                                                            (Lean.Expr.const
+                                                                              `HSub.hSub
+                                                                              [Lean.Level.zero,
+                                                                               Lean.Level.zero,
+                                                                               Lean.Level.zero])
+                                                                            (Lean.Expr.const `Complex []))
+                                                                          (Lean.Expr.const `Complex []))
+                                                                        (Lean.Expr.const `Complex []))
+                                                                      (Lean.Expr.app
+                                                                        (Lean.Expr.app
+                                                                          (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                                                          (Lean.Expr.const `Complex []))
+                                                                        (Lean.Expr.const `Complex.instSub [])))
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.app
+                                                                        (Lean.Expr.const `IGBlueprint.localCoord [])
+                                                                        (Lean.Expr.bvar 12))
+                                                                      (Lean.Expr.bvar 0)))
+                                                                  (Lean.Expr.bvar 16))))
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.app
+                                                                        (Lean.Expr.const
+                                                                          `HMul.hMul
+                                                                          [Lean.Level.zero,
+                                                                           Lean.Level.zero,
+                                                                           Lean.Level.zero])
+                                                                        (Lean.Expr.const `Real []))
+                                                                      (Lean.Expr.const `Real []))
+                                                                    (Lean.Expr.const `Real []))
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.const `instHMul [Lean.Level.zero])
+                                                                      (Lean.Expr.const `Real []))
+                                                                    (Lean.Expr.const `Real.instMul [])))
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.const `IGBlueprint.chi [])
+                                                                  (Lean.Expr.bvar 17)))
+                                                              (Lean.Expr.app (Lean.Expr.bvar 11) (Lean.Expr.bvar 0))))
+                                                          (Lean.BinderInfo.default)))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.const `nhdsWithin [Lean.Level.zero])
+                                                              (Lean.Expr.const `Complex []))
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.const
+                                                                  `UniformSpace.toTopologicalSpace
+                                                                  [Lean.Level.zero])
+                                                                (Lean.Expr.const `Complex []))
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.const
+                                                                    `PseudoMetricSpace.toUniformSpace
+                                                                    [Lean.Level.zero])
+                                                                  (Lean.Expr.const `Complex []))
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.const
+                                                                      `SeminormedRing.toPseudoMetricSpace
+                                                                      [Lean.Level.zero])
+                                                                    (Lean.Expr.const `Complex []))
+                                                                  (Lean.Expr.app
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.const
+                                                                        `SeminormedCommRing.toSeminormedRing
+                                                                        [Lean.Level.zero])
+                                                                      (Lean.Expr.const `Complex []))
+                                                                    (Lean.Expr.app
+                                                                      (Lean.Expr.app
+                                                                        (Lean.Expr.const
+                                                                          `NormedCommRing.toSeminormedCommRing
+                                                                          [Lean.Level.zero])
+                                                                        (Lean.Expr.const `Complex []))
+                                                                      (Lean.Expr.app
+                                                                        (Lean.Expr.app
+                                                                          (Lean.Expr.const
+                                                                            `CommCStarAlgebra.toNormedCommRing
+                                                                            [Lean.Level.zero])
+                                                                          (Lean.Expr.const `Complex []))
+                                                                        (Lean.Expr.const
+                                                                          `instCommCStarAlgebraComplex
+                                                                          []))))))))
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const `Complex.ofReal [])
+                                                            (Lean.Expr.bvar 2)))
+                                                        (Lean.Expr.const `IGBlueprint.H [])))
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const `nhds [Lean.Level.zero])
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const
+                                                              `UniformSpace.toTopologicalSpace
+                                                              [Lean.Level.zero])
+                                                            (Lean.Expr.const `Real []))
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.const
+                                                                `PseudoMetricSpace.toUniformSpace
+                                                                [Lean.Level.zero])
+                                                              (Lean.Expr.const `Real []))
+                                                            (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.const
+                                                                    `HMul.hMul
+                                                                    [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                                                  (Lean.Expr.const `Real []))
+                                                                (Lean.Expr.const `Real []))
+                                                              (Lean.Expr.const `Real []))
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.const `instHMul [Lean.Level.zero])
+                                                                (Lean.Expr.const `Real []))
+                                                              (Lean.Expr.const `Real.instMul [])))
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const `IGBlueprint.Side.sign [])
+                                                            (Lean.Expr.bvar 3)))
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const `IGBlueprint.lam [])
+                                                          (Lean.Expr.bvar 16)))))
+                                                  (Lean.BinderInfo.default))
+                                                (Lean.BinderInfo.default))
+                                              (Lean.BinderInfo.default))
+                                            (Lean.BinderInfo.default)))
+                                        (Lean.BinderInfo.default)))))))))
+                        true)
+                      true)
+                    true)
+                  true)
+                true)
+              (Lean.BinderInfo.default))
+            (Lean.BinderInfo.default))
+          (Lean.BinderInfo.default))
+        (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+C IGBlueprint.Ray.fresh def 4060651192 3720301351
+Lean.Expr.forallE
+  `U
+  (Lean.Expr.const `IGBlueprint.Window [])
+  (Lean.Expr.forallE
+    `z
+    (Lean.Expr.const `Complex [])
+    (Lean.Expr.forallE
+      `γ
+      (Lean.Expr.const `IGBlueprint.Ray [])
+      (Lean.Expr.forallE `s (Lean.Expr.const `Real []) (Lean.Expr.sort (Lean.Level.zero)) (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+VALUE
+Lean.Expr.lam
+  `U
+  (Lean.Expr.const `IGBlueprint.Window [])
+  (Lean.Expr.lam
+    `z
+    (Lean.Expr.const `Complex [])
+    (Lean.Expr.lam
+      `γ
+      (Lean.Expr.const `IGBlueprint.Ray [])
+      (Lean.Expr.lam
+        `s
+        (Lean.Expr.const `Real [])
+        (Lean.Expr.letE
+          `V
+          (Lean.Expr.const `IGBlueprint.Window [])
+          (Lean.Expr.app (Lean.Expr.app (Lean.Expr.const `IGBlueprint.around []) (Lean.Expr.bvar 3)) (Lean.Expr.bvar 2))
+          (Lean.Expr.letE
+            `E
+            (Lean.Expr.app (Lean.Expr.const `Set [Lean.Level.zero]) (Lean.Expr.const `Real []))
+            (Lean.Expr.app
+              (Lean.Expr.app (Lean.Expr.const `Set.ofPred [Lean.Level.zero]) (Lean.Expr.const `Real []))
+              (Lean.Expr.lam
+                `t
+                (Lean.Expr.const `Real [])
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.const `And [])
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app (Lean.Expr.const `LE.le [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                          (Lean.Expr.const `Real.instLE []))
+                        (Lean.Expr.bvar 2))
+                      (Lean.Expr.bvar 0)))
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Ray.live []) (Lean.Expr.bvar 1))
+                      (Lean.Expr.bvar 3))
+                    (Lean.Expr.bvar 0)))
+                (Lean.BinderInfo.default)))
+            (Lean.Expr.app
+              (Lean.Expr.app
+                (Lean.Expr.const `And [])
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Ray.live []) (Lean.Expr.bvar 1))
+                    (Lean.Expr.bvar 3))
+                  (Lean.Expr.bvar 2)))
+              (Lean.Expr.app
+                (Lean.Expr.app
+                  (Lean.Expr.const `And [])
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `Set.InjOn [Lean.Level.zero, Lean.Level.zero])
+                          (Lean.Expr.const `Real []))
+                        (Lean.Expr.const `Complex []))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Ray.atPoint []) (Lean.Expr.bvar 5))
+                          (Lean.Expr.bvar 4))
+                        (Lean.Expr.bvar 3)))
+                    (Lean.Expr.bvar 0)))
+                (Lean.Expr.forallE
+                  `t
+                  (Lean.Expr.const `Real [])
+                  (Lean.Expr.forallE
+                    (Lean.Name.mkNum `a._@._internal._hyg 0)
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `Membership.mem [Lean.Level.zero, Lean.Level.zero])
+                              (Lean.Expr.const `Real []))
+                            (Lean.Expr.app (Lean.Expr.const `Set [Lean.Level.zero]) (Lean.Expr.const `Real [])))
+                          (Lean.Expr.app
+                            (Lean.Expr.const `Set.instMembership [Lean.Level.zero])
+                            (Lean.Expr.const `Real [])))
+                        (Lean.Expr.bvar 1))
+                      (Lean.Expr.bvar 0))
+                    (Lean.Expr.forallE
+                      (Lean.Name.mkNum `a._@._internal._hyg 0)
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `LT.lt [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                            (Lean.Expr.const `Real.instLT []))
+                          (Lean.Expr.bvar 4))
+                        (Lean.Expr.bvar 1))
+                      (Lean.Expr.app
+                        (Lean.Expr.const `Not [])
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `Membership.mem [Lean.Level.zero, Lean.Level.zero])
+                                  (Lean.Expr.const `Complex []))
+                                (Lean.Expr.app (Lean.Expr.const `Set [Lean.Level.zero]) (Lean.Expr.const `Complex [])))
+                              (Lean.Expr.app
+                                (Lean.Expr.const `Set.instMembership [Lean.Level.zero])
+                                (Lean.Expr.const `Complex [])))
+                            (Lean.Expr.app
+                              (Lean.Expr.const `IGBlueprint.Curve.finiteTrace [])
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Ray.front []) (Lean.Expr.bvar 8))
+                                    (Lean.Expr.bvar 7))
+                                  (Lean.Expr.bvar 6))
+                                (Lean.Expr.bvar 5))))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Ray.atPoint []) (Lean.Expr.bvar 8))
+                                (Lean.Expr.bvar 7))
+                              (Lean.Expr.bvar 6))
+                            (Lean.Expr.bvar 2))))
+                      (Lean.BinderInfo.default))
+                    (Lean.BinderInfo.default))
+                  (Lean.BinderInfo.default))))
+            true)
+          true)
+        (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+C IGBlueprint.Ray.lands def 437673258 936296690
+Lean.Expr.forallE
+  `U
+  (Lean.Expr.const `IGBlueprint.Window [])
+  (Lean.Expr.forallE
+    `z
+    (Lean.Expr.const `Complex [])
+    (Lean.Expr.forallE
+      `γ
+      (Lean.Expr.const `IGBlueprint.Ray [])
+      (Lean.Expr.forallE
+        `w
+        (Lean.Expr.const `IGBlueprint.Sph [])
+        (Lean.Expr.sort (Lean.Level.zero))
+        (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+VALUE
+Lean.Expr.lam
+  `U
+  (Lean.Expr.const `IGBlueprint.Window [])
+  (Lean.Expr.lam
+    `z
+    (Lean.Expr.const `Complex [])
+    (Lean.Expr.lam
+      `γ
+      (Lean.Expr.const `IGBlueprint.Ray [])
+      (Lean.Expr.lam
+        `w
+        (Lean.Expr.const `IGBlueprint.Sph [])
+        (Lean.Expr.forallE
+          `ε
+          (Lean.Expr.const `Real [])
+          (Lean.Expr.forallE
+            (Lean.Name.mkNum `a._@._internal._hyg 0)
+            (Lean.Expr.app
+              (Lean.Expr.app
+                (Lean.Expr.app
+                  (Lean.Expr.app (Lean.Expr.const `LT.lt [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                  (Lean.Expr.const `Real.instLT []))
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                    (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                  (Lean.Expr.app
+                    (Lean.Expr.app (Lean.Expr.const `Zero.toOfNat0 [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                    (Lean.Expr.const `Real.instZero []))))
+              (Lean.Expr.bvar 0))
+            (Lean.Expr.app
+              (Lean.Expr.app (Lean.Expr.const `Exists [Lean.Level.succ (Lean.Level.zero)]) (Lean.Expr.const `Nat []))
+              (Lean.Expr.lam
+                `i
+                (Lean.Expr.const `Nat [])
+                (Lean.Expr.forallE
+                  `t
+                  (Lean.Expr.const `Real [])
+                  (Lean.Expr.forallE
+                    (Lean.Name.mkNum `a._@._internal._hyg 0)
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `IGBlueprint.Ray.live [])
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `IGBlueprint.around []) (Lean.Expr.bvar 7))
+                            (Lean.Expr.bvar 6)))
+                        (Lean.Expr.bvar 5))
+                      (Lean.Expr.bvar 0))
+                    (Lean.Expr.forallE
+                      (Lean.Name.mkNum `a._@._internal._hyg 0)
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `LT.lt [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                            (Lean.Expr.const `Real.instLT []))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `IGBlueprint.Ray.endTime [])
+                                (Lean.Expr.app
+                                  (Lean.Expr.app (Lean.Expr.const `IGBlueprint.around []) (Lean.Expr.bvar 8))
+                                  (Lean.Expr.bvar 7)))
+                              (Lean.Expr.bvar 6))
+                            (Lean.Expr.bvar 2)))
+                        (Lean.Expr.bvar 1))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `LT.lt [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                            (Lean.Expr.const `Real.instLT []))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `IGBlueprint.sdist [])
+                              (Lean.Expr.app
+                                (Lean.Expr.const `IGBlueprint.pt [])
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Ray.atPoint []) (Lean.Expr.bvar 9))
+                                      (Lean.Expr.bvar 8))
+                                    (Lean.Expr.bvar 7))
+                                  (Lean.Expr.bvar 2))))
+                            (Lean.Expr.bvar 6)))
+                        (Lean.Expr.bvar 5))
+                      (Lean.BinderInfo.default))
+                    (Lean.BinderInfo.default))
+                  (Lean.BinderInfo.default))
+                (Lean.BinderInfo.default)))
+            (Lean.BinderInfo.default))
+          (Lean.BinderInfo.default))
+        (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+C IGBlueprint.n25_6 thm 812024330 -
+Lean.Expr.forallE
+  `k
+  (Lean.Expr.const `Real [])
+  (Lean.Expr.forallE
+    `hk
+    (Lean.Expr.app (Lean.Expr.const `IGBlueprint.flowing []) (Lean.Expr.bvar 0))
+    (Lean.Expr.app
+      (Lean.Expr.app
+        (Lean.Expr.const `And [])
+        (Lean.Expr.app (Lean.Expr.const `IGBlueprint.InteriorTests []) (Lean.Expr.bvar 1)))
+      (Lean.Expr.app
+        (Lean.Expr.app
+          (Lean.Expr.const `And [])
+          (Lean.Expr.forallE
+            `C
+            (Lean.Expr.const `IGBlueprint.Corridor [])
+            (Lean.Expr.forallE
+              `V
+              (Lean.Expr.const `IGBlueprint.Window [])
+              (Lean.Expr.forallE
+                `w
+                (Lean.Expr.const `IGBlueprint.Word [])
+                (Lean.Expr.forallE
+                  `m
+                  (Lean.Expr.forallE
+                    (Lean.Name.mkNum `a._@._internal._hyg 0)
+                    (Lean.Expr.const `Complex [])
+                    (Lean.Expr.const `Real [])
+                    (Lean.BinderInfo.default))
+                  (Lean.Expr.forallE
+                    (Lean.Name.mkNum `a._@._internal._hyg 0)
+                    (Lean.Expr.app
+                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Corridor.fits []) (Lean.Expr.bvar 3))
+                      (Lean.Expr.bvar 2))
+                    (Lean.Expr.forallE
+                      (Lean.Name.mkNum `a._@._internal._hyg 0)
+                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Word.ordered []) (Lean.Expr.bvar 2))
+                      (Lean.Expr.forallE
+                        (Lean.Name.mkNum `a._@._internal._hyg 0)
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.const `IGBlueprint.Harmonic [])
+                            (Lean.Expr.app (Lean.Expr.const `IGBlueprint.points []) (Lean.Expr.bvar 4)))
+                          (Lean.Expr.bvar 2))
+                        (Lean.Expr.forallE
+                          (Lean.Name.mkNum `a._@._internal._hyg 0)
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Corridor.matched []) (Lean.Expr.bvar 6))
+                                (Lean.Expr.bvar 8))
+                              (Lean.Expr.bvar 4))
+                            (Lean.Expr.bvar 3))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `IGBlueprint.Corridor.comparison [])
+                                    (Lean.Expr.bvar 7))
+                                  (Lean.Expr.bvar 6))
+                                (Lean.Expr.bvar 9))
+                              (Lean.Expr.bvar 5))
+                            (Lean.Expr.bvar 4))
+                          (Lean.BinderInfo.default))
+                        (Lean.BinderInfo.default))
+                      (Lean.BinderInfo.default))
+                    (Lean.BinderInfo.default))
+                  (Lean.BinderInfo.default))
+                (Lean.BinderInfo.default))
+              (Lean.BinderInfo.default))
+            (Lean.BinderInfo.default)))
+        (Lean.Expr.forallE
+          `d
+          (Lean.Expr.const `IGBlueprint.Steps [])
+          (Lean.Expr.forallE
+            (Lean.Name.mkNum `a._@._internal._hyg 0)
+            (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Steps.valid []) (Lean.Expr.bvar 0))
+            (Lean.Expr.forallE
+              `z
+              (Lean.Expr.const `Complex [])
+              (Lean.Expr.forallE
+                (Lean.Name.mkNum `a._@._internal._hyg 0)
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `Membership.mem [Lean.Level.zero, Lean.Level.zero])
+                          (Lean.Expr.const `Complex []))
+                        (Lean.Expr.app (Lean.Expr.const `Set [Lean.Level.zero]) (Lean.Expr.const `Complex [])))
+                      (Lean.Expr.app
+                        (Lean.Expr.const `Set.instMembership [Lean.Level.zero])
+                        (Lean.Expr.const `Complex [])))
+                    (Lean.Expr.const `IGBlueprint.H []))
+                  (Lean.Expr.bvar 0))
+                (Lean.Expr.forallE
+                  `x
+                  (Lean.Expr.const `Real [])
+                  (Lean.Expr.letE
+                    `J
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.const `MeasureTheory.Measure [Lean.Level.zero])
+                        (Lean.Expr.app
+                          (Lean.Expr.const `IGBlueprint.MaxPair [])
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `IGBlueprint.around [])
+                              (Lean.Expr.const `IGBlueprint.hWin []))
+                            (Lean.Expr.bvar 2))))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `Prod.instMeasurableSpace [Lean.Level.zero, Lean.Level.zero])
+                              (Lean.Expr.const `IGBlueprint.Ray []))
+                            (Lean.Expr.app
+                              (Lean.Expr.const `IGBlueprint.Fld [])
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `IGBlueprint.around [])
+                                  (Lean.Expr.const `IGBlueprint.hWin []))
+                                (Lean.Expr.bvar 2))))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `MeasurableSpace.pi [Lean.Level.zero, Lean.Level.zero])
+                                (Lean.Expr.const `Nat []))
+                              (Lean.Expr.lam
+                                (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                (Lean.Expr.const `Nat [])
+                                (Lean.Expr.const `IGBlueprint.PlaneRay [])
+                                (Lean.BinderInfo.default)))
+                            (Lean.Expr.lam
+                              `a
+                              (Lean.Expr.const `Nat [])
+                              (Lean.Expr.const `IGBlueprint.PlaneRay.instMeasurableSpace [])
+                              (Lean.BinderInfo.default))))
+                        (Lean.Expr.app
+                          (Lean.Expr.const `LQGMetric.DistOn.measurableSpace [])
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `IGBlueprint.around [])
+                              (Lean.Expr.const `IGBlueprint.hWin []))
+                            (Lean.Expr.bvar 2)))))
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `IGBlueprint.maximal [])
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Seed.flow []) (Lean.Expr.bvar 6))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `Zero.toOfNat0 [Lean.Level.zero])
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.const `Real.instZero []))))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `Zero.toOfNat0 [Lean.Level.zero])
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.const `Real.instZero [])))))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.const `IGBlueprint.around [])
+                            (Lean.Expr.const `IGBlueprint.hWin []))
+                          (Lean.Expr.bvar 2)))
+                      (Lean.Expr.lam
+                        `u
+                        (Lean.Expr.const `Complex [])
+                        (Lean.Expr.app
+                          (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Steps.mean []) (Lean.Expr.bvar 5))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `HAdd.hAdd [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                      (Lean.Expr.const `Complex []))
+                                    (Lean.Expr.const `Complex []))
+                                  (Lean.Expr.const `Complex []))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `instHAdd [Lean.Level.zero])
+                                    (Lean.Expr.const `Complex []))
+                                  (Lean.Expr.const `Complex.instAdd [])))
+                              (Lean.Expr.bvar 0))
+                            (Lean.Expr.bvar 3)))
+                        (Lean.BinderInfo.default)))
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `Filter.Eventually [Lean.Level.zero])
+                          (Lean.Expr.app
+                            (Lean.Expr.const `IGBlueprint.MaxPair [])
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `IGBlueprint.around [])
+                                (Lean.Expr.const `IGBlueprint.hWin []))
+                              (Lean.Expr.bvar 3))))
+                        (Lean.Expr.lam
+                          `y
+                          (Lean.Expr.app
+                            (Lean.Expr.const `IGBlueprint.MaxPair [])
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `IGBlueprint.around [])
+                                (Lean.Expr.const `IGBlueprint.hWin []))
+                              (Lean.Expr.bvar 3)))
+                          (Lean.Expr.forallE
+                            (Lean.Name.mkNum `a._@._internal._hyg 0)
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `IGBlueprint.Ray.lands [])
+                                    (Lean.Expr.const `IGBlueprint.hWin []))
+                                  (Lean.Expr.bvar 4))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `Prod.fst [Lean.Level.zero, Lean.Level.zero])
+                                      (Lean.Expr.const `IGBlueprint.Ray []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `IGBlueprint.Fld [])
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `IGBlueprint.around [])
+                                          (Lean.Expr.const `IGBlueprint.hWin []))
+                                        (Lean.Expr.bvar 4))))
+                                  (Lean.Expr.bvar 0)))
+                              (Lean.Expr.app (Lean.Expr.const `IGBlueprint.realPt []) (Lean.Expr.bvar 2)))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `And [])
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `LE.le [Lean.Level.zero])
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.const `Real.instLE []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const
+                                                  `HDiv.hDiv
+                                                  [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.const `Real []))
+                                            (Lean.Expr.const `Real []))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `instHDiv [Lean.Level.zero])
+                                              (Lean.Expr.const `Real []))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `DivInvMonoid.toDiv [Lean.Level.zero])
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.const `Real.instDivInvMonoid []))))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const
+                                                      `HSub.hSub
+                                                      [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                                    (Lean.Expr.const `Real []))
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.const `Real.instSub [])))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const
+                                                          `Filter.limUnder
+                                                          [Lean.Level.zero, Lean.Level.zero])
+                                                        (Lean.Expr.const `Real []))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const
+                                                            `UniformSpace.toTopologicalSpace
+                                                            [Lean.Level.zero])
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const
+                                                              `PseudoMetricSpace.toUniformSpace
+                                                              [Lean.Level.zero])
+                                                            (Lean.Expr.const `Real []))
+                                                          (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                                                    (Lean.Expr.const `Real []))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const
+                                                        `instNonemptyOfInhabited
+                                                        [Lean.Level.succ (Lean.Level.zero)])
+                                                      (Lean.Expr.const `Real []))
+                                                    (Lean.Expr.const `Real.instInhabited [])))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const `nhdsWithin [Lean.Level.zero])
+                                                        (Lean.Expr.const `Real []))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const
+                                                            `UniformSpace.toTopologicalSpace
+                                                            [Lean.Level.zero])
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const
+                                                              `PseudoMetricSpace.toUniformSpace
+                                                              [Lean.Level.zero])
+                                                            (Lean.Expr.const `Real []))
+                                                          (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                                                    (Lean.Expr.bvar 3))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const `Set.Ioi [Lean.Level.zero])
+                                                        (Lean.Expr.const `Real []))
+                                                      (Lean.Expr.const `Real.instPreorder []))
+                                                    (Lean.Expr.bvar 3))))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `IGBlueprint.Steps.value [])
+                                                (Lean.Expr.bvar 7))))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const
+                                                        `Filter.limUnder
+                                                        [Lean.Level.zero, Lean.Level.zero])
+                                                      (Lean.Expr.const `Real []))
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const
+                                                          `UniformSpace.toTopologicalSpace
+                                                          [Lean.Level.zero])
+                                                        (Lean.Expr.const `Real []))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const
+                                                            `PseudoMetricSpace.toUniformSpace
+                                                            [Lean.Level.zero])
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const
+                                                      `instNonemptyOfInhabited
+                                                      [Lean.Level.succ (Lean.Level.zero)])
+                                                    (Lean.Expr.const `Real []))
+                                                  (Lean.Expr.const `Real.instInhabited [])))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const `nhdsWithin [Lean.Level.zero])
+                                                      (Lean.Expr.const `Real []))
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const
+                                                          `UniformSpace.toTopologicalSpace
+                                                          [Lean.Level.zero])
+                                                        (Lean.Expr.const `Real []))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.const
+                                                            `PseudoMetricSpace.toUniformSpace
+                                                            [Lean.Level.zero])
+                                                          (Lean.Expr.const `Real []))
+                                                        (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                                                  (Lean.Expr.bvar 3))
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const `Set.Iio [Lean.Level.zero])
+                                                      (Lean.Expr.const `Real []))
+                                                    (Lean.Expr.const `Real.instPreorder []))
+                                                  (Lean.Expr.bvar 3))))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `IGBlueprint.Steps.value [])
+                                              (Lean.Expr.bvar 7)))))
+                                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.lam []) (Lean.Expr.bvar 9))))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `Neg.neg [Lean.Level.zero])
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.const `Real.instNeg []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                          (Lean.Expr.const `Real []))
+                                        (Lean.Expr.lit (Lean.Literal.natVal 2)))
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `instOfNatAtLeastTwo [Lean.Level.zero])
+                                              (Lean.Expr.const `Real []))
+                                            (Lean.Expr.lit (Lean.Literal.natVal 2)))
+                                          (Lean.Expr.const `Real.instNatCast []))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `Nat.instAtLeastTwoHAddOfNat [])
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                                  (Lean.Expr.const `Nat []))
+                                                (Lean.Expr.lit (Lean.Literal.natVal 1)))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `instOfNatNat [])
+                                                (Lean.Expr.lit (Lean.Literal.natVal 1)))))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `Nat.instNeZeroSucc [])
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                                  (Lean.Expr.const `Nat []))
+                                                (Lean.Expr.lit (Lean.Literal.natVal 0)))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `instOfNatNat [])
+                                                (Lean.Expr.lit (Lean.Literal.natVal 0)))))))))))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `And [])
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `Exists [Lean.Level.succ (Lean.Level.zero)])
+                                      (Lean.Expr.const `Real []))
+                                    (Lean.Expr.lam
+                                      `s
+                                      (Lean.Expr.const `Real [])
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `Exists [Lean.Level.succ (Lean.Level.zero)])
+                                          (Lean.Expr.const `IGBlueprint.SphereMap []))
+                                        (Lean.Expr.lam
+                                          `F
+                                          (Lean.Expr.const `IGBlueprint.SphereMap [])
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `Exists [Lean.Level.succ (Lean.Level.zero)])
+                                              (Lean.Expr.forallE
+                                                (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                                (Lean.Expr.const `Complex [])
+                                                (Lean.Expr.const `Real [])
+                                                (Lean.BinderInfo.default)))
+                                            (Lean.Expr.lam
+                                              `α
+                                              (Lean.Expr.forallE
+                                                (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                                (Lean.Expr.const `Complex [])
+                                                (Lean.Expr.const `Real [])
+                                                (Lean.BinderInfo.default))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const `IGBlueprint.Aimed [])
+                                                            (Lean.Expr.bvar 12))
+                                                          (Lean.Expr.bvar 8))
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.const
+                                                                `Prod.fst
+                                                                [Lean.Level.zero, Lean.Level.zero])
+                                                              (Lean.Expr.const `IGBlueprint.Ray []))
+                                                            (Lean.Expr.app
+                                                              (Lean.Expr.const `IGBlueprint.Fld [])
+                                                              (Lean.Expr.app
+                                                                (Lean.Expr.app
+                                                                  (Lean.Expr.const `IGBlueprint.around [])
+                                                                  (Lean.Expr.const `IGBlueprint.hWin []))
+                                                                (Lean.Expr.bvar 8))))
+                                                          (Lean.Expr.bvar 4)))
+                                                      (Lean.Expr.bvar 6))
+                                                    (Lean.Expr.bvar 2))
+                                                  (Lean.Expr.bvar 1))
+                                                (Lean.Expr.bvar 0))
+                                              (Lean.BinderInfo.default)))
+                                          (Lean.BinderInfo.default)))
+                                      (Lean.BinderInfo.default))))
+                                (Lean.Expr.forallE
+                                  `s
+                                  (Lean.Expr.const `Real [])
+                                  (Lean.Expr.forallE
+                                    `F
+                                    (Lean.Expr.const `IGBlueprint.SphereMap [])
+                                    (Lean.Expr.forallE
+                                      `α
+                                      (Lean.Expr.forallE
+                                        (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                        (Lean.Expr.const `Complex [])
+                                        (Lean.Expr.const `Real [])
+                                        (Lean.BinderInfo.default))
+                                      (Lean.Expr.forallE
+                                        (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.const `IGBlueprint.Aimed [])
+                                                      (Lean.Expr.bvar 12))
+                                                    (Lean.Expr.bvar 8))
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.app
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const `Prod.fst [Lean.Level.zero, Lean.Level.zero])
+                                                        (Lean.Expr.const `IGBlueprint.Ray []))
+                                                      (Lean.Expr.app
+                                                        (Lean.Expr.const `IGBlueprint.Fld [])
+                                                        (Lean.Expr.app
+                                                          (Lean.Expr.app
+                                                            (Lean.Expr.const `IGBlueprint.around [])
+                                                            (Lean.Expr.const `IGBlueprint.hWin []))
+                                                          (Lean.Expr.bvar 8))))
+                                                    (Lean.Expr.bvar 4)))
+                                                (Lean.Expr.bvar 6))
+                                              (Lean.Expr.bvar 2))
+                                            (Lean.Expr.bvar 1))
+                                          (Lean.Expr.bvar 0))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `IGBlueprint.terminalTest [])
+                                                (Lean.Expr.bvar 13))
+                                              (Lean.Expr.bvar 11))
+                                            (Lean.Expr.bvar 7))
+                                          (Lean.Expr.bvar 1))
+                                        (Lean.BinderInfo.default))
+                                      (Lean.BinderInfo.default))
+                                    (Lean.BinderInfo.default))
+                                  (Lean.BinderInfo.default))))
+                            (Lean.BinderInfo.default))
+                          (Lean.BinderInfo.default)))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `MeasureTheory.ae [Lean.Level.zero, Lean.Level.zero])
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `IGBlueprint.MaxPair [])
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `IGBlueprint.around [])
+                                      (Lean.Expr.const `IGBlueprint.hWin []))
+                                    (Lean.Expr.bvar 3))))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `MeasureTheory.Measure [Lean.Level.zero])
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `IGBlueprint.MaxPair [])
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `IGBlueprint.around [])
+                                        (Lean.Expr.const `IGBlueprint.hWin []))
+                                      (Lean.Expr.bvar 3))))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `Prod.instMeasurableSpace [Lean.Level.zero, Lean.Level.zero])
+                                        (Lean.Expr.const `IGBlueprint.Ray []))
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `IGBlueprint.Fld [])
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `IGBlueprint.around [])
+                                            (Lean.Expr.const `IGBlueprint.hWin []))
+                                          (Lean.Expr.bvar 3))))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `MeasurableSpace.pi [Lean.Level.zero, Lean.Level.zero])
+                                          (Lean.Expr.const `Nat []))
+                                        (Lean.Expr.lam
+                                          (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                          (Lean.Expr.const `Nat [])
+                                          (Lean.Expr.const `IGBlueprint.PlaneRay [])
+                                          (Lean.BinderInfo.default)))
+                                      (Lean.Expr.lam
+                                        `a
+                                        (Lean.Expr.const `Nat [])
+                                        (Lean.Expr.const `IGBlueprint.PlaneRay.instMeasurableSpace [])
+                                        (Lean.BinderInfo.default))))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `LQGMetric.DistOn.measurableSpace [])
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `IGBlueprint.around [])
+                                        (Lean.Expr.const `IGBlueprint.hWin []))
+                                      (Lean.Expr.bvar 3))))))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `MeasureTheory.Measure.instFunLike [Lean.Level.zero])
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `IGBlueprint.MaxPair [])
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `IGBlueprint.around [])
+                                      (Lean.Expr.const `IGBlueprint.hWin []))
+                                    (Lean.Expr.bvar 3))))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `Prod.instMeasurableSpace [Lean.Level.zero, Lean.Level.zero])
+                                      (Lean.Expr.const `IGBlueprint.Ray []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `IGBlueprint.Fld [])
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `IGBlueprint.around [])
+                                          (Lean.Expr.const `IGBlueprint.hWin []))
+                                        (Lean.Expr.bvar 3))))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `MeasurableSpace.pi [Lean.Level.zero, Lean.Level.zero])
+                                        (Lean.Expr.const `Nat []))
+                                      (Lean.Expr.lam
+                                        (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                        (Lean.Expr.const `Nat [])
+                                        (Lean.Expr.const `IGBlueprint.PlaneRay [])
+                                        (Lean.BinderInfo.default)))
+                                    (Lean.Expr.lam
+                                      `a
+                                      (Lean.Expr.const `Nat [])
+                                      (Lean.Expr.const `IGBlueprint.PlaneRay.instMeasurableSpace [])
+                                      (Lean.BinderInfo.default))))
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `LQGMetric.DistOn.measurableSpace [])
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `IGBlueprint.around [])
+                                      (Lean.Expr.const `IGBlueprint.hWin []))
+                                    (Lean.Expr.bvar 3))))))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `MeasureTheory.Measure.instOuterMeasureClass [Lean.Level.zero])
+                              (Lean.Expr.app
+                                (Lean.Expr.const `IGBlueprint.MaxPair [])
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `IGBlueprint.around [])
+                                    (Lean.Expr.const `IGBlueprint.hWin []))
+                                  (Lean.Expr.bvar 3))))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `Prod.instMeasurableSpace [Lean.Level.zero, Lean.Level.zero])
+                                    (Lean.Expr.const `IGBlueprint.Ray []))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `IGBlueprint.Fld [])
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `IGBlueprint.around [])
+                                        (Lean.Expr.const `IGBlueprint.hWin []))
+                                      (Lean.Expr.bvar 3))))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `MeasurableSpace.pi [Lean.Level.zero, Lean.Level.zero])
+                                      (Lean.Expr.const `Nat []))
+                                    (Lean.Expr.lam
+                                      (Lean.Name.mkNum `a._@._internal._hyg 0)
+                                      (Lean.Expr.const `Nat [])
+                                      (Lean.Expr.const `IGBlueprint.PlaneRay [])
+                                      (Lean.BinderInfo.default)))
+                                  (Lean.Expr.lam
+                                    `a
+                                    (Lean.Expr.const `Nat [])
+                                    (Lean.Expr.const `IGBlueprint.PlaneRay.instMeasurableSpace [])
+                                    (Lean.BinderInfo.default))))
+                              (Lean.Expr.app
+                                (Lean.Expr.const `LQGMetric.DistOn.measurableSpace [])
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `IGBlueprint.around [])
+                                    (Lean.Expr.const `IGBlueprint.hWin []))
+                                  (Lean.Expr.bvar 3))))))
+                        (Lean.Expr.bvar 0)))
+                    true)
+                  (Lean.BinderInfo.default))
+                (Lean.BinderInfo.default))
+              (Lean.BinderInfo.default))
+            (Lean.BinderInfo.default))
+          (Lean.BinderInfo.default))))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+VALUE
+-
+C IGBlueprint.terminalTest def 1642100715 333569983
+Lean.Expr.forallE
+  `k
+  (Lean.Expr.const `Real [])
+  (Lean.Expr.forallE
+    `d
+    (Lean.Expr.const `IGBlueprint.Steps [])
+    (Lean.Expr.forallE
+      `x
+      (Lean.Expr.const `Real [])
+      (Lean.Expr.forallE
+        `α
+        (Lean.Expr.forallE
+          (Lean.Name.mkNum `a._@._internal._hyg 0)
+          (Lean.Expr.const `Complex [])
+          (Lean.Expr.const `Real [])
+          (Lean.BinderInfo.default))
+        (Lean.Expr.sort (Lean.Level.zero))
+        (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+VALUE
+Lean.Expr.lam
+  `k
+  (Lean.Expr.const `Real [])
+  (Lean.Expr.lam
+    `d
+    (Lean.Expr.const `IGBlueprint.Steps [])
+    (Lean.Expr.lam
+      `x
+      (Lean.Expr.const `Real [])
+      (Lean.Expr.lam
+        `α
+        (Lean.Expr.forallE
+          (Lean.Name.mkNum `a._@._internal._hyg 0)
+          (Lean.Expr.const `Complex [])
+          (Lean.Expr.const `Real [])
+          (Lean.BinderInfo.default))
+        (Lean.Expr.letE
+          `hL
+          (Lean.Expr.const `Real [])
+          (Lean.Expr.app
+            (Lean.Expr.app
+              (Lean.Expr.app
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.const `Filter.limUnder [Lean.Level.zero, Lean.Level.zero])
+                      (Lean.Expr.const `Real []))
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                        (Lean.Expr.const `Real []))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `PseudoMetricSpace.toUniformSpace [Lean.Level.zero])
+                          (Lean.Expr.const `Real []))
+                        (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                  (Lean.Expr.const `Real []))
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.const `instNonemptyOfInhabited [Lean.Level.succ (Lean.Level.zero)])
+                    (Lean.Expr.const `Real []))
+                  (Lean.Expr.const `Real.instInhabited [])))
+              (Lean.Expr.app
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app (Lean.Expr.const `nhdsWithin [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                        (Lean.Expr.const `Real []))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `PseudoMetricSpace.toUniformSpace [Lean.Level.zero])
+                          (Lean.Expr.const `Real []))
+                        (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                  (Lean.Expr.bvar 1))
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app (Lean.Expr.const `Set.Iio [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                    (Lean.Expr.const `Real.instPreorder []))
+                  (Lean.Expr.bvar 1))))
+            (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Steps.value []) (Lean.Expr.bvar 2)))
+          (Lean.Expr.letE
+            `hR
+            (Lean.Expr.const `Real [])
+            (Lean.Expr.app
+              (Lean.Expr.app
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.const `Filter.limUnder [Lean.Level.zero, Lean.Level.zero])
+                        (Lean.Expr.const `Real []))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                          (Lean.Expr.const `Real []))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.const `PseudoMetricSpace.toUniformSpace [Lean.Level.zero])
+                            (Lean.Expr.const `Real []))
+                          (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                    (Lean.Expr.const `Real []))
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.const `instNonemptyOfInhabited [Lean.Level.succ (Lean.Level.zero)])
+                      (Lean.Expr.const `Real []))
+                    (Lean.Expr.const `Real.instInhabited [])))
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.app (Lean.Expr.const `nhdsWithin [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                          (Lean.Expr.const `Real []))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.const `PseudoMetricSpace.toUniformSpace [Lean.Level.zero])
+                            (Lean.Expr.const `Real []))
+                          (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                    (Lean.Expr.bvar 2))
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.app (Lean.Expr.const `Set.Ioi [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                      (Lean.Expr.const `Real.instPreorder []))
+                    (Lean.Expr.bvar 2))))
+              (Lean.Expr.app (Lean.Expr.const `IGBlueprint.Steps.value []) (Lean.Expr.bvar 3)))
+            (Lean.Expr.app
+              (Lean.Expr.app (Lean.Expr.const `Exists [Lean.Level.succ (Lean.Level.zero)]) (Lean.Expr.const `Real []))
+              (Lean.Expr.lam
+                `a
+                (Lean.Expr.const `Real [])
+                (Lean.Expr.app
+                  (Lean.Expr.app
+                    (Lean.Expr.const `And [])
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `Filter.Tendsto [Lean.Level.zero, Lean.Level.zero])
+                              (Lean.Expr.const `Real []))
+                            (Lean.Expr.const `Real []))
+                          (Lean.Expr.lam
+                            `t
+                            (Lean.Expr.const `Real [])
+                            (Lean.Expr.app
+                              (Lean.Expr.bvar 4)
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const
+                                            `HAdd.hAdd
+                                            [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                          (Lean.Expr.const `Complex []))
+                                        (Lean.Expr.const `Complex []))
+                                      (Lean.Expr.const `Complex []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `instHAdd [Lean.Level.zero])
+                                        (Lean.Expr.const `Complex []))
+                                      (Lean.Expr.const `Complex.instAdd [])))
+                                  (Lean.Expr.app (Lean.Expr.const `Complex.ofReal []) (Lean.Expr.bvar 0)))
+                                (Lean.Expr.const `Complex.I [])))
+                            (Lean.BinderInfo.default)))
+                        (Lean.Expr.app
+                          (Lean.Expr.app (Lean.Expr.const `Filter.atTop [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                          (Lean.Expr.const `Real.instPreorder [])))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app (Lean.Expr.const `nhds [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                              (Lean.Expr.const `Real []))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `PseudoMetricSpace.toUniformSpace [Lean.Level.zero])
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                        (Lean.Expr.bvar 0))))
+                  (Lean.Expr.app
+                    (Lean.Expr.app
+                      (Lean.Expr.const `And [])
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `Filter.Tendsto [Lean.Level.zero, Lean.Level.zero])
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.const `Real []))
+                            (Lean.Expr.lam
+                              `t
+                              (Lean.Expr.const `Real [])
+                              (Lean.Expr.app
+                                (Lean.Expr.bvar 4)
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const
+                                              `HAdd.hAdd
+                                              [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                            (Lean.Expr.const `Complex []))
+                                          (Lean.Expr.const `Complex []))
+                                        (Lean.Expr.const `Complex []))
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `instHAdd [Lean.Level.zero])
+                                          (Lean.Expr.const `Complex []))
+                                        (Lean.Expr.const `Complex.instAdd [])))
+                                    (Lean.Expr.app (Lean.Expr.const `Complex.ofReal []) (Lean.Expr.bvar 0)))
+                                  (Lean.Expr.const `Complex.I [])))
+                              (Lean.BinderInfo.default)))
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `Filter.atBot [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                            (Lean.Expr.const `Real.instPreorder [])))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `nhds [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `UniformSpace.toTopologicalSpace [Lean.Level.zero])
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `PseudoMetricSpace.toUniformSpace [Lean.Level.zero])
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.const `Real.pseudoMetricSpace []))))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `HSub.hSub [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                      (Lean.Expr.const `Real []))
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.const `Real.instSub [])))
+                              (Lean.Expr.bvar 0))
+                            (Lean.Expr.const `IGBlueprint.fullTurn [])))))
+                    (Lean.Expr.app
+                      (Lean.Expr.app
+                        (Lean.Expr.const `And [])
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app (Lean.Expr.const `LE.le [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                              (Lean.Expr.const `Real.instLE []))
+                            (Lean.Expr.app (Lean.Expr.const `IGBlueprint.avoid []) (Lean.Expr.bvar 6)))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `HSub.hSub [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                      (Lean.Expr.const `Real []))
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.const `Real.instSub [])))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const
+                                            `HDiv.hDiv
+                                            [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                          (Lean.Expr.const `Real []))
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.const `Real []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `instHDiv [Lean.Level.zero])
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `DivInvMonoid.toDiv [Lean.Level.zero])
+                                          (Lean.Expr.const `Real []))
+                                        (Lean.Expr.const `Real.instDivInvMonoid []))))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `Neg.neg [Lean.Level.zero])
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.const `Real.instNeg []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const
+                                                  `HSub.hSub
+                                                  [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.const `Real []))
+                                            (Lean.Expr.const `Real []))
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                              (Lean.Expr.const `Real []))
+                                            (Lean.Expr.const `Real.instSub [])))
+                                        (Lean.Expr.bvar 1))
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const
+                                                    `HMul.hMul
+                                                    [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.const `Real []))
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.const `instHMul [Lean.Level.zero])
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.const `Real.instMul [])))
+                                          (Lean.Expr.app (Lean.Expr.const `IGBlueprint.chi []) (Lean.Expr.bvar 6)))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.app
+                                                    (Lean.Expr.const
+                                                      `HSub.hSub
+                                                      [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                                    (Lean.Expr.const `Real []))
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.const `Real []))
+                                              (Lean.Expr.app
+                                                (Lean.Expr.app
+                                                  (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                                  (Lean.Expr.const `Real []))
+                                                (Lean.Expr.const `Real.instSub [])))
+                                            (Lean.Expr.bvar 0))
+                                          (Lean.Expr.const `IGBlueprint.fullTurn []))))))
+                                (Lean.Expr.app (Lean.Expr.const `IGBlueprint.lam []) (Lean.Expr.bvar 6))))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.lit (Lean.Literal.natVal 1)))
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.const `One.toOfNat1 [Lean.Level.zero])
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.const `Real.instOne []))))))
+                      (Lean.Expr.app
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app (Lean.Expr.const `LE.le [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                            (Lean.Expr.const `Real.instLE []))
+                          (Lean.Expr.app (Lean.Expr.const `IGBlueprint.avoid []) (Lean.Expr.bvar 6)))
+                        (Lean.Expr.app
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.const `HSub.hSub [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.const `Real []))
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.app
+                                (Lean.Expr.app (Lean.Expr.const `instHSub [Lean.Level.zero]) (Lean.Expr.const `Real []))
+                                (Lean.Expr.const `Real.instSub [])))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `HDiv.hDiv [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.const `Real []))
+                                    (Lean.Expr.const `Real []))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.const `instHDiv [Lean.Level.zero])
+                                      (Lean.Expr.const `Real []))
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.const `DivInvMonoid.toDiv [Lean.Level.zero])
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.const `Real.instDivInvMonoid []))))
+                                (Lean.Expr.app
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const
+                                              `HSub.hSub
+                                              [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                            (Lean.Expr.const `Real []))
+                                          (Lean.Expr.const `Real []))
+                                        (Lean.Expr.const `Real []))
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.const `instHSub [Lean.Level.zero])
+                                          (Lean.Expr.const `Real []))
+                                        (Lean.Expr.const `Real.instSub [])))
+                                    (Lean.Expr.bvar 2))
+                                  (Lean.Expr.app
+                                    (Lean.Expr.app
+                                      (Lean.Expr.app
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.app
+                                              (Lean.Expr.const
+                                                `HMul.hMul
+                                                [Lean.Level.zero, Lean.Level.zero, Lean.Level.zero])
+                                              (Lean.Expr.const `Real []))
+                                            (Lean.Expr.const `Real []))
+                                          (Lean.Expr.const `Real []))
+                                        (Lean.Expr.app
+                                          (Lean.Expr.app
+                                            (Lean.Expr.const `instHMul [Lean.Level.zero])
+                                            (Lean.Expr.const `Real []))
+                                          (Lean.Expr.const `Real.instMul [])))
+                                      (Lean.Expr.app (Lean.Expr.const `IGBlueprint.chi []) (Lean.Expr.bvar 6)))
+                                    (Lean.Expr.bvar 0))))
+                              (Lean.Expr.app (Lean.Expr.const `IGBlueprint.lam []) (Lean.Expr.bvar 6))))
+                          (Lean.Expr.app
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `OfNat.ofNat [Lean.Level.zero])
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.lit (Lean.Literal.natVal 1)))
+                            (Lean.Expr.app
+                              (Lean.Expr.app
+                                (Lean.Expr.const `One.toOfNat1 [Lean.Level.zero])
+                                (Lean.Expr.const `Real []))
+                              (Lean.Expr.const `Real.instOne []))))))))
+                (Lean.BinderInfo.default)))
+            true)
+          true)
+        (Lean.BinderInfo.default))
+      (Lean.BinderInfo.default))
+    (Lean.BinderInfo.default))
+  (Lean.BinderInfo.default)
+OWNER IGBlueprint.S25Interior C IGBlueprint.Aimed def 1141422911 727039327
+OWNER IGBlueprint.S25Interior C IGBlueprint.Ray.fresh def 4060651192 3720301351
+OWNER IGBlueprint.S25Interior C IGBlueprint.Ray.lands def 437673258 936296690
+OWNER IGBlueprint.S25Interior C IGBlueprint.n25_6 thm 812024330 -
+OWNER IGBlueprint.S25Interior C IGBlueprint.terminalTest def 1642100715 333569983

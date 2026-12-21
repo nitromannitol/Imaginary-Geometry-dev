@@ -1,0 +1,33 @@
+commit f9befb5c0d2b732e20782f62347afb91d1d1cf80
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 07:31:11 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 07:31:11 2026 -0500
+
+    Prove global radial word and final fusion.
+
+diff --git a/IGBlueprint/S35Fusion.lean b/IGBlueprint/S35Fusion.lean
+index c3804e52..510dc056 100644
+--- a/IGBlueprint/S35Fusion.lean
++++ b/IGBlueprint/S35Fusion.lean
+@@ -1,5 +1,7 @@
+ import IGBlueprint.S31Inverse
+ import IGBlueprint.S34Projection
++import IGBlueprint.Lib.N35_2FusionGiven
++import IGBlueprint.Lib.N35_2ClusterConvergence
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -54,6 +56,11 @@ theorem n35_2 (K b C : ℝ) (a : CircleWord) (hK : 0 < K)
+     (∀ᵐ r ∂radial K (b/Real.sqrt K) a,
+       r.life = ⊤ ∧ r.valid ∧ Tendsto r.tip atTop (𝓝 0)) ∧
+     (a.total < K/2-2 → lastFusion K b C a) := by
+-  sorry
++  refine ⟨?_, fun hsub => ⟨
++    (IGBlueprint.Lib.N35_2.diskK_fusion_given (b := b) (C := C) hK ha hc hsub).1,
++    IGBlueprint.Lib.N35_2.diskK_normalized_fusion_given (b := b) (C := C) hK ha hc hsub⟩⟩
++  filter_upwards [IGBlueprint.Lib.N35_2.legal_radial_global (μ := b/Real.sqrt K) hK ha,
++    IGBlueprint.Lib.N35_2.ae_allword_tip_convergence (μ := b/Real.sqrt K) hK ha hc] with r hr ht
++  exact ⟨hr.1, hr.2, ht⟩
+ 
+ end IGBlueprint

@@ -1,0 +1,3 @@
+lq: slot 3 05:00Z cap 16G threads 2: env lean ../../board2/lead/thirteenth-integration/ParserSmoke.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/thirteenth-integration/ParserSmoke.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-050047-39749-lean.log
+ParserSmoke.over : ℕ

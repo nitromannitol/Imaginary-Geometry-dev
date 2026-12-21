@@ -1,0 +1,47 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationRecoverDraft.lean:35:7: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  E
+inferred
+  mΩ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationRecoverDraft.lean:36:12: error: Application type mismatch: The argument
+  E
+has type
+  MeasurableSpace Ω
+but is expected to have type
+  Matroid ?m.309
+in the application
+  Matroid.IsMinor E
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationRecoverDraft.lean:27:41: error: unsolved goals
+Ω H : Type
+mΩ : MeasurableSpace Ω
+inst✝¹ : MeasurableSpace H
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+G : Filtration ℝ≥0 mΩ
+B D : ℝ≥0 → Ω → ℝ
+hc : ∀ (s t : ℝ≥0), s ≤ t → Measurable (realIncrement B s t)
+hd : ∀ (u : ℝ≥0), StronglyMeasurable (D u)
+hi : ∀ (u : ℝ≥0), Integrable (D u) P
+hind : ∀ (s t : ℝ≥0), s ≤ t → Indep (observed (realIncrement B s t)) (↑G s) P
+hstep : ∀ (s t : ℝ≥0), s ≤ t → P[D t | ↑G s ⊔ observed (realIncrement B s t)] =ᵐ[P] D s
+hB : ∀ (x : Ω), Continuous fun x_1 => B x_1 x
+s t : ℝ≥0
+hst : s ≤ t
+A : Ω → H
+hA : Measurable A
+F : H × CPath → ℝ
+hF : Measurable F
+hD :
+  let X := fun u x => B (min (s + u) t) x - B s x;
+  let hX := ⋯;
+  D t =ᵐ[P] fun x => F (A x, toCPath X hX x)
+hzero : D s =ᵐ[P] 0
+E : MeasurableSpace Ω := allRealInnovation G B s t
+X : ℝ≥0 → Ω → ℝ := fun u x => B (min (s + u) t) x - B s x
+hX : ∀ (x : Ω), Continuous fun x_1 => X x_1 x :=
+  fun x =>
+    Continuous.sub
+      (Continuous.comp (hB x) (Continuous.min (Continuous.add continuous_const continuous_id) continuous_const))
+      continuous_const
+Z : Ω → ℝ := fun x => F (A x, toCPath X hX x)
+hZ : StronglyMeasurable Z
+⊢ D t =ᵐ[P] 0

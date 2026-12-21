@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N23_1StationaryFrontier.lean:30:19: error: Application type mismatch: The argument
+  0 ≤ a
+has type
+  Prop
+but is expected to have type
+  SimpleGraph ?m.76
+in the application
+  SimpleGraph.Hom (0 ≤ a)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N23_1StationaryFrontier.lean:30:19: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Membership (Type (max ?u.88 ?u.87)) (Set ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N23_1StationaryFrontier.lean:125:8: warning: declaration uses `sorry`

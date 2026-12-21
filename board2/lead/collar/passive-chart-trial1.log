@@ -1,0 +1,6 @@
+lq: slot 3 02:56Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-025621-3918273-lean.log
+../../board2/lead/collar/N4_1PassiveChart.lean:19:2: error: `ring_nf` made no progress on the goal
+'IGBlueprint.Lib.N4_1.mobC_hasDerivAt' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.mobC_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.continuousOn_mobC_family' depends on axioms: [propext, Classical.choice, Quot.sound]

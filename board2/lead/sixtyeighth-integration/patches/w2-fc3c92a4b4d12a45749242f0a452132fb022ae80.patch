@@ -1,0 +1,438 @@
+commit fc3c92a4b4d12a45749242f0a452132fb022ae80
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:57:05 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:57:05 2026 -0500
+
+    Prove exact joint normalized law and disk launch geometry
+
+diff --git a/IGBlueprint/Lib/N62_4CommonCoordinate.lean b/IGBlueprint/Lib/N62_4CommonCoordinate.lean
+new file mode 100644
+index 0000000..d70fc06
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4CommonCoordinate.lean
+@@ -0,0 +1,27 @@
++import Mathlib.MeasureTheory.Measure.Restrict
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++
++/-- After two samples and their deterministic analytic coordinates have
++been fixed, restricted absolute continuity allows one common choice of
++parametrization in any positive-probability support event. -/
++theorem exists_common_coordinate {X : Type*} [MeasurableSpace X] {γ : Measure X}
++    {K : Set X} (hK : MeasurableSet K) (hK0 : γ K≠0) {T₁ T₂ : X → X}
++    (hm₁ : Measurable T₁) (hm₂ : Measurable T₂)
++    (hAC₁ : (γ.restrict K).map T₁ ≪ γ) (hAC₂ : (γ.restrict K).map T₂ ≪ γ)
++    {P₁ P₂ : X → Prop} (hP₁ : ∀ᵐ x ∂γ,P₁ x) (hP₂ : ∀ᵐ x ∂γ,P₂ x) :
++    ∃ x∈K,P₁ (T₁ x) ∧ P₂ (T₂ x) := by
++  have hμ : γ.restrict K≠0 := by
++    intro h
++    apply hK0
++    rw [←Measure.restrict_apply_univ,h]
++    simp
++  haveI : NeBot (ae (γ.restrict K)) := ae_neBot.2 hμ
++  have h₁ := ae_of_ae_map hm₁.aemeasurable (hAC₁.ae_le hP₁)
++  have h₂ := ae_of_ae_map hm₂.aemeasurable (hAC₂.ae_le hP₂)
++  exact ((ae_restrict_mem hK).and (h₁.and h₂)).exists
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4DiskLaunch.lean b/IGBlueprint/Lib/N62_4DiskLaunch.lean
+new file mode 100644
+index 0000000..342eb7a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4DiskLaunch.lean
+@@ -0,0 +1,135 @@
++import IGBlueprint.Lib.N62_4GraphCarrier
++import IGBlueprint.Lib.N4_1Meas
++import IGBlueprint.Lib.N42_1WordReads
++import IGBlueprint.Lib.N6_3Arg
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++namespace IGBlueprint.Lib.N62_4
++open N4_1 N6_3Nest
++
++/-- The spherical realization of a finite analytic coordinate. -/
++def diskLaunch (w : Word) (F : ℂ → ℂ) (arg : ℂ → ℝ) : Launch :=
++  ⟨w,pt ∘ F ∘ value,arg⟩
++
++theorem diskLaunch_coord (w : Word) (F : ℂ → ℂ) (arg : ℂ → ℝ) :
++    localCoord (diskLaunch w F arg).embed=F := by rfl
++
++/-- A regular symmetric disk coordinate restricts to the exact valid
++concentric launch, including limits at the full closed outer half-disk. -/
++theorem diskLaunch_valid {a b c : ℝ} (ha : 0<a) (hab : a<b) (hbc : b<c) (hc : c<1)
++    {w : Word} (hw : w.ready) {F : ℂ → ℂ} {arg : ℂ → ℝ}
++    (h0 : F 0=0) (hF : ContinuousOn F (Metric.ball 0 1))
++    (hI : InjOn F (Metric.ball 0 1)) (hd : DifferentiableOn ℂ F (Metric.ball 0 1))
++    (hH : MapsTo F (halfDisk 1) QuantumZipper.H) (harg : Lift (halfDisk 1) F arg)
++    (hreal : ∀ x ∈ Icc (-c) c,(F (x:ℂ)).im=0)
++    (hmono : StrictMonoOn (fun x : ℝ=>(F (x:ℂ)).re) (Icc (-c) c)) :
++    let N := diskNest a b c
++    let L := diskLaunch w F arg
++    L.valid N ∧
++    (∀ z ∈ closure (onSphere N.outer.inside), value z ∈ QuantumZipper.Hbar ∧
++      Tendsto (fun u=>pt (F u)) (𝓝[QuantumZipper.H] (value z)) (𝓝 (L.embed z))) := by
++  let N := diskNest a b c
++  let L := diskLaunch w F arg
++  have hc0 := ha.trans (hab.trans hbc)
++  have hK : closure (onSphere N.outer.inside)=pt '' cdisk c := by
++    change closure (onSphere (hCap c))=_
++    rw [onSphere_hCap,closure_semi hc0]
++  have hval : MapsTo value (closure (onSphere N.outer.inside)) (Metric.ball (0:ℂ) 1) := by
++    rw [hK]
++    rintro z ⟨x,hx,rfl⟩
++    change x ∈ Metric.ball (0:ℂ) 1
++    simpa [Metric.mem_ball,dist_zero_right] using hx.2.trans_lt hc
++  have hfin : ∀ z∈closure (onSphere N.outer.inside),z≠pole := by
++    rw [hK]
++    rintro z ⟨x,hx,rfl⟩
++    exact OnePoint.coe_ne_infty x
++  have hV : ContinuousOn value (closure (onSphere N.outer.inside)) :=
++    fun z hz=>(N4_5.continuousAt_value (hfin z hz)).continuousWithinAt
++  have hD : points N.outer.inside=halfDisk c := N6_3Arg.points_hCap c
++  have hsub : halfDisk c ⊆ halfDisk 1 := fun z hz=>⟨hz.1,Metric.ball_subset_ball hc.le hz.2⟩
++  have hsub' : halfDisk 1⊆Metric.ball (0:ℂ) 1 := fun z hz=>hz.2
++  have hL : L.valid N := by
++    refine ⟨hw,?_,?_,?_,?_,?_,?_,?_,hmono,?_⟩
++    · change pt (F 0)=pt 0
++      rw [h0]
++    · exact OnePoint.continuous_coe.comp_continuousOn (hF.comp hV hval)
++    · rw [hK]
++      rintro z ⟨u,hu,rfl⟩ y ⟨v,hv,rfl⟩ he
++      apply congrArg pt
++      apply hI
++      · simpa [Metric.mem_ball,dist_zero_right] using hu.2.trans_lt hc
++      · simpa [Metric.mem_ball,dist_zero_right] using hv.2.trans_lt hc
++      · exact OnePoint.coe_injective he
++    · change MapsTo L.embed (onSphere (hCap c)) half
++      rw [onSphere_hCap]
++      rintro z ⟨u,hu,rfl⟩
++      exact ⟨F u,hH (hsub hu),rfl⟩
++    · rintro ⟨z,hz,he⟩
++      exact OnePoint.coe_ne_infty _ he
++    · rw [diskLaunch_coord,hD]
++      exact hd.mono (hsub.trans hsub')
++    · rw [diskLaunch_coord,hD]
++      exact ⟨harg.1.mono hsub,fun z hz=>harg.2 z (hsub hz)⟩
++    · intro x hx
++      change pt (F (x:ℂ))=pt (((F (x:ℂ)).re:ℝ):ℂ)
++      congr 1
++      apply Complex.ext <;> simp [hreal x hx]
++  refine ⟨hL,?_⟩
++  intro z hz
++  have hz' := hval hz
++  rw [hK] at hz
++  obtain ⟨u,hu,rfl⟩ := hz
++  refine ⟨hu.1,?_⟩
++  exact OnePoint.continuous_coe.continuousAt.tendsto.comp
++    ((hF.continuousAt (Metric.isOpen_ball.mem_nhds hz')).tendsto.mono_left nhdsWithin_le_nhds)
++
++/-- Mark clearance is Borel even as the original finite word varies. -/
++theorem measurableSet_diskClear {X : Type} [MeasurableSpace X] {F : X → ℂ → ℂ}
++    (hF : Measurable fun p : X × ℂ => F p.1 p.2) (c : ℝ) :
++    MeasurableSet {p : Word × X | ∀ s,∀ y∈p.1.sites s,
++      y∈Icc (F p.2 (-c:ℝ)).re (F p.2 (c:ℝ)).re → y=0} := by
++  classical
++  let E (s : Side) (i : ℕ) := {p : Word × X |
++    let y := ((p.1.atSide s).getD i (0,0)).1
++    y ∈ Icc (F p.2 (-c:ℝ)).re (F p.2 (c:ℝ)).re → y=0}
++  have hE (s : Side) (i : ℕ) : MeasurableSet (E s i) := by
++    have hy := (N42_1WordReads.measurable_getD s i).fst.comp (measurable_fst : Measurable (Prod.fst : Word × X → Word))
++    have hL : Measurable fun p : Word × X => (F p.2 (-c:ℝ)).re := Complex.continuous_re.measurable.comp (hF.comp (measurable_snd.prodMk (measurable_const (a := ((-c:ℝ):ℂ)))))
++    have hR : Measurable fun p : Word × X => (F p.2 (c:ℝ)).re := Complex.continuous_re.measurable.comp (hF.comp (measurable_snd.prodMk (measurable_const (a := ((c:ℝ):ℂ)))))
++    have he : E s i={p | ¬(F p.2 (-c:ℝ)).re≤((p.1.atSide s).getD i (0,0)).1 ∨
++      ¬((p.1.atSide s).getD i (0,0)).1≤(F p.2 (c:ℝ)).re ∨ ((p.1.atSide s).getD i (0,0)).1=0} := by
++      ext p
++      simp [E,imp_iff_not_or,not_and_or,or_assoc]
++    rw [he]
++    exact (measurableSet_le hL hy).compl.union ((measurableSet_le hy hR).compl.union (measurableSet_eq_fun hy measurable_const))
++  have he : {p : Word × X | ∀ s,∀ y∈p.1.sites s,
++      y∈Icc (F p.2 (-c:ℝ)).re (F p.2 (c:ℝ)).re → y=0}= (⋂ i,E .left i) ∩ (⋂ i,E .right i) := by
++    ext p
++    change (∀ s,∀ y∈p.1.sites s, _ → y=0) ↔ _
++    have h (s : Side) : (∀ y∈p.1.sites s,y∈Icc (F p.2 (-c:ℝ)).re (F p.2 (c:ℝ)).re → y=0) ↔ ∀ i,p∈E s i := by
++      constructor
++      · intro h i
++        change _ → _
++        by_cases hi : i<(p.1.atSide s).length
++        · rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
++          simp only [Option.getD_some]
++          exact h _ ⟨_,List.getElem_mem hi⟩
++        · rw [List.getD_eq_getElem?_getD,List.getElem?_eq_none (Nat.le_of_not_gt hi)]
++          simp
++      · intro h y hy hmem
++        obtain ⟨r,hr⟩ := hy
++        obtain ⟨i,hi⟩ := List.mem_iff_get.1 hr
++        have h₁ := h i.val
++        change _ → _ at h₁
++        rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem i.2] at h₁
++        simp only [Option.getD_some] at h₁
++        rw [←List.get_eq_getElem,hi] at h₁
++        exact h₁ hmem
++    simp only [mem_inter_iff,mem_iInter,←h]
++    exact ⟨fun ht=>⟨ht .left,ht .right⟩,fun ht s=>by cases s; exact ht.1; exact ht.2⟩
++  rw [he]
++  exact (MeasurableSet.iInter (hE .left)).inter (MeasurableSet.iInter (hE .right))
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4LatePocket.lean b/IGBlueprint/Lib/N62_4LatePocket.lean
+new file mode 100644
+index 0000000..6320300
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4LatePocket.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N62_4GoodTerminal
++import IGBlueprint.Lib.N5_3GeneralPaste
++import IGBlueprint.Lib.N4_5D
++import IGBlueprint.Lib.N4_5C
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++open N4_5B N4_5D N5_3 N3_2 InteractingSLE.WangWu
++
++/-- The bounded component inside an excursion Jordan curve whose entire
++boundary lies outside a closed ball cannot enter that ball. The ball
++is connected and contains its real center, outside the upper-half-plane
++Jordan interior. -/
++theorem jordan_pocket_outside_ball {c : Curve} {u v a b R : ℝ} (h : Exc c u v a b)
++    (hR : 0≤R) (hJfar : Disjoint (J c u v a b) (closedBall (0:ℂ) R)) :
++    Disjoint (jordanIn (J c u v a b)) (closedBall (0:ℂ) R) := by
++  let K := J c u v a b
++  have hK := isJordan h
++  have hsub : closedBall (0:ℂ) R⊆Kᶜ := fun z hz hzK => disjoint_left.1 hJfar hzK hz
++  have h0 : (0:ℂ)∈closedBall (0:ℂ) R := mem_closedBall_self hR
++  refine disjoint_left.2 fun z hz hzB => ?_
++  have hconn := (convex_closedBall (0:ℂ) R).isPreconnected.subset_connectedComponentIn hzB hsub h0
++  rw [connectedComponentIn_eq_jordanIn hK hz.1 hz.2] at hconn
++  have hh := jordanIn_sub h hconn
++  change 0<(0:ℂ).im at hh
++  simpa using hh
++
++/-- An arbitrarily late genuine skipped positive probe lies in an actual
++bounded pocket whose entire original base is farther than an earlier
++positive record. The closing time of the pocket is strictly before the
++target. -/
++theorem right_late_pocket {c : Curve} (hc : N4_5I.Good c)
++    {x y T : ℝ} (hy0 : 0<y) (hyx : y<x)
++    (hY : c.run T=realPt y) (hT : T∈Icc 0 1)
++    (hskip : Overshot c x) :
++    ∃ p : Pocket,p.ofChord c ∧ p.side=.right ∧ realPt x∈p.base ∧
++      T≤p.first ∧ p.last<1 ∧ (∀ z∈p.base,y<(value z).re) ∧
++      ∃ a b, Exc c p.first p.last a b ∧ y≤a ∧ a<b ∧ points p.dom=jordanIn (J c p.first p.last a b) := by
++  have hx0 : 0<x := hy0.trans hyx
++  obtain ⟨z,hxz,hz⟩ := hskip.2
++  obtain ⟨u,v,a,b,he,ha,hab,hxgap⟩ := right_gap hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 hc.2.2.2.2 hx0 hskip.1 ⟨z,hxz.le,hz⟩
++  have habx : a<x ∧ x<b := by
++    obtain ⟨t,ht,htx⟩ := hxgap
++    have htx' : a+(b-a)*t=x := Complex.ofReal_injective htx
++    constructor <;> nlinarith [mul_pos (sub_pos.2 hab) ht.1,mul_pos (sub_pos.2 hab) (sub_pos.2 ht.2)]
++  have hya : y≤a := by
++    by_contra! h
++    have hyb := hyx.trans habx.2
++    let t := (y-a)/(b-a)
++    have ht : t∈Ioo 0 1 := ⟨div_pos (sub_pos.2 h) (sub_pos.2 hab),(div_lt_one (sub_pos.2 hab)).2 (by linarith)⟩
++    have heq : a+(b-a)*t=y := by dsimp [t]; field_simp [sub_ne_zero.2 hab.ne']; ring
++    exact he.gap t ht (heq.symm ▸ ⟨T,hT,hY⟩)
++  have hTu : T≤u := by
++    rcases hya.eq_or_lt with h|h
++    · subst y
++      exact (hc.1 hT ⟨he.u0,he.uv.le.trans he.v1.le⟩ (hY.trans he.ru.symm)).le
++    · exact (times_lt hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.2 hT ⟨he.u0,he.uv.le.trans he.v1.le⟩ hY he.ru
++        (by rw [abs_of_pos hy0,abs_of_nonneg ha]; exact h) (mul_nonneg hy0.le ha)).le
++  obtain ⟨p,hpSide,hpu,hpv,hpd,hp⟩ := exists_pocket he ha hab
++  have hChord : halfChord c := ⟨hc.2.1,hc.2.2.1,hc.2.2.2.1⟩
++  have hbase := N5_3.height_base ⟨hc.1,hChord⟩ hp hpSide
++  have hbx : realPt x∈p.base := by
++    have hxh : heightOf (realPt x)∈heightOf '' p.base := by
++      rw [hbase,hpu,hpv,he.ru,he.rv]
++      exact ⟨height_radius_order (by simpa [abs_of_nonneg ha,abs_of_pos hx0] using habx.1),height_radius_order
++        (by simpa [abs_of_pos hx0,abs_of_pos (ha.trans_lt hab)] using habx.2)⟩
++    obtain ⟨z,hz,heq⟩ := hxh
++    have hzS : z∈sideShore .right := side_base hp hpSide hz
++    have hxS : realPt x∈sideShore .right := subset_closure ⟨x,by simpa [Side.ray,Side.sign] using hx0,rfl⟩
++    exact (shore_height_inj hzS hxS heq) ▸ hz
++  refine ⟨p,hp,hpSide,hbx,hpu ▸ hTu,hpv ▸ he.v1,?_,?_⟩
++  · intro z hz
++    have hzH : heightOf z∈Ioo (heightOf (realPt a)) (heightOf (realPt b)) := by
++      rw [←he.ru,←he.rv,←hpu,←hpv,←hbase]
++      exact mem_image_of_mem _ hz
++    have hzRay : z∈Side.right.physicalRay := hpSide ▸ hp.2.2.2.2.2.1 hz
++    obtain ⟨q,hq,hqz⟩ := hzRay
++    have hq0 : 0<q := by simpa [Side.ray,Side.sign] using hq
++    have haq : a<q := by
++      by_contra! h
++      have hqA : |q|≤|a| := by rwa [abs_of_pos hq0,abs_of_nonneg ha]
++      have hh : heightOf (realPt q)≤heightOf (realPt a) := by
++        rcases hqA.eq_or_lt with heq|hlt
++        · have : q=a := by rwa [abs_of_pos hq0,abs_of_nonneg ha] at heq
++          rw [this]
++        · exact (height_radius_order hlt).le
++      exact hzH.1.not_ge (hqz ▸ hh)
++    rw [←hqz]
++    exact hya.trans_lt haq
++  · exact ⟨a,b,by rwa [hpu,hpv],hya,hab,by rwa [hpu,hpv]⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4NormJoint.lean b/IGBlueprint/Lib/N62_4NormJoint.lean
+new file mode 100644
+index 0000000..f18e21f
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4NormJoint.lean
+@@ -0,0 +1,83 @@
++import IGBlueprint.Lib.N62_4NormPair
++import IGBlueprint.Lib.N62_4NormFiltration
++import IGBlueprint.Lib.N62_4NormReads
++import IGBlueprint.Lib.N62_4NormWeight
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N4_1 N7_1N
++open InteractingSLE.LP (amRepL amRep)
++
++/-- Equal weighted position reads and a transported evolution preserve the
++actual joint optional coupling, using the driver-only killed filtration. -/
++theorem optionalCoupling_same_weights {k : ℝ} {w v : Word} {Ω : Type}
++    [mΩ : MeasurableSpace Ω] {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
++    {W B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {h : Ω → HField}
++    {VL : Fin w.left.length → ℝ≥0 → Ω → ℝ} {VR : Fin w.right.length → ℝ≥0 → Ω → ℝ}
++    {VL' : Fin v.left.length → ℝ≥0 → Ω → ℝ} {VR' : Fin v.right.length → ℝ≥0 → Ω → ℝ}
++    (hC : IsOptionalHullCoupling k w.xL w.xR w.ρL w.ρR P F W VL VR B ζ h)
++    (hE : IsIntegratedSLEEvolution k v.xL v.xR v.ρL v.ρR P F W VL' VR' B ζ)
++    (hL : ∀ f : ℝ→ℝ,(∑ i,f (w.xL i)*w.ρL i)=(∑ i,f (v.xL i)*v.ρL i))
++    (hR : ∀ f : ℝ→ℝ,(∑ i,f (w.xR i)*w.ρR i)=(∑ i,f (v.xR i)*v.ρR i)) :
++    IsOptionalHullCoupling k v.xL v.xR v.ρL v.ρR P F W VL' VR' B ζ h := by
++  have hX' := Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hE
++  have hc := hC.1.2.2.2.2.mono fun ω hp=>hp.2.2.2.1
++  have hread := hC.1.2.2.2.2.mono fun ω hp (t : ℝ≥0) (ht : (t : ℝ≥0∞)<ζ ω)=>force_record_reads hp ht
++  have hread' := hE.2.2.2.2.mono fun ω hp (t : ℝ≥0) (ht : (t : ℝ≥0∞)<ζ ω)=>force_record_reads hp ht
++  refine optionalCoupling_same_driver hC hE hX' (fun hX=>?_) ?_ ?_
++  · rw [drivingFiltration_eq_driver hX hc hread,drivingFiltration_eq_driver hX' hc hread']
++  · intro y hy
++    exact congrFun (forceBoundaryData_same_sums id id hL hR) y
++  · filter_upwards [hread,hread'] with ω hω hω' t ht
++    obtain ⟨hWL,hWR⟩ := hω t ht
++    obtain ⟨hVL,hVR⟩ := hω' t ht
++    let fL (x : ℝ) := recordLeft x (W · ω) t-W t ω
++    let fR (x : ℝ) := recordRight x (W · ω) t-W t ω
++    have he := forceBoundaryData_same_sums (k := k) fL fR hL hR
++    have eL : (fun i=>VL i t ω-W t ω)=fL ∘ w.xL := funext fun i=>congrArg (·-W t ω) (hWL i)
++    have eR : (fun i=>VR i t ω-W t ω)=fR ∘ w.xR := funext fun i=>congrArg (·-W t ω) (hWR i)
++    have eL' : (fun i=>VL' i t ω-W t ω)=fL ∘ v.xL := funext fun i=>congrArg (·-W t ω) (hVL i)
++    have eR' : (fun i=>VR' i t ω-W t ω)=fR ∘ v.xR := funext fun i=>congrArg (·-W t ω) (hVR i)
++    dsimp only
++    rw [eL,eR,eL',eR']
++    intro y hy
++    exact congrFun he y
++
++/-- The actual joint law of the Steps flow word equals the original joint
++curve and field law, including passive marks and coincident force labels. -/
++theorem paired_normalized {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered) :
++    paired k (fw k w)=paired k w := by
++  let W := N6_3.seeded w
++  let v := fw k w
++  have hwW : W.ordered := N6_3.ordered_more hw
++  have hv : v.ordered := (norm_word hk hw).1
++  obtain ⟨e,X,h,⟨hXm,⟨F,B,hP,hC,-⟩,hae⟩,-⟩ := coupled_spec hk hwW
++  letI := hP
++  have hgen := hae.mono fun ω hω=>hω.2
++  have hL : ∀ i, i ∉ range (Fin.succOrderEmb w.left.length) → W.ρL i=0 := by
++    rintro ⟨n,hn⟩ hi
++    cases n with
++    | zero => rfl
++    | succ m => exact absurd ⟨⟨m,Nat.lt_of_succ_lt_succ hn⟩,rfl⟩ hi
++  have hR : ∀ i, i ∉ range (Fin.succOrderEmb w.right.length) → W.ρR i=0 := by
++    rintro ⟨n,hn⟩ hi
++    cases n with
++    | zero => rfl
++    | succ m => exact absurd ⟨⟨m,Nat.lt_of_succ_lt_succ hn⟩,rfl⟩ hi
++  have hwE := N1_1.evo_congr (xL' := w.xL) (xR' := w.xR) (ρL' := w.ρL) (ρR' := w.ρR) rfl rfl rfl rfl
++    (hC.1.compEmb (Fin.succOrderEmb w.left.length) (Fin.succOrderEmb w.right.length) hL hR)
++  obtain ⟨eL,eR,h1L,h1R,h2L,h2R,h3L,h3R⟩ := norm_embeddings hk hw
++  have hvE := N1_1.evo_congr (xL' := v.xL) (xR' := v.xR) (ρL' := v.ρL) (ρR' := v.ρR)
++    (funext h1L) (funext h1R) (funext h2L) (funext h2R) ((hC.1.amalgamate hwW).compEmb eL eR h3L h3R)
++  have hwC := optionalCoupling_same_weights hC hwE (fun f=>(seeded_weighted_sums w f).1)
++    (fun f=>(seeded_weighted_sums w f).2)
++  have hvC := optionalCoupling_same_weights hC hvE (fun f=>(normalized_weighted_sums hk hw f).1.symm)
++    (fun f=>(normalized_weighted_sums hk hw f).2.symm)
++  have hwLaw := pathOf_drop hk hw hwC hXm hgen
++  have hvLaw := pathOf_drop hk hv hvC hXm hgen
++  exact hvLaw.2.symm.trans hwLaw.2
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4PocketSector.lean b/IGBlueprint/Lib/N62_4PocketSector.lean
+new file mode 100644
+index 0000000..e00c472
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4PocketSector.lean
+@@ -0,0 +1,61 @@
++import IGBlueprint.Lib.N62_4Sector
++import IGBlueprint.Lib.N62_4LatePocket
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++open N4_5B N4_5D InteractingSLE.WangWu
++
++/-- The actual compact chart image at the terminal pole contains every
++sufficiently far physical point of the closed half-plane. -/
++theorem sector_contains_far {E : Set Sph} (hE : E∈𝓝[closure half] pole) :
++    ∃ R>0,∀ z : ℂ,0≤z.im → R<‖z‖ → pt z∈E := by
++  obtain ⟨V,hV,hVE⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 hE
++  have hpt : Tendsto pt (cocompact ℂ) (𝓝 pole) := by
++    have ht := OnePoint.tendsto_coe_infty (X:=ℂ)
++    rwa [Filter.coclosedCompact_eq_cocompact] at ht
++  obtain ⟨R,hR⟩ := Metric.closedBall_compl_subset_of_mem_cocompact (hpt.eventually hV) (0:ℂ)
++  refine ⟨max R 1,zero_lt_one.trans_le (le_max_right _ _),fun z hz hfar => hVE ⟨?_,N4_5.pt_mem_closure_half hz⟩⟩
++  exact hR (by rw [mem_compl_iff,mem_closedBall,dist_zero_right,not_le]; exact (le_max_left _ _).trans_lt hfar)
++
++/-- A finite excursion lying entirely beyond radius R, with both real
++ends beyond R on the same ray, has its entire bounded pocket beyond R.
++This uses the actual Jordan component, not merely its boundary arc. -/
++theorem excursion_pocket_far {c : Curve} {u v a b R : ℝ} (h : Exc c u v a b)
++    (hR : 0<R) (s : Side) (ha : R<s.sign*a) (hb : R<s.sign*b)
++    (hfar : ∀ t∈Icc u v,R<‖value (c.run t)‖)
++    {p : Pocket} (hp : p.ofChord c) (hpdom : points p.dom=jordanIn (J c u v a b)) :
++    ∀ z∈points p.dom,R<‖z‖ := by
++  have hJfar : Disjoint (J c u v a b) (closedBall (0:ℂ) R) := by
++    apply disjoint_left.2
++    intro z hz hzB
++    rw [mem_closedBall,dist_zero_right] at hzB
++    rcases hz with ⟨t,ht,rfl⟩|⟨t,ht,rfl⟩
++    · exact (hfar _ (aff_mem h ht)).not_ge hzB
++    · have hsig : s.sign*(a+(b-a)*t)>R := by
++        rcases le_total (s.sign*a) (s.sign*b) with hle|hle
++        · nlinarith [mul_nonneg (sub_nonneg.2 hle) ht.1]
++        · nlinarith [mul_nonneg (sub_nonneg.2 hle) (sub_nonneg.2 ht.2)]
++      change ‖((a+(b-a)*t:ℝ):ℂ)‖≤R at hzB
++      rw [Complex.norm_real,Real.norm_eq_abs] at hzB
++      cases s <;> simp [Side.sign] at hsig <;> linarith [abs_le.1 hzB]
++  have hdis := jordan_pocket_outside_ball h hR.le hJfar
++  intro z hz
++  by_contra! hnorm
++  exact disjoint_left.1 hdis (hpdom ▸ hz) (by simpa [mem_closedBall,dist_zero_right] using hnorm)
++
++/-- When its physical interior lies beyond the sector's finite cutoff,
++the whole closed actual pocket belongs to the compact chart sector. -/
++theorem closed_far_pocket_in_sector {F : SphereMap} {r R : ℝ} {p : Pocket} {c : Curve}
++    (hF : ContinuousOn F (pt '' closure (halfDisk r))) (hp : p.ofChord c)
++    (hsector : ∀ z : ℂ,0≤z.im → R<‖z‖ → pt z∈F '' (pt '' closure (halfDisk r)))
++    (hfar : ∀ z∈points p.dom,R<‖z‖) :
++    closure (onSphere p.dom)⊆F '' (pt '' closure (halfDisk r)) := by
++  have hc : IsClosed (F '' (pt '' closure (halfDisk r))) := ((compact_base r).image_of_continuousOn hF).isClosed
++  apply closure_minimal _ hc
++  rintro _ ⟨z,hz,rfl⟩
++  have hdom : points p.dom⊆H := by obtain ⟨x,hx,he⟩ := hp.2.2.2.1; rw [he]; exact (connectedComponentIn_subset _ _).trans diff_subset
++  exact hsector z (show 0<z.im from hdom hz).le (hfar z hz)
++
++end IGBlueprint.Lib.N62_4

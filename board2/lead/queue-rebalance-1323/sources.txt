@@ -1,0 +1,10 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1SurvivingMarks.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/HarmonicClosedTrial2.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1GivenChar.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RecordIterationTrial6.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1CircleKernel.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/PhysicalMarkTrial.lean

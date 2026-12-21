@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteCompletedRayLaw
+#print axioms IGBlueprint.Lib.N22_1.absolute_completed_ray_law

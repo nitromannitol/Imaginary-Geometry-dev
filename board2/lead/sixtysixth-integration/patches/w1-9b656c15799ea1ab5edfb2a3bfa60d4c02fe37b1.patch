@@ -1,0 +1,251 @@
+commit 9b656c15799ea1ab5edfb2a3bfa60d4c02fe37b1
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:48:50 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:48:50 2026 -0500
+
+    Construct exterior readers for the actual retained-field laws
+
+diff --git a/IGBlueprint/Lib/N22_1OuterPlaneRetained.lean b/IGBlueprint/Lib/N22_1OuterPlaneRetained.lean
+new file mode 100644
+index 0000000..027cba0
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1OuterPlaneRetained.lean
+@@ -0,0 +1,115 @@
++import IGBlueprint.Lib.N22_1PinnedIntensity
++import IGBlueprint.Lib.N22_1PlaneProperRetainedReader
++import IGBlueprint.Lib.N22_1PlaneNullRetained
++import IGBlueprint.Lib.N22_1CollarNullRetained
++import IGBlueprint.Lib.N22_1PlaneCommonProjection
++import IGBlueprint.Lib.N22_1ExteriorMeanPinLimit
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped RealInnerProductSpace ENNReal NNReal
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss
++open LQGMetric.MarkovGermVer LQGMetric.Blueprint InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_2 N25_2 N30_2EnergyDistribution N30_2EnergyTesting N30_2EnergyHarmonic
++open N30_2CompletedMultiplier
++
++/-- The unpinned plane field and its conditional killed field have a
++common scalar reader on the exterior side. The full mean is restored
++from the finite-energy reciprocal bank mean and the observed mass. -/
++theorem outer_plane_retained_reader {Ω Ξ : Type} [MeasurableSpace Ω] [MeasurableSpace Ξ]
++    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ξ} [IsProbabilityMeasure Q]
++    {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
++    {D V B C Y L A : Window} (hD : ZBAdmissible D) (hDne : (points D).Nonempty)
++    (hL : ZBAdmissible L) (hBL : B≤L)
++    (hV : ZBAdmissible V) (hVne : (points V).Nonempty)
++    (hBD : B≤D) (hYD : Y≤D) (hYA : Y≤A)
++    (hA : points A⊆points Y∪(closure (points B))ᶜ) (hBC : Disjoint (points B) (points C))
++    {g : Ξ→PlaneField} (hg : IsZBGFFExtOn D ⊤ g Q)
++    {M : PlaneField} {f : ℂ→ℝ} {E : Set ℂ} (hM : Represents M E f)
++    (hYE : points Y⊆E) {u : gradClosure L (zeroSpace L)}
++    (hRep : EnergyRep u f) (hH : Harmonic (points B) f)
++    (hPair : ∀ φ : TestC0,⟪(memLp_pair hh.1 φ).toLp (pairProc h φ),cmIso hh.1 L u⟫=∫ z,f z*φ.1 z)
++    {ε : ℝ} (hε : 0<ε) (hY : (nbhdO ε (points V)ᶜ:Set ℂ)⊆points Y)
++    {Z : Set ℂ} (hZ : Disjoint (points V) Z)
++    (α : PlaneTest) (hα : mass α=1) (hαY : tsupport α⊆points Y)
++    (hαV : Disjoint (tsupport α) (points V)) (hαB : Disjoint (tsupport α) (points B))
++    (hαO : tsupport α⊆(nbhdO ε (points V)ᶜ:Set ℂ))
++    {ψ θ : ℂ→ℝ} (hψ : smooth ψ) (hθ : smooth θ)
++    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
++    (hψB : tsupport ψ⊆points B) (hθC : tsupport θ⊆points C)
++    (hψb : ∀ z,|ψ z|≤1) (hθb : ∀ z,|θ z|≤1)
++    (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Z) (hcutY : Z⊆points Y)
++    (φ : PlaneTest) (hφE : tsupport φ⊆E) (hφC : Disjoint (tsupport φ) (points C)) :
++    ∃ r : Fld Y→ℝ,∃ v : ℝ≥0,Measurable r ∧
++      Given (P.prod volume)
++        (fun x=>restrictDist A (shift (shift (h x.1) (-h x.1 α)) x.2))
++        (fun x=>shift (shift (h x.1) (-h x.1 α)) x.2 φ)
++        (fun y=>gaussianReal (r (restrictDist Y y)) v) ∧
++      Given Q (fun x=>restrictDist A (g x+M)) (fun x=>(g x+M) φ)
++        (fun y=>gaussianReal (r (restrictDist Y y)) v) := by
++  have hαC : Disjoint (tsupport α) (points (V⊓C : Window)) := hαV.mono_right inf_le_left
++  obtain ⟨χ,w,v,hMass,hw,hwY,hvY,hvB,hn,⟨wb,hwb⟩,hPlane,hProper⟩ :=
++    plane_common_projection hh hVne hV hD hDne le_rfl hBD hYD hBC hε hY hZ
++      α hα hαY hαV hαO hψ hθ hψK hθK hψB hθC hψb hθb hcut hcutY φ hφC hαC
++  rw [hwb] at hPlane
++  have hχE (n : ℕ) : tsupport (testIncl Y ⊤ (χ n))⊆E := by
++    rw [coe_testIncl le_top]
++    exact (χ n).tsupport_subset.trans hYE
++  have hχmass (n : ℕ) : mass (testIncl Y ⊤ (χ n))=mass φ := by
++    rw [show mass (testIncl Y ⊤ (χ n))=mass (χ n) from by unfold mass;rw [coe_testIncl le_top]]
++    exact hMass n
++  have hML := exterior_mean_pin_limit hh.1 hL hBL hRep hH hPair hM α hα
++    (hαY.trans hYE) φ hφE (fun n=>testIncl Y ⊤ (χ n)) hχE hχmass wb hPlane
++  let M' := restrictDist A M
++  let H (x : Ω) := restrictDist A (shift (h x) (-h x α))
++  let G (x : Ξ) := restrictDist A (g x+M)
++  have hPin := pinned_intensity_eq hh.1 α hα
++  have hHm : Measurable H := (measurable_restrictDist A).comp hPin.2.1.measurable
++  have hGm : Measurable G := (measurable_restrictDist A).comp ((measurable_add_fld M).comp hg.measurable)
++  have hHp (x : Ω) (η : Test A) : H x η=pairProc h (pinZeroTest α hα (testIncl A ⊤ η)) x := by
++    rw [show H x=restrictDist A (shift (h x) (-h x α)) from rfl,restrictDist_apply,shift_apply_window]
++    change _=h x (testIncl A ⊤ η-mass (testIncl A ⊤ η) • α)
++    rw [map_sub,map_smul]
++    ring
++  have hGp (x : Ξ) (η : Test A) : G x η=g x (testIncl A ⊤ η)+M' η := by
++    dsimp [G,M']
++    rw [restrictDist_apply]
++    change g x (testIncl A ⊤ η)+M (testIncl A ⊤ η)=_
++    rw [restrictDist_apply]
++  have hwA (η : Test A) : ⟪w,(memLp_pair hh.1 (pinZeroTest α hα (testIncl A ⊤ η))).toLp
++      (pairProc h (pinZeroTest α hα (testIncl A ⊤ η)))⟫=0 := by
++    rw [hwb,real_inner_comm]
++    apply plane_null_retained hh.1 α hα hαY hαB wb (hwb ▸ hwY)
++    intro z hz
++    have hzA := η.tsupport_subset (show z∈tsupport η from by
++      rw [ ←coe_testIncl le_top η]
++      exact hz.1)
++    exact (hA hzA).resolve_right (not_not_intro hz.2)
++  have hv (η : Test A) : ⟪ambientVector D (testIncl A ⊤ η),v⟫=0 :=
++    ambient_collar_null_retained hD hDne hYD hA hvY hvB _ (by rw [coe_testIncl le_top];exact η.tsupport_subset)
++  have hML' : Tendsto (fun n=>M' (testIncl Y A (χ n))) atTop (𝓝 (M φ)) := by
++    refine hML.congr' (Eventually.of_forall fun n=>?_ )
++    have he : testIncl A ⊤ (testIncl Y A (χ n))=testIncl Y ⊤ (χ n) := by
++      ext z
++      rw [coe_testIncl le_top,coe_testIncl hYA,coe_testIncl le_top]
++    change M (testIncl Y ⊤ (χ n))=M' (testIncl Y A (χ n))
++    rw [show M' (testIncl Y A (χ n))=M (testIncl A ⊤ (testIncl Y A (χ n))) from restrictDist_apply _ _ _,he]
++  obtain ⟨r,hr,hP,hQ⟩ := plane_proper_retained_reader_of_projection hh.1 hYA hD hg α hα hαY hHm hHp hGm M' hGp
++    φ χ hMass w v hw hwA hv hn (hwb.symm ▸ hPlane) hProper _ hML'
++  refine ⟨r,(‖v‖^2).toNNReal,hr,?_,?_⟩
++  · have hObs : (fun x : Ω×ℝ=>shift (H x.1) x.2)=
++        fun x=>restrictDist A (shift (shift (h x.1) (-h x.1 α)) x.2) := by
++      funext x
++      simpa only [H,restrictField_eq le_top] using (N21_2.restrict_shift (U:=⊤) (V:=A) le_top (shift (h x.1) (-h x.1 α)) x.2).symm
++    have hVal : (fun x : Ω×ℝ=>pairProc h (pinZeroTest α hα φ) x.1+mass φ*x.2)=
++        fun x=>shift (shift (h x.1) (-h x.1 α)) x.2 φ := by
++      funext x
++      change h x.1 (φ-mass φ • α)+mass φ*x.2=_
++      rw [map_sub,map_smul,shift_apply_window,shift_apply_window]
++      ring
++    rwa [hObs,hVal] at hP
++  · exact hQ
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamProperOutside.lean b/IGBlueprint/Lib/N22_1SeamProperOutside.lean
+new file mode 100644
+index 0000000..2fc709b
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamProperOutside.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N22_1SeamCollarData
++import IGBlueprint.Lib.N22_1OuterProperRetained
++import IGBlueprint.Lib.N22_1SplitRetainedExterior
++import IGBlueprint.Lib.N22_1GroundSourceSupport
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss
++open InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 N30_2EnergyDistribution
++
++/-- Given the retained field, every exterior proper-field scalar
++reader depends on the common collar alone and agrees after killing
++the actual stopped trace. -/
++theorem seam_proper_outside {Ω Ξ : Type} [MeasurableSpace Ω] [MeasurableSpace Ξ]
++    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ξ} [IsProbabilityMeasure Q]
++    {K : Set ℂ} {a d : ℝ} (J : SeamCollarData K a d)
++    {U D A E : Window} {e : PlaneRay} (p : Seed) (s : ℝ)
++    (hU : ZBAdmissible U) (hUne : (points U).Nonempty)
++    (hDU : D≤U) (hDne : (points D).Nonempty) (hD : points D=points U\e.trace s)
++    (hKA : e.trace s⊆K) (ha : 0<a)
++    (hAU : A≤U) (hED : E≤D)
++    (hYA : collarWindow K a d≤A) (hYE : collarWindow K a d≤E)
++    (hA : points A⊆points (collarWindow K a d)∪(closure (points J.C))ᶜ)
++    (hE : points E⊆(cthickening a K)ᶜ)
++    (hK : IsClosed (e.trace s)) (hKU : e.trace s⊆points U)
++    {h : Ω→PlaneField} (hh : IsZBGFFExtOn U ⊤ h P)
++    {g : Ξ→PlaneField} (hg : IsZBGFFExtOn D ⊤ g Q)
++    {m ψ : ℂ→ℝ} (hm : Harmonic (points U) m) (hb : e.hasBanks p s)
++    (hψ : plateau (e.trace s) U ψ 1) (hψK : tsupport ψ⊆cthickening a K)
++    (S : Test U) (hSource : (S:ℂ→ℝ)=e.sourceTerm p s m ψ)
++    {MP : Fld U} (hM : e.grounded p m s MP) :
++    let F := fun x : Ω=>restrictDist U (h x)+regular U m
++    let G := fun x : Ξ=>restrictDist U (g x)+MP
++    ∀ φ : Test E,∃ r : Fld (collarWindow K a d)→ℝ,∃ v : ℝ≥0,Measurable r ∧
++      Given P (restrictDist A∘F) (fun x=>restrictDist E (F x) φ)
++        (fun y=>gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
++      Given Q (restrictDist A∘G) (fun x=>restrictDist E (G x) φ)
++        (fun y=>gaussianReal (r (restrictDist (collarWindow K a d) y)) v) := by
++  intro F G
++  have hEU := hED.trans hDU
++  have hYD := hYE.trans hED
++  have hYC : points U∩points J.C⊆points D := by
++    rw [hD]
++    intro z hz
++    exact ⟨hz.1,fun hzK=>Set.disjoint_left.1 J.Cclosed (self_subset_cthickening K (hKA hzK)) (subset_closure hz.2)⟩
++  have hψB : Disjoint (tsupport ψ) (points J.C) := J.Cclosed.mono hψK subset_closure
++  have hψE : Disjoint (tsupport ψ) (points E) := Set.disjoint_left.2 fun z hz hzE=>hE hzE (hψK hz)
++  obtain ⟨N,hN,hKN,hOne⟩ := hψ.2.2.2
++  have hN' : IsOpen (N∩points U) := hN.inter U.isOpen
++  have hSψ := (ground_source_support p s hm hb hN' inter_subset_right (fun z hz=>hOne hz.1)).1
++  have hSB : Disjoint (tsupport S) (points J.C) := by rw [hSource];exact hψB.mono_left hSψ
++  have hFm : Measurable F := (measurable_add_fld _).comp ((measurable_restrictDist U).comp hh.measurable)
++  have hGm : Measurable G := (measurable_add_fld _).comp ((measurable_restrictDist U).comp hg.measurable)
++  have hRead : ∀ φ : Test E,Disjoint (tsupport φ) (points J.B)→
++      ∃ r : Fld (collarWindow K a d)→ℝ,∃ v : ℝ≥0,Measurable r ∧
++      Given P (restrictDist A∘F) (fun x=>F x (testIncl E U φ))
++        (fun y=>gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
++      Given Q (restrictDist A∘G) (fun x=>G x (testIncl E U φ))
++        (fun y=>gaussianReal (r (restrictDist (collarWindow K a d) y)) v) := by
++    intro φ hφ
++    have hφE : tsupport (testIncl E U φ)⊆points E := by rw [coe_testIncl hEU];exact φ.tsupport_subset
++    have hφB : Disjoint (tsupport (testIncl E U φ)) (points J.B) := by rw [coe_testIncl hEU];exact hφ
++    exact outer_proper_retained_reader p s hU hUne hDU hDne hD hYC hYD hYA hAU hED hYE hA hK hKU
++      hh hg hm hb hψ hψ hψE hψB hψB S hSB hSource hM J.disj.symm J.θsmooth J.ψsmooth
++      J.θgrad J.ψgrad J.abs_θ J.abs_ψ J.θside J.ψside (J.transition_swap.trans J.Zcollar)
++      (testIncl E U φ) hφE hφB
++  exact common_retained_scalar_reader_of_split hEU hEU hAU hAU hYA
++    ((measurable_restrictDist A).comp hFm) ((measurable_restrictDist A).comp hGm)
++    hFm hGm (fun _=>rfl) (fun _=>rfl)
++    ((inter_subset_inter_left _ hE).trans J.exterior_retained_split) hRead
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamPushReaders.lean b/IGBlueprint/Lib/N22_1SeamPushReaders.lean
+new file mode 100644
+index 0000000..4fef4ed
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamPushReaders.lean
+@@ -0,0 +1,34 @@
++import IGBlueprint.Lib.N22_1FullSeamScalar
++import IGBlueprint.Lib.N22_1MarkovCore
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++open InteractingSLE.GFF LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2
++
++/-- Scalar comparisons proved on the actual Gaussian source samples
++descend to the common retained window. -/
++theorem given_reader_push_retained {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} {U A Y E : Window} (hAU : A≤U) (hYA : Y≤A) (hEA : E≤A)
++    {F : Ω→Fld U} (hF : Measurable F)
++    (φ : Test E) {r : Fld Y→ℝ} (hr : Measurable r) {v : ℝ≥0}
++    (h : Given P (restrictDist Y∘F) (fun x=>restrictDist E (F x) φ) (fun y=>gaussianReal (r y) v)) :
++    Given (P.map (restrictDist A∘F)) (restrictDist Y) (fun T=>restrictDist E T φ)
++      (fun y=>gaussianReal (r y) v) := by
++  let I := restrictDist A∘F
++  have hI : Measurable I := (measurable_restrictDist A).comp hF
++  have hR : restrictDist Y∘I=restrictDist Y∘F := by
++    funext x
++    exact InteractingSLE.GFF.restrictDist_restrictDist hYA hAU _
++  have hV : (fun T : Fld A=>restrictDist E T φ)∘I=fun x=>restrictDist E (F x) φ := by
++    funext x
++    change restrictDist E (restrictDist A (F x)) φ=_
++    rw [InteractingSLE.GFF.restrictDist_restrictDist hEA hAU]
++  exact N20_0.given_map_of_comp hI (measurable_restrictDist Y).aemeasurable
++    ((measurable_distOn_apply φ).comp (measurable_restrictDist E)).aemeasurable
++    (measurable_gaussianReal.comp (hr.prodMk measurable_const)) (by rwa [hR,hV])
++
++end IGBlueprint.Lib.N22_1

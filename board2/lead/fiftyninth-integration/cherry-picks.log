@@ -1,0 +1,58 @@
+[ig-lead 2f688380] Prove compact connected exhaustion, stopped mark continuity and countable posterior mixtures.
+ Date: Sun Dec 20 07:51:16 2026 -0500
+ 3 files changed, 253 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CutContinuity.lean
+ create mode 100644 IGBlueprint/Lib/N22_1Exhaust.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PosteriorMix.lean
+[ig-lead 374ea40e] Prove exit posterior and countable compatible ray-field sequence laws.
+ Date: Sun Dec 20 07:53:34 2026 -0500
+ 4 files changed, 294 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1Posterior.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PosteriorRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1Sequence.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SequenceUnique.lean
+[ig-lead c0865f9e] Expose existing continuous exit observations and prove stopped prefix geometry.
+ Date: Sun Dec 20 07:55:05 2026 -0500
+ 5 files changed, 218 insertions(+), 384 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1Clip.lean
+ copy IGBlueprint/Lib/{N29_2Seq.lean => N22_1ExitMeas.lean} (77%)
+ create mode 100644 IGBlueprint/Lib/N22_1RayMeas.lean
+ rewrite IGBlueprint/Lib/N29_2Seq.lean (76%)
+[ig-lead 6136d2a5] Assemble maximal exit laws from consistent marked prescriptions.
+ Date: Sun Dec 20 08:16:38 2026 -0500
+ 5 files changed, 199 insertions(+), 65 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1ExitRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1Maximal.lean
+ create mode 100644 IGBlueprint/Lib/N22_1Nested.lean
+ copy IGBlueprint/Lib/{N24_4Loss.lean => N22_1StartExterior.lean} (65%)
+ rewrite IGBlueprint/Lib/N24_4Loss.lean (66%)
+[ig-lead a5e37104] Prove the exponential cover lift and normalized literal test uniqueness.
+ Date: Sun Dec 20 08:12:06 2026 -0500
+ 2 files changed, 138 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CoverArgument.lean
+ create mode 100644 IGBlueprint/Lib/N59_2LiteralMass.lean
+[ig-lead 1b1ac976] Prove exact reciprocal deck transport and closed crosscut face separation.
+ Date: Sun Dec 20 08:20:59 2026 -0500
+ 3 files changed, 224 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CoverValue.lean
+ create mode 100644 IGBlueprint/Lib/N59_2DeckArgument.lean
+ create mode 100644 IGBlueprint/Lib/N59_2DiskSides.lean
+[ig-lead ad234ff4] Prove equal-angle mutual seed avoidance and narrow the boundary coupling imports.
+ Date: Sun Dec 20 07:48:22 2026 -0500
+ 3 files changed, 60 insertions(+), 5 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_2SeedAvoid.lean
+[ig-lead a882ee97] Prove the paired law for killed boundary lines and finite threshold at the path bank.
+ Date: Sun Dec 20 07:52:31 2026 -0500
+ 2 files changed, 269 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2FullBoundary.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketDeath.lean
+[ig-lead ec673443] Identify actual pocket fields and the terminal swallowing mark.
+ Date: Sun Dec 20 08:02:47 2026 -0500
+ 3 files changed, 330 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2PocketField.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketTerminal.lean
+ create mode 100644 IGBlueprint/Lib/N5_2WeightRead.lean
+[ig-lead 35cd8da5] Extract a countable family of buffered comparison regions.
+ Date: Sun Dec 20 08:13:55 2026 -0500
+ 1 file changed, 47 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2CountableCaps.lean

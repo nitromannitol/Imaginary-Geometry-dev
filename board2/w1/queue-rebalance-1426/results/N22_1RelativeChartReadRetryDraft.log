@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartReadRetryDraft.lean:37:9: error(lean.unknownIdentifier): Unknown identifier `N21_2.continuous_cis.measurable.comp`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartReadRetryDraft.lean:40:13: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartReadRetryDraft.lean:57:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartReadRetryDraft.lean:58:8: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartReadRetryDraft.lean:60:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartReadRetryDraft.lean:68:6: error: `simp` made no progress

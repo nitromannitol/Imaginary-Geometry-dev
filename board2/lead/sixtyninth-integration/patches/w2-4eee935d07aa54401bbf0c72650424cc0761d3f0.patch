@@ -1,0 +1,326 @@
+commit 4eee935d07aa54401bbf0c72650424cc0761d3f0
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:08:32 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:08:32 2026 -0500
+
+    Prove actual restart observations, first merger, and common launch agreement
+
+diff --git a/IGBlueprint/Lib/N62_4CommonLaunch.lean b/IGBlueprint/Lib/N62_4CommonLaunch.lean
+new file mode 100644
+index 0000000..02f8c41
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4CommonLaunch.lean
+@@ -0,0 +1,39 @@
++import IGBlueprint.Lib.N62_4CommonCoordinate
++import IGBlueprint.Lib.N62_4GraphCarrier
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++
++/-- With both samples fixed, one common parametrization can be chosen on
++any positive support event where the matching launches are valid and their
++local fields agree. The Borel graph test then gives actual segment equality. -/
++theorem common_launch_agreement {X ι : Type} [MeasurableSpace X] {γ : Measure X}
++    {N : ι → Nest} {V : ι → Set (Word × X)} {k : ℝ}
++    {G : ∀ i, Word × Fld (N i).middle.inside → Curve}
++    {S : ∀ i, X × Curve → Curve} {E : ∀ i, X × HField → Fld (N i).middle.inside}
++    {w₁ w₂ : Word} {c₁ c₂ : Curve} {h₁ h₂ : HField}
++    (hW : openingWord w₁=openingWord w₂)
++    (hA : ∀ᵐ x ∂γ,∀ i,(w₁,x)∈V i → G i (openingWord w₁,E i (x,h₁))=S i (x,c₁))
++    (hB : ∀ᵐ x ∂γ,∀ i,(w₂,x)∈V i → G i (openingWord w₂,E i (x,h₂))=S i (x,c₂))
++    (i : ι) {K : Set X} (hK : MeasurableSet K) (hK0 : γ K≠0)
++    {T₁ T₂ : X → X} (hm₁ : Measurable T₁) (hm₂ : Measurable T₂)
++    (hAC₁ : (γ.restrict K).map T₁ ≪ γ) (hAC₂ : (γ.restrict K).map T₂ ≪ γ)
++    (L₁ L₂ : X → Launch)
++    (hV₁ : ∀ x∈K,(w₁,T₁ x)∈V i) (hV₂ : ∀ x∈K,(w₂,T₂ x)∈V i)
++    (hread₁ : ∀ x∈K,S i (T₁ x,c₁)=(L₁ x).segment (N i) c₁ ∧
++      E i (T₁ x,h₁)=(L₁ x).localField (N i) k h₁)
++    (hread₂ : ∀ x∈K,S i (T₂ x,c₂)=(L₂ x).segment (N i) c₂ ∧
++      E i (T₂ x,h₂)=(L₂ x).localField (N i) k h₂)
++    (hfield : ∀ x∈K,(L₁ x).localField (N i) k h₁=(L₂ x).localField (N i) k h₂) :
++    ∃ x∈K,(L₁ x).segment (N i) c₁=(L₂ x).segment (N i) c₂ := by
++  obtain ⟨x,hx,hx₁,hx₂⟩ := exists_common_coordinate hK hK0 hm₁ hm₂ hAC₁ hAC₂ hA hB
++  have h₁' := hx₁ i (hV₁ x hx)
++  have h₂' := hx₂ i (hV₂ x hx)
++  rw [(hread₁ x hx).1,(hread₁ x hx).2] at h₁'
++  rw [(hread₂ x hx).1,(hread₂ x hx).2] at h₂'
++  rw [hW,hfield x hx] at h₁'
++  exact ⟨x,hx,h₁'.symm.trans h₂'⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4FirstMerge.lean b/IGBlueprint/Lib/N62_4FirstMerge.lean
+new file mode 100644
+index 0000000..89d8481
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4FirstMerge.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N62_4FiniteProbe
++import IGBlueprint.Lib.N62_4MergeWitness
++import IGBlueprint.Lib.N62_4ProbeConfined
++import IGBlueprint.Lib.N5_2ClockRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N5_2
++
++/-- The canonical holder clock of a contact on the opposite pocket bank
++lies strictly within the pocket arc. -/
++theorem contact_clock_in_pocket {η : ℝ≥0 → ℂ} (hr : Regular η ⊤) (hi : Function.Injective η)
++    {p : Pocket} (hp : p.ofChord (completedTrace η ⊤)) {s : ℝ≥0}
++    (hbank : pt (η s)∈bank p.chart p.side.opp) :
++    (capacityClock η ⊤ s:ℝ)∈Ioo p.first p.last := by
++  have hL := clock_pos hr
++  have hrun := capacityClock_run hr hL (t := s) le_top
++  have hclock : (capacityClock η ⊤ s:ℝ)<1 := (capacityClock_lt_one hr (hi.injOn) ENNReal.zero_lt_top le_top).2 ENNReal.coe_lt_top
++  have hsimple := ct_simple hr hi.injOn hL
++  rw [hp.2.2.2.2.2.2.2.1] at hbank
++  rw [Pocket.arc,N4_5B.openTrace_part hsimple hp.1 hp.2.1 hp.2.2.1] at hbank
++  obtain ⟨u,hu,he⟩ := hbank
++  have hu' : p.first+(p.last-p.first)*u∈Ioo p.first p.last := by
++    constructor
++    · nlinarith [mul_pos (sub_pos.2 hp.2.1) hu.1]
++    · nlinarith [mul_pos (sub_pos.2 hp.2.1) (sub_pos.2 hu.2)]
++  have hEq : p.first+(p.last-p.first)*u=capacityClock η ⊤ s :=
++    hsimple ⟨hp.1.trans hu'.1.le,hu'.2.le.trans hp.2.2.1⟩ (capacityClock η ⊤ s).2 (he.trans hrun.symm)
++  exact hEq ▸ hu'
++
++/-- The chronological first contact, after the finite-death exclusion, gives
++a common full tail and confinement of the physical probe up to contact. -/
++theorem first_merge_far {η₁ η₂ : ℝ≥0 → ℂ} (h₁ : Regular η₁ ⊤) (h₂ : Regular η₂ ⊤)
++    (h0₁ : η₁ 0∉H) (h0₂ : η₂ 0∉H) (hi₁ : Function.Injective η₁) (hi₂ : Function.Injective η₂)
++    {s₀ t₀ : ℝ≥0} (hfc : IsFirstContact η₁ ⊤ η₂ ⊤ s₀ t₀) (hH : η₁ s₀∈H)
++    (hag : AgreeAsCurvesAfter η₁ ⊤ s₀ η₂ ⊤ t₀) {p : Pocket}
++    (hp : p.ofChord (completedTrace η₁ ⊤)) (hbank : pt (η₁ s₀)∈bank p.chart p.side.opp)
++    (hd : (completedTrace η₂ ⊤).trace⊆closure half) (hbase : (completedTrace η₂ ⊤).start∈p.base)
++    {K : Set Sph} (hPocket : closure (onSphere p.dom)⊆K)
++    (hTail : (completedTrace η₁ ⊤).run '' Icc p.first 1⊆K) :
++    let c := completedTrace η₁ ⊤
++    let d := completedTrace η₂ ⊤
++    d.Simple ∧ d.finish=pole ∧ d.trace⊆K ∧ mergesAfter 0 c d := by
++  let c := completedTrace η₁ ⊤
++  let d := completedTrace η₂ ⊤
++  have hsc := ct_simple h₁ hi₁.injOn (clock_pos h₁)
++  have hsd := ct_simple h₂ hi₂.injOn (clock_pos h₂)
++  have hcf : c.finish=pole := ct_run_one h₁
++  have hdf : d.finish=pole := ct_run_one h₂
++  obtain ⟨-, -,hst,hmin⟩ := hfc
++  have hH₂ : η₂ t₀∈H := hst ▸ hH
++  obtain ⟨s,hs,hrun₁,_,hpart₁⟩ := side h₁ h0₁ hH
++  obtain ⟨t,ht,hrun₂,hbefore₂,hpart₂⟩ := side h₂ h0₂ hH₂
++  have hs' : (s:ℝ)=capacityClock η₁ ⊤ s₀ := hsc ⟨hs.1.le,hs.2.le⟩ (capacityClock η₁ ⊤ s₀).2
++    (hrun₁.trans (capacityClock_run h₁ (clock_pos h₁) le_top).symm)
++  have hsp : p.first<s := hs'.symm ▸ (contact_clock_in_pocket h₁ hi₁ hp hbank).1
++  have htail : c.part s 1=d.part t 1 := by
++    rw [hpart₁,hpart₂]
++    obtain ⟨a,b,ha₀,-,hb₀,-,hend,e,he⟩ := hag
++    have hboth : a=⊤ ∧ b=⊤ := by
++      rcases hend with ha|hb
++      · exact ⟨ha,top_of_iso e ha hb₀⟩
++      · exact ⟨top_of_iso e.symm hb ha₀,hb⟩
++    obtain ⟨rfl,rfl⟩ := hboth
++    exact tails_eq h₁ e he
++  have hbefore : ∀ r∈Ico 0 t,d.run r∉c.trace := by
++    intro r hr hmem
++    obtain ⟨τ,hτ,heτ⟩ := hbefore₂ r hr
++    rw [heτ] at hmem
++    obtain ⟨σ,hσ,heσ⟩ := capacity_of_finiteTrace h₁ hmem
++    exact hτ.not_ge (hmin σ τ hσ le_top heσ).2
++  have hpre : d.run '' Icc 0 t⊆K := (prefix_in_pocket hp hd hbase ⟨ht.1,ht.2.le⟩ hbefore).trans hPocket
++  have hpost : d.run '' Icc t 1⊆K := by
++    rw [←N15_1.trace_part d ht.1.le ht.2.le le_rfl,←htail,N15_1.trace_part c hs.1.le hs.2.le le_rfl]
++    exact (image_mono (Icc_subset_Icc_left hsp.le)).trans hTail
++  refine ⟨hsd,hdf,?_,mergesAfter_of_tail hsc hsd hcf hdf hs ht htail zero_lt_one⟩
++  rintro _ ⟨r,hr,rfl⟩
++  rcases le_or_gt r t with h|h
++  · exact hpre ⟨r,⟨hr.1,h⟩,rfl⟩
++  · exact hpost ⟨r,⟨h.le,hr.2⟩,rfl⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4MergeWitness.lean b/IGBlueprint/Lib/N62_4MergeWitness.lean
+new file mode 100644
+index 0000000..29afe62
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4MergeWitness.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N62_4MergeEvent
++import IGBlueprint.Lib.N62_4TailEquality
++import IGBlueprint.Lib.N15_1Same
++
++set_option autoImplicit false
++noncomputable section
++open Set
++open IGBlueprint.Lib.N15_1
++namespace IGBlueprint.Lib.N62_4
++
++/-- A common proper terminal suffix of simple curves reaching the pole
++supplies a rational-clock merger test, at any requested clock below one. -/
++theorem mergesAfter_of_tail {c d : Curve} (hc : c.Simple) (hd : d.Simple)
++    (hcf : c.finish=pole) (hdf : d.finish=pole) {s t : ℝ} (hs : s∈Ioo 0 1) (ht : t∈Ioo 0 1)
++    (he : c.part s 1=d.part t 1) {T : ℝ} (hT : T<1) : mergesAfter T c d := by
++  obtain ⟨q,hq,hq1⟩ := exists_rat_btwn (max_lt hs.2 hT)
++  have hsq := (le_max_left s T).trans_lt hq
++  have hTq := (le_max_right s T).trans_lt hq
++  have hq0 := hs.1.trans hsq
++  have hsub : (c.part (q:ℝ) 1).trace⊆(d.part t 1).trace := by
++    rw [←he,N15_1.trace_part c hq0.le hq1.le le_rfl,N15_1.trace_part c hs.1.le hs.2.le le_rfl]
++    exact image_mono (Icc_subset_Icc_left hsq.le)
++  have hqmem : c.run q∈(d.part t 1).trace := hsub (by
++    rw [N15_1.trace_part c hq0.le hq1.le le_rfl]
++    exact ⟨q,⟨le_rfl,hq1.le⟩,rfl⟩)
++  rw [N15_1.trace_part d ht.1.le ht.2.le le_rfl] at hqmem
++  obtain ⟨r,hr,hrun⟩ := hqmem
++  have hr0 := ht.1.trans_le hr.1
++  have hr1 : r<1 := by
++    refine lt_of_le_of_ne hr.2 ?_
++    intro h
++    have heq : c.run q=c.run 1 := by rw [←hrun,h]; exact hdf.trans hcf.symm
++    exact hq1.ne (hc ⟨hq0.le,hq1.le⟩ unitInterval.one_mem heq)
++  have hno : c.run q≠d.start := by
++    intro h
++    exact hr0.ne' (hd ⟨hr0.le,hr1.le⟩ unitInterval.zero_mem (hrun.trans h))
++  have htail : d.part r 1=c.part q 1 := by
++    apply terminal_subarc_of_trace hd (N4_5B.simple_part hc hq0.le hq1 le_rfl)
++    · exact hsub.trans (by rw [N15_1.trace_part d ht.1.le ht.2.le le_rfl]; exact image_mono (Icc_subset_Icc_left ht.1.le))
++    · rw [N1_1J.part_finish]; exact hcf.trans hdf.symm
++    · exact ⟨hr0.le,hr1⟩
++    · rw [N1_1J.part_start]; exact hrun
++  refine ⟨q,hTq,⟨hq0,hq1⟩,hdf,hno,?_⟩
++  unfold Curve.between
++  rw [←hrun,firstTime_run hd ⟨hr0.le,hr1.le⟩,←hdf,show d.finish=d.run 1 from rfl,
++    firstTime_run hd unitInterval.one_mem]
++  exact htail.symm
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4RestartRead.lean b/IGBlueprint/Lib/N62_4RestartRead.lean
+new file mode 100644
+index 0000000..e307f78
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4RestartRead.lean
+@@ -0,0 +1,121 @@
++import IGBlueprint.Lib.N62_4LandingCode
++import IGBlueprint.Lib.N4_6RestartActual
++import IGBlueprint.Lib.N42_1WordReads
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE LocalExt N42_1WordReads N2_3 N4_6 N2_3KK
++
++/-- The stopped driver history needs no force labels for its field chart. -/
++def driverHist (a : Stage) (t : ℝ≥0) : DrivingHist 0 0 :=
++  (t,fun q=>(StageLaw.reg a.W (min (q:ℝ≥0) t),fun _=>0,fun _=>0))
++
++theorem measurable_driverHist : Measurable fun p : Stage × ℝ≥0=>driverHist p.1 p.2 := by
++  unfold driverHist
++  exact (WithTop.measurable_coe.comp measurable_snd).prodMk (measurable_pi_iff.2 fun q=>
++    (measurable_Wtime.comp (measurable_fst.prodMk (measurable_const.min measurable_snd))).prodMk measurable_const)
++
++/-- The measurable active-field read at a variable time. -/
++def activeCode (k : ℝ) (a : Stage) (h : HField) (t : ℝ≥0) : HField :=
++  restartField k (h,driverHist a t)
++
++theorem measurable_activeCode (k : ℝ) : Measurable fun p : (Stage × ℝ≥0) × HField=>activeCode k p.1.1 p.2 p.1.2 :=
++  (measurable_restartField k).comp (measurable_snd.prodMk (measurable_driverHist.comp measurable_fst))
++
++/-- The arbitrary force labels in a recorded history do not change its
++active field, since the chart depends only on the frozen driver. -/
++theorem activeCode_eq {k : ℝ} {a : Stage} {h : HField} {t : ℝ≥0}
++    (hc : Continuous a.W) (h0 : a.W 0=0) : activeCode k a h t=a.active k h t := by
++  let K := driverHist a t
++  have hK : histDrv K=fun r=>a.W (min r t) := by
++    funext r
++    exact histDrv_eq_of_continuousOn hc.continuousOn (fun q=>by simp [K,driverHist,StageLaw.reg_eq hc]) h0 r
++  have ht : histTime K=t := rfl
++  have hFc : Continuous a.toDrive.realDriver := hc.comp continuous_real_toNNReal
++  have hF0 : a.toDrive.realDriver 0=0 := by simpa [Drive.realDriver] using h0
++  rw [N37_3.active_eq _ hFc hF0]
++  unfold activeCode restartField
++  congr 1
++  unfold histChart N37_3.lchart
++  rw [show histTime (driverHist a t)=t from rfl,show histDrv (driverHist a t)=_ from hK]
++  have hfc : Continuous (fun s : ℝ=>a.W (min s.toNNReal t)) :=
++    hc.comp (continuous_real_toNNReal.min continuous_const)
++  apply LocalExt.id_loewner_congr hfc.continuousOn hFc.continuousOn t.coe_nonneg (by linarith : (t:ℝ)<(t:ℝ)+1)
++  intro s hs
++  change a.W (min s.toNNReal t)=a.W s.toNNReal
++  rw [min_eq_left (Real.toNNReal_le_iff_le_coe.2 hs.2)]
++
++/-- A Borel restart curve is read directly from the shifted frozen driver. -/
++def futureDrive (a : Stage) (t : ℝ≥0) : Drive :=
++  ⟨fun u=>StageLaw.reg a.W (t+u)-StageLaw.reg a.W t,fun _ _ _=>0,a.life-t⟩
++
++def futureStage (a : Stage) (t : ℝ≥0) : Stage := ⟨futureDrive a t,StageLaw.ctrace (futureDrive a t)⟩
++
++theorem measurable_futureStage : Measurable fun p : Stage × ℝ≥0=>futureStage p.1 p.2 := by
++  have hW : Measurable fun p : Stage × ℝ≥0=>(futureDrive p.1 p.2).W := by
++    apply measurable_pi_iff.2
++    intro u
++    exact (measurable_Wtime.comp (measurable_fst.prodMk (measurable_snd.add_const u))).sub measurable_Wtime
++  have hl : Measurable fun p : Stage × ℝ≥0=>(futureDrive p.1 p.2).life :=
++    (PathMeasurable.measurable_life.comp measurable_fst).sub (measurable_coe_nnreal_ennreal.comp measurable_snd)
++  have hDc : ∀ p : Stage × ℝ≥0,Continuous (futureDrive p.1 p.2).W := fun p=>
++    ((StageLaw.continuous_reg p.1.W).comp (continuous_const.add continuous_id)).sub continuous_const
++  have hDm : Measurable fun p : Stage × ℝ≥0=>futureDrive p.1 p.2 := by
++    apply StageLaw.measurable_of_comap
++    refine hW.prodMk (measurable_const.prodMk (hl.prodMk ?_))
++    convert measurable_const (a:=true) using 1
++    funext p
++    exact decide_eq_true ⟨hDc p,fun _ _=>continuous_const⟩
++  apply StageLaw.measurable_of_comap
++  refine hDm.prodMk ((measurable_ctrace_comp hW hl).prodMk ?_)
++  convert measurable_const (a:=true) using 1
++  funext p
++  exact decide_eq_true (StageLaw.continuous_creg _)
++
++def futureCode (a : Stage) (t : ℝ≥0) := Curve.ofRaw (PathMeasurable.raw (futureStage a t))
++
++theorem measurable_futureCode : Measurable fun p : Stage × ℝ≥0=>futureCode p.1 p.2 :=
++  PathMeasurable.measurable_path'.comp measurable_futureStage
++
++/-- The explicitly read stage is generating when the actual generated
++restart has exactly its driver and lifetime. -/
++theorem futureStage_gen {a b : Stage} {t : ℝ≥0} (hc : Continuous a.W) (hb : b.generated)
++    (hW : b.W=fun u=>a.W (t+u)-a.W t) (hl : b.life=a.life-t)
++    (hη : b.η=StageLaw.ctrace b.toDrive) : futureStage a t∈N4_6Gen.Gen := by
++  let d := futureStage a t
++  have hW' : d.W=b.W := by simp [d,futureStage,futureDrive,StageLaw.reg_eq hc,hW]
++  have hl' : d.life=b.life := hl.symm
++  have hη' : d.η=b.η := by
++    rw [hη]
++    change StageLaw.ctrace d.toDrive=StageLaw.ctrace b.toDrive
++    simp only [StageLaw.ctrace,hW',hl']
++  have hd : d.generated := by
++    unfold Stage.generated
++    rw [hW',hl',hη']
++    exact hb
++  have hdc : Continuous d.W := ((StageLaw.continuous_reg a.W).comp (continuous_const.add continuous_id)).sub continuous_const
++  have hd0 : d.W 0=0 := by simp [d,futureStage,futureDrive]
++  exact ⟨⟨⟨hdc,fun _ _=>continuous_const,StageLaw.continuous_creg _⟩,hd0,
++    PathMeasurable.good_of_generated hd⟩,hd.1,rfl⟩
++
++/-- The Borel curve read equals the actual generated restart. -/
++theorem futureCode_eq {a b : Stage} {t : ℝ≥0} (hc : Continuous a.W) (hb : b.generated)
++    (hW : b.W=fun u=>a.W (t+u)-a.W t) (hl : b.life=a.life-t)
++    (hη : b.η=StageLaw.ctrace b.toDrive) : futureCode a t=b.path := by
++  let d := futureStage a t
++  have hW' : d.W=b.W := by simp [d,futureStage,futureDrive,StageLaw.reg_eq hc,hW]
++  have hl' : d.life=b.life := hl.symm
++  have hη' : d.η=b.η := by
++    rw [hη]
++    change StageLaw.ctrace d.toDrive=StageLaw.ctrace b.toDrive
++    simp only [StageLaw.ctrace,hW',hl']
++  have hd := N4_6Gen.generated_of_mem (futureStage_gen hc hb hW hl hη)
++  change Curve.ofRaw (PathMeasurable.raw d)=b.path
++  rw [←PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated hd)]
++  unfold Stage.path Stage.fromTime Stage.endPoint
++  rw [hl',hη']
++
++end IGBlueprint.Lib.N62_4

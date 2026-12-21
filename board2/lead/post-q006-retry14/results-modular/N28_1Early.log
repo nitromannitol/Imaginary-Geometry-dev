@@ -1,0 +1,15 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1Early.lean:37:4: error: Type mismatch: After simplification, term
+  tendsto_measure_iInter_atTop
+    (fun n =>
+      MeasurableSet.nullMeasurableSet
+        (have this := measurableSet_Ici;
+        this))
+    hAnti (Exists.intro 0 (measure_ne_top μ (E 0)))
+ has type
+  @Tendsto ℕ ℝ≥0∞ (⇑μ ∘ E) atTop (𝓝 0)
+but is expected to have type
+  @Tendsto ℕ ℝ≥0∞ (fun n => μ (E n)) atTop (𝓝 0)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1Early.lean:41:95: error: failed to prove strict positivity, but it would be possible to prove nonnegativity if desired
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1Early.lean:50:27: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1Early.lean:53:4: error: No goals to be solved
+'IGBlueprint.Lib.N28_1Early.early_success_stops' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

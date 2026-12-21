@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N22_1.exterior_glue_of_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1OuterPlaneRetained
+#print axioms IGBlueprint.Lib.N22_1.outer_plane_retained_reader

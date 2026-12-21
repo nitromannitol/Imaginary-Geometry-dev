@@ -1,0 +1,300 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:21:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:33:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:51:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:52:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:53:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:54:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:55:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:56:28: error: Ambiguous term
+  EntranceSample
+Possible interpretations:
+  N21_2.EntranceSample : Type
+  
+  N20_0.EntranceSample : Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:56:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:57:29: error: Ambiguous term
+  EntranceSample
+Possible interpretations:
+  N21_2.EntranceSample : Type
+  
+  N20_0.EntranceSample : Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:57:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:66:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:78:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (markedObservation τ) (?m.840 • ?m.853 • Measure.map I T)
+in the target expression
+  SigmaFinite (Measure.map (markedObservation τ) (ENNReal.ofReal p.r • Measure.map I T))
+
+p : Seed
+hp : p.good
+U V : Window
+hV : exitWindow V U
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+Q : Measure N21_2.EntranceSample
+hQ : IsProbabilityMeasure Q
+F : N21_2.EntranceSample → PlaneField
+hF : Measurable F
+hJoin : Measure.map (entranceJoin p) Q = entrance p
+hMarg :
+  Measure.map Prod.snd (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)) =
+    Measure.map (model 1 h) (P.prod ℙ)
+hFin : SigmaFinite (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count))
+hCan :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+    ∀ (t : ℝ), x.1.canonicalTo t
+hGiven :
+  ∀ (τ : PlaneRay → ℝ),
+    RecordStop (Measure.map Prod.fst (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)))
+        PlaneRay.absolute τ →
+      have H := markedObservation τ;
+      ∃ K,
+        ∃ (_ : IsMarkovKernel K),
+          ∃ M,
+            Measurable M ∧
+              Given (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)) H Prod.snd ⇑K ∧
+                (∀ (φ : PlaneTest),
+                    ∀ᵐ (x :
+                      PlaneRay ×
+                        PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+                      Measure.map (fun g => g φ) (K (H x)) =
+                        gaussianReal ((M (H x)) φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                  ∀ᵐ (x :
+                    PlaneRay ×
+                      PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+                    x.1.hasBanks p (τ x.1) ∧ Represents (M (H x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1))
+this✝⁸ : IsProbabilityMeasure Q := hQ
+T : Measure (N21_2.EntranceSample × ℤ) := Q.prod Measure.count
+S : Measure (N21_2.EntranceSample × ℤ) := ENNReal.ofReal p.r • T
+I : N21_2.EntranceSample × ℤ → PlaneRay × PlaneField := absoluteSampler p F
+R : N21_2.EntranceSample × ℤ → PlaneRay := Prod.fst ∘ I
+G : N21_2.EntranceSample × ℤ → PlaneField := Prod.snd ∘ I
+hI : Measurable I
+hR : Measurable R
+hG : Measurable G
+hJ : Measure.map I S = ENNReal.ofReal p.r • Measure.map I T
+hMarg' : Measure.map G S = Measure.map (model 1 h) (P.prod ℙ)
+this✝⁷ : SigmaFinite (Measure.map G S)
+hc : ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S, R x ∈ planeCont
+hcan : ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S, ∀ (t : ℝ), (R x).canonicalTo t
+hGeom : ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S, Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hStopped :
+  ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+this✝⁶ : StandardBorelSpace (PlaneCode × DiskField) := StandardBorelSpace.prod
+this✝⁵ : ℕ → MeasurableSpace (PlaneCode × DiskField) := fun x => inferInstance
+this✝⁴ : ∀ (n : ℕ), StandardBorelSpace (PlaneCode × DiskField) := fun x => inferInstance
+this✝³ : StandardBorelSpace EntranceSequence := StandardBorelSpace.pi_countable
+this✝² : Nonempty EntranceSequence := Nonempty.intro fun x => (default, 0)
+this✝¹ : sorry := sorry
+this✝ : sorry := sorry
+J : Measure (PlaneRay × PlaneField) := Measure.map (fun x => ((R x).exitRay V, G x)) S
+hMap : AEMeasurable (fun x => ((R x).exitRay V, G x)) S
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map R S) PlaneRay.absolute τ
+hRay : Measure.map R S = Measure.map Prod.fst (ENNReal.ofReal p.r • Measure.map I T)
+K : Kernel MarkedHistory PlaneField
+hK : IsMarkovKernel K
+M : MarkedHistory → PlaneField
+hM : Measurable M
+hLaw :
+  Given (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)) (markedObservation τ) Prod.snd
+    ⇑K
+hChar :
+  ∀ (φ : PlaneTest),
+    ∀ᵐ (x : PlaneRay × PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+      Measure.map (fun g => g φ) (K (markedObservation τ x)) =
+        gaussianReal ((M (markedObservation τ x)) φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+    x.1.hasBanks p (τ x.1) ∧ Represents (M (markedObservation τ x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1))
+this : IsMarkovKernel K := hK
+hLaw' : Given (Measure.map I S) (markedObservation τ) Prod.snd ⇑K
+hPull : Given S (markedObservation τ ∘ I) (Prod.snd ∘ I) ⇑K
+hpos : ENNReal.ofReal p.r ≠ 0
+hAc : Measure.map I T ≪ ENNReal.ofReal p.r • Measure.map I T
+hτ₀ : AEMeasurable τ (Measure.map Prod.fst (Measure.map I T))
+hFin₀ : SigmaFinite (Measure.map (markedObservation τ) (Measure.map (absoluteSampler p F) (Q.prod Measure.count)))
+hObs : AEMeasurable (markedObservation τ) (Measure.map I T)
+⊢ SigmaFinite (Measure.map (markedObservation τ) (ENNReal.ofReal p.r • Measure.map I T))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteExitExistenceDraft.lean:82:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (markedObservation τ ∘ I) S
+in the target expression
+  SigmaFinite (Measure.map (fun x => (τ (R x), (R x).absolute (τ (R x)))) S)
+
+case refine_1.refine_1
+p : Seed
+hp : p.good
+U V : Window
+hV : exitWindow V U
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+Q : Measure N21_2.EntranceSample
+hQ : IsProbabilityMeasure Q
+F : N21_2.EntranceSample → PlaneField
+hF : Measurable F
+hJoin : Measure.map (entranceJoin p) Q = entrance p
+hMarg :
+  Measure.map Prod.snd (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)) =
+    Measure.map (model 1 h) (P.prod ℙ)
+hFin : SigmaFinite (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count))
+hCan :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+    ∀ (t : ℝ), x.1.canonicalTo t
+hGiven :
+  ∀ (τ : PlaneRay → ℝ),
+    RecordStop (Measure.map Prod.fst (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)))
+        PlaneRay.absolute τ →
+      have H := markedObservation τ;
+      ∃ K,
+        ∃ (_ : IsMarkovKernel K),
+          ∃ M,
+            Measurable M ∧
+              Given (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)) H Prod.snd ⇑K ∧
+                (∀ (φ : PlaneTest),
+                    ∀ᵐ (x :
+                      PlaneRay ×
+                        PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+                      Measure.map (fun g => g φ) (K (H x)) =
+                        gaussianReal ((M (H x)) φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                  ∀ᵐ (x :
+                    PlaneRay ×
+                      PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+                    x.1.hasBanks p (τ x.1) ∧ Represents (M (H x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1))
+this✝⁸ : IsProbabilityMeasure Q := hQ
+T : Measure (N21_2.EntranceSample × ℤ) := Q.prod Measure.count
+S : Measure (N21_2.EntranceSample × ℤ) := ENNReal.ofReal p.r • T
+I : N21_2.EntranceSample × ℤ → PlaneRay × PlaneField := absoluteSampler p F
+R : N21_2.EntranceSample × ℤ → PlaneRay := Prod.fst ∘ I
+G : N21_2.EntranceSample × ℤ → PlaneField := Prod.snd ∘ I
+hI : Measurable I
+hR : Measurable R
+hG : Measurable G
+hJ : Measure.map I S = ENNReal.ofReal p.r • Measure.map I T
+hMarg' : Measure.map G S = Measure.map (model 1 h) (P.prod ℙ)
+this✝⁷ : SigmaFinite (Measure.map G S)
+hc : ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S, R x ∈ planeCont
+hcan : ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S, ∀ (t : ℝ), (R x).canonicalTo t
+hGeom : ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S, Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hStopped :
+  ∀ᵐ (x : N21_2.EntranceSample × ℤ) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+this✝⁶ : StandardBorelSpace (PlaneCode × DiskField) := StandardBorelSpace.prod
+this✝⁵ : ℕ → MeasurableSpace (PlaneCode × DiskField) := fun x => inferInstance
+this✝⁴ : ∀ (n : ℕ), StandardBorelSpace (PlaneCode × DiskField) := fun x => inferInstance
+this✝³ : StandardBorelSpace EntranceSequence := StandardBorelSpace.pi_countable
+this✝² : Nonempty EntranceSequence := Nonempty.intro fun x => (default, 0)
+this✝¹ : sorry := sorry
+this✝ : sorry := sorry
+J : Measure (PlaneRay × PlaneField) := Measure.map (fun x => ((R x).exitRay V, G x)) S
+hMap : AEMeasurable (fun x => ((R x).exitRay V, G x)) S
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map R S) PlaneRay.absolute τ
+hRay : Measure.map R S = Measure.map Prod.fst (ENNReal.ofReal p.r • Measure.map I T)
+K : Kernel MarkedHistory PlaneField
+hK : IsMarkovKernel K
+M : MarkedHistory → PlaneField
+hM : Measurable M
+hLaw :
+  Given (ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count)) (markedObservation τ) Prod.snd
+    ⇑K
+hChar :
+  ∀ (φ : PlaneTest),
+    ∀ᵐ (x : PlaneRay × PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+      Measure.map (fun g => g φ) (K (markedObservation τ x)) =
+        gaussianReal ((M (markedObservation τ x)) φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂ENNReal.ofReal p.r • Measure.map (absoluteSampler p F) (Q.prod Measure.count),
+    x.1.hasBanks p (τ x.1) ∧ Represents (M (markedObservation τ x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1))
+this : IsMarkovKernel K := hK
+hLaw' : Given (Measure.map I S) (markedObservation τ) Prod.snd ⇑K
+hPull : Given S (markedObservation τ ∘ I) (Prod.snd ∘ I) ⇑K
+hpos : ENNReal.ofReal p.r ≠ 0
+hAc : Measure.map I T ≪ ENNReal.ofReal p.r • Measure.map I T
+hτ₀ : AEMeasurable τ (Measure.map Prod.fst (Measure.map I T))
+hFin₀ : SigmaFinite (Measure.map (markedObservation τ) (Measure.map (absoluteSampler p F) (Q.prod Measure.count)))
+hObs : AEMeasurable (markedObservation τ) (Measure.map I T)
+hFin' : SigmaFinite (Measure.map (markedObservation τ) (Measure.map I S))
+⊢ SigmaFinite (Measure.map (fun x => (τ (R x), (R x).absolute (τ (R x)))) S)

@@ -1,0 +1,10 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1RefinedMean.lean:67:13: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+'IGBlueprint.Lib.N42_1RefinedMean.scalar_of_centered' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.mean_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.all_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

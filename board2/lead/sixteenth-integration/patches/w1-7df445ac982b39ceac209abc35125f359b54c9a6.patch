@@ -1,0 +1,619 @@
+commit 7df445ac982b39ceac209abc35125f359b54c9a6
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 02:02:51 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 02:02:51 2026 -0500
+
+    Construct the compatible whole-plane field and disk cut coupling with continuous radial sealed means.
+
+diff --git a/IGBlueprint/Lib/N21_2CutSequence.lean b/IGBlueprint/Lib/N21_2CutSequence.lean
+new file mode 100644
+index 0000000..110e721
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2CutSequence.lean
+@@ -0,0 +1,98 @@
++import IGBlueprint.Lib.N21_2CutRestart
++import IGBlueprint.Lib.N21_2Projective
++import IGBlueprint.Lib.N21_2GoodCode
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++abbrev EntranceSequence := (n : ℕ) → PlaneCode × DiskField
++
++instance : MeasurableSpace EntranceSequence := @MeasurableSpace.pi ℕ (fun _=>PlaneCode × DiskField) (fun _=>inferInstance)
++
++def sequenceCut (n : ℕ) (x : EntranceSequence) : PlaneRay×DiskField :=
++  (decodePlane (x n).1,(x n).2)
++
++theorem measurable_sequence_coord (n : ℕ) : Measurable (fun x : EntranceSequence=>x n) :=
++  @measurable_pi_apply ℕ (fun _=>PlaneCode × DiskField) (fun _=>inferInstance) n
++
++theorem measurable_sequenceCut (n : ℕ) : Measurable (sequenceCut n) :=
++  (measurable_decodePlane.comp ((measurable_sequence_coord n).fst)).prodMk (measurable_sequence_coord n).snd
++
++/-- Construct a single probability space containing every normalized
++deterministic disk cut, with their exact joint rechart transitions. -/
++theorem exists_entrance_cut_sequence (p : Seed) (hp : p.good)
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L) :
++    ∃ P : Measure EntranceSequence,IsProbabilityMeasure P ∧
++      (∀ n,(P.map (sequenceCut n)).map Prod.fst=p.rayLaw) ∧
++      (∀ n,Given (P.map (sequenceCut n)) (fun x=>x.1.record p.ρ (-(n:ℝ)))
++        (fun x=>(x.1.inward (-(n:ℝ)),x.2)) (fun z=>L z.2.2)) ∧
++      (∀ᵐ x∂P,∀ n,(x (n+1)).1=(x n).1 ∧
++        (x n).2=shift (((sequenceCut n x).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x (n+1)).2)
++          (normalHeight p (((sequenceCut n x).1.inward (-((n+1:ℕ):ℝ))).W 1))) := by
++  choose Q hQ hQf hGiven using fun n : ℕ=>exists_plane_disk_cut p hp hL (-(n:ℝ))
++  haveI (n : ℕ) : IsProbabilityMeasure (Q n) := hQ n
++  have hr (n : ℕ) : ∃ f : PlaneRay×DiskField→DiskField,Measurable f ∧
++      (∀ᵐ x∂Q (n+1),f x=shift ((x.1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 x.2)
++          (normalHeight p ((x.1.inward (-((n+1:ℕ):ℝ))).W 1))) ∧
++      (Q (n+1)).map (fun x=>(x.1,f x))=Q n := by
++    obtain ⟨f,hf,hfa,hmap,hRest⟩ := exists_plane_cut_restart p hp (-((n+1:ℕ):ℝ)) 1 hL (hQf (n+1)) (hGiven (n+1))
++    let R (x : PlaneRay×DiskField) := (x.1,f x)
++    have hRm : Measurable R := measurable_fst.prodMk hf
++    haveI : IsProbabilityMeasure ((Q (n+1)).map R) := (Measure.isProbabilityMeasure_map_iff hRm.aemeasurable).2 inferInstance
++    have ht : -((n+1:ℕ):ℝ)+(1:ℝ≥0)=-(n:ℝ) := by push_cast;ring
++    rw [ht] at hRest
++    exact ⟨f,hf,hfa,plane_cut_joint_unique p hp (-(n:ℝ)) hmap (hQf n) hRest (hGiven n)⟩
++  choose f hfm hfa hfmap using hr
++  let E (x : PlaneRay×DiskField) := (encodePlane x.1,x.2)
++  let D (x : PlaneCode×DiskField) := (decodePlane x.1,x.2)
++  have hE : Measurable E := (measurable_encodePlane.comp measurable_fst).prodMk measurable_snd
++  have hD : Measurable D := measurable_decodePlane.comp measurable_fst |>.prodMk measurable_snd
++  let μ (n : ℕ) := (Q n).map E
++  haveI (n : ℕ) : IsProbabilityMeasure (μ n) := (Measure.isProbabilityMeasure_map_iff hE.aemeasurable).2 inferInstance
++  have hPL := N21_3.rayLaw_planeLaw p hp
++  have hDE (n : ℕ) : D ∘ E =ᵐ[Q n] id := by
++    have he := ae_of_ae_map measurable_fst.aemeasurable ((hQf n).symm ▸ hPL.2.1)
++    filter_upwards [he] with x hx
++    exact Prod.ext (decodePlane_encode ⟨N20_0.continuous_of_generated hx.1,hx.2.1⟩) rfl
++  let R (n : ℕ) (x : PlaneCode×DiskField) := (x.1,f n (D x))
++  have hR (n : ℕ) : Measurable (R n) := measurable_fst.prodMk ((hfm n).comp hD)
++  have hμ (n : ℕ) : (μ (n+1)).map (R n)=μ n := by
++    have he : R n ∘ E =ᵐ[Q (n+1)] E ∘ (fun x=>(x.1,f n x)) := by
++      filter_upwards [hDE (n+1)] with x hx
++      change (encodePlane x.1,f n (D (E x)))=(encodePlane x.1,f n x)
++      exact Prod.ext rfl (congrArg (f n) hx)
++    change ((Q (n+1)).map E).map (R n)=(Q n).map E
++    rw [Measure.map_map (hR n) hE,Measure.map_congr he,← Measure.map_map hE (measurable_fst.prodMk (hfm n)),hfmap n]
++  letI : ∀ n : ℕ, MeasurableSpace (PlaneCode × DiskField) := fun _=>inferInstance
++  letI : ∀ n : ℕ, StandardBorelSpace (PlaneCode × DiskField) := fun _=>StandardBorelSpace.prod
++  letI : ∀ n : ℕ, Nonempty (PlaneCode × DiskField) := fun _=>⟨(default,0)⟩
++  obtain ⟨P,hP,hPn,hPc⟩ := @exists_compatible_sequence (fun _ : ℕ=>PlaneCode × DiskField) (fun _=>inferInstance) (fun _=>StandardBorelSpace.prod) (fun _=>⟨(default,0)⟩) μ (fun n=>inferInstance) R hR hμ
++  letI := hP
++  have hLaw (n : ℕ) : P.map (sequenceCut n)=Q n := by
++    change P.map (D ∘ fun x=>x n)=Q n
++    rw [← Measure.map_map hD (measurable_sequence_coord n),hPn n]
++    change ((Q n).map E).map D=Q n
++    rw [Measure.map_map hD hE,Measure.map_congr (hDE n),Measure.map_id]
++  have hfaP (n : ℕ) : ∀ᵐ x∂P,f n (sequenceCut (n+1) x)=shift
++      (((sequenceCut (n+1) x).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x (n+1)).2)
++      (normalHeight p (((sequenceCut (n+1) x).1.inward (-((n+1:ℕ):ℝ))).W 1)) :=
++    ae_of_ae_map (measurable_sequenceCut _).aemeasurable ((hLaw (n+1)).symm ▸ hfa n)
++  refine ⟨P,hP,fun n=>by rw [hLaw n];exact hQf n,fun n=>by rw [hLaw n];exact hGiven n,?_⟩
++  filter_upwards [hPc,ae_all_iff.2 hfaP] with x hx hy
++  intro n
++  have he := hx n
++  have he1 := congrArg (fun z : PlaneCode × DiskField=>z.1) he
++  change (x (n+1)).1=(x n).1 at he1
++  have he2 := congrArg (fun z : PlaneCode × DiskField=>z.2) he
++  change f n (sequenceCut (n+1) x)=(x n).2 at he2
++  refine ⟨he1,?_⟩
++  rw [← he2,hy n]
++  have hh : (sequenceCut (n+1) x).1=(sequenceCut n x).1 := congrArg decodePlane he1
++  rw [hh]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2EntranceAssembly.lean b/IGBlueprint/Lib/N21_2EntranceAssembly.lean
+new file mode 100644
+index 0000000..da20811
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2EntranceAssembly.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N21_2SequenceMarginal
++
++set_option autoImplicit false
++set_option maxHeartbeats 1200000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++def entrancePlaneAnchor : PlaneTest := asTest ⊤ entranceAnchor
++
++theorem mass_entrancePlaneAnchor : mass entrancePlaneAnchor=1 := by
++  unfold entrancePlaneAnchor
++  rw [mass_asTest le_top,mass_entranceAnchor]
++
++theorem entrancePlaneAnchor_eq (n : ℕ) : asTest ⊤ (entranceAnchorAt n)=entrancePlaneAnchor := by
++  ext z
++  rw [asTest_apply_of_le le_top,entrancePlaneAnchor,entranceAnchorAt,
++    asTest_apply_of_le (entranceWindow_mono (Nat.zero_le n)),asTest_apply_of_le le_top]
++
++/-- The anchored reference whole-plane field restricts to each
++anchored exterior marginal using the very same physical test. -/
++theorem entrance_reference_restrict (p : Seed) (hp : p.good) (n : ℕ) (g : WPField p.r) :
++    restrictField (entranceWindow n) (anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor g)=
++      anchorLift (seed_r_pos hp) (mass_entranceAnchorAt n) (g.part (entranceWindow n)) := by
++  obtain ⟨h,rfl⟩ := Quot.exists_rep g
++  change restrictField (entranceWindow n) (anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor (reduceField p.r h))=
++    anchorLift (seed_r_pos hp) (mass_entranceAnchorAt n) ((reduceField p.r h).part (entranceWindow n))
++  rw [anchorLift_reduce (seed_r_pos hp) mass_entrancePlaneAnchor,
++    part_reduce (seed_r_pos hp) le_top mass_entrancePlaneAnchor,
++    anchorLift_reduce (seed_r_pos hp) (mass_entranceAnchorAt n),← entrancePlaneAnchor_eq n,
++    anchorField_restrict le_top]
++
++/-- A full whole-plane field with the correct marginal and an entire
++compatible family of its absolute disk cuts can be realized together. -/
++theorem exists_entrance_assembly (p : Seed) (hp : p.good)
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L) :
++    ∃ Q : Measure (EntranceSequence×PlaneField),IsProbabilityMeasure Q ∧
++      Q.map Prod.snd=(wpField p.r).map (anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor) ∧
++      (∀ n,(Q.map (sequenceCut n ∘ Prod.fst)).map Prod.fst=p.rayLaw) ∧
++      (∀ n,Given (Q.map (sequenceCut n ∘ Prod.fst)) (fun x=>x.1.record p.ρ (-(n:ℝ)))
++        (fun x=>(x.1.inward (-(n:ℝ)),x.2)) (fun z=>L z.2.2)) ∧
++      (∀ᵐ x∂Q,∀ n,(x.1 (n+1)).1=(x.1 n).1 ∧
++        (x.1 n).2=shift (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x.1 (n+1)).2)
++          (normalHeight p (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).W 1))) ∧
++      (∀ᵐ x∂Q,∀ n,restrictField (entranceWindow n) x.2=sequenceField p n x.1) := by
++  obtain ⟨P,hP,hQ,hG,hTrans⟩ := exists_entrance_cut_sequence p hp hL
++  letI := hP
++  obtain ⟨F,hF,hEq,hCompat⟩ := exists_sequence_field_read p hp hQ hTrans
++  have hMarg := sequence_field_wp_marginals p hp hL hQ hG hF hEq hCompat
++  let A := anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor
++  let ν := (wpField p.r).map A
++  have hA : Measurable A := measurable_anchorLift _ _
++  letI : IsProbabilityMeasure (wpField p.r) := (wpField_isWP p hp).1
++  letI : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hA.aemeasurable).2 inferInstance
++  have hLaw (n : ℕ) : P.map (fun x=>F x n)=ν.map (restrictField (entranceWindow n)) := by
++    rw [hMarg n,Measure.map_map (N2_3R.measurable_restrictField le_top) hA]
++    congr 1
++    funext g
++    exact (entrance_reference_restrict p hp n g).symm
++  obtain ⟨Q,hQp,hQf,hQs,hFq⟩ := lift_entrance_field (ν:=ν) hF hCompat hLaw
++  have hMap (n : ℕ) : Q.map (sequenceCut n ∘ Prod.fst)=P.map (sequenceCut n) := by
++    rw [← Measure.map_map (measurable_sequenceCut n) measurable_fst,hQf]
++  have hTrans' := ae_of_ae_map measurable_fst.aemeasurable (hQf.symm ▸ hTrans)
++  have hEq' := ae_of_ae_map measurable_fst.aemeasurable (hQf.symm ▸ hEq)
++  refine ⟨Q,hQp,hQs,fun n=>by rw [hMap n];exact hQ n,fun n=>by rw [hMap n];exact hG n,hTrans',?_⟩
++  filter_upwards [hFq,hEq'] with x hx hy
++  intro n
++  exact (hx n).trans (hy n)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2KernelWeakMean.lean b/IGBlueprint/Lib/N21_2KernelWeakMean.lean
+new file mode 100644
+index 0000000..726bbc7
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2KernelWeakMean.lean
+@@ -0,0 +1,95 @@
++import IGBlueprint.Lib.N21_2KernelLive
++import IGBlueprint.Lib.N21_2DiskUnique
++import IGBlueprint.Lib.N21_2WeakSealed
++import IGBlueprint.Lib.N21_1DiskKernelsAll
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair LQGMetric
++open IGBlueprint.Lib.N2_2Noise (gam)
++open IGBlueprint.Lib.N2_2Integrand (filt)
++open IGBlueprint.Lib.N2_2Ito
++open InteractingSLE.Sec2.Assembly (PCode)
++
++/-- Any reciprocal-word kernel has a common sealed mean that is weakly
++continuous throughout the infinite live time interval. It obeys the
++stopped conditional Gaussian and field martingale laws at every
++completed radial record stop. -/
++theorem disk_kernel_weak_mean (p : Seed) (hp : p.good)
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L)
++    {w v : ℝ} (hw : w-v∈Icc 0 (2*π)) :
++    let a := CircleWord.reciprocal w v p.ρ
++    let μ := p.b/Real.sqrt p.q
++    let P := L a
++    ∃ M : Radial×ℝ≥0→DiskField, Measurable M ∧
++      (∀ᵐ r∂radial p.q μ a,r.sealedMeans a p.q p.b p.C (fun t=>M (r,t)) ∧
++        ∀ φ : DiskTest,Continuous (fun t=>M (r,t) φ)) ∧
++      ∀ τ : Radial→ℝ≥0,RecordStop (radial p.q μ a) Radial.past τ →
++        GreenGiven P (readSigma P (fun x : DiskPair=>x.1.record a (τ x.1))) Prod.snd
++          (fun x=>M (x.1,τ x.1)) (fun x=>x.1.residual (τ x.1)) ∧
++        FieldMartAt P (fun t x=>x.1.innovation a p.q p.b t) (fun x=>(τ x.1:ℝ≥0∞))
++          (fun x u=>x.1.poisson u) (a.harmonic p.q p.C) (fun x=>x.1.residual (τ x.1))
++          (fun x=>M (x.1,τ x.1)) := by
++  intro a μ P
++  have ha : a.ordered := reciprocal_ordered hw
++  have hk : ¬a.killed := IGBlueprint.Lib.N21_3.sw_not_killed (w:=w) (v:=v) (k:=1) p.ρ hp.2
++  obtain ⟨P₀,hP₀,F,X,hs,hc,hLaw⟩ := exists_radialCode_experiment (μ:=μ) hp.1 ha hk
++  letI : IsProbabilityMeasure P₀ := hP₀
++  have hBc := continuous_codeNoise
++  have hLife : IsStoppingTime (filt F P₀) (Radial.life ∘ X) :=
++    fun t=>Ito.le_usualAugmentation F P₀ t _ (isStoppingTime_radial_life hs.2.2.2.1 t)
++  obtain ⟨J,hJ,hG,hEval⟩ := exists_diskGaussField hp.1 ha hs hLaw hc hBc hLife
++  have hJm (φ : DiskTest) := (hJ φ).1
++  have hJlim (φ : DiskTest) := (hJ φ).2.2
++  let Q := diskGaussJoint a p.q p.C P₀ X (Radial.life ∘ X) J
++  obtain ⟨M,J₀,hMm,hJ₀m,hStop,hSealed,hStops⟩ :=
++    exists_diskCommonSealed_continuous (C:=p.C) hp.1 ha hs hLaw hc hBc hJm hJlim hG hEval
++  have hCouple := diskGaussJoint_coupling a p.q p.b p.C hs.2.1
++    (IGBlueprint.Lib.OneUnique.measurable_life.comp hs.2.1) hJm hLaw hG
++  have hQf : Q.map Prod.fst=radial p.q μ a := hCouple.1
++  have hP' := disk_kernel_live p hp hL hw
++  haveI : IsProbabilityMeasure P := hP'.1
++  have hPf : P.map Prod.fst=radial p.q μ a := by dsimp [μ]; rw [← N21_3.neg_seed_μ]; exact hP'.2.1
++  haveI : IsProbabilityMeasure (radial p.q μ a) := by
++    dsimp [μ,a]
++    rw [← N21_3.neg_seed_μ]
++    exact N21_3.isProbabilityMeasure_of_radialLaw (N21_3.radialLaw_reciprocal p hp hw)
++  haveI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff (μ:=Q) measurable_fst.aemeasurable).1 (hQf.symm ▸ inferInstanceAs (IsProbabilityMeasure (radial p.q μ a)))
++  have hLive : ∀ᵐ r∂radial p.q μ a,r∈IGBlueprint.Lib.RadTransfer.Cont ∧ r.life=⊤ := by
++    dsimp [μ]
++    rw [← N21_3.neg_seed_μ]
++    exact ae_reciprocal_cont_live p hp hw
++  have hRestrict (τ : Radial→ℝ≥0) :
++      Q.restrict {x : DiskPair | (τ x.1:ℝ≥0∞)<x.1.life}=Q := by
++    apply Measure.restrict_eq_self_of_ae_mem
++    have hh : ∀ᵐ r∂Q.map Prod.fst,r∈IGBlueprint.Lib.RadTransfer.Cont ∧ r.life=⊤ := by rw [hQf];exact hLive
++    filter_upwards [ae_of_ae_map measurable_fst.aemeasurable hh] with x hx
++    exact hx.2.symm ▸ ENNReal.coe_lt_top
++  have hQStop (τ : Radial→ℝ≥0) (hτ : RecordStop (radial p.q μ a) Radial.past τ) :
++      GreenGiven Q (readSigma Q (fun x : DiskPair=>x.1.record a (τ x.1))) Prod.snd
++        (fun x=>M (x.1,τ x.1)) (fun x=>x.1.residual (τ x.1)) ∧
++      FieldMartAt Q (fun t x=>x.1.innovation a p.q p.b t) (fun x=>(τ x.1:ℝ≥0∞))
++        (fun x u=>x.1.poisson u) (a.harmonic p.q p.C) (fun x=>x.1.residual (τ x.1))
++        (fun x=>M (x.1,τ x.1)) := by
++    have h := hStops τ hτ
++    change GreenGiven (Q.restrict _) _ _ _ _ ∧ FieldMartAt (Q.restrict _) _ _ _ _ _ _ at h
++    rw [hRestrict τ] at h
++    exact h
++  obtain ⟨_,_,hPc,M',hM'⟩ := hP'
++  have he : Q=P := by
++    apply disk_joint_unique_live (a:=a) (q:=p.q) (b:=p.b) (C:=p.C) (hQf.trans hPf.symm) (hQf.symm ▸ hLive)
++      (measurable_radial_record_reciprocal w v p.ρ) (M₁:=fun r t=>M (r,t)) (M₂:=M') _ hM'
++    intro t
++    exact hQStop (fun _=>t) (radialRecordStop_const _ t)
++  refine ⟨M,hMm,?_ ,?_⟩
++  · filter_upwards [hSealed,hLive] with r hr hrl
++    refine ⟨hr.1,fun φ=>?_⟩
++    simpa [hrl.2,ENNReal.coe_lt_top,continuousOn_univ] using hr.2 φ
++  · intro τ hτ
++    exact he ▸ hQStop τ hτ
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2RadialBank.lean b/IGBlueprint/Lib/N21_2RadialBank.lean
+new file mode 100644
+index 0000000..1ebf409
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2RadialBank.lean
+@@ -0,0 +1,84 @@
++import IGBlueprint.Lib.N21_1DiskBumpMean
++import IGBlueprint.Lib.N21_2WeakSealed
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair
++open InteractingSLE.GFF (bumpTest bumpFun bumpMass bumpMass_pos coe_bumpTest integral_mul_bumpFun_of_harmonic tsupport_bumpFun_subset)
++
++theorem radial_residual_antitone (r : Radial) : Antitone r.residual := by
++  intro s t h z hz
++  exact ⟨hz.1,fun h'=>hz.2 (image_mono (Icc_subset_Icc_right h) h')⟩
++
++/-- A point swallowed before a requested live cut, but not on the
++actual trace, has a finite pointwise mean limit at its loss time.
++Weak continuity and the sealed-pocket stability of the ambient mean
++identify this limit with the later harmonic representative. -/
++theorem radial_bank_limit {r : Radial} (hc : Continuous r.W) (hv : r.valid) (hl : r.life=⊤)
++    (a : CircleWord) (q b C : ℝ) {M : ℝ≥0→DiskField}
++    (hM : r.sealedMeans a q b C M) (hWeak : ∀ φ : DiskTest,Continuous (fun t=>M t φ))
++    {T ℓ : ℝ≥0} (hℓ : ℓ≤T) {z : ℂ} (hz : z∈r.residual T)
++    (hBefore : ∀ t<ℓ,z∈r.dom t) (hAfter : ∀ t,ℓ<t → z∉r.dom t)
++    {g : ℂ→ℝ} (hg : Harmonic (r.residual T) g) (hRep : Represents (M T) (r.residual T) g) :
++    Tendsto (fun t : ℝ≥0=>r.survivorMean a q b C t z) (𝓝[<] ℓ) (𝓝 (g z)) := by
++  have hLive (t : ℝ≥0) : (t:ℝ≥0∞)<r.life := by rw [hl];exact ENNReal.coe_lt_top
++  have hO := (radial_residual_open hv (hLive T)).1
++  obtain ⟨ε,hε,hεO⟩ := Metric.isOpen_iff.1 hO z hz
++  let δ := ε/2
++  have hδ : 0<δ := half_pos hε
++  let B := closedBall z δ
++  have hB : B⊆r.residual T := (closedBall_subset_ball (half_lt_self hε)).trans hεO
++  have hBD : B⊆(dWin:Set ℂ) := by
++    intro y hy
++    have hD := (hB hy).1
++    simpa [dWin,win,RadGen.isOpen_D.interior_eq] using hD
++  let φ : DiskTest := bumpTest z hδ hBD
++  have hS : tsupport φ⊆B := by rw [coe_bumpTest];exact tsupport_bumpFun_subset hδ
++  have hBm : 0<δ^2*bumpMass := by have := bumpMass_pos;positivity
++  have hBT (t : ℝ≥0) (ht : t≤T) : B⊆r.residual t := hB.trans (radial_residual_antitone r ht)
++  have hzB : z∈B := mem_closedBall_self hδ.le
++  have hpre := (convex_closedBall z δ).isPreconnected
++  have hDom (t : ℝ≥0) (ht : t<ℓ) : B⊆r.dom t := by
++    have hEq : r.dom t=connectedComponentIn (r.residual t) 0 := (hv.2 t (hLive t)).2.2.2.2.2
++    have hc := hpre.subset_connectedComponentIn hzB (hBT t (ht.le.trans hℓ))
++    have hmem := hBefore t ht
++    rw [hEq] at hmem ⊢
++    exact (connectedComponentIn_eq hmem).symm ▸ hc
++  have hSeal (t : ℝ≥0) (ht : ℓ<t) (htT : t<T) : B⊆r.residual t\r.dom t := by
++    intro y hy
++    refine ⟨hBT t htT.le hy,?_⟩
++    intro hyD
++    have hEq : r.dom t=connectedComponentIn (r.residual t) 0 := (hv.2 t (hLive t)).2.2.2.2.2
++    have hc := hpre.subset_connectedComponentIn hy (hBT t htT.le)
++    rw [hEq] at hyD
++    have hmem := hc hzB
++    rw [← connectedComponentIn_eq hyD,← hEq] at hmem
++    exact hAfter t ht hmem
++  have hMT : M T φ=g z*(δ^2*bumpMass) := by
++    rw [hRep φ (hS.trans hB),coe_bumpTest]
++    exact integral_mul_bumpFun_of_harmonic hO hg hδ hB
++  have hML : M ℓ φ=M T φ := by
++    by_cases hEq : ℓ=T
++    · rw [hEq]
++    · have hlt : ℓ<T := lt_of_le_of_ne hℓ hEq
++      have hlim : Tendsto (fun t=>M t φ) (𝓝[>] ℓ) (𝓝 (M ℓ φ)) :=
++        (hWeak φ).continuousAt.continuousWithinAt
++      have hEq' : (fun t=>M t φ)=ᶠ[𝓝[>] ℓ] fun _=>M T φ := by
++        filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hlt)] with t ht htT
++        exact (hM T (hLive T)).2.2 t htT φ (hS.trans (hSeal t ht htT))
++      exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' hEq'.symm)
++  have hLim : Tendsto (fun t=>M t φ/(δ^2*bumpMass)) (𝓝[<] ℓ) (𝓝 (g z)) := by
++    have hh : Tendsto (fun t=>M t φ/(δ^2*bumpMass)) (𝓝[<] ℓ) (𝓝 (M ℓ φ/(δ^2*bumpMass))) := ((hWeak φ).continuousAt.continuousWithinAt : Tendsto (fun t=>M t φ) (𝓝[<] ℓ) (𝓝 (M ℓ φ))).div_const (δ^2*bumpMass)
++    rw [hML,hMT,mul_div_cancel_right₀ _ hBm.ne'] at hh
++    exact hh
++  refine hLim.congr' ?_
++  filter_upwards [self_mem_nhdsWithin] with t ht
++  have hh := (hM t (hLive t)).1 φ (hS.trans (hDom t ht))
++  rw [← against] at hh
++  rw [show φ=bumpTest z hδ hBD from rfl,radial_survivorMean_bump r hc a q b C t hδ hBD (hDom t ht)] at hh
++  rw [hh,mul_div_cancel_right₀ _ hBm.ne']
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2SequenceExterior.lean b/IGBlueprint/Lib/N21_2SequenceExterior.lean
+new file mode 100644
+index 0000000..c79a433
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2SequenceExterior.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N21_2SequenceFieldRead
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++theorem plane_exterior_antitone (e : PlaneRay) : Antitone e.exterior := by
++  intro s t hst z hz
++  exact N21_3.unboundedComp_anti (N21_3.trace_mono e hst) hz
++
++/-- The compatibility is valid on any physical window surviving
++until the later cut, with any common unit-mass anchoring test. -/
++theorem sequence_cut_anchor_eq (p : Seed) (hp : p.good) (x : EntranceSequence)
++    (hgen : ∀ n,(sequenceCut n x).1.generated)
++    (hT : ∀ n,(x (n+1)).1=(x n).1 ∧
++        (x n).2=shift (((sequenceCut n x).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x (n+1)).2)
++          (normalHeight p (((sequenceCut n x).1.inward (-((n+1:ℕ):ℝ))).W 1)))
++    {V : Window} {φ : Test V} (hφ : mass φ=1) (n m : ℕ) (hnm : n ≤ m)
++    (hV : points V⊆(sequenceCut n x).1.exterior (-(n:ℝ))) :
++    anchorField p.r φ (physicalAt p (-(m:ℝ)) V (sequenceCut m x))=
++    anchorField p.r φ (physicalAt p (-(n:ℝ)) V (sequenceCut n x)) := by
++  have hr := seed_r_pos hp
++  have he (k : ℕ) : (sequenceCut (k+1) x).1=(sequenceCut k x).1 := congrArg decodePlane (hT k).1
++  have he' (k : ℕ) (hk : n ≤ k) : (sequenceCut k x).1=(sequenceCut n x).1 := by
++    induction k,hk using Nat.le_induction with
++    | base => rfl
++    | succ k hk ih => exact (he k).trans ih
++  induction m,hnm using Nat.le_induction with
++  | base => rfl
++  | succ m hnm ih =>
++    rw [← ih]
++    let e := (sequenceCut m x).1
++    let s : ℝ := -((m+1:ℕ):ℝ)
++    have ht : s+((1:ℝ≥0):ℝ)=-(m:ℝ) := by dsimp [s];push_cast;ring
++    have hmV : points V⊆e.exterior (-(m:ℝ)) := by
++      dsimp [e]
++      rw [he' m hnm]
++      apply hV.trans
++      exact plane_exterior_antitone _ (by exact_mod_cast neg_le_neg (show (n:ℝ) ≤ m by exact_mod_cast hnm))
++    have hVs : points V⊆e.exterior (s+((1:ℝ≥0):ℝ)) := ht.symm ▸ hmV
++    have hPull := exterior_pull_step (hgen m) p s 1 V hVs (x (m+1)).2
++    rw [ht] at hPull
++    obtain ⟨k,hk⟩ := normalTurn_int ((e.inward s).W 1)
++    have hheight : normalHeight p ((e.inward s).W 1)=-(k:ℝ)*p.r := by
++      unfold normalHeight;rw [hk];field_simp [Real.pi_ne_zero]
++    change anchorField p.r φ (pullAdd V ((sequenceCut (m+1) x).1.jCoord s)
++      ((sequenceCut (m+1) x).1.chartTerm p s) (x (m+1)).2)=
++      anchorField p.r φ (pullAdd V (e.jCoord (-(m:ℝ))) (e.chartTerm p (-(m:ℝ))) (x m).2)
++    rw [he m,(hT m).2,hheight,exterior_pull_shift (hgen m) p (-(m:ℝ)) V hmV,hPull]
++    apply anchorField_congr hr hφ
++    exact ⟨-k,by simp⟩
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2SequenceFieldRead.lean b/IGBlueprint/Lib/N21_2SequenceFieldRead.lean
+new file mode 100644
+index 0000000..44a43e6
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2SequenceFieldRead.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N21_2CutSequence
++import IGBlueprint.Lib.N21_2PullRestrict
++import IGBlueprint.Lib.N21_2WindowMarginal
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++def physicalAt (p : Seed) (s : ℝ) (V : Window) (x : PlaneRay×DiskField) : Fld V :=
++  pullAdd V (x.1.jCoord s) (x.1.chartTerm p s) x.2
++
++def sequenceField (p : Seed) (n : ℕ) (x : EntranceSequence) :=
++  anchorField p.r (entranceAnchorAt n) (physicalAt p (-(n:ℝ)) (entranceWindow n) (sequenceCut n x))
++
++theorem physicalAt_restrict {p : Seed} {s : ℝ} {V W : Window}
++    (hWV : W≤V) {x : PlaneRay×DiskField} (he : x.1.generated)
++    (hV : points V⊆x.1.exterior s) :
++    restrictField W (physicalAt p s V x)=physicalAt p s W x :=
++  exterior_pull_restrict he p s hWV hV x.2
++
++theorem restrict_anchor_entrance_le (p : Seed) (hp : p.good) {n m : ℕ} (hnm : n ≤ m)
++    (g : Fld (entranceWindow m)) :
++    restrictField (entranceWindow n) (anchorField p.r (entranceAnchorAt m) g)=
++      anchorField p.r (entranceAnchorAt n) (restrictField (entranceWindow n) g) := by
++  have hE : asTest (entranceWindow m) (entranceAnchorAt n)=entranceAnchorAt m := by
++    ext z
++    rw [asTest_apply_of_le (entranceWindow_mono hnm)]
++    unfold entranceAnchorAt
++    rw [asTest_apply_of_le (entranceWindow_mono (Nat.zero_le n)),asTest_apply_of_le (entranceWindow_mono (Nat.zero_le m))]
++  rw [← hE,anchorField_restrict (entranceWindow_mono hnm)]
++
++/-- The actual disk-cut sequence gives a compatible sequence of
++measurable physical field lifts on the deterministic exhaustion. -/
++theorem exists_sequence_field_read (p : Seed) (hp : p.good)
++    {P : Measure EntranceSequence} [IsProbabilityMeasure P]
++    (hQ : ∀ n,(P.map (sequenceCut n)).map Prod.fst=p.rayLaw)
++    (hTrans : ∀ᵐ x∂P,∀ n,(x (n+1)).1=(x n).1 ∧
++        (x n).2=shift (((sequenceCut n x).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x (n+1)).2)
++          (normalHeight p (((sequenceCut n x).1.inward (-((n+1:ℕ):ℝ))).W 1))) :
++    ∃ F : EntranceSequence→∀ n,Fld (entranceWindow n),Measurable F ∧
++      (∀ᵐ x∂P,∀ n,F x n=sequenceField p n x) ∧
++      (∀ᵐ x∂P,∀ n,restrictField (entranceWindow n) (F x (n+1))=F x n) := by
++  have hr := seed_r_pos hp
++  have hm (n : ℕ) : AEMeasurable (sequenceField p n) P :=
++    (measurable_anchorField p.r (entranceAnchorAt n)).comp_aemeasurable
++      ((aemeasurable_exterior_pull hp (hQ n) (-(n:ℝ)) (entranceWindow n) (fun e he=>entranceWindow_subset_exterior he n)).comp_measurable (measurable_sequenceCut n))
++  let f (n : ℕ) := (hm n).mk (sequenceField p n)
++  let F (x : EntranceSequence) (n : ℕ) := f n x
++  have hFm : Measurable F := Measurable.of_eval fun n=>(hm n).measurable_mk
++  have hEq : ∀ᵐ x∂P,∀ n,F x n=sequenceField p n x := ae_all_iff.2 fun n=>(hm n).ae_eq_mk.symm
++  have hPL := N21_3.rayLaw_planeLaw p hp
++  have hg (n : ℕ) : ∀ᵐ x∂P,(sequenceCut n x).1.generated := by
++    have h := ae_of_ae_map measurable_fst.aemeasurable ((hQ n).symm ▸ hPL.2.1)
++    exact ae_of_ae_map (measurable_sequenceCut n).aemeasurable (h.mono fun _ h=>h.1)
++  refine ⟨F,hFm,hEq,?_⟩
++  filter_upwards [hEq,hTrans,ae_all_iff.2 hg] with x hx hT hgen
++  intro n
++  rw [hx,hx]
++  unfold sequenceField
++  rw [restrict_anchor_entrance_le p hp (Nat.le_succ n),
++    physicalAt_restrict (entranceWindow_mono (Nat.le_succ n)) (hgen (n+1)) (entranceWindow_subset_exterior (hgen (n+1)) (n+1))]
++  let e := (sequenceCut n x).1
++  have he : (sequenceCut (n+1) x).1=e := congrArg decodePlane (hT n).1
++  have hgen' : e.generated := hgen n
++  let s : ℝ := -((n+1:ℕ):ℝ)
++  have ht : s+((1:ℝ≥0):ℝ)=-(n:ℝ) := by dsimp [s];push_cast;ring
++  have hV : points (entranceWindow n)⊆e.exterior (s+((1:ℝ≥0):ℝ)) := by rw [ht];exact entranceWindow_subset_exterior hgen' n
++  have hPull := exterior_pull_step hgen' p s 1 (entranceWindow n) hV (x (n+1)).2
++  rw [ht] at hPull
++  obtain ⟨k,hk⟩ := normalTurn_int ((e.inward s).W 1)
++  have hheight : normalHeight p ((e.inward s).W 1)=-(k:ℝ)*p.r := by
++    unfold normalHeight;rw [hk];field_simp [Real.pi_ne_zero]
++  change anchorField p.r (entranceAnchorAt n) (pullAdd (entranceWindow n)
++      ((sequenceCut (n+1) x).1.jCoord s) ((sequenceCut (n+1) x).1.chartTerm p s) (x (n+1)).2)=
++    anchorField p.r (entranceAnchorAt n) (pullAdd (entranceWindow n) (e.jCoord (-(n:ℝ))) (e.chartTerm p (-(n:ℝ))) (x n).2)
++  rw [he,(hT n).2,hheight,exterior_pull_shift hgen' p (-(n:ℝ)) (entranceWindow n)
++    (entranceWindow_subset_exterior hgen' n),hPull]
++  apply anchorField_congr hr (mass_entranceAnchorAt n)
++  exact ⟨-k,by simp⟩
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2SequenceMarginal.lean b/IGBlueprint/Lib/N21_2SequenceMarginal.lean
+new file mode 100644
+index 0000000..c3d7634
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2SequenceMarginal.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N21_2SequenceFieldRead
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++/-- Every physical restriction in the compatible cut sequence has
++the whole-plane GFF marginal. -/
++theorem sequence_field_wp_marginals (p : Seed) (hp : p.good)
++    {P : Measure EntranceSequence} [IsProbabilityMeasure P]
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L)
++    (hQ : ∀ n,(P.map (sequenceCut n)).map Prod.fst=p.rayLaw)
++    (hG : ∀ n,Given (P.map (sequenceCut n)) (fun x=>x.1.record p.ρ (-(n:ℝ)))
++        (fun x=>(x.1.inward (-(n:ℝ)),x.2)) (fun z=>L z.2.2))
++    {F : EntranceSequence→∀ n,Fld (entranceWindow n)} (hF : Measurable F)
++    (hEq : ∀ᵐ x∂P,∀ n,F x n=sequenceField p n x)
++    (hComp : ∀ᵐ x∂P,∀ n,restrictField (entranceWindow n) (F x (n+1))=F x n) :
++    ∀ n,P.map (fun x=>F x n)=
++      (wpField p.r).map (fun g=>anchorLift (seed_r_pos hp) (mass_entranceAnchorAt n) (g.part (entranceWindow n))) := by
++  intro n
++  have hr := seed_r_pos hp
++  let A := anchorLift hr (mass_entranceAnchorAt n)
++  let Q (m : ℕ) := P.map (sequenceCut (m+n))
++  let ν := P.map (fun x=>reduceField p.r (F x n))
++  have hred : Measurable (reduceField (U:=entranceWindow n) p.r) := fun _ h=>h
++  have hF_n : Measurable (fun x=>F x n) := (measurable_pi_apply n).comp hF
++  haveI (m : ℕ) : IsProbabilityMeasure (Q m) :=
++    (Measure.isProbabilityMeasure_map_iff (measurable_sequenceCut _).aemeasurable).2 inferInstance
++  haveI : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff (hred.comp hF_n).aemeasurable).2 inferInstance
++  have hPL := N21_3.rayLaw_planeLaw p hp
++  have hgen (m : ℕ) : ∀ᵐ x∂P,(sequenceCut m x).1.generated := by
++    have h := ae_of_ae_map measurable_fst.aemeasurable ((hQ m).symm ▸ hPL.2.1)
++    exact ae_of_ae_map (measurable_sequenceCut m).aemeasurable (h.mono fun _ h=>h.1)
++  have hLaw (m : ℕ) : (Q m).map (fun x=>reduceField p.r (physicalAt p (-((m+n):ℝ)) (entranceWindow n) x))=ν := by
++    have hV (e : PlaneRay) (he : e.generated) : points (entranceWindow n)⊆e.exterior (-((m+n):ℝ)) := by
++      intro z hz
++      simpa [Nat.cast_add] using entranceWindow_subset_exterior he (m+n) (entranceWindow_mono (Nat.le_add_left n m) hz)
++    have hM := hred.comp_aemeasurable (aemeasurable_exterior_pull hp (hQ (m+n)) (-((m+n):ℝ)) (entranceWindow n) hV)
++    change (P.map (sequenceCut (m+n))).map (reduceField p.r ∘ fun x=>pullAdd (entranceWindow n) (x.1.jCoord (-((m+n):ℝ))) (x.1.chartTerm p (-((m+n):ℝ))) x.2)=ν
++    rw [AEMeasurable.map_map_of_aemeasurable hM (measurable_sequenceCut _).aemeasurable]
++    apply Measure.map_congr
++    filter_upwards [hEq,hComp,hgen (m+n)] with x hx hc hg
++    have hnm : n ≤ m+n := Nat.le_add_left _ _
++    have he : restrictField (entranceWindow n) (F x (m+n))=F x n := entrance_sequence_restrict hc n (m+n) hnm
++    change reduceField p.r (physicalAt p (-((m+n):ℝ)) (entranceWindow n) (sequenceCut (m+n) x))=reduceField p.r (F x n)
++    rw [← he,hx (m+n)]
++    unfold sequenceField
++    rw [restrict_anchor_entrance_le p hp hnm]
++    have hV' := entranceWindow_subset_exterior hg (m+n)
++    rw [physicalAt_restrict (entranceWindow_mono hnm) hg hV']
++    rw [← anchorLift_reduce hr (mass_entranceAnchorAt n),reduce_anchorLift hr (mass_entranceAnchorAt n)]
++    simp only [Nat.cast_add]
++  have hν := entrance_window_marginal p hp n hL Q (fun m=>hQ (m+n)) (fun m=>by simpa only [Nat.cast_add] using hG (m+n)) ν hLaw
++  have h := congrArg (fun μ : Measure (ModField (entranceWindow n) p.r)=>μ.map A) hν
++  have hA : Measurable A := measurable_anchorLift hr (mass_entranceAnchorAt n)
++  have hPart : Measurable (fun x : WPField p.r=>x.part (entranceWindow n)) :=
++    hred.comp ((N2_3R.measurable_restrictField le_top).comp
++      (measurable_rep_window hr (mass_asTest (U:=⊤) le_top entranceAnchor ▸ mass_entranceAnchor)))
++  change (P.map (fun x=>reduceField p.r (F x n))).map A=((wpField p.r).map (fun x=>x.part (entranceWindow n))).map A at h
++  have hEqA : A ∘ (fun x=>reduceField p.r (F x n))=ᵐ[P] (fun x=>F x n) := by
++    filter_upwards [hEq] with x hx
++    change A (reduceField p.r (F x n))=F x n
++    dsimp [A]
++    rw [hx,anchorLift_reduce hr (mass_entranceAnchorAt n)]
++    unfold sequenceField
++    apply anchorField_unique hr (mass_entranceAnchorAt n)
++    · exact (fieldCongr_equivalence_window p.r).symm ⟨_,rfl⟩
++    · exact anchorField_mem hr (mass_entranceAnchorAt n) _
++    · exact anchorField_mem hr (mass_entranceAnchorAt n) _
++  have hfm : Measurable (fun x=>reduceField p.r (F x n)) := hred.comp hF_n
++  rw [Measure.map_map hA hfm,Measure.map_map hA hPart,Measure.map_congr hEqA] at h
++  exact h
++
++end IGBlueprint.Lib.N21_2

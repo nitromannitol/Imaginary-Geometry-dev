@@ -1,0 +1,56 @@
+lq: slot 3 09:19Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordImageLocalPathTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordImageLocalPathTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-091957-645890-lean.log
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:104:50: error: Type mismatch: After simplification, term
+  hread0.right.left
+ has type
+  recordImageValue a K w 0 = p.U (p.s (p.C ↑0))
+but is expected to have type
+  recordImageValue a K w 0 = p.U 0
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:106:4: error: Type mismatch: After simplification, term
+  hread0.right.right i
+ has type
+  recordImageMark a K xL xR eL eR w 0 i =
+    chartImageForces T (p.s ∘ p.C) (fun u => canonicalChart a K w u.toNNReal)
+      (fun u => retainedRecordForces xL xR eL eR w u.toNNReal) ((p.s ∘ p.C) ↑0) i
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:112:4: error: Type mismatch: After simplification, term
+  initial_normalized hW p hK (hxL i)
+ has type
+  @Eq ℝ ((canonicalChart a K (fun u => w u) 0 ↑(xL (eL i))).re - (canonicalChart a K (fun u => w u) 0 0).re)
+    (initialRealChart a (mapOut K) (xL (eL i)))
+but is expected to have type
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:118:4: error: Type mismatch: After simplification, term
+  initial_normalized hW p hK (hxR i)
+ has type
+  @Eq ℝ ((canonicalChart a K (fun u => w u) 0 ↑(xR (eR i))).re - (canonicalChart a K (fun u => w u) 0 0).re)
+    (initialRealChart a (mapOut K) (xR (eR i)))
+but is expected to have type
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:142:41: error: Type mismatch
+  hO.right.left t (Ico_subset_Icc_self ht) i
+has type
+  chartImageForces T (p.s ∘ p.C) (fun t => canonicalChart a K (fun u => W ↑u) t.toNNReal)
+      (fun t => retainedRecordForces xL xR eL eR w t.toNNReal) t (Sum.inl i) ≤
+    p.U t
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:143:41: error: Type mismatch
+  hO.right.right.left t (Ico_subset_Icc_self ht) i
+has type
+  p.U t ≤
+    chartImageForces T (p.s ∘ p.C) (fun t => canonicalChart a K (fun u => W ↑u) t.toNNReal)
+      (fun t => retainedRecordForces xL xR eL eR w t.toNNReal) t (Sum.inr i)
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:146:4: error: Application type mismatch: The argument
+  hO.right.left 0 ⟨le_rfl, ?m.1490⟩
+has type
+  ∀ (i : Fin mL),
+    chartImageForces T (p.s ∘ p.C) (fun t => canonicalChart a K (fun u => W ↑u) t.toNNReal)
+        (fun t => retainedRecordForces xL xR eL eR w t.toNNReal) 0 (Sum.inl i) ≤
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:146:29: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  s ↑T
+in the target expression
+  0 ≤ (p.s ∘ p.C) ↑T
+
+nL nR mL mR : ℕ
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:147:31: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  s ↑T
+in the target expression
+  0 ≤ (p.s ∘ p.C) ↑T
+
+nL nR mL mR : ℕ

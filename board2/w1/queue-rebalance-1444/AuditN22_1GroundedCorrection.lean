@@ -1,0 +1,4 @@
+import IGBlueprint.Lib.N22_1GroundedCorrection
+#print axioms IGBlueprint.Lib.N22_1.grounded_correction_smooth
+#print axioms IGBlueprint.Lib.N22_1.grounded_correction_harmonic_one
+#print axioms IGBlueprint.Lib.N22_1.grounded_correction_harmonic_zero

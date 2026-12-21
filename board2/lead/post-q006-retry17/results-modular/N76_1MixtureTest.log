@@ -1,0 +1,63 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:36:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:38:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:67:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  iteratedFDeriv ℝ ?n (targetKernel s (Measure.map (M ∘ Prod.mk ?m.563) ν)) ?z
+in the target expression
+  ∫ (b : B), F (a, b) ∂ν = iteratedFDeriv ℝ i (targetKernel s (Measure.map (fun b => M (a, b)) ν)) z
+
+A : Type u_1
+B : Type u_2
+inst✝⁷ : MetricSpace A
+inst✝⁶ : CompactSpace A
+inst✝⁵ : Nonempty A
+inst✝⁴ : MeasurableSpace A
+inst✝³ : BorelSpace A
+inst✝² : MeasurableSpace B
+μ : Measure A
+ν : Measure B
+inst✝¹ : IsProbabilityMeasure μ
+inst✝ : IsProbabilityMeasure ν
+K : Compacts ℂ
+s : ℝ
+hs : 0 < s
+M : A × B → ℂ
+hM : Measurable M
+φ : A → 𝓓_{K}(ℂ, ℝ)
+hφc : Continuous[PseudoMetricSpace.toUniformSpace.toTopologicalSpace, _] φ
+ψ : 𝓓_{K}(ℂ, ℝ)
+hφ : ∀ (a : A) (z : ℂ), (φ a) z = targetKernel s (Measure.map (fun b => M (a, b)) ν) z
+hψ : ∀ (z : ℂ), ψ z = targetKernel s (Measure.map M (μ.prod ν)) z
+i : ℕ
+this✝ : NormedAddCommGroup (BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ)) :=
+  BoundedContinuousFunction.instNormedAddCommGroup
+this : NormedSpace ℝ (BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ)) := BoundedContinuousFunction.instNormedSpace
+L : 𝓓_{K}(ℂ, ℝ) →L[ℝ] BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ) := ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i
+hLc : Continuous[PseudoMetricSpace.toUniformSpace.toTopologicalSpace, _] (⇑L ∘ φ)
+hLI : Integrable (⇑L ∘ φ) μ
+z : ℂ
+ev : BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ) →L[ℝ] ℂ [×i]→L[ℝ] ℝ := BoundedContinuousFunction.evalCLM ℝ z
+hEval : ∫ (a : A), (L (φ a)) z ∂μ = (∫ (a : A), L (φ a) ∂μ) z
+J : ℂ → ℂ [×i]→L[ℝ] ℝ := fun w => iteratedFDeriv ℝ i (scaledBump s) w
+F : A × B → ℂ [×i]→L[ℝ] ℝ := fun p => J (z - M p)
+hJc : Continuous J
+C : ℝ
+hC : ∀ (x : ℂ), ‖J x‖ ≤ C
+hFI : Integrable F (μ.prod ν)
+a : A
+⊢ ∫ (b : B), F (a, b) ∂ν = iteratedFDeriv ℝ i (targetKernel s (Measure.map (fun b => M (a, b)) ν)) z
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_jets' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_pairing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

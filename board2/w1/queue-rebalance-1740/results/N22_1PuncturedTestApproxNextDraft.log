@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxNextDraft.lean:37:19: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxNextDraft.lean:73:6: error: Type mismatch: After simplification, term
+  HasCompactSupport.mul_right hF
+ has type
+  @HasCompactSupport ℂ ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace instMulZeroClassOfSemiring.toZero
+    ((fun z => |φ z| + C * |α z|) * fun z => |φ z| + C * |α z|)
+but is expected to have type
+  @HasCompactSupport ℂ ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace Real.instZero fun z =>
+    (|φ z| + C * |α z|) * (|φ z| + C * |α z|)

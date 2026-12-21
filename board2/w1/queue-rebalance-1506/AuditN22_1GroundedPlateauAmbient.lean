@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1GroundedPlateauAmbient
+#print axioms IGBlueprint.Lib.N22_1.grounded_plateau_ambient_identity

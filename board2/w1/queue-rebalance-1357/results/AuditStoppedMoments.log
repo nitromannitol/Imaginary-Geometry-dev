@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N22_1.given_sigmaFinite_kernel_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.stopped_mode_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.stopped_mode_martingales' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,40 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:50:54: error: Ambiguous term
+  continuous_of_generated
+Possible interpretations:
+  N21_3.continuous_of_generated hgen : Continuous (entranceJoin p x).1.U
+  
+  N20_0.continuous_of_generated hgen : Continuous (entranceJoin p x).1.U ∧ Continuous (entranceJoin p x).1.η
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:55:6: error: Type mismatch: After simplification, term
+  hh
+ has type
+  e.η (min (e.exitTime V) ((entranceJoin p x).1.exitTime V)) ∉ points V
+but is expected to have type
+  e.η (e.exitTime V) ∉ points V
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:58:6: error: Type mismatch: After simplification, term
+  hh
+ has type
+  (entranceJoin p x).1.η (min ((entranceJoin p x).1.exitTime V) s) ∈ points V
+but is expected to have type
+  e.η s ∈ points V
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:62:4: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:70:48: error: Ambiguous term
+  continuous_of_generated
+Possible interpretations:
+  N21_3.continuous_of_generated hg' : Continuous (entranceJoin p x.1).1.U
+  
+  N20_0.continuous_of_generated hg' : Continuous (entranceJoin p x.1).1.U ∧ Continuous (entranceJoin p x.1).1.η
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:82:36: warning: `if_false` has been deprecated: Use `ite_false` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:81:10: warning: This simp argument is unused:
+  PlaneRay.prefixTo
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphReadDraft.lean:82:15: warning: This simp argument is unused:
+  PlaneRay.prefixTo
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hz, if_false, PlaneRay.exitRay, PlaneRay.absolute, Function.comp_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

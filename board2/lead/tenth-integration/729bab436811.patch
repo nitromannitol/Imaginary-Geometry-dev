@@ -1,0 +1,156 @@
+commit 729bab436811d308fd39c20b7c2d82883f142dec
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 23:01:27 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 23:01:27 2026 -0500
+
+    Construct measurable actual second-pocket graphs at arbitrary wall marks.
+
+diff --git a/IGBlueprint/Lib/N5_3RandomPocketGraph.lean b/IGBlueprint/Lib/N5_3RandomPocketGraph.lean
+new file mode 100644
+index 0000000..d45d73a
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3RandomPocketGraph.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N5_3RandomPocketWord
++import IGBlueprint.Lib.N5_3UniformGraph
++import IGBlueprint.Lib.N5_3ActualPocketGraph
++import IGBlueprint.Lib.N4_6RandomMap
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Classical
++
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint IGBlueprint.Lib N3_2
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++local instance : CompactSpace BankDomain := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
++
++/-- A jointly Borel physical component graph at each designated wall mark,
++with exact actual conditional field law whenever that incident pocket exists. -/
++theorem exists_random_pocket_graph (k d b : ℝ) (w : Word) (side : Side) :
++    ∃ A : ℝ → Curve × HField → Curve, (∀ x, Measurable (A x)) ∧
++      ∀ {v : Word} {c : Curve} {x : ℝ} {p : Pocket} {P : Measure HField} [IsProbabilityMeasure P],
++        ordinary k → w.legal → v.legal → DiffBy k d w v →
++        x ∈ side.ray → N9_8.ispec c x p → -2 < b →
++        side.sign*lam k-d = -side.sign*lam k*(1+b) → PocketFields k w c P →
++        ∀ᵐ H ∂P, A x (c,H) = (secondPocketPath k d b w p H).map p.chart := by
++  obtain ⟨E,hEm,hEe⟩ := exists_pocket_field_code k side
++  let W := w.more (d/lam k) (-(d/lam k))
++  let C (x : ℝ) (c : Curve) := wallChartAt side x c
++  let G (x : ℝ) (z : Curve × HField) :=
++    uniformGraph ((k,bankWord side W b (C x z.1)),E (C x z.1,shift z.2 (-d)))
++  let A (x : ℝ) (z : Curve × HField) := Curve.ofRaw (N4_6RandomMap.rawImage (C x z.1) (G x z))
++  have hGm (x : ℝ) : Measurable (G x) := by
++    have hCm := (measurable_wallChartAt side x).comp (measurable_fst : Measurable fun z : Curve × HField => z.1)
++    have hS : Measurable (fun H : HField => shift H (-d)) := N25_2.measurable_add_fld _
++    exact measurable_uniformGraph.comp ((measurable_const.prodMk ((measurable_bankWord side W b).comp hCm)).prodMk
++      (hEm.comp (hCm.prodMk (hS.comp measurable_snd))))
++  have hAm (x : ℝ) : Measurable (A x) :=
++    CurveBorel.continuous_ofRaw.measurable.comp ((N4_6RandomMap.measurable_rawImage isClosed_closure.isCompact
++      ⟨pole,N17_2Chart.pole_mem⟩).comp (((measurable_wallChartAt side x).comp measurable_fst).prodMk (hGm x)))
++  refine ⟨A,hAm,?_⟩
++  intro v c x p P _ hk hw hv h hx hp hb hsep hP
++  have hs : p.side = side := N6_6.side_eq_of_sign (N6_6.ispec_sign hp) hx
++  have hchart := wallChartAt_spec hx hp
++  have hu : W.legal := (shifted_word_cum hk.1 hw.1 hv h).1
++  have hW : bankWord side W b (C x c) = secondPocketWord k d b w p :=
++    bankWord_eq hp.1 hs hchart hu.1 b
++  let u := secondPocketWord k d b w p
++  obtain ⟨hu',hread,hfield⟩ := shifted_pocket_fieldLaw_fixed hk.1 hw hv h hp.1 hb (by rw [hs]; exact hsep) hP
++  have hfield' : HasLawOn P (fun H => p.inPocket k (shift H (-d))) (u.field k) := hfield
++  have hGraph : ∀ᵐ H ∂u.field k, uniformGraph ((k,u),H) = graphPath k u H := uniformGraph_ae_eq hk.1 hu'.1
++  rw [←hfield'.2] at hGraph
++  have hGraph' := ae_of_ae_map hfield'.1 hGraph
++  have hpPath : PathOf k u P (fun H => p.inPocket k (shift H (-d))) (secondPocketPath k d b w p) :=
++    pathOf_graphPath hk.1 hu'.1 hfield'
++  have hpLaw : P.map (secondPocketPath k d b w p) = chordal k u := by
++    rw [←N4_5ZT.paired_fst hk.1 (show u.ordered from hu'.1),←hpPath.2,
++      AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable hpPath.1]
++    rfl
++  have htr : ∀ᵐ y ∂chordal k u, y.trace ⊆ closure half := ae_trace hk.1 hu'.1
++  rw [←hpLaw] at htr
++  filter_upwards [hGraph',ae_of_ae_map (measurable_fst.comp_aemeasurable hpPath.1) htr] with H hG hT
++  have hEq : G x (c,H) = secondPocketPath k d b w p H := by
++    change uniformGraph ((k,bankWord side W b (C x c)),E (C x c,shift H (-d))) = _
++    rw [hW,hEe p c (C x c) hp.1 hs hchart (shift H (-d))]
++    exact hG
++  unfold A
++  rw [hEq]
++  exact N4_6RandomMap.rawImage_eq isClosed_closure.isCompact hp.1.2.2.2.2.1.1.1.2
++    (fun z => (fill_at _ z.2).symm.trans (hchart z.2)) hT
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3RandomPocketWord.lean b/IGBlueprint/Lib/N5_3RandomPocketWord.lean
+new file mode 100644
+index 0000000..a0c71f7
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3RandomPocketWord.lean
+@@ -0,0 +1,66 @@
++import IGBlueprint.Lib.N5_3RandomThreshold
++import IGBlueprint.Lib.N5_3RandomPocketField
++import IGBlueprint.Lib.N5_3PocketWordAssemble
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Classical
++
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint IGBlueprint.Lib N3_2
++
++private theorem radius_ordered {w : Word} (hw : w.ordered) (s : Side) :
++    (w.atSide s).Pairwise (fun m n => |m.1| ≤ |n.1|) := by
++  cases s
++  · rw [List.pairwise_iff_get]
++    intro i j hij
++    change |w.xL i| ≤ |w.xL j|
++    rw [abs_of_nonpos (hw.2.1 i),abs_of_nonpos (hw.2.1 j)]
++    exact neg_le_neg (hw.1 hij.le)
++  · rw [List.pairwise_iff_get]
++    intro i j hij
++    change |w.xR i| ≤ |w.xR j|
++    rw [abs_of_nonneg (hw.2.2.2 i),abs_of_nonneg (hw.2.2.2 j)]
++    exact hw.2.2.1 hij.le
++
++def bankRadius (s : Side) (f : BankMap) (r : ℝ) : ℝ :=
++  |(localCoord (fillChart f) ((s.sign*r : ℝ) : ℂ)).re|
++
++theorem measurable_bankRadius (s : Side) (r : ℝ) : Measurable fun f : BankMap => bankRadius s f r :=
++  (Complex.continuous_re.measurable.comp (measurable_bankLocalCoord.comp
++    (measurable_id.prodMk measurable_const))).abs
++
++/-- The jointly measurable finite word read by a candidate normalized
++physical pocket chart, with a fixed original finite word and separator. -/
++def bankWord (s : Side) (w : Word) (b : ℝ) (f : BankMap) : Word :=
++  s.select ⟨readMarks (bankRadius s f) (-1) w.left,[(0,b)]⟩
++    ⟨[(0,b)],readMarks (bankRadius s f) 1 w.right⟩
++
++theorem measurable_bankWord (s : Side) (w : Word) (b : ℝ) : Measurable (bankWord s w b) := by
++  apply measurable_comap_iff.2
++  cases s
++  · exact (measurable_readMarks (measurable_bankRadius .left) (-1) w.left).prodMk measurable_const
++  · exact measurable_const.prodMk (measurable_readMarks (measurable_bankRadius .right) 1 w.right)
++
++theorem bankWord_eq {s : Side} {f : BankMap} {p : Pocket} {c : Curve}
++    (hp : p.ofChord c) (hs : p.side = s) (he : EqOn (fillChart f) p.chart (closure half))
++    {w : Word} (hw : w.ordered) (b : ℝ) :
++    bankWord s w b f = pocketWord p w b := by
++  have hR : bankRadius s f = pocketRadius p := by
++    funext r
++    unfold bankRadius pocketRadius localCoord Pocket.atReal
++    rw [hs]
++    change |(value (fillChart f (realPt (s.sign*r)))).re| = |(value (p.chart (realPt (s.sign*r)))).re|
++    rw [he (N9_8.realPt_mem_closure_half _)]
++  have hread := sortedPullMarks_eq_ordered (continuousOn_pocketRadius hp) (strictMonoOn_pocketRadius hp
++    (pocket_atReal_strictMono hp)) (radius_ordered hw p.side)
++  unfold bankWord pocketWord
++  rw [hR,←hs,hread]
++  cases hside : p.side
++  · simp [hside,Side.select,Word.atSide,readMarks_eq_pullMarks (continuousOn_pocketRadius hp)
++      (strictMonoOn_pocketRadius hp (pocket_atReal_strictMono hp)),neg_one_mul]
++  · simp [hside,Side.select,Word.atSide,readMarks_eq_pullMarks (continuousOn_pocketRadius hp)
++      (strictMonoOn_pocketRadius hp (pocket_atReal_strictMono hp)),one_mul,List.map_id_fun,List.map_id']
++
++end IGBlueprint.Lib.N5_3

@@ -1,0 +1,10 @@
+lq: slot 4 07:44Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartClockTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedChartClockTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-074414-443649-lean.log
+../../board2/lead/collar/ProtectedChartClockTrial.lean:36:41: error(lean.unknownIdentifier): Unknown constant `Prod.fst_mk`
+../../board2/lead/collar/ProtectedChartClockTrial.lean:36:53: error(lean.unknownIdentifier): Unknown constant `Prod.snd_mk`
+../../board2/lead/collar/ProtectedChartClockTrial.lean:46:39: error(lean.unknownIdentifier): Unknown constant `Prod.fst_mk`
+../../board2/lead/collar/ProtectedChartClockTrial.lean:46:51: error(lean.unknownIdentifier): Unknown constant `Prod.snd_mk`
+'IGBlueprint.Lib.N4_1.ProtectedChartGeometry.clock_read' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

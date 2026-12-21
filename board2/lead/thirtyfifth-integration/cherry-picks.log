@@ -1,0 +1,47 @@
+[ig-lead a0d4c972] Prove the actual spatial discrepancy bound and tilted protected mean comparison.
+ Date: Sun Dec 20 04:03:43 2026 -0500
+ 11 files changed, 715 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActiveMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActualCoeffBound.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDiscrepancy.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientEvolutionRestart.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientNormalizedPk.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedClipTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedCompare.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSampledPrefix.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSpatialClipData.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSpatialCoeff.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSpatialPull.lean
+[ig-lead 722149dc] Apply mixed chain rule to actual stopped charts and continuous clock
+ Date: Sun Dec 20 04:05:51 2026 -0500
+ 2 files changed, 240 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ActualMixed.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ClockIntegral.lean
+[ig-lead ff694b77] Prove remote estimates and force coordinates on high half-plane
+ Date: Sun Dec 20 04:05:51 2026 -0500
+ 6 files changed, 766 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4HighPlane.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneBounds.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneCoordinates.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneGreen.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneVariation.lean
+[ig-lead f98c911a] Recover actual mixed bracket for arbitrary high observation points
+ Date: Sun Dec 20 04:05:51 2026 -0500
+ 7 files changed, 707 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneActualMixed.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneCoefficient.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneDense.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneFamily.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneGreenStop.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneMixedLimit.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlanePair.lean
+[ig-lead 751b13b4] Derive global integrated Loewner equation on actual surviving charts
+ Date: Sun Dec 20 04:15:43 2026 -0500
+ 6 files changed, 515 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4GlobalLoewner.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HolomorphicIdentity.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HolomorphicIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N29_4JointRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PlaneIdentity.lean
+ create mode 100644 IGBlueprint/Lib/N29_4StoppedLoewner.lean

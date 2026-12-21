@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2DiskSides
+#print axioms IGBlueprint.Lib.N59_2.disk_crosscut_closed_faces_of_open_faces

@@ -1,0 +1,31 @@
+[ig-lead 7fe0e29e] Verify deterministic truncated innovation and continuous noise codec
+ Date: Sun Dec 20 18:31:47 2026 -0500
+ 2 files changed, 148 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CPathCode.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TruncatedInnovationUnique.lean
+[ig-lead 8d74f262] Verify stopped ray law, innovation recovery and common conditional twist
+ Date: Sun Dec 20 18:36:16 2026 -0500
+ 7 files changed, 633 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteInnovationReader.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CommonPlaneTwistRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedCenterRestartSlab.lean
+ create mode 100644 IGBlueprint/Lib/N22_1JointEqFromPuncturedChar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1MeanDifferenceClock.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PuncturedFieldApprox.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RayLawFromCompletedAngles.lean
+[ig-lead 7fab3ed4] Prove matching landing opening weights and chart code composition
+ Date: Sun Dec 20 18:31:39 2026 -0500
+ 5 files changed, 381 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4ChartCompose.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ForwardAccess.lean
+ create mode 100644 IGBlueprint/Lib/N62_4HeldFarCarrier.lean
+ create mode 100644 IGBlueprint/Lib/N62_4OpeningPair.lean
+ create mode 100644 IGBlueprint/Lib/N62_4TipGeometry.lean
+[ig-lead 1b4b0e79] Prove the argument lift of the auxiliary chart with zero limits on the matched real set and escape at infinity.
+ Date: Sun Dec 20 18:26:33 2026 -0500
+ 1 file changed, 306 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4LensArg.lean
+[ig-lead e29bde4d] Make the auxiliary chart a matching chart for the auxiliary word and derive its chordal comparison.
+ Date: Sun Dec 20 18:40:56 2026 -0500
+ 1 file changed, 326 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4LensChart.lean

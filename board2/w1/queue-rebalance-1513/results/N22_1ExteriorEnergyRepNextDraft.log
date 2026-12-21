@@ -1,0 +1,50 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyRepNextDraft.lean:43:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  φ z
+in the target expression
+  (fun a => ↑(F n) a * φ a) z = (fun a => f a * φ a) z
+
+case neg
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+D : Window
+hD : ZBAdmissible D
+hDne : (points D).Nonempty
+f : ℂ → ℝ
+hf : smooth f
+hfD : tsupport f ⊆ points D
+hE : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+K : ℝ
+hK : 0 ≤ K
+hb : ∀ (z : ℂ), |f z| ≤ K
+cut : ℕ → ℂ → ℝ
+hcut : ∀ (n : ℕ), cut n ∈ zeroSpace ↑⊤
+hcut1 : ∀ (n : ℕ) (z : ℂ), ‖z‖ ≤ ↑n → cut n z = 1
+hLim : Tendsto (fun n => gradFeat (points D) fun z => cut n z * f z) atTop (𝓝 (gradFeat (points D) f))
+F : ℕ → ↥(zsSub ↑D) := fun n => ⟨fun z => cut n z * f z, ⋯⟩
+hmem : gradFeat (points D) f ∈ gradClosure (↑D) (zeroSpace ↑D)
+v : ↥(gradClosure (↑D) (zeroSpace ↑D)) := ⟨gradFeat (points D) f, hmem⟩
+hV : Tendsto (fun n => (gradLin D) (F n)) atTop (𝓝 v)
+φ : PlaneTest
+R : ℝ
+hR : tsupport ⇑φ ⊆ Metric.closedBall 0 R
+N : ℕ
+hN : R ≤ ↑N
+n : ℕ
+hn : N ≤ n
+z : ℂ
+hz : z ∉ tsupport ⇑φ
+⊢ (fun a => ↑(F n) a * φ a) z = (fun a => f a * φ a) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyRepNextDraft.lean:54:59: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  hInt'
+has type
+  atTop.1 {x | (fun n => ∫ (z : ℂ), ↑(F n) z * φ z = ∫ (z : ℂ), f z * φ z) x}
+which does not have the necessary form.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyRepNextDraft.lean:64:59: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  hInt ↑φ
+has type
+  atTop.1 {x | (fun n => ∫ (z : ℂ), ↑(F n) z * ↑φ z = ∫ (z : ℂ), f z * ↑φ z) x}
+which does not have the necessary form.

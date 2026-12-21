@@ -1,0 +1,92 @@
+diff --git a/IGBlueprint/Lib/N22_1CommonPredictor.lean b/IGBlueprint/Lib/N22_1CommonPredictor.lean
+new file mode 100644
+index 00000000..2f075dc3
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CommonPredictor.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N21_2MeasureLimit
++import Mathlib.MeasureTheory.Function.StronglyMeasurable.Lemmas
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N22_1
++
++/-- A common sequence of collar tests determines the same Borel
++regression reader for two Gaussian laws. The deterministic correction
++for the difference of their means is retained in the reader. -/
++theorem common_predictor_read {Ω Ξ Y : Type} [MeasurableSpace Ω]
++    [MeasurableSpace Ξ] [MeasurableSpace Y] {P : Measure Ω} {Q : Measure Ξ}
++    {H : Ω→Y} {G : Ξ→Y} {f : ℕ→Y→ℝ} (hf : ∀ n,Measurable (f n))
++    (a b : ℕ→ℝ) {X : Ω→ℝ} {Z : Ξ→ℝ} {d : ℝ}
++    (hX : TendstoInMeasure P (fun n ω=>f n (H ω)-a n) atTop X)
++    (hZ : TendstoInMeasure Q (fun n ω=>f n (G ω)-b n) atTop Z)
++    (hd : Tendsto (fun n=>b n-a n) atTop (𝓝 d)) :
++    ∃ r : Y→ℝ,Measurable r ∧
++      (∀ᵐ ω∂P,r (H ω)=X ω) ∧ (∀ᵐ ω∂Q,r (G ω)=Z ω+d) := by
++  obtain ⟨s,hs,hS⟩ := hX.exists_seq_tendsto_ae
++  obtain ⟨t,ht,hT⟩ := (hZ.comp hs.tendsto_atTop).exists_seq_tendsto_ae
++  let q := s ∘ t
++  let r (y : Y) := limUnder atTop (fun n=>f (q n) y-a (q n))
++  have hr : Measurable r :=
++    (StronglyMeasurable.limUnder fun n=>
++      ((hf (q n)).sub_const (a (q n))).stronglyMeasurable).measurable
++  refine ⟨r,hr,?_,?_⟩
++  · filter_upwards [hS] with ω hω
++    exact (hω.comp ht.tendsto_atTop).limUnder_eq
++  · filter_upwards [hT] with ω hω
++    have h := hω.add (hd.comp (hs.tendsto_atTop.comp ht.tendsto_atTop))
++    apply Tendsto.limUnder_eq
++    convert h using 1
++    funext n
++    change f (q n) (G ω)-a (q n)=
++      (f (q n) (G ω)-b (q n))+(b (q n)-a (q n))
++    ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RepShift.lean b/IGBlueprint/Lib/N22_1RepShift.lean
+new file mode 100644
+index 00000000..c0512c0d
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RepShift.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N22_1PlaneLocal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 LQGMetric
++
++/-- Shifting an actual distribution by a real constant shifts its
++represented harmonic function on any open portion by that constant. -/
++theorem represents_shift_const {U : Window} {A : Set ℂ} (hA : IsOpen A)
++    {g : ℂ→ℝ} (hg : Harmonic A g) {M : Fld U} (hM : Represents M A g) (c : ℝ) :
++    Represents (shift M c) A (fun z=>g z+c) := by
++  intro φ hφ
++  rw [shift_apply_window,hM φ hφ]
++  have hgI : Integrable (fun z=>g z*φ z) := by
++    apply Continuous.integrable_of_hasCompactSupport
++    · apply continuous_iff_continuousAt.2
++      intro z
++      by_cases hz : z∈A
++      · exact (hg z hz).1.continuousAt.mul φ.continuous.continuousAt
++      · have hn : ∀ᶠ w in 𝓝 z,w∉tsupport φ := (isClosed_tsupport (φ:ℂ→ℝ)).isOpen_compl.mem_nhds (fun h=>hz (hφ h))
++        exact (continuousAt_const (y:=(0:ℝ))).congr (hn.mono fun w hw=>by simp [image_eq_zero_of_notMem_tsupport hw])
++    · exact φ.hasCompactSupport.mul_left
++  unfold mass
++  rw [show (fun z=>(g z+c)*φ z)=(fun z=>g z*φ z+c*φ z) from funext fun z=>by ring,
++    integral_add hgI ((φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport).const_mul _),integral_const_mul]
++
++theorem represents_congr {U : Window} {A : Set ℂ} {g h : ℂ→ℝ} {M : Fld U}
++    (hM : Represents M A g) (hEq : EqOn g h A) : Represents M A h := by
++  intro φ hφ
++  rw [hM φ hφ]
++  congr 1
++  funext z
++  by_cases hz : z∈A
++  · rw [hEq hz]
++  · simp [image_eq_zero_of_notMem_tsupport (fun h=>hz (hφ h))]
++
++end IGBlueprint.Lib.N22_1

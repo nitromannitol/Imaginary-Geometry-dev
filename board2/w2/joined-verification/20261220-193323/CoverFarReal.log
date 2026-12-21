@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N59_2.coverOut_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.coverOut_real_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.cover_out_ratio_infinity' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,12 @@
+IndependentGeometry	FAIL
+ClosedVersion	FAIL
+InitialAndCongruence	FAIL
+PhysicalProfile	FAIL
+RecordUpdate	FAIL
+ComponentLaw	FAIL
+QuantumBasics	FAIL
+VagueLocal	FAIL
+Reflection	FAIL
+N62_4Held	PASS
+N62_4Sector	FAIL
+N62_4Overshoot	FAIL

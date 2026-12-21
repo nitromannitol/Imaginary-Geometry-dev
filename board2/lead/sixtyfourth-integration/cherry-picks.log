@@ -1,0 +1,120 @@
+[ig-lead 2e6e316b] Verify common killed-domain projection, real innovation and reverse tilt.
+ Date: Sun Dec 20 14:59:52 2026 -0500
+ 7 files changed, 441 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientCommonProjection.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExtendAngles.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorMeanEnergy.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ProperAmbientPlane.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RandomFutureCPath.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RealCharStep.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReverseObservationTilt.lean
+[ig-lead 287066af] Verify full retained Gaussian regression and intensity resampling.
+ Date: Sun Dec 20 15:00:15 2026 -0500
+ 4 files changed, 214 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CommonGaussianRetained.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CommonShiftGaussianRetained.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompactMeanPredictor.lean
+ create mode 100644 IGBlueprint/Lib/N22_1IntensityResample.lean
+[ig-lead 8834385f] Verify Gaussian bracket recovery and retained-field residual orthogonality.
+ Date: Sun Dec 20 15:01:26 2026 -0500
+ 5 files changed, 264 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1FutureNoiseReadGeneral.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GaussianVectorMoments.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneNullRetained.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneReaderGeneral.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedTraceBound.lean
+[ig-lead 79e7643d] Verify completed center and gap clock conditional identities.
+ Date: Sun Dec 20 15:08:15 2026 -0500
+ 4 files changed, 280 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1BrownianRealChar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ComplCharFactor.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GapAppend.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedCenterRead.lean
+[ig-lead 58e9e855] Verify buffered seam geometry and cutoff independence on all tests.
+ Date: Sun Dec 20 15:09:38 2026 -0500
+ 6 files changed, 365 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1BufferedCollar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundedPlateauAmbient.lean
+ create mode 100644 IGBlueprint/Lib/N22_1NestedGiven.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneFiberModel.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ProperOuterMean.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SlabProductLaw.lean
+[ig-lead 06eae51c] Verify field patch maps, retained readers and passive completed driver.
+ Date: Sun Dec 20 15:09:38 2026 -0500
+ 4 files changed, 250 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CommonAmbientRetainedReader.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CutoffPatch.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PassiveCompletedDriver.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneProperRetainedReader.lean
+[ig-lead 62652bfd] Verify two-collar equivalence and completed innovation reading.
+ Date: Sun Dec 20 15:09:49 2026 -0500
+ 2 files changed, 109 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CollarPairEquiv.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedInnovationRead.lean
+[ig-lead 87ff7a72] Prove the genuine joined word reflected comparison in its source domain
+ Date: Sun Dec 20 14:59:37 2026 -0500
+ 2 files changed, 190 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2JoinedComparison.lean
+ create mode 100644 IGBlueprint/Lib/N59_2TipComparisonDomain.lean
+[ig-lead ba16beac] Prove the actual far reflected comparison with literal zero lift
+ Date: Sun Dec 20 15:00:56 2026 -0500
+ 1 file changed, 133 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2FarComparison.lean
+[ig-lead 97ca097f] Construct the genuine translated continuation as a simple hydro source arc
+ Date: Sun Dec 20 15:02:45 2026 -0500
+ 1 file changed, 194 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2MiddleArc.lean
+[ig-lead b7b7093d] Read the stopped chart and select a safe physical nest for every local prefix.
+ Date: Sun Dec 20 15:02:13 2026 -0500
+ 3 files changed, 184 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N15_4ChartPrefixBuffer.lean
+ create mode 100644 IGBlueprint/Lib/N15_4SafeRegion.lean
+ create mode 100644 IGBlueprint/Lib/N15_4StageFlankChart.lean
+[ig-lead 91b12db0] Verify the stopped corridor, safe launch and exact frozen capacity history.
+ Date: Sun Dec 20 15:04:28 2026 -0500
+ 3 files changed, 397 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N15_4ChartCorridor.lean
+ create mode 100644 IGBlueprint/Lib/N15_4FrozenPrefix.lean
+ create mode 100644 IGBlueprint/Lib/N15_4SafeLaunch.lean
+[ig-lead 41bca8d4] Assemble the complete stopped geometry and common launch comparison.
+ Date: Sun Dec 20 15:10:00 2026 -0500
+ 2 files changed, 264 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N15_4StoppedComparison.lean
+ create mode 100644 IGBlueprint/Lib/N15_4StoppedGeometry.lean
+[ig-lead bff10e58] Provide the node 6.3 flow lines of the altered field for any lifetime, with their chordal laws, without legality.
+ Date: Sun Dec 20 15:02:10 2026 -0500
+ 1 file changed, 116 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Line.lean
+[ig-lead 3041a551] Show that two node 6.3 flow lines of infinite lifetime that agree after a contact have reversals in the same terminal germ sets.
+ Date: Sun Dec 20 15:04:30 2026 -0500
+ 1 file changed, 154 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3MergeGerm.lean
+[ig-lead 613e56de] Show that two node 6.3 equal-angle lines that meet and both reach the target almost surely share their terminal germ.
+ Date: Sun Dec 20 15:11:07 2026 -0500
+ 1 file changed, 78 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3MergeLine.lean
+[ig-lead 35113168] Prove that two interior stops with agreeing pasts and a comparison chart share one receiving component, disk chart and opening.
+ Date: Sun Dec 20 14:58:04 2026 -0500
+ 1 file changed, 315 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntAccess.lean
+[ig-lead f14e9de9] Prove equal observed pieces after matched interior stops from equal fields, with the turn index fixed by the argument difference limit.
+ Date: Sun Dec 20 14:58:05 2026 -0500
+ 1 file changed, 236 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntCompare.lean
+[ig-lead b15ad69c] Prove that affine images of any valid cap over matched mark-free intervals give good bank views with equal angles and readings.
+ Date: Sun Dec 20 15:00:23 2026 -0500
+ 1 file changed, 258 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4CapBank.lean
+[ig-lead 9e485aa9] Prove that at a fresh interior tip the two-chart comparison map relates the two post-stop images and carries the argument difference to zero.
+ Date: Sun Dec 20 15:10:12 2026 -0500
+ 1 file changed, 146 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntBridge.lean
+[ig-lead fe6b963a] Add six verified strict foundational helpers for node 14.3.
+ Date: Sun Dec 20 15:07:57 2026 -0500
+ 6 files changed, 3715 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N14_3StrictChartLimit.lean
+ create mode 100644 IGBlueprint/Lib/N14_3StrictClosed.lean
+ create mode 100644 IGBlueprint/Lib/N14_3StrictCoupling.lean
+ create mode 100644 IGBlueprint/Lib/N14_3StrictFlowPair.lean
+ create mode 100644 IGBlueprint/Lib/N14_3StrictGreenLimit.lean
+ create mode 100644 IGBlueprint/Lib/N14_3StrictPocketChart.lean

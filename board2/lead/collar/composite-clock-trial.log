@@ -1,0 +1,13 @@
+lq: slot 1 02:32Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CompositeClock.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CompositeClock.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-023233-3856566-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CompositeClock.lean:24:4: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CompositeClock.lean:15:97: error: unsolved goals
+case e'_8
+a : ℝ
+w vk : ℝ≥0 → ℝ
+t : ℝ
+hgap : 0 < gap w vk t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CompositeClock.lean:42:9: error: Tactic `unfold` failed to unfold `rate` in
+  Real.instAddCommGroup = DenselyNormedField.toNontriviallyNormedField.toDivisionRing.toAddCommGroup
+'IGBlueprint.Lib.N4_1.mobC_hasDerivAt_driver' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.composite_target_clock_rate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

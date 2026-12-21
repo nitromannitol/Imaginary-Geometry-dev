@@ -1,0 +1,3 @@
+lq: slot 4 11:20Z cap 16G threads 2: build IGBlueprint.Lib.N35_2Coincident IGBlueprint.Lib.N35_2GapVariation IGBlueprint.Lib.N35_2WeightedDecrease IGBlueprint.Lib.N4_1ActiveStageMean IGBlueprint.Lib.N4_1CommonInitialOuter IGBlueprint.Lib.N4_1ActualPairBoundary in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N35_2Coincident IGBlueprint.Lib.N35_2GapVariation IGBlueprint.Lib.N35_2WeightedDecrease IGBlueprint.Lib.N4_1ActiveStageMean IGBlueprint.Lib.N4_1CommonInitialOuter IGBlueprint.Lib.N4_1ActualPairBoundary in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-112042-908821-lean.log
+Build completed successfully (19754 jobs).

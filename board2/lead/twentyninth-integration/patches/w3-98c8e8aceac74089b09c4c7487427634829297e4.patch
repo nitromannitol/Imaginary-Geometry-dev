@@ -1,0 +1,537 @@
+commit 98c8e8aceac74089b09c4c7487427634829297e4
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:30:35 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:30:35 2026 -0500
+
+    Recover constant integer shift in the initial sigma field
+
+diff --git a/IGBlueprint/Lib/N29_4ObservedShift.lean b/IGBlueprint/Lib/N29_4ObservedShift.lean
+new file mode 100644
+index 00000000..33421b2d
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ObservedShift.lean
+@@ -0,0 +1,88 @@
++import IGBlueprint.Lib.N29_4ObservedDeriv
++import IGBlueprint.Lib.N29_4DenseMean
++import IGBlueprint.Lib.N29_4RightEndRead
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The weighted boundary-argument sum computed from the observed marks. -/
++def observedArgs (a : HalfPath) (w : Word) (s : Side) (t : ℝ≥0) (z : ℂ) : ℝ :=
++  ∑ i : Fin (w.atSide s).length, ((w.atSide s).get i).2*
++    (z-observedMark a s t ((w.atSide s).get i).1).arg
++
++theorem measurable_observedArgs {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hA : ∀ u, Measurable[F u] fun x => (X x).η u)
++    (t : ℝ≥0) (w : Word) (s : Side) {z : Ω → ℂ} (hz : Measurable[F t] z) :
++    Measurable[F t] fun x => observedArgs (X x) w s t (z x) := by
++  letI : MeasurableSpace Ω := F t
++  unfold observedArgs
++  apply Finset.measurable_sum
++  intro i _
++  exact measurable_const.mul (measurable_arg.comp (hz.sub (measurable_ofReal.comp
++    (@measurable_observedMark Ω mΩ F X hA s t ((w.atSide s).get i).1))))
++
++theorem observedArgs_eq {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal) (s : Side)
++    (t : ℝ≥0) (z : ℂ) : observedArgs a w s t z = a.weightedArgs w s t z := by
++  unfold observedArgs HalfPath.weightedArgs
++  apply Finset.sum_congr rfl
++  intro i _
++  rw [observedMark_eq ha s t (by
++    cases s
++    · simpa [Word.atSide,Side.select,Side.sign,Word.xL] using hw.1.2.1 i
++    · simpa [Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.2 i)]
++
++/-- A high point, an observed driver and the conditional bump mean
++determine the actual extra real height mass. -/
++def observedShift (a : HalfPath) (q : ℝ) (w : Word) (b : ℝ) (t : ℝ≥0) (v μ r : ℝ) : ℝ :=
++  let y := observedMap a t (r*I)
++  ((b-μ/GFF.bumpMass-chi q*(observedDeriv a t (r*I)).arg)*Real.sqrt q-
++    2*(y-v).arg-observedArgs a w .left t y-observedArgs a w .right t y)/
++    ((y-observedMark a .right t 0).arg-(y-observedMark a .left t 0).arg)
++
++theorem measurable_observedShift {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hA : ∀ u, Measurable[F u] fun x => (X x).η u)
++    (q : ℝ) (w : Word) (b : ℝ) (t : ℝ≥0) (r : ℝ)
++    {v μ : Ω → ℝ} (hv : Measurable[F t] v) (hμ : Measurable[F t] μ) :
++    Measurable[F t] fun x => observedShift (X x) q w b t (v x) (μ x) r := by
++  letI : MeasurableSpace Ω := F t
++  have hy := @measurable_observedMap Ω mΩ F X hA t (r*I)
++  have hd := @measurable_observedDeriv Ω mΩ F X hA t (r*I)
++  have h1 := @measurable_observedArgs Ω mΩ F X hA t w .left _ hy
++  have h2 := @measurable_observedArgs Ω mΩ F X hA t w .right _ hy
++  have hL := @measurable_observedMark Ω mΩ F X hA .left t 0
++  have hR := @measurable_observedMark Ω mΩ F X hA .right t 0
++  unfold observedShift
++  dsimp only
++  exact (((((measurable_const.sub (hμ.div_const _)).sub (measurable_const.mul (measurable_arg.comp hd))).mul_const
++    _).sub (measurable_const.mul (measurable_arg.comp (hy.sub (measurable_ofReal.comp hv))))).sub h1).sub h2 |>.div
++      ((measurable_arg.comp (hy.sub (measurable_ofReal.comp hR))).sub (measurable_arg.comp (hy.sub (measurable_ofReal.comp hL))))
++
++theorem observedShift_eq {a : HalfPath} (ha : a.valid) {q : ℝ} (hq : 0 < q) {w : Word}
++    (hw : w.legal) (b : ℝ) {t : ℝ≥0} (ht : 0 < t) (v e : ℝ) {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R) (hr : 8*R+2 < r) :
++    observedShift a q w b t v (a.forceMean q w b t v e (r*I)*GFF.bumpMass) r = e := by
++  have hr' : 8*R < r := by linarith
++  have hz : (r : ℂ)*I ∈ a.exterior t := highBump_survives ha hR hK hr le_rfl (mem_closedBall_self zero_le_one)
++  have hg := (actual_mapOut ha t).1.2.mapsTo (by rwa [←exterior_eq_fill ha] : (r : ℂ)*I ∈ H \ fillH (a.track t))
++  have hne : (a.g t (r*I)-a.edge .right t).arg-(a.g t (r*I)-a.edge .left t).arg ≠ 0 := by
++    intro he
++    have h := arg_real_sub_injective (show 0 < (a.g t (r*I)).im from hg) (sub_eq_zero.1 he)
++    exact (ne_of_gt ((n29_3 a ha).2.2.2.2.2.2.1 t (cap_pos_of_time_pos ha ht))) h
++  unfold observedShift
++  dsimp only
++  rw [observedMap_eq ha t hz,observedDeriv_eq ha t hz,←high_arg_eq ha t hR hK hr',
++    observedArgs_eq ha hw .left,observedArgs_eq ha hw .right,
++    observedMark_eq ha .left t (by simp),observedMark_eq ha .right t (by simp),
++    mark_zero_eq_edge ha .left,mark_zero_eq_edge ha .right,mul_div_cancel_right₀ _ GFF.bumpMass_pos.ne']
++  apply (div_eq_iff hne).2
++  unfold HalfPath.forceMean
++  field_simp [Real.sqrt_pos.2 hq |>.ne']
++  ring
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4RightEndRead.lean b/IGBlueprint/Lib/N29_4RightEndRead.lean
+new file mode 100644
+index 00000000..8a3b5381
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4RightEndRead.lean
+@@ -0,0 +1,168 @@
++import IGBlueprint.Lib.N29_4PositiveCap
++import IGBlueprint.ForceMeans
++import InteractingSLE.Spec.Sec7.Lemma71DUsual
++import IGBlueprint.Lib.N29_4Observation
++import IGBlueprint.Lib.N30_2KnownMean
++import Mathlib.MeasureTheory.Function.Floor
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++open InteractingSLE.Sec2.Assembly
++
++/-- A level strictly below the observed capacity has a right endpoint
++already observed in the original clock. -/
++theorem exists_lastAt_before {a : HalfPath} (ha : a.valid) {u t : ℝ≥0} (h : u < a.cap t) :
++    ∃ s ≤ t, a.lastAt u s := by
++  let C := Icc 0 t ∩ a.cap ⁻¹' {u}
++  have hC : IsCompact C := isCompact_Icc.inter_right (isClosed_singleton.preimage (n29_3 a ha).2.2.1)
++  have hmem : u ∈ Icc (a.cap 0) (a.cap t) := by rw [(n29_3 a ha).2.1]; exact ⟨zero_le,h.le⟩
++  obtain ⟨v,hv,hve⟩ := intermediate_value_Icc (show (0:ℝ≥0) ≤ t from zero_le)
++    (n29_3 a ha).2.2.1.continuousOn hmem
++  have hne : C.Nonempty := ⟨v,hv,hve⟩
++  obtain ⟨s,hs,hsmax⟩ := hC.exists_isMaxOn hne continuous_id.continuousOn
++  refine ⟨s,hs.1.2,hs.2,fun z hsz => ?_⟩
++  by_cases hzt : z ≤ t
++  · have hle := (n29_3 a ha).2.2.2.1 hsz.le
++    rw [show a.cap s = u from hs.2] at hle
++    apply lt_of_le_of_ne hle
++    intro he
++    have hZ : z ∈ C := ⟨⟨zero_le,hzt⟩,he.symm⟩
++    exact (not_le.2 hsz) (hsmax hZ)
++  · exact h.trans_le ((n29_3 a ha).2.2.2.1 (le_of_not_ge hzt))
++
++theorem lastAt_unique {a : HalfPath} {u s t : ℝ≥0}
++    (hs : a.lastAt u s) (ht : a.lastAt u t) : s = t := by
++  rcases lt_trichotomy s t with h|h|h
++  · exact False.elim (by have he := hs.2 t h; rw [ht.1] at he; exact (lt_irrefl u) he)
++  · exact h
++  · exact False.elim (by have he := ht.2 s h; rw [hs.1] at he; exact (lt_irrefl u) he)
++
++/-- Total read of a driver at a right endpoint if that endpoint has been
++observed by the given time. -/
++def lastRead {Ω : Type} (X : Ω → HalfPath) (V : Ω → ℝ≥0 → ℝ) (u t : ℝ≥0) (x : Ω) : ℝ :=
++  if h : ∃ s ≤ t, (X x).lastAt u s then V x (Classical.choose h) else 0
++
++theorem lastRead_eq {Ω : Type} {X : Ω → HalfPath} {V : Ω → ℝ≥0 → ℝ}
++    {u t s : ℝ≥0} {x : Ω} (hst : s ≤ t) (hs : (X x).lastAt u s) :
++    lastRead X V u t x = V x s := by
++  have h : ∃ v ≤ t, (X x).lastAt u v := ⟨s,hst,hs⟩
++  unfold lastRead
++  rw [dif_pos h,lastAt_unique (Classical.choose_spec h).2 hs]
++
++/-- The right-end observation assumption gives a measurable version of
++each fixed-level read in the original filtration. -/
++theorem measurable_lastRead_version {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} {V : Ω → ℝ≥0 → ℝ}
++    (h : ∀ u t : ℝ≥0, ∀ B, MeasurableSet B →
++      Known P (F t) {x | ∃ s ≤ t, (X x).lastAt u s ∧ V x s ∈ B}) (u t : ℝ≥0) :
++    ∃ Z : Ω → ℝ, Measurable[F t] Z ∧ lastRead X V u t =ᵐ[P] Z := by
++  apply N30_2KnownMean.exists_measurable_of_known_cuts
++  intro q
++  obtain ⟨B,hB,hBe⟩ := h u t (Iio (q : ℝ)) measurableSet_Iio
++  obtain ⟨C,hC,hCe⟩ := h u t univ MeasurableSet.univ
++  let D := if (0:ℝ) < q then B ∪ Cᶜ else B
++  refine ⟨D,by dsimp [D]; split_ifs <;> first | exact hB.union hC.compl | exact hB,?_⟩
++  filter_upwards [hBe,hCe] with x hx hy
++  by_cases he : ∃ s ≤ t, (X x).lastAt u s
++  · obtain ⟨s,hst,hs⟩ := he
++    have hC' : x ∈ C := hy.1 ⟨s,hst,hs,mem_univ _⟩
++    have hB' : V x s < (q:ℝ) ↔ x ∈ B := by
++      rw [←hx]
++      constructor
++      · exact fun h => ⟨s,hst,hs,h⟩
++      · rintro ⟨v,hvt,hv,hV⟩
++        rwa [lastAt_unique hv hs] at hV
++    change lastRead X V u t x < (q:ℝ) ↔ x ∈ D
++    rw [lastRead_eq hst hs,hB']
++    by_cases hq : 0 < q <;> simp [D,hq,hC']
++  · have hC' : x ∉ C := fun hx => he (by obtain ⟨s,hst,hs,_⟩ := hy.2 hx; exact ⟨s,hst,hs⟩)
++    have hB' : x ∉ B := fun hB => he (by obtain ⟨s,hst,hs,_⟩ := hx.2 hB; exact ⟨s,hst,hs⟩)
++    change lastRead X V u t x < (q:ℝ) ↔ x ∈ D
++    by_cases hq : 0 < q <;> simp [lastRead,he,D,hq,hC',hB']
++
++/-- A dyadic level strictly below a positive clock value tends up to that
++value. -/
++theorem lowerDyad_tendsto (u : ℝ≥0) :
++    Tendsto (fun n : ℕ => dyad n (flr n u-1)) atTop (𝓝 u) := by
++  rw [←NNReal.tendsto_coe]
++  have h1 : Tendsto (fun n : ℕ => (u : ℝ)-2/2^n) atTop (𝓝 u) := by
++    simpa using tendsto_const_nhds.sub (NNReal.tendsto_coe.2 Sec7.Lemma71D.tendsto_two_div_two_pow)
++  apply tendsto_of_tendsto_of_tendsto_of_le_of_le h1 tendsto_const_nhds
++  · intro n
++    have he : (flr n u : ℝ) ≤ (flr n u-1 : ℕ)+1 := by exact_mod_cast (show flr n u ≤ flr n u-1+1 by omega)
++    have h := sub_lt_dyad_flr n u
++    change (u : ℝ)-1/2^n < (dyad n (flr n u) : ℝ) at h
++    rw [show (dyad n (flr n u) : ℝ) = (flr n u : ℝ)/2^n by simp [dyad]] at h
++    change (u : ℝ)-2/2^n ≤ (dyad n (flr n u-1) : ℝ)
++    rw [show (dyad n (flr n u-1) : ℝ) = ((flr n u-1 : ℕ):ℝ)/2^n by simp only [dyad,NNReal.coe_div,NNReal.coe_natCast,NNReal.coe_pow,NNReal.coe_ofNat]]
++    have hn : (0:ℝ) < 2^n := by positivity
++    have h' : (flr n u : ℝ)/2^n ≤ ((flr n u-1 : ℕ):ℝ)/2^n+1/2^n := by
++      rw [←add_div]; exact div_le_div_of_nonneg_right he hn.le
++    rw [show (2:ℝ)/2^n = 2*(1/2^n) by ring]
++    linarith
++  · intro n
++    exact_mod_cast (show dyad n (flr n u-1) ≤ u from
++      (by unfold dyad; gcongr; exact Nat.sub_le _ _ : dyad n (flr n u-1) ≤ dyad n (flr n u)).trans (dyad_flr_le n u))
++
++theorem lowerDyad_lt {u : ℝ≥0} (hu : 0 < u) (n : ℕ) : dyad n (flr n u-1) < u := by
++  by_cases h : flr n u = 0
++  · simpa [dyad,h] using hu
++  · refine (lt_of_lt_of_le ?_ (dyad_flr_le n u))
++    unfold dyad
++    exact div_lt_div_of_pos_right (by exact_mod_cast Nat.sub_lt (Nat.pos_of_ne_zero h) zero_lt_one) (by positivity)
++
++/-- The supplied capacity-continuous right-end driver has an adapted
++version at every strictly positive original time. -/
++theorem rightEnd_driver_measurable_version {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    (hA : ∀ u, Measurable[F u] fun x => (X x).η u)
++    {V : Ω → ℝ≥0 → ℝ} (hV : ∀ᵐ x ∂P, (X x).capContinuous (V x))
++    (h : ∀ u t : ℝ≥0, ∀ B, MeasurableSet B →
++      Known P (F t) {x | ∃ s ≤ t, (X x).lastAt u s ∧ V x s ∈ B})
++    {t : ℝ≥0} (ht : 0 < t) :
++    ∃ Z : Ω → ℝ, Measurable[F t] Z ∧ (fun x => V x t) =ᵐ[P] Z := by
++  have hex (n k : ℕ) := measurable_lastRead_version h (dyad n k) t
++  choose Z hZm hZe using hex
++  let k := fun n x => flr n (observedCapacity (X x) t).toNNReal-1
++  have hk (n : ℕ) : Measurable[F t] (k n) := by
++    letI : MeasurableSpace Ω := F t
++    have hc : Measurable (fun x => (observedCapacity (X x) t).toNNReal) :=
++      measurable_real_toNNReal.comp (@measurable_observedCapacity Ω mΩ F X hA t)
++    have hf : Measurable (fun x => flr n (observedCapacity (X x) t).toNNReal) :=
++      Nat.measurable_floor.comp (hc.mul_const _)
++    exact hf.sub_const 1
++  have hstep (n : ℕ) : StronglyMeasurable[F t] (fun x => Z n (k n x) x) := by
++    letI : MeasurableSpace Ω := F t
++    have hm : Measurable (fun p : Ω × ℕ => Z n p.2 p.1) :=
++      measurable_from_prod_countable_left fun k => hZm n k
++    exact (hm.comp (measurable_id.prodMk (hk n))).stronglyMeasurable
++  let Z' := fun x => limUnder atTop fun n => Z n (k n x) x
++  refine ⟨Z',(@StronglyMeasurable.limUnder ℕ Ω ℝ (F t) _ _ atTop _ _ _ _ hstep).measurable,?_⟩
++  have hAll := ae_all_iff.2 fun n => ae_all_iff.2 (hZe n)
++  filter_upwards [hX,hV,hAll] with x hx hv hEq
++  obtain ⟨f,hfc,hfe⟩ := hv
++  let u := (X x).cap t
++  have hu : 0 < u := cap_pos_of_time_pos hx ht
++  have hk' (n : ℕ) : k n x = flr n u-1 := by
++    dsimp [k,u]
++    rw [observedCapacity_eq hx,Real.toNNReal_coe]
++  have he (n : ℕ) : Z n (k n x) x = f (dyad n (flr n u-1)) := by
++    rw [hk',←hEq n (flr n u-1)]
++    obtain ⟨s,hst,hs⟩ := exists_lastAt_before hx (lowerDyad_lt hu n)
++    rw [lastRead_eq hst hs,hfe,Function.comp_apply,hs.1]
++  have hm (n : ℕ) : dyad n (flr n u-1) ∈ range (X x).cap := by
++    obtain ⟨s,_,hs⟩ := exists_lastAt_before hx (lowerDyad_lt hu n)
++    exact ⟨s,hs.1⟩
++  have hlim := (hfc u (mem_range_self t)).tendsto.comp
++    (tendsto_nhdsWithin_iff.2 ⟨lowerDyad_tendsto u,Eventually.of_forall hm⟩)
++  have hz := hlim.congr fun n => (he n).symm
++  change V x t = Z' x
++  rw [hfe,Function.comp_apply,show Z' x = f u from hz.limUnder_eq]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ShiftFormula.lean b/IGBlueprint/Lib/N29_4ShiftFormula.lean
+new file mode 100644
+index 00000000..d9bc22d6
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ShiftFormula.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N29_4ShiftRead
++import IGBlueprint.Lib.N29_4PositiveCap
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- Under the nonzero-period alternative the integer read can be chosen
++constant on the full dense set, since the two support ends agree at zero. -/
++theorem ae_constant_shift_formula {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ)
++    {S : Ω → Set ℝ≥0} {W : Ω → ℝ≥0 → ℝ} {n : Ω → ℝ≥0 → ℤ} {p : ℝ}
++    {M : ChordMeans Ω} (hs : ∀ᵐ x ∂P, Dense (S x) ∧ 0 ∈ S x ∧
++      ∀ t ∈ S x, (X x).formula q w b t (W x t) (n x t*p) (M x t))
++    (hp : AllowedShifts P F X w S W n p) (hp0 : 0 < p) (hc : GreenBrackets P F X M) :
++    ∃ V : Ω → ℝ≥0 → ℝ, ∃ N : Ω → ℤ,
++      (∀ᵐ x ∂P, (X x).capContinuous (V x) ∧ EqOn (V x) (W x) (S x)) ∧
++      (∀ u t : ℝ≥0, ∀ B, MeasurableSet B →
++        Known P (F t) {x | ∃ s ≤ t, (X x).lastAt u s ∧ V x s ∈ B}) ∧
++      ∀ᵐ x ∂P, ∀ t ∈ S x, (X x).formula q w b t (V x t) (N x*p) (M x t) ∧
++        (0 < (X x).cap t → n x t = N x) := by
++  have hconst := ae_integer_shift_constant hX hq hw b hs hp hc
++  rcases hp with ⟨he,_⟩ | ⟨_,_,V,hV,hK⟩
++  · rw [he] at hp0
++    exact False.elim ((lt_irrefl 0) hp0)
++  · let N := fun x => if hx : ∃ t ∈ S x, 0 < (X x).cap t then n x (Classical.choose hx) else 0
++    refine ⟨V,N,hV,hK,?_⟩
++    filter_upwards [hX,hs,hV,hconst] with x hx hS hv hC t ht
++    have hex : ∃ t ∈ S x, 0 < (X x).cap t := by
++      obtain ⟨s,hs',hSs⟩ := hS.1.inter_open_nonempty (Ioi 0) isOpen_Ioi nonempty_Ioi
++      exact ⟨s,hSs,cap_pos_of_time_pos hx hs'⟩
++    have hN (s : ℝ≥0) (hs' : s ∈ S x) (hcap : 0 < (X x).cap s) : n x s = N x := by
++      dsimp [N]
++      rw [dif_pos hex]
++      exact hC s hs' _ (Classical.choose_spec hex).1 hcap (Classical.choose_spec hex).2
++    refine ⟨?_,hN t ht⟩
++    by_cases hpos : 0 < (X x).cap t
++    · rw [hv.2 ht,←hN t ht hpos]
++      exact hS.2.2 t ht
++    · have ht0 : t = 0 := by by_contra! hne; exact hpos (cap_pos_of_time_pos hx (pos_of_ne_zero hne))
++      subst t
++      rw [hv.2 ht]
++      have h := hS.2.2 0 ht
++      refine ⟨h.1,fun φ hφ => ?_⟩
++      rw [h.2 φ hφ]
++      apply integral_congr_ae
++      filter_upwards [] with z
++      unfold HalfPath.forceMean
++      rw [((n29_3 (X x) hx).2.2.2.2.2.1 .left).1,((n29_3 (X x) hx).2.2.2.2.2.1 .right).1]
++      ring
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ShiftLocalize.lean b/IGBlueprint/Lib/N29_4ShiftLocalize.lean
+new file mode 100644
+index 00000000..e6848b44
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ShiftLocalize.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N29_4ShiftMeasurable
++import IGBlueprint.Lib.N29_4GreenFamily
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- Conditioning a martingale on a positive-probability initial event
++preserves its martingale property in the original filtration. -/
++theorem martingale_initial_cond {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {Y : ℝ≥0 → Ω → ℝ}
++    (hY : Martingale Y F P) {D : Set Ω} (hD : MeasurableSet[F 0] D) (h0 : P D ≠ 0) :
++    Martingale Y F ((P D)⁻¹ • P.restrict D) := by
++  let Q := (P D)⁻¹ • P.restrict D
++  have hDm : MeasurableSet D := F.le 0 D hD
++  have hQ : IsProbabilityMeasure Q := ⟨by
++    simp only [Q,Measure.smul_apply,Measure.restrict_apply MeasurableSet.univ,univ_inter,smul_eq_mul]
++    exact ENNReal.inv_mul_cancel h0 (measure_ne_top P D)⟩
++  have hi (t : ℝ≥0) : Integrable (Y t) Q := (hY.integrable t).restrict.smul_measure
++    (ENNReal.inv_ne_top.2 h0)
++  refine ⟨hY.1,fun s t hst => ?_⟩
++  refine (ae_eq_condExp_of_forall_setIntegral_eq (F.le s) (hi t) (fun A _ _ => (hi s).integrableOn)
++    (fun A hA _ => ?_) (hY.1 s).aestronglyMeasurable).symm
++  have hAm : MeasurableSet A := F.le s A hA
++  have hAD : MeasurableSet[F s] (A ∩ D) := hA.inter (F.mono zero_le D hD)
++  simp only [Q,Measure.restrict_smul,integral_smul_measure,Measure.restrict_restrict hAm]
++  rw [hY.setIntegral_eq hst hAD]
++
++/-- A strict-localized Green martingale remains such under conditioning
++on an initial event. -/
++theorem greenLocal_initial_cond {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {ζ : Ω → WithTop ℝ≥0} {Y : ℝ≥0 → Ω → ℝ}
++    (hY : IsContLocalMartingaleBefore F P ζ Y) {D : Set Ω} (hD : MeasurableSet[F 0] D) (h0 : P D ≠ 0) :
++    IsContLocalMartingaleBefore F ((P D)⁻¹ • P.restrict D) ζ Y := by
++  obtain ⟨hc,σ,hσ,hσζ,hσlim,hσm⟩ := hY
++  exact ⟨Measure.ae_smul_measure (ae_restrict_of_ae hc) _,σ,hσ,hσζ,
++    Measure.ae_smul_measure (ae_restrict_of_ae hσlim) _,fun n => martingale_initial_cond (hσm n) hD h0⟩
++
++theorem greenBrackets_initial_cond {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} {M : ChordMeans Ω}
++    (h : GreenBrackets P F X M) {D : Set Ω} (hD : MeasurableSet[F 0] D) (h0 : P D ≠ 0) :
++    GreenBrackets ((P D)⁻¹ • P.restrict D) F X M :=
++  ⟨fun φ => greenLocal_initial_cond (h.1 φ) hD h0,fun φ ψ => greenLocal_initial_cond (h.2 φ ψ) hD h0⟩
++
++/-- The nonzero-period branch admits an initial measurable scalar shift,
++equal to the integer mass at every positive dense cut, and the full
++dense formula with this constant shift. -/
++theorem shifted_initial_read {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} (hF : F.IsRightContinuous) {X : Ω → HalfPath}
++    (hX : ∀ᵐ x ∂P, (X x).valid) (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ)
++    {h : Ω → HField} {M : ChordMeans Ω} (hm : IsMeanProcess P F X h M) (hc : GreenBrackets P F X M)
++    {S : Ω → Set ℝ≥0} {W : Ω → ℝ≥0 → ℝ} {n : Ω → ℝ≥0 → ℤ} {p : ℝ}
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ 0 ∈ S x ∧
++      ∀ t ∈ S x, (X x).formula q w b t (W x t) (n x t*p) (M x t))
++    (hp : AllowedShifts P F X w S W n p) (hp0 : 0 < p) :
++    ∃ V : Ω → ℝ≥0 → ℝ, ∃ e : Ω → ℝ, Measurable[F 0] e ∧
++      (∀ᵐ x ∂P, (X x).capContinuous (V x) ∧ EqOn (V x) (W x) (S x)) ∧
++      (∀ u t : ℝ≥0, ∀ B, MeasurableSet B →
++        Known P (F t) {x | ∃ s ≤ t, (X x).lastAt u s ∧ V x s ∈ B}) ∧
++      ∀ᵐ x ∂P, Dense (S x) ∧ (∀ t ∈ S x, (X x).formula q w b t (V x t) (e x) (M x t) ∧
++        (0 < (X x).cap t → n x t*p = e x)) := by
++  obtain ⟨V,N,hV,hK,hC⟩ := ae_constant_shift_formula hX hq hw b hs hp hp0 hc
++  let m := fun x => (N x : ℝ)*p
++  have hS : ∀ᵐ x ∂P, Dense (S x) ∧ (X x).capContinuous (V x) ∧
++      ∀ t ∈ S x, (X x).formula q w b t (V x t) (m x) (M x t) := by
++    filter_upwards [hs,hV,hC] with x hx hv hc'
++    exact ⟨hx.1,hv.1,fun t ht => (hc' t ht).1⟩
++  obtain ⟨e,he,heq⟩ := measurable_initial_of_positive_versions hF (fun t ht =>
++    shift_measurable_positive hX hA hq hw b hm hc hS hK ht)
++  refine ⟨V,e,he,hV,hK,?_⟩
++  filter_upwards [hs,hC,heq] with x hx hy hz
++  refine ⟨hx.1,fun t ht => ?_⟩
++  rw [←hz]
++  exact ⟨(hy t ht).1,fun ht' => by rw [(hy t ht).2 ht']⟩
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ShiftMeasurable.lean b/IGBlueprint/Lib/N29_4ShiftMeasurable.lean
+new file mode 100644
+index 00000000..76a6edff
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ShiftMeasurable.lean
+@@ -0,0 +1,103 @@
++import IGBlueprint.Lib.N29_4ObservedShift
++import IGBlueprint.Lib.N29_4ShiftFormula
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The constant shift has a measurable version at each strictly positive
++original time. The read uses the observed driver, the geometric marks
++and the conditional means of a countable family of high bumps. -/
++theorem shift_measurable_positive {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ)
++    {M : ChordMeans Ω} {h : Ω → HField} (hm : IsMeanProcess P F X h M)
++    (hc : GreenBrackets P F X M) {S : Ω → Set ℝ≥0} {V : Ω → ℝ≥0 → ℝ} {e : Ω → ℝ}
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ (X x).capContinuous (V x) ∧
++      ∀ t ∈ S x, (X x).formula q w b t (V x t) (e x) (M x t))
++    (hV : ∀ u t : ℝ≥0, ∀ B, MeasurableSet B →
++        Known P (F t) {x | ∃ s ≤ t, (X x).lastAt u s ∧ V x s ∈ B})
++    {t : ℝ≥0} (ht : 0 < t) :
++    ∃ Z : Ω → ℝ, Measurable[F t] Z ∧ e =ᵐ[P] Z := by
++  obtain ⟨v,hv,hve⟩ := rightEnd_driver_measurable_version hX hA (hs.mono fun _ hx => hx.2.1) hV ht
++  let r := fun n : ℕ => (n:ℝ)+2
++  let φ := fun n : ℕ => highBump (r n) (by dsimp [r]; have := Nat.cast_nonneg (α := ℝ) n; linarith)
++  let μ := fun n => P[(fun x => h x (φ n)) | F t]
++  let Z := fun x => limUnder atTop fun n => observedShift (X x) q w b t (v x) (μ n x) (r n)
++  have hZm : Measurable[F t] Z := by
++    have hstep (n : ℕ) : StronglyMeasurable[F t] (fun x => observedShift (X x) q w b t (v x) (μ n x) (r n)) :=
++      (measurable_observedShift hA q w b t (r n) hv stronglyMeasurable_condExp.measurable).stronglyMeasurable
++    exact (@StronglyMeasurable.limUnder ℕ Ω ℝ (F t) _ _ atTop _ _ _ _ hstep).measurable
++  refine ⟨Z,hZm,?_⟩
++  have hmc : ∀ᵐ x ∂P, ∀ n : ℕ, ContinuousOn (fun u => M x u (φ n))
++      {u | (u : WithTop ℝ≥0) < (X x).lifetime (φ n) (φ n)} := ae_all_iff.2 fun n => (hc.1 (φ n)).1
++  have hcond : ∀ᵐ x ∂P, ∀ n : ℕ, (X x).survives (φ n) t → M x t (φ n) = μ n x :=
++    ae_all_iff.2 fun n => hm t (φ n)
++  filter_upwards [hX,hs,hve,hmc,hcond] with x hx hS hVx hC hM
++  obtain ⟨R,hR⟩ := (N29_3.isCompact_image hx.1 t).isBounded.subset_closedBall (0 : ℂ)
++  let B := max R 1+1
++  have hB : 0 < B := by dsimp [B]; linarith [le_max_right R 1]
++  have htrack : (X x).track t ⊆ ball 0 B := hR.trans (closedBall_subset_ball (by dsimp [B]; linarith [le_max_left R 1]))
++  have hHull : fillH ((X x).track t) ⊆ closedBall 0 B :=
++    fillH_subset_closedBall_zero (closure_minimal (htrack.trans ball_subset_closedBall) isClosed_closedBall)
++  have hev : (fun n : ℕ => observedShift (X x) q w b t (v x) (μ n x) (r n)) =ᶠ[atTop] (fun _ => e x) := by
++    filter_upwards [eventually_gt_atTop (⌈8*B+2⌉₊ : ℕ)] with n hn
++    have hr : 8*B+2 < r n := by
++      dsimp [r]
++      have h1 : (8*B+2) ≤ (⌈8*B+2⌉₊:ℝ) := Nat.le_ceil _
++      have h2 : (⌈8*B+2⌉₊:ℝ) < n := by exact_mod_cast hn
++      linarith
++    have hread := dense_high_mean hx hw b (e x) hS.1 (capContinuous_continuous hx hS.2.1)
++      hS.2.2 hB hr htrack (hC n)
++    have hsurv : (X x).survives (φ n) t := (GFF.tsupport_bumpFun_subset zero_lt_one).trans
++      (highBump_survives hx hB hHull hr le_rfl)
++    have hμ := (hM n hsurv).symm.trans hread
++    rw [←hVx,hμ]
++    exact observedShift_eq hx hq hw b ht (V x t) (e x) hB hHull hr
++  exact ((tendsto_const_nhds (x := e x)).congr' hev.symm).limUnder_eq.symm
++
++/-- A scalar with measurable versions at all strictly positive times of a
++right-continuous filtration has a measurable version at time zero. -/
++theorem measurable_initial_of_positive_versions {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} (hF : F.IsRightContinuous) {e : Ω → ℝ}
++    (he : ∀ t : ℝ≥0, 0 < t → ∃ Z : Ω → ℝ, Measurable[F t] Z ∧ e =ᵐ[P] Z) :
++    ∃ Z : Ω → ℝ, Measurable[F 0] Z ∧ e =ᵐ[P] Z := by
++  let t := fun n : ℕ => (1 : ℝ≥0)/((n:ℝ≥0)+1)
++  have ht (n : ℕ) : 0 < t n := by dsimp [t]; positivity
++  have hlim : Tendsto t atTop (𝓝 0) := by
++    rw [←NNReal.tendsto_coe]
++    simpa [t] using (tendsto_one_div_add_atTop_nhds_zero_nat : Tendsto (fun n : ℕ => (1:ℝ)/((n:ℝ)+1)) atTop (𝓝 0))
++  choose Z hZm hZe using fun n => he (t n) (ht n)
++  let Z' := fun x => limUnder atTop fun n => Z n x
++  have hZ (s : ℝ≥0) (hs : 0 < s) : Measurable[F s] Z' := by
++    let Y := fun n x => if t n ≤ s then Z n x else 0
++    have hYm (n : ℕ) : StronglyMeasurable[F s] (Y n) := by
++      dsimp [Y]
++      split_ifs with h
++      · exact ((hZm n).mono (F.mono h) le_rfl).stronglyMeasurable
++      · exact stronglyMeasurable_const
++    have hlimE : ∀ᶠ n in atTop, t n ≤ s := (hlim.eventually (Iio_mem_nhds hs)).mono fun n hn => hn.le
++    have hEq : Z' = fun x => limUnder atTop fun n => Y n x := by
++      funext x
++      unfold Z' limUnder
++      congr 1
++      apply Filter.map_congr
++      filter_upwards [hlimE] with n hn
++      simp [Y,hn]
++    rw [hEq]
++    exact (@StronglyMeasurable.limUnder ℕ Ω ℝ (F s) _ _ atTop _ _ _ _ hYm).measurable
++  refine ⟨Z',?_,?_⟩
++  · intro B hB
++    apply Filtration.IsRightContinuous.measurableSet
++    rw [Filtration.rightCont_eq]
++    exact MeasurableSpace.measurableSet_iInf.2 fun s => MeasurableSpace.measurableSet_iInf.2 fun hs => hZ s hs hB
++  · filter_upwards [ae_all_iff.2 hZe] with x hx
++    exact ((tendsto_const_nhds (x := e x)).congr (fun n => hx n)).limUnder_eq.symm
++
++end IGBlueprint.Lib.N29_4

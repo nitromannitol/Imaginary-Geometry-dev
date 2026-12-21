@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N22_1CanonicalExtendedGapEquation
+#print axioms IGBlueprint.Lib.N22_1.canonical_extended_gap_prefix
+#print axioms IGBlueprint.Lib.N22_1.canonical_extended_gap_equation

@@ -1,0 +1,84 @@
+IGBlueprint/S76Welding.lean:20:33: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace C(ℝ≥0, ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:23:6: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace C(ℝ≥0, ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:23:35: error: Function expected at
+  X
+but this term has type
+  ?m.46
+
+Note: Expected a function because this term is being applied to the argument
+  (min s u)
+IGBlueprint/S76Welding.lean:23:85: error: Function expected at
+  X
+but this term has type
+  ?m.46
+
+Note: Expected a function because this term is being applied to the argument
+  (s + t)
+IGBlueprint/S76Welding.lean:45:28: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace (C(ℝ, ℝ) × PlaneField)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:47:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace C(ℝ≥0, ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:47:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace C(ℝ≥0, ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:48:31: error: Function expected at
+  a
+but this term has type
+  ?m.151 B X G
+
+Note: Expected a function because this term is being applied to the argument
+  t
+IGBlueprint/S76Welding.lean:50:68: error: Invalid projection: Type of
+  a
+is not known; cannot resolve projection `2`
+IGBlueprint/S76Welding.lean:56:23: error: Invalid projection: Type of
+  a
+is not known; cannot resolve projection `1`
+IGBlueprint/S76Welding.lean:58:35: error: Invalid projection: Type of
+  a
+is not known; cannot resolve projection `1`
+IGBlueprint/S76Welding.lean:58:45: error: Invalid projection: Type of
+  a
+is not known; cannot resolve projection `2`
+IGBlueprint/S76Welding.lean:65:31: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace C(ℝ≥0, ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:75:9: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace C(ℝ≥0, ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:77:9: error(lean.unknownIdentifier): Unknown identifier `diskSamples`
+IGBlueprint/S76Welding.lean:80:2: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace ((C(ℝ≥0, ℝ) × C(ℝ≥0, ℝ)) × Fld quantumStrip × ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:81:10: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace C(ℝ≥0, ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:83:10: error(lean.unknownIdentifier): Unknown identifier `diskSamples`
+IGBlueprint/S76Welding.lean:146:9: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace (C(ℝ, ℝ) × PlaneField)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:152:43: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace (Curve × C(ℝ, ℝ) × PlaneField)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:150:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace (C(ℝ, ℝ) × PlaneField)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+IGBlueprint/S76Welding.lean:194:8: warning: declaration uses `sorry`

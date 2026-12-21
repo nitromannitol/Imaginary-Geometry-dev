@@ -1,0 +1,7 @@
+IGBlueprint/CommonGate.lean
+IGBlueprint/Profiles.lean
+IGBlueprint/S27Common.lean
+IGBlueprint/S28Returns.lean
+IGBlueprint/S28Graph.lean
+IGBlueprint/S29Lifts.lean
+IGBlueprint/RegularStarts.lean

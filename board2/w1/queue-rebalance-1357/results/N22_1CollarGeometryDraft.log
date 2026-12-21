@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarGeometryDraft.lean:21:22: error(lean.unknownIdentifier): Unknown identifier `hKne`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarGeometryDraft.lean:42:41: error(lean.unknownIdentifier): Unknown identifier `hKne`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarGeometryDraft.lean:42:50: error: invalid `▸` notation, expected result type of cast is 
+  infDist z K < b
+however, the equality 
+  Eq.symm hz
+of type 
+  m = (fun x => infDist x K) z
+does not contain the expected result type on either the left or the right hand side
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarGeometryDraft.lean:45:61: error(lean.unknownIdentifier): Unknown identifier `hKne`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarGeometryDraft.lean:93:66: error(lean.unknownIdentifier): Unknown identifier `hZne`

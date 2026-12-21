@@ -1,0 +1,7 @@
+'IGBlueprint.Lib.N22_1.extendedCenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.extendedGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.extendedDriver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.continuous_extendedCenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.continuous_extendedGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.continuous_extendedDriver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.extended_angles_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]

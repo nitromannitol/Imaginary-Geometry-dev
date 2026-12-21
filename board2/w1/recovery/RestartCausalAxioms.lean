@@ -1,0 +1,9 @@
+import IGBlueprint.Lib.N21_1DiskTerminalFiberChar
+import IGBlueprint.Lib.N21_1DiskRestartTestCode
+import IGBlueprint.Lib.N21_1DiskCommonSealed
+#print axioms IGBlueprint.Lib.N21_1Pair.diskGauss_fiberChar_of_gen
+#print axioms IGBlueprint.Lib.N21_1Pair.ae_diskGauss_fiberChar
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskRechartTestCode_both
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskRechartTestCode
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskCommonSealed_withStop
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskCommonSealed

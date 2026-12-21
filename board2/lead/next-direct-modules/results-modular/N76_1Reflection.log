@@ -1,0 +1,31 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1Reflection.lean:26:8: warning: Variable name `z` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _z
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1Reflection.lean:90:8: warning: `ContinuousLinearMap.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1Reflection.lean:90:39: warning: `ContinuousLinearMap.add_apply` has been deprecated: Use `add_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.add_apply` to `add_apply x`).
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1Reflection.lean:85:96: error: unsolved goals
+U : Window
+hU : MapsTo star (points U) (points U)
+h : Fld U
+φ : Test U
+h' : Fld U := h ∘SL conjTest hU
+ψ : Test U
+⊢ (h ∘SL conjTest hU) ψ = h ((conjTest hU) ψ)
+'IGBlueprint.Lib.N76_1Reflection.continuous_conjPullK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1Reflection.conj_asTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1Reflection.reflected_choice_apply' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1Reflection.measurable_reflected_choice' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1Reflection.disk_conj' depends on axioms: [propext, Classical.choice, Quot.sound]

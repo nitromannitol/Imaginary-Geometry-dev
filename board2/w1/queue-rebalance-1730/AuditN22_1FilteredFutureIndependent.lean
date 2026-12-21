@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1FilteredFutureIndependent
+#print axioms IGBlueprint.Lib.N22_1.filtered_future_independent

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N76_1PushedTest.push_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1PushedTest.integral_push_density' depends on axioms: [propext, Classical.choice, Quot.sound]

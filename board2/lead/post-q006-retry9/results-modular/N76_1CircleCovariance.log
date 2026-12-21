@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N76_1CircleCovariance.circleKernel_translate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleCovariance.exists_disk_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleCovariance.disk_increment_cov' depends on axioms: [propext, Classical.choice, Quot.sound]

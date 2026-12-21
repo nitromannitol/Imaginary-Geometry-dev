@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.suffix_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.suffix_mapped_cut' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,45 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateNextDraft.lean:35:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateNextDraft.lean:48:20: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?m.457 ⊗ₘ ?m.458).withDensity fun ab => d⁻¹ ab.1
+in the target expression
+  ((μ.toFinite ⊗ₘ K).withDensity fun z => (d z.1)⁻¹) = μ ⊗ₘ K
+
+Ω H Y : Type
+inst✝⁵ : MeasurableSpace Ω
+inst✝⁴ : MeasurableSpace H
+inst✝³ : MeasurableSpace Y
+inst✝² : StandardBorelSpace Y
+inst✝¹ : Nonempty Y
+P : Measure Ω
+A : Ω → H
+F : Ω → Y
+hA : Measurable A
+hF : Measurable F
+inst✝ : SigmaFinite (Measure.map A P)
+J : Measure (H × Y) := Measure.map (fun x => (A x, F x)) P
+μ : Measure H := Measure.map A P
+hJ : J.fst = μ
+d : H → ℝ≥0∞ := ∂μ.toFinite/∂μ
+hd : Measurable d
+hd0 : ∀ᵐ (x : H) ∂μ, d x ≠ 0
+hdt : ∀ᵐ (x : H) ∂μ, d x ≠ ∞
+hμ : μ.withDensity d = μ.toFinite
+R : Measure (H × Y) := J.withDensity (d ∘ Prod.fst)
+hR : R.fst = μ.toFinite
+this : IsFiniteMeasure R
+K : Kernel H Y := R.condKernel
+hK : IsMarkovKernel K
+hpair : R = μ.toFinite ⊗ₘ K
+hdf : Measurable (d ∘ Prod.fst)
+hd0' : ∀ᵐ (z : H × Y) ∂J, d z.1 ≠ 0
+hdt' : ∀ᵐ (z : H × Y) ∂J, d z.1 ≠ ∞
+hrec : (R.withDensity fun z => (d z.1)⁻¹) = J
+hrecμ : (μ.toFinite.withDensity fun x => (d x)⁻¹) = μ
+⊢ ((μ.toFinite ⊗ₘ K).withDensity fun z => (d z.1)⁻¹) = μ ⊗ₘ K

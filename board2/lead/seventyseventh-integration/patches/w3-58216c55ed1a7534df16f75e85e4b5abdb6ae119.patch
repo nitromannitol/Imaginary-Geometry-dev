@@ -1,0 +1,239 @@
+commit 58216c55ed1a7534df16f75e85e4b5abdb6ae119
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Mon Dec 21 00:23:04 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Mon Dec 21 00:23:04 2026 -0500
+
+    Prove regular-seed chart and ordinary bank lift lemmas for 24.3
+
+diff --git a/IGBlueprint/Lib/N24_3BankHeight.lean b/IGBlueprint/Lib/N24_3BankHeight.lean
+new file mode 100644
+index 0000000..a4b31a2
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3BankHeight.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N24_3CircleLift
++import IGBlueprint.Lib.N29_1OldBank
++import IGBlueprint.Lib.PlaneTurn
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- At an ordinary seed, the exact reciprocal Poisson means on
++matched unmarked bank intervals differ by minus chi times the
++difference of the circle angle lifts. This uses the complete force
++jump, including the nonzero ordinary weight 2-k. -/
++theorem ordinary_circle_bank_difference {k U X U' X' θ θ' : ℝ}
++    (hk : flowing k) (hX : X∈Icc 0 fullTurn) (hX' : X'∈Icc 0 fullTurn)
++    (hθ : θ+U∈Ioo 0 fullTurn) (hθ' : θ'+U'∈Ioo 0 fullTurn)
++    (hn : θ+U≠fullTurn-X) (hn' : θ'+U'≠fullTurn-X')
++    (hside : θ+U<fullTurn-X ↔ θ'+U'<fullTurn-X') :
++    let p := Seed.flow k 0 0
++    (CircleWord.reciprocal (-U') (-(U'+X')) p.ρ).harmonic p.q p.C (cis θ')-
++      (CircleWord.reciprocal (-U) (-(U+X)) p.ρ).harmonic p.q p.C (cis θ)
++      = -chi k*(θ'-θ) := by
++  dsimp
++  let p := Seed.flow k 0 0
++  have hp := PlaneTurn.flow_good hk
++  have h1 := N29_1.reciprocal_boundary_mean hp U X hX hθ hn
++  have h2 := N29_1.reciprocal_boundary_mean hp U' X' hX' hθ' hn'
++  have hr : p.r/fullTurn=chi k := by
++    have h := PlaneTurn.flow_turn hk.1
++    change fullTurn*chi k=p.r at h
++    rw [←h,mul_comm,mul_div_cancel_right₀ _ (by unfold fullTurn;positivity : fullTurn≠0)]
++  simp only [add_sub_cancel_right] at h1 h2
++  change (CircleWord.reciprocal (-U') (-(U'+X')) p.ρ).harmonic p.q p.C (cis θ')-
++    (CircleWord.reciprocal (-U) (-(U+X)) p.ρ).harmonic p.q p.C (cis θ)
++      = -chi k*(θ'-θ)
++  rw [h1,h2,hr]
++  by_cases h : θ+U<fullTurn-X
++  · simp only [if_pos h,if_pos (hside.mp h)];ring
++  · simp only [if_neg h,if_neg (fun hh=>h (hside.mpr hh))];ring
++
++/-- At an unmarked point of the reflected reciprocal collar the
++regular physical means match exactly when their logarithm lifts
++obey the chain rule. The two logarithmic correction terms and the
++Poisson-word slope cancel the oriented derivative argument. -/
++theorem ordinary_bank_chain_cancellation {k θ θ' m m' Q Q' L L' a b : ℝ}
++    (hmean : m'-m=-chi k*(θ'-θ))
++    (hlogQ : Q'-Q=b+(θ'-θ))
++    (hlogL : L'-L=2*b+2*(θ'-θ)-(θ'-θ)-a) :
++    m'+2*chi k*Q'-chi k*L'-(m+2*chi k*Q-chi k*L)=chi k*a := by
++  calc
++    _=(m'-m)+2*chi k*(Q'-Q)-chi k*(L'-L) := by ring
++    _=chi k*a := by rw [hmean,hlogQ,hlogL];ring
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3Chart.lean b/IGBlueprint/Lib/N24_3Chart.lean
+new file mode 100644
+index 0000000..98e45f6
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3Chart.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.S24Coordinate
++import IGBlueprint.Lib.N14_1LocalField
++import IGBlueprint.Lib.N4_1CorrA
++import InteractingSLE.Foundations.Loewner.HullKernel
++import SupercriticalConformalCovariance.ZBConformal.Covariance
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint SupercriticalConformalCovariance InteractingSLE
++
++/-- Both coordinate maps in the frozen interior chart are genuine
++conformal bijections on the actual open windows. -/
++theorem chart_bijections {c : InteriorChart} (hc : c.good) :
++    IsConformalBijection c.f (points c.U) (points c.V) ∧
++    IsConformalBijection c.g (points c.V) (points c.U) := by
++  obtain ⟨_,_,_,hf,hbij,hinv,_⟩ := hc
++  have hF : IsConformalBijection c.f (points c.U) (points c.V) := ⟨hf,hbij⟩
++  let g := Function.invFunOn c.f (points c.U)
++  have hG := InteractingSLE.isConformalBijection_invFunOn c.U.isOpen hF
++  have he : EqOn g c.g (points c.V) := by
++    rintro z hz
++    obtain ⟨x,hx,rfl⟩ := hbij.surjOn hz
++    exact (hbij.injOn.leftInvOn_invFunOn hx).trans (hinv.1 hx).symm
++  refine ⟨hF,hG.1.congr (fun z hz=>(he hz).symm),?_⟩
++  exact hG.2.congr he
++
++/-- The image windows and the inverse chart agree on every open
++subwindow of the original chart. -/
++theorem image_points {c : InteriorChart} (hc : c.good) {O : Window}
++    (hO : O ≤ c.U) :
++    points (c.image O)=c.f '' points O ∧
++    IsConformalBijection c.g (points (c.image O)) (points O) ∧
++    c.image O ≤ c.V := by
++  obtain ⟨hf,hg⟩ := chart_bijections hc
++  have hfo := hf.1.mono hO
++  have hfi := hf.2.injOn.mono hO
++  have hOpen : IsOpen (c.f '' points O) :=
++    SmallGammaGeodesics.CC.isOpen_image_conf O.isOpen hfo hfi
++  have he : points (c.image O)=c.f '' points O := by
++    unfold InteriorChart.image
++    exact interior_eq_iff_isOpen.2 hOpen
++  have hsub : c.image O ≤ c.V := by
++    intro z hz
++    change z∈points (c.image O) at hz
++    rw [he] at hz
++    obtain ⟨x,hx,rfl⟩ := hz
++    exact hf.2.mapsTo (hO hx)
++  refine ⟨he,⟨hg.1.mono hsub,?_,hg.2.injOn.mono hsub,?_⟩,hsub⟩
++  · intro z hz
++    change z∈points (c.image O) at hz
++    rw [he] at hz
++    obtain ⟨x,hx,rfl⟩ := hz
++    rw [hc.2.2.2.2.2.1.1 (hO hx)]
++    exact hx
++  · intro z hz
++    refine ⟨c.f z,he.symm ▸ mem_image_of_mem _ hz,?_⟩
++    exact hc.2.2.2.2.2.1.1 (hO hz)
++
++/-- The image of a compactly enclosed connected exit window is again a
++compactly enclosed connected exit window. -/
++theorem image_exitWindow {c : InteriorChart} (hc : c.good) {B : Window}
++    (hB : exitWindow B c.U) : exitWindow (c.image B) c.V := by
++  obtain ⟨hB0,hBc,hK,hKU⟩ := hB
++  have hBU : B≤c.U := subset_closure.trans hKU
++  obtain ⟨he,_,hsub⟩ := image_points hc hBU
++  have hf := (chart_bijections hc).1
++  have hcont := hf.1.continuousOn
++  have hK' : IsCompact (c.f '' closure (points B)) := hK.image_of_continuousOn (hcont.mono hKU)
++  have hclosed : IsClosed (c.f '' closure (points B)) := hK'.isClosed
++  have hcl : closure (points (c.image B))⊆c.f '' closure (points B) := by
++    apply closure_minimal _ hclosed
++    rw [he]
++    exact image_mono subset_closure
++  refine ⟨?_,?_,hK'.of_isClosed_subset isClosed_closure hcl,hcl.trans (image_subset_iff.2 fun z hz=>hf.2.mapsTo (hKU hz))⟩
++  · rw [he,←hc.2.2.1]
++    exact mem_image_of_mem _ hB0
++  · rw [he]
++    exact hBc.image _ (hcont.mono hBU)
++
++/-- Harmonic regular means are carried to harmonic regular means by the
++actual inverse conformal chart and its continuous derivative lift. -/
++theorem image_mean_harmonic {c : InteriorChart} (hc : c.good) {m : ℂ → ℝ}
++    (hm : Harmonic (points c.U) m) (k : ℝ) : Harmonic (points c.V) (c.imageMean k m) := by
++  have hg := (chart_bijections hc).2
++  have ha := N4_1.harmonicOnNhd_lift c.V.isOpen hg.1 hc.2.2.2.2.2.2
++  have hmg : InnerProductSpace.HarmonicOnNhd (m ∘ c.g) (points c.V) := by
++    intro z hz
++    exact N4_1.harmonicAt_comp (hm _ (hg.2.mapsTo hz)) (hg.1.analyticAt (c.V.isOpen.mem_nhds hz))
++  intro z hz
++  exact (hmg z hz).sub ((ha z hz).const_smul (c:=chi k))
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3CircleLift.lean b/IGBlueprint/Lib/N24_3CircleLift.lean
+new file mode 100644
+index 0000000..2512b39
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3CircleLift.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.RadialFlow
++import IGBlueprint.Lib.N4_1CorrA
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- Real-oriented differentiation of the transition on the circle.
++The derivative argument is the actual difference of lifted angles,
++with the positive real stretch supplying its modulus. -/
++theorem circle_transition_argument {F : ℂ → ℂ} {ell : ℝ → ℝ} {x d : ℝ}
++    (hF : DifferentiableAt ℂ F (cis x)) (hd : HasDerivAt ell d x) (hdp : 0<d)
++    (he : (fun y=>F (cis y))=ᶠ[𝓝 x] (fun y=>cis (ell y))) :
++    ArgOf (ell x-x) (deriv F (cis x)) := by
++  have hcis (y : ℝ) : HasDerivAt (fun θ : ℝ=>cis θ) (cis y*Complex.I) y := by
++    have H := ((hasDerivAt_id y).ofReal_comp.mul_const Complex.I).cexp
++    simpa [cis] using H
++  have hleft := hF.hasDerivAt.comp x (hcis x)
++  have hright := (hcis (ell x)).scomp x hd
++  have heq := hleft.unique (hright.congr_of_eventuallyEq he)
++  have hcisne (y : ℝ) : cis y≠0 := Complex.exp_ne_zero _
++  have hm : deriv F (cis x)=(d:ℂ)*cis (ell x-x) := by
++    have he' : deriv F (cis x)*(cis x*Complex.I)=(d:ℂ)*(cis (ell x)*Complex.I) := by
++      simpa [smul_eq_mul] using heq
++    apply mul_right_cancel₀ (mul_ne_zero (hcisne x) Complex.I_ne_zero)
++    rw [he']
++    have hphase : cis (ell x-x)*cis x=cis (ell x) := by
++      unfold cis
++      rw [←Complex.exp_add]
++      congr 1
++      push_cast
++      ring
++    calc (d:ℂ)*(cis (ell x)*Complex.I)=(d:ℂ)*((cis (ell x-x)*cis x)*Complex.I) := by rw [hphase]
++    _=(d:ℂ)*cis (ell x-x)*(cis x*Complex.I) := by ring
++  refine ⟨?_,?_⟩
++  · rw [hm]
++    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr hdp.ne') (hcisne _)
++  · rw [hm]
++    simp [norm_mul,norm_cis,Complex.norm_real,abs_of_pos hdp]
++
++/-- The argument-jump quotient at a marked circle point has a nonzero
++finite extension there. This is the actual divided difference used
++when coincident mark jumps cancel. -/
++theorem circle_mark_ratio_limit {F : ℂ → ℂ} {y : ℂ}
++    (hy : y≠0) (hFy : F y≠0) (hF : DifferentiableAt ℂ F y)
++    (hder : deriv F y≠0) :
++    Tendsto (fun z=>(1-F z/F y)/(1-z/y)) (𝓝[≠] y)
++      (𝓝 (y/F y*deriv F y)) ∧ y/F y*deriv F y≠0 := by
++  refine ⟨?_,mul_ne_zero (div_ne_zero hy hFy) hder⟩
++  have h := (hF.hasDerivAt.tendsto_slope.const_mul (y/F y))
++  refine h.congr' ?_
++  filter_upwards [self_mem_nhdsWithin] with z hz
++  have hzy : z≠y := hz
++  simp only [slope,smul_eq_mul,vsub_eq_sub]
++  have hden : 1-z/y≠0 := by
++    intro hh
++    have he : z/y=1 := by linear_combination -hh
++    have he' := (div_eq_iff hy).1 he
++    exact hzy (by simpa using he')
++  field_simp [hy,hFy,hzy,sub_ne_zero.mpr hzy,hden] <;> ring
++
++end IGBlueprint.Lib.N24_3

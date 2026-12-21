@@ -1,0 +1,436 @@
+commit 72177ad94256415233292c0f7400a003d6cce8c8
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:49:07 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:49:07 2026 -0500
+
+    Transport common active cutoff readings in the full original Green energy.
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientLost.lean b/IGBlueprint/Lib/N4_1AmbientLost.lean
+new file mode 100644
+index 0000000..1d1b9f0
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientLost.lean
+@@ -0,0 +1,35 @@
++import IGBlueprint.Couplings
++import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
++
++/-! At a point that has left both active components, the difference of
++the ambient means is zero. The continuous integrated innovation reads
++the two corrected restarted means until their common loss time and
++retains its value afterwards. No assumption on the trace area is made. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology Complex
++open scoped NNReal
++namespace IGBlueprint.Lib.N4_1
++
++/-- The corrected actual restart means have a common zero difference at
++loss, using their uniform collar estimate and the continuous integrated
++innovation across the loss time. -/
++theorem lost_mean_zero {q : ℝ} {w v : ℝ → Word} {z y : ℝ → ℂ} {A B D : ℝ → ℝ} {σ T K : ℝ}
++    (hσT : σ ≤ T)
++    (hlim : Tendsto (fun u => (z u).im) (𝓝[<] σ) (𝓝 0))
++    (hbound : ∀ᶠ u in 𝓝[<] σ,
++      |((w u).mean q (z u) - chi q * A u) -
++        ((v u).mean q (y u) - chi q * B u)| ≤ K * (z u).im)
++    (hactive : ∀ᶠ u in 𝓝[<] σ, D u =
++      ((w u).mean q (z u) - chi q * A u) -
++        ((v u).mean q (y u) - chi q * B u))
++    (hcont : ContinuousWithinAt D (Iio σ) σ) (hfrozen : ∀ u ≥ σ, D u = D σ) : D T = 0 := by
++  have hDlim : Tendsto D (𝓝[<] σ) (𝓝 0) := by
++    apply squeeze_zero_norm' ?_ (by simpa only [mul_zero] using hlim.const_mul K)
++    filter_upwards [hbound,hactive] with u h1 h2
++    rw [Real.norm_eq_abs,h2]
++    exact h1
++  rw [hfrozen T hσT]
++  exact tendsto_nhds_unique hcont hDlim
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientMeanCut.lean b/IGBlueprint/Lib/N4_1AmbientMeanCut.lean
+new file mode 100644
+index 0000000..ebd546f
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientMeanCut.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N4_1PairFieldCutRead
++import Mathlib.MeasureTheory.Integral.DominatedConvergence
++
++/-! The active Cameron--Martin mean shift must reproduce the difference
++of the actual ambient means. A locally integrable difference supported
++on the active part passes through the common smooth cutoffs. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++namespace IGBlueprint.Lib.N4_1
++
++/-- The common active shift has the exact tested ambient mean difference
++as its cutoff limit, if that difference is represented by the active
++profile extended by zero. This includes lost sets of positive area. -/
++theorem active_mean_cut_limit {U D S Ob : Window} {g : ℂ → ℂ}
++    (hG : IsConformalBijection g D S) (hS : S ≤ Ob)
++    (M N : Fld U) (d : ℂ → ℝ) (φ : Test U)
++    {φn : ℕ → Test U} (hs : ∀ n, tsupport (φn n : ℂ → ℝ) ⊆ points D)
++    {χ : ℕ → ℂ → ℝ} (hχ : ∀ n, Measurable (χ n))
++    (hχ01 : ∀ n z, χ n z ∈ Icc 0 1) (hcut : ∀ n z, φn n z = χ n z * φ z)
++    (hlim : ∀ z ∈ points D, ∀ᶠ n in atTop, χ n z = 1)
++    (hInt : Integrable (fun z => (points D).indicator (d ∘ g) z * φ z))
++    (hmean : N φ - M φ = ∫ z, (points D).indicator (d ∘ g) z * φ z) :
++    Tendsto (fun n => against d (common_active_test hG hS (φn n) (hs n))) atTop
++      (𝓝 (N φ - M φ)) := by
++  let F (z : ℂ) := (points D).indicator (d ∘ g) z * φ z
++  have hread (n : ℕ) : against d (common_active_test hG hS (φn n) (hs n)) =
++      ∫ z, χ n z * F z := by
++    let φD : Test D := ⟨φn n,(φn n).contDiff,(φn n).hasCompactSupport,hs n⟩
++    have hχval : (common_active_test hG hS (φn n) (hs n) : ℂ → ℝ) =
++        (confPushTest hG φD : ℂ → ℝ) := by
++      unfold common_active_test
++      rw [N2_3R.asTest_eq hS]
++      simp [N2_3R.incl,TestFunction.monoCLM_apply,hS]
++      rfl
++    unfold against
++    rw [hχval,integral_mul_confPushTest]
++    apply integral_congr_ae
++    exact ae_of_all _ fun z => by
++      change d (g z) * φn n z = χ n z * ((points D).indicator (d ∘ g) z * φ z)
++      by_cases hz : z ∈ points D
++      · rw [hcut,indicator_of_mem hz]
++        simp only [Function.comp_apply]
++        ring
++      · have hz' : φn n z = 0 := image_eq_zero_of_notMem_tsupport fun hh => hz (hs n hh)
++        simp only [hz',indicator_of_notMem hz,mul_zero,zero_mul]
++  simp_rw [hread]
++  rw [hmean]
++  refine tendsto_integral_of_dominated_convergence (fun z => ‖F z‖)
++    (fun n => (hχ n).aestronglyMeasurable.mul hInt.aestronglyMeasurable) hInt.norm
++    (fun n => Eventually.of_forall fun z => ?_) (Eventually.of_forall fun z => ?_)
++  · rw [norm_mul,Real.norm_eq_abs,abs_of_nonneg (hχ01 n z).1]
++    exact mul_le_of_le_one_left (norm_nonneg _) (hχ01 n z).2
++  · by_cases hz : z ∈ points D
++    · refine tendsto_const_nhds.congr' ?_
++      filter_upwards [hlim z hz] with n hn
++      rw [hn,one_mul]
++    · have hzero : F z = 0 := by unfold F; rw [indicator_of_notMem hz,zero_mul]
++      change Tendsto (fun n => χ n z * F z) atTop (𝓝 (F z)); rw [hzero]; simpa only [mul_zero] using (tendsto_const_nhds (x := (0 : ℝ)) : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1NoiseActiveCutoff.lean b/IGBlueprint/Lib/N4_1NoiseActiveCutoff.lean
+new file mode 100644
+index 0000000..a05ba83
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1NoiseActiveCutoff.lean
+@@ -0,0 +1,34 @@
++import IGBlueprint.Fields
++import LQGMetric.Field.StandardBorelDistOn
++import Mathlib.Geometry.Manifold.PartitionOfUnity
++
++/-! Common smooth cutoffs of the initial ambient tests on the surviving
++open component. They eventually equal one at every surviving point and
++vanish outside that component, including on the lost trace. -/
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open MeasureTheory Set Filter Topology Metric LQGMetric
++namespace IGBlueprint.Lib.N4_1
++
++/-- A single sequence of smooth cutoffs for all ambient tests in an open
++active observation. No regularity of the boundary is used. -/
++theorem exists_active_cutoffs (D : Window) :
++    ∃ χ : ℕ → Test D, (∀ n z, χ n z ∈ Icc 0 1) ∧
++      ∀ z ∈ points D, ∀ᶠ n in atTop, χ n z = 1 := by
++  have hex (n : ℕ) : ∃ χ : Test D, (∀ z, χ z ∈ Icc 0 1) ∧ EqOn χ 1 (exhaustK D n) := by
++    obtain ⟨W,hWo,hKW,hWU,hWc⟩ := exists_open_between_and_isCompact_closure
++      (exhaustK D n).isCompact D.isOpen (exhaustK_subset D n)
++    obtain ⟨χ,hχ,hχrange,hχsupp,hχone⟩ := exists_contDiff_support_eq_eq_one_iff
++      (n := (⊤ : ℕ∞)) hWo (exhaustK D n).isCompact.isClosed hKW
++    have hts : tsupport χ = closure W := by rw [tsupport,hχsupp]
++    refine ⟨⟨χ,hχ,by rwa [HasCompactSupport,hts],by rwa [hts]⟩,fun z => hχrange ⟨z,rfl⟩,?_⟩
++    exact fun z hz => (hχone z).1 hz
++  choose χ hχ hOne using hex
++  refine ⟨χ,hχ,fun z hz => ?_⟩
++  have hz' : ({z} : Set ℂ) ⊆ D := singleton_subset_iff.2 hz
++  obtain ⟨n,hn⟩ := exists_exhaustK_superset D isCompact_singleton hz'
++  filter_upwards [eventually_ge_atTop n] with m hm
++  exact hOne m ((exhaustK_mono D hm) (hn (mem_singleton z)))
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1NoiseCutTransport.lean b/IGBlueprint/Lib/N4_1NoiseCutTransport.lean
+new file mode 100644
+index 0000000..6a9d1a8
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1NoiseCutTransport.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N4_1NoiseLaunchTransport
++import IGBlueprint.Lib.N4_1NoiseHalfL2
++
++/-! Transfer a common initial smooth cutoff sequence to the actual ambient
++launch coordinate. It converges in the full active Green energy, even
++if the removed trace has positive area. -/
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open MeasureTheory Set Filter Topology Complex
++open scoped RealInnerProductSpace
++open SupercriticalConformalCovariance
++namespace IGBlueprint.Lib.N4_1
++open InteractingSLE.LocalSets InteractingSLE.LocalExt QuantumZipper.Thm11Asm
++
++/-- A common initial cutoff, eventually one at surviving points, converges
++in the Green covariance norm in the original launch coordinate. -/
++theorem active_pushed_cut_tendsto {U V : Window} {f : ℂ → ℂ}
++    (hf : IsConformalBijection f U V) {DA : Set ℂ} (hDA : IsOpen DA) (hDAH : DA ⊆ H)
++    (p : Test U →ₗ[ℝ] HTest) (hread : ∀ u φ, against u (p φ) = against (u ∘ f) φ)
++    (φ : Test U) {φn : ℕ → Test U} {χ : ℕ → ℂ → ℝ}
++    (hcut : ∀ n z, φn n z = χ n z * φ z) (h01 : ∀ n z, χ n z ∈ Icc 0 1)
++    (hlim : ∀ z ∈ points U, f z ∈ DA → ∀ᶠ n in atTop, χ n z = 1) :
++    Tendsto (fun n => covVec DA (p (φn n))) atTop (𝓝 (covVec DA (p φ))) := by
++  have hpzero (ψ : Test U) {z : ℂ} (hz : z ∉ points V) : p ψ z = 0 := by
++    have he := launch_push_eq_confPush hf p hread ψ
++    rw [show p ψ z = confPushTest hf ψ z from congrFun he z]
++    exact image_eq_zero_of_notMem_tsupport (fun hs => hz ((confPushTest hf ψ).tsupport_subset hs))
++  have hpval (n : ℕ) (z : ℂ) (hz : z ∈ points V) :
++      p (φn n) z = χ n (Function.invFunOn f (points U) z) * p φ z := by
++    have e1 := congrFun (launch_push_eq_confPush hf p hread (φn n)) z
++    have e2 := congrFun (launch_push_eq_confPush hf p hread φ) z
++    rw [e1,e2]
++    change ((points V).indicator (fun y => ‖deriv (Function.invFunOn f (points U)) y‖^2 *
++      φn n (Function.invFunOn f (points U) y)) z) =
++      χ n (Function.invFunOn f (points U) z) * ((points V).indicator (fun y =>
++      ‖deriv (Function.invFunOn f (points U)) y‖^2 * φ (Function.invFunOn f (points U) y)) z)
++    rw [indicator_of_mem hz,indicator_of_mem hz,hcut]
++    ring
++  let ψ (n : ℕ) := p φ - p (φn n)
++  have hb (n : ℕ) (z : ℂ) : |ψ n z| ≤ |p φ z| := by
++    change |p φ z - p (φn n) z| ≤ |p φ z|
++    by_cases hz : z ∈ points V
++    · rw [hpval n z hz,show p φ z-χ n (Function.invFunOn f (points U) z)*p φ z =
++          (1-χ n (Function.invFunOn f (points U) z))*p φ z by ring,abs_mul,
++        abs_of_nonneg (sub_nonneg.2 (h01 n _).2)]
++      exact mul_le_of_le_one_left (abs_nonneg _) (by linarith [(h01 n (Function.invFunOn f (points U) z)).1])
++    · simp [hpzero φ hz,hpzero (φn n) hz]
++  have hs (n : ℕ) : tsupport (ψ n : ℂ → ℝ) ⊆ tsupport (p φ : ℂ → ℝ) := by
++    apply closure_mono
++    intro z hz
++    by_contra hn
++    exact hz (abs_eq_zero.mp (le_antisymm (by simpa only [Function.notMem_support.1 hn,abs_zero] using hb n z) (abs_nonneg _)))
++  obtain ⟨L,hL⟩ := (p φ).hasCompactSupport.exists_bound_of_continuous (p φ).continuous
++  have hlimψ (z : ℂ) (hz : z ∈ DA) : Tendsto (fun n => ψ n z) atTop (𝓝 0) := by
++    by_cases hzV : z ∈ points V
++    · have hzV' : z ∈ (V : Set ℂ) := hzV
++      have hzIm : z ∈ f '' (U : Set ℂ) := by rw [hf.2.image_eq]; exact hzV'
++      obtain ⟨y,hy,rfl⟩ := hzIm
++      have hInv : Function.invFunOn f (points U) (f y) = y := hf.2.injOn.leftInvOn_invFunOn hy
++      refine tendsto_const_nhds.congr' ?_
++      filter_upwards [hlim y hy hz] with n hn
++      change 0 = p φ (f y) - p (φn n) (f y)
++      rw [hpval n _ (hf.2.mapsTo hy),hInv,hn,one_mul,sub_self]
++    · refine tendsto_const_nhds.congr' (Eventually.of_forall fun n => ?_)
++      change 0 = p φ z-p (φn n) z
++      rw [hpzero φ hzV,hpzero (φn n) hzV,sub_self]
++  have hv := greenCov_halfplane_cutoff_limit hDA hDAH (p φ).hasCompactSupport.isCompact hs
++    (fun n z _ => (hb n z).trans (by simpa [Real.norm_eq_abs] using hL z)) (fun z hz => hlimψ z hz.2)
++  have hv' : Tendsto (fun n => ‖covVec DA (p φ) - covVec DA (p (φn n))‖^2) atTop (𝓝 0) := by
++    unfold greenCov at hv
++    simp_rw [zeroGFFTestCov_self_eq_norm_sq hDA hDAH] at hv
++    simpa only [ψ,covVec_sub hDA hDAH] using hv
++  have hn := hv'.sqrt
++  rw [Real.sqrt_zero] at hn
++  simp_rw [Real.sqrt_sq (norm_nonneg _)] at hn
++  apply tendsto_iff_norm_sub_tendsto_zero.2
++  simpa only [norm_sub_rev] using hn
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1PairFieldCutLinear.lean b/IGBlueprint/Lib/N4_1PairFieldCutLinear.lean
+new file mode 100644
+index 0000000..426a532
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1PairFieldCutLinear.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N4_1PairFieldCutRead
++import IGBlueprint.Lib.N4_1NoiseActiveCutoff
++
++/-! Linear common cut readings of arbitrary ambient test combinations. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++namespace IGBlueprint.Lib.N4_1
++
++/-- The same cutoff acts linearly on every initial ambient test. -/
++def activeCut {U D : Window} (χ : Test D) : Test U →ₗ[ℝ] Test U where
++  toFun φ := ⟨fun z => χ z * φ z,χ.contDiff.mul φ.contDiff,φ.hasCompactSupport.mul_left,
++    tsupport_mul_subset_right.trans φ.tsupport_subset⟩
++  map_add' φ ψ := by ext z; change χ z * (φ z+ψ z) = χ z*φ z+χ z*ψ z; ring
++  map_smul' a φ := by ext z; change χ z*(a*φ z) = a*(χ z*φ z); ring
++
++theorem activeCut_support {U D : Window} (χ : Test D) (φ : Test U) :
++    tsupport (activeCut χ φ : ℂ → ℝ) ⊆ points D :=
++  tsupport_mul_subset_left.trans χ.tsupport_subset
++
++/-- View the product as a test in the active component. -/
++def activeCutTo {U D : Window} (χ : Test D) : Test U →ₗ[ℝ] Test D where
++  toFun φ := ⟨activeCut χ φ,(activeCut χ φ).contDiff,(activeCut χ φ).hasCompactSupport,activeCut_support χ φ⟩
++  map_add' φ ψ := by ext z; change χ z*(φ z+ψ z)=χ z*φ z+χ z*ψ z; ring
++  map_smul' a φ := by ext z; change χ z*(a*φ z)=a*(χ z*φ z); ring
++
++/-- Common linear readings in the unzipped observation. -/
++def activeCutRead {U D S Ob : Window} {g : ℂ → ℂ} (hG : IsConformalBijection g D S)
++    (hS : S ≤ Ob) (χ : Test D) : Test U →ₗ[ℝ] Test Ob :=
++  (N2_3R.incl S Ob).toLinearMap.comp ((confPushTest hG).toLinearMap.comp (activeCutTo χ))
++
++theorem activeCutRead_eq {U D S Ob : Window} {g : ℂ → ℂ} (hG : IsConformalBijection g D S)
++    (hS : S ≤ Ob) (χ : Test D) (φ : Test U) :
++    activeCutRead hG hS χ φ = common_active_test hG hS (activeCut χ φ) (activeCut_support χ φ) := by
++  unfold activeCutRead common_active_test
++  rw [N2_3R.asTest_eq hS]
++  rfl
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1PairFieldCutRead.lean b/IGBlueprint/Lib/N4_1PairFieldCutRead.lean
+new file mode 100644
+index 0000000..1871904
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1PairFieldCutRead.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N4_1NoiseLaunchTransport
++import IGBlueprint.Lib.N2_3Restrict
++
++/-! The common initial active test cut transports to the same tested
++read through the two normalized unzipped charts. The covariance of the
++original full active component is retained. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Topology
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++namespace IGBlueprint.Lib.N4_1
++
++/-- The common pushed test of a compactly supported initial active cut. -/
++def common_active_test {U D S Ob : Window} {g : ℂ → ℂ} (hG : IsConformalBijection g D S)
++    (hS : S ≤ Ob) (φ : Test U) (hφ : tsupport (φ : ℂ → ℝ) ⊆ points D) : Test Ob :=
++  asTest Ob (confPushTest hG ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ⟩)
++
++/-- Exact active Green covariance under the composite unzipping chart.
++The common cut is supported in the common initial active region; the
++original active domain may extend arbitrarily far outside the protected
++observation. -/
++theorem active_cut_covariance {U D E DA S Ob : Window} {fA gA g fI : ℂ → ℂ}
++    (hFA : IsConformalBijection fA D E) (hED : E ≤ DA)
++    (hGA : IsConformalBijection gA DA hWin) (hG : IsConformalBijection g D S) (hS : S ≤ Ob)
++    (pA : Test U → HTest) (hAread : ∀ u φ, against u (pA φ) = against (u ∘ fA) φ)
++    (pI : Test Ob → HTest) (hIread : ∀ u φ, against u (pI φ) = against (u ∘ fI) φ)
++    (hcomm : ∀ z ∈ points D, gA (fA z) = fI (g z))
++    (φ : Test U) (hφ : tsupport (φ : ℂ → ℝ) ⊆ points D) :
++    let χ := common_active_test hG hS φ hφ
++    greenCov (points DA) (pA φ) (pA φ) = greenCov H (pI χ) (pI χ) := by
++  let φD : Test D := ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ⟩
++  let qA := confPushTest hFA φD
++  have hAeq : (pA φ : ℂ → ℝ) = (qA : ℂ → ℝ) := by
++    apply test_eq_of_integral_pairings
++    intro u
++    exact (hAread u φ).trans (integral_mul_confPushTest hFA φD u).symm
++  have hAs : tsupport (pA φ : ℂ → ℝ) ⊆ points DA := by
++    rw [hAeq]
++    exact qA.tsupport_subset.trans hED
++  let φA : Test DA := ⟨pA φ,(pA φ).contDiff,(pA φ).hasCompactSupport,hAs⟩
++  let χ := common_active_test hG hS φ hφ
++  have hχval : (χ : ℂ → ℝ) = (confPushTest hG φD : ℂ → ℝ) := by
++    unfold χ common_active_test
++    rw [N2_3R.asTest_eq hS]
++    simp [N2_3R.incl,TestFunction.monoCLM_apply,hS]
++    rfl
++  have hIeq : (pI χ : ℂ → ℝ) = (confPushTest hGA φA : ℂ → ℝ) := by
++    apply test_eq_of_integral_pairings
++    intro u
++    calc
++      ∫ y, u y * pI χ y = ∫ z, u (fI z) * χ z := hIread u χ
++      _ = ∫ z, u (fI z) * confPushTest hG φD z := by rw [hχval]
++      _ = ∫ z, u (fI (g z)) * φD z := integral_mul_confPushTest hG φD (u ∘ fI)
++      _ = ∫ z, u (gA (fA z)) * φ z := by
++        apply integral_congr_ae
++        exact ae_of_all _ fun z => by
++          change u (fI (g z)) * φ z = u (gA (fA z)) * φ z
++          by_cases hz : z ∈ points D
++          · rw [hcomm z hz]
++          · rw [image_eq_zero_of_notMem_tsupport (f := (φ : ℂ → ℝ)) (fun hs => hz (hφ hs)),mul_zero,mul_zero]
++      _ = ∫ z, u (gA z) * pA φ z := (hAread (u ∘ gA) φ).symm
++      _ = ∫ y, u y * confPushTest hGA φA y := (integral_mul_confPushTest hGA φA u).symm
++  change greenCov (points DA) (pA φ) (pA φ) = greenCov H (pI χ) (pI χ)
++  rw [hIeq]
++  exact (zeroGFFTestCov_conformal hGA φA φA).symm
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1PairFieldCutVariance.lean b/IGBlueprint/Lib/N4_1PairFieldCutVariance.lean
+new file mode 100644
+index 0000000..986af62
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1PairFieldCutVariance.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N4_1PairFieldCutLinear
++import IGBlueprint.Lib.N4_1NoiseCutTransport
++import IGBlueprint.Lib.N4_1PairFieldActiveLimit
++
++/-! Exact active variance limits and Cauchy bounds for common linear
++cutoff readings, in the original full launch component. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++namespace IGBlueprint.Lib.N4_1
++open InteractingSLE.LocalSets InteractingSLE.LocalExt QuantumZipper.Thm11Asm
++
++theorem active_cut_variance_limits {U V D E DA S Ob : Window} {fA gA g fI : ℂ → ℂ}
++    (hFA : IsConformalBijection fA D E) (hFV : IsConformalBijection fA U V)
++    (hED : E ≤ DA) (hDAH : points DA ⊆ H)
++    (hGA : IsConformalBijection gA DA hWin) (hG : IsConformalBijection g D S) (hS : S ≤ Ob)
++    (pA : Test U →ₗ[ℝ] HTest) (hAread : ∀ u φ, against u (pA φ) = against (u ∘ fA) φ)
++    (pI : Test Ob → HTest) (hIread : ∀ u φ, against u (pI φ) = against (u ∘ fI) φ)
++    (hcomm : ∀ z ∈ points D, gA (fA z) = fI (g z))
++    (χ : ℕ → Test D) (h01 : ∀ n z, χ n z ∈ Icc 0 1)
++    (hlim : ∀ z ∈ points U, fA z ∈ points DA → ∀ᶠ n in atTop, χ n z = 1) :
++    let r := activeCutRead (U := U) hG hS ∘ χ
++    let v := fun φ : Test Ob => greenCov H (pI φ) (pI φ)
++    (∀ φ, Tendsto (fun n => v (r n φ)) atTop (𝓝 (greenCov (points DA) (pA φ) (pA φ)))) ∧
++    (∀ φ, ∀ ε : ℝ, 0 < ε → ∃ K : ℕ, ∀ n ≥ K, ∀ k ≥ K, v (r n φ-r k φ) ≤ ε^2) := by
++  let r := activeCutRead (U := U) hG hS ∘ χ
++  let v := fun φ : Test Ob => greenCov H (pI φ) (pI φ)
++  have hv (φ : Test U) (n : ℕ) :
++      v (r n φ) = greenCov (points DA) (pA (activeCut (χ n) φ)) (pA (activeCut (χ n) φ)) := by
++    change greenCov H (pI (activeCutRead hG hS (χ n) φ)) (pI (activeCutRead hG hS (χ n) φ)) = _
++    rw [activeCutRead_eq]
++    exact (active_cut_covariance hFA hED hGA hG hS pA hAread pI hIread hcomm
++      (activeCut (χ n) φ) (activeCut_support (χ n) φ)).symm
++  have hconv (φ : Test U) : Tendsto (fun n => covVec (points DA) (pA (activeCut (χ n) φ))) atTop
++      (𝓝 (covVec (points DA) (pA φ))) :=
++    active_pushed_cut_tendsto hFV DA.isOpen hDAH pA hAread φ (fun _ _ => rfl) h01 hlim
++  refine ⟨fun φ => ?_,fun φ ε hε => ?_⟩
++  · change Tendsto (fun n => v (r n φ)) atTop (𝓝 (greenCov (points DA) (pA φ) (pA φ)))
++    simp_rw [hv]
++    unfold greenCov
++    simp_rw [zeroGFFTestCov_self_eq_norm_sq (U := points DA) DA.isOpen hDAH]
++    exact ((hconv φ).norm).pow 2
++  · obtain ⟨K,hK⟩ := Metric.tendsto_atTop.1 (hconv φ) (ε/2) (by positivity)
++    refine ⟨K,fun n hn k hk => ?_⟩
++    let ξ := activeCut (χ n) φ - activeCut (χ k) φ
++    have hs : tsupport (ξ : ℂ → ℝ) ⊆ points D :=
++      (tsupport_sub _ _).trans (union_subset (activeCut_support (χ n) φ) (activeCut_support (χ k) φ))
++    have hread : r n φ-r k φ = common_active_test hG hS ξ hs := by
++      change (N2_3R.incl S Ob) (confPushTest hG (activeCutTo (χ n) φ)) -
++        (N2_3R.incl S Ob) (confPushTest hG (activeCutTo (χ k) φ)) = _
++      unfold common_active_test
++      rw [N2_3R.asTest_eq hS,← map_sub,← map_sub]
++      congr 1
++    change v (r n φ-r k φ) ≤ ε^2
++    rw [hread]
++    change greenCov H (pI (common_active_test hG hS ξ hs)) (pI (common_active_test hG hS ξ hs)) ≤ _
++    rw [← active_cut_covariance hFA hED hGA hG hS pA hAread pI hIread hcomm ξ hs]
++    unfold greenCov
++    rw [zeroGFFTestCov_self_eq_norm_sq (U := points DA) DA.isOpen hDAH]
++    unfold ξ
++    rw [map_sub,covVec_sub (V := points DA) DA.isOpen hDAH]
++    apply pow_le_pow_left₀ (norm_nonneg _) _ 2
++    rw [← dist_eq_norm]
++    exact le_of_lt ((dist_triangle _ (covVec (points DA) (pA φ)) _).trans_lt
++      (by rw [dist_comm (covVec (points DA) (pA φ))]; linarith [hK n hn,hK k hk]))
++
++end IGBlueprint.Lib.N4_1

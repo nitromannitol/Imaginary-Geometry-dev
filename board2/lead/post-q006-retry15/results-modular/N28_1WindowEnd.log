@@ -1,0 +1,5 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1WindowEnd.lean:69:36: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'IGBlueprint.Lib.N28_1WindowEnd.small_window_end_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1WindowEnd.local_end_interior' depends on axioms: [propext, Classical.choice, Quot.sound]

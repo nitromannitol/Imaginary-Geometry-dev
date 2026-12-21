@@ -1,0 +1,13 @@
+IGBlueprint.Lib.N29_4BracketPatch
+IGBlueprint.Lib.N29_4CapacityDriver
+IGBlueprint.Lib.N29_4DriverFlat
+IGBlueprint.Lib.N29_4FirstMomentBound
+IGBlueprint.Lib.N29_4FlatMart
+IGBlueprint.Lib.N29_4ObservedExtent
+IGBlueprint.Lib.N29_4OrdinaryCapDriver
+IGBlueprint.Lib.N29_4QVLimit
+IGBlueprint.Lib.N29_4VariationQV
+IGBlueprint.Lib.N4_1CanonicalImageSampling
+IGBlueprint.Lib.N4_1ProtectedChartInitial
+IGBlueprint.Lib.N4_1ProtectedImageOrder
+IGBlueprint.Lib.N4_1ProtectedImageSLE

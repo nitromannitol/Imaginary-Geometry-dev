@@ -1,0 +1,232 @@
+'IGBlueprint.Lib.N42_1PrefixRead.measurable_stageOfPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PrefixRead.stageOfPrefix_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PrefixRead.known_test_of_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:128:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N42_1KilledPrefix.measurable_killed_prefix`:
+  mΩ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit mΩ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'IGBlueprint.Lib.N42_1KilledPrefix.measurable_killed_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:179:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:194:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:203:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N42_1FrozenPrefix.closed_prefix_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:268:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:272:27: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:272:38: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:272:17: warning: This simp argument is unused:
+  recovered
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [dif_pos hi, if_pos hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:272:27: warning: This simp argument is unused:
+  dif_pos hi
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [recovered, if_pos hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:287:12: warning: This simp argument is unused:
+  recovered
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:292:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N42_1ClosedRead.recovered_eq`:
+  mΩ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit mΩ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'IGBlueprint.Lib.N42_1ClosedRead.measurable_readAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedRead.readAt_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedRead.measurable_recovered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedRead.recovered_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedRead.stoppingTime_of_own_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:401:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:437:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:441:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:445:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:456:22: error: Type mismatch
+  fun t => (X ω).W (min t (σ ω)).toNNReal
+has type
+  ℝ≥0∞ → ℝ
+but is expected to have type
+  ℝ≥0 → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:461:45: error: Type mismatch
+  fun t => (X ω).V s i (min t (σ ω)).toNNReal
+has type
+  ℝ≥0∞ → ℝ
+but is expected to have type
+  ℝ≥0 → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:467:22: error: Type mismatch
+  fun t => (X ω).η (min t (σ ω)).toNNReal
+has type
+  ℝ≥0∞ → ℂ
+but is expected to have type
+  ℝ≥0 → ℂ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:473:4: error: unsolved goals
+case pos
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+w : Word
+X : Ω → Stage
+r : RecordedDrive w X
+hX : Measurable X
+hreg : ∀ᵐ (ω : Ω) ∂P, N2_3.Regular w (X ω) ∧ 0 < (X ω).life
+τ : ℕ → Ω → ℝ≥0∞
+hτ : ∀ (n : ℕ), IsStoppingTime (driveInfo P w X r) (τ n)
+σ : Ω → ℝ≥0∞
+hlim : ∀ᵐ (ω : Ω) ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω))
+hmono : Monotone τ
+G : MeasurableSpace Ω := ⨆ n, ⋯.measurableSpace
+this : MeasurableSpace Ω := mΩ
+hW : IsStronglyProgressive (driveInfo P w X r) fun t ω => StageLaw.reg (X ω).W t
+hV : ∀ (s : Side) (i : ℕ), IsStronglyProgressive (driveInfo P w X r) fun t ω => StageLaw.reg ((X ω).V s i) t
+hη : IsStronglyProgressive (driveInfo P w X r) (etaC X)
+L : Ω → ℝ≥0∞ := fun ω => ⨆ n, τ n ω
+W : Ω → ℝ≥0 → ℝ := fun ω t => atTop.limUnder fun n => StageLaw.reg (X ω).W (min (↑t) (τ n ω)).toNNReal
+V : Ω → Side → ℕ → ℝ≥0 → ℝ :=
+  fun ω s i t => atTop.limUnder fun n => StageLaw.reg ((X ω).V s i) (min (↑t) (τ n ω)).toNNReal
+η : Ω → ℝ≥0 → ℂ := fun ω t => atTop.limUnder fun n => etaC X (min (↑t) (τ n ω)).toNNReal ω
+hle : ∀ (n : ℕ), ⋯.measurableSpace ≤ G
+hLm : Measurable L
+hWclamp : ∀ (n : ℕ) (t : ℝ≥0), Measurable fun ω => StageLaw.reg (X ω).W (min (↑t) (τ n ω)).toNNReal
+hVclamp :
+  ∀ (n : ℕ) (s : Side) (i : ℕ) (t : ℝ≥0), Measurable fun ω => StageLaw.reg ((X ω).V s i) (min (↑t) (τ n ω)).toNNReal
+hηclamp : ∀ (n : ℕ) (t : ℝ≥0), Measurable fun ω => etaC X (min (↑t) (τ n ω)).toNNReal ω
+hWm : Measurable W
+hVm : Measurable V
+hηm : Measurable η
+Z : Ω → Stage := fun ω => stageOfPrefix (W ω, V ω, η ω, L ω)
+ω : Ω
+h : N2_3.Regular w (X ω)
+p : 0 < (X ω).life
+hl : Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω))
+hLe : L ω = σ ω
+hmin : ∀ (t : ℝ≥0), Tendsto (fun n => (min (↑t) (τ n ω)).toNNReal) atTop (𝓝 (min (↑t) (σ ω)).toNNReal)
+hWread : sorry
+hVread : Side → ℕ → sorry
+hηc : Continuous (X ω).η
+hηread : sorry
+hσ : σ ω = ∞
+⊢ Continuous fun t => t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:475:6: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+'IGBlueprint.Lib.N42_1StopVersion.adapted_regular_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StopVersion.measurable_clamped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StopVersion.exists_closed_stage_version' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1StageCurve.measurable_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StageCurve.segment_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:629:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:632:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1Announced.isStoppingTime_life' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Announced.announce_capped_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Announced.stopped_cov_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Announced.vcov_stoppedDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:749:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:749:42: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:751:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:751:35: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:785:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:823:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1ClosedNoise.noise_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedNoise.measurable_closedSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedNoise.coefficient_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedNoise.closed_sum_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedNoise.aesm_closed_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:870:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:925:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1ClosedMean.exists_closed_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedMean.exists_announced_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:958:37: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:983:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:983:48: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:994:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:995:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:999:15: warning: `Set.mem_diff` has been deprecated: Use `Set.mem_sdiff` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/ClosedVersionTrial2.lean:1026:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1ClosedCurveLaw.recorded_domain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedCurveLaw.exists_mean_from_closed_stage' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1RecordField.record_mean_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordField.active_eq_recField' depends on axioms: [propext, Classical.choice, Quot.sound]

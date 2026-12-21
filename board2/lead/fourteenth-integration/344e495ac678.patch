@@ -1,0 +1,245 @@
+commit 344e495ac67817a5381660d3d7b9474770d068b4
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:54:30 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:54:30 2026 -0500
+
+    Assemble full conditional field comparison with the recorded means.
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientDriftRead.lean b/IGBlueprint/Lib/N4_1AmbientDriftRead.lean
+new file mode 100644
+index 0000000..423b82a
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientDriftRead.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N2_2Act
++
++/-! The finite variation correction of the actual block-average
++predictable sums converges to the tested drift integral, using the
++Green-energy time L² bound. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++
++open N2_2Ito N2_2Avg
++
++/-- The deterministic moving-average approximation to the stopped
++finite-variation integral. Both integrands need only be time L²
++on their respective domains. -/
++theorem ambient_drift_read_limit {Ω : Type*} (g θ : Ω → ℝ → ℝ) (τ : Ω → ℝ≥0∞)
++    (ω : Ω) (hg : MemLp (g ω) 2 (volume.restrict (Ioi 0)))
++    (hθ : ∀ b, IntegrableOn (θ ω) (Ioc 0 b))
++    (hθ₂ : MemLp (θ ω) 2 (volume.restrict (below τ ω ∩ Ioi 0))) :
++    Tendsto (fun n => predSum (driftT θ τ) g n ω) atTop
++      (𝓝 (∫ u in below τ ω ∩ Ioi 0, g ω u * θ ω u)) := by
++  let S := below τ ω ∩ Ioi 0
++  have he (n : ℕ) : predSum (driftT θ τ) g n ω = ∫ u in S, stepF n (g ω) u * θ ω u := by
++    unfold predSum elemSum
++    rw [← setIntegral_stepC_mul_eq hθ]
++    exact stepF_restrict_eq n (g ω) _ (measurableSet_below τ ω) (θ ω)
++  simp_rw [he]
++  have hgS := memLp_restrict_Ioi hg (below τ ω)
++  rw [tendsto_iff_norm_sub_tendsto_zero]
++  have hb : Tendsto (fun n => Real.sqrt (∫ u in Ioi 0, (stepF n (g ω) u - g ω u)^2) *
++      Real.sqrt (∫ u in S, θ ω u ^ 2)) atTop (𝓝 0) := by
++    simpa using ((Real.continuous_sqrt.tendsto _).comp (tendsto_stepF hg)).mul_const
++      (Real.sqrt (∫ u in S, θ ω u^2))
++  refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hb
++  have h1 : Integrable (fun u => stepF n (g ω) u * θ ω u) (volume.restrict S) :=
++    (memLp_stepF n (g ω) S).integrable_mul hθ₂
++  have h2 : Integrable (fun u => g ω u * θ ω u) (volume.restrict S) := hgS.integrable_mul hθ₂
++  change ‖(∫ u in S, stepF n (g ω) u * θ ω u) - ∫ u in S, g ω u * θ ω u‖ ≤ _
++  rw [Real.norm_eq_abs, ← integral_sub h1 h2]
++  have heq : (fun u => stepF n (g ω) u * θ ω u - g ω u * θ ω u) =
++      fun u => (stepF n (g ω)-g ω) u * θ ω u := by
++    funext u
++    simp only [Pi.sub_apply]
++    ring
++  rw [heq]
++  exact (abs_integral_mul_le ((memLp_stepF n (g ω) S).sub hgS) hθ₂).trans
++    (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (setIntegral_sq_sub_le_Ioi n hg (below τ ω)))
++      (Real.sqrt_nonneg _))
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1ConditionalActual.lean b/IGBlueprint/Lib/N4_1ConditionalActual.lean
+index d2604cc..5b13da7 100644
+--- a/IGBlueprint/Lib/N4_1ConditionalActual.lean
++++ b/IGBlueprint/Lib/N4_1ConditionalActual.lean
+@@ -20,7 +20,7 @@ variable {Ω : Type} [mΩ : MeasurableSpace Ω] {q : ℝ} {P : Measure Ω}
+ experiment, given the genuine stopped prefix and its readable original
+ innovation and Poisson coefficients. In particular the mean and covariance
+ are obtained as measurable functions of the curve itself. -/
+-theorem launch_conditional_of_recorded_coefficients (hq : 0 < q)
++theorem launch_conditional_of_recorded_coefficients_read (hq : 0 < q)
+     (hN : N.valid) (hA : A.valid N) [IsProbabilityMeasure P]
+     (hC : SignedCoupling q A.word P F X B h)
+     (r : RecordedDrive A.word X) {τ : Ω → ℝ≥0∞}
+@@ -41,6 +41,9 @@ theorem launch_conditional_of_recorded_coefficients (hq : 0 < q)
+         letI : IsFiniteMeasure (A.experiment N q) := by rw [← hLaw]; infer_instance
+         ∃ (M₀ : Curve → Fld N.middle.inside) (C : Curve → CoordJ → CoordJ → ℝ),
+           Measurable M₀ ∧ (∀ i j, Measurable fun c => C c i j) ∧
++          (∀ φ : Test N.middle.inside, TendstoInMeasure P
++            (predictableSum (fun ω t => against (chordPoisson (X ω).toDrive t) (push φ)) B τ) atTop
++            (fun ω => against (A.word.mean q) (push φ) + against (fun z => -chi q * A.arg z) φ - M₀ (Z ω) φ)) ∧
+           (∀ i j, ∀ᵐ ω ∂P, C (Z ω) i j = greenCov (H \ (H ∩ (X ω).track (τ ω).toNNReal))
+             (push (comb N.middle.inside i)) (push (comb N.middle.inside j))) ∧
+           ∀ᵐ c ∂(A.experiment N q).fst, ∀ (J : Finset CoordJ) (v : J → ℝ),
+@@ -56,8 +59,49 @@ theorem launch_conditional_of_recorded_coefficients (hq : 0 < q)
+     (fun j n => exists_predictable_sum_reader (push (comb N.middle.inside j)) (ha j) (haread j)
+       (hτζ.mono fun _ hp => ne_top_of_lt hp) hb hbread n)
+   obtain ⟨C,hCm,hCread⟩ := exists_launch_cov_reader hC hτζ hMart push hT hTread ha haread
+-  refine ⟨M₀,C,hM₀,hCm,fun i j => ?_,launch_kernel_gaussian_record hq hN hA hC r hτ hτζ hZ hLaw
++  refine ⟨M₀,C,hM₀,hCm,fun φ => ?_,fun i j => ?_,launch_kernel_gaussian_record hq hN hA hC r hτ hτζ hZ hLaw
+     hχ hM₀ hMread hCm hCread⟩
+-  exact (hCread i j).symm.trans (N2_2Integrand.vcov_eq_greenCov hC hτζ _ _)
++  · refine (hMart.1 (push φ)).congr_right ?_
++    filter_upwards [hMread] with ω hω
++    change A.localField N q (M ω) = M₀ (Z ω) at hω
++    rw [← hω,hlocal]
++    ring
++  · exact (hCread i j).symm.trans (N2_2Integrand.vcov_eq_greenCov hC hτζ _ _)
++
++/-- The original record-character interface follows from the stronger tested mean reading. -/
++theorem launch_conditional_of_recorded_coefficients (hq : 0 < q)
++    (hN : N.valid) (hA : A.valid N) [IsProbabilityMeasure P]
++    (hC : SignedCoupling q A.word P F X B h)
++    (r : RecordedDrive A.word X) {τ : Ω → ℝ≥0∞}
++    (hτ : IsStoppingTime (driveInfo P A.word X r) τ)
++    (hτζ : ∀ᵐ ω ∂P, τ ω < (X ω).life) :
++    ∃ push : Test N.middle.inside →ₗ[ℝ] HTest,
++      (∀ φ, tsupport (push φ : ℂ → ℝ) ⊆ localCoord A.embed '' points N.middle.inside) ∧
++      (∀ u φ, against u (push φ) = against (u ∘ localCoord A.embed) φ) ∧
++      (∀ T φ, A.localField N q T φ = T (push φ) + against (fun z => -chi q * A.arg z) φ) ∧
++      ∀ (Z : Ω → Curve), Measurable[hτ.measurableSpace] Z →
++        ∀ (hLaw : P.map (fun ω => (Z ω,A.localField N q (h ω))) = A.experiment N q),
++        ∀ (T : Curve → ℝ≥0), Measurable T → (∀ᵐ ω ∂P, (T (Z ω):ℝ) = (τ ω).toReal) →
++        ∀ (a : CoordJ → Curve → ℝ → ℝ), (∀ j, Measurable (fun p : Curve × ℝ => a j p.1 p.2)) →
++          (∀ j, ∀ᵐ ω ∂P, ∀ᵐ u ∂(volume.restrict (Ioc 0 (τ ω).toReal)),
++            a j (Z ω) u = against (chordPoisson (X ω).toDrive u.toNNReal) (push (comb N.middle.inside j))) →
++        ∀ (b : Curve → ℝ≥0 → ℝ), (∀ t, Measurable (fun c => b c t)) →
++          (∀ t : ℝ≥0, ∀ᵐ ω ∂P, b (Z ω) t = B (min (τ ω) (t : ℝ≥0∞)).toNNReal ω) →
++        letI : IsFiniteMeasure (A.experiment N q) := by rw [← hLaw]; infer_instance
++        ∃ (M₀ : Curve → Fld N.middle.inside) (C : Curve → CoordJ → CoordJ → ℝ),
++          Measurable M₀ ∧ (∀ i j, Measurable fun c => C c i j) ∧
++          (∀ i j, ∀ᵐ ω ∂P, C (Z ω) i j = greenCov (H \ (H ∩ (X ω).track (τ ω).toNNReal))
++            (push (comb N.middle.inside i)) (push (comb N.middle.inside j))) ∧
++          ∀ᵐ c ∂(A.experiment N q).fst, ∀ (J : Finset CoordJ) (v : J → ℝ),
++            (∫ T', cexp (I * ((∑ j : J, v j * T' (comb N.middle.inside j) : ℝ) : ℂ))
++              ∂(A.experiment N q).condKernel c) =
++              charGaussian (∑ j : J, v j * M₀ c (comb N.middle.inside j))
++                (∑ i : J, ∑ j : J, v i * v j * C c i j) := by
++  obtain ⟨push,hp,hchange,hlocal,hrest⟩ :=
++    launch_conditional_of_recorded_coefficients_read hq hN hA hC r hτ hτζ
++  refine ⟨push,hp,hchange,hlocal,?_⟩
++  intro Z hZ hLaw T hT hTread a ha haread b hb hbread
++  obtain ⟨M,C,hM,hC,-,hCov,hchar⟩ := hrest Z hZ hLaw T hT hTread a ha haread b hb hbread
++  exact ⟨M,C,hM,hC,hCov,hchar⟩
+ 
+ end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1PairFieldGeometry.lean b/IGBlueprint/Lib/N4_1PairFieldGeometry.lean
+new file mode 100644
+index 0000000..2572dd2
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1PairFieldGeometry.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N4_1PairFieldCutVariance
++import IGBlueprint.Lib.N4_1AmbientMeanCut
++
++/-! Assemble the fixed-record field comparison with actual full active
++Green covariance, common sealed covariance and the active mean profile. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology Complex LQGMetric
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++namespace IGBlueprint.Lib.N4_1
++
++/-- A full ambient launch covariance splits into its original active
++component and the common initial sealed Green covariance. -/
++theorem common_record_covariance {U V DA : Window} {f : ℂ → ℂ}
++    (hf : IsConformalBijection f U V) (hUH : U ≤ hWin)
++    (hDAH : points DA ⊆ H) {D E : Set ℂ} (hD : IsOpen D) (hE : IsOpen E)
++    (hDU : D ⊆ points U) (hEH : E ⊆ H) (hDE : f '' D = E) (hdis : Disjoint (points DA) E)
++    (p : Test U → HTest) (hread : ∀ u φ, against u (p φ) = against (u ∘ f) φ)
++    (φ ψ : Test U) :
++    greenCov (points DA ∪ E) (p φ) (p ψ) =
++      greenCov (points DA) (p φ) (p ψ) + greenCov D (N2_3R.incl U hWin φ) (N2_3R.incl U hWin ψ) := by
++  rw [greenCov_split_ambient (D := points DA) DA.isOpen hE hdis hDAH hEH (p φ) (p ψ),greenCov_launch_sealed hf p hread hDU hD hE hDE φ ψ]
++  have e (ξ : Test U) : (N2_3R.incl U hWin ξ : ℂ → ℝ) = ξ := by
++    funext z
++    simp [N2_3R.incl,TestFunction.monoCLM_apply,hUH]
++  rw [e φ,e ψ]
++
++/-- Common active test cut geometry and the actual conditional Gaussian
++characters give absolute continuity of the full ambient conditional fields. -/
++theorem ac_of_record_cut_geometry {U D S Ob V₁ V₂ E₁ E₂ DA₁ DA₂ : Window}
++    {f₁ f₂ g₁ g₂ g j₁ j₂ : ℂ → ℂ}
++    (hf₁ : IsConformalBijection f₁ U V₁) (hf₂ : IsConformalBijection f₂ U V₂)
++    (hfD₁ : IsConformalBijection f₁ D E₁) (hfD₂ : IsConformalBijection f₂ D E₂)
++    (hE₁ : E₁ ≤ DA₁) (hE₂ : E₂ ≤ DA₂)
++    (hDA₁ : points DA₁ ⊆ H) (hDA₂ : points DA₂ ⊆ H)
++    (hg₁ : IsConformalBijection g₁ DA₁ hWin) (hg₂ : IsConformalBijection g₂ DA₂ hWin)
++    (hg : IsConformalBijection g D S) (hS : S ≤ Ob)
++    (p₁ p₂ : Test U →ₗ[ℝ] HTest)
++    (hp₁ : ∀ u φ, against u (p₁ φ) = against (u ∘ f₁) φ)
++    (hp₂ : ∀ u φ, against u (p₂ φ) = against (u ∘ f₂) φ)
++    (q₁ q₂ : Test Ob → HTest)
++    (hq₁ : ∀ u φ, against u (q₁ φ) = against (u ∘ j₁) φ)
++    (hq₂ : ∀ u φ, against u (q₂ φ) = against (u ∘ j₂) φ)
++    (hcomm₁ : ∀ z ∈ points D, g₁ (f₁ z) = j₁ (g z))
++    (hcomm₂ : ∀ z ∈ points D, g₂ (f₂ z) = j₂ (g z))
++    (hact₁ : ∀ z ∈ points U, f₁ z ∈ points DA₁ → z ∈ points D)
++    (hact₂ : ∀ z ∈ points U, f₂ z ∈ points DA₂ → z ∈ points D)
++    {μ ν : Measure (Fld U)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
++    {α β : Measure (Fld Ob)} [IsProbabilityMeasure α] [IsProbabilityMeasure β] (hab : α ≪ β)
++    (M N : Fld U) (d : ℂ → ℝ)
++    (hInt : ∀ φ : Test U, Integrable (fun z => (points D).indicator (d ∘ g) z * φ z))
++    (hmean : ∀ φ : Test U, N φ - M φ = ∫ z, (points D).indicator (d ∘ g) z * φ z)
++    (hχA : ∀ φ, ∫ T, cis (T φ) ∂α = charGaussian (against d φ) (greenCov H (q₁ φ) (q₁ φ)))
++    (hχB : ∀ φ, ∫ T, cis (T φ) ∂β = charGaussian 0 (greenCov H (q₂ φ) (q₂ φ)))
++    (hMom : ∀ φ, MemLp (fun T => T φ) 2 β ∧ (∫ T, (T φ)^2 ∂β) = greenCov H (q₂ φ) (q₂ φ))
++    {K : Set ℂ} (hK : IsOpen K) (hKH : K ⊆ H) (ψ : CoordJ → HTest)
++    (Cμ Cν : CoordJ → CoordJ → ℝ)
++    (hCμ : ∀ i j, Cμ i j = greenCov (points DA₁) (p₁ (comb U i)) (p₁ (comb U j)) + greenCov K (ψ i) (ψ j))
++    (hCν : ∀ i j, Cν i j = greenCov (points DA₂) (p₂ (comb U i)) (p₂ (comb U j)) + greenCov K (ψ i) (ψ j))
++    (hμ : ∀ (J : Finset CoordJ) (v : J → ℝ),
++      (∫ T, cexp (I * ((∑ j : J, v j * T (comb U j) : ℝ) : ℂ)) ∂μ) =
++        charGaussian (∑ j : J, v j * N (comb U j)) (∑ i : J, ∑ j : J, v i * v j * Cμ i j))
++    (hν : ∀ (J : Finset CoordJ) (v : J → ℝ),
++      (∫ T, cexp (I * ((∑ j : J, v j * T (comb U j) : ℝ) : ℂ)) ∂ν) =
++        charGaussian (∑ j : J, v j * M (comb U j)) (∑ i : J, ∑ j : J, v i * v j * Cν i j)) : μ ≪ ν := by
++  obtain ⟨χ,h01,hlim⟩ := exists_active_cutoffs D
++  let r := activeCutRead (U := U) hg hS ∘ χ
++  let v₁ := fun φ : Test Ob => greenCov H (q₁ φ) (q₁ φ)
++  let v₂ := fun φ : Test Ob => greenCov H (q₂ φ) (q₂ φ)
++  let A₁ := fun i j => greenCov (points DA₁) (p₁ (comb U i)) (p₁ (comb U j))
++  let A₂ := fun i j => greenCov (points DA₂) (p₂ (comb U i)) (p₂ (comb U j))
++  have h₁ := active_cut_variance_limits hfD₁ hf₁ hE₁ hDA₁ hg₁ hg hS p₁ hp₁ q₁ hq₁ hcomm₁ χ h01
++    (fun z hz ha => hlim z (hact₁ z hz ha))
++  have h₂ := active_cut_variance_limits hfD₂ hf₂ hE₂ hDA₂ hg₂ hg hS p₂ hp₂ q₂ hq₂ hcomm₂ χ h01
++    (fun z hz ha => hlim z (hact₂ z hz ha))
++  refine ac_of_record_active_limits hab M N hK hKH ψ Cμ Cν A₁ A₂ hCμ hCν hμ hν
++    r (fun φ => against d φ) v₁ v₂ hχA hχB hMom (fun φ => ?_) (fun J u => ?_) (fun J u => ?_) h₂.2
++  · have hm := active_mean_cut_limit hg hS M N d φ (fun n => activeCut_support (χ n) φ)
++      (fun n => (χ n).continuous.measurable) h01 (fun _ _ => rfl) hlim (hInt φ) (hmean φ)
++    refine hm.congr fun n => ?_
++    change against d (common_active_test hg hS (activeCut (χ n) φ) (activeCut_support (χ n) φ)) =
++      against d (activeCutRead hg hS (χ n) φ)
++    rw [activeCutRead_eq]
++  · have h := h₁.1 (observationTest U J u)
++    change Tendsto (fun n => v₁ (r n (observationTest U J u))) atTop
++      (𝓝 (greenCov (points DA₁) (p₁ (observationTest U J u)) (p₁ (observationTest U J u)))) at h
++    unfold observationTest at h
++    simp only [map_sum,map_smul] at h
++    rw [greenCov_ambient_sum (D := points DA₁) DA₁.isOpen hDA₁] at h
++    simpa only [observationTest,map_sum,map_smul,A₁] using h
++  · have h := h₂.1 (observationTest U J u)
++    change Tendsto (fun n => v₂ (r n (observationTest U J u))) atTop
++      (𝓝 (greenCov (points DA₂) (p₂ (observationTest U J u)) (p₂ (observationTest U J u)))) at h
++    unfold observationTest at h
++    simp only [map_sum,map_smul] at h
++    rw [greenCov_ambient_sum (D := points DA₂) DA₂.isOpen hDA₂] at h
++    simpa only [observationTest,map_sum,map_smul,A₂] using h
++
++end IGBlueprint.Lib.N4_1

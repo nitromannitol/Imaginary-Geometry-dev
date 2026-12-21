@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1ClippedContinuity.lean:23:5: error(lean.unknownIdentifier): Unknown constant `continuousOn_snd.min`
+'IGBlueprint.Lib.N76_1ClippedContinuity.continuous_clipped' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ClippedContinuity.compact_radius_buffer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ClippedContinuity.eventually_clipped_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

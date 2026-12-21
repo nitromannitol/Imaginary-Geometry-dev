@@ -1,0 +1,43 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperAmbientPlaneDraft.lean:22:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperAmbientPlaneDraft.lean:25:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperAmbientPlaneDraft.lean:31:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (y : DistOn U), (cis ∘ fun h => h φ) y ∂Measure.map (fun T => restrictDist U T + M) ?m.147
+in the target expression
+  charGaussian (M ((comb U) c)) (greenCov (points V) ⇑((comb U) c) ⇑((comb U) c)) =
+    ∫ (T : Fld U), cis (T ((comb U) c)) ∂Measure.map (fun T => restrictDist U T + M) ν
+
+U V : Window
+hV : ZBAdmissible V
+K : Measure (Fld U)
+inst✝ : IsProbabilityMeasure K
+M : Fld U
+hK :
+  ∀ (c : CoordJ),
+    ∫ (T : Fld U), cis (T ((comb U) c)) ∂K =
+      charGaussian (M ((comb U) c)) (greenCov (points V) ⇑((comb U) c) ⇑((comb U) c))
+ν : Measure PlaneField
+hν : IsProbabilityMeasure ν
+hZ : IsZBGFFExtOn V ⊤ id ν
+hChar : ∀ (φ : PlaneTest), ∫ (T : PlaneField), cis (T φ) ∂ν = charGaussian 0 (greenCov (points V) ⇑φ ⇑φ)
+this✝ : IsProbabilityMeasure ν := hν
+hF : Measurable fun T => restrictDist U T + M
+this : IsProbabilityMeasure (Measure.map (fun T => restrictDist U T + M) ν)
+c : CoordJ
+φ : TestOn U := (comb U) c
+ψ : TestOn ⊤ := (testIncl U ⊤) φ
+⊢ charGaussian (M ((comb U) c)) (greenCov (points V) ⇑((comb U) c) ⇑((comb U) c)) =
+    ∫ (T : Fld U), cis (T ((comb U) c)) ∂Measure.map (fun T => restrictDist U T + M) ν

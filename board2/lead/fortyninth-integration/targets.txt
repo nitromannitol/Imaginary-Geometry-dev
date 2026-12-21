@@ -1,0 +1,12 @@
+IGBlueprint.Lib.N4_1AmbientFullReferenceLaw
+IGBlueprint.Lib.N4_1AmbientRecordPrefixVersion
+IGBlueprint.Lib.N4_1AmbientReferenceClosedStop
+IGBlueprint.Lib.N4_1AmbientReferenceDilationRecord
+IGBlueprint.Lib.N4_1AmbientReferenceFullIntegral
+IGBlueprint.Lib.N4_1AmbientReferenceRecordStopRead
+IGBlueprint.Lib.N4_1AmbientReferenceScaledSuccess
+IGBlueprint.Lib.N4_1AmbientReferenceSuccessRead
+IGBlueprint.Lib.N4_1AmbientReferenceSuccessfulCap
+IGBlueprint.Lib.N29_4CanonicalArg
+IGBlueprint.Lib.N4_1PairedBankPhysicalRead
+IGBlueprint.Lib.N4_1ClosedInverseRealContact

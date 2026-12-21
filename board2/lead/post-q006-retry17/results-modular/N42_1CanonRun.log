@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1CanonRun.lean:60:21: error: Type mismatch
+  π
+has type
+  ProbabilityMeasure (XCode (List.length w.left) (List.length w.right) × DistOn upperHalfPlaneOpens)
+but is expected to have type
+  Measure (XCode ?m.40 ?m.41 × DistOn upperHalfPlaneOpens)
+'IGBlueprint.Lib.N42_1CanonRun.runs_stageOfC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CanonRun.ae_sample_of_runs' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

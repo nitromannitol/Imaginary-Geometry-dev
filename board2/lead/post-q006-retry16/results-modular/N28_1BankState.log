@@ -1,0 +1,40 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1BankState.lean:61:27: warning: Variable name `g` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1BankState.lean:99:15: error: don't know how to synthesize implicit argument `g`
+  @bank_arc_avoids W ?m.396 s l c hl (radialTip_at_zero hg0) hC u hu
+context:
+W g : Angle
+s : ℝ≥0
+hg : diskGenerated W s
+hg0 : diskGenerated W 0
+l b : ℝ
+x : ℝ → ℝ
+c : ℝ≥0 → ℝ
+hl : l ∈ Ico 0 (2 * π)
+hb : b ∈ Ioc (W s + g s) (W s + 2 * π)
+hmono : StrictMonoOn x (Ioo (W s + g s) b)
+hbij : BijOn x (Ioo (W s + g s) b) (Ioo l (2 * π))
+hread : ∀ θ ∈ Ioo (W s + g s) b, radialInv W s (cis θ) = cis (W 0 + x θ)
+hrest : ∀ θ ∈ Icc (W s) (W s + 2 * π), θ ∉ Ioo (W s + g s) b → radialInv W s (cis θ) ∈ radialTip W '' Icc 0 s
+hcm : StrictMonoOn c (hits W s)
+hC : ∀ t ∈ hits W s, c t ∈ Ioc 0 l ∧ radialTip W t = cis (W 0 + c t)
+ε : ℝ := ⋯
+hε : ε ∈ Ioo 0 (2 * π)
+v : ℝ
+hv : v ∈ Ioo 0 ε
+u : ℝ := ⋯
+hu : u ∈ Ioo l (2 * π)
+θ : ℝ
+hθ : θ ∈ Ioo (W s + g s) b
+hxθ : x θ = u
+hEq : cis (W 0 + u) = cis (W 0 - v)
+⊢ Angle
+'IGBlueprint.Lib.N28_1BankState.hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1BankState.BankState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1BankState.bank_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1BankState.bank_arc_avoids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1BankState.retained_of_bank' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

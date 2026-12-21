@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteCenterMarginal
+#print axioms IGBlueprint.Lib.N22_1.absolute_center_marginal

@@ -1,0 +1,3 @@
+8cf897dc7a84d6b0c9913450d0bb8a103dac0128 Prove mass-preserving entrance approximation and Gaussian conditional mean convergence.
+IGBlueprint/Lib/N21_2WPApprox.lean:27: trailing whitespace.
++  refine (norm_integral_le_integral_norm (fun z : ℂ=>(entranceNear φ n) z)).trans ?_ 

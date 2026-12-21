@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N62_4.measurable_physicalProbe_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.paired_probeLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.paired_boundaryLines' depends on axioms: [propext, Classical.choice, Quot.sound]

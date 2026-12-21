@@ -1,0 +1,69 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RecordsBorel.lean:49:22: error: unexpected token ':='; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RecordsBorel.lean:49:14: error: Application type mismatch: The argument
+  ↑m₂
+has type
+  ℝ
+but is expected to have type
+  Matroid ?m.547
+in the application
+  Matroid.IsMinor ↑m₂
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RecordsBorel.lean:37:2: error: unsolved goals
+case h₂
+c : Curve
+h : ∀ (n m : ℕ), ¬∃ z ∈ Kn n, (c.run z.1, c.run z.2) ∈ Cr m
+s : Side
+u : ℝ
+hu : u ∈ unitInterval
+v : ℝ
+hv : v ∈ unitInterval
+huv : u < v
+x : ℝ
+hx : x ∈ s.ray
+y : ℝ
+hy : y ∈ s.ray
+hxu : c.run u = realPt x
+hyv : c.run v = realPt y
+hle : |y| ≤ |x|
+hxy : 0 < x * y
+n : ℕ
+hn : 1 / (↑n + 1) < v - u
+m₁ : ℕ
+hm₁ : 1 / (↑m₁ + 1) < x * y
+m₂ : ℕ
+hm₂ : |x| ≤ ↑m₂
+m : ℕ := max m₁ m₂
+h₁ : 1 / (↑m + 1) ≤ 1 / (↑m₁ + 1)
+⊢ sorry ≤m sorry
+
+case mpr
+c : Curve
+h : ∀ (n m : ℕ), ¬∃ z ∈ Kn n, (c.run z.1, c.run z.2) ∈ Cr m
+s : Side
+u : ℝ
+hu : u ∈ unitInterval
+v : ℝ
+hv : v ∈ unitInterval
+huv : u < v
+x : ℝ
+hx : x ∈ s.ray
+y : ℝ
+hy : y ∈ s.ray
+hxu : c.run u = realPt x
+hyv : c.run v = realPt y
+hle : |y| ≤ |x|
+hxy : 0 < x * y
+n : ℕ
+hn : 1 / (↑n + 1) < v - u
+m₁ : ℕ
+hm₁ : 1 / (↑m₁ + 1) < x * y
+m₂ : ℕ
+hm₂ : |x| ≤ ↑m₂
+m : ℕ := max m₁ m₂
+h₁ : 1 / (↑m + 1) ≤ 1 / (↑m₁ + 1)
+h₂ : sorry ≤m sorry
+⊢ False
+'IGBlueprint.Lib.N42_1RecordsBorel.recordsOnly_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordsBorel.measurableSet_recordsOnly' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

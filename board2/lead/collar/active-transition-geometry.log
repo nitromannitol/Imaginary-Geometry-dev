@@ -1,0 +1,20 @@
+lq: slot 4 10:06Z cap 16G threads 2: env lean ../../board2/lead/collar/ActiveTransitionGeometryTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ActiveTransitionGeometryTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-100602-752669-lean.log
+../../board2/lead/collar/ActiveTransitionGeometryTrial.lean:55:23: error: Application type mismatch: The argument
+  tendsto_nhdsWithin_iff.mpr ⟨hFt, Eventually.mono hFPnear fun x hz => hPK' hz⟩
+has type
+  Tendsto F (𝓝[H] ↑t) (𝓝[K] F ↑t)
+but is expected to have type
+  ContinuousWithinAt F ?m.529 ↑t
+../../board2/lead/collar/ActiveTransitionGeometryTrial.lean:63:61: error: invalid `▸` notation, expected result type of cast is 
+  j (F ↑t) ∈ D₂
+however, the equality 
+  he
+of type 
+  E y = ?m.622
+../../board2/lead/collar/ActiveTransitionGeometryTrial.lean:69:20: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  extendFrom (points O) f z
+in the target expression
+  J z ∈ H
+
+case refine_2

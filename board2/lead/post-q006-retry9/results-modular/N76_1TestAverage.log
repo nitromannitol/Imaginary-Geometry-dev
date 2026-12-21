@@ -1,0 +1,79 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1TestAverage.lean:23:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N76_1TestAverage.integral_mesh_limit`:
+  [Nonempty A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Nonempty A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1TestAverage.lean:60:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : A), (⇑L ∘ φ) ((s n) a) ∂?m.264
+in the target expression
+  L (T n) = ∫ (a : A), L (φ ((s n) a)) ∂μ
+
+A : Type u_1
+inst✝⁵ : MetricSpace A
+inst✝⁴ : CompactSpace A
+inst✝³ : Nonempty A
+inst✝² : MeasurableSpace A
+inst✝¹ : BorelSpace A
+μ : Measure A
+inst✝ : IsProbabilityMeasure μ
+U : Window
+K : Compacts ℂ
+hK : ↑K ⊆ ↑U
+g : Fld U
+φ : A → 𝓓_{K}(ℂ, ℝ)
+hφ : Continuous[PseudoMetricSpace.toUniformSpace.toTopologicalSpace, _] φ
+ψ : 𝓓_{K}(ℂ, ℝ)
+hψ :
+  ∀ (i : ℕ),
+    (ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i) ψ =
+      ∫ (a : A), (ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i) (φ a) ∂μ
+s : ℕ → SimpleFunc A A
+hs : ∀ (n : ℕ) (a : A), dist ((s n) a) a < (↑n + 1)⁻¹
+T : ℕ → 𝓓_{K}(ℂ, ℝ) := fun n => ∑ x ∈ (s n).range, μ.real (⇑(s n) ⁻¹' {x}) • φ x
+i : ℕ
+L : 𝓓_{K}(ℂ, ℝ) →L[ℝ] BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ) := ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i
+hl : Tendsto (fun n => ∫ (a : A), (⇑L ∘ φ) ((s n) a) ∂μ) atTop (𝓝 (∫ (a : A), (⇑L ∘ φ) a ∂μ))
+n : ℕ
+⊢ L (T n) = ∫ (a : A), L (φ ((s n) a)) ∂μ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1TestAverage.lean:74:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : A), (⇑l ∘ φ) ((s n) a) ∂?m.499
+in the target expression
+  l (T n) = ∫ (a : A), l (φ ((s n) a)) ∂μ
+
+A : Type u_1
+inst✝⁵ : MetricSpace A
+inst✝⁴ : CompactSpace A
+inst✝³ : Nonempty A
+inst✝² : MeasurableSpace A
+inst✝¹ : BorelSpace A
+μ : Measure A
+inst✝ : IsProbabilityMeasure μ
+U : Window
+K : Compacts ℂ
+hK : ↑K ⊆ ↑U
+g : Fld U
+φ : A → 𝓓_{K}(ℂ, ℝ)
+hφ : Continuous[PseudoMetricSpace.toUniformSpace.toTopologicalSpace, _] φ
+ψ : 𝓓_{K}(ℂ, ℝ)
+hψ :
+  ∀ (i : ℕ),
+    (ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i) ψ =
+      ∫ (a : A), (ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i) (φ a) ∂μ
+s : ℕ → SimpleFunc A A
+hs : ∀ (n : ℕ) (a : A), dist ((s n) a) a < (↑n + 1)⁻¹
+T : ℕ → 𝓓_{K}(ℂ, ℝ) := fun n => ∑ x ∈ (s n).range, μ.real (⇑(s n) ⁻¹' {x}) • φ x
+ht :
+  ∀ (i : ℕ),
+    Tendsto (fun n => (ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i) (T n)) atTop
+      (𝓝 ((ContDiffMapSupportedIn.structureMapCLM ℝ ⊤ i) ψ))
+hj :
+  ∀ (i : ℕ) (ε : ℝ),
+    0 < ε → ∀ᶠ (n : ℕ) in atTop, ∀ z ∈ ↑K, dist (iteratedFDeriv ℝ i (⇑(T n)) z) (iteratedFDeriv ℝ i (⇑ψ) z) ≤ ε
+hpair : Tendsto (fun a => g (TestFunction.ofSupportedIn hK (T a))) atTop (𝓝 (g (TestFunction.ofSupportedIn hK ψ)))
+l : 𝓓_{K}(ℂ, ℝ) →L[ℝ] ℝ := g ∘SL TestFunction.ofSupportedInCLM ℝ hK
+hl : Tendsto (fun n => ∫ (a : A), (⇑l ∘ φ) ((s n) a) ∂μ) atTop (𝓝 (∫ (a : A), (⇑l ∘ φ) a ∂μ))
+n : ℕ
+⊢ l (T n) = ∫ (a : A), l (φ ((s n) a)) ∂μ
+'IGBlueprint.Lib.N76_1TestAverage.integral_mesh_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TestAverage.pairing_average' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

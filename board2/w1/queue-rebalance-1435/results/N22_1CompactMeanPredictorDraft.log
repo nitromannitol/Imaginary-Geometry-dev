@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompactMeanPredictorDraft.lean:45:16: error: Application type mismatch: The argument
+  z
+has type
+  ℂ
+of sort `Type` but is expected to have type
+  ?m.260 ∈ points O
+of sort `Prop` in the application
+  hfm z

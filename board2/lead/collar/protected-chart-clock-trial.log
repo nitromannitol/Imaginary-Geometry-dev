@@ -1,0 +1,33 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 106G, need 20G) 07:43Z
+lq: slot 2 07:43Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartClockTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedChartClockTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-074325-441354-lean.log
+../../board2/lead/collar/ProtectedChartClockTrial.lean:33:44: error: unsolved goals
+W : ℝ → ℝ
+T : ℝ≥0
+a l r : ℝ
+K : Set ℂ
+φ : ℂ → ℂ
+../../board2/lead/collar/ProtectedChartClockTrial.lean:43:68: error: unsolved goals
+W : ℝ → ℝ
+T : ℝ≥0
+a l r : ℝ
+K : Set ℂ
+φ : ℂ → ℂ
+../../board2/lead/collar/ProtectedChartClockTrial.lean:68:6: error: Type mismatch: After simplification, term
+  h
+ has type
+  HasDerivAt (p.s ∘ clk (rate a (fun t => W ↑t) p.vk))
+    ((deriv
+          (reflectMapOut (mapOut (obstacle p.V K (clk (rate a (fun t => W ↑t) p.vk) u))) ∘
+../../board2/lead/collar/ProtectedChartClockTrial.lean:71:24: error: Type mismatch
+  clk_zero
+has type
+  ∀ (σ : ℝ → ℝ), clk σ 0 = 0
+but is expected to have type
+  p.C 0 = 0
+../../board2/lead/collar/ProtectedChartClockTrial.lean:24:60: error: unsolved goals
+W : ℝ → ℝ
+T : ℝ≥0
+a l r : ℝ
+K : Set ℂ
+φ : ℂ → ℂ

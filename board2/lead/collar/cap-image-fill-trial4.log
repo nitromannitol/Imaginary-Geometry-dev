@@ -1,0 +1,9 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 113G, need 20G) 02:03Z
+lq: slot 2 02:03Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-020326-3775908-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:103:59: error: unsolved goals
+C : Cap
+hC : C.valid
+f : ℂ → ℂ
+hfc : ContinuousOn f (closure (points C.inside))
+hfi : InjOn f (closure (points C.inside))

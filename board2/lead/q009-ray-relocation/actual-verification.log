@@ -1,0 +1,10 @@
+old IGBlueprint.Gauges 65 d96e6971d252b7d3ddf270e7ce6c703fd948a8a13c9b1e28aaa5e739c390b222
+old IGBlueprint.S22 17 975a6d9030b63bf0cca796c18f3b0f320397048c41e4be64a28204b114d8685b
+new IGBlueprint.Gauges 65 d96e6971d252b7d3ddf270e7ce6c703fd948a8a13c9b1e28aaa5e739c390b222
+new IGBlueprint.S22 1 d44382edbfad70cb41c27dac478c1e741b82bf3af7df65461cf7d94fecc3995d
+new IGBlueprint.S22Data 16 0dece45446c791055e7f88363e763d3266cea59c2947a186e9b8d175136ae2fe
+82 exact original frozen constant rows, identical complete elaborated type and definition expression reprs.
+744c4aa4f93dbb2b90d06f46d8c2ce544ac7e33f72c3b45e96db13ed2352e244  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q009-ray-relocation/expressions-old.log
+744c4aa4f93dbb2b90d06f46d8c2ce544ac7e33f72c3b45e96db13ed2352e244  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q009-ray-relocation/expressions-new.log
+ead79a18cbb18d40ba2ec38a789ddad8906ec5ad9b554f81763f67f6520b7a7d  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q009-ray-relocation/old-rows.txt
+ead79a18cbb18d40ba2ec38a789ddad8906ec5ad9b554f81763f67f6520b7a7d  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q009-ray-relocation/new-rows.txt

@@ -1,0 +1,911 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:87:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:89:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:93:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:94:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:100:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:108:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:114:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:116:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:118:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:119:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:135:115: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:136:109: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:137:113: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:166:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  f z
+in the target expression
+  (fun a => e.mean p s a * φ a) z = (fun a => f a * φ a) z
+
+case pos
+Ω : Type
+inst✝⁴ : MeasurableSpace Ω
+P : Measure Ω
+inst✝³ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+r : ℝ
+hr : 0 < r
+I : SeamCollarData K r (3 * r)
+J : SeamCollarData K (5 * r) (7 * r)
+U V D O B C : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hDV : D ≤ V
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hV' : points V = (e.trace s)ᶜ
+hOU : insideCompactly O U
+hOb : Bornology.IsBounded (points O)
+hTrace : IsCompact (e.trace s)
+hTK : e.trace s ⊆ K
+hAO : insideCompactly { carrier := thickening (7 * r) K, is_open' := ⋯ } O
+hXB : insideCompactly (collarWindow K r (3 * r)) B
+hYC : insideCompactly (collarWindow K (5 * r) (7 * r)) C
+hBne : (points B).Nonempty
+hBCne : (points (B ⊔ C)).Nonempty
+hBb : Bornology.IsBounded (points B)
+hCb : Bornology.IsBounded (points C)
+hBC : Disjoint (points B) (points C)
+hBD : B ≤ D
+hCD : C ≤ D
+hXne : (points (collarWindow K r (3 * r))).Nonempty
+hYne : (points (collarWindow K (5 * r) (7 * r))).Nonempty
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+ψ θ : ℂ → ℝ
+hψ : plateau (e.trace s) U ψ 1
+hψone : EqOn ψ 1 (thickening (7 * r) K)
+hθ : plateau (e.trace s) U θ 1
+hθsup : tsupport θ ⊆ cthickening r K
+MW : PlaneField
+hMW : Represents MW (points V) (e.mean p s)
+MP : Fld U
+hMP : e.grounded p m s MP
+S : Test U
+hS : ⇑S = e.sourceTerm p s m ψ
+hMean : MP = (restrictField U MW + regular U fun z => (1 - ψ z) * (m z - e.mean p s z)) + ambientCovDist hUne hU hDU S
+f : ℂ → ℝ
+hf : smooth f
+hfV : tsupport f ⊆ points V
+hfEq : EqOn f (e.mean p s) (cthickening r K)ᶜ
+hfEnergy : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+L : ℝ
+hL : 0 ≤ L
+hfBound : ∀ (z : ℂ), |f z| ≤ L
+ν : Measure PlaneField
+inst✝² : IsProbabilityMeasure ν
+hν : IsZBGFFExtOn V ⊤ id ν
+ξ : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure ξ
+hξ : IsZBGFFExtOn D U id ξ
+γ : Measure PlaneField
+inst✝ : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+hγEq : Measure.map (fun T => T + MP) ξ = Measure.map (fun T => restrictDist U T + MP) γ
+A : Window := { carrier := thickening (7 * r) K, is_open' := ⋯ }
+X : Window := collarWindow K r (3 * r)
+Y : Window := collarWindow K (5 * r) (7 * r)
+W : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (model 1 h) (P.prod ℙ))
+Q : Measure (DistOn A) := Measure.map (restrictDist A) (gffLaw U m)
+WK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MW) ν)
+PK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MP) ξ)
+d : DistOn A → ℝ≥0∞ := ∂Measure.map (restrictDist Y) Q/∂Measure.map (restrictDist Y) W ∘ restrictDist Y
+hAO' : A ≤ O
+hOU' : O ≤ U
+hAU : A ≤ U
+hKA : K ⊆ points A
+hKU : e.trace s ⊆ ↑U
+hKO : e.trace s ⊆ ↑O
+hAne : (points A).Nonempty
+hXA : X ≤ A
+hYA : Y ≤ A
+hXD : X ≤ D
+hYD : Y ≤ D
+hXV : X ≤ V
+hYV : Y ≤ V
+hBV : B ≤ V
+hCV : C ≤ V
+hmV : Harmonic (points V) (e.mean p s)
+mP : ℂ → ℝ
+hmP : Harmonic (points D) mP
+hRepP : Represents MP (points D) mP
+Pbase : Measure PlaneField
+hBase : IsProbabilityMeasure Pbase
+hBaseG : IsZBGFFExtOn U ⊤ id Pbase
+hBaseEq : gffLaw U m = Measure.map (fun T => restrictDist U T + regular U m) Pbase
+this✝⁸ : IsProbabilityMeasure Pbase := hBase
+P₀ : Measure (Fld U) := gffLaw U m
+this✝⁷ : IsProbabilityMeasure P₀ :=
+  isProbabilityMeasure_gffLaw hU
+    (ContinuousOn.locallyIntegrableOn (continuousOn_of_harmonic hm) (IsOpen.measurableSet (Opens.isOpen U)))
+hRefs :
+  have W₀ := Measure.map (model 1 h) (P.prod ℙ);
+  have P₀ := gffLaw U m;
+  have WK₀ := Measure.map (fun T => T + MW) ν;
+  have PK₀ := Measure.map (fun T => T + MP) ξ;
+  have W' := Measure.map (restrictDist A) W₀;
+  have P' := Measure.map (restrictDist A) P₀;
+  have WK' := Measure.map (restrictDist A) WK₀;
+  have PK' := Measure.map (restrictDist A) PK₀;
+  have H := fun T => (restrictDist X T, restrictDist Y T);
+  have ref :=
+    (Measure.map (restrictDist X) (gffLaw B fun x => 0)).prod (Measure.map (restrictDist Y) (gffLaw C fun x => 0));
+  Equivalent P' W' ∧
+    Equivalent (Measure.map H W') ref ∧
+      Equivalent (Measure.map H P') ref ∧ Equivalent (Measure.map H WK') ref ∧ Equivalent (Measure.map H PK') ref
+this✝⁶ : SigmaFinite W
+this✝⁵ : SigmaFinite (Measure.map (restrictDist X) W)
+this✝⁴ : SigmaFinite (Measure.map (restrictDist Y) W)
+H : Fld A → DistOn X × DistOn Y := fun T => (restrictDist X T, restrictDist Y T)
+hHm : Measurable H
+this✝³ : SigmaFinite (Measure.map H W)
+μ : Measure (DistOn X) := Measure.map (restrictDist X) (gffLaw B fun x => 0)
+η : Measure (DistOn Y) := Measure.map (restrictDist Y) (gffLaw C fun x => 0)
+this✝² : IsProbabilityMeasure (gffLaw B fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hBD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝¹ : IsProbabilityMeasure (gffLaw C fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hCD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝ : IsProbabilityMeasure μ :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist X))).mpr inferInstance
+this : IsProbabilityMeasure η :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist Y))).mpr inferInstance
+F : PlaneField → DistOn U := fun T => restrictDist U T + regular U m
+G : PlaneField → DistOn U := fun T => restrictDist U T + MP
+hFm : Measurable F
+hGm : Measurable G
+hνm : Measurable fun T => T + MW
+WJ : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2
+WI : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2
+hWJm : Measurable WJ
+hWIm : Measurable WI
+hWJlaw : Measure.map (restrictDist A ∘ WJ) (P.prod ℙ) = W
+hWIlaw : Measure.map (restrictDist A ∘ WI) (P.prod ℙ) = W
+hFlaw : Measure.map (restrictDist A ∘ F) Pbase = Q
+hGlaw : Measure.map (restrictDist A ∘ G) γ = PK
+hνlaw : Measure.map (restrictDist A ∘ fun T => T + MW) ν = WK
+hInside :
+  have A := { carrier := thickening (7 * r) K, is_open' := ⋯ };
+  have Y := collarWindow K (5 * r) (7 * r);
+  have W := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2;
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have WK := fun x => id x + MW;
+  have PK := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test A),
+    ∃ r v,
+      Measurable r ∧
+        (Given (P.prod ℙ) (restrictDist Y ∘ W) (fun x => (restrictDist A (W x)) φ) fun y => gaussianReal (r y) v) ∧
+          (Given Pbase (restrictDist Y ∘ F) (fun x => (restrictDist A (F x)) φ) fun y => gaussianReal (r y) v) ∧
+            ∃ r' v',
+              Measurable r' ∧
+                (Given ν (restrictDist Y ∘ WK) (fun x => (restrictDist A (WK x)) φ) fun y => gaussianReal (r' y) v') ∧
+                  Given γ (restrictDist Y ∘ PK) (fun x => (restrictDist A (PK x)) φ) fun y => gaussianReal (r' y) v'
+hfI : Harmonic (points I.C) f
+E : Window := { carrier := (cthickening r K)ᶜ, is_open' := ⋯ }
+E' : Window := E ⊓ U
+hXE : X ≤ E
+hYE : Y ≤ E
+hXE' : X ≤ E'
+hYE' : Y ≤ E'
+hE'D : E' ≤ D
+hIV : I.C ≤ V
+φ : Test ⊤
+hφ : tsupport ⇑φ ⊆ points E
+z : ℂ
+hz : z ∈ tsupport ⇑φ
+⊢ (fun a => e.mean p s a * φ a) z = (fun a => f a * φ a) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:167:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  φ z
+in the target expression
+  (fun a => e.mean p s a * φ a) z = (fun a => f a * φ a) z
+
+case neg
+Ω : Type
+inst✝⁴ : MeasurableSpace Ω
+P : Measure Ω
+inst✝³ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+r : ℝ
+hr : 0 < r
+I : SeamCollarData K r (3 * r)
+J : SeamCollarData K (5 * r) (7 * r)
+U V D O B C : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hDV : D ≤ V
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hV' : points V = (e.trace s)ᶜ
+hOU : insideCompactly O U
+hOb : Bornology.IsBounded (points O)
+hTrace : IsCompact (e.trace s)
+hTK : e.trace s ⊆ K
+hAO : insideCompactly { carrier := thickening (7 * r) K, is_open' := ⋯ } O
+hXB : insideCompactly (collarWindow K r (3 * r)) B
+hYC : insideCompactly (collarWindow K (5 * r) (7 * r)) C
+hBne : (points B).Nonempty
+hBCne : (points (B ⊔ C)).Nonempty
+hBb : Bornology.IsBounded (points B)
+hCb : Bornology.IsBounded (points C)
+hBC : Disjoint (points B) (points C)
+hBD : B ≤ D
+hCD : C ≤ D
+hXne : (points (collarWindow K r (3 * r))).Nonempty
+hYne : (points (collarWindow K (5 * r) (7 * r))).Nonempty
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+ψ θ : ℂ → ℝ
+hψ : plateau (e.trace s) U ψ 1
+hψone : EqOn ψ 1 (thickening (7 * r) K)
+hθ : plateau (e.trace s) U θ 1
+hθsup : tsupport θ ⊆ cthickening r K
+MW : PlaneField
+hMW : Represents MW (points V) (e.mean p s)
+MP : Fld U
+hMP : e.grounded p m s MP
+S : Test U
+hS : ⇑S = e.sourceTerm p s m ψ
+hMean : MP = (restrictField U MW + regular U fun z => (1 - ψ z) * (m z - e.mean p s z)) + ambientCovDist hUne hU hDU S
+f : ℂ → ℝ
+hf : smooth f
+hfV : tsupport f ⊆ points V
+hfEq : EqOn f (e.mean p s) (cthickening r K)ᶜ
+hfEnergy : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+L : ℝ
+hL : 0 ≤ L
+hfBound : ∀ (z : ℂ), |f z| ≤ L
+ν : Measure PlaneField
+inst✝² : IsProbabilityMeasure ν
+hν : IsZBGFFExtOn V ⊤ id ν
+ξ : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure ξ
+hξ : IsZBGFFExtOn D U id ξ
+γ : Measure PlaneField
+inst✝ : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+hγEq : Measure.map (fun T => T + MP) ξ = Measure.map (fun T => restrictDist U T + MP) γ
+A : Window := { carrier := thickening (7 * r) K, is_open' := ⋯ }
+X : Window := collarWindow K r (3 * r)
+Y : Window := collarWindow K (5 * r) (7 * r)
+W : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (model 1 h) (P.prod ℙ))
+Q : Measure (DistOn A) := Measure.map (restrictDist A) (gffLaw U m)
+WK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MW) ν)
+PK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MP) ξ)
+d : DistOn A → ℝ≥0∞ := ∂Measure.map (restrictDist Y) Q/∂Measure.map (restrictDist Y) W ∘ restrictDist Y
+hAO' : A ≤ O
+hOU' : O ≤ U
+hAU : A ≤ U
+hKA : K ⊆ points A
+hKU : e.trace s ⊆ ↑U
+hKO : e.trace s ⊆ ↑O
+hAne : (points A).Nonempty
+hXA : X ≤ A
+hYA : Y ≤ A
+hXD : X ≤ D
+hYD : Y ≤ D
+hXV : X ≤ V
+hYV : Y ≤ V
+hBV : B ≤ V
+hCV : C ≤ V
+hmV : Harmonic (points V) (e.mean p s)
+mP : ℂ → ℝ
+hmP : Harmonic (points D) mP
+hRepP : Represents MP (points D) mP
+Pbase : Measure PlaneField
+hBase : IsProbabilityMeasure Pbase
+hBaseG : IsZBGFFExtOn U ⊤ id Pbase
+hBaseEq : gffLaw U m = Measure.map (fun T => restrictDist U T + regular U m) Pbase
+this✝⁸ : IsProbabilityMeasure Pbase := hBase
+P₀ : Measure (Fld U) := gffLaw U m
+this✝⁷ : IsProbabilityMeasure P₀ :=
+  isProbabilityMeasure_gffLaw hU
+    (ContinuousOn.locallyIntegrableOn (continuousOn_of_harmonic hm) (IsOpen.measurableSet (Opens.isOpen U)))
+hRefs :
+  have W₀ := Measure.map (model 1 h) (P.prod ℙ);
+  have P₀ := gffLaw U m;
+  have WK₀ := Measure.map (fun T => T + MW) ν;
+  have PK₀ := Measure.map (fun T => T + MP) ξ;
+  have W' := Measure.map (restrictDist A) W₀;
+  have P' := Measure.map (restrictDist A) P₀;
+  have WK' := Measure.map (restrictDist A) WK₀;
+  have PK' := Measure.map (restrictDist A) PK₀;
+  have H := fun T => (restrictDist X T, restrictDist Y T);
+  have ref :=
+    (Measure.map (restrictDist X) (gffLaw B fun x => 0)).prod (Measure.map (restrictDist Y) (gffLaw C fun x => 0));
+  Equivalent P' W' ∧
+    Equivalent (Measure.map H W') ref ∧
+      Equivalent (Measure.map H P') ref ∧ Equivalent (Measure.map H WK') ref ∧ Equivalent (Measure.map H PK') ref
+this✝⁶ : SigmaFinite W
+this✝⁵ : SigmaFinite (Measure.map (restrictDist X) W)
+this✝⁴ : SigmaFinite (Measure.map (restrictDist Y) W)
+H : Fld A → DistOn X × DistOn Y := fun T => (restrictDist X T, restrictDist Y T)
+hHm : Measurable H
+this✝³ : SigmaFinite (Measure.map H W)
+μ : Measure (DistOn X) := Measure.map (restrictDist X) (gffLaw B fun x => 0)
+η : Measure (DistOn Y) := Measure.map (restrictDist Y) (gffLaw C fun x => 0)
+this✝² : IsProbabilityMeasure (gffLaw B fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hBD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝¹ : IsProbabilityMeasure (gffLaw C fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hCD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝ : IsProbabilityMeasure μ :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist X))).mpr inferInstance
+this : IsProbabilityMeasure η :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist Y))).mpr inferInstance
+F : PlaneField → DistOn U := fun T => restrictDist U T + regular U m
+G : PlaneField → DistOn U := fun T => restrictDist U T + MP
+hFm : Measurable F
+hGm : Measurable G
+hνm : Measurable fun T => T + MW
+WJ : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2
+WI : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2
+hWJm : Measurable WJ
+hWIm : Measurable WI
+hWJlaw : Measure.map (restrictDist A ∘ WJ) (P.prod ℙ) = W
+hWIlaw : Measure.map (restrictDist A ∘ WI) (P.prod ℙ) = W
+hFlaw : Measure.map (restrictDist A ∘ F) Pbase = Q
+hGlaw : Measure.map (restrictDist A ∘ G) γ = PK
+hνlaw : Measure.map (restrictDist A ∘ fun T => T + MW) ν = WK
+hInside :
+  have A := { carrier := thickening (7 * r) K, is_open' := ⋯ };
+  have Y := collarWindow K (5 * r) (7 * r);
+  have W := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2;
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have WK := fun x => id x + MW;
+  have PK := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test A),
+    ∃ r v,
+      Measurable r ∧
+        (Given (P.prod ℙ) (restrictDist Y ∘ W) (fun x => (restrictDist A (W x)) φ) fun y => gaussianReal (r y) v) ∧
+          (Given Pbase (restrictDist Y ∘ F) (fun x => (restrictDist A (F x)) φ) fun y => gaussianReal (r y) v) ∧
+            ∃ r' v',
+              Measurable r' ∧
+                (Given ν (restrictDist Y ∘ WK) (fun x => (restrictDist A (WK x)) φ) fun y => gaussianReal (r' y) v') ∧
+                  Given γ (restrictDist Y ∘ PK) (fun x => (restrictDist A (PK x)) φ) fun y => gaussianReal (r' y) v'
+hfI : Harmonic (points I.C) f
+E : Window := { carrier := (cthickening r K)ᶜ, is_open' := ⋯ }
+E' : Window := E ⊓ U
+hXE : X ≤ E
+hYE : Y ≤ E
+hXE' : X ≤ E'
+hYE' : Y ≤ E'
+hE'D : E' ≤ D
+hIV : I.C ≤ V
+φ : Test ⊤
+hφ : tsupport ⇑φ ⊆ points E
+z : ℂ
+hz : z ∉ tsupport ⇑φ
+⊢ (fun a => e.mean p s a * φ a) z = (fun a => f a * φ a) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:198:88: error: unsolved goals
+Ω : Type
+inst✝⁴ : MeasurableSpace Ω
+P : Measure Ω
+inst✝³ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+r : ℝ
+hr : 0 < r
+I : SeamCollarData K r (3 * r)
+J : SeamCollarData K (5 * r) (7 * r)
+U V D O B C : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hDV : D ≤ V
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hV' : points V = (e.trace s)ᶜ
+hOU : insideCompactly O U
+hOb : Bornology.IsBounded (points O)
+hTrace : IsCompact (e.trace s)
+hTK : e.trace s ⊆ K
+hAO : insideCompactly { carrier := thickening (7 * r) K, is_open' := ⋯ } O
+hXB : insideCompactly (collarWindow K r (3 * r)) B
+hYC : insideCompactly (collarWindow K (5 * r) (7 * r)) C
+hBne : (points B).Nonempty
+hBCne : (points (B ⊔ C)).Nonempty
+hBb : Bornology.IsBounded (points B)
+hCb : Bornology.IsBounded (points C)
+hBC : Disjoint (points B) (points C)
+hBD : B ≤ D
+hCD : C ≤ D
+hXne : (points (collarWindow K r (3 * r))).Nonempty
+hYne : (points (collarWindow K (5 * r) (7 * r))).Nonempty
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+ψ θ : ℂ → ℝ
+hψ : plateau (e.trace s) U ψ 1
+hψone : EqOn ψ 1 (thickening (7 * r) K)
+hθ : plateau (e.trace s) U θ 1
+hθsup : tsupport θ ⊆ cthickening r K
+MW : PlaneField
+hMW : Represents MW (points V) (e.mean p s)
+MP : Fld U
+hMP : e.grounded p m s MP
+S : Test U
+hS : ⇑S = e.sourceTerm p s m ψ
+hMean : MP = (restrictField U MW + regular U fun z => (1 - ψ z) * (m z - e.mean p s z)) + ambientCovDist hUne hU hDU S
+f : ℂ → ℝ
+hf : smooth f
+hfV : tsupport f ⊆ points V
+hfEq : EqOn f (e.mean p s) (cthickening r K)ᶜ
+hfEnergy : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+L : ℝ
+hL : 0 ≤ L
+hfBound : ∀ (z : ℂ), |f z| ≤ L
+ν : Measure PlaneField
+inst✝² : IsProbabilityMeasure ν
+hν : IsZBGFFExtOn V ⊤ id ν
+ξ : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure ξ
+hξ : IsZBGFFExtOn D U id ξ
+γ : Measure PlaneField
+inst✝ : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+hγEq : Measure.map (fun T => T + MP) ξ = Measure.map (fun T => restrictDist U T + MP) γ
+A : Window := { carrier := thickening (7 * r) K, is_open' := ⋯ }
+X : Window := collarWindow K r (3 * r)
+Y : Window := collarWindow K (5 * r) (7 * r)
+W : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (model 1 h) (P.prod ℙ))
+Q : Measure (DistOn A) := Measure.map (restrictDist A) (gffLaw U m)
+WK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MW) ν)
+PK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MP) ξ)
+d : DistOn A → ℝ≥0∞ := ∂Measure.map (restrictDist Y) Q/∂Measure.map (restrictDist Y) W ∘ restrictDist Y
+hAO' : A ≤ O
+hOU' : O ≤ U
+hAU : A ≤ U
+hKA : K ⊆ points A
+hKU : e.trace s ⊆ ↑U
+hKO : e.trace s ⊆ ↑O
+hAne : (points A).Nonempty
+hXA : X ≤ A
+hYA : Y ≤ A
+hXD : X ≤ D
+hYD : Y ≤ D
+hXV : X ≤ V
+hYV : Y ≤ V
+hBV : B ≤ V
+hCV : C ≤ V
+hmV : Harmonic (points V) (e.mean p s)
+mP : ℂ → ℝ
+hmP : Harmonic (points D) mP
+hRepP : Represents MP (points D) mP
+Pbase : Measure PlaneField
+hBase : IsProbabilityMeasure Pbase
+hBaseG : IsZBGFFExtOn U ⊤ id Pbase
+hBaseEq : gffLaw U m = Measure.map (fun T => restrictDist U T + regular U m) Pbase
+this✝⁸ : IsProbabilityMeasure Pbase := hBase
+P₀ : Measure (Fld U) := gffLaw U m
+this✝⁷ : IsProbabilityMeasure P₀ :=
+  isProbabilityMeasure_gffLaw hU
+    (ContinuousOn.locallyIntegrableOn (continuousOn_of_harmonic hm) (IsOpen.measurableSet (Opens.isOpen U)))
+hRefs :
+  have W₀ := Measure.map (model 1 h) (P.prod ℙ);
+  have P₀ := gffLaw U m;
+  have WK₀ := Measure.map (fun T => T + MW) ν;
+  have PK₀ := Measure.map (fun T => T + MP) ξ;
+  have W' := Measure.map (restrictDist A) W₀;
+  have P' := Measure.map (restrictDist A) P₀;
+  have WK' := Measure.map (restrictDist A) WK₀;
+  have PK' := Measure.map (restrictDist A) PK₀;
+  have H := fun T => (restrictDist X T, restrictDist Y T);
+  have ref :=
+    (Measure.map (restrictDist X) (gffLaw B fun x => 0)).prod (Measure.map (restrictDist Y) (gffLaw C fun x => 0));
+  Equivalent P' W' ∧
+    Equivalent (Measure.map H W') ref ∧
+      Equivalent (Measure.map H P') ref ∧ Equivalent (Measure.map H WK') ref ∧ Equivalent (Measure.map H PK') ref
+this✝⁶ : SigmaFinite W
+this✝⁵ : SigmaFinite (Measure.map (restrictDist X) W)
+this✝⁴ : SigmaFinite (Measure.map (restrictDist Y) W)
+H : Fld A → DistOn X × DistOn Y := fun T => (restrictDist X T, restrictDist Y T)
+hHm : Measurable H
+this✝³ : SigmaFinite (Measure.map H W)
+μ : Measure (DistOn X) := Measure.map (restrictDist X) (gffLaw B fun x => 0)
+η : Measure (DistOn Y) := Measure.map (restrictDist Y) (gffLaw C fun x => 0)
+this✝² : IsProbabilityMeasure (gffLaw B fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hBD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝¹ : IsProbabilityMeasure (gffLaw C fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hCD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝ : IsProbabilityMeasure μ :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist X))).mpr inferInstance
+this : IsProbabilityMeasure η :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist Y))).mpr inferInstance
+F : PlaneField → DistOn U := fun T => restrictDist U T + regular U m
+G : PlaneField → DistOn U := fun T => restrictDist U T + MP
+hFm : Measurable F
+hGm : Measurable G
+hνm : Measurable fun T => T + MW
+WJ : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2
+WI : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2
+hWJm : Measurable WJ
+hWIm : Measurable WI
+hWJlaw : Measure.map (restrictDist A ∘ WJ) (P.prod ℙ) = W
+hWIlaw : Measure.map (restrictDist A ∘ WI) (P.prod ℙ) = W
+hFlaw : Measure.map (restrictDist A ∘ F) Pbase = Q
+hGlaw : Measure.map (restrictDist A ∘ G) γ = PK
+hνlaw : Measure.map (restrictDist A ∘ fun T => T + MW) ν = WK
+hInside :
+  have A := { carrier := thickening (7 * r) K, is_open' := ⋯ };
+  have Y := collarWindow K (5 * r) (7 * r);
+  have W := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2;
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have WK := fun x => id x + MW;
+  have PK := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test A),
+    ∃ r v,
+      Measurable r ∧
+        (Given (P.prod ℙ) (restrictDist Y ∘ W) (fun x => (restrictDist A (W x)) φ) fun y => gaussianReal (r y) v) ∧
+          (Given Pbase (restrictDist Y ∘ F) (fun x => (restrictDist A (F x)) φ) fun y => gaussianReal (r y) v) ∧
+            ∃ r' v',
+              Measurable r' ∧
+                (Given ν (restrictDist Y ∘ WK) (fun x => (restrictDist A (WK x)) φ) fun y => gaussianReal (r' y) v') ∧
+                  Given γ (restrictDist Y ∘ PK) (fun x => (restrictDist A (PK x)) φ) fun y => gaussianReal (r' y) v'
+hfI : Harmonic (points I.C) f
+E : Window := { carrier := (cthickening r K)ᶜ, is_open' := ⋯ }
+E' : Window := E ⊓ U
+hXE : X ≤ E
+hYE : Y ≤ E
+hXE' : X ≤ E'
+hYE' : Y ≤ E'
+hE'D : E' ≤ D
+hIV : I.C ≤ V
+hMWf : Represents MW (points E) f
+T : Test U
+hT : ⇑T = e.sourceTerm p s m θ
+hTs : tsupport ⇑T ⊆ points U \ e.trace s
+hA_X : points X ⊆ points X ∪ (closure (points I.C))ᶜ
+hOutPlane :
+  have W := fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2;
+  have G := fun x => id x + MW;
+  ∀ (φ : Test E),
+    ∃ r_1 v,
+      Measurable r_1 ∧
+        (Given (P.prod ℙ) (restrictDist (collarWindow K r (3 * r)) ∘ W) (fun x => (restrictDist E (W x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v) ∧
+          Given ν (restrictDist (collarWindow K r (3 * r)) ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v
+hOutProper :
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have G := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test E'),
+    ∃ r_1 v,
+      Measurable r_1 ∧
+        (Given Pbase (restrictDist X ∘ F) (fun x => (restrictDist E' (F x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v) ∧
+          Given γ (restrictDist X ∘ G) (fun x => (restrictDist E' (G x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v
+hSelf : ∀ {L : Window} (x : Fld L), restrictDist L x = x
+φ : Test Y
+k : Fld (collarWindow K r (3 * r)) → ℝ
+v : ℝ≥0
+hk : Measurable k
+h₁ :
+  Given (P.prod ℙ) (restrictDist (collarWindow K r (3 * r)) ∘ fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2)
+    (fun x => (restrictDist E ((fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2) x)) ((testIncl Y E) φ)) fun y =>
+    gaussianReal (k (restrictDist (collarWindow K r (3 * r)) y)) v
+h₂ :
+  Given ν (restrictDist (collarWindow K r (3 * r)) ∘ fun x => id x + MW)
+    (fun x => (restrictDist E ((fun x => id x + MW) x)) ((testIncl Y E) φ)) fun y =>
+    gaussianReal (k (restrictDist (collarWindow K r (3 * r)) y)) v
+x : PlaneField
+⊢ x ((testIncl E ⊤) ((testIncl Y E) φ)) = (restrictDist Y (restrictDist E x)) φ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean:208:85: error: unsolved goals
+Ω : Type
+inst✝⁴ : MeasurableSpace Ω
+P : Measure Ω
+inst✝³ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+r : ℝ
+hr : 0 < r
+I : SeamCollarData K r (3 * r)
+J : SeamCollarData K (5 * r) (7 * r)
+U V D O B C : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hDV : D ≤ V
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hV' : points V = (e.trace s)ᶜ
+hOU : insideCompactly O U
+hOb : Bornology.IsBounded (points O)
+hTrace : IsCompact (e.trace s)
+hTK : e.trace s ⊆ K
+hAO : insideCompactly { carrier := thickening (7 * r) K, is_open' := ⋯ } O
+hXB : insideCompactly (collarWindow K r (3 * r)) B
+hYC : insideCompactly (collarWindow K (5 * r) (7 * r)) C
+hBne : (points B).Nonempty
+hBCne : (points (B ⊔ C)).Nonempty
+hBb : Bornology.IsBounded (points B)
+hCb : Bornology.IsBounded (points C)
+hBC : Disjoint (points B) (points C)
+hBD : B ≤ D
+hCD : C ≤ D
+hXne : (points (collarWindow K r (3 * r))).Nonempty
+hYne : (points (collarWindow K (5 * r) (7 * r))).Nonempty
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+ψ θ : ℂ → ℝ
+hψ : plateau (e.trace s) U ψ 1
+hψone : EqOn ψ 1 (thickening (7 * r) K)
+hθ : plateau (e.trace s) U θ 1
+hθsup : tsupport θ ⊆ cthickening r K
+MW : PlaneField
+hMW : Represents MW (points V) (e.mean p s)
+MP : Fld U
+hMP : e.grounded p m s MP
+S : Test U
+hS : ⇑S = e.sourceTerm p s m ψ
+hMean : MP = (restrictField U MW + regular U fun z => (1 - ψ z) * (m z - e.mean p s z)) + ambientCovDist hUne hU hDU S
+f : ℂ → ℝ
+hf : smooth f
+hfV : tsupport f ⊆ points V
+hfEq : EqOn f (e.mean p s) (cthickening r K)ᶜ
+hfEnergy : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+L : ℝ
+hL : 0 ≤ L
+hfBound : ∀ (z : ℂ), |f z| ≤ L
+ν : Measure PlaneField
+inst✝² : IsProbabilityMeasure ν
+hν : IsZBGFFExtOn V ⊤ id ν
+ξ : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure ξ
+hξ : IsZBGFFExtOn D U id ξ
+γ : Measure PlaneField
+inst✝ : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+hγEq : Measure.map (fun T => T + MP) ξ = Measure.map (fun T => restrictDist U T + MP) γ
+A : Window := { carrier := thickening (7 * r) K, is_open' := ⋯ }
+X : Window := collarWindow K r (3 * r)
+Y : Window := collarWindow K (5 * r) (7 * r)
+W : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (model 1 h) (P.prod ℙ))
+Q : Measure (DistOn A) := Measure.map (restrictDist A) (gffLaw U m)
+WK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MW) ν)
+PK : Measure (DistOn A) := Measure.map (restrictDist A) (Measure.map (fun T => T + MP) ξ)
+d : DistOn A → ℝ≥0∞ := ∂Measure.map (restrictDist Y) Q/∂Measure.map (restrictDist Y) W ∘ restrictDist Y
+hAO' : A ≤ O
+hOU' : O ≤ U
+hAU : A ≤ U
+hKA : K ⊆ points A
+hKU : e.trace s ⊆ ↑U
+hKO : e.trace s ⊆ ↑O
+hAne : (points A).Nonempty
+hXA : X ≤ A
+hYA : Y ≤ A
+hXD : X ≤ D
+hYD : Y ≤ D
+hXV : X ≤ V
+hYV : Y ≤ V
+hBV : B ≤ V
+hCV : C ≤ V
+hmV : Harmonic (points V) (e.mean p s)
+mP : ℂ → ℝ
+hmP : Harmonic (points D) mP
+hRepP : Represents MP (points D) mP
+Pbase : Measure PlaneField
+hBase : IsProbabilityMeasure Pbase
+hBaseG : IsZBGFFExtOn U ⊤ id Pbase
+hBaseEq : gffLaw U m = Measure.map (fun T => restrictDist U T + regular U m) Pbase
+this✝⁸ : IsProbabilityMeasure Pbase := hBase
+P₀ : Measure (Fld U) := gffLaw U m
+this✝⁷ : IsProbabilityMeasure P₀ :=
+  isProbabilityMeasure_gffLaw hU
+    (ContinuousOn.locallyIntegrableOn (continuousOn_of_harmonic hm) (IsOpen.measurableSet (Opens.isOpen U)))
+hRefs :
+  have W₀ := Measure.map (model 1 h) (P.prod ℙ);
+  have P₀ := gffLaw U m;
+  have WK₀ := Measure.map (fun T => T + MW) ν;
+  have PK₀ := Measure.map (fun T => T + MP) ξ;
+  have W' := Measure.map (restrictDist A) W₀;
+  have P' := Measure.map (restrictDist A) P₀;
+  have WK' := Measure.map (restrictDist A) WK₀;
+  have PK' := Measure.map (restrictDist A) PK₀;
+  have H := fun T => (restrictDist X T, restrictDist Y T);
+  have ref :=
+    (Measure.map (restrictDist X) (gffLaw B fun x => 0)).prod (Measure.map (restrictDist Y) (gffLaw C fun x => 0));
+  Equivalent P' W' ∧
+    Equivalent (Measure.map H W') ref ∧
+      Equivalent (Measure.map H P') ref ∧ Equivalent (Measure.map H WK') ref ∧ Equivalent (Measure.map H PK') ref
+this✝⁶ : SigmaFinite W
+this✝⁵ : SigmaFinite (Measure.map (restrictDist X) W)
+this✝⁴ : SigmaFinite (Measure.map (restrictDist Y) W)
+H : Fld A → DistOn X × DistOn Y := fun T => (restrictDist X T, restrictDist Y T)
+hHm : Measurable H
+this✝³ : SigmaFinite (Measure.map H W)
+μ : Measure (DistOn X) := Measure.map (restrictDist X) (gffLaw B fun x => 0)
+η : Measure (DistOn Y) := Measure.map (restrictDist Y) (gffLaw C fun x => 0)
+this✝² : IsProbabilityMeasure (gffLaw B fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hBD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝¹ : IsProbabilityMeasure (gffLaw C fun x => 0) :=
+  isProbabilityMeasure_gffLaw (zbAdmissible_mono hCD (zbAdmissible_mono hDU hU)) locallyIntegrableOn_zero
+this✝ : IsProbabilityMeasure μ :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist X))).mpr inferInstance
+this : IsProbabilityMeasure η :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable (measurable_restrictDist Y))).mpr inferInstance
+F : PlaneField → DistOn U := fun T => restrictDist U T + regular U m
+G : PlaneField → DistOn U := fun T => restrictDist U T + MP
+hFm : Measurable F
+hGm : Measurable G
+hνm : Measurable fun T => T + MW
+WJ : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2
+WI : Ω × ℝ → Fld ⊤ := fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2
+hWJm : Measurable WJ
+hWIm : Measurable WI
+hWJlaw : Measure.map (restrictDist A ∘ WJ) (P.prod ℙ) = W
+hWIlaw : Measure.map (restrictDist A ∘ WI) (P.prod ℙ) = W
+hFlaw : Measure.map (restrictDist A ∘ F) Pbase = Q
+hGlaw : Measure.map (restrictDist A ∘ G) γ = PK
+hνlaw : Measure.map (restrictDist A ∘ fun T => T + MW) ν = WK
+hInside :
+  have A := { carrier := thickening (7 * r) K, is_open' := ⋯ };
+  have Y := collarWindow K (5 * r) (7 * r);
+  have W := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2;
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have WK := fun x => id x + MW;
+  have PK := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test A),
+    ∃ r v,
+      Measurable r ∧
+        (Given (P.prod ℙ) (restrictDist Y ∘ W) (fun x => (restrictDist A (W x)) φ) fun y => gaussianReal (r y) v) ∧
+          (Given Pbase (restrictDist Y ∘ F) (fun x => (restrictDist A (F x)) φ) fun y => gaussianReal (r y) v) ∧
+            ∃ r' v',
+              Measurable r' ∧
+                (Given ν (restrictDist Y ∘ WK) (fun x => (restrictDist A (WK x)) φ) fun y => gaussianReal (r' y) v') ∧
+                  Given γ (restrictDist Y ∘ PK) (fun x => (restrictDist A (PK x)) φ) fun y => gaussianReal (r' y) v'
+hfI : Harmonic (points I.C) f
+E : Window := { carrier := (cthickening r K)ᶜ, is_open' := ⋯ }
+E' : Window := E ⊓ U
+hXE : X ≤ E
+hYE : Y ≤ E
+hXE' : X ≤ E'
+hYE' : Y ≤ E'
+hE'D : E' ≤ D
+hIV : I.C ≤ V
+hMWf : Represents MW (points E) f
+T : Test U
+hT : ⇑T = e.sourceTerm p s m θ
+hTs : tsupport ⇑T ⊆ points U \ e.trace s
+hA_X : points X ⊆ points X ∪ (closure (points I.C))ᶜ
+hOutPlane :
+  have W := fun x => shift (shift (h x.1) (-(h x.1) I.α)) x.2;
+  have G := fun x => id x + MW;
+  ∀ (φ : Test E),
+    ∃ r_1 v,
+      Measurable r_1 ∧
+        (Given (P.prod ℙ) (restrictDist (collarWindow K r (3 * r)) ∘ W) (fun x => (restrictDist E (W x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v) ∧
+          Given ν (restrictDist (collarWindow K r (3 * r)) ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v
+hOutProper :
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have G := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test E'),
+    ∃ r_1 v,
+      Measurable r_1 ∧
+        (Given Pbase (restrictDist X ∘ F) (fun x => (restrictDist E' (F x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v) ∧
+          Given γ (restrictDist X ∘ G) (fun x => (restrictDist E' (G x)) φ) fun y =>
+            gaussianReal (r_1 (restrictDist (collarWindow K r (3 * r)) y)) v
+hSelf : ∀ {L : Window} (x : Fld L), restrictDist L x = x
+φ : Test Y
+k : Fld (collarWindow K r (3 * r)) → ℝ
+v : ℝ≥0
+hk : Measurable k
+h₁ :
+  Given Pbase (restrictDist X ∘ fun x => restrictDist U (id x) + regular U m)
+    (fun x => (restrictDist E' ((fun x => restrictDist U (id x) + regular U m) x)) ((testIncl Y E') φ)) fun y =>
+    gaussianReal (k (restrictDist (collarWindow K r (3 * r)) y)) v
+h₂ :
+  Given γ (restrictDist X ∘ fun x => restrictDist U (id x) + MP)
+    (fun x => (restrictDist E' ((fun x => restrictDist U (id x) + MP) x)) ((testIncl Y E') φ)) fun y =>
+    gaussianReal (k (restrictDist (collarWindow K r (3 * r)) y)) v
+x : Fld U
+⊢ x ((testIncl E' U) ((testIncl Y E') φ)) = (restrictDist Y (restrictDist E' x)) φ

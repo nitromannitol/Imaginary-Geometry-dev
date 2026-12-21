@@ -1,0 +1,69 @@
+[ig-lead 75a205ae] Verify ceiling grid rounding and elementary random interval sums.
+ Date: Sat Dec 19 22:17:49 2026 -0500
+ 1 file changed, 75 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1RestartGrid.lean
+[ig-lead 3544576e] Prove terminal covariance sewing and adapted grid interval coefficients.
+ Date: Sat Dec 19 22:18:42 2026 -0500
+ 2 files changed, 197 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartCov.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartGridAdapted.lean
+[ig-lead c65c4437] Verify clipped grid convergence and continuous interval overlap energies.
+ Date: Sat Dec 19 22:26:30 2026 -0500
+ 3 files changed, 210 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1RestartGridClip.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartGridEnergy.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartIntervalEnergy.lean
+[ig-lead f2f6058d] Verify finite random interval sums and convergence of their grid approximations.
+ Date: Sat Dec 19 22:29:36 2026 -0500
+ 1 file changed, 92 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1RestartIntervalSum.lean
+[ig-lead 78ec0931] Prove deterministic original and shifted grid energy comparison.
+ Date: Sat Dec 19 22:33:56 2026 -0500
+ 1 file changed, 126 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1RestartShiftEnergy.lean
+[ig-lead 1a03ebf9] Normalize the mark-free Jordan corridor with positive receiving coordinate.
+ Date: Sat Dec 19 22:18:08 2026 -0500
+ 4 files changed, 350 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4ChartInTube.lean
+ create mode 100644 IGBlueprint/Lib/N5_4CorridorChart.lean
+ create mode 100644 IGBlueprint/Lib/N5_4MarkFreeCorridor.lean
+ create mode 100644 IGBlueprint/Lib/N5_4PoleOrder.lean
+[ig-lead b68b2ef8] Extend the corridor inverse to the closed half-plane and verify both upper collars.
+ Date: Sat Dec 19 22:24:17 2026 -0500
+ 2 files changed, 232 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4ChartCollar.lean
+ create mode 100644 IGBlueprint/Lib/N5_4InverseChart.lean
+[ig-lead b2ca8585] Calibrate one derivative argument at both ordered corridor collars.
+ Date: Sat Dec 19 22:30:41 2026 -0500
+ 3 files changed, 194 insertions(+), 11 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_4CalibratedChart.lean
+ create mode 100644 IGBlueprint/Lib/N5_4TwoEndLift.lean
+[ig-lead cfc95462] Compare the actual buffered corridor field laws with matched ordinary heights.
+ Date: Sat Dec 19 22:35:20 2026 -0500
+ 1 file changed, 111 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4CorridorField.lean
+[ig-lead 219d863a] Assemble measurable pocket pastes on either physical shore.
+ Date: Sat Dec 19 22:24:31 2026 -0500
+ 4 files changed, 362 insertions(+), 190 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_3GeneralHolder.lean
+ create mode 100644 IGBlueprint/Lib/N5_3ShoreGeometry.lean
+[ig-lead e790740f] Prove chart covariance for arbitrary legal pocket words.
+ Date: Sat Dec 19 22:24:33 2026 -0500
+ 1 file changed, 91 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PocketChartLaw.lean
+[ig-lead 3897d8c8] Identify shifted conditional pocket fields and recover their graph paths.
+ Date: Sat Dec 19 22:24:35 2026 -0500
+ 1 file changed, 240 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PocketField.lean
+[ig-lead 3bd5c22d] Prove fixed shore points polar for all ordinary legal words.
+ Date: Sat Dec 19 22:24:36 2026 -0500
+ 1 file changed, 111 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PassivePolarity.lean
+[ig-lead 5ece7423] Construct the independent holder law on every legal physical pocket.
+ Date: Sat Dec 19 22:27:36 2026 -0500
+ 1 file changed, 109 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PhysicalHolder.lean
+[ig-lead 0b4bb5c2] Show the physical holder law is uniquely determined by its component laws.
+ Date: Sat Dec 19 22:31:58 2026 -0500
+ 1 file changed, 173 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3HolderUnique.lean

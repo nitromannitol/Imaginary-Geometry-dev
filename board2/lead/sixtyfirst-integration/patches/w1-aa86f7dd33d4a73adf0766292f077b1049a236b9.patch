@@ -1,0 +1,171 @@
+diff --git a/IGBlueprint/Lib/N22_1CollarProjection.lean b/IGBlueprint/Lib/N22_1CollarProjection.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc5f2f5006741d14d55f56065798e76f0321f541
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CollarProjection.lean
+@@ -0,0 +1,29 @@
++import IGBlueprint.Lib.N22_1EnergyOrthogonal
++import Mathlib.Analysis.InnerProductSpace.Projection.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set
++open scoped RealInnerProductSpace
++namespace IGBlueprint.Lib.N22_1
++
++/-- An interior test's residual under collar conditioning is transported
++by the isometric embedding of its local domain if every ambient residual
++splits into a local residual and a component orthogonal to interior tests. -/
++theorem projection_transport {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
++    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
++    (I : E→ₗᵢ[ℝ] F) (S : Submodule ℝ E) (T : Submodule ℝ F) [CompleteSpace S] [CompleteSpace T]
++    {q : E} {v : F} (hpair : ∀ x : E,⟪v,I x⟫=⟪q,x⟫)
++    (hi : ∀ x∈S,I x∈T)
++    (hsplit : ∀ y∈T,∃ x∈S,∃ z : F,y=I x+z ∧ ⟪v,z⟫=0 ∧ ∀ w : S,⟪I w.1,z⟫=0) :
++    T.starProjection v=I (S.starProjection q) := by
++  have hx : I (S.starProjection q)∈T := hi _ (S.starProjection_apply_mem q)
++  apply T.eq_starProjection_of_mem_of_inner_eq_zero hx
++  intro y hy
++  obtain ⟨x,hx,z,rfl,hvz,hIz⟩ := hsplit y hy
++  rw [inner_sub_left,inner_add_right,inner_add_right,hpair,hvz,I.inner_map_map,
++    hIz ⟨S.starProjection q,S.starProjection_apply_mem q⟩,add_zero,add_zero]
++  have he := S.starProjection_inner_eq_zero q x hx
++  rwa [inner_sub_left] at he
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ExactBankMean.lean b/IGBlueprint/Lib/N22_1ExactBankMean.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a913a24619052423e501007ab64c534bc7bea223
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ExactBankMean.lean
+@@ -0,0 +1,47 @@
++import IGBlueprint.Lib.N21_2PlaneKernelMean
++import IGBlueprint.Lib.N22_1LiftTransport
++
++set_option autoImplicit false
++set_option maxHeartbeats 1600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_2 N21_3 LQGMetric
++
++theorem kernel_mean_represents_exact_index {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {H : Ω→CutRec} {K : Kernel CutRec PlaneField} [IsMarkovKernel K]
++    {p : Seed} {e : Ω→PlaneRay} {t : Ω→ℝ}
++    (hGen : ∀ᵐ x∂P,(e x).generated)
++    (hG : ∀ φ : PlaneTest,∀ᵐ x∂P,∃ a : ℝ,(K (H x)).map (fun g=>g φ)=gaussianReal a (greenCov ((e x).outside (t x)) φ φ).toNNReal)
++    (hWindow : ∀ᵐ x∂P,∀ n : ℕ,∃ M : Fld (entranceWindow n),
++      (∀ φ : Test (entranceWindow n),(K (H x)).map (fun g=>g (asTest ⊤ φ))=
++        gaussianReal (M φ) (greenCov ((e x).outside (t x)) (asTest ⊤ φ) (asTest ⊤ φ)).toNNReal) ∧
++      ∀ k : ℤ,(e x).U (t x)-fracTurn ((e x).U (t x))=2*π*(k:ℝ) →
++        Represents M ((e x).outside (t x)) (fun z=>(e x).mean p (t x) z+(-k:ℤ)*p.r)) :
++    ∀ᵐ x∂P,Represents (kernelMean ⊤ K (H x)) ((e x).outside (t x)) (fun z=>(e x).mean p (t x) z+(-((e x).index (t x)):ℤ)*p.r) := by
++  filter_upwards [hGen,hWindow,ae_all_iff.2 (fun n : ℕ=>ae_all_iff.2 (fun c : CoordJ=>plane_kernel_mean_test hG (asTest ⊤ (comb (entranceWindow n) c))))] with x he hw hg
++  let M := kernelMean ⊤ K (H x)
++  let k := (e x).index (t x)
++  have hk' : (e x).U (t x)-fracTurn ((e x).U (t x))=2*π*(k:ℝ) := by
++    rw [index_spec]
++    unfold k fullTurn
++    ring
++  intro φ hφ
++  have h0 : (0:ℂ)∉tsupport φ := fun hz=>hφ hz (mem_insert 0 _)
++  obtain ⟨n,ψ,hψ⟩ := away_test_window φ h0
++  obtain ⟨N,hN,hrep⟩ := hw n
++  have heq : restrictField (entranceWindow n) M=N := by
++    apply injective_pairJ (entranceWindow n)
++    funext c
++    change (restrictField (entranceWindow n) M) (comb (entranceWindow n) c)=N (comb (entranceWindow n) c)
++    rw [N2_3R.restrictField_apply le_top]
++    have hh := congrArg (fun μ : Measure ℝ=>∫ y,y∂μ) ((hg n c).symm.trans (hN (comb (entranceWindow n) c)))
++    simpa only [integral_id_gaussianReal] using hh
++  have hψ' : (ψ:ℂ→ℝ)=φ := funext fun z=>by rw [← hψ,asTest_apply_of_le le_top]
++  have hSupp : tsupport ψ⊆(e x).outside (t x) := by rw [hψ']; exact hφ
++  have hEval := hrep k hk' ψ hSupp
++  rw [← heq,N2_3R.restrictField_apply le_top,hψ] at hEval
++  simpa only [hψ'] using hEval
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1MarkedRecord.lean b/IGBlueprint/Lib/N22_1MarkedRecord.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b7d430589282d3f462e72a8cf219babf85d99e1
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1MarkedRecord.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N22_1AnchoredLift
++import IGBlueprint.Lib.N21_2CutRestart
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_2
++
++abbrev MarkedHistory := ℝ×PlaneRay
++
++theorem liftRay_past (e : PlaneRay) (i : ℤ) (t : ℝ) : (liftRay e i).past t=e.past t := by
++  funext s
++  change (cis (e.U (min s t)+(i:ℝ)*fullTurn),e.X (min s t),e.η (min s t))=_
++  rw [show (i:ℝ)*fullTurn=2*Real.pi*i by unfold fullTurn;ring,N21_2.cis_add,N21_2.cis_int,mul_one]
++  rfl
++
++theorem liftRay_record (p : Seed) (e : PlaneRay) (i : ℤ) (t : ℝ) :
++    (liftRay e i).record p.ρ t=e.record p.ρ t := by
++  unfold PlaneRay.record PlaneRay.initial PlaneRay.v PlaneRay.w
++  rw [liftRay_past,liftRay_frac]
++  rfl
++
++theorem absolute_record (e : PlaneRay) (ρ t : ℝ) : (e.absolute t).record ρ t=e.record ρ t := by
++  unfold PlaneRay.record PlaneRay.initial PlaneRay.v PlaneRay.w PlaneRay.past
++  simp [PlaneRay.absolute,Function.comp_apply,min_assoc,min_left_comm,min_comm]
++
++theorem absolute_index (e : PlaneRay) (t : ℝ) : (e.absolute t).index t=e.index t := by
++  unfold PlaneRay.index
++  simp [PlaneRay.absolute]
++
++/-- A single Borel decoder handles arbitrary later times and both the
++absolute stopped ray and the bank integer at that time. -/
++theorem exists_marked_record_read (p : Seed) (a : ℝ) (i : ℤ) :
++    ∃ R : CutRec→MarkedHistory,Measurable R ∧ ∀ e∈planeCont,∀ t≥a,
++      R (e.record p.ρ t)=(t,(anchoredRay a i e).absolute t) := by
++  obtain ⟨D,hD,h⟩ := exists_past_lift
++  let E (z : CutRec) := planeContinuous (D (z.1,z.2.1))
++  have hE : Measurable E := measurable_planeContinuous.comp (hD.comp (measurable_fst.prodMk measurable_snd.fst))
++  have hC (z : CutRec) : E z∈planeCont := planeContinuous_cont _
++  have hI : Measurable (fun z=>i-(E z).index a) := by
++    simp_rw [turnIndex_eq]
++    exact measurable_const.sub (measurable_turnIndex.comp (measurable_planeEval hE hC measurable_const).1)
++  refine ⟨fun z=>(z.1,anchoredRay a i (E z)),measurable_fst.prodMk (measurable_liftRay hE hC hI),?_⟩
++  intro e he t ht
++  have heq := h t (e.noLift t) (noLift_cont he t) (noLift_norm e t)
++  rw [noLift_circle] at heq
++  have hE' : E (e.record p.ρ t)=e.noLift t := by simp [E,PlaneRay.record,heq,planeContinuous,noLift_cont he t]
++  change (t,anchoredRay a i (E (e.record p.ρ t)))=_
++  rw [hE',anchoredRay_absolute ht]
++
++def quotientHistory (p : Seed) (H : MarkedHistory) : CutRec := (planeContinuous H.2).record p.ρ H.1
++
++theorem measurable_quotientHistory (p : Seed) : Measurable (quotientHistory p) :=
++  measurable_record_of_cont (measurable_planeContinuous.comp measurable_snd) (fun z=>planeContinuous_cont z.2) measurable_fst p.ρ
++
++def historyIndex (H : MarkedHistory) : ℤ := (planeContinuous H.2).index H.1
++
++theorem measurable_historyIndex : Measurable historyIndex := by
++  unfold historyIndex
++  simp_rw [turnIndex_eq]
++  exact measurable_turnIndex.comp (measurable_planeEval (measurable_planeContinuous.comp measurable_snd) (fun z=>planeContinuous_cont z.2) measurable_fst).1
++
++theorem marked_read_inverse (p : Seed) {e : PlaneRay} (he : e∈planeCont) (a : ℝ) (i : ℤ) (t : ℝ) :
++    quotientHistory p (t,(anchoredRay a i e).absolute t)=e.record p.ρ t ∧
++      historyIndex (t,(anchoredRay a i e).absolute t)=e.index t+i-e.index a := by
++  have hc := liftRay_cont he (i-e.index a)
++  have hc' : (anchoredRay a i e).absolute t∈planeCont := ⟨⟨hc.1.1.comp (continuous_const.min continuous_id),hc.1.2.comp (continuous_const.min continuous_id)⟩,hc.2.comp (continuous_const.min continuous_id)⟩
++  unfold quotientHistory historyIndex
++  simp only [planeContinuous,hc',if_pos,Prod.fst,Prod.snd]
++  rw [absolute_record,absolute_index,anchoredRay,liftRay_record,liftRay_index]
++  constructor
++  · rfl
++  · omega
++
++end IGBlueprint.Lib.N22_1

@@ -1,0 +1,15 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 112G, need 20G) 01:44Z
+lq: slot 2 01:44Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapRetarget.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapRetarget.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-014405-3720236-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapRetarget.lean:30:2: error: Type mismatch: After simplification, term
+  hz
+ has type
+  z ∈ H
+but is expected to have type
+  0 < z.im
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapRetarget.lean:46:48: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a⁻¹⁻¹
+in the target expression
+  (- -z⁻¹)⁻¹ = z
+
+a : ℝ

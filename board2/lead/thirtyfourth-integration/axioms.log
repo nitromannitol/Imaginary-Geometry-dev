@@ -1,0 +1,4 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 106G, need 20G) 09:19Z
+lq: slot 4 09:19Z cap 16G threads 2: env lean ../../board2/lead/thirtyfourth-integration/Axioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/thirtyfourth-integration/Axioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-091919-643874-lean.log
+ Quot.sound]

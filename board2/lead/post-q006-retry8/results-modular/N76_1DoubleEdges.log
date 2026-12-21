@@ -1,0 +1,17 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1DoubleEdges.lean:61:2: error: Type mismatch: After simplification, term
+  hh
+ has type
+  |D n (n + j - n) (⋯ ▸ i) ω| ≤ M * q ^ (n + j)
+but is expected to have type
+  |D n j i ω| ≤ M * q ^ (n + j)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1DoubleEdges.lean:47:74: warning: This simp argument is unused:
+  smul_eq_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Finset.sum_const]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N76_1DoubleEdges.ae_double_gaussian_edges' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,3 @@
+lq: slot 3 07:34Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartReadActualTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+Terminated
+LAKE FAILED rc=143 (env lean ../../board2/lead/collar/ProtectedChartReadActualTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-073421-418801-lean.log

@@ -1,0 +1,65 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorFinalDraft.lean:19:18: warning: This simp argument is unused:
+  ← min_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [complChar]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorFinalDraft.lean:76:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑a * ↑0 * I - (↑↑t - ↑↑p) * ↑a ^ 2 / 2 + ↑(a ^ 2 * (↑t - ↑p) / 2)
+in the target expression
+  cexp (↑a * ↑0 * I - ↑(↑t - ↑p) * ↑a ^ 2 / 2 + ↑(a ^ 2 * (↑t - ↑p) / 2)) = 1
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredPreBrownian B F P
+a : ℝ
+s t : ℝ≥0
+hst : s ≤ t
+x : ℝ≥0
+A : Set Ω
+hA : MeasurableSet A
+p : ℝ≥0 := max s (min t x)
+hsp : s ≤ p
+hpt : p ≤ t
+hBad : ∀ (r : ℝ≥0), Measurable (B r)
+hBm : ∀ (r : ℝ≥0), Measurable (B r)
+C : Ω → ℂ := A.indicator (complChar B a s x)
+g : ℝ → ℂ := fun z => cexp (↑a * ↑z * I + ↑(a ^ 2 * (↑t - ↑p) / 2))
+Z : Ω → ℝ := B t - B p
+hCm : Measurable C
+hgm : Measurable g
+hZm : Measurable Z
+hD : Measurable (g ∘ Z)
+hInd : C ⟂ᵢ[P] g ∘ Z
+hfac : ∀ (w : Ω), complChar B a t x w = complChar B a s x w * g (Z w)
+hZlaw : HasLaw (fun ω => B t ω - B p ω) (gaussianReal 0 (t - p)) P
+hzero : ↑a * ↑0 * I - (↑↑t - ↑↑p) * ↑a ^ 2 / 2 + ↑(a ^ 2 * (↑t - ↑p) / 2) = 0
+⊢ cexp (↑a * ↑0 * I - ↑(↑t - ↑p) * ↑a ^ 2 / 2 + ↑(a ^ 2 * (↑t - ↑p) / 2)) = 1
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorFinalDraft.lean:55:79: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [min_eq_right hxs, min_eq_right (hxs.trans hst), max_eq_left hxs]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorFinalDraft.lean:59:69: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [min_eq_left hsx, min_eq_right hxt, max_eq_right hsx, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorFinalDraft.lean:62:80: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [min_eq_left htx, min_eq_left (hst.trans htx), max_eq_right hst, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

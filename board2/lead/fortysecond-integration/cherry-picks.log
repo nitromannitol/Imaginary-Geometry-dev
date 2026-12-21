@@ -1,0 +1,14 @@
+[ig-lead 8404263f] Read the actual closed terminal means and finite drift corrections
+ Date: Sun Dec 20 05:09:28 2026 -0500
+ 11 files changed, 700 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActiveMeanRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCapAnnounce.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDomainWeight.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientFrozenAdapted.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientInitialPointRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointTargetRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientStageSequenceLimits.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientStageVersion.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSuccessfulMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedDiscrepancyRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedDriftRead.lean

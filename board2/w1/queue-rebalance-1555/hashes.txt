@@ -1,0 +1,7 @@
+3f135835f3d18abfe1a28d6e7ce232ae68a44df1ab6afa361fede8fbe2a975ca  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean/IGBlueprint/Lib/N22_1CollarMarginalAC.lean
+41c1efebd4c94087ccca834571a1fe4f3bcf5fa73d2c1d38deec1a0d513f33b9  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/queue-rebalance-1555/AuditN22_1CollarMarginalAC.lean
+9d2de4d40bba737700ec559d5fa8e21925b527d7b7d56cf05f4adac196c2646b  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1DeterministicSeamBaselineDraft.lean
+aefb2f322ad0fb6abe6b12b20c89ab5d7cacef829e498d974bf81baa0b37d44f  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueExplicitDraft.lean
+00427102b0e8d36a4a3c1679e0654df4290fc8d67f656f90f659b98c3b97ad1a  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneExteriorGlueExplicitDraft.lean
+191bd70d1e1945ee540010c853f3c60286c959ea5606d6ae0dea13d8af1eb598  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FieldBracketMartingalesFinalDraft.lean
+204b4dd3c4e8286cf9f8850d1b74b3b2b5cfe584b020053cb12b97fa6742aef0  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExitSeamSetupFixedDraft.lean

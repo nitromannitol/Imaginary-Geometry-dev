@@ -1,0 +1,548 @@
+diff --git a/IGBlueprint/Lib/N29_4ArgRead.lean b/IGBlueprint/Lib/N29_4ArgRead.lean
+index 66d53b4c..358ea15e 100644
+--- a/IGBlueprint/Lib/N29_4ArgRead.lean
++++ b/IGBlueprint/Lib/N29_4ArgRead.lean
+@@ -224,4 +224,40 @@ theorem actual_arg_far {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
+       (funext fun z => hphase z z.2) ⟨z₀,hz₀U⟩ h0
+   exact ⟨R,hR,fun z hz hzr => congrFun h ⟨z,hz,hzr⟩⟩
+ 
++/-- The selected argument is the imaginary part of the globally calibrated
++holomorphic logarithm, so it is harmonic throughout the surviving component. -/
++theorem actual_arg_harmonic {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
++    InnerProductSpace.HarmonicOnNhd (a.argDeriv t) (a.exterior t) := by
++  obtain ⟨L,hL,hLe,R,hR,hfar⟩ := exists_calibrated_log ha t
++  obtain ⟨B,hB,hBfar⟩ := actual_arg_far ha t
++  obtain ⟨C,hC,hest⟩ := actual_hydro_expansion ha t
++  let r := max R (max B (4*C))+1
++  let z₀ := (r : ℂ)*I
++  have hr : 0 < r := by dsimp [r]; linarith [le_max_left R (max B (4*C))]
++  have hzH : z₀ ∈ H := by change 0 < ((r : ℂ)*I).im; simpa [mul_im] using hr
++  have hzN : ‖z₀‖ = r := by simp [z₀,norm_mul,abs_of_pos hr]
++  have hz₀ : z₀ ∈ a.exterior t := (hest _ hzH (by rw [hzN]; dsimp [r]; linarith [le_max_right R (max B (4*C)),le_max_right B (4*C)])).1
++  have he₀ : a.argDeriv t z₀ = (L z₀).im := by
++    rw [hBfar z₀ hzH (by rw [hzN]; dsimp [r]; linarith [le_max_left B (4*C),le_max_right R (max B (4*C))]),
++      hfar z₀ hzH (by rw [hzN]; dsimp [r]; linarith [le_max_left R (max B (4*C))]),log_im]
++  have hs := (actual_arg_spec ha t).1
++  have hconn : IsPreconnected (a.exterior t) := by
++    rw [exterior_eq_fill ha]; exact (prefix_hull ha t).isConnected.isPreconnected
++  letI : PreconnectedSpace (a.exterior t) := isPreconnected_iff_preconnectedSpace.mp hconn
++  have hphase (z : ℂ) (hz : z ∈ a.exterior t) : Circle.exp (a.argDeriv t z) = Circle.exp (L z).im := by
++    apply Subtype.ext
++    rw [Circle.coe_exp,Circle.coe_exp]
++    have h1 := hs.2 z hz
++    have h2 := arg_exp_read (L z)
++    rw [hLe z hz] at h2
++    exact mul_left_cancel₀ (by exact_mod_cast norm_ne_zero_iff.2 h1.1 : (‖deriv (a.g t) z‖ : ℂ) ≠ 0)
++      (h1.2.symm.trans h2.2)
++  have he : (fun z : a.exterior t => a.argDeriv t z) = fun z : a.exterior t => (L z).im :=
++    Circle.isCoveringMap_exp.eq_of_comp_eq hs.1.domRestrict (continuous_im.comp_continuousOn hL.continuousOn).domRestrict
++      (funext fun z => hphase z z.2) ⟨z₀,hz₀⟩ he₀
++  intro z hz
++  refine (InnerProductSpace.harmonicAt_congr_nhds ?_).2 (hL.analyticAt ((exterior_open ha t).mem_nhds hz)).harmonicAt_im
++  filter_upwards [(exterior_open ha t).mem_nhds hz] with w hw
++  exact congrFun he ⟨w,hw⟩
++
+ end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4BumpMean.lean b/IGBlueprint/Lib/N29_4BumpMean.lean
+new file mode 100644
+index 00000000..72c9d4ad
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4BumpMean.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N29_4MeanRead
++import InteractingSLE.GFF.LocalSets.PointVariance
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex MeasureTheory Metric
++open scoped NNReal
++open InnerProductSpace
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++private theorem harmonic_const_mul {f : ℂ → ℝ} {z : ℂ} (h : HarmonicAt f z) (c : ℝ) :
++    HarmonicAt (fun w => c*f w) z := by
++  exact h.const_smul (c := c)
++
++private theorem harmonic_sum {ι : Type} (S : Finset ι) {f : ι → ℂ → ℝ} {z : ℂ}
++    (h : ∀ i ∈ S, HarmonicAt (f i) z) : HarmonicAt (fun w => ∑ i ∈ S, f i w) z := by
++  have he : (fun w => ∑ i ∈ S, f i w) = ∑ i ∈ S, f i := by funext w; rw [Finset.sum_apply]
++  rw [he]
++  exact Finset.sum_induction _ (fun g => HarmonicAt g z) (fun _ _ => HarmonicAt.add)
++    (harmonicAt_const 0) h
++
++/-- The entire actual force mean, with its derivative argument normalized at
++infinity, is harmonic in the surviving domain. -/
++theorem actual_force_harmonic {a : HalfPath} (ha : a.valid) (q : ℝ) (w : Word) (b : ℝ)
++    (t : ℝ≥0) (W e : ℝ) : HarmonicOnNhd (a.forceMean q w b t W e) (a.exterior t) := by
++  intro z hz
++  have hg : DifferentiableOn ℂ (a.g t) (a.exterior t) := by
++    rw [exterior_eq_fill ha]; exact (actual_mapOut ha t).1.1
++  have hgH := (actual_mapOut ha t).1.2.mapsTo (by rwa [←exterior_eq_fill ha] : z ∈ H \ fillH (a.track t))
++  have harg (v : ℝ) : HarmonicAt (fun u => (a.g t u-v).arg) z := by
++    have hd : AnalyticAt ℂ (fun u => a.g t u-(v : ℂ)) z :=
++      (hg.analyticAt ((exterior_open ha t).mem_nhds hz)).sub analyticAt_const
++    have hn : a.g t z-(v : ℂ) ∈ slitPlane := Or.inr (by simpa using (ne_of_gt (show 0 < (a.g t z).im from hgH)))
++    have hh := (AnalyticAt.comp (g := log) (f := fun u => a.g t u-(v : ℂ)) (analyticAt_clog hn) hd).harmonicAt_im
++    simpa [Function.comp_def,log_im] using hh
++  have hsum (s : Side) : HarmonicAt (fun u => a.weightedArgs w s t (a.g t u)) z := by
++    unfold HalfPath.weightedArgs
++    exact harmonic_sum _ fun i _ => harmonic_const_mul (harg _) _
++  have h1 := harmonic_const_mul (harg W) 2
++  have h2 := harmonic_const_mul ((harg (a.edge .right t)).sub (harg (a.edge .left t))) e
++  have h3 := harmonic_const_mul ((h1.add ((hsum .left).add (hsum .right))).add h2) (Real.sqrt q)⁻¹
++  have h4 := harmonic_const_mul (actual_arg_harmonic ha t z hz) (chi q)
++  exact ((harmonicAt_const b).sub h3).sub h4
++
++/-- The conditional tested formula on a surviving radial bump is exactly
++its center value times the mass. -/
++theorem formula_bump_read {a : HalfPath} (ha : a.valid) {q : ℝ} {w : Word} {b : ℝ}
++    {t : ℝ≥0} {W e : ℝ} {m : HTest → ℝ} (hf : a.formula q w b t W e m)
++    {x : ℂ} {δ : ℝ} (hδ : 0 < δ) (hB : closedBall x δ ⊆ a.exterior t) :
++    m (GFF.bumpTest x hδ (hB.trans diff_subset)) = a.forceMean q w b t W e x*(δ^2*GFF.bumpMass) := by
++  let φ : HTest := GFF.bumpTest x hδ (hB.trans diff_subset)
++  have hs : a.survives φ t := (GFF.tsupport_bumpFun_subset hδ).trans hB
++  change m φ = _
++  rw [hf.2 φ hs]
++  exact GFF.integral_mul_bumpFun_of_harmonic (exterior_open ha t) (actual_force_harmonic ha q w b t W e) hδ hB
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4DerivInfinity.lean b/IGBlueprint/Lib/N29_4DerivInfinity.lean
+new file mode 100644
+index 00000000..db282eeb
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4DerivInfinity.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N29_4HydroRead
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.ConformalImage
++
++/-- The second order derivative at the upper end records twice the actual
++half-capacity. This is the derivative of the analytic chart at reciprocal zero. -/
++theorem actual_deriv_second {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
++    Tendsto (fun r : ℝ => (r : ℂ)^2*(deriv (a.g t) (r*I)-1)) atTop (𝓝 (2*(a.cap t : ℂ))) := by
++  have hK := prefix_hull ha t
++  have hg := actual_mapOut ha t
++  obtain ⟨B,hB⟩ := hK.2.1.subset_closedBall (0 : ℂ)
++  let R := max B 1
++  have hR : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
++  have hsub : fillH (a.track t) ⊆ closedBall ((0 : ℝ) : ℂ) R := by
++    simpa using hB.trans (closedBall_subset_closedBall (le_max_left B 1))
++  let k := kfun (a.g t) 0
++  have hk : DifferentiableOn ℂ k (ball 0 R⁻¹) := differentiableOn_kfun hK hg hR hsub
++  have hk0 : HasDerivAt k (2*(a.cap t : ℂ)) 0 := by
++    have hd := hasDerivAt_kfun_zero hK hg hR hsub
++    have hcap : HPHull.hcap ⟨fillH (a.track t),hK⟩ = 2*(a.cap t : ℝ) :=
++      (N29_3.two_mul_eq_hcap ha.1 ((n29_3 a ha).1 t) hK).symm
++    rw [hcap] at hd
++    push_cast at hd
++    exact hd
++  have hinv : Tendsto (fun r : ℝ => ((r : ℂ)*I)⁻¹) atTop (𝓝 0) := by
++    have h := (continuous_ofReal.tendsto (0 : ℝ)).comp (tendsto_inv_atTop_zero (𝕜 := ℝ))
++    simpa [Function.comp_def,mul_inv,inv_I,mul_comm] using h.mul_const (-I)
++  have hd := ((hk.deriv isOpen_ball).continuousOn.continuousAt (ball_mem_nhds 0 (inv_pos.2 hR))).tendsto.comp hinv
++  rw [hk0.deriv] at hd
++  refine hd.congr' ?_
++  filter_upwards [eventually_gt_atTop R] with r hr
++  have hr0 := hR.trans hr
++  let z := (r : ℂ)*I
++  have hzH : 0 < z.im := by dsimp [z]; simpa [mul_im] using hr0
++  have hzN : ‖z‖ = r := by simp [z,norm_mul,abs_of_pos hr0]
++  have hzne : z ≠ 0 := norm_ne_zero_iff.1 (by rw [hzN]; exact hr0.ne')
++  have hzInv : z⁻¹ ∈ ball (0 : ℂ) R⁻¹ := by
++    rw [mem_ball_zero_iff,norm_inv,hzN]
++    exact inv_strictAnti₀ hR hr
++  have hkd := (hk.differentiableAt (isOpen_ball.mem_nhds hzInv)).hasDerivAt.comp z (hasDerivAt_inv hzne)
++  have hEq : (fun u => k u⁻¹) =ᶠ[𝓝 z] fun u => a.g t u-u := by
++    filter_upwards [(continuous_im.tendsto z).eventually (lt_mem_nhds hzH)] with u hu
++    have hune : u ≠ 0 := by intro he; rw [he,zero_im] at hu; exact (lt_irrefl _) hu
++    change kfun (a.g t) 0 u⁻¹ = _
++    rw [kfun_of_ne _ _ (inv_ne_zero hune),inv_inv,ofReal_zero,zero_add,reflectMapOut_of_pos _ hu]
++  have hderiv := (hkd.congr_of_eventuallyEq hEq.symm).deriv
++  have hzE : z ∈ a.exterior t := by
++    rw [exterior_eq_fill ha]
++    exact ⟨hzH,notMem_of_lt_norm_sub hsub (by rw [ofReal_zero,sub_zero,hzN]; exact hr)⟩
++  have hdiff : DifferentiableAt ℂ (a.g t) z := hg.1.1.differentiableAt (by
++    apply hK.isOpen.mem_nhds
++    rw [exterior_eq_fill ha] at hzE
++    exact hzE)
++  have hdec : deriv (fun u => a.g t u-u) z = deriv (a.g t) z-1 :=
++    (hdiff.hasDerivAt.sub (hasDerivAt_id z)).deriv
++  rw [hdec] at hderiv
++  change deriv k z⁻¹ = (r : ℂ)^2*(deriv (a.g t) z-1)
++  rw [hderiv]
++  dsimp [z]
++  have hrne : (r : ℂ) ≠ 0 := by exact_mod_cast hr0.ne'
++  field_simp [hrne, I_ne_zero]
++  ring
++  rw [I_sq,neg_one_mul]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4GreenDiagonal.lean b/IGBlueprint/Lib/N29_4GreenDiagonal.lean
+new file mode 100644
+index 00000000..f3bc3834
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4GreenDiagonal.lean
+@@ -0,0 +1,133 @@
++import IGBlueprint.Lib.N29_4GreenTest
++import IGBlueprint.Lib.N29_4DerivInfinity
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal ComplexConjugate
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Sec6
++open QuantumZipper.CA (cayley cayleyInv)
++
++/-- The regular Green decrement at a point is the logarithmic conformal
++radius decrement, using the actual hydrodynamic coordinate and derivative. -/
++theorem actualGreenDiff_diagonal {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {z : ℂ}
++    (hz : z ∈ a.exterior t) :
++    actualGreenDiff a t z z = Real.log z.im-Real.log (a.g t z).im+Real.log ‖deriv (a.g t) z‖ := by
++  have hK := prefix_hull ha t
++  have hg := actual_mapOut ha t
++  have hz' : z ∈ H \ fillH (a.track t) := by rwa [←exterior_eq_fill ha]
++  have hzH : 0 < z.im := hz'.1
++  have hgH : 0 < (a.g t z).im := hg.1.2.mapsTo hz'
++  have hne := QuantumZipper.CA.add_I_ne_zero_of_im_nonneg hgH.le
++  let v := a.g t z
++  have hc := QuantumZipper.CA.one_sub_sq_norm_cayley v hne
++  have hψ := actual_cayley_chart ha t
++  have hψz : ‖cayley v‖ < 1 := mem_ball_zero_iff.1 (hψ.2.mapsTo hz)
++  have h₁ : ‖1-cayley v*conj (cayley v)‖ = 1-‖cayley v‖^2 := by
++    rw [Complex.mul_conj',←Complex.ofReal_pow,←Complex.ofReal_one,←Complex.ofReal_sub,norm_real,
++      Real.norm_eq_abs,abs_of_nonneg (by nlinarith [norm_nonneg (cayley v)])]
++  have hd : HasDerivAt cayley (2*I/(v+I)^2) v := by
++    have hh : HasDerivAt (fun u => (u-I)/(u+I)) ((v+I-(v-I))/(v+I)^2) v := by
++      simpa only [id_eq,one_mul,mul_one] using ((hasDerivAt_id v).sub_const I).fun_div ((hasDerivAt_id v).add_const I) hne
++    rw [show v+I-(v-I) = 2*I by ring] at hh
++    exact hh
++  have hgd := (hg.1.1.differentiableAt (hK.isOpen.mem_nhds hz')).hasDerivAt
++  have hder := (hd.comp z hgd).deriv
++  have hderN : ‖deriv (cayley ∘ a.g t) z‖ = 2/‖v+I‖^2*‖deriv (a.g t) z‖ := by
++    rw [hder,norm_mul,norm_div,norm_mul,norm_I,mul_one,norm_pow]
++    norm_num
++  have h0 : ‖v+I‖ ≠ 0 := norm_ne_zero_iff.2 hne
++  have hgd0 : ‖deriv (a.g t) z‖ ≠ 0 := norm_ne_zero_iff.2
++    (QuantumZipper.CA.deriv_ne_zero_of_injOn hK.isOpen hg.1.1 hg.1.2.injOn hz')
++  have hzn : ‖z-conj z‖ = 2*z.im := by
++    rw [show z-conj z = ((2*z.im : ℝ) : ℂ)*I by apply Complex.ext <;> simp <;> ring,
++      norm_mul,norm_I,mul_one,norm_real,Real.norm_eq_abs,abs_of_pos (by positivity)]
++  unfold actualGreenDiff greenDiff
++  simp only [Function.comp_apply,dslope_same]
++  rw [hzn,h₁,hc,←Complex.sq_norm,hderN,
++    Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hzH.ne',
++    Real.log_div (by positivity : (4*v.im) ≠ 0) (pow_ne_zero _ h0),
++    Real.log_mul (div_ne_zero (by norm_num : (2 : ℝ) ≠ 0) (pow_ne_zero _ h0)) hgd0,
++    Real.log_div (by norm_num : (2 : ℝ) ≠ 0) (pow_ne_zero _ h0),
++    Real.log_mul (by norm_num : (4 : ℝ) ≠ 0) hgH.ne',show (4 : ℝ) = 2*2 by norm_num,
++    Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by norm_num : (2 : ℝ) ≠ 0)]
++  dsimp [v]
++  ring
++
++/-- The rescaled diagonal Green decrement tends to four times the half-capacity. -/
++theorem actual_green_diagonal_limit {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
++    Tendsto (fun r : ℝ => r^2*actualGreenDiff a t (r*I) (r*I)) atTop
++      (𝓝 (4*(a.cap t : ℝ))) := by
++  have hK := prefix_hull ha t
++  have haxis := hK.tendsto_ofReal_mul_I
++  have haxis' : Tendsto (fun r : ℝ => (r : ℂ)*I) atTop
++      (cocompact ℂ ⊓ 𝓟 (a.exterior t)) := by
++    rw [exterior_eq_fill ha,←Metric.cobounded_eq_cocompact]
++    exact haxis
++  have hD0 := (actual_deriv_tendsto ha t).comp haxis'
++  have hδ : Tendsto (fun r : ℝ => deriv (a.g t) (r*I)-1) atTop (𝓝 0) := by
++    simpa [Function.comp_def] using hD0.sub_const 1
++  have hD := actual_deriv_second ha t
++  have hLogD := scaled_log_re (u := fun r : ℝ => r^2) (Eventually.of_forall (fun r => sq_nonneg r))
++    (by simpa using hD) hδ
++  have hLogD' : Tendsto (fun r : ℝ => r^2*Real.log ‖deriv (a.g t) (r*I)‖)
++      atTop (𝓝 (2*(a.cap t : ℝ))) := by
++    simpa [show ∀ v : ℂ, 1+(v-1) = v from fun v => by ring,mul_re] using hLogD
++  obtain ⟨C,R,hC,hR,hbound⟩ := actual_imaginary_bound ha t
++  let d := fun r : ℝ => (a.g t (r*I)).im-r
++  have hd : Tendsto (fun r : ℝ => r*d r) atTop (𝓝 (-2*(a.cap t : ℝ))) := by
++    have h := (actual_green_second ha t).const_mul (-1/2)
++    convert h using 1
++    · funext r
++      simp [d,mul_im]
++      ring
++    · ring
++  have hd0 : Tendsto (fun r : ℝ => d r/r) atTop (𝓝 0) := by
++    refine squeeze_zero_norm' ?_ (tendsto_const_nhds.div_atTop tendsto_id : Tendsto (fun r : ℝ => C/r) atTop (𝓝 0))
++    filter_upwards [eventually_ge_atTop (max R 1)] with r hr
++    have hr1 : 1 ≤ r := (le_max_right _ _).trans hr
++    have hr0 : 0 < r := zero_lt_one.trans_le hr1
++    have hh := abs_im_le_norm (a.g t (r*I)-(r : ℂ)*I)
++    have hh' : |d r| ≤ C/r := by
++      apply _root_.le_trans ?_ (hbound r ((le_max_left _ _).trans hr)).2
++      simpa [d,sub_im,mul_im] using hh
++    rw [Real.norm_eq_abs,abs_div,abs_of_pos hr0]
++    exact (div_le_self (abs_nonneg _) hr1).trans hh'
++  have hdC : Tendsto (fun r : ℝ => ((d r/r : ℝ) : ℂ)) atTop (𝓝 0) := by
++    simpa [Function.comp_def] using (continuous_ofReal.tendsto (0 : ℝ)).comp hd0
++  have hd2 : Tendsto (fun r : ℝ => (r : ℂ)^2*((d r/r : ℝ) : ℂ)) atTop (𝓝 (-2*(a.cap t : ℂ))) := by
++    have hc := (continuous_ofReal.tendsto _).comp hd
++    have hc' : Tendsto (fun r : ℝ => ((r*d r : ℝ) : ℂ)) atTop (𝓝 (-2*(a.cap t : ℂ))) := by
++      simpa [Function.comp_def] using hc
++    refine hc'.congr' ?_
++    filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
++    push_cast
++    field_simp [show (r : ℂ) ≠ 0 by exact_mod_cast hr.ne']
++  have hLogG := scaled_log_re (u := fun r : ℝ => r^2) (Eventually.of_forall (fun r => sq_nonneg r))
++    (by simpa using hd2) hdC
++  have hLogG' : Tendsto (fun r : ℝ => r^2*Real.log ((a.g t (r*I)).im/r))
++      atTop (𝓝 (-2*(a.cap t : ℝ))) := by
++    have h : Tendsto (fun r : ℝ => r^2*Real.log ‖1+((d r/r : ℝ) : ℂ)‖) atTop
++        (𝓝 (-2*(a.cap t : ℝ))) := by simpa [mul_re] using hLogG
++    refine h.congr' ?_
++    filter_upwards [eventually_ge_atTop R] with r hr
++    have hr0 := hR.trans_le hr
++    have hg0 := (hbound r hr).1
++    rw [←Complex.ofReal_one,←Complex.ofReal_add,norm_real,Real.norm_eq_abs,
++      show 1+d r/r = (a.g t (r*I)).im/r by dsimp [d]; field_simp; ring,
++      abs_of_pos (div_pos hg0 hr0)]
++  have hsum := hLogD'.sub hLogG'
++  have hval : 2*(a.cap t : ℝ)-(-2*(a.cap t : ℝ)) = 4*(a.cap t : ℝ) := by ring
++  rw [hval] at hsum
++  refine hsum.congr' ?_
++  filter_upwards [haxis'.eventually (mem_inf_of_right (mem_principal_self (a.exterior t))),eventually_ge_atTop R] with r hz hr
++  have hr0 := hR.trans_le hr
++  have hg0 := (hbound r hr).1
++  rw [actualGreenDiff_diagonal ha t hz,Real.log_div hg0.ne' hr0.ne']
++  simp only [mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,zero_mul,add_zero]
++  ring
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4GreenInfinity.lean b/IGBlueprint/Lib/N29_4GreenInfinity.lean
+new file mode 100644
+index 00000000..3a1a0e55
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4GreenInfinity.lean
+@@ -0,0 +1,129 @@
++import IGBlueprint.Lib.N29_4MeanRead
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal ComplexConjugate
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The rescaled inverse position converges to `-i` at the upper end. -/
++theorem inverse_imaginary_read {g : ℂ → ℂ} {C R : ℝ} (hC : 0 ≤ C) (hR : 0 < R)
++    (hg : ∀ r : ℝ, R ≤ r → ‖g (r*I)-r*I‖ ≤ C/r) :
++    Tendsto (fun r : ℝ => (r : ℂ)/(g (r*I))) atTop (𝓝 (-I)) := by
++  have hdiv : Tendsto (fun r : ℝ => g (r*I)/(r : ℂ)-I) atTop (𝓝 0) := by
++    refine squeeze_zero_norm' ?_ (tendsto_const_nhds.div_atTop tendsto_id : Tendsto (fun r : ℝ => C/r) atTop (𝓝 0))
++    filter_upwards [eventually_ge_atTop (max R 1)] with r hr
++    have hr0 : 0 < r := zero_lt_one.trans_le ((le_max_right _ _).trans hr)
++    have h := hg r ((le_max_left _ _).trans hr)
++    rw [show g (r*I)/(r : ℂ)-I = (g (r*I)-r*I)/(r : ℂ) by field_simp [show (r : ℂ) ≠ 0 by exact_mod_cast hr0.ne'] <;> ring, norm_div,norm_real,Real.norm_eq_abs,abs_of_pos hr0]
++    calc _ ≤ (C/r)/r := div_le_div_of_nonneg_right h hr0.le
++      _ ≤ C/r := div_le_self (div_nonneg hC hr0.le) ((le_max_right _ _).trans hr)
++  have hpos : Tendsto (fun r : ℝ => g (r*I)/(r : ℂ)) atTop (𝓝 I) := by
++    simpa only [sub_add_cancel,zero_add] using hdiv.add_const I
++  have hi := hpos.inv₀ I_ne_zero
++  simpa [inv_div,inv_I] using hi
++
++/-- The logarithm of `1+δ` has the real first order coefficient of `δ`. -/
++theorem scaled_log_re {u : ℝ → ℝ} {δ : ℝ → ℂ} {v : ℂ}
++    (hu : ∀ᶠ r in atTop, 0 ≤ u r)
++    (hδ : Tendsto (fun r : ℝ => (u r : ℂ)*δ r) atTop (𝓝 v))
++    (hsmall : Tendsto δ atTop (𝓝 0)) :
++    Tendsto (fun r : ℝ => u r*Real.log ‖1+δ r‖) atTop (𝓝 v.re) := by
++  have hr : Tendsto (fun r : ℝ => u r*(δ r).re) atTop (𝓝 v.re) := by
++    simpa [Function.comp_def,mul_re] using (continuous_re.tendsto _).comp hδ
++  have hn : Tendsto (fun r : ℝ => ‖(u r : ℂ)*δ r‖*‖δ r‖) atTop (𝓝 0) := by
++    simpa using hδ.norm.mul hsmall.norm
++  have herr : Tendsto (fun r : ℝ => u r*Real.log ‖1+δ r‖-u r*(δ r).re) atTop (𝓝 0) := by
++    refine squeeze_zero_norm' ?_ hn
++    filter_upwards [hsmall.norm.eventually (Iic_mem_nhds (by norm_num : ‖(0 : ℂ)‖ < 1/2)),hu] with r hs hr0
++    have he := norm_log_one_add_sub_self_le (show ‖δ r‖ < 1 from hs.trans_lt (by norm_num))
++    have hinv : (1-‖δ r‖)⁻¹ ≤ 2 := by rw [inv_le_comm₀ (by linarith) two_pos]; linarith
++    have he' : ‖log (1+δ r)-δ r‖ ≤ ‖δ r‖^2 := he.trans (by nlinarith [mul_le_mul_of_nonneg_left hinv (sq_nonneg ‖δ r‖)])
++    have hh := abs_re_le_norm (log (1+δ r)-δ r)
++    rw [sub_re,log_re] at hh
++    rw [Real.norm_eq_abs,←mul_sub,abs_mul,abs_of_nonneg hr0,norm_mul,norm_real,Real.norm_eq_abs,abs_of_nonneg hr0]
++    calc u r*|Real.log ‖1+δ r‖-(δ r).re| ≤ u r*‖δ r‖^2 := mul_le_mul_of_nonneg_left (hh.trans he') hr0
++      _ = _ := by ring
++  simpa only [sub_add_cancel,zero_add] using herr.add hr
++
++/-- Pointwise first sine extraction of the half-plane Green kernel, allowing
++an actual hydrodynamic map at the remote argument. -/
++theorem greenH_imaginary_read {g : ℂ → ℂ} {C R : ℝ} (hC : 0 ≤ C) (hR : 0 < R)
++    (hg : ∀ r : ℝ, R ≤ r → ‖g (r*I)-r*I‖ ≤ C/r) (y : ℂ) :
++    Tendsto (fun r : ℝ => r*QuantumZipper.greenH (g (r*I)) y) atTop (𝓝 (2*y.im)) := by
++  have hi := inverse_imaginary_read hC hR hg
++  have hdelta (z : ℂ) : Tendsto (fun r : ℝ => (r : ℂ)*(-z/g (r*I))) atTop (𝓝 (I*z)) := by
++    have hv := hi.const_mul (-z)
++    convert hv using 1 <;> try ring
++    funext r
++    ring
++  have hsmall (z : ℂ) : Tendsto (fun r : ℝ => -z/g (r*I)) atTop (𝓝 0) := by
++    have h := (continuous_ofReal.tendsto (0 : ℝ)).comp (tendsto_inv_atTop_zero (𝕜 := ℝ))
++    have ht : Tendsto (fun r : ℝ => ((r⁻¹ : ℝ) : ℂ)*((r : ℂ)*(-z/g (r*I)))) atTop (𝓝 0) := by
++      simpa [Function.comp_def] using h.mul (hdelta z)
++    apply ht.congr' ?_
++    filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
++    push_cast
++    rw [←mul_assoc,inv_mul_cancel₀ (show (r : ℂ) ≠ 0 by exact_mod_cast hr.ne'),one_mul]
++  have h1 := scaled_log_re (u := fun r : ℝ => r) (eventually_ge_atTop 0) (hdelta (conj y)) (hsmall (conj y))
++  have h2 := scaled_log_re (u := fun r : ℝ => r) (eventually_ge_atTop 0) (hdelta y) (hsmall y)
++  have h := h1.sub h2
++  have he : (I*conj y).re-(I*y).re = 2*y.im := by simp [mul_re]; ring
++  rw [he] at h
++  refine h.congr' ?_
++  have hne : ∀ᶠ r : ℝ in atTop, g (r*I) ≠ 0 := by
++    filter_upwards [hi.eventually (ball_mem_nhds (-I) (by norm_num : (0 : ℝ) < 1/2))] with r hr h0
++    rw [h0,div_zero,dist_zero_left,norm_neg,norm_I] at hr
++    norm_num at hr
++  have hn (z : ℂ) : ∀ᶠ r : ℝ in atTop, (1+(-z/g (r*I))) ≠ 0 := by
++    filter_upwards [(hsmall z).norm.eventually (Iio_mem_nhds (by norm_num : ‖(0 : ℂ)‖ < 1/2))] with r hr he
++    have hh : -z/g (r*I) = -1 := by linear_combination he
++    rw [hh,norm_neg,norm_one] at hr
++    norm_num at hr
++  filter_upwards [hne,hn (conj y),hn y] with r hr hc hy
++  have hsplit (z : ℂ) (hz : 1+(-z/g (r*I)) ≠ 0) :
++      Real.log ‖g (r*I)-z‖ = Real.log ‖g (r*I)‖+Real.log ‖1+(-z/g (r*I))‖ := by
++    rw [show g (r*I)-z = g (r*I)*(1+(-z/g (r*I))) by field_simp; ring,
++      norm_mul,Real.log_mul (norm_ne_zero_iff.2 hr) (norm_ne_zero_iff.2 hz)]
++  unfold QuantumZipper.greenH
++  rw [hsplit _ hc,hsplit _ hy]
++  ring
++
++/-- The first Green-decrement read at infinity gives twice the difference of
++the original and mapped imaginary parts. -/
++theorem actual_green_first {a : HalfPath} (ha : a.valid) (t : ℝ≥0) (x : ℂ) :
++    Tendsto (fun r : ℝ => r*(QuantumZipper.greenH (r*I) x-
++      QuantumZipper.greenH (a.g t (r*I)) (a.g t x))) atTop
++      (𝓝 (2*(x.im-(a.g t x).im))) := by
++  obtain ⟨C,R,hC,hR,hg⟩ := actual_imaginary_bound ha t
++  have h1 := greenH_imaginary_read (g := id) (C := 0) (R := 1) (by norm_num) (by norm_num)
++    (by intro r hr; simp) x
++  have h2 := greenH_imaginary_read hC hR (fun r hr => (hg r hr).2) (a.g t x)
++  convert h1.sub h2 using 1 <;> try ring
++  funext r
++  simp [id]
++  ring
++
++/-- Extracting the first sine coefficient again gives four times the actual
++half-capacity, with the Green normalization of the frozen statement. -/
++theorem actual_green_second {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
++    Tendsto (fun r : ℝ => r*(2*(((r : ℂ)*I).im-(a.g t (r*I)).im))) atTop
++      (𝓝 (4*(a.cap t : ℝ))) := by
++  have hK := prefix_hull ha t
++  have hg := actual_mapOut ha t
++  have hlim := (HPHull.tendsto_hcap ⟨_,hK⟩ hg).comp hK.tendsto_ofReal_mul_I
++  have hcap : HPHull.hcap ⟨fillH (a.track t),hK⟩ = 2*(a.cap t : ℝ) :=
++    (N29_3.two_mul_eq_hcap ha.1 ((n29_3 a ha).1 t) hK).symm
++  rw [hcap] at hlim
++  have hh := ((continuous_re.tendsto _).comp hlim).const_mul 2
++  convert hh using 1
++  · funext r
++    simp [Function.comp_def,mul_re,mul_im,sub_im]
++    ring
++  · simp
++    ring
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4GreenTest.lean b/IGBlueprint/Lib/N29_4GreenTest.lean
+new file mode 100644
+index 00000000..af69e474
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4GreenTest.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N29_4GreenInfinity
++import IGBlueprint.Lib.N21_3Cross
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory Complex Metric TopologicalSpace
++open scoped NNReal ComplexConjugate
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Sec6
++open SupercriticalConformalCovariance (IsConformalBijection)
++open QuantumZipper.CA (cayley cayleyInv)
++
++/-- The regular Green decrement through the actual forward map, including its diagonal. -/
++def actualGreenDiff (a : HalfPath) (t : ℝ≥0) (x y : ℂ) : ℝ :=
++  greenDiff (cayley ∘ a.g t) x y
++
++theorem actual_cayley_chart {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
++    IsConformalBijection (cayley ∘ a.g t) (a.exterior t) (ball 0 1) := by
++  rw [exterior_eq_fill ha]
++  refine isConformalBijection_comp ?_ (actual_mapOut ha t).1
++  exact ⟨fun z hz => (QuantumZipper.CA.differentiableAt_cayley
++    (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (le_of_lt hz))).differentiableWithinAt,
++    QuantumZipper.CA.bijOn_cayley_H⟩
++
++theorem actualGreenDiff_eq {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {x y : ℂ}
++    (hx : x ∈ a.exterior t) (hy : y ∈ a.exterior t) (hne : x ≠ y) :
++    actualGreenDiff a t x y = QuantumZipper.greenH x y-
++      QuantumZipper.greenH (a.g t x) (a.g t y) := by
++  have hψ := actual_cayley_chart ha t
++  have hh := greenH_sub_greenH_cayleyInv_eq_greenDiff hψ.2.injOn hψ.2.mapsTo hx hy hne
++  have hx' := (actual_mapOut ha t).1.2.mapsTo (by rwa [←exterior_eq_fill ha] : x ∈ H \ fillH (a.track t))
++  have hy' := (actual_mapOut ha t).1.2.mapsTo (by rwa [←exterior_eq_fill ha] : y ∈ H \ fillH (a.track t))
++  simpa [actualGreenDiff,Function.comp_def,QuantumZipper.CA.cayleyInv_cayley
++    (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (show 0 ≤ (a.g t x).im from hx'.le)),
++    QuantumZipper.CA.cayleyInv_cayley (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg
++      (show 0 ≤ (a.g t y).im from hy'.le))] using hh.symm
++
++theorem actualGreenDiff_harmonic {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {y : ℂ}
++    (hy : y ∈ a.exterior t) :
++    InnerProductSpace.HarmonicOnNhd (fun x => actualGreenDiff a t x y) (a.exterior t) := by
++  have hψ := actual_cayley_chart ha t
++  exact harmonicOnNhd_greenDiff (exterior_open ha t) diff_subset hψ.1 hψ.2.injOn hψ.2.mapsTo hy
++
++/-- The exact tested Green decrement on two surviving radial bumps is the
++regular Green decrement of their centers, including equal centers. -/
++theorem actualGreen_bumps {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {x y : ℂ}
++    {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε)
++    (hx : closedBall x δ ⊆ a.exterior t) (hy : closedBall y ε ⊆ a.exterior t) :
++    greenCov H (GFF.bumpFun x δ) (GFF.bumpFun y ε) -
++      greenCov (a.exterior t) (GFF.bumpFun x δ) (GFF.bumpFun y ε) =
++      (δ^2*GFF.bumpMass)*(ε^2*GFF.bumpMass)*actualGreenDiff a t x y := by
++  let U : Opens ℂ := ⟨a.exterior t,exterior_open ha t⟩
++  let f := GFF.bumpTest (D := U) x hδ hx
++  let b := GFF.bumpTest (D := U) y hε hy
++  have hrad (c : Circle) (w : ℂ) : b (y+c*w) = b (y+w) := by
++    change GFF.bumpFun y ε (y+c*w) = GFF.bumpFun y ε (y+w)
++    unfold GFF.bumpFun
++    rw [add_sub_cancel_left,add_sub_cancel_left,mul_div_assoc]
++    exact LQGMetric.GM.radProf_rot 1 c _
++  have hcov := (N21_3.zeroGFFTestCov_cross_sub (U := U) diff_subset (actual_cayley_chart ha t)
++    hε.le hy f b (fun z => GFF.bumpFun_nonneg _ _ _) (fun z hz => GFF.bumpFun_eq_zero hε (by rw [dist_eq_norm]; exact hz.le)) hrad).1
++  change greenCov H (GFF.bumpFun x δ) (GFF.bumpFun y ε) -
++    greenCov (a.exterior t) (GFF.bumpFun x δ) (GFF.bumpFun y ε) = _
++  change greenCov H (GFF.bumpFun x δ) (GFF.bumpFun y ε) -
++    greenCov (a.exterior t) (GFF.bumpFun x δ) (GFF.bumpFun y ε) =
++    (∫ z, GFF.bumpFun y ε z)*(∫ z, GFF.bumpFun x δ z*greenDiff (cayley ∘ a.g t) y z) at hcov
++  rw [hcov,GFF.integral_bumpFun hε]
++  have hy0 := hy (mem_closedBall_self hε.le)
++  have he : (fun z => GFF.bumpFun x δ z*greenDiff (cayley ∘ a.g t) y z) =
++      fun z => actualGreenDiff a t z y*GFF.bumpFun x δ z := by
++    funext z
++    unfold actualGreenDiff
++    rw [greenDiff_comm,mul_comm]
++  rw [he,GFF.integral_mul_bumpFun_of_harmonic (exterior_open ha t) (actualGreenDiff_harmonic ha t hy0) hδ hx]
++  ring
++
++end IGBlueprint.Lib.N29_4

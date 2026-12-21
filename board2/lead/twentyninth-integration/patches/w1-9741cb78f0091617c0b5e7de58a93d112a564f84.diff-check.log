@@ -1,0 +1,3 @@
+9741cb78f0091617c0b5e7de58a93d112a564f84 Identify the physical stopped mean and Gaussian covariance with quantitative entrance point bounds.
+IGBlueprint/Lib/N21_2NearZeroNorm.lean:24: trailing whitespace.
++  refine iSup₂_le fun f hf=>?_ 

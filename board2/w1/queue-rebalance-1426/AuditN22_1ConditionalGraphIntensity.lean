@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ConditionalGraphIntensity
+#print axioms IGBlueprint.Lib.N22_1.graph_of_conditional_exterior_sigmaFinite

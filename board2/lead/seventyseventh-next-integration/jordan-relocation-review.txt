@@ -1,0 +1,4 @@
+Original complete declaration texts preserved byte-for-byte apart from outer whitespace: isJordanCurve_image_loop, pt_mem_unboundedComp_of_jordanOut, closes_jordan
+N28_1JordanGeom cf5ec35da7b7c3b23353458ab46ad44b22e09f1f13af0385ee0dda65e575feb7 old 0000000000000000000000000000000000000000
+N30_1RayLoops 0cca16fe189e9e922f7e68ba2a5e19e69e6aa85c6223cb00d12ff1c1260b1c80 old f54c3451f85c9dfbbe7834ff490d23b266519bad
+No frozen changes. Actual lower module support-only PASS; old upper wrapper unchanged. New actual ordinary import verification for all three before publication.

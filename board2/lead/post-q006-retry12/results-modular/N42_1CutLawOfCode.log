@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:71:89: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:116:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:122:6: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:124:46: error: Application type mismatch: The argument
+  hsafe
+has type
+  Recovers P (remainder v b.mean) fun g =>
+    @ite (Option RecordCode) (Safe g) (Nat.decidableForallFin fun i => tsupport ⇑(v i) ⊆ A g) (some (R g)) none
+but is expected to have type
+  Recovers b.law ?m.1045 fun ω => @ite (Option RecordCode) (Safe ω) (Classical.propDecidable (Safe ω)) (some (R ω)) none
+in the application
+  recover_safe_info hsafe
+'IGBlueprint.Lib.N42_1CutLawOfCode.given_read_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CutLawOfCode.cutLaw_of_code' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

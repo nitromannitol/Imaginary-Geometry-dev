@@ -1,0 +1,319 @@
+commit 5e4fa15a16b4ed76ca80ea35fad83ed27ff386f1
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:07:52 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:07:52 2026 -0500
+
+    Prove complete marked exploration and the removable intermediate launch drift
+
+diff --git a/IGBlueprint/Lib/N3_2PocketTower.lean b/IGBlueprint/Lib/N3_2PocketTower.lean
+new file mode 100644
+index 0000000..62bc286
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2PocketTower.lean
+@@ -0,0 +1,112 @@
++import IGBlueprint.Lib.N3_2ObservablePocket
++import InteractingSLE.Spec.Sec7.Lemma72CLocal
++import InteractingSLE.GFF.LocalSets.SubdomainLaw
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE QuantumZipper LQGMetric
++open IGBlueprint.Lib.N4_5ZR IGBlueprint.Lib.N4_5K IGBlueprint.Lib.N4_5KernelMean
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++
++/-- Remove a measurable conditional Gaussian phase. -/
++theorem center_actual_charFun {𝒢 : MeasurableSpace Ω} (h𝒢 : 𝒢 ≤ mΩ)
++    {X M v : Ω→ℝ} (hX : Measurable[mΩ, inferInstance] X) (hM : Measurable[𝒢] M)
++    (hc : P[fun ω=>cis (X ω) | 𝒢] =ᵐ[P] fun ω=>charGaussian (M ω) (v ω)) :
++    P[fun ω=>Complex.exp (Complex.I*((X ω-M ω:ℝ):ℂ)) | 𝒢] =ᵐ[P]
++      fun ω=>((Real.exp (-(1/2)*v ω):ℝ):ℂ) := by
++  letI : MeasurableSpace Ω := mΩ
++  let W : Ω→ℂ := fun ω=>Complex.exp (-(Complex.I*(M ω:ℂ)))
++  have hWm : StronglyMeasurable[𝒢] W := (Complex.measurable_exp.comp
++    ((measurable_const.mul (Complex.measurable_ofReal.comp hM)).neg)).stronglyMeasurable
++  have hWb : ∀ ω,‖W ω‖ ≤ 1 := fun ω=>by
++    simp only [W,neg_mul_eq_mul_neg,←Complex.ofReal_neg,Complex.norm_exp_I_mul_ofReal]; rfl
++  have hF : Integrable (fun ω=>cis (X ω)) P := by
++    simpa only [cis,mul_comm] using GFF.integrable_exp_I_mul (P:=P) hX
++  have hWF := hF.bdd_mul (hWm.mono h𝒢).aestronglyMeasurable (Eventually.of_forall hWb)
++  have hp := condExp_bilin_of_stronglyMeasurable_left (ContinuousLinearMap.mul ℝ ℂ) hWm
++    (by simpa [ContinuousLinearMap.mul_apply'] using hWF) hF
++  have he : (fun ω=>Complex.exp (Complex.I*((X ω-M ω:ℝ):ℂ))) =
++      fun ω=>(ContinuousLinearMap.mul ℝ ℂ) (W ω) (cis (X ω)) := by
++    funext ω
++    simp only [W,cis,ContinuousLinearMap.mul_apply',Complex.ofReal_sub,←Complex.exp_add]
++    congr 1; ring
++  rw [he]
++  filter_upwards [hp,hc] with ω h1 h2
++  rw [h1,ContinuousLinearMap.mul_apply',h2]
++  rw [show (↑(Real.exp (-(1/2)*v ω)):ℂ)=Complex.exp (↑(-(1/2)*v ω:ℝ)) from Complex.ofReal_exp _]
++  simp only [W,charGaussian,←Complex.exp_add,Complex.ofReal_mul,Complex.ofReal_neg,
++    Complex.ofReal_div,Complex.ofReal_one,Complex.ofReal_ofNat]
++  congr 1; ring
++
++/-- Transfer the actual completed-path conditional Gaussian law to any
++realization of its paired measure. -/
++theorem actual_chord_charFun {k : ℝ} {w : Word} (hk : ordinary k) (hw : w.ready)
++    {C : Ω→Curve} {f : Ω→HField} (hC : Measurable C) (hf : Measurable f)
++    (hp : PathOf k w P f C) (φ : HTest) :
++    letI : IsProbabilityMeasure (paired k w) := isProb_paired hk hw
++    P[fun ω=>cis (f ω φ) | MeasurableSpace.comap C inferInstance] =ᵐ[P]
++      fun ω=>charGaussian (kernelMean k w φ (C ω)) (zeroGFFTestCov (offTr (C ω)) φ φ) := by
++  letI : IsProbabilityMeasure (paired k w) := isProb_paired hk hw
++  obtain ⟨M,hMm,hMp,hmean,hχ⟩ := actual_observable_pocket_kernel hk hw
++  have hPair := hp.2
++  have hClaw : P.map C=(paired k w).map Prod.fst := by
++    rw [←hPair,Measure.map_map measurable_fst (hC.prodMk hf)]; rfl
++  let F : HField→ℂ := fun u=>cis (u φ)
++  have hF : Measurable F := Complex.measurable_exp.comp
++    ((Complex.measurable_ofReal.comp (measurable_distOn_apply φ)).mul measurable_const)
++  have hi : Integrable (F ∘ f) P := by
++    apply Integrable.of_bound (hF.comp hf).aestronglyMeasurable 1
++    exact Eventually.of_forall fun ω=>IGBlueprint.Lib.N4_5L.norm_cis_le (f ω φ)
++  have hK := condExp_ae_eq_integral_condDistrib hC hf.aemeasurable hF.stronglyMeasurable hi
++  have hKD (μ ν : Measure (Curve × HField)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
++      (e : μ = ν) : μ.condKernel = ν.condKernel := by subst ν; rfl
++  have heK : condDistrib f C P=(paired k w).condKernel := by rw [condDistrib]; exact hKD _ _ hPair
++  rw [heK] at hK
++  refine hK.trans ?_
++  filter_upwards [ae_of_ae_map hC.aemeasurable (hClaw.symm ▸ hχ φ)] with ω hω
++  exact hω
++
++/-- If additional history marks preserve the Gaussian covariance off the
++completed chord, even the finer conditional mean is the observable
++completed-chord kernel mean. -/
++theorem actual_chord_mean_under_marks {k : ℝ} {w : Word} (hk : ordinary k) (hw : w.ready)
++    {C : Ω→Curve} {f g : Ω→HField} (hC : Measurable C) (hf : Measurable f)
++    (hp : PathOf k w P f C) {𝒦 : MeasurableSpace Ω} (h𝒦 : 𝒦 ≤ mΩ)
++    (hC𝒦 : Measurable[𝒦] C) (hg : Measurable[𝒦] g)
++    (hG : @IsCondZeroBoundaryGFF Ω mΩ P 𝒦 (fun ω=>(offTr (C ω):Set ℂ)) (fun ω=>f ω-g ω))
++    (φ : HTest) :
++    letI : IsProbabilityMeasure (paired k w) := isProb_paired hk hw
++    ∀ᵐ ω ∂P,g ω φ=kernelMean k w φ (C ω) := by
++  letI : IsProbabilityMeasure (paired k w) := isProb_paired hk hw
++  let 𝒢 := MeasurableSpace.comap C (inferInstance : MeasurableSpace Curve)
++  letI : MeasurableSpace Ω := mΩ
++  have hle : 𝒢 ≤ 𝒦 := hC𝒦.comap_le
++  have hle' : 𝒢 ≤ mΩ := hle.trans h𝒦
++  have hCm : Measurable[𝒢] C := Measurable.of_comap_le le_rfl
++  have hscale (a : ℝ) (c : Curve) : kernelMean k w (a • φ) c=a*kernelMean k w φ c := by
++    unfold kernelMean
++    simp only [map_smul,smul_eq_mul,integral_const_mul]
++  have hn : ∀ n : ℕ,∀ᵐ ω ∂P,Real.cos (((n:ℝ)+1)⁻¹*(g ω φ-kernelMean k w φ (C ω)))=1 := by
++    intro n
++    let a : ℝ := ((n:ℝ)+1)⁻¹
++    have hMm : Measurable[𝒢] (fun ω=>kernelMean k w (a • φ) (C ω)) :=
++      (measurable_kernelMean (a • φ)).comp hCm
++    have hc := center_actual_charFun hle' ((measurable_distOn_apply (a • φ)).comp hf) hMm
++      (actual_chord_charFun hk hw hC hf hp (a • φ))
++    have hc' := hG (a • φ)
++    simp only [sub_apply] at hc'
++    have hcos := LocalSets.ae_cos_eq_one_of_condCharFun hle h𝒦
++      ((measurable_distOn_apply (a • φ)).comp hf) hMm
++      ((measurable_distOn_apply (a • φ)).comp hg) hc hc'
++      (G:=univ) MeasurableSet.univ (ae_of_all _ fun _ _=>rfl)
++    filter_upwards [hcos] with ω hω
++    simpa only [Function.comp_apply,map_smul,smul_eq_mul,hscale,←mul_sub,a] using hω (mem_univ ω)
++  filter_upwards [ae_all_iff.2 hn] with ω hω
++  exact sub_eq_zero.1 (LocalSets.eq_zero_of_forall_cos_eq_one hω)
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2RuleLocal.lean b/IGBlueprint/Lib/N3_2RuleLocal.lean
+new file mode 100644
+index 0000000..fe3665e
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2RuleLocal.lean
+@@ -0,0 +1,97 @@
++import IGBlueprint.Lib.N3_2CompleteVersion
++import InteractingSLE.Spec.Restart.DomainMarkovS2
++import InteractingSLE.Spec.Sec6.Prop61BExplored
++import InteractingSLE.Spec.Sec7.Lemma71GLoc
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Restart InteractingSLE.Sec6
++open InteractingSLE.Supp9B InteractingSLE.LocalSets QuantumZipper LQGMetric
++open InteractingSLE.Restart.DomainMarkov
++
++/-- Complete actual flow lines admit simultaneous field-determined
++versions and the history-marked Gaussian kernel at arbitrary successive
++measurable Galmarino rules. In particular a holder can be explored first
++through its full lifetime and the neighbor stopped by a chart clock
++read from the complete holder. -/
++theorem exists_actual_complete_exploration {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {k : ℝ} (hk : flowing k) {D : Steps} (hD : D.valid)
++    {f : Ω→HField} (hG : IsGFFWithBoundaryData P f D.value D.changes)
++    {n : ℕ} (x θ : Fin n→ℝ) {η : Fin n→Ω→ℝ≥0→ℂ} {ζ : Fin n→Ω→ℝ≥0∞}
++    (hη : ∀ i,IsFlowLine k D.value D.changes (x i) (θ i) P f (η i) (ζ i))
++    (hTop : ∀ i,∀ᵐ ω ∂P,ζ i ω=⊤) (hProper : ∀ᵐ ω ∂P,∀ i,IsProperCurve (η i ω))
++    {u₀ : ℂ→ℝ} (hu₀ : IsBoundedHarmonicExtension D.value D.changes u₀) :
++    ∃ R : Fin n→Ω→ℝ≥0→ℂ,(∀ i ω,Continuous (R i ω)) ∧ (∀ i ω,R i ω 0=x i) ∧
++      (∀ i t,Measurable (fun ω=>R i ω t)) ∧ (∀ᵐ ω ∂P,∀ i,R i ω=η i ω) ∧
++      (∀ i (t : ℝ≥0),∃ F : HField→ℂ,Measurable F ∧ (fun ω=>R i ω t)=ᵐ[P] fun ω=>F (WholeField.centredField f u₀ ω)) ∧
++      (∀ i,IsEntranceHistoryLocal (R i) (WholeField.centredField f u₀) P) ∧
++      (∀ i ω t,0≤(R i ω t).im) ∧ (∀ᵐ ω ∂P,∀ i,Tendsto (R i ω) atTop (Bornology.cobounded ℂ)) ∧
++      ∀ S : Fin n→(Fin n→Hist)→(ℚ≥0→ℂ)→ℝ≥0∞,
++        (∀ i,Measurable (Function.uncurry (S i))) → (∀ i,IsGalmarino (S i)) →
++        let A := explored R (ruleStop S R)
++        let ℋ := stoppedHistSigma R (ruleStop S R)
++        letI : MeasurableSpace Ω := mΩ
++        Measurable[mΩ,hittingSigma] A ∧ ℋ ≤ mΩ ∧ IsLocalSet A (WholeField.centredField f u₀) P ∧
++        WholeField.IsHistoryAvoidanceLocal ℋ A (WholeField.centredField f u₀) P ∧
++        ∃ g : Ω→HField,IsLocalSetMean A (WholeField.centredField f u₀) P g ∧
++          ∀ φ : TestOn upperHalfPlaneOpens,∀ᵐ ω ∂P,∀ z₀∈QuantumZipper.H\A ω,
++            tsupport φ⊆connectedComponentIn (QuantumZipper.H\A ω) z₀ →
++            P[fun ω' => Complex.exp (Complex.I*(WholeField.centredField f u₀ ω' φ:ℂ)) |
++              germSigma A (WholeField.centredField f u₀) ⊔ ℋ] ω =
++            Complex.exp (Complex.I*(g ω φ:ℂ))*
++                ((Real.exp (-(1/2)*zeroGFFTestCov (connectedComponentIn (QuantumZipper.H\A ω) z₀) φ φ):ℝ):ℂ) := by
++  choose R₀ hR₀c hR₀0 hR₀m hR₀a hR₀d hR₀l using fun i=>actual_complete_entrance_version hk hD hG (hη i) (hTop i) hu₀
++  let clamp : ℂ→ℂ := fun z=>(z.re:ℂ)+((max z.im 0 : ℝ):ℂ)*Complex.I
++  have hclamp : Continuous clamp := (Complex.continuous_ofReal.comp Complex.continuous_re).add
++    ((Complex.continuous_ofReal.comp (Complex.continuous_im.max continuous_const)).mul_const _)
++  have hfix (z : ℂ) (hz : 0≤z.im) : clamp z=z := by apply Complex.ext <;> simp [clamp,max_eq_left hz]
++  let R : Fin n→Ω→ℝ≥0→ℂ := fun i ω t=>clamp (R₀ i ω t)
++  have hRc (i : Fin n) (ω : Ω) : Continuous (R i ω) := hclamp.comp (hR₀c i ω)
++  have hR0 (i : Fin n) (ω : Ω) : R i ω 0=x i := by change clamp (R₀ i ω 0)=_; rw [hR₀0,hfix]; simp
++  have hRm (i : Fin n) (t : ℝ≥0) : Measurable (fun ω=>R i ω t) := hclamp.measurable.comp (hR₀m i t)
++  have hRae : ∀ᵐ ω ∂P,∀ i,R i ω=η i ω := by
++    filter_upwards [ae_all_iff.2 hR₀a,hProper] with ω hω hP i
++    funext t
++    change clamp (R₀ i ω t)=η i ω t
++    rw [hω i,hfix _ ((hP i).2.2.1 t)]
++  have hRd (i : Fin n) (t : ℝ≥0) : ∃ F : HField→ℂ,Measurable F ∧ (fun ω=>R i ω t)=ᵐ[P] fun ω=>F (WholeField.centredField f u₀ ω) := by
++    obtain ⟨F,hFm,hF⟩ := hR₀d i t
++    exact ⟨clamp ∘ F,hclamp.measurable.comp hFm,hF.mono fun ω he=>congrArg clamp he⟩
++  have him (i : Fin n) (ω : Ω) (t : ℝ≥0) : 0≤(R i ω t).im := by
++    change 0≤(clamp (R₀ i ω t)).im
++    simp [clamp]
++  have hRl (i : Fin n) : IsEntranceHistoryLocal (R i) (WholeField.centredField f u₀) P := by
++    apply Sec7.Lemma71G.isEntranceHistoryLocal_of_capAt (WholeField.measurable_centredField hG.1 u₀) (hRc i) (hRm i)
++    · intro ω hω
++      have h := hR0 i ω
++      change 0<(R i ω 0).im at hω
++      rw [h,Complex.ofReal_im] at hω
++      exact lt_irrefl _ hω
++    · intro m
++      apply (WholeField.retainedRangeEntranceStatement k hk.1 hk.2 D.value D.changes hD (x i) (θ i) P f hG (η i) (ζ i) (hη i) u₀ hu₀ m
++        (fun ω=>Sec7.Lemma71G.capAt (R i ω) m) (fun ω=>Sec7.Lemma71G.continuous_capAt (hRc i ω) m) (fun t=>hRm i _ ) ?_).isEntranceHistoryLocal
++      filter_upwards [hRae,hTop i] with ω he ht t
++      simp [Sec7.Lemma71G.capAt,capTime,he i,ht]
++  have hRt : ∀ᵐ ω ∂P,∀ i,Tendsto (R i ω) atTop (Bornology.cobounded ℂ) := by
++    filter_upwards [hRae,hProper] with ω he hP i
++    rw [he i]
++    exact tendsto_norm_atTop_iff_cobounded.1 (hP i).2.2.2
++  have hzero := isZeroBoundaryGFF_centredField_of_isGFFWithBoundaryData hG hu₀
++  refine ⟨R,hRc,hR0,hRm,hRae,hRd,hRl,him,hRt,?_⟩
++  intro S hSm hSg A ℋ
++  letI : MeasurableSpace Ω := mΩ
++  have hτm := measurable_ruleStop hRm hSm
++  have hAm : Measurable[mΩ,hittingSigma] A := measurable_explored hRc hRm hτm
++  have hℋ : ℋ ≤ mΩ := stoppedHistSigma_le hRm hτm
++  have hloc : IsLocalSet A (WholeField.centredField f u₀) P :=
++    isLocalSet_explored_of_tendsto hzero hRc hR0 hRm hRd hRl hRt hSm hSg (ruleStop_eq S R)
++  have hmark : WholeField.IsHistoryAvoidanceLocal ℋ A (WholeField.centredField f u₀) P :=
++    isHistoryAvoidanceLocal_ruleStop hzero.measurable hRc hR0 hRm hRd hRl hSm hSg
++  obtain ⟨g,hg⟩ := IsLocalSet.exists_isLocalSetMean hzero hAm hloc
++  exact ⟨hAm,hℋ,hloc,hmark,g,hg,fun φ=>ae_condExp_exp_eq_of_component_marked hzero hAm hloc hℋ hmark hg φ⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanLaunchDrift.lean b/IGBlueprint/Lib/N3_2ZhanLaunchDrift.lean
+new file mode 100644
+index 0000000..3038982
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanLaunchDrift.lean
+@@ -0,0 +1,84 @@
++import IGBlueprint.Lib.N3_2ZhanClip
++import IGBlueprint.Lib.N3_2ZhanVDeriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The nonsingular drift correction in the degenerate launch of Zhan
++(3.13)–(3.14). This formula extends across the initial zero force gap. -/
++def intermediateLaunchDrift (k ρ x y : ℝ) : ℝ :=
++  ρ/y-k*(1-x/y)*(deriv (intermediateU k ρ) (x/y)/intermediateU k ρ (x/y))/y
++
++theorem intermediateLaunchDrift_eq {k ρ x y : ℝ} (hx : 0<x) (hy : x<y) :
++    intermediateLaunchDrift k ρ x y=intermediateJ k ρ x y+ρ/x := by
++  unfold intermediateLaunchDrift intermediateJ
++  rw [intermediateG_eq_U]
++  field_simp [hx.ne',(hx.trans hy).ne']
++  ring
++
++/-- At the coincident initial force, the removable singularity has the
++value prescribed in the launch argument. -/
++theorem intermediateLaunchDrift_zero (k ρ y : ℝ) :
++    intermediateLaunchDrift k ρ 0 y=ρ/y-k*(deriv (intermediateU k ρ) 0/intermediateU k ρ 0)/y := by
++  simp [intermediateLaunchDrift]
++
++theorem continuousOn_intermediateLaunchDrift {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) :
++    ContinuousOn (fun z : ℝ×ℝ=>intermediateLaunchDrift k ρ z.1 z.2)
++      {z | 0<z.2 ∧ z.1/z.2∈Ioo (-1:ℝ) 1} := by
++  let S : Set (ℝ×ℝ) := {z | 0<z.2 ∧ z.1/z.2∈Ioo (-1:ℝ) 1}
++  have hratio : ContinuousOn (fun z : ℝ×ℝ=>z.1/z.2) S :=
++    continuous_fst.continuousOn.div continuous_snd.continuousOn (fun z hz=>hz.1.ne')
++  have hmap : MapsTo (fun z : ℝ×ℝ=>z.1/z.2) S (Ioo (-1:ℝ) 1) := fun z hz=>hz.2
++  obtain ⟨hU,hpos⟩ := intermediateU_smooth_positive hk hk4 hρ
++  have hd : ContDiffOn ℝ 1 (deriv (intermediateU k ρ)) (Ioo (-1:ℝ) 1) := hU.deriv_of_isOpen isOpen_Ioo (by simp)
++  have hL : ContinuousOn (fun r=>deriv (intermediateU k ρ) r/intermediateU k ρ r) (Ioo (-1:ℝ) 1) :=
++    hd.continuousOn.div hU.continuousOn (fun r hr=>(hpos r hr).ne')
++  exact (continuous_const.continuousOn.div continuous_snd.continuousOn (fun z hz=>hz.1.ne')).sub
++    (((continuous_const.continuousOn.mul (continuous_const.continuousOn.sub hratio)).mul
++      (hL.comp hratio hmap)).div continuous_snd.continuousOn (fun z hz=>hz.1.ne'))
++
++/-- A globally continuous bounded drift agrees with the genuine launch
++correction on a fixed positive remote-gap collar. -/
++def intermediateLaunchClip (d : ℝ) (z : ℝ×ℝ) : ℝ×ℝ :=
++  (min (max z.1 0) (d/4),min (max z.2 (d/2)) (2*d))
++
++theorem intermediateLaunchClip_continuous (d : ℝ) : Continuous (intermediateLaunchClip d) :=
++  ((continuous_fst.max continuous_const).min continuous_const).prodMk
++    ((continuous_snd.max continuous_const).min continuous_const)
++
++theorem intermediateLaunchClip_mem {d : ℝ} (hd : 0<d) (z : ℝ×ℝ) :
++    intermediateLaunchClip d z∈Icc (0:ℝ) (d/4)×ˢIcc (d/2) (2*d) := by
++  constructor
++  · exact ⟨le_min (le_max_right _ _) (by linarith),min_le_right _ _⟩
++  · exact ⟨le_min (le_max_right _ _) (by linarith),min_le_right _ _⟩
++
++theorem intermediateLaunchClip_eq {d : ℝ} {z : ℝ×ℝ}
++    (hz : z∈Icc (0:ℝ) (d/4)×ˢIcc (d/2) (2*d)) : intermediateLaunchClip d z=z := by
++  exact Prod.ext (by dsimp [intermediateLaunchClip]; rw [max_eq_left hz.1.1,min_eq_left hz.1.2])
++    (by dsimp [intermediateLaunchClip]; rw [max_eq_left hz.2.1,min_eq_left hz.2.2])
++
++theorem intermediateLaunchDrift_clipped {k ρ d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hd : 0<d) :
++    let F := (fun z : ℝ×ℝ=>intermediateLaunchDrift k ρ z.1 z.2) ∘ intermediateLaunchClip d
++    Continuous F ∧ (∃ M : ℝ,∀ z,|F z|≤M) ∧
++    ∀ z∈Icc (0:ℝ) (d/4)×ˢIcc (d/2) (2*d),F z=intermediateLaunchDrift k ρ z.1 z.2 := by
++  dsimp only
++  let S := Icc (0:ℝ) (d/4)×ˢIcc (d/2) (2*d)
++  have hsub : S⊆{z : ℝ×ℝ | 0<z.2 ∧ z.1/z.2∈Ioo (-1:ℝ) 1} := by
++    intro z hz
++    have hy : 0<z.2 := (by linarith : 0<d/2).trans_le hz.2.1
++    exact ⟨hy,lt_of_lt_of_le (by norm_num) (div_nonneg hz.1.1 hy.le),
++      (div_lt_one hy).2 (by linarith [hz.1.2,hz.2.1])⟩
++  have hc := (continuousOn_intermediateLaunchDrift hk hk4 hρ).mono hsub
++  have hmap : MapsTo (intermediateLaunchClip d) univ S := fun z _=>intermediateLaunchClip_mem hd z
++  have hK : IsCompact S := isCompact_Icc.prod isCompact_Icc
++  have hne : S.Nonempty := ⟨(0,d),⟨le_rfl,by linarith⟩,⟨by linarith,by linarith⟩⟩
++  obtain ⟨v,hv,hmax⟩ := hK.exists_isMaxOn hne hc.abs
++  exact ⟨continuousOn_univ.1 (hc.comp (intermediateLaunchClip_continuous d).continuousOn hmap),
++    ⟨|intermediateLaunchDrift k ρ v.1 v.2|,fun z=>hmax (hmap (mem_univ z))⟩,
++    fun z hz=>by simp [Function.comp_apply,intermediateLaunchClip_eq hz]⟩
++
++end IGBlueprint.Lib.N3_2

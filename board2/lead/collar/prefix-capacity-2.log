@@ -1,0 +1,26 @@
+lq: slot 3 08:35Z cap 16G threads 2: env lean ../../board2/lead/collar/PrefixCapacityTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/PrefixCapacityTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-083547-553417-lean.log
+../../board2/lead/collar/PrefixCapacityTrial.lean:40:26: error: Application type mismatch: The argument
+  Continuous.continuousOn hW
+has type
+  ContinuousOn a.W ?m.267
+but is expected to have type
+  Continuous a.W
+../../board2/lead/collar/PrefixCapacityTrial.lean:41:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  closure (Ico S 0)
+in the target expression
+  EqOn a.W b.W (closure (Ico 0 S))
+
+case refine_1
+../../board2/lead/collar/PrefixCapacityTrial.lean:42:26: error: Application type mismatch: The argument
+  Continuous.continuousOn (N4_3Start.eta_continuous ha)
+has type
+  ContinuousOn a.η ?m.302
+but is expected to have type
+  Continuous a.η
+../../board2/lead/collar/PrefixCapacityTrial.lean:44:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  closure (Ico S 0)
+in the target expression
+  EqOn a.η b.η (closure (Ico 0 S))
+
+case refine_2

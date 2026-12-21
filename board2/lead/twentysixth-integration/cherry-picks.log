@@ -1,0 +1,18 @@
+[ig-lead 073605ee] Prove ordinary driver descends continuously to capacity clock
+ Date: Sun Dec 20 03:22:21 2026 -0500
+ 6 files changed, 496 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4BracketPatch.lean
+ create mode 100644 IGBlueprint/Lib/N29_4CapacityDriver.lean
+ create mode 100644 IGBlueprint/Lib/N29_4DriverFlat.lean
+ create mode 100644 IGBlueprint/Lib/N29_4FirstMomentBound.lean
+ create mode 100644 IGBlueprint/Lib/N29_4FlatMart.lean
+ create mode 100644 IGBlueprint/Lib/N29_4OrdinaryCapDriver.lean
+[ig-lead 18501831] Prove weighted quadratic sum convergence for continuous BV brackets
+ Date: Sun Dec 20 03:22:21 2026 -0500
+ 2 files changed, 195 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4QVLimit.lean
+ create mode 100644 IGBlueprint/Lib/N29_4VariationQV.lean
+[ig-lead 9ae19f26] Read swallowed extent measurably from observed prefix
+ Date: Sun Dec 20 03:22:21 2026 -0500
+ 1 file changed, 119 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ObservedExtent.lean

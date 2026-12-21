@@ -1,0 +1,8 @@
+neon5	HEAD, team/n5	fffa09cdaa0360afe99b515ccd0fdbe99adc0e64
+neon5	lean-toolchain	8190e75a201741065fe508b28955dd64dd72d090babe5f70ce6848879d68ae88
+neon5	lake-manifest.json	f1ade0699267c29237ed7d1e354bd679590c25e08c2f598c589e9ab2189fd7e2
+neon5	lakefile.lean	d5da81e7fb83e5cfd42f5d6f3fd66118137aa4661315fbd826760a598660a637
+neon5	package pins	9 exact package Git revisions
+neon5	cache manifest	263652 entries, 259105 private regular-file inodes
+neon5	independent sample	1500 distinct source/destination inodes; 0 source content differences (lead changes during live snapshot)
+neon5	trace output pairs	16328 traces, 49440 advertised outputs, 0 missing or mismatched

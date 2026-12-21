@@ -1,0 +1,4 @@
+IGBlueprint/S25Fields.lean:15:8: warning: declaration uses `sorry`
+IGBlueprint/S25Fields.lean:29:8: warning: declaration uses `sorry`
+IGBlueprint/S25Fields.lean:43:8: warning: declaration uses `sorry`
+IGBlueprint/S25Fields.lean:58:8: warning: declaration uses `sorry`

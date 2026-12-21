@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q002-stage76/DefeqNegative.lean:3:116: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  IGBlueprint.QuantumBead.geometry = fun x x_1 => False

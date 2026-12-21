@@ -1,0 +1,97 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseExitCertificatesDraft.lean:47:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseExitCertificatesDraft.lean:72:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseExitCertificatesDraft.lean:75:102: error: unsolved goals
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+P : Measure Ω
+inst✝² : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+U V O : Window
+G : ExitSeamSetup U O (closure (points V))
+hV : exitWindow V U
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+Lw : Kernel (Fld G.Y) (Fld G.E)
+inst✝¹ : IsMarkovKernel Lw
+hLw : Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.Y) (restrictDist G.E) ⇑Lw
+Lp : Kernel (Fld G.Y) (Fld G.EU)
+inst✝ : IsMarkovKernel Lp
+hLp : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) ⇑Lp
+p : Seed
+J : Measure (ExitPair U)
+hJ : ExitPrescription p m V J
+τ : PlaneRay → ℝ
+hτ : exitStop V J τ
+W₀ : Measure (Fld ⊤) := Measure.map (model 1 h) (P.prod ℙ)
+P₀ : Measure (Fld U) := gffLaw U m
+W' : Measure (DistOn G.A) := Measure.map (restrictDist G.A) W₀
+P' : Measure (DistOn G.A) := Measure.map (restrictDist G.A) P₀
+d : DistOn G.A → ℝ≥0∞ := ∂Measure.map (restrictDist G.Y) P'/∂Measure.map (restrictDist G.Y) W' ∘ restrictDist G.Y
+H : ExitPair U → ℝ × PlaneRay := fun x => (τ x.1, x.1.absolute (τ x.1))
+this✝ : IsProbabilityMeasure J := hJ.left.left
+ht : AEMeasurable (τ ∘ Prod.fst) J
+hH : AEMeasurable H J
+R : ExitPair U → ℝ × PlaneRay := AEMeasurable.mk H hH
+hR : Measurable (AEMeasurable.mk H hH)
+hHR : H =ᵐ[J] R
+M : ExitPair U → Fld U
+hM : ∀ᵐ (x : ExitPair U) ∂J, x.1.grounded p m (τ x.1) (M x)
+hGreen :
+  GreenGiven J (readSigma J fun x => (τ x.1, x.1.absolute (τ x.1))) Prod.snd M fun x => points U \ x.1.trace (τ x.1)
+hG : GreenGiven J (readSigma J R) Prod.snd M fun x => points U \ x.1.trace (τ x.1)
+K : Kernel (ℝ × PlaneRay) (Fld U) := condDistrib Prod.snd R J
+hGiven : Given J R Prod.snd ⇑K
+hA : ∀ᵐ (x : ExitPair U) ∂J, IsOpen (points U \ x.1.trace (τ x.1)) ∧ points U \ x.1.trace (τ x.1) ⊆ points U
+hFull :
+  ∀ᵐ (x : PlaneRay × Fld U) ∂J,
+    ∃ ν,
+      IsProbabilityMeasure ν ∧
+        IsZBGFFExtOn (win (points U \ x.1.trace (τ x.1))) U id ν ∧
+          (condDistrib Prod.snd (AEMeasurable.mk H hH) J) (AEMeasurable.mk H hH x) = Measure.map (fun T => T + M x) ν
+hKne : (closure (points V)).Nonempty
+x : ExitPair U
+hx :
+  have t := x.1.exitTime V;
+  x.1.stoppedAt V ∧ x.1.admissibleTo t ∧ (p.ρ = 0 → x.1.passiveTo t)
+hb : τ x.1 ≤ x.1.exitTime V
+hMx : x.1.grounded p m (τ x.1) (M x)
+hAx : IsOpen (points U \ x.1.trace (τ x.1)) ∧ points U \ x.1.trace (τ x.1) ⊆ points U
+he✝ : x.1.admissibleTo (τ x.1)
+hTK : x.1.trace (τ x.1) ⊆ closure (points V)
+ξ : Measure (Fld U)
+hξ : IsProbabilityMeasure ξ
+hξG : IsZBGFFExtOn (win (points U \ x.1.trace (τ x.1))) U id ξ
+hQEq : (condDistrib Prod.snd (AEMeasurable.mk H hH) J) (AEMeasurable.mk H hH x) = Measure.map (fun T => T + M x) ξ
+this : IsProbabilityMeasure ξ := hξ
+D : Window := win (points U \ x.1.trace (τ x.1))
+hD : points D = points U \ x.1.trace (τ x.1)
+φ ψ : Test U
+hGauss : HasGaussianLaw (fun ω => (id ω) ψ) ξ
+he : (fun T => cis (T ψ)) = fun T => cexp (I * ↑(T ψ))
+hi :
+  ∫ (T : Fld U), cexp (I * ↑(T ψ)) ∂ξ =
+    ↑(Real.exp (-(1 / 2) * QuantumZipper.zeroGFFTestCov ↑(win (points U \ x.1.trace (τ x.1))) ⇑ψ ⇑ψ))
+⊢ ↑(QuantumZipper.zeroGFFTestCov ↑(win (↑U \ x.1.trace (τ x.1))) ⇑ψ ⇑ψ) * (-1 / 2) = ↑(greenCov ↑D ⇑ψ ⇑ψ) * (-1 / 2)

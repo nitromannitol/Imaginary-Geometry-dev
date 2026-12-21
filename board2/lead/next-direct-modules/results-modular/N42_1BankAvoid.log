@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1BankAvoid.lean:45:18: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Countable Side
+
+Hint: Adding the command `deriving instance Countable for IGBlueprint.Side` may allow Lean to derive the missing instance.
+'IGBlueprint.Lib.N42_1BankAvoid.turn_zero_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1BankAvoid.ae_protected' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+lq: slot 1 09:45Z cap 16G threads 2: env lean ../../board2/lead/collar/LaunchPathACTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/LaunchPathACTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-094531-706071-lean.log
+../../board2/lead/collar/LaunchPathACTrial.lean:193:115: error: No goals to be solved
+'IGBlueprint.Lib.N4_1.launch_path_ac_reference' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

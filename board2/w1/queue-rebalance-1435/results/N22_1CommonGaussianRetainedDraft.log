@@ -1,0 +1,96 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CommonGaussianRetainedDraft.lean:38:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  r ((res ∘ H) ω)
+in the target expression
+  F ω = r (res (H ω)) + m + E ω
+
+Ω Ξ Y A : Type
+inst✝⁵ : MeasurableSpace Ω
+inst✝⁴ : MeasurableSpace Ξ
+inst✝³ : MeasurableSpace Y
+inst✝² : MeasurableSpace A
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+H : Ω → A
+G : Ξ → A
+res : A → Y
+hres : Measurable res
+hH : Measurable H
+hG : Measurable G
+f : ℕ → Y → ℝ
+hf : ∀ (n : ℕ), Measurable (f n)
+a b : ℕ → ℝ
+m n : ℝ
+X E F : Ω → ℝ
+Z D L : Ξ → ℝ
+hX : TendstoInMeasure P (fun k ω => f k (res (H ω)) - a k) atTop X
+hZ : TendstoInMeasure Q (fun k ω => f k (res (G ω)) - b k) atTop Z
+hDiff : Tendsto (fun k => b k - a k) atTop (𝓝 (n - m))
+hE : Measurable E
+hD : Measurable D
+hEI : H ⟂ᵢ[P] E
+hDI : G ⟂ᵢ[Q] D
+v : ℝ≥0
+hEL : Measure.map E P = gaussianReal 0 v
+hDL : Measure.map D Q = gaussianReal 0 v
+hF : F =ᵐ[P] fun ω => X ω + E ω + m
+hL : L =ᵐ[Q] fun ω => Z ω + D ω + n
+r : Y → ℝ
+hr : Measurable r
+hP : ∀ᵐ (ω : Ω) ∂P, r ((res ∘ H) ω) = X ω
+hQ : ∀ᵐ (ω : Ξ) ∂Q, r ((res ∘ G) ω) = Z ω + (n - m)
+R : Y → ℝ := fun y => r y + m
+hR : Measurable R
+ω : Ω
+hr' : r ((res ∘ H) ω) = X ω
+hf' : F ω = X ω + E ω + m
+⊢ F ω = r (res (H ω)) + m + E ω
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CommonGaussianRetainedDraft.lean:43:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  r ((res ∘ G) ω)
+in the target expression
+  L ω = r (res (G ω)) + m + D ω
+
+Ω Ξ Y A : Type
+inst✝⁵ : MeasurableSpace Ω
+inst✝⁴ : MeasurableSpace Ξ
+inst✝³ : MeasurableSpace Y
+inst✝² : MeasurableSpace A
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+H : Ω → A
+G : Ξ → A
+res : A → Y
+hres : Measurable res
+hH : Measurable H
+hG : Measurable G
+f : ℕ → Y → ℝ
+hf : ∀ (n : ℕ), Measurable (f n)
+a b : ℕ → ℝ
+m n : ℝ
+X E F : Ω → ℝ
+Z D L : Ξ → ℝ
+hX : TendstoInMeasure P (fun k ω => f k (res (H ω)) - a k) atTop X
+hZ : TendstoInMeasure Q (fun k ω => f k (res (G ω)) - b k) atTop Z
+hDiff : Tendsto (fun k => b k - a k) atTop (𝓝 (n - m))
+hE : Measurable E
+hD : Measurable D
+hEI : H ⟂ᵢ[P] E
+hDI : G ⟂ᵢ[Q] D
+v : ℝ≥0
+hEL : Measure.map E P = gaussianReal 0 v
+hDL : Measure.map D Q = gaussianReal 0 v
+hF : F =ᵐ[P] fun ω => X ω + E ω + m
+hL : L =ᵐ[Q] fun ω => Z ω + D ω + n
+r : Y → ℝ
+hr : Measurable r
+hP : ∀ᵐ (ω : Ω) ∂P, r ((res ∘ H) ω) = X ω
+hQ : ∀ᵐ (ω : Ξ) ∂Q, r ((res ∘ G) ω) = Z ω + (n - m)
+R : Y → ℝ := fun y => r y + m
+hR : Measurable R
+ω : Ξ
+hr' : r ((res ∘ G) ω) = Z ω + (n - m)
+hl' : L ω = Z ω + D ω + n
+⊢ L ω = r (res (G ω)) + m + D ω

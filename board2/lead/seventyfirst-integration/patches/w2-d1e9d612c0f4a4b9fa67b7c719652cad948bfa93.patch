@@ -1,0 +1,618 @@
+commit d1e9d612c0f4a4b9fa67b7c719652cad948bfa93
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:02:27 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:02:27 2026 -0500
+
+    Prove uniform disk launch carrier and geometric force reads
+
+diff --git a/IGBlueprint/Lib/N62_4CompositeField.lean b/IGBlueprint/Lib/N62_4CompositeField.lean
+new file mode 100644
+index 0000000..54e46fd
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4CompositeField.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Lib.N62_4FieldTransition
++import IGBlueprint.Lib.N62_4DiskLaunch
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N62_4
++open N4_6FieldCompose N4_6FieldRead
++
++/-- Two analytic coordinates with equal actual common-window field
++readings still have equal readings after the same analytic refinement.
++The argument addition is that of the logarithmic derivative. -/
++theorem composite_field_read {k : ℝ} {V W : Window} {L₁ L₂ R : ℂ → ℂ}
++    {θ₁ θ₂ a : ℂ → ℝ} {h₁ h₂ : HField}
++    (h₁d : DifferentiableOn ℂ L₁ (points V)) (h₁i : InjOn L₁ (points V))
++    (h₁m : MapsTo L₁ (points V) (points hWin))
++    (h₂d : DifferentiableOn ℂ L₂ (points V)) (h₂i : InjOn L₂ (points V))
++    (h₂m : MapsTo L₂ (points V) (points hWin))
++    (hRd : DifferentiableOn ℂ R (points W)) (hRi : InjOn R (points W))
++    (hRm : MapsTo R (points W) (points V))
++    (hθ₁ : ContinuousOn θ₁ (points V)) (hθ₂ : ContinuousOn θ₂ (points V))
++    (ha : ContinuousOn a (points W))
++    (he : coordField V L₁ θ₁ (chi k) h₁=coordField V L₂ θ₂ (chi k) h₂)
++    {F₁ F₂ : ℂ → ℂ} {b₁ b₂ : ℂ → ℝ}
++    (hF₁ : EqOn F₁ (L₁ ∘ R) (points W)) (hF₂ : EqOn F₂ (L₂ ∘ R) (points W))
++    (hb₁ : EqOn b₁ (fun z=>θ₁ (R z)+a z) (points W))
++    (hb₂ : EqOn b₂ (fun z=>θ₂ (R z)+a z) (points W)) :
++    coordField W F₁ b₁ (chi k) h₁=coordField W F₂ b₂ (chi k) h₂ := by
++  unfold coordField at he ⊢
++  have h := pullAdd_common_change h₁d h₁i h₁m h₂d h₂i h₂m hRd hRi hRm
++    (hθ₁.const_mul (-chi k)) (hθ₂.const_mul (-chi k)) (ha.const_mul (-chi k)) he
++  have harg₁ : EqOn (fun z=>-chi k*b₁ z) (fun z=>-chi k*θ₁ (R z)+ -chi k*a z) (points W) := by
++    intro z hz
++    change -chi k*b₁ z= -chi k*θ₁ (R z)+ -chi k*a z
++    rw [hb₁ hz]
++    ring
++  have harg₂ : EqOn (fun z=>-chi k*b₂ z) (fun z=>-chi k*θ₂ (R z)+ -chi k*a z) (points W) := by
++    intro z hz
++    change -chi k*b₂ z= -chi k*θ₂ (R z)+ -chi k*a z
++    rw [hb₂ hz]
++    ring
++  rw [pullAdd_congr_on h₁ hF₁ harg₁,pullAdd_congr_on h₂ hF₂ harg₂]
++  exact h
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4DiskCodeCarrier.lean b/IGBlueprint/Lib/N62_4DiskCodeCarrier.lean
+new file mode 100644
+index 0000000..91aca5a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4DiskCodeCarrier.lean
+@@ -0,0 +1,107 @@
++import IGBlueprint.Lib.N62_4DiskLaunch
++import IGBlueprint.Lib.N62_4SymmetricDisk
++import IGBlueprint.Lib.N5_3LiftDivide
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex Metric
++open scoped ComplexConjugate ComplexOrder
++namespace IGBlueprint.Lib.N62_4
++open N4_1 N6_3Nest
++
++/-- All of the rational nested unit-disk radii form a fixed countable
++index space. -/
++def DiskRadii := {p : ℚ × ℚ × ℚ // 0<p.1 ∧ p.1<p.2.1 ∧ p.2.1<p.2.2 ∧ p.2.2<1}
++
++instance : Countable DiskRadii := inferInstanceAs (Countable {p : ℚ × ℚ × ℚ // _})
++
++def diskRadiiNest (i : DiskRadii) : Nest := diskNest i.1.1 i.1.2.1 i.1.2.2
++
++theorem diskRadiiNest_valid (i : DiskRadii) : (diskRadiiNest i).valid :=
++  diskNest_valid (by exact_mod_cast i.2.1) (by exact_mod_cast i.2.2.1) (by exact_mod_cast i.2.2.2.1)
++
++/-- The random analytic launch is tested only on the Borel good set and
++when its real diameter contains no separated force site. -/
++def diskCodeValid {X : Type} (Good : Set X) (F : X → ℂ → ℂ) (i : DiskRadii) : Set (Word × X) :=
++  let c : ℝ := i.1.2.2
++  (Prod.snd ⁻¹' Good) ∩ {p : Word × X | ∀ s,∀ y∈p.1.sites s,
++    y∈Icc (F p.2 ((-c:ℝ):ℂ)).re (F p.2 (c:ℂ)).re → y=0}
++
++theorem measurableSet_diskCodeValid {X : Type} [MeasurableSpace X]
++    {Good : Set X} (hGood : MeasurableSet Good) {F : X → ℂ → ℂ}
++    (hF : Measurable fun p : X × ℂ=>F p.1 p.2) (i : DiskRadii) :
++    MeasurableSet (diskCodeValid Good F i) :=
++  (measurable_snd hGood).inter (measurableSet_diskClear hF (i.1.2.2:ℝ))
++
++/-- The exact determinant and log derivative conditions of a good
++analytic code imply the original launch certificate and the opening-word
++matching on every marked-clear rational nest. -/
++theorem disk_code_certificate {X : Type} {Good : Set X} {F A : X → ℂ → ℂ} {x : X}
++    {i : DiskRadii} {w : Word} (hw : w.ready) (hV : (w,x)∈diskCodeValid Good F i)
++    (k : ℝ) (h0 : F x 0=0) (hd : DifferentiableOn ℂ (F x) (ball 0 1))
++    (hi : InjOn (F x) (ball 0 1)) (hAd : DifferentiableOn ℂ (A x) (ball 0 1))
++    (hder : ∀ z∈ball (0:ℂ) 1,deriv (F x) z=exp (A x z))
++    (hFs : ∀ z∈ball (0:ℂ) 1,F x (conj z)=conj (F x z))
++    (hAs : ∀ z∈ball (0:ℂ) 1,A x (conj z)=conj (A x z)) :
++    ∃ L : Launch,L.word=w ∧ L.valid (diskRadiiNest i) ∧
++      (identityLaunch (openingWord w)).matchesOn (diskRadiiNest i) k L ∧
++      EqOn (F x) (localCoord L.embed) (points (diskRadiiNest i).middle.inside) ∧
++      EqOn (fun z=>(A x z).im) L.arg (points (diskRadiiNest i).middle.inside) ∧
++      (∀ z∈closure (onSphere (diskRadiiNest i).outer.inside), value z∈QuantumZipper.Hbar ∧
++        Tendsto (fun u=>pt (F x u)) (𝓝[QuantumZipper.H] (value z)) (𝓝 (L.embed z))) := by
++  let a : ℝ := i.1.1
++  let b : ℝ := i.1.2.1
++  let c : ℝ := i.1.2.2
++  have ha : 0<a := by dsimp [a]; exact_mod_cast i.2.1
++  have hab : a<b := by dsimp [a,b]; exact_mod_cast i.2.2.1
++  have hbc : b<c := by dsimp [b,c]; exact_mod_cast i.2.2.2.1
++  have hc : c<1 := by dsimp [c]; exact_mod_cast i.2.2.2.2
++  have hc0 : 0<c := ha.trans (hab.trans hbc)
++  have hreal {P : ℂ → ℂ} (hP : ∀ z∈ball (0:ℂ) 1,P (conj z)=conj (P z))
++      {y : ℝ} (hy : (y:ℂ)∈ball (0:ℂ) 1) : (P y).im=0 := by
++    have h := hP y hy
++    rw [conj_ofReal] at h
++    exact conj_eq_iff_im.mp h.symm
++  have hpos {y : ℝ} (hy : (y:ℂ)∈ball (0:ℂ) 1) : 0<deriv (F x) y := by
++    rw [hder _ hy]
++    have he : A x y=((A x y).re:ℂ) := Complex.ext rfl (by simp [hreal hAs hy])
++    rw [he,←ofReal_exp]
++    exact Complex.pos_iff.mpr ⟨by change 0<Real.exp (A x y).re; exact Real.exp_pos _,by rfl⟩
++  have hp0 : 0<deriv (F x) 0 := by simpa using hpos (y:=0) (by simp)
++  have hFU := symmetric_disk_upper hd hi hp0 hFs
++  have hH : MapsTo (F x) (halfDisk 1) QuantumZipper.H := fun z hz=>hFU ⟨hz.2,hz.1⟩
++  have hL : Lift (halfDisk 1) (F x) (fun z=>(A x z).im) := by
++    refine ⟨continuous_im.comp_continuousOn (hAd.continuousOn.mono inter_subset_right),?_⟩
++    intro z hz
++    rw [hder z hz.2]
++    exact N4_5X.argOf_exp _
++  have hball (y : ℝ) (hy : y∈Icc (-c) c) : (y:ℂ)∈ball (0:ℂ) 1 := by
++    rw [mem_ball_zero_iff,norm_real,Real.norm_eq_abs]
++    exact (abs_le.mpr hy).trans_lt hc
++  have hD (y : ℝ) (hy : y∈Icc (-c) c) :
++      HasDerivAt (fun y : ℝ=>(F x y).re) (deriv (F x) y).re y :=
++    ((hd.differentiableAt (isOpen_ball.mem_nhds (hball y hy))).hasDerivAt).real_of_complex
++  have hm : StrictMonoOn (fun y : ℝ=>(F x y).re) (Icc (-c) c) := by
++    apply strictMonoOn_of_deriv_pos (convex_Icc _ _) (fun y hy=>(hD y hy).continuousAt.continuousWithinAt)
++    intro y hy
++    have hy' := interior_subset hy
++    rw [(hD y hy').deriv]
++    exact (Complex.pos_iff.mp (hpos (hball y hy'))).1
++  let L := diskLaunch w (F x) (fun z=>(A x z).im)
++  obtain ⟨hvalid,hlim⟩ := diskLaunch_valid ha hab hbc hc hw h0 hd.continuousOn hi hd hH hL
++    (fun y hy=>hreal hFs (hball y hy)) hm
++  have hclear : ∀ s,∀ y∈L.word.sites s,y∈Icc (L.wall (-c)) (L.wall c) → y=0 := by
++    intro s y hy hmem
++    apply hV.2 s y hy
++    change y∈Icc (F x ((-c:ℝ):ℂ)).re (F x (c:ℂ)).re
++    simpa [L,Launch.wall,diskLaunch,realPt,N4_1.value_pt] using hmem
++  have harg : ∀ y∈Ioo (-c) c,Tendsto L.arg (𝓝[points (hCap c)] (y:ℂ)) (𝓝 0) := by
++    intro y hy
++    have hyB := hball y (Ioo_subset_Icc_self hy)
++    change Tendsto (fun z=>(A x z).im) _ _
++    rw [←hreal hAs hyB]
++    exact ((continuous_im.continuousAt.comp (hAd.continuousOn.continuousAt (isOpen_ball.mem_nhds hyB))).tendsto).mono_left nhdsWithin_le_nhds
++  have hmatch := matches_opening_reference (diskRadiiNest_valid i) k hvalid hclear harg
++  exact ⟨L,rfl,hvalid,hmatch,fun _ _=>rfl,fun _ _=>rfl,hlim⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4DiskUniform.lean b/IGBlueprint/Lib/N62_4DiskUniform.lean
+new file mode 100644
+index 0000000..cc13083
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4DiskUniform.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N62_4DiskCodeCarrier
++import IGBlueprint.Lib.N62_4ReadyCarrier
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped ComplexConjugate
++namespace IGBlueprint.Lib.N62_4
++
++/-- One jointly Borel full carrier for every ready word and every
++countable rational nested launch. The carrier also records readiness of
++the samples, so it transfers this property to every stopped observation. -/
++theorem exists_disk_uniform {k : ℝ} (hk : 0<k) (h41 : N4_6.Launch41 k)
++    {X : Type} [MeasurableSpace X] (γ : Measure X) [IsProbabilityMeasure γ]
++    {Good : Set X} (hGood : MeasurableSet Good) {F A : X → ℂ → ℂ}
++    (hF : Measurable fun p : X × ℂ=>F p.1 p.2)
++    (hA : Measurable fun p : X × ℂ=>A p.1 p.2)
++    (hgeom : ∀ x∈Good,F x 0=0 ∧ DifferentiableOn ℂ (F x) (ball 0 1) ∧
++      InjOn (F x) (ball 0 1) ∧ DifferentiableOn ℂ (A x) (ball 0 1) ∧
++      (∀ z∈ball (0:ℂ) 1,deriv (F x) z=Complex.exp (A x z)) ∧
++      (∀ z∈ball (0:ℂ) 1,F x (conj z)=conj (F x z)) ∧
++      (∀ z∈ball (0:ℂ) 1,A x (conj z)=conj (A x z))) :
++    ∃ G : ∀ i : DiskRadii,Word × Fld (diskRadiiNest i).middle.inside → Curve,
++    ∃ S : ∀ i : DiskRadii,X × Curve → Curve,
++    ∃ E : ∀ i : DiskRadii,X × HField → Fld (diskRadiiNest i).middle.inside,
++    ∃ U : Set (Word × (Curve × HField)), MeasurableSet U ∧
++      (∀ p∈U,p.1.ready) ∧
++      (∀ w,w.ready → ∀ᵐ z ∂paired k w,(w,z)∈U) ∧
++      (∀ p∈U,∀ᵐ x ∂γ,∀ i,(p.1,x)∈diskCodeValid Good F i →
++        G i (openingWord p.1,E i (x,p.2.2))=S i (x,p.2.1)) ∧
++      (∀ i x (L : Launch),L.valid (diskRadiiNest i) →
++        EqOn (F x) (localCoord L.embed) (points (diskRadiiNest i).middle.inside) →
++        EqOn (fun z=>(A x z).im) L.arg (points (diskRadiiNest i).middle.inside) →
++        (∀ z∈closure (onSphere (diskRadiiNest i).outer.inside),value z∈QuantumZipper.Hbar ∧
++          Tendsto (fun u=>pt (F x u)) (𝓝[QuantumZipper.H] (value z)) (𝓝 (L.embed z))) →
++        (∀ c,c.start=pt 0 → c.trace⊆closure half → S i (x,c)=L.segment (diskRadiiNest i) c) ∧
++          ∀ h,E i (x,h)=L.localField (diskRadiiNest i) k h) := by
++  have hArg : Measurable fun p : X × ℂ=>(A p.1 p.2).im := Complex.continuous_im.measurable.comp hA
++  have hCert := fun (i : DiskRadii) (w : Word) (x : X) (hw : w.ready) (hx : (w,x)∈diskCodeValid Good F i) =>
++    let hh := hgeom x hx.1
++    disk_code_certificate hw hx k hh.1 hh.2.1 hh.2.2.1 hh.2.2.2.1 hh.2.2.2.2.1 hh.2.2.2.2.2.1 hh.2.2.2.2.2.2
++  obtain ⟨G,S,E,U,hU,hFull,hTest,hCode⟩ := exists_launch_carrier hk h41 γ diskRadiiNest
++    diskRadiiNest_valid F (fun x z=>(A x z).im) hF hArg (diskCodeValid Good F)
++    (measurableSet_diskCodeValid hGood hF) hCert
++  let V := U∩{p : Word × (Curve × HField) | p.1.ready}
++  refine ⟨G,S,E,V,hU.inter (measurable_fst measurableSet_ready_word),
++    fun p hp=>hp.2,?_,fun p hp=>hTest p hp.1,hCode⟩
++  intro w hw
++  exact (hFull w hw).mono fun z hz=>⟨hz,hw⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ExteriorDerivative.lean b/IGBlueprint/Lib/N62_4ExteriorDerivative.lean
+new file mode 100644
+index 0000000..62c6269
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ExteriorDerivative.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N62_4LocalDiskInverse
++import QuantumZipper.Proofs.Complex.KernelBasic
++import Mathlib.Analysis.Complex.RemovableSingularity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++open scoped ComplexOrder
++namespace IGBlueprint.Lib.N62_4
++
++/-- Conjugating a positive-derivative germ by exchange gives an exterior
++map whose derivative lies in the open right half-plane sufficiently far
++out, uniformly in direction. -/
++theorem exterior_derivative_positive {T : ℂ → ℂ} {r : ℝ} (hr : 0<r)
++    (hTd : DifferentiableOn ℂ T (ball 0 r)) (hT0 : T 0=0) (hp : 0<deriv T 0) :
++    ∃ δ>0, δ<r ∧ ∀ z:ℂ,z≠0 → -z⁻¹∈ball 0 δ →
++      DifferentiableAt ℂ (fun z=>-(T (-z⁻¹))⁻¹) z ∧
++        0<(deriv (fun z=>-(T (-z⁻¹))⁻¹) z).re := by
++  let J := dslope T 0
++  have hJd : DifferentiableOn ℂ J (ball 0 r) :=
++    (differentiableOn_dslope (ball_mem_nhds _ hr)).mpr hTd
++  have hJ0 : J 0=deriv T 0 := dslope_same _ _
++  have hn0 : J 0≠0 := hJ0.symm ▸ ne_of_gt hp
++  have hJnz : ∀ᶠ u in 𝓝 (0:ℂ),J u≠0 :=
++    (hJd.continuousOn.continuousAt (ball_mem_nhds _ hr)).eventually
++      (isOpen_ne_fun continuous_id continuous_const |>.mem_nhds hn0)
++  obtain ⟨ρ,hρ,hρJ⟩ := Metric.eventually_nhds_iff.mp hJnz
++  let σ := min r ρ/2
++  have hσ : 0<σ := div_pos (lt_min hr hρ) (by norm_num)
++  have hσr : σ<r := by dsimp [σ]; linarith [min_le_left r ρ]
++  have hσρ : σ≤ρ := by dsimp [σ]; linarith [min_le_right r ρ]
++  let C (u : ℂ) := (J u)⁻¹
++  have hCd : DifferentiableOn ℂ C (ball 0 σ) := (hJd.mono (ball_subset_ball hσr.le)).inv
++    (fun u hu=>hρJ (ball_subset_ball hσρ hu))
++  let D (u : ℂ) := C u-u*deriv C u
++  have hDc : ContinuousAt D 0 := by
++    have hc := hCd.continuousOn.continuousAt (ball_mem_nhds _ hσ)
++    have hc' := (hCd.analyticOnNhd isOpen_ball).deriv.continuousOn.continuousAt (ball_mem_nhds _ hσ)
++    exact hc.sub (continuousAt_id.mul hc')
++  obtain ⟨d,hd0,hd⟩ := QuantumZipper.CA.Kernel.exists_ofReal_of_pos hp
++  have hD0 : 0<(D 0).re := by
++    change 0<((J 0)⁻¹-0*deriv C 0).re
++    rw [hJ0,hd,zero_mul,sub_zero,←ofReal_inv,ofReal_re]
++    exact inv_pos.mpr hd0
++  obtain ⟨ε,hε,hεD⟩ := Metric.eventually_nhds_iff.mp
++    ((continuous_re.continuousAt.comp hDc).eventually (Ioi_mem_nhds hD0))
++  let δ := min σ ε/2
++  have hδ : 0<δ := div_pos (lt_min hσ hε) (by norm_num)
++  have hδσ : δ<σ := by dsimp [δ]; linarith [min_le_left σ ε]
++  have hδε : δ≤ε := by dsimp [δ]; linarith [min_le_right σ ε]
++  refine ⟨δ,hδ,hδσ.trans hσr,?_⟩
++  intro z hz hzB
++  let u := -z⁻¹
++  have hu : u∈ball (0:ℂ) σ := ball_subset_ball hδσ.le hzB
++  have hid : HasDerivAt (fun z : ℂ=>-z⁻¹) (z⁻¹^2) z := by
++    have h := (hasDerivAt_inv hz).neg
++    change HasDerivAt (fun v:ℂ=> -v⁻¹) (-(-(z^2)⁻¹)) z at h
++    simpa [inv_pow] using h
++  have hCder := (hCd.differentiableAt (isOpen_ball.mem_nhds hu)).hasDerivAt
++  have hEder := (hasDerivAt_id z).mul (hCder.comp z hid)
++  have hvalue (v : ℂ) (hv : v≠0) : T v=v*J v := by
++    unfold J
++    rw [dslope_of_ne T hv,slope_def_field,sub_zero,hT0,sub_zero]
++    field_simp
++  have heq : (fun v : ℂ=>v*C (-v⁻¹)) =ᶠ[𝓝 z] (fun v=>-(T (-v⁻¹))⁻¹) := by
++    filter_upwards [(isOpen_ne_fun continuous_id continuous_const).mem_nhds hz] with v hv
++    change v*(J (-v⁻¹))⁻¹=-(T (-v⁻¹))⁻¹
++    change v≠0 at hv
++    rw [hvalue (-v⁻¹) (neg_ne_zero.mpr (inv_ne_zero hv)),mul_inv_rev,neg_inv,inv_inv]
++    ring
++  have h := hEder.congr_of_eventuallyEq heq.symm
++  refine ⟨h.differentiableAt,?_⟩
++  rw [h.deriv]
++  have hEq : 1*C u+z*(deriv C u*(z⁻¹^2))=D u := by
++    change 1*C (-z⁻¹)+z*(deriv C (-z⁻¹)*(z⁻¹^2))=C (-z⁻¹)-(-z⁻¹)*deriv C (-z⁻¹)
++    field_simp
++    ring
++  change 0<(1*C u+z*(deriv C u*(z⁻¹^2))).re
++  rw [hEq]
++  exact hεD (ball_subset_ball hδε hzB)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4FarTest.lean b/IGBlueprint/Lib/N62_4FarTest.lean
+new file mode 100644
+index 0000000..56014f7
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4FarTest.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N62_4ProbeLawBase
++import IGBlueprint.Lib.N62_4ProbeCarrier
++import IGBlueprint.Lib.N62_4MergeEvent
++import IGBlueprint.Lib.N62_4HeldProbe
++import IGBlueprint.Lib.N4_5I
++import IGBlueprint.Lib.N4_1Transfer
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++
++/-- All far observations of a probe are Borel in the original holder
++word, field and curve, including its actual restarted sample tests. -/
++def FarProbeTest (k : ℝ) (E : Set (Word × (Curve × HField))) (j : ℕ)
++    (w : Word) (x : ℝ) (c : Curve) (h : HField) : Prop :=
++  let d := physicalProbe k w x h
++  let v := N42_1RootCode.root k w x
++  let a := probeStage k w x h
++  let f := probeField x h
++  d.Simple ∧ d.finish=pole ∧ Disjoint d.trace (pt '' Metric.closedBall (0:ℂ) j) ∧ mergesAfter 0 c d ∧
++    (v,(a,f))∈restartCarrier k E ∧ (v,(Curve.ofRaw (PathMeasurable.raw a),f))∈E ∧
++    Curve.ofRaw (PathMeasurable.raw a)=probeGraph k w x h ∧ (v,a)∈forceCarrier
++
++theorem measurableSet_farProbeTest (k : ℝ) {E : Set (Word × (Curve × HField))} (hE : MeasurableSet E) (j : ℕ) :
++    MeasurableSet {p : ((Word × ℝ) × HField) × Curve | FarProbeTest k E j p.1.1.1 p.1.1.2 p.2 p.1.2} := by
++  let P := ((Word × ℝ) × HField) × Curve
++  have hd : Measurable fun p : P=>physicalProbe k p.1.1.1 p.1.1.2 p.1.2 := (measurable_physicalProbe k).comp measurable_fst
++  have hv : Measurable fun p : P=>N42_1RootCode.root k p.1.1.1 p.1.1.2 := (N42_1RootCode.measurable_root k).comp measurable_fst.fst
++  have ha : Measurable fun p : P=>probeStage k p.1.1.1 p.1.1.2 p.1.2 := (measurable_probeStage k).comp measurable_fst
++  have hf : Measurable fun p : P=>probeField p.1.1.2 p.1.2 := measurable_probeField.comp (measurable_fst.fst.snd.prodMk measurable_fst.snd)
++  have hc := PathMeasurable.measurable_path'.comp ha
++  have hG := (measurable_probeGraph k).comp (measurable_fst : Measurable (Prod.fst : P → _))
++  exact (hd N4_5I.measurableSet_simple).inter ((hd N15_3.measurableSet_finish_pole).inter
++    ((hd (N4_1.measurableSet_disjoint_trace ((isCompact_closedBall (0:ℂ) (j:ℝ)).image OnePoint.continuous_coe))).inter
++    (((measurable_snd.prodMk hd) (measurableSet_mergesAfter 0)).inter
++    (((hv.prodMk (ha.prodMk hf)) (measurableSet_restartCarrier k hE)).inter
++      (((hv.prodMk (hc.prodMk hf)) hE).inter ((measurableSet_eq_fun hc hG).inter ((hv.prodMk ha) measurableSet_forceCarrier)))))))
++
++/-- The full far-probe requirement over the actual countable list, with one
++cutoff for each prescribed radius and bank. -/
++def FarProbeFamily (k : ℝ) (E : Set (Word × (Curve × HField))) (w : Word)
++    (probes : ℕ → ℝ) (a : Stage) (h : HField) : Prop :=
++  ∀ s : Side,∀ j : ℕ,∃ M : ℕ,∀ n : ℕ,
++    (a.life=⊤ ∧ w.total s∈Ioo (-2) (avoid k) ∧ -2<w.total s.opp ∧
++      probes n∈s.ray ∧ (M:ℝ) < |probes n|) →
++    FarProbeTest k E j w (probes n) (Curve.ofRaw (PathMeasurable.raw a)) h
++
++theorem measurableSet_farProbeFamily (k : ℝ) {E : Set (Word × (Curve × HField))} (hE : MeasurableSet E) :
++    MeasurableSet {p : (Word × (ℕ→ℝ)) × (Stage × HField) | FarProbeFamily k E p.1.1 p.1.2 p.2.1 p.2.2} := by
++  classical
++  letI : Countable Side := Function.Injective.countable
++    (f := fun s : Side=>match s with | .left=>false | .right=>true)
++    (by intro s t h; cases s <;> cases t <;> simp_all)
++  let P := (Word × (ℕ→ℝ)) × (Stage × HField)
++  let V (s : Side) (M n : ℕ) : Set P := {p | p.2.1.life=⊤ ∧ p.1.1.total s∈Ioo (-2) (avoid k) ∧
++    -2<p.1.1.total s.opp ∧ p.1.2 n∈s.ray ∧ (M:ℝ) < |p.1.2 n|}
++  let C (j n : ℕ) : Set P := {p | FarProbeTest k E j p.1.1 (p.1.2 n) (Curve.ofRaw (PathMeasurable.raw p.2.1)) p.2.2}
++  have hW : Measurable (fun p : P=>p.1.1) := measurable_fst.fst
++  have hX (n : ℕ) : Measurable (fun p : P=>p.1.2 n) := (measurable_pi_apply n).comp measurable_fst.snd
++  have hV (s : Side) (M n : ℕ) : MeasurableSet (V s M n) := by
++    exact ((PathMeasurable.measurable_life.comp measurable_snd.fst) (measurableSet_singleton ⊤)).inter
++      (((measurable_total s).comp hW measurableSet_Ioo).inter
++        ((measurableSet_lt measurable_const ((measurable_total s.opp).comp hW)).inter
++          ((measurableSet_lt measurable_const ((hX n).const_mul s.sign)).inter
++            (measurableSet_lt measurable_const (hX n).abs))))
++  have hC (j n : ℕ) : MeasurableSet (C j n) :=
++    (((hW.prodMk (hX n)).prodMk measurable_snd.snd).prodMk (PathMeasurable.measurable_path'.comp measurable_snd.fst))
++      (measurableSet_farProbeTest k hE j)
++  have he : {p : P | FarProbeFamily k E p.1.1 p.1.2 p.2.1 p.2.2}=
++      ⋂ s : Side,⋂ j : ℕ,⋃ M : ℕ,⋂ n : ℕ,(V s M n)ᶜ∪C j n := by
++    ext p
++    simp [FarProbeFamily,V,C,imp_iff_not_or]
++  rw [he]
++  exact MeasurableSet.iInter fun s=>MeasurableSet.iInter fun j=>MeasurableSet.iUnion fun M=>
++    MeasurableSet.iInter fun n=>(hV s M n).compl.union (hC j n)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ForceCarrier.lean b/IGBlueprint/Lib/N62_4ForceCarrier.lean
+new file mode 100644
+index 0000000..f511c1a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ForceCarrier.lean
+@@ -0,0 +1,116 @@
++import IGBlueprint.Lib.N62_4NormReads
++import IGBlueprint.Lib.N4_6Gen
++import IGBlueprint.Lib.N42_1WordReads
++import InteractingSLE.Spec.Sec7.PocketTraversalCoords
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open N4_1 N4_6Gen N4_6 N42_1WordReads
++open InteractingSLE InteractingSLE.MartChar.RealFlow
++
++/-- The geometric force read for a padded vertex. -/
++def forceRead (s : Side) (x : ℝ) (a : Stage) (t : ℝ≥0) : ℝ :=
++  s.select (recordLeft x a.W t) (recordRight x a.W t)
++
++theorem forceRead_continuous {a : Stage} (ha : a∈Gen) (s : Side) (x : ℝ) :
++    Continuous (forceRead s x a) := by
++  cases s
++  · exact recordLeft_continuous ha.1.1.1 x
++  · exact recordRight_continuous ha.1.1.1 x
++
++/-- The total geometric force observation uses the continuous
++regularization of the original driver, which agrees on the carrier. -/
++def forceReadCode (s : Side) (x : ℝ) (a : Stage) (t : ℝ≥0) : ℝ :=
++  s.select (recordLeft x (StageLaw.reg a.W) t) (recordRight x (StageLaw.reg a.W) t)
++
++theorem forceReadCode_eq {a : Stage} (ha : a∈Gen) (s : Side) (x : ℝ) (t : ℝ≥0) :
++    forceReadCode s x a t=forceRead s x a t := by
++  simp only [forceReadCode,forceRead,StageLaw.reg_eq ha.1.1.1]
++
++theorem measurable_forceReadCode (s : Side) (t : ℝ≥0) :
++    Measurable fun p : ℝ × Stage => forceReadCode s p.1 p.2 t := by
++  let P := ℝ × Stage
++  let W (u : ℝ≥0) (p : P) := StageLaw.reg p.2.W u
++  have hW (u : ℝ≥0) : Measurable (W u) :=
++    (measurable_Wtime.comp (measurable_snd.prodMk (measurable_const (a:=u))))
++  have hWc (p : P) : Continuous (W · p) := StageLaw.continuous_reg p.2.W
++  let F := Filtration.const ℝ≥0 (inferInstance : MeasurableSpace P) le_rfl
++  cases s
++  · exact (Sec7.PocketTraversal.measurable_rightImg_realPath_of_measurable (𝓕:=F)
++      (fun u=>(hW u).neg) (fun p=>(hWc p).neg) measurable_fst.neg t).neg
++  · exact Sec7.PocketTraversal.measurable_rightImg_realPath_of_measurable (𝓕:=F)
++      hW hWc measurable_fst t
++
++/-- The countable measurable geometric force record on the continuous
++generator, required only on infinite-life samples. -/
++def forceCarrier : Set (Word × Stage) :=
++  {p | p.2∈Gen ∧ (p.2.life=⊤ → ∀ s : Side,∀ i q : ℕ,i<(p.1.atSide s).length →
++    p.2.V s i (tq q)=forceReadCode s ((p.1.atSide s).getD i (0,0)).1 p.2 (tq q))}
++
++theorem measurableSet_forceCarrier : MeasurableSet forceCarrier := by
++  classical
++  let P := Word × Stage
++  letI : Countable Side := Function.Injective.countable
++    (f := fun s : Side=>match s with | .left=>false | .right=>true)
++    (by intro s t h; cases s <;> cases t <;> simp_all)
++  let R : Set P := {p | p.2.life=⊤ → ∀ s : Side,∀ i q : ℕ,i<(p.1.atSide s).length →
++    p.2.V s i (tq q)=forceReadCode s ((p.1.atSide s).getD i (0,0)).1 p.2 (tq q)}
++  have hR : MeasurableSet R := by
++    have he : R= {p : P | p.2.life≠⊤} ∪ ⋂ s : Side,⋂ i : ℕ,⋂ q : ℕ,
++      {p : P | ¬i<(p.1.atSide s).length ∨ p.2.V s i (tq q)=
++        forceReadCode s ((p.1.atSide s).getD i (0,0)).1 p.2 (tq q)} := by
++      ext p
++      simp [R,imp_iff_not_or]
++    rw [he]
++    refine ((PathMeasurable.measurable_life.comp measurable_snd) (measurableSet_singleton ⊤)).compl.union ?_
++    apply MeasurableSet.iInter
++    intro s
++    apply MeasurableSet.iInter
++    intro i
++    apply MeasurableSet.iInter
++    intro q
++    have hlen : Measurable fun p : P=>(p.1.atSide s).length := by
++      cases s
++      · exact measurable_lengths.fst.comp measurable_fst
++      · exact measurable_lengths.snd.comp measurable_fst
++    let read : P→ℝ × Stage := fun p=>(((p.1.atSide s).getD i (0,0)).1,p.2)
++    have hread : Measurable read :=
++      ((measurable_getD s i).fst.comp (measurable_fst : Measurable (Prod.fst : P→Word))).prodMk measurable_snd
++    let Q : ℝ × Stage→ℝ := fun p=>forceReadCode s p.1 p.2 (tq q)
++    have hQ : Measurable Q := measurable_forceReadCode s (tq q)
++    let A : P→ℝ := fun p=>p.2.V s i (tq q)
++    have hA : Measurable A := (N2_3.measurable_drive_V_at s i (tq q)).comp
++      (N2_3.measurable_toDrive.comp measurable_snd)
++    change MeasurableSet {p : P | ¬i<(p.1.atSide s).length ∨ A p=(Q∘read) p}
++    exact (measurableSet_lt measurable_const hlen).compl.union
++      (measurableSet_eq_fun hA (hQ.comp hread))
++  exact (measurable_snd measurableSet_gen).inter hR
++
++/-- On the infinite-life carrier all actual force coordinates equal their
++geometric readings at every capacity clock. -/
++theorem forceCarrier_reads {w : Word} {a : Stage} (h : (w,a)∈forceCarrier) (htop : a.life=⊤)
++    (s : Side) (i : ℕ) (hi : i<(w.atSide s).length) :
++    a.V s i=forceRead s ((w.atSide s).getD i (0,0)).1 a := by
++  exact eq_of_dense (h.1.1.1.2.1 s i) (forceRead_continuous h.1 s _) (fun q=>(h.2 htop s i q hi).trans (forceReadCode_eq h.1 s _ _))
++
++/-- The actual coupled law is carried by the geometric force test. -/
++theorem ae_forceCarrier {k : ℝ} {w : Word} (hk : 0<k) (hw : w.ordered) :
++    ∀ᵐ z ∂coupled k w,(w,z.1)∈forceCarrier := by
++  obtain ⟨e,X,h,⟨-,⟨F,B,hC⟩,hfg⟩,hm,hmap⟩ := N4_1.coupled_spec hk hw
++  rw [←hmap,ae_map_iff hm (measurableSet_forceCarrier.preimage (measurable_const.prodMk measurable_fst))]
++  filter_upwards [hfg,hC.2.1.1.2.2.2.2] with ω hf hp
++  have hreg : N2_3.Regular w (X ω) := ⟨hf.1,hf.2,hp.1,hp.2.1,hp.2.2.1⟩
++  refine ⟨mem_gen_of_regular hreg,fun htop s i q hi=>?_⟩
++  have hread := force_record_reads hp (t:=tq q) (by change (tq q:ℝ≥0∞)<(X ω).life; rw [show (X ω).life=⊤ from htop]; exact ENNReal.coe_lt_top)
++  rw [forceReadCode_eq (mem_gen_of_regular hreg)]
++  cases s
++  · have hi' : i<w.left.length := hi
++    simpa [forceRead,Side.select,Word.atSide,Drive.left,Word.xL,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi'] using hread.1 ⟨i,hi'⟩
++  · have hi' : i<w.right.length := hi
++    simpa [forceRead,Side.select,Word.atSide,Drive.right,Word.xR,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi'] using hread.2 ⟨i,hi'⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeCarrier.lean b/IGBlueprint/Lib/N62_4ProbeCarrier.lean
+new file mode 100644
+index 0000000..18e2472
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeCarrier.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N62_4ProbeLawBase
++import IGBlueprint.Lib.N62_4RestartTest
++import IGBlueprint.Lib.N62_4ForceCarrier
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N5_2 N7_1N
++
++/-- The Borel stage and its physical path use the same probe graph, and
++every genuine positive landing of this sampled probe obeys the carrier. -/
++theorem ae_probeCarrier {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered) (x : ℝ)
++    (hv : (N42_1RootCode.root k w x).ready)
++    {E : Set (Word × (Curve × HField))} (hE : MeasurableSet E)
++    (hfull : ∀ u,u.ready → ∀ᵐ z ∂paired k u,(u,z)∈E) :
++    ∀ᵐ p ∂paired k w,
++      (N42_1RootCode.root k w x,((probeStage k w x p.2).path,probeField x p.2))∈E ∧
++      (N42_1RootCode.root k w x,(probeStage k w x p.2,probeField x p.2))∈restartCarrier k E ∧
++      (probeStage k w x p.2).path=probeGraph k w x p.2 ∧
++      (N42_1RootCode.root k w x,probeStage k w x p.2)∈forceCarrier := by
++  let v := N42_1RootCode.root k w x
++  have hL := probeStage_law hk hw x
++  have h1 := ae_restartCarrier hk.1 hv.1 hE hfull
++  have h2 := hfull v hv
++  have h3 := (N5_3.uniformGraph_spec hk.1 hv.1).2
++  unfold paired at h2 h3
++  have hm := N4_1.aemeasurable_pathPair hk.1 hv.1
++  have h2' := ae_of_ae_map hm h2
++  have h3' := ae_of_ae_map hm h3
++  have hF := ae_forceCarrier hk.1 hv.1
++  rw [←hL.2] at h1 h2' h3' hF
++  filter_upwards [ae_of_ae_map hL.1 h1,ae_of_ae_map hL.1 h2',ae_of_ae_map hL.1 h3',ae_of_ae_map hL.1 hF] with p h₁ h₂ h₃ h₄
++  exact ⟨h₂,h₁,h₃.symm,h₄⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4SymmetricBase.lean b/IGBlueprint/Lib/N62_4SymmetricBase.lean
+new file mode 100644
+index 0000000..e3ffa7f
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4SymmetricBase.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N62_4SymmetricDisk
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped ComplexConjugate
++namespace IGBlueprint.Lib.N62_4
++
++/-- The real section of a symmetric simply connected disk image is one
++interval, obtained as the image of the actual diameter. -/
++theorem symmetric_disk_real_section {U : Set ℂ} {L : ℂ → ℂ}
++    (hb : BijOn L (ball 0 1) U) (hc : ContinuousOn L (ball 0 1))
++    (hs : ∀ z∈ball (0:ℂ) 1,L (conj z)=conj (L z)) :
++    Convex ℝ (Complex.ofReal ⁻¹' U) := by
++  have hbar : MapsTo conj (ball (0:ℂ) 1) (ball 0 1) := by
++    intro z hz
++    rw [mem_ball_zero_iff,norm_conj]
++    exact mem_ball_zero_iff.mp hz
++  have hMem (y : ℝ) (hy : y∈Ioo (-1:ℝ) 1) : (y:ℂ)∈ball (0:ℂ) 1 := by
++    rw [mem_ball_zero_iff,norm_real,Real.norm_eq_abs,abs_lt]
++    exact hy
++  have hreal (y : ℝ) (hy : y∈Ioo (-1:ℝ) 1) : L y=((L y).re:ℂ) := by
++    have h := hs y (hMem y hy)
++    rw [conj_ofReal] at h
++    exact Complex.ext rfl (by simp [conj_eq_iff_im.mp h.symm])
++  have he : (Complex.ofReal ⁻¹' U)=(fun y : ℝ=>(L y).re) '' Ioo (-1:ℝ) 1 := by
++    ext y
++    constructor
++    · intro hy
++      obtain ⟨z,hz,hzy⟩ := hb.2.2 hy
++      have h : conj z=z := hb.2.1 (hbar hz) hz (by rw [hs z hz,hzy,conj_ofReal])
++      have hzi := conj_eq_iff_im.mp h
++      have hzR : z=(z.re:ℂ) := Complex.ext rfl (by simp [hzi])
++      have hz' : z.re∈Ioo (-1:ℝ) 1 := by
++        have h : ‖((z.re:ℂ))‖<1 := by rw [←hzR]; exact mem_ball_zero_iff.mp hz
++        rw [norm_real,Real.norm_eq_abs] at h
++        exact abs_lt.mp h
++      exact ⟨z.re,hz',by change (L (z.re:ℂ)).re=y; rw [←hzR,hzy,ofReal_re]⟩
++    · rintro ⟨z,hz,rfl⟩
++      change ((L z).re:ℂ)∈U
++      rw [←hreal z hz]
++      exact hb.1 (hMem z hz)
++  rw [he]
++  exact (isPreconnected_Ioo.image _ (continuous_re.comp_continuousOn (hc.comp continuous_ofReal.continuousOn hMem))).convex
++
++end IGBlueprint.Lib.N62_4

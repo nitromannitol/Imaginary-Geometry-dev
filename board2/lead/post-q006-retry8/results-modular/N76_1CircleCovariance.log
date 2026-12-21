@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1CircleCovariance.lean:19:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1CircleCovariance.lean:46:36: error(lean.unknownIdentifier): Unknown constant `ProperSpace.isCompact_closedBall.of_isClosed_subset`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1CircleCovariance.lean:35:104: error: unsolved goals
+U : Window
+ε r R : ℝ
+hε : 0 < ε
+hr : 0 < r
+hrR : r ≤ R
+x : ℂ
+hU : closedBall x (R + ε) ⊆ points U
+v : ℂ → ℝ
+hv : ContDiff ℝ (↑⊤) v
+hvs : tsupport v ⊆ closedBall 0 (R + ε)
+hΔ : ∀ (w : ℂ), -(2 * Real.pi)⁻¹ * Δ v w = circleKernel ε (0, r) w - circleKernel ε (0, R) w
+f : ℂ → ℝ := fun z => v (z - x)
+hf : ContDiff ℝ (↑⊤) f
+hs : tsupport f ⊆ closedBall x (R + ε)
+F : ↥(MarkovZB.zsSub ↑U) := ⟨f, ⋯⟩
+z : ℂ
+⊢ circleKernel ε (0, r) (z - x - 0 - 0) - circleKernel ε (0, R) (z - x) =
+    circleKernel ε (x, r) z - circleKernel ε (x, R) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1CircleCovariance.lean:33:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N76_1CircleCovariance.circleKernel_translate'
+'IGBlueprint.Lib.N76_1CircleCovariance.circleKernel_translate' does not depend on any axioms
+'IGBlueprint.Lib.N76_1CircleCovariance.exists_disk_potential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N76_1CircleCovariance.exists_disk_potential]
+'IGBlueprint.Lib.N76_1CircleCovariance.disk_increment_cov' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N76_1CircleCovariance.exists_disk_potential]

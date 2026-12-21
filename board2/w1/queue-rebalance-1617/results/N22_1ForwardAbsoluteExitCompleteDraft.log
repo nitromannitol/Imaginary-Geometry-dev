@@ -1,0 +1,99 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardAbsoluteExitCompleteDraft.lean:27:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardAbsoluteExitCompleteDraft.lean:33:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardAbsoluteExitCompleteDraft.lean:34:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardAbsoluteExitCompleteDraft.lean:37:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardAbsoluteExitCompleteDraft.lean:41:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardAbsoluteExitCompleteDraft.lean:46:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  restrictField G.A
+in the target expression
+  Equivalent
+    (Measure.map (restrictField { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (gffLaw U m))
+    (Measure.map (restrictField { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (gffLaw G.W fun x => 0))
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+p : Seed
+U V O : Window
+m : ℂ → ℝ
+hU : properData U m
+hV : exitWindow V U
+G : ExitSeamSetup U O (closure (points V))
+S : Measure (PlaneRay × PlaneField)
+hS : AbsoluteExitLaw p V S
+hField : Measure.map Prod.snd S = Measure.map (model 1 h) (P.prod ℙ)
+this✝³ : SigmaFinite S
+hUne : (points U).Nonempty
+hKne : (closure (points V)).Nonempty
+hSc : ∀ᵐ (x : PlaneRay × PlaneField) ∂S, x.1 ∈ planeCont
+Lw : Kernel (Fld G.Y) (Fld G.E)
+hLw : IsMarkovKernel Lw
+Lp : Kernel (Fld G.Y) (Fld G.EU)
+hLp : IsMarkovKernel Lp
+hLwG : Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.Y) (restrictDist G.E) ⇑Lw
+hLpG : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) ⇑Lp
+this✝² : IsMarkovKernel Lw := hLw
+this✝¹ : IsMarkovKernel Lp := hLp
+W₀ : Measure (Fld ⊤) := Measure.map (model 1 h) (P.prod ℙ)
+P₀ : Measure (Fld U) := gffLaw U m
+this✝ : IsProbabilityMeasure P₀ :=
+  isProbabilityMeasure_gffLaw hU.left.right
+    (ContinuousOn.locallyIntegrableOn (continuousOn_of_harmonic hU.right.right.right.right)
+      (IsOpen.measurableSet (TopologicalSpace.Opens.isOpen U)))
+W : Measure (DistOn G.A) := Measure.map (restrictDist G.A) W₀
+Q : Measure (DistOn G.A) := Measure.map (restrictDist G.A) P₀
+this : SigmaFinite W
+hWne : (points G.W).Nonempty
+hEq₁ :
+  Equivalent
+    (Measure.map (restrictField { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (gffLaw U m))
+    (Measure.map (restrictField { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (gffLaw G.W fun x => 0))
+hEq₂ :
+  Equivalent
+    (Measure.map (restrictDist { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (Measure.map (model 1 h) (P.prod ℙ)))
+    (Measure.map (restrictDist { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (gffLaw G.W fun x => 0))
+⊢ ∃ J, ExitPrescription p m V J

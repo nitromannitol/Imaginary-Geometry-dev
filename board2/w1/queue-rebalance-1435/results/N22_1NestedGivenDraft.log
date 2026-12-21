@@ -1,0 +1,37 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1NestedGivenDraft.lean:38:26: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (x : R × X), (f ∘ T) x ∂?m.333 ⊗ₘ ?m.334
+in the target expression
+  ∫⁻ (a : R × X), f (T a) ∂μ ⊗ₘ K = ∫⁻ (a : (R × Y) × Z), f a ∂Measure.map S (μ ⊗ₘ K) ⊗ₘ L.comap Prod.snd ⋯
+
+Ω R X Y Z : Type
+inst✝⁷ : MeasurableSpace Ω
+inst✝⁶ : MeasurableSpace R
+inst✝⁵ : MeasurableSpace X
+inst✝⁴ : MeasurableSpace Y
+inst✝³ : MeasurableSpace Z
+P : Measure Ω
+A : Ω → R
+F : Ω → X
+hA : Measurable A
+hF : Measurable F
+inst✝² : SigmaFinite (Measure.map A P)
+K : Kernel R X
+inst✝¹ : IsMarkovKernel K
+hK : Given P A F ⇑K
+B : X → Y
+C : X → Z
+hB : Measurable B
+hC : Measurable C
+L : Kernel Y Z
+inst✝ : IsMarkovKernel L
+hL : ∀ᵐ (r : R) ∂Measure.map A P, Given (K r) B C ⇑L
+μ : Measure R := Measure.map A P
+J : Measure (R × X) := Measure.map (fun x => (A x, F x)) P
+hJ : J = μ ⊗ₘ K
+S : R × X → R × Y := fun p => (p.1, B p.2)
+T : R × X → (R × Y) × Z := fun p => (S p, C p.2)
+hS : Measurable S
+hT : Measurable T
+f : (R × Y) × Z → ℝ≥0∞
+hf : Measurable f
+⊢ ∫⁻ (a : R × X), f (T a) ∂μ ⊗ₘ K = ∫⁻ (a : (R × Y) × Z), f a ∂Measure.map S (μ ⊗ₘ K) ⊗ₘ L.comap Prod.snd ⋯

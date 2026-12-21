@@ -1,0 +1,5 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+Audit-N22_1ProperExitWitness	PASS
+Audit-N22_1AbsoluteRayUniquenessActive	PASS
+Audit-N22_1AbsoluteRayUniqueness	PASS

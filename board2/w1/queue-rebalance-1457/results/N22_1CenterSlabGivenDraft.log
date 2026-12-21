@@ -1,0 +1,36 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterSlabGivenDraft.lean:39:4: error: Tactic `rfl` failed: The left-hand side
+  (ENNReal.ofReal (b - a))⁻¹ • P (S ∩ C ⁻¹' Icc a b)
+is not definitionally equal to the right-hand side
+  (ENNReal.ofReal (b - a))⁻¹ * P (C ⁻¹' Icc a b ∩ S)
+
+Ω H Y : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace H
+inst✝¹ : MeasurableSpace Y
+P : Measure Ω
+R : Ω → H
+F : Ω → Y
+hR : Measurable R
+hF : Measurable F
+K : Kernel H Y
+inst✝ : IsMarkovKernel K
+hK : Given P R F ⇑K
+C : Ω → ℝ
+hC : Measurable C
+hV : Measure.map C P = ℙ
+g : H → ℝ
+hg : Measurable g
+hEq : C =ᵐ[P] g ∘ R
+a b : ℝ
+hab : a < b
+Q : Measure Ω := (ENNReal.ofReal (b - a))⁻¹ • P.restrict (C ⁻¹' Icc a b)
+hS : MeasurableSet (C ⁻¹' Icc a b)
+hm : P (C ⁻¹' Icc a b) = ENNReal.ofReal (b - a)
+hpos : ENNReal.ofReal (b - a) ≠ 0
+hQ : IsProbabilityMeasure Q
+d₀ : ℝ → ℝ≥0∞ := (Icc a b).indicator fun x => (ENNReal.ofReal (b - a))⁻¹
+hd₀ : Measurable d₀
+S : Set Ω
+hS' : MeasurableSet S
+hd : d₀ ∘ C = (C ⁻¹' Icc a b).indicator fun x => (ENNReal.ofReal (b - a))⁻¹
+⊢ (ENNReal.ofReal (b - a))⁻¹ • P (S ∩ C ⁻¹' Icc a b) = (ENNReal.ofReal (b - a))⁻¹ * P (C ⁻¹' Icc a b ∩ S)

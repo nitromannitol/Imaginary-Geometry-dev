@@ -1,0 +1,203 @@
+import IGBlueprint.Lib.N42_1OutwardCode
+import IGBlueprint.Lib.N42_1RecordOperations
+import IGBlueprint.Lib.N42_1StageChartCode
+import IGBlueprint.Lib.N42_1StageCurve
+import IGBlueprint.Lib.N42_1StagePiece
+import IGBlueprint.Lib.N42_1RestartWord
+import IGBlueprint.Lib.N42_1RootCode
+import IGBlueprint.Lib.N42_1WordReads
+import IGBlueprint.Lib.N14_1Between
+
+/-! A Borel reconstruction of the next outward record from the previous
+record and the retained event, using only the disclosed stopped stage. -/
+
+set_option autoImplicit false
+set_option synthInstance.maxSize 4096
+set_option maxRecDepth 2048
+set_option maxHeartbeats 2000000
+noncomputable section
+
+open Set MeasureTheory Topology
+open scoped NNReal ENNReal Classical
+
+namespace IGBlueprint.Lib.N42_1RecordUpdate
+
+open N42_1OutwardCode N42_1ChartRead N42_1RecordOperations
+attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
+local instance : CompactSpace N42_1ChartRead.K := isCompact_iff_compactSpace.1 isClosed_closure.isCompact
+local instance : Nonempty N42_1ChartRead.K := ⟨⟨pole,N1_1.pole_mem_closure_half⟩⟩
+
+abbrev Core := Curve × Word × C(K,Sph)
+abbrev Input := RecordCode × EventCode
+
+def previous (r : RecordCode) : Core :=
+  (r.2.2.2.1,decodeWord r.2.2.2.2.1,r.2.2.2.2.2.2)
+
+theorem measurable_previous : Measurable previous :=
+  measurable_snd.snd.snd.fst.prodMk ((measurable_decodeWord.comp measurable_snd.snd.snd.snd.fst).prodMk
+    measurable_snd.snd.snd.snd.snd.snd)
+
+def turn (k : ℝ) (p : Input) : Word :=
+  let d := (p.2.1-p.1.2.2.1)*chi k/lam k
+  ⟨(0,-d)::(previous p.1).2.1.left,(0,d)::(previous p.1).2.1.right⟩
+
+theorem measurable_turn (k : ℝ) : Measurable (turn k) :=
+  (N42_1WordReads.measurable_add_zero_labels).comp
+    (((measurable_snd.fst.sub measurable_fst.snd.snd.fst).mul_const (chi k) |>.div_const (lam k)).prodMk
+      (measurable_previous.comp measurable_fst).snd.fst)
+
+def stage (e : EventCode) : Stage := N42_1StageCode.decode e.2.1.2
+
+theorem measurable_stage : Measurable stage := N42_1StageCode.measurable_decode.comp measurable_snd.fst.snd
+
+def duration (p : Input) : ℝ≥0∞ := p.2.2.2.2.1
+
+theorem measurable_duration : Measurable duration := measurable_snd.snd.snd.snd.fst
+
+def time (p : Input) : ℝ≥0 := (duration p).toNNReal
+
+theorem measurable_time : Measurable time := ENNReal.measurable_toNNReal.comp measurable_duration
+
+def side (e : EventCode) : Side := if e.2.2.1=1 then .left else .right
+
+theorem measurable_side : Measurable side := (measurable_from_nat (f := fun n => if n=1 then Side.left else Side.right)).comp measurable_snd.snd.fst
+
+def distance (p : Input) : ℝ := (side p.2).sign*(duration p).toReal
+
+theorem measurable_distance : Measurable distance :=
+  ((measurable_from_top : Measurable Side.sign).comp (measurable_side.comp measurable_snd)).mul
+    (ENNReal.measurable_toReal.comp measurable_duration)
+
+/-- The new curve in the previous half-plane chart. -/
+def piece (p : Input) : Curve :=
+  if p.2.2.1.1 then
+    if duration p = ⊤ then Curve.ofRaw (PathMeasurable.raw (stage p.2))
+    else N42_1StageCurve.segment (stage p.2) (time p)
+  else if duration p = ⊤ then alongRay (side p.2)
+    else Curve.ofRaw (rawLine (distance p))
+
+/-- The four coordinates needed for a new curve piece have a small
+product type, independent of the size of the retained history. -/
+abbrev PieceData := Bool × Stage × ℝ≥0∞ × Side
+
+def pieceData (p : Input) : PieceData :=
+  (p.2.2.1.1,stage p.2,duration p,side p.2)
+
+theorem measurable_pieceData : Measurable pieceData :=
+  measurable_snd.snd.fst.fst.prodMk ((measurable_stage.comp measurable_snd).prodMk
+    (measurable_duration.prodMk (measurable_side.comp measurable_snd)))
+
+private def walkPiece (p : Side × ℝ≥0∞) : Curve :=
+  if p.2=⊤ then alongRay p.1
+  else Curve.ofRaw (rawLine (p.1.sign*p.2.toReal))
+
+private theorem measurable_walkPiece : Measurable walkPiece := by
+  have hE : MeasurableSet {p : Side × ℝ≥0∞ | p.2=⊤} :=
+    measurable_snd (measurableSet_singleton ⊤)
+  have hR : Measurable (fun p : Side × ℝ≥0∞=>alongRay p.1) :=
+    (measurable_from_top : Measurable alongRay).comp measurable_fst
+  have hD : Measurable (fun p : Side × ℝ≥0∞=>p.1.sign*p.2.toReal) :=
+    ((measurable_from_top : Measurable Side.sign).comp measurable_fst).mul
+      (ENNReal.measurable_toReal.comp measurable_snd)
+  have hRaw : Measurable (Curve.ofRaw : RawCurve→Curve) := CurveBorel.continuous_ofRaw.measurable
+  have hL : Measurable (fun p : Side × ℝ≥0∞=>Curve.ofRaw (rawLine (p.1.sign*p.2.toReal))) :=
+    hRaw.comp (measurable_rawLine.comp hD)
+  unfold walkPiece
+  exact Measurable.ite hE hR hL
+
+def pieceFrom (p : PieceData) : Curve :=
+  if p.1 then N42_1StagePiece.flowPiece (p.2.1,p.2.2.1) else walkPiece (p.2.2.2,p.2.2.1)
+
+theorem measurable_pieceFrom : Measurable pieceFrom := by
+  have hB : MeasurableSet {p : PieceData | p.1=true} := measurable_fst (measurableSet_singleton true)
+  have hP : Measurable (fun p : PieceData=>(p.2.1,p.2.2.1)) :=
+    measurable_snd.fst.prodMk measurable_snd.snd.fst
+  have hR : Measurable (fun p : PieceData=>(p.2.2.2,p.2.2.1)) :=
+    measurable_snd.snd.snd.prodMk measurable_snd.snd.fst
+  unfold pieceFrom
+  exact Measurable.ite hB (N42_1StagePiece.measurable_flowPiece.comp hP) (measurable_walkPiece.comp hR)
+
+theorem measurable_piece : Measurable piece := by
+  change Measurable (pieceFrom ∘ pieceData)
+  exact measurable_pieceFrom.comp measurable_pieceData
+
+/-- Only finite durations change the active chart and current force word. -/
+def nextWord (k : ℝ) (p : Input) : Word :=
+  if duration p=⊤ then (previous p.1).2.1
+  else if p.2.2.1.1 then N42_1WordReads.rewordC (stage p.2) (turn k p) (time p)
+  else N42_1RootCode.root k (turn k p) (distance p)
+
+/-- The prior word, turned word and retained stage suffice for the
+new word calculation. -/
+abbrev NextWordData := ℝ≥0∞ × Bool × Word × Word × Stage × ℝ
+
+def nextWordData (k : ℝ) (p : Input) : NextWordData :=
+  (duration p,p.2.2.1.1,(previous p.1).2.1,turn k p,stage p.2,distance p)
+
+theorem measurable_nextWordData (k : ℝ) : Measurable (nextWordData k) :=
+  measurable_duration.prodMk (measurable_snd.snd.fst.fst.prodMk
+    (((measurable_previous.comp measurable_fst).snd.fst).prodMk
+      ((measurable_turn k).prodMk ((measurable_stage.comp measurable_snd).prodMk measurable_distance))))
+
+def wordFrom (k : ℝ) (p : NextWordData) : Word :=
+  if p.1=⊤ then p.2.2.1 else N42_1RestartWord.finiteWord k p
+
+theorem measurable_wordFrom (k : ℝ) : Measurable (wordFrom k) := by
+  have hE : MeasurableSet {p : NextWordData | p.1=⊤} := measurable_fst (measurableSet_singleton ⊤)
+  have hw : Measurable (fun p : NextWordData=>p.2.2.1) := measurable_snd.snd.fst
+  unfold wordFrom
+  exact Measurable.ite hE hw (N42_1RestartWord.measurable_finiteWord k)
+
+theorem measurable_nextWord (k : ℝ) : Measurable (nextWord k) := by
+  change Measurable (wordFrom k ∘ nextWordData k)
+  exact (measurable_wordFrom k).comp (measurable_nextWordData k)
+
+def nextChart (p : Input) : C(K,Sph) :=
+  let F := (previous p.1).2.2
+  if duration p = ⊤ then F else
+    compCode (F,if p.2.2.1.1 then N42_1StageChartCode.chartCode (stage p.2) (time p)
+      else translateCode (distance p))
+
+theorem measurable_nextChart : Measurable nextChart := by
+  have hF := (measurable_previous.comp (measurable_fst : Measurable (Prod.fst : Input → RecordCode))).snd.snd
+  apply Measurable.ite (measurable_duration (measurableSet_singleton ⊤)) hF
+  apply measurable_compCode.comp
+  apply hF.prodMk
+  apply Measurable.ite (measurable_snd.snd.fst.fst (measurableSet_singleton true))
+  · exact N42_1StageChartCode.measurable_chartCode.comp ((measurable_stage.comp measurable_snd).prodMk measurable_time)
+  · exact measurable_translateCode.comp measurable_distance
+
+def append (p : Input) : LogCode :=
+  N42_1ListCode.code (encodeEvent defaultEvent) (N42_1ListCode.decode p.1.1 ++ [p.2])
+
+theorem measurable_append : Measurable append :=
+  (N42_1ListCode.measurable_code _).comp (measurable_snoc.comp
+    ((N42_1ListCode.measurable_decode.comp measurable_fst.fst).prodMk measurable_snd))
+
+def update (k : ℝ) (p : Input) : RecordCode :=
+  (append p,if p.2.2.2.2.2.2 then p.1.2.1+1 else p.1.2.1,p.2.1,
+    N1_1J.joinC ((previous p.1).1,mapCurve (previous p.1).2.2 (piece p)),
+    encodeWord (nextWord k p),decide (duration p=⊤),nextChart p)
+
+theorem measurable_update (k : ℝ) : Measurable (update k) := by
+  refine measurable_append.prodMk ?_
+  refine (Measurable.ite (measurable_snd.snd.snd.snd.snd.snd (measurableSet_singleton true))
+    (measurable_fst.snd.fst.add_const 1) measurable_fst.snd.fst).prodMk ?_
+  refine measurable_snd.fst.prodMk ?_
+  have h := measurable_previous.comp (measurable_fst : Measurable (Prod.fst : Input → RecordCode))
+  refine (N1_1J.measurable_joinC.comp (h.fst.prodMk
+    (measurable_mapCurve.comp (h.snd.snd.prodMk measurable_piece)))).prodMk ?_
+  refine (measurable_encodeWord.comp (measurable_nextWord k)).prodMk ?_
+  refine (show Measurable (fun p => decide (duration p=⊤)) from ?_).prodMk measurable_nextChart
+  have he : (fun p : Input => decide (duration p=⊤)) = fun p => if duration p=⊤ then true else false := by
+    funext p
+    by_cases hp : duration p=⊤ <;> simp [hp]
+  rw [he]
+  exact Measurable.ite (measurable_duration (measurableSet_singleton ⊤)) measurable_const measurable_const
+
+/-- The preceding log can be read from the new log, together with the
+last newly disclosed event. -/
+theorem decode_append (p : Input) : N42_1ListCode.decode (append p) = N42_1ListCode.decode p.1.1 ++ [p.2] :=
+  N42_1ListCode.decode_code _ _
+
+end IGBlueprint.Lib.N42_1RecordUpdate

@@ -1,0 +1,24 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1IndexMesh.lean:47:48: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1IndexMesh.lean:22:15: warning: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1IndexMesh.lean:54:40: warning: This simp argument is unused:
+  mem_sphere
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [dist_zero_right]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1IndexMesh.lean:54:51: warning: This simp argument is unused:
+  dist_zero_right
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mem_sphere]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N76_1IndexMesh.exists_index_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1RecordUpdate.lean:156:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (12000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1RecordUpdate.lean:182:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_wordFrom'
+'IGBlueprint.Lib.N42_1RecordUpdate.measurable_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_nextWord]
+'IGBlueprint.Lib.N42_1RecordUpdate.decode_append' depends on axioms: [propext, Classical.choice, Quot.sound]

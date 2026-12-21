@@ -1,0 +1,404 @@
+⚠ [3319/3372] Replayed QuantumZipper.LQG.Measures
+warning: ig/quantum_zipper/QuantumZipper/LQG/Measures.lean:110:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [3371/3610] Replayed QuantumZipper.Proofs.GFF.Existence.GaussianSeries
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/Existence/GaussianSeries.lean:88:77: Variable name `hnm` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hnm
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3429/3610] Replayed QuantumZipper.Proofs.GFF.K3.DualNorm
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:246:16: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:261:41: `ContinuousLinearMap.add_apply` has been deprecated: Use `add_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.add_apply` to `add_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:268:4: `ContinuousLinearMap.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:277:36: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:277:49: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:277:62: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:286:26: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:286:39: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:518:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [3454/3610] Replayed QuantumZipper.Proofs.GFF.CircleContinuity
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:309:25: This simp argument is unused:
+  Complex.mul_re
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lpt, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_im,
+    Complex.I_re, Complex.I_im]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:309:41: This simp argument is unused:
+  Complex.mul_im
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lpt, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re,
+    Complex.I_re, Complex.I_im]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:309:57: This simp argument is unused:
+  Complex.I_re
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lpt, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re,
+    Complex.mul_im, Complex.I_im]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:309:71: This simp argument is unused:
+  Complex.I_im
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lpt, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re,
+    Complex.mul_im, Complex.I_re]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:490:17: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:491:17: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:494:15: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:497:15: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleContinuity.lean:658:5: Variable name `hz₀` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hz₀
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3455/3610] Replayed QuantumZipper.Proofs.GFF.CircleFubini
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleFubini.lean:323:0: automatically included section variable(s) unused in theorem `QuantumZipper.CircleFubini.bind_circle_apply`:
+  [IsFiniteMeasure ν]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsFiniteMeasure ν] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleFubini.lean:342:0: automatically included section variable(s) unused in theorem `QuantumZipper.CircleFubini.bind_circle_pot`:
+  [IsFiniteMeasure ν]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsFiniteMeasure ν] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleFubini.lean:546:0: automatically included section variable(s) unused in theorem `QuantumZipper.CircleFubini.gff_memLp`:
+  [IsProbabilityMeasure P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/CircleFubini.lean:574:74: Variable name `hz₀` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hz₀
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3458/3610] Replayed QuantumZipper.Proofs.GFF.K3.GreenLower2
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/GreenLower2.lean:46:22: Variable name `y` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _y
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/GreenLower2.lean:55:46: Variable name `hε` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hε
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/GreenLower2.lean:91:21: Variable name `y` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _y
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/GreenLower2.lean:121:19: This simp argument is unused:
+  Function.comp_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/GreenLower2.lean:238:26: This simp argument is unused:
+  max_eq_right (norm_nonneg _)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Lk, cε, greenH]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/GreenLower2.lean:318:4: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/GreenLower2.lean:388:42: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3506/3610] Replayed QuantumZipper.Proofs.Analysis.Pushforward
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:69:28: Variable name `hderiv` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hderiv
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:105:20: Variable name `hρ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hρ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:153:20: Variable name `hρs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hρs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:216:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:251:54: `ContinuousLinearMap.one_apply` has been deprecated: Use `one_apply_eq_self` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.one_apply` to `one_apply_eq_self x`).
+⚠ [3523/3610] Replayed QuantumZipper.Proofs.Complex.BasicsUnivalent
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/BasicsUnivalent.lean:75:52: This simp argument is unused:
+  zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [id, sub_self, zero_mul, one_mul] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/BasicsUnivalent.lean:116:48: This simp argument is unused:
+  zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [id, sub_self, zero_mul, one_mul, hrz₀] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3641/3661] Replayed IGBlueprint.Lib.GapPath
+warning: IGBlueprint/Lib/GapPath.lean:214:14: `dite_cond_eq_true` has been deprecated: Use `dite_eq_left_of_eq_true` instead
+warning: IGBlueprint/Lib/GapPath.lean:291:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: IGBlueprint/Lib/GapPath.lean:297:68: Variable name `hT` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hT
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3643/3661] Replayed QuantumZipper.Proofs.ItoLite.Dynkin
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:187:8: `ContinuousMultilinearMap.sub_apply` has been deprecated: Use `sub_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.sub_apply` to `sub_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:242:70: This simp argument is unused:
+  id
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hk1, zero_smul, add_zero, zero_mul, sub_zero, one_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:296:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:305:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:488:38: `ContinuousLinearMap.add_apply` has been deprecated: Use `add_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.add_apply` to `add_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:489:6: `ContinuousLinearMap.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:525:12: `ContinuousLinearMap.sub_apply` has been deprecated: Use `sub_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.sub_apply` to `sub_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:599:0: automatically included section variable(s) unused in theorem `QuantumZipper.Dynkin.measurable_integral_adapted`:
+  [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Dynkin.lean:641:0: automatically included section variable(s) unused in theorem `QuantumZipper.Dynkin.continuous_of_integralEq`:
+  mΩ
+  [FiniteDimensional ℝ E]
+  [MeasurableSpace E]
+  [BorelSpace E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit mΩ [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3645/3661] Replayed QuantumZipper.Proofs.ItoLite.Increments
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Increments.lean:25:0: Definition `QuantumZipper.bmFiltration` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Increments.lean:30:0: automatically included section variable(s) unused in theorem `QuantumZipper.bmFiltration_le_comap_restrict`:
+  mΩ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit mΩ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/ItoLite/Increments.lean:50:0: automatically included section variable(s) unused in theorem `QuantumZipper.bmOsc_eq_iSup_subtype`:
+  mΩ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit mΩ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3647/3661] Replayed IGBlueprint.Lib.GapTest
+warning: IGBlueprint/Lib/GapTest.lean:185:30: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3648/3661] Replayed IGBlueprint.Lib.GapEst
+warning: IGBlueprint/Lib/GapEst.lean:36:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.GapEst.gProc_eq_pathSol`:
+  mΩ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit mΩ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: IGBlueprint/Lib/GapEst.lean:93:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.GapEst.gJ_nonneg`:
+  mΩ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit mΩ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3650/3661] Replayed IGBlueprint.Lib.N21_3
+warning: IGBlueprint/Lib/N21_3.lean:143:64: This simp argument is unused:
+  ← Complex.ofReal_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.exp_re, Complex.exp_im, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: IGBlueprint/Lib/N21_3.lean:144:6: This simp argument is unused:
+  Complex.exp_ofReal_mul_I_re
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.exp_re, Complex.exp_im, ← Complex.ofReal_neg, Complex.exp_ofReal_mul_I_im]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: IGBlueprint/Lib/N21_3.lean:144:35: This simp argument is unused:
+  Complex.exp_ofReal_mul_I_im
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.exp_re, Complex.exp_im, ← Complex.ofReal_neg, Complex.exp_ofReal_mul_I_re]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: IGBlueprint/Lib/N21_3.lean:146:64: This simp argument is unused:
+  ← Complex.ofReal_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.exp_re, Complex.exp_im, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: IGBlueprint/Lib/N21_3.lean:147:6: This simp argument is unused:
+  Complex.exp_ofReal_mul_I_re
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.exp_re, Complex.exp_im, ← Complex.ofReal_neg, Complex.exp_ofReal_mul_I_im]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: IGBlueprint/Lib/N21_3.lean:147:35: This simp argument is unused:
+  Complex.exp_ofReal_mul_I_im
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.exp_re, Complex.exp_im, ← Complex.ofReal_neg, Complex.exp_ofReal_mul_I_re]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3651/3661] Replayed IGBlueprint.Lib.N21_3Drift
+warning: IGBlueprint/Lib/N21_3Drift.lean:161:8: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: IGBlueprint/Lib/N21_3Drift.lean:169:8: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3657/3661] Replayed IGBlueprint.Lib.N21_3OldContract
+warning: IGBlueprint/Lib/N21_3OldContract.lean:25:80: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: IGBlueprint/Lib/N21_3OldContract.lean:25:80: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: IGBlueprint/Lib/N21_3OldContract.lean:54:2: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3658/3661] Replayed IGBlueprint.Lib.N21_3OldInterval
+warning: IGBlueprint/Lib/N21_3OldInterval.lean:91:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: IGBlueprint/Lib/N21_3OldInterval.lean:99:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3660/3661] Replayed IGBlueprint.Lib.N21_3CanonicalContract
+warning: IGBlueprint/Lib/N21_3CanonicalContract.lean:35:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: IGBlueprint/Lib/N21_3CanonicalContract.lean:65:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: IGBlueprint/Lib/N21_3CanonicalContract.lean:69:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3661/3661] Replayed IGBlueprint.Lib.N22_1PassiveUnique
+warning: IGBlueprint/Lib/N22_1PassiveUnique.lean:44:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: IGBlueprint/Lib/N22_1PassiveUnique.lean:74:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: IGBlueprint/Lib/N22_1PassiveUnique.lean:78:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Build completed successfully (3661 jobs).

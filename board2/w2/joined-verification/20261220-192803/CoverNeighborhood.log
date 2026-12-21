@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N59_2.diskToHalf_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.coverOut_continuousAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.map_raw_no_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.map_clock_of_local_openTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.injOn_trace_of_simple_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.joined_cover_injective_neighborhood' depends on axioms: [propext, Classical.choice, Quot.sound]

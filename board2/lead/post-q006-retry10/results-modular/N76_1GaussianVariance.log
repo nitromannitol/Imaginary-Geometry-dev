@@ -1,0 +1,28 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1GaussianVariance.lean:23:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1GaussianVariance.lean:27:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun ω => (id ω) φ) (gffLaw U fun x => 0)
+in the target expression
+  Measure.map (fun g => g φ) P = gaussianReal 0 (QuantumZipper.zeroGFFTestCov ↑U ⇑φ ⇑φ).toNNReal
+
+U : Window
+hU : ZBAdmissible U
+φ : Test U
+P : Measure (Fld U) := gffLaw U fun x => 0
+this : IsProbabilityMeasure P
+h : IsZBGFFProcess U (fun φ ω => (id ω) φ) (gffLaw U fun x => 0)
+hg : HasGaussianLaw (fun ω => (id ω) φ) (gffLaw U fun x => 0)
+⊢ Measure.map (fun g => g φ) P = gaussianReal 0 (QuantumZipper.zeroGFFTestCov ↑U ⇑φ ⇑φ).toNNReal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1GaussianVariance.lean:35:23: error: unexpected token ')'; expected term
+'IGBlueprint.Lib.N76_1GaussianVariance.scalar_law' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1GaussianVariance.lean:63:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1GaussianVariance.covariance_bound`
+'IGBlueprint.Lib.N76_1GaussianVariance.difference_law' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,17 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:89:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:119:19: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:181:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:146:4: warning: Unused tactic linter: `change P = (x.2.1).field k` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'IGBlueprint.Lib.N42_1InitialLaw.initial_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_cutLaw' depends on axioms: [propext, Classical.choice, Quot.sound]

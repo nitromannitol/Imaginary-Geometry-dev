@@ -1,0 +1,14 @@
+lq: slot 3 07:41Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartContactTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedChartContactTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-074110-435293-lean.log
+../../board2/lead/collar/ProtectedChartContactTrial.lean:176:32: error: unsolved goals
+W : ℝ → ℝ
+T : ℝ≥0
+a l r : ℝ
+K : Set ℂ
+φ : ℂ → ℂ
+../../board2/lead/collar/ProtectedChartContactTrial.lean:179:26: error: unsolved goals
+W : ℝ → ℝ
+T : ℝ≥0
+a l r : ℝ
+K : Set ℂ
+φ : ℂ → ℂ

@@ -1,0 +1,3 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1CirclePatch.lean:25:6: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1CirclePatch.lean:55:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N76_1CirclePatch.circlePatch_of_raw' depends on axioms: [propext, Classical.choice, Quot.sound]

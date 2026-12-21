@@ -1,0 +1,2 @@
+IGBlueprint/Lib/N21_2WeakCert.lean:32: trailing whitespace.
++      MeasurableSet.iInter fun c=>MeasurableSet.iInter fun hc=>?_ 

@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N62_4.frontier_component_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.compact_fillHoles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.fillHoles_append' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,10 @@
+[ig-lead bf765cbb] Disintegrate the stopped plane cut field with a common sealed mean and exact Gaussian test laws.
+ Date: Sun Dec 20 03:25:24 2026 -0500
+ 12 files changed, 834 insertions(+), 25 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N21_2CommonStoppedMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ConditionalFiber.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ConditionalGaussian.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ConditionalGaussianAll.lean
+ create mode 100644 IGBlueprint/Lib/N21_2CutStoppedField.lean
+ create mode 100644 IGBlueprint/Lib/N21_2DiskCovContinuity.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EarlierRecordRead.lean

@@ -1,0 +1,8 @@
+import IGBlueprint.Lib.N4_1AmbientCompletedLaunchMean
+import IGBlueprint.Lib.N4_1AmbientCompletedLaunchRecordMean
+import IGBlueprint.Lib.N4_1AmbientPairTestMean
+import IGBlueprint.Lib.N4_1AmbientPhysicalTestMean
+#print axioms IGBlueprint.Lib.N4_1.ambient_completed_launch_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_completed_launch_record_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_pair_test_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_physical_test_mean

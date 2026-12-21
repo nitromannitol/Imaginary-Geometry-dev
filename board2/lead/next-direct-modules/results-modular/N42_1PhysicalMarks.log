@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1PhysicalMarks.lean:110:4: error: Type mismatch: After simplification, term
+  (cflow_lt_and_sub_le (Continuous.neg hW) hxa hxy hT ⟨hT, le_rfl⟩).left
+ has type
+  @LT.lt ℝ Real.instLT (cflow (-W) (-x) T) (cflow (-W) (-y) T)
+but is expected to have type
+  @LT.lt ℝ Real.instLT (cflow (fun s => -W s) (-x) T) (cflow (fun s => -W s) (-y) T)
+'IGBlueprint.Lib.N42_1PhysicalMarks.word_mark_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.connector_mark_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.alive_beyond_records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.forward_real_order' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

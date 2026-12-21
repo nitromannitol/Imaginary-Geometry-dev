@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 114G, need 20G) 01:44Z
+lq: slot 2 01:44Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/recovery/IntegratedAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/recovery/IntegratedAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-014439-3722107-lean.log
+'IGBlueprint.n14_2' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,10 @@
+ActualGroup	FAIL
+Build-N22_1ForwardSeamLaw	FAIL
+Build-N22_1ReverseSeamLaw	FAIL
+Build-N22_1AeMapContinuousSigma	PASS
+Audit-N22_1AeMapContinuousSigma	PASS
+Build-N22_1AeMapSourceSigma	PASS
+Audit-N22_1AeMapSourceSigma	PASS
+Build-N22_1GivenPullAE	FAIL
+N22_1ForwardExitCertificatesDraft	FAIL
+N22_1AbsoluteStopTransportActualDraft	FAIL

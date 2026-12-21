@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.zipComplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.zipComplex_geom' depends on axioms: [propext, Classical.choice, Quot.sound]

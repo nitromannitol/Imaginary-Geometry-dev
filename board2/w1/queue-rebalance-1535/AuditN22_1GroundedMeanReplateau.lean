@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1GroundedMeanReplateau
+#print axioms IGBlueprint.Lib.N22_1.grounded_mean_change_plateau

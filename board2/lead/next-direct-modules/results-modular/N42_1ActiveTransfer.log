@@ -1,0 +1,152 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ActiveTransfer.lean:54:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ActiveTransfer.lean:69:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  IsMarkovKernel K'
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ActiveTransfer.lean:85:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ActiveTransfer.lean:93:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map ((fun x => x ψ - c) ∘ T) ?m.236
+in the target expression
+  Measure.map ((fun x => x - c) ∘ (fun f => f ψ) ∘ T) K =
+    gaussianReal ((M (T g)) ψ - c) (greenCov (V (T g)) ⇑ψ ⇑ψ).toNNReal
+
+R : Type
+inst✝¹ : MeasurableSpace R
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+T : HField → HField
+hT : Measurable T
+Z : HField → R
+hZ : Measurable Z
+φ ψ : HTest
+c : ℝ
+hEq : ∀ (g : HField), (T g) ψ = g φ + c
+M : HField → HField
+V : HField → Set ℂ
+hV : ∀ᵐ (h : HField) ∂Measure.map T P, IsOpen (V h) ∧ V h ⊆ H
+hGreen : GreenGiven (Measure.map T P) (readSigma (Measure.map T P) Z) id M V
+this : IsProbabilityMeasure (Measure.map T P) :=
+  (Measure.isProbabilityMeasure_map_iff (Measurable.aemeasurable hT)).mpr inferInstance
+hS :
+  ∀ᵐ (ω : HField) ∂Measure.map T P,
+    Measure.map (fun g => g ψ) ((condDistrib id Z (Measure.map T P)) (Z ω)) =
+      gaussianReal ((M ω) ψ) (greenCov (V ω) ⇑ψ ⇑ψ).toNNReal
+g : HField
+hg : Measure.map T ((condDistrib id (Z ∘ T) P) (Z (T g))) = (condDistrib id Z (Measure.map T P)) (Z (T g))
+hs :
+  Measure.map (fun g => g ψ) ((condDistrib id Z (Measure.map T P)) (Z (T g))) =
+    gaussianReal ((M (T g)) ψ) (greenCov (V (T g)) ⇑ψ ⇑ψ).toNNReal
+K : Measure HField := (condDistrib id (Z ∘ T) P) (Z (T g))
+he : (fun f => f φ) = (fun x => x - c) ∘ (fun f => f ψ) ∘ T
+⊢ Measure.map ((fun x => x - c) ∘ (fun f => f ψ) ∘ T) K =
+    gaussianReal ((M (T g)) ψ - c) (greenCov (V (T g)) ⇑ψ ⇑ψ).toNNReal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ActiveTransfer.lean:123:88: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ), x ∂gaussianReal ?m.449 ?m.450
+in the target expression
+  ∫ (y : ℝ), id y ∂gaussianReal (m g - c) (v g).toNNReal = m g - c
+
+R : Type
+inst✝¹ : MeasurableSpace R
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+Z : HField → R
+hZ : Measurable Z
+φ : HTest
+c : ℝ
+m v : HField → ℝ
+hφ : Integrable (fun f => f φ - c) P
+hv : ∀ᵐ (g : HField) ∂P, 0 ≤ v g
+h : ∀ᵐ (g : HField) ∂P, Measure.map (fun f => f φ) ((condDistrib id Z P) (Z g)) = gaussianReal (m g) (v g).toNNReal
+X : HField → ℝ := fun f => f φ - c
+hXm : Measurable X
+hXi : Integrable X P
+hCm : Measurable (cis ∘ X)
+hCi : Integrable (cis ∘ X) P
+hM :
+  P[fun a => X (id a) | MeasurableSpace.comap Z inst✝¹] =ᵐ[P] fun a => ∫ (y : HField), X y ∂(condDistrib id Z P) (Z a)
+hC :
+  P[fun a => (cis ∘ X) (id a) | MeasurableSpace.comap Z inst✝¹] =ᵐ[P] fun a =>
+    ∫ (y : HField), (cis ∘ X) y ∂(condDistrib id Z P) (Z a)
+g : HField
+hm : P[fun a => X (id a) | MeasurableSpace.comap Z inst✝¹] g = ∫ (y : HField), X y ∂(condDistrib id Z P) (Z g)
+hc :
+  P[fun a => (cis ∘ X) (id a) | MeasurableSpace.comap Z inst✝¹] g =
+    ∫ (y : HField), (cis ∘ X) y ∂(condDistrib id Z P) (Z g)
+hg : Measure.map (fun f => f φ) ((condDistrib id Z P) (Z g)) = gaussianReal (m g) (v g).toNNReal
+hvg : 0 ≤ v g
+K : Measure HField := (condDistrib id Z P) (Z g)
+hXlaw : Measure.map X K = gaussianReal (m g - c) (v g).toNNReal
+⊢ ∫ (y : ℝ), id y ∂gaussianReal (m g - c) (v g).toNNReal = m g - c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ActiveTransfer.lean:127:4: error: Type mismatch: After simplification, term
+  he
+ has type
+  ∫ (x : HField), Complex.exp (↑1 * ↑(X x) * Complex.I) ∂K =
+    Complex.exp (↑1 * ↑(m g - c) * Complex.I - ↑(v g) * ↑1 ^ 2 / 2)
+but is expected to have type
+  ∫ (f : HField), Complex.exp (↑(X f) * Complex.I) ∂K = Complex.exp (Complex.I * ↑(m g - c) - ↑(v g) / 2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ActiveTransfer.lean:129:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  P[fun a => (cis ∘ X) (id a) | MeasurableSpace.comap Z inst✝¹] g
+in the target expression
+  P[cis ∘ X | observed Z] g = charGaussian (P[X | observed Z] g) (v g)
+
+R : Type
+inst✝¹ : MeasurableSpace R
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+Z : HField → R
+hZ : Measurable Z
+φ : HTest
+c : ℝ
+m v : HField → ℝ
+hφ : Integrable (fun f => f φ - c) P
+hv : ∀ᵐ (g : HField) ∂P, 0 ≤ v g
+h : ∀ᵐ (g : HField) ∂P, Measure.map (fun f => f φ) ((condDistrib id Z P) (Z g)) = gaussianReal (m g) (v g).toNNReal
+X : HField → ℝ := fun f => f φ - c
+hXm : Measurable X
+hXi : Integrable X P
+hCm : Measurable (cis ∘ X)
+hCi : Integrable (cis ∘ X) P
+hM :
+  P[fun a => X (id a) | MeasurableSpace.comap Z inst✝¹] =ᵐ[P] fun a => ∫ (y : HField), X y ∂(condDistrib id Z P) (Z a)
+hC :
+  P[fun a => (cis ∘ X) (id a) | MeasurableSpace.comap Z inst✝¹] =ᵐ[P] fun a =>
+    ∫ (y : HField), (cis ∘ X) y ∂(condDistrib id Z P) (Z a)
+g : HField
+hm : P[fun a => X (id a) | MeasurableSpace.comap Z inst✝¹] g = ∫ (y : HField), X y ∂(condDistrib id Z P) (Z g)
+hc :
+  P[fun a => (cis ∘ X) (id a) | MeasurableSpace.comap Z inst✝¹] g =
+    ∫ (y : HField), (cis ∘ X) y ∂(condDistrib id Z P) (Z g)
+hg : Measure.map (fun f => f φ) ((condDistrib id Z P) (Z g)) = gaussianReal (m g) (v g).toNNReal
+hvg : 0 ≤ v g
+K : Measure HField := (condDistrib id Z P) (Z g)
+hXlaw : Measure.map X K = gaussianReal (m g - c) (v g).toNNReal
+hm' : ∫ (f : HField), X f ∂K = m g - c
+hc' : ∫ (f : HField), cis (X f) ∂K = charGaussian (m g - c) (v g)
+⊢ P[cis ∘ X | observed Z] g = charGaussian (P[X | observed Z] g) (v g)
+'IGBlueprint.Lib.N42_1ActiveTransfer.scalar_of_greenGiven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveTransfer.condDistrib_map_active' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveTransfer.physical_scalar' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveTransfer.centered_char_of_scalar' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

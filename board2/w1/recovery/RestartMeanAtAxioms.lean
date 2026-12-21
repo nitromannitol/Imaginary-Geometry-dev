@@ -1,0 +1,4 @@
+import IGBlueprint.Lib.N21_1DiskRestartFixedTail
+import IGBlueprint.Lib.N21_1DiskRestartMeanAt
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskRestart_fixedTail
+#print axioms IGBlueprint.Lib.N21_1Pair.ae_diskRestart_meanAt

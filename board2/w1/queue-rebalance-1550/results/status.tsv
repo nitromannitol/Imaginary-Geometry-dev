@@ -1,0 +1,10 @@
+ActualGroup	PASS
+Audit-N22_1SeamInsideReaders	PASS
+Audit-N22_1SeamPlaneOutside	PASS
+Audit-N22_1ExteriorGlueScalar	PASS
+Audit-N22_1AeMapSigmaFinite	PASS
+N22_1DeterministicSeamDraft	FAIL
+N22_1ProperExteriorGlueDraft	FAIL
+N22_1PlaneExteriorGlueDraft	FAIL
+N22_1PathwiseSeamFiberMeasDraft	PASS
+N22_1FieldBracketMartingalesDraft	FAIL

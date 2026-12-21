@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteSlabExpCompletion
+#print axioms IGBlueprint.Lib.N22_1.absolute_slab_exp_completion

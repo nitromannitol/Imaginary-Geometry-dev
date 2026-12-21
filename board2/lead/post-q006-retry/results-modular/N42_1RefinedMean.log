@@ -1,0 +1,49 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RefinedMean.lean:40:42: error: unsolved goals
+P : Measure HField
+inst✝¹ : IsProbabilityMeasure P
+R : Type
+inst✝ : MeasurableSpace R
+Z : HField → R
+hZ : Measurable Z
+M : HField
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ H
+hχ :
+  ∀ (φ : HTest),
+    P[fun g => cis (g φ - M φ) | observed Z] =ᵐ[P] fun g =>
+      charGaussian (P[fun g' => g' φ - M φ | observed Z] g) (greenCov (V g) ⇑φ ⇑φ)
+φ : HTest
+a : ℚ
+c : ℝ := ↑a
+f : HField → ℂ := fun g => cis (g (c • φ) - M (c • φ))
+hf : Measurable f
+hfi : Integrable f P
+he✝ :
+  P[fun a => f (id a) | MeasurableSpace.comap Z inst✝] =ᵐ[P] fun a => ∫ (y : HField), f y ∂(condDistrib id Z P) (Z a)
+hscale : (fun g => g (c • φ) - M (c • φ)) = c • fun g => g φ - M φ
+hmean : P[c • fun g => g φ - M φ | observed Z] =ᵐ[P] c • P[fun g => g φ - M φ | observed Z]
+g : HField
+he : P[fun a => f (id a) | MeasurableSpace.comap Z inst✝] g = ∫ (y : HField), f y ∂(condDistrib id Z P) (Z g)
+hm : P[c • fun g => g φ - M φ | observed Z] g = (c • P[fun g => g φ - M φ | observed Z]) g
+ho : IsOpen (V g) ∧ V g ⊆ H
+hcov : greenCov (V g) ⇑(c • φ) ⇑(c • φ) = c ^ 2 * greenCov (V g) ⇑φ ⇑φ
+hfac : ∀ (x : HField), cis (c * x φ) = cis (c * M φ) * f x
+hc :
+  P[fun x => cis (x (c • φ) - M (c • φ)) | observed Z] g =
+    charGaussian (c * P[fun g => g φ - M φ | observed Z] g) (c ^ 2 * greenCov (V g) ⇑φ ⇑φ)
+⊢ ↑c * ↑(M φ) * Complex.I + ↑c * Complex.I * ↑(P[fun g => g φ - M φ | observed Z] g) +
+      ↑c ^ 2 * ↑(greenCov (V g) ⇑φ ⇑φ) * (-1 / 2) =
+    ↑(M φ) * Complex.I * ↑a + Complex.I * ↑a * ↑(P[fun g => -M φ + g φ | observed Z] g) +
+      ↑(greenCov (V g) ⇑φ ⇑φ) * ↑a ^ 2 * (-1 / 2)
+'IGBlueprint.Lib.N42_1RefinedMean.scalar_of_centered' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.mean_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.all_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

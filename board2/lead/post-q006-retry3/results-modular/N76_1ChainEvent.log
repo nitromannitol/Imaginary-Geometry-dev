@@ -1,0 +1,30 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:25:60: error(lean.unknownIdentifier): Unknown identifier `𝓝`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:28:4: error: unsolved goals
+case e'_3
+B c r : ℝ
+hc : 0 < c
+hr : 1 < r
+ht : Tendsto (fun n => ↑n ^ 2 / r ^ n) atTop (nhds 0)
+h : Tendsto (fun x => r * ((fun n => ↑n ^ 2 / r ^ n) ∘ fun a => a + 1) x) atTop (nhds (r * 0))
+n : ℕ
+⊢ (↑n + 1) ^ 2 = r ^ n * r * ((fun n => ↑n ^ 2 / r ^ n) ∘ fun a => a + 1) n
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:32:4: error: unsolved goals
+case e'_5
+B c r : ℝ
+hc : 0 < c
+hr : 1 < r
+ht : Tendsto (fun n => ↑n ^ 2 / r ^ n) atTop (nhds 0)
+h : Tendsto (fun x => r * ((fun n => ↑n ^ 2 / r ^ n) ∘ fun a => a + 1) x) atTop (nhds (r * 0))
+⊢ sorry () = nhds 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:68:6: error: Type mismatch
+  Finset.single_le_sum (fun j x => div_nonneg ?m.324 (LT.lt.le (hb n))) (Finset.mem_univ i)
+has type
+  |?m.341 i| / b n ≤ ∑ x, |?m.341 x| / b n
+but is expected to have type
+  |D n i ω| / b n ≤ ∑ j, |D n j ω| / b n
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:84:48: error: unexpected token '}'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:84:26: error: invalid {...} notation, expected type is not of the form (C ...)
+  Set Ω
+'IGBlueprint.Lib.N76_1ChainEvent.summable_net_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChainEvent.ae_bounded_edges' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChainEvent.ae_net_event' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

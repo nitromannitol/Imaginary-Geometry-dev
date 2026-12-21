@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PlaneReaderGeneral
+#print axioms IGBlueprint.Lib.N22_1.plane_reader_data_of_orth

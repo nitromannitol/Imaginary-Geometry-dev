@@ -1,0 +1,1 @@
+All six frozen definitions and theorem n35_2 statement/proof match independent exact trial byte-for-byte. The original module reaches the baseline CommonGate lexical defect through S34Projection/S34Cells/ContourCells/S32Walls/LensFields/Lenses/S29Lifts/S28Graph/S28Returns/S27Common.

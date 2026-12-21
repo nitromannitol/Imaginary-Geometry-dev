@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N25_6.tested_of_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.corridor_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.tested_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]

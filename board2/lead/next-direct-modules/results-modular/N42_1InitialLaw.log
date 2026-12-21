@@ -1,0 +1,42 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:89:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:119:19: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:164:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  P[(cis ∘ fun h => h φ) ∘ id | readSigma P Z] g
+in the target expression
+  P[fun g => cis (g φ) | readSigma P Z] g = charGaussian ((regular hWin b.mean) φ) (greenCov H ⇑φ ⇑φ)
+
+k : ℝ
+hk : flowing k
+b : Steps
+hb : b.valid
+P : Measure (Fld hWin) := b.law
+hmi : LocallyIntegrableOn b.mean H ℙ
+this : IsProbabilityMeasure P
+Z : HField → WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph) := Outward.info ∘ Outward.initial k b
+z : WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph) := Z 0
+hZ : Z = fun x => z
+hZm : Measurable Z
+hA : ∀ (g : HField), H \ (Outward.initial k b g).state.past.finiteTrace = H
+hY :
+  (fun g => (Z g, (Outward.initial k b g).state.w, (Outward.initial k b g).state.last)) = fun x => (z, b.word k 0 0, 0)
+hactive : (fun g => shift (Outward.initial k b g).state.h ((Outward.initial k b g).state.last * chi k)) = id
+φ : Test hWin
+K : Kernel (WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph)) HField :=
+  Kernel.const (WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph)) P
+hGiven : Given P Z id ⇑K
+hχ : P[(cis ∘ fun h => h φ) ∘ id | readSigma P Z] =ᵐ[P] fun x => ∫ (y : Fld hWin), (cis ∘ fun h => h φ) y ∂K (Z x)
+g : Fld hWin
+hg : P[(cis ∘ fun h => h φ) ∘ id | readSigma P Z] g = ∫ (y : Fld hWin), (cis ∘ fun h => h φ) y ∂K (Z g)
+⊢ P[fun g => cis (g φ) | readSigma P Z] g = charGaussian ((regular hWin b.mean) φ) (greenCov H ⇑φ ⇑φ)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:179:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N42_1InitialLaw.initial_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_cutLaw' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

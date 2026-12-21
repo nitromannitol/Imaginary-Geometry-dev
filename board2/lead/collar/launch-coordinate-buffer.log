@@ -1,0 +1,14 @@
+lq: slot 4 10:01Z cap 16G threads 2: env lean ../../board2/lead/collar/LaunchCoordinateBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/LaunchCoordinateBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-100140-742289-lean.log
+../../board2/lead/collar/LaunchCoordinateBufferTrial.lean:39:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  localCoord A.embed ↑z.re
+in the target expression
+  (f ↑z.re).im = 0
+
+N : Nest
+../../board2/lead/collar/LaunchCoordinateBufferTrial.lean:90:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  f ↑v.re
+in the target expression
+  ball (localCoord A.embed ↑v.re) ε ∩ QuantumZipper.H ⊆ localCoord A.embed '' (ball (↑v.re) r ∩ {z | 0 ≤ z.im})
+
+N : Nest

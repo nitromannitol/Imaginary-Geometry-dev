@@ -1,0 +1,105 @@
+[ig-lead 3bffae72] Prove exact physical field sewing, covariance asymptotics and measurable cut transport.
+ Date: Sun Dec 20 01:05:33 2026 -0500
+ 6 files changed, 553 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2DiscLogSmall.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EarlyCov.lean
+ create mode 100644 IGBlueprint/Lib/N21_2FiniteChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PhysicalCut.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PhysicalSew.lean
+ create mode 100644 IGBlueprint/Lib/N21_2TurnGeometry.lean
+[ig-lead 360e9d4d] Determine infinite-lifetime disk joint laws from the stopped martingale and conditional characters.
+ Date: Sun Dec 20 01:11:41 2026 -0500
+ 6 files changed, 441 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2DiskUnique.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EarlyMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_2JointRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ReadTransport.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ReciprocalRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2RecordCompare.lean
+[ig-lead 2bfa2d27] Prove full disk kernel turn equivariance and recovery of normalized plane rays from cut histories.
+ Date: Sun Dec 20 01:23:27 2026 -0500
+ 8 files changed, 508 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2GivenMix.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GreenTransport.lean
+ create mode 100644 IGBlueprint/Lib/N21_2KernelLive.lean
+ create mode 100644 IGBlueprint/Lib/N21_2KernelTurn.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneRecordInjective.lean
+ create mode 100644 IGBlueprint/Lib/N21_2TurnGreen.lean
+ create mode 100644 IGBlueprint/Lib/N21_2TurnMart.lean
+ create mode 100644 IGBlueprint/Lib/N21_2TurnRead.lean
+[ig-lead 6a6f002e] Verify physical cut characters, Borel plane recovery and extension of compatible field restrictions.
+ Date: Sun Dec 20 01:36:31 2026 -0500
+ 12 files changed, 909 insertions(+), 64 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N21_2CutChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_2CutUnique.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EarlyPhysical.lean
+ create mode 100644 IGBlueprint/Lib/N21_2FieldSequence.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GivenIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GivenUnique.lean
+ create mode 100644 IGBlueprint/Lib/N21_2InwardRest.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PastPull.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PhysicalChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneRecordRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2SequenceUnique.lean
+[ig-lead fa2eb422] Identify the terminal conditional mean and transport stopped stochastic integrals across the capacity clock.
+ Date: Sun Dec 20 01:14:34 2026 -0500
+ 11 files changed, 912 insertions(+), 41 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockBracket.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockChange.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockCross.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientMartingaleCut.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalStopIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalTerminalCharacter.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalTerminalCovRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalTerminalMean.lean
+[ig-lead e4cfc339] Prove the full closed-record conditional Gaussian law and equivalent active field means
+ Date: Sun Dec 20 01:33:53 2026 -0500
+ 4 files changed, 324 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalClosed.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalTerminalGreen.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldActive.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldActiveLaw.lean
+[ig-lead 87b47395] Identify the protected pointwise stochastic integral and its spatial version
+ Date: Sun Dec 20 01:36:14 2026 -0500
+ 3 files changed, 189 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientBlockIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointLimit.lean
+[ig-lead 49d33129] Prove bounded Poisson discrepancy integration and common-clock mean comparison
+ Date: Sun Dec 20 01:39:05 2026 -0500
+ 6 files changed, 446 insertions(+), 17 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientBlockFubini.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientBoundedIntegrand.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientMeanClock.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPoissonL1.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientStopLimit.lean
+[ig-lead 78ca2844] Make the ordinary pasted geometry and normalized cell reads jointly Borel
+ Date: Sun Dec 20 01:05:33 2026 -0500
+ 5 files changed, 765 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3MarkedBranch.lean
+ create mode 100644 IGBlueprint/Lib/N5_3MarkedCellIndex.lean
+ create mode 100644 IGBlueprint/Lib/N5_3MarkedCellRead.lean
+ create mode 100644 IGBlueprint/Lib/N5_3MarkedPasted.lean
+ create mode 100644 IGBlueprint/Lib/N5_3MarkedWordKernel.lean
+[ig-lead 208873d1] Prove both actual conditional field laws agree on the common complement
+ Date: Sun Dec 20 01:05:34 2026 -0500
+ 4 files changed, 327 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3CellKinds.lean
+ create mode 100644 IGBlueprint/Lib/N5_3CellMatchData.lean
+ create mode 100644 IGBlueprint/Lib/N5_3MatchedCellLaw.lean
+ create mode 100644 IGBlueprint/Lib/N5_3MatchedPairWindow.lean
+[ig-lead 52be1f22] Prove equality of the full actual sampled laws from their path pair marginals
+ Date: Sun Dec 20 01:05:36 2026 -0500
+ 3 files changed, 424 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3MarkedCondition.lean
+ create mode 100644 IGBlueprint/Lib/N5_3PairPatchKernel.lean
+ create mode 100644 IGBlueprint/Lib/N5_3SampledMarked.lean
+[ig-lead ee821465] Narrow the actual two-path field and record dependencies
+ Date: Sun Dec 20 01:39:35 2026 -0500
+ 13 files changed, 135 insertions(+), 24 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_3RecordRead.lean
+[ig-lead 8723ea92] Prove the frozen two-angle conditional reads modulo reviewed externals
+ Date: Sun Dec 20 01:39:42 2026 -0500
+ 2 files changed, 35 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N5_3Complete.lean

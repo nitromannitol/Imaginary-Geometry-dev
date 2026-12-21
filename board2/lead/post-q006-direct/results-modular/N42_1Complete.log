@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1Complete.works_of_stages' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Complete.n42_1_of_stages' depends on axioms: [propext, Classical.choice, Quot.sound]

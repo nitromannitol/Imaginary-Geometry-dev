@@ -1,0 +1,2 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1RecordAgreement.lean:21:30: error: unexpected token 'set_option'; expected 'lemma'
+'IGBlueprint.Lib.N42_1RecordAgreement.matches_push' depends on axioms: [propext, Classical.choice, Quot.sound]

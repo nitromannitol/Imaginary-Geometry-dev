@@ -1,0 +1,302 @@
+commit acb25de8e1519fe36ad17395d880555f58b8b27a
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:48:49 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:48:49 2026 -0500
+
+    Prove harmonic grounded means and recover completed real innovation paths
+
+diff --git a/IGBlueprint/Lib/N22_1GroundedHarmonic.lean b/IGBlueprint/Lib/N22_1GroundedHarmonic.lean
+new file mode 100644
+index 0000000..fd2d0bc
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GroundedHarmonic.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.Lib.N22_1GroundSourceSupport
++import IGBlueprint.Lib.N22_1AmbientLaplacian
++import LQGMetric.Field.MarkovWeyl3
++import LQGMetric.Field.HarmLocA
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N30_2AmbientCov N30_2EnergyDistribution N30_2LocalEnergySpace
++
++/-- The frozen grounded formula represents a genuine harmonic
++function on the surviving domain. For each Laplacian test choose
++the plateau disjoint from its compact potential support. -/
++theorem grounded_represents_harmonic {e : PlaneRay} {U D : Window}
++    (p : Seed) (s : ℝ) (hU : ZBAdmissible U) (hDU : D≤U)
++    (hD : points D=points U\e.trace s)
++    {m : ℂ→ℝ} (hm : Harmonic (points U) m)
++    (hK : IsCompact (e.trace s)) (hKU : e.trace s⊆points U)
++    {M : Fld U} (hM : e.grounded p m s M) :
++    ∃ g : ℂ→ℝ,Harmonic (points D) g ∧ Represents M (points D) g := by
++  let T := restrictDist D M
++  have hT (f : zsSub D) : T (cmTestOn f)=0 := by
++    let φ := testIncl D U (cmTestOn f)
++    have hφD : tsupport φ⊆points D := by rw [coe_testIncl hDU];exact (cmTestOn f).tsupport_subset
++    have hφ : (φ:ℂ→ℝ)=negLap f.1 := by
++      funext z
++      rw [coe_testIncl hDU,cmTestOn_apply,cmTest_apply,N2_2Integrand.negLap_eq (f.2.1.of_le (by simp))]
++      rfl
++    let W : Window := ⟨points U\tsupport f.1,U.isOpen.sdiff (isClosed_tsupport f.1)⟩
++    have hKW : e.trace s⊆points W := by
++      intro z hz
++      have hfD : tsupport f.1⊆points D := f.2.2.2
++      rw [hD] at hfD
++      exact ⟨hKU hz,fun hf=>(hfD hf).2 hz⟩
++    obtain ⟨δ,hδ,hδW⟩ := hK.exists_cthickening_subset_open W.isOpen hKW
++    obtain ⟨ψ,hψ,hOne⟩ := InteractingSLE.Sobolev.exists_cutoff_testOn (D:=W)
++      (hK.cthickening (r:=δ)) hδW
++    have hPlateau : plateau (e.trace s) U ψ 1 :=
++      ⟨ψ.contDiff,ψ.hasCompactSupport,ψ.tsupport_subset.trans sdiff_subset,
++        thickening δ (e.trace s),isOpen_thickening,self_subset_thickening hδ _,
++        fun z hz=>hOne (thickening_subset_cthickening _ _ hz)⟩
++    obtain ⟨S,hS,hSsup⟩ := sourceTerm_test p s hm hM.1 hK.isClosed hKU hPlateau
++    have hSψ := (ground_source_support p s hm hM.1 isOpen_thickening
++      ((thickening_subset_cthickening _ _).trans (hδW.trans sdiff_subset))
++      (fun z hz=>hOne (thickening_subset_cthickening _ _ hz))).1
++    have hSdis : Disjoint (tsupport S) (tsupport f.1) := by
++      apply Set.disjoint_left.2
++      intro z hz hf
++      have h := ψ.tsupport_subset (hSψ (by rw [←hS];exact hz))
++      exact h.2 hf
++    have hφsup : tsupport φ⊆tsupport f.1 := by
++      rw [hφ]
++      apply closure_minimal _ (isClosed_tsupport f.1)
++      intro z hz
++      by_contra hn
++      have he : f.1=ᶠ[𝓝 z] 0 := by
++        filter_upwards [isClosed_tsupport f.1 |>.isOpen_compl.mem_nhds hn] with w hw
++        exact image_eq_zero_of_notMem_tsupport hw
++      have hh : InnerProductSpace.HarmonicAt f.1 z :=
++        (InnerProductSpace.harmonicAt_congr_nhds he).2 (InnerProductSpace.harmonicAt_const 0)
++      apply hz
++      rw [negLap_eq_at hh.1,hh.2.eq_of_nhds]
++      simp
++    have hAgainst : against (m+ψ*(e.mean p s-m)) φ=0 := by
++      have he : (fun z=>(m+ψ*(e.mean p s-m)) z*φ z)=fun z=>m z*φ z := by
++        funext z
++        by_cases hz : z∈tsupport φ
++        · have hψz := image_eq_zero_of_notMem_tsupport (fun h=> (ψ.tsupport_subset h).2 (hφsup hz))
++          simp [hψz]
++        · simp [image_eq_zero_of_notMem_tsupport hz]
++      unfold against
++      rw [he]
++      let fP : TestC := ⟨f.1,f.2.1,f.2.2.1,subset_univ _⟩
++      have hfP : (cmTest fP : ℂ→ℝ)=φ := by
++        funext z
++        rw [cmTest_apply,congrFun hφ z,negLap_eq_at (f.2.1.contDiffAt.of_le (by simp))]
++        rfl
++      rw [←hfP]
++      exact LQGMetric.HarmLoc.integral_mul_cmTest_of_harmonic U.isOpen hm fP (f.2.2.2.trans hDU)
++    have hCov : greenCov (points D) S φ=0 := by
++      have hSymm : greenCov (points D) S φ=greenCov (points D) φ S := by
++        change zeroGFFTestCov D S φ=zeroGFFTestCov D φ S
++        rw [ambient_cov_eq_inner hU hDU,ambient_cov_eq_inner hU hDU,real_inner_comm]
++      rw [hSymm,hφ,ambient_green_laplacian hU hDU]
++      exact integral_eq_zero_of_ae (ae_of_all _ fun z=>by
++        change f.1 z*S z=0
++        by_cases hz : z∈tsupport f.1
++        · rw [image_eq_zero_of_notMem_tsupport (fun ht=>Set.disjoint_left.1 hSdis ht hz),mul_zero]
++        · rw [image_eq_zero_of_notMem_tsupport hz,zero_mul])
++    change M φ=0
++    rw [hM.2 ψ hPlateau φ (hD ▸ hφD),hAgainst,←hS,←hD,hCov,add_zero]
++  obtain ⟨g,hg,hRep⟩ := MarkovWeyl3.exists_harmonic_of_laplacian_eq_zero T hT
++  refine ⟨g,hg,?_⟩
++  intro φ hφ
++  let ξ : Test D := ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ⟩
++  have he : testIncl D U ξ=φ := by ext z;rw [coe_testIncl hDU];rfl
++  have hh := hRep ξ
++  change M (testIncl D U ξ)=_ at hh
++  rwa [he] at hh
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RealInnovationRecover.lean b/IGBlueprint/Lib/N22_1RealInnovationRecover.lean
+new file mode 100644
+index 0000000..a8f4e8a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RealInnovationRecover.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N22_1RealInnovationRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3 QuantumZipper.RS
++
++/-- The vanishing initial mean difference persists whenever the future
++difference can be read from the initial record and the completed
++Brownian innovation. A Borel version suffices for the conditional
++expectation argument. -/
++theorem real_innovation_recover_zero {Ω H : Type} [mΩ : MeasurableSpace Ω]
++    [MeasurableSpace H] {P : Measure Ω} [IsProbabilityMeasure P]
++    (G : Filtration ℝ≥0 mΩ) (B : ℝ≥0→Ω→ℝ) (D : ℝ≥0→Ω→ℝ)
++    (hc : ∀ s t,s≤t→Measurable[G t] (realIncrement B s t))
++    (hd : ∀ u,StronglyMeasurable[G u] (D u)) (hi : ∀ u,Integrable (D u) P)
++    (hind : ∀ s t,s≤t→Indep (observed (realIncrement B s t)) (G s) P)
++    (hstep : ∀ s t,s≤t→condExp (G s⊔observed (realIncrement B s t)) P (D t)=ᵐ[P] D s)
++    (hB : ∀ x,Continuous (B · x)) {s t : ℝ≥0} (hst : s≤t)
++    {A : Ω→H} (hA : Measurable[G s] A) (F : H×CPath→ℝ) (hF : Measurable F)
++    (hD : let X (u : ℝ≥0) (x : Ω) := B (min (s+u) t) x-B s x
++      let hX (x : Ω) : Continuous (X · x) :=
++        ((hB x).comp ((continuous_const.add continuous_id).min continuous_const)).sub continuous_const
++      D t=ᵐ[P] fun x=>F (A x,toCPath X hX x))
++    (hzero : D s=ᵐ[P] 0) : D t=ᵐ[P] 0 := by
++  let E := allRealInnovation G B s t
++  let X (u : ℝ≥0) (x : Ω) := B (min (s+u) t) x-B s x
++  let hX (x : Ω) : Continuous (X · x) :=
++    ((hB x).comp ((continuous_const.add continuous_id).min continuous_const)).sub continuous_const
++  let Z (x : Ω) := F (A x,toCPath X hX x)
++  have hZ : StronglyMeasurable[E] Z :=
++    (hF.comp ((hA.mono le_sup_left le_rfl).prodMk
++      (@measurable_real_innovation_path Ω mΩ G B hB s t hst))).stronglyMeasurable
++  have hE : E ≤ mΩ := by
++    apply sup_le (G.le s)
++    apply iSup_le
++    intro u
++    exact ((hc s u u.2.1).mono (G.le _) le_rfl).comap_le
++  have hZi : Integrable Z P := (hi t).congr hD
++  have h := @allRealInnovation_condExp Ω mΩ P _ G B D hc hd hi hind hstep s t hst
++  have hCE : P[D t|E]=ᵐ[P] Z :=
++    (condExp_congr_ae (m:=E) hD).trans
++      (ae_of_all _ fun x=>by rw [condExp_of_stronglyMeasurable hE hZ hZi])
++  exact hD.trans (hCE.symm.trans (h.trans hzero))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamCollarData.lean b/IGBlueprint/Lib/N22_1SeamCollarData.lean
+new file mode 100644
+index 0000000..e373da6
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamCollarData.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N22_1BufferedCollar
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric TopologicalSpace
++open LQGMetric LQGMetric.Blueprint
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Buffered collar geometric and analytic data, usable with either
++orientation of the two complementary sides. -/
++structure SeamCollarData (K : Set ℂ) (a d : ℝ) where
++  V : Window
++  B : Window
++  C : Window
++  Z : Set ℂ
++  ε : ℝ
++  α : PlaneTest
++  ψ : ℂ→ℝ
++  θ : ℂ→ℝ
++  Vne : (points V).Nonempty
++  adm : ZBAdmissible V
++  disj : Disjoint (points B) (points C)
++  εpos : 0<ε
++  nbhd : (nbhdO ε (points V)ᶜ:Set ℂ)⊆points (collarWindow K a d)
++  VZ : Disjoint (points V) Z
++  Zcollar : Z⊆points (collarWindow K a d)
++  mass : IGBlueprint.mass α=1
++  αZ : tsupport α⊆Z
++  αnbhd : tsupport α⊆(nbhdO ε (points V)ᶜ:Set ℂ)
++  ψsmooth : smooth ψ
++  θsmooth : smooth θ
++  ψcompact : HasCompactSupport ψ
++  ψgrad : HasCompactSupport (fderiv ℝ ψ)
++  θgrad : HasCompactSupport (fderiv ℝ θ)
++  ψbounded : ∀ z,0≤ψ z ∧ ψ z≤1
++  θbounded : ∀ z,0≤θ z ∧ θ z≤1
++  ψside : tsupport ψ⊆points B
++  θside : tsupport θ⊆points C
++  transition : tsupport (fun z=>1-ψ z-θ z)⊆Z
++  inner : thickening a K⊆points B
++  outer : (cthickening d K)ᶜ⊆points C
++  Binner : points B⊆thickening d K
++  Couter : Disjoint (thickening a K) (points C)
++  ψone : EqOn ψ 1 (cthickening a K)
++  θone : EqOn θ 1 (thickening d K)ᶜ
++  Cclosed : Disjoint (cthickening a K) (closure (points C))
++  αB : Disjoint (tsupport α) (points B)
++  αC : Disjoint (tsupport α) (points C)
++  Bclosed : closure (points B)⊆thickening d K
++  ψcomplement : tsupport (fun z=>1-ψ z)⊆(cthickening a K)ᶜ
++
++theorem exists_seam_collar_data {K : Set ℂ} (hK : IsCompact K) (hKne : K.Nonempty)
++    {a d : ℝ} (ha : 0<a) (had : a<d) : Nonempty (SeamCollarData K a d) := by
++  obtain ⟨V,B,C,Z,ε,α,ψ,θ,hVne,hV,hBC,hε,hY,hZV,hZY,hα,hαZ,hαO,
++    hψ,hθ,hψcs,hψK,hθK,hψb,hθb,hψB,hθC,hcut,hB,hC,hBi,hCo,hψone,hθone,hCcl,hαB,hαC,hBcl,hcomp⟩ :=
++    buffered_collar_data hK hKne ha had
++  exact ⟨⟨V,B,C,Z,ε,α,ψ,θ,hVne,hV,hBC,hε,hY,hZV,hZY,hα,hαZ,hαO,
++    hψ,hθ,hψcs,hψK,hθK,hψb,hθb,hψB,hθC,hcut,hB,hC,hBi,hCo,hψone,hθone,hCcl,hαB,hαC,hBcl,hcomp⟩⟩
++
++namespace SeamCollarData
++
++variable {K : Set ℂ} {a d : ℝ} (J : SeamCollarData K a d)
++
++theorem anchor_in_collar : tsupport J.α⊆points (collarWindow K a d) := J.αZ.trans J.Zcollar
++
++theorem anchor_disjoint_germ : Disjoint (tsupport J.α) (points J.V) :=
++    J.VZ.symm.mono_left J.αZ
++
++theorem inner_retained_split : thickening d K∩closure (points J.C)⊆points (collarWindow K a d) := by
++  intro z hz
++  exact ⟨hz.1,fun h=>Set.disjoint_left.1 J.Cclosed h hz.2⟩
++
++theorem exterior_retained_split : (cthickening a K)ᶜ∩closure (points J.B)⊆points (collarWindow K a d) :=
++  fun z hz=>⟨J.Bclosed hz.2,hz.1⟩
++
++theorem retained_exterior_orth : thickening d K⊆points (collarWindow K a d)∪(closure (points J.C))ᶜ := by
++  intro z hz
++  by_cases hc : z∈closure (points J.C)
++  · exact Or.inl (J.inner_retained_split ⟨hz,hc⟩)
++  · exact Or.inr hc
++
++theorem abs_ψ (z : ℂ) : |J.ψ z|≤1 := by rw [abs_of_nonneg (J.ψbounded z).1];exact (J.ψbounded z).2
++
++theorem abs_θ (z : ℂ) : |J.θ z|≤1 := by rw [abs_of_nonneg (J.θbounded z).1];exact (J.θbounded z).2
++
++theorem transition_swap : tsupport (fun z=>1-J.θ z-J.ψ z)⊆J.Z := by
++  have h : (fun z=>1-J.θ z-J.ψ z)=(fun z=>1-J.ψ z-J.θ z) := by funext z;ring
++  rw [h]
++  exact J.transition
++
++end SeamCollarData
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamCutoffs.lean b/IGBlueprint/Lib/N22_1SeamCutoffs.lean
+new file mode 100644
+index 0000000..186ff56
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamCutoffs.lean
+@@ -0,0 +1,25 @@
++import IGBlueprint.Lib.N22_1SeamPlateau
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric TopologicalSpace
++open LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- A compactly supported plateau has its entire support inside the
++larger buffered window, and equals one on the smaller window. -/
++theorem exists_supported_seam_plateau {K L : Set ℂ} (hK : IsCompact K) (hLK : L⊆K)
++    {U : Window} {a b : ℝ} (ha : 0<a) (hab : a<b)
++    (hBU : thickening b K⊆points U) :
++    ∃ ψ : ℂ→ℝ,plateau L U ψ 1 ∧
++      EqOn ψ 1 (thickening a K) ∧ tsupport ψ⊆thickening b K := by
++  let W : Window := ⟨thickening b K,isOpen_thickening⟩
++  obtain ⟨χ,_,hone⟩ := InteractingSLE.Sobolev.exists_cutoff_testOn (D:=W)
++    (hK.cthickening (r:=a)) (cthickening_subset_thickening' (ha.trans hab) hab K)
++  refine ⟨χ,⟨χ.contDiff,χ.hasCompactSupport,χ.tsupport_subset.trans hBU,
++    thickening a K,isOpen_thickening,hLK.trans (self_subset_thickening ha K),?_⟩,?_,χ.tsupport_subset⟩
++  · exact fun x hx=>hone (thickening_subset_cthickening _ _ hx)
++  · exact fun x hx=>hone (thickening_subset_cthickening _ _ hx)
++
++end IGBlueprint.Lib.N22_1

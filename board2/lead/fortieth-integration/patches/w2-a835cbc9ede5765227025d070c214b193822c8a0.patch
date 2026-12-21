@@ -1,0 +1,402 @@
+commit a835cbc9ede5765227025d070c214b193822c8a0
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 05:03:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 05:03:08 2026 -0500
+
+    Identify the full tested comparison and spatial exhaustion under the actual tilt
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientDriftPointRead.lean b/IGBlueprint/Lib/N4_1AmbientDriftPointRead.lean
+new file mode 100644
+index 00000000..d55488b6
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientDriftPointRead.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N4_1AmbientActualDrift
++
++/-! Joint measurability and spatial integrability of the accumulated
++point tilt correction. -/
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory Complex QuantumZipper InteractingSLE
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {F : Filtration ℝ≥0 mΩ}
++    {W C : ℝ≥0 → Ω → ℝ} {σ : Ω → ℝ≥0}
++
++def ambientPointDrift (W C : ℝ≥0 → Ω → ℝ) (σ : Ω → ℝ≥0) (p : Ω × ℂ) : ℝ :=
++  ∫ u in below (fun ω => (σ ω:ℝ≥0∞)) p.1∩Ioi 0,ambientActualDrift W C σ p.1 p.2 u
++
++theorem ambient_point_drift_measurable
++    (hW : ∀ t, Measurable[F t] (W t)) (hWc : ∀ ω, Continuous (W · ω))
++    (hC : ∀ t, Measurable (C t)) (hCc : ∀ ω, Continuous (C · ω))
++    (hσ : IsStoppingTime F (fun ω => (σ ω:WithTop ℝ≥0))) (hσm : Measurable σ) :
++    Measurable (ambientPointDrift W C σ) := by
++  have h := ambient_actual_drift_joint hW hWc hC hCc hσ
++  let S : Set ((Ω × ℂ) × ℝ) := {p | p.2∈below (fun ω => (σ ω:ℝ≥0∞)) p.1.1∩Ioi 0}
++  have hS : MeasurableSet S :=
++    (measurableSet_lt (ENNReal.measurable_ofReal.comp measurable_snd)
++      (measurable_coe_nnreal_ennreal.comp (hσm.comp measurable_fst.fst))).inter
++      (measurableSet_lt measurable_const measurable_snd)
++  have hm : Measurable (fun p : (Ω × ℂ) × ℝ => ambientActualDrift W C σ p.1.1 p.1.2 p.2) :=
++    h.comp (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk measurable_snd))
++  have he : ambientPointDrift W C σ = fun p => ∫ u,S.indicator
++      (fun p => ambientActualDrift W C σ p.1.1 p.1.2 p.2) (p,u) := by
++    funext p
++    unfold ambientPointDrift
++    rw [← integral_indicator ((measurableSet_below _ _).inter measurableSet_Ioi)]
++    rfl
++  rw [he]
++  exact ((hm.indicator hS).stronglyMeasurable.integral_prod_right' (ν := volume)).measurable
++
++theorem ambient_point_drift_bound (ω : Ω) (hW : Continuous (W · ω))
++    {K : ℝ} (hK : 0≤K) (hC : Continuous (C · ω)) (hCK : ∀ t, |C t ω|≤K)
++    {z : ℂ} (hz : z∈H) : |ambientPointDrift W C σ (ω,z)|≤K*z.im := by
++  obtain ⟨hi,hb⟩ := ambient_actual_drift_L1 ω hW hK hC hCK hz
++  unfold ambientPointDrift
++  rw [← Real.norm_eq_abs]
++  refine (norm_integral_le_integral_norm _).trans ((?_ : _ ≤ _).trans hb)
++  simp only [Real.norm_eq_abs]
++  exact setIntegral_mono_set hi.abs (ae_of_all _ fun _ => abs_nonneg _) (ae_of_all _ fun _ h => h.2)
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientPointTargetIntegrable.lean b/IGBlueprint/Lib/N4_1AmbientPointTargetIntegrable.lean
+new file mode 100644
+index 00000000..4cae2a64
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientPointTargetIntegrable.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N4_1AmbientTestedDifference
++
++/-! Integrability of the actual terminal point means on almost every
++spatial section follows from the bounded stochastic discrepancy
++integral and the integrable finite drift. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++variable {Ω Z : Type} [mΩ : MeasurableSpace Ω] [mZ : MeasurableSpace Z]
++    {P ν : Measure Ω} [IsProbabilityMeasure P] [IsFiniteMeasure ν]
++    {Q : Measure Z} [IsProbabilityMeasure Q] {F : Filtration ℝ≥0 mΩ}
++    {X : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0∞}
++
++theorem ambient_point_target_integrable (hν : ν≤P)
++    (hX : IsSqMart F P X (clockA τ)) (hτ : Measurable τ)
++    {g : Ω × Z → ℝ → ℝ} {K : ℝ}
++    (hg : IsIntegrand (WholeField.prodFiltration F (⊤ : Filtration ℝ≥0 mZ)) g K)
++    (hgs : ∀ z, IsIntegrand F (fun ω => g (ω,z)) K)
++    {m : Z → ℝ} (hm : Integrable m Q) (hmm : Measurable m)
++    {V d : Ω × Z → ℝ} (hVm : Measurable V) (hdm : Measurable d)
++    (hVi : ∀ᵐ ω ∂ν, Integrable (fun z => V (ω,z)) Q)
++    (hpoint : ∀ᵐ z ∂Q, TendstoInMeasure ν (predSum X (fun ω => g (ω,z))) atTop
++      (fun ω => d (ω,z)-m z+V (ω,z))) :
++    ∀ᵐ ω ∂ν, Integrable (fun z => d (ω,z)) Q := by
++  obtain ⟨R,hRm,hR,hpointR,_⟩ := exists_ambient_block_integral hX hτ
++    (ambient_sqMart_prod_fst (Q:=Q) hX) hg hgs
++  have hRpoint : ∀ᵐ z ∂Q, ∀ᵐ ω ∂ν, R (ω,z)=d (ω,z)-m z+V (ω,z) := by
++    filter_upwards [hpoint,hpointR] with z h1 h2
++    exact tendstoInMeasure_ae_unique (ambient_tendstoInMeasure_of_le hν h2) h1
++  have hmeas : Measurable (fun p : Ω × Z => d p-m p.2+V p) :=
++    (hdm.sub (hmm.comp measurable_snd)).add hVm
++  have hprod : ∀ᵐ p ∂(ν.prod Q), R p=d p-m p.2+V p := by
++    have hs : MeasurableSet {p : Z × Ω | R (p.2,p.1)=d (p.2,p.1)-m p.1+V (p.2,p.1)} :=
++      measurableSet_eq_fun (hRm.comp measurable_swap) (hmeas.comp measurable_swap)
++    exact (Measure.measurePreserving_swap (μ:=ν) (ν:=Q)).quasiMeasurePreserving.ae
++      ((Measure.ae_prod_iff_ae_ae hs).2 hRpoint)
++  have hRint : Integrable R (ν.prod Q) :=
++    (hR.integrable one_le_two).mono_measure (Measure.prod_mono hν le_rfl)
++  filter_upwards [hRint.prod_right_ae,Measure.ae_ae_of_ae_prod hprod,hVi] with ω h1 h2 hv
++  refine ((h1.add hm).sub hv).congr ?_
++  filter_upwards [h2] with z hz
++  change R (ω,z)+m z-V (ω,z)=d (ω,z)
++  rw [hz]
++  ring
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientTestedCommonCompare.lean b/IGBlueprint/Lib/N4_1AmbientTestedCommonCompare.lean
+new file mode 100644
+index 00000000..f4f1ac7a
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientTestedCommonCompare.lean
+@@ -0,0 +1,73 @@
++import IGBlueprint.Lib.N4_1AmbientCommonTransportEnergy
++import IGBlueprint.Lib.N4_1AmbientProtectedCompare
++import IGBlueprint.Lib.N4_1AmbientTestedPull
++
++/-! The actual original tested conditional mean and the actual reference
++tested mean share the same transported integral. This is the full
++closed-cap comparison with the true tilt drift. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE InteractingSLE.Ito.GenCont
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito N2_2Integrand
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P Q : Measure Ω}
++    [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
++    {F : Filtration ℝ≥0 mΩ} [F.IsRightContinuous] [Approximable F Q]
++    {σ : Ω → ℝ≥0} {β M B G D I C W V : ℝ≥0 → Ω → ℝ} {s a : ℝ≥0 → Ω → ℝ≥0}
++
++set_option maxHeartbeats 1000000 in
++theorem ambient_tested_common_compare
++    (hQP : Q ≪ P)
++    (ha : ∀ u, IsStoppingTime F (fun ω => (a u ω:WithTop ℝ≥0)))
++    (ham : ∀ ω, Monotone (a · ω))
++    (hs : ∀ ω, StrictMono (s · ω)) (hInv : ∀ u ω, s (a u ω) ω=u)
++    (hInv' : ∀ t ω, a (s t ω) ω=t)
++    (hs0 : ∀ ω, s 0 ω=0) (hsc : ∀ ω, Continuous (s · ω)) (hac : ∀ ω, Continuous (a · ω))
++    (hsm : ∀ t, Measurable[F t] (s t)) (hSb : ∀ u, ∃ R, ∀ ω, a u ω≤R)
++    {T U N : ℝ≥0} (hT : ∀ ω, σ ω≤T) (hSN : ∀ ω, T≤a N ω)
++    (hU : ∀ ω, s (σ ω) ω≤U) (hσ : IsStoppingTime F (stopE σ))
++    (hM : IsFilteredBrownianReal F M Q) (hMc : ∀ ω, Continuous (M · ω))
++    (hβ : IsFilteredBrownianReal F β P) (hβc : ∀ ω, Continuous (β · ω))
++    (hB : IsFilteredBrownianReal (samplingFiltration ha ham) B Q) (hBc : ∀ ω, Continuous (B · ω))
++    (hG : Martingale G F Q) (hGc : ∀ ω, Continuous (G · ω))
++    (hGB : ∀ ω t, t≤σ ω → G t ω=B (s t ω) ω)
++    (hDm : ∀ t, Measurable[F t] (D t)) (hDc : ∀ ω, Continuous (D · ω))
++    (hcross : Martingale (fun t ω => G t ω*M (min t (σ ω)) ω-
++      ∫ u in (0:ℝ)..((min t (σ ω):ℝ≥0):ℝ),D u.toNNReal ω) F Q)
++    (hIe : ∀ ω t, t≤σ ω → I t ω=∫ u in (0:ℝ)..t,D u.toNNReal ω^2)
++    (hsi : ∀ ω t, t≤σ ω → (s t ω:ℝ)=I t ω)
++    {K ε Kc : ℝ} (hK : 0≤K) (hε : 0<ε) (hKc : 0≤Kc)
++    (hMK : ∀ ω t, |M (min t (σ ω)) ω|≤K) (hDpos : ∀ ω t, t≤σ ω → ε≤D t ω)
++    (hMβ : ∀ ω t, t≤σ ω → M t ω=β t ω+∫ u in (0:ℝ)..t,C u.toNNReal ω)
++    (hCc : ∀ ω, Continuous (C · ω)) (hCK : ∀ ω t, t≤σ ω → |C t ω|≤Kc)
++    (hV : ∀ t, Measurable[samplingFiltration ha ham t] (V t)) (hVc : ∀ ω, Continuous (V · ω))
++    (φ φ' : HTest) {ψ : ℂ → ℂ} (hψ : Measurable ψ)
++    (hpush : ∀ f, against f φ'=against (f ∘ ψ) φ)
++    (hp : IsIntegrand F (ambientTestedPoisson W σ φ) (greenCov (points hWin) φ φ))
++    (hb : IsIntegrand (samplingFiltration ha ham) (ambientTestedPoisson V (fun ω => s (σ ω) ω) φ')
++      (greenCov (points hWin) φ' φ'))
++    {mOld mNew : ℝ} {M₀ : Ω → ℝ}
++    (hOld : TendstoInMeasure P (predSum (stoppedProcess β (stopE σ)) (ambientTestedPoisson W σ φ))
++      atTop (fun ω => mOld-M₀ ω)) :
++    let η := fun ω => s (σ ω) ω
++    let p := ambientTestedPoisson W σ φ
++    let b := ambientTestedPoisson V η φ'
++    let g := fun ω u => p ω u-b ω (ambientRealClock (s · ω) u)*D u.toNNReal ω
++    ∃ J : Ω → ℝ, MemLp J 2 Q ∧
++      TendstoInMeasure Q (predSum (stoppedProcess B (stopE η)) b) atTop J ∧
++      TendstoInMeasure Q (predSum (stoppedProcess M (stopE σ)) g) atTop
++        (fun ω => (mNew-J ω)-M₀ ω-(mNew-mOld)+∫ u in below (stopE σ) ω∩Ioi 0,p ω u*C u.toNNReal ω) := by
++  intro η p b g
++  obtain ⟨hbJoint,hbSlab⟩ := ambient_tested_pull_data ha ham hs hInv hs0 hsm hsc hV hVc hDm hDc hσ φ φ' hψ hpush
++  obtain ⟨hPull,J,hJ,hClock,hImage⟩ := ambient_common_transport_energy ha ham hs hInv hInv' hs0 hsc hac hsm hSb
++    hT hSN hU hσ (fun _ => le_rfl) hM hMc hB hBc hG hGc hGB hDm hDc hcross hIe hsi hK hε hMK hDpos hb
++    (fun ω u hu => ambient_tested_poisson_cut η φ' ω hu) hbJoint hbSlab
++  have hNew : TendstoInMeasure Q (predSum (stoppedProcess B (stopE η)) b) atTop (fun ω => mNew-(mNew-J ω)) := by
++    refine hImage.congr_right (ae_of_all _ fun ω => ?_)
++    ring
++  exact ⟨J,hJ,hImage,ambient_protected_compare hQP hβ hM hβc hMc hσ hMβ hCc hKc hCK
++    hp hPull hOld hNew hClock hImage⟩
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientTestedExhaustion.lean b/IGBlueprint/Lib/N4_1AmbientTestedExhaustion.lean
+new file mode 100644
+index 00000000..cf176787
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientTestedExhaustion.lean
+@@ -0,0 +1,88 @@
++import IGBlueprint.Lib.N4_1AmbientWeightedDifference
++import IGBlueprint.Lib.N4_1AmbientPointTargetIntegrable
++
++/-! Exhaust the equivalent chart law by bounded-discrepancy sample
++events. The full tested identity follows from the point identities on
++each event and the true full tested block limit. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++variable {Ω Z : Type} [mΩ : MeasurableSpace Ω] [mZ : MeasurableSpace Z]
++    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Z} [IsProbabilityMeasure Q]
++    {F : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ}
++
++set_option maxHeartbeats 1000000 in
++theorem ambient_tested_exhaustion {τ : Ω → ℝ≥0}
++    (hX : IsSqMart F P X (clockA (fun ω => (τ ω:ℝ≥0∞)))) (hτ : Measurable τ)
++    {g : Ω × Z → ℝ → ℝ} {T : ℝ≥0}
++    (hgm : Measurable (fun p : Ω × (Z × ℝ) => g (p.1,p.2.1) p.2.2))
++    (hgs : ∀ t : ℝ≥0, @Measurable (ℝ × (Ω × Z)) ℝ
++      ((borel ℝ).prod (WholeField.prodFiltration F (⊤ : Filtration ℝ≥0 mZ) t)) _
++      (fun p => g p.2 (min p.1 (t:ℝ))))
++    (hzero : ∀ p u, (T:ℝ)<u → g p u=0)
++    (hbound : ∀ ω, ∃ C : ℝ, ∀ z u, |g (ω,z) u|≤C)
++    {Kφ : ℝ} (hKφ : 0≤Kφ) {φ : Z → ℝ} (hφ : Measurable φ) (hφb : ∀ z, |φ z|≤Kφ)
++    {J : Ω → ℝ} {m : Z → ℝ} {V d : Ω × Z → ℝ}
++    (hm : Integrable (fun z => m z*φ z) Q) (hmm : Measurable m)
++    (hVm : Measurable V) (hdm : Measurable d)
++    (hVi : ∀ᵐ ω ∂P, Integrable (fun z => V (ω,z)*φ z) Q)
++    (hJ : TendstoInMeasure P (predSum X (fun ω u => ∫ z,g (ω,z) u*φ z ∂Q)) atTop J)
++    (hpoint : ∀ n : ℕ, ∀ᵐ z ∂Q, TendstoInMeasure (P.restrict (ambientCoeffEvent Q g n))
++      (predSum X (fun ω u => ambientClip n (g (ω,z) u))) atTop
++      (fun ω => d (ω,z)-m z+V (ω,z))) :
++    (fun ω => (∫ z,m z*φ z ∂Q)+J ω-(∫ z,V (ω,z)*φ z ∂Q)) =ᵐ[P]
++      fun ω => ∫ z,d (ω,z)*φ z ∂Q := by
++  let E (n : ℕ) := ambientCoeffEvent Q g n
++  have hE (n : ℕ) : MeasurableSet (E n) := ambientCoeffEvent_measurable hgm n
++  have hEq (n : ℕ) : (fun ω => (∫ z,m z*φ z ∂Q)+J ω-(∫ z,V (ω,z)*φ z ∂Q)) =ᵐ[P.restrict (E n)]
++      fun ω => ∫ z,d (ω,z)*φ z ∂Q := by
++    let ν := P.restrict (E n)
++    let b (p : Ω × Z) (u : ℝ) := ambientClip n (g p u)*φ p.2
++    have hb (p : Ω × Z) (u : ℝ) : |b p u|≤(n:ℝ)*Kφ := by
++      rw [show b p u=ambientClip n (g p u)*φ p.2 from rfl,abs_mul]
++      exact mul_le_mul (ambientClip_bound (Nat.cast_nonneg n) _) (hφb _) (abs_nonneg _) (Nat.cast_nonneg n)
++    have hcut (p : Ω × Z) (u : ℝ) (hu : (T:ℝ)<u) : b p u=0 := by
++      simp only [b,hzero p u hu,ambientClip_zero (Nat.cast_nonneg n),zero_mul]
++    have hslab (t : ℝ≥0) : @Measurable (ℝ × (Ω × Z)) ℝ
++        ((borel ℝ).prod (WholeField.prodFiltration F (⊤ : Filtration ℝ≥0 mZ) t)) _
++        (fun p => b p.2 (min p.1 (t:ℝ))) := by
++      letI : MeasurableSpace Ω := F t
++      exact ((ambientClip_continuous n).measurable.comp (hgs t)).mul (hφ.comp measurable_snd.snd)
++    have hbs := isIntegrand_of_bounded_slab (T:=T) (mul_nonneg (Nat.cast_nonneg n) hKφ) hb hcut hslab
++    have hsection (z : Z) (t : ℝ≥0) :
++        @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (F t)) _ (fun p => b (p.2,z) (min p.1 (t:ℝ))) := by
++      letI : MeasurableSpace Ω := F t
++      exact (hslab t).comp (measurable_fst.prodMk (measurable_snd.prodMk measurable_const))
++    have hbi (z : Z) := isIntegrand_of_bounded_slab (T:=T) (mul_nonneg (Nat.cast_nonneg n) hKφ)
++      (fun ω u => hb (ω,z) u) (fun ω u => hcut (ω,z) u) (hsection z)
++    have hclip (z : Z) : IsIntegrand F (fun ω u => ambientClip n (g (ω,z) u)) ((n:ℝ)^2*(T:ℝ)) := by
++      apply ambient_clipped_integrand (Nat.cast_nonneg n) (fun ω u => hzero (ω,z) u)
++      intro t
++      letI : MeasurableSpace Ω := F t
++      exact (hgs t).comp (measurable_fst.prodMk (measurable_snd.prodMk measurable_const))
++    have hpoint' : ∀ᵐ z ∂Q, TendstoInMeasure ν (predSum X (fun ω => b (ω,z))) atTop
++        (fun ω => d (ω,z)*φ z-m z*φ z+V (ω,z)*φ z) := by
++      filter_upwards [hpoint n] with z hz
++      have h := ambient_tendstoInMeasure_mul_const
++        (fun k => ((hX.memLp_elemSum ((hclip z).adapted k) ((hclip z).abs_coef_le k)).aestronglyMeasurable).mono_ac
++          (Measure.absolutelyContinuous_of_le Measure.restrict_le_self)) hz (φ z)
++      refine (h.congr_left (fun k => ae_of_all _ fun ω => ?_)).congr_right (ae_of_all _ fun ω => ?_)
++      · exact (ambient_predSum_mul_const (X:=X) (fun ω u => ambientClip n (g (ω,z) u)) (φ z) k ω).symm
++      · ring
++    have hVi' := (Measure.absolutelyContinuous_of_le (Measure.restrict_le_self : ν≤P)).ae_le hVi
++    have hdi := ambient_point_target_integrable (ν:=ν) Measure.restrict_le_self hX
++      (measurable_coe_nnreal_ennreal.comp hτ) hbs hbi hm (hmm.mul hφ)
++      (hVm.mul (hφ.comp measurable_snd)) (hdm.mul (hφ.comp measurable_snd)) hVi' hpoint'
++    exact ambient_weighted_tested_difference hX hτ hgm hgs hzero (Nat.cast_nonneg n) hKφ hφ hφb
++      hm hmm hVm hdm hVi' hdi (ambient_tendstoInMeasure_of_le (ν:=ν) Measure.restrict_le_self hJ) (hpoint n)
++  have hAll : ∀ᵐ ω ∂P, ∀ n, ω∈E n →
++      (∫ z,m z*φ z ∂Q)+J ω-(∫ z,V (ω,z)*φ z ∂Q)=∫ z,d (ω,z)*φ z ∂Q :=
++    ae_all_iff.2 fun n => (ae_restrict_iff' (hE n)).1 (hEq n)
++  filter_upwards [hAll] with ω hω
++  obtain ⟨n,hn⟩ := ambientCoeffEvent_cover (Q:=Q) hbound ω
++  exact hω n hn
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientTestedPull.lean b/IGBlueprint/Lib/N4_1AmbientTestedPull.lean
+new file mode 100644
+index 00000000..bd1f8f40
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientTestedPull.lean
+@@ -0,0 +1,105 @@
++import IGBlueprint.Lib.N4_1AmbientTestedPoisson
++import IGBlueprint.Lib.N4_1AmbientSpatialPull
++import IGBlueprint.Lib.N4_1AmbientRealClock
++import IGBlueprint.Lib.N4_1AmbientClockJoint
++import IGBlueprint.Lib.N4_1AmbientSamplingUsual
++
++/-! The tested image Poisson coefficient is read on every original
++past slab using the deterministic conformal push of the test. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE InteractingSLE.Ito.GenCont
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Adapt N2_2Ito Classical
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {F : Filtration ℝ≥0 mΩ} [F.IsRightContinuous]
++    {s a : ℝ≥0 → Ω → ℝ≥0} {V D : ℝ≥0 → Ω → ℝ} {σ : Ω → ℝ≥0}
++
++theorem ambient_tested_poisson_nonpos {W : ℝ≥0 → Ω → ℝ} (σ : Ω → ℝ≥0) (φ : HTest)
++    (ω : Ω) {u : ℝ} (hu : u≤0) :
++    ambientTestedPoisson W σ φ ω u=ambientTestedPoisson W σ φ ω 0 := by
++  unfold ambientTestedPoisson
++  exact integral_congr_ae (ae_of_all _ fun z => by
++    change -ambientProtectedCoeff W (fun _ => ⊤) σ univ z ω u*φ z = _
++    rw [ambient_protected_coeff_nonpos z ω u hu])
++
++theorem ambient_tested_poisson_cut {W : ℝ≥0 → Ω → ℝ} (σ : Ω → ℝ≥0) (φ : HTest)
++    (ω : Ω) {u : ℝ} (hu : (σ ω:ℝ)<u) :
++    ambientTestedPoisson W σ φ ω u=0 := by
++  have h : ¬ ENNReal.ofReal u<(σ ω:ℝ≥0∞) := by
++    rw [ENNReal.ofReal,ENNReal.coe_lt_coe]
++    exact not_lt_of_ge (NNReal.le_toNNReal_of_coe_le hu.le)
++  simp [ambientTestedPoisson,ambientProtectedCoeff,h]
++
++theorem ambient_tested_poisson_joint {W : ℝ≥0 → Ω → ℝ}
++    (hW : ∀ t, Measurable[F t] (W t)) (hWc : ∀ ω, Continuous (W · ω))
++    (hσ : IsStoppingTime F (fun ω => (σ ω:WithTop ℝ≥0))) (φ : HTest) :
++    Measurable (fun p : Ω × ℝ => ambientTestedPoisson W σ φ p.1 p.2) := by
++  have hWa : AdaptedBefore F (fun _ => ⊤) W := by
++    intro u A hA
++    have h : MeasurableSet[F u] {ω : Ω | (u:ℝ≥0∞)<⊤} := by
++      convert (MeasurableSet.univ : MeasurableSet[F u] (univ:Set Ω)) using 1
++      ext ω
++      simp
++    exact h.inter (hW u hA)
++  have hp := ambient_protected_coeff_joint (G:=univ) hWa (fun ω _ => (hWc ω).continuousOn) MeasurableSet.univ hσ
++  have h : Measurable (fun p : (Ω × ℝ) × ℂ =>
++    (-ambientProtectedCoeff W (fun _ => ⊤) σ univ p.2 p.1.1 p.1.2)*φ p.2) :=
++    (hp.comp (measurable_fst.snd.prodMk (measurable_snd.prodMk measurable_fst.fst))).neg.mul
++      (φ.continuous.measurable.comp measurable_snd)
++  exact h.stronglyMeasurable.integral_prod_right'.measurable
++
++theorem ambient_tested_pull_data
++    (ha : ∀ u, IsStoppingTime F (fun ω => (a u ω:WithTop ℝ≥0)))
++    (ham : ∀ ω, Monotone (a · ω)) (hs : ∀ ω, StrictMono (s · ω))
++    (hInv : ∀ u ω, s (a u ω) ω=u) (hs0 : ∀ ω, s 0 ω=0)
++    (hsm : ∀ t, Measurable[F t] (s t)) (hsc : ∀ ω, Continuous (s · ω))
++    (hV : ∀ t, Measurable[samplingFiltration ha ham t] (V t)) (hVc : ∀ ω, Continuous (V · ω))
++    (hDm : ∀ t, Measurable[F t] (D t)) (hDc : ∀ ω, Continuous (D · ω))
++    (hσ : IsStoppingTime F (fun ω => (σ ω:WithTop ℝ≥0)))
++    (φ φ' : HTest) {ψ : ℂ → ℂ} (hψ : Measurable ψ)
++    (hpush : ∀ f, against f φ'=against (f ∘ ψ) φ) :
++    let p := ambientTestedPoisson V (fun ω => s (σ ω) ω) φ'
++    let b := fun ω u => p ω (ambientRealClock (s · ω) u)*D u.toNNReal ω
++    Measurable (fun q : Ω × ℝ => b q.1 q.2) ∧
++    ∀ t : ℝ≥0, @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (F t)) _
++      (fun q => b q.2 (min q.1 (t:ℝ))) := by
++  intro p b
++  have hη := ambient_clock_stop_image ha ham hs hInv hσ
++  haveI := ambient_sampling_right_continuous ha ham hs hInv
++  have hp := ambient_tested_poisson_joint hV hVc hη φ'
++  have hclock := ambient_clock_joint_measurable (fun t => (hsm t).mono (F.le t) le_rfl) hsc
++  have hd := ambient_slope_joint_measurable (fun t => (hDm t).mono (F.le t) le_rfl) hDc
++  refine ⟨(hp.comp (measurable_fst.prodMk hclock)).mul hd,fun t => ?_⟩
++  letI : MeasurableSpace Ω := F t
++  have hpull := ambient_spatial_pull_slab ha ham hs hInv hs0 hsm hsc hV hVc hσ t
++  have hread (ω : Ω) (u : ℝ) : p ω (ambientRealClock (s · ω) u)=p ω (s u.toNNReal ω) := by
++    by_cases hu : 0≤u
++    · rw [ambientRealClock_nonneg _ hu]
++    · rw [show ambientRealClock (s · ω) u=u from if_pos (lt_of_not_ge hu)]
++      rw [show u.toNNReal=0 from Real.toNNReal_of_nonpos (le_of_not_ge hu),hs0,NNReal.coe_zero]
++      exact ambient_tested_poisson_nonpos _ _ ω (le_of_not_ge hu)
++  have hi : Measurable (fun p : (ℝ × Ω) × ℂ =>
++      (-ambientProtectedCoeff V (fun _ => ⊤) (fun ω => s (σ ω) ω) univ (ψ p.2) p.1.2
++        (s (min p.1.1 (t:ℝ)).toNNReal p.1.2))*φ p.2) :=
++    (hpull.comp (measurable_fst.fst.prodMk ((hψ.comp measurable_snd).prodMk measurable_fst.snd))).neg.mul
++      (φ.continuous.measurable.comp measurable_snd)
++  have hi' := (hi.stronglyMeasurable.integral_prod_right' (ν := volume)).measurable
++  have hD' : Measurable (fun q : ℝ × Ω => D (min q.1 (t:ℝ)).toNNReal q.2) := by
++    refine @N2_2Green.measurable_uncurry_of_rightCont Ω (F t)
++      (fun u ω => D (min u (t:ℝ)).toNNReal ω) (fun u => ?_) (fun ω u => ?_)
++    · exact (hDm _).mono (F.mono (Real.toNNReal_le_iff_le_coe.2 (min_le_right _ _))) le_rfl
++    · exact ((hDc ω).comp (continuous_real_toNNReal.comp (continuous_id.min continuous_const))).continuousWithinAt
++  have he : (fun q : ℝ × Ω => b q.2 (min q.1 (t:ℝ))) =
++      (fun q : ℝ × Ω => (∫ z,(-ambientProtectedCoeff V (fun _ => ⊤) (fun ω => s (σ ω) ω) univ (ψ z) q.2
++        (s (min q.1 (t:ℝ)).toNNReal q.2))*φ z)*D (min q.1 (t:ℝ)).toNNReal q.2) := by
++    funext r
++    change p r.2 (ambientRealClock (s · r.2) (min r.1 (t:ℝ)))*_ = _
++    rw [hread]
++    congr 1
++    exact hpush (fun z => -ambientProtectedCoeff V (fun _ => ⊤) (fun ω => s (σ ω) ω) univ z r.2
++      (s (min r.1 (t:ℝ)).toNNReal r.2))
++  rw [he]
++  exact hi'.mul hD'
++
++end IGBlueprint.Lib.N4_1

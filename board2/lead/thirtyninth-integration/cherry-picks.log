@@ -1,0 +1,17 @@
+[ig-lead 9edc520d] Establish record-measurable initial localizations and exact center-mode bracket densities.
+ Date: Sun Dec 20 04:50:00 2026 -0500
+ 5 files changed, 324 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CenterDensityMart.lean
+ create mode 100644 IGBlueprint/Lib/N21_3JointModeLocal.lean
+ create mode 100644 IGBlueprint/Lib/N21_3ModeItoLocalize.lean
+ create mode 100644 IGBlueprint/Lib/N21_3PairCrossBounds.lean
+ create mode 100644 IGBlueprint/Lib/N21_3RecordLocalize.lean
+[ig-lead adfab305] Derive sampled force equations through legal collision groups
+ Date: Sun Dec 20 04:50:49 2026 -0500
+ 6 files changed, 524 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4AugmentedOrder.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ColliderRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ForceWindow.lean
+ create mode 100644 IGBlueprint/Lib/N29_4OrdinaryEvolution.lean
+ create mode 100644 IGBlueprint/Lib/N29_4OrdinaryThreshold.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftEntrance.lean

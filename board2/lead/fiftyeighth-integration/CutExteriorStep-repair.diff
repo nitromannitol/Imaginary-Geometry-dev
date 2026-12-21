@@ -1,0 +1,11 @@
+--- IGBlueprint/Lib/N29_1CutExteriorStep.lean	2026-12-17 23:31:17.241190997 -0500
++++ /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/fiftyeighth-integration/lead-sources/N29_1CutExteriorStep.lean	2026-12-20 08:21:43.200504265 -0500
+@@ -27,7 +27,7 @@
+ theorem inward_continuous {e : PlaneRay} (he : e.generated) (s : ℝ) (T : ℝ≥0) :
+     ContinuousOn (fun u : ℝ => (e.inward s).W u.toNNReal) (Icc 0 (T : ℝ)) := by
+   change ContinuousOn (fun u : ℝ => e.w s-(e.U (s+(u.toNNReal : ℝ))-e.U s)) _
+-  exact (continuous_const.sub (((N24_5.continuous_U_of_generated he).comp
++  exact (continuous_const.sub ((((N20_0.continuous_of_generated he).1).comp
+     (continuous_const.add (NNReal.continuous_coe.comp continuous_real_toNNReal))).sub continuous_const)).continuousOn
+ 
+ /-- The inverse radial transition maps the punctured disk conformally into the

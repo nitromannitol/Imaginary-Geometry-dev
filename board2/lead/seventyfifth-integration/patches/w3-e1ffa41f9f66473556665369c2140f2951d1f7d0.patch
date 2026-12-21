@@ -1,0 +1,650 @@
+commit e1ffa41f9f66473556665369c2140f2951d1f7d0
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:51:59 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:51:59 2026 -0500
+
+    Prove physical cut rule, gap-bank limits, and retargeted evolution
+
+diff --git a/IGBlueprint/Lib/N3_2ActiveComponent.lean b/IGBlueprint/Lib/N3_2ActiveComponent.lean
+new file mode 100644
+index 0000000..26cbfe9
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ActiveComponent.lean
+@@ -0,0 +1,110 @@
++import IGBlueprint.Lib.N3_2VisitPhysical
++import IGBlueprint.Lib.N3_2BankLevel
++import InteractingSLE.Foundations.Topology.JaniszewskiHalfPlane
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B
++open Sec7.Lemma71L
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- The actual chart sends the physical neighbor visits through its
++relative visit clock onto exactly the interior normalized prefix. -/
++theorem physical_prefix_chart_image {R : ℝ≥0→ℂ} {c y : Curve} {p : Pocket} (hp : p.ofChord c)
++    (hB : (p.branch y).Simple ∧ halfChord (p.branch y)) {κ : ℝ→ℝ}
++    (hκ : IsVisitClock p.dom (fun z=>value (InverseOn p.chart (closure half) (pt z))) R
++      (fun v=>properParam (p.branch y) v.toNNReal) κ)
++    (hchart : ∀ v : ℝ,p.chart (pt (properParam (p.branch y) v.toNNReal))=pt (R (κ v).toNNReal))
++    {u : ℝ} (hu : 0≤u) :
++    (fun z=>value (InverseOn p.chart (closure half) (pt z))) '' (R '' Icc 0 (κ u).toNNReal ∩ (p.dom:Set ℂ)) =
++      ((fun v=>properParam (p.branch y) v.toNNReal) '' Icc 0 u)∩IGBlueprint.H := by
++  let B := p.branch y
++  let Γ : ℝ→ℂ := fun v=>properParam B v.toNNReal
++  let Ψ : ℂ→ℂ := fun z=>value (InverseOn p.chart (closure half) (pt z))
++  have hpt (v : ℝ) : pt (Γ v)∈closure half := hB.2.2.2 (by rw [properParam_pt hB]; exact N9_8.run_mem_trace _ _)
++  have hκ0 : 0≤κ u := hκ.2.2.1.trans (hκ.2.1.monotoneOn (mem_Ici.2 le_rfl) hu hu)
++  have he (v : ℝ) : Ψ (R (κ v).toNNReal)=Γ v := by
++    change value (InverseOn p.chart (closure half) (pt (R (κ v).toNNReal)))=Γ v
++    rw [←hchart v,N6_6Branch.inverse_at hp (hpt v)]
++    rfl
++  have hin (v : ℝ) : R (κ v).toNNReal∈p.dom ↔ Γ v∈IGBlueprint.H := by
++    constructor
++    · intro hz
++      have hm : pt (R (κ v).toNNReal)∈onSphere p.dom := ⟨_,hz,rfl⟩
++      rw [←N9_8.image_half hp] at hm
++      obtain ⟨z,hz,he'⟩ := hm
++      have hq : z=pt (Γ v) := hp.2.2.2.2.1.2 (subset_closure hz) (hpt v) (he'.trans (hchart v).symm)
++      rw [hq] at hz
++      exact N1_1.pt_mem_half_iff.1 hz
++    · intro hz
++      have hm : p.chart (pt (Γ v))∈onSphere p.dom := by rw [←N9_8.image_half hp]; exact mem_image_of_mem _ (N6_6.pt_mem_half hz)
++      rw [hchart v] at hm
++      obtain ⟨z,hz,he'⟩ := hm
++      exact (OnePoint.coe_injective he') ▸ hz
++  ext z
++  constructor
++  · rintro ⟨_,⟨⟨t,ht,rfl⟩,htC⟩,rfl⟩
++    obtain ⟨v,hv,hve⟩ := hκ.2.2.2.2.1 t htC
++    have hle : v≤u := by
++      by_contra hn
++      have hlt := hκ.2.1 hu hv (lt_of_not_ge hn)
++      rw [hve] at hlt
++      have h := NNReal.coe_le_coe.2 ht.2
++      rw [Real.coe_toNNReal _ hκ0] at h
++      exact h.not_gt hlt
++    have htv : (κ v).toNNReal=t := by rw [hve,Real.toNNReal_coe]
++    change Ψ (R t)∈Γ '' Icc 0 u∩IGBlueprint.H
++    rw [←htv,he]
++    exact ⟨⟨v,⟨hv,hle⟩,rfl⟩,(hin v).1 (by rwa [htv])⟩
++  · rintro ⟨⟨v,hv,rfl⟩,hvH⟩
++    have hle := hκ.2.1.monotoneOn hv.1 hu hv.2
++    refine ⟨R (κ v).toNNReal,⟨⟨(κ v).toNNReal,⟨zero_le,Real.toNNReal_mono hle⟩,rfl⟩,(hin v).2 hvH⟩,he v⟩
++
++/-- A mapped unbounded component after a finite relative prefix is a
++union of components of the full physical stopped union complement.
++Only the component property of the old holder pocket and the actual
++charted prefix image are used. -/
++theorem charted_prefix_component_cover {C L R A : Set ℂ} {ψ : ℂ→ℂ}
++    (hC : ∃ z∈QuantumZipper.H\L,C=connectedComponentIn (QuantumZipper.H\L) z)
++    (hψc : ContinuousOn ψ C) (hψH : MapsTo ψ C QuantumZipper.H) (hψi : InjOn ψ C)
++    (hA : IsClosed A) (hR : ψ '' (R∩C)=A∩QuantumZipper.H) :
++    let Q := {z∈C | ψ z∈QuantumZipper.H\fillH A}
++    Q⊆QuantumZipper.H\((L∪R)∩QuantumZipper.H) ∧
++      ∀ z∈Q,connectedComponentIn (QuantumZipper.H\((L∪R)∩QuantumZipper.H)) z⊆Q := by
++  obtain ⟨a,ha,hCa⟩ := hC
++  have hCH : C⊆QuantumZipper.H\L := by rw [hCa]; exact connectedComponentIn_subset _ _
++  let K := QuantumZipper.H\((L∪R)∩QuantumZipper.H)
++  let Q := {z∈C | ψ z∈QuantumZipper.H\fillH A}
++  have hQ : Q⊆K := by
++    intro z hz
++    refine ⟨(hCH hz.1).1,?_⟩
++    rintro ⟨hzL|hzR,hzH⟩
++    · exact (hCH hz.1).2 hzL
++    · have hmem : ψ z∈A∩QuantumZipper.H := by rw [←hR]; exact mem_image_of_mem _ ⟨hzR,hz.1⟩
++      exact (HalfPlaneSep.H_diff_fillH_subset_H_diff hA hz.2).2 hmem.1
++  refine ⟨hQ,fun z hz=>?_⟩
++  have hK : K⊆QuantumZipper.H\L := fun w hw=>⟨hw.1,fun h=>hw.2 ⟨Or.inl h,hw.1⟩⟩
++  have hsub : connectedComponentIn K z⊆C := by
++    have he : connectedComponentIn (QuantumZipper.H\L) z=connectedComponentIn (QuantumZipper.H\L) a := (connectedComponentIn_eq (hCa ▸ hz.1)).symm
++    rw [hCa,←he]
++    exact connectedComponentIn_mono _ hK
++  have hmap : MapsTo ψ (connectedComponentIn K z) (QuantumZipper.H\A) := by
++    intro w hw
++    have hwC := hsub hw
++    refine ⟨hψH hwC,?_⟩
++    intro hwA
++    have hm : ψ w∈ψ '' (R∩C) := by rw [hR]; exact ⟨hwA,hψH hwC⟩
++    obtain ⟨v,hv,he⟩ := hm
++    have hvw : v=w := hψi hv.2 hwC he
++    have hwK := connectedComponentIn_subset _ _ hw
++    exact hwK.2 ⟨Or.inr (hvw ▸ hv.1),hwK.1⟩
++  intro w hw
++  have hcon : IsPreconnected (ψ '' connectedComponentIn K z) := isPreconnected_connectedComponentIn.image _ (hψc.mono hsub)
++  have hcc := hcon.subset_connectedComponentIn (mem_image_of_mem _ (mem_connectedComponentIn (hQ hz))) hmap.image_subset
++  exact ⟨hsub hw,HalfPlaneSep.connectedComponentIn_subset_H_diff_fillH hA hz.2 (hcc (mem_image_of_mem _ hw))⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2BankCut.lean b/IGBlueprint/Lib/N3_2BankCut.lean
+new file mode 100644
+index 0000000..04a7b4b
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2BankCut.lean
+@@ -0,0 +1,101 @@
++import IGBlueprint.Lib.N3_2BankLevel
++import IGBlueprint.Lib.N3_2VisitEnd
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Classical
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE Supp9B N5_3
++open Sec7.Lemma71I Sec7.Lemma71C Sec7.Lemma71L Sec6 QuantumZipper.CA
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- The Cayley location of a bank chart's physical closing end, including
++the physical pole. -/
++def bankClosingPoint (f : BankMap) : ℂ :=
++  if f ⟨pole,N17_2Chart.pole_mem⟩=pole then 1 else cayley (value (f ⟨pole,N17_2Chart.pole_mem⟩))
++
++theorem measurable_bankClosingPoint : Measurable bankClosingPoint := by
++  have hm : Measurable (fun f : BankMap=>f ⟨pole,N17_2Chart.pole_mem⟩) := ContinuousMap.measurable_eval _
++  have hV := N1_1.measurable_value.comp hm
++  exact Measurable.ite (measurableSet_eq_fun hm measurable_const) measurable_const ((hV.sub measurable_const).div (hV.add measurable_const))
++
++theorem bankClosingPoint_eq {p : Pocket} {f : BankMap}
++    (he : EqOn (fillChart f) p.chart (closure half)) : bankClosingPoint f=N4_5.cS 0 p.exit := by
++  have h : f ⟨pole,N17_2Chart.pole_mem⟩=p.exit := (fill_at f N17_2Chart.pole_mem).symm.trans (he N17_2Chart.pole_mem)
++  unfold bankClosingPoint
++  rw [h]
++  generalize hx : p.exit=z
++  induction z using OnePoint.rec with
++  | infty => simp [pole,N4_5.cS]
++  | coe z => simp [pole,N4_5.cS,value]
++
++/-- The native cut capacity rule on the rational physical history and
++the complete earlier holder history. -/
++def bankCutStop (G : (ℚ≥0→ℂ)→Curve) (s : Side) (x q : ℝ) (p : Fin 2→Hist) (c : ℚ≥0→ℂ) : ℝ≥0∞ :=
++  capRule bankInverseValue {p : BankMap × ℂ | bankInverseValue p∈IGBlueprint.H} bankClosingPoint
++    (ENNReal.ofReal (2*q)) (wallChartAt s x (G (p 0).2)) c
++
++theorem measurable_bankCutFamily (q : ℝ) :
++    Measurable (fun z : BankMap × (ℚ≥0→ℂ)=>
++      capRule bankInverseValue {p : BankMap × ℂ | bankInverseValue p∈IGBlueprint.H}
++        bankClosingPoint (ENNReal.ofReal (2*q)) z.1 z.2) := by
++  exact measurable_capRule (X:=BankMap) measurable_bankInverseValue measurableSet_bankInterior
++    measurable_bankClosingPoint (ENNReal.ofReal (2*q))
++
++theorem measurable_bankCutStop {G : (ℚ≥0→ℂ)→Curve} (hG : Measurable G) (s : Side) (x q : ℝ) :
++    Measurable (Function.uncurry (bankCutStop G s x q)) := by
++  let A := (Fin 2→Hist)×(ℚ≥0→ℂ)
++  let C : A→BankMap := fun p=>wallChartAt s x (G (p.1 0).2)
++  let T : A→BankMap × (ℚ≥0→ℂ) := fun p=>(C p,p.2)
++  have hholder : Measurable (fun p : A=>p.1 0) :=
++    (measurable_pi_apply (0:Fin 2)).comp measurable_fst
++  have hcode : Measurable (fun p : A=>(p.1 0).2) := measurable_snd.comp hholder
++  have hchart : Measurable C := (measurable_wallChartAt s x).comp (hG.comp hcode)
++  have hT : Measurable T := hchart.prodMk measurable_snd
++  change Measurable ((fun z : BankMap × (ℚ≥0→ℂ)=> capRule
++      bankInverseValue {p : BankMap × ℂ | bankInverseValue p∈IGBlueprint.H}
++      bankClosingPoint (ENNReal.ofReal (2*q)) z.1 z.2) ∘ T)
++  exact (measurable_bankCutFamily q).comp hT
++
++theorem isGalmarino_bankCutStop (G : (ℚ≥0→ℂ)→Curve) (s : Side) (x q : ℝ) : IsGalmarino (bankCutStop G s x q) := by
++  intro p c c' he
++  exact capRule_galmarino _ c c' he
++
++/-- On the actual adjacent paths the native measurable Galmarino stop
++reads precisely a live relative capacity stop; its finite-event test
++is exactly the relative capacity lifetime test. -/
++theorem bankCutStop_actual {G : (ℚ≥0→ℂ)→Curve}
++    (hG : ∀ (R : ℝ≥0→ℂ) (hR : IsProperCurve R),G (pathCoord R)=completedTrace R ⊤)
++    {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R) (hNo : Sec7.Lemma71I.NoCommonArc L R)
++    {c y : Curve} (hc : c.Simple ∧ halfChord c) (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
++    {p : Pocket} {s : Side} {x : ℝ} (hx : x∈s.ray) (hp : N9_8.ispec c x p) (hPaste : Pasted c y p.side)
++    (hthin : N5_3.SideThin p.side y) :
++    let Γ := fun u : ℝ=>properParam (p.branch y) u.toNNReal
++    let stop := fun q : ℝ=>bankCutStop G s x q (fun i=>if i=0 then (⊤,pathCoord L) else (0,0)) (pathCoord R)
++    ∃ κ : ℝ→ℝ,IsVisitClock p.dom (fun z=>value (InverseOn p.chart (closure half) (pt z))) R Γ κ ∧
++      ∀ q : ℝ,0<q → (stop q<⊤ ↔ ENNReal.ofReal q<capLife Γ) ∧
++        (ENNReal.ofReal q<capLife Γ → stop q=ENNReal.ofReal (κ (capInv Γ q))) := by
++  dsimp only
++  obtain ⟨κ,hκ,hD1,hD2⟩ := actual_branch_visit_end hL hR hNo hc hcL hyR hp.1 hPaste hthin
++  have hfollow := hPaste.2.2.2.1 p hp.1 rfl
++  obtain ⟨hBs,hB0,hB1,hBsub,-⟩ := N6_6Branch.branch_geometry hp.1 hPaste.2.1 hfollow
++  have hSeg := isSegCurve_of_properParam ⟨hBs,hB0,hB1,hBsub⟩
++    (branch_real_time_interior_empty hL hR hNo hc hPaste.2.1 hcL hyR hp.1 hfollow hthin)
++  have hchart := wallChartAt_spec hx hp
++  have hm (z : ℂ) := bankInverseValue_actual hp.1 hchart z
++  have hY := bankClosingPoint_eq (p:=p) hchart
++  refine ⟨κ,hκ,fun q hq=>?_⟩
++  unfold bankCutStop
++  simp only [↓reduceIte,hG L hL,←hcL]
++  have hD1' : ∀ u,0≤u → EndOK (bankClosingPoint (wallChartAt s x c)) (ENNReal.ofReal (κ u)) (pathCoord R) := by rw [hY]; exact hD1
++  have hD2' : ∀ T : ℝ≥0,EndOK (bankClosingPoint (wallChartAt s x c)) T (pathCoord R) →
++      ∃ U,∀ u,0≤u→ κ u≤T→u≤U := by rw [hY]; exact hD2
++  have hM : ∀ z,(wallChartAt s x c,z)∈{p : BankMap × ℂ | bankInverseValue p∈IGBlueprint.H} ↔ z∈p.dom := fun z=>(hm z).1
++  have heq := capRule_eq_visitClock (Y:=bankClosingPoint) hM (fun z hz=>(hm z).2 hz) p.dom.isOpen
++    (continuousOn_pocket_inverse hp.1) hR.1 hSeg hκ hD1' hq
++  exact ⟨⟨lt_capLife_of_capRule_lt_top (Y:=bankClosingPoint) hM (fun z hz=>(hm z).2 hz)
++    (continuousOn_pocket_inverse hp.1) hSeg hκ hD2',fun h=>by rw [heq h]; exact ENNReal.ofReal_lt_top⟩,heq⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2GapBoundary.lean b/IGBlueprint/Lib/N3_2GapBoundary.lean
+new file mode 100644
+index 0000000..79c7e48
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2GapBoundary.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N5_3GapEnds
++import IGBlueprint.Lib.N5_3PocketGenuineLift
++import IGBlueprint.Lib.N5_3CellChart
++import IGBlueprint.Lib.N4_5K
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint IGBlueprint.Lib.N5_3 IGBlueprint.Lib.N4_5J
++
++/-- Every finite interior point of the normalized base of an intervening
++gap is on the holder alone. In particular the full union locally agrees
++with that holder there. -/
++theorem gap_base_local_holder {c y : Curve} {s : Side}
++    (hc : c.Simple ∧ halfChord c) (hm : SideThin s c) (hy : Pasted c y s)
++    {p q : Pocket} (hp : p.ofChord c) (hs : p.side=s)
++    (hq : q.ofChord (p.branch y)) (hg : q.side=p.side.opp)
++    {x : ℝ} (hx : x∈q.side.ray) :
++    nestedCoord p q x ∈ c.finiteTrace ∧
++    ∃ r>0,(c.finiteTrace∪y.finiteTrace)∩ball (nestedCoord p q x) r⊆c.finiteTrace := by
++  have hbase := N4_5ZE.base_pt hq hx
++  have hreal : localCoord q.chart (x:ℂ)=(N4_5ZE.hR q x:ℂ) := by
++    change value (q.chart (realPt x))=_
++    rw [hbase.1]
++    rfl
++  have ht : p.side.sign * N4_5ZE.hR q x<0 := by
++    have hh := hbase.2
++    rw [hg] at hh
++    change 0<p.side.opp.sign*N4_5ZE.hR q x at hh
++    rw [N6_6.opp_sign] at hh
++    linarith
++  have hzcl : (N4_5ZE.hR q x:ℂ)∈closure IGBlueprint.H := by
++    change _∈closure {z : ℂ | 0<z.im}
++    rw [Complex.closure_setOfPred_lt_im]
++    simp
++  have hzcl' : realPt (N4_5ZE.hR q x)∈closure half :=
++    (OnePoint.continuous_coe.continuousOn (s:=closure IGBlueprint.H)).image_closure
++      (mem_image_of_mem pt hzcl)
++  have hcoord : pt (nestedCoord p q x)=p.chart (realPt (N4_5ZE.hR q x)) := by
++    rw [nestedCoord,Function.comp_apply,hreal]
++    exact N17_2Chart.pt_value (pocket_chart_finite hc hp hzcl)
++  have hholder : nestedCoord p q x∈c.finiteTrace := by
++    change pt (nestedCoord p q x)∈c.trace
++    rw [hcoord]
++    exact N6_6Compose.opp_mem hp ht
++  have hneighbor : nestedCoord p q x∉y.finiteTrace := by
++    change pt (nestedCoord p q x)∉y.trace
++    rw [hcoord,chart_branch_mem_iff hc hm hy hp hs hzcl']
++    intro h
++    apply (disjoint_left.1 hq.2.2.2.2.2.2.1) _ h
++    rw [←hbase.1]
++    exact ⟨realPt x,N9_8.mem_physicalRay.2 hx,rfl⟩
++  obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.1 (N4_5K.isClosed_finiteTrace y).isOpen_compl _ hneighbor
++  exact ⟨hholder,r,hr,fun z hz=>hz.1.elim id (fun h=>(hball hz.2 h).elim)⟩
++
++/-- The composed gap coordinate is continuous up to every finite base
++point, on the half-plane side. -/
++theorem gap_base_tendsto {c y : Curve} (hc : c.Simple ∧ halfChord c)
++    {p q : Pocket} (hp : p.ofChord c)
++    (hb : (p.branch y).Simple ∧ halfChord (p.branch y))
++    (hq : q.ofChord (p.branch y)) {x : ℝ} (hx : x∈q.side.ray) :
++    Tendsto (nestedCoord p q) (𝓝[IGBlueprint.H] (x:ℂ)) (𝓝 (nestedCoord p q x)) := by
++  have hbase := N4_5ZE.base_pt hq hx
++  have hreal : localCoord q.chart (x:ℂ)=(N4_5ZE.hR q x:ℂ) := by
++    change value (q.chart (realPt x))=_
++    rw [hbase.1]
++    rfl
++  have hcl (u : ℝ) : (u:ℂ)∈closure IGBlueprint.H := by
++    change _∈closure {z : ℂ | 0<z.im}
++    rw [Complex.closure_setOfPred_lt_im]
++    simp
++  have hqt : Tendsto (localCoord q.chart) (𝓝[IGBlueprint.H] (x:ℂ))
++      (𝓝[IGBlueprint.H] (localCoord q.chart (x:ℂ))) :=
++    (((pocket_coord_closed hb hq).1 _ (hcl x)).mono subset_closure).tendsto_nhdsWithin
++      (pocket_facts hq).2.1
++  have hpt := ((pocket_coord_closed hc hp).1 _ (hreal.symm ▸ hcl _)).mono subset_closure
++  exact hpt.tendsto.comp hqt
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2GapCandidate.lean b/IGBlueprint/Lib/N3_2GapCandidate.lean
+new file mode 100644
+index 0000000..44a382c
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2GapCandidate.lean
+@@ -0,0 +1,177 @@
++import IGBlueprint.Lib.N3_2MarkedPocketMean
++import IGBlueprint.Lib.N5_3ExteriorLift
++import IGBlueprint.Lib.N5_3GapFieldLaw
++import IGBlueprint.Lib.N6_3Match
++import IGBlueprint.Lib.N4_1AmbientInitialMeanDilation
++import IGBlueprint.Lib.N5_3GapLiftMatch
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Real
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE QuantumZipper
++open IGBlueprint.Lib.N4_5J IGBlueprint.Lib.N5_3
++
++/-- Every nonzero open base point of a pocket of an adjacent-word
++holder is away from its mean's boundary jumps. -/
++theorem adjacent_pocket_changes {c : Curve} {p : Pocket} (hp : p.ofChord c) (l r : ℝ) :
++    p.changes (Word.adjacent l r)={0} := by
++  ext x
++  simp only [Pocket.changes,mem_insert_iff,mem_singleton_iff,mem_setOf_eq,N6_3Nest.adj_marks]
++  refine ⟨?_,Or.inl⟩
++  rintro (h|⟨hx,h0⟩)
++  · exact h
++  · have h : p.atReal x∈p.side.ray := (N4_5ZE.base_pt hp hx).2
++    rw [h0] at h
++    exact False.elim (by cases p.side <;> simp [Side.ray,Side.sign] at h)
++
++/-- The actual pocket heights of an adjacent word are the two constant
++ray values of the corresponding one-sided holder word. -/
++theorem adjacent_pocket_pointMean_eq {k l r : ℝ} {c : Curve} {p : Pocket}
++    (hp : p.ofChord c) {m : ℂ→ℝ} (hm : PointMean k (Word.adjacent l r) p m) :
++    ∀ z∈QuantumZipper.H,m (localCoord p.chart z)=
++      (p.side.select (gapWord .left l) (gapWord .right r)).mean k z+chi k*p.arg z := by
++  let w := p.side.select (gapWord .left l) (gapWord .right r)
++  obtain ⟨u,hu,he⟩ := hm
++  have hmarks : w.marks={0} := by cases hp' : p.side <;> simp [w,hp',gapWord,Side.select,N6_3Nest.adj_marks]
++  have hx (x : ℝ) (hx : x∉({0}:Set ℝ)) : p.pocketHeights (Word.adjacent l r) k x=w.heights k x := by
++    have hx' : x≠0 := fun h=>hx (mem_singleton_iff.2 h)
++    unfold Pocket.pocketHeights
++    by_cases h : x∈p.side.ray
++    · rw [if_pos h]
++      have hbase : p.atReal x∈p.side.ray := (N4_5ZE.base_pt hp h).2
++      cases hs : p.side
++      · have hxneg : x<0 := by simpa [hs,Side.ray,Side.sign] using h
++        have hyneg : p.atReal x<0 := by simpa [hs,Side.ray,Side.sign] using hbase
++        simp [w,hs,Side.select,gapWord,N6_3Nest.adj_heights,hxneg,hyneg]
++      · have hxpos : 0<x := by simpa [hs,Side.ray,Side.sign] using h
++        have hypos : 0<p.atReal x := by simpa [hs,Side.ray,Side.sign] using hbase
++        simp [w,hs,Side.select,gapWord,N6_3Nest.adj_heights,not_lt.2 hxpos.le,not_lt.2 hypos.le]
++    · rw [if_neg h]
++      cases hs : p.side
++      · have hxpos : 0<x := lt_of_le_of_ne (by simpa [hs,Side.ray,Side.sign] using h) hx'.symm
++        simp [w,hs,Side.select,gapWord,N6_3Nest.adj_heights,not_lt.2 hxpos.le,Side.sign,lam,InteractingSLE.sleLambda] <;> ring
++      · have hxneg : x<0 := lt_of_le_of_ne (by simpa [hs,Side.ray,Side.sign] using h) hx'
++        simp [w,hs,Side.select,gapWord,N6_3Nest.adj_heights,hxneg,Side.sign,lam,InteractingSLE.sleLambda] <;> ring
++  have hU := N4_1.mean_spec' k w
++  rw [adjacent_pocket_changes hp] at hu
++  rw [hmarks] at hU
++  have hu' : IsBoundedHarmonicExtension (w.heights k) ({0}:Set ℝ) u :=
++    ⟨hu.1,hu.2.1,fun x hx'=>hx x hx' ▸ hu.2.2 _ hx'⟩
++  have heq := PiecewiseConstant.eqOn_of_isBoundedHarmonicExtension (finite_singleton 0) hu' hU
++  intro z hz
++  rw [he z hz,heq hz]
++
++/-- On a normalized bank of a nested actual pocket, the single-holder
++mean and the candidate composite mean have the same limit once their
++boundary constants have been matched. The winding correction cancels
++with its genuine base calibration. -/
++theorem nested_mean_base_limit {k : ℝ} {w : Word} {p q : Pocket} {c y : Curve}
++    (hp : p.ofChord c) (hq : q.ofChord (p.branch y)) (hb : (p.branch y).Simple ∧ halfChord (p.branch y))
++    {m : ℂ→ℝ} (hm : PointMean k w p m)
++    {a : ℝ} {u : ℂ→ℝ} {D : ℝ→ℝ} {J : Set ℝ}
++    (hu : IsBoundedHarmonicExtension D J u) {x : ℝ} (hx : x∈q.side.ray)
++    (hxJ : x∉J) (hxP : q.atReal x∉p.changes w)
++    (he : p.pocketHeights w k (q.atReal x)+a=D x) :
++    Tendsto (fun z=>m (nestedCoord p q z)+a-(u z+chi k*nestedArg p q z))
++      (𝓝[QuantumZipper.H] (x:ℂ)) (𝓝 0) := by
++  obtain ⟨v,hv,hM⟩ := hm
++  have hqcl := (pocket_coord_closed hb hq).1
++  have hxcl : (x:ℂ)∈closure IGBlueprint.H := by change _∈closure {z : ℂ | 0<z.im}; rw [Complex.closure_setOfPred_lt_im]; simp
++  have hxreal : localCoord q.chart (x:ℂ)=(q.atReal x:ℂ) := by
++    change value (q.chart (realPt x))=_
++    rw [(N4_5ZE.base_pt hq hx).1]
++    rfl
++  have hqt : Tendsto (localCoord q.chart) (𝓝[QuantumZipper.H] (x:ℂ)) (𝓝[QuantumZipper.H] (q.atReal x:ℂ)) := by
++    rw [←hxreal]
++    exact ((hqcl _ hxcl).mono subset_closure).tendsto_nhdsWithin (pocket_facts hq).2.1
++  have hvlim := (hv.2.2 _ hxP).comp hqt
++  have hulim := hu.2.2 x hxJ
++  have harg := hq.2.2.2.2.2.2.2.2.2.2 x hx
++  have hlim := ((hvlim.add_const a).sub hulim).sub (harg.const_mul (chi k))
++  have ht0 : p.pocketHeights w k (q.atReal x)+a-D x-chi k*0=0 := by rw [he]; ring
++  rw [ht0] at hlim
++  refine hlim.congr' (eventually_nhdsWithin_of_forall fun z hz=>?_ )
++  simp only [nestedCoord,Function.comp_apply,nestedArg]
++  rw [hM _ ((pocket_facts hq).2.1 hz)]
++  ring
++
++/-- The explicit normalized gap mean is invariant under positive
++dilation, since all its force coordinates are zero. -/
++theorem gap_mean_dilation {k b a : ℝ} (ha : 0<a) (s : Side) {z : ℂ} (hz : z∈QuantumZipper.H) :
++    (gapWord s b).mean k ((a:ℂ)*z)=(gapWord s b).mean k z := by
++  have he := N4_1.ambient_word_mean_dilation (inv_pos.2 ha) k (gapWord s b) hz
++  have hw : N61_1.wdil a (gapWord s b)=gapWord s b := by cases s <;> simp [N61_1.wdil,gapWord,Side.select,Word.adjacent]
++  rw [inv_inv,hw] at he
++  have hscale : z/((a⁻¹:ℝ):ℂ)=(a:ℂ)*z := by rw [Complex.ofReal_inv,div_inv_eq_mul,mul_comm]
++  simpa only [hscale] using he
++
++/-- The two candidate gap means, as functions of their respective
++normalized chart coordinates, agree after the actual positive dilation.
++This identifies the same physical candidate on both incident banks. -/
++theorem matched_gap_candidate_mean {k b : ℝ}
++    {c y : Curve} (hc : c.Simple ∧ halfChord c) (hy : y.Simple ∧ halfChord y)
++    (hm : SideThin .right c) (hn : SideThin .left y)
++    (hcy : Pasted c y .right) (hyc : Pasted y c .left)
++    {p q r v : Pocket} (hp : p.ofChord c) (hs : p.side=.right)
++    (hq : q.ofChord (p.branch y)) (hg : q.side=p.side.opp)
++    (hr : r.ofChord y) (hrs : r.side=.left)
++    (hv : v.ofChord (r.branch c)) (hvg : v.side=r.side.opp)
++    (he : p.chart '' onSphere q.dom=r.chart '' onSphere v.dom) :
++    ∃ a : ℝ,0<a ∧ EqOn (nestedCoord p q) (fun z=>nestedCoord r v ((a:ℂ)*z)) QuantumZipper.H ∧
++      EqOn (fun z=>(gapWord .right b).mean k z+chi k*nestedArg p q z)
++        (fun z=>(gapWord .right b).mean k ((a:ℂ)*z)+chi k*nestedArg r v ((a:ℂ)*z)) QuantumZipper.H := by
++  obtain ⟨a,ha,hcoord,harg⟩ := matched_gap_lift hc hy hm hn hcy hyc hp hs hq hg hr hrs hv hvg he
++  exact ⟨a,ha,hcoord,fun z hz=>by simp only [harg hz,gap_mean_dilation ha .right hz]⟩
++
++/-- The actual single-holder mean on either gap bank has the correct
++boundary limit of the common candidate gap mean, in the original
++physical height convention. -/
++theorem actual_gap_candidate_side_limits {k a b : ℝ} {c y : Curve}
++    (hpaste : Pasted c y .right) (hrev : Pasted y c .left)
++    {p q r v : Pocket} (hp : p.ofChord c) (hs : p.side=.right)
++    (hq : q.ofChord (p.branch y)) (hg : q.side=p.side.opp)
++    (hr : r.ofChord y) (hrs : r.side=.left)
++    (hv : v.ofChord (r.branch c)) (hvg : v.side=r.side.opp)
++    {m₁ m₂ : ℂ→ℝ}
++    (hm₁ : PointMean k (Word.adjacent a (b+2)) p m₁)
++    (hm₂ : PointMean k (Word.adjacent (a+b+2) 0) r m₂) :
++    (∀ x∈q.side.ray,Tendsto (fun z=>m₁ (nestedCoord p q z)-
++      ((gapWord .right b).mean k z+chi k*nestedArg p q z)) (𝓝[QuantumZipper.H] (x:ℂ)) (𝓝 0)) ∧
++    (∀ x∈v.side.ray,Tendsto (fun z=>m₂ (nestedCoord r v z)+(b+2)*lam k-
++      ((gapWord .right b).mean k z+chi k*nestedArg r v z)) (𝓝[QuantumZipper.H] (x:ℂ)) (𝓝 0)) := by
++  obtain ⟨hqs,hq0,hq1,hqt,-⟩ := N6_6Branch.branch_geometry hp hpaste.2.1 (hpaste.2.2.2.1 p hp hs)
++  obtain ⟨hvs,hv0,hv1,hvt,-⟩ := N6_6Branch.branch_geometry hr hrev.2.1 (hrev.2.2.2.1 r hr hrs)
++  refine ⟨?_,?_⟩
++  · intro x hx
++    have hxneg : x<0 := by simpa [hg,hs,Side.opp,Side.ray,Side.sign] using hx
++    have hx' : q.atReal x∈Side.left.ray := by simpa [hg,hs,Side.opp,N4_5ZE.hR,Pocket.atReal] using (N4_5ZE.base_pt hq hx).2
++    have hyneg : q.atReal x<0 := by simpa [Side.ray,Side.sign] using hx'
++    have hneq : q.atReal x∉(p.changes (Word.adjacent a (b+2))) := by
++      rw [adjacent_pocket_changes hp]
++      exact fun h=>hyneg.ne (mem_singleton_iff.1 h)
++    have hEq : p.pocketHeights (Word.adjacent a (b+2)) k (q.atReal x)+0=(gapWord .right b).heights k x := by
++      unfold Pocket.pocketHeights
++      rw [if_neg (by simpa [hs,Side.ray,Side.sign] using not_lt.2 hyneg.le)]
++      simp [hs,Side.sign,gapWord,Side.select,N6_3Nest.adj_heights,hxneg,lam,InteractingSLE.sleLambda] <;> ring
++    have hU := N4_1.mean_spec' k (gapWord .right b)
++    have hxJ : x∉(gapWord .right b).marks := by simp [gapWord,Side.select,N6_3Nest.adj_marks,hxneg.ne]
++    simpa only [add_zero] using nested_mean_base_limit hp hq ⟨hqs,hq0,hq1,hqt⟩ hm₁ hU hx hxJ hneq hEq
++  · intro x hx
++    have hxpos : 0<x := by simpa [hvg,hrs,Side.opp,Side.ray,Side.sign] using hx
++    have hx' : v.atReal x∈Side.right.ray := by simpa [hvg,hrs,Side.opp,N4_5ZE.hR,Pocket.atReal] using (N4_5ZE.base_pt hv hx).2
++    have hypos : 0<v.atReal x := by simpa [Side.ray,Side.sign] using hx'
++    have hneq : v.atReal x∉(r.changes (Word.adjacent (a+b+2) 0)) := by
++      rw [adjacent_pocket_changes hr]
++      exact fun h=>hypos.ne' (mem_singleton_iff.1 h)
++    have hEq : r.pocketHeights (Word.adjacent (a+b+2) 0) k (v.atReal x)+(b+2)*lam k=(gapWord .right b).heights k x := by
++      unfold Pocket.pocketHeights
++      rw [if_neg (by simpa [hrs,Side.ray,Side.sign] using not_lt.2 hypos.le)]
++      simp [hrs,Side.sign,gapWord,Side.select,N6_3Nest.adj_heights,not_lt.2 hxpos.le,lam,InteractingSLE.sleLambda] <;> ring
++    have hU := N4_1.mean_spec' k (gapWord .right b)
++    have hxJ : x∉(gapWord .right b).marks := by simp [gapWord,Side.select,N6_3Nest.adj_marks,hxpos.ne']
++    exact nested_mean_base_limit hr hv ⟨hvs,hv0,hv1,hvt⟩ hm₂ hU hx hxJ hneq hEq
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanMarkCalculus.lean b/IGBlueprint/Lib/N3_2ZhanMarkCalculus.lean
+new file mode 100644
+index 0000000..770baae
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanMarkCalculus.lean
+@@ -0,0 +1,65 @@
++import InteractingSLE.Spec.ZhanGT4.DualSeedFieldMark
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open Complex
++open QuantumZipper (IsForwardSol fwdMap)
++open InteractingSLE.ZhanGT4
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The actual own-coordinate derivatives in Zhan (4.19), (4.20),
++(4.24), (4.25), and their product and difference consequences, for a
++protected two-hull cell. The frozen-hull map and capacity rate come from
++the native conformal-image theorem. -/
++theorem intermediate_mark_calculus {W : ℝ→ℝ} {A : Set ℂ} {φ : ℂ→ℂ} {T : ℝ} {a W' : ℝ→ℝ}
++    (h : OwnData W A φ T a W') {t : ℝ} (ht : t∈Icc (0:ℝ) T)
++    {V : ℝ→ℝ} (hV : HasDerivWithinAt V (2/(V t-W t)) (Icc 0 T) t)
++    {ρ η : ℝ} (hρ : 0<ρ) (hη : 0<η)
++    (hclear : ∀ s∈Icc (max 0 (t-η)) (min T (t+η)),
++      Disjoint (Metric.ball (V t:ℂ) ρ) ((fun z=>fwdMap W s z+W s) '' A))
++    (hVW : V t≠W t) (hVF : (ownExt W W' a φ t (V t)).re≠W' (a t))
++    {ζ : ℝ} {v : ℝ→ℂ} (hv : IsForwardSol W' ζ (a T) v) :
++    let Aj := frzA W W' a φ 0
++    let A1 := frzA W W' a φ 1
++    let Bj := fun s=>(ownExt W W' a φ s (V s)).re
++    let Bk := frzImg W' a ζ
++    let Dj := fun s=>(deriv (ownExt W W' a φ s) (V s)).re
++    let Dk := frzImgD W' a ζ
++    HasDerivWithinAt Bj (2*A1 t^2/(Bj t-Aj t)) (Icc 0 T) t ∧
++      HasDerivWithinAt Bk (2*A1 t^2/(Bk t-Aj t)) (Icc 0 T) t ∧
++      HasDerivWithinAt Dj (Dj t*(-2*A1 t^2/(Bj t-Aj t)^2+2/(V t-W t)^2)) (Icc 0 T) t ∧
++      HasDerivWithinAt Dk (-2*A1 t^2*Dk t/(Bk t-Aj t)^2) (Icc 0 T) t ∧
++      HasDerivWithinAt (fun s=>Bj s-Bk s)
++        (-2*A1 t^2*(Bj t-Bk t)/((Aj t-Bj t)*(Aj t-Bk t))) (Icc 0 T) t ∧
++      HasDerivWithinAt (fun s=>Dj s*Dk s)
++        (Dj t*Dk t*(-2*A1 t^2/(Bj t-Aj t)^2-2*A1 t^2/(Bk t-Aj t)^2+2/(V t-W t)^2)) (Icc 0 T) t := by
++  dsimp only
++  let Aj := frzA W W' a φ 0
++  let A1 := frzA W W' a φ 1
++  let Bj := fun s=>(ownExt W W' a φ s (V s)).re
++  let Bk := frzImg W' a ζ
++  let Dj := fun s=>(deriv (ownExt W W' a φ s) (V s)).re
++  let Dk := frzImgD W' a ζ
++  have hBj : HasDerivWithinAt Bj (2*A1 t^2/(Bj t-Aj t)) (Icc 0 T) t := by
++    simpa [Aj,h.frzA_zero ht] using h.hasDerivWithinAt_markVal (J:=Icc 0 T) subset_rfl ht hV hρ hη hclear hVW hVF
++  have hBk := h.hasDerivWithinAt_frzImg hv ht
++  have hDj : HasDerivWithinAt Dj (Dj t*(-2*A1 t^2/(Bj t-Aj t)^2+2/(V t-W t)^2)) (Icc 0 T) t := by
++    simpa [Aj,h.frzA_zero ht] using h.hasDerivWithinAt_markDeriv (J:=Icc 0 T) subset_rfl ht hV hρ hη hclear hVW hVF
++  have hDk := h.hasDerivWithinAt_frzImgD hv ht
++  refine ⟨hBj,hBk,hDj,hDk,?_,?_⟩
++  have hj : Bj t-Aj t≠0 := by dsimp [Bj,Aj]; rw [h.frzA_zero ht]; exact sub_ne_zero.mpr hVF
++  have hk : Bk t-Aj t≠0 := h.frzImg_sub_ne_zero hv ht
++  · apply (hBj.sub hBk).congr_deriv
++    change 2*A1 t^2/(Bj t-Aj t)-2*A1 t^2/(Bk t-Aj t)=
++      -2*A1 t^2*(Bj t-Bk t)/((Aj t-Bj t)*(Aj t-Bk t))
++    have hj' := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp hj))
++    have hk' := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp hk))
++    field_simp [hj,hk,hj',hk']
++    ring
++  · apply (hDj.mul hDk).congr_deriv
++    change _=Dj t*Dk t*(-2*A1 t^2/(Bj t-Aj t)^2-2*A1 t^2/(Bk t-Aj t)^2+2/(V t-W t)^2)
++    ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanRetargetAxis.lean b/IGBlueprint/Lib/N3_2ZhanRetargetAxis.lean
+new file mode 100644
+index 0000000..97e9b5b
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanRetargetAxis.lean
+@@ -0,0 +1,73 @@
++import InteractingSLE.Spec.Zhan.TargetChangeProcessBrownian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE InteractingSLE.Sec2 InteractingSLE.Zhan.Retarget
++
++/-- A weight-zero old target can be discarded from a local evolution,
++including its threshold predicate. -/
++theorem remove_zero_left_axis {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {𝓕 : Filtration ℝ≥0 mΩ} {k ρ : ℝ} {W B : ℝ≥0→Ω→ℝ}
++    {VL VR : Fin 1→ℝ≥0→Ω→ℝ} {τ : Ω→ℝ≥0∞}
++    (h : IsSLEEvolutionUpTo k (fun _=>-1) (fun _=>0) (fun _=>0) (fun _=>ρ) P 𝓕 W VL VR B τ) :
++    IsSLEEvolutionUpTo k (Fin.elim0 : Fin 0→ℝ) (fun _=>0) (Fin.elim0 : Fin 0→ℝ) (fun _=>ρ)
++      P 𝓕 W (fun i=>i.elim0) VR B τ := by
++  refine ⟨h.brownian,h.adapted_W,fun i=>i.elim0,h.adapted_VR,?_⟩
++  filter_upwards [h.ae_path] with ω hh
++  refine ⟨hh.w_zero,fun i=>i.elim0,hh.vR_zero,hh.continuousOn_w,fun i=>i.elim0,
++    hh.continuousOn_vR,fun _ i=>i.elim0,fun _ i=>i.elim0,hh.w_le_vR,hh.monotone_vR,
++    fun _ i=>i.elim0,hh.integrable_gapR,?_,fun _ i=>i.elim0,hh.vR_eq,fun i=>i.elim0,hh.volume_collisionR,?_⟩
++  · intro t ht
++    simpa using hh.w_eq ht
++  · intro t ht
++    have H := hh.not_threshold ht
++    unfold ForceWord.ThresholdCondition at H ⊢
++    simpa using H
++
++/-- The actual direct-axis law from a finite target has the single-force
++weight after the Möbius change to infinity. The old target coefficient
++vanishes by the exact balance of the two original weights. -/
++theorem actual_axis_retarget {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {k ρ d : ℝ} (hk : 0<k) (hd : 0<d)
++    {W B : ℝ≥0→Ω→ℝ} {VL : Fin 0→ℝ≥0→Ω→ℝ} {VR : Fin 2→ℝ≥0→Ω→ℝ} {ζ : Ω→ℝ≥0∞}
++    (h : IsIntegratedSLEEvolution k (Fin.elim0 : Fin 0→ℝ) (![0,d] : Fin 2→ℝ)
++      (Fin.elim0 : Fin 0→ℝ) (![ρ,k-6-ρ] : Fin 2→ℝ) P 𝓕 W VL VR B ζ) :
++    let xR : Fin (1+1+0)→ℝ := ![0,d]
++    ∃ (𝓘 : Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω×Ω)))
++      (β : ℝ≥0→Ω×Ω→ℝ) (τ : Ω→ℝ≥0∞),
++      (∀ p,Continuous (β · p)) ∧
++      (∀ᵐ ω ∂P,τ ω=newHorizon d (fun t=>W t ω) (fun t=>VR 1 t ω)
++        (sepTime (fun t=>W t ω) (fun t=>VR 1 t ω) (ζ ω))) ∧
++      IsSLEEvolutionUpTo k (Fin.elim0 : Fin 0→ℝ) (fun _ : Fin 1=>0)
++        (Fin.elim0 : Fin 0→ℝ) (fun _ : Fin 1=>ρ) (P.prod P) 𝓘
++        (fun u p=>newW (j:=1) (m:=0) xR (fun t=>W t p.1) (fun i t=>VR i t p.1) u)
++        (fun i=>i.elim0)
++        (fun i u p=>newVR (j:=1) (m:=0) xR (fun t=>W t p.1) (fun i t=>VR i t p.1) i u)
++        β (fun p=>τ p.1) := by
++  intro xR
++  have hdord : LP.IsDistinctForceWord (Fin.elim0 : Fin 0→ℝ) xR := by
++    refine ⟨⟨fun i=>i.elim0,fun i=>i.elim0,?_,?_⟩,fun i=>i.elim0,?_⟩
++    · intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [xR,hd.le]
++    · intro i; fin_cases i <;> simp [xR,hd.le]
++    · intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [xR,hd]
++  obtain ⟨𝓘,β,τ,hβ,hhor,he⟩ := retargetEvolutionStatement P 𝓕 (Fin.elim0 : Fin 0→ℝ) xR (Fin.elim0 : Fin 0→ℝ) (![ρ,k-6-ρ])
++    W VL VR B ζ hk hdord le_rfl h
++  have hidx : LP.retargetIdx 1 0=(1:Fin 2) := rfl
++  have hpos : LP.retargetPos xR=d := rfl
++  have hXL : LP.retargetXL (Fin.elim0 : Fin 0→ℝ) xR=(fun _ : Fin 1=>-1) := by
++    funext i; fin_cases i; rfl
++  have hXR : LP.retargetXR xR=(fun _ : Fin 1=>0) := by
++    funext i; fin_cases i; simp [LP.retargetXR,Sec7.targetChangeReal,hpos,xR]
++  have hρL : LP.retargetρL (j:=1) (m:=0) k (Fin.elim0 : Fin 0→ℝ) (![ρ,k-6-ρ] : Fin 2→ℝ)=(fun _ : Fin 1=>(0:ℝ)) := by
++    funext i; fin_cases i
++    simp [LP.retargetρL,Fin.sum_univ_two]
++  have hρR : LP.retargetρR (j:=1) (m:=0) (![ρ,k-6-ρ] : Fin 2→ℝ)=(fun _ : Fin 1=>ρ) := by
++    funext i; fin_cases i; rfl
++  rw [hXL,hXR,hρL,hρR] at he
++  exact ⟨𝓘,β,τ,hβ,by simpa only [hidx,hpos] using hhor, remove_zero_left_axis he⟩
++
++end IGBlueprint.Lib.N3_2

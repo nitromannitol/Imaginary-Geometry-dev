@@ -1,0 +1,9 @@
+import IGBlueprint.Lib.N4_1AmbientCanonicalDiscrepancy
+import IGBlueprint.Lib.N4_1AmbientCompletedPhysicalMean
+import IGBlueprint.Lib.N4_1AmbientPairedPhysicalMeans
+import IGBlueprint.Lib.N4_1AmbientCommonReferenceTest
+#print axioms IGBlueprint.Lib.N4_1.ambient_canonical_discrepancy_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_completed_physical_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_paired_physical_means
+#print axioms IGBlueprint.Lib.N4_1.ambient_common_reference_test
+#print axioms IGBlueprint.Lib.N4_1.ambient_common_reference_initial_mean

@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1VariableCap.lean:32:4: warning: Unused tactic linter: `change repeatStop a (S a) (C a) ≤ t ↔ a ∈ B ∪ D` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'IGBlueprint.Lib.N28_1VariableCap.recordStop_repeatStop_variable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

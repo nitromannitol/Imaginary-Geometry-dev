@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N4_1AmbientLaunchGlobalReference
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_global_reference

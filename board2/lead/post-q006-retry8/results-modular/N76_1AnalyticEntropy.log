@@ -1,0 +1,23 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1AnalyticEntropy.lean:40:56: error: linarith failed to find a contradiction
+B K : ℕ
+D : ℝ := 32 * (↑B + 1) * (2 * ↑K + 1)
+A : ℝ := (D + 4) * (2 * ↑K + 1)
+hD : 0 < D
+hA : 0 < A
+l : ℕ
+N : ℕ := K * (l + 1)
+hN : 2 * ↑N + 1 ≤ (2 * ↑K + 1) * (↑l + 1)
+hl : ↑l + 1 ≤ 2 ^ l
+h1 : (2 * ↑K + 1) * (↑l + 1) ≤ (2 * ↑K + 1) * 2 ^ l
+h2 : (2 * ↑N + 1) * 2 ^ (l + 2) ≤ (2 * ↑K + 1) * 2 ^ l * 2 ^ (l + 2)
+h3 : 2 * ↑B * ((2 * ↑N + 1) * (2 ^ l * 4)) ≤ 2 * ↑B * ((2 * ↑K + 1) * 2 ^ l * (2 ^ l * 4))
+hp : 2 ^ l * 2 ^ l = 4 ^ l
+h4 : 1 ≤ 4 ^ l
+a✝ : 2 * ↑B * ((2 * ↑K + 1) * 2 ^ l * (2 ^ l * 4)) + 1 < 2 * ↑B * ((2 * ↑N + 1) * 2 ^ (l + 2)) + 1
+⊢ False
+failed
+'IGBlueprint.Lib.N76_1AnalyticEntropy.grid_card_bound' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1AnalyticEntropy.dyadic_mesh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

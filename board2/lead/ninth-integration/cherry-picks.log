@@ -1,0 +1,56 @@
+[ig-lead 76a06c03] Verify convergence of random interval energies and the rechart test Jacobian.
+ Date: Sat Dec 19 22:39:16 2026 -0500
+ 2 files changed, 178 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N21_1RestartIntervalSq.lean
+[ig-lead 672cc31d] Prove the stochastic energy bound for finite random stopping intervals.
+ Date: Sat Dec 19 22:41:59 2026 -0500
+ 1 file changed, 64 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1RestartIntervalBound.lean
+[ig-lead 0fb80760] Prove the restarted stochastic sum translation at arbitrary finite stopping times.
+ Date: Sat Dec 19 22:46:16 2026 -0500
+ 1 file changed, 142 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1RestartShiftSum.lean
+[ig-lead 289e8d46] Match reference heights and exhaust the mapped direct landing event.
+ Date: Sat Dec 19 22:41:03 2026 -0500
+ 3 files changed, 380 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4BufferedEvents.lean
+ create mode 100644 IGBlueprint/Lib/N5_4MappedLanding.lean
+ create mode 100644 IGBlueprint/Lib/N5_4ReferenceHeights.lean
+[ig-lead 27bb594d] Prepare the actual unforced corridor with equivalent fields and positive reference record.
+ Date: Sat Dec 19 22:47:13 2026 -0500
+ 2 files changed, 217 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4PositiveRecord.lean
+ create mode 100644 IGBlueprint/Lib/N5_4PreparedCorridor.lean
+[ig-lead 44e4057a] Bound the energy of terminal inner force-gap differences on the outer gap clock.
+ Date: Sat Dec 19 22:47:18 2026 -0500
+ 1 file changed, 133 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4TerminalGapEnergy.lean
+[ig-lead 282d6c09] Transport actual chordal path and field couplings under dilation.
+ Date: Sat Dec 19 22:37:48 2026 -0500
+ 1 file changed, 85 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PairedDilation.lean
+[ig-lead 466abc8b] Reduce the two-order rectangle identity to strictly ordered force marks.
+ Date: Sat Dec 19 22:37:49 2026 -0500
+ 1 file changed, 42 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3RectangleReduction.lean
+[ig-lead a1f7f6b8] Expose the concrete pocket word and prove its exact dilation covariance.
+ Date: Sat Dec 19 22:37:51 2026 -0500
+ 2 files changed, 96 insertions(+), 4 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_3PocketWordDilation.lean
+[ig-lead e8a847c7] Prove calibrated field and actual graph covariance under chart dilation.
+ Date: Sat Dec 19 22:44:53 2026 -0500
+ 2 files changed, 255 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3GraphDilation.lean
+ create mode 100644 IGBlueprint/Lib/N5_3PocketFieldDilation.lean
+[ig-lead 0b6fc196] Choose the chordal path graph jointly measurably in its parameters.
+ Date: Sat Dec 19 22:44:55 2026 -0500
+ 1 file changed, 73 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3UniformGraph.lean
+[ig-lead ca5f8a8a] Identify actual conditional component graphs across normalized charts.
+ Date: Sat Dec 19 22:44:57 2026 -0500
+ 1 file changed, 66 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3ActualPocketGraph.lean
+[ig-lead 33ee0210] Construct the actual second path and its full conditional pocket law.
+ Date: Sat Dec 19 22:46:12 2026 -0500
+ 1 file changed, 167 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3FixedHolderGraph.lean

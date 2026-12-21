@@ -1,0 +1,1175 @@
+commit a06dc9754aa90c87d5aaa2691aec2b929cb85cb4
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 07:24:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 07:24:08 2026 -0500
+
+    Prove reconstruction from continuous circle innovations and the projected twisted martingale tools.
+
+diff --git a/IGBlueprint/Lib/N21_3CancelTwist.lean b/IGBlueprint/Lib/N21_3CancelTwist.lean
+new file mode 100644
+index 00000000..56019848
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CancelTwist.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N21_3TwistedProjection
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++
++theorem cancel_twisted_martingale {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsFiniteMeasure P] {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
++    {D E : Ω→ℝ} (hD : Integrable D P) (hE : Integrable E P)
++    (hEm : StronglyMeasurable[G] E)
++    {Z F : Ω→ℂ} (hZm : StronglyMeasurable[G] Z)
++    (hZne : ∀ᵐ x∂P,Z x≠0) (hFm : @Measurable Ω ℂ mΩ _ F)
++    (hFb : ∀ x,‖F x‖ ≤ 1) (hZb : ∀ᵐ x∂P,‖Z x‖ ≤ 1)
++    {k : ℝ} (hk : k≠0)
++    (h : P[fun x=>Z x*(k:ℂ)*F x*(D x:ℂ)|G]=ᵐ[P] fun x=>Z x*(E x:ℂ))
++    (hF : P[F|G]=ᵐ[P] fun _=>((k⁻¹:ℝ):ℂ)) :
++    P[fun x=>F x*((D x-E x:ℝ):ℂ)|G]=ᵐ[P] 0 := by
++  let W (x : Ω) := F x*(D x:ℂ)
++  let V (x : Ω) := F x*(E x:ℂ)
++  let L (x : Ω) := Z x*(k:ℂ)
++  have hWi : Integrable W P := hD.ofReal.bdd_mul hFm.aestronglyMeasurable (ae_of_all _ hFb)
++  have hVi : Integrable V P := hE.ofReal.bdd_mul hFm.aestronglyMeasurable (ae_of_all _ hFb)
++  have hLm : StronglyMeasurable[G] L := hZm.mul_const _
++  have hLi : Integrable (fun x=>L x*W x) P := hWi.bdd_mul (hLm.mono hG).aestronglyMeasurable
++    (c:=|k|) (hZb.mono fun x hx=>by
++      change ‖Z x*(k:ℂ)‖ ≤ |k|
++      rw [norm_mul,Complex.norm_real]
++      exact mul_le_of_le_one_left (abs_nonneg _) hx)
++  have hmul := condExp_bilin_of_aestronglyMeasurable_left (ContinuousLinearMap.mul ℝ ℂ)
++    hLm.aestronglyMeasurable hLi hWi
++  have heq : (fun x=>Z x*(k:ℂ)*F x*(D x:ℂ))=fun x=>L x*W x := by funext x;dsimp [L,W];ring
++  rw [heq] at h
++  have hW : P[W|G]=ᵐ[P] fun x=>(E x:ℂ)*((k⁻¹:ℝ):ℂ) := by
++    filter_upwards [hmul,h,hZne] with x hx hy hn
++    change P[fun x=>L x*W x|G] x=L x*P[W|G] x at hx
++    have hh : L x*P[W|G] x=Z x*(E x:ℂ) := hx.symm.trans hy
++    apply mul_left_cancel₀ (mul_ne_zero hn (Complex.ofReal_ne_zero.2 hk))
++    change L x*P[W|G] x=_
++    rw [hh]
++    have hk' : (k:ℂ)≠0 := Complex.ofReal_ne_zero.2 hk
++    push_cast
++    field_simp
++  have hVeq : V=E • F := by
++    funext x
++    change F x*(E x:ℂ)=(E x:ℂ)*F x
++    ring
++  have hpull := condExp_smul_of_aestronglyMeasurable_left (m:=G) hEm.aestronglyMeasurable
++    (hVeq ▸ hVi) (Integrable.of_bound hFm.aestronglyMeasurable 1 (ae_of_all _ hFb))
++  have hV : P[V|G]=ᵐ[P] fun x=>(E x:ℂ)*((k⁻¹:ℝ):ℂ) := by
++    rw [hVeq]
++    filter_upwards [hpull,hF] with x hx hy
++    change P[E • F|G] x=(E x:ℂ)*_
++    rw [hx]
++    change (E x:ℂ)*P[F|G] x=_
++    rw [hy]
++  have hWV : (fun x=>F x*((D x-E x:ℝ):ℂ))=W-V := by
++    funext x
++    simp only [W,V,Pi.sub_apply,Complex.ofReal_sub]
++    ring
++  rw [hWV]
++  filter_upwards [condExp_sub hWi hVi G,hW,hV] with x hx hy hz
++  rw [hx,Pi.sub_apply,hy,hz,sub_self]
++  rfl
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3CenterInnovation.lean b/IGBlueprint/Lib/N21_3CenterInnovation.lean
+new file mode 100644
+index 00000000..d45f636e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CenterInnovation.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N21_3CircleInnovation
++import IGBlueprint.Lib.N21_3ProtectedReads
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N21_2 QuantumZipper.CA.Koebe
++
++theorem center_fourier_condExp {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) {s t : ℝ} (hst : s ≤ t) (n : ℤ) :
++    letI : Fact (0<p.r) := ⟨seed_r_pos hp⟩
++    J[fun x=>fourier n (circleDelta p s t x)|visibleFilt p J s]=ᵐ[J]
++      fun _=>((Real.exp (-((2*π*n/p.r)^2*(t-s))/2):ℝ):ℂ) := by
++  letI : Fact (0<p.r) := ⟨seed_r_pos hp⟩
++  haveI := hJ.1
++  let F := circleDelta p s t
++  have hFm : Measurable F := measurable_circleDelta p s t
++  have h := condExp_indep_eq hFm.comap_le ((visibleFilt p J).le s)
++    ((fourier n).continuous.measurable.comp (Measurable.of_comap_le (f:=F) le_rfl)).stronglyMeasurable
++    (circleDelta_indep hp hJ hst)
++  let B (x : PlanePair p) := actualNoise p t x-actualNoise p s x
++  have hB : HasLaw B (gaussianReal 0 (t-s).toNNReal) J := by
++    have hh := (actualNoise_cut hp hJ s).1.toIsPreBrownianReal.hasLaw_eval (t-s).toNNReal
++    simpa only [B,Real.coe_toNNReal _ (sub_nonneg.2 hst),add_sub_cancel] using hh
++  have hBm : Measurable B := (measurable_actualNoise p t).sub (measurable_actualNoise p s)
++  have hmap : J.map F=wrapped p.r (t-s).toNNReal := by
++    change J.map ((fun y : ℝ=>(y:AddCircle p.r)) ∘ B)=_
++    rw [← Measure.map_map AddCircle.measurable_mk' hBm,hB.map_eq]
++    rfl
++  have hInt : (∫ x,fourier n (F x) ∂J)=((Real.exp (-((2*π*n/p.r)^2*(t-s))/2):ℝ):ℂ) := by
++    rw [← integral_map hFm.aemeasurable (fourier n).continuous.aestronglyMeasurable,hmap,integral_fourier_wrapped,
++      Real.coe_toNNReal _ (sub_nonneg.2 hst)]
++  filter_upwards [h] with x hx
++  exact hx.trans hInt
++
++theorem protected_char_increment {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (ψ : LQGMetric.TestOn puncPlane)
++    (hψ0 : ∀ x,0≤ψ x) (hψ1 : ∫ z,ψ z=1) {δ T : ℝ}
++    (hδ0 : 0≤δ) (hδ : δ<koebeCovConst*Real.exp (-T))
++    (hsupp : ∀ x,δ<‖x‖→ψ x=0) (hrad : ∀ (c : Circle) y,ψ (c*y)=ψ y)
++    {s t : ℝ} (hst : s ≤ t) (ht : t ≤ T) (n : ℤ)
++    {zS zT : CenterRec→ℂ}
++    (hzS : (fun x=>zS (VisibleRecord p s x))=ᵐ[J] J[fun x=>x.2.character ((2*π*n/p.r) • planeTest ψ)|recFilt J p.ρ s])
++    (hzT : (fun x=>zT (VisibleRecord p t x))=ᵐ[J] J[fun x=>x.2.character ((2*π*n/p.r) • planeTest ψ)|recFilt J p.ρ t]) :
++    letI : Fact (0<p.r) := ⟨seed_r_pos hp⟩
++    ∀ᵐ x∂J,zT (VisibleRecord p t x)=zS (VisibleRecord p s x)*
++      (Real.exp ((2*π*n/p.r)^2*(t-s)/2):ℂ)*fourier n (circleDelta p s t x) := by
++  letI : Fact (0<p.r) := ⟨seed_r_pos hp⟩
++  let ξ := 2*π*n/p.r
++  have hξ : ∃ k : ℤ,p.r*ξ=2*π*k := ⟨n,by unfold ξ;field_simp [(seed_r_pos hp).ne']⟩
++  have hS := condExp_char_center hJ ψ hψ1 hδ hsupp hrad hξ (hst.trans ht)
++  have hT := condExp_char_center hJ ψ hψ1 hδ hsupp hrad hξ ht
++  filter_upwards [hzS,hzT,hS,hT,hJ.2.2.1] with x hx hy hs hz ha
++  have hV := greenCov_fixed_sub (reciprocalDisk_inv ha s) (reciprocalDisk_inv ha t) hst
++    (isClosed_trace_of_admissible ha s) (isClosed_trace_of_admissible ha t)
++    ψ hψ0 hδ0 (closedBall_subset_of_le ha hδ ht) hsupp hrad
++  rw [hψ1] at hV
++  have hV' : greenCov (x.1.outside t) (planeTest ψ) (planeTest ψ)=
++      greenCov (x.1.outside s) (planeTest ψ) (planeTest ψ)-(t-s) := by linarith
++  have hF : fourier n (circleDelta p s t x)=
++      Complex.exp (I*((ξ*(centerValue x.1 p t-centerValue x.1 p s):ℝ):ℂ)) := by
++    rw [circleDelta,fourier_coe_apply]
++    simp only [actualNoise,planeContinuous_eq_of_admissible ha]
++    congr 1
++    unfold ξ
++    push_cast
++    ring
++  have hA := hx.trans hs
++  have hB := hy.trans hz
++  change zT (VisibleRecord p t x)=zS (VisibleRecord p s x)*(Real.exp (ξ^2*(t-s)/2):ℂ)*fourier n (circleDelta p s t x)
++  rw [hA,hB,hV',hF]
++  rw [Complex.ofReal_exp,Complex.ofReal_exp,Complex.ofReal_exp]
++  rw [← Complex.exp_add,← Complex.exp_add,← Complex.exp_add,← Complex.exp_add]
++  congr 1
++  push_cast
++  ring
++
++theorem protected_char_nonzero_bounded {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (ψ : LQGMetric.TestOn puncPlane) (hψ1 : ∫ z,ψ z=1)
++    {δ T : ℝ} (hδ : δ<koebeCovConst*Real.exp (-T))
++    (hsupp : ∀ x,δ<‖x‖→ψ x=0) (hrad : ∀ (c : Circle) y,ψ (c*y)=ψ y)
++    {s : ℝ} (hs : s ≤ T) (n : ℤ) {zS : CenterRec→ℂ}
++    (hzS : (fun x=>zS (VisibleRecord p s x))=ᵐ[J] J[fun x=>x.2.character ((2*π*n/p.r) • planeTest ψ)|recFilt J p.ρ s]) :
++    ∀ᵐ x∂J,zS (VisibleRecord p s x)≠0 ∧ ‖zS (VisibleRecord p s x)‖≤1 := by
++  let ξ := 2*π*n/p.r
++  have hξ : ∃ k : ℤ,p.r*ξ=2*π*k := ⟨n,by unfold ξ;field_simp [(seed_r_pos hp).ne']⟩
++  filter_upwards [hzS,condExp_char_center hJ ψ hψ1 hδ hsupp hrad hξ hs,hJ.2.2.1] with x hx hy ha
++  rw [hx.trans hy]
++  refine ⟨mul_ne_zero (Complex.exp_ne_zero _) (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'),?_⟩
++  rw [norm_mul,norm_exp_I_mul,one_mul,Complex.norm_real,Real.norm_of_nonneg (Real.exp_pos _).le]
++  apply Real.exp_le_one_iff.2
++  have hV : 0≤greenCov (x.1.outside s) (planeTest ψ) (planeTest ψ) := by
++    rw [plane_greenCov_inner (fun T=>(ha.2 T).1)]
++    exact real_inner_self_nonneg
++  nlinarith [mul_nonneg (sq_nonneg ξ) hV]
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3CircleInnovation.lean b/IGBlueprint/Lib/N21_3CircleInnovation.lean
+new file mode 100644
+index 00000000..cba94fa8
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CircleInnovation.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.Lib.N21_3VisiblePast
++import IGBlueprint.Lib.N21_3Wrap
++
++set_option autoImplicit false
++set_option maxHeartbeats 600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N20_0
++
++def visibleFilt (p : Seed) (J : Measure (PlanePair p)) : Filtration ℝ (inferInstance : MeasurableSpace (PlanePair p)) where
++  seq t := readSigma J (VisibleRecord p t)
++  mono' s t hst := readSigma_mono J (by
++    rw [show VisibleRecord p s=recMap p.ρ s ∘ VisibleRecord p t from funext fun x=>record_eq (visibleRay p x.1) p.ρ hst]
++    exact observed_comp_le (measurable_recMap p.ρ s))
++  le' t := readSigma_le J _
++
++def noiseCircle (p : Seed) (t : ℝ) (x : PlanePair p) : AddCircle p.r := actualNoise p t x
++
++def circleDelta (p : Seed) (s t : ℝ) (x : PlanePair p) : AddCircle p.r :=
++  (actualNoise p t x-actualNoise p s x:ℝ)
++
++theorem measurable_circleDelta (p : Seed) (s t : ℝ) : Measurable (circleDelta p s t) :=
++  AddCircle.measurable_mk'.comp ((measurable_actualNoise p t).sub (measurable_actualNoise p s))
++
++theorem circleDelta_adapted {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) {s t : ℝ} (hst : s ≤ t) :
++    Measurable[visibleFilt p J t] (circleDelta p s t) := by
++  have h := (measurable_pi_apply s).comp (phasePast_read_visible hp hJ t).fst
++  have hD : (fun x : PlanePair p=>actualNoise p t x-actualNoise p s x)=
++      fun x=> -(actualPhasePast p t x).1 s := by
++    funext x;simp [actualPhasePast,pastNoiseRead,min_eq_right hst]
++  unfold circleDelta
++  rw [show (fun x : PlanePair p=>((actualNoise p t x-actualNoise p s x:ℝ):AddCircle p.r))=
++    (fun y : ℝ=>(y:AddCircle p.r)) ∘ (fun x=>actualNoise p t x-actualNoise p s x) from rfl,hD]
++  exact AddCircle.measurable_mk'.comp h.neg
++
++theorem circleDelta_indep {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) {s t : ℝ} (hst : s ≤ t) :
++    Indep (observed (circleDelta p s t)) (visibleFilt p J s) J := by
++  let c := (t-s).toNNReal
++  have h := (actualNoise_cut hp hJ s).2.comp (measurable_eraseRecord p s)
++    (show Measurable (fun z : ℝ≥0→ℝ=>(z c:AddCircle p.r)) from AddCircle.measurable_mk'.comp (measurable_pi_apply c))
++  have hEq1 : (eraseRecord p s ∘ fun x : PlanePair p=>x.1.record p.ρ s)=VisibleRecord p s :=
++    funext fun x=>(visibleRecord_read p s x).symm
++  have hEq2 : ((fun z : ℝ≥0→ℝ=>(z c:AddCircle p.r)) ∘
++      fun (x : PlanePair p) (v : ℝ≥0)=>actualNoise p (s+v) x-actualNoise p s x)=circleDelta p s t := by
++    funext x
++    simp only [Function.comp_apply,c,circleDelta,Real.coe_toNNReal _ (sub_nonneg.2 hst),add_sub_cancel]
++  rw [hEq1,hEq2] at h
++  rw [Indep_iff]
++  intro A B hA hB
++  obtain ⟨D,hD,hBD⟩ := known_of_readSigma J (VisibleRecord p s) hB
++  have hBD' : B=ᵐ[J] D := hBD.mono fun _ hh=>propext hh
++  have hAD : A∩B=ᵐ[J] A∩D := hBD.mono fun _ hh=>propext (and_congr_right' hh)
++  rw [measure_congr hBD',measure_congr hAD]
++  exact (Indep_iff _ _ J).1 h.symm A D hA hD
++
++def innovationRecord (p : Seed) (s t : ℝ) (x : PlanePair p) :=
++  (VisibleRecord p s x,fun u : Icc s t=>circleDelta p s u x)
++
++theorem measurable_innovationRecord (p : Seed) (s t : ℝ) : Measurable (innovationRecord p s t) :=
++  (measurable_visibleRecord p s).prodMk (Measurable.of_eval fun u=>measurable_circleDelta p s u)
++
++def clippedTime {s t : ℝ} (hst : s ≤ t) (u : ℝ) : Icc s t :=
++  ⟨max s (min t u),le_max_left _ _,max_le hst (min_le_left _ _)⟩
++
++def futureNoiseRead {r : ℝ} [Fact (0<r)] {s t : ℝ} (hst : s ≤ t)
++    (z : Icc s t→AddCircle r) (u : ℝ) : ℝ :=
++  liftInc (fun v=>fourier 1 (z (clippedTime hst v))) s (max s (min t u)-s)/(2*π/r)
++
++theorem measurable_futureNoiseRead {r : ℝ} [Fact (0<r)] {s t : ℝ} (hst : s ≤ t) (u : ℝ) :
++    Measurable (fun z : Icc s t→AddCircle r=>futureNoiseRead hst z u) := by
++  have h : Measurable (fun z : Icc s t→AddCircle r=>fun v : ℝ=>
++      (fourier 1 (z (clippedTime hst v)),(0:ℂ))) :=
++    Measurable.of_eval fun v=>((fourier (T:=r) 1).continuous.measurable.comp (measurable_pi_apply (clippedTime hst v))).prodMk measurable_const
++  exact ((measurable_liftInc s (max s (min t u)-s)).comp h).div_const _
++
++theorem futureNoiseRead_actual {p : Seed} (hp : p.good) {s t : ℝ} (hst : s ≤ t)
++    (x : PlanePair p) (u : ℝ) :
++    letI : Fact (0<p.r) := ⟨N21_2.seed_r_pos hp⟩
++    futureNoiseRead hst (fun v : Icc s t=>circleDelta p s v x) u=
++      actualNoise p (max s (min t u)) x-actualNoise p s x := by
++  letI : Fact (0<p.r) := ⟨N21_2.seed_r_pos hp⟩
++  let V (v : ℝ) := (2*π/p.r)*(actualNoise p (max s (min t v)) x-actualNoise p s x)
++  have hV : Continuous V := continuous_const.mul (((continuous_actualNoise p x).comp
++    (continuous_const.max (continuous_const.min continuous_id))).sub continuous_const)
++  have hF : (fun v=>fourier (T:=p.r) 1 (circleDelta p s (clippedTime hst v) x))=fun v=>cis (V v) := by
++    funext v
++    rw [circleDelta,fourier_coe_apply]
++    unfold cis V clippedTime
++    congr 1
++    push_cast
++    ring
++  unfold futureNoiseRead
++  rw [hF,liftInc_eq hV s (sub_nonneg.2 (le_max_left _ _)),
++    show s+(max s (min t u)-s)=max s (min t u) by ring]
++  have hU : max s (min t u) ≤ t := max_le hst (min_le_left _ _)
++  have hS : s ≤ max s (min t u) := le_max_left _ _
++  simp only [V,min_eq_right hst,max_self,min_eq_right hU,max_eq_right hS,sub_self,mul_zero,sub_zero]
++  field_simp [Real.pi_ne_zero,(N21_2.seed_r_pos hp).ne']
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3FiniteInnovation.lean b/IGBlueprint/Lib/N21_3FiniteInnovation.lean
+new file mode 100644
+index 00000000..95f9c78e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3FiniteInnovation.lean
+@@ -0,0 +1,158 @@
++import IGBlueprint.Lib.N21_3IndependentSup
++import IGBlueprint.Lib.N21_3FourierStep
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++variable {r : ℝ} [Fact (0<r)]
++
++def circleIncrement (C : ℝ→Ω→AddCircle r) (s t : ℝ) : Ω→AddCircle r :=
++  fun x=>C t x-C s x
++
++def finiteInnovation (G : Filtration ℝ mΩ) (C : ℝ→Ω→AddCircle r) (s : ℝ) (S : Finset ℝ) :=
++  G s ⊔ S.sup (fun u=>observed (circleIncrement C s u))
++
++theorem finiteInnovation_le (G : Filtration ℝ mΩ) (C : ℝ→Ω→AddCircle r)
++    (hc : ∀ s t,s ≤ t→Measurable[G t] (circleIncrement C s t))
++    {s v : ℝ} (hsv : s ≤ v) (S : Finset ℝ) (hS : ∀ u∈S,u∈Icc s v) :
++    finiteInnovation G C s S ≤ G v := by
++  apply sup_le (G.mono hsv)
++  exact Finset.sup_le fun u hu=>((hc s u (hS u hu).1).mono (G.mono (hS u hu).2) le_rfl).comap_le
++
++theorem finiteInnovation_insert (G : Filtration ℝ mΩ) (C : ℝ→Ω→AddCircle r)
++    (s v a : ℝ) (S : Finset ℝ) (hv : v=s ∨ v∈S) :
++    finiteInnovation G C s (insert a S)=finiteInnovation G C s S⊔observed (circleIncrement C v a) := by
++  have hvM : Measurable[finiteInnovation G C s S] (circleIncrement C s v) := by
++    rcases hv with hvs|hv
++    · subst v
++      have h : circleIncrement C s s=fun _=>0 := by funext x; simp [circleIncrement]
++      rw [h];exact measurable_const
++    · exact Measurable.of_comap_le ((Finset.le_sup (f:=fun u=>observed (circleIncrement C s u)) hv).trans le_sup_right)
++  have hEq : finiteInnovation G C s (insert a S)=finiteInnovation G C s S⊔observed (circleIncrement C s a) := by
++    simp only [finiteInnovation,Finset.sup_insert]
++    ac_rfl
++  rw [hEq]
++  have h1 : circleIncrement C s a=fun x=>circleIncrement C v a x+circleIncrement C s v x := by
++    funext x;unfold circleIncrement;abel
++  have h2 : circleIncrement C v a=fun x=>circleIncrement C s a x-circleIncrement C s v x := by
++    funext x;unfold circleIncrement;abel
++  apply le_antisymm
++  · apply sup_le le_sup_left
++    exact (show Measurable[finiteInnovation G C s S⊔observed (circleIncrement C v a)] (circleIncrement C s a) from by
++      rw [h1]
++      exact (Measurable.of_comap_le le_sup_right).add (hvM.mono le_sup_left le_rfl)).comap_le
++  · apply sup_le le_sup_left
++    exact (show Measurable[finiteInnovation G C s S⊔observed (circleIncrement C s a)] (circleIncrement C v a) from by
++      rw [h2]
++      exact (Measurable.of_comap_le le_sup_right).sub (hvM.mono le_sup_left le_rfl)).comap_le
++
++theorem finiteInnovation_condExp [IsProbabilityMeasure P]
++    (G : Filtration ℝ mΩ) (C : ℝ→Ω→AddCircle r) (D : ℝ→Ω→ℝ)
++    (hc : ∀ s t,s ≤ t→Measurable[G t] (circleIncrement C s t))
++    (hd : ∀ u,StronglyMeasurable[G u] (D u)) (hi : ∀ u,Integrable (D u) P)
++    (hind : ∀ s t,s ≤ t→Indep (observed (circleIncrement C s t)) (G s) P)
++    (hstep : ∀ s t,s ≤ t→condExp (G s⊔observed (circleIncrement C s t)) P (D t)=ᵐ[P] D s)
++    (s : ℝ) (S : Finset ℝ) :
++    ∀ t,s ≤ t→(∀ u∈S,u∈Icc s t)→ condExp (finiteInnovation G C s S) P (D t)=ᵐ[P] D s := by
++  have hmart (a b : ℝ) (hab : a ≤ b) : condExp (G a) P (D b)=ᵐ[P] D a := by
++    have hle : G a⊔observed (circleIncrement C a b) ≤ mΩ :=
++      sup_le (G.le _) (((hc a b hab).mono (G.le _) le_rfl).comap_le)
++    exact (condExp_condExp_of_le le_sup_left hle).symm.trans
++      ((condExp_congr_ae (m:=G a) (hstep a b hab)).trans
++        (ae_of_all _ fun x=>by rw [condExp_of_stronglyMeasurable (G.le _) (hd a) (hi a)]))
++  induction S using Finset.induction_on_max with
++  | empty =>
++    intro t hst _
++    simpa [finiteInnovation] using hmart s t hst
++  | insert a S ha ih =>
++    intro t hst hS
++    have hsa := (hS a (Finset.mem_insert_self _ _)).1
++    have hat := (hS a (Finset.mem_insert_self _ _)).2
++    obtain ⟨v,hv,hsv,hva,hSv⟩ : ∃ v,(v=s∨v∈S)∧s ≤ v∧v ≤ a∧∀ u∈S,u∈Icc s v := by
++      by_cases hS0 : S.Nonempty
++      · let v := S.max' hS0
++        have hv := S.max'_mem hS0
++        exact ⟨v,Or.inr hv,(hS v (Finset.mem_insert_of_mem hv)).1,(ha v hv).le,
++          fun u hu=>⟨(hS u (Finset.mem_insert_of_mem hu)).1,S.le_max' u hu⟩⟩
++      · have hSe : S=∅ := Finset.not_nonempty_iff_eq_empty.1 hS0
++        exact ⟨s,Or.inl rfl,le_rfl,hsa,by simp [hSe]⟩
++    have hH : (finiteInnovation G C s S) ≤ G v := finiteInnovation_le G C hc hsv S hSv
++    have hK : (observed (circleIncrement C v a)) ≤ mΩ := ((hc v a hva).mono (G.le _) le_rfl).comap_le
++    have hm : StronglyMeasurable[(finiteInnovation G C s S)] (D s) := (hd s).mono le_sup_left
++    have h1 : condExp ((finiteInnovation G C s S)⊔(observed (circleIncrement C v a))) P (D v)=ᵐ[P] D s :=
++      condExp_sup_indep hH (G.le _) hK (hind v a hva) (hi v) (hi s) (hd v) hm (ih v hsv hSv)
++    have h2 : condExp ((finiteInnovation G C s S)⊔(observed (circleIncrement C v a))) P (D a)=ᵐ[P] D s := by
++      exact (condExp_condExp_of_le (sup_le_sup_right hH _) (sup_le (G.le _) hK)).symm.trans
++        ((condExp_congr_ae (m:=(finiteInnovation G C s S)⊔(observed (circleIncrement C v a))) (hstep v a hva)).trans h1)
++    rw [finiteInnovation_insert G C s v a S hv]
++    have h3 : (finiteInnovation G C s S)⊔(observed (circleIncrement C v a)) ≤ G a := sup_le (hH.trans (G.mono hva)) (hc v a hva).comap_le
++    exact (condExp_condExp_of_le h3 (G.le _)).symm.trans
++      ((condExp_congr_ae (m:=(finiteInnovation G C s S)⊔(observed (circleIncrement C v a))) (hmart a t hat)).trans h2)
++
++
++def allInnovation (G : Filtration ℝ mΩ) (C : ℝ→Ω→AddCircle r) (s t : ℝ) :=
++  G s ⊔ ⨆ u : Icc s t, observed (circleIncrement C s u)
++
++theorem allInnovation_finsets (G : Filtration ℝ mΩ) (C : ℝ→Ω→AddCircle r) (s t : ℝ) :
++    allInnovation G C s t=⨆ S : Finset (Icc s t),
++      finiteInnovation G C s (S.image Subtype.val) := by
++  apply le_antisymm
++  · apply sup_le
++    · exact (show G s ≤ finiteInnovation G C s ((∅ : Finset (Icc s t)).image Subtype.val) from le_sup_left).trans
++        (le_iSup (fun S : Finset (Icc s t)=>finiteInnovation G C s (S.image Subtype.val)) ∅)
++    · apply iSup_le
++      intro u
++      exact ((Finset.le_sup (f:=fun v=>observed (circleIncrement C s v))
++        (show u.1∈({u}:Finset (Icc s t)).image Subtype.val from Finset.mem_image.2 ⟨u,by simp,rfl⟩)).trans le_sup_right).trans
++        (le_iSup (fun S : Finset (Icc s t)=>finiteInnovation G C s (S.image Subtype.val)) {u})
++  · apply iSup_le
++    intro S
++    apply sup_le le_sup_left
++    refine Finset.sup_le fun u hu=>?_
++    obtain ⟨v,hv,rfl⟩ := Finset.mem_image.1 hu
++    exact (le_iSup (fun v : Icc s t=>observed (circleIncrement C s v)) v).trans le_sup_right
++
++theorem allInnovation_condExp [IsProbabilityMeasure P]
++    (G : Filtration ℝ mΩ) (C : ℝ→Ω→AddCircle r) (D : ℝ→Ω→ℝ)
++    (hc : ∀ s t,s ≤ t→Measurable[G t] (circleIncrement C s t))
++    (hd : ∀ u,StronglyMeasurable[G u] (D u)) (hi : ∀ u,Integrable (D u) P)
++    (hind : ∀ s t,s ≤ t→Indep (observed (circleIncrement C s t)) (G s) P)
++    (hstep : ∀ s t,s ≤ t→condExp (G s⊔observed (circleIncrement C s t)) P (D t)=ᵐ[P] D s)
++    {s t : ℝ} (hst : s ≤ t) :
++    condExp (allInnovation G C s t) P (D t)=ᵐ[P] D s := by
++  let H (S : Finset (Icc s t)) := finiteInnovation G C s (S.image Subtype.val)
++  have hHmono : Monotone H := fun A B hAB=>sup_le_sup_left (Finset.sup_mono (Finset.image_subset_image hAB)) _
++  have hHle (S) : H S ≤ G t := finiteInnovation_le G C hc hst _ (fun _ hu=>by
++    obtain ⟨v,_,rfl⟩ := Finset.mem_image.1 hu;exact v.2)
++  have hgen : allInnovation G C s t=MeasurableSpace.generateFrom (⋃ S, {A | MeasurableSet[H S] A}) := by
++    rw [allInnovation_finsets]
++    exact (MeasurableSpace.generateFrom_iUnion_measurableSet H).symm
++  have hpi : IsPiSystem (⋃ S, {A | MeasurableSet[H S] A}) :=
++    isPiSystem_iUnion_of_monotone _ (fun S=>@MeasurableSpace.isPiSystem_measurableSet Ω (H S)) (fun _ _ h=>hHmono h)
++  have hAll : allInnovation G C s t ≤ mΩ := by
++    rw [allInnovation_finsets]
++    exact iSup_le fun S=>(hHle S).trans (G.le _)
++  have hD : StronglyMeasurable[allInnovation G C s t] (D s) := (hd s).mono le_sup_left
++  symm
++  refine ae_eq_condExp_of_forall_setIntegral_eq hAll (hi t)
++    (fun _ _ _=>(hi s).integrableOn) (fun A hA _=>?_) hD.aestronglyMeasurable
++  have hz : ∫ x in A,(D t x-D s x) ∂P=0 := by
++    apply integral_zero_of_piSystem ((hi t).sub (hi s)) hAll hgen hpi (mem_iUnion.2 ⟨∅,show MeasurableSet[H ∅] univ from MeasurableSet.univ⟩) _ hA
++    intro B hB
++    obtain ⟨S,hS⟩ := mem_iUnion.1 hB
++    have hce := finiteInnovation_condExp G C D hc hd hi hind hstep s (S.image Subtype.val) t hst
++      (fun _ hu=>by obtain ⟨v,_,rfl⟩ := Finset.mem_image.1 hu;exact v.2)
++    change (∫ x in B,D t x-D s x ∂P)=0
++    rw [integral_sub (hi t).integrableOn (hi s).integrableOn,
++      ← setIntegral_condExp ((hHle S).trans (G.le _)) (hi t) hS,
++      integral_congr_ae (ae_restrict_of_ae hce),sub_self]
++  rw [integral_sub (hi t).integrableOn (hi s).integrableOn,sub_eq_zero] at hz
++  exact hz.symm
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3FourierStep.lean b/IGBlueprint/Lib/N21_3FourierStep.lean
+new file mode 100644
+index 00000000..d2e856a7
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3FourierStep.lean
+@@ -0,0 +1,38 @@
++import IGBlueprint.Lib.N21_3FourierWeights
++import IGBlueprint.Lib.N21_3IntegralPi
++import IGBlueprint.Laws
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint
++
++theorem condExp_eq_of_fourier_step {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsFiniteMeasure P] {r : ℝ} [Fact (0<r)] {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
++    {F : Ω→AddCircle r} (hF : @Measurable Ω (AddCircle r) mΩ _ F)
++    {v w : Ω→ℝ} (hv : Integrable v P) (hw : Integrable w P)
++    (hwm : StronglyMeasurable[G] w)
++    (h : ∀ n : ℤ,P[fun x=>fourier n (F x)*((v x-w x:ℝ):ℂ)|G]=ᵐ[P] 0) :
++    P[v|G ⊔ observed F]=ᵐ[P] w := by
++  apply @condExp_eq_of_intersections Ω mΩ P _ G (observed F) hG hF.comap_le v w hv hw hwm
++  intro A B hA hB
++  obtain ⟨C,hC,rfl⟩ := hB
++  have hAi : MeasurableSet[mΩ] A := hG _ hA
++  let Q := P.restrict A
++  have hint : Integrable (fun x=>v x-w x) Q := (hv.sub hw).integrableOn
++  have hz : ∀ n : ℤ,(∫ x,fourier n (F x)*((v x-w x:ℝ):ℂ) ∂Q)=0 := by
++    intro n
++    have hfn : @Measurable Ω ℂ mΩ _ (fun x=>fourier n (F x)) := (fourier n).continuous.measurable.comp hF
++    have hXi : Integrable (fun x=>fourier n (F x)*((v x-w x:ℝ):ℂ)) P :=
++      (hv.sub hw).ofReal.bdd_mul hfn.aestronglyMeasurable (ae_of_all P (fun x=>show ‖fourier n (F x)‖≤(1:ℝ) by simp))
++    change ∫ x in A,fourier n (F x)*((v x-w x:ℝ):ℂ) ∂P=0
++    rw [← setIntegral_condExp hG hXi hA,integral_congr_ae (ae_restrict_of_ae (h n))]
++    simp
++  have hh := @circle_weight_zero Ω mΩ Q r _ F hF (fun x=>v x-w x) hint hz C hC
++  change ∫ x,(v x-w x) ∂(P.restrict A).restrict (F ⁻¹' C)=0 at hh
++  rw [Measure.restrict_restrict (hF hC),inter_comm] at hh
++  exact hh
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3IndependentSup.lean b/IGBlueprint/Lib/N21_3IndependentSup.lean
+new file mode 100644
+index 00000000..ff389bfe
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3IndependentSup.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N21_3IntegralPi
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++
++theorem condExp_sup_indep {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {G H K : MeasurableSpace Ω}
++    (hGH : G≤H) (hH : H ≤ mΩ) (hK : K ≤ mΩ) (hind : Indep K H P)
++    {v w : Ω→ℝ} (hv : Integrable v P) (hw : Integrable w P)
++    (hvm : StronglyMeasurable[H] v) (hwm : StronglyMeasurable[G] w)
++    (he : P[v|G]=ᵐ[P] w) : P[v|G⊔K]=ᵐ[P] w := by
++  have hG := hGH.trans hH
++  apply @condExp_eq_of_intersections Ω mΩ P _ G K hG hK v w hv hw hwm
++  intro A B hA hB
++  let W := A.indicator (fun x=>v x-w x)
++  let Y := B.indicator (fun _ : Ω=>(1:ℝ))
++  have hWm : StronglyMeasurable[H] W := (hvm.sub (hwm.mono hGH)).indicator (hGH _ hA)
++  have hWi : Integrable W P := (hv.sub hw).indicator (hG _ hA)
++  have hYm : StronglyMeasurable[K] Y := stronglyMeasurable_const.indicator hB
++  have hYi : Integrable Y P := (integrable_const _).indicator (hK _ hB)
++  have hYb : ∀ᵐ x∂P,‖Y x‖≤1 := ae_of_all _ fun x=>by by_cases hx : x∈B <;> simp [Y,hx]
++  have hi := condExp_indep_eq hK hH hYm hind
++  have hWI : Integrable (W*Y) P := hWi.mul_bdd (hYm.mono hK).aestronglyMeasurable hYb
++  have hCE := condExp_mul_of_aestronglyMeasurable_left (m:=H) hWm.aestronglyMeasurable hWI hYi
++  have hZ : ∫ x,W x ∂P=0 := by
++    rw [show W=A.indicator (fun x=>v x-w x) from rfl,integral_indicator (hG _ hA),
++      integral_sub hv.integrableOn hw.integrableOn,← setIntegral_condExp hG hv hA,
++      integral_congr_ae (ae_restrict_of_ae he),sub_self]
++  have hmul : (∫ x,(W*Y) x ∂P)=0 := by
++    rw [← integral_condExp (μ:=P) (f:=W*Y) hH]
++    calc
++      _ = ∫ x,W x*(∫ y,Y y ∂P) ∂P := integral_congr_ae (hCE.trans (hi.mono fun x hx=>by simp only [Pi.mul_apply,hx]))
++      _ = 0 := by rw [integral_mul_const,hZ,zero_mul]
++  have hfun : W*Y=(A∩B).indicator (fun x=>v x-w x) := by
++    funext x
++    by_cases ha : x∈A <;> by_cases hb : x∈B <;> simp [W,Y,ha,hb]
++  rwa [hfun,integral_indicator ((hG _ hA).inter (hK _ hB))] at hmul
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3InnovationRead.lean b/IGBlueprint/Lib/N21_3InnovationRead.lean
+new file mode 100644
+index 00000000..6fe0fa82
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3InnovationRead.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N21_3CircleInnovation
++import IGBlueprint.Lib.N21_3PastVisible
++import IGBlueprint.Lib.N21_3FiniteInnovation
++
++set_option autoImplicit false
++set_option maxHeartbeats 700000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N20_0
++
++local instance : Fact (0<fullTurn) := ⟨by unfold fullTurn;positivity⟩
++
++def reconstructPhasePast (p : Seed) (hp : p.good) {s t : ℝ} (hst : s ≤ t)
++    (z : VisibleRec × (Icc s t→AddCircle p.r)) : (ℝ→ℝ)×AddCircle fullTurn :=
++  letI : Fact (0<p.r) := ⟨N21_2.seed_r_pos hp⟩
++  let A := readPhasePast p s z.1
++  (fun u=>A.1 u+futureNoiseRead hst z.2 u-futureNoiseRead hst z.2 t,
++    A.2+((futureNoiseRead hst z.2 t-p.b*(t-s))/(cc p+uu p):ℝ))
++
++theorem measurable_reconstructPhasePast (p : Seed) (hp : p.good) {s t : ℝ} (hst : s ≤ t) :
++    Measurable (reconstructPhasePast p hp hst) := by
++  letI : Fact (0<p.r) := ⟨N21_2.seed_r_pos hp⟩
++  have hA : Measurable (fun z : VisibleRec × (Icc s t→AddCircle p.r)=>readPhasePast p s z.1) :=
++    (measurable_readPhasePast p s).comp measurable_fst
++  have hF (u : ℝ) : Measurable (fun z : VisibleRec × (Icc s t→AddCircle p.r)=>futureNoiseRead hst z.2 u) :=
++    (measurable_futureNoiseRead hst u).comp measurable_snd
++  exact (Measurable.of_eval fun u=>(((measurable_pi_apply u).comp hA.fst).add (hF u)).sub (hF t)).prodMk
++    (hA.snd.add (AddCircle.measurable_mk'.comp ((hF t).sub_const _ |>.div_const _)))
++
++theorem phasePast_ae_innovation {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) {s t : ℝ} (hst : s ≤ t) :
++    actualPhasePast p t=ᵐ[J] reconstructPhasePast p hp hst ∘ innovationRecord p s t := by
++  letI : Fact (0<p.r) := ⟨N21_2.seed_r_pos hp⟩
++  filter_upwards [phasePast_ae_visible hp hJ s,ae_phaseCircle_increment hp hJ s t] with x hx hφ
++  have hF (u : ℝ) := futureNoiseRead_actual hp hst x u
++  have hFt : futureNoiseRead hst (fun v : Icc s t=>circleDelta p s v x) t=actualNoise p t x-actualNoise p s x := by
++    simpa [min_self,max_eq_right hst] using hF t
++  change actualPhasePast p t x=
++    ((fun u=>(readPhasePast p s (VisibleRecord p s x)).1 u+
++      futureNoiseRead hst (fun v : Icc s t=>circleDelta p s v x) u-
++      futureNoiseRead hst (fun v : Icc s t=>circleDelta p s v x) t),
++      (readPhasePast p s (VisibleRecord p s x)).2+
++        ((futureNoiseRead hst (fun v : Icc s t=>circleDelta p s v x) t-p.b*(t-s))/(cc p+uu p):ℝ))
++  rw [← show actualPhasePast p s x=readPhasePast p s (VisibleRecord p s x) from hx]
++  apply Prod.ext
++  · funext u
++    simp only [actualPhasePast,pastNoiseRead,hFt,hF,min_self,max_eq_right hst]
++    by_cases hu : u ≤ s
++    · rw [min_eq_right (hu.trans hst),min_eq_right hu,max_eq_left hu]
++      ring
++    · have hsu := le_of_not_ge hu
++      rw [min_eq_left hsu,max_eq_right (le_min hst hsu)]
++      ring
++  · simpa [actualPhasePast,hFt] using hφ
++
++theorem readSigma_of_read {Ω H K : Type} [MeasurableSpace Ω] [MeasurableSpace H] [MeasurableSpace K]
++    {P : Measure Ω} {F : Ω→H} {G : Ω→K} (hG : Measurable[readSigma P F] G) :
++    readSigma P G≤readSigma P F := by
++  apply MeasurableSpace.generateFrom_le
++  intro A hA
++  obtain ⟨B,⟨C,hC,rfl⟩,hAB⟩ := hA.2
++  obtain ⟨D,hD,hBD⟩ := known_of_readSigma P F (hG hC)
++  exact MeasurableSpace.measurableSet_generateFrom ⟨hA.1,D,hD,(hAB.and hBD).mono fun _ h=>h.1.trans h.2⟩
++
++theorem visibleRecord_read_innovation {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) {s t : ℝ} (hst : s ≤ t) :
++    Measurable[readSigma J (innovationRecord p s t)] (VisibleRecord p t) := by
++  have hG : Measurable[readSigma J (innovationRecord p s t)] (actualPhasePast p t) :=
++    measurable_read_congr (measurable_actualPhasePast p t)
++      (measurable_readSigma J (measurable_reconstructPhasePast p hp hst)
++        ((measurable_reconstructPhasePast p hp hst).comp (measurable_innovationRecord p s t)) (fun _=>rfl))
++      (phasePast_ae_innovation hp hJ hst)
++  exact (visible_record_read_phasePast hp hJ t).mono (readSigma_of_read hG) le_rfl
++
++theorem observed_innovation_le {p : Seed} (hp : p.good) (J : Measure (PlanePair p)) (s t : ℝ) :
++    letI : Fact (0<p.r) := ⟨N21_2.seed_r_pos hp⟩
++    observed (innovationRecord p s t)≤allInnovation (visibleFilt p J) (noiseCircle p) s t := by
++  letI : Fact (0<p.r) := ⟨N21_2.seed_r_pos hp⟩
++  have h1 : Measurable[allInnovation (visibleFilt p J) (noiseCircle p) s t] (VisibleRecord p s) := (measurable_readSigma J measurable_id
++    (measurable_visibleRecord p s) (fun _=>rfl)).mono le_sup_left le_rfl
++  have h2 : Measurable[allInnovation (visibleFilt p J) (noiseCircle p) s t] (fun x : PlanePair p=>fun u : Icc s t=>circleDelta p s u x) := by
++    letI : MeasurableSpace (PlanePair p) := allInnovation (visibleFilt p J) (noiseCircle p) s t
++    apply Measurable.of_eval
++    intro u
++    have he : circleDelta p s u=circleIncrement (noiseCircle p) s u := by funext x;exact AddCircle.coe_sub p.r _ _
++    rw [he]
++    exact Measurable.of_comap_le ((le_iSup (fun v : Icc s t=>observed (circleIncrement (noiseCircle p) s v)) u).trans le_sup_right)
++  exact (h1.prodMk h2).comap_le
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3PastVisible.lean b/IGBlueprint/Lib/N21_3PastVisible.lean
+new file mode 100644
+index 00000000..a4cdee79
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3PastVisible.lean
+@@ -0,0 +1,116 @@
++import IGBlueprint.Lib.N21_3VisiblePast
++
++set_option autoImplicit false
++set_option maxHeartbeats 1600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N20_0
++
++theorem visible_gap_read_phasePast {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) {s t : ℝ} (hst : s ≤ t) :
++    Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=>(visibleRay p x.1).X s) := by
++  haveI := hJ.1
++  have hm : Measurable (fun x : PlanePair p=>(visibleRay p x.1).X s) :=
++    (measurable_pi_apply s).comp (measurable_planeX.comp ((measurable_visibleRay p).comp measurable_fst))
++  by_cases hr : p.ρ=0
++  · simpa [visibleRay,hr,PlaneRay.forget] using (measurable_const : Measurable[readSigma J (actualPhasePast p t)] (fun _ : PlanePair p=>(0:ℝ)))
++  have hu : uu p≠0 := by unfold uu;exact div_ne_zero hr (by positivity [hp.1])
++  have hObs : Measurable[readSigma J (actualPhasePast p t)] (actualPhasePast p t) := by
++    intro A hA
++    exact MeasurableSpace.measurableSet_generateFrom ⟨measurable_actualPhasePast p t hA,_,⟨A,hA,rfl⟩,ae_of_all _ fun _=>Iff.rfl⟩
++  have hB : Measurable[readSigma J (actualPhasePast p t)] (pastNoiseRead (actualNoise p) s) := by
++    refine (@measurable_pi_iff (PlanePair p) ℝ (fun _=>ℝ) (readSigma J (actualPhasePast p t)) _ _).2 ?_
++    intro v
++    have h1 : Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=> (actualPhasePast p t x).1 (min s v)) :=
++      (measurable_pi_apply _).comp hObs.fst
++    have h2 : Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=> (actualPhasePast p t x).1 s) :=
++      (measurable_pi_apply _).comp hObs.fst
++    convert h1.sub h2 using 1
++    funext x
++    simp only [actualPhasePast,pastNoiseRead,min_eq_right (min_le_left s v |>.trans hst),min_eq_right hst,Pi.sub_apply]
++    ring
++  have hGap := measurable_pastGapRead (q:=p.q) (μ:=p.μ) hp.2 (continuous_actualNoise p) s
++  rw [entrancePastSpace_eq_read] at hGap
++  apply measurable_read_congr (P:=J) (F:=actualPhasePast p t) hm (hGap.mono hB.comap_le le_rfl)
++  have hA := ae_actual_gap_pullback hp hu hJ
++  have hG := ae_pastGapRead_eq (q:=p.q) (μ:=p.μ) hp.2 (measurable_actualNoise p) (continuous_actualNoise p)
++    (fun n=>(actualNoise_cut hp hJ (-(n:ℝ))).1) s
++  filter_upwards [hA,hG] with x hx hy
++  simpa [visibleRay,hr,hx] using hy.symm
++
++def visiblePastDriver (p : Seed) (t : ℝ) (x : PlanePair p) (u : ℝ) :=
++  phaseAngle (phaseCircle p t x)+(pastNoiseRead (actualNoise p) t x u-p.b*(min t u-t))/(cc p+uu p)-
++    p.ρ/(p.ρ+2)*(visibleRay p x.1).X (min t u)
++
++theorem visiblePastDriver_cont {p : Seed} {x : PlanePair p} (hx : x.1.admissible) (t : ℝ) :
++    Continuous (visiblePastDriver p t x) := by
++  have hc := visibleRay_cont (p:=p) hx
++  have hB := continuous_actualNoise p x
++  have hX := hc.2
++  unfold visiblePastDriver pastNoiseRead
++  fun_prop
++
++theorem visiblePastDriver_cis {p : Seed} (hp : p.good) {x : PlanePair p}
++    (hx : x.1.admissible) {u t : ℝ} (hut : u ≤ t) :
++    cis (visiblePastDriver p t x u)=cis (x.1.U u) := by
++  have hd := (dd_pos p hp).ne'
++  have h := phaseReal_increment hp (e:=x.1) t u
++  have he : (actualNoise p u x-actualNoise p t x-p.b*(u-t))/(cc p+uu p)=phaseReal p x.1 u-phaseReal p x.1 t := by
++    apply (div_eq_iff hd).2
++    simp only [actualNoise,planeContinuous_eq_of_admissible hx]
++    linarith only [h]
++  have hphase : (phaseAngle (phaseCircle p t x) : AddCircle fullTurn)=(phaseReal p x.1 t:AddCircle fullTurn) := phaseAngle_coe _
++  have hX : p.ρ/(p.ρ+2)*(visibleRay p x.1).X u=p.ρ/(p.ρ+2)*x.1.X u := by
++    by_cases hr : p.ρ=0 <;> simp [visibleRay,hr]
++  have hc : (visiblePastDriver p t x u : AddCircle fullTurn)=(x.1.U u:AddCircle fullTurn) := by
++    unfold visiblePastDriver pastNoiseRead
++    rw [min_eq_right hut,he,hX,AddCircle.coe_sub,AddCircle.coe_add,hphase,← AddCircle.coe_add,
++      add_sub_cancel,phaseReal,AddCircle.coe_add,add_sub_cancel_right]
++  simpa only [circlePhase_coe] using congrArg circlePhase hc
++
++theorem visible_record_read_phasePast {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (t : ℝ) :
++    Measurable[readSigma J (actualPhasePast p t)] (VisibleRecord p t) := by
++  have hUm (u : ℝ) : Measurable (fun x : PlanePair p=>cis ((visibleRay p x.1).U u)) :=
++    N21_2.continuous_cis.measurable.comp ((measurable_pi_apply u).comp (measurable_planeU.comp ((measurable_visibleRay p).comp measurable_fst)))
++  have hηm (u : ℝ) : Measurable (fun x : PlanePair p=>(visibleRay p x.1).η u) :=
++    (measurable_pi_apply u).comp (measurable_planeη.comp ((measurable_visibleRay p).comp measurable_fst))
++  have hObs : Measurable[readSigma J (actualPhasePast p t)] (actualPhasePast p t) := by
++    intro A hA
++    exact MeasurableSpace.measurableSet_generateFrom ⟨measurable_actualPhasePast p t hA,_,⟨A,hA,rfl⟩,ae_of_all _ fun _=>Iff.rfl⟩
++  have hV : Measurable[readSigma J (actualPhasePast p t)] (visiblePastDriver p t) := by
++    refine (@measurable_pi_iff (PlanePair p) ℝ (fun _=>ℝ) (readSigma J (actualPhasePast p t)) _ _).2 ?_
++    intro u
++    exact ((measurable_phaseAngle.comp hObs.snd).add (((measurable_pi_apply u).comp hObs.fst).sub_const _ |>.div_const _)).sub
++      (measurable_const.mul (visible_gap_read_phasePast hp hJ (min_le_left t u)))
++  have hU (u : ℝ) (hu : u ≤ t) : Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=>cis ((visibleRay p x.1).U u)) := by
++    apply measurable_read_congr (P:=J) (F:=actualPhasePast p t) (hUm u)
++      (N21_2.continuous_cis.measurable.comp ((measurable_pi_apply u).comp hV))
++    filter_upwards [hJ.2.2.1] with x hx
++    simp only [Function.comp_apply]
++    rw [visiblePastDriver_cis hp hx hu]
++    by_cases hr : p.ρ=0 <;> simp [visibleRay,hr,PlaneRay.forget]
++  have hη (u : ℝ) (hu : u ≤ t) : Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=>(visibleRay p x.1).η u) := by
++    apply measurable_read_congr (P:=J) (F:=actualPhasePast p t) (hηm u)
++      ((measurable_exteriorTipM u).comp hV)
++    filter_upwards [hJ.2.2.1] with x hx
++    have he := exteriorTipM_of_prefix (fun T=>(hx.2 T).1) (visiblePastDriver_cont hx t)
++      (fun r hr=>visiblePastDriver_cis hp hx (hr.trans hu))
++    simp only [Function.comp_apply]
++    rw [he]
++    by_cases hr : p.ρ=0 <;> simp [visibleRay,hr,PlaneRay.forget]
++  have hP : Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=>(visibleRay p x.1).past t) := by
++    refine (@measurable_pi_iff (PlanePair p) ℝ (fun _=>ℂ × ℝ × ℂ) (readSigma J (actualPhasePast p t)) _ _).2 ?_
++    intro u
++    exact (hU _ (min_le_right u t)).prodMk
++      ((visible_gap_read_phasePast hp hJ (min_le_right u t)).prodMk (hη _ (min_le_right u t)))
++  have hw : Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=>(visibleRay p x.1).w t) :=
++    (Complex.measurable_arg.comp (hU t le_rfl)).neg
++  have hv : Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=>(visibleRay p x.1).v t) :=
++    hw.sub (visible_gap_read_phasePast hp hJ (le_refl t))
++  change Measurable[readSigma J (actualPhasePast p t)] (fun x : PlanePair p=>(visibleRay p x.1).record p.ρ t)
++  exact measurable_const.prodMk (hP.prodMk ((measurable_reciprocal p.ρ).comp (hw.prodMk hv)))
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3ProtectedReads.lean b/IGBlueprint/Lib/N21_3ProtectedReads.lean
+new file mode 100644
+index 00000000..ce8ad4b6
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ProtectedReads.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N21_3ReferenceRecord
++import IGBlueprint.Lib.N21_3PlaneTwistedMean
++import IGBlueprint.Lib.N21_3TwistedProjection
++import IGBlueprint.Lib.N21_3Global
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N21_2 QuantumZipper.CA.Koebe
++
++abbrev CenterRec := ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord
++
++theorem plane_greenCov_lin_tests {e : PlaneRay} (he : e.generated) (t : ℝ)
++    (f g : PlaneTest) (a : ℝ) :
++    greenCov (e.outside t) (a • f+g : PlaneTest) (a • f+g : PlaneTest)=
++      a^2*greenCov (e.outside t) f f+2*a*greenCov (e.outside t) f g+greenCov (e.outside t) g g := by
++  exact plane_greenCov_lin he t f g a
++
++theorem reference_cross_read {p : Seed} (hp : p.good) {J K : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (hK : PlanePrescription p K) (hKray : K.map Prod.fst=p.rayLaw)
++    (t : ℝ) (f g : PlaneTest) (hf : mass f=0) (hg : resonant p.r g) :
++    ∃ c : CenterRec→ℝ, Measurable c ∧
++      (∀ᵐ x∂J,c (VisibleRecord p t x)=greenCov (x.1.outside t) f g) ∧
++      (∀ᵐ x∂K,c (VisibleRecord p t x)=greenCov (x.1.outside t) f g) := by
++  have hres (a : ℝ) : resonant p.r (a • f+g) := by
++    rw [resonant,mass_lin_test,hf,mul_zero,zero_add]
++    exact hg
++  obtain ⟨a,ha,haJ,haK⟩ := reference_variance_read hp hJ hK hKray t _ (hres 1)
++  obtain ⟨b,hb,hbJ,hbK⟩ := reference_variance_read hp hJ hK hKray t _ (hres (-1))
++  refine ⟨fun z=>(a z-b z)/4,(ha.sub hb).div_const _,?_,?_⟩
++  · filter_upwards [haJ,hbJ,hJ.2.2.1] with x hx hy he
++    rw [hx,hy,plane_greenCov_lin_tests (fun T=>(he.2 T).1) t f g 1,plane_greenCov_lin_tests (fun T=>(he.2 T).1) t f g (-1)]
++    ring
++  · filter_upwards [haK,hbK,hK.2.2.1] with x hx hy he
++    rw [hx,hy,plane_greenCov_lin_tests (fun T=>(he.2 T).1) t f g 1,plane_greenCov_lin_tests (fun T=>(he.2 T).1) t f g (-1)]
++    ring
++
++theorem reference_center_char {p : Seed} (hp : p.good) {J K : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (hK : PlanePrescription p K) (hKray : K.map Prod.fst=p.rayLaw)
++    (ψ : LQGMetric.TestOn puncPlane) (hψ1 : ∫ z,ψ z=1) {δ T : ℝ}
++    (hδ : δ < koebeCovConst * Real.exp (-T)) (hsupp : ∀ z,δ < ‖z‖→ψ z=0)
++    (hrad : ∀ (c : Circle) (y : ℂ),ψ (c*y)=ψ y) {ξ : ℝ}
++    (hξ : ∃ k : ℤ,p.r*ξ=2*π*k) {t : ℝ} (ht : t ≤ T) :
++    ∃ z : CenterRec→ℂ,Measurable z ∧
++      (∀ᵐ x∂J,z (VisibleRecord p t x)=J[fun x=>x.2.character (ξ • planeTest ψ)|recFilt J p.ρ t] x) ∧
++      (∀ᵐ x∂K,z (VisibleRecord p t x)=K[fun x=>x.2.character (ξ • planeTest ψ)|recFilt K p.ρ t] x) := by
++  haveI := hK.1
++  let g := ξ • planeTest ψ
++  have hg : resonant p.r g := resonant_smul_planeTest ψ hψ1 hξ
++  have hgm : Measurable (fun x : PlanePair p=>x.2.character g) :=
++    (measurable_character (seed_r_pos hp) hg).comp measurable_snd
++  have hgi : Integrable (fun x : PlanePair p=>x.2.character g) K :=
++    Integrable.of_bound hgm.aestronglyMeasurable 1 (ae_of_all _ fun x=>by unfold ModField.character;rw [IGBlueprint.Lib.norm_cis])
++  obtain ⟨c,hcm,hc⟩ := exists_record_condExp ((measurable_fixed_record p t).comp measurable_fst) hgi
++  let z := c ∘ fullRecordRead p t
++  have hzm : Measurable z := hcm.comp (measurable_fullRecordRead p t)
++  have hKz : ∀ᵐ x∂K,z (VisibleRecord p t x)=K[fun x=>x.2.character g|recFilt K p.ρ t] x := by
++    filter_upwards [hc,ae_fullRecordRead hp hKray t] with x hx hy
++    change c (fullRecordRead p t (VisibleRecord p t x))=_
++    rw [← show x.1.record p.ρ t=fullRecordRead p t (VisibleRecord p t x) from hy]
++    exact hx.symm
++  have hKform := condExp_char_center hK ψ hψ1 hδ hsupp hrad hξ ht
++  have hKvis : ∀ᵐ x∂K,z ((visibleRay p x.1).record p.ρ t)=
++      Complex.exp (I*((ξ*centerValue (visibleRay p x.1) p t:ℝ):ℂ))*
++        (Real.exp (-(ξ^2*greenCov ((visibleRay p x.1).outside t) (planeTest ψ) (planeTest ψ))/2):ℂ) := by
++    filter_upwards [hKz,hKform] with x hx hy
++    rw [visible_centerValue,visible_outside]
++    exact hx.trans hy
++  have hJform := condExp_char_center hJ ψ hψ1 hδ hsupp hrad hξ ht
++  refine ⟨z,hzm,?_,hKz⟩
++  filter_upwards [ae_visible_transfer hp hJ hK (P:=fun e=>z (e.record p.ρ t)=
++      Complex.exp (I*((ξ*centerValue e p t:ℝ):ℂ))*
++        (Real.exp (-(ξ^2*greenCov (e.outside t) (planeTest ψ) (planeTest ψ))/2):ℂ)) hKvis,
++    hJform] with x hx hy
++  rw [visible_centerValue,visible_outside] at hx
++  exact hx.trans hy.symm
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3PullMean.lean b/IGBlueprint/Lib/N21_3PullMean.lean
+new file mode 100644
+index 00000000..0f3105df
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3PullMean.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N21_3MappedMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint
++
++theorem pull_condExp_record {Ω Y H E : Type} [MeasurableSpace Ω] [MeasurableSpace Y]
++    [MeasurableSpace H] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
++    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
++    {P : Measure Ω} [IsFiniteMeasure P] {R : Ω→Y} (hR : Measurable R)
++    {F : Y→H} (hF : Measurable F)
++    {a : H→E} (ha : Measurable a) {b : Y→E} (hb : Measurable b)
++    (hbi : Integrable b (P.map R)) (hai : Integrable (a ∘ F) (P.map R))
++    (he : (P.map R)[b|readSigma (P.map R) F]=ᵐ[P.map R] a ∘ F) :
++    P[b ∘ R|readSigma P (F ∘ R)]=ᵐ[P] a ∘ F ∘ R := by
++  have hbiP := (integrable_map_measure hb.aestronglyMeasurable hR.aemeasurable).1 hbi
++  have haiP := (integrable_map_measure (ha.comp hF).aestronglyMeasurable hR.aemeasurable).1 hai
++  have hm : Measurable[readSigma P (F ∘ R)] (a ∘ F ∘ R) :=
++    measurable_readSigma P ha (ha.comp (hF.comp hR)) (fun _=>rfl)
++  symm
++  refine ae_eq_condExp_of_forall_setIntegral_eq (readSigma_le P (F ∘ R)) hbiP
++    (fun _ _ _=>haiP.integrableOn) (fun A hA _=>?_) hm.aestronglyMeasurable
++  obtain ⟨B,hB,hAB⟩ := known_of_readSigma P (F ∘ R) hA
++  have hAB' : A=ᵐ[P] B := hAB.mono fun _ h=>propext h
++  obtain ⟨C,hC,rfl⟩ := hB
++  have hC' : MeasurableSet[readSigma (P.map R) F] (F ⁻¹' C) :=
++    MeasurableSpace.measurableSet_generateFrom ⟨hF hC,_,⟨C,hC,rfl⟩,ae_of_all _ fun _=>Iff.rfl⟩
++  rw [setIntegral_congr_set hAB',setIntegral_congr_set hAB']
++  change (∫ x in R ⁻¹' (F ⁻¹' C),(a ∘ F) (R x) ∂P)=∫ x in R ⁻¹' (F ⁻¹' C),b (R x) ∂P
++  rw [← setIntegral_map (hF hC) hai.aestronglyMeasurable hR.aemeasurable,
++    ← setIntegral_map (hF hC) hbi.aestronglyMeasurable hR.aemeasurable,
++    integral_congr_ae (ae_restrict_of_ae he.symm),
++    setIntegral_condExp (readSigma_le (P.map R) F) hbi hC']
++
++theorem transfer_mean_tower {Ω Y H E : Type} [MeasurableSpace Ω] [MeasurableSpace Y]
++    [MeasurableSpace H] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
++    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
++    {P Q : Measure Ω} [IsFiniteMeasure P] [IsFiniteMeasure Q] {R : Ω→Y} (hR : Measurable R)
++    (hlaw : P.map R=Q.map R)
++    {F G : Y→H} (hF : Measurable F) (hG : Measurable G) (hle : observed F≤observed G)
++    {X : Ω→E} (hX : Integrable X Q) {a b : H→E} (ha : Measurable a) (hb : Measurable b)
++    (hae : Q[X|readSigma Q (F ∘ R)]=ᵐ[Q] a ∘ F ∘ R)
++    (hbe : Q[X|readSigma Q (G ∘ R)]=ᵐ[Q] b ∘ G ∘ R) :
++    P[b ∘ G ∘ R|readSigma P (F ∘ R)]=ᵐ[P] a ∘ F ∘ R := by
++  have hai : Integrable (a ∘ F ∘ R) Q := integrable_condExp.congr hae
++  have hbi : Integrable (b ∘ G ∘ R) Q := integrable_condExp.congr hbe
++  have hai' := (integrable_map_measure (ha.comp hF).aestronglyMeasurable hR.aemeasurable).2 hai
++  have hbi' := (integrable_map_measure (hb.comp hG).aestronglyMeasurable hR.aemeasurable).2 hbi
++  have ht := mapped_mean_tower hR hF hG hle hX ha hb hae hbe
++  rw [← hlaw] at hai' hbi' ht
++  exact pull_condExp_record hR hF ha (hb.comp hG) hbi' hai' ht
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3ReferenceRecord.lean b/IGBlueprint/Lib/N21_3ReferenceRecord.lean
+new file mode 100644
+index 00000000..3745c77e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ReferenceRecord.lean
+@@ -0,0 +1,71 @@
++import IGBlueprint.Lib.N21_3VisibleTransfer
++import IGBlueprint.Lib.N21_3CenterReads
++import IGBlueprint.Lib.N21_3TestMean
++import IGBlueprint.Lib.N21_3Third
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N21_2
++
++def fullRecordRead (p : Seed) (t : ℝ) (z : ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord) :=
++  if p.ρ=0 then recMap p.ρ t (z.1,markMap t (fun u=>((z.2.1 u).1,(z.2.1 u).2.2)),z.2.2) else z
++
++theorem measurable_fullRecordRead (p : Seed) (t : ℝ) : Measurable (fullRecordRead p t) := by
++  unfold fullRecordRead
++  split_ifs
++  · have h (u : ℝ) : Measurable (fun z : ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord=>z.2.1 u) :=
++      (measurable_pi_apply u).comp measurable_snd.fst
++    exact (measurable_recMap p.ρ t).comp (measurable_fst.prodMk
++      (((measurable_markMap t).comp (Measurable.of_eval fun u=>(h u).fst.prodMk (h u).snd.snd)).prodMk measurable_snd.snd))
++  · exact measurable_id
++
++theorem ae_fullRecordRead {p : Seed} (hp : p.good) {K : Measure (PlanePair p)}
++    (hKray : K.map Prod.fst=p.rayLaw) (t : ℝ) :
++    (fun x : PlanePair p=>x.1.record p.ρ t)=ᵐ[K] fullRecordRead p t ∘ VisibleRecord p t := by
++  filter_upwards [ae_of_ae_map (measurable_fst : Measurable (Prod.fst : PlanePair p→PlaneRay)).aemeasurable
++      (hKray.symm ▸ ae_passive p hp)] with x hx
++  by_cases hr : p.ρ=0
++  · have hP : (fun u=>((VisibleRecord p t x).2.1 u |>.1,(VisibleRecord p t x).2.1 u |>.2.2))=x.1.unmarked t := by
++      funext u
++      simp only [VisibleRecord,visibleRay,if_pos hr,PlaneRay.forget,PlaneRay.record,PlaneRay.past,PlaneRay.unmarked]
++    simp only [fullRecordRead,if_pos hr,Function.comp_apply,hP,markMap_unmarked hx.1 hx.2]
++    have hh := record_eq x.1 p.ρ (s:=t) (t:=t) le_rfl
++    rw [hh]
++    rfl
++  · simp [fullRecordRead,VisibleRecord,visibleRay,hr]
++
++theorem reference_variance_read {p : Seed} (hp : p.good) {J K : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (hK : PlanePrescription p K)
++    (hKray : K.map Prod.fst=p.rayLaw) (t : ℝ) (g : PlaneTest) (hg : resonant p.r g) :
++    ∃ c : (ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord)→ℝ,Measurable c ∧
++      (∀ᵐ x∂J,c (VisibleRecord p t x)=greenCov (x.1.outside t) g g) ∧
++      (∀ᵐ x∂K,c (VisibleRecord p t x)=greenCov (x.1.outside t) g g) := by
++  haveI := hK.1
++  let X (x : PlanePair p) := x.2.character g
++  have hXm : Measurable X := (measurable_character (seed_r_pos hp) hg).comp measurable_snd
++  have hXi : Integrable X K := Integrable.of_bound hXm.aestronglyMeasurable 1
++    (ae_of_all _ fun x=>by unfold X ModField.character; rw [IGBlueprint.Lib.norm_cis])
++  obtain ⟨c,hcm,hc⟩ := exists_record_condExp ((measurable_fixed_record p t).comp measurable_fst) hXi
++  obtain ⟨M,hM,hχ⟩ := exists_charMart K hK
++  let v z := -2*Real.log ‖c (fullRecordRead p t z)‖
++  have hvm : Measurable v := measurable_const.mul (Real.measurable_log.comp
++    ((hcm.comp (measurable_fullRecordRead p t)).norm))
++  have hKv : ∀ᵐ x∂K,v (VisibleRecord p t x)=greenCov (x.1.outside t) g g := by
++    filter_upwards [hc,(hχ g hg).2 t,ae_fullRecordRead hp hKray t] with x hx hy hz
++    have he : c (fullRecordRead p t (VisibleRecord p t x))=charGaussian (M t x g) (greenCov (x.1.outside t) g g) := by
++      rw [← show x.1.record p.ρ t=fullRecordRead p t (VisibleRecord p t x) from hz]
++      exact hx.symm.trans hy
++    unfold v
++    rw [he,norm_charGaussian_cm,Real.log_exp]
++    ring
++  have hKv' : ∀ᵐ x∂K,v ((visibleRay p x.1).record p.ρ t)=greenCov ((visibleRay p x.1).outside t) g g := by
++    filter_upwards [hKv] with x hx
++    rwa [visible_outside]
++  refine ⟨v,hvm,?_,hKv⟩
++  filter_upwards [ae_visible_transfer hp hJ hK (P:=fun e=>v (e.record p.ρ t)=greenCov (e.outside t) g g) hKv'] with x hx
++  rwa [visible_outside] at hx
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3VisiblePast.lean b/IGBlueprint/Lib/N21_3VisiblePast.lean
+new file mode 100644
+index 00000000..592fbfc4
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3VisiblePast.lean
+@@ -0,0 +1,107 @@
++import IGBlueprint.Lib.N21_3VisibleRecord
++import IGBlueprint.Lib.N21_3CenterLift
++
++set_option autoImplicit false
++set_option maxHeartbeats 400000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N20_0
++
++theorem measurable_read_congr {Ω H Y : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    [MeasurableSpace Y] {P : Measure Ω} {F : Ω→H} {f g : Ω→Y}
++    (hf : Measurable f) (hg : Measurable[readSigma P F] g) (he : f=ᵐ[P] g) :
++    Measurable[readSigma P F] f := by
++  intro A hA
++  obtain ⟨B,hB,hAB⟩ := known_of_readSigma P F (hg hA)
++  refine MeasurableSpace.measurableSet_generateFrom ⟨hf hA,B,hB,?_⟩
++  filter_upwards [he,hAB] with x hx hy
++  simpa only [mem_preimage,hx] using hy
++
++def actualPhasePast (p : Seed) (s : ℝ) (x : PlanePair p) :=
++  (pastNoiseRead (actualNoise p) s x,phaseCircle p s x)
++
++theorem measurable_actualPhasePast (p : Seed) (s : ℝ) : Measurable (actualPhasePast p s) :=
++  (measurable_pastNoiseRead (measurable_actualNoise p) s).prodMk (measurable_phaseCircle p s)
++
++theorem visibleRay_generated {p : Seed} {e : PlaneRay} (he : e.generated) :
++    (visibleRay p e).generated := by
++  unfold visibleRay
++  split_ifs
++  · exact forget_generated he
++  · exact he
++
++theorem visibleRay_cont {p : Seed} {e : PlaneRay} (he : e.admissible) :
++    visibleRay p e ∈ planeCont := by
++  have hc := admissible_cont he
++  by_cases hr : p.ρ=0
++  · simp only [visibleRay,if_pos hr,PlaneRay.forget]
++    exact ⟨hc.1,continuous_const⟩
++  · simpa [visibleRay,hr] using hc
++
++theorem visible_phaseReal (p : Seed) (e : PlaneRay) (s : ℝ) :
++    phaseReal p (visibleRay p e) s=phaseReal p e s := by
++  by_cases hr : p.ρ=0 <;> simp [visibleRay,hr,phaseReal,PlaneRay.forget]
++
++abbrev VisibleRec := ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord
++
++def readPhasePast (p : Seed) (s : ℝ) (z : VisibleRec) : (ℝ→ℝ)×AddCircle fullTurn :=
++  ((fun v=> -(cc p+uu p)*liftInc (fun w=>(z.2.1 w).1) (min s v) (s-min s v)+
++        uu p*((z.2.1 (min s v)).2.1-(z.2.1 s).2.1)+p.b*(min s v-s)),
++    (((z.2.1 s).1.arg+p.ρ/(p.ρ+2)*(z.2.1 s).2.1):ℝ))
++
++theorem measurable_readPhasePast (p : Seed) (s : ℝ) : Measurable (readPhasePast p s) := by
++  have hEval (u : ℝ) : Measurable (fun z : VisibleRec=>z.2.1 u) :=
++    (measurable_pi_apply u).comp measurable_snd.fst
++  unfold readPhasePast
++  refine (Measurable.of_eval fun v=>?_).prodMk ?_
++  · let u := min s v
++    have hG : Measurable (fun z : VisibleRec=>fun w : ℝ=>((z.2.1 w).1,(z.2.1 w).2.2)) :=
++      Measurable.of_eval fun w=>(hEval w).fst.prodMk (hEval w).snd.snd
++    have hL := (measurable_liftInc u (s-u)).comp hG
++    change Measurable (fun z : VisibleRec=>liftInc (fun w=>(z.2.1 w).1) u (s-u)) at hL
++    exact ((measurable_const.mul hL).add (measurable_const.mul ((hEval u).snd.fst.sub (hEval s).snd.fst))).add measurable_const
++  · exact AddCircle.measurable_mk'.comp ((Complex.measurable_arg.comp (hEval s).fst).add
++      (measurable_const.mul (hEval s).snd.fst))
++
++theorem phasePast_ae_visible {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (s : ℝ) :
++    actualPhasePast p s=ᵐ[J] readPhasePast p s ∘ VisibleRecord p s := by
++  filter_upwards [hJ.2.2.1] with x hx
++  let e := visibleRay p x.1
++  have hc := visibleRay_cont (p:=p) hx
++  apply Prod.ext
++  · funext v
++    let u := min s v
++    have hCl : Continuous (fun w=>e.U (min w s)) := hc.1.1.comp (continuous_id.min continuous_const)
++    have hu_le : u ≤ s := min_le_left _ _
++    have hu : min u s=u := min_eq_left hu_le
++    have hlift : liftInc (fun w=>cis (e.U (min w s))) u (s-u)=e.U s-e.U u := by
++      rw [liftInc_eq hCl u (sub_nonneg.2 hu_le)]
++      rw [show u+(s-u)=s by ring,min_self,hu]
++    change actualNoise p u x-actualNoise p s x =
++      -(cc p+uu p)*liftInc (fun w=>cis (e.U (min w s))) u (s-u)+
++        uu p*(e.X (min u s)-e.X (min s s))+p.b*(u-s)
++    rw [hlift,hu,min_self]
++    simp only [actualNoise,planeContinuous_eq_of_admissible hx,← visible_centerValue p x.1 u,
++      ← visible_centerValue p x.1 s,← visible_centerValue p x.1 0]
++    change centerValue e p u-centerValue e p 0-(centerValue e p s-centerValue e p 0)=_
++    simp only [centerValue_explicit,PlaneRay.V]
++    ring
++  · apply coe_eq_of_cis_eq
++    simp only [VisibleRecord,PlaneRay.record,PlaneRay.past,min_self]
++    change cis (phaseReal p x.1 s)=cis ((cis (e.U s)).arg+p.ρ/(p.ρ+2)*e.X s)
++    rw [← visible_phaseReal p x.1 s]
++    change cis (e.U s+p.ρ/(p.ρ+2)*e.X s)=cis (fracTurn (e.U s)+p.ρ/(p.ρ+2)*e.X s)
++    rw [N21_2.cis_add,N21_2.cis_add,N24_5Scale.cis_fracTurn]
++
++theorem phasePast_read_visible {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (s : ℝ) :
++    Measurable[readSigma J (VisibleRecord p s)] (actualPhasePast p s) :=
++  measurable_read_congr (measurable_actualPhasePast p s)
++    (measurable_readSigma J (measurable_readPhasePast p s)
++      ((measurable_readPhasePast p s).comp (measurable_visibleRecord p s)) (fun _=>rfl))
++    (phasePast_ae_visible hp hJ s)
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3VisibleTwist.lean b/IGBlueprint/Lib/N21_3VisibleTwist.lean
+new file mode 100644
+index 00000000..da75b902
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3VisibleTwist.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N21_3ProtectedReads
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N21_2
++
++theorem visible_twisted_mean {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (t : ℝ) (f g : PlaneTest) (hf : mass f=0) (hg : resonant p.r g)
++    {z : CenterRec→ℂ} {c : CenterRec→ℝ} (hzm : Measurable z) (hcm : Measurable c)
++    (hz : (fun x=>z (VisibleRecord p t x))=ᵐ[J] J[fun x=>x.2.character g|recFilt J p.ρ t])
++    (hc : ∀ᵐ x∂J,c (VisibleRecord p t x)=greenCov (x.1.outside t) f g) :
++    J[fun x=>x.2.character g*(I*(x.2.rep f:ℂ))|readSigma J (VisibleRecord p t)]=ᵐ[J]
++      fun x=>z (VisibleRecord p t x)*(I*(J[fun y=>y.2.rep f|readSigma J (VisibleRecord p t)] x:ℂ)-
++        (c (VisibleRecord p t x):ℂ)) := by
++  haveI := hJ.1
++  let X (x : PlanePair p) := x.2.rep f
++  let Y (x : PlanePair p) := x.2.character g*(I*(X x:ℂ))
++  let Z := z ∘ VisibleRecord p t
++  let C (x : PlanePair p) := Z x*(c (VisibleRecord p t x):ℂ)
++  have hX := integrable_tested_field_zeroMass hp hJ f hf
++  have hχm : Measurable (fun x : PlanePair p=>x.2.character g) :=
++    (measurable_character (seed_r_pos hp) hg).comp measurable_snd
++  have hχb (x : PlanePair p) : ‖x.2.character g‖ ≤ 1 := by unfold ModField.character;rw [IGBlueprint.Lib.norm_cis]
++  have hY : Integrable Y J := ((Complex.ofRealCLM.integrable_comp hX).const_mul I).bdd_mul
++    hχm.aestronglyMeasurable (ae_of_all _ hχb)
++  have hZm : StronglyMeasurable[(readSigma J (VisibleRecord p t))] Z :=
++    (measurable_readSigma J hzm (hzm.comp (measurable_visibleRecord p t)) (fun _=>rfl)).stronglyMeasurable
++  have hCm : StronglyMeasurable[(readSigma J (VisibleRecord p t))] C :=
++    hZm.mul ((Complex.measurable_ofReal.comp
++      (measurable_readSigma J hcm (hcm.comp (measurable_visibleRecord p t)) (fun _=>rfl))).stronglyMeasurable)
++  have hZb : ∀ᵐ x∂J,‖Z x‖ ≤ 1 := by
++    have hχi := Integrable.of_bound (μ:=J) hχm.aestronglyMeasurable 1 (ae_of_all _ hχb)
++    have hN := norm_condExp_le (m:=(recFilt J p.ρ t)) (μ:=J) (fun x : PlanePair p=>x.2.character g)
++    have hle := condExp_mono (m:=(recFilt J p.ρ t)) hχi.norm (integrable_const (1:ℝ)) (ae_of_all _ hχb)
++    filter_upwards [hz,hN,hle] with x hx hy hw
++    change ‖Z x‖≤1
++    rw [show Z x=J[fun x=>x.2.character g|(recFilt J p.ρ t)] x from hx]
++    exact hy.trans (hw.trans_eq (by rw [condExp_const ((recFilt J p.ρ).le t)]))
++  obtain ⟨M,hM,hχ⟩ := exists_charMart J hJ
++  have htw := plane_twisted_mean hp hJ t (hM t).2 f g hf hg
++  have hm := plane_test_mean hp hJ t (hM t).2 f hf
++  have htw' : J[Y|(recFilt J p.ρ t)]=ᵐ[J] fun x=>Z x*(I*(J[X|(recFilt J p.ρ t)] x:ℂ))-C x := by
++    filter_upwards [htw,hm,hz,hc,(hχ g hg).2 t] with x hx hy hZx hcx hχx
++    change _=z (VisibleRecord p t x)*(I*(J[X|(recFilt J p.ρ t)] x:ℂ))-z (VisibleRecord p t x)*(c (VisibleRecord p t x):ℂ)
++    rw [show z (VisibleRecord p t x)=_ from hZx,hχx,show J[X|(recFilt J p.ρ t)] x=M t x f from hy,hcx,hx]
++    ring
++  have hP := condExp_project_twist (visibleRecord_filtration_le p J t) ((recFilt J p.ρ).le t)
++    hX hY hZm hCm hZb htw'
++  filter_upwards [hP] with x hx
++  change _=Z x*(I*(J[X|(readSigma J (VisibleRecord p t))] x:ℂ)-(c (VisibleRecord p t x):ℂ))
++  rw [hx]
++  dsimp [C]
++  ring
++
++end IGBlueprint.Lib.N21_3

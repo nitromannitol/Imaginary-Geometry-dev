@@ -1,0 +1,22 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:23:43: error(lean.unknownIdentifier): Unknown identifier `𝓝`
+
+Note: It is not possible to treat `𝓝` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:43:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:49:59: error: Application type mismatch: The argument
+  hStopped
+has type
+  ∀ᵐ (x : Ω) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+but is expected to have type
+  ∀ᵐ (x : Ω) ∂S, ?m.403 (I x)
+in the application
+  ae_map_continuous_pair_sigmaFinite hI hIc hStopped

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2CommonIncomingLocal
+#print axioms IGBlueprint.Lib.N59_2.local_trace_agreement_of_suffix

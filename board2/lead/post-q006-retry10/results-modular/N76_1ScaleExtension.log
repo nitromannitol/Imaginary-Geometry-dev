@@ -1,0 +1,9 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1ScaleExtension.lean:17:56: warning: Variable name `j` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _j
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'IGBlueprint.Lib.N76_1ScaleExtension.rightPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ScaleExtension.Edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ScaleExtension.ae_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]

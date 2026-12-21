@@ -1,0 +1,15 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1QuotientRestrictNamesDraft.lean:23:52: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  restrictField A (shift ?g ?c)
+in the target expression
+  reduceField r (restrictField A (anchorField r (unitTest O) T)) = reduceField r (restrictDist A T)
+
+A O : Window
+hAO : A ≤ O
+r : ℝ
+hr : 0 < r
+α : Test O
+hα : mass α = 1
+F : ModField O r → ModField A r := fun T => reduceField r (restrictDist A T.rep)
+hm : Measurable F
+T : Fld O
+⊢ reduceField r (restrictField A (anchorField r (unitTest O) T)) = reduceField r (restrictDist A T)

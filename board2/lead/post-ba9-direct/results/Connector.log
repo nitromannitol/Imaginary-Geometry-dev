@@ -1,0 +1,228 @@
+'IGBlueprint.Lib.N42_1ConnectorLaw.shift_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorLaw.connector_field_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:111:33: error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:133:10: error(lean.unknownIdentifier): Unknown constant `ENNReal.top_pos`
+'IGBlueprint.Lib.N42_1ForwardFresh.connector_open_fresh' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ForwardFresh.length_positive' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:165:4: error: Type mismatch
+  physical_flowLineXL_mem b.value b.changes x i
+has type
+  x + flowLineXL b.value b.changes x i ∈ insert x b.changes
+but is expected to have type
+  x + flowLineXL b.value b.changes x i ∈ insert x ↑b.changes
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:166:4: error: Type mismatch
+  physical_flowLineXR_mem b.value b.changes x j
+has type
+  x + flowLineXR b.value b.changes x j ∈ insert x b.changes
+but is expected to have type
+  x + flowLineXR b.value b.changes x j ∈ insert x ↑b.changes
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:211:10: error: Ambiguous term
+  exists_isForwardSol_neg_iff
+Possible interpretations:
+  Certify2426.exists_isForwardSol_neg_iff : (∃ u, IsForwardSol W ↑?m.333 ?m.334 u) ↔
+    ∃ u, IsForwardSol (fun s => -W s) ↑(-?m.333) ?m.334 u
+  
+  InteractingSLE.exists_isForwardSol_neg_iff : (∃ v, IsForwardSol (fun t => -W t) ↑(-?m.333) ?m.334 v) ↔
+    ∃ v, IsForwardSol W ↑?m.333 ?m.334 v
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:242:8: error: Ambiguous term
+  exists_isForwardSol_neg_iff
+Possible interpretations:
+  Certify2426.exists_isForwardSol_neg_iff : (∃ u, IsForwardSol W ↑?m.312 ?m.313 u) ↔
+    ∃ u, IsForwardSol (fun s => -W s) ↑(-?m.312) ?m.313 u
+  
+  InteractingSLE.exists_isForwardSol_neg_iff : (∃ v, IsForwardSol (fun t => -W t) ↑(-?m.312) ?m.313 v) ↔
+    ∃ v, IsForwardSol W ↑?m.312 ?m.313 v
+'IGBlueprint.Lib.N42_1PhysicalMarks.word_mark_physical' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.connector_mark_physical' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.alive_beyond_records' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.forward_real_order' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:290:49: error: unsolved goals
+a : Stage
+hg : a.generated
+hW : Continuous a.W
+h0 : a.W 0 = 0
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+s : Side
+x : ℝ
+hx : x ∈ s.ray
+hoff : extendFrom H (a.unzip T) ↑x ∉ a.track T
+W : ℝ → ℝ := a.realDriver
+hWc : Continuous W
+hz : W 0 = 0
+hη : IsLoewnerTraceLT W ↑T fun s => a.η s.toNNReal
+hηc : ContinuousOn (fun r => a.η r.toNNReal) (Icc 0 ↑T)
+p : ℂ := extendFrom H (a.unzip T) ↑x
+hcases :
+  p ∈ a.η '' Icc 0 T ∨
+    (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).im = 0 ∧
+      (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).re ≠ 0 ∧
+        ∃ u, IsForwardSol W (↑(extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).re) (↑T) u ∧ u ↑T = ↑x
+him : (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).im = 0
+hne : (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).re ≠ 0
+u : ℝ → ℂ
+hu : IsForwardSol W (↑(extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).re) (↑T) u
+he : u ↑T = ↑x
+⊢ p.im = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:296:23: error: Type mismatch: After simplification, term
+  hs.mp
+    (Eq.mp
+      (congrFun'
+        (congrArg Membership.mem
+          (congrArg ofPred
+            (funext fun x =>
+              Eq.trans (congrArg (LT.lt 0) (Eq.trans (neg_mul 1 x) (congrArg Neg.neg (one_mul x))))
+                Left.neg_pos_iff._simp_1)))
+        x)
+      hx)
+ has type
+  @LT.lt ℝ Real.instLT (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).re 0
+but is expected to have type
+  @LT.lt ℝ Real.instLT p.re 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:290:58: warning: This simp argument is unused:
+  him
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:341:10: error: Ambiguous term
+  exists_isForwardSol_neg_iff
+Possible interpretations:
+  Certify2426.exists_isForwardSol_neg_iff : (∃ u, IsForwardSol W ↑?m.440 ?m.441 u) ↔
+    ∃ u, IsForwardSol (fun s => -W s) ↑(-?m.440) ?m.441 u
+  
+  InteractingSLE.exists_isForwardSol_neg_iff : (∃ v, IsForwardSol (fun t => -W t) ↑(-?m.440) ?m.441 v) ↔
+    ∃ v, IsForwardSol W ↑?m.440 ?m.441 v
+'IGBlueprint.Lib.N42_1InverseOrder.inverse_live' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InverseOrder.inverse_live_outward' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:390:12: error(lean.invalidField): Invalid field notation: Type of
+  s
+is not known; cannot resolve field `ray`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Passage.ray`
+  • `Side.ray`
+  • `N15_6P.ray`
+  • `Thm18Asm.G1RC.WedgeGood.ray`
+  • `Theorem14.SB.Lk.CurveInputs.ray`
+  • `Theorem14.SB.Lk.CurveInputsW.ray`
+  • `Theorem14.SB.Lk.LiftCurveData.ray`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:391:8: error(lean.invalidField): Invalid field notation: Type of
+  s
+is not known; cannot resolve field `ray`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Passage.ray`
+  • `Side.ray`
+  • `N15_6P.ray`
+  • `Thm18Asm.G1RC.WedgeGood.ray`
+  • `Theorem14.SB.Lk.CurveInputs.ray`
+  • `Theorem14.SB.Lk.CurveInputsW.ray`
+  • `Theorem14.SB.Lk.LiftCurveData.ray`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:392:10: error(lean.invalidField): Invalid field notation: Type of
+  s
+is not known; cannot resolve field `ray`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Passage.ray`
+  • `Side.ray`
+  • `N15_6P.ray`
+  • `Thm18Asm.G1RC.WedgeGood.ray`
+  • `Theorem14.SB.Lk.CurveInputs.ray`
+  • `Theorem14.SB.Lk.CurveInputsW.ray`
+  • `Theorem14.SB.Lk.LiftCurveData.ray`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:393:14: error(lean.invalidField): Invalid field notation: Type of
+  s
+is not known; cannot resolve field `ray`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Passage.ray`
+  • `Side.ray`
+  • `N15_6P.ray`
+  • `Thm18Asm.G1RC.WedgeGood.ray`
+  • `Theorem14.SB.Lk.CurveInputs.ray`
+  • `Theorem14.SB.Lk.CurveInputsW.ray`
+  • `Theorem14.SB.Lk.LiftCurveData.ray`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:393:25: error(lean.invalidField): Invalid field notation: Type of
+  s
+is not known; cannot resolve field `ray`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Passage.ray`
+  • `Side.ray`
+  • `N15_6P.ray`
+  • `Thm18Asm.G1RC.WedgeGood.ray`
+  • `Theorem14.SB.Lk.CurveInputs.ray`
+  • `Theorem14.SB.Lk.CurveInputsW.ray`
+  • `Theorem14.SB.Lk.LiftCurveData.ray`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:415:9: error: Tactic `rcases` failed: `x✝ : ?m.13` is not an inductive datatype
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:459:18: error: unexpected token ':='; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:459:13: error: Function expected at
+  0
+but this term has type
+  ?m.37
+
+Note: Expected a function because this term is being applied to the argument
+  x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:459:7: error: Missing cases:
+_
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:484:46: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  N6_3Inv.uzChart ?m.55 ?m.56 (pt ↑x)
+in the target expression
+  N6_3Inv.uzChart a.realDriver (↑T) (realPt x) = pt (extendFrom H (a.unzip T) ↑x)
+
+c d : Cursor
+hc : Profile c
+a : Stage
+hg : a.generated
+hW : Continuous a.W
+h0 : a.W 0 = 0
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+hchart : d.chart = c.chart ∘ a.zipChart T
+htrace : d.past.trace = c.past.trace ∪ c.chart ∘ pt '' a.track T
+hz :
+  ContinuousOn (a.zipChart T) (closure half) ∧
+    MapsTo (a.zipChart T) (closure half) (closure half) ∧
+      (∀ z ∈ H, a.zipChart T (pt z) = pt (a.unzip T z)) ∧
+        a.zipChart T (pt 0) = pt (a.η T) ∧
+          a.zipChart T pole = pole ∧ EqOn (a.zipChart T) (N6_3Inv.uzChart a.realDriver ↑T) (closure half)
+x : ℝ
+⊢ N6_3Inv.uzChart a.realDriver (↑T) (realPt x) = pt (extendFrom H (a.unzip T) ↑x)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:503:2: error: No goals to be solved
+'IGBlueprint.Lib.N42_1RayProfile.free_fiber' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.selected_ray_fresh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.flow_profile' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:588:51: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean:613:13: error: Tactic `rcases` failed: `x✝ : ?m.147` is not an inductive datatype
+'IGBlueprint.Lib.N42_1ConnectorOpen.finite_connector_open' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

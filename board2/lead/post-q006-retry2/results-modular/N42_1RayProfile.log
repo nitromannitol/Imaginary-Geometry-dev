@@ -1,0 +1,119 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:56:41: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  h
+of type `z.im = 0 → False`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:105:84: error: linarith failed to find a contradiction
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+c : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hheight : c.heights k b u
+hc : Profile c.state.toCursor
+hw : c.state.w.ordered
+hn : ¬(c.state.turn k i.θ).ready
+w : Word := c.state.turn k i.θ
+s : Side := Outward.forward w i.atTie
+L : ℝ≥0∞ := Outward.lengthToVertex w s
+hordered : w.ordered
+hL : 0 < L
+x : ℝ
+hx : x ∈ (Outward.forward (c.state.turn k i.θ) i.atTie).ray
+hx0 : 0 < |x|
+ht : ¬L = ∞
+hLp : 0 < L.toReal
+a✝ : L.toReal ≤ (ENNReal.ofReal L.toReal).toReal / 2
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:108:23: error: unsolved goals
+case left
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+c : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hheight : c.heights k b u
+hc : Profile c.state.toCursor
+hw : c.state.w.ordered
+hn : ¬(c.state.turn k i.θ).ready
+w : Word := c.state.turn k i.θ
+s : Side := Outward.forward w i.atTie
+L : ℝ≥0∞ := Outward.lengthToVertex w s
+hordered : w.ordered
+hL : 0 < L
+x : ℝ
+hx : x ∈ (Outward.forward (c.state.turn k i.θ) i.atTie).ray
+hx0 : 0 < |x|
+d : ℝ
+hd0 : 0 < d
+hdx : d < |x|
+hdL : ENNReal.ofReal d < L
+y : ℝ := s.sign * d
+⊢ (match s with
+      | Side.left => -1
+      | Side.right => 1) *
+      d <
+    0
+
+case right
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+c : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hheight : c.heights k b u
+hc : Profile c.state.toCursor
+hw : c.state.w.ordered
+hn : ¬(c.state.turn k i.θ).ready
+w : Word := c.state.turn k i.θ
+s : Side := Outward.forward w i.atTie
+L : ℝ≥0∞ := Outward.lengthToVertex w s
+hordered : w.ordered
+hL : 0 < L
+x : ℝ
+hx : x ∈ (Outward.forward (c.state.turn k i.θ) i.atTie).ray
+hx0 : 0 < |x|
+d : ℝ
+hd0 : 0 < d
+hdx : d < |x|
+hdL : ENNReal.ofReal d < L
+y : ℝ := s.sign * d
+⊢ 0 <
+    match s with
+    | Side.left => -1
+    | Side.right => 1
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:123:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a.zipChart T (realPt x)
+in the target expression
+  a.zipChart T (pt ↑x) = pt (extendFrom H (a.unzip T) ↑x)
+
+c d : Cursor
+hc : Profile c
+a : Stage
+hg : a.generated
+hW : Continuous a.W
+h0 : a.W 0 = 0
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+hchart : d.chart = c.chart ∘ a.zipChart T
+htrace : d.past.trace = c.past.trace ∪ c.chart ∘ pt '' a.track T
+hz :
+  ContinuousOn (a.zipChart T) (closure half) ∧
+    MapsTo (a.zipChart T) (closure half) (closure half) ∧
+      (∀ z ∈ H, a.zipChart T (pt z) = pt (a.unzip T z)) ∧
+        a.zipChart T (pt 0) = pt (a.η T) ∧
+          a.zipChart T pole = pole ∧ EqOn (a.zipChart T) (N6_3Inv.uzChart a.realDriver ↑T) (closure half)
+x : ℝ
+⊢ a.zipChart T (pt ↑x) = pt (extendFrom H (a.unzip T) ↑x)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:166:72: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  h
+of type `v.im = 0 → False`
+'IGBlueprint.Lib.N42_1RayProfile.free_fiber' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.selected_ray_fresh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.flow_profile' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

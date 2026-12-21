@@ -1,0 +1,243 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperRetainedReconstructNextDraft.lean:28:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperRetainedReconstructNextDraft.lean:41:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperRetainedReconstructNextDraft.lean:52:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperRetainedReconstructNextDraft.lean:83:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (Ir ∘ fun a => (Ar a, a.2)) ?m.1076
+in the target expression
+  Measure.map Ir (Measure.map (fun x => ((R x, restrictDist G.A x.2), id x.2)) J) = J
+
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+P : Measure Ω
+inst✝² : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+p : Seed
+U V O : Window
+m : ℂ → ℝ
+hU : properData U m
+hV : exitWindow V U
+G : ExitSeamSetup U O (closure (points V))
+Lw : Kernel (Fld G.Y) (Fld G.E)
+inst✝¹ : IsMarkovKernel Lw
+hLw : Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.Y) (restrictDist G.E) ⇑Lw
+Lp : Kernel (Fld G.Y) (Fld G.EU)
+inst✝ : IsMarkovKernel Lp
+hLp : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) ⇑Lp
+J : Measure (ExitPair U)
+hJ : ExitPrescription p m V J
+this✝¹ : IsProbabilityMeasure J := hJ.left.left
+hUne : (points U).Nonempty
+hJc : ∀ᵐ (x : ExitPair U) ∂J, x.1 ∈ planeCont
+E : ExitPair U → PlaneCode × Fld U := fun x => (encodePlane x.1, x.2)
+D : PlaneCode × Fld U → ExitPair U := fun x => (decodePlane x.1, x.2)
+hE : Measurable E
+hD : Measurable D
+B : Measure (PlaneCode × Fld U) := Measure.map E J
+hBD : Measure.map D B = J
+this✝ : IsProbabilityMeasure B
+hRay : Measure.map (Prod.fst ∘ D) B = Measure.map Prod.fst J
+hGeom : ∀ᵐ (e : PlaneRay) ∂Measure.map Prod.fst J, e ∈ planeCont ∧ e.stoppedAt V
+τ : PlaneRay → ℝ := fun e => e.exitTime V
+hτ : exitStop V J τ
+R : ExitPair U → MarkedHistory
+hR : Measurable R
+hRH : R =ᵐ[J] fun x => (τ x.1, x.1.absolute (τ x.1))
+K : Kernel MarkedHistory (Fld U)
+hK : IsMarkovKernel K
+hGiven : Given J R Prod.snd ⇑K
+hCert :
+  ∀ᵐ (x : ExitPair U) ∂J,
+    Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+      Given (gffLaw U m) (restrictDist G.A) id ⇑(G.properGlue Lp) ∧
+        ∂Measure.map (restrictDist G.A)
+                (gffLaw U
+                  m)/∂Measure.map (restrictDist G.A)
+                (Measure.map (model 1 h)
+                  (P.prod ℙ)) =ᵐ[Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))]
+            ∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A)
+                    (gffLaw U
+                      m))/∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+              restrictDist G.Y ∧
+          Given (K (R x)) (restrictDist G.A) id ⇑(G.properGlue Lp) ∧
+            ∃ W,
+              IsProbabilityMeasure W ∧
+                Given W (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+                  (∃ MW,
+                      x.1.hasBanks p (τ x.1) ∧
+                        Represents MW (x.1.outside (τ x.1)) (x.1.mean p (τ x.1)) ∧
+                          ∀ (φ : PlaneTest),
+                            Measure.map (fun g => g φ) W =
+                              gaussianReal (MW φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                    ∃ c,
+                      c ≠ 0 ∧
+                        c ≠ ∞ ∧
+                          ((Measure.map (restrictDist G.A) (K (R x))).withDensity fun x =>
+                              ((∂Measure.map (restrictDist G.Y)
+                                        (Measure.map (restrictDist G.A)
+                                          (gffLaw U
+                                            m))/∂Measure.map (restrictDist G.Y)
+                                        (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+                                    restrictDist G.Y)
+                                  x)⁻¹) =
+                            c • Measure.map (restrictDist G.A) W
+this : IsMarkovKernel K := hK
+hL : ∀ᵐ (x : ExitPair U) ∂J, Given (K (R x)) (restrictDist G.A) id ⇑(G.properGlue Lp)
+hJoint :
+  Measure.map (fun x => ((R x, restrictDist G.A x.2), id x.2)) J =
+    Measure.map (fun x => (R x, restrictDist G.A x.2)) J ⊗ₘ (G.properGlue Lp).comap Prod.snd ⋯
+hRray : ∀ᵐ (x : ExitPair U) ∂J, (R x).2 = x.1
+A : ExitPair U → PlaneRay × DistOn G.A := fun z => (z.1, restrictDist G.A z.2)
+Ar : ExitPair U → MarkedHistory × DistOn G.A := fun z => (R z, restrictDist G.A z.2)
+Jr : Measure (PlaneRay × DistOn G.A) := Measure.map A J
+hA : Measurable A
+hAr : Measurable Ar
+I : (PlaneRay × Fld G.A) × Fld U → ExitPair U := fun z => (z.1.1, z.2)
+Ir : (MarkedHistory × Fld G.A) × Fld U → ExitPair U := fun z => (z.1.1.2, z.2)
+hI : Measurable I
+hIr : Measurable Ir
+f : ExitPair U → ℝ≥0∞
+hf : Measurable f
+g : PlaneRay × Fld G.A → ℝ≥0∞ := fun z => ∫⁻ (u : Fld U), f (z.1, u) ∂(G.properGlue Lp) z.2
+hg : Measurable g
+hRead : (Ir ∘ fun x => ((R x, restrictDist G.A x.2), id x.2)) =ᵐ[J] id
+⊢ Measure.map Ir (Measure.map (fun x => ((R x, restrictDist G.A x.2), id x.2)) J) = J
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperRetainedReconstructNextDraft.lean:84:40: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (x : (MarkedHistory × Fld G.A) × Fld U), (f ∘ Ir) x ∂?m.1105 ⊗ₘ ?m.1106
+in the target expression
+  ∫⁻ (a : (MarkedHistory × Fld G.A) × Fld U),
+      f (Ir a) ∂Measure.map (fun x => (R x, restrictDist G.A x.2)) J ⊗ₘ (G.properGlue Lp).comap Prod.snd ⋯ =
+    ∫⁻ (a : ExitPair U),
+      g
+        (A
+          a) ∂Measure.map Ir
+        (Measure.map (fun x => (R x, restrictDist G.A x.2)) J ⊗ₘ (G.properGlue Lp).comap Prod.snd ⋯)
+
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+P : Measure Ω
+inst✝² : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+p : Seed
+U V O : Window
+m : ℂ → ℝ
+hU : properData U m
+hV : exitWindow V U
+G : ExitSeamSetup U O (closure (points V))
+Lw : Kernel (Fld G.Y) (Fld G.E)
+inst✝¹ : IsMarkovKernel Lw
+hLw : Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.Y) (restrictDist G.E) ⇑Lw
+Lp : Kernel (Fld G.Y) (Fld G.EU)
+inst✝ : IsMarkovKernel Lp
+hLp : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) ⇑Lp
+J : Measure (ExitPair U)
+hJ : ExitPrescription p m V J
+this✝¹ : IsProbabilityMeasure J := hJ.left.left
+hUne : (points U).Nonempty
+hJc : ∀ᵐ (x : ExitPair U) ∂J, x.1 ∈ planeCont
+E : ExitPair U → PlaneCode × Fld U := fun x => (encodePlane x.1, x.2)
+D : PlaneCode × Fld U → ExitPair U := fun x => (decodePlane x.1, x.2)
+hE : Measurable E
+hD : Measurable D
+B : Measure (PlaneCode × Fld U) := Measure.map E J
+hBD : Measure.map D B = J
+this✝ : IsProbabilityMeasure B
+hRay : Measure.map (Prod.fst ∘ D) B = Measure.map Prod.fst J
+hGeom : ∀ᵐ (e : PlaneRay) ∂Measure.map Prod.fst J, e ∈ planeCont ∧ e.stoppedAt V
+τ : PlaneRay → ℝ := fun e => e.exitTime V
+hτ : exitStop V J τ
+R : ExitPair U → MarkedHistory
+hR : Measurable R
+hRH : R =ᵐ[J] fun x => (τ x.1, x.1.absolute (τ x.1))
+K : Kernel MarkedHistory (Fld U)
+hK : IsMarkovKernel K
+hGiven : Given J R Prod.snd ⇑K
+hCert :
+  ∀ᵐ (x : ExitPair U) ∂J,
+    Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+      Given (gffLaw U m) (restrictDist G.A) id ⇑(G.properGlue Lp) ∧
+        ∂Measure.map (restrictDist G.A)
+                (gffLaw U
+                  m)/∂Measure.map (restrictDist G.A)
+                (Measure.map (model 1 h)
+                  (P.prod ℙ)) =ᵐ[Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))]
+            ∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A)
+                    (gffLaw U
+                      m))/∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+              restrictDist G.Y ∧
+          Given (K (R x)) (restrictDist G.A) id ⇑(G.properGlue Lp) ∧
+            ∃ W,
+              IsProbabilityMeasure W ∧
+                Given W (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+                  (∃ MW,
+                      x.1.hasBanks p (τ x.1) ∧
+                        Represents MW (x.1.outside (τ x.1)) (x.1.mean p (τ x.1)) ∧
+                          ∀ (φ : PlaneTest),
+                            Measure.map (fun g => g φ) W =
+                              gaussianReal (MW φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                    ∃ c,
+                      c ≠ 0 ∧
+                        c ≠ ∞ ∧
+                          ((Measure.map (restrictDist G.A) (K (R x))).withDensity fun x =>
+                              ((∂Measure.map (restrictDist G.Y)
+                                        (Measure.map (restrictDist G.A)
+                                          (gffLaw U
+                                            m))/∂Measure.map (restrictDist G.Y)
+                                        (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+                                    restrictDist G.Y)
+                                  x)⁻¹) =
+                            c • Measure.map (restrictDist G.A) W
+this : IsMarkovKernel K := hK
+hL : ∀ᵐ (x : ExitPair U) ∂J, Given (K (R x)) (restrictDist G.A) id ⇑(G.properGlue Lp)
+hJoint :
+  Measure.map (fun x => ((R x, restrictDist G.A x.2), id x.2)) J =
+    Measure.map (fun x => (R x, restrictDist G.A x.2)) J ⊗ₘ (G.properGlue Lp).comap Prod.snd ⋯
+hRray : ∀ᵐ (x : ExitPair U) ∂J, (R x).2 = x.1
+A : ExitPair U → PlaneRay × DistOn G.A := fun z => (z.1, restrictDist G.A z.2)
+Ar : ExitPair U → MarkedHistory × DistOn G.A := fun z => (R z, restrictDist G.A z.2)
+Jr : Measure (PlaneRay × DistOn G.A) := Measure.map A J
+hA : Measurable A
+hAr : Measurable Ar
+I : (PlaneRay × Fld G.A) × Fld U → ExitPair U := fun z => (z.1.1, z.2)
+Ir : (MarkedHistory × Fld G.A) × Fld U → ExitPair U := fun z => (z.1.1.2, z.2)
+hI : Measurable I
+hIr : Measurable Ir
+f : ExitPair U → ℝ≥0∞
+hf : Measurable f
+g : PlaneRay × Fld G.A → ℝ≥0∞ := fun z => ∫⁻ (u : Fld U), f (z.1, u) ∂(G.properGlue Lp) z.2
+hg : Measurable g
+hRead : (Ir ∘ fun x => ((R x, restrictDist G.A x.2), id x.2)) =ᵐ[J] id
+hMap : Measure.map Ir (Measure.map (fun x => ((R x, restrictDist G.A x.2), id x.2)) J) = J
+⊢ ∫⁻ (a : (MarkedHistory × Fld G.A) × Fld U),
+      f (Ir a) ∂Measure.map (fun x => (R x, restrictDist G.A x.2)) J ⊗ₘ (G.properGlue Lp).comap Prod.snd ⋯ =
+    ∫⁻ (a : ExitPair U),
+      g
+        (A
+          a) ∂Measure.map Ir
+        (Measure.map (fun x => (R x, restrictDist G.A x.2)) J ⊗ₘ (G.properGlue Lp).comap Prod.snd ⋯)

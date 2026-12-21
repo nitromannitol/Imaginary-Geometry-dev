@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1CleanExterior.lean:77:93: error: Type mismatch
+  le_of_lt ?m.329
+has type
+  ?m.327 ≤ ?m.328
+but is expected to have type
+  r ∈ Iic u
+'IGBlueprint.Lib.N28_1CleanExterior.unboundedComp_union_of_inside' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1CleanExterior.preconnected_stem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1CleanExterior.clean_exterior' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

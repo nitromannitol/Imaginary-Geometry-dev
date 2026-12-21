@@ -1,0 +1,49 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedInteriorNarrowDraft.lean:26:133: error(lean.unknownIdentifier): Unknown identifier `volume`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedInteriorNarrowDraft.lean:66:57: warning: This simp argument is unused:
+  w
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [x]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedInteriorNarrowDraft.lean:66:59: warning: This simp argument is unused:
+  x
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [w]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedInteriorNarrowDraft.lean:110:65: error: unexpected token 'in'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedInteriorNarrowDraft.lean:110:32: error: Unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedInteriorNarrowDraft.lean:92:45: error: unsolved goals
+e : PlaneRay
+V : Window
+hs : e.stoppedAt V
+he : e.admissibleTo (e.exitTime V)
+t : ℝ
+htcap : t < e.exitTime V
+ht : e.X t ∈ Ioo 0 fullTurn
+hc : e ∈ N20_0.planeCont
+hU : Continuous e.U
+hX : Continuous e.X
+hcut : Continuous e.cut
+hx : e.cut t ∈ Ioo 0 (2 * π)
+ε : ℝ := min (e.cut t / 8) ((2 * π - e.cut t) / 8)
+hε : 0 < ε
+hεx : 8 * ε ≤ e.cut t
+hεy : 8 * ε ≤ 2 * π - e.cut t
+hεπ : ε < π
+M : ℝ := (ε / 2).cot + π
+hMb : ∀ (z : ℝ), |sDrift ε 0 z| ≤ M
+hM0 : 0 ≤ M
+r : ℝ
+hr : r > 0
+hUr : ∀ ⦃x : ℝ⦄, dist x t < r → dist (e.U x) (e.U t) < ε / 2
+q : ℝ
+hq : q > 0
+hcutq : ∀ ⦃x : ℝ⦄, dist x t < q → dist (e.cut x) (e.cut t) < ε
+δ : ℝ := min (min (min (r / 2) (q / 2)) (ε / (2 * (M + 1)))) ((e.exitTime V - t) / 2)
+hδ : 0 < δ
+hδr : δ < r
+⊢ HasDerivAt e.V (e.X t / 2).cot t

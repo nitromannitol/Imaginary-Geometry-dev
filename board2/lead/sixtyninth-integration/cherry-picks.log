@@ -1,0 +1,84 @@
+[ig-lead 3f69bea2] Read the absolute Loewner coefficient and identify the mixed Green covariance
+ Date: Sun Dec 20 16:59:22 2026 -0500
+ 2 files changed, 142 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteChartRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedGreenCov.lean
+[ig-lead 9c535fcd] Collapse the whole-plane exterior graph and retain the exact reverse seam law
+ Date: Sun Dec 20 17:04:35 2026 -0500
+ 3 files changed, 229 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteGraphCollapse.lean
+ create mode 100644 IGBlueprint/Lib/N22_1KernelCovariance.lean
+[ig-lead 9f8481fc] Read the initial absolute chart from the marked history
+ Date: Sun Dec 20 17:06:01 2026 -0500
+ 1 file changed, 43 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1InitialChartRead.lean
+[ig-lead aa4c2d7d] Construct a proper exit law with the local quotient graph
+ Date: Sun Dec 20 17:10:34 2026 -0500
+ 2 files changed, 137 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1LocalGraph.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedAnglesRead.lean
+[ig-lead c1849b3c] Reconstruct the proper exterior law and identify the stopped physical modes
+ Date: Sun Dec 20 17:13:00 2026 -0500
+ 2 files changed, 154 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ProperRetainedReconstruct.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedModePhysical.lean
+[ig-lead 73eddc81] Continue the absolute center as Brownian motion on each finite slab
+ Date: Sun Dec 20 17:13:25 2026 -0500
+ 1 file changed, 130 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteSlabBrownian.lean
+[ig-lead 6ce80774] Transfer absolute uniqueness to proper exits and read the mixed bracket
+ Date: Sun Dec 20 17:21:13 2026 -0500
+ 2 files changed, 115 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1LocalUniquenessTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedBracketRead.lean
+[ig-lead e8cbf24f] Localize initial mode moments and retain the arbitrary center offset at collisions
+ Date: Sun Dec 20 17:24:19 2026 -0500
+ 3 files changed, 147 insertions(+), 7 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteDensityBounds.lean
+ create mode 100644 IGBlueprint/Lib/N22_1InitialModeLocalization.lean
+[ig-lead 1b6bfa2b] Use a common independent Wiener continuation for the stopped absolute center
+ Date: Sun Dec 20 17:24:31 2026 -0500
+ 1 file changed, 131 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteSlabExpCompletion.lean
+[ig-lead 7fd8df8a] Identify the frozen graph given uniqueness and couple shared observations
+ Date: Sun Dec 20 17:25:00 2026 -0500
+ 2 files changed, 54 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1LocalGraphUnique.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SharedObservationCoupling.lean
+[ig-lead 1cbaac1d] Prove Borel landing clock and finite probe endpoint safety
+ Date: Sun Dec 20 17:02:47 2026 -0500
+ 3 files changed, 202 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4FiniteProbe.lean
+ create mode 100644 IGBlueprint/Lib/N62_4LandingCode.lean
+ create mode 100644 IGBlueprint/Lib/N62_4LatePocketLeft.lean
+[ig-lead 1ef6851d] Prove actual restart observations, first merger, and common launch agreement
+ Date: Sun Dec 20 17:08:32 2026 -0500
+ 4 files changed, 294 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4CommonLaunch.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FirstMerge.lean
+ create mode 100644 IGBlueprint/Lib/N62_4MergeWitness.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RestartRead.lean
+[ig-lead 9ae5b16a] Prove field transport under a common chart transition
+ Date: Sun Dec 20 17:29:03 2026 -0500
+ 1 file changed, 44 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4FieldTransition.lean
+[ig-lead 2cfae734] Prove full-holder collar decay and positive intermediate drift tools
+ Date: Sun Dec 20 17:08:41 2026 -0500
+ 7 files changed, 572 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2UnionCollar.lean
+ create mode 100644 IGBlueprint/Lib/N3_2UnionHolders.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanClip.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanCrossDrift.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanFirstExit.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanODEVector.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanPositive.lean
+[ig-lead cbaf4fe2] Prove positive reference gap estimates and actual coupling path bridge
+ Date: Sun Dec 20 17:29:31 2026 -0500
+ 3 files changed, 238 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2GeneratedPath.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanComparator.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanGapDifference.lean
+[ig-lead c5ef0451] Add strict mean-limit coupling helper for 14.3
+ Date: Sun Dec 20 17:08:42 2026 -0500
+ 1 file changed, 3272 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N14_3StrictMeanLimit.lean

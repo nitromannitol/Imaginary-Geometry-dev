@@ -1,0 +1,443 @@
+commit 3e9a95ffc98116f7f42e0de85919e01403873861
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:17:33 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:17:33 2026 -0500
+
+    Prove the Euler Gauss equation and dominated derivative bounds for intermediate SLE
+
+diff --git a/IGBlueprint/Lib/N3_2ZhanBounds.lean b/IGBlueprint/Lib/N3_2ZhanBounds.lean
+new file mode 100644
+index 0000000..b19d041
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanBounds.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N3_2ZhanEquation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++def eulerLogDerivative (a q x : ℝ) := deriv (eulerHyp a q) x / eulerHyp a q x
++
++/-- The logarithmic derivative on the subunit interval has the expression
++from differentiating the positive Euler integral. -/
++theorem eulerLogDerivative_eq {a q x : ℝ} (ha : 0<a) (hq : 0<q) (hx : x∈Ico (0:ℝ) 1) :
++    eulerLogDerivative a q x = -q*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x / eulerIntegral a q x := by
++  have h0 : 0<eulerIntegral a q 0 := eulerIntegral_pos ha hq (by norm_num)
++  have hx' : x∈Ioo (-1:ℝ) 1 := ⟨by linarith [hx.1],hx.2⟩
++  have hpos : 0<eulerIntegral a q x := eulerIntegral_pos ha hq ⟨hx.1,hx.2.le⟩
++  have hd := ((hasDerivAt_eulerIntegral ha hq hx').div_const (eulerIntegral a q 0)).deriv
++  unfold eulerLogDerivative eulerHyp
++  rw [hd]
++  field_simp [h0.ne',hpos.ne']
++
++/-- Zhan's lower logarithmic derivative bound, from the pointwise Euler
++integrand inequality t/(1-xt) ≤ 1/(1-x). -/
++theorem eulerLogDerivative_bounds {a q x : ℝ} (ha : 0<a) (hq : 0<q) (hx : x∈Ico (0:ℝ) 1) :
++    -q/(1-x)≤eulerLogDerivative a q x ∧ eulerLogDerivative a q x≤0 := by
++  have hx' : x∈Ioo (-1:ℝ) 1 := ⟨by linarith [hx.1],hx.2⟩
++  have hpos := eulerIntegral_pos ha hq ⟨hx.1,hx.2.le⟩
++  have hbase : 0<1-x := sub_pos.mpr hx.2
++  let w := eulerWeight a q
++  have hm : Measurable w := by change Measurable (fun t : ℝ=>t^(a-1)*(1-t)^q); fun_prop
++  have hi := integrable_eulerWeight ha (by linarith : -1<q)
++  have hM1 : IntegrableOn (fun t=>w t*t*(1-x*t)^(q-1)) (Ioo (0:ℝ) 1) :=
++    integrable_power_moment (hm.mul measurable_id) (integrable_weight_mul_id hm hi) hx'
++  have hM0 := integrable_eulerIntegrand ha hq ⟨hx.1,hx.2.le⟩
++  have hMnonneg : 0≤eulerMoment (fun t=>w t*t) (q-1) x := by
++    apply integral_nonneg_of_ae
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    have hxt := mul_le_mul_of_nonneg_left ht.2.le hx.1
++    have hw : 0≤w t := mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.rpow_nonneg (by linarith [ht.2]) _)
++    exact mul_nonneg (mul_nonneg hw ht.1.le) (Real.rpow_nonneg (by linarith) _)
++  have hbnd : (1-x)*eulerMoment (fun t=>w t*t) (q-1) x≤eulerIntegral a q x := by
++    unfold eulerMoment eulerIntegral
++    rw [←integral_const_mul]
++    apply integral_mono_ae (hM1.const_mul _) hM0
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    have hxt := mul_le_mul_of_nonneg_left ht.2.le hx.1
++    have hz : 0<1-x*t := by linarith
++    have hw : 0≤w t := mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.rpow_nonneg (by linarith [ht.2]) _)
++    change (1-x)*(w t*t*(1-x*t)^(q-1))≤w t*(1-x*t)^q
++    rw [show (1-x*t)^q=(1-x*t)^(q-1)*(1-x*t) by rw [←Real.rpow_add_one hz.ne']; congr 1 <;> ring]
++    calc
++      (1-x)*(w t*t*(1-x*t)^(q-1)) = (w t*(1-x*t)^(q-1))*((1-x)*t) := by ring
++      _ ≤ (w t*(1-x*t)^(q-1))*(1-x*t) := mul_le_mul_of_nonneg_left (by linarith [ht.2])
++        (mul_nonneg hw (Real.rpow_nonneg hz.le _))
++      _ = w t*((1-x*t)^(q-1)*(1-x*t)) := by ring
++  rw [eulerLogDerivative_eq ha hq hx]
++  refine ⟨?_,div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hq.le) hMnonneg) hpos.le⟩
++  apply (div_le_div_iff₀ hbase hpos).2
++  have h := mul_le_mul_of_nonneg_left hbnd hq.le
++  linarith only [h]
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanDeriv.lean b/IGBlueprint/Lib/N3_2ZhanDeriv.lean
+new file mode 100644
+index 0000000..fa80033
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanDeriv.lean
+@@ -0,0 +1,86 @@
++import IGBlueprint.Lib.N3_2ZhanEuler
++import Mathlib.Analysis.Calculus.ParametricIntegral
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- Power moments with a fixed integrable weight; this includes the first
++and second differentiations of the Euler solution. -/
++def eulerMoment (g : ℝ→ℝ) (p x : ℝ) : ℝ := ∫ t in Ioo (0:ℝ) 1,g t*(1-x*t)^p
++
++theorem power_bounds_on_Icc {δ z p : ℝ} (hδ : 0<δ) (hz : z∈Icc δ 2) :
++    0≤z^p ∧ z^p≤max (δ^p) ((2:ℝ)^p) := by
++  have hz0 := hδ.le.trans hz.1
++  refine ⟨Real.rpow_nonneg hz0 _,?_⟩
++  by_cases hp : 0≤p
++  · exact (Real.rpow_le_rpow hz0 hz.2 hp).trans (le_max_right _ _)
++  · exact (Real.rpow_le_rpow_of_nonpos hδ hz.1 (le_of_not_ge hp)).trans (le_max_left _ _)
++
++/-- Differentiation of a power moment in the subunit interval uses a common
++integrable dominator on a neighborhood of the evaluation point. -/
++theorem hasDerivAt_eulerMoment {g : ℝ→ℝ} (hg : Measurable g)
++    (hi : IntegrableOn g (Ioo (0:ℝ) 1)) {p x : ℝ} (hx : x∈Ioo (-1:ℝ) 1) :
++    HasDerivAt (eulerMoment g p) (-p*eulerMoment (fun t=>g t*t) (p-1) x) x := by
++  let ν := volume.restrict (Ioo (0:ℝ) 1)
++  let u := (1+max x 0)/2
++  have hu0 : 0<u := by dsimp [u]; linarith [le_max_right x 0]
++  have hu1 : u<1 := by dsimp [u]; linarith [max_lt hx.2 (show (0:ℝ)<1 by norm_num)]
++  have hxu : x<u := by dsimp [u]; linarith [le_max_left x 0,hx.2]
++  let s := Ioo (-1:ℝ) u
++  have hs : s∈𝓝 x := isOpen_Ioo.mem_nhds ⟨hx.1,hxu⟩
++  let δ := 1-u
++  have hδ : 0<δ := sub_pos.mpr hu1
++  have hbase {y t : ℝ} (hy : y∈s) (ht : t∈Ioo (0:ℝ) 1) : 1-y*t∈Icc δ 2 := by
++    have hyt := mul_le_mul_of_nonneg_right hy.2.le ht.1.le
++    have hut := mul_le_mul_of_nonneg_left ht.2.le hu0.le
++    have hyt' := mul_le_mul_of_nonneg_right hy.1.le ht.1.le
++    exact ⟨by dsimp [δ]; linarith,by linarith [ht.2]⟩
++  let F := fun y t : ℝ=>g t*(1-y*t)^p
++  let D := fun y t : ℝ=> (-p)*g t*t*(1-y*t)^(p-1)
++  have hFm (y : ℝ) : Measurable (F y) := by dsimp [F]; fun_prop
++  have hDm (y : ℝ) : Measurable (D y) := by dsimp [D]; fun_prop
++  let C := max (δ^p) ((2:ℝ)^p)
++  let C' := max (δ^(p-1)) ((2:ℝ)^(p-1))
++  have hC : 0≤C := le_trans (Real.rpow_nonneg hδ.le _) (le_max_left _ _)
++  have hC' : 0≤C' := le_trans (Real.rpow_nonneg hδ.le _) (le_max_left _ _)
++  have hFi : Integrable (F x) ν := by
++    apply (hi.norm.const_mul C).mono' (hFm x).aestronglyMeasurable
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    have hp := power_bounds_on_Icc hδ (hbase ⟨hx.1,hxu⟩ ht) (p:=p)
++    dsimp [F]
++    rw [abs_mul,abs_of_nonneg hp.1]
++    exact (mul_le_mul_of_nonneg_left hp.2 (abs_nonneg (g t))).trans_eq (mul_comm _ _)
++  have hB : ∀ᵐ t ∂ν,∀ y∈s,‖D y t‖≤(|p| * C')*‖g t‖ := by
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht y hy
++    have hp := power_bounds_on_Icc hδ (hbase hy ht) (p:=p-1)
++    dsimp [D]
++    rw [abs_mul,abs_mul,abs_mul,abs_neg,abs_of_nonneg ht.1.le,abs_of_nonneg hp.1]
++    calc
++      |p| * ‖g t‖*t*(1-y*t)^(p-1) ≤ |p| * ‖g t‖*t*C' :=
++        mul_le_mul_of_nonneg_left hp.2 (mul_nonneg (mul_nonneg (abs_nonneg p) (norm_nonneg (g t))) ht.1.le)
++      _ ≤ |p| * ‖g t‖*1*C' := mul_le_mul_of_nonneg_right
++        (mul_le_mul_of_nonneg_left ht.2.le (by positivity)) hC'
++      _ = (|p| * C')*‖g t‖ := by ring
++  have hD : ∀ᵐ t ∂ν,∀ y∈s,HasDerivAt (F · t) (D y t) y := by
++    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht y hy
++    have hz : 0<1-y*t := hδ.trans_le (hbase hy ht).1
++    have hlin : HasDerivAt (fun y : ℝ=>1-y*t) (-t) y := by
++      change HasDerivAt ((fun _ : ℝ=>1) - fun y=>y*t) (-t) y
++      simpa using (hasDerivAt_const y (1:ℝ)).sub ((hasDerivAt_id y).mul_const t)
++    have h := ((Real.hasDerivAt_rpow_const (p:=p) (Or.inl hz.ne')).comp y hlin).const_mul (g t)
++    have he : g t * (p * (1-y*t)^(p-1) * (-t)) = D y t := by dsimp [D]; ring
++    exact h.congr_deriv he
++  obtain ⟨-,hh⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ:=ν) (F:=F) hs
++    (Eventually.of_forall fun y=>(hFm y).aestronglyMeasurable) hFi (hDm x).aestronglyMeasurable
++    hB (hi.norm.const_mul (|p| * C')) hD
++  have he : (∫ t,D x t ∂ν) = -p*eulerMoment (fun t=>g t*t) (p-1) x := by
++    unfold eulerMoment
++    rw [←integral_const_mul]
++    apply integral_congr_ae
++    exact Eventually.of_forall fun t=>by dsimp [D,eulerMoment]; ring
++  exact he ▸ hh
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanEquation.lean b/IGBlueprint/Lib/N3_2ZhanEquation.lean
+new file mode 100644
+index 0000000..5832185
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanEquation.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N3_2ZhanODE
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- First derivative of the Euler integral on (-1,1). -/
++theorem hasDerivAt_eulerIntegral {a q x : ℝ} (ha : 0<a) (hq : 0<q) (hx : x∈Ioo (-1:ℝ) 1) :
++    HasDerivAt (eulerIntegral a q) (-q*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x) x :=
++  hasDerivAt_eulerMoment (show Measurable (eulerWeight a q) from by unfold eulerWeight; fun_prop)
++    (integrable_eulerWeight ha (by linarith)) hx
++
++/-- Second derivative, again with the actual fixed Euler weight. -/
++theorem hasDerivAt_eulerIntegral_deriv {a q x : ℝ} (ha : 0<a) (hq : 0<q) (hx : x∈Ioo (-1:ℝ) 1) :
++    HasDerivAt (deriv (eulerIntegral a q))
++      (q*(q-1)*eulerMoment (fun t=>eulerWeight a q t*t*t) (q-2) x) x := by
++  have hm : Measurable (eulerWeight a q) := by unfold eulerWeight; fun_prop
++  have hi := integrable_weight_mul_id hm (integrable_eulerWeight ha (by linarith : -1<q))
++  have h := (hasDerivAt_eulerMoment (p:=q-1) (hm.mul measurable_id) hi hx).const_mul (-q)
++  have he : -q*(-(q-1)*eulerMoment (fun t=>eulerWeight a q t*t*t) (q-1-1) x) =
++      q*(q-1)*eulerMoment (fun t=>eulerWeight a q t*t*t) (q-2) x := by
++    rw [show q-1-1=q-2 by ring]
++    ring
++  apply (h.congr_deriv he).congr_of_eventuallyEq
++  filter_upwards [isOpen_Ioo.mem_nhds hx] with t ht
++  exact (hasDerivAt_eulerIntegral ha hq ht).deriv
++
++/-- Equation (3.1) in Zhan's paper (with a = 2ρ/κ, b = -q, c = a+q+1),
++for the actual Euler integral. -/
++theorem euler_gauss_equation {a q x : ℝ} (ha : 0<a) (hq : 0<q) (hx : x∈Ioo (-1:ℝ) 1) :
++    x*(1-x)*deriv (deriv (eulerIntegral a q)) x +
++      (a+q+1-(a-q+1)*x)*deriv (eulerIntegral a q) x + a*q*eulerIntegral a q x=0 := by
++  rw [(hasDerivAt_eulerIntegral_deriv ha hq hx).deriv,(hasDerivAt_eulerIntegral ha hq hx).deriv]
++  have he := euler_moment_equation ha hq hx
++  linear_combination q*he
++
++/-- The normalized Euler solution satisfies the same Gauss equation. -/
++theorem eulerHyp_gauss_equation {a q x : ℝ} (ha : 0<a) (hq : 0<q) (hx : x∈Ioo (-1:ℝ) 1) :
++    x*(1-x)*deriv (deriv (eulerHyp a q)) x +
++      (a+q+1-(a-q+1)*x)*deriv (eulerHyp a q) x + a*q*eulerHyp a q x=0 := by
++  let C := eulerIntegral a q 0
++  have hd (t : ℝ) (ht : t∈Ioo (-1:ℝ) 1) : deriv (eulerHyp a q) t=deriv (eulerIntegral a q) t/C := by
++    exact ((HasDerivAt.div_const (hasDerivAt_eulerIntegral ha hq ht) C).deriv).trans
++      (congrArg (fun z=>z/C) (hasDerivAt_eulerIntegral ha hq ht).deriv.symm)
++  have hdd : deriv (deriv (eulerHyp a q)) x=deriv (deriv (eulerIntegral a q)) x/C := by
++    have h := (hasDerivAt_eulerIntegral_deriv ha hq hx).div_const C
++    have he := h.congr_of_eventuallyEq (show deriv (eulerHyp a q)=ᶠ[𝓝 x] fun t=>deriv (eulerIntegral a q) t/C from by
++      filter_upwards [isOpen_Ioo.mem_nhds hx] with t ht
++      exact hd t ht)
++    exact he.deriv.trans (congrArg (fun z=>z/C) (hasDerivAt_eulerIntegral_deriv ha hq hx).deriv.symm)
++  rw [hdd,hd x hx]
++  change x*(1-x)*(deriv (deriv (eulerIntegral a q)) x/C)+
++    (a+q+1-(a-q+1)*x)*(deriv (eulerIntegral a q) x/C)+a*q*(eulerIntegral a q x/C)=0
++  rw [←mul_div_assoc,←mul_div_assoc,←mul_div_assoc,←add_div,←add_div,euler_gauss_equation ha hq hx,zero_div]
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanLimit.lean b/IGBlueprint/Lib/N3_2ZhanLimit.lean
+new file mode 100644
+index 0000000..777d5fa
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanLimit.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N3_2ZhanBounds
++import Mathlib.MeasureTheory.Integral.DominatedConvergence
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++open scoped Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The fixed integrand for the first derivative is dominated on x∈[0,1]
++by an integrable beta weight even when q<1. -/
++theorem eulerMoment_uniform_bound {a q x t : ℝ} (hq : 0<q) (hx : x∈Icc (0:ℝ) 1)
++    (ht : t∈Ioo (0:ℝ) 1) :
++    0≤eulerWeight a q t*t*(1-x*t)^(q-1) ∧
++      eulerWeight a q t*t*(1-x*t)^(q-1)≤eulerWeight a (min q (2*q-1)) t := by
++  have hxt : 0≤x*t := mul_nonneg hx.1 ht.1.le
++  have hxt' : x*t≤t := by simpa using mul_le_mul_of_nonneg_right hx.2 ht.1.le
++  have hbase : 0<1-x*t := by linarith [ht.2]
++  have ht1 : 0<1-t := by linarith [ht.2]
++  have hw : 0≤eulerWeight a q t := mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.rpow_nonneg ht1.le _)
++  have hp := Real.rpow_nonneg hbase.le (q-1)
++  refine ⟨mul_nonneg (mul_nonneg hw ht.1.le) hp,?_⟩
++  by_cases h : 1≤q
++  · rw [min_eq_left (by linarith)]
++    calc
++      eulerWeight a q t*t*(1-x*t)^(q-1) ≤ eulerWeight a q t*t*1 :=
++        mul_le_mul_of_nonneg_left (Real.rpow_le_one hbase.le (by linarith) (by linarith)) (mul_nonneg hw ht.1.le)
++      _ ≤ eulerWeight a q t := by rw [mul_one]; exact mul_le_of_le_one_right hw ht.2.le
++  · rw [min_eq_right (by linarith)]
++    have he : eulerWeight a q t*(1-t)^(q-1)=eulerWeight a (2*q-1) t := by
++      unfold eulerWeight
++      rw [mul_assoc,←Real.rpow_add ht1]
++      congr 1 <;> ring
++    calc
++      eulerWeight a q t*t*(1-x*t)^(q-1) ≤ eulerWeight a q t*t*(1-t)^(q-1) :=
++        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos ht1 (by linarith) (by linarith)) (mul_nonneg hw ht.1.le)
++      _ ≤ eulerWeight a q t*1*(1-t)^(q-1) :=
++        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht.2.le hw) (Real.rpow_nonneg ht1.le _)
++      _ = eulerWeight a (2*q-1) t := by rw [mul_one,he]
++
++/-- Continuity of the numerator and denominator of the logarithmic
++Euler derivative at the right endpoint, by dominated convergence. -/
++theorem euler_endpoint_moments {a q : ℝ} (ha : 0<a) (hq : 0<q) :
++    Tendsto (eulerIntegral a q) (𝓝[<] (1:ℝ)) (𝓝 (eulerIntegral a q 1)) ∧
++    Tendsto (eulerMoment (fun t=>eulerWeight a q t*t) (q-1)) (𝓝[<] (1:ℝ))
++      (𝓝 (eulerMoment (fun t=>eulerWeight a q t*t) (q-1) 1)) := by
++  let ν := volume.restrict (Ioo (0:ℝ) 1)
++  have hX : ∀ᶠ x in 𝓝[<] (1:ℝ),x∈Icc (0:ℝ) 1 := by
++    filter_upwards [self_mem_nhdsWithin,Eventually.filter_mono nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one : (0:ℝ)<1))] with x hx hx'
++    exact ⟨hx'.le,hx.le⟩
++  have hlim {t p : ℝ} (ht : t∈Ioo (0:ℝ) 1) : Tendsto (fun x : ℝ=>(1-x*t)^p) (𝓝[<] (1:ℝ)) (𝓝 ((1-1*t)^p)) := by
++    have hbase : ContinuousAt (fun x : ℝ=>1-x*t) 1 := by fun_prop
++    exact ((Real.continuousAt_rpow_const _ p (Or.inl (by nlinarith [ht.2]))).comp hbase).tendsto.mono_left nhdsWithin_le_nhds
++  constructor
++  · apply tendsto_integral_filter_of_dominated_convergence (μ:=ν) (bound:=eulerWeight a q)
++    · exact Eventually.of_forall fun x=>(show Measurable (fun t=>eulerWeight a q t*(1-x*t)^q) by unfold eulerWeight; fun_prop).aestronglyMeasurable
++    · filter_upwards [hX] with x hx
++      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++      have hxt := mul_le_mul_of_nonneg_right hx.2 ht.1.le
++      have hw : 0≤eulerWeight a q t := mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.rpow_nonneg (by linarith [ht.2]) _)
++      have hbase : 0≤1-x*t := by linarith [ht.2]
++      rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg hw (Real.rpow_nonneg hbase _))]
++      exact mul_le_of_le_one_right hw (Real.rpow_le_one hbase (by nlinarith [hx.1,ht.1]) hq.le)
++    · exact integrable_eulerWeight ha (by linarith)
++    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++      exact tendsto_const_nhds.mul (hlim ht)
++  · apply tendsto_integral_filter_of_dominated_convergence (μ:=ν) (bound:=eulerWeight a (min q (2*q-1)))
++    · exact Eventually.of_forall fun x=>(show Measurable (fun t=>eulerWeight a q t*t*(1-x*t)^(q-1)) by unfold eulerWeight; fun_prop).aestronglyMeasurable
++    · filter_upwards [hX] with x hx
++      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++      obtain ⟨hp,hb⟩ := eulerMoment_uniform_bound hq hx ht (a:=a)
++      rwa [Real.norm_eq_abs,abs_of_nonneg hp]
++    · exact integrable_eulerWeight ha (lt_min (by linarith) (by linarith))
++    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++      exact tendsto_const_nhds.mul (hlim ht)
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanODE.lean b/IGBlueprint/Lib/N3_2ZhanODE.lean
+new file mode 100644
+index 0000000..f248951
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanODE.lean
+@@ -0,0 +1,120 @@
++import IGBlueprint.Lib.N3_2ZhanDeriv
++import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++theorem integrable_power_moment {g : ℝ→ℝ} (hg : Measurable g)
++    (hi : IntegrableOn g (Ioo (0:ℝ) 1)) {p x : ℝ} (hx : x∈Ioo (-1:ℝ) 1) :
++    IntegrableOn (fun t=>g t*(1-x*t)^p) (Ioo (0:ℝ) 1) := by
++  let δ := 1-|x|
++  have hδ : 0<δ := sub_pos.mpr (abs_lt.2 hx)
++  let C := max (δ^p) ((2:ℝ)^p)
++  apply (hi.norm.const_mul C).mono'
++  · exact (show Measurable (fun t=>g t*(1-x*t)^p) by fun_prop).aestronglyMeasurable
++  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++  have hxt : |x*t|≤|x| := by rw [abs_mul,abs_of_nonneg ht.1.le]; exact mul_le_of_le_one_right (abs_nonneg _) ht.2.le
++  have hbase : 1-x*t∈Icc δ 2 := ⟨by dsimp [δ]; linarith [le_abs_self (x*t)],by linarith [neg_abs_le (x*t),(abs_lt.2 hx).le]⟩
++  have hp := power_bounds_on_Icc hδ hbase (p:=p)
++  rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg hp.1,Real.norm_eq_abs (g t)]
++  exact (mul_le_mul_of_nonneg_left hp.2 (abs_nonneg (g t))).trans_eq (mul_comm _ _)
++
++theorem integrable_weight_mul_id {g : ℝ→ℝ} (hg : Measurable g)
++    (hi : IntegrableOn g (Ioo (0:ℝ) 1)) : IntegrableOn (fun t=>g t*t) (Ioo (0:ℝ) 1) := by
++  apply hi.norm.mono'
++  · exact (hg.mul measurable_id).aestronglyMeasurable
++  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++  rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg ht.1.le]
++  exact mul_le_of_le_one_right (abs_nonneg _) ht.2.le
++
++/-- The real Euler solution satisfies the Gauss equation. Its integral
++identity is the zero boundary term of the beta weight times a linear
++factor, with no power-series convergence argument required. -/
++theorem euler_moment_equation {a q x : ℝ} (ha : 0<a) (hq : 0<q)
++    (hx : x∈Ioo (-1:ℝ) 1) :
++    x*(1-x)*(q-1)*eulerMoment (fun t=>eulerWeight a q t*t*t) (q-2) x -
++      (a+q+1-(a-q+1)*x)*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x +
++      a*eulerIntegral a q x=0 := by
++  let w := eulerWeight a q
++  let G := fun t : ℝ=>t^a*(1-t)^(q+1)*(1-x*t)^(q-1)
++  let D := fun t : ℝ=>x*(1-x)*(q-1)*(w t*t*t*(1-x*t)^(q-2)) -
++      (a+q+1-(a-q+1)*x)*(w t*t*(1-x*t)^(q-1)) + a*(w t*(1-x*t)^q)
++  have hw : Measurable w := by
++    change Measurable (fun t : ℝ=>t^(a-1)*(1-t)^q)
++    fun_prop
++  have hwi : IntegrableOn w (Ioo (0:ℝ) 1) := integrable_eulerWeight ha (by linarith)
++  have hw1 := integrable_weight_mul_id hw hwi
++  have hw2 := integrable_weight_mul_id (hw.mul measurable_id) hw1
++  have i0 := integrable_power_moment hw hwi (p:=q) hx
++  have i1 : IntegrableOn (fun t=>w t*t*(1-x*t)^(q-1)) (Ioo (0:ℝ) 1) :=
++    integrable_power_moment (hw.mul measurable_id) hw1 (p:=q-1) hx
++  have i2 : IntegrableOn (fun t=>w t*t*t*(1-x*t)^(q-2)) (Ioo (0:ℝ) 1) :=
++    integrable_power_moment ((hw.mul measurable_id).mul measurable_id) hw2 (p:=q-2) hx
++  have hDInt : IntegrableOn D (Ioo (0:ℝ) 1) :=
++    ((i2.const_mul (x*(1-x)*(q-1))).sub (i1.const_mul (a+q+1-(a-q+1)*x))).add (i0.const_mul a)
++  have hbase (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : 0<1-x*t := by
++    by_cases hx0 : 0≤x
++    · linarith [mul_le_mul_of_nonneg_left ht.2 hx0,hx.2]
++    · linarith [mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hx0) ht.1]
++  have hGc : ContinuousOn G (Icc (0:ℝ) 1) := by
++    dsimp [G]
++    apply ContinuousOn.mul
++    · apply ContinuousOn.mul
++      · exact continuous_id.continuousOn.rpow_const (fun t ht=>Or.inr ha.le)
++      · exact (continuous_const.sub continuous_id).continuousOn.rpow_const (fun t ht=>Or.inr (by linarith))
++    · exact (continuous_const.sub (continuous_const.mul continuous_id)).continuousOn.rpow_const
++        (fun t ht=>Or.inl (hbase t ht).ne')
++  have hderiv (t : ℝ) (ht : t∈Ioo (0:ℝ) 1) : HasDerivAt G (D t) t := by
++    have ht1 : 0<1-t := by linarith [ht.2]
++    have hF := hbase t (Ioo_subset_Icc_self ht)
++    have hfirst := Real.hasDerivAt_rpow_const (p:=a) (Or.inl ht.1.ne')
++    have hlin : HasDerivAt (fun t : ℝ=>1-t) (-1) t := by
++      change HasDerivAt ((fun _ : ℝ=>1)-id) (-1) t
++      simpa using (hasDerivAt_const t (1:ℝ)).sub (hasDerivAt_id t)
++    have hlin' : HasDerivAt (fun t : ℝ=>1-x*t) (-x) t := by
++      change HasDerivAt ((fun _ : ℝ=>1)-fun t=>x*t) (-x) t
++      simpa using (hasDerivAt_const t (1:ℝ)).sub ((hasDerivAt_id t).const_mul x)
++    have hsecond := (Real.hasDerivAt_rpow_const (p:=q+1) (Or.inl ht1.ne')).comp t hlin
++    have hthird := (Real.hasDerivAt_rpow_const (p:=q-1) (Or.inl hF.ne')).comp t hlin'
++    have h := (hfirst.mul hsecond).mul hthird
++    apply h.congr_deriv
++    dsimp [D,w,eulerWeight,Function.comp_def]
++    have e₁ : t^a=t^(a-1)*t := by rw [←Real.rpow_add_one ht.1.ne']; congr 1 <;> ring
++    have e₂ : (1-t)^(q+1)=(1-t)^q*(1-t) := Real.rpow_add_one ht1.ne' q
++    have e₃ : (1-x*t)^(q-1)=(1-x*t)^(q-2)*(1-x*t) := by rw [←Real.rpow_add_one hF.ne']; congr 1 <;> ring
++    have e₄ : (1-x*t)^q=(1-x*t)^(q-2)*(1-x*t)*(1-x*t) := by
++      rw [←Real.rpow_add_one hF.ne',←Real.rpow_add_one hF.ne']
++      congr 1 <;> ring
++    rw [show q+1-1=q by ring,show q-1-1=q-2 by ring,e₁,e₂,e₄,e₃]
++    ring
++  have hi : IntervalIntegrable D volume 0 1 := (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num)).2 hDInt
++  have hzero := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by norm_num : (0:ℝ)≤1) hGc hderiv hi
++  have hG0 : G 0=0 := by simp [G,Real.zero_rpow ha.ne']
++  have hG1 : G 1=0 := by simp [G,Real.zero_rpow (show q+1≠0 by linarith)]
++  rw [hG0,hG1,sub_zero,intervalIntegral.integral_of_le (by norm_num),integral_Ioc_eq_integral_Ioo] at hzero
++  change (∫ t in Ioo (0:ℝ) 1,D t)=0 at hzero
++  let F₂ := fun t : ℝ=>x*(1-x)*(q-1)*(w t*t*t*(1-x*t)^(q-2))
++  let F₁ := fun t : ℝ=>(a+q+1-(a-q+1)*x)*(w t*t*(1-x*t)^(q-1))
++  let F₀ := fun t : ℝ=>a*(w t*(1-x*t)^q)
++  have h₂ : IntegrableOn F₂ (Ioo (0:ℝ) 1) := i2.const_mul _
++  have h₁ : IntegrableOn F₁ (Ioo (0:ℝ) 1) := i1.const_mul _
++  have h₀ : IntegrableOn F₀ (Ioo (0:ℝ) 1) := i0.const_mul _
++  have hsum : (∫ t in Ioo (0:ℝ) 1,F₂ t-F₁ t+F₀ t) =
++      (∫ t in Ioo (0:ℝ) 1,F₂ t-F₁ t)+(∫ t in Ioo (0:ℝ) 1,F₀ t) :=
++    integral_add (h₂.sub h₁) h₀
++  have hdiff : (∫ t in Ioo (0:ℝ) 1,F₂ t-F₁ t) =
++      (∫ t in Ioo (0:ℝ) 1,F₂ t)-(∫ t in Ioo (0:ℝ) 1,F₁ t) := integral_sub h₂ h₁
++  have hzero' := hsum.symm.trans hzero
++  rw [hdiff] at hzero'
++  have he₂ : (∫ t in Ioo (0:ℝ) 1,F₂ t)=x*(1-x)*(q-1)*eulerMoment (fun t=>w t*t*t) (q-2) x :=
++    integral_const_mul _ _
++  have he₁ : (∫ t in Ioo (0:ℝ) 1,F₁ t)=(a+q+1-(a-q+1)*x)*eulerMoment (fun t=>w t*t) (q-1) x :=
++    integral_const_mul _ _
++  have he₀ : (∫ t in Ioo (0:ℝ) 1,F₀ t)=a*eulerIntegral a q x := integral_const_mul _ _
++  rw [he₂,he₁,he₀] at hzero'
++  exact hzero'
++
++end IGBlueprint.Lib.N3_2

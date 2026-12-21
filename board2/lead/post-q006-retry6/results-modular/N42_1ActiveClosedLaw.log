@@ -1,0 +1,248 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:45:6: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  IsProbabilityMeasure (gffLaw hWin (w.mean k))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:39:69: error: unsolved goals
+k : ℝ
+w : Word
+c : BoundaryWord
+hmean : EqOn (w.mean k) c.mean H
+φ : HTest
+hm : IsBoundedHarmonicExtension (w.heights k) w.marks (w.mean k)
+hi : LocallyIntegrableOn (w.mean k) (points hWin) ℙ
+hg : GFF (gffLaw hWin (w.mean k)) id (w.mean k)
+⊢ ∫ (g : Fld hWin), Complex.exp (Complex.I * ↑(g φ)) ∂gffLaw hWin (w.mean k) = gaussCF c φ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:86:46: error(lean.unknownIdentifier): Unknown identifier `chiC`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:110:36: error: Type mismatch: After simplification, term
+  hω
+ has type
+  @Eq ℝ≥0∞ (⨆ n, ↑(stopSeqR (test ∘ X) s n ω)) (min (test (X ω)) (X ω).life)
+but is expected to have type
+  @Eq ℝ≥0∞ (⨆ n, ↑(stopSeqR T s n ω)) (min (T ω) (X ω).life)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:129:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:147:4: error: unsolved goals
+case pos
+Ω : Type
+mΩ : MeasurableSpace Ω
+q : ℝ
+P : Measure Ω
+F : Filtration ℝ≥0 mΩ
+w : Word
+X : Ω → Stage
+B : ℝ≥0 → Ω → ℝ
+h : Ω → HField
+hq : 0 < q
+hw : w.ready
+hC : SignedCoupling q w P F X B h
+inst✝ : IsProbabilityMeasure P
+hX : Measurable X
+hfg : ∀ᵐ (ω : Ω) ∂P, (X ω).frozen w ∧ (X ω).generated
+test : Stage → ℝ≥0∞
+htest : Measurable test
+hRule : ∀ (a b : Stage) (t : ℝ≥0), a.readAt t = b.readAt t → (test a ≤ ↑t ↔ test b ≤ ↑t)
+r : RecordedDrive w X := N2_2.recordedDrive_of_coupling hC
+T : Ω → ℝ≥0∞ := test ∘ X
+σ : Ω → ℝ≥0∞ := fun ω => min (T ω) (X ω).life
+hreg : ∀ᵐ (ω : Ω) ∂P, N2_3.Regular w (X ω) ∧ 0 < (X ω).life
+hT : IsStoppingTime (driveInfo P w X r) T
+E : Ω → (ℝ≥0 → ℝ) × ℝ≥0∞
+hEm : Measurable E
+hEr : ∀ (ω : Ω), Staged.IsRegularDriver (E ω)
+hEl : ∀ (ω : Ω), (E ω).2 = (X ω).life
+hEq : ∀ᵐ (ω : Ω) ∂P, (E ω).1 = (X ω).W
+r' :
+  IsMeasurableKilledDriving (fun t ω => (E ω).1 t) (fun i t ω => (X ω).left w i t) (fun i t ω => (X ω).right w i t)
+    fun ω => (E ω).2
+hFil : drivingFiltration P r' = driveInfo P w X r
+hC' :
+  IsOptionalHullCoupling q w.xL w.xR w.ρL w.ρR P (usualAugmentation F P) (fun t ω => (E ω).1 t)
+    (fun i t ω => (X ω).left w i t) (fun i t ω => (X ω).right w i t) B (fun ω => (E ω).2) h
+hT' : IsStoppingTime (drivingFiltration P r') T
+xL : ℕ → ℝ := fun i => if hi : i < List.length w.left then w.xL ⟨i, hi⟩ else 0
+xR : ℕ → ℝ := fun i => if hi : i < List.length w.right then w.xR ⟨i, hi⟩ else 0
+ρL : ℕ → ℝ := fun i => if hi : i < List.length w.left then w.ρL ⟨i, hi⟩ else 0
+ρR : ℕ → ℝ := fun i => if hi : i < List.length w.right then w.ρR ⟨i, hi⟩ else 0
+hxL : ∀ (i : Fin (List.length w.left)), xL ↑i = w.xL i
+hxR : ∀ (i : Fin (List.length w.right)), xR ↑i = w.xR i
+hρL : ∀ (i : Fin (List.length w.left)), ρL ↑i = w.ρL i
+hρR : ∀ (i : Fin (List.length w.right)), ρR ↑i = w.ρR i
+htr : ∀ (ω : Ω), IsTranslateAddConst 0 (0 * sorry) (h ω) (h ω)
+s : ℕ → Ω → ℝ≥0
+hs : Coupling.IsAnnouncingSeq (drivingFiltration P r') P (fun ω => (E ω).2) s
+R' : Ω → RecData
+hR'm : Measurable R'
+hsup : ∀ᵐ (ω : Ω) ∂P, ⨆ n, ↑(stopSeqR (test ∘ X) s n ω) = min ((test ∘ X) ω) (E ω).2
+hR'read : ∀ᵐ (ω : Ω) ∂P, min ((test ∘ X) ω) (E ω).2 ≠ ∞ → R' ω = recOf ((test ∘ X) ω) (E ω)
+hchar :
+  ∀ (φ : TestOn upperHalfPlaneOpens),
+    ∀ᵐ (ω : Ω) ∂P,
+      min ((test ∘ X) ω) (E ω).2 ≠ ∞ →
+        P[fun ω' => Complex.exp (Complex.I * ↑((recField q (recOf ((test ∘ X) ω') (E ω')) (h ω')) φ)) | annSigmaR hT' ⋯]
+            ω =
+          gaussCF
+            (forceWord q (List.length w.left) (List.length w.right)
+              (fun i => markPosL (rdrv (recOf ((test ∘ X) ω) (E ω))) (rtime (recOf ((test ∘ X) ω) (E ω))) (xL i))
+              (fun j => markPos (rdrv (recOf ((test ∘ X) ω) (E ω))) (rtime (recOf ((test ∘ X) ω) (E ω))) (xR j)) ρL ρR
+              (0 * QuantumZipper.chiC q))
+            φ
+τ : ℕ → Ω → ℝ≥0∞ := fun n ω => ↑(stopSeqR T s n ω)
+ht : ∀ (n : ℕ), IsStoppingTime (driveInfo P w X r) (τ n)
+hτm : Monotone τ
+hτζ : ∀ (n : ℕ), ∀ᵐ (ω : Ω) ∂P, τ n ω < (X ω).life
+hlim : ∀ᵐ (ω : Ω) ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω))
+hflag : ∀ᵐ (ω : Ω) ∂P, (∀ (n : ℕ), τ n ω < test (X ω)) ↔ (X ω).life ≤ test (X ω)
+G : MeasurableSpace Ω := annSigmaR hT' ⋯
+this : MeasurableSpace Ω := mΩ
+hG : G = ⨆ n, ⋯.measurableSpace
+R : Ω → Event
+hR : Measurable R
+hcan : ∀ (ω : Ω), N42_1StageCode.encode (stage (R ω)) = (R ω).1
+hread :
+  ∀ᵐ (ω : Ω) ∂P,
+    (stage (R ω) =
+        if (fun ω => min (test (X ω)) (X ω).life) ω = ∞ then X ω
+        else RootData.stopped (X ω) ((fun ω => min (test (X ω)) (X ω).life) ω).toNNReal) ∧
+      (R ω).2.1 = decide ((X ω).life ≤ test (X ω)) ∧ (R ω).2.2 = decide (test (X ω) ≤ (X ω).life)
+hRG : Measurable R
+hGm : annSigmaR hT' ⋯ ≤ mΩ
+hRm : Measurable R
+S : Set Ω := {ω | (stage (R ω)).life ≠ ∞}
+hS : MeasurableSet S
+ω : Ω
+hr :
+  (stage (R ω) =
+      if min (test (X ω)) (X ω).life = ∞ then X ω else RootData.stopped (X ω) (min (test (X ω)) (X ω).life).toNNReal) ∧
+    (R ω).2.1 = decide ((X ω).life ≤ test (X ω)) ∧ (R ω).2.2 = decide (test (X ω) ≤ (X ω).life)
+hfin : σ ω = ∞
+htop : (X ω).life = ∞
+⊢ (if test (X ω) = ∞ then X ω else RootData.stopped (X ω) (test (X ω)).toNNReal).life = ∞
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:149:4: error: unsolved goals
+case neg
+Ω : Type
+mΩ : MeasurableSpace Ω
+q : ℝ
+P : Measure Ω
+F : Filtration ℝ≥0 mΩ
+w : Word
+X : Ω → Stage
+B : ℝ≥0 → Ω → ℝ
+h : Ω → HField
+hq : 0 < q
+hw : w.ready
+hC : SignedCoupling q w P F X B h
+inst✝ : IsProbabilityMeasure P
+hX : Measurable X
+hfg : ∀ᵐ (ω : Ω) ∂P, (X ω).frozen w ∧ (X ω).generated
+test : Stage → ℝ≥0∞
+htest : Measurable test
+hRule : ∀ (a b : Stage) (t : ℝ≥0), a.readAt t = b.readAt t → (test a ≤ ↑t ↔ test b ≤ ↑t)
+r : RecordedDrive w X := N2_2.recordedDrive_of_coupling hC
+T : Ω → ℝ≥0∞ := test ∘ X
+σ : Ω → ℝ≥0∞ := fun ω => min (T ω) (X ω).life
+hreg : ∀ᵐ (ω : Ω) ∂P, N2_3.Regular w (X ω) ∧ 0 < (X ω).life
+hT : IsStoppingTime (driveInfo P w X r) T
+E : Ω → (ℝ≥0 → ℝ) × ℝ≥0∞
+hEm : Measurable E
+hEr : ∀ (ω : Ω), Staged.IsRegularDriver (E ω)
+hEl : ∀ (ω : Ω), (E ω).2 = (X ω).life
+hEq : ∀ᵐ (ω : Ω) ∂P, (E ω).1 = (X ω).W
+r' :
+  IsMeasurableKilledDriving (fun t ω => (E ω).1 t) (fun i t ω => (X ω).left w i t) (fun i t ω => (X ω).right w i t)
+    fun ω => (E ω).2
+hFil : drivingFiltration P r' = driveInfo P w X r
+hC' :
+  IsOptionalHullCoupling q w.xL w.xR w.ρL w.ρR P (usualAugmentation F P) (fun t ω => (E ω).1 t)
+    (fun i t ω => (X ω).left w i t) (fun i t ω => (X ω).right w i t) B (fun ω => (E ω).2) h
+hT' : IsStoppingTime (drivingFiltration P r') T
+xL : ℕ → ℝ := fun i => if hi : i < List.length w.left then w.xL ⟨i, hi⟩ else 0
+xR : ℕ → ℝ := fun i => if hi : i < List.length w.right then w.xR ⟨i, hi⟩ else 0
+ρL : ℕ → ℝ := fun i => if hi : i < List.length w.left then w.ρL ⟨i, hi⟩ else 0
+ρR : ℕ → ℝ := fun i => if hi : i < List.length w.right then w.ρR ⟨i, hi⟩ else 0
+hxL : ∀ (i : Fin (List.length w.left)), xL ↑i = w.xL i
+hxR : ∀ (i : Fin (List.length w.right)), xR ↑i = w.xR i
+hρL : ∀ (i : Fin (List.length w.left)), ρL ↑i = w.ρL i
+hρR : ∀ (i : Fin (List.length w.right)), ρR ↑i = w.ρR i
+htr : ∀ (ω : Ω), IsTranslateAddConst 0 (0 * sorry) (h ω) (h ω)
+s : ℕ → Ω → ℝ≥0
+hs : Coupling.IsAnnouncingSeq (drivingFiltration P r') P (fun ω => (E ω).2) s
+R' : Ω → RecData
+hR'm : Measurable R'
+hsup : ∀ᵐ (ω : Ω) ∂P, ⨆ n, ↑(stopSeqR (test ∘ X) s n ω) = min ((test ∘ X) ω) (E ω).2
+hR'read : ∀ᵐ (ω : Ω) ∂P, min ((test ∘ X) ω) (E ω).2 ≠ ∞ → R' ω = recOf ((test ∘ X) ω) (E ω)
+hchar :
+  ∀ (φ : TestOn upperHalfPlaneOpens),
+    ∀ᵐ (ω : Ω) ∂P,
+      min ((test ∘ X) ω) (E ω).2 ≠ ∞ →
+        P[fun ω' => Complex.exp (Complex.I * ↑((recField q (recOf ((test ∘ X) ω') (E ω')) (h ω')) φ)) | annSigmaR hT' ⋯]
+            ω =
+          gaussCF
+            (forceWord q (List.length w.left) (List.length w.right)
+              (fun i => markPosL (rdrv (recOf ((test ∘ X) ω) (E ω))) (rtime (recOf ((test ∘ X) ω) (E ω))) (xL i))
+              (fun j => markPos (rdrv (recOf ((test ∘ X) ω) (E ω))) (rtime (recOf ((test ∘ X) ω) (E ω))) (xR j)) ρL ρR
+              (0 * QuantumZipper.chiC q))
+            φ
+τ : ℕ → Ω → ℝ≥0∞ := fun n ω => ↑(stopSeqR T s n ω)
+ht : ∀ (n : ℕ), IsStoppingTime (driveInfo P w X r) (τ n)
+hτm : Monotone τ
+hτζ : ∀ (n : ℕ), ∀ᵐ (ω : Ω) ∂P, τ n ω < (X ω).life
+hlim : ∀ᵐ (ω : Ω) ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω))
+hflag : ∀ᵐ (ω : Ω) ∂P, (∀ (n : ℕ), τ n ω < test (X ω)) ↔ (X ω).life ≤ test (X ω)
+G : MeasurableSpace Ω := annSigmaR hT' ⋯
+this : MeasurableSpace Ω := mΩ
+hG : G = ⨆ n, ⋯.measurableSpace
+R : Ω → Event
+hR : Measurable R
+hcan : ∀ (ω : Ω), N42_1StageCode.encode (stage (R ω)) = (R ω).1
+hread :
+  ∀ᵐ (ω : Ω) ∂P,
+    (stage (R ω) =
+        if (fun ω => min (test (X ω)) (X ω).life) ω = ∞ then X ω
+        else RootData.stopped (X ω) ((fun ω => min (test (X ω)) (X ω).life) ω).toNNReal) ∧
+      (R ω).2.1 = decide ((X ω).life ≤ test (X ω)) ∧ (R ω).2.2 = decide (test (X ω) ≤ (X ω).life)
+hRG : Measurable R
+hGm : annSigmaR hT' ⋯ ≤ mΩ
+hRm : Measurable R
+S : Set Ω := {ω | (stage (R ω)).life ≠ ∞}
+hS : MeasurableSet S
+ω : Ω
+hr :
+  (stage (R ω) =
+      if min (test (X ω)) (X ω).life = ∞ then X ω else RootData.stopped (X ω) (min (test (X ω)) (X ω).life).toNNReal) ∧
+    (R ω).2.1 = decide ((X ω).life ≤ test (X ω)) ∧ (R ω).2.2 = decide (test (X ω) ≤ (X ω).life)
+hfin : ¬σ ω = ∞
+⊢ ¬(if test (X ω) = ∞ ∧ (X ω).life = ∞ then X ω
+        else
+          { W := (X ω).stopW (min (test (X ω)) (X ω).life).toNNReal,
+            V := fun e j => (X ω).V e j ∘ min (min (test (X ω)) (X ω).life).toNNReal,
+            life := ↑(min (test (X ω)) (X ω).life).toNNReal,
+            η := (X ω).η ∘ min (min (test (X ω)) (X ω).life).toNNReal }).life =
+      ∞
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:154:54: error(lean.unknownIdentifier): Unknown identifier `measurableSet_isProbabilityMeasure`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:156:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:51:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:149:39: warning: This simp argument is unused:
+  ENNReal.coe_toNNReal hfin
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr.1, hfin, RootData.stopped]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.exists_closed_active_given' does not depend on any axioms

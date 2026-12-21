@@ -1,0 +1,25 @@
+[ig-lead 7060fed9] Prove the actual center and cosine-gap Itô data on exhausting localizations.
+ Date: Sun Dec 20 05:30:39 2026 -0500
+ 6 files changed, 505 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3ActualSlope.lean
+ create mode 100644 IGBlueprint/Lib/N21_3GapCalc.lean
+ create mode 100644 IGBlueprint/Lib/N21_3GapIto.lean
+ create mode 100644 IGBlueprint/Lib/N21_3GapPhysical.lean
+ create mode 100644 IGBlueprint/Lib/N21_3RestrictJoint.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SlopeExhaust.lean
+[ig-lead eef52e5a] Recover full stage law and prove logarithmic gap entrance exclusion
+ Date: Sun Dec 20 05:31:55 2026 -0500
+ 14 files changed, 1256 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N29_4ACWeightedSum.lean
+ create mode 100644 IGBlueprint/Lib/N29_4CanonicalStage.lean
+ create mode 100644 IGBlueprint/Lib/N29_4CollapseRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4FullDriver.lean
+ create mode 100644 IGBlueprint/Lib/N29_4FullDriverLaw.lean
+ create mode 100644 IGBlueprint/Lib/N29_4JacobiAlgebra.lean
+ create mode 100644 IGBlueprint/Lib/N29_4LogGap.lean
+ create mode 100644 IGBlueprint/Lib/N29_4NoGapEntrance.lean
+ create mode 100644 IGBlueprint/Lib/N29_4RatioSums.lean
+ create mode 100644 IGBlueprint/Lib/N29_4SampleBounds.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftSplit.lean
+ create mode 100644 IGBlueprint/Lib/N29_4StoppedForcePrimitive.lean
+ create mode 100644 IGBlueprint/Lib/N29_4WeightedNoise.lean

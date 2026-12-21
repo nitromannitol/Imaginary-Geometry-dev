@@ -1,0 +1,89 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1AnalyticMesh.lean:61:72: error: linarith failed to find a contradiction
+A : Type u_1
+F : A → ℂ → ℂ
+s : A → ℝ
+B L N : ℕ
+hL : 0 < L
+R : ℝ≥0
+hR : 1 < ↑R
+hd : ∀ (x : A), DifferentiableOn ℂ (F x) (closedBall 0 ↑R)
+hb : ∀ (x : A), ∀ z ∈ closedBall 0 ↑R, ‖F x z‖ ≤ ↑B
+hs : ∀ (x : A), |s x| ≤ ↑B
+hq0 : 0 ≤ (↑R)⁻¹
+hq1 : (↑R)⁻¹ < 1
+hB : 0 ≤ ↑B
+c : A → ℕ → ℂ
+hc : ∀ (x : A) (n : ℕ), ‖c x n‖ ≤ ↑B * (↑R)⁻¹ ^ n
+hsum : ∀ (x : A) (z : ℂ), ‖z‖ ≤ 1 → HasSum (fun n => z ^ n * c x n) (F x z)
+I : Type := Fin N × Bool ⊕ Unit
+v : A → I → ℝ :=
+  fun x i =>
+    match i with
+    | Sum.inl (n, false) => (c x ↑n).re
+    | Sum.inl (n, true) => (c x ↑n).im
+    | Sum.inr val => s x
+hcb : ∀ (x : A) (n : ℕ), ‖c x n‖ ≤ ↑B
+hv : ∀ (x : A) (i : I), |v x i| ≤ ↑B
+E : Finset A
+hE : E.card ≤ (2 * B * L + 1) ^ Fintype.card I
+hrep : ∀ (x : A), ∃ y ∈ E, ∀ (i : I), |v x i - v y i| ≤ 1 / ↑L
+x y : A
+hy : y ∈ E
+hxy : ∀ (i : I), |v x i - v y i| ≤ 1 / ↑L
+z : ℂ
+hz : ‖z‖ ≤ 1
+P : A → ℂ := fun x => ∑ n ∈ Finset.range N, z ^ n * c x n
+ht : ∀ (u : A), ‖F u z - P u‖ ≤ ↑B * (↑R)⁻¹ ^ N / (1 - (↑R)⁻¹)
+hL' : 0 < ↑L
+n : ℕ
+hn : n < N
+h1 : |(c x n).re - (c y n).re| ≤ 1 / ↑L
+h2 : |(c x n).im - (c y n).im| ≤ 1 / ↑L
+a✝ : 2 / ↑L < |(c x n).re - (c y n).re| + |(c x n).im - (c y n).im|
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1AnalyticMesh.lean:84:8: error: linarith failed to find a contradiction
+A : Type u_1
+F : A → ℂ → ℂ
+s : A → ℝ
+B L N : ℕ
+hL : 0 < L
+R : ℝ≥0
+hR : 1 < ↑R
+hd : ∀ (x : A), DifferentiableOn ℂ (F x) (closedBall 0 ↑R)
+hb : ∀ (x : A), ∀ z ∈ closedBall 0 ↑R, ‖F x z‖ ≤ ↑B
+hs : ∀ (x : A), |s x| ≤ ↑B
+hq0 : 0 ≤ (↑R)⁻¹
+hq1 : (↑R)⁻¹ < 1
+hB : 0 ≤ ↑B
+c : A → ℕ → ℂ
+hc : ∀ (x : A) (n : ℕ), ‖c x n‖ ≤ ↑B * (↑R)⁻¹ ^ n
+hsum : ∀ (x : A) (z : ℂ), ‖z‖ ≤ 1 → HasSum (fun n => z ^ n * c x n) (F x z)
+I : Type := Fin N × Bool ⊕ Unit
+v : A → I → ℝ :=
+  fun x i =>
+    match i with
+    | Sum.inl (n, false) => (c x ↑n).re
+    | Sum.inl (n, true) => (c x ↑n).im
+    | Sum.inr val => s x
+hcb : ∀ (x : A) (n : ℕ), ‖c x n‖ ≤ ↑B
+hv : ∀ (x : A) (i : I), |v x i| ≤ ↑B
+E : Finset A
+hE : E.card ≤ (2 * B * L + 1) ^ Fintype.card I
+hrep : ∀ (x : A), ∃ y ∈ E, ∀ (i : I), |v x i - v y i| ≤ 1 / ↑L
+x y : A
+hy : y ∈ E
+hxy : ∀ (i : I), |v x i - v y i| ≤ 1 / ↑L
+z : ℂ
+hz : ‖z‖ ≤ 1
+P : A → ℂ := fun x => ∑ n ∈ Finset.range N, z ^ n * c x n
+ht : ∀ (u : A), ‖F u z - P u‖ ≤ ↑B * (↑R)⁻¹ ^ N / (1 - (↑R)⁻¹)
+hL' : 0 < ↑L
+hcoeff : ∀ n < N, ‖c x n - c y n‖ ≤ 2 / ↑L
+hP : ‖P x - P y‖ ≤ ↑N * (2 / ↑L)
+hS : |s x - s y| ≤ 1 / ↑L
+hsumR : ↑N * (2 / ↑L) + 1 / ↑L = (2 * ↑N + 1) / ↑L
+a✝ : 2 * ↑B * (↑R)⁻¹ ^ N / (1 - (↑R)⁻¹) + (2 * ↑N + 1) / ↑L < ‖F x z - P x‖ + ‖P x - P y‖ + ‖F y z - P y‖ + |s x - s y|
+⊢ False
+failed
+'IGBlueprint.Lib.N76_1AnalyticMesh.analytic_mesh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,20 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1TestAverage.lean:28:39: error: Application type mismatch: The argument
+  isClosed_tsupport
+has type
+  ∀ (f : ?m.73 → ?m.74), IsClosed[?m.76] (tsupport f)
+but is expected to have type
+  IsClosed[PseudoMetricSpace.toUniformSpace.toTopologicalSpace] (tsupport f)
+in the application
+  IsCompact.of_isClosed_subset isCompact_univ isClosed_tsupport
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1TestAverage.lean:46:42: error(lean.unknownIdentifier): Unknown identifier `Compacts`
+
+Note: It is not possible to treat `Compacts` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1TestAverage.lean:46:60: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HasSubset Window
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+'IGBlueprint.Lib.N76_1TestAverage.integral_mesh_limit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1TestAverage.lean:83:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1TestAverage.pairing_average`

@@ -1,0 +1,285 @@
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            1bd21bfbc50b693c75cd82bac5ccad5e2bf03737 -> FETCH_HEAD
+[ig-lead a736df7] Identify reciprocal harmonic periods and contract the passive separator against intact old points.
+ Date: Sat Dec 19 23:56:27 2026 -0500
+ 3 files changed, 187 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2GapCompare.lean
+ create mode 100644 IGBlueprint/Lib/N21_2Lift.lean
+ create mode 100644 IGBlueprint/Lib/N21_2Passive.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            0897d77d5ffa2305c8fed5e53852111dd45a62bf -> FETCH_HEAD
+[ig-lead 636bb1a] Control old boundary points by compact protection and passive separator contraction.
+ Date: Sun Dec 20 00:02:01 2026 -0500
+ 4 files changed, 210 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2OldBand.lean
+ create mode 100644 IGBlueprint/Lib/N21_2OldCompare.lean
+ create mode 100644 IGBlueprint/Lib/N21_2OldPerturb.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WeakOrder.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            f3d575e16546decf9e824d8e67659af91ef806ef -> FETCH_HEAD
+[ig-lead 0b99ea1] Prove the stationary plane ray has the canonical passive separator at every finite cut.
+ Date: Sun Dec 20 00:06:53 2026 -0500
+ 4 files changed, 359 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2Canonical.lean
+ create mode 100644 IGBlueprint/Lib/N21_2CutClosure.lean
+ create mode 100644 IGBlueprint/Lib/N21_2CutOrder.lean
+ create mode 100644 IGBlueprint/Lib/N21_2OldOrder.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            acf07cb2b02b76c39d7cf96bcbcae15fd5fe239b -> FETCH_HEAD
+[ig-lead 6ddc0b9] Provide measurable common-period anchored lifts on nested test windows.
+ Date: Sun Dec 20 00:14:17 2026 -0500
+ 2 files changed, 198 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2Anchor.lean
+ create mode 100644 IGBlueprint/Lib/N21_2AnchorRestrict.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            47f5dc218cc35e88542b2a73dc59233d6b5add68 -> FETCH_HEAD
+[ig-lead eed4cf5] Construct compatible field experiments and sew the normalized exterior logarithms.
+ Date: Sun Dec 20 00:21:52 2026 -0500
+ 6 files changed, 572 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2CutCoupling.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ExteriorSew.lean
+ create mode 100644 IGBlueprint/Lib/N21_2LiftCoupling.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneCode.lean
+ create mode 100644 IGBlueprint/Lib/N21_2Projective.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WindowUnique.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            f384d6b4275f7ae36f49bfe2227610d3dc5b5456 -> FETCH_HEAD
+[ig-lead b59489f] Realize deterministic plane cuts and control the normalized exterior charts and covariance.
+ Date: Sun Dec 20 00:36:20 2026 -0500
+ 6 files changed, 429 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2ChartRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ChartTermStep.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EarlyGreen.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EarlyScale.lean
+ create mode 100644 IGBlueprint/Lib/N21_2Inward.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneCut.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            8d6f97f110c9df2820e0594b0bb3b1ccaeab99ff -> FETCH_HEAD
+[ig-lead fc05e8d] Prove Borel exterior field transport on coded generated rays and logarithmic test integrability.
+ Date: Sun Dec 20 00:50:45 2026 -0500
+ 4 files changed, 348 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2GoodCode.lean
+ create mode 100644 IGBlueprint/Lib/N21_2LogIntegrable.lean
+ create mode 100644 IGBlueprint/Lib/N21_2LogRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PullField.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch            3d4911e8cc3318c7c9d1d9a970acc71c33345ec7 -> FETCH_HEAD
+[ig-lead 43266ad] Establish the entrance exhaustion, common weak sealed means and radial turn transport.
+ Date: Sun Dec 20 00:56:48 2026 -0500
+ 5 files changed, 383 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2CommonMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EntranceWindow.lean
+ create mode 100644 IGBlueprint/Lib/N21_2MeasureLimit.lean
+ create mode 100644 IGBlueprint/Lib/N21_2RadialTurn.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WeakSealed.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            edb9a392bfec13899575faf40ad661c56a009e56 -> FETCH_HEAD
+[ig-lead 436868a] Construct the fixed observation chart and countable matched proper-prefix caps.
+ Date: Sat Dec 19 23:43:36 2026 -0500
+ 9 files changed, 1033 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4CapAgreement.lean
+ create mode 100644 IGBlueprint/Lib/N5_4ComposedLaunch.lean
+ create mode 100644 IGBlueprint/Lib/N5_4MappedPrefix.lean
+ create mode 100644 IGBlueprint/Lib/N5_4ObservationChart.lean
+ create mode 100644 IGBlueprint/Lib/N5_4ObservationGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N5_4PrefixCutLimit.lean
+ create mode 100644 IGBlueprint/Lib/N5_4ShearedPrefix.lean
+ create mode 100644 IGBlueprint/Lib/N5_4SubwindowField.lean
+ create mode 100644 IGBlueprint/Lib/N5_4WindowCut.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            557b4d5bb599404bf57588bad46780d1557a50e4 -> FETCH_HEAD
+[ig-lead e16c0c0] Prove the fixed-corridor landing from the launch graph comparison.
+ Date: Sat Dec 19 23:46:47 2026 -0500
+ 2 files changed, 224 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4CorridorLaw.lean
+ create mode 100644 IGBlueprint/Lib/N5_4CorridorPrefixAssembly.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            1850612599ee28ad755a6f21eb72280568073691 -> FETCH_HEAD
+[ig-lead 2bf1783] Prove ambient innovation transfer and Green noise comparison on stopped subdomains
+ Date: Sun Dec 20 00:02:53 2026 -0500
+ 5 files changed, 324 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseCutoff.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseLaw.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseSplit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseTransport.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            da3a8af4336d11dce1372519d1dc9f9e6048a936 -> FETCH_HEAD
+[ig-lead 712b5ba] Establish actual stopped launch field characters and the bounded Poisson difference
+ Date: Sun Dec 20 00:13:27 2026 -0500
+ 5 files changed, 325 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientFubini.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPoisson.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalKernel.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalLaunch.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseCoordinates.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            b10565b1867c84be3b0ad6f79eee867f5a3cf411 -> FETCH_HEAD
+[ig-lead d45d4ce] Read simultaneous conditional launch Gaussian laws from the stopped path record
+ Date: Sun Dec 20 00:23:50 2026 -0500
+ 7 files changed, 444 insertions(+), 7 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalActual.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalCountable.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalCovRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalMeanRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalRecord.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalSumRead.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            a3d683ec95c87d956e7d07d9f029188701740fd5 -> FETCH_HEAD
+[ig-lead 4fa4664] Compare recorded conditional fields through active readings and common sealed noise.
+ Date: Sun Dec 20 00:43:05 2026 -0500
+ 9 files changed, 619 insertions(+), 34 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientStochastic.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseHalfL2.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseLaunchTransport.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldActiveLimit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldActiveRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldNoise.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldRecord.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            72177ad94256415233292c0f7400a003d6cce8c8 -> FETCH_HEAD
+[ig-lead dc1ce0a] Transport common active cutoff readings in the full original Green energy.
+ Date: Sun Dec 20 00:49:07 2026 -0500
+ 7 files changed, 386 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLost.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientMeanCut.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseActiveCutoff.lean
+ create mode 100644 IGBlueprint/Lib/N4_1NoiseCutTransport.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldCutLinear.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldCutRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldCutVariance.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch            344e495ac67817a5381660d3d7b9474770d068b4 -> FETCH_HEAD
+[ig-lead 11aa9ec] Assemble full conditional field comparison with the recorded means.
+ Date: Sun Dec 20 00:54:30 2026 -0500
+ 3 files changed, 197 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDriftRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1PairFieldGeometry.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            c208ba054b548621bd36d6a655fb042eeb5f0a6b -> FETCH_HEAD
+[ig-lead 411978e] Transfer conditional laws between equivalent observations.
+ Date: Sat Dec 19 23:42:24 2026 -0500
+ 1 file changed, 63 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3EquivalentInput.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            3434aedb18380bb41c9eb9cf9a162be2067f6fc4 -> FETCH_HEAD
+[ig-lead fa5d853] Condition the independent component fields on the entire second path.
+ Date: Sat Dec 19 23:42:26 2026 -0500
+ 1 file changed, 147 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3FixedPairConditioning.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            d75d3aa2a96a188723a3d3b77a8d45a6d2121f3c -> FETCH_HEAD
+[ig-lead 04b2291] Make the field restriction outside both observed paths measurable.
+ Date: Sat Dec 19 23:42:27 2026 -0500
+ 1 file changed, 119 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PairSlit.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            7d3ce8231750270279973a2ae02b219631e7acd5 -> FETCH_HEAD
+[ig-lead ba8bb63] Recover the full field from the common slit restriction.
+ Date: Sat Dec 19 23:42:29 2026 -0500
+ 1 file changed, 106 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PairSlitRecovery.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            4b6fda4b9c7c2d68488858d9317809bfc09250a1 -> FETCH_HEAD
+[ig-lead 7132353] Prove common points occur in the same order on the two pasted paths.
+ Date: Sun Dec 20 00:00:20 2026 -0500
+ 1 file changed, 195 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3CommonOrder.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            a71c6361233fd8cfc951e85c8307877b17b9949b -> FETCH_HEAD
+[ig-lead a5949a6] Choose the measurable actual field kernels given both observed paths.
+ Date: Sun Dec 20 00:00:21 2026 -0500
+ 1 file changed, 44 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3SampledFieldKernel.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            8b489becbd63006dfd0f2c2b84d4b90d21ab6209 -> FETCH_HEAD
+[ig-lead 1133a22] Preserve independence through the second component subdivision.
+ Date: Sun Dec 20 00:00:23 2026 -0500
+ 1 file changed, 47 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3NestedIndependent.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            5fa36c9c0e19225e62230a570b873f81b2f27593 -> FETCH_HEAD
+[ig-lead 0f1d829] Identify a field by the joint restrictions to its disjoint components.
+ Date: Sun Dec 20 00:00:24 2026 -0500
+ 1 file changed, 95 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3ComponentRestriction.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            f07aa2e256e119b43206e4818977b12eb99bf4af -> FETCH_HEAD
+[ig-lead daee2e4] Index the common physical cells as a countable family of windows.
+ Date: Sun Dec 20 00:00:26 2026 -0500
+ 1 file changed, 93 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PairWindows.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            fa83d32f058951cfee4c11d76a90a66b843bd383 -> FETCH_HEAD
+[ig-lead 698f8ff] Read a physical component field from its normalized chart field.
+ Date: Sun Dec 20 00:00:27 2026 -0500
+ 1 file changed, 76 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PhysicalComponentRead.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            3ff4a7340ca46c826768b2fc1fcb3f6dcc3cb185 -> FETCH_HEAD
+[ig-lead bc70c14] Verify the divided difference lift of actual genuine pocket bases.
+ Date: Sun Dec 20 00:00:29 2026 -0500
+ 1 file changed, 140 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PocketGenuineLift.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            f4212f2bd5ae7608e1445a9275f584bc08190dd9 -> FETCH_HEAD
+[ig-lead f612803] Construct the actual closed round disk coordinates of pocket charts.
+ Date: Sun Dec 20 00:00:30 2026 -0500
+ 1 file changed, 119 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3RoundPocket.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            39c50ce4619212f7a1fe37562b47b37b9e378a89 -> FETCH_HEAD
+[ig-lead f91e17f] Prove calibrated round pocket lifts and actual gap field laws and endpoints
+ Date: Sun Dec 20 00:08:32 2026 -0500
+ 5 files changed, 687 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3CellChart.lean
+ create mode 100644 IGBlueprint/Lib/N5_3GapEnds.lean
+ create mode 100644 IGBlueprint/Lib/N5_3GapFieldLaw.lean
+ create mode 100644 IGBlueprint/Lib/N5_3RoundArcTransport.lean
+ create mode 100644 IGBlueprint/Lib/N5_3RoundPocketLift.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            635ab551f982a06f75cbc91d0c90391b03361664 -> FETCH_HEAD
+[ig-lead 2f7bf55] Identify directed physical gap endpoints and their calibrated end lift
+ Date: Sun Dec 20 00:12:28 2026 -0500
+ 2 files changed, 114 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3GapEndLift.lean
+ create mode 100644 IGBlueprint/Lib/N5_3GapOrientation.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            140ad439c5cf4be7f888599d75e7ab1e84a529dc -> FETCH_HEAD
+[ig-lead 3d42804] Match calibrated gap end-pair lifts and positive round scaling
+ Date: Sun Dec 20 00:15:02 2026 -0500
+ 2 files changed, 230 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3GapComparison.lean
+ create mode 100644 IGBlueprint/Lib/N5_3RoundScale.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            42b82023f51e83d3f830415206b1e9e014a3de78 -> FETCH_HEAD
+[ig-lead 3415905] Prove exact calibrated derivative lift equality on matched gaps
+ Date: Sun Dec 20 00:17:40 2026 -0500
+ 1 file changed, 142 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3GapLiftMatch.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            3a2d275ccb734d56bd11afba48391689ae2921cc -> FETCH_HEAD
+[ig-lead 9c7cc82] Identify physical gap and exterior component field laws in both orders
+ Date: Sun Dec 20 00:24:29 2026 -0500
+ 5 files changed, 484 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3ExteriorChart.lean
+ create mode 100644 IGBlueprint/Lib/N5_3ExteriorLaw.lean
+ create mode 100644 IGBlueprint/Lib/N5_3ExteriorLift.lean
+ create mode 100644 IGBlueprint/Lib/N5_3ExteriorWord.lean
+ create mode 100644 IGBlueprint/Lib/N5_3GapLawMatch.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            b2d36a359ff13f49b457a7cd9743ac99c61feb2b -> FETCH_HEAD
+[ig-lead d6b7272] Use canonical rational pocket marks and enumerate actual final cells
+ Date: Sun Dec 20 00:29:36 2026 -0500
+ 3 files changed, 154 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_3CellLabels.lean
+ create mode 100644 IGBlueprint/Lib/N5_3RationalRepresentative.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch            89201e76193619043e04863dccc3ad20ccc42537 -> FETCH_HEAD
+[ig-lead a9fc2d9] Prove independent physical cell restrictions and measurable rational chart selection
+ Date: Sun Dec 20 00:39:59 2026 -0500
+ 4 files changed, 307 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3CellFiber.lean
+ create mode 100644 IGBlueprint/Lib/N5_3CellPhysical.lean
+ create mode 100644 IGBlueprint/Lib/N5_3MarkedChart.lean
+ create mode 100644 IGBlueprint/Lib/N5_3PastedContact.lean

@@ -1,0 +1,401 @@
+commit 12e16bfae4ac8fbfb5867d401231c2bb9e032706
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:43:50 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:43:50 2026 -0500
+
+    Prove exterior germ geometry and select common terminal probes
+
+diff --git a/IGBlueprint/Lib/N62_4DiskLiftMatch.lean b/IGBlueprint/Lib/N62_4DiskLiftMatch.lean
+new file mode 100644
+index 0000000..c2af412
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4DiskLiftMatch.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N6_3Nest
++import IGBlueprint.Lib.N62_4NormalizedLog
++import IGBlueprint.Lib.N62_4TransitionLift
++import IGBlueprint.Lib.N62_4FieldTransition
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++open scoped ComplexConjugate
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H Hbar)
++open N4_5X
++
++/-- A normalized symmetric disk chart and its composed second chart
++have precisely the continued transition argument, when grounded at one
++live real point in the first chart. -/
++theorem disk_lift_match {U : Set ℂ} (ho : IsOpen U) {G L₁ L₂ θ₁ θ₂ : ℂ→ℂ} {μ : ℂ→ℝ}
++    (hGd : DifferentiableOn ℂ G U) (hμ : Lift (U∩H) G μ)
++    (hL₁ : DifferentiableOn ℂ L₁ (ball 0 1)) (hL₂ : DifferentiableOn ℂ L₂ (ball 0 1))
++    (hθ₁ : DifferentiableOn ℂ θ₁ (ball 0 1)) (hθ₂ : DifferentiableOn ℂ θ₂ (ball 0 1))
++    (hExp₁ : ∀ z∈ball (0:ℂ) 1,exp (θ₁ z)=deriv L₁ z)
++    (hExp₂ : ∀ z∈ball (0:ℂ) 1,exp (θ₂ z)=deriv L₂ z)
++    (hSym₁ : ∀ z∈ball (0:ℂ) 1,θ₁ (conj z)=conj (θ₁ z))
++    (hSym₂ : ∀ z∈ball (0:ℂ) 1,θ₂ (conj z)=conj (θ₂ z))
++    (hComp : EqOn (G ∘ L₁) L₂ (ball 0 1))
++    (hLm : MapsTo L₁ (halfDisk 1) (U∩H))
++    {q : ℝ} (hq : (q:ℂ)∈ball 0 1) {p : ℂ} (hp : L₁ q=p)
++    (hμlim : Tendsto μ (𝓝[U∩H] p) (𝓝 0)) :
++    EqOn (fun z=>(θ₂ z).im-(θ₁ z).im) (μ ∘ L₁) (halfDisk 1) := by
++  have hB : halfDisk 1⊆ball (0:ℂ) 1 := inter_subset_right
++  have hLift₁ : Lift (halfDisk 1) L₁ (fun z=>(θ₁ z).im) :=
++    ⟨continuous_im.comp_continuousOn (hθ₁.continuousOn.mono hB),
++      fun z hz=>hExp₁ z (hB hz) ▸ argOf_exp (θ₁ z)⟩
++  have hLift₂ : Lift (halfDisk 1) L₂ (fun z=>(θ₂ z).im) :=
++    ⟨continuous_im.comp_continuousOn (hθ₂.continuousOn.mono hB),
++      fun z hz=>hExp₂ z (hB hz) ▸ argOf_exp (θ₂ z)⟩
++  have hqcl : (q:ℂ)∈closure (halfDisk 1) :=
++    N6_3Nest.cdisk_sub_closure one_pos ⟨by simp,(mem_ball_zero_iff.mp hq).le⟩
++  have hzero₁ : (θ₁ q).im=0 := by
++    have h := hSym₁ q hq
++    rw [conj_ofReal] at h
++    exact conj_eq_iff_im.mp h.symm
++  have hzero₂ : (θ₂ q).im=0 := by
++    have h := hSym₂ q hq
++    rw [conj_ofReal] at h
++    exact conj_eq_iff_im.mp h.symm
++  have hl₁ : Tendsto (fun z=>(θ₁ z).im) (𝓝[halfDisk 1] (q:ℂ)) (𝓝 0) := by
++    rw [←hzero₁]
++    exact (continuous_im.continuousAt.comp (hθ₁.continuousOn.continuousAt (isOpen_ball.mem_nhds hq))).tendsto.mono_left nhdsWithin_le_nhds
++  have hl₂ : Tendsto (fun z=>(θ₂ z).im) (𝓝[halfDisk 1] (q:ℂ)) (𝓝 0) := by
++    rw [←hzero₂]
++    exact (continuous_im.continuousAt.comp (hθ₂.continuousOn.continuousAt (isOpen_ball.mem_nhds hq))).tendsto.mono_left nhdsWithin_le_nhds
++  have hLlim : Tendsto L₁ (𝓝[halfDisk 1] (q:ℂ)) (𝓝[U∩H] p) := by
++    rw [←hp]
++    exact tendsto_nhdsWithin_iff.2
++      ⟨(hL₁.continuousOn.continuousAt (isOpen_ball.mem_nhds hq)).tendsto.mono_left nhdsWithin_le_nhds,
++        eventually_nhdsWithin_of_forall hLm⟩
++  exact normalized_transition_lift (N26_2.isOpen_halfDisk 1)
++    ((convex_halfSpace_im_gt 0).inter (convex_ball (0:ℂ) 1)).isPreconnected
++    (ho.inter QuantumZipper.isOpen_H) (hL₁.mono hB) (hGd.mono inter_subset_left)
++    hLm (hComp.mono hB) hLift₁ hLift₂ hμ hqcl hl₁ hl₂ (hμlim.comp hLlim)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ExteriorGerm.lean b/IGBlueprint/Lib/N62_4ExteriorGerm.lean
+new file mode 100644
+index 0000000..5c8371d
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ExteriorGerm.lean
+@@ -0,0 +1,87 @@
++import IGBlueprint.Lib.N62_4GermTransition
++import IGBlueprint.Lib.N62_4PrincipalLift
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped ComplexConjugate
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H Hbar)
++
++/-- The complex exchange is a bijection between the exterior physical
++collar and the punctured disk at the exchanged pole. -/
++def exterior (δ : ℝ) : Set ℂ := {z | z≠0 ∧ -z⁻¹∈ball (0:ℂ) δ}
++
++theorem exterior_open (δ : ℝ) : IsOpen (exterior δ) := by
++  let U : Set ℂ := {z | z≠0}
++  have ho : IsOpen U := isOpen_ne_fun continuous_id continuous_const
++  have hC : ContinuousOn (fun z : ℂ=>-z⁻¹) U :=
++    (continuousOn_id.inv₀ fun z hz=>hz).neg
++  exact hC.isOpen_inter_preimage ho isOpen_ball
++
++theorem exchange_complex_upper {z : ℂ} (hz : z∈H) : -z⁻¹∈H := by
++  change 0<(-z⁻¹).im
++  rw [neg_im,inv_im,neg_div,neg_neg]
++  exact div_pos (show 0<z.im from hz) (normSq_pos.mpr fun he=>by change 0<z.im at hz; simp [he] at hz)
++
++theorem exchange_complex_closed {z : ℂ} (hz : z∈Hbar) : -z⁻¹∈Hbar := by
++  change 0≤(-z⁻¹).im
++  rw [neg_im,inv_im,neg_div,neg_neg]
++  exact div_nonneg hz (normSq_nonneg _)
++
++theorem exchange_complex_injective : Function.Injective (fun z : ℂ=>-z⁻¹) :=
++  fun z w he=>inv_injective (neg_injective he)
++
++theorem exchange_complex_twice (z : ℂ) : -(-z⁻¹)⁻¹=z := by rw [←neg_inv,neg_neg,inv_inv]
++
++/-- The punctured upper collar is connected, since complex exchange
++identifies it with the ordinary open upper half-disk. -/
++theorem exterior_upper_preconnected {δ : ℝ} (hδ : 0<δ) : IsPreconnected (exterior δ∩H) := by
++  have he : exterior δ∩H=(fun z : ℂ=>-z⁻¹) '' (ball 0 δ∩H) := by
++    ext z
++    constructor
++    · intro hz
++      exact ⟨-z⁻¹,⟨hz.1.2,exchange_complex_upper hz.2⟩,exchange_complex_twice z⟩
++    · rintro ⟨u,hu,rfl⟩
++      have hn : u≠0 := fun he=>by rw [he] at hu; exact (lt_irrefl (0:ℝ)) hu.2
++      exact ⟨⟨neg_ne_zero.mpr (inv_ne_zero hn),by rw [exchange_complex_twice]; exact hu.1⟩,exchange_complex_upper hu.2⟩
++  rw [he]
++  have hc : ContinuousOn (fun z : ℂ=>-z⁻¹) (ball 0 δ∩H) :=
++    (continuousOn_id.inv₀ (fun z hz he=>by change z=0 at he; have hh : 0<z.im := hz.2; rw [he] at hh; exact (lt_irrefl (0:ℝ)) hh)).neg
++  exact ((convex_ball (0:ℂ) δ).inter (convex_halfSpace_im_gt 0)).isPreconnected.image _ hc
++
++/-- A normalized exterior conjugate of the exchanged transition is
++holomorphic, injective, symmetric and upper-preserving on the full
++physical collar. -/
++theorem exterior_germ_geometry {T : ℂ→ℂ} {δ : ℝ} (hδ : 0<δ)
++    (hi : InjOn T (ball 0 δ)) (h0 : T 0=0)
++    (hs : ∀ z∈ball (0:ℂ) δ,T (conj z)=conj (T z))
++    (hm : MapsTo T (ball 0 δ∩H) H)
++    (hExt : ∀ z:ℂ,z≠0 → -z⁻¹∈ball 0 δ →
++      DifferentiableAt ℂ (fun z=>-(T (-z⁻¹))⁻¹) z ∧
++      0<(deriv (fun z=>-(T (-z⁻¹))⁻¹) z).re) :
++    let P := fun z : ℂ=>-(T (-z⁻¹))⁻¹
++    DifferentiableOn ℂ P (exterior δ) ∧ InjOn P (exterior δ) ∧
++      MapsTo P (exterior δ∩H) H ∧
++      (∀ z∈exterior δ,z.im=0 → (P z).im=0) ∧
++      Lift (exterior δ) P (arg ∘ deriv P) ∧
++      ∀ y : ℝ,(y:ℂ)∈exterior δ → ContinuousAt (arg ∘ deriv P) y ∧ (arg ∘ deriv P) y=0 := by
++  let P := fun z : ℂ=>-(T (-z⁻¹))⁻¹
++  have hPd : DifferentiableOn ℂ P (exterior δ) := fun z hz=>(hExt z hz.1 hz.2).1.differentiableWithinAt
++  have hp : ∀ z∈exterior δ,0<(deriv P z).re := fun z hz=>(hExt z hz.1 hz.2).2
++  have hPi : InjOn P (exterior δ) := fun z hz w hw he=>exchange_complex_injective
++    (hi hz.2 hw.2 (exchange_complex_injective he))
++  have hPm : MapsTo P (exterior δ∩H) H := fun z hz=>exchange_complex_upper
++    (hm ⟨hz.1.2,exchange_complex_upper hz.2⟩)
++  have hr : ∀ z∈exterior δ,z.im=0 → (P z).im=0 := by
++    intro z hz hreal
++    have hzR : z=(z.re:ℂ) := Complex.ext rfl (by simp [hreal])
++    have hq : conj (-z⁻¹) = -z⁻¹ := by rw [hzR,map_neg,map_inv₀,conj_ofReal]
++    have hT := hs (-z⁻¹) hz.2
++    rw [hq] at hT
++    have hTi := conj_eq_iff_im.mp hT.symm
++    change (- (T (-z⁻¹))⁻¹).im=0
++    rw [neg_im,inv_im,hTi,neg_zero,zero_div,neg_zero]
++  exact ⟨hPd,hPi,hPm,hr,principal_lift_of_positive_re (exterior_open δ) hPd hp hr⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4FoldWindow.lean b/IGBlueprint/Lib/N62_4FoldWindow.lean
+new file mode 100644
+index 0000000..96555b9
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4FoldWindow.lean
+@@ -0,0 +1,90 @@
++import IGBlueprint.Lib.N62_4ZipComplex
++import IGBlueprint.Lib.N62_4SymmetricDisk
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped ComplexConjugate ComplexOrder
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H Hbar)
++
++/-- Fold the plane into the closed upper half-plane. Continuity of the
++actual inverse on the closed half-plane then gives a symmetric open
++window above and below any retained symmetric compact set. -/
++def foldUpper (z : ℂ) : ℂ := ⟨z.re,|z.im|⟩
++
++theorem continuous_foldUpper : Continuous foldUpper := by
++  have he : foldUpper=(fun z : ℂ=>(z.re:ℂ)+(|z.im|:ℝ)*I) := by
++    funext z
++    apply Complex.ext <;> simp [foldUpper]
++  rw [he]
++  exact (continuous_ofReal.comp continuous_re).add ((continuous_ofReal.comp continuous_im.abs).mul continuous_const)
++
++theorem foldUpper_mem (z : ℂ) : foldUpper z∈Hbar := by
++  change 0≤|z.im|
++  exact abs_nonneg _
++theorem foldUpper_eq {z : ℂ} (hz : z∈Hbar) : foldUpper z=z := by
++  exact Complex.ext rfl (abs_of_nonneg hz)
++theorem foldUpper_conj (z : ℂ) : foldUpper (conj z)=foldUpper z := by
++  exact Complex.ext (by simp [foldUpper]) (by simp [foldUpper,abs_neg])
++
++theorem exists_symmetric_zip_window {Z : ℂ→ℂ} (hc : ContinuousOn Z Hbar)
++    {K O : Set ℂ} (hKs : MapsTo conj K K) (hO : IsOpen O)
++    (hKO : MapsTo Z (K∩Hbar) O) :
++    ∃ V : Set ℂ,IsOpen V ∧ MapsTo conj V V ∧ K⊆V ∧ MapsTo Z (V∩Hbar) O := by
++  let V := (Z∘foldUpper)⁻¹' O
++  have hZ : Continuous (Z∘foldUpper) := continuousOn_univ.mp
++    (hc.comp continuous_foldUpper.continuousOn (fun z _=>foldUpper_mem z))
++  refine ⟨V,hO.preimage hZ,?_,?_,?_⟩
++  · intro z hz
++    change Z (foldUpper (conj z))∈O
++    rwa [foldUpper_conj]
++  · intro z hz
++    change Z (foldUpper z)∈O
++    by_cases h : z∈Hbar
++    · rw [foldUpper_eq h]
++      exact hKO ⟨hz,h⟩
++    · have hc : conj z∈Hbar := by
++        change 0≤(conj z).im
++        rw [conj_im]
++        exact neg_nonneg.mpr (le_of_lt (lt_of_not_ge h))
++      rw [←foldUpper_conj z,foldUpper_eq hc]
++      exact hKO ⟨hKs hz,hc⟩
++  · intro z hz
++    have h := hz.1
++    change Z (foldUpper z)∈O at h
++    rwa [foldUpper_eq hz.2] at h
++
++/-- The upper part of a normalized symmetric disk image is connected.
++Every upper point has its actual disk preimage in the upper half disk. -/
++theorem symmetric_disk_upper_image {U : Set ℂ} {L : ℂ→ℂ}
++    (hb : BijOn L (ball 0 1) U) (hd : DifferentiableOn ℂ L (ball 0 1))
++    (hp : 0<deriv L 0) (hs : ∀ z∈ball (0:ℂ) 1,L (conj z)=conj (L z)) :
++    L '' (ball (0:ℂ) 1∩H)=U∩H ∧ IsPreconnected (U∩H) := by
++  have h := symmetric_disk_upper hd hb.2.1 hp hs
++  have he : L '' (ball (0:ℂ) 1∩H)=U∩H := by
++    apply Subset.antisymm
++    · rintro _ ⟨z,hz,rfl⟩
++      exact ⟨hb.1 hz.1,h hz⟩
++    · intro z hz
++      obtain ⟨w,hw,he⟩ := hb.2.2 hz.1
++      have hwH : w∈H := by
++        rcases lt_trichotomy w.im 0 with hneg|hzero|hpos
++        · have hwB : conj w∈ball (0:ℂ) 1 := by rwa [mem_ball_zero_iff,norm_conj,←mem_ball_zero_iff]
++          have hwc : conj w∈H := by change 0<(conj w).im; rw [conj_im]; exact neg_pos.mpr hneg
++          have hh := h ⟨hwB,hwc⟩
++          rw [hs w hw,he] at hh
++          change 0<(conj z).im at hh
++          rw [conj_im] at hh
++          exact False.elim ((not_lt_of_ge (show 0≤z.im from (show 0<z.im from hz.2).le)) (neg_pos.mp hh))
++        · have hh := hs w hw
++          rw [conj_eq_iff_im.mpr hzero,he] at hh
++          exact ((ne_of_gt (show 0<z.im from hz.2)) (conj_eq_iff_im.mp hh.symm)).elim
++        · exact hpos
++      exact ⟨w,⟨hw,hwH⟩,he⟩
++  refine ⟨he,?_⟩
++  rw [←he]
++  exact (((convex_ball (0:ℂ) 1).inter (convex_halfSpace_im_gt 0)).isPreconnected).image _
++    (hd.continuousOn.mono inter_subset_left)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4SectorShrink.lean b/IGBlueprint/Lib/N62_4SectorShrink.lean
+new file mode 100644
+index 0000000..04f6728
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4SectorShrink.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N62_4ExteriorCollar
++import IGBlueprint.Lib.N6_3Nest
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++open N6_3Nest
++
++/-- The relative neighborhood at a terminal pole persists on a smaller
++closed reference half-disk. This follows from compactness and injectivity
++of the original spherical chart. -/
++theorem shrink_sector_nhd {F : SphereMap} {r ε : ℝ} (hr : 0<r) (hε : 0<ε) (hεr : ε<r)
++    (hF0 : F (pt 0)=pole)
++    (hFc : ContinuousOn F (pt '' closure (halfDisk r)))
++    (hFi : InjOn F (pt '' closure (halfDisk r)))
++    (hN : F '' (pt '' closure (halfDisk r))∈𝓝[closure half] pole) :
++    F '' (pt '' closure (halfDisk ε))∈𝓝[closure half] pole := by
++  let A : Set ℂ := cdisk r ∩ {z | ε≤‖z‖}
++  have hAc : IsCompact A := by
++    have hC : IsCompact (cdisk r) := (isCompact_closedBall (0:ℂ) r).of_isClosed_subset
++      ((isClosed_le continuous_const continuous_im).inter (isClosed_le continuous_norm continuous_const))
++      (fun z hz=>mem_closedBall_zero_iff.mpr hz.2)
++    exact hC.inter_right (isClosed_le continuous_const continuous_norm)
++  have hP : IsCompact (pt '' A) := hAc.image OnePoint.continuous_coe
++  have hPsub : pt '' A⊆pt '' closure (halfDisk r) := image_mono fun z hz=>cdisk_sub_closure hr hz.1
++  have hK : IsCompact (F '' (pt '' A)) := hP.image_of_continuousOn (hFc.mono hPsub)
++  have hnot : pole∉F '' (pt '' A) := by
++    rintro ⟨q,⟨z,hz,rfl⟩,he⟩
++    have hz0 : pt z=pt 0 := hFi (hPsub ⟨z,hz,rfl⟩)
++      ⟨0,cdisk_sub_closure hr ⟨by simp,by simpa using hr.le⟩,rfl⟩ (he.trans hF0.symm)
++    have hz' := OnePoint.coe_injective hz0
++    exact hε.not_ge (by simpa [hz'] using hz.2)
++  have hnear : (F '' (pt '' closure (halfDisk r))) ∩ (F '' (pt '' A))ᶜ∈𝓝[closure half] pole :=
++    Filter.inter_mem hN (mem_nhdsWithin_of_mem_nhds (hK.isClosed.isOpen_compl.mem_nhds hnot))
++  refine Filter.mem_of_superset hnear ?_
++  rintro q ⟨⟨x,⟨z,hz,rfl⟩,rfl⟩,hn⟩
++  have hzbar : z∈cdisk r := by
++    have hp : pt z∈closure (pt '' halfDisk r) :=
++      image_closure_subset_closure_image OnePoint.continuous_coe ⟨z,hz,rfl⟩
++    rw [closure_semi hr] at hp
++    obtain ⟨u,hu,he⟩ := hp
++    exact OnePoint.coe_injective he ▸ hu
++  have hzε : ‖z‖<ε := by
++    by_contra! hnε
++    exact hn ⟨pt z,⟨z,⟨hzbar,hnε⟩,rfl⟩,rfl⟩
++  exact ⟨pt z,⟨z,cdisk_sub_closure hε ⟨hzbar.1,hzε.le⟩,rfl⟩,rfl⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4TerminalSelection.lean b/IGBlueprint/Lib/N62_4TerminalSelection.lean
+new file mode 100644
+index 0000000..a7c5db8
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4TerminalSelection.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N62_4HeldFarCarrier
++import IGBlueprint.Lib.N62_4SelectFar
++import IGBlueprint.Lib.N62_4FarCutoff
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped ENNReal
++namespace IGBlueprint.Lib.N62_4
++
++/-- For two fixed good held samples, the arbitrary common terminal
++sector admits actual far probes in any prescribed pair of relative
++exterior neighborhoods. Their full tests and proper holder mergers are
++retained. This is the selection used before deterministic continuation. -/
++theorem select_terminal_probes {k : ℝ} {E : Set (Word × (Curve × HField))}
++    {w₁ w₂ : Word} {a₁ a₂ : Stage} {h₁ h₂ : HField} {xs ys : ℕ→ℝ}
++    (hA : FarProbeFamily k E w₁ xs a₁ h₁) (hB : FarProbeFamily k E w₂ ys a₂ h₂)
++    (hTop₁ : a₁.life=⊤) (hTop₂ : a₂.life=⊤)
++    (hgood₁ : a₁∈PathMeasurable.good) (hgood₂ : a₂∈PathMeasurable.good)
++    {s : Side} (hw₁ : w₁.total s∈Ioo (-2) (avoid k)) (hm₁ : -2<w₁.total s.opp)
++    (hw₂ : w₂.total s∈Ioo (-2) (avoid k)) (hm₂ : -2<w₂.total s.opp)
++    {r : ℝ} (hr : 0<r) {F G : SphereMap}
++    (hF : ContinuousOn F (pt '' closure (halfDisk r)))
++    (hG : ContinuousOn G (pt '' closure (halfDisk r)))
++    (hF0 : F (pt 0)=pole) (hG0 : G (pt 0)=pole)
++    (hFs : ∀ t∈Ioo 0 r,F (realPt (s.opp.sign*t))∈s.physicalRay)
++    (hGs : ∀ t∈Ioo 0 r,G (realPt (s.opp.sign*t))∈s.physicalRay)
++    (hd : Ioo 0 r⊆closure {t : ℝ | t∈Ioo 0 r ∧
++      F (realPt (s.opp.sign*t))∈realPt '' range xs ∧ G (realPt (s.opp.sign*t))∈realPt '' range ys})
++    {U V : Set Sph} (hU : U∈𝓝[closure half] pole) (hV : V∈𝓝[closure half] pole)
++    (M : ℝ) {δ : ℝ} (hδ : 0<δ) :
++    ∃ j : ℕ, M<(j:ℝ) ∧
++      (∀ y : ℝ,(j:ℝ) < |y| → y∉w₁.marks ∧ ∀ s,Far w₁ s y) ∧
++      (∀ y : ℝ,(j:ℝ) < |y| → y∉w₂.marks ∧ ∀ s,Far w₂ s y) ∧
++      ∃ t∈Ioo 0 (min r δ),∃ i l : ℕ,
++        F (realPt (s.opp.sign*t))=realPt (xs i) ∧
++        G (realPt (s.opp.sign*t))=realPt (ys l) ∧
++        xs i∈s.ray ∧ ys l∈s.ray ∧ (j:ℝ) < |xs i| ∧ (j:ℝ) < |ys l| ∧
++        FarProbeTest k E j w₁ (xs i) a₁.path h₁ ∧ FarProbeTest k E j w₂ (ys l) a₂.path h₂ ∧
++        (physicalProbe k w₁ (xs i) h₁).trace⊆U ∧ (physicalProbe k w₂ (ys l) h₂).trace⊆V := by
++  obtain ⟨R,hR,hUR⟩ := exists_exterior_collar hU
++  obtain ⟨S,hS,hVS⟩ := exists_exterior_collar hV
++  obtain ⟨R₁,hR₁,hMarks₁⟩ := exists_marks_cutoff w₁
++  obtain ⟨R₂,hR₂,hMarks₂⟩ := exists_marks_cutoff w₂
++  obtain ⟨j,hj⟩ := exists_nat_gt (max M (max R (max S (max R₁ R₂))))
++  have hMj : M<(j:ℝ) := (le_max_left _ _).trans_lt hj
++  have hRj : R<(j:ℝ) := (le_max_left _ _).trans_lt ((le_max_right _ _).trans_lt hj)
++  have hSj : S<(j:ℝ) := (le_max_left _ _).trans_lt ((le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt hj))
++  have hR₁j : R₁<(j:ℝ) := (le_max_left _ _).trans_lt ((le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt hj)))
++  have hR₂j : R₂<(j:ℝ) := (le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt hj)))
++  obtain ⟨t,ht,i,l,hFi,hGl,hi,hl,hxi,hyl,hTestA,hTestB⟩ := select_common_far hA hB hTop₁ hTop₂
++    hw₁ hm₁ hw₂ hm₂ hr hF hG hF0 hG0 hFs hGs hd j j hδ
++  rw [←PathMeasurable.path_eq_raw hgood₁] at hTestA
++  rw [←PathMeasurable.path_eq_raw hgood₂] at hTestB
++  obtain ⟨ha,haTop,haS,haMap⟩ := far_test_stage hTestA
++  obtain ⟨hb,hbTop,hbS,hbMap⟩ := far_test_stage hTestB
++  have hTrace₁ : (physicalProbe k w₁ (xs i) h₁).trace⊆closure half := by
++    rw [haMap,N4_1.trace_map_compact (N4_1.isCompact_trace _) subset_rfl (N5_2.continuous_translate _).continuousOn]
++    rintro _ ⟨z,hz,rfl⟩
++    exact N5_2L.translate_closure (by simp) (N4_1.trace_path_subset ha hz)
++  have hTrace₂ : (physicalProbe k w₂ (ys l) h₂).trace⊆closure half := by
++    rw [hbMap,N4_1.trace_map_compact (N4_1.isCompact_trace _) subset_rfl (N5_2.continuous_translate _).continuousOn]
++    rintro _ ⟨z,hz,rfl⟩
++    exact N5_2L.translate_closure (by simp) (N4_1.trace_path_subset hb hz)
++  refine ⟨j,hMj,fun y hy=>hMarks₁ y (hR₁j.trans hy),fun y hy=>hMarks₂ y (hR₂j.trans hy),
++    t,ht,i,l,hFi,hGl,hi,hl,hxi,hyl,hTestA,hTestB,?_,?_⟩
++  · intro z hz
++    exact hUR ⟨hTrace₁ hz,fun h=>disjoint_left.mp hTestA.2.2.1 hz
++      (image_mono (closedBall_subset_closedBall hRj.le) h)⟩
++  · intro z hz
++    exact hVS ⟨hTrace₂ hz,fun h=>disjoint_left.mp hTestB.2.2.1 hz
++      (image_mono (closedBall_subset_closedBall hSj.le) h)⟩
++
++end IGBlueprint.Lib.N62_4

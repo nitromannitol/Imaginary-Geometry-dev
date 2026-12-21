@@ -1,0 +1,610 @@
+commit b2d65436bdb28619e2faf080150f3e745572fa6c
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:55:41 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:55:41 2026 -0500
+
+    Prove uniform Möbius boundary transport for literal thin-strip readings.
+
+diff --git a/IGBlueprint/Lib/N59_2DeckLift.lean b/IGBlueprint/Lib/N59_2DeckLift.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e58fc46b888b26aa598e1604f45c7ff6bc49e89
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2DeckLift.lean
+@@ -0,0 +1,95 @@
++import IGBlueprint.Lib.N59_2DeckReal
++import IGBlueprint.Lib.N59_2HydroLift
++import IGBlueprint.Lib.N59_2HydroArgBoundary
++import IGBlueprint.Lib.N59_2FreshTransition
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Function
++open QuantumZipper.CA
++namespace IGBlueprint.Lib.N59_2
++
++def deckShiftArg (n : ℤ) (z : ℂ) : ℝ :=
++    -2*(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z).arg
++
++theorem deckShiftArg_lift (n : ℤ) : Lift H (localCoord (coverShift n)) (deckShiftArg n) := by
++  let t := fullTurn*(n:ℝ)
++  have h := (mobius_normalized_argument (a:=1) (b:=0) (c:=-t) (d:=1) (x:=0)
++    (by norm_num) (by norm_num)).1
++  have he (z : ℂ) (hz : z∈H) : localCoord (coverShift n) z=realMobius 1 0 (-t) 1 z := by
++    rw [coverShift_localCoord hz n]
++    simp [realMobius,t,sub_eq_add_neg,add_comm]
++  have harg (z : ℂ) : deckShiftArg n z=-2*(((↑(-t):ℂ)*z+1)/(((-t)*0+1:ℝ):ℂ)).arg := by
++    simp [deckShiftArg,t,sub_eq_add_neg,add_comm]
++  refine ⟨h.1.congr (fun z hz => harg z),fun z hz => ?_⟩
++  have hEq : localCoord (coverShift n) =ᶠ[𝓝 z] realMobius 1 0 (-t) 1 :=
++    (QuantumZipper.isOpen_H.eventually_mem hz).mono (fun w hw => he w hw)
++  rw [harg z,hEq.deriv_eq]
++  exact h.2 z hz
++
++theorem deckShiftArg_zero_at_real (n : ℤ) {r : ℝ}
++    (hr : 0<1-fullTurn*(n:ℝ)*r) :
++    Tendsto (deckShiftArg n) (𝓝[H] (r:ℂ)) (𝓝 0) := by
++  let t := fullTurn*(n:ℝ)
++  have h := (mobius_normalized_argument (a:=1) (b:=0) (c:=-t) (d:=1) (x:=0)
++    (by norm_num) (by norm_num)).2 r (by simpa [t,sub_eq_add_neg,add_comm] using hr)
++  change Tendsto (fun z => -2*(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z).arg) (𝓝[H] (r:ℂ)) (𝓝 0)
++  simpa [t,sub_eq_add_neg,add_comm] using h
++
++/-- If the two hydro arguments and the transition lifts share their
++boundary normalization, the physical cover lift changes by the exact
++integer deck increment. -/
++theorem cover_chart_lift_change {A : Curve} {u : ℂ} (hu : u∈H)
++    (ha : A.liftedStem u) (hopen : A.openTrace⊆half) (n : ℤ)
++    {a b c d : ℝ} (hdet : 0<a*d-b*c)
++    (he : EqOn ((A.map (coverShift n)).hydroChart ∘ mobiusSphere a b c d)
++      (coverShift n ∘ A.hydroChart) (closure half))
++    {β : ℂ→ℝ} (hβ : Lift H (realMobius a b c d) β)
++    {r : ℝ} (h₁ : Tendsto (fun z => (A.map (coverShift n)).hydroArg (realMobius a b c d z)+β z)
++      (𝓝[H] (r:ℂ)) (𝓝 0))
++    (h₂ : Tendsto (fun z => deckShiftArg n (localCoord A.hydroChart z)+A.hydroArg z)
++      (𝓝[H] (r:ℂ)) (𝓝 0)) :
++    ∀ z∈H,
++      coverArgument (localCoord (A.map (coverShift n)).hydroChart (realMobius a b c d z))+
++        (A.map (coverShift n)).hydroArg (realMobius a b c d z)+β z =
++      coverArgument (localCoord A.hydroChart z)+A.hydroArg z+fullTurn*(n:ℝ) := by
++  let B := A.map (coverShift n)
++  let f := localCoord A.hydroChart
++  let g := localCoord B.hydroChart
++  let M := realMobius a b c d
++  let T := localCoord (coverShift n)
++  obtain ⟨hb,hopen'⟩ := coverShift_liftedStem hu ha hopen n
++  have hf := finite_halfCut_hydro ⟨0,ha.2.1⟩ ha.2.2.1.1
++  have hg := finite_halfCut_hydro ⟨0,hb.2.1⟩ hb.2.2.1.1
++  have hfa := finite_hydroArg_lift ⟨0,ha.2.1⟩ ha.2.2.1.1
++  have hga := finite_hydroArg_lift ⟨0,hb.2.1⟩ hb.2.2.1.1
++  have hfc := Hydro.isConformalBijection_localCoord hf.1.1
++  have hgc := Hydro.isConformalBijection_localCoord hg.1.1
++  have hm (z : ℂ) (hz : z∈H) : M z∈H := realMobius_mem_H hdet hz
++  have hF (z : ℂ) (hz : z∈H) : f z∈H := (hfc.2.mapsTo hz).1
++  have hEq (z : ℂ) (hz : z∈H) : g (M z)=T (f z) := by
++    have h := he (subset_closure (show pt z∈half from ⟨z,hz,rfl⟩))
++    change B.hydroChart (mobiusSphere a b c d (pt z))=coverShift n (A.hydroChart (pt z)) at h
++    rw [mobiusSphere_pt hdet (realMobius_denom_ne_zero hdet hz)] at h
++    obtain ⟨w,hw,heq⟩ := hf.1.1.2.2.1.mapsTo (show pt z∈half from ⟨z,hz,rfl⟩)
++    rw [←heq] at h
++    change localCoord B.hydroChart (M z)=localCoord (coverShift n) (localCoord A.hydroChart z)
++    rw [Hydro.localCoord_pt heq.symm]
++    exact congrArg value h
++  have hM : DifferentiableOn ℂ M H := fun z hz =>
++    (N28_3.hasDerivAt_realMobius (realMobius_denom_ne_zero hdet hz)).differentiableAt.differentiableWithinAt
++  have hTd : DifferentiableOn ℂ T H := fun z hz =>
++    (differentiableAt_of_deriv_ne_zero ((deckShiftArg_lift n).2 z hz).1).differentiableWithinAt
++  have hcal := calibrated_compositions_equal QuantumZipper.isOpen_H QuantumZipper.isOpen_H hfc.1 hgc.1 hTd hM hF hm
++    hfa hga (deckShiftArg_lift n) hβ hEq h₁ h₂
++  intro z hz
++  have hdeck := cover_deck_lift_change (hF z hz) n
++  change coverArgument (T (f z))-2*(1-((fullTurn*(n:ℝ):ℝ):ℂ)*f z).arg=coverArgument (f z)+fullTurn*(n:ℝ) at hdeck
++  change coverArgument (g (M z))+B.hydroArg (M z)+β z=coverArgument (f z)+A.hydroArg z+fullTurn*(n:ℝ)
++  rw [hEq z hz]
++  have h := hcal hz
++  change B.hydroArg (M z)+β z=deckShiftArg n (f z)+A.hydroArg z at h
++  dsimp only [deckShiftArg] at h
++  linarith
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2HydroArgBoundary.lean b/IGBlueprint/Lib/N59_2HydroArgBoundary.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecc27d6a36f511829038d3c011e0f696752950d3
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2HydroArgBoundary.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N59_2SlitFree
++import IGBlueprint.Lib.N59_2HydroLift
++import IGBlueprint.Lib.N59_2FreeRayOrder
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE
++
++/-- At a real chart access whose physical point is on either untouched
++ray, the normalized inverse hydro argument has literal limit zero. -/
++theorem slit_hydroArg_free_zero {A : Curve} (hA : A.Simple) (h0 : A.start=pt 0)
++    (hopen : A.openTrace⊆half) (hfin : A.finish∈half) {x r : ℝ}
++    (hr : r≠0) (he : A.hydroChart (realPt x)=realPt r) :
++    Tendsto A.hydroArg (𝓝[H] (x:ℂ)) (𝓝 0) := by
++  have htrace := simple_slit_trace h0 hopen hfin
++  have hstart : ∃ x : ℝ,A.start=realPt x := ⟨0,h0⟩
++  obtain ⟨hc,h0',him⟩ := finite_halfCut_properties hstart htrace
++  have hK : IsHPHull (fillH (A.halfCut.track 1)) := Hydro.isHPHull_fillH_track hc.continuousOn h0'.le
++  have hE := finite_halfCut_exterior hstart htrace
++  have hg := finite_halfCut_mapOut hstart htrace
++  have hf := finite_halfCut_hydro hstart htrace
++  obtain ⟨hα,hlim⟩ := finite_halfCut_arg hstart htrace
++  rw [hE] at hα hlim
++  have hlim' : Tendsto (A.halfCut.argDeriv 1) (𝓝[H] (r:ℂ)) (𝓝 0) := by
++    rcases lt_or_gt_of_ne hr with hr'|hr'
++    · apply free_ray_argument_zero hK hg hα hlim (J:=Iio 0) isPreconnected_Iio
++      · intro y hy
++        exact simple_slit_free_nonzero hA h0 hopen hfin (ne_of_lt hy)
++      · intro B
++        refine ⟨-(|B|+1),by change -( |B|+1)<0; have := abs_nonneg B; linarith,?_⟩
++        rw [abs_of_neg (by have := abs_nonneg B; linarith),neg_neg]
++        linarith [le_abs_self B]
++      · exact hr'
++    · apply free_ray_argument_zero hK hg hα hlim (J:=Ioi 0) isPreconnected_Ioi
++      · intro y hy
++        exact simple_slit_free_nonzero hA h0 hopen hfin (ne_of_gt hy)
++      · intro B
++        refine ⟨|B|+1,by change 0 < |B|+1; have := abs_nonneg B; linarith,?_⟩
++        rw [abs_of_pos (by have := abs_nonneg B; linarith)]
++        linarith [le_abs_self B]
++      · exact hr'
++  have hmem : ∀ᶠ z in 𝓝[H] (x:ℂ),z∈H := self_mem_nhdsWithin
++  have hpt : Tendsto pt (𝓝[H] (x:ℂ)) (𝓝[closure half] (realPt x)) := by
++    apply tendsto_nhdsWithin_iff.2
++    exact ⟨N1_1.continuous_pt.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
++      hmem.mono (fun z hz => subset_closure ⟨z,hz,rfl⟩)⟩
++  have hfcont := (hf.1.2 _ (N4_5B.realPt_mem_frontier x).1).tendsto.comp hpt
++  rw [he] at hfcont
++  have hcval := (N4_5.continuousAt_value (p:=realPt r) (by simp [realPt,pt,pole])).tendsto.comp hfcont
++  have hfH : Tendsto (localCoord A.hydroChart) (𝓝[H] (x:ℂ)) (𝓝[H] (r:ℂ)) := by
++    refine tendsto_nhdsWithin_iff.2 ⟨hcval,?_⟩
++    have hfm := (Hydro.isConformalBijection_localCoord hf.1.1).2.mapsTo
++    exact hmem.mono (fun z hz => (hfm hz).1)
++  have h := (hlim'.comp hfH).neg
++  change Tendsto (fun z => -A.halfCut.argDeriv 1 (localCoord A.hydroChart z)) (𝓝[H] (x:ℂ)) (𝓝 0)
++  simpa only [neg_zero,Function.comp_apply] using h
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2LiteralCorrection.lean b/IGBlueprint/Lib/N59_2LiteralCorrection.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..779b7d8f3d80b310dc152dbf62853447c83e89c8
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2LiteralCorrection.lean
+@@ -0,0 +1,112 @@
++import IGBlueprint.Lib.N59_2ThinSupport
++import IGBlueprint.Lib.N59_2ThinTest
++import IGBlueprint.Lib.N59_2TestMassBound
++import IGBlueprint.Lib.N59_2BoundaryCorrection
++import IGBlueprint.Lib.N4_6FieldCompose
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric Complex
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++/-- A continuous correction with literal real boundary limit c contributes
++exactly c times the test mass to a frozen boundary read, uniformly over
++every compactly supported H³-bounded test family. -/
++theorem literal_correction_limit {V : Window} {a : ℂ→ℝ} {J : Set ℝ} {c : ℝ}
++    (ha : ContinuousOn a (points V))
++    (hlim : ∀ y∈J,Tendsto a (𝓝[H] (y:ℂ)) (𝓝 c))
++    {K : Set ℂ} (hK : IsCompact K) (hKH : K⊆H) (hKJ : Complex.re '' K⊆J)
++    (Φ : ℕ→PlaneTest) (hΦ : ∀ n,tsupport (Φ n)⊆K)
++    (hB : ∃ B,∀ n,sobolevSq 3 (Φ n)≤B)
++    (hthin : ∀ᶠ n in atTop,tsupport (thinTest (Φ n) n)⊆points V) :
++    Tendsto (fun n => (∫ z,a z*asTest V (thinTest (Φ n) n) z)-c*∫ z : ℂ,Φ n z) atTop (𝓝 0) := by
++  obtain ⟨B,hB⟩ := hB
++  let R := max 0 ((volume K).toReal+B)
++  have hR : 0≤R := le_max_left _ _
++  obtain ⟨N,hN⟩ := eventually_atTop.1 hthin
++  let φ (n : ℕ) : Test V := if N≤n then asTest V (thinTest (Φ n) n) else 0
++  let L (n : ℕ) := (fun z => restoreHeight (((2:ℝ)^n)⁻¹,z)) '' K
++  have hS : ∀ n,Function.support (φ n : ℂ→ℝ)⊆L n := by
++    intro n
++    by_cases hn : N≤n
++    · have hEq : (φ n : ℂ→ℝ)=thinTest (Φ n) n := by
++        funext z
++        simp only [φ,if_pos hn]
++        exact thin_asTest_apply (Φ n) (d:=(2:ℝ)^n) (by positivity) (hN n hn) z
++      rw [hEq]
++      exact (subset_tsupport _).trans (thinTest_support_compact hK (hΦ n) n)
++    · simp [φ,hn]
++  have hm : ∀ n,(∫ z : ℂ,|φ n z|)≤R := by
++    intro n
++    by_cases hn : N≤n
++    · have he : (∫ z : ℂ,|φ n z|)=∫ z : ℂ,|Φ n z| := by
++        have hφc : HasCompactSupport (fun z : ℂ => |Φ n z|) := by
++          apply (Φ n).hasCompactSupport.of_isClosed_subset isClosed_closure
++          apply closure_minimal _ isClosed_closure
++          intro z hz
++          exact subset_tsupport _ (fun h => hz (by simp [h]))
++        rw [←thin_mass_continuous (fun z => |Φ n z|) ((Φ n).contDiff.continuous.abs) hφc
++          (d:=(2:ℝ)^n) (by positivity)]
++        apply integral_congr_ae (ae_of_all _ fun z => ?_)
++        simp only [φ,if_pos hn]
++        change |(asTest V (fun w : ℂ => (2:ℝ)^n*(Φ n) (w.re+((2:ℝ)^n*w.im:ℝ)*I))) z|=
++          (2:ℝ)^n*|(Φ n) (z.re+((2:ℝ)^n*z.im:ℝ)*I)|
++        rw [thin_asTest_apply (Φ n) (d:=(2:ℝ)^n) (by positivity) (hN n hn),abs_mul,abs_of_pos (by positivity : 0<(2:ℝ)^n)]
++      rw [he]
++      have h := test_abs_mass_le hK (hΦ n)
++      exact (h.trans (by linarith [hB n])).trans (le_max_right _ _)
++    · simpa [φ,hn] using hR
++  have hsmall : ∀ η>0,∀ᶠ n in atTop,∀ z∈L n,|a z-c|≤η := by
++    intro η hη
++    let W : Set ℂ := ⋃ (y : ℝ) (r : ℝ) (_ : y∈J) (_ : 0<r)
++      (_ : ∀ z∈ball (y:ℂ) r∩H,|a z-c|≤η),ball (y:ℂ) r
++    have hW : IsOpen W := isOpen_iUnion fun _ => isOpen_iUnion fun _ =>
++      isOpen_iUnion fun _ => isOpen_iUnion fun _ => isOpen_iUnion fun _ => isOpen_ball
++    have hWJ (y : ℝ) (hy : y∈J) : (y:ℂ)∈W := by
++      have h := (hlim y hy).eventually (ball_mem_nhds c hη)
++      obtain ⟨r,hr,hs⟩ := Metric.mem_nhdsWithin_iff.1 h
++      refine mem_iUnion.2 ⟨y,mem_iUnion.2 ⟨r,mem_iUnion.2 ⟨hy,mem_iUnion.2 ⟨hr,mem_iUnion.2 ⟨?_,mem_ball_self hr⟩⟩⟩⟩⟩
++      intro z hz
++      have he := hs hz
++      change a z∈ball c η at he
++      rw [mem_ball,Real.dist_eq] at he
++      exact he.le
++    let O := restoreHeight ⁻¹' W
++    have hO : IsOpen O := hW.preimage contDiff_restoreHeight.continuous
++    have h0 : ({0}:Set ℝ)×ˢ K⊆O := by
++      rintro ⟨t,z⟩ ⟨ht,hz⟩
++      have he : t=0 := ht
++      subst t
++      change restoreHeight (0,z)∈W
++      have h : restoreHeight (0,z)=(z.re:ℂ) := by apply Complex.ext <;> simp
++      rw [h]
++      exact hWJ _ (hKJ (mem_image_of_mem _ hz))
++    obtain ⟨S,T,hS',hT,hS0,hTK,hST⟩ := generalized_tube_lemma isCompact_singleton hK hO h0
++    have hdecay : Tendsto (fun n : ℕ => ((2:ℝ)^n)⁻¹) atTop (𝓝 0) := by
++      simpa only [inv_pow] using tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : 0≤(2:ℝ)⁻¹) (by norm_num : (2:ℝ)⁻¹<1)
++    filter_upwards [hdecay.eventually (hS'.mem_nhds (hS0 (mem_singleton 0)))] with n hn z hz
++    obtain ⟨v,hv,rfl⟩ := hz
++    have hW' : restoreHeight (((2:ℝ)^n)⁻¹,v)∈W := hST ⟨hn,hTK hv⟩
++    obtain ⟨y,r,hy,hr,hgood,hm⟩ := by simpa only [W,mem_iUnion] using hW'
++    have hzH : restoreHeight (((2:ℝ)^n)⁻¹,v)∈H := by
++      change 0<(restoreHeight (((2:ℝ)^n)⁻¹,v)).im
++      rw [restoreHeight_im]
++      exact mul_pos (by positivity) (hKH hv)
++    exact hgood _ ⟨hm,hzH⟩
++  have hcorr := boundary_correction_zero (μ:=volume) hR
++    (fun n => (φ n).contDiff.continuous.integrable_of_hasCompactSupport (φ n).hasCompactSupport) hS hm
++    (fun n => N4_6FieldCompose.integrable_mul_test (ha.sub continuousOn_const) (φ n)) hsmall
++  refine hcorr.congr' ?_
++  filter_upwards [eventually_ge_atTop N] with n hn
++  have hmass := thin_asTest_mass (Φ n) (d:=(2:ℝ)^n) (by positivity) (hN n hn)
++  change (∫ z : ℂ,asTest V (thinTest (Φ n) n) z)=∫ z : ℂ,Φ n z at hmass
++  simp only [φ,if_pos hn]
++  change (∫ z : ℂ,(a z-c)*asTest V (thinTest (Φ n) n) z)=_
++  calc
++    _ = (∫ z,a z*asTest V (thinTest (Φ n) n) z)-(∫ z,c*asTest V (thinTest (Φ n) n) z) := by
++      simp only [sub_mul]
++      rw [integral_sub (N4_6FieldCompose.integrable_mul_test ha _) (N4_6FieldCompose.integrable_mul_test continuousOn_const _)]
++    _ = _ := by rw [integral_const_mul,hmass]
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MobiusBoundaryTransport.lean b/IGBlueprint/Lib/N59_2MobiusBoundaryTransport.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0a3a697c406fbc1d7e2107396321192741adffc
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MobiusBoundaryTransport.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N59_2MobiusFamily
++import IGBlueprint.Lib.N59_2LiteralCorrection
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open QuantumZipper.CA
++namespace IGBlueprint.Lib.N59_2
++
++/-- Literal readings of every bounded H³ family are invariant under a
++regular real Möbius coordinate change, with the stated literal
++additive correction. -/
++theorem mobius_boundary_value {U V : Window} {a b c d x ε : ℝ}
++    (hdet : 0<a*d-b*c) (hε : 0<ε)
++    (hV : points V=ball (x:ℂ) ε∩H)
++    (hm : MapsTo (realMobius d (-b) (-c) a) (points V) (points U))
++    {e : ℂ→ℝ} (he : ContinuousOn e (points V)) {h : Fld U}
++    {I J : Set ℝ} (hI : IsOpen I) (hJ : J⊆Ioo (x-ε) (x+ε))
++    (hclear : ∀ y∈J,-c*y+a≠0)
++    (hIJ : ∀ y∈J,(d*y-b)/(-c*y+a)∈I)
++    {r s : ℝ} (hr : boundaryValue h I r)
++    (hs : ∀ y∈J,Tendsto e (𝓝[H] (y:ℂ)) (𝓝 s)) :
++    boundaryValue (pullAdd V (realMobius d (-b) (-c) a) e h) J (r+s) := by
++  have hdet' : 0<d*a-(-b)*(-c) := by nlinarith
++  have hVH : points V⊆H := by rw [hV]; exact inter_subset_right
++  have hF : DifferentiableOn ℂ (realMobius d (-b) (-c) a) (points V) := fun z hz =>
++    (N28_3.hasDerivAt_realMobius (realMobius_denom_ne_zero hdet' (hVH hz))).differentiableAt.differentiableWithinAt
++  have hi := (bijOn_realMobius_H hdet').injOn.mono hVH
++  refine boundary_value_pullAdd hF hi hm he hr ?_ ?_
++  · intro P hPs hPj K hK hKH hKJ Φ hΦ hB
++    exact mobius_profile_family hdet hε hV hI hJ hclear hIJ hPs hPj hK hKH hKJ Φ hΦ hB
++  · intro K hK hKH hKJ Φ hΦ hB
++    apply literal_correction_limit he hs hK hKH hKJ Φ hΦ hB
++    rw [hV]
++    exact thinTest_eventually_halfDisk hK hKH hε (hKJ.trans hJ) Φ hΦ
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MobiusCollar.lean b/IGBlueprint/Lib/N59_2MobiusCollar.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..079713575c6af7136556a644aa5695a66afc1b3a
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MobiusCollar.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N28_3MobiusBank
++import IGBlueprint.RealReadings
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++open QuantumZipper.CA
++namespace IGBlueprint.Lib.N59_2
++
++/-- A real Möbius transition has a sufficiently small real collar in
++which its source and target bank signs agree literally. -/
++theorem mobius_collar_shrink {a b c d x y ε : ℝ} (hdet : 0<a*d-b*c)
++    (hε : 0<ε) (hy : c*y+d≠0)
++    (hxy : (a*y+b)/(c*y+d)=x) :
++    ∃ δ>0, MapsTo (realMobius a b c d) (ball (y:ℂ) δ∩H) (ball (x:ℂ) ε∩H) ∧
++      ∀ s : Side,∀ r : ℝ,s.sign*(r-y)∈Ioo 0 δ →
++        c*r+d≠0 ∧ s.sign*((a*r+b)/(c*r+d)-x)∈Ioo 0 ε ∧
++          0<(c*r+d)/(c*y+d) := by
++  have hyC : (c:ℂ)*y+d≠0 := by exact_mod_cast hy
++  have hd : ContinuousAt (realMobius a b c d) (y:ℂ) :=
++    (N28_3.hasDerivAt_realMobius (a:=a) (b:=b) hyC).continuousAt
++  have hGy : realMobius a b c d (y:ℂ)=(x:ℂ) := by
++    unfold realMobius
++    exact_mod_cast hxy
++  have hball : ∀ᶠ z in 𝓝 (y:ℂ),realMobius a b c d z∈ball (x:ℂ) ε := by
++    exact hd.eventually_mem (by rw [hGy]; exact ball_mem_nhds _ hε)
++  have hc : ContinuousAt (fun r : ℝ => (c*r+d)/(c*y+d)) y := by fun_prop
++  have hratio : ∀ᶠ r in 𝓝 y,0<(c*r+d)/(c*y+d) := hc.eventually_mem
++    (show Ioi (0:ℝ)∈𝓝 ((c*y+d)/(c*y+d)) by rw [div_self hy]; exact Ioi_mem_nhds zero_lt_one)
++  obtain ⟨δ₁,hδ₁,hδ₁B⟩ := Metric.mem_nhds_iff.1 hball
++  obtain ⟨δ₂,hδ₂,hδ₂B⟩ := Metric.mem_nhds_iff.1 hratio
++  let δ := min δ₁ δ₂
++  have hδ : 0<δ := lt_min hδ₁ hδ₂
++  refine ⟨δ,hδ,fun z hz => ⟨hδ₁B (ball_subset_ball (min_le_left _ _) hz.1),realMobius_mem_H hdet hz.2⟩,?_⟩
++  intro s r hr
++  have hrabs : |r-y|<δ := by
++    cases s <;> simp [Side.sign,abs_of_neg,abs_of_nonneg] at hr ⊢
++    all_goals rw [abs_lt] <;> constructor <;> linarith [hr.1,hr.2]
++  have hrB : (r:ℂ)∈ball (y:ℂ) δ₁ := by
++    rw [mem_ball,dist_eq_norm,←Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs]
++    exact hrabs.trans_le (min_le_left _ _)
++  have hrB' : r∈ball y δ₂ := by
++    rw [mem_ball,Real.dist_eq]
++    exact hrabs.trans_le (min_le_right _ _)
++  have hrat : 0<(c*r+d)/(c*y+d) := hδ₂B hrB'
++  have hnr : c*r+d≠0 := fun h => by rw [h,zero_div] at hrat; exact (lt_irrefl _ hrat)
++  have hden : 0<(c*r+d)*(c*y+d) := by
++    have he := mul_pos hrat (sq_pos_of_ne_zero hy)
++    have hEq : (c*r+d)/(c*y+d)*(c*y+d)^2=(c*r+d)*(c*y+d) := by
++      field_simp [hy]
++    rwa [hEq] at he
++  have hdiff : (a*r+b)/(c*r+d)-x=(a*d-b*c)*(r-y)/((c*r+d)*(c*y+d)) := by
++    rw [←hxy]
++    have hnr' : r*c+d≠0 := by simpa only [mul_comm] using hnr
++    have hy' : y*c+d≠0 := by simpa only [mul_comm] using hy
++    field_simp [hnr,hy,hnr',hy'] <;> ring
++  have hpos : 0<s.sign*((a*r+b)/(c*r+d)-x) := by
++    rw [hdiff,←mul_div_assoc,←mul_assoc,mul_comm s.sign (a*d-b*c),mul_assoc]
++    exact div_pos (mul_pos hdet hr.1) hden
++  have hGr : realMobius a b c d (r:ℂ)∈ball (x:ℂ) ε := hδ₁B hrB
++  have hR : realMobius a b c d (r:ℂ)=(((a*r+b)/(c*r+d):ℝ):ℂ) := by
++    unfold realMobius
++    push_cast
++    rfl
++  rw [hR,mem_ball,dist_eq_norm,←Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs] at hGr
++  have hsg : s.sign*((a*r+b)/(c*r+d)-x)≤|((a*r+b)/(c*r+d)-x)| := by
++    cases s
++    · change -(1:ℝ)*((a*r+b)/(c*r+d)-x)≤|((a*r+b)/(c*r+d)-x)|
++      rw [neg_one_mul]
++      exact neg_le_abs _
++    · change (1:ℝ)*((a*r+b)/(c*r+d)-x)≤|((a*r+b)/(c*r+d)-x)|
++      rw [one_mul]
++      exact le_abs_self _
++  exact ⟨hnr,⟨hpos,hsg.trans_lt hGr⟩,hrat⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MobiusFamily.lean b/IGBlueprint/Lib/N59_2MobiusFamily.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d060a8b2f1b597fc5f07b960628d9c0c7d27ce63
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MobiusFamily.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N59_2MobiusProfileBound
++import IGBlueprint.Lib.N59_2ThinSupport
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open QuantumZipper.CA
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++/-- The exact Jacobian-pushed profiles of any frozen literal-test family
++remain on one compact interior set with a uniform H³ bound. -/
++theorem mobius_profile_family {a b c d : ℝ} (hdet : 0<a*d-b*c)
++    {U V : Window} {x ε : ℝ} (hε : 0<ε)
++    (hV : points V=ball (x:ℂ) ε∩H)
++    {I J : Set ℝ} (hI : IsOpen I) (hJ : J⊆Ioo (x-ε) (x+ε))
++    (hclear : ∀ y∈J,-c*y+a≠0)
++    (hIJ : ∀ y∈J,(d*y-b)/(-c*y+a)∈I)
++    {P : Test V→Test U}
++    (hPs : ∀ φ,tsupport (P φ : ℂ→ℝ)⊆realMobius d (-b) (-c) a '' points V)
++    (hPj : ∀ (φ : Test V) z,z∈points V →
++      P φ (realMobius d (-b) (-c) a z)*‖deriv (realMobius d (-b) (-c) a) z‖^2=φ z)
++    {K : Set ℂ} (hK : IsCompact K) (hKH : K⊆H) (hKJ : Complex.re '' K⊆J)
++    (Φ : ℕ→PlaneTest) (hΦ : ∀ n,tsupport (Φ n)⊆K)
++    (hB : ∃ B,∀ n,sobolevSq 3 (Φ n)≤B) :
++    (∀ᶠ n in atTop,tsupport (thinTest (Φ n) n)⊆points V) ∧
++    ∃ L : Set ℂ,IsCompact L ∧ L⊆H ∧ Complex.re '' L⊆I ∧
++      ∃ B : ℝ,∀ᶠ n in atTop,
++        tsupport (rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n))⊆L ∧
++        sobolevSq 3 (rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n))≤B := by
++  have hVH : points V⊆H := by rw [hV]; exact inter_subset_right
++  have hthin : ∀ᶠ n in atTop,tsupport (thinTest (Φ n) n)⊆points V := by
++    rw [hV]
++    exact thinTest_eventually_halfDisk hK hKH hε (hKJ.trans hJ) Φ hΦ
++  refine ⟨hthin,?_⟩
++  let O : Set ℂ := H∩Complex.re ⁻¹' I∩{z | c*z.re+d≠0}
++  have hO : IsOpen O := (QuantumZipper.isOpen_H.inter (hI.preimage Complex.continuous_re)).inter
++    (isOpen_ne_fun ((continuous_const.mul Complex.continuous_re).add continuous_const) continuous_const)
++  have hden (z : ℂ) (hz : z∈K) : (-c)*z.re+a≠0 := hclear _ (hKJ (mem_image_of_mem _ hz))
++  have hzero (z : ℂ) (hz : z∈K) : rescaledMobius d (-b) (-c) a (0,z)∈O := by
++    let v := rescaledMobius d (-b) (-c) a (0,z)
++    have hr : restoreHeight (0,z)=(z.re:ℂ) := by apply Complex.ext <;> simp
++    have hdet' : 0<d*a-(-b)*(-c) := by nlinarith
++    refine ⟨⟨?_,?_⟩,?_⟩
++    · change 0<v.im
++      rw [rescaledMobius_im,hr]
++      have hc : ((-c:ℝ):ℂ)*(z.re:ℂ)+a≠0 := by exact_mod_cast hden z hz
++      exact div_pos (mul_pos hdet' (hKH hz)) (Complex.normSq_pos.2 hc)
++    · change v.re∈I
++      rw [rescaledMobius_re,hr]
++      have he : realMobius d (-b) (-c) a (z.re:ℂ)=(((d*z.re-b)/(-c*z.re+a):ℝ):ℂ) := by
++        unfold realMobius
++        push_cast
++        ring
++      rw [he,Complex.ofReal_re]
++      exact hIJ _ (hKJ (mem_image_of_mem _ hz))
++    · change c*v.re+d≠0
++      intro h
++      have h' := rescaledMobius_denom_after_inverse hdet (t:=0) (z:=z) (hden z hz)
++      apply h'
++      change (c:ℂ)*restoreHeight (0,v)+d=0
++      apply Complex.ext
++      · simpa using h
++      · simp
++  obtain ⟨δ,hδ,L,hL,hLO,hmap⟩ := rescaled_mobius_compact_image
++      (a:=d) (b:=-b) (c:=-c) (d:=a) hK hO hden hzero
++  have hLH : L⊆H := fun z hz => (hLO hz).1.1
++  have hLI : Complex.re '' L⊆I := by rintro _ ⟨z,hz,rfl⟩; exact (hLO hz).1.2
++  have hLden : ∀ z∈L,c*z.re+d≠0 := fun z hz => (hLO hz).2
++  have hlim : Tendsto (fun n : ℕ => ((2:ℝ)^n)⁻¹) atTop (𝓝 0) := by
++    simpa only [inv_pow] using tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : 0≤(2:ℝ)⁻¹) (by norm_num : (2:ℝ)⁻¹<1)
++  have hsmall := hlim.eventually (Iio_mem_nhds hδ)
++  have hS : ∀ᶠ n in atTop, tsupport (thinTest (Φ n) n)⊆points V ∧
++      tsupport (rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n))⊆L := by
++    filter_upwards [hthin,hsmall] with n hn hδn
++    exact ⟨hn,rescaled_mobius_push_support hdet hVH hPs hPj (Φ n) n hn (hΦ n) hL
++      (hmap _ ⟨by positivity,le_of_lt hδn⟩)⟩
++  obtain ⟨B,hB⟩ := hB
++  obtain ⟨C,hC⟩ := mobius_profile_norm_uniform hdet hVH hPs hPj hL hLH hLden Φ hB hS
++  exact ⟨L,hL,hLH,hLI,C,(hS.and hC).mono (fun n hn => ⟨hn.1.2,hn.2⟩)⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MobiusProfileBound.lean b/IGBlueprint/Lib/N59_2MobiusProfileBound.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a50c98a83f7045bfaaa8ba9c502e225b9a96151
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MobiusProfileBound.lean
+@@ -0,0 +1,98 @@
++import IGBlueprint.Lib.N59_2MobiusProfileActual
++import IGBlueprint.Lib.N59_2MobiusUniform
++import IGBlueprint.Lib.N59_2RealCompositionBound
++import IGBlueprint.Lib.N59_2RescaledJacobian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++open scoped ContDiff
++open QuantumZipper.CA
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++theorem mobius_uniform_det {a b c d : ℝ} (hdet : 0<a*d-b*c)
++    {L : Set ℂ} (hL : IsCompact L) (hLH : L⊆H)
++    (hden : ∀ z∈L,c*z.re+d≠0) :
++    ∃ δ>0,∀ t∈Ioc (0:ℝ) 1,∀ z∈L,
++      δ≤|(fderiv ℝ (fun w => rescaledMobius a b c d (t,w)) z).det| := by
++  let W (p : ℝ × ℂ) := Complex.normSq (((a:ℂ)*d-b*c)/((c:ℂ)*restoreHeight p+d)^2)
++  let S : Set (ℝ × ℂ) := Icc (0:ℝ) 1×ˢL
++  have hS : IsCompact S := isCompact_Icc.prod hL
++  have hclear (p : ℝ × ℂ) (hp : p∈S) : (c:ℂ)*restoreHeight p+d≠0 := by
++    rcases p with ⟨t,z⟩
++    intro h
++    have he := congrArg Complex.re h
++    exact hden z hp.2 (by simpa only [add_re,mul_re,ofReal_re,ofReal_im,zero_mul,sub_zero,restoreHeight_re,Complex.zero_re] using he)
++  have hpos (p : ℝ × ℂ) (hp : p∈S) : 0<W p := by
++    apply Complex.normSq_pos.2
++    exact div_ne_zero (by exact_mod_cast hdet.ne') (pow_ne_zero _ (hclear p hp))
++  have hcont : ContinuousOn W S := by
++    have hc := (mobius_weight_smooth a b c d).continuousOn.mono hclear
++    exact Complex.continuous_re.continuousOn.comp hc (mapsTo_univ _ _)
++  by_cases he : S.Nonempty
++  · obtain ⟨p,hp,hmin⟩ := hS.exists_isMinOn he hcont
++    refine ⟨W p,hpos p hp,fun t ht z hz => ?_⟩
++    rw [rescaled_mobius_det hdet ht.1 (hLH hz),abs_of_nonneg (Complex.normSq_nonneg _)]
++    exact hmin ⟨⟨ht.1.le,ht.2⟩,hz⟩
++  · refine ⟨1,zero_lt_one,fun t ht z hz => ?_⟩
++    exact (he ⟨(t,z),⟨⟨ht.1.le,ht.2⟩,hz⟩⟩).elim
++
++/-- A compactly supported uniformly H³-bounded family retains a uniform
++H³ bound under exact thin-strip Jacobian push through a real Möbius map. -/
++theorem mobius_profile_norm_uniform {a b c d : ℝ} (hdet : 0<a*d-b*c)
++    {U V : Window} (hVH : points V⊆H)
++    {P : Test V→Test U}
++    (hPs : ∀ φ,tsupport (P φ : ℂ→ℝ)⊆realMobius d (-b) (-c) a '' points V)
++    (hPj : ∀ (φ : Test V) z,z∈points V →
++      P φ (realMobius d (-b) (-c) a z)*‖deriv (realMobius d (-b) (-c) a) z‖^2=φ z)
++    {L : Set ℂ} (hL : IsCompact L) (hLH : L⊆H)
++    (hden : ∀ z∈L,c*z.re+d≠0)
++    (Φ : ℕ→PlaneTest) {B : ℝ} (hB : ∀ n,sobolevSq 3 (Φ n)≤B)
++    (hS : ∀ᶠ n in atTop, tsupport (thinTest (Φ n) n)⊆points V ∧
++      tsupport (rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n))⊆L) :
++    ∃ C : ℝ,∀ᶠ n in atTop,
++      sobolevSq 3 (rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n))≤C := by
++  obtain ⟨D,hD,hder⟩ := mobius_uniform_derivatives (a:=a) (b:=b) (c:=c) (d:=d) hL hden
++  obtain ⟨δ,hδ,hJac⟩ := mobius_uniform_det hdet hL hLH hden
++  let C := (2*Real.pi)^8*(81*((48*D^4)^2*4/δ)*(256*(2*Real.pi)^6))
++  have hC : 0≤C := by dsimp [C]; positivity
++  refine ⟨C*B,?_⟩
++  filter_upwards [hS] with n hn
++  let t := ((2:ℝ)^n)⁻¹
++  have ht : t∈Ioc (0:ℝ) 1 := ⟨by dsimp [t]; positivity,
++    inv_le_one_of_one_le₀ (one_le_pow₀ (by norm_num))⟩
++  let f z := rescaledMobius a b c d (t,z)
++  let w z := (Complex.normSq (((a:ℂ)*d-b*c)/((c:ℂ)*restoreHeight (t,z)+d)^2):ℂ)
++  let Ψ := rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n)
++  have hc (z : ℂ) (hz : z∈H) : (c:ℂ)*restoreHeight (t,z)+d≠0 := by
++    apply realMobius_denom_ne_zero hdet
++    change 0<(restoreHeight (t,z)).im
++    rw [restoreHeight_im]
++    exact mul_pos ht.1 hz
++  have hf : ContDiffOn ℝ 3 f H :=
++    ((contDiffOn_rescaledMobius a b c d).comp (contDiff_const.prodMk contDiff_id).contDiffOn
++      (fun z hz => hc z hz)).of_le (by decide)
++  have hw : ContDiffOn ℝ 3 w H :=
++    ((mobius_weight_smooth a b c d).comp (contDiff_const.prodMk contDiff_id).contDiffOn
++      (fun z hz => hc z hz)).of_le (by decide)
++  have hi : InjOn f L := by
++    intro z hz y hy he
++    have h := congrArg (fun v => rescaledMobius d (-b) (-c) a (t,v)) he
++    rw [rescaledMobius_inverse hdet ht.1 (hLH hz),
++      rescaledMobius_inverse hdet ht.1 (hLH hy)] at h
++    exact h
++  have he (z : ℂ) (hz : z∈H) : (Ψ z:ℂ)=w z*((Φ n) (f z):ℂ) := by
++    have h := rescaled_mobius_push_profile hdet hVH hPs hPj (Φ n) n hn.1 hz
++    change Ψ z=(Φ n) (f z)*(w z).re at h
++    have he := congrArg Complex.ofReal h
++    have hwreal : ((w z).re:ℂ)=w z := by
++      dsimp only [w]
++      rw [Complex.ofReal_re]
++    simpa only [Complex.ofReal_mul,hwreal,mul_comm] using he
++  have hB' := real_weighted_comp_H3 hL QuantumZipper.isOpen_H hLH hn.2 he hf hw hi hD hδ
++      (fun z hz j _ hj => (hder t ⟨ht.1.le,ht.2⟩ z hz j hj).1)
++      (fun z hz j hj => (hder t ⟨ht.1.le,ht.2⟩ z hz j hj).2) (hJac t ht)
++  exact hB'.trans (mul_le_mul_of_nonneg_left (hB n) hC)
++
++end IGBlueprint.Lib.N59_2

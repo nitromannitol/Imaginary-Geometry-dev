@@ -1,0 +1,14 @@
+lq: slot 4 08:41Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordForceGeometryTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordForceGeometryTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-084121-565350-lean.log
+../../board2/lead/collar/RecordForceGeometryTrial.lean:47:22: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  rightImg (-w ∘ Real.toNNReal) (-x) 0
+in the target expression
+  -rightImg (fun s => -Ito.rpath w s) (-x) 0 = x
+
+w : ℝ≥0 → ℝ
+../../board2/lead/collar/RecordForceGeometryTrial.lean:53:22: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  rightImg (w ∘ Real.toNNReal) x 0
+in the target expression
+  rightImg (Ito.rpath w) x 0 = x
+
+w : ℝ≥0 → ℝ

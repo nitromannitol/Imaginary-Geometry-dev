@@ -1,0 +1,14 @@
+lq: slot 3 03:40Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveReadCoefficients.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveReadCoefficients.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-034056-4034920-lean.log
+../../board2/lead/collar/N4_1PassiveReadCoefficients.lean:20:4: error: Tactic `apply` failed: could not unify the conclusion of `@intervalIntegral.integral_congr`
+  ∫ (x : ℝ) in ?a..?b, ?f x ∂?μ = ∫ (x : ℝ) in ?a..?b, ?g x ∂?μ
+with the goal
+  -2 * ∫ (s : ℝ) in 0..↑s, (gap w v s ^ 2)⁻¹ = -2 * ∫ (s : ℝ) in 0..↑s, (gap w v' s ^ 2)⁻¹
+
+Note: The full type of `@intervalIntegral.integral_congr` is
+../../board2/lead/collar/N4_1PassiveReadCoefficients.lean:32:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  alpha a w v u
+in the target expression
+  (fun x => alpha a w v x / gap w v x ^ 3) u = (fun x => alpha a w v' x / gap w v' x ^ 3) u
+
+case e_a.e_a

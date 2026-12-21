@@ -1,0 +1,309 @@
+commit 8ad7412732233e7bd100ca433b4a5720e7d5684f
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:33:35 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:33:35 2026 -0500
+
+    Construct normalized sampled capacity martingales and drivers at actual stops
+
+diff --git a/IGBlueprint/Lib/N29_4ActualClockModel.lean b/IGBlueprint/Lib/N29_4ActualClockModel.lean
+new file mode 100644
+index 00000000..27e8a1a0
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ActualClockModel.lean
+@@ -0,0 +1,132 @@
++import IGBlueprint.Lib.N29_4ClockModel
++import IGBlueprint.Lib.N29_4StoppedAdapted
++import IGBlueprint.Lib.N29_4FirstMomentBound
++import IGBlueprint.Lib.N29_4MarkRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++open InteractingSLE.Sec6.Prop65
++
++/-- Initial weighted position in the normalized first sine read. -/
++def initialA (w : Word) : ℝ :=
++  ((∑ i : Fin (w.atSide .left).length, ((w.atSide .left).get i).2*((w.atSide .left).get i).1)+
++    (∑ i : Fin (w.atSide .right).length, ((w.atSide .right).get i).2*((w.atSide .right).get i).1))/2
++
++theorem readA_zero {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal) (e : ℝ) :
++    readA a w 0 0 e = initialA w := by
++  have hl : moment a w .left 0 = ∑ i : Fin (w.atSide .left).length,
++      ((w.atSide .left).get i).2*((w.atSide .left).get i).1 := by
++    unfold moment
++    apply Finset.sum_congr rfl
++    intro i _
++    rw [(((n29_3 a ha).2.2.2.2.2.1 .left).2.2.2 _ (by
++      simpa [Word.atSide,Side.select,Side.sign,Word.xL] using hw.1.2.1 i)).1]
++  have hr : moment a w .right 0 = ∑ i : Fin (w.atSide .right).length,
++      ((w.atSide .right).get i).2*((w.atSide .right).get i).1 := by
++    unfold moment
++    apply Finset.sum_congr rfl
++    intro i _
++    rw [(((n29_3 a ha).2.2.2.2.2.1 .right).2.2.2 _ (by
++      simpa [Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.2 i)).1]
++  unfold readA initialA
++  rw [hl,hr,((n29_3 a ha).2.2.2.2.2.1 .left).1,((n29_3 a ha).2.2.2.2.2.1 .right).1]
++  ring
++
++/-- The actual first sine martingale on any bounded safe stop gives a
++continuous normalized capacity-time martingale, its capacity bracket,
++and a sampled actual driver. -/
++theorem actual_clock_model {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ)
++    {V : Ω → ℝ≥0 → ℝ} {e : Ω → ℝ}
++    {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime (usualAugmentation F P) σ) {T : ℝ≥0}
++    (hσT : ∀ x, σ x ≤ T) {R E : ℝ} (hR : 0 < R) (hE : 0 ≤ E)
++    (hgeom : ∀ᵐ x ∂P, (X x).valid ∧ Continuous (V x) ∧ V x 0 = 0 ∧ (X x).capContinuous (V x) ∧
++      ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ σ x → (X x).track t ⊆ closedBall 0 R ∧
++        fillH ((X x).track t) ⊆ closedBall 0 R ∧
++        V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t) ∧ |e x| ≤ E)
++    (hVa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => V x t) =ᵐ[P] v)
++    {U Z : ℝ≥0 → Ω → ℝ} (hU : Martingale U (usualAugmentation F P) P)
++    (hZ : Martingale Z (usualAugmentation F P) P)
++    (hUZ : ∀ᵐ x ∂P, ∀ t, U t x = -(Real.sqrt q)⁻¹*(2*readA (X x) w (cutAt σ t x) (V x (cutAt σ t x)) (e x)) ∧
++      Z t x = U t x^2-4*((X x).cap (cutAt σ t x) : ℝ)) :
++    ∃ (G : Filtration ℝ≥0 mΩ) (B W : ℝ≥0 → Ω → ℝ) (C : Ω → ℝ≥0) (τ : ℝ≥0 → Ω → ℝ≥0),
++      Martingale B G P ∧ Martingale (fun t x => B t x^2-min (t:ℝ) (C x:ℝ)) G P ∧
++      StronglyAdapted G W ∧ IsStoppingTime G (fun x => (C x : WithTop ℝ≥0)) ∧
++      (∀ x, Continuous (B · x)) ∧ (∀ x, Continuous (W · x)) ∧
++      (∀ x, B 0 x = 0) ∧ (∀ x, W 0 x = 0) ∧
++      (∀ t x, B t x = B (min t (C x)) x ∧ W t x = W (min t (C x)) x) ∧ (∀ t x, τ t x ≤ T) ∧
++      ∀ᵐ x ∂P, C x = (X x).cap (cutAt σ T x) ∧ ∀ t,
++        B t x = (readA (X x) w (cutAt σ (τ t x) x) (V x (cutAt σ (τ t x) x)) (e x)-initialA w)/Real.sqrt q ∧
++        W t x = V x (cutAt σ (τ t x) x) ∧ (X x).cap (cutAt σ (τ t x) x) = min t (C x) := by
++  let c := -(Real.sqrt q)⁻¹*initialA w
++  let M := fun t x => -(1/2:ℝ)*U t x+c
++  let N := fun t x => (1/4:ℝ)*Z t x-c*U t x+c^2
++  let A := fun t x => ((X x).cap (cutAt σ t x) : ℝ)
++  let Vst := fun t x => V x (cutAt σ t x)
++  have hM : Martingale M (usualAugmentation F P) P := (hU.smul _).add (martingale_const _ _ _)
++  have hN : Martingale N (usualAugmentation F P) P := ((hZ.smul _).sub (hU.smul _)).add (martingale_const _ _ _)
++  have hVc : ∀ᵐ x ∂P, Continuous (Vst · x) := by
++    filter_upwards [hgeom] with x hx
++    exact hx.2.1.comp (cutAt_continuous σ (ne_top_of_le_ne_top WithTop.coe_ne_top (hσT x)))
++  have hVsa := stopped_adapted_version hσ hVa
++    (hgeom.mono fun x hx t ht => hx.2.1.continuousOn)
++  obtain ⟨Vs,hVs,hVsc,hVse⟩ := continuous_adapted_version hVsa hVc
++  let K := |(Real.sqrt q)⁻¹| *(2+absTotal w .left+absTotal w .right+2*E)*(8*R^2+2*wordRadius w R)+
++    |chi q| *(32*R^2)
++  have hg : ∀ᵐ x ∂P, Continuous (M · x) ∧ IsClockAt A (fun _ => T) x ∧
++      Continuous (Vs · x) ∧ Vs 0 x = 0 ∧ M 0 x = 0 ∧
++      (∀ s t, s ≤ t → A s x = A t x → Vs s x = Vs t x) ∧
++      (∀ t, |M t x| ≤ (1/2)*K+|c| ∧ |A t x| ≤ R^2/2) ∧ ∀ t, N t x = M t x^2-A t x := by
++    filter_upwards [hgeom,hUZ,hVse] with x hx he hv
++    obtain ⟨ha,hW,hW0,hcap,hbound⟩ := hx
++    have hcut := cutAt_continuous σ (ne_top_of_le_ne_top WithTop.coe_ne_top (hσT x))
++    have hm : Monotone (fun t => cutAt σ t x) := fun s t hst => WithTop.coe_le_coe.1 (by
++      rw [coe_cutAt,coe_cutAt]; exact min_le_min_right _ (WithTop.coe_le_coe.2 hst))
++    have hzero : cutAt σ 0 x = 0 := by apply WithTop.coe_injective; rw [coe_cutAt]; simp
++    have hstop (t : ℝ≥0) (ht : T ≤ t) : cutAt σ t x = cutAt σ T x := by
++      apply WithTop.coe_injective
++      rw [coe_cutAt,coe_cutAt,min_eq_right ((hσT x).trans (WithTop.coe_le_coe.2 ht)),min_eq_right (hσT x)]
++    have hUc : Continuous (U · x) := (continuous_const.mul (continuous_const.mul
++      ((readA_continuous ha hw hW (e x)).comp hcut))).congr fun t => (he t).1.symm
++    refine ⟨continuous_const.mul hUc |>.add continuous_const,⟨?_,?_,?_,?_⟩,hVsc x,?_,?_,?_,?_,?_⟩
++    · exact NNReal.continuous_coe.comp ((n29_3 (X x) ha).2.2.1.comp hcut)
++    · exact fun s t hst => by exact_mod_cast (n29_3 (X x) ha).2.2.2.1 (hm hst)
++    · dsimp [A]; rw [hzero,(n29_3 (X x) ha).2.1,NNReal.coe_zero]
++    · intro t ht; dsimp [A]; rw [hstop t ht]
++    · rw [hv 0]; change V x (cutAt σ 0 x) = 0
++      rw [hzero,hW0]
++    · dsimp [M,c]; rw [(he 0).1,hzero,hW0,readA_zero ha hw]; ring
++    · intro s t hst h
++      obtain ⟨v,hvc,hV⟩ := hcap
++      rw [hv s,hv t]
++      change V x (cutAt σ s x) = V x (cutAt σ t x)
++      rw [hV]
++      exact congrArg v (NNReal.coe_injective h)
++    · intro t
++      obtain ⟨ht,hK,hV,heE⟩ := hbound (cutAt σ t x) (by rw [coe_cutAt]; exact min_le_right _ _)
++      refine ⟨?_,?_⟩
++      · have h := first_moment_bound ha _ q hw b _ _ hR hK ht hV heE
++        dsimp [M]; refine (abs_add_le _ _).trans ?_
++        rw [abs_mul,abs_of_nonpos (by norm_num : -(1/2:ℝ) ≤ 0),neg_neg]
++        rw [(he t).1]
++        exact add_le_add (mul_le_mul_of_nonneg_left h (show 0 ≤ (1/2:ℝ) by norm_num)) le_rfl
++      · dsimp [A]; rw [abs_of_nonneg (by positivity)]; exact cap_le_half_radius_sq ha _ hK
++    · intro t
++      dsimp [M,N,A]; rw [(he t).2]; ring
++  obtain ⟨G,B,W,C,τ,hB,hB2,hWa,hC,hBc,hWc,hB0,hW0,hstop,hτb,hEq⟩ := bounded_clock_model hM hN hVs hg
++  refine ⟨G,B,W,C,τ,hB,hB2,hWa,hC,hBc,hWc,hB0,hW0,hstop,hτb,?_⟩
++  filter_upwards [hEq,hUZ,hVse] with x hx he hv
++  refine ⟨NNReal.coe_injective hx.1,fun t => ?_⟩
++  refine ⟨?_,(hx.2 t).2.1.trans (hv (τ t x)),?_⟩
++  · rw [(hx.2 t).1]
++    dsimp [M,c]; rw [(he (τ t x)).1]; ring
++  · apply NNReal.coe_injective
++    simpa [A,NNReal.coe_min,hx.1] using (hx.2 t).2.2
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ClockModel.lean b/IGBlueprint/Lib/N29_4ClockModel.lean
+new file mode 100644
+index 00000000..8de98369
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ClockModel.lean
+@@ -0,0 +1,157 @@
++import IGBlueprint.Lib.N29_4TerminalClock
++import IGBlueprint.Lib.N29_4BracketPatch
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open InteractingSLE InteractingSLE.Ito InteractingSLE.Ito.GenCont InteractingSLE.Sec6.Prop65
++open MathFin.LevyQuadraticSums
++
++/-- A bounded stopped actual martingale and driver admit simultaneous
++continuous capacity-time versions in a filtration where the terminal
++capacity is a stopping time. -/
++theorem bounded_clock_model {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {M N A V : ℝ≥0 → Ω → ℝ}
++    (hM : Martingale M (usualAugmentation F P) P) (hN : Martingale N (usualAugmentation F P) P)
++    (hVa : StronglyAdapted (usualAugmentation F P) V)
++    {K L : ℝ} {T : ℝ≥0}
++    (hg : ∀ᵐ x ∂P, Continuous (M · x) ∧ IsClockAt A (fun _ => T) x ∧
++      Continuous (V · x) ∧ V 0 x = 0 ∧ M 0 x = 0 ∧
++      (∀ s t, s ≤ t → A s x = A t x → V s x = V t x) ∧
++      (∀ t, |M t x| ≤ K ∧ |A t x| ≤ L) ∧ ∀ t, N t x = M t x^2-A t x) :
++    ∃ (G : Filtration ℝ≥0 mΩ) (B W : ℝ≥0 → Ω → ℝ) (C : Ω → ℝ≥0)
++      (τ : ℝ≥0 → Ω → ℝ≥0),
++      Martingale B G P ∧ Martingale (fun t x => B t x^2-min (t:ℝ) (C x:ℝ)) G P ∧
++      StronglyAdapted G W ∧ IsStoppingTime G (fun x => (C x : WithTop ℝ≥0)) ∧
++      (∀ x, Continuous (B · x)) ∧ (∀ x, Continuous (W · x)) ∧
++      (∀ x, B 0 x = 0) ∧ (∀ x, W 0 x = 0) ∧
++      (∀ t x, B t x = B (min t (C x)) x ∧ W t x = W (min t (C x)) x) ∧
++      (∀ t x, τ t x ≤ T) ∧
++      (∀ᵐ x ∂P, (C x : ℝ) = A T x ∧ ∀ t,
++        B t x = M (τ t x) x ∧ W t x = V (τ t x) x ∧ A (τ t x) x = min (t:ℝ) (A T x)) := by
++  have hg' : ∀ᵐ x ∂P, Continuous (M · x) ∧ Continuous (A · x) ∧ Monotone (A · x) ∧
++      (∀ t, |M t x| ≤ K ∧ |A t x| ≤ L) ∧ ∀ t, N t x = M t x^2-A t x :=
++    hg.mono fun x hx => ⟨hx.1,hx.2.1.cont,hx.2.1.mono,hx.2.2.2.2.2.2.1,hx.2.2.2.2.2.2.2⟩
++  obtain ⟨M₁,A₁,hM₁,hN₁,hMc,hAc,hAm,hMb,hAb,hEq⟩ := bounded_bracket_version hM hN hg'
++  have hflat := martingale_flat_of_bracket hM₁ hN₁ hMc hAc hAm hMb hAb
++  let good : Set Ω := {x | IsClockAt A₁ (fun _ => T) x ∧ Continuous (V · x) ∧ V 0 x = 0 ∧ M₁ 0 x = 0 ∧
++    (∀ s t, s ≤ t → A₁ s x = A₁ t x → V s x = V t x) ∧
++    (∀ s t, s ≤ t → A₁ s x = A₁ t x → M₁ s x = M₁ t x)}
++  have hgood : ∀ᵐ x ∂P, x ∈ good := by
++    filter_upwards [hg,hEq,hflat] with x hx he hf
++    refine ⟨⟨hAc x,hAm x,?_,?_⟩,hx.2.2.1,hx.2.2.2.1,?_,?_,hf⟩
++    · rw [(he 0).2]; exact hx.2.1.zero
++    · intro t ht
++      rw [(he t).2,(he T).2]; exact hx.2.1.stop t ht
++    · rw [(he 0).1]; exact hx.2.2.2.2.1
++    · intro s t hst ha
++      rw [(he s).2,(he t).2] at ha
++      exact hx.2.2.2.2.2.1 s t hst ha
++  let bad := toMeasurable P goodᶜ
++  let E := badᶜ
++  have hbad : P bad = 0 := by dsimp [bad]; rw [measure_toMeasurable]; exact ae_iff.1 hgood
++  have hEm : MeasurableSet[usualAugmentation F P 0] E :=
++    (measurableSet_usualAugmentation_of_null (measurableSet_toMeasurable P goodᶜ) hbad 0).compl
++  have hE (x : Ω) (hx : x ∈ E) : x ∈ good := by
++    by_contra hn; exact hx (subset_toMeasurable _ _ hn)
++  have hEae : ∀ᵐ x ∂P, x ∈ E := by rw [ae_iff]; simpa [E] using hbad
++  let U := fun t => E.indicator (M₁ t)
++  let D := fun t => E.indicator (A₁ t)
++  let V' := fun t => E.indicator (V t)
++  have hU := Sec2.T24Bridge.martingale_indicator_initial hM₁ hEm
++  have hU2 : Martingale (fun t x => U t x^2-D t x) (usualAugmentation F P) P := by
++    convert Sec2.T24Bridge.martingale_indicator_initial hN₁ hEm using 1
++    funext t x
++    by_cases hx : x ∈ E <;> simp [U,D,hx]
++  have hV'a : StronglyAdapted (usualAugmentation F P) V' :=
++    fun t => (hVa t).indicator ((usualAugmentation F P).mono zero_le _ hEm)
++  have hUc (x : Ω) : Continuous (U · x) := by
++    by_cases hx : x ∈ E
++    · simpa [U,hx] using hMc x
++    · simpa [U,hx] using (continuous_const : Continuous (fun _ : ℝ≥0 => (0:ℝ)))
++  have hVc (x : Ω) : Continuous (V' · x) := by
++    by_cases hx : x ∈ E
++    · simpa [V',hx] using (hE x hx).2.1
++    · simpa [V',hx] using (continuous_const : Continuous (fun _ : ℝ≥0 => (0:ℝ)))
++  have hD (x : Ω) : IsClockAt D (fun _ => T) x := by
++    by_cases hx : x ∈ E
++    · have hc := (hE x hx).1
++      exact ⟨by simpa [D,hx] using hc.cont,by simpa [D,hx] using hc.mono,
++        by simpa [D,hx] using hc.zero,by simpa [D,hx] using hc.stop⟩
++    · exact ⟨by simpa [D,hx] using (continuous_const : Continuous (fun _ : ℝ≥0 => (0:ℝ))),
++        by simpa [D,hx] using (monotone_const : Monotone (fun _ : ℝ≥0 => (0:ℝ))),by simp [D,hx],by simp [D,hx]⟩
++  have hUflat (x : Ω) (s t : ℝ≥0) (hst : s ≤ t) (he : D s x = D t x) : U s x = U t x := by
++    by_cases hx : x ∈ E
++    · simp only [D,indicator_of_mem hx] at he
++      simpa [U,hx] using (hE x hx).2.2.2.2.2 s t hst he
++    · simp [U,hx]
++  have hVflat (x : Ω) (s t : ℝ≥0) (hst : s ≤ t) (he : D s x = D t x) : V' s x = V' t x := by
++    by_cases hx : x ∈ E
++    · simp only [D,indicator_of_mem hx] at he
++      simpa [V',hx] using (hE x hx).2.2.2.2.1 s t hst he
++    · simp [V',hx]
++  have hU0 (x : Ω) : U 0 x = 0 := by
++    by_cases hx : x ∈ E
++    · simpa [U,hx] using (hE x hx).2.2.2.1
++    · simp [U,hx]
++  have hV0 (x : Ω) : V' 0 x = 0 := by
++    by_cases hx : x ∈ E
++    · simpa [V',hx] using (hE x hx).2.2.1
++    · simp [V',hx]
++  obtain ⟨τ,hτ,hm,hτb,hclock,hB,hB2⟩ := bounded_bracket_sampling hU hU2 hUc hD
++  let G₀ := samplingFiltration hτ hm
++  let G := usualAugmentation G₀ P
++  let C := fun x => (D T x).toNNReal
++  have hC (x : Ω) : (C x : ℝ) = D T x := Real.coe_toNNReal _ (by
++    have h : D 0 x ≤ D T x := (hD x).mono zero_le; rwa [(hD x).zero] at h)
++  have hBc := continuous_readAt_clock hD hUc hUflat hclock
++  have hWc := continuous_readAt_clock hD hVc hVflat hclock
++  have hG₀ := sampled_nullAugmented_eq hτ hm (P := P)
++  have hM' : Martingale (readAt U τ) (nullAugmented G₀ P) P := hG₀.symm ▸ hB
++  have hM2' : Martingale (fun t x => readAt U τ t x^2-min (t:ℝ) (D T x)) (nullAugmented G₀ P) P :=
++    hG₀.symm ▸ hB2
++  have hUb (t : ℝ≥0) (x : Ω) : |U t x| ≤ max K 0 := by
++    by_cases hx : x ∈ E
++    · simpa [U,hx] using hMb t x
++    · simp [U,hx]
++  have hDb (t : ℝ≥0) (x : Ω) : |D t x| ≤ max L 0 := by
++    by_cases hx : x ∈ E
++    · simpa [D,hx] using hAb t x
++    · simp [D,hx]
++  have hB' := bounded_martingale_usual hM' hBc (ae_of_all _ fun x t => hUb (τ t x) x)
++  have hB2' := bounded_martingale_usual hM2' (fun x => ((hBc x).pow 2).sub
++    (NNReal.continuous_coe.min continuous_const)) (C := (max K 0)^2+max L 0)
++    (ae_of_all _ fun x t => by
++      rw [←hclock t x]
++      refine (abs_sub _ _).trans (add_le_add ?_ (hDb (τ t x) x))
++      rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hUb (τ t x) x) 2)
++  refine ⟨G,readAt U τ,readAt V' τ,C,τ,hB',?_,
++    (fun t => (stronglyAdapted_readAt hV'a hVc hτ hm t).mono (le_usualAugmentation G₀ P t)),
++    terminal_clock_stopping (stronglyAdapted_of_martingale_sq_sub hU hU2) hD hτ hm hclock,
++    hBc,hWc,?_,?_,?_,hτb,?_⟩
++  · simpa only [hC] using hB2'
++  · intro x
++    have he : D (τ 0 x) x = D 0 x := by rw [hclock,(hD x).zero,NNReal.coe_zero,min_eq_left]; exact (hC x) ▸ NNReal.coe_nonneg _
++    exact (hUflat x 0 _ zero_le he.symm).symm.trans (hU0 x)
++  · intro x
++    have he : D (τ 0 x) x = D 0 x := by rw [hclock,(hD x).zero,NNReal.coe_zero,min_eq_left]; exact (hC x) ▸ NNReal.coe_nonneg _
++    exact (hVflat x 0 _ zero_le he.symm).symm.trans (hV0 x)
++  · intro t x
++    have he : D (τ t x) x = D (τ (min t (C x)) x) x := by
++      rw [hclock,hclock,NNReal.coe_min,hC,min_assoc,min_self]
++    have ht' := hm x (min_le_left t (C x))
++    exact ⟨(hUflat x _ _ ht' he.symm).symm,(hVflat x _ _ ht' he.symm).symm⟩
++  · filter_upwards [hEq,hEae] with x hx hxE
++    refine ⟨?_,fun t => ⟨?_,?_,?_⟩⟩
++    · rw [hC]; simpa [D,hxE] using (hx T).2
++    · simpa [readAt,U,hxE] using (hx (τ t x)).1
++    · simp [readAt,V',hxE]
++    · have h := hclock t x
++      simp only [D,indicator_of_mem hxE] at h
++      rw [(hx (τ t x)).2,(hx T).2] at h
++      exact h
++
++end IGBlueprint.Lib.N29_4

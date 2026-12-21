@@ -1,0 +1,40 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:23:64: error: unexpected token '|'; expected ')'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:48:8: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:62:4: warning: Unused tactic linter: `apply records_ofRaw (rawLine_injective hd)` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:63:4: warning: Unused tactic linter: `intro s u v huv x hx y hy hxu hyv` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:64:4: warning: Unused tactic linter: `have hX : (u : ℝ) * d = x := N61_1.realPt_injective hxu` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:65:4: warning: Unused tactic linter: `have hY : (v : ℝ) * d = y := N61_1.realPt_injective hyv` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:66:4: warning: Unused tactic linter: `rw [← hX, ← hY, abs_mul, abs_mul, abs_of_nonneg u.2.1, abs_of_nonneg v.2.1]` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:67:4: warning: Unused tactic linter: `exact mul_lt_mul_of_pos_right huv (abs_pos.2 hd)` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:63:4: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:64:4: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:65:4: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:66:4: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:67:4: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RawRecords.lean:90:17: error(lean.unknownIdentifier): Unknown identifier `div_nonneg_of_nonpos_of_nonpos`
+'IGBlueprint.Lib.N42_1RawRecords.records_ofRaw' does not depend on any axioms
+'IGBlueprint.Lib.N42_1RawRecords.rawLine_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RawRecords.line_records' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RawRecords.line_trace' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

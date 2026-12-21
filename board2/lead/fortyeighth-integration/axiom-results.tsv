@@ -1,0 +1,17 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N29_4CanonicalTrace	IGBlueprint.Lib.N29_4.canonicalGenerates	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4CanonicalTrace	IGBlueprint.Lib.N29_4.measurableSet_canonicalGenerates	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4CanonicalTrace	IGBlueprint.Lib.N29_4.ae_canonicalGenerates	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4CollapseRead	IGBlueprint.Lib.N29_4.new_boundary_of_fill_growth	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4CollapseRead	IGBlueprint.Lib.N29_4.collapse_of_hull_agreement	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4OrdinaryStage	IGBlueprint.Lib.N29_4.ordinary_stage	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4ShiftSample	IGBlueprint.Lib.N29_4.shifted_density_drift	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchLocalComparison	IGBlueprint.Lib.N4_1.launch_local_comparison_full_data	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchLocalComparison	IGBlueprint.Lib.N4_1.launch_local_comparison_data	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchLocalComparison	IGBlueprint.Lib.N4_1.launch_local_comparison	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1SurvivingMean	IGBlueprint.Lib.N4_1.surviving_real_mean_limit	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchCapRealRay	IGBlueprint.Lib.N4_1.launch_cap_real_ray_clear	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchPathAC	IGBlueprint.Lib.N4_1.launch_path_ac_reference	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchPathPair	IGBlueprint.Lib.N4_1.launch_path_pair_ac	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchExperimentPair	IGBlueprint.Lib.N4_1.experiment_path_equiv	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchExperimentPair	IGBlueprint.Lib.N4_1.experiment_equiv_of_field_fibers	propext, Classical.choice, Quot.sound	strict

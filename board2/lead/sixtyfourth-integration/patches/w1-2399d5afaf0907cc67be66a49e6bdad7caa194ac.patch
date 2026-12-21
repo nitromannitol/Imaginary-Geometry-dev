@@ -1,0 +1,491 @@
+commit 2399d5afaf0907cc67be66a49e6bdad7caa194ac
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:59:52 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:59:52 2026 -0500
+
+    Verify common killed-domain projection, real innovation and reverse tilt.
+
+diff --git a/IGBlueprint/Lib/N22_1AmbientCommonProjection.lean b/IGBlueprint/Lib/N22_1AmbientCommonProjection.lean
+new file mode 100644
+index 0000000..1870c37
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AmbientCommonProjection.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N22_1PlaneAmbientTransportGeneral
++import IGBlueprint.Lib.N22_1PlaneAmbientIso
++import IGBlueprint.Lib.N22_1CollarApprox
++import IGBlueprint.Lib.N22_1AmbientPredictor
++import IGBlueprint.Lib.N22_1SupportedEnergyOpen
++
++set_option autoImplicit false
++set_option maxHeartbeats 400000
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N30_2EnergyDistribution N30_2CompletedMultiplier
++
++/-- Approximate a predictor of an ambient test by genuine collar tests. -/
++theorem ambient_collar_approx_plane {V Y : Window} (hV : ZBAdmissible V)
++    (hVne : (points V).Nonempty) (hYV : Y≤V) (f : gradClosure V (zeroSpace V))
++    (hf : f∈(collarNull V (points Y))ᗮ) :
++    ∃ χ : ℕ→Test Y,Tendsto (fun n=>ambientVector V (testIncl Y ⊤ (χ n))) atTop (𝓝 f) := by
++  obtain ⟨χ,hχ⟩ := exists_collar_approx hVne hV hYV hf
++  refine ⟨χ,?_⟩
++  have he (n : ℕ) : testIncl Y ⊤ (χ n)=testIncl V ⊤ (testIncl Y V (χ n)) := by
++    ext z
++    rw [coe_testIncl le_top,coe_testIncl le_top,coe_testIncl hYV]
++  refine hχ.congr fun n=>?_
++  rw [he n,plane_ambientVector_incl hV]
++  
++/-- A retained test and two nested surviving Greenian domains share
++one sequence of collar predictors and one residual energy magnitude. -/
++theorem ambient_common_projection {V D A Y : Window}
++    (hV : ZBAdmissible V) (hVne : (points V).Nonempty)
++    (hDV : D≤V) (hAne : (points A).Nonempty) (hAD : A≤D) (hYA : Y≤A)
++    {B : Window} {C : Set ℂ} (hBA : points V∩points B⊆points A) (hBC : Disjoint (points B) C)
++    {ψ θ : ℂ→ℝ} (hψ : smooth ψ) (hθ : smooth θ)
++    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
++    (hvalψ : ∀ z,|ψ z|≤1) (hvalθ : ∀ z,|θ z|≤1)
++    (hψB : tsupport ψ⊆points B) (hθC : tsupport θ⊆C)
++    (hcut : tsupport (fun z=>1-ψ z-θ z)⊆points Y)
++    (φ : PlaneTest) (hφC : Disjoint (tsupport φ) C) :
++    ∃ (χ : ℕ→Test Y) (v : gradClosure V (zeroSpace V)) (w : gradClosure D (zeroSpace D)),
++      v∈collarNull V (points Y) ∧ w∈collarNull D (points Y) ∧ w∈supportedEnergy D (points B) ∧ ‖v‖=‖w‖ ∧
++      Tendsto (fun n=>ambientVector V (testIncl Y ⊤ (χ n))) atTop (𝓝 (ambientVector V φ-v)) ∧
++      Tendsto (fun n=>ambientVector D (testIncl Y ⊤ (χ n))) atTop (𝓝 (ambientVector D φ-w)) := by
++  let S := collarNull A (points Y) ⊓ supportedEnergy A (points B)
++  let T := collarNull V (points Y)
++  let W := collarNull D (points Y)
++  letI : CompleteSpace ↥S := (isClosed_collarNull A (points Y) |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
++  letI : CompleteSpace ↥T := (isClosed_collarNull V (points Y)).completeSpace_coe
++  letI : CompleteSpace ↥W := (isClosed_collarNull D (points Y)).completeSpace_coe
++  have hD := zbAdmissible_mono hDV hV
++  have hDne := hAne.mono hAD
++  let u := S.starProjection (ambientVector A φ)
++  let v := T.starProjection (ambientVector V φ)
++  let w := W.starProjection (ambientVector D φ)
++  have hv : v=inclEnergy (hAD.trans hDV) u :=
++    plane_ambient_collar_residual_transport_of_intersect hV hVne hAne (hAD.trans hDV)
++      hBA hYA hBC hψ hθ hψK hθK zero_le_one zero_le_one hvalψ hvalθ hψB hθC hcut φ hφC
++  have hw : w=inclEnergy hAD u :=
++    plane_ambient_collar_residual_transport_of_intersect hD hDne hAne hAD
++      ((inter_subset_inter_left _ hDV).trans hBA) hYA hBC hψ hθ hψK hθK zero_le_one zero_le_one hvalψ hvalθ hψB hθC hcut φ hφC
++  have hn : ‖v‖=‖w‖ := by rw [hv,hw,LinearIsometry.norm_map,LinearIsometry.norm_map]
++  have hvT := T.starProjection_apply_mem (ambientVector V φ)
++  have hwW := W.starProjection_apply_mem (ambientVector D φ)
++  have hwB : w∈supportedEnergy D (points B) := by
++    rw [hw]
++    have hu := (S.starProjection_apply_mem (ambientVector A φ)).2
++    exact inclEnergy_supported_open hAD hu
++  have hp : ambientVector V φ-v∈Tᗮ := T.sub_starProjection_mem_orthogonal _
++  obtain ⟨χ,hχ'⟩ := ambient_collar_approx_plane hV hVne (hYA.trans (hAD.trans hDV)) _ hp
++  refine ⟨χ,v,w,hvT,hwW,hwB,hn,hχ',?_⟩
++  -- The adjoint of inclusion sends the larger prediction to the smaller.
++  have hlim : Tendsto (fun n=>ambientVector V (testIncl Y ⊤ (χ n))) atTop
++      (𝓝 (ambientVector V φ-inclEnergy (hAD.trans hDV) u)) := hv ▸ hχ'
++  exact hw.symm ▸ ambient_predictor_to_subdomain hV hDV hDne hAD φ (fun n=>testIncl Y ⊤ (χ n)) u hlim
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ExtendAngles.lean b/IGBlueprint/Lib/N22_1ExtendAngles.lean
+new file mode 100644
+index 0000000..e7a64ac
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ExtendAngles.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N21_3CenterReal
++import IGBlueprint.Lib.N22_1CutContinuity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Real NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3
++
++/-- The completed real center on the original capacity clock. -/
++def extendedCenter (p : Seed) (e : PlaneRay) (T : ℝ) (β : ℝ→ℝ) (t : ℝ) : ℝ :=
++  centerValue e p (min t T)+β t-β (min t T)
++
++/-- Continue the actual stopped gap by its independent canonical
++strong solution from the exit gap. -/
++def extendedGap (e : PlaneRay) (T : ℝ) (Z : Angle) (t : ℝ) : ℝ :=
++  if t≤T then e.X t else Z (t-T).toNNReal
++
++/-- Reconstruct the unwrapped driver from the center and gap, using
++the exact seed-dependent linear center relation. -/
++def extendedDriver (p : Seed) (N X : ℝ→ℝ) (t : ℝ) : ℝ :=
++  (N t-p.C-uu p*X t-p.b*t+π*p.σ)/(cc p+uu p)
++
++theorem continuous_extendedCenter (p : Seed) {e : PlaneRay}
++    (hU : Continuous e.U) (hX : Continuous e.X) (T : ℝ) {β : ℝ→ℝ} (hβ : Continuous β) :
++    Continuous (extendedCenter p e T β) := by
++  have hc : Continuous (centerValue e p) := by
++    have he : centerValue e p=fun t=>p.C+cc p*e.U t+uu p*(e.U t+e.X t)+p.b*t-π*p.σ := by
++      funext t
++      exact centerValue_explicit p e t
++    rw [he]
++    fun_prop
++  exact ((hc.comp (continuous_id.min continuous_const)).add hβ).sub
++    (hβ.comp (continuous_id.min continuous_const))
++
++theorem continuous_extendedGap {e : PlaneRay} {T : ℝ} {Z : Angle}
++    (hX : Continuous e.X) (hZ : Continuous Z) (h₀ : Z 0=e.X T) :
++    Continuous (extendedGap e T Z) := by
++  unfold extendedGap
++  apply Continuous.if_le hX
++    (hZ.comp (continuous_real_toNNReal.comp (continuous_id.sub continuous_const))) continuous_id continuous_const
++  intro t ht
++  change t=T at ht
++  subst t
++  change e.X T=Z (T-T).toNNReal
++  simpa only [sub_self,Real.toNNReal_zero] using h₀.symm
++
++theorem continuous_extendedDriver (p : Seed) {N X : ℝ→ℝ}
++    (hN : Continuous N) (hX : Continuous X) : Continuous (extendedDriver p N X) := by
++  unfold extendedDriver
++  fun_prop
++
++/-- Every extended angle agrees with the actual stopped angle through
++the exit, including the endpoint. -/
++theorem extended_angles_prefix (p : Seed) (hp : p.good) (e : PlaneRay) (T : ℝ)
++    (β : ℝ→ℝ) (Z : Angle) {t : ℝ} (ht : t≤T) :
++    extendedDriver p (extendedCenter p e T β) (extendedGap e T Z) t=e.U t ∧
++      extendedGap e T Z t=e.X t := by
++  have hd := (dd_pos p hp).ne'
++  refine ⟨?_,if_pos ht⟩
++  simp only [extendedDriver,extendedCenter,extendedGap,min_eq_left ht,if_pos ht,add_sub_cancel_right,
++    centerValue_explicit,PlaneRay.V]
++  field_simp [hd]
++  ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ExteriorMeanEnergy.lean b/IGBlueprint/Lib/N22_1ExteriorMeanEnergy.lean
+new file mode 100644
+index 0000000..6a027f9
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ExteriorMeanEnergy.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N22_1CapacityUpper
++import IGBlueprint.Lib.N22_1CutCore
++import QuantumZipper.Proofs.GFF.K3.Conformal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory
++open scoped ENNReal Real
++open QuantumZipper QuantumZipper.K3
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3
++
++/-- A smooth function agreeing outside a disk with a compactly supported
++smooth reciprocal function has finite Dirichlet energy. The inversion
++change of variables handles the full exterior at infinity. -/
++theorem integrable_gradient_sq_of_reciprocal {f g : ℂ→ℝ} (hf : smooth f) (hg : smooth g)
++    (hgK : HasCompactSupport g) {R : ℝ} (hR : 0<R)
++    (he : ∀ z, R<‖z‖ → f z=g z⁻¹) :
++    Integrable (fun z=>‖fderiv ℝ f z‖^2) := by
++  let D : Set ℂ := (closedBall 0 R)ᶜ
++  let H : Set ℂ := (fun z : ℂ=>z⁻¹) '' D
++  have hDo : IsOpen D := isClosed_closedBall.isOpen_compl
++  have hD0 : ∀ z∈D,z≠0 := fun z hz h0=>hz (by simp [h0,hR.le])
++  have hconf : IsConformalOnto (fun z : ℂ=>z⁻¹) D H := by
++    refine ⟨hDo,fun z hz=>(differentiableAt_inv (hD0 z hz)).differentiableWithinAt,
++      fun x _ y _ h=>inv_injective h,rfl,?_⟩
++    intro z hz
++    rw [deriv_inv]
++    exact neg_ne_zero.mpr (inv_ne_zero (pow_ne_zero _ (hD0 z hz)))
++  have hfD (z : ℂ) (hz : z∈D) :
++      fderiv ℝ f z=fderiv ℝ (g ∘ fun w : ℂ=>w⁻¹) z := by
++    apply Filter.EventuallyEq.fderiv_eq
++    filter_upwards [hDo.mem_nhds hz] with w hw
++    exact he w (by simpa [D] using hw)
++  have hEq : ∫⁻ z in D,ENNReal.ofReal (‖fderiv ℝ f z‖^2) =
++      ∫⁻ z in H,ENNReal.ofReal (‖fderiv ℝ g z‖^2) := by
++    rw [←lintegral_norm_fderiv_sq_comp hconf hg]
++    apply setLIntegral_congr_fun hDo.measurableSet
++    intro z hz
++    simp only [hfD z hz]
++  have hiG : Integrable (fun z=>‖fderiv ℝ g z‖^2) := N21_3.integrable_norm_fderiv_sq hg hgK (fun x hx=>fderiv_of_notMem_tsupport ℝ hx)
++  have hmF : Continuous (fun z=>‖fderiv ℝ f z‖^2) :=
++    (hf.continuous_fderiv (by norm_num : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0)).norm.pow 2
++  have hiD : IntegrableOn (fun z=>‖fderiv ℝ f z‖^2) D := by
++    apply (lintegral_ofReal_ne_top_iff_integrable hmF.aestronglyMeasurable (ae_of_all _ fun _=>sq_nonneg _)).1
++    rw [hEq]
++    exact (lintegral_ofReal_ne_top_iff_integrable
++      (hiG.integrableOn (s:=H)).aestronglyMeasurable (ae_of_all (volume.restrict H) fun _=>sq_nonneg _)).2 (hiG.integrableOn (s:=H))
++  have hiB : IntegrableOn (fun z=>‖fderiv ℝ f z‖^2) (closedBall (0:ℂ) R) volume := hmF.continuousOn.integrableOn_compact (isCompact_closedBall (0:ℂ) R)
++  have hi := hiB.union hiD
++  have heD : closedBall (0:ℂ) R ∪ D=univ := union_compl_self _
++  rw [heD,integrableOn_univ] at hi
++  exact hi
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ProperAmbientPlane.lean b/IGBlueprint/Lib/N22_1ProperAmbientPlane.lean
+new file mode 100644
+index 0000000..9dbdfe6
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ProperAmbientPlane.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Lib.N22_1PlaneAmbientLaw
++import IGBlueprint.Lib.N22_1AmbientGaussian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped ENNReal NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_2 N25_2 LQGMetric InteractingSLE.GFF
++
++/-- A proper complementary Gaussian law is the restriction of the
++intrinsic plane zero extension of that same surviving domain, plus its
++entire proper distributional mean. This allows one common energy
++regression proof for the plane and proper killed fields. -/
++theorem proper_ambient_law_as_plane {U V : Window} (hV : ZBAdmissible V)
++    {K : Measure (Fld U)} [IsProbabilityMeasure K] (M : Fld U)
++    (hK : ∀ c : CoordJ,(∫ T,cis (T (comb U c))∂K)=
++      charGaussian (M (comb U c)) (greenCov (points V) (comb U c) (comb U c))) :
++    ∃ ν : Measure PlaneField,IsProbabilityMeasure ν ∧ IsZBGFFExtOn V ⊤ id ν ∧
++      K=ν.map (fun T=>restrictDist U T+M) := by
++  obtain ⟨ν,hν,hZ,hChar⟩ := exists_plane_ambient_zb_law hV
++  letI := hν
++  have hF : Measurable (fun T : PlaneField=>restrictDist U T+M) :=
++    (measurable_add_fld M).comp (measurable_restrictDist U)
++  haveI : IsProbabilityMeasure (ν.map (fun T=>restrictDist U T+M)) := inferInstance
++  refine ⟨ν,hν,hZ,?_⟩
++  apply fld_measure_eq_of_comb_char
++  intro c
++  let φ := comb U c
++  let ψ := testIncl U ⊤ φ
++  rw [hK c]
++  change charGaussian (M φ) (greenCov (points V) φ φ)=∫ T : Fld U,cis (T φ)∂ν.map (fun T=>restrictDist U T+M)
++  rw [integral_map hF.aemeasurable (show AEStronglyMeasurable (fun T : Fld U=>cis (T φ)) _ from
++    (continuous_cis.measurable.comp (measurable_distOn_apply φ)).aestronglyMeasurable)]
++  change charGaussian (M φ) (greenCov (points V) φ φ)=
++    ∫ T,cis (T ψ+M φ)∂ν
++  simp_rw [cis_add]
++  rw [integral_mul_const,hChar ψ,show (ψ:ℂ→ℝ)=φ from coe_testIncl le_top φ]
++  unfold charGaussian cis
++  rw [←Complex.exp_add]
++  congr 1
++  push_cast
++  ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RandomFutureCPath.lean b/IGBlueprint/Lib/N22_1RandomFutureCPath.lean
+new file mode 100644
+index 0000000..1dcc122
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RandomFutureCPath.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N20_0RandomGap
++import IGBlueprint.Lib.N20_0PastNoise
++import IGBlueprint.Lib.RadTransfer
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N20_0 QuantumZipper.RS RadTransfer
++
++/-- Read the actual continuous future path of an independent bilateral
++Brownian motion, starting at a measurable time of the original sample. -/
++theorem random_future_cpath {Ω Ξ : Type} [MeasurableSpace Ω] [MeasurableSpace Ξ]
++    {P : Measure Ω} [SigmaFinite P] {Q : Measure Ξ} [IsProbabilityMeasure Q]
++    {B : ℝ→Ξ→ℝ} (hBm : ∀ t,Measurable (B t))
++    (hBc : ∀ w,Continuous (fun t=>B t w))
++    (hB : ∀ n,IsBrownianReal (entranceIncrement B n) Q)
++    {τ : Ω→ℝ} (hτ : Measurable τ) :
++    ∃ W : Measure CPath,∃ _ : IsProbabilityMeasure W,∃ H : Ω×Ξ→CPath,
++      Measurable H ∧ IsBrownianReal canonBM0 W ∧
++      (∀ z u,canonBM0 u (H z)=entranceFuture B (τ z.1) u z.2) ∧
++      (P.prod Q).map (fun z=>(z.1,H z))=P.prod W := by
++  let C (s : ℝ) := entranceFuture B s
++  have hCc (s : ℝ) (w : Ξ) : Continuous (C s · w) :=
++    ((hBc w).comp (continuous_const.add NNReal.continuous_coe)).sub continuous_const
++  let F (s : ℝ) := toCPath (C s) (hCc s)
++  have hFm (s : ℝ) : Measurable (F s) := measurable_toCPath
++    (fun u=>(hBm _).sub (hBm _)) (hCc s)
++  let W := Q.map (F 0)
++  haveI : IsProbabilityMeasure W := (Measure.isProbabilityMeasure_map_iff (hFm 0).aemeasurable).2 inferInstance
++  have hcanon (s : ℝ) (w : Ξ) (u : ℝ≥0) : canonBM0 u (F s w)=C s u w := by
++    change C s u w-C s 0 w=_
++    simp [C,entranceFuture]
++  have hW : IsBrownianReal canonBM0 W := by
++    have hzero : ∀ᵐ w∂W,w.1 0=0 :=
++      (ae_map_iff (hFm 0).aemeasurable (measurableSet_eq_fun (measurable_canonBM 0) measurable_const)).2
++        (ae_of_all _ fun w=>by change C 0 0 w=0; simp [C,entranceFuture])
++    have hc := isBrownianReal_canonBM (isBrownianReal_entranceFuture hB 0).toIsPreBrownianReal
++      (fun u=>(hBm _).sub (hBm _)) (hCc 0)
++    refine ⟨hc.toIsPreBrownianReal.congr fun u=>?_,ae_of_all _ continuous_canonBM0⟩
++    filter_upwards [hzero] with w hw
++    simp [canonBM,canonBM0,hw]
++  have hFconst (s : ℝ) : Q.map (F s)=W := by
++    apply map_val_injective_rs
++    rw [Measure.map_map measurable_subtype_coe (hFm s),show W=Q.map (F 0) from rfl,
++      Measure.map_map measurable_subtype_coe (hFm 0)]
++    exact QuantumZipper.GermZeroOne.map_path_eq_of_isPreBrownianReal
++      (isBrownianReal_entranceFuture hB s).toIsPreBrownianReal
++      (isBrownianReal_entranceFuture hB 0).toIsPreBrownianReal
++      (fun u=>(hBm _).sub (hBm _)) (fun u=>(hBm _).sub (hBm _))
++  let H (z : Ω×Ξ) := F (τ z.1) z.2
++  have hjoint : Measurable (Function.uncurry B) := measurable_uncurry_of_continuous_of_measurable hBc hBm
++  have hHm : Measurable H := by
++    apply measurable_toCPath
++    intro u
++    exact (hjoint.comp ((((hτ.comp measurable_fst).add_const (u:ℝ)).prodMk measurable_snd))).sub
++      (hjoint.comp ((hτ.comp measurable_fst).prodMk measurable_snd))
++  refine ⟨W,inferInstance,H,hHm,hW,fun z u=>hcanon (τ z.1) z.2 u,?_⟩
++  apply Measure.ext_of_lintegral
++  intro f hf
++  rw [lintegral_map hf (measurable_fst.prodMk hHm)]
++  change (∫⁻ z,(f ∘ fun a : Ω×Ξ=>(a.1,H a)) z ∂P.prod Q)=_
++  rw [lintegral_prod _ (hf.comp (measurable_fst.prodMk hHm)).aemeasurable,
++    lintegral_prod _ hf.aemeasurable]
++  apply lintegral_congr
++  intro x
++  change (∫⁻ w,f (x,F (τ x) w)∂Q)=∫⁻ v,f (x,v)∂W
++  rw [←hFconst (τ x)]
++  exact (lintegral_map (show Measurable (fun v : CPath=>f (x,v)) from hf.comp measurable_prodMk_left) (hFm (τ x))).symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RealCharStep.lean b/IGBlueprint/Lib/N22_1RealCharStep.lean
+new file mode 100644
+index 0000000..1a3e414
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RealCharStep.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N21_3FourierStep
++import IGBlueprint.Lib.N21_2
++import IGBlueprint.Lib.RadialFlow
++import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
++import IGBlueprint.Lib.N24_4Determine
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib.N24_4 N21_3
++
++theorem real_weight_zero {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {F : Ω→ℝ} (hF : Measurable F)
++    {w : Ω→ℝ} (hw : Integrable w P)
++    (h : ∀ n : ℝ,(∫ x,cis (n*F x)*(w x:ℂ) ∂P)=0)
++    {A : Set ℝ} (hA : MeasurableSet A) :
++    ∫ x in F ⁻¹' A,w x ∂P=0 := by
++  let μ := P.withDensity fun x=>ENNReal.ofReal (w x+|w x|)
++  let ν := P.withDensity fun x=>ENNReal.ofReal |w x|
++  haveI : IsFiniteMeasure μ := isFiniteMeasure_withDensity_ofReal (hw.add hw.abs).2
++  haveI : IsFiniteMeasure ν := isFiniteMeasure_withDensity_ofReal hw.abs.2
++  have h0 (x : Ω) : 0≤w x+|w x| := by linarith [neg_le_abs (w x)]
++  have key (g : Ω→ℂ) (hg : Measurable g) (hb : ∀ x,‖g x‖≤1) :
++      (∫ x,g x ∂μ)=(∫ x,g x*(w x:ℂ) ∂P)+∫ x,g x ∂ν := by
++    rw [show μ=P.withDensity _ from rfl,show ν=P.withDensity _ from rfl,
++      weighted_integral (w:=fun x=>w x+|w x|) (hw.add hw.abs) h0,weighted_integral (w:=fun x=>|w x|) hw.abs (fun _=>abs_nonneg _) ]
++    simp only [Complex.ofReal_add,mul_add]
++    exact integral_add (hw.ofReal.bdd_mul hg.aestronglyMeasurable (.of_forall hb))
++      (hw.abs.ofReal.bdd_mul hg.aestronglyMeasurable (.of_forall hb))
++  have he : μ.map F=ν.map F := by
++    apply Measure.ext_of_charFun
++    funext n
++    simp only [charFun_apply_real]
++    have he (x : ℝ) : Complex.exp ((n:ℂ)*(x:ℂ)*I)=cis (n*x) := by unfold cis;push_cast;rfl
++    simp_rw [he]
++    rw [integral_map hF.aemeasurable (show Continuous (fun z : ℝ=>cis (n*z)) from N21_2.continuous_cis.comp (continuous_const.mul continuous_id)).aestronglyMeasurable,
++      integral_map hF.aemeasurable (show Continuous (fun z : ℝ=>cis (n*z)) from N21_2.continuous_cis.comp (continuous_const.mul continuous_id)).aestronglyMeasurable,
++      key (fun x=>cis (n*F x)) (N21_2.continuous_cis.measurable.comp (measurable_const.mul hF)) (fun x=>by rw [IGBlueprint.Lib.norm_cis]),h n,zero_add]
++  let g (x : Ω) : ℂ := A.indicator (fun _=>1) (F x)
++  have hg : Measurable g := (measurable_const.indicator hA).comp hF
++  have hb (x : Ω) : ‖g x‖≤1 := by by_cases hx : F x∈A <;> simp [g,hx]
++  have hk := key g hg hb
++  have hEq : (∫ x,g x ∂μ)=∫ x,g x ∂ν := by
++    rw [← integral_map hF.aemeasurable (measurable_const.indicator hA).aestronglyMeasurable,
++      ← integral_map hF.aemeasurable (measurable_const.indicator hA).aestronglyMeasurable,he]
++  have hz : (∫ x,g x*(w x:ℂ) ∂P)=0 := by rw [hEq] at hk;exact add_right_cancel (hk.symm.trans (zero_add _).symm)
++  have hg' : (fun x=>g x*(w x:ℂ))=(F ⁻¹' A).indicator (fun x=>(w x:ℂ)) := by
++    funext x
++    by_cases hx : F x∈A <;> simp [g,hx]
++  rw [hg',integral_indicator (hF hA)] at hz
++  change (∫ x,(w x:ℂ) ∂P.restrict (F ⁻¹' A))=0 at hz
++  have hcast := Complex.ofRealCLM.integral_comp_comm (μ:=P.restrict (F ⁻¹' A)) (φ:=w) hw.integrableOn
++  simp only [Complex.ofRealCLM_apply] at hcast
++  rw [hz] at hcast
++  exact Complex.ofReal_eq_zero.mp hcast.symm
++
++theorem condExp_eq_of_real_char_step {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsFiniteMeasure P]  {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
++    {F : Ω→ℝ} (hF : @Measurable Ω (ℝ) mΩ _ F)
++    {v w : Ω→ℝ} (hv : Integrable v P) (hw : Integrable w P)
++    (hwm : StronglyMeasurable[G] w)
++    (h : ∀ n : ℝ,P[fun x=>cis (n*F x)*((v x-w x:ℝ):ℂ) | G]=ᵐ[P] 0) :
++    P[v | G ⊔ observed F]=ᵐ[P] w := by
++  apply @condExp_eq_of_intersections Ω mΩ P _ G (observed F) hG hF.comap_le v w hv hw hwm
++  intro A B hA hB
++  obtain ⟨C,hC,rfl⟩ := hB
++  have hAi : MeasurableSet[mΩ] A := hG _ hA
++  let Q := P.restrict A
++  have hint : Integrable (fun x=>v x-w x) Q := (hv.sub hw).integrableOn
++  have hz : ∀ n : ℝ,(∫ x,cis (n*F x)*((v x-w x:ℝ):ℂ) ∂Q)=0 := by
++    intro n
++    have hfn : @Measurable Ω ℂ mΩ _ (fun x=>cis (n*F x)) := N21_2.continuous_cis.measurable.comp (measurable_const.mul hF)
++    have hXi : Integrable (fun x=>cis (n*F x)*((v x-w x:ℝ):ℂ)) P :=
++      (hv.sub hw).ofReal.bdd_mul hfn.aestronglyMeasurable (ae_of_all P (fun x=>show ‖cis (n*F x)‖≤(1:ℝ) by rw [IGBlueprint.Lib.norm_cis]))
++    change ∫ x in A,cis (n*F x)*((v x-w x:ℝ):ℂ) ∂P=0
++    rw [← setIntegral_condExp hG hXi hA,integral_congr_ae (ae_restrict_of_ae (h n))]
++    simp
++  have hh := @real_weight_zero Ω mΩ Q F hF (fun x=>v x-w x) hint hz C hC
++  change ∫ x,(v x-w x) ∂(P.restrict A).restrict (F ⁻¹' C)=0 at hh
++  rw [Measure.restrict_restrict (hF hC),inter_comm] at hh
++  exact hh
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ReverseObservationTilt.lean b/IGBlueprint/Lib/N22_1ReverseObservationTilt.lean
+new file mode 100644
+index 0000000..09081e0
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ReverseObservationTilt.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N22_1TiltMarginal
++import IGBlueprint.Lib.N22_1SeamConditional
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Reverse the Radon--Nikodym tilt on an arbitrary actual proper
++sample. Its retained observation now has the original plane
++intensity, and the resulting joint measure is equivalent to the
++proper probability law. -/
++theorem reverse_observation_tilt {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
++    {P : Measure Ω} [IsProbabilityMeasure P] {H : Ω→X} (hH : Measurable H)
++    {μ : Measure X} [SigmaFinite μ] (hEq : Equivalent (P.map H) μ) :
++    let d := (P.map H).rnDeriv μ
++    let Q := P.withDensity ((fun x=>(d x)⁻¹)∘H)
++    SigmaFinite Q ∧ Equivalent Q P ∧ Q.map H=μ := by
++  intro d Q
++  have hμ : μ.withDensity d=P.map H := Measure.withDensity_rnDeriv_eq _ _ hEq.1
++  have hd : Measurable d := Measure.measurable_rnDeriv _ _
++  have hd0 : ∀ᵐ x∂μ,d x≠0 := (Measure.rnDeriv_pos' hEq.2).mono fun _ hx=>hx.ne'
++  have hdt : ∀ᵐ x∂μ,d x≠∞ := (Measure.rnDeriv_lt_top _ _).mono fun _ hx=>hx.ne
++  have hQ : Q.map H=μ := by
++    change (P.withDensity (d⁻¹∘H)).map H=μ
++    rw [map_withDensity_read hH hd.inv,←hμ]
++    exact withDensity_inv_same hd hd0 hdt
++  have hdP : ∀ᵐ x∂P,(d (H x))⁻¹≠0 := by
++    exact ae_of_ae_map hH.aemeasurable (hEq.1.ae_le (hdt.mono fun _ hx=>ENNReal.inv_ne_zero.2 hx))
++  have hEqQ : Equivalent Q P :=
++    ⟨withDensity_absolutelyContinuous _ _,withDensity_absolutelyContinuous' (hd.inv.comp hH).aemeasurable hdP⟩
++  have hQfin : SigmaFinite Q := by
++    apply SigmaFinite.of_map _ hH.aemeasurable
++    rw [hQ]
++    infer_instance
++  exact ⟨hQfin,hEqQ,hQ⟩
++
++end IGBlueprint.Lib.N22_1

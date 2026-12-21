@@ -1,0 +1,107 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedModeClockCalcDraft.lean:63:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * C, rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * C]
+    i
+in the target expression
+  (fun u =>
+          ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2,
+            rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2])
+        u i *
+      (fun u =>
+          ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2,
+            rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2])
+        u j =
+    d u i * d u j
+
+e : PlaneRay
+V : Window
+hV : 0 ∈ points V
+hs : e.stoppedAt V
+he : e.admissibleTo (e.exitTime V)
+s R δ : ℝ
+hs0 : s ≤ e.exitTime V
+hR : 0 < R
+hVR : points V ⊆ closedBall 0 R
+hδ0 : 0 ≤ δ
+hδ : δ < R⁻¹
+b : ℂ → ℝ
+hbc : Continuous b
+hbs : ∀ (x : ℂ), δ < ‖x‖ → b x = 0
+hbr : ∀ (c : Circle) (x : ℂ), b (↑c * x) = b x
+a f g : TestOn puncPlane
+ha : ∫ (z : ℂ), a z = 1
+has : ∀ (x : ℂ), δ < ‖x‖ → a x = 0
+har : ∀ (c : Circle) (x : ℂ), a (↑c * x) = a x
+hfr : ∀ (x : ℂ), f x = b x * x.re
+hgi : ∀ (x : ℂ), g x = b x * x.im
+T : ℝ≥0 := (e.exitTime V - s).toNNReal
+tests : Fin 3 → TestOn puncPlane := ![a, f, g]
+C : ℝ := ∫ (z : ℂ), b z * ‖z‖ ^ 2
+d : ℝ → Fin 3 → ℝ :=
+  fun u => ![1, rexp (s + u) * Real.cos (e.U (s + u)) * C, -rexp (s + u) * Real.sin (e.U (s + u)) * C]
+t : ℝ≥0
+i j : Fin 3
+hT : ↑T = e.exitTime V - s
+ht : s + ↑(min t T) ≤ e.exitTime V
+hK : e.trace (s + ↑(min t T)) ⊆ closedBall 0 R
+h :
+  planeCross e s (![a, f, g] i) (![a, f, g] j) - planeCross e (s + ↑(min t T)) (![a, f, g] i) (![a, f, g] j) =
+    ∫ (u : ℝ) in 0..↑(min t T),
+      (fun u =>
+            ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2,
+              rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2])
+          u i *
+        (fun u =>
+            ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2,
+              rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2])
+          u j
+hUc : Continuous e.U
+hd : ∀ (i : Fin 3), Continuous fun u => d u i
+hdi : ∀ (a' b' : ℝ), IntervalIntegrable ((Icc 0 ↑T).indicator fun u => d u i * d u j) volume a' b'
+hcut : ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑T).indicator (fun u => d u i * d u j) u = ∫ (u : ℝ) in 0..min ↑t ↑T, d u i * d u j
+u : ℝ
+hu : u ∈ Icc 0 ↑(min t T)
+hcis : cis (-(e.inward s).W u.toNNReal) = cis (e.U (s + u))
+hr : Real.cos ((e.inward s).W u.toNNReal) = Real.cos (e.U (s + u))
+hi : -Real.sin ((e.inward s).W u.toNNReal) = Real.sin (e.U (s + u))
+heq :
+  ∀ (k : Fin 3),
+    ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * C,
+          rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * C]
+        k =
+      d u k
+⊢ (fun u =>
+          ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2,
+            rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2])
+        u i *
+      (fun u =>
+          ![1, rexp (s + u) * Real.cos ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2,
+            rexp (s + u) * Real.sin ((e.inward s).W u.toNNReal) * ∫ (z : ℂ), b z * ‖z‖ ^ 2])
+        u j =
+    d u i * d u j
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedModeClockCalcDraft.lean:43:33: warning: This simp argument is unused:
+  Matrix.cons_val_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, Matrix.cons_val_one, Matrix.cons_val_two]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedModeClockCalcDraft.lean:43:54: warning: This simp argument is unused:
+  Matrix.cons_val_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, Matrix.cons_val_zero, Matrix.cons_val_two]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedModeClockCalcDraft.lean:43:74: warning: This simp argument is unused:
+  Matrix.cons_val_two
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedModeClockCalcDraft.lean:74:66: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedModeClockCalcDraft.lean:74:66: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`

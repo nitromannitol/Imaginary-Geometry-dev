@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N25_6.ordinary_seed_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.proper_seed_steps' depends on axioms: [propext, Classical.choice, Quot.sound]

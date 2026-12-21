@@ -1,0 +1,27 @@
+import IGBlueprint.Lib.N4_1AmbientClockDeriv
+import IGBlueprint.Lib.N4_1AmbientCommonExhaust
+import IGBlueprint.Lib.N4_1AmbientCommonMartingales
+import IGBlueprint.Lib.N4_1AmbientCommonTransport
+import IGBlueprint.Lib.N4_1AmbientDriftBound
+import IGBlueprint.Lib.N4_1AmbientEquivFiltration
+import IGBlueprint.Lib.N4_1AmbientEvolutionCoeff
+import IGBlueprint.Lib.N4_1AmbientEvolutionShrink
+import IGBlueprint.Lib.N4_1AmbientPullSlab
+
+open IGBlueprint.Lib.N4_1
+#print axioms ambient_live_clock_deriv
+#print axioms ambient_common_exhaust_stops
+#print axioms ambient_common_stopped_read
+#print axioms ambient_common_stopped_martingales
+#print axioms ambient_common_transport
+#print axioms ambient_bounded_drift_integrable
+#print axioms ambient_nullSets_equiv
+#print axioms ambient_usual_equiv
+#print axioms ambient_usual_of_null
+#print axioms ambientProtectedCoeff
+#print axioms ambient_protected_coeff_rightCont
+#print axioms ambient_protected_coeff_nonpos
+#print axioms ambient_protected_coeff_slab
+#print axioms ambient_protected_coeff_data
+#print axioms ambient_evolution_good_of_le
+#print axioms ambient_pull_coeff_slab

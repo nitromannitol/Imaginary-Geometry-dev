@@ -1,0 +1,13 @@
+[ig-lead a58911f1] Identify the slope and center stochastic coefficients from the augmented physical chart.
+ Date: Sun Dec 20 05:18:59 2026 -0500
+ 10 files changed, 676 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3AppendChart.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CenterReal.lean
+ create mode 100644 IGBlueprint/Lib/N21_3ExpLinear.lean
+ create mode 100644 IGBlueprint/Lib/N21_3KFlow.lean
+ create mode 100644 IGBlueprint/Lib/N21_3ModePath.lean
+ create mode 100644 IGBlueprint/Lib/N21_3RankGen.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SlopeCalc.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SlopeIto.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SlopePhysical.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SmoothBounded.lean

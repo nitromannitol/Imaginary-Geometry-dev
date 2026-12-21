@@ -1,0 +1,89 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryCouplingDraft.lean:59:30: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (z : (ℝ × N) × ℝ), (f ∘ fun z => (z.1.1, z.1.2, z.2)) z ∂Measure.prod ?m.992 ?m.993
+in the target expression
+  ∫⁻ (a : (ℝ × N) × ℝ), f (a.1.1, a.1.2, a.2) ∂(ℙ.prod W).prod π = ∫⁻ (a : ℝ × N × ℝ), f a ∂ℙ.prod (W.prod π)
+
+Ω N : Type
+inst✝⁴ : MeasurableSpace Ω
+inst✝³ : MeasurableSpace N
+P : Measure Ω
+inst✝² : SigmaFinite P
+W : Measure N
+inst✝¹ : IsProbabilityMeasure W
+π : Measure ℝ
+inst✝ : IsProbabilityMeasure π
+C₀ C₁ X : Ω → ℝ
+H : Ω → N
+hC₀ : Measurable C₀
+hC₁ : Measurable C₁
+hX : Measurable X
+hH : Measurable H
+hJoint : Measure.map (fun x => (C₀ x, H x)) P = ℙ.prod W
+b : N → ℝ
+hb : Measurable b
+hC : ∀ᵐ (x : Ω) ∂P, C₁ x = C₀ x + b (H x)
+g : N × ℝ → ℝ
+hg : Measurable g
+hπ : Measure.map g (W.prod π) = π
+δ : ℝ
+hclose : ∀ᵐ (z : Ω × ℝ) ∂P.prod π, |X z.1 - g (H z.1, z.2)| ≤ δ
+F : Ω × ℝ → ℝ × ℝ × ℝ := fun z => (C₁ z.1, X z.1, g (H z.1, z.2))
+Q : Measure (ℝ × ℝ × ℝ) := Measure.map F (P.prod π)
+hF : Measurable F
+he : (fun z => (C₁ z.1, g (H z.1, z.2))) =ᵐ[P.prod π] fun z => (C₀ z.1 + b (H z.1), g (H z.1, z.2))
+I : Ω × ℝ → (ℝ × N) × ℝ := fun z => ((C₀ z.1, H z.1), z.2)
+hI : Measurable I
+hImap : Measure.map I (P.prod π) = (ℙ.prod W).prod π
+G : (ℝ × N) × ℝ → ℝ × ℝ := fun z => (z.1.1 + b z.1.2, g (z.1.2, z.2))
+hG : Measurable G
+f : ℝ × N × ℝ → ℝ≥0∞
+hf : Measurable f
+hm : Measurable fun z => (z.1.1, z.1.2, z.2)
+⊢ ∫⁻ (a : (ℝ × N) × ℝ), f (a.1.1, a.1.2, a.2) ∂(ℙ.prod W).prod π = ∫⁻ (a : ℝ × N × ℝ), f a ∂ℙ.prod (W.prod π)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryCouplingDraft.lean:70:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun x => (x.1 + (b ∘ Prod.fst) x.2, g x.2)) (ℙ.prod ?m.1184)
+in the target expression
+  Measure.map J (ℙ.prod (W.prod π)) = ℙ.prod π
+
+case refine_2
+Ω N : Type
+inst✝⁴ : MeasurableSpace Ω
+inst✝³ : MeasurableSpace N
+P : Measure Ω
+inst✝² : SigmaFinite P
+W : Measure N
+inst✝¹ : IsProbabilityMeasure W
+π : Measure ℝ
+inst✝ : IsProbabilityMeasure π
+C₀ C₁ X : Ω → ℝ
+H : Ω → N
+hC₀ : Measurable C₀
+hC₁ : Measurable C₁
+hX : Measurable X
+hH : Measurable H
+hJoint : Measure.map (fun x => (C₀ x, H x)) P = ℙ.prod W
+b : N → ℝ
+hb : Measurable b
+hC : ∀ᵐ (x : Ω) ∂P, C₁ x = C₀ x + b (H x)
+g : N × ℝ → ℝ
+hg : Measurable g
+hπ : Measure.map g (W.prod π) = π
+δ : ℝ
+hclose : ∀ᵐ (z : Ω × ℝ) ∂P.prod π, |X z.1 - g (H z.1, z.2)| ≤ δ
+F : Ω × ℝ → ℝ × ℝ × ℝ := fun z => (C₁ z.1, X z.1, g (H z.1, z.2))
+Q : Measure (ℝ × ℝ × ℝ) := Measure.map F (P.prod π)
+hF : Measurable F
+he : (fun z => (C₁ z.1, g (H z.1, z.2))) =ᵐ[P.prod π] fun z => (C₀ z.1 + b (H z.1), g (H z.1, z.2))
+I : Ω × ℝ → (ℝ × N) × ℝ := fun z => ((C₀ z.1, H z.1), z.2)
+hI : Measurable I
+hImap : Measure.map I (P.prod π) = (ℙ.prod W).prod π
+G : (ℝ × N) × ℝ → ℝ × ℝ := fun z => (z.1.1 + b z.1.2, g (z.1.2, z.2))
+hG : Measurable G
+hAssoc : Measure.map (fun z => (z.1.1, z.1.2, z.2)) ((ℙ.prod W).prod π) = ℙ.prod (W.prod π)
+J : ℝ × N × ℝ → ℝ × ℝ := fun z => (z.1 + b z.2.1, g z.2)
+hJ : Measurable J
+⊢ Measure.map J (ℙ.prod (W.prod π)) = ℙ.prod π
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryCouplingDraft.lean:72:69: error(lean.invalidField): Invalid field `abs`: The environment does not contain `Function.abs`, so it is not possible to project the field `abs` from an expression
+  Measurable.sub (Measurable.fst measurable_snd) (Measurable.snd measurable_snd)
+of type
+  ∀ ⦃t : Set ?m.1248⦄, MeasurableSet t → MeasurableSet (((fun a => a.2.1) - fun a => a.2.2) ⁻¹' t)

@@ -1,0 +1,12 @@
+IGBlueprint.Lib.N4_1ProtectedMean	IGBlueprint.Lib.N4_1.protected_raw_mean_predSum
+IGBlueprint.Lib.N4_1ProtectedMean	IGBlueprint.Lib.N4_1.protected_mean_predSum
+IGBlueprint.Lib.N4_1ProtectedPointAnnounce	IGBlueprint.Lib.N4_1.singleton_point_tsupport
+IGBlueprint.Lib.N4_1ProtectedPointAnnounce	IGBlueprint.Lib.N4_1.exists_raw_protection
+IGBlueprint.Lib.N4_1ProtectedPointAnnounce	IGBlueprint.Lib.N4_1.exists_point_protecting_announcing_stops
+IGBlueprint.Lib.N4_1ProtectedRaw	IGBlueprint.Lib.N4_1.protected_raw_pk_eq
+IGBlueprint.Lib.N4_1ProtectedRaw	IGBlueprint.Lib.N4_1.protected_raw_theta_bound
+IGBlueprint.Lib.N4_1ProtectedRaw	IGBlueprint.Lib.N4_1.protected_raw_theta_eq
+IGBlueprint.Lib.N4_1ProtectedRaw	IGBlueprint.Lib.N4_1.protected_raw_theta_isIntegrand
+IGBlueprint.Lib.N4_1ProtectedRaw	IGBlueprint.Lib.N4_1.protected_raw_theta_drift_pow
+IGBlueprint.Lib.N4_1ProtectedRaw	IGBlueprint.Lib.N4_1.protected_raw_good_of_le
+IGBlueprint.Lib.N4_1ProtectedChartContact	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.contact

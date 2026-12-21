@@ -1,0 +1,89 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteModeProcessesDraft.lean:30:15: error(lean.unknownIdentifier): Unknown identifier `MarkedHistory`
+
+Note: It is not possible to treat `MarkedHistory` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteModeProcessesDraft.lean:33:20: error(lean.unknownIdentifier): Unknown identifier `MarkedHistory`
+
+Note: It is not possible to treat `MarkedHistory` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteModeProcessesDraft.lean:34:14: error(lean.unknownIdentifier): Unknown identifier `MarkedHistory`
+
+Note: It is not possible to treat `MarkedHistory` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteModeProcessesDraft.lean:59:10: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (x ∈ E ∧ u ∈ Icc 0 ↑(T x))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteModeProcessesDraft.lean:74:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteModeProcessesDraft.lean:61:78: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+R : Ω → PlaneRay
+hR : Measurable R
+G : Ω → PlaneField
+hG : Measurable G
+p : Seed
+V : Window
+hV : 0 ∈ points V
+s : ℝ
+hGood :
+  ∀ᵐ (x : Ω) ∂P, R x ∈ planeCont ∧ (R x).stoppedAt V ∧ (R x).admissibleTo ((R x).exitTime V) ∧ s ≤ (R x).exitTime V
+B δ : ℝ
+hB : 0 < B
+hVB : points V ⊆ closedBall 0 B
+hδ : 0 ≤ δ
+hδB : δ < B⁻¹
+a f g : TestOn puncPlane
+ha : ∫ (z : ℂ), a z = 1
+has : ∀ (z : ℂ), δ < ‖z‖ → a z = 0
+har : ∀ (c : Circle) (z : ℂ), a (↑c * z) = a z
+hfr : ∀ (z : ℂ), f z = a z * z.re
+hgi : ∀ (z : ℂ), g z = a z * z.im
+A : ℝ≥0 → Ω → sorry
+hA : ∀ (t : ℝ≥0), sorry
+hObs : ∀ (t : ℝ≥0), A t =ᵐ[P] fun x => sorry
+K : ℝ≥0 → sorry
+hK : ∀ (t : ℝ≥0), IsMarkovKernel sorry
+M₀ : ℝ≥0 → sorry → PlaneField
+hM₀ : ∀ (t : ℝ≥0), sorry
+hGiven : ∀ (t : ℝ≥0), sorry
+hEval :
+  ∀ (t : ℝ≥0) (φ : PlaneTest),
+    ∀ᵐ (x : Ω) ∂P,
+      sorry =
+        gaussianReal ((M₀ t (A t x)) φ) (greenCov ((R x).outside (min (s + ↑t) ((R x).exitTime V))) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ (t : ℝ≥0),
+    ∀ᵐ (x : Ω) ∂P,
+      Represents (M₀ t (A t x)) ((R x).outside (min (s + ↑t) ((R x).exitTime V)))
+        ((R x).mean p (min (s + ↑t) ((R x).exitTime V)))
+D : ℝ
+hD : 0 ≤ D
+hBound :
+  ∀ᵐ (x : Ω) ∂P,
+    ∀ (i j : Fin 3),
+      |(M₀ 0 (A 0 x)) (planeTest (![a, f, g] i))| ≤ D ∧
+        |greenCov ((R x).outside s) ⇑(planeTest (![a, f, g] i)) ⇑(planeTest (![a, f, g] j))| ≤ D
+F₀ : Filtration ℝ mΩ := absoluteExitFiltration P R ⋯
+F : Filtration ℝ≥0 mΩ := { seq := fun t => ↑F₀ (s + ↑t), mono' := ⋯, le' := ⋯ }
+T : Ω → ℝ≥0 := fun x => ((planeContinuous (R x)).exitTime V - s).toNNReal
+C : ℝ := ∫ (z : ℂ), a z * ‖z‖ ^ 2
+tests : Fin 3 → TestOn puncPlane := ![a, f, g]
+φ : Fin 3 → PlaneTest := fun i => planeTest (tests i)
+u : ℝ≥0 → Ω → ℝ := fun t x => s + ↑(min t (T x))
+hRead : ∀ (t : ℝ≥0), ↑F t = sorry
+hu : ∀ (t : ℝ≥0), ∀ᵐ (x : Ω) ∂P, u t x = min (s + ↑t) ((R x).exitTime V)
+hMean : ∀ (t : ℝ≥0), ∀ᵐ (x : Ω) ∂P, ∀ (i : Fin 3), (M₀ t (A t x)) (φ i) = stoppedPhysicalMode p C (R x) (u t x) i
+Z : ℝ≥0 → Ω → PlaneField := fun t x => M₀ t (A t x)
+⊢ ∃ E,
+    MeasurableSet E ∧
+      (∀ᵐ (x : Ω) ∂P, x ∈ E) ∧
+        (∀ x ∈ E, R x ∈ planeCont ∧ (R x).stoppedAt V ∧ (R x).admissibleTo ((R x).exitTime V) ∧ s ≤ (R x).exitTime V) ∧
+          ∃ M,
+            (∀ (i : Fin 3) (x : Ω), Continuous fun x_1 => M i x_1 x) ∧
+              (∀ x ∈ E, ∀ (t : ℝ≥0) (i : Fin 3), M i t x = stoppedPhysicalMode p C (R x) (s + ↑(min t (T x))) i) ∧
+                let d := fun u x =>
+                  ![1, rexp (s + u) * Real.cos ((planeContinuous (R x)).U (s + u)) * C,
+                    -rexp (s + u) * Real.sin ((planeContinuous (R x)).U (s + u)) * C];
+                let density := fun i j u x => sorry;
+                (∀ (i : Fin 3), Martingale (M i) F P) ∧
+                  ∀ (i j : Fin 3), Martingale (fun t x => M i t x * M j t x - Semimart.Ab density i j t x) F P

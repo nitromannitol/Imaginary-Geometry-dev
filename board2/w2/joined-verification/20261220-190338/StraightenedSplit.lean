@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2StraightenedSplit
+#print axioms IGBlueprint.Lib.N59_2.exists_straightened_incoming

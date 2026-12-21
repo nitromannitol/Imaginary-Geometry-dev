@@ -1,0 +1,6 @@
+neon4/packages: rsync status 0
+/dev/sda1       1.8T  1.6T  123G  93% /mnt/bigfiles
+neon4/lib: rsync status 24
+/dev/sda1       1.8T  1.6T  108G  94% /mnt/bigfiles
+neon4/ir: rsync status 24
+/dev/sda1       1.8T  1.6T  107G  94% /mnt/bigfiles

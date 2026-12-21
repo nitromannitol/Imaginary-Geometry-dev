@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N6_4.image_toNNReal_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.exists_int_twoChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.int_stage_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.int_visit_of_not_alive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.exists_int_anchor' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CanonicalGapUniqueDraft.lean:20:13: error: Ambiguous term
+  gapEq_of_goodGap
+Possible interpretations:
+  OneRad.gapEq_of_goodGap hX h0 : GapEq q ρ μ (fun t => -canonBM0 t w) X
+  
+  N20_0.gapEq_of_goodGap hX h0 : GapEq q ρ μ (fun u => -canonBM0 u w) X
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CanonicalGapUniqueDraft.lean:21:13: error: Ambiguous term
+  gapEq_of_goodGap
+Possible interpretations:
+  OneRad.gapEq_of_goodGap hY h0 : GapEq q ρ μ (fun t => -canonBM0 t w) (gapPath q ρ μ x canonBM0 w)
+  
+  N20_0.gapEq_of_goodGap hY h0 : GapEq q ρ μ (fun u => -canonBM0 u w) (gapPath q ρ μ x canonBM0 w)

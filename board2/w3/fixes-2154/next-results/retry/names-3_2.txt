@@ -1,0 +1,15 @@
+IGBlueprint.Lib.N3_2.axis_clock_gaps
+IGBlueprint.Lib.N3_2.axis_compact_old_target
+IGBlueprint.Lib.N3_2.original_axis_gaps_lower
+IGBlueprint.Lib.N3_2.transition_argument_zero_of_real_interval
+IGBlueprint.Lib.N3_2.intermediateCross
+IGBlueprint.Lib.N3_2.intermediateCross_hasDerivAt
+IGBlueprint.Lib.N3_2.intermediate_cross_space
+IGBlueprint.Lib.N3_2.intermediateCross_time_deriv
+IGBlueprint.Lib.N3_2.intermediateDensityExt_continuousOn
+IGBlueprint.Lib.N3_2.intermediateDensityExt_compact_bounds
+IGBlueprint.Lib.N3_2.IntermediateGapOn
+IGBlueprint.Lib.N3_2.IntermediateGapOn.restrict
+IGBlueprint.Lib.N3_2.IntermediateGapOn.shift
+IGBlueprint.Lib.N3_2.IntermediateGapOn.unique
+IGBlueprint.Lib.N3_2.IntermediateGapOn.congr

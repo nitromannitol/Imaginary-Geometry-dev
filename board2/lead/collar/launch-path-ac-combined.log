@@ -1,0 +1,9 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 106G, need 20G) 09:36Z
+lq: slot 4 09:36Z cap 16G threads 2: env lean ../../board2/lead/collar/LaunchPathACCombinedTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/LaunchPathACCombinedTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-093615-683384-lean.log
+../../board2/lead/collar/LaunchPathACCombinedTrial.lean:188:4: error: Type mismatch
+  (?m.425, ?m.436)
+has type
+  ?m.413 × ?m.414
+of sort `Type (max ?u.179 ?u.178)` but is expected to have type
+  (X₀ ω).generated ∧ (X₀ ω).frozen A.word

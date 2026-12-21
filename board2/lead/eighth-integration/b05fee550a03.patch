@@ -1,0 +1,236 @@
+commit b05fee550a0337803aa72a94014b340627ea85c8
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 22:26:30 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 22:26:30 2026 -0500
+
+    Verify clipped grid convergence and continuous interval overlap energies.
+
+diff --git a/IGBlueprint/Lib/N21_1RestartGridClip.lean b/IGBlueprint/Lib/N21_1RestartGridClip.lean
+new file mode 100644
+index 0000000..e28418b
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1RestartGridClip.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N21_1RestartGridAdapted
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.N2_2Ito IGBlueprint.Lib.N2_2Avg
++
++/-- Clipping both endpoints to the deterministic grid horizon preserves
++all coefficients on that grid. -/
++theorem restartGridCoeff_clip {s t : ℝ≥0} (n i : ℕ) (hi : i < (n+1)^2) :
++    (s ≤ gridT n i  ∧  gridT n i < t)  ↔ 
++      min s (gridT n ((n+1)^2)) ≤ gridT n i  ∧  gridT n i < min t (gridT n ((n+1)^2)) := by
++  have h : gridT n i < gridT n ((n+1)^2) := (NNReal.coe_lt_coe).1 (grid_strictMono n hi)
++  simp only [min_le_iff,lt_min_iff]
++  exact ⟨fun h' => ⟨Or.inl h'.1,h'.2,h⟩,fun h' => ⟨h'.1.resolve_right (not_le_of_gt h),h'.2.1⟩⟩
++
++/-- Exact shape of each truncated random interval step function. -/
++theorem stepC_gridInterval_clip {s t : ℝ≥0} (hst : s ≤ t) (n : ℕ) (c u : ℝ) :
++    stepC n (fun i => if s ≤ gridT n i  ∧  gridT n i < t then c else 0) u=
++      (Ioc (grid n (restartGridIndex n (min s (gridT n ((n+1)^2)))))
++        (grid n (restartGridIndex n (min t (gridT n ((n+1)^2)))))).indicator (fun _ => c) u := by
++  have h := stepC_gridInterval (min_le_min_right (gridT n ((n+1)^2)) hst) n (min_le_right _ _) c u
++  rw [← h]
++  unfold stepC
++  apply Finset.sum_congr rfl
++  intro i hi
++  simp only [restartGridCoeff_clip n i (Finset.mem_range.1 hi) (s := s) (t := t)]
++
++/-- The rounded step for one finite interval converges in time almost
++everywhere to its actual interval indicator. -/
++theorem ae_tendsto_gridInterval {s t : ℝ≥0} (hst : s ≤ t) (c : ℝ) :
++    ∀ᵐ u ∂volume, Tendsto (fun n => stepC n (fun i => if s ≤ gridT n i  ∧  gridT n i < t then c else 0) u) atTop
++      (𝓝 ((Ioc (s:ℝ) t).indicator (fun _ => c) u)) := by
++  have ht : ∀ᶠ n in atTop,t ≤ gridT n ((n+1)^2) := by
++    have h : Tendsto (fun n : ℕ => (n:ℝ)+1) atTop atTop := tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
++    filter_upwards [h.eventually_ge_atTop (t:ℝ)] with n hn
++    exact_mod_cast (by rwa [coe_gridT,grid_sq] : (t:ℝ) ≤ (gridT n ((n+1)^2):ℝ))
++  have hs0 : ∀ᵐ u ∂(volume : Measure ℝ),u≠(s:ℝ) := by simp [ae_iff]
++  have ht0 : ∀ᵐ u ∂(volume : Measure ℝ),u≠(t:ℝ) := by simp [ae_iff]
++  have hsr : Tendsto (fun n => grid n (restartGridIndex n s)) atTop (𝓝 (s:ℝ)) :=
++    NNReal.continuous_coe.continuousAt.tendsto.comp (tendsto_restartGrid s)
++  have htr : Tendsto (fun n => grid n (restartGridIndex n t)) atTop (𝓝 (t:ℝ)) :=
++    NNReal.continuous_coe.continuousAt.tendsto.comp (tendsto_restartGrid t)
++  filter_upwards [hs0,ht0] with u huS huT
++  apply tendsto_const_nhds.congr'
++  by_cases hu : u∈Ioc (s:ℝ) t
++  · have hh : u < (t:ℝ) := lt_of_le_of_ne hu.2 huT
++    filter_upwards [ht,hsr.eventually_lt_const hu.1,htr.eventually_const_lt hh] with n hn hs' ht'
++    rw [stepC_gridInterval hst n hn,indicator_of_mem (show u∈Ioc (grid n (restartGridIndex n s)) (grid n (restartGridIndex n t)) from ⟨hs',ht'.le⟩),indicator_of_mem hu]
++  · by_cases h : u ≤ (s:ℝ)
++    · have h' := lt_of_le_of_ne h huS
++      filter_upwards [ht,hsr.eventually_const_lt h'] with n hn hs'
++      rw [stepC_gridInterval hst n hn,indicator_of_notMem (show u∉Ioc (grid n (restartGridIndex n s)) (grid n (restartGridIndex n t)) from fun h => (not_lt_of_ge hs'.le) h.1),indicator_of_notMem hu]
++    · have h' : (t:ℝ) < u := lt_of_not_ge fun hh => hu ⟨lt_of_not_ge h,hh⟩
++      filter_upwards [ht,htr.eventually_lt_const h'] with n hn ht'
++      rw [stepC_gridInterval hst n hn,indicator_of_notMem (show u∉Ioc (grid n (restartGridIndex n s)) (grid n (restartGridIndex n t)) from fun h => (not_lt_of_ge h.2) ht'),indicator_of_notMem hu]
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1RestartGridEnergy.lean b/IGBlueprint/Lib/N21_1RestartGridEnergy.lean
+new file mode 100644
+index 0000000..4d78193
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1RestartGridEnergy.lean
+@@ -0,0 +1,86 @@
++import IGBlueprint.Lib.N21_1RestartGridClip
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.N2_2Ito IGBlueprint.Lib.N2_2Avg
++
++/-- The rounded interval length is bounded by the original width plus
++one mesh, even when the interval extends beyond the finite grid. -/
++theorem restartGrid_width_le {s t : ℝ≥0} (hst : s ≤ t) (n : ℕ) :
++    grid n (restartGridIndex n (min t (gridT n ((n+1)^2))))-
++      grid n (restartGridIndex n (min s (gridT n ((n+1)^2)))) ≤ (t:ℝ)-(s:ℝ)+mesh n := by
++  let H := gridT n ((n+1)^2)
++  have h1 := restartGrid_lt_add_mesh n (min t H)
++  have h2 := NNReal.coe_le_coe.2 (le_restartGrid n (min s H))
++  simp only [coe_gridT,NNReal.coe_min] at h1 h2
++  have h3 : min (t:ℝ) (H:ℝ)-min (s:ℝ) (H:ℝ) ≤ (t:ℝ)-(s:ℝ) := by
++    have hst' : (s:ℝ) ≤ t := NNReal.coe_le_coe.2 hst
++    rcases le_total (t:ℝ) (H:ℝ) with h | h
++    · rw [min_eq_left h,min_eq_left (hst'.trans h)]
++    · rw [min_eq_right h]
++      rcases le_total (s:ℝ) (H:ℝ) with h' | h'
++      · rw [min_eq_left h'];linarith
++      · rw [min_eq_right h'];linarith
++  change grid n (restartGridIndex n (min t H))-grid n (restartGridIndex n (min s H)) ≤ _
++  linarith
++
++theorem restartGrid_mesh_le_one (n : ℕ) : mesh n ≤ 1 := by
++  unfold mesh
++  exact inv_le_one_of_one_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
++
++/-- The rounded interval coefficient has uniformly bounded half-line
++energy and converges in squared norm to the exact interval coefficient. -/
++theorem restartGrid_energy {s t : ℝ≥0} (hst : s ≤ t) (c : ℝ) :
++    (∀ n,∫ u, (stepC n (fun i => if s ≤ gridT n i ∧ gridT n i<t then c else 0) u)^2 ≤ c^2*((t:ℝ)-(s:ℝ)+1)) ∧
++    Tendsto (fun n => ∫ u, (stepC n (fun i => if s ≤ gridT n i ∧ gridT n i<t then c else 0) u-
++      (Ioc (s:ℝ) (t:ℝ)).indicator (fun _ => c) u)^2) atTop (𝓝 0) := by
++  let a (n : ℕ) := grid n (restartGridIndex n (min s (gridT n ((n+1)^2))))
++  let b (n : ℕ) := grid n (restartGridIndex n (min t (gridT n ((n+1)^2))))
++  let p (n : ℕ) (u : ℝ) := (Ioc (a n) (b n)).indicator (fun _ => c) u
++  let g (u : ℝ) := (Ioc (s:ℝ) (t:ℝ)).indicator (fun _ => c) u
++  have hp (n : ℕ) (u : ℝ) : stepC n (fun i => if s ≤ gridT n i ∧ gridT n i<t then c else 0) u=p n u :=
++    stepC_gridInterval_clip hst n c u
++  have hab (n : ℕ) : a n ≤ b n := grid_mono n (restartGridIndex_mono n (min_le_min_right _ hst))
++  have hbound (n : ℕ) : (∫ u,p n u^2) ≤ c^2*((t:ℝ)-(s:ℝ)+1) := by
++    have he : (fun u => p n u^2)= (Ioc (a n) (b n)).indicator (fun _ => c^2) := by
++      funext u; by_cases h : u∈Ioc (a n) (b n) <;> simp [p,h]
++    rw [he,integral_indicator_const _ measurableSet_Ioc,Real.volume_real_Ioc_of_le (hab n),smul_eq_mul]
++    rw [mul_comm]
++    exact mul_le_mul_of_nonneg_left ((restartGrid_width_le hst n).trans (by linarith [restartGrid_mesh_le_one n])) (sq_nonneg c)
++  refine ⟨fun n => by simpa only [hp] using hbound n,?_⟩
++  simp_rw [hp]
++  have hsupport (n : ℕ) : Ioc (a n) (b n)⊆Ioc (0:ℝ) ((t:ℝ)+1) := by
++    intro u hu
++    have hb : b n ≤ (t:ℝ)+1 := by
++      have h := restartGrid_lt_add_mesh n (min t (gridT n ((n+1)^2)))
++      rw [coe_gridT,NNReal.coe_min] at h
++      exact h.le.trans (add_le_add (min_le_left _ _) (restartGrid_mesh_le_one n))
++    exact ⟨(grid_nonneg _ _).trans_lt hu.1,hu.2.trans hb⟩
++  let bound : ℝ → ℝ := (Ioc (0:ℝ) ((t:ℝ)+1)).indicator (fun _ => 4*c^2)
++  have hbi : Integrable bound := (integrable_indicator_iff measurableSet_Ioc).2
++    (integrableOn_const (by rw [Real.volume_Ioc];exact ENNReal.ofReal_ne_top))
++  have hme (n : ℕ) : Measurable (fun u => (p n u-g u)^2) :=
++    ((measurable_const.indicator measurableSet_Ioc).sub (measurable_const.indicator measurableSet_Ioc)).pow_const 2
++  have hdom (n : ℕ) : ∀ᵐ u ∂volume,‖(p n u-g u)^2‖ ≤ bound u := ae_of_all _ fun u => by
++    rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _)]
++    by_cases h : u∈Ioc (0:ℝ) ((t:ℝ)+1)
++    · rw [show bound u=4*c^2 from indicator_of_mem h _]
++      by_cases hp' : u∈Ioc (a n) (b n) <;> by_cases hg' : u∈Ioc (s:ℝ) (t:ℝ) <;>
++        simp [p,g,hp',hg'] <;> nlinarith [sq_nonneg c]
++    · have hp' : u∉Ioc (a n) (b n) := fun hu => h (hsupport n hu)
++      have hg' : u∉Ioc (s:ℝ) (t:ℝ) := fun hu => h ⟨s.2.trans_lt hu.1,by linarith [hu.2]⟩
++      simp [p,g,bound,h,hp',hg']
++  have hlim : ∀ᵐ u ∂volume,Tendsto (fun n => (p n u-g u)^2) atTop (𝓝 (0:ℝ)) := by
++    filter_upwards [ae_tendsto_gridInterval hst c] with u hu
++    have he : Tendsto (fun n => p n u) atTop (𝓝 (g u)) := hu.congr (fun n => hp n u)
++    simpa using (he.sub_const (g u)).pow 2
++  simpa using tendsto_integral_of_dominated_convergence bound (fun n => (hme n).aestronglyMeasurable) hbi hdom hlim
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1RestartIntervalEnergy.lean b/IGBlueprint/Lib/N21_1RestartIntervalEnergy.lean
+new file mode 100644
+index 0000000..9acbe9d
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1RestartIntervalEnergy.lean
+@@ -0,0 +1,61 @@
++import IGBlueprint.Lib.N21_1RestartGridClip
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.N2_2Ito IGBlueprint.Lib.N2_2Avg
++
++/-- The overlap length of two finite intervals before the lifetime. -/
++def restartOverlap {Ω : Type} (τ : Ω → ℝ≥0∞) (ω : Ω) (s t s' t' : ℝ≥0) : ℝ :=
++  clockA τ (max (max s s') (min t t')) ω - clockA τ (max s s') ω
++
++/-- The actual clipped overlap is continuous as a function of the four
++finite endpoints, including when the underlying lifetime is infinite. -/
++theorem continuous_restartOverlap {Ω : Type} (τ : Ω → ℝ≥0∞) (ω : Ω) :
++    Continuous (fun p : ℝ≥0 × ℝ≥0 × ℝ≥0 × ℝ≥0 => restartOverlap τ ω p.1 p.2.1 p.2.2.1 p.2.2.2) := by
++  have hc : Continuous fun t : ℝ≥0 => clockA τ t ω := by
++    by_cases h : τ ω=⊤
++    · have he : (fun t : ℝ≥0 => clockA τ t ω)=fun t : ℝ≥0 => (t:ℝ) := by
++        funext t; simp [clockA,h]
++      rw [he]; exact NNReal.continuous_coe
++    · let t := (τ ω).toNNReal
++      have ht : (t:ℝ≥0∞)=τ ω := ENNReal.coe_toNNReal h
++      have he : (fun t' : ℝ≥0 => clockA τ t' ω)=fun t' : ℝ≥0 => min (t':ℝ) (t:ℝ) := by
++        funext t'
++        simp [clockA,← ht,ENNReal.toReal_min]
++      rw [he];fun_prop
++  unfold restartOverlap
++  exact (hc.comp ((continuous_fst.max continuous_snd.snd.fst).max (continuous_snd.fst.min continuous_snd.snd.snd))).sub
++    (hc.comp (continuous_fst.max continuous_snd.snd.fst))
++
++/-- Length bounds for the clipped overlap. -/
++theorem restartOverlap_bound {Ω : Type} (τ : Ω → ℝ≥0∞) (ω : Ω) {s t s' t' : ℝ≥0} (hst : s≤t) :
++    0≤restartOverlap τ ω s t s' t' ∧ restartOverlap τ ω s t s' t'≤(t:ℝ)-s := by
++  unfold restartOverlap
++  rw [clockA_overlap]
++  refine ⟨ENNReal.toReal_nonneg,?_⟩
++  rw [← Real.volume_real_Ioc_of_le (NNReal.coe_le_coe.2 hst)]
++  exact measureReal_mono (inter_subset_left.trans inter_subset_left) (by simp [Real.volume_Ioc])
++
++/-- The integral of two constant interval coefficients is their product
++times the clipped overlap. -/
++theorem integral_intervalCoeff_mul {Ω : Type} (τ : Ω → ℝ≥0∞) (ω : Ω)
++    (s t s' t' : ℝ≥0) (c d : ℝ) :
++    ∫ u in below τ ω, (Ioc (s:ℝ) (t:ℝ)).indicator (fun _ => c) u *
++        (Ioc (s':ℝ) (t':ℝ)).indicator (fun _ => d) u = c*d*restartOverlap τ ω s t s' t' := by
++  have he : (fun u => (Ioc (s:ℝ) (t:ℝ)).indicator (fun _ => c) u *
++      (Ioc (s':ℝ) (t':ℝ)).indicator (fun _ => d) u) =
++        (Ioc (s:ℝ) (t:ℝ)∩Ioc (s':ℝ) (t':ℝ)).indicator (fun _ => c*d) := by
++    funext u
++    by_cases h : u∈Ioc (s:ℝ) (t:ℝ) <;> by_cases h' : u∈Ioc (s':ℝ) (t':ℝ) <;> simp [h,h']
++  rw [he,setIntegral_indicator (measurableSet_Ioc.inter measurableSet_Ioc),integral_const,
++    measureReal_def,Measure.restrict_apply_univ,smul_eq_mul,mul_comm,inter_comm (below τ ω),← measureReal_def,← clockA_overlap]
++  rfl
++
++end IGBlueprint.Lib.N21_1Pair

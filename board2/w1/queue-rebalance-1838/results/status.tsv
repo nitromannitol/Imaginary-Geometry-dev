@@ -1,0 +1,9 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+Audit-N22_1AbsoluteSlabForce	PASS
+Audit-N22_1CanonicalExtendedGap	PASS
+Audit-N22_1CompletedCenterRestart	PASS
+Audit-N22_1CompletedTwistAssembly	PASS
+Audit-N22_1CompletedMeanDifferenceZero	PASS
+Audit-N22_1TerminalSlabChar	PASS
+Audit-N22_1SlabCharExhaustion	PASS

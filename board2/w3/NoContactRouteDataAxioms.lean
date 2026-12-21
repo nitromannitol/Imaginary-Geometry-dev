@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N23_1NoContactRouteData
+#print axioms IGBlueprint.Lib.N23_1.rightStepData_of_no_contact

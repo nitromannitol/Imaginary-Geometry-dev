@@ -1,0 +1,28 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GivenSigmaPushDraft.lean:25:52: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  SFinite (Measure.map R (Measure.map I P))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GivenSigmaPushDraft.lean:18:60: error: unsolved goals
+Ω Z H Y : Type
+inst✝⁵ : MeasurableSpace Ω
+inst✝⁴ : MeasurableSpace Z
+inst✝³ : MeasurableSpace H
+inst✝² : MeasurableSpace Y
+P : Measure Ω
+I : Ω → Z
+hI : Measurable I
+R : Z → H
+F : Z → Y
+hR : Measurable R
+hF : Measurable F
+inst✝¹ : SigmaFinite (Measure.map (R ∘ I) P)
+K : Kernel H Y
+inst✝ : IsMarkovKernel K
+hK : Given P (R ∘ I) (F ∘ I) ⇑K
+h : Measure.map (fun a => (R a, F a)) (Measure.map I P) = Measure.map R (Measure.map I P) ⊗ₘ K
+A : Set H
+B : Set Y
+hA : MeasurableSet A
+hB : MeasurableSet B
+he : (Measure.map I P) ((fun a => (R a, F a)) ⁻¹' A ×ˢ B) = (Measure.map R (Measure.map I P) ⊗ₘ K) (A ×ˢ B)
+⊢ SFinite (Measure.map R (Measure.map I P))

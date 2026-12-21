@@ -1,0 +1,162 @@
+commit e228a68734cb86039480a2e95c56228453779201
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:34:05 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:34:05 2026 -0500
+
+    Read a common completed center and initial agreement before the trace reaches a test
+
+diff --git a/IGBlueprint/Lib/N22_1CompletedCenterRead.lean b/IGBlueprint/Lib/N22_1CompletedCenterRead.lean
+new file mode 100644
+index 0000000..8505dce
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CompletedCenterRead.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N22_1ExtendAngles
++import IGBlueprint.Lib.N22_1ExitRead
++import IGBlueprint.Lib.N20_0Noise
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_3 QuantumZipper.RS RadTransfer
++
++/-- Complete the center of a stopped ray with a single bilateral noise
++sample. This choice is the same at every deterministic early cut. -/
++def completedAbsoluteCenter (p : Seed) (V : Window) (e : PlaneRay) (w : CPath×CPath) (t : ℝ) :=
++  extendedCenter p (planeContinuous e) ((planeContinuous e).exitTime V) (fun u=>bilateralNoise u w) t
++
++theorem continuous_completedAbsoluteCenter (p : Seed) (V : Window) (e : PlaneRay) (w : CPath×CPath) :
++    Continuous (completedAbsoluteCenter p V e w) :=
++  continuous_extendedCenter p (planeContinuous_cont e).1.1 (planeContinuous_cont e).2 _
++    (continuous_bilateralNoise w)
++
++theorem measurable_completedAbsoluteCenter (p : Seed) (V : Window) (t : ℝ) :
++    Measurable (fun z : PlaneRay×(CPath×CPath)=>completedAbsoluteCenter p V z.1 z.2 t) := by
++  let R (z : PlaneRay×(CPath×CPath)) := planeContinuous z.1
++  have hR : Measurable R := measurable_planeContinuous.comp measurable_fst
++  let τ (z : PlaneRay×(CPath×CPath)) := min t ((planeContinuous z.1).exitTime V)
++  have hτ : Measurable τ := measurable_const.min ((measurable_exitTime_version V).comp measurable_fst)
++  have h := measurable_planeEval hR (fun z=>planeContinuous_cont z.1) hτ
++  have hC : Measurable (fun z=>centerValue (R z) p (τ z)) := by
++    simp_rw [centerValue_explicit,PlaneRay.V]
++    exact (((measurable_const.add (h.1.const_mul _)).add
++      ((h.1.add h.2.1).const_mul _)).add (hτ.const_mul _)).sub_const _
++  have hβ : Measurable (Function.uncurry bilateralNoise) :=
++    measurable_uncurry_of_continuous_of_measurable continuous_bilateralNoise measurable_bilateralNoise
++  exact (hC.add ((measurable_bilateralNoise t).comp measurable_snd)).sub
++    (hβ.comp (hτ.prodMk measurable_snd))
++
++/-- All early cuts of the one absolute completed center read the
++explicit Brownian completion of the corresponding stopped increment. -/
++theorem completedAbsoluteCenter_increment (p : Seed) (V : Window) {e : PlaneRay}
++    (he : e∈planeCont) {s : ℝ} (hs : s≤e.exitTime V)
++    (w : CPath×CPath) (u : ℝ≥0) :
++    completedAbsoluteCenter p V e w (s+u)-completedAbsoluteCenter p V e w s=
++      centerValue e p (s+min u (e.exitTime V-s).toNNReal)-centerValue e p s+
++      entranceFuture bilateralNoise s u w-
++      entranceFuture bilateralNoise s (min u (e.exitTime V-s).toNNReal) w := by
++  have ht : s+((min u (e.exitTime V-s).toNNReal:ℝ≥0):ℝ)=min (s+u) (e.exitTime V) := by
++    rw [NNReal.coe_min,Real.coe_toNNReal _ (sub_nonneg.2 hs),add_min,add_sub_cancel]
++  unfold completedAbsoluteCenter extendedCenter entranceFuture
++  rw [planeContinuous,if_pos he,min_eq_left hs,ht]
++  ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1EarlyMeanAgreement.lean b/IGBlueprint/Lib/N22_1EarlyMeanAgreement.lean
+new file mode 100644
+index 0000000..e8582ee
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1EarlyMeanAgreement.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N22_1CapacityLower
++import IGBlueprint.Lib.N22_1AbsoluteExitLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory
++open scoped Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib QuantumZipper.CA.Koebe LQGMetric
++
++/-- Every compact test supported away from the origin is completely
++outside every sufficiently early admissible hull. The mean evaluation
++at that cut is therefore fixed by the marked geometry. -/
++theorem exists_early_test_cut {V : Window} (hV : 0∈points V)
++    (φ : PlaneTest) (hφ : 0∉tsupport φ) (s₀ : ℝ) :
++    ∃ s<s₀,∀ e : PlaneRay,e.stoppedAt V→e.admissibleTo (e.exitTime V)→
++      s≤e.exitTime V ∧ tsupport φ⊆e.outside s := by
++  obtain ⟨r,hr,hrV⟩ := Metric.isOpen_iff.1 V.isOpen 0 hV
++  obtain ⟨δ,hδ,hδφ⟩ := Metric.isOpen_iff.1 (isClosed_tsupport φ).isOpen_compl 0 hφ
++  let s := min (min s₀ (Real.log (r*koebeCovConst))) (Real.log (δ*koebeCovConst))-1
++  refine ⟨s,?_,?_⟩
++  · dsimp [s]
++    linarith [min_le_left (min s₀ (Real.log (r*koebeCovConst))) (Real.log (δ*koebeCovConst)),
++      min_le_left s₀ (Real.log (r*koebeCovConst))]
++  · intro e he hg
++    have hs : s≤e.exitTime V := by
++      have hL := capacity_lower_of_exit hr hrV he hg.1
++      dsimp [s]
++      linarith [min_le_left (min s₀ (Real.log (r*koebeCovConst))) (Real.log (δ*koebeCovConst)),
++        min_le_right s₀ (Real.log (r*koebeCovConst))]
++    refine ⟨hs,?_⟩
++    have hGeo := N30_1PastGeometry.geometricTo_mono hg.1 hs
++    have hfit : Real.exp s/koebeCovConst<δ := by
++      apply (div_lt_iff₀ koebeCovConst_pos).2
++      rw [←Real.exp_log (mul_pos hδ koebeCovConst_pos)]
++      apply Real.exp_lt_exp.2
++      dsimp [s]
++      linarith [min_le_right (min s₀ (Real.log (r*koebeCovConst))) (Real.log (δ*koebeCovConst))]
++    intro z hz htrace
++    have hz' := trace_norm_le_capacity ((hGeo.2.2.2 _ le_rfl).2.1.1) htrace
++    have hball : z∈ball (0:ℂ) δ := by simpa using hz'.trans_lt hfit
++    exact hδφ hball hz
++
++theorem early_mean_agreement {e : PlaneRay} {p : Seed} {s : ℝ}
++    {M N : PlaneField} (φ : PlaneTest) (hφ : tsupport φ⊆e.outside s)
++    (hM : Represents M (e.outside s) (e.mean p s))
++    (hN : Represents N (e.outside s) (e.mean p s)) :
++    M φ=N φ :=
++  (hM φ hφ).trans (hN φ hφ).symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1FilteredFutureIndependent.lean b/IGBlueprint/Lib/N22_1FilteredFutureIndependent.lean
+new file mode 100644
+index 0000000..a804ca8
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1FilteredFutureIndependent.lean
+@@ -0,0 +1,32 @@
++import IGBlueprint.Lib.N20_0Noise
++import InteractingSLE.Spec.ZhanGT4.A1RefCDGlue
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib QuantumZipper.RS RadTransfer InteractingSLE
++
++/-- A filtered Brownian motion in continuous-path form is independent
++of each measurable initial record. -/
++theorem filtered_future_independent {Ω A : Type} [mΩ : MeasurableSpace Ω] [MeasurableSpace A]
++    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ}
++    {B : ℝ≥0→Ω→ℝ} (hB : IsFilteredBrownianReal F B P)
++    (hBc : ∀ x,Continuous (B · x)) {X : Ω→A} (hX : Measurable[F 0] X) :
++    let H := toCPath B hBc
++    Measurable H ∧ IndepFun X H P :=
++  by
++    intro H
++    have hBm (t : ℝ≥0) : Measurable (B t) := (hB.2.1 t).mono (F.le _) le_rfl
++    have hH : Measurable H := measurable_toCPath hBm hBc
++    refine ⟨hH,?_⟩
++    have hind := InteractingSLE.ZhanGT4.A1RefCD.indep_initial_path hB hX.comap_le
++    let m := observed (fun x t=>B t x)
++    have hHm : Measurable[m] H := by
++      letI : MeasurableSpace Ω := m
++      have ha : Measurable (fun x t=>B t x) := Measurable.of_comap_le le_rfl
++      exact measurable_toCPath (fun t=>(measurable_pi_apply t).comp ha) hBc
++    exact (IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_right hind hHm.comap_le)
++
++end IGBlueprint.Lib.N22_1

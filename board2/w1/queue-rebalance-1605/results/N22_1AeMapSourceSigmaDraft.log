@@ -1,0 +1,23 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AeMapSourceSigmaDraft.lean:19:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AeMapSourceSigmaDraft.lean:23:45: error: Type mismatch
+  Measure.isFiniteMeasure_map
+has type
+  ∀ (μ : Measure ?m.107) [IsFiniteMeasure μ] (f : ?m.107 → ?m.108), IsFiniteMeasure (Measure.map f μ)
+but is expected to have type
+  IsFiniteMeasure (Measure.map f (Q n))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AeMapSourceSigmaDraft.lean:23:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AeMapSourceSigmaDraft.lean:26:8: error(lean.unknownIdentifier): Unknown identifier `ae_sum_iff`

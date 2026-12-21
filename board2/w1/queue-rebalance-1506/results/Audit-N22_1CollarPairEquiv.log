@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N22_1.collar_pair_equiv_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.insideCompactly_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.proper_joint_collars_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.plane_joint_collars_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]

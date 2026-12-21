@@ -1,0 +1,9 @@
+Add direct imports (coordinate with W3 before editing S05):
+import IGBlueprint.Lib.N5_4CorridorLaw
+import IGBlueprint.S04Local
+
+Replace only n5_4 proof body, preserving the exact frozen statement:
+  exact Lib.N5_4.n5_4_of_launch41 k w hk hw
+    (fun q hq => (n4_1 q hq.1).1) s J r hJ hj hr a ha h0 h1 T U hT ht hU
+
+Only apply once n4_1 has a standard-only direct axiom closure or lead directs the approved assembly procedure. This is a pending proof-body adapter, not a numbered proof claim.

@@ -1,0 +1,248 @@
+diff --git a/IGBlueprint/Lib/N59_2ChartComponents.lean b/IGBlueprint/Lib/N59_2ChartComponents.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..543d80be792428c94e399cb942398bc1dded6aa6
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ChartComponents.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Geometry
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Function
++namespace IGBlueprint.Lib.N59_2
++
++variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] [T2Space Y] [Nonempty X]
++
++private theorem continuousOn_compact_inverse {F : X → Y} {K : Set X}
++    (hK : IsCompact K) (hF : ContinuousOn F K) (hi : InjOn F K) :
++    ContinuousOn (invFunOn F K) (F '' K) := by
++  refine continuousOn_iff_isClosed.2 fun s hs => ⟨F '' (K∩s),
++    ((hK.inter_right hs).image_of_continuousOn (hF.mono inter_subset_left)).isClosed,?_⟩
++  ext y
++  simp only [mem_inter_iff,mem_preimage]
++  constructor
++  · rintro ⟨hys,x,hx,rfl⟩
++    rw [hi.leftInvOn_invFunOn hx] at hys
++    exact ⟨⟨x,⟨hx,hys⟩,rfl⟩,x,hx,rfl⟩
++  · rintro ⟨⟨x,⟨hx,hxs⟩,rfl⟩,-⟩
++    exact ⟨by rw [hi.leftInvOn_invFunOn hx]; exact hxs,x,hx,rfl⟩
++
++/-- A continuous injection on a compact chart identifies the connected components of each subregion. -/
++theorem chart_image_component {F : X → Y} {K E : Set X}
++    (hK : IsCompact K) (hF : ContinuousOn F K) (hi : InjOn F K) (hE : E⊆K)
++    {x : X} (hx : x∈E) :
++    F '' connectedComponentIn E x=connectedComponentIn (F '' E) (F x) := by
++  refine Subset.antisymm ((hF.mono hE).image_connectedComponentIn_subset hx) ?_
++  let G := invFunOn F K
++  let B := connectedComponentIn (F '' E) (F x)
++  have hBK : B⊆F '' K := (connectedComponentIn_subset _ _).trans (image_mono hE)
++  have hGB : G '' B⊆E := by
++    rintro _ ⟨z,hz,rfl⟩
++    obtain ⟨y,hy,rfl⟩ := connectedComponentIn_subset (F '' E) (F x) hz
++    change invFunOn F K (F y)∈E
++    rwa [hi.leftInvOn_invFunOn (hE hy)]
++  have hGc := continuousOn_compact_inverse hK hF hi
++  have hpre : IsPreconnected (G '' B) := isPreconnected_connectedComponentIn.image _ (hGc.mono hBK)
++  have hxG : x∈G '' B := by
++    refine ⟨F x,mem_connectedComponentIn (mem_image_of_mem F hx),?_⟩
++    exact hi.leftInvOn_invFunOn (hE hx)
++  have hsub := hpre.subset_connectedComponentIn hxG hGB
++  intro z hz
++  exact ⟨G z,hsub (mem_image_of_mem G hz),(surjOn_image F K).rightInvOn_invFunOn (hBK hz)⟩
++
++/-- Compact injective chart transport also identifies the ambient closures. -/
++theorem chart_image_closure [T2Space X] {F : X → Y} {K E : Set X}
++    (hK : IsCompact K) (hF : ContinuousOn F K) (hE : E⊆K) :
++    F '' closure E=closure (F '' E) := by
++  have hsub : closure E⊆K := closure_minimal hE hK.isClosed
++  have hclosed := ((hK.of_isClosed_subset isClosed_closure hsub).image_of_continuousOn (hF.mono hsub)).isClosed
++  exact Subset.antisymm ((hF.mono hsub).image_closure) (closure_minimal (image_mono subset_closure) hclosed)
++
++/-- A component in the image of a compact chart has a unique preimage component,
++including the corresponding closure. -/
++theorem chart_pull_component [T2Space X] {F : X → Y} {K E : Set X}
++    (hK : IsCompact K) (hF : ContinuousOn F K) (hi : InjOn F K) (hE : E⊆K)
++    {U : Set Y} (hU : IsComp (F '' E) U) :
++    ∃ V : Set X, IsComp E V ∧ F '' V=U ∧ F '' closure V=closure U := by
++  obtain ⟨y,⟨x,hx,rfl⟩,rfl⟩ := hU
++  let V := connectedComponentIn E x
++  have hV : V⊆E := connectedComponentIn_subset _ _
++  have h := chart_image_component hK hF hi hE hx
++  exact ⟨V,⟨x,hx,rfl⟩,h,(chart_image_closure hK hF (hV.trans hE)).trans (congrArg closure h)⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ChartFaces.lean b/IGBlueprint/Lib/N59_2ChartFaces.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ab2a9bb7b9c98a5345997c4b09e7a9fe3c8e106
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ChartFaces.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N59_2ChartComponents
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- Pull the two closed faces of a disk crosscut back to the original
++compact chart, including connected continuations along its boundary. -/
++theorem chart_pull_closed_faces {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
++    [Nonempty X] [T2Space X] [T2Space Y] {F : X→Y} {K E C : Set X}
++    (hK : IsCompact K) (hF : ContinuousOn F K) (hi : InjOn F K)
++    (hE : E⊆K) (hC : C⊆K) {U V : Set Y}
++    (hU : IsComp (F '' E) U) (hV : IsComp (F '' E) V)
++    (hcl : closure U∪closure V=F '' K) (hI : closure U∩closure V⊆F '' C)
++    (hcomp : ∀ A, IsComp (F '' E) A → A=U ∨ A=V) :
++    ∃ P Q : Set X, IsComp E P ∧ IsComp E Q ∧
++      F '' closure P=closure U ∧ F '' closure Q=closure V ∧
++      closure P∪closure Q=K ∧ closure P∩closure Q⊆C ∧
++      (∀ A, IsComp E A → A=P ∨ A=Q) ∧
++      ∀ S : Set X, IsPreconnected S → S⊆K\C → S⊆closure P ∨ S⊆closure Q := by
++  obtain ⟨P,hP,hPE,hPC⟩ := chart_pull_component hK hF hi hE hU
++  obtain ⟨Q,hQ,hQE,hQC⟩ := chart_pull_component hK hF hi hE hV
++  have hPK : P⊆K := by obtain ⟨x,hx,rfl⟩ := hP; exact (connectedComponentIn_subset _ _).trans hE
++  have hQK : Q⊆K := by obtain ⟨x,hx,rfl⟩ := hQ; exact (connectedComponentIn_subset _ _).trans hE
++  have hPk : closure P⊆K := closure_minimal hPK hK.isClosed
++  have hQk : closure Q⊆K := closure_minimal hQK hK.isClosed
++  have hPQ : closure P∪closure Q=K := by
++    refine Subset.antisymm (union_subset hPk hQk) ?_
++    intro x hx
++    have h : F x∈closure U∪closure V := hcl ▸ mem_image_of_mem F hx
++    rcases h with h|h
++    · obtain ⟨y,hy,he⟩ := hPC.symm ▸ h
++      exact Or.inl ((hi (hPk hy) hx he) ▸ hy)
++    · obtain ⟨y,hy,he⟩ := hQC.symm ▸ h
++      exact Or.inr ((hi (hQk hy) hx he) ▸ hy)
++  have hPQI : closure P∩closure Q⊆C := by
++    intro x hx
++    have hh : F x∈F '' C := hI ⟨hPC ▸ mem_image_of_mem F hx.1,hQC ▸ mem_image_of_mem F hx.2⟩
++    obtain ⟨y,hy,he⟩ := hh
++    exact (hi (hC hy) (hPk hx.1) he) ▸ hy
++  refine ⟨P,Q,hP,hQ,hPC,hQC,hPQ,hPQI,?_,?_⟩
++  · intro A hA
++    have hAK : A⊆K := by obtain ⟨x,hx,rfl⟩ := hA; exact (connectedComponentIn_subset _ _).trans hE
++    have hFA : IsComp (F '' E) (F '' A) := by
++      obtain ⟨x,hx,rfl⟩ := hA
++      exact ⟨F x,mem_image_of_mem F hx,(chart_image_component hK hF hi hE hx)⟩
++    rcases hcomp _ hFA with h|h
++    · exact Or.inl ((hi.image_eq_image_iff hAK hPK).1 (h.trans hPE.symm))
++    · exact Or.inr ((hi.image_eq_image_iff hAK hQK).1 (h.trans hQE.symm))
++  · intro S hS hsub
++    by_cases hsP : S⊆closure P
++    · exact Or.inl hsP
++    right
++    by_contra hnQ
++    obtain ⟨s,hs,hsP⟩ := not_subset.1 hsP
++    obtain ⟨t,ht,htQ⟩ := not_subset.1 hnQ
++    have hcovS : S⊆closure P∪closure Q := by rw [hPQ]; exact hsub.trans diff_subset
++    obtain ⟨p,hp,hpp,hpq⟩ := isPreconnected_closed_iff.1 hS (closure P) (closure Q) isClosed_closure isClosed_closure hcovS
++      ⟨t,ht,(hcovS ht).resolve_right htQ⟩ ⟨s,hs,(hcovS hs).resolve_left hsP⟩
++    exact (hsub hp).2 (hPQI ⟨hpp,hpq⟩)
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ContinuationFace.lean b/IGBlueprint/Lib/N59_2ContinuationFace.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0382febba0eee0d22bb786906cee3cbe55f3e9e2
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ContinuationFace.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Geometry
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- A simple continuation to the pole avoiding the cut away from its initial
++point lies in the closure of the face incident on the pole. -/
++theorem continuation_face {C Y : Curve} {P Q : Region}
++    (hSides : ∀ S : Region, IsPreconnected S → S⊆closure half\C.trace →
++      S⊆closure P ∨ S⊆closure Q)
++    (hI : closure P∩closure Q⊆C.trace) (hPole : pole∉C.trace) (hP : pole∈closure P)
++    (hYc : Continuous Y.run) (hY : Y.Simple) (h0 : Y.start=C.finish)
++    (h1 : Y.finish=pole) (hYhalf : Y.trace⊆closure half)
++    (hjoin : C.trace∩Y.trace={C.finish}) : Y.trace⊆closure P := by
++  let S := Y.run '' Ioc 0 1
++  have hSc : IsPreconnected S := isPreconnected_Ioc.image _ hYc.continuousOn
++  have hST : S⊆Y.trace := image_mono Ioc_subset_Icc_self
++  have hS : S⊆closure half\C.trace := by
++    intro z hz
++    refine ⟨hYhalf (hST hz),?_⟩
++    intro hc
++    have he : z=C.finish := by
++      have h : z∈C.trace∩Y.trace := ⟨hc,hST hz⟩
++      rw [hjoin] at h
++      exact h
++    obtain ⟨t,ht,rfl⟩ := hz
++    have ht0 : t=0 := hY (Ioc_subset_Icc_self ht) (by simp [unitInterval]) (he.trans h0.symm)
++    exact (ne_of_gt ht.1) ht0
++  have hSp : pole∈S := ⟨1,⟨zero_lt_one,le_rfl⟩,h1⟩
++  have hSP : S⊆closure P := by
++    rcases hSides S hSc hS with h|h
++    · exact h
++    · exact False.elim (hPole (hI ⟨hP,h hSp⟩))
++  have ht : Y.trace⊆closure S := by
++    change Y.run '' Icc 0 1⊆closure S
++    rw [←closure_Ioc (zero_ne_one:(0:ℝ)≠1)]
++    exact hYc.continuousOn.image_closure
++  exact ht.trans (closure_minimal hSP isClosed_closure)
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ThinMass.lean b/IGBlueprint/Lib/N59_2ThinMass.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..415c2fc256b62105b1e44d9b0c73dfe67c9addc9
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ThinMass.lean
+@@ -0,0 +1,52 @@
++import IGBlueprint.Fields
++import Mathlib.MeasureTheory.Integral.Prod
++import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology MeasureTheory Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- Rescaling only the height, with reciprocal Jacobian, preserves the
++mass of the compact smooth test used for a literal real-bank reading. -/
++theorem thin_mass (φ : PlaneTest) {d : ℝ} (hd : 0<d) :
++    (∫ z : ℂ, d*φ (z.re+(d*z.im:ℝ)*I))=∫ z : ℂ, φ z := by
++  let f (q : ℝ×ℝ) := φ ((q.1:ℂ)+(d*q.2:ℝ)*I)
++  let g (q : ℝ×ℝ) := φ ((q.1:ℂ)+(q.2:ℂ)*I)
++  have hg : Continuous g := φ.contDiff.continuous.comp (by fun_prop)
++  have hf : Continuous f := φ.contDiff.continuous.comp (by fun_prop)
++  have hfc : HasCompactSupport f := by
++    let S := (fun z : ℂ => (z.re,z.im/d)) '' tsupport φ
++    have hSc : IsCompact S := φ.hasCompactSupport.image (by fun_prop)
++    have hs : Function.support f⊆S := by
++      intro q hq
++      refine ⟨(q.1:ℂ)+(d*q.2:ℝ)*I,subset_tsupport _ hq,?_⟩
++      apply Prod.ext
++      · simp
++      · simp [mul_div_cancel_left₀ _ hd.ne']
++    exact hSc.of_isClosed_subset isClosed_closure (closure_minimal hs hSc.isClosed)
++  have hgc : HasCompactSupport g := by
++    let S := (fun z : ℂ => (z.re,z.im)) '' tsupport φ
++    have hSc : IsCompact S := φ.hasCompactSupport.image (by fun_prop)
++    have hs : Function.support g⊆S := by
++      intro q hq
++      exact ⟨(q.1:ℂ)+(q.2:ℂ)*I,subset_tsupport _ hq,by simp⟩
++    exact hSc.of_isClosed_subset isClosed_closure (closure_minimal hs hSc.isClosed)
++  have hmp := Complex.volume_preserving_equiv_real_prod
++  have h1 : (∫ z : ℂ,d*φ (z.re+(d*z.im:ℝ)*I))=∫ q : ℝ×ℝ,d*f q := by
++    rw [← hmp.integral_comp Complex.measurableEquivRealProd.measurableEmbedding]
++    rfl
++  have h2 : (∫ z : ℂ,φ z)=∫ q : ℝ×ℝ,g q := by
++    rw [← hmp.integral_comp Complex.measurableEquivRealProd.measurableEmbedding]
++    apply integral_congr_ae
++    exact ae_of_all _ fun z => congrArg φ (Complex.re_add_im z).symm
++  rw [h1,h2,show (volume : Measure (ℝ×ℝ))=volume.prod volume from rfl,
++    integral_prod _ ((hf.integrable_of_hasCompactSupport hfc).const_mul d),
++    integral_prod _ (hg.integrable_of_hasCompactSupport hgc)]
++  apply integral_congr_ae
++  filter_upwards with x
++  change (∫ y : ℝ,d*φ ((x:ℂ)+(d*y:ℝ)*I))=(∫ y : ℝ,φ ((x:ℂ)+(y:ℂ)*I))
++  rw [integral_const_mul,Measure.integral_comp_mul_left (fun y : ℝ => φ ((x:ℂ)+(y:ℂ)*I)),
++    abs_inv,abs_of_pos hd,smul_eq_mul,←mul_assoc,mul_inv_cancel₀ hd.ne',one_mul]
++
++end IGBlueprint.Lib.N59_2

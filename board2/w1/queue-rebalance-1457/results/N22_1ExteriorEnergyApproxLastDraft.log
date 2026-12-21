@@ -1,0 +1,80 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyApproxLastDraft.lean:104:17: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyApproxLastDraft.lean:104:37: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyApproxLastDraft.lean:104:58: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyApproxLastDraft.lean:110:8: warning: `ContinuousLinearMap.sub_apply` has been deprecated: Use `sub_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.sub_apply` to `sub_apply x`).
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyApproxLastDraft.lean:106:29: error: unsolved goals
+D : Window
+f : ℂ → ℝ
+hf : smooth f
+hfD : tsupport f ⊆ points D
+hE : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) volume
+K : ℝ
+hK : 0 ≤ K
+hb : ∀ (z : ℂ), |f z| ≤ K
+cut : ℕ → ℂ → ℝ := fun n => logInf (↑n + 4) ((↑n + 4) ^ 2)
+hr : ∀ (n : ℕ), 0 < ↑n + 4
+h2r : ∀ (n : ℕ), 2 * (↑n + 4) < (↑n + 4) ^ 2
+hcut : ∀ (n : ℕ), cut n ∈ zeroSpace ↑⊤
+hcut1 : ∀ (n : ℕ) (z : ℂ), ‖z‖ ≤ ↑n → cut n z = 1
+hcutb : ∀ (n : ℕ) (z : ℂ), 0 ≤ cut n z ∧ cut n z ≤ 1
+hcutE : Tendsto (fun n => ∫ (z : ℂ), ‖fderiv ℝ (cut n) z‖ ^ 2) atTop (𝓝 0)
+A : ℕ → ℂ → ℝ := fun n z => (cut n z - 1) ^ 2 * ‖fderiv ℝ f z‖ ^ 2
+hAmeas : ∀ (n : ℕ), AEStronglyMeasurable (A n) volume
+hAb : ∀ (n : ℕ) (z : ℂ), ‖A n z‖ ≤ ‖fderiv ℝ f z‖ ^ 2
+hAint : ∀ (n : ℕ), Integrable (A n) volume
+hAL : Tendsto (fun n => ∫ (z : ℂ), A n z) atTop (𝓝 0)
+F : ℕ → ℂ → ℝ := fun n z => cut n z * f z
+G : ℕ → ℂ → ℝ := fun n z => F n z - f z
+hFs : ∀ (n : ℕ), smooth (F n)
+hGs : ∀ (n : ℕ), smooth (G n)
+hFi : ∀ (n : ℕ), Integrable (fun z => ‖fderiv ℝ (F n) z‖ ^ 2) volume
+hcuti : ∀ (n : ℕ), Integrable (fun z => ‖fderiv ℝ (cut n) z‖ ^ 2) volume
+hGb : ∀ (n : ℕ) (z : ℂ), ‖fderiv ℝ (G n) z‖ ^ 2 ≤ 2 * A n z + 2 * K ^ 2 * ‖fderiv ℝ (cut n) z‖ ^ 2
+hGi : ∀ (n : ℕ), Integrable (fun z => ‖fderiv ℝ (G n) z‖ ^ 2) volume
+hGL : Tendsto (fun n => ∫ (z : ℂ), ‖fderiv ℝ (G n) z‖ ^ 2) atTop (𝓝 0)
+n : ℕ
+hL : MemLp (gradVal (G n)) 2 (gradMeasure (points D)) :=
+  memLp_gradVal
+    (ContDiff.of_le (hGs n)
+      (of_eq_true
+        (Eq.trans WithTop.le_coe_top._simp_1 (Eq.trans (congrArg Not WithTop.one_ne_top._simp_2) not_false_eq_true))))
+    (Integrable.integrableOn (hGi n))
+hLF : MemLp (gradVal (F n)) 2 (gradMeasure (points D)) :=
+  memLp_gradVal
+    (ContDiff.of_le (hFs n)
+      (of_eq_true
+        (Eq.trans WithTop.le_coe_top._simp_1 (Eq.trans (congrArg Not WithTop.one_ne_top._simp_2) not_false_eq_true))))
+    (Integrable.integrableOn (hFi n))
+hLf : MemLp (gradVal f) 2 (gradMeasure (points D)) :=
+  memLp_gradVal
+    (ContDiff.of_le hf
+      (of_eq_true
+        (Eq.trans WithTop.le_coe_top._simp_1 (Eq.trans (congrArg Not WithTop.one_ne_top._simp_2) not_false_eq_true))))
+    (Integrable.integrableOn hE)
+p : ℂ × Fin 2
+hFd : DifferentiableAt ℝ (F n) p.1
+hfd : DifferentiableAt ℝ f p.1
+⊢ (√(π * 2))⁻¹ * (fderiv ℝ (fun z => F n z - f z) p.1) (gradVec p.2) =
+    (√(π * 2))⁻¹ * (fderiv ℝ (F n) p.1) (gradVec p.2) - (√(π * 2))⁻¹ * (fderiv ℝ f p.1) (gradVec p.2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyApproxLastDraft.lean:109:40: warning: This simp argument is unused:
+  fderiv_sub hFd hfd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [gradVal, G, Pi.sub_apply, ContinuousLinearMap.sub_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorEnergyApproxLastDraft.lean:110:8: warning: This simp argument is unused:
+  ContinuousLinearMap.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [gradVal, G, Pi.sub_apply, fderiv_sub hFd hfd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

@@ -1,0 +1,37 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1BumpScale.lean:19:28: warning: Variable name `hε` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hε
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1BumpScale.lean:32:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1BumpScale.lean:33:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1BumpScale.lean:35:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1BumpScale.lean:52:22: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `F ?z` is a value of type
+  ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1BumpScale.lean:66:8: error(lean.unknownIdentifier): Unknown identifier `lintegral_eq_zero_of_ae`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1BumpScale.lean:67:2: error: No goals to be solved
+'IGBlueprint.Lib.N76_1BumpScale.bump_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1BumpScale.bump_scale_law' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1BumpScale.unit_bump_ae' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

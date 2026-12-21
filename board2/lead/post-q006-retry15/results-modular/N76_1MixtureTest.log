@@ -1,0 +1,20 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:36:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:38:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:62:8: error(lean.unknownIdentifier): Unknown identifier `integral_congr`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:63:8: error: No goals to be solved
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_jets' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_pairing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

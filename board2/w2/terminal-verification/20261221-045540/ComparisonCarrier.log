@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.comparison_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.centered_comparison_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,8 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N4_1ProtectedTerminalCollar	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.terminal_collar_data	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ProtectedTerminalCollar	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.terminal_collar_limits	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ProtectedTerminalMean	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.terminal_restarted_mean_limit	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ActualPairField	IGBlueprint.Lib.N4_1.actual_pair_field_equiv	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1RealForwardClosed	IGBlueprint.Lib.N4_1.real_forward_closed	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1SurvivingRewordHeights	IGBlueprint.Lib.N4_1.reword_boundary_data	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1SurvivingRewordHeights	IGBlueprint.Lib.N4_1.reword_boundary_marks	propext, Classical.choice, Quot.sound	strict

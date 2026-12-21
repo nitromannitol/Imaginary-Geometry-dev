@@ -1,0 +1,30 @@
+lq: slot 3 03:15Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveInterval.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveInterval.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-031510-3968455-lean.log
+../../board2/lead/collar/N4_1PassiveInterval.lean:44:4: error: Type mismatch
+  add_lt_add_right (Zhan.re_lt_re_of_isForwardSol hW hp hu hv htI) ?m.140
+has type
+  ?m.140 + (u ↑T).re < ?m.140 + (v ↑T).re
+but is expected to have type
+  (u ↑T).re + (↑(W ↑T)).re < (v ↑T).re + (↑(W ↑T)).re
+../../board2/lead/collar/N4_1PassiveInterval.lean:52:120: error: Application type mismatch: The argument
+  hu
+has type
+  IsForwardSol W p (↑T) u
+but is expected to have type
+  IsForwardSol W (↑?m.205) (↑T) u
+../../board2/lead/collar/N4_1PassiveInterval.lean:61:4: error: linarith failed to find a contradiction
+W V : ℝ → ℝ
+hW : Continuous W
+hV : Continuous V
+a l r : ℝ
+ha : 0 < a
+../../board2/lead/collar/N4_1PassiveInterval.lean:70:79: error(lean.invalidField): Invalid field `trans_eq`: The environment does not contain `Eq.trans_eq`, so it is not possible to project the field `trans_eq` from an expression
+  Eq.symm (congrArg re hL)
+of type
+  (↑(mob a (fun t => W ↑t) vk (↑T) (gmap W ↑T ↑l).re)).re = (gmap V C ↑(Sec7.targetChangeReal a l)).re
+../../board2/lead/collar/N4_1PassiveInterval.lean:71:79: error(lean.invalidField): Invalid field `trans_eq`: The environment does not contain `Eq.trans_eq`, so it is not possible to project the field `trans_eq` from an expression
+  Eq.symm (congrArg re hR)
+of type
+  (↑(mob a (fun t => W ↑t) vk (↑T) (gmap W ↑T ↑r).re)).re = (gmap V C ↑(Sec7.targetChangeReal a r)).re
+'IGBlueprint.Lib.N4_1.passive_interval_mapsTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.passive_interval_actual' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

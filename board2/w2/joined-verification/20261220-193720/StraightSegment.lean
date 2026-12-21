@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2StraightSegment
+#print axioms IGBlueprint.Lib.N59_2.exists_straight_segment_curve

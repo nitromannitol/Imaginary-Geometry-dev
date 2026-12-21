@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1EventRead.measurable_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.ready_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,9 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N76_1TestPartition.lean:18:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N76_1TestPartition.exists_finite_test_partition`:
+  [T2Space X]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [T2Space X] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'IGBlueprint.Lib.N76_1TestPartition.exists_finite_test_partition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

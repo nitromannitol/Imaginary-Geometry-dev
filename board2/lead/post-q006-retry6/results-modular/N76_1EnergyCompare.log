@@ -1,0 +1,16 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1EnergyCompare.lean:40:13: error(lean.unknownIdentifier): Unknown constant `TestFunction.sub_apply`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1EnergyCompare.lean:40:2: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1EnergyCompare.lean:57:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  MarkovWeyl2.logConv (⇑?p - ⇑?q)
+in the target expression
+  -∫ (x : ℂ), (p - q) x * MarkovWeyl2.logConv (⇑(p - q)) x = logCov ⇑p ⇑p - logCov ⇑p ⇑q - logCov ⇑q ⇑p + logCov ⇑q ⇑q
+
+p q : TestC
+he : ∀ (a b : TestC), logCov ⇑a ⇑b = -∫ (x : ℂ), a x * MarkovWeyl2.logConv (⇑b) x
+hi : ∀ (a b : TestC), Integrable (fun x => a x * MarkovWeyl2.logConv (⇑b) x) volume
+⊢ -∫ (x : ℂ), (p - q) x * MarkovWeyl2.logConv (⇑(p - q)) x = logCov ⇑p ⇑p - logCov ⇑p ⇑q - logCov ⇑q ⇑p + logCov ⇑q ⇑q
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1EnergyCompare.lean:66:61: error: unexpected token ')'; expected term
+'IGBlueprint.Lib.N76_1EnergyCompare.logCov_density_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.logConv_sub' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.logCov_sub_self' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1EnergyCompare.lean:100:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1EnergyCompare.coupling_logEnergy_bound`

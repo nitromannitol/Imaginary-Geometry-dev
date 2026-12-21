@@ -1,0 +1,27 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:34:22: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:12:74: warning: Variable name `hu` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hu
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:125:22: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:144:24: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:195:25: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:231:22: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:249:12: error(lean.unknownIdentifier): Unknown identifier `lintegral_mono_measure`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:251:35: error(lean.unknownIdentifier): Unknown identifier `n`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:192:52: warning: This simp argument is unused:
+  g
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [b, a, hx, gapDriftVec, gapNoiseVec, hval, hder.2.1, hder.2.2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeGapUntilStopDraft.lean:196:32: warning: This simp argument is unused:
+  hA
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [G, itoGen, b, a, r, hx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

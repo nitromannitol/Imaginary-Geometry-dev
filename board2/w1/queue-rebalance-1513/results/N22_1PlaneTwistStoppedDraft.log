@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedDraft.lean:23:2: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedDraft.lean:31:75: error: Application type mismatch: The argument
+  G
+has type
+  MeasurableSpace Ω
+but is expected to have type
+  Matroid ?m.4
+in the application
+  Matroid.IsMinor G
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedDraft.lean:35:14: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  mΩ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedDraft.lean:41:4: error: Ambiguous term
+  continuous_cis.measurable.comp
+Possible interpretations:
+  Measurable.comp (Continuous.measurable N21_2.continuous_cis)
+    (Measurable.mul measurable_const
+      (Measurable.comp (measurable_distOn_apply α) hF)) : Measurable (cis ∘ fun x => a * (F x) α)
+  
+  Measurable.comp (Continuous.measurable N21_3.continuous_cis)
+    (Measurable.mul measurable_const
+      (Measurable.comp (measurable_distOn_apply α) hF)) : Measurable (cis ∘ fun x => a * (F x) α)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedDraft.lean:42:8: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  mΩ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedDraft.lean:42:35: error: Application type mismatch: The argument
+  hz
+has type
+  @Measurable Ω ℂ G measurableSpace fun x => cis (a * (F x) α)
+but is expected to have type
+  @Measurable Ω ℂ mΩ measurableSpace fun x => cis (?m.178 x)
+in the application
+  condExp_twisted_mean ?m.164 hφ hz

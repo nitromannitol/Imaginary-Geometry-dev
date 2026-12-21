@@ -1,0 +1,14 @@
+lq: slot 2 02:03Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-020304-3774706-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:44:6: error: 'change' tactic failed, pattern
+  pt (value (C.edge.run t)) = C.edge.run t
+is not definitionally equal to target
+  pt (γ t) = some z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:66:4: error: Tactic `rfl` failed: The left-hand side
+  (fun x => pt (γ x)) '' unitInterval ∪ realPt '' C.flat
+is not definitionally equal to the right-hand side
+  (fun x => pt (γ x)) '' unitInterval ∪ pt '' ofReal '' C.flat
+
+C : Cap
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:103:59: error(lean.unknownIdentifier): Unknown constant `Set.image_image.symm`
+'IGBlueprint.Lib.N4_1.cap_image_fill' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

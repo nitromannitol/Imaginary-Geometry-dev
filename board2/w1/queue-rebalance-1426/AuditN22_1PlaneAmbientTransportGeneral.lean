@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PlaneAmbientTransportGeneral
+#print axioms IGBlueprint.Lib.N22_1.plane_ambient_collar_residual_transport_of_intersect

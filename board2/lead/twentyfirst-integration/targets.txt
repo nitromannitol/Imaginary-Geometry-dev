@@ -1,0 +1,12 @@
+IGBlueprint.Lib.N29_4DenseMean
+IGBlueprint.Lib.N29_4GreenLimit
+IGBlueprint.Lib.N29_4GreenStopRead
+IGBlueprint.Lib.N29_4PositiveCap
+IGBlueprint.Lib.N4_1LocalDriftIndicator
+IGBlueprint.Lib.N4_1ProtectedControlsRead
+IGBlueprint.Lib.N5_4CapAgreement
+IGBlueprint.Lib.N5_4CorridorLaw
+IGBlueprint.Lib.N5_4CorridorPrefixAssembly
+IGBlueprint.Lib.N5_4FieldPrefixTransfer
+IGBlueprint.Lib.N5_4ShearedPrefix
+IGBlueprint.Lib.N5_4WindowCut

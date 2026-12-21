@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1EarlyCenterDraft.lean:33:64: error: don't know how to synthesize placeholder
+context:
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : Measurable h
+p : Seed
+U V : Window
+hV : exitWindow V U
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+hField : Measure.map Prod.snd J = Measure.map (model 1 h) (P.prod ℙ)
+s₀ B₀ : ℝ
+hB₀ : points V ⊆ closedBall 0 B₀
+B : ℝ := ⋯
+hB : 0 < B
+hVB : points V ⊆ closedBall 0 B
+a f g : TestOn puncPlane
+δ : ℝ
+hδ : 0 < δ
+hδB : δ < B⁻¹
+ha0 : ∀ (z : ℂ), 0 ≤ a z
+ha : ∫ (z : ℂ), a z = 1
+has : ∀ (z : ℂ), δ < ‖z‖ → a z = 0
+har : ∀ (c : Circle) (z : ℂ), a (↑c * z) = a z
+hfr : ∀ (z : ℂ), f z = a z * z.re
+hgi : ∀ (z : ℂ), g z = a z * z.im
+hC : 0 < ∫ (z : ℂ), a z * ‖z‖ ^ 2
+r : ℝ
+hr : r > 0
+hrV : ball 0 r ⊆ ↑V
+s : ℝ := ⋯
+⊢ ℝ

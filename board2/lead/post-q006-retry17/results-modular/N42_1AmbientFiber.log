@@ -1,0 +1,74 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:23:47: error: unknown namespace `N42_1MeanTransport`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:40:43: error(lean.unknownIdentifier): Unknown identifier `hCH`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:40:47: error(lean.unknownIdentifier): Unknown identifier `hf`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:40:52: error(lean.unknownIdentifier): Unknown identifier `hf`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:40:63: error(lean.unknownIdentifier): Unknown identifier `hf`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:40:75: error(lean.unknownIdentifier): Unknown identifier `hb`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:39:94: error: unsolved goals
+C : Window
+f : ℂ → ℂ
+b : ℂ → ℝ
+R : Type
+inst✝ : MeasurableSpace R
+Z : HField → R
+⊢ Measurable (pullAdd hWin f b) ∧ observed (Z ∘ pullAdd hWin f b) ≤ observed (restrictField C)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:50:9: error(lean.unknownIdentifier): Unknown identifier `kernelMean`
+
+Note: It is not possible to treat `kernelMean` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:52:20: error: Function expected at
+  active_measurable
+but this term has type
+  Measurable (pullAdd hWin ?m.113 ?m.114) ∧
+    observed (?m.117 ∘ pullAdd hWin ?m.113 ?m.114) ≤ observed (restrictField ?m.112)
+
+Note: Expected a function because this term is being applied to the argument
+  hCH
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:53:29: error(lean.unknownIdentifier): Unknown identifier `hZ.comp`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:54:67: error(lean.unknownIdentifier): Unknown identifier `C`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:55:36: error(lean.invalidField): Invalid field `aemeasurable`: The environment does not contain `Function.aemeasurable`, so it is not possible to project the field `aemeasurable` from an expression
+  hT
+of type `ℕ → ℚ`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:56:57: error(lean.unknownIdentifier): Unknown identifier `hf`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:56:74: error(lean.unknownIdentifier): Unknown identifier `hf`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:57:36: error(lean.unknownIdentifier): Unknown identifier `hf`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:59:72: error(lean.unknownIdentifier): Unknown identifier `hCH`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:59:77: error(lean.unknownIdentifier): Unknown identifier `hDH`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:60:24: error: overloaded, errors 
+  60:47 Application type mismatch: The argument
+    observed (Z ∘ pullAdd hWin f b)
+  has type
+    MeasurableSpace (Fld hWin)
+  but is expected to have type
+    Set HField
+  in the application
+    P[|observed (Z ∘ pullAdd hWin f b)]
+  
+  60:42 Unknown identifier `M`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:61:27: error: overloaded, errors 
+  61:44 Application type mismatch: The argument
+    observed (Z ∘ pullAdd hWin f b)
+  has type
+    MeasurableSpace (Fld hWin)
+  but is expected to have type
+    Set HField
+  in the application
+    P[|observed (Z ∘ pullAdd hWin f b)]
+  
+  61:40 Unknown identifier `M`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:63:35: error(lean.unknownIdentifier): Unknown identifier `M`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:63:37: error(lean.unknownIdentifier): Unknown identifier `C`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:63:41: error(lean.unknownIdentifier): Unknown identifier `hCH`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:63:45: error(lean.unknownIdentifier): Unknown identifier `hDH`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:63:49: error(lean.unknownIdentifier): Unknown identifier `hDis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:63:54: error(lean.unknownIdentifier): Unknown identifier `hOld`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:75:28: error(lean.unknownIdentifier): Unknown identifier `M`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1AmbientFiber.lean:43:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'IGBlueprint.Lib.N42_1AmbientFiber.active_measurable' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1AmbientFiber.ambient_scalar' does not depend on any axioms

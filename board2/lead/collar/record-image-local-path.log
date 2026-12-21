@@ -1,0 +1,12 @@
+lq: slot 4 09:19Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordImageLocalPathTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordImageLocalPathTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-091907-643182-lean.log
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:98:16: error(lean.invalidField): Invalid field `image_clock`: The environment does not contain `IGBlueprint.Lib.N4_1.ProtectedChartGeometry.image_clock`, so it is not possible to proje
+  p
+of type
+  ProtectedChartGeometry (fun u => w u.toNNReal) T a l r K φ
+../../board2/lead/collar/RecordImageLocalPathTrial.lean:55:87: error: unsolved goals
+nL nR mL mR : ℕ
+w B : ℝ≥0 → ℝ
+T : ℝ≥0
+a l r : ℝ
+K : Set ℂ

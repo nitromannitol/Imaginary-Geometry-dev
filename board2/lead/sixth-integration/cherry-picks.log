@@ -1,0 +1,109 @@
+[ig-lead dfee6442] Establish radial survivor continuity and the profile chain rule.
+ Date: Sat Dec 19 21:19:00 2026 -0500
+ 2 files changed, 108 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskAngleChain.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskSurvivorCont.lean
+[ig-lead 7c94de17] Prove the radial mean observable derivatives and integrated image dynamics.
+ Date: Sat Dec 19 21:27:22 2026 -0500
+ 2 files changed, 219 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskImageAC.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskObservable.lean
+[ig-lead 792582d7] Identify the actual radial mean Itô generator and prove its almost everywhere cancellation.
+ Date: Sat Dec 19 21:32:40 2026 -0500
+ 1 file changed, 140 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskObservablePath.lean
+[ig-lead 74d97417] Prove the integrated radial coordinates and localized observable bracket laws.
+ Date: Sat Dec 19 21:34:46 2026 -0500
+ 2 files changed, 177 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskCoordAC.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskLocalBrackets.lean
+[ig-lead fd1d514f] Establish survivor continuation, dyadic stopping and measurable causal coordinate reads.
+ Date: Sat Dec 19 21:44:36 2026 -0500
+ 3 files changed, 433 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskCoordRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskDyadStop.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskForwardStep.lean
+[ig-lead a24e5af9] Verify compact point stopping, predictable point integrands and bracket identification.
+ Date: Sat Dec 19 21:54:22 2026 -0500
+ 4 files changed, 500 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskBracketIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskCoordPastEarlier.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskPointIntegrand.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskPointStop.lean
+[ig-lead 35b37de9] Show positive probability of the measurable reference chord landing.
+ Date: Sat Dec 19 21:40:32 2026 -0500
+ 1 file changed, 47 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4Reference.lean
+[ig-lead c03d65ad] Prove the reference chord lands directly without an earlier real visit.
+ Date: Sat Dec 19 21:49:58 2026 -0500
+ 2 files changed, 305 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4DirectPath.lean
+ create mode 100644 IGBlueprint/Lib/N5_4FirstVisit.lean
+[ig-lead edb21129] Read the contact-free local route and both strict force-separated sides.
+ Date: Sat Dec 19 21:18:36 2026 -0500
+ 1 file changed, 141 insertions(+), 14 deletions(-)
+[ig-lead 9c960a88] Feed the actual contact-free local route into periodic frontier induction.
+ Date: Sat Dec 19 21:19:51 2026 -0500
+ 1 file changed, 102 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1NoContactRouteData.lean
+[ig-lead 85a636fd] Reflect the entire periodic frontier invariant and interchange its shores.
+ Date: Sat Dec 19 21:22:54 2026 -0500
+ 1 file changed, 161 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1FrontierReflection.lean
+[ig-lead 47ca8e13] Propagate the periodic invariant through actual leftward last contacts.
+ Date: Sat Dec 19 21:24:01 2026 -0500
+ 1 file changed, 111 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1LeftRouteData.lean
+[ig-lead 9a65cfcf] Retain actual physical force impressions on all deterministic rational windows.
+ Date: Sat Dec 19 21:26:07 2026 -0500
+ 1 file changed, 55 insertions(+), 8 deletions(-)
+[ig-lead f345153d] Assemble the three actual local frontier steps with exact lifted force readings.
+ Date: Sat Dec 19 21:28:25 2026 -0500
+ 1 file changed, 153 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1WindowStep.lean
+[ig-lead 17822dc2] Prove that separated short-window endpoints lie in the open covering half-plane.
+ Date: Sat Dec 19 21:31:07 2026 -0500
+ 1 file changed, 87 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1SeparatedEnd.lean
+[ig-lead 7b4cc94d] Retain continuous actual traces together with rational window geometry and force readings.
+ Date: Sat Dec 19 21:31:25 2026 -0500
+ 1 file changed, 53 insertions(+), 14 deletions(-)
+[ig-lead 69eb6d91] Discharge the local frontier hypotheses using uniform short-window bounds.
+ Date: Sat Dec 19 21:33:07 2026 -0500
+ 1 file changed, 85 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1SmallWindowStep.lean
+[ig-lead 62efe8c3] Induct the full periodic frontier over sufficiently fine rational subdivisions.
+ Date: Sat Dec 19 21:34:29 2026 -0500
+ 1 file changed, 125 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1DyadicFrontier.lean
+[ig-lead 7db9c502] Allow short-window charts whose rational pole grid is relative to each cut.
+ Date: Sat Dec 19 21:39:02 2026 -0500
+ 1 file changed, 44 insertions(+), 17 deletions(-)
+[ig-lead 233602b4] Prove actual record and force geometry for the stationary relative Brownian driver.
+ Date: Sat Dec 19 21:39:11 2026 -0500
+ 1 file changed, 182 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1RelativeGeometry.lean
+[ig-lead 719d4488] Rotate actual closed-disk inverse readings and canonical record geometry.
+ Date: Sat Dec 19 21:41:25 2026 -0500
+ 1 file changed, 95 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1WindowRotation.lean
+[ig-lead e599994b] Extend continuity of the normalized cover tip across all generated restarts.
+ Date: Sat Dec 19 21:45:33 2026 -0500
+ 1 file changed, 72 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1CoverContinuity.lean
+[ig-lead 768259f1] Prove simultaneous periodic frontiers for all stationary rational inward restarts.
+ Date: Sat Dec 19 21:45:56 2026 -0500
+ 1 file changed, 120 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1StationaryFrontier.lean
+[ig-lead 35347ea8] Transfer simple normalized radial strands to the whole-plane logarithmic lift.
+ Date: Sat Dec 19 21:47:05 2026 -0500
+ 1 file changed, 183 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1WholePlaneLift.lean
+[ig-lead 785fb5c4] Prove almost-sure simple logarithmic lifts under the frozen whole-plane law.
+ Date: Sat Dec 19 21:48:02 2026 -0500
+ 1 file changed, 50 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1StationaryLawLift.lean
+[ig-lead 3a975371] Assemble every ordinary geometric assertion for actual stationary whole-plane prefixes.
+ Date: Sat Dec 19 21:51:01 2026 -0500
+ 1 file changed, 33 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1EntranceGeometry.lean

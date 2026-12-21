@@ -1,0 +1,10 @@
+import IGBlueprint.Lib.N4_1AmbientBankCertificateFromStage
+import IGBlueprint.Lib.N4_1AmbientReferencePathDilation
+import IGBlueprint.Lib.N4_1AmbientReferenceWitnessMean
+import IGBlueprint.Lib.N4_1AmbientPrefixStageBank
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_passive_centered_eq
+#print axioms IGBlueprint.Lib.N4_1.ambient_bank_certificate_from_stage
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_path_reindex
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_path_sdil
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_witness_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_prefix_stage_bank

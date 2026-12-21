@@ -1,0 +1,38 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1GenericReading.lean:23:38: warning: `Set.Finite.diff` has been deprecated: Use `Set.Finite.sdiff` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1GenericReading.lean:50:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (c.state.turn k i.θ).heights k x
+in the target expression
+  avoid k - 2 < -1 + s.sign * (s.sign * lam k * (1 + (c.state.turn k i.θ).cum s |x|)) / lam k
+
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+c : Outward
+hc : c.heights k b u
+hw : c.state.w.ordered
+ha : b.permits k u
+i : BoundaryTurn
+hi : i ∈ u
+s : Side
+x y : ℝ
+hx : x ∈ s.ray
+hxm : x ∉ c.state.w.marks
+hy : y ∈ s.ray
+hym : y ∉ b.changes
+hxy : c.state.chart (realPt x) = realPt y
+htr : realPt y ∉ c.state.past.trace
+hheight : c.state.w.heights k x - c.state.last * chi k = b.value y
+hx' : x ∉ (c.state.turn k i.θ).marks
+hw' : (c.state.turn k i.θ).ordered
+he : (c.state.turn k i.θ).heights k x = s.sign * lam k * (1 + (c.state.turn k i.θ).cum s |x|)
+hturn : (c.state.turn k i.θ).heights k x = c.state.w.heights k x + (i.θ - c.state.last) * chi k
+hl : 0 < lam k
+hvalue : s.sign * lam k * (1 + (c.state.turn k i.θ).cum s |x|) = b.value y + i.θ * chi k
+hp : avoid k - 2 < -1 + s.sign * (s.sign * lam k * (1 + (c.state.turn k i.θ).cum s |x|)) / lam k
+⊢ crit k < (c.state.turn k i.θ).cum s |x|
+'IGBlueprint.Lib.N42_1GenericReading.cum_gt_of_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GenericReading.crit_of_unvisited' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

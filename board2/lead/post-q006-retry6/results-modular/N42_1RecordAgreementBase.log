@@ -1,0 +1,7 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1RecordAgreementBase.lean:40:15: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1RecordAgreementBase.lean:40:26: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N42_1RecordAgreement.Matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordAgreement.info_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordAgreement.map_piece_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordAgreement.joined_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordAgreement.appended_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

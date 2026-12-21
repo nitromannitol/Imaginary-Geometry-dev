@@ -1,0 +1,12 @@
+IGBlueprint/S76Quantum.lean
+IGBlueprint/S76QuantumArea.lean
+IGBlueprint/S76Welding.lean
+IGBlueprint/S76Limit.lean
+IGBlueprint/S77Ordered.lean
+IGBlueprint/S77Support.lean
+IGBlueprint/S78Annulus.lean
+IGBlueprint/S79Gaussian.lean
+IGBlueprint/S80Clock.lean
+IGBlueprint/S80Entrance.lean
+IGBlueprint/S81Ends.lean
+IGBlueprint.lean

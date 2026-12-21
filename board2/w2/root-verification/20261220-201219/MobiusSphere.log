@@ -1,0 +1,7 @@
+'IGBlueprint.Lib.N59_2.mobiusSphere_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.mobiusSphere_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.mobiusSphere_pt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.mobiusSphere_mapsTo_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.mobiusSphere_bijOn_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.extended_comp_agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.hydro_transition_mobius' depends on axioms: [propext, Classical.choice, Quot.sound]

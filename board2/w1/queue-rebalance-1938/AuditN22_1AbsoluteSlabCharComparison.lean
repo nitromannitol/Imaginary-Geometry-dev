@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteSlabCharComparison
+#print axioms IGBlueprint.Lib.N22_1.absolute_slab_char_comparison

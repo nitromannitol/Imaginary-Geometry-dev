@@ -1,0 +1,5 @@
+IGBlueprint.n14_2 IGBlueprint.External.WangWuLevel.level_line_reversal IGBlueprint.External.Yu.prop_2_1 IGBlueprint.External.Zhan.reversal_one_force
+IGBlueprint.n14_3 IGBlueprint.External.Yu.prop_2_1
+IGBlueprint.n3_2 IGBlueprint.External.Yu.prop_2_1 IGBlueprint.External.Zhan.reversal_one_force
+IGBlueprint.n5_3 IGBlueprint.External.WangWuLevel.two_level_lines IGBlueprint.External.Yu.prop_2_1
+IGBlueprint.n7_1 IGBlueprint.External.WangWuLevel.level_line_reversal

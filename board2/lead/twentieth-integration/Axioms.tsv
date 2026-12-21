@@ -1,0 +1,16 @@
+IGBlueprint.Lib.N21_2ClopenCov	IGBlueprint.Lib.N21_2.dualNormSq_eq_clopen_restrict
+IGBlueprint.Lib.N21_2ClopenCov	IGBlueprint.Lib.N21_2.dualCov_eq_clopen_restrict
+IGBlueprint.Lib.N21_2ClopenCov	IGBlueprint.Lib.N21_2.greenCov_clopen_inter
+IGBlueprint.Lib.N21_2PointTestCov	IGBlueprint.Lib.N21_2.testMeas_away_point
+IGBlueprint.Lib.N21_2PointTestCov	IGBlueprint.Lib.N21_2.dualCov_remove_point
+IGBlueprint.Lib.N21_2PointTestCov	IGBlueprint.Lib.N21_2.greenCov_remove_point
+IGBlueprint.Lib.N21_2ResidualCov	IGBlueprint.Lib.N21_2.exterior_jCoord_bij
+IGBlueprint.Lib.N21_2ResidualCov	IGBlueprint.Lib.N21_2.plane_residual_covariance_punctured
+IGBlueprint.Lib.N21_2ResidualCov	IGBlueprint.Lib.N21_2.plane_residual_covariance
+IGBlueprint.Lib.N21_2StopLift	IGBlueprint.Lib.N21_2.stopAbsoluteLift_step
+IGBlueprint.Lib.N21_2StopLift	IGBlueprint.Lib.N21_2.stopAbsoluteLift_eq
+IGBlueprint.Lib.N4_1ProtectedCompensator	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.hol_at
+IGBlueprint.Lib.N4_1ProtectedCompensator	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.compensator
+IGBlueprint.Lib.N4_1ProtectedChartDrift	IGBlueprint.Lib.N4_1.chartDrift_real_read
+IGBlueprint.Lib.N4_1ProtectedChartDrift	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.drift_continuous
+IGBlueprint.Lib.N4_1ProtectedChartDrift	IGBlueprint.Lib.N4_1.continuous_remote_drift

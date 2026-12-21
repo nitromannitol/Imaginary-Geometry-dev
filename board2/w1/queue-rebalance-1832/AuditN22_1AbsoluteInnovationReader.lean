@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteInnovationReader
+#print axioms IGBlueprint.Lib.N22_1.absolute_innovation_reader

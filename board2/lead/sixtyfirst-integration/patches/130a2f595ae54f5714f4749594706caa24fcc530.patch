@@ -1,0 +1,759 @@
+diff --git a/IGBlueprint/Lib/N5_2ActualEvents.lean b/IGBlueprint/Lib/N5_2ActualEvents.lean
+new file mode 100644
+index 00000000..f479f99a
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ActualEvents.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N5_2JointClosing
++import InteractingSLE.Spec.AuditFix.BoundaryContactInputs
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint InteractingSLE
++
++/-- The two centered curves in the original experiment obey the actual
++joint conditional bank and reversed closing statements. -/
++theorem ae_actual_bank_closing {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {k u v θ : ℝ} (hk : flowing k) (h41 : N4_6.Launch41 k) {b : Steps} (hb : b.valid)
++    (hu : (b.word k u θ).ready) (hv : (b.word k v θ).ready)
++    {H₀ : Ω → HField} {A B : Ω → Curve} {s : Side} (hy : v-u∈s.ray)
++    (hA : BoundaryLine k b u θ P H₀ A) (hB : BoundaryLine k b v θ P H₀ B) :
++    ∀ᵐ ω ∂P,
++      BankEvent k u v θ b s ((A ω).map (translate (-u))) ((B ω).map (translate (-v))) ∧
++      ClosingEvent k v u θ b s.opp ((B ω).map (translate (-v))) ((A ω).map (translate (-u))) := by
++  have hy' : u-v∈s.opp.ray := by
++    change 0<s.sign*(v-u) at hy
++    change 0<s.opp.sign*(u-v)
++    rw [N6_6.opp_sign]
++    linarith only [hy,show -(s.sign)*(u-v)=s.sign*(v-u) by ring]
++  obtain ⟨HA,hTA,hPA⟩ := pathOf_boundary_all hk.1 hA
++  obtain ⟨HB,hTB,hPB⟩ := pathOf_boundary_all hk.1 hB
++  have hFwd := ae_paired_bank hk h41 hb hu hv hy (recentered_word_law hk.1 hA hB)
++  have hRev := ae_paired_closing hk h41 hb hv hu hy' (recentered_word_law hk.1 hB hA)
++  have hGA := (N5_4.fieldGraph_graphPath hk.1 hu.1).2
++  have hGB := (N5_4.fieldGraph_graphPath hk.1 hv.1).2
++  rw [←hPA.2] at hFwd hGA
++  rw [←hPB.2] at hRev hGB
++  filter_upwards [ae_of_ae_map hPA.1 hFwd,ae_of_ae_map hPB.1 hRev,
++    ae_of_ae_map hPA.1 hGA,ae_of_ae_map hPB.1 hGB] with ω hf hr ha hb'
++  have he₁ : pullAdd hWin (fun z=>z+(v-u:ℝ)) (fun _=>0) (HA ω)=HB ω := by
++    rw [translate_eq_pullAdd (hTA ω),translate_eq_pullAdd (hTB ω),recenter_comp]
++  have he₂ : pullAdd hWin (fun z=>z+(u-v:ℝ)) (fun _=>0) (HB ω)=HA ω := by
++    rw [translate_eq_pullAdd (hTA ω),translate_eq_pullAdd (hTB ω),recenter_comp]
++  change BankEvent k u v θ b s ((A ω).map (translate (-u)))
++    (graphPath k (b.word k v θ) (pullAdd hWin (fun z=>z+(v-u:ℝ)) (fun _=>0) (HA ω))) at hf
++  change ClosingEvent k v u θ b s.opp ((B ω).map (translate (-v)))
++    (graphPath k (b.word k u θ) (pullAdd hWin (fun z=>z+(u-v:ℝ)) (fun _=>0) (HB ω))) at hr
++  rw [he₁,hb'] at hf
++  rw [he₂,ha] at hr
++  exact ⟨hf,hr⟩
++
++/-- W8 gives a first chronological contact in both available records,
++regardless of which of the two fixed seeds lies to the left. -/
++theorem ae_chronological_contact {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {k u v θ : ℝ} (hk : flowing k) (huv : u≠v) {b : Steps} (hb : b.valid)
++    {H₀ : Ω → HField} (hh : IsGFFWithBoundaryData P H₀ b.value b.changes)
++    {η₁ η₂ : Ω → ℝ≥0 → ℂ} {ζ₁ ζ₂ : Ω → ℝ≥0∞}
++    (hA : IsFlowLine k b.value b.changes u θ P H₀ η₁ ζ₁)
++    (hB : IsFlowLine k b.value b.changes v θ P H₀ η₂ ζ₂) :
++    ∀ᵐ ω ∂P, (∃ s t : ℝ≥0,(s:ℝ≥0∞)≤ζ₁ ω ∧ (t:ℝ≥0∞)≤ζ₂ ω ∧ η₁ ω s=η₂ ω t) →
++      ∃ s t,IsFirstContact (η₁ ω) (ζ₁ ω) (η₂ ω) (ζ₂ ω) s t := by
++  rcases lt_or_gt_of_ne huv with huv|hvu
++  · filter_upwards [AuditFix.ContactInputs.w8FirstContact k hk.1 hk.2 b.value b.changes hb v u θ θ huv
++        (lt_add_of_pos_right θ Real.pi_pos) P H₀ hh η₂ η₁ ζ₂ ζ₁ hB hA] with ω hω h
++    obtain ⟨s,t,hs,ht,he⟩ := h
++    obtain ⟨t',s',hc⟩ := hω ⟨t,s,ht,hs,he.symm⟩
++    exact ⟨s',t',hc.2.1,hc.1,hc.2.2.1.symm,fun s t hs ht he=>
++      ⟨(hc.2.2.2 t s ht hs he.symm).2,(hc.2.2.2 t s ht hs he.symm).1⟩⟩
++  · exact AuditFix.ContactInputs.w8FirstContact k hk.1 hk.2 b.value b.changes hb u v θ θ hvu
++      (lt_add_of_pos_right θ Real.pi_pos) P H₀ hh η₁ η₂ ζ₁ ζ₂ hA hB
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2ChronologicalContact.lean b/IGBlueprint/Lib/N5_2ChronologicalContact.lean
+new file mode 100644
+index 00000000..c19a8016
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ChronologicalContact.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N5_2ClockRead
++import IGBlueprint.Lib.N5_2JointBank
++import InteractingSLE.Frozen.Spec.IsFirstContact
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint InteractingSLE
++
++/-- Infinity can occur only at the finish of a simple available trace. -/
++theorem pole_only_terminal {η : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} (hr : Regular η ζ)
++    (hc : (completedTrace η ζ).Simple) {s : ℝ} (hs : s∈unitInterval)
++    (he : (completedTrace η ζ).run s=pole) : s=1 := by
++  have hmem : pole∈(completedTrace η ζ).trace := he ▸ N9_8.run_mem_trace _ s
++  rw [completedTrace_eq,N4_1.trace_ofFun_closed (continuousOn_ctFun hr)] at hmem
++  obtain ⟨r,hr',he'⟩ := hmem
++  by_cases hr1 : r<1
++  · rw [ctFun,if_pos hr1] at he'
++    exact (OnePoint.coe_ne_infty _ he').elim
++  have hζ : ζ=⊤ := by
++    by_contra hn
++    rw [ctFun,if_neg hr1,if_neg hn] at he'
++    exact OnePoint.coe_ne_infty _ he'
++  have hf : (completedTrace η ζ).finish=pole := by
++    rw [completedTrace_eq]
++    change (Curve.ofRaw (rawOf (ctFun η ζ))).finish=pole
++    have hp (v : unitInterval) : rawOf (ctFun η ζ) v=ctFun η ζ v := N1_2.ofFun_spec (continuousOn_ctFun hr) v
++    rw [N4_3Rep.finish_ofRaw,hp]
++    change ctFun η ζ 1=pole
++    simp [ctFun,hζ]
++  exact hc hs unitInterval.one_mem (he.trans hf.symm)
++
++/-- The common chronological first contact gives the measurable first
++physical point in the first seed's coordinates. -/
++theorem firstPhysical_of_chronological {η₁ η₂ : ℝ≥0 → ℂ} {ζ₁ ζ₂ : ℝ≥0∞}
++    {u v : ℝ} {s t : ℝ≥0}
++    (hr₁ : Regular (fun q=>η₁ q-u) ζ₁) (hr₂ : Regular (fun q=>η₂ q-v) ζ₂)
++    (hi₁ : InjOn (fun q=>η₁ q-(u:ℂ)) {q | (q:ℝ≥0∞)≤ζ₁})
++    (hi₂ : InjOn (fun q=>η₂ q-(v:ℂ)) {q | (q:ℝ≥0∞)≤ζ₂})
++    (hp₁ : 0<ζ₁) (hp₂ : 0<ζ₂) (hfc : IsFirstContact η₁ ζ₁ η₂ ζ₂ s t) :
++    firstPhysical (v-u) (completedTrace (fun q=>η₁ q-u) ζ₁) (completedTrace (fun q=>η₂ q-v) ζ₂)
++      =pt (η₁ s-u) ∧
++    ∀ r∈Ico (0:ℝ) (capacityClock (fun q=>η₂ q-v) ζ₂ t : ℝ),
++      translate (↑(v-u):ℂ) ((completedTrace (fun q=>η₂ q-v) ζ₂).run r)∉
++        (completedTrace (fun q=>η₁ q-u) ζ₁).trace := by
++  let c := completedTrace (fun q=>η₁ q-u) ζ₁
++  let d := completedTrace (fun q=>η₂ q-v) ζ₂
++  let a := capacityClock (fun q=>η₁ q-u) ζ₁ s
++  let b := capacityClock (fun q=>η₂ q-v) ζ₂ t
++  have hL₁ := ct_capacity_positive hr₁ hi₁ hp₁
++  have hL₂ := ct_capacity_positive hr₂ hi₂ hp₂
++  have hS₂ := ct_simple hr₂ hi₂ hL₂
++  have ha : c.run a=pt (η₁ s-u) := capacityClock_run hr₁ hL₁ hfc.1
++  have hb : d.run b=pt (η₂ t-v) := capacityClock_run hr₂ hL₂ hfc.2.1
++  have htrans (z : ℂ) : translate (↑(v-u):ℂ) (pt (z-v))=pt (z-u) := by
++    change pt (z-v+↑(v-u))=pt (z-u)
++    push_cast
++    congr 1; ring
++  have hhit : translate (↑(v-u):ℂ) (d.run b)∈c.trace := by
++    rw [hb,htrans,←hfc.2.2.1,←ha]
++    exact N9_8.run_mem_trace _ _
++  have hprior : ∀ r∈Ico (0:ℝ) b,translate (↑(v-u):ℂ) (d.run r)∉c.trace := by
++    intro r hr hmem
++    have hru : r∈unitInterval := ⟨hr.1,hr.2.le.trans b.2.2⟩
++    have hnot : d.run r≠pole := by
++      intro he
++      have := pole_only_terminal hr₂ hS₂ hru he
++      exact (hr.2.trans_le b.2.2).ne this
++    obtain ⟨z,hz⟩ : ∃ z : ℂ,d.run r=pt z := by
++      generalize h : d.run r=w at hnot ⊢
++      induction w using OnePoint.rec with
++      | infty => exact (hnot rfl).elim
++      | coe z => exact ⟨z,rfl⟩
++    obtain ⟨q,hq,hqz⟩ := capacity_of_finiteTrace hr₂ (show pt z∈d.trace from hz ▸ N9_8.run_mem_trace d r)
++    have hz' : z=η₂ q-v := hqz.symm
++    rw [hz,hz',htrans] at hmem
++    obtain ⟨p,hp,hpEq⟩ := capacity_of_finiteTrace hr₁ hmem
++    have heq : η₁ p=η₂ q := by linear_combination hpEq
++    have hmin := (hfc.2.2.2 p q hp hq heq).2
++    have hqrun : d.run (capacityClock (fun r=>η₂ r-v) ζ₂ q)=d.run r := by
++      rw [capacityClock_run hr₂ hL₂ hq,hz,hqz]
++    have hclock := hS₂ (capacityClock (fun r=>η₂ r-v) ζ₂ q).2 hru hqrun
++    have hle := capacityClock_mono (fun r=>η₂ r-v) ζ₂ hmin
++    exact hr.2.not_ge (show (b:ℝ)≤r from hclock ▸ hle)
++  refine ⟨?_,hprior⟩
++  change firstPhysical (v-u) c d=pt (η₁ s-u)
++  rw [firstPhysical_eq b.2 hhit hprior,hb,htrans,hfc.2.2.1]
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2ClosingExclusion.lean b/IGBlueprint/Lib/N5_2ClosingExclusion.lean
+new file mode 100644
+index 00000000..146f0a11
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ClosingExclusion.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N5_2FullSafeTransfer
++import IGBlueprint.Lib.N5_2FirstBank
++import IGBlueprint.Lib.N6_6Compose
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1 IGBlueprint.Lib.N5_2L
++
++/-- A finite local graph cannot give a first physical contact at the
++pocket's closing vertex. Either its first closed-bank contact comes
++at a different point, or its entire finite trace is in the safe region. -/
++theorem closing_excluded_from_records {Fset : Set {N : Nest // N.valid}}
++    (hF : ∀ N : {N : Nest // N.valid},∀ K V : Set (closure half),IsCompact K → IsOpen V →
++      K⊆innerRelative N.val → outerRelative N.val⊆V →
++      ∃ M∈Fset,K⊆innerRelative M.val ∧ outerRelative M.val⊆V)
++    {p : Pocket} {c b l : Curve} (hp : p.ofChord c) {x y : ℝ} (hx : x∈p.side.ray)
++    (h0 : p.chart (realPt x)=realPt y) {w v : Word} (hw : w.ready) (hv : v.ready)
++    (hb0 : b.start=pt 0) (hb : b.trace⊆closure half) (hbs : b.Simple)
++    (hl0 : l.start=pt 0) (hl : l.trace⊆closure half) (hfin : pole∉l.trace)
++    (hrec : ∀ N∈Fset,MapsTo (translate (y:ℂ)) (closure (onSphere N.val.outer.inside)) (onSphere p.dom∪p.base) →
++      (⟨w,id,fun _=>0⟩ : Launch).segment N.val b =
++      (⟨v,embedAt (InverseOn p.chart (closure half)) y x,
++        fun z=> -p.arg (localCoord (InverseOn p.chart (closure half)) (z+y))⟩ : Launch).segment N.val l) :
++    ¬ ∃ s∈unitInterval,translate (y:ℂ) (b.run s)=p.exit ∧
++      ∀ r∈Ico 0 s,translate (y:ℂ) (b.run r)∉c.trace := by
++  let E := closure p.side.opp.physicalRay
++  let T := unitInterval ∩ (translate (x:ℂ) ∘ l.run) ⁻¹' E
++  have hEc : IsClosed E := isClosed_closure
++  have hTc : IsCompact T := isCompact_Icc.inter_right (hEc.preimage ((N5_2.continuous_translate _).comp (N17_2Window.continuous_run l)))
++  have hCdisj : Disjoint (onSphere p.dom∪p.base) c.trace := disjoint_left.2 fun z hz hc=>
++    hz.elim (fun h=>(N6_6Region.dom_in hp h).2 hc) (fun h=>disjoint_left.1 hp.2.2.2.2.2.2.1 h hc)
++  have hExit : p.exit∈c.trace := by
++    rw [Pocket.exit,hp.2.2.2.2.1.1.2.2]
++    exact ⟨_,⟨hp.1.trans hp.2.1.le,hp.2.2.1⟩,rfl⟩
++  have hsafe (r : ℝ) (hr : r∈unitInterval) (he : r∉T) : translate (x:ℂ) (l.run r)∈half∪p.side.physicalRay := by
++    have hcl := translate_closure (by simp : (x:ℂ).im=0) (hl ⟨r,hr,rfl⟩)
++    have hn : translate (x:ℂ) (l.run r)∉E := fun h=>he ⟨hr,h⟩
++    by_cases hH : translate (x:ℂ) (l.run r)∈half
++    · exact Or.inl hH
++    · obtain ⟨a,ha⟩ := N4_5B.frontier_real ⟨hcl,hH⟩ (fun h=>hfin ⟨r,hr,translate_eq_pole h⟩)
++      have ha0 : a≠0 := fun h=>hn (ha.symm ▸ h ▸ N14_1.zero_mem_closure_ray _)
++      rcases N4_5H.ray_cases p.side ha0 with h|h
++      · exact Or.inr ⟨a,h,ha.symm⟩
++      · exact (hn (ha.symm ▸ subset_closure ⟨a,h,rfl⟩)).elim
++  rintro ⟨s,hs,hsExit,hsFirst⟩
++  by_cases hT : T.Nonempty
++  · obtain ⟨t,ht,hmin⟩ := hTc.exists_isMinOn hT continuous_id.continuousOn
++    have ht0 : 0<t := by
++      refine lt_of_le_of_ne ht.1.1 ?_
++      intro he
++      have hh := ht.2
++      change translate (x:ℂ) (l.run t)∈E at hh
++      rw [←he,show l.run 0=l.start from rfl,hl0] at hh
++      have hz : translate (x:ℂ) (pt 0)=realPt x := by change pt (0+(x:ℂ))=pt (x:ℂ); rw [zero_add]
++      rw [hz] at hh
++      rcases N14_1.closure_physicalRay p.side.opp hh with h|⟨a,ha,he⟩
++      · exact OnePoint.coe_ne_infty _ h
++      · have h := Complex.ofReal_injective (OnePoint.coe_injective he)
++        subst a
++        cases hps : p.side <;> simp_all [Side.opp,Side.sign,Side.ray] <;> linarith
++    have hpre (r : ℝ) (hr : r∈Ico 0 t) : translate (x:ℂ) (l.run r)∈half∪p.side.physicalRay :=
++      hsafe r ⟨hr.1,hr.2.le.trans ht.1.2⟩ (fun h=>hr.2.not_ge (isMinOn_iff.1 hmin _ h))
++    obtain ⟨r,hr,he,hrpre⟩ := prefix_transfer_at_limit hF hp hx h0 hw hv hb0 hb hbs hl0 hl hfin hrec ⟨ht0,ht.1.2⟩ hpre
++    have hPoint : translate (y:ℂ) (b.run r)=p.chart (translate (x:ℂ) (l.run t)) := by
++      rw [he]
++      change translate (y:ℂ) (translate (-(y:ℂ)) (p.chart (translate (x:ℂ) (l.run t))))=_
++      have hback (z : Sph) : translate (y:ℂ) (translate (-(y:ℂ)) z)=z := by
++        induction z using OnePoint.rec with
++        | infty => rfl
++        | coe z => change pt (z+ -(y:ℂ)+y)=pt z; rw [neg_add_cancel_right]
++      exact hback _
++    have hcontact : translate (y:ℂ) (b.run r)∈c.trace := by
++      rw [hPoint]
++      have hh := ht.2
++      change translate (x:ℂ) (l.run t)∈closure p.side.opp.physicalRay at hh
++      rcases N14_1.closure_physicalRay p.side.opp hh with hh|⟨a,ha,he⟩
++      · exact (hfin ⟨t,ht.1,translate_eq_pole hh⟩).elim
++      · rw [←he]
++        rcases (show 0≤p.side.opp.sign*a from ha).eq_or_lt with hz|hz
++        · have hzero : a=0 := by cases hps : p.side <;> simp_all [Side.opp,Side.sign]
++          rw [hzero,show realPt 0=pt 0 by simp [realPt],hp.2.2.2.2.1.1.2.1]
++          exact ⟨_,⟨hp.1,hp.2.1.le.trans hp.2.2.1⟩,rfl⟩
++        · exact N6_6Compose.opp_mem hp (by rw [N6_6.opp_sign,neg_mul] at hz; linarith)
++    have hne : translate (y:ℂ) (b.run r)≠p.exit := by
++      rw [hPoint,Pocket.exit]
++      intro h
++      have hh := hp.2.2.2.2.1.2 (translate_closure (by simp) (hl ⟨t,ht.1,rfl⟩)) N4_5.pole_mem_closure_half h
++      exact hfin ⟨t,ht.1,translate_eq_pole hh⟩
++    rcases lt_trichotomy r s with h|h|h
++    · exact hsFirst r ⟨hr.1,h⟩ hcontact
++    · subst s; exact hne hsExit
++    · exact disjoint_left.1 hCdisj (hrpre s ⟨hs.1,h⟩) (hsExit.symm ▸ hExit)
++  · have hh := full_safe_transfer hF hp hx h0 hw hv hb0 hb hl0 hl hfin hrec (fun r hr=>hsafe r hr (fun h=>hT ⟨r,h⟩))
++    exact disjoint_left.1 hCdisj (hh ⟨s,hs,rfl⟩) (hsExit.symm ▸ hExit)
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2ConditionalClosing.lean b/IGBlueprint/Lib/N5_2ConditionalClosing.lean
+new file mode 100644
+index 00000000..59b06173
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ConditionalClosing.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N5_2ConditionalBank
++import IGBlueprint.Lib.N5_2ClosingExclusion
++import IGBlueprint.Lib.N5_2FiniteLocalLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1 IGBlueprint.Lib.N5_2L IGBlueprint.Lib.N5_3
++
++/-- The conditional closing exclusion needs only the legal far genuine
++total and the actual available seed. Earlier inadmissible readings
++are allowed. -/
++theorem conditional_closing {k u v θ : ℝ} (hk : flowing k) {b : Steps} (hb : b.valid)
++    {Fset : Set {N : Nest // N.valid}} (hFc : Fset.Countable)
++    (hF : ∀ N : {N : Nest // N.valid},∀ K V : Set (closure half),IsCompact K → IsOpen V →
++      K⊆innerRelative N.val → outerRelative N.val⊆V →
++      ∃ M∈Fset,K⊆innerRelative M.val ∧ outerRelative M.val⊆V)
++    (G : (N : Fset) → Fld N.val.val.middle.inside → Curve)
++    (hG : ∀ N : Fset,∀ B : Launch,B.valid N.val.val → (⟨b.word k v θ,id,fun _=>0⟩ : Launch).matchesOn N.val.val k B →
++      ∀ᵐ H ∂B.word.field k,G N (B.localField N.val.val k H)=B.segment N.val.val (graphPath k B.word H))
++    {c : Curve} {p : Pocket} (hp : p.eligible (b.word k u θ) c)
++    (hxB : realPt (v-u)∈p.base)
++    (hv : (b.word k v θ).ready) {e : ℝ} (he : p.exit=realPt e) (heJ : e+u∉b.changes)
++    (hheight : -lam k<p.side.sign*(b.value (e+u)+θ*QuantumZipper.chiC k))
++    {Q : Measure HField} [IsProbabilityMeasure Q] (hQ : PocketFields k (b.word k u θ) c Q)
++    (hAmbient : ∀ᵐ H ∂Q,
++      let H' := pullAdd hWin (fun z=>z+(v-u:ℝ)) (fun _=>0) H
++      let C := graphPath k (b.word k v θ) H'
++      C.start=pt 0 ∧ C.trace⊆closure half ∧ C.Simple ∧
++      ∀ N : Fset,G N ((⟨b.word k v θ,id,fun _=>0⟩ : Launch).localField N.val.val k H')=
++        (⟨b.word k v θ,id,fun _=>0⟩ : Launch).segment N.val.val C) :
++    ∀ᵐ H ∂Q,
++      let C := graphPath k (b.word k v θ) (pullAdd hWin (fun z=>z+(v-u:ℝ)) (fun _=>0) H)
++      ¬ ∃ s∈unitInterval,translate ((v-u:ℝ):ℂ) (C.run s)=p.exit ∧
++        ∀ r∈Ico 0 s,translate ((v-u:ℝ):ℂ) (C.run r)∉c.trace := by
++  obtain ⟨_,⟨x,hx,rfl⟩,h0⟩ := hxB
++  let d := wordSteps k (pocketWord p (b.word k u θ) (-2))
++  let w := d.word k x 0
++  let L := fun H : HField=>graphPath k w (pullAdd hWin (fun z=>z+x) (fun _=>0) (p.inPocket k H))
++  have hw := pocket_ready_of_ambient hk.1 hb hp.1 hx h0 hv
++  obtain ⟨htot,hlegal⟩ := pocket_totals hk.1 hb hp.1 hx he heJ hheight
++  obtain ⟨hL,hRec⟩ := conditional_local_records hk hb hFc hF G hG hp hx h0 hw hQ hAmbient
++  have hNo : ∀ᵐ l ∂chordal k w,pole∉l.trace := by
++    cases hs : p.side with
++    | left => exact ae_noPole_of_right_total hk.1 hw (by simpa [hs,Side.opp] using htot) (by simpa [hs] using hlegal)
++    | right => exact ae_noPole_of_left_total hk.1 hw (by simpa [hs,Side.opp] using htot) (by simpa [hs] using hlegal)
++  have hlocal : ∀ᵐ l ∂chordal k w,l.start=pt 0 ∧ l.trace⊆closure half ∧ pole∉l.trace := by
++    filter_upwards [N15_1.ae_start_ready hk.1 hw,N3_2.ae_trace hk.1 hw.1,hNo] with l h1 h2 h3
++    exact ⟨h1,h2,h3⟩
++  rw [←hL.2] at hlocal
++  filter_upwards [ae_of_ae_map hL.1 hlocal,hRec] with H hloc hC
++  exact closing_excluded_from_records hF hp.1 hx h0 hv hw hC.1 hC.2.1 hC.2.2.1 hloc.1 hloc.2.1 hloc.2.2 hC.2.2.2
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2FiniteLocalLaw.lean b/IGBlueprint/Lib/N5_2FiniteLocalLaw.lean
+new file mode 100644
+index 00000000..adfd0df1
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2FiniteLocalLaw.lean
+@@ -0,0 +1,73 @@
++import IGBlueprint.Lib.N5_2PocketTotals
++import IGBlueprint.Lib.N5_2EntryAvoid
++import IGBlueprint.Lib.N15_3Mirror
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint
++
++/-- A ready word with right total minus two and legal left total has
++finite lifetime and therefore its path misses the pole everywhere. -/
++theorem ae_noPole_of_right_total {q : ℝ} (hq : 0<q) {w : Word} (hw : w.ready)
++    (hR : w.total .right= -2) (hL : -2<w.total .left) : ∀ᵐ c ∂chordal q w,pole∉c.trace := by
++  have hne : w.right.length≠0 := by
++    intro he
++    haveI : IsEmpty (Fin w.right.length) := ⟨fun i=>Nat.not_lt_zero i.val (he ▸ i.isLt)⟩
++    change (∑ i : Fin w.right.length,w.ρR i)= -2 at hR
++    simp at hR
++  let i : Fin w.right.length := ⟨w.right.length-1,by omega⟩
++  have hm (j : Fin w.right.length) : j ≤ i := by change j.val ≤ w.right.length-1; omega
++  have hi : 0<w.xR i := by
++    refine lt_of_le_of_ne (hw.1.2.2.2 i) ?_
++    intro he
++    have hall (j : Fin w.right.length) : w.xR j=0 := le_antisymm ((hw.1.2.2.1 (hm j)).trans_eq he.symm) (hw.1.2.2.2 j)
++    apply hw.2
++    right
++    change (∑ j ∈ Finset.univ.filter (fun j=>w.xR j=0),w.ρR j)≤ -2
++    simp only [hall,Finset.filter_true]
++    exact hR.le
++  have hlife := ae_finite_life_of_right_total hq hw hi hm hR.le hL
++  obtain ⟨e,X,hRun,hLaw⟩ := N2_6.isStageLaw_stageLaw hq hw.1
++  have hXm := hRun.1
++  have hX : AEMeasurable (Stage.path ∘ X) e.law := by
++    have hm := PathMeasurable.aemeasurable_path hq hw.1
++    rw [←hLaw.2] at hm
++    exact hm.comp_measurable hXm
++  have he : chordal q w=e.law.map (Stage.path ∘ X) := by
++    unfold chordal
++    rw [←hLaw.2]
++    exact AEMeasurable.map_map_of_aemeasurable (by rw [hLaw.2]; exact PathMeasurable.aemeasurable_path hq hw.1) hXm.aemeasurable
++  rw [he]
++  apply (ae_map_iff hX (N15_3.measurableSet_mem_trace' pole).compl).2
++  rw [←hLaw.2] at hlife
++  filter_upwards [ae_of_ae_map hXm.aemeasurable hlife,hRun.2.2] with ω hω hg
++  exact fun h=>hω.ne (N4_5ZE.life_top_of_pole hg.2 h)
++
++/-- Reflected version of the finite local law. -/
++theorem ae_noPole_of_left_total {q : ℝ} (hq : 0<q) {w : Word} (hw : w.ready)
++    (hL : w.total .left= -2) (hR : -2<w.total .right) : ∀ᵐ c ∂chordal q w,pole∉c.trace := by
++  have hTot (s : Side) : w.swap.total s=w.total s.opp := by
++    obtain ⟨r,hr,he⟩ := ((eventually_cum_total w.swap s).and (eventually_cum_total w s.opp)).exists
++    rw [←hr,←he,N5_4.cum_swap]
++  have hw' : w.swap.ready := N61_1.ready_of (N15_3.ordered_swap hw.1) (fun s=>by
++    have he := hw.2
++    rw [N5_4.cum_swap]
++    cases s with
++    | left => change -2<w.cum .right 0; by_contra h; apply he; right; rw [N61_1.sum_filter_right]; exact le_of_not_gt h
++    | right => change -2<w.cum .left 0; by_contra h; apply he; left; rw [N61_1.sum_filter_left]; exact le_of_not_gt h)
++  have h := ae_noPole_of_right_total hq hw' (by rw [hTot]; exact hL) (by rw [hTot]; exact hR)
++  rw [N15_3.chordal_swap hq hw.1] at h
++  have he := ae_of_ae_map (N1_1.measurable_cmap N1_1.iso_mirror).aemeasurable h
++  filter_upwards [he] with c hc
++  intro h
++  apply hc
++  obtain ⟨r,hr,he⟩ := h
++  refine ⟨r,hr,?_⟩
++  rw [N1_3.run_cmap,he]
++  rfl
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2FullSafeTransfer.lean b/IGBlueprint/Lib/N5_2FullSafeTransfer.lean
+new file mode 100644
+index 00000000..728dfa85
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2FullSafeTransfer.lean
+@@ -0,0 +1,83 @@
++import IGBlueprint.Lib.N5_2BankTransfer
++import IGBlueprint.Lib.N4_6ClosedHit
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1 IGBlueprint.Lib.N5_2L
++
++/-- If the entire finite local path lies inside the genuine region,
++its matched physical record is the entire ambient path. In particular
++the latter cannot continue to the pocket closing vertex. -/
++theorem full_safe_transfer {Fset : Set {N : Nest // N.valid}}
++    (hF : ∀ N : {N : Nest // N.valid},∀ K V : Set (closure half),IsCompact K → IsOpen V →
++      K⊆innerRelative N.val → outerRelative N.val⊆V →
++      ∃ M∈Fset,K⊆innerRelative M.val ∧ outerRelative M.val⊆V)
++    {p : Pocket} {c b l : Curve} (hp : p.ofChord c) {x y : ℝ} (hx : x∈p.side.ray)
++    (h0 : p.chart (realPt x)=realPt y) {w v : Word} (hw : w.ready) (hv : v.ready)
++    (hb0 : b.start=pt 0) (hb : b.trace⊆closure half)
++    (hl0 : l.start=pt 0) (hl : l.trace⊆closure half) (hfin : pole∉l.trace)
++    (hrec : ∀ N∈Fset,MapsTo (translate (y:ℂ)) (closure (onSphere N.val.outer.inside)) (onSphere p.dom∪p.base) →
++      (⟨w,id,fun _=>0⟩ : Launch).segment N.val b =
++      (⟨v,embedAt (InverseOn p.chart (closure half)) y x,
++        fun z=> -p.arg (localCoord (InverseOn p.chart (closure half)) (z+y))⟩ : Launch).segment N.val l)
++    (hbefore : ∀ r∈unitInterval,translate (x:ℂ) (l.run r)∈half∪p.side.physicalRay) :
++    MapsTo (translate (y:ℂ)) b.trace (onSphere p.dom∪p.base) := by
++  let F := embedAt p.chart x y
++  let A : Launch := ⟨v,embedAt (InverseOn p.chart (closure half)) y x,
++    fun z=> -p.arg (localCoord (InverseOn p.chart (closure half)) (z+y))⟩
++  obtain ⟨N,hN,hcover,hSafe⟩ := safe_prefix_buffer hF hp hx h0 hl hfin unitInterval.one_mem hbefore
++  let D := N.val.inner.edge.trace
++  have hAr : A.valid N.val := pocket_inverse_launch hp N.property hv h0 hSafe
++  have hInv (z : Sph) (hz : z∈closure (onSphere N.val.outer.inside)) : F (A.embed z)=z := inverse_buffer hp hSafe z hz
++  have havoid : Disjoint l.trace (A.embed '' D) := by
++    refine disjoint_left.2 ?_
++    rintro _ ⟨r,hr,rfl⟩ ⟨z,hz,he⟩
++    have hzc : z∈closure (onSphere N.val.outer.inside) := closure_inner_subset N.property
++      (frontier_subset_closure (frontier_of_valid N.property.1 ▸ Or.inl hz))
++    apply (hcover r hr).2
++    change F (l.run r)∈D
++    rw [←he,hInv z hzc]
++    exact hz
++  have hLthrough : l.through (A.embed '' D)=l := by
++    rw [Curve.through,N2_9.firstTime_eq_one,N1_1.part_zero_one]
++    intro u hu
++    exact disjoint_left.1 havoid ⟨u,u.2,(N1_2.run_eq_rep l u)⟩ hu
++  obtain ⟨hK,hseg⟩ := launch_segment_map_spec N.property hAr hl0 hl
++  rw [hLthrough] at hseg
++  have hId := launch_segment_map_spec N.property (launch_valid_id N.property hw) hb0 hb
++  have hId' : (⟨w,id,fun _=>0⟩ : Launch).segment N.val b=b.through D := by
++    have he := hId.2
++    change (((⟨w,id,fun _=>0⟩ : Launch).segment N.val b).map id)=b.through (id '' D) at he
++    simpa only [N1_1.map_id,image_id] using he
++  have hsegEq : b.through D=A.segment N.val l := hId'.symm.trans (hrec N hN hSafe)
++  have htr := congrArg Curve.trace hseg
++  rw [trace_map_compact isClosed_closure.isCompact hK hAr.2.2.1] at htr
++  have hBavoid : Disjoint (b.through D).trace D := by
++    refine disjoint_left.2 fun z hz hzD=>?_
++    rw [hsegEq] at hz
++    have hzK := hK hz
++    have hzl : A.embed z∈l.trace := htr ▸ mem_image_of_mem _ hz
++    obtain ⟨r,hr,he⟩ := hzl
++    have hh : F (l.run r)=z := by rw [he,hInv z hzK]
++    apply (hcover r hr).2
++    change F (l.run r)∈D
++    rw [hh]
++    exact hzD
++  have hBthrough : b.through D=b := by
++    have hbd : Disjoint b.trace D := by
++      by_contra h
++      have hh := N4_6ClosedHit.first_hits (isCompact_trace N.val.inner.edge).isClosed h
++      have ht := firstTime_mem b D
++      exact disjoint_left.1 hBavoid (by rw [Curve.through,N15_1.trace_part b le_rfl ht.1 ht.2]; exact ⟨_,⟨ht.1,le_rfl⟩,rfl⟩) hh
++    rw [Curve.through,N2_9.firstTime_eq_one,N1_1.part_zero_one]
++    intro u hu
++    exact disjoint_left.1 hbd ⟨u,u.2,N1_2.run_eq_rep b u⟩ hu
++  intro z hz
++  apply hSafe
++  apply hK
++  rwa [←hsegEq,hBthrough]
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2JointClosing.lean b/IGBlueprint/Lib/N5_2JointClosing.lean
+new file mode 100644
+index 00000000..bc87c7d0
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2JointClosing.lean
+@@ -0,0 +1,106 @@
++import IGBlueprint.Lib.N5_2JointBank
++import IGBlueprint.Lib.N5_2ConditionalClosing
++import InteractingSLE.Spec.Exist.StagedLaw2State
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N5_2L IGBlueprint.Lib.N3_2 IGBlueprint.Lib.N5_3
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++open InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++def incidentExit (s : Side) (y : ℝ) (c : Curve) : Sph := wallChartAt s y c ⟨pole,N17_2Chart.pole_mem⟩
++
++theorem measurable_incidentExit (s : Side) (y : ℝ) : Measurable (incidentExit s y) :=
++  (ContinuousMap.measurable_eval _).comp (measurable_wallChartAt s y)
++
++/-- The measurable closing condition excludes a first contact at a
++finite closing with an admissible outward height and no original jump. -/
++def ClosingEvent (k u v θ : ℝ) (b : Steps) (s : Side) (c d : Curve) : Prop :=
++  let y := v-u
++  let I := incidentClock s y c
++  let z := incidentExit s y c
++  let e := (value z).re
++  incidentAvailable s y c → I.2<1 → z=realPt e → e+u∉b.changes →
++    -lam k<s.sign*(rightLim b.value (e+u)+θ*QuantumZipper.chiC k) → firstPhysical y c d≠z
++
++theorem measurable_ClosingEvent {k u v θ : ℝ} {b : Steps} (hb : b.valid) (s : Side) :
++    MeasurableSet {p : Curve×Curve | ClosingEvent k u v θ b s p.1 p.2} := by
++  let y := v-u
++  have hI := (measurable_incidentClock s y).comp (measurable_fst : Measurable (Prod.fst : Curve×Curve→Curve))
++  have hZ := (measurable_incidentExit s y).comp (measurable_fst : Measurable (Prod.fst : Curve×Curve→Curve))
++  have he := Complex.continuous_re.measurable.comp (N1_1.measurable_value.comp hZ)
++  have heU := he.add_const u
++  have hread : Measurable (fun p : Curve×Curve=>s.sign*(rightLim b.value ((value (incidentExit s y p.1)).re+u)+θ*QuantumZipper.chiC k)) :=
++    measurable_const.mul (((Exist.StagedLaw.measurable_rightLim_of_pcbd hb).comp heU).add_const (θ*QuantumZipper.chiC k))
++  have h1 : MeasurableSet {p : Curve×Curve | incidentAvailable s y p.1} :=
++    (measurable_incidentAvailable s y).preimage measurable_fst
++  have h2 : MeasurableSet {p : Curve×Curve | (incidentClock s y p.1).2<1} :=
++    measurableSet_lt hI.snd measurable_const
++  have h3 : MeasurableSet {p : Curve×Curve | incidentExit s y p.1=realPt (value (incidentExit s y p.1)).re} :=
++    measurableSet_eq_fun hZ (N4_5ZE.continuous_realPt.measurable.comp he)
++  have h4 : MeasurableSet {p : Curve×Curve | (value (incidentExit s y p.1)).re+u∈b.changes} :=
++    b.changes.finite_toSet.measurableSet.preimage heU
++  have h5 : MeasurableSet {p : Curve×Curve | -lam k<s.sign*
++      (rightLim b.value ((value (incidentExit s y p.1)).re+u)+θ*QuantumZipper.chiC k)} :=
++    measurableSet_lt measurable_const hread
++  have h6 : MeasurableSet {p : Curve×Curve | firstPhysical y p.1 p.2=incidentExit s y p.1} :=
++    measurableSet_eq_fun (measurable_firstPhysical y) hZ
++  convert h1.compl.union (h2.compl.union (h3.compl.union (h4.union (h5.compl.union h6.compl)))) using 1
++  ext p
++  simp only [ClosingEvent,y,mem_setOf_eq,mem_union,mem_compl_iff,imp_iff_not_or,not_not]
++
++/-- Joint closing exclusion with the actual conditional holder field. -/
++theorem ae_paired_closing {k u v θ : ℝ} (hk : flowing k) (h41 : N4_6.Launch41 k) {b : Steps} (hb : b.valid)
++    (hu : (b.word k u θ).ready) (hv : (b.word k v θ).ready) {s : Side} (hy : v-u∈s.ray)
++    (hLaw : HasLawOn ((b.word k u θ).field k) (pullAdd hWin (fun z=>z+(v-u:ℝ)) (fun _=>0)) ((b.word k v θ).field k)) :
++    ∀ᵐ z ∂paired k (b.word k u θ),
++      ClosingEvent k u v θ b s z.1 (graphPath k (b.word k v θ) (pullAdd hWin (fun z=>z+(v-u:ℝ)) (fun _=>0) z.2)) := by
++  let P := paired k (b.word k u θ)
++  haveI : IsProbabilityMeasure P := N4_5K.isProb_paired ⟨hk.1,hk.2.le⟩ hu
++  obtain ⟨Fset,hFc,hF,G,hG,hQ⟩ := fixed_conditional_comparison hk h41 hu hv hLaw
++  have hc : ∀ᵐ c ∂P.map Prod.fst,c.Simple := by rw [N4_5ZT.paired_fst hk.1 hu.1]; exact ae_chordal_simple_ready hk hu
++  let D := fun H : HField=>graphPath k (b.word k v θ) (pullAdd hWin (fun z=>z+(v-u:ℝ)) (fun _=>0) H)
++  have hd : Measurable D := (N5_4.fieldGraph_graphPath hk.1 hv.1).1.comp (measurable_recenter _)
++  have hm : MeasurableSet {z : Curve×HField | ClosingEvent k u v θ b s z.1 (D z.2)} :=
++    (measurable_ClosingEvent (k := k) (u := u) (v := v) (θ := θ) hb s).preimage (measurable_fst.prodMk (hd.comp measurable_snd))
++  change ∀ᵐ z ∂P,ClosingEvent k u v θ b s z.1 (D z.2)
++  rw [show P=P.fst ⊗ₘ P.condKernel by exact (P.disintegrate P.condKernel).symm]
++  apply Measure.ae_compProd_of_ae_ae hm
++  filter_upwards [hQ,hc] with c hQ hc
++  let z := incidentExit s (v-u) c
++  let e := (value z).re
++  by_cases h : incidentAvailable s (v-u) c ∧ (incidentClock s (v-u) c).2<1 ∧ z=realPt e ∧ e+u∉b.changes ∧
++      -lam k<s.sign*(rightLim b.value (e+u)+θ*QuantumZipper.chiC k)
++  · obtain ⟨p,hp,hside,hchart,hmark,hfirst,hlast⟩ := incidentAvailable_spec hc h.1
++    have hpE : p.eligible (b.word k u θ) c := ⟨hp,Or.inl (hlast ▸ h.2.1)⟩
++    have hx : s.sign∈p.side.ray := by rw [hside]; change 0<s.sign*s.sign; rw [N6_6.sign_mul_self]; norm_num
++    have hxB : realPt (v-u)∈p.base := ⟨_,⟨_,hx,rfl⟩,hmark⟩
++    have he : p.exit=z := by rw [Pocket.exit,hchart,fill_at _ N17_2Chart.pole_mem]; rfl
++    have hheight : -lam k<p.side.sign*(b.value (e+u)+θ*QuantumZipper.chiC k) := by
++      rw [hside,←Exist.StagedLaw.rightLim_eq_of_notMem hb h.2.2.2.1]
++      exact h.2.2.2.2
++    have hh := conditional_closing hk hb hFc hF G hG hpE hxB hv (he.trans h.2.2.1) h.2.2.2.1 hheight hQ.1 hQ.2
++    filter_upwards [hh] with H hC
++    intro _ _ _ _ _
++    intro hEq
++    let E := (c.map (translate (-((v-u:ℝ):ℂ)))).trace
++    let t := (D H).firstTime E
++    have ht := N4_1.firstTime_mem (D H) E
++    have hhit : translate ((v-u:ℝ):ℂ) ((D H).run t)=p.exit := hEq.trans he.symm
++    have hE : E=translate (-((v-u:ℝ):ℂ)) '' c.trace :=
++      N4_1.trace_map_compact (N4_1.isCompact_trace c) subset_rfl (continuous_translate _).continuousOn
++    refine hC ⟨t,ht,hhit,?_⟩
++    intro r hr hcontact
++    have hh : (D H).run r∈E := by
++      rw [hE]
++      refine ⟨_,hcontact,?_⟩
++      induction (D H).run r using OnePoint.rec with
++      | infty => rfl
++      | coe z => change pt (z+((v-u:ℝ):ℂ)+ -((v-u:ℝ):ℂ))=pt z; rw [add_neg_cancel_right]
++    exact hr.2.not_ge (N4_1.firstTime_le ⟨hr.1,hr.2.le.trans ht.2⟩ hh)
++  · exact Eventually.of_forall fun H h1 h2 h3 h4 h5=> (h ⟨h1,h2,h3,h4,h5⟩).elim
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketTotals.lean b/IGBlueprint/Lib/N5_2PocketTotals.lean
+new file mode 100644
+index 00000000..58ad101d
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketTotals.lean
+@@ -0,0 +1,133 @@
++import IGBlueprint.Lib.N5_2PocketReady
++import IGBlueprint.Lib.N5_2PocketDeath
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N5_3
++
++private theorem finite_eventually_avoid {S : Set ℝ} (hS : S.Finite) {a b : ℝ} (hb : b≠0) :
++    ∀ᶠ r in atTop,a+b*r∉S := by
++  have hI : Function.Injective (fun r : ℝ=>a+b*r) := fun r t he=>mul_left_cancel₀ hb (add_left_cancel he)
++  obtain ⟨M,hM⟩ := (hS.preimage hI.injOn).bddAbove
++  filter_upwards [eventually_gt_atTop M] with r hr
++  exact fun h=>hr.not_ge (hM h)
++
++/-- At large radius the cumulative is the full finite weight. -/
++theorem eventually_cum_total (w : Word) (s : Side) : ∀ᶠ r in atTop,w.cum s r=w.total s := by
++  let M := ∑ i : Fin (w.atSide s).length, |((w.atSide s).get i).1|
++  filter_upwards [eventually_ge_atTop M] with r hr
++  unfold Word.cum Word.total
++  apply Finset.sum_congr rfl
++  intro i hi
++  exact if_pos ((Finset.single_le_sum (f := fun j : Fin (w.atSide s).length=>|((w.atSide s).get j).1|)
++    (fun j _=>abs_nonneg _) hi).trans hr)
++
++/-- At sufficiently far genuine boundary points, the recentered word's
++height is exactly its total-weight height. -/
++theorem eventual_total_height {k : ℝ} (hk : 0<k) {d : Steps} (hd : d.valid) (x : ℝ) (s : Side) :
++    ∀ᶠ r in atTop,d.value (x+s.sign*r)=s.sign*lam k*(1+(d.word k x 0).total s) := by
++  let w := d.word k x 0
++  have hw := word_ordered d k x 0
++  have hsign : s.sign≠0 := by cases s <;> simp [Side.sign]
++  filter_upwards [eventually_cum_total w s,eventually_gt_atTop (0:ℝ),
++    finite_eventually_avoid (marks_finite w) (a := 0) hsign,
++    finite_eventually_avoid d.changes.finite_toSet (a := x) hsign] with r htot hr hm hdJ
++  have hm' : s.sign*r∉w.marks := by simpa using hm
++  have hs0 : s.sign*r≠0 := mul_ne_zero hsign hr.ne'
++  have he := heights_flowWord hk hd x 0 (s.sign*r) hs0 (by simpa [add_comm] using hdJ)
++  rw [zero_mul,add_zero,show s.sign*r+x=x+s.sign*r by ring] at he
++  cases s with
++  | left =>
++    change w.heights k (-1*r)=d.value (x+(-1)*r) at he
++    change d.value (x+(-1)*r)=(-1)*lam k*(1+w.total .left)
++    rw [←he,heights_left (w := w) hw k (x := -1*r) (by linarith) (fun i hi=>hm' (Or.inr (Or.inl ⟨i,hi⟩)))]
++    simp only [Side.sign,neg_one_mul,abs_neg,abs_of_pos hr]
++    rw [htot]
++  | right =>
++    change w.heights k (1*r)=d.value (x+1*r) at he
++    change d.value (x+1*r)=1*lam k*(1+w.total .right)
++    rw [←he,heights_right hw k (by positivity)]
++    simp only [Side.sign,one_mul]
++    rw [htot]
++
++/-- The total on the opposite bank is exactly minus two, while the
++far genuine total is legal if the finite physical closing endpoint
++has an admissible reading in the original continuation's angle. -/
++theorem pocket_totals {k u θ : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    {c : Curve} {p : Pocket} (hp : p.ofChord c) {x e : ℝ} (hx : x∈p.side.ray)
++    (he : p.exit=realPt e) (heJ : e+u∉b.changes)
++    (hHeight : -lam k<p.side.sign*(b.value (e+u)+θ*QuantumZipper.chiC k)) :
++    let d := wordSteps k (pocketWord p (b.word k u θ) (-2))
++    let w := d.word k x 0
++    w.total p.side.opp= -2 ∧ -2<w.total p.side := by
++  intro d w
++  have hsign : p.side.sign≠0 := by cases p.side <;> simp [Side.sign]
++  have hsgn : p.side.sign*p.side.sign=1 := N6_6.sign_mul_self _
++  have hlam := lam_pos hk
++  have htail : Tendsto (fun r : ℝ=>p.atReal (x+p.side.sign*r)+u) atTop (𝓝 (e+u)) := by
++    have h := (N4_5ZE.tendsto_exit hp).comp (tendsto_atTop_add_const_right _ (p.side.sign*x) tendsto_id)
++    have h' : Tendsto (fun r : ℝ=>p.chart (realPt (x+p.side.sign*r))) atTop (𝓝 (realPt e)) := by
++      rw [he] at h
++      apply h.congr'
++      filter_upwards with r
++      have harg : p.side.sign*(r+p.side.sign*x)=x+p.side.sign*r := by
++        rw [mul_add,←mul_assoc,hsgn,one_mul]
++        ring
++      change p.chart (realPt (p.side.sign*(r+p.side.sign*x)))=p.chart (realPt (x+p.side.sign*r))
++      rw [harg]
++    have h'' := (Complex.continuous_re.continuousAt.comp (N4_5.continuousAt_value (OnePoint.coe_ne_infty (e:ℂ)))).tendsto.comp h'
++    exact h''.add_const u
++  have hVal : ∀ᶠ r in atTop, b.value (p.atReal (x+p.side.sign*r)+u)=b.value (e+u) := htail (hb _ heJ)
++  obtain ⟨S,hS,hread⟩ := pocket_height_read (u := u) (v := u) (θ := θ) hk hb hp
++  have hgood : ∀ᶠ r in atTop, x+p.side.sign*r∈p.side.ray := by
++    filter_upwards [eventually_gt_atTop (-(p.side.sign*x))] with r hr
++    change 0<p.side.sign*(x+p.side.sign*r)
++    rw [mul_add,←mul_assoc,hsgn,one_mul]
++    linarith
++  have hfar : -2<w.total p.side := by
++    obtain ⟨r,ht,hv,hr,ha⟩ := (eventual_total_height (d := d) hk (wordSteps_valid k _) x p.side).and (hVal.and (hgood.and (finite_eventually_avoid hS (a := x) hsign))) |>.exists
++    have hdv := (hread _ hr ha).2.2.2
++    rw [ht,hv] at hdv
++    have hh := congrArg (fun z=>p.side.sign*z) hdv
++    rw [←mul_assoc,←mul_assoc,hsgn,one_mul] at hh
++    by_contra hn
++    have hnn : 0≤-(w.total p.side+2) := by linarith
++    nlinarith [mul_nonneg hlam.le hnn]
++  refine ⟨?_,hfar⟩
++  have hOpp : ∀ᶠ r in atTop,x+p.side.opp.sign*r∈p.side.opp.ray := by
++    filter_upwards [eventually_gt_atTop (-(p.side.opp.sign*x))] with r hr
++    change 0<p.side.opp.sign*(x+p.side.opp.sign*r)
++    rw [mul_add,←mul_assoc,N6_6.sign_mul_self,one_mul]
++    linarith
++  obtain ⟨r,hr,hopp⟩ := ((eventual_total_height (d := d) hk (wordSteps_valid k _) x p.side.opp).and hOpp).exists
++  let z := x+p.side.opp.sign*r
++  have hz : z∉p.changes (b.word k u θ) := by
++    have hsg := N6_6.opp_sign p.side
++    have h : 0<p.side.opp.sign*z := hopp
++    have hn : z∉p.side.ray := by intro hy; change 0<p.side.sign*z at hy; rw [hsg,neg_mul] at h; linarith
++    have hz0 : z≠0 := by intro he; rw [he,mul_zero] at h; linarith
++    simp only [Pocket.changes,mem_insert_iff,mem_setOf_eq,hz0,hn,false_and,or_false,not_false_eq_true]
++  have hh : d.value z=p.side.sign*lam k := by
++    change (pocketWord p (b.word k u θ) (-2)).heights k z=_
++    rw [pocketWord_heights_eqOn (word_ordered b k u θ) hp hz,Pocket.pocketHeights]
++    have hn : z∉p.side.ray := by
++      intro hz'; change 0<p.side.sign*z at hz'
++      change 0<p.side.opp.sign*z at hopp
++      rw [N6_6.opp_sign,neg_mul] at hopp
++      linarith
++    rw [if_neg hn]
++  change d.value z=p.side.opp.sign*lam k*(1+w.total p.side.opp) at hr
++  rw [hh,N6_6.opp_sign] at hr
++  have hh' : lam k= -lam k*(1+w.total p.side.opp) := by
++    calc
++      lam k=p.side.sign*(p.side.sign*lam k) := by rw [←mul_assoc,hsgn,one_mul]
++      _=p.side.sign*(-p.side.sign*lam k*(1+w.total p.side.opp)) := congrArg (fun z=>p.side.sign*z) hr
++      _= -(p.side.sign*p.side.sign)*lam k*(1+w.total p.side.opp) := by ring
++      _= -lam k*(1+w.total p.side.opp) := by rw [hsgn]; ring
++  nlinarith [mul_pos hlam (show 0<(1:ℝ) from zero_lt_one)]
++
++end IGBlueprint.Lib.N5_2

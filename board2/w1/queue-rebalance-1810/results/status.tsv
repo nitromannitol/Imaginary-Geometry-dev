@@ -1,0 +1,17 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+Audit-N22_1WienerPathJoint	PASS
+Audit-N22_1AbsoluteSampleCode	PASS
+Audit-N22_1TransferRayAE	PASS
+Audit-N22_1DecodedFiberRead	PASS
+Audit-N22_1SlabAllTests	PASS
+Audit-N22_1AbsoluteCompletedPathLaw	PASS
+Audit-N22_1PuncturedTestApprox	PASS
+Audit-N22_1TruncatedTraceUnique	PASS
+N22_1SlabMeanProcessDataDraft	FAIL
+N22_1MeanDifferenceClockDraft	FAIL
+N22_1CompletedMeanDifferenceZeroDraft	FAIL
+N22_1AbsoluteInnovationReaderLastDraft	FAIL
+N22_1PuncturedFieldApproxDraft	FAIL
+N22_1JointEqFromPuncturedCharDraft	FAIL
+N22_1TerminalGaussianJointEqDraft	FAIL

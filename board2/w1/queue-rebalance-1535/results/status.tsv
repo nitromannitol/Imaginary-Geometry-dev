@@ -1,0 +1,17 @@
+ActualGroup	PASS
+Audit-N22_1BaselineScalarReader	PASS
+Audit-N22_1StoppedModeClock	PASS
+Audit-N22_1BufferedCollar	PASS
+Audit-N22_1FullSeamScalar	PASS
+Audit-N22_1ExteriorPredictor	PASS
+Audit-N22_1GroundedMeanReplateau	PASS
+N22_1PlaneTwistStoppedCalcDraft	PASS
+N22_1InnerKilledScalarFinalDraft	PASS
+N22_1OuterProperRetainedFinalDraft	PASS
+N22_1GroundedHarmonicFixedDraft	FAIL
+N22_1ExteriorGivenCollarAeDraft	PASS
+N22_1SplitRetainedExteriorFixedDraft	PASS
+N22_1GivenResampleMarginalFixedDraft	PASS
+N22_1RealInnovationRecoverSpaceDraft	FAIL
+N22_1ExteriorMeanPinLimitDraft	PASS
+N22_1SeamCollarDataDraft	FAIL

@@ -1,0 +1,230 @@
+commit baca846c2bfc737867323fb25194f5fab6289069
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:31:05 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:31:05 2026 -0500
+
+    Verify full Gaussian law identification and common scalar readers.
+
+diff --git a/IGBlueprint/Lib/N22_1CommonAmbientReader.lean b/IGBlueprint/Lib/N22_1CommonAmbientReader.lean
+new file mode 100644
+index 0000000..2104306
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CommonAmbientReader.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N22_1AmbientReaderGeneral
++import IGBlueprint.Lib.N22_1CommonGaussian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace
++open scoped RealInnerProductSpace ENNReal NNReal
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss LQGMetric.MarkovGermVer
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint InteractingSLE.GFF
++
++/-- Two intrinsic killed Gaussian fields with common collar projection
++tests, equal residual variances and a convergent tested mean difference
++have exactly the same conditional scalar Gaussian kernel. -/
++theorem common_ambient_reader_of_projection {Ω Ξ : Type} [MeasurableSpace Ω] [MeasurableSpace Ξ]
++    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ξ} [IsProbabilityMeasure Q]
++    {V D Y : Window} (hV : ZBAdmissible V) (hD : ZBAdmissible D)
++    {h : Ω→PlaneField} (hh : IsZBGFFExtOn V ⊤ h P)
++    {g : Ξ→PlaneField} (hg : IsZBGFFExtOn D ⊤ g Q)
++    {H : Ω→Fld Y} (hH : Measurable H) (M : Fld Y)
++    (hH' : ∀ ω ψ,H ω ψ=h ω (testIncl Y ⊤ ψ)+M ψ)
++    {G : Ξ→Fld Y} (hG : Measurable G) (N : Fld Y)
++    (hG' : ∀ ω ψ,G ω ψ=g ω (testIncl Y ⊤ ψ)+N ψ)
++    (φ : PlaneTest) (χ : ℕ→Test Y)
++    (w : gradClosure V (zeroSpace V)) (v : gradClosure D (zeroSpace D))
++    (hw : ∀ ψ : Test Y,⟪ambientVector V (testIncl Y ⊤ ψ),w⟫=0)
++    (hv : ∀ ψ : Test Y,⟪ambientVector D (testIncl Y ⊤ ψ),v⟫=0)
++    (hn : ‖w‖=‖v‖)
++    (hW : Tendsto (fun i=>ambientVector V (testIncl Y ⊤ (χ i))) atTop
++      (𝓝 (ambientVector V φ-w)))
++    (hV' : Tendsto (fun i=>ambientVector D (testIncl Y ⊤ (χ i))) atTop
++      (𝓝 (ambientVector D φ-v)))
++    (m n : ℝ) (hM : Tendsto (fun i=>N (χ i)-M (χ i)) atTop (𝓝 (n-m))) :
++    ∃ r : Fld Y→ℝ,Measurable r ∧
++      Given P H (fun ω=>h ω φ+m) (fun y=>gaussianReal (r y) (‖v‖^2).toNNReal) ∧
++      Given Q G (fun ω=>g ω φ+n) (fun y=>gaussianReal (r y) (‖v‖^2).toNNReal) := by
++  obtain ⟨X,E,hE,hEI,hEL,hX,hEval⟩ := ambient_reader_data_of_orth hV hh M hH' φ χ w hw hW
++  obtain ⟨Z,F,hF,hFI,hFL,hZ,hGval⟩ := ambient_reader_data_of_orth hD hg N hG' φ χ v hv hV'
++  rw [hn] at hEL
++  exact common_conditional_gaussian_reader hH hG (fun i=>measurable_distOn_apply (χ i))
++    (fun i=>M (χ i)) (fun i=>N (χ i)) m n hX hZ hM hE hF hEI hFI _ hEL hFL
++    (hEval.mono fun _ hx=>congrArg (fun z=>z+m) hx) (hGval.mono fun _ hx=>congrArg (fun z=>z+n) hx)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CommonShiftGaussian.lean b/IGBlueprint/Lib/N22_1CommonShiftGaussian.lean
+new file mode 100644
+index 0000000..164104a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CommonShiftGaussian.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N22_1CommonShiftReader
++import IGBlueprint.Lib.N22_1ShiftedGaussianReader
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_2 LQGMetric
++
++/-- Common Gaussian projection data identify a single conditional
++kernel for a proper field and the real unpinned plane intensity. The
++observed translate is retained in the reader at every real pin. -/
++theorem common_shifted_conditional_gaussian {Ω Ξ : Type}
++    [MeasurableSpace Ω] [MeasurableSpace Ξ] {P : Measure Ω} [IsProbabilityMeasure P]
++    {Q : Measure Ξ} [IsProbabilityMeasure Q] {Y : Window}
++    {H : Ω→Fld Y} {G : Ξ→Fld Y} (hH : Measurable H) (hG : Measurable G)
++    (φ : ℕ→Test Y) (k : ℝ) (hφ : ∀ n,mass (φ n)=k)
++    (a b : ℕ→ℝ) (m n : ℝ) {X E : Ω→ℝ} {Z D L : Ξ→ℝ} {F : Ω×ℝ→ℝ}
++    (hX : TendstoInMeasure P (fun i ω=>H ω (φ i)-a i) atTop X)
++    (hZ : TendstoInMeasure Q (fun i ω=>G ω (φ i)-b i) atTop Z)
++    (hDiff : Tendsto (fun i=>b i-a i) atTop (𝓝 (n-m)))
++    (hE : Measurable E) (hD : Measurable D) (hEI : IndepFun H E P) (hDI : IndepFun G D Q)
++    (v : ℝ≥0) (hEL : P.map E=gaussianReal 0 v) (hDL : Q.map D=gaussianReal 0 v)
++    (hF : F=ᵐ[P.prod volume] fun x=>X x.1+E x.1+m+k*x.2)
++    (hL : L=ᵐ[Q] fun ω=>Z ω+D ω+n) :
++    ∃ r : Fld Y→ℝ,Measurable r ∧
++      Given (P.prod volume) (fun x=>shift (H x.1) x.2) F (fun y=>gaussianReal (r y) v) ∧
++      Given Q G L (fun y=>gaussianReal (r y) v) := by
++  obtain ⟨r,hr,hPr,hQr⟩ := common_shift_predictor_read φ k hφ a b m n hX hZ hDiff
++  refine ⟨r,hr,?_,?_⟩
++  · have hRm : Measurable (fun z : Fld Y×ℝ=>shift z.1 z.2) := measurable_shift_eval.comp measurable_swap
++    apply given_shifted_gaussian_reader hH hE hEI hEL hRm hr
++    have hPr' : ∀ᵐ x∂P.prod (volume:Measure ℝ),∀ c,r (shift (H x.1) c)=X x.1+m+k*c :=
++      Measure.quasiMeasurePreserving_fst.ae hPr
++    filter_upwards [hF,hPr'] with x hx hy
++    rw [hx,hy]
++    ring
++  · apply given_gaussian_of_reader hG hD hDI hDL hr
++    filter_upwards [hL,hQr] with x hx hy
++    rw [hx,hy]
++    ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneAmbientLawCountable.lean b/IGBlueprint/Lib/N22_1PlaneAmbientLawCountable.lean
+new file mode 100644
+index 0000000..f11665a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneAmbientLawCountable.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.Lib.N22_1PlaneAmbientLaw
++import SupercriticalConformalCovariance.Markov.GeneralLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped ENNReal NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N25_2 N21_2 LQGMetric InteractingSLE.GFF
++
++/-- Any complete Gaussian kernel on a geometrically admissible plane
++complement equals the intrinsic zero extension translated by its full
++distributional mean. -/
++theorem plane_gaussian_law_eq_of_comb {V : Window} (hV : ZBAdmissible V)
++    {K : Measure PlaneField} [IsProbabilityMeasure K] (M : PlaneField)
++    (hK : ∀ c : CoordJ, K.map (fun T=>T (comb ⊤ c))=gaussianReal (M (comb ⊤ c)) (greenCov (points V) (comb ⊤ c) (comb ⊤ c)).toNNReal) :
++    ∃ ν : Measure PlaneField,IsProbabilityMeasure ν ∧ IsZBGFFExtOn V ⊤ id ν ∧
++      K=ν.map (fun T=>T+M) := by
++  obtain ⟨ν,hν,hZ,hChar⟩ := exists_plane_ambient_zb_law hV
++  letI := hν
++  haveI : IsProbabilityMeasure (ν.map (fun T=>T+M)) := inferInstance
++  refine ⟨ν,hν,hZ,?_⟩
++  apply fld_measure_eq_of_comb_char
++  intro c
++  let φ := comb (⊤:Window) c
++  change (∫ T,cis (T φ)∂K)=_
++  rw [ambient_shift_char hChar]
++  have he := hK c
++  have hCov : 0≤greenCov (points V) φ φ := by
++    change 0≤QuantumZipper.zeroGFFTestCov V φ φ
++    rw [←hZ.covariance_eq' φ φ]
++    rw [covariance_self (hZ.gaussian.hasGaussianLaw_eval φ).aemeasurable]
++    exact variance_nonneg _ _
++  have hMeas : Measurable (fun T : PlaneField=>T φ) := measurable_distOn_apply φ
++  rw [←integral_map hMeas.aemeasurable continuous_cis.measurable.aestronglyMeasurable,he]
++  have h := charFun_gaussianReal (μ:=M φ) (v:=(greenCov (points V) φ φ).toNNReal) 1
++  rw [charFun_apply_real] at h
++  simp at h
++  rw [max_eq_left hCov] at h
++  simpa [charGaussian,cis,mul_comm Complex.I] using h
++
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SharedGaussianIntensity.lean b/IGBlueprint/Lib/N22_1SharedGaussianIntensity.lean
+new file mode 100644
+index 0000000..9809799
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SharedGaussianIntensity.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N22_1GaussianReader
++import IGBlueprint.Lib.N22_1SharedChar
++import IGBlueprint.Lib.N22_1PlaneAmbientLaw
++import IGBlueprint.Lib.GivenOutput
++import IGBlueprint.Lib.N22_1SigmaKernelUnique
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 LQGMetric
++
++/-- The conditional scalar law identifies the image of its field kernel. -/
++theorem given_eval_kernel_eq_sigmaFinite {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {P : Measure Ω} {U : Window}
++    {A : Ω→H} (hA : Measurable A) {F : Ω→Fld U} (hF : Measurable F)
++    [SigmaFinite (P.map A)]
++    (K : Kernel H (Fld U)) [IsMarkovKernel K] (hK : Given P A F K)
++    (φ : Test U) {r : H→ℝ} (hr : Measurable r) {v : ℝ≥0}
++    (hP : Given P A (fun ω=>F ω φ) (fun z=>gaussianReal (r z) v)) :
++    ∀ᵐ z∂P.map A,(K z).map (fun T=>T φ)=gaussianReal (r z) v := by
++  let f (T : Fld U) := T φ
++  have hf : Measurable f := measurable_distOn_apply _
++  let K₁ := K.map f
++  let K₂ : Kernel H ℝ := (Kernel.id ×ₖ Kernel.const H (gaussianReal 0 v)).map
++    (fun z : H×ℝ=>r z.1+z.2)
++  have hK₂ (z : H) : K₂ z=gaussianReal (r z) v := by
++    have hm : Measurable (fun z : H×ℝ=>r z.1+z.2) := (hr.comp measurable_fst).add measurable_snd
++    rw [Kernel.map_apply _ hm,Kernel.prod_apply,Kernel.id_apply,Kernel.const_apply,Measure.dirac_prod,Measure.map_map hm measurable_prodMk_left]
++    change (gaussianReal 0 v).map (fun y=>r z+y)=_
++    rw [gaussianReal_map_const_add,zero_add]
++  letI : IsMarkovKernel K₁ := Kernel.IsMarkovKernel.map _ hf
++  letI : IsMarkovKernel K₂ := ⟨fun z=>by rw [hK₂];infer_instance⟩
++  have hG₁ : Given P A (f∘F) K₁ :=
++    N20_0.given_kernel_congr (N29_2.given_comp_output hK hf) (ae_of_all _ fun z=>(Kernel.map_apply K hf z).symm)
++  have hG₂ : Given P A (f∘F) K₂ :=
++    N20_0.given_kernel_congr hP (ae_of_all _ fun z=>(hK₂ z).symm)
++  have hEq := given_sigmaFinite_kernel_unique hA (hf.comp hF) K₁ K₂ hG₁ hG₂
++  filter_upwards [hEq] with z hz
++  rwa [Kernel.map_apply K hf z,hK₂] at hz
++
++/-- Common scalar Gaussian readers for the countable linear combination
++tests identify the entire conditional field kernel. -/
++theorem shared_gaussian_kernel_sigmaFinite {Ω Ξ H : Type}
++    [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace H]
++    {P : Measure Ω} {Q : Measure Ξ}
++    {U : Window} {A : Ω→H} {B : Ξ→H} (hA : Measurable A) (hB : Measurable B)
++    [SigmaFinite (P.map A)] [SigmaFinite (Q.map B)]
++    (hEq : Equivalent (P.map A) (Q.map B))
++    {F : Ω→Fld U} {G : Ξ→Fld U} (hF : Measurable F) (hG : Measurable G)
++    (K L : Kernel H (Fld U)) [IsMarkovKernel K] [IsMarkovKernel L]
++    (hK : Given P A F K) (hL : Given Q B G L)
++    (hShared : ∀ c : CoordJ,∃ r : H→ℝ,∃ v : ℝ≥0,Measurable r ∧
++      Given P A (fun ω=>F ω (comb U c)) (fun z=>gaussianReal (r z) v) ∧
++      Given Q B (fun ω=>G ω (comb U c)) (fun z=>gaussianReal (r z) v)) :
++    K=ᵐ[Q.map B] L := by
++  choose r v hr hP hQ using hShared
++  have hK' (c : CoordJ) := given_eval_kernel_eq_sigmaFinite hA hF K hK (comb U c) (hr c) (hP c)
++  have hL' (c : CoordJ) := given_eval_kernel_eq_sigmaFinite hB hG L hL (comb U c) (hr c) (hQ c)
++  filter_upwards [ae_all_iff.2 (fun c=>hEq.2.ae_le (hK' c)),ae_all_iff.2 hL'] with z hz hw
++  apply fld_measure_eq_of_comb_char
++  intro c
++  rw [←integral_map (measurable_distOn_apply (comb U c)).aemeasurable continuous_cis.measurable.aestronglyMeasurable,hz c,
++    ←integral_map (measurable_distOn_apply (comb U c)).aemeasurable continuous_cis.measurable.aestronglyMeasurable,hw c]
++
++end IGBlueprint.Lib.N22_1

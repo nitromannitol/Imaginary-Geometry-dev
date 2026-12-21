@@ -1,0 +1,20 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryAbsoluteGapSplitNextDraft.lean:30:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryAbsoluteGapSplitNextDraft.lean:67:17: error: Ambiguous term
+  gapEq_of_goodGap
+Possible interpretations:
+  OneRad.gapEq_of_goodGap hGz.left h0 : GapEq q ρ μ (fun t => -canonBM0 t (H z.1)) (G z.1)
+  
+  N20_0.gapEq_of_goodGap hGz.left h0 : GapEq q ρ μ (fun u => -canonBM0 u (H z.1)) (G z.1)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryAbsoluteGapSplitNextDraft.lean:68:17: error: Ambiguous term
+  gapEq_of_goodGap
+Possible interpretations:
+  OneRad.gapEq_of_goodGap hY h0 : GapEq q ρ μ (fun t => -canonBM0 t (H z.1)) (gapPath q ρ μ z.2 canonBM0 (H z.1))
+  
+  N20_0.gapEq_of_goodGap hY h0 : GapEq q ρ μ (fun u => -canonBM0 u (H z.1)) (gapPath q ρ μ z.2 canonBM0 (H z.1))

@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1IntensityTranslateDraft.lean:29:72: error: Application type mismatch: The argument
+  hA
+has type
+  MeasurableSet A
+but is expected to have type
+  NullMeasurableSet A ℙ
+in the application
+  MeasurePreserving.measure_preimage (measurePreserving_add_right ℙ (b x)) hA

@@ -1,0 +1,50 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:31:10: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:31:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:32:10: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:32:21: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:43:21: error: Application type mismatch: The argument
+  p.2
+has type
+  ℝ
+of sort `Type` but is expected to have type
+  Type ?u.48
+of sort `Type (?u.48 + 1)` in the application
+  @PrincipalSeg p.2
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:43:26: error(lean.unknownIdentifier): Unknown identifier `nfDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:59:24: error(lean.unknownIdentifier): Unknown identifier `compl_eq_empty_iff.mp`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:78:56: error: Application type mismatch: The argument
+  contDiff_norm_sq
+has type
+  ∀ (𝕜 : Type ?u.40) {E : Type ?u.39} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+    [inst : NormedSpace ℝ E] {n : WithTop ℕ∞}, ContDiff ℝ n fun x => ‖x‖ ^ 2
+but is expected to have type
+  ContDiff ℝ ↑?m.58 ?m.93
+in the application
+  ContDiff.sub contDiff_const contDiff_norm_sq
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:82:58: error: Application type mismatch: The argument
+  isClosed_tsupport
+has type
+  ∀ (f : ?m.63 → ?m.64), IsClosed[?m.66] (tsupport f)
+but is expected to have type
+  IsClosed ?m.62
+in the application
+  IsCompact.of_isClosed_subset (isCompact_closedBall 0 1) isClosed_tsupport
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:87:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1ReadBasics.lean:94:4: error: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+case f_nonneg
+z : ℂ
+⊢ 0 z ≤ (fun z => if ‖z‖ < 1 then Real.exp (-(1 - ‖z‖ ^ 2)⁻¹) else 0) z
+'IGBlueprint.Lib.N76_1ReadBasics.measurable_scalarChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.measurableSet_ball_inside' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.radial_mollifier_smooth' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.radial_mollifier_normalizer' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

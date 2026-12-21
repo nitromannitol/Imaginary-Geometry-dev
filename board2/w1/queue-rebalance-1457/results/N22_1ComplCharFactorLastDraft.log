@@ -1,0 +1,30 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorLastDraft.lean:19:18: warning: This simp argument is unused:
+  ← min_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [complChar]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorLastDraft.lean:55:79: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [min_eq_right hxs, min_eq_right (hxs.trans hst), max_eq_left hxs]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorLastDraft.lean:59:69: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [min_eq_left hsx, min_eq_right hxt, max_eq_right hsx, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharFactorLastDraft.lean:62:80: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [min_eq_left htx, min_eq_left (hst.trans htx), max_eq_right hst, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

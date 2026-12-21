@@ -1,0 +1,127 @@
+diff --git a/IGBlueprint/Lib/N59_2ChartShift.lean b/IGBlueprint/Lib/N59_2ChartShift.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f3102a9e1c4bc789c0924f077f093940993c7cb
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ChartShift.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.Lib.N4_6FieldCompose
++import IGBlueprint.Lib.N25_2Pin
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N59_2
++
++/-- Changing a derivative argument by a constant adds the corresponding
++constant to the literally pulled-back field. -/
++theorem coordField_argument_shift {U V : Window} {f : ℂ→ℂ} {a : ℂ→ℝ} {σ : ℝ}
++    (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (points V))
++    (hm : MapsTo f (points V) (points U)) (ha : ContinuousOn a (points V))
++    (h : Fld U) (c : ℝ) :
++    coordField V f (fun z => a z+c) σ h = shift (coordField V f a σ h) (-σ*c) := by
++  obtain ⟨P,hPs,hPe,hPi,hPj⟩ := N4_6FieldCompose.pullAdd_rule hd hi hm
++    (continuousOn_const.mul ha : ContinuousOn (fun z => -σ*a z) (points V))
++  obtain ⟨Q,hQs,hQe,hQi,hQj⟩ := N4_6FieldCompose.pullAdd_rule hd hi hm
++    (continuousOn_const.mul (ha.add continuousOn_const) :
++      ContinuousOn (fun z => -σ*(a z+c)) (points V))
++  have hPQ (φ : Test V) : P φ=Q φ := by
++    ext y
++    by_cases hy : y∈f '' points V
++    · obtain ⟨z,hz,rfl⟩ := hy
++      have hn := QuantumZipper.CA.deriv_ne_zero_of_injOn V.isOpen hd hi hz
++      exact mul_right_cancel₀ (pow_ne_zero _ (norm_ne_zero_iff.2 hn))
++        ((hPj φ z hz).trans (hQj φ z hz).symm)
++    · rw [image_eq_zero_of_notMem_tsupport (fun ht => hy (hPs φ ht)),
++        image_eq_zero_of_notMem_tsupport (fun ht => hy (hQs φ ht))]
++  ext φ
++  rw [N25_2Pin.shift_apply]
++  unfold coordField
++  have hQ := hQe h φ
++  have hP := hPe h φ
++  change pullAdd V f (fun z => -σ*(a z+c)) h φ = _ at hQ
++  change pullAdd V f (fun z => -σ*a z) h φ = _ at hP
++  rw [hQ,hP,←hPQ]
++  change h (P φ)+(∫ z,-σ*(a z+c)*φ z) =
++    h (P φ)+(∫ z,-σ*a z*φ z)+(-σ*c)*mass φ
++  have hInt : Integrable (fun z : ℂ => -σ*a z*φ z) := N4_6FieldCompose.integrable_mul_test
++    (continuousOn_const.mul ha : ContinuousOn (fun z => -σ*a z) (points V)) φ
++  have hcInt : Integrable (fun z : ℂ => φ z) := φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport
++  have he : (fun z => -σ*(a z+c)*φ z) = fun z => -σ*a z*φ z+(-σ*c)*φ z := by
++    funext z
++    ring
++  rw [he,integral_add hInt (hcInt.const_mul (-σ*c)),integral_const_mul]
++  unfold mass
++  ring
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2HullDerivative.lean b/IGBlueprint/Lib/N59_2HullDerivative.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa5104dfd5fb3e0121cf2ecb729ac87826125110
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2HullDerivative.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.Hydro
++import InteractingSLE.Foundations.Loewner.ConformalImageSmallHull
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++namespace IGBlueprint.Lib.N59_2
++open IGBlueprint InteractingSLE
++
++/-- Derivative decay for an arbitrary compact hull, including finite
++histories with boundary intervals. -/
++theorem hull_deriv_decay {K : Set ℂ} {g : ℂ→ℂ} (hK : IsHPHull K) (hg : IsMapOut K g) {ε : ℝ} (hε : 0 < ε) :
++    ∃ R : ℝ, 0 < R ∧ ∀ z ∈ H, R ≤ ‖z‖ → z ∈ H \ K ∧
++      ‖deriv g z-1‖ ≤ ε/‖z‖ := by
++  obtain ⟨r,hr⟩ := hK.2.1.subset_closedBall (0 : ℂ)
++  let ρ := max r 1
++  have hρ : 0 < ρ := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
++  have hsub : K ⊆ closedBall (0 : ℂ) ρ :=
++    hr.trans (closedBall_subset_closedBall (le_max_left _ _))
++  obtain ⟨B,hB⟩ := ConformalImage.exists_norm_reflectMapOut_sub_le hK hg (x := 0)
++    (by simpa using hsub) (ε := ε/2) (by positivity)
++  let R := 2*(max ρ B+1)
++  have hR : 0 < R := by have := le_max_left ρ B; dsimp [R]; linarith
++  refine ⟨R,hR,fun z hz hzR => ⟨?_,?_⟩⟩
++  · exact ⟨hz, ConformalImage.notMem_of_lt_norm_sub (x := 0) (by simpa using hsub)
++      (by simp; dsimp [R] at hzR; linarith [le_max_left ρ B])⟩
++  · let G := ConformalImage.reflectMapOut g
++    have hG : DifferentiableOn ℂ G {z | ρ < ‖z‖} := fun z hz =>
++      (ConformalImage.differentiableAt_reflectMapOut hK hg (x := 0) (by simpa using hsub)
++        (by simpa using hz)).differentiableWithinAt
++    have hnorm : 0 < ‖z‖ := hR.trans_le hzR
++    have hrad : 0 < ‖z‖/2 := by positivity
++    have hfar : ∀ ζ : ℂ, ‖ζ-z‖ ≤ ‖z‖/2 → ‖z‖/2 ≤ ‖ζ‖ := fun ζ hζ => by
++      have hh := norm_sub_norm_le z (z-ζ)
++      rw [sub_sub_cancel,norm_sub_rev] at hh
++      linarith
++    have hD : ‖deriv (fun z => G z-z) z‖ ≤ (ε/2)/(‖z‖/2) := by
++      refine Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hrad ?_ ?_
++      · refine ((hG.sub differentiableOn_id).mono ?_).diffContOnCl
++        rw [closure_ball z hrad.ne']
++        intro ζ hζ
++        rw [mem_closedBall,dist_eq_norm] at hζ
++        show ρ < ‖ζ‖
++        have := hfar ζ hζ
++        dsimp [R] at hzR
++        linarith [le_max_left ρ B]
++      · intro ζ hζ
++        rw [mem_sphere,dist_eq_norm] at hζ
++        apply hB
++        have := hfar ζ hζ.le
++        dsimp [R] at hzR
++        linarith [le_max_right ρ B]
++    have hgz : ρ < ‖z‖ := by dsimp [R] at hzR; linarith [le_max_left ρ B]
++    have he : deriv G z = deriv g z := by
++      apply Filter.EventuallyEq.deriv_eq
++      filter_upwards [(continuous_im.tendsto z).eventually (lt_mem_nhds hz)] with w hw
++      exact ConformalImage.reflectMapOut_of_pos _ hw
++    have hde : deriv (fun z => G z-z) z = deriv g z-1 := by
++      rw [←he]
++      exact (((hG.differentiableAt ((isOpen_lt continuous_const continuous_norm).mem_nhds hgz)).hasDerivAt).sub
++        (hasDerivAt_id z)).deriv
++    rw [hde] at hD
++    convert hD using 1 <;> ring
++
++end IGBlueprint.Lib.N59_2

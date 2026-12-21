@@ -1,0 +1,270 @@
+commit 52c0a228ec56918069595a48874f83e840cd9096
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:16:34 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:16:34 2026 -0500
+
+    Construct conditional Gaussian fibers and glue fields
+
+diff --git a/IGBlueprint/Lib/N22_1CandidateFiber.lean b/IGBlueprint/Lib/N22_1CandidateFiber.lean
+new file mode 100644
+index 0000000..2033e1c
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CandidateFiber.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.N22_1ConditionalTransfer
++import IGBlueprint.Lib.N22_1TiltKernelAe
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Deterministic seam certificates may specify the target Gaussian law
++separately at each history. Normalization of the actual tilted kernel
++supplies measurability automatically, and the proper exterior kernel
++recovers the full target law. -/
++theorem candidate_fiber_of_seam {Ω H X Y : Type}
++    [MeasurableSpace Ω] [MeasurableSpace H] [MeasurableSpace X] [MeasurableSpace Y]
++    {P : Measure Ω} [SigmaFinite P] {R : Ω→H} {F : Ω→X}
++    (hR : Measurable R) (hF : Measurable F) [SigmaFinite (P.map R)]
++    {K : Kernel H X} [IsMarkovKernel K] (hK : Given P R F K)
++    {G : Y→X} (hG : Measurable G) (L : Kernel X Y) [IsMarkovKernel L]
++    {d : X→ℝ≥0∞} (hd : Measurable d)
++    (Q : H→Measure Y)
++    (hSeam : ∀ᵐ z∂P.map R,IsProbabilityMeasure (Q z) ∧ Given (Q z) G id L ∧
++      ∃ c : ℝ≥0∞,c≠0 ∧ c≠∞ ∧ (K z).withDensity d=c • (Q z).map G) :
++    let T := P.withDensity (d∘F)
++    let J := T ⊗ₘ L.comap F hF
++    ∃ N : Kernel H Y,∃ _ : IsMarkovKernel N,
++      Given J (R∘Prod.fst) Prod.snd N ∧
++      ∀ᵐ z∂J.map (R∘Prod.fst),N z=Q z := by
++  intro T J
++  let c (z : H) := ∫⁻ y,d y∂K z
++  have hcM : Measurable c := hd.lintegral_kernel
++  have hcEq : ∀ᵐ z∂P.map R,IsProbabilityMeasure (Q z) ∧ Given (Q z) G id L ∧
++      c z≠0 ∧ c z≠∞ ∧ (K z).withDensity d=c z • (Q z).map G := by
++    filter_upwards [hSeam] with z hz
++    obtain ⟨hQ,hL,k,hk0,hkt,hk⟩ := hz
++    letI := hQ
++    haveI : IsProbabilityMeasure ((Q z).map G) := (Measure.isProbabilityMeasure_map_iff hG.aemeasurable).2 hQ
++    have he := congrArg (fun M : Measure X=>M univ) hk
++    rw [withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ,Measure.smul_apply,measure_univ,smul_eq_mul,mul_one] at he
++    change c z=k at he
++    exact ⟨hQ,hL,he.symm ▸ hk0,he.symm ▸ hkt,he.symm ▸ hk⟩
++  have hc : ∀ᵐ z∂P.map R,c z≠0 ∧ c z≠∞ := hcEq.mono fun z hz=>⟨hz.2.2.1,hz.2.2.2.1⟩
++  obtain ⟨K',hK',hT,hG',hEq⟩ := given_intensity_tilt_ae hR hF hK hd hc
++  letI := hK'
++  have ⟨hJR,hJ,hJfin⟩ := conditional_transfer_of_seam hR hF K K' hK L hd hcM hEq
++    (hc.mono fun _ hz=>hz.2) (hc.mono fun _ hz=>hz.1)
++  refine ⟨L ∘ₖ K',inferInstance,hJ,?_⟩
++  rw [hJR]
++  apply (withDensity_absolutelyContinuous _ _).ae_le
++  filter_upwards [hcEq,hEq] with z hz he
++  obtain ⟨hQ,hL,hc0,hct,hSeam⟩ := hz
++  have hSame : K' z=(Q z).map G := by
++    change (K z).withDensity d=c z • K' z at he
++    have hh := congrArg (fun M : Measure X=>(c z)⁻¹ • M) (he.symm.trans hSeam)
++    simpa only [smul_smul,ENNReal.inv_mul_cancel hc0 hct,one_smul] using hh
++  rw [Kernel.comp_apply,hSame]
++  ext B hB
++  have h := hL.2.2.2.2 univ B MeasurableSet.univ hB
++  simp only [mem_univ,true_and,id_eq,preimage_univ,Measure.restrict_univ] at h
++  rw [Measure.bind_apply hB L.measurable.aemeasurable,lintegral_map (L.measurable_coe hB) hG]
++  exact h.symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CommonFieldGiven.lean b/IGBlueprint/Lib/N22_1CommonFieldGiven.lean
+new file mode 100644
+index 0000000..480dfd6
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CommonFieldGiven.lean
+@@ -0,0 +1,33 @@
++import IGBlueprint.Lib.N22_1SigmaDisintegrate
++import IGBlueprint.Lib.N22_1SigmaDisintegrate
++import IGBlueprint.Lib.N22_1SharedGaussianIntensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++/-- The scalar Gaussian comparison on every countable linear
++combination test gives a single Borel field kernel on both experiments. -/
++theorem exists_common_field_given {Ω Ξ H : Type}
++    [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace H]
++    {P : Measure Ω} {Q : Measure Ξ}
++    {U : Window} {A : Ω→H} {B : Ξ→H} (hA : Measurable A) (hB : Measurable B)
++    [SigmaFinite (P.map A)] [SigmaFinite (Q.map B)]
++    (hEq : Equivalent (P.map A) (Q.map B))
++    {F : Ω→Fld U} {G : Ξ→Fld U} (hF : Measurable F) (hG : Measurable G)
++    (hShared : ∀ c : CoordJ,∃ r : H→ℝ,∃ v : ℝ≥0,Measurable r ∧
++      Given P A (fun ω=>F ω (comb U c)) (fun z=>gaussianReal (r z) v) ∧
++      Given Q B (fun ω=>G ω (comb U c)) (fun z=>gaussianReal (r z) v)) :
++    ∃ K : Kernel H (Fld U),∃ _ : IsMarkovKernel K,
++      Given P A F K ∧ Given Q B G K := by
++  obtain ⟨K,hK,hKG⟩ := exists_sigmaFinite_given (P:=P) hA hF
++  obtain ⟨L,hL,hLG⟩ := exists_sigmaFinite_given (P:=Q) hB hG
++  letI := hK
++  letI := hL
++  have h := shared_gaussian_kernel_sigmaFinite hA hB hEq hF hG K L hKG hLG hShared
++  exact ⟨K,hK,hKG,N20_0.given_kernel_congr hLG h.symm⟩
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1FiberMean.lean b/IGBlueprint/Lib/N22_1FiberMean.lean
+new file mode 100644
+index 0000000..2869d51
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1FiberMean.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N21_2KernelMean
++import IGBlueprint.Lib.N22_1PlaneAmbientLaw
++import IGBlueprint.Lib.N22_1GreenOfGiven
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_2 N25_2 LQGMetric InteractingSLE.GFF
++
++/-- The deterministic target mean of a genuine Gaussian fiber equals
++the Borel kernel mean. Pointwise equality on the countable linear
++test combinations is enough to recover the full distribution. -/
++theorem kernelMean_eq_of_gaussian_eval {H : Type} [MeasurableSpace H]
++    {U : Window} (K : Kernel H (Fld U)) [IsMarkovKernel K] (z : H)
++    (M : Fld U) (A : Set ℂ)
++    (h : ∀ c : CoordJ,(K z).map (fun g=>g (comb U c))=
++      gaussianReal (M (comb U c)) (greenCov A (comb U c) (comb U c)).toNNReal) :
++    kernelMean U K z=M := by
++  have he : (fun c : CoordJ=>∫ g,g (comb U c)∂K z)=pairJ U M := by
++    funext c
++    rw [←integral_map (measurable_distOn_apply (comb U c)).aemeasurable
++      (show AEStronglyMeasurable (fun y : ℝ=>y) _ from continuous_id.aestronglyMeasurable),h c,integral_id_gaussianReal]
++    rfl
++  rw [kernelMean,he,pairJInv_pairJ]
++
++/-- A conditional law whose pathwise certificates supply Gaussian
++evaluation laws yields the actual frozen conditional characteristic
++function, with a measurable distributional mean. -/
++theorem greenGiven_of_pathwise_gaussian {Ω H : Type}
++    [MeasurableSpace Ω] [MeasurableSpace H] {U : Window}
++    {P : Measure Ω} [IsProbabilityMeasure P] {R : Ω→H} {F : Ω→Fld U}
++    (K : Kernel H (Fld U)) [IsMarkovKernel K] (hK : Given P R F K)
++    (A : Ω→Set ℂ)
++    (h : ∀ᵐ x∂P,∃ M : Fld U,∀ φ : Test U,
++      0≤greenCov (A x) φ φ ∧
++      (K (R x)).map (fun g=>g φ)=gaussianReal (M φ) (greenCov (A x) φ φ).toNNReal) :
++    GreenGiven P (readSigma P R) F (fun x=>kernelMean U K (R x)) A := by
++  have he : ∀ᵐ x∂P,∀ φ : Test U,
++      0≤greenCov (A x) φ φ ∧
++      (K (R x)).map (fun g=>g φ)=gaussianReal (kernelMean U K (R x) φ) (greenCov (A x) φ φ).toNNReal := by
++    filter_upwards [h] with x hx
++    obtain ⟨M,hM⟩ := hx
++    have he := kernelMean_eq_of_gaussian_eval K (R x) M (A x) (fun c=>(hM (comb U c)).2)
++    simpa only [he] using hM
++  exact greenGiven_of_gaussian_given hK (measurable_kernelMean U K)
++    (fun φ=>he.mono fun x hx=>(hx φ).2) (fun φ=>he.mono fun x hx=>(hx φ).1)
++
++/-- Keep any deterministic property of the conditional mean while
++recovering its actual Borel representative from the kernel. -/
++theorem fiber_mean_property_ae {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {U : Window} {P : Measure Ω} {R : Ω→H} (K : Kernel H (Fld U)) [IsMarkovKernel K]
++    (A : Ω→Set ℂ) (C : Ω→Fld U→Prop)
++    (h : ∀ᵐ x∂P,∃ M : Fld U,C x M ∧ ∀ φ : Test U,
++      (K (R x)).map (fun g=>g φ)=gaussianReal (M φ) (greenCov (A x) φ φ).toNNReal) :
++    ∀ᵐ x∂P,C x (kernelMean U K (R x)) := by
++  filter_upwards [h] with x hx
++  obtain ⟨M,hC,hM⟩ := hx
++  rw [kernelMean_eq_of_gaussian_eval K (R x) M (A x) (fun c=>hM (comb U c))]
++  exact hC
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GlueConditional.lean b/IGBlueprint/Lib/N22_1GlueConditional.lean
+new file mode 100644
+index 0000000..83d6771
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GlueConditional.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N22_1CutoffPatch
++import IGBlueprint.Lib.N22_1GivenRecodeSigma
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace
++open scoped ENNReal
++open LQGMetric InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2
++
++/-- A smooth partition of unity recovers the full ambient distribution
++from its two overlapping restrictions. The map is defined and Borel
++on the entire product of field spaces. -/
++def glue_field {U A E : Window} {g : ℂ→ℝ} (hg : smooth g)
++    (hA : points U∩tsupport g⊆points A)
++    (hE : points U∩tsupport (fun z=>1-g z)⊆points E) (T : Fld A×Fld E) : Fld U :=
++  T.1.comp (cutoff_test_to_window hg hA)+T.2.comp (cutoff_test_to_window (contDiff_const.sub hg) hE)
++
++theorem measurable_glue_field {U A E : Window} {g : ℂ→ℝ} (hg : smooth g)
++    (hA : points U∩tsupport g⊆points A)
++    (hE : points U∩tsupport (fun z=>1-g z)⊆points E) :
++    Measurable (glue_field hg hA hE) := by
++  apply measurable_distOn_iff.2
++  intro φ
++  change Measurable (fun T : Fld A×Fld E=>T.1 (cutoff_test_to_window hg hA φ)+
++    T.2 (cutoff_test_to_window (contDiff_const.sub hg) hE φ))
++  exact ((measurable_distOn_apply _).comp measurable_fst).add ((measurable_distOn_apply _).comp measurable_snd)
++
++theorem glue_field_restrict {U A E : Window} (hAU : A≤U) (hEU : E≤U)
++    {g : ℂ→ℝ} (hg : smooth g)
++    (hA : points U∩tsupport g⊆points A)
++    (hE : points U∩tsupport (fun z=>1-g z)⊆points E) (T : Fld U) :
++    glue_field hg hA hE (restrictDist A T,restrictDist E T)=T := by
++  apply fld_ext
++  intro φ
++  change T (testIncl A U (cutoff_test_to_window hg hA φ))+
++    T (testIncl E U (cutoff_test_to_window (contDiff_const.sub hg) hE φ))=T φ
++  rw [←map_add]
++  congr 1
++  ext z
++  change (testIncl A U (cutoff_test_to_window hg hA φ)) z +
++    (testIncl E U (cutoff_test_to_window (contDiff_const.sub hg) hE φ)) z=φ z
++  rw [show (testIncl A U (cutoff_test_to_window hg hA φ)) z=φ z*g z from
++      congrFun (coe_testIncl hAU _) z,
++    show (testIncl E U (cutoff_test_to_window (contDiff_const.sub hg) hE φ)) z=φ z*(1-g z) from
++      congrFun (coe_testIncl hEU _) z]
++  ring
++
++/-- If the exterior given the retained field uses only the shared
++collar, one Borel kernel on the retained field reassembles the entire
++field. The same kernel serves every law with that exterior read. -/
++theorem given_glued_field {U A E Y : Window} (hAU : A≤U) (hEU : E≤U)
++    {g : ℂ→ℝ} (hg : smooth g)
++    (hA : points U∩tsupport g⊆points A)
++    (hE : points U∩tsupport (fun z=>1-g z)⊆points E)
++    {P : Measure (Fld U)} [SigmaFinite (P.map (restrictDist A))]
++    (L : Kernel (Fld Y) (Fld E)) [IsMarkovKernel L]
++    (hL : Given P (restrictDist A) (restrictDist E)
++      (L.comap (restrictDist Y : Fld A→Fld Y) (measurable_restrictDist Y))) :
++    let J := L.comap (restrictDist Y : Fld A→Fld Y) (measurable_restrictDist Y)
++    let K := (Kernel.id ×ₖ J).map (glue_field hg hA hE)
++    Given P (restrictDist A) id K := by
++  intro J K
++  have hG := measurable_glue_field hg hA hE
++  have hKm : IsMarkovKernel K := Kernel.IsMarkovKernel.map _ hG
++  letI := hKm
++  have hK (x : Fld A) : (J x).map (fun y=>glue_field hg hA hE (x,y))=K x := by
++    rw [show K=(Kernel.id ×ₖ J).map (glue_field hg hA hE) from rfl,
++      Kernel.map_apply _ hG,Kernel.prod_apply,Kernel.id_apply,Measure.dirac_prod,Measure.map_map hG measurable_prodMk_left]
++    rfl
++  have h := given_recode_sigmaFinite (measurable_restrictDist A) (measurable_restrictDist E)
++    (show Given P (restrictDist A) (restrictDist E) J from hL) measurable_id hG K (ae_of_all _ hK)
++  have he : (fun T : Fld U=>glue_field hg hA hE (restrictDist A T,restrictDist E T))=id :=
++    funext (glue_field_restrict hAU hEU hg hA hE)
++  simpa only [Function.id_comp,he] using h
++
++end IGBlueprint.Lib.N22_1

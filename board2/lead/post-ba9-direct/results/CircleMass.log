@@ -1,0 +1,96 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:39:10: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:39:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:40:10: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:40:21: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:99:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N76_1ReadBasics.measurable_scalarChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.measurableSet_ball_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.radial_mollifier_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.radial_mollifier_normalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:140:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:143:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:198:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:200:12: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:210:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:215:12: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+'IGBlueprint.Lib.N76_1CircleKernel.smooth_circle_convolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleKernel.support_circle_convolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleKernel.measurable_circle_convolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleKernel.measurable_guarded_pairing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:259:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:301:2: error: Type mismatch
+  measurable_guarded_pairing hE (measurable_circleKernel ε) hgood
+has type
+  Measurable fun p => @ite ℝ (p.2 ∈ E) (Classical.propDecidable (p.2 ∈ E)) (p.1 (asTest U (circleKernel ε p.2))) 0
+but is expected to have type
+  Measurable fun p =>
+    @ite ℝ (0 < p.2.2 ∧ closedBall p.2.1 (p.2.2 + ε) ⊆ points U) instDecidableAnd (p.1 (asTest U (circleKernel ε p.2)))
+      0
+'IGBlueprint.Lib.N76_1CircleRead.scaledBump_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleRead.circleKernel_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleRead.measurable_guarded_circle' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:325:55: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Graph ?m.5 ?m.6) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Graph ?m.5 ?m.6
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:325:58: error(lean.unknownIdentifier): Unknown identifier `caledBump`
+
+Note: It is not possible to treat `caledBump` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:351:4: error: Type mismatch: After simplification, term
+  Tendsto.comp tendsto_inv_atTop_nhds_zero_nat (tendsto_add_atTop_nat 1)
+ has type
+  Tendsto ((fun n => (↑n)⁻¹) ∘ fun a => a + 1) atTop (𝓝 0)
+but is expected to have type
+  Tendsto (fun n => (↑n + 1)⁻¹) atTop (𝓝 0)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:366:16: error(lean.unknownIdentifier): Unknown identifier `scaledBump_nonneg`
+'IGBlueprint.Lib.N76_1MollifierMass.scaledBump_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1MollifierMass.tendsto_scaledBump_integral' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:410:6: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:415:2: error: Type mismatch: After simplification, term
+  Tendsto.comp tendsto_inv_atTop_nhds_zero_nat (tendsto_add_atTop_nat 1)
+ has type
+  Tendsto ((fun n => (↑n)⁻¹) ∘ fun a => a + 1) atTop (𝓝 0)
+but is expected to have type
+  Tendsto (fun n => (↑n + 1)⁻¹) atTop (𝓝 0)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:439:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean:444:12: error: Application type mismatch: The argument
+  (hdom ⟨?m.343, ?m.344⟩).right
+has type
+  closedBall ?m.340.1 ?m.340.2 ⊆ points U
+but is expected to have type
+  closedBall z r ⊆ points U
+in the application
+  And.intro (hdom ⟨?m.343, ?m.344⟩).right
+'IGBlueprint.Lib.N76_1CirclePatch.circlePatch_of_raw' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

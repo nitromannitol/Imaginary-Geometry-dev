@@ -1,0 +1,51 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1BankSegment.lean:62:32: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (fun t => (G t).re) x
+in the target expression
+  ↑(G x).re = ↑(G y).re
+
+G : ℝ → ℂ
+f e a b : ℝ
+hfe : f < e
+hab : a < b
+hc : ContinuousOn G (Icc f e)
+hi : InjOn G (Icc f e)
+A C : Set ℂ
+hA : IsClosed A
+hC : IsClosed C
+hcover : MapsTo G (Icc f e) (A ∪ Complex.ofReal '' Icc a b ∪ C)
+hleft : A ∩ (Complex.ofReal '' Icc a b ∪ C) ⊆ {↑a}
+hright : (A ∪ Complex.ofReal '' Icc a b) ∩ C ⊆ {↑b}
+hforce : G f = ↑a
+hend : G e ∈ C
+hendb : G e ≠ ↑b
+B : Set ℂ := Complex.ofReal '' Icc a b
+hB : IsClosed B
+hfB : G f ∈ B
+hpre : IsPreconnected (G '' Icc f e)
+v : ℝ
+hv : v ∈ Icc f e
+hz : G v ∈ (A ∪ B) ∩ C
+hvB : G v = ↑b
+hfV : f < v
+hvE : v < e
+hbefore : MapsTo G (Ico f v) ((A ∪ B) \ C)
+hAavoid : ∀ x ∈ Ioc f e, G x ∉ A
+hmid : MapsTo G (Icc f v) B
+hreal : ∀ x ∈ Icc f v, ↑(G x).re = G x
+hci : ContinuousOn (fun t => (G t).re) (Icc f v)
+x : ℝ
+hx : x ∈ Icc f v
+y : ℝ
+hy : y ∈ Icc f v
+he : (fun t => (G t).re) x = (fun t => (G t).re) y
+⊢ ↑(G x).re = ↑(G y).re
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1BankSegment.lean:64:5: error: Type mismatch
+  this
+has type
+  (G f).re < (G v).re
+but is expected to have type
+  (G f).re ≤ (G v).re
+'IGBlueprint.Lib.N28_1BankSegment.real_segment_after_force' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

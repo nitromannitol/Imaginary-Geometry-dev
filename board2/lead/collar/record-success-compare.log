@@ -1,0 +1,4 @@
+lq: waiting for a build slot (3 ahead, MemAvailable 108G, need 20G) 09:19Z
+lq: slot 3 09:19Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordSuccessCompareTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/collar/RecordSuccessCompareTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-091907-643187-lean.log
+'IGBlueprint.Lib.N4_1.record_success_agrees_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]

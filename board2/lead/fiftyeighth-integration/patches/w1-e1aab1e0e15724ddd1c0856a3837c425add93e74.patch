@@ -1,0 +1,341 @@
+commit e1aab1e0e15724ddd1c0856a3837c425add93e74
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:52:44 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:52:44 2026 -0500
+
+    Prove contraction for canonical separators and differentiate conditional Gaussian characters.
+
+diff --git a/IGBlueprint/Lib/N21_3CanonicalContract.lean b/IGBlueprint/Lib/N21_3CanonicalContract.lean
+new file mode 100644
+index 00000000..51b064a1
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CanonicalContract.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.Lib.N21_3OldContract
++import IGBlueprint.Lib.N21_3OldInterval
++import IGBlueprint.Lib.N21_3CoherentContinuity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped Real NNReal
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++theorem oldPoint_congr_driver {e f : PlaneRay} (h : e.U=f.U) (s t x y : ℝ) :
++    e.oldPoint s t x y ↔ f.oldPoint s t x y := by
++  unfold PlaneRay.oldPoint
++  rw [h]
++
++private theorem mem_open_between_closure {S : Set ℝ} (hS : Set.OrdConnected S)
++    {a b c : ℝ} (ha : a∈closure S) (hb : b∈closure S) (hac : a<c) (hcb : c<b) : c∈S := by
++  obtain ⟨x,hxc,hx⟩ := mem_closure_iff.1 ha (Iio c) isOpen_Iio hac
++  obtain ⟨y,hyc,hy⟩ := mem_closure_iff.1 hb (Ioi c) isOpen_Ioi hcb
++  exact hS.out hx hy ⟨hxc.le,hyc.le⟩
++
++/-- Coherent passive marks contract on every interval with a surviving
++old boundary point. The argument also covers an endpoint of the surviving
++image by passage to interior angles. -/
++theorem canonical_cut_contract_ordered {e f : PlaneRay} (he : e.canonical) (hf : f.canonical)
++    (hU : e.U=f.U) (hUc : Continuous e.U) {s t : ℝ} (hst : s<t)
++    (hsurv : {y : ℝ | ∃ x,e.oldPoint s t x y}.Nonempty)
++    (horder : e.cut t≤f.cut t) :
++    Real.exp t*(f.cut t-e.cut t)^2≤Real.exp s*(f.cut s-e.cut s)^2 := by
++  let S := {y : ℝ | ∃ x,e.oldPoint s t x y}
++  have hS : OrdConnected S := oldPoint_image_ordConnected hUc hst.le
++  have hS' : {y : ℝ | ∃ x,f.oldPoint s t x y}=S := by
++    ext y
++    simp only [S,mem_setOf_eq]
++    exact exists_congr fun x=>(oldPoint_congr_driver hU s t x y).symm
++  have hec := ((he.2 t).2.2 s t hst le_rfl hsurv).1
++  have hfc := ((hf.2 t).2.2 s t hst le_rfl (hS'.symm ▸ hsurv)).1
++  change e.cut t∈closure S at hec
++  rw [hS'] at hfc
++  rcases eq_or_lt_of_le horder with hEq|hLt
++  · rw [hEq,sub_self,zero_pow (by norm_num),mul_zero]
++    positivity
++  let D := f.cut t-e.cut t
++  have hD : 0<D := sub_pos.2 hLt
++  let a (n : ℕ) := e.cut t+D/((n:ℝ)+3)
++  let b (n : ℕ) := f.cut t-D/((n:ℝ)+3)
++  have hab (n : ℕ) : e.cut t<a n ∧ a n<b n ∧ b n<f.cut t := by
++    have hd : 3≤(n:ℝ)+3 := by linarith [Nat.cast_nonneg (α:=ℝ) n]
++    have hsmall : 0<D/((n:ℝ)+3) := by positivity
++    have hBound : D/((n:ℝ)+3)≤D/3 := div_le_div_of_nonneg_left hD.le (by norm_num) hd
++    unfold a b D at *
++    constructor
++    · linarith
++    · constructor <;> linarith
++  have hbound (n : ℕ) : Real.exp t*(b n-a n)^2≤Real.exp s*(f.cut s-e.cut s)^2 := by
++    have haS := mem_open_between_closure hS hec hfc (hab n).1 ((hab n).2.1.trans (hab n).2.2)
++    have hbS := mem_open_between_closure hS hec hfc ((hab n).1.trans (hab n).2.1) (hab n).2.2
++    obtain ⟨x,g,hgs,hgt,hg⟩ := haS
++    obtain ⟨y,h,hhs,hht,hh⟩ := hbS
++    have hxold : e.oldPoint s t x (a n) := ⟨g,hgs,hgt,hg⟩
++    have hyold : f.oldPoint s t y (b n) := (oldPoint_congr_driver hU s t y (b n)).1 ⟨h,hhs,hht,hh⟩
++    have hx : e.cut s≤x := by
++      by_contra hn
++      push_neg at hn
++      exact ((not_lt.2 (hab n).1.le) (((he.2 t).2.1 s t hst le_rfl x (a n) hxold).1 hn))
++    have hy : y≤f.cut s := by
++      by_contra hn
++      push_neg at hn
++      exact ((not_lt.2 (hab n).2.2.le) (((hf.2 t).2.1 s t hst le_rfl y (b n) hyold).2 hn))
++    have hxy : x<y := by
++      have hgt' : g t<h t := by linarith [(hab n).2.1]
++      have hgs' := old_path_order hst.le hg hh hgt'
++      linarith
++    have hbc := old_path_contract hst.le hg hh
++    have hdiffT : h t-g t=b n-a n := by linarith
++    have hdiffS : h s-g s=y-x := by linarith
++    rw [hdiffT,hdiffS] at hbc
++    have hsq : (y-x)^2≤(f.cut s-e.cut s)^2 := by
++      apply pow_le_pow_left₀ (sub_nonneg.2 hxy.le) _ 2
++      linarith
++    exact hbc.trans (mul_le_mul_of_nonneg_left hsq (Real.exp_nonneg _))
++  have hε : Tendsto (fun n : ℕ=>D/((n:ℝ)+3)) atTop (𝓝 0) := by
++    have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜:=ℝ)).comp (tendsto_add_atTop_nat 2)
++    have h' := h.const_mul D
++    simpa [Function.comp_apply,Nat.cast_add,div_eq_mul_inv,show (2:ℝ)+1=3 by norm_num,add_assoc] using h'
++  have ha : Tendsto a atTop (𝓝 (e.cut t)) := by simpa [a] using tendsto_const_nhds.add hε
++  have hb : Tendsto b atTop (𝓝 (f.cut t)) := by simpa [b] using tendsto_const_nhds.sub hε
++  exact le_of_tendsto_of_tendsto (((hb.sub ha).pow 2).const_mul _) tendsto_const_nhds
++    (Eventually.of_forall hbound)
++
++theorem canonical_cut_contract {e f : PlaneRay} (he : e.canonical) (hf : f.canonical)
++    (hU : e.U=f.U) (hUc : Continuous e.U) {s t : ℝ} (hst : s<t)
++    (hsurv : {y : ℝ | ∃ x,e.oldPoint s t x y}.Nonempty) :
++    Real.exp t*(f.cut t-e.cut t)^2≤Real.exp s*(f.cut s-e.cut s)^2 := by
++  rcases le_total (e.cut t) (f.cut t) with h|h
++  · exact canonical_cut_contract_ordered he hf hU hUc hst hsurv h
++  · have hsurv' : {y : ℝ | ∃ x,f.oldPoint s t x y}.Nonempty := by
++      obtain ⟨y,x,hx⟩ := hsurv
++      exact ⟨y,x,(oldPoint_congr_driver hU s t x y).1 hx⟩
++    have hh := canonical_cut_contract_ordered hf he hU.symm (hU ▸ hUc) hst hsurv' h
++    convert hh using 1 <;> ring
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3OldInterval.lean b/IGBlueprint/Lib/N21_3OldInterval.lean
+new file mode 100644
+index 00000000..3d66fe92
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3OldInterval.lean
+@@ -0,0 +1,112 @@
++import IGBlueprint.Lib.N21_3CoherentLocal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped Real NNReal
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib GapPath
++
++theorem old_path_margin {e : PlaneRay} (hU : Continuous e.U) {s t : ℝ} (hst : s≤t)
++    {g : ℝ→ℝ} (hg : ∀ u∈Icc s t,g u+e.U u∈Ioo 0 fullTurn ∧
++      HasDerivWithinAt g (Real.cot ((g u+e.U u)/2)) (Icc s t) u) :
++    ∃ ε>0,∀ u∈Icc s t,g u+e.U u∈Icc ε (2*π-ε) := by
++  let f (u : ℝ) := min (g u+e.U u) (2*π-(g u+e.U u))
++  have hgc : ContinuousOn g (Icc s t) := fun u hu=>(hg u hu).2.continuousWithinAt
++  have hc : ContinuousOn (fun u=>g u+e.U u) (Icc s t) := hgc.add hU.continuousOn
++  have hfc : ContinuousOn f (Icc s t) := (hc.inf (continuousOn_const.sub hc))
++  obtain ⟨z,hz,hm⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.2 hst) hfc
++  have hpos : 0<f z := lt_min (hg z hz).1.1 (by have h := (hg z hz).1.2;unfold fullTurn at h;linarith)
++  refine ⟨f z,hpos,fun u hu=>?_⟩
++  have h := hm hu
++  unfold f at h
++  have h1 := h.trans (min_le_left (g u+e.U u) (2*π-(g u+e.U u)))
++  have h2 := h.trans (min_le_right (g u+e.U u) (2*π-(g u+e.U u)))
++  exact ⟨h1,by linarith⟩
++
++/-- A surviving old-boundary angle between two others can be solved
++backwards inside the same protected strip. -/
++theorem oldPoint_image_ordConnected {e : PlaneRay} (hU : Continuous e.U) {s t : ℝ} (hst : s≤t) :
++    Set.OrdConnected {y : ℝ | ∃ x,e.oldPoint s t x y} := by
++  constructor
++  rintro y₁ ⟨x₁,g₁,h₁s,h₁t,h₁⟩ y₂ ⟨x₂,g₂,h₂s,h₂t,h₂⟩ y hy
++  by_cases heq : y=y₁
++  · subst y
++    exact ⟨x₁,g₁,h₁s,h₁t,h₁⟩
++  by_cases heq' : y=y₂
++  · subst y
++    exact ⟨x₂,g₂,h₂s,h₂t,h₂⟩
++  have hy1 : y₁<y := lt_of_le_of_ne hy.1 (Ne.symm heq)
++  have hy2 : y<y₂ := lt_of_le_of_ne hy.2 heq'
++  obtain ⟨ε₁,hε₁,hg₁⟩ := old_path_margin hU hst h₁
++  obtain ⟨ε₂,hε₂,hg₂⟩ := old_path_margin hU hst h₂
++  let ε := min (π/2) (min ε₁ ε₂)
++  have hε : 0<ε := lt_min (by positivity) (lt_min hε₁ hε₂)
++  have hεπ : ε<π := (min_le_left _ _).trans_lt (by linarith [Real.pi_pos])
++  have hεle₁ : ε≤ε₁ := (min_le_right _ _).trans (min_le_left _ _)
++  have hεle₂ : ε≤ε₂ := (min_le_right _ _).trans (min_le_right _ _)
++  have hg₁' (u : ℝ) (hu : u∈Icc s t) : g₁ u+e.U u∈Icc ε (2*π-ε) :=
++    ⟨hεle₁.trans (hg₁ u hu).1,by linarith [(hg₁ u hu).2]⟩
++  have hg₂' (u : ℝ) (hu : u∈Icc s t) : g₂ u+e.U u∈Icc ε (2*π-ε) :=
++    ⟨hεle₂.trans (hg₂ u hu).1,by linarith [(hg₂ u hu).2]⟩
++  let b := sDrift (L:=0) ε
++  obtain ⟨K,hK⟩ := lipschitzWith_sDrift (L:=0) hε hεπ
++  let w (v : ℝ) := e.U (t-v)
++  have hM (u : ℝ) : |(-b u)|≤Real.cot (ε/2)+π := by
++    simpa [b] using abs_sDrift_le (L:=0) le_rfl hε hεπ u
++  have hw : Continuous w := hU.comp (continuous_const.sub continuous_id)
++  obtain ⟨v,hv0,hvd⟩ := exists_unc_sol (b:=fun u=> -b u) hK.neg hM hw (T:=t-s)
++    (sub_nonneg.2 hst) (y-e.U t)
++  let g (u : ℝ) := v (t-u)
++  have hgEnd : g t+e.U t=y := by simp [g,hv0]
++  have hsub (u : ℝ) (hu : u∈Icc s t) : t-u∈Icc 0 (t-s) :=
++    ⟨sub_nonneg.2 hu.2,sub_le_sub_left hu.1 _⟩
++  have hgg (u : ℝ) (hu : u∈Icc s t) : HasDerivWithinAt g (b (g u+e.U u)) (Icc s t) u := by
++    have hd := (hvd (t-u) (hsub u hu)).comp u ((hasDerivAt_const u t).sub (hasDerivAt_id u)).hasDerivWithinAt hsub
++    simpa [g,w,Function.comp_def,show t-(t-u)=u by ring] using hd
++  have hgcont : ContinuousOn g (Icc s t) := fun u hu=>(hgg u hu).continuousWithinAt
++  have h₁d (u : ℝ) (hu : u∈Icc s t) : HasDerivWithinAt g₁ (b (g₁ u+e.U u)) (Icc s t) u := by
++    simpa [b,sDrift_of_mem (L:=0) le_rfl hε (hg₁' u hu)] using (h₁ u hu).2
++  have h₂d (u : ℝ) (hu : u∈Icc s t) : HasDerivWithinAt g₂ (b (g₂ u+e.U u)) (Icc s t) u := by
++    simpa [b,sDrift_of_mem (L:=0) le_rfl hε (hg₂' u hu)] using (h₂ u hu).2
++  have hnc (f : ℝ→ℝ) (hf : ∀ u∈Icc s t,HasDerivWithinAt f (b (f u+e.U u)) (Icc s t) u)
++      (hne : f t≠g t) (u : ℝ) (hu : u∈Icc s t) : f u≠g u := by
++    intro he
++    have hsub' : Icc u t⊆Icc s t := Icc_subset_Icc_left hu.1
++    have hh (r : ℝ) : LipschitzWith K (fun a : ℝ=>b (a+e.U r)) := by
++      apply LipschitzWith.of_dist_le_mul
++      intro a c
++      have h := hK.dist_le_mul (a+e.U r) (c+e.U r)
++      rwa [dist_add_right] at h
++    have h := ODE_solution_unique (v:=fun r a=>b (a+e.U r)) hh
++      (fun r hr=>(hf r (hsub' hr)).continuousWithinAt.mono hsub')
++      (fun r hr=>hasDerivWithinAt_Ici_of_Icc ((hf r (hsub' (Ico_subset_Icc_self hr))).mono hsub') hr)
++      (hgcont.mono hsub')
++      (fun r hr=>hasDerivWithinAt_Ici_of_Icc ((hgg r (hsub' (Ico_subset_Icc_self hr))).mono hsub') hr) he
++    exact hne (h ⟨hu.2,le_rfl⟩)
++  have hgt₁ : g₁ t<g t := by linarith
++  have hgt₂ : g t<g₂ t := by linarith
++  have hlt₁ (u : ℝ) (hu : u∈Icc s t) : g₁ u<g u := by
++    by_contra hn
++    push_neg at hn
++    have hc₁ : ContinuousOn g₁ (Icc s t) := fun r hr=>(h₁d r hr).continuousWithinAt
++    have hfc : ContinuousOn (fun r=>g₁ r-g r) (Icc u t) :=
++      (ContinuousOn.sub hc₁ hgcont).mono (Icc_subset_Icc_left hu.1)
++    obtain ⟨r,hr,he⟩ := intermediate_value_Icc' hu.2 hfc (show (0:ℝ)∈Icc (g₁ t-g t) (g₁ u-g u) from ⟨by linarith,by linarith⟩)
++    exact hnc g₁ h₁d hgt₁.ne r (Icc_subset_Icc_left hu.1 hr) (sub_eq_zero.1 he)
++  have hlt₂ (u : ℝ) (hu : u∈Icc s t) : g u<g₂ u := by
++    by_contra hn
++    push_neg at hn
++    have hc₂ : ContinuousOn g₂ (Icc s t) := fun r hr=>(h₂d r hr).continuousWithinAt
++    have hfc : ContinuousOn (fun r=>g₂ r-g r) (Icc u t) :=
++      (ContinuousOn.sub hc₂ hgcont).mono (Icc_subset_Icc_left hu.1)
++    obtain ⟨r,hr,he⟩ := intermediate_value_Icc hu.2 hfc (show (0:ℝ)∈Icc (g₂ u-g u) (g₂ t-g t) from ⟨by linarith,by linarith⟩)
++    exact hnc g₂ h₂d hgt₂.ne.symm r (Icc_subset_Icc_left hu.1 hr) (sub_eq_zero.1 he)
++  refine ⟨g s+e.U s,g,rfl,hgEnd,?_⟩
++  intro u hu
++  have hmem : g u+e.U u∈Icc ε (2*π-ε) :=
++    ⟨by linarith [(hg₁' u hu).1,hlt₁ u hu],by linarith [(hg₂' u hu).2,hlt₂ u hu]⟩
++  exact ⟨⟨hε.trans_le hmem.1,by unfold fullTurn;linarith [hmem.2]⟩,
++    by simpa [b,sDrift_of_mem (L:=0) le_rfl hε hmem] using hgg u hu⟩
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3TwistedMean.lean b/IGBlueprint/Lib/N21_3TwistedMean.lean
+new file mode 100644
+index 00000000..82b4ae07
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3TwistedMean.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N21_3TestMean
++import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
++import Mathlib.Analysis.Complex.RealDeriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- Differentiate a Gaussian conditional character in an integrable,
++mass-zero real direction. Integrability of the tested field suffices;
++the random conditional mean need not be bounded. -/
++theorem condExp_twisted_mean {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
++    {X : Ω→ℝ} (hX : Integrable X P) {Z : Ω→ℂ} (hZ : Measurable[mΩ] Z) (hZb : ∀ x,‖Z x‖≤1)
++    {m c V C P₀ : Ω→ℝ}
++    (hchar : ∀ ξ : ℝ,P[fun x=>Z x*cis (ξ*X x)|G]=ᵐ[P]
++      fun x=>charGaussian (c x+ξ*m x) (ξ^2*V x+2*ξ*C x+P₀ x)) :
++    P[fun x=>Z x*(Complex.I*(X x:ℂ))|G]=ᵐ[P]
++      fun x=>charGaussian (c x) (P₀ x)*(Complex.I*(m x:ℂ)-(C x:ℂ)) := by
++  let ε (n : ℕ) : ℝ := 1/((n:ℝ)+1)
++  have hε (n : ℕ) : 0<ε n := by unfold ε;positivity
++  have hεlim : Tendsto ε atTop (𝓝[≠] 0) :=
++    tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
++      Eventually.of_forall fun n=>(hε n).ne'⟩
++  let F (ξ : ℝ) (x : Ω) := Z x*cis (ξ*X x)
++  let D (n : ℕ) (x : Ω) := (ε n)⁻¹ • (F (ε n) x-F 0 x)
++  have hFm (ξ : ℝ) : AEStronglyMeasurable[mΩ] (F ξ) P :=
++    hZ.aestronglyMeasurable.mul ((N21_2.continuous_cis.comp (continuous_const.mul continuous_id)).comp_aestronglyMeasurable hX.aestronglyMeasurable)
++  have hFb (ξ : ℝ) (x : Ω) : ‖F ξ x‖≤1 := by
++    unfold F
++    rw [norm_mul,IGBlueprint.Lib.norm_cis,mul_one]
++    exact hZb x
++  have hFi (ξ : ℝ) : Integrable (F ξ) P := Integrable.of_bound (hFm ξ) 1 (ae_of_all _ (hFb ξ))
++  have hDm (n : ℕ) : AEStronglyMeasurable[mΩ] (D n) P := by
++    change AEStronglyMeasurable[mΩ] ((ε n)⁻¹ • (F (ε n)-F 0)) P
++    exact ((hFm _).sub (hFm 0)).const_smul _
++  have hDb (n : ℕ) (x : Ω) : ‖D n x‖≤‖X x‖ := by
++    have hδ : 0≤ε n := (hε n).le
++    have he : F (ε n) x-F 0 x=Z x*(Complex.exp (Complex.I*((ε n*X x:ℝ):ℂ))-1) := by
++      unfold F cis
++      simp only [zero_mul,Complex.ofReal_zero,zero_mul,Complex.exp_zero,mul_one]
++      rw [mul_sub,mul_one,mul_comm Complex.I]
++    unfold D
++    rw [he,norm_smul,norm_inv,Real.norm_eq_abs,abs_of_pos (hε n),norm_mul]
++    calc
++      _ ≤ (ε n)⁻¹*(1*‖ε n*X x‖) := by
++        gcongr
++        · exact hZb x
++        · exact Real.norm_exp_I_mul_ofReal_sub_one_le
++      _ = ‖X x‖ := by rw [one_mul,norm_mul,Real.norm_eq_abs (ε n),abs_of_pos (hε n),← mul_assoc,inv_mul_cancel₀ (hε n).ne',one_mul]
++  have hDlim : ∀ᵐ x∂P,Tendsto (fun n=>D n x) atTop (𝓝 (Z x*(Complex.I*(X x:ℂ)))) := by
++    apply Eventually.of_forall
++    intro x
++    have hd := (((hasDerivAt_id (0:ℝ)).mul_const (X x)).ofReal_comp.mul_const Complex.I).cexp.const_mul (Z x)
++    have hh : HasDerivAt (fun ξ=>F ξ x) (Z x*(Complex.I*(X x:ℂ))) 0 := by
++      have heq : (fun ξ=>F ξ x)=fun ξ : ℝ=>Z x*Complex.exp ((ξ:ℂ)*(X x:ℂ)*Complex.I) := by
++        funext ξ
++        simp [F,cis]
++      rw [heq]
++      simpa [mul_comm] using hd
++    have ht := (hasDerivAt_iff_tendsto_slope_zero.1 hh).comp hεlim
++    simpa [D,Function.comp_def,zero_add] using ht
++  have hL := tendsto_condExpL1_of_dominated_convergence hG (fun x=>‖X x‖)
++    hDm hX.norm (fun n=>ae_of_all _ (hDb n)) hDlim
++  obtain ⟨k,hk,hlim⟩ := (tendstoInMeasure_of_tendsto_Lp hL).exists_seq_tendsto_ae
++  have hcond (n : ℕ) : (condExpL1 hG P (D n) : Ω→ℂ)=ᵐ[P]
++      fun x=>(ε n)⁻¹ • (charGaussian (c x+ε n*m x) ((ε n)^2*V x+2*ε n*C x+P₀ x)-
++        charGaussian (c x) (P₀ x)) := by
++    refine (condExp_ae_eq_condExpL1 hG _).symm.trans ?_
++    change P[(ε n)⁻¹ • (F (ε n)-F 0) | G]=ᵐ[P] _
++    refine (condExp_smul _ _ _).trans ?_
++    refine ((condExp_sub (hFi (ε n)) (hFi 0) G).const_smul _).trans ?_
++    filter_upwards [hchar (ε n),hchar 0] with x h1 h0
++    change (ε n)⁻¹ • (P[F (ε n)|G] x-P[F 0|G] x)=_
++    unfold F at *
++    rw [h1,h0]
++    simp
++  have hclin (x : Ω) : Tendsto (fun n=>(ε n)⁻¹ •
++      (charGaussian (c x+ε n*m x) ((ε n)^2*V x+2*ε n*C x+P₀ x)-charGaussian (c x) (P₀ x)))
++      atTop (𝓝 (charGaussian (c x) (P₀ x)*(Complex.I*(m x:ℂ)-(C x:ℂ)))) := by
++    have hm := ((hasDerivAt_id (0:ℝ)).mul_const (m x)).const_add (c x)
++    have hv := ((((hasDerivAt_pow 2 (0:ℝ)).mul_const (V x)).add
++      (((hasDerivAt_id (0:ℝ)).const_mul 2).mul_const (C x))).add_const (P₀ x))
++    have hd := (hm.ofReal_comp.const_mul Complex.I).sub (hv.ofReal_comp.div_const 2)
++    have hh := hd.cexp
++    have h' : HasDerivAt (fun ξ : ℝ=>charGaussian (c x+ξ*m x) (ξ^2*V x+2*ξ*C x+P₀ x))
++        (charGaussian (c x) (P₀ x)*(Complex.I*(m x:ℂ)-(C x:ℂ))) 0 := by
++      convert hh using 1 <;> simp [charGaussian] <;> ring
++    have ht := (hasDerivAt_iff_tendsto_slope_zero.1 h').comp hεlim
++    simpa [Function.comp_def,zero_add] using ht
++  filter_upwards [hlim,ae_all_iff.2 hcond,condExp_ae_eq_condExpL1 hG (fun x=>Z x*(Complex.I*(X x:ℂ)))] with x hx hc he
++  rw [he]
++  have hh := (hclin x).comp hk.tendsto_atTop
++  exact tendsto_nhds_unique hx (hh.congr fun n=>(hc (k n)).symm)
++
++end IGBlueprint.Lib.N21_3

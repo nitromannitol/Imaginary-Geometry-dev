@@ -1,0 +1,9 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1Complete.lean:42:4: error: Type mismatch
+  (hgeom n).right.right.right.right.right.right
+has type
+  (Outward.atStage k b u h n).state.done = false → N42_1Spec.heights (Outward.atStage k b u h n) k b u
+but is expected to have type
+  have a := Outward.atStage k b u h n;
+  N42_1Spec.avoidsVertices a k u ∧ (a.state.done = false → N42_1Spec.heights a k b u)
+'IGBlueprint.Lib.N42_1Complete.works_of_stages' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Complete.n42_1_of_stages' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

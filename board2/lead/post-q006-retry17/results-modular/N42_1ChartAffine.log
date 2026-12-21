@@ -1,0 +1,25 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ChartAffine.lean:31:13: error(lean.unknownIdentifier): Unknown identifier `DerivLog.isDerivLog_fwdMap`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ChartAffine.lean:25:74: error: unsolved goals
+a : Stage
+hW : Continuous a.W
+h0 : a.W 0 = 0
+k : ℝ
+T : ℝ≥0
+W : ℝ → ℝ := a.realDriver
+hWc : Continuous W
+hW0 : W 0 = 0
+hd : DifferentiableOn ℂ (fwdMapInv W ↑T) {z | 0 < z.im}
+hinv : LeftInvOn (fwdMap W ↑T) (fwdMapInv W ↑T) H
+⊢ DifferentiableOn ℂ (a.unzip T) H ∧
+    InjOn (a.unzip T) H ∧ MapsTo (a.unzip T) H H ∧ Harmonic H fun z => chi k * N37_3.logTerm a.realDriver (↑T) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ChartAffine.lean:51:53: error: Application type mismatch: The argument
+  ha
+has type
+  ContinuousOn α H
+but is expected to have type
+  ContinuousOn ?m.31 (points ?m.29)
+in the application
+  pullAdd_rule ?m.32 ?m.33 ?m.34 ha
+'IGBlueprint.Lib.N42_1ChartAffine.flow_affine' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ChartAffine.compose_harmonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ChartAffine.shift_pullAdd' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

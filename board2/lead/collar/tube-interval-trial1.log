@@ -1,0 +1,13 @@
+lq: slot 3 03:21Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1TubeInterval.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1TubeInterval.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-032110-3985089-lean.log
+../../board2/lead/collar/N4_1TubeInterval.lean:11:4: error(lean.unknownIdentifier): Unknown identifier `Complex.ofReal`
+../../board2/lead/collar/N4_1TubeInterval.lean:11:58: error(lean.unknownIdentifier): Unknown identifier `Complex.ofReal`
+../../board2/lead/collar/N4_1TubeInterval.lean:16:47: error(lean.unknownIdentifier): Unknown identifier `ℂ`
+../../board2/lead/collar/N4_1TubeInterval.lean:19:45: error(lean.unknownIdentifier): Unknown identifier `ℂ`
+../../board2/lead/collar/N4_1TubeInterval.lean:24:26: warning: Variable name `hLR` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hLR
+
+../../board2/lead/collar/N4_1TubeInterval.lean:40:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N4_1.enlarged_interval_in_tube`
+'IGBlueprint.Lib.N4_1.moving_interval_in_fixed_tube' depends on axioms: [propext, Classical.choice, Quot.sound]

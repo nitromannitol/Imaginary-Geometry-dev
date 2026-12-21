@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N42_1ActiveDomain.active_pt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveDomain.chart_comp_holomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveDomain.active_passive' depends on axioms: [propext, Classical.choice, Quot.sound]

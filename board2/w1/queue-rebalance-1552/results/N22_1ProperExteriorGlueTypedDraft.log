@@ -1,0 +1,276 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueTypedDraft.lean:53:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueTypedDraft.lean:54:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueTypedDraft.lean:69:16: error: don't know how to synthesize implicit argument `f`
+  @Measurable.comp (DistOn A) (ℝ × ℝ≥0) (Measure ℝ) (DistOn.measurableSpace A) Prod.instMeasurableSpace
+    Measure.instMeasurableSpace (Function.uncurry gaussianReal)
+    (fun a_1 => ((r ∘ restrictDist (collarWindow K a d)) a_1, ?m.556)) measurable_gaussianReal
+    (Measurable.prodMk hRm measurable_const)
+context:
+K : Set ℂ
+a d : ℝ
+J : SeamCollarData K a d
+U D : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hTK : e.trace s ⊆ K
+ha : 0 < a
+hAU : thickening d K ⊆ points U
+hYD : collarWindow K a d ≤ D
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+m θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hθ : plateau (e.trace s) U θ 1
+hθK : tsupport θ ⊆ cthickening a K
+S : Test U
+hSource : ⇑S = e.sourceTerm p s m θ
+MP : Fld U
+hMP : e.grounded p m s MP
+γ : Measure PlaneField
+inst✝² : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+Q : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure Q
+hQ : Q = Measure.map (fun T => restrictDist U T + MP) γ
+hAC : Measure.map (restrictDist (collarWindow K a d)) Q ≪ Measure.map (restrictDist (collarWindow K a d)) (gffLaw U m)
+L : Kernel (Fld (collarWindow K a d)) (Fld (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }))
+inst✝ : IsMarkovKernel L
+hL :
+  Given (gffLaw U m) (restrictDist (collarWindow K a d))
+    (restrictDist (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ })) ⇑L
+A : Window := ⋯
+E : Window := ⋯
+H : points U ∩ tsupport J.ψ ⊆ points A := ⋯
+H' : (points U ∩ tsupport fun z => 1 - J.ψ z) ⊆ points E := ⋯
+L' : Kernel (DistOn A) (Fld U) := ⋯
+hYA : collarWindow K a d ≤ A
+hEU : E ≤ U
+hED : E ≤ D
+hYE : collarWindow K a d ≤ E
+ν : Measure PlaneField
+hν : IsProbabilityMeasure ν
+hνG : IsZBGFFExtOn U ⊤ id ν
+hνEq : gffLaw U m = Measure.map (fun T => restrictDist U T + regular U m) ν
+this✝ : IsProbabilityMeasure ν := hν
+this : IsProbabilityMeasure (gffLaw U m) := ⋯
+F : PlaneField → DistOn U := ⋯
+G : PlaneField → DistOn U := ⋯
+hFm : Measurable F
+hGm : Measurable G
+hRead :
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have G := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test E),
+    ∃ r v,
+      Measurable r ∧
+        (Given ν (restrictDist A ∘ F) (fun x => (restrictDist E (F x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
+          Given γ (restrictDist A ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+φ : Test E
+r : Fld (collarWindow K a d) → ℝ
+v : ℝ≥0
+hr : Measurable r
+h₁ :
+  Given ν (restrictDist A ∘ fun x => restrictDist U (id x) + regular U m)
+    (fun x => (restrictDist E ((fun x => restrictDist U (id x) + regular U m) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+h₂ :
+  Given γ (restrictDist A ∘ fun x => restrictDist U (id x) + MP)
+    (fun x => (restrictDist E ((fun x => restrictDist U (id x) + MP) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+hRm : Measurable (r ∘ restrictDist (collarWindow K a d))
+⊢ DistOn A → ℝ × ℝ≥0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueTypedDraft.lean:69:46: error: don't know how to synthesize implicit argument `g`
+  @Measurable.prodMk (DistOn A) (DistOn.measurableSpace A) ℝ ℝ≥0 Real.measurableSpace NNReal.measurableSpace
+    (r ∘ restrictDist (collarWindow K a d)) (fun x => ?m.556) hRm measurable_const
+context:
+K : Set ℂ
+a d : ℝ
+J : SeamCollarData K a d
+U D : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hTK : e.trace s ⊆ K
+ha : 0 < a
+hAU : thickening d K ⊆ points U
+hYD : collarWindow K a d ≤ D
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+m θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hθ : plateau (e.trace s) U θ 1
+hθK : tsupport θ ⊆ cthickening a K
+S : Test U
+hSource : ⇑S = e.sourceTerm p s m θ
+MP : Fld U
+hMP : e.grounded p m s MP
+γ : Measure PlaneField
+inst✝² : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+Q : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure Q
+hQ : Q = Measure.map (fun T => restrictDist U T + MP) γ
+hAC : Measure.map (restrictDist (collarWindow K a d)) Q ≪ Measure.map (restrictDist (collarWindow K a d)) (gffLaw U m)
+L : Kernel (Fld (collarWindow K a d)) (Fld (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }))
+inst✝ : IsMarkovKernel L
+hL :
+  Given (gffLaw U m) (restrictDist (collarWindow K a d))
+    (restrictDist (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ })) ⇑L
+A : Window := ⋯
+E : Window := ⋯
+H : points U ∩ tsupport J.ψ ⊆ points A := ⋯
+H' : (points U ∩ tsupport fun z => 1 - J.ψ z) ⊆ points E := ⋯
+L' : Kernel (DistOn A) (Fld U) := ⋯
+hYA : collarWindow K a d ≤ A
+hEU : E ≤ U
+hED : E ≤ D
+hYE : collarWindow K a d ≤ E
+ν : Measure PlaneField
+hν : IsProbabilityMeasure ν
+hνG : IsZBGFFExtOn U ⊤ id ν
+hνEq : gffLaw U m = Measure.map (fun T => restrictDist U T + regular U m) ν
+this✝ : IsProbabilityMeasure ν := hν
+this : IsProbabilityMeasure (gffLaw U m) := ⋯
+F : PlaneField → DistOn U := ⋯
+G : PlaneField → DistOn U := ⋯
+hFm : Measurable F
+hGm : Measurable G
+hRead :
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have G := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test E),
+    ∃ r v,
+      Measurable r ∧
+        (Given ν (restrictDist A ∘ F) (fun x => (restrictDist E (F x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
+          Given γ (restrictDist A ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+φ : Test E
+r : Fld (collarWindow K a d) → ℝ
+v : ℝ≥0
+hr : Measurable r
+h₁ :
+  Given ν (restrictDist A ∘ fun x => restrictDist U (id x) + regular U m)
+    (fun x => (restrictDist E ((fun x => restrictDist U (id x) + regular U m) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+h₂ :
+  Given γ (restrictDist A ∘ fun x => restrictDist U (id x) + MP)
+    (fun x => (restrictDist E ((fun x => restrictDist U (id x) + MP) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+hRm : Measurable (r ∘ restrictDist (collarWindow K a d))
+⊢ DistOn A → ℝ≥0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueTypedDraft.lean:69:57: error: don't know how to synthesize implicit argument `a`
+  @measurable_const ℝ≥0 (DistOn A) NNReal.measurableSpace (DistOn.measurableSpace A) ?m.556
+context:
+K : Set ℂ
+a d : ℝ
+J : SeamCollarData K a d
+U D : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hTK : e.trace s ⊆ K
+ha : 0 < a
+hAU : thickening d K ⊆ points U
+hYD : collarWindow K a d ≤ D
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+m θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hθ : plateau (e.trace s) U θ 1
+hθK : tsupport θ ⊆ cthickening a K
+S : Test U
+hSource : ⇑S = e.sourceTerm p s m θ
+MP : Fld U
+hMP : e.grounded p m s MP
+γ : Measure PlaneField
+inst✝² : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+Q : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure Q
+hQ : Q = Measure.map (fun T => restrictDist U T + MP) γ
+hAC : Measure.map (restrictDist (collarWindow K a d)) Q ≪ Measure.map (restrictDist (collarWindow K a d)) (gffLaw U m)
+L : Kernel (Fld (collarWindow K a d)) (Fld (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }))
+inst✝ : IsMarkovKernel L
+hL :
+  Given (gffLaw U m) (restrictDist (collarWindow K a d))
+    (restrictDist (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ })) ⇑L
+A : Window := ⋯
+E : Window := ⋯
+H : points U ∩ tsupport J.ψ ⊆ points A := ⋯
+H' : (points U ∩ tsupport fun z => 1 - J.ψ z) ⊆ points E := ⋯
+L' : Kernel (DistOn A) (Fld U) := ⋯
+hYA : collarWindow K a d ≤ A
+hEU : E ≤ U
+hED : E ≤ D
+hYE : collarWindow K a d ≤ E
+ν : Measure PlaneField
+hν : IsProbabilityMeasure ν
+hνG : IsZBGFFExtOn U ⊤ id ν
+hνEq : gffLaw U m = Measure.map (fun T => restrictDist U T + regular U m) ν
+this✝ : IsProbabilityMeasure ν := hν
+this : IsProbabilityMeasure (gffLaw U m) := ⋯
+F : PlaneField → DistOn U := ⋯
+G : PlaneField → DistOn U := ⋯
+hFm : Measurable F
+hGm : Measurable G
+hRead :
+  have F := fun x => restrictDist U (id x) + regular U m;
+  have G := fun x => restrictDist U (id x) + MP;
+  ∀ (φ : Test E),
+    ∃ r v,
+      Measurable r ∧
+        (Given ν (restrictDist A ∘ F) (fun x => (restrictDist E (F x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
+          Given γ (restrictDist A ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+φ : Test E
+r : Fld (collarWindow K a d) → ℝ
+v : ℝ≥0
+hr : Measurable r
+h₁ :
+  Given ν (restrictDist A ∘ fun x => restrictDist U (id x) + regular U m)
+    (fun x => (restrictDist E ((fun x => restrictDist U (id x) + regular U m) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+h₂ :
+  Given γ (restrictDist A ∘ fun x => restrictDist U (id x) + MP)
+    (fun x => (restrictDist E ((fun x => restrictDist U (id x) + MP) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+hRm : Measurable (r ∘ restrictDist (collarWindow K a d))
+⊢ ℝ≥0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueTypedDraft.lean:69:9: error: failed to infer `have` declaration type

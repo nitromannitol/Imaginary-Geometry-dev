@@ -1,0 +1,164 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:104:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:136:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_pieceFrom'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:163:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:189:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_wordFrom'
+'IGBlueprint.Lib.N42_1RecordUpdate.measurable_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_nextWord,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_piece]
+'IGBlueprint.Lib.N42_1RecordUpdate.decode_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.measurable_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.field_of_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:404:2: error: Tactic `apply` failed: could not unify the conclusion of `@funext`
+  ?f = ?g
+with the goal
+  (c.index, c.state.last, c.state.past, c.state.w, c.state.done, eval r.2.2.2.2.2.2) =
+    (c.index, c.state.last, c.state.past, c.state.w, c.state.done, fun z =>
+      if z ∈ closure half then c.state.chart z else pole)
+
+Note: The full type of `@funext` is
+  ∀ {α : Sort ?u.14} {β : α → Sort ?u.13} {f g : (x : α) → β x}, (∀ (x : α), f x = g x) → f = g
+
+case e_snd
+r : RecordCode
+c : Outward
+hc : ∀ e ∈ c.log, continuousEvent e
+hl : r.1 = encodeLog c.log
+hi : r.2.1 = c.index
+ht : r.2.2.1 = c.state.last
+hp : r.2.2.2.1 = c.state.past
+hw : r.2.2.2.2.1 = encodeWord c.state.w
+hd : r.2.2.2.2.2.1 = c.state.done
+hF : ∀ (z : ↑K), r.2.2.2.2.2.2 z = c.state.chart ↑z
+⊢ (c.index, c.state.last, c.state.past, c.state.w, c.state.done, eval r.2.2.2.2.2.2) =
+    (c.index, c.state.last, c.state.past, c.state.w, c.state.done, fun z =>
+      if z ∈ closure half then c.state.chart z else pole)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:438:8: error: (kernel) deterministic timeout
+'IGBlueprint.Lib.N42_1RecordAgreement.info_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordAgreement.matches_push' does not depend on any axioms
+'IGBlueprint.Lib.N42_1EventRead.measurable_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.ready_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:687:12: error: Type mismatch
+  measurable_id
+has type
+  Measurable id
+but is expected to have type
+  Measurable fun x =>
+    match u[(x, n).2]? with
+    | none => (x, n).1
+    | some i => execute k i (x, n).1
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:688:14: error: Type mismatch
+  measurable_execute k i (hu.right.left i (List.mem_of_getElem? h))
+has type
+  Measurable (execute k i)
+but is expected to have type
+  Measurable fun x =>
+    match u[(x, n).2]? with
+    | none => (x, n).1
+    | some i => execute k i (x, n).1
+'IGBlueprint.Lib.N42_1Iteration.measurable_atStage' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Iteration.initial_matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:784:29: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:780:41: warning: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:790:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1EventExact.turn_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventExact.launch_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventExact.flowEvent_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventExact.walkEvent_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventExact.event_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventExact.event_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:856:13: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:856:27: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:859:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:859:42: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:863:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:863:42: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:868:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:868:42: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:888:13: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:888:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:891:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:896:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:899:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:930:13: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:930:42: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:933:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:933:42: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:937:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:937:42: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:942:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:942:42: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:960:13: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:960:39: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:962:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:967:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:970:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N42_1UpdateExact.finite_flow_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UpdateExact.infinite_flow_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UpdateExact.root_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UpdateExact.finite_walk_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UpdateExact.infinite_walk_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1038:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1042:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1048:17: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1051:23: error: Application type mismatch: The argument
+  hread.right.left
+has type
+  nextWord k
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := some a, direction := none, duration := ∞, naturalEnd := decide (a.life ≤ τ),
+            used := decide (τ ≤ a.life) }) =
+    c.state.w
+but is expected to have type
+  nextWord k
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := some a, direction := none, duration := min τ a.life, naturalEnd := decide (a.life ≤ τ),
+            used := decide (τ ≤ a.life) }) =
+    { toCursor := c.state.complete a.path, last := i.θ, record := c.state.record ++ [(i.θ, a)] }.w
+in the application
+  And.intro hread.right.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1056:40: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1062:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1067:17: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1068:17: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1071:23: error: Application type mismatch: The argument
+  hread.right.left
+has type
+  nextWord k
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := some (RootData.stopped a T), direction := none, duration := ↑T,
+            naturalEnd := decide (a.life ≤ τ), used := decide (τ ≤ a.life) }) =
+    a.reword (c.state.turn k i.θ) T
+but is expected to have type
+  nextWord k
+      (p.1,
+        encodeEvent
+          { θ := i.θ, active := some (RootData.stopped a T), direction := none, duration := min τ a.life,
+            naturalEnd := decide (a.life ≤ τ), used := decide (τ ≤ a.life) }) =
+    { chart := c.state.chart ∘ a.zipChart T, w := a.reword (c.state.turn k i.θ) T, h := a.active k c.state.h T,
+        past := c.state.past.join ((a.segment T).map c.state.chart), done := decide (a.life ≤ τ), last := i.θ,
+        record := c.state.record ++ [(i.θ, RootData.stopped a T)] }.w
+in the application
+  And.intro hread.right.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean:1021:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordAgreement.matches_push'
+'IGBlueprint.Lib.N42_1ExecuteExact.execute_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1ExecuteExact.execute_flow]

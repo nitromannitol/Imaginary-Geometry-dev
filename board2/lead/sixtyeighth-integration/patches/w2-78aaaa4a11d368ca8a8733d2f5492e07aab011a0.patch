@@ -1,0 +1,457 @@
+commit 78aaaa4a11d368ca8a8733d2f5492e07aab011a0
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:45:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:45:08 2026 -0500
+
+    Verify held overshoot and terminal geometry tests
+
+diff --git a/IGBlueprint/Lib/N62_4GoodTerminal.lean b/IGBlueprint/Lib/N62_4GoodTerminal.lean
+new file mode 100644
+index 0000000..1186c80
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4GoodTerminal.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N62_4HeldProbe
++import IGBlueprint.Lib.N4_5I
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped ENNReal NNReal Classical
++namespace IGBlueprint.Lib.N62_4
++
++/-- An infinite ordinary stage has the full simple chord and real
++record-order geometry, without any restriction on the earlier
++separated cumulative weights. -/
++theorem ae_good_terminal_chord (k : ℝ) (w : Word) (hk : ordinary k) (hw : w.ready) :
++    ∀ᵐ c ∂chordal k w,c.finish=pole → N4_5I.Good c := by
++  have hS := N2_6.isStageLaw_stageLaw hk.1 hw.1
++  obtain ⟨e,X,⟨-,⟨F,B,hE⟩,hae⟩,hXa,hlaw⟩ := hS
++  haveI := hE.1
++  have hsimple : ∀ᵐ ω ∂e.law,SimpleStage (X ω) := by
++    have h := n2_8 k w hk hw
++    rw [←hlaw] at h
++    exact ae_of_ae_map hXa h
++  have hp : AEMeasurable Stage.path (e.law.map X) := by
++    rw [hlaw]
++    exact PathMeasurable.aemeasurable_path hk.1 hw.1
++  have hch : chordal k w=e.law.map (Stage.path ∘ X) := by
++    unfold chordal
++    rw [←hlaw,AEMeasurable.map_map_of_aemeasurable hp hXa]
++  have hm : MeasurableSet {c : Curve | c.finish=pole → N4_5I.Good c} := by
++    have he : {c : Curve | c.finish=pole → N4_5I.Good c} = {c : Curve | c.finish=pole}ᶜ ∪ {c : Curve | N4_5I.Good c} := by
++      ext c
++      simp [imp_iff_not_or]
++    rw [he]
++    exact N15_3.measurableSet_finish_pole.compl.union N4_5I.measurableSet_good
++  rw [hch,ae_map_iff (hp.comp_aemeasurable hXa) hm]
++  filter_upwards [hsimple,hae] with ω hs hg hfin
++  have htop : (X ω).life=⊤ := by
++    by_contra hne
++    change (X ω).path.finish=pole at hfin
++    rw [finish_eq_endpoint hg.2,Stage.endPoint,if_neg hne] at hfin
++    exact OnePoint.coe_ne_infty _ hfin
++  exact N4_5I.path_good hg.2 hs htop
++
++/-- The full terminal record-order event transfers through the separate
++held conditional law. The event is measured on the Borel raw path. -/
++theorem ae_held_good_terminal {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {k : ℝ} (hk : ordinary k) {w : Ω→Word} {probes : Ω→ℕ→ℝ} {X : Ω→Stage} {f : Ω→HField}
++    (hD : Conditional P (fun x => (w x,probes x)) (fun x => (X x,f x))
++      (fun b J => b.1.ready ∧ J ≪ coupled k b.1)) :
++    ∀ᵐ x ∂P,(X x).life=⊤ → N4_5I.Good (X x).path := by
++  let E : Set Curve := {c | c.finish=pole → N4_5I.Good c}
++  have hE : MeasurableSet E := by
++    have he : E={c : Curve | c.finish=pole}ᶜ ∪ {c : Curve | N4_5I.Good c} := by ext c; simp [E,imp_iff_not_or]
++    rw [he]
++    exact N15_3.measurableSet_finish_pole.compl.union N4_5I.measurableSet_good
++  have htest : ∀ᵐ x ∂P, Curve.ofRaw (PathMeasurable.raw (X x))∈E := by
++    apply N1_1.ae_of_conditional hD (show MeasurableSet {p : (Word × (ℕ→ℝ)) × (Stage × HField) | Curve.ofRaw (PathMeasurable.raw p.2.1)∈E} from
++      (PathMeasurable.measurable_path'.comp measurable_snd.fst) hE)
++    intro b J hJ
++    have ha := ae_good_terminal_chord k b.1 hk hJ.1
++    rw [←coupled_raw_path k hk.1 b.1 hJ.1.1] at ha
++    exact hJ.2.ae_le (ae_of_ae_map (PathMeasurable.measurable_path'.comp measurable_fst).aemeasurable ha)
++  have hgood : ∀ᵐ x ∂P,X x∈PathMeasurable.good := by
++    apply N1_1.ae_of_conditional hD (show MeasurableSet {p : (Word × (ℕ→ℝ)) × (Stage × HField) | p.2.1∈PathMeasurable.good} from measurable_snd.fst PathMeasurable.measurableSet_good)
++    intro b J hJ
++    have hh := N3_2.ae_good (N2_6.isStageLaw_stageLaw hk.1 hJ.1.1)
++    rw [←N15_6.coupled_fst hk.1 hJ.1.1] at hh
++    exact hJ.2.ae_le (ae_of_ae_map measurable_fst.aemeasurable hh)
++  filter_upwards [htest,hgood] with x ht hg htop
++  have hend : (Curve.ofRaw (PathMeasurable.raw (X x))).finish=pole := by
++    rw [N4_3Rep.finish_ofRaw,PathMeasurable.raw_apply,if_pos hg]
++    simp [Stage.fromTime,Stage.endPoint,htop]
++  rw [PathMeasurable.path_eq_raw hg]
++  exact ht hend
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4HeldProbe.lean b/IGBlueprint/Lib/N62_4HeldProbe.lean
+new file mode 100644
+index 0000000..74ae048
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4HeldProbe.lean
+@@ -0,0 +1,220 @@
++import IGBlueprint.Lib.N62_4ProbeSide
++import IGBlueprint.Lib.N1_1Cond
++import IGBlueprint.Lib.N42_1WordReads
++import IGBlueprint.Lib.N15_6
++import IGBlueprint.Lib.N2_3Obs
++
++/-! Both held stages carry simultaneous strictly overshot terminal probe
++tests, read under each of their own conditional initial laws. -/
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N62_4
++
++open N1_1 N15_3
++local instance : Countable Side := Function.Injective.countable
++  (f := fun s : Side => match s with | .left => false | .right => true)
++  (by intro s t h; cases s <;> cases t <;> simp_all)
++local notation "Initial" => Word × (ℕ → ℝ)
++local notation "Output" => Stage × HField
++
++/-- A Borel read of the total weight of the finite original word. -/
++theorem measurable_total (s : Side) : Measurable fun w : Word => w.total s := by
++  have hm (n : ℕ) : Measurable fun w : Word => w.cum s (n:ℝ) :=
++    (N42_1WordReads.measurable_cum s).comp (measurable_const.prodMk measurable_id)
++  have he : (fun w : Word=>w.total s) = fun w=>limUnder atTop (fun n : ℕ=>w.cum s (n:ℝ)) := by
++    funext w
++    have h := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually (N5_2.eventually_cum_total w s)
++    have hlim : Tendsto (fun n : ℕ=>w.cum s (n:ℝ)) atTop (𝓝 (w.total s)) :=
++      tendsto_const_nhds.congr' (Filter.Eventually.mono h fun _ he => he.symm)
++    exact hlim.limUnder_eq.symm
++  rw [he]
++  exact (StronglyMeasurable.limUnder fun n=>(hm n).stronglyMeasurable).measurable
++
++/-- The probe is beyond every original labelled vertex on its side.
++The total padded reads are suitable for measurable varying words. -/
++def Far (w : Word) (s : Side) (x : ℝ) : Prop :=
++  ∀ i : ℕ, |((w.atSide s).getD i (0,0)).1|≤|x|
++
++theorem measurableSet_far (s : Side) : MeasurableSet {p : Word × ℝ | Far p.1 s p.2} := by
++  have he : {p : Word × ℝ | Far p.1 s p.2} = ⋂ i : ℕ,
++      {p : Word × ℝ | |((p.1.atSide s).getD i (0,0)).1|≤|p.2|} := by ext p; simp [Far]
++  rw [he]
++  exact MeasurableSet.iInter fun i=>measurableSet_le
++    (((N42_1WordReads.measurable_getD s i).fst.comp measurable_fst).abs) measurable_snd.abs
++
++theorem far_member {w : Word} {s : Side} {x : ℝ} (h : Far w s x) {q : ℝ×ℝ}
++    (hq : q∈w.atSide s) : |q.1|≤|x| := by
++  obtain ⟨i,hi⟩ := List.mem_iff_get.1 hq
++  have he := h i.val
++  rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem i.2] at he
++  simp only [Option.getD_some] at he
++  rw [← List.get_eq_getElem,hi] at he
++  exact he
++
++/-- Beyond all original force locations the cumulative is the total. -/
++theorem far_cum_total {w : Word} {s : Side} {x : ℝ} (h : Far w s x) : w.cum s |x|=w.total s := by
++  unfold Word.cum Word.total
++  apply Finset.sum_congr rfl
++  intro i hi
++  exact if_pos (far_member h (List.get_mem _ i))
++
++/-- The reflected representation makes the left and right tests use the
++same jointly measurable strict overshoot event. -/
++def SideOvershot (s : Side) (c : Curve) (x : ℝ) : Prop :=
++  s.select (Overshot (cmap iso_mirror c) (-x)) (Overshot c x)
++
++theorem measurableSet_sideOvershot (s : Side) :
++    MeasurableSet {p : Curve × ℝ | SideOvershot s p.1 p.2} := by
++  cases s with
++  | right => exact measurableSet_overshot
++  | left => exact ((measurable_cmap iso_mirror).comp measurable_fst |>.prodMk measurable_snd.neg) measurableSet_overshot
++
++/-- Under each ready word, every fixed eligible probe passes its entire
++terminal test. Earlier inadmissible separated intervals are permitted. -/
++theorem ae_side_probe {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ready) (s : Side) (x : ℝ)
++    (hx : x∈s.ray) (hf : Far w s x) (hL : w.total s∈Ioo (-2) (avoid k))
++    (hR : -2<w.total s.opp) :
++    ∀ᵐ c ∂chordal k w,c.finish=pole → SideOvershot s c x := by
++  have hcrit : crit k<w.cum s |x| := by
++    rw [far_cum_total hf]
++    unfold crit
++    linarith [hk.2,hL.1]
++  cases s with
++  | right =>
++    have hxp : 0<x := by simpa [Side.ray,Side.sign] using hx
++    have hfar : ∀ q∈w.right,q.1≤x := fun q hq =>
++      (le_abs_self q.1).trans (by simpa [abs_of_pos hxp] using far_member hf hq)
++    exact ae_chord_overshot hk hw hxp hfar hcrit hL.2 hR
++  | left =>
++    have hxneg : x<0 := by simpa [Side.ray,Side.sign] using hx
++    have hfar : ∀ q∈w.left,x≤q.1 := by
++      intro q hq
++      have hq' := far_member hf hq
++      rw [abs_of_neg hxneg] at hq'
++      linarith [neg_le_abs q.1]
++    have hfar' : ∀ q∈w.swap.right,q.1≤-x := by
++      rintro _ hq
++      change _∈w.left.map (fun p : ℝ×ℝ=>(-p.1,p.2)) at hq
++      obtain ⟨p,hp,rfl⟩ := List.mem_map.1 hq
++      exact neg_le_neg (hfar p hp)
++    have hg := ae_chord_overshot hk (N5_4.swap_ready w hw) (neg_pos.2 hxneg) hfar'
++      (by rw [cum_swap_right,abs_neg]; exact hcrit) (by rw [total_swap]; exact hL.2)
++      (by rw [total_swap]; exact hR)
++    have hE : MeasurableSet {c : Curve | c.finish=pole → Overshot c (-x)} := by
++      rw [show {c : Curve | c.finish=pole → Overshot c (-x)} =
++        {c : Curve | c.finish=pole}ᶜ ∪ {c | Overshot c (-x)} by
++        ext c; simp only [mem_setOf_eq,mem_union,mem_compl_iff,imp_iff_not_or]]
++      exact N15_3.measurableSet_finish_pole.compl.union ((measurable_id.prodMk measurable_const) measurableSet_overshot)
++    rw [chordal_swap hk.1 hw.1] at hg
++    have hg' := (ae_map_iff (measurable_cmap iso_mirror).aemeasurable hE).1 hg
++    filter_upwards [hg'] with c h hfin
++    apply h
++    rw [finish_cmap,hfin]
++    rfl
++
++/-- All eligible probes, including their randomly chosen coordinates,
++are tested jointly on a single measurable set of initial data and
++actual field/stage pairs. -/
++def ProbeTests (k : ℝ) (p : Initial × Output) : Prop :=
++  let c := Curve.ofRaw (PathMeasurable.raw p.2.1)
++  ∀ (s : Side) (n : ℕ),
++    p.1.2 n∈s.ray → Far p.1.1 s (p.1.2 n) → p.1.1.total s∈Ioo (-2) (avoid k) →
++    -2<p.1.1.total s.opp → c.finish=pole → SideOvershot s c (p.1.2 n)
++
++/-- The paired law read on the Borel path version is the actual chordal
++law of the fixed initial word. -/
++theorem coupled_raw_path (k : ℝ) (hk : 0<k) (w : Word) (hw : w.ordered) :
++    (coupled k w).map (fun p=>Curve.ofRaw (PathMeasurable.raw p.1))=chordal k w := by
++  show (coupled k w).map ((fun a=>Curve.ofRaw (PathMeasurable.raw a))∘Prod.fst)=_
++  rw [←Measure.map_map PathMeasurable.measurable_path' measurable_fst,N15_6.coupled_fst hk hw]
++  unfold chordal
++  exact Measure.map_congr ((N3_2.ae_good (N2_6.isStageLaw_stageLaw hk hw)).mono fun a ha=>
++    (PathMeasurable.path_eq_raw ha).symm)
++
++/-- All elements of the two countable probe lists are tested before
++choosing any particular terminal neighborhood or late probe. -/
++theorem measurableSet_probeTests (k : ℝ) : MeasurableSet {p : Initial × Output | ProbeTests k p} := by
++  let E (s : Side) (n : ℕ) : Set (Initial × Output) := {p |
++    p.1.2 n∈s.ray ∧ Far p.1.1 s (p.1.2 n) ∧ p.1.1.total s∈Ioo (-2) (avoid k) ∧
++    -2<p.1.1.total s.opp ∧ (Curve.ofRaw (PathMeasurable.raw p.2.1)).finish=pole}
++  let S (s : Side) (n : ℕ) : Set (Initial × Output) := {p |
++    SideOvershot s (Curve.ofRaw (PathMeasurable.raw p.2.1)) (p.1.2 n)}
++  have he : {p : Initial × Output | ProbeTests k p} = ⋂ s : Side, ⋂ n : ℕ, (E s n)ᶜ ∪ S s n := by
++    ext p
++    simp only [ProbeTests,mem_setOf_eq,mem_iInter,mem_union,mem_compl_iff,E,S]
++    constructor
++    · intro h s n
++      by_cases hh : p.1.2 n∈s.ray ∧ Far p.1.1 s (p.1.2 n) ∧ p.1.1.total s∈Ioo (-2) (avoid k) ∧
++          -2<p.1.1.total s.opp ∧ (Curve.ofRaw (PathMeasurable.raw p.2.1)).finish=pole
++      · exact Or.inr (h s n hh.1 hh.2.1 hh.2.2.1 hh.2.2.2.1 hh.2.2.2.2)
++      · exact Or.inl hh
++    · intro h s n h₁ h₂ h₃ h₄ h₅
++      exact (h s n).resolve_left (fun hn=>hn ⟨h₁,h₂,h₃,h₄,h₅⟩)
++  have hW : Measurable (fun p : Initial × Output=>p.1.1) := measurable_fst.fst
++  have hC : Measurable (fun p : Initial × Output=>Curve.ofRaw (PathMeasurable.raw p.2.1)) :=
++    PathMeasurable.measurable_path'.comp measurable_snd.fst
++  have hX (n : ℕ) : Measurable (fun p : Initial × Output=>p.1.2 n) := (measurable_pi_apply n).comp measurable_fst.snd
++  have hE (s : Side) (n : ℕ) : MeasurableSet (E s n) := by
++    apply MeasurableSet.inter
++    · change MeasurableSet {p : Initial × Output | 0<s.sign*p.1.2 n}
++      exact measurableSet_lt measurable_const ((hX n).const_mul s.sign)
++    · exact ((hW.prodMk (hX n)) (measurableSet_far s)).inter
++        (((measurable_total s).comp hW measurableSet_Ioo).inter
++          ((measurableSet_lt measurable_const ((measurable_total s.opp).comp hW)).inter
++            (hC N15_3.measurableSet_finish_pole)))
++  have hS (s : Side) (n : ℕ) : MeasurableSet (S s n) :=
++    (hC.prodMk (hX n)) (measurableSet_sideOvershot s)
++  rw [he]
++  exact MeasurableSet.iInter fun s=>MeasurableSet.iInter fun n=>(hE s n).compl.union (hS s n)
++
++/-- The complete countable terminal test transfers through one held
++stage's own conditional law. -/
++theorem ae_held_probes {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {k : ℝ} (hk : flowing k) {w : Ω→Word} {probes : Ω→ℕ→ℝ} {X : Ω→Stage} {f : Ω→HField}
++    (hD : Conditional P (fun x => (w x,probes x)) (fun x => (X x,f x))
++      (fun b J => b.1.ready ∧ J ≪ coupled k b.1)) :
++    ∀ᵐ x ∂P, ∀ (s : Side) (n : ℕ),
++      probes x n∈s.ray → Far (w x) s (probes x n) →
++      (w x).total s∈Ioo (-2) (avoid k) → -2<(w x).total s.opp →
++      (X x).life=⊤ → SideOvershot s (X x).path (probes x n) := by
++  have transfer {E : Set (Initial × Output)} (hE : MeasurableSet E)
++      (h : ∀ b : Initial, b.1.ready → ∀ᵐ z ∂coupled k b.1, (b,z)∈E) :
++      ∀ᵐ x ∂P, ((w x,probes x),(X x,f x))∈E := by
++    apply N1_1.ae_of_conditional hD hE
++    intro b J hJ
++    exact hJ.2.ae_le (h b hJ.1)
++  have htest : ∀ᵐ x ∂P, ProbeTests k ((w x,probes x),(X x,f x)) := by
++    apply transfer (measurableSet_probeTests k)
++    intro b hb
++    unfold ProbeTests
++    dsimp only
++    apply ae_all_iff.2
++    intro s
++    apply ae_all_iff.2
++    intro n
++    by_cases h : b.2 n∈s.ray ∧ Far b.1 s (b.2 n) ∧ b.1.total s∈Ioo (-2) (avoid k) ∧ -2<b.1.total s.opp
++    · have ht := ae_side_probe hk hb s (b.2 n) h.1 h.2.1 h.2.2.1 h.2.2.2
++      rw [←coupled_raw_path k hk.1 b.1 hb.1] at ht
++      have hu := ae_of_ae_map (PathMeasurable.measurable_path'.comp measurable_fst).aemeasurable ht
++      exact hu.mono fun p hp _ _ _ _=>hp
++    · exact ae_of_all _ fun p h₁ h₂ h₃ h₄ _=>(h ⟨h₁,h₂,h₃,h₄⟩).elim
++  have hgood : ∀ᵐ x ∂P, X x∈PathMeasurable.good := by
++    apply transfer
++      (show MeasurableSet {p : Initial × Output | p.2.1∈PathMeasurable.good} from
++        measurable_snd.fst PathMeasurable.measurableSet_good)
++    intro b hb
++    have h := N3_2.ae_good (N2_6.isStageLaw_stageLaw hk.1 hb.1)
++    rw [←N15_6.coupled_fst hk.1 hb.1] at h
++    exact ae_of_ae_map measurable_fst.aemeasurable h
++  filter_upwards [htest,hgood] with x ht hg s n hx hf hL hR htop
++  have hend : (Curve.ofRaw (PathMeasurable.raw (X x))).finish=pole := by
++    rw [N4_3Rep.finish_ofRaw,PathMeasurable.raw_apply,if_pos hg]
++    simp [Stage.fromTime,Stage.endPoint,htop]
++  rw [PathMeasurable.path_eq_raw hg]
++  exact ht s n hx hf hL hR hend
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4MergeEvent.lean b/IGBlueprint/Lib/N62_4MergeEvent.lean
+new file mode 100644
+index 0000000..c380751
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4MergeEvent.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N5_3RecordRead
++import IGBlueprint.Lib.N1_1LiftMeas
++import IGBlueprint.Lib.N15_3Up
++import IGBlueprint.Lib.N62_4TailEquality
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set MeasureTheory Topology
++namespace IGBlueprint.Lib.N62_4
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable CurveMeas.sph_borel
++
++/-- The probe terminal record between the observed holder point and the
++pole is jointly Borel. For a simple probe reaching the pole, this is its
++actual terminal suffix at the uniquely determined first visit. -/
++theorem measurable_probeTail (q : ℝ) :
++    Measurable (fun p : Curve × Curve => p.2.between (p.1.run q) pole) := by
++  have hQ : Measurable (fun p : Curve × Curve => p.1.run q) :=
++    (N1_1.measurable_run q).comp measurable_fst
++  let P : Curve × Curve → Curve × Sph × Sph := fun p => (p.2,p.1.run q,pole)
++  have hP : Measurable P :=
++    measurable_snd.prodMk (hQ.prodMk (measurable_const (a := pole)))
++  change Measurable ((fun z : Curve × Sph × Sph => z.1.between z.2.1 z.2.2) ∘ P)
++  exact N5_3.measurable_between_points.comp hP
++
++/-- A shared suffix is tested at a rational holder clock by the exact
++probe record from that physical point to the common target. -/
++def mergeAt (q : ℚ) (c d : Curve) : Prop :=
++  (q : ℝ) ∈ Ioo 0 1 ∧ d.finish=pole ∧ c.run q≠d.start ∧
++    c.part q 1 = d.between (c.run q) pole
++
++theorem measurableSet_mergeAt (q : ℚ) :
++    MeasurableSet {p : Curve × Curve | mergeAt q p.1 p.2} := by
++  have hQ : Measurable (fun p : Curve × Curve => p.1.run (q:ℝ)) :=
++    (N1_1.measurable_run (q:ℝ)).comp measurable_fst
++  have hS : Measurable (fun p : Curve × Curve => p.2.start) :=
++    N4_3Start.continuous_start.measurable.comp measurable_snd
++  have hA : Measurable (fun p : Curve × Curve => p.1.part q 1) :=
++    CurveMeas.measurable_part.comp (measurable_fst.prodMk (measurable_const (a := ((q:ℝ),(1:ℝ)))))
++  have hB := measurable_probeTail (q:ℝ)
++  exact (MeasurableSet.const _).inter ((N15_3.measurableSet_finish_pole.preimage measurable_snd).inter
++    ((measurableSet_eq_fun hQ hS).compl.inter (measurableSet_eq_fun hA hB)))
++
++/-- This event permits any sufficiently late rational clock and so is
++Borel without a measurable choice of a geometric witness. -/
++def mergesAfter (T : ℝ) (c d : Curve) := ∃ q : ℚ, T < (q:ℝ) ∧ mergeAt q c d
++
++theorem measurableSet_mergesAfter (T : ℝ) :
++    MeasurableSet {p : Curve × Curve | mergesAfter T p.1 p.2} := by
++  have he : {p : Curve × Curve | mergesAfter T p.1 p.2} =
++      ⋃ q : ℚ, {p : Curve × Curve | T < (q:ℝ) ∧ mergeAt q p.1 p.2} := by
++    ext p
++    simp [mergesAfter]
++  rw [he]
++  exact MeasurableSet.iUnion fun q => (MeasurableSet.const _).inter (measurableSet_mergeAt q)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4NormPair.lean b/IGBlueprint/Lib/N62_4NormPair.lean
+new file mode 100644
+index 0000000..8ec9230
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4NormPair.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N62_4NormCoupling
++import IGBlueprint.Lib.N6_3Init
++import IGBlueprint.Lib.N4_1Meas
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE StageLaw PathMeasurable
++
++/-- Project the actual joint curve/field law after transporting the force
++labels. Freezing the new force coordinates preserves the original driver,
++lifetime and generating trace, so the raw physical curve is unchanged. -/
++theorem pathOf_drop {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → Stage} {h : Ω → HField}
++    {VL : Fin w.left.length → ℝ≥0 → Ω → ℝ} {VR : Fin w.right.length → ℝ≥0 → Ω → ℝ}
++    {B : ℝ≥0 → Ω → ℝ}
++    (hC : IsOptionalHullCoupling k w.xL w.xR w.ρL w.ρR P F (fun t ω=>(X ω).W t) VL VR B (fun ω=>(X ω).life) h)
++    (hXm : Measurable X) (hgen : ∀ᵐ ω ∂P,(X ω).generated) : PathOf k w P h (fun ω=>(X ω).path) := by
++  classical
++  let D : Ω → Drive := driveOf w (fun t ω=>(X ω).W t) VL VR (fun ω=>(X ω).life)
++  let Y : Ω → Stage := fun ω=>{toDrive := D ω,η := (X ω).η}
++  have hE := hC.1
++  have hDm : Measurable D := measurable_driveOf hE.2.1 hE.2.2.1 hE.2.2.2.1
++  have hS : Measurable (fun a : Stage => (a.toDrive,a.η,decide (Continuous a.η))) := comap_measurable _
++  have mη : Measurable fun ω => (X ω).η := (measurable_fst.comp (measurable_snd.comp hS)).comp hXm
++  have mdη : Measurable fun ω => decide (Continuous (X ω).η) :=
++    (measurable_snd.comp (measurable_snd.comp hS)).comp hXm
++  have hYm : Measurable Y := by
++    refine StageLaw.measurable_of_comap ?_
++    exact hDm.prodMk (mη.prodMk mdη)
++  obtain ⟨hEv,hfr⟩ := evolves_driveOf hk hE
++  have hgood : ∀ᵐ ω ∂P, StageLaw.Good k w (fun t=>B t ω) (X ω).life (fun t=>(X ω).W t)
++      (fun i t=>VL i t ω) (fun j t=>VR j t ω) := by
++    filter_upwards [hE.2.2.2.2,IsIntegratedSLEEvolution.ae_tendsto_threshold hE hk] with ω hp hl
++    exact mkDrive_good hp fun x hx hT => by
++      obtain ⟨a,b,c,hh,-⟩ := hl x hx hT
++      exact ⟨a,b,c,hh⟩
++  have hC' : IsOptionalHullCoupling k w.xL w.xR w.ρL w.ρR P (usualAugmentation F P)
++      (fun t ω=>(Y ω).W t) (fun i t ω=>(Y ω).toDrive.left w i t)
++      (fun j t ω=>(Y ω).toDrive.right w j t) B (fun ω=>(Y ω).life) h := by
++    refine N2_3.isOptionalHullCoupling_congr hC hEv.2 (N2_3.isMeasurableKilledDriving_of (w := w) hDm) ?_
++    filter_upwards [hgood] with ω hω
++    exact ⟨rfl,fun t ht=>hω.2.2 t ht⟩
++  have hYgen : ∀ᵐ ω ∂P,(Y ω).generated := by
++    filter_upwards [hgen,hgood] with ω h₁ h₂
++    obtain ⟨g1,g2,g3,g4⟩ := h₁
++    exact ⟨Sec7.IsGeneratingTrace.congr_lt g1 fun t ht=>(h₂.2.2 t ht).1,g2,g3,g4⟩
++  have hYlaw : IsCoupledLaw k w (P.map fun ω=>(Y ω,h ω)) :=
++    ⟨⟨Ω,mΩ,P⟩,Y,h,⟨hYm,⟨usualAugmentation F P,B,inferInstance,hC',hYgen.mono fun ω hω=>hω.1⟩,
++      by filter_upwards [hfr,hYgen] with ω h₁ h₂ using ⟨h₁,h₂⟩⟩,
++      (hYm.prodMk hC.2.1).aemeasurable,rfl⟩
++  have hEq := N2_3.isCoupledLaw_unique hk hw hYlaw (N4_1.coupled_spec hk hw)
++  let Φ : Stage × HField → Curve × HField := fun p=>(Curve.ofRaw (raw p.1),p.2)
++  have hΦ : Measurable Φ := (measurable_path'.comp measurable_fst).prodMk measurable_snd
++  have hpaired : paired k w=(coupled k w).map Φ := by
++    unfold paired
++    apply Measure.map_congr
++    filter_upwards [N4_1.ae_good2 hk hw] with p hp
++    exact Prod.ext (path_eq_raw hp.1) rfl
++  unfold PathOf HasLawOn
++  rw [hpaired,←hEq,Measure.map_map hΦ (hYm.prodMk hC.2.1)]
++  refine ⟨((measurable_path'.comp hXm).prodMk hC.2.1).aemeasurable.congr ?_,?_⟩
++  · filter_upwards [hgen] with ω hg
++    exact Prod.ext (path_eq_raw (good_of_generated hg)).symm rfl
++  · apply Measure.map_congr
++    filter_upwards [hgen] with ω hg
++    exact Prod.ext (path_eq_raw (good_of_generated hg)) rfl
++
++end IGBlueprint.Lib.N62_4

@@ -1,0 +1,25 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1EnergyCompare.lean:59:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : ℂ),
+    ((fun x => p x * MarkovWeyl2.logConv (⇑p) x) - fun x => q x * MarkovWeyl2.logConv (⇑p) x) a -
+      ((fun x => p x * MarkovWeyl2.logConv (⇑q) x) - fun x => q x * MarkovWeyl2.logConv (⇑q) x) a
+in the target expression
+  -∫ (x : ℂ),
+        p x * MarkovWeyl2.logConv (⇑p) x - q x * MarkovWeyl2.logConv (⇑p) x -
+          (p x * MarkovWeyl2.logConv (⇑q) x - q x * MarkovWeyl2.logConv (⇑q) x) =
+    (((-∫ (x : ℂ), p x * MarkovWeyl2.logConv (⇑p) x) - -∫ (x : ℂ), p x * MarkovWeyl2.logConv (⇑q) x) -
+        -∫ (x : ℂ), q x * MarkovWeyl2.logConv (⇑p) x) +
+      -∫ (x : ℂ), q x * MarkovWeyl2.logConv (⇑q) x
+
+p q : TestC
+he : ∀ (a b : TestC), logCov ⇑a ⇑b = -∫ (x : ℂ), a x * MarkovWeyl2.logConv (⇑b) x
+hi : ∀ (a b : TestC), Integrable (fun x => a x * MarkovWeyl2.logConv (⇑b) x) volume
+⊢ -∫ (x : ℂ),
+        p x * MarkovWeyl2.logConv (⇑p) x - q x * MarkovWeyl2.logConv (⇑p) x -
+          (p x * MarkovWeyl2.logConv (⇑q) x - q x * MarkovWeyl2.logConv (⇑q) x) =
+    (((-∫ (x : ℂ), p x * MarkovWeyl2.logConv (⇑p) x) - -∫ (x : ℂ), p x * MarkovWeyl2.logConv (⇑q) x) -
+        -∫ (x : ℂ), q x * MarkovWeyl2.logConv (⇑p) x) +
+      -∫ (x : ℂ), q x * MarkovWeyl2.logConv (⇑q) x
+'IGBlueprint.Lib.N76_1EnergyCompare.logCov_density_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.logConv_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.logCov_sub_self' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.coupling_logEnergy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

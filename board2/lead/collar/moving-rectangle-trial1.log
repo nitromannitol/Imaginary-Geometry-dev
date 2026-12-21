@@ -1,0 +1,9 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 107G, need 20G) 03:11Z
+lq: slot 1 03:11Z cap 16G threads 2: env lean ../../board2/lead/collar/MovingRectangleCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/MovingRectangleCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-031155-3960859-lean.log
+../../board2/lead/collar/MovingRectangleCombined.lean:143:76: error: unsolved goals
+l r δ : ℝ
+z : ℂ
+⊢ (l < z.re ∧ z.re < r) ∧ -δ < z.im ∧ z.im < δ ↔ (l < z.re ∧ z.re < r) ∧ z.im ∈ Ioo (-δ) δ
+'IGBlueprint.Lib.N4_1.realRectangle_convex' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.moving_reflection_rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]

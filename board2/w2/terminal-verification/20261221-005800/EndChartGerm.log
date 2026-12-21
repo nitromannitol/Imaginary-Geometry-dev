@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.end_chart_germ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.end_charts_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]

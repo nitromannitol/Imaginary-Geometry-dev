@@ -1,0 +1,19 @@
+theorem	axioms	log
+IGBlueprint.Lib.N29_4.centered_martingales	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.coe_cutAt	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.exterior_stopped_first_moment	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.high_martingale_limit	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.uniform_high_arg_decay	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.uniform_high_mark_arg	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.survivingImage_bound	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.extent_bound	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.edge_bound	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.mark_bound	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.absTotal_nonneg	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.uniform_weightedArgs	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.uniform_force_mean	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.wordRadius_ge	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.wordRadius_mark	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N29_4.wordRadius_driver	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.mark_region	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.transport_mark	propext, Classical.choice, Quot.sound	1220-075232-461976-lean.log

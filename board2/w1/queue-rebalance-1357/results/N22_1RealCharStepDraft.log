@@ -1,0 +1,66 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:15:22: error(lean.unknownIdentifier): Unknown identifier `cis`
+
+Note: It is not possible to treat `cis` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:20:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:21:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:34:16: error(lean.unknownIdentifier): Unknown identifier `cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:34:40: error(lean.unknownIdentifier): Unknown identifier `cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:61:17: error: overloaded, errors 
+  61:54 Application type mismatch: The argument
+    G
+  has type
+    MeasurableSpace Ω
+  but is expected to have type
+    Set Ω
+  in the application
+    P[|G]
+  
+  61:26 Unknown identifier `cis`
+  
+  Note: It is not possible to treat `cis` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:69:25: error(lean.unknownIdentifier): Unknown identifier `cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:71:44: error(lean.unknownIdentifier): Unknown identifier `cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:71:60: error(lean.unknownIdentifier): Unknown identifier `N21_2.continuous_cis.measurable.comp`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:72:34: error(lean.unknownIdentifier): Unknown identifier `cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:73:85: error(lean.unknownIdentifier): Unknown identifier `cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:73:111: error(lean.unknownIdentifier): Unknown identifier `IGBlueprint.Lib.norm_cis`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:73:79: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsFiniteMeasure P
+G : MeasurableSpace Ω
+hG : G ≤ mΩ
+F : Ω → ℝ
+hF : Measurable F
+v w : Ω → ℝ
+hv : Integrable v P
+hw : Integrable w P
+hwm : StronglyMeasurable w
+h : ∀ (n : ℝ), sorry =ᵐ[P] 0
+A : Set Ω
+hA : MeasurableSet A
+C : Set ℝ
+hC : MeasurableSet C
+hAi : MeasurableSet A
+Q : Measure Ω := P.restrict A
+hint : Integrable (fun x => v x - w x) Q
+n : ℝ
+hfn : Measurable fun x => sorry
+x : Ω
+⊢ ‖sorry‖ ≤ 1
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealCharStepDraft.lean:74:20: error(lean.unknownIdentifier): Unknown identifier `cis`

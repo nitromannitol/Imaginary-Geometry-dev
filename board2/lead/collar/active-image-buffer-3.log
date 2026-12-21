@@ -1,0 +1,6 @@
+lq: slot 4 09:53Z cap 16G threads 2: env lean ../../board2/lead/collar/ActiveImageBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ActiveImageBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-095352-724482-lean.log
+../../board2/lead/collar/ActiveImageBufferTrial.lean:77:26: error(lean.unknownIdentifier): Unknown constant `QuantumZipper.isOpen_H.inter_preimage`
+../../board2/lead/collar/ActiveImageBufferTrial.lean:78:26: error(lean.unknownIdentifier): Unknown constant `QuantumZipper.isOpen_H.inter_preimage`
+'IGBlueprint.Lib.N4_1.closed_record_inverse_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.inverse_buffered_observation' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

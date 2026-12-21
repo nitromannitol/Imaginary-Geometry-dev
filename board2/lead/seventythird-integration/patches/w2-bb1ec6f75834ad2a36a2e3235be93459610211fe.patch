@@ -1,0 +1,603 @@
+commit bb1ec6f75834ad2a36a2e3235be93459610211fe
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:24:05 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:24:05 2026 -0500
+
+    Prove actual restart geometry and compact planar filling
+
+diff --git a/IGBlueprint/Lib/N62_4CompactFill.lean b/IGBlueprint/Lib/N62_4CompactFill.lean
+new file mode 100644
+index 0000000..08bdd55
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4CompactFill.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N62_4BufferedDomain
++import QuantumZipper.Proofs.Complex.TopoJaniszewski
++import Mathlib.Analysis.Complex.AbsMax
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped ComplexConjugate
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE
++
++/-- A bounded complementary component of a closed plane set has its
++entire frontier on that set. -/
++theorem frontier_component_subset {A : Set ℂ} (hA : IsClosed A) (z : ℂ) :
++    frontier (connectedComponentIn Aᶜ z)⊆A := by
++  let C := connectedComponentIn Aᶜ z
++  have ho : IsOpen C := hA.isOpen_compl.connectedComponentIn
++  intro q hq
++  by_contra hqA
++  obtain ⟨r,hr,hrA⟩ := Metric.isOpen_iff.mp hA.isOpen_compl q hqA
++  obtain ⟨v,hv,hqv⟩ := Metric.mem_closure_iff.mp hq.1 r hr
++  have hvB : v∈ball q r := mem_ball.mpr (by rwa [dist_comm])
++  have hsub := (convex_ball q r).isPreconnected.subset_connectedComponentIn hvB hrA
++  have he : connectedComponentIn Aᶜ z=connectedComponentIn Aᶜ v := connectedComponentIn_eq hv
++  have hqC : q∈C := by
++    change q∈connectedComponentIn Aᶜ z
++    rw [he]
++    exact hsub (mem_ball_self hr)
++  exact hq.2 (ho.interior_eq.symm ▸ hqC)
++
++/-- Filling bounded planar holes of a compact connected set gives a
++compact connected full set. -/
++theorem compact_fillHoles {A : Set ℂ} (hA : IsCompact A) (hc : IsPreconnected A)
++    {a : ℂ} (ha : a∈A) :
++    IsCompact (fillHoles A) ∧ IsPreconnected (fillHoles A) ∧
++      IsPreconnected (fillHoles A)ᶜ := by
++  obtain ⟨R,hR⟩ := hA.isBounded.subset_closedBall (0:ℂ)
++  have hR0 : 0≤R := (norm_nonneg a).trans (mem_closedBall_zero_iff.mp (hR ha))
++  have hEq := compl_fillHoles_eq hR hR0
++  have hclosed : IsClosed (fillHoles A) := by
++    rw [←isOpen_compl_iff,hEq]
++    exact hA.isClosed.isOpen_compl.connectedComponentIn
++  have hcompact : IsCompact (fillHoles A) :=
++    (isCompact_closedBall (0:ℂ) R).of_isClosed_subset hclosed (fillHoles_subset_closedBall hR)
++  refine ⟨hcompact,?_,hEq.symm ▸ isPreconnected_connectedComponentIn⟩
++  refine isPreconnected_of_forall a fun y hy=>?_
++  by_cases hyA : y∈A
++  · exact ⟨A,subset_fillHoles A,ha,hyA,hc⟩
++  let C := connectedComponentIn Aᶜ y
++  have hyC : y∈C := mem_connectedComponentIn hyA
++  have hCb : Bornology.IsBounded C := hy
++  have hCsub : C⊆fillHoles A := fun v hv=>by
++    change Bornology.IsBounded (connectedComponentIn Aᶜ v)
++    rw [←connectedComponentIn_eq hv]
++    exact hCb
++  have hCne : C≠univ := fun he=>NormedSpace.unbounded_univ ℝ ℂ (he ▸ hCb)
++  obtain ⟨p,hp⟩ := nonempty_frontier_iff.mpr ⟨⟨y,hyC⟩,hCne⟩
++  have hpA := frontier_component_subset hA.isClosed y hp
++  have hclSub : closure C⊆fillHoles A := closure_minimal hCsub hclosed
++  exact ⟨A∪closure C,union_subset (subset_fillHoles A) hclSub,
++    Or.inl ha,Or.inr (subset_closure hyC),
++    hc.union p hpA hp.1 isPreconnected_connectedComponentIn.closure⟩
++
++/-- If a compact arc with connected complement is attached to a compact
++set at a connected intersection, it creates no new bounded hole. -/
++theorem fillHoles_append {A S : Set ℂ} (hA : IsCompact A) (hS : IsCompact S)
++    (hc : IsPreconnected (A∩S)) (hSc : IsPreconnected Sᶜ) :
++    fillHoles (A∪S)⊆fillHoles A∪S := by
++  obtain ⟨R,hR⟩ := (hA.union hS).isBounded.subset_closedBall (0:ℂ)
++  intro z hz
++  by_contra hnot
++  have hzA : z∉fillHoles A := fun h=>hnot (Or.inl h)
++  have hzS : z∉S := fun h=>hnot (Or.inr h)
++  have hzAc : z∉A := fun h=>hzA (subset_fillHoles A h)
++  let p : ℂ := ((|R|+1:ℝ):ℂ)
++  have hp : R<‖p‖ := by
++    dsimp [p]; rw [norm_real,Real.norm_eq_abs,abs_of_pos (by positivity)]; linarith [le_abs_self R]
++  have hpAS : p∉A∪S := fun h=>hp.not_ge (mem_closedBall_zero_iff.mp (hR h))
++  have hnotBound : ¬Bornology.IsBounded (connectedComponentIn Aᶜ z) := hzA
++  obtain ⟨q,hq,hqR⟩ : ∃ q∈connectedComponentIn Aᶜ z,R<‖q‖ := by
++    by_contra! hn
++    exact hnotBound ((isBounded_closedBall (x:=(0:ℂ)) (r:=R)).subset fun u hu=>mem_closedBall_zero_iff.mpr (hn u hu))
++  have hqP := setOf_lt_norm_subset_connectedComponentIn (subset_union_left.trans hR) hqR hp
++  have hpA : p∈connectedComponentIn Aᶜ z := (connectedComponentIn_eq hq).symm ▸ hqP
++  have hpS : p∈connectedComponentIn Sᶜ z := by
++    rw [hSc.connectedComponentIn hzS]
++    exact fun hs=>hpAS (Or.inr hs)
++  have hJ := QuantumZipper.CA.Topo.janiszewski hA hS hc
++    (show z∉A∪S from fun h=>h.elim hzAc hzS) hpAS hpA hpS
++  have hsub := setOf_lt_norm_subset_connectedComponentIn hR hp
++  rw [←connectedComponentIn_eq hJ] at hsub
++  exact not_isBounded_setOf_lt_norm R ((mem_fillHoles.mp hz).subset hsub)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ForwardCarrier.lean b/IGBlueprint/Lib/N62_4ForwardCarrier.lean
+new file mode 100644
+index 0000000..608ed8a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ForwardCarrier.lean
+@@ -0,0 +1,87 @@
++import IGBlueprint.Lib.N62_4ForceCarrier
++import IGBlueprint.Lib.N4_6ForwardMarks
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N4_6TipClass N15_1M N4_1
++open N4_6ForwardValue N4_6PostForward N4_6BankAccess N2_8
++open InteractingSLE.MartChar.RealFlow
++
++/-- An alive point off the original marks has a centered image off every
++restarted mark, provided its centered value is on the same real side. -/
++theorem carrier_forward_not_reword_mark {a : Stage} {w : Word}
++    (hW : Continuous a.W) (h0 : a.W 0 = 0)
++    (h : (w,a)∈forceCarrier) (hTop : a.life=⊤)
++    {t : ℝ≥0} (ht : (t : ℝ≥0∞) < a.life) {s : Side} {y p : ℝ}
++    (hy : y ∈ s.ray) (hym : y ∉ w.marks) (hp' : p ∈ s.ray)
++    {u : ℝ → ℂ} (hAlive : QuantumZipper.IsForwardSol a.toDrive.realDriver (y : ℂ) t u)
++    (hF : QuantumZipper.fwdMap a.toDrive.realDriver t (y : ℂ) = (p : ℂ))
++    (hwo : (a.reword w t).ordered) :
++    p ∉ (a.reword w t).marks := by
++  let W := a.toDrive.realDriver
++  have hW' : Continuous W := hW.comp continuous_real_toNNReal
++  have hW0 : W 0 = 0 := by simpa [W,Drive.realDriver] using h0
++  have hWt : W (t : ℝ) = a.W t := by simp [W,Drive.realDriver]
++  have hR (j : Fin w.right.length) : a.toDrive.right w j t=rightImg W (w.xR j) t := by
++    have hread := congrFun (forceCarrier_reads h hTop .right j.val j.2) t
++    change a.toDrive.right w j t=rightImg (Ito.rpath a.W) (w.xR j) t
++    simpa [forceRead,Word.atSide,Side.select,recordRight,Drive.right,Word.xR,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem j.2] using hread
++  have hL (i : Fin w.left.length) : a.toDrive.left w i t= -rightImg (-W) (-w.xL i) t := by
++    have hread := congrFun (forceCarrier_reads h hTop .left i.val i.2) t
++    change a.toDrive.left w i t= -rightImg (fun s=>-Ito.rpath a.W s) (-w.xL i) t
++    simpa [forceRead,Word.atSide,Side.select,recordLeft,Drive.left,Word.xL,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem i.2] using hread
++  have hpr := congrArg Complex.re hF
++  change (QuantumZipper.fwdMap W t (y : ℂ)).re = p at hpr
++  intro hm
++  change p ∈ insert 0 (range (a.reword w t).xL ∪ range (a.reword w t).xR) at hm
++  rcases hm with hp0 | (⟨i,hi⟩ | ⟨j,hj⟩)
++  · have he : p = 0 := hp0
++    rw [he] at hp'
++    change 0 < s.sign * (0 : ℝ) at hp'
++    simp at hp'
++  · cases s with
++    | right =>
++      have hpos : 0 < p := by simpa [Side.ray,Side.sign] using hp'
++      rw [← hi] at hpos
++      exact (not_lt_of_ge (hwo.2.1 i)) hpos
++    | left =>
++      have hyneg : y < 0 := by simpa [Side.ray,Side.sign] using hy
++      have hflow := WangWu.neg_rightImg_neg_sub_eq_re_fwdMap hW' hW0 t.coe_nonneg hyneg hAlive
++      rw [hpr] at hflow
++      obtain ⟨u',hu'⟩ := (LP.exists_isForwardSol_neg_iff (W := W) (z := (y : ℂ)) (T := (t : ℝ))).2 ⟨u,hAlive⟩
++      have hal : Alive (-W) (-y) t := ⟨_,WangWu.isPosSol_of_isForwardSol hW'.neg (by simp [hW0]) (neg_pos.2 hyneg) (by simpa [LP.reflectC] using hu')⟩
++      rw [xL_rw,hL] at hi
++      have him : rightImg (-W) (-w.xL (Fin.cast length_left_rw i)) t = gImg (-W) (-y) t := by
++        rw [← rightImg_eq_gImg hW'.neg t.coe_nonneg hal]
++        change -rightImg (-W) (-w.xL (Fin.cast length_left_rw i)) t - a.W t = p at hi
++        change -rightImg (-W) (-y) t - W t = p at hflow
++        rw [hWt] at hflow
++        linarith
++      have he := Sec7.ColCov.eq_of_rightImg_eq_gImg hW'.neg t.coe_nonneg hal him
++      apply hym
++      exact Or.inr (Or.inl ⟨Fin.cast length_left_rw i,neg_injective he⟩)
++  · cases s with
++    | left =>
++      have hneg : p < 0 := by simpa [Side.ray,Side.sign] using hp'
++      rw [← hj] at hneg
++      exact (not_lt_of_ge (hwo.2.2.2 j)) hneg
++    | right =>
++      have hypos : 0 < y := by simpa [Side.ray,Side.sign] using hy
++      have hflow := WangWu.rightImg_sub_eq_re_fwdMap hW' hW0 t.coe_nonneg hypos hAlive
++      rw [hpr] at hflow
++      have hal : Alive W y t := ⟨_,WangWu.isPosSol_of_isForwardSol hW' hW0 hypos hAlive⟩
++      rw [xR_rw,hR] at hj
++      have him : rightImg W (w.xR (Fin.cast length_right_rw j)) t = gImg W y t := by
++        rw [← rightImg_eq_gImg hW' t.coe_nonneg hal]
++        change rightImg W (w.xR (Fin.cast length_right_rw j)) t - a.W t = p at hj
++        change rightImg W y t - W t = p at hflow
++        rw [hWt] at hflow
++        linarith
++      have he := Sec7.ColCov.eq_of_rightImg_eq_gImg hW' t.coe_nonneg hal him
++      exact hym (Or.inr (Or.inr ⟨Fin.cast length_right_rw j,he⟩))
++
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4GermTransition.lean b/IGBlueprint/Lib/N62_4GermTransition.lean
+new file mode 100644
+index 0000000..e8dfb01
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4GermTransition.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N62_4LocalDiskInverse
++import IGBlueprint.Lib.N62_4SymmetricUpper
++import IGBlueprint.Lib.N62_4ExteriorDerivative
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped ComplexConjugate ComplexOrder
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H Hbar)
++
++/-- The transition between two normalized exchanged end germs has a
++symmetric injective analytic germ and a positively grounded exterior
++derivative. Both inverse and forward maps preserve the upper side. -/
++theorem exists_germ_transition {F G : ℂ → ℂ} {r : ℝ} (hr : 0<r)
++    (hFd : DifferentiableOn ℂ F (ball 0 r)) (hGd : DifferentiableOn ℂ G (ball 0 r))
++    (hF0 : F 0=0) (hG0 : G 0=0) (hFp : 0<deriv F 0) (hGp : 0<deriv G 0)
++    (hFs : ∀ z∈ball (0:ℂ) r,F (conj z)=conj (F z))
++    (hGs : ∀ z∈ball (0:ℂ) r,G (conj z)=conj (G z)) :
++    ∃ a>0,a<r ∧ ∃ b>0,∃ I T : ℂ→ℂ,
++      InjOn F (ball 0 a) ∧ DifferentiableOn ℂ I (ball 0 b) ∧
++      MapsTo I (ball 0 b) (ball 0 a) ∧ MapsTo I (ball 0 b∩H) H ∧
++      MapsTo I (ball 0 b∩Hbar) Hbar ∧ EqOn (F∘I) id (ball 0 b) ∧
++      DifferentiableOn ℂ T (ball 0 b) ∧ InjOn T (ball 0 b) ∧
++      EqOn T (G∘I) (ball 0 b) ∧ T 0=0 ∧
++      (∀ z∈ball (0:ℂ) b,T (conj z)=conj (T z)) ∧
++      MapsTo T (ball 0 b∩H) H ∧ MapsTo T (ball 0 b∩Hbar) Hbar ∧
++      ∀ z:ℂ,z≠0 → -z⁻¹∈ball 0 b →
++        DifferentiableAt ℂ (fun z=>-(T (-z⁻¹))⁻¹) z ∧
++        0<(deriv (fun z=>-(T (-z⁻¹))⁻¹) z).re := by
++  obtain ⟨a,ha,har,b,hb,I,hFi,hId,hIm,hI0,hIp,hIR,hIs⟩ :=
++    exists_symmetric_local_inverse hr hFd hF0 hFp hFs
++  obtain ⟨c,hc,hcr,d,hd,J,hGi,-,-,-,-,-,-⟩ :=
++    exists_symmetric_local_inverse hr hGd hG0 hGp hGs
++  have hInear : ∀ᶠ z in 𝓝 (0:ℂ),I z∈ball 0 c := by
++    have h := (hId.continuousOn.continuousAt (ball_mem_nhds _ hb)).tendsto
++    rw [hI0] at h
++    exact h.eventually (ball_mem_nhds _ hc)
++  obtain ⟨ρ,hρ,hρI⟩ := Metric.eventually_nhds_iff.mp hInear
++  let e := min b ρ/2
++  have he : 0<e := div_pos (lt_min hb hρ) (by norm_num)
++  have heb : e<b := by dsimp [e]; linarith [min_le_left b ρ]
++  have heρ : e≤ρ := by dsimp [e]; linarith [min_le_right b ρ]
++  have hIe : MapsTo I (ball 0 e) (ball 0 c) := fun z hz=>hρI (ball_subset_ball heρ hz)
++  let T := G∘I
++  have hTd : DifferentiableOn ℂ T (ball 0 e) := (hGd.mono (ball_subset_ball hcr.le)).comp
++    (hId.mono (ball_subset_ball heb.le)) hIe
++  have hIi : InjOn I (ball 0 b) := by
++    intro z hz w hw he
++    have h1 := hIR hz
++    have h2 := hIR hw
++    exact h1.symm.trans ((congrArg F he).trans h2)
++  have hTi : InjOn T (ball 0 e) := hGi.comp (hIi.mono (ball_subset_ball heb.le)) hIe
++  have hT0 : T 0=0 := by change G (I 0)=0; rw [hI0,hG0]
++  have hTp : 0<deriv T 0 := by
++    have hG := (hGd.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hr))).hasDerivAt
++    have hI := (hId.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hb))).hasDerivAt
++    have h := ((hI0.symm ▸ hG).comp 0 hI).deriv
++    rw [hI0] at h
++    rw [show T=G∘I from rfl,h]
++    exact mul_pos hGp hIp
++  have hTs (z : ℂ) (hz : z∈ball (0:ℂ) e) : T (conj z)=conj (T z) := by
++    change G (I (conj z))=conj (G (I z))
++    rw [hIs z (ball_subset_ball heb.le hz),hGs _ (ball_subset_ball hcr.le (hIe hz))]
++  obtain ⟨δ,hδ,hδe,hExt⟩ := exterior_derivative_positive he hTd hT0 hTp
++  have hδb := hδe.trans heb
++  have hIupper := symmetric_ball_upper hb hId hIi hIp hIs
++  have hTupper := symmetric_ball_upper he hTd hTi hTp hTs
++  refine ⟨a,ha,har,δ,hδ,I,T,hFi,hId.mono (ball_subset_ball hδb.le),
++    hIm.mono_left (ball_subset_ball hδb.le),
++    hIupper.1.mono_left (inter_subset_inter_left _ (ball_subset_ball hδb.le)),
++    hIupper.2.mono_left (inter_subset_inter_left _ (ball_subset_ball hδb.le)),
++    hIR.mono (ball_subset_ball hδb.le),
++    hTd.mono (ball_subset_ball hδe.le),hTi.mono (ball_subset_ball hδe.le),
++    fun z _=>rfl,hT0,fun z hz=>hTs z (ball_subset_ball hδe.le hz),
++    hTupper.1.mono_left (inter_subset_inter_left _ (ball_subset_ball hδe.le)),
++    hTupper.2.mono_left (inter_subset_inter_left _ (ball_subset_ball hδe.le)),hExt⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4PrefixClose.lean b/IGBlueprint/Lib/N62_4PrefixClose.lean
+new file mode 100644
+index 0000000..25f10f6
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4PrefixClose.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N14_1GraphAgreement
++import IGBlueprint.Lib.N62_4LaunchExtend
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N62_4
++
++/-- It suffices to find longer identical directed prefixes at every
++positive agreement; their subsequent pieces agree because the canonical
++simple parameter of the earlier endpoint is unique. -/
++theorem eq_of_longer_common_prefix {c d : Curve} (hc : c.Simple) (hd : d.Simple)
++    (h0 : c.start=d.start) (h1 : c.finish=d.finish)
++    (hstart : ∃ t∈Ioo (0:ℝ) 1,∃ s∈Ioo (0:ℝ) 1,c.part 0 t=d.part 0 s)
++    (hnext : ∀ t∈Ioo (0:ℝ) 1,∀ s∈Ioo (0:ℝ) 1,c.part 0 t=d.part 0 s →
++      ∃ b e,t<b ∧ b≤1 ∧ s<e ∧ e≤1 ∧ c.part 0 b=d.part 0 e) : c=d := by
++  apply N14_1.eq_of_prefix_extension hc hd h0 h1 hstart
++  intro t ht s hs hpre
++  obtain ⟨b,e,htb,hb,hse,he,heq⟩ := hnext t ht s hs hpre
++  have hb0 : 0<b := ht.1.trans htb
++  have he0 : 0<e := hs.1.trans hse
++  have hratio₁ : t/b∈unitInterval := ⟨(div_pos ht.1 hb0).le,((div_lt_one hb0).mpr htb).le⟩
++  have hratio₂ : s/e∈unitInterval := ⟨(div_pos hs.1 he0).le,((div_lt_one he0).mpr hse).le⟩
++  have hp : c.run t=d.run s := by
++    have hh := congrArg Curve.finish hpre
++    rwa [N1_1J.part_finish,N1_1J.part_finish] at hh
++  have hv₁ : (c.part 0 b).run (t/b)=c.run t := by
++    rw [N14_1.run_prefix ⟨hb0.le,hb⟩ hratio₁]
++    congr 1
++    field_simp
++  have hv₂ : (c.part 0 b).run (s/e)=d.run s := by
++    rw [heq,N14_1.run_prefix ⟨he0.le,he⟩ hratio₂]
++    congr 1
++    field_simp
++  have hEqRatio : t/b=s/e := by
++    have heq' := hv₁.trans (hp.trans hv₂.symm)
++    rw [N14_1.run_prefix ⟨hb0.le,hb⟩ hratio₁,N14_1.run_prefix ⟨hb0.le,hb⟩ hratio₂] at heq'
++    exact mul_left_cancel₀ hb0.ne' (hc
++      ⟨mul_nonneg hb0.le hratio₁.1,(mul_le_of_le_one_right hb0.le hratio₁.2).trans hb⟩
++      ⟨mul_nonneg hb0.le hratio₂.1,(mul_le_of_le_one_right hb0.le hratio₂.2).trans hb⟩ heq')
++  refine ⟨b,e,htb,hb,hse,he,?_⟩
++  rw [←N14_1.part_prefix_tail ht.1 htb hb,←N14_1.part_prefix_tail hs.1 hse he,heq,hEqRatio]
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4RestartGeometry.lean b/IGBlueprint/Lib/N62_4RestartGeometry.lean
+new file mode 100644
+index 0000000..9ef43ad
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4RestartGeometry.lean
+@@ -0,0 +1,89 @@
++import IGBlueprint.Lib.N62_4RestartTest
++import IGBlueprint.Lib.N62_4SimpleCapacity
++import IGBlueprint.Lib.N62_4ActiveComponent
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open N4_6Gen N4_6BoundaryFamily
++
++/-- The actual stage underlying a retained landing test is a generated
++infinite simple restart. Its tip corresponds to the original physical
++tip at every shifted capacity clock, including subsequent real visits. -/
++theorem restart_geometry {k : ℝ} {w : Word} {a : Stage} {h : HField}
++    {E : Set (Word × (Curve × HField))} (hp : (w,(a,h))∈restartCarrier k E)
++    (htop : a.life=⊤) (hs : N2_8.SimpleStage a)
++    {s : Side} {v : ℝ} {t : ℝ≥0} (ht : a.landingEnd w s v t) :
++    let b := futureStage a t
++    b.generated ∧ b.life=⊤ ∧ Continuous b.W ∧ b.W 0=0 ∧
++      N2_8.SimpleStage b ∧
++      (∀ u : ℝ≥0,a.zipChart t (pt (b.η u))=pt (a.η (t+u))) ∧
++      a.future t=b.path.map (a.zipChart t) ∧
++      (a.reword w t,(b.path,a.active k h t))∈E := by
++  obtain ⟨ha,hTest⟩ := hp
++  have hg := generated_of_mem ha
++  obtain ⟨ht0,htL,j,hj⟩ := exists_landing_stop_index hg ht
++  have he : landingCode (j.1:ℝ).toNNReal j.2 a=t :=
++    (landingCode_eq ha.1.1.2.2 _ _).trans hj
++  have hT := hTest j
++  rw [he] at hT
++  obtain ⟨hb,hE⟩ := hT ht0 htL
++  let b := futureStage a t
++  have hbg := generated_of_mem hb
++  have hbtop : b.life=⊤ := by change a.life-(t:ℝ≥0∞)=⊤; rw [htop,ENNReal.top_sub_coe]
++  have hW : ∀ u : ℝ≥0,(u:ℝ≥0∞)<b.life → b.W u=a.W (t+u)-a.W t := by
++    intro u _
++    simp [b,futureStage,futureDrive,StageLaw.reg_eq ha.1.1.1]
++  have hl : b.life=a.life-t := rfl
++  have htip (u : ℝ≥0) : a.zipChart t (pt (b.η u))=pt (a.η (t+u)) :=
++    N4_6PathTip.tip_eq_all hg hbg ha.1.1.1 hb.1.1.1 ha.1.2.1 hb.1.2.1 ht0 htL hl hW u
++  have hsi : Function.Injective b.η := by
++    intro u v he
++    have hh := (htip u).symm.trans ((congrArg (fun z=>a.zipChart t (pt z)) he).trans (htip v))
++    have he' := hs.1 (show ((t+u:ℝ≥0):ℝ≥0∞)<a.life by rw [htop]; exact ENNReal.coe_lt_top)
++      (show ((t+v:ℝ≥0):ℝ≥0∞)<a.life by rw [htop]; exact ENNReal.coe_lt_top)
++      (OnePoint.coe_injective hh)
++    exact add_left_cancel he'
++  have hsimple := N2_8.simpleStage_of hbg.1 hb.1.1.1 hb.1.2.1 hsi.injOn
++  have hmap := N4_6FutureMap.future_eq_map hg hbg ha.1.1.1 hb.1.1.1 ha.1.2.1 hb.1.2.1 ht0 htL hl hW
++  have hpath := N4_6Lifted.liftedFuture_eq hg hbg ha.1.1.1 hb.1.1.1 ha.1.2.1 hb.1.2.1 ht0 htL hl hW
++  have hE' := restartCarrier_landing (show (w,(a,h))∈restartCarrier k E from ⟨ha,hTest⟩) ht
++  rw [hpath] at hE'
++  exact ⟨hbg,hbtop,hb.1.1.1,hb.1.2.1,hsimple,htip,hmap,hE'⟩
++
++/-- Positive lifted contacts are real exactly at physical real contacts.
++A lifted real point cannot map to the earlier stopped trace because the
++physical infinite curve is simple. -/
++theorem restart_real_iff {a b : Stage} (hg : a.generated) (hb : b.generated)
++    (hW : Continuous a.W) (h0 : a.W 0=0) (htop : a.life=⊤)
++    (hs : N2_8.SimpleStage a) {t : ℝ≥0} (ht0 : 0<t)
++    (htip : ∀ u : ℝ≥0,a.zipChart t (pt (b.η u))=pt (a.η (t+u)))
++    (hbtop : b.life=⊤) {u : ℝ≥0} (hu : 0<u) :
++    (b.η u).im=0 ↔ (a.η (t+u)).im=0 := by
++  have ht : (t:ℝ≥0∞)<a.life := by rw [htop]; exact ENNReal.coe_lt_top
++  constructor
++  · intro hreal
++    have hh : b.η u=((b.η u).re:ℂ) := Complex.ext rfl (by simp [hreal])
++    have h := htip u
++    rw [hh] at h
++    rcases zip_boundary_real_or_track hg hW h0 ht0 ht h with hR|⟨v,hv,he⟩
++    · exact hR
++    · have hlt : v<t+u := hv.2.trans_lt (lt_add_of_pos_right _ hu)
++      have he' := hs.1 (by rw [htop]; exact ENNReal.coe_lt_top)
++        (by rw [htop]; exact ENNReal.coe_lt_top) he
++      exact (hlt.ne he').elim
++  · intro hreal
++    have hbim := hb.2.1 u (by rw [hbtop]; exact le_top)
++    by_contra hn
++    have hH : b.η u∈QuantumZipper.H := lt_of_le_of_ne hbim (Ne.symm hn)
++    have hZ := (N4_6PostPhys.zipChart_geom hg hW h0 ht0 ht).2.2.1 (b.η u) hH
++    have hEq := OnePoint.coe_injective ((htip u).symm.trans hZ)
++    have hm := QuantumZipper.RS.fwdMapInv_mem_H (hW.comp continuous_real_toNNReal)
++      (by simpa [Drive.realDriver] using h0) t.coe_nonneg hH
++    change a.unzip t (b.η u)∈QuantumZipper.H at hm
++    rw [←hEq] at hm
++    exact (ne_of_gt (show 0<(a.η (t+u)).im from hm)) hreal
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4SimpleCapacity.lean b/IGBlueprint/Lib/N62_4SimpleCapacity.lean
+new file mode 100644
+index 0000000..1c75fc3
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4SimpleCapacity.lean
+@@ -0,0 +1,38 @@
++import IGBlueprint.Lib.N4_6ClockAlive
++import IGBlueprint.Lib.N15_1Grow
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open StrongMarkov N4_6ClockAlive N4_6PrefixGeom
++
++/-- A generated infinite stage with simple full directed path has
++injective capacity trace and the actual new-record geometry. The
++strict growth of filled hulls excludes a constant capacity interval. -/
++theorem simple_stage_of_simple_path {a : Stage} (hg : a.generated)
++    (hW : Continuous a.W) (h0 : a.W 0=0) (htop : a.life=⊤)
++    (hs : a.path.Simple) : N2_8.SimpleStage a := by
++  have hL := clock_raw_pos_alive hg hW h0 (by rw [htop]; exact ENNReal.zero_lt_top)
++  have hi : Function.Injective a.η := by
++    suffices h : ∀ u v : ℝ≥0,u<v → a.η u≠a.η v by
++      intro u v he
++      rcases lt_trichotomy u v with huv|huv|huv
++      · exact (h u v huv he).elim
++      · exact huv
++      · exact (h v u huv he.symm).elim
++    intro u v huv he
++    have hcl : cl a u=cl a v := hs (cl_mem a u) (cl_mem a v)
++      ((run_cl_eq hg hL u).trans ((congrArg pt he).trans (run_cl_eq hg hL v).symm))
++    have hconst (z : ℝ≥0) (hz : z∈Icc u v) : a.η z=a.η u := by
++      have hcl' : cl a z=cl a u := le_antisymm ((cl_mono a hz.2).trans_eq hcl.symm) (cl_mono a hz.1)
++      exact OnePoint.coe_injective ((run_cl_eq hg hL z).symm.trans
++        ((congrArg a.path.run hcl').trans (run_cl_eq hg hL u)))
++    have hv : (v:ℝ≥0∞)<a.life := by rw [htop]; exact ENNReal.coe_lt_top
++    apply N15_1.eta_grows hg.1 hW h0 huv hv
++    rintro _ ⟨z,hz,rfl⟩
++    exact Or.inl ⟨u,⟨by positivity,le_rfl⟩,(hconst z hz).symm⟩
++  exact N2_8.simpleStage_of hg.1 hW h0 hi.injOn
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4SlitFill.lean b/IGBlueprint/Lib/N62_4SlitFill.lean
+new file mode 100644
+index 0000000..ec999a7
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4SlitFill.lean
+@@ -0,0 +1,59 @@
++import InteractingSLE.Spec.Sec7.Lemma77Sep
++import IGBlueprint.Lib.N62_4DoublePiece
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped NNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE HalfPlaneSep
++open QuantumZipper (H)
++
++/-- A fresh simple slit after the last real contact contributes its
++own points to the old filling and creates no additional pockets.
++The attaching point may be real. -/
++theorem fillH_append_interior_slit {η : ℝ≥0 → ℂ} {s t : ℝ≥0}
++    (hst : s<t) (hc : Continuous η) (hi : InjOn η (Icc 0 t))
++    (hreal : (η s).im=0) (hH : ∀ u∈Ioc s t,0<(η u).im) :
++    fillH (η '' Icc 0 t) ⊆ fillH (η '' Icc 0 s) ∪ η '' Icc s t := by
++  let F := η '' Icc 0 s
++  let S := η '' Icc s t
++  have hF : IsCompact F := isCompact_Icc.image hc
++  have hS : IsCompact S := isCompact_Icc.image hc
++  have hScomp : IsPreconnected Sᶜ :=
++    Sec7.isPreconnected_compl_image_Icc hst hc.continuousOn
++      (hi.mono (Icc_subset_Icc_left (by positivity)))
++  obtain ⟨R,hR,hRsub⟩ := (hF.union hS).isBounded.subset_ball_lt 0 0
++  have hFs : F⊆ball 0 R := subset_union_left.trans hRsub
++  have hSs : S⊆ball 0 R := subset_union_right.trans hRsub
++  have hinter : (F∪lowerDisc R)∩S={η s} := by
++    ext z
++    constructor
++    · rintro ⟨hz,⟨u,hu,rfl⟩⟩
++      have hus : u=s := by
++        rcases hz with ⟨v,hv,he⟩|hlow
++        · have huv : v=u := hi ⟨hv.1,hv.2.trans hst.le⟩ ⟨by positivity,hu.2⟩ he
++          exact le_antisymm (huv ▸ hv.2) hu.1
++        · by_contra hn
++          have h := hH u ⟨lt_of_le_of_ne hu.1 (Ne.symm hn),hu.2⟩
++          exact (notMem_lowerDisc_of_mem_H h) hlow
++      rw [hus]
++      exact mem_singleton _
++    · rintro rfl
++      exact ⟨Or.inl ⟨s,⟨by positivity,le_rfl⟩,rfl⟩,⟨s,⟨le_rfl,hst.le⟩,rfl⟩⟩
++  have hUnion : η '' Icc 0 t=F∪S := by
++    rw [←image_union,Icc_union_Icc_eq_Icc (by positivity) hst.le]
++  intro z hz
++  by_contra hn
++  have hnotF : z∉fillH F := fun h=>hn (Or.inl h)
++  have hnotS : z∉S := fun h=>hn (Or.inr h)
++  have hJordan : z∈WangWu.jordanOut S := by
++    refine ⟨hnotS,?_⟩
++    rw [hScomp.connectedComponentIn (show z∈Sᶜ from hnotS)]
++    intro hb
++    exact NormedSpace.unbounded_univ ℝ ℂ (by rw [←union_compl_self S]; exact hS.isBounded.union hb)
++  have hLive := Sec7.mem_H_diff_fillH_union_of_mem_jordanOut hF hS hR hFs hSs
++    (by rw [hinter]; exact isPreconnected_singleton) ⟨hz.1,hnotF⟩ hJordan
++  exact hLive.2 (hUnion ▸ hz)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ZipComplex.lean b/IGBlueprint/Lib/N62_4ZipComplex.lean
+new file mode 100644
+index 0000000..c5ceb4a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ZipComplex.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N4_6PostPhys
++import IGBlueprint.Lib.N62_4ActiveComponent
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H Hbar fwdMap fwdMapInv fwdHull)
++
++/-- The actual finite stopped inverse chart, in complex coordinates on
++the full closed upper half-plane. -/
++def zipComplex (a : Stage) (t : ℝ≥0) := localCoord (a.zipChart t)
++
++theorem zipComplex_geom {a : Stage} (hg : a.generated)
++    (hW : Continuous a.W) (h0 : a.W 0=0) {t : ℝ≥0}
++    (ht0 : 0<t) (ht : (t:ℝ≥0∞)<a.life) :
++    ContinuousOn (zipComplex a t) Hbar ∧
++    (∀ z∈Hbar,pt (zipComplex a t z)=a.zipChart t (pt z)) ∧
++    EqOn (zipComplex a t) (a.unzip t) H ∧
++    DifferentiableOn ℂ (zipComplex a t) H ∧
++    InjOn (zipComplex a t) H ∧
++    MapsTo (zipComplex a t) H (H \ fwdHull a.toDrive.realDriver t) ∧
++    zipComplex a t 0=a.η t := by
++  obtain ⟨r,V,γ,hr,hV,hV0,hγ,hVE,hγE⟩ := N4_6Zip.exists_global_prefix hg hW h0 ht
++  have hZ := N4_6PostPhys.zipChart_geom hg hW h0 ht0 ht
++  have hZg := N4_6Zip.zipChart_of_global ht0 hγ hV hV0 hr hVE
++  have hno (z : ℂ) (hz : z∈Hbar) : a.zipChart t (pt z)≠pole := by
++    rw [hZg.2 (N1_1.pt_mem_cl hz),N4_6Zip.uzChart_coe_of_mem hz]
++    exact OnePoint.coe_ne_infty _
++  have he (z : ℂ) (hz : z∈Hbar) : pt (zipComplex a t z)=a.zipChart t (pt z) :=
++    N4_5.pt_value' (hno z hz)
++  have hpc : ContinuousOn (a.zipChart t ∘ pt) Hbar :=
++    hZ.1.comp OnePoint.continuous_coe.continuousOn (fun z hz=>N1_1.pt_mem_cl hz)
++  have hcont : ContinuousOn (zipComplex a t) Hbar := fun z hz=>
++    ContinuousAt.comp_continuousWithinAt (g:=value)
++      (N4_5.continuousAt_value (hno z hz)) (hpc z hz)
++  have hEq : EqOn (zipComplex a t) (a.unzip t) H := by
++    intro z hz
++    exact OnePoint.coe_injective ((he z (le_of_lt (show 0<z.im from hz))).trans (hZ.2.2.1 z hz))
++  have hW' : Continuous a.toDrive.realDriver := hW.comp continuous_real_toNNReal
++  have h0' : a.toDrive.realDriver 0=0 := by simpa [Drive.realDriver] using h0
++  have hD := QuantumZipper.RS.differentiableOn_fwdMapInv hW' h0' t.coe_nonneg
++  have hi : InjOn (zipComplex a t) H := by
++    intro z hz w hw he
++    have hh := congrArg (fwdMap a.toDrive.realDriver t) ((hEq hz).symm.trans (he.trans (hEq hw)))
++    change fwdMap a.toDrive.realDriver t (fwdMapInv a.toDrive.realDriver t z)=
++      fwdMap a.toDrive.realDriver t (fwdMapInv a.toDrive.realDriver t w) at hh
++    rwa [QuantumZipper.RS.fwdMap_fwdMapInv hW' h0' t.coe_nonneg hz,
++      QuantumZipper.RS.fwdMap_fwdMapInv hW' h0' t.coe_nonneg hw] at hh
++  refine ⟨hcont,he,hEq,hD.congr hEq,hi,?_,?_⟩
++  · intro z hz
++    rw [hEq hz]
++    exact QuantumZipper.RS.fwdMapInv_mem_compl_fwdHull hW' h0' t.coe_nonneg hz
++  · exact OnePoint.coe_injective ((he 0 (by simp [Hbar])).trans hZ.2.2.2)
++
++end IGBlueprint.Lib.N62_4

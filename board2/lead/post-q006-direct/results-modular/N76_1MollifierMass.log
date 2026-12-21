@@ -1,0 +1,10 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N76_1MollifierMass.lean:18:35: warning: Variable name `hε` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hε
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'IGBlueprint.Lib.N76_1MollifierMass.scaledBump_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1MollifierMass.tendsto_scaledBump_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

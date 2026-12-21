@@ -1,0 +1,68 @@
+[ig-lead b49023f7] Verify the passive ray law and terminal slab characteristic comparisons.
+ Date: Sun Dec 20 22:05:03 2026 -0500
+ 2 files changed, 184 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteRayUniquenessPassive.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteSlabCharComparison.lean
+[ig-lead 5ae8da72] Prove absolute stopped ray uniqueness and the proper exit witness.
+ Date: Sun Dec 20 23:22:30 2026 -0500
+ 3 files changed, 266 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteRayUniqueness.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteRayUniquenessActive.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ProperExitWitness.lean
+[ig-lead 939b9ac2] Prove capacity synchronization and retained analytic window geometry
+ Date: Sun Dec 20 21:43:27 2026 -0500
+ 9 files changed, 793 insertions(+), 2 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N62_4CapacityMatch.lean
+ create mode 100644 IGBlueprint/Lib/N62_4DiskFieldMatch.lean
+ create mode 100644 IGBlueprint/Lib/N62_4EndChartGerm.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ExteriorOrder.lean
+ create mode 100644 IGBlueprint/Lib/N62_4MatchedTrack.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeCapacity.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RetainedPiece.lean
+ create mode 100644 IGBlueprint/Lib/N62_4StoppedWindowAssembly.lean
+[ig-lead f7f5b470] Prove centered exterior geometry and retained restart comparisons.
+ Date: Sun Dec 20 23:54:09 2026 -0500
+ 7 files changed, 542 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4CenteredExterior.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FarMatchedRead.lean
+ create mode 100644 IGBlueprint/Lib/N62_4InitialPiece.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RestartSuffix.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RetainedSpan.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ShiftedMatching.lean
+ create mode 100644 IGBlueprint/Lib/N62_4StoppedMarkClear.lean
+[ig-lead d4cf4f1f] Prove reflection across matched real points, regular turns and strict monotonicity of the real part on convex real windows.
+ Date: Sun Dec 20 22:26:57 2026 -0500
+ 1 file changed, 103 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Reflect.lean
+[ig-lead a3f8d985] Choose auxiliary chart parameters so the chart avoids a compact set of the closed half-plane missing the closed positive ray.
+ Date: Sun Dec 20 22:26:57 2026 -0500
+ 1 file changed, 233 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4LensAvoid.lean
+[ig-lead d829a794] Prove the turn through the corner at infinity giving zero far-flank limits and a bounded lift near infinity.
+ Date: Sun Dec 20 22:26:57 2026 -0500
+ 1 file changed, 384 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FarTurn.lean
+[ig-lead 8f95b59f] Add the Q010 completed-pocket modules with the recorded Field repair and the verified 6.3 cover, conditional-line, pocket-record and merger-transfer modules.
+ Date: Sun Dec 20 23:53:37 2026 -0500
+ 21 files changed, 2274 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_5Completed.lean
+ create mode 100644 IGBlueprint/Lib/N4_5CompletedClosing.lean
+ create mode 100644 IGBlueprint/Lib/N4_5CompletedCompact.lean
+ create mode 100644 IGBlueprint/Lib/N4_5CompletedField.lean
+ create mode 100644 IGBlueprint/Lib/N4_5CompletedMean.lean
+ create mode 100644 IGBlueprint/Lib/N6_3AfterContact.lean
+ create mode 100644 IGBlueprint/Lib/N6_3BWord.lean
+ create mode 100644 IGBlueprint/Lib/N6_3CondLine.lean
+ create mode 100644 IGBlueprint/Lib/N6_3CondPos.lean
+ create mode 100644 IGBlueprint/Lib/N6_3Corridor.lean
+ create mode 100644 IGBlueprint/Lib/N6_3CoverSet.lean
+ create mode 100644 IGBlueprint/Lib/N6_3FinishMiss.lean
+ create mode 100644 IGBlueprint/Lib/N6_3MergeAfter.lean
+ create mode 100644 IGBlueprint/Lib/N6_3MergeTrace.lean
+ create mode 100644 IGBlueprint/Lib/N6_3MissAfter.lean
+ create mode 100644 IGBlueprint/Lib/N6_3PairedCoupling.lean
+ create mode 100644 IGBlueprint/Lib/N6_3PocketReady.lean
+ create mode 100644 IGBlueprint/Lib/N6_3PocketRecords.lean
+ create mode 100644 IGBlueprint/Lib/N6_3PrefixTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N6_3StripMiss.lean
+ create mode 100644 IGBlueprint/Lib/N6_3Transfer.lean

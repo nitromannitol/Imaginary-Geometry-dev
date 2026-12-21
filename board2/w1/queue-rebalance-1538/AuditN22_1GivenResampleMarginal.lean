@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1GivenResampleMarginal
+#print axioms IGBlueprint.Lib.N22_1.given_resample_marginal

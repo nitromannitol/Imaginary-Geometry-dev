@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N62_4.Overshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurableSet_real_interval_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurableSet_overshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.trace_time_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.finish_eq_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.ae_chord_overshot' depends on axioms: [propext, Classical.choice, Quot.sound]

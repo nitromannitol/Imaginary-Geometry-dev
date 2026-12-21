@@ -1,0 +1,8 @@
+lq: slot 4 02:56Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-025636-3918688-lean.log
+../../board2/lead/collar/N4_1PassiveChart.lean:14:87: error: unsolved goals
+a : ℝ
+w vk : ℝ≥0 → ℝ
+t : ℝ
+z : ℂ
+hz : z ≠ ↑(vk t.toNNReal)

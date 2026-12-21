@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N25_6.unforced_lifted_calibration' depends on axioms: [propext, Classical.choice, Quot.sound]

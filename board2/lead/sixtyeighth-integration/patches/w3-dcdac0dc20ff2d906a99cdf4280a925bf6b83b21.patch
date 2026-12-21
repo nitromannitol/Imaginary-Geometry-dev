@@ -1,0 +1,275 @@
+commit dcdac0dc20ff2d906a99cdf4280a925bf6b83b21
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:58:23 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:58:23 2026 -0500
+
+    Derive local drivers in actual charted adjacent branches
+
+diff --git a/IGBlueprint/Lib/N3_2BranchDriven.lean b/IGBlueprint/Lib/N3_2BranchDriven.lean
+new file mode 100644
+index 0000000..876a40f
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2BranchDriven.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N3_2BranchShore
++import InteractingSLE.Spec.Sec6.DrivingSimple
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B
++
++/-- Every nontrivial real interval contains a smaller nontrivial interval
++entirely on one open shore. -/
++theorem exists_shore_subinterval {u v : ℝ} (huv : u<v) :
++    ∃ (s : Side) (a b : ℝ),a<b ∧ Icc a b⊆s.ray ∧ Icc a b⊆Icc u v := by
++  by_cases hp : 0<v
++  · have h : max 0 u<v := max_lt hp huv
++    obtain ⟨a,ha,hav⟩ := exists_between h
++    obtain ⟨b,hab,hbv⟩ := exists_between hav
++    refine ⟨.right,a,b,hab,?_,?_⟩
++    · intro z hz
++      change 0<1*z
++      linarith [le_max_left 0 u,hz.1]
++    · exact Icc_subset_Icc ((le_max_right 0 u).trans ha.le) hbv.le
++  · have hv : v≤0 := le_of_not_gt hp
++    obtain ⟨a,hua,hav⟩ := exists_between huv
++    obtain ⟨b,hab,hbv⟩ := exists_between hav
++    refine ⟨.left,a,b,hab,?_,Icc_subset_Icc hua.le hbv.le⟩
++    intro z hz
++    change 0<(-1)*z
++    linarith [hz.2]
++
++/-- No real interval of the normalized branch lies in its contact set.
++This uses only the properness, thinness and no-common-arc geometry of the
++actual physical paths. -/
++theorem branch_real_time_interior_empty {L R : ℝ≥0→ℂ} (hL : IsProperCurve L)
++    (hR : IsProperCurve R) (hNo : Sec7.Lemma71I.NoCommonArc L R)
++    {c y : Curve} (hc : c.Simple ∧ halfChord c) (hy : y.Simple)
++    (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
++    {p : Pocket} (hp : p.ofChord c) (hf : p.follows y) (hthin : N5_3.SideThin p.side y) :
++    interior {t ∈ Ici (0:ℝ) | 0<t ∧ (properParam (p.branch y) t.toNNReal).im=0}=∅ := by
++  let B := p.branch y
++  have hb : B.Simple ∧ halfChord B := by
++    obtain ⟨hbs,h0,h1,htr,-⟩ := N6_6Branch.branch_geometry hp hy hf
++    exact ⟨hbs,h0,h1,htr⟩
++  obtain ⟨hbP,_⟩ := properParam_proper hb
++  let Z : ℝ→ℂ := fun t=>properParam B t.toNNReal
++  apply Sec6.interior_eq_empty_of_forall_rat (fun t ht=>ht.2.1)
++  intro a b ha hab hsub
++  have haq : 0<(a:ℝ) := by exact_mod_cast ha
++  have habq : (a:ℝ)<b := by exact_mod_cast hab
++  have hbq : 0<(b:ℝ) := haq.trans habq
++  let X : ℝ→ℝ := fun t=>(Z t).re
++  have hreal (t : ℝ) (ht : t∈Icc (a:ℝ) b) : (Z t).im=0 := (hsub ht).2.2
++  have hX : Continuous X := Complex.continuous_re.comp (hbP.1.comp continuous_real_toNNReal)
++  have hXinj : InjOn X (Icc (a:ℝ) b) := by
++    intro t ht s hs he
++    have hZ : Z t=Z s := Complex.ext he (by rw [hreal t ht,hreal s hs])
++    have h := congrArg ((↑):ℝ≥0→ℝ) (hbP.2.1 hZ)
++    simpa [Real.coe_toNNReal _ (haq.le.trans ht.1),Real.coe_toNNReal _ (haq.le.trans hs.1)] using h
++  have hne : X a≠X b := fun he=>habq.ne (hXinj (left_mem_Icc.2 habq.le) (right_mem_Icc.2 habq.le) he)
++  have hI : IsPreconnected (X '' Icc (a:ℝ) b) := isPreconnected_Icc.image X hX.continuousOn
++  have hmin : min (X a) (X b)∈X '' Icc (a:ℝ) b := by
++    rcases le_total (X a) (X b) with h|h
++    · rw [min_eq_left h]; exact mem_image_of_mem _ (left_mem_Icc.2 habq.le)
++    · rw [min_eq_right h]; exact mem_image_of_mem _ (right_mem_Icc.2 habq.le)
++  have hmax : max (X a) (X b)∈X '' Icc (a:ℝ) b := by
++    rcases le_total (X a) (X b) with h|h
++    · rw [max_eq_right h]; exact mem_image_of_mem _ (right_mem_Icc.2 habq.le)
++    · rw [max_eq_left h]; exact mem_image_of_mem _ (left_mem_Icc.2 habq.le)
++  obtain ⟨s,l,r,hlr,hshore,hsmall⟩ := exists_shore_subinterval (min_lt_max.mpr hne)
++  apply branch_shore_interval_excluded hL hR hNo hc hy hcL hyR hp hf hthin hlr hshore
++  intro x hx
++  obtain ⟨t,ht,he⟩ := hI.ordConnected.out hmin hmax (hsmall hx)
++  have hv : Z t=(x:ℂ) := Complex.ext he (by simpa using hreal t ht)
++  change realPt x∈B.trace
++  rw [show realPt x=pt (Z t) from congrArg pt hv.symm,show pt (Z t)=B.run (N1_2.psi t.toNNReal) from properParam_pt hb _]
++  exact N9_8.run_mem_trace _ _
++
++/-- Actual charted adjacent branches admit the local driver used by the
++relative conditional-field law. -/
++theorem actual_branch_isDrivenCurve {L R : ℝ≥0→ℂ} (hL : IsProperCurve L)
++    (hR : IsProperCurve R) (hNo : Sec7.Lemma71I.NoCommonArc L R)
++    {c y : Curve} (hc : c.Simple ∧ halfChord c) (hy : y.Simple)
++    (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
++    {p : Pocket} (hp : p.ofChord c) (hf : p.follows y) (hthin : N5_3.SideThin p.side y) :
++    Sec7.PocketTraversal.IsDrivenCurve (fun t : ℝ=>properParam (p.branch y) t.toNNReal) := by
++  obtain ⟨hbs,h0,h1,htr,-⟩ := N6_6Branch.branch_geometry hp hy hf
++  exact isDrivenCurve_of_properParam ⟨hbs,h0,h1,htr⟩
++    (branch_real_time_interior_empty hL hR hNo hc hy hcL hyR hp hf hthin)
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2BranchShore.lean b/IGBlueprint/Lib/N3_2BranchShore.lean
+new file mode 100644
+index 0000000..185d164
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2BranchShore.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.Lib.N3_2ContactArc
++import IGBlueprint.Lib.N5_3GapEnds
++import IGBlueprint.Lib.N5_2ClockRead
++import IGBlueprint.Lib.N4_5ZE
++import IGBlueprint.Lib.N19_2Geo
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B N5_3
++
++/-- Every interior point of a normalized holder bank has a finite
++physical image, even when the completed holder ends at infinity. -/
++theorem interior_bank_finite {c : Curve} (hc : c.Simple ∧ halfChord c) {p : Pocket}
++    (hp : p.ofChord c) {x : ℝ} (hx : x∈p.side.opp.ray) : p.chart (realPt x)≠pole := by
++  have hm : p.chart (realPt x)∈(p.arc c).openTrace := by
++    rw [←hp.2.2.2.2.2.2.2.1]
++    exact mem_image_of_mem _ (N9_8.mem_physicalRay.2 hx)
++  rw [Pocket.arc,N4_5B.openTrace_part hc.1 hp.1 hp.2.1 hp.2.2.1] at hm
++  obtain ⟨u,hu,he⟩ := hm
++  intro hfin
++  have ht0 : 0≤p.first+(p.last-p.first)*u := by nlinarith [hp.1,hp.2.1,hu.1]
++  have ht1 : p.first+(p.last-p.first)*u<1 := by nlinarith [hp.2.1,hp.2.2.1,hu.2]
++  exact ht1.ne (hc.1 ⟨ht0,ht1.le⟩ (by norm_num : (1:ℝ)∈unitInterval)
++    (he.trans (hfin.trans hc.2.2.1.symm)))
++
++/-- No nondegenerate normalized real interval lies on a charted branch:
++base contacts would contradict thinness, and bank contacts would give a
++connected common arc of the two actual physical paths. -/
++theorem branch_shore_interval_excluded {L R : ℝ≥0→ℂ} (hL : IsProperCurve L)
++    (hR : IsProperCurve R) (hNo : Sec7.Lemma71I.NoCommonArc L R)
++    {c y : Curve} (hc : c.Simple ∧ halfChord c) (hy : y.Simple)
++    (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
++    {p : Pocket} (hp : p.ofChord c) (hf : p.follows y)
++    (hthin : SideThin p.side y) {s : Side} {a b : ℝ} (hab : a<b)
++    (hs : Icc a b⊆s.ray) : ¬ ∀ x∈Icc a b,realPt x∈(p.branch y).trace := by
++  intro hsub
++  let F : ℝ→ℂ := fun x=>value (p.chart (realPt x))
++  have hchart : ContinuousOn (fun x=>p.chart (realPt x)) (Icc a b) :=
++    hp.2.2.2.2.1.1.1.2.comp N19_2.continuous_realPt.continuousOn
++      (fun x hx=>N9_8.realPt_mem_closure_half x)
++  have hfin (x : ℝ) (hx : x∈Icc a b) : p.chart (realPt x)≠pole := by
++    by_cases h : s=p.side
++    · have he := (N4_5ZE.base_pt hp (h ▸ hs hx)).1
++      rw [he]
++      exact OnePoint.coe_ne_infty _
++    · have he : s=p.side.opp := by cases s <;> cases hps : p.side <;> simp_all [Side.opp]
++      exact interior_bank_finite hc hp (he ▸ hs hx)
++  have hF : ContinuousOn F (Icc a b) := by
++    intro x hx
++    exact (N4_5.continuousAt_value (hfin x hx)).comp_continuousWithinAt (g:=value) (f:=fun x=>p.chart (realPt x)) (hchart x hx)
++  have hpt (x : ℝ) (hx : x∈Icc a b) : pt (F x)=p.chart (realPt x) :=
++    N17_2Chart.pt_value (hfin x hx)
++  have hinj : InjOn F (Icc a b) := by
++    intro x hx z hz he
++    apply N4_5D.realPt_inj
++    apply hp.2.2.2.2.1.2 (N9_8.realPt_mem_closure_half _) (N9_8.realPt_mem_closure_half _)
++    rw [←hpt x hx,←hpt z hz,he]
++  have hY (x : ℝ) (hx : x∈Icc a b) : pt (F x)∈y.trace := by
++    rw [hpt x hx]
++    apply pasted_branch_subset hf
++    rw [←(N6_6Branch.branch_geometry hp hy hf).2.2.2.2]
++    exact mem_image_of_mem _ (hsub x hx)
++  by_cases h : s=p.side
++  · let G := fun x=>(F x).re
++    have hg (x : ℝ) (hx : x∈Icc a b) : realPt (G x)=pt (F x) ∧ G x∈p.side.ray := by
++      obtain ⟨he,hr⟩ := N4_5ZE.base_pt hp (h ▸ hs hx)
++      have hF' : F x=(N4_5ZE.hR p x:ℂ) := OnePoint.coe_injective ((hpt x hx).trans he)
++      simp [G,hF',realPt,hr]
++    have hS := real_connected_subsingleton hthin
++      (isPreconnected_Icc.image G (Complex.continuous_re.comp_continuousOn hF))
++      (show G '' Icc a b⊆p.side.ray by rintro _ ⟨x,hx,rfl⟩; exact (hg x hx).2)
++      (fun z hz=>by obtain ⟨x,hx,rfl⟩ := hz; rw [(hg x hx).1]; exact hY x hx)
++    have he := hS (mem_image_of_mem G (left_mem_Icc.2 hab.le))
++      (mem_image_of_mem G (right_mem_Icc.2 hab.le))
++    exact hab.ne (hinj (left_mem_Icc.2 hab.le) (right_mem_Icc.2 hab.le)
++      (OnePoint.coe_injective ((hg a (left_mem_Icc.2 hab.le)).1.symm.trans
++        ((congrArg realPt he).trans (hg b (right_mem_Icc.2 hab.le)).1))))
++  · have he : s=p.side.opp := by cases s <;> cases hps : p.side <;> simp_all [Side.opp]
++    have hreg (Z : ℝ≥0→ℂ) (hZ : IsProperCurve Z) : N5_2.Regular Z ⊤ :=
++      ⟨hZ.1.continuousOn,fun _=>N1_1.tendsto_pole_of_norm hZ.2.2.2⟩
++    have hCL : c.finiteTrace=range L := by rw [hcL,N5_2.finiteTrace_completed (hreg L hL)]; simp
++    have hYR : y.finiteTrace=range R := by rw [hyR,N5_2.finiteTrace_completed (hreg R hR)]; simp
++    have hSL : F '' Icc a b⊆range L := by
++      rintro _ ⟨x,hx,rfl⟩
++      rw [←hCL]
++      change pt (F x)∈c.trace
++      rw [hpt x hx]
++      obtain ⟨t,ht,ht'⟩ := chart_bank_clock hc.1 hp
++        (subset_closure (N9_8.mem_physicalRay.2 (he ▸ hs hx)))
++      rw [ht']
++      exact N9_8.run_mem_trace _ _
++    have hSR : F '' Icc a b⊆range R := by
++      rintro _ ⟨x,hx,rfl⟩
++      rw [←hYR]
++      exact hY x hx
++    have hS := common_connected_subsingleton hL hNo (isPreconnected_Icc.image F hF) hSL hSR
++    exact hab.ne (hinj (left_mem_Icc.2 hab.le) (right_mem_Icc.2 hab.le)
++      (hS (mem_image_of_mem F (left_mem_Icc.2 hab.le)) (mem_image_of_mem F (right_mem_Icc.2 hab.le))))
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ContactArc.lean b/IGBlueprint/Lib/N3_2ContactArc.lean
+new file mode 100644
+index 0000000..7c55094
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ContactArc.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N3_2ActualNoArc
++import IGBlueprint.Lib.N3_2RelativeProper
++import InteractingSLE.Spec.Supplement.SB4RTrTopo
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Filter
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B
++
++/-- A connected subset of the intersection of two proper paths without a
++common open arc contains at most one point. -/
++theorem common_connected_subsingleton {L R : ℝ≥0→ℂ} (hL : IsProperCurve L)
++    (hNo : Sec7.Lemma71I.NoCommonArc L R) {S : Set ℂ} (hS : IsPreconnected S)
++    (hSL : S ⊆ range L) (hSR : S ⊆ range R) : S.Subsingleton := by
++  have hemb := Theorem14.SB.Lf.isClosedEmbedding_of_isProperCurve hL
++  have hpre : IsPreconnected (L ⁻¹' S) := hemb.isInducing.isPreconnected_image.1
++    ((image_preimage_eq_of_subset hSL).symm ▸ hS)
++  have hinterval {s t : ℝ≥0} (hs : s∈L ⁻¹' S) (ht : t∈L ⁻¹' S) (hst : s<t) : False := by
++    obtain ⟨a,ha,hat⟩ := exists_rat_btwn (show (s:ℝ)<t from hst)
++    obtain ⟨b,hab,hbt⟩ := exists_rat_btwn hat
++    have ha0 : 0<a := by exact_mod_cast (s.2.trans_lt ha)
++    have hab' : a<b := by exact_mod_cast hab
++    obtain ⟨u,hau,hub,hu⟩ := hNo a b ha0 hab'
++    apply hu
++    apply hSR
++    exact hpre.ordConnected.out hs ht ⟨(ha.le.trans hau),hub.trans hbt.le⟩
++  intro x hx y hy
++  obtain ⟨s,rfl⟩ := hSL hx
++  obtain ⟨t,rfl⟩ := hSL hy
++  rcases lt_trichotomy s t with h|h|h
++  · exact (hinterval hx hy h).elim
++  · rw [h]
++  · exact (hinterval hy hx h).elim
++
++/-- A connected arc in a physical real shore hit by a thin chord cannot
++contain two distinct points. -/
++theorem real_connected_subsingleton {c : Curve} {side : Side} (hm : N5_3.SideThin side c)
++    {S : Set ℝ} (hS : IsPreconnected S) (hside : S⊆side.ray)
++    (htrace : ∀ x∈S, realPt x∈c.trace) : S.Subsingleton := by
++  have hinterval {x y : ℝ} (hx : x∈S) (hy : y∈S) (hlt : x<y) : False := by
++    obtain ⟨q,hxq,hqy⟩ := exists_rat_btwn hlt
++    have hq : (q:ℝ)∈S := hS.ordConnected.out hx hy ⟨hxq.le,hqy.le⟩
++    exact hm q (hside hq) (htrace _ hq)
++  intro x hx y hy
++  rcases lt_trichotomy x y with h|h|h
++  · exact (hinterval hx hy h).elim
++  · exact h
++  · exact (hinterval hy hx h).elim
++
++end IGBlueprint.Lib.N3_2

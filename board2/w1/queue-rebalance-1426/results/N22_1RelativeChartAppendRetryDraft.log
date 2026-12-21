@@ -1,0 +1,528 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:55:12: error: unsolved goals
+case pos.none
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+u : ℝ
+x : Ω
+hx : x ∈ S ∧ u ∈ Icc 0 ↑(τ x)
+⊢ |if 0 ≤ u ∧ u ≤ ↑(τ x) then 1 else 0| ≤ R
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:57:24: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:64:4: error: unsolved goals
+case neg
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+j : Option (Fin 2)
+u : ℝ
+x : Ω
+hx : ¬(x ∈ S ∧ u ∈ Icc 0 ↑(τ x))
+⊢ |if x ∈ S ∧ 0 ≤ u ∧ u ≤ ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0| ≤ R
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:68:14: error: Type mismatch: After simplification, term
+  Measurable.indicator measurable_const measurableSet_Icc
+ has type
+  Measurable ((Icc 0 ↑(τ x)).indicator fun x => 1)
+but is expected to have type
+  Measurable fun u => if 0 ≤ u ∧ u ≤ ↑(τ x) then 1 else 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:74:8: error: Type mismatch: After simplification, term
+  Measurable.indicator (Continuous.measurable hc) measurableSet_Icc
+ has type
+  Measurable ((Icc 0 ↑(τ x)).indicator fun u => (chartCLM j) (kVel (e x) (s + u)))
+but is expected to have type
+  Measurable fun u => if 0 ≤ u ∧ u ≤ ↑(τ x) then (chartCLM j) (kVel (e x) (s + u)) else 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:81:19: error(lean.invalidField): Invalid field `indicator`: The environment does not contain `And.indicator`, so it is not possible to project the field `indicator` from an expression
+  hi a b
+of type
+  IntegrableOn f (Ioc a b) ℙ ∧ IntegrableOn f (Ioc b a) ℙ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:82:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u
+in the target expression
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+j : Option (Fin 2)
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+f : ℝ → ℝ
+hi : ∀ (a b : ℝ), IntervalIntegrable f ℙ a b
+hIi : ∀ (a b : ℝ), IntervalIntegrable ((Icc 0 ↑(τ x)).indicator f) ℙ a b
+⊢ ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:86:78: error: unsolved goals
+case pos
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+hI :
+  ∀ (f : ℝ → ℝ),
+    (∀ (a b : ℝ), IntervalIntegrable f ℙ a b) →
+      ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+hi : ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator (fun x => 1) u = ∫ (u : ℝ) in 0..↑(min t (τ x)), 1
+u : ℝ
+hu : u ∈ Icc 0 ↑(τ x)
+⊢ 0 ≤ u ∧ u ≤ ↑(τ x)
+
+case neg
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+hI :
+  ∀ (f : ℝ → ℝ),
+    (∀ (a b : ℝ), IntervalIntegrable f ℙ a b) →
+      ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+hi : ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator (fun x => 1) u = ∫ (u : ℝ) in 0..↑(min t (τ x)), 1
+u : ℝ
+hu : u ∉ Icc 0 ↑(τ x)
+⊢ 0 ≤ u → ↑(τ x) < u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:99:130: error: linarith failed to find a contradiction
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+hI :
+  ∀ (f : ℝ → ℝ),
+    (∀ (a b : ℝ), IntervalIntegrable f ℙ a b) →
+      ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+j : Fin 2
+hc : Continuous fun u => kVel (e x) (s + u)
+hi :
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator (fun u => (chartCLM j) (kVel (e x) (s + u))) u =
+    ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u))
+a✝ : s + ↑(τ x) < s + ↑(min t (τ x))
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:101:110: error: unsolved goals
+case pos
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+hI :
+  ∀ (f : ℝ → ℝ),
+    (∀ (a b : ℝ), IntervalIntegrable f ℙ a b) →
+      ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+j : Fin 2
+hc : Continuous fun u => kVel (e x) (s + u)
+hi :
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator (fun u => (chartCLM j) (kVel (e x) (s + u))) u =
+    ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u))
+hk : kCoef (e x) (s + ↑(min t (τ x))) = kCoef (e x) s + ∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v
+u : ℝ
+hu : u ∈ Icc 0 ↑(τ x)
+⊢ (0 ≤ u → ↑(τ x) < u) → 0 = (chartCLM j) (kVel (e x) (s + u))
+
+case neg
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+hI :
+  ∀ (f : ℝ → ℝ),
+    (∀ (a b : ℝ), IntervalIntegrable f ℙ a b) →
+      ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+j : Fin 2
+hc : Continuous fun u => kVel (e x) (s + u)
+hi :
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator (fun u => (chartCLM j) (kVel (e x) (s + u))) u =
+    ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u))
+hk : kCoef (e x) (s + ↑(min t (τ x))) = kCoef (e x) s + ∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v
+u : ℝ
+hu : u ∉ Icc 0 ↑(τ x)
+⊢ 0 ≤ u → u ≤ ↑(τ x) → (chartCLM j) (kVel (e x) (s + u)) = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:106:37: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (chartCLM j) (∫ (x_1 : ℝ) in 0..↑(min t (τ x)), kVel (e x) (s + x_1) ∂?m.1387)
+in the target expression
+  (chartCLM j) (kCoef (e x) s) + ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u)) =
+    (chartCLM j) (kCoef (e x) s) + (chartCLM j) (∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v)
+
+case pos.some
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+hI :
+  ∀ (f : ℝ → ℝ),
+    (∀ (a b : ℝ), IntervalIntegrable f ℙ a b) →
+      ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+j : Fin 2
+hc : Continuous fun u => kVel (e x) (s + u)
+hi :
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator (fun u => (chartCLM j) (kVel (e x) (s + u))) u =
+    ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u))
+hk : kCoef (e x) (s + ↑(min t (τ x))) = kCoef (e x) s + ∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v
+hd : (fun u => d (some j) u x) = (Icc 0 ↑(τ x)).indicator fun u => (chartCLM j) (kVel (e x) (s + u))
+⊢ (chartCLM j) (kCoef (e x) s) + ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u)) =
+    (chartCLM j) (kCoef (e x) s) + (chartCLM j) (∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:55:36: warning: This simp argument is unused:
+  hR1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [d, hx, chartDrift]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:57:24: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, hx, chartDrift, Sum.elim_inr, Option.elim_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:64:14: warning: This simp argument is unused:
+  hx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [d, hR]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendRetryDraft.lean:64:17: warning: This simp argument is unused:
+  hR
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [d, hx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

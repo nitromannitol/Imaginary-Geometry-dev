@@ -1,0 +1,11 @@
+lq: slot 3 09:46Z cap 16G threads 2: build IGBlueprint.Lib.N21_3CenterCrossRate IGBlueprint.Lib.N21_3CenterCrossStep IGBlueprint.Lib.N21_3CircleCharLift IGBlueprint.Lib.N21_3DeterministicClamp IGBlueprint.Lib.N21_3RealCrossStep IGBlueprint.Lib.N21_3WeightedNormalize IGBlueprint.Lib.N21_3ActualCenterCross IGBlueprint.Lib.N21_3CenterModeMart IGBlueprint.Lib.N21_3CrossRateBounds IGBlueprint.Lib.N21_3LiftBrownian IGBlueprint.Lib.N21_3SqMartLocalize IGBlueprint.Lib.N29_4ActualClockModel IGBlueprint.Lib.N29_4ClockModel IGBlueprint.Lib.N29_4ForceWordRead IGBlueprint.Lib.N29_4LocalDriven IGBlueprint.Lib.N4_1EvolutionStage IGBlueprint.Lib.N4_1ClosedHorizonStage IGBlueprint.Lib.N4_1RecordImageStage IGBlueprint.Lib.N4_1LaunchPathAC IGBlueprint.Lib.N4_1CommonReferenceLaw IGBlueprint.Lib.N4_1LaunchLocalComparison IGBlueprint.Lib.N4_1LaunchPathPair in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (build IGBlueprint.Lib.N21_3CenterCrossRate IGBlueprint.Lib.N21_3CenterCrossStep IGBlueprint.Lib.N21_3CircleCharLift IGBlueprint.Lib.N21_3DeterministicClamp IGBlueprint.Lib.N21_3RealCrossStep IGBlueprint.Lib.N21_3WeightedNormalize IGBlueprint.Lib.N21_3ActualCenterCross IGBlueprint.Lib.N21_3CenterModeMart IGBlueprint.Lib.N21_3CrossRateBounds IGBlueprint.Lib.N21_3LiftBrownian IGBlueprint.Lib.N21_3SqMartLocalize IGBlueprint.Lib.N29_4ActualClockModel IGBlueprint.Lib.N29_4ClockModel IGBlueprint.Lib.N29_4ForceWordRead IGBlueprint.Lib.N29_4LocalDriven IGBlueprint.Lib.N4_1EvolutionStage IGBlueprint.Lib.N4_1ClosedHorizonStage IGBlueprint.Lib.N4_1RecordImageStage IGBlueprint.Lib.N4_1LaunchPathAC IGBlueprint.Lib.N4_1CommonReferenceLaw IGBlueprint.Lib.N4_1LaunchLocalComparison IGBlueprint.Lib.N4_1LaunchPathPair in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-094643-708344-lean.log
+IGBlueprint.Lib.N4_1LaunchPathPair
+error: IGBlueprint/Lib/N4_1LaunchPathPair.lean:30:11: Unknown identifier `mapOut`
+error: IGBlueprint/Lib/N4_1LaunchPathPair.lean:21:55: unsolved goals
+N : Nest
+A B : Launch
+q : ℝ
+hq : 0 < q
+hN : N.valid
+error: build failed

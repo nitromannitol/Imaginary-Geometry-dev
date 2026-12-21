@@ -1,0 +1,284 @@
+commit 9bc062caf6037c303e61c4dd411326845cdd8b1c
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:10:00 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:10:00 2026 -0500
+
+    Assemble the complete stopped geometry and common launch comparison.
+
+diff --git a/IGBlueprint/Lib/N15_4StoppedComparison.lean b/IGBlueprint/Lib/N15_4StoppedComparison.lean
+new file mode 100644
+index 0000000..8b14781
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4StoppedComparison.lean
+@@ -0,0 +1,118 @@
++import IGBlueprint.Lib.N15_4SafeLaunch
++import IGBlueprint.Lib.N15_4ChartField
++import IGBlueprint.Lib.N15_4PhysicalBuffer
++import IGBlueprint.Lib.N15_4SurvivingBank
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE ConformalImage N4_1 N5_2 N5_2L
++open QuantumZipper (H Hbar fwdMap fwdMapInv fwdHull logDerivFwd)
++
++/-- Every selected physical nest buffered in the stopped active region and
++untouched left bank has a matched launch, the exact common field reading,
++and the inverse-chart identity up to its complete outer closure. -/
++theorem stopped_comparison {k x s p₀ b : ℝ} {a : Stage} {t : ℝ≥0}
++    (hW : Continuous a.W) (hW0 : a.W 0=0) (hs : 0<s) (hsx : s<x)
++    {w v : Word} (hv : v.ready) {N : Nest} (hN : N.valid)
++    (hp₀ : fwdMap a.toDrive.realDriver t ((-x:ℝ):ℂ)=(p₀:ℂ))
++    (hb : (fwdMap a.toDrive.realDriver t ((-s:ℝ):ℂ)).re=b)
++    {F : ℂ→ℂ} (hF : ContinuousOn F Hbar) (hFe : EqOn F (fwdMapInv a.toDrive.realDriver t) H)
++    (hclear : ∀ y≤ -s,(y:ℂ)∉closure (fwdHull a.toDrive.realDriver t))
++    (hbase : ∀ q<b,(q-p₀∈v.marks ↔ (F q).re+x∈w.marks) ∧
++      ((F q).re+x∉w.marks → v.heights k (q-p₀)=w.heights k ((F q).re+x)))
++    {G : SphereMap} (hG : ∀ z∈Hbar,G (pt z)=pt (F (z+p₀)+x))
++    (hSafe : ∀ z∈closure (points N.outer.inside),z-(x:ℂ)∈(H\fwdHull a.toDrive.realDriver t)∪Complex.ofReal '' Iio (-s)) :
++    let W := a.toDrive.realDriver
++    let R := fun z=>reflectMapOut (fun z=>fwdMap W t z+(W t:ℂ)) z-(W t:ℂ)
++    let E := fun z : ℂ=>R (z-x)-p₀
++    let A : Launch := ⟨v,atInfinity E,fun z=>(logDerivFwd W t (z-x)).im⟩
++    A.valid N ∧ (⟨w,id,fun _=>0⟩ : Launch).matchesOn N k A ∧
++      (∀ H₀ : HField,A.localField N k (pullAdd hWin (fun z=>z+p₀) (fun _=>0)
++        (a.active k (pullAdd hWin (fun z=>z+x) (fun _=>0) H₀) t))=
++        (⟨w,id,fun _=>0⟩ : Launch).localField N k H₀) ∧
++      ∀ z∈closure (onSphere N.outer.inside),G (A.embed z)=z := by
++  intro W R E A
++  have hW' : Continuous W := hW.comp continuous_real_toNNReal
++  have hW0' : W 0=0 := by simpa [W,Drive.realDriver] using hW0
++  obtain ⟨hRc,hRi,hReq,hRreal,hRmono⟩ := forward_extension hW' hW0' t.coe_nonneg hs hclear
++  change EqOn R (fwdMap W t) (H\fwdHull W t) at hReq
++  change ∀ y< -s,R y=fwdMap W t y ∧ (R y).im=0 at hRreal
++  have halive (y : ℝ) (hy : y≤ -s) : ∃ u,QuantumZipper.IsForwardSol W (y:ℂ) t u :=
++    Supp8.BHMean.exists_isForwardSol_of_notMem_closure hW' hW0' t.coe_nonneg (hclear y hy) (by linarith)
++  have hBase (y : ℝ) (hy : y∈N.outer.flat) : y-x< -s := by
++    have h := realPt_mem_closure hN.2.2.1 hy
++    rw [closed_cap_image hN.2.2.1] at h
++    obtain ⟨z,hz,he⟩ := h
++    have hz' : (y:ℂ)∈closure (points N.outer.inside) := (OnePoint.coe_injective he) ▸ hz
++    have h := hSafe _ hz'
++    rw [←Complex.ofReal_sub] at h
++    rcases h with h|⟨q,hq,he⟩
++    · have him : 0<(((y-x:ℝ):ℂ)).im := h.1
++      simp at him
++    · exact Complex.ofReal_injective he ▸ hq
++  have hread (y : ℝ) (hy : y∈Ioo N.outer.l N.outer.r) :
++      (y∈w.marks ↔ (fwdMap W t ((y-x:ℝ):ℂ)).re-p₀∈v.marks) ∧
++      (y∉w.marks → w.heights k y=v.heights k ((fwdMap W t ((y-x:ℝ):ℂ)).re-p₀)) := by
++    let q := (fwdMap W t ((y-x:ℝ):ℂ)).re
++    have hy' := hBase y (Ioo_subset_Icc_self hy)
++    obtain ⟨u,hu⟩ := halive (y-x) hy'.le
++    obtain ⟨v',hv'⟩ := halive (-s) le_rfl
++    have hqb : q<b := by
++      rw [←hb]
++      exact WangWu.re_fwdMap_lt_re_fwdMap hW' hW0' t.coe_nonneg hy' (Or.inr (by linarith)) hu hv'
++    have hqg : fwdMap W t ((y-x:ℝ):ℂ)=(q:ℂ) := by
++      apply Complex.ext
++      · simp [q]
++      · rw [fwdMap_eq_of_isForwardSol hW' hu ⟨t.coe_nonneg,le_rfl⟩]
++        simp [im_eq_zero_of_isForwardSol_real hW' hu ⟨t.coe_nonneg,le_rfl⟩]
++    have hqF := closed_inverse_at_surviving_real hW' hW0' t.coe_nonneg hFe hF hu hqg
++    have h := hbase q hqb
++    rw [hqF,Complex.ofReal_re,sub_add_cancel] at h
++    exact ⟨h.1.symm,fun hn=>(h.2 hn).symm⟩
++  obtain ⟨hA,hmatch⟩ := safe_launch hW' hW0' t.coe_nonneg hs hsx hclear hp₀ hN hv hSafe hread
++  have hLive (z : ℂ) (hz : z∈points N.outer.inside) : z-x∈H\fwdHull W t := by
++    rcases hSafe z (subset_closure hz) with h|⟨y,hy,he⟩
++    · exact h
++    · have h := congrArg Complex.im he
++      have hpos : 0<z.im := inside_le_hWin hN.2.2.1 hz
++      simp at h
++      linarith
++  have hEeq (z : ℂ) (hz : z∈points N.outer.inside) : localCoord A.embed z=fwdMap W t (z-x)-p₀ := by
++    change R (z-x)-p₀=_
++    rw [hReq (hLive z hz)]
++  have hback (z : ℂ) (hz : z∈points N.middle.inside) : a.unzip t (localCoord A.embed z+p₀)+x=z := by
++    rw [hEeq z (middle_subset_outer hN hz),sub_add_cancel]
++    change fwdMapInv W t (fwdMap W t (z-x))+x=z
++    rw [QuantumZipper.RS.fwdMapInv_fwdMap hW' hW0' t.coe_nonneg (hLive z (middle_subset_outer hN hz)),sub_add_cancel]
++  have hArg (z : ℂ) (hz : z∈points N.middle.inside) : A.arg z=N37_3.logTerm W t (localCoord A.embed z+p₀) := by
++    rw [hEeq z (middle_subset_outer hN hz),sub_add_cancel]
++    change (logDerivFwd W t (z-x)).im=(logDerivFwd W t (fwdMapInv W t (fwdMap W t (z-x)))).im
++    rw [QuantumZipper.RS.fwdMapInv_fwdMap hW' hW0' t.coe_nonneg (hLive z (middle_subset_outer hN hz))]
++  refine ⟨hA,hmatch,fun H₀=>chart_field_read hW hW0 hN hA hback hArg H₀,?_⟩
++  intro z hz
++  rw [closed_cap_image hN.2.2.1] at hz
++  obtain ⟨u,hu,rfl⟩ := hz
++  change G (pt (R (u-x)-p₀))=pt u
++  rcases hSafe u hu with h|⟨y,hy,he⟩
++  · rw [hReq h]
++    have hh : fwdMap W t (u-x)-p₀∈QuantumZipper.H := by simpa [sub_eq_add_neg] using add_real_mem (QuantumZipper.FwdHolo.mapsTo_fwdMap hW' t.coe_nonneg h) (-p₀)
++    rw [hG _ (show fwdMap W t (u-x)-p₀∈Hbar from (show 0<(fwdMap W t (u-x)-p₀).im from hh).le),sub_add_cancel,hFe (QuantumZipper.FwdHolo.mapsTo_fwdMap hW' t.coe_nonneg h),
++      QuantumZipper.RS.fwdMapInv_fwdMap hW' hW0' t.coe_nonneg h,sub_add_cancel]
++  · rw [←he,(hRreal y hy).1]
++    obtain ⟨v',hv'⟩ := halive y hy.le
++    let q := (fwdMap W t y).re
++    have hqg : fwdMap W t y=(q:ℂ) := by
++      apply Complex.ext
++      · simp [q]
++      · rw [fwdMap_eq_of_isForwardSol hW' hv' ⟨t.coe_nonneg,le_rfl⟩]
++        simp [im_eq_zero_of_isForwardSol_real hW' hv' ⟨t.coe_nonneg,le_rfl⟩]
++    have hqF := closed_inverse_at_surviving_real hW' hW0' t.coe_nonneg hFe hF hv' hqg
++    rw [hqg,hG _ (by simp [Hbar]),sub_add_cancel,hqF]
++    exact congrArg pt (by rw [he,sub_add_cancel])
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4StoppedGeometry.lean b/IGBlueprint/Lib/N15_4StoppedGeometry.lean
+new file mode 100644
+index 0000000..bf2f8b3
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4StoppedGeometry.lean
+@@ -0,0 +1,146 @@
++import IGBlueprint.Lib.N15_4StageFlankChart
++import IGBlueprint.Lib.N15_4ChartCorridor
++import IGBlueprint.Lib.N15_4CrosscutTube
++import IGBlueprint.Lib.N15_4SurvivingBank
++import IGBlueprint.Lib.N15_4OriginalBankRead
++import IGBlueprint.Lib.N15_4BaseRead
++import IGBlueprint.Lib.N15_4FlankReading
++import IGBlueprint.Lib.N4_6ForwardMarks
++import IGBlueprint.Lib.N5_2L
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 InteractingSLE N15_1M N4_6ForwardMarks
++open QuantumZipper (H Hbar fwdMap fwdMapInv fwdHull)
++
++/-- The successful actual test exposes a chart corridor from the original
++opening to a mark-free flank with cumulative weight -2. The chart also
++has a genuine untouched base on which the original boundary readings
++match after recentering. -/
++theorem stopped_geometry {k x r H₀ : ℝ} (hk : flowing k) (hr : 0<r) (hx : r<x) (hh : r<H₀)
++    {D : Steps} (hD : D.valid) (hw₀ : (D.word k 0 0).ready)
++    {a : Stage} {B : ℝ≥0→ℝ} (hg : a.generated) (hW : Continuous a.W)
++    (hp : IsIntegratedSLEPath k (D.word k x 0).xL (D.word k x 0).xR (D.word k x 0).ρL (D.word k x 0).ρR a.W
++      (a.toDrive.left (D.word k x 0)) (a.toDrive.right (D.word k x 0)) B a.life)
++    (hi : InjOn a.η {s | (s:ℝ≥0∞)<a.life})
++    {j : Fin (D.word k x 0).left.length} (hj : (D.word k x 0).xL j=0) (hj₀ : ∀ i,j ≤ i)
++    {t : ℝ≥0} (ht : 0<t) (htL : (t:ℝ≥0∞)<a.life)
++    {y : ℝ} (hy : 0<y) (hyη : a.η t=(y:ℂ)) (htrack : a.track t⊆closedBall 0 r) :
++    let W := a.toDrive.realDriver
++    let F := extendFrom H (fwdMapInv W t)
++    let d := wordSteps k (a.reword (D.word k x 0) t)
++    ∃ s p₀ b l u : ℝ,r<s ∧ s<x ∧ p₀<b ∧ b<l ∧ l<u ∧ u<0 ∧
++      fwdMap W t ((-x:ℝ):ℂ)=(p₀:ℂ) ∧ F p₀=(-x:ℝ) ∧ F b=(-s:ℝ) ∧ ContinuousOn F Hbar ∧
++      closure (fwdHull W t)⊆closedBall 0 r ∧
++      (∀ q ≤ b,∃ z≤ -s,F q=(z:ℂ) ∧ fwdMap W t z=(q:ℂ)) ∧
++      StrictMonoOn (fun q : ℝ=>(F q).re) (Iic b) ∧
++      (∀ q∈Ioo l u,F q∈H ∧ F q∈a.track t) ∧
++      let v := d.word k p₀ 0
++      let J := Ioo (l-p₀) (u-p₀)
++      v.ready ∧ OpenReading v .right J (-2) ∧ Disjoint J v.marks ∧ (-2:ℝ)∈Ioo (crit k) (avoid k) ∧
++      (∀ q<b,(q-p₀∈v.marks ↔ (F q).re+x∈(D.word k 0 0).marks) ∧
++        ((F q).re+x∉(D.word k 0 0).marks → v.heights k (q-p₀)=(D.word k 0 0).heights k ((F q).re+x))) ∧
++      ∃ c : Curve, Crosscut half c ∧ c.start=pt 0 ∧ c.finish∈realPt '' J ∧
++        ∃ T : Region,IsOpen T ∧ c.trace⊆T ∧ T⊆pt '' (univ : Set ℂ) ∧
++          ∀ z∈Hbar,pt z∈T → (F (z+p₀)).im<H₀ := by
++  intro W F d
++  let w := D.word k x 0
++  have hw := word_ordered D k x 0
++  have hW' : Continuous W := hW.comp continuous_real_toNNReal
++  have hW0' : W 0=0 := by simpa [W,Drive.realDriver] using hp.1
++  obtain ⟨T,htT,hη,hHull,l,u,hlu,hu,hL,hFlank⟩ := stage_flank_chart hg hW hp hi hj hj₀ ht htL hy hyη htrack
++  have hB := hη.hasBdryLimits hW' hW0' t.coe_nonneg htT
++  have hF : EqOn F (fwdMapInv W t) H := fun z hz=>extendFrom_H_eq (QuantumZipper.RS.differentiableOn_fwdMapInv hW' hW0' t.coe_nonneg).continuousOn hz
++  let p := (l+u)/2
++  have hpI : p∈Ioo l u := ⟨by dsimp [p]; linarith,by dsimp [p]; linarith⟩
++  have hp0 : p<0 := hpI.2.trans hu
++  have hph : (F p).im ≤ r := by
++    have h := htrack (hFlank p hpI).2
++    rw [mem_closedBall,dist_zero_right] at h
++    exact (le_abs_self _).trans ((Complex.abs_im_le_norm _).trans h)
++  let h := (r+H₀)/2
++  have hrh : r<h := by dsimp [h]; linarith
++  have hH : h<H₀ := by dsimp [h]; linarith
++  obtain ⟨p₀,hp₀,hpne,hp₀bound,hp₀g,hp₀F,η,hηc,hηi,hη0,hη1,hηH,hηheight⟩ :=
++    chart_corridor hη hW' hW0' t.coe_nonneg htT hr hx hrh hHull hp0 (hFlank p hpI).1 hph
++  let s := (r+x)/2
++  have hrs : r<s := by dsimp [s]; linarith
++  have hsx : s<x := by dsimp [s]; linarith
++  let b := (fwdMap W t ((-s:ℝ):ℂ)).re
++  obtain ⟨hpb,hb0,hbbound,hbF,hpF,hbank,hmono⟩ := surviving_bank hW' hW0' t.coe_nonneg hr hrs hsx hHull hB.continuousOn hF
++  change ∀ q ≤ b,∃ z≤ -s,F q=(z:ℂ) ∧ fwdMap W t z=(q:ℂ) at hbank
++  change StrictMonoOn (fun q : ℝ=>(F q).re) (Iic b) at hmono
++  change F p₀=(-x:ℝ) at hp₀F
++  have ep₀ : (fwdMap W t ((-x:ℝ):ℂ)).re=p₀ := by rw [hp₀g,Complex.ofReal_re]
++  rw [ep₀] at hpb
++  have hbl : b<l := by
++    obtain ⟨-,hL'⟩ := force_images_actual hW hp htL
++    have h := hL j
++    rw [hL' j,hj,neg_zero] at h
++    change -MartChar.RealFlow.rightImg (fun s=> -W s) 0 t-a.W t<l at h
++    have hWt : W t=a.W t := by simp [W,Drive.realDriver]
++    rw [hWt] at hbbound
++    exact hbbound.trans_lt h
++  have hclear (q : ℝ) (hq : q<b) : ((F q).re:ℂ)∉closure (fwdHull W t) := by
++    obtain ⟨z,hz,he,-⟩ := hbank q hq.le
++    rw [he,Complex.ofReal_re]
++    intro hK
++    have h := hHull hK
++    rw [mem_closedBall,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_of_nonpos (by linarith)] at h
++    linarith
++  let f : ℝ→ℝ := fun q=>(F q).re+x
++  have hfc : ContinuousOn f (Iio b) := (Complex.continuous_re.comp_continuousOn
++    (hB.continuousOn.comp Complex.continuous_ofReal.continuousOn (fun _ _=>by simp [Hbar]))).add continuousOn_const
++  have hfm : StrictMonoOn f (Iio b) := by
++    intro q hq q' hq' hlt
++    exact add_lt_add_of_lt_of_le (hmono (show q∈Iic b from (show q<b from hq).le) (show q'∈Iic b from (show q'<b from hq').le) hlt) le_rfl
++  have hf₀ : f p₀=0 := by simp [f,hp₀F]
++  have hFreal (q : ℝ) (hq : q∈Iio b) : F q=((f q-x:ℝ):ℂ) := by
++    obtain ⟨z,hz,he,-⟩ := hbank q hq.le
++    simp [f,he]
++  have hfneg (q : ℝ) (hq : q∈Iio b) : f q<x := by
++    obtain ⟨z,hz,he,-⟩ := hbank q hq.le
++    dsimp [f]
++    rw [he,Complex.ofReal_re]
++    linarith
++  obtain ⟨r₁,V,γ,hr₁,hVc,hV0,hγ,hVeq,-⟩ := N4_6Zip.exists_global_prefix hg hW hp.1 htL
++  have hInv : fwdMapInv V t=fwdMapInv W t := fwdMapInv_eq_of_eqOn t.coe_nonneg hr₁ hVeq
++  have hHullEq : fwdHull V t=fwdHull W t := fwdHull_eq_of_eqOn t.coe_nonneg hr₁ hVeq
++  obtain ⟨S,hS,hread⟩ := original_bank_read hk.1 hD hW hp.1 hp ht htL hVc hV0 hγ
++    (hVeq.mono (Icc_subset_Icc_right hr₁.le)) hfm.injOn
++    (fun q hq=>by rw [hInv]; exact hFreal q hq) hfneg
++    (fun q hq=>by rw [hHullEq]; simpa [f] using hclear q hq)
++  obtain ⟨hv,hbase⟩ := recentered_base_read hk.1 hD (wordSteps_valid k _) isOpen_Iio hS hfc hfm hread hpb hf₀ hw₀
++  have hheight (q : ℝ) (hq : q∈Ioo l u) : d.value q= -lam k := by
++    have hvo := (ready_reword_of_path hp htL).1
++    change (a.reword w t).heights k q= -lam k
++    apply (unweighted_flank (hq.2.trans hu) ?_ hvo.2.2.2).1
++    intro i
++    rw [xL_rw]
++    exact (hL _).trans hq.1
++  obtain ⟨hreadJ,hmarkJ,hcrit⟩ := flank_reading hk (hpb.trans hbl) hlu (wordSteps_valid k _) hheight
++  let δ : ℝ→ℂ := fun z=>η z-p₀
++  have hδc : ContinuousOn δ unitInterval := hηc.sub continuousOn_const
++  have hδi : InjOn δ unitInterval := fun a ha b hb he=>hηi ha hb (sub_left_inj.mp he)
++  have hδ0 : δ 0=0 := by simp [δ,hη0]
++  have hδ1 : δ 1=((p-p₀:ℝ):ℂ) := by simp [δ,hη1]
++  have hδH : MapsTo δ (Ioo 0 1) H := fun z hz=>by
++    change δ z∈QuantumZipper.H
++    simpa [δ,sub_eq_add_neg] using N5_2L.add_real_mem (hηH hz) (-p₀)
++  have hFshift : ContinuousOn (fun z : ℂ=>F (z+p₀)) Hbar := hB.continuousOn.comp
++    (continuous_id.add continuous_const).continuousOn (fun z hz=>by simpa [Hbar] using hz)
++  obtain ⟨c,hc,hc0,hc1,T',hTo,hTc,hTfin,hTbound⟩ := crosscut_tube hδc hδi hδ0 hδ1 hδH hFshift hH
++    (fun z hz=>by
++      have hh' : (F (η z)).im ≤ h := hηheight z hz
++      simpa [δ] using hh')
++  refine ⟨s,p₀,b,l,u,hrs,hsx,hpb,hbl,hlu,hu,hp₀g,hp₀F,hbF,hB.continuousOn,hHull,hbank,hmono,hFlank,
++    hv,hreadJ,hmarkJ,hcrit,fun q hq=>hbase q hq,c,hc,hc0,?_,T',hTo,hTc,hTfin,hTbound⟩
++  rw [hc1]
++  exact ⟨p-p₀,⟨by linarith [hpI.1],by linarith [hpI.2]⟩,rfl⟩
++
++end IGBlueprint.Lib.N15_4

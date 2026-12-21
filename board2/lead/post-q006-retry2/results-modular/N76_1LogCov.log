@@ -1,0 +1,37 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1LogCov.lean:45:47: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  gradEnergy f
+in the target expression
+  (∫ (x : ℂ), P x * F x) ^ 2 ≤ logCov ⇑P ⇑P * gradEnergy ⇑F
+
+U : Window
+hadm : ZBAdmissible U
+p : Test U
+hp : ∫ (z : ℂ), p z = 0
+P : TestC := { toFun := ⇑p, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+hP : ∫ (z : ℂ), P z = 0
+f : ℂ → ℝ
+hf : f ∈ zeroSpace ↑U
+a✝ : 0 < dirichletEnergyOn (↑U) f
+F : TestC := MarkovZB.zsTest hf
+h : (∫ (x : ℂ), P x * F x) ^ 2 ≤ logCov ⇑P ⇑P * gradEnergy ⇑F
+⊢ (∫ (x : ℂ), f x * p x) ^ 2 ≤ logCov ⇑p ⇑p * dirichletEnergyOn (↑U) f
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1LogCov.lean:57:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1LogCov.lean:58:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N76_1LogCov.logCov_self_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1LogCov.logCov_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1LogCov.variance_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1LogCov.potential_cov' depends on axioms: [propext, Classical.choice, Quot.sound]

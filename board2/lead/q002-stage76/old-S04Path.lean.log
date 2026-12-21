@@ -1,0 +1,5 @@
+IGBlueprint/S04Path.lean:24:8: warning: declaration uses `sorry`
+IGBlueprint/S04Path.lean:54:8: warning: declaration uses `sorry`
+IGBlueprint/S04Path.lean:60:8: warning: declaration uses `sorry`
+IGBlueprint/S04Path.lean:67:8: warning: declaration uses `sorry`
+IGBlueprint/S04Path.lean:90:8: warning: declaration uses `sorry`

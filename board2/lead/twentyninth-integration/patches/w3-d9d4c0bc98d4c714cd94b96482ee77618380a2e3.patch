@@ -1,0 +1,245 @@
+commit d9d4c0bc98d4c714cd94b96482ee77618380a2e3
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:34:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:34:08 2026 -0500
+
+    Provide continuous bounded adapted mixed coefficient at safe stops
+
+diff --git a/IGBlueprint/Lib/N29_4MixedCoefficient.lean b/IGBlueprint/Lib/N29_4MixedCoefficient.lean
+new file mode 100644
+index 00000000..6e559d8e
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4MixedCoefficient.lean
+@@ -0,0 +1,126 @@
++import IGBlueprint.Lib.N29_4StoppedAdapted
++import IGBlueprint.Lib.N29_4ObservedMark
++import IGBlueprint.Lib.N29_4HighRead
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++
++/-- The continuous martingale coefficient in the mean read, expressed
++relative to the normalized first sine martingale. -/
++def mixedCoefficient (a : HalfPath) (W : ℝ≥0 → ℝ) (t : ℝ≥0) (z : ℂ) : ℝ :=
++  if z ∈ a.exterior t then -((a.g t z-(W t : ℂ))⁻¹).im else 0
++
++theorem observedMap_zero_of_not_survives {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {z : ℂ}
++    (hz : z ∉ a.exterior t) : observedMap a t z = 0 := by
++  have he : decodedPrefix a t '' Icc 0 t = a.track t := by
++    unfold HalfPath.track
++    rw [decodedPrefix_eq ha]
++    apply image_congr
++    intro u hu
++    rw [min_eq_left hu.2]
++  rw [exterior_eq_fill ha] at hz
++  unfold observedMap
++  dsimp only
++  rw [he,if_neg hz]
++
++theorem mixedCoefficient_high_continuous {a : HalfPath} (ha : a.valid) {W : ℝ≥0 → ℝ}
++    (hW : Continuous W) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 8*R+2 < r) :
++    ContinuousOn (fun t => mixedCoefficient a W t (r*I)) (Iic T) := by
++  have hz (t : ℝ≥0) (ht : t ∈ Iic T) : (r : ℂ)*I ∈ a.exterior t :=
++    highBump_survives ha hR hK hr ht (mem_closedBall_self zero_le_one)
++  have hn (t : ℝ≥0) (ht : t ∈ Iic T) : a.g t (r*I)-(W t : ℂ) ≠ 0 := by
++    have hg := (actual_mapOut ha t).1.2.mapsTo
++      (by rw [←exterior_eq_fill ha]; exact hz t ht : (r : ℂ)*I ∈ H \ fillH (a.track t))
++    intro he
++    have h := congrArg im he
++    simp [sub_im] at h
++    exact (ne_of_gt (show 0 < (a.g t (r*I)).im from hg)) h
++  have h := (continuous_im.comp_continuousOn
++    (((high_read_continuous ha hR hK (show 8*R < r by linarith)).1.sub
++      (continuous_ofReal.comp_continuousOn hW.continuousOn)).inv₀ hn)).neg
++  refine h.congr fun t ht => ?_
++  simp [mixedCoefficient,hz t ht]
++
++theorem mixedCoefficient_high_bound {a : HalfPath} (ha : a.valid) (W : ℝ≥0 → ℝ) (t : ℝ≥0)
++    {R r : ℝ} (hR : 0 < R) (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R) (hr : 8*R+2 < r) :
++    |mixedCoefficient a W t (r*I)| ≤ 2/r := by
++  have hz := highBump_survives ha hR hK hr (t := t) le_rfl (mem_closedBall_self zero_le_one)
++  have hr0 : 0 < r := by linarith
++  have hg := (actual_mapOut ha t).norm_sub_le_of_four_mul_le (prefix_hull ha t) (x := 0) hR
++    (by simpa using hK) (show (r : ℂ)*I ∈ H by change 0 < ((r : ℂ)*I).im; simpa [mul_im] using hr0)
++    (by simp [abs_of_pos hr0]; linarith)
++  have hi := abs_im_le_norm (a.g t (r*I)-(r : ℂ)*I)
++  simp only [sub_im,mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,zero_mul,add_zero] at hi
++  have hn : r/2 ≤ ‖a.g t (r*I)-(W t : ℂ)‖ := by
++    have h := abs_im_le_norm (a.g t (r*I)-(W t : ℂ))
++    rw [sub_im,ofReal_im,sub_zero] at h
++    linarith [abs_le.1 (hi.trans hg),le_abs_self ((a.g t (r*I)).im)]
++  rw [mixedCoefficient,if_pos hz,abs_neg]
++  refine (abs_im_le_norm _).trans ?_
++  rw [norm_inv]
++  exact (inv_anti₀ (by positivity) hn).trans_eq (by field_simp)
++
++theorem usualAugmentation_idem {Ω : Type} [mΩ : MeasurableSpace Ω] (F : Filtration ℝ≥0 mΩ)
++    (P : Measure Ω) : usualAugmentation (usualAugmentation F P) P = usualAugmentation F P := by
++  rw [usualAugmentation_eq_rightCont,nullAugmented_usualAugmentation]
++  exact Filtration.IsRightContinuous.eq
++
++/-- On a bounded safe stop, the high mixed coefficient is represented
++by an everywhere continuous bounded adapted scalar. -/
++theorem stopped_mixedCoefficient_version {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {W : Ω → ℝ≥0 → ℝ} (hW : ∀ᵐ x ∂P, Continuous (W x))
++    (hWa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => W x t) =ᵐ[P] v)
++    {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime (usualAugmentation F P) τ) (hτfin : ∀ x, τ x ≠ ⊤)
++    {R r : ℝ} (hR : 0 < R) (hr : 8*R+2 < r)
++    (hgeom : ∀ᵐ x ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ x →
++      fillH ((X x).track t) ⊆ closedBall 0 R) :
++    ∃ θ : ℝ≥0 → Ω → ℝ, StronglyAdapted (usualAugmentation F P) θ ∧
++      (∀ x, Continuous (θ · x)) ∧ (∀ t x, |θ t x| ≤ 2/r) ∧
++      ∀ᵐ x ∂P, ∀ t, θ t x = mixedCoefficient (X x) (W x) (cutAt τ t x) (r*I) := by
++  have hr0 : 0 < r := by linarith
++  let M := fun t x => mixedCoefficient (X x) (W x) t (r*I)
++  have hm (t : ℝ≥0) : ∃ Z : Ω → ℝ, Measurable[usualAugmentation F P t] Z ∧ M t =ᵐ[P] Z := by
++    obtain ⟨v,hv,hve⟩ := hWa t
++    have hg := (@measurable_observedMap Ω mΩ F X hA t (r*I)).mono (le_usualAugmentation F P t) le_rfl
++    refine ⟨fun x => -((observedMap (X x) t (r*I)-(v x : ℂ))⁻¹).im,
++      (measurable_im.comp ((hg.sub (measurable_ofReal.comp hv)).inv)).neg,?_⟩
++    filter_upwards [hX,hve] with x hx hvx
++    by_cases hz : (r : ℂ)*I ∈ (X x).exterior t
++    · simp [M,mixedCoefficient,hz,observedMap_eq hx t hz,hvx]
++    · simp [M,mixedCoefficient,hz,observedMap_zero_of_not_survives hx t hz,←ofReal_neg]
++  have hc : ∀ᵐ x ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ x → ContinuousOn (M · x) (Iic t) := by
++    filter_upwards [hX,hW,hgeom] with x hx hw hg t ht
++    exact mixedCoefficient_high_continuous hx hw hR (hg t ht) hr
++  have hstop := stopped_adapted_version hτ hm hc
++  have hcont : ∀ᵐ x ∂P, Continuous (fun t => M (cutAt τ t x) x) := by
++    filter_upwards [hc] with x hx
++    obtain ⟨u,hu⟩ := WithTop.ne_top_iff_exists.1 (hτfin x)
++    have he : (fun t => M (cutAt τ t x) x) = fun t => M (min t u) x := by
++      funext t
++      unfold cutAt
++      rw [←hu,←WithTop.coe_min]
++      rfl
++    rw [he]
++    exact (hx u hu.le).comp_continuous (continuous_id.min continuous_const) (fun t => mem_Iic.2 (min_le_right _ _))
++  obtain ⟨Y,hY,hYc,hYe⟩ := continuous_adapted_version (F := F) hstop hcont
++  let θ := fun t x => max (-(2/r)) (min (2/r) (Y t x))
++  refine ⟨θ,(fun t => ((measurable_const (a := -(2/r))).max ((measurable_const (a := 2/r)).min (hY t).measurable)).stronglyMeasurable),
++    fun x => continuous_const.max (continuous_const.min (hYc x)),fun t x => ?_,?_⟩
++  · apply abs_le.2
++    exact ⟨le_max_left _ _,max_le (neg_le_self (by positivity)) (min_le_left _ _)⟩
++  · filter_upwards [hYe,hX,hgeom] with x hx hvalid hg t
++    have ht : (cutAt τ t x : WithTop ℝ≥0) ≤ τ x := by rw [coe_cutAt]; exact min_le_right _ _
++    have hb := abs_le.1 (mixedCoefficient_high_bound hvalid (W x) (cutAt τ t x) hR (hg _ ht) hr)
++    dsimp [θ]
++    rw [hx t,min_eq_right hb.2,max_eq_right hb.1]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4StoppedAdapted.lean b/IGBlueprint/Lib/N29_4StoppedAdapted.lean
+new file mode 100644
+index 00000000..1ab3491a
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4StoppedAdapted.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N29_4ExteriorLimit
++import InteractingSLE.Spec.Sec2.AssemblyCode
++import Mathlib.MeasureTheory.Function.Floor
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open InteractingSLE InteractingSLE.Ito InteractingSLE.Sec2.Assembly
++
++/-- Deterministic-time measurable versions of an observable suffice to
++read it at a bounded stopping cut, provided its path is continuous
++through that cut. -/
++theorem stopped_adapted_version {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime F τ)
++    {M : ℝ≥0 → Ω → ℝ} (hm : ∀ t, ∃ Z : Ω → ℝ, Measurable[F t] Z ∧ M t =ᵐ[P] Z)
++    (hc : ∀ᵐ x ∂P, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ x → ContinuousOn (M · x) (Iic t))
++    (t : ℝ≥0) :
++    ∃ Z : Ω → ℝ, Measurable[F t] Z ∧ (fun x => M (cutAt τ t x) x) =ᵐ[P] Z := by
++  have hex (n k : ℕ) := hm (dyad n k)
++  choose Y hYm hYe using hex
++  let k := fun n x => flr n (cutAt τ t x)
++  have hk (n : ℕ) : Measurable[F t] (k n) := by
++    have hcut : Measurable[F t] (cutAt τ t) := by
++      have he : cutAt τ t = fun x => (min (τ x) (t : WithTop ℝ≥0)).untopA := by
++        funext x
++        unfold cutAt
++        rw [min_comm]
++      rw [he]
++      exact ((hτ.min_const t).measurable_of_le (fun _ => min_le_right _ _)).untopA
++    letI : MeasurableSpace Ω := F t
++    exact Nat.measurable_floor.comp (hcut.mul_const _)
++  have hkle (n : ℕ) (x : Ω) : dyad n (k n x) ≤ t :=
++    (dyad_flr_le _ _).trans (WithTop.coe_le_coe.1 (by rw [coe_cutAt]; exact min_le_left _ _))
++  let Y' := fun n k => if dyad n k ≤ t then Y n k else 0
++  have hY'm (n k : ℕ) : Measurable[F t] (Y' n k) := by
++    dsimp [Y']
++    split_ifs with h
++    · exact (hYm n k).mono (F.mono h) le_rfl
++    · exact measurable_const
++  have hstep (n : ℕ) : StronglyMeasurable[F t] (fun x => Y' n (k n x) x) := by
++    letI : MeasurableSpace Ω := F t
++    have hp : Measurable (fun p : Ω × ℕ => Y' n p.2 p.1) :=
++      measurable_from_prod_countable_left fun k => hY'm n k
++    exact (hp.comp (measurable_id.prodMk (hk n))).stronglyMeasurable
++  let Z := fun x => limUnder atTop fun n => Y' n (k n x) x
++  refine ⟨Z,(@StronglyMeasurable.limUnder ℕ Ω ℝ (F t) _ _ atTop _ _ _ _ hstep).measurable,?_⟩
++  have hAll := ae_all_iff.2 fun n => ae_all_iff.2 (hYe n)
++  filter_upwards [hc,hAll] with x hx he
++  have hCut := hx (cutAt τ t x) (by rw [coe_cutAt]; exact min_le_right _ _)
++  have hlim := (hCut _ (mem_Iic.2 le_rfl)).tendsto.comp (tendsto_nhdsWithin_iff.2
++    ⟨tendsto_dyad_flr _,Eventually.of_forall fun n => dyad_flr_le n _⟩)
++  have hl : Tendsto (fun n => Y' n (k n x) x) atTop (𝓝 (M (cutAt τ t x) x)) := by
++    refine hlim.congr fun n => ?_
++    rw [show Y' n (k n x) = Y n (k n x) by simp [Y',hkle]]
++    exact he n (k n x)
++  exact hl.limUnder_eq.symm
++
++/-- A continuous process with adapted versions at each deterministic time
++has a continuous strongly adapted simultaneous version in the usual augmentation. -/
++theorem continuous_adapted_version {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ}
++    (hm : ∀ t, ∃ Z : Ω → ℝ, Measurable[usualAugmentation F P t] Z ∧ M t =ᵐ[P] Z)
++    (hc : ∀ᵐ x ∂P, Continuous (M · x)) :
++    ∃ Y : ℝ≥0 → Ω → ℝ, StronglyAdapted (usualAugmentation F P) Y ∧
++      (∀ x, Continuous (Y · x)) ∧ ∀ᵐ x ∂P, ∀ t, Y t x = M t x := by
++  choose Z hZm hZe using hm
++  have hd : ∀ᵐ x ∂P, ∀ n k : ℕ, Z (dyad n k) x = M (dyad n k) x :=
++    ae_all_iff.2 fun n => ae_all_iff.2 fun k => (hZe _).symm
++  let good : Set Ω := {x | Continuous (M · x) ∧ ∀ n k : ℕ, Z (dyad n k) x = M (dyad n k) x}
++  let D := toMeasurable P goodᶜ
++  let G := Dᶜ
++  have hD : P D = 0 := by dsimp [D]; rw [measure_toMeasurable]; exact ae_iff.1 (hc.and hd)
++  have hDm := measurableSet_toMeasurable P goodᶜ
++  have hG (x : Ω) (hx : x ∈ G) : x ∈ good := by
++    by_contra hn; exact hx (subset_toMeasurable _ _ hn)
++  let Y := fun t => G.indicator (fun x => limUnder atTop fun n : ℕ => Z (dyad n (flr n t)) x)
++  have hYe (x : Ω) (hx : x ∈ G) (t : ℝ≥0) : Y t x = M t x := by
++    simp only [Y,indicator_of_mem hx]
++    have h := ((hG x hx).1.tendsto t).comp (tendsto_dyad_flr t)
++    exact (h.congr fun n => ((hG x hx).2 n (flr n t)).symm).limUnder_eq
++  have hYa : StronglyAdapted (usualAugmentation F P) Y := fun t => by
++    have hm (n : ℕ) : StronglyMeasurable[usualAugmentation F P t] (Z (dyad n (flr n t))) :=
++      (hZm _).stronglyMeasurable.mono ((usualAugmentation F P).mono (dyad_flr_le n t))
++    exact (@StronglyMeasurable.limUnder ℕ Ω ℝ (usualAugmentation F P t) _ _ atTop _ _ _ _ hm).indicator
++      (measurableSet_usualAugmentation_of_null hDm hD t).compl
++  refine ⟨Y,hYa,?_,?_⟩
++  · intro x
++    by_cases hx : x ∈ G
++    · exact (hG x hx).1.congr fun t => (hYe x hx t).symm
++    · have he : (Y · x) = fun _ => 0 := by funext t; simp [Y,hx]
++      rw [he]; exact continuous_const
++  · have hGa : ∀ᵐ x ∂P, x ∈ G := by rw [ae_iff]; simpa [G] using hD
++    exact hGa.mono fun x hx => hYe x hx
++
++end IGBlueprint.Lib.N29_4

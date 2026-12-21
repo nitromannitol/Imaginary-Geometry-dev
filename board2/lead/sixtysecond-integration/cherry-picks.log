@@ -1,0 +1,295 @@
+[ig-lead e2d683df] Prove stopped intensity and moment identities, compact capacity bounds, and pinned plane collar decomposition.
+ Date: Sun Dec 20 11:00:41 2026 -0500
+ 11 files changed, 809 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CapacityUpper.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CenterIntegrability.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CenterIntensity.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CenterMoments.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CollarWindows.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExitClock.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenIntensity.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundPlateau.lean
+ create mode 100644 IGBlueprint/Lib/N22_1KnownTilt.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PinnedPlaneSplit.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ResampleKernel.lean
+[ig-lead d90165df] Identify absolute stopped observation slices and the normalized exit witness with ambient energy and plane collar transport.
+ Date: Sun Dec 20 11:04:53 2026 -0500
+ 8 files changed, 698 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientIso.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientLaplacian.lean
+ create mode 100644 IGBlueprint/Lib/N22_1EntranceJoinLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExitWitness.lean
+ create mode 100644 IGBlueprint/Lib/N22_1MarkedSigma.lean
+ create mode 100644 IGBlueprint/Lib/N22_1MarkedSlices.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneCollarRange.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneExit.lean
+[ig-lead b239fc8d] Identify collar regression residuals and the absolute center variance using the completed energy spaces.
+ Date: Sun Dec 20 11:07:53 2026 -0500
+ 6 files changed, 472 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientResidual.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CenterVariance.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CollarTransport.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ConditionalProjection.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RadialCovOffset.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamDensity.lean
+[ig-lead fcc4e2fb] Identify the stationary gap product intensity by shrinking coupling errors.
+ Date: Sun Dec 20 11:14:43 2026 -0500
+ 1 file changed, 105 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1IntensityContract.lean
+[ig-lead bead89c1] Transport the inner and exterior collar residuals for plane and proper ambient tests.
+ Date: Sun Dec 20 11:22:33 2026 -0500
+ 2 files changed, 131 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientCollarTransport.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneCollarResidual.lean
+[ig-lead e39d5da7] Prove finite hydro chart transitions and uniform rescaled test bounds.
+ Date: Sun Dec 20 11:02:30 2026 -0500
+ 7 files changed, 534 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CompositionSobolev.lean
+ create mode 100644 IGBlueprint/Lib/N59_2FiniteHydro.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MapSimple.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusSphere.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ParametricBounds.lean
+ create mode 100644 IGBlueprint/Lib/N59_2RescaleTest.lean
+ create mode 100644 IGBlueprint/Lib/N59_2VerticalChart.lean
+[ig-lead 86b1ea6f] Prove the actual cover lift and uniqueness of literal boundary readings.
+ Date: Sun Dec 20 11:02:39 2026 -0500
+ 3 files changed, 389 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2BoundaryActual.lean
+ create mode 100644 IGBlueprint/Lib/N59_2CoverActual.lean
+ create mode 100644 IGBlueprint/Lib/N59_2FreeRayArgument.lean
+[ig-lead 24cb1bc8] Prove arbitrary-family literal transport and uniqueness of deck calibration.
+ Date: Sun Dec 20 11:06:57 2026 -0500
+ 4 files changed, 275 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CoverInfinity.lean
+ create mode 100644 IGBlueprint/Lib/N59_2DeckCalibration.lean
+ create mode 100644 IGBlueprint/Lib/N59_2LiteralTransport.lean
+ create mode 100644 IGBlueprint/Lib/N59_2VerticalBounds.lean
+[ig-lead 6b802eea] Prove simple slit exteriors and normalized chart argument bounds.
+ Date: Sun Dec 20 11:24:54 2026 -0500
+ 4 files changed, 250 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusArgument.lean
+ create mode 100644 IGBlueprint/Lib/N59_2RealCompositionBound.lean
+ create mode 100644 IGBlueprint/Lib/N59_2SlitExterior.lean
+ create mode 100644 IGBlueprint/Lib/N59_2VerticalImaginary.lean
+[ig-lead 0ba2e0ab] Identify intrinsic plane ambient energy and polarized conditional mixed moments.
+ Date: Sun Dec 20 11:33:47 2026 -0500
+ 3 files changed, 141 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1GroundedPredictor.lean
+ create mode 100644 IGBlueprint/Lib/N22_1MixedMoments.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneAmbientEnergy.lean
+[ig-lead 1c638b1f] Derive the exact real Gaussian conditional law of each finite anchored stopping fiber.
+ Date: Sun Dec 20 11:34:04 2026 -0500
+ 1 file changed, 167 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1MarkedFiber.lean
+[ig-lead 27ebfaca] Verify measurable seam resampling and the probability tilt of the original source.
+ Date: Sun Dec 20 11:35:39 2026 -0500
+ 3 files changed, 220 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1MultiplierProjection.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamResample.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TiltMarginal.lean
+[ig-lead 12224ee6] Construct the full unpinned entrance coupling with every absolute stopped Gaussian conditional law.
+ Date: Sun Dec 20 11:38:15 2026 -0500
+ 2 files changed, 185 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteStopped.lean
+[ig-lead 591f465e] Prove full plane ambient Gaussian comparison, common collar tests, and real center observations.
+ Date: Sun Dec 20 11:40:53 2026 -0500
+ 9 files changed, 526 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientMultiplier.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CenterCoarsen.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CenterObservation.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CollarApprox.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenProd.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenRecodeSigma.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundCutoff.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneAmbientLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SharedChar.lean
+[ig-lead f718b8d1] Identify the full Gaussian conditional laws from independent residuals and Borel observation readers.
+ Date: Sun Dec 20 11:42:35 2026 -0500
+ 3 files changed, 142 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1GaussianReader.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GaussianRegressionGiven.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GreenOfGiven.lean
+[ig-lead 24e684fb] Prove local trace Greenian admissibility and geometry of the resampled proper exit candidate.
+ Date: Sun Dec 20 11:44:28 2026 -0500
+ 4 files changed, 390 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ExitCandidate.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TraceAdmissible.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TraceHardy.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TraceLocalL2.lean
+[ig-lead 00e70af2] Identify the grounded seam mean and transport the plane collar predictor to proper energy.
+ Date: Sun Dec 20 11:49:10 2026 -0500
+ 3 files changed, 273 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1GroundedMean.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneLocalProjection.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlanePredictorTransport.lean
+[ig-lead 581943e1] Construct common Gaussian conditional readers and actual plane collar test approximants.
+ Date: Sun Dec 20 11:52:45 2026 -0500
+ 2 files changed, 114 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CommonGaussian.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneCollarApprox.lean
+[ig-lead 7a663301] Identify whole conditional field kernels from their common scalar Gaussian readers.
+ Date: Sun Dec 20 11:53:04 2026 -0500
+ 1 file changed, 70 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1SharedGaussianKernel.lean
+[ig-lead ab577e0a] Construct the normalized proper exit candidate with its exact field marginal and stopped geometry.
+ Date: Sun Dec 20 11:59:23 2026 -0500
+ 1 file changed, 116 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CandidateLaw.lean
+[ig-lead 2feb127b] Prove common collar energy and actual Gaussian residual identities for arbitrary Greenian plane complements.
+ Date: Sun Dec 20 11:59:31 2026 -0500
+ 5 files changed, 433 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AdmissibleBall.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GaussianResidual.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneAmbientIso.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneAmbientTransport.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneGermAnchor.lean
+[ig-lead c5f0d56c] Prove deck exterior equivalence and uniform absolute test mass.
+ Date: Sun Dec 20 11:35:26 2026 -0500
+ 3 files changed, 261 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2DeckExterior.lean
+ create mode 100644 IGBlueprint/Lib/N59_2FiberUnique.lean
+ create mode 100644 IGBlueprint/Lib/N59_2TestMassBound.lean
+[ig-lead bd08bd9b] Prove the fresh driver transition and compact continuation access.
+ Date: Sun Dec 20 11:46:54 2026 -0500
+ 6 files changed, 445 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CommonCorridor.lean
+ create mode 100644 IGBlueprint/Lib/N59_2CoverLocalInjection.lean
+ create mode 100644 IGBlueprint/Lib/N59_2DeckReal.lean
+ create mode 100644 IGBlueprint/Lib/N59_2FreshTransition.lean
+ create mode 100644 IGBlueprint/Lib/N59_2HydroLift.lean
+ create mode 100644 IGBlueprint/Lib/N59_2RescaledCompact.lean
+[ig-lead 4160cd85] Prove free hydro access order and rescaled Möbius profile estimates.
+ Date: Sun Dec 20 11:48:46 2026 -0500
+ 8 files changed, 555 insertions(+), 5 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N59_2FreeRayOrder.lean
+ create mode 100644 IGBlueprint/Lib/N59_2HydroFreeAccess.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusProfileActual.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusUniform.lean
+ create mode 100644 IGBlueprint/Lib/N59_2RescaledJacobian.lean
+ create mode 100644 IGBlueprint/Lib/N59_2SlitFree.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ThinSupport.lean
+[ig-lead 6c8a002e] Prove uniform Möbius boundary transport for literal thin-strip readings.
+ Date: Sun Dec 20 11:55:41 2026 -0500
+ 7 files changed, 560 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2DeckLift.lean
+ create mode 100644 IGBlueprint/Lib/N59_2HydroArgBoundary.lean
+ create mode 100644 IGBlueprint/Lib/N59_2LiteralCorrection.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusBoundaryTransport.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusCollar.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusFamily.lean
+ create mode 100644 IGBlueprint/Lib/N59_2MobiusProfileBound.lean
+[ig-lead e4656e21] Prove Borel compact-target confined hit events
+ Date: Sun Dec 20 11:49:41 2026 -0500
+ 1 file changed, 47 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N15_4HitEvent.lean
+[ig-lead f28572e7] Derive the node 6.3 interval comparison of chord laws on curves missing the boxes from the node 6.1 stopped-law equivalence.
+ Date: Sun Dec 20 11:59:15 2026 -0500
+ 1 file changed, 114 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Box.lean
+[ig-lead c580ed1e] Calibrate the exact deck transition and transport literal readings.
+ Date: Sun Dec 20 12:04:17 2026 -0500
+ 3 files changed, 289 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CoverChartLift.lean
+ create mode 100644 IGBlueprint/Lib/N59_2DeckAnchor.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ReadTransition.lean
+[ig-lead 7d56751a] Compare the node 6.3 altered interval word with the original chord law through one node 6.1 box and record the almost sure avoidance facts of its cover.
+ Date: Sun Dec 20 13:32:46 2026 -0500
+ 2 files changed, 352 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Cover.lean
+ create mode 100644 IGBlueprint/Lib/N6_3Pair.lean
+[ig-lead 8edcfb97] Generalize plane collar projection and residual transport to an anchored common test range.
+ Date: Sun Dec 20 13:40:35 2026 -0500
+ 2 files changed, 102 insertions(+), 7 deletions(-)
+[ig-lead 926ad76f] Build good matched bank views at affine half disks with equal angle limits and equal readings.
+ Date: Sun Dec 20 11:50:37 2026 -0500
+ 1 file changed, 397 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Bank.lean
+[ig-lead 56249ccb] Prove continuation of read prefix agreements at real tips over admissible caps from bank agreement past.
+ Date: Sun Dec 20 11:56:02 2026 -0500
+ 1 file changed, 328 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Tip.lean
+[ig-lead 00ca9462] Prove almost sure continuation at every matched real tip off the marks from frozen bank agreement on rational caps.
+ Date: Sun Dec 20 11:59:14 2026 -0500
+ 1 file changed, 113 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Real.lean
+[ig-lead 691162b7] Prove that the integer turn of a continued derivative argument is constant along regular reflected real points and is fixed by one anchor.
+ Date: Sun Dec 20 13:40:11 2026 -0500
+ 1 file changed, 158 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Turn.lean
+[ig-lead 2d963706] Prove the buffered test transfer and actual live target stopping reductions.
+ Date: Sun Dec 20 13:59:11 2026 -0500
+ 5 files changed, 326 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N15_4ActualLines.lean
+ create mode 100644 IGBlueprint/Lib/N15_4CapTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N15_4FlatBuffer.lean
+ create mode 100644 IGBlueprint/Lib/N15_4MapEvent.lean
+ create mode 100644 IGBlueprint/Lib/N15_4TargetStop.lean
+[ig-lead 9ec0aa6b] Prove sigma-finite conditional kernel uniqueness and actual stopped Gaussian mode moments.
+ Date: Sun Dec 20 14:00:12 2026 -0500
+ 3 files changed, 122 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1SigmaKernelUnique.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedItoMoments.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedModeMean.lean
+[ig-lead ad407535] Prove exact deck transport and connected local slit exterior neighborhoods.
+ Date: Sun Dec 20 14:04:58 2026 -0500
+ 2 files changed, 183 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2DeckRead.lean
+ create mode 100644 IGBlueprint/Lib/N59_2LocalSlitBasis.lean
+[ig-lead e1a43553] Prove connected slit comparison, reflected profile, and local argument limits.
+ Date: Sun Dec 20 14:08:54 2026 -0500
+ 6 files changed, 471 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CommonSlitExterior.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ConnectedCluster.lean
+ create mode 100644 IGBlueprint/Lib/N59_2LocalBoundaryTurn.lean
+ create mode 100644 IGBlueprint/Lib/N59_2LocalPushProfile.lean
+ create mode 100644 IGBlueprint/Lib/N59_2StraightenedSplit.lean
+ create mode 100644 IGBlueprint/Lib/N59_2VerticalImage.lean
+[ig-lead ca29ff31] Verify ambient predictor transport and common reader data.
+ Date: Sun Dec 20 14:28:20 2026 -0500
+ 3 files changed, 175 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientPredictor.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientReaderGeneral.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientTestCongr.lean
+[ig-lead 396e227a] Prove simple joined slit geometry and reflected inverse collars
+ Date: Sun Dec 20 14:25:58 2026 -0500
+ 4 files changed, 395 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2ExposedSlit.lean
+ create mode 100644 IGBlueprint/Lib/N59_2JoinedPlanarArc.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ReflectedInverse.lean
+ create mode 100644 IGBlueprint/Lib/N59_2SlitNeighborhood.lean
+[ig-lead b1379739] Read the local word, strict hit and stopped conditional field for 15.4.
+ Date: Sun Dec 20 14:21:44 2026 -0500
+ 3 files changed, 203 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N15_4LocalWord.lean
+ create mode 100644 IGBlueprint/Lib/N15_4StoppedField.lean
+ create mode 100644 IGBlueprint/Lib/N15_4StrictHit.lean
+[ig-lead 87af07c7] Prove that a locally bounded half plane map whose Loewner inverse composite converges off the inverse image has a real boundary limit.
+ Date: Sun Dec 20 14:01:05 2026 -0500
+ 1 file changed, 127 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Cluster.lean
+[ig-lead 65a194e0] Prove an initial read prefix agreement of the two chords from matched launches at the common opening.
+ Date: Sun Dec 20 14:01:05 2026 -0500
+ 1 file changed, 252 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Launch.lean
+[ig-lead 663678bc] Supply the actual restarted stages and receiving graph tests at every fresh cut of a countable family of valid prefix stops.
+ Date: Sun Dec 20 14:01:05 2026 -0500
+ 2 files changed, 195 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4RestartFamily.lean
+ create mode 100644 IGBlueprint/Lib/N6_4RestartSample.lean
+[ig-lead 2a78b067] Classify the real landings of an inverse Loewner map between the tip and a live anchor image.
+ Date: Sun Dec 20 14:03:57 2026 -0500
+ 1 file changed, 149 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Landing.lean
+[ig-lead 4cf10bae] Prove that half balls along a real interval whose images avoid a trace lie on one side of its filling.
+ Date: Sun Dec 20 14:03:57 2026 -0500
+ 1 file changed, 152 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Hull.lean
+[ig-lead 0dfb045c] Prove the actual comparison interval from beyond the tip to beyond a live anchor image for two traces read through one chart.
+ Date: Sun Dec 20 14:03:57 2026 -0500
+ 1 file changed, 230 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4TwoChart.lean
+[ig-lead 8915e170] Prove that the continued argument difference of two charted Loewner maps tends to zero at the interior tip.
+ Date: Sun Dec 20 14:03:57 2026 -0500
+ 1 file changed, 330 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4TwoTurn.lean

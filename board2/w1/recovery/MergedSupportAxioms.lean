@@ -1,0 +1,12 @@
+import IGBlueprint.Lib.N21_1DiskCommonGeometry
+import IGBlueprint.Lib.N21_1DiskJointKernel
+import IGBlueprint.Lib.N21_1DiskBumpMean
+import IGBlueprint.Lib.N21_1DiskAngleChain
+import IGBlueprint.Lib.N21_1DiskSurvivorCont
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskJointKernel
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskCommonGeometry
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_paramDiskTerminalRead
+#print axioms IGBlueprint.Lib.N21_1Pair.radial_probKernelOn
+#print axioms IGBlueprint.Lib.N21_1Pair.disk_represents_of_rationalBump
+#print axioms IGBlueprint.Lib.N21_1Pair.diskAngleTerm_hasDerivAt_curve
+#print axioms IGBlueprint.Lib.N21_1Pair.radial_survivorMean_continuousOn

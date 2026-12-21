@@ -1,0 +1,404 @@
+commit f776df9c6fa37e0eb92371d7d0f424867dad122b
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:29:22 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:29:22 2026 -0500
+
+    Transfer the positive compact hit to the actual stopped test line.
+
+diff --git a/IGBlueprint/Lib/N15_4BaseRead.lean b/IGBlueprint/Lib/N15_4BaseRead.lean
+new file mode 100644
+index 0000000..1f9a594
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4BaseRead.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N5_2PocketBoundaryRead
++import IGBlueprint.Lib.N5_2PocketReady
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- Reading the same heights along a strictly increasing genuine base
++preserves the two initial weights, the genuine jump positions, and the
++boundary heights away from the jumps after recentering at corresponding seeds. -/
++theorem recentered_base_read {k x : ℝ} (hk : 0<k) {b d : Steps} (hb : b.valid) (hd : d.valid)
++    {U S : Set ℝ} (hU : IsOpen U) (hS : S.Finite) {f : ℝ→ℝ}
++    (hf : ContinuousOn f U) (hm : StrictMonoOn f U) (he : ∀ y∈U,y∉S → d.value y=b.value (f y))
++    (hx : x∈U) (h0 : f x=0) (hw : (b.word k 0 0).ready) :
++    let v := d.word k x 0
++    let w := b.word k 0 0
++    v.ready ∧ ∀ y∈U,(y-x∈v.marks ↔ f y∈w.marks) ∧
++      (f y∉w.marks → v.heights k (y-x)=w.heights k (f y)) := by
++  intro v w
++  have hl (y : ℝ) (hy : y∈U) : leftLim d.value y=leftLim b.value (f y) ∧
++      rightLim d.value y=rightLim b.value (f y) := by
++    simpa only [add_zero] using one_sided_chart_heights hb hU hS hf hm (height:=0) (fun y hy hyS=>by rw [he y hy hyS,add_zero]) hy
++  have hrdy : v.ready := by
++    apply N61_1.ready_of (word_ordered d k x 0)
++    have hseedL : -2<w.cum .left 0 := by
++      by_contra h; apply hw.2; left; rw [N61_1.sum_filter_left]; exact le_of_not_gt h
++    have hseedR : -2<w.cum .right 0 := by
++      by_contra h; apply hw.2; right; rw [N61_1.sum_filter_right]; exact le_of_not_gt h
++    have hlim := hl x hx
++    rw [h0] at hlim
++    intro s
++    cases s with
++    | left =>
++      rw [left_cum_height hk hd x 0 le_rfl,sub_zero,hlim.1,zero_mul,add_zero]
++      rw [left_cum_height hk hb 0 0 le_rfl,sub_zero,zero_mul,add_zero] at hseedL
++      exact hseedL
++    | right =>
++      rw [right_cum_height hk hd x 0 le_rfl,add_zero,hlim.2,zero_mul,add_zero]
++      rw [right_cum_height hk hb 0 0 le_rfl,add_zero,zero_mul,add_zero] at hseedR
++      exact hseedR
++  refine ⟨hrdy,?_⟩
++  intro y hy
++  have hlim := hl y hy
++  have he0 : y-x=0 ↔ f y=0 := by
++    rw [sub_eq_zero,←h0]
++    exact ⟨fun h=>congrArg f h,fun h=>hm.injOn hy hx h⟩
++  have hJ : y∈jumpSet d.value d.changes ↔ f y∈jumpSet b.value b.changes := by
++    rw [mem_jumpSet_iff_lims_ne hd,mem_jumpSet_iff_lims_ne hb,hlim.1,hlim.2]
++  have hmark : y-x∈v.marks ↔ f y∈w.marks := by
++    change y-x∈(d.word k x 0).marks ↔ f y∈(b.word k 0 0).marks
++    rw [marks_flowWord,marks_flowWord,sub_add_cancel,add_zero,he0,hJ]
++  refine ⟨hmark,fun hn=>?_⟩
++  have hnot : y-x∉v.marks := fun h=>hn (hmark.mp h)
++  have hne : f y≠0 := fun he=>hn (Or.inl he)
++  rcases lt_or_gt_of_ne hne with hneg|hpos
++  · have hneg' : y-x<0 := by
++      by_contra! h
++      have hh := hm.monotoneOn hx hy (show x ≤ y by linarith)
++      rw [h0] at hh
++      linarith
++    rw [word_height_left_limit hk hd x 0 hneg' hnot,word_height_left_limit hk hb 0 0 hneg hn,
++      show x+(y-x)=y by ring,zero_add,hlim.1]
++  · have hpos' : 0<y-x := by
++      by_contra! h
++      have hh := hm.monotoneOn hy hx (show y ≤ x by linarith)
++      rw [h0] at hh
++      linarith
++    rw [word_height_right_limit hk hd x 0 hpos',word_height_right_limit hk hb 0 0 hpos,
++      show x+(y-x)=y by ring,zero_add,hlim.2]
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4FlankReading.lean b/IGBlueprint/Lib/N15_4FlankReading.lean
+new file mode 100644
+index 0000000..d29c50c
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4FlankReading.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N5_2PocketBoundaryRead
++import IGBlueprint.Lib.N5_2Ready
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData N5_2
++
++/-- In the gap between the incident left force image and the stopped
++opening, the stopped word reads the unweighted negative flank. -/
++theorem unweighted_flank {k : ℝ} {w : Word} {z : ℝ} (hz : z<0)
++    (hL : ∀ i,w.xL i<z) (hR : ∀ j,0 ≤ w.xR j) :
++    w.heights k z= -lam k ∧ z∉w.marks := by
++  constructor
++  · unfold Word.heights InteractingSLE.forceBoundaryData
++    rw [if_pos hz]
++    have he : Finset.univ.filter (fun i=>z<w.xL i)=∅ := Finset.filter_eq_empty_iff.mpr (fun i _=>not_lt_of_ge (hL i).le)
++    rw [he,Finset.sum_empty,add_zero,mul_one] <;> rfl
++  · rintro (he|⟨i,he⟩|⟨j,he⟩)
++    · exact hz.ne he
++    · exact (hL i).ne he
++    · exact hz.not_ge (he ▸ hR j)
++
++/-- After recentering at a seed to the left of a constant negative flank,
++the flank has cumulative weight -2, in the boundary-landing range for 0<k<4. -/
++theorem flank_reading {k p₀ l r : ℝ} (hk : flowing k) (hpl : p₀<l) (hlr : l<r)
++    {D : Steps} (hD : D.valid) (hh : ∀ y∈Ioo l r,D.value y= -lam k) :
++    let J := Ioo (l-p₀) (r-p₀)
++    let w := D.word k p₀ 0
++    OpenReading w .right J (-2) ∧ Disjoint J w.marks ∧ (-2:ℝ)∈Ioo (crit k) (avoid k) := by
++  intro J w
++  have hL : 0<lam k := Sec4.sleLambda_pos hk.1
++  have hphys (x : ℝ) (hx : x∈J) : p₀+x∈Ioo l r := ⟨by linarith [hx.1],by linarith [hx.2]⟩
++  have hpos (x : ℝ) (hx : x∈J) : 0<x := by linarith [hx.1]
++  refine ⟨⟨isOpen_Ioo,isConnected_Ioo (by linarith),fun x hx=>by simpa [Side.ray,Side.sign] using hpos x hx,?_⟩,?_,?_⟩
++  · intro x hx
++    have hre := Sec4.rightLim_eq_of_forall (hphys x hx).2 (fun y hy=>hh y ⟨(hphys x hx).1.trans hy.1,hy.2⟩)
++    change (D.word k p₀ 0).cum .right |x|= -2
++    rw [abs_of_pos (hpos x hx),right_cum_height hk.1 hD p₀ 0 (hpos x hx).le,hre,zero_mul,add_zero]
++    change -lam k/lam k-1 = -2
++    field_simp [hL.ne'] <;> ring
++  · apply disjoint_left.2
++    intro x hx hm
++    have h := hphys x hx
++    have hL' := Sec4.leftLim_eq_of_forall h.1 (fun y hy=>hh y ⟨hy.1,hy.2.trans h.2⟩)
++    have hR' := Sec4.rightLim_eq_of_forall h.2 (fun y hy=>hh y ⟨h.1.trans hy.1,hy.2⟩)
++    change x∈(D.word k p₀ 0).marks at hm
++    rw [marks_flowWord,mem_jumpSet_iff_lims_ne hD,add_comm x p₀,hL',hR'] at hm
++    exact hm.elim (hpos x hx).ne' (fun he=>he rfl)
++  · change k/2-4< -2 ∧ -2<k/2-2
++    constructor <;> linarith [hk.1,hk.2]
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4LocalTest.lean b/IGBlueprint/Lib/N15_4LocalTest.lean
+new file mode 100644
+index 0000000..490fd22
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4LocalTest.lean
+@@ -0,0 +1,91 @@
++import IGBlueprint.Lib.N15_4CapTransfer
++import IGBlueprint.Lib.N15_4LocalWord
++import IGBlueprint.Lib.N15_4MapEvent
++import IGBlueprint.Lib.N5_2FiniteSimple
++import IGBlueprint.Lib.N5_2FullBoundary
++import IGBlueprint.Lib.N37_3Opening
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint N5_2
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- Centering a compact hit test at its new opening uses the same physical
++points, not a conditioning of the old chord at the new seed. -/
++theorem translated_test_measure {k x b r : ℝ} (hk : flowing k) (hb : b∈Ioo 0 (2*lam k))
++    {E : Set ℝ} (he : IsCompact E) :
++    let K := realPt '' E
++    let T := pt '' Metric.closedBall (x : ℂ) r
++    let S := {c : Curve | ∃ t∈unitInterval,c.run t∈K ∧ c.run '' Icc 0 t⊆T}
++    let S' := {c : Curve | ∃ t∈unitInterval,c.run t∈(translate x) ⁻¹' K ∧ c.run '' Icc 0 t⊆(translate x) ⁻¹' T}
++    inChart (translate x) (adjLaw k (-b / lam k) (b / lam k - 2)) S =
++      adjLaw k (-b / lam k) (b / lam k - 2) S' := by
++  intro K T S S'
++  have hLam : 0<lam k := InteractingSLE.Sec4.sleLambda_pos hk.1
++  have hw : (Word.adjacent (-b / lam k) (b / lam k - 2)).ready :=
++    N37_3.adjacent_ready (by rw [lt_div_iff₀ hLam]; linarith [hb.2]) (by linarith [div_pos hb.1 hLam])
++  have hK : IsClosed K := (he.image (OnePoint.continuous_coe.comp Complex.continuous_ofReal)).isClosed
++  have hT : IsClosed T := (isCompact_closedBall _ _ |>.image OnePoint.continuous_coe).isClosed
++  have hm : Measurable (fun c : Curve => c.map (translate x)) :=
++    (N17_2Chart.continuous_mapCurve (continuous_translate _)).measurable
++  rw [inChart,Measure.map_apply hm (measurable_hit_prefix hK hT)]
++  apply measure_congr
++  filter_upwards [ae_chordal_simple_ready hk hw] with c hc
++  have hne : ¬ c.trace.Subsingleton := fun h => zero_ne_one (hc unitInterval.zero_mem unitInterval.one_mem
++    (h (N9_8.run_mem_trace c 0) (N9_8.run_mem_trace c 1)))
++  exact propext (hit_map_iff (continuous_translate _) (N5_2L.translate_injective _) hne)
++
++/-- A valid concentric nest with any three strictly increasing radii. -/
++theorem cap_nest_valid {r R S : ℝ} (hr : 0<r) (hR : r<R) (hS : R<S) :
++    (⟨N6_3Nest.semiCap r,N6_3Nest.semiCap R,N6_3Nest.semiCap S⟩ : Nest).valid :=
++  ⟨N6_3Nest.semiCap_valid hr,N6_3Nest.semiCap_valid (hr.trans hR),
++    N6_3Nest.semiCap_valid (hr.trans (hR.trans hS)),N6_3Nest.semiCap_within hr hR,
++    N6_3Nest.semiCap_within (hr.trans hR) hS⟩
++
++/-- Transfer a prescribed compact target from the adjacent test law to the
++actual recentered word by the actual local launch comparison. -/
++theorem positive_centered_test {k x b r S : ℝ} (hk : flowing k) (h41 : N4_6.Launch41 k)
++    {D : Steps} (hD : D.valid) (hb : b∈Ioo 0 (2*lam k)) (hr : 0<r) (hS : r<S)
++    (hh : ∀ y ∈ Ioo (x-S) (x+S),D.value y=b-lam k) {E : Set ℝ} (he : IsCompact E)
++    (hit : 0 < inChart (translate x) (adjLaw k (-b / lam k) (b / lam k - 2))
++      {c | ∃ t∈unitInterval,c.run t∈realPt '' E ∧ c.run '' Icc 0 t⊆pt '' Metric.closedBall (x : ℂ) r}) :
++    0 < chordal k (D.word k x 0) {c | ∃ t∈unitInterval,c.run t∈(translate x) ⁻¹' (realPt '' E) ∧
++      c.run '' Icc 0 t⊆(translate x) ⁻¹' (pt '' Metric.closedBall (x : ℂ) r)} := by
++  let ρ := r+(S-r)/3
++  let R := r+2*(S-r)/3
++  have hρ : r<ρ := by dsimp [ρ]; linarith
++  have hR : ρ<R := by dsimp [ρ,R]; linarith
++  have hRS : R<S := by dsimp [R]; linarith
++  let N : Nest := ⟨N6_3Nest.semiCap ρ,N6_3Nest.semiCap R,N6_3Nest.semiCap S⟩
++  have hN : N.valid := cap_nest_valid (hr.trans hρ) hR hRS
++  have hLam : 0<lam k := InteractingSLE.Sec4.sleLambda_pos hk.1
++  have hv : (Word.adjacent (-b / lam k) (b / lam k - 2)).ready :=
++    N37_3.adjacent_ready (by rw [lt_div_iff₀ hLam]; linarith [hb.2]) (by linarith [div_pos hb.1 hLam])
++  have hw : (D.word k x 0).ready := local_seed_ready hk.1 hD hb ⟨by linarith,by linarith⟩ hh
++  have hm := local_matches (x := x) (b := b) (a := x-S) (d := x+S) hk.1 hD hh (N := N) (fun t ht => by
++    change t∈Ioo (-S) S at ht
++    exact ⟨by linarith [ht.1],by linarith [ht.2]⟩)
++  have hE := (h41 N _ _ hN (N4_6.idLaunch_valid hN hw) (N4_6.idLaunch_valid hN hv) hm).1
++  have hK : IsClosed ((translate (x:ℂ)) ⁻¹' (realPt '' E)) :=
++    (he.image (OnePoint.continuous_coe.comp Complex.continuous_ofReal)).isClosed.preimage (continuous_translate _)
++  have hT : IsClosed ((translate (x:ℂ)) ⁻¹' (pt '' Metric.closedBall (x:ℂ) r)) :=
++    (isCompact_closedBall _ _ |>.image OnePoint.continuous_coe).isClosed.preimage (continuous_translate _)
++  have hdis : Disjoint ((translate (x:ℂ)) ⁻¹' (pt '' Metric.closedBall (x:ℂ) r)) N.inner.edge.trace := by
++    apply disjoint_left.2
++    intro z hz hez
++    obtain ⟨t,ht,rfl⟩ := N6_3Nest.mem_arc_trace hez
++    obtain ⟨v,hv,hve⟩ := hz
++    change pt v = pt (N6_3Nest.arcF ρ t + (x:ℂ)) at hve
++    have he := OnePoint.coe_injective hve
++    rw [Metric.mem_closedBall,dist_eq_norm,he,add_sub_cancel_right,N6_3Nest.norm_arcF (hr.trans hρ).le] at hv
++    exact not_le_of_gt hρ hv
++  apply local_hit_transfer hk.1 hN hw hv hE hK hT hdis
++  rw [translated_test_measure hk hb he] at hit
++  exact hit
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4PositiveStop.lean b/IGBlueprint/Lib/N15_4PositiveStop.lean
+new file mode 100644
+index 0000000..3b7de04
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4PositiveStop.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N15_4TargetStop
++import IGBlueprint.Lib.N15_4TestLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N4_6PrefixStop N4_6ClosedHit
++
++/-- On any positive event of a confined strictly alive hit, a deterministic
++integer truncation of the actual first-target stopping rule succeeds with
++positive measure. The stop is strictly positive and still alive. -/
++theorem positive_target_stop {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {A : Ω→Stage} {K : Set Sph} (hK : IsClosed K) (h0K : pt 0∉K) {U : Set ℂ}
++    (hA : ∀ᵐ ω ∂P,(A ω).generated ∧ Continuous (A ω).W ∧ (A ω).W 0=0 ∧ N2_8.SimpleStage (A ω))
++    (hpos : 0<P {ω | ∃ t : ℝ≥0,(t:ℝ≥0∞)<(A ω).life ∧ pt ((A ω).η t)∈K ∧ (A ω).track t⊆U}) :
++    ∃ n : ℕ,let T := fun ω=>aliveHitN (closedHit K) (n:ℝ≥0) (A ω)
++      0<P {ω | 0<T ω ∧ (T ω:ℝ≥0∞)<(A ω).life ∧ pt ((A ω).η (T ω))∈K ∧ (A ω).track (T ω)⊆U} := by
++  let E := {ω | ∃ t : ℝ≥0,(t:ℝ≥0∞)<(A ω).life ∧ pt ((A ω).η t)∈K ∧ (A ω).track t⊆U}
++  let T (n : ℕ) (ω : Ω) := aliveHitN (closedHit K) (n:ℝ≥0) (A ω)
++  let B (n : ℕ) := {ω | 0<T n ω ∧ (T n ω:ℝ≥0∞)<(A ω).life ∧ pt ((A ω).η (T n ω))∈K ∧ (A ω).track (T n ω)⊆U}
++  apply positive_countable_cover (A:=E) hpos B
++  filter_upwards [hA] with ω hω hE
++  obtain ⟨t,ht,htK,htU⟩ := hE
++  obtain ⟨n,hn⟩ := exists_nat_ge t
++  have h := target_stop_of_live_hit hω.1 hω.2.1 hω.2.2.1 hω.2.2.2 hK ht hn htK
++  have hT0 : 0<T n ω := by
++    by_contra! hT
++    have hT' : T n ω=0 := le_antisymm hT bot_le
++    have hh : pt ((A ω).η (T n ω))∈K := h.2.2.1
++    rw [hT',hω.1.1.1] at hh
++    exact h0K hh
++  exact ⟨n,hT0,h.2.1,h.2.2.1,(image_mono (Icc_subset_Icc_right h.1)).trans htU⟩
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4StageRead.lean b/IGBlueprint/Lib/N15_4StageRead.lean
+new file mode 100644
+index 0000000..e47ed5f
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4StageRead.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N4_6RestartGen
++import IGBlueprint.Lib.N5_2Q
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE N2_3KK N4_6Gen N4_6LandingStop N4_6RestartGen
++
++/-- On the actual alive interval the canonical measurable driving stage
++recovers the given generating trace, rather than drawing a fresh path. -/
++theorem ae_stage_read {Ω : Type} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {VL : Fin w.left.length → ℝ≥0 → Ω → ℝ}
++    {VR : Fin w.right.length → ℝ≥0 → Ω → ℝ} {B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞}
++    {h : Ω → HField} {η : Ω → ℝ≥0 → ℂ}
++    (hC : IsOptionalHullCoupling k w.xL w.xR w.ρL w.ρR P F W VL VR B ζ h)
++    (hgen : ∀ᵐ ω ∂P, IsGeneratingTrace (fun t=>W t ω) (ζ ω) (η ω)) :
++    ∀ᵐ ω ∂P, let a := stageOfC w W VL VR ζ ω
++      a ∈ Gen ∧ (∀ t : ℝ≥0,(t:ℝ≥0∞)≤ζ ω → a.η t=η ω t) ∧
++        ∀ t : ℝ≥0,(t:ℝ≥0∞)<ζ ω → a.W t=W t ω := by
++  filter_upwards [ae_stageOfC_gen hk hw hC,ae_good_stageOfC hk hC,hgen,hC.1.2.2.2.2] with ω hG hgood hη hp
++  let a := stageOfC w W VL VR ζ ω
++  have he (t : ℝ≥0) (ht : (t:ℝ≥0∞)<ζ ω) : a.W t=W t ω := (hgood.2.2 t ht).1
++  have hdt := congrArg Prod.snd (LP.drivingTrace_eq hη hp.2.2.2.1 hp.1 he)
++  have hcap : a.η=fun t : ℝ≥0 =>η ω (min (t:ℝ≥0∞) (ζ ω)).toNNReal := by
++    change StageLaw.creg (LP.drivingTrace (ζ ω,a.W)).2=_
++    rw [hdt,StageLaw.creg_eq (Exist.continuous_trace_min hη.2.1)]
++  refine ⟨hG,fun t ht=>?_,he⟩
++  rw [hcap]
++  change η ω (min (t:ℝ≥0∞) (ζ ω)).toNNReal=η ω t
++  rw [min_eq_left ht,ENNReal.toNNReal_coe]
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4TestLaw.lean b/IGBlueprint/Lib/N15_4TestLaw.lean
+new file mode 100644
+index 0000000..8d703a2
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4TestLaw.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N15_4ActualLines
++import IGBlueprint.Lib.N15_4HitEvent
++import IGBlueprint.Lib.N15_4MapEvent
++import IGBlueprint.Lib.N5_2FiniteSimple
++import IGBlueprint.Lib.N61_1F
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 InteractingSLE
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- The actual physical test line has positive hit probability whenever
++its recentered word does, by its genuine paired law. -/
++theorem positive_actual_test {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {k x : ℝ} (hk : flowing k) {D : Steps} (hw : (D.word k x 0).ready)
++    {H₀ : Ω → HField} {B : Ω → Curve} (hB : BoundaryLine k D x 0 P H₀ B)
++    {K T : Set Sph} (hK : IsClosed K) (hT : IsClosed T)
++    (hit : 0<chordal k (D.word k x 0) {c | ∃ t∈unitInterval,
++      c.run t∈(translate x) ⁻¹' K ∧ c.run '' Icc 0 t⊆(translate x) ⁻¹' T}) :
++    0<P {ω | ∃ t∈unitInterval,(B ω).run t∈K ∧ (B ω).run '' Icc 0 t⊆T} := by
++  obtain ⟨h',-,hp⟩ := pathOf_boundary_all hk.1 hB
++  have hl : P.map (fun ω=>(B ω).map (translate (-x)))=chordal k (D.word k x 0) := by
++    rw [←N4_5ZT.paired_fst hk.1 hw.1,←hp.2,AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable hp.1] <;> rfl
++  have hm : AEMeasurable (fun ω=>(B ω).map (translate (-x))) P := hp.1.fst
++  rw [←hl, Measure.map_apply_of_aemeasurable hm (measurable_hit_prefix (hK.preimage (continuous_translate _)) (hT.preimage (continuous_translate _)))] at hit
++  convert hit using 1
++  apply measure_congr
++  have hsimple := ae_chordal_simple_ready hk hw
++  rw [←hl] at hsimple
++  have hs : ∀ᵐ ω ∂P, ((B ω).map (translate (-x))).Simple :=
++    (ae_map_iff hm N4_5I.measurableSet_simple).1 hsimple
++  filter_upwards [hs] with ω hs
++  have hne : ¬((B ω).map (translate (-x))).trace.Subsingleton := fun h=>zero_ne_one
++    (hs unitInterval.zero_mem unitInterval.one_mem (h (N9_8.run_mem_trace _ 0) (N9_8.run_mem_trace _ 1)))
++  have he : ((B ω).map (translate (-x))).map (translate x)=B ω := by
++    rw [N61_1.map_comp_curve (continuous_translate _) (continuous_translate _)]
++    have he : translate (x:ℂ) ∘ translate (-(x:ℂ))=id := by
++      funext z
++      cases z using OnePoint.rec with
++      | infty => rfl
++      | coe z =>
++        change pt (z+(-(x:ℂ))+(x:ℂ))=pt z
++        congr 1
++        ring
++    rw [he,N61_1.map_id_curve]
++  exact propext (he ▸ hit_map_iff (continuous_translate _) (N5_2L.translate_injective _) hne)
++
++/-- A positive measure set covered almost surely by countably many events
++has a member of positive measure. No measurability of the cover is needed. -/
++theorem positive_countable_cover {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {A : Set Ω} (hA : 0<P A) (B : ℕ→Set Ω) (h : ∀ᵐ ω ∂P,ω∈A → ∃ n,ω∈B n) :
++    ∃ n,0<P (B n) := by
++  by_contra! hn
++  have hnull : P (⋃ n,B n)=0 := measure_iUnion_null fun n=>le_antisymm (hn n) bot_le
++  have hAE := measure_eq_zero_iff_ae_notMem.1 hnull
++  have hA' : ∀ᵐ ω ∂P,ω∉A := by
++    filter_upwards [h,hAE] with ω hω hn' ha
++    obtain ⟨n,hn⟩ := hω ha
++    exact hn' (mem_iUnion.mpr ⟨n,hn⟩)
++  exact hA.ne' (measure_eq_zero_iff_ae_notMem.2 hA')
++
++end IGBlueprint.Lib.N15_4

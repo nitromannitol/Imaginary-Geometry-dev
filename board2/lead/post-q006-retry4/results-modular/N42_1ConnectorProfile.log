@@ -1,0 +1,16 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N42_1ConnectorProfile.lean:108:22: error: Type mismatch: After simplification, term
+  hz
+ has type
+  z ∈ QuantumZipper.H
+but is expected to have type
+  z + ↑y ∈ QuantumZipper.H
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N42_1ConnectorProfile.lean:130:70: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hv0
+of type `v = 0 → False`
+'IGBlueprint.Lib.N42_1ConnectorProfile.same_side_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.outside_of_same_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.translated_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.connector_profile' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

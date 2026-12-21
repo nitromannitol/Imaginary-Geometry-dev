@@ -1,0 +1,12 @@
+start 2026-12-20 16:04:42 UTC
+allowed read-only lead process 1789067: /home/nitro/.elan/toolchains/leanprover--lean4---v4.34.0-rc2/bin/lake env lean /mnt/bigfiles/lean-coord-suna/teams/IG/tools/Audit.lean 
+allowed read-only lead process 1789140: lean /mnt/bigfiles/lean-coord-suna/teams/IG/tools/Audit.lean 
+lead HEAD 28ec5702d82af483210b395c230b9d983ccb1802
+own  HEAD 353523a6dca5850177be60c17b6f86a339d4b17f
+copied 2026-12-20 16:05:58 UTC
+lib files lead 77510 own 77510
+ir c files lead 30637 own 30637
+own files with link count > 1: 0
+checked 108147 lead outputs: missing in own 0, shared inodes 0
+sha256 sample 2000 files: 0 mismatches
+done 2026-12-20 16:06:47 UTC

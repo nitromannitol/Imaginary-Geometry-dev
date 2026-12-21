@@ -1,0 +1,81 @@
+[ig-lead 74b90b46] Read a common completed center and initial agreement before the trace reaches a test
+ Date: Sun Dec 20 17:34:05 2026 -0500
+ 3 files changed, 136 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedCenterRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1EarlyMeanAgreement.lean
+ create mode 100644 IGBlueprint/Lib/N22_1FilteredFutureIndependent.lean
+[ig-lead 0fdfb5af] Preserve kernels under initial-record restrictions and prove integrability through the random stop
+ Date: Sun Dec 20 17:30:53 2026 -0500
+ 2 files changed, 359 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1InitialRecordRestriction.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RelativeGapUntilStop.lean
+[ig-lead 54f1ff77] Integrate arbitrary field tests under finite absolute center slabs
+ Date: Sun Dec 20 17:45:46 2026 -0500
+ 1 file changed, 75 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1SlabFieldIntegrability.lean
+[ig-lead 007e28fb] Recover Borel quantities from conull fibers and prove no collision through the actual stop
+ Date: Sun Dec 20 17:49:46 2026 -0500
+ 2 files changed, 132 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1FiberUniqueRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RelativeNoCollisionStop.lean
+[ig-lead c295b87d] Verify stopped gap Ito, force exhaustion and joint slab comparison
+ Date: Sun Dec 20 17:57:40 2026 -0500
+ 6 files changed, 432 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteGapIto.lean
+ create mode 100644 IGBlueprint/Lib/N22_1BoundedModeStops.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ForceCloseStop.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ForceExhaustion.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SlabJointProduct.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StationaryComparisonEvent.lean
+[ig-lead 5f077b69] Prove symmetric buffered charts, normalized logs and actual terminal tail refinement
+ Date: Sun Dec 20 17:45:23 2026 -0500
+ 7 files changed, 647 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4ActiveTransition.lean
+ create mode 100644 IGBlueprint/Lib/N62_4BufferedDomain.lean
+ create mode 100644 IGBlueprint/Lib/N62_4DoublePiece.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ImReflection.lean
+ create mode 100644 IGBlueprint/Lib/N62_4NormalizedLog.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SymmetricDisk.lean
+ create mode 100644 IGBlueprint/Lib/N62_4TerminalRefine.lean
+[ig-lead 8db50d26] Prove actual paired probe law and exterior comparison geometry
+ Date: Sun Dec 20 17:54:41 2026 -0500
+ 8 files changed, 585 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4BoundaryIm.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ExteriorCollar.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FarGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FarOpening.lean
+ create mode 100644 IGBlueprint/Lib/N62_4LocalDiskInverse.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeLaw.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeLawBase.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ReadyCarrier.lean
+[ig-lead 81a380ac] Prove uniform disk launch carrier and geometric force reads
+ Date: Sun Dec 20 18:02:27 2026 -0500
+ 8 files changed, 562 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4CompositeField.lean
+ create mode 100644 IGBlueprint/Lib/N62_4DiskCodeCarrier.lean
+ create mode 100644 IGBlueprint/Lib/N62_4DiskUniform.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ExteriorDerivative.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FarTest.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ForceCarrier.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeCarrier.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SymmetricBase.lean
+[ig-lead 30417c8c] Prove the physical visit endpoint and finite vector solution stability
+ Date: Sun Dec 20 17:54:25 2026 -0500
+ 2 files changed, 267 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2VisitEnd.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanVectorStable.lean
+[ig-lead 1febaaff] Read complete histories and expose the actual completed-chord Gaussian kernel
+ Date: Sun Dec 20 18:01:24 2026 -0500
+ 2 files changed, 217 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2HistoryCurve.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ObservablePocket.lean
+[ig-lead cf40e4a2] Prove that composing the Q007 Gaussian log-derivative code with a deterministic normalized chart has square-summable triangular shifts and an absolutely continuous restricted law, and that every compact piece of the disk is covered by a univalent near-dilation chart on an event of positive probability.
+ Date: Sun Dec 20 17:53:38 2026 -0500
+ 7 files changed, 1725 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawCode.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawCompose.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawJet.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawParseval.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawRoom.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawRoomMap.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawSquare.lean

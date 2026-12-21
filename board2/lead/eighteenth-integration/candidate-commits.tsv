@@ -1,0 +1,5 @@
+worker	commit	parent	files	subject
+w1	c96b17ea476b1e7f5dfa3117e116216bbde20571	f7a1810dc4b5394f7547d3b61a239ef96a9a45bc	5	Prove absolute chart lifts, Gaussian distribution means and measurable reciprocal mean reads.
+w2	ac7084b8f1dfd01a22eac621924f6cdb1ec0791e	033c8452800ada5667489cad0c25a197387dd17c	9	Derive actual closed conditional Gaussian reads and the mixed chart innovation bracket
+w2	55e966d8c9c023efac62e94d90b67cbd5482b1f0	ac7084b8f1dfd01a22eac621924f6cdb1ec0791e	3	Use the earlier launch geometry and paired graph laws in corridor comparisons
+w3	c0c4d9bb9618248bd97dde224d8dc3256b31d3b8	7f93ba98982a9bc58962467ab07ab235e0419196	2	Bound rescaled Green diagonal uniformly over bounded hulls

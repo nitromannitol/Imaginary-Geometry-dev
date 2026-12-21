@@ -1,0 +1,26 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:32:54: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:103:8: error: linarith failed to find a contradiction
+Ω : Type u_1
+inst✝² : MeasurableSpace Ω
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+I : ℕ → Type u_2
+inst✝ : (n : ℕ) → Fintype (I n)
+D : (n : ℕ) → I n → Ω → ℝ
+b : ℕ → ℝ
+hb : ∀ (n : ℕ), 0 < b n
+B c r : ℝ
+hc : 0 < c
+hr : 1 < r
+hcard : ∀ (n : ℕ), ↑(Fintype.card (I n)) ≤ Real.exp (B * (↑n + 1) ^ 2)
+htail : ∀ (n : ℕ) (i : I n), P.real {ω | b n ≤ |D n i ω|} ≤ 2 * Real.exp (-c * r ^ n)
+n : ℕ
+he : {ω | ∃ i, b n < |D n i ω|} ⊆ ⋃ i, {ω | b n ≤ |D n i ω|}
+a✝ : 2 * (Real.exp (B * (↑n + 1) ^ 2) * Real.exp (-(c * r ^ n))) < ↑(Fintype.card (I n)) * (2 * Real.exp (-(c * r ^ n)))
+⊢ False
+failed
+'IGBlueprint.Lib.N76_1ChainEvent.summable_net_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChainEvent.ae_bounded_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChainEvent.ae_net_event' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

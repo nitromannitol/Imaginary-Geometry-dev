@@ -1,0 +1,7 @@
+ActualGroup	PASS
+Audit-N22_1ForwardSeamLaw	PASS
+Audit-N22_1ReverseSeamLaw	PASS
+Audit-N22_1GivenPullAE	PASS
+N22_1ForwardExitCertificatesDraft	FAIL
+N22_1AbsoluteStopTransportActualDraft	FAIL
+N22_1ForwardExitGivenDraft	FAIL

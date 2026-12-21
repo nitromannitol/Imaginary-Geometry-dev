@@ -1,0 +1,4 @@
+worker	commit	parent	files	subject
+w3	ef15cd4973c0bcc05de2292b25a5d6d79c3537a2	fe5a454b4aeac9da443dbc942e865d438465637a	6	Prove ordinary driver descends continuously to capacity clock
+w3	bb9d854fb66ffe3173d193b25370db9be880eb62	ef15cd4973c0bcc05de2292b25a5d6d79c3537a2	2	Prove weighted quadratic sum convergence for continuous BV brackets
+w3	c1acca090729f9abbc5be4078eab2e9a790a75d7	bb9d854fb66ffe3173d193b25370db9be880eb62	1	Read swallowed extent measurably from observed prefix

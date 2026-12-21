@@ -1,0 +1,21 @@
+theorem	source	locator	arxiv locator	author	reviewer	verdict
+IGBlueprint.External.RohdeSchramm.holder_continuity	Rohde-Schramm, Basic properties of SLE	Thm 5.2	arXiv math/0106036v4 Thm 5.2, p. 21	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.RohdeSchramm.swallowed	Rohde-Schramm, Basic properties of SLE	Thm 6.4	arXiv math/0106036v4 Thm 6.4, p. 29	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.RohdeSchramm.swallowTime_lt_top	Rohde-Schramm, Basic properties of SLE	Lem 6.5	arXiv math/0106036v4 Lem 6.5, p. 29	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.RohdeSchramm.box_counting	Rohde-Schramm, Basic properties of SLE	Thm 8.1	arXiv math/0106036v4 Thm 8.1, p. 35	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.RohdeSchramm.dimH_frontier_hull_le	Rohde-Schramm, Basic properties of SLE	Cor 8.7	arXiv math/0106036v4 Cor 8.7, p. 42	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.Yu.one_sided_reversal	Yu, Time-reversal of multiple-force-point chordal SLE_kappa(rho)	Thm B (kappa in (0,4])	arXiv 2211.04581v2 Thm B, p. 2	lc-ig-p2	lc-ig-p6	MATCHES
+IGBlueprint.External.Zhan.reversal_one_force	Zhan, Reversibility of some chordal SLE(kappa; rho) traces	Thm 1.1	arXiv 0807.3265v2 Thm 1.1, p. 1	lc-ig-p2	lc-ig-p6	MATCHES
+IGBlueprint.External.MillerWu.flowLine_intersection_dimH	Miller-Wu, Intersections of SLE paths: the double and cut point dimension of SLE	Thm 1.5	arXiv 1303.4725v1 Thm 1.5, p. 6	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.MillerWu.boundary_intersection_dimH	Miller-Wu, Intersections of SLE paths: the double and cut point dimension of SLE	Thm 1.6, eq. (1.13)	arXiv 1303.4725v1 Thm 1.6, eq. (1.13), p. 6	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.Yuan.driver_tendsto_of_trace_tendsto	Yuan, Topological characterisations of Loewner traces	Thm 1.8	arXiv 2003.05535v4 Thm 1.8, p. 4	lc-ig-p4	lc-ig-p5	MATCHES
+IGBlueprint.External.Beffara.dimH_trace	Beffara, The dimension of the SLE curves	Theorem, p. 2	arXiv math/0211322v3 Theorem, p. 2	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.Beffara.one_point	Beffara, The dimension of the SLE curves	Prop 4 (kappa in (0,8)), eps range of Cor 5	arXiv math/0211322v3 Prop 4, p. 6; Cor 5, p. 9	lc-ig-p2	lc-ig-p5	MATCHES
+IGBlueprint.External.WangWuLevel.two_level_lines	Wang-Wu, Level lines of Gaussian free field I	Prop 2.4.5	arXiv 1412.3839v3 Prop 2.4.5, p. 21	lc-ig-p2	lc-ig-p6	MATCHES
+IGBlueprint.External.WangWuLevel.level_line_reversal	Wang-Wu, Level lines of Gaussian free field I	Thm 1.1.6	arXiv 1412.3839v3 Thm 1.1.6, p. 3	lc-ig-p2	lc-ig-p6	MATCHES
+IGBlueprint.External.AlbertsKozdronLawler.conformal_radius_drop	Alberts-Kozdron-Lawler, The Green function for radial SLE	Prop 5.3 (kappa = 2)	arXiv 1207.3721v1 Prop 5.3, p. 13	lc-ig-p2	lc-ig-p6	MATCHES
+IGBlueprint.External.JohanssonViklundLawler.dimH_upper_set	Johansson Viklund-Lawler, Almost sure multifractal spectrum for the tip of an SLE curve	Thm 3.1 (3.5)	arXiv 0911.3983v2 Thm 3.1 (3.5), p. 19	lc-ig-p2	lc-ig-p6	MATCHES
+IGBlueprint.External.JohanssonViklundLawler.dimH_trace_lower_set	Johansson Viklund-Lawler, Almost sure multifractal spectrum for the tip of an SLE curve	Thm 3.1 (3.8)	arXiv 0911.3983v2 Thm 3.1 (3.8), p. 19	lc-ig-p2	lc-ig-p6	MATCHES
+IGBlueprint.External.Yu.prop_2_1	Yu, Time-reversal of multiple-force-point chordal SLE_kappa(rho)	Prop 2.1 with Sec 2.1	arXiv 2211.04581v2 Prop 2.1, p. 6, with (1.1), Def 1.1/(1.2), Sec 2.1	lc-ig-p6	lc-ig-p5	MATCHES
+IGBlueprint.External.Pommerenke.cor_2_4	Pommerenke, Boundary Behaviour of Conformal Maps (1992)	Cor 2.4, as quoted in math/0604487 Thm 8 with Def A.2 (book page not yet checked)	arXiv math/0604487 Appendix A, Thm 8 and Def A.2, p. 39	lc-ig-c9	lc-ig-c17	MATCHES
+IGBlueprint.External.MillerSheffieldIG1.prop_7_30	Miller-Sheffield, Imaginary geometry I: interacting flow lines	Prop 7.30	arXiv 1201.1496v2 Prop 7.30, p. 163	lc-ig-c6	lc-ig-c17	MATCHES

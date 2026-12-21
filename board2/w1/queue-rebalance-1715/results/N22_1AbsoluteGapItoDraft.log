@@ -1,0 +1,570 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:48:20: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (relativeActive S τ u x)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:49:22: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (relativeActive S τ u x)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:64:43: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (relativeActive S τ u x)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:67:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (relativeActive S τ u x)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:74:8: error: unsolved goals
+case pos
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+p : Seed
+hp : p.good
+hu : uu p ≠ 0
+R : Ω → PlaneRay
+s C : ℝ
+hC : C ≠ 0
+E S : Set Ω
+hES : S ⊆ E
+hS : MeasurableSet S
+T τ : Ω → ℝ≥0
+H : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T x
+hτH : ∀ (x : Ω), τ x ≤ H
+hτ : IsStoppingTime F fun x => ↑(τ x)
+hGeo : ∀ x ∈ S, (R x).geometricTo (s + ↑(τ x))
+hCont : ∀ x ∈ S, Continuous (R x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted F U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (R x).U (s + ↑t)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (R x) s
+L : ℝ
+hL : 0 ≤ L
+hLs : |s| ≤ L
+hL1 : 1 ≤ L
+hLH : 2 * rexp (s + ↑H) ≤ L
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ L
+M : Fin 3 → ℝ≥0 → Ω → ℝ
+hM : ∀ (i : Fin 3), Martingale (M i) F P
+hMc : ∀ (i : Fin 3) (x : Ω), Continuous fun x_1 => M i x_1 x
+hMeq : ∀ x ∈ S, ∀ (t : ℝ≥0) (i : Fin 3), t ≤ τ x → M i t x = stoppedPhysicalMode p C (R x) (s + ↑t) i
+a : Fin 3 → Fin 3 → ℝ → Ω → ℝ
+hA : ∀ (i j : Fin 3), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) F P
+ha : ∀ (i j : Fin 3) (u : ℝ) (x : Ω), |a i j u x| ≤ L
+han : ∀ (i : Fin 3) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : Fin 3) (x : Ω), Measurable fun x_1 => a i j x_1 x
+hNoise :
+  ∀ (i j : ModeIndex) (u : ℝ) (x : Ω),
+    relativeActive S τ u x →
+      a (modeFin i) (modeFin j) u x =
+        relativeChartNoise C (R x) (s + u) (Sum.inl i) * relativeChartNoise C (R x) (s + u) (Sum.inl j)
+hb : ∀ (i : Fin 3) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ L
+Mv₀ : ModeIndex → ℝ≥0 → Ω → ℝ := fun i => M (modeFin i)
+a₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j => a (modeFin i) (modeFin j)
+hN :
+  have N := fun i t => S.indicator fun x => M (modeFin i) (min t (τ x)) x;
+  have A := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a (modeFin i) (modeFin j) x_1 x) u;
+  ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A L
+N : ModeIndex → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => Mv₀ i (min t (τ x)) x
+A₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a₀ i j x_1 x) u
+hN' : ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A₀ L
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (R x) (s + ↑(min t (τ x))))
+hAppend :
+  have g := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x);
+  have d := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (R x) (s + u) (Sum.inr j) else 0;
+  have H := fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x;
+  ItoData P F (fun t x => Sum.elim (Mv N t x) (H t x)) (Sum.elim N fun j x => g j) (Sum.elim (fun x x_1 x_2 => 0) d)
+    (fun i j =>
+      match (motive := ModeIndex ⊕ Option (Fin 2) → ModeIndex ⊕ Option (Fin 2) → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0)
+    (max L L)
+H₀ : ℝ≥0 → Ω → ModeIndex → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => Option.elim j (s + ↑(min t (τ x))) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x
+X : ℝ≥0 → Ω → ChartIndex → ℝ := fun t x => Sum.elim (Mv N t x) (H₀ t x)
+d : ModeIndex → ℝ → Ω → ℝ := fun j u x => sorry
+A₁ : ChartIndex → ChartIndex → ℝ → Ω → ℝ := fun i j u x => sorry
+u : ℝ
+x : Ω
+val✝¹ val✝ : ModeIndex
+hx : ¬relativeActive S τ u x
+hSx : x ∈ S
+hn : u ∉ Icc 0 ↑(τ x)
+⊢ (if u ≤ ↑(τ x) then a₀ val✝¹ val✝ u x else 0) = sorry ()
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:76:8: error: unsolved goals
+case neg
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+p : Seed
+hp : p.good
+hu : uu p ≠ 0
+R : Ω → PlaneRay
+s C : ℝ
+hC : C ≠ 0
+E S : Set Ω
+hES : S ⊆ E
+hS : MeasurableSet S
+T τ : Ω → ℝ≥0
+H : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T x
+hτH : ∀ (x : Ω), τ x ≤ H
+hτ : IsStoppingTime F fun x => ↑(τ x)
+hGeo : ∀ x ∈ S, (R x).geometricTo (s + ↑(τ x))
+hCont : ∀ x ∈ S, Continuous (R x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted F U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (R x).U (s + ↑t)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (R x) s
+L : ℝ
+hL : 0 ≤ L
+hLs : |s| ≤ L
+hL1 : 1 ≤ L
+hLH : 2 * rexp (s + ↑H) ≤ L
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ L
+M : Fin 3 → ℝ≥0 → Ω → ℝ
+hM : ∀ (i : Fin 3), Martingale (M i) F P
+hMc : ∀ (i : Fin 3) (x : Ω), Continuous fun x_1 => M i x_1 x
+hMeq : ∀ x ∈ S, ∀ (t : ℝ≥0) (i : Fin 3), t ≤ τ x → M i t x = stoppedPhysicalMode p C (R x) (s + ↑t) i
+a : Fin 3 → Fin 3 → ℝ → Ω → ℝ
+hA : ∀ (i j : Fin 3), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) F P
+ha : ∀ (i j : Fin 3) (u : ℝ) (x : Ω), |a i j u x| ≤ L
+han : ∀ (i : Fin 3) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : Fin 3) (x : Ω), Measurable fun x_1 => a i j x_1 x
+hNoise :
+  ∀ (i j : ModeIndex) (u : ℝ) (x : Ω),
+    relativeActive S τ u x →
+      a (modeFin i) (modeFin j) u x =
+        relativeChartNoise C (R x) (s + u) (Sum.inl i) * relativeChartNoise C (R x) (s + u) (Sum.inl j)
+hb : ∀ (i : Fin 3) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ L
+Mv₀ : ModeIndex → ℝ≥0 → Ω → ℝ := fun i => M (modeFin i)
+a₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j => a (modeFin i) (modeFin j)
+hN :
+  have N := fun i t => S.indicator fun x => M (modeFin i) (min t (τ x)) x;
+  have A := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a (modeFin i) (modeFin j) x_1 x) u;
+  ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A L
+N : ModeIndex → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => Mv₀ i (min t (τ x)) x
+A₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a₀ i j x_1 x) u
+hN' : ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A₀ L
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (R x) (s + ↑(min t (τ x))))
+hAppend :
+  have g := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x);
+  have d := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (R x) (s + u) (Sum.inr j) else 0;
+  have H := fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x;
+  ItoData P F (fun t x => Sum.elim (Mv N t x) (H t x)) (Sum.elim N fun j x => g j) (Sum.elim (fun x x_1 x_2 => 0) d)
+    (fun i j =>
+      match (motive := ModeIndex ⊕ Option (Fin 2) → ModeIndex ⊕ Option (Fin 2) → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0)
+    (max L L)
+H₀ : ℝ≥0 → Ω → ModeIndex → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => Option.elim j (s + ↑(min t (τ x))) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x
+X : ℝ≥0 → Ω → ChartIndex → ℝ := fun t x => Sum.elim (Mv N t x) (H₀ t x)
+d : ModeIndex → ℝ → Ω → ℝ := fun j u x => sorry
+A₁ : ChartIndex → ChartIndex → ℝ → Ω → ℝ := fun i j u x => sorry
+u : ℝ
+x : Ω
+val✝¹ val✝ : ModeIndex
+hx : ¬relativeActive S τ u x
+hSx : x ∉ S
+⊢ 0 = sorry ()
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:68:100: error: unsolved goals
+case inl.inr
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+p : Seed
+hp : p.good
+hu : uu p ≠ 0
+R : Ω → PlaneRay
+s C : ℝ
+hC : C ≠ 0
+E S : Set Ω
+hES : S ⊆ E
+hS : MeasurableSet S
+T τ : Ω → ℝ≥0
+H : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T x
+hτH : ∀ (x : Ω), τ x ≤ H
+hτ : IsStoppingTime F fun x => ↑(τ x)
+hGeo : ∀ x ∈ S, (R x).geometricTo (s + ↑(τ x))
+hCont : ∀ x ∈ S, Continuous (R x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted F U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (R x).U (s + ↑t)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (R x) s
+L : ℝ
+hL : 0 ≤ L
+hLs : |s| ≤ L
+hL1 : 1 ≤ L
+hLH : 2 * rexp (s + ↑H) ≤ L
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ L
+M : Fin 3 → ℝ≥0 → Ω → ℝ
+hM : ∀ (i : Fin 3), Martingale (M i) F P
+hMc : ∀ (i : Fin 3) (x : Ω), Continuous fun x_1 => M i x_1 x
+hMeq : ∀ x ∈ S, ∀ (t : ℝ≥0) (i : Fin 3), t ≤ τ x → M i t x = stoppedPhysicalMode p C (R x) (s + ↑t) i
+a : Fin 3 → Fin 3 → ℝ → Ω → ℝ
+hA : ∀ (i j : Fin 3), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) F P
+ha : ∀ (i j : Fin 3) (u : ℝ) (x : Ω), |a i j u x| ≤ L
+han : ∀ (i : Fin 3) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : Fin 3) (x : Ω), Measurable fun x_1 => a i j x_1 x
+hNoise :
+  ∀ (i j : ModeIndex) (u : ℝ) (x : Ω),
+    relativeActive S τ u x →
+      a (modeFin i) (modeFin j) u x =
+        relativeChartNoise C (R x) (s + u) (Sum.inl i) * relativeChartNoise C (R x) (s + u) (Sum.inl j)
+hb : ∀ (i : Fin 3) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ L
+Mv₀ : ModeIndex → ℝ≥0 → Ω → ℝ := fun i => M (modeFin i)
+a₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j => a (modeFin i) (modeFin j)
+hN :
+  have N := fun i t => S.indicator fun x => M (modeFin i) (min t (τ x)) x;
+  have A := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a (modeFin i) (modeFin j) x_1 x) u;
+  ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A L
+N : ModeIndex → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => Mv₀ i (min t (τ x)) x
+A₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a₀ i j x_1 x) u
+hN' : ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A₀ L
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (R x) (s + ↑(min t (τ x))))
+hAppend :
+  have g := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x);
+  have d := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (R x) (s + u) (Sum.inr j) else 0;
+  have H := fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x;
+  ItoData P F (fun t x => Sum.elim (Mv N t x) (H t x)) (Sum.elim N fun j x => g j) (Sum.elim (fun x x_1 x_2 => 0) d)
+    (fun i j =>
+      match (motive := ModeIndex ⊕ Option (Fin 2) → ModeIndex ⊕ Option (Fin 2) → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0)
+    (max L L)
+H₀ : ℝ≥0 → Ω → ModeIndex → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => Option.elim j (s + ↑(min t (τ x))) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x
+X : ℝ≥0 → Ω → ChartIndex → ℝ := fun t x => Sum.elim (Mv N t x) (H₀ t x)
+d : ModeIndex → ℝ → Ω → ℝ := fun j u x => sorry
+A₁ : ChartIndex → ChartIndex → ℝ → Ω → ℝ := fun i j u x => sorry
+u : ℝ
+x : Ω
+val✝¹ val✝ : ModeIndex
+⊢ 0 = sorry ()
+
+case inr.inl
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+p : Seed
+hp : p.good
+hu : uu p ≠ 0
+R : Ω → PlaneRay
+s C : ℝ
+hC : C ≠ 0
+E S : Set Ω
+hES : S ⊆ E
+hS : MeasurableSet S
+T τ : Ω → ℝ≥0
+H : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T x
+hτH : ∀ (x : Ω), τ x ≤ H
+hτ : IsStoppingTime F fun x => ↑(τ x)
+hGeo : ∀ x ∈ S, (R x).geometricTo (s + ↑(τ x))
+hCont : ∀ x ∈ S, Continuous (R x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted F U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (R x).U (s + ↑t)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (R x) s
+L : ℝ
+hL : 0 ≤ L
+hLs : |s| ≤ L
+hL1 : 1 ≤ L
+hLH : 2 * rexp (s + ↑H) ≤ L
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ L
+M : Fin 3 → ℝ≥0 → Ω → ℝ
+hM : ∀ (i : Fin 3), Martingale (M i) F P
+hMc : ∀ (i : Fin 3) (x : Ω), Continuous fun x_1 => M i x_1 x
+hMeq : ∀ x ∈ S, ∀ (t : ℝ≥0) (i : Fin 3), t ≤ τ x → M i t x = stoppedPhysicalMode p C (R x) (s + ↑t) i
+a : Fin 3 → Fin 3 → ℝ → Ω → ℝ
+hA : ∀ (i j : Fin 3), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) F P
+ha : ∀ (i j : Fin 3) (u : ℝ) (x : Ω), |a i j u x| ≤ L
+han : ∀ (i : Fin 3) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : Fin 3) (x : Ω), Measurable fun x_1 => a i j x_1 x
+hNoise :
+  ∀ (i j : ModeIndex) (u : ℝ) (x : Ω),
+    relativeActive S τ u x →
+      a (modeFin i) (modeFin j) u x =
+        relativeChartNoise C (R x) (s + u) (Sum.inl i) * relativeChartNoise C (R x) (s + u) (Sum.inl j)
+hb : ∀ (i : Fin 3) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ L
+Mv₀ : ModeIndex → ℝ≥0 → Ω → ℝ := fun i => M (modeFin i)
+a₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j => a (modeFin i) (modeFin j)
+hN :
+  have N := fun i t => S.indicator fun x => M (modeFin i) (min t (τ x)) x;
+  have A := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a (modeFin i) (modeFin j) x_1 x) u;
+  ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A L
+N : ModeIndex → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => Mv₀ i (min t (τ x)) x
+A₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a₀ i j x_1 x) u
+hN' : ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A₀ L
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (R x) (s + ↑(min t (τ x))))
+hAppend :
+  have g := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x);
+  have d := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (R x) (s + u) (Sum.inr j) else 0;
+  have H := fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x;
+  ItoData P F (fun t x => Sum.elim (Mv N t x) (H t x)) (Sum.elim N fun j x => g j) (Sum.elim (fun x x_1 x_2 => 0) d)
+    (fun i j =>
+      match (motive := ModeIndex ⊕ Option (Fin 2) → ModeIndex ⊕ Option (Fin 2) → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0)
+    (max L L)
+H₀ : ℝ≥0 → Ω → ModeIndex → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => Option.elim j (s + ↑(min t (τ x))) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x
+X : ℝ≥0 → Ω → ChartIndex → ℝ := fun t x => Sum.elim (Mv N t x) (H₀ t x)
+d : ModeIndex → ℝ → Ω → ℝ := fun j u x => sorry
+A₁ : ChartIndex → ChartIndex → ℝ → Ω → ℝ := fun i j u x => sorry
+u : ℝ
+x : Ω
+val✝¹ val✝ : ModeIndex
+⊢ 0 = sorry ()
+
+case inr.inr
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+p : Seed
+hp : p.good
+hu : uu p ≠ 0
+R : Ω → PlaneRay
+s C : ℝ
+hC : C ≠ 0
+E S : Set Ω
+hES : S ⊆ E
+hS : MeasurableSet S
+T τ : Ω → ℝ≥0
+H : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T x
+hτH : ∀ (x : Ω), τ x ≤ H
+hτ : IsStoppingTime F fun x => ↑(τ x)
+hGeo : ∀ x ∈ S, (R x).geometricTo (s + ↑(τ x))
+hCont : ∀ x ∈ S, Continuous (R x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted F U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (R x).U (s + ↑t)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (R x) s
+L : ℝ
+hL : 0 ≤ L
+hLs : |s| ≤ L
+hL1 : 1 ≤ L
+hLH : 2 * rexp (s + ↑H) ≤ L
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ L
+M : Fin 3 → ℝ≥0 → Ω → ℝ
+hM : ∀ (i : Fin 3), Martingale (M i) F P
+hMc : ∀ (i : Fin 3) (x : Ω), Continuous fun x_1 => M i x_1 x
+hMeq : ∀ x ∈ S, ∀ (t : ℝ≥0) (i : Fin 3), t ≤ τ x → M i t x = stoppedPhysicalMode p C (R x) (s + ↑t) i
+a : Fin 3 → Fin 3 → ℝ → Ω → ℝ
+hA : ∀ (i j : Fin 3), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) F P
+ha : ∀ (i j : Fin 3) (u : ℝ) (x : Ω), |a i j u x| ≤ L
+han : ∀ (i : Fin 3) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : Fin 3) (x : Ω), Measurable fun x_1 => a i j x_1 x
+hNoise :
+  ∀ (i j : ModeIndex) (u : ℝ) (x : Ω),
+    relativeActive S τ u x →
+      a (modeFin i) (modeFin j) u x =
+        relativeChartNoise C (R x) (s + u) (Sum.inl i) * relativeChartNoise C (R x) (s + u) (Sum.inl j)
+hb : ∀ (i : Fin 3) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ L
+Mv₀ : ModeIndex → ℝ≥0 → Ω → ℝ := fun i => M (modeFin i)
+a₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j => a (modeFin i) (modeFin j)
+hN :
+  have N := fun i t => S.indicator fun x => M (modeFin i) (min t (τ x)) x;
+  have A := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a (modeFin i) (modeFin j) x_1 x) u;
+  ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A L
+N : ModeIndex → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => Mv₀ i (min t (τ x)) x
+A₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a₀ i j x_1 x) u
+hN' : ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A₀ L
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (R x) (s + ↑(min t (τ x))))
+hAppend :
+  have g := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x);
+  have d := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (R x) (s + u) (Sum.inr j) else 0;
+  have H := fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x;
+  ItoData P F (fun t x => Sum.elim (Mv N t x) (H t x)) (Sum.elim N fun j x => g j) (Sum.elim (fun x x_1 x_2 => 0) d)
+    (fun i j =>
+      match (motive := ModeIndex ⊕ Option (Fin 2) → ModeIndex ⊕ Option (Fin 2) → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0)
+    (max L L)
+H₀ : ℝ≥0 → Ω → ModeIndex → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => Option.elim j (s + ↑(min t (τ x))) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x
+X : ℝ≥0 → Ω → ChartIndex → ℝ := fun t x => Sum.elim (Mv N t x) (H₀ t x)
+d : ModeIndex → ℝ → Ω → ℝ := fun j u x => sorry
+A₁ : ChartIndex → ChartIndex → ℝ → Ω → ℝ := fun i j u x => sorry
+u : ℝ
+x : Ω
+val✝¹ val✝ : ModeIndex
+⊢ 0 = sorry ()
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:78:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  fun i j =>
+    match (motive := ChartIndex → ChartIndex → ℝ → Ω → ℝ) i, j with
+    | Sum.inl i, Sum.inl j => A₀ i j
+    | x, x_1 => fun x x_2 => 0
+in the target expression
+  have g := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x);
+  have d := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (R x) (s + u) (Sum.inr j) else 0;
+  have H := fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x;
+  ItoData P F (fun t x => Sum.elim (Mv N t x) (H t x)) (Sum.elim N fun j x => g j) (Sum.elim (fun x x_1 x_2 => 0) d)
+    (fun i j =>
+      match (motive := ModeIndex ⊕ Option (Fin 2) → ModeIndex ⊕ Option (Fin 2) → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0)
+    (max L L)
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+p : Seed
+hp : p.good
+hu : uu p ≠ 0
+R : Ω → PlaneRay
+s C : ℝ
+hC : C ≠ 0
+E S : Set Ω
+hES : S ⊆ E
+hS : MeasurableSet S
+T τ : Ω → ℝ≥0
+H : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T x
+hτH : ∀ (x : Ω), τ x ≤ H
+hτ : IsStoppingTime F fun x => ↑(τ x)
+hGeo : ∀ x ∈ S, (R x).geometricTo (s + ↑(τ x))
+hCont : ∀ x ∈ S, Continuous (R x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted F U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (R x).U (s + ↑t)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (R x) s
+L : ℝ
+hL : 0 ≤ L
+hLs : |s| ≤ L
+hL1 : 1 ≤ L
+hLH : 2 * rexp (s + ↑H) ≤ L
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ L
+M : Fin 3 → ℝ≥0 → Ω → ℝ
+hM : ∀ (i : Fin 3), Martingale (M i) F P
+hMc : ∀ (i : Fin 3) (x : Ω), Continuous fun x_1 => M i x_1 x
+hMeq : ∀ x ∈ S, ∀ (t : ℝ≥0) (i : Fin 3), t ≤ τ x → M i t x = stoppedPhysicalMode p C (R x) (s + ↑t) i
+a : Fin 3 → Fin 3 → ℝ → Ω → ℝ
+hA : ∀ (i j : Fin 3), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) F P
+ha : ∀ (i j : Fin 3) (u : ℝ) (x : Ω), |a i j u x| ≤ L
+han : ∀ (i : Fin 3) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : Fin 3) (x : Ω), Measurable fun x_1 => a i j x_1 x
+hNoise :
+  ∀ (i j : ModeIndex) (u : ℝ) (x : Ω),
+    relativeActive S τ u x →
+      a (modeFin i) (modeFin j) u x =
+        relativeChartNoise C (R x) (s + u) (Sum.inl i) * relativeChartNoise C (R x) (s + u) (Sum.inl j)
+hb : ∀ (i : Fin 3) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ L
+Mv₀ : ModeIndex → ℝ≥0 → Ω → ℝ := fun i => M (modeFin i)
+a₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j => a (modeFin i) (modeFin j)
+hN :
+  have N := fun i t => S.indicator fun x => M (modeFin i) (min t (τ x)) x;
+  have A := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a (modeFin i) (modeFin j) x_1 x) u;
+  ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A L
+N : ModeIndex → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => Mv₀ i (min t (τ x)) x
+A₀ : ModeIndex → ModeIndex → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a₀ i j x_1 x) u
+hN' : ItoData P F (Mv N) N (fun x x_1 x_2 => 0) A₀ L
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (R x) (s + ↑(min t (τ x))))
+hAppend :
+  have g := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x);
+  have d := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (R x) (s + u) (Sum.inr j) else 0;
+  have H := fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x;
+  ItoData P F (fun t x => Sum.elim (Mv N t x) (H t x)) (Sum.elim N fun j x => g j) (Sum.elim (fun x x_1 x_2 => 0) d)
+    (fun i j =>
+      match (motive := ModeIndex ⊕ Option (Fin 2) → ModeIndex ⊕ Option (Fin 2) → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0)
+    (max L L)
+H₀ : ℝ≥0 → Ω → ModeIndex → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => Option.elim j (s + ↑(min t (τ x))) fun j => (chartCLM j) (kCoef (R x) (s + ↑(min t (τ x))))) x
+X : ℝ≥0 → Ω → ChartIndex → ℝ := fun t x => Sum.elim (Mv N t x) (H₀ t x)
+d : ModeIndex → ℝ → Ω → ℝ := fun j u x => sorry
+A₁ : ChartIndex → ChartIndex → ℝ → Ω → ℝ := fun i j u x => sorry
+hA₁ :
+  (fun i j =>
+      match (motive := ChartIndex → ChartIndex → ℝ → Ω → ℝ) i, j with
+      | Sum.inl i, Sum.inl j => A₀ i j
+      | x, x_1 => fun x x_2 => 0) =
+    A₁
+⊢ ∃ Z M' K',
+    (∀ (t : ℝ≥0) (x : Ω), Z t x = Z (min t (τ x)) x) ∧
+      (∀ (t : ℝ≥0) (x : Ω),
+          relativeActive S τ (↑t) x →
+            Z t x 0 = centerValue (R x) p (s + ↑t) ∧ Z t x 1 = 1 - Real.cos ((R x).X (s + ↑t))) ∧
+        ItoData P F Z M' (fun i u x => sorry) (fun i j u x => sorry) K'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:75:32: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [A₀, A₁, trunc, hSx, hx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:75:35: warning: This simp argument is unused:
+  hx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [A₀, A₁, trunc, hSx, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:76:26: warning: This simp argument is unused:
+  hx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [A₀, A₁, hSx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGapItoDraft.lean:77:23: warning: This simp argument is unused:
+  relativeChartNoise
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [A₁]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

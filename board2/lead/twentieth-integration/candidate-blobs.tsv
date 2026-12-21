@@ -1,0 +1,5 @@
+worker	commit	path	before	after
+w1	23c56569a9bc53d225c5a8bec730e5b356fe0764	IGBlueprint/Lib/N21_2ClopenCov.lean	-	93c52d76b0e84bbed16399cf405df4b5a8aaba44
+w1	23c56569a9bc53d225c5a8bec730e5b356fe0764	IGBlueprint/Lib/N21_2PointTestCov.lean	-	02d4056d3e15357ee9de02462e91986d01a00106
+w1	23c56569a9bc53d225c5a8bec730e5b356fe0764	IGBlueprint/Lib/N21_2ResidualCov.lean	-	3f62eae569172a571793a2575d4f37e60330e745
+w1	23c56569a9bc53d225c5a8bec730e5b356fe0764	IGBlueprint/Lib/N21_2StopLift.lean	-	41c7818f4950edb1a0818b82c28a57f6d8fc4db4

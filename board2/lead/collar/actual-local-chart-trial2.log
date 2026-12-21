@@ -1,0 +1,10 @@
+lq: slot 1 03:23Z cap 16G threads 2: env lean ../../board2/lead/collar/ActualLocalChartCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ActualLocalChartCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-032330-3991783-lean.log
+../../board2/lead/collar/ActualLocalChartCombined.lean:206:15: error(lean.invalidField): Invalid field `trans`: The environment does not contain `Function.trans`, so it is not possible to project the field `trans` from an expression
+  hmap
+of type
+  ∀ ⦃x : ℂ⦄,
+    x ∈ ofReal '' Icc (gmap W ↑t ↑l).re (gmap W ↑t ↑r).re →
+      mobC a (fun t => W ↑t) vk (↑t) x ∈
+../../board2/lead/collar/ActualLocalChartCombined.lean:207:4: error: No goals to be solved
+'IGBlueprint.Lib.N4_1.actual_local_composite_chart' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

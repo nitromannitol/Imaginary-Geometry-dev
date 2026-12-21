@@ -1,0 +1,9 @@
+lq: slot 3 03:05Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1RealEndpointFlow.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1RealEndpointFlow.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030544-3943635-lean.log
+../../board2/lead/collar/N4_1RealEndpointFlow.lean:22:17: error(lean.unknownIdentifier): Unknown identifier `fwdMap_eq_of_isForwardSol`
+../../board2/lead/collar/N4_1RealEndpointFlow.lean:20:51: error: unsolved goals
+W : ℝ → ℝ
+hW : Continuous W
+T p : ℝ
+hT : 0 ≤ T
+u : ℝ → ℂ

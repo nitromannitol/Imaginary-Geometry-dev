@@ -1,0 +1,15 @@
+lq: slot 3 10:04Z cap 16G threads 2: env lean ../../board2/lead/collar/PhysicalRecordTraceTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/PhysicalRecordTraceTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-100438-749544-lean.log
+../../board2/lead/collar/PhysicalRecordTraceTrial.lean:77:48: error: unexpected token ';'; expected '{' or tactic
+../../board2/lead/collar/PhysicalRecordTraceTrial.lean:77:36: error: unsolved goals
+N : Nest
+A : Launch
+hN : N.valid
+hA : Launch.valid N A
+d : Curve
+../../board2/lead/collar/PhysicalRecordTraceTrial.lean:57:81: error: unsolved goals
+N : Nest
+A : Launch
+hN : N.valid
+hA : Launch.valid N A
+d : Curve

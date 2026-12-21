@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ProperRetainedReconstruct
+#print axioms IGBlueprint.Lib.N22_1.proper_retained_reconstruct

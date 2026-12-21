@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.force_of_rational_horizons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.ae_of_exhausting_stops' depends on axioms: [propext, Classical.choice, Quot.sound]

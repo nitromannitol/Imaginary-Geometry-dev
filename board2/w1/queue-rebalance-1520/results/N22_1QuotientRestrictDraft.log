@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1QuotientRestrictDraft.lean:16:53: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1QuotientRestrictDraft.lean:17:45: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1QuotientRestrictDraft.lean:16:74: error: unsolved goals
+A O : Window
+hAO : A ≤ O
+r : ℝ
+hr : 0 < r
+α : Test O
+hα : mass α = 1
+⊢ ∃ F, Measurable F ∧ ∀ (T : Fld O), F (reduceField r T) = reduceField r sorry

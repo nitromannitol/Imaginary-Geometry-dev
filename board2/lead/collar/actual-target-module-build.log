@@ -1,0 +1,3 @@
+lq: slot 2 02:25Z cap 16G threads 2: build IGBlueprint.Lib.N4_1PassiveFlow IGBlueprint.Lib.N4_1TargetChart IGBlueprint.Lib.N4_1ActualTargetRate in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N4_1PassiveFlow IGBlueprint.Lib.N4_1TargetChart IGBlueprint.Lib.N4_1ActualTargetRate in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-022553-3837913-lean.log
+Build completed successfully (18347 jobs).

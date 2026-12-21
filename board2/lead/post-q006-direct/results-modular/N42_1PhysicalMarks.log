@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N42_1PhysicalMarks.word_mark_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.connector_mark_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.alive_beyond_records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PhysicalMarks.forward_real_order' depends on axioms: [propext, Classical.choice, Quot.sound]

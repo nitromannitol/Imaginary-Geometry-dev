@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteSlabMeanZero
+#print axioms IGBlueprint.Lib.N22_1.absolute_slab_mean_zero

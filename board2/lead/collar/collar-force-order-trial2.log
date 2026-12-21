@@ -1,0 +1,14 @@
+lq: slot 4 03:02Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1CollarForceOrder.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1CollarForceOrder.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030214-3935861-lean.log
+../../board2/lead/collar/N4_1CollarForceOrder.lean:46:8: error: Type mismatch: After simplification, term
+  IntervalIntegrable.neg hvi
+ has type
+  @IntervalIntegrable ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace NormedAddGroup.toENormedAddMonoid
+    (-fun s => 2 / (v s - W s)) volume 0 T
+but is expected to have type
+../../board2/lead/collar/N4_1CollarForceOrder.lean:46:58: error: Type mismatch: After simplification, term
+  IntervalIntegrable.neg hui
+ has type
+  @IntervalIntegrable ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace NormedAddGroup.toENormedAddMonoid
+    (-fun s => 2 / (u s - W s)) volume 0 T
+but is expected to have type

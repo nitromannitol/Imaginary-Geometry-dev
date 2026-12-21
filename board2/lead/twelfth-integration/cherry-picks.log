@@ -1,0 +1,26 @@
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch              7d9598f1dd83854bc62d1357c43fc6b627b24433 -> FETCH_HEAD
+[ig-lead 06d2b01c] Verify the conditional field mixture and its transfer to the joint radial law.
+ Date: Sat Dec 19 23:27:58 2026 -0500
+ 4 files changed, 293 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartExperimentGiven.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartObservations.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartRechartBorel.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartTransfer.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch              66767e75aa1274ae0b795714ebd9a98bee522e5a -> FETCH_HEAD
+[ig-lead a07d2193] Narrow the generic conditional observation import and preserve its consumer environment.
+ Date: Sat Dec 19 23:32:44 2026 -0500
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              3b493f7ac5d566dbc4909599604a91e631605808 -> FETCH_HEAD
+[ig-lead c6bbe551] Disintegrate the complete independent family of observed coordinates.
+ Date: Sat Dec 19 23:24:59 2026 -0500
+ 1 file changed, 61 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3IndependentGiven.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              4778821291dbadb9723effa9f63b86668cdedd41 -> FETCH_HEAD
+[ig-lead aca1cb37] Identify the physical components outside both sampled paths.
+ Date: Sat Dec 19 23:26:17 2026 -0500
+ 1 file changed, 157 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PairCellGeometry.lean

@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarPairGivenRetryDraft.lean:21:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  @Given (X × Y) Y (X × Y) Prod.instMeasurableSpace inst✝³ Prod.instMeasurableSpace P Prod.snd (fun x => x) ⇑L
+but is expected to have type
+  @Given (X × Y) Y (X × Y) Prod.instMeasurableSpace inst✝³ Prod.instMeasurableSpace P Prod.snd id ⇑(K ×ₖ Kernel.id)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarPairGivenRetryDraft.lean:32:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  @Given (X × Y) X (X × Y) Prod.instMeasurableSpace inst✝⁴ Prod.instMeasurableSpace P Prod.fst (fun x => x) ⇑L
+but is expected to have type
+  @Given (X × Y) X (X × Y) Prod.instMeasurableSpace inst✝⁴ Prod.instMeasurableSpace P Prod.fst id ⇑(Kernel.id ×ₖ K)

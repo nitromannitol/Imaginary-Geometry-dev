@@ -1,0 +1,803 @@
+commit 9a7f46df20cb628d9004c6caf1ff9cf2b9c7639f
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:05:33 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:05:33 2026 -0500
+
+    Make the ordinary pasted geometry and normalized cell reads jointly Borel
+
+diff --git a/IGBlueprint/Lib/N5_3MarkedBranch.lean b/IGBlueprint/Lib/N5_3MarkedBranch.lean
+new file mode 100644
+index 0000000..c9d2e37
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3MarkedBranch.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N5_3MarkedChart
++import IGBlueprint.Lib.N4_6InverseCurveCode
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Filter MeasureTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++local instance : CompactSpace BankDomain := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
++
++private theorem inverse_bank_exists :
++    ∃ S : BankMap × Curve → Curve, Measurable S ∧
++      ∀ (f : BankMap) (F : SphereMap), ContinuousOn F (closure half) → InjOn F (closure half) →
++        (∀ z : BankDomain, f z = F z) → ∀ c, c.trace ⊆ F '' closure half →
++          S (f,c) = c.map (InverseOn F (closure half)) :=
++  N4_6SegmentCode.exists_inverse_curve_code (K := closure half) isClosed_closure.isCompact ⟨pole,N17_2Chart.pole_mem⟩
++
++def markedBranch (n : ℕ) (z : Curve × Curve) : Curve :=
++  inverse_bank_exists.choose (markChart n z.1,z.2.between (markEnds n z.1).1 (markEnds n z.1).2)
++
++theorem measurable_markedBranch (n : ℕ) : Measurable (markedBranch n) := by
++  let M : Curve × Curve → Curve × Sph × Sph := fun z => (z.2,markEnds n z.1)
++  let R : Curve × Sph × Sph → Curve := fun z => z.1.between z.2.1 z.2.2
++  have hM : Measurable M := measurable_snd.prodMk ((measurable_markEnds n).comp measurable_fst)
++  have hR : Measurable R := N14_1.measurable_between_points
++  have hRM : Measurable (R ∘ M) := hR.comp hM
++  have hC : Measurable (markChart n ∘ (Prod.fst : Curve × Curve → Curve)) :=
++    (measurable_markChart n).comp measurable_fst
++  have hN := hC.prodMk hRM
++  have hS : Measurable inverse_bank_exists.choose := inverse_bank_exists.choose_spec.1
++  change Measurable (inverse_bank_exists.choose ∘ (fun z => (markChart n z.1,(R ∘ M) z)))
++  exact hS.comp hN
++
++theorem markedBranch_spec {c y : Curve} {side : Side} {n : ℕ} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) (hn : markValid c n) (hs : markedSide n = side) :
++    markedBranch n (c,y) = (incident c (rationalMark n)).branch y := by
++  let p := incident c (rationalMark n)
++  have hp : p.ofChord c := (marked_incident_spec hc hn).1
++  have hps : p.side = side := (marked_incident_side hc hn).trans hs
++  have hf := hy.2.2.2.1 p hp hps
++  have hchart := markChart_spec hc hn
++  have htrace : (y.between p.entry p.exit).trace ⊆ p.chart '' closure half := by
++    rw [N6_6Branch.closed_image hp]
++    exact hf.2
++  change inverse_bank_exists.choose (markChart n c,y.between (markEnds n c).1 (markEnds n c).2) = p.branch y
++  rw [markEnds_spec hc hn]
++  exact inverse_bank_exists.choose_spec.2 _ p.chart hp.2.2.2.2.1.1.1.2 hp.2.2.2.2.1.2
++    (fun z => (fill_at _ z.2).symm.trans (hchart z.2)) _ htrace
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3MarkedCellIndex.lean b/IGBlueprint/Lib/N5_3MarkedCellIndex.lean
+new file mode 100644
+index 0000000..94f3b71
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3MarkedCellIndex.lean
+@@ -0,0 +1,170 @@
++import IGBlueprint.Lib.N5_3MarkedBranch
++import IGBlueprint.Lib.N5_3CellFiber
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Filter MeasureTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++theorem marked_rep_of_first {c : Curve} (hc : c.Simple ∧ halfChord c) {n : ℕ}
++    (hn : markFirst n c) :
++    ∃ i : AllDisks c, allRepresentative i = incident c (rationalMark n) := by
++  let p := incident c (rationalMark n)
++  have hp := marked_incident_spec hc hn.1
++  let i : AllDisks c := ⟨p.dom,p,hp.1,rfl⟩
++  have h := representativeMark_exists hc i
++  have hMark : representativeMark i n := ⟨hp,rfl⟩
++  have hmin : ∀ m < n, ¬ representativeMark i m := by
++    intro m hm hM
++    have hv : markValid c m := disjoint_left.1 hM.1.1.2.2.2.2.2.2.1 hM.1.2.1
++    obtain ⟨hs,he⟩ := (marked_same_disk hc hn.1 hv).1 hM.2
++    exact (hn.2 m hm hv).elim (fun h => h hs) (fun h => h he)
++  have he : Nat.find h = n := le_antisymm (Nat.find_min' h hMark)
++    (le_of_not_gt fun hlt => hmin _ hlt (Nat.find_spec h))
++  refine ⟨i,?_⟩
++  rw [allRepresentative,dif_pos h,he]
++
++theorem marked_rep_unique {c : Curve} (hc : c.Simple ∧ halfChord c) {n m : ℕ}
++    (hn : markFirst n c) (hm : markFirst m c)
++    (he : (incident c (rationalMark n)).dom = (incident c (rationalMark m)).dom) : n = m := by
++  rcases lt_trichotomy n m with h | h | h
++  · obtain ⟨hs,ht⟩ := (marked_same_disk hc hm.1 hn.1).1 he
++    exact ((hm.2 n h hn.1).elim (fun h => h hs) (fun h => h ht)).elim
++  · exact h
++  · obtain ⟨hs,ht⟩ := (marked_same_disk hc hn.1 hm.1).1 he.symm
++    exact ((hn.2 m h hm.1).elim (fun h => h hs) (fun h => h ht)).elim
++
++/-- Global labels are a rational initial mark, paired with a rational
++branch mark for active cells, or none for an untouched cell. -/
++abbrev MarkLabel := ℕ × Option ℕ
++
++def markCellValid (side : Side) (z : Curve × Curve) (l : MarkLabel) : Prop :=
++  markFirst l.1 z.1 ∧
++    if markedSide l.1 = side then ∃ n, l.2 = some n ∧ markFirst n (markedBranch l.1 z)
++    else l.2 = none
++
++theorem measurable_markCellValid (side : Side) (l : MarkLabel) :
++    MeasurableSet {z : Curve × Curve | markCellValid side z l} := by
++  have h : MeasurableSet {z : Curve × Curve | markFirst l.1 z.1} := measurable_fst (measurable_markFirst l.1)
++  by_cases hs : markedSide l.1 = side
++  · cases hL : l.2 with
++    | none => simp [markCellValid,hs,hL]
++    | some n =>
++      have he : {z : Curve × Curve | markCellValid side z l} =
++          {z | markFirst l.1 z.1} ∩ {z | markFirst n (markedBranch l.1 z)} := by ext z; simp [markCellValid,hs,hL]
++      rw [he]
++      exact h.inter ((measurable_markedBranch l.1) (measurable_markFirst n))
++  · cases hL : l.2 with
++    | none => simpa [markCellValid,hs,hL] using h
++    | some n => simp [markCellValid,hs,hL]
++
++
++/-- A global marked label represents exactly the corresponding canonical
++initial and (when active) inner disk label. -/
++def markCorresponds {c y : Curve} {side : Side} (l : MarkLabel) (a : CellLabels c y side) : Prop :=
++  markFirst l.1 c ∧ allRepresentative a.1 = incident c (rationalMark l.1) ∧
++    if hs : (allRepresentative a.1).side = side then
++      ∃ m, l.2 = some m ∧ markFirst m ((allRepresentative a.1).branch y) ∧
++        allRepresentative (cellInner a.1 hs a.2) = incident ((allRepresentative a.1).branch y) (rationalMark m)
++    else l.2 = none
++
++theorem markedCell_of_label {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) (a : CellLabels c y side) :
++    ∃ l, markCorresponds l a := by
++  obtain ⟨n,hn,he⟩ := marked_rep hc a.1
++  by_cases hs : (allRepresentative a.1).side = side
++  · obtain ⟨hB,h₀,h₁,hT,_⟩ := N6_6Branch.branch_geometry (all_rep_info a.1).1 hy.2.1
++      (hy.2.2.2.1 _ (all_rep_info a.1).1 hs)
++    obtain ⟨m,hm,hm'⟩ := marked_rep ⟨hB,h₀,h₁,hT⟩ (cellInner a.1 hs a.2)
++    exact ⟨⟨n,some m⟩,hn,he,by rw [dif_pos hs]; exact ⟨m,rfl,hm,hm'⟩⟩
++  · exact ⟨⟨n,none⟩,hn,he,by rw [dif_neg hs]⟩
++
++theorem markCorresponds_valid {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) {l : MarkLabel} {a : CellLabels c y side} (h : markCorresponds l a) :
++    markCellValid side (c,y) l := by
++  obtain ⟨hn,he,ha⟩ := h
++  have hs : (allRepresentative a.1).side = markedSide l.1 := he ▸ marked_incident_side hc hn.1
++  refine ⟨hn,?_⟩
++  by_cases ht : (allRepresentative a.1).side = side
++  · rw [dif_pos ht] at ha
++    obtain ⟨m,hm,hm',_⟩ := ha
++    have hside := hs.symm.trans ht
++    rw [if_pos hside]
++    refine ⟨m,hm,?_⟩
++    rw [markedBranch_spec hc hy hn.1 hside,←he]
++    exact hm'
++  · have hside : markedSide l.1 ≠ side := fun h => ht (hs.trans h)
++    rw [if_neg hside]
++    simpa [ht] using ha
++
++theorem mark_valid_corresponds {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) {l : MarkLabel} (hl : markCellValid side (c,y) l) :
++    ∃ a : CellLabels c y side, markCorresponds l a := by
++  obtain ⟨hn,hl⟩ := hl
++  obtain ⟨i,hi⟩ := marked_rep_of_first hc hn
++  have hs : (allRepresentative i).side = markedSide l.1 := hi ▸ marked_incident_side hc hn.1
++  by_cases ht : markedSide l.1 = side
++  · rw [if_pos ht] at hl
++    obtain ⟨m,hm,hm'⟩ := hl
++    have hsi := hs.trans ht
++    have hbranch : markedBranch l.1 (c,y) = (allRepresentative i).branch y := by rw [hi]; exact markedBranch_spec hc hy hn.1 ht
++    rw [hbranch] at hm'
++    obtain ⟨hB,h₀,h₁,hT,_⟩ := N6_6Branch.branch_geometry (all_rep_info i).1 hy.2.1
++      (hy.2.2.2.1 _ (all_rep_info i).1 hsi)
++    obtain ⟨j,hj⟩ := marked_rep_of_first ⟨hB,h₀,h₁,hT⟩ hm'
++    refine ⟨⟨i,innerLabel i hsi j⟩,hn,hi,?_⟩
++    rw [dif_pos hsi,cellInner_innerLabel]
++    exact ⟨m,hm,hm',hj⟩
++  · rw [if_neg ht] at hl
++    have hsi : (allRepresentative i).side ≠ side := fun h => ht (hs.symm.trans h)
++    exact ⟨⟨i,passiveLabel i hsi⟩,hn,hi,by rw [dif_neg hsi]; exact hl⟩
++
++theorem markCorresponds_unique_mark {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) {l m : MarkLabel} {a : CellLabels c y side}
++    (hl : markCorresponds l a) (hm : markCorresponds m a) : l = m := by
++  have hn := marked_rep_unique hc hl.1 hm.1 (congrArg Pocket.dom (hl.2.1.symm.trans hm.2.1))
++  apply Prod.ext hn
++  by_cases hs : (allRepresentative a.1).side = side
++  · have hl' := hl.2.2
++    have hm' := hm.2.2
++    rw [dif_pos hs] at hl' hm'
++    obtain ⟨u,hu,hu',hu''⟩ := hl'
++    obtain ⟨v,hv,hv',hv''⟩ := hm'
++    obtain ⟨hB,h₀,h₁,hT,_⟩ := N6_6Branch.branch_geometry (all_rep_info a.1).1 hy.2.1
++      (hy.2.2.2.1 _ (all_rep_info a.1).1 hs)
++    have he := marked_rep_unique ⟨hB,h₀,h₁,hT⟩ hu' hv' (congrArg Pocket.dom (hu''.symm.trans hv''))
++    rw [hu,hv,he]
++  · have hl' := hl.2.2
++    have hm' := hm.2.2
++    rw [dif_neg hs] at hl' hm'
++    exact hl'.trans hm'.symm
++
++theorem markCorresponds_unique_cell {c y : Curve} {side : Side} {l : MarkLabel}
++    {a a' : CellLabels c y side} (h : markCorresponds l a) (h' : markCorresponds l a') : a = a' := by
++  have he : a.1 = a'.1 := by
++    apply Subtype.ext
++    exact (all_rep_info a.1).2.symm.trans ((congrArg Pocket.dom (h.2.1.trans h'.2.1.symm)).trans (all_rep_info a'.1).2)
++  obtain ⟨i,j⟩ := a
++  obtain ⟨i',j'⟩ := a'
++  change i = i' at he
++  subst i'
++  congr 1
++  by_cases hs : (allRepresentative i).side = side
++  · have h1 := h.2.2
++    have h2 := h'.2.2
++    rw [dif_pos hs] at h1 h2
++    obtain ⟨m,hm,_,hM⟩ := h1
++    obtain ⟨n,hn,_,hN⟩ := h2
++    have hmn := Option.some.inj (hm.symm.trans hn)
++    subst n
++    have he : cellInner i hs j = cellInner i hs j' := by
++      apply Subtype.ext
++      exact (all_rep_info (cellInner i hs j)).2.symm.trans
++        ((congrArg Pocket.dom (hM.trans hN.symm)).trans (all_rep_info (cellInner i hs j')).2)
++    exact (Equiv.cast (if_pos hs)).injective he
++  · letI : Subsingleton (CellParts y side i) := by rw [CellParts,if_neg hs]; infer_instance
++    exact Subsingleton.elim _ _
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3MarkedCellRead.lean b/IGBlueprint/Lib/N5_3MarkedCellRead.lean
+new file mode 100644
+index 0000000..751b789
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3MarkedCellRead.lean
+@@ -0,0 +1,151 @@
++import IGBlueprint.Lib.N5_3MarkedCellIndex
++import IGBlueprint.Lib.N5_3MarkedWordKernel
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Filter MeasureTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2
++
++def markedFieldCode (k : ℝ) (s : Side) : BankMap × HField → HField :=
++  (exists_pocket_field_code k s).choose
++
++theorem measurable_markedFieldCode (k : ℝ) (s : Side) : Measurable (markedFieldCode k s) :=
++  (exists_pocket_field_code k s).choose_spec.1
++
++private theorem markedFieldCode_spec (k : ℝ) {c : Curve} (hc : c.Simple ∧ halfChord c)
++    {n : ℕ} (hn : markValid c n) (H : HField) :
++    markedFieldCode k (markedSide n) (markChart n c,H) = (incident c (rationalMark n)).inPocket k H :=
++  (exists_pocket_field_code k (markedSide n)).choose_spec.2 _ _ _
++    (marked_incident_spec hc hn).1 (marked_incident_side hc hn) (markChart_spec hc hn) H
++
++def markedRead (k d : ℝ) (side : Side) (l : MarkLabel) (z : (Curve × Curve) × HField) : HField :=
++  if markedSide l.1 = side then
++    match l.2 with
++    | none => 0
++    | some m => markedFieldCode k (markedSide m)
++      (markChart m (markedBranch l.1 z.1),markedFieldCode k (markedSide l.1) (markChart l.1 z.1.1,shift z.2 (-d)))
++  else markedFieldCode k (markedSide l.1) (markChart l.1 z.1.1,z.2)
++
++def markedWord (k d b : ℝ) (w : Word) (side : Side) (l : MarkLabel) (z : Curve × Curve) : Word :=
++  if markedSide l.1 = side then
++    match l.2 with
++    | none => Word.adjacent 0 0
++    | some m => bankWord (markedSide m) (bankWord (markedSide l.1) (w.more (d/lam k) (-(d/lam k))) b
++      (markChart l.1 z.1)) (-2) (markChart m (markedBranch l.1 z))
++  else bankWord (markedSide l.1) w (-2) (markChart l.1 z.1)
++
++theorem measurable_markedRead (k d : ℝ) (side : Side) (l : MarkLabel) : Measurable (markedRead k d side l) := by
++  let A := (Curve × Curve) × HField
++  let M : A → BankMap := fun z => markChart l.1 z.1.1
++  have hM : Measurable M := (measurable_markChart l.1).comp measurable_fst.fst
++  unfold markedRead
++  by_cases hs : markedSide l.1 = side
++  · simp only [if_pos hs]
++    cases hL : l.2 with
++    | none => exact measurable_const
++    | some m =>
++      have hB : Measurable (markedBranch l.1 ∘ (Prod.fst : A → Curve × Curve)) :=
++        (measurable_markedBranch l.1).comp measurable_fst
++      have hC : Measurable (markChart m ∘ markedBranch l.1 ∘ (Prod.fst : A → Curve × Curve)) :=
++        (measurable_markChart m).comp hB
++      have hsh : Measurable (fun H : HField => shift H (-d)) := N25_2.measurable_add_fld _
++      have hF : Measurable (markedFieldCode k (markedSide l.1) ∘ (fun z : A => (M z,shift z.2 (-d)))) :=
++        (measurable_markedFieldCode _ _).comp (hM.prodMk (hsh.comp measurable_snd))
++      change Measurable (markedFieldCode k (markedSide m) ∘ (fun z : A =>
++        ((markChart m ∘ markedBranch l.1 ∘ Prod.fst) z,
++          (markedFieldCode k (markedSide l.1) ∘ (fun z : A => (M z,shift z.2 (-d)))) z)))
++      exact (measurable_markedFieldCode _ _).comp (hC.prodMk hF)
++  · simp only [if_neg hs]
++    exact (measurable_markedFieldCode _ _).comp (hM.prodMk measurable_snd)
++
++theorem measurable_markedWord (k d b : ℝ) (w : Word) (side : Side) (l : MarkLabel) :
++    Measurable (markedWord k d b w side l) := by
++  let M : Curve × Curve → BankMap := fun z => markChart l.1 z.1
++  have hM : Measurable M := (measurable_markChart l.1).comp measurable_fst
++  unfold markedWord
++  by_cases hs : markedSide l.1 = side
++  · simp only [if_pos hs]
++    cases hL : l.2 with
++    | none => exact measurable_const
++    | some m =>
++      have hC : Measurable (markChart m ∘ markedBranch l.1) :=
++        (measurable_markChart m).comp (measurable_markedBranch l.1)
++      have hW : Measurable (bankWord (markedSide l.1) (w.more (d/lam k) (-(d/lam k))) b ∘ M) :=
++        (measurable_bankWord _ _ _).comp hM
++      change Measurable ((fun z : BankMap × Word => bankWord (markedSide m) z.2 (-2) z.1) ∘
++        (fun z => ((markChart m ∘ markedBranch l.1) z,(bankWord (markedSide l.1) (w.more (d/lam k) (-(d/lam k))) b ∘ M) z)))
++      exact (measurable_bankWord_joint _ _).comp (hC.prodMk hW)
++  · simp only [if_neg hs]
++    exact (measurable_bankWord _ _ _).comp hM
++
++theorem markedRead_spec {k d : ℝ} {c y : Curve} {side : Side}
++    (hc : c.Simple ∧ halfChord c) (hy : Pasted c y side)
++    {l : MarkLabel} {a : CellLabels c y side} (h : markCorresponds l a) (H : HField) :
++    markedRead k d side l ((c,y),H) = cellRead k d a H := by
++  obtain ⟨hn,hp,ha⟩ := h
++  let p := allRepresentative a.1
++  change p = _ at hp
++  have hps : p.side = markedSide l.1 := by rw [hp]; exact marked_incident_side hc hn.1
++  by_cases hs : p.side = side
++  · have hs' := hps.symm.trans hs
++    rw [dif_pos hs] at ha
++    obtain ⟨m,hm,hM,hq⟩ := ha
++    let q := allRepresentative (cellInner a.1 hs a.2)
++    change q = _ at hq
++    obtain ⟨hB,h₀,h₁,hT,_⟩ := N6_6Branch.branch_geometry (all_rep_info a.1).1 hy.2.1
++      (hy.2.2.2.1 _ (all_rep_info a.1).1 hs)
++    have hcB : (p.branch y).Simple ∧ halfChord (p.branch y) := ⟨hB,h₀,h₁,hT⟩
++    have hbranch : markedBranch l.1 (c,y) = p.branch y := (markedBranch_spec hc hy hn.1 hs').trans (congrArg (fun p : Pocket => p.branch y) hp.symm)
++    unfold markedRead
++    rw [if_pos hs',hm]
++    change markedFieldCode k (markedSide m) (markChart m (markedBranch l.1 (c,y)),
++      markedFieldCode k (markedSide l.1) (markChart l.1 c,shift H (-d))) = _
++    rw [hbranch,markedFieldCode_spec k hc hn.1,←hp,markedFieldCode_spec k hcB hM.1,←hq]
++    simp [cellRead,firstCellRead,innerCellRead,hs,p,q]
++  · have hs' : markedSide l.1 ≠ side := fun hh => hs (hps.trans hh)
++    unfold markedRead
++    rw [if_neg hs']
++    change markedFieldCode k (markedSide l.1) (markChart l.1 c,H) = _
++    rw [markedFieldCode_spec k hc hn.1,←hp]
++    simp [cellRead,firstCellRead,innerCellRead,hs,p]
++
++theorem markedWord_spec {k d b : ℝ} {w v : Word} (hk : 0 < k) (hw : w.legal) (hv : v.legal)
++    (hd : DiffBy k d w v) (hb : -2 < b)
++    {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c) (hy : Pasted c y side)
++    {l : MarkLabel} {a : CellLabels c y side} (h : markCorresponds l a) :
++    markedWord k d b w side l (c,y) = cellWord k d b w a := by
++  obtain ⟨hn,hp,ha⟩ := h
++  let p := allRepresentative a.1
++  change p = _ at hp
++  have hps : p.side = markedSide l.1 := by rw [hp]; exact marked_incident_side hc hn.1
++  have hchart : EqOn (fillChart (markChart l.1 c)) p.chart (closure half) := by rw [hp]; exact markChart_spec hc hn.1
++  by_cases hs : p.side = side
++  · have hs' := hps.symm.trans hs
++    rw [dif_pos hs] at ha
++    obtain ⟨m,hm,hM,hq⟩ := ha
++    let q := allRepresentative (cellInner a.1 hs a.2)
++    change q = _ at hq
++    obtain ⟨hB,h₀,h₁,hT,_⟩ := N6_6Branch.branch_geometry (all_rep_info a.1).1 hy.2.1
++      (hy.2.2.2.1 _ (all_rep_info a.1).1 hs)
++    have hcB : (p.branch y).Simple ∧ halfChord (p.branch y) := ⟨hB,h₀,h₁,hT⟩
++    have hbranch : markedBranch l.1 (c,y) = p.branch y := (markedBranch_spec hc hy hn.1 hs').trans (congrArg (fun p : Pocket => p.branch y) hp.symm)
++    have hqs : q.side = markedSide m := by rw [hq]; exact marked_incident_side hcB hM.1
++    have hchartQ : EqOn (fillChart (markChart m (p.branch y))) q.chart (closure half) := by rw [hq]; exact markChart_spec hcB hM.1
++    obtain ⟨hu,_,_,_⟩ := shifted_word_cum hk hw.1 hv hd
++    have hU := (pocketWord_legal_reads (all_rep_info a.1).1 (pocket_atReal_strictMono (all_rep_info a.1).1) hu hb).1
++    unfold markedWord
++    rw [if_pos hs',hm]
++    change bankWord (markedSide m) (bankWord (markedSide l.1) (w.more (d/lam k) (-(d/lam k))) b (markChart l.1 c))
++      (-2) (markChart m (markedBranch l.1 (c,y))) = _
++    rw [hbranch,bankWord_eq (all_rep_info a.1).1 hps hchart hu.1,bankWord_eq (all_rep_info (cellInner a.1 hs a.2)).1 hqs hchartQ hU.1]
++    rw [cellWord,dif_pos hs]
++    rfl
++  · have hs' : markedSide l.1 ≠ side := fun hh => hs (hps.trans hh)
++    unfold markedWord
++    rw [if_neg hs']
++    change bankWord (markedSide l.1) w (-2) (markChart l.1 c) = _
++    rw [bankWord_eq (all_rep_info a.1).1 hps hchart hw.1,cellWord,dif_neg hs]
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3MarkedPasted.lean b/IGBlueprint/Lib/N5_3MarkedPasted.lean
+new file mode 100644
+index 0000000..f976d42
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3MarkedPasted.lean
+@@ -0,0 +1,276 @@
++import IGBlueprint.Lib.N5_3MarkedChart
++import IGBlueprint.Lib.N5_3PastedContact
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Topology Metric Filter MeasureTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++local instance : CompactSpace BankDomain := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
++
++theorem measurable_simple_halfChord : MeasurableSet {c : Curve | c.Simple ∧ halfChord c} := by
++  have hstart : MeasurableSet {c : Curve | c.start = pt 0} := N4_3Start.measurableSet_start _
++  have hfinish : MeasurableSet {c : Curve | c.finish = pole} := N1_1.measurable_run 1 (measurableSet_singleton _)
++  have htrace : MeasurableSet {c : Curve | c.trace ⊆ closure half} :=
++    (N17_2Chart.isClosed_traceIn (K := closure half) isClosed_closure).measurableSet
++  exact N4_5I.measurableSet_simple.inter (hstart.inter (hfinish.inter htrace))
++
++theorem measurable_sideThin (side : Side) : MeasurableSet {c : Curve | SideThin side c} := by
++  have he : {c : Curve | SideThin side c} = ⋂ q : ℚ, {c : Curve | (q : ℝ) ∈ side.ray → realPt q ∉ c.trace} := by
++    ext c; simp [SideThin]
++  rw [he]
++  apply MeasurableSet.iInter
++  intro q
++  by_cases h : (q : ℝ) ∈ side.ray
++  · simpa [h,Set.disjoint_singleton_right] using
++      (N4_1.measurableSet_disjoint_trace (C := {realPt q}) isCompact_singleton)
++  · simp [h]
++
++theorem measurable_tracePoint : MeasurableSet {z : Curve × Sph | z.2 ∈ z.1.trace} := by
++  have h := closed_hits (f := fun z : RawCurve × Sph => z.1) (g := Prod.snd) (by fun_prop) (by fun_prop)
++  have hm : Measurable (fun z : Curve × Sph => (z.1.rep,z.2)) :=
++    (CurveRepMeasurable.measurable_rep.comp measurable_fst).prodMk measurable_snd
++  convert hm h.measurableSet using 1
++  ext z
++  simp [N7_1C.trace_eq_range]
++
++theorem measurable_precedes_points : MeasurableSet {z : Curve × Sph × Sph | z.1.precedes z.2.1 z.2.2} := by
++  let A : Curve × Sph × Sph → Curve × Sph := fun z => (z.1,z.2.1)
++  let B : Curve × Sph × Sph → Curve × Sph := fun z => (z.1,z.2.2)
++  have hA : Measurable A := measurable_fst.prodMk measurable_snd.fst
++  have hB : Measurable B := measurable_fst.prodMk measurable_snd.snd
++  let F : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
++  have hF : Measurable F := N14_1.measurable_firstTime_point
++  have hFA : Measurable (F ∘ A) := hF.comp hA
++  have hFB : Measurable (F ∘ B) := hF.comp hB
++  change MeasurableSet (A ⁻¹' {z : Curve × Sph | z.2 ∈ z.1.trace} ∩
++    (B ⁻¹' {z : Curve × Sph | z.2 ∈ z.1.trace} ∩ {z | (F ∘ A) z ≤ (F ∘ B) z}))
++  exact (hA measurable_tracePoint).inter ((hB measurable_tracePoint).inter (measurableSet_le hFA hFB))
++
++def markSelected (side : Side) (c : Curve) (n : ℕ) : Prop := markValid c n ∧ markedSide n = side
++
++theorem measurable_markSelected (side : Side) (n : ℕ) : MeasurableSet {c : Curve | markSelected side c n} :=
++  (measurable_markValid n).inter (MeasurableSet.const _)
++
++def markedBetween (n : ℕ) (z : Curve × Curve) : Curve :=
++  z.2.between (markEnds n z.1).1 (markEnds n z.1).2
++
++theorem measurable_markedBetween (n : ℕ) : Measurable (markedBetween n) := by
++  let F : Curve × Sph × Sph → Curve := fun z => z.1.between z.2.1 z.2.2
++  let M : Curve × Curve → Curve × Sph × Sph := fun z => (z.2,markEnds n z.1)
++  have hF : Measurable F := N14_1.measurable_between_points
++  have hM : Measurable M := measurable_snd.prodMk ((measurable_markEnds n).comp measurable_fst)
++  change Measurable (F ∘ M)
++  exact hF.comp hM
++
++def markedTimes (n : ℕ) (z : Curve) : ℝ × ℝ :=
++  (z.firstTime {(markEnds n z).1},z.firstTime {(markEnds n z).2})
++
++theorem measurable_markedTimes (n : ℕ) : Measurable (markedTimes n) := by
++  let R : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
++  let A : Curve → Curve × Sph := fun c => (c,(markEnds n c).1)
++  let B : Curve → Curve × Sph := fun c => (c,(markEnds n c).2)
++  have hR : Measurable R := N14_1.measurable_firstTime_point
++  have hA : Measurable A := measurable_id.prodMk (measurable_markEnds n).fst
++  have hB : Measurable B := measurable_id.prodMk (measurable_markEnds n).snd
++  change Measurable (fun c => ((R ∘ A) c,(R ∘ B) c))
++  exact (hR.comp hA).prodMk (hR.comp hB)
++
++theorem markedTimes_spec {c : Curve} (hc : c.Simple ∧ halfChord c) {n : ℕ} (hn : markValid c n) :
++    markedTimes n c = ((incident c (rationalMark n)).first,(incident c (rationalMark n)).last) := by
++  let p := incident c (rationalMark n)
++  have hp := (marked_incident_spec hc hn).1
++  have hclock (t : ℝ) (ht : t ∈ unitInterval) : c.firstTime {c.run t} = t := by
++    obtain ⟨hu,he⟩ := N17_2Step.firstTime_spec (N9_8.run_mem_trace c t)
++    exact hc.1 hu ht he
++  unfold markedTimes
++  rw [markEnds_spec hc hn]
++  change (c.firstTime {p.chart (pt 0)},c.firstTime {p.chart pole}) = (p.first,p.last)
++  rw [hp.2.2.2.2.1.1.2.1,hp.2.2.2.2.1.1.2.2,hclock _ ⟨hp.1,hp.2.1.le.trans hp.2.2.1⟩,
++    hclock _ ⟨hp.1.trans hp.2.1.le,hp.2.2.1⟩]
++
++def markedFollows (n : ℕ) (z : Curve × Curve) : Prop :=
++  z.2.precedes (markEnds n z.1).1 (markEnds n z.1).2 ∧
++    (markedBetween n z).trace ⊆ range (markChart n z.1)
++
++theorem measurable_markedFollows (n : ℕ) : MeasurableSet {z : Curve × Curve | markedFollows n z} := by
++  have hA : MeasurableSet {z : Curve × Curve | z.2.precedes (markEnds n z.1).1 (markEnds n z.1).2} :=
++    (measurable_snd.prodMk ((measurable_markEnds n).comp measurable_fst)) measurable_precedes_points
++  have hB : MeasurableSet {z : Curve × Curve | (markedBetween n z).trace ⊆ range (markChart n z.1)} := by
++    have he : {z : Curve × Curve | (markedBetween n z).trace ⊆ range (markChart n z.1)} =
++        ⋂ r : ℚ, {z | (markedBetween n z).run r ∈ range (markChart n z.1)} := by
++      ext z
++      rw [mem_setOf_eq,N4_1.trace_eq_closure]
++      constructor
++      · intro h
++        exact mem_iInter.2 fun r => h (subset_closure (mem_range_self r))
++      · intro h
++        exact closure_minimal (fun x hx => by obtain ⟨r,rfl⟩ := hx; exact mem_iInter.1 h r) (isCompact_range (markChart n z.1).continuous).isClosed
++    rw [he]
++    apply MeasurableSet.iInter
++    intro r
++    have h := closed_hits (f := fun z : BankMap × Sph => z.1) (g := Prod.snd) (by fun_prop) (by fun_prop)
++    exact (((measurable_markChart n).comp measurable_fst).prodMk
++      ((N1_1.measurable_run r).comp (measurable_markedBetween n))) h.measurableSet
++  exact hA.inter hB
++
++theorem markedFollows_spec {c y : Curve} (hc : c.Simple ∧ halfChord c) {n : ℕ} (hn : markValid c n) :
++    markedFollows n (c,y) ↔ (incident c (rationalMark n)).follows y := by
++  let p := incident c (rationalMark n)
++  have hp := (marked_incident_spec hc hn).1
++  have hchart := markChart_spec hc hn
++  have hr : range (markChart n c) = closure (onSphere p.dom) := by
++    rw [←N6_6Branch.closed_image hp]
++    ext x
++    constructor
++    · rintro ⟨z,rfl⟩
++      exact ⟨z,z.2,(hchart z.2).symm.trans (fill_at _ z.2)⟩
++    · rintro ⟨z,hz,rfl⟩
++      exact ⟨⟨z,hz⟩,(fill_at _ hz).symm.trans (hchart hz)⟩
++  unfold markedFollows markedBetween Pocket.follows
++  rw [markEnds_spec hc hn,hr]
++
++theorem marked_cover_equiv {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c) :
++    (⋃ n : ℕ, ⋃ (_ : markSelected side c n), (markedBetween n (c,y)).trace) =
++      ⋃ p : Pocket, ⋃ (_ : p.ofChord c ∧ p.side = side), (y.between p.entry p.exit).trace := by
++  ext z
++  simp only [mem_iUnion,exists_prop]
++  constructor
++  · rintro ⟨n,hn,hz⟩
++    refine ⟨_,⟨(marked_incident_spec hc hn.1).1,(marked_incident_side hc hn.1).trans hn.2⟩,?_⟩
++    simpa [markedBetween,markEnds_spec hc hn.1] using hz
++  · rintro ⟨p,⟨hp,hs⟩,hz⟩
++    obtain ⟨n,hn,hdom⟩ := rational_incident_cover hc hp
++    have hvalid : markValid c n := disjoint_left.1 hn.1.2.2.2.2.2.2.1 hn.2.1
++    have hside := side_eq_of_pocket_region hn.1 hp (congrArg onSphere hdom)
++    have ⟨hE,hL⟩ := same_ends hn.1 hp hc.1 (congrArg onSphere hdom)
++    refine ⟨n,⟨hvalid,(marked_incident_side hc hvalid).symm.trans (hside.trans hs)⟩,?_⟩
++    simpa [markedBetween,markEnds_spec hc hvalid,hE,hL] using hz
++
++private theorem closure_markedTrace_range (side : Side) (z : Curve × Curve) :
++    closure (⋃ n : ℕ, ⋃ (_ : markSelected side z.1 n), (markedBetween n z).trace) =
++      closure (⋃ n : ℕ, ⋃ (_ : markSelected side z.1 n), range (fun q : ℚ => (markedBetween n z).run q)) := by
++  apply Subset.antisymm
++  · apply closure_minimal _ isClosed_closure
++    rintro x hx
++    obtain ⟨n,hn,hx'⟩ := mem_iUnion₂.1 hx
++    rw [N4_1.trace_eq_closure] at hx'
++    exact closure_mono (fun u hu => mem_iUnion₂.2 ⟨n,hn,hu⟩) hx'
++  · apply closure_mono
++    rintro x hx
++    obtain ⟨n,hn,⟨r,rfl⟩⟩ := mem_iUnion₂.1 hx
++    exact mem_iUnion₂.2 ⟨n,hn,N9_8.run_mem_trace _ _⟩
++
++theorem measurable_markedCover (side : Side) :
++    MeasurableSet {z : Curve × Curve | z.2.trace ⊆ closure (⋃ n : ℕ, ⋃ (_ : markSelected side z.1 n), (markedBetween n z).trace)} := by
++  have he : {z : Curve × Curve | z.2.trace ⊆ closure (⋃ n : ℕ, ⋃ (_ : markSelected side z.1 n), (markedBetween n z).trace)} =
++      ⋂ q : ℚ, ⋂ j : ℕ, ⋃ n : ℕ, ⋃ r : ℚ,
++        {z | markSelected side z.1 n ∧ dist ((markedBetween n z).run r) (z.2.run q) < 1/((j : ℝ)+1)} := by
++    ext z
++    rw [mem_setOf_eq,closure_markedTrace_range,N4_1.trace_eq_closure]
++    simp only [mem_iInter,mem_iUnion,mem_setOf_eq]
++    constructor
++    · intro h q j
++      have hh := h (subset_closure (mem_range_self q))
++      obtain ⟨w,hw,hw'⟩ := Metric.mem_closure_iff.1 hh _ (by positivity : 0 < 1/((j:ℝ)+1))
++      obtain ⟨n,hn,⟨r,rfl⟩⟩ := mem_iUnion₂.1 hw
++      exact ⟨n,r,hn,by simpa only [dist_comm] using hw'⟩
++    · intro h
++      apply closure_minimal _ isClosed_closure
++      rintro _ ⟨q,rfl⟩
++      rw [Metric.mem_closure_iff]
++      intro ε hε
++      obtain ⟨j,hj⟩ := exists_nat_one_div_lt hε
++      obtain ⟨n,r,hn,hr⟩ := h q j
++      exact ⟨_,mem_iUnion₂.2 ⟨n,hn,mem_range_self r⟩,by simpa only [dist_comm] using hr.trans hj⟩
++  rw [he]
++  refine MeasurableSet.iInter fun q => MeasurableSet.iInter fun j => MeasurableSet.iUnion fun n => MeasurableSet.iUnion fun r => ?_
++  let D : Curve × Curve → Sph := (fun c : Curve => c.run r) ∘ markedBetween n
++  let E : Curve × Curve → Sph := (fun c : Curve => c.run q) ∘ Prod.snd
++  have hD : Measurable D := (N1_1.measurable_run r).comp (measurable_markedBetween n)
++  have hE : Measurable E := (N1_1.measurable_run q).comp measurable_snd
++  have hdist : Measurable (fun z => dist (D z) (E z)) := hD.dist hE
++  change MeasurableSet ((Prod.fst ⁻¹' {c | markSelected side c n}) ∩ {z | dist (D z) (E z) < 1/((j:ℝ)+1)})
++  exact (measurable_fst (measurable_markSelected side n)).inter (measurableSet_lt hdist measurable_const)
++
++/-- On ordinary simple holder paths the exact pasted relation is Borel.
++All pocket tests can be made at countably many genuine boundary marks. -/
++theorem measurable_ordinary_pasted (side : Side) :
++    MeasurableSet {z : Curve × Curve | (z.1.Simple ∧ halfChord z.1) ∧ SideThin side z.1 ∧ Pasted z.1 z.2 side} := by
++  let A : Set (Curve × Curve) := {z | (z.1.Simple ∧ halfChord z.1) ∧ SideThin side z.1 ∧
++    (z.2.Simple ∧ halfChord z.2) ∧
++    (∀ n, markSelected side z.1 n → markedFollows n z) ∧
++    (∀ n m, markSelected side z.1 n → markSelected side z.1 m →
++      (markedTimes n z.1).2 ≤ (markedTimes m z.1).1 →
++      z.2.precedes (markEnds n z.1).2 (markEnds m z.1).1) ∧
++    z.2.trace ⊆ closure (⋃ n : ℕ, ⋃ (_ : markSelected side z.1 n), (markedBetween n z).trace)}
++  have hA : MeasurableSet A := by
++    unfold A
++    simp only [setOf_and]
++    refine (measurable_fst measurable_simple_halfChord).inter ((measurable_fst (measurable_sideThin side)).inter
++      ((measurable_snd measurable_simple_halfChord).inter ((?_ : MeasurableSet _).inter ((?_ : MeasurableSet _).inter ?_))))
++    · rw [setOf_forall]
++      apply MeasurableSet.iInter
++      intro n
++      exact (measurable_fst (measurable_markSelected side n)).compl.union (measurable_markedFollows n)
++        |>.congr (by ext z; simp [imp_iff_not_or])
++    · rw [setOf_forall]
++      apply MeasurableSet.iInter
++      intro n
++      rw [setOf_forall]
++      apply MeasurableSet.iInter
++      intro m
++      have hP : MeasurableSet {z : Curve × Curve | z.2.precedes (markEnds n z.1).2 (markEnds m z.1).1} :=
++        (measurable_snd.prodMk ((((measurable_markEnds n).comp measurable_fst).snd).prodMk
++          ((measurable_markEnds m).comp measurable_fst).fst)) measurable_precedes_points
++      have hT : MeasurableSet {z : Curve × Curve | (markedTimes n z.1).2 ≤ (markedTimes m z.1).1} := measurableSet_le ((measurable_markedTimes n).comp measurable_fst).snd ((measurable_markedTimes m).comp measurable_fst).fst
++      exact ((measurable_fst (measurable_markSelected side n)).compl.union
++        ((measurable_fst (measurable_markSelected side m)).compl.union (hT.compl.union hP))).congr
++          (by ext z; simp [imp_iff_not_or])
++    · exact measurable_markedCover side
++  refine hA.congr ?_
++  ext z
++  constructor
++  · rintro ⟨hc,hm,hy,hf,ho,hcov⟩
++    have hf' (p : Pocket) (hp : p.ofChord z.1) (hs : p.side = side) : p.follows z.2 := by
++      obtain ⟨n,hn,hdom⟩ := rational_incident_cover hc hp
++      have hvalid : markValid z.1 n := disjoint_left.1 hn.1.2.2.2.2.2.2.1 hn.2.1
++      have hside := side_eq_of_pocket_region hn.1 hp (congrArg onSphere hdom)
++      obtain ⟨hE,hL⟩ := same_ends hn.1 hp hc.1 (congrArg onSphere hdom)
++      have h := (markedFollows_spec hc hvalid).1 (hf n ⟨hvalid,(marked_incident_side hc hvalid).symm.trans (hside.trans hs)⟩)
++      simpa [Pocket.follows,hE,hL,hdom] using h
++    refine ⟨hc,hm,hy.2,hy.1,?_,hf',?_,?_⟩
++    · intro x hx
++      obtain ⟨t,ht,rfl⟩ := hx.1
++      exact contact_mem_of_pocket_ends hc hm (fun p hp hs => ⟨(hf' p hp hs).1.1,(hf' p hp hs).1.2.1⟩)
++        ⟨ht,subset_closure hx.2⟩
++    · intro p q hp hs hq hqs hpq
++      obtain ⟨n,hn,hdn⟩ := rational_incident_cover hc hp
++      obtain ⟨m,hM,hdm⟩ := rational_incident_cover hc hq
++      have hnv : markValid z.1 n := disjoint_left.1 hn.1.2.2.2.2.2.2.1 hn.2.1
++      have hmv : markValid z.1 m := disjoint_left.1 hM.1.2.2.2.2.2.2.1 hM.2.1
++      have hsN := (marked_incident_side hc hnv).symm.trans ((side_eq_of_pocket_region hn.1 hp (congrArg onSphere hdn)).trans hs)
++      have hsM := (marked_incident_side hc hmv).symm.trans ((side_eq_of_pocket_region hM.1 hq (congrArg onSphere hdm)).trans hqs)
++      obtain ⟨hfn,hln⟩ := times_of_dom hc hn.1 hp hdn
++      obtain ⟨hfm,hlm⟩ := times_of_dom hc hM.1 hq hdm
++      have hT : (markedTimes n z.1).2 ≤ (markedTimes m z.1).1 := by rw [markedTimes_spec hc hnv,markedTimes_spec hc hmv]; exact hln.trans_le (hpq.trans_eq hfm.symm)
++      have hh := ho n m ⟨hnv,hsN⟩ ⟨hmv,hsM⟩ hT
++      obtain ⟨he₀,he₁⟩ := same_ends hn.1 hp hc.1 (congrArg onSphere hdn)
++      obtain ⟨he₀',he₁'⟩ := same_ends hM.1 hq hc.1 (congrArg onSphere hdm)
++      simpa [markEnds_spec hc hnv,markEnds_spec hc hmv,he₁,he₀'] using hh
++    · simpa [marked_cover_equiv hc] using hcov
++  · rintro ⟨hc,hm,hy⟩
++    refine ⟨hc,hm,⟨hy.2.1,hy.1⟩,?_,?_,?_⟩
++    · intro n hn
++      exact (markedFollows_spec hc hn.1).2 (hy.2.2.2.1 _ (marked_incident_spec hc hn.1).1 ((marked_incident_side hc hn.1).trans hn.2))
++    · intro n m hn hm' ht
++      rw [markedTimes_spec hc hn.1,markedTimes_spec hc hm'.1] at ht
++      rw [markEnds_spec hc hn.1,markEnds_spec hc hm'.1]
++      exact hy.2.2.2.2.1 _ _ (marked_incident_spec hc hn.1).1 ((marked_incident_side hc hn.1).trans hn.2)
++        (marked_incident_spec hc hm'.1).1 ((marked_incident_side hc hm'.1).trans hm'.2) ht
++    · simpa [marked_cover_equiv hc] using hy.2.2.2.2.2
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3MarkedWordKernel.lean b/IGBlueprint/Lib/N5_3MarkedWordKernel.lean
+new file mode 100644
+index 0000000..cd44afd
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3MarkedWordKernel.lean
+@@ -0,0 +1,117 @@
++import IGBlueprint.Lib.N5_3RandomPocketWord
++import IGBlueprint.Lib.N2_3KK
++import IGBlueprint.Lib.N4_1Mk
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory
++open scoped Classical ENNReal
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2
++
++private theorem measurable_some_mark' : Measurable (some : (ℝ × ℝ) → Option (ℝ × ℝ)) := by
++  apply measurable_generateFrom
++  intro s hs
++  rcases hs with rfl | ⟨A,hA,rfl⟩
++  · have he : (some : (ℝ × ℝ) → Option (ℝ × ℝ)) ⁻¹' {none} = ∅ := by ext x; simp
++    rw [he]; exact MeasurableSet.empty
++  · have he : (some : (ℝ × ℝ) → Option (ℝ × ℝ)) ⁻¹' (some '' A) = A := by ext x; simp
++    rwa [he]
++
++private theorem measurable_cons_mark' : Measurable (fun p : (ℝ × ℝ) × Marks => p.1::p.2) := by
++  refine measurable_comap_iff.2 (measurable_pi_iff.2 fun n => ?_)
++  cases n with
++  | zero => exact measurable_some_mark'.comp measurable_fst
++  | succ n => exact (measurable_pi_apply n).comp ((comap_measurable fun l : Marks => fun j : ℕ => l[j]?).comp measurable_snd)
++
++theorem measurable_threshold_variable {Ω : Type} [MeasurableSpace Ω] {F : Ω → ℝ → ℝ}
++    (hF : ∀ r, Measurable fun ω => F ω r) {x : Ω → ℝ} (hx : Measurable x) :
++    Measurable fun ω => thresholdSup (F ω) (x ω) := by
++  unfold thresholdSup
++  refine Measurable.iSup fun r => ?_
++  by_cases hr : 0 < (r : ℝ)
++  · simp only [hr,true_and]
++    exact Measurable.ite (measurableSet_lt (hF r) hx) measurable_const measurable_const
++  · simp [hr]
++
++private def readMarksN (F : ℝ → ℝ) (a : ℝ) (l : Marks) : ℕ → Marks
++  | 0 => []
++  | n+1 => if l[0]? = none then [] else
++      let m := l[0]?.getD (0,0)
++      if thresholdSup F |m.1| = ⊤ then readMarksN F a l.tail n
++      else (a*(thresholdSup F |m.1|).toReal,m.2)::readMarksN F a l.tail n
++
++private theorem readMarksN_eq (F : ℝ → ℝ) (a : ℝ) (l : Marks) (n : ℕ) (h : l.length ≤ n) :
++    readMarksN F a l n = readMarks F a l := by
++  induction n generalizing l with
++  | zero => have he : l = [] := List.length_eq_zero_iff.1 (by omega); subst l; rfl
++  | succ n ih =>
++    cases l with
++    | nil => simp [readMarksN,readMarks]
++    | cons m l =>
++      have h' : l.length ≤ n := by simpa using h
++      simp [readMarksN,readMarks,ih l h']
++
++private theorem measurable_readMarksN {Ω : Type} [MeasurableSpace Ω] {F : Ω → ℝ → ℝ}
++    (hF : ∀ r, Measurable fun ω => F ω r) (a : ℝ) {L : Ω → Marks}
++    (hL : ∀ i : ℕ, Measurable fun ω => (L ω)[i]?) (n : ℕ) :
++    Measurable (fun ω => readMarksN (F ω) a (L ω) n) := by
++  induction n generalizing L with
++  | zero => exact measurable_const
++  | succ n ih =>
++    have hm : Measurable (fun ω => (L ω)[0]?.getD (0,0)) :=
++      (N2_3KK.measurable_option_getD _).comp (hL 0)
++    have ht : ∀ i : ℕ, Measurable (fun ω => (L ω).tail[i]?) := by
++      intro i
++      simpa only [List.getElem?_tail] using hL (i+1)
++    have hI := ih ht
++    have hT := measurable_threshold_variable hF hm.fst.abs
++    exact Measurable.ite ((hL 0) N2_3KK.measurableSet_none) measurable_const
++      (Measurable.ite (measurableSet_eq_fun hT measurable_const) hI
++        (measurable_cons_mark'.comp (((hT.ennreal_toReal.const_mul a).prodMk hm.snd).prodMk hI)))
++
++theorem measurable_readMarks_variable {Ω : Type} [MeasurableSpace Ω] {F : Ω → ℝ → ℝ}
++    (hF : ∀ r, Measurable fun ω => F ω r) (a : ℝ) {L : Ω → Marks}
++    (hL : ∀ i : ℕ, Measurable fun ω => (L ω)[i]?) :
++    Measurable (fun ω => readMarks (F ω) a (L ω)) := by
++  have hlen : Measurable (fun ω => (L ω).length) := by
++    have hle (n : ℕ) : MeasurableSet {ω | (L ω).length ≤ n} := by
++      have he : {ω | (L ω).length ≤ n} = (fun ω => (L ω)[n]?) ⁻¹' {none} := by
++        ext ω; simp [List.getElem?_eq_none_iff]
++      rw [he]; exact hL n N2_3KK.measurableSet_none
++    refine measurable_to_countable' fun n => ?_
++    cases n with
++    | zero => have he : (fun ω => (L ω).length) ⁻¹' {0} = {ω | (L ω).length ≤ 0} := by ext ω; simp
++              rw [he]; exact hle 0
++    | succ n =>
++      have he : (fun ω => (L ω).length) ⁻¹' {n+1} =
++          {ω | (L ω).length ≤ n+1} \ {ω | (L ω).length ≤ n} := by
++        ext ω; simp only [mem_preimage,mem_singleton_iff,mem_diff,mem_setOf_eq]; omega
++      rw [he]; exact (hle _).diff (hle _)
++  let R (z : Ω × ℕ) := readMarksN (F z.1) a (L z.1) z.2
++  have hR : Measurable R := measurable_from_prod_countable_left
++    (fun n => measurable_readMarksN hF a hL n)
++  have he : (fun ω => readMarks (F ω) a (L ω)) = R ∘ (fun ω => (ω,(L ω).length)) :=
++    funext fun ω => (readMarksN_eq _ _ _ _ le_rfl).symm
++  rw [he]
++  exact hR.comp (measurable_id.prodMk hlen)
++
++theorem measurable_bankWord_joint (side : Side) (b : ℝ) :
++    Measurable (fun z : BankMap × Word => bankWord side z.2 b z.1) := by
++  apply measurable_comap_iff.2
++  have hF (r : ℝ) : Measurable (fun z : BankMap × Word => bankRadius side z.1 r) :=
++    (measurable_bankRadius side r).comp measurable_fst
++  cases side
++  · exact (measurable_readMarks_variable hF (-1) (fun i => (N2_3KK.measurable_left_get i).comp measurable_snd)).prodMk measurable_const
++  · exact measurable_const.prodMk (measurable_readMarks_variable hF 1 (fun i => (N2_3KK.measurable_right_get i).comp measurable_snd))
++
++/-- A measurable version of the actual word field law for every ordered word. -/
++theorem exists_word_field_kernel (k : ℝ) (hk : 0 < k) :
++    ∃ L : Word → Measure HField, Measurable L ∧ ∀ w, w.ordered → L w = w.field k := by
++  obtain ⟨A,hA,hAe⟩ := N2_3KK.exists_coupled_kernel
++  let L (w : Word) := (A (k,w)).map Prod.snd
++  have hL : Measurable L := (Measure.measurable_map Prod.snd measurable_snd).comp
++    (hA.comp (measurable_const.prodMk measurable_id))
++  exact ⟨L,hL,fun w hw => by unfold L; rw [hAe k w hk hw,N4_1.coupled_snd' hk hw]⟩
++
++end IGBlueprint.Lib.N5_3

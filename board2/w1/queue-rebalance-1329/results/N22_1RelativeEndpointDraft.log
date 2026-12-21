@@ -1,0 +1,104 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:43:22: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:22:63: warning: Variable name `hu` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hu
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:130:22: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:149:24: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:168:92: error: Application type mismatch: The argument
+  x
+has type
+  ?m.1149
+of sort `Type` but is expected to have type
+  Ω
+of sort `Type u_1` in the application
+  hvan u x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:168:77: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:169:41: error: Application type mismatch: The argument
+  x
+has type
+  ?m.1149
+of sort `Type` but is expected to have type
+  Ω
+of sort `Type u_1` in the application
+  hvan u x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:169:26: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:169:100: error: Application type mismatch: The argument
+  hX
+has type
+  ∀ (t : ℝ≥0) (x : Ω), ‖X t x‖ ≤ K + K * ↑T
+but is expected to have type
+  ∀ (t : ℝ≥0) (x : ?m.1149), ‖?m.1161 t x‖ ≤ K + K * ↑T
+in the application
+  @ItoData_comp_smooth_bdd ?m.1149 ?m.1150 ?m.1151 ?m.1152 ?m.1153 (Fin 2) (Fin 1) (Fin.fintype 2)
+    (instDecidableEqFin 2) (Fin.fintype 1) (instDecidableEqFin 1) ?m.1161 ?m.1162 ?m.1163 ?m.1164 ?m.1165 ?m.1166 T
+    (fun i u x hu => ?m.1171) (fun i j u x hu => ?m.1178) ?m.1181 (K + K * ↑T)
+    (have this := hD.K_nonneg;
+    add_nonneg this (mul_nonneg this (NNReal.coe_nonneg T)))
+    hX
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:222:78: error: Application type mismatch: The argument
+  hZbound
+has type
+  ∀ (n : ℕ), (integral.{u_1, 0} J fun x => Z n x) ≤ (2 + A * ↑T) / (d / c)
+but is expected to have type
+  ∀ (n : ℕ), (integral.{0, 0} ?m.1231 fun ω => ?m.1232 n ω) ≤ ?m.1233
+in the application
+  N21_1Pair.ae_bounded_of_monotone_expectation ?m.1235 ?m.1237 ?m.1238 hZbound
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:309:89: error: Application type mismatch: The argument
+  x
+has type
+  ?m.745
+of sort `Type` but is expected to have type
+  Ω
+of sort `Type u_1` in the application
+  hvan u x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:309:74: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:309:131: error: Application type mismatch: The argument
+  x
+has type
+  ?m.745
+of sort `Type` but is expected to have type
+  Ω
+of sort `Type u_1` in the application
+  hvan u x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:309:116: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:309:146: error: Application type mismatch: The argument
+  hX
+has type
+  ∀ (t : ℝ≥0) (x : Ω), ‖X t x‖ ≤ K + K * ↑T
+but is expected to have type
+  ∀ (t : ℝ≥0) (x : ?m.745), ‖?m.757 t x‖ ≤ K + K * ↑T
+in the application
+  @ItoData_comp_smooth_bdd ?m.745 ?m.746 ?m.747 ?m.748 ?m.749 (Fin 2) (Fin 1) (Fin.fintype 2) (instDecidableEqFin 2)
+    (Fin.fintype 1) (instDecidableEqFin 1) ?m.757 ?m.758 ?m.759 ?m.760 ?m.761 ?m.762 T (fun i u x hu => ?m.767)
+    (fun i j u x hu => ?m.774) ?m.777 (K + K * ↑T) hR hX
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:311:86: error: Application type mismatch: The argument
+  x
+has type
+  ?m.836 n
+of sort `Type` but is expected to have type
+  Ω
+of sort `Type u_1` in the application
+  hvan u x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:311:71: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:311:128: error: Application type mismatch: The argument
+  x
+has type
+  ?m.836 n
+of sort `Type` but is expected to have type
+  Ω
+of sort `Type u_1` in the application
+  hvan u x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:311:113: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeEndpointDraft.lean:311:143: error: Application type mismatch: The argument
+  hX
+has type
+  ∀ (t : ℝ≥0) (x : Ω), ‖X t x‖ ≤ K + K * ↑T
+but is expected to have type
+  ∀ (t : ℝ≥0) (x : ?m.836 n), ‖?m.841 n t x‖ ≤ K + K * ↑T
+in the application
+  @scalar_ItoData_bounds (?m.836 n) (?m.837 n) (?m.838 n) (?m.839 n) (?m.840 n) (Fin 2) (Fin.fintype 2)
+    (instDecidableEqFin 2) (?m.841 n) (?m.842 n) (?m.843 n) (?m.844 n) (?m.845 n) ?m.816 T (fun i u x hu => ?m.821)
+    (fun i j u x hu => ?m.828) ?m.831 (K + K * ↑T) hR hX

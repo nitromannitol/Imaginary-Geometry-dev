@@ -1,0 +1,740 @@
+commit 7b169672cf588825b86ffa3c62dcd0b4f4bcf528
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 08:36:49 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 08:36:49 2026 -0500
+
+    Prove actual pocket threshold profiles and fixed physical graph comparison.
+
+diff --git a/IGBlueprint/Lib/N5_2FixedGraph.lean b/IGBlueprint/Lib/N5_2FixedGraph.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..93b677e3af2aee610db2d96f35d5098d829f026e
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2FixedGraph.lean
+@@ -0,0 +1,59 @@
++import IGBlueprint.Lib.N5_2L
++import IGBlueprint.Lib.N4_1Mk
++import IGBlueprint.Lib.N4_1Stage
++import IGBlueprint.Lib.N4_1Seg
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1 IGBlueprint.Lib.N5_2L
++
++/-- The graph for the fixed physical cap may be chosen before the
++holder is observed. Every valid matched launch uses this same graph,
++including its avoided perturbations. -/
++theorem fixed_launch_graph {q : ℝ} (hq : 0<q) (h41 : ∀ (N : Nest) (A B : Launch), N.valid → A.valid N → B.valid N → A.matchesOn N q B →
++      Equivalent (A.experiment N q) (B.experiment N q) ∧
++      ∃ G, Measurable G ∧ A.agreement N q G ∧ B.agreement N q G)
++    {N : Nest} (hN : N.valid) {A : Launch} (hA : A.valid N)
++    (hself : A.matchesOn N q A) :
++    ∃ G : Fld N.middle.inside → Curve,Measurable G ∧ A.agreement N q G ∧
++      ∀ B : Launch,B.valid N → A.matchesOn N q B → B.agreement N q G := by
++  obtain ⟨_,G,hG,hAG,-⟩ := h41 N A A hN hA hA hself
++  refine ⟨G,hG,hAG,fun B hB hmatch=>?_⟩
++  exact agreement_transfer hG (h41 N A B hN hA hB hmatch).1
++    (experiment_aemeasurable hN hA hq) (experiment_aemeasurable hN hB hq) hAG
++
++/-- For an ambient word and a fixed valid physical nest, the
++unperturbed graph may be applied directly to the field of any
++deterministic matched coordinate. -/
++theorem fixed_ambient_graph {q : ℝ} (hq : 0<q) (h41 : ∀ (N : Nest) (A B : Launch), N.valid → A.valid N → B.valid N → A.matchesOn N q B →
++      Equivalent (A.experiment N q) (B.experiment N q) ∧
++      ∃ G, Measurable G ∧ A.agreement N q G ∧ B.agreement N q G)
++    {N : Nest} (hN : N.valid) {w : Word} (hw : w.ready) :
++    let A : Launch := ⟨w,id,fun _=>0⟩
++    ∃ G : Fld N.middle.inside → Curve, Measurable G ∧ A.agreement N q G ∧
++      ∀ B : Launch,B.valid N → A.matchesOn N q B →
++        ∀ᵐ H ∂B.word.field q,G (B.localField N q H)=B.segment N (graphPath q B.word H) := by
++  intro A
++  have hA : A.valid N := launch_valid_id hN hw
++  have hmatch : A.matchesOn N q A := fun _ _=>⟨Iff.rfl,⟨0,tendsto_const_nhds,tendsto_const_nhds⟩,fun _=>rfl⟩
++  obtain ⟨G,hG,hAG,hBG⟩ := fixed_launch_graph hq h41 hN hA hmatch
++  refine ⟨G,hG,hAG,fun B hb hm=>?_⟩
++  have hw' := hb.1.1
++  have hg : FieldGraph q B.word (graphPath q B.word) := Classical.epsilon_spec (N4_1Stage.exists_fieldGraph hq hw')
++  let Φ := fun g : HField=>(graphPath q B.word g,g)
++  have hΦm : Measurable Φ := hg.1.prodMk measurable_id
++  have he : (B.word.field q).map Φ=paired q B.word := by
++    rw [←paired_snd' hq hw',Measure.map_map hΦm measurable_snd]
++    conv_rhs => rw [←Measure.map_id (μ := paired q B.word)]
++    apply Measure.map_congr
++    filter_upwards [hg.2] with p hp
++    show (graphPath q B.word p.2,p.2)=p
++    rw [hp]
++  have hae := (hBG B hb hm).1
++  rw [←he] at hae
++  exact ae_of_ae_map hΦm.aemeasurable hae
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2InverseLift.lean b/IGBlueprint/Lib/N5_2InverseLift.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c829283e810e114d9b772d25820e903e3cd58189
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2InverseLift.lean
+@@ -0,0 +1,41 @@
++import IGBlueprint.Geometry
++import Mathlib.Analysis.Complex.CauchyIntegral
++import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
++import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint
++
++/-- A conformal inverse has the negative of the original real lift at
++its actual inverse point, with no ambiguity by a multiple of two pi. -/
++theorem inverse_lift {U V : Set ℂ} (hU : IsOpen U) (hV : IsOpen V)
++    {f g : ℂ → ℂ} {a : ℂ → ℝ} (hf : DifferentiableOn ℂ f U)
++    (hL : Lift U f a) (hgf : LeftInvOn g f U) (hfg : RightInvOn g f V)
++    (hgm : MapsTo g V U) : DifferentiableOn ℂ g V ∧ Lift V g (fun z=> -a (g z)) := by
++  have hd (z : ℂ) (hz : z∈V) : HasDerivAt g (deriv f (g z))⁻¹ z := by
++    have hx := hgm hz
++    have hfa := hf.analyticAt (hU.mem_nhds hx)
++    have he : ∀ᶠ x in 𝓝 (g z),g (f x)=x := Filter.mem_of_superset (hU.mem_nhds hx) (fun _ h=>hgf h)
++    have h := hfa.hasStrictDerivAt.to_local_left_inverse (hL.2 _ hx).1 he
++    rw [hfg hz] at h
++    exact h.hasDerivAt
++  have hgd : DifferentiableOn ℂ g V := fun z hz=>(hd z hz).differentiableAt.differentiableWithinAt
++  refine ⟨hgd, (hL.1.comp hgd.continuousOn hgm).neg,fun z hz=>?_⟩
++  rw [(hd z hz).deriv]
++  obtain ⟨hne,he⟩ := hL.2 (g z) (hgm hz)
++  refine ⟨inv_ne_zero hne,?_⟩
++  have hcis : cis (-a (g z))=(cis (a (g z)))⁻¹ := by
++    unfold cis
++    rw [←Complex.exp_neg]
++    congr 1
++    push_cast
++    ring
++  rw [norm_inv,Complex.ofReal_inv,hcis]
++  calc (deriv f (g z))⁻¹ = (((‖deriv f (g z)‖:ℝ):ℂ)*cis (a (g z)))⁻¹ := congrArg Inv.inv he
++    _ = _ := by rw [mul_inv_rev,mul_comm]
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2MappedFlared.lean b/IGBlueprint/Lib/N5_2MappedFlared.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..de7419c95f6409e6aa2bcbaaf55db6fc53136b3d
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2MappedFlared.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N5_2MappedCap
++import IGBlueprint.Lib.N4_6FlaredCap
++import IGBlueprint.Lib.N4_1ClosedCurveMap
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1 IGBlueprint.Lib.N4_6FlaredCap
++
++/-- A conformal embedding regular on the closed flared cap supplies a
++smooth image edge, including transverse real endpoints. -/
++theorem mapped_flared_edge {c m h ρ : ℝ} (hm : 0 ≤ m) (hh : 0<h) (hρ : 0<ρ)
++    {g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hg : DifferentiableOn ℂ g U)
++    (hγ : MapsTo (flaredArcF c m h ρ) unitInterval U)
++    (hi : InjOn g (flaredArcF c m h ρ '' unitInterval))
++    (hH : ∀ t∈Ioo (0:ℝ) 1,0<(g (flaredArcF c m h ρ t)).im)
++    (h0 : (g (flaredArcF c m h ρ 0)).im=0)
++    (h1 : (g (flaredArcF c m h ρ 1)).im=0)
++    (hd0 : ∃ R : ℝ,0<R ∧ deriv g (flaredArcF c m h ρ 0)=R)
++    (hd1 : ∃ R : ℝ,0<R ∧ deriv g (flaredArcF c m h ρ 1)=R) :
++    PieceSmoothCrosscut (Curve.ofFun (pt ∘ g ∘ flaredArcF c m h ρ)) := by
++  let γ := flaredArcF c m h ρ
++  let f := g ∘ γ
++  have hγd : ContDiff ℝ ⊤ γ := contDiff_flaredArcF c m h ρ
++  have hfd : ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f unitInterval :=
++    ((hg.contDiffOn hU).restrict_scalars ℝ).comp (hγd.of_le le_top).contDiffOn hγ
++  have hγi : InjOn γ unitInterval := by
++    intro s hs t ht he
++    exact congrArg Subtype.val (flaredRaw_inj hm hh hρ (show flaredRaw c m h ρ ⟨s,hs⟩=flaredRaw c m h ρ ⟨t,ht⟩ from congrArg pt he))
++  have hfi : InjOn f unitInterval := fun s hs t ht he=>hγi hs ht (hi (mem_image_of_mem _ hs) (mem_image_of_mem _ ht) he)
++  let p : RawCurve := ⟨fun u=>pt (f u),OnePoint.continuous_coe.comp (continuousOn_iff_continuous_restrict.1 hfd.continuousOn)⟩
++  have hp : Function.Injective p := fun s t he=>Subtype.ext (hfi s.2 t.2 (OnePoint.coe_injective he))
++  have he : Curve.ofFun (pt ∘ f)=Curve.ofRaw p := N1_2.ofFun_eq_ofRaw fun _=>rfl
++  have hderiv (s : ℝ) (hs : s∈unitInterval) (hds : ∃ R : ℝ,0<R ∧ deriv g (γ s)=R)
++      (hγs : (derivWithin γ unitInterval s).im≠0) : (derivWithin f unitInterval s).im≠0 := by
++    obtain ⟨R,hR,he⟩ := hds
++    have hg' := (hg.differentiableAt (hU.mem_nhds (hγ hs))).hasDerivAt
++    have hγ' := (hγd.differentiable (by simp) s).hasDerivAt
++    have hf' := hg'.scomp s hγ'
++    rw [hf'.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one s hs),he]
++    rw [hγ'.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one s hs)] at hγs
++    change (deriv γ s*(R:ℂ)).im≠0
++    rw [Complex.mul_im,Complex.ofReal_im,Complex.ofReal_re,mul_zero,zero_add]
++    exact mul_ne_zero hγs hR.ne'
++  refine ⟨⟨?_,?_,?_,?_⟩,f,hfd.continuousOn,hfi,rfl,
++    ⟨1,fun i=>(i:ℝ),Nat.strictMono_cast,Nat.cast_zero,Nat.cast_one,?_⟩,?_,?_⟩
++  · rw [he]; exact N4_5B.simple_ofRaw hp
++  · rw [he,N4_5B.openTrace_ofRaw hp]
++    rintro _ ⟨t,ht,rfl⟩
++    exact ⟨f t,hH t ht,rfl⟩
++  · rw [he,N4_3Rep.start_ofRaw]
++    have he0 : f 0=((f 0).re:ℂ) := Complex.ext rfl (by exact h0)
++    change pt (f 0)∈frontier half
++    rw [he0]
++    exact N17_2Far.pt_real_mem _
++  · rw [he,N4_3Rep.finish_ofRaw]
++    have he1 : f 1=((f 1).re:ℂ) := Complex.ext rfl (by exact h1)
++    change pt (f 1)∈frontier half
++    rw [he1]
++    exact N17_2Far.pt_real_mem _
++  · intro i hi
++    have hi0 : i=0 := Nat.lt_one_iff.1 hi
++    subst i
++    simpa using hfd
++  · apply hderiv 0 ⟨le_rfl,zero_le_one⟩ hd0
++    rw [flaredArc_deriv_im c m h ρ 0 ⟨le_rfl,zero_le_one⟩,N6_3Nest.derivWithin_arcF ρ ⟨le_rfl,zero_le_one⟩,N6_3Nest.arcF_zero]
++    simp [hh.ne',hρ.ne',Real.pi_ne_zero]
++  · apply hderiv 1 ⟨zero_le_one,le_rfl⟩ hd1
++    rw [flaredArc_deriv_im c m h ρ 1 ⟨zero_le_one,le_rfl⟩,N6_3Nest.derivWithin_arcF ρ ⟨zero_le_one,le_rfl⟩,N6_3Nest.arcF_one]
++    simp [hh.ne',hρ.ne',Real.pi_ne_zero]
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PhysicalCapFamily.lean b/IGBlueprint/Lib/N5_2PhysicalCapFamily.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed9092aa23b55af93b9ac0a774d24d65dc5d164b
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PhysicalCapFamily.lean
+@@ -0,0 +1,66 @@
++import IGBlueprint.Lib.N5_2CountableCaps
++import IGBlueprint.Lib.N4_1Seg
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable
++
++/-- The inner cap's relative interior in the closed half-plane includes
++its open flat as well as its two-dimensional interior. -/
++def innerRelative (N : Nest) : Set (closure half) :=
++  interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside))
++
++/-- The compact outer region in the closed half-plane. -/
++def outerRelative (N : Nest) : Set (closure half) :=
++  Subtype.val ⁻¹' closure (onSphere N.outer.inside)
++
++/-- Countably many fixed physical nests suffice to enclose compact
++prefixes that are buffered within any admissible physical nest. -/
++theorem countable_physical_nests :
++    ∃ F : Set {N : Nest // N.valid},F.Countable ∧
++      ∀ N : {N : Nest // N.valid},∀ K V : Set (closure half),IsCompact K → IsOpen V →
++        K⊆innerRelative N.val → outerRelative N.val⊆V →
++        ∃ M∈F,K⊆innerRelative M.val ∧ outerRelative M.val⊆V := by
++  haveI : CompactSpace (closure half : Set Sph) := isCompact_iff_compactSpace.1 (isClosed_closure.isCompact)
++  exact countable_buffer_family (fun N : {N : Nest // N.valid}=>innerRelative N.val)
++    (fun N=>outerRelative N.val) (fun _=>isOpen_interior)
++    (fun _=>(isClosed_closure.preimage continuous_subtype_val).isCompact)
++
++/-- Away from the cap edge, every point of the inner closed cap lies
++in the relative interior, including a genuine point of the flat. -/
++theorem innerRelative_of_mem {N : Nest} (hN : N.valid) {z : closure half}
++    (hz : z.val∈closure (onSphere N.inner.inside)) (he : z.val∉N.inner.edge.trace) :
++    z∈innerRelative N := by
++  change z∈interior (Subtype.val ⁻¹' closure (onSphere N.inner.inside))
++  apply mem_interior_iff_mem_nhds.2
++  by_cases h : z.val∈onSphere N.inner.inside
++  · exact mem_of_superset ((isOpen_onSphere _).preimage continuous_subtype_val |>.mem_nhds h)
++      (preimage_mono subset_closure)
++  have hfront : z.val∈frontier (onSphere N.inner.inside) := (isOpen_onSphere _).frontier_eq.symm ▸ ⟨hz,h⟩
++  rw [frontier_of_valid hN.1] at hfront
++  obtain ⟨x,hx,hxe⟩ := hfront.resolve_left he
++  obtain ⟨ε,hε,_,hhalf⟩ := nhd_inside hN.1 hx (hxe ▸ he)
++  let V := pt '' Metric.ball (x:ℂ) ε
++  have hVo : IsOpen V := OnePoint.isOpenEmbedding_coe.isOpenMap _ Metric.isOpen_ball
++  have hzV : z.val∈V := ⟨x,Metric.mem_ball_self hε,hxe⟩
++  refine mem_of_superset ((hVo.preimage continuous_subtype_val).mem_nhds hzV) ?_
++  intro w hw
++  obtain ⟨v,hv,hve⟩ := hw
++  have hbar : 0 ≤ v.im := by
++    have he : pt v∈closure half := hve.symm ▸ w.property
++    have hvcl : v∈closure H := by
++      rw [OnePoint.isOpenEmbedding_coe.isEmbedding.closure_eq_preimage_closure_image]
++      exact he
++    change v∈closure QuantumZipper.H at hvcl
++    rw [InteractingSLE.closure_H] at hvcl
++    exact hvcl
++  change w.val∈closure (onSphere N.inner.inside)
++  rw [←hve]
++  exact hhalf v hv hbar
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketField.lean b/IGBlueprint/Lib/N5_2PocketField.lean
+index 88d4aedf800777cf6839f5a5a72f1c1e26727154..98e4c460b5a45388587aef0f035d191913d4a30c 100644
+--- a/IGBlueprint/Lib/N5_2PocketField.lean
++++ b/IGBlueprint/Lib/N5_2PocketField.lean
+@@ -1,4 +1,4 @@
+-import IGBlueprint.Lib.N5_3ExteriorWord
++import IGBlueprint.Lib.N5_3PocketWordAssemble
+ import IGBlueprint.Lib.N5_2WeightRead
+ import IGBlueprint.Lib.N2_3Couple
+ import IGBlueprint.Lib.N4_1Mk
+@@ -19,6 +19,58 @@ private theorem heights_cum_formula {w : Word} (hw : w.ordered) (k : ℝ) {x : 
+   · rw [if_neg h,abs_of_nonneg (le_of_not_gt h)]
+     exact heights_right hw k (le_of_not_gt h)
+ 
++/-- The component word reads the genuine boundary heights away from the
++finite pulled candidates. -/
++theorem pocketWord_heights_eqOn {k : ℝ} {c : Curve} {p : Pocket} {w : Word}
++    (hw : w.ordered) (hp : p.ofChord c) :
++    EqOn ((pocketWord p w (-2)).heights k) (p.pocketHeights w k) (p.changes w)ᶜ := by
++  let u := pocketWord p w (-2)
++  have hm := pocket_atReal_strictMono hp
++  have hordered := pocketWord_ordered hp hm w (-2)
++  have hmark : u.marks ⊆ p.changes w := pocketWord_marks hp hw _
++  intro x hx
++  have hx0 : x ≠ 0 := fun he => hx (he ▸ mem_insert _ _)
++  have hxm : x ∉ u.marks := fun h => hx (hmark h)
++  rw [heights_cum_formula hordered k hxm]
++  unfold Pocket.pocketHeights
++  by_cases hxr : x ∈ p.side.ray
++  · rw [if_pos hxr]
++    have hxm' : p.atReal x ∉ w.marks := fun hh => hx (Or.inr ⟨hxr,hh⟩)
++    rw [heights_cum_formula hw k hxm']
++    have hxR : p.atReal x ∈ p.side.ray := (N4_5ZE.base_pt hp hxr).2
++    have he : p.side.sign*|x|=x := by
++      cases hs : p.side with
++      | left => simp [hs,Side.sign,abs_of_neg (N4_5ZI.ray_left hs hxr)]
++      | right => simp [hs,Side.sign,abs_of_pos (N4_5ZI.ray_right hs hxr)]
++    have hreadx := pocketWord_cum_pos hp hm w (-2) (abs_pos.2 hx0)
++    unfold pocketRadius at hreadx
++    rw [he] at hreadx
++    cases hs : p.side with
++    | left =>
++      have hx' := N4_5ZI.ray_left hs hxr
++      have hy' := N4_5ZI.ray_left hs hxR
++      simp only [hs] at hreadx
++      rw [if_pos hx',if_pos hy',hreadx]
++    | right =>
++      have hx' := N4_5ZI.ray_right hs hxr
++      have hy' := N4_5ZI.ray_right hs hxR
++      simp only [hs] at hreadx
++      rw [if_neg hx'.not_gt,if_neg hy'.not_gt,hreadx]
++  · rw [if_neg hxr]
++    have hother := pocketWord_other_cum p w (-2) |x| (abs_nonneg _)
++    cases hs : p.side with
++    | left =>
++      have hx' : 0 ≤ x := N4_5ZI.not_ray_left hs hxr
++      simp only [hs,Side.opp] at hother
++      rw [if_neg hx'.not_gt,hother]
++      simp [Side.sign]; ring
++    | right =>
++      have hx' : x ≤ 0 := N4_5ZI.not_ray_right hs hxr
++      have hx'' : x < 0 := lt_of_le_of_ne hx' hx0
++      simp only [hs,Side.opp] at hother
++      rw [if_pos hx'',hother]
++      simp [Side.sign]; ring
++
+ /-- The actual unshifted component field is represented by its pulled
+ genuine marks, with a constant minus-two cumulative on the path bank. -/
+ theorem eligible_pocket_field_law {k : ℝ} {c : Curve} {p : Pocket} {w : Word}
+@@ -28,46 +80,8 @@ theorem eligible_pocket_field_law {k : ℝ} {c : Curve} {p : Pocket} {w : Word}
+   have hg := hP.1 p hp
+   have hp := hp.1
+   let u := pocketWord p w (-2)
+-  have hread := pocketWord_reads hp w (-2)
+   have hmark : u.marks ⊆ p.changes w := pocketWord_marks hp hw _
+-  have hE : EqOn (u.heights k) (p.pocketHeights w k) (p.changes w)ᶜ := by
+-    intro x hx
+-    have hx0 : x ≠ 0 := fun he => hx (he ▸ mem_insert _ _)
+-    have hxm : x ∉ u.marks := fun h => hx (hmark h)
+-    rw [heights_cum_formula hread.1 k hxm]
+-    unfold Pocket.pocketHeights
+-    by_cases hxr : x ∈ p.side.ray
+-    · rw [if_pos hxr]
+-      have hxm' : p.atReal x ∉ w.marks := fun hh => hx (Or.inr ⟨hxr,hh⟩)
+-      rw [heights_cum_formula hw k hxm']
+-      have hxR : p.atReal x ∈ p.side.ray := (N4_5ZE.base_pt hp hxr).2
+-      have hreadx := hread.2.2 x hxr
+-      unfold Pocket.read at hreadx
+-      cases hs : p.side with
+-      | left =>
+-        have hx' := N4_5ZI.ray_left hs hxr
+-        have hy' := N4_5ZI.ray_left hs hxR
+-        simp only [hs] at hreadx
+-        rw [if_pos hx',if_pos hy',hreadx]
+-      | right =>
+-        have hx' := N4_5ZI.ray_right hs hxr
+-        have hy' := N4_5ZI.ray_right hs hxR
+-        simp only [hs] at hreadx
+-        rw [if_neg hx'.not_gt,if_neg hy'.not_gt,hreadx]
+-    · rw [if_neg hxr]
+-      have hother := hread.2.1 |x| (abs_nonneg _)
+-      cases hs : p.side with
+-      | left =>
+-        have hx' : 0 ≤ x := N4_5ZI.not_ray_left hs hxr
+-        simp only [hs,Side.opp] at hother
+-        rw [if_neg hx'.not_gt,hother]
+-        simp [Side.sign]; ring
+-      | right =>
+-        have hx' : x ≤ 0 := N4_5ZI.not_ray_right hs hxr
+-        have hx'' : x < 0 := lt_of_le_of_ne hx' hx0
+-        simp only [hs,Side.opp] at hother
+-        rw [if_pos hx'',hother]
+-        simp [Side.sign]; ring
++  have hE := pocketWord_heights_eqOn (k := k) hw hp
+   have hm := N4_1.mean_spec' k u
+   have hm' : InteractingSLE.IsBoundedHarmonicExtension (p.pocketHeights w k) (p.changes w) (u.mean k) :=
+     ⟨hm.1,hm.2.1,fun x hx => by rw [←hE hx]; exact hm.2.2 x (fun hz => hx (hmark hz))⟩
+@@ -109,6 +123,6 @@ theorem gff_eligible_pocket {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
+     InteractingSLE.IsGFFWithBoundaryData P (p.inPocket k)
+       (wordSteps k (pocketWord p w (-2))).value (wordSteps k (pocketWord p w (-2))).changes := by
+   have hLaw := eligible_pocket_field_law hw hp hP
+-  exact gff_wordSteps hk (pocketWord_reads hp.1 w (-2)).1 (hP.1 p hp).1 hLaw.2
++  exact gff_wordSteps hk (pocketWord_ordered hp.1 (pocket_atReal_strictMono hp.1) w (-2)) (hP.1 p hp).1 hLaw.2
+ 
+ end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketProfile.lean b/IGBlueprint/Lib/N5_2PocketProfile.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..299a87dd52aeecc8b0f96673c69f7101febfe577
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketProfile.lean
+@@ -0,0 +1,185 @@
++import IGBlueprint.Lib.N5_2PocketField
++import IGBlueprint.Lib.N5_2ProfileHeight
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Classical
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N5_3
++
++/-- An open interval assertion about finite piecewise constant data extends
++across any additional finite set of excluded candidates away from its marks. -/
++theorem height_pred_of_finite_exception {b : Steps} (hb : b.valid) {S U : Set ℝ}
++    (hS : S.Finite) (hU : IsOpen U) {P : ℝ → Prop}
++    (hP : ∀ y∈U,y∉S → P (b.value y)) {y : ℝ} (hy : y∈U) (hyJ : y∉b.changes) : P (b.value y) := by
++  have he : ∀ᶠ z in 𝓝[>] y,z∈U ∧ z∉S ∧ b.value z=b.value y := by
++    filter_upwards [nhdsWithin_le_nhds (hU.mem_nhds hy),eventually_nmem hS y,
++      nhdsWithin_le_nhds (hb y hyJ)] with z hz hs he
++    exact ⟨hz,hs,he⟩
++  obtain ⟨z,hz,hs,heq⟩ := he.exists
++  rw [←heq]
++  exact hP z hz hs
++
++/-- Reading the same boundary datum in the genuine pocket base and at
++the second ambient seed agrees off a single finite set of candidates. -/
++theorem pocket_height_read {k u v θ : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    {c : Curve} {p : Pocket} (hp : p.ofChord c) :
++    let a := b.word k u θ
++    let B := b.word k v θ
++    let d := wordSteps k (pocketWord p a (-2))
++    ∃ S : Set ℝ,S.Finite ∧ ∀ y∈p.side.ray,y∉S →
++      let z := p.atReal y-(v-u)
++      d.value y=B.heights k z ∧ realPt (z+v-u)∈p.base ∧ z∉B.marks ∧
++      d.value y=b.value (p.atReal y+u)+θ*QuantumZipper.chiC k := by
++  intro a B d
++  have ha := word_ordered b k u θ
++  have hmono := pocket_atReal_strictMono hp
++  let E := a.marks ∪ B.marks ∪ {y | y+u∈b.changes}
++  -- The original finite candidate set is pulled back injectively on the genuine ray.
++  have hE : E.Finite := ((marks_finite a).union (marks_finite B)).union
++    ((b.changes.finite_toSet).preimage (fun y _ z _ h=>add_right_cancel h))
++  let S := insert 0 {y∈p.side.ray | p.atReal y∈E ∪ {z | z-(v-u)∈B.marks}}
++  have hS : S.Finite := by
++    have hE' : (E ∪ {z : ℝ | z-(v-u)∈B.marks}).Finite := hE.union
++      ((marks_finite B).preimage (fun y _ z _ h=>by linarith))
++    apply Set.Finite.insert
++    apply Set.Finite.of_finite_image (s := {y∈p.side.ray | p.atReal y∈E ∪ {z | z-(v-u)∈B.marks}})
++      (f := p.atReal) (hE'.subset ?_) (hmono.injOn.mono fun _ hy=>hy.1)
++    rintro _ ⟨y,hy,rfl⟩
++    exact hy.2
++  refine ⟨S,hS,?_⟩
++  intro y hyr hyS z
++  have hyE : p.atReal y∉E ∪ {z | z-(v-u)∈B.marks} := fun he=>hyS (Or.inr ⟨hyr,he⟩)
++  have hya : p.atReal y∉a.marks := fun he=>hyE (Or.inl (Or.inl (Or.inl he)))
++  have hyJ : p.atReal y+u∉b.changes := fun he=>hyE (Or.inl (Or.inr he))
++  have hzJ : z+v∉b.changes := by
++    have he : z+v=p.atReal y+u := by dsimp [z]; ring
++    rwa [he]
++  have hpmark : y∉p.changes a := by
++    rintro (rfl|⟨_,hm⟩)
++    · exact hyS (Or.inl rfl)
++    · exact hya hm
++  have hy0 : p.atReal y≠0 := fun he=>hya (Or.inl he)
++  have hzM : z∉B.marks := fun he=>hyE (Or.inr he)
++  have hz0 : z≠0 := fun he=>hzM (Or.inl he)
++  have hv : d.value y=b.value (p.atReal y+u)+θ*QuantumZipper.chiC k := by
++    change (pocketWord p a (-2)).heights k y=_
++    rw [pocketWord_heights_eqOn (k := k) ha hp hpmark,Pocket.pocketHeights,if_pos hyr]
++    exact heights_flowWord hk hb u θ _ hy0 hyJ
++  refine ⟨?_,?_,hzM,hv⟩
++  · rw [hv,heights_flowWord hk hb v θ z hz0 hzJ]
++    rw [show z+v=p.atReal y+u from by dsimp [z]; ring]
++  · have he : z+v-u=p.atReal y := by dsimp [z]; ring
++    have he' : p.chart (realPt y)=realPt (p.atReal y) := (N4_5ZE.base_pt hp hyr).1
++    rw [he,←he']
++    exact ⟨realPt y,⟨y,hyr,rfl⟩,rfl⟩
++
++/-- The physical base of the pocket lies on the admissible sides of the
++second seed. On a left pocket its local continuation has the unique
++minus-two right threshold at the entry vertex. -/
++theorem left_pocket_profile {k u v θ : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    {c : Curve} {p : Pocket} (hp : p.ofChord c) (hs : p.side=.left)
++    {x : ℝ} (hx : x<0) (h0 : p.chart (realPt x)=realPt (v-u))
++    (hstrict : ∀ s : Side,∀ z∈s.ray,realPt (z+v-u)∈p.base → -2<(b.word k v θ).cum s |z|) :
++    let d := wordSteps k (pocketWord p (b.word k u θ) (-2))
++    let w := d.word k x 0
++    (∀ i : Fin w.right.length,w.xR i ≤ -x) ∧ w.cum .right (-x)= -2 ∧
++    (∀ r,0 ≤ r → r< -x → -2<w.cum .right r) ∧ (∀ r,0 ≤ r → -2<w.cum .left r) := by
++  intro d w
++  let a := b.word k u θ
++  let B := b.word k v θ
++  have ha := word_ordered b k u θ
++  have hB := word_ordered b k v θ
++  have hlam := lam_pos hk
++  have hmono := pocket_atReal_strictMono hp
++  have hxray : x∈p.side.ray := by simp [hs,Side.ray,Side.sign,hx]
++  have hx0 : p.atReal x=v-u := by rw [Pocket.atReal,h0]; rfl
++  obtain ⟨S,hS,hreads⟩ := pocket_height_read (v := v) (u := u) (θ := θ) hk hb hp
++  have hleft (y : ℝ) (hy : y<x) (hyJ : y∉d.changes) : d.value y<lam k := by
++    apply height_pred_of_finite_exception (wordSteps_valid k _) hS isOpen_Iio (P := fun a=>a<lam k) ?_ hy hyJ
++    intro t ht htS
++    have htn : t<0 := ht.trans hx
++    obtain ⟨he,hbase,hm,_⟩ := hreads t (by simp [hs,Side.ray,Side.sign,htn]) htS
++    let z := p.atReal t-(v-u)
++    have hz : z<0 := by
++      have hm := hmono (show t∈p.side.ray from by simp [hs,Side.ray,Side.sign,htn]) hxray ht
++      rw [hx0] at hm
++      dsimp [z]; linarith
++    have hc := hstrict .left z (by simp [Side.ray,Side.sign,hz]) hbase
++    rw [he,heights_left hB k hz (fun i hi=>hm (Or.inr (Or.inl ⟨i,hi⟩)))]
++    nlinarith [mul_pos hlam (show 0<2+B.cum .left |z| by linarith)]
++  have hright (y : ℝ) (hy : y∈Ioo x 0) (hyJ : y∉d.changes) : -lam k<d.value y := by
++    apply height_pred_of_finite_exception (wordSteps_valid k _) hS isOpen_Ioo (P := fun a=> -lam k<a) ?_ hy hyJ
++    intro t ht htS
++    obtain ⟨he,hbase,hm,_⟩ := hreads t (by simp [hs,Side.ray,Side.sign,ht.2]) htS
++    let z := p.atReal t-(v-u)
++    have hz : 0<z := by
++      have hm := hmono hxray (show t∈p.side.ray from by simp [hs,Side.ray,Side.sign,ht.2]) ht.1
++      rw [hx0] at hm
++      dsimp [z]; linarith
++    have hc := hstrict .right z (by simp [Side.ray,Side.sign,hz]) hbase
++    rw [he,heights_right hB k hz.le]
++    rw [abs_of_pos hz] at hc
++    nlinarith [mul_pos hlam (show 0<2+B.cum .right z by linarith)]
++  have hbank (y : ℝ) (hy : 0<y) (_ : y∉d.changes) : d.value y= -lam k := by
++    have hnot : y∉p.changes a := by simp [Pocket.changes,hs,Side.ray,Side.sign,hy.ne',hy.not_gt]
++    change (pocketWord p a (-2)).heights k y= -lam k
++    rw [pocketWord_heights_eqOn (k := k) ha hp hnot,Pocket.pocketHeights]
++    simp [hs,Side.ray,Side.sign,hy.not_gt]
++  exact right_profile_of_heights hk hx (wordSteps_valid k _) hleft hright hbank
++
++/-- The right pocket has the reflected unique illegal prefix. -/
++theorem right_pocket_profile {k u v θ : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    {c : Curve} {p : Pocket} (hp : p.ofChord c) (hs : p.side=.right)
++    {x : ℝ} (hx : 0<x) (h0 : p.chart (realPt x)=realPt (v-u))
++    (hstrict : ∀ s : Side,∀ z∈s.ray,realPt (z+v-u)∈p.base → -2<(b.word k v θ).cum s |z|) :
++    let d := wordSteps k (pocketWord p (b.word k u θ) (-2))
++    let w := d.word k x 0
++    (∀ i : Fin w.left.length,-w.xL i ≤ x) ∧ w.cum .left x= -2 ∧
++    (∀ r,0 ≤ r → r<x → -2<w.cum .left r) ∧ (∀ r,0 ≤ r → -2<w.cum .right r) := by
++  intro d w
++  let a := b.word k u θ
++  let B := b.word k v θ
++  have ha := word_ordered b k u θ
++  have hB := word_ordered b k v θ
++  have hlam := lam_pos hk
++  have hmono := pocket_atReal_strictMono hp
++  have hxray : x∈p.side.ray := by simp [hs,Side.ray,Side.sign,hx]
++  have hx0 : p.atReal x=v-u := by rw [Pocket.atReal,h0]; rfl
++  obtain ⟨S,hS,hreads⟩ := pocket_height_read (v := v) (u := u) (θ := θ) hk hb hp
++  have hright (y : ℝ) (hy : x<y) (hyJ : y∉d.changes) : -lam k<d.value y := by
++    apply height_pred_of_finite_exception (wordSteps_valid k _) hS isOpen_Ioi (P := fun a=> -lam k<a) ?_ hy hyJ
++    intro t ht htS
++    have htn : 0<t := hx.trans ht
++    obtain ⟨he,hbase,hm,_⟩ := hreads t (by simp [hs,Side.ray,Side.sign,htn]) htS
++    let z := p.atReal t-(v-u)
++    have hz : 0<z := by
++      have hm := hmono hxray (show t∈p.side.ray from by simp [hs,Side.ray,Side.sign,htn]) ht
++      rw [hx0] at hm
++      dsimp [z]; linarith
++    have hc := hstrict .right z (by simp [Side.ray,Side.sign,hz]) hbase
++    rw [he,heights_right hB k hz.le]
++    rw [abs_of_pos hz] at hc
++    nlinarith [mul_pos hlam (show 0<2+B.cum .right z by linarith)]
++  have hleft (y : ℝ) (hy : y∈Ioo 0 x) (hyJ : y∉d.changes) : d.value y<lam k := by
++    apply height_pred_of_finite_exception (wordSteps_valid k _) hS isOpen_Ioo (P := fun a=>a<lam k) ?_ hy hyJ
++    intro t ht htS
++    obtain ⟨he,hbase,hm,_⟩ := hreads t (by simp [hs,Side.ray,Side.sign,ht.1]) htS
++    let z := p.atReal t-(v-u)
++    have hz : z<0 := by
++      have hm := hmono (show t∈p.side.ray from by simp [hs,Side.ray,Side.sign,ht.1]) hxray ht.2
++      rw [hx0] at hm
++      dsimp [z]; linarith
++    have hc := hstrict .left z (by simp [Side.ray,Side.sign,hz]) hbase
++    rw [he,heights_left hB k hz (fun i hi=>hm (Or.inr (Or.inl ⟨i,hi⟩)))]
++    nlinarith [mul_pos hlam (show 0<2+B.cum .left |z| by linarith)]
++  have hbank (y : ℝ) (hy : y<0) (_ : y∉d.changes) : d.value y=lam k := by
++    have hnot : y∉p.changes a := by simp [Pocket.changes,hs,Side.ray,Side.sign,hy.ne,hy.not_gt]
++    change (pocketWord p a (-2)).heights k y=lam k
++    rw [pocketWord_heights_eqOn (k := k) ha hp hnot,Pocket.pocketHeights]
++    simp [hs,Side.ray,Side.sign,hy.not_gt]
++  exact left_profile_of_heights hk hx (wordSteps_valid k _) hright hleft hbank
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketTerminalLaw.lean b/IGBlueprint/Lib/N5_2PocketTerminalLaw.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d635a680909cd435990e44bbecaca167f0b6a9c
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketTerminalLaw.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N5_2PocketTerminal
++import IGBlueprint.Lib.N2_5NoDefect
++import IGBlueprint.Lib.N2_5Every
++import IGBlueprint.Lib.N4_5FrozenObserve
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology Finset
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint
++open IGBlueprint.Lib.N2_6 IGBlueprint.Lib.N2_7Life
++
++/-- The outermost illegal mark is swallowed at the actual finite terminal
++clock, almost surely under the stage law. -/
++theorem ae_terminal_swallows_right {q : ℝ} (hq : 0<q) {w : Word} (hw : w.ready)
++    {i : Fin w.right.length} (hi : 0<w.xR i) (hm : ∀ j : Fin w.right.length,j ≤ i)
++    (hR : w.total .right ≤ -2) (hprev : w.nearerLegal .right (w.xR i))
++    (hL : ∀ r,0 ≤ r → -2<w.cum .left r) (hLt : -2<w.total .left) :
++    ∀ᵐ a ∂stageLaw q w,a.life<⊤ ∧ a.toDrive.swallows (w.xR i) a.life.toNNReal := by
++  have hf := ae_finite_life_of_right_total hq hw hi hm hR hLt
++  obtain ⟨e,X,hRun,hLaw⟩ := isStageLaw_stageLaw hq hw.1
++  have hM : MeasurableSet {a : Stage | sigR (w.xR i) a.W=a.life} :=
++    measurableSet_eq_fun ((measurable_sigR _).comp N2_7Life.measurable_W) N2_7Life.measurable_life
++  have he : ∀ᵐ a ∂stageLaw q w,sigR (w.xR i) a.W=a.life := by
++    rw [←hLaw.2] at hf ⊢
++    apply (ae_map_iff hRun.1.aemeasurable hM).2
++    obtain ⟨hXm,⟨F,B,hP,hE⟩,hgen⟩ := hRun
++    filter_upwards [ae_of_ae_map hXm.aemeasurable hf,hgen,hE.2.2.2.2] with ω hfin hg hp
++    have hs := terminal_swallows_right hw hi hm hR hprev hL hp hg.1 hfin
++    have hsig := (swallows_iff_sigR (X ω).toDrive hg.1.1 hp.isForcePath.w_zero hi _).1 hs
++    exact hsig.2.2.trans (ENNReal.coe_toNNReal hfin.ne)
++  have hreg : ∀ᵐ a ∂stageLaw q w,a.toDrive.frozen w ∧ a.W 0=0 ∧ a.life≠0 := by
++    rw [←hLaw.2]
++    apply (ae_map_iff hRun.1.aemeasurable ?_).2
++    · obtain ⟨hXm,⟨F,B,hP,hE⟩,hgen⟩ := hRun
++      filter_upwards [hgen,hE.2.2.2.2] with ω hg hp
++      exact ⟨hg.1,hp.isForcePath.w_zero,fun h=>hw.2 (hp.isForcePath.threshold_of_eq_zero h)⟩
++    · exact (IGBlueprint.Lib.N2_3.measurable_toDrive (IGBlueprint.Lib.N4_5FrozenObserve.measurableSet_frozen w)).inter
++        ((measurableSet_eq_fun ((measurable_pi_apply 0).comp N2_7Life.measurable_W) measurable_const).inter
++        (measurableSet_eq_fun N2_7Life.measurable_life measurable_const).compl)
++  filter_upwards [hf,he,hreg] with a hfin hs hr
++  refine ⟨hfin,(swallows_iff_sigR a.toDrive hr.1.1 hr.2.1 hi _).2 ⟨?_,?_,?_⟩⟩
++  · exact (ENNReal.toNNReal_pos hr.2.2 hfin.ne).ne'
++  · exact (ENNReal.coe_toNNReal hfin.ne).le
++  · exact hs.trans (ENNReal.coe_toNNReal hfin.ne).symm
++
++/-- At exactly minus two the endpoint cannot be the last marked site;
++for a flowing parameter it is a real point strictly beyond that site. -/
++theorem ae_terminal_beyond_right {q : ℝ} (hq : flowing q) {w : Word} (hw : w.ready)
++    {i : Fin w.right.length} (hi : 0<w.xR i) (hm : ∀ j : Fin w.right.length,j ≤ i)
++    (hR : w.total .right= -2) (hprev : w.nearerLegal .right (w.xR i))
++    (hL : ∀ r,0 ≤ r → -2<w.cum .left r) (hLt : -2<w.total .left) :
++    ∀ᵐ a ∂stageLaw q w,a.life<⊤ ∧ (a.η a.life.toNNReal).im=0 ∧
++      w.xR i<(a.η a.life.toNNReal).re := by
++  have hcum : w.cum .right |w.xR i|=w.total .right := by
++    unfold Word.cum Word.total
++    apply Finset.sum_congr rfl
++    intro j _
++    change (if |w.xR j| ≤ |w.xR i| then w.ρR j else 0)=w.ρR j
++    rw [abs_of_nonneg (hw.1.2.2.2 j),abs_of_pos hi,if_pos (hw.1.2.2.1 (hm j))]
++  have hs := N2_5.n2_5_of_noDefect N2_5.seedNoDefect q w .right (w.xR i) hq.1 hw.1
++    (mem_sites_right.2 ⟨i,rfl⟩) (by simpa [Side.ray,Side.sign] using hi) hprev
++    (by rw [hcum,hR]; unfold crit; linarith [hq.2])
++  have hq' : ordinary q := ⟨hq.1,hq.2.le⟩
++  have ht := N2_8Four.n2_8_of_transfer q w hq' hw (N2_8Transfer.simpleTransfer hq' hw)
++  filter_upwards [ae_terminal_swallows_right hq.1 hw hi hm hR.le hprev hL hLt,hs,ht] with a ha hn hr
++  obtain ⟨hrec,hbound⟩ := hr.2.2 .right (w.xR i) (by simpa [Side.ray,Side.sign] using hi) _ ha.2
++  have hpos : 0<(a.η a.life.toNNReal).re := by simpa [N2_8.NewRecord,Side.ray,Side.sign] using hrec.2.1
++  rw [abs_of_pos hi,abs_of_pos hpos] at hbound
++  refine ⟨ha.1,hrec.1,lt_of_le_of_ne hbound ?_⟩
++  intro he
++  apply hn _ ha.2
++  apply Complex.ext
++  · simpa using he.symm
++  · simpa using hrec.1
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2ThresholdProfile.lean b/IGBlueprint/Lib/N5_2ThresholdProfile.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4675c4ec70a1b3291359babffc8eaa11c40aa937
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ThresholdProfile.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N5_2PocketTerminalLaw
++import IGBlueprint.Lib.N61_1B
++import IGBlueprint.Lib.N6_3Zero
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Finset
++open scoped ENNReal NNReal Classical
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint
++
++/-- A cumulative profile with its only illegal prefix at the finite
++right extreme satisfies the precise hypotheses of the terminal theorem. -/
++theorem ae_terminal_of_right_profile {q : ℝ} (hq : flowing q) {w : Word} (hw : w.ordered)
++    {R : ℝ} (hR : 0<R) (hmax : ∀ i : Fin w.right.length,w.xR i ≤ R)
++    (hcut : w.cum .right R= -2) (hprev : ∀ r,0 ≤ r → r<R → -2<w.cum .right r)
++    (hleft : ∀ r,0 ≤ r → -2<w.cum .left r) :
++    ∀ᵐ a ∂stageLaw q w,a.life<⊤ ∧ (a.η a.life.toNNReal).im=0 ∧ R<(a.η a.life.toNNReal).re := by
++  have hready : w.ready := IGBlueprint.Lib.N61_1.ready_of hw fun s=>by
++    cases s
++    · exact hleft 0 le_rfl
++    · exact hprev 0 le_rfl hR
++  have htot : w.total .right= -2 := by
++    have he : w.cum .right R=w.total .right := by
++      unfold Word.cum Word.total
++      apply Finset.sum_congr rfl
++      intro j _
++      change (if |w.xR j| ≤ R then w.ρR j else 0)=w.ρR j
++      rw [abs_of_nonneg (hw.2.2.2 j),if_pos (hmax j)]
++    exact he.symm.trans hcut
++  have hne : w.right.length≠0 := by
++    intro hz
++    have he : w.total .right=0 := by
++      unfold Word.total
++      change (∑ i : Fin w.right.length,w.ρR i)=0
++      haveI : IsEmpty (Fin w.right.length) := ⟨fun i=>Nat.not_lt_zero i.val (hz ▸ i.isLt)⟩
++      simp
++    linarith
++  let i : Fin w.right.length := ⟨w.right.length-1,by omega⟩
++  have hm (j : Fin w.right.length) : j ≤ i := by
++    change j.val ≤ w.right.length-1
++    omega
++  have he : w.xR i=R := by
++    refine le_antisymm (hmax i) (le_of_not_gt fun hlt=>?_)
++    have hprev' := hprev (w.xR i) (hw.2.2.2 i) hlt
++    have hcum : w.cum .right (w.xR i)=w.total .right := by
++      unfold Word.cum Word.total
++      apply Finset.sum_congr rfl
++      intro j _
++      change (if |w.xR j| ≤ w.xR i then w.ρR j else 0)=w.ρR j
++      rw [abs_of_nonneg (hw.2.2.2 j),if_pos (hw.2.2.1 (hm j))]
++    linarith
++  have hLt : -2<w.total .left := by
++    obtain ⟨r,hr,he⟩ := IGBlueprint.Lib.N6_3.exists_cum_eq_total w .left
++    rw [←he]
++    exact hleft r hr
++  have h := ae_terminal_beyond_right hq hready (i := i) (by rw [he]; exact hR) hm htot
++    (by unfold Word.nearerLegal; rw [he,abs_of_pos hR]; exact hprev) hleft hLt
++  simpa only [he] using h
++
++end IGBlueprint.Lib.N5_2

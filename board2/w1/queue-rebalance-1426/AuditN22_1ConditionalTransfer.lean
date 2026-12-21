@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ConditionalTransfer
+#print axioms IGBlueprint.Lib.N22_1.conditional_transfer_of_seam

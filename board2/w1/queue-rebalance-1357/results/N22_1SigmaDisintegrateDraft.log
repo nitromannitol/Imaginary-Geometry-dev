@@ -1,0 +1,64 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateDraft.lean:25:52: error(lean.unknownIdentifier): Unknown constant `MeasureTheory.Measure.absolutelyContinuous_toFinite`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateDraft.lean:27:78: error(lean.unknownIdentifier): Unknown constant `MeasureTheory.Measure.toFinite_absolutelyContinuous`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateDraft.lean:29:32: error: unsolved goals
+Ω H Y : Type
+inst✝⁵ : MeasurableSpace Ω
+inst✝⁴ : MeasurableSpace H
+inst✝³ : MeasurableSpace Y
+inst✝² : StandardBorelSpace Y
+inst✝¹ : Nonempty Y
+P : Measure Ω
+A : Ω → H
+F : Ω → Y
+hA : Measurable A
+hF : Measurable F
+inst✝ : SigmaFinite (Measure.map A P)
+J : Measure (H × Y) := Measure.map (fun x => (A x, F x)) P
+μ : Measure H := Measure.map A P
+hJ : J.fst = μ
+d : H → ℝ≥0∞ := ∂μ.toFinite/∂μ
+hd : Measurable d
+hd0 : ∀ᵐ (x : H) ∂μ, d x ≠ 0
+hdt : ∀ᵐ (x : H) ∂μ, d x ≠ ∞
+hμ : μ.withDensity d = μ.toFinite
+R : Measure (H × Y) := J.withDensity (d ∘ Prod.fst)
+S : Set H
+hS : MeasurableSet S
+⊢ ∫⁻ (a : H × Y) in Prod.fst ⁻¹' S, (d ∘ Prod.fst) a ∂J = ∫⁻ (x : H × Y) in Prod.fst ⁻¹' S, d x.1 ∂J
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateDraft.lean:34:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateDraft.lean:37:47: error(lean.unknownIdentifier): Unknown constant `MeasureTheory.Measure.compProd_fst_condKernel`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaDisintegrateDraft.lean:19:61: error: unsolved goals
+Ω H Y : Type
+inst✝⁵ : MeasurableSpace Ω
+inst✝⁴ : MeasurableSpace H
+inst✝³ : MeasurableSpace Y
+inst✝² : StandardBorelSpace Y
+inst✝¹ : Nonempty Y
+P : Measure Ω
+A : Ω → H
+F : Ω → Y
+hA : Measurable A
+hF : Measurable F
+inst✝ : SigmaFinite (Measure.map A P)
+J : Measure (H × Y) := Measure.map (fun x => (A x, F x)) P
+μ : Measure H := Measure.map A P
+hJ : J.fst = μ
+d : H → ℝ≥0∞ := ∂μ.toFinite/∂μ
+hd : Measurable d
+hd0 : ∀ᵐ (x : H) ∂μ, d x ≠ 0
+hdt : ∀ᵐ (x : H) ∂μ, d x ≠ ∞
+hμ : μ.withDensity d = μ.toFinite
+R : Measure (H × Y) := J.withDensity (d ∘ Prod.fst)
+hR : R.fst = μ.toFinite
+this : IsFiniteMeasure R
+K : Kernel H Y := R.condKernel
+hK : IsMarkovKernel K
+hpair : R = μ.toFinite ⊗ₘ K
+⊢ ∃ K, ∃ (_ : IsMarkovKernel K), Given P A F ⇑K

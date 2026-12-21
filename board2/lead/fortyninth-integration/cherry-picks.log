@@ -1,0 +1,16 @@
+[ig-lead e134bd0b] Read the full reference scalar and successful scaled local observation
+ Date: Sun Dec 20 05:49:32 2026 -0500
+ 9 files changed, 745 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientFullReferenceLaw.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordPrefixVersion.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceClosedStop.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceDilationRecord.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceFullIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceRecordStopRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceScaledSuccess.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceSuccessRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceSuccessfulCap.lean
+[ig-lead 0e2f98a5] Identify the actual normalized winding with the canonical Loewner logarithm
+ Date: Sun Dec 20 05:52:25 2026 -0500
+ 1 file changed, 128 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4CanonicalArg.lean

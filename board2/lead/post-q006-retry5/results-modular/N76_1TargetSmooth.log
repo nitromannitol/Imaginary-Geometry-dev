@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]

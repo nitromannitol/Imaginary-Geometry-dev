@@ -1,0 +1,15 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 105G, need 20G) 09:34Z
+lq: slot 4 09:34Z cap 16G threads 2: env lean ../../board2/lead/collar/ReferenceSupportTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ReferenceSupportTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-093432-678962-lean.log
+../../board2/lead/collar/ReferenceSupportTrial.lean:86:43: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map X e.law
+in the target expression
+  AEMeasurable X e.law
+
+N : Nest
+../../board2/lead/collar/ReferenceSupportTrial.lean:86:14: error: Application type mismatch: The argument
+  hm
+has type
+  AEMeasurable Stage.path (stageLaw q u)
+but is expected to have type
+  AEMeasurable ?m.237 (Measure.map ?m.236 ?m.235)

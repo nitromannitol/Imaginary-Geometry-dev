@@ -1,0 +1,94 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:54:8: error: Ambiguous term
+  exists_isForwardSol_neg_iff
+Possible interpretations:
+  Certify2426.exists_isForwardSol_neg_iff : (∃ u, IsForwardSol W ↑?m.272 ?m.273 u) ↔
+    ∃ u, IsForwardSol (fun s => -W s) ↑(-?m.272) ?m.273 u
+  
+  InteractingSLE.exists_isForwardSol_neg_iff : (∃ v, IsForwardSol (fun t => -W t) ↑(-?m.272) ?m.273 v) ↔
+    ∃ v, IsForwardSol W ↑?m.272 ?m.273 v
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:66:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a.right w j T
+in the target expression
+  (fun i => a.right w i T - a.W T) j = (u ↑T).re
+
+case inr.inr
+q : ℝ
+w : Word
+a : Stage
+β : ℝ≥0 → ℝ
+hw : w.ordered
+hf : a.frozen w
+hp : IsIntegratedSLEPath q w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+u : ℝ → ℂ
+W : ℝ → ℝ := a.realDriver
+hW : Continuous a.W
+hWc : Continuous W
+h0 : W 0 = 0
+hL :
+  ∀ (i : Fin (List.length w.left)),
+    EqOn (a.left w i) (fun t => -rightImg (fun s => -Ito.rpath a.W s) (-w.xL i) ↑t) (Icc 0 T)
+hR : ∀ (i : Fin (List.length w.right)), EqOn (a.right w i) (fun t => rightImg (Ito.rpath a.W) (w.xR i) ↑t) (Icc 0 T)
+j : Fin (List.length w.right)
+hu : IsForwardSol a.realDriver (↑(w.xR j)) (↑T) u
+hx0 : w.xR j ≠ 0
+hmap : fwdMap W ↑T ↑(w.xR j) = u ↑T
+hr : a.right w j T = rightImg W (w.xR j) ↑T
+hxpos : W 0 < w.xR j
+halive : Alive W (w.xR j) ↑T
+⊢ (fun i => a.right w i T - a.W T) j = (u ↑T).re
+'IGBlueprint.Lib.N42_1SurvivingMarks.marked_image' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:101:58: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:102:81: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:106:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:115:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:136:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:139:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:141:102: error: `dsimp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:155:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:157:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:173:63: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:173:74: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:177:65: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:177:76: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:182:65: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:182:76: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:187:67: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:187:78: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:209:27: error(lean.invalidField): Invalid field notation: Type of
+  s
+is not known; cannot resolve field `ray`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Passage.ray`
+  • `Side.ray`
+  • `N15_6P.ray`
+  • `QuantumZipper.Thm18Asm.G1RC.WedgeGood.ray`
+  • `InteractingSLE.Theorem14.SB.Lk.CurveInputs.ray`
+  • `InteractingSLE.Theorem14.SB.Lk.CurveInputsW.ray`
+  • `InteractingSLE.Theorem14.SB.Lk.LiftCurveData.ray`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:209:37: error(lean.invalidField): Invalid field notation: Type of
+  s
+is not known; cannot resolve field `ray`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Passage.ray`
+  • `Side.ray`
+  • `N15_6P.ray`
+  • `QuantumZipper.Thm18Asm.G1RC.WedgeGood.ray`
+  • `InteractingSLE.Theorem14.SB.Lk.CurveInputs.ray`
+  • `InteractingSLE.Theorem14.SB.Lk.CurveInputsW.ray`
+  • `InteractingSLE.Theorem14.SB.Lk.LiftCurveData.ray`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:222:42: error: Application type mismatch: The argument
+  y
+has type
+  x ∈ s.ray
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  realPt y
+'IGBlueprint.Lib.N42_1JoinGeometry.trace_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1JoinGeometry.simple_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean:260:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N42_1JoinGeometry.records_join`

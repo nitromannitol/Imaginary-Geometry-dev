@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N28_1NextPhysical.ClosesAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1NextPhysical.NextAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1NextPhysical.next_of_repeat' depends on axioms: [propext, Classical.choice, Quot.sound]

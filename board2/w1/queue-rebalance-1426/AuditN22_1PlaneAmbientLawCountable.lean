@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PlaneAmbientLawCountable
+#print axioms IGBlueprint.Lib.N22_1.plane_gaussian_law_eq_of_comb

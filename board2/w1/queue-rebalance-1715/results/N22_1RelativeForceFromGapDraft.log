@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeForceFromGapDraft.lean:28:18: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (relativeActive S τ u x)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeForceFromGapDraft.lean:29:20: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (relativeActive S τ u x)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.

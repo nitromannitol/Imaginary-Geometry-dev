@@ -1,0 +1,11 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N4_1AmbientPkDilation	IGBlueprint.Lib.N4_1.ambient_pk_dilation	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientRecordControls	IGBlueprint.Lib.N4_1.ambient_record_controls	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientReferenceCondMean	IGBlueprint.Lib.N4_1.ambient_reference_condExp_cexp	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientReferenceCondMean	IGBlueprint.Lib.N4_1.ambient_reference_cond_mean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientReferenceDilationCompare	IGBlueprint.Lib.N4_1.ambient_reference_dilation_compare	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientReferenceDilationTransport	IGBlueprint.Lib.N4_1.ambient_reference_dilation_transport	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientTestedDilationRead	IGBlueprint.Lib.N4_1.ambient_tested_dilation_read	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1SurvivingForceHeights	IGBlueprint.Lib.N4_1.surviving_force_comparisons	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1SurvivingForceHeights	IGBlueprint.Lib.N4_1.surviving_force_heights	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ProtectedTerminalCollar	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.terminal_collar_limits	propext, Classical.choice, Quot.sound	strict

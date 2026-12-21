@@ -1,0 +1,14 @@
+lq: slot 2 02:11Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/LaunchCapCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/LaunchCapCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-021126-3799237-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/LaunchCapCombined.lean:179:27: error: Type mismatch
+  w.im
+has type
+  ℝ
+but is expected to have type
+  ℕ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/LaunchCapCombined.lean:179:17: error: Type mismatch
+  LT.lt.le
+    (have this := ?m.43;
+    this)
+has type
+  0 ≤ ?m.34

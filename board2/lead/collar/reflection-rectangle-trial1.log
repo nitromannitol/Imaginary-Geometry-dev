@@ -1,0 +1,26 @@
+lq: slot 1 03:09Z cap 16G threads 2: env lean ../../board2/lead/collar/ReflectionRectangleCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ReflectionRectangleCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030958-3955654-lean.log
+../../board2/lead/collar/ReflectionRectangleCombined.lean:73:4: error: Type mismatch: After simplification, term
+  hz
+ has type
+  z ∈ O
+but is expected to have type
+  z.re ∈ Ioo l r ∧ |z.im| < δ
+../../board2/lead/collar/ReflectionRectangleCombined.lean:82:126: error: Application type mismatch: The argument
+  Continuous.continuousOn continuous_ofReal
+has type
+  ContinuousOn ofReal ?m.577
+but is expected to have type
+  (∀ x ∈ Ioo l r, ↑x ∈ O) → ?m.568
+../../board2/lead/collar/ReflectionRectangleCombined.lean:86:62: error: Invalid argument name `x` for function `HasDerivAt.comp_ofReal`
+
+Hint: Perhaps you meant one of the following parameter names:
+  • `e`: x̵e̲
+  • `e'`: x̵e̲'̲
+  • `z`: x̵z̲
+../../board2/lead/collar/ReflectionRectangleCombined.lean:100:30: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  reflectMapOut g ((starRingEnd ℂ) z)
+in the target expression
+  F ((starRingEnd ℂ) z) = F ((starRingEnd ℂ) w)
+
+case inl

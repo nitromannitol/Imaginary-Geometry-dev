@@ -1,0 +1,6 @@
+neon2/packages: rsync status 0
+/dev/sda1       1.8T  1.6T  150G  92% /mnt/bigfiles
+neon2/lib: rsync status 24
+/dev/sda1       1.8T  1.6T  137G  93% /mnt/bigfiles
+neon2/ir: rsync status 0
+/dev/sda1       1.8T  1.6T  136G  93% /mnt/bigfiles

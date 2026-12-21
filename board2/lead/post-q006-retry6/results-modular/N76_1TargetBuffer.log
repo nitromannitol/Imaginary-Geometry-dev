@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:21:44: error: unexpected token '=>'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:39:22: error: unexpected token '=>'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:47:22: error: unexpected token '=>'; expected term
+'IGBlueprint.Lib.N76_1TargetBuffer.support_buffer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:53:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1TargetBuffer.targetTest`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:54:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1TargetBuffer.targetTest_mass`

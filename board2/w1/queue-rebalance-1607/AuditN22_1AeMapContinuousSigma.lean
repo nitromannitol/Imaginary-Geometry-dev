@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AeMapContinuousSigma
+#print axioms IGBlueprint.Lib.N22_1.ae_map_continuous_pair_sigmaFinite

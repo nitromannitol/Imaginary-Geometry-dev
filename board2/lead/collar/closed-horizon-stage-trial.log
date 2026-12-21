@@ -1,0 +1,14 @@
+lq: slot 1 08:25Z cap 16G threads 2: env lean ../../board2/lead/collar/ClosedHorizonStageTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ClosedHorizonStageTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-082513-531992-lean.log
+../../board2/lead/collar/ClosedHorizonStageTrial.lean:47:52: error: Application type mismatch: The argument
+  hle
+has type
+  ↑(T ω) ≤ (Y ω).life
+but is expected to have type
+  ↑(T ω) ≤ ζ ω
+../../board2/lead/collar/ClosedHorizonStageTrial.lean:33:60: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ

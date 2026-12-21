@@ -1,0 +1,35 @@
+import IGBlueprint.Lib.N4_1AmbientDomainWeightData
+import IGBlueprint.Lib.N4_1AmbientInitialMeanDilation
+import IGBlueprint.Lib.N4_1AmbientReferenceActiveDilation
+import IGBlueprint.Lib.N4_1AmbientReferenceActiveRead
+import IGBlueprint.Lib.N4_1AmbientPointReferenceRead
+import IGBlueprint.Lib.N4_1AmbientTestPairingIntegrable
+import IGBlueprint.Lib.N4_1AmbientTestedTargetIntegrability
+import IGBlueprint.Lib.N4_1AmbientLocalTestedMean
+import IGBlueprint.Lib.N4_1AmbientLaunchLocalMeanData
+import IGBlueprint.Lib.N4_1AmbientMeanLocalIntegrability
+import IGBlueprint.Lib.N4_1AmbientLaunchGlobalMean
+import IGBlueprint.Lib.N4_1AmbientRecordPointTarget
+import IGBlueprint.Lib.N4_1AmbientReferenceLawExists
+
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_domain_weight_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_word_mean_dilation
+#print axioms IGBlueprint.Lib.N4_1.ambient_arg_scaled_sub
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_active_dilation
+#print axioms IGBlueprint.Lib.N4_1.ambientReferenceActiveMean
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_active_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_point_reference_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_test_pairing_integrable
+#print axioms IGBlueprint.Lib.N4_1.ambient_tested_target_integrable
+#print axioms IGBlueprint.Lib.N4_1.ambient_local_tested_mean_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_local_tested_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_local_mean_full_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_local_mean_data
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_exhaustion_test
+#print axioms IGBlueprint.Lib.N4_1.ambient_mean_local_integrability
+#print axioms IGBlueprint.Lib.N4_1.ambient_mean_simultaneous_of_test_integrable
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_global_mean
+#print axioms IGBlueprint.Lib.N4_1.ambientRecordPointTarget
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_point_target_measurable
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_point_target_read
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_full_reference_law

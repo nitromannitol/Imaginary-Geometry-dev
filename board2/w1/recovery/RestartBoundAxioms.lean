@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N21_1RestartIntervalBound
+#print axioms IGBlueprint.Lib.N21_1Pair.restartIntervalSum_energy_le

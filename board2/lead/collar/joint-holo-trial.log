@@ -1,0 +1,8 @@
+lq: slot 1 02:34Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1JointHolomorphic.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1JointHolomorphic.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-023438-3863202-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1JointHolomorphic.lean:22:36: error(lean.invalidField): Invalid field `mono`: The environment does not contain `Exists.mono`, so it is not possible to project th
+  self_mem_nhdsWithin
+of type
+  ∃ a ∈ 𝓝 ?m.169, ∃ b ∈ 𝓟 ?m.170, ?m.170 = a ∩ b
+'IGBlueprint.Lib.N4_1.continuousOn_deriv_family' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.continuousOn_second_deriv_family' depends on axioms: [propext,

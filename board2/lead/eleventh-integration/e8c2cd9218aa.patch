@@ -1,0 +1,652 @@
+commit e8c2cd9218aa6b68ffa85b525a0d071847b6aef5
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 23:12:41 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 23:12:41 2026 -0500
+
+    Identify random-test tail means and conditional Gaussian field laws.
+
+diff --git a/IGBlueprint/Lib/N21_1DiskRestartFieldFiber.lean b/IGBlueprint/Lib/N21_1DiskRestartFieldFiber.lean
+new file mode 100644
+index 0000000..fbb63fb
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskRestartFieldFiber.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N21_1DiskTerminalFiberChar
++import IGBlueprint.Lib.N21_1DiskRestartCov
++import IGBlueprint.Lib.N21_1DiskJointKernel
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE Complex Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++open LQGMetric
++open IGBlueprint.Lib.N2_2Noise (gam)
++
++/-- Countable generating evaluations determine the full disk field law. -/
++theorem diskField_map_eq_of_char {Γ : Type} [MeasurableSpace Γ] {γ : Measure Γ} [IsProbabilityMeasure γ]
++    {F G : Γ → DiskField} (hF : Measurable F) (hG : Measurable G)
++    (h : ∀ φ : DiskTest,∫ ξ,cexp (I*((F ξ φ:ℝ):ℂ)) ∂γ=∫ ξ,cexp (I*((G ξ φ:ℝ):ℂ)) ∂γ) :
++    γ.map F=γ.map G := by
++  have he := IGBlueprint.Lib.N2_2Law.map_eq_of_cf (measurable_diskGenValues.comp hF) (measurable_diskGenValues.comp hG)
++    (fun S c => by
++      have hS := h (∑ i∈S,c i • diskGen i)
++      simpa only [Function.comp_apply,diskGenValues,map_sum,map_smul,smul_eq_mul] using hS)
++  let R := pairJInv dWin ∘ diskGenLift
++  have hRm : Measurable R := (measurable_pairJInv dWin).comp measurable_diskGenLift
++  have hRe (H : DiskField) : R (diskGenValues H)=H := by
++    change pairJInv dWin (diskGenLift (diskGenValues H))=H
++    rw [diskGenLift_eval,pairJInv_pairJ]
++  have hEq := congrArg (fun μ : Measure (ℕ→ℝ) => μ.map R) he
++  rw [Measure.map_map hRm (measurable_diskGenValues.comp hF),Measure.map_map hRm (measurable_diskGenValues.comp hG)] at hEq
++  rw [show R ∘ (diskGenValues ∘ F)=F from funext fun ξ => hRe (F ξ),show R ∘ (diskGenValues ∘ G)=G from funext fun ξ => hRe (G ξ)] at hEq
++  exact hEq
++
++/-- Recharting is measurable in the input field for each continuous
++radial path, as follows from the exact pushed test. -/
++theorem measurable_diskRechart_field {r : Radial} (hc : Continuous r.W) (a : CircleWord) (q b : ℝ) (s : ℝ≥0) :
++    Measurable (r.rechart (a.strength q) (chi q) b s) := by
++  apply measurable_distOn_iff.2
++  intro φ
++  obtain ⟨ψ,_,hF,_,_,_⟩ := exists_diskRechartTest hc a q b 0 s φ
++  have he : (fun h : DiskField => r.rechart (a.strength q) (chi q) b s h φ)=fun h => h ψ+against (diskRechartShift r a q b s) φ := funext hF
++  rw [he]
++  exact (measurable_distOn_apply ψ).add_const _
++
++/-- A deterministic comparison of the two conditional Gaussian field
++laws using the sewn terminal covariance and mean equality. -/
++theorem diskRestart_fiberLaw {r : Radial} (hc : Continuous r.W ∧ ∀ i,Continuous (r.V i))
++    (a : CircleWord) (q b C : ℝ) (s : ℝ≥0) (hg : radialValidityEvent a.data.length r) (hs : (s:ℝ≥0∞)<r.life)
++    (hgr : radialValidityEvent a.data.length (r.rest s))
++    (hInt : ∀ ψ,MemLp (diskIntegrand a.data.length id ψ r) 2 (volume.restrict (Ioi 0)))
++    {F G : (ℕ→ℝ) → DiskField} (hF : Measurable F) (hG : Measurable G) {M M' : DiskField}
++    (hChar : ∀ φ : DiskTest,∫ ξ,cexp (I*((F ξ φ:ℝ):ℂ)) ∂gam=charGaussian (M φ) (diskVCov a.data.length id Radial.life φ φ r))
++    (hChar' : ∀ φ : DiskTest,∫ ξ,cexp (I*((G ξ φ:ℝ):ℂ)) ∂gam=charGaussian (M' φ) (diskVCov a.data.length id Radial.life φ φ (r.rest s)))
++    (hMean : ∀ n,r.rechart (a.strength q) (chi q) b s (M+regular dWin (a.harmonic q C)) (diskGen n)=
++      (M'+regular dWin ((r.atCut a s).harmonic q C)) (diskGen n)) :
++    gam.map (fun ξ => r.rechart (a.strength q) (chi q) b s (F ξ+regular dWin (a.harmonic q C)))=
++      gam.map (fun ξ => G ξ+regular dWin ((r.atCut a s).harmonic q C)) := by
++  have hMeq : r.rechart (a.strength q) (chi q) b s (M+regular dWin (a.harmonic q C))=M'+regular dWin ((r.atCut a s).harmonic q C) := by
++    have he : diskGenValues (r.rechart (a.strength q) (chi q) b s (M+regular dWin (a.harmonic q C)))=diskGenValues (M'+regular dWin ((r.atCut a s).harmonic q C)) := funext hMean
++    have h' := congrArg (pairJInv dWin ∘ diskGenLift) he
++    simpa only [Function.comp_apply,diskGenLift_eval,pairJInv_pairJ] using h'
++  apply diskField_map_eq_of_char ((measurable_diskRechart_field hc.1 a q b s).comp ((IGBlueprint.Lib.N25_2.measurable_add_fld _).comp hF))
++    ((IGBlueprint.Lib.N25_2.measurable_add_fld _).comp hG)
++  intro φ
++  obtain ⟨ψ,hSupp,hTest,hPoisson,hInitial,hCov⟩ := exists_diskRechartTest hc.1 a q b C s φ
++  have hV := diskVCov_rest_eq hc hg hs hgr hSupp hPoisson hCov (hInt ψ)
++  have hM := congrArg (fun h : DiskField => h φ) hMeq
++  rw [hTest] at hM
++  change M ψ+(regular dWin (a.harmonic q C)) ψ+against (diskRechartShift r a q b s) φ =
++    M' φ+(regular dWin ((r.atCut a s).harmonic q C)) φ at hM
++  let c := (regular dWin (a.harmonic q C)) ψ+against (diskRechartShift r a q b s) φ
++  let c' := (regular dWin ((r.atCut a s).harmonic q C)) φ
++  have hM' : M ψ+c=M' φ+c' := by dsimp [c,c'];linarith
++  have hL (ξ : ℕ→ℝ) : r.rechart (a.strength q) (chi q) b s (F ξ+regular dWin (a.harmonic q C)) φ=F ξ ψ+c := by
++    rw [hTest]
++    exact add_assoc (F ξ ψ) ((regular dWin (a.harmonic q C)) ψ) (against (diskRechartShift r a q b s) φ)
++  change (∫ ξ,cexp (I*((r.rechart (a.strength q) (chi q) b s (F ξ+regular dWin (a.harmonic q C)) φ:ℝ):ℂ)) ∂gam) =
++    ∫ ξ,cexp (I*((G ξ φ+c':ℝ):ℂ)) ∂gam
++  simp_rw [hL]
++  have hshift (x y : ℝ) : cexp (I*((x+y:ℝ):ℂ))=cexp (I*(y:ℂ))*cexp (I*(x:ℂ)) := by
++    rw [Complex.ofReal_add,mul_add,Complex.exp_add,mul_comm]
++  simp_rw [hshift,integral_const_mul,hChar ψ,hChar' φ]
++  change cexp (I*(c:ℂ))*charGaussian (M ψ) (diskVCov a.data.length id Radial.life ψ ψ r)=
++    cexp (I*(c':ℂ))*charGaussian (M' φ) (diskVCov a.data.length id Radial.life φ φ (r.rest s))
++  rw [hV]
++  unfold charGaussian
++  rw [← Complex.exp_add,← Complex.exp_add]
++  congr 1
++  have hMc : ((M ψ:ℝ):ℂ)+(c:ℂ)=((M' φ:ℝ):ℂ)+(c':ℂ) := by exact_mod_cast hM'
++  linear_combination I*hMc
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskRestartParamEval.lean b/IGBlueprint/Lib/N21_1DiskRestartParamEval.lean
+new file mode 100644
+index 0000000..459ec0e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskRestartParamEval.lean
+@@ -0,0 +1,47 @@
++import IGBlueprint.Lib.N21_1DiskRestartKernelRead
++import IGBlueprint.Lib.N21_1DiskTerminalFiberChar
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.N2_2Noise (gam)
++open IGBlueprint.Lib.N2_2Ito
++open IGBlueprint.Lib.N2_2Integrand (filt)
++
++/-- The Borel terminal reads reconstruct actual Gaussian tested values
++under each ordered radial law. -/
++theorem ae_diskParam_eval {q b : ℝ} (hq : 0<q) {a : CircleWord} (ha : a.ordered)
++    {J : DiskTest → Radial → ℝ} (hJm : ∀ φ,Measurable (J φ))
++    (hJ : ∀ φ,TendstoInMeasure (radial q (b/Real.sqrt q) a)
++      (fun n r => diskPredRead a q b Radial.life φ n (encodeRadial r)) atTop (J φ)) :
++    ∀ᵐ p ∂((radial q (b/Real.sqrt q) a).prod gam),∀ n,
++      diskGaussField a.data.length id Radial.life J p (diskGen n)=diskGaussValues a.data.length id Radial.life J p n := by
++  obtain ⟨Q,I,hQ,hLaw,hI,hG,_,_⟩ := exists_diskExperimentJoint (C := 0) (b := b) hq ha
++  let P : Measure RadialExperimentCode := Q
++  let X := decodeRadial ∘ (Prod.snd : RadialExperimentCode → RadialCode)
++  have hs := hQ.radialSDE
++  have hc (ω : RadialExperimentCode) := decodeRadial_continuous ω.2
++  have hBc (ω : RadialExperimentCode) := continuous_decodeAngle ω.1
++  have hτ : IsStoppingTime (filt experimentFiltration P) (Radial.life ∘ X) :=
++    fun t => Ito.le_usualAugmentation experimentFiltration P t _ (isStoppingTime_radial_life hs.2.2.2.1 t)
++  have hJ' (φ : DiskTest) : TendstoInMeasure P (predSum (stoppedProcess experimentBrownian (Radial.life ∘ X)) (diskIntegrand a.data.length X φ)) atTop (J φ ∘ X) := by
++    obtain ⟨j,hjm,hj,hEq⟩ := disk_terminal_read_limit hq ha hs hLaw hc φ (hI φ).2.2
++    letI := (radial_probKernelOn q (b/Real.sqrt q) hq).2 _ ha
++    have hE : j=ᵐ[radial q (b/Real.sqrt q) a] J φ := tendstoInMeasure_ae_unique hj (hJ φ)
++    have he : (j ∘ X)=ᵐ[P] J φ ∘ X := by
++      change ∀ᵐ ω ∂P,j (X ω)=J φ (X ω)
++      exact ae_of_ae_map (p := fun r => j r=J φ r) hs.2.1.aemeasurable (hLaw.symm ▸ hE)
++    exact ((hI φ).2.2).congr_right (hEq.symm.trans he)
++  have hMix := map_diskGaussValues_eq hq ha hs hLaw hc hBc hτ (fun φ => (hJm φ).comp hs.2.1) hJ'
++  have hprod : (P.map X).prod gam=(P.prod gam).map (Prod.map X id) := by
++    rw [← Measure.map_prod_map P gam hs.2.1 measurable_id,Measure.map_id]
++  apply ae_diskGaussField_eval measurable_id IGBlueprint.Lib.OneUnique.measurable_life a.data.length hJm
++  rw [← hLaw,hprod,Measure.map_map (measurable_diskGaussValues measurable_id IGBlueprint.Lib.OneUnique.measurable_life _ hJm) (hs.2.1.prodMap measurable_id)]
++  exact hMix
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskRestartParamFiber.lean b/IGBlueprint/Lib/N21_1DiskRestartParamFiber.lean
+new file mode 100644
+index 0000000..cae54bc
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskRestartParamFiber.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N21_1DiskRestartKernelRead
++import IGBlueprint.Lib.N21_1DiskTerminalFiberChar
++import IGBlueprint.Lib.N21_1RestartGivenLimit
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.RMk (Rec)
++open LQGMetric
++open IGBlueprint.Lib.N2_2Noise (gam)
++
++/-- Transfer the simultaneous conditional Gaussian coordinate identities
++through the actual restart law, including the random finite-word parameter. -/
++theorem ae_diskRestart_paramFiber {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {q b : ℝ} (hq : 0<q) {N : ℕ} {H : Ω → Rec} {R : Ω → Radial}
++    (hG : Given P H R (fun r => radial q (b/Real.sqrt q) r.2.2))
++    (hWord : ∀ᵐ x ∂P.map H,x.2.2.ordered ∧ x.2.2.data.length=N)
++    {J : DiskTest → ParamWord N×Radial → ℝ} (hJm : ∀ φ,Measurable (J φ))
++    (hEval : ∀ u : ParamWord N,(paramWord N u).ordered →
++      ∀ᵐ p ∂((radial q (b/Real.sqrt q) (paramWord N u)).prod gam),∀ n,
++        diskGaussField N id Radial.life (fun φ r => J φ (u,r)) p (diskGen n)=
++          diskGaussValues N id Radial.life (fun φ r => J φ (u,r)) p n) :
++    ∀ᵐ ω ∂P,(∀ n,diskMeanFromTests J (readParamWord N (H ω).2.2,R ω) (diskGen n)=-J (diskGen n) (readParamWord N (H ω).2.2,R ω)) ∧
++      (∀ᵐ ξ ∂gam,∀ n,diskGaussField N Prod.snd (Radial.life ∘ Prod.snd) J ((readParamWord N (H ω).2.2,R ω),ξ) (diskGen n)=
++        diskGaussValues N Prod.snd (Radial.life ∘ Prod.snd) J ((readParamWord N (H ω).2.2,R ω),ξ) n) := by
++  let X : ParamWord N×Radial → Radial := Prod.snd
++  let τ := Radial.life ∘ X
++  let u (x : Rec) := readParamWord N x.2.2
++  have hu : Measurable u := (measurable_readParamWord N).comp measurable_snd.snd
++  let A (p : (ParamWord N×Radial)×(ℕ → ℝ)) : Prop := ∀ n,diskGaussField N X τ J p (diskGen n)=diskGaussValues N X τ J p n
++  let B (p : ParamWord N×Radial) : Prop := ∀ n,diskMeanFromTests J p (diskGen n)=-J (diskGen n) p
++  have hXm : Measurable X := measurable_snd
++  have hτm : Measurable τ := IGBlueprint.Lib.OneUnique.measurable_life.comp hXm
++  have hAm : MeasurableSet {p | A p} := by
++    unfold A
++    exact measurableSet_setOfPred.2 (Measurable.forall fun n => measurableSet_setOfPred.1 (measurableSet_eq_fun
++      ((measurable_distOn_apply _).comp (measurable_diskGaussField hXm hτm N hJm))
++      ((measurable_pi_apply n).comp (measurable_diskGaussValues hXm hτm N hJm))))
++  have hBm : MeasurableSet {p | B p} := by
++    unfold B
++    exact measurableSet_setOfPred.2 (Measurable.forall fun n => measurableSet_setOfPred.1 (measurableSet_eq_fun
++      ((measurable_distOn_apply _).comp (measurable_diskMeanFromTests hJm)) (hJm (diskGen n)).neg))
++  have hCm : MeasurableSet {p : ParamWord N×Radial | ∀ᵐ ξ ∂gam,A (p,ξ)} := by
++    have he : {p : ParamWord N×Radial | ∀ᵐ ξ ∂gam,A (p,ξ)}={p | gam (Prod.mk p ⁻¹' {p | A p}ᶜ)=0} := by
++      ext p; simp only [mem_setOf_eq,ae_iff]; rfl
++    rw [he]
++    exact measurableSet_eq_fun (measurable_measure_prodMk_left hAm.compl) measurable_const
++  let E : Set (Rec×Radial) := {p | B (u p.1,p.2) ∧ ∀ᵐ ξ ∂gam,A ((u p.1,p.2),ξ)}
++  have hE : MeasurableSet E := ((hu.comp measurable_fst).prodMk measurable_snd) (hBm.inter hCm)
++  apply IGBlueprint.Lib.N1_1.ae_of_given hG hE
++  filter_upwards [hWord] with x hx
++  have he : paramWord N (u x)=x.2.2 := paramWord_read N hx.2
++  have ha : (paramWord N (u x)).ordered := he.symm ▸ hx.1
++  rw [← he]
++  letI := (radial_probKernelOn q (b/Real.sqrt q) hq).2 _ ha
++  have hJm' (φ : DiskTest) : Measurable (fun r => J φ (u x,r)) := (hJm φ).comp (measurable_const.prodMk measurable_id)
++  have h := hEval (u x) ha
++  have hm := ae_diskMeanFromTests_gen N hJm' h
++  have hA := Measure.ae_ae_of_ae_prod h
++  filter_upwards [hm,hA] with r hr hξ
++  exact ⟨hr,hξ⟩
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskRestartReadEq.lean b/IGBlueprint/Lib/N21_1DiskRestartReadEq.lean
+new file mode 100644
+index 0000000..d3fb856
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskRestartReadEq.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N21_1DiskRestartCov
++import IGBlueprint.Lib.N21_1DiskTerminalRead
++import IGBlueprint.Lib.N21_1PairRest
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++open IGBlueprint.Lib.N2_2Ito IGBlueprint.Lib.N2_2Avg
++
++/-- A stopped noise shifted at a live cut is the stopped shifted noise. -/
++theorem restart_stoppedNoise_eq {Ω : Type} (B : ℝ≥0 → Ω → ℝ) (τ : Ω → ℝ≥0∞)
++    (T : Ω → ℝ≥0) (ω : Ω) (hT : (T ω:ℝ≥0∞)≤τ ω) (t : ℝ≥0) :
++    stoppedProcess B τ (T ω+t) ω-stoppedProcess B τ (T ω) ω=
++      stoppedProcess (fun u ω => B (T ω+u) ω-B (T ω) ω) (fun ω => τ ω-(T ω:ℝ≥0∞)) t ω := by
++  unfold stoppedProcess
++  have h1 : ((min (T ω:ℝ≥0∞) (τ ω)):WithTop ℝ≥0).untopA=T ω :=
++    congrArg (fun v : ℝ≥0∞ => (v:WithTop ℝ≥0).untopA) (min_eq_left hT)
++  have h2 : ((min ((T ω+t:ℝ≥0):ℝ≥0∞) (τ ω)):WithTop ℝ≥0).untopA =
++      T ω+((min (t:ℝ≥0∞) (τ ω-(T ω:ℝ≥0∞))):WithTop ℝ≥0).untopA := by
++    have hl : min ((T ω+t:ℝ≥0):ℝ≥0∞) (τ ω)=(T ω:ℝ≥0∞)+min (t:ℝ≥0∞) (τ ω-(T ω:ℝ≥0∞)) := by
++      rw [add_min,ENNReal.coe_add,add_tsub_cancel_of_le hT]
++    have hn : min (t:ℝ≥0∞) (τ ω-(T ω:ℝ≥0∞))≠⊤ := ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_left _ _)
++    rw [← ENNReal.coe_toNNReal hn] at hl
++    have hr : ((min (t:ℝ≥0∞) (τ ω-(T ω:ℝ≥0∞))):WithTop ℝ≥0).untopA=(min (t:ℝ≥0∞) (τ ω-(T ω:ℝ≥0∞))).toNNReal := (toNNReal_eq_untopA hn).symm
++    have he : min ((T ω+t:ℝ≥0):ℝ≥0∞) (τ ω)=((T ω+(min (t:ℝ≥0∞) (τ ω-(T ω:ℝ≥0∞))).toNNReal : ℝ≥0):ℝ≥0∞) := by rw [hl,ENNReal.coe_add]
++    exact (congrArg (fun v : ℝ≥0∞ => (v:WithTop ℝ≥0).untopA) he).trans (congrArg (fun v : ℝ≥0 => T ω+v) hr.symm)
++  exact congrArg₂ (·-·) (congrArg (fun v : ℝ≥0 => B v ω) h2) (congrArg (fun v : ℝ≥0 => B v ω) h1)
++
++/-- The shifted stochastic sum of an actual pushed test has the exact
++Borel continuation read. -/
++theorem diskRestart_predSum_eq {Ω : Type} [MeasurableSpace Ω] {X : Ω → Radial} {B : ℝ≥0 → Ω → ℝ}
++    {q b : ℝ} {a : CircleWord} (hq : 0<q) {T : Ω → ℝ≥0} {ω : Ω}
++    (hc : Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i))
++    (hg : radialValidityEvent a.data.length (X ω)) (hs : (X ω).solves q (b/Real.sqrt q) a (B · ω))
++    (hT : (T ω:ℝ≥0∞)<(X ω).life) (hgr : radialValidityEvent a.data.length ((X ω).rest (T ω)))
++    {φ : DiskTest} {ψ : Ω → DiskTest}
++    (hP : ∀ t : ℝ≥0,against ((X ω).poisson (T ω+t)) (ψ ω)=against (((X ω).rest (T ω)).poisson t) φ)
++    (n : ℕ) :
++    predSum (fun t ω => stoppedProcess B (Radial.life ∘ X) (T ω+t) ω-stoppedProcess B (Radial.life ∘ X) (T ω) ω)
++      (fun ω u => diskIntegrand a.data.length X (ψ ω) ω ((T ω:ℝ)+u)) n ω=
++      diskPredRead ((X ω).atCut a (T ω)) q b Radial.life φ n (encodeRadial ((X ω).rest (T ω))) := by
++  let r := X ω
++  let s := T ω
++  let R := r.rest s
++  let c := r.atCut a s
++  let X' : Ω → Radial := fun w => (X w).rest (T w)
++  let B' : ℝ≥0 → Ω → ℝ := fun t w => B (T w+t) w-B (T w) w
++  have hsol : R.solves q (b/Real.sqrt q) c (B' · ω) := radial_rest_solves hs hT.le
++  have hc' : Continuous R.W ∧ ∀ i,Continuous (R.V i) :=
++    ⟨hc.1.comp (continuous_const.add continuous_id),fun i => (hc.2 i).comp (continuous_const.add continuous_id)⟩
++  have hN : c.data.length=a.data.length := cutWord_length r a s
++  have hG' : radialValidityEvent c.data.length (X' ω) := by simpa only [hN,X'] using hgr
++  have he := radial_predictableSum_eq (X := X') (B := B') (G := univ) (mem_univ ω) hc'.1 hG' hq hsol (Radial.life ∘ X') le_rfl φ n
++  have hn : WholeField.noiseOn B' univ=B' := by funext t w; simp [WholeField.noiseOn]
++  rw [hn] at he
++  rw [diskPredRead_encode c q b Radial.life φ n hc']
++  change _=predictableSum (fun w t => against ((X' w).poisson t) φ) (fun t w => (X' w).innovation c q b t) (Radial.life ∘ X') n ω
++  rw [he]
++  simp only [predSum,elemSum,coef]
++  refine Finset.sum_congr rfl fun i _ => ?_
++  have hnoise (t : ℝ≥0) : stoppedProcess B (Radial.life ∘ X) (T ω+t) ω-stoppedProcess B (Radial.life ∘ X) (T ω) ω=
++      stoppedProcess B' (Radial.life ∘ X') t ω := restart_stoppedNoise_eq B (Radial.life ∘ X) T ω hT.le t
++  rw [hnoise (gridT n (i+1)),hnoise (gridT n i)]
++  congr 1
++  unfold avgB
++  congr 1
++  apply intervalIntegral.integral_congr_ae
++  exact ae_of_all _ fun u hu => by
++    rw [uIoc_of_le (grid_mono n (Nat.sub_le i 1))] at hu
++    have hu' : 0<u := (grid_nonneg _ _).trans_lt hu.1
++    rw [hN]
++    exact diskIntegrand_rest_eq hc.1 hg hT hgr hP hu'
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskRestartTailMean.lean b/IGBlueprint/Lib/N21_1DiskRestartTailMean.lean
+new file mode 100644
+index 0000000..5a77dff
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskRestartTailMean.lean
+@@ -0,0 +1,142 @@
++import IGBlueprint.Lib.N21_1RestartTailBound
++import IGBlueprint.Lib.N21_1DiskRestartRandomIntegrand
++import IGBlueprint.Lib.N21_1RestartProbabilityLimit
++import IGBlueprint.Lib.N21_1DiskMeanVersion
++import IGBlueprint.Lib.N21_1DiskRestartTestBound
++
++set_option autoImplicit false
++set_option maxHeartbeats 2500000
++set_option maxRecDepth 2048
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.N2_2Ito IGBlueprint.Lib.N2_2Avg
++
++/-- A signed disk Green energy satisfies the elementary square bound. -/
++theorem disk_greenCov_sub_bound (x y : DiskTest) :
++    greenCov D (x-y : DiskTest) (x-y : DiskTest) ≤ 2*greenCov D x x+2*greenCov D y y := by
++  have hx := disk_greenCov_self_nonneg RadGen.isOpen_D subset_rfl (x+y : DiskTest)
++  rw [disk_greenCov_add_left RadGen.isOpen_D subset_rfl] at hx
++  simp only [disk_greenCov_add_right RadGen.isOpen_D subset_rfl] at hx
++  rw [show (x-y:DiskTest)=x+(-1:ℝ) • y by simp [sub_eq_add_neg]]
++  rw [disk_greenCov_add_left RadGen.isOpen_D subset_rfl,disk_greenCov_smul_left RadGen.isOpen_D subset_rfl]
++  simp only [disk_greenCov_add_right RadGen.isOpen_D subset_rfl,disk_greenCov_smul_right RadGen.isOpen_D subset_rfl]
++  linarith
++
++/-- The stochastic sum retaining only increments after the record stop. -/
++def diskRestartTail {Ω : Type} (N : ℕ) (X : Ω → Radial) (Y : ℝ≥0 → Ω → ℝ) (T : Ω → ℝ≥0)
++    (ψ : Ω → DiskTest) (n : ℕ) (ω : Ω) : ℝ :=
++  predSum Y (fun ω => diskIntegrand N X (ψ ω) ω) n ω-
++    predSum (fun t ω => Y (min t (T ω)) ω) (fun ω => diskIntegrand N X (ψ ω) ω) n ω
++
++/-- The difference of two random-test tail sums equals the tail sum of
++their difference, using the actual tested Poisson linearity. -/
++theorem diskRestartTail_sub {Ω : Type} [MeasurableSpace Ω] {N : ℕ} {X : Ω → Radial}
++    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i))
++    (hInt : ∀ ω φ,MemLp (diskIntegrand N X φ ω) 2 (volume.restrict (Ioi 0)))
++    (Y : ℝ≥0 → Ω → ℝ) (T : Ω → ℝ≥0) (ψ χ : Ω → DiskTest) (n : ℕ) (ω : Ω) :
++    diskRestartTail N X Y T ψ n ω-diskRestartTail N X Y T χ n ω=
++      diskRestartTail N X Y T (fun ω => ψ ω-χ ω) n ω := by
++  have he (Z : ℝ≥0 → Ω → ℝ) : predSum Z (fun ω => diskIntegrand N X (ψ ω) ω) n ω=
++      predSum Z (fun ω => diskIntegrand N X (ψ ω-χ ω) ω) n ω+predSum Z (fun ω => diskIntegrand N X (χ ω) ω) n ω := by
++    have h := congrFun (disk_predSum_add hc hInt Z (ψ ω-χ ω) (χ ω) n) ω
++    rw [sub_add_cancel] at h
++    exact h
++  unfold diskRestartTail
++  rw [he Y,he (fun t ω => Y (min t (T ω)) ω)]
++  ring
++
++theorem diskRestartTail_energy_le {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ}
++    {X : Ω → Radial} (had : Adapted F (fun t ω => (X ω).past t))
++    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i))
++    (a : CircleWord) (hG : MeasurableSet[F 0] {ω | radialValidityEvent a.data.length (X ω)})
++    {Y : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0∞} (hY : IsSqMart F P Y (clockA τ)) (hτ : Measurable τ)
++    (hYc : ∀ ω,Continuous (Y · ω)) {T : Ω → ℝ≥0} (hT : IsStoppingTime F (fun ω => (T ω:WithTop ℝ≥0)))
++    (hInt : ∀ ω φ,MemLp (diskIntegrand a.data.length X φ ω) 2 (volume.restrict (Ioi 0)))
++    (hE : ∀ ω φ,∫ u in Ioi 0,diskIntegrand a.data.length X φ ω u^2 ≤ greenCov D φ φ)
++    {χ : Ω → DiskTest} (hχ : ∀ z,Measurable[hT.measurableSpace] (fun ω => χ ω z))
++    {K : ℝ} (hχK : ∀ ω,greenCov D (χ ω) (χ ω) ≤ K) {H : Ω → ℝ} (hHi : Integrable H P)
++    (hχH : ∀ᵐ ω ∂P,greenCov D (χ ω) (χ ω) ≤ H ω) (n : ℕ) :
++    MemLp (diskRestartTail a.data.length X Y T χ n) 2 P ∧
++      (∫ ω,(diskRestartTail a.data.length X Y T χ n ω)^2 ∂P) ≤ ∫ ω,H ω ∂P := by
++  exact restartTailSum_energy_le hY hτ hYc hT hHi (fun ω => hInt ω (χ ω)) (fun ω => (hE ω _).trans (hχK ω))
++    (measurable_restartIntegrand_coef had hc a hG hT hχ) (hχH.mono fun ω h => (hE ω _).trans h) n
++
++/-- A random smooth test chosen at the record stop reads the difference
++of the terminal and stopped distribution means. The result follows from
++countable approximants and the uniform stopped-tail energy bound. -/
++theorem ae_diskRestartTail_mean {Ω ι : Type} [mΩ : MeasurableSpace Ω] [MeasurableSpace ι]
++    [Countable ι] [MeasurableSingletonClass ι]
++    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ}
++    {X : Ω → Radial} (had : Adapted F (fun t ω => (X ω).past t))
++    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i))
++    (a : CircleWord) (hG : MeasurableSet[F 0] {ω | radialValidityEvent a.data.length (X ω)})
++    {Y : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0∞} (hY : IsSqMart F P Y (clockA τ)) (hτ : Measurable τ)
++    (hYc : ∀ ω,Continuous (Y · ω)) {T : Ω → ℝ≥0} (hT : IsStoppingTime F (fun ω => (T ω:WithTop ℝ≥0)))
++    (hInt : ∀ ω φ,MemLp (diskIntegrand a.data.length X φ ω) 2 (volume.restrict (Ioi 0)))
++    (hE : ∀ ω φ,∫ u in Ioi 0,diskIntegrand a.data.length X φ ω u^2 ≤ greenCov D φ φ)
++    {ψ : Ω → DiskTest} (hψ : ∀ z,Measurable[hT.measurableSpace] (fun ω => ψ ω z)) {K : ℝ} (hK : 0 ≤ K)
++    (hψK : ∀ ω,greenCov D (ψ ω) (ψ ω) ≤ K)
++    (d : ι → DiskTest) (A : ℕ → Ω → ι) (hA : ∀ m,Measurable[hT.measurableSpace] (A m))
++    (hAK : ∀ m ω,greenCov D (d (A m ω)) (d (A m ω)) ≤ K)
++    (hApprox : ∀ ω,Tendsto (fun m => d (A m ω)) atTop (𝓝 (ψ ω)))
++    {R : Ω → DiskField} {L : Ω → ℝ}
++    (hLim : TendstoInMeasure P (diskRestartTail a.data.length X Y T ψ) atTop L)
++    (hFixed : ∀ φ,TendstoInMeasure P (diskRestartTail a.data.length X Y T (fun _ => φ)) atTop (fun ω => R ω φ)) :
++    L=ᵐ[P] fun ω => R ω (ψ ω) := by
++  let N := a.data.length
++  let ψm (m : ℕ) (ω : Ω) := d (A m ω)
++  let V (m : ℕ) (ω : Ω) := greenCov D (ψ ω-ψm m ω : DiskTest) (ψ ω-ψm m ω : DiskTest)
++  have hAm (m : ℕ) : Measurable (A m) := (hA m).mono hT.measurableSpace_le le_rfl
++  have hψm (m : ℕ) (z : ℂ) : Measurable[hT.measurableSpace] (fun ω => ψm m ω z) :=
++    (measurable_of_countable (fun i => d i z)).comp (hA m)
++  have hV (m : ℕ) : Measurable (V m) := by
++    refine measurable_diskTestEnergy (ψ := fun ω => ψ ω-ψm m ω) ?_
++    intro z
++    exact ((hψ z).mono hT.measurableSpace_le le_rfl).sub ((hψm m z).mono hT.measurableSpace_le le_rfl)
++  have hV0 (m : ℕ) (ω : Ω) : 0 ≤ V m ω := disk_greenCov_self_nonneg RadGen.isOpen_D subset_rfl _
++  have hVK (m : ℕ) (ω : Ω) : V m ω ≤ 4*K := by
++    exact (disk_greenCov_sub_bound (ψ ω) (ψm m ω)).trans (by linarith [hψK ω,hAK m ω])
++  have hVi (m : ℕ) : Integrable (V m) P := integrable_const (4*K) |>.mono' (hV m).aestronglyMeasurable
++    (ae_of_all _ fun ω => by rw [Real.norm_eq_abs,abs_of_nonneg (hV0 m ω)]; exact hVK m ω)
++  have hVl : Tendsto (fun m => ∫ ω,V m ω ∂P) atTop (𝓝 0) := by
++    have hzero : greenCov D (0:DiskTest) (0:DiskTest)=0 := by
++      simpa using disk_greenCov_smul_left RadGen.isOpen_D subset_rfl 0 (0:DiskTest) (0:DiskTest)
++    have hh : ∀ᵐ ω ∂P,Tendsto (fun m => V m ω) atTop (𝓝 (0:ℝ)) := ae_of_all _ fun ω => by
++      have h := tendsto_disk_greenCov ((tendsto_const_nhds (x := ψ ω)).sub (hApprox ω))
++      simpa only [V,ψm,sub_self,hzero] using h
++    simpa using tendsto_integral_of_dominated_convergence (fun _ : Ω => 4*K) (fun n => (hV n).aestronglyMeasurable)
++      (integrable_const _) (fun n => ae_of_all _ fun ω => by rw [Real.norm_eq_abs,abs_of_nonneg (hV0 n ω)];exact hVK n ω) hh
++  have hTail {χ : Ω → DiskTest} (hχ : ∀ z,Measurable[hT.measurableSpace] (fun ω => χ ω z))
++      {K' : ℝ} (hχK : ∀ ω,greenCov D (χ ω) (χ ω) ≤ K') {H : Ω → ℝ} (hHi : Integrable H P)
++      (hχH : ∀ᵐ ω ∂P,greenCov D (χ ω) (χ ω) ≤ H ω) (n : ℕ) : MemLp (diskRestartTail N X Y T χ n) 2 P ∧
++        (∫ ω,(diskRestartTail N X Y T χ n ω)^2 ∂P) ≤ ∫ ω,H ω ∂P :=
++    diskRestartTail_energy_le had hc a hG hY hτ hYc hT hInt hE hχ hχK hHi hχH n
++  have hF (n : ℕ) : MemLp (diskRestartTail N X Y T ψ n) 2 P :=
++    (hTail hψ hψK (integrable_const K) (ae_of_all _ hψK) n).1
++  have hG' (m n : ℕ) : MemLp (diskRestartTail N X Y T (ψm m) n) 2 P :=
++    (hTail (hψm m) (hAK m) (integrable_const K) (ae_of_all _ (hAK m)) n).1
++  have hLim' (m : ℕ) : TendstoInMeasure P (diskRestartTail N X Y T (ψm m)) atTop (fun ω => R ω (ψm m ω)) :=
++    restart_tendstoInMeasure_select (P := P) (f := fun i => diskRestartTail N X Y T (fun _ => d i))
++      (g := fun i ω => R ω (d i)) (hAm m) (fun i => hFixed (d i))
++  refine restart_limit_eq_of_approx (P := P) (f := diskRestartTail N X Y T ψ) (g := fun m => diskRestartTail N X Y T (ψm m))
++    (F := L) (M := fun ω => R ω (ψ ω)) (G := fun m ω => R ω (ψm m ω))
++    (fun n => (hF n).aestronglyMeasurable) (fun m n => (hG' m n).aestronglyMeasurable) hLim hLim'
++    (C := fun m => ENNReal.ofReal (Real.sqrt (∫ ω,V m ω ∂P))) ?_ ?_ ?_
++  · simpa only [Function.comp_def,Real.sqrt_zero,ENNReal.ofReal_zero] using (ENNReal.continuous_ofReal.tendsto _).comp hVl.sqrt
++  · intro m n
++    let χ (ω : Ω) := ψ ω-ψm m ω
++    have hχ (z : ℂ) : Measurable[hT.measurableSpace] (fun ω => χ ω z) := (hψ z).sub (hψm m z)
++    have hh := hTail hχ (hVK m) (hVi m) (ae_of_all _ fun ω => le_rfl) n
++    have heq : diskRestartTail N X Y T ψ n-diskRestartTail N X Y T (ψm m) n=diskRestartTail N X Y T χ n :=
++      funext (diskRestartTail_sub hc hInt Y T ψ (ψm m) n)
++    rw [heq,eLpNorm_two_eq_sqrt hh.1]
++    exact ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt hh.2)
++  · exact ae_of_all _ fun ω => ((R ω).continuous.tendsto (ψ ω)).comp (hApprox ω)
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskRestartTestBound.lean b/IGBlueprint/Lib/N21_1DiskRestartTestBound.lean
+new file mode 100644
+index 0000000..32687f5
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskRestartTestBound.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Lib.N21_1DiskRestartTestApprox
++import IGBlueprint.Lib.N21_1DiskCovLinear
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory InteractingSLE
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++open LQGMetric
++
++/-- The Green energy is measurable for any pointwise measurable smooth test family. -/
++theorem measurable_diskTestEnergy {Ω : Type} [MeasurableSpace Ω] {ψ : Ω → DiskTest}
++    (hψ : ∀ z,Measurable fun ω => ψ ω z) : Measurable fun ω => greenCov D (ψ ω) (ψ ω) := by
++  obtain ⟨A,hAm,hA⟩ := exists_diskTest_approx hψ
++  apply measurable_of_tendsto_metrizable (f := fun n ω => greenCov D (distGen dWin (A n ω)) (distGen dWin (A n ω)))
++  · intro n
++    exact (measurable_of_countable (fun i : ℕ×ℕ => greenCov D (distGen dWin i) (distGen dWin i))).comp (hAm n)
++  · rw [tendsto_pi_nhds]
++    exact fun ω => tendsto_disk_greenCov (hA ω (ψ ω) fun _ => rfl)
++
++/-- A test family with bounded Green energy has countably valued measurable
++approximants with a uniform Green energy bound and smooth convergence. -/
++theorem exists_diskTest_boundedApprox {Ω : Type} [MeasurableSpace Ω] {ψ : Ω → DiskTest}
++    (hψ : ∀ z,Measurable fun ω => ψ ω z) {K : ℝ} (hK : 0≤K)
++    (hBound : ∀ ω,greenCov D (ψ ω) (ψ ω)≤K) :
++    ∃ (d : Option (ℕ×ℕ) → DiskTest) (A : ℕ → Ω → Option (ℕ×ℕ)),(∀ n,Measurable (A n)) ∧
++      (∀ n ω,greenCov D (d (A n ω)) (d (A n ω))≤K+1) ∧
++      ∀ ω,Tendsto (fun n => d (A n ω)) atTop (𝓝 (ψ ω)) := by
++  obtain ⟨B,hBm,hB⟩ := exists_diskTest_approx hψ
++  let d (i : Option (ℕ×ℕ)) : DiskTest := i.elim 0 (distGen dWin)
++  let A (n : ℕ) (ω : Ω) : Option (ℕ×ℕ) := if greenCov D (distGen dWin (B n ω)) (distGen dWin (B n ω))≤K+1 then some (B n ω) else none
++  have h0 : greenCov D (0:DiskTest) (0:DiskTest)=0 := by
++    simpa using disk_greenCov_smul_left RadGen.isOpen_D subset_rfl 0 (0:DiskTest) (0:DiskTest)
++  refine ⟨d,A,?_,?_,?_⟩
++  · intro n
++    exact ((measurable_of_countable (fun i : ℕ×ℕ => some i)).comp (hBm n)).ite
++      (measurableSet_le ((measurable_of_countable (fun i : ℕ×ℕ => greenCov D (distGen dWin i) (distGen dWin i))).comp (hBm n)) measurable_const) measurable_const
++  · intro n ω
++    by_cases h : greenCov D (distGen dWin (B n ω)) (distGen dWin (B n ω))≤K+1
++    · simpa [A,d,h] using h
++    · simp only [A,h,if_false,d,Option.elim_none]
++      change greenCov D (0:DiskTest) (0:DiskTest)≤K+1
++      rw [h0]
++      linarith
++  · intro ω
++    have ht := hB ω (ψ ω) (fun _ => rfl)
++    have hE := tendsto_disk_greenCov ht
++    apply ht.congr'
++    filter_upwards [hE.eventually (gt_mem_nhds (show greenCov D (ψ ω) (ψ ω)<K+1 by linarith [hBound ω]))] with n hn
++    simp [A,d,hn.le]
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1RestartGivenFiber.lean b/IGBlueprint/Lib/N21_1RestartGivenFiber.lean
+new file mode 100644
+index 0000000..de1711e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1RestartGivenFiber.lean
+@@ -0,0 +1,86 @@
++import IGBlueprint.Lib.N1_1Cond
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++/-- Replace a conditional radial continuation by an independent mixture
++whose field law agrees fiber by fiber with the actual field. -/
++theorem given_of_fiberLaw {Ω X Y Z Γ : Type} [MeasurableSpace Ω] [MeasurableSpace X]
++    [MeasurableSpace Y] [MeasurableSpace Z] [MeasurableSpace Γ] [Nonempty Y]
++    {P : Measure Ω} [IsFiniteMeasure P] {γ : Measure Γ} [IsProbabilityMeasure γ]
++    {H : Ω → X} {R : Ω → Y} {K : X → Measure Y} (hG : Given P H R K)
++    (hH : Measurable H) (hR : Measurable R)
++    {F : Ω×Γ → Z} (hF : Measurable F) {f : X×Y×Γ → Z} (hf : Measurable f)
++    {L : X → Measure (Y×Z)} (hL : Measurable L)
++    (hLp : ∀ᵐ x ∂P.map H,IsProbabilityMeasure (L x))
++    (hMix : ∀ᵐ x ∂P.map H,L x=((K x).prod γ).map (fun p => (p.1,f (x,p.1,p.2))))
++    (hFiber : ∀ᵐ ω ∂P,γ.map (fun ξ => F (ω,ξ))=γ.map (fun ξ => f (H ω,R ω,ξ))) :
++    Given (P.prod γ) (H ∘ Prod.fst) (fun p => (R p.1,F p)) L := by
++  have hmap : (P.prod γ).map (H ∘ Prod.fst)=P.map H := by
++    rw [← Measure.map_map hH measurable_fst,Measure.map_fst_prod,measure_univ,one_smul]
++  refine ⟨(hH.comp measurable_fst).aemeasurable,((hR.comp measurable_fst).prodMk hF).aemeasurable,hL.aemeasurable,hmap.symm ▸ hLp,?_⟩
++  intro A B hA hB
++  obtain ⟨κ,hκ,hκK,hjoint⟩ := IGBlueprint.Lib.N1_1.map_pair_eq_compProd hG
++  letI := hκ
++  let G (p : X×Y) := γ {ξ | (p.2,f (p.1,p.2,ξ))∈B}
++  have hGm : Measurable G := by
++    let S : Set ((X×Y)×Γ) := {p | (p.1.2,f (p.1.1,p.1.2,p.2))∈B}
++    have hS : MeasurableSet S := (measurable_fst.snd.prodMk (hf.comp (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk measurable_snd)))) hB
++    exact measurable_measure_prodMk_left hS
++  have hSec (ω : Ω) : γ {ξ | (R ω,F (ω,ξ))∈B}=(γ.map (fun ξ => F (ω,ξ))) (Prod.mk (R ω) ⁻¹' B) := by
++    exact (Measure.map_apply (hF.comp (show Measurable (Prod.mk ω : Γ → Ω×Γ) from measurable_prodMk_left)) ((show Measurable (Prod.mk (R ω) : Z → Y×Z) from measurable_prodMk_left) hB)).symm
++  have hSec' (ω : Ω) : G (H ω,R ω)=(γ.map (fun ξ => f (H ω,R ω,ξ))) (Prod.mk (R ω) ⁻¹' B) := by
++    exact (Measure.map_apply (hf.comp (measurable_const (a := H ω) |>.prodMk (measurable_const (a := R ω) |>.prodMk measurable_id))) ((show Measurable (Prod.mk (R ω) : Z → Y×Z) from measurable_prodMk_left) hB)).symm
++  have hleft : (P.prod γ) {p | H p.1∈A ∧ (R p.1,F p)∈B}=
++      ∫⁻ ω,A.indicator (fun x => G (x,R ω)) (H ω) ∂P := by
++    have hm : MeasurableSet {p : Ω×Γ | H p.1∈A ∧ (R p.1,F p)∈B} := ((hH.comp measurable_fst) hA).inter (((hR.comp measurable_fst).prodMk hF) hB)
++    rw [Measure.prod_apply hm]
++    apply lintegral_congr_ae
++    filter_upwards [hFiber] with ω hω
++    by_cases h : H ω∈A
++    · simp only [indicator_of_mem h]
++      change γ {ξ | H ω∈A ∧ (R ω,F (ω,ξ))∈B}=G (H ω,R ω)
++      simp only [h,true_and]
++      rw [hSec,hSec',hω]
++    · simp [h]
++  change (P.prod γ) {p | H p.1∈A ∧ (R p.1,F p)∈B}= _
++  rw [hleft]
++  let W (p : X×Y) := (A×ˢ (univ:Set Y)).indicator G p
++  have hW : Measurable W := hGm.indicator (hA.prod MeasurableSet.univ)
++  have hEq : (fun ω => A.indicator (fun x => G (x,R ω)) (H ω))=W ∘ (fun ω => (H ω,R ω)) := by
++    funext ω; by_cases h : H ω∈A <;> simp [W,h]
++  rw [hEq]
++  change (∫⁻ ω,W (H ω,R ω) ∂P)=_
++  rw [← lintegral_map hW (hH.prodMk hR),hjoint,Measure.lintegral_compProd hW]
++  have hInt : ∀ᵐ x ∂P.map H, (∫⁻ y,W (x,y) ∂κ x)=A.indicator (fun x => L x B) x := by
++    filter_upwards [hκK,hMix] with x hk hx
++    by_cases h : x∈A
++    · have hB' : MeasurableSet ((fun p : Y×Γ => (p.1,f (x,p.1,p.2))) ⁻¹' B) :=
++        (measurable_fst.prodMk (hf.comp (measurable_const.prodMk measurable_id))) hB
++      have hm : Measurable fun p : Y×Γ => (p.1,f (x,p.1,p.2)) := measurable_fst.prodMk (hf.comp (measurable_const.prodMk measurable_id))
++      rw [indicator_of_mem h,hx,← hk,Measure.map_apply hm hB,Measure.prod_apply hB']
++      apply lintegral_congr
++      intro y
++      simp [W,h,G]
++      rfl
++    · simp [W,h]
++  rw [lintegral_congr_ae hInt,lintegral_indicator hA]
++  have hLB : Measurable (fun x => L x B) := (Measure.measurable_coe hB).comp hL
++  rw [setLIntegral_map hA hLB hH]
++  rw [← lintegral_indicator (hH hA),← lintegral_indicator ((hH.comp measurable_fst) hA)]
++  have he : ((H ∘ Prod.fst) ⁻¹' A).indicator (fun p : Ω×Γ => L (H p.1) B)=
++      ((H ⁻¹' A).indicator (fun ω => L (H ω) B)) ∘ Prod.fst := by
++    funext p; by_cases h : H p.1∈A <;> simp [h,Function.comp_def]
++  change _ = ∫⁻ p : Ω×Γ,((H ∘ Prod.fst) ⁻¹' A).indicator (fun p : Ω×Γ => L (H p.1) B) p ∂P.prod γ
++  rw [he]
++  change _ = ∫⁻ p : Ω×Γ,((H ⁻¹' A).indicator (fun ω => L (H ω) B)) p.1 ∂P.prod γ
++  have hm : Measurable ((H ⁻¹' A).indicator (fun ω => L (H ω) B)) := (hLB.comp hH).indicator (hH hA)
++  rw [← lintegral_map hm measurable_fst,
++    Measure.map_fst_prod,measure_univ,one_smul]
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1RestartIndicator.lean b/IGBlueprint/Lib/N21_1RestartIndicator.lean
+new file mode 100644
+index 0000000..3c8add5
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1RestartIndicator.lean
+@@ -0,0 +1,28 @@
++import IGBlueprint.Lib.N21_1RestartProbability
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++/-- Convergence on a restricted event yields convergence of the masked
++variables on the full probability space. -/
++theorem restart_tendstoInMeasure_indicator {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {E G : Set Ω} (hG : MeasurableSet G) (hGE : G⊆E) {f : ℕ → Ω → ℝ} {g : Ω → ℝ}
++    (h : TendstoInMeasure (P.restrict E) f atTop g) :
++    TendstoInMeasure P (fun n => G.indicator (f n)) atTop (G.indicator g) := by
++  intro ε hε
++  have he (n : ℕ) : {ω | ε≤edist (G.indicator (f n) ω) (G.indicator g ω)} =
++      {ω | ε≤edist (f n ω) (g ω)} ∩ G := by
++    ext ω
++    by_cases hw : ω∈G
++    · simp [hw]
++    · simp [hw,not_le.mpr hε]
++  simp_rw [he,← Measure.restrict_apply' hG]
++  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h ε hε) (fun _ => bot_le)
++    (fun n => Measure.restrict_mono hGE le_rfl _)
++
++end IGBlueprint.Lib.N21_1Pair

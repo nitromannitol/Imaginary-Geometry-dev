@@ -1,0 +1,105 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1FlowReadings.lean:57:29: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  N6_3Inv.uzChart ?m.226 ?m.227 (pt ↑x)
+in the target expression
+  N6_3Inv.uzChart a.realDriver (↑T) (realPt x) = pt z
+
+k θ : ℝ
+hk : flowing k
+c d : SwitchState
+a : Stage
+β : ℝ≥0 → ℝ
+hw : c.w.ordered
+hg : a.generated
+hf : a.frozen (c.turn k θ)
+hp :
+  IsIntegratedSLEPath k (c.turn k θ).xL (c.turn k θ).xR (c.turn k θ).ρL (c.turn k θ).ρR a.W
+    (fun i => a.left (c.turn k θ) i) (fun j => a.right (c.turn k θ) j) β a.life
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+hdw : d.w = a.reword (c.turn k θ) T
+hdchart : d.chart = c.chart ∘ a.zipChart T
+hnew : ∀ z ∈ a.track T, c.chart (pt z) ∈ d.past.trace
+hprior : ∀ (y : ℝ), ↑y ∉ a.track T → c.chart (realPt y) ∈ d.past.trace → c.chart (realPt y) ∈ c.past.trace
+w : Word := c.turn k θ
+W : ℝ → ℝ := a.realDriver
+hW : Continuous W
+hz : W 0 = 0
+hword : w.ordered
+hord : d.w.ordered
+hζ : IsLoewnerTraceLT W ↑T fun s => a.η s.toNNReal
+hη : ContinuousOn (fun r => a.η r.toNNReal) (Icc 0 ↑T)
+hchart :
+  ContinuousOn (a.zipChart T) (closure half) ∧
+    MapsTo (a.zipChart T) (closure half) (closure half) ∧
+      (∀ z ∈ H, a.zipChart T (pt z) = pt (a.unzip T z)) ∧
+        a.zipChart T (pt 0) = pt (a.η T) ∧
+          a.zipChart T pole = pole ∧ EqOn (a.zipChart T) (N6_3Inv.uzChart a.realDriver ↑T) (closure half)
+hzL : ∃ i, w.xL i = 0
+hzR : ∃ i, w.xR i = 0
+s : Side
+x : ℝ
+hx : x ∈ s.ray
+hm : x ∉ d.w.marks
+z : ℂ := extendFrom H (a.unzip T) ↑x
+hxK : realPt x ∈ closure half
+⊢ N6_3Inv.uzChart a.realDriver (↑T) (realPt x) = pt z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1FlowReadings.lean:77:54: error: unsolved goals
+k θ : ℝ
+hk : flowing k
+c d : SwitchState
+a : Stage
+β : ℝ≥0 → ℝ
+hw : c.w.ordered
+hg : a.generated
+hf : a.frozen (c.turn k θ)
+hp :
+  IsIntegratedSLEPath k (c.turn k θ).xL (c.turn k θ).xR (c.turn k θ).ρL (c.turn k θ).ρR a.W
+    (fun i => a.left (c.turn k θ) i) (fun j => a.right (c.turn k θ) j) β a.life
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+hdw : d.w = a.reword (c.turn k θ) T
+hdchart : d.chart = c.chart ∘ a.zipChart T
+hnew : ∀ z ∈ a.track T, c.chart (pt z) ∈ d.past.trace
+hprior : ∀ (y : ℝ), ↑y ∉ a.track T → c.chart (realPt y) ∈ d.past.trace → c.chart (realPt y) ∈ c.past.trace
+w : Word := c.turn k θ
+W : ℝ → ℝ := a.realDriver
+hW : Continuous W
+hz : W 0 = 0
+hword : w.ordered
+hord : d.w.ordered
+hζ : IsLoewnerTraceLT W ↑T fun s => a.η s.toNNReal
+hη : ContinuousOn (fun r => a.η r.toNNReal) (Icc 0 ↑T)
+hchart :
+  ContinuousOn (a.zipChart T) (closure half) ∧
+    MapsTo (a.zipChart T) (closure half) (closure half) ∧
+      (∀ z ∈ H, a.zipChart T (pt z) = pt (a.unzip T z)) ∧
+        a.zipChart T (pt 0) = pt (a.η T) ∧
+          a.zipChart T pole = pole ∧ EqOn (a.zipChart T) (N6_3Inv.uzChart a.realDriver ↑T) (closure half)
+hzL : ∃ i, w.xL i = 0
+hzR : ∃ i, w.xR i = 0
+s : Side
+x : ℝ
+hx : x ∈ s.ray
+hm : x ∉ d.w.marks
+z : ℂ := extendFrom H (a.unzip T) ↑x
+hxK : realPt x ∈ closure half
+hmap : a.zipChart T (realPt x) = pt z
+hphysical : d.chart (realPt x) = c.chart (pt z)
+hnot : x ∉ (a.reword w T).marks
+hsites : x ∉ (a.reword w T).sites s
+hz0 : (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).im = 0
+hzn : (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).re ≠ 0
+u : ℝ → ℂ
+hu : IsForwardSol W (↑(extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).re) (↑T) u
+he : u ↑T = ↑x
+⊢ z.im = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1FlowReadings.lean:77:63: warning: This simp argument is unused:
+  hz0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N42_1FlowReadings.flow_readings' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

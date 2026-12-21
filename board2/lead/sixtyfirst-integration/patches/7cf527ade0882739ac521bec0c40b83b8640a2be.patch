@@ -1,0 +1,255 @@
+diff --git a/IGBlueprint/Lib/N59_2HullArgument.lean b/IGBlueprint/Lib/N59_2HullArgument.lean
+new file mode 100644
+index 00000000..e5b99abd
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2HullArgument.lean
+@@ -0,0 +1,145 @@
++import IGBlueprint.Lib.N59_2HullDerivative
++import QuantumZipper.Proofs.Complex.HoloLog
++import Mathlib.Analysis.Complex.CoveringMap
++import Mathlib.Analysis.SpecialFunctions.Complex.Circle
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped Real
++namespace IGBlueprint.Lib.N59_2
++open IGBlueprint InteractingSLE
++
++/-- The far half-annulus is a single connected component. This uses
++the existing vertical-ray connectivity theorem for compact exclusions. -/
++theorem far_half_preconnected {R : ℝ} (hR : 0<R) :
++    IsPreconnected {z : ℂ | z∈H ∧ R<‖z‖} := by
++  let U : Set ℂ := {z | z∈H ∧ R<‖z‖}
++  let C := closedBall (0:ℂ) R
++  let p := ((R+1:ℝ):ℂ)*I
++  have hp : p∈U := by
++    change 0<p.im ∧ R<‖p‖
++    constructor
++    · dsimp [p]
++      simp only [mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,zero_mul,add_zero]
++      linarith
++    · dsimp [p]
++      rw [norm_mul,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by linarith : 0<R+1)]
++      linarith
++  have hU : U=H\C := by
++    ext z
++    simp [U,C,mem_closedBall,dist_zero_right,not_le]
++  have he : U⊆connectedComponentIn U p := by
++    intro z hz
++    let B := (R+‖z‖)/2
++    have hB : R<B := by dsimp [B]; linarith [hz.2]
++    have hB0 : 0<B := hR.trans hB
++    have hCB : C⊆ball (0:ℂ) B := closedBall_subset_ball hB
++    have hzB : B≤‖z‖ := by dsimp [B]; linarith [hz.2]
++    have hzC := mem_connectedComponentIn_of_le_norm hB0 hCB hz.1 hzB
++    let q : ℂ := ((B+1:ℝ):ℂ)*I
++    let S : Set ℂ := {w | R<w.im}
++    have hS : IsPreconnected S := (convex_halfSpace_gt Complex.imLm.isLinear R).isPreconnected
++    have hSp : p∈S := by simp [S,p]
++    have hSq : q∈S := by simp [S,q]; linarith
++    have hSU : S⊆U := by
++      intro w hw
++      exact ⟨show 0<w.im from hR.trans hw, hw.trans_le ((le_abs_self _).trans (abs_im_le_norm w))⟩
++    have hqC := hS.subset_connectedComponentIn hSp hSU hSq
++    rw [connectedComponentIn_eq hqC,hU]
++    exact hzC
++  have hE := he.antisymm (connectedComponentIn_subset U p)
++  change IsPreconnected U
++  rw [hE]
++  exact isPreconnected_connectedComponentIn
++
++/-- A compact filled history has a logarithm of its mapping-out derivative
++normalized to the principal branch near infinity. -/
++theorem hull_calibrated_log {K : Set ℂ} {g : ℂ→ℂ} (hK : IsHPHull K) (hg : IsMapOut K g) :
++    ∃ L : ℂ → ℂ, DifferentiableOn ℂ L ((H \ K)) ∧
++      (∀ z ∈ (H \ K), exp (L z) = deriv g z) ∧
++      (∃ R : ℝ, 0 < R ∧ ∀ z ∈ H, R < ‖z‖ → L z = log (deriv g z)) := by
++  have hne (z : ℂ) (hz : z ∈ (H \ K)) : deriv g z ≠ 0 := by
++    exact QuantumZipper.CA.deriv_ne_zero_of_injOn hK.isOpen hg.1.1 hg.1.2.injOn hz
++  have hoc := hK.isOpen
++  have hdiff : DifferentiableOn ℂ (deriv g) ((H \ K)) := by
++    exact hg.1.1.deriv hK.isOpen
++  have hconn : IsPreconnected ((H \ K)) := by
++    exact hK.isConnected.isPreconnected
++  have hcomp : ∀ z ∉ (H \ K), ¬ Bornology.IsBounded (connectedComponentIn ((H \ K))ᶜ z) := by
++    exact fun z => not_isBounded_connectedComponentIn_compl_of_isSimplyConnected hK.isOpen hK.2.2.2
++  obtain ⟨L,hL,hLe⟩ := QuantumZipper.CA.Homology.exists_holo_log hoc hconn hcomp _ hdiff hne
++  obtain ⟨B,hB,hest⟩ := hull_deriv_decay hK hg (ε := 1/2) (by norm_num)
++  let R := max B 1
++  let U := {z : ℂ | z ∈ H ∧ R < ‖z‖}
++  have hR : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
++  have hU : IsPreconnected U := far_half_preconnected hR
++  have hsub : U ⊆ (H \ K) := fun z hz => (hest z hz.1 ((le_max_left _ _).trans hz.2.le)).1
++  have hpos (z : ℂ) (hz : z ∈ U) : 0 < (deriv g z).re := by
++    have h1 := (hest z hz.1 ((le_max_left _ _).trans hz.2.le)).2
++    have hz1 : 1 ≤ ‖z‖ := (le_max_right _ _).trans hz.2.le
++    have h2 : (1/2 : ℝ)/‖z‖ ≤ 1/2 := div_le_self (by norm_num) hz1
++    have hh := abs_re_le_norm (deriv g z-1)
++    rw [sub_re,one_re,abs_le] at hh
++    linarith [hh.1]
++  have hlog : ContinuousOn (fun z => log (deriv g z)) U :=
++    fun z hz => (continuousAt_clog (Or.inl (hpos z hz))).comp_continuousWithinAt
++      (hdiff.continuousOn.mono hsub z hz)
++  let z₀ := ((R+1 : ℝ) : ℂ)*I
++  have hz₀ : z₀ ∈ U := by
++    change 0 < z₀.im ∧ R < ‖z₀‖
++    constructor
++    · dsimp [z₀]
++      rw [mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,zero_mul,add_zero]
++      linarith
++    · dsimp [z₀]
++      rw [norm_mul,norm_I,mul_one,norm_real,Real.norm_eq_abs,abs_of_pos (show 0 < R+1 by linarith)]
++      linarith
++  let c := L z₀-log (deriv g z₀)
++  have hc : exp c = 1 := by
++    dsimp only [c]
++    rw [exp_sub,hLe z₀ (hsub hz₀),exp_log (hne z₀ (hsub hz₀)),div_self (hne z₀ (hsub hz₀))]
++  let L' := fun z => L z-c
++  have hL'e (z : ℂ) (hz : z ∈ (H \ K)) : exp (L' z) = deriv g z := by
++    simp [L',exp_sub,hc,hLe z hz]
++  have hL'd : DifferentiableOn ℂ L' ((H \ K)) := hL.sub (differentiableOn_const c)
++  letI : PreconnectedSpace U := isPreconnected_iff_preconnectedSpace.mp hU
++  have hEq : EqOn L' (fun z => log (deriv g z)) U := by
++    have he : (fun z : U => L' z) = fun z : U => log (deriv g z) :=
++      Complex.isCoveringMap_exp.eq_of_comp_eq (hL'd.continuousOn.mono hsub).domRestrict hlog.domRestrict
++        (funext fun z => Subtype.ext ((hL'e z (hsub z.2)).trans (exp_log (hne z (hsub z.2))).symm))
++        ⟨z₀,hz₀⟩ (by dsimp [L',c]; ring)
++    exact fun z hz => congrFun he ⟨z,hz⟩
++  exact ⟨L',hL'd,hL'e,R,hR,fun z hz hn => hEq ⟨hz,hn⟩⟩
++
++
++/-- The compact-hull argument can be chosen continuously, tending to zero
++at infinity, without any assumption on a future continuation. -/
++theorem hull_argument_exists {K : Set ℂ} {g : ℂ→ℂ} (hK : IsHPHull K) (hg : IsMapOut K g) :
++    ∃ α : ℂ→ℝ, Lift (H\K) g α ∧ Tendsto α (cocompact ℂ ⊓ 𝓟 (H\K)) (𝓝 0) := by
++  obtain ⟨L,hL,hLe,R,hR,hfar⟩ := hull_calibrated_log hK hg
++  have hder : Tendsto (deriv g) (cocompact ℂ ⊓ 𝓟 (H\K)) (𝓝 1) := by
++    rw [Metric.tendsto_nhds]
++    intro ε hε
++    obtain ⟨S,hS,hest⟩ := hull_deriv_decay hK hg (ε:=ε/2) (by positivity)
++    have hnorm : Tendsto norm (cocompact ℂ ⊓ 𝓟 (H\K)) atTop :=
++      tendsto_norm_cocompact_atTop.mono_left inf_le_left
++    filter_upwards [hnorm.eventually_ge_atTop (max S 1),mem_inf_of_right (mem_principal_self (H\K))] with z hz hze
++    have hb := (hest z hze.1 ((le_max_left _ _).trans hz)).2
++    rw [dist_eq_norm]
++    exact hb.trans_lt ((div_le_self (by positivity) ((le_max_right _ _).trans hz)).trans_lt (by linarith))
++  refine ⟨fun z => (L z).im,⟨continuous_im.comp_continuousOn hL.continuousOn,fun z hz => ?_⟩,?_⟩
++  · rw [←hLe z hz]
++    refine ⟨exp_ne_zero _,?_⟩
++    rw [norm_exp,cis,exp_mul_I,ofReal_exp]
++    exact exp_eq_exp_re_mul_sin_add_cos _
++  · have hnorm : Tendsto norm (cocompact ℂ ⊓ 𝓟 (H\K)) atTop :=
++      tendsto_norm_cocompact_atTop.mono_left inf_le_left
++    have hlog : Tendsto (fun z => (deriv g z).arg) (cocompact ℂ ⊓ 𝓟 (H\K)) (𝓝 0) := by
++      have h := (continuousAt_arg (x:=(1:ℂ)) (by simp [slitPlane])).tendsto.comp hder
++      simpa [Function.comp_def] using h
++    refine hlog.congr' ?_
++    filter_upwards [hnorm.eventually_gt_atTop R,mem_inf_of_right (mem_principal_self (H\K))] with z hz he
++    rw [hfar z he.1 hz,log_im]
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2TipFiber.lean b/IGBlueprint/Lib/N59_2TipFiber.lean
+new file mode 100644
+index 00000000..1d471e1a
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2TipFiber.lean
+@@ -0,0 +1,98 @@
++import Mathlib.Topology.Connected.Basic
++import Mathlib.Topology.Separation.Hausdorff
++
++set_option autoImplicit false
++open Set Filter Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- At a point with arbitrarily small connected interior neighborhoods,
++the fiber of a continuous compactification of a homeomorphism is connected. -/
++theorem boundary_fiber_preconnected {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
++    {K S : Set X} {D : Set Y} {f : X→Y} {g : Y→X} {p : Y}
++    (hK : IsCompact K) (hS : S⊆K) (hD : K⊆closure S)
++    (hf : ContinuousOn f K) (hg : ContinuousOn g D)
++    (hbij : BijOn f S D) (hInv : LeftInvOn g f S)
++    (hlocal : ∀ N : Set Y, IsOpen N → p∈N → ∃ M, IsOpen M ∧ p∈M ∧ M⊆N ∧ IsPreconnected (D∩M)) :
++    IsPreconnected (K∩f ⁻¹' {p}) := by
++  let B := K∩f ⁻¹' {p}
++  intro U V hU hV hcover hBU hBV
++  by_contra hdis
++  letI : CompactSpace K := isCompact_iff_compactSpace.1 hK
++  have hbc : IsCompact B := by
++    have hpclosed : IsClosed ((fun x : K => f x) ⁻¹' ({p}:Set Y)) :=
++      isClosed_singleton.preimage hf.domRestrict
++    have he : Subtype.val '' ((fun x : K => f x) ⁻¹' ({p}:Set Y))=B := by
++      ext x
++      constructor
++      · rintro ⟨y,hy,rfl⟩
++        exact ⟨y.2,hy⟩
++      · rintro ⟨hx,hy⟩
++        exact ⟨⟨x,hx⟩,hy,rfl⟩
++    rw [←he]
++    exact hpclosed.isCompact.image continuous_subtype_val
++  have hBUeq : B∩U=B\V := by
++    ext x
++    constructor
++    · rintro ⟨hx,hu⟩
++      exact ⟨hx,fun hv => hdis ⟨x,hx,hu,hv⟩⟩
++    · rintro ⟨hx,hv⟩
++      exact ⟨hx,(hcover hx).resolve_right hv⟩
++  have hBVeq : B∩V=B\U := by
++    ext x
++    constructor
++    · rintro ⟨hx,hv⟩
++      exact ⟨hx,fun hu => hdis ⟨x,hx,hu,hv⟩⟩
++    · rintro ⟨hx,hu⟩
++      exact ⟨hx,(hcover hx).resolve_left hu⟩
++  have hBUc : IsCompact (B∩U) := hBUeq ▸ hbc.diff hV
++  have hBVc : IsCompact (B∩V) := hBVeq ▸ hbc.diff hU
++  have hUVdis : Disjoint (B∩U) (B∩V) := disjoint_left.2 (fun x hx hy => hdis ⟨x,hx.1,hx.2,hy.2⟩)
++  obtain ⟨U',V',hU',hV',hUU',hVV',hsep⟩ := SeparatedNhds.of_isCompact_isCompact hBUc hBVc hUVdis
++  have hcover' : B⊆U'∪V' := by
++    intro x hx
++    exact (hcover hx).elim (fun hu => Or.inl (hUU' ⟨hx,hu⟩)) (fun hv => Or.inr (hVV' ⟨hx,hv⟩))
++  have hF : IsCompact (K\(U'∪V')) := hK.diff (hU'.union hV')
++  -- Avoidance of the finite closed complement by a small target neighborhood.
++  have hclosed : IsClosed (f '' (K\(U'∪V'))) :=
++    (hF.image_of_continuousOn (hf.mono diff_subset)).isClosed
++  have hp : p∈(f '' (K\(U'∪V')))ᶜ := by
++    rintro ⟨x,⟨hx,hxUV⟩,he⟩
++    exact hxUV (hcover' ⟨hx,he⟩)
++  obtain ⟨M,hM,hpM,hsub,hconn⟩ := hlocal _ hclosed.isOpen_compl hp
++  let E := S∩f ⁻¹' M
++  have hEq : g '' (D∩M)=E := by
++    ext x
++    constructor
++    · rintro ⟨y,⟨hy,hyM⟩,rfl⟩
++      obtain ⟨z,hz,rfl⟩ := hbij.surjOn hy
++      rw [hInv hz]
++      exact ⟨hz,hyM⟩
++    · rintro ⟨hx,hxM⟩
++      exact ⟨f x,⟨hbij.mapsTo hx,hxM⟩,hInv hx⟩
++  have hE : IsPreconnected E := hEq ▸ hconn.image g (hg.mono inter_subset_left)
++  have hEcover : E⊆U'∪V' := by
++    intro x hx
++    by_contra h
++    exact hsub hx.2 ⟨x,⟨hS hx.1,h⟩,rfl⟩
++  have hnear {W : Set X} (hW : IsOpen W) (hBW : (B∩W).Nonempty) :
++      (E∩W).Nonempty := by
++    obtain ⟨x,⟨hx,hxp⟩,hxW⟩ := hBW
++    have hxM : f x∈M := hxp ▸ hpM
++    have hnhd : f ⁻¹' M∈𝓝[K] x := (hf x hx).preimage_mem_nhdsWithin (hM.mem_nhds hxM)
++    have hSx : x∈closure S := hD hx
++    have hpre : f ⁻¹' M∈𝓝[S] x := nhdsWithin_mono _ hS hnhd
++    have hWmem : W∈𝓝[S] x := nhdsWithin_le_nhds (hW.mem_nhds hxW)
++    haveI : (𝓝[S] x).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hSx
++    have hmem : ∀ᶠ y in 𝓝[S] x,y∈S := self_mem_nhdsWithin
++    obtain ⟨y,⟨hyS,hyM⟩,hyW⟩ := ((hmem.and hpre).and hWmem).exists
++    exact ⟨y,⟨hyS,hyM⟩,hyW⟩
++  have hBU' : (B∩U').Nonempty := by
++    obtain ⟨x,hx⟩ := hBU
++    exact ⟨x,hx.1,hUU' hx⟩
++  have hBV' : (B∩V').Nonempty := by
++    obtain ⟨x,hx⟩ := hBV
++    exact ⟨x,hx.1,hVV' hx⟩
++  obtain ⟨x,hxE,hxUV⟩ := hE U' V' hU' hV' hEcover (hnear hU' hBU') (hnear hV' hBV')
++  exact (disjoint_left.1 hsep hxUV.1 hxUV.2)
++
++end IGBlueprint.Lib.N59_2

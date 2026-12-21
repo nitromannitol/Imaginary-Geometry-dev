@@ -1,0 +1,25 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:29:58: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:30:81: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:34:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:43:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:64:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:67:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:83:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:85:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:101:63: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:101:74: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:105:65: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:105:76: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:110:65: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:110:76: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:115:67: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:115:78: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:167:56: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:167:101: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:169:82: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:170:103: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:178:56: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:178:101: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1JoinGeometry.trace_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1JoinGeometry.simple_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1JoinGeometry.records_join' depends on axioms: [propext, Classical.choice, Quot.sound]

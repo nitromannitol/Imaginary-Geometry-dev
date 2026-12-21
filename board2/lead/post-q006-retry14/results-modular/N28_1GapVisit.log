@@ -1,0 +1,127 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:23:7: error: Ambiguous term
+  Cont
+Possible interpretations:
+  _root_.Cont : Type ?u.7 → Type ?u.6 → Type (max ?u.7 ?u.6)
+  
+  RadTransfer.Cont : Set Radial
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:29:20: error: Ambiguous term
+  Cont
+Possible interpretations:
+  _root_.Cont : Type ?u.10 → Type ?u.9 → Type (max ?u.10 ?u.9)
+  
+  RadTransfer.Cont : Set Radial
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:31:6: error: Type mismatch: After simplification, term
+  continuous_const
+ has type
+  Continuous fun x => 1
+but is expected to have type
+  Continuous (gapRead r)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:36:23: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:30:13: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:48:14: error: Ambiguous term
+  Cont
+Possible interpretations:
+  _root_.Cont : Type ?u.14 → Type ?u.13 → Type (max ?u.14 ?u.13)
+  
+  RadTransfer.Cont : Set Radial
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:51:80: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:51:11: error: unsolved goals
+r : Radial
+t : ℝ≥0
+ht : gapRead r t = 0
+hr : r ∈ sorry
+he : r.oneGap t + Real.pi = 0
+⊢ r.oneGap t = -Real.pi
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:50:10: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:57:54: error: Ambiguous term
+  Cont
+Possible interpretations:
+  _root_.Cont : Type ?u.49 → Type ?u.48 → Type (max ?u.49 ?u.48)
+  
+  RadTransfer.Cont : Set Radial
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:59:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:61:19: error: Ambiguous term
+  Cont
+Possible interpretations:
+  _root_.Cont : Type ?u.68 → Type ?u.67 → Type (max ?u.68 ?u.67)
+  
+  RadTransfer.Cont : Set Radial
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:65:40: error: Ambiguous term
+  Cont
+Possible interpretations:
+  _root_.Cont : Type ?u.90 → Type ?u.89 → Type (max ?u.90 ?u.89)
+  
+  RadTransfer.Cont : Set Radial
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:67:4: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:72:14: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:56:64: error: unsolved goals
+q ρ μ w v : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+hx : v + 2 * Real.pi - w ∈ Icc 0 (2 * Real.pi)
+hC : ∀ᵐ (r : Radial) ∂OneRadial q ρ μ w (v + 2 * Real.pi - w), r ∈ sorry
+r : Radial
+hc : r ∈ sorry
+t : ℝ≥0
+ht : r.oneGap t = Real.pi
+hSh : N20_1R.Sh (-(2 * Real.pi)) r ∈ sorry
+⊢ (if N20_1R.Sh (-(2 * Real.pi)) r ∈ sorry then (N20_1R.Sh (-(2 * Real.pi)) r).oneGap t + Real.pi else 1) = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:72:6: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:83:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:94:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  IsFiniteMeasure (wpLaw p.q p.ρ p.μ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:100:29: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:101:2: error: linarith failed to find a contradiction
+case h1
+p : Seed
+hp : p.good
+τ : PlaneRay → ℝ
+hτ : RecordStop p.rayLaw PlaneRay.past τ
+hPL : PlaneLaw p.q p.ρ p.μ p.rayLaw
+this : IsProbabilityMeasure p.rayLaw := hPL.left
+hR : PlaneRestart p.q p.ρ p.μ (wpLaw p.q p.ρ p.μ) τ
+hker : ∀ᵐ (a : PlaneRay) ∂p.rayLaw, ∀ᵐ (r : Radial) ∂radial p.q (-p.μ) (a.record p.ρ (τ a)).2.2, r ∈ piVisit
+hE : ∀ᵐ (a : PlaneRay) ∂wpLaw p.q p.ρ p.μ, (a.record p.ρ (τ a), a.inward (τ a)) ∈ Prod.snd ⁻¹' piVisit
+a : PlaneRay
+ha : (a.record p.ρ (τ a), a.inward (τ a)) ∈ Prod.snd ⁻¹' piVisit
+t : ℝ≥0
+ht :
+  (if True then a.w (τ a) - (a.U (τ a + ↑t) - a.U (τ a)) - a.X (τ a + ↑t) else 0) -
+      (a.w (τ a) - (a.U (τ a + ↑t) - a.U (τ a))) =
+    -Real.pi
+a✝ : a.X (τ a + ↑t) < Real.pi
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1GapVisit.lean:100:29: warning: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [PlaneRay.inward] at ht
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N28_1GapVisit.measurableSet_piVisit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1GapVisit.piVisit_spec' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1GapVisit.ae_reciprocal_piVisit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1GapVisit.ae_plane_visits_pi' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

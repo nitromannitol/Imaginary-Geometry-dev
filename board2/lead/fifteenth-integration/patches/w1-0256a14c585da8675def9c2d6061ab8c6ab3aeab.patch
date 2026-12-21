@@ -1,0 +1,564 @@
+commit 0256a14c585da8675def9c2d6061ab8c6ab3aeab
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:23:27 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:23:27 2026 -0500
+
+    Prove full disk kernel turn equivariance and recovery of normalized plane rays from cut histories.
+
+diff --git a/IGBlueprint/Lib/N21_2GivenMix.lean b/IGBlueprint/Lib/N21_2GivenMix.lean
+new file mode 100644
+index 0000000..111b0c3
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GivenMix.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N21_2CutCoupling
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint
++
++/-- Conditional laws persist through a mixture when the second
++conditioning record retains the mixing parameter as needed. -/
++theorem given_compProd_mix {A B H Y : Type} [MeasurableSpace A] [MeasurableSpace B]
++    [MeasurableSpace H] [MeasurableSpace Y] {μ : Measure A} [IsFiniteMeasure μ]
++    {κ : Kernel A B} [IsMarkovKernel κ]
++    {R : A×B→H} {G : A×B→Y} (hR : Measurable R) (hG : Measurable G)
++    (K : Kernel H Y) [IsMarkovKernel K]
++    (h : ∀ᵐ a∂μ,Given (κ a) (fun b=>R (a,b)) (fun b=>G (a,b)) K) :
++    Given (μ ⊗ₘ κ) R G K := by
++  refine ⟨hR.aemeasurable,hG.aemeasurable,K.measurable.aemeasurable,ae_of_all _ fun _=>inferInstance,?_⟩
++  intro S T hS hT
++  have hE : MeasurableSet {x : A×B | R x∈S ∧ G x∈T} := (hR hS).inter (hG hT)
++  have hm : Measurable (fun x : A×B=>S.indicator (fun _=>K (R x) T) (R x)) := by
++    exact ((K.measurable_coe hT).indicator hS).comp hR
++  rw [Measure.compProd_apply hE,← lintegral_indicator (hR hS)]
++  have heq : (R ⁻¹' S).indicator (fun x : A×B=>K (R x) T)=fun x=>S.indicator (fun _=>K (R x) T) (R x) := by
++    funext x
++    by_cases hx : R x∈S <;> simp [hx]
++  rw [heq,Measure.lintegral_compProd hm]
++  apply lintegral_congr_ae
++  filter_upwards [h] with a ha
++  have hRa : Measurable (fun b : B=>R (a,b)) := hR.comp measurable_prodMk_left
++  have hGa : Measurable (fun b : B=>G (a,b)) := hG.comp measurable_prodMk_left
++  change (κ a) {b | R (a,b)∈S ∧ G (a,b)∈T}=_
++  rw [ha.2.2.2.2 S T hS hT,← lintegral_indicator (hRa hS)]
++  congr 1
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2GreenTransport.lean b/IGBlueprint/Lib/N21_2GreenTransport.lean
+new file mode 100644
+index 0000000..15ca52d
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GreenTransport.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N21_2ReadTransport
++import IGBlueprint.Lib.N21_2Anchor
++import IGBlueprint.Lib.RadialFlow
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P Q : Measure Ω} {T S : Ω→Ω}
++  {m n : MeasurableSpace Ω} {U : Window}
++
++/-- Adding a deterministic field height and transporting an observed
++record carries the full conditional Gaussian law, including the mean. -/
++theorem greenGiven_transport_shift [IsFiniteMeasure P] [IsFiniteMeasure Q]
++    (hm : m ≤ mΩ) (hn : n ≤ mΩ)
++    (hT : @MeasurePreserving Ω Ω mΩ mΩ T P Q) (hS : @MeasurePreserving Ω Ω mΩ mΩ S Q P)
++    (hTm : Measurable[m,n] T) (hSn : Measurable[n,m] S) (he : ∀ᵐ x∂P,S (T x)=x)
++    {h h' M : Ω→Fld U} {A : Ω→Set ℂ} (d : ℝ)
++    (hMeas : @Measurable Ω (Fld U) mΩ _ h) (hField : ∀ y,h' y=shift (h (S y)) d)
++    (hG : GreenGiven (mΩ:=mΩ) P m h M A) :
++    GreenGiven (mΩ:=mΩ) Q n h' (fun y=>shift (M (S y)) d) (A ∘ S) := by
++  letI : MeasurableSpace Ω := mΩ
++  have hshift : Measurable (fun g : Fld U=>shift g d) := N25_2.measurable_add_fld _
++  refine ⟨hshift.comp_aemeasurable (hG.1.comp_quasiMeasurePreserving hS.quasiMeasurePreserving),?_ ,?_⟩
++  · intro B hB
++    have hK := hG.2.1 ((fun g : Fld U=>shift g d) ⁻¹' B) (hshift hB)
++    exact known_transport hS hSn hK
++  · intro φ
++    let f (x : Ω) := cis (h x φ)
++    have hf : Integrable f P := Integrable.of_bound
++      ((show Measurable cis from by unfold cis;fun_prop).comp ((measurable_distOn_apply φ).comp hMeas)).aestronglyMeasurable
++      1 (ae_of_all _ fun x=>(norm_cis _).le)
++    let a := cis (d*mass φ)
++    have hEq : (fun y=>cis (h' y φ))=a • (f ∘ S) := by
++      funext y
++      rw [hField,shift_apply_window,cis_add]
++      change _ = a*cis (h (S y) φ)
++      exact mul_comm _ _
++    rw [hEq]
++    refine (condExp_smul a (f ∘ S) n).trans ?_
++    have hC := condExp_transport hm hn hT hS hTm hSn he hf
++    have hE : ∀ᵐ y∂Q,(condExp m P f) (S y)=charGaussian (M (S y) φ) (greenCov (A (S y)) φ φ) := by
++      have hh : ∀ᵐ x∂Q.map S,condExp m P f x=charGaussian (M x φ) (greenCov (A x) φ φ) := by rw [hS.map_eq];exact hG.2.2 φ
++      exact ae_of_ae_map hS.measurable.aemeasurable hh
++    filter_upwards [hC,hE] with y hy hEy
++    change a*condExp n Q (f ∘ S) y=charGaussian (shift (M (S y)) d φ) (greenCov (A (S y)) φ φ)
++    rw [hy]
++    change a*(condExp m P f) (S y)=_
++    rw [hEy,shift_apply_window]
++    unfold a cis charGaussian
++    rw [← Complex.exp_add,Complex.ofReal_add]
++    congr 1
++    ring
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2KernelLive.lean b/IGBlueprint/Lib/N21_2KernelLive.lean
+new file mode 100644
+index 0000000..7c10d3e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2KernelLive.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N21_2ReciprocalRead
++import IGBlueprint.S21Radial
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair
++
++/-- A reciprocal-word disk kernel lives forever and the deterministic
++stopped laws therefore hold on its whole measure. -/
++theorem disk_kernel_live (p : Seed) (hp : p.good)
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L)
++    {w v : ℝ} (hw : w-v∈Icc 0 (2*π)) :
++    let a := CircleWord.reciprocal w v p.ρ
++    let P := L a
++    IsProbabilityMeasure P ∧ P.map Prod.fst=radial p.q (-p.μ) a ∧
++    (∀ᵐ r∂P.map Prod.fst,r∈IGBlueprint.Lib.RadTransfer.Cont ∧ r.life=⊤) ∧
++    ∃ M : Radial→ℝ≥0→DiskField,
++      ∀ t : ℝ≥0,
++        GreenGiven P (readSigma P (fun x : DiskPair=>x.1.record a t)) Prod.snd (fun x=>M x.1 t) (fun x=>x.1.residual t) ∧
++        FieldMartAt P (fun u x=>x.1.innovation a p.q p.b u) (fun _=>(t:ℝ≥0∞))
++          (fun x u=>x.1.poisson u) (a.harmonic p.q p.C) (fun x=>x.1.residual t) (fun x=>M x.1 t) := by
++  intro a P
++  have ha : a.ordered := reciprocal_ordered hw
++  have hP : IsProbabilityMeasure P := hL.1.2 a ha
++  have h := hL.2 a ha
++  have hf : P.map Prod.fst=radial p.q (-p.μ) a := by rw [IGBlueprint.Lib.N21_3.neg_seed_μ];exact h.1.1
++  have hc : ∀ᵐ r∂P.map Prod.fst,r∈IGBlueprint.Lib.RadTransfer.Cont ∧ r.life=⊤ := by rw [hf]; exact ae_reciprocal_cont_live p hp hw
++  obtain ⟨M,hSealed,hStop⟩ := h.2.2
++  refine ⟨hP,hf,hc,M,fun t=>?_⟩
++  have hT := hStop (fun _=>t) (radialRecordStop_const _ t)
++  have he : ∀ᵐ x∂P,(t:ℝ≥0∞)<x.1.life := by
++    filter_upwards [ae_of_ae_map measurable_fst.aemeasurable hc] with x hx
++    rw [hx.2]
++    exact ENNReal.coe_lt_top
++  have hν : P.restrict {x : DiskPair | (t:ℝ≥0∞)<x.1.life}=P :=
++    Measure.restrict_eq_self_of_ae_mem he
++  dsimp only at hT
++  rw [hν] at hT
++  exact ⟨hT.1,hT.2.1⟩
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2KernelTurn.lean b/IGBlueprint/Lib/N21_2KernelTurn.lean
+new file mode 100644
+index 0000000..2c42aea
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2KernelTurn.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N21_2DiskUnique
++import IGBlueprint.Lib.N21_2KernelLive
++import IGBlueprint.Lib.N21_2TurnGreen
++import IGBlueprint.Lib.N21_2TurnMart
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint
++
++/-- Every kernel satisfying the frozen radial-field specification is
++equivariant under a common integer turn of the two starting angles. -/
++theorem diskKernel_reciprocal_turn (p : Seed) (hp : p.good)
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L)
++    {w v : ℝ} (hw : w-v∈Icc 0 (2*π)) (k : ℤ) :
++    (L (CircleWord.reciprocal w v p.ρ)).map (turnPair (2*π*k) (-(k:ℝ)*p.r)) =
++      L (CircleWord.reciprocal (w+2*π*k) (v+2*π*k) p.ρ) := by
++  let P := L (CircleWord.reciprocal w v p.ρ)
++  let P' := L (CircleWord.reciprocal (w+2*π*k) (v+2*π*k) p.ρ)
++  let T := turnPair (2*π*k) (-(k:ℝ)*p.r)
++  let Q := P.map T
++  have hw' : w+2*π*k-(v+2*π*k)∈Icc 0 (2*π) := by rwa [show w+2*π*k-(v+2*π*k)=w-v by ring]
++  obtain ⟨hP,hPf,hPc,M,hM⟩ := disk_kernel_live p hp hL hw
++  obtain ⟨hP',hP'f,hP'c,M',hM'⟩ := disk_kernel_live p hp hL hw'
++  letI : IsProbabilityMeasure P := hP
++  letI : IsProbabilityMeasure P' := hP'
++  have hT : Measurable T := measurable_turnPair _ _
++  letI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff hT.aemeasurable).2 inferInstance
++  have hpath : Q.map Prod.fst=P'.map Prod.fst := by
++    change (P.map T).map Prod.fst=P'.map Prod.fst
++    rw [Measure.map_map measurable_fst hT]
++    change P.map (turnRadial (2*π*k) ∘ Prod.fst)=P'.map Prod.fst
++    rw [← Measure.map_map (measurable_turnRadial _) measurable_fst]
++    change (P.map Prod.fst).map (turnRadial (2*π*k))=P'.map Prod.fst
++    have hf : P.map Prod.fst=radial p.q (-p.μ) (CircleWord.reciprocal w v p.ρ) := hPf
++    have hf' : P'.map Prod.fst=radial p.q (-p.μ) (CircleWord.reciprocal (w+2*π*k) (v+2*π*k) p.ρ) := hP'f
++    rw [hf,hf',radial_reciprocal_shift p hp hw]
++  have hc : ∀ᵐ r∂Q.map Prod.fst,r∈IGBlueprint.Lib.RadTransfer.Cont ∧ r.life=⊤ := by rw [hpath];exact hP'c
++  let N (r : Radial) (t : ℝ≥0) := shift (M (turnRadial (-(2*π*k)) r) t) (-(k:ℝ)*p.r)
++  let a := CircleWord.reciprocal (w+2*π*k) (v+2*π*k) p.ρ
++  have hR (t : ℝ≥0) : Measurable (fun r : Radial=>r.record a t) := measurable_radial_record_reciprocal _ _ _ _
++  have hAll (t : ℝ≥0) :
++      GreenGiven Q (readSigma Q (fun x : DiskPair=>x.1.record a t)) Prod.snd
++        (fun x=>N x.1 t) (fun x=>x.1.residual t) ∧
++      FieldMartAt Q (fun u x=>x.1.innovation a p.q p.b u) (fun _=>(t:ℝ≥0∞))
++        (fun x u=>x.1.poisson u) (a.harmonic p.q p.C) (fun x=>x.1.residual t) (fun x=>N x.1 t) := by
++    have hG := greenGiven_turn (P:=P) p w v k t (M:=fun r=>M r t) (hM t).1
++    have hMart := fieldMart_turn (P:=P) p hp w v k t (M:=fun r=>M r t) (hM t).1.1 (hM t).2 (hc.mono fun _ h=>h.1)
++    exact ⟨hG,hMart⟩
++  change Q=P'
++  exact disk_joint_unique_live (P₁:=Q) (P₂:=P') (a:=a)
++    (q:=p.q) (b:=p.b) (C:=p.C) hpath hc hR (M₁:=N) (M₂:=M') hAll hM'
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PlaneRecordInjective.lean b/IGBlueprint/Lib/N21_2PlaneRecordInjective.lean
+new file mode 100644
+index 0000000..080f653
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PlaneRecordInjective.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N21_2GoodCode
++import IGBlueprint.Lib.N21_2Lift
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3
++
++/-- A normalized generated plane ray is determined by its past at a
++single cut together with the entire inward radial future. -/
++theorem plane_eq_of_past_inward {e f : PlaneRay} (he : e.generated) (hf : f.generated)
++    (hne : e.normalized) (hnf : f.normalized) (s : ℝ)
++    (hp : e.past s=f.past s) (hr : e.inward s=f.inward s) : e=f := by
++  have hpast (u : ℝ) (hu : u ≤ s) : cis (e.U u)=cis (f.U u) ∧ e.X u=f.X u ∧ e.η u=f.η u := by
++    have h := congrFun hp u
++    simpa [PlaneRay.past,min_eq_left hu] using h
++  have hinv : e.inv s=f.inv s := by
++    have htrace : e.trace s=f.trace s := by
++      ext z
++      simp only [PlaneRay.trace,mem_insert_iff,mem_image,mem_Iic]
++      apply or_congr Iff.rfl
++      constructor
++      · rintro ⟨u,hu,rfl⟩
++        exact ⟨u,hu,(hpast u hu).2.2.symm⟩
++      · rintro ⟨u,hu,rfl⟩
++        exact ⟨u,hu,(hpast u hu).2.2⟩
++    unfold PlaneRay.inv
++    rw [htrace]
++  have hw : e.w s=f.w s := by unfold PlaneRay.w fracTurn;rw [(hpast s le_rfl).1]
++  have hfuture (u : ℝ) (hu : s ≤ u) :
++      cis (e.U u)=cis (f.U u) ∧ e.X u=f.X u ∧ e.η u=f.η u := by
++    let t := (u-s).toNNReal
++    have ht : s+(t:ℝ)=u := by change s+((u-s).toNNReal:ℝ)=u;rw [Real.coe_toNNReal _ (sub_nonneg.mpr hu)];ring
++    have hW := congrArg (fun r : Radial=>r.W t) hr
++    have hV := congrArg (fun r : Radial=>r.V 0 t) hr
++    change e.w s-(e.U (s+t)-e.U s)=f.w s-(f.U (s+t)-f.U s) at hW
++    rw [hw,ht] at hW
++    have hU : e.U u=e.U s+(f.U u-f.U s) := by linarith
++    have hcis : cis (e.U u)=cis (f.U u) := by
++      rw [hU,cis_add,(hpast s le_rfl).1,← cis_add]
++      congr 1
++      ring
++    have hXX : e.X u=f.X u := by
++      simp only [PlaneRay.inward,ite_true,ht] at hV
++      rw [hw] at hV
++      linarith
++    have hte := (((he (s+t)).2.2.2 s (by linarith [t.2])).2.2.2 t le_rfl).2.1
++    have htf := (((hf (s+t)).2.2.2 s (by linarith [t.2])).2.2.2 t le_rfl).2.1
++    rw [hr,hinv,ht] at hte
++    rw [ht] at htf
++    exact ⟨hcis,hXX,pt_injective (hte.symm.trans htf)⟩
++  have hall (u : ℝ) : cis (e.U u)=cis (f.U u) ∧ e.X u=f.X u ∧ e.η u=f.η u :=
++    (le_total u s).elim (hpast u) (hfuture u)
++  have hU0 : e.U 0=f.U 0 := by
++    rw [show e.U 0=fracTurn (e.U 0) from hne,show f.U 0=fracTurn (f.U 0) from hnf]
++    unfold fracTurn
++    rw [(hall 0).1]
++  have hcE := (N20_0.continuous_of_generated he).1
++  have hcF := (N20_0.continuous_of_generated hf).1
++  let U (x : ℝ) := (e.U x:ℂ)*Complex.I
++  let V (x : ℝ) := (f.U x:ℂ)*Complex.I
++  have hUc : Continuous U := (Complex.continuous_ofReal.comp hcE).mul continuous_const
++  have hVc : Continuous V := (Complex.continuous_ofReal.comp hcF).mul continuous_const
++  have hExp : (fun x=>Complex.exp (U x))=(fun x=>Complex.exp (V x)) := funext fun x=>(hall x).1
++  have hUV := Complex.isCoveringMap_exp.eq_of_comp_eq hUc hVc
++    (funext fun x=>Subtype.ext (congrFun hExp x)) 0 (by simp [U,V,hU0])
++  have hU : e.U=f.U := by
++    funext x
++    have h := congrArg Complex.im (congrFun hUV x)
++    simpa [U,V,Complex.mul_im] using h
++  have hX : e.X=f.X := funext fun x=>(hall x).2.1
++  have hη : e.η=f.η := funext fun x=>(hall x).2.2
++  cases e
++  cases f
++  simp_all only [PlaneRay.mk.injEq]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2TurnGreen.lean b/IGBlueprint/Lib/N21_2TurnGreen.lean
+new file mode 100644
+index 0000000..2192faa
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2TurnGreen.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N21_2GreenTransport
++import IGBlueprint.Lib.N21_2TurnRead
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib.N21_3
++
++/-- A whole angular turn shifts both conditional fields by the same
++single height period and transports their stopped radial records. -/
++theorem greenGiven_turn {P : Measure DiskPair} [IsProbabilityMeasure P]
++    (p : Seed) (w v : ℝ) (k : ℤ) (t : ℝ≥0) {M : Radial→DiskField}
++    (hG : GreenGiven P (readSigma P (fun x : DiskPair=>x.1.record (CircleWord.reciprocal w v p.ρ) t))
++      Prod.snd (M ∘ Prod.fst) (fun x=>x.1.residual t)) :
++    let T := turnPair (2*π*k) (-(k:ℝ)*p.r)
++    let Q := P.map T
++    let a := CircleWord.reciprocal (w+2*π*k) (v+2*π*k) p.ρ
++    let N (r : Radial) := shift (M (turnRadial (-(2*π*k)) r)) (-(k:ℝ)*p.r)
++    GreenGiven Q (readSigma Q (fun x : DiskPair=>x.1.record a t)) Prod.snd
++      (N ∘ Prod.fst) (fun x=>x.1.residual t) := by
++  intro T Q a N
++  let S := turnPair (-(2*π*k)) (-(-(k:ℝ)*p.r))
++  have hT : Measurable T := measurable_turnPair _ _
++  have hS : Measurable S := measurable_turnPair _ _
++  have hST (x : DiskPair) : S (T x)=x := turnPair_inverse _ _ x
++  have hTS (x : DiskPair) : T (S x)=x := by simpa only [T,S,neg_neg] using turnPair_inverse (-(2*π*k)) (-(-(k:ℝ)*p.r)) x
++  have hQ : Q.map S=P := by
++    change (P.map T).map S=P
++    rw [Measure.map_map hS hT,show S ∘ T=id from funext hST,Measure.map_id]
++  letI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff hT.aemeasurable).2 inferInstance
++  have hMP : MeasurePreserving S Q P := ⟨hS,hQ⟩
++  have hMQ : MeasurePreserving T P Q := ⟨hT,rfl⟩
++  let R (x : DiskPair) := x.1.past t
++  have hTm : Measurable[readSigma P R,readSigma Q R] T :=
++    readSigma_transport hMQ R R (turnPast (2*π*k)) (measurable_turnPast _) (ae_of_all _ fun x=>turnRadial_past _ _ _)
++  have hSm : Measurable[readSigma Q R,readSigma P R] S :=
++    readSigma_transport hMP R R (turnPast (-(2*π*k))) (measurable_turnPast _) (ae_of_all _ fun x=>turnRadial_past _ _ _)
++  have hG' : GreenGiven P (readSigma P R) Prod.snd (M ∘ Prod.fst) (fun x=>x.1.residual t) := by
++    rw [← reciprocal_record_past_sigma p P w v t]
++    exact hG
++  have hh (y : DiskPair) : y.2=shift (S y).2 (-(k:ℝ)*p.r) := (congrArg Prod.snd (hTS y)).symm
++  have hA : (fun x : DiskPair=>x.1.residual t) ∘ S = (fun x : DiskPair=>x.1.residual t) := by
++    funext y
++    calc (S y).1.residual t=(T (S y)).1.residual t := (turnRadial_residual (S y).1 k t).symm
++      _=y.1.residual t := congrArg (fun x : DiskPair=>x.1.residual t) (hTS y)
++  have h := greenGiven_transport_shift (m:=readSigma P R) (n:=readSigma Q R)
++    (readSigma_le P R) (readSigma_le Q R) hMQ hMP hTm hSm (ae_of_all _ hST)
++    (-(k:ℝ)*p.r) measurable_snd hh hG'
++  rw [hA] at h
++  rw [reciprocal_record_past_sigma p Q (w+2*π*k) (v+2*π*k) t]
++  exact h
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2TurnMart.lean b/IGBlueprint/Lib/N21_2TurnMart.lean
+new file mode 100644
+index 0000000..d021b2d
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2TurnMart.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N21_2TurnRead
++import IGBlueprint.Lib.N4_6FieldCompose
++import IGBlueprint.Lib.N21_2MeasureLimit
++import IGBlueprint.Lib.N21_1DiskCommonStop
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair LQGMetric
++
++theorem disk_predSum_aemeasurable {P : Measure DiskPair} (a : CircleWord) (q b : ℝ)
++    (hc : ∀ᵐ r∂P.map Prod.fst,r∈IGBlueprint.Lib.RadTransfer.Cont) (t : ℝ≥0)
++    (φ : DiskTest) (n : ℕ) :
++    AEMeasurable (predictableSum (fun x : DiskPair=>fun u=>against (x.1.poisson u) φ)
++      (fun u x=>x.1.innovation a q b u) (fun _=>(t:ℝ≥0∞)) n) P := by
++  have he := ae_of_ae_map measurable_fst.aemeasurable (ae_disk_raw_sum_eq_read (a:=a) (q:=q) (b:=b) hc (fun _=>t) φ n)
++  have hm : Measurable (fun x : DiskPair=>diskPredRead a q b (fun _=>(t:ℝ≥0∞)) φ n (encodeRadial x.1)) :=
++    (measurable_diskPredRead a q b measurable_const φ n).comp (measurable_encodeRadial.comp measurable_fst)
++  exact hm.aemeasurable.congr (Filter.EventuallyEq.symm he)
++
++/-- The martingale law is invariant under simultaneous full angular
++turns and the corresponding deterministic field height shift. -/
++theorem fieldMart_turn {P : Measure DiskPair} (p : Seed) (hp : p.good)
++    (w v : ℝ) (k : ℤ) (t : ℝ≥0) {M : Radial→DiskField}
++    (hM : AEMeasurable (M ∘ Prod.fst) P)
++    (h : FieldMartAt P (fun u x=>x.1.innovation (CircleWord.reciprocal w v p.ρ) p.q p.b u)
++      (fun _=>(t:ℝ≥0∞)) (fun x u=>x.1.poisson u) ((CircleWord.reciprocal w v p.ρ).harmonic p.q p.C)
++      (fun x=>x.1.residual t) (M ∘ Prod.fst))
++    (hc : ∀ᵐ r∂(P.map (turnPair (2*π*k) (-(k:ℝ)*p.r))).map Prod.fst,r∈IGBlueprint.Lib.RadTransfer.Cont) :
++    let T := turnPair (2*π*k) (-(k:ℝ)*p.r)
++    let Q := P.map T
++    let a := CircleWord.reciprocal (w+2*π*k) (v+2*π*k) p.ρ
++    let N (r : Radial) := shift (M (turnRadial (-(2*π*k)) r)) (-(k:ℝ)*p.r)
++    FieldMartAt Q (fun u x=>x.1.innovation a p.q p.b u) (fun _=>(t:ℝ≥0∞))
++      (fun x u=>x.1.poisson u) (a.harmonic p.q p.C) (fun x=>x.1.residual t) (N ∘ Prod.fst) := by
++  intro T Q a N
++  let S := turnPair (-(2*π*k)) (-(-(k:ℝ)*p.r))
++  have hT : Measurable T := measurable_turnPair _ _
++  have hS : Measurable S := measurable_turnPair _ _
++  have hST (x : DiskPair) : S (T x)=x := turnPair_inverse _ _ x
++  have hQ : Q.map S=P := by
++    change (P.map T).map S=P
++    rw [Measure.map_map hS hT,show S ∘ T=id from funext hST,Measure.map_id]
++  have hMP : MeasurePreserving S Q P := ⟨hS,hQ⟩
++  have hN : AEMeasurable (N ∘ Prod.fst) Q := by
++    have hshift : Measurable (fun g : DiskField=>shift g (-(k:ℝ)*p.r)) := IGBlueprint.Lib.N25_2.measurable_add_fld _
++    exact hshift.comp_aemeasurable (hM.comp_quasiMeasurePreserving hMP.quasiMeasurePreserving)
++  have hEval (φ : DiskTest) (x : DiskPair) :
++      against (a.harmonic p.q p.C) φ-N (T x).1 φ=
++      against ((CircleWord.reciprocal w v p.ρ).harmonic p.q p.C) φ-M x.1 φ := by
++    have hh : a.harmonic p.q p.C=fun z=>(CircleWord.reciprocal w v p.ρ).harmonic p.q p.C z+(-(k:ℝ)*p.r) := by
++      funext z
++      dsimp [a]
++      rw [reciprocal_harmonic_turn p hp]
++      ring
++    have hInt : Integrable (fun z : ℂ=>(CircleWord.reciprocal w v p.ρ).harmonic p.q p.C z*φ z) :=
++      IGBlueprint.Lib.N4_6FieldCompose.integrable_mul_test (points_diskWin.symm ▸ (IGBlueprint.Lib.N21_1.harmonic_harmonic (CircleWord.reciprocal w v p.ρ) p.q p.C).continuousOn) φ
++    have hφ : Integrable (fun z : ℂ=>φ z) := φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport
++    have he : N (T x).1=shift (M x.1) (-(k:ℝ)*p.r) := by
++      dsimp [N,T,turnPair]
++      rw [turnRadial_inverse]
++    rw [he,shift_apply_window,hh]
++    unfold against
++    simp only [add_mul]
++    rw [integral_add hInt (hφ.const_mul _),integral_const_mul]
++    unfold mass
++    ring
++  have hPred (φ : DiskTest) (n : ℕ) (x : DiskPair) :
++      predictableSum (fun y : DiskPair=>fun u=>against (y.1.poisson u) φ)
++        (fun u y=>y.1.innovation a p.q p.b u) (fun _=>(t:ℝ≥0∞)) n (T x)=
++      predictableSum (fun y : DiskPair=>fun u=>against (y.1.poisson u) φ)
++        (fun u y=>y.1.innovation (CircleWord.reciprocal w v p.ρ) p.q p.b u) (fun _=>(t:ℝ≥0∞)) n x := by
++    unfold predictableSum
++    simp only [T,turnPair,a,turnRadial_poisson,turnRadial_innovation]
++  refine ⟨fun φ=>?_,fun φ ψ=>?_⟩
++  · let f (n : ℕ) (x : DiskPair) := predictableSum (fun y : DiskPair=>fun u=>against (y.1.poisson u) φ)
++        (fun u y=>y.1.innovation a p.q p.b u) (fun _=>(t:ℝ≥0∞)) n x
++    let g (x : DiskPair) := against (a.harmonic p.q p.C) φ-N x.1 φ
++    have hf (n : ℕ) : AEMeasurable (f n) Q := disk_predSum_aemeasurable a p.q p.b hc t φ n
++    have hg : AEMeasurable g Q := aemeasurable_const.sub ((measurable_distOn_apply φ).comp_aemeasurable hN)
++    apply (tendstoInMeasure_map_iff_ae (P:=P) hT hf hg).2
++    exact (h.1 φ).congr (fun n=>ae_of_all _ fun x=>(hPred φ n x).symm) (ae_of_all _ fun x=>(hEval φ x).symm)
++  · have hbr := h.2 φ ψ
++    have hh : ∀ᵐ x∂Q.map S, (∫ u in (0:ℝ)..(t:ℝ),against (x.1.poisson u.toNNReal) φ*against (x.1.poisson u.toNNReal) ψ)=greenCov (points dWin) φ ψ-greenCov (x.1.residual t) φ ψ := by rw [hQ];simpa using hbr
++    have hae := ae_of_ae_map hS.aemeasurable hh
++    filter_upwards [hae] with y hy
++    have hTS : T (S y)=y := by simpa only [T,S,neg_neg] using turnPair_inverse (-(2*π*k)) (-(-(k:ℝ)*p.r)) y
++    have heP (u : ℝ≥0) : y.1.poisson u=(S y).1.poisson u := by
++      calc y.1.poisson u=(T (S y)).1.poisson u := (congrArg (fun x : DiskPair=>x.1.poisson u) hTS).symm
++        _=(S y).1.poisson u := turnRadial_poisson (S y).1 k u
++    have heR : y.1.residual t=(S y).1.residual t := by
++      calc y.1.residual t=(T (S y)).1.residual t := (congrArg (fun x : DiskPair=>x.1.residual t) hTS).symm
++        _=(S y).1.residual t := turnRadial_residual (S y).1 k t
++    simpa only [heP,heR,ENNReal.coe_toReal] using hy
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2TurnRead.lean b/IGBlueprint/Lib/N21_2TurnRead.lean
+new file mode 100644
+index 0000000..0ecdb82
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2TurnRead.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N21_2ReciprocalRead
++import IGBlueprint.Lib.N21_2Anchor
++import IGBlueprint.Lib.N21_3Chart
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N20_1R N21_3
++
++abbrev TurnPast := (ℝ≥0→ℝ)×(ℕ→ℝ≥0→ℝ)×ℝ≥0∞
++
++def turnPast (c : ℝ) (p : TurnPast) : TurnPast :=
++  (fun u=>p.1 u+c,fun i u=>if i=0 then p.2.1 0 u+c else p.2.1 i u,p.2.2)
++
++theorem measurable_turnPast (c : ℝ) : Measurable (turnPast c) := by
++  have hV (i : ℕ) (u : ℝ≥0) : Measurable (fun p : TurnPast=>if i=0 then p.2.1 0 u+c else p.2.1 i u) := by
++    by_cases hi : i=0
++    · simp only [hi,ite_true]
++      have hm : Measurable (fun p : TurnPast=>p.2.1 0 u) :=
++        (measurable_pi_apply u).comp ((measurable_pi_apply 0).comp measurable_snd.fst)
++      exact hm.add_const c
++    · simp only [ite_eq_right hi]
++      exact (measurable_pi_apply u).comp ((measurable_pi_apply i).comp measurable_snd.fst)
++  exact (Measurable.of_eval fun u=>((measurable_pi_apply u).comp measurable_fst).add_const c).prodMk
++    ((Measurable.of_eval fun i=>Measurable.of_eval (hV i)).prodMk measurable_snd.snd)
++
++theorem turnRadial_past (c : ℝ) (r : Radial) (t : ℝ≥0) :
++    (turnRadial c r).past t=turnPast c (r.past t) := by
++  simp only [turnRadial,Sh,Radial.past,turnPast,Prod.mk.injEq,true_and,and_true]
++  refine ⟨?_,rfl⟩
++  funext i u
++  by_cases hi : i=0 <;> simp [hi]
++
++theorem turnRadial_inverse (c : ℝ) (r : Radial) : turnRadial (-c) (turnRadial c r)=r := by
++  cases r
++  simp only [turnRadial,Sh,Radial.mk.injEq]
++  constructor
++  · funext t
++    ring
++  · refine ⟨?_,trivial⟩
++    funext i t
++    by_cases hi : i=0
++    · subst i
++      simp
++    · simp [hi]
++
++def turnPair (c d : ℝ) (x : DiskPair) : DiskPair := (turnRadial c x.1,shift x.2 d)
++
++theorem measurable_turnPair (c d : ℝ) : Measurable (turnPair c d) :=
++  ((measurable_turnRadial c).comp measurable_fst).prodMk ((N25_2.measurable_add_fld _).comp measurable_snd)
++
++theorem turnPair_inverse (c d : ℝ) (x : DiskPair) : turnPair (-c) (-d) (turnPair c d x)=x := by
++  unfold turnPair
++  rw [turnRadial_inverse,shift_shift_window,add_neg_cancel,shift_zero_window]
++
++theorem reciprocal_record_past_sigma (p : Seed) (P : Measure DiskPair) (w v : ℝ) (t : ℝ≥0) :
++    readSigma P (fun x : DiskPair=>x.1.record (CircleWord.reciprocal w v p.ρ) t)=
++      readSigma P (fun x : DiskPair=>x.1.past t) := by
++  apply le_antisymm
++  · let R (x : TurnPast) : RMk.Rec := (t,x,CircleWord.reciprocal (x.1 t) (x.2.1 0 t) p.ρ)
++    have hval : Measurable (fun x : TurnPast=>(x.1 t,x.2.1 0 t)) :=
++      ((measurable_pi_apply t).comp measurable_fst).prodMk
++        ((measurable_pi_apply t).comp ((measurable_pi_apply 0).comp measurable_snd.fst))
++    have hword : Measurable (fun x : TurnPast=>CircleWord.reciprocal (x.1 t) (x.2.1 0 t) p.ρ) :=
++      (measurable_reciprocal p.ρ).comp hval
++    have hm : Measurable R := measurable_const.prodMk (measurable_id.prodMk hword)
++    have he : (fun x : DiskPair=>x.1.record (CircleWord.reciprocal w v p.ρ) t)=R ∘ fun x : DiskPair=>x.1.past t := by
++      funext x
++      simp [Radial.record,R,Radial.past]
++      rw [reciprocal_eq,atCut_sw,← reciprocal_eq]
++    rw [he]
++    exact readSigma_mono P (observed_comp_le hm)
++  · have he : (fun x : DiskPair=>x.1.past t)=(fun y : RMk.Rec=>y.2.1) ∘ fun x : DiskPair=>x.1.record (CircleWord.reciprocal w v p.ρ) t := rfl
++    rw [he]
++    exact readSigma_mono P (observed_comp_le measurable_snd.fst)
++
++end IGBlueprint.Lib.N21_2

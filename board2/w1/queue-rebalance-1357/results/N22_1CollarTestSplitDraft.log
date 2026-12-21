@@ -1,0 +1,28 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarTestSplitDraft.lean:42:55: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a - ?a
+in the target expression
+  (1 - 1 w) * φ w = 0
+
+case pos
+U Y C : Window
+hYU : Y ≤ U
+φ : Test U
+hφ : tsupport ⇑φ ∩ closure (points C) ⊆ points Y
+K : Set ℂ := tsupport ⇑φ ∩ closure (points C)
+hK : IsCompact K
+χ : TestOn Y
+left✝ : ∀ (x : ℂ), 0 ≤ χ x ∧ χ x ≤ 1
+hχ : EqOn (⇑χ) 1 K
+g : Test Y := { toFun := fun z => χ z * φ z, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+f : Test U := φ - (testIncl Y U) g
+hfun : ⇑f = fun z => (1 - χ z) * φ z
+hfs : tsupport ⇑f ⊆ tsupport ⇑φ
+z : ℂ
+hzf : z ∈ tsupport ⇑f
+hzC : z ∈ points C
+hzK : z ∈ K
+w : ℂ
+hw : w ∈ ↑C
+hws : w ∈ tsupport ⇑φ
+⊢ (1 - 1 w) * φ w = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarTestSplitDraft.lean:45:10: error(lean.unknownIdentifier): Unknown identifier `hfs`

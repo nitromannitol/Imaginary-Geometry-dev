@@ -1,0 +1,4 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 112G, need 20G) 02:04Z
+lq: slot 2 02:05Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-020402-3777963-lean.log
+'IGBlueprint.Lib.N4_1.cap_image_fill' depends on axioms: [propext, Classical.choice, Quot.sound]

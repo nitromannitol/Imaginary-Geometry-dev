@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N22_1.measurable_relativeActive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.relative_gap_zero_occupation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.relative_gap_sqrt_inv_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.relative_endpoint_equation' depends on axioms: [propext, Classical.choice, Quot.sound]

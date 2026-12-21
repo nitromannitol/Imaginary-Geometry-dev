@@ -1,0 +1,17 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadLastDraft.lean:45:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadLastDraft.lean:58:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadLastDraft.lean:58:69: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadLastDraft.lean:59:80: warning: This simp argument is unused:
+  min_eq_right (min_le_left _ _)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [centerValue_explicit, PlaneRay.absolute, PlaneRay.V, Function.comp_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadLastDraft.lean:100:50: warning: This simp argument is unused:
+  Real.coe_toNNReal _ (sub_nonneg.2 hx.2.2)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [N, T, planeContinuous, hx.1, NNReal.coe_min, add_min]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

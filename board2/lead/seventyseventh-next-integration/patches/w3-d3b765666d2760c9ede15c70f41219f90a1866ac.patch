@@ -1,0 +1,634 @@
+commit d3b765666d2760c9ede15c70f41219f90a1866ac
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Mon Dec 21 01:27:24 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Mon Dec 21 01:27:24 2026 -0500
+
+    Prove proper chart exit and radial mapping assembly helpers
+
+diff --git a/IGBlueprint/Lib/N24_3AeMap.lean b/IGBlueprint/Lib/N24_3AeMap.lean
+new file mode 100644
+index 0000000..ba0da43
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3AeMap.lean
+@@ -0,0 +1,61 @@
++import IGBlueprint.Lib.N21_2GoodCode
++import IGBlueprint.Lib.N21_2AeDescendPred
++import IGBlueprint.CompactExits
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint IGBlueprint.Lib N21_2 N20_0
++
++/-- The continuous plane-ray locus admits a standard Borel code. This
++allows descent of arbitrary almost-sure assertions through a stopped-pair
++map, even though the ambient plane-ray sigma field is larger. -/
++theorem ae_map_chartExit_pred {U V : Window} {P : Measure (ExitPair U)} [IsProbabilityMeasure P]
++    {I : ExitPair U→ExitPair V} (hI : AEMeasurable I P)
++    (hc : ∀ᵐ x∂P,x.1∈planeCont) (hcI : ∀ᵐ x∂P,(I x).1∈planeCont)
++    {A : ExitPair V→Prop} (hA : ∀ᵐ x∂P,A (I x)) : ∀ᵐ y∂P.map I,A y := by
++  let E (x : ExitPair U) : PlaneCode×Fld U := (encodePlane x.1,x.2)
++  let D (x : PlaneCode×Fld U) : ExitPair U := (decodePlane x.1,x.2)
++  have hE : Measurable E := (measurable_encodePlane.comp measurable_fst).prodMk measurable_snd
++  have hD : Measurable D := (measurable_decodePlane.comp measurable_fst).prodMk measurable_snd
++  have hDE : D ∘ E=ᵐ[P] id := hc.mono fun x hx=>Prod.ext (decodePlane_encode hx) rfl
++  let Q := P.map E
++  haveI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff hE.aemeasurable).2 inferInstance
++  have hQD : Q.map D=P := by
++    change (P.map E).map D=P
++    rw [Measure.map_map hD hE,Measure.map_congr hDE,Measure.map_id]
++  let E' (x : ExitPair V) : PlaneCode×Fld V := (encodePlane x.1,x.2)
++  let D' (x : PlaneCode×Fld V) : ExitPair V := (decodePlane x.1,x.2)
++  have hE' : Measurable E' := (measurable_encodePlane.comp measurable_fst).prodMk measurable_snd
++  let I' := hI.mk I
++  have hI' : Measurable I' := hI.measurable_mk
++  have hAE : ∀ᵐ x∂P,A (I' x) := by
++    filter_upwards [hA,hI.ae_eq_mk] with x hx hy
++    change I x=I' x at hy
++    rwa [←hy]
++  have hAE' : ∀ᵐ x∂Q,A (D' (E' (I' (D x)))) := by
++    have hh : ∀ᵐ x∂P,A (D' (E' (I' x))) := by
++      filter_upwards [hAE,hcI,hI.ae_eq_mk] with x hx hc he
++      change I x=I' x at he
++      rw [←he]
++      change A (D' (E' (I x)))
++      rw [show D' (E' (I x))=I x from Prod.ext (decodePlane_encode hc) rfl,he]
++      exact hx
++    exact ae_of_ae_map hD.aemeasurable (hQD.symm ▸ hh)
++  letI : StandardBorelSpace (PlaneCode×Fld U) := StandardBorelSpace.prod
++  letI : StandardBorelSpace (PlaneCode×Fld V) := StandardBorelSpace.prod
++  have hh := ae_map_pred_standard (P:=Q) (p:=fun c=>A (D' c)) (hE'.comp (hI'.comp hD)) hAE'
++  have hQmap : Q.map (E' ∘ I' ∘ D)=(P.map I).map E' := by
++    change Q.map ((E' ∘ I') ∘ D)=(P.map I).map E'
++    rw [←Measure.map_map (hE'.comp hI') hD,hQD,←Measure.map_map hE' hI']
++    exact congrArg (Measure.map E') (Measure.map_congr hI.ae_eq_mk.symm)
++  rw [hQmap] at hh
++  have hcont : ∀ᵐ x∂P.map I,x.1∈planeCont :=
++    (ae_map_iff hI (measurableSet_planeCont.preimage measurable_fst)).2 hcI
++  filter_upwards [ae_of_ae_map hE'.aemeasurable hh,hcont] with x hx hy
++  change A (D' (E' x)) at hx
++  rwa [show D' (E' x)=x from Prod.ext (decodePlane_encode hy) rfl] at hx
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3Capacity.lean b/IGBlueprint/Lib/N24_3Capacity.lean
+new file mode 100644
+index 0000000..47fbcf1
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3Capacity.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N24_5RayCore
++import Mathlib.Analysis.Complex.Schwarz
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint N24_5Ray
++
++/-- The normalized radius at infinity is strictly ordered when the
++reciprocal exterior domains are strictly nested. The equality case
++of Schwarz gives the identity transition, hence cannot occur on a
++proper subdomain. -/
++theorem reciprocal_capacity_strict {K L : Set ℂ} {s t : ℝ}
++    {f g : SphereMap} (hK : (0:ℂ)∈K) (hL : (0:ℂ)∈L)
++    (hf : reciprocalDisk K s f) (hg : reciprocalDisk L t g)
++    (hsub : recip g '' D ⊂ recip f '' D) : s<t := by
++  have hDo : IsOpen D := isOpen_ball
++  have h0 : (0:ℂ)∈D := mem_ball_self one_pos
++  have hd := differentiableOn_recip hf hK
++  have hi := injOn_recip hf hK
++  set E := QuantumZipper.CA.univalentOPH hDo hd hi
++  let F : ℂ→ℂ := fun z=>E.symm (recip g z)
++  have himg : ∀ z∈D,recip g z∈recip f '' D := fun z hz=>hsub.1 (mem_image_of_mem _ hz)
++  have hFD : MapsTo F D D := by
++    intro z hz
++    have h : recip g z∈E.target := himg z hz
++    exact E.map_target h
++  have hFd : DifferentiableOn ℂ F D :=
++    (QuantumZipper.CA.differentiableOn_univalentOPH_symm hDo hd hi).comp
++      (differentiableOn_recip hg hL) himg
++  have hF0 : F 0=0 := by
++    change E.symm (recip g 0)=0
++    calc
++      E.symm (recip g 0)=E.symm (recip f 0) := by rw [recip_zero hg,recip_zero hf]
++      _=0 := QuantumZipper.CA.univalentOPH_symm_apply_apply hDo hd hi h0
++  have hcomp (z : ℂ) (hz : z∈D) : recip f (F z)=recip g z :=
++    QuantumZipper.CA.univalentOPH_apply_symm_apply hDo hd hi (himg z hz)
++  have hmap : MapsTo F (ball 0 1) (closedBall (F 0) 1) := by
++    rw [hF0]
++    exact fun z hz=>ball_subset_closedBall (hFD hz)
++  have hnorm : ‖deriv F 0‖≤1 :=
++    Complex.norm_deriv_le_one_of_mapsTo_ball hFd hmap one_pos
++  have hstrict : ‖deriv F 0‖<1 := by
++    by_contra hn
++    have he : ‖deriv F 0‖=1 := le_antisymm hnorm (le_of_not_gt hn)
++    have hAffine := Complex.affine_of_mapsTo_ball_of_norm_dslope_eq_div hFd hmap h0
++      (show ‖dslope F 0 0‖=(1:ℝ)/1 by simpa only [dslope_same,div_one] using he)
++    have hsurj : SurjOn F D D := by
++      intro y hy
++      have hn0 : deriv F 0≠0 := fun h=>by rw [h,norm_zero] at he;norm_num at he
++      let z := y/deriv F 0
++      have hz : z∈D := by
++        change dist z 0<1
++        rw [dist_zero_right]
++        change ‖y/deriv F 0‖<1
++        rw [norm_div,he,div_one]
++        exact mem_ball_zero_iff.1 hy
++      refine ⟨z,hz,?_⟩
++      simp only [hAffine hz,hF0,sub_zero,zero_add,dslope_same,smul_eq_mul]
++      exact div_mul_cancel₀ y hn0
++    apply hsub.2
++    rintro _ ⟨y,hy,rfl⟩
++    obtain ⟨z,hz,rfl⟩ := hsurj hy
++    exact ⟨z,hz,(hcomp z hz).symm⟩
++  have hev : recip g=ᶠ[𝓝 0] recip f ∘ F := by
++    filter_upwards [hDo.mem_nhds h0] with z hz
++    exact (hcomp z hz).symm
++  have hchain : deriv (recip g) 0=deriv (recip f) 0*deriv F 0 := by
++    rw [hev.deriv_eq,deriv_comp 0
++      (by rw [hF0];exact hd.differentiableAt (hDo.mem_nhds h0))
++      (hFd.differentiableAt (hDo.mem_nhds h0)),hF0]
++  have ef : deriv (recip f) 0=(Real.exp (-s):ℂ) := hf.2.2
++  have eg : deriv (recip g) 0=(Real.exp (-t):ℂ) := hg.2.2
++  rw [ef,eg] at hchain
++  have h := congrArg norm hchain
++  rw [norm_mul,Complex.norm_real,Complex.norm_real,Real.norm_eq_abs,
++    Real.norm_eq_abs,abs_of_pos (Real.exp_pos _),abs_of_pos (Real.exp_pos _)] at h
++  have hh : Real.exp (-t)<Real.exp (-s) := by
++    rw [h]
++    exact mul_lt_of_lt_one_right (Real.exp_pos _) hstrict
++  have hst := Real.exp_lt_exp.1 hh
++  linarith
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3ClockStop.lean b/IGBlueprint/Lib/N24_3ClockStop.lean
+new file mode 100644
+index 0000000..5cc320f
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3ClockStop.lean
+@@ -0,0 +1,83 @@
++import IGBlueprint.Lib.N24_4Conjugate
++import IGBlueprint.Lib.N22_1StopPull
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint
++
++variable {P : Measure PlaneRay} {T : PlaneRay→PlaneRay}
++
++/-- A strict comparison with a random image clock is read from the
++source prefix using only countably many deterministic target cuts.
++This is valid for the completed RecordStop of the frozen specification. -/
++theorem strict_clock_stop_known (hT : Measurable T) {τ : PlaneRay→ℝ}
++    (hτ : RecordStop (P.map T) PlaneRay.absolute τ)
++    {s : ℝ} {θ : PlaneRay→ℝ} {C : PlaneRay→ℝ} (hC : Measurable C)
++    (hθ : ∀ᵐ e∂P,θ e=C (e.absolute s))
++    (hread : ∀ q : ℚ,∃ D : PlaneRay→PlaneRay,Measurable D ∧
++      ∀ᵐ e∂P,(q:ℝ)≤θ e→(T e).absolute q=D (e.absolute s)) :
++    Known P (observed (fun e : PlaneRay=>e.absolute s)) {e|τ (T e)<θ e} := by
++  have hB (q : ℚ) : ∃ B : Set PlaneRay,MeasurableSet B ∧
++      ∀ᵐ e∂P,τ (T e)≤q↔(T e).absolute q∈B := by
++    obtain ⟨B,hB,hE⟩ := hτ.2 (q:ℝ)
++    obtain ⟨A,hA,rfl⟩ := MeasurableSpace.measurableSet_comap.1 hB
++    exact ⟨A,hA,ae_of_ae_map hT.aemeasurable hE⟩
++  choose B hBm hBe using hB
++  choose D hDm hDe using hread
++  let E : Set PlaneRay := ⋃ q : ℚ,{x|(q:ℝ)<C x}∩D q ⁻¹' B q
++  have hEm : MeasurableSet E := MeasurableSet.iUnion fun q=>
++    (measurableSet_lt measurable_const hC).inter (hDm q (hBm q))
++  refine ⟨(fun e=>e.absolute s) ⁻¹' E,MeasurableSpace.measurableSet_comap.2 ⟨_,hEm,rfl⟩,?_⟩
++  filter_upwards [hθ,ae_all_iff.2 hBe,ae_all_iff.2 hDe] with e hθe hBe' hDe'
++  change τ (T e)<θ e↔e.absolute s∈E
++  simp only [E,mem_iUnion,mem_inter_iff,mem_setOf_eq,mem_preimage,←hθe]
++  constructor
++  · intro h
++    obtain ⟨q,hq1,hq2⟩ := exists_rat_btwn h
++    refine ⟨q,hq2,?_⟩
++    rw [←hDe' q hq2.le]
++    exact (hBe' q).1 hq1.le
++  · rintro ⟨q,hq,hBq⟩
++    apply lt_of_le_of_lt ((hBe' q).2 ?_) hq
++    rwa [hDe' q hq.le]
++
++/-- A countable-valued target stop pulls back through the exact
++clock without invoking right-continuity of the source history.
++The equality case is handled by the corresponding deterministic
++target record. -/
++theorem countable_clock_stop_known (hT : Measurable T) {τ : PlaneRay→ℝ}
++    (hτ : RecordStop (P.map T) PlaneRay.absolute τ)
++    (hRat : ∀ᵐ e∂P,∃ q : ℚ,τ (T e)=q)
++    {s : ℝ} {θ : PlaneRay→ℝ} {C : PlaneRay→ℝ} (hC : Measurable C)
++    (hθ : ∀ᵐ e∂P,θ e=C (e.absolute s))
++    (hread : ∀ q : ℚ,∃ D : PlaneRay→PlaneRay,Measurable D ∧
++      ∀ᵐ e∂P,(q:ℝ)≤θ e→(T e).absolute q=D (e.absolute s)) :
++    Known P (observed (fun e : PlaneRay=>e.absolute s)) {e|τ (T e)≤θ e} := by
++  have hB (q : ℚ) : ∃ B : Set PlaneRay,MeasurableSet B ∧
++      ∀ᵐ e∂P,τ (T e)≤q↔(T e).absolute q∈B := by
++    obtain ⟨B,hB,hE⟩ := hτ.2 (q:ℝ)
++    obtain ⟨A,hA,rfl⟩ := MeasurableSpace.measurableSet_comap.1 hB
++    exact ⟨A,hA,ae_of_ae_map hT.aemeasurable hE⟩
++  choose B hBm hBe using hB
++  choose D hDm hDe using hread
++  let E : Set PlaneRay := ⋃ q : ℚ,{x|(q:ℝ)≤C x}∩D q ⁻¹' B q
++  have hEm : MeasurableSet E := MeasurableSet.iUnion fun q=>
++    (measurableSet_le measurable_const hC).inter (hDm q (hBm q))
++  refine ⟨(fun e=>e.absolute s) ⁻¹' E,MeasurableSpace.measurableSet_comap.2 ⟨_,hEm,rfl⟩,?_⟩
++  filter_upwards [hθ,hRat,ae_all_iff.2 hBe,ae_all_iff.2 hDe] with e hθe hRat' hBe' hDe'
++  change τ (T e)≤θ e↔e.absolute s∈E
++  simp only [E,mem_iUnion,mem_inter_iff,mem_setOf_eq,mem_preimage,←hθe]
++  constructor
++  · intro h
++    obtain ⟨q,hq⟩ := hRat'
++    have hq' : (q:ℝ)≤θ e := hq ▸ h
++    refine ⟨q,hq',?_⟩
++    rw [←hDe' q hq']
++    exact (hBe' q).1 hq.le
++  · rintro ⟨q,hq,hBq⟩
++    apply le_trans ((hBe' q).2 ?_) hq
++    rwa [hDe' q hq]
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3Field.lean b/IGBlueprint/Lib/N24_3Field.lean
+new file mode 100644
+index 0000000..123f7fa
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3Field.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N24_3Chart
++import IGBlueprint.Lib.N21_2PullRestrict
++import IGBlueprint.Lib.N25_2Pin
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- On an interior observation window the quotient of the transformed
++absolute field is exactly the frozen transported quotient observation.
++This equality holds for every original field and every positive period. -/
++theorem quotient_chart_restrict {c : InteriorChart} (hc : c.good) {O : Window}
++    (hO : O≤c.U) (hne : (points O).Nonempty) {r : ℝ} (hr : 0<r)
++    (k : ℝ) (h : Fld c.U) :
++    (reduceField r (restrictField O h)).inChart (c.image O) c.g (fun z=> -chi k*c.a z)=
++      reduceField r (restrictField (c.image O) (c.write k h)) := by
++  let b := fun z : ℂ=> -chi k*c.a z
++  obtain ⟨_,hg,hsub⟩ := image_points hc hO
++  obtain ⟨_,hG⟩ := chart_bijections hc
++  have hb : ContinuousOn b (points c.V) := continuousOn_const.mul hc.2.2.2.2.2.2.1
++  have hbo := hb.mono hsub
++  obtain ⟨n,hn⟩ := N25_2Pin.reduce_eq_iff.1
++    (N25_2Pin.rep_spec hne hr (reduceField r (restrictField O h))).1.symm
++  change (reduceField r (pullAdd (c.image O) c.g b (reduceField r (restrictField O h)).rep))=
++    reduceField r (restrictField (c.image O) (pullAdd c.V c.g b h))
++  rw [hn,N21_2.pullAdd_shift_window hg.1 hg.2.injOn hg.2.mapsTo hbo,
++    N21_2.restrictField_pullAdd hsub hG.1 hG.2.injOn hG.2.mapsTo hb]
++  have he : pullAdd (c.image O) c.g b (restrictField O h)=pullAdd (c.image O) c.g b h := by
++    have hh := N4_6FieldCompose.pullAdd_comp (U:=c.U) (V:=O) (W:=c.image O)
++      (f:=id) (a:=fun _=>0) differentiableOn_id (injOn_id _) hO continuousOn_const
++      hg.1 hg.2.injOn hg.2.mapsTo hbo h
++    rw [N21_2.pullAdd_id_restrict hO] at hh
++    simpa only [Function.id_comp,zero_add] using hh
++  rw [he]
++  exact (N25_2Pin.reduce_eq_iff.2 ⟨n,rfl⟩).symm
++
++/-- The frozen coordinate transform is measurable, using the unique
++physical test-function push on each compact support. -/
++theorem measurable_chart_write {c : InteriorChart} (hc : c.good) (k : ℝ) :
++    Measurable (c.write k) := by
++  have hg := (chart_bijections hc).2
++  let b := fun z : ℂ=> -chi k*c.a z
++  have hb : ContinuousOn b (points c.V) := continuousOn_const.mul hc.2.2.2.2.2.2.1
++  obtain ⟨P,hPs,hPe,hPi,hPj⟩ := N4_6FieldCompose.pullAdd_rule hg.1 hg.2.injOn hg.2.mapsTo hb
++  change Measurable (pullAdd c.V c.g b : Fld c.U → Fld c.V)
++  rw [N25_2.measurable_fld_iff]
++  intro φ
++  have he : (fun h : Fld c.U=>pullAdd c.V c.g b h φ)=
++      fun h=>h (P φ)+∫ z,b z*φ z := funext fun h=>hPe h φ
++  rw [he]
++  exact (N25_2.measurable_eval _).add_const _
++
++/-- The target local quotient observation is a measurable function of
++the source absolute field, with the source quotient representation
++validated by the preceding identity. -/
++theorem measurable_target_observation {c : InteriorChart} (hc : c.good) {O : Window}
++    (hO : O≤c.U) (k r : ℝ) :
++    Measurable (fun h : Fld c.U=>reduceField r (restrictField (c.image O) (c.write k h))) := by
++  have hsub := (image_points hc hO).2.2
++  exact (show Measurable (reduceField (U:=c.image O) r) from fun _ h=>h).comp
++    ((N2_3R.measurable_restrictField hsub).comp (measurable_chart_write hc k))
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3Gaussian.lean b/IGBlueprint/Lib/N24_3Gaussian.lean
+new file mode 100644
+index 0000000..a3ab9da
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3Gaussian.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N24_3Field
++import IGBlueprint.Lib.N9_5PullMeas
++import IGBlueprint.Lib.N4_1NoiseTransport
++import SupercriticalConformalCovariance.ZBConformal.GFFLaw
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint SupercriticalConformalCovariance ZBConformal
++
++/-- In the actual coordinate transformation of a whole ambient field,
++the pushed test is the standard conformal push on the target window. -/
++theorem chart_write_apply {c : InteriorChart} (hc : c.good) (k : ℝ) (h : Fld c.U)
++    (φ : Test c.V) :
++    c.write k h φ=h (confPushTest (chart_bijections hc).2 φ)+∫ z,(-chi k*c.a z)*φ z := by
++  have hg := (chart_bijections hc).2
++  let b := fun z : ℂ=> -chi k*c.a z
++  have hb : ContinuousOn b (points c.V) := continuousOn_const.mul hc.2.2.2.2.2.2.1
++  obtain ⟨Q,hQs,hQe,hQi,hQj⟩ := N4_6FieldCompose.pullAdd_rule hg.1 hg.2.injOn hg.2.mapsTo hb
++  have hi (z : ℂ) (hz : z∈points c.V) : deriv c.g z≠0 :=
++    QuantumZipper.CA.deriv_ne_zero_of_injOn c.V.isOpen hg.1 hg.2.injOn hz
++  have hj (z : ℂ) (hz : z∈points c.V) :
++      confPushTest hg φ (c.g z)*‖deriv c.g z‖^2=φ z := by
++    let inv := Function.invFunOn c.g (points c.V)
++    have hI : ∀ w∈points c.V,inv (c.g w)=w := fun w hw=>hg.2.injOn.leftInvOn_invFunOn hw
++    have hderiv : deriv inv (c.g z)=(deriv c.g z)⁻¹ := by
++      have hh := SmallGammaGeodesics.CC.hasDerivAt_leftInv c.V.isOpen hg.1 hg.2.injOn hI ⟨z,hz,rfl⟩
++      rw [hI z hz] at hh
++      exact hh.deriv
++    change (points c.U).indicator (fun w=>‖deriv inv w‖^2*φ (inv w)) (c.g z)*‖deriv c.g z‖^2=φ z
++    rw [indicator_of_mem (hg.2.mapsTo hz),hderiv,hI z hz,norm_inv]
++    field_simp [norm_ne_zero_iff.2 (hi z hz)]
++  have hs : tsupport (confPushTest hg φ)⊆c.g '' points c.V := by
++    rw [hg.2.image_eq]
++    exact (confPushTest hg φ).tsupport_subset
++  have he := N9_5.push_unique hi φ (hQs φ) hs (hQj φ) hj
++  change pullAdd c.V c.g b h φ=_
++  rw [hQe,he]
++
++/-- The actual regular Gaussian field law is transported with the
++prescribed harmonic mean and exact conformal covariance. -/
++theorem chart_write_GFF {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {c : InteriorChart} (hc : c.good) (k : ℝ) {m : ℂ → ℝ}
++    (hm : Harmonic (points c.U) m) {h : Ω→Fld c.U} (hG : GFF P h m) :
++    GFF P (fun ω=>c.write k (h ω)) (c.imageMean k m) := by
++  have hg := (chart_bijections hc).2
++  have hb : ContinuousOn (fun z=> -chi k*c.a z) (points c.V) :=
++    continuousOn_const.mul hc.2.2.2.2.2.2.1
++  have hm' : ContinuousOn (fun z=>m (c.g z)) (points c.V) :=
++    hm.continuousOn.comp hg.1.continuousOn hg.2.mapsTo
++  refine ⟨hG.1,(measurable_chart_write hc k).comp hG.2.1,?_⟩
++  have hproc := isZBGFFProcess_pullProcess hg hG.2.2
++  convert hproc using 2 with φ
++  funext ω
++  change _=h ω (confPushTest hg φ)-∫ z,m z*confPushTest hg φ z
++  rw [chart_write_apply hc k,integral_mul_confPushTest hg φ m]
++  have h1 := N4_6FieldCompose.integrable_mul_test hm' φ
++  have h2 := N4_6FieldCompose.integrable_mul_test hb φ
++  have he : (fun z=>c.imageMean k m z*φ z)=
++      fun z=>m (c.g z)*φ z+(-chi k*c.a z)*φ z := by funext z; unfold InteriorChart.imageMean; ring
++  rw [he,integral_add h1 h2]
++  ring
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3Kernel.lean b/IGBlueprint/Lib/N24_3Kernel.lean
+new file mode 100644
+index 0000000..0da9e98
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3Kernel.lean
+@@ -0,0 +1,59 @@
++import IGBlueprint.Lib.N24_3Field
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++import IGBlueprint.Lib.N22_1PrefixRead
++import IGBlueprint.Lib.N4_6FieldRead
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped ENNReal
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- A coupling with simultaneous agreement of the two observations and
++outputs produces a single conditional kernel for both experiments, even
++when the observation is only a quotient measurable space. -/
++theorem common_given_of_coupling {X Y A C : Type}
++    [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace A] [MeasurableSpace C]
++    [StandardBorelSpace C] [Nonempty C] {J : Measure X} {L : Measure Y}
++    [IsFiniteMeasure J] [IsFiniteMeasure L] {P : Measure (X × Y)}
++    (hP : Coupling P J L)
++    {F : X → A} {F' : Y → A} {G : X → C} {G' : Y → C}
++    (hF : AEMeasurable F J) (hF' : AEMeasurable F' L)
++    (hG : AEMeasurable G J) (hG' : AEMeasurable G' L)
++    (he : ∀ᵐ x ∂P,F x.1=F' x.2 ∧ G x.1=G' x.2) :
++    ∃ K : A → Measure C,Given J F G K ∧ Given L F' G' K := by
++  let κ := condDistrib G' F' L
++  have hL := N21_2.given_condDistrib hF' hG'
++  have hJpair : J.map (fun x=>(F x,G x))=L.map (fun x=>(F' x,G' x)) := by
++    rw [←hP.1] at hF hG
++    rw [←hP.2] at hF' hG'
++    rw [←hP.1,←hP.2,
++      AEMeasurable.map_map_of_aemeasurable (hF.prodMk hG) measurable_fst.aemeasurable,
++      AEMeasurable.map_map_of_aemeasurable (hF'.prodMk hG') measurable_snd.aemeasurable]
++    exact Measure.map_congr (he.mono fun x hx=>Prod.ext hx.1 hx.2)
++  have hJobs : J.map F=L.map F' := by
++    rw [←hP.1] at hF
++    rw [←hP.2] at hF'
++    rw [←hP.1,←hP.2,AEMeasurable.map_map_of_aemeasurable hF measurable_fst.aemeasurable,
++      AEMeasurable.map_map_of_aemeasurable hF' measurable_snd.aemeasurable]
++    exact Measure.map_congr (he.mono fun x hx=>hx.1)
++  have hj : J.map (fun x=>(F x,G x))=(J.map F) ⊗ₘ κ := by
++    rw [hJpair,hJobs]
++    exact (compProd_map_condDistrib hF' hG').symm
++  exact ⟨κ,N21_2.given_of_compProd_ae hF hG κ hj,hL⟩
++
++/-- The actual stopped exit path is an a.e. measurable function of the
++marked ray, using the countable prefix reader at the physical exit. -/
++theorem aemeasurable_actual_exitPath {p : Seed} {U B : Window} {m : ℂ → ℝ}
++    {J : Measure (ExitPair U)} (hJ : ExitPrescription p m B J) :
++    AEMeasurable (fun x : ExitPair U=>x.1.exitPath B) J := by
++  have hcont := N22_1.exit_continuous hJ
++  have htime := N22_1.aemeasurable_exitTime measurable_fst hcont B
++  refine (N22_1.measurable_prefixRead.comp_aemeasurable
++    (htime.prodMk measurable_fst.aemeasurable)).congr ?_
++  filter_upwards [hcont,hJ.2.1] with x hc hx
++  have hreg := N22_1.prefixRegular_of_cont hc hx.2.1.1.1
++  exact N22_1.prefixRead_eq hreg _
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3Proper.lean b/IGBlueprint/Lib/N24_3Proper.lean
+new file mode 100644
+index 0000000..ab411dd
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3Proper.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N24_3Chart
++import IGBlueprint.Lib.Hydro
++import Mathlib.Analysis.Complex.Liouville
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint InteractingSLE SupercriticalConformalCovariance
++
++/-- A sphere uniformization of the disk onto a finite window gives an
++actual complex conformal bijection of their open finite coordinate sets. -/
++theorem disk_uniformization_local {U : Window} {f : SphereMap}
++    (hf : IsUniformization f disc (onSphere U)) :
++    IsConformalBijection (localCoord f) D (points U) := by
++  obtain ⟨_,_,hbij,_,hdiff⟩ := hf
++  have hval : ∀ z∈D,∃ w∈points U,f (pt z)=pt w := fun z hz=>by
++    obtain ⟨w,hw,he⟩ := hbij.mapsTo (show pt z∈disc from ⟨z,hz,rfl⟩)
++    exact ⟨w,hw,he.symm⟩
++  refine ⟨fun z hz=>?_,⟨fun z hz=>?_,fun z₁ h₁ z₂ h₂ h=>?_,fun w hw=>?_⟩⟩
++  · obtain ⟨w,_,hw⟩ := hval z hz
++    refine (hdiff z ⟨z,hz,rfl⟩ ?_).differentiableWithinAt
++    rw [hw]
++    exact OnePoint.coe_ne_infty w
++  · obtain ⟨w,hw,he⟩ := hval z hz
++    rw [Hydro.localCoord_pt he]
++    exact hw
++  · obtain ⟨w₁,_,hw₁⟩ := hval z₁ h₁
++    obtain ⟨w₂,_,hw₂⟩ := hval z₂ h₂
++    rw [Hydro.localCoord_pt hw₁,Hydro.localCoord_pt hw₂] at h
++    exact OnePoint.coe_injective (hbij.injOn ⟨z₁,h₁,rfl⟩ ⟨z₂,h₂,rfl⟩ (by change f (pt z₁)=f (pt z₂);rw [hw₁,hw₂,h]))
++  · obtain ⟨x,⟨z,hz,rfl⟩,hx⟩ := hbij.surjOn (show pt w∈onSphere U from ⟨w,hw,rfl⟩)
++    exact ⟨z,hz,Hydro.localCoord_pt hx⟩
++
++/-- The finite window of a disk uniformization cannot be the whole
++plane, by the bounded entire inverse and Liouville's theorem. -/
++theorem scDomain_ne_top {U : Window} (hU : scDomain U) : U≠⊤ := by
++  obtain ⟨f,hf⟩ := hU
++  intro hu
++  have hF := disk_uniformization_local hf
++  rw [hu] at hF
++  have hG := InteractingSLE.isConformalBijection_invFunOn (show IsOpen D from isOpen_ball) hF
++  let g := Function.invFunOn (localCoord f) D
++  have hg : Differentiable ℂ g := by
++    intro z
++    apply hG.1.differentiableAt
++    simp [points]
++  have hbd : Bornology.IsBounded (range g) := by
++    apply Metric.isBounded_ball.subset
++    rintro _ ⟨z,rfl⟩
++    exact hG.2.mapsTo (by simp [points])
++  obtain ⟨b,hb⟩ := hg.exists_eq_const_of_bounded hbd
++  have h0 : g 0=g 1 := by rw [hb];rfl
++  exact zero_ne_one (hG.2.injOn (by simp [points]) (by simp [points]) h0)
++
++/-- The chart transports proper Greenian seed data to the actual target
++window. In particular the target seed belongs to the target domain and
++the transformed mean is harmonic there. -/
++theorem image_properData {c : InteriorChart} (hc : c.good) {m : ℂ → ℝ}
++    (hm : properData c.U m) (k : ℝ) : properData c.V (c.imageMean k m) := by
++  obtain ⟨hf,hg⟩ := chart_bijections hc
++  have h0 : 0∈points c.V := by
++    rw [←hc.2.2.1]
++    exact hf.2.mapsTo hm.2.2.1
++  have hconn : IsConnected (points c.V) := by
++    rw [←hf.2.image_eq]
++    exact hm.2.1.image _ hf.1.continuousOn
++  have hgreen : Greenian c.V :=
++    ⟨⟨0,h0⟩,ZBConformal.zbAdmissible_of_conf (U:=c.V) (V:=c.U) hg hm.1.2⟩
++  exact ⟨hgreen,hconn,h0,scDomain_ne_top hc.2.1,image_mean_harmonic hc hm.2.2.2.2 k⟩
++
++end IGBlueprint.Lib.N24_3
+diff --git a/IGBlueprint/Lib/N24_3RadialAssembly.lean b/IGBlueprint/Lib/N24_3RadialAssembly.lean
+new file mode 100644
+index 0000000..bfb9ab2
+--- /dev/null
++++ b/IGBlueprint/Lib/N24_3RadialAssembly.lean
+@@ -0,0 +1,88 @@
++import IGBlueprint.Lib.RadSewB
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped NNReal
++namespace IGBlueprint.Lib.N24_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- A conformal chart that satisfies the radial ODE on its own
++surviving points is the actual radial map. Surjectivity onto the disk
++and endpoint uniqueness prove equality of the entire ODE lifetime
++domain, even for non-simple hulls. -/
++theorem radial_mapping_identity {W : Angle} {T : ℝ≥0} {A : Set ℂ} {g : ℂ→ℂ}
++    (hsol : ∀ z∈A,∃ y,DiskSol W T z y ∧ y T=g z)
++    (honto : SurjOn g A D) :
++    radialDomain W T=A ∧ EqOn (radialMap W T) g A := by
++  have hsub : A⊆radialDomain W T := fun z hz=>by
++    obtain ⟨y,hy,_⟩ := hsol z hz
++    exact ⟨y,hy⟩
++  have hEq : EqOn (radialMap W T) g A := by
++    intro z hz
++    obtain ⟨y,hy,he⟩ := hsol z hz
++    exact (radialMap_eq hy).trans he
++  refine ⟨Subset.antisymm ?_ hsub,hEq⟩
++  intro z hz
++  obtain ⟨w,hw,hwe⟩ := honto (radialMap_mem hz)
++  obtain ⟨y,hy⟩ := hz
++  obtain ⟨v,hv,hve⟩ := hsol w hw
++  have ht : y T=v T := (radialMap_eq hy).symm.trans (hwe.symm.trans hve.symm)
++  have he := diskSol_inj hy hv ht (left_mem_Icc.2 T.coe_nonneg)
++  rw [hy.1,hv.1] at he
++  exact he.symm ▸ hw
++
++/-- The continuous inverse of an actual radial mapping-out chart
++agrees on the closed disk with the inverse defined by ODE survival
++and radial access limits. -/
++theorem radial_inverse_identity {W : Angle} (hW : Continuous W)
++    {T : ℝ≥0} {A : Set ℂ} {f g : ℂ→ℂ}
++    (hsol : ∀ z∈A,∃ y,DiskSol W T z y ∧ y T=g z)
++    (hg : BijOn g A D) (hf : MapsTo f D A)
++    (hfg : RightInvOn f g D) (hc : ContinuousOn f (closure D)) :
++    radialDomain W T=A ∧ EqOn (radialMap W T) g A ∧
++      EqOn (radialInv W T) f (closure D) := by
++  obtain ⟨hA,hEq⟩ := radial_mapping_identity hsol hg.surjOn
++  have hInt : EqOn (radialInv W T) f D := by
++    intro w hw
++    have hz : f w∈radialDomain W T := hA.symm ▸ hf hw
++    have he : radialMap W T (f w)=w := (hEq (hf hw)).trans (hfg hw)
++    calc
++      radialInv W T w=radialInv W T (radialMap W T (f w)) := congrArg (radialInv W T) he.symm
++      _=f w := radialInv_radialMap hz
++  refine ⟨hA,hEq,fun w hw=>?_⟩
++  by_cases hwD : w∈D
++  · exact hInt hwD
++  · apply RadSew.radialInv_eq_limit hW hw hwD
++    exact ((hc w hw).mono subset_closure).tendsto.congr'
++      (by filter_upwards [self_mem_nhdsWithin (s:=D) (a:=w)] with z hz; exact (hInt hz).symm)
++
++/-- The closed-disk generation assertion follows for the candidate
++inverse whose own hull is the filled tip trace. This invokes the
++actual frozen radial-domain and inverse definitions. -/
++theorem diskGenerated_of_mapping_ode {W : Angle} (hW : Continuous W)
++    {T : ℝ≥0} {A : Set ℂ} {f g : ℂ→ℂ}
++    (hAo : IsOpen A) (hA0 : 0∈A)
++    (hsol : ∀ z∈A,∃ y,DiskSol W T z y ∧ y T=g z)
++    (hg : BijOn g A D) (hf : BijOn f D A) (hInv : InvOn g f D A)
++    (hc : ContinuousOn f (closure D)) (hd : DifferentiableOn ℂ f D)
++    (hder : deriv g 0=(Real.exp T:ℂ))
++    (htrace : A=connectedComponentIn (D\radialTip W '' Icc 0 T) 0) :
++    diskGenerated W T := by
++  obtain ⟨hA,hEq,hF⟩ := radial_inverse_identity hW hsol hg hf.mapsTo hInv.1 hc
++  have hFD := hF.mono subset_closure
++  refine ⟨hc.congr (fun z hz=>hF hz),hd.congr (fun z hz=>hFD hz),?_,?_,?_,?_⟩
++  · rw [hA]
++    exact hf.congr hFD.symm
++  · rw [hA]
++    constructor
++    · intro z hz
++      rw [hFD hz,hEq (hf.mapsTo hz)]
++      exact hInv.1 hz
++    · intro z hz
++      rw [hEq hz,hFD (hg.mapsTo hz)]
++      exact hInv.2 hz
++  · rw [hEq.deriv hAo hA0,hder]
++  · rw [hA,htrace]
++
++end IGBlueprint.Lib.N24_3

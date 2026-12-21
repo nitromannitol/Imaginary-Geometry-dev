@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N62_4.identityLaunch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.identityLaunch_matches_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.identityLaunch_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.exists_uniform_reference_graph' depends on axioms: [propext, Classical.choice, Quot.sound]

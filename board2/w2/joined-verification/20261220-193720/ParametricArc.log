@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.exists_curve_of_parametric_arc' depends on axioms: [propext, Classical.choice, Quot.sound]

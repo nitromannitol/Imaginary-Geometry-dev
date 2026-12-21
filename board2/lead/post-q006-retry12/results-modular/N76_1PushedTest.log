@@ -1,0 +1,24 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1PushedTest.lean:42:40: error: invalid `▸` notation, expected result type of cast is 
+  0 ≤ ‖deriv F z‖ ^ 2 * ψ (F z)
+however, the equality 
+  Eq.symm (hJac z hz)
+of type 
+  φ z = ψ (F z) * ‖deriv F z‖ ^ 2
+does not contain the expected result type on either the left or the right hand side
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1PushedTest.lean:54:6: error(lean.unknownIdentifier): Unknown identifier `GoodSample.integral_withDensity_ofReal`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1PushedTest.lean:52:61: error: unsolved goals
+U V : Window
+F : ℂ → ℂ
+φ : Test V
+ψ : Test U
+hφ0 : ∀ (z : ℂ), 0 ≤ φ z
+hψ0 : ∀ (z : ℂ), 0 ≤ ψ z
+hpush : ∀ (b : ℂ → ℝ), ∫ (w : ℂ), b w * ψ w = ∫ (z : ℂ), b (F z) * φ z
+b : ℂ → ℝ
+⊢ (∫ (w : ℂ), b w ∂volume.withDensity fun x => ENNReal.ofReal (ψ x)) =
+    ∫ (z : ℂ), b (F z) ∂volume.withDensity fun x => ENNReal.ofReal (φ x)
+'IGBlueprint.Lib.N76_1PushedTest.push_properties' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1PushedTest.integral_push_density' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

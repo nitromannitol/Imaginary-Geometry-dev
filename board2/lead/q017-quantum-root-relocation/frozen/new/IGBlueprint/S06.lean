@@ -1,0 +1,56 @@
+import IGBlueprint.Ends
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint
+
+/-- 6.1. The constant depends only on variance and the two indicated bounds.
+The same cut is used even if it is the killing point. -/
+theorem n6_1 (q : ℝ) (hq : 0 < q) :
+    (∀ (L : Boxes) (w v : Word) (δ : ℝ), L.comparison w v δ →
+      Equivalent (L.stopped q w) (L.stopped q v)) ∧
+    ∀ (n : ℕ) (B : ℝ), 0 < B → ∃ C : ℝ, 0 < C ∧
+      ∀ (L : Boxes) (w v : Word) (δ : ℝ), L.comparison w v δ → w.limited n B → v.limited n B →
+        tv (L.stopped q w) (L.stopped q v) ≤ C*δ := by
+  sorry
+
+/-- 6.2. Arbitrarily early on the specified shore. -/
+theorem n6_2 (k : ℝ) (w : Word) (s : Side) (hk : ordinary k) (hw : w.ready)
+    (h : w.cum s 0 < avoid k) :
+    ∀ᵐ c ∂chordal k w, ∀ ε : ℝ, 0 < ε →
+      ∃ t ∈ Ioo (0 : ℝ) (min 1 ε), c.run t ∈ s.physicalRay := by
+  sorry
+
+/-- 6.3. Completion under the sum is the same as under the average. -/
+theorem n6_3 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.legal) :
+    EndTrivial (chordal k w) ∧ CommonGerm (twoEnds (chordal k w)) (endReference k w) := by
+  sorry
+
+/-- 6.4. Change only a closed middle away from the genuine shore. -/
+theorem n6_4 (k : ℝ) (s : Side) (w : Word) (b : ℝ) (hk : flowing k)
+    (hw : w.ordered) (hl : ∀ r, 0 ≤ r → -2 < w.cum s r) (hb : -2 < b)
+    (c d : Curve) (hc : Holder c s w) (hd : Holder d s w) (hm : SameEndsOff s c d) :
+    HolderLaw k w s b c (holderDraw k w s b c) ∧
+    HolderLaw k w s b d (holderDraw k w s b d) ∧
+    CommonPart (holderDraw k w s b c) (holderDraw k w s b d) := by
+  sorry
+
+/-- 6.5. J after reversal. Powers are computed with the *new* jumps. -/
+theorem n6_5 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.legal) (h : w.atMostOne) :
+    ReversalByPowers k w := by
+  sorry
+
+/-- 6.6. Geometric chain rule applied to the reversed concatenation.
+Each factor on the left is taken inside the holder component. -/
+theorem n6_6 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.ordered)
+    (C Y : Curve) (hc : Holder C .right w) (hp : Pasted C Y .right)
+    (hy : Holder Y .right w) :
+    componentProduct k (changeEnds C) (changeEnds Y) w.right =
+      sideTilt k w.right (changeEnds Y) / sideTilt k w.right (changeEnds C) := by
+  sorry
+
+end IGBlueprint

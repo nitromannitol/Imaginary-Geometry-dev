@@ -1,0 +1,294 @@
+commit a1480de2d1cb6609224a42944876306298560125
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:22:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:22:08 2026 -0500
+
+    Prove the finite triangular Gaussian translation identity and the cylinder criterion for absolute continuity on the sequence space, for the Q007 auxiliary coordinate law.
+
+diff --git a/IGBlueprint/Lib/N62_4ChartLawCyl.lean b/IGBlueprint/Lib/N62_4ChartLawCyl.lean
+new file mode 100644
+index 00000000..73492693
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawCyl.lean
+@@ -0,0 +1,89 @@
++import Mathlib.Probability.ProductMeasure
++import Mathlib.MeasureTheory.Measure.MeasuredSets
++
++/-!
++# Q007 §1: absolute continuity on the sequence space from a cylinder bound
++
++Advisor answer 007 §1 ("the stopped law is absolutely continuous on the full sequence space, for
++example by the uniform cylinder bound `e^{M/2} γ(E)^{1/2}` and monotone class"). The route
++follows W2's board-only draft `N62_4CylinderAC` (handed off per lead PLAN 16:09 EST):
++approximate a measurable set by a cylinder in `μ + ν`. The bound is taken in the form
++`μ A ≤ C (t ν A + 1/t)` for every `t > 0`, which is what the arithmetic-geometric mean form of
++the finite estimate gives directly (its optimum over `t` is the square-root bound).
++
++* `ac_of_cylinder_bound`: such a uniform bound on measurable cylinders gives `μ ≪ ν`.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory
++open scoped ENNReal symmDiff
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-- **A uniform cylinder bound gives absolute continuity** on the sequence space. -/
++theorem ac_of_cylinder_bound {μ ν : Measure (ℕ → ℝ)} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
++    {C : ℝ} (hC : 0 ≤ C)
++    (h : ∀ A ∈ measurableCylinders (fun _ : ℕ => ℝ), ∀ t : ℝ, 0 < t →
++      μ.real A ≤ C * (t * ν.real A + 1 / t)) : μ ≪ ν := by
++  refine Measure.AbsolutelyContinuous.mk fun E hE hν => ?_
++  by_contra hn
++  have hδ : 0 < μ.real E :=
++    lt_of_le_of_ne measureReal_nonneg (Ne.symm fun he => hn ((measureReal_eq_zero_iff).1 he))
++  set δ := μ.real E with hδdef
++  set t : ℝ := 4 * C / δ + 1 with htdef
++  have ht : 0 < t := by positivity
++  have hCt : C / t < δ / 4 := by
++    rw [div_lt_iff₀ ht]
++    have : δ / 4 * t = C + δ / 4 := by
++      rw [htdef]
++      field_simp
++    linarith
++  set ε : ℝ := min (δ / 2) (δ / (4 * (C + 1) * t)) with hεdef
++  have hε : 0 < ε := lt_min (by positivity) (by positivity)
++  have hcover : ∃ D : Set (Set (ℕ → ℝ)), D.Countable ∧
++      D ⊆ measurableCylinders (fun _ : ℕ => ℝ) ∧ (μ + ν) (⋃₀ D)ᶜ = 0 :=
++    ⟨{univ}, countable_singleton _, singleton_subset_iff.2 (univ_mem_measurableCylinders _),
++      by simp⟩
++  obtain ⟨A, hA, hAε⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing
++    (μ := μ + ν) isSetRing_measurableCylinders hcover generateFrom_measurableCylinders.symm hE
++    (ENNReal.ofReal_pos.2 hε)
++  have hsum : (μ + ν).real (A ∆ E) < ε := by
++    rw [measureReal_def, ← ENNReal.toReal_ofReal hε.le]
++    exact (ENNReal.toReal_lt_toReal (measure_ne_top _ _) ENNReal.ofReal_ne_top).2 hAε
++  rw [measureReal_add_apply] at hsum
++  have hmA : μ.real (A ∆ E) < ε := lt_of_le_of_lt (le_add_of_nonneg_right measureReal_nonneg) hsum
++  have hnA : ν.real (A ∆ E) < ε := lt_of_le_of_lt (le_add_of_nonneg_left measureReal_nonneg) hsum
++  have hνA : ν.real A ≤ ν.real (A ∆ E) := by
++    calc ν.real A ≤ ν.real (E ∪ (A ∆ E)) := measureReal_mono (fun x hx => by
++            by_cases he : x ∈ E
++            · exact Or.inl he
++            · exact Or.inr (Or.inl ⟨hx, he⟩))
++      _ ≤ ν.real E + ν.real (A ∆ E) := measureReal_union_le _ _
++      _ = ν.real (A ∆ E) := by simp [Measure.real, hν]
++  have hmE : δ ≤ μ.real A + μ.real (A ∆ E) :=
++    (measureReal_mono (show E ⊆ A ∪ (A ∆ E) from fun x hx => by
++      by_cases hxa : x ∈ A
++      · exact Or.inl hxa
++      · exact Or.inr (Or.inr ⟨hx, hxa⟩))).trans (measureReal_union_le _ _)
++  have hbound := h A hA t ht
++  have hε1 : ε ≤ δ / 2 := min_le_left _ _
++  have hε2 : ε ≤ δ / (4 * (C + 1) * t) := min_le_right _ _
++  have hνA' : ν.real A < δ / (4 * (C + 1) * t) := (hνA.trans_lt hnA).trans_le hε2
++  have hC1 : C * (t * ν.real A) ≤ δ / 4 := by
++    have h1 : t * ν.real A ≤ δ / (4 * (C + 1)) := by
++      have := mul_le_mul_of_nonneg_left hνA'.le ht.le
++      calc t * ν.real A ≤ t * (δ / (4 * (C + 1) * t)) := this
++        _ = δ / (4 * (C + 1)) := by field_simp
++    calc C * (t * ν.real A) ≤ C * (δ / (4 * (C + 1))) := mul_le_mul_of_nonneg_left h1 hC
++      _ ≤ δ / 4 := by
++        rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
++        nlinarith
++  have hC2 : C * (1 / t) < δ / 4 := by rw [mul_one_div]; exact hCt
++  have : μ.real A < δ / 2 := by
++    calc μ.real A ≤ C * (t * ν.real A + 1 / t) := hbound
++      _ = C * (t * ν.real A) + C * (1 / t) := by ring
++      _ < δ / 4 + δ / 4 := by linarith
++      _ = δ / 2 := by ring
++  linarith
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N62_4ChartLawGauss.lean b/IGBlueprint/Lib/N62_4ChartLawGauss.lean
+new file mode 100644
+index 00000000..770ec858
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawGauss.lean
+@@ -0,0 +1,185 @@
++import Mathlib.Probability.Distributions.Gaussian.Real
++import Mathlib.MeasureTheory.Measure.WithDensity
++import Mathlib.Probability.ProductMeasure
++
++/-!
++# Q007 §1 (node 62.4 auxiliary law): Gaussian translations, one and finitely many coordinates
++
++Advisor answer 007 §1 ("Through index `N` the output density [...] follows by successive
++one-dimensional translations"). The route follows W2's board-only drafts `N62_4GaussianTilt` and
++`N62_4FiniteGaussian` (handed off per lead PLAN 16:09 EST), rewritten and compiled here in a
++separate namespace.
++
++* `gaussianTilt b x`: inverse likelihood of the translation by `b` of a standard normal;
++  `gaussian_withTilt`, `lintegral_gaussianTilt`, `lintegral_gaussianTilt_map`.
++* `finiteGaussian n`, `shiftedPrefix b n`, `prefixTilt b n`: the first `n` coordinates, the
++  triangular translation `y_m = x_m + b_m(x_{<m})` and its inverse likelihood;
++  `lintegral_prefixTilt_map`: weighting by the inverse likelihood restores the Gaussian law.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-- Inverse likelihood of a one-dimensional Gaussian translation by `b`. -/
++def gaussianTilt (b x : ℝ) : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-b * x - b ^ 2 / 2))
++
++theorem measurable_gaussianTilt (b : ℝ) : Measurable (gaussianTilt b) := by
++  unfold gaussianTilt
++  fun_prop
++
++theorem measurable_gaussianTilt₂ : Measurable (fun p : ℝ × ℝ => gaussianTilt p.1 p.2) := by
++  unfold gaussianTilt
++  fun_prop
++
++/-- Weighting a standard normal by the inverse likelihood moves its mean to `-b`. -/
++theorem gaussian_withTilt (b : ℝ) :
++    (gaussianReal 0 1).withDensity (gaussianTilt b) = gaussianReal (-b) 1 := by
++  rw [gaussianReal_of_var_ne_zero _ one_ne_zero, gaussianReal_of_var_ne_zero _ one_ne_zero,
++    ← withDensity_mul _ (measurable_gaussianPDF 0 1) (measurable_gaussianTilt b)]
++  congr 1
++  funext x
++  simp only [Pi.mul_apply, gaussianTilt, gaussianPDF]
++  rw [← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)]
++  congr 1
++  simp only [gaussianPDFReal, NNReal.coe_one, mul_one, sub_zero, sub_neg_eq_add]
++  rw [mul_assoc, ← Real.exp_add]
++  congr 2
++  ring
++
++/-- The inverse likelihood integrates to one. -/
++theorem lintegral_gaussianTilt (b : ℝ) : ∫⁻ x, gaussianTilt b x ∂gaussianReal 0 1 = 1 := by
++  have h := withDensity_apply (μ := gaussianReal 0 1) (gaussianTilt b) MeasurableSet.univ
++  rw [Measure.restrict_univ] at h
++  rw [← h, gaussian_withTilt, measure_univ]
++
++/-- A weighted one-coordinate integral in output coordinates is an ordinary Gaussian
++integral. -/
++theorem lintegral_gaussianTilt_map (b : ℝ) {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
++    ∫⁻ x, gaussianTilt b x * f (x + b) ∂gaussianReal 0 1 = ∫⁻ x, f x ∂gaussianReal 0 1 := by
++  have h := lintegral_withDensity_eq_lintegral_mul (gaussianReal 0 1) (measurable_gaussianTilt b)
++    (hf.comp (measurable_add_const b))
++  simp only [Pi.mul_apply, Function.comp_apply] at h
++  rw [← h, gaussian_withTilt, ← lintegral_map hf (measurable_add_const b),
++    gaussianReal_map_add_const, neg_add_cancel]
++
++/-! ### Finitely many coordinates -/
++
++/-- The first `n` coordinates. -/
++abbrev GaussianPast (n : ℕ) := Fin n → ℝ
++
++/-- A strictly triangular shift: the shift of coordinate `n` reads the first `n` inputs. -/
++abbrev PredictableShift := (n : ℕ) → GaussianPast n → ℝ
++
++/-- The product of `n` standard normals. -/
++def finiteGaussian (n : ℕ) : Measure (GaussianPast n) := Measure.pi fun _ => gaussianReal 0 1
++
++instance (n : ℕ) : IsProbabilityMeasure (finiteGaussian n) := by
++  unfold finiteGaussian
++  infer_instance
++
++/-- Appending a last coordinate. -/
++def snoc' {n : ℕ} (x : GaussianPast n) (y : ℝ) : GaussianPast (n + 1) :=
++  Fin.snoc (α := fun _ => ℝ) x y
++
++@[simp] theorem init_snoc' {n : ℕ} (x : GaussianPast n) (y : ℝ) :
++    Fin.init (snoc' x y) = x := by simp [snoc']
++
++@[simp] theorem snoc'_last {n : ℕ} (x : GaussianPast n) (y : ℝ) :
++    snoc' x y (Fin.last n) = y := by simp [snoc']
++
++theorem measurable_snoc' (n : ℕ) : Measurable (fun p : GaussianPast n × ℝ => snoc' p.1 p.2) := by
++  apply measurable_pi_iff.2
++  intro i
++  refine Fin.lastCases ?_ (fun j => ?_) i
++  · simp only [snoc', Fin.snoc_last]
++    exact measurable_snd
++  · simp only [snoc', Fin.snoc_castSucc]
++    exact (measurable_pi_apply j).comp measurable_fst
++
++theorem measurable_init (n : ℕ) : Measurable (Fin.init : GaussianPast (n + 1) → GaussianPast n) :=
++  measurable_pi_iff.2 fun i => measurable_pi_apply i.castSucc
++
++/-- Fubini with the last coordinate integrated first. -/
++theorem lintegral_finiteGaussian_succ (n : ℕ) {f : GaussianPast (n + 1) → ℝ≥0∞}
++    (hf : Measurable f) :
++    ∫⁻ z, f z ∂finiteGaussian (n + 1) =
++      ∫⁻ x, ∫⁻ y, f (snoc' x y) ∂gaussianReal 0 1 ∂finiteGaussian n := by
++  have hmp := measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => gaussianReal 0 1)
++    (Fin.last n)
++  set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) (Fin.last n) with he
++  have hs : ∀ p : ℝ × GaussianPast n, e.symm p = snoc' p.2 p.1 := by
++    intro p
++    show Fin.insertNth (α := fun _ => ℝ) (Fin.last n) p.1 p.2 = _
++    exact Fin.insertNth_last' p.1 p.2
++  unfold finiteGaussian
++  calc ∫⁻ z, f z ∂Measure.pi (fun _ : Fin (n + 1) => gaussianReal 0 1)
++      = ∫⁻ z, (fun p => f (e.symm p)) (e z) ∂Measure.pi (fun _ : Fin (n + 1) => gaussianReal 0 1) := by
++        simp only [MeasurableEquiv.symm_apply_apply]
++    _ = ∫⁻ p, f (e.symm p) ∂((gaussianReal 0 1).prod
++          (Measure.pi fun _ : Fin n => gaussianReal 0 1)) :=
++        hmp.lintegral_comp (hf.comp e.symm.measurable)
++    _ = _ := by
++        refine (lintegral_prod_symm' (fun p => f (e.symm p)) (hf.comp e.symm.measurable)).trans ?_
++        simp only [hs]
++
++/-- Exact output prefix of a triangular translation. -/
++def shiftedPrefix (b : PredictableShift) : (n : ℕ) → GaussianPast n → GaussianPast n
++  | 0, x => x
++  | n + 1, x => snoc' (shiftedPrefix b n (Fin.init x)) (x (Fin.last n) + b n (Fin.init x))
++
++/-- Product inverse likelihood in the input coordinates. -/
++def prefixTilt (b : PredictableShift) : (n : ℕ) → GaussianPast n → ℝ≥0∞
++  | 0, _ => 1
++  | n + 1, x => prefixTilt b n (Fin.init x) * gaussianTilt (b n (Fin.init x)) (x (Fin.last n))
++
++theorem measurable_shiftedPrefix (b : PredictableShift) (hb : ∀ n, Measurable (b n)) (n : ℕ) :
++    Measurable (shiftedPrefix b n) := by
++  induction n with
++  | zero => exact measurable_id
++  | succ n ih =>
++    exact (measurable_snoc' n).comp ((ih.comp (measurable_init n)).prodMk
++      ((measurable_pi_apply (Fin.last n)).add ((hb n).comp (measurable_init n))))
++
++theorem measurable_prefixTilt (b : PredictableShift) (hb : ∀ n, Measurable (b n)) (n : ℕ) :
++    Measurable (prefixTilt b n) := by
++  induction n with
++  | zero => exact measurable_const
++  | succ n ih =>
++    exact (ih.comp (measurable_init n)).mul (measurable_gaussianTilt₂.comp
++      (((hb n).comp (measurable_init n)).prodMk (measurable_pi_apply (Fin.last n))))
++
++/-- **Finite triangular translations restore the Gaussian law under their inverse
++likelihood.** -/
++theorem lintegral_prefixTilt_map (b : PredictableShift) (hb : ∀ n, Measurable (b n)) (n : ℕ)
++    {f : GaussianPast n → ℝ≥0∞} (hf : Measurable f) :
++    ∫⁻ x, prefixTilt b n x * f (shiftedPrefix b n x) ∂finiteGaussian n =
++      ∫⁻ x, f x ∂finiteGaussian n := by
++  induction n with
++  | zero => simp [prefixTilt, shiftedPrefix]
++  | succ n ih =>
++    have hleft : Measurable (fun x => prefixTilt b (n + 1) x * f (shiftedPrefix b (n + 1) x)) :=
++      (measurable_prefixTilt b hb _).mul (hf.comp (measurable_shiftedPrefix b hb _))
++    rw [lintegral_finiteGaussian_succ n hleft, lintegral_finiteGaussian_succ n hf]
++    simp only [prefixTilt, shiftedPrefix, init_snoc', snoc'_last, mul_assoc]
++    have he : ∀ x : GaussianPast n,
++        (∫⁻ y, prefixTilt b n x * (gaussianTilt (b n x) y *
++          f (snoc' (shiftedPrefix b n x) (y + b n x))) ∂gaussianReal 0 1) =
++          prefixTilt b n x * ∫⁻ y, f (snoc' (shiftedPrefix b n x) y) ∂gaussianReal 0 1 := by
++      intro x
++      have hf' : Measurable (fun y : ℝ => f (snoc' (shiftedPrefix b n x) y)) :=
++        hf.comp ((measurable_snoc' n).comp (measurable_const.prodMk measurable_id))
++      have hm : Measurable (fun y : ℝ => gaussianTilt (b n x) y *
++          f (snoc' (shiftedPrefix b n x) (y + b n x))) :=
++        (measurable_gaussianTilt _).mul (hf'.comp (measurable_add_const _))
++      have hmap := lintegral_gaussianTilt_map (b n x) hf'
++      beta_reduce at hmap
++      rw [lintegral_const_mul _ hm, hmap]
++    simp_rw [he]
++    have hF : Measurable (fun x : GaussianPast n => ∫⁻ y, f (snoc' x y) ∂gaussianReal 0 1) :=
++      (hf.comp (measurable_snoc' n)).lintegral_prod_right'
++    exact ih hF
++
++end IGBlueprint.Lib.N62_4ChartLaw

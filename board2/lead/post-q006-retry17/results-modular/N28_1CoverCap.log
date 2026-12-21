@@ -1,0 +1,32 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:47:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:66:26: error: Application type mismatch: The argument
+  LE.le.trans (add_le_add_right (LT.lt.le hr.left) δ) ?m.663
+has type
+  δ + c i ≤ ?m.660
+but is expected to have type
+  c i + δ ≤ t
+in the application
+  ⟨ht, LE.le.trans (add_le_add_right (LT.lt.le hr.left) δ) ?m.663⟩
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:70:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:117:18: error: unexpected token ':='; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1CoverCap.lean:110:23: error: Type mismatch
+  Nat.find_spec ?m.164
+has type
+  ?m.162 (Nat.find ?m.164)
+but is expected to have type
+  T < c i
+'IGBlueprint.Lib.N28_1CoverCap.covers_at_cap' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1CoverCap.truncate_chain' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1CoverCap.covers_all_caps' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

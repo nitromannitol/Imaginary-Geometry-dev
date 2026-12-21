@@ -1,0 +1,13 @@
+[ig-lead 7103e2f9] Exclude nonzero shifts and prove continuity of every surviving test mean
+ Date: Sun Dec 20 05:58:59 2026 -0500
+ 5 files changed, 565 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4GapPrimitives.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftContradiction.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftFixed.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftZero.lean
+ create mode 100644 IGBlueprint/Lib/N29_4SurvivingMean.lean
+[ig-lead 36518b1c] Prove the frozen force mean converse theorem 29.4
+ Date: Sun Dec 20 06:00:45 2026 -0500
+ 3 files changed, 134 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N29_4Assembly.lean
+ create mode 100644 IGBlueprint/Lib/N29_4MeanVersion.lean

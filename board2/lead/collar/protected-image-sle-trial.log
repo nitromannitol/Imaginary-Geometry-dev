@@ -1,0 +1,14 @@
+lq: slot 2 08:21Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedImageSLETrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedImageSLETrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-082150-525588-lean.log
+../../board2/lead/collar/ProtectedImageSLETrial.lean:125:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Graph ?m.590 ?m.591) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Graph ?m.590 ?m.591
+due to the absence of the instance above
+
+../../board2/lead/collar/ProtectedImageSLETrial.lean:115:84: error: unsolved goals
+W : ℝ → ℝ
+T : ℝ≥0
+a l r : ℝ
+K : Set ℂ
+φ : ℂ → ℂ

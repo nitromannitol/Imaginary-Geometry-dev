@@ -1,0 +1,18 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 108G, need 20G) 09:19Z
+lq: slot 2 09:19Z cap 16G threads 2: env lean ../../board2/lead/collar/BoundedRecordInnovationsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/BoundedRecordInnovationsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-091907-643183-lean.log
+../../board2/lead/collar/BoundedRecordInnovationsTrial.lean:52:35: error: Application type mismatch: The argument
+  invClock J u ω
+has type
+  WithTop ℝ≥0
+of sort `Type` but is expected to have type
+  Type ?u.312
+../../board2/lead/collar/BoundedRecordInnovationsTrial.lean:52:51: error(lean.unknownIdentifier): Unknown identifier `nvClock`
+
+Note: It is not possible to treat `nvClock` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/BoundedRecordInnovationsTrial.lean:132:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (fun x => β x ω) (min ?m.1187 (σ ω))
+in the target expression
+  |β (min t (σ ω)) ω| ≤ N
+
+Ω : Type

@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/IndependentGeometry.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/PhysicalProfile.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/RecordUpdate.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/VagueLocal.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/Reflection.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/N62_4Held.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/N62_4Sector.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/N62_4Overshoot.lean

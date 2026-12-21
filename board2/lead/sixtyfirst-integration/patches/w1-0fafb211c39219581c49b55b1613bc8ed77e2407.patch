@@ -1,0 +1,1264 @@
+commit 0fafb211c39219581c49b55b1613bc8ed77e2407
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 08:36:06 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 08:36:06 2026 -0500
+
+    Prove compact prescription restriction and absolute Gaussian transfer identities.
+
+diff --git a/IGBlueprint/Lib/N22_1AeMap.lean b/IGBlueprint/Lib/N22_1AeMap.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ff37e337e4875f10b109f6680681e1775cf3a33
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AeMap.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N21_2GoodCode
++import IGBlueprint.Lib.N21_2AeDescendPred
++import IGBlueprint.CompactExits
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N20_0
++
++/-- The continuous plane-ray locus admits a standard Borel code. This
++allows descent of arbitrary almost-sure assertions through a stopped-pair
++map, even though the ambient plane-ray sigma field is larger. -/
++theorem ae_map_exitPair_pred {U : Window} {P : Measure (ExitPair U)} [IsProbabilityMeasure P]
++    {I : ExitPair U→ExitPair U} (hI : AEMeasurable I P)
++    (hc : ∀ᵐ x∂P,x.1∈planeCont) (hcI : ∀ᵐ x∂P,(I x).1∈planeCont)
++    {A : ExitPair U→Prop} (hA : ∀ᵐ x∂P,A (I x)) : ∀ᵐ y∂P.map I,A y := by
++  let E (x : ExitPair U) : PlaneCode×Fld U := (encodePlane x.1,x.2)
++  let D (x : PlaneCode×Fld U) : ExitPair U := (decodePlane x.1,x.2)
++  have hE : Measurable E := (measurable_encodePlane.comp measurable_fst).prodMk measurable_snd
++  have hD : Measurable D := (measurable_decodePlane.comp measurable_fst).prodMk measurable_snd
++  have hDE : D ∘ E=ᵐ[P] id := hc.mono fun x hx=>Prod.ext (decodePlane_encode hx) rfl
++  let Q := P.map E
++  haveI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff hE.aemeasurable).2 inferInstance
++  have hQD : Q.map D=P := by
++    change (P.map E).map D=P
++    rw [Measure.map_map hD hE,Measure.map_congr hDE,Measure.map_id]
++  let I' := hI.mk I
++  have hI' : Measurable I' := hI.measurable_mk
++  have hAE : ∀ᵐ x∂P,A (I' x) := by
++    filter_upwards [hA,hI.ae_eq_mk] with x hx hy
++    change I x=I' x at hy
++    rwa [←hy]
++  have hAE' : ∀ᵐ x∂Q,A (D (E (I' (D x)))) := by
++    have hh : ∀ᵐ x∂P,A (D (E (I' x))) := by
++      filter_upwards [hAE,hcI,hI.ae_eq_mk] with x hx hc he
++      change I x=I' x at he
++      rw [←he]
++      change A (D (E (I x)))
++      rw [show D (E (I x))=I x from Prod.ext (decodePlane_encode hc) rfl,he]
++      exact hx
++    exact ae_of_ae_map hD.aemeasurable (hQD.symm ▸ hh)
++  letI : StandardBorelSpace (PlaneCode×Fld U) := StandardBorelSpace.prod
++  have hh := ae_map_pred_standard (P:=Q) (p:=fun c=>A (D c)) (hE.comp (hI'.comp hD)) hAE'
++  have hQmap : Q.map (E ∘ I' ∘ D)=(P.map I).map E := by
++    change Q.map ((E ∘ I') ∘ D)=(P.map I).map E
++    rw [←Measure.map_map (hE.comp hI') hD,hQD,←Measure.map_map hE hI']
++    exact congrArg (Measure.map E) (Measure.map_congr hI.ae_eq_mk.symm)
++  rw [hQmap] at hh
++  have hcont : ∀ᵐ x∂P.map I,x.1∈planeCont :=
++    (ae_map_iff hI (measurableSet_planeCont.preimage measurable_fst)).2 hcI
++  filter_upwards [ae_of_ae_map hE.aemeasurable hh,hcont] with x hx hy
++  change A (D (E x)) at hx
++  rwa [show D (E x)=x from Prod.ext (decodePlane_encode hy) rfl] at hx
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1AmbientGaussian.lean b/IGBlueprint/Lib/N22_1AmbientGaussian.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b68fbddc4734b1b2970af491e8003bce0d0467a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AmbientGaussian.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N22_1FieldChar
++import IGBlueprint.Lib.N25_2GffLaw
++import IGBlueprint.Lib.N21_2ConditionalGaussian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N25_2 N21_2 LQGMetric InteractingSLE.GFF
++
++/-- Existence of the zero-extended Gaussian law on an arbitrary open
++subdomain of a Greenian window. The characteristic functional includes
++ambient tests meeting the removed set. -/
++theorem exists_ambient_zb_law {U A : Window} (hU : ZBAdmissible U) (hAU : A≤U) :
++    ∃ ν : Measure (Fld U), IsProbabilityMeasure ν ∧ IsZBGFFExtOn A U id ν ∧
++      ∀ φ : Test U,(∫ T,cis (T φ)∂ν)=charGaussian 0 (greenCov (points A) φ φ) := by
++  let P := gffLaw U (fun _=>0)
++  haveI : IsProbabilityMeasure P := isProbabilityMeasure_gffLaw hU locallyIntegrableOn_zero
++  obtain ⟨G,hGm,hG⟩ := exists_markovMap hAU hU
++  have hd := hG (isZeroBoundaryGFF_gffLaw_zero hU)
++  let ν := P.map G
++  haveI : IsProbabilityMeasure ν := inferInstance
++  have hZ : IsZBGFFExtOn A U id ν := IsZBGFFExtOn.of_map_eq hGm measurable_id (by rw [Measure.map_id]) measurable_id hd.isZBGFFExtOn
++  refine ⟨ν,inferInstance,hZ,?_⟩
++  intro φ
++  have hφ := hZ.gaussian.hasGaussianLaw_eval φ
++  have hi := integral_exp_I_mul_of_hasGaussianLaw hφ (hZ.centered φ)
++  rw [←covariance_self hφ.aemeasurable,hZ.covariance_eq'] at hi
++  have he : (fun T : Fld U=>cis (T φ))=fun T=>cexp (I*(T φ:ℂ)) := by funext T;unfold cis;rw [mul_comm]
++  change (∫ T : Fld U,cexp (I*(T φ:ℂ))∂ν)=_ at hi
++  rw [he,hi]
++  unfold charGaussian
++  rw [Complex.ofReal_exp]
++  congr 1
++  push_cast
++  dsimp [points]
++  ring
++
++theorem ambient_shift_char {U A : Window} {ν : Measure (Fld U)} [IsProbabilityMeasure ν]
++    (hν : ∀ φ : Test U,(∫ T,cis (T φ)∂ν)=charGaussian 0 (greenCov (points A) φ φ))
++    (M : Fld U) (φ : Test U) :
++    (∫ T,cis (T φ)∂ν.map (fun T=>T+M))=charGaussian (M φ) (greenCov (points A) φ φ) := by
++  have hf : AEStronglyMeasurable (fun T : Fld U=>cis (T φ)) (ν.map (fun T=>T+M)) :=
++    (continuous_cis.measurable.comp (measurable_distOn_apply φ)).aestronglyMeasurable
++  rw [integral_map (measurable_add_fld M).aemeasurable hf]
++  change (∫ T,cis ((T+M) φ)∂ν)=_
++  simp_rw [ContinuousLinearMap.add_apply,cis_add]
++  rw [integral_mul_const,hν φ]
++  simp only [cis,charGaussian,ofReal_zero,mul_zero,zero_sub]
++  rw [←Complex.exp_add]
++  congr 1
++  ring
++
++/-- The frozen conditional-character assertion determines one entire
++conditional distribution, including values supported on the trace. -/
++theorem greenGiven_condDistrib_full {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {P : Measure Ω} [IsProbabilityMeasure P] {U : Window} (hU : ZBAdmissible U)
++    {F M : Ω→Fld U} {R : Ω→H} (hF : AEMeasurable F P) (hR : Measurable R)
++    {A : Ω→Set ℂ} (hA : ∀ᵐ x∂P,IsOpen (A x) ∧ A x⊆points U)
++    (hG : GreenGiven P (readSigma P R) F M A) :
++    ∀ᵐ x∂P, ∃ ν : Measure (Fld U), IsProbabilityMeasure ν ∧
++      IsZBGFFExtOn (win (A x)) U id ν ∧
++      condDistrib F R P (R x)=ν.map (fun T=>T+M x) := by
++  have hC (c : CoordJ) : ∀ᵐ x∂P,
++      (∫ T,cis (T (comb U c))∂condDistrib F R P (R x))=charGaussian (M x (comb U c)) (greenCov (A x) (comb U c) (comb U c)) :=
++    (condExp_readSigma_condDistrib hR hF (continuous_cis.measurable.comp (measurable_distOn_apply _))
++      (fun _=>(norm_cis _).le)).symm.trans (hG.2.2 _)
++  filter_upwards [hA,ae_all_iff.2 hC] with x hx hy
++  have hWin : points (win (A x))=A x := hx.1.interior_eq
++  have hAU : win (A x)≤U := by intro z hz;exact hx.2 (interior_subset hz)
++  obtain ⟨ν,hν,hZ,hChar⟩ := exists_ambient_zb_law hU hAU
++  letI := hν
++  haveI : IsProbabilityMeasure (ν.map (fun T=>T+M x)) := inferInstance
++  refine ⟨ν,hν,hZ,?_⟩
++  apply fld_measure_eq_of_comb_char
++  intro c
++  rw [hy c,ambient_shift_char hChar, hWin]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ConditionalGraph.lean b/IGBlueprint/Lib/N22_1ConditionalGraph.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e5e777c38174e0593fecc85fe410bf6cbdebb46
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ConditionalGraph.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2
++
++/-- A graph using an exterior observation whose conditional law depends
++only on the interior observation factors through the interior. -/
++theorem graph_of_conditional_exterior {Ω X Y Z : Type} [MeasurableSpace Ω]
++    [MeasurableSpace X] [StandardBorelSpace X] [Nonempty X] [MeasurableSpace Y] [MeasurableSpace Z]
++    {P : Measure Ω} [IsProbabilityMeasure P] {A : Ω→X} {B : Ω→Y} {C : Ω→Z}
++    (hA : AEMeasurable A P) (hB : AEMeasurable B P) (hC : AEMeasurable C P)
++    {K : Kernel Y Z} [IsMarkovKernel K]
++    (hLaw : P.map (fun ω=>((A ω,B ω),C ω))=P.map (fun ω=>(A ω,B ω)) ⊗ₘ K.comap Prod.snd measurable_snd)
++    {F : Y×Z→X} (hF : Measurable F) (hGraph : ∀ᵐ ω∂P,A ω=F (B ω,C ω)) : Recovers P B A := by
++  let E : Set ((X×Y)×Z) := {z | z.1.1=F (z.1.2,z.2)}
++  have hE : MeasurableSet E := measurableSet_eq_fun measurable_fst.fst (hF.comp (measurable_fst.snd.prodMk measurable_snd))
++  have hAll : ∀ᵐ z∂P.map (fun ω=>(A ω,B ω)),∀ᵐ y∂K z.2,z.1=F (z.2,y) := by
++    have hh : ∀ᵐ z∂P.map (fun ω=>(A ω,B ω)) ⊗ₘ K.comap Prod.snd measurable_snd,z∈E := by
++      rw [←hLaw]
++      exact (ae_map_iff ((hA.prodMk hB).prodMk hC) hE).2 hGraph
++    exact (Measure.ae_compProd_iff hE).1 hh
++  let e := embeddingReal X
++  have he := measurableEmbedding_embeddingReal X
++  let g (y : Y) := ∫ z,Real.arctan (e (F (y,z)))∂K y
++  have hgm : Measurable g := (Real.continuous_arctan.measurable.comp (he.measurable.comp hF)).stronglyMeasurable.integral_kernel_prod_right'.measurable
++  have hval : ∀ᵐ w∂P,g (B w)=Real.arctan (e (A w)) := by
++    filter_upwards [ae_of_ae_map (hA.prodMk hB) hAll] with w hw
++    change (∫ z,Real.arctan (e (F (B w,z)))∂K (B w))=Real.arctan (e (A w))
++    have hh : ∀ᵐ z∂K (B w),Real.arctan (e (F (B w,z)))=Real.arctan (e (A w)) :=
++      hw.mono fun z hz=>congrArg (fun x=>Real.arctan (e x)) hz.symm
++    rw [integral_congr_ae hh]
++    simp
++  have htan : Measurable Real.tan := by
++    rw [show Real.tan=fun x=>Real.sin x/Real.cos x from funext Real.tan_eq_sin_div_cos]
++    exact Real.continuous_sin.measurable.div Real.continuous_cos.measurable
++  refine ⟨hB,he.invFun ∘ Real.tan ∘ g,he.measurable_invFun.comp (htan.comp hgm),?_⟩
++  filter_upwards [hval] with w hw
++  change he.invFun (Real.tan (g (B w)))=A w
++  rw [hw,Real.tan_arctan,he.leftInverse_invFun]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CurveParts.lean b/IGBlueprint/Lib/N22_1CurveParts.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5d40339ed5647b339db763cc63777d217721c40
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CurveParts.lean
+@@ -0,0 +1,109 @@
++import IGBlueprint.Lib.N1_1LiftCut
++import IGBlueprint.Lib.N6_3Cut
++import IGBlueprint.Lib.N1_2Restart
++import IGBlueprint.Lib.N1_2Mark
++
++/-! Raw curve portions and monotone changes of parameter. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Filter Topology
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.StrongMarkov
++open IGBlueprint IGBlueprint.Lib.N4_3Rep
++local notation "I" => unitInterval
++
++/-- A monotone change of clock fixing the ends does not change the curve. -/
++theorem ofFun_comp' {F : ℝ → Sph} (hF : ContinuousOn F I) {φ : ℝ → ℝ}
++    (hmap : ∀ u ∈ I, φ u ∈ I) (hc : ContinuousOn φ I) (hm : MonotoneOn φ I) (h0 : φ 0 = 0)
++    (h1 : φ 1 = 1) : Curve.ofFun (F ∘ φ) = Curve.ofFun F := by
++  let R : RawCurve := ⟨fun u => F u, hF.comp_continuous continuous_subtype_val Subtype.prop⟩
++  let φI : I → I := fun u => ⟨φ u, hmap u u.2⟩
++  have hφc : Continuous φI := (hc.comp_continuous continuous_subtype_val Subtype.prop).subtype_mk _
++  rw [N1_2.ofFun_eq_ofRaw (q := R) fun u => rfl,
++    N1_2.ofFun_eq_ofRaw (q := R.comp ⟨φI, hφc⟩) fun u => rfl]
++  exact N6_3.ofRaw_comp_mono hφc (fun u v huv => hm u.2 v.2 huv) (Subtype.ext h0) (Subtype.ext h1)
++    fun u => rfl
++
++/-- The normalized clock of `p`, on the reals. -/
++def phr (p : RawCurve) (x : ℝ) : ℝ := (Phi p (projIcc 0 1 zero_le_one x) : ℝ)
++
++theorem continuous_phr (p : RawCurve) : Continuous (phr p) :=
++  continuous_subtype_val.comp ((Phi_continuous p).comp continuous_projIcc)
++
++theorem monotone_phr (p : RawCurve) : Monotone (phr p) := fun _ _ h =>
++  Phi_mono p (monotone_projIcc zero_le_one h)
++
++theorem phr_mem (p : RawCurve) (x : ℝ) : phr p x ∈ I := (Phi p _).2
++
++theorem phr_zero {p : RawCurve} (hL : 0 < Curve.clock p 1) : phr p 0 = 0 := by
++  unfold phr
++  rw [projIcc_left]
++  exact congrArg Subtype.val (Phi_zero p hL)
++
++theorem phr_one {p : RawCurve} (hL : 0 < Curve.clock p 1) : phr p 1 = 1 := by
++  unfold phr
++  rw [projIcc_right]
++  exact congrArg Subtype.val (Phi_one p hL)
++
++theorem run_phr {p : RawCurve} (hL : 0 < Curve.clock p 1) (x : ℝ) :
++    (Curve.ofRaw p).run (phr p x) = p (projIcc 0 1 zero_le_one x) := by
++  rw [N1_1.run_mk _ (phr_mem p x)]
++  exact N1_1.rep_ofRaw_Phi hL _
++
++theorem affine_mem {α β s : ℝ} (hα : α ∈ I) (hβ : β ∈ I) (hab : α ≤ β) (hs : s ∈ I) :
++    α + (β - α) * s ∈ I :=
++  ⟨by nlinarith [hs.1, hα.1], by nlinarith [hs.2, hβ.2, hs.1]⟩
++
++/-- **The part of `ofRaw p` between two clock times** is the curve of `p` on the matching
++interval. -/
++theorem part_ofRaw {p : RawCurve} (hL : 0 < Curve.clock p 1) {α β : ℝ} (hα : α ∈ I) (hβ : β ∈ I)
++    (hab : α ≤ β) :
++    (Curve.ofRaw p).part (phr p α) (phr p β) =
++      Curve.ofFun fun s => p (projIcc 0 1 zero_le_one (α + (β - α) * s)) := by
++  set c := Curve.ofRaw p
++  have hab' : phr p α ≤ phr p β := monotone_phr p hab
++  have hlo : ∀ s ∈ I, phr p α ≤ phr p (α + (β - α) * s) := fun s hs =>
++    monotone_phr p (le_add_of_nonneg_right (mul_nonneg (sub_nonneg.2 hab) hs.1))
++  have hhi : ∀ s ∈ I, phr p (α + (β - α) * s) ≤ phr p β := fun s hs =>
++    monotone_phr p (by nlinarith [hs.2, hs.1])
++  unfold Curve.part
++  rcases hab'.lt_or_eq with hlt | heq
++  · set a := phr p α
++    set b := phr p β
++    have hba : 0 < b - a := sub_pos.2 hlt
++    set φ : ℝ → ℝ := fun s => (phr p (α + (β - α) * s) - a) / (b - a) with hφ
++    have key : ∀ s, a + (b - a) * φ s = phr p (α + (β - α) * s) := fun s => by
++      simp only [hφ]
++      field_simp
++      ring
++    have hφ0 : φ 0 = 0 := by simp [hφ, a]
++    have hφ1 : φ 1 = 1 := by
++      simp only [hφ, mul_one, add_sub_cancel]
++      exact div_self hba.ne'
++    have hmono : MonotoneOn φ I := fun x hx y hy hxy =>
++      div_le_div_of_nonneg_right (sub_le_sub_right (monotone_phr p (by nlinarith [hx.1, hy.1]))
++        _) hba.le
++    have hmap : ∀ s ∈ I, φ s ∈ I := fun s hs =>
++      ⟨div_nonneg (sub_nonneg.2 (hlo s hs)) hba.le,
++        (div_le_one hba).2 (sub_le_sub_right (hhi s hs) _)⟩
++    have hcont : ContinuousOn φ I :=
++      (((continuous_phr p).comp (continuous_const.add (continuous_const.mul continuous_id))).sub
++        continuous_const).div_const _ |>.continuousOn
++    have hF : ContinuousOn (fun s => c.run (a + (b - a) * s)) I :=
++      ((N17_2Window.continuous_run c).comp
++        (continuous_const.add (continuous_const.mul continuous_id))).continuousOn
++    rw [← ofFun_comp' hF hmap hcont hmono hφ0 hφ1]
++    refine N1_2.ofFun_congr fun s _ => ?_
++    show c.run (a + (b - a) * φ s) = _
++    rw [key s, run_phr hL]
++  · refine N1_2.ofFun_congr fun s hs => ?_
++    have h1 : c.run (phr p α + (phr p β - phr p α) * s) = p (projIcc 0 1 zero_le_one α) := by
++      rw [← heq, sub_self, zero_mul, add_zero]
++      exact run_phr hL α
++    rw [h1]
++    refine eq_of_Phi_eq p hL (Subtype.ext ?_)
++    have h2 := hhi s hs
++    rw [← heq] at h2
++    exact le_antisymm (hlo s hs) h2
++
++end IGBlueprint.Lib.StrongMarkov
+diff --git a/IGBlueprint/Lib/N22_1FieldChar.lean b/IGBlueprint/Lib/N22_1FieldChar.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b4d2ac0f21f83b239d0fcce6a69e4d5f38f5ca9
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1FieldChar.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Fields
++import IGBlueprint.Lib.N21_2
++import LQGMetric.Field.StandardBorelRange
++import InteractingSLE.GFF.LocalSets.IndepCharFun
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib.N21_2 LQGMetric
++
++/-- Integer combinations of the existing countable field generators are
++dense in the test-function topology on any window. -/
++theorem exists_comb_tendsto {U : Window} (φ : Test U) :
++    ∃ c : ℕ→CoordJ,Tendsto (fun k=>comb U (c k)) atTop (𝓝 φ) := by
++  obtain ⟨n,hn⟩ := exists_exhaustK_superset U φ.hasCompactSupport.isCompact φ.tsupport_subset
++  let ψ := mkT U φ hn
++  have hψφ : iotaK U n ψ=φ := by ext; rfl
++  obtain ⟨s,hs,hlim⟩ := mem_closure_iff_seq_limit.1 (show ψ∈closure (combSub U n : Set _) by
++    rw [(dense_combSub U n).closure_eq];trivial)
++  choose c hc using hs
++  refine ⟨c,?_⟩
++  simp_rw [hc]
++  rw [←hψφ]
++  exact ((iotaK U n).continuous.tendsto ψ).comp hlim
++
++theorem fld_measure_eq_of_char {U : Window} {ν μ : Measure (Fld U)} [IsFiniteMeasure ν] [IsFiniteMeasure μ]
++    (h : ∀ φ : Test U,(∫ T,cis (T φ)∂ν)=∫ T,cis (T φ)∂μ) : ν=μ := by
++  have hgen : (inferInstance : MeasurableSpace (Fld U)) = MeasurableSpace.generateFrom
++      {s | ∃ t∈measurableCylinders (fun _ : Test U=>ℝ),(fun (T : Fld U) (φ : Test U)=>T φ) ⁻¹' t=s} := by
++    change MeasurableSpace.comap (fun (T : Fld U) (φ : Test U)=>T φ) MeasurableSpace.pi=_
++    rw [←generateFrom_measurableCylinders,MeasurableSpace.comap_generateFrom]
++    rfl
++  refine ext_of_generate_finite _ hgen (isPiSystem_measurableCylinders.comap _) ?_ ?_
++  · rintro _ ⟨t,ht,rfl⟩
++    obtain ⟨I,S,hS,rfl⟩ := (mem_measurableCylinders t).1 ht
++    let proj (T : Fld U) (i : I) : ℝ := T i
++    have hp : Measurable proj := measurable_pi_iff.2 fun i=>measurable_distOn_apply (i : Test U)
++    have hdual (L : StrongDual ℝ (I→ℝ)) (T : Fld U) :
++        L (proj T)=T (∑ i : I,L (fun j=>if i=j then 1 else 0) • (i : Test U)) := by
++      have hL := LinearMap.pi_apply_eq_sum_univ (L : (I→ℝ)→ₗ[ℝ]ℝ) (proj T)
++      simp only [ContinuousLinearMap.coe_coe] at hL
++      rw [hL,map_sum]
++      refine Finset.sum_congr rfl fun i _=>?_
++      rw [map_smul,smul_eq_mul,smul_eq_mul,mul_comm]
++    have hproj : ν.map proj=μ.map proj := by
++      refine Measure.ext_of_charFunDual (funext fun L=>?_)
++      rw [charFunDual_apply,charFunDual_apply,integral_map hp.aemeasurable (by fun_prop),integral_map hp.aemeasurable (by fun_prop)]
++      simp_rw [hdual,mul_comm _ Complex.I]
++      simpa [cis,mul_comm] using h (∑ i : I,L (fun j=>if i=j then 1 else 0) • (i : Test U))
++    have e : ν.map proj S=μ.map proj S := by rw [hproj]
++    rw [Measure.map_apply hp hS,Measure.map_apply hp hS] at e
++    exact e
++  · have e := h 0
++    simp only [map_zero,cis,Complex.ofReal_zero,zero_mul,Complex.exp_zero,integral_const,Complex.real_smul,mul_one] at e
++    have e' : ν.real univ=μ.real univ := by exact_mod_cast e
++    rw [measureReal_def,measureReal_def] at e'
++    exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).1 e'
++
++/-- Countably many characteristic-function tests suffice for the entire
++finite distribution law. -/
++theorem fld_measure_eq_of_comb_char {U : Window} {ν μ : Measure (Fld U)} [IsFiniteMeasure ν] [IsFiniteMeasure μ]
++    (h : ∀ c : CoordJ,(∫ T,cis (T (comb U c))∂ν)=∫ T,cis (T (comb U c))∂μ) : ν=μ := by
++  apply fld_measure_eq_of_char
++  intro φ
++  obtain ⟨c,hc⟩ := exists_comb_tendsto φ
++  have hlim (P : Measure (Fld U)) [IsFiniteMeasure P] :
++      Tendsto (fun n=>∫ T,cis (T (comb U (c n)))∂P) atTop (𝓝 (∫ T,cis (T φ)∂P)) := by
++    refine tendsto_integral_of_dominated_convergence (fun _=>1) (fun n=>?_ ) (integrable_const _)
++      (fun n=>ae_of_all _ fun T=>?_ ) (ae_of_all _ fun T=>?_)
++    · exact (continuous_cis.measurable.comp (measurable_distOn_apply _)).aestronglyMeasurable
++    · unfold cis
++      rw [Complex.norm_exp]
++      simp
++    · exact (continuous_cis.tendsto _).comp ((T.continuous.tendsto φ).comp hc)
++  have hν := hlim ν
++  simp_rw [h] at hν
++  exact tendsto_nhds_unique hν (hlim μ)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GaussianIntensity.lean b/IGBlueprint/Lib/N22_1GaussianIntensity.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..00fd57ea964deae5b67940f5c16f16d0e3bf5549
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GaussianIntensity.lean
+@@ -0,0 +1,98 @@
++import Mathlib.Probability.Distributions.Gaussian.Real
++import Mathlib.Probability.Moments.ComplexMGF
++import Mathlib.Probability.Moments.MGFAnalytic
++import Mathlib.MeasureTheory.Measure.OpenPos
++import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++
++/-- Equality almost everywhere of the Laplace transforms of a probability
++law and a Gaussian implies equality of their laws. Positivity of the
++Gaussian transform and convexity of its integrability domain remove the
++exceptional set. -/
++theorem eq_gaussian_of_ae_mgf {P : Measure ℝ} [IsProbabilityMeasure P] (m : ℝ) (v : ℝ≥0)
++    (h : mgf id P =ᵐ[volume] mgf id (gaussianReal m v)) : P=gaussianReal m v := by
++  have hd : Dense {t : ℝ | t∈integrableExpSet id P} := Measure.dense_of_ae (h.mono fun t ht=>by
++    change Integrable (fun x=>Real.exp (t*x)) P
++    apply (mgf_pos_iff (X:=id) (μ:=P) (t:=t)).1
++    rw [ht,mgf_id_gaussianReal]
++    exact Real.exp_pos _)
++  have hI : ∀ t : ℝ,t∈integrableExpSet id P := by
++    intro t
++    obtain ⟨a,ha,hat⟩ := hd.exists_between (show t-1<t by linarith)
++    obtain ⟨b,hb,htb⟩ := hd.exists_between (show t<t+1 by linarith)
++    exact convex_integrableExpSet.ordConnected.out ha hb ⟨hat.2.le,htb.1.le⟩
++  have hc : Continuous (mgf id P) := continuous_mgf hI
++  have hcg : Continuous (mgf id (gaussianReal m v)) := by rw [mgf_id_gaussianReal];fun_prop
++  have he := (hc.ae_eq_iff_eq (μ:=volume) hcg).1 h
++  have hstrip : interior (integrableExpSet id P)=univ := by rw [eq_univ_of_forall hI,interior_univ]
++  apply Measure.ext_of_complexMGF_id_eq
++  funext z
++  exact eqOn_complexMGF_of_mgf he (by simp [hstrip])
++
++/-- Pointwise Gaussian density tilting identity used to recover the
++Lebesgue intensity of an absolute Brownian center from its convolution. -/
++theorem gaussian_pdf_tilt (m : ℝ) {v : ℝ≥0} (hv : v≠0) (t y : ℝ) :
++    gaussianPDF m v y * ENNReal.ofReal (Real.exp (t*y))=
++      ENNReal.ofReal (Real.exp (m*t+(v:ℝ)*t^2/2))*gaussianPDF (m+(v:ℝ)*t) v y := by
++  rw [gaussianPDF_def,gaussianPDF_def,←ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _),
++    ←ENNReal.ofReal_mul (Real.exp_pos _).le]
++  congr 1
++  unfold gaussianPDFReal
++  have hv' : (v:ℝ)≠0 := by exact_mod_cast hv
++  have he : -(y-m)^2/(2*(v:ℝ))+t*y = -(y-(m+(v:ℝ)*t))^2/(2*(v:ℝ))+(m*t+(v:ℝ)*t^2/2) := by
++    field_simp
++    ring
++  rw [mul_assoc,←Real.exp_add,he,Real.exp_add]
++  ring
++
++/-- A sigma-finite intensity whose Gaussian-convolved density is one
++almost everywhere is Lebesgue measure. -/
++theorem intensity_eq_volume {ν : Measure ℝ} {v : ℝ≥0} (hv : v≠0)
++    (h : ∀ᵐ x∂volume,(∫⁻ y,gaussianPDF x v y∂ν)=1) : ν=volume := by
++  obtain ⟨m,hm⟩ := h.exists
++  let P := ν.withDensity (gaussianPDF m v)
++  haveI : IsProbabilityMeasure P := ⟨by
++    change (ν.withDensity (gaussianPDF m v)) univ=1
++    rw [withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ]
++    exact hm⟩
++  have hv' : (v:ℝ)≠0 := by exact_mod_cast hv
++  have hAff : Measurable (fun t : ℝ=>m+(v:ℝ)*t) := measurable_const.add (measurable_id.const_mul _)
++  have hMap : (volume : Measure ℝ).map (fun t=>m+(v:ℝ)*t) ≪ volume := by
++    have hAdd : Measurable (fun t : ℝ=>m+t) := measurable_const.add measurable_id
++    have hMul : Measurable (fun t : ℝ=>(v:ℝ)*t) := measurable_id.const_mul _
++    rw [show (fun t : ℝ=>m+(v:ℝ)*t)=(fun t=>m+t) ∘ (fun t=>(v:ℝ)*t) from rfl,
++      ←Measure.map_map hAdd hMul,Real.map_volume_mul_left hv',Measure.map_smul _ hAdd.aemeasurable,
++      (measurePreserving_add_left volume m).map_eq]
++    exact Measure.AbsolutelyContinuous.rfl.smul_left _
++  have hg : ∀ᵐ t∂volume,(∫⁻ y,gaussianPDF (m+(v:ℝ)*t) v y∂ν)=1 :=
++    ae_of_ae_map hAff.aemeasurable (hMap.ae_le h)
++  have hMGF : mgf id P=ᵐ[volume] mgf id (gaussianReal m v) := by
++    filter_upwards [hg] with t ht
++    have hlin : ∫⁻ y,ENNReal.ofReal (Real.exp (t*y))∂P=ENNReal.ofReal (Real.exp (m*t+(v:ℝ)*t^2/2)) := by
++      have hf : Measurable (fun y : ℝ=>ENNReal.ofReal (Real.exp (t*y))) := by fun_prop
++      rw [lintegral_withDensity_eq_lintegral_mul ν (measurable_gaussianPDF m v) hf]
++      simp_rw [Pi.mul_apply,gaussian_pdf_tilt m hv t]
++      rw [lintegral_const_mul _ (measurable_gaussianPDF _ _),ht,mul_one]
++    have hi : Integrable (fun y : ℝ=>Real.exp (t*y)) P := by
++      refine ⟨(by fun_prop : Measurable (fun y : ℝ=>Real.exp (t*y))).aestronglyMeasurable,?_⟩
++      rw [hasFiniteIntegral_iff_norm]
++      simp_rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
++      rw [hlin]
++      exact ENNReal.ofReal_lt_top
++    rw [mgf,mgf_id_gaussianReal]
++    change (∫ y,Real.exp (t*y)∂P)=Real.exp (m*t+(v:ℝ)*t^2/2)
++    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _=>(Real.exp_pos _).le) hi.aestronglyMeasurable,hlin,ENNReal.toReal_ofReal (Real.exp_pos _).le]
++  have hP := eq_gaussian_of_ae_mgf m v hMGF
++  have hinv (Q : Measure ℝ) : (Q.withDensity (gaussianPDF m v)).withDensity (fun y=>(gaussianPDF m v y)⁻¹)=Q :=
++    withDensity_inv_same₀ (measurable_gaussianPDF _ _).aemeasurable
++      (ae_of_all _ fun y=>(gaussianPDF_pos m hv y).ne') (ae_of_all _ fun y=>gaussianPDF_ne_top)
++  rw [gaussianReal_of_var_ne_zero _ hv] at hP
++  have hh := congrArg (fun Q : Measure ℝ=>Q.withDensity (fun y=>(gaussianPDF m v y)⁻¹)) hP
++  exact (hinv ν).symm.trans (hh.trans (hinv volume))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GreenPush.lean b/IGBlueprint/Lib/N22_1GreenPush.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..961c4387cb32536d56cf0462ed3dfac8faa05f8a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GreenPush.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N22_1AeMap
++import IGBlueprint.Lib.N22_1Factor
++import IGBlueprint.Lib.N21_2GivenChar
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N21_1Pair N21_3 LQGMetric
++
++theorem condExp_readSigma_given_ae {Ω H Y : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Ω→H} {G : Ω→Y} {K : Kernel H Y} [IsMarkovKernel K]
++    (hK : Given P F G K) {f : Y→ℂ} (hf : Measurable f) (hb : ∀ y,‖f y‖≤1) :
++    condExp (readSigma P F) P (f ∘ G)=ᵐ[P] fun x=>∫ y,f y∂K (F x) := by
++  rw [disk_readSigma_congr hK.1.ae_eq_mk]
++  exact (condExp_readSigma_given hK.1.measurable_mk
++    (RMk.given_congr hK hK.1.ae_eq_mk (EventuallyEq.rfl)) hf hb).trans
++    (hK.1.ae_eq_mk.symm.mono fun x hx=>congrArg (fun z=>∫ y,f y∂K z) hx)
++
++/-- Transport the full conditional field laws through a map retaining the
++record and field. The transported mean is a single Borel function of the
++image record. -/
++theorem greenGiven_push_exit {U : Window} {P : Measure (ExitPair U)} [IsProbabilityMeasure P]
++    {I : ExitPair U→ExitPair U} (hI : AEMeasurable I P)
++    (hc : ∀ᵐ x∂P,x.1∈N20_0.planeCont) (hcI : ∀ᵐ x∂P,(I x).1∈N20_0.planeCont)
++    {H : Type} [MeasurableSpace H] {R S : ExitPair U→H}
++    (hR : AEMeasurable R P) (hS : AEMeasurable S (P.map I)) (hRS : R=ᵐ[P] S ∘ I)
++    (hfield : ∀ᵐ x∂P,(I x).2=x.2)
++    {M : ExitPair U→Fld U} {A B : ExitPair U→Set ℂ} (hAB : A=ᵐ[P] B ∘ I)
++    (hG : GreenGiven P (readSigma P R) Prod.snd M A) :
++    ∃ N : ExitPair U→Fld U, (M=ᵐ[P] N ∘ I) ∧
++      GreenGiven (P.map I) (readSigma (P.map I) S) Prod.snd N B := by
++  obtain ⟨b,hb,hM⟩ := factor_known hR hG.1 hG.2.1
++  let N := b ∘ S
++  have hMN : M=ᵐ[P] N ∘ I := by
++    filter_upwards [hM,hRS] with x hx hy
++    change M x=b (S (I x))
++    rw [show M x=b (R x) from hx,show R x=S (I x) from hy]
++  let Q := P.map I
++  haveI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff hI).2 inferInstance
++  let K := condDistrib Prod.snd R P
++  have hK : Given P R Prod.snd K := given_condDistrib hR measurable_snd.aemeasurable
++  have hFi : (Prod.snd : ExitPair U→Fld U)=ᵐ[P] Prod.snd ∘ I := hfield.mono fun _ h=>h.symm
++  have hK' : Given Q S Prod.snd K := given_pushforward hI hS measurable_snd.aemeasurable
++    (RMk.given_congr hK hRS hFi)
++  have hN : AEMeasurable N Q := hb.comp_aemeasurable hS
++  refine ⟨N,hMN, hN,?_ ,?_⟩
++  · intro C hC
++    have hNm := hN.measurable_mk
++    have hRead : Measurable[readSigma Q S] (hN.mk N) := by
++      intro D hD
++      exact MeasurableSpace.measurableSet_generateFrom ⟨hNm hD,S ⁻¹' (b ⁻¹' D),
++        ⟨_,hb hD,rfl⟩,by filter_upwards [hN.ae_eq_mk] with x hx;simpa [N,←hx]⟩
++    exact ⟨(hN.mk N) ⁻¹' C,hRead hC,by filter_upwards [hN.ae_eq_mk] with x hx;simp [hx]⟩
++  · intro φ
++    let f (y : Fld U) := cis (y φ)
++    have hf : Measurable f := N21_2.continuous_cis.measurable.comp (measurable_distOn_apply φ)
++    have hBnd (y : Fld U) : ‖f y‖≤1 := (norm_cis _).le
++    have hp := (condExp_readSigma_given_ae hK hf hBnd).symm.trans (hG.2.2 φ)
++    have ht : ∀ᵐ x∂P,(∫ y,f y∂K (S (I x)))=charGaussian (N (I x) φ) (greenCov (B (I x)) φ φ) := by
++      filter_upwards [hp,hMN,hRS,hAB] with x hx hy hz hw
++      change (∫ y,f y∂K (R x))=charGaussian (M x φ) (greenCov (A x) φ φ) at hx
++      rwa [show R x=S (I x) from hz,show M x=N (I x) from hy,show A x=B (I x) from hw] at hx
++    have ht' := ae_map_exitPair_pred hI hc hcI (A:=fun x=>(∫ y,f y∂K (S x))=charGaussian (N x φ) (greenCov (B x) φ φ)) ht
++    exact (condExp_readSigma_given_ae hK' hf hBnd).trans ht'
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PathExit.lean b/IGBlueprint/Lib/N22_1PathExit.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..288b0ed770455b95444b4407d4c237ad7721028a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PathExit.lean
+@@ -0,0 +1,119 @@
++import IGBlueprint.CompactExits
++import IGBlueprint.Lib.N22_1CurveParts
++import IGBlueprint.Lib.N2_9Base
++import IGBlueprint.Lib.N24_5RayCore
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N24_5Ray StrongMarkov N4_3Rep
++
++/-- A first-exit geometrical observation is read directly from the whole
++transient directed curve, independently of the absolute angle lift. -/
++theorem exitPath_eq_through {e : PlaneRay} {V : Window} (hV : 0∈points V)
++    (hg : e.generated) (ht : Tendsto e.η atTop (Bornology.cobounded ℂ))
++    (hhit : e.η (e.exitTime V)∉points V) (hprev : ∀ s < e.exitTime V,e.η s∈points V) :
++    e.exitPath V=e.path.through (pt '' points V)ᶜ := by
++  let T := e.exitTime V
++  let β := sig T
++  have hβ0 : 0<β := sig_pos T
++  have hβ1 : β<1 := sig_lt_one T
++  let p := rawPath hg ht
++  have hL : 0<Curve.clock p 1 := N6_3.clock_pos_of_ne (u:=1) (by
++    change pathFun e 1≠pathFun e 0
++    simp only [pathFun,show ¬(1:ℝ)≤0 by norm_num,show ¬(1:ℝ)<1 by norm_num,le_rfl,ite_false,ite_true]
++    exact (OnePoint.coe_ne_infty (0:ℂ)).symm)
++  have hβ : β∈unitInterval := sig_mem T
++  let b : unitInterval := ⟨β,hβ⟩
++  have hhit' : p b∈(pt '' points V)ᶜ := by
++    change pathFun e β∈(pt '' points V)ᶜ
++    rw [show β=sig T from rfl,pathFun_sig]
++    rintro ⟨z,hz,hz'⟩
++    exact hhit (OnePoint.coe_injective hz' ▸ hz)
++  have hbefore (t : unitInterval) (htb : t < b) : p t∈pt '' points V := by
++    rcases eq_or_lt_of_le t.2.1 with hz|hz
++    · have he : (t:ℝ)=0 := hz.symm
++      exact ⟨0,hV,by change pt 0=pathFun e t;rw [he,pathFun_zero]⟩
++    · have h1 : (t:ℝ)<1 := lt_trans htb hβ1
++      let s := Real.log ((t:ℝ)/(1-t))
++      have hs : s<T := by
++        apply (Real.log_lt_iff_lt_exp (by positivity)).2
++        change (t:ℝ)/(1-t)<Real.exp T
++        apply (div_lt_iff₀ (sub_pos.mpr h1)).2
++        change (t:ℝ)<sig T at htb
++        unfold sig at htb
++        have hh := (lt_div_iff₀ (by positivity)).1 htb
++        linarith
++      refine ⟨e.η s,hprev s hs,?_⟩
++      change pt (e.η s)=pathFun e t
++      simp only [pathFun,not_le.2 hz,h1,if_false,if_true,s]
++  have hτ : (Curve.ofRaw p).firstTime (pt '' points V)ᶜ=Phi p b := by
++    unfold Curve.firstTime
++    have hx : (Phi p b:ℝ)∈insert 1 {y∈unitInterval | (Curve.ofRaw p).run y∈(pt '' points V)ᶜ} :=
++      Or.inr ⟨(Phi p b).2,by rw [N1_2.run_eq_rep,N1_1.rep_ofRaw_Phi hL b];exact hhit'⟩
++    have hbdd : BddBelow (insert 1 {y∈unitInterval | (Curve.ofRaw p).run y∈(pt '' points V)ᶜ}) := by
++      refine ⟨0,?_⟩
++      rintro y (rfl|⟨hy,_⟩)
++      · norm_num
++      · exact hy.1
++    refine le_antisymm (csInf_le hbdd hx) (le_csInf ⟨_,hx⟩ ?_)
++    rintro y (rfl|⟨hy,hyx⟩)
++    · exact (Phi p b).2.2
++    · obtain ⟨w,hw⟩ := Phi_surj p hL ⟨y,hy⟩
++      have hpw : p w∈(pt '' points V)ᶜ := by
++        rw [←N1_1.rep_ofRaw_Phi hL w,hw]
++        rwa [←N1_2.run_eq_rep]
++      have hbw : b≤w := le_of_not_gt fun h=>hpw (hbefore w h)
++      exact (Phi_mono p hbw).trans_eq hw
++  have hpart : (Curve.ofRaw p).part 0 (Phi p b)=Curve.ofFun (fun s=>p (projIcc 0 1 zero_le_one (β*s))) := by
++    have h := part_ofRaw hL (α:=0) (β:=β) ⟨le_rfl,zero_le_one⟩ hβ hβ0.le
++    rw [phr_zero hL] at h
++    simpa only [phr,projIcc_of_mem zero_le_one hβ,sub_zero,zero_add] using h
++  have hpart' : (Curve.ofRaw p).part 0 (Phi p b)=Curve.ofFun (fun s=>pathFun e (β*s)) := by
++    rw [hpart]
++    apply N1_2.ofFun_congr
++    intro s hs
++    have hbs : β*s∈unitInterval := ⟨mul_nonneg hβ0.le hs.1,by nlinarith [hs.2]⟩
++    rw [projIcc_of_mem zero_le_one hbs]
++    rfl
++  unfold PlaneRay.exitPath Curve.through
++  rw [path_eq_ofRaw hg ht,hτ,hpart']
++  let F (s : ℝ) := pathFun e (β*s)
++  let f (s : ℝ) := (1+Real.exp T)*s/(1+Real.exp T*s)
++  have hden (s : ℝ) (hs : s∈unitInterval) : 0<1+Real.exp T*s := by have := hs.1; positivity
++  have hfmap (s : ℝ) (hs : s∈unitInterval) : f s∈unitInterval := by
++    refine ⟨div_nonneg (by have := hs.1;positivity) (hden s hs).le,?_⟩
++    apply (div_le_one (hden s hs)).2
++    nlinarith [hs.2]
++  have hfc : ContinuousOn f unitInterval :=
++    (continuous_const.mul continuous_id).continuousOn.div ((continuous_const.add (continuous_const.mul continuous_id)).continuousOn) (fun s hs=>(hden s hs).ne')
++  have hfm : MonotoneOn f unitInterval := by
++    intro s hs t ht hst
++    unfold f
++    rw [div_le_div_iff₀ (hden s hs) (hden t ht)]
++    have hh := mul_le_mul_of_nonneg_left hst (show 0≤1+Real.exp T by positivity)
++    nlinarith
++  have hf0 : f 0=0 := by simp [f]
++  have hf1 : f 1=1 := by simp [f,show 1+Real.exp T≠0 by positivity]
++  have hF : ContinuousOn F unitInterval := ((continuous_pathFun hg ht).comp (continuous_const.mul continuous_id)).continuousOn
++  rw [←ofFun_comp' hF hfmap hfc hfm hf0 hf1]
++  apply N1_2.ofFun_congr
++  intro s hs
++  change (if s≤0 then pt 0 else pt (e.η (T+Real.log s)))=pathFun e (β*f s)
++  rcases eq_or_lt_of_le hs.1 with he|hs0
++  · rw [←he,hf0,mul_zero,pathFun_zero]
++    simp
++  · have hspos : 0<f s := by unfold f;exact div_pos (mul_pos (by positivity) hs0) (hden s hs)
++    have hbs0 : 0<β*f s := mul_pos hβ0 hspos
++    have hbs1 : β*f s<1 := lt_of_le_of_lt (mul_le_of_le_one_right hβ0.le (hfmap s hs).2) hβ1
++    simp only [pathFun,not_le.2 hs0,not_le.2 hbs0,hbs1,if_false,if_true]
++    congr 2
++    have he : β*f s/(1-β*f s)=Real.exp T*s := by
++      dsimp [β,f,sig]
++      field_simp [show 1+Real.exp T≠0 by positivity,(hden s hs).ne']
++      ring
++    rw [he,Real.log_mul (Real.exp_ne_zero _) hs0.ne',Real.log_exp]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneModel.lean b/IGBlueprint/Lib/N22_1PlaneModel.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..781049ca4958f61a34026baf6ce26a801e963dee
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneModel.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N21_2Unique
++import LQGMetric.Field.GFFInvariance
++
++/-! The plane field modulo its period, represented by an independent uniform phase. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped ENNReal Real
++namespace IGBlueprint.Lib.N25_2
++open IGBlueprint LQGMetric
++
++/-- The model of the plane field modulo `r`: a whole-plane field plus `r` times a uniform. -/
++def model {Ω : Type} (r : ℝ) (h : Ω → Fld ⊤) (x : Ω × ℝ) : Fld ⊤ :=
++  LQGMetric.addConst (h x.1) (r * x.2)
++
++theorem isProb_unif : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
++
++theorem measurable_model {Ω : Type} [MeasurableSpace Ω] (r : ℝ) {h : Ω → Fld ⊤}
++    (hh : Measurable h) : Measurable (model r h) :=
++  GFFInv.measurable_distC_iff.2 fun φ => by
++    simp only [model, GFFInv.addConst_apply]
++    exact ((GFFInv.measurable_pair φ).comp (hh.comp measurable_fst)).add
++      (measurable_const.mul (measurable_const.mul measurable_snd))
++
++theorem isWPField_model {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω → Fld ⊤} (hh : IsWholePlaneGFF h P) {r : ℝ} (hr : 0 < r) :
++    IsWPField ((P.prod (volume.restrict (Icc (0 : ℝ) 1))).map (reduceField r ∘ model r h)) := by
++  haveI := isProb_unif
++  have hR : Measurable (reduceField r ∘ model r h) :=
++    (N21_2.measurable_reduce r).comp (measurable_model r hh.measurable)
++  refine ⟨(Measure.isProbabilityMeasure_map_iff hR.aemeasurable).2 inferInstance, ?_⟩
++  intro φ hφ
++  rw [integral_map hR.aemeasurable (N21_2.measurable_character hr hφ).aestronglyMeasurable]
++  simp only [Function.comp_apply, N21_2.character_reduce hr hφ, model, GFFInv.addConst_apply,
++    N21_2.cis_add]
++  rw [integral_prod_mul (f := fun ω => cis (h ω φ)) (g := fun u => cis ((∫ x, φ x) * (r * u)))]
++  obtain ⟨n, hn⟩ := hφ
++  split_ifs with hm
++  · rw [N21_2.gff_char hh φ hm]
++    have hm' : (∫ x, φ x) = 0 := hm
++    simp [hm', cis]
++  · have hn0 : n ≠ 0 := by
++      rintro rfl
++      apply hm
++      have : r * mass φ = 0 := by rw [hn]; simp
++      rcases mul_eq_zero.mp this with h0 | h0
++      · exact absurd h0 hr.ne'
++      · exact h0
++    have e : (fun u : ℝ => cis ((∫ x, φ x) * (r * u))) =
++        fun u : ℝ => Complex.exp ((2 * π * n * Complex.I) * u) := by
++      funext u
++      unfold cis
++      congr 1
++      have : (∫ x, φ x) * (r * u) = (r * mass φ) * u := by unfold mass; ring
++      rw [this, hn]
++      push_cast
++      ring
++    rw [e]
++    rw [N21_2.phase_integral n hn0, mul_zero]
++
++theorem wpField_eq_model {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω → Fld ⊤} (hh : IsWholePlaneGFF h P) {r : ℝ} (hr : 0 < r) :
++    wpField r = (P.prod (volume.restrict (Icc (0 : ℝ) 1))).map (reduceField r ∘ model r h) :=
++  N21_2.isWPField_unique hr (Classical.epsilon_spec ⟨_, isWPField_model hh hr⟩)
++    (isWPField_model hh hr)
++
++end IGBlueprint.Lib.N25_2
+diff --git a/IGBlueprint/Lib/N22_1Restrict.lean b/IGBlueprint/Lib/N22_1Restrict.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5617b1730389f89cc57e42c5ee0d8f1c3d7672a4
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1Restrict.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N22_1GroundClip
++import IGBlueprint.Lib.N22_1GreenPush
++import IGBlueprint.Lib.N22_1StopPull
++import IGBlueprint.Lib.N22_1AeFst
++import IGBlueprint.Lib.N22_1AbsoluteRead
++import IGBlueprint.Lib.N22_1MarkovCore
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N25_2 LQGMetric
++
++/-- The restriction of a compact-exit prescription to any smaller
++window is again an exit prescription, including every marked record stop. -/
++theorem exitPrescription_restrict {p : Seed} {U V O : Window} {m : ℂ→ℝ}
++    {J : Measure (ExitPair U)} (hJ : ExitPrescription p m O J)
++    (hm : Harmonic (points U) m) (hV : 0∈points V) (hVO : points V⊆points O) :
++    ExitPrescription p m V (J.map (exitRestrict V)) := by
++  let I := exitRestrict (U:=U) V
++  let Q := J.map I
++  letI := hJ.1.1
++  have hI := aemeasurable_exitRestrict (V:=V) hJ
++  haveI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff hI).2 inferInstance
++  have hc := exit_continuous hJ
++  have hcI : ∀ᵐ x∂J,(I x).1∈planeCont := by
++    filter_upwards [hc] with x hx
++    let t := x.1.exitTime V
++    have hmin : Continuous (min t) := continuous_const.min continuous_id
++    exact ⟨⟨hx.1.1.comp hmin,hx.1.2.comp hmin⟩,hx.2.comp hmin⟩
++  have hcQ : ∀ᵐ x∂Q,x.1∈planeCont := ae_map_exitPair_pred hI hc hcI hcI
++  have hGeo := exit_geometry_restrict hJ hV hVO
++  have hGeoQ := ae_map_exitPair_pred hI hc hcI (A:=fun x=>x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ=0→x.1.passiveTo (x.1.exitTime V))) hGeo
++  have hGFF : GFF Q Prod.snd m := by
++    have hml : LocallyIntegrableOn m (points U) := (continuousOn_of_harmonic hm).locallyIntegrableOn U.isOpen.measurableSet
++    refine (gff_iff hml).2 ⟨inferInstance,measurable_snd,?_⟩
++    apply InteractingSLE.WangWu.isZeroBoundaryGFF_of_map_eq ((gff_iff hml).1 hJ.1).2.2
++      ((measurable_sub_fld _).comp measurable_snd)
++    exact AEMeasurable.map_map_of_aemeasurable ((measurable_sub_fld _).comp measurable_snd).aemeasurable hI
++  refine ⟨hGFF,hGeoQ,?_⟩
++  intro τ hτ
++  let τ' (e : PlaneRay) := τ (e.exitRay V)
++  let P := J.map Prod.fst
++  haveI : IsProbabilityMeasure P := inferInstance
++  have hPr : ∀ᵐ e∂P,e∈planeCont ∧ e.stoppedAt O ∧ Tendsto e.η atBot (𝓝 0) := by
++    apply ae_fst_pred
++    filter_upwards [hc,hJ.2.1] with x hx hy
++    exact ⟨hx,hy.1,hy.2.1.1.1⟩
++  have hR : AEMeasurable (fun e : PlaneRay=>e.exitRay V) P := aemeasurable_exitRay measurable_id (hPr.mono fun _ h=>h.1) V
++  have hmap : Q.map Prod.fst=P.map (fun e=>e.exitRay V) := by
++    change (J.map I).map Prod.fst=(J.map Prod.fst).map (fun e=>e.exitRay V)
++    rw [AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable hI,
++      AEMeasurable.map_map_of_aemeasurable hR measurable_fst.aemeasurable]
++    rfl
++  have hτr : RecordStop (P.map (fun e=>e.exitRay V)) PlaneRay.absolute τ := hmap ▸ hτ.1
++  have hτb : ∀ᵐ e∂P.map (fun e=>e.exitRay V),τ e≤e.exitTime V := hmap ▸ ae_fst_pred hτ.2
++  have hτr' : RecordStop P PlaneRay.absolute τ' := recordStop_comp_exit hV hVO hPr hτr hτb
++  have hstop : ∀ᵐ x∂J,τ' x.1 ≤ x.1.exitTime V ∧ x.1.exitTime V ≤ x.1.exitTime O := by
++    filter_upwards [hc,hJ.2.1,ae_of_ae_map hI hτ.2] with x hx hy hz
++    obtain ⟨ht,hT,_⟩ := stoppedAt_restrict hV hVO hy.1 hx.1.2 hy.2.1.1.1
++    change τ (x.1.exitRay V)≤(x.1.exitRay V).exitTime V at hz
++    rw [hT] at hz
++    exact ⟨hz,ht⟩
++  have hτ' : exitStop O J τ' := ⟨hτr',hstop.mono fun _ h=>h.1.trans h.2⟩
++  obtain ⟨M,hM,hG⟩ := hJ.2.2 τ' hτ'
++  let R (x : ExitPair U) := (τ' x.1,x.1.absolute (τ' x.1))
++  let S (x : ExitPair U) := (τ x.1,x.1.absolute (τ x.1))
++  have hτm : AEMeasurable (fun x : ExitPair U=>τ' x.1) J := hτr'.1.comp_measurable measurable_fst
++  have hτQ : AEMeasurable (fun x : ExitPair U=>τ x.1) Q := hτ.1.1.comp_measurable measurable_fst
++  have hRm : AEMeasurable R J := hτm.prodMk (aemeasurable_absolute measurable_fst hc hτm)
++  have hSm : AEMeasurable S Q := hτQ.prodMk (aemeasurable_absolute measurable_fst hcQ hτQ)
++  have hRS : R=ᵐ[J] S ∘ I := by
++    filter_upwards [hstop] with x hx
++    change (τ' x.1,x.1.absolute (τ' x.1))=(τ' x.1,(x.1.exitRay V).absolute (τ' x.1))
++    simp only [PlaneRay.exitRay,absolute_absolute,min_eq_right hx.1]
++  let A (x : ExitPair U) := points U \ x.1.trace (τ' x.1)
++  let B (x : ExitPair U) := points U \ x.1.trace (τ x.1)
++  have hAB : A=ᵐ[J] B ∘ I := by
++    filter_upwards [hstop] with x hx
++    change points U \ x.1.trace (τ' x.1)=points U \ (x.1.absolute (x.1.exitTime V)).trace (τ' x.1)
++    rw [trace_absolute,min_eq_right hx.1]
++  obtain ⟨N,hMN,hNG⟩ := greenGiven_push_exit hI hc hcI hRm hSm hRS (ae_of_all _ fun _=>rfl) hAB hG
++  refine ⟨N,?_ ,hNG⟩
++  have hg : ∀ᵐ x∂J,(I x).1.grounded p m (τ (I x).1) (N (I x)) := by
++    filter_upwards [hstop,hM,hMN,hc,hJ.2.1] with x ht hx hy hz hg
++    change (x.1.absolute (x.1.exitTime V)).grounded p m (τ' x.1) (N (I x))
++    rw [←show M x=N (I x) from hy]
++    exact grounded_absolute ht.1 p m (M x) hg.2.1.1.1 hz.1.2.continuousOn hx
++  exact ae_map_exitPair_pred hI hc hcI hg
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamWeight.lean b/IGBlueprint/Lib/N22_1SeamWeight.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a35a854c1208ac3b33c43e726ed2e4068b96c8ef
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamWeight.lean
+@@ -0,0 +1,61 @@
++import IGBlueprint.Lib.N22_1SeamRatio
++import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- The seam reweighting formula at the level of measures. The four
++conditional-interface identities are exactly the four one-sided
++Radon--Nikodym derivatives. Equivalence to a product makes the ratio
++constant, including for a sigma-finite unpinned plane measure. -/
++theorem seam_weight_eq {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
++    {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
++    {W P WK PK : Measure (X×Y)} [SigmaFinite W]
++    (hRef : Equivalent W (μ.prod ν)) (δ δk : Y→ℝ) (α β : X→ℝ)
++    (hδ : Measurable δ) (hδk : Measurable δk) (hα : Measurable α) (hβ : Measurable β)
++    (hpos : ∀ᵐ z∂μ.prod ν,0<δ z.2 ∧ 0<δk z.2 ∧ 0<α z.1 ∧ 0<β z.1)
++    (hP : P=W.withDensity (fun z=>ENNReal.ofReal (δ z.2)))
++    (hWK : WK=W.withDensity (fun z=>ENNReal.ofReal (α z.1)))
++    (hPK : PK=WK.withDensity (fun z=>ENNReal.ofReal (δk z.2)))
++    (hPK' : PK=P.withDensity (fun z=>ENNReal.ofReal (β z.1))) :
++    ∃ c : ℝ,0<c ∧ WK.withDensity (fun z=>ENNReal.ofReal (δ z.2))=ENNReal.ofReal c • PK := by
++  let d (z : X×Y) := ENNReal.ofReal (δ z.2)
++  let dk (z : X×Y) := ENNReal.ofReal (δk z.2)
++  let a (z : X×Y) := ENNReal.ofReal (α z.1)
++  let b (z : X×Y) := ENNReal.ofReal (β z.1)
++  have hdm : Measurable d := hδ.ennreal_ofReal.comp measurable_snd
++  have hdkm : Measurable dk := hδk.ennreal_ofReal.comp measurable_snd
++  have ham : Measurable a := hα.ennreal_ofReal.comp measurable_fst
++  have hbm : Measurable b := hβ.ennreal_ofReal.comp measurable_fst
++  change P=W.withDensity d at hP
++  change WK=W.withDensity a at hWK
++  change PK=WK.withDensity dk at hPK
++  change PK=P.withDensity b at hPK'
++  have h1 : PK=W.withDensity (a*dk) := by rw [hPK,hWK,withDensity_mul W ham hdkm]
++  have h2 : PK=W.withDensity (d*b) := by rw [hPK',hP,withDensity_mul W hdm hbm]
++  have ha : a*dk=ᵐ[W] d*b := (withDensity_eq_iff_of_sigmaFinite (ham.mul hdkm).aemeasurable (hdm.mul hbm).aemeasurable).1 (h1.symm.trans h2)
++  have he : ∀ᵐ z∂μ.prod ν,α z.1*δk z.2=δ z.2*β z.1 := by
++    filter_upwards [hpos,hRef.2.ae_le ha] with z hz hEq
++    change ENNReal.ofReal (α z.1)*ENNReal.ofReal (δk z.2)=ENNReal.ofReal (δ z.2)*ENNReal.ofReal (β z.1) at hEq
++    rw [←ENNReal.ofReal_mul hz.2.2.1.le,←ENNReal.ofReal_mul hz.1.le] at hEq
++    exact (ENNReal.ofReal_eq_ofReal_iff (mul_nonneg hz.2.2.1.le hz.2.1.le) (mul_nonneg hz.1.le hz.2.2.2.le)).1 hEq
++  have hs : ∀ᵐ z∂μ.prod ν,0<(1:ℝ) ∧ 0<δ z.2 ∧ 0<δk z.2 ∧ 0<α z.1 ∧ 0<β z.1 ∧
++      δ z.2=δ z.2*1 ∧ δk z.2*α z.1=δk z.2*α z.1 ∧ α z.1=α z.1*1 ∧ δk z.2*α z.1=β z.1*δ z.2 := by
++    filter_upwards [hpos,he] with z hz hh
++    exact ⟨one_pos,hz.1,hz.2.1,hz.2.2.1,hz.2.2.2,(mul_one _).symm,rfl,(mul_one _).symm,by linarith [mul_comm (δk z.2) (α z.1),mul_comm (β z.1) (δ z.2)]⟩
++  obtain ⟨c,hc,hce⟩ := seam_ratio_constant (fun _=>1) (fun z=>δ z.2) (fun z=>α z.1) (fun z=>δk z.2*α z.1) δ δk α β hδ hδk hs
++  refine ⟨c,hc,?_⟩
++  change WK.withDensity d=ENNReal.ofReal c • PK
++  rw [hWK,h1,←withDensity_mul W ham hdm,←withDensity_smul _ (ham.mul hdkm)]
++  apply withDensity_congr_ae
++  filter_upwards [hRef.1.ae_le hce,hRef.1.ae_le hpos] with z hz hp
++  change ENNReal.ofReal (α z.1)*ENNReal.ofReal (δ z.2)=ENNReal.ofReal c*(ENNReal.ofReal (α z.1)*ENNReal.ofReal (δk z.2))
++  rw [←ENNReal.ofReal_mul hp.2.2.1.le,←ENNReal.ofReal_mul hp.2.2.1.le,←ENNReal.ofReal_mul hc.le]
++  congr 1
++  linarith [mul_comm (α z.1) (δ z.2),mul_comm (α z.1) (δk z.2)]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1UnpinLift.lean b/IGBlueprint/Lib/N22_1UnpinLift.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a64f8eb15eed93ef063efcfbdcf10097b511d6f8
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1UnpinLift.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N21_2Anchor
++import Mathlib.MeasureTheory.Measure.Prod
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 LQGMetric
++
++/-- Counting all period translates of a section gives the same absolute
++intensity as counting the translates of any other measurable lift. -/
++theorem sum_lift_translates {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {U : Window} {r : ℝ} (hr : 0<r) {φ : Test U} (hφ : mass φ=1)
++    {F : Ω→Fld U} (hF : Measurable F) :
++    Measure.sum (fun n : ℤ=>(P.map (reduceField r ∘ F)).map
++      (fun h=>shift (anchorLift hr hφ h) ((n:ℝ)*r))) =
++      Measure.sum (fun n : ℤ=>P.map (fun x=>shift (F x) ((n:ℝ)*r))) := by
++  have hm : Measurable (reduceField r ∘ F) := (show Measurable (reduceField (U:=U) r) from fun _ h=>h).comp hF
++  have hL := measurable_anchorLift hr hφ
++  have hs (n : ℤ) : Measurable (fun g : Fld U=>shift g ((n:ℝ)*r)) := by
++    apply measurable_distOn_iff.2
++    intro ψ
++    simp only [shift_apply_window]
++    exact (measurable_distOn_apply ψ).add_const _
++  have hG (n : ℤ) : Measurable (fun x=>shift (anchorField r φ (F x)) ((n:ℝ)*r)) :=
++    (hs n).comp ((measurable_anchorField r φ).comp hF)
++  have hR (n : ℤ) : Measurable (fun x=>shift (F x) ((n:ℝ)*r)) := (hs n).comp hF
++  ext S hS
++  rw [Measure.sum_apply _ hS,Measure.sum_apply _ hS]
++  have hLG (n : ℤ) : ((P.map (reduceField r ∘ F)).map (fun h=>shift (anchorLift hr hφ h) ((n:ℝ)*r))) S=
++      P ((fun x=>shift (anchorField r φ (F x)) ((n:ℝ)*r)) ⁻¹' S) := by
++    have hM : Measurable (fun h : ModField U r=>shift (anchorLift hr hφ h) ((n:ℝ)*r)) := (hs n).comp hL
++    rw [Measure.map_map hM hm]
++    exact Measure.map_apply (hG n) hS
++  have hRG (n : ℤ) : (P.map (fun x=>shift (F x) ((n:ℝ)*r))) S=P ((fun x=>shift (F x) ((n:ℝ)*r)) ⁻¹' S) :=
++    Measure.map_apply (hR n) hS
++  simp only [hLG,hRG]
++  have hInd {g : Ω→Fld U} (hg : Measurable g) :
++      P (g ⁻¹' S)=∫⁻ x,(g ⁻¹' S).indicator (fun _=>1) x∂P := by
++    rw [lintegral_indicator (hg hS),lintegral_const,one_mul,Measure.restrict_apply MeasurableSet.univ,univ_inter]
++  simp_rw [show ∀ n : ℤ,P ((fun x=>shift (anchorField r φ (F x)) ((n:ℝ)*r)) ⁻¹' S)=∫⁻ x,((fun x=>shift (anchorField r φ (F x)) ((n:ℝ)*r)) ⁻¹' S).indicator (fun _=>1) x∂P from fun n=>hInd (hG n),
++    show ∀ n : ℤ,P ((fun x=>shift (F x) ((n:ℝ)*r)) ⁻¹' S)=∫⁻ x,((fun x=>shift (F x) ((n:ℝ)*r)) ⁻¹' S).indicator (fun _=>1) x∂P from fun n=>hInd (hR n)]
++  rw [←lintegral_tsum (fun n=>(measurable_const.indicator (hG n hS)).aemeasurable),
++    ←lintegral_tsum (fun n=>(measurable_const.indicator (hR n hS)).aemeasurable)]
++  apply lintegral_congr
++  intro x
++  let k : ℤ := -⌊F x φ/r⌋
++  have he (n : ℤ) : shift (anchorField r φ (F x)) ((n:ℝ)*r)=shift (F x) (((k+n:ℤ):ℝ)*r) := by
++    change shift (shift (F x) ((k:ℝ)*r)) ((n:ℝ)*r)=_
++    rw [shift_shift_window]
++    push_cast
++    ring_nf
++  have hp (n : ℤ) : ((fun x=>shift (anchorField r φ (F x)) ((n:ℝ)*r)) ⁻¹' S).indicator (fun _=> (1:ℝ≥0∞)) x=
++      ((fun x=>shift (F x) (((k+n:ℤ):ℝ)*r)) ⁻¹' S).indicator (fun _=> (1:ℝ≥0∞)) x := by
++    by_cases h : shift (F x) (((k+n:ℤ):ℝ)*r)∈S
++    · rw [indicator_of_mem (by show shift (anchorField r φ (F x)) ((n:ℝ)*r)∈S; rwa [he]),indicator_of_mem (show x∈(fun x=>shift (F x) (((k+n:ℤ):ℝ)*r)) ⁻¹' S from h)]
++    · rw [indicator_of_notMem (by show shift (anchorField r φ (F x)) ((n:ℝ)*r)∉S; rwa [he]),indicator_of_notMem (show x∉(fun x=>shift (F x) (((k+n:ℤ):ℝ)*r)) ⁻¹' S from h)]
++  simp_rw [hp]
++  exact (Equiv.addLeft k).tsum_eq (fun n : ℤ=>((fun x=>shift (F x) ((n:ℝ)*r)) ⁻¹' S).indicator (fun _=>(1:ℝ≥0∞)) x)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1UnpinPhase.lean b/IGBlueprint/Lib/N22_1UnpinPhase.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0abbe5e2ced53488054530df7b822f5b6f9474c6
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1UnpinPhase.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Laws
++import Mathlib.Algebra.Order.ToIntervalMod
++import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
++import Mathlib.MeasureTheory.Group.Measure
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++
++/-- Summing the translated unit phase intervals gives Lebesgue intensity,
++with endpoints immaterial. -/
++theorem volume_sum_unit_translates :
++    Measure.sum (fun n : ℤ => (volume.restrict (Icc (0:ℝ) 1)).map (fun t : ℝ=>t+(n:ℝ)))=volume := by
++  have hI : volume.restrict (Icc (0:ℝ) 1)=volume.restrict (Ico (0:ℝ) 1) := by
++    apply Measure.restrict_congr_set
++    have hne : ∀ᵐ t∂(volume : Measure ℝ),t≠1 := by rw [ae_iff];simp
++    filter_upwards [hne] with t ht
++    apply propext
++    simp only [mem_Icc,mem_Ico]
++    constructor
++    · exact fun h=>⟨h.1,lt_of_le_of_ne h.2 ht⟩
++    · exact fun h=>⟨h.1,h.2.le⟩
++  rw [hI]
++  have hmap (n : ℤ) : (volume.restrict (Ico (0:ℝ) 1)).map (fun t : ℝ=>t+(n:ℝ))=volume.restrict (Ico (n:ℝ) ((n:ℝ)+1)) := by
++    have hm : Measurable (fun t : ℝ=>t+(n:ℝ)) := measurable_id.add_const _
++    have hv : volume.map (fun t : ℝ=>t+(n:ℝ))=volume := measurePreserving_add_right volume (n:ℝ) |>.map_eq
++    ext A hA
++    rw [Measure.map_apply hm hA,Measure.restrict_apply (hm hA),←hv,
++      Measure.restrict_apply hA,Measure.map_apply hm (hA.inter measurableSet_Ico)]
++    congr 1
++    ext t
++    simp only [mem_inter_iff,mem_preimage,mem_Ico]
++    constructor <;> intro h <;> exact ⟨h.1,by linarith [h.2.1],by linarith [h.2.2]⟩
++  simp only [hmap]
++  rw [←Measure.restrict_iUnion (pairwise_disjoint_Ico_intCast ℝ) (fun _=>measurableSet_Ico),iUnion_Ico_intCast,Measure.restrict_univ]
++
++theorem volume_sum_period_translates {r : ℝ} (hr : 0<r) :
++    ENNReal.ofReal r • Measure.sum (fun n : ℤ=> (volume.restrict (Icc (0:ℝ) 1)).map (fun t : ℝ=>r*t+(n:ℝ)*r))=volume := by
++  have hm : Measurable (fun t : ℝ=>r*t) := measurable_id.const_mul _
++  have h (n : ℤ) : (volume.restrict (Icc (0:ℝ) 1)).map (fun t : ℝ=>r*t+(n:ℝ)*r)=
++      ((volume.restrict (Icc (0:ℝ) 1)).map (fun t : ℝ=>t+(n:ℝ))).map (fun t=>r*t) := by
++    have ht : Measurable (fun t : ℝ=>t+(n:ℝ)) := measurable_id.add_const _
++    rw [Measure.map_map hm ht]
++    congr 1
++    funext t
++    simp only [Function.comp_apply]
++    ring
++  simp only [h]
++  rw [←Measure.map_sum hm.aemeasurable,volume_sum_unit_translates]
++  simpa [abs_of_pos hr] using Real.smul_map_volume_mul_left hr.ne'
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N25_2Plane.lean b/IGBlueprint/Lib/N25_2Plane.lean
+index 4b2179257bed2271145c72c49c0cda7ad6b9a1f4..b328fddbdf4a40176c22e57e80601f072fb962b1 100644
+--- a/IGBlueprint/Lib/N25_2Plane.lean
++++ b/IGBlueprint/Lib/N25_2Plane.lean
+@@ -1,4 +1,5 @@
+ import IGBlueprint.Lib.N25_2Cut
++import IGBlueprint.Lib.N22_1PlaneModel
+ import IGBlueprint.Lib.N25_2Pin
+ import IGBlueprint.Lib.N21_2Unique
+ import IGBlueprint.Lib.N25_2CM
+@@ -189,61 +190,6 @@ theorem exists_plane_split {W : Window} (hWb : Bornology.IsBounded (points W)) :
+ 
+ /-! ### The plane law through a model -/
+ 
+-/-- The model of the plane field modulo `r`: a whole-plane field plus `r` times a uniform. -/
+-def model {Ω : Type} (r : ℝ) (h : Ω → Fld ⊤) (x : Ω × ℝ) : Fld ⊤ :=
+-  LQGMetric.addConst (h x.1) (r * x.2)
+-
+-theorem isProb_unif : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
+-
+-theorem measurable_model {Ω : Type} [MeasurableSpace Ω] (r : ℝ) {h : Ω → Fld ⊤}
+-    (hh : Measurable h) : Measurable (model r h) :=
+-  GFFInv.measurable_distC_iff.2 fun φ => by
+-    simp only [model, GFFInv.addConst_apply]
+-    exact ((GFFInv.measurable_pair φ).comp (hh.comp measurable_fst)).add
+-      (measurable_const.mul (measurable_const.mul measurable_snd))
+-
+-theorem isWPField_model {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+-    {h : Ω → Fld ⊤} (hh : IsWholePlaneGFF h P) {r : ℝ} (hr : 0 < r) :
+-    IsWPField ((P.prod (volume.restrict (Icc (0 : ℝ) 1))).map (reduceField r ∘ model r h)) := by
+-  haveI := isProb_unif
+-  have hR : Measurable (reduceField r ∘ model r h) :=
+-    (N21_2.measurable_reduce r).comp (measurable_model r hh.measurable)
+-  refine ⟨(Measure.isProbabilityMeasure_map_iff hR.aemeasurable).2 inferInstance, ?_⟩
+-  intro φ hφ
+-  rw [integral_map hR.aemeasurable (N21_2.measurable_character hr hφ).aestronglyMeasurable]
+-  simp only [Function.comp_apply, N21_2.character_reduce hr hφ, model, GFFInv.addConst_apply,
+-    N21_2.cis_add]
+-  rw [integral_prod_mul (f := fun ω => cis (h ω φ)) (g := fun u => cis ((∫ x, φ x) * (r * u)))]
+-  obtain ⟨n, hn⟩ := hφ
+-  split_ifs with hm
+-  · rw [N21_2.gff_char hh φ hm]
+-    have hm' : (∫ x, φ x) = 0 := hm
+-    simp [hm', cis]
+-  · have hn0 : n ≠ 0 := by
+-      rintro rfl
+-      apply hm
+-      have : r * mass φ = 0 := by rw [hn]; simp
+-      rcases mul_eq_zero.mp this with h0 | h0
+-      · exact absurd h0 hr.ne'
+-      · exact h0
+-    have e : (fun u : ℝ => cis ((∫ x, φ x) * (r * u))) =
+-        fun u : ℝ => Complex.exp ((2 * π * n * Complex.I) * u) := by
+-      funext u
+-      unfold cis
+-      congr 1
+-      have : (∫ x, φ x) * (r * u) = (r * mass φ) * u := by unfold mass; ring
+-      rw [this, hn]
+-      push_cast
+-      ring
+-    rw [e]
+-    rw [N21_2.phase_integral n hn0, mul_zero]
+-
+-theorem wpField_eq_model {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+-    {h : Ω → Fld ⊤} (hh : IsWholePlaneGFF h P) {r : ℝ} (hr : 0 < r) :
+-    wpField r = (P.prod (volume.restrict (Icc (0 : ℝ) 1))).map (reduceField r ∘ model r h) :=
+-  N21_2.isWPField_unique hr (Classical.epsilon_spec ⟨_, isWPField_model hh hr⟩)
+-    (isWPField_model hh hr)
+-
+ /-- The period used by `planeLaw`. -/
+ def period (g : Gauge) : ℝ :=
+   match g with
+diff --git a/IGBlueprint/Lib/StrongMarkovConcat.lean b/IGBlueprint/Lib/StrongMarkovConcat.lean
+index 6e053ef7df04b0c02cce9cb877d39cf35db5d778..8dc9b364e61ae910f231b1b621976298853ad0ec 100644
+--- a/IGBlueprint/Lib/StrongMarkovConcat.lean
++++ b/IGBlueprint/Lib/StrongMarkovConcat.lean
+@@ -1,4 +1,5 @@
+ import IGBlueprint.Lib.StrongMarkovStage
++import IGBlueprint.Lib.N22_1CurveParts
+ import IGBlueprint.Lib.N1_1LiftCut
+ import IGBlueprint.Lib.N6_3Cut
+ import IGBlueprint.Lib.N6_3Ext
+@@ -44,100 +45,6 @@ local notation "I" => unitInterval
+ 
+ /-! ### Parts of a raw curve -/
+ 
+-/-- A monotone change of clock fixing the ends does not change the curve. -/
+-theorem ofFun_comp' {F : ℝ → Sph} (hF : ContinuousOn F I) {φ : ℝ → ℝ}
+-    (hmap : ∀ u ∈ I, φ u ∈ I) (hc : ContinuousOn φ I) (hm : MonotoneOn φ I) (h0 : φ 0 = 0)
+-    (h1 : φ 1 = 1) : Curve.ofFun (F ∘ φ) = Curve.ofFun F := by
+-  let R : RawCurve := ⟨fun u => F u, hF.comp_continuous continuous_subtype_val Subtype.prop⟩
+-  let φI : I → I := fun u => ⟨φ u, hmap u u.2⟩
+-  have hφc : Continuous φI := (hc.comp_continuous continuous_subtype_val Subtype.prop).subtype_mk _
+-  rw [N1_2.ofFun_eq_ofRaw (q := R) fun u => rfl,
+-    N1_2.ofFun_eq_ofRaw (q := R.comp ⟨φI, hφc⟩) fun u => rfl]
+-  exact N6_3.ofRaw_comp_mono hφc (fun u v huv => hm u.2 v.2 huv) (Subtype.ext h0) (Subtype.ext h1)
+-    fun u => rfl
+-
+-/-- The normalized clock of `p`, on the reals. -/
+-def phr (p : RawCurve) (x : ℝ) : ℝ := (Phi p (projIcc 0 1 zero_le_one x) : ℝ)
+-
+-theorem continuous_phr (p : RawCurve) : Continuous (phr p) :=
+-  continuous_subtype_val.comp ((Phi_continuous p).comp continuous_projIcc)
+-
+-theorem monotone_phr (p : RawCurve) : Monotone (phr p) := fun _ _ h =>
+-  Phi_mono p (monotone_projIcc zero_le_one h)
+-
+-theorem phr_mem (p : RawCurve) (x : ℝ) : phr p x ∈ I := (Phi p _).2
+-
+-theorem phr_zero {p : RawCurve} (hL : 0 < Curve.clock p 1) : phr p 0 = 0 := by
+-  unfold phr
+-  rw [projIcc_left]
+-  exact congrArg Subtype.val (Phi_zero p hL)
+-
+-theorem phr_one {p : RawCurve} (hL : 0 < Curve.clock p 1) : phr p 1 = 1 := by
+-  unfold phr
+-  rw [projIcc_right]
+-  exact congrArg Subtype.val (Phi_one p hL)
+-
+-theorem run_phr {p : RawCurve} (hL : 0 < Curve.clock p 1) (x : ℝ) :
+-    (Curve.ofRaw p).run (phr p x) = p (projIcc 0 1 zero_le_one x) := by
+-  rw [N1_1.run_mk _ (phr_mem p x)]
+-  exact N1_1.rep_ofRaw_Phi hL _
+-
+-theorem affine_mem {α β s : ℝ} (hα : α ∈ I) (hβ : β ∈ I) (hab : α ≤ β) (hs : s ∈ I) :
+-    α + (β - α) * s ∈ I :=
+-  ⟨by nlinarith [hs.1, hα.1], by nlinarith [hs.2, hβ.2, hs.1]⟩
+-
+-/-- **The part of `ofRaw p` between two clock times** is the curve of `p` on the matching
+-interval. -/
+-theorem part_ofRaw {p : RawCurve} (hL : 0 < Curve.clock p 1) {α β : ℝ} (hα : α ∈ I) (hβ : β ∈ I)
+-    (hab : α ≤ β) :
+-    (Curve.ofRaw p).part (phr p α) (phr p β) =
+-      Curve.ofFun fun s => p (projIcc 0 1 zero_le_one (α + (β - α) * s)) := by
+-  set c := Curve.ofRaw p
+-  have hab' : phr p α ≤ phr p β := monotone_phr p hab
+-  have hlo : ∀ s ∈ I, phr p α ≤ phr p (α + (β - α) * s) := fun s hs =>
+-    monotone_phr p (le_add_of_nonneg_right (mul_nonneg (sub_nonneg.2 hab) hs.1))
+-  have hhi : ∀ s ∈ I, phr p (α + (β - α) * s) ≤ phr p β := fun s hs =>
+-    monotone_phr p (by nlinarith [hs.2, hs.1])
+-  unfold Curve.part
+-  rcases hab'.lt_or_eq with hlt | heq
+-  · set a := phr p α
+-    set b := phr p β
+-    have hba : 0 < b - a := sub_pos.2 hlt
+-    set φ : ℝ → ℝ := fun s => (phr p (α + (β - α) * s) - a) / (b - a) with hφ
+-    have key : ∀ s, a + (b - a) * φ s = phr p (α + (β - α) * s) := fun s => by
+-      simp only [hφ]
+-      field_simp
+-      ring
+-    have hφ0 : φ 0 = 0 := by simp [hφ, a]
+-    have hφ1 : φ 1 = 1 := by
+-      simp only [hφ, mul_one, add_sub_cancel]
+-      exact div_self hba.ne'
+-    have hmono : MonotoneOn φ I := fun x hx y hy hxy =>
+-      div_le_div_of_nonneg_right (sub_le_sub_right (monotone_phr p (by nlinarith [hx.1, hy.1]))
+-        _) hba.le
+-    have hmap : ∀ s ∈ I, φ s ∈ I := fun s hs =>
+-      ⟨div_nonneg (sub_nonneg.2 (hlo s hs)) hba.le,
+-        (div_le_one hba).2 (sub_le_sub_right (hhi s hs) _)⟩
+-    have hcont : ContinuousOn φ I :=
+-      (((continuous_phr p).comp (continuous_const.add (continuous_const.mul continuous_id))).sub
+-        continuous_const).div_const _ |>.continuousOn
+-    have hF : ContinuousOn (fun s => c.run (a + (b - a) * s)) I :=
+-      ((N17_2Window.continuous_run c).comp
+-        (continuous_const.add (continuous_const.mul continuous_id))).continuousOn
+-    rw [← ofFun_comp' hF hmap hcont hmono hφ0 hφ1]
+-    refine N6_3.ofFun_congr fun s _ => ?_
+-    show c.run (a + (b - a) * φ s) = _
+-    rw [key s, run_phr hL]
+-  · refine N6_3.ofFun_congr fun s hs => ?_
+-    have h1 : c.run (phr p α + (phr p β - phr p α) * s) = p (projIcc 0 1 zero_le_one α) := by
+-      rw [← heq, sub_self, zero_mul, add_zero]
+-      exact run_phr hL α
+-    rw [h1]
+-    refine eq_of_Phi_eq p hL (Subtype.ext ?_)
+-    have h2 := hhi s hs
+-    rw [← heq] at h2
+-    exact le_antisymm (hlo s hs) h2
+-
+ theorem Lc_ofRaw_pos {p : RawCurve} (hL : 0 < Curve.clock p 1) : 0 < N1_1.Lc (Curve.ofRaw p) := by
+   show 0 < Curve.clock (Curve.ofRaw p).rep 1
+   rw [N1_1.rep_ofRaw hL, ← Phi_one p hL, clock_q_Phi]

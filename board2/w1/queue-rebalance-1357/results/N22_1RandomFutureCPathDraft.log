@@ -1,0 +1,97 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:20:36: error(lean.unknownIdentifier): Unknown identifier `canonBM0`
+
+Note: It is not possible to treat `canonBM0` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:21:13: error(lean.unknownIdentifier): Unknown identifier `canonBM0`
+
+Note: It is not possible to treat `canonBM0` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:21:50: error: Invalid projection: Type of
+  z
+is not known; cannot resolve projection `1`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:21:57: error: Invalid projection: Type of
+  z
+is not known; cannot resolve projection `2`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:30:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:31:42: error(lean.unknownIdentifier): Unknown identifier `canonBM0`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:34:27: error(lean.unknownIdentifier): Unknown identifier `canonBM0`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:40:63: error(lean.unknownIdentifier): Unknown identifier `continuous_canonBM0`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:42:18: error(lean.unknownIdentifier): Unknown identifier `canonBM0`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:34:41: error: unsolved goals
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : SigmaFinite P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+B : ℝ → Ξ → ℝ
+hBm : ∀ (t : ℝ), Measurable (B t)
+hBc : ∀ (w : Ξ), Continuous fun t => B t w
+hB : ∀ (n : ℕ), IsBrownianReal (entranceIncrement B n) Q
+τ : Ω → ℝ
+hτ : Measurable τ
+C : ℝ → ℝ≥0 → Ξ → ℝ := fun s => entranceFuture B s
+hCc : ∀ (s : ℝ) (w : Ξ), Continuous fun x => C s x w
+F : ℝ → Ξ → CPath := fun s => toCPath (C s) ⋯
+hFm : ∀ (s : ℝ), Measurable (F s)
+W : Measure CPath := Measure.map (F 0) Q
+this : IsProbabilityMeasure W
+hcanon : ∀ (s : ℝ) (w : Ξ) (u : ℝ≥0), sorry = C s u w
+hzero : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+hc : IsBrownianReal canonBM (Measure.map (toCPath (entranceFuture B 0) ⋯) Q)
+u : ℝ≥0
+w : CPath
+hw : ↑w 0 = 0
+⊢ ↑w u = sorry () u w
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:58:54: error: Invalid projection: Type of
+  z
+is not known; cannot resolve projection `1`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:58:59: error: Invalid projection: Type of
+  z
+is not known; cannot resolve projection `2`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:61:51: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (z : Ω × Ξ), (f ∘ fun a => (a.1, H a)) z ∂Measure.prod ?m.622 ?m.623
+in the target expression
+  ∫⁻ (a : Ω × Ξ), f (a.1, H a) ∂P.prod Q = ∫⁻ (a : Ω × CPath), f a ∂P.prod W
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : SigmaFinite P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+B : ℝ → Ξ → ℝ
+hBm : ∀ (t : ℝ), Measurable (B t)
+hBc : ∀ (w : Ξ), Continuous fun t => B t w
+hB : ∀ (n : ℕ), IsBrownianReal (entranceIncrement B n) Q
+τ : Ω → ℝ
+hτ : Measurable τ
+C : ℝ → ℝ≥0 → Ξ → ℝ := fun s => entranceFuture B s
+hCc : ∀ (s : ℝ) (w : Ξ), Continuous fun x => C s x w
+F : ℝ → Ξ → CPath := fun s => toCPath (C s) ⋯
+hFm : ∀ (s : ℝ), Measurable (F s)
+W : Measure CPath := Measure.map (F 0) Q
+this : IsProbabilityMeasure W
+hcanon : ∀ (s : ℝ) (w : Ξ) (u : ℝ≥0), sorry = C s u w
+hW : IsBrownianReal sorry W
+hFconst : ∀ (s : ℝ), Measure.map (F s) Q = W
+H : Ω × Ξ → CPath := fun z => F (τ z.1) z.2
+hjoint : Measurable (Function.uncurry B)
+hHm : Measurable H
+f : Ω × CPath → ℝ≥0∞
+hf : Measurable f
+⊢ ∫⁻ (a : Ω × Ξ), f (a.1, H a) ∂P.prod Q = ∫⁻ (a : Ω × CPath), f a ∂P.prod W
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathDraft.lean:42:27: warning: This simp argument is unused:
+  hw
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [canonBM, canonBM0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

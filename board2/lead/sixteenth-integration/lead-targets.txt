@@ -1,0 +1,5 @@
+IGBlueprint.Lib.N4_1ProtectedRecord
+IGBlueprint.Lib.N4_1CanonicalForceBounds
+IGBlueprint.Lib.N4_1ProtectedHullData
+IGBlueprint.Lib.N4_1CanonicalChartRead
+IGBlueprint.Lib.N4_1ProtectedChartGeometry

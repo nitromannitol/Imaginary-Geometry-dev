@@ -1,0 +1,16 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TerminalGaussianJointEqDraft.lean:25:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TerminalGaussianJointEqDraft.lean:37:4: error: failed to synthesize
+  IsFiniteMeasure (Measure.map R J ⊗ₘ K)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TerminalGaussianJointEqDraft.lean:47:54: error: Invalid rewrite argument: The pattern to be substituted is a metavariable (`?m.397`) in this equality
+  ?m.397 = Measure.map id ?m.397
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1TerminalGaussianJointEqDraft.lean:50:55: error: Invalid rewrite argument: The pattern to be substituted is a metavariable (`?m.441`) in this equality
+  ?m.441 = Measure.map id ?m.441

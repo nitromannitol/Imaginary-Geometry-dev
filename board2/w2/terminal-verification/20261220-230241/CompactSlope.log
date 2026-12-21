@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N62_4.exists_closed_disk_lower_slope' depends on axioms: [propext, Classical.choice, Quot.sound]

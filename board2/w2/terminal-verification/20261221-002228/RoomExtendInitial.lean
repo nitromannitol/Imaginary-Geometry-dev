@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N62_4RoomExtendInitial
+#print axioms IGBlueprint.Lib.N62_4.extend_from_initial_launch

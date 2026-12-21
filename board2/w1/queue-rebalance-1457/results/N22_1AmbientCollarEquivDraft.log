@@ -1,0 +1,42 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivDraft.lean:22:14: error: typeclass instance problem is stuck
+  IsLocallyFiniteMeasure ?m.29
+
+Note: Lean will not try to resolve this typeclass instance problem because the fourth type argument to `IsLocallyFiniteMeasure` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivDraft.lean:63:47: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun a => (restrictDist V₁ a, restrictDist V₂ a))
+    (Measure.map (restrictDist D ∘ (fun T => T + M) ∘ h✝) ?m.135)
+in the target expression
+  Equivalent
+    (Measure.map (fun T => (restrictDist V₁ T, restrictDist V₂ T)) (Measure.map (fun x => restrictDist D (h✝ x + M)) P))
+    ((Measure.map (restrictDist V₁) (gffLaw W₁ fun x => 0)).prod (Measure.map (restrictDist V₂) (gffLaw W₂ fun x => 0)))
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+U D W₁ W₂ V₁ V₂ : Window
+hDU : D ≤ U
+hD : ZBAdmissible D
+h✝ : Ω → Fld U
+hh : IsZBGFFExtOn D U h✝ P
+M : Fld U
+m : ℂ → ℝ
+hm : Harmonic (points D) m
+hM : Represents M (points D) m
+hW₁ : W₁ ≤ D
+hW₂ : W₂ ≤ D
+hWne : (points (W₁ ⊔ W₂)).Nonempty
+hb : Bornology.IsBounded (points (W₁ ⊔ W₂))
+hd : Disjoint (points W₁) (points W₂)
+hV₁ : insideCompactly V₁ W₁
+hV₂ : insideCompactly V₂ W₂
+h₁ : V₁ ≤ D
+h₂ : V₂ ≤ D
+h :
+  Equivalent
+    (Measure.map (fun T => (restrictDist V₁ T, restrictDist V₂ T)) (Measure.map (fun x => restrictDist D (h✝ x + M)) P))
+    ((Measure.map (restrictDist V₁) (gffLaw W₁ fun x => 0)).prod (Measure.map (restrictDist V₂) (gffLaw W₂ fun x => 0)))
+⊢ Equivalent (Measure.map (fun x => (restrictDist V₁ (h✝ x + M), restrictDist V₂ (h✝ x + M))) P)
+    ((Measure.map (restrictDist V₁) (gffLaw W₁ fun x => 0)).prod (Measure.map (restrictDist V₂) (gffLaw W₂ fun x => 0)))

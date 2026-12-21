@@ -1,0 +1,65 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExitSeamSetupDraft.lean:96:55: error: linarith failed to find a contradiction
+U O : Window
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+hKO : K ⊆ points O
+hOU : O ≤ U
+r : ℝ
+hr : 0 < r
+hXne : (points (collarWindow K r (3 * r))).Nonempty
+hYne : (points (collarWindow K (5 * r) (7 * r))).Nonempty
+hXB : insideCompactly (collarWindow K r (3 * r)) (collarWindow K (r / 2) (4 * r))
+hYC : insideCompactly (collarWindow K (5 * r) (7 * r)) (collarWindow K (9 * r / 2) (8 * r))
+hBC : Disjoint (points (collarWindow K (r / 2) (4 * r))) (points (collarWindow K (9 * r / 2) (8 * r)))
+hbounded : Bornology.IsBounded (points (collarWindow K (r / 2) (4 * r) ⊔ collarWindow K (9 * r / 2) (8 * r)))
+hBCne : (points (collarWindow K (r / 2) (4 * r) ⊔ collarWindow K (9 * r / 2) (8 * r))).Nonempty
+hAW :
+  insideCompactly { carrier := thickening (7 * r) K, is_open' := ⋯ } { carrier := thickening (9 * r) K, is_open' := ⋯ }
+hWO : insideCompactly { carrier := thickening (9 * r) K, is_open' := ⋯ } O
+hKA : K ⊆ points { carrier := thickening (7 * r) K, is_open' := ⋯ }
+hYA : collarWindow K (5 * r) (7 * r) ≤ { carrier := thickening (7 * r) K, is_open' := ⋯ }
+hXA : collarWindow K r (3 * r) ≤ { carrier := thickening (7 * r) K, is_open' := ⋯ }
+hBW : collarWindow K (r / 2) (4 * r) ≤ { carrier := thickening (9 * r) K, is_open' := ⋯ }
+hCW : collarWindow K (9 * r / 2) (8 * r) ≤ { carrier := thickening (9 * r) K, is_open' := ⋯ }
+hKB : Disjoint K (points (collarWindow K (r / 2) (4 * r)))
+hKC : Disjoint K (points (collarWindow K (9 * r / 2) (8 * r)))
+B : Window := collarWindow K (r / 2) (4 * r)
+C : Window := collarWindow K (9 * r / 2) (8 * r)
+W : Window := { carrier := thickening (9 * r) K, is_open' := ⋯ }
+a✝ : ?m.187 ≤ r
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExitSeamSetupDraft.lean:97:76: error: linarith failed to find a contradiction
+U O : Window
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+hKO : K ⊆ points O
+hOU : O ≤ U
+r : ℝ
+hr : 0 < r
+hXne : (points (collarWindow K r (3 * r))).Nonempty
+hYne : (points (collarWindow K (5 * r) (7 * r))).Nonempty
+hXB : insideCompactly (collarWindow K r (3 * r)) (collarWindow K (r / 2) (4 * r))
+hYC : insideCompactly (collarWindow K (5 * r) (7 * r)) (collarWindow K (9 * r / 2) (8 * r))
+hBC : Disjoint (points (collarWindow K (r / 2) (4 * r))) (points (collarWindow K (9 * r / 2) (8 * r)))
+hbounded : Bornology.IsBounded (points (collarWindow K (r / 2) (4 * r) ⊔ collarWindow K (9 * r / 2) (8 * r)))
+hBCne : (points (collarWindow K (r / 2) (4 * r) ⊔ collarWindow K (9 * r / 2) (8 * r))).Nonempty
+hAW :
+  insideCompactly { carrier := thickening (7 * r) K, is_open' := ⋯ } { carrier := thickening (9 * r) K, is_open' := ⋯ }
+hWO : insideCompactly { carrier := thickening (9 * r) K, is_open' := ⋯ } O
+hKA : K ⊆ points { carrier := thickening (7 * r) K, is_open' := ⋯ }
+hYA : collarWindow K (5 * r) (7 * r) ≤ { carrier := thickening (7 * r) K, is_open' := ⋯ }
+hXA : collarWindow K r (3 * r) ≤ { carrier := thickening (7 * r) K, is_open' := ⋯ }
+hBW : collarWindow K (r / 2) (4 * r) ≤ { carrier := thickening (9 * r) K, is_open' := ⋯ }
+hCW : collarWindow K (9 * r / 2) (8 * r) ≤ { carrier := thickening (9 * r) K, is_open' := ⋯ }
+hKB : Disjoint K (points (collarWindow K (r / 2) (4 * r)))
+hKC : Disjoint K (points (collarWindow K (9 * r / 2) (8 * r)))
+B : Window := collarWindow K (r / 2) (4 * r)
+C : Window := collarWindow K (9 * r / 2) (8 * r)
+W : Window := { carrier := thickening (9 * r) K, is_open' := ⋯ }
+I : SeamCollarData K r ?m.187
+a✝ : ?m.201 ≤ 5 * r
+⊢ False
+failed

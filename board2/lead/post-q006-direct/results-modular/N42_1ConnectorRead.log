@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:28:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:32:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:46:36: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:51:36: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:90:55: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:90:55: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+'IGBlueprint.Lib.N42_1ConnectorRead.heights_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.mem_sites_of_mem_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.unmarked_before_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.atNewRoot_heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.rear_cum_of_advance' depends on axioms: [propext, Classical.choice, Quot.sound]

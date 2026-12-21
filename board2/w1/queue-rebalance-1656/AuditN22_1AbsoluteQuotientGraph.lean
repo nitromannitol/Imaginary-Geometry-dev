@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteQuotientGraph
+#print axioms IGBlueprint.Lib.N22_1.absolute_quotient_graph

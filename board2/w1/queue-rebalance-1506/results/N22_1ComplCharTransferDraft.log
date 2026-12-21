@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharTransferDraft.lean:90:43: error: Type mismatch
+  NNReal.coe_nonneg ?m.599
+has type
+  0 ≤ ↑?m.599
+but is expected to have type
+  0 ≤ min ↑s ↑v
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharTransferDraft.lean:106:47: error: Application type mismatch: The argument
+  Integrable.restrict (hi u)
+has type
+  Integrable (fun z => Z u z.1 * complChar B a u (ℓ u z.1) z.2) ((P.prod Q).restrict ?m.932)
+but is expected to have type
+  Integrable (fun z => Z u z.1 * complChar B a u (ℓ u z.1) z.2) ((P.restrict A).prod (Q.restrict C))
+in the application
+  integral_prod (fun z => Z u z.1 * complChar B a u (ℓ u z.1) z.2) (Integrable.restrict (hi u))

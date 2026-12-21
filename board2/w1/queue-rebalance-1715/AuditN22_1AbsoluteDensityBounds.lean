@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteDensityBounds
+#print axioms IGBlueprint.Lib.N22_1.absolute_density_bounds

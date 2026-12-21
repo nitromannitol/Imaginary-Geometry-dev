@@ -1,0 +1,109 @@
+{
+  "IGBlueprint.Lib.N3_2AxisContinuation": {
+    "sha256": "21186ee32e33843119aa1c8491eff54d7093e0396ce34ee5b026827f4a485fc0",
+    "declarations": [
+      "local_axis_global_extension"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2AxisOldTarget": {
+    "sha256": "e873e216d471b829068cadbf65d90763d437a6ba4fa6210d51d42548e022ab82",
+    "declarations": [
+      "actual_axis_retarget_with_old_target"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2BankChartCode": {
+    "sha256": "f8f7dbf1fb7f72705ed2bf8058b904f7c1f42a091c61be07264d7c573c99f895",
+    "declarations": [
+      "BankLiftMap",
+      "bankChartWitness",
+      "measurableSet_bankChartWitness",
+      "bankChartWitness_inj",
+      "exists_bank_chart_code"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2BankPrefix": {
+    "sha256": "f116e132f6ca1018ab16e57433be28da64507030946137650fe6d3634a8664b9",
+    "declarations": [
+      "bankPrefixChart",
+      "bankPrefixSet",
+      "measurableSet_bankPrefixSet",
+      "actual_bank_prefix_event"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ExteriorCov": {
+    "sha256": "e79c636c3767250a1a90dbabf921bc8e0d6b4d1b97ce13c474b6c11293079155",
+    "declarations": [
+      "untouched_covariance",
+      "untouchedTestEvent",
+      "measurable_untouchedTestEvent",
+      "untouchedTestEvent_spec",
+      "untouchedTestEvent_cover"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2GapAssembly": {
+    "sha256": "e8476d8bd3bfa5732cf81a7129133fb081b875ba256d9d2b8a99504407a3d700",
+    "declarations": [
+      "actual_gap_boundary_input"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2PhysicalMarkedKernel": {
+    "sha256": "67abcb739b0cf11f6f92ce562e26129f0dbc8ca55e5b9e345e779e5f1f1beede",
+    "declarations": [
+      "exists_actual_physical_kernel",
+      "actual_physical_kernel_of_mean"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanDegenerateLaunch": {
+    "sha256": "574a6cf4f4ab86e3ae82712ee653db80656646cf15fe12f38a71f4e61f480856",
+    "declarations": [
+      "exists_intermediate_degenerate_launch_integrable",
+      "exists_intermediate_degenerate_launch"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanDeterminant": {
+    "sha256": "3c0fc2b404c078a8e7f9ee71cbead27ef82115967fe76f66256a0181f08f2f54",
+    "declarations": [
+      "intermediate_determinant_deriv"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanDriftCut": {
+    "sha256": "1d3d80533f25cd4423ce4da92fcc614f1120538eb11717104509be5d0f1e1b47",
+    "declarations": [
+      "intermediate_correction_clip"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanGapUnique": {
+    "sha256": "ff4cde5916b6803cc765144276bb1fb7d5332e5fafb794ed73290887eee88cd3",
+    "declarations": [
+      "intermediate_positive_unique"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanGlobalPositive": {
+    "sha256": "ce4589ec8ddb9a9f350155988096b01abfac77829e1fd186b19a8a33d8d7d676",
+    "declarations": [
+      "exists_intermediate_random_positive_evolution",
+      "exists_intermediate_positive_evolution"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanMeasurable": {
+    "sha256": "34d8ae72022c8c31b02183ff9a0d038e597a94fb00761223ea7b40503657d120",
+    "declarations": [
+      "measurable_intermediateJ"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanTimeGlue": {
+    "sha256": "218338ee617be078d5c4e61cd6319569c29e824527366bda13b7dd2842943001",
+    "declarations": [
+      "translate_integral_equation",
+      "splice_integral_equation"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanVectorInitial": {
+    "sha256": "4d5234a96514d5614155970b53ce3acb4cead9c9ac0a671ee14b95ee3bb0f359",
+    "declarations": [
+      "norm_vectorLipSol_initial_le",
+      "measurable_vectorLipRead_initial",
+      "measurable_vectorLipProcess_initial"
+    ]
+  }
+}

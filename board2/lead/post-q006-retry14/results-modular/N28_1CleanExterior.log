@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1CleanExterior.lean:77:74: error: Application type mismatch: The argument
+  LT.lt.le ?m.323
+has type
+  ?m.321 ≤ ?m.322
+but is expected to have type
+  r ∈ Iic u
+in the application
+  And.intro (LT.lt.le ?m.323)
+'IGBlueprint.Lib.N28_1CleanExterior.unboundedComp_union_of_inside' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1CleanExterior.preconnected_stem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1CleanExterior.clean_exterior' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,246 @@
+commit cb8800792ca101930a93e1cd684a7fd0fb54f950
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:00:15 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:00:15 2026 -0500
+
+    Verify full retained Gaussian regression and intensity resampling.
+
+diff --git a/IGBlueprint/Lib/N22_1CommonGaussianRetained.lean b/IGBlueprint/Lib/N22_1CommonGaussianRetained.lean
+new file mode 100644
+index 0000000..1931363
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CommonGaussianRetained.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N22_1CommonGaussian
++import IGBlueprint.Lib.N22_1GaussianReader
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Shared collar tests with convergent mean difference and equal
++independent Gaussian residuals give the same conditional law in the
++two Gaussian experiments. -/
++theorem common_conditional_gaussian_retained_reader {Ω Ξ Y A : Type}
++    [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace Y] [MeasurableSpace A]
++    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ξ} [IsProbabilityMeasure Q]
++    {H : Ω→A} {G : Ξ→A}
++    (res : A→Y) (hres : Measurable res) (hH : Measurable H) (hG : Measurable G)
++    {f : ℕ→Y→ℝ} (hf : ∀ n,Measurable (f n))
++    (a b : ℕ→ℝ) (m n : ℝ) {X E F : Ω→ℝ} {Z D L : Ξ→ℝ}
++    (hX : TendstoInMeasure P (fun k ω=>f k (res (H ω))-a k) atTop X)
++    (hZ : TendstoInMeasure Q (fun k ω=>f k (res (G ω))-b k) atTop Z)
++    (hDiff : Tendsto (fun k=>b k-a k) atTop (𝓝 (n-m)))
++    (hE : Measurable E) (hD : Measurable D) (hEI : IndepFun H E P) (hDI : IndepFun G D Q)
++    (v : ℝ≥0) (hEL : P.map E=gaussianReal 0 v) (hDL : Q.map D=gaussianReal 0 v)
++    (hF : F=ᵐ[P] fun ω=>X ω+E ω+m)
++    (hL : L=ᵐ[Q] fun ω=>Z ω+D ω+n) :
++    ∃ r : Y→ℝ,Measurable r ∧
++      Given P H F (fun y=>gaussianReal (r (res y)) v) ∧
++      Given Q G L (fun y=>gaussianReal (r (res y)) v) := by
++  obtain ⟨r,hr,hP,hQ⟩ := common_predictor_read (H:=res∘H) (G:=res∘G) hf a b hX hZ hDiff
++  let R (y : Y) := r y+m
++  have hR : Measurable R := hr.add_const _
++  refine ⟨R,hR,?_,?_⟩
++  · apply given_gaussian_of_reader hH hE hEI hEL (hR.comp hres)
++    filter_upwards [hP,hF] with ω hr' hf'
++    change F ω=r (res (H ω))+m+E ω
++    simp only [Function.comp_apply] at hr'
++    rw [hr',hf']
++    ring
++  · apply given_gaussian_of_reader hG hD hDI hDL (hR.comp hres)
++    filter_upwards [hQ,hL] with ω hr' hl'
++    change L ω=r (res (G ω))+m+D ω
++    simp only [Function.comp_apply] at hr'
++    rw [hr',hl']
++    ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CommonShiftGaussianRetained.lean b/IGBlueprint/Lib/N22_1CommonShiftGaussianRetained.lean
+new file mode 100644
+index 0000000..994b091
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CommonShiftGaussianRetained.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N22_1CommonShiftGaussian
++import IGBlueprint.Lib.N21_2AnchorRestrict
++import IGBlueprint.Lib.N22_1CutCore
++import IGBlueprint.Lib.N22_1ShiftedGaussianReader
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 LQGMetric InteractingSLE.GFF N21_2 LQGMetric
++
++/-- Common Gaussian projection data identify a single conditional
++kernel for a proper field and the real unpinned plane intensity. The
++observed translate is retained in the reader at every real pin. -/
++theorem common_shifted_conditional_gaussian_retained {Ω Ξ : Type}
++    [MeasurableSpace Ω] [MeasurableSpace Ξ] {P : Measure Ω} [IsProbabilityMeasure P]
++    {Q : Measure Ξ} [IsProbabilityMeasure Q] {A Y : Window} (hYA : Y≤A)
++    {H : Ω→Fld A} {G : Ξ→Fld A} (hH : Measurable H) (hG : Measurable G)
++    (φ : ℕ→Test Y) (k : ℝ) (hφ : ∀ n,mass (φ n)=k)
++    (a b : ℕ→ℝ) (m n : ℝ) {X E : Ω→ℝ} {Z D L : Ξ→ℝ} {F : Ω×ℝ→ℝ}
++    (hX : TendstoInMeasure P (fun i ω=>restrictDist Y (H ω) (φ i)-a i) atTop X)
++    (hZ : TendstoInMeasure Q (fun i ω=>restrictDist Y (G ω) (φ i)-b i) atTop Z)
++    (hDiff : Tendsto (fun i=>b i-a i) atTop (𝓝 (n-m)))
++    (hE : Measurable E) (hD : Measurable D) (hEI : IndepFun H E P) (hDI : IndepFun G D Q)
++    (v : ℝ≥0) (hEL : P.map E=gaussianReal 0 v) (hDL : Q.map D=gaussianReal 0 v)
++    (hF : F=ᵐ[P.prod volume] fun x=>X x.1+E x.1+m+k*x.2)
++    (hL : L=ᵐ[Q] fun ω=>Z ω+D ω+n) :
++    ∃ r : Fld Y→ℝ,Measurable r ∧
++      Given (P.prod volume) (fun x=>shift (H x.1) x.2) F (fun y=>gaussianReal (r (restrictDist Y y)) v) ∧
++      Given Q G L (fun y=>gaussianReal (r (restrictDist Y y)) v) := by
++  obtain ⟨r,hr,hPr,hQr⟩ := common_shift_predictor_read (H:=restrictDist Y ∘ H) (G:=restrictDist Y ∘ G) φ k hφ a b m n hX hZ hDiff
++  refine ⟨r,hr,?_,?_⟩
++  · have hRm : Measurable (fun z : Fld A×ℝ=>shift z.1 z.2) := measurable_shift_eval.comp measurable_swap
++    apply given_shifted_gaussian_reader hH hE hEI hEL hRm (hr.comp (measurable_restrictDist Y))
++    have hPr' : ∀ᵐ x∂P.prod (volume:Measure ℝ),∀ c,r (shift (restrictDist Y (H x.1)) c)=X x.1+m+k*c :=
++      Measure.quasiMeasurePreserving_fst.ae hPr
++    filter_upwards [hF,hPr'] with x hx hy
++    have hshift : restrictDist Y (shift (H x.1) x.2)=shift (restrictDist Y (H x.1)) x.2 := by
++      simpa only [restrictField_eq hYA] using N21_2.restrict_shift hYA (H x.1) x.2
++    change F x=r (restrictDist Y (shift (H x.1) x.2))+E x.1
++    rw [hshift,hx,hy]
++    ring
++  · apply given_gaussian_of_reader hG hD hDI hDL (hr.comp (measurable_restrictDist Y))
++    filter_upwards [hL,hQr] with x hx hy
++    change L x=r (restrictDist Y (G x))+D x
++    simp only [Function.comp_apply] at hy
++    rw [hx,hy]
++    ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CompactMeanPredictor.lean b/IGBlueprint/Lib/N22_1CompactMeanPredictor.lean
+new file mode 100644
+index 0000000..75cad87
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CompactMeanPredictor.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.Lib.N22_1HarmonicPredictor
++import IGBlueprint.Lib.N22_1AmbientLaplacian
++import IGBlueprint.Lib.N22_1CutCore
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N30_2EnergyDistribution N30_2CompletedMultiplier
++
++/-- A proper harmonic mean has the same predictor limit as its test
++value whenever the residual energy stays inside the open harmonic region. -/
++theorem compact_mean_predictor_limit {U V O : Window} (hU : ZBAdmissible U)
++    (hVU : V≤U) (hVne : (points V).Nonempty)
++    {m f : ℂ→ℝ} (hf : f∈zeroSpace V) (hfm : EqOn f m (points O))
++    {B N : Set ℂ} (hN : IsOpen N) (hm : Harmonic N f) (hBN : B⊆N)
++    (φ : Test U) (hφ : tsupport φ⊆points O)
++    (χ : ℕ→Test U) (hχO : ∀ n,tsupport (χ n)⊆points O)
++    {w : gradClosure V (zeroSpace V)} (hw : w∈supportedEnergy V B)
++    (hχ : Tendsto (fun n=>ambientVector V (χ n)) atTop (𝓝 (ambientVector V φ-w))) :
++    Tendsto (fun n=>against m (χ n)) atTop (𝓝 (against m φ)) := by
++  let F : zsSub V := ⟨f,hf⟩
++  let S := testIncl V U (cmTestOn F)
++  have hS : (S:ℂ→ℝ)=negLap f := by
++    funext z
++    rw [coe_testIncl hVU,cmTestOn_apply,cmTest_apply,N2_2Integrand.negLap_eq (F.2.1.of_le (by simp))]
++    rfl
++  have hSzero : Disjoint (tsupport S) B := by
++    apply Set.disjoint_left.2
++    intro z hz hzb
++    obtain ⟨y,hy,hys⟩ := mem_closure_iff_nhds.1 hz _ (hN.mem_nhds (hBN hzb))
++    apply hys
++    have hH := hm y hy
++    rw [show S y=negLap f y from congrFun hS y,negLap_eq_at hH.1,hH.2.eq_of_nhds]
++    simp
++  have hG := grounded_predictor_limit hU hVU hVne S φ hSzero χ hw hχ
++  have he (ψ : Test U) (hψ : tsupport ψ⊆points O) : greenCov (points V) S ψ=against m ψ := by
++    rw [hS,show f=F.1 from rfl,ambient_green_laplacian hU hVU F ψ]
++    apply integral_congr_ae
++    exact ae_of_all _ fun z=>by
++      change f z*ψ z=m z*ψ z
++      by_cases hz : z∈points O
++      · rw [hfm hz]
++      · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (hψ h)),mul_zero,mul_zero]
++  rw [he φ hφ] at hG
++  exact hG.congr' (Eventually.of_forall fun n=>he (χ n) (hχO n))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1IntensityResample.lean b/IGBlueprint/Lib/N22_1IntensityResample.lean
+new file mode 100644
+index 0000000..01ba296
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1IntensityResample.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N22_1GivenIntensity
++import IGBlueprint.Lib.N22_1ResampleKernel
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Resampling a sigma-finite stopped intensity with a specified
++conditional kernel preserves the entire retained marked law and
++produces the exact target field marginal. -/
++theorem intensity_resample_retained {R X Y Z : Type} [MeasurableSpace R] [MeasurableSpace X]
++    [MeasurableSpace Y] [MeasurableSpace Z] [MeasurableEq Y]
++    {Q : Measure (R×X)} [SigmaFinite Q] {P : Measure Z}
++    {H : X→Y} {G : Z→Y} (hH : Measurable H) (hG : Measurable G)
++    [SigmaFinite (P.map G)] (hLaw : Q.map (H ∘ Prod.snd)=P.map G)
++    (κ : Kernel Y Z) [IsMarkovKernel κ] (hκ : Given P G id κ) :
++    let C := Q ⊗ₘ κ.comap (H∘Prod.snd) (hH.comp measurable_snd)
++    let J := C.map (fun z : (R×X)×Z=>(z.1.1,z.2))
++    J.map Prod.snd=P ∧ J.map (fun z=>(z.1,G z.2))=Q.map (fun z=>(z.1,H z.2)) := by
++  intro C J
++  let η : Kernel (R×X) Z := κ.comap (H∘Prod.snd) (hH.comp measurable_snd)
++  let I (z : (R×X)×Z) := (z.1.1,z.2)
++  have hI : Measurable I := measurable_fst.fst.prodMk measurable_snd
++  have hκpair : P.map G ⊗ₘ κ=P.map (fun z=>(G z,z)) :=
++    (given_sigmaFinite_pair hG measurable_id hκ).symm
++  have hS : ∀ᵐ z∂P.map G,∀ᵐ w∂κ z,G w=z := by
++    let S : Set (Y×Z) := {z|G z.2=z.1}
++    have hSm : MeasurableSet S := measurableSet_eq_fun (hG.comp measurable_snd) measurable_fst
++    apply (Measure.ae_compProd_iff hSm).1
++    rw [hκpair]
++    exact (ae_map_iff (hG.prodMk measurable_id).aemeasurable hSm).2 (ae_of_all _ fun _=>rfl)
++  have hM : ∀ᵐ z∂C,G z.2=H z.1.2 := by
++    apply Measure.ae_compProd_of_ae_ae (measurableSet_eq_fun (hG.comp measurable_snd) (hH.comp measurable_fst.snd))
++    have hAE := ae_of_ae_map (hH.comp measurable_snd).aemeasurable (hLaw.symm ▸ hS)
++    filter_upwards [hAE] with z hz
++    exact hz
++  constructor
++  · change (C.map I).map Prod.snd=P
++    rw [Measure.map_map measurable_snd hI]
++    change C.map Prod.snd=P
++    ext B hB
++    rw [Measure.map_apply measurable_snd hB,Measure.compProd_apply (measurable_snd hB)]
++    have he (z : R×X) : η z (Prod.mk z ⁻¹' (Prod.snd ⁻¹' B))=κ (H z.2) B := by rw [Kernel.comap_apply];rfl
++    change (∫⁻ z,η z B∂Q)=P B
++    change (∫⁻ z,κ ((H∘Prod.snd) z) B∂Q)=P B
++    rw [←lintegral_map (κ.measurable_coe hB) (hH.comp (measurable_snd : Measurable (Prod.snd : R×X→X))),hLaw]
++    have hh := congrArg (fun ν : Measure (Y×Z)=>ν (Prod.snd ⁻¹' B)) hκpair
++    have hm : Measurable (fun z : Z=>(G z,z)) := hG.prodMk measurable_id
++    rw [Measure.compProd_apply (measurable_snd hB),Measure.map_apply hm (measurable_snd hB)] at hh
++    exact hh
++  · change (C.map I).map _=_
++    have hG' : Measurable (fun z : R×Z=>(z.1,G z.2)) := measurable_fst.prodMk (hG.comp measurable_snd)
++    rw [Measure.map_map hG' hI]
++    have he : (fun z : (R×X)×Z=>(z.1.1,G z.2))=ᵐ[C] fun z=>(z.1.1,H z.1.2) := hM.mono fun z hz=>Prod.ext rfl hz
++    change C.map (fun z=>(z.1.1,G z.2))=_
++    rw [Measure.map_congr he]
++    change C.map ((fun z : R×X=>(z.1,H z.2)) ∘ Prod.fst)=_
++    have hH' : Measurable (fun z : R×X=>(z.1,H z.2)) := measurable_fst.prodMk (hH.comp measurable_snd)
++    rw [←Measure.map_map hH' measurable_fst]
++    rw [show C.map Prod.fst=Q from Measure.fst_compProd Q η]
++
++end IGBlueprint.Lib.N22_1

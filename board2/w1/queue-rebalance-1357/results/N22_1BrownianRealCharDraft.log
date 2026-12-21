@@ -1,0 +1,22 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharDraft.lean:21:6: error: Ambiguous term
+  continuous_cis.measurable.comp
+Possible interpretations:
+  Measurable.comp (Continuous.measurable N21_2.continuous_cis)
+    (Measurable.mul measurable_const (Measurable.of_comap_le le_rfl)) : Measurable (cis ∘ ((fun x => ?m.181) * n))
+  
+  Measurable.comp (Continuous.measurable N21_3.continuous_cis)
+    (Measurable.mul measurable_const (Measurable.of_comap_le le_rfl)) : Measurable (cis ∘ ((fun x => ?m.181) * n))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharDraft.lean:17:50: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := fun x => B t x - B s x
+hn : Measurable n
+⊢ P[fun x => cis (a * (B t x - B s x)) | ↑F s] =ᵐ[P] fun x => ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2))

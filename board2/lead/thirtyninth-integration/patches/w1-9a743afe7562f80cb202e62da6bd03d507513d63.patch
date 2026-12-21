@@ -1,0 +1,362 @@
+commit 9a743afe7562f80cb202e62da6bd03d507513d63
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:50:00 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:50:00 2026 -0500
+
+    Establish record-measurable initial localizations and exact center-mode bracket densities.
+
+diff --git a/IGBlueprint/Lib/N21_3CenterDensityMart.lean b/IGBlueprint/Lib/N21_3CenterDensityMart.lean
+new file mode 100644
+index 00000000..e9642aa1
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CenterDensityMart.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N21_3ActualCenterCross
++import IGBlueprint.Lib.N21_3CenterCrossRate
++import IGBlueprint.Lib.N21_3LiftBrownian
++
++set_option autoImplicit false
++set_option maxHeartbeats 1600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito InteractingSLE
++
++theorem center_density_martingale {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {T : ℝ≥0} {S : Set (PlanePair p)} (hS : MeasurableSet[recFilt J p.ρ 0] S)
++    (hSa : ∀ x ∈ S,x.1.admissible)
++    {Y L C : ℝ → PlanePair p → ℝ} (hYm : ∀ u,Measurable (Y u)) (hLm : ∀ u,Measurable (L u))
++    (hCm : ∀ u,0  ≤  u → u ≤ (T:ℝ) → Measurable[recFilt J p.ρ u] (C u))
++    {b ψ : LQGMetric.TestOn puncPlane}
++    (hCe : ∀ u,0 ≤ u → u ≤ (T:ℝ) → C u=ᵐ[J] fun x=>planeCross x.1 u b ψ)
++    {K : ℝ} (hK : 0 ≤ K) (hC0 : ∀ x ∈ S,|planeCross x.1 0 b ψ| ≤ K)
++    {trg : ℝ → ℝ} (htrg : ∀ x,|trg x| ≤ 1) (htrgc : Continuous trg) {c : ℝ}
++    (hRate : ∀ x ∈ S,∀ u ∈ Icc 0 (T:ℝ),planeCross x.1 0 b ψ-planeCross x.1 u b ψ=
++      ∫ v in (0:ℝ)..u,centerCrossDens trg c x.1 v)
++    (hCross : Martingale (fun (t : ℝ≥0) x=>S.indicator (Y (min (t:ℝ) T)) x*(L (min (t:ℝ) T) x-L 0 x)+
++      S.indicator (C (min (t:ℝ) T)) x) (recFiltNN J p.ρ) J) :
++    ∃ N : Set (PlanePair p),MeasurableSet N ∧ J N=0 ∧
++      Martingale (fun (t : ℝ≥0) x=>(S\N).indicator (Y (min (t:ℝ) T)) x*(S\N).indicator
++        (fun y=>L (min (t:ℝ) T) y-L 0 y) x-
++        ∫ u in (0:ℝ)..t,(S\N).indicator (fun y=>(Icc 0 (T:ℝ)).indicator (centerCrossDens trg c y.1) u) x)
++        (recFiltNN J p.ρ) J := by
++  letI := hJ.1
++  let F := recFiltNN J p.ρ
++  let α (u : ℝ) (x : PlanePair p) := (Icc 0 (T:ℝ)).indicator (centerCrossDens trg c x.1) u
++  let V (u : ℝ) (x : PlanePair p) := planeCross x.1 u b ψ
++  let W (t : ℝ≥0) := C (min (t:ℝ) T)
++  have hWe (t : ℝ≥0) : W t=ᵐ[J] V (min (t:ℝ) T) := hCe _ (le_min t.2 T.2) (min_le_right _ _)
++  have hW : StronglyAdapted F W := fun t=>((hCm _ (le_min t.2 T.2) (min_le_right _ _)).mono ((recFilt J p.ρ).mono (min_le_left _ _)) le_rfl).stronglyMeasurable
++  have hC0e := hCe 0 le_rfl T.2
++  have hGood : ∀ᵐ x∂J,C 0 x=V 0 x ∧ ∀ q : ℚ,W (q:ℝ).toNNReal x=V (min ((((q:ℝ).toNNReal:ℝ≥0):ℝ)) T) x := by
++    filter_upwards [hC0e,ae_all_iff.2 (fun q : ℚ=>hWe (q:ℝ).toNNReal)] with x hx hw
++    exact ⟨hx,hw⟩
++  obtain ⟨N,hN,hNm,hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hGood)
++  have hN' (x : PlanePair p) (hx : x∉N) : C 0 x=V 0 x ∧ ∀ q : ℚ,W (q:ℝ).toNNReal x=V (min ((((q:ℝ).toNNReal:ℝ≥0):ℝ)) T) x := by
++    by_contra hnot
++    exact hx (hN hnot)
++  have hcut (x : PlanePair p) (hx : x ∈ S\N) :=
++    cut_facts (T:=(T:ℝ)) (D:=Real.exp (T:ℝ)*|c|) (by positivity)
++      (continuousOn_centerCrossDens htrgc c (hSa x hx.1) T.2)
++      (fun u hu=>centerCrossDens_abs htrg c x.1 hu.2)
++  have hV (x : PlanePair p) (hx : x ∈ S\N) (s : ℝ) (hs : 0 ≤ s) :
++      (∫ u in (0:ℝ)..s,α u x)=V 0 x-V (min s T) x := by
++    have h := integral_indicator_Icc T.2 hs (hcut x hx).2.2
++    change (∫ u in (0:ℝ)..s, (Icc 0 (T:ℝ)).indicator (centerCrossDens trg c x.1) u)=_ at h
++    exact h.trans (hRate x hx.1 _ ⟨le_min hs T.2,min_le_right _ _⟩).symm
++  have hM : Martingale (fun (t : ℝ≥0)=>S.indicator (fun x=>Y (min (t:ℝ) T) x*(L (min (t:ℝ) T) x-L 0 x)+W t x)) F J := by
++    convert hCross using 1
++    funext t x
++    by_cases hx:x ∈ S <;> simp [hx,W]
++  have hg := (hCm 0 le_rfl T.2).stronglyMeasurable
++  have hgb : ∀ᵐ x∂J,x ∈ S → |C 0 x| ≤ K := hC0e.mono fun x hx hxS=>by rw [hx];exact hC0 x hxS
++  refine ⟨N,hNm,hN0,?_⟩
++  exact (bracket_mart_of (𝓕:=F) (fun t f hf hfa=>stronglyMeasurable_recFiltNN t hf hfa)
++    hK hS hNm hN0 hYm (fun u=>(hLm u).sub (hLm 0))
++    (fun x hx=>(hcut x hx).2.2) hV hg hC0e (fun x hx=>(hN' x hx.2).1)
++    hgb hW hWe (fun x hx=>(hN' x hx.2).2) hM).1
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3JointModeLocal.lean b/IGBlueprint/Lib/N21_3JointModeLocal.lean
+new file mode 100644
+index 00000000..f8c8ac32
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3JointModeLocal.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N21_3RecordLocalize
++import IGBlueprint.Lib.N21_3CenterReads
++import IGBlueprint.Lib.N21_3Mixed
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib QuantumZipper.CA.Koebe
++
++theorem pair_mode_localization_record {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {a : ℂ → ℝ} (hrad : ∀ (c : Circle) (y : ℂ),a (c*y)=a y)
++    {bR bI : LQGMetric.TestOn puncPlane} (hR : ∀ z,bR z=a z*z.re) (hI : ∀ z,bI z=a z*z.im)
++    {Y : Fin 2 → ℝ → PlanePair p → ℝ}
++    (hYm : ∀ i,Measurable[recFilt J p.ρ 0] (Y i 0))
++    (hYeR : Y 0 0=ᵐ[J] modeRe p a 0) (hYeI : Y 1 0=ᵐ[J] modeIm p a 0)
++    {K : ℝ} {S : Set (PlanePair p)} (hS : MeasurableSet S)
++    (hSe : ∀ᵐ x∂J,x∈S ↔ |modeRe p a 0 x| ≤ K ∧ |modeIm p a 0 x| ≤ K ∧
++      modeVar p (planeTest bR) 0 x ≤ K ∧ modeVar p (planeTest bI) 0 x ≤ K ∧
++      modeVar p (planeTest (halfSum bR bI)) 0 x ≤ K) :
++    MeasurableSet[recFilt J p.ρ 0] S := by
++  have hresR : resonant p.r (planeTest bR) := ⟨0,by rw [mass_planeTest_re hrad bR hR];simp⟩
++  have hresI : resonant p.r (planeTest bI) := ⟨0,by rw [mass_planeTest_im hrad bI hI];simp⟩
++  have hresS : resonant p.r (planeTest (halfSum bR bI)) := ⟨0,by rw [mass_planeTest_halfSum hrad hR hI];simp⟩
++  obtain ⟨vR,hvR,hvRe⟩ := resonant_variance_read hJ 0 _ hresR
++  obtain ⟨vI,hvI,hvIe⟩ := resonant_variance_read hJ 0 _ hresI
++  obtain ⟨vS,hvS,hvSe⟩ := resonant_variance_read hJ 0 _ hresS
++  let E : Set (PlanePair p) := {x| |Y 0 0 x|≤K ∧ |Y 1 0 x|≤K ∧ vR x≤K ∧ vI x≤K ∧ vS x≤K}
++  have hE : MeasurableSet[recFilt J p.ρ 0] E := by
++    letI := recFilt J p.ρ 0
++    exact (measurableSet_le (hYm 0).abs measurable_const).inter
++      ((measurableSet_le (hYm 1).abs measurable_const).inter
++        ((measurableSet_le hvR.measurable measurable_const).inter
++          ((measurableSet_le hvI.measurable measurable_const).inter
++            (measurableSet_le hvS.measurable measurable_const))))
++  apply recFilt_measurable_congr hS hE
++  filter_upwards [hSe,hYeR,hYeI,hvRe,hvIe,hvSe] with x hx hR hI h1 h2 h3
++  change x∈S ↔ |Y 0 0 x|≤K ∧ |Y 1 0 x|≤K ∧ vR x≤K ∧ vI x≤K ∧ vS x≤K
++  rw [hR,hI,← h1,← h2,← h3]
++  exact hx
++
++theorem extend_mode_localization {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {δ T : ℝ} (hT : 0≤T) (hδ : δ < koebeCovConst*Real.exp (-T))
++    (bR bI ψ : LQGMetric.TestOn puncPlane)
++    (hRm : ∫ z,bR z=0) (hIm : ∫ z,bI z=0) (hψ : ∫ z,ψ z=1)
++    (hRs : ∀ x,δ<‖x‖→bR x=0) (hIs : ∀ x,δ<‖x‖→bI x=0) (hψs : ∀ x,δ<‖x‖→ψ x=0)
++    {w : ℝ} (hw : w≠0) (hwr : ∃ k : ℤ,p.r*w=2*π*(k:ℝ))
++    {a : ℂ→ℝ} {K : ℝ} {S₀ : Set (PlanePair p)}
++    (hS₀ : MeasurableSet[recFilt J p.ρ 0] S₀)
++    (hSe : ∀ᵐ x∂J,x∈S₀ ↔ |modeRe p a 0 x| ≤ K ∧ |modeIm p a 0 x| ≤ K ∧
++      modeVar p (planeTest bR) 0 x ≤ K ∧ modeVar p (planeTest bI) 0 x ≤ K ∧
++      modeVar p (planeTest (halfSum bR bI)) 0 x ≤ K) :
++    ∃ S : Set (PlanePair p),MeasurableSet[recFilt J p.ρ 0] S ∧ S⊆S₀ ∧
++      (∀ x∈S,x.1.admissible ∧ |modeRe p a 0 x| ≤ K ∧ |modeIm p a 0 x| ≤ K ∧
++        modeVar p (planeTest bR) 0 x ≤ K ∧ modeVar p (planeTest bI) 0 x ≤ K ∧
++        |planeCross x.1 0 bR ψ|≤K ∧ |planeCross x.1 0 bI ψ|≤K ∧ |planeVar x.1 0 ψ|≤K) ∧
++      (∀ᵐ x∂J,x∈S ↔ |modeRe p a 0 x| ≤ K ∧ |modeIm p a 0 x| ≤ K ∧
++        modeVar p (planeTest bR) 0 x ≤ K ∧ modeVar p (planeTest bI) 0 x ≤ K ∧
++        modeVar p (planeTest (halfSum bR bI)) 0 x ≤ K ∧
++        |planeCross x.1 0 bR ψ|≤K ∧ |planeCross x.1 0 bI ψ|≤K ∧ |planeVar x.1 0 ψ|≤K) := by
++  obtain ⟨⟨V,hVm,hVe⟩,⟨C₁,hC₁m,hC₁e⟩⟩ := plane_center_cross_reads hJ hδ bR ψ hRm hψ hRs hψs hw hwr hT
++  obtain ⟨_,⟨C₂,hC₂m,hC₂e⟩⟩ := plane_center_cross_reads hJ hδ bI ψ hIm hψ hIs hψs hw hwr hT
++  let E : Set (PlanePair p) := S₀∩{x| |C₁ x|≤K ∧ |C₂ x|≤K ∧ |V x|≤K}
++  have hE : MeasurableSet[recFilt J p.ρ 0] E := by
++    letI := recFilt J p.ρ 0
++    exact hS₀.inter ((measurableSet_le hC₁m.measurable.abs measurable_const).inter
++      ((measurableSet_le hC₂m.measurable.abs measurable_const).inter (measurableSet_le hVm.measurable.abs measurable_const)))
++  let P (x : PlanePair p) := x.1.admissible ∧ |modeRe p a 0 x|≤K ∧ |modeIm p a 0 x|≤K ∧
++    modeVar p (planeTest bR) 0 x≤K ∧ modeVar p (planeTest bI) 0 x≤K ∧
++    modeVar p (planeTest (halfSum bR bI)) 0 x≤K ∧
++    |planeCross x.1 0 bR ψ|≤K ∧ |planeCross x.1 0 bI ψ|≤K ∧ |planeVar x.1 0 ψ|≤K
++  have he : ∀ᵐ x∂J,x∈E↔P x := by
++    filter_upwards [hJ.2.2.1,hSe,hVe,hC₁e,hC₂e] with x hx hS hV h1 h2
++    change (x∈S₀ ∧ |C₁ x|≤K ∧ |C₂ x|≤K ∧ |V x|≤K) ↔ _
++    rw [← hV,← h1,← h2,hS]
++    simp [P,hx,and_assoc,← hV,← h1,← h2]
++  obtain ⟨S,hSm,hSE,hSP,hSAE⟩ := exists_record_inner_event hE he
++  refine ⟨S,hSm,hSE.trans inter_subset_left,fun x hx=>?_,?_⟩
++  have hh := hSP x hx
++  exact ⟨hh.1,hh.2.1,hh.2.2.1,hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2.2.1,hh.2.2.2.2.2.2.2.1,hh.2.2.2.2.2.2.2.2⟩
++  filter_upwards [hSAE,hJ.2.2.1] with x hx ha
++  simpa [P,ha] using hx
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3ModeItoLocalize.lean b/IGBlueprint/Lib/N21_3ModeItoLocalize.lean
+new file mode 100644
+index 00000000..d7e86178
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ModeItoLocalize.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N21_3SqMartLocalize
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito Semimart
++
++theorem mode_ItoData_indicator {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {ι : Type} [Fintype ι] [DecidableEq ι]
++    {M : ι → ℝ≥0 → Ω → ℝ} {a : ι → ι → ℝ → Ω → ℝ} {K : ℝ}
++    (h : ItoData P F (Mv M) M (fun _ _ _=>0) a K)
++    {S : Set Ω} (hS : MeasurableSet[F 0] S) :
++    ItoData P F (Mv (fun i t=>S.indicator (M i t))) (fun i t=>S.indicator (M i t))
++      (fun _ _ _=>0) (fun i j u=>S.indicator (a i j u)) K := by
++  let M' (i : ι) (t : ℝ≥0) := S.indicator (M i t)
++  let a' (i j : ι) (u : ℝ) := S.indicator (a i j u)
++  refine ⟨h.K_nonneg,fun i=>martingale_indicator_of_zero (h.mart i) hS,?_,?_,?_,?_,?_,?_,
++    fun _ _ _=>by simp [h.K_nonneg],fun _ _=>measurable_const,?_,?_⟩
++  · intro i t x
++    by_cases hx:x∈S <;> simp [M',hx,h.K_nonneg,h.bdd]
++  · intro i x
++    by_cases hx:x∈S
++    · simpa [M',hx] using h.cont i x
++    · simpa [M',hx] using (continuous_const : Continuous fun _ : ℝ≥0=>(0:ℝ))
++  · intro i j
++    have he : (fun t x=>M' i t x*M' j t x-Semimart.Ab a' i j t x)=
++      (fun t=>S.indicator (fun x=>M i t x*M j t x-Semimart.Ab a i j t x)) := by
++      funext t x
++      by_cases hx:x∈S <;> simp [M',a',Semimart.Ab,hx]
++    rw [he]
++    exact martingale_indicator_of_zero (h.bracket i j) hS
++  · intro i j u x
++    by_cases hx:x∈S <;> simp [a',hx,h.K_nonneg,h.a_bdd]
++  · intro i u x
++    by_cases hx:x∈S <;> simp [a',hx,h.a_nonneg]
++  · intro i j x
++    by_cases hx:x∈S
++    · simpa [a',hx] using h.a_meas i j x
++    · simpa [a',hx] using (measurable_const : Measurable fun _ : ℝ=>(0:ℝ))
++  · intro t x
++    ext i
++    simp [Mv,Dv]
++  · intro t
++    letI := F t
++    exact (measurable_pi_iff.2 (fun i=>(((h.mart i).1 t).indicator (F.mono (zero_le : (0:ℝ≥0)≤t) _ hS)).measurable)).stronglyMeasurable
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3PairCrossBounds.lean b/IGBlueprint/Lib/N21_3PairCrossBounds.lean
+new file mode 100644
+index 00000000..1c460a2f
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3PairCrossBounds.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N21_3CrossRateBounds
++import IGBlueprint.Lib.N21_3Mixed
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib QuantumZipper.CA.Koebe
++
++theorem pair_mode_center_bounds {p : Seed} {x : PlanePair p} (he : x.1.admissible)
++    {δ T K : ℝ} (hT : 0 ≤ T) (hδ0 : 0 ≤ δ) (hδ : δ<koebeCovConst*Real.exp (-T)) (hK : 0 ≤ K)
++    {a : ℂ  →  ℝ} (hac : Continuous a) (hsupp : ∀ x,δ<‖x‖ → a x=0) (hrad : ∀ (c : Circle) (z : ℂ),a (c*z)=a z)
++    (bR bI ψ : LQGMetric.TestOn puncPlane) (hre : ∀ z,bR z=a z*z.re) (him : ∀ z,bI z=a z*z.im)
++    (hψ0 : ∀ z,0 ≤ ψ z) (hψ1 : ∫ z,ψ z=1) (hψs : ∀ z,δ<‖z‖ → ψ z=0) (hψr : ∀ (c : Circle) (z : ℂ),ψ (c*z)=ψ z)
++    (hInit : |modeRe p a 0 x| ≤ K ∧ |modeIm p a 0 x| ≤ K ∧ planeVar x.1 0 bR ≤ K ∧ planeVar x.1 0 bI ≤ K ∧
++      |planeCross x.1 0 bR ψ| ≤ K ∧ |planeCross x.1 0 bI ψ| ≤ K ∧ |planeVar x.1 0 ψ| ≤ K) :
++    let c := ∫ z,a z*‖z‖^2
++    let K' := K+firstIncr p T*|c|+Real.exp T*|c| *T+T
++    (∀ u ∈ Icc 0 T,|modeRe p a u x| ≤ K' ∧ |planeVar x.1 u bR| ≤ K' ∧ |planeCross x.1 u bR ψ| ≤ K' ∧ |planeVar x.1 u ψ| ≤ K') ∧
++    (∀ u ∈ Icc 0 T,|modeIm p a u x| ≤ K' ∧ |planeVar x.1 u bI| ≤ K' ∧ |planeCross x.1 u bI ψ| ≤ K' ∧ |planeVar x.1 u ψ| ≤ K') := by
++  intro c K'
++  have hD : 0 ≤ Real.exp T*|c| := by positivity
++  have hL : 0 ≤ firstIncr p T*|c| := mul_nonneg (firstIncr_nonneg p T) (abs_nonneg _)
++  have hDT : 0 ≤ Real.exp T*|c| *T := mul_nonneg hD hT
++  have hRateR (u : ℝ) (hu : u ∈ Icc 0 T) := planeCross_center_sub_eq_re he hu.1 hu.2 hδ0 hδ hac hsupp hrad bR ψ hre hψ1 hψs hψr
++  have hRateI (u : ℝ) (hu : u ∈ Icc 0 T) := planeCross_center_sub_eq_im he hu.1 hu.2 hδ0 hδ hac hsupp hrad bI ψ him hψ1 hψs hψr
++  have hψB (u : ℝ) (hu : u ∈ Icc 0 T) : |planeVar x.1 u ψ| ≤ K+T := by
++    rw [planeVar_center_sub he hu.1 hδ0 hδ hu.2 ψ hψ0 hψ1 hψs hψr]
++    exact (abs_sub _ _).trans (add_le_add hInit.2.2.2.2.2.2 (by simpa [abs_of_nonneg hu.1] using hu.2))
++  have hR (u : ℝ) (hu : u ∈ Icc 0 T) : |modeRe p a u x| ≤ K+firstIncr p T*|c| := by
++    have h := abs_modeRe_sub_le he a hu.1 hu.2
++    have hh := abs_add_le (modeRe p a 0 x) (modeRe p a u x-modeRe p a 0 x)
++    rw [show modeRe p a 0 x+(modeRe p a u x-modeRe p a 0 x)=modeRe p a u x by ring] at hh
++    exact hh.trans (add_le_add hInit.1 h)
++  have hI (u : ℝ) (hu : u ∈ Icc 0 T) : |modeIm p a u x| ≤ K+firstIncr p T*|c| := by
++    have h := abs_modeIm_sub_le he a hu.1 hu.2
++    have hh := abs_add_le (modeIm p a 0 x) (modeIm p a u x-modeIm p a 0 x)
++    rw [show modeIm p a 0 x+(modeIm p a u x-modeIm p a 0 x)=modeIm p a u x by ring] at hh
++    exact hh.trans (add_le_add hInit.2.1 h)
++  have hVR (u : ℝ) (hu : u ∈ Icc 0 T) : |planeVar x.1 u bR| ≤ K := by
++    have h := (modeVar_sub_le_re he hu.1 hu.2 hδ0 hδ hac hsupp hrad bR hre).1
++    have hn := planeVar_nonneg (reciprocalDisk_inv he u) (isClosed_trace_of_admissible he u) bR
++      ((tsupport_modeTest_subset hsupp bR hre).trans (closedBall_subset_of_le he hδ hu.2))
++    rw [abs_of_nonneg hn]
++    linarith [h,hInit.2.2.1]
++  have hVI (u : ℝ) (hu : u ∈ Icc 0 T) : |planeVar x.1 u bI| ≤ K := by
++    have h := (modeVar_sub_le_im he hu.1 hu.2 hδ0 hδ hac hsupp hrad bI him).1
++    have hn := planeVar_nonneg (reciprocalDisk_inv he u) (isClosed_trace_of_admissible he u) bI
++      ((tsupport_modeTest_subset hsupp bI him).trans (closedBall_subset_of_le he hδ hu.2))
++    rw [abs_of_nonneg hn]
++    linarith [h,hInit.2.2.2.1]
++  constructor
++  · intro u hu
++    have hc := centerCross_initial_bound he hT Real.abs_cos_le_one Real.continuous_cos hRateR hInit.2.2.2.2.1 hu
++    exact ⟨(hR u hu).trans (by dsimp [K'];linarith),(hVR u hu).trans (by dsimp [K'];linarith),
++      hc.trans (by dsimp [K'];linarith),(hψB u hu).trans (by dsimp [K'];linarith)⟩
++  · intro u hu
++    have hc := centerCross_initial_bound he hT Real.abs_sin_le_one Real.continuous_sin hRateI hInit.2.2.2.2.2.1 hu
++    exact ⟨(hI u hu).trans (by dsimp [K'];linarith),(hVI u hu).trans (by dsimp [K'];linarith),
++      hc.trans (by dsimp [K'];linarith),(hψB u hu).trans (by dsimp [K'];linarith)⟩
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3RecordLocalize.lean b/IGBlueprint/Lib/N21_3RecordLocalize.lean
+new file mode 100644
+index 00000000..7fe6e41f
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3RecordLocalize.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N21_3LiftBrownian
++import IGBlueprint.Lib.N21_3Mod
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++theorem exists_record_inner_event {p : Seed} {J : Measure (PlanePair p)} {t : ℝ}
++    {E : Set (PlanePair p)} (hE : MeasurableSet[recFilt J p.ρ t] E)
++    {P : PlanePair p→Prop} (h : ∀ᵐ x∂J,x∈E↔P x) :
++    ∃ S : Set (PlanePair p),MeasurableSet[recFilt J p.ρ t] S ∧ S⊆E ∧
++      (∀ x∈S,P x) ∧ (∀ᵐ x∂J,x∈S↔P x) := by
++  obtain ⟨N,hN,hNm,hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 h)
++  let S := E\N
++  refine ⟨S,hE.diff (recFilt_null hNm hN0),diff_subset,fun x hx=>?_,?_⟩
++  · have hh : x∈E↔P x := by
++      by_contra h'
++      exact hx.2 (hN h')
++    exact hh.1 hx.1
++  · filter_upwards [h,measure_eq_zero_iff_ae_notMem.1 hN0] with x hx hy
++    simpa [S,hy] using hx
++
++theorem mode_re_version_adapted {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {δ T : ℝ} (hδ0 : 0≤δ) (hδ : δ < QuantumZipper.CA.Koebe.koebeCovConst*Real.exp (-T))
++    {a : ℂ→ℝ} (hac : Continuous a) (hsupp : ∀ x,δ<‖x‖→a x=0)
++    (hrad : ∀ (c : Circle) (y : ℂ),a (c*y)=a y)
++    (b : LQGMetric.TestOn puncPlane) (hb : ∀ z,b z=a z*z.re)
++    {u : ℝ} (hu : u≤T) {Y : PlanePair p→ℝ} (hYm : Measurable Y) (hYe : Y=ᵐ[J] modeRe p a u) :
++    Measurable[recFilt J p.ρ u] Y := by
++  have hm (q : ℝ) : AEStronglyMeasurable[recFilt J p.ρ u]
++      (fun x=>charGaussian (q*modeRe p a u x) (q^2*modeVar p (planeTest b) u x)) J := by
++    refine (stronglyMeasurable_condExp (m:=recFilt J p.ρ u) (μ:=J) (f:=fun x : PlanePair p=>x.2.character (q • planeTest b))).aestronglyMeasurable.congr ?_
++    filter_upwards [condExp_char_mode_re hJ hδ0 hδ hac hsupp hrad b hb q hu,
++      greenCov_mode_smul hJ hδ hsupp b hb q hu] with x h hv
++    rw [h,hv]
++    rfl
++  have h := (aestronglyMeasurable_sub_of_charGaussian hm).1
++  exact measurable_readSigma_of_ae J _ hYm (h.congr hYe.symm)
++
++theorem mode_im_version_adapted {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {δ T : ℝ} (hδ0 : 0≤δ) (hδ : δ < QuantumZipper.CA.Koebe.koebeCovConst*Real.exp (-T))
++    {a : ℂ→ℝ} (hac : Continuous a) (hsupp : ∀ x,δ<‖x‖→a x=0)
++    (hrad : ∀ (c : Circle) (y : ℂ),a (c*y)=a y)
++    (b : LQGMetric.TestOn puncPlane) (hb : ∀ z,b z=a z*z.im)
++    {u : ℝ} (hu : u≤T) {Y : PlanePair p→ℝ} (hYm : Measurable Y) (hYe : Y=ᵐ[J] modeIm p a u) :
++    Measurable[recFilt J p.ρ u] Y := by
++  have hm (q : ℝ) : AEStronglyMeasurable[recFilt J p.ρ u]
++      (fun x=>charGaussian (q*modeIm p a u x) (q^2*modeVar p (planeTest b) u x)) J := by
++    refine (stronglyMeasurable_condExp (m:=recFilt J p.ρ u) (μ:=J) (f:=fun x : PlanePair p=>x.2.character (q • planeTest b))).aestronglyMeasurable.congr ?_
++    filter_upwards [condExp_char_mode_im hJ hδ0 hδ hac hsupp hrad b hb q hu,
++      greenCov_mode_smul hJ hδ hsupp b hb q hu] with x h hv
++    rw [h,hv]
++    rfl
++  have h := (aestronglyMeasurable_sub_of_charGaussian hm).1
++  exact measurable_readSigma_of_ae J _ hYm (h.congr hYe.symm)
++
++end IGBlueprint.Lib.N21_3

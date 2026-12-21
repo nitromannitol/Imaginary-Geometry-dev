@@ -1,0 +1,159 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardSeamLawDraft.lean:50:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardSeamLawDraft.lean:55:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardSeamLawDraft.lean:56:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardSeamLawDraft.lean:57:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ForwardSeamLawDraft.lean:69:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map ((fun x => id x + ?m.714) ∘ fun g => g φ) ?m.702
+in the target expression
+  Measure.map ((fun x => x + MP φ) ∘ fun g => g φ) ξ =
+    gaussianReal (MP φ) (greenCov (points U \ e.trace s) ⇑φ ⇑φ).toNNReal
+
+Ω : Type
+inst✝⁴ : MeasurableSpace Ω
+P : Measure Ω
+inst✝³ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+U O : Window
+K : Set ℂ
+G : ExitSeamSetup U O K
+hK : IsCompact K
+hKne : K.Nonempty
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+Lw : Kernel (Fld G.Y) (Fld G.E)
+inst✝² : IsMarkovKernel Lw
+hLw : Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.Y) (restrictDist G.E) ⇑Lw
+Lp : Kernel (Fld G.Y) (Fld G.EU)
+inst✝¹ : IsMarkovKernel Lp
+hLp : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) ⇑Lp
+e : PlaneRay
+p : Seed
+s : ℝ
+he✝ : e.admissibleTo s
+hTK : e.trace s ⊆ K
+hb : e.hasBanks p s
+W : Measure PlaneField
+inst✝ : IsProbabilityMeasure W
+MW : PlaneField
+hMW : Represents MW (e.outside s) (e.mean p s)
+hChar : ∀ (φ : PlaneTest), Measure.map (fun g => g φ) W = gaussianReal (MW φ) (greenCov (e.outside s) ⇑φ ⇑φ).toNNReal
+W₀ : Measure (Fld ⊤) := Measure.map (model 1 h) (P.prod ℙ)
+P₀ : Measure (Fld U) := gffLaw U m
+W' : Measure (DistOn G.A) := Measure.map (restrictDist G.A) W₀
+P' : Measure (DistOn G.A) := Measure.map (restrictDist G.A) P₀
+d : DistOn G.A → ℝ≥0∞ := ∂Measure.map (restrictDist G.Y) P'/∂Measure.map (restrictDist G.Y) W' ∘ restrictDist G.Y
+hClosed : IsClosed (e.trace s)
+V : Window := { carrier := e.outside s, is_open' := ⋯ }
+D : Window := { carrier := points U \ e.trace s, is_open' := ⋯ }
+hDU : D ≤ U
+hKU : e.trace s ⊆ points U
+hV : ZBAdmissible { carrier := e.outside s, is_open' := ⋯ }
+ν : Measure PlaneField
+hν : IsProbabilityMeasure ν
+hνG : IsZBGFFExtOn V ⊤ id ν
+hWEq : W = Measure.map (fun T => T + MW) ν
+this✝² : IsProbabilityMeasure ν := hν
+MP : Fld U
+hMP : e.grounded p m s MP
+S : Test U
+hS : ⇑S = e.sourceTerm p s m G.ψ
+hSsup : tsupport ⇑S ⊆ points U \ e.trace s
+hMean :
+  MP =
+    (restrictField U MW + regular U fun z => (1 - G.ψ z) * (m z - e.mean p s z)) +
+      N30_2EnergyDistribution.ambientCovDist hUne hU ⋯ S
+Q : Measure (Fld U)
+hQ : IsProbabilityMeasure Q
+hQChar : ∀ (φ : Test U), ∫ (T : Fld U), cis (T φ) ∂Q = charGaussian (MP φ) (greenCov (points D) ⇑φ ⇑φ)
+ξ : Measure (Fld U)
+hξ : IsProbabilityMeasure ξ
+hξG : IsZBGFFExtOn D U id ξ
+hQEq : Q = Measure.map (fun T => T + MP) ξ
+γ : Measure PlaneField
+hγ : IsProbabilityMeasure γ
+hγG : IsZBGFFExtOn D ⊤ id γ
+hγEq : Q = Measure.map (fun T => restrictDist U T + MP) γ
+this✝¹ : IsProbabilityMeasure Q := hQ
+this✝ : IsProbabilityMeasure ξ := hξ
+this : IsProbabilityMeasure γ := hγ
+hW₀ : Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.A) id ⇑(G.planeGlue Lw)
+hP₀ : Given (gffLaw U m) (restrictDist G.A) id ⇑(G.properGlue Lp)
+hWK : Given (Measure.map (fun T => T + MW) ν) (restrictDist G.A) id ⇑(G.planeGlue Lw)
+hPK : Given (Measure.map (fun T => T + MP) ξ) (restrictDist G.A) id ⇑(G.properGlue Lp)
+hWext : Given (Measure.map (fun T => T + MW) ν) (restrictDist G.A) (restrictDist G.E) ⇑(Lw.comap (restrictDist G.Y) ⋯)
+left✝ :
+  ∀ᵐ (x : DistOn G.A) ∂Measure.map (restrictDist G.A) (Measure.map (fun T => T + MW) ν),
+    (∂Measure.map (restrictDist G.Y)
+                (Measure.map (restrictDist G.A)
+                  (gffLaw U
+                    m))/∂Measure.map (restrictDist G.Y)
+                (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+            restrictDist G.Y)
+          x ≠
+        0 ∧
+      (∂Measure.map (restrictDist G.Y)
+                (Measure.map (restrictDist G.A)
+                  (gffLaw U
+                    m))/∂Measure.map (restrictDist G.Y)
+                (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+            restrictDist G.Y)
+          x ≠
+        ∞
+hRN :
+  ∂Measure.map (restrictDist G.A)
+        (gffLaw U
+          m)/∂Measure.map (restrictDist G.A)
+        (Measure.map (model 1 h) (P.prod ℙ)) =ᵐ[Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))]
+    ∂Measure.map (restrictDist G.Y)
+          (Measure.map (restrictDist G.A)
+            (gffLaw U
+              m))/∂Measure.map (restrictDist G.Y)
+          (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+      restrictDist G.Y
+c : ℝ
+hc : 0 < c
+hSeam :
+  (Measure.map (restrictDist G.A) (Measure.map (fun T => T + MW) ν)).withDensity
+      (∂Measure.map (restrictDist G.Y)
+            (Measure.map (restrictDist G.A)
+              (gffLaw U
+                m))/∂Measure.map (restrictDist G.Y)
+            (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+        restrictDist G.Y) =
+    ENNReal.ofReal c • Measure.map (restrictDist G.A) (Measure.map (fun T => T + MP) ξ)
+φ : Test U
+hfm : Measurable fun g => g φ
+he : ((fun g => g φ) ∘ fun g => g + MP) = (fun x => x + MP φ) ∘ fun g => g φ
+⊢ Measure.map ((fun x => x + MP φ) ∘ fun g => g φ) ξ =
+    gaussianReal (MP φ) (greenCov (points U \ e.trace s) ⇑φ ⇑φ).toNNReal

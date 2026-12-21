@@ -1,0 +1,285 @@
+commit 429105c143b827a85aff98a5cf380784c9230976
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:00:55 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:00:55 2026 -0500
+
+    Verify regularized angle generator bounds and actual noncollision integrability.
+
+diff --git a/IGBlueprint/Lib/N21_3AngleBound.lean b/IGBlueprint/Lib/N21_3AngleBound.lean
+new file mode 100644
+index 00000000..ef10e787
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3AngleBound.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N21_3AngleLimits
++
++set_option autoImplicit false
++noncomputable section
++open scoped Real
++namespace IGBlueprint.Lib.N21_3
++
++/-- Uniform bounds for the regularized angle generator and noise on the
++endpoint window `0 < 1-cos θ ≤ 1`. -/
++theorem angle_bound {c d : ℝ} (hc : 0<c) (hd : 0<d) (b θ ε : ℝ) (hε : 0<ε) (hε1 : ε≤1/4)
++    (hy : 0<1-Real.cos θ) (hy1 : 1-Real.cos θ≤1) :
++    |angleGen c d b θ ε|≤(2*(2*d/c+1/(2*c^2)+|b|/c)+8/c^2)*(Real.sqrt (1-Real.cos θ))⁻¹ ∧
++    |angleNoise c θ ε|≤4/c := by
++  let y := 1-Real.cos θ
++  let z := angleDen θ ε
++  let r := Real.sqrt y
++  have hr : 0<r := Real.sqrt_pos.2 hy
++  have hrsq : r^2=y := Real.sq_sqrt hy.le
++  have hzs : z^2=(y+ε)*(2-y-ε) := by unfold z angleDen;rw [Real.sq_sqrt (by nlinarith [hy,hy1,hε])];unfold y;ring
++  have hz : 0<z := by unfold z angleDen;apply Real.sqrt_pos.2;rw [show 1-Real.cos θ=y from rfl,show 1+Real.cos θ-ε=2-y-ε by unfold y;ring];exact mul_pos (by linarith) (by linarith)
++  have hz2 : y≤2*z^2 := by rw [hzs];nlinarith [mul_nonneg (show 0≤y+ε by linarith) (show 0≤(2-y-ε)-1/2 by linarith)]
++  have hzr : r≤2*z := by
++    by_contra! h
++    have hh := pow_lt_pow_left₀ h (by positivity : 0≤2*z) (by norm_num : (2:ℕ)≠0)
++    nlinarith
++  have hss : |Real.sin θ|≤2*r := by
++    have he : Real.sin θ^2=y*(2-y) := (Y_bracket θ).symm
++    by_contra! h
++    have hh := pow_lt_pow_left₀ h (by positivity : 0≤2*r) (by norm_num : (2:ℕ)≠0)
++    rw [sq_abs] at hh
++    nlinarith [sq_nonneg y]
++  have hinv : z⁻¹≤2*r⁻¹ := by
++    rw [← div_eq_mul_inv,← one_div]
++    apply (div_le_div_iff₀ hz hr).2
++    linarith
++  let β := d/c*(1+Real.cos θ)+Real.cos θ/(2*c^2)+b/c*Real.sin θ
++  let C := 2*d/c+1/(2*c^2)+|b|/c
++  have hβ : |β|≤C := by
++    unfold β C
++    refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add ?_ ?_)) ?_)
++    · rw [abs_mul,abs_of_pos (div_pos hd hc),abs_of_nonneg (by linarith [Real.neg_one_le_cos θ] : 0≤1+Real.cos θ)]
++      calc d/c*(1+Real.cos θ)≤d/c*2 := mul_le_mul_of_nonneg_left (by linarith [Real.cos_le_one θ]) (div_nonneg hd.le hc.le)
++        _ = 2*d/c := by ring
++    · rw [abs_div,abs_of_pos (by positivity : 0<2*c^2)]
++      exact div_le_div_of_nonneg_right (Real.abs_cos_le_one θ) (by positivity)
++    · rw [abs_mul,abs_div,abs_of_pos hc]
++      exact (mul_le_mul_of_nonneg_left (Real.abs_sin_le_one θ) (div_nonneg (abs_nonneg b) hc.le)).trans (by simp)
++  have hC : 0≤C := (abs_nonneg _).trans hβ
++  have hcoef : |ε-Real.cos θ|≤1 := by
++    rw [abs_le]
++    constructor <;> linarith [Real.cos_le_one θ]
++  have hnoise : |angleNoise c θ ε|≤4/c := by
++    unfold angleNoise
++    change |(-Real.sin θ/c)/z|≤4/c
++    rw [abs_div,abs_div,abs_neg,abs_of_pos hc,abs_of_pos hz]
++    have h₁ : |Real.sin θ|≤4*z := hss.trans (by linarith)
++    calc |Real.sin θ|/c/z≤(4*z)/c/z := div_le_div_of_nonneg_right (div_le_div_of_nonneg_right h₁ hc.le) hz.le
++      _ = 4/c := by field_simp [hz.ne'] <;> ring
++  refine ⟨?_,hnoise⟩
++  unfold angleGen
++  change |β/z+(1/2)*(ε-Real.cos θ)/z^3*(-Real.sin θ/c)^2|≤_
++  refine (abs_add_le _ _).trans ?_
++  have hfirst : |β/z|≤2*C*r⁻¹ := by
++    rw [abs_div,abs_of_pos hz,div_eq_mul_inv]
++    exact (mul_le_mul hβ hinv (inv_nonneg.2 hz.le) hC).trans (by ring_nf;exact le_rfl)
++  have hsecond : |(1/2)*(ε-Real.cos θ)/z^3*(-Real.sin θ/c)^2|≤8/c^2*r⁻¹ := by
++    rw [abs_mul,abs_div,abs_mul,abs_of_nonneg (by norm_num : 0≤(1/2:ℝ)),abs_of_pos (pow_pos hz 3),abs_of_nonneg (sq_nonneg (-Real.sin θ/c)),div_pow,neg_sq]
++    have hsin2 : Real.sin θ^2≤2*y := by nlinarith [Y_bracket θ,sq_nonneg y]
++    have h₁ : Real.sin θ^2≤4*z^2 := hsin2.trans (by linarith)
++    calc (1/2)*|ε-Real.cos θ|/z^3*(Real.sin θ^2/c^2) ≤ (1/2)*1/z^3*(4*z^2/c^2) := by gcongr
++      _ = (2/c^2)*z⁻¹ := by field_simp [hc.ne',hz.ne'];ring
++      _ ≤ (2/c^2)*(2*r⁻¹) := mul_le_mul_of_nonneg_left hinv (by positivity)
++      _ = 4/c^2*r⁻¹ := by ring
++      _ ≤ 8/c^2*r⁻¹ := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by norm_num) (sq_nonneg _)) (inv_nonneg.2 hr.le)
++  have hh := add_le_add hfirst hsecond
++  change _≤(2*C+8/c^2)*r⁻¹
++  nlinarith only [hh]
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3AngleCalc.lean b/IGBlueprint/Lib/N21_3AngleCalc.lean
+new file mode 100644
+index 00000000..1c3e6ec6
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3AngleCalc.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N21_3GapIto
++import IGBlueprint.Lib.N21_3AngleReg
++import IGBlueprint.Lib.N21_3AngleLimits
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart
++
++def angleCenterMap (g : ℝ → ℝ) (lmb : ℝ) (x : Fin 2 → ℝ) := g (x 1)+lmb*x 0
++
++theorem fderiv_angleCenterMap {g : ℝ → ℝ} (hg : Differentiable ℝ g) (lmb : ℝ) (x v : Fin 2 → ℝ) :
++    fderiv ℝ (angleCenterMap g lmb) x v=deriv g (x 1)*v 1+lmb*v 0 := by
++  let l : (Fin 2→ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 1
++  let m : (Fin 2→ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 0
++  have hd := ((hg (x 1)).hasDerivAt.comp_hasFDerivAt x (l.hasFDerivAt (x:=x))).add ((m.hasFDerivAt (x:=x)).const_mul lmb)
++  have hh := hd.congr_of_eventuallyEq (show angleCenterMap g lmb =ᶠ[𝓝 x] _ from Eventually.of_forall fun _=>rfl)
++  rw [hh.fderiv]
++  simp [l,m,ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply]
++
++theorem fderiv2_angleCenterMap {g : ℝ → ℝ} (hg : ContDiff ℝ 3 g) (lmb : ℝ) (x v : Fin 2→ℝ) :
++    fderiv ℝ (fderiv ℝ (angleCenterMap g lmb)) x v v=deriv (deriv g) (x 1)*(v 1)^2 := by
++  let l : (Fin 2→ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 1
++  have hF : ContDiff ℝ 3 (angleCenterMap g lmb) := (hg.comp (contDiff_apply ℝ ℝ 1)).add (contDiff_const.mul (contDiff_apply ℝ ℝ 0))
++  have hgd : ContDiff ℝ 2 (deriv g) := hg.deriv'
++  have hf : DifferentiableAt ℝ (fderiv ℝ (angleCenterMap g lmb)) x := ((hF.fderiv_right (show (2:WithTop ℕ∞)+1≤3 by norm_num)).differentiable (by norm_num)) x
++  have hd := hf.hasFDerivAt.clm_apply (hasFDerivAt_const v x)
++  have he : (fun y=>fderiv ℝ (angleCenterMap g lmb) y v)=(fun y=>deriv g (l y)*v 1+lmb*v 0) := by
++    funext y
++    exact fderiv_angleCenterMap (hg.differentiable (by norm_num)) lmb y v
++  have hh := (((hgd.differentiable (by norm_num) (l x)).hasDerivAt.comp_hasFDerivAt x l.hasFDerivAt).mul_const (v 1)).add_const (lmb*v 0)
++  have hhEq := congrArg (fun F : (Fin 2→ℝ) → ℝ=>fderiv ℝ F x v) he
++  have hh' := hh.congr_of_eventuallyEq (show (fun y=>deriv g (l y)*v 1+lmb*v 0) =ᶠ[𝓝 x] _ from Eventually.of_forall fun y=>rfl)
++  rw [hd.fderiv,hh'.fderiv] at hhEq
++  simpa [l,ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,pow_two,mul_assoc,mul_comm,mul_left_comm] using hhEq
++
++theorem angleCenter_active_gen_noise (p : Seed) {ε : ℝ} (hε : 0<ε) (hε1 : ε≤1/4) (e : PlaneRay) (u lmb : ℝ)
++    (x : Fin 2→ℝ) (hY : x 1=1-Real.cos (e.X u)) (hy : x 1∈Icc 0 1) :
++    itoGen (angleCenterMap (angleReg ε hε) lmb) x (gapDriftVec p e u) (fun i j=>gapNoiseVec p e u i*gapNoiseVec p e u j)=
++      angleGen (cc p) (cc p+uu p) p.b (e.X u) ε ∧
++    fderiv ℝ (angleCenterMap (angleReg ε hε) lmb) x (gapNoiseVec p e u)=angleNoise (cc p) (e.X u) ε+lmb := by
++  have hg := contDiff_angleReg hε hε1
++  have hder := angleReg_eval_derivs hε hε1 hy
++  dsimp only at hder
++  constructor
++  · rw [itoGen_rank_one,fderiv_angleCenterMap (hg.differentiable (by norm_num)),fderiv2_angleCenterMap hg,hder.2.1,hder.2.2]
++    simp [gapDriftVec,gapNoiseVec,angleGen,angleDen,gapDrift,gapNoise,hY]
++    ring
++  · rw [fderiv_angleCenterMap (hg.differentiable (by norm_num)),hder.2.1]
++    simp [gapNoiseVec,angleNoise,angleDen,gapNoise,hY]
++    ring
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3NoCollision.lean b/IGBlueprint/Lib/N21_3NoCollision.lean
+new file mode 100644
+index 00000000..4bba612e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3NoCollision.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N21_3GapInv
++import IGBlueprint.Lib.N21_3CoherentContinuity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart
++
++theorem cos_ne_one_interior {θ : ℝ} (hθ : θ∈Icc 0 (2*π)) (hne : Real.cos θ≠1) : θ∈Ioo 0 (2*π) := by
++  refine ⟨lt_of_le_of_ne hθ.1 (fun h=>hne (by rw [←h,Real.cos_zero])),lt_of_le_of_ne hθ.2 (fun h=>hne (by rw [h,Real.cos_two_pi]))⟩
++
++theorem reciprocal_angle_le_sqrtGap {θ : ℝ} (hθ : θ∈Ioo 0 (2*π)) :
++    θ⁻¹≤(Real.sqrt (1-Real.cos θ))⁻¹ ∧ (2*π-θ)⁻¹≤(Real.sqrt (1-Real.cos θ))⁻¹ := by
++  have hhalf : θ/2∈Ioo 0 π := ⟨by linarith [hθ.1],by linarith [hθ.2]⟩
++  have hs : 0<Real.sin (θ/2) := Real.sin_pos_of_pos_of_lt_pi hhalf.1 hhalf.2
++  have he : 1-Real.cos θ=2*Real.sin (θ/2)^2 := by
++    nth_rw 1 [show θ=2*(θ/2) from by ring]
++    rw [Real.cos_two_mul]
++    nlinarith [Real.sin_sq_add_cos_sq (θ/2)]
++  have hpos : 0<1-Real.cos θ := by rw [he];positivity
++  have hsin₁ := Real.sin_le (by linarith [hθ.1] : 0≤θ/2)
++  have hsin₂ := Real.sin_le (by linarith [hθ.2] : 0≤π-θ/2)
++  rw [Real.sin_pi_sub] at hsin₂
++  have hsq := Real.sq_sqrt hpos.le
++  have h1 : Real.sqrt (1-Real.cos θ)≤θ := by
++    apply le_of_sq_le_sq _ hθ.1.le
++    rw [hsq,he]
++    nlinarith [mul_nonneg hs.le (sub_nonneg.2 hsin₁),mul_nonneg (by linarith [hθ.1] : 0≤θ/2) (sub_nonneg.2 hsin₁)]
++  have h2 : Real.sqrt (1-Real.cos θ)≤2*π-θ := by
++    apply le_of_sq_le_sq _ (sub_nonneg.2 hθ.2.le)
++    rw [hsq,he]
++    nlinarith [mul_nonneg hs.le (sub_nonneg.2 hsin₂),mul_nonneg (by linarith [hθ.2] : 0≤π-θ/2) (sub_nonneg.2 hsin₂)]
++  exact ⟨(inv_le_inv₀ hθ.1 (Real.sqrt_pos.2 hpos)).2 h1,(inv_le_inv₀ (sub_pos.2 hθ.2) (Real.sqrt_pos.2 hpos)).2 h2⟩
++
++/-- The actual path has locally integrable reciprocal forces, including at
++collisions, on every surviving localization. -/
++theorem ae_noCollision_of_gapData {p : Seed} (hp : p.good) (hu : uu p≠0)
++    {J : Measure (PlanePair p)} [IsProbabilityMeasure J] {S : Set (PlanePair p)} (hS : MeasurableSet S)
++    {τ : PlanePair p → ℝ≥0} (hτm : Measurable τ) {T : ℝ≥0} (hτT : ∀ x,τ x≤T)
++    {L : ℝ → PlanePair p → ℝ} (hSa : ∀ x∈S,x.1.admissible)
++    {M : Fin 2 → ℝ≥0 → PlanePair p → ℝ} {K : ℝ}
++    (hData : ItoData J (recFiltNN J p.ρ) (fun t x i=>gapTransform p i (slopeProcess S τ L t x)) M
++      (fun i u x=>if chartActive S τ u x then gapDriftVec p x.1 u i else 0)
++      (fun i j u x=>if chartActive S τ u x then gapNoiseVec p x.1 u i*gapNoiseVec p x.1 u j else 0) K) :
++    ∀ᵐ x∂J,x∈S→τ x=T→noCollisionTime (fun t=>x.1.X t) T := by
++  filter_upwards [ae_gap_zero_occupation (T:=T) hp hu hData,ae_gap_sqrt_inv_integrable hp hu hS hτm hτT hSa hData] with x hO hI hx ht
++  have he := hSa x hx
++  have hxc := continuous_X_of_admissible he
++  have hin : ∀ᵐ u ∂volume.restrict (Icc 0 (T:ℝ)),x.1.X u∈Ioo 0 (2*π) := by
++    filter_upwards [hO hx ht] with u hu
++    exact cos_ne_one_interior (by simpa [fullTurn] using ((he.2 u).1.2.2.2 u le_rfl).1) hu
++  have hi := hI hx ht
++  have huI : uIoc 0 (T:ℝ)=Ioc 0 (T:ℝ) := uIoc_of_le T.2
++  have hin' : ∀ᵐ u ∂volume.restrict (uIoc 0 (T:ℝ)),x.1.X u∈Ioo 0 (2*π) := by rwa [huI,restrict_Ioc_eq_restrict_Icc]
++  refine ⟨?_,?_,?_⟩
++  · filter_upwards [hin,ae_restrict_mem measurableSet_Icc] with u hu hu'
++    simpa [Real.coe_toNNReal _ hu'.1] using hu
++  · have hh := hi.mono_fun hxc.measurable.inv.aestronglyMeasurable (hin'.mono fun u hu=>by
++        change ‖(x.1.X u)⁻¹‖≤‖(Real.sqrt (1-Real.cos (x.1.X u)))⁻¹‖
++        rw [Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.2 hu.1.le),Real.norm_eq_abs,abs_of_nonneg (by positivity)]
++        exact (reciprocal_angle_le_sqrtGap hu).1)
++    refine hh.congr_ae ?_
++    filter_upwards [ae_restrict_mem measurableSet_uIoc] with u hu
++    rw [huI] at hu
++    simp [Real.coe_toNNReal _ hu.1.le]
++  · have hh := hi.mono_fun ((measurable_const.sub hxc.measurable).inv.aestronglyMeasurable) (hin'.mono fun u hu=>by
++        change ‖(2*π-x.1.X u)⁻¹‖≤‖(Real.sqrt (1-Real.cos (x.1.X u)))⁻¹‖
++        rw [Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.2 (sub_nonneg.2 hu.2.le)),Real.norm_eq_abs,abs_of_nonneg (by positivity)]
++        exact (reciprocal_angle_le_sqrtGap hu).2)
++    refine hh.congr_ae ?_
++    filter_upwards [ae_restrict_mem measurableSet_uIoc] with u hu
++    rw [huI] at hu
++    simp [Real.coe_toNNReal _ hu.1.le]
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3ScalarIto.lean b/IGBlueprint/Lib/N21_3ScalarIto.lean
+new file mode 100644
+index 00000000..91c20d4a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ScalarIto.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N21_3SmoothBounded
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open Semimart
++
++theorem scalar_ItoData_bounds {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {ι : Type} [Fintype ι] [DecidableEq ι]
++    {X : ℝ≥0 → Ω → ι → ℝ} {M : ι → ℝ≥0 → Ω → ℝ} {b : ι → ℝ → Ω → ℝ}
++    {a : ι → ι → ℝ → Ω → ℝ} {K : ℝ} (h : ItoData P F X M b a K) {T : ℝ≥0}
++    (hbT : ∀ i u x,(T:ℝ)<u→b i u x=0) (haT : ∀ i j u x,(T:ℝ)<u→a i j u x=0)
++    (hpsd : ∀ u x (v : ι→ℝ),0≤∑ i,∑ j,a i j u x*(v i*v j))
++    {R : ℝ} (hR : 0≤R) (hX : ∀ t x,‖X t x‖≤R) {g : (ι→ℝ)→ℝ} (hg : ContDiff ℝ 3 g) :
++    let N := itoProc g X b a
++    let α (u : ℝ) (x : Ω) := brGen g g (X u.toNNReal x) (fun i j=>a i j u x)
++    let A (t : ℝ≥0) (x : Ω) := ∫ u in (0:ℝ)..t,α u x
++    Martingale N F P ∧ Martingale (fun t x=>N t x^2-A t x) F P ∧
++    (∀ x,Continuous (N · x)) ∧ (∀ x,Continuous (A · x)) ∧ (∀ x,Monotone (A · x)) ∧
++    ∃ C D,(∀ t x,|N t x|≤C) ∧ ∀ t x,|A t x|≤D := by
++  intro N α A
++  obtain ⟨K',h'⟩ := ItoData_comp_smooth_bdd h hbT haT hpsd hR hX (κ:=Fin 1) (f:=fun _=>g) (fun _=>hg)
++  have hαm (x : Ω) : Measurable fun u=>α u x := h'.a_meas 0 0 x
++  have hαb (u : ℝ) (x : Ω) : |α u x|≤K' := h'.a_bdd 0 0 u x
++  have hα0 (u : ℝ) (x : Ω) : 0≤α u x := h'.a_nonneg 0 u x
++  have hαT (u : ℝ) (x : Ω) (hu : (T:ℝ)<u) : α u x=0 := by simp [α,brGen,haT,hu]
++  have hi (x : Ω) (s t : ℝ) : IntervalIntegrable (fun u=>α u x) volume s t := intervalIntegrable_of_bdd (hαm x) (fun u=>hαb u x) s t
++  refine ⟨h'.mart 0,?_,h'.cont 0,?_,?_,K',K'*T,h'.bdd 0,?_⟩
++  · simpa [sq,A,N,α,Ab] using h'.bracket 0 0
++  · intro x
++    exact (intervalIntegral.continuous_primitive (hi x) 0).comp NNReal.continuous_coe
++  · intro x s t hst
++    have he := intervalIntegral.integral_add_adjacent_intervals (hi x 0 s) (hi x s t)
++    have hn := intervalIntegral.integral_nonneg (μ:=volume) (NNReal.coe_le_coe.2 hst) (fun u _=>hα0 u x)
++    change (∫ u in (0:ℝ)..s,α u x)≤∫ u in (0:ℝ)..t,α u x
++    linarith
++  · intro t x
++    exact abs_integral_le_of_vanish (hαm x) (fun u=>hαb u x) (fun u hu=>hαT u x hu) t
++
++end IGBlueprint.Lib.N21_3

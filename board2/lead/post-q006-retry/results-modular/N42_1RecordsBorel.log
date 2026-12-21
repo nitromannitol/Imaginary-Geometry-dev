@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1RecordsBorel.recordsOnly_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordsBorel.measurableSet_recordsOnly' depends on axioms: [propext, Classical.choice, Quot.sound]

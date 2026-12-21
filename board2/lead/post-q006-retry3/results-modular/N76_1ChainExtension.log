@@ -1,0 +1,7 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N76_1ChainExtension.lean:22:47: warning: Variable name `hC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'IGBlueprint.Lib.N76_1ChainExtension.exists_extension' depends on axioms: [propext, Classical.choice, Quot.sound]

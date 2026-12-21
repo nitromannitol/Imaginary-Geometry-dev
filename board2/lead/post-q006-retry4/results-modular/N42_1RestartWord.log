@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N42_1RestartWord.measurable_finiteWord' depends on axioms: [propext, Classical.choice, Quot.sound]

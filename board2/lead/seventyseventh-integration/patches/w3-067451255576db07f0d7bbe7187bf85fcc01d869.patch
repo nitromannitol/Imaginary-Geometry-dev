@@ -1,0 +1,1336 @@
+commit 067451255576db07f0d7bbe7187bf85fcc01d869
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Mon Dec 21 00:22:56 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Mon Dec 21 00:22:56 2026 -0500
+
+    Prove intermediate driver and actual bank transport lemmas for 3.2
+
+diff --git a/IGBlueprint/Lib/N3_2AxisClockGap.lean b/IGBlueprint/Lib/N3_2AxisClockGap.lean
+new file mode 100644
+index 0000000..4279dff
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2AxisClockGap.lean
+@@ -0,0 +1,105 @@
++import IGBlueprint.Lib.N3_2ZhanRetargetAxis
++import InteractingSLE.Spec.Zhan.TargetChangeProcessBrownianGood
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE InteractingSLE.Zhan.Retarget
++
++/-- The two actual retargeted scalar gaps in the original clock. The old
++target is at β, and the retained force gap is the Möbius cross-ratio
++multiple of the original first gap. -/
++theorem axis_clock_gaps {d : ℝ} (hd : 0<d)
++    {w : ℝ≥0  →  ℝ} {v : Fin 2  →  ℝ≥0  →  ℝ} {vL : Fin 0  →  ℝ≥0  →  ℝ}
++    {T : ℝ≥0∞} (hsep : SepUpTo w (v 1) T)
++    {t : ℝ≥0} (ht : (t:ℝ≥0∞)<T) :
++    let u := (clk (rate d w (v 1)) t).toNNReal
++    let xR : Fin (1+1+0)  →  ℝ := ![0,d]
++    let H := newW (j:=1) (m:=0) xR w v u-newVL (j:=1) (m:=0) xR w vL v 0 u
++    let K := newVR (j:=1) (m:=0) xR w v 0 u-newW (j:=1) (m:=0) xR w v u
++    H=alpha d w (v 1) t/(v 1 t-w t) ∧
++      (v 0 t<v 1 t  →  K=H*(v 0 t-w t)/(v 1 t-v 0 t)) := by
++  intro u xR H K
++  have hR := (hsep.isSep_of_lt ht).isRate hd
++  have hmem : (t:ℝ)∈Icc (0:ℝ) t := ⟨t.2,le_rfl⟩
++  have hpos := (hsep.isSep_of_lt ht).pos t hmem
++  have hW : newW (j:=1) (m:=0) xR w v u=mob d w (v 1) t (w t) := by
++    unfold newW
++    change newPath d w (v 1) (mobPath d w (v 1) w) u=_
++    rw [newPath_clk hR _ hmem]
++    simp [mobPath]
++  have hL : newVL (j:=1) (m:=0) xR w vL v 0 u=beta d w (v 1) t := by
++    rw [show (0:Fin 1)=Fin.natAdd 0 (0:Fin 1) from rfl,newVL_natAdd_zero]
++    change newPath d w (v 1) (beta d w (v 1)) u=_
++    rw [newPath_clk hR _ hmem]
++  have hV : newVR (j:=1) (m:=0) xR w v 0 u=mob d w (v 1) t (v 0 t) := by
++    unfold newVR
++    change newPath d w (v 1) (mobPath d w (v 1) (v 0)) u=_
++    rw [newPath_clk hR _ hmem]
++    simp [mobPath]
++  have hY : 0<v 1 t-w t := by simpa [gap] using hpos
++  have hH : H=alpha d w (v 1) t/(v 1 t-w t) := by
++    dsimp [H]
++    rw [hW,hL]
++    simp [mob]
++  refine ⟨hH,fun hD=>?_⟩
++  dsimp [K]
++  rw [hV,hW,hH]
++  simp only [mob,Real.toNNReal_coe]
++  field_simp [hY.ne',sub_ne_zero.mpr hD.ne']
++  ring
++
++/-- Compact full-time gaps of the global axis continuation yield the
++actual old-target compact bounds throughout any finite retargeted horizon. -/
++theorem axis_compact_old_target {S : ℝ≥0} {w l : ℝ≥0  →  ℝ}
++    (hw : Continuous w) (hl : Continuous l) (h0 : l 0<w 0)
++    (hpos : ∀ t : ℝ≥0,0<t  →  l t<w t) :
++    ∃ m M : ℝ,0<m ∧ 0<M ∧ ∀ t∈Icc (0:ℝ≥0) S,m≤w t-l t ∧ w t-l t≤M := by
++  have hnon : (Icc (0:ℝ≥0) S).Nonempty := ⟨0,le_rfl,zero_le⟩
++  obtain ⟨a,ha,hmin⟩ := isCompact_Icc.exists_isMinOn hnon (hw.sub hl).continuousOn
++  obtain ⟨b,hb,hmax⟩ := isCompact_Icc.exists_isMaxOn hnon (hw.sub hl).continuousOn
++  have hp (t : ℝ≥0) : 0<w t-l t := by
++    rcases eq_zero_or_pos t with h|h
++    · rw [h]; exact sub_pos.mpr h0
++    · exact sub_pos.mpr (hpos t h)
++  exact ⟨w a-l a,w b-l b,hp a,hp b,fun t ht=>⟨hmin ht,hmax ht⟩⟩
++
++/-- The actual retained mark cannot meet the original target at a time
++when both transformed gaps remain bounded. Positive lower bounds on
++both transformed gaps give positive lower bounds on the original first
++and intermark gaps. -/
++theorem original_axis_gaps_lower {X D H K m M n N l : ℝ}
++    (hX : 0≤X) (hD : 0<D) (hm : 0<m) (hn : 0<n)
++    (hH : m≤H) (hHM : H≤M) (hK : n≤K) (hKN : K≤N)
++    (hl : l≤X+D) (he : K=H*X/D) :
++    l*n/(M+N)≤X ∧ l*m/(M+N)≤D := by
++  have hHp : 0<H := hm.trans_le hH
++  have hKp : 0<K := hn.trans_le hK
++  have hS : 0<H+K := by positivity
++  have hSN : 0<M+N := by linarith
++  have hKD : K*D=H*X := (eq_div_iff hD.ne').1 he
++  have hx : X=(X+D)*K/(H+K) := by
++    apply (eq_div_iff hS.ne').2
++    nlinarith
++  have hd : D=(X+D)*H/(H+K) := by
++    apply (eq_div_iff hS.ne').2
++    nlinarith
++  have hsum : 0≤X+D := add_nonneg hX hD.le
++  have hsle : H+K≤M+N := add_le_add hHM hKN
++  constructor
++  · rw [hx]
++    calc l*n/(M+N)≤((X+D)*K)/(M+N) :=
++      div_le_div_of_nonneg_right ((mul_le_mul_of_nonneg_right hl hn.le).trans
++        (mul_le_mul_of_nonneg_left hK hsum)) hSN.le
++    _≤((X+D)*K)/(H+K) :=
++      div_le_div_of_nonneg_left (mul_nonneg hsum hKp.le) hS hsle
++  · rw [hd]
++    calc l*m/(M+N)≤((X+D)*H)/(M+N) :=
++      div_le_div_of_nonneg_right ((mul_le_mul_of_nonneg_right hl hm.le).trans
++        (mul_le_mul_of_nonneg_left hH hsum)) hSN.le
++    _≤((X+D)*H)/(H+K) :=
++      div_le_div_of_nonneg_left (mul_nonneg hsum hHp.le) hS hsle
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2AxisContinuation.lean b/IGBlueprint/Lib/N3_2AxisContinuation.lean
+new file mode 100644
+index 0000000..1c25e5a
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2AxisContinuation.lean
+@@ -0,0 +1,65 @@
++import InteractingSLE.Spec.Sec2.Assembly2Exist
++import InteractingSLE.Spec.Sec2.Assembly2UpTo
++import InteractingSLE.Spec.Sec4.RepulsionNoncollision
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE InteractingSLE.Sec2
++
++/-- A separated ordered admissible local evolution agrees with a continuous
++global same-noise integrated evolution whose gaps are strictly positive at
++every positive time. -/
++theorem local_axis_global_extension {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {k : ℝ} (hk : 0<k)
++    {nL nR : ℕ} {xL : Fin nL  →  ℝ} {xR : Fin nR  →  ℝ}
++    {ρL : Fin nL  →  ℝ} {ρR : Fin nR  →  ℝ}
++    (hsep : ∀ i j,xL i<xR j) (hord : IsOrderedForceWord xL xR)
++    (hthr : ¬ ForceWord.ThresholdCondition ρL ρR 0 xL xR)
++    (hadm : Sec4.HasAdmissiblePartialSums k ρL ρR xL xR)
++    {W B : ℝ≥0  →  Ω  →  ℝ} {VL : Fin nL  →  ℝ≥0  →  Ω  →  ℝ}
++    {VR : Fin nR  →  ℝ≥0  →  Ω  →  ℝ} {τ : Ω  →  ℝ≥0∞}
++    (h : IsSLEEvolutionUpTo k xL xR ρL ρR P 𝓕 W VL VR B τ)
++    (hBc : ∀ ω,Continuous (B · ω)) :
++    ∀ᵐ ω ∂P,∃ (w : ℝ≥0  →  ℝ) (l : Fin nL  →  ℝ≥0  →  ℝ) (r : Fin nR  →  ℝ≥0  →  ℝ),
++      Continuous w ∧ (∀ i,Continuous (l i)) ∧ (∀ j,Continuous (r j)) ∧
++      (∀ t : ℝ≥0,0<t  →  (∀ i,l i t<w t) ∧ ∀ j,w t<r j t) ∧
++      w 0=0 ∧ (∀ i,l i 0=xL i) ∧ (∀ j,r j 0=xR j) ∧
++      ∀ t : ℝ≥0,(t:ℝ≥0∞)<τ ω  →
++        W t ω=w t ∧ (∀ i,VL i t ω=l i t) ∧ ∀ j,VR j t ω=r j t := by
++  let s : Assembly2.MWord nL nR := (xL,xR)
++  have hs : Assembly2.GoodWord ρL ρR s := ⟨hsep,hord,hthr⟩
++  have hBU := Ito.isFilteredBrownianReal_usualAugmentation h.brownian
++  have hBm (t : ℝ≥0) : Measurable (B t) := (h.brownian.2.1 t).mono (𝓕.le t) le_rfl
++  have hpos : Assembly2.HasPosLife k ρL ρR P B :=
++    Assembly2.hasPosLife hk h.brownian.1.toIsPreBrownianReal (measurable_pi_iff.2 hBm)
++  let W' := fun t ω => Assembly.cw (Assembly2.codeProc k ρL ρR s B ω) t
++  let VL' := fun i t ω => Assembly.cvL (Assembly2.codeProc k ρL ρR s B ω) i t
++  let VR' := fun j t ω => Assembly.cvR (Assembly2.codeProc k ρL ρR s B ω) j t
++  let ζ := Assembly2.lifeProc k ρL ρR s B
++  have he : IsIntegratedSLEEvolution k xL xR ρL ρR P (usualAugmentation 𝓕 P) W' VL' VR' B ζ :=
++    Assembly2.isIntegratedSLEEvolution_codeProc hpos hs hBU hBc
++  have h6 := Sec4.aux6Statement hk xL xR ρL ρR P (usualAugmentation 𝓕 P) W' VL' VR' B ζ hord hadm he
++  filter_upwards [h.ae_path,he.ae_isIntegratedSLEPath,h6] with ω hp hp' ⟨htop,hstrict⟩
++  have hlocal := hp'.isSLEPathUpTo (show τ ω≤ζ ω by rw [htop]; exact le_top)
++  have hag (t : ℝ≥0) (ht : (t:ℝ≥0∞)<τ ω) :=
++    UpTo.agree_of_lt_min hsep hp hp.driverEq hlocal hlocal.driverEq (lt_min ht ht)
++  have hfull := hp'.isSLEPathUpTo (le_refl (ζ ω))
++  have hW' : Continuous (W' · ω) := by
++    have H := hfull.continuousOn_w
++    rw [htop] at H
++    simpa using H
++  have hVL' (i : Fin nL) : Continuous (VL' i · ω) := by
++    have H := hfull.continuousOn_vL i
++    rw [htop] at H
++    simpa using H
++  have hVR' (j : Fin nR) : Continuous (VR' j · ω) := by
++    have H := hfull.continuousOn_vR j
++    rw [htop] at H
++    simpa using H
++  exact ⟨(W' · ω),(fun i t=>VL' i t ω),(fun j t=>VR' j t ω),
++    hW',hVL',hVR',hstrict,hfull.w_zero,hfull.vL_zero,hfull.vR_zero,hag⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2AxisOldTarget.lean b/IGBlueprint/Lib/N3_2AxisOldTarget.lean
+new file mode 100644
+index 0000000..aea9a25
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2AxisOldTarget.lean
+@@ -0,0 +1,52 @@
++import IGBlueprint.Lib.N3_2ZhanRetargetAxis
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE InteractingSLE.Sec2 InteractingSLE.Zhan.Retarget
++
++/-- The actual direct-axis law from a finite target has the single-force
++weight after the Möbius change to infinity. The transformed word retains the old target as a zero-weight mark. -/
++theorem actual_axis_retarget_with_old_target {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {k ρ d : ℝ} (hk : 0<k) (hd : 0<d)
++    {W B : ℝ≥0 → Ω → ℝ} {VL : Fin 0 → ℝ≥0 → Ω → ℝ} {VR : Fin 2 → ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞}
++    (h : IsIntegratedSLEEvolution k (Fin.elim0 : Fin 0 → ℝ) (![0,d] : Fin 2 → ℝ)
++      (Fin.elim0 : Fin 0 → ℝ) (![ρ,k-6-ρ] : Fin 2 → ℝ) P 𝓕 W VL VR B ζ) :
++    let xR : Fin (1+1+0) → ℝ := ![0,d]
++    ∃ (𝓘 : Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω × Ω)))
++      (β : ℝ≥0 → Ω × Ω → ℝ) (τ : Ω → ℝ≥0∞),
++      (∀ p,Continuous (β · p)) ∧
++      (∀ᵐ ω ∂P,τ ω=newHorizon d (fun t=>W t ω) (fun t=>VR 1 t ω)
++        (sepTime (fun t=>W t ω) (fun t=>VR 1 t ω) (ζ ω))) ∧
++      IsSLEEvolutionUpTo k (fun _ : Fin 1=>-1) (fun _ : Fin 1=>0)
++        (fun _ : Fin 1=>0) (fun _ : Fin 1=>ρ) (P.prod P) 𝓘
++        (fun u p=>newW (j:=1) (m:=0) xR (fun t=>W t p.1) (fun i t=>VR i t p.1) u)
++        (fun i u p=>newVL (j:=1) (m:=0) xR (fun t=>W t p.1) (fun i t=>VL i t p.1) (fun i t=>VR i t p.1) i u)
++        (fun i u p=>newVR (j:=1) (m:=0) xR (fun t=>W t p.1) (fun i t=>VR i t p.1) i u)
++        β (fun p=>τ p.1) := by
++  intro xR
++  have hdord : LP.IsDistinctForceWord (Fin.elim0 : Fin 0 → ℝ) xR := by
++    refine ⟨⟨fun i=>i.elim0,fun i=>i.elim0,?_,?_⟩,fun i=>i.elim0,?_⟩
++    · intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [xR,hd.le]
++    · intro i; fin_cases i <;> simp [xR,hd.le]
++    · intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [xR,hd]
++  obtain ⟨𝓘,β,τ,hβ,hhor,he⟩ := retargetEvolutionStatement P 𝓕 (Fin.elim0 : Fin 0 → ℝ) xR (Fin.elim0 : Fin 0 → ℝ) (![ρ,k-6-ρ])
++    W VL VR B ζ hk hdord le_rfl h
++  have hidx : LP.retargetIdx 1 0=(1:Fin 2) := rfl
++  have hpos : LP.retargetPos xR=d := rfl
++  have hXL : LP.retargetXL (Fin.elim0 : Fin 0 → ℝ) xR=(fun _ : Fin 1=>-1) := by
++    funext i; fin_cases i; rfl
++  have hXR : LP.retargetXR xR=(fun _ : Fin 1=>0) := by
++    funext i; fin_cases i; simp [LP.retargetXR,Sec7.targetChangeReal,hpos,xR]
++  have hρL : LP.retargetρL (j:=1) (m:=0) k (Fin.elim0 : Fin 0 → ℝ) (![ρ,k-6-ρ] : Fin 2 → ℝ)=(fun _ : Fin 1=>(0:ℝ)) := by
++    funext i; fin_cases i
++    simp [LP.retargetρL,Fin.sum_univ_two]
++  have hρR : LP.retargetρR (j:=1) (m:=0) (![ρ,k-6-ρ] : Fin 2 → ℝ)=(fun _ : Fin 1=>ρ) := by
++    funext i; fin_cases i; rfl
++  rw [hXL,hXR,hρL,hρR] at he
++  exact ⟨𝓘,β,τ,hβ,by simpa only [hidx,hpos] using hhor, he⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2BankPrefix.lean b/IGBlueprint/Lib/N3_2BankPrefix.lean
+new file mode 100644
+index 0000000..81c14e3
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2BankPrefix.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N3_2StoppedHolder
++import IGBlueprint.Lib.N3_2PrefixVisit
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B N5_3 Sec6
++open Sec7.Lemma71C Sec7.Lemma71I Sec7.Lemma71L
++open InteractingSLE.Restart.DomainMarkov
++
++/-- The two retained histories, with a dummy slot for the native
++three-curve prefix reader. -/
++def bankPrefixChart (G : (ℚ≥0→ℂ)→Curve) (s : Side) (x : ℝ) (p : Hist × Hist) : BankMap :=
++  wallChartAt s x (G p.1.2)
++
++def bankPrefixSet (G : (ℚ≥0→ℂ)→Curve) (s : Side) (x : ℝ) (r : ℝ≥0) (Q : Set ℂ) :
++    Set (Fin 2→Hist) :=
++  (fun p=>( (p 0,(0,0)),p 1)) ⁻¹'
++    prefixSet (fun z=>bankInverseValue (bankPrefixChart G s x z.1,z.2))
++      {z | bankInverseValue (bankPrefixChart G s x z.1,z.2)∈IGBlueprint.H}
++      (bankClosingPoint ∘ bankPrefixChart G s x) r Q
++
++theorem measurableSet_bankPrefixSet {G : (ℚ≥0→ℂ)→Curve} (hG : Measurable G)
++    (s : Side) (x : ℝ) (r : ℝ≥0) (Q : Set ℂ) : MeasurableSet (bankPrefixSet G s x r Q) := by
++  have hm₀ : Measurable (bankPrefixChart G s x) := (measurable_wallChartAt s x).comp (hG.comp (measurable_snd.comp measurable_fst))
++  have hm : Measurable (fun z : (Hist × Hist) × ℂ=>bankInverseValue (bankPrefixChart G s x z.1,z.2)) :=
++    measurable_bankInverseValue.comp ((hm₀.comp measurable_fst).prodMk measurable_snd)
++  have hY := measurable_bankClosingPoint.comp hm₀
++  have hP := measurableSet_prefixSet hm (hm N1_1.isOpen_H.measurableSet) hY r Q
++  exact hP.preimage (((measurable_pi_apply (0:Fin 2)).prodMk measurable_const).prodMk (measurable_pi_apply (1:Fin 2)))
++
++/-- The actual normalized branch's prefix event is read exactly from
++the stopped physical histories of the holder and neighboring curve. -/
++theorem actual_bank_prefix_event {G : (ℚ≥0→ℂ)→Curve}
++    (hG : ∀ (R : ℝ≥0→ℂ) (hR : IsProperCurve R),G (pathCoord R)=completedTrace R ⊤)
++    {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R) (hNo : Sec7.Lemma71I.NoCommonArc L R)
++    {c y : Curve} (hc : c.Simple ∧ halfChord c) (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
++    {p : Pocket} {s : Side} {x : ℝ} (hx : x∈s.ray) (hp : N9_8.ispec c x p) (hPaste : Pasted c y p.side)
++    (hthin : N5_3.SideThin p.side y) {r t : ℝ≥0} (hr : 0<r) (hrt : r≤t) {Q : Set ℂ}
++    (hQ : IsCompact Q) (hQne : Q.Nonempty) :
++    let Γ := fun u : ℝ=>properParam (p.branch y) u.toNNReal
++    let T := bankCutStop G s x t (fun i=>if i=0 then (⊤,pathCoord L) else (0,0)) (pathCoord R)
++    ((r:ℝ≥0∞)<capLife Γ ∧ (Q∩Γ '' Icc 0 (capInv Γ r)).Nonempty) ↔
++      (fun i : Fin 2=>if i=0 then (⊤,pathCoord L) else histOf (pathCoord R) T)∈bankPrefixSet G s x r Q := by
++  dsimp only
++  obtain ⟨κ,hκ,hD1,hD2⟩ := actual_branch_visit_end hL hR hNo hc hcL hyR hp.1 hPaste hthin
++  have hf := hPaste.2.2.2.1 p hp.1 rfl
++  obtain ⟨hBs,hB0,hB1,hBsub,-⟩ := N6_6Branch.branch_geometry hp.1 hPaste.2.1 hf
++  have hSeg := isSegCurve_of_properParam ⟨hBs,hB0,hB1,hBsub⟩
++    (branch_real_time_interior_empty hL hR hNo hc hPaste.2.1 hcL hyR hp.1 hf hthin)
++  have hchart := wallChartAt_spec hx hp
++  let data : Hist × Hist := ((⊤,pathCoord L),(0,0))
++  let GG : (Hist × Hist) × ℂ→ℂ := fun z=>bankInverseValue (bankPrefixChart G s x z.1,z.2)
++  let M : Set ((Hist × Hist) × ℂ) := {z | GG z∈IGBlueprint.H}
++  let Y := bankClosingPoint ∘ bankPrefixChart G s x
++  have hbc : bankPrefixChart G s x data=wallChartAt s x c := by simp [bankPrefixChart,data,hG L hL,←hcL]
++  have hm (z : ℂ) : (data,z)∈M ↔ z∈p.dom := by
++    change bankInverseValue (bankPrefixChart G s x data,z)∈IGBlueprint.H ↔ _
++    rw [hbc]; exact (bankInverseValue_actual hp.1 hchart z).1
++  have he (z : ℂ) (hz : z∈p.dom) : GG (data,z)=value (InverseOn p.chart (closure half) (pt z)) := by
++    change bankInverseValue (bankPrefixChart G s x data,z)=_
++    rw [hbc]; exact (bankInverseValue_actual hp.1 hchart z).2 hz
++  have hY : Y data=N4_5.cS 0 p.exit := by change bankClosingPoint (bankPrefixChart G s x data)=_; rw [hbc]; exact bankClosingPoint_eq hchart
++  have hD1' : ∀ u,0≤u→EndOK (Y data) (ENNReal.ofReal (κ u)) (pathCoord R) := by rw [hY]; exact hD1
++  have hD2' : ∀ T : ℝ≥0,EndOK (Y data) T (pathCoord R)→∃ U,∀ u,0≤u→κ u≤T→u≤U := by rw [hY]; exact hD2
++  have H := prefixSet_of_visit hm he p.dom.isOpen (continuousOn_pocket_inverse hp.1) hR.1 hSeg hκ hD1' hD2' hr hrt hQ hQne
++  exact H
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ExteriorCov.lean b/IGBlueprint/Lib/N3_2ExteriorCov.lean
+new file mode 100644
+index 0000000..31d9ab2
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ExteriorCov.lean
+@@ -0,0 +1,97 @@
++import IGBlueprint.Lib.N3_2BankDomain
++import IGBlueprint.Lib.N5_3MarkedChart
++import IGBlueprint.Lib.N4_5ZV
++import InteractingSLE.GFF.LocalSets.SubdomainCov
++import InteractingSLE.GFF.LocalSets.Prop39
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint IGBlueprint.Lib.N5_3 IGBlueprint.Lib.N4_5K InteractingSLE LocalSets QuantumZipper
++
++/-- A holder component untouched by its pasted neighbor is also a
++component of the full union complement. Thus both conditional Green
++covariances are exactly the same on each test in that pocket. -/
++theorem untouched_covariance {c y : Curve} {s : Side} (hy : Pasted c y s)
++    {p : Pocket} (hp : p.ofChord c) (hs : p.side≠s) (φ : HTest)
++    (hφ : tsupport φ⊆points p.dom) :
++    zeroGFFTestCov (offTr c) φ φ =
++      zeroGFFTestCov (QuantumZipper.H\(c.finiteTrace∪y.finiteTrace)) φ φ := by
++  let U := QuantumZipper.H\c.finiteTrace
++  let V := QuantumZipper.H\(c.finiteTrace∪y.finiteTrace)
++  let C := points p.dom
++  obtain ⟨z,hz,hC⟩ := hp.2.2.2.1
++  have hCo : IsOpen C := p.dom.isOpen
++  have hUo : IsOpen U := QuantumZipper.isOpen_H.sdiff (isClosed_finiteTrace c)
++  have hVo : IsOpen V := QuantumZipper.isOpen_H.sdiff ((isClosed_finiteTrace c).union (isClosed_finiteTrace y))
++  have hCU : C⊆U := by change points p.dom⊆IGBlueprint.H\c.finiteTrace; rw [hC]; exact connectedComponentIn_subset _ _
++  have hCV : C⊆V := by
++    intro w hw
++    refine ⟨(hCU hw).1,?_⟩
++    rintro (hc|hy')
++    · exact (hCU hw).2 hc
++    · exact (disjoint_left.1 (pasted_avoids_opposite hy hp hs)) hy' ⟨w,hw,rfl⟩
++  have hcompU (w : ℂ) (hw : w∈C) : connectedComponentIn U w⊆C := by
++    have he : connectedComponentIn U w=connectedComponentIn U z := (connectedComponentIn_eq (hC ▸ hw)).symm
++    change connectedComponentIn (IGBlueprint.H\c.finiteTrace) w⊆points p.dom
++    rw [hC]
++    change connectedComponentIn U w⊆connectedComponentIn U z
++    exact he.subset
++  have hcompV (w : ℂ) (hw : w∈C) : connectedComponentIn V w⊆C :=
++    (connectedComponentIn_mono _ (sdiff_subset_sdiff_right subset_union_left)).trans (hcompU w hw)
++  have h1 := zeroGFFTestCov_eq_of_isClopen hUo sdiff_subset hCo hCU
++    (isOpen_diff_of_forall_connectedComponentIn_subset hUo hcompU) φ hφ
++  have h2 := zeroGFFTestCov_eq_of_isClopen hVo sdiff_subset hCo hCV
++    (isOpen_diff_of_forall_connectedComponentIn_subset hVo hcompV) φ hφ
++  exact h1.trans h2.symm
++
++/-- The test belongs to the pocket with a given measurable incident mark
++when its compact support is contained in the component of a fixed
++interior anchor read from the chart. This is a Borel holder event. -/
++def untouchedTestEvent (s : Side) (n j : ℕ) (φ : HTest) (c : Curve) : Prop :=
++  markValid c n ∧ markedSide n≠s ∧
++    bankInverseValue (markChart n c,TopologicalSpace.denseSeq ℂ j)∈IGBlueprint.H ∧
++    tsupport φ⊆connectedComponentIn (offTr c : Set ℂ) (TopologicalSpace.denseSeq ℂ j)
++
++theorem measurable_untouchedTestEvent (s : Side) (n j : ℕ) (φ : HTest) :
++    MeasurableSet {c : Curve | untouchedTestEvent s n j φ c} := by
++  exact (measurable_markValid n).inter ((MeasurableSet.const _).inter
++    ((measurable_bankInverseValue.comp ((measurable_markChart n).prodMk measurable_const))
++      N1_1.isOpen_H.measurableSet |>.inter
++      (N4_5ZV.measurableSet_compact_subset_component φ.hasCompactSupport _)))
++
++theorem untouchedTestEvent_spec {s : Side} {n j : ℕ} {φ : HTest} {c : Curve}
++    (hc : c.Simple ∧ halfChord c) (h : untouchedTestEvent s n j φ c) :
++    ∃ p : Pocket,p.ofChord c ∧ p.side≠s ∧ tsupport φ⊆points p.dom := by
++  let p := incident c (rationalMark n)
++  have hp := (marked_incident_spec hc h.1).1
++  have hs : p.side≠s := (marked_incident_side hc h.1).trans_ne h.2.1
++  have hmem := (bankInverseValue_actual hp (markChart_spec hc h.1) _).1.1 h.2.2.1
++  obtain ⟨z,hz,hC⟩ := hp.2.2.2.1
++  have he : connectedComponentIn (offTr c : Set ℂ) (TopologicalSpace.denseSeq ℂ j)=points p.dom := by
++    rw [coe_offTr,hC]
++    exact (connectedComponentIn_eq (hC ▸ hmem)).symm
++  exact ⟨p,hp,hs,he ▸ h.2.2.2⟩
++
++theorem untouchedTestEvent_cover {s : Side} {φ : HTest} {c : Curve}
++    (hc : c.Simple ∧ halfChord c) {p : Pocket} (hp : p.ofChord c) (hs : p.side≠s)
++    (hφ : tsupport φ⊆points p.dom) :
++    ∃ n j : ℕ,untouchedTestEvent s n j φ c := by
++  obtain ⟨n,hp',he⟩ := rational_incident_cover hc hp
++  let q := incident c (rationalMark n)
++  have hm : markValid c n := fun h=>disjoint_left.1 hp'.1.2.2.2.2.2.2.1 hp'.2.1 h
++  have hs' : q.side=p.side := side_eq_of_pocket_region hp'.1 hp (congrArg onSphere he)
++  have hn : (points p.dom).Nonempty := by
++    obtain ⟨z,hz,hC⟩ := hp.2.2.2.1
++    exact ⟨z,hC.symm ▸ mem_connectedComponentIn hz⟩
++  obtain ⟨j,hj⟩ := (TopologicalSpace.denseRange_denseSeq ℂ).exists_mem_open p.dom.isOpen hn
++  have hj' : TopologicalSpace.denseSeq ℂ j∈q.dom := he.symm ▸ hj
++  obtain ⟨z,hz,hC⟩ := hp.2.2.2.1
++  have hcomp : connectedComponentIn (offTr c : Set ℂ) (TopologicalSpace.denseSeq ℂ j)=points p.dom := by
++    rw [coe_offTr,hC]
++    exact (connectedComponentIn_eq (hC ▸ hj)).symm
++  exact ⟨n,j,hm,(marked_incident_side hc hm).symm.trans_ne (hs'.symm ▸ hs),
++    (bankInverseValue_actual hp'.1 (markChart_spec hc hm) _).1.2 hj',hcomp.symm ▸ hφ⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2PhysicalMarkedKernel.lean b/IGBlueprint/Lib/N3_2PhysicalMarkedKernel.lean
+new file mode 100644
+index 0000000..23e18df
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2PhysicalMarkedKernel.lean
+@@ -0,0 +1,108 @@
++import IGBlueprint.Lib.N3_2RuleLocal
++import InteractingSLE.Spec.Restart.DomainMarkovLocP
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE QuantumZipper LQGMetric
++open LocalSets WholeField Restart.DomainMarkov
++open SupercriticalConformalCovariance.GM24 (smoothDist)
++
++variable {Ω : Type} {ℋ : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω]
++  {P : Measure Ω} [IsProbabilityMeasure P]
++
++/-- The actual marked physical kernel is Gaussian on a random union of
++components of the stopped complement. This gives the precise physical
++kernel premise of the native relative-history coupling theorem whenever
++the charted active domain has been identified geometrically. -/
++theorem exists_actual_physical_kernel {f : Ω→HField} (hf : Measurable f)
++    {u₀ : ℂ→ℝ} (hzero : IsZeroBoundaryGFF upperHalfPlaneOpens (centredField f u₀) P)
++    {A : Ω→Set ℂ} (hA : Measurable[mΩ,hittingSigma] A) (hℋ : ℋ ≤ mΩ)
++    (hmark : IsHistoryAvoidanceLocal ℋ A (centredField f u₀) P)
++    (hAc : ∀ᵐ ω ∂P,A ω⊆QuantumZipper.H ∧ IsOpen (QuantumZipper.H\A ω)) :
++    let 𝒦 := germSigma A (centredField f u₀) ⊔ ℋ
++    letI : MeasurableSpace Ω := mΩ
++    ∃ g : Ω→HField,Measurable[germSigma A (centredField f u₀)] g ∧
++      (∀ᵐ ω ∂P,IsHarmonicDistOn (g ω) (QuantumZipper.H\A ω)) ∧
++      ∀ φ : HTest,∀ᵐ ω ∂P,∀ C : Set ℂ,C⊆QuantumZipper.H\A ω →
++        (∀ z∈C,connectedComponentIn (QuantumZipper.H\A ω) z⊆C) → tsupport φ⊆C →
++        P[fun ω=>Complex.exp (Complex.I*(f ω φ:ℂ)) | 𝒦] ω =
++          Complex.exp (Complex.I*((g ω+smoothDist upperHalfPlaneOpens u₀) φ:ℂ)-
++            (((1/2:ℝ)*zeroGFFTestCov C φ φ:ℝ):ℂ)) := by
++  let H₀ := centredField f u₀
++  let 𝒦 := germSigma A H₀ ⊔ ℋ
++  letI : MeasurableSpace Ω := mΩ
++  have h𝒦 : 𝒦 ≤ mΩ := sup_le (germSigma_le hA hzero.measurable) hℋ
++  obtain ⟨g,hgm,hgH,hG⟩ := Sec7.Lemma72C.exists_germLaw_of_isHistoryAvoidanceLocal hzero hA hℋ hmark hAc
++  let M : Ω→HField := fun ω=>g ω+smoothDist upperHalfPlaneOpens u₀
++  have hMm : Measurable[𝒦] M := (measurable_add_dist _).comp (hgm.mono le_sup_left le_rfl)
++  have hGc : IsCondZeroBoundaryGFF P 𝒦 (fun ω=>QuantumZipper.H\A ω) (fun ω=>f ω-M ω) := by
++    have hEq : (fun ω=>centredField f u₀ ω-g ω)=(fun ω=>f ω-M ω) := by
++      funext ω; dsimp [centredField,M]; abel
++    rw [←hEq]
++    exact hG
++  refine ⟨g,hgm,hgH,fun φ=>?_⟩
++  filter_upwards [condExp_cexp_eq_rangeKerCF h𝒦 hf hMm hGc φ,hAc] with ω hω hC C hsub hcomp hφ
++  have hc := isOpen_of_forall_connectedComponentIn_subset hC.2 hsub hcomp
++  have hcov := zeroGFFTestCov_eq_of_isClopen hC.2 sdiff_subset hc hsub
++    (isOpen_diff_of_forall_connectedComponentIn_subset hC.2 hcomp) φ hφ
++  simpa only [rangeKerCF,hcov,M] using hω
++
++/-- A chosen local-set mean, used by the boundary comparison theorem,
++also gives the actual marked kernel on every union of components. -/
++theorem actual_physical_kernel_of_mean {f g : Ω→HField} (hf : Measurable f)
++    {u₀ : ℂ→ℝ} (hzero : IsZeroBoundaryGFF upperHalfPlaneOpens (centredField f u₀) P)
++    {A : Ω→Set ℂ} (hA : Measurable[mΩ,hittingSigma] A) (hℋ : ℋ ≤ mΩ)
++    (hloc : IsLocalSet A (centredField f u₀) P)
++    (hmark : IsHistoryAvoidanceLocal ℋ A (centredField f u₀) P)
++    (hg : IsLocalSetMean A (centredField f u₀) P g) (φ : HTest) :
++    let 𝒦 := germSigma A (centredField f u₀) ⊔ ℋ
++    letI : MeasurableSpace Ω := mΩ
++    ∀ᵐ ω ∂P,∀ C : Set ℂ,C⊆QuantumZipper.H\A ω →
++      (∀ z∈C,connectedComponentIn (QuantumZipper.H\A ω) z⊆C) → tsupport φ⊆C →
++      P[fun ω=>Complex.exp (Complex.I*(f ω φ:ℂ)) | 𝒦] ω =
++        Complex.exp (Complex.I*((g ω+smoothDist upperHalfPlaneOpens u₀) φ:ℂ)-
++          (((1/2:ℝ)*zeroGFFTestCov C φ φ:ℝ):ℂ)) := by
++  let H₀ := centredField f u₀
++  let 𝒦 := germSigma A H₀ ⊔ ℋ
++  letI : MeasurableSpace Ω := mΩ
++  have hAc := hloc.2.1
++  have hle := germSigma_le hA hzero.measurable
++  have h𝒦 : 𝒦 ≤ mΩ := sup_le hle hℋ
++  obtain ⟨M,hMm,hMe,hMχ⟩ := WholeField.exists_condExp_germSigma_history hzero hA hℋ hmark hAc φ
++  have hMi : Integrable M P := integrable_condExp.congr hMe.symm
++  have hMg : M=ᵐ[P] fun ω=>g ω φ := by
++    have e1 : P[P[fun ω=>H₀ ω φ | 𝒦] | germSigma A H₀]=ᵐ[P]
++        P[fun ω=>H₀ ω φ | germSigma A H₀] := condExp_condExp_of_le le_sup_left h𝒦
++    have e2 : P[P[fun ω=>H₀ ω φ | 𝒦] | germSigma A H₀]=ᵐ[P] P[M | germSigma A H₀] :=
++      condExp_congr_ae hMe.symm
++    rw [condExp_of_stronglyMeasurable hle hMm.stronglyMeasurable hMi] at e2
++    exact e2.symm.trans (e1.trans (Sec6.IsLocalSetMean.ae_eq_condExp_germSigma hzero hA hloc hg φ).symm)
++  let b := smoothDist upperHalfPlaneOpens u₀ φ
++  have hfactor : (fun ω=>Complex.exp (Complex.I*(f ω φ:ℂ))) =
++      fun ω=>Complex.exp (Complex.I*(b:ℂ))*Complex.exp (Complex.I*(H₀ ω φ:ℂ)) := by
++    funext ω
++    simp only [H₀,centredField,b,sub_apply,←Complex.exp_add,Complex.ofReal_sub]
++    congr 1; ring
++  have hXi := GFF.integrable_exp_I_mul (P:=P) ((measurable_distOn_apply φ).comp hzero.measurable)
++  have hb : StronglyMeasurable[𝒦] (fun _ : Ω=>Complex.exp (Complex.I*(b:ℂ))) := stronglyMeasurable_const
++  have hpull := condExp_bilin_of_stronglyMeasurable_left (ContinuousLinearMap.mul ℝ ℂ) hb
++    (by simpa [ContinuousLinearMap.mul_apply'] using hXi.const_mul (Complex.exp (Complex.I*(b:ℂ)))) hXi
++  rw [hfactor]
++  filter_upwards [hpull,hMχ,hMg,hAc] with ω hp hχ hgm hAω C hsub hcomp hφ
++  simp only [ContinuousLinearMap.mul_apply',Function.comp_apply] at hp
++  change P[fun ω=>Complex.exp (Complex.I*(b:ℂ))*Complex.exp (Complex.I*(H₀ ω φ:ℂ)) | 𝒦] ω=_
++  rw [hp]
++  change Complex.exp (Complex.I*(b:ℂ))*P[fun ω=>Complex.exp (Complex.I*(centredField f u₀ ω φ:ℂ)) | 𝒦] ω=_
++  rw [←hχ,hgm,relClosureH_eq hAω.1 hAω.2]
++  have hCo := isOpen_of_forall_connectedComponentIn_subset hAω.2 hsub hcomp
++  rw [zeroGFFTestCov_eq_of_isClopen hAω.2 sdiff_subset hCo hsub
++    (isOpen_diff_of_forall_connectedComponentIn_subset hAω.2 hcomp) φ hφ]
++  rw [Complex.ofReal_exp,←Complex.exp_add,←Complex.exp_add]
++  simp only [add_apply,b,Complex.ofReal_add,Complex.ofReal_mul,Complex.ofReal_neg,Complex.ofReal_div,Complex.ofReal_one,Complex.ofReal_ofNat]
++  congr 1; ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2TransitionInterval.lean b/IGBlueprint/Lib/N3_2TransitionInterval.lean
+new file mode 100644
+index 0000000..c1a04f1
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2TransitionInterval.lean
+@@ -0,0 +1,47 @@
++import InteractingSLE.Spec.Sec7.Lemma71OLocal
++import InteractingSLE.Spec.Sec7.Lemma71OArc
++import InteractingSLE.Spec.Sec7.Lemma71OBranch
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++open scoped Real
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE Sec7 Lemma71O QuantumZipper
++
++/-- If the actual transition from a pocket chart to a larger conformal
++domain has real limits along one connected open interval of its real
++axis, its inherited derivative argument differs by a single multiple
++of 2π there. An actual calibrated base point forces this multiple to zero. -/
++theorem transition_argument_zero_of_real_interval {c : Chart} {C D : Set ℂ} {L g LG : ℂ  →  ℂ}
++    (hc : c.IsConformal) (hdom : (c.dom : Set ℂ)=C)
++    (hL : IsDerivLog c.1 L C) (hDo : IsOpen D) (hCD : C⊆D)
++    (hgd : DifferentiableOn ℂ g D) (hgi : InjOn g D)
++    (hgH : MapsTo g D H) (hLG : IsDerivLog g LG D)
++    {I : Set ℝ} (hIo : IsOpen I) (hI : IsPreconnected I)
++    (hlim : ∀ x∈I,∃ v : ℂ,v.im=0 ∧ Tendsto (fun y=>g (c.2.1 y)) (𝓝[H] (x:ℂ)) (𝓝 v))
++    {a : ℝ} (ha : a∈I)
++    (hanchor : Tendsto (fun y=>(LG (c.2.1 y)-L (c.2.1 y)).im) (𝓝[H] (a:ℂ)) (𝓝 0)) :
++    ∀ x∈I,Tendsto (fun y=>(LG (c.2.1 y)-L (c.2.1 y)).im) (𝓝[H] (x:ℂ)) (𝓝 0) := by
++  let P := fun x : ℝ => fun m : ℤ =>
++    Tendsto (fun y=>(LG (c.2.1 y)-L (c.2.1 y)).im) (𝓝[H] (x:ℂ)) (𝓝 (2*π*m))
++  have huniq (x : ℝ) (hx : x∈I) (m m' : ℤ) (hm : P x m) (hm' : P x m') : m=m' := by
++    letI := nhdsWithin_H_ofReal_neBot x
++    have he := tendsto_nhds_unique hm hm'
++    have hpi : (2*π:ℝ)≠0 := by positivity
++    exact_mod_cast mul_left_cancel₀ hpi he
++  have hloc (x : ℝ) (hx : x∈I) : ∃ m : ℤ,∃ ε>0,∀ y∈I,|y-x|<ε  →  P y m := by
++    obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.1 hIo x hx
++    obtain ⟨m,ε,hε,hεr,hh⟩ := exists_int_tendsto_of_realLimits hc hdom hL hDo hCD hgd hgi hgH hLG hr
++      (fun z hz hz0=>by
++        have he : z=(z.re:ℂ) := InteractingSLE.eq_ofReal_re_of_im_eq_zero hz0
++        rw [he] at hz ⊢
++        have hzI : z.re∈I := hball (by simpa [mem_ball,dist_ofReal_ofReal] using hz)
++        exact hlim _ hzI)
++    refine ⟨m,ε,hε,fun y hy hdist=>?_⟩
++    exact hh (y:ℂ) (by simpa [mem_ball,dist_ofReal_ofReal,Real.dist_eq] using hdist) (by simp)
++  have h0 : P a 0 := by simpa [P] using hanchor
++  intro x hx
++  simpa [P] using eq_of_isPreconnected_of_local hI huniq hloc ha hx h0
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanCrossField.lean b/IGBlueprint/Lib/N3_2ZhanCrossField.lean
+new file mode 100644
+index 0000000..6d4255c
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanCrossField.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N3_2ZhanMarkCalculus
++import InteractingSLE.Spec.ZhanGT4.MTildeFrozen
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++open InteractingSLE.ZhanGT4
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The cross-ratio field with the current driver as a free real
++coordinate, and the other driver and both force positions frozen. -/
++def intermediateCross (A B C O : ℝ) : ℝ := (A-B)*(O-C)/((A-C)*(O-B))
++
++theorem intermediateCross_hasDerivAt {A : ℝ → ℝ} {x a₁ B C O : ℝ}
++    (hA : HasDerivAt A a₁ x) (hB : A x≠B) (hC : A x≠C) (hOB : O≠B) :
++    HasDerivAt (fun z=>intermediateCross (A z) B C O)
++      (intermediateCross (A x) B C O*(a₁/(A x-B)-a₁/(A x-C))) x := by
++  unfold intermediateCross
++  have H := ((hA.sub_const B).mul_const (O-C)).div
++    ((hA.sub_const C).mul_const (O-B)) (mul_ne_zero (sub_ne_zero.mpr hC) (sub_ne_zero.mpr hOB))
++  apply H.congr_deriv
++  field_simp [sub_ne_zero.mpr hB,sub_ne_zero.mpr hC,sub_ne_zero.mpr hOB] <;> ring
++
++/-- Actual own-coordinate space derivative of the cross ratio on a
++protected two-hull box. -/
++theorem intermediate_cross_space {W : ℝ → ℝ} {K : Set ℂ} {φ : ℂ → ℂ} {T : ℝ} {a W' : ℝ → ℝ}
++    (h : OwnData W K φ T a W') {b c y r : ℝ}
++    (hJ : Icc b c⊆Icc 0 T)
++    (hdisj : ∀ t∈Icc b c,Disjoint (Metric.ball (y:ℂ) (2*r)) ((fun z=>QuantumZipper.fwdMap W t z+W t) '' K))
++    {t : ℝ} (ht : t∈Icc b c)
++    {x B C O : ℝ} (hx : (x:ℂ)∈Metric.ball (y:ℂ) r)
++    (hB : (ownExt W W' a φ t x).re≠B)
++    (hC : (ownExt W W' a φ t x).re≠C) (hOB : O≠B) :
++    let A := fun x : ℝ=>(ownExt W W' a φ t x).re
++    let A1 := fun x : ℝ=>(deriv (ownExt W W' a φ t) x).re
++    let A2 := fun x : ℝ=>(deriv (deriv (ownExt W W' a φ t)) x).re
++    let R := fun x=>intermediateCross (A x) B C O
++    let L := fun x=>A1 x/(A x-B)-A1 x/(A x-C)
++    HasDerivAt R (R x*L x) x ∧
++      HasDerivAt (deriv R)
++        (R x*(L x^2+A2 x*(1/(A x-B)-1/(A x-C))-A1 x^2*(1/(A x-B)^2-1/(A x-C)^2))) x := by
++  intro A A1 A2 R L
++  have hd (z : ℝ) (hz : (z:ℂ)∈Metric.ball (y:ℂ) r) : HasDerivAt A (A1 z) z := by
++    simpa [A,A1] using h.hasDerivAt_re_iterDeriv_box hJ hdisj ht hz 0
++  have hd' : HasDerivAt A1 (A2 x) x := by
++    simpa [A1,A2] using h.hasDerivAt_re_iterDeriv_box hJ hdisj ht hx 1
++  have hR := intermediateCross_hasDerivAt (hd x hx) hB hC hOB
++  have hL := (hd'.div ((hd x hx).sub_const B) (sub_ne_zero.mpr hB)).sub
++    (hd'.div ((hd x hx).sub_const C) (sub_ne_zero.mpr hC))
++  have hp := hR.mul hL
++  have hEq : (fun z=>R z*L z)=ᶠ[𝓝 x] deriv R := by
++    have h1 := (hd x hx).continuousAt.eventually_ne hB
++    have h2 := (hd x hx).continuousAt.eventually_ne hC
++    have h3 := Complex.continuous_ofReal.continuousAt (x:=x).eventually (Metric.isOpen_ball.mem_nhds hx)
++    filter_upwards [h1,h2,h3] with z hzB hzC hz
++    exact (intermediateCross_hasDerivAt (hd z hz) hzB hzC hOB).deriv.symm
++  refine ⟨hR,(hp.congr_deriv ?_).congr_of_eventuallyEq hEq.symm⟩
++  change R x*L x*L x+R x*((A2 x*(A x-B)-A1 x*A1 x)/(A x-B)^2-
++    (A2 x*(A x-C)-A1 x*A1 x)/(A x-C)^2)=_
++  have hB' : A x-B≠0 := sub_ne_zero.mpr hB
++  have hC' : A x-C≠0 := sub_ne_zero.mpr hC
++  field_simp [hB',hC'] <;> ring
++
++/-- The time derivative input from (4.19), (4.20), with the driver
++coordinate frozen in the generator calculation. -/
++theorem intermediateCross_time_deriv {A B C O : ℝ → ℝ} {s dA dB dC dO : ℝ} {J : Set ℝ}
++    (hA : HasDerivWithinAt A dA J s) (hB : HasDerivWithinAt B dB J s)
++    (hC : HasDerivWithinAt C dC J s) (hO : HasDerivWithinAt O dO J s)
++    (hAB : A s≠B s) (hAC : A s≠C s) (hOB : O s≠B s) (hOC : O s≠C s) :
++    HasDerivWithinAt (fun t=>intermediateCross (A t) (B t) (C t) (O t))
++      (intermediateCross (A s) (B s) (C s) (O s)*
++        ((dA-dB)/(A s-B s)+(dO-dC)/(O s-C s)-(dA-dC)/(A s-C s)-(dO-dB)/(O s-B s))) J s := by
++  unfold intermediateCross
++  have H := ((hA.sub hB).mul (hO.sub hC)).div ((hA.sub hC).mul (hO.sub hB))
++    (mul_ne_zero (sub_ne_zero.mpr hAC) (sub_ne_zero.mpr hOB))
++  apply H.congr_deriv
++  simp only [Pi.sub_apply,Pi.mul_apply]
++  field_simp [sub_ne_zero.mpr hAB,sub_ne_zero.mpr hAC,sub_ne_zero.mpr hOB,sub_ne_zero.mpr hOC]
++  ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanDensityBound.lean b/IGBlueprint/Lib/N3_2ZhanDensityBound.lean
+new file mode 100644
+index 0000000..aa977c0
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanDensityBound.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N3_2ZhanSmooth
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N3_2
++
++/-- The extended Euler density is continuous on the actual
++protected parameter region, including its two collapsed seed gaps.
++This is the form used on each stopped rectangle. -/
++theorem intermediateDensityExt_continuousOn {X : Type} [TopologicalSpace X]
++    {S : Set X} {k ρ s : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    {r₁ r₂ D R N F E L₁ L₂ : X→ℝ}
++    (hr₁ : ContinuousOn r₁ S) (hr₂ : ContinuousOn r₂ S)
++    (hD : ContinuousOn D S) (hR : ContinuousOn R S)
++    (hN : ContinuousOn N S) (hF : ContinuousOn F S)
++    (hE : ContinuousOn E S) (hL₁ : ContinuousOn L₁ S) (hL₂ : ContinuousOn L₂ S)
++    (hDp : ∀ x∈S,0<D x) (hRp : MapsTo R S (Ico 0 1))
++    (hNp : ∀ x∈S,0<N x) (hFp : ∀ x∈S,0<F x)
++    (hEp : ∀ x∈S,0<E x) (hL₁p : ∀ x∈S,0<L₁ x) (hL₂p : ∀ x∈S,0<L₂ x) :
++    ContinuousOn (fun x=>intermediateDensityExt k ρ s (r₁ x) (r₂ x) (D x)
++      (R x) (N x) (F x) (E x) (L₁ x) (L₂ x)) S := by
++  have hU := (intermediateU_smooth_positive hk hk4 hρ).1.continuousOn.comp hR
++    (fun x hx=>⟨by linarith [(hRp hx).1],(hRp hx).2⟩)
++  have hp {f : X→ℝ} (hf : ContinuousOn f S) (hfp : ∀ x∈S,0<f x) (p : ℝ) :
++      ContinuousOn (fun x=>f x^p) S := hf.rpow_const (fun x hx=>Or.inl (hfp x hx).ne')
++  unfold intermediateDensityExt
++  exact (((((((((continuousOn_const.mul hr₁).mul hr₂).mul (hp hD hDp _)).mul
++    (hp hE hEp _)).mul hU).mul (hp hN hNp _)).mul (hp hF hFp _)).mul
++      (hp hL₁ hL₁p _)).mul (hp hL₂ hL₂p _))
++
++/-- The protected positive-parameter density has deterministic
++strict positive lower and finite upper bounds on every nonempty
++compact parameter record. In particular no axis denominator can
++invalidate the stopped density. -/
++theorem intermediateDensityExt_compact_bounds {X : Type} [TopologicalSpace X]
++    {S : Set X} (hS : IsCompact S) (hne : S.Nonempty)
++    {k ρ s : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hs : 0<s)
++    {r₁ r₂ D R N F E L₁ L₂ : X→ℝ}
++    (hr₁ : ContinuousOn r₁ S) (hr₂ : ContinuousOn r₂ S)
++    (hD : ContinuousOn D S) (hR : ContinuousOn R S)
++    (hN : ContinuousOn N S) (hF : ContinuousOn F S)
++    (hE : ContinuousOn E S) (hL₁ : ContinuousOn L₁ S) (hL₂ : ContinuousOn L₂ S)
++    (hr₁p : ∀ x∈S,0<r₁ x) (hr₂p : ∀ x∈S,0<r₂ x)
++    (hDp : ∀ x∈S,0<D x) (hRp : MapsTo R S (Ico 0 1))
++    (hNp : ∀ x∈S,0<N x) (hFp : ∀ x∈S,0<F x)
++    (hEp : ∀ x∈S,0<E x) (hL₁p : ∀ x∈S,0<L₁ x) (hL₂p : ∀ x∈S,0<L₂ x) :
++    let M := fun x=>intermediateDensityExt k ρ s (r₁ x) (r₂ x) (D x)
++      (R x) (N x) (F x) (E x) (L₁ x) (L₂ x)
++    ∃ l u : ℝ,0<l ∧ ∀ x∈S,l≤M x ∧ M x≤u := by
++  intro M
++  have hMc : ContinuousOn M S := intermediateDensityExt_continuousOn hk hk4 hρ
++    hr₁ hr₂ hD hR hN hF hE hL₁ hL₂ hDp hRp hNp hFp hEp hL₁p hL₂p
++  obtain ⟨x,hx,hmin⟩ := hS.exists_isMinOn hne hMc
++  obtain ⟨y,hy,hmax⟩ := hS.exists_isMaxOn hne hMc
++  have hpos (z : X) (hz : z∈S) : 0<M z :=
++    intermediateDensityExt_pos hk hk4 hρ hs (hr₁p z hz) (hr₂p z hz)
++      (hDp z hz) ⟨(hRp hz).1,(hRp hz).2.le⟩ (hNp z hz) (hFp z hz) (hEp z hz)
++      (hL₁p z hz) (hL₂p z hz)
++  exact ⟨M x,M y,hpos x hx,fun z hz=>⟨hmin hz,hmax hz⟩⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanDeterminant.lean b/IGBlueprint/Lib/N3_2ZhanDeterminant.lean
+new file mode 100644
+index 0000000..811073e
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanDeterminant.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N3_2ZhanMarkCalculus
++
++set_option autoImplicit false
++set_option maxRecDepth 4000
++noncomputable section
++open Set Filter Topology Complex
++open QuantumZipper (IsForwardSol fwdMap)
++open InteractingSLE.ZhanGT4
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The actual determinant factor of (4.26) in the own-coordinate time
++of a pair of separated hulls. -/
++theorem intermediate_determinant_deriv {W : ℝ → ℝ} {A : Set ℂ} {φ : ℂ → ℂ} {T : ℝ} {a W' : ℝ → ℝ}
++    (h : OwnData W A φ T a W') {t : ℝ} (ht : t∈Icc (0:ℝ) T)
++    {V : ℝ → ℝ} (hV : HasDerivWithinAt V (2/(V t-W t)) (Icc 0 T) t)
++    {ρ η : ℝ} (hρ : 0<ρ) (hη : 0<η)
++    (hclear : ∀ s∈Icc (max 0 (t-η)) (min T (t+η)),
++      Disjoint (Metric.ball (V t:ℂ) ρ) ((fun z=>fwdMap W s z+W s) '' A))
++    (hVW : V t≠W t) (hVF : (ownExt W W' a φ t (V t)).re≠W' (a t))
++    {ζ : ℝ} {v : ℝ → ℂ} (hv : IsForwardSol W' ζ (a T) v)
++    (hsep : (ownExt W W' a φ t (V t)).re≠frzImg W' a ζ t) :
++    let Aj := frzA W W' a φ 0
++    let A1 := frzA W W' a φ 1
++    let Bj := fun s=>(ownExt W W' a φ s (V s)).re
++    let Bk := frzImg W' a ζ
++    let Dj := fun s=>(deriv (ownExt W W' a φ s) (V s)).re
++    let Dk := frzImgD W' a ζ
++    let D := fun s=>Dj s*Dk s/(Bj s-Bk s)^2
++    HasDerivWithinAt D
++      (D t*(-2*(A1 t/(Aj t-Bj t)-A1 t/(Aj t-Bk t))^2+2/(V t-W t)^2))
++      (Icc 0 T) t := by
++  intro Aj A1 Bj Bk Dj Dk D
++  obtain ⟨_,_,_,_,hgap,hprod⟩ := intermediate_mark_calculus h ht hV hρ hη hclear hVW hVF hv
++  have hj : Bj t-Aj t≠0 := by dsimp [Bj,Aj]; rw [h.frzA_zero ht]; exact sub_ne_zero.mpr hVF
++  have hk : Bk t-Aj t≠0 := h.frzImg_sub_ne_zero hv ht
++  have hj' := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp hj))
++  have hk' := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp hk))
++  have hg : Bj t-Bk t≠0 := sub_ne_zero.mpr hsep
++  have hpow := hgap.pow 2
++  have hdiv := hprod.div hpow (pow_ne_zero 2 hg)
++  apply hdiv.congr_deriv
++  simp only [Pi.pow_apply, Nat.reduceSub, pow_one, Nat.cast_ofNat]
++  change ((Dj t*Dk t*(-2*A1 t^2/(Bj t-Aj t)^2-2*A1 t^2/(Bk t-Aj t)^2+2/(V t-W t)^2))*(Bj t-Bk t)^2-(Dj t*Dk t)*(2*(Bj t-Bk t)*(-2*A1 t^2*(Bj t-Bk t)/((Aj t-Bj t)*(Aj t-Bk t)))))/((Bj t-Bk t)^2)^2=
++    (Dj t*Dk t/(Bj t-Bk t)^2)*(-2*(A1 t/(Aj t-Bj t)-A1 t/(Aj t-Bk t))^2+2/(V t-W t)^2)
++  field_simp [hj,hk,hj',hk',hg,sub_ne_zero.mpr hVW]
++  ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanDriftCut.lean b/IGBlueprint/Lib/N3_2ZhanDriftCut.lean
+new file mode 100644
+index 0000000..58b2061
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanDriftCut.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N3_2ZhanLaunchDrift
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N3_2
++
++/-- A global bounded continuous correction agreeing with the actual
++intermediate correction throughout any compact collar in the
++nonnegative first-gap and positive intermark-gap domain. -/
++theorem intermediate_correction_clip {k ρ ε M : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hε : 0<ε) (hM : ε≤M) :
++    ∃ F : ℝ  ×  ℝ  →  ℝ,Continuous F ∧ (∃ C : ℝ,∀ z,|F z|≤C) ∧
++      ∀ x d : ℝ,x∈Icc (0:ℝ) M  →  d∈Icc ε M  →
++        F (x,d)=intermediateLaunchDrift k ρ x (x+d) := by
++  let S := Icc (0:ℝ) M ×ˢ Icc ε M
++  let C : ℝ  ×  ℝ  →  ℝ  ×  ℝ := fun z=>(min (max z.1 0) M,min (max z.2 ε) M)
++  let D : ℝ  ×  ℝ  →  ℝ  ×  ℝ := fun z=>(z.1,z.1+z.2)
++  have hC : Continuous C := ((continuous_fst.max continuous_const).min continuous_const).prodMk
++    ((continuous_snd.max continuous_const).min continuous_const)
++  have hD : Continuous D := continuous_fst.prodMk (continuous_fst.add continuous_snd)
++  have hmap : MapsTo C univ S := by
++    intro z hz
++    exact ⟨⟨le_min (le_max_right _ _) (hε.le.trans hM),min_le_right _ _⟩,
++      ⟨le_min (le_max_right _ _) hM,min_le_right _ _⟩⟩
++  have hmapD : MapsTo D S {z : ℝ  ×  ℝ | 0<z.2 ∧ z.1/z.2∈Ioo (-1:ℝ) 1} := by
++    intro z hz
++    have hd : 0<z.2 := hε.trans_le hz.2.1
++    have hy : 0<z.1+z.2 := add_pos_of_nonneg_of_pos hz.1.1 hd
++    exact ⟨hy,lt_of_lt_of_le (by norm_num) (div_nonneg hz.1.1 hy.le),
++      (div_lt_one hy).2 (by linarith)⟩
++  let f : ℝ  ×  ℝ  →  ℝ := fun z=>intermediateLaunchDrift k ρ z.1 (z.1+z.2)
++  have hf : ContinuousOn f S :=
++    (continuousOn_intermediateLaunchDrift hk hk4 hρ).comp hD.continuousOn hmapD
++  have hK : IsCompact S := isCompact_Icc.prod isCompact_Icc
++  have hne : S.Nonempty := ⟨(0,ε),⟨le_rfl,hε.le.trans hM⟩,⟨le_rfl,hM⟩⟩
++  obtain ⟨z,hz,hmax⟩ := hK.exists_isMaxOn hne hf.abs
++  refine ⟨f ∘ C,continuousOn_univ.1 (hf.comp hC.continuousOn hmap),
++    ⟨|f z|,fun z'=>hmax (hmap (mem_univ z'))⟩,?_⟩
++  intro x d hx hd
++  have hCeq : C (x,d)=(x,d) := by
++    dsimp [C]
++    rw [max_eq_left hx.1,min_eq_left hx.2,max_eq_left hd.1,min_eq_left hd.2]
++  simp [Function.comp_apply,hCeq,f]
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanGapOn.lean b/IGBlueprint/Lib/N3_2ZhanGapOn.lean
+new file mode 100644
+index 0000000..9edc816
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanGapOn.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N3_2ZhanTimeGlue
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N3_2
++
++/-- An actual two-gap path on a finite time interval. At the entrance
++the first gap may vanish, but the integral equation is required there. -/
++structure IntermediateGapOn (k ρ T : ℝ) (B X D : ℝ → ℝ) : Prop where
++  contX : ContinuousOn X (Icc 0 T)
++  contD : ContinuousOn D (Icc 0 T)
++  posX : ∀ t∈Icc (0:ℝ) T,0≤X t
++  posD : ∀ t∈Icc (0:ℝ) T,0<D t
++  strictX : ∀ t∈Ioc (0:ℝ) T,0<X t
++  intX : IntervalIntegrable (fun s=>2/X s-intermediateJ k ρ (X s) (X s+D s)) volume 0 T
++  intD : IntervalIntegrable (fun s=>-2*D s/(X s*(X s+D s))) volume 0 T
++  eqX : ∀ t∈Icc (0:ℝ) T,X t=X 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/X s-intermediateJ k ρ (X s) (X s+D s)
++  eqD : ∀ t∈Icc (0:ℝ) T,D t=D 0+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s))
++
++theorem IntermediateGapOn.restrict {k ρ T U : ℝ} {B X D : ℝ → ℝ} (h : IntermediateGapOn k ρ T B X D)
++    (hU : 0≤U) (hUT : U≤T) : IntermediateGapOn k ρ U B X D := by
++  have hs : Icc (0:ℝ) U⊆Icc 0 T := Icc_subset_Icc_right hUT
++  have hs' : uIcc (0:ℝ) U⊆uIcc 0 T := by rw [uIcc_of_le hU,uIcc_of_le (hU.trans hUT)]; exact hs
++  exact ⟨h.contX.mono hs,h.contD.mono hs,fun t ht=>h.posX t (hs ht),fun t ht=>h.posD t (hs ht),
++    fun t ht=>h.strictX t ⟨ht.1,ht.2.trans hUT⟩,h.intX.mono_set hs',h.intD.mono_set hs',
++    fun t ht=>h.eqX t (hs ht),fun t ht=>h.eqD t (hs ht)⟩
++
++/-- Translation of the intermediate equation retains the true increments
++of the same driver, now at a strictly positive seed. -/
++theorem IntermediateGapOn.shift {k ρ T a U : ℝ} {B X D : ℝ → ℝ}
++    (h : IntermediateGapOn k ρ T B X D) (ha : 0≤a) (hU : 0≤U) (hT : a+U≤T) :
++    IntermediateGapOn k ρ U (fun t=>B (a+t)-B a) (fun t=>X (a+t)) (fun t=>D (a+t)) := by
++  have hs : MapsTo (fun t=>a+t) (Icc (0:ℝ) U) (Icc 0 T) := fun t ht=>⟨by linarith [ht.1],by linarith [ht.2]⟩
++  have hsub : uIcc a (a+U)⊆uIcc 0 T := by
++    rw [uIcc_of_le (le_add_of_nonneg_right hU),uIcc_of_le (by linarith)]
++    exact Icc_subset_Icc ha hT
++  have hIX := (h.intX.mono_set hsub).comp_add_left a
++  have hID := (h.intD.mono_set hsub).comp_add_left a
++  rw [sub_self,add_sub_cancel_left] at hIX hID
++  refine ⟨h.contX.comp (continuous_const.add continuous_id).continuousOn hs,
++    h.contD.comp (continuous_const.add continuous_id).continuousOn hs,
++    fun t ht=>h.posX _ (hs ht),fun t ht=>h.posD _ (hs ht),
++    fun t ht=>h.strictX _ ⟨by linarith [ht.1],by linarith [ht.2]⟩,hIX,hID,?_,?_⟩
++  · intro t ht
++    have he := translate_integral_equation (σ:= -Real.sqrt k) ha ht.1 (by linarith [ht.2]) h.intX
++      (fun u hu=>by simpa [sub_eq_add_neg,neg_mul] using h.eqX u hu)
++    simpa [sub_eq_add_neg,neg_mul] using he
++  · intro t ht
++    have he := translate_integral_equation (σ:=0) (B:=B) ha ht.1 (by linarith [ht.2]) h.intD
++      (fun u hu=>by simpa using h.eqD u hu)
++    simpa using he
++
++/-- Two strictly separated intermediate trajectories with the same seed
++and driver agree on their common finite interval. -/
++theorem IntermediateGapOn.unique {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    {T : ℝ≥0} {B X D U V : ℝ → ℝ} (hB : Continuous B)
++    (h : IntermediateGapOn k ρ T B X D) (h' : IntermediateGapOn k ρ T B U V)
++    (hx : X 0=U 0) (hd : D 0=V 0) (h0 : 0<X 0) :
++    EqOn X U (Icc (0:ℝ) T) ∧ EqOn D V (Icc (0:ℝ) T) := by
++  have hp (t : ℝ) (ht : t∈Icc (0:ℝ) T) : 0<X t ∧ 0<D t ∧ 0<U t ∧ 0<V t := by
++    rcases ht.1.eq_or_lt with he|he
++    · subst t
++      exact ⟨h0,h.posD _ ht,hx ▸ h0,h'.posD _ ht⟩
++    · exact ⟨h.strictX _ ⟨he,ht.2⟩,h.posD _ ht,h'.strictX _ ⟨he,ht.2⟩,h'.posD _ ht⟩
++  exact intermediate_positive_unique hk hk4 hρ hB h.contX h.contD h'.contX h'.contD hp hx hd h.eqX h.eqD h'.eqX h'.eqD
++
++/-- The finite equation only depends on the paths on its own time interval. -/
++theorem IntermediateGapOn.congr {k ρ T : ℝ} {B X D U V : ℝ → ℝ}
++    (h : IntermediateGapOn k ρ T B X D) (hX : EqOn X U (Icc 0 T)) (hD : EqOn D V (Icc 0 T))
++    (hT : 0≤T) : IntermediateGapOn k ρ T B U V := by
++  have h0 : (0:ℝ)∈Icc 0 T := ⟨le_rfl,hT⟩
++  have hF : EqOn (fun s=>2/X s-intermediateJ k ρ (X s) (X s+D s))
++      (fun s=>2/U s-intermediateJ k ρ (U s) (U s+V s)) (Icc 0 T) := fun t ht=>by dsimp only; rw [hX ht,hD ht]
++  have hG : EqOn (fun s=>-2*D s/(X s*(X s+D s)))
++      (fun s=>-2*V s/(U s*(U s+V s))) (Icc 0 T) := fun t ht=>by dsimp only; rw [hX ht,hD ht]
++  refine ⟨h.contX.congr hX.symm,h.contD.congr hD.symm,
++    fun t ht=>hX ht ▸ h.posX t ht,fun t ht=>hD ht ▸ h.posD t ht,
++    fun t ht=>hX (Ioc_subset_Icc_self ht) ▸ h.strictX t ht,
++    h.intX.congr (by rw [uIoc_of_le hT]; exact hF.mono Ioc_subset_Icc_self),
++    h.intD.congr (by rw [uIoc_of_le hT]; exact hG.mono Ioc_subset_Icc_self),?_,?_⟩
++  · intro t ht
++    rw [←hX ht,←hX h0,h.eqX t ht]
++    congr 1
++    exact intervalIntegral.integral_congr (by rw [uIcc_of_le ht.1]; exact hF.mono (Icc_subset_Icc_right ht.2))
++  · intro t ht
++    rw [←hD ht,←hD h0,h.eqD t ht]
++    congr 1
++    exact intervalIntegral.integral_congr (by rw [uIcc_of_le ht.1]; exact hG.mono (Icc_subset_Icc_right ht.2))
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanGapUnique.lean b/IGBlueprint/Lib/N3_2ZhanGapUnique.lean
+new file mode 100644
+index 0000000..4d76605
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanGapUnique.lean
+@@ -0,0 +1,84 @@
++import IGBlueprint.Lib.N3_2ZhanFiniteSolution
++import IGBlueprint.Lib.N3_2ZhanVectorStable
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE
++
++/-- The actual positive two-gap equation is pathwise unique, because both
++positive separated solutions fit in a common compact Lipschitz clip on
++each finite horizon. -/
++theorem intermediate_positive_unique {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    {T : ℝ≥0} {B : ℝ → ℝ} (hB : Continuous B) {X D U V : ℝ → ℝ}
++    (hX : ContinuousOn X (Icc (0:ℝ) T)) (hD : ContinuousOn D (Icc (0:ℝ) T))
++    (hU : ContinuousOn U (Icc (0:ℝ) T)) (hV : ContinuousOn V (Icc (0:ℝ) T))
++    (hp : ∀ t∈Icc (0:ℝ) T,0<X t ∧ 0<D t ∧ 0<U t ∧ 0<V t)
++    (hx : X 0=U 0) (hd : D 0=V 0)
++    (hXe : ∀ t∈Icc (0:ℝ) T,X t=X 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/X s-intermediateJ k ρ (X s) (X s+D s))
++    (hDe : ∀ t∈Icc (0:ℝ) T,D t=D 0+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s)))
++    (hUe : ∀ t∈Icc (0:ℝ) T,U t=U 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/U s-intermediateJ k ρ (U s) (U s+V s))
++    (hVe : ∀ t∈Icc (0:ℝ) T,V t=V 0+∫ s in (0:ℝ)..t,-2*V s/(U s*(U s+V s))) :
++    EqOn X U (Icc (0:ℝ) T) ∧ EqOn D V (Icc (0:ℝ) T) := by
++  let A := fun t=>min (min (X t) (D t)) (min (U t) (V t))
++  let H := fun t=>max (max (X t) (D t)) (max (U t) (V t))
++  have hAc : ContinuousOn A (Icc (0:ℝ) T) := by
++    dsimp [A]
++    exact ((continuous_min.comp_continuousOn (hX.prodMk hD)).prodMk (continuous_min.comp_continuousOn (hU.prodMk hV))) |> continuous_min.comp_continuousOn
++  have hHc : ContinuousOn H (Icc (0:ℝ) T) := by
++    dsimp [H]
++    exact ((continuous_max.comp_continuousOn (hX.prodMk hD)).prodMk (continuous_max.comp_continuousOn (hU.prodMk hV))) |> continuous_max.comp_continuousOn
++  obtain ⟨a,ha,ham⟩ := isCompact_Icc.exists_isMinOn ⟨0,le_rfl,T.2⟩ hAc
++  obtain ⟨b,hb,hbm⟩ := isCompact_Icc.exists_isMaxOn ⟨0,le_rfl,T.2⟩ hHc
++  let ε := A a
++  let M := H b
++  have hε : 0<ε := by
++    obtain ⟨h1,h2,h3,h4⟩ := hp a ha
++    exact lt_min (lt_min h1 h2) (lt_min h3 h4)
++  have hab (t : ℝ) (ht : t∈Icc (0:ℝ) T) :
++      (ε≤X t ∧ ε≤D t ∧ ε≤U t ∧ ε≤V t) ∧ (X t≤M ∧ D t≤M ∧ U t≤M ∧ V t≤M) := by
++    have h1 : ε≤A t := ham ht
++    have h2 : H t≤M := hbm ht
++    exact ⟨by simpa [A,le_min_iff,and_assoc] using h1,by simpa [H,max_le_iff,and_assoc] using h2⟩
++  have hεM : ε≤M := (hab 0 ⟨le_rfl,T.2⟩).1.1.trans (hab 0 ⟨le_rfl,T.2⟩).2.1
++  obtain ⟨⟨K,hK⟩,⟨N,hN⟩⟩ := intermediateClippedDrift_lipschitz_bounded hk hk4 hρ hε hεM hεM
++  let F := intermediateGapDrift k ρ ∘ intermediateClip ε M M
++  let w := fun t=>(-Real.sqrt k*B t,(0:ℝ))
++  have hw : Continuous w := (continuous_const.mul hB).prodMk continuous_const
++  have hsolve (x d : ℝ → ℝ) (hxc : ContinuousOn x (Icc (0:ℝ) T)) (hdc : ContinuousOn d (Icc (0:ℝ) T))
++      (hbd : ∀ t∈Icc (0:ℝ) T,ε≤x t ∧ x t≤M ∧ ε≤d t ∧ d t≤M)
++      (hxe : ∀ t∈Icc (0:ℝ) T,x t=x 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/x s-intermediateJ k ρ (x s) (x s+d s))
++      (hde : ∀ t∈Icc (0:ℝ) T,d t=d 0+∫ s in (0:ℝ)..t,-2*d s/(x s*(x s+d s))) :
++      EqOn (vectorLipSol (f:=F) hK hN T (x 0,d 0) w) (fun t=>(x t,d t)) (Icc (0:ℝ) T) := by
++    apply vectorLipSol_eqOn hK hN _ hw (hxc.prodMk hdc)
++    intro t ht
++    have hi : IntervalIntegrable (fun s=>F (x s,d s)) volume 0 t :=
++      (hK.continuous.comp_continuousOn ((hxc.prodMk hdc).mono (Icc_subset_Icc_right ht.2))).intervalIntegrable_of_Icc ht.1
++    have hclip (s : ℝ) (hs : s∈uIcc 0 t) : intermediateClip ε M M (x s,d s)=(x s,d s) := by
++      rw [uIcc_of_le ht.1] at hs
++      obtain ⟨h1,h2,h3,h4⟩ := hbd s ⟨hs.1,hs.2.trans ht.2⟩
++      exact Prod.ext (by simp [intermediateClip,h1,h2]) (by simp [intermediateClip,h3,h4])
++    apply Prod.ext
++    · change x t=x 0+-Real.sqrt k*B t+(∫ s in (0:ℝ)..t,F (x s,d s)).1
++      rw [hxe t ht,show x 0+-Real.sqrt k*B t=x 0-Real.sqrt k*B t by ring]
++      have he := (ContinuousLinearMap.fst ℝ ℝ ℝ).intervalIntegral_comp_comm hi
++      change (∫ s in (0:ℝ)..t,(F (x s,d s)).1)=(∫ s in (0:ℝ)..t,F (x s,d s)).1 at he
++      rw [←he]
++      congr 1
++      exact intervalIntegral.integral_congr (fun s hs=>by simp [F,hclip s hs,intermediateGapDrift])
++    · change d t=d 0+0+(∫ s in (0:ℝ)..t,F (x s,d s)).2
++      rw [hde t ht,add_zero]
++      have he := (ContinuousLinearMap.snd ℝ ℝ ℝ).intervalIntegral_comp_comm hi
++      change (∫ s in (0:ℝ)..t,(F (x s,d s)).2)=(∫ s in (0:ℝ)..t,F (x s,d s)).2 at he
++      rw [←he]
++      congr 1
++      exact intervalIntegral.integral_congr (fun s hs=>by simp [F,hclip s hs,intermediateGapDrift])
++  have h1 := hsolve X D hX hD (fun t ht=>⟨(hab t ht).1.1,(hab t ht).2.1,(hab t ht).1.2.1,(hab t ht).2.2.1⟩) hXe hDe
++  have h2 := hsolve U V hU hV (fun t ht=>⟨(hab t ht).1.2.2.1,(hab t ht).2.2.2.1,(hab t ht).1.2.2.2,(hab t ht).2.2.2.2⟩) hUe hVe
++  rw [←hx,←hd] at h2
++  have he := h1.symm.trans h2
++  exact ⟨fun t ht=>congrArg Prod.fst (he ht),fun t ht=>congrArg Prod.snd (he ht)⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanGlobalPositive.lean b/IGBlueprint/Lib/N3_2ZhanGlobalPositive.lean
+index 99f5266..4f5e454 100644
+--- a/IGBlueprint/Lib/N3_2ZhanGlobalPositive.lean
++++ b/IGBlueprint/Lib/N3_2ZhanGlobalPositive.lean
+@@ -1,5 +1,5 @@
+ import IGBlueprint.Lib.N3_2ZhanFiniteSolution
+-import IGBlueprint.Lib.N3_2ZhanVectorRead
++import IGBlueprint.Lib.N3_2ZhanVectorInitial
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -12,20 +12,22 @@ open InteractingSLE
+ /-- The separated positive intermediate evolution exists globally as an
+ adapted process on the given Brownian space. The increasing compact clips
+ agree with the finite positive solution on every compact time interval. -/
+-theorem exists_intermediate_positive_evolution {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+-    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0→Ω→ℝ}
++theorem exists_intermediate_random_positive_evolution {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
+     (hB : IsFilteredBrownianReal 𝓕 B P) (hBc : ∀ ω,Continuous (B · ω)) (hB0 : ∀ ω,B 0 ω=0)
+-    {k ρ x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hx : 0<x) (hd : 0<d) :
+-    ∃ X D : ℝ≥0→Ω→ℝ,(∀ t,Measurable[𝓕 t] (X t)) ∧ (∀ t,Measurable[𝓕 t] (D t)) ∧
++    {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    {x₀ d₀ : Ω → ℝ} (hxm : Measurable[𝓕 0] x₀) (hdm : Measurable[𝓕 0] d₀)
++    (hpos : ∀ᵐ ω ∂P,0<x₀ ω ∧ 0<d₀ ω) :
++    ∃ X D : ℝ≥0 → Ω → ℝ,(∀ t,Measurable[𝓕 t] (X t)) ∧ (∀ t,Measurable[𝓕 t] (D t)) ∧
+       ∀ᵐ ω ∂P,Continuous (X · ω) ∧ Continuous (D · ω) ∧
+         (∀ t,0<X t ω ∧ 0<D t ω) ∧
+-        (∀ t : ℝ≥0,X t ω=x-Real.sqrt k*B t ω+∫ s in (0:ℝ)..t,2/X s.toNNReal ω-intermediateJ k ρ (X s.toNNReal ω) (X s.toNNReal ω+D s.toNNReal ω)) ∧
+-        (∀ t : ℝ≥0,D t ω=d+∫ s in (0:ℝ)..t,-2*D s.toNNReal ω/(X s.toNNReal ω*(X s.toNNReal ω+D s.toNNReal ω))) := by
++        (∀ t : ℝ≥0,X t ω=x₀ ω-Real.sqrt k*B t ω+∫ s in (0:ℝ)..t,2/X s.toNNReal ω-intermediateJ k ρ (X s.toNNReal ω) (X s.toNNReal ω+D s.toNNReal ω)) ∧
++        (∀ t : ℝ≥0,D t ω=d₀ ω+∫ s in (0:ℝ)..t,-2*D s.toNNReal ω/(X s.toNNReal ω*(X s.toNNReal ω+D s.toNNReal ω))) := by
+   classical
+-  obtain ⟨Z,_,hZ⟩ := exists_positive_gap_reference hB hBc hB0 hk hk4 hx
+   let ε (n : ℕ) : ℝ := 1/(n+1:ℝ)
+   let M (n : ℕ) : ℝ := n+1
+   have hε (n : ℕ) : 0<ε n := by dsimp [ε]; positivity
++  choose Z hZm hZ using fun n=>exists_positive_gap_reference hB hBc hB0 hk hk4 (hε n)
+   have hεM (n : ℕ) : ε n≤M n := by
+     dsimp [ε,M]; apply (div_le_iff₀ (by positivity)).2
+     nlinarith [show (0:ℝ)≤n by positivity]
+@@ -33,29 +35,34 @@ theorem exists_intermediate_positive_evolution {Ω : Type} [mΩ : MeasurableSpac
+   have hb (n : ℕ) := intermediateClippedDrift_lipschitz_bounded hk hk4 hρ (hε n) (hεM n) (hεM n)
+   choose K hK using fun n=>(hb n).1
+   choose C hC using fun n=>(hb n).2
+-  let S (n : ℕ) := vectorLipProcess (f:=F n) (hK n) (hC n) (x,d) (-Real.sqrt k) B
+-  let X : ℝ≥0→Ω→ℝ := fun t ω=>limsup (fun n : ℕ=>(S n t ω).1) atTop
+-  let D : ℝ≥0→Ω→ℝ := fun t ω=>limsup (fun n : ℕ=>(S n t ω).2) atTop
++  let S (n : ℕ) (t : ℝ≥0) (ω : Ω) := vectorLipProcess (f:=F n) (hK n) (hC n) (x₀ ω,d₀ ω) (-Real.sqrt k) B t ω
++  let X : ℝ≥0 → Ω → ℝ := fun t ω=>limsup (fun n : ℕ=>(S n t ω).1) atTop
++  let D : ℝ≥0 → Ω → ℝ := fun t ω=>limsup (fun n : ℕ=>(S n t ω).2) atTop
+   have hSm (n : ℕ) (t : ℝ≥0) : Measurable[𝓕 t] (S n t) :=
+-    measurable_vectorLipProcess (hK n) (hC n) (x,d) (-Real.sqrt k) (fun t=>hB.2.1 t) t
++    measurable_vectorLipProcess_initial (hK n) (hC n) (hxm.prodMk hdm) (-Real.sqrt k) (fun t=>hB.2.1 t) t
+   refine ⟨X,D,fun t=>Measurable.limsup fun n=>(hSm n t).fst,fun t=>Measurable.limsup fun n=>(hSm n t).snd,?_⟩
+-  filter_upwards [hZ] with ω hω
+-  obtain ⟨hZc,hZp,hZe⟩ := hω
+-  let w : ℝ→ℝ := fun t=>B t.toNNReal ω
+-  let z : ℝ→ℝ := fun t=>Z t.toNNReal ω
++  filter_upwards [ae_all_iff.2 hZ,hpos] with ω hω hpos
++  let x := x₀ ω
++  let d := d₀ ω
++  obtain ⟨hx,hd⟩ := hpos
++  obtain ⟨j,hj⟩ := exists_nat_one_div_lt hx
++  obtain ⟨hZc,hZp,hZe⟩ := hω j
++  let w : ℝ → ℝ := fun t=>B t.toNNReal ω
++  let z : ℝ → ℝ := fun t=>Z j t.toNNReal ω
+   have hw : Continuous w := (hBc ω).comp continuous_real_toNNReal
+   have hz : Continuous z := hZc.comp continuous_real_toNNReal
+-  have hz0 : z 0=x := by have h := hZe 0; simpa [z,hB0 ω] using h
+-  have hfinite (T : ℝ≥0) : ∃ U V : ℝ→ℝ,ContinuousOn U (Icc (0:ℝ) T) ∧ ContinuousOn V (Icc (0:ℝ) T) ∧
++  have hz0 : z 0=ε j := by have h := hZe 0; simpa [z,hB0 ω] using h
++  have hzle : z 0≤x := by rw [hz0]; exact hj.le
++  have hfinite (T : ℝ≥0) : ∃ U V : ℝ → ℝ,ContinuousOn U (Icc (0:ℝ) T) ∧ ContinuousOn V (Icc (0:ℝ) T) ∧
+       (∀ t∈Icc (0:ℝ) T,0<U t ∧ 0<V t) ∧
+       (∀ t∈Icc (0:ℝ) T,U t=x-Real.sqrt k*w t+∫ s in (0:ℝ)..t,2/U s-intermediateJ k ρ (U s) (U s+V s)) ∧
+       (∀ t∈Icc (0:ℝ) T,V t=d+∫ s in (0:ℝ)..t,-2*V s/(U s*(U s+V s))) ∧
+-      (∀ t : ℝ≥0,t≤T → X t ω=U t ∧ D t ω=V t) := by
+-    obtain ⟨U,V,hUc,hVc,hpos,hUe,hVe⟩ := exists_intermediate_finite_solution hk hk4 hρ T.2 hx hd hw
+-      (by simp [w,hB0 ω]) hz.continuousOn (fun t _=>hZp _) hz0 (fun t ht=>by
++      (∀ t : ℝ≥0,t≤T  →  X t ω=U t ∧ D t ω=V t) := by
++    obtain ⟨U,V,hUc,hVc,hpos,hUe,hVe⟩ := exists_intermediate_finite_solution_of_lower_reference hk hk4 hρ T.2 hx hd hw
++      (by simp [w,hB0 ω]) hz.continuousOn (fun t _=>hZp _) hzle (fun t ht=>by
+         have h := hZe t.toNNReal
+-        simpa [z,w,Real.coe_toNNReal _ ht.1] using h)
+-    let UV : ℝ→ℝ×ℝ := fun t=>(U t,V t)
++        simpa [z,w,hz0,Real.coe_toNNReal _ ht.1] using h)
++    let UV : ℝ → ℝ × ℝ := fun t=>(U t,V t)
+     have hUVc : ContinuousOn UV (Icc (0:ℝ) T) := hUc.prodMk hVc
+     obtain ⟨u,hu,humin⟩ := isCompact_Icc.exists_isMinOn ⟨0,le_rfl,T.2⟩ (continuous_min.comp_continuousOn (hUc.prodMk hVc))
+     obtain ⟨v,hv,hvmax⟩ := isCompact_Icc.exists_isMaxOn ⟨0,le_rfl,T.2⟩ (continuous_max.comp_continuousOn (hUc.prodMk hVc))
+@@ -132,4 +139,17 @@ theorem exists_intermediate_positive_evolution {Ω : Type} [mΩ : MeasurableSpac
+     have hst : s.toNNReal≤t := Real.toNNReal_le_iff_le_coe.2 hs.2
+     simp only [(he _ hst).1,(he _ hst).2,Real.coe_toNNReal _ hs.1]
+ 
++/-- Deterministic positive initial gaps are a special case. -/
++theorem exists_intermediate_positive_evolution {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
++    (hB : IsFilteredBrownianReal 𝓕 B P) (hBc : ∀ ω,Continuous (B · ω)) (hB0 : ∀ ω,B 0 ω=0)
++    {k ρ x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hx : 0<x) (hd : 0<d) :
++    ∃ X D : ℝ≥0 → Ω → ℝ,(∀ t,Measurable[𝓕 t] (X t)) ∧ (∀ t,Measurable[𝓕 t] (D t)) ∧
++      ∀ᵐ ω ∂P,Continuous (X · ω) ∧ Continuous (D · ω) ∧
++        (∀ t,0<X t ω ∧ 0<D t ω) ∧
++        (∀ t : ℝ≥0,X t ω=x-Real.sqrt k*B t ω+∫ s in (0:ℝ)..t,2/X s.toNNReal ω-intermediateJ k ρ (X s.toNNReal ω) (X s.toNNReal ω+D s.toNNReal ω)) ∧
++        (∀ t : ℝ≥0,D t ω=d+∫ s in (0:ℝ)..t,-2*D s.toNNReal ω/(X s.toNNReal ω*(X s.toNNReal ω+D s.toNNReal ω))) := by
++  exact exists_intermediate_random_positive_evolution hB hBc hB0 hk hk4 hρ
++    (x₀:=fun _=>x) (d₀:=fun _=>d) measurable_const measurable_const (ae_of_all _ fun _=>⟨hx,hd⟩)
++
+ end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanMeasurable.lean b/IGBlueprint/Lib/N3_2ZhanMeasurable.lean
+new file mode 100644
+index 0000000..d8e9559
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanMeasurable.lean
+@@ -0,0 +1,31 @@
++import IGBlueprint.Lib.N3_2ZhanDrift
++import InteractingSLE.Spec.Coupling.Fubini
++import Mathlib.Analysis.Calculus.FDeriv.Measurable
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N3_2
++
++/-- The actual Euler-integral drift is jointly Borel in the two gap
++coordinates, including the boundary values used in the entrance integral. -/
++theorem measurable_intermediateJ (k ρ : ℝ) : Measurable (fun p : ℝ × ℝ=>intermediateJ k ρ p.1 p.2) := by
++  have hE (a q : ℝ) : Measurable (eulerIntegral a q) := by
++    unfold eulerIntegral eulerWeight
++    apply InteractingSLE.Coupling.measurable_integral_param
++    fun_prop
++  have hH (a q : ℝ) : Measurable (eulerHyp a q) := (hE a q).div_const _
++  have hL (a q : ℝ) : Measurable (eulerLogDerivative a q) :=
++    (measurable_deriv _).div (hH a q)
++  have hG : Measurable (intermediateG k ρ) := by
++    by_cases hρ : ρ=0
++    · have he : intermediateG k ρ=(fun _ : ℝ=>0) := funext fun x=>by simp [intermediateG,hρ]
++      rw [he]; exact measurable_const
++    · have he : intermediateG k ρ=(fun x=>ρ+k*x*eulerLogDerivative (2*ρ/k) (4/k-1) x) := funext fun x=>by simp [intermediateG,hρ]
++      rw [he]
++      exact measurable_const.add ((measurable_const.mul measurable_id).mul (hL _ _))
++  unfold intermediateJ
++  exact ((measurable_const.div measurable_fst).sub (measurable_const.div measurable_snd)).neg.mul
++    (hG.comp (measurable_fst.div measurable_snd))
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanTimeGlue.lean b/IGBlueprint/Lib/N3_2ZhanTimeGlue.lean
+new file mode 100644
+index 0000000..e363cf2
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanTimeGlue.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N3_2ZhanGapUnique
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N3_2
++
++/-- Translate the actual additive integral equation at a deterministic
++positive time. The translated driver is the exact Brownian increment. -/
++theorem translate_integral_equation {f X B : ℝ → ℝ} {T a t σ : ℝ}
++    (ha : 0≤a) (ht : 0≤t) (hat : a+t≤T)
++    (hI : IntervalIntegrable f volume 0 T)
++    (hEq : ∀ s∈Icc (0:ℝ) T,X s=X 0+σ*B s+∫ u in (0:ℝ)..s,f u) :
++    X (a+t)=X a+σ*(B (a+t)-B a)+∫ u in (0:ℝ)..t,f (a+u) := by
++  have hI₁ : IntervalIntegrable f volume 0 a := hI.mono_set (by rw [uIcc_of_le ha,uIcc_of_le (ha.trans (le_trans (le_add_of_nonneg_right ht) hat))]; exact Icc_subset_Icc_right (le_trans (le_add_of_nonneg_right ht) hat))
++  have hI₂ : IntervalIntegrable f volume a (a+t) := hI.mono_set (by
++    rw [uIcc_of_le (le_add_of_nonneg_right ht),uIcc_of_le (ha.trans (le_trans (le_add_of_nonneg_right ht) hat))]
++    exact Icc_subset_Icc ha hat)
++  rw [intervalIntegral.integral_comp_add_left,add_zero]
++  rw [hEq _ ⟨by positivity,hat⟩,hEq a ⟨ha,by linarith⟩,
++    ←intervalIntegral.integral_add_adjacent_intervals hI₁ hI₂]
++  ring
++
++/-- The translated solution retains the integral equation on the longer
++interval when it agrees with the original prefix at the splice time. -/
++theorem splice_integral_equation {f X B : ℝ → ℝ} {a t σ : ℝ}
++    (ha : 0≤a) (ht : a≤t)
++    (hI₁ : IntervalIntegrable f volume 0 a) (hI₂ : IntervalIntegrable f volume a t)
++    (hprefix : X a=X 0+σ*B a+∫ u in (0:ℝ)..a,f u)
++    (hsuffix : X t=X a+σ*(B t-B a)+∫ u in (0:ℝ)..(t-a),f (a+u)) :
++    X t=X 0+σ*B t+∫ u in (0:ℝ)..t,f u := by
++  rw [intervalIntegral.integral_comp_add_left,add_zero,show a+(t-a)=t by ring,hprefix] at hsuffix
++  rw [hsuffix,←intervalIntegral.integral_add_adjacent_intervals hI₁ hI₂]
++  ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanVectorInitial.lean b/IGBlueprint/Lib/N3_2ZhanVectorInitial.lean
+new file mode 100644
+index 0000000..531a7fe
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanVectorInitial.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N3_2ZhanVectorRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE InteractingSLE.Theorem14.GW2Bh
++
++/-- Uniform stability with respect to the initial vector, for fixed
++continuous additive noise. -/
++theorem norm_vectorLipSol_initial_le {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
++    {f : E → E} {K : ℝ≥0} {M : ℝ} (hf : LipschitzWith K f) (hM : ∀ y,‖f y‖≤M)
++    {w : ℝ → E} (hw : Continuous w) {T : ℝ≥0} (x x' : E) {t : ℝ} (ht : t∈Icc (0:ℝ) T) :
++    ‖vectorLipSol hf hM T x w t-vectorLipSol hf hM T x' w t‖≤‖x-x'‖*Real.exp (K*t) := by
++  let v := vectorLipUnc hf hM T x w
++  let v' := vectorLipUnc hf hM T x' w
++  obtain ⟨h0,hd⟩ := vectorLipUnc_spec hf hM T x hw
++  obtain ⟨h0',hd'⟩ := vectorLipUnc_spec hf hM T x' hw
++  have key := dist_le_of_approx_trajectories_ODE (v:=fun t y=>f (y+w t)) (K:=K)
++    (f:=v) (g:=v') (f':=fun t=>f (v t+w t)) (g':=fun t=>f (v' t+w t))
++    (a:=0) (b:=T) (εf:=0) (εg:=0) (δ:=‖x-x'‖)
++    (fun t=>LipschitzWith.of_dist_le_mul fun a b=>by simpa only [dist_add_right] using hf.dist_le_mul (a+w t) (b+w t))
++    (fun t ht=>(hd t ht).continuousWithinAt)
++    (fun t ht=>(hd t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1)))
++    (fun t _=>by simp)
++    (fun t ht=>(hd' t ht).continuousWithinAt)
++    (fun t ht=>(hd' t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1)))
++    (fun t _=>by simp)
++    (by change dist (v 0) (v' 0)≤‖x-x'‖; simp [v,v',h0,h0',dist_eq_norm])
++  have h := key t ht
++  rw [zero_add,sub_zero,dist_eq_norm] at h
++  change ‖v t+w t-(v' t+w t)‖≤_
++  rw [add_sub_add_right_eq_sub]
++  by_cases hK : (K:ℝ)=0
++  · simpa [hK,gronwallBound_K0] using h
++  · simpa [gronwallBound_of_K_ne_0 hK] using h
++
++/-- The existing Bernstein read is jointly Borel in the initial vector
++and the observed scalar driver. -/
++theorem measurable_vectorLipRead_initial {f : (ℝ × ℝ) → ℝ × ℝ} {K : ℝ≥0} {M : ℝ}
++    (hf : LipschitzWith K f) (hM : ∀ y,‖f y‖≤M) {T : ℝ≥0} {s : ℝ}
++    (hs : s∈Icc (0:ℝ) T) (a : ℝ) :
++    Measurable (fun p : (ℝ × ℝ) × (ℝ≥0 → ℝ)=>vectorLipRead hf hM T p.1 a s p.2) := by
++  have hcont (n : ℕ) : Continuous (fun p : (ℝ × ℝ) × (Fin (n+1) → ℝ)=>
++      vectorLipSol hf hM T p.1 (fun t=>(a*bsum T n p.2 t,0)) s) := by
++    apply Metric.continuous_iff.2
++    intro p ε hε
++    let C := Real.exp (K*s)+|a| * (1+Real.exp (K*s))
++    have hC : 0<C := by dsimp [C]; positivity
++    refine ⟨ε/C,div_pos hε hC,fun q hq=>?_⟩
++    rw [dist_eq_norm]
++    have hq' : ‖q-p‖<ε/C := by simpa only [dist_eq_norm] using hq
++    set w : ℝ → ℝ × ℝ := fun t=>(a*bsum T n q.2 t,0)
++    set w' : ℝ → ℝ × ℝ := fun t=>(a*bsum T n p.2 t,0)
++    have hw : Continuous w := (continuous_const.mul (continuous_bsum T n q.2)).prodMk continuous_const
++    have hw' : Continuous w' := (continuous_const.mul (continuous_bsum T n p.2)).prodMk continuous_const
++    have h1 := norm_vectorLipSol_initial_le hf hM hw q.1 p.1 hs
++    have h2 := norm_vectorLipSol_sub_le hf hM hw hw' (mul_nonneg (abs_nonneg a) (norm_nonneg (q-p))) (fun t _=>by
++        rw [Prod.norm_def]
++        change max |a*bsum T n q.2 t-a*bsum T n p.2 t| |(0:ℝ)-0|≤|a| * ‖q-p‖
++        rw [←mul_sub,abs_mul,sub_self,abs_zero,max_eq_left (mul_nonneg (abs_nonneg _) (abs_nonneg _))]
++        exact mul_le_mul_of_nonneg_left ((abs_bsum_sub_le T n q.2 p.2 t).trans (norm_snd_le (q-p))) (abs_nonneg a)) p.1 s hs
++    calc ‖vectorLipSol hf hM T q.1 w s-vectorLipSol hf hM T p.1 w' s‖ ≤
++        ‖vectorLipSol hf hM T q.1 w s-vectorLipSol hf hM T p.1 w s‖+
++        ‖vectorLipSol hf hM T p.1 w s-vectorLipSol hf hM T p.1 w' s‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
++      _ ≤ ‖q-p‖*Real.exp (K*s)+(|a| * ‖q-p‖)*(1+Real.exp (K*s)) :=
++        add_le_add (h1.trans (mul_le_mul_of_nonneg_right (norm_fst_le (q-p)) (Real.exp_nonneg _))) h2
++      _ = ‖q-p‖*C := by dsimp [C]; ring
++      _ < ε := (mul_lt_mul_of_pos_right hq' hC).trans_eq (div_mul_cancel₀ _ hC.ne')
++  have hm (n : ℕ) : Measurable (fun p : (ℝ × ℝ) × (ℝ≥0 → ℝ)=>
++      vectorLipSol hf hM T p.1 (fun t=>(a*bdrv T n p.2 t,0)) s) :=
++    (hcont n).measurable.comp (measurable_fst.prodMk ((measurable_gridVals T n).comp measurable_snd))
++  exact (Measurable.limsup fun n=>(hm n).fst).prodMk (Measurable.limsup fun n=>(hm n).snd)
++
++/-- For an adapted random initial vector the same current-horizon read
++is adapted, with the exact deterministic solution on good noise paths. -/
++theorem measurable_vectorLipProcess_initial {Ω : Type} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℝ≥0 mΩ}
++    {f : (ℝ × ℝ) → ℝ × ℝ} {K : ℝ≥0} {M : ℝ} (hf : LipschitzWith K f) (hM : ∀ y,‖f y‖≤M)
++    {X : Ω → ℝ × ℝ} (hX : Measurable[𝓕 0] X) (a : ℝ) {B : ℝ≥0 → Ω → ℝ}
++    (hB : ∀ t,Measurable[𝓕 t] (B t)) (t : ℝ≥0) :
++    Measurable[𝓕 t] (fun ω=>vectorLipProcess hf hM (X ω) a B t ω) := by
++  by_cases ht : t=0
++  · subst t; simpa [vectorLipProcess] using hX
++  · have hBm : Measurable[𝓕 t] (fun ω s=>B (min s t) ω) := by
++      letI : MeasurableSpace Ω := 𝓕 t
++      exact Measurable.of_eval fun s=>(hB (min s t)).mono (𝓕.mono (min_le_right s t)) le_rfl
++    have H := (measurable_vectorLipRead_initial hf hM ⟨t.2,le_rfl⟩ a).comp
++        ((hX.mono (𝓕.mono zero_le) le_rfl).prodMk hBm)
++    change Measurable[𝓕 t] (fun ω=>vectorLipRead hf hM t (X ω) a t (fun s=>B (min s t) ω)) at H
++    simp only [vectorLipProcess,ht,if_false]
++    exact H
++
++end IGBlueprint.Lib.N3_2

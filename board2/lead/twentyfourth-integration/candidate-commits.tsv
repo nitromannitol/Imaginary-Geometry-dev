@@ -1,0 +1,5 @@
+worker	commit	parent	files	subject
+w1	a3e39d9dd64ebe45dfa8e22166282d203eb1a8fe	298ca093a039002afa29b6d94e40e5e6eeab2e2f	3	Prove all-time plane bank limits on the assembled coupling and measurable stopped lifts.
+w3	4d77a42aaceda21748d7dff4b8001e33c6645c97	2df3193fd8639fe4bc96e0d876c9f3ce5cde4b00	6	Extract common first, diagonal, and mixed martingales in both branches
+w3	fe5a454b4aeac9da443dbc942e865d438465637a	4d77a42aaceda21748d7dff4b8001e33c6645c97	1	Prove predictable weighted quadratic sum estimate
+w2	f4fe65034c451554a15f9545784906d4238d5a66	a977eee0f1eb0a9daa9411709868376b1dc42521	8	Prove the uniform protected-chart correction and actual shared-jump loss limit.

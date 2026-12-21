@@ -1,0 +1,14 @@
+[ig-lead ce7ae436] Construct stopped physical window kernels and finite entrance cutoff energies.
+ Date: Sun Dec 20 03:39:35 2026 -0500
+ 3 files changed, 252 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2AwayDualNorm.lean
+ create mode 100644 IGBlueprint/Lib/N21_2CutPhysicalField.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EntranceTestCutoff.lean
+[ig-lead 48211ec4] Prove the canonical image clock and field-free protected evolution mean reads.
+ Date: Sun Dec 20 03:40:24 2026 -0500
+ 5 files changed, 526 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCanonicalClock.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientEvolutionAnnounce.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientEvolutionCoeff.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientEvolutionMeanRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientEvolutionPoint.lean

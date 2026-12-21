@@ -1,0 +1,49 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1AnalyticMesh.lean:63:38: error: unsolved goals
+A : Type u_1
+F : A → ℂ → ℂ
+s : A → ℝ
+B L N : ℕ
+hL : 0 < L
+R : ℝ≥0
+hR : 1 < ↑R
+hd : ∀ (x : A), DifferentiableOn ℂ (F x) (closedBall 0 ↑R)
+hb : ∀ (x : A), ∀ z ∈ closedBall 0 ↑R, ‖F x z‖ ≤ ↑B
+hs : ∀ (x : A), |s x| ≤ ↑B
+hq0 : 0 ≤ (↑R)⁻¹
+hq1 : (↑R)⁻¹ < 1
+hB : 0 ≤ ↑B
+c : A → ℕ → ℂ
+hc : ∀ (x : A) (n : ℕ), ‖c x n‖ ≤ ↑B * (↑R)⁻¹ ^ n
+hsum : ∀ (x : A) (z : ℂ), ‖z‖ ≤ 1 → HasSum (fun n => z ^ n * c x n) (F x z)
+I : Type := Fin N × Bool ⊕ Unit
+v : A → I → ℝ :=
+  fun x i =>
+    match i with
+    | Sum.inl (n, false) => (c x ↑n).re
+    | Sum.inl (n, true) => (c x ↑n).im
+    | Sum.inr val => s x
+hcb : ∀ (x : A) (n : ℕ), ‖c x n‖ ≤ ↑B
+hv : ∀ (x : A) (i : I), |v x i| ≤ ↑B
+E : Finset A
+hE : E.card ≤ (2 * B * L + 1) ^ Fintype.card I
+hrep : ∀ (x : A), ∃ y ∈ E, ∀ (i : I), |v x i - v y i| ≤ 1 / ↑L
+x y : A
+hy : y ∈ E
+hxy : ∀ (i : I), |v x i - v y i| ≤ 1 / ↑L
+z : ℂ
+hz : ‖z‖ ≤ 1
+P : A → ℂ := fun x => ∑ n ∈ Finset.range N, z ^ n * c x n
+ht : ∀ (u : A), ‖F u z - P u‖ ≤ ↑B * (↑R)⁻¹ ^ N / (1 - (↑R)⁻¹)
+hL' : 0 < ↑L
+n : ℕ
+hn : n < N
+h1 : |(c x n).re - (c y n).re| ≤ 1 / ↑L
+h2 : |(c x n).im - (c y n).im| ≤ 1 / ↑L
+⊢ (↑L)⁻¹ * 2 ≤ (↑L)⁻¹ * 2
+'IGBlueprint.Lib.N76_1AnalyticMesh.analytic_mesh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

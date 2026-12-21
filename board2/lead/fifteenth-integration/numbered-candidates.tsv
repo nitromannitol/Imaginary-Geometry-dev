@@ -1,0 +1,3 @@
+node	status	commit	actual_target_log	axiom_log	carriers
+21.1	strict	84baef7dc2b2c55dbe0ffed8f62b91ea75690ffa	1220-071427-373021	1220-071954-385097	propext;Classical.choice;Quot.sound
+5.3	modulo	8723ea92901e22018e1c8d1f277c0ae1dec68847	1220-071427-373021	1220-071945-384768	IGBlueprint.External.WangWuLevel.two_level_lines;IGBlueprint.External.Yu.prop_2_1

@@ -1,0 +1,8 @@
+lq: slot 2 07:58Z cap 16G threads 2: env lean ../../board2/lead/collar/CanonicalClockProcessTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/CanonicalClockProcessTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-075859-477153-lean.log
+../../board2/lead/collar/CanonicalClockProcessTrial.lean:49:15: error(lean.unknownIdentifier): Unknown identifier `stronglyMeasurable_integral_comp₂`
+../../board2/lead/collar/CanonicalClockProcessTrial.lean:46:55: warning: This simp argument is unused:
+  min_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [stoppedSquareClock]

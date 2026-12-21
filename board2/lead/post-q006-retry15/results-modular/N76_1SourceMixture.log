@@ -1,0 +1,66 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1SourceMixture.lean:28:8: warning: This simp argument is unused:
+  Function.comp_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [circleMap, Complex.real_smul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] abel_nf
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1SourceMixture.lean:45:6: error: unsolved goals
+t : ℝ
+ht : 0 < t
+z : ℂ
+r : ℝ
+hm : Measurable fun v => z + r • v
+h : Measure.map (probe (fun v => z + r • v) t) base = weight volume (circleKernel t (z, r))
+p : ℂ × ℂ
+⊢ z + (t • p.1 + r • p.2) = t • p.1 + (z + r • p.2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1SourceMixture.lean:61:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1SourceMixture.lean:62:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1SourceMixture.lean:75:30: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (y : ℂ), (a ∘ F) y ∂Measure.map T ?m.426
+in the target expression
+  ∫ (w : ℂ), a (F w) ∂Measure.map (fun p => z + t • p.1 + r • p.2) base = ∫ (p : ℂ × ℂ), f p ∂base
+
+U V : Window
+F : ℂ → ℂ
+hFm : Measurable F
+t : ℝ
+ht : 0 < t
+z : ℂ
+r : ℝ
+φ : Test V
+ψ : Test U
+hφ : ∀ (w : ℂ), φ w = circleKernel t (z, r) w
+hpush : ∀ (a : ℂ → ℝ), ∫ (w : ℂ), a w * ψ w = ∫ (w : ℂ), a (F w) * φ w
+a : ℂ → ℝ
+ha : Measurable a
+C : ℝ
+hC : ∀ (w : ℂ), ‖a w‖ ≤ C
+T : ℂ × ℂ → ℂ := fun p => z + t • p.1 + r • p.2
+hT : Measurable T
+f : ℂ × ℂ → ℝ := fun p => a (F (T p))
+hf : Measurable f
+this✝ : IsProbabilityMeasure base := base_probability
+this : IsProbabilityMeasure (weight volume (scaledBump 1)) := bump_probability one_pos
+hi : Integrable f base
+⊢ ∫ (w : ℂ), a (F w) ∂Measure.map (fun p => z + t • p.1 + r • p.2) base = ∫ (p : ℂ × ℂ), f p ∂base
+'IGBlueprint.Lib.N76_1SourceMixture.circle_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1SourceMixture.literal_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1SourceMixture.literal_law' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1SourceMixture.pushed_average' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

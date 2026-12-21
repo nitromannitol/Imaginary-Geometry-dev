@@ -1,0 +1,37 @@
+commit 66767e75aa1274ae0b795714ebd9a98bee522e5a
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 23:32:44 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 23:32:44 2026 -0500
+
+    Narrow the generic conditional observation import and preserve its consumer environment.
+
+diff --git a/IGBlueprint/Lib/N14_1CommonObservation.lean b/IGBlueprint/Lib/N14_1CommonObservation.lean
+index 219b260..919a072 100644
+--- a/IGBlueprint/Lib/N14_1CommonObservation.lean
++++ b/IGBlueprint/Lib/N14_1CommonObservation.lean
+@@ -1,4 +1,4 @@
+-import IGBlueprint.Lib.N14_1ConditionalRead
++import Mathlib.Probability.Kernel.Disintegration.StandardBorel
+ import Mathlib.Probability.Kernel.Composition.AbsolutelyContinuous
+ 
+ set_option autoImplicit false
+@@ -7,7 +7,6 @@ open Set Filter MeasureTheory ProbabilityTheory
+ open scoped ENNReal
+ 
+ namespace IGBlueprint.Lib.N14_1
+-open IGBlueprint
+ 
+ /-- Extend an existing realization by a second experiment that reads the same
+ observation. Absolute continuity of the observation laws suffices. The
+diff --git a/IGBlueprint/Lib/N14_1InitialPair.lean b/IGBlueprint/Lib/N14_1InitialPair.lean
+index d6a2541..118679f 100644
+--- a/IGBlueprint/Lib/N14_1InitialPair.lean
++++ b/IGBlueprint/Lib/N14_1InitialPair.lean
+@@ -1,5 +1,6 @@
+ import IGBlueprint.Lib.N14_1OpeningMatch
+ import IGBlueprint.Lib.N14_1CommonObservation
++import IGBlueprint.Lib.N14_1ConditionalRead
+ import IGBlueprint.S04Local
+ 
+ set_option autoImplicit false

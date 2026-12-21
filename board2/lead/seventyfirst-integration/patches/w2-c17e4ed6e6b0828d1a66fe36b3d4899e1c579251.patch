@@ -1,0 +1,641 @@
+commit c17e4ed6e6b0828d1a66fe36b3d4899e1c579251
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:54:41 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:54:41 2026 -0500
+
+    Prove actual paired probe law and exterior comparison geometry
+
+diff --git a/IGBlueprint/Lib/N62_4BoundaryIm.lean b/IGBlueprint/Lib/N62_4BoundaryIm.lean
+new file mode 100644
+index 0000000..1f56f17
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4BoundaryIm.lean
+@@ -0,0 +1,31 @@
++import IGBlueprint.Lib.N62_4FieldTransition
++import QuantumZipper.Proofs.Thm11.ForwardTamed
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H)
++
++/-- If the physical limit leaves a conformal inverse's interior domain
++while its forward coordinate remains bounded, that coordinate has
++imaginary part tending to zero. No continuity or selection of its real
++boundary value is assumed. -/
++theorem tendsto_im_of_inverse_boundary {X : Type} {l : Filter X} {U : Set ℂ}
++    {g : ℂ → ℂ} {a f : X → ℂ} {x : ℂ} {M : ℝ}
++    (hg : ContinuousOn g H) (hgm : MapsTo g H U) (hx : x∉U)
++    (ha : Tendsto a l (𝓝 x)) (hf : ∀ᶠ t in l,f t∈H ∧ g (f t)=a t ∧ ‖f t‖≤M) :
++    Tendsto (fun t=>(f t).im) l (𝓝 0) := by
++  apply Metric.tendsto_nhds.mpr
++  intro ε hε
++  let K := closedBall (0:ℂ) M ∩ {z : ℂ | ε≤z.im}
++  have hK : IsCompact K := (isCompact_closedBall (0:ℂ) M).inter_right (isClosed_le continuous_const continuous_im)
++  have hKH : K⊆H := fun z hz=>hε.trans_le hz.2
++  have hG : IsCompact (g '' K) := hK.image_of_continuousOn (hg.mono hKH)
++  have hnot : x∉g '' K := fun ⟨z,hz,he⟩=>hx (he ▸ hgm (hKH hz))
++  filter_upwards [hf,ha.eventually (hG.isClosed.isOpen_compl.mem_nhds hnot)] with t ht hta
++  rw [Real.dist_eq,sub_zero,abs_of_pos (show 0<(f t).im from ht.1)]
++  by_contra! hn
++  exact hta ⟨f t,⟨mem_closedBall_zero_iff.mpr ht.2.2,hn⟩,ht.2.1⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ExteriorCollar.lean b/IGBlueprint/Lib/N62_4ExteriorCollar.lean
+new file mode 100644
+index 0000000..c9f089a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ExteriorCollar.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N62_4Sector
++import IGBlueprint.Lib.N62_4CommonProbe
++import IGBlueprint.Lib.N62_4TerminalRefine
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N62_4
++
++/-- Every relative neighborhood of the target contains the full closed
++upper exterior of a sufficiently large finite disk. -/
++theorem exists_exterior_collar {E : Set Sph} (hE : E∈𝓝[closure half] pole) :
++    ∃ R : ℝ,0<R ∧ closure half \ (pt '' closedBall (0:ℂ) R)⊆E := by
++  obtain ⟨V,hV,hVE⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 hE
++  obtain ⟨O,hOV,hOo,hp⟩ := mem_nhds_iff.1 hV
++  have hOc : IsCompact Oᶜ := hOo.isClosed_compl.isCompact
++  have hval : ContinuousOn value Oᶜ := fun z hz=>(N4_5.continuousAt_value (fun he=>by subst z; exact hz hp)).continuousWithinAt
++  obtain ⟨R,hR⟩ := (hOc.image_of_continuousOn hval).isBounded.subset_closedBall (0:ℂ)
++  refine ⟨max R 1,zero_lt_one.trans_le (le_max_right _ _),?_⟩
++  intro z hz
++  apply hVE
++  refine ⟨hOV ?_,hz.1⟩
++  by_contra h
++  have hnp : z≠pole := fun he=>h (he.symm ▸ hp)
++  have hbound := hR (mem_image_of_mem value h)
++  exact hz.2 ⟨value z,closedBall_subset_closedBall (le_max_left _ _) hbound,N4_5.pt_value' hnp⟩
++
++/-- Once two far probes agree in the original comparison coordinate, the
++shared terminal suffix of the two holders is carried in the actual sector
++images. -/
++theorem sector_holder_tails {c d p q : Curve} (hc : c.Simple) (hd : d.Simple)
++    (hp : p.Simple) (hq : q.Simple) (hm₁ : mergesAfter 0 c p) (hm₂ : mergesAfter 0 d q)
++    {F G : SphereMap} {r : ℝ}
++    (hFc : ContinuousOn F (pt '' closure (halfDisk r)))
++    (hGc : ContinuousOn G (pt '' closure (halfDisk r)))
++    (hFi : InjOn F (pt '' closure (halfDisk r))) (hGi : InjOn G (pt '' closure (halfDisk r)))
++    (hpt : p.trace⊆F '' (pt '' closure (halfDisk r)))
++    (hqt : q.trace⊆G '' (pt '' closure (halfDisk r)))
++    (he : p.map (InverseOn F (pt '' closure (halfDisk r))) =
++      q.map (InverseOn G (pt '' closure (halfDisk r)))) :
++    ∃ u∈Ioo (0:ℝ) 1,∃ v∈Ioo (0:ℝ) 1,
++      (c.part u 1).trace⊆F '' (pt '' closure (halfDisk r)) ∧
++      (d.part v 1).trace⊆G '' (pt '' closure (halfDisk r)) ∧
++      (c.part u 1).map (InverseOn F (pt '' closure (halfDisk r))) =
++      (d.part v 1).map (InverseOn G (pt '' closure (halfDisk r))) := by
++  have hI {D : SphereMap} {z z' : Sph}
++      (hz : z∈D '' (pt '' closure (halfDisk r))) (hz' : z'∈D '' (pt '' closure (halfDisk r)))
++      (h : InverseOn D (pt '' closure (halfDisk r)) z=InverseOn D (pt '' closure (halfDisk r)) z') : z=z' := by
++    rw [←(inv_spec hz).2,←(inv_spec hz').2,h]
++  obtain ⟨u,hu,v,hv,hcT,hdT,hEq⟩ := holder_tails_of_probe_agreement hc hd hp hq hm₁ hm₂
++    ((continuousOn_inv hFc hFi).mono hpt) (fun z hz z' hz' he=>hI (hpt hz) (hpt hz') he)
++    ((continuousOn_inv hGc hGi).mono hqt) (fun z hz z' hz' he=>hI (hqt hz) (hqt hz') he) he
++  exact ⟨u,hu,v,hv,hcT.trans hpt,hdT.trans hqt,hEq⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4FarGeometry.lean b/IGBlueprint/Lib/N62_4FarGeometry.lean
+new file mode 100644
+index 0000000..b9f44b8
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4FarGeometry.lean
+@@ -0,0 +1,105 @@
++import IGBlueprint.Lib.N62_4FarCutoff
++import IGBlueprint.Lib.N62_4LatePocketLeft
++import IGBlueprint.Lib.N62_4PocketSector
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++open N4_5B N4_5D InteractingSLE.WangWu
++
++/-- A sufficiently late genuine root from an unbounded overshot list has a
++pocket beyond the prescribed radius, and the entire subsequent holder arc
++stays beyond that radius. -/
++theorem exists_far_pockets {c : Curve} (hc : N4_5I.Good c) (s : Side) (xs : ℕ→ℝ)
++    (R : ℝ) (hR : 0<R) (hov : ∀ n, xs n∈s.ray → R < |xs n| → SideOvershot s c (xs n)) :
++    ∃ M : ℝ, R≤M ∧ ∀ n, xs n∈s.ray → M < |xs n| → ∃ p : Pocket,
++      p.ofChord c ∧ p.side=s ∧ realPt (xs n)∈p.base ∧ p.last<1 ∧
++      (∀ z∈p.base,R < |(value z).re|) ∧
++      (∀ r∈Ico p.first 1,R<‖value (c.run r)‖) ∧
++      Disjoint (closure (onSphere p.dom)) (pt '' closedBall (0:ℂ) R) := by
++  obtain ⟨T,hT,L,hEarly,hTail⟩ := exists_far_tail_clock hc (R+1)
++  let M₀ := max (R+1) L
++  by_cases hb : ∃ M : ℝ,∀ n,xs n∈s.ray → |xs n|≤M
++  · obtain ⟨M,hM⟩ := hb
++    exact ⟨max R M,le_max_left _ _,fun n hn hfar=>((hM n hn).not_gt ((le_max_right _ _).trans_lt hfar)).elim⟩
++  push_neg at hb
++  obtain ⟨i,hi,hif⟩ := hb M₀
++  have hRi : R < |xs i| := (show R<M₀ from by dsimp [M₀]; linarith [le_max_left (R+1) L]).trans hif
++  have hx := hov i hi hRi
++  have hrec : ∃ y : ℝ,y∈s.ray ∧ |xs i| < |y| ∧ realPt y∈c.trace := by
++    cases s with
++    | right =>
++      obtain ⟨y,hy,hyc⟩ := hx.2
++      have hxi : 0<xs i := by simpa [Side.ray,Side.sign] using hi
++      have hy0 := hxi.trans hy
++      exact ⟨y,by simpa [Side.ray,Side.sign] using hy0,by simpa [abs_of_pos hxi,abs_of_pos hy0] using hy,hyc⟩
++    | left =>
++      obtain ⟨y,hy,hyc⟩ := hx.2
++      have hxi : xs i<0 := by simpa [Side.ray,Side.sign] using hi
++      have hy0 : 0<y := by linarith
++      refine ⟨-y,by simpa [Side.ray,Side.sign] using hy0,by rw [abs_of_neg hxi,abs_neg,abs_of_pos hy0]; exact hy,?_⟩
++      obtain ⟨t,ht,he⟩ := hyc
++      refine ⟨t,ht,?_⟩
++      apply N15_3S.mirror_injective
++      have he' : mirror (c.run t)=realPt y := by rw [←N1_3.run_cmap N1_1.iso_mirror c t]; exact he
++      rw [he',N15_3S.mirror_realPt]
++  obtain ⟨y,hy,hyabs,hyc⟩ := hrec
++  obtain ⟨t,ht,hty⟩ := hyc
++  have htyabs : M₀ < |y| := hif.trans hyabs
++  have htT : T<t := by
++    by_contra! h
++    have he := hEarly t ⟨ht.1,h⟩
++    rw [hty] at he
++    have he' : |y|≤L := by simpa [realPt,N4_1.value_pt,Complex.norm_real,Real.norm_eq_abs] using he
++    exact htyabs.not_ge (he'.trans (le_max_right _ _))
++  refine ⟨|y|,(hRi.trans hyabs).le,fun n hn hfar=>?_⟩
++  have hRn : R < |xs n| := (hRi.trans hyabs).trans hfar
++  have hOvershot := hov n hn hRn
++  have hpocket : ∃ p : Pocket,p.ofChord c ∧ p.side=s ∧ realPt (xs n)∈p.base ∧
++      t≤p.first ∧ p.last<1 ∧ (∀ z∈p.base,|y| < |(value z).re|) ∧
++      ∃ a b,Exc c p.first p.last a b ∧ abs y ≤ s.sign * a ∧ abs y < s.sign * b ∧
++        points p.dom=jordanIn (J c p.first p.last a b) := by
++    cases s with
++    | right =>
++      have hy0 : 0<y := by simpa [Side.ray,Side.sign] using hy
++      have hx0 : 0<xs n := by simpa [Side.ray,Side.sign] using hn
++      have hyx : y<xs n := by simpa [abs_of_pos hy0,abs_of_pos hx0] using hfar
++      obtain ⟨p,hp,hs,hb,htp,hpl,hbase,a,b,he,hya,hab,hdom⟩ := right_late_pocket hc hy0 hyx hty ht hOvershot
++      refine ⟨p,hp,hs,hb,htp,hpl,?_,a,b,he,?_,?_,hdom⟩
++      · intro z hz
++        have h := hbase z hz
++        rw [abs_of_pos hy0,abs_of_pos (hy0.trans h)]
++        exact h
++      · simpa [Side.sign,abs_of_pos hy0] using hya
++      · simpa [Side.sign,abs_of_pos hy0] using hya.trans_lt hab
++    | left =>
++      have hy0 : y<0 := by simpa [Side.ray,Side.sign] using hy
++      have hx0 : xs n<0 := by simpa [Side.ray,Side.sign] using hn
++      have hyx : xs n<y := by rw [abs_of_neg hy0,abs_of_neg hx0] at hfar; linarith
++      obtain ⟨p,hp,hs,hb,htp,hpl,hbase,a,b,he,hya,hab,hdom⟩ := left_late_pocket hc hy0 hyx hty ht hOvershot
++      refine ⟨p,hp,hs,hb,htp,hpl,?_,a,b,he,?_,?_,hdom⟩
++      · intro z hz
++        have h := hbase z hz
++        rw [abs_of_neg hy0,abs_of_neg (h.trans hy0)]
++        linarith
++      · simp [Side.sign,abs_of_neg hy0]; linarith
++      · simp [Side.sign,abs_of_neg hy0]; linarith
++  obtain ⟨p,hp,hs,hb,htp,hpl,hbase,a,b,he,hya,hyb,hdom⟩ := hpocket
++  have hY : R+1 < |y| := (le_max_left _ _).trans_lt htyabs
++  have hfar : ∀ r∈Icc p.first p.last,R+1<‖value (c.run r)‖ := fun r hr=>
++    hTail r ⟨(htT.le.trans htp).trans hr.1,hr.2.trans_lt hpl⟩
++  have hpFar := excursion_pocket_far he (by linarith : 0<R+1) s (hY.trans_le hya) (hY.trans hyb) hfar hp hdom
++  refine ⟨p,hp,hs,hb,hpl,fun z hz=>(by linarith : R < |y|).trans (hbase z hz),
++    fun r hr=>(by linarith : R<R+1).trans (hTail r ⟨(htT.le.trans htp).trans hr.1,hr.2⟩),?_⟩
++  have hclosed : IsClosed ((pt '' ball (0:ℂ) (R+1))ᶜ) := (N6_3Nest.isOpen_pt_image isOpen_ball).isClosed_compl
++  have hsub : onSphere p.dom⊆(pt '' ball (0:ℂ) (R+1))ᶜ := by
++    rintro _ ⟨z,hz,rfl⟩ ⟨u,hu,heq⟩
++    have he := OnePoint.coe_injective heq
++    exact (hpFar z hz).not_ge (by have h := (mem_ball_zero_iff.mp hu).le; rwa [he] at h)
++  have hcl := closure_minimal hsub hclosed
++  exact disjoint_left.2 fun z hz hb => hcl hz (by
++    obtain ⟨u,hu,rfl⟩ := hb
++    exact ⟨u,Metric.closedBall_subset_ball (by linarith : R<R+1) hu,rfl⟩)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4FarOpening.lean b/IGBlueprint/Lib/N62_4FarOpening.lean
+new file mode 100644
+index 0000000..dd14694
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4FarOpening.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N62_4FarReady
++import IGBlueprint.Lib.N62_4ProbeGraph
++
++set_option autoImplicit false
++noncomputable section
++open Set
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N5_2 InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- At every far centered real point, including the common opening,
++the actual cumulative depends only on the original terminal total and
++the two physical signs. -/
++theorem far_probe_cum {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {s r : Side} {x z : ℝ} (hz : 0≤r.sign*z) (hy : z+x∈s.ray)
++    (hf : Far w s (z+x)) (hm : z+x∉w.marks) :
++    (N42_1RootCode.root k w x).cum r |z|=r.sign*s.sign*(1+w.total s)-1 := by
++  let b := N7_1H.stepsOf k w
++  have hb := N7_1H.stepsOf_valid k w
++  have hmark : z+x∉b.changes := by
++    change z+x∉N7_1H.marksF w
++    simpa only [←Finset.mem_coe,N7_1H.coe_marksF] using hm
++  have hL := Exist.StagedLaw.leftLim_eq_of_notMem hb hmark
++  have hR := Exist.StagedLaw.rightLim_eq_of_notMem hb hmark
++  change leftLim b.value (z+x)=w.heights k (z+x) at hL
++  change rightLim b.value (z+x)=w.heights k (z+x) at hR
++  have hlam := Sec4.sleLambda_pos hk
++  have hheight := far_height (k:=k) hw hy hf hm
++  rw [N42_1RootCode.root_eq_steps hw]
++  cases r with
++  | left =>
++    have hz' : z≤0 := by simpa [Side.sign] using hz
++    rw [left_cum_height hk hb _ _ (abs_nonneg z),abs_of_nonpos hz',sub_neg_eq_add,add_comm x z,
++      zero_mul,add_zero,hL,hheight]
++    unfold Sec4.cumWeightLeft
++    simp only [Side.sign,neg_mul,one_mul]
++    field_simp
++  | right =>
++    have hz' : 0≤z := by simpa [Side.sign] using hz
++    rw [right_cum_height hk hb _ _ (abs_nonneg z),abs_of_nonneg hz',add_comm x z,
++      zero_mul,add_zero,hR,hheight]
++    unfold Sec4.cumWeightRight
++    simp only [Side.sign,one_mul]
++    field_simp
++
++/-- A nonzero centered point whose physical location avoids the original
++finite marks is absent from the actual rerooted word's separated marks. -/
++theorem far_probe_unmarked {k : ℝ} {w : Word} (hw : w.ordered)
++    {x z : ℝ} (hz : z≠0) (hm : z+x∉w.marks) :
++    z∉(N42_1RootCode.root k w x).marks := by
++  rw [N42_1RootCode.root_eq_steps hw,marks_flowWord]
++  rintro (h|h)
++  · exact hz h
++  · have hx : z+x∈(N7_1H.stepsOf k w).changes := Finset.filter_subset _ _ h
++    change z+x∈N7_1H.marksF w at hx
++    exact hm (by simpa only [←Finset.mem_coe,N7_1H.coe_marksF] using hx)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4LocalDiskInverse.lean b/IGBlueprint/Lib/N62_4LocalDiskInverse.lean
+new file mode 100644
+index 0000000..c879a5d
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4LocalDiskInverse.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N62_4PoleGerm
++import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++open scoped ComplexConjugate ComplexOrder
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper.CA
++
++/-- A normalized symmetric holomorphic germ has a smaller injective
++disk and a symmetric normalized local inverse on a full neighborhood of
++zero. -/
++theorem exists_symmetric_local_inverse {F : ℂ → ℂ} {r : ℝ} (hr : 0<r)
++    (hd : DifferentiableOn ℂ F (ball 0 r)) (h0 : F 0=0)
++    (hpos : 0<deriv F 0) (hs : ∀ z∈ball (0:ℂ) r,F (conj z)=conj (F z)) :
++    ∃ a>0,a<r ∧ ∃ b>0,∃ I : ℂ → ℂ,
++      InjOn F (ball 0 a) ∧ DifferentiableOn ℂ I (ball 0 b) ∧
++      MapsTo I (ball 0 b) (ball 0 a) ∧ I 0=0 ∧ 0<deriv I 0 ∧
++      EqOn (F ∘ I) id (ball 0 b) ∧ (∀ z∈ball (0:ℂ) b,I (conj z)=conj (I z)) := by
++  have h00 : (0:ℂ)∈ball 0 r := mem_ball_self hr
++  have hA := hd.analyticAt (isOpen_ball.mem_nhds h00)
++  have hne := ne_of_gt hpos
++  let I := hA.hasStrictDerivAt.localInverse F (deriv F 0) 0 hne
++  have hIa : AnalyticAt ℂ I 0 := h0 ▸ hA.analyticAt_localInverse hne
++  have hI0 : I 0=0 := by
++    have h := mem_of_mem_nhds (hA.hasStrictDerivAt.eventually_left_inverse hne)
++    change I (F 0)=0 at h
++    rwa [h0] at h
++  have hleft : ∀ᶠ z in 𝓝 (0:ℂ),I (F z)=z := hA.hasStrictDerivAt.eventually_left_inverse hne
++  obtain ⟨δ,hδ,hδL⟩ := Metric.eventually_nhds_iff.mp hleft
++  let a := min δ r / 2
++  have ha : 0<a := div_pos (lt_min hδ hr) (by norm_num)
++  have har : a<r := by dsimp [a]; linarith [min_le_right δ r]
++  have haδ : a≤δ := by dsimp [a]; linarith [min_le_left δ r]
++  have hFi : InjOn F (ball 0 a) := by
++    intro z hz w hw he
++    have h1 := hδL (ball_subset_ball haδ hz)
++    have h2 := hδL (ball_subset_ball haδ hw)
++    exact h1.symm.trans ((congrArg I he).trans h2)
++  have hright : ∀ᶠ z in 𝓝 (0:ℂ),F (I z)=z := h0 ▸ hA.hasStrictDerivAt.eventually_right_inverse hne
++  have hnear : ∀ᶠ z in 𝓝 (0:ℂ),I z∈ball 0 a := by
++    have h := hIa.continuousAt.tendsto
++    rw [hI0] at h
++    exact h.eventually (ball_mem_nhds _ ha)
++  obtain ⟨b,hb,hbProps⟩ := Metric.eventually_nhds_iff.mp
++    (hright.and (hnear.and (hIa.eventually_analyticAt.mono fun z hz=>hz.differentiableAt)))
++  have hId : DifferentiableOn ℂ I (ball 0 b) := fun z hz=>(hbProps hz).2.2.differentiableWithinAt
++  have hIm : MapsTo I (ball 0 b) (ball 0 a) := fun z hz=>(hbProps hz).2.1
++  have hIr : EqOn (F ∘ I) id (ball 0 b) := fun z hz=>(hbProps hz).1
++  have hD : deriv F 0 * deriv I 0=1 := by
++    have h := hIr.deriv isOpen_ball (mem_ball_self hb)
++    have hF : HasDerivAt F (deriv F 0) (I 0) := by rw [hI0]; exact hA.differentiableAt.hasDerivAt
++    have hI := hIa.differentiableAt.hasDerivAt
++    rw [(hF.comp 0 hI).deriv,deriv_id] at h
++    exact h
++  obtain ⟨d,hd0,hD0⟩ := Kernel.exists_ofReal_of_pos hpos
++  have hIder : deriv I 0=(d:ℂ)⁻¹ := by
++    rw [hD0] at hD
++    rw [←one_div]
++    exact (eq_div_iff (by exact_mod_cast hd0.ne')).mpr (by rwa [mul_comm] at hD)
++  have hIp : 0<deriv I 0 := by
++    rw [hIder,←ofReal_inv]
++    exact Complex.pos_iff.mpr ⟨by simpa using inv_pos.mpr hd0,by simp⟩
++  refine ⟨a,ha,har,b,hb,I,hFi,hId,hIm,hI0,hIp,hIr,?_⟩
++  intro z hz
++  have hbar : conj z∈ball (0:ℂ) b := by simpa using conj_mem_ball_ofReal (x:=0) (by simpa using hz)
++  have hIbar : conj (I z)∈ball (0:ℂ) a := by
++    rw [mem_ball_zero_iff,norm_conj]
++    exact mem_ball_zero_iff.mp (hIm hz)
++  apply hFi (hIm hbar) hIbar
++  have h1 := hIr hbar
++  change F (I (conj z))=conj z at h1
++  rw [h1,hs _ (ball_subset_ball har.le (hIm hz))]
++  exact congrArg conj (hIr hz).symm
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeLaw.lean b/IGBlueprint/Lib/N62_4ProbeLaw.lean
+new file mode 100644
+index 0000000..234b25a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeLaw.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N62_4ProbeLawBase
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N5_2 N7_1N
++
++theorem measurable_physicalProbe_fixed (k : ℝ) (w : Word) (x : ℝ) :
++    Measurable (fun p : Curve × HField => physicalProbe k w x p.2) :=
++  by
++    have hm : Measurable (fun h : HField => physicalProbe k w x h) := by
++      change Measurable ((fun p : (Word × ℝ) × HField=>physicalProbe k p.1.1 p.1.2 p.2) ∘ Prod.mk (w,x))
++      exact (measurable_physicalProbe k).comp measurable_prodMk_left
++    exact hm.comp (measurable_snd : Measurable (Prod.snd : Curve × HField → HField))
++
++/-- The physical probe is a boundary line on the original joint holder
++probability space. -/
++theorem paired_probeLine {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered) (x : ℝ) :
++    BoundaryLine k (N7_1H.stepsOf k w) x 0 (paired k w) Prod.snd
++      (fun p=>physicalProbe k w x p.2) := by
++  haveI : IsProbabilityMeasure (paired k w) := N4_1.isProbabilityMeasure_paired hk.1 hw
++  obtain ⟨B,hB⟩ := N6_3Line.exists_boundaryLine (b := N7_1H.stepsOf k w)
++    (P := paired k w) (h := Prod.snd) hk.1 (N7_1H.stepsOf_valid k w) x 0
++    (gff_paired_steps hk.1 hw)
++  have hPath := paired_centered_pathOf (B := B) hk hw x hB
++  have hBe : B=ᵐ[paired k w] (fun p=>physicalProbe k w x p.2) :=
++    physical_graph_eq (B := B) hk hw x hPath
++  exact boundaryLine_ae_replace hB (measurable_physicalProbe_fixed k w x).aemeasurable hBe
++
++/-- The actual holder and physical common-field probe are boundary
++lines on the original joint probability space. -/
++theorem paired_boundaryLines {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered) (x : ℝ) :
++    BoundaryLine k (N7_1H.stepsOf k w) 0 0 (paired k w) Prod.snd Prod.fst ∧
++    BoundaryLine k (N7_1H.stepsOf k w) x 0 (paired k w) Prod.snd (fun p=>physicalProbe k w x p.2) :=
++  ⟨paired_holderLine hk hw,paired_probeLine hk hw x⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeLawBase.lean b/IGBlueprint/Lib/N62_4ProbeLawBase.lean
+new file mode 100644
+index 0000000..4e67e5e
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeLawBase.lean
+@@ -0,0 +1,164 @@
++import IGBlueprint.Lib.N62_4ProbeGraph
++import IGBlueprint.Lib.N62_4NormJoint
++import IGBlueprint.Lib.N62_4StageGraph
++import IGBlueprint.Lib.N6_3Line
++import IGBlueprint.Lib.N21_2FieldSequence
++import IGBlueprint.Lib.N4_6
++import IGBlueprint.Lib.N42_1RecordOperations
++import InteractingSLE.Spec.Sec5.CfRegQ
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N5_2 N7_1N
++
++/-- The physical probe obtained from the same field via the joint Borel
++centered graph and the actual translation by its root. -/
++def physicalProbe (k : ℝ) (w : Word) (x : ℝ) (h : HField) : Curve :=
++  N42_1RecordOperations.mapCurve (N42_1RecordOperations.translateCode x) (probeGraph k w x h)
++
++theorem measurable_physicalProbe (k : ℝ) : Measurable fun p : (Word × ℝ) × HField=>physicalProbe k p.1.1 p.1.2 p.2 :=
++  N42_1RecordOperations.measurable_mapCurve.comp
++    ((N42_1RecordOperations.measurable_translateCode.comp measurable_fst.snd).prodMk (measurable_probeGraph k))
++
++/-- A probe's full capacity stage is read Borelly from the actual shifted
++field, with a word determined by the original finite boundary data. -/
++def probeStage (k : ℝ) (w : Word) (x : ℝ) (h : HField) :=
++  uniformStageGraph ((k,N42_1RootCode.root k w x),probeField x h)
++
++theorem measurable_probeStage (k : ℝ) : Measurable fun p : (Word × ℝ) × HField=>probeStage k p.1.1 p.1.2 p.2 :=
++  measurable_uniformStageGraph.comp
++    ((measurable_const.prodMk ((N42_1RootCode.measurable_root k).comp measurable_fst)).prodMk
++      (measurable_probeField.comp (measurable_fst.snd.prodMk measurable_snd)))
++
++/-- The original field marginal, realized on the joint holder space, is
++the actual GFF with the original finite Steps data. -/
++theorem gff_paired_steps {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered) :
++    IsGFFWithBoundaryData (paired k w) Prod.snd (N7_1H.stepsOf k w).value
++      ((N7_1H.stepsOf k w).changes : Set ℝ) := by
++  have hh := N7_1F.gff_word k w
++  have hEq : (w.field k).map id=(paired k w).map Prod.snd := by rw [Measure.map_id,N4_1.paired_snd' hk hw]
++  have h := Sec5.CfRegQ.isGFFWithBoundaryData_of_map_eq hh measurable_snd hEq
++  change IsGFFWithBoundaryData (paired k w) Prod.snd (w.heights k) (N7_1H.marksF w : Set ℝ)
++  rw [N7_1H.coe_marksF]
++  exact h
++
++/-- Uniqueness of the joint Borel curve on the normalized holder law. -/
++theorem holder_graph_eq {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered)
++    {A : Curve × HField → Curve}
++    (ha : PathOf k (fw k w) (paired k w) Prod.snd A) :
++    ∀ᵐ p ∂paired k w, A p=p.1 := by
++  have hgA := N5_3.uniformGraph_spec hk.1 (norm_word hk.1 hw).1
++  have h1 := hgA.2
++  have h2 := hgA.2
++  rw [←ha.2] at h1
++  have h1' := ae_of_ae_map ha.1 h1
++  rw [paired_normalized hk.1 hw] at h2
++  filter_upwards [h1',h2] with p h₁ h₂
++  exact h₁.symm.trans h₂
++
++/-- The same joint Borel curve identifies the translated probe. -/
++theorem physical_graph_eq {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered) (x : ℝ)
++    {B : Curve × HField → Curve}
++    (hb' : PathOf k (N42_1RootCode.root k w x) (paired k w)
++      (fun p=>probeField x p.2) (fun p=>(B p).map (translate (-x)))) :
++    ∀ᵐ p ∂paired k w, B p=physicalProbe k w x p.2 := by
++  let b := N7_1H.stepsOf k w
++  have hgB := N5_3.uniformGraph_spec hk.1 (word_ordered b k x 0)
++  have h1 : ∀ᵐ p ∂paired k (N42_1RootCode.root k w x),
++      N5_3.uniformGraph ((k,N42_1RootCode.root k w x),p.2)=p.1 := by
++    rw [N42_1RootCode.root_eq_steps hw]
++    exact hgB.2
++  rw [←hb'.2] at h1
++  have h1' := ae_of_ae_map hb'.1 h1
++  have h2 := N4_1.ae_paired_geom hk.1 (word_ordered b k x 0)
++  rw [←N42_1RootCode.root_eq_steps hw,←hb'.2] at h2
++  have h2' := ae_of_ae_map hb'.1 h2
++  filter_upwards [h1',h2'] with p h₁ h₂
++  change probeGraph k w x p.2=(B p).map (translate (-x)) at h₁
++  have htrace : (probeGraph k w x p.2).trace⊆closure half := h₁.symm ▸ h₂.2
++  unfold physicalProbe
++  rw [N42_1RecordOperations.mapCurve_eq (N5_2.continuous_translate _).continuousOn
++    (fun _=>rfl) htrace,h₁]
++  rw [N17_2Chart.map_map (K:=univ) (L:=univ) isCompact_univ isCompact_univ (subset_univ _)
++    (N5_2.continuous_translate _).continuousOn (mapsTo_univ _ _) (N5_2.continuous_translate _).continuousOn]
++  have he : translate (x:ℂ) ∘ translate (-x)=id := by
++    funext z
++    induction z using OnePoint.rec with
++    | infty => rfl
++    | coe z => change pt (z+-(x:ℂ)+(x:ℂ))=pt z; simp
++  rw [he,N1_1.map_id]
++
++/-- The actual moved field of a fixed boundary line is the centered
++common-field observation. -/
++theorem paired_centered_pathOf {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered)
++    (x : ℝ) {B : Curve × HField → Curve}
++    (hB : BoundaryLine k (N7_1H.stepsOf k w) x 0 (paired k w) Prod.snd B) :
++    PathOf k (N42_1RootCode.root k w x) (paired k w)
++      (fun p=>probeField x p.2) (fun p=>(B p).map (translate (-x))) := by
++  haveI := N4_1.isProbabilityMeasure_paired hk.1 hw
++  obtain ⟨hB',hTB,hPB⟩ := pathOf_boundary_all hk.1 hB
++  have heB : hB'=fun p=>probeField x p.2 := by
++    funext p
++    rw [translate_eq_pullAdd (hTB p),zero_mul]
++    rfl
++  rw [heB] at hPB
++  rw [N42_1RootCode.root_eq_steps hw]
++  exact hPB
++
++/-- A boundary line can be replaced by an almost everywhere equal
++measurable curve observation on the same field space. -/
++theorem boundaryLine_ae_replace {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {k x θ : ℝ} {b : Steps} {h : Ω → HField} {A C : Ω → Curve}
++    (hA : BoundaryLine k b x θ P h A) (hm : AEMeasurable C P)
++    (he : A=ᵐ[P] C) : BoundaryLine k b x θ P h C := by
++  obtain ⟨-,η,ζ,hF,hAc⟩ := hA
++  exact ⟨hm,η,ζ,hF,he.symm.trans hAc⟩
++
++/-- The normalized opening boundary line is the actual holder. -/
++theorem paired_holderLine {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered) :
++    BoundaryLine k (N7_1H.stepsOf k w) 0 0 (paired k w) Prod.snd Prod.fst := by
++  haveI := N4_1.isProbabilityMeasure_paired hk.1 hw
++  have hb := N7_1H.stepsOf_valid k w
++  have hh := gff_paired_steps hk.1 hw
++  obtain ⟨A,hA⟩ := N6_3Line.exists_boundaryLine hk.1 hb 0 0 hh
++  obtain ⟨hA',hTA,hPA⟩ := pathOf_boundary_all hk.1 hA
++  have heA : hA'=Prod.snd := by
++    funext p
++    rw [translate_eq_pullAdd (hTA p),zero_mul]
++    simp only [Complex.ofReal_zero,add_zero]
++    rw [N4_6.pullAdd_id le_rfl (fun _=>0) (fun _=>rfl),N21_2.restrictField_self]
++  rw [heA] at hPA
++  have ha : PathOf k (fw k w) (paired k w) Prod.snd A := by
++    simpa only [N7_1L.map_translate_zero] using hPA
++  have hAe := holder_graph_eq hk hw ha
++  exact boundaryLine_ae_replace hA measurable_fst.aemeasurable hAe
++
++/-- The probe evaluated on the actual holder field has the full restarted
++word's coupled law and hence its own Borel landing carrier. -/
++theorem probeStage_law {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ordered) (x : ℝ) :
++    HasLawOn (paired k w) (fun p=>(probeStage k w x p.2,probeField x p.2))
++      (coupled k (N42_1RootCode.root k w x)) := by
++  haveI := N4_1.isProbabilityMeasure_paired hk.1 hw
++  have hH := gff_paired_steps hk.1 hw
++  let v := N42_1RootCode.root k w x
++  have hv : v.ordered := by
++    change (N42_1RootCode.root k w x).ordered
++    rw [N42_1RootCode.root_eq_steps hw]
++    exact word_ordered _ _ _ _
++  have hL := law_recentered_field hk (N7_1H.stepsOf_valid k w) hH x 0
++  have hL' : HasLawOn (paired k w) (fun p=>probeField x p.2) (v.field k) := by
++    unfold v
++    rw [N42_1RootCode.root_eq_steps hw]
++    simpa only [probeField,zero_mul] using hL
++  have hG := uniformStageGraph_law hk.1 hv
++  have hGm : Measurable (fun h : HField=>(uniformStageGraph ((k,v),h),h)) :=
++    (measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id)).prodMk measurable_id
++  refine ⟨hGm.comp_aemeasurable hL'.1,?_⟩
++  change (paired k w).map ((fun h=>(uniformStageGraph ((k,v),h),h)) ∘ fun p=>probeField x p.2)=_
++  rw [←AEMeasurable.map_map_of_aemeasurable hGm.aemeasurable hL'.1,hL'.2,hG.2]
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ReadyCarrier.lean b/IGBlueprint/Lib/N62_4ReadyCarrier.lean
+new file mode 100644
+index 0000000..fe83f4d
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ReadyCarrier.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N42_1WordReads
++import IGBlueprint.Lib.N15_1Markov
++import IGBlueprint.Lib.N4_6Rs
++import IGBlueprint.Lib.FlowLineLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++open N42_1WordReads N2_3KK N15_1M N4_6 InteractingSLE.Exist.Staged
++
++/-- Readiness is a joint Borel predicate of the original variable-length
++word, including the two strict opening cumulatives. -/
++theorem measurableSet_ready_word : MeasurableSet {w : Word | w.ready} := by
++  have hm (nL nR : ℕ) : MeasurableSet {p : WordData nL nR | (wordOf p).ready} := by
++    have hord : MeasurableSet {p : WordData nL nR | (wordOf p).ordered} := by
++      have he : {p : WordData nL nR | (wordOf p).ordered} =
++        Prod.fst ⁻¹' {p : (Fin nL→ℝ) × (Fin nR→ℝ) | InteractingSLE.IsOrderedForceWord p.1 p.2} := by
++        ext p
++        have hL : (wordOf p).left.length=nL := List.length_ofFn
++        have hR : (wordOf p).right.length=nR := List.length_ofFn
++        have hxL : (wordOf p).xL=fun i=>p.1.1 (Fin.cast hL i) := funext (FlowLineLaw.wordOf_xL p.1.1 p.1.2 p.2.1 p.2.2)
++        have hxR : (wordOf p).xR=fun i=>p.1.2 (Fin.cast hR i) := funext (FlowLineLaw.wordOf_xR p.1.1 p.1.2 p.2.1 p.2.2)
++        change InteractingSLE.IsOrderedForceWord (wordOf p).xL (wordOf p).xR ↔ InteractingSLE.IsOrderedForceWord p.1.1 p.1.2
++        rw [hxL,hxR]
++        have hcast {a b c d : ℕ} (h1 : a=b) (h2 : c=d) (L : Fin b→ℝ) (R : Fin d→ℝ) :
++            InteractingSLE.IsOrderedForceWord (fun i=>L (Fin.cast h1 i)) (fun i=>R (Fin.cast h2 i)) ↔
++              InteractingSLE.IsOrderedForceWord L R := by subst a c; rfl
++        exact hcast hL hR _ _
++      rw [he]
++      exact measurable_fst measurableSet_ordered
++    have hc (s : Side) : Measurable fun p : WordData nL nR => (wordOf p).cum s 0 :=
++      (measurable_cum s).comp (measurable_const.prodMk measurable_wordOf)
++    have he : {p : WordData nL nR | (wordOf p).ready} =
++        {p | (wordOf p).ordered} ∩ {p | -2<(wordOf p).cum .left 0} ∩ {p | -2<(wordOf p).cum .right 0} := by
++      ext p
++      simp only [Word.ready,mem_setOf_eq,mem_inter_iff,N15_1.threshold_iff_cum,not_or,not_le]
++      tauto
++    rw [he]
++    exact (hord.inter (measurableSet_lt measurable_const (hc .left))).inter (measurableSet_lt measurable_const (hc .right))
++  have he : {w : Word | w.ready} =
++    ⋃ n : ℕ×ℕ, {w | (w.left.length,w.right.length)=n} ∩
++      (encN n.1 n.2) ⁻¹' {p : WordData n.1 n.2 | (wordOf p).ready} := by
++    ext w
++    simp only [mem_setOf_eq,mem_iUnion,mem_inter_iff,mem_preimage]
++    constructor
++    · intro hw
++      exact ⟨(w.left.length,w.right.length),rfl,by simpa [encN_self,wordOf_wdOf] using hw⟩
++    · rintro ⟨n,he,h⟩
++      subst n
++      simpa [encN_self,wordOf_wdOf] using h
++  rw [he]
++  exact MeasurableSet.iUnion (fun n=> (measurableSet_eq_fun measurable_lengths measurable_const).inter
++    ((measurable_encN n.1 n.2) (hm n.1 n.2)))
++
++end IGBlueprint.Lib.N62_4

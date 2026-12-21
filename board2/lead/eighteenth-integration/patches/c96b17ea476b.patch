@@ -1,0 +1,504 @@
+diff --git a/IGBlueprint/Lib/N21_2AbsoluteLift.lean b/IGBlueprint/Lib/N21_2AbsoluteLift.lean
+new file mode 100644
+index 00000000..302dfc8d
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2AbsoluteLift.lean
+@@ -0,0 +1,98 @@
++import IGBlueprint.Lib.N21_2AssemblyRestart
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair LQGMetric
++
++def cutAbsoluteLift (p : Seed) (n : ℕ) (x : EntranceSample) : PlaneField :=
++  shift x.2 (physicalAt p (-(n:ℝ)) (entranceWindow n) (sequenceCut n x.1) (entranceAnchorAt n)-x.2 entrancePlaneAnchor)
++
++theorem aemeasurable_cutAbsoluteLift (p : Seed) (hp : p.good) (n : ℕ)
++    {Q : Measure EntranceSample} (hQ : (Q.map (sequenceCut n ∘ Prod.fst)).map Prod.fst=p.rayLaw) :
++    AEMeasurable (cutAbsoluteLift p n) Q := by
++  let U := sequenceCut n ∘ (Prod.fst : EntranceSample→EntranceSequence)
++  have hm : Measurable U := (measurable_sequenceCut n).comp measurable_fst
++  have hP := aemeasurable_exterior_pull hp hQ (-(n:ℝ)) (entranceWindow n) (fun e he=>entranceWindow_subset_exterior he n)
++  have hval := (measurable_distOn_apply (entranceAnchorAt n)).comp_aemeasurable (hP.comp_measurable hm)
++  exact measurable_shift_eval.comp_aemeasurable
++    ((hval.sub ((measurable_distOn_apply entrancePlaneAnchor).comp measurable_snd).aemeasurable).prodMk measurable_snd.aemeasurable)
++
++/-- The absolute lift recovered from the common physical anchor
++agrees with the absolute disk cut on the entire exterior. -/
++theorem cutAbsoluteLift_restrict (p : Seed) (hp : p.good) (n : ℕ) (x : EntranceSample)
++    (he : (sequenceCut n x.1).1.generated)
++    (hExt : reduceField p.r (restrictField (physicalExterior (sequenceCut n x.1).1 (-(n:ℝ))) x.2)=
++      reduceField p.r (physicalAt p (-(n:ℝ)) (physicalExterior (sequenceCut n x.1).1 (-(n:ℝ))) (sequenceCut n x.1))) :
++    reduceField p.r (cutAbsoluteLift p n x)=reduceField p.r x.2 ∧
++    restrictField (physicalExterior (sequenceCut n x.1).1 (-(n:ℝ))) (cutAbsoluteLift p n x)=
++      physicalAt p (-(n:ℝ)) (physicalExterior (sequenceCut n x.1).1 (-(n:ℝ))) (sequenceCut n x.1) := by
++  let e := (sequenceCut n x.1).1
++  let V := physicalExterior e (-(n:ℝ))
++  have hV : points V=e.exterior (-(n:ℝ)) := points_physicalExterior he _
++  have hNV : entranceWindow n ≤ V := by
++    change points (entranceWindow n)⊆points V
++    rw [hV]
++    exact entranceWindow_subset_exterior he n
++  obtain ⟨j,hj⟩ := reduce_eq_iff_window.mp hExt
++  change physicalAt p (-(n:ℝ)) V (sequenceCut n x.1)=shift (restrictField V x.2) (j*p.r) at hj
++  have h := congrArg (restrictField (entranceWindow n)) hj
++  change restrictField (entranceWindow n) (physicalAt p (-(n:ℝ)) V (sequenceCut n x.1))=restrictField (entranceWindow n) (shift (restrictField V x.2) (j*p.r)) at h
++  rw [restrict_shift hNV,restrictField_trans hNV le_top,physicalAt_restrict hNV he (le_of_eq hV)] at h
++  have h' := congrArg (fun g : Fld (entranceWindow n)=>g (entranceAnchorAt n)) h
++  rw [shift_apply_window,mass_entranceAnchorAt,mul_one,N2_3R.restrictField_apply le_top,entrancePlaneAnchor_eq] at h'
++  have hc : physicalAt p (-(n:ℝ)) (entranceWindow n) (sequenceCut n x.1) (entranceAnchorAt n)-x.2 entrancePlaneAnchor=(j:ℝ)*p.r := by linarith
++  unfold cutAbsoluteLift
++  rw [hc]
++  exact ⟨(Quot.sound ⟨j,rfl⟩).symm,by rw [restrict_shift le_top];exact hj.symm⟩
++
++theorem normalHeight_plane (p : Seed) (e : PlaneRay) (s : ℝ) (T : ℝ≥0) :
++    normalHeight p ((e.inward s).W T)=
++      -(((e.U (s+T)-fracTurn (e.U (s+T)))-(e.U s-fracTurn (e.U s)))/(2*π))*p.r := by
++  rw [normalHeight,(normalized_cutWord p e s T).1]
++  unfold PlaneRay.w PlaneRay.inward
++  dsimp
++  unfold PlaneRay.w
++  ring
++
++/-- Adjacent absolute lifts differ by the exact chart-normalization
++turn, read entirely from their intervening plane path. -/
++theorem cutAbsoluteLift_step (p : Seed) (hp : p.good) (n : ℕ) (x : EntranceSample)
++    (he : ∀ n,(sequenceCut n x.1).1.generated)
++    (hT : ∀ n,(x.1 (n+1)).1=(x.1 n).1 ∧
++        (x.1 n).2=shift (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x.1 (n+1)).2)
++          (normalHeight p (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).W 1))) :
++    cutAbsoluteLift p n x=shift (cutAbsoluteLift p (n+1) x)
++      (normalHeight p (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).W 1)) := by
++  let e := (sequenceCut n x.1).1
++  have heq : (sequenceCut (n+1) x.1).1=e := congrArg decodePlane (hT n).1
++  let s : ℝ := -((n+1:ℕ):ℝ)
++  have ht : s+((1:ℝ≥0):ℝ)=-(n:ℝ) := by dsimp [s];push_cast;ring
++  have hV : points (entranceWindow n)⊆e.exterior (-(n:ℝ)) := entranceWindow_subset_exterior (he n) n
++  have hS : points (entranceWindow n)⊆e.exterior (s+(1:ℝ≥0)) := ht.symm ▸ hV
++  have hPull := exterior_pull_step (he n) p s 1 (entranceWindow n) hS (x.1 (n+1)).2
++  rw [ht] at hPull
++  have hRes := physicalAt_restrict (p:=p) (entranceWindow_mono (Nat.le_succ n)) (he (n+1)) (entranceWindow_subset_exterior (he (n+1)) (n+1))
++  have hA := congrArg (fun g : Fld (entranceWindow n)=>g (entranceAnchorAt n)) hRes
++  rw [N2_3R.restrictField_apply (entranceWindow_mono (Nat.le_succ n))] at hA
++  have hTest : asTest (entranceWindow (n+1)) (entranceAnchorAt n)=entranceAnchorAt (n+1) := by
++    ext z
++    rw [asTest_apply_of_le (entranceWindow_mono (Nat.le_succ n)),entranceAnchorAt,entranceAnchorAt,
++      asTest_apply_of_le (entranceWindow_mono (Nat.zero_le n)),asTest_apply_of_le (entranceWindow_mono (Nat.zero_le (n+1)))]
++  rw [hTest] at hA
++  have hEq : physicalAt p (-(n:ℝ)) (entranceWindow n) (sequenceCut n x.1)=
++      shift (physicalAt p s (entranceWindow n) (sequenceCut (n+1) x.1)) (normalHeight p ((e.inward s).W 1)) := by
++    change pullAdd (entranceWindow n) (e.jCoord (-(n:ℝ))) (e.chartTerm p (-(n:ℝ))) (x.1 n).2=_
++    rw [(hT n).2,exterior_pull_shift (he n) p (-(n:ℝ)) _ hV,hPull]
++    change _=shift (pullAdd (entranceWindow n) ((sequenceCut (n+1) x.1).1.jCoord s)
++      ((sequenceCut (n+1) x.1).1.chartTerm p s) (x.1 (n+1)).2) _
++    rw [heq]
++  unfold cutAbsoluteLift
++  rw [hEq,shift_apply_window,mass_entranceAnchorAt,mul_one,shift_shift_window,hA]
++  congr 1
++  ring
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2GaussianMean.lean b/IGBlueprint/Lib/N21_2GaussianMean.lean
+new file mode 100644
+index 00000000..6d11adcd
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GaussianMean.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.Lib.N21_1DiskRangeBound
++import IGBlueprint.Lib.N21_2Descend
++
++set_option autoImplicit false
++set_option maxHeartbeats 1200000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory LQGMetric
++open scoped NNReal ENNReal Real Classical Distributions
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair
++
++/-- A real Gaussian whose mean lies outside a centered interval
++assigns at most half its probability to that interval. -/
++theorem gaussian_abs_interval_le_half {m c : ℝ} {v : ℝ≥0} (h : c < |m|) :
++    (gaussianReal m v) {x | |x| ≤ c}≤(1/2:ℝ≥0∞) := by
++  let P := gaussianReal m v
++  let A : Set ℝ := {x | |x| ≤ c}
++  let R (x : ℝ) := 2*m-x
++  have hR : Measurable R := measurable_const.sub measurable_id
++  have hA : MeasurableSet A := measurableSet_le measurable_id.abs measurable_const
++  have hmap : P.map R=P := by
++    change (gaussianReal m v).map (fun x=>2*m-x)=gaussianReal m v
++    rw [gaussianReal_map_const_sub,show 2*m-m=m by ring]
++  have he : P (R ⁻¹' A)=P A := by rw [← Measure.map_apply hR hA,hmap]
++  have hd : Disjoint A (R ⁻¹' A) := by
++    rw [Set.disjoint_left]
++    intro x hx hy
++    change |x| ≤ c at hx
++    change |2*m-x| ≤ c at hy
++    have hsum := abs_add_le x (2*m-x)
++    rw [show x+(2*m-x)=2*m by ring,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)] at hsum
++    linarith
++  have hle := measure_mono (subset_univ (A ∪ R ⁻¹' A)) (μ:=P)
++  rw [measure_union hd (hR hA),he,measure_univ,← two_mul] at hle
++  exact ENNReal.le_div_iff_mul_le (by norm_num) (by norm_num) |>.2 (by simpa [mul_comm] using hle)
++
++/-- A probability law of distributions with Gaussian coordinate tests
++has a genuine distribution-valued mean. Its countable coordinates are
++the ordinary scalar integrals. -/
++theorem gaussian_distribution_mean (U : Window) (ν : Measure (Fld U)) [IsProbabilityMeasure ν]
++    (hG : ∀ c : CoordJ,∃ m : ℝ,∃ v : ℝ≥0,
++      ν.map (fun h=>h (comb U c))=gaussianReal m v) :
++    ∃ M : Fld U,∀ c : CoordJ,M (comb U c)=∫ h,h (comb U c) ∂ν := by
++  let m (c : CoordJ) := ∫ h,h (comb U c) ∂ν
++  have hInt (c : CoordJ) : Integrable (fun h : Fld U=>h (comb U c)) ν := by
++    obtain ⟨a,v,hv⟩ := hG c
++    have h : Integrable id (gaussianReal a v) := (memLp_id_gaussianReal (μ:=a) (v:=v) 1).integrable (by norm_num)
++    rw [← hv] at h
++    exact (integrable_map_measure stronglyMeasurable_id.aestronglyMeasurable (measurable_distOn_apply _).aemeasurable).1 h
++  have hm (c : CoordJ) (a : ℝ) (v : ℝ≥0) (h : ν.map (fun h=>h (comb U c))=gaussianReal a v) : m c=a := by
++    rw [← integral_id_gaussianReal (μ:=a) (v:=v),← h]
++    exact (integral_map (measurable_distOn_apply (comb U c)).aemeasurable stronglyMeasurable_id.aestronglyMeasurable).symm
++  have hRange : m∈rangeSet U := by
++    refine ⟨⟨?_,?_⟩,?_⟩
++    · intro c d
++      change (∫ h,h (comb U (c+d)) ∂ν)=_
++      simp only [map_add]
++      exact integral_add (hInt c) (hInt d)
++    · intro c d h
++      simp only [m,h]
++    · apply mem_iInter.2
++      intro n
++      let S (k : ℕ) : Set (Fld U) := {h | ∀ c : CoordJ,∀ hc : tsupport (comb U c : ℂ→ℝ)⊆exhaustK U n,
++        |h (comb U c)| ≤ (k:ℝ)*ContDiffMapSupportedIn.supSeminorm ℝ ℂ ℝ ⊤ (exhaustK U n) k (mkT U _ hc)}
++      have hSm (k : ℕ) : MeasurableSet (S k) := by
++        rw [show S k=⋂ c : CoordJ,⋂ hc : tsupport (comb U c : ℂ→ℝ)⊆exhaustK U n,
++          {h : Fld U | |h (comb U c)| ≤ (k:ℝ)*ContDiffMapSupportedIn.supSeminorm ℝ ℂ ℝ ⊤ (exhaustK U n) k (mkT U _ hc)} by ext h;simp [S]]
++        exact MeasurableSet.iInter fun c=>MeasurableSet.iInter fun hc=>measurableSet_le (measurable_distOn_apply _).abs measurable_const
++      have hSmono : Monotone S := by
++        intro k l hkl h hh c hc
++        have h1 := hh c hc
++        have hsemi := supSeminorm_mono (exhaustK U n) hkl (mkT U (comb U c) hc)
++        exact h1.trans (mul_le_mul (by exact_mod_cast hkl) hsemi (apply_nonneg _ _) (by positivity))
++      have hSunion : ⋃ k,S k=univ := by
++        ext h
++        simp only [mem_iUnion,mem_univ,iff_true]
++        have h := mem_iInter.1 (range_pairJ_subset U ⟨h,rfl⟩).2 n
++        simp only [mem_iUnion] at h
++        obtain ⟨C,N,hCN⟩ := h
++        let k := max C N
++        refine ⟨k,fun c hc=>?_⟩
++        exact (hCN c hc).trans (mul_le_mul (by exact_mod_cast le_max_left C N)
++          (supSeminorm_mono _ (le_max_right C N) _) (apply_nonneg _ _) (by positivity))
++      have hSup : ⨆ k,ν (S k)=1 := by
++        rw [← hSmono.measure_iUnion, hSunion,measure_univ]
++      obtain ⟨k,hk⟩ : ∃ k,(1/2:ℝ≥0∞)<ν (S k) := by
++        by_contra! h
++        have he : (⨆ k,ν (S k)) ≤ (1/2:ℝ≥0∞) := iSup_le h
++        rw [hSup] at he
++        norm_num at he
++      refine mem_iUnion.2 ⟨k,mem_iUnion.2 ⟨k,fun c hc=>?_⟩⟩
++      obtain ⟨a,v,hv⟩ := hG c
++      rw [hm c a v hv]
++      let b := (k:ℝ)*ContDiffMapSupportedIn.supSeminorm ℝ ℂ ℝ ⊤ (exhaustK U n) k (mkT U _ hc)
++      by_contra! hb
++      have hsub : S k⊆(fun h : Fld U=>h (comb U c)) ⁻¹' {x | |x| ≤ b} := fun h hh=>hh c hc
++      have hle := measure_mono (μ:=ν) hsub
++      have hB : MeasurableSet {x : ℝ | |x| ≤ b} := measurableSet_le measurable_id.abs measurable_const
++      rw [← Measure.map_apply (measurable_distOn_apply (comb U c)) hB,hv] at hle
++      exact not_lt_of_ge (hle.trans (gaussian_abs_interval_le_half hb)) hk
++  obtain ⟨M,hM⟩ := rangeSet_subset_range U hRange
++  exact ⟨M,fun c=>congrFun hM c⟩
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2ParamMeanRead.lean b/IGBlueprint/Lib/N21_2ParamMeanRead.lean
+new file mode 100644
+index 00000000..d6a8b432
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2ParamMeanRead.lean
+@@ -0,0 +1,95 @@
++import IGBlueprint.Lib.N21_2KernelWeakMean
++import IGBlueprint.Lib.N21_1DiskParamLimit
++import IGBlueprint.Lib.N21_2CutRestart
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 LQGMetric
++
++def reciprocalKernel (p : Seed) (hp : p.good) : Kernel (ℝ×ℝ) Radial :=
++  (paramRadialKernel p.q (p.b/Real.sqrt p.q) hp.1 1).comap
++    (fun z=>readParamWord 1 (CircleWord.reciprocal z.1 z.2 p.ρ))
++    ((measurable_readParamWord 1).comp (measurable_reciprocal p.ρ))
++
++theorem reciprocalKernel_eq (p : Seed) (hp : p.good) {w v : ℝ} (hw : w-v∈Icc 0 (2*π)) :
++    reciprocalKernel p hp (w,v)=radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ) := by
++  rw [reciprocalKernel,Kernel.comap_apply]
++  change (if (paramWord 1 (readParamWord 1 (CircleWord.reciprocal w v p.ρ))).ordered then
++      radial p.q (p.b/Real.sqrt p.q) (paramWord 1 (readParamWord 1 (CircleWord.reciprocal w v p.ρ))) else 0)=_
++  rw [paramWord_read _ (by rfl),if_pos (reciprocal_ordered hw)]
++
++/-- Jointly Borel scalar stopped mean reads, for every reciprocal
++parameter, using the stochastic predictable-sum limit. -/
++theorem exists_reciprocal_mean_read (p : Seed) (hp : p.good) (φ : DiskTest) (t : ℝ≥0) :
++    ∃ A : (ℝ×ℝ)×Radial→ℝ,Measurable A ∧
++      ∀ {w v : ℝ}, w-v∈Icc 0 (2*π) →
++      let a := CircleWord.reciprocal w v p.ρ
++      TendstoInMeasure (radial p.q (p.b/Real.sqrt p.q) a)
++        (fun n r=>diskPredRead a p.q p.b (fun _=>(t:ℝ≥0∞)) φ n (encodeRadial r)) atTop
++        (fun r=>A ((w,v),r)) := by
++  obtain ⟨L,hL⟩ := exists_diskKernels_all p.q p.b p.C hp.1
++  have hK : DiskKernels p.q p.b p.C L := hL
++  let κ := reciprocalKernel p hp
++  letI : IsFiniteKernel κ := by
++    dsimp [κ, reciprocalKernel]
++    infer_instance
++  let a (u : ℝ×ℝ) := CircleWord.reciprocal u.1 u.2 p.ρ
++  let S (n : ℕ) (z : (ℝ×ℝ)×Radial) := diskPredRead (a z.1) p.q p.b (fun _=>(t:ℝ≥0∞)) φ n (encodeRadial z.2)
++  have hS (n : ℕ) : Measurable (S n) := by
++    let f (z : (ℝ×ℝ)×Radial) : (ParamWord 1×RadialCode)×ℝ≥0∞ :=
++      ((readParamWord 1 (a z.1),encodeRadial z.2),t)
++    have hf : Measurable f := (((measurable_readParamWord 1).comp ((measurable_reciprocal p.ρ).comp measurable_fst)).prodMk
++      (measurable_encodeRadial.comp measurable_snd)).prodMk measurable_const
++    have hm := (measurable_paramDiskPredReadAt (N:=1) p.q p.b φ n).comp hf
++    have he : S n=(fun z=>diskPredReadAt (paramWord 1 (f z).1.1) p.q p.b φ n ((f z).1.2,(f z).2)) := by
++      funext z
++      dsimp [S,f,diskPredRead]
++      rw [paramWord_read _ (by rfl)]
++    rw [he]
++    exact hm
++  have hConv (u : ℝ×ℝ) : ∃ j : Radial→ℝ,TendstoInMeasure (κ u) (fun n r=>S n (u,r)) atTop j := by
++    by_cases hu : u.1-u.2∈Icc 0 (2*π)
++    · obtain ⟨M,hMm,hSeal,hStop⟩ := disk_kernel_weak_mean p hp hK hu
++      have hτ := radialRecordStop_const (radial p.q (p.b/Real.sqrt p.q) (a u)) t
++      have h := (hStop (fun _=>t) hτ).2.1 φ
++      have hQ : (L (a u)).map Prod.fst=radial p.q (p.b/Real.sqrt p.q) (a u) := (hK.2 _ (reciprocal_ordered hu)).1.1
++      have hm : Measurable (fun r : Radial=>-M (r,t) φ) := ((measurable_distOn_apply φ).comp (hMm.comp (measurable_id.prodMk measurable_const))).neg
++      have hC : ∀ᵐ r∂radial p.q (p.b/Real.sqrt p.q) (a u),r∈RadTransfer.Cont ∧ r.life=⊤ := by
++        rw [← neg_seed_μ];exact ae_reciprocal_cont_live p hp hu
++      have hC' : ∀ᵐ x∂L (a u),x.1∈RadTransfer.Cont ∧ x.1.life=⊤ := ae_of_ae_map measurable_fst.aemeasurable (hQ.symm ▸ hC)
++      have hLim : TendstoInMeasure (L (a u)) (fun n x=>S n (u,x.1)) atTop (fun x=>-M (x.1,t) φ+against ((a u).harmonic p.q p.C) φ) := by
++        apply h.congr
++        · intro n
++          filter_upwards [hC'] with x hx
++          exact (diskPredRead_encode (a u) p.q p.b (fun _=>(t:ℝ≥0∞)) φ n hx.1).symm
++        · exact ae_of_all _ fun x=>by ring
++      refine ⟨fun r=>-M (r,t) φ+against ((a u).harmonic p.q p.C) φ,?_⟩
++      rw [show κ u=radial p.q (p.b/Real.sqrt p.q) (a u) from reciprocalKernel_eq p hp hu,← hQ]
++      exact (disk_tendstoInMeasure_map_iff measurable_fst (fun n=>(hS n).comp measurable_prodMk_left) (hm.add_const _)).2 hLim
++    · have ha : ¬(a u).ordered := by
++        intro h
++        have hh := h.2 ⟨0,by simp [a,CircleWord.reciprocal]⟩
++        change u.2+2*π*(1:ℤ)-u.1∈Icc 0 (2*π) at hh
++        simp only [Int.cast_one,mul_one,mem_Icc] at hh
++        exact hu ⟨by linarith [hh.2],by linarith [hh.1]⟩
++      have hz : κ u=0 := by
++        change (if (paramWord 1 (readParamWord 1 (a u))).ordered then _ else 0)=0
++        rw [paramWord_read _ (by rfl),if_neg ha]
++      refine ⟨0,?_⟩
++      rw [hz]
++      intro ε hε
++      simp
++  obtain ⟨J,hJm,hJ⟩ := exists_measurable_kernel_limit κ S hS hConv
++  refine ⟨J,hJm,?_⟩
++  intro w v hw
++  obtain ⟨j,hj⟩ := hConv (w,v)
++  have he := hJ (w,v) j hj
++  have h := hj.congr_right he.symm
++  rw [show κ (w,v)=radial p.q (p.b/Real.sqrt p.q) (a (w,v)) from reciprocalKernel_eq p hp hw] at h
++  exact h
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PointCov.lean b/IGBlueprint/Lib/N21_2PointCov.lean
+new file mode 100644
+index 00000000..0e4daa8a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PointCov.lean
+@@ -0,0 +1,107 @@
++import IGBlueprint.Lib.N21_3Punct
++import IGBlueprint.Lib.N21_3Clopen
++import QuantumZipper.Proofs.GFF.K3.DisjointUnion
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 InteractingSLE InteractingSLE.LocalSets LQGMetric
++
++/-- Removal of a point does not change the dual Dirichlet norm of a
++measure carried a positive distance from the point. No bounded-domain
++hypothesis is needed. -/
++theorem dualNormSq_remove_point {V : Set ℂ} (hV : IsOpen V) (z₀ : ℂ)
++    {μ : Measure ℂ} {R : ℝ} (hR : 0 < R) (hμ : ∀ᵐ z∂μ,R ≤ ‖z-z₀‖) :
++    dualNormSq V (zeroSpace V) μ=dualNormSq (V \ {z₀}) (zeroSpace (V \ {z₀})) μ := by
++  have hV' : IsOpen (V \ {z₀}) := hV.sdiff isClosed_singleton
++  apply le_antisymm _ (dualNormSq_zeroSpace_mono hV' sdiff_subset)
++  let S := dualNormSq (V \ {z₀}) (zeroSpace (V \ {z₀})) μ
++  change dualNormSq V (zeroSpace V) μ ≤ S
++  unfold dualNormSq
++  refine iSup₂_le fun f hf => ?_
++  rw [dirichletEnergyOn_eq_energyC hf.1.2.2]
++  set c := ∫ z, f z ∂μ with hc
++  by_cases hc0 : c = 0
++  · rw [hc0]; simp
++  have hR0 : 0 < R := hR
++  obtain ⟨B, hB⟩ := hf.1.2.1.exists_bound_of_continuous (hf.1.1.continuous)
++  have hB' : ∀ x, |f x| ≤ B := fun x => by simpa [Real.norm_eq_abs] using hB x
++  have hEf : 0 < energyC f := by rw [← dirichletEnergyOn_eq_energyC hf.1.2.2];exact hf.2
++  -- the cut functions
++  set r : ℕ → ℝ := fun n => R * Real.exp (-((n : ℝ) + 1)) / 2 with hr
++  have hr0 : ∀ n, 0 < r n := fun n => by positivity
++  have h2r : ∀ n, 2 * r n < R := fun n => by
++    have : Real.exp (-((n : ℝ) + 1)) < 1 :=
++      (Real.exp_lt_exp.2 (show -((n : ℝ) + 1) < 0 by linarith)).trans_eq Real.exp_zero
++    simp only [hr]; nlinarith
++  have hlog : ∀ n, Real.log (R / (2 * r n)) = (n : ℝ) + 1 := fun n => by
++    have : R / (2 * r n) = Real.exp ((n : ℝ) + 1) := by
++      simp only [hr]
++      rw [show 2 * (R * Real.exp (-((n : ℝ) + 1)) / 2) = R * Real.exp (-((n : ℝ) + 1)) by ring,
++        Real.exp_neg]
++      field_simp
++    rw [this, Real.log_exp]
++  set g : ℕ → ℂ → ℝ := fun n x => logCutoff z₀ (r n) R x * f x with hg
++  have hgφ : ∀ n, ∫ z, g n z ∂μ = c := fun n => by
++    refine integral_congr_ae ?_
++    filter_upwards [hμ] with z hz
++    have hd : R ≤ ‖z-z₀‖ := hz
++    simp only [hg, bubbleCutoff_logCutoff_eq_one z₀ (hr0 n) (h2r n) hd, one_mul]
++  have hgmem : ∀ n, g n ∈ zeroSpace (V \ {z₀}) := fun n => by
++    refine ⟨(contDiff_logCutoff z₀ (hr0 n) (h2r n)).mul hf.1.1, hf.1.2.1.mul_left, ?_⟩
++    intro z hz
++    refine ⟨hf.1.2.2 (tsupport_mul_subset_right hz), ?_⟩
++    · rintro rfl
++      refine (notMem_tsupport_iff_eventuallyEq.2 ?_) hz
++      filter_upwards [ball_mem_nhds z (by positivity : 0 < 2 * r n)] with y hy
++      rw [mem_ball, dist_eq_norm] at hy
++      simp only [hg, bubbleCutoff_logCutoff_eq_zero z (hr0 n) (h2r n) hy.le, zero_mul, Pi.zero_apply]
++  have hgpos : ∀ n, 0 < energyC (g n) := fun n => by
++    by_contra h
++    have hE0 : energyC (g n) = 0 := le_antisymm (not_lt.1 h) (by unfold energyC; positivity)
++    have hz := zeroSpace_eq_zero_of_energy_zero hV' (hgmem n).1 (hgmem n).2.1 (hgmem n).2.2 (by
++      rw [energy_eq_of_tsupport_subset (hgmem n).2.2]; exact hE0)
++    refine hc0 ?_
++    rw [← hgφ n]
++    refine integral_eq_zero_of_ae (.of_forall fun z => ?_)
++    by_cases hzV : z ∈ V \ {z₀}
++    · exact hz z hzV
++    · exact image_eq_zero_of_notMem_tsupport (fun h => hzV ((hgmem n).2.2 h))
++  -- for each `δ`, the bound with `(1 + δ) E(f)`
++  have hδbound : ∀ δ : ℝ, 0 < δ → ENNReal.ofReal (c ^ 2 / ((1 + δ) * energyC f)) ≤ S := by
++    intro δ hδ
++    have hterm : ∀ n : ℕ, ENNReal.ofReal (c ^ 2 / ((1 + δ) * energyC f +
++        (1 + δ⁻¹) * (B ^ 2 * logCutoffConst ^ 2 / ((n : ℝ) + 1)))) ≤ S := fun n : ℕ => by
++      refine le_trans ?_ (le_iSup₂ (f := fun g (_ : g ∈ {g | g ∈ zeroSpace (V \ {z₀}) ∧
++        0 < dirichletEnergyOn (V \ {z₀}) g}) => ENNReal.ofReal ((∫ z, g z ∂μ) ^ 2 / dirichletEnergyOn (V \ {z₀}) g)) (g n)
++        ⟨hgmem n, by rw [dirichletEnergyOn_eq_energyC (hgmem n).2.2];exact hgpos n⟩)
++      refine ENNReal.ofReal_le_ofReal ?_
++      rw [hgφ n,dirichletEnergyOn_eq_energyC (hgmem n).2.2]
++      refine div_le_div_of_nonneg_left (sq_nonneg _) (hgpos n) ?_
++      have := energyC_mul_logCutoff_le hf.1.1 hf.1.2.1 hB' z₀ (hr0 n) (h2r n) hδ
++      rwa [hlog n] at this
++    have hlim : Tendsto (fun n : ℕ => ENNReal.ofReal (c ^ 2 / ((1 + δ) * energyC f +
++        (1 + δ⁻¹) * (B ^ 2 * logCutoffConst ^ 2 / ((n : ℝ) + 1))))) atTop
++        (𝓝 (ENNReal.ofReal (c ^ 2 / ((1 + δ) * energyC f)))) := by
++      refine (ENNReal.continuous_ofReal.tendsto _).comp ?_
++      have h1 : Tendsto (fun n : ℕ => B ^ 2 * logCutoffConst ^ 2 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
++        tendsto_const_nhds.div_atTop
++          (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
++      have h2 := (tendsto_const_nhds (x := (1 + δ) * energyC f)).add (h1.const_mul (1 + δ⁻¹))
++      rw [mul_zero, add_zero] at h2
++      exact tendsto_const_nhds.div h2 (by positivity)
++    exact le_of_tendsto' hlim hterm
++  -- let `δ → 0`
++  have hlim : Tendsto (fun δ : ℝ => ENNReal.ofReal (c ^ 2 / ((1 + δ) * energyC f))) (𝓝[>] 0)
++      (𝓝 (ENNReal.ofReal (c ^ 2 / energyC f))) := by
++    refine (ENNReal.continuous_ofReal.tendsto _).comp ?_
++    have h : Tendsto (fun δ : ℝ => (1 + δ) * energyC f) (𝓝[>] 0) (𝓝 ((1 + 0) * energyC f)) :=
++      ((continuous_const.add continuous_id).mul continuous_const).continuousAt.tendsto.mono_left
++        nhdsWithin_le_nhds
++    rw [add_zero, one_mul] at h
++    exact tendsto_const_nhds.div h hEf.ne'
++  exact le_of_tendsto hlim (eventually_nhdsWithin_of_forall fun δ hδ => hδbound δ hδ)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2WPZeroMass.lean b/IGBlueprint/Lib/N21_2WPZeroMass.lean
+new file mode 100644
+index 00000000..27c54df7
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2WPZeroMass.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N21_2EntranceAssembly
++import IGBlueprint.Lib.N21_2GaussianMean
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++theorem planeCov_nonneg_zeroMass (φ : PlaneTest) (hφ : mass φ=0) : 0 ≤ planeCov φ φ := by
++  obtain ⟨Ω,mΩ,P,h,hP,hh⟩ := LQGMetric.GFFExist.exists_wholePlaneGFF
++  letI := hP
++  let φ0 : TestC0 := ⟨φ,hφ⟩
++  have hm : AEMeasurable (fun ω=>h ω φ) P := ((LQGMetric.GFFInv.measurable_pair φ).comp hh.measurable).aemeasurable
++  have hv := variance_nonneg (fun ω=>h ω φ) P
++  rw [← covariance_self hm] at hv
++  rw [show (fun ω=>h ω φ)=(fun ω=>h ω φ0.1) from rfl,hh.covariance_eq φ0 φ0] at hv
++  unfold LQGMetric.logCov planeCov at *
++  convert hv using 1
++  congr 1
++  funext z
++  congr 1
++  funext w
++  ring
++
++theorem planeCov_smul_self (φ : PlaneTest) (c : ℝ) : planeCov (c • φ) (c • φ)=c^2*planeCov φ φ := by
++  unfold planeCov
++  have h (z : ℂ) : (∫ w,-Real.log ‖z-w‖*(c • φ) z*(c • φ) w)=
++      c^2*∫ w,-Real.log ‖z-w‖*φ z*φ w := by
++    rw [← integral_const_mul]
++    congr 1
++    funext w
++    change -Real.log ‖z-w‖*(c*φ z)*(c*φ w)=_
++    ring
++  simp_rw [h,integral_const_mul]
++
++/-- Every reference zero-mass evaluation is its exact centered real
++Gaussian, including the absence of any contribution from the anchor. -/
++theorem wp_anchored_zeroMass (p : Seed) (hp : p.good) (φ : PlaneTest) (hφ : mass φ=0) :
++    (wpField p.r).map (fun g=>anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor g φ)=
++      gaussianReal 0 (planeCov φ φ).toNNReal := by
++  letI : IsProbabilityMeasure (wpField p.r) := (wpField_isWP p hp).1
++  let F (g : WPField p.r) := anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor g φ
++  have hFm : Measurable F := (measurable_distOn_apply φ).comp (measurable_anchorLift _ _)
++  letI : IsProbabilityMeasure ((wpField p.r).map F) := (Measure.isProbabilityMeasure_map_iff hFm.aemeasurable).2 inferInstance
++  apply Measure.ext_of_charFun
++  funext c
++  have hmass : mass (c • φ)=0 := by unfold mass;change (∫ z,c*φ z)=0;rw [integral_const_mul,show (∫ z,φ z)=0 from hφ,mul_zero]
++  have hres : resonant p.r (c • φ) := ⟨0,by rw [hmass];simp⟩
++  have hχ (g : WPField p.r) : cis (c*F g)=g.character (c • φ) := by
++    obtain ⟨h,rfl⟩ := Quot.exists_rep g
++    change cis (c*(anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor (reduceField p.r h)) φ)=(reduceField p.r h).character (c • φ)
++    rw [anchorLift_reduce,anchorField,shift_apply_window,hφ,mul_zero,add_zero,
++      character_reduce_window (seed_r_pos hp) mass_entrancePlaneAnchor hres]
++    rw [map_smul,smul_eq_mul]
++  rw [charFun_apply_real,integral_map hFm.aemeasurable (by fun_prop),charFun_gaussianReal]
++  have he : (fun g : WPField p.r=>Complex.exp ((c:ℂ)*(F g:ℂ)*Complex.I))=fun g=>g.character (c • φ) := by
++    funext g
++    rw [← hχ]
++    unfold cis
++    congr 1
++    push_cast;ring
++  rw [he,(wpField_isWP p hp).2 _ hres,if_pos hmass,planeCov_smul_self,Real.coe_toNNReal _ (planeCov_nonneg_zeroMass φ hφ)]
++  unfold charGaussian
++  push_cast
++  ring_nf
++
++end IGBlueprint.Lib.N21_2

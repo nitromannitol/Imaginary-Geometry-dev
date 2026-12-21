@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PlaneHarmonicMeanLimit
+#print axioms IGBlueprint.Lib.N22_1.plane_harmonic_mean_limit

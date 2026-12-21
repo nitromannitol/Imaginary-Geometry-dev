@@ -1,0 +1,8 @@
+ IGBlueprint/Lib/N6_4AC.lean       | 102 ++++++++++
+ IGBlueprint/Lib/N6_4Common.lean   | 124 ++++++++++++
+ IGBlueprint/Lib/N6_4Holder.lean   | 274 ++++++++++++++++++++++++++
+ IGBlueprint/Lib/N6_4Paste.lean    | 129 ++++++++++++
+ IGBlueprint/Lib/N6_4Product.lean  | 102 ++++++++++
+ IGBlueprint/Lib/N6_4Retime.lean   | 157 +++++++++++++++
+ IGBlueprint/Lib/N6_4Transfer.lean | 402 ++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 1290 insertions(+)

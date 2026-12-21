@@ -1,0 +1,491 @@
+commit a88808d70722100c8b648cab5a1b5411141f79ff
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:16:35 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:16:35 2026 -0500
+
+    Recover stopped charts and real innovations on center slabs
+
+diff --git a/IGBlueprint/Lib/N22_1CenterSlabGiven.lean b/IGBlueprint/Lib/N22_1CenterSlabGiven.lean
+new file mode 100644
+index 0000000..6ac8aa1
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CenterSlabGiven.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.Lib.N22_1GivenWeight
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- A finite absolute center restriction preserves every later
++conditional field law whenever the initial center has a Borel read
++from the later history. The density depends on that history alone. -/
++theorem given_center_slab {Ω H Y : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    [MeasurableSpace Y] {P : Measure Ω} {R : Ω→H} {F : Ω→Y}
++    (hR : Measurable R) (hF : Measurable F) (K : Kernel H Y) [IsMarkovKernel K]
++    (hK : Given P R F K) {C : Ω→ℝ} (hC : Measurable C)
++    (hV : P.map C=volume) {g : H→ℝ} (hg : Measurable g) (hEq : C=ᵐ[P] g∘R)
++    {a b : ℝ} (hab : a<b) :
++    let Q := (ENNReal.ofReal (b-a))⁻¹ • P.restrict (C ⁻¹' Icc a b)
++    IsProbabilityMeasure Q ∧ Given Q R F K ∧ Q≪P := by
++  intro Q
++  have hS : MeasurableSet (C ⁻¹' Icc a b) := hC measurableSet_Icc
++  have hm : P (C ⁻¹' Icc a b)=ENNReal.ofReal (b-a) := by
++    rw [←Measure.map_apply hC measurableSet_Icc,hV,Real.volume_Icc]
++  have hpos : ENNReal.ofReal (b-a)≠0 := ENNReal.ofReal_ne_zero_iff.2 (sub_pos.2 hab)
++  have hQ : IsProbabilityMeasure Q := by
++    constructor
++    rw [show Q=(ENNReal.ofReal (b-a))⁻¹ • P.restrict (C ⁻¹' Icc a b) from rfl,
++      Measure.smul_apply,Measure.restrict_apply MeasurableSet.univ,univ_inter,hm,smul_eq_mul]
++    exact ENNReal.inv_mul_cancel hpos ENNReal.ofReal_ne_top
++  let d₀ : ℝ→ℝ≥0∞ := (Icc a b).indicator (fun _=>(ENNReal.ofReal (b-a))⁻¹)
++  have hd₀ : Measurable d₀ := measurable_const.indicator measurableSet_Icc
++  have he : Q=P.withDensity (d₀∘C) := by
++    ext S hS'
++    rw [show Q=(ENNReal.ofReal (b-a))⁻¹ • P.restrict (C ⁻¹' Icc a b) from rfl,
++      Measure.smul_apply,Measure.restrict_apply hS',withDensity_apply _ hS']
++    have hd : d₀∘C=(C ⁻¹' Icc a b).indicator (fun _=>(ENNReal.ofReal (b-a))⁻¹) := rfl
++    rw [hd,lintegral_indicator hS,Measure.restrict_restrict hS,lintegral_const,Measure.restrict_apply MeasurableSet.univ,univ_inter]
++    rw [inter_comm]
++    rfl
++  have he' : Q=P.withDensity ((d₀∘g)∘R) := by
++    rw [he]
++    exact withDensity_congr_ae (hEq.mono fun x hx=>congrArg d₀ hx)
++  refine ⟨hQ,?_,?_⟩
++  · rw [he']
++    exact given_weight_observation hR hF K hK (hd₀.comp hg)
++  · rw [he]
++    exact withDensity_absolutelyContinuous _ _
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RealInnovation.lean b/IGBlueprint/Lib/N22_1RealInnovation.lean
+new file mode 100644
+index 0000000..9bd7416
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RealInnovation.lean
+@@ -0,0 +1,158 @@
++import IGBlueprint.Lib.N21_3IndependentSup
++import IGBlueprint.Lib.N21_3FourierStep
++
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++
++def realIncrement (C : ℝ≥0→Ω→ℝ) (s t : ℝ≥0) : Ω→ℝ :=
++  fun x=>C t x-C s x
++
++def finiteRealInnovation (G : Filtration ℝ≥0 mΩ) (C : ℝ≥0→Ω→ℝ) (s : ℝ≥0) (S : Finset ℝ≥0) :=
++  G s ⊔ S.sup (fun u=>observed (realIncrement C s u))
++
++theorem finiteRealInnovation_le (G : Filtration ℝ≥0 mΩ) (C : ℝ≥0→Ω→ℝ)
++    (hc : ∀ s t,s ≤ t→Measurable[G t] (realIncrement C s t))
++    {s v : ℝ≥0} (hsv : s ≤ v) (S : Finset ℝ≥0) (hS : ∀ u∈S,u∈Icc s v) :
++    finiteRealInnovation G C s S ≤ G v := by
++  apply sup_le (G.mono hsv)
++  exact Finset.sup_le fun u hu=>((hc s u (hS u hu).1).mono (G.mono (hS u hu).2) le_rfl).comap_le
++
++theorem finiteRealInnovation_insert (G : Filtration ℝ≥0 mΩ) (C : ℝ≥0→Ω→ℝ)
++    (s v a : ℝ≥0) (S : Finset ℝ≥0) (hv : v=s ∨ v∈S) :
++    finiteRealInnovation G C s (insert a S)=finiteRealInnovation G C s S⊔observed (realIncrement C v a) := by
++  have hvM : Measurable[finiteRealInnovation G C s S] (realIncrement C s v) := by
++    rcases hv with hvs|hv
++    · subst v
++      have h : realIncrement C s s=fun _=>0 := by funext x; simp [realIncrement]
++      rw [h];exact measurable_const
++    · exact Measurable.of_comap_le ((Finset.le_sup (f:=fun u=>observed (realIncrement C s u)) hv).trans le_sup_right)
++  have hEq : finiteRealInnovation G C s (insert a S)=finiteRealInnovation G C s S⊔observed (realIncrement C s a) := by
++    simp only [finiteRealInnovation,Finset.sup_insert]
++    ac_rfl
++  rw [hEq]
++  have h1 : realIncrement C s a=fun x=>realIncrement C v a x+realIncrement C s v x := by
++    funext x;unfold realIncrement;abel
++  have h2 : realIncrement C v a=fun x=>realIncrement C s a x-realIncrement C s v x := by
++    funext x;unfold realIncrement;abel
++  apply le_antisymm
++  · apply sup_le le_sup_left
++    exact (show Measurable[finiteRealInnovation G C s S⊔observed (realIncrement C v a)] (realIncrement C s a) from by
++      rw [h1]
++      exact (Measurable.of_comap_le le_sup_right).add (hvM.mono le_sup_left le_rfl)).comap_le
++  · apply sup_le le_sup_left
++    exact (show Measurable[finiteRealInnovation G C s S⊔observed (realIncrement C s a)] (realIncrement C v a) from by
++      rw [h2]
++      exact (Measurable.of_comap_le le_sup_right).sub (hvM.mono le_sup_left le_rfl)).comap_le
++
++theorem finiteRealInnovation_condExp [IsProbabilityMeasure P]
++    (G : Filtration ℝ≥0 mΩ) (C : ℝ≥0→Ω→ℝ) (D : ℝ≥0→Ω→ℝ)
++    (hc : ∀ s t,s ≤ t→Measurable[G t] (realIncrement C s t))
++    (hd : ∀ u,StronglyMeasurable[G u] (D u)) (hi : ∀ u,Integrable (D u) P)
++    (hind : ∀ s t,s ≤ t→Indep (observed (realIncrement C s t)) (G s) P)
++    (hstep : ∀ s t,s ≤ t→condExp (G s⊔observed (realIncrement C s t)) P (D t)=ᵐ[P] D s)
++    (s : ℝ≥0) (S : Finset ℝ≥0) :
++    ∀ t,s ≤ t→(∀ u∈S,u∈Icc s t)→ condExp (finiteRealInnovation G C s S) P (D t)=ᵐ[P] D s := by
++  have hmart (a b : ℝ≥0) (hab : a ≤ b) : condExp (G a) P (D b)=ᵐ[P] D a := by
++    have hle : G a⊔observed (realIncrement C a b) ≤ mΩ :=
++      sup_le (G.le _) (((hc a b hab).mono (G.le _) le_rfl).comap_le)
++    exact (condExp_condExp_of_le le_sup_left hle).symm.trans
++      ((condExp_congr_ae (m:=G a) (hstep a b hab)).trans
++        (ae_of_all _ fun x=>by rw [condExp_of_stronglyMeasurable (G.le _) (hd a) (hi a)]))
++  induction S using Finset.induction_on_max with
++  | empty =>
++    intro t hst _
++    simpa [finiteRealInnovation] using hmart s t hst
++  | insert a S ha ih =>
++    intro t hst hS
++    have hsa := (hS a (Finset.mem_insert_self _ _)).1
++    have hat := (hS a (Finset.mem_insert_self _ _)).2
++    obtain ⟨v,hv,hsv,hva,hSv⟩ : ∃ v,(v=s∨v∈S)∧s ≤ v∧v ≤ a∧∀ u∈S,u∈Icc s v := by
++      by_cases hS0 : S.Nonempty
++      · let v := S.max' hS0
++        have hv := S.max'_mem hS0
++        exact ⟨v,Or.inr hv,(hS v (Finset.mem_insert_of_mem hv)).1,(ha v hv).le,
++          fun u hu=>⟨(hS u (Finset.mem_insert_of_mem hu)).1,S.le_max' u hu⟩⟩
++      · have hSe : S=∅ := Finset.not_nonempty_iff_eq_empty.1 hS0
++        exact ⟨s,Or.inl rfl,le_rfl,hsa,by simp [hSe]⟩
++    have hH : (finiteRealInnovation G C s S) ≤ G v := finiteRealInnovation_le G C hc hsv S hSv
++    have hK : (observed (realIncrement C v a)) ≤ mΩ := ((hc v a hva).mono (G.le _) le_rfl).comap_le
++    have hm : StronglyMeasurable[(finiteRealInnovation G C s S)] (D s) := (hd s).mono le_sup_left
++    have h1 : condExp ((finiteRealInnovation G C s S)⊔(observed (realIncrement C v a))) P (D v)=ᵐ[P] D s :=
++      condExp_sup_indep hH (G.le _) hK (hind v a hva) (hi v) (hi s) (hd v) hm (ih v hsv hSv)
++    have h2 : condExp ((finiteRealInnovation G C s S)⊔(observed (realIncrement C v a))) P (D a)=ᵐ[P] D s := by
++      exact (condExp_condExp_of_le (sup_le_sup_right hH _) (sup_le (G.le _) hK)).symm.trans
++        ((condExp_congr_ae (m:=(finiteRealInnovation G C s S)⊔(observed (realIncrement C v a))) (hstep v a hva)).trans h1)
++    rw [finiteRealInnovation_insert G C s v a S hv]
++    have h3 : (finiteRealInnovation G C s S)⊔(observed (realIncrement C v a)) ≤ G a := sup_le (hH.trans (G.mono hva)) (hc v a hva).comap_le
++    exact (condExp_condExp_of_le h3 (G.le _)).symm.trans
++      ((condExp_congr_ae (m:=(finiteRealInnovation G C s S)⊔(observed (realIncrement C v a))) (hmart a t hat)).trans h2)
++
++
++def allRealInnovation (G : Filtration ℝ≥0 mΩ) (C : ℝ≥0→Ω→ℝ) (s t : ℝ≥0) :=
++  G s ⊔ ⨆ u : Icc s t, observed (realIncrement C s u)
++
++theorem allRealInnovation_finsets (G : Filtration ℝ≥0 mΩ) (C : ℝ≥0→Ω→ℝ) (s t : ℝ≥0) :
++    allRealInnovation G C s t=⨆ S : Finset (Icc s t),
++      finiteRealInnovation G C s (S.image Subtype.val) := by
++  apply le_antisymm
++  · apply sup_le
++    · exact (show G s ≤ finiteRealInnovation G C s ((∅ : Finset (Icc s t)).image Subtype.val) from le_sup_left).trans
++        (le_iSup (fun S : Finset (Icc s t)=>finiteRealInnovation G C s (S.image Subtype.val)) ∅)
++    · apply iSup_le
++      intro u
++      exact ((Finset.le_sup (f:=fun v=>observed (realIncrement C s v))
++        (show u.1∈({u}:Finset (Icc s t)).image Subtype.val from Finset.mem_image.2 ⟨u,by simp,rfl⟩)).trans le_sup_right).trans
++        (le_iSup (fun S : Finset (Icc s t)=>finiteRealInnovation G C s (S.image Subtype.val)) {u})
++  · apply iSup_le
++    intro S
++    apply sup_le le_sup_left
++    refine Finset.sup_le fun u hu=>?_
++    obtain ⟨v,hv,rfl⟩ := Finset.mem_image.1 hu
++    exact (le_iSup (fun v : Icc s t=>observed (realIncrement C s v)) v).trans le_sup_right
++
++theorem allRealInnovation_condExp [IsProbabilityMeasure P]
++    (G : Filtration ℝ≥0 mΩ) (C : ℝ≥0→Ω→ℝ) (D : ℝ≥0→Ω→ℝ)
++    (hc : ∀ s t,s ≤ t→Measurable[G t] (realIncrement C s t))
++    (hd : ∀ u,StronglyMeasurable[G u] (D u)) (hi : ∀ u,Integrable (D u) P)
++    (hind : ∀ s t,s ≤ t→Indep (observed (realIncrement C s t)) (G s) P)
++    (hstep : ∀ s t,s ≤ t→condExp (G s⊔observed (realIncrement C s t)) P (D t)=ᵐ[P] D s)
++    {s t : ℝ≥0} (hst : s ≤ t) :
++    condExp (allRealInnovation G C s t) P (D t)=ᵐ[P] D s := by
++  let H (S : Finset (Icc s t)) := finiteRealInnovation G C s (S.image Subtype.val)
++  have hHmono : Monotone H := fun A B hAB=>sup_le_sup_left (Finset.sup_mono (Finset.image_subset_image hAB)) _
++  have hHle (S) : H S ≤ G t := finiteRealInnovation_le G C hc hst _ (fun _ hu=>by
++    obtain ⟨v,_,rfl⟩ := Finset.mem_image.1 hu;exact v.2)
++  have hgen : allRealInnovation G C s t=MeasurableSpace.generateFrom (⋃ S, {A | MeasurableSet[H S] A}) := by
++    rw [allRealInnovation_finsets]
++    exact (MeasurableSpace.generateFrom_iUnion_measurableSet H).symm
++  have hpi : IsPiSystem (⋃ S, {A | MeasurableSet[H S] A}) :=
++    isPiSystem_iUnion_of_monotone _ (fun S=>@MeasurableSpace.isPiSystem_measurableSet Ω (H S)) (fun _ _ h=>hHmono h)
++  have hAll : allRealInnovation G C s t ≤ mΩ := by
++    rw [allRealInnovation_finsets]
++    exact iSup_le fun S=>(hHle S).trans (G.le _)
++  have hD : StronglyMeasurable[allRealInnovation G C s t] (D s) := (hd s).mono le_sup_left
++  symm
++  refine ae_eq_condExp_of_forall_setIntegral_eq hAll (hi t)
++    (fun _ _ _=>(hi s).integrableOn) (fun A hA _=>?_) hD.aestronglyMeasurable
++  have hz : ∫ x in A,(D t x-D s x) ∂P=0 := by
++    apply integral_zero_of_piSystem ((hi t).sub (hi s)) hAll hgen hpi (mem_iUnion.2 ⟨∅,show MeasurableSet[H ∅] univ from MeasurableSet.univ⟩) _ hA
++    intro B hB
++    obtain ⟨S,hS⟩ := mem_iUnion.1 hB
++    have hce := finiteRealInnovation_condExp G C D hc hd hi hind hstep s (S.image Subtype.val) t hst
++      (fun _ hu=>by obtain ⟨v,_,rfl⟩ := Finset.mem_image.1 hu;exact v.2)
++    change (∫ x in B,D t x-D s x ∂P)=0
++    rw [integral_sub (hi t).integrableOn (hi s).integrableOn,
++      ← setIntegral_condExp ((hHle S).trans (G.le _)) (hi t) hS,
++      integral_congr_ae (ae_restrict_of_ae hce),sub_self]
++  rw [integral_sub (hi t).integrableOn (hi s).integrableOn,sub_eq_zero] at hz
++  exact hz.symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RelativeChartAppend.lean b/IGBlueprint/Lib/N22_1RelativeChartAppend.lean
+new file mode 100644
+index 0000000..7639b4f
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RelativeChartAppend.lean
+@@ -0,0 +1,160 @@
++import IGBlueprint.Lib.N21_3AppendChart
++import IGBlueprint.Lib.N21_3SlopePhysical
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib Semimart N21_3
++
++/-- Append the stopped actual capacity and complex Loewner coefficient
++to the constant and first modes, at an arbitrary real base cut. The
++coefficient is read at the base and evolves by its known local primitive. -/
++theorem relative_append_chart {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ}
++    {S : Set Ω} (hS : MeasurableSet[ℱ 0] S) (e : Ω→PlaneRay) (s : ℝ)
++    {τ : Ω→ℝ≥0} {T : ℝ≥0} (hτT : ∀ x,τ x≤T)
++    (hτ : IsStoppingTime ℱ (fun x=>(τ x:WithTop ℝ≥0)))
++    (hgeo : ∀ x∈S,(e x).geometricTo (s+τ x))
++    (hU : ∀ x∈S,Continuous (e x).U)
++    {K₀ : Ω→ℂ} (hK₀ : StronglyMeasurable[ℱ 0] K₀)
++    (hK₀eq : ∀ x∈S,K₀ x=kCoef (e x) s)
++    {R : ℝ} (hR : 0≤R) (hRs : |s|≤R) (hR1 : 1≤R) (hRT : 2*Real.exp (s+T)≤R)
++    (hK₀b : ∀ x∈S,‖K₀ x‖≤R)
++    (hread : ∀ (t : ℝ≥0),StronglyMeasurable[ℱ t] (S.indicator (fun x=>kCoef (e x) (s+min t (τ x)))))
++    {X : ℝ≥0→Ω→ModeIndex→ℝ} {M : ModeIndex→ℝ≥0→Ω→ℝ}
++    {a : ModeIndex→ModeIndex→ℝ→Ω→ℝ} {K : ℝ}
++    (hData : ItoData P ℱ X M (fun _ _ _=>0) a K) :
++    let g (j : Option (Fin 2)) := j.elim (S.indicator (fun _ : Ω=>s))
++      (fun j=>S.indicator (fun x=>chartCLM j (K₀ x)))
++    let d (j : Option (Fin 2)) (u : ℝ) (x : Ω) :=
++      if x∈S ∧ u∈Icc 0 (τ x:ℝ) then chartDrift (e x) (s+u) (.inr j) else 0
++    let H (t : ℝ≥0) (x : Ω) (j : Option (Fin 2)) :=
++      S.indicator (fun x=>j.elim (s+(min t (τ x):ℝ)) (fun j=>chartCLM j (kCoef (e x) (s+min t (τ x))))) x
++    ItoData P ℱ (fun t x=>Sum.elim (X t x) (H t x))
++      (Sum.elim M (fun j _=>g j)) (Sum.elim (fun _ _ _=>0) d)
++      (fun i j=>match i,j with | .inl i,.inl j=>a i j | _,_=>fun _ _=>0) (max K R) := by
++  intro g d H
++  have hg (j : Option (Fin 2)) : StronglyMeasurable[ℱ 0] (g j) := by
++    cases j with
++    | none=>exact stronglyMeasurable_const.indicator hS
++    | some j=>exact ((chartCLM j).continuous.comp_stronglyMeasurable hK₀).indicator hS
++  have hgb (j : Option (Fin 2)) (x : Ω) : |g j x|≤R := by
++    by_cases hx:x∈S
++    · cases j with
++      | none=>simpa [g,hx] using hRs
++      | some j=>
++        simp only [g,Option.elim_some,indicator_of_mem hx]
++        calc |chartCLM j (K₀ x)|≤‖chartCLM j‖*‖K₀ x‖ := (chartCLM j).le_opNorm _
++           _≤R := by nlinarith [chartCLM_norm_le j,hK₀b x hx,norm_nonneg (chartCLM j),norm_nonneg (K₀ x)]
++    · cases j <;> simp [g,hx,hR]
++  have hdb (j : Option (Fin 2)) (u : ℝ) (x : Ω) : |d j u x|≤R := by
++    by_cases hx:x∈S ∧ u∈Icc 0 (τ x:ℝ)
++    · cases j with
++      | none=>
++        rw [show d none u x=1 from by unfold d;rw [if_pos hx];rfl]
++        simpa using hR1
++      | some j=>
++        simp only [d,hx,if_true,chartDrift,Sum.elim_inr,Option.elim_some]
++        calc |chartCLM j (kVel (e x) (s+u))|≤‖chartCLM j‖*‖kVel (e x) (s+u)‖ :=
++              (chartCLM j).le_opNorm _
++           _≤R := by
++             rw [norm_kVel]
++             have hE : Real.exp (s+u)≤Real.exp (s+T) := Real.exp_le_exp.2 (by linarith [hx.2.2,show (τ x:ℝ)≤T from NNReal.coe_le_coe.2 (hτT x)])
++             nlinarith [chartCLM_norm_le j,norm_nonneg (chartCLM j),Real.exp_pos (s+u)]
++    · rw [show d j u x=0 from by unfold d;rw [if_neg hx]]
++      simpa using hR
++  have hdEq (j : Option (Fin 2)) (x : Ω) (hx : x∈S) :
++      (fun u=>d j u x)=(Icc 0 (τ x:ℝ)).indicator (fun u=>chartDrift (e x) (s+u) (.inr j)) := by
++    funext u
++    by_cases hu : u∈Icc 0 (τ x:ℝ)
++    · change (if x∈S ∧ u∈Icc 0 (τ x:ℝ) then _ else 0)=_
++      rw [if_pos ⟨hx,hu⟩,indicator_of_mem hu]
++    · change (if x∈S ∧ u∈Icc 0 (τ x:ℝ) then _ else 0)=_
++      rw [if_neg (fun hh=>hu hh.2),indicator_of_notMem hu]
++  have hdm (j : Option (Fin 2)) (x : Ω) : Measurable fun u=>d j u x := by
++    by_cases hx : x∈S
++    · rw [hdEq j x hx]
++      apply Measurable.indicator _ measurableSet_Icc
++      cases j with
++      | none=>exact measurable_const
++      | some j=>
++        change Measurable (fun u : ℝ=>chartCLM j (kVel (e x) (s+u)))
++        have hc : Continuous (fun u : ℝ=>chartCLM j (kVel (e x) (s+u))) := by
++          have hUc := hU x hx
++          unfold kVel cis
++          fun_prop
++        exact hc.measurable
++    · have he : (fun u=>d j u x)=fun _=>0 := by
++        funext u
++        unfold d
++        rw [if_neg (fun hh=>hx hh.1)]
++      rw [he]
++      exact measurable_const
++  have he (j : Option (Fin 2)) (t : ℝ≥0) (x : Ω) : g j x+(∫ u in (0:ℝ)..t,d j u x)=H t x j := by
++    by_cases hx:x∈S
++    · have hI (f : ℝ→ℝ) (hi : ∀ a b,IntervalIntegrable f volume a b) :
++          (∫ u in (0:ℝ)..t,(Icc 0 (τ x:ℝ)).indicator f u)=∫ u in (0:ℝ)..(min t (τ x):ℝ≥0),f u := by
++        have hIi (a b : ℝ) : IntervalIntegrable ((Icc 0 (τ x:ℝ)).indicator f) volume a b :=
++          ⟨(hi a b).1.indicator measurableSet_Icc,(hi a b).2.indicator measurableSet_Icc⟩
++        rw [NNReal.coe_min]
++        exact integral_indicator_Icc (T:=(τ x:ℝ)) (τ x).2 t.2 hIi
++      cases j with
++      | none=>
++        have hi := hI (fun _=>1) (fun _ _=>intervalIntegrable_const)
++        have hd : (fun u=>d none u x)=(Icc 0 (τ x:ℝ)).indicator (fun _=>1) := by
++          rw [hdEq _ x hx]
++          rfl
++        simp only [g,H,indicator_of_mem hx,Option.elim_none]
++        rw [hd] 
++        rw [hi]
++        simp
++      | some j=>
++        have hc : Continuous (fun u : ℝ=>kVel (e x) (s+u)) := by
++          have hUc := hU x hx
++          unfold kVel cis
++          fun_prop
++        have hi := hI (fun u=>chartCLM j (kVel (e x) (s+u))) (fun a b=>((chartCLM j).continuous.comp hc).intervalIntegrable a b)
++        have hk := kCoef_sub_eq_integral (hgeo x hx) (s:=s) (t:=s+(min t (τ x):ℝ≥0)) (le_add_of_nonneg_right (min t (τ x)).2) (by have hh : ((min t (τ x):ℝ≥0):ℝ)≤τ x := NNReal.coe_le_coe.2 (min_le_right _ _); linarith)
++        change kCoef (e x) (s+(min t (τ x):ℝ≥0))=kCoef (e x) s+∫ v in s..(s+(min t (τ x):ℝ≥0)),kVel (e x) v at hk
++        have hd : (fun u=>d (some j) u x)=(Icc 0 (τ x:ℝ)).indicator (fun u=>chartCLM j (kVel (e x) (s+u))) := by
++          rw [hdEq _ x hx]
++          rfl
++        simp only [g,H,indicator_of_mem hx,Option.elim_some]
++        rw [hd]
++        rw [hi,hK₀eq x hx,hk,map_add]
++        have hshift : (∫ u in (0:ℝ)..((min t (τ x):ℝ≥0):ℝ),kVel (e x) (s+u))=
++          ∫ v in s..(s+((min t (τ x):ℝ≥0):ℝ)),kVel (e x) v := by
++          simpa [add_comm] using intervalIntegral.integral_comp_add_right (kVel (e x)) s (a:=0) (b:=((min t (τ x):ℝ≥0):ℝ))
++        rw [←hshift,(chartCLM j).intervalIntegral_comp_comm (hc.intervalIntegrable 0 ((min t (τ x):ℝ≥0):ℝ))]
++    · cases j <;> simp [g,d,H,hx]
++  have had (j : Option (Fin 2)) (t : ℝ≥0) :
++      StronglyMeasurable[ℱ t] (fun x=>g j x+∫ u in (0:ℝ)..t,d j u x) := by
++    rw [show (fun x=>g j x+∫ u in (0:ℝ)..t,d j u x)=fun x=>H t x j from funext (he j t)]
++    cases j with
++    | none=>
++      have hc := stronglyAdapted_stop (𝓕:=ℱ) (f:=fun t _=>s+(t:ℝ))
++        (fun _=>stronglyMeasurable_const) (fun _=>continuous_const.add NNReal.continuous_coe) hτ t
++      simpa [H] using hc.indicator (ℱ.mono bot_le _ hS)
++    | some j=>
++      have hh := (chartCLM j).continuous.comp_stronglyMeasurable (hread t)
++      have hEq : (fun x=>H t x (some j))=chartCLM j ∘ S.indicator (fun x=>kCoef (e x) (s+min t (τ x))) := by
++        funext x
++        by_cases hx:x∈S <;> simp [H,hx]
++      rw [hEq]
++      exact hh
++  have hh := ItoData_append_fv hData hR hg hgb hdb hdm had
++  dsimp only at hh
++  have hEq : (fun t x=>Sum.elim (X t x) (fun j=>g j x+∫ u in (0:ℝ)..t,d j u x))=
++      (fun t x=>Sum.elim (X t x) (H t x)) := by
++    funext t x i
++    cases i with
++    | inl i=>rfl
++    | inr j=>exact he j t x
++  rw [hEq] at hh
++  convert hh using 1
++  funext i j
++  cases i <;> cases j <;> rfl
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RelativeChartRead.lean b/IGBlueprint/Lib/N22_1RelativeChartRead.lean
+new file mode 100644
+index 0000000..65d4730
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RelativeChartRead.lean
+@@ -0,0 +1,91 @@
++import IGBlueprint.Lib.N21_2
++import IGBlueprint.Lib.N21_3AppendChart
++import Mathlib.MeasureTheory.Integral.Prod
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3
++
++/-- Read the stopped Loewner coefficient from the initial coefficient
++and the observed driver path, using a fixed integration interval. -/
++theorem relative_chart_read {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {ℱ : Filtration ℝ≥0 mΩ} {S : Set Ω} (hS : MeasurableSet[ℱ 0] S)
++    (e : Ω→PlaneRay) (base : ℝ) {τ : Ω→ℝ≥0}
++    (hgeo : ∀ x∈S,(e x).geometricTo (base+τ x))
++    (hUc₀ : ∀ x∈S,Continuous (e x).U)
++    (U : ℝ≥0→Ω→ℝ) (hU : StronglyAdapted ℱ U) (hUc : ∀ x,Continuous (U · x))
++    (hUeq : ∀ x∈S,∀ t : ℝ≥0,t≤τ x→U t x=(e x).U (base+t))
++    (hτ : ∀ t,Measurable[ℱ t] (fun x=>min t (τ x)))
++    {k₀ : Ω→ℂ} (h₀ : StronglyMeasurable[ℱ 0] k₀) (h₀eq : ∀ x∈S,k₀ x=kCoef (e x) base)
++    (t : ℝ≥0) :
++    StronglyMeasurable[ℱ t] (S.indicator (fun x=>kCoef (e x) (base+min t (τ x)))) := by
++  let f (x : Ω) (u : ℝ) : ℂ := if u∈Icc 0 ((min t (τ x):ℝ≥0):ℝ)
++    then 2*(Real.exp (base+u):ℂ)*cis (U (min u.toNNReal t) x) else 0
++  have hFm : @Measurable (Ω×ℝ) ℂ (@Prod.instMeasurableSpace Ω ℝ (ℱ t) inferInstance) _ (Function.uncurry f) := by
++    have hUm : @Measurable (Ω×ℝ) ℝ (@Prod.instMeasurableSpace Ω ℝ (ℱ t) inferInstance) _
++        (fun z=>U (min z.2.toNNReal t) z.1) := by
++      exact (measurable_uncurry_of_continuous_of_measurable
++        (fun x=>(hUc x).comp (continuous_real_toNNReal.min continuous_const))
++        (fun u=>((hU (min u.toNNReal t)).measurable.mono (ℱ.mono (min_le_right _ _)) le_rfl))).comp measurable_swap
++    have hτm : @Measurable (Ω×ℝ) ℝ (@Prod.instMeasurableSpace Ω ℝ (ℱ t) inferInstance) _
++        (fun z=>((min t (τ z.1):ℝ≥0):ℝ)) := (NNReal.continuous_coe.measurable.comp (hτ t)).comp (@measurable_fst Ω ℝ (ℱ t) _)
++    have hEm : @Measurable (Ω×ℝ) ℂ (@Prod.instMeasurableSpace Ω ℝ (ℱ t) inferInstance) _
++        (fun z=>2*(Real.exp (base+z.2):ℂ)*cis (U (min z.2.toNNReal t) z.1)) :=
++      (measurable_const.mul (Complex.measurable_ofReal.comp (Real.measurable_exp.comp (measurable_const.add measurable_snd)))).mul
++        (N21_2.continuous_cis.measurable.comp hUm)
++    exact Measurable.ite ((measurableSet_le measurable_const measurable_snd).inter (measurableSet_le measurable_snd hτm)) hEm measurable_const
++  have hFint : Measurable[ℱ t] (fun x=>∫ u in (0:ℝ)..t,f x u) := by
++    have he : (fun x=>∫ u in (0:ℝ)..(t:ℝ),f x u)=(fun x=>∫ u in Ioc 0 (t:ℝ),f x u) := by
++      funext x
++      exact intervalIntegral.integral_of_le (f:=f x) t.2
++    rw [he]
++    letI : MeasurableSpace Ω := ℱ t
++    exact (hFm.stronglyMeasurable.integral_prod_right' (ν:=volume.restrict (Ioc 0 (t:ℝ)))).measurable
++  have he (x : Ω) (hx : x∈S) : k₀ x+∫ u in (0:ℝ)..t,f x u=kCoef (e x) (base+min t (τ x)) := by
++    let z : ℝ≥0 := min t (τ x)
++    let g (u : ℝ) := 2*(Real.exp (base+u):ℂ)*cis ((e x).U (base+u))
++    have hg (a b : ℝ) : IntervalIntegrable g volume a b := by
++      have hc : Continuous g := by
++        have h := hUc₀ x hx
++        unfold g cis
++        fun_prop
++      exact hc.intervalIntegrable a b
++    have hEq : f x=(Icc 0 (z:ℝ)).indicator g := by
++      funext u
++      by_cases hu:u∈Icc 0 (z:ℝ)
++      · have h₁ : u.toNNReal≤τ x := Real.toNNReal_le_iff_le_coe.2 (hu.2.trans (NNReal.coe_le_coe.2 (min_le_right _ _)))
++        have h₂ : u.toNNReal≤t := Real.toNNReal_le_iff_le_coe.2 (hu.2.trans (NNReal.coe_le_coe.2 (min_le_left _ _)))
++        change (if u∈Icc 0 (z:ℝ) then _ else 0)=_
++        rw [if_pos hu,indicator_of_mem hu,min_eq_left h₂,hUeq x hx _ h₁,Real.coe_toNNReal _ hu.1]
++      · change (if u∈Icc 0 (z:ℝ) then _ else 0)=_
++        rw [if_neg hu,indicator_of_notMem hu]
++    have hzt : (z:ℝ)≤t := NNReal.coe_le_coe.2 (min_le_left _ _)
++    have hInt : (∫ u in (0:ℝ)..t,(Icc 0 (z:ℝ)).indicator g u)=∫ u in (0:ℝ)..z,g u := by
++      rw [intervalIntegral.integral_of_le (show (0:ℝ)≤t from t.2),
++        intervalIntegral.integral_of_le (show (0:ℝ)≤z from z.2),
++        integral_indicator measurableSet_Icc,Measure.restrict_restrict measurableSet_Icc]
++      have he : Icc (0:ℝ) (z:ℝ) ∩ Ioc 0 (t:ℝ)=Ioc 0 (z:ℝ) := by
++        ext u
++        simp only [mem_inter_iff,mem_Ioc,mem_Icc]
++        constructor
++        · rintro ⟨⟨_,h₁⟩,h₂,_⟩
++          exact ⟨h₂,h₁⟩
++        · rintro ⟨h₁,h₂⟩
++          exact ⟨⟨h₁.le,h₂⟩,h₁,h₂.trans hzt⟩
++      rw [he]
++    rw [hEq,hInt,h₀eq x hx]
++    have hk := kCoef_sub_eq_integral (hgeo x hx) (s:=base) (t:=base+z) (le_add_of_nonneg_right z.2) (by linarith [show (z:ℝ)≤τ x from NNReal.coe_le_coe.2 (min_le_right _ _)])
++    rw [hk]
++    congr 1
++    simpa [g,kVel,add_comm] using intervalIntegral.integral_comp_add_right (kVel (e x)) base (a:=0) (b:=(z:ℝ))
++  have hEq : S.indicator (fun x=>kCoef (e x) (base+min t (τ x)))=
++      S.indicator (fun x=>k₀ x+∫ u in (0:ℝ)..t,f x u) := by
++    funext x
++    by_cases hx:x∈S <;> simp [hx,he]
++  rw [hEq]
++  exact (((h₀.mono (ℱ.mono bot_le)).measurable.add hFint).stronglyMeasurable).indicator (ℱ.mono bot_le _ hS)
++
++end IGBlueprint.Lib.N22_1

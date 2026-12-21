@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N4_1.cap_image_fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.cap_image_jordan' depends on axioms: [propext, Classical.choice, Quot.sound]

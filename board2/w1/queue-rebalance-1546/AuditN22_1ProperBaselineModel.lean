@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ProperBaselineModel
+#print axioms IGBlueprint.Lib.N22_1.exists_proper_baseline_plane_model

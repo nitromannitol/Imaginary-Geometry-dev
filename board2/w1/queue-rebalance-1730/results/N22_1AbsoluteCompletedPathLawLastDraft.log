@@ -1,0 +1,46 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:21:21: error: Application type mismatch: The argument
+  s
+has type
+  ℝ
+but is expected to have type
+  Graph ?m.34 ?m.35
+in the application
+  Graph.IsSpanningSubgraph s
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:21:24: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ₀
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:25:21: error: Application type mismatch: The argument
+  s
+has type
+  ℝ
+but is expected to have type
+  Graph ?m.90 ?m.91
+in the application
+  Graph.IsSpanningSubgraph s
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:25:24: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ₀
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:31:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:44:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:49:12: error: Application type mismatch: The argument
+  s
+has type
+  ℝ
+but is expected to have type
+  Graph ?m.297 ?m.298
+in the application
+  Graph.IsSpanningSubgraph s
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteCompletedPathLawLastDraft.lean:49:15: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ₀

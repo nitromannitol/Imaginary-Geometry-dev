@@ -1,0 +1,168 @@
+commit 9f8a8dc3cba1062642fe685cb85c2e9f18185005
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:42:35 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:42:35 2026 -0500
+
+    Identify the full Gaussian conditional laws from independent residuals and Borel observation readers.
+
+diff --git a/IGBlueprint/Lib/N22_1GaussianReader.lean b/IGBlueprint/Lib/N22_1GaussianReader.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e255ed92b30a9d76145bb3c9703491bf12322c9b
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GaussianReader.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Lib.N22_1GivenRecodeSigma
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib
++
++/-- An observed real predictor plus an independent centered Gaussian
++residual has the precise conditional Gaussian kernel. This applies
++directly to a Borel version of the collar projection. -/
++theorem given_gaussian_of_reader {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {P : Measure Ω} [IsProbabilityMeasure P]
++    {A : Ω→H} (hA : Measurable A) {E Y : Ω→ℝ} (hE : Measurable E)
++    (hInd : IndepFun A E P) {v : ℝ≥0} (hLaw : P.map E=gaussianReal 0 v)
++    {r : H→ℝ} (hr : Measurable r) (hY : Y=ᵐ[P] fun x=>r (A x)+E x) :
++    Given P A Y (fun z=>gaussianReal (r z) v) := by
++  have hG : Given P A E (fun _=>gaussianReal 0 v) := by
++    refine ⟨hA.aemeasurable,hE.aemeasurable,aemeasurable_const,ae_of_all _ fun _=>inferInstance,?_⟩
++    intro B C hB hC
++    rw [lintegral_const,Measure.restrict_apply MeasurableSet.univ,univ_inter]
++    change P (A⁻¹' B∩E⁻¹' C)=_
++    rw [hInd.measure_inter_preimage_eq_mul B C hB hC,
++      ←Measure.map_apply hE hC,hLaw,mul_comm]
++  let T (z : H×ℝ) := r z.1+z.2
++  have hT : Measurable T := (hr.comp measurable_fst).add measurable_snd
++  let K : Kernel H ℝ := Kernel.const H (gaussianReal 0 v)
++  let L : Kernel H ℝ := (Kernel.id ×ₖ K).map T
++  letI : IsMarkovKernel L := Kernel.IsMarkovKernel.map _ hT
++  have hL (z : H) : L z=(K z).map (fun y=>T (z,y)) := by
++    rw [Kernel.map_apply _ hT,Kernel.prod_apply,Kernel.id_apply,Measure.dirac_prod,Measure.map_map hT measurable_prodMk_left]
++    rfl
++  have hOut := given_recode_sigmaFinite hA hE (show Given P A E K from hG) measurable_id hT L (ae_of_all _ fun z=>(hL z).symm)
++  have hG' : Given P A (fun x=>r (A x)+E x) (fun z=>gaussianReal (r z) v) := by
++    apply N20_0.given_kernel_congr hOut
++    apply ae_of_all
++    intro z
++    rw [hL]
++    change (gaussianReal 0 v).map (fun y=>r z+y)=gaussianReal (r z) v
++    rw [gaussianReal_map_const_add,zero_add]
++  exact RMk.given_congr hG' EventuallyEq.rfl hY.symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GaussianRegressionGiven.lean b/IGBlueprint/Lib/N22_1GaussianRegressionGiven.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7b31c3766dc1112d24cda2d9bafeb80636e9d48
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GaussianRegressionGiven.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N22_1GaussianEnergy
++import IGBlueprint.Lib.N22_1GaussianReader
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped RealInnerProductSpace ENNReal NNReal
++open LQGMetric LQGMetric.MarkovGauss
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib
++
++/-- A common Borel reader of a Gaussian predictor, and orthogonal
++Gaussian residual, give the actual scalar conditional law on the
++entire observed family. This formulation applies to either completed
++proper energy or the plane energy on a centered Gaussian space. -/
++theorem given_regression_of_gaussSpace {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {I J : Type} {X : I→Ω→ℝ}
++    (hX : IsGaussianProcess X P) (hc : ∀ i,P[X i]=0)
++    (hX2 : ∀ i,MemLp (X i) 2 P) (j : J→I)
++    (hObs : ∀ l,Measurable (X (j l)))
++    {u : Lp ℝ 2 P} (hu : u∈gaussSpace X hX2)
++    (ho : ∀ l,⟪u,(hX2 (j l)).toLp (X (j l))⟫=0)
++    {r : (J→ℝ)→ℝ} (hr : Measurable r) {Y : Ω→ℝ}
++    (hY : Y=ᵐ[P] fun ω=>r (fun l=>X (j l) ω)+u ω) :
++    Given P (fun ω l=>X (j l) ω) Y (fun z=>gaussianReal (r z) (‖u‖^2).toNNReal) := by
++  let A (ω : Ω) := fun l=>X (j l) ω
++  have hA : Measurable A := measurable_pi_iff.2 hObs
++  have hInd := indepFun_of_inner_eq_zero hX hc hX2 (fun _ : Unit=>u) (fun _=>hu) j (fun _ l=>ho l)
++  have hI : IndepFun (fun ω=>u ω) A P := hInd.comp (measurable_pi_apply ()) measurable_id
++  have hU := isCGauss_of_mem_gaussSpace hX hc hX2 hu
++  have hLaw : P.map (fun ω=>u ω)=gaussianReal 0 (‖u‖^2).toNNReal := by
++    have hCov := covariance_eq_inner u (Lp.memLp u) hU.2
++    rw [Lp.toLp_coeFn,real_inner_self_eq_norm_sq] at hCov
++    rw [hU.1.map_eq_gaussianReal,hU.2,←covariance_self hU.1.aemeasurable,hCov]
++  have hm : AEMeasurable (fun ω=>u ω) P := (Lp.aestronglyMeasurable _).aemeasurable
++  let E := hm.mk (fun ω=>u ω)
++  have hE : Measurable E := hm.measurable_mk
++  have hIE : IndepFun A E P := (hI.congr hm.ae_eq_mk EventuallyEq.rfl).symm
++  have hE' : P.map E=gaussianReal 0 (‖u‖^2).toNNReal :=
++    (Measure.map_congr hm.ae_eq_mk.symm).trans hLaw
++  have hY' : Y=ᵐ[P] fun ω=>r (A ω)+E ω := by
++    filter_upwards [hY,hm.ae_eq_mk] with ω hy he
++    change Y ω=r (A ω)+u ω at hy
++    change u ω=E ω at he
++    rw [hy,he]
++  exact given_gaussian_of_reader hA hE hIE hE' hr hY'
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GreenOfGiven.lean b/IGBlueprint/Lib/N22_1GreenOfGiven.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d88eae8a09beff39cf0d0e4f1a59adc99611b0ed
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GreenOfGiven.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N22_1GreenPush
++import IGBlueprint.Lib.N21_2ConditionalGaussian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 LQGMetric
++
++/-- A real Gaussian output kernel with one Borel distributional mean
++reader implies the frozen full tested conditional-character identity. -/
++theorem greenGiven_of_gaussian_given {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {U : Window} {P : Measure Ω} [IsProbabilityMeasure P] {R : Ω→H}
++    {F : Ω→Fld U} {K : Kernel H (Fld U)} [IsMarkovKernel K]
++    (hK : Given P R F K) {M : H→Fld U} (hM : Measurable M)
++    {A : Ω→Set ℂ}
++    (hG : ∀ φ : Test U,∀ᵐ x∂P,(K (R x)).map (fun T=>T φ)=
++      gaussianReal (M (R x) φ) (greenCov (A x) φ φ).toNNReal)
++    (hV : ∀ φ : Test U,∀ᵐ x∂P,0≤greenCov (A x) φ φ) :
++    GreenGiven P (readSigma P R) F (M∘R) A := by
++  have hMm : AEMeasurable (M∘R) P := hM.comp_aemeasurable hK.1
++  refine ⟨hMm,?_,?_⟩
++  · intro B hB
++    let N := hMm.mk (M∘R)
++    have hNm : Measurable N := hMm.measurable_mk
++    have hRead : Measurable[readSigma P R] N := by
++      intro D hD
++      exact MeasurableSpace.measurableSet_generateFrom ⟨hNm hD,R ⁻¹' (M ⁻¹' D),
++        ⟨_,hM hD,rfl⟩,by filter_upwards [hMm.ae_eq_mk] with x hx;simpa [N,←hx]⟩
++    exact ⟨N ⁻¹' B,hRead hB,by
++      filter_upwards [hMm.ae_eq_mk] with x hx
++      change M (R x)=N x at hx
++      change M (R x)∈B↔N x∈B
++      rw [hx]⟩
++  · intro φ
++    let f (T : Fld U) := cis (T φ)
++    have hf : Measurable f := continuous_cis.measurable.comp (measurable_distOn_apply _)
++    refine (condExp_readSigma_given_ae hK hf (fun _=>(norm_cis _).le)).trans ?_
++    filter_upwards [hG φ,hV φ] with x hx hv
++    change (∫ T,cis (T φ)∂K (R x))=charGaussian (M (R x) φ) (greenCov (A x) φ φ)
++    rw [←integral_map (measurable_distOn_apply φ).aemeasurable continuous_cis.measurable.aestronglyMeasurable,hx]
++    have h := charFun_gaussianReal (μ:=M (R x) φ) (v:=(greenCov (A x) φ φ).toNNReal) 1
++    rw [charFun_apply_real] at h
++    simp at h
++    rw [max_eq_left hv] at h
++    simpa [cis,charGaussian,mul_comm Complex.I] using h
++
++end IGBlueprint.Lib.N22_1

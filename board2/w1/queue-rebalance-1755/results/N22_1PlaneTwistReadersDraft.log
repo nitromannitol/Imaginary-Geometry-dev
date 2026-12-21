@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistReadersDraft.lean:57:71: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistReadersDraft.lean:51:56: error: unsolved goals
+Ω H : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace H
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+A : Ω → H
+hA : Measurable A
+F : Ω → PlaneField
+hF : Measurable F
+K : Kernel H PlaneField
+inst✝ : IsMarkovKernel K
+hGiven : Given P A F ⇑K
+M : H → PlaneField
+hM : Measurable M
+V : Ω → Window
+hV : ∀ᵐ (x : Ω) ∂P, ZBAdmissible (V x) ∧ (points (V x)).Nonempty
+hChar :
+  ∀ (ζ : PlaneTest),
+    ∀ᵐ (x : Ω) ∂P,
+      Measure.map (fun g => g ζ) (K (A x)) = gaussianReal ((M (A x)) ζ) (greenCov (points (V x)) ⇑ζ ⇑ζ).toNNReal
+φ α : PlaneTest
+hφ : Integrable (fun x => (F x) φ) P
+a : ℝ
+z : H → ℂ := fun x => charGaussian (a * (M x) α) (a ^ 2 * kernelEvalCov K M α α x)
+c : H → ℝ := fun x => a * kernelEvalCov K M φ α x
+hz : Measurable z
+hc : Measurable c
+⊢ Measurable z ∧
+    Measurable c ∧
+      (∀ᵐ (x : Ω) ∂P, z (A x) = charGaussian (a * (M (A x)) α) (a ^ 2 * greenCov (points (V x)) ⇑α ⇑α)) ∧
+        (∀ᵐ (x : Ω) ∂P, c (A x) = a * greenCov (points (V x)) ⇑φ ⇑α) ∧
+          P[fun x => cis (a * (F x) α) * (I * ↑((F x) φ)) | readSigma P A] =ᵐ[P] fun x =>
+            z (A x) * (I * ↑((M (A x)) φ) - ↑(c (A x)))

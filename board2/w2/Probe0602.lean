@@ -1,0 +1,19 @@
+import IGBlueprint.Lib.N4_1AmbientLaunchLocalMeanData
+import IGBlueprint.Lib.N4_1AmbientLaunchReferenceCancellation
+import IGBlueprint.Lib.N4_1AmbientLaunchSuccessMean
+import IGBlueprint.Lib.N4_1AmbientLocalOriginalMean
+import IGBlueprint.Lib.N4_1AmbientLocalTestedMean
+import IGBlueprint.Lib.N4_1AmbientOriginalOnGoodMean
+import IGBlueprint.Lib.N4_1AmbientPrefixStageLoss
+import IGBlueprint.Lib.N4_1AmbientRecordMarkTransport
+import IGBlueprint.Lib.N4_1AmbientTestPush
+
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_local_mean_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_reference_cancellation
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_success_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_local_original_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_local_tested_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_original_onGood_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_prefix_stage_loss
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_mark_transport
+#print axioms IGBlueprint.Lib.N4_1.ambient_test_push

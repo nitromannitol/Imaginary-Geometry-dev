@@ -1,0 +1,121 @@
+theorem	axioms	log
+IGBlueprint.Lib.N21_2.measurable_entranceJoin	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.measurable_diskReduction	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.assembly_restart_on	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.physicalExterior_antitone	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.assembly_rechart_step	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.chartTerm_harmonic	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.hasBanks_of_entrance_means	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.aemeasurable_descend	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.measurable_radial_log_eval	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.exists_disk_rechart_eval	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.exists_entrance_restart	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.given_restrict_record	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.given_exhaust	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.lifted_atCut_harmonic	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.plane_survivor_mean_transport	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.radial_harmonic_rep_agrees	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.plane_bank_local	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.exists_plane_cut_stop	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.mass_punctureAnchor	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.given_entranceJoin	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.inward_continuous_W	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.exterior_iff_inward_dom	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.exterior_outside_iff_residual	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N21_2.exists_plane_stop_fiber	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.far_half_preconnected	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.exists_calibrated_log	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_deriv_tendsto	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_arg_spec	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.arg_eq_of_close	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_arg_far	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_arg_harmonic	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_force_harmonic	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.formula_bump_read	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.continuous_martingale_version	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.stopped_conditional_martingale_version	propext,
+ Classical.choice,
+ Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_deriv_second	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.driver_from_point_arg	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.ordinary_driver_window	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.glue_dense_windows	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.ae_ordinary_driver_extension	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.prefix_in_ball_later	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.highPrefix_hull	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.highPrefix_conditional_stop	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.exterior_high_stopped_moments	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.gff_test_memLp	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.gff_product_memLp_two	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actualGreenDiff_diagonal	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_green_diagonal_limit	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.inverse_imaginary_read	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.scaled_log_re	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.greenH_imaginary_read	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_green_first	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_green_second	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actual_cayley_chart	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actualGreenDiff_eq	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actualGreenDiff_harmonic	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.actualGreen_bumps	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.high_force_time_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.highGreenDiff_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.high_deriv_bound	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.high_arg_eq	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.high_read_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.bounded_prefix_radius	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.surviving_deriv_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.track_bounded_of_before_exit	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.hull_bounded_of_before_exit	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.exists_hull_stop	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.capContinuous_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.edge_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.mark_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.arg_real_sub_injective	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.high_mark_arg_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.high_weightedArgs_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.integer_read_constant	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.highBump_survives	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.integer_shift_constant_window	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.ae_integer_shift_constant	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N29_4.stopped_martingale_of_green_local	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_clock_stop_sigma	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_common_loss_eq	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_isIntegrand_stop_cut	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_integrand_finite_drift	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_mean_simultaneous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_pk_closed_congr	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_clamped_image_driver_measurable	propext,
+ Classical.choice,
+ Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_pk_image_past_slab	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_point_loss_stopping	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_sampling_right_continuous	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_sampling_usual_eq	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.ambient_height_tendsto_swallow	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.exists_ambient_test_probability	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.closed_cap_observation_of_coupling	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.zero_notMem_capE	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.exists_closed_cap_terminal	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.closed_lev_tendsto	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.launch_observation_law	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.protected_theta_measurable_clamp_of_stop	propext,
+ Classical.choice,
+ Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.protected_theta_measurable_clamp	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.protected_theta_isIntegrand	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.protected_theta_square_drift	propext, Classical.choice, Quot.sound	1220-074552-447467-lean.log
+IGBlueprint.Lib.N4_1.protected_raw_mean_predSum	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.protected_mean_predSum	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.singleton_point_tsupport	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.exists_raw_protection	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.exists_point_protecting_announcing_stops	propext,
+ Classical.choice,
+ Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.protected_raw_pk_eq	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.protected_raw_theta_bound	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.protected_raw_theta_eq	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.protected_raw_theta_isIntegrand	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.protected_raw_theta_drift_pow	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.protected_raw_good_of_le	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.contact	propext, Classical.choice, Quot.sound	1220-074601-447936-lean.log

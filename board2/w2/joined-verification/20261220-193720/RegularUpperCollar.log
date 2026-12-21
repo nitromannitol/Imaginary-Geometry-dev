@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.upperCollar_of_reflected' depends on axioms: [propext, Classical.choice, Quot.sound]

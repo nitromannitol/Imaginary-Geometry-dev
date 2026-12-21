@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1GaussianEdges.lean:19:37: warning: Variable name `hq1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hq1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'IGBlueprint.Lib.N76_1GaussianEdges.geometric_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1GaussianEdges.ae_gaussian_edges' depends on axioms: [propext, Classical.choice, Quot.sound]

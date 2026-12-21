@@ -1,0 +1,169 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:29:58: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:30:81: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:34:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:43:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:64:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:67:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:83:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:85:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:101:63: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:101:74: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:105:65: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:105:76: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:110:65: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:110:76: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:115:67: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:115:78: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:167:14: error: linarith failed to find a contradiction
+a b : Curve
+ha : a.Nontrivial → a.Simple
+hb : b.Nontrivial → b.Simple
+hA : N42_1Spec.recordsOnly a
+hB : N42_1Spec.recordsOnly b
+h : a.finish = b.start
+hcross : ∀ z ∈ a.trace ∩ b.trace, z = a.finish
+hrecords : ∀ (s : Side) (x y : ℝ), x ∈ s.ray → y ∈ s.ray → realPt x ∈ a.trace → realPt y ∈ b.trace → x ≠ y → |x| < |y|
+ha' : a.Nontrivial
+hb' : b.Nontrivial
+hi : InjOn (joinF a b) unitInterval
+p : RawCurve := N5_2.rawOf (joinF a b)
+hp : ∀ (t : ↑unitInterval), p t = joinF a b ↑t
+hpi : Function.Injective ⇑p
+s : Side
+u : ℝ
+hu : u ∈ unitInterval
+v : ℝ
+hv : v ∈ unitInterval
+huv : u < v
+x : ℝ
+hx : x ∈ s.ray
+y : ℝ
+hy : y ∈ s.ray
+u' : ↑unitInterval
+hxu : joinF a b ↑u' = realPt x
+hu' : Phi p u' = ⟨u, hu⟩
+v' : ↑unitInterval
+hyv : joinF a b ↑v' = realPt y
+hv' : Phi p v' = ⟨v, hv⟩
+hu₁ : ↑(Phi p u') = u
+hv₁ : ↑(Phi p v') = v
+hlt : u' < v'
+huv' : ↑u' < ↑v'
+hu₂ : ↑u' ≤ 1 / 2
+hv₂ : ↑v' ≤ 1 / 2
+a✝ : v'.1 ≤ v'.1
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:167:56: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:167:38: error: Type mismatch: After simplification, term
+  hxu
+ has type
+  a.run (2 * ↑u') = realPt x
+but is expected to have type
+  a.run v'.1 = realPt x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:167:101: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:167:83: error: Type mismatch: After simplification, term
+  hyv
+ has type
+  a.run (2 * ↑v') = realPt y
+but is expected to have type
+  a.run v'.1 = realPt y
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:169:82: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:170:103: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:176:56: error: linarith failed to find a contradiction
+a b : Curve
+ha : a.Nontrivial → a.Simple
+hb : b.Nontrivial → b.Simple
+hA : N42_1Spec.recordsOnly a
+hB : N42_1Spec.recordsOnly b
+h : a.finish = b.start
+hcross : ∀ z ∈ a.trace ∩ b.trace, z = a.finish
+hrecords : ∀ (s : Side) (x y : ℝ), x ∈ s.ray → y ∈ s.ray → realPt x ∈ a.trace → realPt y ∈ b.trace → x ≠ y → |x| < |y|
+ha' : a.Nontrivial
+hb' : b.Nontrivial
+hi : InjOn (joinF a b) unitInterval
+p : RawCurve := N5_2.rawOf (joinF a b)
+hp : ∀ (t : ↑unitInterval), p t = joinF a b ↑t
+hpi : Function.Injective ⇑p
+s : Side
+u : ℝ
+hu : u ∈ unitInterval
+v : ℝ
+hv : v ∈ unitInterval
+huv : u < v
+x : ℝ
+hx : x ∈ s.ray
+y : ℝ
+hy : y ∈ s.ray
+u' : ↑unitInterval
+hxu : joinF a b ↑u' = realPt x
+hu' : Phi p u' = ⟨u, hu⟩
+v' : ↑unitInterval
+hyv : joinF a b ↑v' = realPt y
+hv' : Phi p v' = ⟨v, hv⟩
+hu₁ : ↑(Phi p u') = u
+hv₁ : ↑(Phi p v') = v
+hlt : u' < v'
+huv' : ↑u' < ↑v'
+hu₂ : ¬↑u' ≤ 1 / 2
+hv₂ : ¬↑v' ≤ 1 / 2
+a✝ : 1 < v'.1
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:178:14: error: linarith failed to find a contradiction
+a b : Curve
+ha : a.Nontrivial → a.Simple
+hb : b.Nontrivial → b.Simple
+hA : N42_1Spec.recordsOnly a
+hB : N42_1Spec.recordsOnly b
+h : a.finish = b.start
+hcross : ∀ z ∈ a.trace ∩ b.trace, z = a.finish
+hrecords : ∀ (s : Side) (x y : ℝ), x ∈ s.ray → y ∈ s.ray → realPt x ∈ a.trace → realPt y ∈ b.trace → x ≠ y → |x| < |y|
+ha' : a.Nontrivial
+hb' : b.Nontrivial
+hi : InjOn (joinF a b) unitInterval
+p : RawCurve := N5_2.rawOf (joinF a b)
+hp : ∀ (t : ↑unitInterval), p t = joinF a b ↑t
+hpi : Function.Injective ⇑p
+s : Side
+u : ℝ
+hu : u ∈ unitInterval
+v : ℝ
+hv : v ∈ unitInterval
+huv : u < v
+x : ℝ
+hx : x ∈ s.ray
+y : ℝ
+hy : y ∈ s.ray
+u' : ↑unitInterval
+hxu : joinF a b ↑u' = realPt x
+hu' : Phi p u' = ⟨u, hu⟩
+v' : ↑unitInterval
+hyv : joinF a b ↑v' = realPt y
+hv' : Phi p v' = ⟨v, hv⟩
+hu₁ : ↑(Phi p u') = u
+hv₁ : ↑(Phi p v') = v
+hlt : u' < v'
+huv' : ↑u' < ↑v'
+hu₂ : ¬↑u' ≤ 1 / 2
+hv₂ : ¬↑v' ≤ 1 / 2
+a✝ : v'.1 ≤ v'.1
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:178:56: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:178:38: error: Type mismatch: After simplification, term
+  hxu
+ has type
+  b.run (2 * ↑u' - 1) = realPt x
+but is expected to have type
+  b.run v'.1 = realPt x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:178:101: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1JoinGeometry.lean:178:83: error: Type mismatch: After simplification, term
+  hyv
+ has type
+  b.run (2 * ↑v' - 1) = realPt y
+but is expected to have type
+  b.run v'.1 = realPt y
+'IGBlueprint.Lib.N42_1JoinGeometry.trace_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1JoinGeometry.simple_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1JoinGeometry.records_join' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

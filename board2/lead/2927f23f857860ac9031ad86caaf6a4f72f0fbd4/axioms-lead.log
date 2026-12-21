@@ -1,0 +1,8 @@
+'IGBlueprint.Lib.N42_1CutLawCongr.cutLaw_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CompleteFlag.done_of_ended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UniformTermination.uniform_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UniformTermination.result_cutLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CompleteFlag.complete_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CompleteFlag.through_of_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CompleteFlag.live_step_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CompleteFlag.live_atStage' depends on axioms: [propext, Classical.choice, Quot.sound]

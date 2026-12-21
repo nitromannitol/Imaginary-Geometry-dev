@@ -1,0 +1,192 @@
+[ig-lead 90004217] Prove forward and reverse marked Gaussian seam laws
+ Date: Sun Dec 20 16:14:37 2026 -0500
+ 3 files changed, 201 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ForwardSeamLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenPullAE.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReverseSeamLaw.lean
+[ig-lead 798df82a] Build marked forward exit certificates and conditional prescription
+ Date: Sun Dec 20 16:17:22 2026 -0500
+ 2 files changed, 148 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ForwardExitCertificates.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ForwardExitGiven.lean
+[ig-lead 69598b10] Transfer the complete marked law to the genuine first exit
+ Date: Sun Dec 20 16:18:28 2026 -0500
+ 1 file changed, 135 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteStopTransport.lean
+[ig-lead edd7f256] Construct the absolute first-exit law and derive reverse certificates
+ Date: Sun Dec 20 16:23:53 2026 -0500
+ 3 files changed, 215 insertions(+), 2 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteExitExistence.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReverseExitCertificates.lean
+[ig-lead 5b20fc21] Normalize reverse exit fibers and identify early center intensity
+ Date: Sun Dec 20 16:28:32 2026 -0500
+ 2 files changed, 159 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCenterMarginal.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReverseExitGiven.lean
+[ig-lead 8fc68c59] Construct the proper exit law by the exact forward seam
+ Date: Sun Dec 20 16:34:11 2026 -0500
+ 3 files changed, 313 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteGraph.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ForwardAbsoluteExit.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ProperFieldMarginal.lean
+[ig-lead 20f956ed] Prove existence of every proper compact-exit prescription
+ Date: Sun Dec 20 16:36:35 2026 -0500
+ 1 file changed, 22 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1LocalExistence.lean
+[ig-lead a6e853bd] Choose uniform early center cuts and read the terminal exit stop
+ Date: Sun Dec 20 16:37:51 2026 -0500
+ 2 files changed, 66 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1EarlyCenter.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExitRecordStop.lean
+[ig-lead 365325a6] Reverse arbitrary proper exits and preserve the marked laws on center slabs
+ Date: Sun Dec 20 16:40:47 2026 -0500
+ 3 files changed, 361 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteSlabKernel.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PrefixRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReverseAbsoluteExit.lean
+[ig-lead 420b4fb4] Retain the source and conditional exterior laws for graph recovery and reconstruction
+ Date: Sun Dec 20 16:44:30 2026 -0500
+ 5 files changed, 212 insertions(+), 77 deletions(-)
+[ig-lead 36dfa0d2] Descend the retained graph to its quotient and continue the stopped Gaussian center
+ Date: Sun Dec 20 16:46:47 2026 -0500
+ 2 files changed, 168 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteQuotientGraph.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CenterBrownianClock.lean
+[ig-lead 78aefc00] Prove terminal probe escape, confinement, and canonical suffix geometry.
+ Date: Sun Dec 20 16:17:05 2026 -0500
+ 6 files changed, 444 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4CommonProbe.lean
+ create mode 100644 IGBlueprint/Lib/N62_4Overshoot.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeConfined.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeLife.lean
+ create mode 100644 IGBlueprint/Lib/N62_4Sector.lean
+ create mode 100644 IGBlueprint/Lib/N62_4TailEquality.lean
+[ig-lead f023f387] Prove strict terminal probe overshoot and uniform reference graphs.
+ Date: Sun Dec 20 16:21:40 2026 -0500
+ 2 files changed, 251 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4GraphUniform.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeEvent.lean
+[ig-lead 164f2638] Prove Borel probe rerooting and normalized force and field identities.
+ Date: Sun Dec 20 16:26:08 2026 -0500
+ 3 files changed, 171 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4NormEmbedding.lean
+ create mode 100644 IGBlueprint/Lib/N62_4NormFields.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeGraph.lean
+[ig-lead 05b93f57] Prove optional coupling transport under equal boundary reads
+ Date: Sun Dec 20 16:34:20 2026 -0500
+ 1 file changed, 82 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4NormCoupling.lean
+[ig-lead a87bb9b7] Prove geometric force recovery and countable landing carrier
+ Date: Sun Dec 20 16:38:38 2026 -0500
+ 6 files changed, 443 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4GraphReference.lean
+ create mode 100644 IGBlueprint/Lib/N62_4NormFiltration.lean
+ create mode 100644 IGBlueprint/Lib/N62_4NormReads.lean
+ create mode 100644 IGBlueprint/Lib/N62_4NormWeight.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeSide.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RestartCarrier.lean
+[ig-lead feb65ad9] Verify held overshoot and terminal geometry tests
+ Date: Sun Dec 20 16:45:08 2026 -0500
+ 4 files changed, 425 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4GoodTerminal.lean
+ create mode 100644 IGBlueprint/Lib/N62_4HeldProbe.lean
+ create mode 100644 IGBlueprint/Lib/N62_4MergeEvent.lean
+ create mode 100644 IGBlueprint/Lib/N62_4NormPair.lean
+[ig-lead 356393d6] Prove Borel launch carrier and full-stage field read
+ Date: Sun Dec 20 16:51:44 2026 -0500
+ 4 files changed, 282 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4FarReady.lean
+ create mode 100644 IGBlueprint/Lib/N62_4GraphCarrier.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeHeight.lean
+ create mode 100644 IGBlueprint/Lib/N62_4StageGraph.lean
+[ig-lead 3def7b4b] Prove exact joint normalized law and disk launch geometry
+ Date: Sun Dec 20 16:57:05 2026 -0500
+ 5 files changed, 400 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4CommonCoordinate.lean
+ create mode 100644 IGBlueprint/Lib/N62_4DiskLaunch.lean
+ create mode 100644 IGBlueprint/Lib/N62_4LatePocket.lean
+ create mode 100644 IGBlueprint/Lib/N62_4NormJoint.lean
+ create mode 100644 IGBlueprint/Lib/N62_4PocketSector.lean
+[ig-lead 59d57b9a] Complete both actual adjacent pastes and reduce the rectangle to conditional branch laws
+ Date: Sun Dec 20 16:17:31 2026 -0500
+ 6 files changed, 535 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ActualBoth.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualBranchPath.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualClose.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualLeft.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ContactClosed.lean
+ create mode 100644 IGBlueprint/Lib/N3_2PasteOfCover.lean
+[ig-lead a627c36f] Prove the Euler Gauss equation and dominated derivative bounds for intermediate SLE
+ Date: Sun Dec 20 16:17:33 2026 -0500
+ 5 files changed, 405 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanBounds.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanDeriv.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanEquation.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanLimit.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanODE.lean
+[ig-lead ee535818] Exclude common arcs of actual adjacent paths and construct proper relative clocks
+ Date: Sun Dec 20 16:28:37 2026 -0500
+ 2 files changed, 198 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ActualNoArc.lean
+ create mode 100644 IGBlueprint/Lib/N3_2RelativeProper.lean
+[ig-lead 11fb3589] Prove positive-force intermediate drift, endpoint and density identities
+ Date: Sun Dec 20 16:28:37 2026 -0500
+ 6 files changed, 341 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanDrift.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanEndpoint.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanGap.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanMartAlgebra.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanUniform.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanV.lean
+[ig-lead 815dc232] Derive local drivers in actual charted adjacent branches
+ Date: Sun Dec 20 16:58:23 2026 -0500
+ 3 files changed, 249 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2BranchDriven.lean
+ create mode 100644 IGBlueprint/Lib/N3_2BranchShore.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ContactArc.lean
+[ig-lead 8c5e18af] Prove full holder and retained neighbor prefix marked Gaussian component kernels
+ Date: Sun Dec 20 16:58:23 2026 -0500
+ 3 files changed, 285 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2UnionKernel.lean
+ create mode 100644 IGBlueprint/Lib/N3_2UnionLocal.lean
+ create mode 100644 IGBlueprint/Lib/N3_2UnionMarks.lean
+[ig-lead ff5d023d] Construct the smooth positive intermediate density and exact axis extension
+ Date: Sun Dec 20 16:58:23 2026 -0500
+ 4 files changed, 310 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanAxis.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanDensity.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanSmooth.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanVDeriv.lean
+[ig-lead e3d6ba14] Bound the node 6.3 line from y by the terminal reference on missing a strip, given 3.2 and the opening comparison.
+ Date: Sun Dec 20 16:13:31 2026 -0500
+ 1 file changed, 121 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Dom.lean
+[ig-lead 648c9ee6] Prove the finite triangular Gaussian translation identity and the cylinder criterion for absolute continuity on the sequence space, for the Q007 auxiliary coordinate law.
+ Date: Sun Dec 20 16:22:08 2026 -0500
+ 2 files changed, 274 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawCyl.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawGauss.lean
+[ig-lead be1fcbdb] Prove that strictly triangular Gaussian translations with bounded square sums preserve null sets of the product law on the sequence space, for the Q007 auxiliary coordinate law.
+ Date: Sun Dec 20 16:34:37 2026 -0500
+ 1 file changed, 360 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawShift.lean
+[ig-lead 2ce67b10] Define the real Möbius chart sending a point to infinity and prove its inverse maps the upper half-plane injectively with an explicit argument lift.
+ Date: Sun Dec 20 16:12:39 2026 -0500
+ 1 file changed, 174 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FieldMob.lean
+[ig-lead daf05794] Define the reference word in Möbius coordinates and prove it is ordered with heights reading the original heights through the inverse chart.
+ Date: Sun Dec 20 16:17:17 2026 -0500
+ 1 file changed, 239 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FieldRef.lean
+[ig-lead 4c21018d] Prove the original mean read through the inverse Möbius chart with its argument correction matches the reference mean before the last far mark.
+ Date: Sun Dec 20 16:21:49 2026 -0500
+ 1 file changed, 112 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FieldMatch.lean
+[ig-lead 9c065a4a] Prove the chart reading through the inverse Möbius chart matches the reference mean via the vanishing chart gap with removable marks and end point.
+ Date: Sun Dec 20 16:29:10 2026 -0500
+ 1 file changed, 172 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FieldGap.lean
+[ig-lead 6c35d417] Pull the observed Möbius window fields back to the chart window and lift a matching field coupling to the path and field pairs.
+ Date: Sun Dec 20 16:40:15 2026 -0500
+ 1 file changed, 148 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FieldPull.lean

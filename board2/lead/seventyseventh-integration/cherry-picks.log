@@ -1,0 +1,35 @@
+[ig-lead 0718bd6c] Prove compact exit uniqueness and complete 22.1 with an absolute exit witness
+ Date: Mon Dec 21 00:28:32 2026 -0500
+ 4 files changed, 117 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteExitUnique.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExitWitnessComplete.lean
+ create mode 100644 IGBlueprint/Lib/N22_1FullLocalUnique.lean
+[ig-lead 2a4420e0] Prove intermediate driver and actual bank transport lemmas for 3.2
+ Date: Mon Dec 21 00:22:56 2026 -0500
+ 17 files changed, 1166 insertions(+), 23 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N3_2AxisClockGap.lean
+ create mode 100644 IGBlueprint/Lib/N3_2AxisContinuation.lean
+ create mode 100644 IGBlueprint/Lib/N3_2AxisOldTarget.lean
+ create mode 100644 IGBlueprint/Lib/N3_2BankPrefix.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ExteriorCov.lean
+ create mode 100644 IGBlueprint/Lib/N3_2PhysicalMarkedKernel.lean
+ create mode 100644 IGBlueprint/Lib/N3_2TransitionInterval.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanCrossField.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanDensityBound.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanDeterminant.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanDriftCut.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanGapOn.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanGapUnique.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanMeasurable.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanTimeGlue.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanVectorInitial.lean
+[ig-lead 87e2de1d] Prove regular-seed chart and ordinary bank lift lemmas for 24.3
+ Date: Mon Dec 21 00:23:04 2026 -0500
+ 3 files changed, 213 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N24_3BankHeight.lean
+ create mode 100644 IGBlueprint/Lib/N24_3Chart.lean
+ create mode 100644 IGBlueprint/Lib/N24_3CircleLift.lean
+[ig-lead 63ae525f] Prove schedule dichotomy and zero-only field law for Node 25.1.
+ Date: Mon Dec 21 00:16:42 2026 -0500
+ 1 file changed, 220 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_1Dichotomy.lean

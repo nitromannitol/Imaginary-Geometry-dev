@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N22_1.glue_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.measurable_glue_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.glue_field_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.given_glued_field' depends on axioms: [propext, Classical.choice, Quot.sound]

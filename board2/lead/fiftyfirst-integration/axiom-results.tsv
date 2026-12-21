@@ -1,0 +1,14 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N29_4GapPrimitives	IGBlueprint.Lib.N29_4.gap_primitives	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4ShiftContradiction	IGBlueprint.Lib.N29_4.shifted_window_impossible	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4ShiftFixed	IGBlueprint.Lib.N29_4.fixed_shift_impossible	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4ShiftZero	IGBlueprint.Lib.N29_4.ordinary_dense_read	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.surviving_force_continuous	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.compact_test_integral	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.continuous_restrict_second	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.surviving_test_continuous	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4Assembly	IGBlueprint.Lib.N29_4.n29_4_assembly	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N29_4MeanVersion	IGBlueprint.Lib.N29_4.green_mean_version	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.S29Forces	IGBlueprint.n29_4	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ExteriorPairMean	IGBlueprint.Lib.N4_1.exterior_pair_mean_comparison	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1PairedBankZero	IGBlueprint.Lib.N4_1.paired_bank_zero	propext, Classical.choice, Quot.sound	strict

@@ -1,0 +1,40 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedGreenCovDraft.lean:43:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest f + planeTest g) ⇑(planeTest f + planeTest g)
+in the target expression
+  (greenCov (e.outside s) ⇑(planeTest f + planeTest g) ⇑(planeTest f + planeTest g) -
+        greenCov (e.outside s) ⇑(planeTest f + -1 • planeTest g) ⇑(planeTest f + -1 • planeTest g)) /
+      4 =
+    greenCov (e.outside s) ⇑(planeTest f) ⇑(planeTest g)
+
+e : PlaneRay
+s : ℝ
+he : e.geometricTo s
+f g : TestOn puncPlane
+hK : IsClosed (e.trace s)
+V : Window := { carrier := e.outside s, is_open' := ⋯ }
+hV : ZBAdmissible { carrier := e.outside s, is_open' := ⋯ }
+hne : (points V).Nonempty
+hplus : planeTest (f + g) = planeTest f + planeTest g
+hminus : planeTest (f - g) = planeTest f - planeTest g
+h₁ :
+  greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest f + planeTest g) ⇑(planeTest f + planeTest g) =
+    greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest f) ⇑(planeTest f) +
+        2 * greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest f) ⇑(planeTest g) +
+      greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest g) ⇑(planeTest g)
+h₂' :
+  greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest f + -1 • planeTest g)
+      ⇑(planeTest f + -1 • planeTest g) =
+    1 ^ 2 * greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest f) ⇑(planeTest f) +
+        2 * 1 * -1 * greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest f) ⇑(planeTest g) +
+      (-1) ^ 2 * greenCov ↑{ carrier := e.outside s, is_open' := ⋯ } ⇑(planeTest g) ⇑(planeTest g)
+⊢ (greenCov (e.outside s) ⇑(planeTest f + planeTest g) ⇑(planeTest f + planeTest g) -
+        greenCov (e.outside s) ⇑(planeTest f + -1 • planeTest g) ⇑(planeTest f + -1 • planeTest g)) /
+      4 =
+    greenCov (e.outside s) ⇑(planeTest f) ⇑(planeTest g)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedGreenCovDraft.lean:42:13: warning: This simp argument is unused:
+  V
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [points] at h₁ h₂'
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

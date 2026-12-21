@@ -1,0 +1,20 @@
+lq: slot 3 03:34Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1ImageMapOutMeas.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1ImageMapOutMeas.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-033426-4016393-lean.log
+../../board2/lead/collar/N4_1ImageMapOutMeas.lean:32:6: error: Type mismatch: After simplification, term
+  h
+ has type
+  @IsPreconnected ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace (closure (ψ ω '' A) ∪ {z | z.im ≤ 0})
+but is expected to have type
+  @IsPreconnected ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace (closure (ψ ω '' A) ∪ Restart.lowerHalf)
+../../board2/lead/collar/N4_1ImageMapOutMeas.lean:33:6: error: Type mismatch: After simplification, term
+  isPreconnected_lowerHalf
+ has type
+  @IsPreconnected ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace {z | z.im ≤ 0}
+but is expected to have type
+  @IsPreconnected ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace Restart.lowerHalf
+../../board2/lead/collar/N4_1ImageMapOutMeas.lean:61:23: error: Ambiguous term
+  isMapOut_mapOut
+Possible interpretations:
+  ConformalImage.isMapOut_mapOut (hE ω hω) : IsMapOut (ψ ω '' A) (mapOut (ψ ω '' A))
+  
+  InteractingSLE.isMapOut_mapOut

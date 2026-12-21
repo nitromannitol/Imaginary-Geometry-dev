@@ -1,0 +1,23 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N21_3AngleBound	IGBlueprint.Lib.N21_3.angle_bound	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3AngleCalc	IGBlueprint.Lib.N21_3.angleCenterMap	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3AngleCalc	IGBlueprint.Lib.N21_3.fderiv_angleCenterMap	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3AngleCalc	IGBlueprint.Lib.N21_3.fderiv2_angleCenterMap	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3AngleCalc	IGBlueprint.Lib.N21_3.angleCenter_active_gen_noise	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3NoCollision	IGBlueprint.Lib.N21_3.cos_ne_one_interior	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3NoCollision	IGBlueprint.Lib.N21_3.reciprocal_angle_le_sqrtGap	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3NoCollision	IGBlueprint.Lib.N21_3.ae_noCollision_of_gapData	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3ScalarIto	IGBlueprint.Lib.N21_3.scalar_ItoData_bounds	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3EndpointEquation	IGBlueprint.Lib.N21_3.ae_endpoint_equation	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientLaunchLocalMeanData	IGBlueprint.Lib.N4_1.ambient_launch_local_mean_data	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientLaunchReferenceCancellation	IGBlueprint.Lib.N4_1.ambient_launch_reference_cancellation	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientLaunchSuccessMean	IGBlueprint.Lib.N4_1.ambient_launch_success_mean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientLocalOriginalMean	IGBlueprint.Lib.N4_1.ambient_local_original_mean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientLocalTestedMean	IGBlueprint.Lib.N4_1.ambient_local_tested_mean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientOriginalOnGoodMean	IGBlueprint.Lib.N4_1.ambient_original_onGood_mean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientPrefixStageLoss	IGBlueprint.Lib.N4_1.ambient_prefix_stage_loss	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientRecordMarkTransport	IGBlueprint.Lib.N4_1.ambient_record_mark_transport	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientTestPush	IGBlueprint.Lib.N4_1.ambient_test_push	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ReferenceMeanScale	IGBlueprint.Lib.N4_1.word_mean_wdil	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ReferenceRewordEq	IGBlueprint.Lib.N4_1.reference_stopped_reword_eq	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ReferenceRewordEq	IGBlueprint.Lib.N4_1.reference_stopped_chart_eq	propext, Classical.choice, Quot.sound	strict

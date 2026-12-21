@@ -1,0 +1,13 @@
+IGBlueprint.Lib.N4_1AmbientActiveMeanRead
+IGBlueprint.Lib.N4_1AmbientCapAnnounce
+IGBlueprint.Lib.N4_1AmbientDomainWeight
+IGBlueprint.Lib.N4_1AmbientFrozenAdapted
+IGBlueprint.Lib.N4_1AmbientInitialPointRead
+IGBlueprint.Lib.N4_1AmbientPointTargetRead
+IGBlueprint.Lib.N4_1AmbientStageSequenceLimits
+IGBlueprint.Lib.N4_1AmbientStageVersion
+IGBlueprint.Lib.N4_1AmbientSuccessfulMean
+IGBlueprint.Lib.N4_1AmbientTestedDiscrepancyRead
+IGBlueprint.Lib.N4_1AmbientTestedDriftRead
+IGBlueprint.Lib.N4_1LaunchTransitionBank
+IGBlueprint.Lib.N4_1LaunchActiveWindows

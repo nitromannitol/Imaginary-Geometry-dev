@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N22_1StoppedTraceRead
+#print axioms IGBlueprint.Lib.N22_1.trace_finiteExteriorTip_distance_to
+#print axioms IGBlueprint.Lib.N22_1.exteriorTipM_eq_geometricTo

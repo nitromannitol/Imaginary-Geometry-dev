@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N62_4.landingHitCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurable_landingHitCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.landingHitCode_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.landingCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurable_landingCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.landingCode_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

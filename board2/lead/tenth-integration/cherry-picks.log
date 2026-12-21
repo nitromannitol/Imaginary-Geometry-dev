@@ -1,0 +1,46 @@
+[ig-lead fad45b8d] Verify measurable random rechart tests and conditional probability limits.
+ Date: Sat Dec 19 22:56:52 2026 -0500
+ 7 files changed, 501 insertions(+), 2 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartRandomIntegrand.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartTestApprox.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartTestCode.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartGivenLimit.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartProbability.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartTailBound.lean
+[ig-lead 3f6db515] Expose stopped means and Gaussian fiber laws with causal rechart tests.
+ Date: Sat Dec 19 23:02:18 2026 -0500
+ 5 files changed, 289 insertions(+), 20 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartKernelRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskTerminalFiberChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartProbabilityLimit.lean
+[ig-lead a2285935] Derive the actual single-force log gap slope and bound passive gap clock energy.
+ Date: Sat Dec 19 22:54:01 2026 -0500
+ 2 files changed, 189 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4ActualGapClock.lean
+ create mode 100644 IGBlueprint/Lib/N5_4PassiveGapClock.lean
+[ig-lead 25cb9513] Carry a direct terminal landing through converging common canonical prefixes.
+ Date: Sat Dec 19 22:59:12 2026 -0500
+ 1 file changed, 77 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4PrefixLanding.lean
+[ig-lead 5fd84c49] Transfer positive corridor landing from a coupled proper-prefix comparison.
+ Date: Sat Dec 19 23:02:05 2026 -0500
+ 1 file changed, 114 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4PrefixTransfer.lean
+[ig-lead c6f70463] Apply the reviewed Yu rectangle to arbitrary legal finite words.
+ Date: Sat Dec 19 22:58:04 2026 -0500
+ 1 file changed, 23 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3YuRectangle.lean
+[ig-lead bc65bdb6] Choose normalized charts and calibrated pocket fields jointly measurably.
+ Date: Sat Dec 19 22:58:06 2026 -0500
+ 2 files changed, 379 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3ChartAt.lean
+ create mode 100644 IGBlueprint/Lib/N5_3RandomPocketField.lean
+[ig-lead 2a09f64d] Make the finite force threshold reads measurable and expose the exact paste.
+ Date: Sat Dec 19 22:58:07 2026 -0500
+ 2 files changed, 170 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_3RandomThreshold.lean
+[ig-lead ce484047] Construct measurable actual second-pocket graphs at arbitrary wall marks.
+ Date: Sat Dec 19 23:01:27 2026 -0500
+ 2 files changed, 136 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3RandomPocketGraph.lean
+ create mode 100644 IGBlueprint/Lib/N5_3RandomPocketWord.lean

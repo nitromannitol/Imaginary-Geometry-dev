@@ -1,0 +1,898 @@
+commit 6b0e5134f8df65ef67137d4c937f98039a0bc5b3
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:59:52 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:59:52 2026 -0500
+
+    Prove the full localized clock transport and frozen point-loss integral limits
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientAnnouncingIntegral.lean b/IGBlueprint/Lib/N4_1AmbientAnnouncingIntegral.lean
+new file mode 100644
+index 0000000..d13c4c6
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientAnnouncingIntegral.lean
+@@ -0,0 +1,47 @@
++import IGBlueprint.Lib.N4_1AmbientStopLimit
++
++/-! The exact corrected block-average integrals along actual announcing
++stopping times converge in probability to the integral at the limit. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++  {F : Filtration ℝ≥0 mΩ} [Approximable F P] {B : ℝ≥0 → Ω → ℝ}
++
++theorem ambient_announcing_integrals (hB : Martingale B F P) (hBc : ∀ ω, Continuous (B · ω))
++    {g : Ω → ℝ → ℝ} {K : ℝ} (hg : IsIntegrand F g K)
++    (hgm : Measurable fun p : Ω × ℝ => g p.1 p.2)
++    {τ : ℕ → Ω → ℝ≥0∞} {σ : Ω → ℝ≥0∞}
++    (hτ : ∀ n, IsStoppingTime F (τ n)) (hσ : IsStoppingTime F σ)
++    (hmono : Monotone τ) (hle : ∀ n, τ n ≤ σ)
++    (hlim : ∀ᵐ ω ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω)))
++    (hX : ∀ n, IsSqMart F P (stoppedProcess B (τ n)) (clockA (τ n)))
++    (hY : IsSqMart F P (stoppedProcess B σ) (clockA σ)) :
++    ∃ (I : ℕ → Ω → ℝ) (J : Ω → ℝ),
++      (∀ n, MemLp (I n) 2 P) ∧ MemLp J 2 P ∧
++      (∀ n, Tendsto (fun k => eLpNorm (predSum (stoppedProcess B (τ n)) g k-I n) 2 P) atTop (𝓝 0)) ∧
++      Tendsto (fun k => eLpNorm (predSum (stoppedProcess B σ) g k-J) 2 P) atTop (𝓝 0) ∧
++      TendstoInMeasure P I atTop J := by
++  choose I hI hIL hIp using fun n => (hX n).exists_limit_predSum (hτ n).measurable' hg
++  obtain ⟨J,hJ,hJL,-⟩ := hY.exists_limit_predSum hσ.measurable' hg
++  refine ⟨I,J,hI,hJ,hIL,hJL,?_⟩
++  refine ambient_integral_tendsto_stop hg hτ hmono hle hlim hI hJ (fun n => ?_)
++    (fun n => integral_sq_ilim (hX n) (hτ n).measurable' hg (hIL n) (hI n))
++    (integral_sq_ilim hY hσ.measurable' hg hJL hJ) (fun n => ?_)
++  · exact ambient_integral_condExp hB hBc hg (hτ n) hσ (hle n) (hI n) hJ
++      (fun k => (hX n).memLp_elemSum (hg.adapted k) (hg.abs_coef_le k))
++      (fun k => hY.memLp_elemSum (hg.adapted k) (hg.abs_coef_le k)) (hIL n) hJL
++  · have hset : MeasurableSet {p : Ω × ℝ | p.2 ∈ below (τ n) p.1 ∩ Ioi 0} :=
++      (measurableSet_lt (ENNReal.measurable_ofReal.comp measurable_snd)
++        ((hτ n).measurable'.comp measurable_fst)).inter
++        (measurableSet_lt measurable_const measurable_snd)
++    apply Measurable.aestronglyMeasurable
++    convert ((hgm.pow_const 2).indicator hset).stronglyMeasurable.integral_prod_right' (ν := volume) |>.measurable using 1
++    funext ω
++    rw [← integral_indicator ((measurableSet_below _ _).inter measurableSet_Ioi)]
++    rfl
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientBoundedIntegrand.lean b/IGBlueprint/Lib/N4_1AmbientBoundedIntegrand.lean
+index c5f8594..30c7abd 100644
+--- a/IGBlueprint/Lib/N4_1AmbientBoundedIntegrand.lean
++++ b/IGBlueprint/Lib/N4_1AmbientBoundedIntegrand.lean
+@@ -11,6 +11,46 @@ namespace IGBlueprint.Lib.N4_1
+ open N2_2Ito N2_2Avg
+ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {F : Filtration ℝ≥0 mΩ}
+ 
++/-- Joint measurability of each past slab gives adapted block averages,
++without a boundedness assumption on the coefficient. -/
++theorem ambient_avgB_adapted_of_slab {g : Ω → ℝ → ℝ}
++    (hm : ∀ t : ℝ≥0, @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (F t)) _
++      (fun p => g p.2 (min p.1 (t:ℝ)))) (n i : ℕ) :
++    StronglyMeasurable[F (gridT n i)] fun ω => avgB n (g ω) i := by
++  let t := gridT n i
++  letI mt : MeasurableSpace Ω := F t
++  have hJ : Measurable (fun p : ℝ × Ω => g p.2 (min p.1 (t:ℝ))) := hm t
++  have heq : (fun ω => avgB n (g ω) i) =
++      fun ω => (∫ u in grid n (i-1)..grid n i,g ω (min u (t:ℝ)))/mesh n := by
++    funext ω
++    unfold avgB
++    congr 1
++    apply intervalIntegral.integral_congr
++    intro u hu
++    rw [uIcc_of_le (grid_mono n (Nat.sub_le i 1))] at hu
++    have hut : u ≤ t := by rw [show (t:ℝ) = grid n i from rfl]; exact hu.2
++    change g ω u = g ω (min u (t:ℝ))
++    rw [min_eq_left hut]
++  rw [heq]
++  apply Measurable.stronglyMeasurable
++  apply Measurable.div_const
++  simp only [intervalIntegral]
++  have hm (a b : ℝ) : Measurable fun ω : Ω => ∫ u in Ioc a b,g ω (min u (t:ℝ)) := by
++    convert ((hJ.indicator ((measurableSet_Ioc : MeasurableSet (Ioc a b)).preimage measurable_fst)).stronglyMeasurable.integral_prod_left' (μ := volume)).measurable using 1
++    funext ω
++    rw [← integral_indicator measurableSet_Ioc]
++    apply integral_congr_ae
++    exact ae_of_all _ fun u => by
++      by_cases hu : u ∈ Ioc a b <;> simp [Set.indicator,hu]
++  exact (hm _ _).sub (hm _ _)
++
++theorem isIntegrand_of_slab {g : Ω → ℝ → ℝ} {K : ℝ}
++    (hLp : ∀ ω, MemLp (g ω) 2 (volume.restrict (Ioi 0)))
++    (henergy : ∀ ω, ∫ u in Ioi 0, g ω u ^ 2 ≤ K)
++    (hm : ∀ t : ℝ≥0, @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (F t)) _
++      (fun p => g p.2 (min p.1 (t:ℝ)))) :
++    IsIntegrand F g K := ⟨hLp,henergy,ambient_avgB_adapted_of_slab hm⟩
++
+ /-- Bounded jointly measurable discrepancy on every past time slab,
+ vanishing past the deterministic bound. -/
+ theorem isIntegrand_of_bounded_slab {g : Ω → ℝ → ℝ} {K : ℝ} {T : ℝ≥0}
+@@ -61,31 +101,6 @@ theorem isIntegrand_of_bounded_slab {g : Ω → ℝ → ℝ} {K : ℝ} {T : ℝ
+       rw [← sq_abs]
+       exact pow_le_pow_left₀ (abs_nonneg _) (hb ω u) 2
+     rwa [setIntegral_const,smul_eq_mul,Real.volume_real_Ioc,sub_zero,max_eq_left T.coe_nonneg,mul_comm] at hb'
+-  · let t := gridT n i
+-    letI mt : MeasurableSpace Ω := F t
+-    have hJ : Measurable (fun p : ℝ × Ω => g p.2 (min p.1 (t:ℝ))) := hm t
+-    have heq : (fun ω => avgB n (g ω) i) =
+-        fun ω => (∫ u in grid n (i-1)..grid n i,g ω (min u (t:ℝ)))/mesh n := by
+-      funext ω
+-      unfold avgB
+-      congr 1
+-      apply intervalIntegral.integral_congr
+-      intro u hu
+-      rw [uIcc_of_le (grid_mono n (Nat.sub_le i 1))] at hu
+-      have hut : u ≤ t := by rw [show (t:ℝ) = grid n i from rfl]; exact hu.2
+-      change g ω u = g ω (min u (t:ℝ))
+-      rw [min_eq_left hut]
+-    rw [heq]
+-    apply Measurable.stronglyMeasurable
+-    apply Measurable.div_const
+-    simp only [intervalIntegral]
+-    have hm (a b : ℝ) : Measurable fun ω : Ω => ∫ u in Ioc a b,g ω (min u (t:ℝ)) := by
+-      convert ((hJ.indicator ((measurableSet_Ioc : MeasurableSet (Ioc a b)).preimage measurable_fst)).stronglyMeasurable.integral_prod_left' (μ := volume)).measurable using 1
+-      funext ω
+-      rw [← integral_indicator measurableSet_Ioc]
+-      apply integral_congr_ae
+-      exact ae_of_all _ fun u => by
+-        by_cases hu : u ∈ Ioc a b <;> simp [Set.indicator,hu]
+-    exact (hm _ _).sub (hm _ _)
++  · exact ambient_avgB_adapted_of_slab hm n i
+ 
+ end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientClockCut.lean b/IGBlueprint/Lib/N4_1AmbientClockCut.lean
+new file mode 100644
+index 0000000..e83bcab
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientClockCut.lean
+@@ -0,0 +1,141 @@
++import IGBlueprint.Lib.N4_1AmbientClockPairing
++import IGBlueprint.Lib.N2_2Act5
++import IGBlueprint.Lib.N4_1AmbientRealClock
++
++/-! The reciprocal-speed elementary mixed bracket coefficient is
++measurable and square integrable under the localized clock bounds. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito N2_2Integrand N2_2Avg
++
++variable {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++
++theorem ambient_clock_cut_data
++    {a r : Ω → ℝ → ℝ} {d : Ω → ℝ → ℝ} {σ η : Ω → ℝ≥0}
++    (hη : Measurable η) {U : ℝ≥0} (hηU : ∀ ω, η ω ≤ U)
++    (ha : ∀ ω, StrictMono (a ω)) (ha0 : ∀ ω, a ω 0 = 0)
++    (hac : ∀ ω, ContinuousOn (a ω) (Icc 0 (σ ω:ℝ)))
++    (had : ∀ ω x, x ∈ Ioo 0 (σ ω:ℝ) → HasDerivAt (a ω) (d ω x^2) x)
++    (hdc : ∀ ω, ContinuousOn (d ω) (Icc 0 (σ ω:ℝ)))
++    {ε : ℝ} (hε : 0 < ε)
++    (hd : ∀ ω x, x ∈ Icc 0 (σ ω:ℝ) → ε ≤ d ω x)
++    (hinv : ∀ ω, Function.LeftInverse (r ω) (a ω))
++    (hr : ∀ ω, Function.RightInverse (r ω) (a ω))
++    (hηa : ∀ ω, (η ω:ℝ) = a ω (σ ω))
++    (ham : ∀ t : ℝ≥0, Measurable fun ω => a ω (min (t:ℝ) (σ ω)))
++    (hrm : Measurable (fun p : Ω × ℝ => r p.1 p.2))
++    (hdm : Measurable (fun p : Ω × ℝ => d p.1 p.2))
++    {p q : Ω → ℝ → ℝ} (hq : ∀ ω, MemLp (q ω) 2 (volume.restrict (Ioi 0)))
++    (hqread : ∀ ω u, q ω u = p ω (a ω u)*d ω u)
++    {s t : ℝ≥0} (hst : s ≤ t)
++    {c : Ω → ℝ} (hc : Measurable c) {C : ℝ} (hC : 0 ≤ C) (hcC : ∀ ω, |c ω| ≤ C) :
++    ∃ θ : Ω → ℝ → ℝ,
++      (∀ (v : ℝ≥0) ω,
++        c ω*((∫ u in (0:ℝ)..min (min (r ω v) (t:ℝ)) (σ ω:ℝ),d ω u) -
++          (∫ u in (0:ℝ)..min (min (r ω v) (s:ℝ)) (σ ω:ℝ),d ω u)) =
++          driftT θ (fun ω => (η ω:ℝ≥0∞)) v ω) ∧
++      (∀ ω b, IntegrableOn (θ ω) (Ioc 0 b)) ∧
++      (∀ v, Integrable (driftT θ (fun ω => (η ω:ℝ≥0∞)) v) P) ∧
++      (∀ ω, MemLp (θ ω) 2 (volume.restrict (below (fun ω => (η ω:ℝ≥0∞)) ω ∩ Ioi 0))) ∧
++      (∃ L : ℝ, ∀ ω, ∫ u in below (fun ω => (η ω:ℝ≥0∞)) ω ∩ Ioi 0, θ ω u^2 ≤ L) ∧
++      (∀ ω, (∫ u in below (fun ω => (η ω:ℝ≥0∞)) ω ∩ Ioi 0,p ω u*θ ω u) =
++        c ω*(driftT q (fun ω => (σ ω:ℝ≥0∞)) t ω-driftT q (fun ω => (σ ω:ℝ≥0∞)) s ω)) := by
++  let S (ω : Ω) := Ioc (a ω (min (s:ℝ) (σ ω))) (a ω (min (t:ℝ) (σ ω)))
++  let θ (ω : Ω) (u : ℝ) := (S ω).indicator (fun u => c ω / d ω (r ω u)) u
++  have hθm : Measurable fun z : Ω × ℝ => θ z.1 z.2 := by
++    have hm : MeasurableSet {z : Ω × ℝ | z.2 ∈ S z.1} :=
++      (measurableSet_lt ((ham s).comp measurable_fst) measurable_snd).inter
++        (measurableSet_le measurable_snd ((ham t).comp measurable_fst))
++    exact (hc.comp measurable_fst).div (hdm.comp (measurable_fst.prodMk hrm)) |>.indicator hm
++  have hθb (ω : Ω) (u : ℝ) : |θ ω u| ≤ C/ε := by
++    by_cases hu : u ∈ S ω
++    · have hu' : r ω u ∈ Icc 0 (σ ω:ℝ) := by
++        constructor
++        · apply (ha ω).le_iff_le.1
++          rw [ha0,hr ω]
++          have hs0 := (ha ω).monotone (le_min s.coe_nonneg (σ ω).coe_nonneg)
++          rw [ha0] at hs0
++          exact hs0.trans hu.1.le
++        · apply (ha ω).le_iff_le.1
++          rw [hr ω]
++          exact hu.2.trans ((ha ω).monotone (min_le_right _ _))
++      have hpos := hε.trans_le (hd ω _ hu')
++      rw [show θ ω u = c ω/d ω (r ω u) from indicator_of_mem hu _,abs_div,abs_of_pos hpos]
++      exact (div_le_div_of_nonneg_right (hcC ω) hpos.le).trans (div_le_div_of_nonneg_left hC hε (hd ω _ hu'))
++    · rw [show θ ω u = 0 from indicator_of_notMem hu _,abs_zero]
++      exact div_nonneg hC hε.le
++  have hθω (ω : Ω) : Measurable (θ ω) := hθm.comp (measurable_const.prodMk measurable_id)
++  have hbelow (ω : Ω) : below (fun ω => (η ω:ℝ≥0∞)) ω ∩ Ioi 0 = Ioo 0 (η ω:ℝ) := by
++    ext u
++    simp only [below,mem_setOf_eq,mem_inter_iff,mem_Ioi,mem_Ioo]
++    constructor
++    · rintro ⟨h1,h2⟩
++      exact ⟨h2,(ENNReal.ofReal_lt_iff_lt_toReal h2.le ENNReal.coe_ne_top).1 h1⟩
++    · rintro ⟨h1,h2⟩
++      exact ⟨(ENNReal.ofReal_lt_iff_lt_toReal h1.le ENNReal.coe_ne_top).2 h2,h1⟩
++  have hθLp (ω : Ω) : MemLp (θ ω) 2 (volume.restrict (below (fun ω => (η ω:ℝ≥0∞)) ω ∩ Ioi 0)) := by
++    rw [hbelow]
++    exact memLp_two_of_abs_le (hθω ω) measure_Ioo_lt_top.ne (hθb ω)
++  have hθenergy (ω : Ω) : ∫ u in below (fun ω => (η ω:ℝ≥0∞)) ω ∩ Ioi 0, θ ω u^2 ≤ (C/ε)^2*(U:ℝ) := by
++    have hi := (hθLp ω).integrable_sq
++    rw [hbelow] at hi ⊢
++    calc
++      (∫ u in Ioo 0 (η ω:ℝ),θ ω u^2) ≤ ∫ u in Ioo 0 (η ω:ℝ),(C/ε)^2 := by
++        refine setIntegral_mono hi (integrableOn_const measure_Ioo_lt_top.ne) fun u => ?_
++        rw [← sq_abs]
++        exact pow_le_pow_left₀ (abs_nonneg _) (hθb ω u) 2
++      _ = (C/ε)^2*(η ω:ℝ) := by
++        rw [setIntegral_const,smul_eq_mul,Real.volume_real_Ioo,sub_zero,max_eq_left (η ω).coe_nonneg,mul_comm]
++      _ ≤ (C/ε)^2*(U:ℝ) := mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 (hηU ω)) (sq_nonneg _)
++  refine ⟨θ,?_,fun ω b => integrableOn_of_abs_le (hθω ω) measure_Ioc_lt_top.ne (hθb ω),
++    ?_,hθLp,⟨_,hθenergy⟩,?_⟩
++  · intro v ω
++    have h := ambient_clock_bracket_read hst (ha ω) (ha0 ω) (hac ω) (had ω) (hdc ω)
++      (fun x hx => hε.trans_le (hd ω x hx)) (hinv ω) (hr ω) v (c ω)
++    unfold driftT
++    rw [h]
++    have he : Ioc 0 (v:ℝ) ∩ Iio (a ω (σ ω)) =
++        Ioc 0 (v:ℝ) ∩ below (fun ω => (η ω:ℝ≥0∞)) ω := by
++      ext u
++      simp only [mem_inter_iff,mem_Ioc,mem_Iio,below,mem_setOf_eq]
++      constructor
++      · rintro ⟨hu,h⟩
++        refine ⟨hu,(ENNReal.ofReal_lt_iff_lt_toReal hu.1.le ENNReal.coe_ne_top).2 ?_⟩
++        simpa only [ENNReal.coe_toReal,hηa] using h
++      · rintro ⟨hu,h⟩
++        refine ⟨hu,?_⟩
++        simpa only [ENNReal.coe_toReal,hηa] using (ENNReal.ofReal_lt_iff_lt_toReal hu.1.le ENNReal.coe_ne_top).1 h
++    rw [he]
++  · intro v
++    have htm : MeasurableSet {z : Ω × ℝ | z.2 ∈ Ioc 0 (v:ℝ) ∩ below (fun ω => (η ω:ℝ≥0∞)) z.1} :=
++      (measurableSet_Ioc.preimage measurable_snd).inter
++        (measurableSet_lt (ENNReal.measurable_ofReal.comp measurable_snd)
++          (measurable_coe_nnreal_ennreal.comp (hη.comp measurable_fst)))
++    have hm : Measurable (driftT θ (fun ω => (η ω:ℝ≥0∞)) v) := by
++      convert (hθm.indicator htm).stronglyMeasurable.integral_prod_right' (ν := volume) |>.measurable using 1
++      funext ω
++      rw [driftT,← integral_indicator (measurableSet_Ioc.inter (measurableSet_below _ _))]
++      rfl
++    refine Integrable.of_bound hm.aestronglyMeasurable ((C/ε)*(v:ℝ)) (ae_of_all _ fun ω => ?_)
++    have hint : IntegrableOn (θ ω) (Ioc 0 (v:ℝ)) :=
++      integrableOn_of_abs_le (hθω ω) measure_Ioc_lt_top.ne (hθb ω)
++    rw [driftT,Real.norm_eq_abs]
++    refine (show |∫ u in Ioc 0 (v:ℝ) ∩ below (fun ω => (η ω:ℝ≥0∞)) ω, θ ω u| ≤
++      ∫ u in Ioc 0 (v:ℝ) ∩ below (fun ω => (η ω:ℝ≥0∞)) ω, |θ ω u| from by
++      simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm (μ := volume.restrict _) (θ ω)).trans ?_
++    refine (setIntegral_mono_set hint.abs (ae_of_all _ fun _ => abs_nonneg _) (ae_of_all _ inter_subset_left)).trans ?_
++    refine (setIntegral_mono hint.abs (integrableOn_const measure_Ioc_lt_top.ne) (fun u => hθb ω u)).trans ?_
++    rw [setIntegral_const,smul_eq_mul,Real.volume_real_Ioc,sub_zero,max_eq_left v.coe_nonneg,mul_comm]
++  · intro ω
++    rw [hbelow,hηa]
++    have hi : IntervalIntegrable (fun u => p ω (a ω u)*d ω u) volume 0 (σ ω) := by
++      simpa only [← hqread] using intervalIntegrable_of_memLp (hq ω) le_rfl (σ ω).coe_nonneg
++    rw [ambient_clock_pairing_read hst (ha ω) (ha0 ω) (hac ω) (had ω)
++      (fun x hx => hε.trans_le (hd ω x hx)) (hinv ω) (hr ω) (p ω) (c ω) hi,
++      ambient_driftT_finite,ambient_driftT_finite]
++    simp only [hqread,NNReal.coe_min]
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientClockIntegrand.lean b/IGBlueprint/Lib/N4_1AmbientClockIntegrand.lean
+new file mode 100644
+index 0000000..a78cd55
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientClockIntegrand.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N4_1AmbientBoundedIntegrand
++import IGBlueprint.Lib.N4_1AmbientClockEnergy
++
++/-! The transported image Poisson coefficient is an admissible
++old-clock integrand, by pathwise capacity-energy substitution and
++measurability on past slabs. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++
++theorem ambient_energy_of_cut (g : ℝ → ℝ) (σ : ℝ≥0)
++    (hz : ∀ u > (σ:ℝ),g u = 0) :
++    (∫ u in Ioi 0,g u^2) = ∫ u in Ioo 0 (σ:ℝ),g u^2 := by
++  have he : (fun u => g u^2) =ᵐ[volume.restrict (Ioi 0)]
++      (Ioc 0 (σ:ℝ)).indicator (fun u => g u^2) := by
++    apply ae_restrict_of_forall_mem measurableSet_Ioi
++    intro u hu
++    change g u^2 = (Ioc 0 (σ:ℝ)).indicator (fun u => g u^2) u
++    by_cases h : u ≤ (σ:ℝ)
++    · exact (indicator_of_mem (show u ∈ Ioc 0 (σ:ℝ) from ⟨hu,h⟩) (fun u => g u^2)).symm
++    · rw [indicator_of_notMem (fun hh => h hh.2),hz u (lt_of_not_ge h),zero_pow two_ne_zero]
++  rw [integral_congr_ae he,setIntegral_indicator measurableSet_Ioc,inter_eq_right.2 Ioc_subset_Ioi_self,
++    integral_Ioc_eq_integral_Ioo]
++
++variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
++  {F G : Filtration ℝ≥0 mΩ}
++
++theorem ambient_clock_integrand_of_cut
++    {a d r p q : Ω → ℝ → ℝ} {σ η : Ω → ℝ≥0} {K : ℝ}
++    (hp : IsIntegrand G p K)
++    (hpcut : ∀ ω u, (η ω:ℝ) < u → p ω u = 0)
++    (hqread : ∀ ω u, q ω u = p ω (a ω u)*d ω u)
++    (hqmeas : ∀ ω, Measurable (q ω))
++    (hqm : ∀ t : ℝ≥0, @Measurable (ℝ × Ω) ℝ ((borel ℝ).prod (F t)) _
++      (fun p => q p.2 (min p.1 (t:ℝ))))
++    (ha : ∀ ω, StrictMono (a ω)) (ha0 : ∀ ω, a ω 0 = 0)
++    (hac : ∀ ω, ContinuousOn (a ω) (Icc 0 (σ ω:ℝ)))
++    (had : ∀ ω x, x ∈ Ioo 0 (σ ω:ℝ) → HasDerivAt (a ω) (d ω x^2) x)
++    (hd : ∀ ω x, x ∈ Icc 0 (σ ω:ℝ) → 0 < d ω x)
++    (hinv : ∀ ω, Function.LeftInverse (r ω) (a ω))
++    (hr : ∀ ω, Function.RightInverse (r ω) (a ω))
++    (hη : ∀ ω, (η ω:ℝ) = a ω (σ ω)) :
++    IsIntegrand F q K := by
++  have hqcut (ω : Ω) (u : ℝ) (hu : (σ ω:ℝ) < u) : q ω u = 0 := by
++    rw [hqread,hpcut ω _ (by rw [hη]; exact ha ω hu),zero_mul]
++  refine isIntegrand_of_slab (fun ω => ?_) (fun ω => ?_) hqm
++  · have hi0 : IntegrableOn (fun u => p ω u^2) (Ioi 0) volume := (hp.memLp ω).integrable_sq
++    have hi : IntervalIntegrable (fun u => p ω u ^ 2) volume 0 (η ω) :=
++      (intervalIntegrable_iff_integrableOn_Ioc_of_le (η ω).coe_nonneg).2 (hi0.mono_set Ioc_subset_Ioi_self)
++    have hchange := intervalIntegral.integrable_comp_mul_deriv_iff_of_deriv_nonneg
++      (f := a ω) (f' := fun u => d ω u^2) (g := fun u => p ω u^2)
++      (a := 0) (b := (σ ω:ℝ)) (by simpa only [uIcc_of_le (σ ω).coe_nonneg] using hac ω)
++      (by simpa only [min_eq_left (σ ω).coe_nonneg,max_eq_right (σ ω).coe_nonneg] using had ω)
++      (fun _ _ => sq_nonneg _)
++    rw [ha0,← hη] at hchange
++    have hqI : IntervalIntegrable (fun u => q ω u^2) volume 0 (σ ω) := by
++      refine (hchange.2 hi).congr ?_
++      intro u hu
++      simp only [Function.comp_apply,hqread,mul_pow]
++    have hqi : IntegrableOn (fun u => q ω u^2) (Ioc 0 (σ ω:ℝ)) :=
++      (intervalIntegrable_iff_integrableOn_Ioc_of_le (σ ω).coe_nonneg).1 hqI
++    have hqLp : MemLp (q ω) 2 (volume.restrict (Ioc 0 (σ ω:ℝ))) :=
++      (memLp_two_iff_integrable_sq (hqmeas ω).aestronglyMeasurable).2 hqi
++    have he : q ω =ᵐ[volume.restrict (Ioi 0)] (Ioc 0 (σ ω:ℝ)).indicator (q ω) := by
++      apply ae_restrict_of_forall_mem measurableSet_Ioi
++      intro u hu
++      by_cases h : u ≤ (σ ω:ℝ)
++      · exact (indicator_of_mem (show u ∈ Ioc 0 (σ ω:ℝ) from ⟨hu,h⟩) _).symm
++      · change q ω u = _
++        rw [indicator_of_notMem (fun hh => h hh.2),hqcut ω u (lt_of_not_ge h)]
++    exact (((memLp_indicator_iff_restrict measurableSet_Ioc).2 hqLp).mono_measure
++      Measure.restrict_le_self).ae_eq he.symm
++  · rw [ambient_energy_of_cut (q ω) (σ ω) (hqcut ω)]
++    simp only [hqread]
++    exact (ambient_clock_energy_read (ha ω) (ha0 ω) (hac ω) (had ω) (hd ω) (hinv ω) (hr ω) (p ω)).trans_le
++      (by rw [← hη,← ambient_energy_of_cut (p ω) (η ω) (hpcut ω)]; exact hp.bound ω)
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientClockStops.lean b/IGBlueprint/Lib/N4_1AmbientClockStops.lean
+new file mode 100644
+index 0000000..078b943
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientClockStops.lean
+@@ -0,0 +1,81 @@
++import InteractingSLE.Spec.Ito.GenCvTimeChange
++
++/-! Protected announcing stops can be moved in both directions along
++the common capacity clock. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set InteractingSLE.Ito.GenCont
++open scoped NNReal
++namespace IGBlueprint.Lib.N4_1
++variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
++  {F : Filtration ℝ≥0 mΩ} {a s : ℝ≥0 → Ω → ℝ≥0}
++
++/-- Sending an original stopping time through a strictly increasing
++clock gives a stopping time in the inverse-clock filtration. -/
++theorem ambient_clock_stop_image
++    (ha : ∀ u, IsStoppingTime F (fun ω => (a u ω : WithTop ℝ≥0)))
++    (ham : ∀ ω, Monotone (a · ω))
++    (hs : ∀ ω, StrictMono (s · ω))
++    (hInv : ∀ u ω, s (a u ω) ω = u)
++    {τ : Ω → ℝ≥0} (hτ : IsStoppingTime F (fun ω => (τ ω : WithTop ℝ≥0))) :
++    IsStoppingTime (samplingFiltration ha ham) (fun ω => (s (τ ω) ω : WithTop ℝ≥0)) := by
++  intro u
++  change MeasurableSet[(ha u).measurableSpace] {ω | (s (τ ω) ω : WithTop ℝ≥0) ≤ u}
++  have he : {ω | (s (τ ω) ω : WithTop ℝ≥0) ≤ u} =
++      {ω | (τ ω : WithTop ℝ≥0) ≤ (a u ω : WithTop ℝ≥0)} := by
++    ext ω
++    simp only [mem_setOf_eq,WithTop.coe_le_coe]
++    calc
++      s (τ ω) ω ≤ u ↔ s (τ ω) ω ≤ s (a u ω) ω := by rw [hInv]
++      _ ↔ τ ω ≤ a u ω := (hs ω).le_iff_le
++  rw [he]
++  exact IsStoppingTime.measurableSet_stopping_time_le hτ (ha u)
++
++/-- Conversely, a finite stop of the sampled filtration gives an
++original stopping time, since a strictly increasing full clock has
++a rational capacity between every two distinct times. -/
++theorem ambient_clock_stop_original [F.IsRightContinuous]
++    (ha : ∀ u, IsStoppingTime F (fun ω => (a u ω : WithTop ℝ≥0)))
++    (ham : ∀ ω, Monotone (a · ω))
++    (hs : ∀ ω, StrictMono (s · ω))
++    (hInv : ∀ u ω, s (a u ω) ω = u)
++    {η : Ω → ℝ≥0} (hη : IsStoppingTime (samplingFiltration ha ham)
++      (fun ω => (η ω : WithTop ℝ≥0))) :
++    IsStoppingTime F (fun ω => (a (η ω) ω : WithTop ℝ≥0)) := by
++  apply isStoppingTime_of_measurableSet_lt_of_isRightContinuous
++  intro t
++  have he : {ω | (a (η ω) ω : WithTop ℝ≥0) < t} =
++      ⋃ q : ℚ, {ω | η ω ≤ Real.toNNReal q} ∩ {ω | a (Real.toNNReal q) ω < t} := by
++    ext ω
++    simp only [mem_setOf_eq,WithTop.coe_lt_coe,mem_iUnion,mem_inter_iff]
++    constructor
++    · intro hw
++      have hlt : η ω < s t ω := by rw [← hInv (η ω) ω]; exact hs ω hw
++      obtain ⟨q,-,hq,hq'⟩ := (NNReal.lt_iff_exists_rat_btwn _ _).1 hlt
++      refine ⟨q,hq.le,?_⟩
++      apply (hs ω).lt_iff_lt.1
++      rw [hInv]
++      exact hq'
++    · rintro ⟨q,hq,hqt⟩
++      exact (ham ω hq).trans_lt hqt
++  rw [he]
++  apply MeasurableSet.iUnion
++  intro q
++  let u := Real.toNNReal q
++  have hηu : MeasurableSet[(ha u).measurableSpace] {ω | η ω ≤ u} := by
++    have h := hη u
++    change MeasurableSet[(ha u).measurableSpace] {ω | (η ω : WithTop ℝ≥0) ≤ u} at h
++    simpa only [WithTop.coe_le_coe] using h
++  have h1 : MeasurableSet[F t] ({ω | η ω ≤ u} ∩ {ω | a u ω ≤ t}) := by
++    simpa only [WithTop.coe_le_coe] using hηu.2 t
++  have h2 : MeasurableSet[F t] {ω | a u ω < t} := by
++    simpa only [WithTop.coe_lt_coe] using (ha u).measurableSet_lt t
++  have heq : {ω | η ω ≤ u} ∩ {ω | a u ω < t} =
++      ({ω | η ω ≤ u} ∩ {ω | a u ω ≤ t}) ∩ {ω | a u ω < t} := by
++    ext ω
++    simp only [mem_inter_iff,mem_setOf_eq]
++    exact ⟨fun h => ⟨⟨h.1,h.2.le⟩,h.2⟩,fun h => ⟨h.1.1,h.2⟩⟩
++  rw [heq]
++  exact h1.inter h2
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientClockTransport.lean b/IGBlueprint/Lib/N4_1AmbientClockTransport.lean
+new file mode 100644
+index 0000000..29e940f
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientClockTransport.lean
+@@ -0,0 +1,90 @@
++import IGBlueprint.Lib.N4_1AmbientClockCut
++import IGBlueprint.Lib.N4_1AmbientClockIntegral
++
++/-! Identify the two actual block-average limits under the common
++localized capacity clock using the original mixed bracket. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology InteractingSLE.Ito.GenCont
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito N2_2Integrand
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++  {F : Filtration ℝ≥0 mΩ} [Approximable F P]
++  {X Y D : ℝ≥0 → Ω → ℝ} {σ η : Ω → ℝ≥0}
++
++set_option maxHeartbeats 1000000 in
++theorem ambient_clock_transport_integral
++    (hx : IsSqMart F P X (clockA (fun ω => (σ ω:ℝ≥0∞)))) (hσ : Measurable σ)
++    (hyOld : Martingale Y F P)
++    (hXY : Martingale (fun t ω => X t ω*Y t ω-D t ω) F P)
++    (hXc : ∀ ω, Continuous (X · ω)) (hYc : ∀ ω, Continuous (Y · ω))
++    (hDc : ∀ ω, Continuous (D · ω))
++    {K : ℝ} (hK : 0 ≤ K) (hXK : ∀ t ω, |X t ω| ≤ K)
++    {T : ℝ≥0} (hσT : ∀ ω, σ ω ≤ T)
++    (hXf : ∀ t ω, X (min t T) ω = X t ω)
++    (hYf : ∀ t ω, Y (min t T) ω = Y t ω)
++    {aS : ℝ≥0 → Ω → ℝ≥0}
++    (hS : ∀ u, IsStoppingTime F (fun ω => (aS u ω : WithTop ℝ≥0)))
++    (hSm : ∀ ω, Monotone (aS · ω)) (hSb : ∀ u, ∃ R, ∀ ω, aS u ω ≤ R)
++    {N : ℝ≥0} (hSN : ∀ ω, T ≤ aS N ω)
++    (hy : IsSqMart (samplingFiltration hS hSm) P (readAt Y aS)
++      (clockA (fun ω => (η ω:ℝ≥0∞)))) (hη : Measurable η)
++    {U : ℝ≥0} (hηU : ∀ ω, η ω ≤ U)
++    {a r d : Ω → ℝ → ℝ}
++    (ha : ∀ ω, StrictMono (a ω)) (ha0 : ∀ ω, a ω 0 = 0)
++    (hac : ∀ ω, ContinuousOn (a ω) (Icc 0 (σ ω:ℝ)))
++    (had : ∀ ω x, x ∈ Ioo 0 (σ ω:ℝ) → HasDerivAt (a ω) (d ω x^2) x)
++    (hdc : ∀ ω, ContinuousOn (d ω) (Icc 0 (σ ω:ℝ)))
++    {ε : ℝ} (hε : 0 < ε)
++    (hd : ∀ ω x, x ∈ Icc 0 (σ ω:ℝ) → ε ≤ d ω x)
++    (hinv : ∀ ω, Function.LeftInverse (r ω) (a ω))
++    (hr : ∀ ω, Function.RightInverse (r ω) (a ω))
++    (hηa : ∀ ω, (η ω:ℝ) = a ω (σ ω))
++    (hrS : ∀ u : ℝ≥0, ∀ ω, r ω u = (aS u ω:ℝ))
++    (hD : ∀ t ω, D t ω = ∫ u in (0:ℝ)..((min t (σ ω):ℝ≥0):ℝ),d ω u)
++    (ham : ∀ t : ℝ≥0, Measurable fun ω => a ω (min (t:ℝ) (σ ω)))
++    (hrm : Measurable (fun p : Ω × ℝ => r p.1 p.2))
++    (hdm : Measurable (fun p : Ω × ℝ => d p.1 p.2))
++    {p q : Ω → ℝ → ℝ} {Kp Kq : ℝ}
++    (hp : IsIntegrand (samplingFiltration hS hSm) p Kp)
++    (hq : IsIntegrand F q Kq)
++    (hqread : ∀ ω u, q ω u = p ω (a ω u)*d ω u)
++    {I J : Ω → ℝ} (hI : MemLp I 2 P) (hJ : MemLp J 2 P)
++    (hIL : Tendsto (fun n => eLpNorm (predSum X q n-I) 2 P) atTop (𝓝 0))
++    (hJL : Tendsto (fun n => eLpNorm (predSum (readAt Y aS) p n-J) 2 P) atTop (𝓝 0))
++    (hqint : ∀ ω b, IntegrableOn (q ω) (Ioc 0 b))
++    (hqdrift : ∀ t, Integrable (driftT q (fun ω => (σ ω:ℝ≥0∞)) t) P) :
++    I =ᵐ[P] J := by
++  have hstop (t : ℝ≥0) (ω : Ω) :
++      driftT q (fun ω => (σ ω:ℝ≥0∞)) (min t T) ω =
++      driftT q (fun ω => (σ ω:ℝ≥0∞)) t ω := by
++    rw [ambient_driftT_finite,ambient_driftT_finite,min_assoc,min_eq_right (hσT ω)]
++  have hcross : HasCross F P J X q (fun ω => (σ ω:ℝ≥0∞)) := by
++    apply ambient_clock_integral_hasCross hx.mart hyOld hXY hXc hYc hDc hK hXK
++      hXf hYf hS hSm hSb hSN hy hp hJ hJL hstop
++    intro s t hst htT c hc C hC hcC
++    obtain ⟨θ,hread,hint,hθdrift,hLp,henergy,hpair⟩ := ambient_clock_cut_data (P := P) hη hηU
++      ha ha0 hac had hdc hε hd hinv hr hηa ham hrm hdm hq.memLp hqread hst hc hC hcC
++    refine ⟨θ,?_,hint,hθdrift,hLp,henergy,hpair⟩
++    intro v ω
++    rw [hD,hD]
++    simpa only [NNReal.coe_min,hrS] using hread v ω
++  refine ambient_clock_integral_eq hx hS hSm hy
++      (measurable_coe_nnreal_ennreal.comp hσ) (measurable_coe_nnreal_ennreal.comp hη)
++      hq hp hI hJ hIL hJL hcross hqint hqdrift ?_
++  intro ω
++  have hbelow (b : Ω → ℝ≥0) : below (fun ω => (b ω:ℝ≥0∞)) ω ∩ Ioi 0 = Ioo 0 (b ω:ℝ) := by
++    ext u
++    simp only [below,mem_setOf_eq,mem_inter_iff,mem_Ioi,mem_Ioo]
++    constructor
++    · rintro ⟨h1,h2⟩
++      exact ⟨h2,(ENNReal.ofReal_lt_iff_lt_toReal h2.le ENNReal.coe_ne_top).1 h1⟩
++    · rintro ⟨h1,h2⟩
++      exact ⟨(ENNReal.ofReal_lt_iff_lt_toReal h1.le ENNReal.coe_ne_top).2 h2,h1⟩
++  simp only [hbelow,hqread,hηa]
++  exact ambient_clock_energy_read (ha ω) (ha0 ω) (hac ω) (had ω)
++    (fun x hx => hε.trans_le (hd ω x hx)) (hinv ω) (hr ω) (p ω)
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientCommonAnnounce.lean b/IGBlueprint/Lib/N4_1AmbientCommonAnnounce.lean
+new file mode 100644
+index 0000000..0481af7
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientCommonAnnounce.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N4_1AmbientClockStops
++
++/-! Intersect the two genuine protection sequences in the same
++capacity clock. They still exhaust the common loss/observation stop. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology InteractingSLE.Ito.GenCont
++open scoped NNReal
++namespace IGBlueprint.Lib.N4_1
++variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
++  {F : Filtration ℝ≥0 mΩ} [F.IsRightContinuous] {P : Measure Ω}
++  {a s : ℝ≥0 → Ω → ℝ≥0}
++
++theorem ambient_common_announcing_stops
++    (ha : ∀ u, IsStoppingTime F (fun ω => (a u ω : WithTop ℝ≥0)))
++    (ham : ∀ ω, Monotone (a · ω))
++    (hs : ∀ ω, StrictMono (s · ω))
++    (hInv : ∀ u ω, s (a u ω) ω = u)
++    (hInv' : ∀ t ω, a (s t ω) ω = t)
++    (hac : ∀ ω, Continuous (a · ω)) (hsc : ∀ ω, Continuous (s · ω))
++    {τ η : ℕ → Ω → ℝ≥0} {σ : Ω → ℝ≥0}
++    (hτ : ∀ n, IsStoppingTime F (fun ω => (τ n ω : WithTop ℝ≥0)))
++    (hη : ∀ n, IsStoppingTime (samplingFiltration ha ham) (fun ω => (η n ω : WithTop ℝ≥0)))
++    (hτm : Monotone τ) (hηm : Monotone η)
++    (hτlim : ∀ᵐ ω ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω)))
++    (hηlim : ∀ᵐ ω ∂P, Tendsto (fun n => η n ω) atTop (𝓝 (s (σ ω) ω))) :
++    ∃ (ρ ξ : ℕ → Ω → ℝ≥0),
++      (∀ n, IsStoppingTime F (fun ω => (ρ n ω : WithTop ℝ≥0))) ∧
++      (∀ n, IsStoppingTime (samplingFiltration ha ham) (fun ω => (ξ n ω : WithTop ℝ≥0))) ∧
++      Monotone ρ ∧ Monotone ξ ∧
++      (∀ n ω, ρ n ω ≤ τ n ω ∧ ξ n ω ≤ η n ω ∧ ξ n ω = s (ρ n ω) ω) ∧
++      (∀ᵐ ω ∂P, Tendsto (fun n => ρ n ω) atTop (𝓝 (σ ω))) ∧
++      (∀ᵐ ω ∂P, Tendsto (fun n => ξ n ω) atTop (𝓝 (s (σ ω) ω))) := by
++  let ρ (n : ℕ) (ω : Ω) := min (τ n ω) (a (η n ω) ω)
++  let ξ (n : ℕ) (ω : Ω) := s (ρ n ω) ω
++  have hρ (n : ℕ) : IsStoppingTime F (fun ω => (ρ n ω : WithTop ℝ≥0)) := by
++    convert (hτ n).min (ambient_clock_stop_original ha ham hs hInv (hη n)) using 1
++    funext ω
++    exact WithTop.coe_min _ _
++  have hξ (n : ℕ) := ambient_clock_stop_image ha ham hs hInv (hρ n)
++  have hρm : Monotone ρ := fun n m hnm ω =>
++    min_le_min (hτm hnm ω) (ham ω (hηm hnm ω))
++  have hξm : Monotone ξ := fun n m hnm ω => (hs ω).monotone (hρm hnm ω)
++  have hρlim : ∀ᵐ ω ∂P, Tendsto (fun n => ρ n ω) atTop (𝓝 (σ ω)) := by
++    filter_upwards [hτlim,hηlim] with ω h1 h2
++    have h := (hac ω).tendsto (s (σ ω) ω) |>.comp h2
++    rw [hInv'] at h
++    simpa only [Function.comp_def,min_self] using h1.min h
++  refine ⟨ρ,ξ,hρ,hξ,hρm,hξm,fun n ω => ⟨min_le_left _ _,?_,rfl⟩,hρlim,?_⟩
++  · rw [← hInv (η n ω) ω]
++    exact (hs ω).monotone (min_le_right _ _)
++  · filter_upwards [hρlim] with ω hω
++    exact (hsc ω).tendsto (σ ω) |>.comp hω
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientIntegralCut.lean b/IGBlueprint/Lib/N4_1AmbientIntegralCut.lean
+new file mode 100644
+index 0000000..cfb275b
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientIntegralCut.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N4_1AmbientMeanClock
++
++/-! Stopping the coefficient outside the original stopping time leaves
++the actual moving-average stochastic integral unchanged in the limit.
++This includes partially stopped final grid cells. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito N2_2Avg
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++  {F : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {τ : Ω → ℝ≥0∞}
++
++theorem ambient_isIntegrand_sub {p q : Ω → ℝ → ℝ} {K L : ℝ}
++    (hp : IsIntegrand F p K) (hq : IsIntegrand F q L) :
++    IsIntegrand F (fun ω u => p ω u-q ω u) (2*K+2*L) := by
++  refine ⟨fun ω => (hp.memLp ω).sub (hq.memLp ω),fun ω => ?_,fun n i => ?_⟩
++  · calc
++      (∫ u in Ioi 0,(p ω u-q ω u)^2) ≤ ∫ u in Ioi 0,2*(p ω u)^2+2*(q ω u)^2 := by
++        refine setIntegral_mono ((hp.memLp ω).sub (hq.memLp ω)).integrable_sq
++          (((hp.memLp ω).integrable_sq.const_mul 2).add ((hq.memLp ω).integrable_sq.const_mul 2)) fun u => ?_
++        nlinarith [sq_nonneg (p ω u+q ω u)]
++      _ = 2*(∫ u in Ioi 0,p ω u^2)+2*(∫ u in Ioi 0,q ω u^2) :=
++        integral_two_add (hp.memLp ω).integrable_sq (hq.memLp ω).integrable_sq
++      _ ≤ 2*K+2*L := add_le_add (mul_le_mul_of_nonneg_left (hp.bound ω) (by norm_num))
++        (mul_le_mul_of_nonneg_left (hq.bound ω) (by norm_num))
++  · have he : (fun ω => avgB n (fun u => p ω u-q ω u) i) =
++        (fun ω => avgB n (p ω) i - avgB n (q ω) i) := by
++      funext ω
++      unfold avgB
++      have hle := grid_mono n (Nat.sub_le i 1)
++      rw [intervalIntegral.integral_sub (intervalIntegrable_of_memLp (hp.memLp ω) (grid_nonneg n _) hle)
++        (intervalIntegrable_of_memLp (hq.memLp ω) (grid_nonneg n _) hle),sub_div]
++    rw [he]
++    exact (hp.adapted n i).sub (hq.adapted n i)
++
++theorem ambient_integral_congr_below (hX : IsSqMart F P X (clockA τ)) (hτ : Measurable τ)
++    {p q : Ω → ℝ → ℝ} {K L : ℝ} (hp : IsIntegrand F p K) (hq : IsIntegrand F q L)
++    {I J : Ω → ℝ}
++    (hI : TendstoInMeasure P (predSum X p) atTop I)
++    (hJ : TendstoInMeasure P (predSum X q) atTop J)
++    (heq : ∀ᵐ ω ∂P, ∀ᵐ u ∂(volume.restrict (below τ ω ∩ Ioi 0)),p ω u = q ω u) :
++    I =ᵐ[P] J := by
++  have hsub := ambient_isIntegrand_sub hp hq
++  obtain ⟨D,hD,hDL,hlim⟩ := hX.exists_limit_predSum hτ hsub
++  have hdiff := N21_1Pair.restart_tendstoInMeasure_sub
++    (fun n => (hX.memLp_elemSum (hp.adapted n) (hp.abs_coef_le n)).aestronglyMeasurable)
++    (fun n => (hX.memLp_elemSum (hq.adapted n) (hq.abs_coef_le n)).aestronglyMeasurable) hI hJ
++  have hdiff' : TendstoInMeasure P (predSum X (fun ω u => p ω u-q ω u)) atTop (I-J) := by
++    refine hdiff.congr_left fun n => ae_of_all _ fun ω => ?_
++    exact (ambient_predSum_coefficient_sub p q hp.memLp hq.memLp n ω).symm
++  have hd := tendstoInMeasure_ae_unique hdiff' hlim
++  have henergy := integral_sq_ilim hX hτ hsub hDL hD
++  have h0 : (∫ ω,D ω^2 ∂P) = 0 := by
++    rw [henergy]
++    refine (integral_congr_ae ?_).trans (integral_zero _ _)
++    filter_upwards [heq] with ω hω
++    refine (integral_congr_ae ?_).trans (integral_zero _ _)
++    filter_upwards [hω] with u hu
++    simp [hu]
++  have hz := (integral_eq_zero_iff_of_nonneg (fun ω => sq_nonneg (D ω)) hD.integrable_sq).1 h0
++  filter_upwards [hd,hz] with ω h1 h2
++  change I ω-J ω = D ω at h1
++  exact sub_eq_zero.1 (h1.trans (by simpa using h2))
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientLossDrift.lean b/IGBlueprint/Lib/N4_1AmbientLossDrift.lean
+new file mode 100644
+index 0000000..dc87395
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientLossDrift.lean
+@@ -0,0 +1,86 @@
++import IGBlueprint.Lib.N4_1AmbientPointLimit
++import IGBlueprint.Lib.N4_1AmbientLossIntegral
++import IGBlueprint.Lib.N4_1AmbientMean
++
++/-! The finite variation part of the corrected innovation has the
++same stopped limit and is frozen when the point is lost. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++
++theorem ambient_drift_tendsto_loss {v : Ω → ℝ → ℝ}
++    {τ : ℕ → Ω → ℝ≥0∞} {σ : Ω → ℝ≥0∞}
++    (hmono : Monotone τ) (hle : ∀ n, τ n ≤ σ)
++    (hlim : ∀ᵐ ω ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω)))
++    (hint : ∀ᵐ ω ∂P, IntegrableOn (v ω) (Ioi 0))
++    (hm : ∀ n, AEStronglyMeasurable (fun ω => ∫ u in below (τ n) ω ∩ Ioi 0,v ω u) P) :
++    TendstoInMeasure P (fun n ω => ∫ u in below (τ n) ω ∩ Ioi 0,v ω u)
++      atTop (fun ω => ∫ u in below σ ω ∩ Ioi 0,v ω u) := by
++  apply tendstoInMeasure_of_tendsto_ae hm
++  filter_upwards [hlim,hint] with ω hω hi
++  let S (n : ℕ) := below (τ n) ω ∩ Ioi 0
++  have hS : (⋃ n,S n) = below σ ω ∩ Ioi 0 := by
++    ext u
++    simp only [S,mem_iUnion,below,mem_setOf_eq,mem_Ioi,mem_inter_iff]
++    constructor
++    · rintro ⟨n,h1,h2⟩
++      exact ⟨h1.trans_le (hle n ω),h2⟩
++    · rintro ⟨h1,h2⟩
++      obtain ⟨n,hn⟩ := (hω.eventually (lt_mem_nhds h1)).exists
++      exact ⟨n,hn,h2⟩
++  have hmS : Monotone S := fun n m hnm u hu => ⟨hu.1.trans_le (hmono hnm ω),hu.2⟩
++  have hI : IntegrableOn (v ω) (⋃ n,S n) := by rw [hS]; exact hi.mono_set inter_subset_right
++  have h := tendsto_setIntegral_of_monotone (fun n => (measurableSet_below (τ n) ω).inter measurableSet_Ioi)
++    hmS hI
++  rwa [hS] at h
++
++theorem ambient_drift_frozen_at_loss {v : Ω → ℝ → ℝ} {τ σ : Ω → ℝ≥0∞}
++    (hle : τ ≤ σ)
++    (hz : ∀ᵐ ω ∂P, ∀ᵐ u ∂(volume.restrict (below σ ω ∩ Ioi 0)),
++      u ∉ below τ ω → v ω u = 0) :
++    (fun ω => ∫ u in below τ ω ∩ Ioi 0,v ω u) =ᵐ[P]
++      fun ω => ∫ u in below σ ω ∩ Ioi 0,v ω u := by
++  filter_upwards [hz] with ω hω
++  have he : (v ω) =ᵐ[volume.restrict (below σ ω ∩ Ioi 0)] (below τ ω).indicator (v ω) := by
++    filter_upwards [hω] with u hu
++    by_cases h : u ∈ below τ ω
++    · exact (indicator_of_mem h _).symm
++    · rw [indicator_of_notMem h,hu h]
++  rw [integral_congr_ae he,setIntegral_indicator (measurableSet_below τ ω)]
++  have hsub : below τ ω ⊆ below σ ω := fun u hu => hu.trans_le (hle ω)
++  have hset : (below σ ω ∩ Ioi 0) ∩ below τ ω = below τ ω ∩ Ioi 0 := by
++    ext u
++    simp only [mem_inter_iff]
++    exact ⟨fun h => ⟨h.2,h.1.2⟩,fun h => ⟨⟨hsub h.1,h.2⟩,h.1⟩⟩
++  rw [hset]
++
++/-- Actual protected point-mean differences identify the terminal
++corrected stochastic and drift limit, including loss. -/
++theorem ambient_mean_at_loss {I V : ℕ → Ω → ℝ} {J D : Ω → ℝ} {m : ℝ}
++    (hIm : ∀ n, AEStronglyMeasurable (I n) P) (hVm : ∀ n, AEStronglyMeasurable (V n) P)
++    (hI : TendstoInMeasure P I atTop J) (hV : TendstoInMeasure P V atTop D)
++    {A : Set Ω} {d : Ω → ℝ}
++    (hactive : ∀ᵐ ω ∂P, ω ∈ A → Tendsto (fun n => m+I n ω-V n ω) atTop (𝓝 (d ω)))
++    (hlost : ∀ᵐ ω ∂P, ω ∉ A → Tendsto (fun n => m+I n ω-V n ω) atTop (𝓝 0)) :
++    (fun ω => m+J ω-D ω) =ᵐ[P] A.indicator d := by
++  have h := N21_1Pair.restart_tendstoInMeasure_sub hVm hIm hV hI
++  have hc : TendstoInMeasure P (fun _ : ℕ => fun _ : Ω => m) atTop (fun _ => m) :=
++    tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
++      (ae_of_all _ fun _ => tendsto_const_nhds)
++  have h0 := N21_1Pair.restart_tendstoInMeasure_sub
++    (fun _ => aestronglyMeasurable_const (b := m)) (fun n => (hVm n).sub (hIm n)) hc h
++  have h' : TendstoInMeasure P (fun n ω => m+I n ω-V n ω) atTop (fun ω => m+J ω-D ω) := by
++    refine (h0.congr_left (fun n => ae_of_all _ fun ω => ?_)).congr_right (ae_of_all _ fun ω => ?_)
++    · change m-(V n ω-I n ω) = _
++      ring
++    · change m-(D ω-J ω) = _
++      ring
++  exact ambient_point_difference_limit (fun n => (aestronglyMeasurable_const.add (hIm n)).sub (hVm n))
++    h' hactive hlost
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientLossIntegral.lean b/IGBlueprint/Lib/N4_1AmbientLossIntegral.lean
+new file mode 100644
+index 0000000..d743776
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientLossIntegral.lean
+@@ -0,0 +1,52 @@
++import IGBlueprint.Lib.N4_1AmbientAnnouncingIntegral
++
++/-! The corrected innovation is frozen at the common loss of a point.
++Its integral at a later observation has the same value as at loss. -/
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N2_2Ito
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++  {F : Filtration ℝ≥0 mΩ} [Approximable F P] {B : ℝ≥0 → Ω → ℝ}
++
++theorem ambient_integral_frozen_at_loss (hB : Martingale B F P) (hBc : ∀ ω, Continuous (B · ω))
++    {g : Ω → ℝ → ℝ} {K : ℝ} (hg : IsIntegrand F g K)
++    {τ σ : Ω → ℝ≥0∞} (hτ : IsStoppingTime F τ) (hσ : IsStoppingTime F σ) (hle : τ ≤ σ)
++    (hz : ∀ᵐ ω ∂P, ∀ᵐ u ∂(volume.restrict (below σ ω ∩ Ioi 0)),
++      u ∉ below τ ω → g ω u = 0)
++    (hX : IsSqMart F P (stoppedProcess B τ) (clockA τ))
++    (hY : IsSqMart F P (stoppedProcess B σ) (clockA σ))
++    {I J : Ω → ℝ} (hI : MemLp I 2 P) (hJ : MemLp J 2 P)
++    (hIL : Tendsto (fun k => eLpNorm (predSum (stoppedProcess B τ) g k-I) 2 P) atTop (𝓝 0))
++    (hJL : Tendsto (fun k => eLpNorm (predSum (stoppedProcess B σ) g k-J) 2 P) atTop (𝓝 0)) :
++    I =ᵐ[P] J := by
++  have hc := ambient_integral_condExp hB hBc hg hτ hσ hle hI hJ
++    (fun k => hX.memLp_elemSum (hg.adapted k) (hg.abs_coef_le k))
++    (fun k => hY.memLp_elemSum (hg.adapted k) (hg.abs_coef_le k)) hIL hJL
++  have hdiff := ambient_integral_sq_difference hτ.measurableSpace_le hI hJ hc
++  rw [integral_sq_ilim hY hσ.measurable' hg hJL hJ,
++    integral_sq_ilim hX hτ.measurable' hg hIL hI] at hdiff
++  have henergy : (∫ ω, (∫ u in below σ ω ∩ Ioi 0,g ω u^2) ∂P) =
++      ∫ ω, (∫ u in below τ ω ∩ Ioi 0,g ω u^2) ∂P := by
++    apply integral_congr_ae
++    filter_upwards [hz] with ω hω
++    have he : (fun u => g ω u^2) =ᵐ[volume.restrict (below σ ω ∩ Ioi 0)]
++        (below τ ω).indicator (fun u => g ω u^2) := by
++      filter_upwards [hω] with u hu
++      by_cases h : u ∈ below τ ω
++      · simp [indicator_of_mem h]
++      · rw [indicator_of_notMem h,hu h,zero_pow two_ne_zero]
++    rw [integral_congr_ae he,setIntegral_indicator (measurableSet_below τ ω)]
++    have hsub : below τ ω ⊆ below σ ω := fun u hu => hu.trans_le (hle ω)
++    have hset : (below σ ω ∩ Ioi 0) ∩ below τ ω = below τ ω ∩ Ioi 0 := by
++      ext u
++      simp only [mem_inter_iff]
++      exact ⟨fun h => ⟨h.2,h.1.2⟩,fun h => ⟨⟨hsub h.1,h.2⟩,h.1⟩⟩
++    rw [hset]
++  rw [henergy,sub_self] at hdiff
++  have he := (integral_eq_zero_iff_of_nonneg (fun ω => sq_nonneg (J ω-I ω)) (hJ.sub hI).integrable_sq).1 hdiff
++  exact he.mono fun ω hω => (sub_eq_zero.1 (by simpa using hω)).symm
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientRealClock.lean b/IGBlueprint/Lib/N4_1AmbientRealClock.lean
+new file mode 100644
+index 0000000..8110699
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientRealClock.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Lib.N4_1AmbientClockStops
++import IGBlueprint.Lib.N4_1AmbientClockPairing
++
++/-! Extend the positive capacity clock and inverse to real times for
++interval substitution, retaining their exact positive-time values. -/
++set_option autoImplicit false
++noncomputable section
++open Set
++open scoped NNReal
++namespace IGBlueprint.Lib.N4_1
++
++def ambientRealClock (s : ℝ≥0 → ℝ≥0) (x : ℝ) : ℝ :=
++  if x < 0 then x else (s x.toNNReal : ℝ)
++
++theorem ambientRealClock_nonneg (s : ℝ≥0 → ℝ≥0) {x : ℝ} (hx : 0 ≤ x) :
++    ambientRealClock s x = (s x.toNNReal : ℝ) := if_neg (not_lt_of_ge hx)
++
++theorem ambientRealClock_coe (s : ℝ≥0 → ℝ≥0) (x : ℝ≥0) :
++    ambientRealClock s x = s x := by
++  rw [ambientRealClock_nonneg s x.coe_nonneg,Real.toNNReal_coe]
++
++theorem ambientRealClock_strictMono {s : ℝ≥0 → ℝ≥0} (hs : StrictMono s) :
++    StrictMono (ambientRealClock s) := by
++  intro x y hxy
++  by_cases hy : y < 0
++  · simp [ambientRealClock,hy,hxy.trans hy,hxy]
++  · rw [ambientRealClock_nonneg _ (le_of_not_gt hy)]
++    by_cases hx : x < 0
++    · simpa [ambientRealClock,hx] using hx.trans_le (s y.toNNReal).coe_nonneg
++    · rw [ambientRealClock_nonneg _ (le_of_not_gt hx)]
++      exact NNReal.coe_lt_coe.2 (hs ((Real.toNNReal_lt_toNNReal_iff_of_nonneg (le_of_not_gt hx)).2 hxy))
++
++theorem ambientRealClock_inverse {s r : ℝ≥0 → ℝ≥0} (hinv : Function.LeftInverse r s) :
++    Function.LeftInverse (ambientRealClock r) (ambientRealClock s) := by
++  intro x
++  by_cases hx : x < 0
++  · simp [ambientRealClock,hx]
++  · rw [ambientRealClock_nonneg _ (le_of_not_gt hx),ambientRealClock_coe,hinv,Real.coe_toNNReal _ (le_of_not_gt hx)]
++
++theorem ambientRealClock_continuousOn {s : ℝ≥0 → ℝ≥0} (hs : Continuous s) (T : ℝ≥0) :
++    ContinuousOn (ambientRealClock s) (Icc 0 (T:ℝ)) :=
++  (NNReal.continuous_coe.comp (hs.comp continuous_real_toNNReal)).continuousOn.congr
++    (fun x hx => ambientRealClock_nonneg s hx.1)
++
++end IGBlueprint.Lib.N4_1

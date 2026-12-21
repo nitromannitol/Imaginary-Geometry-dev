@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N42_1RefinedMean.scalar_of_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.mean_of_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.all_of_centered' depends on axioms: [propext, Classical.choice, Quot.sound]

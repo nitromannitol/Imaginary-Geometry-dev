@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N76_1LogDistance.log_one_add_le_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1LogDistance.log_ratio_le' depends on axioms: [propext, Classical.choice, Quot.sound]

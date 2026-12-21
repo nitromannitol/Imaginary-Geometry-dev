@@ -1,0 +1,49 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetDensity.lean:47:35: error: unexpected token '=>'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetDensity.lean:40:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  scaledBump ε (w - v)
+in the target expression
+  ‖(scaledBump ε ∘ ((fun x => w) - id)) v‖ ≤ max M 0
+
+case neg
+ε : ℝ
+hε : 0 < ε
+μ : Measure ℂ
+inst✝ : IsProbabilityMeasure μ
+ν : Measure ℂ := weight volume (scaledBump ε)
+this : IsProbabilityMeasure ν := bump_probability hε
+b : ℂ → ℝ≥0∞ := fun u => ENNReal.ofReal (scaledBump ε u)
+hb : Measurable b
+M : ℝ
+hM : ∀ x ∈ tsupport (scaledBump ε), ‖scaledBump ε x‖ ≤ M
+w v : ℂ
+h : w - v ∉ tsupport (scaledBump ε)
+⊢ ‖(scaledBump ε ∘ ((fun x => w) - id)) v‖ ≤ max M 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetDensity.lean:47:32: error: Application type mismatch: The argument
+  ℂ
+has type
+  Type
+of sort `Type 1` but is expected to have type
+  Set ℝ
+of sort `Type` in the application
+  Complex.reProdIm ℂ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetDensity.lean:47:7: error: Missing cases:
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1TargetDensity.lean:28:77: error: unsolved goals
+ε : ℝ
+hε : 0 < ε
+μ : Measure ℂ
+inst✝ : IsProbabilityMeasure μ
+ν : Measure ℂ := weight volume (scaledBump ε)
+this : IsProbabilityMeasure ν := bump_probability hε
+b : ℂ → ℝ≥0∞ := fun u => ENNReal.ofReal (scaledBump ε u)
+hb : Measurable b
+M : ℝ
+hM : ∀ x ∈ tsupport (scaledBump ε), ‖scaledBump ε x‖ ≤ M
+hi : ∀ (w : ℂ), Integrable (fun v => scaledBump ε (w - v)) μ
+hden : ∀ (w : ℂ), ∫⁻ (v : ℂ), b (w - v) ∂μ = ENNReal.ofReal (targetKernel ε μ w)
+A : Set ℂ
+hA : MeasurableSet A
+f : ℂ → ℝ≥0∞ := A.indicator 1
+hf : Measurable f
+⊢ (μ ∗ weight volume (scaledBump ε)) A = (weight volume (targetKernel ε μ)) A
+'IGBlueprint.Lib.N76_1TargetDensity.bump_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetDensity.target_density' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

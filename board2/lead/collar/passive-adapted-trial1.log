@@ -1,0 +1,9 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 106G, need 20G) 03:40Z
+lq: slot 1 03:40Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveAdapted.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveAdapted.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-034007-4031459-lean.log
+../../board2/lead/collar/N4_1PassiveAdapted.lean:47:2: error: Type mismatch
+  Measurable.indicator
+    (Measurable.add (ZhanGT4.measurable_fwdMap_of_adapted hW hWc t hz') (Measurable.comp measurable_ofReal (hW t))) hG
+has type
+  Measurable (G.indicator ((fun ω => fwdMap (fun u => W u.toNNReal ω) (↑t) (Sec7.targetChangeInv a z)) + ofReal ∘ W t))
+but is expected to have type

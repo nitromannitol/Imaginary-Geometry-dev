@@ -1,0 +1,210 @@
+commit aed06a31c45cd1ba136a804c4fe7ce5e80fc2f75
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:02:13 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:02:13 2026 -0500
+
+    Read the stopped chart and select a safe physical nest for every local prefix.
+
+diff --git a/IGBlueprint/Lib/N15_4ChartPrefixBuffer.lean b/IGBlueprint/Lib/N15_4ChartPrefixBuffer.lean
+new file mode 100644
+index 0000000..8a010f9
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4ChartPrefixBuffer.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N15_4ChartReflection
++import IGBlueprint.Lib.N15_4SelectBuffer
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 N4_1
++open QuantumZipper (H Hbar)
++open QuantumZipper.CA (schwarzReflect)
++
++/-- The countable physical family contains a suitable buffer for every
++finite compact local prefix with real contacts in the untouched chart base. -/
++theorem chart_prefix_buffer {Fset : Set {N : Nest // N.valid}}
++    (hFset : ∀ N : {N : Nest // N.valid},∀ K V : Set (closure half),IsCompact K → IsOpen V →
++      K⊆innerRelative N.val → outerRelative N.val⊆V →
++      ∃ M∈Fset,K⊆innerRelative M.val ∧ outerRelative M.val⊆V)
++    {F : SphereMap} (hF : ContinuousOn F (closure half)) {g₀ : ℂ→ℂ}
++    (hFe : ∀ z∈Hbar,F (pt z)=pt (g₀ z)) (hgd : DifferentiableOn ℂ g₀ H)
++    (hgc : ContinuousOn g₀ Hbar) (hgi : InjOn g₀ H) (hgH : MapsTo g₀ H H)
++    (hg0 : g₀ 0=0) {l r : ℝ} (hl : l<0) (hr : 0<r)
++    (hreal : ∀ x∈Ioo l r,(g₀ x).im=0)
++    {V : Set (closure half)} (hV : IsOpen V)
++    (hSafe : ∀ z : ℂ,0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r) →
++      ∀ hz : pt (g₀ z)∈closure half,(⟨pt (g₀ z),hz⟩ : closure half)∈V)
++    {C : Set Sph} (hC : IsCompact C) (hCH : C⊆closure half) (hfin : pole∉C)
++    (hbase : ∀ z : ℂ,pt z∈C → z.im=0 → z.re∈Ioo l r) :
++    ∃ N∈Fset,F '' C⊆closure (onSphere N.val.inner.inside)\N.val.inner.edge.trace ∧ outerRelative N.val⊆V := by
++  let g := schwarzReflect g₀
++  obtain ⟨U,hU,hgd',hDom,hgi',hmono,hder,he⟩ := chart_reflection hgd hgc hgi hgH hreal
++  change EqOn g g₀ Hbar at he
++  have hzero : g 0=0 := (he (show (0:ℂ)∈Hbar by simp [Hbar])).trans hg0
++  have hH : MapsTo g H H := fun z hz=>by rw [he (show z∈Hbar from (show 0<z.im from hz).le)]; exact hgH hz
++  have hReal (x : ℝ) (hx : x∈Ioo l r) : (g x).im=0 := by rw [he (show (x:ℂ)∈Hbar by simp [Hbar])]; exact hreal x hx
++  let K := value '' C
++  have hVc : ContinuousOn value C := fun z hz=>(N4_5.continuousAt_value (fun h=>hfin (h▸hz))).continuousWithinAt
++  have hK : IsCompact K := hC.image_of_continuousOn hVc
++  have hKH : K⊆Hbar := by
++    rintro _ ⟨z,hz,rfl⟩
++    have h := hCH hz
++    have hp : pt (value z)=z := N4_5.pt_value' (fun he=>hfin (he▸hz))
++    have hcl : value z∈closure H := by
++      rw [OnePoint.isOpenEmbedding_coe.isEmbedding.closure_eq_preimage_closure_image]
++      change pt (value z)∈closure half
++      rwa [hp]
++    change value z∈closure QuantumZipper.H at hcl
++    rw [InteractingSLE.closure_H] at hcl
++    exact hcl
++  have hKb (z : ℂ) (hz : z∈K) (him : z.im=0) : z.re∈Ioo l r := by
++    obtain ⟨w,hw,rfl⟩ := hz
++    have hw' := N4_5.pt_value' (show w≠pole from fun h=>hfin (h▸hw))
++    exact hbase _ (hw'.symm ▸ hw) him
++  obtain ⟨D,hD,hKD,hDV⟩ := physical_buffer hU hgd' hH hzero hl hr hDom hgi' hReal hmono hder hK hKH hKb
++  let L := F '' C
++  have hL : IsCompact L := hC.image_of_continuousOn (hF.mono hCH)
++  have hLD : L⊆closure (onSphere D.inner.inside)\D.inner.edge.trace := by
++    rintro _ ⟨z,hz,rfl⟩
++    have hzK : value z∈K := ⟨z,hz,rfl⟩
++    have hzH := hKH hzK
++    have hpt : pt (value z)=z := N4_5.pt_value' (fun h=>hfin (h▸hz))
++    have h := hKD (mem_image_of_mem (pt ∘ g) hzK)
++    change pt (g (value z))∈_ at h
++    rw [he hzH,←hFe _ hzH,hpt] at h
++    exact h
++  have hDsafe : outerRelative D⊆V := by
++    intro z hz
++    obtain ⟨a,ha,hea⟩ := hDV hz
++    have haH : a∈Hbar := ha.elim le_of_lt (fun h=>h.1.ge)
++    have he' : pt (g₀ a)=z.val := by
++      change pt (g a)=z.val at hea
++      rwa [he haH] at hea
++    have hz' : pt (g₀ a)∈closure half := he'.symm ▸ z.property
++    have h := hSafe a ha hz'
++    have he'' : (⟨pt (g₀ a),hz'⟩ : closure half)=z := Subtype.ext he'
++    exact he'' ▸ h
++  exact select_physical_buffer hFset hL hV hD hLD hDsafe
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4SafeRegion.lean b/IGBlueprint/Lib/N15_4SafeRegion.lean
+new file mode 100644
+index 0000000..c1bba20
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4SafeRegion.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N15_4SurvivingBank
++import IGBlueprint.Lib.N4_5B
++import IGBlueprint.Lib.N1_1Access
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE
++open QuantumZipper (H Hbar fwdMap fwdMapInv fwdHull)
++
++/-- The active upper domain together with the untouched left bank is open
++relative to the closed half-plane. This is the region in which physical
++comparison nests can be chosen using one fixed countable family. -/
++theorem safe_region_open {W : ℝ→ℝ} (hW : Continuous W) {t s x : ℝ} (ht : 0 ≤ t)
++    (hclear : ∀ y≤ -s,(y:ℂ)∉closure (fwdHull W t)) :
++    let D := (H\fwdHull W t)∪Complex.ofReal '' Iio (-s)
++    let V : Set (closure half) := {z | ∃ u : ℂ,u-x∈D ∧ z.val=pt u}
++    IsOpen V := by
++  intro D V
++  let O : Set ℂ := {u : ℂ | u-x∈(H∪{z : ℂ | z.re< -s})\closure (fwdHull W t)}
++  have hO : IsOpen O := ((QuantumZipper.isOpen_H.union (isOpen_lt continuous_re continuous_const)).sdiff isClosed_closure).preimage (continuous_id.sub continuous_const)
++  have hE : V=Subtype.val ⁻¹' (pt '' O) := by
++    ext z
++    constructor
++    · rintro ⟨u,hu,he⟩
++      refine ⟨u,?_,he.symm⟩
++      rcases hu with hu|⟨y,hy,hyu⟩
++      · exact ⟨Or.inl hu.1,fun h=>hu.2 ((isHPHull_fwdHull hW ht).mem_of_mem_closure hu.1 h)⟩
++      · change u-x∈(H∪{z : ℂ | z.re< -s})\closure (fwdHull W t)
++        rw [←hyu]
++        exact ⟨Or.inr (by simpa using hy),hclear y hy.le⟩
++    · rintro ⟨u,hu,he⟩
++      have huH : 0≤(u-x:ℂ).im := by
++        have hh : pt u∈closure half := he.symm ▸ z.property
++        have hucl : u∈closure H := by
++          rw [OnePoint.isOpenEmbedding_coe.isEmbedding.closure_eq_preimage_closure_image]
++          exact hh
++        change u∈closure QuantumZipper.H at hucl
++        rw [InteractingSLE.closure_H] at hucl
++        change 0≤u.im at hucl
++        simpa using hucl
++      refine ⟨u,?_,he.symm⟩
++      rcases huH.lt_or_eq with hpos|hzero
++      · exact Or.inl ⟨hpos,fun h=>hu.2 (subset_closure h)⟩
++      · have hreal : u-x=(((u-x:ℂ).re:ℝ):ℂ) := Complex.ext rfl (by simp [←hzero])
++        refine Or.inr ⟨(u-x:ℂ).re,?_,hreal.symm⟩
++        exact hu.1.resolve_left (by change ¬0<(u-x:ℂ).im; simp [←hzero])
++  rw [hE]
++  exact (OnePoint.isOpenMap_coe _ hO).preimage continuous_subtype_val
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4StageFlankChart.lean b/IGBlueprint/Lib/N15_4StageFlankChart.lean
+new file mode 100644
+index 0000000..db7bbd3
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4StageFlankChart.lean
+@@ -0,0 +1,52 @@
++import IGBlueprint.Lib.N15_4ActualFlank
++import IGBlueprint.Lib.N4_6Zip
++import InteractingSLE.Foundations.Loewner.CapacityEstimates
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE
++open QuantumZipper (H fwdMapInv fwdHull)
++
++/-- Keep the actual global frozen driving function as the coordinate of
++all subsequent observations. The auxiliary finite-horizon extension
++produces a left flank in exactly this coordinate. -/
++theorem stage_flank_chart {a : Stage} {w : Word} {k : ℝ} {B : ℝ≥0→ℝ}
++    (hg : a.generated) (hW : Continuous a.W)
++    (hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W
++      (a.toDrive.left w) (a.toDrive.right w) B a.life)
++    (hi : InjOn a.η {s | (s:ℝ≥0∞)<a.life}) {j : Fin w.left.length} (hj : w.xL j=0)
++    (hj₀ : ∀ i : Fin w.left.length,j ≤ i) {t : ℝ≥0} (ht : 0<t) (htL : (t:ℝ≥0∞)<a.life)
++    {y r : ℝ} (hy : 0<y) (hyη : a.η t=(y:ℂ)) (htrack : a.track t⊆closedBall 0 r) :
++    let W := a.toDrive.realDriver
++    ∃ T : ℝ,(t:ℝ)<T ∧ IsLoewnerTraceLT W T (fun s=>a.η s.toNNReal) ∧
++      closure (fwdHull W t)⊆closedBall 0 r ∧
++      ∃ l r' : ℝ,l<r' ∧ r'<0 ∧ (∀ i,a.toDrive.left w i t-a.W t<l) ∧
++        ∀ p∈Ioo l r',extendFrom H (fwdMapInv W t) (p:ℂ)∈H ∧
++          extendFrom H (fwdMapInv W t) (p:ℂ)∈a.track t := by
++  intro W
++  obtain ⟨T,htT,hTL,l,r',hlr,hr',hL,hF⟩ := actual_flank hg hW hp hi hj hj₀ ht htL hy hyη
++  have he : EqOn (frozenDrive a.W T) W (Icc 0 T) := fun s hs=>frozenDrive_eq hs
++  have hη := hg.1.isLoewnerTraceLT hTL
++  have hηγ : IsLoewnerTraceLT W T (fun s=>a.η s.toNNReal) := by
++    refine ⟨hη.1,hη.2.1,fun u hu huT=>?_⟩
++    rw [←fwdHull_eq_of_eqOn hu huT he]
++    exact hη.2.2 u hu huT
++  have hEq : (fun s : ℝ=>a.η s.toNNReal) '' Icc 0 (t:ℝ)=a.track t := by
++    ext z
++    constructor
++    · rintro ⟨s,hs,rfl⟩
++      exact ⟨s.toNNReal,⟨bot_le,Real.toNNReal_le_iff_le_coe.mpr hs.2⟩,rfl⟩
++    · rintro ⟨s,hs,rfl⟩
++      exact ⟨(s:ℝ),⟨s.coe_nonneg,hs.2⟩,by simp⟩
++  have hcompact : IsCompact (a.track t) := isCompact_Icc.image (N2_5.continuous_eta_of_generated hg)
++  have hHull : closure (fwdHull W t)⊆closedBall 0 r := by
++    rw [hηγ.2.2 t t.coe_nonneg htT,hEq]
++    exact closure_minimal (fillH_subset_closedBall_zero (by rw [hcompact.isClosed.closure_eq]; exact htrack)) isClosed_closedBall
++  have hInv := fwdMapInv_eq_of_eqOn t.coe_nonneg htT he
++  exact ⟨T,htT,hηγ,hHull,l,r',hlr,hr',hL,by simpa only [hInv] using hF⟩
++
++end IGBlueprint.Lib.N15_4

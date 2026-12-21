@@ -1,0 +1,63 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:24:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:38:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:44:2: error: Type mismatch: After simplification, term
+  hp
+ has type
+  ((weight volume (targetKernel s (Measure.map M (circleUnif 0 1)))) (ball y r)).toReal ≤ r * 6 / m
+but is expected to have type
+  ((weight volume (targetKernel s (Measure.map M (circleUnif 0 1)))) (ball y r)).toReal ≤ r * (6 / m)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:53:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:54:45: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  weight volume (targetKernel s (Measure.map M (circleUnif 0 1)))
+in the target expression
+  IsProbabilityMeasure μ
+
+M : ℂ → ℂ
+hM : Measurable M
+s m B : ℝ
+hs : 0 < s
+hm : 0 < m
+hB : ∀ (z : ℂ), ‖z‖ = 1 → ‖M z‖ ≤ B
+hLow : ∀ (z w : ℂ), ‖z‖ = 1 → ‖w‖ = 1 → m * ‖z - w‖ ≤ ‖M z - M w‖
+μ : Measure ℂ := weight volume (targetKernel s (Measure.map M (circleUnif 0 1)))
+this : IsProbabilityMeasure base := base_probability
+⊢ IsProbabilityMeasure μ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:55:13: error(lean.invalidField): Invalid field `toIsFiniteMeasure`: The environment does not contain `MeasureTheory.IsProbabilityMeasure.toIsFiniteMeasure`, so it is not possible to project the field `toIsFiniteMeasure` from an expression
+  hμ
+of type `IsProbabilityMeasure μ`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:58:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:63:4: error: 'change' tactic failed, pattern
+  probe M s p ∈ closedBall 0 (B + s)
+is not definitionally equal to target
+  p ∉ probe M s ⁻¹' (closedBall 0 (B + s))ᶜ
+'IGBlueprint.Lib.N76_1ProbeRegular.probe_mixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ProbeRegular.probe_ball' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ProbeRegular.probe_regular' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

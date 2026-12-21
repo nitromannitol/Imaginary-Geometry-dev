@@ -1,0 +1,7 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedInnovationReadDraft.lean:31:32: warning: This simp argument is unused:
+  AddCircle.coe_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [H, C, circleIncrement]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

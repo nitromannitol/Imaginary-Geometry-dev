@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N59_2.hydro_fiber_no_real_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.hydro_fiber_connected_subsingleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.freshChart_of_exterior_basis' depends on axioms: [propext, Classical.choice, Quot.sound]

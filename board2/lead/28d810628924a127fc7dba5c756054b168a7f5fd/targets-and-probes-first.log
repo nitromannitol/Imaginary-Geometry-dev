@@ -1,0 +1,15 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 80G, need 20G) 19:20Z
+lq: slot 4 19:20Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/missing-prerequisite-repair/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/28d810628924a127fc7dba5c756054b168a7f5fd 28d810628924a127fc7dba5c756054b168a7f5fd in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/missing-prerequisite-repair/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/28d810628924a127fc7dba5c756054b168a7f5fd 28d810628924a127fc7dba5c756054b168a7f5fd in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-192010-2412029-lean.log
+warning: IGBlueprint/Lib/N24_4PhaseExtend.lean:16:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N24_4.integral_error`:
+  [IsProbabilityMeasure P]
+  hA
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] hA in theorem ...
+
+warning: IGBlueprint/Lib/N24_4PhaseExtend.lean:16:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N24_4.integral_error`:
+  [IsProbabilityMeasure P]
+  hA
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] hA in theorem ...
+

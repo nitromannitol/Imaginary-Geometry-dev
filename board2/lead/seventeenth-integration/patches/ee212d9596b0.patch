@@ -1,0 +1,579 @@
+diff --git a/IGBlueprint/Lib/N29_4ArgRead.lean b/IGBlueprint/Lib/N29_4ArgRead.lean
+index 358ea15e..bef8ff8f 100644
+--- a/IGBlueprint/Lib/N29_4ArgRead.lean
++++ b/IGBlueprint/Lib/N29_4ArgRead.lean
+@@ -153,7 +153,7 @@ theorem actual_arg_spec {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
+     rw [hfar z (diff_subset he) hz,log_im]
+ 
+ /-- Real argument lifts with the same complex value differ by a whole turn. -/
+-private theorem arg_eq_of_close {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z)
++theorem arg_eq_of_close {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z)
+     (h : |x-y| < 2*π) : x = y := by
+   have hn : (‖z‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 hx.1
+   have he : exp ((x : ℂ)*I) = exp ((y : ℂ)*I) :=
+diff --git a/IGBlueprint/Lib/N29_4DriverRead.lean b/IGBlueprint/Lib/N29_4DriverRead.lean
+new file mode 100644
+index 00000000..bee7632e
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4DriverRead.lean
+@@ -0,0 +1,166 @@
++import IGBlueprint.Lib.N29_4ShiftRead
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric MeasureTheory
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- For a point above the real axis, the cotangent of the argument recovers
++the real subtraction in that point. -/
++theorem driver_from_point_arg {z : ℂ} (hz : 0 < z.im) (W : ℝ) :
++    z.re-z.im*(Real.cos (z-W).arg/Real.sin (z-W).arg) = W := by
++  have hne : z-(W : ℂ) ≠ 0 := by intro h; have hh := congrArg im h; simp at hh; linarith
++  rw [cos_arg hne,sin_arg,sub_re,sub_im,ofReal_re,ofReal_im,sub_zero]
++  field_simp [hz.ne',norm_ne_zero_iff.2 hne]
++  ring
++
++/-- Continuous real inequalities extend from the dense cuts in an open time window. -/
++private theorem dense_le_on_open {D S : Set ℝ≥0} (hD : IsOpen D) (hS : Dense S)
++    {f g : ℝ≥0 → ℝ} (hf : ContinuousOn f D) (hg : ContinuousOn g D)
++    (h : ∀ t ∈ D ∩ S, f t ≤ g t) : ∀ t ∈ D, f t ≤ g t := by
++  intro t ht
++  have hcl := hS.open_subset_closure_inter hD ht
++  haveI : (𝓝[D ∩ S] t).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hcl
++  have hf' : Tendsto f (𝓝[D ∩ S] t) (𝓝 (f t)) := ((hf t ht).mono inter_subset_left).tendsto
++  have hg' : Tendsto g (𝓝[D ∩ S] t) (𝓝 (g t)) := ((hg t ht).mono inter_subset_left).tendsto
++  apply le_of_tendsto_of_tendsto hf' hg'
++  filter_upwards [self_mem_nhdsWithin] with v hv
++  exact h v hv
++
++/-- A single surviving high-bump continuous mean in the ordinary case
++recovers a continuous driver throughout the open bounded prefix window. -/
++theorem ordinary_driver_window {a : HalfPath} (ha : a.valid) {q : ℝ} (hq : 0 < q)
++    {w : Word} (hw : w.legal) (b : ℝ) {S : Set ℝ≥0} (hS : Dense S)
++    (W : ℝ≥0 → ℝ) (m : ℝ≥0 → HTest → ℝ)
++    (hf : ∀ t ∈ S, a.formula q w b t (W t) 0 (m t))
++    {T : ℝ≥0} {R r : ℝ} (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R)
++    (hr : 8*R+2 < r) (hm : ContinuousOn (fun t => m t (highBump r (by linarith))) (Iic T)) :
++    ∃ W' : ℝ≥0 → ℝ, ContinuousOn W' (Iio T) ∧ EqOn W' W (Iio T ∩ S) := by
++  let z := (r : ℂ)*I
++  let φ := highBump r (by linarith)
++  let μ := fun t => m t φ/GFF.bumpMass
++  let A := fun t => a.weightedArgs w .left t (a.g t z)+a.weightedArgs w .right t (a.g t z)
++  let θ := fun t => ((b-μ t-chi q*a.argDeriv t z)*Real.sqrt q-A t)/2
++  let B := fun t => ‖a.g t z‖+|a.edge .left t|+|a.edge .right t|+1
++  let D := Iio T
++  have hsub : D ⊆ Iic T := fun v hv => (show v < T from hv).le
++  have hr' : 8*R < r := by linarith
++  have harg := high_read_continuous ha hR hK hr'
++  have hA : ContinuousOn A (Iic T) := (high_weightedArgs_continuous ha hR hK hr' hw .left).add
++    (high_weightedArgs_continuous ha hR hK hr' hw .right)
++  have hθ : ContinuousOn θ D := (((continuousOn_const.sub (hm.div_const _)).sub
++    (continuousOn_const.mul harg.2)).mul continuousOn_const |>.sub hA |>.div_const 2).mono hsub
++  have hB : ContinuousOn B D := (((harg.1.norm.add (edge_continuous ha .left).continuousOn.abs).add
++    (edge_continuous ha .right).continuousOn.abs).add continuousOn_const).mono hsub
++  have hg : ContinuousOn (fun t => a.g t z) D := harg.1.mono hsub
++  have hH (t : ℝ≥0) (ht : t ∈ D) : 0 < (a.g t z).im := by
++    have hE : z ∈ a.exterior t := highBump_survives ha hR hK hr (hsub ht) (mem_closedBall_self zero_le_one)
++    exact (actual_mapOut ha t).1.2.mapsTo (by rwa [←exterior_eq_fill ha] : z ∈ H \ fillH (a.track t))
++  have hθeq (t : ℝ≥0) (ht : t ∈ D ∩ S) : θ t = (a.g t z-W t).arg := by
++    have hE := highBump_survives ha hR hK hr (hsub ht.1)
++    have hh := formula_bump_read ha (hf t ht.2) zero_lt_one hE
++    change m t φ = _ at hh
++    rw [one_pow,one_mul] at hh
++    have hμ : μ t = a.forceMean q w b t (W t) 0 z := by
++      unfold μ
++      rw [hh,mul_div_cancel_right₀ _ GFF.bumpMass_pos.ne']
++    unfold θ A
++    rw [hμ]
++    unfold HalfPath.forceMean
++    field_simp [(Real.sqrt_pos.2 hq).ne']
++    ring
++  have hineq (t : ℝ≥0) (ht : t ∈ D ∩ S) : (a.g t z).im ≤ Real.sin (θ t)*B t := by
++    have hb := (hf t ht.2).1
++    have hW : |W t| ≤ |a.edge .left t|+|a.edge .right t| := by
++      rw [abs_le]
++      constructor
++      · linarith [neg_abs_le (a.edge .left t),abs_nonneg (a.edge .right t),hb.1]
++      · linarith [le_abs_self (a.edge .right t),abs_nonneg (a.edge .left t),hb.2]
++    have hN : ‖a.g t z-(W t : ℂ)‖ ≤ B t := by
++      unfold B
++      have h0 := norm_sub_le (a.g t z) (W t : ℂ)
++      rw [norm_real,Real.norm_eq_abs] at h0
++      linarith
++    have hN0 : 0 < ‖a.g t z-(W t : ℂ)‖ := norm_pos_iff.2 (by
++      intro h0; have hh := congrArg im h0; simp at hh; linarith [hH t ht.1])
++    rw [hθeq t ht,sin_arg,sub_im,ofReal_im,sub_zero]
++    calc _ = ((a.g t z).im/‖a.g t z-(W t : ℂ)‖)*‖a.g t z-(W t : ℂ)‖ := by rw [div_mul_cancel₀ _ hN0.ne']
++      _ ≤ _ := mul_le_mul_of_nonneg_left hN (div_nonneg (hH t ht.1).le hN0.le)
++  have hineq' := dense_le_on_open isOpen_Iio hS (continuous_im.comp_continuousOn hg)
++    ((Real.continuous_sin.comp_continuousOn hθ).mul hB) hineq
++  have hsin (t : ℝ≥0) (ht : t ∈ D) : 0 < Real.sin (θ t) := by
++    have h := (hH t ht).trans_le (hineq' t ht)
++    exact pos_of_mul_pos_left h (by dsimp [B]; positivity)
++  refine ⟨fun t => (a.g t z).re-(a.g t z).im*(Real.cos (θ t)/Real.sin (θ t)),?_,?_⟩
++  · exact (continuous_re.comp_continuousOn hg).sub ((continuous_im.comp_continuousOn hg).mul
++      ((Real.continuous_cos.comp_continuousOn hθ).div (Real.continuous_sin.comp_continuousOn hθ) (fun t ht => (hsin t ht).ne')))
++  · intro t ht
++    change (a.g t z).re-(a.g t z).im*(Real.cos (θ t)/Real.sin (θ t)) = W t
++    rw [hθeq t ht]
++    exact driver_from_point_arg (hH t ht.1) (W t)
++
++/-- Compatible continuous readings on expanding open windows give one
++continuous extension in the original clock. -/
++theorem glue_dense_windows {S : Set ℝ≥0} (hS : Dense S) {W : ℝ≥0 → ℝ}
++    (h : ∀ j : ℕ, ∃ V : ℝ≥0 → ℝ, ContinuousOn V (Iio ((j : ℝ≥0)+1)) ∧
++      EqOn V W (Iio ((j : ℝ≥0)+1) ∩ S)) : ∃ V : ℝ≥0 → ℝ, Continuous V ∧ EqOn V W S := by
++  choose V hc he using h
++  have hcompat (i j : ℕ) {t : ℝ≥0} (hti : t < (i : ℝ≥0)+1) (htj : t < (j : ℝ≥0)+1) : V i t = V j t := by
++    let D := Iio ((i : ℝ≥0)+1) ∩ Iio ((j : ℝ≥0)+1)
++    have hD : IsOpen D := isOpen_Iio.inter isOpen_Iio
++    have hcl := hS.open_subset_closure_inter hD (show t ∈ D from ⟨hti,htj⟩)
++    haveI : (𝓝[D ∩ S] t).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hcl
++    have hi : Tendsto (V i) (𝓝[D ∩ S] t) (𝓝 (V i t)) :=
++      ((hc i t hti).mono (inter_subset_left.trans inter_subset_left)).tendsto
++    have hj : Tendsto (V j) (𝓝[D ∩ S] t) (𝓝 (V j t)) :=
++      ((hc j t htj).mono (inter_subset_left.trans inter_subset_right)).tendsto
++    apply tendsto_nhds_unique hi
++    refine hj.congr' ?_
++    filter_upwards [self_mem_nhdsWithin] with v hv
++    exact (he j ⟨hv.1.2,hv.2⟩).trans (he i ⟨hv.1.1,hv.2⟩).symm
++  let N := fun t : ℝ≥0 => ⌈(t : ℝ)⌉₊
++  let U := fun t => V (N t) t
++  have hN (t : ℝ≥0) : t < (N t : ℝ≥0)+1 := by
++    have hle : t ≤ (N t : ℝ≥0) := by exact_mod_cast Nat.le_ceil (t : ℝ)
++    exact hle.trans_lt (lt_add_of_pos_right _ (by norm_num))
++  have hUeq (j : ℕ) : EqOn U (V j) (Iio ((j : ℝ≥0)+1)) := fun t ht => hcompat (N t) j (hN t) ht
++  refine ⟨U,continuous_iff_continuousAt.2 fun t => ?_,fun t ht => he (N t) ⟨hN t,ht⟩⟩
++  have ht : Iio ((N t : ℝ≥0)+1) ∈ 𝓝 t := isOpen_Iio.mem_nhds (hN t)
++  apply ((hc (N t) t (hN t)).continuousAt ht).congr
++  filter_upwards [ht] with v hv
++  exact (hUeq (N t) hv).symm
++
++/-- In the ordinary Green-bracket case the driver supplied at the pathwise
++dense cuts almost surely has a continuous extension in the original clock. -/
++theorem ae_ordinary_driver_extension {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ)
++    {S : Ω → Set ℝ≥0} {W : Ω → ℝ≥0 → ℝ} {M : ChordMeans Ω}
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ 0 ∈ S x ∧
++      ∀ t ∈ S x, (X x).formula q w b t (W x t) 0 (M x t))
++    (hc : GreenBrackets P F X M) : ∀ᵐ x ∂P, ∃ V : ℝ≥0 → ℝ, Continuous V ∧ EqOn V (W x) (S x) := by
++  let φ : ℕ → HTest := fun j => highBump (j+2) (by
++    have hj : 0 ≤ (j : ℝ) := by positivity
++    linarith)
++  have hcont : ∀ᵐ x ∂P, ∀ j : ℕ, ContinuousOn (fun t => M x t (φ j))
++    {t | (t : WithTop ℝ≥0) < (X x).lifetime (φ j) (φ j)} :=
++    ae_all_iff.2 fun j => (hc.1 (φ j)).1
++  filter_upwards [hX,hs,hcont] with x hx hSx hCx
++  apply glue_dense_windows hSx.1
++  intro j
++  let T : ℝ≥0 := j+1
++  obtain ⟨R,hR,hK⟩ := bounded_prefix_radius hx T
++  obtain ⟨i,hi⟩ := exists_nat_gt (8*R+2)
++  have hr : 8*R+2 < (i : ℝ)+2 := by linarith
++  have hB := highBump_survives hx hR hK hr (t := T) le_rfl
++  have hsurv : (X x).survives (φ i) T := (GFF.tsupport_bumpFun_subset zero_lt_one).trans hB
++  have hl := (survives_iff_lifetime hx (φ i) (φ i) T).1 ⟨hsurv,hsurv⟩
++  have hM : ContinuousOn (fun t => M x t (φ i)) (Iic T) := (hCx i).mono fun v hv =>
++    (WithTop.coe_le_coe.2 hv).trans_lt hl
++  exact ordinary_driver_window hx hq hw b hSx.1 (W x) (M x) hSx.2.2 hR hK hr hM
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4HighRead.lean b/IGBlueprint/Lib/N29_4HighRead.lean
+new file mode 100644
+index 00000000..444327e1
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4HighRead.lean
+@@ -0,0 +1,164 @@
++import IGBlueprint.Lib.N29_4ArgRead
++import IGBlueprint.Lib.N29_4TimeGeometry
++import InteractingSLE.Foundations.Loewner.ConformalImage
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- Uniform derivative estimate on the high imaginary axis, depending only
++on a bound for the physical filled hull. -/
++theorem high_deriv_bound {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R r : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R) (hr : 8*R < r) :
++    ‖deriv (a.g t) (r*I)-1‖ ≤ 2*R/r := by
++  have hK0 := prefix_hull ha t
++  have hg := actual_mapOut ha t
++  have hr0 : 0 < r := (by positivity : 0 < 8*R).trans hr
++  let z := (r : ℂ)*I
++  have hzN : ‖z‖ = r := by simp [z,norm_mul,abs_of_pos hr0]
++  have hzIm : z.im = r := by simp [z,mul_im]
++  have hnear (u : ℂ) (hu : u ∈ closedBall z (r/2)) : u ∈ H ∧ 4*R ≤ ‖u‖ := by
++    rw [mem_closedBall,dist_eq_norm] at hu
++    have h1 := norm_sub_norm_le z (z-u)
++    rw [sub_sub_cancel,norm_sub_rev,hzN] at h1
++    have h2 := abs_im_le_norm (u-z)
++    rw [sub_im,hzIm,abs_le] at h2
++    exact ⟨by change 0 < u.im; linarith [h2.1],by linarith⟩
++  have hsub : closedBall z (r/2) ⊆ a.exterior t := fun u hu => by
++    obtain ⟨hH,hN⟩ := hnear u hu
++    rw [exterior_eq_fill ha]
++    exact ⟨hH,ConformalImage.notMem_of_lt_norm_sub (x := 0) (by simpa using hK) (by simp; linarith)⟩
++  have hd : DifferentiableOn ℂ (a.g t) (a.exterior t) := by
++    rw [exterior_eq_fill ha]; exact hg.1.1
++  have hD : ‖deriv (fun u => a.g t u-u) z‖ ≤ R/(r/2) := by
++    refine norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity) ?_ ?_
++    · refine ((hd.sub differentiableOn_id).mono ?_).diffContOnCl
++      rw [closure_ball z (show r/2 ≠ 0 by positivity)]
++      exact hsub
++    · intro u hu
++      obtain ⟨hH,hN⟩ := hnear u (sphere_subset_closedBall hu)
++      exact hg.norm_sub_le_of_four_mul_le hK0 (x := 0) hR (by simpa using hK) hH (by simpa using hN)
++  have hde : deriv (fun u => a.g t u-u) z = deriv (a.g t) z-1 :=
++    ((hd.differentiableAt ((exterior_open ha t).mem_nhds (hsub (mem_closedBall_self (by positivity))))).hasDerivAt.sub
++      (hasDerivAt_id z)).deriv
++  rw [hde] at hD
++  convert hD using 1 <;> ring
++
++/-- The calibrated argument is the principal argument uniformly on the
++high imaginary ray whenever the hull is bounded by the stated radius. -/
++theorem high_arg_eq {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {R : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track t) ⊆ closedBall (0 : ℂ) R) {r : ℝ} (hr : 8*R < r) :
++    a.argDeriv t (r*I) = (deriv (a.g t) (r*I)).arg := by
++  let U : Set ℝ := Ioi (8*R)
++  let Z := fun r : ℝ => (r : ℂ)*I
++  have hU : IsPreconnected U := isPreconnected_Ioi
++  have hZ : Continuous Z := continuous_ofReal.mul continuous_const
++  have hsub : MapsTo Z U (a.exterior t) := by
++    intro v hv
++    have hv' : 8*R < v := hv
++    have hv0 : 0 < v := (by positivity : 0 < 8*R).trans hv'
++    rw [exterior_eq_fill ha]
++    exact ⟨by change 0 < (Z v).im; simpa [Z,mul_im] using hv0,
++      ConformalImage.notMem_of_lt_norm_sub (x := 0) (by simpa using hK) (by
++        change R < ‖Z v-(0 : ℝ)‖
++        simp [Z,norm_mul,abs_of_pos hv0]
++        linarith)⟩
++  have hpos (v : ℝ) (hv : v ∈ U) : 0 < (deriv (a.g t) (Z v)).re := by
++    have hv' : 8*R < v := hv
++    have hv0 : 0 < v := (by positivity : 0 < 8*R).trans hv'
++    have h1 := high_deriv_bound ha t hR hK hv
++    have h2 : 2*R/v < 1/2 := (div_lt_iff₀ hv0).2 (by linarith)
++    have hh := abs_re_le_norm (deriv (a.g t) (Z v)-1)
++    rw [sub_re,one_re,abs_le] at hh
++    exact lt_of_lt_of_le (by linarith) (by linarith [hh.1] : 1-‖deriv (a.g t) (Z v)-1‖ ≤ (deriv (a.g t) (Z v)).re)
++  have hd : DifferentiableOn ℂ (deriv (a.g t)) (a.exterior t) := by
++    rw [exterior_eq_fill ha]; exact (actual_mapOut ha t).1.1.deriv (prefix_hull ha t).isOpen
++  have harg : ContinuousOn (fun v => (deriv (a.g t) (Z v)).arg) U :=
++    continuousOn_arg.comp (hd.continuousOn.comp hZ.continuousOn hsub) (fun v hv => Or.inl (hpos v hv))
++  have hs := (actual_arg_spec ha t).1
++  have hL := hs.1.comp hZ.continuousOn hsub
++  obtain ⟨B,hB,hfar⟩ := actual_arg_far ha t
++  let v₀ := max B (8*R)+1
++  have hv₀ : v₀ ∈ U := by change 8*R < v₀; dsimp [v₀]; linarith [le_max_right B (8*R)]
++  have hv₀pos : 0 < v₀ := (by positivity : 0 < 8*R).trans hv₀
++  have h0 : a.argDeriv t (Z v₀) = (deriv (a.g t) (Z v₀)).arg :=
++    hfar _ (by change 0 < (Z v₀).im; simpa [Z,mul_im] using hv₀pos)
++      (by simp [Z,norm_mul,abs_of_pos hv₀pos]; dsimp [v₀]; linarith [le_max_left B (8*R)])
++  letI : PreconnectedSpace U := isPreconnected_iff_preconnectedSpace.mp hU
++  have hphase (v : ℝ) (hv : v ∈ U) : Circle.exp (a.argDeriv t (Z v)) = Circle.exp (deriv (a.g t) (Z v)).arg := by
++    apply Subtype.ext
++    rw [Circle.coe_exp,Circle.coe_exp]
++    have h1 := hs.2 (Z v) (hsub hv)
++    exact mul_left_cancel₀ (by exact_mod_cast norm_ne_zero_iff.2 h1.1 : (‖deriv (a.g t) (Z v)‖ : ℂ) ≠ 0)
++      (h1.2.symm.trans (norm_mul_exp_arg_mul_I _).symm)
++  have h : (fun v : U => a.argDeriv t (Z v)) = fun v : U => (deriv (a.g t) (Z v)).arg :=
++    Circle.isCoveringMap_exp.eq_of_comp_eq hL.domRestrict harg.domRestrict
++      (funext fun v => hphase v v.2) ⟨v₀,hv₀⟩ h0
++  exact congrFun h ⟨r,hr⟩
++
++/-- High points stay in the exterior on a bounded physical-prefix window,
++where the actual chart and the calibrated argument vary continuously in time. -/
++theorem high_read_continuous {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 8*R < r) :
++    ContinuousOn (fun t => a.g t (r*I)) (Iic T) ∧
++      ContinuousOn (fun t => a.argDeriv t (r*I)) (Iic T) := by
++  have hr0 : 0 < r := (by positivity : 0 < 8*R).trans hr
++  let z := (r : ℂ)*I
++  have hzN : ‖z‖ = r := by simp [z,norm_mul,abs_of_pos hr0]
++  have hzH : z ∈ H := by change 0 < z.im; simpa [z,mul_im] using hr0
++  have hb (t : ℝ≥0) (ht : t ≤ T) : fillH (a.track t) ⊆ closedBall (0 : ℂ) R :=
++    (fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK
++  have hE (t : ℝ≥0) (ht : t ≤ T) : z ∈ a.exterior t := by
++    rw [exterior_eq_fill ha]
++    exact ⟨hzH,ConformalImage.notMem_of_lt_norm_sub (x := 0) (by simpa using hb t ht)
++      (by rw [ofReal_zero,sub_zero,hzN]; linarith)⟩
++  have hseq (t : ℝ≥0) (ht : t ≤ T) (s : ℕ → ℝ≥0) (hs : Tendsto s atTop (𝓝 t))
++      (hsT : ∀ n, s n ≤ T) :
++      Tendsto (fun n => a.g (s n) z) atTop (𝓝 (a.g t z)) ∧
++        Tendsto (fun n => a.argDeriv (s n) z) atTop (𝓝 (a.argDeriv t z)) := by
++    have h := actual_kernel_seq ha ht hs hsT
++    refine ⟨h.2.1.tendsto_at (hE t ht),?_⟩
++    have h1 := h.2.2.tendsto_at (hE t ht)
++    have hp : 0 < (deriv (a.g t) z).re := by
++      have hh := abs_re_le_norm (deriv (a.g t) z-1)
++      rw [sub_re,one_re,abs_le] at hh
++      have hbound := high_deriv_bound ha t hR (hb t ht) hr
++      have hsmall : 2*R/r < 1 := (div_lt_iff₀ hr0).2 (by linarith)
++      change ‖deriv (a.g t) z-1‖ ≤ 2*R/r at hbound
++      linarith [hh.1]
++    have h2 := (continuousAt_arg (Or.inl hp)).tendsto.comp h1
++    rw [high_arg_eq ha t hR (hb t ht) hr]
++    refine h2.congr ?_
++    intro n
++    exact (high_arg_eq ha (s n) hR (hb _ (hsT n)) hr).symm
++  constructor <;> intro t ht
++  · rw [continuousWithinAt_iff_continuousAt_domRestrict _ ht]
++    rw [ContinuousAt,tendsto_iff_seq_tendsto]
++    intro s hs
++    exact (hseq t ht (fun n => (s n : ℝ≥0)) ((continuous_subtype_val.tendsto _).comp hs) (fun n => (s n).2)).1
++  · rw [continuousWithinAt_iff_continuousAt_domRestrict _ ht]
++    rw [ContinuousAt,tendsto_iff_seq_tendsto]
++    intro s hs
++    exact (hseq t ht (fun n => (s n : ℝ≥0)) ((continuous_subtype_val.tendsto _).comp hs) (fun n => (s n).2)).2
++
++/-- A compact filled prefix admits a common radius for all its earlier cuts. -/
++theorem bounded_prefix_radius {a : HalfPath} (ha : a.valid) (T : ℝ≥0) :
++    ∃ R : ℝ, 0 < R ∧ fillH (a.track T) ⊆ closedBall (0 : ℂ) R := by
++  obtain ⟨B,hB⟩ := (prefix_hull ha T).2.1.subset_closedBall (0 : ℂ)
++  exact ⟨max B 1,lt_of_lt_of_le zero_lt_one (le_max_right _ _),hB.trans (closedBall_subset_closedBall (le_max_left _ _))⟩
++
++/-- The derivative read at any fixed surviving point is continuous in the original clock. -/
++theorem surviving_deriv_continuous {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {z : ℂ}
++    (hz : z ∈ a.exterior T) : ContinuousOn (fun t => deriv (a.g t) z) (Iic T) := by
++  intro t ht
++  rw [continuousWithinAt_iff_continuousAt_domRestrict _ ht,ContinuousAt,tendsto_iff_seq_tendsto]
++  intro s hs
++  have h := actual_kernel_seq ha (show t ≤ T from ht) ((continuous_subtype_val.tendsto _).comp hs) (fun n => (s n).2)
++  exact h.2.2.tendsto_at (exterior_antitone ha ht hz)
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ShiftRead.lean b/IGBlueprint/Lib/N29_4ShiftRead.lean
+new file mode 100644
+index 00000000..e4bbeaf2
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ShiftRead.lean
+@@ -0,0 +1,218 @@
++import IGBlueprint.Lib.N29_4HighRead
++import IGBlueprint.Lib.N29_4BumpMean
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric MeasureTheory
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- On a valid path, capacity-continuous data are continuous in the original clock. -/
++theorem capContinuous_continuous {a : HalfPath} (ha : a.valid) {f : ℝ≥0 → ℝ}
++    (hf : a.capContinuous f) : Continuous f := by
++  obtain ⟨g,hg,rfl⟩ := hf
++  exact hg.comp_continuous (n29_3 a ha).2.2.1 (fun t => mem_range_self t)
++
++theorem edge_continuous {a : HalfPath} (ha : a.valid) (s : Side) : Continuous (a.edge s) :=
++  capContinuous_continuous ha ((n29_3 a ha).2.2.2.2.2.1 s).2.1
++
++theorem mark_continuous {a : HalfPath} (ha : a.valid) {s : Side} {x : ℝ} (hx : 0 ≤ s.sign*x) :
++    Continuous (a.mark s x) :=
++  capContinuous_continuous ha (((n29_3 a ha).2.2.2.2.2.1 s).2.2.2 x hx).2.1
++
++/-- The argument of a point in the upper half-plane after subtracting a real
++number determines that real number. -/
++theorem arg_real_sub_injective {z : ℂ} (hz : 0 < z.im) : Function.Injective (fun v : ℝ => (z-v).arg) := by
++  intro v w he
++  have hv : 0 < ‖z-(v : ℂ)‖ := norm_pos_iff.2 (by intro h; have hh := congrArg im h; simp at hh; linarith)
++  have hw : 0 < ‖z-(w : ℂ)‖ := norm_pos_iff.2 (by intro h; have hh := congrArg im h; simp at hh; linarith)
++  have hs := congrArg Real.sin he
++  rw [sin_arg,sin_arg] at hs
++  simp only [sub_im,ofReal_im,sub_zero] at hs
++  have heN : ‖z-(v : ℂ)‖ = ‖z-(w : ℂ)‖ := by
++    field_simp [hv.ne',hw.ne'] at hs
++    nlinarith
++  have hc := congrArg Real.cos he
++  rw [cos_arg (norm_pos_iff.1 hv),cos_arg (norm_pos_iff.1 hw),heN] at hc
++  simp only [sub_re,ofReal_re] at hc
++  have hh := (div_left_inj' hw.ne').1 hc
++  linarith
++
++/-- Arguments against a continuously moving real mark in the high chart are continuous. -/
++theorem high_mark_arg_continuous {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 8*R < r)
++    {v : ℝ≥0 → ℝ} (hv : ContinuousOn v (Iic T)) :
++    ContinuousOn (fun t => (a.g t (r*I)-v t).arg) (Iic T) := by
++  have hr0 : 0 < r := (by positivity : 0 < 8*R).trans hr
++  refine continuousOn_arg.comp ((high_read_continuous ha hR hK hr).1.sub
++    (continuous_ofReal.comp_continuousOn hv)) fun t ht => Or.inr ?_
++  have hb : fillH (a.track t) ⊆ closedBall (0 : ℂ) R :=
++    (fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK
++  have hE : (r : ℂ)*I ∈ H \ fillH (a.track t) := by
++    refine ⟨by change 0 < ((r : ℂ)*I).im; simpa [mul_im] using hr0,?_⟩
++    apply ConformalImage.notMem_of_lt_norm_sub (x := 0) (by simpa using hb)
++    simp [norm_mul,abs_of_pos hr0]
++    linarith
++  have h := (actual_mapOut ha t).1.2.mapsTo hE
++  simpa using ne_of_gt (show 0 < (a.g t (r*I)).im from h)
++
++theorem high_weightedArgs_continuous {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 8*R < r)
++    {w : Word} (hw : w.legal) (s : Side) :
++    ContinuousOn (fun t => a.weightedArgs w s t (a.g t (r*I))) (Iic T) := by
++  unfold HalfPath.weightedArgs
++  refine continuousOn_finset_sum _ fun i _ => continuousOn_const.mul
++    (high_mark_arg_continuous ha hR hK hr (mark_continuous ha ?_).continuousOn)
++  cases s
++  · simpa [Word.atSide,Side.select,Side.sign,Word.xL] using hw.1.2.1 i
++  · simpa [Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.2 i
++
++/-- A continuous real function with integer values on a dense set is constant
++on each connected open part of its domain. -/
++theorem integer_read_constant {D S : Set ℝ≥0} (hD : IsOpen D) (hc : IsPreconnected D)
++    (hS : Dense S) {f : ℝ≥0 → ℝ} (hf : ContinuousOn f D)
++    (hint : ∀ t ∈ D ∩ S, ∃ n : ℤ, f t = n) {t u : ℝ≥0} (ht : t ∈ D) (hu : u ∈ D) : f t = f u := by
++  have hm (v : ℝ≥0) (hv : v ∈ D) : f v ∈ range ((↑) : ℤ → ℝ) := by
++    have hcl := hS.open_subset_closure_inter hD hv
++    haveI : (𝓝[D ∩ S] v).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hcl
++    have hlim : Tendsto f (𝓝[D ∩ S] v) (𝓝 (f v)) := ((hf v hv).mono inter_subset_left).tendsto
++    apply Real.isClosed_range_intCast.mem_of_tendsto hlim
++    filter_upwards [self_mem_nhdsWithin] with s hs
++    obtain ⟨n,hn⟩ := hint s hs
++    exact ⟨n,hn.symm⟩
++  let j := fun v => ⌊f v⌋
++  have hj (v : ℝ≥0) (hv : v ∈ D) : (j v : ℝ) = f v := by
++    obtain ⟨n,hn⟩ := hm v hv
++    simp [j,←hn]
++  have hjc : ContinuousOn j D := Int.isClosedEmbedding_coe_real.isEmbedding.continuousOn_iff.2 (hf.congr hj)
++  exact (hj t ht).symm.trans ((congrArg (fun n : ℤ => (n : ℝ)) (hc.constant hjc ht hu)).trans (hj u hu))
++
++/-- A fixed radius-one bump centered high on the imaginary axis. -/
++def highBump (r : ℝ) (hr : 1 < r) : HTest :=
++  GFF.bumpTest ((r : ℂ)*I) zero_lt_one (by
++    intro z hz
++    have hh := abs_im_le_norm (z-(r : ℂ)*I)
++    rw [sub_im,mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,zero_mul,add_zero,abs_le] at hh
++    rw [mem_closedBall,dist_eq_norm] at hz
++    change 0 < z.im
++    linarith [hh.1])
++
++/-- The high bump survives every cut in a bounded prefix window. -/
++theorem highBump_survives {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 8*R+2 < r)
++    {t : ℝ≥0} (ht : t ≤ T) : closedBall ((r : ℂ)*I) 1 ⊆ a.exterior t := by
++  have hr0 : 0 < r := by linarith
++  intro z hz
++  have hN := norm_sub_norm_le ((r : ℂ)*I) ((r : ℂ)*I-z)
++  rw [sub_sub_cancel,norm_sub_rev,norm_mul,norm_I,mul_one,norm_real,Real.norm_eq_abs,abs_of_pos hr0] at hN
++  rw [mem_closedBall,dist_eq_norm] at hz
++  have hI := abs_im_le_norm (z-(r : ℂ)*I)
++  rw [sub_im,mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,zero_mul,add_zero,abs_le] at hI
++  rw [exterior_eq_fill ha]
++  have hb : fillH (a.track t) ⊆ closedBall (0 : ℂ) R :=
++    (fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK
++  exact ⟨by change 0 < z.im; linarith [hI.1],
++    ConformalImage.notMem_of_lt_norm_sub (x := 0) (by simpa using hb) (by simp; linarith)⟩
++
++/-- On a bounded prefix window, a supplied continuous driver and one
++continuous surviving high-bump mean force the integer shift to be constant
++at all positive-capacity dense cuts within the window. -/
++theorem integer_shift_constant_window {a : HalfPath} (ha : a.valid) {q p : ℝ}
++    (hq : 0 < q) (hp : 0 < p) {w : Word} (hw : w.legal) (b : ℝ)
++    {S : Set ℝ≥0} (hS : Dense S) {W W₀ : ℝ≥0 → ℝ} (hW₀ : a.capContinuous W₀) (hW : EqOn W₀ W S)
++    (n : ℝ≥0 → ℤ) (m : ℝ≥0 → HTest → ℝ)
++    (hf : ∀ t ∈ S, a.formula q w b t (W t) (n t*p) (m t))
++    {T : ℝ≥0} {R r : ℝ} (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 8*R+2 < r)
++    (hm : ContinuousOn (fun t => m t (highBump r (by linarith))) (Iic T))
++    {t u : ℝ≥0} (ht : t ∈ S) (hu : u ∈ S) (htT : t < T) (huT : u < T)
++    (htpos : 0 < a.cap t) (hupos : 0 < a.cap u) : n t = n u := by
++  let z := (r : ℂ)*I
++  let φ := highBump r (by linarith)
++  let μ := fun t => m t φ/GFF.bumpMass
++  let A := fun t => a.weightedArgs w .left t (a.g t z)+a.weightedArgs w .right t (a.g t z)
++  let B := fun t => (a.g t z-a.edge .right t).arg-(a.g t z-a.edge .left t).arg
++  let K := fun t => ((b-μ t-chi q*a.argDeriv t z)*Real.sqrt q-2*(a.g t z-W₀ t).arg-A t)/(p*B t)
++  let D : Set ℝ≥0 := {t | 0 < a.cap t} ∩ Iio T
++  have hD : IsOpen D := (isOpen_lt continuous_const (n29_3 a ha).2.2.1).inter isOpen_Iio
++  have hcD : IsPreconnected D := by
++    apply Set.OrdConnected.isPreconnected
++    refine ⟨fun s hs u hu v hv => ⟨hs.1.trans_le ((n29_3 a ha).2.2.2.1 hv.1),hv.2.trans_lt hu.2⟩⟩
++  have hsub : D ⊆ Iic T := fun v hv => (show v < T from hv.2).le
++  have hr' : 8*R < r := by linarith
++  have harg := high_read_continuous ha hR hK hr'
++  have hA : ContinuousOn A (Iic T) := (high_weightedArgs_continuous ha hR hK hr' hw .left).add
++    (high_weightedArgs_continuous ha hR hK hr' hw .right)
++  have hB : ContinuousOn B (Iic T) := (high_mark_arg_continuous ha hR hK hr' (edge_continuous ha .right).continuousOn).sub
++    (high_mark_arg_continuous ha hR hK hr' (edge_continuous ha .left).continuousOn)
++  have hWarg := high_mark_arg_continuous ha hR hK hr' (capContinuous_continuous ha hW₀).continuousOn
++  have hBne (v : ℝ≥0) (hv : v ∈ D) : B v ≠ 0 := by
++    have hE : z ∈ a.exterior v := highBump_survives ha hR hK hr hv.2.le (mem_closedBall_self zero_le_one)
++    have hH := (actual_mapOut ha v).1.2.mapsTo (by rwa [←exterior_eq_fill ha] : z ∈ H \ fillH (a.track v))
++    intro hzero
++    have he := arg_real_sub_injective (show 0 < (a.g v z).im from hH) (sub_eq_zero.1 hzero)
++    exact (ne_of_gt ((n29_3 a ha).2.2.2.2.2.2.1 v hv.1)) he
++  have hKc : ContinuousOn K D := by
++    apply ContinuousOn.div
++    · exact (((continuousOn_const.sub (hm.div_const _)).sub
++        (continuousOn_const.mul harg.2)).mul continuousOn_const |>.sub
++        (continuousOn_const.mul hWarg) |>.sub hA).mono hsub
++    · exact (continuousOn_const.mul hB).mono hsub
++    · exact fun v hv => mul_ne_zero hp.ne' (hBne v hv)
++  have hread (v : ℝ≥0) (hv : v ∈ D ∩ S) : K v = n v := by
++    have hE := highBump_survives ha hR hK hr hv.1.2.le
++    have hh := formula_bump_read ha (hf v hv.2) zero_lt_one hE
++    change m v φ = _ at hh
++    rw [one_pow,one_mul] at hh
++    have hμ : μ v = a.forceMean q w b v (W v) (n v*p) z := by
++      unfold μ
++      rw [hh,mul_div_cancel_right₀ _ GFF.bumpMass_pos.ne']
++    unfold K B A
++    rw [hμ,hW hv.2]
++    unfold HalfPath.forceMean
++    apply (div_eq_iff (mul_ne_zero hp.ne' (hBne v hv.1))).2
++    have hs := Real.sqrt_pos.2 hq
++    field_simp [hs.ne']
++    ring
++  have he := integer_read_constant hD hcD hS hKc (fun v hv => ⟨n v,hread v hv⟩)
++    (show t ∈ D from ⟨htpos,htT⟩) (show u ∈ D from ⟨hupos,huT⟩)
++  rw [hread t ⟨⟨htpos,htT⟩,ht⟩,hread u ⟨⟨hupos,huT⟩,hu⟩] at he
++  exact_mod_cast he
++
++/-- In the Green-bracket branch the integer is almost surely constant across
++all positive-capacity dense cuts, using only countably many actual bump means. -/
++theorem ae_integer_shift_constant {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ)
++    {S : Ω → Set ℝ≥0} {W : Ω → ℝ≥0 → ℝ} {n : Ω → ℝ≥0 → ℤ} {p : ℝ}
++    {M : ChordMeans Ω} (hs : ∀ᵐ x ∂P, Dense (S x) ∧ 0 ∈ S x ∧
++      ∀ t ∈ S x, (X x).formula q w b t (W x t) (n x t*p) (M x t))
++    (hp : AllowedShifts P F X w S W n p) (hc : GreenBrackets P F X M) :
++    ∀ᵐ x ∂P, ∀ t ∈ S x, ∀ u ∈ S x, 0 < (X x).cap t → 0 < (X x).cap u → n x t = n x u := by
++  rcases hp with ⟨_,hzero⟩ | ⟨hp,_,W₀,hW,_⟩
++  · filter_upwards [hzero] with x hx t ht u hu _ _
++    rw [hx t ht,hx u hu]
++  · let φ : ℕ → HTest := fun j => highBump (j+2) (by
++      have hj : 0 ≤ (j : ℝ) := by positivity
++      linarith)
++    have hcont : ∀ᵐ x ∂P, ∀ j : ℕ, ContinuousOn (fun t => M x t (φ j))
++      {t | (t : WithTop ℝ≥0) < (X x).lifetime (φ j) (φ j)} :=
++      ae_all_iff.2 fun j => (hc.1 (φ j)).1
++    filter_upwards [hX,hs,hW,hcont] with x hx hSx hWx hCx t ht u hu htpos hupos
++    let T := max t u+1
++    have htT : t < T := (le_max_left t u).trans_lt (lt_add_of_pos_right _ (by positivity))
++    have huT : u < T := (le_max_right t u).trans_lt (lt_add_of_pos_right _ (by positivity))
++    obtain ⟨R,hR,hK⟩ := bounded_prefix_radius hx T
++    obtain ⟨j,hj⟩ := exists_nat_gt (8*R+2)
++    have hr : 8*R+2 < (j : ℝ)+2 := by linarith
++    have hB := highBump_survives hx hR hK hr (t := T) le_rfl
++    have hsurv : (X x).survives (φ j) T := (GFF.tsupport_bumpFun_subset zero_lt_one).trans hB
++    have hl := (survives_iff_lifetime hx (φ j) (φ j) T).1 ⟨hsurv,hsurv⟩
++    have hM : ContinuousOn (fun t => M x t (φ j)) (Iic T) := (hCx j).mono fun v hv =>
++      (WithTop.coe_le_coe.2 hv).trans_lt hl
++    exact integer_shift_constant_window hx hq hp hw b hSx.1 hWx.1 hWx.2 (n x) (M x)
++      hSx.2.2 hR hK hr hM ht hu htT huT htpos hupos
++
++end IGBlueprint.Lib.N29_4

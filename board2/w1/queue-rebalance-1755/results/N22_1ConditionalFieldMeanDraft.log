@@ -1,0 +1,68 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ConditionalFieldMeanDraft.lean:22:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ConditionalFieldMeanDraft.lean:29:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (condDistrib ((fun h => h φ) ∘ F) A P) (A x)
+in the target expression
+  (condDistrib (fun x => (F x) φ) A P) (A x) = gaussianReal ((M (A x)) φ) (v x)
+
+Ω H : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace H
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+A : Ω → H
+hA : Measurable A
+F : Ω → PlaneField
+K : Kernel H PlaneField
+inst✝ : IsMarkovKernel K
+hK : Given P A F ⇑K
+M : H → PlaneField
+φ : PlaneTest
+v : Ω → ℝ≥0
+hφ : Integrable (fun x => (F x) φ) P
+hG : ∀ᵐ (x : Ω) ∂P, Measure.map (fun g => g φ) (K (A x)) = gaussianReal ((M (A x)) φ) (v x)
+f : PlaneField → ℝ := fun g => g φ
+L : Kernel H ℝ := K.map f
+this : IsMarkovKernel L := Kernel.IsMarkovKernel.map K (measurable_distOn_apply φ)
+hL : Given P A ((fun h => h φ) ∘ F) ⇑(K.map fun h => h φ)
+hU : ∀ᵐ (x : Ω) ∂P, (condDistrib ((fun h => h φ) ∘ F) A P) (A x) = (K.map fun h => h φ) (A x)
+x : Ω
+hg : Measure.map (fun g => g φ) (K (A x)) = gaussianReal ((M (A x)) φ) (v x)
+hx : (condDistrib ((fun h => h φ) ∘ F) A P) (A x) = L (A x)
+⊢ (condDistrib (fun x => (F x) φ) A P) (A x) = gaussianReal ((M (A x)) φ) (v x)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ConditionalFieldMeanDraft.lean:34:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (condDistrib (fun x => (F x) φ) A P) (A x)
+in the target expression
+  ∫ (y : ℝ), id y ∂(condDistrib ((fun h => h φ) ∘ F) A P) (A x) = (M (A x)) φ
+
+Ω H : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace H
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+A : Ω → H
+hA : Measurable A
+F : Ω → PlaneField
+K : Kernel H PlaneField
+inst✝ : IsMarkovKernel K
+hK : Given P A F ⇑K
+M : H → PlaneField
+φ : PlaneTest
+v : Ω → ℝ≥0
+hφ : Integrable (fun x => (F x) φ) P
+hG : ∀ᵐ (x : Ω) ∂P, Measure.map (fun g => g φ) (K (A x)) = gaussianReal ((M (A x)) φ) (v x)
+f : PlaneField → ℝ := fun g => g φ
+L : Kernel H ℝ := K.map f
+this : IsMarkovKernel L := Kernel.IsMarkovKernel.map K (measurable_distOn_apply φ)
+hL : Given P A ((fun h => h φ) ∘ F) ⇑(K.map fun h => h φ)
+hU : ∀ᵐ (x : Ω) ∂P, (condDistrib ((fun h => h φ) ∘ F) A P) (A x) = (K.map fun h => h φ) (A x)
+hEq : ∀ᵐ (x : Ω) ∂P, (condDistrib (fun x => (F x) φ) A P) (A x) = gaussianReal ((M (A x)) φ) (v x)
+x : Ω
+hx : (condDistrib (fun x => (F x) φ) A P) (A x) = gaussianReal ((M (A x)) φ) (v x)
+⊢ ∫ (y : ℝ), id y ∂(condDistrib ((fun h => h φ) ∘ F) A P) (A x) = (M (A x)) φ

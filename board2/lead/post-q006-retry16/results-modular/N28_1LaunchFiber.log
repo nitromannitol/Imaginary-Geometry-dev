@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1LaunchFiber.lean:30:26: error(lean.unknownIdentifier): Unknown identifier `isRegion_disc`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1LaunchFiber.lean:50:48: error: Function expected at
+  zero_le
+but this term has type
+  0 ≤ ?m.369
+
+Note: Expected a function because this term is being applied to the argument
+  _
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1LaunchFiber.lean:74:13: error: unexpected token '≤s'; expected ',' or binderPred
+'IGBlueprint.Lib.N28_1LaunchFiber.finite_access_of_simple' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1LaunchFiber.lean:97:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N28_1LaunchFiber.ae_no_launch_through_simple`

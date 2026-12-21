@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteRayUniquenessPassive
+#print axioms IGBlueprint.Lib.N22_1.absolute_ray_uniqueness_passive

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1IntensityContract
+#print axioms IGBlueprint.Lib.N22_1.intensity_eq_product_of_close

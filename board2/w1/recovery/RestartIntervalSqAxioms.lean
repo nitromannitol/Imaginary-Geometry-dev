@@ -1,0 +1,9 @@
+import IGBlueprint.Lib.N21_1RestartIntervalSq
+#print axioms IGBlueprint.Lib.N21_1Pair.restartIntervalStep_sq
+#print axioms IGBlueprint.Lib.N21_1Pair.measurable_restartIntervalStep_energy
+#print axioms IGBlueprint.Lib.N21_1Pair.measurable_restartRound
+#print axioms IGBlueprint.Lib.N21_1Pair.tendsto_restartRound
+#print axioms IGBlueprint.Lib.N21_1Pair.restartIntervalCoef_energy
+#print axioms IGBlueprint.Lib.N21_1Pair.tendsto_restartIntervalCoef_energy
+#print axioms IGBlueprint.Lib.N21_1Pair.restartIntervalCoef_energy_bound
+#print axioms IGBlueprint.Lib.N21_1Pair.tendsto_restartIntervalStep_energy

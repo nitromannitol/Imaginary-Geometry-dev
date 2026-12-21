@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteCompletedPathLaw
+#print axioms IGBlueprint.Lib.N22_1.absolute_completed_path_law

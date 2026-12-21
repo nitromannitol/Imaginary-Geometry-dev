@@ -1,0 +1,24 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N76_1TargetSmooth.lean:54:82: error: unsolved goals
+ε : ℝ
+hε : 0 < ε
+μ : Measure ℂ
+inst✝ : IsProbabilityMeasure μ
+F : ℂ × ℂ → ℝ := fun p => scaledBump ε (p.2 - p.1)
+hFc : Continuous F
+hb : Integrable (scaledBump ε) volume
+v : ℂ
+⊢ ∫ (w : ℂ), ‖scaledBump ε (w + -v)‖ = ∫ (w : ℂ), ‖scaledBump ε w‖
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N76_1TargetSmooth.lean:56:36: warning: This simp argument is unused:
+  integral_add_right_eq_self
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [F, sub_eq_add_neg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_integral' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1TargetSmooth.targetKernel_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]

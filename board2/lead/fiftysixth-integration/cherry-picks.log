@@ -1,0 +1,22 @@
+[ig-lead 07d9b6e1] Transfer the full signed launch mean to the physical record law
+ Date: Sun Dec 20 06:28:00 2026 -0500
+ 4 files changed, 339 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCompletedLaunchMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCompletedLaunchRecordMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPairTestMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPhysicalTestMean.lean
+[ig-lead 7e5b9fb1] Prove recurring Brownian increments and first full-fusion stop
+ Date: Sun Dec 20 06:28:38 2026 -0500
+ 4 files changed, 345 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2BrownianReturns.lean
+ create mode 100644 IGBlueprint/Lib/N35_2FusionStop.lean
+ create mode 100644 IGBlueprint/Lib/N35_2LastGapReturns.lean
+ create mode 100644 IGBlueprint/Lib/N35_2LyapunovBound.lean
+[ig-lead 94f62560] Prove uniform stopped Lyapunov bounds for last-gap collision
+ Date: Sun Dec 20 06:34:57 2026 -0500
+ 5 files changed, 407 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2FusionCost.lean
+ create mode 100644 IGBlueprint/Lib/N35_2FusionDrift.lean
+ create mode 100644 IGBlueprint/Lib/N35_2Localize.lean
+ create mode 100644 IGBlueprint/Lib/N35_2StoppedLyapunov.lean
+ create mode 100644 IGBlueprint/Lib/N35_2UniformHit.lean

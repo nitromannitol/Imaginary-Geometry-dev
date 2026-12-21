@@ -1,0 +1,26 @@
+lq: slot 1 03:35Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveCoeffMeas.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveCoeffMeas.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-033545-4018549-lean.log
+../../board2/lead/collar/N4_1PassiveCoeffMeas.lean:23:6: error: Type mismatch: After simplification, term
+  ContinuousOn.comp_continuous (hc ω hω) he fun p => LE.le.trans p.property ht
+ has type
+  @Continuous ↑(Iic t) ℝ instTopologicalSpaceSubtype PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    ((fun t => Y t ω) ∘ fun p => ↑p)
+but is expected to have type
+../../board2/lead/collar/N4_1PassiveCoeffMeas.lean:49:6: error: Application type mismatch: The argument
+  measurable_past_indicator hV hVc ht
+has type
+  StronglyMeasurable fun p => G.indicator (V ↑p.1) p.2
+but is expected to have type
+  StronglyMeasurable fun p => ?m.213 (↑p.1) p.2
+../../board2/lead/collar/N4_1PassiveCoeffMeas.lean:66:4: error: Type mismatch: After simplification, term
+  Measurable.sub (hV s hs) (hW s hs)
+ has type
+  Measurable (G.indicator (V s) - G.indicator (W s))
+but is expected to have type
+  Measurable (G.indicator (D s))
+../../board2/lead/collar/N4_1PassiveCoeffMeas.lean:69:4: error: Application type mismatch: The argument
+  measurable_past_indicator hDm hDc ht
+has type
+  StronglyMeasurable fun p => G.indicator (D ↑p.1) p.2
+but is expected to have type
+  StronglyMeasurable fun p => ?m.427 (↑p.1) p.2

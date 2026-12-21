@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 90G, need 20G) 20:46Z
+lq: slot 1 20:50Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q006-outward-relocation/verify.sh in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q006-outward-relocation/verify.sh in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-204656-2678235-lean.log
+068cb30c3949a4cfd109d84014656bd07d00d01e9332fee5aa9c2c0fe689e951  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q006-outward-relocation/new-rows.txt

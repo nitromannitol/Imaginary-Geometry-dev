@@ -1,0 +1,302 @@
+commit 4511da329afec95e38f3edd73d78c17dcaf44fcb
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:01:26 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:01:26 2026 -0500
+
+    Verify Gaussian bracket recovery and retained-field residual orthogonality.
+
+diff --git a/IGBlueprint/Lib/N22_1FutureNoiseReadGeneral.lean b/IGBlueprint/Lib/N22_1FutureNoiseReadGeneral.lean
+new file mode 100644
+index 0000000..1427174
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1FutureNoiseReadGeneral.lean
+@@ -0,0 +1,32 @@
++import IGBlueprint.Lib.N21_3CircleInnovation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3 N21_2 N20_0
++
++theorem futureNoiseRead_continuous {r : ℝ} [Fact (0<r)] {s t : ℝ} (hst : s≤t)
++    (B : ℝ→ℝ) (hB : Continuous B) (u : ℝ) :
++    futureNoiseRead hst (fun v : Icc s t=>((B v-B s:ℝ):AddCircle r)) u=
++      B (max s (min t u))-B s := by
++  let V (v : ℝ) := (2*π/r)*(B (max s (min t v))-B s)
++  have hV : Continuous V := continuous_const.mul ((hB.comp
++    (continuous_const.max (continuous_const.min continuous_id))).sub continuous_const)
++  have hF : (fun v=>fourier (T:=r) 1 ((B (clippedTime hst v)-B s:ℝ):AddCircle r))=fun v=>cis (V v) := by
++    funext v
++    rw [fourier_coe_apply]
++    unfold cis V clippedTime
++    congr 1
++    push_cast
++    ring
++  unfold futureNoiseRead
++  rw [hF,liftInc_eq hV s (sub_nonneg.2 (le_max_left _ _)),
++    show s+(max s (min t u)-s)=max s (min t u) by ring]
++  have hU : max s (min t u) ≤ t := max_le hst (min_le_left _ _)
++  have hS : s ≤ max s (min t u) := le_max_left _ _
++  simp only [V,min_eq_right hst,max_self,min_eq_right hU,max_eq_right hS,sub_self,mul_zero,sub_zero]
++  field_simp [Real.pi_ne_zero,(Fact.out : 0<r).ne']
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GaussianVectorMoments.lean b/IGBlueprint/Lib/N22_1GaussianVectorMoments.lean
+new file mode 100644
+index 0000000..0a8e12a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GaussianVectorMoments.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N22_1CenterMoments
++import IGBlueprint.Lib.N22_1CenterIntegrability
++import IGBlueprint.Lib.N22_1StoppedItoMoments
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint Semimart
++
++/-- A finite family of conditional Gaussian linear tests supplies all
++mixed bracket martingales. Only the initial means and variances need
++boundedness on the probability restriction. -/
++theorem gaussian_vector_bracket_martingales {Ω ι X : Type} [mΩ : MeasurableSpace Ω]
++    [MeasurableSpace X] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 mΩ} {H : ℝ≥0→Ω→X} (hH : ∀ t,Measurable (H t))
++    (hF : ∀ t,F t=readSigma P (H t))
++    (Y : ι→Ω→ℝ) (M : ι→ℝ≥0→Ω→ℝ)
++    (C : ι→ι→ℝ≥0→Ω→ℝ) (a : ι→ι→ℝ→Ω→ℝ)
++    (hM : ∀ i,StronglyAdapted F (M i))
++    (hMC : ∀ i j,StronglyAdapted F (fun t x=>M i t x*M j t x+C i j t x))
++    (hC0 : ∀ i j,StronglyMeasurable[F 0] (C i j 0))
++    (hC0i : ∀ i j,Integrable (C i j 0) P)
++    (hC : ∀ i t,∀ᵐ x∂P,0≤C i i t x)
++    (hCsum : ∀ i j t,∀ᵐ x∂P,0≤C i i t x+C j j t x+2*C i j t x)
++    (hOne : ∀ i t,∃ K : Kernel X ℝ,∃ _ : IsMarkovKernel K,Given P (H t) (Y i) K ∧
++      ∀ᵐ x∂P,K (H t x)=gaussianReal (M i t x) (C i i t x).toNNReal)
++    (hTwo : ∀ i j t,∃ K : Kernel X ℝ,∃ _ : IsMarkovKernel K,
++      Given P (H t) (fun x=>Y i x+Y j x) K ∧
++      ∀ᵐ x∂P,K (H t x)=gaussianReal (M i t x+M j t x)
++        (C i i t x+C j j t x+2*C i j t x).toNNReal)
++    (hB : ∀ i,∃ D E : ℝ,0≤D ∧ 0≤E ∧
++      ∀ᵐ x∂P,|M i 0 x|≤D ∧ C i i 0 x≤E)
++    (hDrop : ∀ i j t x,C i j 0 x-C i j t x=Semimart.Ab a i j t x) :
++    (∀ i,Martingale (M i) F P) ∧
++      ∀ i j,Martingale (fun t x=>M i t x*M j t x-Semimart.Ab a i j t x) F P := by
++  have hY (i : ι) : MemLp (Y i) 2 P := by
++    obtain ⟨K,hK,hGiven,hGauss⟩ := hOne i 0
++    letI := hK
++    obtain ⟨D,E,hD,hE,hB⟩ := hB i
++    apply memLp_of_bounded_gaussian_given (hH 0) K hGiven hD hE hGauss
++    filter_upwards [hB,hC i 0] with x hx hc
++    rw [Real.coe_toNNReal _ hc]
++    exact hx
++  have hm (i : ι) (t : ℝ≥0) : P[Y i|F t]=ᵐ[P] M i t ∧
++      P[fun x=>Y i x^2|F t]=ᵐ[P] fun x=>M i t x^2+C i i t x := by
++    obtain ⟨K,hK,hGiven,hGauss⟩ := hOne i t
++    letI := hK
++    obtain ⟨h₁,h₂⟩ := given_gaussian_moments (hH t) (hY i) K hGiven hGauss
++    rw [hF t]
++    refine ⟨h₁,h₂.trans ?_⟩
++    filter_upwards [hC i t] with x hx
++    rw [Real.coe_toNNReal _ hx]
++  have hsum (i j : ι) (t : ℝ≥0) :
++      P[fun x=>(Y i x+Y j x)^2|F t]=ᵐ[P]
++        fun x=>(M i t x+M j t x)^2+C i i t x+C j j t x+2*C i j t x := by
++    obtain ⟨K,hK,hGiven,hGauss⟩ := hTwo i j t
++    letI := hK
++    have hYij : MemLp (fun x=>Y i x+Y j x) 2 P := (hY i).add (hY j)
++    have h := (given_gaussian_moments (hH t) hYij K hGiven hGauss).2
++    rw [hF t]
++    refine h.trans ?_
++    filter_upwards [hCsum i j t] with x hx
++    rw [Real.coe_toNNReal _ hx]
++    ring
++  exact stopped_mode_martingales Y hY M C a hM hMC hC0 hC0i
++    (fun i t=>(hm i t).1) (fun i t=>(hm i t).2) hsum hDrop
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneNullRetained.lean b/IGBlueprint/Lib/N22_1PlaneNullRetained.lean
+new file mode 100644
+index 0000000..e2a19b0
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneNullRetained.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N22_1PlaneCollarRange
++import IGBlueprint.Lib.N22_1PlaneCollarApprox
++import IGBlueprint.Lib.N22_1CollarTestSplit
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped RealInnerProductSpace ENNReal
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss LQGMetric.MarkovGermVer
++open InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- An exterior whole-plane residual orthogonal to the common collar
++is orthogonal to every pinned retained test. The actual test may
++overlap the collar; split off that observed part. -/
++theorem plane_null_retained {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P) {Y B : Window}
++    (α : PlaneTest) (hα : mass α=1) (hαY : tsupport α⊆points Y)
++    (hαB : Disjoint (tsupport α) (points B))
++    (w : gradClosure B (zeroSpace B))
++    (hw : cmIso hh B w∈(germSpan hh (points Y))ᗮ)
++    (φ : PlaneTest) (hφ : tsupport φ∩closure (points B)⊆points Y) :
++    ⟪(memLp_pair hh (pinZeroTest α hα φ)).toLp (pairProc h (pinZeroTest α hα φ)),cmIso hh B w⟫=0 := by
++  obtain ⟨f,g,hφfg,hfB,_⟩ := split_test_at_collar (U:=⊤) (Y:=Y) (C:=B) le_top φ hφ
++  let ψ := testIncl Y ⊤ g
++  let f₀ := pinZeroTest α hα f
++  let ψ₀ := pinZeroTest α hα ψ
++  let φ₀ := pinZeroTest α hα φ
++  have hf₀ : EqOn f₀.1 (fun _=>0) (points B) := by
++    intro z hz
++    change f z-mass f*α z=0
++    rw [image_eq_zero_of_notMem_tsupport (fun h=>Set.disjoint_left.1 hfB h hz),
++      image_eq_zero_of_notMem_tsupport (fun h=>Set.disjoint_left.1 hαB h hz),mul_zero,sub_zero]
++  have hψ₀ : tsupport ψ₀.1⊆points Y := by
++    change tsupport (fun z=>ψ z-mass ψ*α z)⊆_
++    apply (tsupport_sub _ _).trans
++    apply union_subset
++    · change tsupport (testIncl Y ⊤ g)⊆_
++      rw [coe_testIncl le_top]
++      exact g.tsupport_subset
++    · exact (tsupport_smul_subset_right (fun _ : ℂ=>mass ψ) (⇑α)).trans hαY
++  let E (ξ : TestC0) := (memLp_pair hh ξ).toLp (pairProc h ξ)
++  have hmass : mass φ=mass f+mass ψ := by
++    rw [hφfg]
++    change (∫ z,f z+ψ z)=(∫ z,f z)+∫ z,ψ z
++    rw [integral_add (f.continuous.integrable_of_hasCompactSupport f.hasCompactSupport)
++      (ψ.continuous.integrable_of_hasCompactSupport ψ.hasCompactSupport)]
++  have hsum : φ₀.1=f₀.1+ψ₀.1 := by
++    change φ-mass φ • α=(f-mass f • α)+(ψ-mass ψ • α)
++    rw [hmass,hφfg,add_smul]
++    change f+ψ-_ = _
++    abel
++  have hE : E φ₀=E f₀+E ψ₀ := by
++    apply Lp.ext
++    filter_upwards [(memLp_pair hh φ₀).coeFn_toLp,(memLp_pair hh f₀).coeFn_toLp,
++      (memLp_pair hh ψ₀).coeFn_toLp,Lp.coeFn_add (E f₀) (E ψ₀)] with x h1 h2 h3 h4
++    change E φ₀ x=(E f₀+E ψ₀) x
++    rw [h1,h4]
++    change pairProc h φ₀ x=E f₀ x+E ψ₀ x
++    rw [h2,h3]
++    change h x φ₀.1=h x f₀.1+h x ψ₀.1
++    rw [hsum,map_add]
++  change ⟪E φ₀,cmIso hh B w⟫=0
++  rw [hE,inner_add_left,cmIso_inner_pair_zero hh f₀ hf₀ w]
++  have hz := (Submodule.mem_orthogonal _ _).1 hw _ (toLp_mem_germSpan hh ψ₀ hψ₀)
++  change ⟪E ψ₀,cmIso hh B w⟫=0 at hz
++  rw [hz,add_zero]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneReaderGeneral.lean b/IGBlueprint/Lib/N22_1PlaneReaderGeneral.lean
+new file mode 100644
+index 0000000..f59d48b
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneReaderGeneral.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N22_1PlaneReaderData
++import IGBlueprint.Lib.N22_1PlaneCollarApprox
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace
++open scoped RealInnerProductSpace ENNReal NNReal
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss LQGMetric.MarkovGermVer
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint InteractingSLE.GFF
++
++/-- A pinned whole-plane Gaussian regression with mean-zero collar tests
++has the actual independent residual and predictor on the pinned field. -/
++theorem plane_reader_data_of_orth {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P) {Y : Window}
++    (α : PlaneTest) (hα : mass α=1)
++    {H : Ω→Fld Y}
++    (hH : ∀ ω φ,H ω φ=pairProc h (pinZeroTest α hα (testIncl Y ⊤ φ)) ω)
++    (φ : PlaneTest) (χ : ℕ→Test Y) (w : Lp ℝ 2 P)
++    (hw : w∈gaussSpace (pairProc h) (memLp_pair hh))
++    (ho : ∀ ψ : Test Y,⟪w,(memLp_pair hh (pinZeroTest α hα (testIncl Y ⊤ ψ))).toLp
++      (pairProc h (pinZeroTest α hα (testIncl Y ⊤ ψ)))⟫=0)
++    (hLim : Tendsto (fun n=>(memLp_pair hh (pinZeroTest α hα (testIncl Y ⊤ (χ n)))).toLp
++        (pairProc h (pinZeroTest α hα (testIncl Y ⊤ (χ n))))) atTop
++      (𝓝 ((memLp_pair hh (pinZeroTest α hα φ)).toLp (pairProc h (pinZeroTest α hα φ))-w))) :
++    ∃ X E : Ω→ℝ,Measurable E ∧ IndepFun H E P ∧ P.map E=gaussianReal 0 (‖w‖^2).toNNReal ∧
++      TendstoInMeasure P (fun n ω=>H ω (χ n)) atTop X ∧
++      pairProc h (pinZeroTest α hα φ)=ᵐ[P] fun ω=>X ω+E ω := by
++  let j (ψ : Test Y) := pinZeroTest α hα (testIncl Y ⊤ ψ)
++  obtain ⟨E,hE,hEU,hEI,hEL⟩ := gaussian_residual_indep_field hh.gaussian hh.centered
++    (memLp_pair hh) j (fun _=>0) (fun ω ψ=>by rw [add_zero];exact hH ω ψ) hw ho
++  let X := (memLp_pair hh (pinZeroTest α hα φ)).toLp (pairProc h (pinZeroTest α hα φ))-w
++  letI : Fact (1≤(2:ℝ≥0∞)) := ⟨by norm_num⟩
++  have hm := tendstoInMeasure_of_tendsto_Lp hLim
++  have hAE (n : ℕ) : (fun ω=>H ω (χ n))=ᵐ[P]
++      fun ω=>(memLp_pair hh (j (χ n))).toLp (pairProc h (j (χ n))) ω := by
++    filter_upwards [(memLp_pair hh (j (χ n))).coeFn_toLp] with ω hω
++    rw [hω]
++    exact hH ω (χ n)
++  refine ⟨fun ω=>X ω,E,hE,hEI,hEL,hm.congr_left (fun n=>(hAE n).symm),?_⟩
++  have hx : X+w=(memLp_pair hh (pinZeroTest α hα φ)).toLp (pairProc h (pinZeroTest α hα φ)) := sub_add_cancel _ _
++  have hEval := (memLp_pair hh (pinZeroTest α hα φ)).coeFn_toLp
++  rw [←hx] at hEval
++  filter_upwards [hEval,hEU,Lp.coeFn_add X w] with ω hω he ha
++  rw [he]
++  exact hω.symm.trans ha
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StoppedTraceBound.lean b/IGBlueprint/Lib/N22_1StoppedTraceBound.lean
+new file mode 100644
+index 0000000..4c93769
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StoppedTraceBound.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N22_1CapacityUpper
++import IGBlueprint.Lib.N22_1CutContinuity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3
++
++/-- The entire stopped trace lies in the compact closure of its
++exit window, including the first boundary hit. -/
++theorem stopped_trace_subset_closure {V : Window} (hV : 0∈points V)
++    {e : PlaneRay} (hstop : e.stoppedAt V) (he : e.admissibleTo (e.exitTime V))
++    {t : ℝ} (ht : t≤e.exitTime V) : e.trace t⊆closure (points V) := by
++  have hη := (continuous_stopped_plane hstop he).1.2
++  have hexit : e.η (e.exitTime V)∈closure (points V) := by
++    apply hη.continuousWithinAt (s:=Iio (e.exitTime V)) |>.mem_closure
++    · rw [closure_Iio]
++      exact mem_Iic.2 le_rfl
++    · intro s hs
++      exact hstop.2.1 s hs
++  intro z hz
++  rcases hz with rfl|⟨s,hs,rfl⟩
++  · exact subset_closure hV
++  · rcases lt_or_eq_of_le (hs.trans ht) with h|h
++    · exact subset_closure (hstop.2.1 s h)
++    · rw [h]
++      exact hexit
++
++/-- A fixed ball containing the exit window bounds the stopped capacity
++and every earlier trace. -/
++theorem stopped_capacity_upper {V : Window} (hV : 0∈points V)
++    {e : PlaneRay} (hstop : e.stoppedAt V) (he : e.admissibleTo (e.exitTime V))
++    {R : ℝ} (hR : 0<R) (hVR : points V⊆closedBall (0:ℂ) R) :
++    e.exitTime V≤Real.log R ∧
++      ∀ t≤e.exitTime V,e.trace t⊆closedBall (0:ℂ) R := by
++  have hcl : closure (points V)⊆closedBall (0:ℂ) R :=
++    closure_minimal hVR isClosed_closedBall
++  have htrace (t : ℝ) (ht : t≤e.exitTime V) :=
++    (stopped_trace_subset_closure hV hstop he ht).trans hcl
++  refine ⟨capacity_le_log_radius hR (htrace _ le_rfl) ?_,htrace⟩
++  exact (he.1.2.2.2 _ le_rfl).2.1.1
++
++end IGBlueprint.Lib.N22_1

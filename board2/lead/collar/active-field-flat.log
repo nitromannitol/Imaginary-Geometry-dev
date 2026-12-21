@@ -1,0 +1,21 @@
+lq: slot 1 10:02Z cap 16G threads 2: env lean ../../board2/lead/collar/ActiveFieldFlatTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ActiveFieldFlatTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-100214-744393-lean.log
+../../board2/lead/collar/ActiveFieldFlatTrial.lean:30:13: error: don't know how to synthesize implicit argument `a`
+  @equivalent_pull_hWin O Ob (fun x => 0) f₁ (fun x => ?m.150) 0 continuousOn_const hOH hObO hObc hclO hne hd₁ hi₁ hf₁
+    (fun z hz => QuantumZipper.CA.deriv_ne_zero_of_injOn (TopologicalSpace.Opens.isOpen O) hd₁ hi₁ hz)
+    continuousOn_const hfl₁
+context:
+O Ob : Window
+../../board2/lead/collar/ActiveFieldFlatTrial.lean:31:90: error: don't know how to synthesize implicit argument `c`
+  @continuousOn_const ℂ ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace (points O) ?m.150
+context:
+O Ob : Window
+f₁ f₂ : ℂ → ℂ
+../../board2/lead/collar/ActiveFieldFlatTrial.lean:30:7: error: failed to infer `have` declaration type
+../../board2/lead/collar/ActiveFieldFlatTrial.lean:29:103: error: unsolved goals
+O Ob : Window
+f₁ f₂ : ℂ → ℂ
+d : ℂ → ℝ
+hOH : points O ⊆ H
+hObO : points Ob ⊆ points O

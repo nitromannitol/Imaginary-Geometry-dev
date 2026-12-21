@@ -1,0 +1,41 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:28:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:32:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:46:36: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:51:36: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:60:31: error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:88:55: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:88:55: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ConnectorRead.lean:116:58: error: ring failed, ring expressions not equal
+k : ℝ
+hk : 0 < k
+w : Word
+hw : w.ordered
+d x : ℝ
+hd : 0 < d
+hxd : |x| < d
+hx0 : x ≠ 0
+hl : lam k ≠ 0
+hx : x ∈ Side.right.opp.ray
+hvertex : ENNReal.ofReal d ≤ sInf (ENNReal.ofReal ∘ abs '' (w.sites Side.right ∩ Side.right.ray))
+hmark : x ∉ (w.atNewRoot k (Side.right.sign * d)).marks
+y : ℝ := ⋯
+v : Word := ⋯
+hxy : x + y ∈ Side.right.ray
+hdist : |x + y| < d
+hlt : ENNReal.ofReal |x + y| < sInf (ENNReal.ofReal ∘ abs '' (w.sites Side.right ∩ Side.right.ray))
+hOld : x + y ∉ w.marks
+hCum : w.cum Side.right |x + y| = w.cum Side.right 0
+hNew : v.ordered
+e : -1 * lam k * (1 + v.cum Side.left |x|) = 1 * lam k * (1 + w.cum Side.right 0)
+⊢ lam k * 4 + lam k * v.cum Side.left |x| * 2 + lam k * w.cum Side.right 0 * 2 = 0
+'IGBlueprint.Lib.N42_1ConnectorRead.heights_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.mem_sites_of_mem_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.unmarked_before_vertex' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.atNewRoot_heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorRead.rear_cum_of_advance' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

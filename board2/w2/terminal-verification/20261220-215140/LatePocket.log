@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.jordan_pocket_outside_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.right_late_pocket' depends on axioms: [propext, Classical.choice, Quot.sound]

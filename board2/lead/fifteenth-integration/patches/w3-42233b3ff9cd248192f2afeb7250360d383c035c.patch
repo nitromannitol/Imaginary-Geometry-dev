@@ -1,0 +1,67 @@
+commit 42233b3ff9cd248192f2afeb7250360d383c035c
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:39:42 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:39:42 2026 -0500
+
+    Prove the frozen two-angle conditional reads modulo reviewed externals
+
+diff --git a/IGBlueprint/Lib/N5_3Complete.lean b/IGBlueprint/Lib/N5_3Complete.lean
+new file mode 100644
+index 0000000..c0506f4
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3Complete.lean
+@@ -0,0 +1,33 @@
++import IGBlueprint.Lib.N5_3PairPatchKernel
++import IGBlueprint.Lib.N5_3SampledPair
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++/-- The two actual angle experiments have the prescribed conditional
++reads in either order, using the reviewed path-pair rectangles. -/
++theorem two_angle_reads {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabilityMeasure P)
++    (k d : ℝ) (hk : ordinary k) (hd : 0 < d) (w v : Word)
++    (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
++    (h4 : k = 4 → Raywise w ∧ Raywise v)
++    (H : Ω → HField) (L R : Ω → Curve) (hL : PathOf k w P H L)
++    (hR : PathOf k v P (fun ω => shift (H ω) (-d)) R) :
++    Conditional P L (fun ω => (R ω,shift (H ω) (-d))) (ReadsSecond k .right v (d/lam k-2)) ∧
++      Conditional P R (fun ω => (L ω,H ω)) (ReadsSecond k .left w (d/lam k-2)) := by
++  letI := hP
++  obtain ⟨F,G,hF,hG,hFc,hFg,hGc,hGg,hFb,hGb⟩ := sampled_both_explicit hk hd hw hv h
++  have hpair : (paired k w).map (fun z => (z.1,F z)) =
++      (paired k v).map (fun z => (G z,z.1)) := by
++    apply sampled_pair_eq_of hk hw hv hFg hGg
++    intro A B hA hB
++    rcases hk.2.lt_or_eq with hlt | heq
++    · exact all_word_rectangle ⟨hk.1,hlt⟩ hd hw hv h hA hB
++    · subst k
++      exact level_rectangle hd hw hv (h4 rfl).1 (h4 rfl).2 h hA hB
++  have hfull := sampled_full_law hk hd hw hv h hF hG hFg hGg hFb hGb hpair
++  exact actual_reads_of_full_law hk hw hv hL hR hF hG hFc hGc hfull
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/S05.lean b/IGBlueprint/S05.lean
+index a7b37d7..506ba05 100644
+--- a/IGBlueprint/S05.lean
++++ b/IGBlueprint/S05.lean
+@@ -1,5 +1,6 @@
+ import IGBlueprint.Boundary
+ import IGBlueprint.Lib.N5_1Full
++import IGBlueprint.Lib.N5_3Complete
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -37,7 +38,7 @@ theorem n5_3 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (hP : IsProbabili
+     (hr : PathOf k wR P (fun ω => shift (h ω) (-d)) R) :
+     Conditional P L (fun ω => (R ω, shift (h ω) (-d))) (ReadsSecond k .right wR (d / lam k - 2)) ∧
+     Conditional P R (fun ω => (L ω, h ω)) (ReadsSecond k .left wL (d / lam k - 2)) := by
+-  sorry
++  exact Lib.N5_3.two_angle_reads P hP k d hk hd wL wR hL hR hw h4 h L R hl hr
+ 
+ /-- 5.4. Relative neighborhoods are expressed by their ambient open sets.
+ The landing may itself kill the stage. -/

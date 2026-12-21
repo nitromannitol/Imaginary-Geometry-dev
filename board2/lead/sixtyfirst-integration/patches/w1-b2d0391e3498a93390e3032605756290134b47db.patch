@@ -1,0 +1,277 @@
+diff --git a/IGBlueprint/Lib/N22_1EnergyRange.lean b/IGBlueprint/Lib/N22_1EnergyRange.lean
+new file mode 100644
+index 0000000..d9365ca
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1EnergyRange.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N22_1EnergyOrthogonal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm
++namespace IGBlueprint.Lib.N22_1
++open N30_2CompletedMultiplier N30_2EnergyDistribution N30_2MultiplierRiesz
++
++/-- The closed supported energy subspace on an open side of a collar is
++exactly the isometric image of its own completed Dirichlet space. -/
++theorem supportedEnergy_eq_range {U A : Opens ℂ} (hAU : A≤U) :
++    supportedEnergy U (A:Set ℂ)=LinearMap.range (inclEnergy hAU).toLinearMap := by
++  have hE : (U:Set ℂ)∩(A:Set ℂ)=(A:Set ℂ) := inter_eq_right.mpr hAU
++  apply le_antisymm
++  · unfold supportedEnergy
++    rw [hE]
++    apply Submodule.topologicalClosure_minimal
++    · rintro v ⟨f,hf,rfl⟩
++      change f.1∈zeroSpace A at hf
++      refine ⟨gradLin A ⟨f.1,hf⟩,?_⟩
++      rw [LinearIsometry.coe_toLinearMap,inclEnergy_gradLin]
++      rfl
++    · exact (inclEnergy hAU).isometry.isClosedEmbedding.isClosed_range
++  · rintro v ⟨w,rfl⟩
++    change inclEnergy hAU w∈supportedEnergy U (A:Set ℂ)
++    refine (denseRange_gradLin A).induction_on w ?_ (fun f=>?_)
++    · exact (Submodule.isClosed_topologicalClosure _).preimage (inclEnergy hAU).continuous
++    · rw [inclEnergy_gradLin]
++      apply Submodule.le_topologicalClosure
++      refine ⟨inclEnergyTest hAU f,?_,rfl⟩
++      change f.1∈zeroSpace ((U:Set ℂ)∩(A:Set ℂ))
++      rw [hE]
++      exact f.2
++
++/-- A test disjoint from the support of a completed energy vector has
++zero pairing with that energy. -/
++theorem testVector_inner_supported_zero {U : Opens ℂ} (hUne : (U:Set ℂ).Nonempty) (hU : ZBAdmissible U)
++    {B : Set ℂ} (φ : TestOn U) (hφ : Disjoint (tsupport φ) B)
++    {v : gradClosure U (zeroSpace U)} (hv : v∈supportedEnergy U B) : ⟪testVector φ,v⟫=0 := by
++  let T : Submodule ℝ (gradClosure U (zeroSpace U)) := ((zsSub ((U:Set ℂ)∩B)).comap (zsSub U).subtype).map (gradLin U)
++  have hT : (T : Set _)⊆{w|⟪testVector φ,w⟫=0} := by
++    rintro _ ⟨f,hf,rfl⟩
++    change f.1∈zeroSpace ((U:Set ℂ)∩B) at hf
++    change ⟪zbRiesz U φ,gradFeat U f⟫=0
++    rw [inner_zbRiesz_gradFeat hU (exists_pos_energy_zeroSpace_m7d U.isOpen hUne) φ f.2]
++    have he (z : ℂ) : f.1 z*φ z=0 := by
++      by_cases hz : z∈B
++      · have hn : z∉tsupport φ := fun h=>Set.disjoint_left.1 hφ h hz
++        rw [image_eq_zero_of_notMem_tsupport hn,mul_zero]
++      · have hn : z∉tsupport f.1 := fun h=>hz (hf.2.2 h).2
++        rw [image_eq_zero_of_notMem_tsupport hn,zero_mul]
++    simp [he]
++  have hclosed : IsClosed {w : gradClosure U (zeroSpace U)|⟪testVector φ,w⟫=0} := isClosed_eq (continuous_const.inner continuous_id) continuous_const
++  exact closure_minimal hT hclosed hv
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1EntranceSampler.lean b/IGBlueprint/Lib/N22_1EntranceSampler.lean
+new file mode 100644
+index 0000000..f9d4c19
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1EntranceSampler.lean
+@@ -0,0 +1,121 @@
++import IGBlueprint.Lib.N22_1LiftIntensity
++import IGBlueprint.Lib.N22_1LiftGeometry
++import Mathlib.MeasureTheory.Measure.Count
++import IGBlueprint.Lib.N21_2Complete
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N21_3 N21_1Pair N25_2 LQGMetric
++
++/-- The joint absolute intensity is obtained by counting all lifts of the
++same normalized entrance sample and its single consistent time-zero field. -/
++def absoluteSampler (p : Seed) (F : EntranceSample→PlaneField) (z : EntranceSample×ℤ) : PlaneRay×PlaneField :=
++    (liftRay (entranceJoin p z.1).1 z.2,shift (F z.1) ((z.2:ℝ)*p.r))
++
++theorem measurable_absoluteSampler (p : Seed) {F : EntranceSample→PlaneField} (hF : Measurable F) :
++    Measurable (absoluteSampler p F) := by
++  have he : Measurable (fun x : EntranceSample×ℤ=>(entranceJoin p x.1).1) := measurable_fst.comp ((measurable_entranceJoin p).comp measurable_fst)
++  have hc (x : EntranceSample×ℤ) : (entranceJoin p x.1).1∈N20_0.planeCont := decodePlane_cont (x.1.1 0).1
++  have hr := measurable_liftRay he hc (measurable_snd : Measurable (Prod.snd : EntranceSample×ℤ→ℤ))
++  have hf : Measurable (fun z : EntranceSample×ℤ=>shift (F z.1) ((z.2:ℝ)*p.r)) := by
++    apply measurable_distOn_iff.2
++    intro φ
++    simp only [shift_apply_window]
++    exact ((measurable_distOn_apply φ).comp (hF.comp measurable_fst)).add
++      ((((measurable_of_countable (fun n : ℤ=>(n:ℝ))).comp measurable_snd).mul_const _).mul_const _)
++  exact hr.prodMk hf
++
++/-- The zero-cut selected lift is an actual section of the quotient field
++throughout the entrance assembly. -/
++theorem selectedZero_reduces (p : Seed) (hp : p.good) {Q : Measure EntranceSample} [IsProbabilityMeasure Q]
++    (hQ : ∀ n,(Q.map (sequenceCut n ∘ Prod.fst)).map Prod.fst=p.rayLaw)
++    (hTrans : ∀ᵐ x∂Q,∀ n,(x.1 (n+1)).1=(x.1 n).1 ∧
++        (x.1 n).2=shift (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x.1 (n+1)).2)
++          (normalHeight p (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).W 1)))
++    (hField : ∀ᵐ x∂Q,∀ n,restrictField (entranceWindow n) x.2=sequenceField p n x.1) :
++    ∀ᵐ x∂Q,reduceField p.r (selectedStopLift p (fun _=>0) x)=reduceField p.r x.2 := by
++  have hGen (n : ℕ) : ∀ᵐ x∂Q,(sequenceCut n x.1).1.generated := by
++    let U := sequenceCut n ∘ (Prod.fst : EntranceSample→EntranceSequence)
++    have hUm : Measurable U := (measurable_sequenceCut n).comp measurable_fst
++    exact ae_of_ae_map hUm.aemeasurable (ae_of_ae_map measurable_fst.aemeasurable ((hQ n).symm ▸ (rayLaw_planeLaw p hp).2.1.mono fun _ h=>h.1))
++  filter_upwards [ae_all_iff.2 hGen,hTrans,hField] with x hg ht hf
++  let n := ⌈-(0:ℝ)⌉₊
++  have hAbs := cutAbsoluteLift_restrict p hp n x (hg n) (assembly_exterior_eq p hp x.1 x.2 hg ht hf n)
++  let w := ((sequenceCut n x.1).1.inward (-(n:ℝ))).W ((0:ℝ)+n).toNNReal
++  obtain ⟨j,hj⟩ := normalTurn_int w
++  have hc : normalHeight p w=((-j:ℤ):ℝ)*p.r := by rw [normalHeight,hj];push_cast;field_simp
++  change reduceField p.r (shift (cutAbsoluteLift p n x) (normalHeight p w))=reduceField p.r x.2
++  rw [←hAbs.1,hc]
++  exact (Quot.sound ⟨-j,rfl⟩).symm
++
++/-- The absolute entrance pair has the unpinned whole-plane field marginal
++and all-time admissible marked geometry. Its total mass is an intensity. -/
++theorem absolute_entrance_marginal (p : Seed) (hp : p.good) {Q : Measure EntranceSample} [IsProbabilityMeasure Q]
++    (hQ : ∀ n,(Q.map (sequenceCut n ∘ Prod.fst)).map Prod.fst=p.rayLaw)
++    (hQs : Q.map Prod.snd=(wpField p.r).map (anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor))
++    {F : EntranceSample→PlaneField} (hF : Measurable F)
++    (hRed : ∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2)
++    {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→Fld ⊤} (hh : IsWholePlaneGFF h P) :
++    let J := ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)
++    J.map Prod.snd=(P.prod volume).map (model 1 h) ∧ SigmaFinite J ∧
++      ∀ᵐ x∂J,∀ t,x.1.canonicalTo t := by
++  intro J
++  have hM := measurable_absoluteSampler p hF
++  have hred : Measurable (reduceField (U:=⊤) p.r) := measurable_reduce _
++  have hR : Q.map (reduceField p.r ∘ F)=wpField p.r := by
++    change Q.map (fun x=>reduceField p.r (F x))=wpField p.r
++    rw [Measure.map_congr hRed]
++    change Q.map (reduceField p.r ∘ Prod.snd)=wpField p.r
++    rw [←Measure.map_map hred measurable_snd,hQs,Measure.map_map hred (measurable_anchorLift _ _),
++      show reduceField p.r ∘ anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor=id from funext fun g=>reduce_anchorLift _ _ g,Measure.map_id]
++  have hLaw : J.map Prod.snd=(P.prod volume).map (model 1 h) := by
++    rw [show J=ENNReal.ofReal p.r • (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F) from rfl,
++      Measure.map_smul _ measurable_snd.aemeasurable,Measure.map_map measurable_snd hM]
++    exact count_lift_eq_model hh (seed_r_pos hp) mass_entrancePlaneAnchor hF hR
++  refine ⟨hLaw,?_,?_⟩
++  · apply SigmaFinite.of_map _ measurable_snd.aemeasurable
++    rw [hLaw]
++    exact sigmaFinite_unpinned_model hh.measurable mass_entrancePlaneAnchor
++  · have he : Measurable (fun x : EntranceSample=>(entranceJoin p x).1) := measurable_fst.comp (measurable_entranceJoin p)
++    have hEq : Q.map (fun x : EntranceSample=>(entranceJoin p x).1)=p.rayLaw := by
++      change Q.map (Prod.fst ∘ sequenceCut 0 ∘ Prod.fst)=_
++      rw [←Measure.map_map measurable_fst ((measurable_sequenceCut 0).comp measurable_fst)]
++      exact hQ 0
++    have hCan := ae_of_ae_map he.aemeasurable (hEq.symm ▸ rayLaw_canonical p hp)
++    letI : StandardBorelSpace (PlaneCode×DiskField) := StandardBorelSpace.prod
++    letI : ∀ n : ℕ,MeasurableSpace (PlaneCode×DiskField) := fun _=>inferInstance
++    letI : ∀ n : ℕ,StandardBorelSpace (PlaneCode×DiskField) := fun _=>inferInstance
++    letI : StandardBorelSpace EntranceSequence := @StandardBorelSpace.pi_countable ℕ inferInstance (fun _=>PlaneCode×DiskField) (fun _=>inferInstance) (fun _=>StandardBorelSpace.prod)
++    letI : Nonempty EntranceSequence := ⟨fun _=>(default,0)⟩
++    letI : StandardBorelSpace EntranceSample := StandardBorelSpace.prod
++    have hi (i : ℤ) : ∀ᵐ z∂Q.map (fun x=>absoluteSampler p F (x,i)),∀ t,z.1.canonicalTo t := by
++      let R (x : N21_2.EntranceSample) := absoluteSampler p F (x,i)
++      have hRm : Measurable R := hM.comp measurable_prodMk_right
++      have hEm : Measurable (encodePlane ∘ (Prod.fst : PlaneRay×PlaneField→PlaneRay)) := measurable_encodePlane.comp measurable_fst
++      have hCont (x : N21_2.EntranceSample) : (R x).1∈N20_0.planeCont := liftRay_cont (decodePlane_cont (x.1 0).1) i
++      have hC' := ae_map_pred_standard (hEm.comp hRm) (p:=fun c=>∀ t,(decodePlane c).canonicalTo t)
++        (hCan.mono fun x hx t=>by
++          change (decodePlane (encodePlane (R x).1)).canonicalTo t
++          rw [decodePlane_encode (hCont x)]
++          exact liftRay_canonical (hx.2 t) i)
++      rw [←Measure.map_map hEm hRm] at hC'
++      have hCont' : ∀ᵐ z∂Q.map R,z.1∈N20_0.planeCont := (ae_map_iff hRm.aemeasurable (N20_0.measurableSet_planeCont.preimage measurable_fst)).2 (ae_of_all _ hCont)
++      filter_upwards [ae_of_ae_map hEm.aemeasurable hC',hCont'] with z hz hc
++      change ∀ t,(decodePlane (encodePlane z.1)).canonicalTo t at hz
++      rwa [decodePlane_encode hc] at hz
++    have hSum : (Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F)=
++        Measure.sum (fun i : ℤ=>Q.map (fun x=>absoluteSampler p F (x,i))) := by
++      rw [show (Measure.count : Measure ℤ)=Measure.sum Measure.dirac from rfl,Measure.prod_sum_right,Measure.map_sum hM.aemeasurable]
++      simp_rw [Measure.prod_dirac,Measure.map_map hM measurable_prodMk_right]
++      rfl
++    have hA : ∀ᵐ z∂(Q.prod (Measure.count : Measure ℤ)).map (absoluteSampler p F),∀ t,z.1.canonicalTo t := by
++      rw [hSum,Measure.ae_sum_iff]
++      exact hi
++    exact (Measure.AbsolutelyContinuous.smul_left Measure.AbsolutelyContinuous.rfl _).ae_le hA
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GivenSum.lean b/IGBlueprint/Lib/N22_1GivenSum.lean
+new file mode 100644
+index 0000000..28744ed
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GivenSum.lean
+@@ -0,0 +1,34 @@
++import IGBlueprint.Lib.N22_1GivenCount
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- A common conditional probability kernel remains a conditional
++kernel after countably many (possibly infinite total intensity) pieces
++are added. -/
++theorem given_sum {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
++    {ι : Type*} [Countable ι] {Q : ι→Measure Ω} {H : Ω→X} {F : Ω→Y}
++    (hH : Measurable H) (hF : Measurable F) (K : Kernel X Y) [IsMarkovKernel K]
++    (hQ : ∀ i,Given (Q i) H F K) : Given (Measure.sum Q) H F K := by
++  refine ⟨hH.aemeasurable,hF.aemeasurable,K.measurable.aemeasurable,ae_of_all _ fun _=>inferInstance,?_⟩
++  intro A B hA hB
++  change (Measure.sum Q) (H ⁻¹' A ∩ F ⁻¹' B)=_
++  rw [Measure.sum_apply _ ((hH hA).inter (hF hB)),Measure.restrict_sum _ (hH hA),lintegral_sum_measure]
++  congr 1
++  funext i
++  exact (hQ i).2.2.2.2 A B hA hB
++
++/-- A conditional law remains valid after multiplying a measure by a
++constant intensity. -/
++theorem given_scale {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
++    {Q : Measure Ω} {H : Ω→X} {F : Ω→Y} (hH : Measurable H) (hF : Measurable F)
++    (K : Kernel X Y) [IsMarkovKernel K] (hQ : Given Q H F K) (c : ℝ≥0∞) : Given (c • Q) H F K := by
++  refine ⟨hH.aemeasurable,hF.aemeasurable,K.measurable.aemeasurable,ae_of_all _ fun _=>inferInstance,?_⟩
++  intro A B hA hB
++  rw [Measure.smul_apply,Measure.restrict_smul,lintegral_smul_measure,hQ.2.2.2.2 A B hA hB,smul_eq_mul]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ReindexLaw.lean b/IGBlueprint/Lib/N22_1ReindexLaw.lean
+new file mode 100644
+index 0000000..54dc137
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ReindexLaw.lean
+@@ -0,0 +1,40 @@
++import IGBlueprint.Lib.N22_1Reindex
++import IGBlueprint.Lib.N22_1AnchoredLift
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0
++
++/-- Reindexing the absolute countable family at any deterministic past
++cut leaves its entire intensity invariant. -/
++theorem map_count_reindex {Ω Z : Type} [MeasurableSpace Ω] [MeasurableSpace Z]
++    {Q : Measure Ω} [SigmaFinite Q] {j : Ω→ℤ} (hj : Measurable j)
++    {F : Ω×ℤ→Z} (hF : Measurable F) :
++    (Q.prod Measure.count).map (fun z : Ω×ℤ=>F (z.1,z.2+j z.1))=(Q.prod Measure.count).map F := by
++  have hm : Measurable (fun z : Ω×ℤ=>(z.1,z.2+j z.1)) := measurable_fst.prodMk (measurable_snd.add (hj.comp measurable_fst))
++  change (Q.prod Measure.count).map (F ∘ (fun z : Ω×ℤ=>(z.1,z.2+j z.1)))=_
++  rw [←Measure.map_map hF hm,count_reindex hj]
++
++theorem map_count_fiber_ac {Ω Z : Type} [MeasurableSpace Ω] [MeasurableSpace Z]
++    {Q : Measure Ω} [SigmaFinite Q] {F : Ω×ℤ→Z} (hF : Measurable F) (i : ℤ) :
++    (Q.map (fun z=>F (z,i))) ≪ (Q.prod Measure.count).map F := by
++  have hle : (Measure.dirac i : Measure ℤ)≤Measure.count := by
++    change Measure.dirac i≤Measure.sum Measure.dirac
++    exact Measure.le_sum _ _
++  have hle' : Q.prod (Measure.dirac i)≤Q.prod Measure.count := Measure.prod_mono le_rfl hle
++  have h := (Measure.absolutelyContinuous_of_le hle').map hF
++  rwa [Measure.prod_dirac,Measure.map_map hF measurable_prodMk_right] at h
++
++/-- Consequently a stopping rule for the union of all absolute lifts is
++a stopping rule for every component with fixed anchor index. -/
++theorem recordStop_mono_ac {P Q : Measure PlaneRay} (hPQ : P≪Q) {τ : PlaneRay→ℝ}
++    (hτ : RecordStop Q PlaneRay.absolute τ) : RecordStop P PlaneRay.absolute τ := by
++  refine ⟨hτ.1.mono_ac hPQ,?_⟩
++  intro t
++  obtain ⟨B,hB,hEq⟩ := hτ.2 t
++  exact ⟨B,hB,hPQ.ae_le hEq⟩
++
++end IGBlueprint.Lib.N22_1

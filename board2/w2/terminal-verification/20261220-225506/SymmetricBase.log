@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N62_4.symmetric_disk_real_section' depends on axioms: [propext, Classical.choice, Quot.sound]

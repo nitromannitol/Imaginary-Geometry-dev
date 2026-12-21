@@ -1,0 +1,8 @@
+lq: slot 3 03:03Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveAnchorRead.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveAnchorRead.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030343-3939354-lean.log
+../../board2/lead/collar/N4_1PassiveAnchorRead.lean:29:53: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  fwdMap (fun s => W ↑s.toNNReal) ↑T ?m.170
+in the target expression
+  (re ∘ fwdMap W ↑T ∘ fun n => ↑a + step n * I) n =
+    (fun n => (fwdMap (fun s => W ↑s.toNNReal) (↑T) (↑a + step n * I)).re) n
+

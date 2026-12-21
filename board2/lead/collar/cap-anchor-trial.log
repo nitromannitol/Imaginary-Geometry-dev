@@ -1,0 +1,15 @@
+lq: slot 1 01:50Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapAnchor.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapAnchor.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-015044-3739499-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapAnchor.lean:29:8: error(lean.unknownIdentifier): Unknown identifier `N7_1C.trace_eq_range`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapAnchor.lean:49:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  OnePoint.some ⁻¹' OnePoint.some '' ?m.235
+in the target expression
+  pt ⁻¹' pt '' H \ S = H \ S
+
+C : Cap
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapAnchor.lean:51:37: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  OnePoint.some ⁻¹' OnePoint.some '' ?m.253
+in the target expression
+  points C.inside = pt ⁻¹' pt '' points C.inside
+
+C : Cap

@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N22_1.kernelEvalVar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.measurable_kernelEvalVar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.kernelEvalVar_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.kernelEvalCov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.measurable_kernelEvalCov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.kernelEvalCov_eq_plane' depends on axioms: [propext, Classical.choice, Quot.sound]

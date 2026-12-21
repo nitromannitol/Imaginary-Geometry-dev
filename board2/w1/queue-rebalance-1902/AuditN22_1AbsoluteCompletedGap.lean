@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteCompletedGap
+#print axioms IGBlueprint.Lib.N22_1.exists_absolute_completed_gap

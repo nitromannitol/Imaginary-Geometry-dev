@@ -1,0 +1,32 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1ReflectionRead.lean:37:8: error(lean.unknownIdentifier): Unknown identifier `integral_congr`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1ReflectionRead.lean:38:8: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N76_1ReflectionRead.lean:70:4: error: linarith failed to find a contradiction
+case pos.h1
+h : Fld dWin
+x r : ℝ
+n : ℕ
+hg : 0 < r ∧ closedBall (↑x) (r + (↑n + 1)⁻¹) ⊆ points dWin
+t : ℝ := (↑n + 1)⁻¹
+ht : 0 < t
+φ : Test dWin := circleTest (↑x) r n
+hsup : tsupport (circleKernel t (↑x, r)) ⊆ points dWin
+hφ : ∀ (z : ℂ), φ z = circleKernel t (↑x, r) z
+he : (fun z => φ (star z)) = ⇑φ
+hRef : (reflectedDisk h) φ = (h φ + h (asTest dWin fun z => φ (star z))) / √2
+h2 : √2 ^ 2 = 2
+a✝ : h φ + h φ < √2 * h φ * √2
+⊢ False
+failed
+'IGBlueprint.Lib.N76_1ReflectionRead.bump_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.real_kernel_conj' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.reflected_circleTerm' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.reflected_quantumCircle' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

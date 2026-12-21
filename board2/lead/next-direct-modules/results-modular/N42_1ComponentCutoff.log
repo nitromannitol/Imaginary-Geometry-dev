@@ -1,0 +1,10 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ComponentCutoff.lean:82:17: error: Type mismatch: After simplification, term
+  Tendsto.inner hconv hconv
+ has type
+  Tendsto (fun t => ⟪(covL hV hVH) (a t + b t), (covL hV hVH) (a t + b t)⟫) atTop (𝓝 ⟪(covL hV hVH) φ, (covL hV hVH) φ⟫)
+but is expected to have type
+  Tendsto (fun n => greenCov V (⇑(a n) + ⇑(b n)) (⇑(a n) + ⇑(b n))) atTop (𝓝 ⟪(covL hV hVH) φ, (covL hV hVH) φ⟫)
+'IGBlueprint.Lib.N42_1ComponentCutoff.exists_component_tests' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

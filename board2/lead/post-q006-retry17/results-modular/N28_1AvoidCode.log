@@ -1,0 +1,23 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1AvoidCode.lean:35:76: error: not a positivity goal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1AvoidCode.lean:55:8: error: Application type mismatch: The argument
+  isClosed_iInter fun p => isClosed_le continuous_const (Continuous.edist hz continuous_const)
+has type
+  IsClosed (⋂ i, {b | ?m.442 i ≤ edist (z b) (?m.455 i)})
+but is expected to have type
+  IsClosed fun v => ∀ (p : ℚ), radius m ≤ edist (z v) (a.η (min s ↑p))
+in the application
+  IsClosed.inter (isClosed_le continuous_const (Continuous.edist hz continuous_const))
+    (isClosed_iInter fun p => isClosed_le continuous_const (Continuous.edist hz continuous_const))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1AvoidCode.lean:93:58: error: Application type mismatch: The argument
+  min_le_left ?m.936 ?m.937
+has type
+  min ?m.936 ?m.937 ≤ ?m.936
+but is expected to have type
+  min s ↑u ∈ Iic s
+in the application
+  And.intro (min_le_left ?m.936 ?m.937)
+'IGBlueprint.Lib.N28_1AvoidCode.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.radius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.avoidCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1AvoidCode.avoidCode_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

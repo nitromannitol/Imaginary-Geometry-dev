@@ -1,0 +1,268 @@
+[ig-lead 4f0cd7b5] Prove stopped grounded field transport and separated collar reference laws.
+ Date: Sun Dec 20 08:23:08 2026 -0500
+ 17 files changed, 634 insertions(+), 556 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AeFst.lean
+ copy IGBlueprint/Lib/{N25_2CM.lean => N22_1CMCore.lean} (98%)
+ create mode 100644 IGBlueprint/Lib/N22_1CollarProduct.lean
+ copy IGBlueprint/Lib/{N25_2Cut.lean => N22_1CutCore.lean} (99%)
+ create mode 100644 IGBlueprint/Lib/N22_1EnergyCollar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1Factor.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundClip.lean
+ copy IGBlueprint/Lib/{N25_2Markov.lean => N22_1MarkovCore.lean} (99%)
+ create mode 100644 IGBlueprint/Lib/N22_1MaxGraph.lean
+ copy IGBlueprint/Lib/{N25_2.lean => N22_1MeasureCore.lean} (99%)
+ create mode 100644 IGBlueprint/Lib/N22_1SeamRatio.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StopPull.lean
+ rewrite IGBlueprint/Lib/N25_2.lean (99%)
+ rewrite IGBlueprint/Lib/N25_2CM.lean (97%)
+ rewrite IGBlueprint/Lib/N25_2Cut.lean (98%)
+ rewrite IGBlueprint/Lib/N25_2Markov.lean (96%)
+[ig-lead a6c97d7e] Prove compact prescription restriction and absolute Gaussian transfer identities.
+ Date: Sun Dec 20 08:36:06 2026 -0500
+ 15 files changed, 997 insertions(+), 149 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1AeMap.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientGaussian.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ConditionalGraph.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CurveParts.lean
+ create mode 100644 IGBlueprint/Lib/N22_1FieldChar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GaussianIntensity.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GreenPush.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PathExit.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneModel.lean
+ create mode 100644 IGBlueprint/Lib/N22_1Restrict.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamWeight.lean
+ create mode 100644 IGBlueprint/Lib/N22_1UnpinLift.lean
+ create mode 100644 IGBlueprint/Lib/N22_1UnpinPhase.lean
+[ig-lead aaf42452] Transport compact chart components and preserve thin-test mass.
+ Date: Sun Dec 20 08:28:07 2026 -0500
+ 4 files changed, 224 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2ChartComponents.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ChartFaces.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ContinuationFace.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ThinMass.lean
+[ig-lead 12018ca1] Separate the finite and outgoing real boundary arcs at a landing.
+ Date: Sun Dec 20 08:35:01 2026 -0500
+ 4 files changed, 216 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2BoundaryArcs.lean
+ create mode 100644 IGBlueprint/Lib/N59_2BoundarySplit.lean
+ create mode 100644 IGBlueprint/Lib/N59_2LandingArithmetic.lean
+ create mode 100644 IGBlueprint/Lib/N59_2RealBoundary.lean
+[ig-lead c0a54129] Identify the outgoing crosscut face and every disjoint continuation.
+ Date: Sun Dec 20 08:37:06 2026 -0500
+ 1 file changed, 139 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2CrosscutDirection.lean
+[ig-lead 4bb2634a] Prove the topological image-cap and both terminal weight profiles.
+ Date: Sun Dec 20 08:28:12 2026 -0500
+ 2 files changed, 194 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2MappedCap.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ProfileHeight.lean
+[ig-lead 29a02ad4] Prove actual pocket threshold profiles and fixed physical graph comparison.
+ Date: Sun Dec 20 08:36:49 2026 -0500
+ 8 files changed, 620 insertions(+), 41 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_2FixedGraph.lean
+ create mode 100644 IGBlueprint/Lib/N5_2InverseLift.lean
+ create mode 100644 IGBlueprint/Lib/N5_2MappedFlared.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PhysicalCapFamily.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketProfile.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketTerminalLaw.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ThresholdProfile.lean
+[ig-lead 82efbdea] Identify the absolute entrance intensity and its integer lift transport.
+ Date: Sun Dec 20 08:41:27 2026 -0500
+ 5 files changed, 230 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1IntensityConvolution.lean
+ create mode 100644 IGBlueprint/Lib/N22_1LiftIntensity.lean
+ create mode 100644 IGBlueprint/Lib/N22_1LiftTransport.lean
+ create mode 100644 IGBlueprint/Lib/N22_1Reindex.lean
+ create mode 100644 IGBlueprint/Lib/N22_1UnpinnedLaw.lean
+[ig-lead df42b767] Transport absolute bank means and conditional laws along integer lifts.
+ Date: Sun Dec 20 08:45:31 2026 -0500
+ 2 files changed, 132 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1GivenCount.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RayLift.lean
+[ig-lead f4125a29] Prove the absolute plane collar comparison and completed Gaussian energy independence.
+ Date: Sun Dec 20 08:51:34 2026 -0500
+ 9 files changed, 580 insertions(+), 154 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1EnergyOrthogonal.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GaussianEnergy.lean
+ create mode 100644 IGBlueprint/Lib/N22_1IntensityMixture.lean
+ create mode 100644 IGBlueprint/Lib/N22_1LiftGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PastLift.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneCollar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneLocal.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneSplit.lean
+[ig-lead ecda27f7] Recover absolute stopped histories from their anchored quotient records.
+ Date: Sun Dec 20 08:53:26 2026 -0500
+ 1 file changed, 106 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AnchoredLift.lean
+[ig-lead f44d9d02] Verify the pocket chart comparison, conditional kernel, and physical record transfer.
+ Date: Sun Dec 20 08:55:16 2026 -0500
+ 13 files changed, 895 insertions(+), 2 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_2BoundaryLimits.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ConditionalPocket.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FieldMatch.lean
+ create mode 100644 IGBlueprint/Lib/N5_2MapCapGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N5_2MappedNest.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketBoundaryRead.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketInverse.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketLanding.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketReflection.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketSafe.lean
+ create mode 100644 IGBlueprint/Lib/N5_2RestrictedLaunch.lean
+ create mode 100644 IGBlueprint/Lib/N5_2SegmentTransfer.lean
+[ig-lead 660d4986] Identify exact entrance bank means and the marked record projection.
+ Date: Sun Dec 20 09:16:41 2026 -0500
+ 3 files changed, 153 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CollarProjection.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExactBankMean.lean
+ create mode 100644 IGBlueprint/Lib/N22_1MarkedRecord.lean
+[ig-lead ae312120] Identify the absolute entrance intensity and the supported energy range.
+ Date: Sun Dec 20 10:34:48 2026 -0500
+ 4 files changed, 253 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1EnergyRange.lean
+ create mode 100644 IGBlueprint/Lib/N22_1EntranceSampler.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenSum.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReindexLaw.lean
+[ig-lead 33a48ec4] Verify seed avoidance, strict readiness, and physical cap construction.
+ Date: Sun Dec 20 10:39:40 2026 -0500
+ 7 files changed, 550 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2BaseReady.lean
+ create mode 100644 IGBlueprint/Lib/N5_2CenterField.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ConnectedPrefix.lean
+ create mode 100644 IGBlueprint/Lib/N5_2EntryAvoid.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FiniteSimple.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FirstBank.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketImageCap.lean
+[ig-lead f1dea7f2] Verify conditional bank hitting and real terminal readings.
+ Date: Sun Dec 20 10:39:48 2026 -0500
+ 6 files changed, 410 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2LocalBankLaw.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PairedComparison.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketImageNest.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketReady.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PriorSafe.lean
+ create mode 100644 IGBlueprint/Lib/N5_2StrictRealRead.lean
+[ig-lead 524cf7aa] Verify measurable first contact, pocket clocks, and buffered comparison.
+ Date: Sun Dec 20 10:39:56 2026 -0500
+ 5 files changed, 453 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2ClockRead.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FirstContactMeasure.lean
+ create mode 100644 IGBlueprint/Lib/N5_2IncidentMeasure.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketBuffer.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketMatch.lean
+[ig-lead cfabdd67] Prove calibrated hull arguments and connected boundary fibers.
+ Date: Sun Dec 20 10:46:16 2026 -0500
+ 2 files changed, 243 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2HullArgument.lean
+ create mode 100644 IGBlueprint/Lib/N59_2TipFiber.lean
+[ig-lead 32a70a93] Preserve conditional laws under observation dependent changes of measure.
+ Date: Sun Dec 20 10:52:19 2026 -0500
+ 1 file changed, 40 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1GivenWeight.lean
+[ig-lead 98e0ac95] Construct absolute entrance and anchored stopping samplers with exact conditional laws.
+ Date: Sun Dec 20 10:54:38 2026 -0500
+ 2 files changed, 161 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AnchorSampler.lean
+ create mode 100644 IGBlueprint/Lib/N22_1EntranceAbsolute.lean
+[ig-lead e1b3f1b7] Transport common observation predictors and represented means.
+ Date: Sun Dec 20 10:55:10 2026 -0500
+ 2 files changed, 80 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CommonPredictor.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RepShift.lean
+[ig-lead ae792792] Construct marked conditional kernels, sigma finite disintegration, grounded sources and stopped center continuation.
+ Date: Sun Dec 20 10:57:35 2026 -0500
+ 5 files changed, 397 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CenterContinuation.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundSource.lean
+ create mode 100644 IGBlueprint/Lib/N22_1IndexedGiven.lean
+ create mode 100644 IGBlueprint/Lib/N22_1MarkedKernel.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SigmaDisintegrate.lean
+[ig-lead 5dafb020] Prove uniform chart estimates and local deck geometry.
+ Date: Sun Dec 20 10:58:16 2026 -0500
+ 8 files changed, 501 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N59_2BoundaryCorrection.lean
+ create mode 100644 IGBlueprint/Lib/N59_2BoundaryFiberAnalytic.lean
+ create mode 100644 IGBlueprint/Lib/N59_2CompactInjection.lean
+ create mode 100644 IGBlueprint/Lib/N59_2CompositionIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N59_2ContinuationAccess.lean
+ create mode 100644 IGBlueprint/Lib/N59_2DeckSphere.lean
+ create mode 100644 IGBlueprint/Lib/N59_2SlitTip.lean
+ create mode 100644 IGBlueprint/Lib/N59_2SobolevNormalization.lean
+[ig-lead 4cfe45bd] Verify finite flow completion and the reversed pocket geometry.
+ Date: Sun Dec 20 10:56:03 2026 -0500
+ 7 files changed, 746 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2CompletionData.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FiniteExtension.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FlowCompletion.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketPrefix.lean
+ create mode 100644 IGBlueprint/Lib/N5_2RayGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ReversePocket.lean
+[ig-lead 898402b2] Verify the measurable incident pocket and joint bank law.
+ Date: Sun Dec 20 10:56:18 2026 -0500
+ 9 files changed, 1010 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2BankTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N5_2BaseMeasure.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ConditionalBank.lean
+ create mode 100644 IGBlueprint/Lib/N5_2IncidentRead.lean
+ create mode 100644 IGBlueprint/Lib/N5_2JointBank.lean
+ create mode 100644 IGBlueprint/Lib/N5_2MeasuredPocket.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketBufferSelection.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketFromFit.lean
+ create mode 100644 IGBlueprint/Lib/N5_2SafeComparison.lean
+[ig-lead 5c42d50e] Verify conditional closing exclusion and chronological contact.
+ Date: Sun Dec 20 10:56:26 2026 -0500
+ 8 files changed, 711 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2ActualEvents.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ChronologicalContact.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ClosingExclusion.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ConditionalClosing.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FiniteLocalLaw.lean
+ create mode 100644 IGBlueprint/Lib/N5_2FullSafeTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N5_2JointClosing.lean
+ create mode 100644 IGBlueprint/Lib/N5_2PocketTotals.lean
+[ig-lead 2c26924b] Prove that changing one coordinate of a product law to an absolutely continuous law keeps absolute continuity.
+ Date: Sun Dec 20 10:57:50 2026 -0500
+ 1 file changed, 102 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Product.lean
+[ig-lead 0eff7d76] Prove absolute continuity of image laws from countably many agreeing couplings.
+ Date: Sun Dec 20 10:57:50 2026 -0500
+ 1 file changed, 102 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4AC.lean
+[ig-lead 1ffc48a8] Give equal parts of two simple curves an increasing time correspondence.
+ Date: Sun Dec 20 10:57:50 2026 -0500
+ 1 file changed, 157 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Retime.lean
+[ig-lead 6659daae] Prove the holder law clauses of 6.4 from the one-sided cumulative hypotheses.
+ Date: Sun Dec 20 10:57:50 2026 -0500
+ 1 file changed, 274 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Holder.lean
+[ig-lead 8effba70] Transfer the unchanged pockets of two holders with the same ends.
+ Date: Sun Dec 20 10:57:50 2026 -0500
+ 1 file changed, 402 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Transfer.lean
+[ig-lead 751995f8] Write a holder law as the pasted image of its product law of pieces.
+ Date: Sun Dec 20 10:57:50 2026 -0500
+ 1 file changed, 129 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Paste.lean
+[ig-lead 16b8eaa6] Reduce the 6.4 common part to a common part of the two changed pocket laws.
+ Date: Sun Dec 20 10:57:50 2026 -0500
+ 1 file changed, 124 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Common.lean
+[ig-lead 6a673303] Prove equal-angle chronological pocket contact and complete launch reduction
+ Date: Sun Dec 20 11:06:53 2026 -0500
+ 3 files changed, 402 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_2Complete.lean
+ create mode 100644 IGBlueprint/Lib/N5_2ContactInput.lean
+ create mode 100644 IGBlueprint/Lib/N5_2InteriorContact.lean
+[ig-lead 38966303] Close frozen node 5.2 by actual equal-angle launch comparison
+ Date: Sun Dec 20 11:41:25 2026 -0500
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+[ig-lead a210ec5d] Reduce the proper exit clause of node 23.1 to a standard Borel stopped plane representation of the exit law.
+ Date: Sun Dec 20 11:36:51 2026 -0500
+ 1 file changed, 345 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1ExitTransfer.lean
+[ig-lead 468f846a] Allow node 6.3 merger couplings to match the chord law only up to absolute continuity on their piece.
+ Date: Sun Dec 20 11:40:24 2026 -0500
+ 1 file changed, 87 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3MergeAC.lean

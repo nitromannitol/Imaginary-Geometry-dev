@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N42_1StepProgress.flow_index_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StepProgress.walk_index_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StepProgress.step_index_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StepProgress.step_rank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StepProgress.progress_of_branches' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1RealInnovationRecover
+#print axioms IGBlueprint.Lib.N22_1.real_innovation_recover_zero

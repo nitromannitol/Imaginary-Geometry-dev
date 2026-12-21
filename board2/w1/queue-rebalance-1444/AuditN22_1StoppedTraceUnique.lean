@@ -1,0 +1,4 @@
+import IGBlueprint.Lib.N22_1StoppedTraceUnique
+#print axioms IGBlueprint.Lib.N22_1.trace_distance_of_shared_prefix
+#print axioms IGBlueprint.Lib.N22_1.trace_unique_of_shared_prefix
+#print axioms IGBlueprint.Lib.N22_1.stopped_unique_of_shared_prefix

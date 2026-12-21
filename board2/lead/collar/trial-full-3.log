@@ -1,0 +1,17 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 113G, need 20G) 01:33Z
+lq: slot 2 01:33Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-013346-3688198-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:125:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (600000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:281:30: warning: Variable name `hq` is not explicitly referenced.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:323:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N4_1.SharedSlab.slice_increment'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:999:11: error: invalid 'by' tactic, expected type has not been provided
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/TrialSlabFull.lean:1006:53: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  cut T u.toNNReal
+in the target expression
+  ((fun t => p.a (cut T t)) ^ 2) u.toNNReal ≤ D
+
+case refine_6

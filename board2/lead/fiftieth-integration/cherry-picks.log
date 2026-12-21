@@ -1,0 +1,14 @@
+[ig-lead 34a8a005] Establish zero collision occupation, reciprocal integrability, and the local force identity.
+ Date: Sun Dec 20 05:57:20 2026 -0500
+ 11 files changed, 908 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3AngleLimits.lean
+ create mode 100644 IGBlueprint/Lib/N21_3AngleReg.lean
+ create mode 100644 IGBlueprint/Lib/N21_3GapInv.lean
+ create mode 100644 IGBlueprint/Lib/N21_3GapOccupation.lean
+ create mode 100644 IGBlueprint/Lib/N21_3InteriorDerivative.lean
+ create mode 100644 IGBlueprint/Lib/N21_3InteriorForce.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SmallBracket.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SmallBracketLimit.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SqrtBound.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SqrtReg.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SqrtRegSize.lean

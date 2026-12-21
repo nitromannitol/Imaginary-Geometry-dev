@@ -1,0 +1,622 @@
+commit 7513b8ffde152f3a82394ae8105fc2956cad16e6
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:08:41 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:08:41 2026 -0500
+
+    Prove full-holder collar decay and positive intermediate drift tools
+
+diff --git a/IGBlueprint/Lib/N3_2UnionCollar.lean b/IGBlueprint/Lib/N3_2UnionCollar.lean
+new file mode 100644
+index 0000000..6e04515
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2UnionCollar.lean
+@@ -0,0 +1,122 @@
++import IGBlueprint.Lib.N3_2UnionKernel
++import InteractingSLE.Spec.Supplement.RetZoneHist
++import InteractingSLE.Spec.Supplement.RetZoneMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Sec7 InteractingSLE.Restart
++open InteractingSLE.Restart.RetAux79 InteractingSLE.Sec7.Lemma76F
++open InteractingSLE.LocalSets InteractingSLE.Supp9B LQGMetric QuantumZipper
++open InteractingSLE.RLC.RetZone
++
++/-- The duplicated first-prefix history is a deterministic read of the
++retained pair history, independently of the auxiliary cap. -/
++theorem retSigma76_duplicate_left_le {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
++    (L R : Ω → ℝ≥0 → ℂ) (ζL ζR : Ω → ℝ≥0∞) (s r : ℝ≥0) :
++    retSigma76 P L L ζL ζL s s ≤ retSigma76 P L R ζL ζR s r := by
++  have he : retHist76 L L ζL ζL s s=(fun p : KHist×KHist=>(p.1,p.1)) ∘ retHist76 L R ζL ζR s r := by
++    funext ω
++    have h := khist_capped_eq (lt_capR_left s s) (lt_capR_left s r) (L ω) (ζL ω)
++    exact Prod.ext h h
++  have hle : MeasurableSpace.comap (retHist76 L L ζL ζL s s) inferInstance ≤ MeasurableSpace.comap (retHist76 L R ζL ζR s r) inferInstance := by
++    rw [he]
++    exact ((measurable_fst.prodMk measurable_fst).comp (comap_measurable _)).comap_le
++  exact inf_le_inf_left mΩ (StagedEntrance.aeSigma_le_aeSigma (hle.trans (le_aeSigma _ P)))
++
++/-- A finite holder prefix has a harmonic conditional mean; the difference
++from the full-holder union mean vanishes along every cleared collar in
++its mapping-out chart. This applies even if the union has bounded pockets. -/
++theorem actual_full_holder_collar {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {k : ℝ} (hk : flowing k) {D : Steps} (hD : D.valid)
++    {f : Ω → HField} (hG : IsGFFWithBoundaryData P f D.value D.changes)
++    {x θ : ℝ} {L R : Ω → ℝ≥0 → ℂ} {ζL ζR : Ω → ℝ≥0∞}
++    (hL : IsFlowLine k D.value D.changes x θ P f L ζL)
++    (hTop : ∀ᵐ ω ∂P,ζL ω=⊤)
++    {u₀ : ℂ → ℝ} (hu₀ : IsBoundedHarmonicExtension D.value D.changes u₀)
++    {r : ℝ≥0} {K : Ω → Set ℂ} {g : Ω → HField} (hKm : Measurable[_,hittingSigma] K)
++    (hKae : ∀ᵐ ω ∂P,K ω=(range (L ω) ∪ R ω '' Icc 0 r)∩H)
++    (hKloc : IsLocalSet K (WholeField.centredField f u₀) P)
++    (hKmark : WholeField.IsHistoryAvoidanceLocal (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) K (WholeField.centredField f u₀) P)
++    (hg : IsLocalSetMean K (WholeField.centredField f u₀) P g) (s : ℕ) :
++    ∃ (K₂ : Ω → Set ℂ) (g₂ : Ω → HField),
++      Measurable[_,hittingSigma] K₂ ∧ (∀ᵐ ω ∂P,K₂ ω=L ω '' Icc 0 s∩H) ∧
++      IsLocalSetMean K₂ (WholeField.centredField f u₀) P g₂ ∧
++      ∀ᵐ ω ∂P,∃ u : ℂ → ℝ,InnerProductSpace.HarmonicOnNhd u (H\K ω) ∧
++        (∀ φ : TestOn upperHalfPlaneOpens,tsupport φ ⊆ H\K ω → g ω φ-g₂ ω φ=∫ z,u z*φ z) ∧
++        ∀ y ρ : ℝ,0<ρ → 
++          (∀ z∈H\fillH (L ω '' Icc 0 s),ConformalImage.mapOut (fillH (L ω '' Icc 0 s)) z∈ball (y:ℂ) ρ → z∉K ω) → 
++          ∀ F : Filter ℂ,F ≤ 𝓟 (H\fillH (L ω '' Icc 0 s)) → 
++            Tendsto (ConformalImage.mapOut (fillH (L ω '' Icc 0 s))) F (𝓝 (y:ℂ)) → Tendsto u F (𝓝 0) := by
++  classical
++  obtain ⟨Lc,hc,hm,h0,_,ha,_,_⟩ := exists_capped_version AuditFix.ContactInputs.lemma75 hk.1 hk.2 hD hG hL u₀ (capR s s)
++  obtain ⟨Lgood,Lgood',_,_,_,_,hag,hag',hloc⟩ :=
++    exists_cstUnion_local_retSigma76 AuditFix.ContactInputs.lemma75 hk.1 hk.2 hD hG hL hL hu₀ s s
++  let A₂ : Ω → Set ℂ := fun ω=>(Lc ω '' Icc 0 s)∩H
++  have hA₂eq : A₂=cstUnion Lc Lc s s := by funext ω; rw [cstUnion_eq,union_self]; rfl
++  have hA₂ae : ∀ᵐ ω ∂P,cstUnion Lgood Lgood' s s ω=A₂ ω := by
++    filter_upwards [ha,hag,hag'] with ω h₁ h₂ h₃
++    have hEq : Lgood ω=Lc ω := funext fun t=>(h₂ t).trans (h₁ t).symm
++    have hEq' : Lgood' ω=Lc ω := funext fun t=>(h₃ t).trans (h₁ t).symm
++    rw [cstUnion_eq,hEq,hEq',union_self]; rfl
++  have hmark := hloc.congr_set hA₂ae
++  have hA₂m : Measurable[retSigma76 P L L ζL ζL s s,hittingSigma] A₂ := by
++    rw [hA₂eq]
++    exact cstUnion_measurable_retSigma76 hc hc hm hm ha ha
++  have hsmallLe : retSigma76 P L L ζL ζL s s ≤ (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) :=
++    (retSigma76_duplicate_left_le P L R ζL ζR s r).trans (le_iSup (fun n : ℕ=>retSigma76 P L R ζL ζR n r) s)
++  have hlargeLe : (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) ≤ mΩ := iSup_le fun n=>retSigma76_le P L R ζL ζR n r
++  have hA₂mΩ := hA₂m.mono (hsmallLe.trans hlargeLe) le_rfl
++  have hA₂loc : IsLocalSet A₂ (WholeField.centredField f u₀) P := by
++    rw [hA₂eq]
++    exact isLocalSet_cstUnion_of_isFlowLine AuditFix.ContactInputs.lemma75 hk.1 hk.2 hD hG hL hL hu₀
++      (capR s s) s s ha ha
++  have hzero := isZeroBoundaryGFF_centredField_of_isGFFWithBoundaryData hG hu₀
++  obtain ⟨g₂,hg₂⟩ := IsLocalSet.exists_isLocalSetMean hzero hA₂mΩ hA₂loc
++  have htrace : ∀ᵐ ω ∂P, Lc ω '' Icc 0 s=L ω '' Icc 0 s := by
++    filter_upwards [ha,hTop] with ω hω htop
++    apply image_congr; intro t ht
++    rw [hω t,capTime_of_le]
++    rw [htop,top_inf_eq]
++    exact_mod_cast ht.2.trans (lt_capR_left s s).le
++  have hclosed : ∀ᵐ ω ∂P,(K ω ⊆ H ∧ IsOpen (H\K ω)) ∧ (A₂ ω ⊆ H ∧ IsOpen (H\A₂ ω)) ∧ A₂ ω ⊆ K ω := by
++    filter_upwards [hKloc.2.1,hA₂loc.2.1,htrace,hKae] with ω h₁ h₂ he hK
++    refine ⟨h₁,h₂,?_⟩
++    change (Lc ω '' Icc 0 s)∩H ⊆ K ω
++    rw [he,hK]
++    exact inter_subset_inter_left _ ((image_subset_range _ _).trans subset_union_left)
++  have hA₂le := hA₂m.comap_le.trans (hsmallLe.trans (le_sup_right (a:=MeasurableSpace.comap K hittingSigma) (b:=(⨆ n : ℕ,retSigma76 P L R ζL ζR n r))))
++  have hrec : ∀ t ≤ (s:ℝ≥0),Measurable[retSigma76 P L L ζL ζL s s] (fun ω=>Lc ω t) := fun t ht=>measurable_capped_left_retSigma76 hc hm ha ht
++  have hKc (ω : Ω) : IsCompact (Lc ω '' Icc 0 s) := isCompact_Icc.image (hc ω)
++  have hKp (ω : Ω) : IsPreconnected (Lc ω '' Icc 0 s ∪ lowerHalf) :=
++    (isPreconnected_Icc.image _ (hc ω).continuousOn).union (Lc ω 0) ⟨0,⟨le_rfl,zero_le⟩,rfl⟩
++      (by show (Lc ω 0).im ≤ 0; rw [h0 ω]; simp) InteractingSLE.isPreconnected_lowerHalf
++  have hHull (ω : Ω) : IsHPHull (fillH (Lc ω '' Icc 0 s)) := isHPHull_fillH_of_isPreconnected (hKc ω).isBounded (hKp ω)
++  have hKdy := @isDyadicHitMeasurable_prefix Ω (retSigma76 P L L ζL ζL s s) Lc s hc hrec
++  have hchart : ∀ᵐ ω ∂P,IsChartSetting (H\fillH (Lc ω '' Icc 0 s)) (H\A₂ ω)
++      (ConformalImage.mapOut (fillH (Lc ω '' Icc 0 s))) ∧
++      ∃ M : ℝ,∀ z∈H\fillH (Lc ω '' Icc 0 s),‖ConformalImage.mapOut (fillH (Lc ω '' Icc 0 s)) z-z‖ ≤ M := by
++    refine Eventually.of_forall fun ω=>?_
++    have hO : H\A₂ ω=H\(Lc ω '' Icc 0 s) := by
++      ext z; simp [A₂]
++    have hMO := ConformalImage.isMapOut_mapOut (hHull ω)
++    rw [hO]
++    exact ⟨{isOpen_D:=isOpen_H_diff_fillH (hKc ω).isBounded
++            isOpen_O:=QuantumZipper.isOpen_H.sdiff (hKc ω).isClosed
++            subset_O:=HalfPlaneSep.H_diff_fillH_subset_H_diff (hKc ω).isClosed
++            O_subset:=sdiff_subset
++            comp:=fun z hz=>HalfPlaneSep.connectedComponentIn_subset_H_diff_fillH (hKc ω).isClosed hz
++            conf:=hMO.1},IsMapOut.exists_norm_sub_le (hHull ω) hMO⟩
++  have hdec := ae_tendsto_zero_of_history hzero hKm hA₂mΩ hlargeLe hsmallLe hKmark hmark
++    (hA₂le.trans (le_aeSigma _ P)) hclosed hg hg₂ hchart
++    (fun q=>@Restart.measurableSet_mem_H_diff_fillH Ω (retSigma76 P L L ζL ζL s s) _ hKdy hKc q)
++    (fun q=>@Restart.measurable_indicator_mapOut Ω (retSigma76 P L L ζL ζL s s) _ hKdy hKc hKp q)
++  refine ⟨A₂,g₂,hA₂mΩ,?_,hg₂,?_⟩
++  · exact htrace.mono fun ω e=>by change (Lc ω '' Icc 0 s)∩H=_; rw [e]
++  · filter_upwards [htrace,hdec] with ω he hω
++    simpa only [he,IGBlueprint.H] using hω
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2UnionHolders.lean b/IGBlueprint/Lib/N3_2UnionHolders.lean
+new file mode 100644
+index 0000000..9f1a333
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2UnionHolders.lean
+@@ -0,0 +1,59 @@
++import IGBlueprint.Lib.N3_2UnionMarks
++import IGBlueprint.Lib.PathMeasurable
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Sec7 InteractingSLE.Restart
++open InteractingSLE.Restart.RetAux79 InteractingSLE.Sec7.Lemma76F
++open InteractingSLE.LocalSets InteractingSLE.Supp9B LQGMetric QuantumZipper
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- The full holder's actual completed directed curve is measurable up to
++null sets for the increasing retained histories, by recovering its entire
++finite clock and then the canonical completed curve. -/
++theorem completed_holder_measurable_retained {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℝ} (hk : flowing k) {D : Steps} (hD : D.valid)
++    {f : Ω→HField} (hG : IsGFFWithBoundaryData P f D.value D.changes)
++    {x θ : ℝ} {L R : Ω→ℝ≥0→ℂ} {ζL ζR : Ω→ℝ≥0∞}
++    (hL : IsFlowLine k D.value D.changes x θ P f L ζL)
++    (hTop : ∀ᵐ ω ∂P,ζL ω=⊤) (hProper : ∀ᵐ ω ∂P,IsProperCurve (L ω))
++    (u₀ : ℂ→ℝ) (r : ℝ≥0) :
++    Measurable[aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P]
++      (fun ω=>completedTrace (L ω) ⊤) := by
++  have ht (t : ℝ≥0) : Measurable[aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P] (fun ω=>L ω t) := by
++    obtain ⟨n,hn⟩ := exists_nat_ge (t:ℝ)
++    have htn : t≤(n:ℝ≥0) := by exact_mod_cast hn
++    obtain ⟨Lc,hc,hm,_,_,ha,_,_⟩ := exists_capped_version AuditFix.ContactInputs.lemma75 hk.1 hk.2 hD hG hL u₀ (capR n r)
++    have hmeas : Measurable[(⨆ n : ℕ,retSigma76 P L R ζL ζR n r)] (fun ω=>Lc ω t) :=
++      (measurable_capped_left_retSigma76 (η₂:=R) (ζ₂:=ζR) hc hm ha htn).mono (le_iSup (fun n : ℕ=>retSigma76 P L R ζL ζR n r) n) le_rfl
++    apply WholeField.measurable_aeSigma_of_ae_eq' hmeas
++    filter_upwards [ha,hTop] with ω hω htop
++    rw [hω t,capTime_of_le]
++    rw [htop,top_inf_eq]
++    exact_mod_cast htn.trans (lt_capR_left n r).le
++  let F : Ω→RawCurve := fun ω=>Classical.epsilon (fun p : RawCurve=>∀ t : unitInterval,p t=N5_2.ctFun (L ω) ⊤ t)
++  have hF (t : unitInterval) : Measurable[aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P] (fun ω=>F ω t) := by
++    have hct : Measurable[aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P] (fun ω=>N5_2.ctFun (L ω) ⊤ t) := by
++      by_cases h : (t:ℝ)<1
++      · have he : (fun ω=>N5_2.ctFun (L ω) ⊤ t)=(fun ω=>pt (L ω ((t:ℝ)/(1-(t:ℝ))).toNNReal)) := by
++          funext ω; simp [N5_2.ctFun,h]
++        rw [he]
++        exact PathMeasurable.measurable_pt.comp (ht _)
++      · have he : (fun ω=>N5_2.ctFun (L ω) ⊤ t)=(fun _ : Ω=>pole) := by
++          funext ω; simp [N5_2.ctFun,h]
++        rw [he]; exact measurable_const
++    have ha : (fun ω=>F ω t)=ᵐ[P] fun ω=>N5_2.ctFun (L ω) ⊤ t := by
++      filter_upwards [hProper] with ω hω
++      exact N1_2.ofFun_spec (N5_2.continuousOn_ctFun ⟨hω.1.continuousOn,fun _=>N1_1.tendsto_pole_of_norm hω.2.2.2⟩) t
++    have h := WholeField.measurable_aeSigma_of_ae_eq' hct ha
++    exact h.mono (StagedEntrance.aeSigma_le_aeSigma (mΩ:=mΩ) (show aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P≤aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P from le_rfl)) le_rfl
++  have hFm : Measurable[aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P] F := by
++    letI : MeasurableSpace Ω := aeSigma (⨆ n : ℕ,retSigma76 P L R ζL ζR n r) P
++    exact ContinuousMap.measurable_iff_eval.2 hF
++  exact CurveBorel.continuous_ofRaw.measurable.comp hFm
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanClip.lean b/IGBlueprint/Lib/N3_2ZhanClip.lean
+new file mode 100644
+index 0000000..6bb9762
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanClip.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N3_2ZhanSmooth
++import IGBlueprint.Lib.N3_2ZhanODEVector
++import Mathlib.Analysis.Calculus.ContDiff.RCLike
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped ContDiff NNReal
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- In the coordinates X = p₁−ξ and D = p₂−p₁, the stochastic
++intermediate evolution has all its noise in X and this ordinary drift. -/
++def intermediateGapDrift (k ρ : ℝ) (z : ℝ×ℝ) : ℝ×ℝ :=
++  (2/z.1-intermediateJ k ρ z.1 (z.1+z.2),-2*z.2/(z.1*(z.1+z.2)))
++
++/-- The drift is continuously differentiable in every compact positive
++rectangle, by the actual smooth Euler factor. -/
++theorem intermediateGapDrift_contDiffOn {k ρ ε M N : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hε : 0<ε) :
++    ContDiffOn ℝ 1 (intermediateGapDrift k ρ) (Icc ε M×ˢIcc ε N) := by
++  let S : Set (ℝ×ℝ) := Icc ε M×ˢIcc ε N
++  have hX : ContDiffOn ℝ 1 (fun z : ℝ×ℝ=>z.1) S := contDiff_fst.contDiffOn
++  have hD : ContDiffOn ℝ 1 (fun z : ℝ×ℝ=>z.2) S := contDiff_snd.contDiffOn
++  have hY := hX.add hD
++  have hpos (z : ℝ×ℝ) (hz : z∈S) : 0<z.1 ∧ 0<z.1+z.2 := ⟨hε.trans_le hz.1.1,by linarith [hz.1.1,hz.2.1]⟩
++  have hQ : ContDiffOn ℝ 1 (fun z : ℝ×ℝ=>z.1/(z.1+z.2)) S := hX.div hY (fun z hz=>(hpos z hz).2.ne')
++  have hR : MapsTo (fun z : ℝ×ℝ=>z.1/(z.1+z.2)) S (Ioo (-1:ℝ) 1) := by
++    intro z hz
++    exact ⟨by linarith [div_nonneg (hpos z hz).1.le (hpos z hz).2.le],(div_lt_one (hpos z hz).2).2 (by linarith [hz.2.1])⟩
++  obtain ⟨hU,hUp⟩ := intermediateU_smooth_positive hk hk4 hρ
++  have hU₁ : ContDiffOn ℝ 1 (intermediateU k ρ) (Ioo (-1:ℝ) 1) := hU.of_le (by simp)
++  have hU₂ : ContDiffOn ℝ 1 (deriv (intermediateU k ρ)) (Ioo (-1:ℝ) 1) := hU.deriv_of_isOpen isOpen_Ioo (by simp)
++  have hUf := hU₁.comp hQ hR
++  have hUdf := hU₂.comp hQ hR
++  have hU0 (z : ℝ×ℝ) (hz : z∈S) : intermediateU k ρ (z.1/(z.1+z.2))≠0 := (hUp _ (hR hz)).ne'
++  have hG : ContDiffOn ℝ 1 (fun z : ℝ×ℝ=>intermediateG k ρ (z.1/(z.1+z.2))) S := by
++    have hρc : ContDiffOn ℝ 1 (fun _ : ℝ×ℝ=>ρ) S := contDiffOn_const
++    have hkc : ContDiffOn ℝ 1 (fun _ : ℝ×ℝ=>k) S := contDiffOn_const
++    have hform := (hρc.add (((hkc.mul hQ).mul hUdf).div hUf hU0))
++    exact hform.congr fun z hz=>intermediateG_eq_U
++  have h1 : ContDiffOn ℝ 1 (fun z : ℝ×ℝ=>1/z.1) S := contDiffOn_const.div hX (fun z hz=>(hpos z hz).1.ne')
++  have h2 : ContDiffOn ℝ 1 (fun z : ℝ×ℝ=>1/(z.1+z.2)) S := contDiffOn_const.div hY (fun z hz=>(hpos z hz).2.ne')
++  have hJ := (h1.sub h2).neg.mul hG
++  have htwo : ContDiffOn ℝ 1 (fun _ : ℝ×ℝ=>(2:ℝ)) S := contDiffOn_const
++  have hF := (htwo.div hX (fun z hz=>(hpos z hz).1.ne')).sub hJ
++  have hneg : ContDiffOn ℝ 1 (fun _ : ℝ×ℝ=>(-2:ℝ)) S := contDiffOn_const
++  have hF' := (hneg.mul hD).div (hX.mul hY) (fun z hz=>mul_ne_zero (hpos z hz).1.ne' (hpos z hz).2.ne')
++  exact hF.prodMk hF'
++
++/-- The coordinatewise projection to the positive rectangle. -/
++def intermediateClip (ε M N : ℝ) (z : ℝ×ℝ) : ℝ×ℝ :=
++  (max ε (min M z.1),max ε (min N z.2))
++
++/-- Projection is 1-Lipschitz for the product norm. -/
++theorem intermediateClip_lipschitz (ε M N : ℝ) : LipschitzWith 1 (intermediateClip ε M N) := by
++  have h₁ := (LipschitzWith.prod_fst (α:=ℝ) (β:=ℝ)).const_min M |>.const_max ε
++  have h₂ := (LipschitzWith.prod_snd (α:=ℝ) (β:=ℝ)).const_min N |>.const_max ε
++  change LipschitzWith 1 (fun z : ℝ×ℝ=>(max ε (min M z.1),max ε (min N z.2)))
++  simpa only [max_self] using h₁.prodMk h₂
++
++/-- On every positive compact rectangle the intermediate drift admits a
++bounded globally Lipschitz extension by coordinatewise clipping. -/
++theorem intermediateClippedDrift_lipschitz_bounded {k ρ ε M N : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hε : 0<ε) (hM : ε≤M) (hN : ε≤N) :
++    (∃ C, LipschitzWith C (intermediateGapDrift k ρ ∘ intermediateClip ε M N)) ∧
++      ∃ B : ℝ,∀ z,‖intermediateGapDrift k ρ (intermediateClip ε M N z)‖≤B := by
++  let S : Set (ℝ×ℝ) := Icc ε M×ˢIcc ε N
++  have hS : IsCompact S := isCompact_Icc.prod isCompact_Icc
++  have hSc : Convex ℝ S := (convex_Icc _ _).prod (convex_Icc _ _)
++  have hclip : MapsTo (intermediateClip ε M N) univ S := by
++    intro z hz
++    exact ⟨⟨le_max_left _ _,max_le hM (min_le_left _ _)⟩,⟨le_max_left _ _,max_le hN (min_le_left _ _)⟩⟩
++  have hf := intermediateGapDrift_contDiffOn hk hk4 hρ (M:=M) (N:=N) hε
++  obtain ⟨C,hC⟩ := hf.exists_lipschitzOnWith (by norm_num) hSc hS
++  have hLip := hC.comp (intermediateClip_lipschitz ε M N).lipschitzOnWith hclip
++  refine ⟨⟨C,?_⟩,?_⟩
++  · simpa only [mul_one,lipschitzOnWith_univ] using hLip
++  · obtain ⟨v,hv,hmax⟩ := hS.exists_isMaxOn ⟨(ε,ε),⟨le_rfl,hM⟩,⟨le_rfl,hN⟩⟩
++      (continuous_norm.comp_continuousOn hf.continuousOn)
++    exact ⟨‖intermediateGapDrift k ρ v‖,fun z=>hmax (hclip (mem_univ z))⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanCrossDrift.lean b/IGBlueprint/Lib/N3_2ZhanCrossDrift.lean
+new file mode 100644
+index 0000000..7899f9d
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanCrossDrift.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N3_2ZhanDensity
++
++set_option autoImplicit false
++noncomputable section
++open Set
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The exact geometric identity needed to cancel the Gauss equation in
++(4.31), for strictly ordered driver and force coordinates. -/
++theorem crossRatio_gap_identity {a b c d A : ℝ} (hab : a<b) (hbc : b<c) (hcd : c<d) :
++    let R := ((b-a)*(d-c))/((c-a)*(d-b))
++    let p := A/(a-b)
++    let q := A/(a-c)
++    let t := A/(a-d)
++    (p-q)*(R+1)/(R-1)=-(p+q)+2*t := by
++  dsimp only
++  have hx : a-b≠0 := sub_ne_zero.mpr hab.ne
++  have hy : a-c≠0 := sub_ne_zero.mpr (hab.trans hbc).ne
++  have hz : a-d≠0 := sub_ne_zero.mpr (hab.trans (hbc.trans hcd)).ne
++  have hca : c-a≠0 := sub_ne_zero.mpr (hab.trans hbc).ne'
++  have hdb : d-b≠0 := sub_ne_zero.mpr (hbc.trans hcd).ne'
++  have hcb : c-b≠0 := sub_ne_zero.mpr hbc.ne'
++  have hda : d-a≠0 := sub_ne_zero.mpr (hab.trans (hbc.trans hcd)).ne'
++  have he : ((b-a)*(d-c))/((c-a)*(d-b))-1=-(c-b)*(d-a)/((c-a)*(d-b)) := by
++    field_simp [hca,hdb]
++    ring
++  rw [he]
++  field_simp [hx,hy,hz,hca,hdb,hcb,hda]
++  ring
++
++/-- The cross-ratio's normalized drift (4.28), written in terms of the
++current chart derivative ratios p,q,u,t and original driver drift l. -/
++theorem crossRatio_drift_algebra {k l p q u t : ℝ} :
++    (p-q)*l+(k/2-3)*u*(p-q)+2*(p^2-q^2)+k*(q^2-p*q)+2*t*(p-q)=
++    (p-q)*(l+(k/2-3)*u+2*(p+q)-k*q+2*t) := by ring
++
++/-- The exact V factor has the drift (4.31) when its argument follows the
++cross-ratio's one-coordinate diffusion and drift (4.27–4.28). -/
++theorem intermediateV_crossRatio_drift {k ρ a b c d A l u : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hab : a<b) (hbc : b<c) (hcd : c<d) :
++    let R := ((b-a)*(d-c))/((c-a)*(d-b))
++    let p := A/(a-b)
++    let q := A/(a-c)
++    let t := A/(a-d)
++    (deriv (intermediateV k ρ) R/intermediateV k ρ R)*R*
++      ((p-q)*(l+(k/2-3)*u+2*(p+q)-k*q+2*t)) +
++      k/2*(deriv (deriv (intermediateV k ρ)) R/intermediateV k ρ R)*(R*(p-q))^2 =
++      intermediateG k ρ R/k*(p-q)*(l-(3-k/2)*(u-2*t))-ρ*(k-4-ρ)/(2*k)*(p-q)^2 := by
++  dsimp only
++  let R := ((b-a)*(d-c))/((c-a)*(d-b))
++  let p := A/(a-b)
++  let q := A/(a-c)
++  let t := A/(a-d)
++  have hR : R∈Ioo (0:ℝ) 1 := ⟨div_pos (mul_pos (sub_pos.mpr hab) (sub_pos.mpr hcd))
++    (mul_pos (sub_pos.mpr (hab.trans hbc)) (sub_pos.mpr (hbc.trans hcd))),
++    (intermediate_crossRatio_bounds hab.le hbc hcd.le).2⟩
++  obtain ⟨h₁,h₂⟩ := intermediateV_equations hk hk4 hρ hR
++  have he : (p-q)*(R+1)/(R-1)=-(p+q)+2*t := crossRatio_gap_identity hab hbc hcd
++  change (deriv (intermediateV k ρ) R/intermediateV k ρ R)*R*
++      ((p-q)*(l+(k/2-3)*u+2*(p+q)-k*q+2*t)) +
++      k/2*(deriv (deriv (intermediateV k ρ)) R/intermediateV k ρ R)*(R*(p-q))^2 = _
++  rw [show deriv (intermediateV k ρ) R/intermediateV k ρ R*R=intermediateG k ρ R/k by simpa [div_eq_mul_inv,mul_assoc,mul_comm,mul_left_comm] using h₁]
++  rw [show k/2*(deriv (deriv (intermediateV k ρ)) R/intermediateV k ρ R)*(R*(p-q))^2 =
++    (k/2*(deriv (deriv (intermediateV k ρ)) R/intermediateV k ρ R)*R^2)*(p-q)^2 by ring,h₂]
++  have he' : (R+1)/(R-1)*(p-q)=-(p+q)+2*t := by simpa [div_eq_mul_inv,mul_assoc,mul_comm,mul_left_comm] using he
++  change intermediateG k ρ R/k*((p-q)*(l+(k/2-3)*u+2*(p+q)-k*q+2*t)) +
++    (((2-k/2)*(R+1)/(R-1)-k/2)*intermediateG k ρ R/k-ρ*(k-4-ρ)/(2*k))*(p-q)^2 =
++      intermediateG k ρ R/k*(p-q)*(l-(3-k/2)*(u-2*t))-ρ*(k-4-ρ)/(2*k)*(p-q)^2
++  linear_combination (2-k/2)*(intermediateG k ρ R/k)*(p-q)*he'
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanFirstExit.lean b/IGBlueprint/Lib/N3_2ZhanFirstExit.lean
+new file mode 100644
+index 0000000..77dc7a8
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanFirstExit.lean
+@@ -0,0 +1,45 @@
++import Mathlib.Topology.Order.IntermediateValue
++import Mathlib.Topology.MetricSpace.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- A continuous path cannot leave the interior of a closed domain if
++every closed-domain prefix ends in its interior. This is the deterministic
++continuation step for the clipped intermediate evolution. -/
++theorem stays_interior_of_prefix {E : Type} [TopologicalSpace E] {X : ℝ→E} {C : Set E} {T : ℝ}
++    (hT : 0≤T) (hX : ContinuousOn X (Icc 0 T)) (hC : IsClosed C) (h0 : X 0∈interior C)
++    (hkeep : ∀ t∈Icc (0:ℝ) T,MapsTo X (Icc 0 t) C→X t∈interior C) :
++    MapsTo X (Icc 0 T) (interior C) := by
++  intro t ht
++  by_contra hbad
++  let S := Icc (0:ℝ) t ∩ X ⁻¹' (interior C)ᶜ
++  have hS : IsClosed S := (hX.mono (Icc_subset_Icc_right ht.2)).preimage_isClosed_of_isClosed isClosed_Icc isOpen_interior.isClosed_compl
++  have hSn : S.Nonempty := ⟨t,⟨ht.1,le_rfl⟩,hbad⟩
++  have hSb : BddBelow S := ⟨0,fun _ hz=>hz.1.1⟩
++  let a := sInf S
++  have ha : a∈S := hS.csInf_mem hSn hSb
++  have ha0 : 0<a := ha.1.1.lt_of_ne (by intro h; exact ha.2 (h ▸ h0))
++  have hbefore (s : ℝ) (hs : s∈Ico (0:ℝ) a) : X s∈interior C := by
++    by_contra hn
++    have hm : s∈S := ⟨⟨hs.1,hs.2.le.trans ha.1.2⟩,hn⟩
++    exact hs.2.not_ge (csInf_le hSb hm)
++  have hclose : a∈closure (Ico (0:ℝ) a) := by rw [closure_Ico ha0.ne]; exact ⟨ha0.le,le_rfl⟩
++  have hXa : X a∈C := by
++    have hcl : a∈Icc (0:ℝ) T := ⟨ha0.le,ha.1.2.trans ht.2⟩
++    have hc : ContinuousOn X (closure (Ico (0:ℝ) a)) := by
++      rw [closure_Ico ha0.ne]
++      exact hX.mono (Icc_subset_Icc_right hcl.2)
++    have hmem : X a∈closure (X '' Ico (0:ℝ) a) := hc.image_closure (mem_image_of_mem _ hclose)
++    exact closure_minimal (by rintro _ ⟨s,hs,rfl⟩; exact interior_subset (hbefore s hs)) hC hmem
++  have hprefix : MapsTo X (Icc (0:ℝ) a) C := by
++    intro s hs
++    rcases hs.2.lt_or_eq with h|rfl
++    · exact interior_subset (hbefore s ⟨hs.1,h⟩)
++    · exact hXa
++  exact ha.2 (hkeep a ⟨ha0.le,ha.1.2.trans ht.2⟩ hprefix)
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanODEVector.lean b/IGBlueprint/Lib/N3_2ZhanODEVector.lean
+new file mode 100644
+index 0000000..ec16e4d
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanODEVector.lean
+@@ -0,0 +1,82 @@
++import Mathlib.Analysis.ODE.PicardLindelof
++import InteractingSLE.Stochastic.Bessel.Regularized
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N3_2
++
++section Lipschitz
++variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
++
++/-- Global finite-time existence of the shifted ordinary equation for a
++bounded Lipschitz vector drift and an arbitrary continuous noise path. -/
++theorem exists_vector_lipUnc_sol {f : E→E} {K : ℝ≥0} {M : ℝ} {w : ℝ→E}
++    (hf : LipschitzWith K f) (hM : ∀ y,‖f y‖≤M) (hw : Continuous w)
++    {T : ℝ} (hT : 0≤T) (x : E) : ∃ v : ℝ→E,v 0=x ∧
++      ∀ t∈Icc (0:ℝ) T,HasDerivWithinAt v (f (v t+w t)) (Icc 0 T) t := by
++  have hM0 : 0≤M := (norm_nonneg _).trans (hM 0)
++  let t0 : Icc (0:ℝ) T := ⟨0,le_rfl,hT⟩
++  have hPL : IsPicardLindelof (fun t v=>f (v+w t)) t0 x
++      (Real.toNNReal (M*T)) 0 (Real.toNNReal M) K := by
++    refine ⟨fun t _=>?_,fun v _=>?_,?_,?_⟩
++    · apply LipschitzWith.lipschitzOnWith
++      apply LipschitzWith.of_dist_le_mul
++      intro a b
++      simpa only [dist_add_right] using hf.dist_le_mul (a+w t) (b+w t)
++    · exact (hf.continuous.comp (continuous_const.add hw)).continuousOn
++    · intro t _ v _
++      rw [Real.coe_toNNReal _ hM0]
++      exact hM _
++    · simp [t0,hT,Real.coe_toNNReal _ hM0,Real.coe_toNNReal _ (mul_nonneg hM0 hT)]
++  have hx : x∈Metric.closedBall x ((0:ℝ≥0):ℝ) := Metric.mem_closedBall_self le_rfl
++  obtain ⟨α,hα⟩ := ODE.FunSpace.exists_isFixedPt_next hPL hx
++  refine ⟨α.compProj,?_,?_⟩
++  · change α.compProj (t0:ℝ)=x
++    rw [ODE.FunSpace.compProj_val,←hα,ODE.FunSpace.next_apply₀]
++  · intro t ht
++    apply (ODE.hasDerivWithinAt_picard_Icc t0.2 hPL.continuousOn_uncurry α.continuous_compProj.continuousOn
++      (fun _ ht' => α.compProj_mem_closedBall hPL.mul_max_le) x ht).congr_of_mem _ ht
++    intro t' ht'
++    nth_rw 1 [←hα]
++    rw [ODE.FunSpace.compProj_of_mem ht',ODE.FunSpace.next_apply]
++
++/-- The shifted vector solution is unique on every finite interval. -/
++theorem vector_lipUnc_unique {f : E→E} {K : ℝ≥0} {w v u : ℝ→E} {T : ℝ}
++    (hf : LipschitzWith K f) (hv0 : v 0=u 0)
++    (hv : ∀ t∈Icc (0:ℝ) T,HasDerivWithinAt v (f (v t+w t)) (Icc 0 T) t)
++    (hu : ∀ t∈Icc (0:ℝ) T,HasDerivWithinAt u (f (u t+w t)) (Icc 0 T) t) : EqOn v u (Icc 0 T) := by
++  apply ODE_solution_unique (v:=fun s v=>f (v+w s))
++    (fun s=>LipschitzWith.of_dist_le_mul fun a b=>by simpa only [dist_add_right] using hf.dist_le_mul (a+w s) (b+w s))
++  · exact fun t ht=>(hv t ht).continuousWithinAt
++  · exact fun t ht=>(hv t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1))
++  · exact fun t ht=>(hu t ht).continuousWithinAt
++  · exact fun t ht=>(hu t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1))
++  · exact hv0
++
++/-- Finite-time integral equation for the vector solution. -/
++theorem exists_vector_lipSol {f : E→E} {K : ℝ≥0} {M : ℝ} {w : ℝ→E}
++    (hf : LipschitzWith K f) (hM : ∀ y,‖f y‖≤M) (hw : Continuous w)
++    {T : ℝ} (hT : 0≤T) (x : E) : ∃ X : ℝ→E,ContinuousOn X (Icc 0 T) ∧
++      ∀ t∈Icc (0:ℝ) T,X t=x+w t+∫ s in (0:ℝ)..t,f (X s) := by
++  obtain ⟨v,hv0,hv⟩ := exists_vector_lipUnc_sol hf hM hw hT x
++  let X := fun t=>v t+w t
++  have hvc : ContinuousOn v (Icc 0 T) := fun t ht=>(hv t ht).continuousWithinAt
++  have hXc : ContinuousOn X (Icc 0 T) := hvc.add hw.continuousOn
++  refine ⟨X,hXc,fun t ht=>?_⟩
++  have hderiv : ∀ s∈Ioo (0:ℝ) t,HasDerivAt v (f (X s)) s := fun s hs=>
++    (hv s ⟨hs.1.le,hs.2.le.trans ht.2⟩).hasDerivAt (Icc_mem_nhds hs.1 (hs.2.trans_le ht.2))
++  have hint : IntervalIntegrable (fun s=>f (X s)) volume 0 t := by
++    apply ContinuousOn.intervalIntegrable
++    rw [uIcc_of_le ht.1]
++    exact hf.continuous.comp_continuousOn (hXc.mono (Icc_subset_Icc_right ht.2))
++  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1 (hvc.mono (Icc_subset_Icc_right ht.2)) hderiv hint
++  rw [hv0] at he
++  rw [he]
++  change v t+w t=x+w t+(v t-x)
++  abel
++
++end Lipschitz
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanPositive.lean b/IGBlueprint/Lib/N3_2ZhanPositive.lean
+new file mode 100644
+index 0000000..5905c07
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanPositive.lean
+@@ -0,0 +1,110 @@
++import IGBlueprint.Lib.N3_2ZhanSmooth
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- Integration by parts with the symmetric Euler weight makes the
++positive drift explicit, including the factor 1−x. -/
++theorem euler_positive_drift_identity {a q x : ℝ} (ha : 0<a) (hq : 0<q)
++    (hx : x∈Ico (0:ℝ) 1) :
++    a*eulerIntegral a q x-2*q*x*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x =
++      q*(1-x)*eulerMoment (eulerWeight (a+1) (q-1)) (q-1) x := by
++  let G := fun t : ℝ=>t^a*(1-t)^q*(1-x*t)^q
++  let F₀ := fun t : ℝ=>eulerWeight a q t*(1-x*t)^q
++  let F₁ := fun t : ℝ=>eulerWeight a q t*t*(1-x*t)^(q-1)
++  let F₂ := fun t : ℝ=>eulerWeight (a+1) (q-1) t*(1-x*t)^(q-1)
++  let D := fun t : ℝ=>a*F₀ t-2*q*x*F₁ t-q*(1-x)*F₂ t
++  have hx' : x∈Ioo (-1:ℝ) 1 := ⟨by linarith [hx.1],hx.2⟩
++  have hm (a q : ℝ) : Measurable (eulerWeight a q) := by unfold eulerWeight; fun_prop
++  have hi₀ : IntegrableOn F₀ (Ioo (0:ℝ) 1) := integrable_power_moment (hm _ _) (integrable_eulerWeight ha (by linarith)) hx'
++  have hi₁ : IntegrableOn F₁ (Ioo (0:ℝ) 1) := integrable_power_moment ((hm _ _).mul measurable_id)
++    (integrable_weight_mul_id (hm _ _) (integrable_eulerWeight ha (by linarith))) hx'
++  have hi₂ : IntegrableOn F₂ (Ioo (0:ℝ) 1) := integrable_power_moment (hm _ _)
++    (integrable_eulerWeight (by linarith : 0<a+1) (by linarith : -1<q-1)) hx'
++  have hD : IntegrableOn D (Ioo (0:ℝ) 1) := ((hi₀.const_mul a).sub (hi₁.const_mul (2*q*x))).sub (hi₂.const_mul (q*(1-x)))
++  have hbase (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : 0<1-x*t := by
++    linarith [mul_le_mul_of_nonneg_left ht.2 hx.1,hx.2]
++  have hGc : ContinuousOn G (Icc (0:ℝ) 1) := by
++    dsimp [G]
++    exact ((continuous_id.continuousOn.rpow_const (fun _ _=>Or.inr ha.le)).mul
++      ((continuous_const.sub continuous_id).continuousOn.rpow_const (fun _ _=>Or.inr hq.le))).mul
++      ((continuous_const.sub (continuous_const.mul continuous_id)).continuousOn.rpow_const
++        (fun t ht=>Or.inl (hbase t ht).ne'))
++  have hderiv (t : ℝ) (ht : t∈Ioo (0:ℝ) 1) : HasDerivAt G (D t) t := by
++    have ht1 : 0<1-t := by linarith [ht.2]
++    have hF := hbase t (Ioo_subset_Icc_self ht)
++    have hfirst := Real.hasDerivAt_rpow_const (p:=a) (Or.inl ht.1.ne')
++    have hlin : HasDerivAt (fun t : ℝ=>1-t) (-1) t := by
++      change HasDerivAt ((fun _ : ℝ=>1)-id) (-1) t
++      simpa using (hasDerivAt_const t (1:ℝ)).sub (hasDerivAt_id t)
++    have hlin' : HasDerivAt (fun t : ℝ=>1-x*t) (-x) t := by
++      change HasDerivAt ((fun _ : ℝ=>1)-fun t=>x*t) (-x) t
++      simpa using (hasDerivAt_const t (1:ℝ)).sub ((hasDerivAt_id t).const_mul x)
++    have hsecond := (Real.hasDerivAt_rpow_const (p:=q) (Or.inl ht1.ne')).comp t hlin
++    have hthird := (Real.hasDerivAt_rpow_const (p:=q) (Or.inl hF.ne')).comp t hlin'
++    apply ((hfirst.mul hsecond).mul hthird).congr_deriv
++    dsimp [D,F₀,F₁,F₂,eulerWeight,Function.comp_def]
++    have e₁ : t^a=t^(a-1)*t := by rw [←Real.rpow_add_one ht.1.ne']; congr 1; ring
++    have e₂ : (1-t)^q=(1-t)^(q-1)*(1-t) := by rw [←Real.rpow_add_one ht1.ne']; congr 1; ring
++    have e₃ : (1-x*t)^q=(1-x*t)^(q-1)*(1-x*t) := by rw [←Real.rpow_add_one hF.ne']; congr 1; ring
++    rw [show a+1-1=a by ring]
++    simp only [e₁,e₂,e₃]
++    ring
++  have hi : IntervalIntegrable D volume 0 1 := (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num)).2 hD
++  have hzero := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by norm_num : (0:ℝ)≤1) hGc hderiv hi
++  have hG0 : G 0=0 := by simp [G,Real.zero_rpow ha.ne']
++  have hG1 : G 1=0 := by simp [G,Real.zero_rpow hq.ne']
++  rw [hG0,hG1,sub_zero,intervalIntegral.integral_of_le (by norm_num),integral_Ioc_eq_integral_Ioo] at hzero
++  change (∫ t in Ioo (0:ℝ) 1,D t)=0 at hzero
++  have hsum : (∫ t in Ioo (0:ℝ) 1,D t)= (∫ t in Ioo (0:ℝ) 1,a*F₀ t-2*q*x*F₁ t)-(∫ t in Ioo (0:ℝ) 1,q*(1-x)*F₂ t) :=
++    integral_sub ((hi₀.const_mul a).sub (hi₁.const_mul (2*q*x))) (hi₂.const_mul (q*(1-x)))
++  have hdiff : (∫ t in Ioo (0:ℝ) 1,a*F₀ t-2*q*x*F₁ t)=(∫ t in Ioo (0:ℝ) 1,a*F₀ t)-(∫ t in Ioo (0:ℝ) 1,2*q*x*F₁ t) :=
++    integral_sub (hi₀.const_mul a) (hi₁.const_mul (2*q*x))
++  rw [hsum,hdiff,integral_const_mul,integral_const_mul,integral_const_mul,sub_eq_zero] at hzero
++  exact hzero
++
++/-- For nonnegative force the actual intermediate drift coefficient is
++nonnegative throughout the collision-free ratio region. This yields
++repulsion of both gaps, stronger than the lower bound (3.6). -/
++theorem intermediateG_nonneg {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hx : x∈Ico (0:ℝ) 1) : 0 ≤ intermediateG k ρ x := by
++  by_cases h : ρ=0
++  · simp [intermediateG,h]
++  · let a := 2*ρ/k
++    let q := 4/k-1
++    have ha : 0<a := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<q := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    have hi := eulerIntegral_pos ha hq ⟨hx.1,hx.2.le⟩
++    have hI := euler_positive_drift_identity ha hq hx
++    have hM : 0≤eulerMoment (eulerWeight (a+1) (q-1)) (q-1) x := by
++      apply integral_nonneg_of_ae
++      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++      have hb : 0≤1-x*t := by linarith [mul_le_mul_of_nonneg_left ht.2.le hx.1,hx.2]
++      exact mul_nonneg (mul_nonneg (Real.rpow_nonneg ht.1.le _) (Real.rpow_nonneg (by linarith [ht.2]) _))
++        (Real.rpow_nonneg hb _)
++    have hD : 0≤a*eulerIntegral a q x-2*q*x*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x := by
++      rw [hI]
++      exact mul_nonneg (mul_nonneg hq.le (by linarith [hx.2])) hM
++    rw [intermediateG,if_neg h,eulerLogDerivative_eq ha hq hx]
++    change 0≤ρ+k*x*(-q*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x/eulerIntegral a q x)
++    have hr : ρ=k*a/2 := by dsimp [a]; field_simp [hk.ne']
++    rw [hr]
++    have he : k*a/2+k*x*(-q*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x/eulerIntegral a q x)=
++        k/(2*eulerIntegral a q x)*(a*eulerIntegral a q x-2*q*x*eulerMoment (fun t=>eulerWeight a q t*t) (q-1) x) := by
++      field_simp [hi.ne']; ring
++    rw [he]
++    exact mul_nonneg (div_nonneg hk.le (by positivity)) hD
++
++/-- The two positive gaps of the intermediate evolution have repulsive
++correction to their ordinary Bessel drift. -/
++theorem intermediateJ_nonpos {k ρ X Y : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hX : 0<X) (hXY : X<Y) : intermediateJ k ρ X Y≤0 := by
++  have hratio : X/Y∈Ico (0:ℝ) 1 := ⟨div_nonneg hX.le (hX.trans hXY).le,(div_lt_one (hX.trans hXY)).2 hXY⟩
++  unfold intermediateJ
++  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sub_nonneg.mpr (one_div_le_one_div_of_le hX hXY.le)))
++    (intermediateG_nonneg hk hk4 hρ hratio)
++
++end IGBlueprint.Lib.N3_2

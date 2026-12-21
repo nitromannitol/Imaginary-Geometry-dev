@@ -1,0 +1,14 @@
+lq: slot 2 03:44Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1CompositeDerivatives.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1CompositeDerivatives.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-034457-4044406-lean.log
+../../board2/lead/collar/N4_1CompositeDerivatives.lean:23:73: error(lean.unknownIdentifier): Unknown identifier `one_add`
+../../board2/lead/collar/N4_1CompositeDerivatives.lean:23:35: warning: This simp argument is unused:
+  neg_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Pi.sub_apply, zero_sub, mul_neg, neg_neg, Nat.cast_one, one_add]
+../../board2/lead/collar/N4_1CompositeDerivatives.lean:34:69: error: unsolved goals
+a t : ℝ
+w vk : ℝ≥0 → ℝ
+z : ℂ
+hz : z ≠ ↑(vk t.toNNReal)
+D : Set ℂ

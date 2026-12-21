@@ -1,0 +1,27 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GivenSigmaPullDraft.lean:25:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (y : Z) in H ⁻¹' A, ((fun a => (K a) B) ∘ H) y ∂Measure.map I ?m.155
+in the target expression
+  P (I ⁻¹' {z | H z ∈ A ∧ F z ∈ B}) = ∫⁻ (ω : Z) in H ⁻¹' A, (K (H ω)) B ∂Measure.map I P
+
+Ω Z X Y : Type
+inst✝⁴ : MeasurableSpace Ω
+inst✝³ : MeasurableSpace Z
+inst✝² : MeasurableSpace X
+inst✝¹ : MeasurableSpace Y
+P : Measure Ω
+I : Ω → Z
+hI : Measurable I
+H : Z → X
+F : Z → Y
+hH : Measurable H
+hF : Measurable F
+K : Kernel X Y
+inst✝ : IsMarkovKernel K
+hK : Given (Measure.map I P) H F ⇑K
+A : Set X
+B : Set Y
+hA : MeasurableSet A
+hB : MeasurableSet B
+h : P (I ⁻¹' {z | H z ∈ A ∧ F z ∈ B}) = ∫⁻ (ω : Z) in H ⁻¹' A, (K (H ω)) B ∂Measure.map I P
+hm : MeasurableSet {z | H z ∈ A ∧ F z ∈ B}
+⊢ P {ω | (H ∘ I) ω ∈ A ∧ (F ∘ I) ω ∈ B} = ∫⁻ (ω : Ω) in H ∘ I ⁻¹' A, (K ((H ∘ I) ω)) B ∂P

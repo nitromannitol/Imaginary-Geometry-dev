@@ -1,0 +1,9 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+Audit-N22_1AbsoluteModeProcesses	PASS
+Audit-N22_1ModesForceLocalization	PASS
+Audit-N22_1CanonicalMarkedClock	PASS
+Audit-N22_1TwistedClockNormalize	PASS
+Audit-N22_1TruncatedTraceUnique	PASS
+Audit-N22_1CompletedStationaryRestart	PASS
+Audit-N22_1UniformEarlyCuts	PASS

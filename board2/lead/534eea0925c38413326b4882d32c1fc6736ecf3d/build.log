@@ -1,0 +1,4 @@
+lq: waiting for a build slot (7 ahead, MemAvailable 52G, need 20G) 02:41Z
+lq: slot 1 03:04Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventyfifth-integration/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/534eea0925c38413326b4882d32c1fc6736ecf3d 534eea0925c38413326b4882d32c1fc6736ecf3d in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventyfifth-integration/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/534eea0925c38413326b4882d32c1fc6736ecf3d 534eea0925c38413326b4882d32c1fc6736ecf3d in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1221-024138-3556316-lean.log
+Removed only setup JSONs; every other IR artifact size, mtime and inode identical.

@@ -1,0 +1,18 @@
+lq: slot 2 08:28Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedImageTraceTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedImageTraceTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-082841-539115-lean.log
+../../board2/lead/collar/ProtectedImageTraceTrial.lean:63:19: error(lean.invalidField): Invalid field `clock_read`: The environment does not contain `IGBlueprint.Lib.N4_1.ProtectedChartGeometry.clock_read`, so it is not possible to project 
+  p
+of type
+  ProtectedChartGeometry W T a l r K (mapOut K)
+../../board2/lead/collar/ProtectedImageTraceTrial.lean:77:19: error: Type mismatch
+  hCH (hΓC hz)
+has type
+  z ∈ Hbar
+but is expected to have type
+  z ∈ QuantumZipper.H
+../../board2/lead/collar/ProtectedImageTraceTrial.lean:80:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  fwdHull (fun u => W ↑u.toNNReal) ↑t
+in the target expression
+  Γ = fillH Γ
+
+W : ℝ → ℝ

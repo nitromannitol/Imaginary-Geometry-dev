@@ -1,0 +1,276 @@
+commit 9477b5914f1971bebf51b0526206457a1ac7323d
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:03:21 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:03:21 2026 -0500
+
+    Expose the two mathematical inputs of adjacent reversal without external dependence
+
+diff --git a/IGBlueprint/Lib/N3_2Coupling.lean b/IGBlueprint/Lib/N3_2Coupling.lean
+index 7a7efed..9eb2938 100644
+--- a/IGBlueprint/Lib/N3_2Coupling.lean
++++ b/IGBlueprint/Lib/N3_2Coupling.lean
+@@ -47,7 +47,14 @@ theorem star_of_branch {P Q M : Measure Curve} [IsProbabilityMeasure P] [IsProba
+     _ = M := by
+       rw [← Measure.map_map hb (measurable_starPath.prodMap measurable_starPath),hh,hl]
+ 
+-theorem star_one_general {k b : ℝ} (hk : flowing k) (hb : -2 < b)
++/-- The positive one-force reversal input for the cancellation argument. -/
++def PositiveOneForceStar (k : ℝ) : Prop :=
++  ∀ r : ℝ, 0 ≤ r → ∀ s : Side,
++    (adjLaw k (s.select r 0) (s.select 0 r)).map starPath =
++      adjLaw k (s.select r 0) (s.select 0 r)
++
++theorem star_one_general_of {k b : ℝ} (hk : flowing k) (hb : -2 < b)
++    (hOne : PositiveOneForceStar k)
+     (W : Factorization (adjLaw k 0 (b+2)) (adjLaw k b 0) (adjLaw k (0+b+2) 0)) :
+     (adjLaw k b 0).map starPath = adjLaw k b 0 := by
+   haveI : IsProbabilityMeasure (adjLaw k 0 (b+2)) :=
+@@ -55,14 +62,20 @@ theorem star_one_general {k b : ℝ} (hk : flowing k) (hb : -2 < b)
+   haveI : IsProbabilityMeasure (adjLaw k b 0) :=
+     StageLaw.isProbabilityMeasure_chordal hk.1 (ordered_adj _ _)
+   have hp : (adjLaw k 0 (b+2)).map starPath = adjLaw k 0 (b+2) :=
+-    star_one hk (r := b+2) (by linarith) .right
++    hOne (b+2) (by linarith) .right
+   have hr : (adjLaw k (0+b+2) 0).map starPath = adjLaw k (0+b+2) 0 :=
+-    star_one hk (r := 0+b+2) (by linarith) .left
++    hOne (0+b+2) (by linarith) .left
+   exact (W.cancel_inputs hr).1 hp
+ 
++theorem star_one_general {k b : ℝ} (hk : flowing k) (hb : -2 < b)
++    (W : Factorization (adjLaw k 0 (b+2)) (adjLaw k b 0) (adjLaw k (0+b+2) 0)) :
++    (adjLaw k b 0).map starPath = adjLaw k b 0 :=
++  star_one_general_of hk hb (fun r hr s => star_one hk hr s) W
++
+ /-- First choose the separator, then vary the left margin. The input to
+ the last step reads only the single normalized branch at the mark minus one. -/
+-theorem star_general {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
++theorem star_general_of {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
++    (hOne : PositiveOneForceStar k)
+     (hW : ∀ l r : ℝ, -2 < l → -2 < r →
+       Nonempty (Factorization (adjLaw k l (r+2)) (adjLaw k r 0) (adjLaw k (l+r+2) 0)))
+     {B : Curve × Curve → Curve} (hB : Measurable B)
+@@ -75,10 +88,20 @@ theorem star_general {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
+   haveI : IsProbabilityMeasure (adjLaw k b 0) :=
+     StageLaw.isProbabilityMeasure_chordal hk.1 (ordered_adj _ _)
+   have h (r : ℝ) (hr : -2 < r) : (adjLaw k r 0).map starPath = adjLaw k r 0 :=
+-    star_one_general hk hr (hW 0 r (by norm_num) hr).some
++    star_one_general_of hk hr hOne (hW 0 r (by norm_num) hr).some
+   have hq := h b hb
+   have hp := ((hW a b ha hb).some.cancel_inputs (h _ (by linarith))).2 hq
+   rw [← star_map]
+   exact star_of_branch hp hq hB hM hE
+ 
++theorem star_general {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
++    (hW : ∀ l r : ℝ, -2 < l → -2 < r →
++      Nonempty (Factorization (adjLaw k l (r+2)) (adjLaw k r 0) (adjLaw k (l+r+2) 0)))
++    {B : Curve × Curve → Curve} (hB : Measurable B)
++    (hM : ((adjLaw k a (b+2)).prod (adjLaw k b 0)).map B = adjLaw k a b)
++    (hE : ∀ᵐ x ∂(adjLaw k a (b+2)).prod (adjLaw k b 0),
++      starPath (B x) = B (Prod.map starPath starPath x)) :
++    inChart antiExchange ((adjLaw k a b).map Curve.rev) = adjLaw k a b :=
++  star_general_of hk ha hb (fun r hr s => star_one hk hr s) hW hB hM hE
++
+ end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2Invariance.lean b/IGBlueprint/Lib/N3_2Invariance.lean
+index 2f27e49..f772644 100644
+--- a/IGBlueprint/Lib/N3_2Invariance.lean
++++ b/IGBlueprint/Lib/N3_2Invariance.lean
+@@ -14,11 +14,11 @@ open IGBlueprint
+ variable {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
+ 
+ include hk ha hb in
+-theorem left_read_law (h : LeftPastes k a b) :
++theorem left_read_law_of_rectangle (rect : AdjacentRectangle k a b) (h : LeftPastes k a b) :
+     (pairLaw k a b).map readLeft = adjLaw k a b := by
+   haveI := prob_pair hk.1 a b
+   haveI := prob_adj hk.1 (a+b+2) 0
+-  obtain ⟨he,hl⟩ := second_order hk ha hb h
++  obtain ⟨he,hl⟩ := second_order_of_rectangle hk ha hb rect h
+   have hf : (pairLaw k a b).fst = adjLaw k (a+b+2) 0 := by
+     rw [pairLaw,Measure.fst,Measure.map_map measurable_fst measurable_pairRead]
+     exact he
+@@ -29,11 +29,16 @@ theorem left_read_law (h : LeftPastes k a b) :
+   exact readLeft_eq hm.2 hp.2.1 (branch_inside hm.2 hp)
+ 
+ include hk ha hb in
+-theorem left_read_star (h : LeftPastes k a b) :
++theorem left_read_law (h : LeftPastes k a b) :
++    (pairLaw k a b).map readLeft = adjLaw k a b :=
++  left_read_law_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) h
++
++include hk ha hb in
++theorem left_read_star_of_rectangle (rect : AdjacentRectangle k a b) (h : LeftPastes k a b) :
+     ∀ᵐ w ∂pairLaw k a b,
+       starPath (readLeft w) = readLeft (Prod.map starPath starPath w) := by
+   haveI := prob_pair hk.1 a b
+-  obtain ⟨he,hl⟩ := second_order hk ha hb h
++  obtain ⟨he,hl⟩ := second_order_of_rectangle hk ha hb rect h
+   have hf : (pairLaw k a b).fst = adjLaw k (a+b+2) 0 := by
+     rw [pairLaw,Measure.fst,Measure.map_map measurable_fst measurable_pairRead]
+     exact he
+@@ -48,18 +53,26 @@ theorem left_read_star (h : LeftPastes k a b) :
+   exact left_star hm.1 hm.2 hp
+ 
+ include hk ha hb in
+-theorem invariance_of_left_pastes
++theorem left_read_star (h : LeftPastes k a b) :
++    ∀ᵐ w ∂pairLaw k a b,
++      starPath (readLeft w) = readLeft (Prod.map starPath starPath w) :=
++  left_read_star_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) h
++
++include hk ha hb in
++theorem invariance_of_left_pastes_of
++    (rect : ∀ u v, -2 < u → -2 < v → AdjacentRectangle k u v)
++    (hOne : PositiveOneForceStar k)
+     (h : ∀ u v, -2 < u → -2 < v → LeftPastes k u v) :
+     inChart antiExchange ((adjLaw k a b).map Curve.rev) = adjLaw k a b := by
+   have h' := h a b ha hb
+-  refine star_general hk ha hb (fun u v hu hv => factorization hk hu hv (h u v hu hv))
++  refine star_general_of hk ha hb hOne (fun u v hu hv => factorization_of_rectangle hk hu hv (rect u v hu hv) (h u v hu hv))
+     (measurable_readLeft.comp measurable_pairRead) ?_ ?_
+   · rw [← Measure.map_map measurable_readLeft measurable_pairRead]
+-    exact left_read_law hk ha hb h'
++    exact left_read_law_of_rectangle hk ha hb (rect a b ha hb) h'
+   · haveI := prob_adj hk.1 a (b+2)
+     haveI := prob_adj hk.1 b 0
+     have ho : ordinary k := ⟨hk.1,hk.2.le⟩
+-    have e := ae_of_ae_map measurable_pairRead.aemeasurable (left_read_star hk ha hb h')
++    have e := ae_of_ae_map measurable_pairRead.aemeasurable (left_read_star_of_rectangle hk ha hb (rect a b ha hb) h')
+     filter_upwards [Measure.quasiMeasurePreserving_fst.ae (free_adj ho ha
+         (show 0 ≤ b+2 by linarith)),
+       Measure.quasiMeasurePreserving_snd.ae (free_adj ho hb le_rfl),e] with x hc hy he
+@@ -69,4 +82,12 @@ theorem invariance_of_left_pastes
+     rw [Function.comp_apply,he,hstar]
+     rfl
+ 
++include hk ha hb in
++theorem invariance_of_left_pastes
++    (h : ∀ u v, -2 < u → -2 < v → LeftPastes k u v) :
++    inChart antiExchange ((adjLaw k a b).map Curve.rev) = adjLaw k a b :=
++  invariance_of_left_pastes_of hk ha hb
++    (fun _ _ hu hv {_ _} hA hB => adjacent_rectangle hk hu hv hA hB)
++    (fun r hr s => star_one hk hr s) h
++
+ end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2Joint.lean b/IGBlueprint/Lib/N3_2Joint.lean
+index 621297c..cda766c 100644
+--- a/IGBlueprint/Lib/N3_2Joint.lean
++++ b/IGBlueprint/Lib/N3_2Joint.lean
+@@ -28,12 +28,12 @@ theorem prob_pair {k : ℝ} (hk : 0 < k) (a b : ℝ) : IsProbabilityMeasure (pai
+ variable {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
+ 
+ include hk ha hb in
+-theorem joint_rect {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
++theorem joint_rect_of_rectangle (rect : AdjacentRectangle k a b) {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
+     pairLaw k a b (B ×ˢ A) =
+       ∫⁻ r in B, holderDraw k (Word.adjacent a (b+2)) .left b r A ∂adjLaw k (a+b+2) 0 := by
+   haveI := prob_adj hk.1 a (b+2)
+   haveI := prob_adj hk.1 b 0
+-  rw [← adjacent_rectangle hk ha hb hA hB,pairLaw,pairInput,
++  rw [← rect hA hB,pairLaw,pairInput,
+     Measure.map_apply measurable_pairRead (hB.prod hA),
+     Measure.prod_apply (measurable_pairRead (hB.prod hA)),← lintegral_indicator hA]
+   apply lintegral_congr_ae
+@@ -54,12 +54,18 @@ theorem joint_rect {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet
+   · rw [indicator_of_notMem h]
+     simp [pairRead,Set.preimage,h]
+ 
++include hk ha hb in
++theorem joint_rect {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
++    pairLaw k a b (B ×ˢ A) =
++      ∫⁻ r in B, holderDraw k (Word.adjacent a (b+2)) .left b r A ∂adjLaw k (a+b+2) 0 :=
++  joint_rect_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) hA hB
++
+ /-- The only existence assertion needed to identify the second order. -/
+ def LeftPastes (k a b : ℝ) : Prop :=
+   ∀ᵐ r ∂adjLaw k (a+b+2) 0, ∃ μ, HolderLaw k (Word.adjacent a (b+2)) .left b r μ
+ 
+ include hk ha hb in
+-theorem second_order (h : LeftPastes k a b) :
++theorem second_order_of_rectangle (rect : AdjacentRectangle k a b) (h : LeftPastes k a b) :
+     letI := prob_pair hk.1 a b
+     (pairInput k a b).map joinRight = adjLaw k (a+b+2) 0 ∧
+       ∀ᵐ r ∂adjLaw k (a+b+2) 0,
+@@ -70,7 +76,7 @@ theorem second_order (h : LeftPastes k a b) :
+   have hl : ∀ᵐ r ∂adjLaw k (a+b+2) 0, HolderLaw k (Word.adjacent a (b+2)) .left b r (L r) :=
+     h.mono fun r hr => Classical.epsilon_spec hr
+   obtain ⟨e,he⟩ := probability_of_rectangles (J := pairLaw k a b) (L := L)
+-    (hl.mono fun _ h => h.1) (fun _ _ hB hA => joint_rect hk ha hb hA hB)
++    (hl.mono fun _ h => h.1) (fun _ _ hB hA => joint_rect_of_rectangle hk ha hb rect hA hB)
+   constructor
+   · rw [pairLaw,Measure.fst,Measure.map_map measurable_fst measurable_pairRead] at e
+     exact e
+@@ -78,10 +84,18 @@ theorem second_order (h : LeftPastes k a b) :
+     rw [hr];exact hr'
+ 
+ include hk ha hb in
+-theorem factorization (hl : LeftPastes k a b) :
++theorem second_order (h : LeftPastes k a b) :
++    letI := prob_pair hk.1 a b
++    (pairInput k a b).map joinRight = adjLaw k (a+b+2) 0 ∧
++      ∀ᵐ r ∂adjLaw k (a+b+2) 0,
++        HolderLaw k (Word.adjacent a (b+2)) .left b r ((pairLaw k a b).condKernel r) :=
++  second_order_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) h
++
++include hk ha hb in
++theorem factorization_of_rectangle (rect : AdjacentRectangle k a b) (hl : LeftPastes k a b) :
+     Nonempty (Factorization (adjLaw k a (b+2)) (adjLaw k b 0) (adjLaw k (a+b+2) 0)) := by
+   obtain ⟨D,hD,he⟩ := exists_decode
+-  have hJ := (second_order hk ha hb hl).1
++  have hJ := (second_order_of_rectangle hk ha hb rect hl).1
+   have ho : ordinary k := ⟨hk.1,hk.2.le⟩
+   have hc := free_adj ho ha (show 0 ≤ b+2 by linarith)
+   have hy := free_adj ho hb le_rfl
+@@ -99,4 +113,9 @@ theorem factorization (hl : LeftPastes k a b) :
+       Measure.quasiMeasurePreserving_snd.ae hy,h] with x hx hy' hr'
+     exact reflected_product_code hx hy' hr'
+ 
++include hk ha hb in
++theorem factorization (hl : LeftPastes k a b) :
++    Nonempty (Factorization (adjLaw k a (b+2)) (adjLaw k b 0) (adjLaw k (a+b+2) 0)) :=
++  factorization_of_rectangle hk ha hb (fun {_ _} hA hB => adjacent_rectangle hk ha hb hA hB) hl
++
+ end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2Orders.lean b/IGBlueprint/Lib/N3_2Orders.lean
+index b3a449c..f053bd1 100644
+--- a/IGBlueprint/Lib/N3_2Orders.lean
++++ b/IGBlueprint/Lib/N3_2Orders.lean
+@@ -90,6 +90,13 @@ theorem shifted_adjacent {k a b : ℝ} (hk : 0 < k) (ha : -2 < a) (hb : -2 < b)
+   rw [he _ _ hr,cum_adjacent_side _ _ _ hr]
+   cases s <;> simp [Side.select] <;> linarith
+ 
++/-- The rectangle identity needed for the two adjacent sampling orders. -/
++def AdjacentRectangle (k a b : ℝ) : Prop :=
++    ∀ {A B : Set Curve}, MeasurableSet A → MeasurableSet B →
++    (∫⁻ c in A, holderDraw k (tildeWord (Word.adjacent a (b+2)) b) .right b c B
++      ∂adjLaw k a (b+2)) =
++      ∫⁻ y in B, holderDraw k (Word.adjacent a (b+2)) .left b y A ∂adjLaw k (a+b+2) 0
++
+ theorem adjacent_rectangle {k a b : ℝ} (hk : flowing k) (ha : -2 < a) (hb : -2 < b)
+     {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
+     (∫⁻ c in A, holderDraw k (tildeWord (Word.adjacent a (b+2)) b) .right b c B
+diff --git a/IGBlueprint/Lib/N3_2StrictReduction.lean b/IGBlueprint/Lib/N3_2StrictReduction.lean
+new file mode 100644
+index 0000000..a87ef4d
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2StrictReduction.lean
+@@ -0,0 +1,18 @@
++import IGBlueprint.Lib.N3_2Left
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint
++
++/-- All the remaining assembly of adjacent-weight reversal follows from the
++actual holder rectangles and the positive one-force carrier. -/
++theorem reversal_of_rectangle_and_one_force {k a b : ℝ} (hk : flowing k) (ha : -2<a) (hb : -2<b)
++    (rect : ∀ u v : ℝ, -2<u → -2<v → AdjacentRectangle k u v)
++    (hOne : PositiveOneForceStar k) :
++    inChart antiExchange ((adjLaw k a b).map Curve.rev)=adjLaw k a b :=
++  invariance_of_left_pastes_of hk ha hb rect hOne (fun _ _ hu hv=>left_pastes hk hu hv)
++
++end IGBlueprint.Lib.N3_2

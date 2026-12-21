@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CompletedDifferenceStep
+#print axioms IGBlueprint.Lib.N22_1.completed_difference_step

@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.crosscut_calibrates_lift' depends on axioms: [propext, Classical.choice, Quot.sound]

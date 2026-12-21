@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1RayLawFromCompletedAngles
+#print axioms IGBlueprint.Lib.N22_1.ray_law_of_completed_angles

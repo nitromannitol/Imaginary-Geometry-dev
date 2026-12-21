@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CompletedCenterPathLaw
+#print axioms IGBlueprint.Lib.N22_1.completed_center_path_law

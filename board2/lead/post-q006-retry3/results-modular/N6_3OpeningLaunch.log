@@ -1,0 +1,25 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N6_3OpeningLaunch.lean:24:39: error: unsolved goals
+u v y x : ℝ
+h : 0 < 1 + y * x
+⊢ (↑x / (1 + ↑y * ↑x)).re = x / (1 + y * x)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N6_3OpeningLaunch.lean:33:68: error(lean.unknownIdentifier): Unknown identifier `N6_3Arg.points_hCap`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N6_3OpeningLaunch.lean:47:10: error(lean.unknownIdentifier): Unknown identifier `image_subset`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N6_3OpeningLaunch.lean:72:71: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m.162 < ?m.163 / (6 * (|y| + 1))
+in the target expression
+  3 * |y| / (6 * (|y| + 1)) < 1
+
+k u v : ℝ
+hk : 0 < k
+hu : -2 < u
+hv : -2 < v
+y : ℝ
+ρ : ℝ := 1 / (6 * (|y| + 1))
+hρ : 0 < ρ
+hD : 0 < 6 * (|y| + 1)
+⊢ 3 * |y| / (6 * (|y| + 1)) < 1
+'IGBlueprint.Lib.N6_3OpeningLaunch.real_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.wall_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.valid_launch' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.semi_launch' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.opening_null' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

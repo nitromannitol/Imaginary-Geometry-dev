@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1CleanReturn.lean:28:36: error: Application type mismatch: The argument
+  le_rfl
+has type
+  ?m.145 ≤ ?m.145
+but is expected to have type
+  s ∈ Iic s
+in the application
+  And.intro le_rfl
+'IGBlueprint.Lib.N28_1CleanReturn.clean_of_first_repeat' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

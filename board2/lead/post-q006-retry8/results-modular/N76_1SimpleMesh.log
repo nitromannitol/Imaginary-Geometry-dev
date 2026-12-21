@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:31:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:33:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:45:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N76_1SimpleMesh.integral_simple_composition`:
+  [MetricSpace A]
+  [BorelSpace A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [MetricSpace A] [BorelSpace A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'IGBlueprint.Lib.N76_1SimpleMesh.exists_simple_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1SimpleMesh.integral_simple_composition' depends on axioms: [propext, Classical.choice, Quot.sound]

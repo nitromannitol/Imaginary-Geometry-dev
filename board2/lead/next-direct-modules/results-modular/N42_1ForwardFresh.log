@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ForwardFresh.lean:34:57: error: Application type mismatch: The argument
+  w.sites s
+has type
+  Set ℝ
+but is expected to have type
+  ℝ
+in the application
+  Inter.inter (w.sites s)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ForwardFresh.lean:34:57: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Inter ℝ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1ForwardFresh.lean:34:14: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Membership ℝ≥0∞ ℝ≥0∞
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+'IGBlueprint.Lib.N42_1ForwardFresh.connector_open_fresh' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ForwardFresh.length_positive' depends on axioms: [propext, Classical.choice, Quot.sound]

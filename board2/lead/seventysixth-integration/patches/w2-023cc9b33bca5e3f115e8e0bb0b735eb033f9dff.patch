@@ -1,0 +1,869 @@
+commit 023cc9b33bca5e3f115e8e0bb0b735eb033f9dff
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 21:43:27 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 21:43:27 2026 -0500
+
+    Prove capacity synchronization and retained analytic window geometry
+
+diff --git a/IGBlueprint/Lib/N62_4CapacityMatch.lean b/IGBlueprint/Lib/N62_4CapacityMatch.lean
+new file mode 100644
+index 0000000..7973b61
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4CapacityMatch.lean
+@@ -0,0 +1,154 @@
++import IGBlueprint.Lib.N14_1GraphAgreement
++import IGBlueprint.Lib.N62_4LastReal
++import IGBlueprint.Lib.N5_4MappedPrefix
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open StrongMarkov N4_6ClockAlive N4_6PrefixGeom N4_6LandingDensity
++
++/-- On a finite common directed prefix, use the canonical mapped path
++clocks to match the original capacity clocks. No joint stopping law is
++needed for this deterministic synchronization. -/
++theorem matched_capacity_prefix {a b : Stage} (ha : a.generated) (hb : b.generated)
++    (haW : Continuous a.W) (hbW : Continuous b.W) (ha0 : a.W 0=0) (hb0 : b.W 0=0)
++    (haTop : a.life=⊤) (hbTop : b.life=⊤)
++    (haS : N2_8.SimpleStage a) (hbS : N2_8.SimpleStage b)
++    {F G : SphereMap} {K L : Set Sph} (hK : IsCompact K) (hL : IsCompact L)
++    (haT : a.path.trace⊆K) (hbT : b.path.trace⊆L)
++    (hFc : ContinuousOn F K) (hGc : ContinuousOn G L)
++    (hFi : InjOn F K) (hGi : InjOn G L)
++    (haN : ¬a.path.trace.Subsingleton) (hbN : ¬b.path.trace.Subsingleton)
++    {p q : ℝ} (hp : p∈Ioo (0:ℝ) 1) (hq : q∈Ioo (0:ℝ) 1)
++    (he : (a.path.map F).part 0 p=(b.path.map G).part 0 q) :
++    ∃ P Q : ℝ≥0,0<P ∧ 0<Q ∧ ∃ φ : ℝ≥0→ℝ≥0,
++      StrictMonoOn φ (Icc 0 P) ∧ MapsTo φ (Icc 0 P) (Icc 0 Q) ∧
++      SurjOn φ (Icc 0 P) (Icc 0 Q) ∧ φ 0=0 ∧ φ P=Q ∧
++      (a.path.part 0 (cl a P)).map F=(a.path.map F).part 0 p ∧
++      (b.path.part 0 (cl b Q)).map G=(b.path.map G).part 0 q ∧
++      ∀ t∈Icc 0 P,F (pt (a.η t))=G (pt (b.η (φ t))) := by
++  let A := N17_2Chart.comp F a.path.rep hFc (fun u=>haT (N17_2Chart.rep_mem_trace a.path u))
++  let B := N17_2Chart.comp G b.path.rep hGc (fun u=>hbT (N17_2Chart.rep_mem_trace b.path u))
++  obtain ⟨hAs,hAc,hAsurj,hA0,hA1,hArun,hApart⟩ := N5_4.mapped_prefix_clock hK haT hFc hFi haN
++  obtain ⟨hBs,hBc,hBsurj,hB0,hB1,hBrun,hBpart⟩ := N5_4.mapped_prefix_clock hL hbT hGc hGi hbN
++  obtain ⟨u,hu⟩ := hAsurj ⟨p,hp.1.le,hp.2.le⟩
++  obtain ⟨v,hv⟩ := hBsurj ⟨q,hq.1.le,hq.2.le⟩
++  have hu0 : (0:unitInterval)<u := by
++    refine lt_of_le_of_ne (by simp) ?_
++    intro he
++    rw [←he,hA0] at hu
++    exact hp.1.ne' (congrArg Subtype.val hu.symm)
++  have hv0 : (0:unitInterval)<v := by
++    refine lt_of_le_of_ne (by simp) ?_
++    intro he
++    rw [←he,hB0] at hv
++    exact hq.1.ne' (congrArg Subtype.val hv.symm)
++  have hu1 : u<1 := by
++    refine lt_of_le_of_ne u.2.2 ?_
++    intro he
++    rw [he,hA1] at hu
++    exact hp.2.ne (congrArg Subtype.val hu.symm)
++  have hv1 : v<1 := by
++    refine lt_of_le_of_ne v.2.2 ?_
++    intro he
++    rw [he,hB1] at hv
++    exact hq.2.ne (congrArg Subtype.val hv.symm)
++  have haLife : 0<a.life := by rw [haTop]; exact ENNReal.zero_lt_top
++  have hbLife : 0<b.life := by rw [hbTop]; exact ENNReal.zero_lt_top
++  obtain ⟨P,hP,hPc,-⟩ := exists_alive_time_of_run ha haW ha0 haLife
++    (show (u:ℝ)∈Ico 0 1 from ⟨u.2.1,hu1⟩)
++  obtain ⟨Q,hQ,hQc,-⟩ := exists_alive_time_of_run hb hbW hb0 hbLife
++    (show (v:ℝ)∈Ico 0 1 from ⟨v.2.1,hv1⟩)
++  have hLa := clock_raw_pos_alive ha haW ha0 haLife
++  have hLb := clock_raw_pos_alive hb hbW hb0 hbLife
++  have hcl0 (a : Stage) (hL : 0<Curve.clock (PathMeasurable.raw a) 1) : cl a 0=0 := by
++    unfold cl
++    simp only [NNReal.coe_zero,zero_div]
++    exact phr_zero hL
++  have hP0 : 0<P := by
++    by_contra hn
++    have he : P=0 := le_antisymm (le_of_not_gt hn) (by positivity)
++    rw [he,hcl0 a hLa] at hPc
++    exact (ne_of_gt hu0) (Subtype.ext hPc.symm)
++  have hQ0 : 0<Q := by
++    by_contra hn
++    have he : Q=0 := le_antisymm (le_of_not_gt hn) (by positivity)
++    rw [he,hcl0 b hLb] at hQc
++    exact (ne_of_gt hv0) (Subtype.ext hQc.symm)
++  let f (t : ℝ≥0) : ℝ := (N4_3Rep.Phi A ⟨cl a t,cl_mem a t⟩:ℝ)
++  let g (t : ℝ≥0) : ℝ := (N4_3Rep.Phi B ⟨cl b t,cl_mem b t⟩:ℝ)
++  have hfs : StrictMono f := fun t v htv=>hAs (cl_strict ha haS hLa
++    (by rw [haTop]; exact ENNReal.coe_lt_top) (by rw [haTop]; exact ENNReal.coe_lt_top) htv)
++  have hgs : StrictMono g := fun t v htv=>hBs (cl_strict hb hbS hLb
++    (by rw [hbTop]; exact ENNReal.coe_lt_top) (by rw [hbTop]; exact ENNReal.coe_lt_top) htv)
++  have hfc : Continuous f := continuous_subtype_val.comp (hAc.comp ((continuous_cl a).subtype_mk _))
++  have hgc : Continuous g := continuous_subtype_val.comp (hBc.comp ((continuous_cl b).subtype_mk _))
++  have hf0 : f 0=0 := by
++    change (N4_3Rep.Phi A ⟨cl a 0,cl_mem a 0⟩:ℝ)=0
++    rw [show (⟨cl a 0,cl_mem a 0⟩:unitInterval)=0 from Subtype.ext (hcl0 a hLa),hA0]
++    rfl
++  have hg0 : g 0=0 := by
++    change (N4_3Rep.Phi B ⟨cl b 0,cl_mem b 0⟩:ℝ)=0
++    rw [show (⟨cl b 0,cl_mem b 0⟩:unitInterval)=0 from Subtype.ext (hcl0 b hLb),hB0]
++    rfl
++  have hfP : f P=p := by
++    change (N4_3Rep.Phi A ⟨cl a P,cl_mem a P⟩:ℝ)=p
++    rw [show (⟨cl a P,cl_mem a P⟩:unitInterval)=u from Subtype.ext hPc,hu]
++  have hgQ : g Q=q := by
++    change (N4_3Rep.Phi B ⟨cl b Q,cl_mem b Q⟩:ℝ)=q
++    rw [show (⟨cl b Q,cl_mem b Q⟩:unitInterval)=v from Subtype.ext hQc,hv]
++  let m (t : ℝ≥0) := q/p*f t
++  have hms : StrictMono m := fun t v htv=>mul_lt_mul_of_pos_left (hfs htv) (div_pos hq.1 hp.1)
++  have hmc : Continuous m := continuous_const.mul hfc
++  have hm0 : m 0=0 := by simp [m,hf0]
++  have hmP : m P=q := by dsimp [m]; rw [hfP]; field_simp [hp.1.ne']
++  have hmb : BijOn m (Icc 0 P) (Icc 0 q) := by
++    refine ⟨fun t ht=>⟨hm0 ▸ hms.monotone ht.1,hmP ▸ hms.monotone ht.2⟩,hms.injective.injOn,?_⟩
++    change Icc 0 q⊆m '' Icc 0 P
++    simpa only [hm0,hmP] using (intermediate_value_Icc (show (0:ℝ≥0)≤P by positivity) hmc.continuousOn)
++  have hgb : BijOn g (Icc 0 Q) (Icc 0 q) := by
++    refine ⟨fun t ht=>⟨hg0 ▸ hgs.monotone ht.1,hgQ ▸ hgs.monotone ht.2⟩,hgs.injective.injOn,?_⟩
++    change Icc 0 q⊆g '' Icc 0 Q
++    simpa only [hg0,hgQ] using (intermediate_value_Icc (show (0:ℝ≥0)≤Q by positivity) hgc.continuousOn)
++  let φ := Function.invFunOn g (Icc 0 Q) ∘ m
++  have hφm : MapsTo φ (Icc 0 P) (Icc 0 Q) := hgb.2.2.mapsTo_invFunOn.comp hmb.1
++  have hφs : SurjOn φ (Icc 0 P) (Icc 0 Q) := by
++    intro v hv
++    obtain ⟨t,ht,he⟩ := hmb.2.2 (hgb.1 hv)
++    refine ⟨t,ht,?_⟩
++    change Function.invFunOn g (Icc 0 Q) (m t)=v
++    rw [he]
++    exact hgb.2.1.leftInvOn_invFunOn hv
++  have hφEq (t : ℝ≥0) (ht : t∈Icc 0 P) : g (φ t)=m t := hgb.2.2.rightInvOn_invFunOn (hmb.1 ht)
++  have hφmono : StrictMonoOn φ (Icc 0 P) := by
++    intro t ht v hv htv
++    by_contra! hn
++    exact (hms htv).not_ge (by simpa only [hφEq t ht,hφEq v hv] using hgs.monotone hn)
++  have hφ0 : φ 0=0 := hgs.injective (by rw [hφEq 0 ⟨le_rfl,by positivity⟩,hm0,hg0])
++  have hφP : φ P=Q := hgs.injective (by rw [hφEq P ⟨by positivity,le_rfl⟩,hmP,hgQ])
++  have hpreA : (a.path.part 0 (cl a P)).map F=(a.path.map F).part 0 p := by
++    rw [hApart ⟨cl a P,cl_mem a P⟩]
++    change (a.path.map F).part 0 (f P)=(a.path.map F).part 0 p
++    rw [hfP]
++  have hpreB : (b.path.part 0 (cl b Q)).map G=(b.path.map G).part 0 q := by
++    rw [hBpart ⟨cl b Q,cl_mem b Q⟩]
++    change (b.path.map G).part 0 (g Q)=(b.path.map G).part 0 q
++    rw [hgQ]
++  refine ⟨P,Q,hP0,hQ0,φ,hφmono,hφm,hφs,hφ0,hφP,hpreA,hpreB,?_⟩
++  intro t ht
++  have hAt := hArun ⟨cl a t,cl_mem a t⟩
++  have hBt := hBrun ⟨cl b (φ t),cl_mem b (φ t)⟩
++  change (a.path.map F).run (f t)=F (a.path.run (cl a t)) at hAt
++  change (b.path.map G).run (g (φ t))=G (b.path.run (cl b (φ t))) at hBt
++  rw [run_cl_eq ha hLa] at hAt
++  rw [run_cl_eq hb hLb] at hBt
++  have hft : f t∈Icc 0 p := ⟨hf0 ▸ hfs.monotone ht.1,hfP ▸ hfs.monotone ht.2⟩
++  have hz : f t/p∈unitInterval := ⟨div_nonneg hft.1 hp.1.le,(div_le_one hp.1).mpr hft.2⟩
++  have h1 : p*(f t/p)=f t := by field_simp [hp.1.ne']
++  have h2 : q*(f t/p)=g (φ t) := by rw [hφEq t ht]; dsimp [m]; ring
++  rw [←hAt,←hBt,←h1,←h2,←N14_1.run_prefix (Ioo_subset_Icc_self hp) hz,
++    ←N14_1.run_prefix (Ioo_subset_Icc_self hq) hz,he]
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4DiskFieldMatch.lean b/IGBlueprint/Lib/N62_4DiskFieldMatch.lean
+new file mode 100644
+index 0000000..b965fe0
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4DiskFieldMatch.lean
+@@ -0,0 +1,45 @@
++import IGBlueprint.Lib.N6_3Arg
++import IGBlueprint.Lib.N62_4DiskLiftMatch
++import IGBlueprint.Lib.N62_4CompositeField
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++open N4_6FieldCompose N4_6FieldRead
++
++/-- The actual common active field is transported to the two normalized
++buffered disk charts with their matching continued derivative angles. -/
++theorem disk_field_match {k : ℝ} {V : Window} (hVH : V≤hWin)
++    {G L₁ L₂ : ℂ→ℂ} {μ a b : ℂ→ℝ} {h₁ h₂ : HField}
++    (hGd : DifferentiableOn ℂ G (points V)) (hGi : InjOn G (points V))
++    (hGm : MapsTo G (points V) (points hWin)) (hμ : ContinuousOn μ (points V))
++    (hLd : DifferentiableOn ℂ L₁ (halfDisk 1)) (hLi : InjOn L₁ (halfDisk 1))
++    (hLm : MapsTo L₁ (halfDisk 1) (points V))
++    (ha : ContinuousOn a (halfDisk 1))
++    (hComp : EqOn L₂ (G ∘ L₁) (halfDisk 1))
++    (harg : EqOn (fun z=>b z-a z) (μ ∘ L₁) (halfDisk 1))
++    (hField : restrictField V h₁=coordField V G μ (chi k) h₂) :
++    coordField (hCap 1) L₁ a (chi k) h₁=coordField (hCap 1) L₂ b (chi k) h₂ := by
++  have hField' : coordField V id (fun _=>0) (chi k) h₁=coordField V G μ (chi k) h₂ := by
++    unfold coordField
++    have he : (fun z : ℂ=> -chi k*(0:ℝ))=(fun _=>0) := by funext z; simp
++    rw [he,N21_2.pullAdd_id_restrict hVH]
++    exact hField
++  have hW : points (hCap 1)=halfDisk 1 := N6_3Arg.points_hCap 1
++  apply composite_field_read (V:=V) (W:=hCap 1)
++    (L₁:=id) (L₂:=G) (R:=L₁) (θ₁:=fun _=>0) (θ₂:=μ) (a:=a)
++    differentiableOn_id (injOn_id _) hVH hGd hGi hGm
++    (by rwa [hW]) (by rwa [hW]) (by rwa [hW])
++    continuousOn_const hμ (by rwa [hW]) hField'
++  · intro z hz
++    rfl
++  · rwa [hW]
++  · intro z hz
++    simp
++  · intro z hz
++    have he := harg (show z∈halfDisk 1 by rwa [←hW])
++    change b z-a z=μ (L₁ z) at he
++    linarith
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4EndChartGerm.lean b/IGBlueprint/Lib/N62_4EndChartGerm.lean
+new file mode 100644
+index 0000000..c792246
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4EndChartGerm.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.Lib.N62_4PoleGerm
++import IGBlueprint.Lib.N62_4GermTransition
++import IGBlueprint.Lib.N62_4ExteriorOrder
++import IGBlueprint.Lib.N62_4SectorTransition
++import IGBlueprint.S62Terminal
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped ComplexConjugate ComplexOrder
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H Hbar)
++
++/-- The frozen end chart gives an injective analytic coordinate in the
++upper reference half-disk and a normalized exchanged germ at the pole. -/
++theorem end_chart_germ {F : EndChart} {r : ℝ} {s : Side}
++    (hF : F.sector r s pole) :
++    InjOn F.coord (halfDisk r) ∧ MapsTo F.coord (halfDisk r) H ∧
++    ∃ A : ℂ→ℂ,DifferentiableOn ℂ A (ball 0 r) ∧ A 0=0 ∧
++      EqOn A (localCoord (exchange ∘ F.f)) (Hbar∩ball 0 r) ∧
++      (∀ z∈ball (0:ℂ) r,A (conj z)=conj (A z)) ∧ 0<deriv A 0 := by
++  obtain ⟨hr,hF0,hFc,hFi,hN,hFd,hFm,hArg,hReal⟩ := hF
++  have hpt (z : ℂ) (hz : z∈halfDisk r) : pt (F.coord z)=F.f (pt z) := by
++    exact N4_5.pt_value' (fun he=>N17_2Comp.pole_not_mem_half (he ▸ hFm ⟨z,hz,rfl⟩))
++  have hM : MapsTo F.coord (halfDisk r) H := by
++    intro z hz
++    obtain ⟨u,hu,he⟩ := hFm ⟨z,hz,rfl⟩
++    rw [←hpt z hz] at he
++    exact OnePoint.coe_injective he ▸ hu
++  have hI : InjOn F.coord (halfDisk r) := by
++    intro z hz w hw he
++    apply OnePoint.coe_injective
++    apply hFi ⟨z,subset_closure hz,rfl⟩ ⟨w,subset_closure hw,rfl⟩
++    rw [←hpt z hz,←hpt w hw,he]
++  have hreal (x : ℝ) (hx : |x|<r) (hx0 : x≠0) :
++      ∃ y : ℝ,y≠0 ∧ F.f (realPt x)=realPt y := by
++    have hxabs : |x|∈Ioo 0 r := ⟨abs_pos.mpr hx0,hx⟩
++    have h := hReal |x| hxabs
++    simp only [if_pos rfl] at h
++    have hmem : F.f (realPt x)∈s.opp.physicalRay ∨ F.f (realPt x)∈s.opp.opp.physicalRay := by
++      cases s <;> rcases lt_or_gt_of_ne hx0 with hx'|hx'
++      · left; simpa [Side.sign,abs_of_neg hx'] using h.1
++      · right; simpa [Side.sign,abs_of_pos hx'] using h.2.1
++      · right; simpa [Side.sign,abs_of_neg hx'] using h.2.1
++      · left; simpa [Side.sign,abs_of_pos hx'] using h.1
++    rcases hmem with ⟨y,hy,he⟩|⟨y,hy,he⟩
++    · exact ⟨y,fun hz=>by simp [Side.ray,hz] at hy,he.symm⟩
++    · exact ⟨y,fun hz=>by simp [Side.ray,hz] at hy,he.symm⟩
++  obtain ⟨A,hAd,hA0,hAE,hAs,d,hd,hder⟩ := pole_reflect hr hF0 hFc hFi hFd hFm hreal
++  exact ⟨hI,hM,A,hAd,hA0,hAE,hAs,by simpa [hder,Complex.pos_iff] using hd⟩
++
++/-- Two arbitrary frozen end charts give a common physical conjugacy
++on a whole exterior, preserving the two real orders. -/
++theorem end_charts_exterior {F G : EndChart} {r : ℝ} {s : Side}
++    (hF : F.sector r s pole) (hG : G.sector r s pole) :
++    ∃ δ>0,∃ R T : ℂ→ℂ,
++      DifferentiableOn ℂ R (exterior δ) ∧ InjOn R (exterior δ) ∧
++      MapsTo R (exterior δ∩H) (halfDisk r) ∧
++      DifferentiableOn ℂ T (exterior δ) ∧ InjOn T (exterior δ) ∧
++      MapsTo T (exterior δ∩H) H ∧
++      (∀ z∈exterior δ,z.im=0 → (T z).im=0) ∧
++      (∀ z∈exterior δ,T (conj z)=conj (T z)) ∧
++      StrictMonoOn (fun y : ℝ=>(T y).re) (ofReal ⁻¹' exterior δ) ∧
++      (∀ y : ℝ,(y:ℂ)∈exterior δ → ∀ s : Side,y∈s.ray → (T y).re∈s.ray) ∧
++      Lift (exterior δ) T (arg ∘ deriv T) ∧
++      (∀ y : ℝ,(y:ℂ)∈exterior δ → ContinuousAt (arg ∘ deriv T) y ∧ (arg ∘ deriv T) y=0) ∧
++      (∀ z∈exterior δ∩Hbar,pt (R z)∈EndChart.base r ∧ F.f (pt (R z))=pt z ∧
++        G.f (pt (R z))=pt (T z) ∧ F.inv r (pt z)=pt (R z) ∧ G.inv r (pt (T z))=pt (R z)) := by
++  obtain ⟨hFi,hFm,A,hAd,hA0,hAE,hAs,hAp⟩ := end_chart_germ hF
++  obtain ⟨hGi,hGm,B,hBd,hB0,hBE,hBs,hBp⟩ := end_chart_germ hG
++  obtain ⟨a,ha,har,d,hd,I,P,hAi,hId,hIm,hIH,hIb,hInv,hPd,hPi,hP,hP0,hPs,hPH,hPb,hExt⟩ :=
++    exists_germ_transition hF.1 hAd hBd hA0 hB0 hAp hBp hAs hBs
++  have hPR (z : ℂ) (hz : z∈ball (0:ℂ) d) (hreal : z.im=0) : (P z).im=0 := by
++    have he := hPs z hz
++    rw [conj_eq_iff_im.mpr hreal] at he
++    exact conj_eq_iff_im.mp he.symm
++  obtain ⟨δ,hδ,hδd,hSign⟩ := exterior_preserves_real_sign hd hPd hPi hP0 hPR hPH
++  have hsub : ball (0:ℂ) δ⊆ball 0 d := ball_subset_ball hδd.le
++  let R := fun z : ℂ=>I (-z⁻¹)
++  let T := fun z : ℂ=>-(P (-z⁻¹))⁻¹
++  have hInvExt (z : ℂ) (hz : z∈exterior δ) : A (I (-z⁻¹))=-z⁻¹ := hInv (hsub hz.2)
++  have hRi : InjOn R (exterior δ) := by
++    intro z hz w hw he
++    exact exchange_complex_injective ((hInvExt z hz).symm.trans ((congrArg A he).trans (hInvExt w hw)))
++  have hRd : DifferentiableOn ℂ R (exterior δ) := by
++    intro z hz
++    exact ((hId.differentiableAt (isOpen_ball.mem_nhds (hsub hz.2))).comp z
++      (differentiableAt_inv hz.1).neg).differentiableWithinAt
++  obtain ⟨hTd,hTi,hTH,hTR,hLift,hAnchor⟩ := exterior_germ_geometry hδ
++    (hPi.mono hsub) hP0 (fun z hz=>hPs z (hsub hz))
++    (hPH.mono_left (inter_subset_inter_left _ hsub)) (fun z hn hz=>hExt z hn (hsub hz))
++  obtain ⟨hRm,hReads⟩ := exterior_sector_reads hF.1 har hδ hF.2.2.2.1 hG.2.2.2.1 hAE hBE
++    (hIm.mono_left hsub) (hIH.mono_left (inter_subset_inter_left _ hsub))
++    (hIb.mono_left (inter_subset_inter_left _ hsub)) (hInv.mono hsub) (hP.mono hsub)
++    (hPi.mono hsub) hP0
++  have hTs : ∀ z∈exterior δ,T (conj z)=conj (T z) := by
++    intro z hz
++    change -(P (-(conj z)⁻¹))⁻¹=conj (-(P (-z⁻¹))⁻¹)
++    rw [←map_inv₀,←map_neg,hPs _ (hsub hz.2),map_neg,map_inv₀]
++  obtain ⟨hL,hR⟩ := exterior_real_mono hδ hTd (fun z hz=>(hExt z hz.1 (hsub hz.2)).2)
++  exact ⟨δ,hδ,R,T,hRd,hRi,hRm,hTd,hTi,hTH,hTR,hTs,exterior_centered_order hδ hL hR hSign,
++    hSign,hLift,hAnchor,hReads⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ExteriorOrder.lean b/IGBlueprint/Lib/N62_4ExteriorOrder.lean
+new file mode 100644
+index 0000000..e68573b
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ExteriorOrder.lean
+@@ -0,0 +1,127 @@
++import IGBlueprint.Lib.N62_4ExteriorGerm
++import IGBlueprint.Lib.N4_6PositiveReal
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped ComplexOrder
++namespace IGBlueprint.Lib.N62_4
++open QuantumZipper (H)
++
++/-- A real point lies in the exterior exactly when its absolute value
++exceeds the reciprocal exterior radius. -/
++theorem exterior_real_iff {δ : ℝ} (hδ : 0<δ) {x : ℝ} :
++    (x:ℂ)∈exterior δ ↔ δ⁻¹ < |x| := by
++  constructor
++  · intro hx
++    have hx0 : x≠0 := fun he=>hx.1 (by simp [he])
++    have h := mem_ball_zero_iff.mp hx.2
++    rw [←ofReal_inv,←ofReal_neg,norm_real,Real.norm_eq_abs,abs_neg,abs_inv] at h
++    exact (inv_lt_comm₀ (abs_pos.mpr hx0) hδ).mp h
++  · intro hx
++    have hx0 : x≠0 := abs_pos.mp ((inv_pos.mpr hδ).trans hx)
++    refine ⟨by exact_mod_cast hx0,?_⟩
++    rw [mem_ball_zero_iff,←ofReal_inv,←ofReal_neg,norm_real,Real.norm_eq_abs,abs_neg,abs_inv]
++    exact (inv_lt_comm₀ (abs_pos.mpr hx0) hδ).mpr hx
++
++/-- Positive exterior derivative gives strict real order separately
++on each of the two exterior rays. -/
++theorem exterior_real_mono {δ : ℝ} (hδ : 0<δ) {P : ℂ→ℂ}
++    (hPd : DifferentiableOn ℂ P (exterior δ))
++    (hpos : ∀ z∈exterior δ,0<(deriv P z).re) :
++    StrictMonoOn (fun x : ℝ=>(P x).re) (Iio (-δ⁻¹)) ∧
++      StrictMonoOn (fun x : ℝ=>(P x).re) (Ioi δ⁻¹) := by
++  have hder (x : ℝ) (hx : (x:ℂ)∈exterior δ) :
++      HasDerivAt (fun x : ℝ=>(P x).re) (deriv P x).re x :=
++    (hPd.differentiableAt ((exterior_open δ).mem_nhds hx)).hasDerivAt.real_of_complex
++  have hL : MapsTo (ofReal : ℝ→ℂ) (Iio (-δ⁻¹)) (exterior δ) := by
++    intro x hx
++    apply (exterior_real_iff hδ).2
++    rw [abs_of_neg (hx.trans (neg_neg_of_pos (inv_pos.mpr hδ)))]
++    linarith [show x< -δ⁻¹ from hx]
++  have hR : MapsTo (ofReal : ℝ→ℂ) (Ioi δ⁻¹) (exterior δ) := by
++    intro x hx
++    apply (exterior_real_iff hδ).2
++    rw [abs_of_pos ((inv_pos.mpr hδ).trans hx)]
++    exact hx
++  refine ⟨strictMonoOn_of_deriv_pos (convex_Iio _) (fun x hx=>(hder x (hL hx)).continuousAt.continuousWithinAt) ?_,
++    strictMonoOn_of_deriv_pos (convex_Ioi _) (fun x hx=>(hder x (hR hx)).continuousAt.continuousWithinAt) ?_⟩
++  · intro x hx
++    have hm := hL (interior_subset hx)
++    rw [(hder x hm).deriv]
++    exact hpos _ hm
++  · intro x hx
++    have hm := hR (interior_subset hx)
++    rw [(hder x hm).deriv]
++    exact hpos _ hm
++
++/-- At sufficiently late real points, exchange of a normalized germ
++preserves physical sign. -/
++theorem exterior_preserves_real_sign {T : ℂ→ℂ} {δ : ℝ} (hδ : 0<δ)
++    (hTd : DifferentiableOn ℂ T (ball 0 δ))
++    (hTi : InjOn T (ball 0 δ)) (hT0 : T 0=0)
++    (hTR : ∀ z∈ball (0:ℂ) δ,z.im=0 → (T z).im=0)
++    (hTH : MapsTo T (ball 0 δ∩H) H) :
++    ∃ ε>0,ε<δ ∧ ∀ x : ℝ,(x:ℂ)∈exterior ε → ∀ s : Side,
++      x∈s.ray → (-(T (-(x:ℂ)⁻¹))⁻¹).re∈s.ray := by
++  obtain ⟨ε,hε,hεδ,hm⟩ := N4_6PositiveReal.reflected_real_mono_near
++    hδ hTd hTR hTH (hTi.mono inter_subset_left)
++  refine ⟨ε,hε,hεδ,?_⟩
++  intro x hx s hxs
++  let q : ℝ := -x⁻¹
++  have hq : q∈Icc (-ε) ε := by
++    have h := mem_ball_zero_iff.mp hx.2
++    rw [←ofReal_inv,←ofReal_neg,norm_real,Real.norm_eq_abs] at h
++    exact abs_le.mp h.le
++  have hqB : (q:ℂ)∈ball (0:ℂ) δ := by
++    rw [mem_ball_zero_iff,norm_real,Real.norm_eq_abs]
++    exact (abs_le.mpr hq).trans_lt hεδ
++  have h00 : (0:ℝ)∈Icc (-ε) ε := ⟨by linarith,hε.le⟩
++  have hreal : T q=((T q).re:ℂ) := Complex.ext rfl (by simp [hTR _ hqB (ofReal_im q)])
++  have he : (-(T (-(x:ℂ)⁻¹))⁻¹).re = -((T q).re)⁻¹ := by
++    rw [←ofReal_inv,←ofReal_neg,show -x⁻¹=q from rfl,hreal,←ofReal_inv,←ofReal_neg,ofReal_re]
++    simp
++  rw [he]
++  cases s
++  · have hx' : x<0 := by simpa [Side.ray,Side.sign] using hxs
++    have hq' : 0<q := neg_pos.mpr (inv_lt_zero.mpr hx')
++    have ht := hm h00 hq hq'
++    change (T (0:ℂ)).re < (T q).re at ht
++    rw [hT0,zero_re] at ht
++    simpa [Side.ray,Side.sign] using inv_pos.mpr ht
++  · have hx' : 0<x := by simpa [Side.ray,Side.sign] using hxs
++    have hq' : q<0 := neg_neg_of_pos (inv_pos.mpr hx')
++    have ht := hm hq h00 hq'
++    change (T q).re < (T (0:ℂ)).re at ht
++    rw [hT0,zero_re] at ht
++    simpa [Side.ray,Side.sign] using neg_pos.mpr (inv_lt_zero.mpr ht)
++
++/-- A physical exterior chart preserving the two real rays preserves
++centered real order across the entire exterior. -/
++theorem exterior_centered_order {δ : ℝ} (hδ : 0<δ) {P : ℂ→ℂ}
++    (hL : StrictMonoOn (fun x : ℝ=>(P x).re) (Iio (-δ⁻¹)))
++    (hR : StrictMonoOn (fun x : ℝ=>(P x).re) (Ioi δ⁻¹))
++    (hSign : ∀ x : ℝ,(x:ℂ)∈exterior δ → ∀ s : Side,x∈s.ray → (P x).re∈s.ray) :
++    StrictMonoOn (fun x : ℝ=>(P x).re) (ofReal ⁻¹' exterior δ) := by
++  intro x hx y hy hxy
++  have hx' := (exterior_real_iff hδ).mp hx
++  have hy' := (exterior_real_iff hδ).mp hy
++  have hsplit (v : ℝ) (hv : δ⁻¹ < |v|) : v< -δ⁻¹ ∨ δ⁻¹<v := by
++    rcases le_or_gt 0 v with h|h
++    · right
++      simpa [abs_of_nonneg h] using hv
++    · left
++      rw [abs_of_neg h] at hv
++      linarith
++  rcases hsplit x hx' with hxL|hxR <;> rcases hsplit y hy' with hyL|hyR
++  · exact hL hxL hyL hxy
++  · have hxneg : x<0 := hxL.trans (neg_neg_of_pos (inv_pos.mpr hδ))
++    have hypos : 0<y := (inv_pos.mpr hδ).trans hyR
++    have h₁ := hSign x hx .left (by simpa [Side.ray,Side.sign] using hxneg)
++    have h₂ := hSign y hy .right (by simpa [Side.ray,Side.sign] using hypos)
++    exact (show (P x).re<0 by simpa [Side.ray,Side.sign] using h₁).trans
++      (show 0<(P y).re by simpa [Side.ray,Side.sign] using h₂)
++  · linarith [inv_pos.mpr hδ]
++  · exact hR hxR hyR hxy
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4MatchedTrack.lean b/IGBlueprint/Lib/N62_4MatchedTrack.lean
+new file mode 100644
+index 0000000..b2d08a9
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4MatchedTrack.lean
+@@ -0,0 +1,24 @@
++import IGBlueprint.Lib.N62_4CapacityMatch
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Complex
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++/-- The same physical transition maps the entire stopped track onto
++its counterpart since the finite common capacity reparametrization
++is surjective. -/
++theorem matched_physical_track {a b : Stage} {T : ℂ→ℂ} {P Q : ℝ≥0} {φ : ℝ≥0→ℝ≥0}
++    (hφm : MapsTo φ (Icc 0 P) (Icc 0 Q))
++    (hφs : SurjOn φ (Icc 0 P) (Icc 0 Q))
++    (he : ∀ t∈Icc 0 P,T (a.η t)=b.η (φ t)) :
++    T '' a.track P=b.track Q := by
++  ext z
++  constructor
++  · rintro ⟨w,⟨t,ht,rfl⟩,rfl⟩
++    exact ⟨φ t,hφm ht,(he t ht).symm⟩
++  · rintro ⟨u,hu,rfl⟩
++    obtain ⟨t,ht,rfl⟩ := hφs hu
++    exact ⟨a.η t,⟨t,ht,rfl⟩,he t ht⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeCapacity.lean b/IGBlueprint/Lib/N62_4ProbeCapacity.lean
+new file mode 100644
+index 0000000..10d8723
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeCapacity.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N62_4FarStage
++import IGBlueprint.Lib.N62_4SimpleCapacity
++import IGBlueprint.Lib.N62_4ExteriorOrder
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open StrongMarkov N4_6ClockAlive N4_6PrefixGeom
++
++/-- Every finite physical tip of the actual far probe lies outside the
++chosen mark cutoff; its generated centered stage has continuous drive
++and genuine record geometry. -/
++theorem far_probe_capacity {k : ℝ} {E : Set (Word × (Curve × HField))} {j : ℕ}
++    {w : Word} {x : ℝ} {c : Curve} {h : HField}
++    (ht : FarProbeTest k E j w x c h) :
++    let a := probeStage k w x h
++    a.generated ∧ a.life=⊤ ∧ a.path.Simple ∧ Continuous a.W ∧ a.W 0=0 ∧
++      N2_8.SimpleStage a ∧
++      (∀ t : ℝ≥0,pt (a.η t+x)∈(physicalProbe k w x h).trace ∧
++        (j:ℝ)<‖a.η t+x‖ ∧ a.η t+x∈QuantumZipper.Hbar) := by
++  let a := probeStage k w x h
++  obtain ⟨ha,haTop,haSimple,haMap⟩ := far_test_stage ht
++  obtain ⟨hSimple,hFin,hDis,hMerge,hRestart,hE,hGraph,hForce⟩ := ht
++  have hGen : a∈N4_6Gen.Gen := hRestart.1
++  have hW := hGen.1.1.1
++  have h0 := hGen.1.2.1
++  have hLife : 0<a.life := by rw [haTop]; exact ENNReal.zero_lt_top
++  have hL := clock_raw_pos_alive ha hW h0 hLife
++  have hS := simple_stage_of_simple_path ha hW h0 haTop haSimple
++  refine ⟨ha,haTop,haSimple,hW,h0,hS,?_⟩
++  intro t
++  have hη : pt (a.η t)∈a.path.trace := by
++    rw [←run_cl_eq ha hL t]
++    exact ⟨cl a t,cl_mem a t,rfl⟩
++  have htrace : pt (a.η t+x)∈(physicalProbe k w x h).trace := by
++    rw [haMap,N4_1.trace_map_compact (N4_1.isCompact_trace _) subset_rfl (N5_2.continuous_translate _).continuousOn]
++    exact ⟨pt (a.η t),hη,rfl⟩
++  refine ⟨htrace,?_,?_⟩
++  · by_contra! hn
++    exact disjoint_left.mp hDis htrace ⟨a.η t+x,mem_closedBall_zero_iff.mpr hn,rfl⟩
++  · change 0≤(a.η t+(x:ℂ)).im
++    simpa using ha.2.1 t (by rw [haTop]; exact le_top)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4RetainedPiece.lean b/IGBlueprint/Lib/N62_4RetainedPiece.lean
+new file mode 100644
+index 0000000..695f81a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4RetainedPiece.lean
+@@ -0,0 +1,193 @@
++import IGBlueprint.Lib.N62_4FillMaximum
++import InteractingSLE.Spec.Sec7.Lemma77Sep
++import IGBlueprint.Lib.N62_4CompactFill
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped NNReal ComplexConjugate
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE
++open QuantumZipper (H Hbar)
++
++/-- A retained simple piece ending at or after its last real contact
++admits a compact full symmetric filling. Its only real points lie
++in the specified real span. The part added after the last real contact
++is a slit, so a holomorphic inverse chart stays in the prescribed
++physical collar if the old trace and real span lie in a small ball and
++the fresh slit already lies in that collar. -/
++theorem exists_retained_piece {η : ℝ≥0→ℂ} {t q : ℝ≥0} (htq : t≤q)
++    (hc : Continuous η) (hi : InjOn η (Icc 0 q)) (h0 : η 0=0)
++    (hH : ∀ u≤q,0≤(η u).im) (htReal : (η t).im=0)
++    (hAfter : ∀ u∈Ioc t q,0<(η u).im)
++    {l r : ℝ} (hl : l≤0) (hr : 0≤r)
++    (hSpan : ∀ u≤q,(η u).im=0 → (η u).re∈Icc l r)
++    {Z : ℂ→ℂ} (hZd : DifferentiableOn ℂ Z H) (hZc : ContinuousOn Z Hbar)
++    {p : ℂ} {R : ℝ} {O : Set ℂ}
++    (hOld : ∀ z∈η '' Icc 0 t,‖Z z-p‖≤R)
++    (hBank : ∀ y∈Icc l r,‖Z y-p‖≤R)
++    (hBall : closedBall p R⊆O)
++    (hSlit : MapsTo Z (η '' Icc t q) O) :
++    ∃ K : Set ℂ,IsCompact K ∧ IsPreconnected K ∧ IsPreconnected Kᶜ ∧
++      MapsTo conj K K ∧ (0:ℂ)∈K ∧ η '' Icc 0 q⊆K ∧
++      (∀ y : ℝ,(y:ℂ)∈K → y∈Icc l r) ∧
++      MapsTo Z (K∩Hbar) O := by
++  let I := ofReal '' Icc l r
++  let A := η '' Icc 0 t
++  let B := η '' Icc 0 q
++  let D₀ := (A∪conj '' A)∪I
++  let D := (B∪conj '' B)∪I
++  have hA : IsCompact A := isCompact_Icc.image hc
++  have hB : IsCompact B := isCompact_Icc.image hc
++  have hI : IsCompact I := isCompact_Icc.image continuous_ofReal
++  have hAc : IsPreconnected A := isPreconnected_Icc.image _ hc.continuousOn
++  have hBc : IsPreconnected B := isPreconnected_Icc.image _ hc.continuousOn
++  have hIc : IsPreconnected I := isPreconnected_Icc.image _ continuous_ofReal.continuousOn
++  have h0A : (0:ℂ)∈A := ⟨0,⟨le_rfl,by positivity⟩,h0⟩
++  have h0B : (0:ℂ)∈B := ⟨0,⟨le_rfl,by positivity⟩,h0⟩
++  have h0I : (0:ℂ)∈I := ⟨0,⟨hl,hr⟩,by simp⟩
++  have hD₀ : IsCompact D₀ := (hA.union (hA.image continuous_conj)).union hI
++  have hD : IsCompact D := (hB.union (hB.image continuous_conj)).union hI
++  have h0Bc : (0:ℂ)∈conj '' B := ⟨0,h0B,map_zero _⟩
++  have h0Union : (0:ℂ)∈B∪conj '' B := Or.inl h0B
++  have hDc : IsPreconnected D :=
++    (hBc.union 0 h0B h0Bc (hBc.image _ continuous_conj.continuousOn)).union
++      0 h0Union h0I hIc
++  have hDsym : MapsTo conj D D := by
++    intro z hz
++    rcases hz with (hz|⟨w,hw,rfl⟩)|⟨w,hw,rfl⟩
++    · exact Or.inl (Or.inr ⟨z,hz,rfl⟩)
++    · exact Or.inl (Or.inl (by simpa using hw))
++    · exact Or.inr ⟨w,hw,by simp⟩
++  have hreal (y : ℝ) (hy : (y:ℂ)∈D) : y∈Icc l r := by
++    rcases hy with (⟨u,hu,he⟩|⟨w,⟨u,hu,rfl⟩,he⟩)|⟨w,hw,he⟩
++    · have hh := hSpan u hu.2 (by rw [he]; simp)
++      simpa [he] using hh
++    · have hh := hSpan u hu.2 (by have h := congrArg im he; simp at h; exact h)
++      have h := congrArg re he
++      simp at h
++      simpa [h] using hh
++    · have h := Complex.ofReal_injective he
++      exact h ▸ hw
++  have hrealK (y : ℝ) (hy : (y:ℂ)∈fillHoles D) : y∈Icc l r := by
++    by_contra hn
++    rcases lt_or_ge y l with hleft|hle
++    · apply real_not_mem_fillHoles_of_ray (s:=Side.left) (A:=D) (x:=y) ?_ hy
++      intro z hz hzD
++      have hz' : z≤y := by simpa [Side.sign] using hz
++      exact (hz'.trans_lt hleft).not_ge (hreal z hzD).1
++    · have hright : r<y := lt_of_not_ge fun h=>hn ⟨hle,h⟩
++      apply real_not_mem_fillHoles_of_ray (s:=Side.right) (A:=D) (x:=y) ?_ hy
++      intro z hz hzD
++      have hz' : y≤z := by simpa [Side.sign] using hz
++      exact (hright.trans_le hz').not_ge (hreal z hzD).2
++  have hAB : A⊆B := image_mono (Icc_subset_Icc_right htq)
++  have hD0sub : D₀⊆D :=
++    union_subset_union (union_subset_union hAB (image_mono hAB)) subset_rfl
++  have hrealOld (y : ℝ) (hy : (y:ℂ)∈fillHoles D₀) : (y:ℂ)∈D₀ :=
++    Or.inr ⟨y,hrealK y (fillHoles_mono hD0sub hy),rfl⟩
++  have hbOld : ∀ z∈D₀∩Hbar,‖Z z-p‖≤R := by
++    intro z hz
++    rcases hz.1 with (hzA|⟨w,⟨u,hu,rfl⟩,rfl⟩)|⟨w,hw,rfl⟩
++    · exact hOld z hzA
++    · have hh : 0≤(η u).im := hH u (hu.2.trans htq)
++      have hh' : (η u).im≤0 := by have h := hz.2; change 0≤(conj (η u)).im at h; rwa [conj_im,neg_nonneg] at h
++      have he := conj_eq_iff_im.mpr (le_antisymm hh' hh)
++      rw [he]
++      exact hOld _ ⟨u,hu,rfl⟩
++    · exact hBank w hw
++  have hFilledOld := fill_upper_ball_bound hD₀ hrealOld hZd hZc hbOld
++  let S := η '' Icc t q
++  have hS : IsCompact S := isCompact_Icc.image hc
++  have hSsym : IsCompact (conj '' S) := hS.image continuous_conj
++  have hD_eq : D=(D₀∪S)∪conj '' S := by
++    have hBA : B=A∪S := by dsimp [A,B,S]; rw [←image_union,Icc_union_Icc_eq_Icc (by positivity) htq]
++    dsimp [D,D₀]
++    rw [hBA,image_union]
++    ac_rfl
++  have hFillD : fillHoles D⊆(fillHoles D₀∪S)∪conj '' S := by
++    by_cases he : t=q
++    · subst q
++      exact fun z hz=>Or.inl (Or.inl hz)
++    have htlt := lt_of_le_of_ne htq he
++    have hSc : IsPreconnected Sᶜ := Sec7.isPreconnected_compl_image_Icc htlt hc.continuousOn
++      (hi.mono (Icc_subset_Icc_left (by positivity)))
++    have hSbarc : IsPreconnected (conj '' S)ᶜ := by
++      have he : (conj '' S)ᶜ=conj '' Sᶜ := by
++        ext z
++        constructor
++        · intro hz
++          exact ⟨conj z,fun h=>hz ⟨conj z,h,conj_conj z⟩,conj_conj z⟩
++        · rintro ⟨z,hz,rfl⟩ ⟨w,hw,he⟩
++          have he' : w=z := by simpa using congrArg conj he
++          exact hz (he' ▸ hw)
++      rw [he]
++      exact hSc.image _ continuous_conj.continuousOn
++    have hInter : D₀∩S={η t} := by
++      ext z
++      constructor
++      · rintro ⟨hz,⟨u,hu,rfl⟩⟩
++        have hut : u=t := by
++          rcases hz with (⟨v,hv,he⟩|⟨v,⟨w,hw,rfl⟩,he⟩)|⟨v,hv,he⟩
++          · have he' := hi ⟨hv.1,hv.2.trans htq⟩ ⟨by positivity,hu.2⟩ he
++            exact le_antisymm (he' ▸ hv.2) hu.1
++          · by_contra hn
++            have hp := hAfter u ⟨lt_of_le_of_ne hu.1 (Ne.symm hn),hu.2⟩
++            have hh := hH w (hw.2.trans htq)
++            have hh' := congrArg im he
++            simp at hh'
++            linarith
++          · by_contra hn
++            have hp := hAfter u ⟨lt_of_le_of_ne hu.1 (Ne.symm hn),hu.2⟩
++            rw [←he] at hp
++            simpa using hp
++        rw [hut]
++        exact mem_singleton _
++      · rintro rfl
++        exact ⟨Or.inl (Or.inl ⟨t,⟨by positivity,le_rfl⟩,rfl⟩),⟨t,⟨le_rfl,htq⟩,rfl⟩⟩
++    have hInter₂ : (D₀∪S)∩conj '' S={η t} := by
++      ext z
++      constructor
++      · rintro ⟨hz,⟨w,⟨u,hu,rfl⟩,rfl⟩⟩
++        have hut : u=t := by
++          by_contra hn
++          have hp := hAfter u ⟨lt_of_le_of_ne hu.1 (Ne.symm hn),hu.2⟩
++          rcases hz with ((⟨v,hv,he⟩|⟨w,⟨v,hv,rfl⟩,he⟩)|⟨v,hv,he⟩)|⟨v,hv,he⟩
++          · have hh := hH v (hv.2.trans htq)
++            have he' := congrArg im he
++            simp at he'
++            linarith
++          · have he' := congrArg conj he
++            simp at he'
++            have huv := hi ⟨hv.1,hv.2.trans htq⟩ ⟨by positivity,hu.2⟩ he'
++            exact hn (le_antisymm (huv ▸ hv.2) hu.1)
++          · have he' := congrArg im he
++            simp at he'
++            linarith
++          · have hh := hH v hv.2
++            have he' := congrArg im he
++            simp at he'
++            linarith
++        rw [hut,conj_eq_iff_im.mpr htReal]
++        exact mem_singleton _
++      · rintro rfl
++        exact ⟨Or.inr ⟨t,⟨le_rfl,htq⟩,rfl⟩,
++          ⟨η t,⟨t,⟨le_rfl,htq⟩,rfl⟩,conj_eq_iff_im.mpr htReal⟩⟩
++    rw [hD_eq]
++    exact (fillHoles_append (hD₀.union hS) hSsym (by rw [hInter₂]; exact isPreconnected_singleton) hSbarc).trans
++      (union_subset_union (fillHoles_append hD₀ hS (by rw [hInter]; exact isPreconnected_singleton) hSc) subset_rfl)
++  let K := fillHoles D
++  obtain ⟨hK,hKc,hKfull⟩ := compact_fillHoles hD hDc (show (0:ℂ)∈D from Or.inr h0I)
++  refine ⟨K,hK,hKc,hKfull,mapsTo_conj_fillHoles hDsym,
++    subset_fillHoles D (Or.inr h0I),
++    subset_union_left.trans (subset_union_left.trans (subset_fillHoles D)),hrealK,?_⟩
++  intro z hz
++  rcases hFillD hz.1 with (hOld|hFresh)|⟨w,⟨u,hu,rfl⟩,rfl⟩
++  · exact hBall (mem_closedBall.mpr (by rw [dist_eq_norm]; exact hFilledOld z ⟨hOld,hz.2⟩))
++  · exact hSlit hFresh
++  · have hh : 0≤(η u).im := hH u hu.2
++    have hh' : (η u).im≤0 := by have h := hz.2; change 0≤(conj (η u)).im at h; rwa [conj_im,neg_nonneg] at h
++    rw [conj_eq_iff_im.mpr (le_antisymm hh' hh)]
++    exact hSlit ⟨u,hu,rfl⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4RoomPair.lean b/IGBlueprint/Lib/N62_4RoomPair.lean
+index 3f75607..776786f 100644
+--- a/IGBlueprint/Lib/N62_4RoomPair.lean
++++ b/IGBlueprint/Lib/N62_4RoomPair.lean
+@@ -59,7 +59,7 @@ theorem actual_room_pair {k : ℝ} {w₁ w₂ : Word} (hw₁ : w₁.ready) (hw
+       EqOn A.embed (fun z=>pt (L₁ (primCode X (value z)))) (closure (onSphere (diskRadiiNest i).outer.inside)) ∧
+       EqOn B.embed (fun z=>pt (L₂ (primCode X (value z)))) (closure (onSphere (diskRadiiNest i).outer.inside)) ∧
+       (∀ v∈Icc 0 t,c₁.run v∉A.embed '' (diskRadiiNest i).inner.edge.trace) ∧
+-      (∀ v∈Icc 0 u,c₂.run v∉B.embed '' (diskRadiiNest i).inner.edge.trace) := by
++      (∀ v∈Icc 0 u,c₂.run v∉B.embed '' (diskRadiiNest i).inner.edge.trace) ∧ Good X ∧ X∈ChartCodeGood := by
+   obtain ⟨i,X,A,B,hAv,hBv,hSeg,hAE,hBE,hRoom,hXGood⟩ := actual_common_chart_launch
+     hw₁ hw₂ hc₁ hc₂ ht₁ ht₂ hW hTest₁ hTest₂ hCode
+     hL₁d hL₂d hL₁i hL₂i hL₁0 hL₂0 hL₁H hL₂H
+@@ -68,7 +68,7 @@ theorem actual_room_pair {k : ℝ} {w₁ w₂ : Word} (hw₁ : w₁.ready) (hw
+   have hRmap := hXGood.1.mapsTo
+   have hRsy : ∀ z∈ball (0:ℂ) 1,primCode X (conj z)=conj (primCode X z) :=
+     fun z _=>primCode_conj X z
+-  refine ⟨i,X,A,B,hAv,hBv,hSeg,hAE,hBE,?_,?_⟩
++  refine ⟨i,X,A,B,hAv,hBv,hSeg,hAE,hBE,?_,?_,hXGood.1,hXGood.2⟩
+   · intro v hv
+     have hvT : c₁.run v∈(c₁.part 0 t).trace := by
+       rw [N15_1.trace_part c₁ le_rfl ht0 ht.le]
+diff --git a/IGBlueprint/Lib/N62_4StoppedWindowAssembly.lean b/IGBlueprint/Lib/N62_4StoppedWindowAssembly.lean
+new file mode 100644
+index 0000000..ee004a6
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4StoppedWindowAssembly.lean
+@@ -0,0 +1,98 @@
++import IGBlueprint.Lib.N62_4FoldWindow
++import IGBlueprint.Lib.N62_4BufferedDomain
++import IGBlueprint.Lib.N62_4SymmetricBase
++import IGBlueprint.Lib.N62_4StoppedWindow
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped NNReal ENNReal ComplexConjugate
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE
++open QuantumZipper (H Hbar fwdHull fwdMap)
++
++/-- A matched physical stopped prefix determines one reflected
++transition on a symmetric simply connected buffer of the retained piece. -/
++theorem buffered_stopped_transition {a b : Stage}
++    (ha : a.generated) (hb : b.generated)
++    (haW : Continuous a.W) (ha0 : a.W 0=0)
++    (hbW : Continuous b.W) (hb0 : b.W 0=0)
++    {t u : ℝ≥0} (ht0 : 0<t) (ht : (t:ℝ≥0∞)<a.life)
++    (hu : (u:ℝ≥0∞)<b.life)
++    {K O : Set ℂ} (hK : IsCompact K) (hKc : IsPreconnected K)
++    (hK0 : 0∈K) (hKfull : IsPreconnected Kᶜ) (hKs : MapsTo conj K K)
++    (hO : IsOpen O) {T : ℂ→ℂ} (hTd : DifferentiableOn ℂ T O)
++    (hTi : InjOn T O) (hTH : MapsTo T (O∩H) H)
++    (hTR : ∀ z∈O,z.im=0 → (T z).im=0)
++    (hTrack : MapsTo T (a.track t) (b.track u))
++    (hTrackO : a.track t⊆O)
++    (hEqTrack : T '' a.track t=b.track u)
++    (hKO : MapsTo (zipComplex a t) (K∩Hbar) O)
++    (hAccess : ∀ V : Set ℂ,IsOpen V → 0∈V →
++      ∃ z∈V∩H,T (zipComplex a t z)∈H \ fwdHull b.toDrive.realDriver u) :
++    ∃ U : Set ℂ,∃ G : ℂ→ℂ,IsOpen U ∧ MapsTo conj U U ∧ K⊆U ∧
++      IsPreconnected (U∩H) ∧ MapsTo (zipComplex a t) (U∩Hbar) O ∧
++      DifferentiableOn ℂ G U ∧ InjOn G U ∧ MapsTo G (U∩H) H ∧
++      EqOn G (fwdMap b.toDrive.realDriver u ∘ T ∘ a.unzip t) (U∩H) ∧
++      (∀ z∈U,G (conj z)=conj (G z)) ∧
++      EqOn (b.unzip u ∘ G) (T ∘ a.unzip t) (U∩H) := by
++  let Z := zipComplex a t
++  let F := T ∘ Z
++  obtain ⟨hZc,hZpt,hZe,hZd,hZi,hZm,hZ0⟩ := zipComplex_geom ha haW ha0 ht0 ht
++  obtain ⟨V,hVo,hVs,hKV,hVO⟩ := exists_symmetric_zip_window hZc hKs hO hKO
++  obtain ⟨δ,hδ,hδV⟩ := hK.exists_cthickening_subset_open hVo hKV
++  let A := thickening δ K
++  have hAV : A⊆V := (thickening_subset_cthickening _ _).trans hδV
++  obtain ⟨U,hUo,hUc,hUsc,hUne,hKU,hUA,hUs⟩ :=
++    exists_buffered_domain hK hKc hK0 hKfull hKs isOpen_thickening
++      (self_subset_thickening hδ K)
++  have hUV : U⊆V := hUA.trans hAV
++  obtain ⟨L,hLb,hLd,hL0,hLp,hLs⟩ :=
++    symmetric_disk hUo hUc.2 hUsc hUne (hKU hK0) hUs
++  have hUpper := (symmetric_disk_upper_image hLb hLd hLp hLs).2
++  have hInterval := symmetric_disk_real_section hLb hLd.continuousOn hLs
++  have hUZ : MapsTo Z (U∩Hbar) O := fun z hz=>hVO ⟨hUV hz.1,hz.2⟩
++  have hSub : U∩H⊆U∩Hbar := fun z hz=>⟨hz.1,QuantumZipper.H_subset_Hbar hz.2⟩
++  have hFc : ContinuousOn F (U∩Hbar) :=
++    hTd.continuousOn.comp (hZc.mono inter_subset_right) hUZ
++  have hFd : DifferentiableOn ℂ F (U∩H) :=
++    hTd.comp (hZd.mono inter_subset_right) (hUZ.mono_left hSub)
++  have hFi : InjOn F (U∩H) := fun z hz w hw he=>
++    hZi hz.2 hw.2 (hTi (hUZ (hSub hz)) (hUZ (hSub hw)) he)
++  have hPhysical : MapsTo F (U∩H) (H \ b.track u) := by
++    intro z hz
++    have h := hZm hz.2
++    refine ⟨hTH ⟨hUZ (hSub hz),h.1⟩,?_⟩
++    intro he
++    rw [←hEqTrack] at he
++    obtain ⟨w,hw,he⟩ := he
++    have heZ : w=zipComplex a t z := hTi (hTrackO hw) (hUZ (hSub hz)) he
++    have hf := Sec7.SideHeight.fwdHull_eq_fillH_of_isGeneratingTrace ha.1 ht
++    have hTrackz : zipComplex a t z∈a.track t := by rw [←heZ]; exact hw
++    exact h.2 (hf.symm ▸ ⟨h.1,Or.inl (subset_closure hTrackz)⟩)
++  obtain ⟨z,hz,hzlive⟩ := hAccess U hUo (hKU hK0)
++  have hLive := connected_image_live hb hu hUpper (hFc.mono hSub) hPhysical hz hzlive
++  have hBound : Bornology.IsBounded (F '' (U∩H)) := by
++    have hD : IsCompact (cthickening δ K∩Hbar) :=
++      hK.cthickening.inter_right QuantumZipper.isClosed_Hbar
++    have hDm : MapsTo Z (cthickening δ K∩Hbar) O :=
++      fun z hz=>hVO ⟨hδV hz.1,hz.2⟩
++    have hFc' : ContinuousOn F (cthickening δ K∩Hbar) :=
++      hTd.continuousOn.comp (hZc.mono inter_subset_right) hDm
++    exact (hD.image_of_continuousOn hFc').isBounded.subset
++      (image_mono fun z hz=>⟨thickening_subset_cthickening _ _ (hUA hz.1),QuantumZipper.H_subset_Hbar hz.2⟩)
++  have hBoundary (y : ℝ) (hy : (y:ℂ)∈U) : F y∉H \ fwdHull b.toDrive.realDriver u := by
++    have hyb : (y:ℂ)∈Hbar := by simp [Hbar]
++    rcases zip_boundary_real_or_track ha haW ha0 ht0 ht (hZpt y hyb).symm with he|he
++    · intro h
++      exact (ne_of_gt h.1) (hTR _ (hUZ ⟨hy,hyb⟩) he)
++    · intro h
++      have hf := Sec7.SideHeight.fwdHull_eq_fillH_of_isGeneratingTrace hb.1 hu
++      exact h.2 (hf.symm ▸ ⟨h.1,Or.inl (subset_closure (hTrack he))⟩)
++  obtain ⟨G,hGd,hGi,hGm,hGE,hGs,hInv⟩ :=
++    stopped_window hb hbW hb0 hu hUo hUs hInterval hFc hFd hFi hLive hBound hBoundary
++  have hEq : EqOn F (T ∘ a.unzip t) (U∩H) := fun z hz=>congrArg T (hZe hz.2)
++  refine ⟨U,G,hUo,hUs,hKU,hUpper,hUZ,hGd,hGi,hGm,?_,hGs,hInv.trans hEq⟩
++  exact hGE.trans (fun z hz=>congrArg (fwdMap b.toDrive.realDriver u) (hEq hz))
++
++end IGBlueprint.Lib.N62_4

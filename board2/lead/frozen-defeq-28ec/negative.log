@@ -1,0 +1,6 @@
+../../board2/lead/frozen-defeq-28ec/Negative.lean:4:62: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  IGBlueprint.Passage.firstAt = fun x x_1 x_2 x_3 x_4 => False

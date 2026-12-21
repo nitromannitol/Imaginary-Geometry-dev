@@ -1,0 +1,445 @@
+commit e794a94d5e855a7341f434e99368ba335b6bc36e
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:34:57 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:34:57 2026 -0500
+
+    Prove uniform stopped Lyapunov bounds for last-gap collision
+
+diff --git a/IGBlueprint/Lib/N35_2FusionCost.lean b/IGBlueprint/Lib/N35_2FusionCost.lean
+new file mode 100644
+index 00000000..c3f74bcc
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2FusionCost.lean
+@@ -0,0 +1,97 @@
++import IGBlueprint.Lib.N35_2FusionDrift
++import IGBlueprint.Lib.N35_2LyapunovBound
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.LbMean
++
++def fusionDerivativeConstant (p l : ℝ) : ℝ :=
++  2*Real.exp (2*π*|l|)*(2*π)^p
++
++def fusionCost (a : CircleWord) (p l : ℝ) : ℝ :=
++  fusionDerivativeConstant p l / 2 * (∑ i : a.Idx, |a.ρ i|) * ((2*π)^(1-p)/(1-p))
++
++/-- The perturbed last-gap generator has a uniformly bounded integrated
++excess over the strictly negative one-force generator. -/
++theorem integrated_fusion_generator {q μ p l ε : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hlife : r.life = ⊤) {j : a.Idx} (hj : ∀ i, i ≤ j)
++    (hq : 0 < q) (hc : -2 < a.total) (hp : 0 < p) (hp' : p < 1)
++    (hl : q*l = 2*(q*μ)) (hrel : q*(-p) = -4*(1+a.total/2))
++    (hε : 0 < ε) (T : ℝ≥0) (hS : ∀ t ≤ T, ε ≤ r.gap a j t) :
++    (∫ u in (0:ℝ)..(T:ℝ), ψF (-l) (-p) (2*π-r.gap a j u.toNNReal)*lastGapDrift q μ a r j u+
++      q/2*(-dψF (-l) (-p) (2*π-r.gap a j u.toNNReal))) ≤ -g0C q l*(T:ℝ)+fusionCost a p l := by
++  let S := fun u : ℝ => r.gap a j u.toNNReal
++  let h1 := fun y : ℝ => ψF (-l) (-p) (2*π-y)
++  let h2 := fun y : ℝ => -dψF (-l) (-p) (2*π-y)
++  let C := fusionDerivativeConstant p l
++  let w := fun u : ℝ => (max ε (S u))^(-p)
++  let cost := fun i u => (C/2*|a.ρ i|)*(w u*gapDecrease r a i j u)
++  have hC : 0 ≤ C := by dsimp [C,fusionDerivativeConstant]; positivity
++  have hL := downLy (b2 := ε) hq (by linarith : 0 ≤ 1+a.total/2) hl hrel (by linarith : -1 < -p) (by linarith : -p ≤ 1) hε
++  have hSc : Continuous S := (passive_gap_of_global hs hlife j).1.comp continuous_real_toNNReal
++  have hband (u : ℝ) (hu : u ∈ Icc 0 (T:ℝ)) : S u ∈ Icc ε (2*π) := by
++    have h := (ordered_cut_iff a r u.toNNReal).1 (hs.2 u.toNNReal (by simp [hlife])).1
++    exact ⟨hS _ (Real.toNNReal_le_iff_le_coe.2 hu.2), (h.2 j).2⟩
++  have h1c : ContinuousOn h1 VR := fun y hy => (hL.hd2 y hy).continuousAt.continuousWithinAt
++  have h2c : ContinuousOn h2 VR := by
++    have hdiff : ContDiffOn ℝ 1 h1 VR := (contDiffOn_ψF (-l) (-p)).comp (contDiff_const.sub contDiff_id).contDiffOn (fun _ hy => hy)
++    have hh := hdiff.continuousOn_deriv_of_isOpen hL.hV (by norm_num : (1:WithTop ℕ∞) ≤ 1)
++    exact hh.congr (fun y hy => (hL.hd2 y hy).deriv.symm)
++  have hmaps : MapsTo S (uIcc 0 (T:ℝ)) VR := fun u hu => hL.hR (hband u (by rwa [uIcc_of_le T.coe_nonneg] at hu))
++  have hid := intervalIntegrable_lastGapDrift hs hlife j T
++  have hi1 := hid.continuousOn_mul (h1c.comp hSc.continuousOn hmaps)
++  have hi2 : IntervalIntegrable (fun u => h2 (S u)) volume 0 T := (h2c.comp hSc.continuousOn hmaps).intervalIntegrable
++  have hw : Continuous w := (continuous_const.max hSc).rpow_const fun u => Or.inl (ne_of_gt (hε.trans_le (le_max_left _ _)))
++  have hicost (i : a.Idx) : IntervalIntegrable (cost i) volume 0 T :=
++    ((intervalIntegrable_gapDecrease hs hlife i j T).continuousOn_mul hw.continuousOn).const_mul _
++  have hisum : IntervalIntegrable (fun u => ∑ i, cost i u) volume 0 T := by
++    simpa only [Finset.sum_fn] using IntervalIntegrable.sum univ (fun i _ => hicost i)
++  have hpoint : ∀ᵐ u ∂volume.restrict (Icc 0 (T:ℝ)),
++      h1 (S u)*lastGapDrift q μ a r j u+q/2*h2 (S u) ≤ -g0C q l+∑ i, cost i u := by
++    have hAE : ∀ᵐ u ∂volume.restrict (Icc 0 (T:ℝ)), ∀ i, 0 ≤ gapDecrease r a i j u :=
++      ae_all_iff.2 (fun i => ae_gapDecrease_nonneg hs hlife (hj i) T)
++    filter_upwards [hAE,ae_restrict_mem measurableSet_Icc] with u hu humem
++    have hb := hband u humem
++    have hder := reflected_lyapunov_derivative_bound (l := l) hp (hε.trans_le hb.1) hb.2
++    have hw' : w u = (S u)^(-p) := by simp [w,max_eq_right hb.1]
++    have hder' : |h1 (S u)| ≤ C*w u := by rw [hw']; exact hder
++    have hgen := hL.hgen _ hb
++    have hvar : h1 (S u)*lastVariation a r j u ≤ ∑ i, cost i u := by
++      unfold lastVariation
++      rw [←mul_assoc,Finset.mul_sum]
++      apply Finset.sum_le_sum
++      intro i _
++      calc _ = ((h1 (S u)*a.ρ i)/2)*gapDecrease r a i j u := by ring
++           _ ≤ ((C*w u*|a.ρ i|)/2)*gapDecrease r a i j u := by
++             apply mul_le_mul_of_nonneg_right _ (hu i)
++             apply div_le_div_of_nonneg_right _ (by norm_num)
++             calc _ ≤ |h1 (S u)*a.ρ i| := le_abs_self _
++                  _ = _ := abs_mul _ _
++                  _ ≤ _ := mul_le_mul_of_nonneg_right hder' (abs_nonneg _)
++           _ = cost i u := by dsimp [cost]; ring
++    rw [lastGapDrift_eq]
++    change q/2*h2 (S u)+ ((1+a.total/2)*Real.cot (S u/2)-q*μ)*h1 (S u) ≤ -g0C q l at hgen
++    change h1 (S u)*((1+a.total/2)*Real.cot (S u/2)-q*μ+lastVariation a r j u)+q/2*h2 (S u) ≤ _
++    linarith [mul_add (h1 (S u)) ((1+a.total/2)*Real.cot (S u/2)-q*μ) (lastVariation a r j u),mul_comm (h1 (S u)) ((1+a.total/2)*Real.cot (S u/2)-q*μ)]
++  have hI := intervalIntegral.integral_mono_ae_restrict T.coe_nonneg (hi1.add (hi2.const_mul _)) (intervalIntegrable_const.add hisum) hpoint
++  rw [intervalIntegral.integral_add intervalIntegrable_const hisum,intervalIntegral.integral_const,
++    intervalIntegral.integral_finsetSum (fun i _ => hicost i)] at hI
++  simp only [sub_zero,smul_eq_mul] at hI
++  have hsum : (∑ i, ∫ u in (0:ℝ)..(T:ℝ), cost i u) ≤ fusionCost a p l := by
++    unfold fusionCost
++    rw [Finset.mul_sum,Finset.sum_mul]
++    apply Finset.sum_le_sum
++    intro i _
++    change (∫ u in (0:ℝ)..(T:ℝ), (C/2*|a.ρ i|)*(w u*gapDecrease r a i j u)) ≤ _
++    rw [intervalIntegral.integral_const_mul]
++    apply mul_le_mul_of_nonneg_left _ (mul_nonneg (div_nonneg hC (by norm_num)) (abs_nonneg _))
++    refine (radial_weighted_gapDecrease hs hlife (hj i) hp hp' hε T).trans ?_
++    have h0 := (ordered_cut_iff a r 0).1 (hs.2 0 (by simp)).1
++    apply div_le_div_of_nonneg_right _ (by linarith)
++    exact Real.rpow_le_rpow (sub_nonneg.2 (h0.1 (hj i))) (by linarith [(h0.2 i).1,(h0.2 j).2]) (by linarith)
++  exact hI.trans (by linarith)
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2FusionDrift.lean b/IGBlueprint/Lib/N35_2FusionDrift.lean
+new file mode 100644
+index 00000000..e3171475
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2FusionDrift.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N35_2GapVariation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair
++
++/-- The true scalar last-gap drift, retaining every labelled force. -/
++def lastGapDrift (q μ : ℝ) (a : CircleWord) (r : Radial) (j : a.Idx) (u : ℝ) :=
++  Real.cot (r.gap a j u.toNNReal/2)-q*μ+
++    (∑ i : a.Idx, a.ρ i*Real.cot (r.gap a i u.toNNReal/2))/2
++
++/-- Derivative of the finite-variation correction. -/
++def lastVariation (a : CircleWord) (r : Radial) (j : a.Idx) (u : ℝ) :=
++  (1/2:ℝ)*(∑ i : a.Idx, a.ρ i*gapDecrease r a i j u)
++
++theorem lastGapDrift_eq (q μ : ℝ) (a : CircleWord) (r : Radial) (j : a.Idx) (u : ℝ) :
++    lastGapDrift q μ a r j u = (1+a.total/2)*Real.cot (r.gap a j u.toNNReal/2)-q*μ+
++      lastVariation a r j u := by
++  unfold lastGapDrift lastVariation gapDecrease CircleWord.total
++  simp_rw [mul_sub]
++  rw [Finset.sum_sub_distrib,←Finset.sum_mul]
++  ring
++
++theorem intervalIntegrable_lastGapDrift {q μ : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hl : r.life = ⊤) (j : a.Idx) (T : ℝ≥0) :
++    IntervalIntegrable (lastGapDrift q μ a r j) volume 0 T := by
++  have hi (i : a.Idx) := GapContraction.intervalIntegrable_cot (passive_gap_of_global hs hl i).1
++    ((hs.2 T (by simp [hl])).2.2.1 i).1
++  unfold lastGapDrift
++  exact ((hi j).sub intervalIntegrable_const).add
++    (by have hh := IntervalIntegrable.sum (univ : Finset a.Idx) (fun i _ => (hi i).const_mul (a.ρ i)); simpa only [Finset.sum_fn] using hh.div_const 2)
++
++theorem lastGap_integral_equation {q μ : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hB0 : B 0 = 0) (hl : r.life = ⊤) (j : a.Idx) (t : ℝ≥0) :
++    r.gap a j t = a.gap j-Real.sqrt q*B t+
++      ∫ u in (0:ℝ)..(t:ℝ), lastGapDrift q μ a r j u := by
++  have hi (i : a.Idx) := GapContraction.intervalIntegrable_cot (passive_gap_of_global hs hl i).1
++    ((hs.2 t (by simp [hl])).2.2.1 i).1
++  have hsumi : IntervalIntegrable (fun u => ∑ i : a.Idx, a.ρ i*Real.cot (r.gap a i u.toNNReal/2)) volume 0 t := by
++    simpa only [Finset.sum_fn] using IntervalIntegrable.sum (univ : Finset a.Idx) (fun i _ => (hi i).const_mul (a.ρ i))
++  unfold lastGapDrift
++  rw [intervalIntegral.integral_add ((hi j).sub intervalIntegrable_const) (hsumi.div_const _),
++    intervalIntegral.integral_sub (hi j) intervalIntegrable_const,
++    intervalIntegral.integral_const,intervalIntegral.integral_div,
++    intervalIntegral.integral_finset_sum (fun i _ => (hi i).const_mul (a.ρ i))]
++  simp only [intervalIntegral.integral_const_mul,sub_zero,smul_eq_mul]
++  change r.V j.val t+a.offset j-r.W t = a.v j+a.offset j-a.w-Real.sqrt q*B t+
++    (cotInt (r.gap a j) t-(t:ℝ)*(q*μ)+(∑ i,a.ρ i*cotInt (r.gap a i) t)/2)
++  rw [((hs.2 t (by simp [hl])).2.2.1 j).2,(hs.2 t (by simp [hl])).2.2.2]
++  ring
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2Localize.lean b/IGBlueprint/Lib/N35_2Localize.lean
+new file mode 100644
+index 00000000..7c455f2b
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2Localize.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.LbHit
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++
++/-- Localize the last gap simultaneously at a shrinking positive lower
++barrier, the Brownian level, and the total variation of its drift.
++On each path which never hits zero the resulting times escape to infinity. -/
++theorem lower_gap_localizations {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {S B d : ℝ≥0 → Ω → ℝ} {G : Set Ω}
++    (hG : MeasurableSet[F 0] G) (hSa : StronglyAdapted F S) (hSc : ∀ x, Continuous (S · x))
++    (hBa : StronglyAdapted F B) (hBc : ∀ x, Continuous (B · x)) (hB0 : ∀ x, B 0 x = 0)
++    (hd : IsStronglyProgressive F d) (hdi : ∀ x ∈ G, ∀ T : ℝ≥0,
++      IntervalIntegrable (fun u => d u.toNNReal x) volume 0 T)
++    {ε : ℕ → ℝ} (hε : ∀ n, 0 < ε n) (hε0 : Tendsto ε atTop (𝓝 0))
++    (hstart : ∀ n x, ε n ≤ S 0 x) :
++    ∃ σ : ℕ → Ω → ℝ≥0,
++      (∀ n, IsStoppingTime F fun x => (σ n x:WithTop ℝ≥0)) ∧
++      (∀ n x, σ n x ≤ n) ∧ (∀ n x, x ∉ G → σ n x = 0) ∧
++      (∀ n x, x ∈ G → ∀ t ≤ σ n x, ε n ≤ S t x ∧ |B t x| ≤ n ∧
++        (∫ u in (0:ℝ)..(t:ℝ), |d u.toNNReal x|) ≤ n) ∧
++      ∀ x ∈ G, (∀ t, 0 < S t x) → Tendsto (fun n => σ n x) atTop atTop := by
++  let I := fun (t : ℝ≥0) (x : Ω) => ∫ u in (0:ℝ)..(t:ℝ), |d u.toNNReal x|
++  have habs : IsStronglyProgressive F (fun t x => |d t x|) := fun i =>
++    (continuous_abs.measurable.comp (hd i).measurable).stronglyMeasurable
++  have hIm (t : ℝ≥0) : Measurable[F t] (I t) :=
++    InteractingSLE.ZhanGT4.A1Asm.measurable_integral_of_progressive habs t
++  have hIc (x : Ω) (hx : x ∈ G) : Continuous (I · x) :=
++    IGBlueprint.Lib.LbHit.continuous_prim fun T hT => by
++      have hh := (hdi x hx T.toNNReal).abs
++      rwa [Real.coe_toNNReal _ hT] at hh
++  let φ := fun n t x => if x ∈ G then max (ε n-S t x) (max (|B t x|-(n:ℝ)) (I t x-n)) else -1
++  have hφm (n : ℕ) (t : ℝ≥0) : Measurable[F t] (φ n t) := by
++    letI : MeasurableSpace Ω := F t
++    exact Measurable.ite (F.mono zero_le _ hG)
++      ((measurable_const.sub (hSa t).measurable).max (((hBa t).measurable.abs.sub_const _).max ((hIm t).sub_const _))) measurable_const
++  have hφc (n : ℕ) (x : Ω) : Continuous (φ n · x) := by
++    by_cases hx : x ∈ G
++    · simp only [φ,if_pos hx]
++      exact (continuous_const.sub (hSc x)).max (((hBc x).abs.sub continuous_const).max ((hIc x hx).sub continuous_const))
++    · simpa [φ,hx] using (continuous_const : Continuous (fun _ : ℝ≥0 => (-1:ℝ)))
++  let σ := fun n x => if x ∈ G then hittingBtwn (φ n) (Ici 0) 0 n x else 0
++  have hσ (n : ℕ) : IsStoppingTime F fun x => (σ n x:WithTop ℝ≥0) := by
++    have hH := QuantumZipper.ItoLite.isStoppingTime_hittingBtwn_of_isClosed (𝓕 := F)
++      (U := φ n) (hφm n) (hφc n) (isClosed_Ici (a := (0:ℝ))) (n:ℝ≥0)
++    intro t
++    have hm : MeasurableSet[F t] G := F.mono zero_le (G : Set Ω) hG
++    have he : {x | (σ n x:WithTop ℝ≥0) ≤ t} =
++        (G ∩ {x | ((hittingBtwn (φ n) (Ici 0) 0 (n:ℝ≥0) x : ℝ≥0) : WithTop ℝ≥0) ≤ t}) ∪ Gᶜ := by
++      ext x
++      by_cases hx : x ∈ G <;> simp [σ,hx]; exact WithTop.coe_le_coe.2 zero_le
++    rw [he]
++    exact (hm.inter (hH t)).union hm.compl
++  have hσT (n : ℕ) (x : Ω) : σ n x ≤ n := by
++    unfold σ
++    split_ifs
++    · exact hittingBtwn_le _
++    · exact zero_le
++  have hσG (n : ℕ) (x : Ω) (hx : x ∉ G) : σ n x = 0 := by simp [σ,hx]
++  have hbounds (n : ℕ) (x : Ω) (hx : x ∈ G) (t : ℝ≥0) (ht : t ≤ σ n x) :
++      ε n ≤ S t x ∧ |B t x| ≤ n ∧ I t x ≤ n := by
++    have h0 : φ n 0 x ≤ 0 := by
++      simp only [φ,if_pos hx,hB0,abs_zero,zero_sub,I,NNReal.coe_zero,intervalIntegral.integral_same,max_le_iff]
++      exact ⟨sub_nonpos.2 (hstart n x),neg_nonpos.mpr (Nat.cast_nonneg _),neg_nonpos.mpr (Nat.cast_nonneg _)⟩
++    have hh := IGBlueprint.Lib.ChartIto.le_zero_of_le_hitting (hφc n x) h0 (show t ≤ hittingBtwn (φ n) (Ici 0) 0 n x from by simpa [σ,hx] using ht)
++    simp only [φ,if_pos hx,max_le_iff,sub_nonpos] at hh
++    exact hh
++  refine ⟨σ,hσ,hσT,hσG,hbounds,?_⟩
++  intro x hx hpos
++  apply tendsto_atTop.2
++  intro T
++  obtain ⟨t,ht,hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.2 (zero_le (a := T))) (hSc x).continuousOn
++  obtain ⟨R,hR⟩ := (isCompact_Icc (a := (0:ℝ≥0)) (b := T)).exists_bound_of_continuousOn (hBc x).continuousOn
++  obtain ⟨A,hA⟩ := (isCompact_Icc (a := (0:ℝ≥0)) (b := T)).exists_bound_of_continuousOn (hIc x hx).continuousOn
++  have hE := (hε0.eventually (Iio_mem_nhds (hpos t)))
++  have hN := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (max (max R A) (T:ℝ))
++  filter_upwards [hE,hN] with n hn hN
++  have hTn : T ≤ n := by exact_mod_cast ((le_max_right (max R A) (T:ℝ)).trans_lt hN).le
++  by_contra hh
++  have hσlt : hittingBtwn (φ n) (Ici 0) 0 n x < T := by
++    have he : σ n x < T := lt_of_not_ge hh
++    simpa [σ,hx] using he
++  obtain ⟨u,hu,hv⟩ := (hittingBtwn_lt_iff T hTn).1 hσlt
++  simp only [φ,if_pos hx,mem_Ici,le_max_iff] at hv
++  rcases hv with hv|hv|hv
++  · have hh : S t x ≤ S u x := hmin ⟨hu.1,hu.2.le⟩
++    linarith
++  · have hh := hR u ⟨hu.1,hu.2.le⟩
++    rw [Real.norm_eq_abs] at hh
++    linarith [le_max_left R A,le_max_left (max R A) (T:ℝ)]
++  · have hh := hA u ⟨hu.1,hu.2.le⟩
++    rw [Real.norm_eq_abs] at hh
++    linarith [le_max_right R A,le_max_left (max R A) (T:ℝ),le_abs_self (I u x)]
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2StoppedLyapunov.lean b/IGBlueprint/Lib/N35_2StoppedLyapunov.lean
+new file mode 100644
+index 00000000..7ff24d21
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2StoppedLyapunov.lean
+@@ -0,0 +1,111 @@
++import IGBlueprint.Lib.LbMeanC
++import IGBlueprint.Lib.N35_2GapVariation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint InteractingSLE IGBlueprint.Lib.LbMean IGBlueprint.Lib.LbHit
++
++/-- The stopped Itô expectation bound allows an arbitrary integrable
++perturbation of the scalar gap drift, with a bound on its integrated
++Lyapunov cost. It needs no pointwise bound on the singular drift. -/
++theorem stopped_lyapunov_delay {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {B S : ℝ≥0 → Ω → ℝ}
++    (hB : IsFilteredBrownianReal F B P) (hBc : ∀ x, Continuous (B · x))
++    (hSa : StronglyAdapted F S) (hSc : ∀ x, Continuous (S · x))
++    {q κ m e : ℝ} (he : e^2 = q) {H h1 h2 : ℝ → ℝ} {V : Set ℝ} {lo hi g0 Osc : ℝ}
++    (hL : LyD q κ m H h1 h2 V lo hi g0 Osc) (hg0 : 0 < g0)
++    {σ : Ω → ℝ≥0} (hσ : IsStoppingTime F (fun x => (σ x:WithTop ℝ≥0))) {T : ℝ≥0}
++    (hσT : ∀ x, σ x ≤ T) {N : ℝ} (hN : 0 ≤ N)
++    (hbound : ∀ x t, t ≤ σ x → S t x ∈ Icc 0 (2*π) ∧ S t x ∈ Icc lo hi ∧ |B t x| ≤ N)
++    {d : ℝ → Ω → ℝ}
++    (hdi : ∀ x, IntervalIntegrable (d · x) volume 0 (σ x))
++    (hEq : ∀ x t, t ≤ σ x → S t x-e*B t x = S 0 x-e*B 0 x+∫ u in (0:ℝ)..(t:ℝ), d u x)
++    {Kb Cost : ℝ} (hKb : ∀ x, ∫ u in (0:ℝ)..(σ x:ℝ), ‖(d u x, (1:ℝ))‖ ≤ Kb)
++    (hGen : ∀ᵐ x ∂P, (∫ u in (0:ℝ)..(σ x:ℝ),
++      h1 (S u.toNNReal x)*d u x+q/2*h2 (S u.toNNReal x)) ≤ -g0*(σ x:ℝ)+Cost) :
++    ∫ x, (σ x:ℝ) ∂P ≤ (Osc+Cost)/g0 := by
++  let Λ := fun t x => (S t x-e*B t x,(t:ℝ))
++  let lam := fun u x => (d u x,(1:ℝ))
++  let U : Set ((ℝ × ℝ) × ℝ) := {v | v.1.1+e*v.2 ∈ V}
++  let K := Kc e N T ∩ {v : (ℝ × ℝ) × ℝ | v.1.1+e*v.2 ∈ Icc lo hi}
++  have hUm : IsOpen U := hL.hV.preimage (by fun_prop)
++  have hKc : IsCompact K := (isCompact_Kc e N T hN T.coe_nonneg).inter_right (isClosed_Icc.preimage (by fun_prop))
++  have hKU : K ⊆ U := fun v hv => hL.hR hv.2
++  have hΛm (t : ℝ≥0) : Measurable[F t] (Λ t) :=
++    (((hSa t).measurable.sub (measurable_const.mul (hB.2.1 t))).prodMk measurable_const)
++  have hΛc (x : Ω) : Continuous (Λ · x) :=
++    ((hSc x).sub (continuous_const.mul (hBc x))).prodMk NNReal.continuous_coe
++  have hProd (x : Ω) (t : ℝ≥0) (ht : t ≤ σ x) : IntervalIntegrable (lam · x) volume 0 t := by
++    have h := (hdi x).mono_set (by rw [uIcc_of_le t.coe_nonneg,uIcc_of_le (σ x).coe_nonneg]; exact Icc_subset_Icc_right (NNReal.coe_le_coe.2 ht))
++    exact ⟨h.1.prodMk intervalIntegrable_const.1,h.2.prodMk intervalIntegrable_const.2⟩
++  have hM := Ito.martingale_itoLocalized (E := ℝ × ℝ) hB hBc hUm (contDiffOn_Φ (e := e) hL.hC)
++    hKc hKU hσ (Λ := Λ) (lam := lam) (Kb := Kb)
++    (fun t => ChartIto.measurable_stopped hΛm hΛc hσ t)
++    (fun x => hProd x (σ x) le_rfl) (fun x t ht => by
++      apply Prod.ext
++      · have hp := (ContinuousLinearMap.fst ℝ ℝ ℝ).intervalIntegral_comp_comm (hProd x t ht)
++        change (∫ u in (0:ℝ)..(t:ℝ), d u x) = (∫ u in (0:ℝ)..(t:ℝ), lam u x).1 at hp
++        change S t x-e*B t x = S 0 x-e*B 0 x+(∫ u in (0:ℝ)..(t:ℝ), lam u x).1
++        rw [←hp]; exact hEq x t ht
++      · have hp := (ContinuousLinearMap.snd ℝ ℝ ℝ).intervalIntegral_comp_comm (hProd x t ht)
++        change (∫ u in (0:ℝ)..(t:ℝ), (1:ℝ)) = (∫ u in (0:ℝ)..(t:ℝ), lam u x).2 at hp
++        change (t:ℝ) = 0+(∫ u in (0:ℝ)..(t:ℝ), lam u x).2
++        rw [←hp]; simp) hKb
++    (fun x t ht => by
++      have hx := hbound x t ht
++      refine ⟨⟨?_,?_,hx.2.2⟩,?_⟩
++      · change |S t x-e*B t x| ≤ 2*π+|e| *N
++        calc |S t x-e*B t x| ≤ |S t x|+|e*B t x| := abs_sub _ _
++             _ ≤ _ := by rw [abs_of_nonneg hx.1.1,abs_mul]; gcongr; exact hx.1.2; exact hx.2.2
++      · simpa [Λ,abs_of_nonneg t.coe_nonneg] using (NNReal.coe_le_coe.2 (ht.trans (hσT x)))
++      · change S t x-e*B t x+e*B t x ∈ Icc lo hi
++        rw [sub_add_cancel]
++        exact hx.2.1)
++  let M := fun t x => Φ e H (Λ (min t (σ x)) x,B (min t (σ x)) x)-
++    ∫ u in (0:ℝ)..(min t (σ x):ℝ≥0), Ito.itoGen (Φ e H) (Λ u.toNNReal x,B u.toNNReal x) (lam u x)
++  have hM' : Martingale M F P := hM
++  have hM0 (x : Ω) : M 0 x = H (S 0 x) := by
++    simp [M,Φ,Λ]
++  have hMσ (x : Ω) : M T x = H (S (σ x) x) -
++      ∫ u in (0:ℝ)..(σ x:ℝ), (h1 (S u.toNNReal x)*d u x+q/2*h2 (S u.toNNReal x)) := by
++    change Φ e H (Λ (min T (σ x)) x,B (min T (σ x)) x)-_ = _
++    rw [min_eq_right (hσT x)]
++    simp only [Φ,Λ,sub_add_cancel]
++    congr 1
++    apply intervalIntegral.integral_congr
++    intro u hu
++    rw [uIcc_of_le (σ x).coe_nonneg] at hu
++    have hh := hbound x u.toNNReal (Real.toNNReal_le_iff_le_coe.2 hu.2)
++    change Ito.itoGen (Φ e H) ((S u.toNNReal x-e*B u.toNNReal x,(u.toNNReal:ℝ)),B u.toNNReal x) (d u x,1) = _
++    rw [itoGen_Φ hL.hV hL.hC hL.hd1 hL.hd2 (by change S u.toNNReal x-e*B u.toNNReal x+e*B u.toNNReal x ∈ V; rw [sub_add_cancel]; exact hL.hR hh.2.1)]
++    simp [Λ,lam,he]
++  have hineq : ∀ᵐ x ∂P, g0*(σ x:ℝ) ≤ M T x-M 0 x+Osc+Cost := by
++    filter_upwards [hGen] with x hx
++    rw [hMσ,hM0]
++    have ho := hL.hosc _ (hbound x 0 zero_le).2.1 _ (hbound x (σ x) le_rfl).2.1
++    linarith
++  have hσm : Measurable σ := measurable_of_Iic fun t => by
++    have hh := F.le t _ (hσ t)
++    convert hh using 1
++    ext x
++    simp only [mem_preimage,mem_Iic,mem_setOf_eq,WithTop.coe_le_coe]
++  have hσi : Integrable (fun x => (σ x:ℝ)) P :=
++    Integrable.mono' (integrable_const (T:ℝ)) (measurable_coe_nnreal_real.comp hσm).aestronglyMeasurable
++      (ae_of_all _ fun x => by simpa [abs_of_nonneg (σ x).coe_nonneg] using (NNReal.coe_le_coe.2 (hσT x)))
++  have hint := hM'.setIntegral_eq (zero_le : (0:ℝ≥0) ≤ T) MeasurableSet.univ
++  simp only [setIntegral_univ] at hint
++  have hdiff := (hM'.integrable T).sub (hM'.integrable 0)
++  have hi := integral_mono_ae (hσi.const_mul g0) ((hdiff.add (integrable_const Osc)).add (integrable_const Cost)) hineq
++  have hI : (∫ x, (((M T-M 0)+(fun _ : Ω => Osc))+(fun _ : Ω => Cost)) x ∂P) = Osc+Cost := by
++    exact calc
++      _ = (∫ x, ((M T-M 0)+(fun _ : Ω => Osc)) x ∂P)+(∫ _ : Ω, Cost ∂P) := integral_add (hdiff.add (integrable_const Osc)) (integrable_const Cost)
++      _ = ((∫ x, (M T-M 0) x ∂P)+(∫ _ : Ω, Osc ∂P))+(∫ _ : Ω, Cost ∂P) := by simp only [Pi.add_apply]; rw [integral_add hdiff (integrable_const Osc)]
++      _ = _ := by simp only [Pi.sub_apply]; rw [integral_sub (hM'.integrable T) (hM'.integrable 0),hint,sub_self,integral_const,integral_const,probReal_univ,one_smul,zero_add]; simp
++  rw [integral_const_mul,hI] at hi
++  exact (le_div_iff₀ hg0).2 (by linarith)
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2UniformHit.lean b/IGBlueprint/Lib/N35_2UniformHit.lean
+new file mode 100644
+index 00000000..f4bb5750
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2UniformHit.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N35_2Localize
++import IGBlueprint.Lib.N35_2StoppedLyapunov
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint.Lib.LbMean
++
++/-- A uniform mean bound on escaping localizers rules out paths
++which remain strictly positive forever. -/
++theorem hit_of_uniform_mean {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {σ : ℕ → Ω → ℝ≥0} (hm : ∀ n, Measurable (σ n))
++    (hb : ∀ n x, σ n x ≤ n) {S : ℝ≥0 → Ω → ℝ} {G : Set Ω}
++    (hG : ∀ᵐ x ∂P, x ∈ G)
++    (hnonneg : ∀ x ∈ G, ∀ t, 0 ≤ S t x)
++    (hesc : ∀ x ∈ G, (∀ t, 0 < S t x) → Tendsto (fun n => σ n x) atTop atTop)
++    {M : ℝ} (hM : ∀ n, (∫ x, (σ n x:ℝ) ∂P) ≤ M) :
++    ∀ᵐ x ∂P, ∃ t, S t x = 0 := by
++  have hmeas (n : ℕ) : Measurable (fun x => (σ n x:ℝ≥0∞)) := measurable_coe_nnreal_ennreal.comp (hm n)
++  have hmean (n : ℕ) : (∫⁻ x, (σ n x:ℝ≥0∞) ∂P) ≤ ENNReal.ofReal M := by
++    have hi : Integrable (fun x => (σ n x:ℝ)) P :=
++      Integrable.mono' (integrable_const (n:ℝ)) (measurable_coe_nnreal_real.comp (hm n)).aestronglyMeasurable
++        (ae_of_all _ fun x => by simpa [abs_of_nonneg (σ n x).coe_nonneg] using (NNReal.coe_le_coe.2 (hb n x)))
++    have he := ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun x => (σ n x).coe_nonneg)
++    simp only [ENNReal.ofReal_coe_nnreal] at he
++    rw [←he]
++    exact ENNReal.ofReal_le_ofReal (hM n)
++  have hfinite : (∫⁻ x, liminf (fun n => (σ n x:ℝ≥0∞)) atTop ∂P) ≠ ⊤ :=
++    ne_top_of_le_ne_top ENNReal.ofReal_ne_top ((lintegral_liminf_le hmeas).trans
++      (liminf_le_of_frequently_le' (Frequently.of_forall hmean)))
++  filter_upwards [hG,ae_lt_top (Measurable.liminf hmeas) hfinite] with x hx hfin
++  by_contra hno
++  push_neg at hno
++  have hp : ∀ t, 0 < S t x := fun t => lt_of_le_of_ne (hnonneg x hx t) (Ne.symm (hno t))
++  have ht := hesc x hx hp
++  have ht' : Tendsto (fun n => (σ n x:ℝ≥0∞)) atTop (𝓝 ⊤) :=
++    ENNReal.tendsto_coe_nhds_top.2 ht
++  rw [ht'.liminf_eq] at hfin
++  exact (lt_irrefl _ hfin)
++
++end IGBlueprint.Lib.N35_2

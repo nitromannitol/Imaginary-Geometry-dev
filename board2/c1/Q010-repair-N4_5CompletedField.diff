@@ -1,0 +1,20 @@
+--- /tmp/claude-1000/s/329428067731/scratchpad/N4_5CompletedField.orig	2026-12-20 21:45:55.149431717 -0500
++++ IGBlueprint/Lib/N4_5CompletedField.lean	2026-12-20 21:48:54.176229496 -0500
+@@ -32,11 +32,15 @@
+   have hUH : p.dom ≤ hWin := fun z hz => offTr_sub c (hdom hz)
+   have hdU : (pc p).dom ≤ p.dom := by
+     intro z hz
+-    rwa [coe_pc_dom hp] at hz
++    first
++      | exact (Set.ext_iff.1 (coe_pc_dom hp) z).1 hz
++      | (change z ∈ ((pc p).dom : Set ℂ) at hz
++         change z ∈ (p.dom : Set ℂ)
++         rwa [coe_pc_dom hp] at hz)
+   have hsplit' : IsOpen ((p.dom : Set ℂ) \ (pc p).dom) := by
+     rw [coe_pc_dom hp]
+     change IsOpen ((p.dom : Set ℂ) \ p.dom)
+-    rw [sdiff_self]
++    rw [Set.sdiff_self]
+     exact isOpen_empty
+   refine ⟨?_, fun u₀ hu₀ => ?_⟩
+   · have hc := pc_conformal hp

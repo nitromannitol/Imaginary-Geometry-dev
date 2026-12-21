@@ -1,0 +1,134 @@
+commit 635ab551f982a06f75cbc91d0c90391b03361664
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:12:28 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:12:28 2026 -0500
+
+    Identify directed physical gap endpoints and their calibrated end lift
+
+diff --git a/IGBlueprint/Lib/N5_3GapEndLift.lean b/IGBlueprint/Lib/N5_3GapEndLift.lean
+new file mode 100644
+index 0000000..b5d8672
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3GapEndLift.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N5_3GapOrientation
++import IGBlueprint.Lib.N5_3LiftOrder
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region N4_2 N5_3LiftBase N5_3LiftDivide
++
++/-- The sum of actual chart lifts at the two ends of a gap is the
++global directed secant lift of the original holder. -/
++theorem gap_end_lift {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) {p q : Pocket} (hp : p.ofChord c) (hs : p.side = side)
++    (hq : q.ofChord (p.branch y)) (hg : q.side = p.side.opp)
++    {A : ℝ × ℝ → ℝ}
++    (hA : ContinuousOn A orderedTriangle)
++    (hA' : ∀ z ∈ orderedTriangle, ArgOf (A z) (secant (roundCurve c) z)) (hA₀ : A (0,1) = 0)
++    {B C : ℂ × ℂ → ℝ}
++    (hB : ContinuousOn B (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1))
++    (hB' : ∀ z ∈ ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1, ArgOf (B z) (dd (roundPocket p) z.1 z.2))
++    (hBe : extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) B ((-1 : ℂ),1) =
++      arg (roundPocket p 1-roundPocket p (-1)))
++    (hCe : extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) C ((-1 : ℂ),1) =
++      arg (roundPocket q 1-roundPocket q (-1))) :
++    ∃ s ∈ Icc p.first p.last, ∃ t ∈ Icc p.first p.last, s < t ∧
++      p.chart q.entry = c.run s ∧ p.chart q.exit = c.run t ∧
++      A (s,t) = extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) B (roundPocket q (-1),roundPocket q 1) +
++      extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) C ((-1 : ℂ),1) := by
++  obtain ⟨s,hs',t,ht',hst,hcs,hct,hbs,hbt⟩ := gap_holder_clocks hc hy hp hs hq hg
++  have h := round_bank_secant_transport hc hp hA hA' hA₀ hB hB' hBe hs' ht' hst
++  obtain ⟨he,hl⟩ := roundPocket_ends hq
++  rw [←show q.entry = (p.branch y).run q.first from hq.2.2.2.2.1.1.2.1] at he
++  rw [←show q.exit = (p.branch y).run q.last from hq.2.2.2.2.1.1.2.2] at hl
++  rw [hbs,hbt,←he,←hl,←hCe,add_comm] at h
++  exact ⟨s,hs',t,ht',hst,hcs,hct,h⟩
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3GapOrientation.lean b/IGBlueprint/Lib/N5_3GapOrientation.lean
+new file mode 100644
+index 0000000..26a6c09
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3GapOrientation.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N5_3GapEnds
++import IGBlueprint.Lib.N5_3RoundArcTransport
++import IGBlueprint.Lib.N17_2Comp
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region
++
++/-- The entry and exit of an intervening gap are ordered along the holder. -/
++theorem gap_holder_clocks {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) {p q : Pocket} (hp : p.ofChord c) (hs : p.side = side)
++    (hq : q.ofChord (p.branch y)) (hg : q.side = p.side.opp) :
++    ∃ s ∈ Icc p.first p.last, ∃ t ∈ Icc p.first p.last, s < t ∧
++      p.chart q.entry = c.run s ∧ p.chart q.exit = c.run t ∧
++      roundBank c p s = sphereRound q.entry ∧ roundBank c p t = sphereRound q.exit := by
++  obtain ⟨hB,h₀,h₁,htrace,_⟩ := N6_6Branch.branch_geometry hp hy.2.1 (hy.2.2.2.1 p hp hs)
++  have hBc : (p.branch y).Simple ∧ halfChord (p.branch y) := ⟨hB,h₀,h₁,htrace⟩
++  have hE : q.entry = (p.branch y).run q.first := hq.2.2.2.2.1.1.2.1
++  have hL : q.exit = (p.branch y).run q.last := hq.2.2.2.2.1.1.2.2
++  obtain ⟨hfirst,hlast⟩ := side_contacts hq rfl
++  have hA : q.entry ∈ sideShore p.side.opp := by rw [hE,←hg]; exact hfirst.2
++  have hZ : q.exit ∈ sideShore p.side.opp := by rw [hL,←hg]; exact hlast.2
++  obtain ⟨s,hs',hcs⟩ := chart_bank_clock hc.1 hp hA
++  obtain ⟨t,ht',hct⟩ := chart_bank_clock hc.1 hp hZ
++  have hheight := side_contact_order hBc hfirst hlast hq.2.1
++  change heightOf ((p.branch y).run q.first) < heightOf ((p.branch y).run q.last) at hheight
++  rw [←hE,←hL] at hheight
++  have hInvA := N6_6Branch.inverse_at hp (shore_subset _ hA)
++  have hInvZ := N6_6Branch.inverse_at hp (shore_subset _ hZ)
++  have hst : s < t := by
++    by_contra hn
++    have hm := (pocket_bank_height_mono hc.1 hp).monotoneOn ht' hs' (le_of_not_gt hn)
++    unfold pocketBankHeight at hm
++    rw [←hcs,←hct,hInvA,hInvZ] at hm
++    exact hheight.not_ge hm
++  refine ⟨s,hs',t,ht',hst,hcs,hct,?_,?_⟩
++  · unfold roundBank
++    rw [←hcs,hInvA]
++  · unfold roundBank
++    rw [←hct,hInvZ]
++
++/-- In either order of the two paths, a matched gap has the same directed endpoints. -/
++theorem matched_gap_ends {c y : Curve} {side : Side}
++    (hc : c.Simple ∧ halfChord c) (hy : y.Simple ∧ halfChord y)
++    (hm : SideThin side c) (hn : SideThin side.opp y)
++    (hcy : Pasted c y side) (hyc : Pasted y c side.opp)
++    {p q r v : Pocket} (hp : p.ofChord c) (hs : p.side = side)
++    (hq : q.ofChord (p.branch y)) (hg : q.side = p.side.opp)
++    (hr : r.ofChord y) (hrs : r.side = side.opp)
++    (hv : v.ofChord (r.branch c)) (hvg : v.side = r.side.opp)
++    (he : p.chart '' onSphere q.dom = r.chart '' onSphere v.dom) :
++    p.chart q.entry = r.chart v.entry ∧ p.chart q.exit = r.chart v.exit := by
++  have hsets := gap_common_ends hc hm hcy hp hs hq hg
++  have hsets' := gap_common_ends hy hn hyc hr hrs hv hvg
++  rw [he,inter_comm c.trace y.trace,hsets'] at hsets
++  obtain ⟨s,hs',t,ht',hst,hcs,hct,_,_⟩ := gap_holder_clocks hc hcy hp hs hq hg
++  obtain ⟨u,hu',w,hw',huw,hyu,hyw,_,_⟩ := gap_holder_clocks hy hyc hr hrs hv hvg
++  have hcu : s ∈ unitInterval := Icc_subset_Icc hp.1 hp.2.2.1 hs'
++  have hct' : t ∈ unitInterval := Icc_subset_Icc hp.1 hp.2.2.1 ht'
++  have hyu' : u ∈ unitInterval := Icc_subset_Icc hr.1 hr.2.2.1 hu'
++  have hyw' : w ∈ unitInterval := Icc_subset_Icc hr.1 hr.2.2.1 hw'
++  have hdiff : p.chart q.entry ≠ p.chart q.exit := fun h =>
++    hst.ne (hc.1 hcu hct' (hcs.symm.trans (h.trans hct)))
++  have hdiff' : r.chart v.entry ≠ r.chart v.exit := fun h =>
++    huw.ne (hy.1 hyu' hyw' (hyu.symm.trans (h.trans hyw)))
++  have hmem : p.chart q.entry ∈ ({r.chart v.entry,r.chart v.exit} : Set Sph) := by rw [hsets]; simp
++  have hmem' : p.chart q.exit ∈ ({r.chart v.entry,r.chart v.exit} : Set Sph) := by rw [hsets]; simp
++  simp only [mem_insert_iff,mem_singleton_iff] at hmem hmem'
++  rcases hmem with h | h
++  · exact ⟨h,hmem'.resolve_left (fun h' => hdiff (h.trans h'.symm))⟩
++  · have h' := hmem'.resolve_right (fun h' => hdiff (h.trans h'.symm))
++    exact (huw.not_gt (pasted_common_order hc hm hcy hcu hct' hyw' hyu'
++      (hcs.symm.trans (h.trans hyw)) (hct.symm.trans (h'.trans hyu)) hst)).elim
++
++end IGBlueprint.Lib.N5_3

@@ -1,0 +1,457 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:50:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:51:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:52:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:53:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:59:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  inner ?m.473 (?A ?x) ?y
+in the target expression
+  ⟪(cmIso ⋯ A) u, f⟫ = ⟪q, u⟫
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+V D A B C Y : Window
+hVne : (points V).Nonempty
+hV : ZBAdmissible V
+hD : ZBAdmissible D
+hAne : (points A).Nonempty
+hAD : A ≤ D
+hBA : B ≤ A
+hYA : Y ≤ A
+hBC : Disjoint (points B) (points C)
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : PlaneTest
+hφC : Disjoint (tsupport ⇑φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+hA : ZBAdmissible A := zbAdmissible_mono hAD hD
+S : Submodule ℝ ↥(gradClosure (↑A) (zeroSpace ↑A)) := collarNull A (points Y) ⊓ supportedEnergy A (points B)
+T : Submodule ℝ ↥(Lp ℝ 2 P) := gaussSpace (pairProc h) ⋯ ⊓ (germSpan ⋯ (points Y))ᗮ
+G : Submodule ℝ ↥(Lp ℝ 2 P) := germSpan ⋯ (points Y)
+W : Submodule ℝ ↥(gradClosure (↑D) (zeroSpace ↑D)) := collarNull D (points Y)
+this✝² : CompleteSpace ↥S := IsClosed.completeSpace_coe
+this✝¹ : CompleteSpace ↥T := IsClosed.completeSpace_coe
+this✝ : CompleteSpace ↥G := IsClosed.completeSpace_coe
+this : CompleteSpace ↥W := IsClosed.completeSpace_coe
+φ₀ : TestC0 := pinZeroTest α hα φ
+f : ↥(Lp ℝ 2 P) := MemLp.toLp (pairProc h φ₀) ⋯
+hf : MemLp.toLp (pairProc h φ₀) ⋯ ∈ gaussSpace (pairProc h) ⋯
+q : ↥(gradClosure (↑A) (zeroSpace ↑A)) := ambientVector A ↑φ₀
+u : ↥(gradClosure (↑A) (zeroSpace ↑A))
+⊢ ⟪(cmIso ⋯ A) u, f⟫ = ⟪q, u⟫
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    hh
+  has type
+    IsNormalizedWPGFF h P
+  but is expected to have type
+    IsWholePlaneGFF h P ∧ ∀ᵐ (ω : Ω) ∂P, circleAvg (h ω) 1 0 = 0
+  in the application
+    hh.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:104:46: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (inclEnergy ?hAU) ((gradLin ?m.1088) ?f)
+in the target expression
+  (inclEnergy ⋯).toLinearMap ((gradLin B) x) = (gradLin D) ((inclEnergyTest hAD) ((inclEnergyTest hBA) x))
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+V D A B C Y : Window
+hVne : (points V).Nonempty
+hV : ZBAdmissible V
+hD : ZBAdmissible D
+hAne : (points A).Nonempty
+hAD : A ≤ D
+hBA : B ≤ A
+hYA : Y ≤ A
+hBC : Disjoint (points B) (points C)
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : PlaneTest
+hφC : Disjoint (tsupport ⇑φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+hA : ZBAdmissible A := zbAdmissible_mono hAD hD
+S : Submodule ℝ ↥(gradClosure (↑A) (zeroSpace ↑A)) := collarNull A (points Y) ⊓ supportedEnergy A (points B)
+T : Submodule ℝ ↥(Lp ℝ 2 P) := gaussSpace (pairProc h) ⋯ ⊓ (germSpan ⋯ (points Y))ᗮ
+G : Submodule ℝ ↥(Lp ℝ 2 P) := germSpan ⋯ (points Y)
+W : Submodule ℝ ↥(gradClosure (↑D) (zeroSpace ↑D)) := collarNull D (points Y)
+this✝² : CompleteSpace ↥S := IsClosed.completeSpace_coe
+this✝¹ : CompleteSpace ↥T := IsClosed.completeSpace_coe
+this✝ : CompleteSpace ↥G := IsClosed.completeSpace_coe
+this : CompleteSpace ↥W := IsClosed.completeSpace_coe
+φ₀ : TestC0 := pinZeroTest α hα φ
+f : ↥(Lp ℝ 2 P) := MemLp.toLp (pairProc h φ₀) ⋯
+hf : MemLp.toLp (pairProc h φ₀) ⋯ ∈ gaussSpace (pairProc h) ⋯
+q : ↥(gradClosure (↑A) (zeroSpace ↑A)) := ambientVector A ↑φ₀
+hPair : ∀ (u : ↥(gradClosure (↑A) (zeroSpace ↑A))), ⟪f, (cmIso ⋯ A) u⟫ = ⟪q, u⟫
+hOuter : ∀ (u : ↥(gradClosure (↑(V ⊓ C)) (zeroSpace ↑(V ⊓ C)))), ⟪f, (cmIso ⋯ (V ⊓ C)) u⟫ = 0
+w : ↥(Lp ℝ 2 P) := T.starProjection f
+hw : w = (cmIso ⋯ A) (S.starProjection (ambientVector A φ))
+L : PlaneTest →ₗ[ℝ] ↥(gradClosure (↑A) (zeroSpace ↑A)) := plane_ambientVectorLin hA hAne
+αA : Test A := { toFun := ⇑α, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+hαA : (testIncl A ⊤) αA = α
+hαorth : L α ∈ Sᗮ
+hαproj : S.starProjection (L α) = 0
+hq : S.starProjection q = S.starProjection (ambientVector A φ)
+u : ↥(gradClosure (↑A) (zeroSpace ↑A)) := S.starProjection (ambientVector A φ)
+v : ↥(gradClosure (↑D) (zeroSpace ↑D)) := W.starProjection (ambientVector D φ)
+hDne : (↑D).Nonempty
+hv : v = (inclEnergy hAD) u
+hwT : T.starProjection f ∈ T
+hvW : W.starProjection (ambientVector D φ) ∈ W
+u' : ↥(gradClosure (↑B) (zeroSpace ↑B))
+hu' : (inclEnergy hBA).toLinearMap u' = u
+x : ↥(zsSub ↑B)
+⊢ (inclEnergy ⋯).toLinearMap ((gradLin B) x) = (gradLin D) ((inclEnergyTest hAD) ((inclEnergyTest hBA) x))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:111:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  u
+in the target expression
+  (cmIso ⋯ A) (S.starProjection (ambientVector A φ)) = (cmIso ⋯ B) wb
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+V D A B C Y : Window
+hVne : (points V).Nonempty
+hV : ZBAdmissible V
+hD : ZBAdmissible D
+hAne : (points A).Nonempty
+hAD : A ≤ D
+hBA : B ≤ A
+hYA : Y ≤ A
+hBC : Disjoint (points B) (points C)
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : PlaneTest
+hφC : Disjoint (tsupport ⇑φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+hA : ZBAdmissible A := zbAdmissible_mono hAD hD
+S : Submodule ℝ ↥(gradClosure (↑A) (zeroSpace ↑A)) := collarNull A (points Y) ⊓ supportedEnergy A (points B)
+T : Submodule ℝ ↥(Lp ℝ 2 P) := gaussSpace (pairProc h) ⋯ ⊓ (germSpan ⋯ (points Y))ᗮ
+G : Submodule ℝ ↥(Lp ℝ 2 P) := germSpan ⋯ (points Y)
+W : Submodule ℝ ↥(gradClosure (↑D) (zeroSpace ↑D)) := collarNull D (points Y)
+this✝² : CompleteSpace ↥S := IsClosed.completeSpace_coe
+this✝¹ : CompleteSpace ↥T := IsClosed.completeSpace_coe
+this✝ : CompleteSpace ↥G := IsClosed.completeSpace_coe
+this : CompleteSpace ↥W := IsClosed.completeSpace_coe
+φ₀ : TestC0 := pinZeroTest α hα φ
+f : ↥(Lp ℝ 2 P) := MemLp.toLp (pairProc h φ₀) ⋯
+hf : MemLp.toLp (pairProc h φ₀) ⋯ ∈ gaussSpace (pairProc h) ⋯
+q : ↥(gradClosure (↑A) (zeroSpace ↑A)) := ambientVector A ↑φ₀
+hPair : ∀ (u : ↥(gradClosure (↑A) (zeroSpace ↑A))), ⟪f, (cmIso ⋯ A) u⟫ = ⟪q, u⟫
+hOuter : ∀ (u : ↥(gradClosure (↑(V ⊓ C)) (zeroSpace ↑(V ⊓ C)))), ⟪f, (cmIso ⋯ (V ⊓ C)) u⟫ = 0
+w : ↥(Lp ℝ 2 P) := T.starProjection f
+hw : w = (cmIso ⋯ A) (S.starProjection (ambientVector A φ))
+L : PlaneTest →ₗ[ℝ] ↥(gradClosure (↑A) (zeroSpace ↑A)) := plane_ambientVectorLin hA hAne
+αA : Test A := { toFun := ⇑α, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+hαA : (testIncl A ⊤) αA = α
+hαorth : L α ∈ Sᗮ
+hαproj : S.starProjection (L α) = 0
+hq : S.starProjection q = S.starProjection (ambientVector A φ)
+u : ↥(gradClosure (↑A) (zeroSpace ↑A)) := S.starProjection (ambientVector A φ)
+v : ↥(gradClosure (↑D) (zeroSpace ↑D)) := W.starProjection (ambientVector D φ)
+hDne : (↑D).Nonempty
+hv : v = (inclEnergy hAD) u
+hwT : T.starProjection f ∈ T
+hvW : W.starProjection (ambientVector D φ) ∈ W
+hvB : v ∈ supportedEnergy D (points B)
+wb : ↥(gradClosure (↑B) (zeroSpace ↑B))
+hwb : (inclEnergy hBA).toLinearMap wb = u
+⊢ (cmIso ⋯ A) (S.starProjection (ambientVector A φ)) = (cmIso ⋯ B) wb
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    hh
+  has type
+    IsNormalizedWPGFF h P
+  but is expected to have type
+    IsWholePlaneGFF h P ∧ ∀ᵐ (ω : Ω) ∂P, circleAvg (h ω) 1 0 = 0
+  in the application
+    hh.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:132:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  mass α
+in the target expression
+  0 + mass φ * ∫ (a : ℂ), α a ∂ℙ = ∫ (z : ℂ), φ z
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+V D A B C Y : Window
+hVne : (points V).Nonempty
+hV : ZBAdmissible V
+hD : ZBAdmissible D
+hAne : (points A).Nonempty
+hAD : A ≤ D
+hBA : B ≤ A
+hYA : Y ≤ A
+hBC : Disjoint (points B) (points C)
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : PlaneTest
+hφC : Disjoint (tsupport ⇑φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+hA : ZBAdmissible A := zbAdmissible_mono hAD hD
+S : Submodule ℝ ↥(gradClosure (↑A) (zeroSpace ↑A)) := collarNull A (points Y) ⊓ supportedEnergy A (points B)
+T : Submodule ℝ ↥(Lp ℝ 2 P) := gaussSpace (pairProc h) ⋯ ⊓ (germSpan ⋯ (points Y))ᗮ
+G : Submodule ℝ ↥(Lp ℝ 2 P) := germSpan ⋯ (points Y)
+W : Submodule ℝ ↥(gradClosure (↑D) (zeroSpace ↑D)) := collarNull D (points Y)
+this✝² : CompleteSpace ↥S := IsClosed.completeSpace_coe
+this✝¹ : CompleteSpace ↥T := IsClosed.completeSpace_coe
+this✝ : CompleteSpace ↥G := IsClosed.completeSpace_coe
+this : CompleteSpace ↥W := IsClosed.completeSpace_coe
+φ₀ : TestC0 := pinZeroTest α hα φ
+f : ↥(Lp ℝ 2 P) := MemLp.toLp (pairProc h φ₀) ⋯
+hf : MemLp.toLp (pairProc h φ₀) ⋯ ∈ gaussSpace (pairProc h) ⋯
+q : ↥(gradClosure (↑A) (zeroSpace ↑A)) := ambientVector A ↑φ₀
+hPair : ∀ (u : ↥(gradClosure (↑A) (zeroSpace ↑A))), ⟪f, (cmIso ⋯ A) u⟫ = ⟪q, u⟫
+hOuter : ∀ (u : ↥(gradClosure (↑(V ⊓ C)) (zeroSpace ↑(V ⊓ C)))), ⟪f, (cmIso ⋯ (V ⊓ C)) u⟫ = 0
+w : ↥(Lp ℝ 2 P) := T.starProjection f
+hw : w = (cmIso ⋯ A) (S.starProjection (ambientVector A φ))
+L : PlaneTest →ₗ[ℝ] ↥(gradClosure (↑A) (zeroSpace ↑A)) := plane_ambientVectorLin hA hAne
+αA : Test A := { toFun := ⇑α, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+hαA : (testIncl A ⊤) αA = α
+hαorth : L α ∈ Sᗮ
+hαproj : S.starProjection (L α) = 0
+hq : S.starProjection q = S.starProjection (ambientVector A φ)
+u : ↥(gradClosure (↑A) (zeroSpace ↑A)) := S.starProjection (ambientVector A φ)
+v : ↥(gradClosure (↑D) (zeroSpace ↑D)) := W.starProjection (ambientVector D φ)
+hDne : (↑D).Nonempty
+hv : v = (inclEnergy hAD) u
+hwT : T.starProjection f ∈ T
+hvW : W.starProjection (ambientVector D φ) ∈ W
+hvB : v ∈ supportedEnergy D (points B)
+hwB : ∃ wb, w = (cmIso ⋯ B) wb
+hn : ‖w‖ = ‖v‖
+hp : f - G.starProjection f ∈ T
+hg : G.starProjection f ∈ Tᗮ
+hproj : w = f - G.starProjection f
+hPred : f - w ∈ G
+ξ : ℕ → TestC0
+hξ : ∀ (n : ℕ), tsupport ⇑↑(ξ n) ⊆ points Y
+hLim : Tendsto (fun n => MemLp.toLp (pairProc h (ξ n)) ⋯) atTop (𝓝 (f - w))
+hψsup : ∀ (n : ℕ), tsupport ⇑(↑(ξ n) + mass φ • α) ⊆ points Y
+χ : ℕ → Test Y :=
+  fun n => { toFun := ⇑↑(ξ n) + mass φ • ⇑α, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+hχ : ∀ (n : ℕ), (testIncl Y ⊤) (χ n) = ↑(ξ n) + mass φ • α
+n : ℕ
+⊢ 0 + mass φ * ∫ (a : ℂ), α a ∂ℙ = ∫ (z : ℂ), φ z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionRetryDraft.lean:136:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  mass ((testIncl Y ⊤) (χ n))
+in the target expression
+  ↑(ξ n) + mass φ • α - mass (↑(ξ n) + mass φ • α) • α = ↑(ξ n)
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+V D A B C Y : Window
+hVne : (points V).Nonempty
+hV : ZBAdmissible V
+hD : ZBAdmissible D
+hAne : (points A).Nonempty
+hAD : A ≤ D
+hBA : B ≤ A
+hYA : Y ≤ A
+hBC : Disjoint (points B) (points C)
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : PlaneTest
+hφC : Disjoint (tsupport ⇑φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+hA : ZBAdmissible A := zbAdmissible_mono hAD hD
+S : Submodule ℝ ↥(gradClosure (↑A) (zeroSpace ↑A)) := collarNull A (points Y) ⊓ supportedEnergy A (points B)
+T : Submodule ℝ ↥(Lp ℝ 2 P) := gaussSpace (pairProc h) ⋯ ⊓ (germSpan ⋯ (points Y))ᗮ
+G : Submodule ℝ ↥(Lp ℝ 2 P) := germSpan ⋯ (points Y)
+W : Submodule ℝ ↥(gradClosure (↑D) (zeroSpace ↑D)) := collarNull D (points Y)
+this✝² : CompleteSpace ↥S := IsClosed.completeSpace_coe
+this✝¹ : CompleteSpace ↥T := IsClosed.completeSpace_coe
+this✝ : CompleteSpace ↥G := IsClosed.completeSpace_coe
+this : CompleteSpace ↥W := IsClosed.completeSpace_coe
+φ₀ : TestC0 := pinZeroTest α hα φ
+f : ↥(Lp ℝ 2 P) := MemLp.toLp (pairProc h φ₀) ⋯
+hf : MemLp.toLp (pairProc h φ₀) ⋯ ∈ gaussSpace (pairProc h) ⋯
+q : ↥(gradClosure (↑A) (zeroSpace ↑A)) := ambientVector A ↑φ₀
+hPair : ∀ (u : ↥(gradClosure (↑A) (zeroSpace ↑A))), ⟪f, (cmIso ⋯ A) u⟫ = ⟪q, u⟫
+hOuter : ∀ (u : ↥(gradClosure (↑(V ⊓ C)) (zeroSpace ↑(V ⊓ C)))), ⟪f, (cmIso ⋯ (V ⊓ C)) u⟫ = 0
+w : ↥(Lp ℝ 2 P) := T.starProjection f
+hw : w = (cmIso ⋯ A) (S.starProjection (ambientVector A φ))
+L : PlaneTest →ₗ[ℝ] ↥(gradClosure (↑A) (zeroSpace ↑A)) := plane_ambientVectorLin hA hAne
+αA : Test A := { toFun := ⇑α, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+hαA : (testIncl A ⊤) αA = α
+hαorth : L α ∈ Sᗮ
+hαproj : S.starProjection (L α) = 0
+hq : S.starProjection q = S.starProjection (ambientVector A φ)
+u : ↥(gradClosure (↑A) (zeroSpace ↑A)) := S.starProjection (ambientVector A φ)
+v : ↥(gradClosure (↑D) (zeroSpace ↑D)) := W.starProjection (ambientVector D φ)
+hDne : (↑D).Nonempty
+hv : v = (inclEnergy hAD) u
+hwT : T.starProjection f ∈ T
+hvW : W.starProjection (ambientVector D φ) ∈ W
+hvB : v ∈ supportedEnergy D (points B)
+hwB : ∃ wb, w = (cmIso ⋯ B) wb
+hn : ‖w‖ = ‖v‖
+hp : f - G.starProjection f ∈ T
+hg : G.starProjection f ∈ Tᗮ
+hproj : w = f - G.starProjection f
+hPred : f - w ∈ G
+ξ : ℕ → TestC0
+hξ : ∀ (n : ℕ), tsupport ⇑↑(ξ n) ⊆ points Y
+hLim : Tendsto (fun n => MemLp.toLp (pairProc h (ξ n)) ⋯) atTop (𝓝 (f - w))
+hψsup : ∀ (n : ℕ), tsupport ⇑(↑(ξ n) + mass φ • α) ⊆ points Y
+χ : ℕ → Test Y :=
+  fun n => { toFun := ⇑↑(ξ n) + mass φ • ⇑α, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+hχ : ∀ (n : ℕ), (testIncl Y ⊤) (χ n) = ↑(ξ n) + mass φ • α
+hmass : ∀ (n : ℕ), mass (χ n) = mass φ
+n : ℕ
+⊢ ↑(ξ n) + mass φ • α - mass (↑(ξ n) + mass φ • α) • α = ↑(ξ n)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    ξ n
+  has type
+    TestC0
+  but is expected to have type
+    { φ // ∫ (z : ℂ), φ z = 0 }
+  in the application
+    ↑(ξ n)

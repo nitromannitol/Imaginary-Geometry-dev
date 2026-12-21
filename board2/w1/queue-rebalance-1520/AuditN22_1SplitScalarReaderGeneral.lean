@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1SplitScalarReaderGeneral
+#print axioms IGBlueprint.Lib.N22_1.common_scalar_reader_of_split

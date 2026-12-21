@@ -1,0 +1,46 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CommonShiftGaussianRetainedDraft.lean:47:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  r ((restrictDist Y ∘ G) x)
+in the target expression
+  Z x + D x + n = r (restrictDist Y (G x)) + D x
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+A Y : Window
+hYA : Y ≤ A
+H : Ω → Fld A
+G : Ξ → Fld A
+hH : Measurable H
+hG : Measurable G
+φ : ℕ → Test Y
+k : ℝ
+hφ : ∀ (n : ℕ), mass (φ n) = k
+a b : ℕ → ℝ
+m n : ℝ
+X E : Ω → ℝ
+Z D L : Ξ → ℝ
+F : Ω × ℝ → ℝ
+hX : TendstoInMeasure P (fun i ω => (restrictDist Y (H ω)) (φ i) - a i) atTop X
+hZ : TendstoInMeasure Q (fun i ω => (restrictDist Y (G ω)) (φ i) - b i) atTop Z
+hDiff : Tendsto (fun i => b i - a i) atTop (𝓝 (n - m))
+hE : Measurable E
+hD : Measurable D
+hEI : H ⟂ᵢ[P] E
+hDI : G ⟂ᵢ[Q] D
+v : ℝ≥0
+hEL : Measure.map E P = gaussianReal 0 v
+hDL : Measure.map D Q = gaussianReal 0 v
+hF : F =ᵐ[P.prod ℙ] fun x => X x.1 + E x.1 + m + k * x.2
+hL : L =ᵐ[Q] fun ω => Z ω + D ω + n
+r : Fld Y → ℝ
+hr : Measurable r
+hPr : ∀ᵐ (ω : Ω) ∂P, ∀ (c : ℝ), r (shift ((restrictDist Y ∘ H) ω) c) = X ω + m + k * c
+hQr : ∀ᵐ (ω : Ξ) ∂Q, r ((restrictDist Y ∘ G) ω) = Z ω + n
+x : Ξ
+hx : L x = Z x + D x + n
+hy : r ((restrictDist Y ∘ G) x) = Z x + n
+⊢ Z x + D x + n = r (restrictDist Y (G x)) + D x

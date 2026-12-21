@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1IndexEdges.lean:16:56: warning: Variable name `j` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _j
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1IndexEdges.lean:19:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N76_1IndexEdges.rightPoint_mem`:
+  [(n : ℕ) → MetricSpace (X n)]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [(n : ℕ) → MetricSpace (X n)] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'IGBlueprint.Lib.N76_1IndexEdges.rightPoint_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1IndexEdges.edge_card_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

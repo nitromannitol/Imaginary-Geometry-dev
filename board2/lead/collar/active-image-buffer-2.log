@@ -1,0 +1,8 @@
+lq: slot 1 09:52Z cap 16G threads 2: env lean ../../board2/lead/collar/ActiveImageBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ActiveImageBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-095255-722282-lean.log
+../../board2/lead/collar/ActiveImageBufferTrial.lean:51:10: error: Ambiguous term
+  isClosed_Hbar.mem_of_tendsto
+Possible interpretations:
+  IsClosed.mem_of_tendsto QuantumZipper.isClosed_Hbar hcon ?m.488 : F z ∈ Hbar
+  
+  IsClosed.mem_of_tendsto InteractingSLE.isClosed_Hbar hcon ?m.488 : F z ∈ Hbar

@@ -1,0 +1,2 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N42_1ActiveAEGeometry.lean:53:96: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.ae_closed_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]

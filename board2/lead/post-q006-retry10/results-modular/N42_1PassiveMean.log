@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N42_1PassiveMean.passive_mean_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.harmonic_passive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.harmonic_refined' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,89 @@
+declaration	old_record	new_record
+IGBlueprint.CirclePatch		C IGBlueprint.CirclePatch def 2372175318 725822553
+IGBlueprint.DiskReadings		C IGBlueprint.DiskReadings def 1185911348 1376884799
+IGBlueprint.DiskReadings._proof_1		C IGBlueprint.DiskReadings._proof_1 thm 1518192104 -
+IGBlueprint.DiskReadings._proof_2		C IGBlueprint.DiskReadings._proof_2 thm 2332663552 -
+IGBlueprint.InwardConverges		C IGBlueprint.InwardConverges def 1615404168 465793528
+IGBlueprint.InwardPatch		C IGBlueprint.InwardPatch def 1539336319 45960288
+IGBlueprint.LengthLimit	C IGBlueprint.LengthLimit def 384223837 3787812219	C IGBlueprint.LengthLimit def 1053149118 695134214
+IGBlueprint.MarkedConeSample	C IGBlueprint.MarkedConeSample def 3931117990 2981861243	C IGBlueprint.MarkedConeSample def 3931117990 2644602237
+IGBlueprint.PositiveDrift	C IGBlueprint.PositiveDrift def 2012296171 946595327	C IGBlueprint.PositiveDrift def 100208776 3890202693
+IGBlueprint.PositiveDrift._proof_1	C IGBlueprint.PositiveDrift._proof_1 thm 2207202303 -	C IGBlueprint.PositiveDrift._proof_1 thm 937833487 -
+IGBlueprint.PositiveDrift._proof_2		C IGBlueprint.PositiveDrift._proof_2 thm 1144995347 -
+IGBlueprint.QuantumBead._sizeOf_1	C IGBlueprint.QuantumBead._sizeOf_1 def 1524962782 1426277384	C IGBlueprint.QuantumBead._sizeOf_1 def 1524962782 573983956
+IGBlueprint.QuantumBead.casesOn	C IGBlueprint.QuantumBead.casesOn def 1013510989 3854852678	C IGBlueprint.QuantumBead.casesOn def 3294481892 2123274359
+IGBlueprint.QuantumBead.field	C IGBlueprint.QuantumBead.field def 2523458871 187795823	C IGBlueprint.QuantumBead.field def 3048997013 187795823
+IGBlueprint.QuantumBead.geometry		C IGBlueprint.QuantumBead.geometry def 4288557192 4128737848
+IGBlueprint.QuantumBead.goodMark		C IGBlueprint.QuantumBead.goodMark def 3837989997 2998715328
+IGBlueprint.QuantumBead.interval	C IGBlueprint.QuantumBead.interval def 3341391875 664853230	C IGBlueprint.QuantumBead.interval def 3341391875 1861438627
+IGBlueprint.QuantumBead.length	C IGBlueprint.QuantumBead.length def 1978554617 2683839552	C IGBlueprint.QuantumBead.length def 1978554617 2826678840
+IGBlueprint.QuantumBead.mk	C IGBlueprint.QuantumBead.mk ctor 3861619911 -	C IGBlueprint.QuantumBead.mk ctor 2401248540 -
+IGBlueprint.QuantumBead.mk._flat_ctor	C IGBlueprint.QuantumBead.mk._flat_ctor def 3861619911 3983005112	C IGBlueprint.QuantumBead.mk._flat_ctor def 2401248540 430292072
+IGBlueprint.QuantumBead.mk.inj	C IGBlueprint.QuantumBead.mk.inj thm 1608333440 -	C IGBlueprint.QuantumBead.mk.inj thm 195923586 -
+IGBlueprint.QuantumBead.mk.injEq	C IGBlueprint.QuantumBead.mk.injEq thm 1751002981 -	C IGBlueprint.QuantumBead.mk.injEq thm 440907094 -
+IGBlueprint.QuantumBead.mk.noConfusion	C IGBlueprint.QuantumBead.mk.noConfusion def 2126971785 3101331652	C IGBlueprint.QuantumBead.mk.noConfusion def 2635269978 2146157271
+IGBlueprint.QuantumBead.mk.sizeOf_spec	C IGBlueprint.QuantumBead.mk.sizeOf_spec thm 1945153630 -	C IGBlueprint.QuantumBead.mk.sizeOf_spec thm 1288273615 -
+IGBlueprint.QuantumBead.noConfusion	C IGBlueprint.QuantumBead.noConfusion def 75698243 3270576011	C IGBlueprint.QuantumBead.noConfusion def 75698243 977259460
+IGBlueprint.QuantumBead.noConfusionType	C IGBlueprint.QuantumBead.noConfusionType def 333473886 2535470156	C IGBlueprint.QuantumBead.noConfusionType def 333473886 3794059317
+IGBlueprint.QuantumBead.pullsField		C IGBlueprint.QuantumBead.pullsField def 4157734530 3156064635
+IGBlueprint.QuantumBead.rec	C IGBlueprint.QuantumBead.rec rec 1630408379 -	C IGBlueprint.QuantumBead.rec rec 85253389 -
+IGBlueprint.QuantumBead.recOn	C IGBlueprint.QuantumBead.recOn def 1013510989 1741145475	C IGBlueprint.QuantumBead.recOn def 3294481892 3634629544
+IGBlueprint.QuantumBead.resolve	C IGBlueprint.QuantumBead.resolve def 4157734530 959986131	C IGBlueprint.QuantumBead.resolve def 4157734530 3954736113
+IGBlueprint.QuantumBead.shoreField	C IGBlueprint.QuantumBead.shoreField def 1192925870 3379021905	C IGBlueprint.QuantumBead.shoreField def 1088028419 976272511
+IGBlueprint.QuantumBead.upper	C IGBlueprint.QuantumBead.upper def 1779449992 1813678379	C IGBlueprint.QuantumBead.upper def 1779449992 2014281186
+IGBlueprint.QuantumReadingsMeasurable		C IGBlueprint.QuantumReadingsMeasurable def 2080790951 995743256
+IGBlueprint.StripLengthLimit		C IGBlueprint.StripLengthLimit def 1080037539 500644527
+IGBlueprint.StripReadings		C IGBlueprint.StripReadings def 3341675138 1851292839
+IGBlueprint.areaLimit	C IGBlueprint.areaLimit def 2002402654 2165691005	C IGBlueprint.areaLimit def 2002402654 1887182819
+IGBlueprint.areaLimit._proof_1	C IGBlueprint.areaLimit._proof_1 thm 1203823805 -	
+IGBlueprint.beadBounds	C IGBlueprint.beadBounds def 3868699739 2918048722	C IGBlueprint.beadBounds def 3868699739 2389767257
+IGBlueprint.beadProjection		C IGBlueprint.beadProjection def 3366436866 3775576422
+IGBlueprint.beadTotals	C IGBlueprint.beadTotals def 1607456580 873821095	C IGBlueprint.beadTotals def 1607456580 3200227856
+IGBlueprint.beadWall		C IGBlueprint.beadWall def 3561593543 2189760512
+IGBlueprint.bridgeBeads	C IGBlueprint.bridgeBeads def 2000467745 52413203	C IGBlueprint.bridgeBeads def 2000467745 2322722683
+IGBlueprint.bridgeConfiguration		C IGBlueprint.bridgeConfiguration def 87459966 1883161253
+IGBlueprint.centerDiskAtMedian	C IGBlueprint.centerDiskAtMedian def 3617205912 3551199167	C IGBlueprint.centerDiskAtMedian def 3617205912 2530795949
+IGBlueprint.centeredStrip		C IGBlueprint.centeredStrip def 3341675138 3244598266
+IGBlueprint.circleTerm		C IGBlueprint.circleTerm def 517229829 2997385971
+IGBlueprint.clockQuotient		C IGBlueprint.clockQuotient def 3871416080 1415201224
+IGBlueprint.coneAxis	C IGBlueprint.coneAxis def 1240845739 676161710	C IGBlueprint.coneAxis def 4037894014 2716481415
+IGBlueprint.cylinderChart	C IGBlueprint.cylinderChart def 612455587 1652038813	C IGBlueprint.cylinderChart def 612455587 3396612795
+IGBlueprint.diagonalWeld	C IGBlueprint.diagonalWeld def 2183118084 2042863396	C IGBlueprint.diagonalWeld def 2183118084 3336680777
+IGBlueprint.diskHeightLaw	C IGBlueprint.diskHeightLaw def 3513246382 2866203050	C IGBlueprint.diskHeightLaw def 3513246382 4173957397
+IGBlueprint.diskSamples		C IGBlueprint.diskSamples def 2558325027 1709341267
+IGBlueprint.dyadicMeasure		C IGBlueprint.dyadicMeasure def 1188732203 133479940
+IGBlueprint.dyadicVague		C IGBlueprint.dyadicVague def 3993446511 3705663992
+IGBlueprint.hasBeadDensities	C IGBlueprint.hasBeadDensities def 2022973953 1052733803	C IGBlueprint.hasBeadDensities def 2022973953 3472232548
+IGBlueprint.instMeasurableSpaceQuantumBead	C IGBlueprint.instMeasurableSpaceQuantumBead def 3320513171 4243591321	C IGBlueprint.instMeasurableSpaceQuantumBead def 3320513171 2027004831
+IGBlueprint.inwardAverage		C IGBlueprint.inwardAverage def 3160650224 1929283781
+IGBlueprint.inwardInner		C IGBlueprint.inwardInner def 2440135888 773939624
+IGBlueprint.inwardTerm		C IGBlueprint.inwardTerm def 4170033945 2873684822
+IGBlueprint.lengthLimit	C IGBlueprint.lengthLimit def 3861229536 160181463	C IGBlueprint.lengthLimit def 1822658548 4231054151
+IGBlueprint.lengthLimit._proof_1	C IGBlueprint.lengthLimit._proof_1 thm 452188937 -	
+IGBlueprint.localArea	C IGBlueprint.localArea def 2170490419 303946739	C IGBlueprint.localArea def 2170490419 907630985
+IGBlueprint.localLength	C IGBlueprint.localLength def 2325776500 3092609772	C IGBlueprint.localLength def 4238442238 1393405330
+IGBlueprint.n76_1	C IGBlueprint.n76_1 thm 1754384640 -	C IGBlueprint.n76_1 thm 411996662 -
+IGBlueprint.n76_2	C IGBlueprint.n76_2 thm 2879407645 -	C IGBlueprint.n76_2 thm 1262893135 -
+IGBlueprint.n76_3	C IGBlueprint.n76_3 thm 3036202233 -	C IGBlueprint.n76_3 thm 1021356386 -
+IGBlueprint.n76_4	C IGBlueprint.n76_4 thm 3213717646 -	C IGBlueprint.n76_4 thm 4246074865 -
+IGBlueprint.n76_5	C IGBlueprint.n76_5 thm 1986286734 -	C IGBlueprint.n76_5 thm 2411813558 -
+IGBlueprint.orderedBeads		C IGBlueprint.orderedBeads def 1863139345 4178520114
+IGBlueprint.quantumCircle		C IGBlueprint.quantumCircle def 694473812 3795489647
+IGBlueprint.quantumWedge	C IGBlueprint.quantumWedge def 3038035170 293888380	C IGBlueprint.quantumWedge def 3038035170 2601743259
+IGBlueprint.quantumWedge._proof_1	C IGBlueprint.quantumWedge._proof_1 thm 2921262387 -	
+IGBlueprint.reflectedDisk		C IGBlueprint.reflectedDisk def 1070818041 276489361
+IGBlueprint.reflectedDisk._proof_1		C IGBlueprint.reflectedDisk._proof_1 thm 1132870438 -
+IGBlueprint.resolvesBeads		C IGBlueprint.resolvesBeads def 3786524780 3948400876
+IGBlueprint.scalarLimit		C IGBlueprint.scalarLimit def 2419948413 2394324248
+IGBlueprint.seamRelation		C IGBlueprint.seamRelation def 1248790229 2995899995
+IGBlueprint.sideMass		C IGBlueprint.sideMass def 433640099 430523031
+IGBlueprint.stripLengthApprox		C IGBlueprint.stripLengthApprox def 577453989 3621772598
+IGBlueprint.stripLengthLimit		C IGBlueprint.stripLengthLimit def 2224716783 235128974
+IGBlueprint.stripShore		C IGBlueprint.stripShore def 38853413 2211838830
+IGBlueprint.thinCone	C IGBlueprint.thinCone def 1316698530 2148328249	C IGBlueprint.thinCone def 1574255049 2691088989
+IGBlueprint.thinCone._proof_1		C IGBlueprint.thinCone._proof_1 thm 1942008032 -
+IGBlueprint.thinCone._proof_2		C IGBlueprint.thinCone._proof_2 thm 2081522483 -
+IGBlueprint.uncenteredDisk		C IGBlueprint.uncenteredDisk def 1604820171 4190692959
+IGBlueprint.wedgeReadings		C IGBlueprint.wedgeReadings def 4059227546 2925186550
+IGBlueprint.wedgeReadings._proof_1		C IGBlueprint.wedgeReadings._proof_1 thm 2921262387 -
+IGBlueprint.weldedSeam	C IGBlueprint.weldedSeam def 3358815282 2210471717	C IGBlueprint.weldedSeam def 3358815282 3164800774

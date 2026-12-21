@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2ReadReflectedTransition
+#print axioms IGBlueprint.Lib.N59_2.readsAtTip_reflected_transfer

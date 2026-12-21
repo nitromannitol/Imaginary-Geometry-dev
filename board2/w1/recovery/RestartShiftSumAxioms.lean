@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N21_1RestartShiftSum
+#print axioms IGBlueprint.Lib.N21_1Pair.tendsto_restart_predSum_diff

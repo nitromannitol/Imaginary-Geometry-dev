@@ -1,0 +1,13 @@
+[ig-lead 7ff9f0cf] Identify actual one-launch conditional field means by the reference integral
+ Date: Sun Dec 20 05:21:35 2026 -0500
+ 10 files changed, 875 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientFieldMeanAssemble.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientInitialPairing.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientOneLaunchMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientOneLaunchPoints.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointComparison.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPrefixStage.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordForceBounds.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceLimitRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceSumRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientStageLossRead.lean

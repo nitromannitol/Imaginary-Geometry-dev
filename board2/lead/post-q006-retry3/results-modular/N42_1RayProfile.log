@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:133:6: warning: Unused tactic linter: `change c.chart (a.zipChart T (realPt x)) = _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'IGBlueprint.Lib.N42_1RayProfile.free_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.selected_ray_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.flow_profile' depends on axioms: [propext, Classical.choice, Quot.sound]

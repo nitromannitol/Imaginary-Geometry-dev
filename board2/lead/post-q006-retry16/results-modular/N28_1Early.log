@@ -1,0 +1,2 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1Early.lean:51:27: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+'IGBlueprint.Lib.N28_1Early.early_success_stops' depends on axioms: [propext, Classical.choice, Quot.sound]

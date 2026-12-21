@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.joined_planar_arc' depends on axioms: [propext, Classical.choice, Quot.sound]

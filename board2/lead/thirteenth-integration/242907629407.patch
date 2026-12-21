@@ -1,0 +1,180 @@
+commit 2429076294073fecb4a0d8c068efbf8a97406517
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 23:34:30 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 23:34:30 2026 -0500
+
+    Expose the actual branch identities of the measurable sampler.
+
+diff --git a/IGBlueprint/Lib/N5_3FixedHolderGraph.lean b/IGBlueprint/Lib/N5_3FixedHolderGraph.lean
+index 5fb8e9d..f1f1e4a 100644
+--- a/IGBlueprint/Lib/N5_3FixedHolderGraph.lean
++++ b/IGBlueprint/Lib/N5_3FixedHolderGraph.lean
+@@ -39,7 +39,7 @@ private theorem across_factor_any {Ω X Y : Type} [MeasurableSpace Ω] [Measurab
+ 
+ /-- For a fixed holder, the actual shifted conditional field recovers a
+ measurable pasted path whose full joint law satisfies ReadsSecond. -/
+-theorem fixed_holder_graph_explicit {k d b : ℝ} (hk : ordinary k)
++theorem fixed_holder_graph_explicit_reads {k d b : ℝ} (hk : ordinary k)
+     {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
+     {side : Side} {c : Curve} (hc : c.Simple ∧ halfChord c) (hm : SideThin side c)
+     (hb : -2 < b) (hsep : side.sign*lam k-d = -side.sign*lam k*(1+b))
+@@ -48,7 +48,9 @@ theorem fixed_holder_graph_explicit {k d b : ℝ} (hk : ordinary k)
+       ReadsSecond k side v b c (P.map fun H => (C H,shift H (-d))) ∧
+       (∀ᵐ H ∂P, ∃ hY : ∀ i : SideDisks side c, SidePiece side c i
+         ((secondPocketPath k d b w (sideRepresentative i) H).map (sideRepresentative i).chart),
+-        C H = pastedPath hc hY) := by
++        C H = pastedPath hc hY) ∧
++      (∀ p : Pocket, p.ofChord c → p.side = side →
++        secondPocketPath k d b w p =ᵐ[P] p.branch ∘ C) := by
+   letI := countable_disks (side := side) hc
+   let G := secondPocketPath k d b w
+   let U := secondPocketWord k d b w
+@@ -158,7 +160,7 @@ theorem fixed_holder_graph_explicit {k d b : ℝ} (hk : ordinary k)
+     refine ⟨(hFieldLaw p hp hs).1,graphPath k (U p),hG.1,?_⟩
+     apply AeFactor.ae_map_of_ae hZm
+     exact (hbranch p hp hs).mono fun _ h => h
+-  refine ⟨C,hCm,?_,hCa⟩
++  refine ⟨C,hCm,?_,hCa,hbranch⟩
+   change ReadsSecond k side v b c Q
+   refine ⟨by rw [hQfst]; exact hHolder,?_,?_⟩
+   · intro p hp hs
+@@ -167,6 +169,19 @@ theorem fixed_holder_graph_explicit {k d b : ℝ} (hk : ordinary k)
+     exact across_factor_any hZm (fun i => (hFieldLaw _ (hp i).1 (hp i).2).1)
+       (hInd n p hp hinj) (fun _ => ae_of_all _ fun _ => rfl)
+ 
++theorem fixed_holder_graph_explicit {k d b : ℝ} (hk : ordinary k)
++    {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
++    {side : Side} {c : Curve} (hc : c.Simple ∧ halfChord c) (hm : SideThin side c)
++    (hb : -2 < b) (hsep : side.sign*lam k-d = -side.sign*lam k*(1+b))
++    {P : Measure HField} [IsProbabilityMeasure P] (hP : PocketFields k w c P) :
++    ∃ C : HField → Curve, Measurable C ∧
++      ReadsSecond k side v b c (P.map fun H => (C H,shift H (-d))) ∧
++      (∀ᵐ H ∂P, ∃ hY : ∀ i : SideDisks side c, SidePiece side c i
++        ((secondPocketPath k d b w (sideRepresentative i) H).map (sideRepresentative i).chart),
++        C H = pastedPath hc hY) := by
++  obtain ⟨C,hCm,hC,hCa,_⟩ := fixed_holder_graph_explicit_reads hk hw hv h hc hm hb hsep hP
++  exact ⟨C,hCm,hC,hCa⟩
++
+ theorem fixed_holder_graph {k d b : ℝ} (hk : ordinary k)
+     {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
+     {side : Side} {c : Curve} (hc : c.Simple ∧ halfChord c) (hm : SideThin side c)
+diff --git a/IGBlueprint/Lib/N5_3RandomHolderPaste.lean b/IGBlueprint/Lib/N5_3RandomHolderPaste.lean
+index 4d1de3b..2900a89 100644
+--- a/IGBlueprint/Lib/N5_3RandomHolderPaste.lean
++++ b/IGBlueprint/Lib/N5_3RandomHolderPaste.lean
+@@ -121,13 +121,15 @@ private theorem first_gap_exists {c : Curve} {side : Side} (hc : c.Simple ∧ ha
+ 
+ /-- A jointly Borel sampler of the actual second path, valid in every
+ fixed simple holder conditional field law. -/
+-theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
++theorem exists_random_holder_graph_explicit (k d b : ℝ) (w : Word) (side : Side) :
+     ∃ F : Curve × HField → Curve, Measurable F ∧
+       ∀ {v : Word} {c : Curve} {P : Measure HField} [IsProbabilityMeasure P],
+         ordinary k → w.legal → v.legal → DiffBy k d w v →
+         (c.Simple ∧ halfChord c) → SideThin side c → -2 < b →
+         side.sign*lam k-d = -side.sign*lam k*(1+b) → PocketFields k w c P →
+-        ReadsSecond k side v b c (P.map fun H => (F (c,H),shift H (-d))) := by
++        ReadsSecond k side v b c (P.map fun H => (F (c,H),shift H (-d))) ∧
++        (∀ p : Pocket, p.ofChord c → p.side = side →
++          secondPocketPath k d b w p =ᵐ[P] fun H => p.branch (F (c,H))) := by
+   obtain ⟨A,hAm,hAe⟩ := exists_random_pocket_graph k d b w side
+   let gap (t : I) (n : ℕ) (c : Curve) :=
+     ((rats n : ℚ) : ℝ) ∈ side.ray ∧ (t : ℝ) ∈ Ioo (clockAt side (rats n) c).1 (clockAt side (rats n) c).2
+@@ -166,7 +168,7 @@ theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
+   have hFm := CurveBorel.continuous_ofRaw.measurable.comp hRm
+   refine ⟨F,hFm,?_⟩
+   intro v c P _ hk hw hv hd hc hm hb hsep hP
+-  obtain ⟨C,hCm,hC,hCa⟩ := fixed_holder_graph_explicit hk hw hv hd hc hm hb hsep hP
++  obtain ⟨C,hCm,hC,hCa,hCb⟩ := fixed_holder_graph_explicit_reads hk hw hv hd hc hm hb hsep hP
+   let Y := fun H (i : SideDisks side c) =>
+     (secondPocketPath k d b w (sideRepresentative i) H).map (sideRepresentative i).chart
+   let q (n : ℕ) := incident c (rats n)
+@@ -217,7 +219,18 @@ theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
+     exact congrArg Curve.ofRaw (ContinuousMap.ext fun t => (hr' t).trans (hr t))
+   have heq : (fun H => (F (c,H),shift H (-d))) =ᵐ[P] (fun H => (C H,shift H (-d))) :=
+     hEq.mono fun _ h => Prod.ext h rfl
+-  rw [Measure.map_congr heq]
+-  exact hC
++  refine ⟨by rw [Measure.map_congr heq]; exact hC,?_⟩
++  intro p hp hs
++  exact (hCb p hp hs).trans (hEq.symm.mono fun H he => congrArg p.branch he)
++
++theorem exists_random_holder_graph (k d b : ℝ) (w : Word) (side : Side) :
++    ∃ F : Curve × HField → Curve, Measurable F ∧
++      ∀ {v : Word} {c : Curve} {P : Measure HField} [IsProbabilityMeasure P],
++        ordinary k → w.legal → v.legal → DiffBy k d w v →
++        (c.Simple ∧ halfChord c) → SideThin side c → -2 < b →
++        side.sign*lam k-d = -side.sign*lam k*(1+b) → PocketFields k w c P →
++        ReadsSecond k side v b c (P.map fun H => (F (c,H),shift H (-d))) := by
++  obtain ⟨F,hFm,hF⟩ := exists_random_holder_graph_explicit k d b w side
++  exact ⟨F,hFm,fun hk hw hv hd hc hm hb hs hP => (hF hk hw hv hd hc hm hb hs hP).1⟩
+ 
+ end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3SampledBoth.lean b/IGBlueprint/Lib/N5_3SampledBoth.lean
+index 48c680a..9b2501c 100644
+--- a/IGBlueprint/Lib/N5_3SampledBoth.lean
++++ b/IGBlueprint/Lib/N5_3SampledBoth.lean
+@@ -9,9 +9,16 @@ open scoped ENNReal
+ namespace IGBlueprint.Lib.N5_3
+ open IGBlueprint
+ 
++/-- Exact branch read under each fixed good holder's actual field law. -/
++def ReadsBranches (k d b : ℝ) (w : Word) (side : Side) (F : Curve × HField → Curve) : Prop :=
++  ∀ {c : Curve} {P : Measure HField} [IsProbabilityMeasure P],
++    (c.Simple ∧ halfChord c) → SideThin side c → PocketFields k w c P →
++    ∀ p : Pocket, p.ofChord c → p.side = side →
++      secondPocketPath k d b w p =ᵐ[P] fun H => p.branch (F (c,H))
++
+ /-- Both actual sampling orders exist with the prescribed conditional
+ second-path and shifted-field laws. -/
+-theorem sampled_both {k d : ℝ} (hk : ordinary k) (hd : 0 < d)
++theorem sampled_both_explicit {k d : ℝ} (hk : ordinary k) (hd : 0 < d)
+     {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v) :
+     ∃ F G : Curve × HField → Curve, Measurable F ∧ Measurable G ∧
+       Conditional (paired k w) Prod.fst (fun z => (F z,shift z.2 (-d)))
+@@ -19,7 +26,9 @@ theorem sampled_both {k d : ℝ} (hk : ordinary k) (hd : 0 < d)
+       Given (paired k w) Prod.fst F (holderDraw k v .right (d/lam k-2)) ∧
+       Conditional (paired k v) Prod.fst (fun z => (G z,shift z.2 d))
+         (ReadsSecond k .left w (d/lam k-2)) ∧
+-      Given (paired k v) Prod.fst G (holderDraw k w .left (d/lam k-2)) := by
++      Given (paired k v) Prod.fst G (holderDraw k w .left (d/lam k-2)) ∧
++      ReadsBranches k d (d/lam k-2) w .right F ∧
++      ReadsBranches k (-d) (d/lam k-2) v .left G := by
+   let b := d/lam k-2
+   have hlam := lam_pos hk.1
+   have hb : -2 < b := by dsimp [b]; linarith [div_pos hd hlam]
+@@ -33,12 +42,28 @@ theorem sampled_both {k d : ℝ} (hk : ordinary k) (hd : 0 < d)
+     intro x hx
+     have he := h x (by rwa [union_comm])
+     linarith
+-  obtain ⟨F,hFm,hF⟩ := exists_random_holder_graph k d b w .right
+-  obtain ⟨G,hGm,hG⟩ := exists_random_holder_graph k (-d) b v .left
++  obtain ⟨F,hFm,hF⟩ := exists_random_holder_graph_explicit k d b w .right
++  obtain ⟨G,hGm,hG⟩ := exists_random_holder_graph_explicit k (-d) b v .left
+   obtain ⟨hFc,hFg⟩ := sampled_order_of hk hw hv h hb hsepR hFm
+-    (fun hc hm hP => hF hk hw hv h hc hm hb hsepR hP)
++    (fun hc hm hP => (hF hk hw hv h hc hm hb hsepR hP).1)
+   obtain ⟨hGc,hGg⟩ := sampled_order_of hk hv hw hrev hb hsepL hGm
+-    (fun hc hm hP => hG hk hv hw hrev hc hm hb hsepL hP)
+-  exact ⟨F,G,hFm,hGm,hFc,hFg,by simpa only [neg_neg] using hGc,hGg⟩
++    (fun hc hm hP => (hG hk hv hw hrev hc hm hb hsepL hP).1)
++  refine ⟨F,G,hFm,hGm,hFc,hFg,by simpa only [neg_neg] using hGc,hGg,?_,?_⟩
++  · intro c P _ hc hm hP
++    exact (hF hk hw hv h hc hm hb hsepR hP).2
++  · intro c P _ hc hm hP
++    exact (hG hk hv hw hrev hc hm hb hsepL hP).2
++
++theorem sampled_both {k d : ℝ} (hk : ordinary k) (hd : 0 < d)
++    {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v) :
++    ∃ F G : Curve × HField → Curve, Measurable F ∧ Measurable G ∧
++      Conditional (paired k w) Prod.fst (fun z => (F z,shift z.2 (-d)))
++        (ReadsSecond k .right v (d/lam k-2)) ∧
++      Given (paired k w) Prod.fst F (holderDraw k v .right (d/lam k-2)) ∧
++      Conditional (paired k v) Prod.fst (fun z => (G z,shift z.2 d))
++        (ReadsSecond k .left w (d/lam k-2)) ∧
++      Given (paired k v) Prod.fst G (holderDraw k w .left (d/lam k-2)) := by
++  obtain ⟨F,G,hF,hG,hFc,hFg,hGc,hGg,_,_⟩ := sampled_both_explicit hk hd hw hv h
++  exact ⟨F,G,hF,hG,hFc,hFg,hGc,hGg⟩
+ 
+ end IGBlueprint.Lib.N5_3

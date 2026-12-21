@@ -1,0 +1,3 @@
+lq: slot 3 04:38Z cap 16G threads 2: env lean ../../board2/lead/twelfth-integration/InitialPairClosure.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/twelfth-integration/InitialPairClosure.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-043805-4175396-lean.log
+S IGBlueprint.Lib.N14_1.identity_launch_field_equiv IGBlueprint.n4_1 IGBlueprint.S04Local

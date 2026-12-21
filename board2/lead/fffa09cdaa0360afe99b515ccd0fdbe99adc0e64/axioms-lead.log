@@ -1,0 +1,26 @@
+'IGBlueprint.Lib.N42_1HarmonicTransfer.push_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicTransfer.harmonic_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicTransfer.inverse_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.support_buffer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1DoubleEdges.ae_double_gaussian_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleCovariance.circleKernel_translate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleCovariance.exists_disk_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleCovariance.disk_increment_cov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.replay_pullAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.pullAdd_active_restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.measurable_active_restriction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.composite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.wordRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.measurable_wordRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.word_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.exists_word_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.measurableSet_ordered_wordRead' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

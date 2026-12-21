@@ -1,0 +1,857 @@
+commit d7ba788ca5c66ae305f000438fcd75ae2d6f10fe
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:26:37 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:26:37 2026 -0500
+
+    Verify actual mode and force localization, canonical marks and stationary restarts
+
+diff --git a/IGBlueprint/Lib/N22_1AbsoluteModeProcesses.lean b/IGBlueprint/Lib/N22_1AbsoluteModeProcesses.lean
+new file mode 100644
+index 0000000..883bbdb
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AbsoluteModeProcesses.lean
+@@ -0,0 +1,298 @@
++import IGBlueprint.Lib.N22_1MarkedRecord
++import IGBlueprint.Lib.N22_1StoppedModePhysical
++import IGBlueprint.Lib.N22_1StoppedBracketRead
++import IGBlueprint.Lib.N22_1StoppedAnglesRead
++import IGBlueprint.Lib.N22_1StoppedCenterRead
++import IGBlueprint.Lib.N22_1KernelCovariance
++import IGBlueprint.Lib.N22_1FieldBracketMartingales
++import IGBlueprint.Lib.N21_1DiskKilled
++
++set_option autoImplicit false
++set_option maxHeartbeats 3000000
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory Complex
++open scoped ENNReal NNReal Real Classical
++open LQGMetric InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 Semimart
++
++/-- The three exterior modes of an arbitrary actual finite restriction
++of an absolute exit law are continuous martingales with their actual
++mixed stopped brackets, on bounded initial observations. -/
++theorem absolute_mode_processes {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {R : Ω→PlaneRay} (hR : Measurable R)
++    {G : Ω→PlaneField} (hG : Measurable G) (p : Seed) {V : Window} (hV : 0∈points V) (s : ℝ)
++    (hGood : ∀ᵐ x∂P,R x∈planeCont ∧ (R x).stoppedAt V ∧
++        (R x).admissibleTo ((R x).exitTime V) ∧ s≤(R x).exitTime V)
++    {B δ : ℝ} (hB : 0<B) (hVB : points V⊆closedBall 0 B) (hδ : 0≤δ) (hδB : δ<B⁻¹)
++    (a f g : TestOn puncPlane) (ha : ∫ z,a z=1)
++    (has : ∀ z,δ<‖z‖→a z=0) (har : ∀ (c : Circle) z,a (c*z)=a z)
++    (hfr : ∀ z,f z=a z*z.re) (hgi : ∀ z,g z=a z*z.im)
++    (A : ℝ≥0→Ω→MarkedHistory) (hA : ∀ t,Measurable (A t))
++    (hObs : ∀ t : ℝ≥0,A t=ᵐ[P] fun x=>(min (s+t) ((R x).exitTime V),
++      (R x).absolute (min (s+t) ((R x).exitTime V))))
++    (K : ℝ≥0→Kernel MarkedHistory PlaneField) (hK : ∀ t,IsMarkovKernel (K t))
++    (M₀ : ℝ≥0→MarkedHistory→PlaneField) (hM₀ : ∀ t,Measurable (M₀ t))
++    (hGiven : ∀ t,Given P (A t) G (K t))
++    (hEval : ∀ (t : ℝ≥0) (φ : PlaneTest),∀ᵐ x∂P,
++      ((K t) (A t x)).map (fun z=>z φ)=gaussianReal (M₀ t (A t x) φ)
++        (greenCov ((R x).outside (min (s+t) ((R x).exitTime V))) φ φ).toNNReal)
++    (hRep : ∀ t : ℝ≥0,∀ᵐ x∂P,Represents (M₀ t (A t x))
++      ((R x).outside (min (s+t) ((R x).exitTime V))) ((R x).mean p (min (s+t) ((R x).exitTime V))))
++    {D : ℝ} (hD : 0≤D)
++    (hBound : ∀ᵐ x∂P,∀ i j : Fin 3,
++      |M₀ 0 (A 0 x) (planeTest (![a,f,g] i))|≤D ∧
++      |greenCov ((R x).outside s) (planeTest (![a,f,g] i)) (planeTest (![a,f,g] j))|≤D) :
++    let F₀ := absoluteExitFiltration P R (hGood.mono fun _ hx=>hx.1)
++    let F : Filtration ℝ≥0 mΩ :=
++      ⟨fun t=>F₀ (s+t),fun u v huv=>F₀.mono (add_le_add_right (NNReal.coe_le_coe.2 huv) s),fun t=>F₀.le _⟩
++    let T (x : Ω) := ((planeContinuous (R x)).exitTime V-s).toNNReal
++    let C := ∫ z,a z*‖z‖^2
++    ∃ E : Set Ω,MeasurableSet[F 0] E ∧ (∀ᵐ x∂P,x∈E) ∧
++      (∀ x∈E,R x∈planeCont ∧ (R x).stoppedAt V ∧ (R x).admissibleTo ((R x).exitTime V) ∧ s≤(R x).exitTime V) ∧
++      ∃ M : Fin 3→ℝ≥0→Ω→ℝ,
++        (∀ i x,Continuous (M i · x)) ∧
++        (∀ x∈E,∀ t i,M i t x=stoppedPhysicalMode p C (R x) (s+min t (T x)) i) ∧
++        let d (u : ℝ) (x : Ω) : Fin 3→ℝ :=
++          ![1,Real.exp (s+u)*Real.cos ((planeContinuous (R x)).U (s+u))*C,
++            -Real.exp (s+u)*Real.sin ((planeContinuous (R x)).U (s+u))*C]
++        let density (i j : Fin 3) (u : ℝ) (x : Ω) :=
++          if x∈E ∧ u∈Icc 0 (T x:ℝ) then d u x i*d u x j else 0
++        (∀ i,Martingale (M i) F P) ∧
++        ∀ i j,Martingale (fun t x=>M i t x*M j t x-Semimart.Ab density i j t x) F P := by
++  intro F₀ F T C
++  let tests : Fin 3→TestOn puncPlane := ![a,f,g]
++  let φ (i : Fin 3) := planeTest (tests i)
++  let u (t : ℝ≥0) (x : Ω) := s+((min t (T x):ℝ≥0):ℝ)
++  have hRead (t : ℝ≥0) : F t=readSigma P (A t) := by
++    have he := exit_clock_readSigma (hGood.mono fun _ hx=>⟨hx.1,hx.2.1⟩) (s+t)
++    change readSigma P (fun x=>(R x).absolute (s+t))=_
++    rw [←he]
++    exact (N21_1Pair.disk_readSigma_congr (hObs t)).symm
++  have hu (t : ℝ≥0) : ∀ᵐ x∂P,u t x=min (s+t) ((R x).exitTime V) := by
++    filter_upwards [hGood] with x hx
++    change s+((min t ((planeContinuous (R x)).exitTime V-s).toNNReal:ℝ≥0):ℝ)=_
++    rw [planeContinuous,if_pos hx.1,NNReal.coe_min,Real.coe_toNNReal _ (sub_nonneg.2 hx.2.2.2),
++      add_min,add_sub_cancel]
++  have hMean (t : ℝ≥0) : ∀ᵐ x∂P,∀ i,M₀ t (A t x) (φ i)=stoppedPhysicalMode p C (R x) (u t x) i := by
++    filter_upwards [hGood,hu t,hRep t] with x hx ht hm
++    rw [ht]
++    let v := min (s+t) ((R x).exitTime V)
++    have hv : v≤(R x).exitTime V := min_le_right _ _
++    have hg := N30_1PastGeometry.geometricTo_mono hx.2.2.1.1 hv
++    exact stoppedPhysicalMode_eq p hB hδ hδB
++      ((stopped_capacity_upper hV hx.2.1 hx.2.2.1 hB hVB).2 _ hv) hg a f g ha has har hfr hgi hm
++  let Z (t : ℝ≥0) (x : Ω) := M₀ t (A t x)
++  have hZm (t : ℝ≥0) (i : Fin 3) : Measurable (fun x=>Z t x (φ i)) :=
++    ((measurable_distOn_apply _).comp (hM₀ t)).comp (hA t)
++  have hZr (t : ℝ≥0) (i : Fin 3) : Measurable[F t] (fun x=>Z t x (φ i)) := by
++    rw [hRead]
++    exact measurable_readSigma P ((measurable_distOn_apply _).comp (hM₀ t)) (hZm t i) (fun _=>rfl)
++  -- The countable set of rational reads gives a simultaneous continuous
++  -- version on an initial conull event.
++  have hRat := ae_all_iff.2 (fun q : ℚ=>hMean (q:ℝ).toNNReal)
++  let Cov₀ (i j : Fin 3) (x : Ω) := kernelEvalCov (K 0) (M₀ 0) (φ i) (φ j) (A 0 x)
++  have hCov₀ (i j : Fin 3) : Measurable[F 0] (Cov₀ i j) := by
++    letI := hK 0
++    have hm := measurable_kernelEvalCov (K 0) (hM₀ 0) (φ i) (φ j)
++    rw [hRead]
++    exact measurable_readSigma P hm (hm.comp (hA 0)) (fun _=>rfl)
++  have hCovEq (i j : Fin 3) : ∀ᵐ x∂P,Cov₀ i j x=greenCov ((R x).outside s) (φ i) (φ j) := by
++    filter_upwards [hGood,hEval 0 (φ i),hEval 0 (φ j),hEval 0 (φ i+φ j)] with x hx ha hb hc
++    have hsx := hx.2.2.2
++    have hg := N30_1PastGeometry.geometricTo_mono hx.2.2.1.1 hsx
++    let W : Window := ⟨(R x).outside s,(isClosed_trace _ _ hg.1 hg.2.2.1).isOpen_compl⟩
++    have hW : ZBAdmissible W := trace_zbAdmissible_to hg
++    have hWne : (points W).Nonempty := by
++      refine ⟨((B+1:ℝ):ℂ),?_⟩
++      intro hz
++      have hh := (stopped_capacity_upper hV hx.2.1 hx.2.2.1 hB hVB).2 _ hsx hz
++      rw [mem_closedBall,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by linarith : 0<B+1)] at hh
++      linarith
++    have hPos (ζ : PlaneTest) : 0≤greenCov (points W) ζ ζ := by
++      rw [plane_ambient_cov_eq_inner hW]
++      exact real_inner_self_nonneg
++    simp only [NNReal.coe_zero,add_zero,min_eq_left hsx] at ha hb hc
++    unfold Cov₀ kernelEvalCov
++    rw [kernelEvalVar_eq _ _ _ (hPos _) hc,kernelEvalVar_eq _ _ _ (hPos _) ha,kernelEvalVar_eq _ _ _ (hPos _) hb]
++    have h := plane_cov_linear_combination hW hWne (φ i) (φ j) 1 1
++    simp only [one_smul,one_pow,one_mul,mul_one] at h
++    change _/2=greenCov (points W) (φ i) (φ j)
++    rw [h]
++    ring
++  have hCovAll := ae_all_iff.2 fun i=>ae_all_iff.2 fun j=>hCovEq i j
++  have hAll : ∀ᵐ x∂P,(R x∈planeCont ∧ (R x).stoppedAt V ∧
++      (R x).admissibleTo ((R x).exitTime V) ∧ s≤(R x).exitTime V) ∧
++      (∀ q : ℚ,∀ i,Z (q:ℝ).toNNReal x (φ i)=stoppedPhysicalMode p C (R x) (u (q:ℝ).toNNReal x) i) ∧
++      (∀ i j,Cov₀ i j x=greenCov ((R x).outside s) (φ i) (φ j)) :=
++    hGood.and (hRat.and hCovAll)
++  obtain ⟨N,hN,hNm,hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hAll)
++  let E := Nᶜ
++  have hEae : ∀ᵐ x∂P,x∈E := measure_eq_zero_iff_ae_notMem.1 hN0
++  have hEm : MeasurableSet E := hNm.compl
++  have hE : MeasurableSet[F 0] E := by
++    rw [hRead]
++    exact measurableSet_readSigma_of_ae P _ hEm hEae
++  have hEx (x : Ω) (hx : x∈E) := by
++    have hh : (R x∈planeCont ∧ (R x).stoppedAt V ∧ (R x).admissibleTo ((R x).exitTime V) ∧ s≤(R x).exitTime V) ∧
++      (∀ q : ℚ,∀ i,Z (q:ℝ).toNNReal x (φ i)=stoppedPhysicalMode p C (R x) (u (q:ℝ).toNNReal x) i) ∧
++      (∀ i j,Cov₀ i j x=greenCov ((R x).outside s) (φ i) (φ j)) := by
++      by_contra hn
++      exact hx (hN hn)
++    exact hh
++  have hEgood (x : Ω) (hx : x∈E) := (hEx x hx).1
++  let M (i : Fin 3) (t : ℝ≥0) := E.indicator (fun x=>stoppedPhysicalMode p C (R x) (u t x) i)
++  have hUT (x : Ω) (hx : x∈E) : (T x:ℝ)=(R x).exitTime V-s := by
++    rw [show T x=((planeContinuous (R x)).exitTime V-s).toNNReal from rfl,
++      planeContinuous,if_pos (hEgood x hx).1,Real.coe_toNNReal _ (sub_nonneg.2 (hEgood x hx).2.2.2)]
++  have huOn (x : Ω) (hx : x∈E) : MapsTo (fun t : ℝ≥0=>u t x) univ (Icc s ((R x).exitTime V)) := by
++    intro t _
++    refine ⟨le_add_of_nonneg_right (min t (T x)).2,?_⟩
++    have ht := NNReal.coe_le_coe.2 (min_le_right t (T x))
++    rw [hUT x hx] at ht
++    dsimp [u]
++    linarith
++  have hMc (i : Fin 3) (x : Ω) : Continuous (M i · x) := by
++    by_cases hx:x∈E
++    · have h := continuousOn_stoppedPhysicalMode (hEgood x hx).2.2.2 (hEgood x hx).2.2.1.1 (hEgood x hx).1 p C i
++      have hc : Continuous (fun t : ℝ≥0=>u t x) := continuous_const.add (NNReal.continuous_coe.comp (continuous_id.min continuous_const))
++      have hc' := h.comp hc.continuousOn (huOn x hx)
++      simpa [M,hx,Function.comp_def] using continuousOn_univ.1 hc'
++    · simpa [M,hx] using (continuous_const : Continuous (fun _ : ℝ≥0=>(0:ℝ)))
++  have hMad (i : Fin 3) : StronglyAdapted F (M i) := by
++    intro t
++    apply Measurable.stronglyMeasurable
++    obtain ⟨q,_,hqt,hq⟩ := Real.exists_seq_rat_strictMono_tendsto (t:ℝ)
++    let v (n : ℕ) := (q n:ℝ).toNNReal
++    have hv (n : ℕ) : v n≤t := Real.toNNReal_le_iff_le_coe.2 (hqt n).le
++    have hvm (n : ℕ) : Measurable[F t] (E.indicator (fun x=>Z (v n) x (φ i))) :=
++      ((hZr (v n) i).mono (F.mono (hv n)) le_rfl).indicator (F.mono bot_le _ hE)
++    letI := F t
++    apply measurable_of_tendsto_metrizable hvm
++    apply tendsto_pi_nhds.2
++    intro x
++    have ht : Tendsto v atTop (𝓝 t) := by
++      have hh := continuous_real_toNNReal.continuousAt.tendsto.comp hq
++      simpa [v,Real.toNNReal_coe,Function.comp_def] using hh
++    have hc := (hMc i x).continuousAt.tendsto.comp ht
++    apply hc.congr
++    intro n
++    by_cases hx:x∈E
++    · simp [M,hx,v,(hEx x hx).2.1 (q n) i]
++    · simp [M,hx]
++  -- The covariance and driver bracket are read from the same stopped law.
++  let W (t : ℝ≥0) (x : Ω) := if hx:x∈E then win ((R x).outside (u t x)) else dWin
++  have hWpt (t : ℝ≥0) (x : Ω) (hx : x∈E) : points (W t x)=(R x).outside (u t x) := by
++    have hg := N30_1PastGeometry.geometricTo_mono (hEgood x hx).2.2.1.1 (huOn x hx (mem_univ t)).2
++    rw [show W t x=win ((R x).outside (u t x)) from dif_pos hx]
++    exact (isClosed_trace _ _ hg.1 hg.2.2.1).isOpen_compl.interior_eq
++  have hW (t : ℝ≥0) (x : Ω) : ZBAdmissible (W t x) ∧ (points (W t x)).Nonempty := by
++    by_cases hx:x∈E
++    · have hg := N30_1PastGeometry.geometricTo_mono (hEgood x hx).2.2.1.1 (huOn x hx (mem_univ t)).2
++      have hW' := trace_zbAdmissible_to hg
++      have he : W t x=⟨(R x).outside (u t x),(isClosed_trace _ _ hg.1 hg.2.2.1).isOpen_compl⟩ := TopologicalSpace.Opens.ext (hWpt t x hx)
++      refine ⟨he.symm ▸ hW',?_⟩
++      refine ⟨((B+1:ℝ):ℂ),?_⟩
++      rw [hWpt t x hx]
++      intro hz
++      have hh := (stopped_capacity_upper hV (hEgood x hx).2.1 (hEgood x hx).2.2.1 hB hVB).2 _ (huOn x hx (mem_univ t)).2 hz
++      rw [mem_closedBall,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by linarith : 0<B+1)] at hh
++      linarith
++    · rw [show W t x=dWin from dif_neg hx]
++      exact ⟨N21_1Pair.diskWin_admissible,⟨0,by rw [N21_1Pair.points_diskWin]; simp [IGBlueprint.D]⟩⟩
++  let Cov (i j : Fin 3) (t : ℝ≥0) (x : Ω) := greenCov (points (W t x)) (φ i) (φ j)
++  have hCinit (i j : Fin 3) : StronglyMeasurable[F 0] (Cov i j 0) := by
++    have he : Cov i j 0=fun x=>if x∈E then Cov₀ i j x else greenCov (points dWin) (φ i) (φ j) := by
++      funext x
++      by_cases hx:x∈E
++      · have ht : u 0 x=s := by simp [u]
++        simp only [Cov,hWpt 0 x hx,ht,if_pos hx]
++        exact ((hEx x hx).2.2 i j).symm
++      · simp [Cov,W,hx]
++    rw [he]
++    exact (Measurable.ite hE (hCov₀ i j) measurable_const).stronglyMeasurable
++  have hCinitB (i j : Fin 3) : ∀ᵐ x∂P,|Cov i j 0 x|≤D := by
++    filter_upwards [hEae,hBound] with x hx hb
++    have ht : u 0 x=s := by simp [u]
++    simpa [Cov,hWpt 0 x hx,ht,φ,tests] using (hb i j).2
++  have hCinitI (i j : Fin 3) : Integrable (Cov i j 0) P :=
++    Integrable.of_bound ((hCinit i j).mono (F.le 0)).aestronglyMeasurable D
++      ((hCinitB i j).mono fun _ hx=>by simpa [Real.norm_eq_abs] using hx)
++  let d (u : ℝ) (x : Ω) : Fin 3→ℝ := ![1,Real.exp (s+u)*Real.cos ((planeContinuous (R x)).U (s+u))*C,
++    -Real.exp (s+u)*Real.sin ((planeContinuous (R x)).U (s+u))*C]
++  let density (i j : Fin 3) (u : ℝ) (x : Ω) :=
++    if x∈E ∧ u∈Icc 0 (T x:ℝ) then d u x i*d u x j else 0
++  have hDrop (i j : Fin 3) (t : ℝ≥0) (x : Ω) : Cov i j 0 x-Cov i j t x=Semimart.Ab density i j t x := by
++    by_cases hx:x∈E
++    · have h := stopped_three_mode_clock hV (hEgood x hx).2.1 (hEgood x hx).2.2.1 (hEgood x hx).2.2.2
++        hB hVB hδ hδB a.continuous has har a f g ha has har hfr hgi t i j
++      have hT' : T x=((R x).exitTime V-s).toNNReal := by rw [show T x=((planeContinuous (R x)).exitTime V-s).toNNReal from rfl,
++        planeContinuous,if_pos (hEgood x hx).1]
++      have hgeom (t : ℝ≥0) := N30_1PastGeometry.geometricTo_mono (hEgood x hx).2.2.1.1 (huOn x hx (mem_univ t)).2
++      have ht : u 0 x=s := by simp [u]
++      change greenCov (points (W 0 x)) (φ i) (φ j)-greenCov (points (W t x)) (φ i) (φ j)=_
++      rw [hWpt 0 x hx,hWpt t x hx,←planeCross_eq_greenCov (hgeom 0),←planeCross_eq_greenCov (hgeom t)]
++      change planeCross (R x) (u 0 x) (tests i) (tests j)-planeCross (R x) (u t x) (tests i) (tests j)=_
++      rw [ht]
++      dsimp [Semimart.Ab,u,density,d,tests,C,φ]
++      rw [hT',planeContinuous,if_pos (hEgood x hx).1]
++      simpa [hx,Set.indicator_apply] using h
++    · simp [Cov,W,hx,Semimart.Ab,density]
++  obtain ⟨hU,_,hUc,_,_⟩ := stopped_angles_read hR s (hGood.mono fun _ hx=>hx.1)
++  obtain ⟨hℓ,_,_,_⟩ := stopped_center_read hR V p s (hGood.mono fun _ hx=>⟨hx.1,hx.2.1,hx.2.2.2⟩)
++  have hAb : ∀ i j,StronglyAdapted F (fun t x=>Semimart.Ab density i j t x) := by
++    have h := stopped_bracket_read hℓ hU hUc hE s C
++    intro i j t
++    convert h i j t using 2
++    funext x
++    unfold Semimart.Ab
++    apply intervalIntegral.integral_congr
++    intro v hv
++    have hv' : v∈Icc (0:ℝ) (t:ℝ) := (uIcc_of_le (show (0:ℝ)≤(t:ℝ) from t.2)) ▸ hv
++    simp only [density,d,Real.coe_toNNReal _ hv'.1]
++    by_cases hx : x∈E ∧ v∈Icc 0 (T x:ℝ)
++    · rw [if_pos hx]
++    · rw [if_neg hx]
++  have hC (i j : Fin 3) (t : ℝ≥0) : StronglyMeasurable[F t] (Cov i j t) := by
++    have he : Cov i j t=fun x=>Cov i j 0 x-Semimart.Ab density i j t x := funext fun x=>by linarith [hDrop i j t x]
++    rw [he]
++    exact ((hCinit i j).mono (F.mono bot_le)).sub (hAb i j t)
++  refine ⟨E,hE,hEae,hEgood,M,hMc,fun x hx t i=>indicator_of_mem hx _,?_⟩
++  have hh := field_bracket_martingales hA hRead hG φ M W density hW hMad
++    (fun i j t=>((hMad i t).mul (hMad j t)).add (hC i j t)) hCinit hCinitI
++  have hKernel : ∀ t,∃ L : Kernel MarkedHistory PlaneField,∃ _ : IsMarkovKernel L,∃ Z : MarkedHistory→PlaneField,
++      Given P (A t) G L ∧
++      (∀ ψ : PlaneTest,∀ᵐ x∂P,(L (A t x)).map (fun g=>g ψ)=
++        gaussianReal (Z (A t x) ψ) (greenCov (points (W t x)) ψ ψ).toNNReal) ∧
++      ∀ i,∀ᵐ x∂P,Z (A t x) (φ i)=M i t x := by
++    intro t
++    refine ⟨K t,hK t,M₀ t,hGiven t,?_,?_⟩
++    · intro ζ
++      filter_upwards [hEae,hu t,hEval t ζ] with x hx hu' he
++      rw [hWpt t x hx,hu']
++      exact he
++    · intro i
++      filter_upwards [hEae,hMean t] with x hx hh
++      simpa [M,hx] using hh i
++  have hBound' : ∀ i,∃ D E : ℝ,0≤D ∧ 0≤E ∧ ∀ᵐ x∂P,|M i 0 x|≤D ∧ Cov i i 0 x≤E := by
++    intro i
++    refine ⟨D,D,hD,hD,?_⟩
++    filter_upwards [hBound,hEae,hMean 0,hCinitB i i] with x hb hx hm hc
++    refine ⟨?_,(le_abs_self _).trans hc⟩
++    rw [show M i 0 x=M₀ 0 (A 0 x) (φ i) by simpa [M,hx] using (hm i).symm]
++    exact (hb i i).1
++  have hResult := hh hKernel hBound' hDrop
++  refine ⟨hResult.1,?_⟩
++  intro i j
++  convert hResult.2 i j using 1
++  funext t x
++  congr 1
++  unfold Semimart.Ab
++  apply intervalIntegral.integral_congr
++  intro v hv
++  dsimp only [density,d]
++  by_cases hx : x∈E ∧ v∈Icc 0 (T x:ℝ)
++  · rw [if_pos hx,if_pos hx]
++  · rw [if_neg hx,if_neg hx]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CanonicalMarkedClock.lean b/IGBlueprint/Lib/N22_1CanonicalMarkedClock.lean
+new file mode 100644
+index 0000000..d7bd41f
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CanonicalMarkedClock.lean
+@@ -0,0 +1,91 @@
++import IGBlueprint.Lib.N22_1AbsoluteRead
++import IGBlueprint.Lib.N22_1MarkedRecord
++import IGBlueprint.Lib.N22_1AbsoluteSlabKernel
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3
++
++/-- A common everywhere Borel marked record of the continuous stopped ray. -/
++def canonicalMarkedClock (V : Window) (s : ℝ) (t : ℝ≥0) (e : PlaneRay) : MarkedHistory :=
++  let u := min (s+t) ((planeContinuous e).exitTime V)
++  (u,(planeContinuous e).absolute u)
++
++theorem measurable_canonicalMarkedClock (V : Window) (s : ℝ) (t : ℝ≥0) :
++    Measurable (canonicalMarkedClock V s t) := by
++  have h : Measurable (fun e : PlaneRay=>min (s+(t:ℝ)) ((planeContinuous e).exitTime V)) :=
++    measurable_const.min (measurable_exitTime_version V)
++  exact h.prodMk (measurable_absolute_cont measurable_planeContinuous (fun _=>planeContinuous_cont _) h)
++
++theorem canonicalMarkedClock_eq (V : Window) (s : ℝ) (t : ℝ≥0) {e : PlaneRay}
++    (he : e∈planeCont) :
++    canonicalMarkedClock V s t e=(min (s+t) (e.exitTime V),e.absolute (min (s+t) (e.exitTime V))) := by
++  simp [canonicalMarkedClock,planeContinuous,he]
++
++theorem observed_canonicalMarkedClock_mono (V : Window) (s : ℝ) {u v : ℝ≥0} (huv : u≤v) :
++    observed (canonicalMarkedClock V s u)≤observed (canonicalMarkedClock V s v) := by
++  let f (z : MarkedHistory) : MarkedHistory :=
++    (min (s+u) z.1,(planeContinuous z.2).absolute (min (s+u) z.1))
++  have hcut : Measurable (fun z : MarkedHistory=>min (s+u) z.1) :=
++    measurable_const.min measurable_fst
++  have hf : Measurable f := hcut.prodMk (measurable_absolute_cont
++    (measurable_planeContinuous.comp measurable_snd) (fun _=>planeContinuous_cont _) hcut)
++  have he : canonicalMarkedClock V s u=f∘canonicalMarkedClock V s v := by
++    funext e
++    let a := planeContinuous e
++    let t := min (s+v) (a.exitTime V)
++    have ha : a∈planeCont := planeContinuous_cont e
++    have hc : a.absolute t∈planeCont :=
++      ⟨⟨ha.1.1.comp (continuous_const.min continuous_id),ha.1.2.comp (continuous_const.min continuous_id)⟩,
++        ha.2.comp (continuous_const.min continuous_id)⟩
++    have hmin : min (s+(u:ℝ)) t=min (s+(u:ℝ)) (a.exitTime V) := by
++      dsimp [t]
++      rw [←min_assoc (s+(u:ℝ)) (s+(v:ℝ)) (a.exitTime V),
++        min_eq_left (add_le_add_right (NNReal.coe_le_coe.2 huv) s)]
++    change (min (s+(u:ℝ)) (a.exitTime V),a.absolute (min (s+(u:ℝ)) (a.exitTime V)))=
++      (min (s+(u:ℝ)) t,(planeContinuous (a.absolute t)).absolute (min (s+(u:ℝ)) t))
++    rw [planeContinuous,if_pos hc,absolute_absolute,min_eq_right (min_le_right _ _),hmin]
++  rw [he]
++  exact hf.comp (Measurable.of_comap_le le_rfl) |>.comap_le
++
++/-- Use the same record function on any absolute law. The original
++conditional kernels and means apply to this canonical version. -/
++theorem absolute_slab_canonical_kernel {p : Seed} {V : Window} {J : Measure (PlaneRay×PlaneField)}
++    (hJ : AbsoluteExitLaw p V J) {s : ℝ} (hs : ∀ᵐ x∂J,s≤x.1.exitTime V)
++    (hCenter : J.map (fun x=>centerValue x.1 p s)=volume)
++    {a b : ℝ} (hab : a<b) :
++    let P := (ENNReal.ofReal (b-a))⁻¹ • J.restrict
++      ((fun x=>centerValue x.1 p s) ⁻¹' Icc a b)
++    IsProbabilityMeasure P ∧ P≪J ∧
++    ∀ t : ℝ≥0,∃ K : Kernel MarkedHistory PlaneField,∃ _ : IsMarkovKernel K,
++      ∃ M : MarkedHistory→PlaneField,Measurable M ∧
++        Given P (canonicalMarkedClock V s t ∘ Prod.fst) Prod.snd K ∧
++        (∀ φ : PlaneTest,∀ᵐ x∂P,(K (canonicalMarkedClock V s t x.1)).map (fun g=>g φ)=
++          gaussianReal (M (canonicalMarkedClock V s t x.1) φ)
++            (greenCov (x.1.outside (min (s+t) (x.1.exitTime V))) φ φ).toNNReal) ∧
++        ∀ᵐ x∂P,x.1.hasBanks p (min (s+t) (x.1.exitTime V)) ∧
++          Represents (M (canonicalMarkedClock V s t x.1)) (x.1.outside (min (s+t) (x.1.exitTime V)))
++            (x.1.mean p (min (s+t) (x.1.exitTime V))) := by
++  intro P
++  obtain ⟨hP,hPac,hK⟩ := absolute_slab_kernel hJ hs hCenter hab
++  refine ⟨hP,hPac,?_⟩
++  intro t
++  obtain ⟨A,hA,hObs,K,hK,M,hM,hGiven,hChar,hRep⟩ := hK t
++  have hEq : A=ᵐ[P] canonicalMarkedClock V s t∘Prod.fst := by
++    filter_upwards [hObs,hPac.ae_le hJ.2.1] with x hx hg
++    change A x=canonicalMarkedClock V s t x.1
++    rw [canonicalMarkedClock_eq V s t (continuous_stopped_plane hg.1 hg.2.1)]
++    exact hx
++  refine ⟨K,hK,M,hM,RMk.given_congr hGiven hEq EventuallyEq.rfl,?_,?_⟩
++  · intro φ
++    filter_upwards [hEq,hChar φ] with x hx hc
++    change A x=canonicalMarkedClock V s t x.1 at hx
++    rwa [←hx]
++  · filter_upwards [hEq,hRep] with x hx hc
++    change A x=canonicalMarkedClock V s t x.1 at hx
++    rwa [←hx]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CompletedStationaryRestart.lean b/IGBlueprint/Lib/N22_1CompletedStationaryRestart.lean
+new file mode 100644
+index 0000000..238af88
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CompletedStationaryRestart.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N22_1StationaryAbsoluteGap
++import IGBlueprint.Lib.N22_1CanonicalGapUnique
++import IGBlueprint.Lib.N22_1SigmaGoodGap
++
++set_option autoImplicit false
++set_option maxHeartbeats 1600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N20_0 OneRad OneLaw RadTransfer RMk QuantumZipper.RS
++
++/-- Independent early Brownian restarts of an actual good gap force
++the stationary initial pair and determine the entire future gap. -/
++theorem completed_stationary_restart {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [SigmaFinite P] {q ρ μ base : ℝ} (hq : 0<q) (hρ : -2<ρ)
++    {W : Measure CPath} [IsProbabilityMeasure W] (hW : IsBrownianReal canonBM0 W)
++    (hW0 : ∀ᵐ w∂W,w.1 0=0)
++    {C X : ℝ→Ω→ℝ} (hC : ∀ s,Measurable (C s)) (hX : ∀ s,Measurable (X s))
++    (hVol : ∀ s : ℝ,s ≤ base→P.map (C s)=volume)
++    (hCut : ∀ s : ℝ,s ≤ base→∃ H : Ω→CPath,Measurable H ∧
++      P.map (fun x=>((C s x,X s x),H x))=(P.map (fun x=>(C s x,X s x))).prod W ∧
++      ∀ᵐ x∂P, (∀ u : ℝ≥0,C (s+u) x=C s x+canonBM0 u (H x)) ∧
++        GoodGap q ρ μ (X s x) (fun u=>canonBM0 u (H x)) (fun u=>X (s+u) x)) :
++    ∀ s : ℝ,s ≤ base→∃ H : Ω→CPath,Measurable H ∧
++      P.map (fun x=>((C s x,X s x),H x))=(volume.prod (gapLaw q ρ μ)).prod W ∧
++      ∀ᵐ x∂P,∀ u : ℝ≥0,C (s+u) x=C s x+canonBM0 u (H x) ∧
++        X (s+u) x=gapPath q ρ μ (X s x) canonBM0 (H x) u := by
++  intro s hs
++  have hStationary : P.map (fun x=>(C s x,X s x))=volume.prod (gapLaw q ρ μ) := by
++    apply stationary_absolute_gap hq hρ hW hW0 (hC s) (hX s) (hVol s hs) 1
++    intro d
++    let a := s-(d:ℝ)
++    have ha : a ≤ base := (sub_le_self _ d.2).trans hs
++    obtain ⟨H,hH,hLaw,hGood⟩ := hCut a ha
++    have hPair : P.map (fun x=>(C a x,H x))=volume.prod W := by
++      let f : (ℝ×ℝ)×CPath→ℝ×CPath := Prod.map Prod.fst id
++      have hf : Measurable f := measurable_fst.fst.prodMk measurable_snd
++      have hh := congrArg (fun m : Measure ((ℝ×ℝ)×CPath)=>m.map f) hLaw
++      rw [Measure.map_map hf (((hC a).prodMk (hX a)).prodMk hH),show f=Prod.map Prod.fst id from rfl,←Measure.map_prod_map _ _ measurable_fst measurable_id,
++        Measure.map_id,Measure.map_map measurable_fst ((hC a).prodMk (hX a))] at hh
++      change P.map (fun x=>(C a x,H x))=(P.map (C a)).prod W at hh
++      rw [hVol a ha] at hh
++      exact hh
++    refine ⟨C a,H,fun x u=>X (a+u) x,hC a,hH,hPair,?_,?_⟩
++    · filter_upwards [hGood] with x hx
++      have h := hx.1 d
++      rw [show a+(d:ℝ)=s by dsimp [a];ring] at h
++      simpa only [one_mul] using h
++    · filter_upwards [hGood] with x hx
++      refine ⟨?_,?_⟩
++      · simpa only [NNReal.coe_zero,add_zero] using hx.2
++      · rw [show a+(d:ℝ)=s by dsimp [a];ring]
++  obtain ⟨H,hH,hLaw,hGood⟩ := hCut s hs
++  have hProd : P.map (fun x=>(X s x,H x))=(P.map (X s)).prod W := by
++    let f : (ℝ×ℝ)×CPath→ℝ×CPath := Prod.map Prod.snd id
++    have hf : Measurable f := measurable_fst.snd.prodMk measurable_snd
++    have hh := congrArg (fun m : Measure ((ℝ×ℝ)×CPath)=>m.map f) hLaw
++    rw [Measure.map_map hf (((hC s).prodMk (hX s)).prodMk hH),
++      show f=Prod.map Prod.snd id from rfl,←Measure.map_prod_map _ _ measurable_snd measurable_id,Measure.map_id,
++      Measure.map_map measurable_snd ((hC s).prodMk (hX s))] at hh
++    exact hh
++  have hRange : ∀ᵐ x∂P,X s x∈Icc 0 (2*π) := by
++    filter_upwards [hGood] with x hx
++    simpa only [NNReal.coe_zero,add_zero] using hx.2.2.1 0
++  have hCanon := ae_goodGap_of_product (μ:=μ) hq hρ (hX s) hH hProd hRange hW
++  refine ⟨H,hH,hLaw.trans (congrArg (fun m : Measure (ℝ×ℝ)=>m.prod W) hStationary),?_⟩
++  filter_upwards [hGood,hCanon] with x hx hy
++  intro u
++  exact ⟨hx.1 u,congrFun (canonical_gap_unique hρ hx.2 hy) u⟩
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ModesForceLocalization.lean b/IGBlueprint/Lib/N22_1ModesForceLocalization.lean
+new file mode 100644
+index 0000000..ec415c8
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ModesForceLocalization.lean
+@@ -0,0 +1,155 @@
++import IGBlueprint.Lib.N22_1BoundedModeStops
++import IGBlueprint.Lib.N22_1AbsoluteGapIto
++import IGBlueprint.Lib.N22_1RelativeNoCollisionStop
++import IGBlueprint.Lib.N22_1RelativeForceFromGap
++import IGBlueprint.Lib.N22_1ForceExhaustion
++import IGBlueprint.Lib.N22_1InitialChartRead
++import IGBlueprint.Lib.N22_1AbsoluteDensityBounds
++import IGBlueprint.Lib.N22_1StoppedAnglesRead
++import IGBlueprint.Lib.N22_1StoppedCenterRead
++
++set_option autoImplicit false
++set_option maxHeartbeats 2500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped ENNReal NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_3 Semimart
++
++/-- The actual mixed-mode martingales yield the marked force equation
++through every actual compact exit. All local Itô uses are bounded,
++with a countable exhaustion of the stopping clocks. -/
++theorem modes_force_localization {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {R : Ω→PlaneRay} (hR : Measurable R)
++    {p : Seed} (hp : p.good) (hu : uu p≠0) {V : Window} (hV : 0∈points V)
++    (s : ℝ) {B C : ℝ} (hB : 0<B) (hVB : points V⊆Metric.closedBall 0 B) (hC : C≠0)
++    (hGood : ∀ᵐ x∂P,R x∈planeCont ∧ (R x).stoppedAt V ∧
++      (R x).admissibleTo ((R x).exitTime V) ∧ s≤(R x).exitTime V) :
++    let F₀ := absoluteExitFiltration P R (hGood.mono fun _ hx=>hx.1)
++    let F : Filtration ℝ≥0 mΩ :=
++      ⟨fun t=>F₀ (s+t),fun u v huv=>F₀.mono (add_le_add_right (NNReal.coe_le_coe.2 huv) s),fun t=>F₀.le _⟩
++    let T (x : Ω) := ((planeContinuous (R x)).exitTime V-s).toNNReal
++    ∀ (E : Set Ω),MeasurableSet[F 0] E→(∀ᵐ x∂P,x∈E)→
++      (∀ x∈E,R x∈planeCont ∧ (R x).stoppedAt V ∧ (R x).admissibleTo ((R x).exitTime V) ∧ s≤(R x).exitTime V)→
++      ∀ M : Fin 3→ℝ≥0→Ω→ℝ,
++        (∀ i x,Continuous (M i · x))→
++        (∀ x∈E,∀ t i,M i t x=stoppedPhysicalMode p C (R x) (s+min t (T x)) i)→
++        let d (u : ℝ) (x : Ω) : Fin 3→ℝ :=
++          ![1,Real.exp (s+u)*Real.cos ((planeContinuous (R x)).U (s+u))*C,
++            -Real.exp (s+u)*Real.sin ((planeContinuous (R x)).U (s+u))*C]
++        let density (i j : Fin 3) (u : ℝ) (x : Ω) :=
++          if x∈E ∧ u∈Icc 0 (T x:ℝ) then d u x i*d u x j else 0
++        (∀ i,Martingale (M i) F P)→
++        (∀ i j,Martingale (fun t x=>M i t x*M j t x-Semimart.Ab density i j t x) F P)→
++        ∀ᵐ x∂P,noCollisionTime (fun t=>(R x).X (s+t)) (T x) ∧
++          ∀ t : ℝ≥0,t≤T x→(R x).V (s+t)-(R x).V s=cotInt (fun u=>(R x).X (s+u)) t := by
++  intro F₀ F T E hE hEae hEgood M hMc hMeq d density hM hA
++  have hTm : Measurable T := ((measurable_exitTime_version V).comp hR).sub_const s |>.real_toNNReal
++  have hT : IsStoppingTime F (fun x=>(T x:WithTop ℝ≥0)) := by
++    intro t
++    change MeasurableSet[readSigma P (fun x=>(R x).absolute (s+t))]
++      {x | (T x:WithTop ℝ≥0)≤t}
++    let D := (fun x=>(R x).absolute (s+t)) ⁻¹' hitPast V
++    have hDm : MeasurableSet[observed (fun x=>(R x).absolute (s+t))] D :=
++      MeasurableSpace.measurableSet_comap.2 ⟨_,measurableSet_hitPast V,rfl⟩
++    refine MeasurableSpace.measurableSet_generateFrom ⟨?_,D,hDm,?_⟩
++    · exact measurableSet_le (WithTop.measurable_coe.comp hTm) measurable_const
++    · filter_upwards [hGood] with x hx
++      change (T x:WithTop ℝ≥0)≤t ↔ (R x).absolute (s+t)∈hitPast V
++      rw [WithTop.coe_le_coe,hitPast_absolute_iff hx.1 hx.2.1.1 hx.2.1.2.1]
++      change ((planeContinuous (R x)).exitTime V-s).toNNReal≤t ↔ _
++      rw [planeContinuous,if_pos hx.1,Real.toNNReal_le_iff_le_coe]
++      constructor <;> intro hh <;> linarith
++  obtain ⟨K₀,hK₀,hK₀eq⟩ := initial_chart_read hR s
++    (hGood.mono fun x hx=>⟨hx.1,
++      N30_1PastGeometry.geometricTo_mono hx.2.2.1.1 hx.2.2.2,
++      fun a b hab hb=>hx.2.2.1.2 a b hab (hb.trans hx.2.2.2)⟩)
++  have hK₀m : Measurable[F 0] K₀ := by
++    change Measurable[readSigma P (fun x=>(R x).absolute (s+((0:ℝ≥0):ℝ)))] K₀
++    rw [show s+((0:ℝ≥0):ℝ)=s from add_zero s]
++    exact hK₀
++  obtain ⟨N,hN,hNm,hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hK₀eq)
++  let E₀ := E∩Nᶜ
++  have hEa : ∀ᵐ x∂P,x∈E₀ := hEae.and (measure_eq_zero_iff_ae_notMem.1 hN0)
++  have hEm : MeasurableSet[F 0] E₀ := hE.inter
++    (measurableSet_readSigma_of_ae P _ hNm.compl (measure_eq_zero_iff_ae_notMem.1 hN0))
++  have hKread (x : Ω) (hx : x∈E₀) : K₀ x=kCoef (R x) s := by
++    by_contra hh
++    exact hx.2 (hN hh)
++  have hTval (x : Ω) (hx : x∈E) : (T x:ℝ)=(R x).exitTime V-s := by
++    change (((planeContinuous (R x)).exitTime V-s).toNNReal:ℝ)=_
++    rw [planeContinuous,if_pos (hEgood x hx).1,Real.coe_toNNReal _ (sub_nonneg.2 (hEgood x hx).2.2.2)]
++  let U (t : ℝ≥0) (x : Ω) := (planeContinuous (R x)).U (s+t)
++  obtain ⟨hU,_,hUc,_,_⟩ := stopped_angles_read hR s (hGood.mono fun _ hx=>hx.1)
++  obtain ⟨ha,han,ham⟩ := absolute_density_bounds hV hB hVB s C hEgood
++  apply force_of_rational_horizons (hGood.mono fun x hx=>⟨hx.1.2,hx.1.1.1.add hx.1.2⟩)
++  intro r
++  let H := (r:ℝ).toNNReal
++  obtain ⟨S,τ,hS,hEx⟩ := bounded_mode_stops hT H (fun i=>(hM i).stronglyAdapted) hMc hK₀m hEm
++  have hLocal (n : ℕ) : ∀ᵐ x∂P,x∈S n→
++      noCollisionTime (fun t=>(R x).X (s+t)) (τ n x) ∧
++      (τ n x=H→∀ t : ℝ≥0,t≤H→(R x).V (s+t)-(R x).V s=
++        cotInt (fun u=>(R x).X (s+u)) t) := by
++    obtain ⟨hSE,hSm,hτ,hτTH,hKBound,hMb⟩ := hS n
++    obtain ⟨hτm,hℓ⟩ := stopped_clock_of_stopping_time hτ
++    have hSg (x : Ω) (hx : x∈S n) := hEgood x (hSE hx).1
++    have hcap (x : Ω) (hx : x∈S n) : s+(τ n x:ℝ)≤(R x).exitTime V := by
++      have hh := NNReal.coe_le_coe.2 (hτTH x).1
++      rw [hTval x (hSE hx).1] at hh
++      linarith
++    let L := max (max (max |s| 1) (2*Real.exp (s+H))) (max ((max 1 (B*|C|))^2) (2*(n+1:ℝ)))
++    have hLs : |s|≤L := (le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))
++    have hL1 : 1≤L := (le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _))
++    have hLH : 2*Real.exp (s+H)≤L := (le_max_right _ _).trans (le_max_left _ _)
++    have hLD : (max 1 (B*|C|))^2≤L := (le_max_left _ _).trans (le_max_right _ _)
++    have hLM : 2*(n+1:ℝ)≤L := (le_max_right _ _).trans (le_max_right _ _)
++    have hL : 0≤L := zero_le_one.trans hL1
++    have hGeo (x : Ω) (hx : x∈S n) : (R x).geometricTo (s+τ n x) :=
++      N30_1PastGeometry.geometricTo_mono (hSg x hx).2.2.1.1 (hcap x hx)
++    have hUeq (x : Ω) (hx : x∈S n) (t : ℝ≥0) (_ : t≤τ n x) : U t x=(R x).U (s+t) := by
++      simp [U,planeContinuous,(hSg x hx).1]
++    have hMread (x : Ω) (hx : x∈S n) (t : ℝ≥0) (i : Fin 3) (ht : t≤τ n x) :
++        M i t x=stoppedPhysicalMode p C (R x) (s+t) i := by
++      rw [hMeq x (hSE hx).1 t i,min_eq_left (ht.trans (hτTH x).1)]
++    have hNoise (i j : ModeIndex) (u : ℝ) (x : Ω) (hx : relativeActive (S n) (τ n) u x) :
++        density (modeFin i) (modeFin j) u x=relativeChartNoise C (R x) (s+u) (.inl i)*
++          relativeChartNoise C (R x) (s+u) (.inl j) := by
++      have hact : x∈E ∧ u∈Icc 0 (T x:ℝ) := ⟨(hSE hx.1).1,hx.2.1,
++        hx.2.2.trans (NNReal.coe_le_coe.2 (hτTH x).1)⟩
++      rw [show density (modeFin i) (modeFin j) u x=d u x (modeFin i)*d u x (modeFin j) from if_pos hact]
++      have hd (i : ModeIndex) : d u x (modeFin i)=relativeChartNoise C (R x) (s+u) (.inl i) := by
++        cases i with
++        | none=>rfl
++        | some i=>fin_cases i <;> simp [d,modeFin,relativeChartNoise,planeContinuous,(hSg x hx.1).1]
++      rw [hd,hd]
++    obtain ⟨Z,M',K',hfreeze,hval,hData⟩ := absolute_gap_Ito p hp hu R s hC
++      (fun x hx=>(hSE hx).1) hSm (fun x=>(hτTH x).1) (fun x=>(hτTH x).2)
++      hτ hGeo (fun x hx=>(hSg x hx).1.1.1) hU hUc hUeq hℓ hK₀m.stronglyMeasurable
++      (fun x hx=>hKread x (hSE hx)) hL hLs hL1 hLH
++      (fun x hx=>(hKBound x hx).trans (by linarith [hLM])) M hM hMc hMread
++      density hA (fun i j u x=>(ha i j u x).trans hLD) han ham (fun i j u x hu=>by exact if_neg (fun hx=>not_le.2 hu hx.2.1)) hNoise
++      (fun i t x hx=>(hMb i t x hx).trans hLM)
++    have hStop (x : Ω) (hx : x∈S n) : (R x).stoppedAt V ∧
++        (R x).admissibleTo ((R x).exitTime V) ∧ s+(τ n x:ℝ)≤(R x).exitTime V := ⟨(hSg x hx).2.1,(hSg x hx).2.2.1,hcap x hx⟩
++    have hNC := relative_gap_no_collision_until_stop hp hu R s (F.le 0 _ hSm) hτm
++      (fun x=>(hτTH x).2) (fun x hx=>(hSg x hx).1) hStop hfreeze hval hData
++    have hForce := relative_force_from_gapData hp hu R s (F.le 0 _ hSm) hτm
++      (fun x=>(hτTH x).2) (fun x hx=>(hSg x hx).1) hStop hfreeze hval hData
++    filter_upwards [hNC,hForce] with x hn hf hx
++    refine ⟨hn hx,fun ht t htt=>?_⟩
++    have h := (hf hx ht).2 t ⟨t.2,NNReal.coe_le_coe.2 htt⟩
++    convert h using 1
++    unfold cotInt
++    apply intervalIntegral.integral_congr
++    intro u hu'
++    have hu₀ : 0≤u := ((uIcc_of_le t.2) ▸ hu').1
++    change Real.cot ((R x).X (s+(u.toNNReal:ℝ≥0))/2)=Real.cot ((R x).X (s+u)/2)
++    rw [Real.coe_toNNReal _ hu₀]
++  have hOut := ae_of_exhausting_stops hEa hEx
++    (p:=fun x u=>noCollisionTime (fun t=>(R x).X (s+t)) u ∧
++      (u=H→∀ t : ℝ≥0,t≤H→(R x).V (s+t)-(R x).V s=cotInt (fun v=>(R x).X (s+v)) t))
++    hLocal
++  filter_upwards [hOut] with x hx
++  exact ⟨hx.1,fun h=>hx.2 (min_eq_left h)⟩
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1TruncatedTraceUnique.lean b/IGBlueprint/Lib/N22_1TruncatedTraceUnique.lean
+new file mode 100644
+index 0000000..035017d
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1TruncatedTraceUnique.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N22_1StoppedTraceUnique
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib
++
++/-- Two stopped rays whose angles agree through the earlier of their
++truncated exits have identical marked histories at that deterministic
++cut. -/
++theorem truncated_trace_unique {a b : PlaneRay} {V : Window} (t : ℝ)
++    (ha : a.stoppedAt V) (hb : b.stoppedAt V)
++    (hga : a.geometricTo (a.exitTime V)) (hgb : b.geometricTo (b.exitTime V))
++    (hU : EqOn a.U b.U (Iic (min (min t (a.exitTime V)) (min t (b.exitTime V)))))
++    (hX : EqOn a.X b.X (Iic (min (min t (a.exitTime V)) (min t (b.exitTime V))))) :
++    (min t (a.exitTime V),a.absolute (min t (a.exitTime V)))=
++      (min t (b.exitTime V),b.absolute (min t (b.exitTime V))) := by
++  let A := min t (a.exitTime V)
++  let B := min t (b.exitTime V)
++  let T := min A B
++  have hTa : T≤a.exitTime V := (min_le_left _ _).trans (min_le_right _ _)
++  have hTb : T≤b.exitTime V := (min_le_right _ _).trans (min_le_right _ _)
++  have hη : EqOn a.η b.η (Iic T) := trace_unique_of_shared_prefix
++    (N30_1PastGeometry.geometricTo_mono hga hTa)
++    (N30_1PastGeometry.geometricTo_mono hgb hTb) hU
++  have hAB : A=B := by
++    apply le_antisymm
++    · by_contra! h
++      have hBt : B<t := h.trans_le (min_le_left (t:ℝ) _)
++      have hBe : B=b.exitTime V := by
++        dsimp [B] at hBt ⊢
++        exact min_eq_right (by
++          by_contra! hh
++          rw [min_eq_left hh.le] at hBt
++          exact (lt_irrefl _ hBt))
++      have hBa : b.exitTime V<a.exitTime V := by rw [←hBe];exact h.trans_le (min_le_right (t:ℝ) _)
++      have hT : T=B := min_eq_right h.le
++      have he := hη (show b.exitTime V∈Iic T by rw [hT,hBe];exact mem_Iic.2 le_rfl)
++      exact hb.1 (he ▸ ha.2.1 _ hBa)
++    · by_contra! h
++      have hAt : A<t := h.trans_le (min_le_left (t:ℝ) _)
++      have hAe : A=a.exitTime V := by
++        dsimp [A] at hAt ⊢
++        exact min_eq_right (by
++          by_contra! hh
++          rw [min_eq_left hh.le] at hAt
++          exact (lt_irrefl _ hAt))
++      have hAb : a.exitTime V<b.exitTime V := by rw [←hAe];exact h.trans_le (min_le_right (t:ℝ) _)
++      have hT : T=A := min_eq_left h.le
++      have he := hη (show a.exitTime V∈Iic T by rw [hT,hAe];exact mem_Iic.2 le_rfl)
++      exact ha.1 (he.symm ▸ hb.2.1 _ hAb)
++  have hT : T=A := by dsimp [T];rw [←hAB,min_self]
++  change (A,a.absolute A)=(B,b.absolute B)
++  rw [←hAB]
++  congr 1
++  have hU' : (a.absolute A).U=(b.absolute A).U := by
++    funext u
++    exact hU (by change min A u≤T;rw [hT];exact min_le_left _ _)
++  have hX' : (a.absolute A).X=(b.absolute A).X := by
++    funext u
++    exact hX (by change min A u≤T;rw [hT];exact min_le_left _ _)
++  have hη' : (a.absolute A).η=(b.absolute A).η := by
++    funext u
++    exact hη (by change min A u≤T;rw [hT];exact min_le_left _ _)
++  have he (e f : PlaneRay) (hU : e.U=f.U) (hX : e.X=f.X) (hη : e.η=f.η) : e=f := by
++    cases e
++    cases f
++    congr
++  exact he _ _ hU' hX' hη'
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1TwistedClockNormalize.lean b/IGBlueprint/Lib/N22_1TwistedClockNormalize.lean
+new file mode 100644
+index 0000000..8d2c088
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1TwistedClockNormalize.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N22_1CenterExp
++import IGBlueprint.Lib.N22_1TwistedDifference
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N21_3
++
++/-- Convert the absolute Gaussian twisted difference tower to the
++normalized characteristic martingale of the center increment. The
++initial absolute phase is removed by a bounded initial observation. -/
++theorem twisted_clock_normalize {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ}
++    {N D : ℝ≥0→Ω→ℝ} {T : Ω→ℝ≥0} (hN : StronglyAdapted F N)
++    (hD : StronglyAdapted F D) (hDi : ∀ t,Integrable (D t) P)
++    (hℓ : ∀ t,Measurable[F t] (fun x=>min t (T x))) (C a : ℝ)
++    (hTw : ∀ s t : ℝ≥0,s≤t→
++      P[fun x=>cis (a*N t x)*(Real.exp (-(a^2*(C-(min t (T x):ℝ)))/2):ℂ)*I*(D t x:ℂ)|F s]=ᵐ[P]
++      fun x=>cis (a*N s x)*(Real.exp (-(a^2*(C-(min s (T x):ℝ)))/2):ℂ)*I*(D s x:ℂ)) :
++    ∀ s t : ℝ≥0,s≤t→
++      P[fun x=>cis (a*(N t x-N 0 x))*(Real.exp (a^2*(min t (T x):ℝ)/2):ℂ)*(D t x:ℂ)|F s]=ᵐ[P]
++      fun x=>cis (a*(N s x-N 0 x))*(Real.exp (a^2*(min s (T x):ℝ)/2):ℂ)*(D s x:ℂ) := by
++  let Z (t : ℝ≥0) (x : Ω) :=
++    cis (a*N t x)*(Real.exp (-(a^2*(C-(min t (T x):ℝ)))/2):ℂ)*I*(D t x:ℂ)
++  let w (x : Ω) := (-I)*cis (-a*N 0 x)*(Real.exp (a^2*C/2):ℂ)
++  have hW (t : ℝ≥0) : StronglyMeasurable[F t] w :=
++    (((N21_2.continuous_cis.measurable.comp (((hN 0).measurable.const_mul (-a)).mono
++      (F.mono bot_le) le_rfl)).const_mul (-I)).mul_const _).stronglyMeasurable
++  have hb : ∀ᵐ x∂P,‖w x‖≤Real.exp (a^2*C/2) := ae_of_all _ fun x=>by
++    change ‖(-I)*cis (-a*N 0 x)*(Real.exp (a^2*C/2):ℂ)‖≤_
++    rw [norm_mul,norm_mul,norm_neg,Complex.norm_I,IGBlueprint.Lib.norm_cis,one_mul,one_mul,
++      Complex.norm_real,Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
++  have hZi (t : ℝ≥0) : Integrable (Z t) P := by
++    let f (x : Ω) := cis (a*N t x)*(Real.exp (-(a^2*(C-(min t (T x):ℝ)))/2):ℂ)*I
++    have hf : Measurable f := by
++      apply Measurable.mul_const
++      apply Measurable.mul
++      · exact N21_2.continuous_cis.measurable.comp (((hN t).measurable.mono (F.le t) le_rfl).const_mul a)
++      · have he : Measurable (fun x=> -(a^2*(C-(min t (T x):ℝ)))/2) := by
++          exact ((measurable_const.mul (measurable_const.sub (NNReal.continuous_coe.measurable.comp
++            ((hℓ t).mono (F.le t) le_rfl)))).neg.div_const 2)
++        exact Complex.measurable_ofReal.comp (Real.measurable_exp.comp he)
++    have hD' : Integrable (fun x=>(D t x:ℂ)) P := (hDi t).ofReal
++    apply hD'.bdd_mul hf.aestronglyMeasurable (c:=Real.exp (a^2*((t:ℝ)-C)/2))
++    exact ae_of_all _ fun x=>by
++      rw [norm_mul,norm_mul,IGBlueprint.Lib.norm_cis,Complex.norm_I,one_mul,mul_one,
++        Complex.norm_real,Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
++      apply Real.exp_le_exp.2
++      have hh := mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 (min_le_left t (T x))) (sq_nonneg a)
++      have hmul : a^2*(min t (T x):ℝ)≤a^2*(t:ℝ) := hh
++      nlinarith
++  have hEq (t : ℝ≥0) (x : Ω) : w x*Z t x=
++      cis (a*(N t x-N 0 x))*(Real.exp (a^2*(min t (T x):ℝ)/2):ℂ)*(D t x:ℂ) := by
++    dsimp [w,Z]
++    rw [show (-I)*cis (-a*N 0 x)*(Real.exp (a^2*C/2):ℂ)*
++      (cis (a*N t x)*(Real.exp (-(a^2*(C-(min t (T x):ℝ)))/2):ℂ)*I*(D t x:ℂ))=
++      ((-I)*I)*(cis (-a*N 0 x)*cis (a*N t x))*
++      ((Real.exp (a^2*C/2):ℂ)*(Real.exp (-(a^2*(C-(min t (T x):ℝ)))/2):ℂ))*(D t x:ℂ) by ring,
++      neg_mul,Complex.I_mul_I,neg_neg,one_mul,←cis_add,←Complex.ofReal_mul,←Real.exp_add]
++    congr 2 <;> ring
++  intro s t hst
++  have hprod (u : ℝ≥0) : Integrable (fun x=>w x*Z u x) P :=
++    (hZi u).bdd_mul ((hW u).mono (F.le u)).aestronglyMeasurable hb
++  have hCE := condExp_bilin_of_aestronglyMeasurable_left (ContinuousLinearMap.mul ℝ ℂ)
++    (hW s).aestronglyMeasurable (hprod t) (hZi t)
++  have hRead (u : ℝ≥0) : (fun x=>w x*Z u x)=
++      (fun x=>cis (a*(N u x-N 0 x))*(Real.exp (a^2*(min u (T x):ℝ)/2):ℂ)*(D u x:ℂ)) :=
++    funext (hEq u)
++  change P[fun x=>w x*Z t x|F s]=ᵐ[P] (fun x=>w x*P[Z t|F s] x) at hCE
++  rw [hRead t] at hCE
++  refine hCE.trans ?_
++  filter_upwards [hTw s t hst] with x hx
++  change P[Z t|F s] x=Z s x at hx
++  rw [hx,hEq s x]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1UniformEarlyCuts.lean b/IGBlueprint/Lib/N22_1UniformEarlyCuts.lean
+new file mode 100644
+index 0000000..62a1beb
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1UniformEarlyCuts.lean
+@@ -0,0 +1,41 @@
++import IGBlueprint.Lib.N22_1EarlyCenter
++import IGBlueprint.Lib.N22_1EarlyMeanAgreement
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory
++open scoped NNReal ENNReal Real
++open LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_3 QuantumZipper.CA.Koebe
++
++/-- One exterior test system works uniformly at every sufficiently
++early cut of every admissible stopped ray in the same exit window. -/
++theorem uniform_early_cuts {U V : Window} (hV : exitWindow V U) (base : ℝ) :
++    ∃ (B δ s : ℝ) (a f g : TestOn puncPlane),
++      0<B ∧ points V⊆closedBall 0 B ∧ 0<δ ∧ δ<B⁻¹ ∧
++      (∀ z,0≤a z) ∧ (∫ z,a z)=1 ∧ (∀ z,δ<‖z‖→a z=0) ∧
++      (∀ (c : Circle) z,a (c*z)=a z) ∧ (∀ z,f z=a z*z.re) ∧ (∀ z,g z=a z*z.im) ∧
++      0<∫ z,a z*‖z‖^2 ∧ s<base ∧
++      0<greenCov (ball (0:ℂ) B⁻¹) a a-Real.log B⁻¹-s ∧
++      ∀ e : PlaneRay,e.stoppedAt V→e.admissibleTo (e.exitTime V)→s≤e.exitTime V := by
++  obtain ⟨B₀,hB₀⟩ := (hV.2.2.1.isBounded.subset subset_closure).subset_closedBall (0:ℂ)
++  let B := max B₀ 1
++  have hB : 0<B := lt_of_lt_of_le one_pos (le_max_right _ _)
++  have hVB : points V⊆closedBall 0 B := hB₀.trans (closedBall_subset_closedBall (le_max_left _ _))
++  obtain ⟨a,f,g,δ,hδ,hδB,ha0,ha,has,har,hfr,hgi,hC⟩ := exists_exterior_mode_tests hB
++  obtain ⟨r,hr,hrV⟩ := Metric.isOpen_iff.1 V.isOpen 0 hV.1
++  let s := min (min base (Real.log (r*koebeCovConst))) (greenCov (ball (0:ℂ) B⁻¹) a a-Real.log B⁻¹)-1
++  refine ⟨B,δ,s,a,f,g,hB,hVB,hδ,hδB,ha0,ha,has,har,hfr,hgi,hC,?_,?_,?_⟩
++  · dsimp [s]
++    linarith [min_le_left (min base (Real.log (r*koebeCovConst))) (greenCov (ball (0:ℂ) B⁻¹) a a-Real.log B⁻¹),
++      min_le_left base (Real.log (r*koebeCovConst))]
++  · dsimp [s]
++    linarith [min_le_right (min base (Real.log (r*koebeCovConst))) (greenCov (ball (0:ℂ) B⁻¹) a a-Real.log B⁻¹)]
++  · intro e he hg
++    have h := capacity_lower_of_exit hr hrV he hg.1
++    dsimp [s]
++    linarith [min_le_left (min base (Real.log (r*koebeCovConst))) (greenCov (ball (0:ℂ) B⁻¹) a a-Real.log B⁻¹),
++      min_le_right base (Real.log (r*koebeCovConst))]
++
++end IGBlueprint.Lib.N22_1

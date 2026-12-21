@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ActiveKernelClose.lean:23:35: error: Application type mismatch: The argument
+  G
+has type
+  MeasurableSpace Ω
+but is expected to have type
+  Matroid ?m.8
+in the application
+  Matroid.IsMinor G
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ActiveKernelClose.lean:30:4: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  mΩ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ActiveKernelClose.lean:33:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ActiveKernelClose.lean:52:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N42_1ActiveClosedLaw.given_closed_active_character`

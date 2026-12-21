@@ -1,0 +1,7 @@
+conserved: N15_6Q = reduced + block(90 lines); N6_6Pocket = reduced + moved(158 lines)
+e8a9818a684e481c60ab33fdffc3cdd97d2f17aac007abc806e6c93e9873e673 prospective IGBlueprint/Lib/N15_6Cut.lean
+303d24d069ef3328e653a5d64a4a4941acadebe8bcf9028a2acb9311e9ac7e89 prospective IGBlueprint/Lib/N15_6Q.lean
+04859fda8fb66d384df69105242ef41699e393a62c6297c5895970e8f7d605e3 prospective IGBlueprint/Lib/N6_6PocketSpec.lean
+56ed2a359b4cba746d48b10ab0e282fe15551624a7e861bdfa1838ef083bfa0f prospective IGBlueprint/Lib/N6_6Pocket.lean
+629c80acca31e8aed38b95c37733e53b536b1ac71e8a25563e8970b08b37a74a original IGBlueprint/Lib/N15_6Q.lean
+8e82ed9df7b6fb562c47200fd7d4b8953dd273ba7794eae16e1bc2eceba18ff3 original IGBlueprint/Lib/N6_6Pocket.lean

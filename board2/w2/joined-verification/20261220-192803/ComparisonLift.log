@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N59_2.comparison_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.cover_hydro_comparison_lift' depends on axioms: [propext, Classical.choice, Quot.sound]

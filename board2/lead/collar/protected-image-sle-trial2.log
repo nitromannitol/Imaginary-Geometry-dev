@@ -1,0 +1,14 @@
+lq: slot 1 08:22Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedImageSLETrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedImageSLETrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-082223-526677-lean.log
+../../board2/lead/collar/ProtectedImageSLETrial.lean:138:37: error: Application type mismatch: The argument
+  hn
+has type
+  p.U u - p.U 0 = V u i - p.U 0
+but is expected to have type
+  ?m.891 - p.U u =
+../../board2/lead/collar/ProtectedImageSLETrial.lean:176:61: error: Application type mismatch: The argument
+  h
+has type
+  (F t ↑(X t i)).re - p.U 0 = (F t ↑(W t)).re - p.U 0
+but is expected to have type
+  ?m.1500 - (F t ↑(X t i)).re = ?m.1500 - (F t ↑(W t)).re

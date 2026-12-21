@@ -1,0 +1,208 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BaselineScalarReaderTypedDraft.lean:73:40: error: Type mismatch
+  regular_apply hmYl
+has type
+  ∀ (φ : Test Y), (regular Y m) φ = ∫ (z : ℂ), m z * φ z
+but is expected to have type
+  M (χ n) = ∫ (z : ℂ), m z * (χ n) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BaselineScalarReaderTypedDraft.lean:89:27: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?f (?x + ?y)
+in the target expression
+  (restrictDist U (g x) + regular U m) ((testIncl Y U) ξ) = (g x) ((testIncl Y ⊤) ξ) + (regular Y m) ξ
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+U V B C Y O : Window
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hBU : B ≤ U
+hYU : Y ≤ U
+hBC : Disjoint (points B) (points C)
+hOU : insideCompactly O U
+hBO : B ≤ O
+hYO : Y ≤ O
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn U ⊤ g Q
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : Test U
+hφO : tsupport ⇑φ ⊆ points O
+hφC : Disjoint (tsupport ⇑φ) (points C)
+Φ : TestOn ⊤ := (testIncl U ⊤) φ
+hΦC : Disjoint (tsupport ⇑Φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+χ : ℕ → Test Y
+w : ↥(Lp ℝ 2 P)
+v : ↥(gradClosure (↑U) (zeroSpace ↑U))
+hMass : ∀ (n : ℕ), mass (χ n) = mass Φ
+hw : w ∈ gaussSpace (pairProc h) ⋯
+hwY : w ∈ (germSpan ⋯ (points Y))ᗮ
+hvY : v ∈ collarNull U (points Y)
+hvB : v ∈ supportedEnergy U (points B)
+hn : ‖w‖ = ‖v‖
+left✝ : ∃ wb, w = (cmIso ⋯ B) wb
+hPlane :
+  Tendsto (fun n => MemLp.toLp (pairProc h (pinZeroTest α hα ((testIncl Y ⊤) (χ n)))) ⋯) atTop
+    (𝓝 (MemLp.toLp (pairProc h (pinZeroTest α hα Φ)) ⋯ - w))
+hProper : Tendsto (fun n => ambientVector U ((testIncl Y ⊤) (χ n))) atTop (𝓝 (ambientVector U Φ - v))
+χU : ℕ → TestOn U := fun n => (testIncl Y U) (χ n)
+hχU : ∀ (n : ℕ), ⇑(χU n) = ⇑(χ n)
+hχO : ∀ (n : ℕ), tsupport ⇑(χU n) ⊆ points O
+hVector : ∀ (n : ℕ), ambientVector U ((testIncl Y ⊤) (χ n)) = ambientVector U (χU n)
+hVector' : ambientVector U Φ = ambientVector U φ
+hProper' : Tendsto (fun n => ambientVector U (χU n)) atTop (𝓝 (ambientVector U φ - v))
+hM : Tendsto (fun n => against m ⇑(χU n)) atTop (𝓝 (against m ⇑φ))
+M : Fld Y := regular Y m
+hmY : Harmonic (points Y) m
+hmYl : LocallyIntegrableOn m (points Y) ℙ
+hmUl : LocallyIntegrableOn m (points U) ℙ
+hM' : Tendsto (fun n => M (χ n)) atTop (𝓝 (against m ⇑φ))
+H : Ω → DistOn Y := fun x => restrictDist Y (shift (h x) (-(h x) α))
+G : Ξ → DistOn Y := fun x => restrictDist Y (restrictDist U (g x) + regular U m)
+hPin :
+  have g := fun ω => shift (h ω) (-(h ω) α);
+  (∀ (ω : Ω), (g ω) α = 0) ∧
+    IsWholePlaneGFF g P ∧ Measure.map (fun x => shift (g x.1) x.2) (P.prod ℙ) = Measure.map (model 1 h) (P.prod ℙ)
+hHm : Measurable H
+hGm : Measurable G
+hHp : ∀ (x : Ω) (ξ : Test Y), (H x) ξ = pairProc h (pinZeroTest α hα ((testIncl Y ⊤) ξ)) x
+x : Ξ
+ξ : Test Y
+⊢ (restrictDist U (g x) + regular U m) ((testIncl Y U) ξ) = (g x) ((testIncl Y ⊤) ξ) + (regular Y m) ξ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BaselineScalarReaderTypedDraft.lean:106:67: error: Invalid argument name `W` for function `restrict_shift`
+
+Hint: Perhaps you meant one of the following parameter names:
+  • `U`: W̵U̲
+  • `hVU`: W̵h̲V̲U̲
+  • `g`: W̵g̲
+  • `c`: W̵c̲
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BaselineScalarReaderTypedDraft.lean:116:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?f (?x + ?y)
+in the target expression
+  (g x) Φ + against m ⇑φ = (restrictDist U (g x) + regular U m) φ
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+U V B C Y O : Window
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hBU : B ≤ U
+hYU : Y ≤ U
+hBC : Disjoint (points B) (points C)
+hOU : insideCompactly O U
+hBO : B ≤ O
+hYO : Y ≤ O
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn U ⊤ g Q
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : Test U
+hφO : tsupport ⇑φ ⊆ points O
+hφC : Disjoint (tsupport ⇑φ) (points C)
+Φ : TestOn ⊤ := (testIncl U ⊤) φ
+hΦC : Disjoint (tsupport ⇑Φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+χ : ℕ → Test Y
+w : ↥(Lp ℝ 2 P)
+v : ↥(gradClosure (↑U) (zeroSpace ↑U))
+hMass : ∀ (n : ℕ), mass (χ n) = mass Φ
+hw : w ∈ gaussSpace (pairProc h) ⋯
+hwY : w ∈ (germSpan ⋯ (points Y))ᗮ
+hvY : v ∈ collarNull U (points Y)
+hvB : v ∈ supportedEnergy U (points B)
+hn : ‖w‖ = ‖v‖
+left✝ : ∃ wb, w = (cmIso ⋯ B) wb
+hPlane :
+  Tendsto (fun n => MemLp.toLp (pairProc h (pinZeroTest α hα ((testIncl Y ⊤) (χ n)))) ⋯) atTop
+    (𝓝 (MemLp.toLp (pairProc h (pinZeroTest α hα Φ)) ⋯ - w))
+hProper : Tendsto (fun n => ambientVector U ((testIncl Y ⊤) (χ n))) atTop (𝓝 (ambientVector U Φ - v))
+χU : ℕ → TestOn U := fun n => (testIncl Y U) (χ n)
+hχU : ∀ (n : ℕ), ⇑(χU n) = ⇑(χ n)
+hχO : ∀ (n : ℕ), tsupport ⇑(χU n) ⊆ points O
+hVector : ∀ (n : ℕ), ambientVector U ((testIncl Y ⊤) (χ n)) = ambientVector U (χU n)
+hVector' : ambientVector U Φ = ambientVector U φ
+hProper' : Tendsto (fun n => ambientVector U (χU n)) atTop (𝓝 (ambientVector U φ - v))
+hM : Tendsto (fun n => against m ⇑(χU n)) atTop (𝓝 (against m ⇑φ))
+M : Fld Y := regular Y m
+hmY : Harmonic (points Y) m
+hmYl : LocallyIntegrableOn m (points Y) ℙ
+hmUl : LocallyIntegrableOn m (points U) ℙ
+hM' : Tendsto (fun n => M (χ n)) atTop (𝓝 (against m ⇑φ))
+H : Ω → DistOn Y := fun x => restrictDist Y (shift (h x) (-(h x) α))
+G : Ξ → DistOn Y := fun x => restrictDist Y (restrictDist U (g x) + regular U m)
+hPin :
+  have g := fun ω => shift (h ω) (-(h ω) α);
+  (∀ (ω : Ω), (g ω) α = 0) ∧
+    IsWholePlaneGFF g P ∧ Measure.map (fun x => shift (g x.1) x.2) (P.prod ℙ) = Measure.map (model 1 h) (P.prod ℙ)
+hHm : Measurable H
+hGm : Measurable G
+hHp : ∀ (x : Ω) (ξ : Test Y), (H x) ξ = pairProc h (pinZeroTest α hα ((testIncl Y ⊤) ξ)) x
+hGp : ∀ (x : Ξ) (ξ : Test Y), (G x) ξ = (g x) ((testIncl Y ⊤) ξ) + M ξ
+hv : ∀ (ξ : Test Y), ⟪ambientVector U ((testIncl Y ⊤) ξ), v⟫ = 0
+r : Fld Y → ℝ
+hr : Measurable r
+hP :
+  Given (P.prod ℙ) (fun x => shift (H x.1) x.2) (fun x => pairProc h (pinZeroTest α hα Φ) x.1 + mass Φ * x.2) fun y =>
+    gaussianReal (r y) (‖v‖ ^ 2).toNNReal
+hQ : Given Q G (fun ω => (g ω) Φ + against m ⇑φ) fun y => gaussianReal (r y) (‖v‖ ^ 2).toNNReal
+x : Ξ
+⊢ (g x) Φ + against m ⇑φ = (restrictDist U (g x) + regular U m) φ

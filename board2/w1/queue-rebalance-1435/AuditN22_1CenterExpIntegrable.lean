@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CenterExpIntegrable
+#print axioms IGBlueprint.Lib.N22_1.exp_integrable_of_bounded_gaussian_given

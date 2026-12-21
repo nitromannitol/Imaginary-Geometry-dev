@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.far_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.far_probe_safe' depends on axioms: [propext, Classical.choice, Quot.sound]

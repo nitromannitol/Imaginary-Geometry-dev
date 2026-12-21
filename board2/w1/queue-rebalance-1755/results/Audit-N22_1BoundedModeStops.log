@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.stopped_clock_of_stopping_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.bounded_mode_stops' depends on axioms: [propext, Classical.choice, Quot.sound]

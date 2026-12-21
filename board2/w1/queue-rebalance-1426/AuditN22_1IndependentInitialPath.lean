@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1IndependentInitialPath
+#print axioms IGBlueprint.Lib.N22_1.independent_initial_record_brownian_sample

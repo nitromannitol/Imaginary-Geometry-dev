@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 96G, need 20G) 16:00Z
+lq: slot 3 16:00Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/teams/IG/tools/Audit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=143 (env lean /mnt/bigfiles/lean-coord-suna/teams/IG/tools/Audit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-160014-1788857-lean.log
+AUDIT FAILED (Lean)

@@ -1,0 +1,527 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:43:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:53:27: error: Type mismatch
+  SigmaFinite.of_map ?m.461 (Measurable.aemeasurable hF)
+has type
+  SigmaFinite (Measure.map F ?m.461) → SigmaFinite ?m.461
+but is expected to have type
+  SigmaFinite S
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:53:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:57:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun x => (id x).exitRay V) (Measure.map R S)
+in the target expression
+  Measure.map (Prod.fst ∘ I) S = Measure.map (fun e => e.exitRay V) (Measure.map R S)
+
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : StandardBorelSpace Ω
+inst✝¹ : Nonempty Ω
+S : Measure Ω
+R : Ω → PlaneRay
+F : Ω → PlaneField
+hR : Measurable R
+hF : Measurable F
+p : Seed
+V : Window
+hV : 0 ∈ points V
+hCont : ∀ᵐ (x : Ω) ∂S, R x ∈ planeCont
+hGeom : ∀ᵐ (x : Ω) ∂S, Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hStopped :
+  ∀ᵐ (x : Ω) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+inst✝ : SigmaFinite (Measure.map F S)
+hFull :
+  ∀ (τ : PlaneRay → ℝ),
+    RecordStop (Measure.map R S) PlaneRay.absolute τ →
+      let H := fun x => (τ (R x), (R x).absolute (τ (R x)));
+      SigmaFinite (Measure.map H S) ∧
+        ∃ K,
+          ∃ (_ : IsMarkovKernel K),
+            ∃ M,
+              Measurable M ∧
+                Given S H F ⇑K ∧
+                  (∀ (φ : PlaneTest),
+                      ∀ᵐ (x : Ω) ∂S,
+                        Measure.map (fun g => g φ) (K (H x)) =
+                          gaussianReal ((M (H x)) φ) (greenCov ((R x).outside (τ (R x))) ⇑φ ⇑φ).toNNReal) ∧
+                    ∀ᵐ (x : Ω) ∂S,
+                      (R x).hasBanks p (τ (R x)) ∧
+                        Represents (M (H x)) ((R x).outside (τ (R x))) ((R x).mean p (τ (R x)))
+I : Ω → PlaneRay × PlaneField := fun x => ((R x).exitRay V, F x)
+J : Measure (PlaneRay × PlaneField) := Measure.map I S
+hI : AEMeasurable I S
+hJfield : Measure.map Prod.snd J = Measure.map F S
+this✝ : SigmaFinite J
+hIc : ∀ᵐ (x : Ω) ∂S, (I x).1 ∈ planeCont
+hJc : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, x.1 ∈ planeCont
+hJgeom :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂J,
+    x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ = 0 → x.1.passiveTo (x.1.exitTime V))
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map Prod.fst (Measure.map (fun x => ((R x).exitRay V, F x)) S)) PlaneRay.absolute τ
+hbound : ∀ᵐ (x : PlaneRay × PlaneField) ∂Measure.map (fun x => ((R x).exitRay V, F x)) S, τ x.1 ≤ x.1.exitTime V
+this : SigmaFinite S
+hRc : ∀ᵐ (x : PlaneRay) ∂Measure.map R S, x ∈ planeCont
+⊢ Measure.map (Prod.fst ∘ I) S = Measure.map (fun e => e.exitRay V) (Measure.map R S)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:69:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:76:24: error: unsolved goals
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : StandardBorelSpace Ω
+inst✝¹ : Nonempty Ω
+S : Measure Ω
+R : Ω → PlaneRay
+F : Ω → PlaneField
+hR : Measurable R
+hF : Measurable F
+p : Seed
+V : Window
+hV : 0 ∈ points V
+hCont : ∀ᵐ (x : Ω) ∂S, R x ∈ planeCont
+hGeom : ∀ᵐ (x : Ω) ∂S, Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hStopped :
+  ∀ᵐ (x : Ω) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+inst✝ : SigmaFinite (Measure.map F S)
+hFull :
+  ∀ (τ : PlaneRay → ℝ),
+    RecordStop (Measure.map R S) PlaneRay.absolute τ →
+      let H := fun x => (τ (R x), (R x).absolute (τ (R x)));
+      SigmaFinite (Measure.map H S) ∧
+        ∃ K,
+          ∃ (_ : IsMarkovKernel K),
+            ∃ M,
+              Measurable M ∧
+                Given S H F ⇑K ∧
+                  (∀ (φ : PlaneTest),
+                      ∀ᵐ (x : Ω) ∂S,
+                        Measure.map (fun g => g φ) (K (H x)) =
+                          gaussianReal ((M (H x)) φ) (greenCov ((R x).outside (τ (R x))) ⇑φ ⇑φ).toNNReal) ∧
+                    ∀ᵐ (x : Ω) ∂S,
+                      (R x).hasBanks p (τ (R x)) ∧
+                        Represents (M (H x)) ((R x).outside (τ (R x))) ((R x).mean p (τ (R x)))
+I : Ω → PlaneRay × PlaneField := fun x => ((R x).exitRay V, F x)
+J : Measure (PlaneRay × PlaneField) := Measure.map I S
+hI : AEMeasurable I S
+hJfield : Measure.map Prod.snd J = Measure.map F S
+this✝¹ : SigmaFinite J
+hIc : ∀ᵐ (x : Ω) ∂S, (I x).1 ∈ planeCont
+hJc : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, x.1 ∈ planeCont
+hJgeom :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂J,
+    x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ = 0 → x.1.passiveTo (x.1.exitTime V))
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map Prod.fst (Measure.map (fun x => ((R x).exitRay V, F x)) S)) PlaneRay.absolute τ
+hbound : ∀ᵐ (x : PlaneRay × PlaneField) ∂Measure.map (fun x => ((R x).exitRay V, F x)) S, τ x.1 ≤ x.1.exitTime V
+this✝ : SigmaFinite S
+hRc : ∀ᵐ (x : PlaneRay) ∂Measure.map R S, x ∈ planeCont
+hRay : Measure.map Prod.fst J = Measure.map (fun e => e.exitRay V) (Measure.map R S)
+hRgeom : ∀ᵐ (e : PlaneRay) ∂Measure.map R S, e ∈ planeCont ∧ Tendsto e.η atBot (𝓝 0) ∧ ∃ t, e.η t ∉ points V
+hBoundRay : ∀ᵐ (e : PlaneRay) ∂Measure.map (fun e => e.exitRay V) (Measure.map R S), τ e ≤ e.exitTime V
+hτ' : RecordStop (Measure.map R S) PlaneRay.absolute fun e => τ (e.exitRay V)
+hFin : SigmaFinite (Measure.map (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) S)
+K : Kernel MarkedHistory PlaneField
+hK : IsMarkovKernel K
+M : MarkedHistory → PlaneField
+hM : Measurable M
+hGiven : Given S (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) F ⇑K
+hChar :
+  ∀ (φ : PlaneTest),
+    ∀ᵐ (x : Ω) ∂S,
+      Measure.map (fun g => g φ) (K ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) =
+        gaussianReal ((M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) φ)
+          (greenCov ((R x).outside (τ ((R x).exitRay V))) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ᵐ (x : Ω) ∂S,
+    (R x).hasBanks p (τ ((R x).exitRay V)) ∧
+      Represents (M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x))
+        ((R x).outside (τ ((R x).exitRay V))) ((R x).mean p (τ ((R x).exitRay V)))
+this : IsMarkovKernel K := hK
+H : Ω → ℝ × PlaneRay := fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))
+x : Ω
+hx : R x ∈ planeCont
+hg : Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hT : ((R x).exitRay V).exitTime V = (R x).exitTime V
+hτb : τ ((R x).exitRay V) ≤ (R x).exitTime V
+⊢ (H x).2 = (markedObservation τ (I x)).2
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:82:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:101:42: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  min ((R x).exitTime V) (τ ((R x).exitRay V))
+in the target expression
+  (R x).trace (min ((R x).exitTime V) (τ ((R x).absolute ((R x).exitTime V)))) =
+    (R x).trace (τ ((R x).absolute ((R x).exitTime V)))
+
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : StandardBorelSpace Ω
+inst✝¹ : Nonempty Ω
+S : Measure Ω
+R : Ω → PlaneRay
+F : Ω → PlaneField
+hR : Measurable R
+hF : Measurable F
+p : Seed
+V : Window
+hV : 0 ∈ points V
+hCont : ∀ᵐ (x : Ω) ∂S, R x ∈ planeCont
+hGeom : ∀ᵐ (x : Ω) ∂S, Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hStopped :
+  ∀ᵐ (x : Ω) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+inst✝ : SigmaFinite (Measure.map F S)
+hFull :
+  ∀ (τ : PlaneRay → ℝ),
+    RecordStop (Measure.map R S) PlaneRay.absolute τ →
+      let H := fun x => (τ (R x), (R x).absolute (τ (R x)));
+      SigmaFinite (Measure.map H S) ∧
+        ∃ K,
+          ∃ (_ : IsMarkovKernel K),
+            ∃ M,
+              Measurable M ∧
+                Given S H F ⇑K ∧
+                  (∀ (φ : PlaneTest),
+                      ∀ᵐ (x : Ω) ∂S,
+                        Measure.map (fun g => g φ) (K (H x)) =
+                          gaussianReal ((M (H x)) φ) (greenCov ((R x).outside (τ (R x))) ⇑φ ⇑φ).toNNReal) ∧
+                    ∀ᵐ (x : Ω) ∂S,
+                      (R x).hasBanks p (τ (R x)) ∧
+                        Represents (M (H x)) ((R x).outside (τ (R x))) ((R x).mean p (τ (R x)))
+I : Ω → PlaneRay × PlaneField := fun x => ((R x).exitRay V, F x)
+J : Measure (PlaneRay × PlaneField) := Measure.map I S
+hI : AEMeasurable I S
+hJfield : Measure.map Prod.snd J = Measure.map F S
+this✝² : SigmaFinite J
+hIc : ∀ᵐ (x : Ω) ∂S, (I x).1 ∈ planeCont
+hJc : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, x.1 ∈ planeCont
+hJgeom :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂J,
+    x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ = 0 → x.1.passiveTo (x.1.exitTime V))
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map Prod.fst (Measure.map (fun x => ((R x).exitRay V, F x)) S)) PlaneRay.absolute τ
+hbound : ∀ᵐ (x : PlaneRay × PlaneField) ∂Measure.map (fun x => ((R x).exitRay V, F x)) S, τ x.1 ≤ x.1.exitTime V
+this✝¹ : SigmaFinite S
+hRc : ∀ᵐ (x : PlaneRay) ∂Measure.map R S, x ∈ planeCont
+hRay : Measure.map Prod.fst J = Measure.map (fun e => e.exitRay V) (Measure.map R S)
+hRgeom : ∀ᵐ (e : PlaneRay) ∂Measure.map R S, e ∈ planeCont ∧ Tendsto e.η atBot (𝓝 0) ∧ ∃ t, e.η t ∉ points V
+hBoundRay : ∀ᵐ (e : PlaneRay) ∂Measure.map (fun e => e.exitRay V) (Measure.map R S), τ e ≤ e.exitTime V
+hτ' : RecordStop (Measure.map R S) PlaneRay.absolute fun e => τ (e.exitRay V)
+hFin : SigmaFinite (Measure.map (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) S)
+K : Kernel MarkedHistory PlaneField
+hK : IsMarkovKernel K
+M : MarkedHistory → PlaneField
+hM : Measurable M
+hGiven : Given S (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) F ⇑K
+hChar :
+  ∀ (φ : PlaneTest),
+    ∀ᵐ (x : Ω) ∂S,
+      Measure.map (fun g => g φ) (K ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) =
+        gaussianReal ((M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) φ)
+          (greenCov ((R x).outside (τ ((R x).exitRay V))) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ᵐ (x : Ω) ∂S,
+    (R x).hasBanks p (τ ((R x).exitRay V)) ∧
+      Represents (M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x))
+        ((R x).outside (τ ((R x).exitRay V))) ((R x).mean p (τ ((R x).exitRay V)))
+this✝ : IsMarkovKernel K := hK
+H : Ω → ℝ × PlaneRay := fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))
+hObs : H =ᵐ[S] markedObservation τ ∘ I
+hObsM : AEMeasurable (markedObservation τ) J
+hObsLaw : Measure.map (markedObservation τ) J = Measure.map H S
+this : SigmaFinite (Measure.map (markedObservation τ) J)
+I' : Ω → PlaneRay × PlaneField := AEMeasurable.mk I hI
+hI' : Measurable (AEMeasurable.mk I hI)
+hEq : Measure.map I' S = J
+hG' : Given S (markedObservation τ ∘ I') (Prod.snd ∘ I') ⇑K
+hJGiven : Given J (markedObservation τ) Prod.snd ⇑K
+φ : PlaneTest
+x : Ω
+hx :
+  Measure.map (fun g => g φ) (K (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) =
+    gaussianReal ((M (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) φ)
+      (greenCov ((R x).outside (τ ((R x).exitRay V))) ⇑φ ⇑φ).toNNReal
+hr : H x = (markedObservation τ ∘ I) x
+hc : R x ∈ planeCont
+hg : Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hT : ((R x).exitRay V).exitTime V = (R x).exitTime V
+ht : τ ((R x).exitRay V) ≤ (R x).exitTime V
+⊢ (R x).trace (min ((R x).exitTime V) (τ ((R x).absolute ((R x).exitTime V)))) =
+    (R x).trace (τ ((R x).absolute ((R x).exitTime V)))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:102:4: error: Type mismatch: After simplification, term
+  hx
+ has type
+  Measure.map (fun g => g φ) (K (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) =
+    gaussianReal ((M (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) φ)
+      (greenCov ((R x).trace (τ ((R x).exitRay V)))ᶜ ⇑φ ⇑φ).toNNReal
+but is expected to have type
+  Measure.map (fun g => g φ) (K (markedObservation τ (I x))) =
+    gaussianReal ((M (markedObservation τ (I x))) φ) (greenCov ((I x).1.trace (τ (I x).1))ᶜ ⇑φ ⇑φ).toNNReal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:111:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  min ((R x).exitTime V) (τ ((R x).exitRay V))
+in the target expression
+  ((R x).trace (min ((R x).exitTime V) (τ ((R x).absolute ((R x).exitTime V)))))ᶜ =
+    ((R x).trace (τ ((R x).absolute ((R x).exitTime V))))ᶜ
+
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : StandardBorelSpace Ω
+inst✝¹ : Nonempty Ω
+S : Measure Ω
+R : Ω → PlaneRay
+F : Ω → PlaneField
+hR : Measurable R
+hF : Measurable F
+p : Seed
+V : Window
+hV : 0 ∈ points V
+hCont : ∀ᵐ (x : Ω) ∂S, R x ∈ planeCont
+hGeom : ∀ᵐ (x : Ω) ∂S, Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hStopped :
+  ∀ᵐ (x : Ω) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+inst✝ : SigmaFinite (Measure.map F S)
+hFull :
+  ∀ (τ : PlaneRay → ℝ),
+    RecordStop (Measure.map R S) PlaneRay.absolute τ →
+      let H := fun x => (τ (R x), (R x).absolute (τ (R x)));
+      SigmaFinite (Measure.map H S) ∧
+        ∃ K,
+          ∃ (_ : IsMarkovKernel K),
+            ∃ M,
+              Measurable M ∧
+                Given S H F ⇑K ∧
+                  (∀ (φ : PlaneTest),
+                      ∀ᵐ (x : Ω) ∂S,
+                        Measure.map (fun g => g φ) (K (H x)) =
+                          gaussianReal ((M (H x)) φ) (greenCov ((R x).outside (τ (R x))) ⇑φ ⇑φ).toNNReal) ∧
+                    ∀ᵐ (x : Ω) ∂S,
+                      (R x).hasBanks p (τ (R x)) ∧
+                        Represents (M (H x)) ((R x).outside (τ (R x))) ((R x).mean p (τ (R x)))
+I : Ω → PlaneRay × PlaneField := fun x => ((R x).exitRay V, F x)
+J : Measure (PlaneRay × PlaneField) := Measure.map I S
+hI : AEMeasurable I S
+hJfield : Measure.map Prod.snd J = Measure.map F S
+this✝² : SigmaFinite J
+hIc : ∀ᵐ (x : Ω) ∂S, (I x).1 ∈ planeCont
+hJc : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, x.1 ∈ planeCont
+hJgeom :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂J,
+    x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ = 0 → x.1.passiveTo (x.1.exitTime V))
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map Prod.fst (Measure.map (fun x => ((R x).exitRay V, F x)) S)) PlaneRay.absolute τ
+hbound : ∀ᵐ (x : PlaneRay × PlaneField) ∂Measure.map (fun x => ((R x).exitRay V, F x)) S, τ x.1 ≤ x.1.exitTime V
+this✝¹ : SigmaFinite S
+hRc : ∀ᵐ (x : PlaneRay) ∂Measure.map R S, x ∈ planeCont
+hRay : Measure.map Prod.fst J = Measure.map (fun e => e.exitRay V) (Measure.map R S)
+hRgeom : ∀ᵐ (e : PlaneRay) ∂Measure.map R S, e ∈ planeCont ∧ Tendsto e.η atBot (𝓝 0) ∧ ∃ t, e.η t ∉ points V
+hBoundRay : ∀ᵐ (e : PlaneRay) ∂Measure.map (fun e => e.exitRay V) (Measure.map R S), τ e ≤ e.exitTime V
+hτ' : RecordStop (Measure.map R S) PlaneRay.absolute fun e => τ (e.exitRay V)
+hFin : SigmaFinite (Measure.map (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) S)
+K : Kernel MarkedHistory PlaneField
+hK : IsMarkovKernel K
+M : MarkedHistory → PlaneField
+hM : Measurable M
+hGiven : Given S (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) F ⇑K
+hChar :
+  ∀ (φ : PlaneTest),
+    ∀ᵐ (x : Ω) ∂S,
+      Measure.map (fun g => g φ) (K ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) =
+        gaussianReal ((M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) φ)
+          (greenCov ((R x).outside (τ ((R x).exitRay V))) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ᵐ (x : Ω) ∂S,
+    (R x).hasBanks p (τ ((R x).exitRay V)) ∧
+      Represents (M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x))
+        ((R x).outside (τ ((R x).exitRay V))) ((R x).mean p (τ ((R x).exitRay V)))
+this✝ : IsMarkovKernel K := hK
+H : Ω → ℝ × PlaneRay := fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))
+hObs : H =ᵐ[S] markedObservation τ ∘ I
+hObsM : AEMeasurable (markedObservation τ) J
+hObsLaw : Measure.map (markedObservation τ) J = Measure.map H S
+this : SigmaFinite (Measure.map (markedObservation τ) J)
+I' : Ω → PlaneRay × PlaneField := AEMeasurable.mk I hI
+hI' : Measurable (AEMeasurable.mk I hI)
+hEq : Measure.map I' S = J
+hG' : Given S (markedObservation τ ∘ I') (Prod.snd ∘ I') ⇑K
+hJGiven : Given J (markedObservation τ) Prod.snd ⇑K
+x : Ω
+hx :
+  (R x).hasBanks p (τ ((R x).exitRay V)) ∧
+    Represents (M (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) ((R x).outside (τ ((R x).exitRay V)))
+      ((R x).mean p (τ ((R x).exitRay V)))
+hr : H x = (markedObservation τ ∘ I) x
+hc : R x ∈ planeCont
+hg : Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hT : ((R x).exitRay V).exitTime V = (R x).exitTime V
+ht : τ ((R x).exitRay V) ≤ (R x).exitTime V
+hm :
+  EqOn (((R x).absolute ((R x).exitTime V)).mean p (τ ((R x).exitRay V))) ((R x).mean p (τ ((R x).exitRay V)))
+    ((R x).outside (τ ((R x).exitRay V)))
+hb : ((R x).absolute ((R x).exitTime V)).hasBanks p (τ ((R x).exitRay V))
+⊢ ((R x).trace (min ((R x).exitTime V) (τ ((R x).absolute ((R x).exitTime V)))))ᶜ =
+    ((R x).trace (τ ((R x).absolute ((R x).exitTime V))))ᶜ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:123:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((R x).absolute ((R x).exitTime V)).mean p (τ ((R x).exitRay V)) z
+in the target expression
+  (R x).mean p (τ ((R x).exitRay V)) z * φ z = ((R x).exitRay V).mean p (τ ((R x).exitRay V)) z * φ z
+
+case pos
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : StandardBorelSpace Ω
+inst✝¹ : Nonempty Ω
+S : Measure Ω
+R : Ω → PlaneRay
+F : Ω → PlaneField
+hR : Measurable R
+hF : Measurable F
+p : Seed
+V : Window
+hV : 0 ∈ points V
+hCont : ∀ᵐ (x : Ω) ∂S, R x ∈ planeCont
+hGeom : ∀ᵐ (x : Ω) ∂S, Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hStopped :
+  ∀ᵐ (x : Ω) ∂S,
+    ((R x).exitRay V).stoppedAt V ∧
+      ((R x).exitRay V).admissibleTo (((R x).exitRay V).exitTime V) ∧
+        (p.ρ = 0 → ((R x).exitRay V).passiveTo (((R x).exitRay V).exitTime V))
+inst✝ : SigmaFinite (Measure.map F S)
+hFull :
+  ∀ (τ : PlaneRay → ℝ),
+    RecordStop (Measure.map R S) PlaneRay.absolute τ →
+      let H := fun x => (τ (R x), (R x).absolute (τ (R x)));
+      SigmaFinite (Measure.map H S) ∧
+        ∃ K,
+          ∃ (_ : IsMarkovKernel K),
+            ∃ M,
+              Measurable M ∧
+                Given S H F ⇑K ∧
+                  (∀ (φ : PlaneTest),
+                      ∀ᵐ (x : Ω) ∂S,
+                        Measure.map (fun g => g φ) (K (H x)) =
+                          gaussianReal ((M (H x)) φ) (greenCov ((R x).outside (τ (R x))) ⇑φ ⇑φ).toNNReal) ∧
+                    ∀ᵐ (x : Ω) ∂S,
+                      (R x).hasBanks p (τ (R x)) ∧
+                        Represents (M (H x)) ((R x).outside (τ (R x))) ((R x).mean p (τ (R x)))
+I : Ω → PlaneRay × PlaneField := fun x => ((R x).exitRay V, F x)
+J : Measure (PlaneRay × PlaneField) := Measure.map I S
+hI : AEMeasurable I S
+hJfield : Measure.map Prod.snd J = Measure.map F S
+this✝² : SigmaFinite J
+hIc : ∀ᵐ (x : Ω) ∂S, (I x).1 ∈ planeCont
+hJc : ∀ᵐ (x : PlaneRay × PlaneField) ∂J, x.1 ∈ planeCont
+hJgeom :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂J,
+    x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ = 0 → x.1.passiveTo (x.1.exitTime V))
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map Prod.fst (Measure.map (fun x => ((R x).exitRay V, F x)) S)) PlaneRay.absolute τ
+hbound : ∀ᵐ (x : PlaneRay × PlaneField) ∂Measure.map (fun x => ((R x).exitRay V, F x)) S, τ x.1 ≤ x.1.exitTime V
+this✝¹ : SigmaFinite S
+hRc : ∀ᵐ (x : PlaneRay) ∂Measure.map R S, x ∈ planeCont
+hRay : Measure.map Prod.fst J = Measure.map (fun e => e.exitRay V) (Measure.map R S)
+hRgeom : ∀ᵐ (e : PlaneRay) ∂Measure.map R S, e ∈ planeCont ∧ Tendsto e.η atBot (𝓝 0) ∧ ∃ t, e.η t ∉ points V
+hBoundRay : ∀ᵐ (e : PlaneRay) ∂Measure.map (fun e => e.exitRay V) (Measure.map R S), τ e ≤ e.exitTime V
+hτ' : RecordStop (Measure.map R S) PlaneRay.absolute fun e => τ (e.exitRay V)
+hFin : SigmaFinite (Measure.map (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) S)
+K : Kernel MarkedHistory PlaneField
+hK : IsMarkovKernel K
+M : MarkedHistory → PlaneField
+hM : Measurable M
+hGiven : Given S (fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) F ⇑K
+hChar :
+  ∀ (φ : PlaneTest),
+    ∀ᵐ (x : Ω) ∂S,
+      Measure.map (fun g => g φ) (K ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) =
+        gaussianReal ((M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x)) φ)
+          (greenCov ((R x).outside (τ ((R x).exitRay V))) ⇑φ ⇑φ).toNNReal
+hRep :
+  ∀ᵐ (x : Ω) ∂S,
+    (R x).hasBanks p (τ ((R x).exitRay V)) ∧
+      Represents (M ((fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) x))
+        ((R x).outside (τ ((R x).exitRay V))) ((R x).mean p (τ ((R x).exitRay V)))
+this✝ : IsMarkovKernel K := hK
+H : Ω → ℝ × PlaneRay := fun x => (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))
+hObs : H =ᵐ[S] markedObservation τ ∘ I
+hObsM : AEMeasurable (markedObservation τ) J
+hObsLaw : Measure.map (markedObservation τ) J = Measure.map H S
+this : SigmaFinite (Measure.map (markedObservation τ) J)
+I' : Ω → PlaneRay × PlaneField := AEMeasurable.mk I hI
+hI' : Measurable (AEMeasurable.mk I hI)
+hEq : Measure.map I' S = J
+hG' : Given S (markedObservation τ ∘ I') (Prod.snd ∘ I') ⇑K
+hJGiven : Given J (markedObservation τ) Prod.snd ⇑K
+x : Ω
+hx :
+  (R x).hasBanks p (τ ((R x).exitRay V)) ∧
+    Represents (M (τ ((R x).exitRay V), (R x).absolute (τ ((R x).exitRay V)))) ((R x).outside (τ ((R x).exitRay V)))
+      ((R x).mean p (τ ((R x).exitRay V)))
+hr : H x = (markedObservation τ ∘ I) x
+hc : R x ∈ planeCont
+hg : Tendsto (R x).η atBot (𝓝 0) ∧ ∃ t, (R x).η t ∉ points V
+hT : ((R x).exitRay V).exitTime V = (R x).exitTime V
+ht : τ ((R x).exitRay V) ≤ (R x).exitTime V
+hm :
+  EqOn (((R x).absolute ((R x).exitTime V)).mean p (τ ((R x).exitRay V))) ((R x).mean p (τ ((R x).exitRay V)))
+    ((R x).outside (τ ((R x).exitRay V)))
+hb : ((R x).absolute ((R x).exitTime V)).hasBanks p (τ ((R x).exitRay V))
+hTrace : ((R x).exitRay V).outside (τ ((R x).exitRay V)) = (R x).outside (τ ((R x).exitRay V))
+φ : Test ⊤
+hφ : tsupport ⇑φ ⊆ (R x).outside (τ ((R x).exitRay V))
+z : ℂ
+hz : z ∈ tsupport ⇑φ
+⊢ (R x).mean p (τ ((R x).exitRay V)) z * φ z = ((R x).exitRay V).mean p (τ ((R x).exitRay V)) z * φ z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:76:33: warning: This simp argument is unused:
+  PlaneRay.exitRay
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [absolute_absolute, min_eq_right hτb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:76:50: warning: This simp argument is unused:
+  absolute_absolute
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [PlaneRay.exitRay, min_eq_right hτb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteStopTransportActualDraft.lean:76:68: warning: This simp argument is unused:
+  min_eq_right hτb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [PlaneRay.exitRay, absolute_absolute]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

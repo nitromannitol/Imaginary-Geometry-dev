@@ -1,0 +1,14 @@
+lq: slot 3 02:45Z cap 16G threads 2: env lean ../../board2/lead/collar/TargetIntervalCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/TargetIntervalCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-024537-3891675-lean.log
+../../board2/lead/collar/TargetIntervalCombined.lean:309:62: error: Ambiguous term
+  H_subset_Hbar
+Possible interpretations:
+  QuantumZipper.H_subset_Hbar (hK.left hz) : z ∈ Hbar
+  
+  InteractingSLE.H_subset_Hbar (hK.left hz) : z ∈ Hbar
+../../board2/lead/collar/TargetIntervalCombined.lean:309:87: error: Ambiguous term
+  isClosed_Hbar
+Possible interpretations:
+  QuantumZipper.isClosed_Hbar : IsClosed Hbar
+  
+  InteractingSLE.isClosed_Hbar : IsClosed Hbar

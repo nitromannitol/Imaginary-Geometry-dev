@@ -1,0 +1,72 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1ScaleExtension.lean:17:56: warning: Variable name `j` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _j
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry9/trial-root/IGBlueprint/Lib/N76_1ScaleExtension.lean:85:4: error: linarith failed to find a contradiction
+case refine_2
+X : ℕ → Type u_1
+inst✝² : (n : ℕ) → MetricSpace (X n)
+E : (n : ℕ) → ℕ → Finset (X n)
+Ω : Type u_2
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+A : (n : ℕ) → Set (X n)
+δ : ℕ → ℕ → ℝ
+K : ℝ
+hK : 4 ≤ K
+hδ : ∀ (n j : ℕ), 0 < δ n j
+hδ0 : ∀ (n : ℕ), Tendsto (δ n) atTop (𝓝 0)
+hδm : ∀ (n j : ℕ), δ n (j + 1) ≤ δ n j
+hE : ∀ (n j : ℕ), ↑(E n j) ⊆ A n
+F : (n : ℕ) → Ω → X n → ℝ
+hF : ∀ (n : ℕ) (ω : Ω), ContinuousOn (F n ω) (A n)
+V : (n j : ℕ) → Edge E δ K n j → ℝ≥0
+C q B : ℝ
+hC : 0 < C
+hq : 0 < q
+hq1 : q < 1
+hMeas : ∀ (n j : ℕ) (i : Edge E δ K n j), Measurable fun ω => F n ω ↑(↑i).1 - F n ω (rightPoint E (↑i).2)
+hLaw :
+  ∀ (n j : ℕ) (i : Edge E δ K n j),
+    Measure.map (fun ω => F n ω ↑(↑i).1 - F n ω (rightPoint E (↑i).2)) P = gaussianReal 0 (V n j i)
+hVar : ∀ (n j : ℕ) (i : Edge E δ K n j), ↑(V n j i) ≤ C * (q ^ 4) ^ (n + j)
+hcard : ∀ (n j : ℕ), ↑(Fintype.card (Edge E δ K n j)) ≤ Real.exp (B * (↑n + ↑j + 1) ^ 2)
+I : ℕ → ℕ → Type u_1 := fun n j => Edge E δ K n j
+D : (n j : ℕ) → I n j → Ω → ℝ := fun n j i ω => F n ω ↑(↑i).1 - F n ω (rightPoint E (↑i).2)
+hAE : ∀ᵐ (ω : Ω) ∂P, ∃ M, 0 < M ∧ ∀ (n j : ℕ) (i : I n j), |D n j i ω| ≤ M * q ^ (n + j)
+e : (n j : ℕ) → X n → ↥(E n j)
+he : ∀ (n j : ℕ) (x : X n), dist (↑(e n j x)) x ≤ δ n j
+ω : Ω
+M : ℝ
+hM : 0 < M
+hb : ∀ (n j : ℕ) (i : I n j), |D n j i ω| ≤ M * q ^ (n + j)
+n : ℕ
+a : ℕ → X n → X n := fun j x => ↑(e n j x)
+ha : ∀ (j : ℕ) (x : X n), a j x ∈ A n
+hd : ∀ (j : ℕ) (x : X n), dist (a j x) x ≤ δ n j
+hnext : ∀ (j : ℕ) (x : X n), dist (F n ω (a j x)) (F n ω (a (j + 1) x)) ≤ M * q ^ n * q ^ j
+hpair : ∀ (j : ℕ) (x y : X n), dist x y ≤ (K - 2) * δ n j → dist (F n ω (a j x)) (F n ω (a j y)) ≤ M * q ^ n * q ^ j
+hK' : 1 ≤ K - 2
+G : X n → ℝ
+hG : UniformContinuous G
+hEq : EqOn G (F n ω) (A n)
+hbound : ∀ (x : X n) (n_1 : ℕ), dist (F n ω (a n_1 x)) (G x) ≤ M * q ^ n * q ^ n_1 / (1 - q)
+hmod :
+  ∀ (n_1 : ℕ) (x y : X n),
+    dist x y ≤ δ n n_1 → dist (G x) (G y) ≤ 2 * (M * q ^ n * q ^ n_1 / (1 - q)) + M * q ^ n * q ^ n_1
+x y : X n
+hxy : dist x y ≤ (K - 2) * δ n 0
+h1 : dist (G y) (G x) ≤ dist (G x) (F n ω (a 0 x)) + dist (F n ω (a 0 x)) (G y)
+h2 : dist (F n ω (a 0 x)) (G y) ≤ dist (F n ω (a 0 x)) (F n ω (a 0 y)) + dist (F n ω (a 0 y)) (G y)
+hv : dist (F n ω (a 0 x)) (F n ω (a 0 y)) ≤ M * q ^ n
+hx : dist (F n ω (a 0 x)) (G x) ≤ M * q ^ n / (1 - q)
+hy : dist (F n ω (a 0 y)) (G y) ≤ M * q ^ n / (1 - q)
+a✝ : 2 * (M * q ^ n / (1 - q)) + M * q ^ n < dist (G x) (G y)
+⊢ False
+failed
+'IGBlueprint.Lib.N76_1ScaleExtension.rightPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ScaleExtension.Edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ScaleExtension.ae_extensions' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

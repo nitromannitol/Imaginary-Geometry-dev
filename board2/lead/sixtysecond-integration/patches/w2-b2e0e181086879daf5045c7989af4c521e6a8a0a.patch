@@ -1,0 +1,287 @@
+commit b2e0e181086879daf5045c7989af4c521e6a8a0a
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:35:26 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:35:26 2026 -0500
+
+    Prove deck exterior equivalence and uniform absolute test mass.
+
+diff --git a/IGBlueprint/Lib/N59_2DeckExterior.lean b/IGBlueprint/Lib/N59_2DeckExterior.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7296343b9d78ecdb9d665d76e500bd85b3c235c0
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2DeckExterior.lean
+@@ -0,0 +1,170 @@
++import IGBlueprint.Lib.N59_2SlitExterior
++import IGBlueprint.Lib.N59_2DeckCalibration
++import IGBlueprint.Lib.N59_2CoverActual
++import IGBlueprint.Lib.N59_2MobiusSphere
++import IGBlueprint.Lib.N28_3MobiusBank
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology Complex
++namespace IGBlueprint.Lib.N59_2
++
++theorem coverShift_injective (n : ℤ) : Injective (coverShift n) := by
++  simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using
++    (reciprocal_shift_leftInverse (fullTurn*(n:ℝ))).injective
++
++theorem coverShift_bijOn_half (n : ℤ) : BijOn (coverShift n) half half := by
++  simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using
++    reciprocal_shift_bijOn_half (fullTurn*(n:ℝ))
++
++theorem coverShift_zero (n : ℤ) : coverShift n (pt 0)=pt 0 := by
++  simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using
++    reciprocal_shift_zero (fullTurn*(n:ℝ))
++
++theorem coverShift_inverse (n : ℤ) : LeftInverse (coverShift (-n)) (coverShift n) := by
++  intro z
++  change (coverShift (-n) ∘ coverShift n) z=z
++  rw [coverShift_add,neg_add_cancel]
++  simpa [coverShift] using congrFun reciprocal_shift_identity z
++
++theorem coverShift_pt {z : ℂ} (hz : z∈H) (n : ℤ) :
++    coverShift n (pt z)=pt (z/(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z)) := by
++  simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using
++    reciprocal_shift_value (fullTurn*(n:ℝ)) hz
++
++theorem coverShift_localCoord {z : ℂ} (hz : z∈H) (n : ℤ) :
++    localCoord (coverShift n) z=z/(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z) :=
++  Hydro.localCoord_pt (coverShift_pt hz n)
++
++/-- The shifted finite stem satisfies the same exposed-tip and
++open-trace hypotheses before the first landing. -/
++theorem coverShift_liftedStem {A : Curve} {u : ℂ} (hu : u∈H)
++    (ha : A.liftedStem u) (hopen : A.openTrace⊆half) (n : ℤ) :
++    (A.map (coverShift n)).liftedStem u ∧ (A.map (coverShift n)).openTrace⊆half := by
++  let T := coverShift n
++  have hc := coverShift_continuous n
++  have hi := coverShift_injective n
++  have hm := (coverShift_bijOn_half n).mapsTo
++  have hs := map_simple ha.1 hc hi
++  obtain ⟨h0,h1⟩ := N74_1Prop.start_finish_map ha.1 hc hi
++  have h0' : (A.map T).start=pt 0 := by rw [h0,ha.2.1]; exact coverShift_zero n
++  have hfin : (A.map T).finish∈half := by rw [h1]; exact hm ha.2.2.1.2.1
++  have ho : (A.map T).openTrace⊆half := by
++    rw [map_openTrace ha.1 hc hi]
++    exact image_subset_iff.2 (hm.mono_left hopen)
++  have htrace : (A.map T).trace=T '' A.trace := N7_1C.trace_map A hc
++  have he (z : Sph) (hz : z∈A.trace) : coverOut u (T z)=coverOut u z := by
++    obtain ⟨t,ht,rfl⟩ := hz
++    rcases eq_or_lt_of_le ht.1 with ht0|ht0
++    · have hz : A.run t=pt 0 := by rw [←ht0]; exact ha.2.1
++      rw [hz,show T (pt 0)=pt 0 from coverShift_zero n]
++    · obtain ⟨w,hw,he⟩ := simple_slit_run_half hopen ha.2.2.1.2.1 ⟨ht0,ht.2⟩
++      rw [←he]
++      exact cover_deck_sphere hu hw n
++  have hmap : MapsTo (coverShift (-n)) (A.map T).trace A.trace := by
++    rw [htrace]
++    rintro _ ⟨z,hz,rfl⟩
++    change coverShift (-n) (coverShift n z)∈A.trace
++    rw [coverShift_inverse n z]
++    exact hz
++  have hP : ContinuousOn (coverOut u) (A.map T).trace := by
++    refine (ha.2.2.2.comp (coverShift_continuous (-n)).continuousOn hmap).congr ?_
++    rw [htrace]
++    rintro _ ⟨z,hz,rfl⟩
++    change coverOut u (T z)=coverOut u (coverShift (-n) (T z))
++    rw [show coverShift (-n) (T z)=z from coverShift_inverse n z]
++    exact he z hz
++  exact ⟨⟨hs,h0',simple_slit_exposed hs h0' ho hfin,hP⟩,ho⟩
++
++/-- The actual geometric deck shift is a conformal bijection of the
++finite slit exteriors, which are complements of the traces. -/
++theorem coverShift_exterior {A : Curve} {u : ℂ} (hu : u∈H)
++    (ha : A.liftedStem u) (hopen : A.openTrace⊆half) (n : ℤ) :
++    BijOn (localCoord (coverShift n)) (A.halfCut.exterior 1)
++      ((A.map (coverShift n)).halfCut.exterior 1) := by
++  let T := coverShift n
++  obtain ⟨hb,hopen'⟩ := coverShift_liftedStem hu ha hopen n
++  have hA := simple_slit_exterior ha.1 ha.2.1 hopen ha.2.2.1.2.1
++  have hB := simple_slit_exterior hb.1 hb.2.1 hopen' hb.2.2.1.2.1
++  have hmap := N7_1C.trace_map A (coverShift_continuous n)
++  have hT := coverShift_bijOn_half n
++  have hi := coverShift_injective n
++  have hbij : BijOn T (half\A.trace) (half\(A.map T).trace) := by
++    refine ⟨?_,hi.injOn,?_⟩
++    · intro z hz
++      refine ⟨hT.mapsTo hz.1,?_⟩
++      rw [hmap]
++      rintro ⟨w,hw,he⟩
++      exact hz.2 ((hi he) ▸ hw)
++    · intro y hy
++      obtain ⟨z,hz,rfl⟩ := hT.surjOn hy.1
++      refine ⟨z,⟨hz,?_⟩,rfl⟩
++      intro h
++      exact hy.2 (hmap.symm ▸ mem_image_of_mem _ h)
++  rw [←hA,←hB] at hbij
++  have hEH (z : ℂ) (hz : z∈A.halfCut.exterior 1) : z∈H := hz.1
++  have hpt (z : ℂ) (hz : z∈A.halfCut.exterior 1) :
++      T (pt z)=pt (localCoord T z) := by
++    rw [coverShift_localCoord (hEH z hz) n]
++    exact coverShift_pt (hEH z hz) n
++  refine ⟨?_,?_,?_⟩
++  · intro z hz
++    obtain ⟨w,hw,he⟩ := hbij.mapsTo (mem_image_of_mem _ hz)
++    rw [hpt z hz] at he
++    exact (OnePoint.coe_injective he) ▸ hw
++  · intro z hz w hw he
++    apply OnePoint.coe_injective
++    apply hi
++    change T (pt z)=T (pt w)
++    rw [hpt z hz,hpt w hw,he]
++  · intro w hw
++    obtain ⟨_,⟨z,hz,rfl⟩,he⟩ := hbij.surjOn (mem_image_of_mem _ hw)
++    rw [hpt z hz] at he
++    exact ⟨z,hz,OnePoint.coe_injective he⟩
++
++/-- The actual normalized hydro charts of the two slit histories are
++related by a real Möbius chart on the closed half-plane. -/
++theorem deck_transition_exists {A : Curve} {u : ℂ} (hu : u∈H)
++    (ha : A.liftedStem u) (hopen : A.openTrace⊆half) (n : ℤ) :
++    let B := A.map (coverShift n)
++    ∃ a b c d : ℝ,0<a*d-b*c ∧
++      EqOn (B.hydroChart ∘ mobiusSphere a b c d) (coverShift n ∘ A.hydroChart) (closure half) := by
++  intro B
++  obtain ⟨hb,hopen'⟩ := coverShift_liftedStem hu ha hopen n
++  have hB0 : ∃ x : ℝ,B.start=realPt x := ⟨0,hb.2.1⟩
++  have hf := finite_halfCut_hydro ⟨0,ha.2.1⟩ ha.2.2.1.1
++  have hf' := finite_halfCut_hydro hB0 hb.2.2.1.1
++  have hg' := finite_halfCut_mapOut hB0 hb.2.2.1.1
++  have hEq := finite_halfCut_exterior hB0 hb.2.2.1.1
++  have hK : InteractingSLE.IsHPHull (InteractingSLE.fillH (B.halfCut.track 1)) := by
++    obtain ⟨hc,h0,him⟩ := finite_halfCut_properties hB0 hb.2.2.1.1
++    exact Hydro.isHPHull_fillH_track hc.continuousOn h0.le
++  have hgb : BijOn (B.halfCut.g 1) (B.halfCut.exterior 1) H := by
++    rw [hEq]
++    exact hg'.1.2
++  have hgd : DifferentiableOn ℂ (B.halfCut.g 1) (B.halfCut.exterior 1) := by
++    rw [hEq]
++    exact hg'.1.1
++  have hright := (Hydro.isHydro_unique hK hEq hf').2 _ hg'
++  have hFB := (Hydro.isConformalBijection_localCoord hf'.1.1).2
++  have hinv (z : ℂ) (hz : z∈B.halfCut.exterior 1) :
++      localCoord B.hydroChart (B.halfCut.g 1 z)=z := by
++    obtain ⟨w,hw,rfl⟩ := hFB.surjOn hz
++    rw [hright w hw]
++  have hT := coverShift_exterior hu ha hopen n
++  have hTd : DifferentiableOn ℂ (localCoord (coverShift n)) (A.halfCut.exterior 1) := by
++    intro z hz
++    let t := fullTurn*(n:ℝ)
++    have he : localCoord (coverShift n) =ᶠ[𝓝 z] fun w => w/(1-(t:ℂ)*w) :=
++      (QuantumZipper.isOpen_H.eventually_mem hz.1).mono (fun w hw => coverShift_localCoord hw n)
++    have hden : DifferentiableAt ℂ (fun w : ℂ => 1-(t:ℂ)*w) z := by fun_prop
++    have hdiff : DifferentiableAt ℂ (fun w : ℂ => w/(1-(t:ℂ)*w)) z :=
++      differentiableAt_id.div hden
++        (real_fractional_den_ne t hz.1)
++    exact (hdiff.congr_of_eventuallyEq he).differentiableWithinAt
++  have hfinite (z : ℂ) (hz : z∈A.halfCut.exterior 1) : coverShift n (pt z)≠pole := by
++    rw [coverShift_pt hz.1 n]
++    exact OnePoint.coe_ne_infty _
++  exact hydro_transition_mobius hf hf' (coverShift_continuous n) hgd hgb hinv hTd hT hfinite
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2FiberUnique.lean b/IGBlueprint/Lib/N59_2FiberUnique.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a96833eb2290aced9229ead33cb7f9190240d642
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FiberUnique.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N59_2TipFiber
++import IGBlueprint.Lib.N59_2BoundaryFiberAnalytic
++import IGBlueprint.Lib.N4_5
++import IGBlueprint.Lib.N17_2Far
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N59_2
++
++/-- A preconnected subset of the compactified real boundary that misses
++infinity and contains no nondegenerate real interval is a singleton. -/
++theorem real_boundary_fiber_subsingleton {S : Set Sph}
++    (hS : IsPreconnected S) (hreal : S⊆frontier half) (hfin : pole∉S)
++    (hno : ∀ x y : ℝ,x<y → ¬ realPt '' Icc x y⊆S) :
++    S.Subsingleton := by
++  let R := fun p : Sph => (value p).re
++  have hc : ContinuousOn R S := fun p hp =>
++    (Complex.continuous_re.continuousAt.comp (N4_5.continuousAt_value
++      (fun h => hfin (h ▸ hp)))).continuousWithinAt
++  have hconn : IsPreconnected (R '' S) := hS.image _ hc
++  have hr (p : Sph) (hp : p∈S) : realPt (R p)=p := by
++    obtain ⟨x,hx⟩ := (N17_2Far.frontier_half_cases (hreal hp)).resolve_left
++      (fun he => hfin (he ▸ hp))
++    rw [hx]
++    exact congrArg realPt (by simp [R,value,pt,realPt])
++  intro p hp q hq
++  by_contra h
++  have hne : R p≠R q := fun e => h ((hr p hp).symm.trans ((congrArg realPt e).trans (hr q hq)))
++  rcases lt_or_gt_of_ne hne with hlt|hlt
++  · apply hno (R p) (R q) hlt
++    rintro _ ⟨t,ht,rfl⟩
++    have htR := hconn.ordConnected.out (mem_image_of_mem R hp) (mem_image_of_mem R hq) ht
++    obtain ⟨z,hz,he⟩ := htR
++    rw [←he,hr z hz]
++    exact hz
++  · apply hno (R q) (R p) hlt
++    rintro _ ⟨t,ht,rfl⟩
++    have htR := hconn.ordConnected.out (mem_image_of_mem R hq) (mem_image_of_mem R hp) ht
++    obtain ⟨z,hz,he⟩ := htR
++    rw [←he,hr z hz]
++    exact hz
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2TestMassBound.lean b/IGBlueprint/Lib/N59_2TestMassBound.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0180affe477031ceeb6b4c9e4a3b63bc4a508e0
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2TestMassBound.lean
+@@ -0,0 +1,47 @@
++import IGBlueprint.Lib.N59_2SobolevNormalization
++import IGBlueprint.RealReadings
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++open scoped SchwartzMap FourierTransform ContDiff
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE.Sobolev
++
++/-- Compactly supported real test families of uniformly bounded H³ norm
++have uniformly bounded absolute mass. -/
++theorem test_abs_mass_le {ψ : PlaneTest} {K : Set ℂ} (hK : IsCompact K)
++    (hS : tsupport ψ⊆K) :
++    (∫ z : ℂ,|ψ z|)≤(volume K).toReal+IGBlueprint.sobolevSq 3 ψ := by
++  let f := schwartzCplx ψ.contDiff ψ.hasCompactSupport
++  have hI : Integrable (fun ξ : ℂ => (1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2) := by
++    have h := N4_7Reg.integrable_weight ψ.contDiff ψ.hasCompactSupport (s:=3) (by norm_num)
++    simpa only [f,fourier_cplx_eq ψ.contDiff ψ.hasCompactSupport,Real.rpow_natCast,show (3:ℝ)=((3:ℕ):ℝ) by norm_num] using h
++  have hL2 : (∫ z : ℂ,(ψ z)^2)≤IGBlueprint.sobolevSq 3 ψ := by
++    calc
++      _ = ∫ z : ℂ,‖f z‖^2 := by
++        apply integral_congr_ae (ae_of_all _ fun z => ?_)
++        change (ψ z)^2=‖(ψ z:ℂ)‖^2
++        rw [Complex.norm_real,Real.norm_eq_abs,sq_abs]
++      _ = ∫ ξ : ℂ,‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2 := (SchwartzMap.integral_norm_sq_fourier f).symm
++      _ ≤ ∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) ξ‖^2 := by
++        apply integral_mono_of_nonneg (ae_of_all _ fun _ => sq_nonneg _) hI
++        exact ae_of_all _ fun ξ => le_mul_of_one_le_left (sq_nonneg _) (by
++          apply one_le_pow₀
++          linarith [sq_nonneg ‖ξ‖])
++      _ ≤ _ := (sobolev_normalization_three ψ.contDiff ψ.hasCompactSupport).1
++  have hψ : Integrable (fun z : ℂ => (ψ z)^2) := (ψ.contDiff.continuous.pow 2).integrable_of_hasCompactSupport (by simpa only [pow_two,Pi.mul_apply] using (ψ.hasCompactSupport.mul_right (f':=(ψ:ℂ→ℝ))))
++  have hI' : Integrable (K.indicator (fun _ => (1:ℝ))) := (integrable_indicator_iff hK.measurableSet).2 (integrableOn_const hK.measure_lt_top.ne)
++  have hpoint (z : ℂ) : |ψ z|≤K.indicator (fun _ => (1:ℝ)) z+(ψ z)^2 := by
++    by_cases hz : z∈K
++    · rw [indicator_of_mem hz]
++      nlinarith [sq_nonneg (|ψ z|-1/2),sq_abs (ψ z)]
++    · rw [indicator_of_notMem hz,image_eq_zero_of_notMem_tsupport (fun h => hz (hS h))]
++      norm_num
++  have h := integral_mono_of_nonneg (ae_of_all _ fun _ => abs_nonneg _) (hI'.add hψ) (ae_of_all _ hpoint)
++  change (∫ z : ℂ,|ψ z|)≤∫ z : ℂ,K.indicator (fun _ => (1:ℝ)) z+(ψ z)^2 at h
++  rw [integral_add hI' hψ,integral_indicator hK.measurableSet,integral_const,smul_eq_mul,mul_one] at h
++  simp only [Measure.real,Measure.restrict_apply_univ] at h
++  linarith
++
++end IGBlueprint.Lib.N59_2

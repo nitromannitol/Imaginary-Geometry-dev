@@ -1,0 +1,14 @@
+ActualGroup	PASS
+Audit-N22_1PlaneTwistStopped	PASS
+Audit-N22_1InnerKilledScalar	PASS
+Audit-N22_1OuterProperRetained	PASS
+Audit-N22_1ExteriorGivenCollar	PASS
+Audit-N22_1SplitRetainedExterior	PASS
+Audit-N22_1GivenResampleMarginal	PASS
+Audit-N22_1ExteriorMeanPinLimit	PASS
+N22_1GroundedHarmonicFinalDraft	PASS
+N22_1RealInnovationRecoverTypedDraft	PASS
+N22_1SeamCollarDataFieldsDraft	PASS
+N22_1OuterPlaneRetainedExplicitDraft	FAIL
+N22_1SeamPushReadersDraft	FAIL
+N22_1SeamCutoffsDraft	PASS

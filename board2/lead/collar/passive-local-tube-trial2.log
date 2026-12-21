@@ -1,0 +1,8 @@
+lq: slot 4 03:16Z cap 16G threads 2: env lean ../../board2/lead/collar/PassiveLocalTubeCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/PassiveLocalTubeCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-031644-3971875-lean.log
+../../board2/lead/collar/PassiveLocalTubeCombined.lean:60:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (800000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'IGBlueprint.Lib.N4_1.passive_local_tube' does not depend on any axioms

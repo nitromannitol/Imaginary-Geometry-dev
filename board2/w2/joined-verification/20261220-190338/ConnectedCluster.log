@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N59_2.preconnected_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.tendsto_lift_of_disconnected_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]

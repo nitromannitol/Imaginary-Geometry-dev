@@ -1,0 +1,58 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1BankAccessStep.lean:47:56: error: unsolved goals
+F₀ F₁ : ℂ → ℂ
+G : ℝ → ℂ
+X : ℝ → ℝ
+K₀ K₁ Loc : Set ℂ
+w d f a b d' f' e q l : ℝ
+hdf : d ≤ f
+hfa : f ≤ a
+hab : a < b
+hbd : b ≤ d + 2 * π
+hd'f' : d' ≤ f'
+hf'q : f' < q
+hqe : q ≤ e
+hOld : StrictMonoOn X (Ioo f b)
+hOldBij : BijOn X (Ioo f b) (Ioo l (2 * π))
+hOldRead : ∀ θ ∈ Ioo f b, F₀ (cis θ) = cis (w + X θ)
+hOldRest : ∀ θ ∈ Icc d (d + 2 * π), θ ∉ Ioo f b → F₀ (cis θ) ∈ K₀
+hKeep : K₀ ⊆ K₁
+hSew : ∀ θ ∈ Icc d' e, F₁ (cis θ) = F₀ (Complex.exp (Complex.I * G θ))
+hLocal : ∀ z ∈ Loc, F₀ (Complex.exp (Complex.I * z)) ∈ K₁
+hLast : F₀ (cis a) ∈ K₁
+hRoute : ∀ θ ∈ Icc d' e, G θ ∈ Loc ∪ Complex.ofReal '' Icc d f ∪ Complex.ofReal '' Icc a (d + 2 * π)
+hInj : InjOn G (Icc d' e)
+hReal : MapsTo G (Icc f' q) (Complex.ofReal '' Icc a (d + 2 * π))
+hMono : StrictMonoOn (fun θ => (G θ).re) (Icc f' q)
+hImage : (fun θ => (G θ).re) '' Icc f' q = Icc a (d + 2 * π)
+hForce : G f' = ↑a
+hEnd : G q = ↑(d + 2 * π)
+H : ℝ → ℝ := fun θ => (G θ).re
+b' : ℝ
+hb' : b' ∈ Ioc f' q
+hHb' : (G b').re = b
+hBij : BijOn (fun θ => (G θ).re) (Ioo f' b') (Ioo a b)
+hMon' : StrictMonoOn (X ∘ fun θ => (G θ).re) (Ioo f' b')
+hBij' : BijOn (X ∘ fun θ => (G θ).re) (Ioo f' b') (Ioo (if a = f then l else X a) (2 * π))
+hsub : Ioo f' b' ⊆ Icc f' q
+hsub' : Ioo f' b' ⊆ Icc d' e
+θ : ℝ
+hθ : θ ∈ Icc f' q
+u : ℝ
+hu : u ∈ Icc a (d + 2 * π)
+he : ↑u = G θ
+⊢ u = (G θ).re
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1BankAccessStep.lean:44:14: warning: This simp argument is unused:
+  H
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hForce]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N28_1BankAccessStep.lean:44:35: warning: This simp argument is unused:
+  H
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hEnd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N28_1BankAccessStep.access_step' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

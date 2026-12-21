@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N62_4.measurable_probeTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.mergeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurableSet_mergeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.mergesAfter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurableSet_mergesAfter' depends on axioms: [propext, Classical.choice, Quot.sound]

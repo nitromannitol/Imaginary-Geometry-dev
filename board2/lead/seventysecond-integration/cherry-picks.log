@@ -1,0 +1,57 @@
+[ig-lead 614d71e9] Verify stopped force recovery and stationary completed gap
+ Date: Sun Dec 20 18:08:39 2026 -0500
+ 6 files changed, 449 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CanonicalGapUnique.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CanonicalGapVersion.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedCenterPathLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedGapEquation.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RelativeForceFromGap.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StationaryAbsoluteGap.lean
+[ig-lead c553b0f0] Verify conditional field means, covariance twists and ray coding
+ Date: Sun Dec 20 18:08:44 2026 -0500
+ 4 files changed, 186 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCenterEvalData.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteRayCode.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ConditionalFieldMean.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneTwistReaders.lean
+[ig-lead 8d5cc73e] Prove chronological far merger and reflected launch geometry
+ Date: Sun Dec 20 18:09:08 2026 -0500
+ 8 files changed, 473 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4CompactSlope.lean
+ create mode 100644 IGBlueprint/Lib/N62_4CompositeClear.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FarMerge.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FarStage.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ForwardBound.lean
+ create mode 100644 IGBlueprint/Lib/N62_4LaunchProper.lean
+ create mode 100644 IGBlueprint/Lib/N62_4PrincipalLift.lean
+ create mode 100644 IGBlueprint/Lib/N62_4WindowReflection.lean
+[ig-lead d2ac0db3] Prove held far family and reflected active-window transition
+ Date: Sun Dec 20 18:14:36 2026 -0500
+ 7 files changed, 503 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4ActiveComponent.lean
+ create mode 100644 IGBlueprint/Lib/N62_4CodeEmbed.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FarFamilyLaw.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SelectFar.lean
+ create mode 100644 IGBlueprint/Lib/N62_4StoppedWindow.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SymmetricUpper.lean
+ create mode 100644 IGBlueprint/Lib/N62_4WindowInjective.lean
+[ig-lead 43f46b8a] Prove complete marked exploration and the removable intermediate launch drift
+ Date: Sun Dec 20 18:07:52 2026 -0500
+ 3 files changed, 293 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2PocketTower.lean
+ create mode 100644 IGBlueprint/Lib/N3_2RuleLocal.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanLaunchDrift.lean
+[ig-lead 3212d89f] Prove finite positive intermediate solutions and adapted vector readouts
+ Date: Sun Dec 20 18:15:18 2026 -0500
+ 2 files changed, 259 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanFiniteSolution.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanVectorRead.lean
+[ig-lead fb6346bd] Complete strict proof of node 14.3 eliminating the Yu external dependency.
+ Date: Sun Dec 20 18:08:20 2026 -0500
+ 2 files changed, 3327 insertions(+), 2 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N14_3Strict.lean
+[ig-lead 7b6fd3a7] Discharge the 6.3 opening comparison hypothesis with the proved opening null lemma, and record the normalization and real symmetry of the Q007 analytic codes.
+ Date: Sun Dec 20 18:05:54 2026 -0500
+ 2 files changed, 102 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLawReal.lean
+ create mode 100644 IGBlueprint/Lib/N6_3DomOpen.lean

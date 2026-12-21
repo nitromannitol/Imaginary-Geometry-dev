@@ -1,0 +1,532 @@
+commit 11b95e18c415deadb5201b9d6115295ab787b029
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 21:54:22 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 21:54:22 2026 -0500
+
+    Verify compact point stopping, predictable point integrands and bracket identification.
+
+diff --git a/IGBlueprint/Lib/N21_1DiskBracketIntegral.lean b/IGBlueprint/Lib/N21_1DiskBracketIntegral.lean
+new file mode 100644
+index 0000000..968f682
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskBracketIntegral.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N2_2Act3
++import IGBlueprint.Lib.N2_2Act
++import IGBlueprint.Lib.N2_2Act6
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.N2_2Ito
++open IGBlueprint.Lib.N2_2Integrand (Martingale.integral_eq_of_le)
++
++/-- A bounded martingale stopped at a bounded clock, whose square and
++Brownian cross compensators have the stated stochastic-integrand density,
++is the limit in probability of the predictable sums against that driver. -/
++theorem boundedMartingale_predSum_limit {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {τ : Ω → ℝ≥0∞}
++    (hτ : Measurable τ) {N : ℝ≥0} (hN : ∀ ω,τ ω≤(N:ℝ≥0∞))
++    {Y M : ℝ≥0 → Ω → ℝ} (hY : IsSqMart F P Y (clockA τ))
++    {g : Ω → ℝ → ℝ} {K : ℝ} (hg : IsIntegrand F g K)
++    (hM : Martingale M F P) {C : ℝ} (hMC : ∀ r ω,|M r ω|≤C)
++    (hM0 : ∀ ω,M 0 ω=0) (hMN : ∀ t,N≤t → M t=ᵐ[P] M N)
++    (hM2 : Martingale (fun t ω => M t ω^2-driftT (fun ω u => g ω u^2) τ t ω) F P)
++    (hCross : Martingale (fun t ω => M t ω*Y t ω-driftT g τ t ω) F P) :
++    TendstoInMeasure P (predSum Y g) atTop (M N) := by
++  obtain ⟨I,hI,hIL,hConv⟩ := hY.exists_limit_predSum hτ hg
++  have hZM : MemLp (M N) 2 P := MemLp.of_bound (hM.integrable N).aestronglyMeasurable C
++    (ae_of_all _ fun ω => by rw [Real.norm_eq_abs]; exact hMC N ω)
++  have hcross : HasCross F P (M N) Y g τ := by
++    intro s t hst c hc Cc hcC
++    exact integral_mul_cross hY hM (fun r => ae_of_all _ (hMC r)) hMN hCross
++      (fun r => ae_of_all _ fun ω => rfl) hst hc hcC
++  have hθ (ω : Ω) (b : ℝ) : IntegrableOn (g ω) (Ioc 0 b) := by
++    have hsub : Ioc (0:ℝ) b⊆Ioi 0 := fun _ hu => hu.1
++    have hp := (hg.memLp ω).mono_measure (Measure.restrict_mono hsub le_rfl)
++    letI : IsFiniteMeasure (volume.restrict (Ioc (0:ℝ) b)) := ⟨by rw [Measure.restrict_apply MeasurableSet.univ,univ_inter]; exact measure_Ioc_lt_top⟩
++    exact hp.integrable one_le_two
++  have hD (t : ℝ≥0) : Integrable (driftT g τ t) P := by
++    have hi := integrable_bdd_mul_ae ((hY.memLp t).integrable one_le_two) (hM.integrable t).aestronglyMeasurable
++      (ae_of_all _ (hMC t))
++    refine (hi.sub (hCross.integrable t)).congr (ae_of_all _ fun ω => ?_)
++    change Y t ω*M t ω-(M t ω*Y t ω-driftT g τ t ω)=_
++    ring
++  have hθ2 (ω : Ω) : MemLp (g ω) 2 (volume.restrict (below τ ω∩Ioi 0)) :=
++    (hg.memLp ω).mono_measure (Measure.restrict_mono inter_subset_right le_rfl)
++  have hθK (ω : Ω) : ∫ u in below τ ω∩Ioi 0,g ω u^2≤K := by
++    exact (setIntegral_mono_set (hg.memLp ω).integrable_sq (ae_of_all _ fun _ => sq_nonneg _) (ae_of_all _ fun _ hu => hu.2)).trans (hg.bound ω)
++  have hA := integral_mul_ilim hY hg hIL hI hZM hcross hθ hD hθ2 hθK
++  simp only [← pow_two] at hA
++  have hB := integral_sq_ilim hY hτ hg hIL hI
++  have hrel (ω : Ω) : driftT (fun ω u => g ω u^2) τ N ω=∫ u in below τ ω∩Ioi 0,g ω u^2 := by
++    unfold driftT
++    have he : Ioc (0:ℝ) (N:ℝ)∩below τ ω=below τ ω∩Ioi 0 := by
++      ext u
++      constructor
++      · rintro ⟨hu,hτu⟩
++        exact ⟨hτu,hu.1⟩
++      · rintro ⟨huτ,hu⟩
++        have hh : ENNReal.ofReal u<(N:ℝ≥0∞) := huτ.trans_le (hN ω)
++        exact ⟨⟨hu,(ENNReal.ofReal_lt_iff_lt_toReal hu.le ENNReal.coe_ne_top).1 hh |>.le⟩,huτ⟩
++    rw [he]
++  have hE := Martingale.integral_eq_of_le hM2 (s := 0) (t := N) zero_le
++  have hE' : ∫ ω,M N ω^2-(∫ u in below τ ω∩Ioi 0,g ω u^2) ∂P=0 := by
++    have h0 : (∫ ω,M 0 ω^2-driftT (fun ω u => g ω u^2) τ 0 ω ∂P)=0 := by simp [hM0,driftT]
++    rw [h0] at hE
++    simpa only [hrel] using hE
++  have hIntQ : Integrable (fun ω => ∫ u in below τ ω∩Ioi 0,g ω u^2) P := by
++    refine (hZM.integrable_sq.sub (hM2.integrable N)).congr (ae_of_all _ fun ω => ?_)
++    change M N ω^2-(M N ω^2-driftT (fun ω u => g ω u^2) τ N ω)=_
++    rw [hrel]
++    ring
++  rw [integral_sub hZM.integrable_sq hIntQ,← hB,sub_eq_zero] at hE'
++  have hD2 : ∫ ω,(M N ω-I ω)^2 ∂P=0 := by
++    have he : (fun ω => (M N ω-I ω)^2)=fun ω => M N ω^2-2*(M N ω*I ω)+I ω^2 := by funext ω;ring
++    have hprod : Integrable (fun ω => M N ω*I ω) P := hZM.integrable_mul hI
++    have hAdd : (∫ ω,M N ω^2-2*(M N ω*I ω)+I ω^2 ∂P)=
++        (∫ ω,M N ω^2-2*(M N ω*I ω) ∂P)+(∫ ω,I ω^2 ∂P) :=
++      integral_add (hZM.integrable_sq.sub (hprod.const_mul 2)) hI.integrable_sq
++    have hSub : (∫ ω,M N ω^2-2*(M N ω*I ω) ∂P)=
++        (∫ ω,M N ω^2 ∂P)-(∫ ω,2*(M N ω*I ω) ∂P) := integral_sub hZM.integrable_sq (hprod.const_mul 2)
++    rw [he,hAdd,hSub,integral_const_mul,hA,← hB,hE']
++    ring
++  have ha := (integral_eq_zero_iff_of_nonneg (fun ω => sq_nonneg _) ((hZM.sub hI).integrable_sq)).1 hD2
++  apply hConv.congr_right
++  filter_upwards [ha] with ω hw
++  have h : M N ω-I ω=0 := sq_eq_zero_iff.1 hw
++  linarith
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskCoordPastEarlier.lean b/IGBlueprint/Lib/N21_1DiskCoordPastEarlier.lean
+new file mode 100644
+index 0000000..75095f3
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskCoordPastEarlier.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N21_1DiskCoordRead
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory Complex
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.RadSew
++/-- The full finite-variation coordinate read at its own clock uses
++only the past, including both integrated logarithms. -/
++theorem diskCoordRead_past_of_le (a : CircleWord) (q : ℝ) {r : Radial} (hc : Continuous r.W ∧ ∀ i,Continuous (r.V i))
++    (B : Angle) (z : ℂ) {s t : ℝ≥0} (hst : s≤t) (hz : z∈r.dom s) :
++    diskCoordRead a q z ((encodePast r t,s),B s)=diskCoordAt a q r B z s := by
++  have hW := contW hc.1 s
++  unfold diskCoordRead diskCoordAt
++  simp only [Prod.fst,Prod.snd,decodeRadial_encodePast hc]
++  change (r.W (min t s)-Real.sqrt q*B s,fun i : a.Idx => r.V i.val (min t s),diskMapRead ((encodePast r t).1,s,z),_,_)=_
++  rw [min_eq_right hst,(diskMapRead_past hc hst z).2 hz]
++  have hR := radialMap_logRatio_integral hW hz
++  have hD := radialMap_logDeriv_integral hW hz
++  change logRatio (r.dom s) (r.g s) s z=_ at hR
++  change logDeriv (r.dom s) (r.g s) s z=_ at hD
++  rw [hR,hD]
++  have hI (u : ℝ) (hu : u∈uIcc 0 (s:ℝ)) : diskImageRead z (encodePast r t,u.toNNReal)=radialImageFactor r.W u z := by
++    rw [uIcc_of_le (show (0:ℝ)≤(s:ℝ) from s.2)] at hu
++    have hus := Real.toNNReal_le_iff_le_coe.2 hu.2
++    exact diskImageRead_past hc (hus.trans hst) (radial_dom_subset_before hus hz)
++  have h1 : (∫ u in (0:ℝ)..s,radQ (diskImageRead z (encodePast r t,u.toNNReal)))=
++      ∫ u in (0:ℝ)..s,radQ (radialImageFactor r.W u z) := intervalIntegral.integral_congr fun u hu => congrArg radQ (hI u hu)
++  have h2 : (∫ u in (0:ℝ)..s,radialDerivFactor (diskImageRead z (encodePast r t,u.toNNReal)))=
++      ∫ u in (0:ℝ)..s,radialDerivFactor (radialImageFactor r.W u z) := intervalIntegral.integral_congr fun u hu => congrArg radialDerivFactor (hI u hu)
++  rw [h1,h2]
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskPointIntegrand.lean b/IGBlueprint/Lib/N21_1DiskPointIntegrand.lean
+new file mode 100644
+index 0000000..1ba4ec3
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskPointIntegrand.lean
+@@ -0,0 +1,145 @@
++import IGBlueprint.Lib.N21_1DiskCoordRead
++import IGBlueprint.Lib.N21_1DiskIlimBound
++import IGBlueprint.Lib.N2_2Act5
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory Complex InteractingSLE
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.N2_2Ito
++open IGBlueprint.Lib.N2_2Avg
++
++/-- Pointwise Brownian coefficient, frozen at the finite protection clock. -/
++def diskPointIntegrand {Ω : Type} (X : Ω → Radial) (σ : Ω → ℝ≥0) (z : ℂ) (ω : Ω) (u : ℝ) : ℝ :=
++  if 0<u ∧ u<(σ ω:ℝ) then -(radQ (diskImageRead z (encodeRadial (X ω),u.toNNReal))).re else 0
++
++/-- Compact point image bounds imply deterministic bounds on the
++Brownian coefficient. -/
++theorem abs_radQ_re_le {x : ℂ} {ρ : ℝ} (hρ : ρ<1) (hx : ‖x‖≤ρ) : |(radQ x).re|≤(1+ρ)/(1-ρ) := by
++  apply (abs_re_le_norm _).trans
++  unfold radQ
++  rw [norm_div]
++  apply div_le_div₀ (by linarith [norm_nonneg x]) ((norm_add_le _ _).trans (by simpa only [norm_one] using add_le_add_right hx 1)) (sub_pos.2 hρ)
++  calc 1-ρ≤1-‖x‖ := by linarith
++    _≤‖1-x‖ := by simpa only [norm_one] using norm_sub_norm_le (1:ℂ) x
++
++theorem diskPointIntegrand_eq {Ω : Type} {X : Ω → Radial} {σ : Ω → ℝ≥0} (z : ℂ)
++    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i)) {ω : Ω} {u : ℝ}
++    (hu : 0<u ∧ u<(σ ω:ℝ)) (hz : z∈(X ω).dom u.toNNReal) :
++    diskPointIntegrand X σ z ω u= -((X ω).poisson u.toNNReal z) := by
++  unfold diskPointIntegrand Radial.poisson
++  rw [if_pos hu,if_pos hz,diskImageRead_encode (hc ω) z _ hz]
++
++/-- The localized point coefficient is an actual predictable-integral
++input in the observing filtration, with a uniform square-integral bound. -/
++theorem isIntegrand_diskPoint {Ω : Type} [mΩ : MeasurableSpace Ω] {F : Filtration ℝ≥0 mΩ}
++    {X : Ω → Radial} {σ : Ω → ℝ≥0} (hX : Measurable X) (had : Adapted F (fun t ω => (X ω).past t))
++    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i))
++    (hσ : IsStoppingTime F fun ω => (σ ω:WithTop ℝ≥0))
++    {T : ℝ≥0} (hT : ∀ ω,σ ω≤T) {ρ : ℝ} (hρ : ρ<1) (hρ0 : 0≤ρ) (z : ℂ)
++    (hSafe : ∀ ω t,t≤σ ω → z∈(X ω).dom t ∧ ‖(X ω).g t z‖≤ρ) :
++    IsIntegrand F (diskPointIntegrand X σ z) (((1+ρ)/(1-ρ))^2*(T:ℝ)) := by
++  let g := diskPointIntegrand X σ z
++  let C := (1+ρ)/(1-ρ)
++  have hC : 0≤C := div_nonneg (by linarith) (by linarith)
++  have hg (ω : Ω) : Measurable (g ω) := by
++    have hm : Measurable (fun u : ℝ => diskImageRead z (encodeRadial (X ω),u.toNNReal)) :=
++      (measurable_diskImageRead z).comp (measurable_const.prodMk continuous_real_toNNReal.measurable)
++    have hQ : Measurable radQ := by unfold radQ;exact (measurable_const.add measurable_id).div (measurable_const.sub measurable_id)
++    exact Measurable.ite (measurableSet_lt measurable_const measurable_id |>.inter (measurableSet_lt measurable_id measurable_const))
++      (Complex.measurable_re.comp (hQ.comp hm)).neg measurable_const
++  have hb (ω : Ω) (u : ℝ) : |g ω u|≤C := by
++    by_cases hu : 0<u ∧ u<(σ ω:ℝ)
++    · have hT' := Real.toNNReal_le_iff_le_coe.2 hu.2.le
++      have hsafe := hSafe ω _ hT'
++      rw [show g ω u= -((X ω).poisson u.toNNReal z) from diskPointIntegrand_eq z hc hu hsafe.1,abs_neg]
++      rw [Radial.poisson,if_pos hsafe.1]
++      apply abs_radQ_re_le hρ
++      simpa only [norm_mul,norm_cis,mul_one] using hsafe.2
++    · simp [g,diskPointIntegrand,hu,hC]
++  have he (ω : Ω) : g ω=(Icc 0 (T:ℝ)).indicator (g ω) := by
++    funext u
++    by_cases hu : u∈Icc 0 (T:ℝ)
++    · rw [Set.indicator_of_mem hu]
++    · rw [Set.indicator_of_notMem hu]
++      have hnot : ¬(0<u ∧ u<(σ ω:ℝ)) := fun hh => hu ⟨hh.1.le,hh.2.le.trans (by exact_mod_cast hT ω)⟩
++      simp [g,diskPointIntegrand,hnot]
++  refine ⟨fun ω => ?_,fun ω => ?_,?_⟩
++  · have hi := IGBlueprint.Lib.N2_2Integrand.memLp_two_of_abs_le (hg ω) (measure_Icc_lt_top.ne : volume (Icc 0 (T:ℝ))≠∞) (hb ω)
++    have hGlobal := (memLp_indicator_iff_restrict measurableSet_Icc).2 hi
++    rw [← he ω] at hGlobal
++    exact hGlobal.mono_measure Measure.restrict_le_self
++  · have hI : (∫ u in Ioi (0:ℝ),g ω u^2)=∫ u in Ioc 0 (T:ℝ),g ω u^2 := by
++      rw [← integral_indicator measurableSet_Ioi,← integral_indicator measurableSet_Ioc]
++      apply integral_congr_ae
++      exact ae_of_all _ fun u => by
++        by_cases hu : 0<u
++        · by_cases ht : u≤(T:ℝ)
++          · simp [Set.indicator_apply,hu,ht]
++          · have hnot : ¬u<(σ ω:ℝ) := fun hh => ht (hh.le.trans (by exact_mod_cast hT ω))
++            simp [Set.indicator_apply,hu,ht,g,diskPointIntegrand,hnot]
++        · simp [Set.indicator_apply,hu]
++    rw [hI]
++    have hi : IntegrableOn (fun u => g ω u^2) (Ioc 0 (T:ℝ)) :=
++      (IGBlueprint.Lib.N2_2Integrand.memLp_two_of_abs_le (hg ω) (measure_Ioc_lt_top.ne : volume (Ioc 0 (T:ℝ))≠∞) (hb ω)).integrable_sq
++    calc _ ≤ ∫ u in Ioc 0 (T:ℝ),C^2 := setIntegral_mono_on hi (integrableOn_const measure_Ioc_lt_top.ne) measurableSet_Ioc fun u _ => by
++          exact sq_le_sq' (abs_le.1 (hb ω u)).1 (abs_le.1 (hb ω u)).2
++      _ = C^2*(T:ℝ) := by rw [setIntegral_const,Real.volume_real_Ioc,sub_zero,max_eq_left (show (0:ℝ)≤(T:ℝ) from T.2),smul_eq_mul,mul_comm]
++  · intro n i
++    let t := gridT n i
++    have htσ : Measurable[F t] (fun ω => min t (σ ω)) := by
++      refine measurable_of_Iic (mδ := F t) fun x => ?_
++      by_cases hx : t≤x
++      · have he : (fun ω => min t (σ ω)) ⁻¹' Iic x=univ := by
++          ext ω; simp only [mem_preimage,mem_Iic,mem_univ,iff_true]; exact (min_le_left _ _).trans hx
++        rw [he]
++        exact @MeasurableSet.univ _ (F t)
++      · have he : (fun ω => min t (σ ω)) ⁻¹' Iic x={ω | (σ ω:WithTop ℝ≥0)≤x} := by
++          ext ω
++          simp only [mem_preimage,mem_Iic,min_le_iff,mem_setOf_eq,WithTop.coe_le_coe]
++          exact ⟨fun h => h.resolve_left hx,Or.inr⟩
++        rw [he]
++        exact F.mono (le_of_not_ge hx) _ (hσ x)
++    have hp := adapted_encodePast had t
++    letI : MeasurableSpace Ω := F t
++    let L (p : Ω × ℝ) : ℝ := if 0<p.2 ∧ p.2<(min t (σ p.1):ℝ) then
++      -(radQ (diskImageRead z (encodePast (X p.1) t,p.2.toNNReal))).re else 0
++    have hm : Measurable (fun p : Ω × ℝ => diskImageRead z (encodePast (X p.1) t,p.2.toNNReal)) :=
++      (measurable_diskImageRead z).comp ((hp.comp measurable_fst).prodMk (continuous_real_toNNReal.measurable.comp measurable_snd))
++    have hQ : Measurable radQ := by unfold radQ;exact (measurable_const.add measurable_id).div (measurable_const.sub measurable_id)
++    have hLm : Measurable L := Measurable.ite ((measurableSet_lt measurable_const measurable_snd).inter
++      (measurableSet_lt measurable_snd (NNReal.continuous_coe.measurable.comp (htσ.comp measurable_fst))))
++      (Complex.measurable_re.comp (hQ.comp hm)).neg measurable_const
++    let J := Ioo (grid n (i-1)) (grid n i)
++    have hEq (ω : Ω) (u : ℝ) (hu : u∈J) : g ω u=L (ω,u) := by
++      have hut : u<(t:ℝ) := hu.2
++      have hmin : u<(min t (σ ω):ℝ) ↔ u<(σ ω:ℝ) := by change u < min (t:ℝ) (σ ω:ℝ) ↔ _; rw [lt_min_iff];exact ⟨And.right,fun h => ⟨hut,h⟩⟩
++      by_cases h : 0<u ∧ u<(σ ω:ℝ)
++      · have huσ := Real.toNNReal_le_iff_le_coe.2 h.2.le
++        have hst := Real.toNNReal_le_iff_le_coe.2 hut.le
++        have hsafe := (hSafe ω _ huσ).1
++        simp only [g,diskPointIntegrand,L,Prod.fst,Prod.snd,hmin,if_pos h,diskImageRead_encode (hc ω) z _ hsafe,
++          diskImageRead_past (hc ω) hst hsafe]
++      · simp only [g,diskPointIntegrand,L,Prod.fst,Prod.snd,hmin,if_neg h]
++    have hInt : Measurable (fun ω => ∫ u in J,L (ω,u)) := by
++      have he' : (fun ω => ∫ u in J,L (ω,u))=fun ω =>∫ u,(univ ×ˢ J).indicator L (ω,u) := by
++        funext ω
++        rw [← integral_indicator measurableSet_Ioo]
++        apply integral_congr_ae
++        exact ae_of_all _ fun u => by simp [Set.indicator_apply,J]
++      rw [he']
++      exact ((hLm.indicator (MeasurableSet.univ.prod measurableSet_Ioo)).stronglyMeasurable.integral_prod_right').measurable
++    have hEq' : (fun ω => avgB n (g ω) i)=fun ω => (∫ u in J,L (ω,u))/mesh n := by
++      funext ω
++      unfold avgB
++      rw [intervalIntegral.integral_of_le (grid_mono n (Nat.sub_le i 1)),integral_Ioc_eq_integral_Ioo]
++      congr 1
++      exact setIntegral_congr_fun measurableSet_Ioo (hEq ω)
++    rw [hEq']
++    exact (hInt.div_const _).stronglyMeasurable
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskPointStop.lean b/IGBlueprint/Lib/N21_1DiskPointStop.lean
+new file mode 100644
+index 0000000..9b25071
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskPointStop.lean
+@@ -0,0 +1,226 @@
++import IGBlueprint.Lib.N21_1DiskCoordRead
++import IGBlueprint.Lib.N21_1DiskForwardStep
++import IGBlueprint.Lib.N21_1DiskDyadStop
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory Complex
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open InteractingSLE.Sec2.Assembly (dyad exists_dyad_btwn)
++open IGBlueprint.Lib.RadSew
++open IGBlueprint.Lib.N21_3 (norm_diskSol_le radialMap_toNNReal continuousOn_radialMap2)
++
++theorem exists_nnreal_dyad_btwn {s t : ℝ≥0} (h : s<t) : ∃ j k : ℕ,s<dyad j k ∧ dyad j k<t := by
++  obtain ⟨j,k,hs,ht⟩ := exists_dyad_btwn (ζ := (t:ℝ≥0∞)) (by exact_mod_cast h)
++  exact ⟨j,k,hs,by exact_mod_cast ht⟩
++
++/-- Failure of one of the compact survivor bounds at a sampled clock. -/
++def diskPointBad (a : CircleWord) (q b : ℝ) (r : Radial) (B : Angle) (z : ℂ) (ρ n : ℝ) (t : ℝ≥0) : Prop :=
++  r.life≤(t:ℝ≥0∞) ∨ z∉r.dom t ∨ ρ<‖r.g t z‖ ∨ n < |B t| ∨ n<∫ u in (0:ℝ)..t,‖diskCoordDensity a q b r z u‖
++
++def diskPointStop (a : CircleWord) (q b : ℝ) (r : Radial) (B : Angle) (z : ℂ) (ρ n : ℝ) (T : ℝ≥0) : ℝ≥0 :=
++  diskDyadStop T (diskPointBad a q b r B z ρ n)
++
++/-- The stopped time has a surviving image within the compact disk and
++lies through the true lifetime. -/
++theorem diskPointStop_survives {q b : ℝ} (a : CircleWord) (r : Radial) (B : Angle)
++    (hc : Continuous r.W) {z : ℂ} {ρ n : ℝ} (hz : z∈D) (hρ : ρ<1) (hzn : ‖z‖≤ρ) (T : ℝ≥0) :
++    let σ := diskPointStop a q b r B z ρ n T
++    (σ:ℝ≥0∞)≤r.life ∧ z∈r.dom σ ∧ ‖r.g σ z‖≤ρ := by
++  let σ := diskPointStop a q b r B z ρ n T
++  have hGood (j k : ℕ) (h : dyad j k<σ) : ¬diskPointBad a q b r B z ρ n (dyad j k) :=
++    diskDyadStop_good_before _ _ j k h
++  have hLife : (σ:ℝ≥0∞)≤r.life := by
++    by_contra! hn
++    have hfin : r.life≠∞ := ne_top_of_lt hn
++    have hlt : r.life.toNNReal<σ := by exact_mod_cast (show (r.life.toNNReal:ℝ≥0∞)<(σ:ℝ≥0∞) by rwa [ENNReal.coe_toNNReal hfin])
++    obtain ⟨j,k,h1,h2⟩ := exists_nnreal_dyad_btwn hlt
++    apply hGood j k h2
++    exact Or.inl (by rw [← ENNReal.coe_toNNReal hfin]; exact_mod_cast h1.le)
++  have hBefore (s : ℝ≥0) (hs : s<σ) : z∈r.dom s ∧ ‖r.g s z‖≤ρ := by
++    obtain ⟨j,k,h1,h2⟩ := exists_nnreal_dyad_btwn hs
++    have h := hGood j k h2
++    unfold diskPointBad at h
++    have hz' : z∈r.dom (dyad j k) := Classical.not_not.1 (fun hh => h (Or.inr (Or.inl hh)))
++    have hn : ‖r.g (dyad j k) z‖≤ρ := le_of_not_gt (fun hh => h (Or.inr (Or.inr (Or.inl hh))))
++    have hz'' := radial_dom_subset_before h1.le hz'
++    obtain ⟨y,hy⟩ := hz'
++    have hy1 := radialMap_toNNReal hy (u := (s:ℝ)) ⟨s.2,by exact_mod_cast h1.le⟩
++    have hy2 := radialMap_eq hy
++    refine ⟨hz'',?_⟩
++    change ‖radialMap r.W s z‖≤ρ
++    have hey : radialMap r.W s z=y (s:ℝ) := by simpa only [Real.toNNReal_coe] using hy1
++    rw [hey]
++    exact (norm_diskSol_le hy ⟨s.2,by exact_mod_cast h1.le⟩).trans (hy2 ▸ hn)
++  have hzσ : z∈r.dom σ := radialDomain_of_bounded_before hc hz hρ hBefore
++  refine ⟨hLife,hzσ,?_⟩
++  change ‖r.g σ z‖≤ρ
++  by_cases hσ : σ=0
++  · rw [hσ] at hzσ ⊢
++    have h0 := radial_image_eq_integral hc hzσ
++    simp only [NNReal.coe_zero,intervalIntegral.integral_same,add_zero] at h0
++    rwa [h0]
++  · have hW := contW hc σ
++    have hcont : ContinuousOn (fun s : ℝ≥0 => ‖r.g s z‖) (Icc 0 σ) := by
++      apply continuous_norm.comp_continuousOn
++      have hg : ContinuousOn (fun u : ℝ => r.g u.toNNReal z) (Icc 0 (σ:ℝ)) :=
++        (continuousOn_radialMap2 (RadGen.isOpen_radialDomain hW) (RadGen.continuousOn_radialMap hW)).comp
++          (continuous_id.prodMk continuous_const).continuousOn (fun u hu => ⟨hu,hzσ⟩)
++      have hm : MapsTo (fun s : ℝ≥0 => (s:ℝ)) (Icc 0 σ) (Icc 0 (σ:ℝ)) := fun s hs => ⟨s.2,by exact_mod_cast hs.2⟩
++      have h := hg.comp NNReal.continuous_coe.continuousOn hm
++      simpa only [Function.comp_def,Real.toNNReal_coe] using h
++    have hm : σ∈closure (Ico (0:ℝ≥0) σ) := by rw [closure_Ico (Ne.symm hσ)]; exact right_mem_Icc.2 zero_le
++    exact ContinuousWithinAt.closure_le hm ((hcont σ (right_mem_Icc.2 zero_le)).mono Ico_subset_Icc_self) continuousWithinAt_const (fun s (hs : s∈Ico 0 σ) => (hBefore s hs.2).2)
++
++
++/-- At a finite dyadic protection stop the accumulated coordinate
++variation is bounded by its cutoff. -/
++theorem diskPointStop_variation {q b : ℝ} (hq : 0<q) {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q (b/Real.sqrt q) a B) {z : ℂ} {ρ n : ℝ} (hz : z∈D) (hρ : ρ<1) (hzn : ‖z‖≤ρ)
++    (hn : 0≤n) (T : ℝ≥0) :
++    let σ := diskPointStop a q b r B z ρ n T
++    ∫ u in (0:ℝ)..σ,‖diskCoordDensity a q b r z u‖≤n := by
++  let σ := diskPointStop a q b r B z ρ n T
++  have ⟨hLife,hzσ,hNorm⟩ := diskPointStop_survives (q := q) (b := b) (n := n) a r B hs.1.1 hz hρ hzn T
++  have hi := (diskCoordAt_eq_integral hq hs hLife hzσ).1.norm
++  have hBefore (s : ℝ≥0) (hst : s<σ) : (∫ u in (0:ℝ)..s,‖diskCoordDensity a q b r z u‖)≤n := by
++    obtain ⟨j,k,h1,h2⟩ := exists_nnreal_dyad_btwn hst
++    have hGood := diskDyadStop_good_before T (diskPointBad a q b r B z ρ n) j k h2
++    have hh : (∫ u in (0:ℝ)..dyad j k,‖diskCoordDensity a q b r z u‖)≤n :=
++      le_of_not_gt (fun h => hGood (Or.inr (Or.inr (Or.inr (Or.inr h)))))
++    have hd0 : (0:ℝ)≤(dyad j k:ℝ) := (dyad j k).2
++    rw [intervalIntegral.integral_of_le (show (0:ℝ)≤(s:ℝ) from s.2)]
++    rw [intervalIntegral.integral_of_le hd0] at hh
++    apply le_trans _ hh
++    apply setIntegral_mono_set (hi.1.mono_set (Ioc_subset_Ioc_right (by exact_mod_cast h2.le)))
++      (ae_of_all _ fun u => norm_nonneg _)
++    exact ae_of_all _ fun _ hu => ⟨hu.1,hu.2.trans (by exact_mod_cast h1.le)⟩
++  by_cases hσ : σ=0
++  · change (∫ u in (0:ℝ)..(σ:ℝ),‖diskCoordDensity a q b r z u‖)≤n
++    rw [hσ]
++    simpa using hn
++  have hi' : IntervalIntegrable (fun u => ‖diskCoordDensity a q b r z u‖) volume 0 (σ:ℝ) := hi
++  have hiC := intervalIntegral.continuousOn_primitive_interval' hi' left_mem_uIcc
++  have hc : ContinuousOn (fun s : ℝ≥0 => ∫ u in (0:ℝ)..s,‖diskCoordDensity a q b r z u‖) (Icc 0 σ) := by
++    have he : ContinuousOn (fun s : ℝ => ∫ u in (0:ℝ)..s,‖diskCoordDensity a q b r z u‖) (Icc 0 (σ:ℝ)) := by
++      simpa only [uIcc_of_le (show (0:ℝ)≤(σ:ℝ) from σ.2)] using hiC
++    exact he.comp NNReal.continuous_coe.continuousOn (fun s (hs : s∈Icc 0 σ) => ⟨s.2,by exact_mod_cast hs.2⟩)
++  have hm : σ∈closure (Ico (0:ℝ≥0) σ) := by rw [closure_Ico (Ne.symm hσ)];exact right_mem_Icc.2 zero_le
++  exact ContinuousWithinAt.closure_le hm ((hc σ (right_mem_Icc.2 zero_le)).mono Ico_subset_Icc_self) continuousWithinAt_const
++    (fun s (hs : s∈Ico 0 σ) => hBefore s hs.2)
++
++/-- The Brownian coordinate is also bounded at every clock through the
++finite stop, by continuity and dense dyadic sampling. -/
++theorem diskPointStop_brownian (a : CircleWord) (q b : ℝ) (r : Radial) (B : Angle) (hB : Continuous B)
++    {z : ℂ} {ρ n : ℝ} (hB0 : |B 0|≤n) (T : ℝ≥0) :
++    let σ := diskPointStop a q b r B z ρ n T
++    ∀ t≤σ,|B t|≤n := by
++  let σ := diskPointStop a q b r B z ρ n T
++  have hBefore (s : ℝ≥0) (hs : s<σ) : |B s|≤n := by
++    by_contra! h
++    have hN : ∀ᶠ (t : ℝ≥0) in 𝓝 s, n < |B t| := ((continuous_abs.comp hB).continuousAt.eventually (Ioi_mem_nhds h))
++    obtain ⟨ε,hε,hεs⟩ := Metric.eventually_nhds_iff.1 hN
++    let δ : ℝ≥0 := (ε/2).toNNReal
++    have hδ : 0<δ := Real.toNNReal_pos.2 (half_pos hε)
++    obtain ⟨j,k,h1,h2⟩ := exists_nnreal_dyad_btwn (show s < min σ (s+δ) from lt_min hs (lt_add_of_pos_right _ hδ))
++    have hdist : dist (dyad j k) s<ε := by
++      rw [NNReal.dist_eq,abs_of_nonneg (sub_nonneg.2 (by exact_mod_cast h1.le))]
++      have hh := h2.trans_le (min_le_right _ _)
++      have hδe : (δ:ℝ)=ε/2 := Real.coe_toNNReal _ (half_pos hε).le
++      have hh' : (dyad j k:ℝ)<(s:ℝ)+δ := by exact_mod_cast hh
++      rw [hδe] at hh'
++      linarith
++    exact diskDyadStop_good_before T (diskPointBad a q b r B z ρ n) j k (h2.trans_le (min_le_left _ _))
++      (Or.inr (Or.inr (Or.inr (Or.inl (hεs hdist)))))
++  change ∀ t≤σ,|B t|≤n
++  intro t ht
++  rcases ht.lt_or_eq with h|rfl
++  · exact hBefore t h
++  by_cases hσ : σ=0
++  · simpa [hσ] using hB0
++  have hm : σ∈closure (Ico (0:ℝ≥0) σ) := by rw [closure_Ico (Ne.symm hσ)];exact right_mem_Icc.2 zero_le
++  exact ContinuousWithinAt.closure_le hm (continuous_abs.comp hB).continuousWithinAt continuousWithinAt_const (fun u (hu : u∈Ico 0 σ) => hBefore u hu.2)
++
++/-- The compact-point protection stop is a genuine stopping time for
++any right-continuous radial observing filtration. -/
++theorem isStoppingTime_diskPointStop {Ω : Type} [mΩ : MeasurableSpace Ω] {F : Filtration ℝ≥0 mΩ}
++    [F.IsRightContinuous] {X : Ω → Radial} {B : ℝ≥0 → Ω → ℝ}
++    (hX : Adapted F (fun t ω => (X ω).past t)) (hB : Adapted F B)
++    (hc : ∀ ω,Continuous (X ω).W ∧ ∀ i,Continuous ((X ω).V i))
++    (a : CircleWord) (q b : ℝ) (z : ℂ) (ρ n : ℝ) (T : ℝ≥0) :
++    IsStoppingTime F (fun ω => (diskPointStop a q b (X ω) (B · ω) z ρ n T:WithTop ℝ≥0)) := by
++  apply isStoppingTime_diskDyadStop
++  intro j k
++  let t := dyad j k
++  let p (ω : Ω) := encodePast (X ω) t
++  have hp : Measurable[F t] p := adapted_encodePast hX t
++  letI : MeasurableSpace Ω := F t
++  let E := {ω | (p ω).2.2≤(t:ℝ≥0∞)}
++  let S := {ω | z∈radialDomain (decodeAngle (p ω).1) t}
++  let G := {ω | ρ<‖diskMapRead ((p ω).1,t,z)‖}
++  let V := {ω | n<diskVariationRead a q b z (p ω,t)}
++  let H := {ω | n < |B t ω|}
++  have hE : MeasurableSet E := measurableSet_le hp.snd.snd measurable_const
++  have hS : MeasurableSet S := (hp.fst.prodMk (measurable_const.prodMk measurable_const)) measurableSet_diskSurvives
++  have hG : MeasurableSet G := measurableSet_lt measurable_const ((measurable_diskMapRead.comp
++    (hp.fst.prodMk (measurable_const.prodMk measurable_const))).norm)
++  have hV : MeasurableSet V := measurableSet_lt measurable_const ((measurable_diskVariationRead a q b z).comp
++    (hp.prodMk measurable_const))
++  have hH : MeasurableSet H := measurableSet_lt measurable_const ((hB t).abs)
++  have he : {ω | diskPointBad a q b (X ω) (B · ω) z ρ n t}=E∪Sᶜ∪G∪H∪V := by
++    ext ω
++    have hEs : ((p ω).2.2≤(t:ℝ≥0∞)) ↔ (X ω).life≤(t:ℝ≥0∞) := by
++      change (if (X ω).life≤(t:ℝ≥0∞) then (X ω).life else ⊤)≤(t:ℝ≥0∞) ↔ _
++      by_cases hh : (X ω).life≤(t:ℝ≥0∞)
++      · simp [hh]
++      · rw [if_neg hh]
++        exact iff_of_false (fun h => ENNReal.coe_ne_top (top_le_iff.1 h)) hh
++    have hSs := (diskMapRead_past (hc ω) (s := t) (t := t) le_rfl z).1
++    by_cases hz : z∈(X ω).dom t
++    · have hGs := (diskMapRead_past (hc ω) (s := t) (t := t) le_rfl z).2 hz
++      have hVs := diskVariationRead_past a q b (hc ω) z t hz
++      simp only [diskPointBad,E,S,G,H,V,p,mem_setOf_eq,mem_union,mem_compl_iff,hEs,hSs,hGs,hVs,hz,not_true_eq_false,or_false]
++      tauto
++    · have hSn := fun h => hz (hSs.1 h)
++      simp only [diskPointBad,E,S,G,H,V,p,mem_setOf_eq,mem_union,mem_compl_iff,hEs,hSs,hz,not_false_eq_true,or_true,true_or]
++  change MeasurableSet {ω | diskPointBad a q b (X ω) (B · ω) z ρ n t}
++  rw [he]
++  exact ((((hE.union hS.compl).union hG).union hH).union hV)
++
++
++/-- Any strictly live finite cut at a surviving point is eventually
++covered by protection levels with sufficiently large compact bounds. -/
++theorem diskPointStop_eq_horizon {q b : ℝ} (hq : 0<q) {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q (b/Real.sqrt q) a B) {z : ℂ} {T : ℝ≥0} (hT : (T:ℝ≥0∞)<r.life)
++    (hz : z∈r.dom T) {ρ n : ℝ} (hρ : ‖r.g T z‖≤ρ)
++    (hV : (∫ u in (0:ℝ)..T,‖diskCoordDensity a q b r z u‖)≤n)
++    (hB : ∀ t≤T,|B t|≤n) : diskPointStop a q b r B z ρ n T=T := by
++  apply le_antisymm (diskDyadStop_le _ _) (le_diskDyadStop_of_good _ _ le_rfl ?_)
++  intro j k hlt
++  let t := dyad j k
++  have ht : t≤T := hlt.le
++  have hz' := radial_dom_subset_before ht hz
++  have hn : ‖r.g t z‖≤ρ := by
++    obtain ⟨y,hy⟩ := hz
++    have he : r.g t z=y t := by
++      have h := radialMap_toNNReal hy (u := (t:ℝ)) ⟨t.2,by exact_mod_cast ht⟩
++      change radialMap r.W t z=y (t:ℝ)
++      simpa only [Real.toNNReal_coe] using h
++    rw [he]
++    exact (norm_diskSol_le hy ⟨t.2,by exact_mod_cast ht⟩).trans (radialMap_eq hy ▸ hρ)
++  have hi := (diskCoordAt_eq_integral hq hs hT.le hz).1.norm
++  have hv : (∫ u in (0:ℝ)..t,‖diskCoordDensity a q b r z u‖)≤n := by
++    rw [intervalIntegral.integral_of_le (show (0:ℝ)≤(T:ℝ) from T.2)] at hV
++    rw [intervalIntegral.integral_of_le (show (0:ℝ)≤(t:ℝ) from t.2)]
++    exact (setIntegral_mono_set hi.1 (ae_of_all _ fun u => norm_nonneg _)
++      (ae_of_all _ fun _ hu => ⟨hu.1,hu.2.trans (by exact_mod_cast ht)⟩)).trans hV
++  have hl : ¬r.life≤(t:ℝ≥0∞) := not_le_of_gt ((ENNReal.coe_le_coe.2 ht).trans_lt hT)
++  unfold diskPointBad
++  push_neg
++  exact ⟨lt_of_not_ge hl,hz',hn,hB t ht,hv⟩
++
++end IGBlueprint.Lib.N21_1Pair

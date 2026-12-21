@@ -1,0 +1,29 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1GivenChar.lean:42:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1GivenChar.lean:45:33: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableEq (Measure HField)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1GivenChar.lean:59:4: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  mΩ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1GivenChar.lean:60:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1GivenChar.given_of_chars' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GivenChar.given_restrict_of_announced_chars' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

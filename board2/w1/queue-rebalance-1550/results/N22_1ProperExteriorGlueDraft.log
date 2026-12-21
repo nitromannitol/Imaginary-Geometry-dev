@@ -1,0 +1,68 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueDraft.lean:48:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  points D
+in the target expression
+  E ≤ D
+
+K : Set ℂ
+a d : ℝ
+J : SeamCollarData K a d
+U D : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hTK : e.trace s ⊆ K
+ha : 0 < a
+hAU : thickening d K ⊆ points U
+hYD : collarWindow K a d ≤ D
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+m θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hθ : plateau (e.trace s) U θ 1
+hθK : tsupport θ ⊆ cthickening a K
+S : Test U
+hSource : ⇑S = e.sourceTerm p s m θ
+MP : Fld U
+hMP : e.grounded p m s MP
+γ : Measure PlaneField
+inst✝² : IsProbabilityMeasure γ
+hγ : IsZBGFFExtOn D ⊤ id γ
+Q : Measure (Fld U)
+inst✝¹ : IsProbabilityMeasure Q
+hQ : Q = Measure.map (fun T => restrictDist U T + MP) γ
+hAC : Measure.map (restrictDist (collarWindow K a d)) Q ≪ Measure.map (restrictDist (collarWindow K a d)) (gffLaw U m)
+L : Kernel (Fld (collarWindow K a d)) (Fld (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }))
+inst✝ : IsMarkovKernel L
+hL :
+  Given (gffLaw U m) (restrictDist (collarWindow K a d))
+    (restrictDist (U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ })) ⇑L
+A : Window := { carrier := thickening d K, is_open' := ⋯ }
+E : Window := U ⊓ { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }
+H : points U ∩ tsupport J.ψ ⊆ points A := LE.le.trans inter_subset_right (LE.le.trans J.ψside J.Binner)
+H' : (points U ∩ tsupport fun z => 1 - J.ψ z) ⊆ points E := fun z hz => ⟨hz.left, J.ψcomplement hz.right⟩
+L' : Kernel (DistOn A) (Fld U) := (Kernel.id ×ₖ L.comap (restrictDist (collarWindow K a d)) ⋯).map (glue_field ⋯ H H')
+hYA : collarWindow K a d ≤ A
+hEU : E ≤ U
+⊢ E ≤ D
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueDraft.lean:52:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ProperExteriorGlueDraft.lean:53:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`

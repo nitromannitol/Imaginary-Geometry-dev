@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 103G, need 20G) 10:44Z
+lq: slot 3 10:44Z cap 16G threads 2: build IGBlueprint.Lib.N4_1ProtectedTerminalCollar IGBlueprint.Lib.N4_1ProtectedTerminalMean IGBlueprint.Lib.N4_1ActualPairField IGBlueprint.Lib.N4_1RealForwardClosed IGBlueprint.Lib.N4_1SurvivingRewordHeights in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N4_1ProtectedTerminalCollar IGBlueprint.Lib.N4_1ProtectedTerminalMean IGBlueprint.Lib.N4_1ActualPairField IGBlueprint.Lib.N4_1RealForwardClosed IGBlueprint.Lib.N4_1SurvivingRewordHeights in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-104401-828979-lean.log
+Build completed successfully (19753 jobs).

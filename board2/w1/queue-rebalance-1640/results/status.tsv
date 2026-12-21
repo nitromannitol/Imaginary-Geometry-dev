@@ -1,0 +1,7 @@
+ActualGroup	PASS
+Audit-N22_1ForwardAbsoluteExit	PASS
+Audit-N22_1ProperFieldMarginal	PASS
+Audit-N22_1AbsoluteGraph	PASS
+N22_1PrefixReadDraft	FAIL
+N22_1EarlyCenterDraft	FAIL
+N22_1ReverseAbsoluteExitDraft	FAIL

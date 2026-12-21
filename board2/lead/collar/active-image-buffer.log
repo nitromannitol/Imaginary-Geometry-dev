@@ -1,0 +1,14 @@
+lq: slot 1 09:52Z cap 16G threads 2: env lean ../../board2/lead/collar/ActiveImageBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ActiveImageBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-095222-721344-lean.log
+../../board2/lead/collar/ActiveImageBufferTrial.lean:48:33: error: Ambiguous term
+  H_subset_Hbar
+Possible interpretations:
+  QuantumZipper.H_subset_Hbar : H ⊆ Hbar
+  
+  InteractingSLE.H_subset_Hbar : H ⊆ Hbar
+../../board2/lead/collar/ActiveImageBufferTrial.lean:50:10: error: overloaded, errors 
+  failed to synthesize instance of type class
+    (𝓝[H] z).NeBot
+  
+  Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+  

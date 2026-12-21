@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N76_1ReflectionRead.bump_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.real_kernel_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.reflected_circleTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReflectionRead.reflected_quantumCircle' depends on axioms: [propext, Classical.choice, Quot.sound]

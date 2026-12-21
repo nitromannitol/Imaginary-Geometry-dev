@@ -1,0 +1,19 @@
+lq: slot 3 09:44Z cap 16G threads 2: env lean ../../board2/lead/collar/LaunchPathACTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/LaunchPathACTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-094412-702818-lean.log
+../../board2/lead/collar/LaunchPathACTrial.lean:73:54: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `T ?ω` is a value of type
+  ℝ≥0
+../../board2/lead/collar/LaunchPathACTrial.lean:84:8: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `T ?ω` is a value of type
+  ℝ≥0
+../../board2/lead/collar/LaunchPathACTrial.lean:87:71: error: invalid occurrence of `·` notation, it must be surrounded by parentheses (e.g. `(· + 1)`)
+../../board2/lead/collar/LaunchPathACTrial.lean:121:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Nonempty
+    (ProtectedChartGeometry (fun t => (R₀ (f ω)).W t.toNNReal) (ζ ↑ω).toNNReal (A.wall x) (A.wall L) (A.wall R)
+      (H \ Sec7.targetChange (A.wall x) '' localCoord A.embed '' points N.outer.inside) φ)
+../../board2/lead/collar/LaunchPathACTrial.lean:143:38: error: not a positivity goal
+../../board2/lead/collar/LaunchPathACTrial.lean:149:29: error(lean.invalidField): Invalid field `restrict`: The environment does not contain `IGBlueprint.Lib.N4_1.ProtectedChartGeometry.restrict`, so it is not possible to project the field 
+  p₀ ω
+of type
+  ProtectedChartGeometry (fun t => W t.toNNReal ω) (T ω) (A.wall x) (A.wall L) (A.wall R) K φ
+'IGBlueprint.Lib.N4_1.launch_path_ac_reference' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

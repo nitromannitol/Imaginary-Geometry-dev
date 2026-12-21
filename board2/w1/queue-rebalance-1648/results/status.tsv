@@ -1,0 +1,10 @@
+ActualGroup	PASS
+Audit-N22_1ReverseAbsoluteExit	PASS
+Audit-N22_1PrefixRead	PASS
+Audit-N22_1AbsoluteSlabKernel	PASS
+N22_1AbsoluteExitWithSourceDraft	PASS
+N22_1ForwardAbsoluteExitGraphDraft	PASS
+N22_1NestedGivenStrengthenedDraft	PASS
+N22_1AbsoluteQuotientGraphDraft	FAIL
+N22_1CenterBrownianClockDraft	FAIL
+N22_1StoppedGreenCovDraft	FAIL

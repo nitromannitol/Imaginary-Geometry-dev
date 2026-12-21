@@ -1,0 +1,27 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 99G, need 20G) 03:07Z
+lq: slot 1 03:07Z cap 16G threads 2: env lean ../../board2/lead/collar/ForceEndpointCompareCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ForceEndpointCompareCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030745-3949761-lean.log
+../../board2/lead/collar/ForceEndpointCompareCombined.lean:140:53: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  g 0
+in the target expression
+  v 0 ≤ (gmap W 0 ↑p).re
+
+W v : ℝ → ℝ
+../../board2/lead/collar/ForceEndpointCompareCombined.lean:142:53: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  g 0
+in the target expression
+  (gmap W 0 ↑p).re ≤ v 0
+
+W v : ℝ → ℝ
+../../board2/lead/collar/ForceEndpointCompareCombined.lean:165:52: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  g 0
+in the target expression
+  (gmap W 0 ↑p).re ≤ v 0
+
+W v : ℝ → ℝ
+../../board2/lead/collar/ForceEndpointCompareCombined.lean:167:52: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  g 0
+in the target expression
+  v 0 ≤ (gmap W 0 ↑p).re
+
+W v : ℝ → ℝ

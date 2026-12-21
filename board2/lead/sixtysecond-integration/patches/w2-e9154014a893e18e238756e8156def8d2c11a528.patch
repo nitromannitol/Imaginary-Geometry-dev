@@ -1,0 +1,584 @@
+commit e9154014a893e18e238756e8156def8d2c11a528
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:02:30 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:02:30 2026 -0500
+
+    Prove finite hydro chart transitions and uniform rescaled test bounds.
+
+diff --git a/IGBlueprint/Lib/N59_2CompositionSobolev.lean b/IGBlueprint/Lib/N59_2CompositionSobolev.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..29e2fb217d15801308ed7bacc67dae6af018fadf
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CompositionSobolev.lean
+@@ -0,0 +1,66 @@
++import IGBlueprint.Lib.N59_2CompositionIntegral
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++open scoped SchwartzMap FourierTransform ContDiff
++open LineDeriv
++namespace IGBlueprint.Lib.N59_2
++
++/-- The third-order Fourier norm of a Jacobian-weighted chart transform is
++bounded by the original third-order Fourier norm, uniformly when the
++chart derivatives and inverse Jacobian have uniform bounds. -/
++theorem weighted_comp_H3 {g ψ : 𝓢(ℂ,ℂ)} {f w : ℂ→ℂ} {K U : Set ℂ}
++    (hK : IsCompact K) (hU : IsOpen U) (hKU : K⊆U)
++    (hS : tsupport ψ⊆K) (he : EqOn ψ (fun z => w z*g (f z)) U)
++    (hf : ContDiffOn ℝ 3 f U) (hw : ContDiffOn ℝ 3 w U)
++    (hi : InjOn f K) {D δ : ℝ} (hD : 1≤D) (hδ : 0<δ)
++    (hfD : ∀ z∈K,∀ j : ℕ,1≤j → j≤3 → ‖iteratedFDeriv ℝ j f z‖≤D)
++    (hwD : ∀ z∈K,∀ j : ℕ,j≤3 → ‖iteratedFDeriv ℝ j w z‖≤D)
++    (hdet : ∀ z∈K,δ≤|(fderiv ℝ f z).det|)
++    (hInt : Integrable (fun ξ : ℂ => (1+‖ξ‖^2)^3*‖(𝓕 g : 𝓢(ℂ,ℂ)) ξ‖^2)) :
++    (∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 ψ : 𝓢(ℂ,ℂ)) ξ‖^2) ≤
++      81*((48*D^4)^2*4/δ)*(256*(2*Real.pi)^6)*
++      (∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 g : 𝓢(ℂ,ℂ)) ξ‖^2) := by
++  let W := ∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 g : 𝓢(ℂ,ℂ)) ξ‖^2
++  let C := (48*D^4)^2*4/δ
++  have hC : 0≤C := by dsimp [C]; positivity
++  have hW : 0≤W := integral_nonneg fun _ => by positivity
++  have hD' (j : ℕ) (hj : j≤3) :
++      (∫ z : ℂ,‖iteratedFDeriv ℝ j g z‖^2)≤64*(2*Real.pi)^6*W := by
++    have h := iterated_fderiv_le_H3 hj g hInt
++    have hpow : (2:ℝ)^(2*j)≤64 := by
++      have hh : 2*j≤6 := by omega
++      have := pow_le_pow_right₀ (by norm_num : (1:ℝ)≤2) hh
++      norm_num at this ⊢
++      exact this
++    exact h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hpow (by positivity)) hW)
++  have hsum :
++      (∑ j : Fin 4,∫ z : ℂ,‖iteratedFDeriv ℝ j.val g z‖^2)≤256*(2*Real.pi)^6*W := by
++    calc
++      _ ≤ ∑ _j : Fin 4,64*(2*Real.pi)^6*W := Finset.sum_le_sum fun j _ => hD' j.val (by omega)
++      _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat]; ring
++  have hψ (j : ℕ) (hj : j≤3) :
++      (∫ z : ℂ,‖iteratedFDeriv ℝ j ψ z‖^2)≤C*(256*(2*Real.pi)^6*W) :=
++    (weighted_comp_integral_le hK hU hKU hS he hf hw hi hD hδ hfD hwD hdet hj).trans
++      (mul_le_mul_of_nonneg_left hsum hC)
++  have hline (m : Fin 3→ℂ) (hm : ∀ j,‖m j‖=1) :
++      (∫ z : ℂ,‖∂^{m} ψ z‖^2)≤∫ z : ℂ,‖iteratedFDeriv ℝ 3 ψ z‖^2 := by
++    refine integral_mono_of_nonneg (ae_of_all _ fun _ => sq_nonneg _) (iterated_fderiv_sq_integrable ψ 3)
++      (ae_of_all _ fun z => ?_)
++    change ‖∂^{m} ψ z‖^2≤‖iteratedFDeriv ℝ 3 ψ z‖^2
++    rw [SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv]
++    apply pow_le_pow_left₀ (norm_nonneg _) _ _
++    have h := (iteratedFDeriv ℝ 3 ψ z).le_opNorm m
++    simpa [hm] using h
++  have h0 : (∫ z : ℂ,‖ψ z‖^2)≤C*(256*(2*Real.pi)^6*W) := by
++    simpa only [norm_iteratedFDeriv_zero] using hψ 0 (by norm_num)
++  have h1 := (hline (fun _ => (1:ℂ)) (fun _ => norm_one)).trans (hψ 3 le_rfl)
++  have h2 := (hline (fun _ => I) (fun _ => norm_I)).trans (hψ 3 le_rfl)
++  calc
++    _ ≤ _ := cubic_weight_integral_le ψ
++    _ ≤ 27*(C*(256*(2*Real.pi)^6*W)+C*(256*(2*Real.pi)^6*W)+C*(256*(2*Real.pi)^6*W)) :=
++      mul_le_mul_of_nonneg_left (add_le_add (add_le_add h0 h1) h2) (by norm_num)
++    _ = _ := by dsimp [C,W]; ring
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2FiniteHydro.lean b/IGBlueprint/Lib/N59_2FiniteHydro.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c21883d4b1dcb3ca7b9ca1829886118164b97b0
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FiniteHydro.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.HydroCuts
++import IGBlueprint.Lib.HydroTrack
++import IGBlueprint.Lib.N17_2Window
++import IGBlueprint.Lib.N59_2HullArgument
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal
++namespace IGBlueprint.Lib.N59_2
++open IGBlueprint InteractingSLE
++
++theorem finite_halfCut_properties {A : Curve} (h0 : ∃ x : ℝ, A.start=realPt x)
++    (hA : A.trace⊆closure half\{pole}) :
++    Continuous A.halfCut.η ∧ (A.halfCut.η 0).im=0 ∧
++      ∀ t : ℝ≥0, 0≤(A.halfCut.η t).im := by
++  have hall (t : ℝ) : A.run t∈closure half\{pole} := by
++    rw [N17_2Window.run_eq]
++    let s := projIcc 0 1 zero_le_one t
++    have hs : A.run (s:ℝ)=A.rep s := by simp [Curve.run,s.property]
++    rw [←hs]
++    exact hA ⟨s,s.property,rfl⟩
++  have hfin (t : ℝ) : A.run t≠pole := fun he => (hall t).2 (by simp [he])
++  have hc : Continuous A.halfCut.η := by
++    apply continuous_iff_continuousAt.2
++    intro t
++    exact ((N4_5.continuousAt_value (hfin t)).comp
++      (N17_2Window.continuous_run A).continuousAt).comp continuous_subtype_val.continuousAt
++  have h0' : (A.halfCut.η 0).im=0 := by
++    obtain ⟨x,hx⟩ := h0
++    change (value A.start).im=0
++    rw [hx]
++    exact Complex.ofReal_im x
++  have him (t : ℝ≥0) : 0≤(A.halfCut.η t).im := by
++    have he : pt (A.halfCut.η t)=A.run t := N4_5.pt_value' (hfin t)
++    have hmem : pt (A.halfCut.η t)∈closure half := by rw [he]; exact (hall t).1
++    exact N1_1.mem_closure_half hmem
++  exact ⟨hc,h0',him⟩
++
++/-- Every finite half-plane history has the actual selected hydro map.
++The existence depends only on the compact prefix. -/
++theorem finite_halfCut_hydro {A : Curve} (h0 : ∃ x : ℝ, A.start=realPt x)
++    (hA : A.trace⊆closure half\{pole}) :
++    A.halfCut.hydro 1 (A.halfCut.cap 1) A.hydroChart := by
++  obtain ⟨hc,h0',him⟩ := finite_halfCut_properties h0 hA
++  obtain ⟨hK,f,hf⟩ := HydroTrack.exists_isHydro_track hc (t:=1) him h0'
++  exact Classical.epsilon_spec (p:=fun p : ℝ≥0×SphereMap => A.halfCut.hydro 1 p.1 p.2)
++    ⟨⟨_,f⟩,hf⟩
++
++
++theorem finite_halfCut_exterior {A : Curve} (h0 : ∃ x : ℝ, A.start=realPt x)
++    (hA : A.trace⊆closure half\{pole}) :
++    A.halfCut.exterior 1=H\fillH (A.halfCut.track 1) := by
++  exact Hydro.diff_epsilon_isFilling (N29_3.isCompact_image (finite_halfCut_properties h0 hA).1 1)
++
++theorem finite_halfCut_mapOut {A : Curve} (h0 : ∃ x : ℝ, A.start=realPt x)
++    (hA : A.trace⊆closure half\{pole}) :
++    IsMapOut (fillH (A.halfCut.track 1)) (A.halfCut.g 1) := by
++  obtain ⟨hc,h0',him⟩ := finite_halfCut_properties h0 hA
++  have hK := Hydro.isHPHull_fillH_track (t:=1) hc.continuousOn h0'.le
++  obtain ⟨g,hg⟩ := hK.exists_isMapOut
++  have hh := finite_halfCut_hydro h0 hA
++  change Hydro.IsHydro (A.halfCut.exterior 1) (A.halfCut.cap 1) A.hydroChart at hh
++  rw [finite_halfCut_exterior h0 hA] at hh
++  have he : EqOn (A.halfCut.g 1) g (H\fillH (A.halfCut.track 1)) :=
++    fun z hz => N29_3M.localCoord_inverseOn_eq_of_isMapOut hK hh hg hz
++  refine ⟨⟨hg.1.1.congr he,?_⟩,?_⟩
++  · refine ⟨fun z hz => he hz ▸ hg.1.2.mapsTo hz,?_,?_⟩
++    · intro z hz y hy hzy
++      exact hg.1.2.injOn hz hy (by simpa only [←he hz,←he hy] using hzy)
++    · intro z hz
++      obtain ⟨y,hy,hyg⟩ := hg.1.2.surjOn hz
++      exact ⟨y,hy,(he hy).trans hyg⟩
++  · refine hg.2.congr' ?_
++    filter_upwards [mem_inf_of_right (mem_principal_self (H\fillH (A.halfCut.track 1)))] with z hz
++    rw [he hz]
++
++theorem finite_halfCut_arg {A : Curve} (h0 : ∃ x : ℝ, A.start=realPt x)
++    (hA : A.trace⊆closure half\{pole}) :
++    Lift (A.halfCut.exterior 1) (A.halfCut.g 1) (A.halfCut.argDeriv 1) ∧
++      Tendsto (A.halfCut.argDeriv 1) (cocompact ℂ ⊓ 𝓟 (A.halfCut.exterior 1)) (𝓝 0) := by
++  obtain ⟨hc,h0',him⟩ := finite_halfCut_properties h0 hA
++  have hK := Hydro.isHPHull_fillH_track (t:=1) hc.continuousOn h0'.le
++  have hg := finite_halfCut_mapOut h0 hA
++  obtain ⟨a,ha,hlim⟩ := hull_argument_exists hK hg
++  change Lift (H\fillH (A.halfCut.track 1)) (A.halfCut.g 1) a at ha
++  change Tendsto a (cocompact ℂ ⊓ 𝓟 (H\fillH (A.halfCut.track 1))) (𝓝 0) at hlim
++  rw [←finite_halfCut_exterior h0 hA] at ha hlim
++  exact Classical.epsilon_spec (p:=fun α => Lift (A.halfCut.exterior 1) (A.halfCut.g 1) α ∧
++    Tendsto α (cocompact ℂ ⊓ 𝓟 (A.halfCut.exterior 1)) (𝓝 0)) ⟨a,ha,hlim⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MapSimple.lean b/IGBlueprint/Lib/N59_2MapSimple.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..110175800aeffc6dab7bf9d866a1aba7d085e2b2
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MapSimple.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N74_1Prop
++import IGBlueprint.Lib.N4_5B
++import IGBlueprint.Lib.N15_1Simple
++import IGBlueprint.Lib.N7_1Curve
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology
++namespace IGBlueprint.Lib.N59_2
++open IGBlueprint.Lib.N4_3Rep
++local notation "I" => unitInterval
++
++/-- The normalized representative of the image of a simple curve remains
++simple under an injective continuous map. -/
++theorem map_simple {A : Curve} (hA : A.Simple) {f : Sph→Sph}
++    (hf : Continuous f) (hi : Injective f) : (A.map f).Simple := by
++  let F := f ∘ A.run
++  have hF : ContinuousOn F I := hf.comp_continuousOn (N1_2.continuousOn_run A)
++  let p := N5_2.rawOf F
++  have hp : ∀ u : I,p u=F u := N1_2.ofFun_spec hF
++  have hpI : Injective p := by
++    intro u v huv
++    apply Subtype.ext
++    exact hA u.2 v.2 (hi ((hp u).symm.trans (huv.trans (hp v))))
++  have hL : 0<Curve.clock p 1 := by
++    rcases (clock_nonneg p 1).lt_or_eq with h|h
++    · exact h
++    · have he := eq_of_clock_eq p (zero_le_one : (0:I)≤1) (by rw [clock_zero,←h])
++      exact (zero_ne_one (hpI he)).elim
++  intro s hs t ht he
++  obtain ⟨u,hu⟩ := Phi_surj p hL ⟨s,hs⟩
++  obtain ⟨v,hv⟩ := Phi_surj p hL ⟨t,ht⟩
++  have hu' := N5_2.run_Phi hF hL u
++  have hv' := N5_2.run_Phi hF hL v
++  change (A.map f).run (Phi p u : ℝ)=F u at hu'
++  change (A.map f).run (Phi p v : ℝ)=F v at hv'
++  rw [hu] at hu'
++  rw [hv] at hv'
++  have he' : p u=p v := (hp u).trans (hu'.symm.trans (he.trans (hv'.trans (hp v).symm)))
++  have huv : u=v := hpI he'
++  exact congrArg Subtype.val (hu.symm.trans ((congrArg (Phi p) huv).trans hv))
++
++/-- Under global injectivity, the interior trace also maps exactly. -/
++theorem map_openTrace {A : Curve} (hA : A.Simple) {f : Sph→Sph}
++    (hf : Continuous f) (hi : Injective f) : (A.map f).openTrace=f '' A.openTrace := by
++  have hs := map_simple hA hf hi
++  obtain ⟨h0,h1⟩ := N74_1Prop.start_finish_map hA hf hi
++  have htrace (c : Curve) (hc : c.Simple) : c.openTrace=c.trace\{c.start,c.finish} := by
++    ext y
++    constructor
++    · rintro ⟨t,ht,rfl⟩
++      refine ⟨⟨t,⟨ht.1.le,ht.2.le⟩,rfl⟩,?_⟩
++      rintro (h|h)
++      · exact ht.1.ne' (hc ⟨ht.1.le,ht.2.le⟩ unitInterval.zero_mem h)
++      · exact ht.2.ne (hc ⟨ht.1.le,ht.2.le⟩ unitInterval.one_mem h)
++    · rintro ⟨⟨t,ht,rfl⟩,h⟩
++      refine ⟨t,⟨lt_of_le_of_ne ht.1 (fun he => h (Or.inl (by rw [←he];rfl))),
++        lt_of_le_of_ne ht.2 (fun he => h (Or.inr (by rw [he];rfl)))⟩,rfl⟩
++  rw [htrace (A.map f) hs,htrace A hA,N7_1C.trace_map A hf,h0,h1,image_sdiff hi]
++  simp
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MobiusSphere.lean b/IGBlueprint/Lib/N59_2MobiusSphere.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d47f1e319e8e96aa696703077e1ab1480529e48f
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MobiusSphere.lean
+@@ -0,0 +1,145 @@
++import IGBlueprint.Lib.N59_2DeckSphere
++import IGBlueprint.Lib.N74_1Prop
++import IGBlueprint.Lib.N5_2L
++import IGBlueprint.Lib.N7_1Curve
++import QuantumZipper.Proofs.Complex.BasicsCayley
++import QuantumZipper.Proofs.Complex.BasicsAutomorphisms
++import IGBlueprint.Lib.Hydro
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology Complex
++open QuantumZipper.CA
++namespace IGBlueprint.Lib.N59_2
++
++/-- The sphere extension of the ordinary real fractional-linear map. -/
++def mobiusSphere (a b c d : ℝ) : SphereMap :=
++  if c=0 then translate ((b/d:ℝ):ℂ) ∘ dilation (a/d)
++  else translate ((a/c:ℝ):ℂ) ∘ dilation ((a*d-b*c)/c^2) ∘ exchange ∘ translate ((d/c:ℝ):ℂ)
++
++theorem mobiusSphere_continuous {a b c d : ℝ} (hdet : 0<a*d-b*c) :
++    Continuous (mobiusSphere a b c d) := by
++  unfold mobiusSphere
++  split
++  · rename_i hc
++    have hd : d≠0 := by intro h; simp [hc,h] at hdet
++    have ha : a≠0 := by intro h; simp [hc,h] at hdet
++    exact (N30_2Trace.continuous_translate _).comp (N1_1.continuous_dilation' (div_ne_zero ha hd))
++  · rename_i hc
++    have hq : (a*d-b*c)/c^2≠0 := div_ne_zero hdet.ne' (pow_ne_zero _ hc)
++    exact (N30_2Trace.continuous_translate _).comp
++      ((N1_1.continuous_dilation' hq).comp (N17_2Rev.continuous_exchange.comp (N30_2Trace.continuous_translate _)))
++
++theorem mobiusSphere_injective {a b c d : ℝ} (hdet : 0<a*d-b*c) :
++    Injective (mobiusSphere a b c d) := by
++  unfold mobiusSphere
++  split
++  · rename_i hc
++    have hd : d≠0 := by intro h; simp [hc,h] at hdet
++    have ha : a≠0 := by intro h; simp [hc,h] at hdet
++    exact (N5_2L.translate_injective _).comp (N74_1Prop.injective_dilation (div_ne_zero ha hd))
++  · rename_i hc
++    have hq : (a*d-b*c)/c^2≠0 := div_ne_zero hdet.ne' (pow_ne_zero _ hc)
++    exact (N5_2L.translate_injective _).comp ((N74_1Prop.injective_dilation hq).comp
++      (N7_1C.exchange_injective.comp (N5_2L.translate_injective _)))
++
++theorem mobiusSphere_pt {a b c d : ℝ} (hdet : 0<a*d-b*c) {z : ℂ}
++    (hz : (c:ℂ)*z+d≠0) :
++    mobiusSphere a b c d (pt z)=pt (realMobius a b c d z) := by
++  unfold mobiusSphere
++  split
++  · rename_i hc
++    have hd : d≠0 := by intro h; simp [hc,h] at hdet
++    have hD : (d:ℂ)≠0 := by exact_mod_cast hd
++    change pt (((a/d:ℝ):ℂ)*z+(b/d:ℝ))=pt (realMobius a b c d z)
++    congr 1
++    unfold realMobius
++    push_cast
++    rw [hc]
++    simp
++    field_simp [hD] <;> ring
++  · rename_i hc
++    have hC : (c:ℂ)≠0 := by exact_mod_cast hc
++    have hden : z+(d/c:ℝ)≠0 := by
++      intro he
++      apply hz
++      push_cast at he
++      have := congrArg (fun w : ℂ => (c:ℂ)*w) he
++      field_simp [hC] at this
++      simpa [mul_add,mul_comm,mul_assoc] using this
++    change (translate ((a/c:ℝ):ℂ) ∘ dilation ((a*d-b*c)/c^2) ∘ exchange) (pt (z+(d/c:ℝ)))=_
++    rw [Function.comp_apply,Function.comp_apply,N6_3.exchange_pt hden]
++    change pt (((((a*d-b*c)/c^2:ℝ):ℂ))*(-(z+(d/c:ℝ))⁻¹)+(a/c:ℝ))=_
++    congr 1
++    unfold realMobius
++    push_cast at *
++    field_simp [hC,hz,hden] <;> ring
++
++theorem mobiusSphere_mapsTo_half {a b c d : ℝ} (hdet : 0<a*d-b*c) :
++    BijOn (mobiusSphere a b c d) half half := by
++  refine ⟨?_,(mobiusSphere_injective hdet).injOn,?_⟩
++  · rintro _ ⟨z,hz,rfl⟩
++    rw [mobiusSphere_pt hdet (realMobius_denom_ne_zero hdet hz)]
++    exact ⟨_,realMobius_mem_H hdet hz,rfl⟩
++  · rintro _ ⟨z,hz,rfl⟩
++    obtain ⟨w,hw,he⟩ := (bijOn_realMobius_H hdet).surjOn hz
++    exact ⟨pt w,⟨w,hw,rfl⟩,by rw [mobiusSphere_pt hdet (realMobius_denom_ne_zero hdet hw),he]⟩
++
++theorem mobiusSphere_bijOn_closure {a b c d : ℝ} (hdet : 0<a*d-b*c) :
++    BijOn (mobiusSphere a b c d) (closure half) (closure half) := by
++  have h := mobiusSphere_mapsTo_half hdet
++  have hc := mobiusSphere_continuous hdet
++  have hi := mobiusSphere_injective hdet
++  have hs : half⊆mobiusSphere a b c d '' closure half := fun y hy => by
++    obtain ⟨x,hx,rfl⟩ := h.surjOn hy
++    exact mem_image_of_mem _ (subset_closure hx)
++  have hClosed : IsClosed (mobiusSphere a b c d '' closure half) := (isClosed_closure.isCompact.image hc).isClosed
++  exact ⟨h.mapsTo.closure hc,hi.injOn,closure_minimal hs hClosed⟩
++
++/-- Equality of two extended chart maps on the interior determines their
++values at all the real accesses. -/
++theorem extended_comp_agree {f f' : SphereMap} {U V : Region} (hf : Extended f half U)
++    (hf' : Extended f' half V) {T : SphereMap} (hT : Continuous T)
++    {a b c d : ℝ} (hdet : 0<a*d-b*c)
++    (he : EqOn (f' ∘ mobiusSphere a b c d) (T ∘ f) half) :
++    EqOn (f' ∘ mobiusSphere a b c d) (T ∘ f) (closure half) := by
++  exact he.of_subset_closure (hf'.2.comp (mobiusSphere_continuous hdet).continuousOn
++    (mobiusSphere_bijOn_closure hdet).mapsTo) (hT.comp_continuousOn hf.2) subset_closure subset_rfl
++
++/-- The transition between two extended hydro charts is a real Möbius
++map whenever the physical exterior map is a conformal bijection. -/
++theorem hydro_transition_mobius {E E' : Set ℂ} {cap cap' : NNReal}
++    {f f' T : SphereMap} (hf : Hydro.IsHydro E cap f)
++    (hf' : Hydro.IsHydro E' cap' f') (hT : Continuous T)
++    {g' : ℂ→ℂ} (hg' : DifferentiableOn ℂ g' E')
++    (hgb : BijOn g' E' H)
++    (hinv : ∀ z∈E',localCoord f' (g' z)=z)
++    (hTf : DifferentiableOn ℂ (localCoord T) E)
++    (hTb : BijOn (localCoord T) E E')
++    (hfinite : ∀ z∈E,T (pt z)≠pole) :
++    ∃ a b c d : ℝ, 0<a*d-b*c ∧
++      EqOn (f' ∘ mobiusSphere a b c d) (T ∘ f) (closure half) := by
++  have hfb := Hydro.isConformalBijection_localCoord hf.1.1
++  have hfb' := Hydro.isConformalBijection_localCoord hf'.1.1
++  let M := g' ∘ localCoord T ∘ localCoord f
++  have hMd : DifferentiableOn ℂ M H :=
++    hg'.comp (hTf.comp hfb.1 hfb.2.mapsTo) (hTb.mapsTo.comp hfb.2.mapsTo)
++  have hMb : BijOn M H H := hgb.comp (hTb.comp hfb.2)
++  obtain ⟨a,b,c,d,hdet,he⟩ := exists_realMobius_of_bijOn_H hMd hMb
++  refine ⟨a,b,c,d,hdet,extended_comp_agree hf.1 hf'.1 hT hdet ?_⟩
++  rintro _ ⟨z,hz,rfl⟩
++  rw [Function.comp_apply,mobiusSphere_pt hdet (realMobius_denom_ne_zero hdet hz),←he hz]
++  have hF : f (pt z)=pt (localCoord f z) := by
++    obtain ⟨w,hw,heq⟩ := hf.1.1.2.2.1.mapsTo (show pt z∈half from ⟨z,hz,rfl⟩)
++    rw [Hydro.localCoord_pt heq.symm]
++    exact heq.symm
++  have hM : f' (pt (M z))=pt (localCoord f' (M z)) := by
++    obtain ⟨w,hw,heq⟩ := hf'.1.1.2.2.1.mapsTo (show pt (M z)∈half from ⟨_,hMb.mapsTo hz,rfl⟩)
++    rw [Hydro.localCoord_pt heq.symm]
++    exact heq.symm
++  rw [hM,Function.comp_apply,hF]
++  change pt (localCoord f' (g' (localCoord T (localCoord f z))))=T (pt (localCoord f z))
++  rw [hinv _ (hTb.mapsTo (hfb.2.mapsTo hz))]
++  exact N4_5.pt_value' (hfinite _ (hfb.2.mapsTo hz))
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ParametricBounds.lean b/IGBlueprint/Lib/N59_2ParametricBounds.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e77b0d4c8f9a71741e154436bea260ad51899d21
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ParametricBounds.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N28_3SmoothProfiles
++import Mathlib.Analysis.Calculus.ContDiff.Bounds
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Function Metric
++open scoped ContDiff
++namespace IGBlueprint.Lib.N59_2
++
++/-- A smooth chart on an open neighborhood of a compact parameter-spatial
++set has uniformly bounded derivatives in the spatial variable. -/
++theorem compact_parameter_derivatives {F : (ℝ × ℂ) → ℂ} {O S : Set (ℝ × ℂ)}
++    (hO : IsOpen O) (hS : IsCompact S) (hSO : S⊆O) (hF : ContDiffOn ℝ ∞ F O)
++    (n : ℕ) :
++    ∃ D : ℝ, 0≤D ∧ ∀ (t : ℝ) (z : ℂ), (t,z)∈S → ‖iteratedFDeriv ℝ n (fun w => F (t,w)) z‖≤D := by
++  obtain ⟨δ,hδ,hδO⟩ := hS.exists_cthickening_subset_open hO hSO
++  -- Choose the cutoff equal to one on a neighborhood, not only on S.
++  obtain ⟨δ',hδ',hδ'S⟩ := hS.exists_cthickening_subset_open
++    (Metric.isOpen_thickening (δ:=δ) (E:=S)) (Metric.self_subset_thickening hδ S)
++  let K := Metric.cthickening δ' S
++  have hK : IsCompact K := hS.cthickening
++  obtain ⟨η,hη,-,hηsupp,hη1⟩ := exists_contDiff_support_eq_eq_one_iff
++    (n:=(⊤:ℕ∞)) (Metric.isOpen_thickening (δ:=δ) (E:=S)) hK.isClosed hδ'S
++  have hηO : tsupport η⊆O := by
++    rw [tsupport,hηsupp]
++    exact (Metric.closure_thickening_subset_cthickening δ S).trans hδO
++  let G (p : ℝ × ℂ) := (η p:ℂ)*F p
++  have hG : ContDiff ℝ ∞ G := by
++    rw [contDiff_iff_contDiffAt]
++    intro p
++    by_cases hp : p∈O
++    · exact ((Complex.ofRealCLM.contDiff.comp hη).contDiffOn.mul hF).contDiffAt (hO.mem_nhds hp)
++    · have hzero : G =ᶠ[𝓝 p] 0 := by
++        filter_upwards [isClosed_closure.isOpen_compl.mem_nhds (fun hp' => hp (hηO hp'))] with q hq
++        simp [G,image_eq_zero_of_notMem_tsupport hq]
++      exact contDiffAt_const.congr_of_eventuallyEq hzero
++  obtain ⟨D,hD⟩ := (hS.image (hG.continuous_iteratedFDeriv (by exact_mod_cast le_top))).isBounded.exists_norm_le
++  refine ⟨max D 0,le_max_right _ _,fun t z hz => ?_⟩
++  have hloc : (fun w => F (t,w)) =ᶠ[𝓝 z] fun w => G (t,w) := by
++    have hS' : (t,z)∈Metric.thickening δ' S := Metric.self_subset_thickening hδ' S hz
++    have hmem : ∀ᶠ w in 𝓝 z,(t,w)∈Metric.thickening δ' S :=
++      (continuous_const.prodMk continuous_id).continuousAt.eventually_mem
++        (Metric.isOpen_thickening.mem_nhds hS')
++    filter_upwards [hmem] with w hw
++    have he := (hη1 (t,w)).1 (Metric.thickening_subset_cthickening _ _ hw)
++    simp [G,he]
++  rw [(hloc.iteratedFDeriv ℝ n).eq_of_nhds]
++  let J := ContinuousLinearMap.inr ℝ ℝ ℂ
++  have hshift : ContDiff ℝ ∞ (fun p : ℝ × ℂ => G (p+(t,0))) := hG.comp (contDiff_id.add contDiff_const)
++  have he : (fun w => G (t,w))=(fun p : ℝ × ℂ => G (p+(t,0)))∘J := by
++    funext w
++    simp [J]
++  rw [he,J.iteratedFDeriv_comp_right hshift z (by exact_mod_cast le_top),iteratedFDeriv_comp_add_right]
++  simp only [J,ContinuousLinearMap.inr_apply,Prod.mk_add_mk,zero_add,add_zero]
++  have hJ : ‖J‖≤1 := ContinuousLinearMap.norm_inr_le_one ℝ ℝ ℂ
++  have hprod : (∏ _ : Fin n,‖J‖)≤1 := by
++    rw [Finset.prod_const,Finset.card_fin]
++    exact pow_le_one₀ (norm_nonneg _) hJ
++  calc
++    _ ≤ ‖iteratedFDeriv ℝ n G (t,z)‖*(∏ _ : Fin n,‖J‖) :=
++      (iteratedFDeriv ℝ n G (t,z)).norm_compContinuousLinearMap_le _
++    _ ≤ max D 0*1 := mul_le_mul ((hD _ (mem_image_of_mem _ hz)).trans (le_max_left _ _)) hprod (by positivity) (le_max_right _ _)
++    _ = _ := mul_one _
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2RescaleTest.lean b/IGBlueprint/Lib/N59_2RescaleTest.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2519ed8aa02f052355474fc7c3fbbe5ff276816
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2RescaleTest.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N59_2ThinMass
++import IGBlueprint.Lib.N59_2VerticalChart
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology MeasureTheory Complex
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++/-- Undo a vertical thin-test scaling on an actual compact smooth test. -/
++def rescaleTest {U : Window} (φ : Test U) {d : ℝ} (hd : 0<d) : PlaneTest := by
++  let f (z : ℂ) := d⁻¹*φ (verticalScale d⁻¹ (inv_ne_zero hd.ne') z)
++  have hdiff : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f :=
++    contDiff_const.mul (φ.contDiff.comp (verticalScale d⁻¹ (inv_ne_zero hd.ne')).toContinuousLinearMap.contDiff)
++  let K := verticalScale d hd.ne' '' tsupport φ
++  have hK : IsCompact K := φ.hasCompactSupport.image (verticalScale d hd.ne').continuous
++  have hs : Function.support f⊆K := by
++    intro z hz
++    refine ⟨verticalScale d⁻¹ (inv_ne_zero hd.ne') z,subset_tsupport _ (fun h => hz (by change d⁻¹*φ (verticalScale d⁻¹ (inv_ne_zero hd.ne') z)=0; rw [h,mul_zero])),?_⟩
++    apply Complex.ext <;> simp [←mul_assoc,hd.ne']
++  exact ⟨f,hdiff,hK.of_isClosed_subset isClosed_closure (closure_minimal hs hK.isClosed),subset_univ _⟩
++
++theorem rescaleTest_apply {U : Window} (φ : Test U) {d : ℝ} (hd : 0<d) (z : ℂ) :
++    rescaleTest φ hd z=d⁻¹*φ (verticalScale d⁻¹ (inv_ne_zero hd.ne') z) := rfl
++
++theorem rescaleTest_thin {U : Window} (φ : Test U) {d : ℝ} (hd : 0<d) (z : ℂ) :
++    d*rescaleTest φ hd ((z.re:ℂ)+(d*z.im:ℝ)*I)=φ z := by
++  have hz : ((z.re:ℂ)+(d*z.im:ℝ)*I)=verticalScale d hd.ne' z := by
++    apply Complex.ext <;> simp
++  rw [hz,rescaleTest_apply]
++  have he : verticalScale d⁻¹ (inv_ne_zero hd.ne') (verticalScale d hd.ne' z)=z := by
++    apply Complex.ext <;> simp [←mul_assoc,hd.ne']
++  rw [he,←mul_assoc,mul_inv_cancel₀ hd.ne',one_mul]
++
++theorem rescaleTest_mass {U : Window} (φ : Test U) {d : ℝ} (hd : 0<d) :
++    (∫ z : ℂ,rescaleTest φ hd z)=∫ z : ℂ,φ z := by
++  rw [←thin_mass (rescaleTest φ hd) hd]
++  exact integral_congr_ae (ae_of_all _ (rescaleTest_thin φ hd))
++
++theorem rescaleTest_support {U : Window} (φ : Test U) {d : ℝ} (hd : 0<d) :
++    tsupport (rescaleTest φ hd)⊆verticalScale d hd.ne' '' tsupport φ := by
++  apply closure_minimal
++  · intro z hz
++    refine ⟨verticalScale d⁻¹ (inv_ne_zero hd.ne') z,subset_tsupport _ (fun h => hz (by rw [rescaleTest_apply,h,mul_zero])),?_⟩
++    apply Complex.ext <;> simp [←mul_assoc,hd.ne']
++  · exact (φ.hasCompactSupport.image (verticalScale d hd.ne').continuous).isClosed
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2VerticalChart.lean b/IGBlueprint/Lib/N59_2VerticalChart.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..52e2a04904eb86e54a7c214f91aac619907fecaa
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2VerticalChart.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N28_3BoundaryRescale
++import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
++import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology Complex
++open scoped ContDiff
++namespace IGBlueprint.Lib.N59_2
++
++open N28_3
++
++theorem verticalScale_mul {r s : ℝ} (hr : r≠0) (hs : s≠0) (z : ℂ) :
++    verticalScale r hr (verticalScale s hs z)=verticalScale (r*s) (mul_ne_zero hr hs) z := by
++  apply Complex.ext <;> simp [mul_assoc]
++
++theorem verticalScale_one (z : ℂ) : verticalScale 1 one_ne_zero z=z := by
++  apply Complex.ext <;> simp
++
++/-- Exact directional derivatives of the rescaled holomorphic chart.
++Every vertical direction introduces a factor of the strip height. -/
++theorem rescaled_chart_derivative {F : ℂ→ℂ} {r : ℝ} (hr : r≠0) (z : ℂ) (n : ℕ)
++    (hF : ContDiffAt ℂ n F (verticalScale r hr z)) (m : Fin n→ℂ) :
++    iteratedFDeriv ℝ n (fun w => verticalScale r⁻¹ (inv_ne_zero hr) (F (verticalScale r hr w))) z m =
++      verticalScale r⁻¹ (inv_ne_zero hr) ((∏ j, verticalScale r hr (m j))*iteratedDeriv n F (verticalScale r hr z)) := by
++  let E := verticalScale r hr
++  let E' := verticalScale r⁻¹ (inv_ne_zero hr)
++  change iteratedFDeriv ℝ n (E' ∘ (F ∘ E)) z m = _
++  rw [E'.iteratedFDeriv_comp_left]
++  have he := E.iteratedFDerivWithin_comp_right F (s:=univ) uniqueDiffOn_univ (x:=z) (mem_univ _) n
++  simp only [preimage_univ,iteratedFDerivWithin_univ] at he
++  rw [he]
++  simp only [ContinuousLinearMap.compContinuousMultilinearMap_coe,ContinuousMultilinearMap.compContinuousLinearMap_apply]
++  have h := hF.restrictScalars_iteratedFDeriv (𝕜:=ℝ)
++  rw [←h]
++  change E' ((iteratedFDeriv ℂ n F (E z)) (fun j => E (m j))) = _
++  rw [iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod,smul_eq_mul]
++
++theorem verticalScale_norm_le {r : ℝ} (hr : 0<r) (hr1 : r≤1) (z : ℂ) :
++    ‖verticalScale r hr.ne' z‖≤‖z‖ := by
++  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1
++  rw [←normSq_eq_norm_sq,←normSq_eq_norm_sq,normSq_apply,normSq_apply]
++  simp only [verticalScale_re,verticalScale_im]
++  have h := mul_le_mul_of_nonneg_right (mul_le_mul hr1 hr1 hr.le zero_le_one) (sq_nonneg z.im)
++  nlinarith
++
++theorem verticalScale_inv_norm_le {r : ℝ} (hr : 0<r) (hr1 : r≤1) (z : ℂ) :
++    ‖verticalScale r⁻¹ (inv_ne_zero hr.ne') z‖≤r⁻¹*‖z‖ := by
++  apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).1
++  rw [mul_pow,←normSq_eq_norm_sq,←normSq_eq_norm_sq,normSq_apply,normSq_apply]
++  simp only [verticalScale_re,verticalScale_im]
++  have hi : (1:ℝ)≤r⁻¹ := (one_le_inv₀ hr).2 hr1
++  have h := mul_le_mul_of_nonneg_right (mul_le_mul hi hi zero_le_one (by positivity)) (sq_nonneg z.re)
++  nlinarith
++
++end IGBlueprint.Lib.N59_2

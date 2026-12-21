@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1InitialModeLocalization
+#print axioms IGBlueprint.Lib.N22_1.initial_mode_localization

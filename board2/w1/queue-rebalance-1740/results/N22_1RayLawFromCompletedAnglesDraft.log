@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RayLawFromCompletedAnglesDraft.lean:65:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RayLawFromCompletedAnglesDraft.lean:69:30: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableEq (RealPathCode × RealPathCode)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RayLawFromCompletedAnglesDraft.lean:69:9: error: Tactic `rcases` failed: `x✝ : ?m.562` is not an inductive datatype

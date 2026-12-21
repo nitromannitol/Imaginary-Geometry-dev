@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CompletedInnovationRead
+#print axioms IGBlueprint.Lib.N22_1.measurable_real_innovation

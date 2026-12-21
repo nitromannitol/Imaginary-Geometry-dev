@@ -1,0 +1,197 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:59:2: error: Type mismatch: After simplification, term
+  hz
+ has type
+  0 ∈ QuantumZipper.H
+but is expected to have type
+  False
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:92:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:125:10: error: Type mismatch: After simplification, term
+  hd
+ has type
+  w = b.word k 0 0
+but is expected to have type
+  w ∈ {w | w = b.word k 0 0}
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:127:52: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSingletonClass N42_1OutwardCode.WordCode
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:138:17: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  DistOn.measurableSpace hWin
+inferred
+  readSigma b.law (Outward.info ∘ Outward.initial k b)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:157:2: error: unsolved goals
+case refine_3
+k : ℝ
+hk : flowing k
+b : Steps
+hb : b.valid
+P : Measure (Fld hWin) := b.law
+hmi : LocallyIntegrableOn b.mean H ℙ
+this : IsProbabilityMeasure P
+Z : HField → WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph) := Outward.info ∘ Outward.initial k b
+z : WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph) := Z 0
+hZ : Z = fun x => z
+hZm : Measurable Z
+hA : ∀ (g : HField), H \ (Outward.initial k b g).state.past.finiteTrace = H
+hY :
+  (fun g => (Z g, (Outward.initial k b g).state.w, (Outward.initial k b g).state.last)) = fun x => (z, b.word k 0 0, 0)
+hactive : (fun g => shift (Outward.initial k b g).state.h ((Outward.initial k b g).state.last * chi k)) = id
+n : ℕ
+v : Fin n → HTest
+hv : OrthonormalTests v
+g : Fld hWin
+hs : ∀ (i : Fin n), tsupport ⇑(v i) ⊆ H \ (Outward.initial k b g).state.past.finiteTrace
+⊢ z = (Outward.initial k b g).info
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:164:13: warning: This simp argument is unused:
+  show Z g = z from congrFun hZ g
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hs]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N42_1InitialLaw.initial_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_open' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_cutLaw' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:191:27: error: Application type mismatch: The argument
+  he
+has type
+  A =ᵐ[P] B
+but is expected to have type
+  0 = ?m.53
+in the application
+  Eq.trans hEq he
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:204:64: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:220:56: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  A f x
+in the target expression
+  (fun ω => charGaussian ((M ω) φ) (greenCov ((fun h => H \ (f h).state.past.finiteTrace) ω) ⇑φ ⇑φ)) x =
+    (fun ω => charGaussian ((M ω) φ) (greenCov (A g ω) ⇑φ ⇑φ)) x
+
+k : ℝ
+b : Steps
+f g : HField → Outward
+he : f =ᵐ[b.law] g
+P : Measure (Fld hWin) := b.law
+Z : (HField → Outward) → HField → WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph) := fun f => Outward.info ∘ f
+Y : (HField → Outward) → HField → (WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph)) × Word × ℝ :=
+  fun f x => (Z f x, (f x).state.w, (f x).state.last)
+X : (HField → Outward) → HField → Fld hWin := fun f x => shift (f x).state.h ((f x).state.last * chi k)
+A : (HField → Outward) → HField → Set ℂ := fun f x => H \ (f x).state.past.finiteTrace
+E : (HField → Outward) → Set HField := fun f => {x | (f x).state.done = false}
+hZ : Z f =ᵐ[P] Z g
+hE : E f =ᵐ[P] E g
+hQ : P.restrict (E f) = P.restrict (E g)
+hY : Y f =ᵐ[P.restrict (E f)] Y g
+hX : X f =ᵐ[P.restrict (E f)] X g
+hA : A f =ᵐ[P] A g
+hG : readSigma P (Z f) = readSigma P (Z g)
+hRec : Recovers b.law id (Outward.info ∘ f)
+hGiven :
+  Given (b.law.restrict {h | (f h).state.done = false})
+    (fun h => ((Outward.info ∘ f) h, (f h).state.w, (f h).state.last))
+    (fun h => shift (f h).state.h ((f h).state.last * chi k)) fun z => z.2.1.field k
+hProj :
+  ∀ (n : ℕ) (v : Fin n → HTest),
+    OrthonormalTests v →
+      let safe := fun h => ∀ (i : Fin n), tsupport ⇑(v i) ⊆ (fun h => H \ (f h).state.past.finiteTrace) h;
+      Recovers b.law (remainder v b.mean) fun h => if safe h then some ((Outward.info ∘ f) h) else none
+M : Fld hWin → Fld hWin
+hMean : GreenGiven b.law (readSigma b.law (Outward.info ∘ f)) id M fun h => H \ (f h).state.past.finiteTrace
+hHarm : ∀ᵐ (h : Fld hWin) ∂b.law, HarmonicDist (M h) ((fun h => H \ (f h).state.past.finiteTrace) h)
+φ : Test hWin
+x : Fld hWin
+hx : A f x = A g x
+⊢ (fun ω => charGaussian ((M ω) φ) (greenCov ((fun h => H \ (f h).state.past.finiteTrace) ω) ⇑φ ⇑φ)) x =
+    (fun ω => charGaussian ((M ω) φ) (greenCov (A g ω) ⇑φ ⇑φ)) x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:222:4: error: Type mismatch: After simplification, term
+  hx
+ has type
+  HarmonicDist (M x) (H \ (f x).state.past.finiteTrace)
+but is expected to have type
+  HarmonicDist (M x) (H \ (g x).state.past.finiteTrace)
+'IGBlueprint.Lib.N42_1CutLawCongr.cutLaw_congr' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:255:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:261:9: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:283:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:283:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:289:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:289:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:291:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:291:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if c.state.runs k i.θ then ?m.159 else ?m.160
+in the target expression
+  (match some i with
+        | none => c
+        | some i => if c.state.runs k i.θ then c.flow k i else c.goAlong k i).state.done =
+    false
+
+case pos
+k : ℝ
+u : BoundaryPlan
+hu : u.complete
+c : Outward
+hc : c.state.done = false → c.index < List.length u
+he : ¬c.ended u
+hci : c.index < List.length u
+i : BoundaryTurn
+hd :
+  (match some i with
+        | none => c
+        | some i => if c.state.runs k i.θ then c.flow k i else c.goAlong k i).state.done =
+    false
+hi : u[c.index]? = some i
+ht : c.index + 1 = List.length u → i.through
+hr : c.state.runs k i.θ
+⊢ (match some i with
+      | none => c
+      | some i => if c.state.runs k i.θ then c.flow k i else c.goAlong k i).index <
+    List.length u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:294:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/InitialAndCongruence.lean:294:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if c.state.runs k i.θ then ?m.164 else ?m.165
+in the target expression
+  (match some i with
+        | none => c
+        | some i => if c.state.runs k i.θ then c.flow k i else c.goAlong k i).state.done =
+    false
+
+case neg
+k : ℝ
+u : BoundaryPlan
+hu : u.complete
+c : Outward
+hc : c.state.done = false → c.index < List.length u
+he : ¬c.ended u
+hci : c.index < List.length u
+i : BoundaryTurn
+hd :
+  (match some i with
+        | none => c
+        | some i => if c.state.runs k i.θ then c.flow k i else c.goAlong k i).state.done =
+    false
+hi : u[c.index]? = some i
+ht : c.index + 1 = List.length u → i.through
+hr : ¬c.state.runs k i.θ
+⊢ (match some i with
+      | none => c
+      | some i => if c.state.runs k i.θ then c.flow k i else c.goAlong k i).index <
+    List.length u
+'IGBlueprint.Lib.N42_1CompleteFlag.done_of_ended' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Result.result_eq_atStage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Result.rank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Result.rank_lt_of_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Result.rank_lt_of_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Result.rank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UniformTermination.uniform_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UniformTermination.result_cutLaw' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

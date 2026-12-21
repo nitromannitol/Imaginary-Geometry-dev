@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N62_4.normalized_transition_lift' depends on axioms: [propext, Classical.choice, Quot.sound]

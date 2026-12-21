@@ -1,0 +1,199 @@
+diff --git a/IGBlueprint/Lib/N29_4FieldMoments.lean b/IGBlueprint/Lib/N29_4FieldMoments.lean
+new file mode 100644
+index 00000000..1d673be9
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4FieldMoments.lean
+@@ -0,0 +1,31 @@
++import IGBlueprint.Fields
++import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint
++
++/-- Every fixed field test of the actual GFF has all finite moments. -/
++theorem gff_test_memLp {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {h : Ω → HField}
++    {m : ℂ → ℝ} (hh : GFF P h m) (φ : HTest) {p : ℝ≥0∞} (hp : p ≠ ∞) :
++    MemLp (fun ω => h ω φ) p P := by
++  letI : IsProbabilityMeasure P := hh.1
++  have hL := (hh.2.2.gaussian.hasGaussianLaw_eval φ).memLp hp
++  exact (hL.add (memLp_const (∫ z, m z*φ z))).ae_eq (ae_of_all _ fun ω => by simp)
++
++/-- The product of two tested field values is square integrable, as required
++by the reverse-martingale transfer of conditional second moments. -/
++theorem gff_product_memLp_two {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {h : Ω → HField} {m : ℂ → ℝ} (hh : GFF P h m) (φ ψ : HTest) :
++    MemLp (fun ω => h ω φ*h ω ψ) 2 P := by
++  letI : ENNReal.HolderTriple (4 : ℝ≥0∞) 4 2 := ⟨by
++    have h : (4⁻¹ + 4⁻¹ : ℝ≥0) = 2⁻¹ := by norm_num
++    simpa [ENNReal.coe_inv (by norm_num : (4 : ℝ≥0) ≠ 0),ENNReal.coe_inv_two] using congrArg (fun x : ℝ≥0 => (x : ℝ≥0∞)) h⟩
++  exact (gff_test_memLp hh ψ (p := 4) (by norm_num)).mul' (gff_test_memLp hh φ (p := 4) (by norm_num))
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4HighMoments.lean b/IGBlueprint/Lib/N29_4HighMoments.lean
+new file mode 100644
+index 00000000..9b53f4b5
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4HighMoments.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N29_4ShiftRead
++import IGBlueprint.Lib.N29_4GreenDiagonal
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal ComplexConjugate
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The high-point force mean is continuous on a bounded prefix window
++for any continuous driver and a constant height shift. -/
++theorem high_force_time_continuous {a : HalfPath} (ha : a.valid) (q : ℝ) {w : Word} (hw : w.legal)
++    (b e : ℝ) {W : ℝ≥0 → ℝ} (hW : Continuous W) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 8*R < r) :
++    ContinuousOn (fun t => a.forceMean q w b t (W t) e (r*I)) (Iic T) := by
++  have harg := high_mark_arg_continuous ha hR hK hr hW.continuousOn
++  have hA := (high_weightedArgs_continuous ha hR hK hr hw .left).add
++    (high_weightedArgs_continuous ha hR hK hr hw .right)
++  have hB := (high_mark_arg_continuous ha hR hK hr (edge_continuous ha .right).continuousOn).sub
++    (high_mark_arg_continuous ha hR hK hr (edge_continuous ha .left).continuousOn)
++  have hD := (high_read_continuous ha hR hK hr).2
++  unfold HalfPath.forceMean
++  exact (continuousOn_const.sub (continuousOn_const.mul
++    (((continuousOn_const.mul harg).add hA).add (continuousOn_const.mul hB)))).sub (continuousOn_const.mul hD)
++
++/-- The regular Green read between two high points, including the diagonal,
++is continuous throughout every bounded prefix window. -/
++theorem highGreenDiff_continuous {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r s : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R)
++    (hr : 8*R+2 < r) (hs : 8*R+2 < s) :
++    ContinuousOn (fun t => actualGreenDiff a t (r*I) (s*I)) (Iic T) := by
++  let z := (r : ℂ)*I
++  let y := (s : ℂ)*I
++  have hz (t : ℝ≥0) (ht : t ≤ T) : z ∈ a.exterior t := highBump_survives ha hR hK hr ht (mem_closedBall_self zero_le_one)
++  have hy (t : ℝ≥0) (ht : t ≤ T) : y ∈ a.exterior t := highBump_survives ha hR hK hs ht (mem_closedBall_self zero_le_one)
++  have hg := (high_read_continuous ha hR hK (show 8*R < r by linarith)).1
++  have hh := (high_read_continuous ha hR hK (show 8*R < s by linarith)).1
++  have hz' (t : ℝ≥0) (ht : t ≤ T) : z ∈ QuantumZipper.H \ fillH (a.track t) := by
++    change z ∈ H \ fillH (a.track t)
++    rw [←exterior_eq_fill ha]
++    exact hz t ht
++  have hy' (t : ℝ≥0) (ht : t ≤ T) : y ∈ QuantumZipper.H \ fillH (a.track t) := by
++    change y ∈ H \ fillH (a.track t)
++    rw [←exterior_eq_fill ha]
++    exact hy t ht
++  have hgH (t : ℝ≥0) (ht : t ≤ T) : 0 < (a.g t z).im :=
++    (actual_mapOut ha t).1.2.mapsTo (hz' t ht)
++  have hhH (t : ℝ≥0) (ht : t ≤ T) : 0 < (a.g t y).im :=
++    (actual_mapOut ha t).1.2.mapsTo (hy' t ht)
++  by_cases he : z = y
++  · have hd := surviving_deriv_continuous ha (hz T le_rfl)
++    have hn (t : ℝ≥0) (ht : t ∈ Iic T) : deriv (a.g t) z ≠ 0 :=
++      QuantumZipper.CA.deriv_ne_zero_of_injOn (prefix_hull ha t).isOpen (actual_mapOut ha t).1.1
++        (actual_mapOut ha t).1.2.injOn (hz' t ht)
++    have h1 : ContinuousOn (fun t => Real.log (a.g t z).im) (Iic T) :=
++      Real.continuousOn_log.comp (continuous_im.comp_continuousOn hg) (fun t ht => (hgH t ht).ne')
++    have h2 : ContinuousOn (fun t => Real.log ‖deriv (a.g t) z‖) (Iic T) :=
++      Real.continuousOn_log.comp hd.norm (fun t ht => norm_ne_zero_iff.2 (hn t ht))
++    refine (((continuousOn_const : ContinuousOn (fun _ : ℝ≥0 => Real.log z.im) (Iic T)).sub h1).add h2).congr fun t ht => ?_
++    change actualGreenDiff a t z y = _
++    rw [←he,actualGreenDiff_diagonal ha t (hz t ht)]
++    rfl
++  · have hn (t : ℝ≥0) (ht : t ∈ Iic T) : a.g t z-a.g t y ≠ 0 := sub_ne_zero.2
++      (fun h => he ((actual_mapOut ha t).1.2.injOn (hz' t ht)
++        (hy' t ht) h))
++    have hn' (t : ℝ≥0) (ht : t ∈ Iic T) : a.g t z-conj (a.g t y) ≠ 0 := by
++      intro h
++      have h' := congrArg im h
++      rw [sub_im,conj_im,zero_im] at h'
++      linarith [hgH t ht,hhH t ht]
++    have h1 : ContinuousOn (fun t => Real.log ‖a.g t z-conj (a.g t y)‖) (Iic T) :=
++      Real.continuousOn_log.comp (hg.sub (continuous_conj.comp_continuousOn hh)).norm
++        (fun t ht => norm_ne_zero_iff.2 (hn' t ht))
++    have h2 : ContinuousOn (fun t => Real.log ‖a.g t z-a.g t y‖) (Iic T) :=
++      Real.continuousOn_log.comp (hg.sub hh).norm (fun t ht => norm_ne_zero_iff.2 (hn t ht))
++    refine ((continuousOn_const : ContinuousOn (fun _ : ℝ≥0 => QuantumZipper.greenH z y) (Iic T)).sub (h1.sub h2)).congr fun t ht => ?_
++    exact actualGreenDiff_eq ha t (hz t ht) (hy t ht) he
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4HullStop.lean b/IGBlueprint/Lib/N29_4HullStop.lean
+new file mode 100644
+index 00000000..85ecb827
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4HullStop.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N29_4Observation
++import InteractingSLE.Foundations.Brownian.Exit
++import InteractingSLE.Spec.Ito.FiltrationBasic
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++
++/-- Stopping a continuous path at its first radius exit bounds the entire
++filled prefix through the exit, including the terminal point. -/
++theorem track_bounded_of_before_exit {a : HalfPath} (ha : a.valid) {R : ℝ} (hR : 0 < R)
++    {t : ℝ≥0} (ht : (t : ℝ≥0∞) ≤ exitTime (ball 0 R) a.η) :
++    a.track t ⊆ closedBall 0 R := by
++  unfold HalfPath.track
++  rintro z ⟨s,hs,rfl⟩
++  have he : (s : ℝ≥0∞) ≤ exitTime (ball 0 R) a.η := (ENNReal.coe_le_coe.2 hs.2).trans ht
++  rcases he.lt_or_eq with hlt | heq
++  · exact ball_subset_closedBall (mem_of_lt_exitTime hlt)
++  · have hh := exitPoint_mem_closure isOpen_ball ha.1 (by rw [ha.2.1]; exact mem_ball_self hR)
++      (by rw [←heq]; exact ENNReal.coe_ne_top)
++    rwa [exitPoint,←heq,ENNReal.toNNReal_coe,closure_ball _ hR.ne'] at hh
++
++/-- The filling of the stopped bounded prefix lies in the same closed ball. -/
++theorem hull_bounded_of_before_exit {a : HalfPath} (ha : a.valid) {R : ℝ} (hR : 0 < R)
++    {t : ℝ≥0} (ht : (t : ℝ≥0∞) ≤ exitTime (ball 0 R) a.η) :
++    fillH (a.track t) ⊆ closedBall 0 R :=
++  fillH_subset_closedBall_zero (closure_minimal (track_bounded_of_before_exit ha hR ht) isClosed_closedBall)
++
++/-- There is a bounded stopping time, observed in the null augmentation,
++which on every valid sample agrees with the exit from the radius bound
++capped at a fixed original time. -/
++theorem exists_hull_stop {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    (hA : ∀ t, Measurable[F t] fun x => (X x).η t) {R : ℝ} (hR : 0 < R) (T : ℝ≥0) :
++    ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime (nullAugmented F P) τ ∧ (∀ x, τ x ≤ T) ∧
++      ∀ᵐ x ∂P, τ x = min ((exitTime (ball 0 R) (X x).η : ℝ≥0∞) : WithTop ℝ≥0) T ∧
++        ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ x → fillH ((X x).track t) ⊆ closedBall 0 R := by
++  let good : Set Ω := {x | (X x).valid}
++  let N := toMeasurable P goodᶜ
++  let G := Nᶜ
++  have hN0 : P N = 0 := by dsimp only [N]; rw [measure_toMeasurable]; exact ae_iff.1 hX
++  have hNm : MeasurableSet N := measurableSet_toMeasurable _ _
++  have hG (x : Ω) (hx : x ∈ G) : (X x).valid := by
++    by_contra h; exact hx (subset_toMeasurable _ _ h)
++  let η : ℝ≥0 → Ω → ℂ := fun t => G.indicator (fun x => (X x).η t)
++  have hc (x : Ω) : Continuous (η · x) := by
++    by_cases hx : x ∈ G
++    · simpa [η,hx] using (hG x hx).1
++    · simp [η,hx,continuous_const]
++  have hm (t : ℝ≥0) : Measurable[nullAugmented F P t] (η t) :=
++    ((hA t).mono (le_nullAugmented F P t) le_rfl).indicator (measurableSet_nullAugmented_of_null hNm hN0 t).compl
++  have hex := isStoppingTime_exitTime hm hc (D := ball 0 R) isOpen_ball
++  let τ : Ω → WithTop ℝ≥0 := fun x => min ((exitTime (ball 0 R) (η · x) : ℝ≥0∞) : WithTop ℝ≥0) T
++  refine ⟨τ,hex.min_const _,fun _ => min_le_right _ _,?_⟩
++  have hGae : ∀ᵐ x ∂P, x ∈ G := by rw [ae_iff]; simpa [G] using hN0
++  filter_upwards [hGae] with x hx
++  have he : (η · x) = (X x).η := by funext t; simp [η,hx]
++  have hτ : τ x = min ((exitTime (ball 0 R) (X x).η : ℝ≥0∞) : WithTop ℝ≥0) T := by simp [τ,he]; rfl
++  refine ⟨hτ,fun t ht => hull_bounded_of_before_exit (hG x hx) hR ?_⟩
++  rw [hτ] at ht
++  exact_mod_cast ht.trans (min_le_left _ _)
++
++end IGBlueprint.Lib.N29_4

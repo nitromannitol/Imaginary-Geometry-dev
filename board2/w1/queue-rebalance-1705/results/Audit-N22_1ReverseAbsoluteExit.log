@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.reverse_absolute_exit_retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.reverse_absolute_exit' depends on axioms: [propext, Classical.choice, Quot.sound]

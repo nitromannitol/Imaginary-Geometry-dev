@@ -1,0 +1,7 @@
+IGBlueprint.Lib.N21_2Complete	IGBlueprint.Lib.N21_2.exists_complete_entrance
+IGBlueprint.Lib.N21_2PlaneModGiven	IGBlueprint.Lib.N21_2.stopped_plane_modGiven
+IGBlueprint.S21Entrance	IGBlueprint.n21_2
+IGBlueprint.Lib.N4_1RecordOldDrift	IGBlueprint.Lib.N4_1.ClosedForce.weighted_primitive
+IGBlueprint.Lib.N4_1RecordOldDrift	IGBlueprint.Lib.N4_1.record_old_drift
+IGBlueprint.Lib.N4_1RecordImageReads	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.record_image_reads
+IGBlueprint.Lib.N4_1RecordImageReads	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.record_image_threshold

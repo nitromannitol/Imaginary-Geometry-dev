@@ -1,0 +1,7 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationReadFixedDraft.lean:24:37: error: Function expected at
+  zero_le
+but this term has type
+  0 ≤ ?m.124
+
+Note: Expected a function because this term is being applied to the argument
+  u

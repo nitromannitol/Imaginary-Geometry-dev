@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N76_1ApproxIdentity.uniform_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ApproxIdentity.pairing_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

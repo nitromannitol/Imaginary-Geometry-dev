@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.slab_integrable_of_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.unpinned_center_zero_mode' depends on axioms: [propext, Classical.choice, Quot.sound]

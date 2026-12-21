@@ -1,0 +1,90 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:38:10: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:38:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:39:10: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:39:21: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:98:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N76_1ReadBasics.measurable_scalarChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.measurableSet_ball_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.radial_mollifier_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ReadBasics.radial_mollifier_normalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:139:31: error: unsolved goals
+f : ℂ → ℝ
+hf : ContDiff ℝ ∞ f
+hc : HasCompactSupport f
+z : ℂ
+r : ℝ
+μ : Measure ℝ := volume.restrict (Ioc 0 (2 * Real.pi))
+ν : Measure ℂ := Measure.map (circleMap z r) μ
+⊢ 2 * ENNReal.ofReal Real.pi < ∞
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:139:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:140:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:192:70: error: unsolved goals
+case pos
+U : Window
+A : Type u_1
+inst✝ : MeasurableSpace A
+E : Set A
+hE : MeasurableSet E
+f : A → ℂ → ℝ
+hf : ∀ (z : ℂ), Measurable fun a => f a z
+hgood : ∀ a ∈ E, ContDiff ℝ ∞ (f a) ∧ HasCompactSupport (f a) ∧ tsupport (f a) ⊆ points U
+φ : A → Test U :=
+  fun a => if ha : a ∈ E then { toFun := f a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ } else 0
+z : ℂ
+a : A
+ha : a ∈ E
+⊢ { toFun := f a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ } z = f a z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:197:52: error: Application type mismatch: The argument
+  hφ
+has type
+  ∀ (z : ℂ), Measurable.{u_1, 0} fun a => (φ a) z
+but is expected to have type
+  ∀ (z : ℂ), Measurable.{0, 0} fun «ω» => (?m.147 «ω») z
+in the application
+  N29_2.measurable_pairing_of_testEval ?m.147 hφ
+'IGBlueprint.Lib.N76_1CircleKernel.smooth_circle_convolution' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleKernel.support_circle_convolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleKernel.measurable_circle_convolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleKernel.measurable_guarded_pairing' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:238:44: error: Application type mismatch: The argument
+  x
+has type
+  ?m.15
+of sort `Type` but is expected to have type
+  X
+of sort `Type u_2` in the application
+  (a, x)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:247:28: error: Application type mismatch: The argument
+  x
+has type
+  ?m.43 a
+of sort `Type` but is expected to have type
+  X
+of sort `Type u_2` in the application
+  f x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:258:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1WeightedReader.measurable_weight`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/QuantumBasics.lean:259:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1WeightedReader.measurable_weight_integral`

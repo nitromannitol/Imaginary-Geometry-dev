@@ -1,0 +1,31 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:25:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:33:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:78:4: error: Type mismatch: After simplification, term
+  hinside
+ has type
+  ∀ u ∈ Icc 0 T, Yp (1 / 8) (↑pole - r.W 0) (fun t => r.W t.toNNReal) u ∈ Icc (1 / 2) (2 * π - 1 / 2)
+but is expected to have type
+  ∀ u ∈ Icc 0 T,
+    Yp (1 / 2 / 4) (↑pole - r.W (Real.toNNReal 0)) (fun t => r.W t.toNNReal) u ∈ Icc (1 / 2) (2 * π - 1 / 2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:82:45: error: Application type mismatch: The argument
+  hY
+has type
+  ∀ u ∈ Icc 0 T,
+    Yp (1 / (1 + 1) / 4) (↑pole - wOf r.W 0 0 - 2 * π * ↑0) (wOf r.W 0) u ∈ Icc (1 / (1 + 1)) (2 * π - 1 / (1 + 1))
+but is expected to have type
+  ∀ a ∈ Icc 0 T,
+    Yp (1 / (↑1 + 1) / 4) (↑pole - wOf r.W 0 0 - 2 * π * ↑0) (wOf r.W 0) a ∈ Icc (1 / (↑1 + 1)) (2 * π - 1 / (↑1 + 1))
+in the application
+  hwindow hav T hT hT1 hY
+'IGBlueprint.Lib.N28_1AntipodalSlit.ae_antipodal_slit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1AntipodalSlit.ae_antipodal_gap_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,206 @@
+commit ee8ce4b0f8846292e982c3b40f907bf313ee733c
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 21:18:36 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 21:18:36 2026 -0500
+
+    Read the contact-free local route and both strict force-separated sides.
+
+diff --git a/IGBlueprint/Lib/N23_1NoContactFrontier.lean b/IGBlueprint/Lib/N23_1NoContactFrontier.lean
+index b98996a..347b126 100644
+--- a/IGBlueprint/Lib/N23_1NoContactFrontier.lean
++++ b/IGBlueprint/Lib/N23_1NoContactFrontier.lean
+@@ -11,7 +11,7 @@ open IGBlueprint IGBlueprint.Lib
+ /-- In a small radial window with no further circle contact, the periodic
+ frontier has a straight real spine and the lifted trace as its attached slits.
+ The inverse cover chart is injective between consecutive lifted tips. -/
+-theorem radialCoverInv_no_contact_frontier_injective {W : Angle} {T : ℝ≥0}
++theorem radialCoverInv_no_contact_frontier_route {W : Angle} {T : ℝ≥0}
+     (hW : Continuous W) (hg : ∀ t ≤ T, diskGenerated W t) (hT : 0 < T)
+     (hc : ContinuousOn (radialTip W) (Icc 0 T))
+     (hL : ContinuousOn (radialCoverTip W) (Icc 0 T))
+@@ -20,7 +20,19 @@ theorem radialCoverInv_no_contact_frontier_injective {W : Angle} {T : ℝ≥0}
+     (hTail : ∀ t ∈ Ioc 0 T, 0 < (radialCoverTip W t).im)
+     {ε : ℝ} (hε : ε ≤ 1/4) (hnear : ∀ z ∈ D, ‖radialInv W T z-z‖ ≤ ε)
+     (j : ℤ) :
+-    InjOn (fun r : ℝ => radialCoverInv W T r) (Icc (W T+2*π*j) (W T+2*π*(j+1))) := by
++    let L := radialCoverTip W
++    let η := InteractingSLE.Sec7.segArc L 0 T
++    let F := fun r : ℝ => radialCoverInv W T r
++    let x := W T+2*π*(j : ℝ)
++    let z := W T+2*π*((j+1 : ℤ) : ℝ)
++    let u := W 0+2*π*(j : ℝ)
++    let v := W 0+2*π*((j+1 : ℤ) : ℝ)
++    let A := deckArc η j '' Icc 0 1
++    let C := deckArc η (j+1) '' Icc 0 1
++    InjOn F (Icc x z) ∧ MapsTo F (Icc x z) (A ∪ Complex.ofReal '' Icc u v ∪ C) ∧
++      ∀ f₀ ∈ Ioo u v, ∀ f₁ ∈ Ioo x z, F f₁ = (f₀ : ℂ) →
++        MapsTo F (Ico x f₁) ((A ∩ {z : ℂ | 0 < z.im}) ∪ Complex.ofReal '' Ico u f₀) ∧
++        MapsTo F (Ioc f₁ z) (C ∪ Complex.ofReal '' Ioc f₀ v) := by
+   let L := radialCoverTip W
+   let η := InteractingSLE.Sec7.segArc L 0 T
+   let B : ℝ → ℂ := Complex.ofReal
+@@ -125,24 +137,24 @@ theorem radialCoverInv_no_contact_frontier_injective {W : Angle} {T : ℝ≥0}
+     have hrr := le_max_right (b+1) (|R|+1)
+     dsimp [r] at hm
+     linarith [le_abs_self (max (b+1) (|R|+1)),le_abs_self R]
+-  apply radialCoverInv_injOn_between_tips (B := B) (γ := deckArc η) (E₀ := E₀) hW (hg T le_rfl) hε hnear Complex.continuous_ofReal Complex.ofReal_injective hBuL hBuR
+-    (fun k => hη.1.add continuousOn_const) (fun k r hr s hs he => hη.2.1 hr hs (add_right_cancel he)) (a := a)
+-  · intro k
++  have hroot (k : ℤ) : deckArc η k 0 = B (a k) := by
+     change η 0+_ = _
+     rw [hη.2.2.1,show L 0 = (W 0 : ℂ) from radialCoverTip_zero hW (hg 0 zero_le)]
+     dsimp [B,a]
+     push_cast
+     rfl
+-  · intro k l he
++  have hai : Function.Injective a := by
++    intro k l he
+     exact_mod_cast (show (k : ℝ) = l by dsimp [a] at he; nlinarith [Real.pi_pos])
+-  · intro k
++  have hγB (k : ℤ) : Disjoint (deckArc η k '' Ioc 0 1) (range B) := by
+     rw [disjoint_left]
+     rintro _ ⟨v,hv,rfl⟩ ⟨r,hr⟩
+     have him := congrArg Complex.im hr
+     change (B r).im = (deckArc η k v).im at him
+     simp only [B,deckArc,Complex.ofReal_im,Complex.add_im,add_zero] at him
+     linarith [hηH v hv]
+-  · intro k l hkl
++  have hpair : Pairwise fun k l : ℤ => Disjoint (deckArc η k '' Icc 0 1) (deckArc η l '' Icc 0 1) := by
++    intro k l hkl
+     rw [disjoint_left]
+     rintro _ ⟨v,hv,rfl⟩ ⟨w,hw,he⟩
+     have hre := congrArg Complex.re he
+@@ -157,11 +169,126 @@ theorem radialCoverInv_no_contact_frontier_injective {W : Angle} {T : ℝ≥0}
+       have hsep : 2*π*(l : ℝ)+2*π ≤ 2*π*(k : ℝ) := by
+         nlinarith [mul_nonneg Real.pi_pos.le (sub_nonneg.2 h')]
+       linarith [(abs_lt.1 (hηcap v hv)).1,(abs_lt.1 (hηcap w hw)).2,Real.pi_pos]
+-  · exact hE₀c
+-  · exact hE₀d
+-  · exact hE₀fr
+-  · exact hE₀U
+-  · exact hE
+-  · exact htip
++  have hInj := radialCoverInv_injOn_between_tips hW (hg T le_rfl) hε hnear Complex.continuous_ofReal
++    Complex.ofReal_injective hBuL hBuR (fun k => hη.1.add continuousOn_const)
++    (fun k r hr s hs he => hη.2.1 hr hs (add_right_cancel he)) hroot hai hγB hpair hE₀c hE₀d hE₀fr hE₀U hE htip j
++  let F := fun r : ℝ => radialCoverInv W T r
++  let x := W T+2*π*(j : ℝ)
++  let z := W T+2*π*((j+1 : ℤ) : ℝ)
++  let u := a j
++  let v := a (j+1)
++  let A := deckArc η j '' Icc 0 1
++  let C := deckArc η (j+1) '' Icc 0 1
++  have hBc : IsClosedMap B := by
++    intro S hS
++    have he : B '' S = {z : ℂ | z.im = 0 ∧ z.re ∈ S} := by
++      ext q
++      constructor
++      · rintro ⟨r,hr,rfl⟩
++        simpa [B] using hr
++      · intro h
++        exact ⟨q.re,h.2,Complex.ext (by simp [B]) (by simp [B,h.1])⟩
++    rw [he]
++    exact (isClosed_eq Complex.continuous_im continuous_const).inter (hS.preimage Complex.continuous_re)
++  have hBcl := hBc _ isClosed_univ
++  rw [image_univ] at hBcl
++  have hF (r : ℝ) : F r ∈ SpineSet B (deckArc η) := by
++    have he := (radialCoverInv_spec hW (hg T le_rfl)).2.2.2.2.2.1 (r : ℂ) (by simp)
++    rw [show Complex.exp (Complex.I*(r : ℂ)) = cis r by unfold cis; rw [mul_comm]] at he
++    rw [hE]
++    change Complex.exp (Complex.I*F r) ∈ E₀
++    rw [he]
++    exact hE₀fr (radialInv_circle_mem_frontier hW (hg T le_rfl) (mem_sphere_zero_iff_norm.2 (norm_cis _)))
++  have hFc : Continuous F := by
++    apply (radialCoverInv_spec hW (hg T le_rfl)).1.comp_continuous Complex.continuous_ofReal
++    intro r; simp
++  have hFcover : MapsTo F (Icc x z) (SpineSet B (deckArc η)) := fun r _ => hF r
++  have hInj' : InjOn F (Icc x z) := by dsimp [F,x,z]; push_cast; exact hInj
++  have hstart : F x = deckArc η j 1 := htip j
++  have hend : F z = deckArc η (j+1) 1 := htip (j+1)
++  have hcap' (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : |(η r).re-W 0| ≤ π/4 := (hηcap r hr).le
++  have hroute := frontier_two_slits_only hFc.continuousOn hInj' hBcl hη.1 hroot hγB hpair hcap'
++    (show j ≠ j+1 by omega) hFcover hstart hend
++  have hv : u < v := by dsimp [u,v,a]; push_cast; linarith [Real.pi_pos]
++  have hroute' : MapsTo F (Icc x z) (B '' Icc u v ∪ A ∪ C) :=
++    frontier_between_roots hFc.continuousOn hInj' hBc Complex.ofReal_injective hη.1 hroot hγB hv.le hroute hstart hend
++  have hcover : MapsTo F (Icc x z) (A ∪ B '' Icc u v ∪ C) := by
++    rw [union_comm A]
++    exact hroute'
++  refine ⟨hInj',hcover,?_⟩
++  intro f₀ hf₀ f₁ hf₁ hread
++  let P := A ∪ B '' Icc u f₀
++  let Q := C ∪ B '' Icc f₀ v
++  have hAc : IsClosed A := (isCompact_Icc.image_of_continuousOn (hη.1.add continuousOn_const)).isClosed
++  have hCc : IsClosed C := (isCompact_Icc.image_of_continuousOn (hη.1.add continuousOn_const)).isClosed
++  have hP : IsClosed P := hAc.union (hBc _ isClosed_Icc)
++  have hQ : IsClosed Q := hCc.union (hBc _ isClosed_Icc)
++  have hAreal {r : ℝ} (hr : B r ∈ A) : r = u := by
++    obtain ⟨q,hq,he⟩ := hr
++    by_cases hq0 : q = 0
++    · rw [hq0,hroot j] at he
++      exact Complex.ofReal_injective he.symm
++    · exact (Set.disjoint_left.1 (hγB j) ⟨q,⟨lt_of_le_of_ne hq.1 (Ne.symm hq0),hq.2⟩,he⟩ ⟨r,rfl⟩).elim
++  have hCreal {r : ℝ} (hr : B r ∈ C) : r = v := by
++    obtain ⟨q,hq,he⟩ := hr
++    by_cases hq0 : q = 0
++    · rw [hq0,hroot (j+1)] at he
++      exact Complex.ofReal_injective he.symm
++    · exact (Set.disjoint_left.1 (hγB (j+1)) ⟨q,⟨lt_of_le_of_ne hq.1 (Ne.symm hq0),hq.2⟩,he⟩ ⟨r,rfl⟩).elim
++  have hmeet : P ∩ Q ⊆ {F f₁} := by
++    rintro w ⟨hw,hq⟩
++    rcases hw with hw | ⟨v',hv',rfl⟩ <;> rcases hq with hq | ⟨w',hw',he⟩
++    · exact (Set.disjoint_left.1 (hpair (show j ≠ j+1 by omega)) hw hq).elim
++    · rw [← he] at hw
++      have h := hAreal hw
++      linarith [hw'.1,hf₀.1]
++    · have h := hCreal hq
++      linarith [hv'.2,hf₀.2]
++    · have he' := Complex.ofReal_injective he
++      rw [he'] at hw'
++      have h : v' = f₀ := le_antisymm hv'.2 hw'.1
++      change F f₁ = B f₀ at hread
++      rw [mem_singleton_iff,hread,h]
++  have hPQ : MapsTo F (Icc x z) (P ∪ Q) := by
++    intro r hr
++    rcases hcover hr with (hA | ⟨q,hq,he⟩) | hC
++    · exact Or.inl (Or.inl hA)
++    · rcases le_or_gt q f₀ with h | h
++      · exact Or.inl (Or.inr ⟨q,⟨hq.1,h⟩,he⟩)
++      · exact Or.inr (Or.inr ⟨q,⟨h.le,hq.2⟩,he⟩)
++    · exact Or.inr (Or.inl hC)
++  have hx : F x ∈ P := Or.inl ⟨1,by norm_num,hstart.symm⟩
++  have hz : F z ∈ Q := Or.inl ⟨1,by norm_num,hend.symm⟩
++  have hbefore := frontier_before_separator hf₁.1 hf₁.2.le hFc.continuousOn hInj' hP hQ hPQ hmeet hx
++  have hafter := frontier_after_separator hf₁.1.le hf₁.2 hFc.continuousOn hInj' hP hQ hPQ hmeet hz
++  refine ⟨?_,?_⟩
++  · intro r hr
++    obtain ⟨h,hnot⟩ := hbefore hr
++    rcases h with ⟨q,hq,he⟩ | ⟨p,hp,he⟩
++    · rcases eq_or_lt_of_le hq.1 with hq0 | hq0
++      · rw [←hq0,hroot j] at he
++        exact Or.inr ⟨u,⟨le_rfl,hf₀.1⟩,he⟩
++      · exact Or.inl ⟨⟨q,hq,he⟩,by change 0 < (F r).im; rw [←he]; simpa [deckArc] using hηH q ⟨hq0,hq.2⟩⟩
++    · exact Or.inr ⟨p,⟨hp.1,lt_of_le_of_ne hp.2 (fun h => hnot (Or.inr ⟨p,⟨h.ge,h.trans_le hf₀.2.le⟩,he⟩))⟩,he⟩
++  · intro r hr
++    obtain ⟨h,hnot⟩ := hafter hr
++    rcases h with h | ⟨p,hp,he⟩
++    · exact Or.inl h
++    · exact Or.inr ⟨p,⟨lt_of_le_of_ne hp.1 (fun h => hnot (Or.inr ⟨p,⟨hf₀.1.le.trans hp.1,h.ge⟩,he⟩)),hp.2⟩,he⟩
++
++
++/-- The interval injectivity projection in a contact-free window. -/
++theorem radialCoverInv_no_contact_frontier_injective {W : Angle} {T : ℝ≥0}
++    (hW : Continuous W) (hg : ∀ t ≤ T, diskGenerated W t) (hT : 0 < T)
++    (hc : ContinuousOn (radialTip W) (Icc 0 T))
++    (hL : ContinuousOn (radialCoverTip W) (Icc 0 T))
++    (hi : InjOn (radialTip W) (Icc 0 T))
++    (hcap : ∀ t ≤ T, |(radialCoverTip W t).re-W 0| < π/4)
++    (hTail : ∀ t ∈ Ioc 0 T, 0 < (radialCoverTip W t).im)
++    {ε : ℝ} (hε : ε ≤ 1/4) (hnear : ∀ z ∈ D, ‖radialInv W T z-z‖ ≤ ε)
++    (j : ℤ) :
++    InjOn (fun r : ℝ => radialCoverInv W T r) (Icc (W T+2*π*j) (W T+2*π*(j+1))) := by
++  have h := radialCoverInv_no_contact_frontier_route hW hg hT hc hL hi hcap hTail hε hnear j
++  simpa only [Int.cast_add,Int.cast_one] using h.1
+ 
+ end IGBlueprint.Lib.N23_1

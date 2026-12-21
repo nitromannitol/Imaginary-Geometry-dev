@@ -1,0 +1,6 @@
+ActualGroup	PASS
+Audit-N22_1FixedSeamTransport	PASS
+N22_1ForwardSeamLawDraft	FAIL
+N22_1ReverseSeamLawDraft	FAIL
+N22_1AeMapContinuousSigmaDraft	PASS
+N22_1AeMapSourceSigmaDraft	FAIL

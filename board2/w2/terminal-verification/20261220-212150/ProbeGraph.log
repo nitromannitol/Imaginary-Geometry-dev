@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N62_4.probeField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurable_probeField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.probeGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurable_probeGraph' depends on axioms: [propext, Classical.choice, Quot.sound]

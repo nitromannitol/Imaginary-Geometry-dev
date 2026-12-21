@@ -1,0 +1,10 @@
+import IGBlueprint.Lib.N4_1AmbientPairedReferenceScalars
+import IGBlueprint.Lib.N4_1AmbientInitialChartTest
+#print axioms IGBlueprint.Lib.N4_1.ambient_cumulative_weighted_sums
+#print axioms IGBlueprint.Lib.N4_1.ambient_cumulative_record_innovation
+#print axioms IGBlueprint.Lib.N4_1.ambient_cumulative_reference_sum
+#print axioms IGBlueprint.Lib.N4_1.ambient_cumulative_reference_active_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_cumulative_initial_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_common_cumulative_initial_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_paired_reference_scalars
+#print axioms IGBlueprint.Lib.N4_1.ambient_initial_chart_test_data

@@ -1,0 +1,16 @@
+[ig-lead a2bbc260] Prove common stopped Itô data for the center and both physical first modes.
+ Date: Sun Dec 20 04:59:59 2026 -0500
+ 5 files changed, 420 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3ActualJointIto.lean
+ create mode 100644 IGBlueprint/Lib/N21_3HitBound.lean
+ create mode 100644 IGBlueprint/Lib/N21_3JointCenterModes.lean
+ create mode 100644 IGBlueprint/Lib/N21_3JointItoStop.lean
+ create mode 100644 IGBlueprint/Lib/N21_3JointRank.lean
+[ig-lead 3950ae2c] Identify the full tested comparison and spatial exhaustion under the actual tilt
+ Date: Sun Dec 20 05:03:08 2026 -0500
+ 5 files changed, 364 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDriftPointRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointTargetIntegrable.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedCommonCompare.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedExhaustion.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedPull.lean

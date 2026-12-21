@@ -1,0 +1,15 @@
+lq: slot 1 03:42Z cap 16G threads 2: env lean ../../board2/lead/collar/PassiveObstacleReadCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/PassiveObstacleReadCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-034233-4040359-lean.log
+../../board2/lead/collar/PassiveObstacleReadCombined.lean:94:10: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+case refine_2
+w vk : ℝ≥0 → ℝ
+hw : Continuous w
+a : ℝ
+../../board2/lead/collar/PassiveObstacleReadCombined.lean:96:20: error(lean.unknownIdentifier): Unknown identifier `hp`
+../../board2/lead/collar/PassiveObstacleReadCombined.lean:98:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  mobC a w (passiveRead a w) ↑T
+in the target expression
+  p ∉ fwdHull W ↑T
+
+case refine_1

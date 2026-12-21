@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PlaneProperRetainedReader
+#print axioms IGBlueprint.Lib.N22_1.plane_proper_retained_reader_of_projection

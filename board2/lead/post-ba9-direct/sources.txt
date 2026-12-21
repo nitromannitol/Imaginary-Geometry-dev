@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/IndependentGeometry.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ClosedVersion.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/InitialAndCongruence.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordUpdate.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordAgreement.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Connector.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalSector.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/QuantumBasics.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/Reflection.lean
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/CircleMass.lean

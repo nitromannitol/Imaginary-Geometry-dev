@@ -1,0 +1,4 @@
+lq: waiting for a build slot (3 ahead, MemAvailable 82G, need 20G) 23:47Z
+lq: slot 2 23:51Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventyfourth-integration/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/558d6889ec69fd050a3620130a232a84a478dbbd 558d6889ec69fd050a3620130a232a84a478dbbd in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventyfourth-integration/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/558d6889ec69fd050a3620130a232a84a478dbbd 558d6889ec69fd050a3620130a232a84a478dbbd in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-234714-3171838-lean.log
+Imported probes PASS: 129 standard-only.

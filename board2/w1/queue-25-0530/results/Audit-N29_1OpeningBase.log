@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.PlaneTurn.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.PlaneTurn.sub_star_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N29_1.opening_inv_f_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N29_1.opening_full_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_3.opening_inv_f_inside' depends on axioms: [propext, Classical.choice, Quot.sound]

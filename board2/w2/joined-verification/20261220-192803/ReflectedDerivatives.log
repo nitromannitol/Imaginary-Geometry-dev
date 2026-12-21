@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N59_2.iteratedDeriv_reflected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.reflected_rescaled_derivative_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]

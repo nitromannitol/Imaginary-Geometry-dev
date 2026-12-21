@@ -1,0 +1,343 @@
+commit 10ebb2b47c4a3b4a996a35c0dd00ab83137ab4c5
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 07:25:47 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 07:25:47 2026 -0500
+
+    Prove actual prefix stage bank limits and normalized reference mean reads.
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientBankCertificateFromStage.lean b/IGBlueprint/Lib/N4_1AmbientBankCertificateFromStage.lean
+new file mode 100644
+index 00000000..c454899e
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientBankCertificateFromStage.lean
+@@ -0,0 +1,71 @@
++import IGBlueprint.Lib.N4_1AmbientRecordPassiveRead
++import IGBlueprint.Lib.N4_1AmbientBankCertificate
++import IGBlueprint.Lib.N4_1CanonicalForceBounds
++
++/-! The canonical passive reads set the exact centered bank interval
++for the countable certificate on the full physical record. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex QuantumZipper InteractingSLE ConformalImage
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++
++theorem ambient_record_passive_centered_eq {Y : Type} {A : Stage} {T : ℝ≥0}
++    (hW : Continuous A.W) {R : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)} (d : Y)
++    (hread : R d=((T:ℝ≥0∞),fun t => A.W (min t T)))
++    {x : ℝ} {u : ℝ → ℂ} (hu : IsForwardSol (Ito.rpath A.W) (x:ℂ) T u) :
++    ambientRecordPassive R d x-(R d).2 (R d).1.toNNReal=
++      (gmap (Ito.rpath A.W) T x).re-A.W T := by
++  let W := Ito.rpath A.W
++  let V := Ito.rpath (R d).2
++  have hWc : Continuous W := hW.comp continuous_real_toNNReal
++  have hVc : Continuous (R d).2 := by rw [hread]; exact hW.comp (continuous_id.min continuous_const)
++  have hV : Continuous V := hVc.comp continuous_real_toNNReal
++  have hT : (R d).1.toNNReal=T := by rw [hread]; rfl
++  have hpre : EqOn V W (Icc 0 (T:ℝ)) := by
++    intro t ht
++    change (R d).2 t.toNNReal=A.W t.toNNReal
++    rw [hread]
++    exact congrArg A.W (min_eq_left (Real.toNNReal_le_iff_le_coe.2 ht.2))
++  have hvt : (R d).2 (R d).1.toNNReal=A.W T := by
++    rw [hT,hread]
++    change A.W (min T T)=A.W T
++    rw [min_self]
++  have hv : IsForwardSol V (x:ℂ) (R d).1.toNNReal u := by
++    rw [hT]
++    refine ⟨hu.1,fun t ht => ⟨(hu.2 t ht).1,?_⟩⟩
++    rw [hpre ht]
++    exact (hu.2 t ht).2
++  rw [ambient_record_passive_read hVc hv,hvt,hT]
++  have hv' : IsForwardSol V (x:ℂ) T u := by simpa only [hT] using hv
++  unfold gmap
++  rw [fwdMap_eq_of_isForwardSol hWc hu ⟨T.coe_nonneg,le_rfl⟩,
++    fwdMap_eq_of_isForwardSol hV hv' ⟨T.coe_nonneg,le_rfl⟩]
++  change (u T+(V T:ℂ)).re-A.W T=(u T+(W T:ℂ)).re-A.W T
++  rw [hpre ⟨T.coe_nonneg,le_rfl⟩]
++
++theorem ambient_bank_certificate_from_stage {Y : Type} {A : Stage} {T : ℝ≥0}
++    {a l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
++    (hW : Continuous A.W) (hW0 : A.W 0=0)
++    (p : ProtectedChartGeometry (Ito.rpath A.W) T a l r K φ)
++    (hl : l<0) (hr : 0<r)
++    {R : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)} (d : Y)
++    (hread : R d=((T:ℝ≥0∞),fun t => A.W (min t T)))
++    (D : ℕ → ℂ) {f : ℂ → ℝ}
++    (hlim : ∀ y : ℝ,y+A.W T∈Icc (gmap (Ito.rpath A.W) T l).re (gmap (Ito.rpath A.W) T r).re →
++      Tendsto f (𝓝[H] (y:ℂ)) (𝓝 0)) :
++    ambientBankCertificate D
++      (ambientRecordPassive R d l-(R d).2 (R d).1.toNNReal)
++      (ambientRecordPassive R d r-(R d).2 (R d).1.toNNReal) f := by
++  have hWc := hW.comp continuous_real_toNNReal
++  have hWz : Ito.rpath A.W 0=0 := by simpa [Ito.rpath] using hW0
++  have hl' := ambient_record_passive_centered_eq hW d hread p.leftFlow
++  have hr' := ambient_record_passive_centered_eq hW d hread p.rightFlow
++  have hbank := (canonical_force_bounds hWc hWz T.coe_nonneg hl hr p.leftFlow p.rightFlow).1 T ⟨T.coe_nonneg,le_rfl⟩
++  change (Ito.rpath A.W T)∈Ioo (gmap (Ito.rpath A.W) T l).re (gmap (Ito.rpath A.W) T r).re at hbank
++  rw [hl',hr']
++  apply ambient_bank_certificate_of_limits D (by linarith [hbank.1,hbank.2])
++  intro y hy
++  exact hlim y ⟨by linarith [hy.1],by linarith [hy.2]⟩
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientPrefixStageBank.lean b/IGBlueprint/Lib/N4_1AmbientPrefixStageBank.lean
+new file mode 100644
+index 00000000..447c319c
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientPrefixStageBank.lean
+@@ -0,0 +1,150 @@
++import IGBlueprint.Lib.N4_1ProtectedCenteredMean
++import IGBlueprint.Lib.N4_1TerminalRemoteForce
++import IGBlueprint.Lib.N4_1AmbientRecordForceBounds
++import IGBlueprint.Lib.N4_1PrefixWordPath
++import IGBlueprint.Lib.N4_1RecordImageReads
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex QuantumZipper InteractingSLE ConformalImage Zhan.Retarget
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++
++set_option maxHeartbeats 1000000 in
++theorem ambient_prefix_stage_bank {T : ℝ≥0} {a l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
++    {q : ℝ} (A B : Stage) (w : Word) {nL nR : ℕ}
++    (eL : nL≤w.left.length) (eR : nR≤w.right.length) (g : ℝ → ℝ)
++    {β B₀ : ℝ≥0 → ℝ}
++    (hA : IsIntegratedSLEPath q w.xL w.xR w.ρL w.ρR A.W (fun i => A.toDrive.left w i)
++      (fun j => A.toDrive.right w j) β A.life)
++    (hW : Continuous A.W) (hW0 : A.W 0=0)
++    (p : ProtectedChartGeometry (Ito.rpath A.W) T a l r K φ)
++    (hT : 0<T) (hl : l<0) (hr : 0<r) (hra : r<a) (hK : IsHPHull K) (hφ : IsMapOut K φ)
++    (hXL : ∀ i : Fin nL, w.xL (Fin.castLE eL i)∈Icc l 0)
++    (hXR : ∀ i : Fin nR, w.xR (Fin.castLE eR i)∈Icc 0 r)
++    (hLo : ∀ i,i∉range (Fin.castLEEmb eL) → w.xL i<l)
++    (hRo : ∀ i,i∉range (Fin.castLEEmb eR) → r<w.xR i)
++    (hLc : ∀ i, Continuous (A.toDrive.left w i))
++    (hRc : ∀ i, Continuous (A.toDrive.right w i))
++    (d : ℝ) {a₀ : ℂ → ℝ}
++    (ha₀c : ContinuousOn a₀ (H∩(Sec7.targetChange a) ⁻¹' Kᶜ))
++    (ha₀ : ∀ z∈H∩(Sec7.targetChange a) ⁻¹' Kᶜ, ArgOf (a₀ z) (deriv (φ ∘ Sec7.targetChange a) z))
++    (ha₀lim : Tendsto a₀ (𝓝[H] (l:ℂ)) (𝓝 0))
++    {S : ℝ≥0} (hS : 0<S) (hclock : (S:ℝ)=p.s (p.C T))
++    (hTl : (T:ℝ≥0∞)≤A.life) (hSl : (S:ℝ≥0∞)≤B.life)
++    (hBW : ∀ u ≤ S, B.W u=p.U u-d)
++    (hfA : A.toDrive.frozen w) :
++    let v := prefixWord w eL eR g
++    let Lcast := Fin.cast (prefixWord_left_length (w:=w) (hL:=eL) (hR:=eR) (g:=g))
++    let Rcast := Fin.cast (prefixWord_right_length (w:=w) (hL:=eL) (hR:=eR) (g:=g))
++    let X := fun t : ℝ => retainedRecordForces w.xL w.xR (Fin.castLEEmb eL) (Fin.castLEEmb eR) A.W t.toNNReal
++    IsIntegratedSLEPath q v.xL v.xR v.ρL v.ρR B.W (fun i => B.toDrive.left v i)
++      (fun j => B.toDrive.right v j) B₀ B.life →
++    B.toDrive.frozen v →
++    (∀ i u, u ≤ S → B.toDrive.left v i u=chartImageForces T (p.s ∘ p.C)
++      (fun t => canonicalChart a K A.W t.toNNReal) X u (.inl (Lcast i))-d) →
++    (∀ i u, u ≤ S → B.toDrive.right v i u=chartImageForces T (p.s ∘ p.C)
++      (fun t => canonicalChart a K A.W t.toNNReal) X u (.inr (Rcast i))-d) →
++    ∀ y : ℝ, y+A.W T∈Icc (gmap (Ito.rpath A.W) T l).re (gmap (Ito.rpath A.W) T r).re →
++      Tendsto (centeredMeanDiscrepancy q A B w v T S (fun z => φ (Sec7.targetChange a z)-(d:ℂ)) a₀)
++        (𝓝[H] (y:ℂ)) (𝓝 0) := by
++  intro v Lcast Rcast X hB hfB hVL hVR
++  let lEmb : Fin v.left.length ↪ Fin w.left.length :=
++    Fin.castLEEmb ((prefixWord_left_length (w:=w) (hL:=eL) (hR:=eR) (g:=g)).symm ▸ eL)
++  let rEmb : Fin v.right.length ↪ Fin w.right.length :=
++    Fin.castLEEmb ((prefixWord_right_length (w:=w) (hL:=eL) (hR:=eR) (g:=g)).symm ▸ eR)
++  have hle (i : Fin v.left.length) : lEmb i=Fin.castLE eL (Lcast i) := Fin.ext rfl
++  have hre (i : Fin v.right.length) : rEmb i=Fin.castLE eR (Rcast i) := Fin.ext rfl
++  have hlrange : range lEmb=range (Fin.castLEEmb eL) := by
++    ext i
++    constructor
++    · rintro ⟨j,rfl⟩
++      exact ⟨Lcast j,(hle j).symm⟩
++    · rintro ⟨j,rfl⟩
++      let k : Fin v.left.length := Fin.cast (prefixWord_left_length (w:=w) (hL:=eL) (hR:=eR) (g:=g)).symm j
++      exact ⟨k,Fin.ext rfl⟩
++  have hrrange : range rEmb=range (Fin.castLEEmb eR) := by
++    ext i
++    constructor
++    · rintro ⟨j,rfl⟩
++      exact ⟨Rcast j,(hre j).symm⟩
++    · rintro ⟨j,rfl⟩
++      let k : Fin v.right.length := Fin.cast (prefixWord_right_length (w:=w) (hL:=eL) (hR:=eR) (g:=g)).symm j
++      exact ⟨k,Fin.ext rfl⟩
++  obtain ⟨_,_,hρL,hρR⟩ := prefixWord_coordinates (w:=w) eL eR g
++  have hweightL (i : Fin v.left.length) : v.ρL i=w.ρL (lEmb i) := by rw [hρL,hle]
++  have hweightR (i : Fin v.right.length) : v.ρR i=w.ρR (rEmb i) := by rw [hρR,hre]
++  obtain ⟨hLe,hRe⟩ := stopped_force_read hA hW hLc hRc hT hTl hW (fun _ _ => rfl)
++  obtain ⟨hretL,hretR,δ,hδ,hgapL,hgapR⟩ := ambient_record_force_bounds A w v hW hW0 p hl hr lEmb rEmb
++    (fun i => by rw [hle]; exact hXL (Lcast i)) (fun i => by rw [hre]; exact hXR (Rcast i))
++    (fun i hi => (hLo i (hlrange ▸ hi)).le) (fun i hi => (hRo i (hrrange ▸ hi)).le)
++    (fun i t ht => hLe i ⟨bot_le,ht⟩) (fun i t ht => hRe i ⟨bot_le,ht⟩)
++  have hXl (i : Fin v.left.length) (t : ℝ) (ht : t∈Icc 0 (T:ℝ)) :
++      X t (.inl (Lcast i))=A.toDrive.left w (lEmb i) t.toNNReal := by
++    rw [hLe (lEmb i) ⟨bot_le,Real.toNNReal_le_iff_le_coe.2 ht.2⟩,hle]
++    rfl
++  have hXr (i : Fin v.right.length) (t : ℝ) (ht : t∈Icc 0 (T:ℝ)) :
++      X t (.inr (Rcast i))=A.toDrive.right w (rEmb i) t.toNNReal := by
++    rw [hRe (rEmb i) ⟨bot_le,Real.toNNReal_le_iff_le_coe.2 ht.2⟩,hre]
++    rfl
++  have hWc := hW.comp continuous_real_toNNReal
++  have hWz : Ito.rpath A.W 0=0 := by simpa [Ito.rpath] using hW0
++  have hTI : (T:ℝ)∈Icc 0 (T:ℝ) := ⟨T.coe_nonneg,le_rfl⟩
++  have hreads := p.record_image_reads hW hW0 hl hr hra hK hφ w.xL w.xR (Fin.castLEEmb eL) (Fin.castLEEmb eR) T le_rfl
++  have hBS : B.W S=(canonicalChart a K A.W T (A.W T:ℂ)).re-d := by
++    have he := hreads.2.1
++    change recordImageValue a K A.W T=p.U (p.s (p.C T)) at he
++    rw [←hclock] at he
++    rw [hBW S le_rfl,←he] <;> rfl
++  have hBL (i : Fin v.left.length) :
++      canonicalChart a K A.W T (A.toDrive.left w (lEmb i) T:ℂ)=
++        ((B.toDrive.left v i S+d:ℝ):ℂ) := by
++    have he := hreads.2.2 (.inl (Lcast i))
++    change recordImageMark a K w.xL w.xR (Fin.castLEEmb eL) (Fin.castLEEmb eR) A.W T (.inl (Lcast i)) =
++      chartImageForces T (p.s ∘ p.C) (fun t => canonicalChart a K A.W t.toNNReal) X (p.s (p.C T)) (.inl (Lcast i)) at he
++    rw [←hclock] at he
++    have ht := hVL i S le_rfl
++    rw [←he] at ht
++    have hXeq := hXl i T hTI
++    unfold X at hXeq
++    rw [Real.toNNReal_coe] at hXeq
++    unfold recordImageMark at ht
++    rw [hXeq] at ht
++    have hreal := (p.contact hWc hWz hl hr hra hK hφ ((hLc (lEmb i)).comp continuous_real_toNNReal) (hretL i)).2.2.1 T hTI
++    apply Complex.ext
++    · simp only [ofReal_re]
++      linarith
++    · simpa only [Ito.rpath,Function.comp_apply,Real.toNNReal_coe,ofReal_im] using hreal
++  have hBR (i : Fin v.right.length) :
++      canonicalChart a K A.W T (A.toDrive.right w (rEmb i) T:ℂ)=
++        ((B.toDrive.right v i S+d:ℝ):ℂ) := by
++    have he := hreads.2.2 (.inr (Rcast i))
++    change recordImageMark a K w.xL w.xR (Fin.castLEEmb eL) (Fin.castLEEmb eR) A.W T (.inr (Rcast i)) =
++      chartImageForces T (p.s ∘ p.C) (fun t => canonicalChart a K A.W t.toNNReal) X (p.s (p.C T)) (.inr (Rcast i)) at he
++    rw [←hclock] at he
++    have ht := hVR i S le_rfl
++    rw [←he] at ht
++    have hXeq := hXr i T hTI
++    unfold X at hXeq
++    rw [Real.toNNReal_coe] at hXeq
++    unfold recordImageMark at ht
++    rw [hXeq] at ht
++    have hreal := (p.contact hWc hWz hl hr hra hK hφ ((hRc (rEmb i)).comp continuous_real_toNNReal) (hretR i)).2.2.1 T hTI
++    apply Complex.ext
++    · simp only [ofReal_re]
++      linarith
++    · simpa only [Ito.rpath,Function.comp_apply,Real.toNNReal_coe,ofReal_im] using hreal
++  obtain ⟨hremoteL,hremoteR⟩ := terminal_remote_force_bounds hfA hA hT hTl hl hr p.leftFlow p.rightFlow
++  obtain ⟨hoA,_,_⟩ := terminal_force_order hfA hA hT hTl
++  obtain ⟨hoB,_,_⟩ := terminal_force_order hfB hB hS hSl
++  exact p.centered_terminal_mean_limit hW hW0 hT hl hr hra hK hφ ha₀c ha₀ ha₀lim q w v lEmb rEmb
++    hweightL hweightR hclock d hBW hBS hBL hBR
++    (fun i => by
++      change A.toDrive.left w (lEmb i) T∈Icc (gmap (Ito.rpath A.W) T l).re (gmap (Ito.rpath A.W) T r).re
++      simpa only [Real.toNNReal_coe] using hretL i T hTI)
++    (fun i => by
++      change A.toDrive.right w (rEmb i) T∈Icc (gmap (Ito.rpath A.W) T l).re (gmap (Ito.rpath A.W) T r).re
++      simpa only [Real.toNNReal_coe] using hretR i T hTI)
++    (fun i hi => hremoteL i (hLo i (hlrange ▸ hi))) (fun i hi => hremoteR i (hRo i (hrrange ▸ hi))) hoA hoB
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientReferencePathDilation.lean b/IGBlueprint/Lib/N4_1AmbientReferencePathDilation.lean
+new file mode 100644
+index 00000000..c0349172
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientReferencePathDilation.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N61_1S
++
++/-! Deterministic pointwise counterpart of the complete-stage
++dilation, for the actual successful reference witness. -/
++set_option autoImplicit false
++noncomputable section
++open InteractingSLE
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N61_1 InteractingSLE.Sec7.Dilation
++
++theorem ambient_reference_path_reindex {q : ℝ} {nL nR mL mR : ℕ} (hL : nL=mL) (hR : nR=mR)
++    {xL ρL : Fin nL → ℝ} {xR ρR : Fin nR → ℝ}
++    {W B : ℝ≥0 → ℝ} {VL : Fin nL → ℝ≥0 → ℝ} {VR : Fin nR → ℝ≥0 → ℝ} {ζ : ℝ≥0∞}
++    (h : IsIntegratedSLEPath q xL xR ρL ρR W VL VR B ζ) :
++    IsIntegratedSLEPath q (fun i => xL (Fin.cast hL.symm i)) (fun i => xR (Fin.cast hR.symm i))
++      (fun i => ρL (Fin.cast hL.symm i)) (fun i => ρR (Fin.cast hR.symm i)) W
++      (fun i => VL (Fin.cast hL.symm i)) (fun i => VR (Fin.cast hR.symm i)) B ζ := by
++  subst hL hR
++  exact h
++
++theorem ambient_reference_path_sdil {q : ℝ} {c : ℝ≥0} (hc : c≠0) {w : Word} {a : Stage} {B : ℝ≥0 → ℝ}
++    (hp : IsIntegratedSLEPath q w.xL w.xR w.ρL w.ρR a.W
++      (fun i => a.toDrive.left w i) (fun i => a.toDrive.right w i) B a.life) :
++    let v := wdil (√(c:ℝ))⁻¹ w
++    IsIntegratedSLEPath q v.xL v.xR v.ρL v.ρR (sdil c a).W
++      (fun i => (sdil c a).toDrive.left v i) (fun i => (sdil c a).toDrive.right v i)
++      (dilPath c B) (sdil c a).life := by
++  intro v
++  have h := ambient_reference_path_reindex (length_left (√(c:ℝ))⁻¹ w) (length_right (√(c:ℝ))⁻¹ w) (hp.dilate hc)
++  change IsIntegratedSLEPath q (wdil (√(c:ℝ))⁻¹ w).xL (wdil (√(c:ℝ))⁻¹ w).xR
++    (wdil (√(c:ℝ))⁻¹ w).ρL (wdil (√(c:ℝ))⁻¹ w).ρR (sdil c a).W _ _ _ _
++  rw [xL_wdil,xR_wdil,ρL_wdil,ρR_wdil]
++  exact h
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientReferenceWitnessMean.lean b/IGBlueprint/Lib/N4_1AmbientReferenceWitnessMean.lean
+new file mode 100644
+index 00000000..966628d6
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientReferenceWitnessMean.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Lib.N4_1AmbientReferencePathDilation
++import IGBlueprint.Lib.N4_1AmbientReferenceActiveDilation
++import IGBlueprint.Lib.N4_1AmbientReferenceActiveRead
++import IGBlueprint.Lib.N4_1ActiveStageMean
++
++/-! A single actual reference witness reads its restarted mean and
++winding in the canonical normalized record, pointwise at every active
++point. -/
++set_option autoImplicit false
++noncomputable section
++open Set Complex QuantumZipper InteractingSLE
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N61_1 N2_2Integrand InteractingSLE.Sec7.Dilation
++
++theorem ambient_reference_witness_mean {Y : Type} {q : ℝ} {c : ℝ≥0} (hc : c≠0)
++    {w : Word} {a : Stage} {B : ℝ≥0 → ℝ}
++    (hf : a.toDrive.frozen w)
++    (hp : IsIntegratedSLEPath q w.xL w.xR w.ρL w.ρR a.W
++      (fun i => a.toDrive.left w i) (fun i => a.toDrive.right w i) B a.life)
++    {S : ℝ≥0} (hS : 0<S) (hle : (S:ℝ≥0∞)≤a.life)
++    (ho : (a.reword w S).ordered) (hl : ∀ i,a.toDrive.left w i S≤a.W S)
++    (hr : ∀ i,a.W S≤a.toDrive.right w i S)
++    {R : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)} (d : Y)
++    (hread : R d=(((S/c:ℝ≥0):ℝ≥0∞),fun t => (sdil c a).W (min t (S/c))))
++    {z : ℂ} (hz : z∈H\fwdHull (Ito.rpath a.W) S) :
++    ambientReferenceActiveMean q (wdil (√(c:ℝ))⁻¹ w) R d (z/(√(c:ℝ):ℂ))=
++      (a.reword w S).mean q (fwdMap (Ito.rpath a.W) S z)-chi q*(logDerivFwd (Ito.rpath a.W) S z).im := by
++  let X (_ : Unit) := a
++  let T (_ : Unit) := S
++  let Y' (_ : Unit) := sdil c a
++  let T' (_ : Unit) := S/c
++  let v := wdil (√(c:ℝ))⁻¹ w
++  have hpos : 0<c := pos_iff_ne_zero.2 hc
++  have hz' : z/(√(c:ℝ):ℂ)∈H := by
++    change 0<(z/(√(c:ℝ):ℂ)).im
++    rw [div_eq_mul_inv,←ofReal_inv,mul_im,ofReal_re,ofReal_im,mul_zero,zero_add]
++    exact mul_pos (show 0<z.im from hz.1) (inv_pos.2 (Real.sqrt_pos.2 (NNReal.coe_pos.2 hpos)))
++  have hS' : ((S/c:ℝ≥0):ℝ≥0∞)≤(sdil c a).life := by
++    change ((S/c:ℝ≥0):ℝ≥0∞)≤a.life/(c:ℝ≥0∞)
++    rw [ENNReal.coe_div hc]
++    exact ENNReal.div_le_div_right hle _
++  letI : MeasurableSpace Unit := ⊤
++  have hnew := ambient_reference_active_read (X:=Y') (σ:=T')
++    (B:=fun t (_ : Unit) => dilPath c B t) () d hread (ambient_reference_path_sdil hc hp)
++    (frozen_sdil hc hf).1 (fun i => (frozen_sdil hc hf).2.1 .left i)
++    (fun i => (frozen_sdil hc hf).2.1 .right i) (div_pos hS hpos) hS' hz'
++  have hscale := ambient_reference_active_dilation (X:=X) (σ:=T) (w:=w) (q:=q) hc () hf.1 hz.1
++  have hold := active_stage_mean_read (q:=q) (w:=w) (W:=drvW X)
++    (VL:=drvL w X) (VR:=drvR w X) (σ:=T) () a hf.1 rfl (fun _ => rfl) (fun _ => rfl)
++    ho hl hr hz
++  exact hnew.symm.trans (hscale.trans hold)
++
++end IGBlueprint.Lib.N4_1

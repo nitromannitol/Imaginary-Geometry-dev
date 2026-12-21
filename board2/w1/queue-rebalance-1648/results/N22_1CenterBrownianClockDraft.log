@@ -1,0 +1,134 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterBrownianClockDraft.lean:33:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterBrownianClockDraft.lean:43:49: error: Application type mismatch: The argument
+  hV
+has type
+  ∀ (t : ℝ), ∀ᵐ (x : Ω) ∂P, 0 ≤ C - min t ↑(T x)
+but is expected to have type
+  ∀ (t : ℝ≥0), ∀ᵐ (x : Ω) ∂P, 0 ≤ C - ↑(min t (T x))
+in the application
+  center_clock_martingales F A hA hF hY N (fun t x => ↑(min t (T x))) hN hClock C hV
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterBrownianClockDraft.lean:58:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  P[N 0 * N t | ↑F s] x
+in the target expression
+  P[fun x => N 0 x * N t x | ↑F s] x = N 0 x * N s x
+
+Ω H : Type
+mΩ : MeasurableSpace Ω
+inst✝¹ : MeasurableSpace H
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+A : ℝ≥0 → Ω → H
+hA : ∀ (t : ℝ≥0), Measurable (A t)
+hF : ∀ (t : ℝ≥0), ↑F t = readSigma P (A t)
+Y : Ω → ℝ
+N : ℝ≥0 → Ω → ℝ
+hN : StronglyAdapted F N
+hNc : ∀ (x : Ω), Continuous fun x_1 => N x_1 x
+T : Ω → ℝ≥0
+hT : IsStoppingTime F fun x => ↑(T x)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+hstop : ∀ (t : ℝ≥0) (x : Ω), N (min t (T x)) x = N t x
+C D : ℝ
+hC : 0 ≤ C
+hD : 0 ≤ D
+hBound : ∀ᵐ (x : Ω) ∂P, |N 0 x| ≤ D
+hV : ∀ (t : ℝ), ∀ᵐ (x : Ω) ∂P, 0 ≤ C - min t ↑(T x)
+hG :
+  ∀ (t : ℝ≥0),
+    ∃ K,
+      ∃ (_ : IsMarkovKernel K),
+        Given P (A t) Y ⇑K ∧ ∀ᵐ (x : Ω) ∂P, K (A t x) = gaussianReal (N t x) (C - min ↑t ↑(T x)).toNNReal
+K : Kernel H ℝ
+hK : IsMarkovKernel K
+hGiven : Given P (A 0) Y ⇑K
+hGauss : ∀ᵐ (x : Ω) ∂P, K (A 0 x) = gaussianReal (N 0 x) (C - min ↑0 ↑(T x)).toNNReal
+this : IsMarkovKernel K := hK
+hY : MemLp Y 2 P
+hClock : ∀ (t : ℝ≥0), StronglyMeasurable fun x => ↑(min t (T x))
+hM : Martingale N F P
+hQ : Martingale (fun t x => N t x ^ 2 - ↑(min t (T x))) F P
+hI₀ : Integrable (N 0) P
+hM₀ : Martingale (fun x => N 0) F P
+hW : Martingale (N - fun x => N 0) F P
+had : ∀ (t : ℝ≥0), StronglyMeasurable (N 0)
+hInt : ∀ (t : ℝ≥0), Integrable (fun x => N 0 x * N t x) P
+s t : ℝ≥0
+hst : s ≤ t
+hh : P[N 0 * N t | ↑F s] =ᵐ[P] N 0 * P[N t | ↑F s]
+x : Ω
+hx : P[N 0 * N t | ↑F s] x = (N 0 * P[N t | ↑F s]) x
+hy : P[N t | ↑F s] x = N s x
+⊢ P[fun x => N 0 x * N t x | ↑F s] x = N 0 x * N s x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterBrownianClockDraft.lean:63:54: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LinearOrder (Ω → ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterBrownianClockDraft.lean:64:4: error: Type mismatch
+  pow_le_pow_left₀ (abs_nonneg (N 0 x)) hx 2
+has type
+  |N 0 x| ^ 2 ≤ D ^ 2
+but is expected to have type
+  (|N 0| ^ 2) x ≤ D ^ 2
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterBrownianClockDraft.lean:75:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  N (min ?t (T ?x)) ?x
+in the target expression
+  ((fun x_1 => N x_1 x) - fun x_1 => N 0 x) (min t (T x)) = ((fun x_1 => N x_1 x) - fun x_1 => N 0 x) t
+
+Ω H : Type
+mΩ : MeasurableSpace Ω
+inst✝¹ : MeasurableSpace H
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+A : ℝ≥0 → Ω → H
+hA : ∀ (t : ℝ≥0), Measurable (A t)
+hF : ∀ (t : ℝ≥0), ↑F t = readSigma P (A t)
+Y : Ω → ℝ
+N : ℝ≥0 → Ω → ℝ
+hN : StronglyAdapted F N
+hNc : ∀ (x : Ω), Continuous fun x_1 => N x_1 x
+T : Ω → ℝ≥0
+hT : IsStoppingTime F fun x => ↑(T x)
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+hstop : ∀ (t : ℝ≥0) (x : Ω), N (min t (T x)) x = N t x
+C D : ℝ
+hC : 0 ≤ C
+hD : 0 ≤ D
+hBound : ∀ᵐ (x : Ω) ∂P, |N 0 x| ≤ D
+hV : ∀ (t : ℝ), ∀ᵐ (x : Ω) ∂P, 0 ≤ C - min t ↑(T x)
+hG :
+  ∀ (t : ℝ≥0),
+    ∃ K,
+      ∃ (_ : IsMarkovKernel K),
+        Given P (A t) Y ⇑K ∧ ∀ᵐ (x : Ω) ∂P, K (A t x) = gaussianReal (N t x) (C - min ↑t ↑(T x)).toNNReal
+K : Kernel H ℝ
+hK : IsMarkovKernel K
+hGiven : Given P (A 0) Y ⇑K
+hGauss : ∀ᵐ (x : Ω) ∂P, K (A 0 x) = gaussianReal (N 0 x) (C - min ↑0 ↑(T x)).toNNReal
+this : IsMarkovKernel K := hK
+hY : MemLp Y 2 P
+hClock : ∀ (t : ℝ≥0), StronglyMeasurable fun x => ↑(min t (T x))
+hM : Martingale N F P
+hQ : Martingale (fun t x => N t x ^ 2 - ↑(min t (T x))) F P
+hI₀ : Integrable (N 0) P
+hM₀ : Martingale (fun x => N 0) F P
+hW : Martingale (N - fun x => N 0) F P
+hMul : Martingale (fun t x => N 0 x * N t x) F P
+hSq₀ : Integrable (fun x => N 0 x ^ 2) P
+hConst : Martingale (fun x => N 0 ^ 2) F P
+hQ' : Martingale (((fun t x => N t x ^ 2 - ↑(min t (T x))) - 2 • fun t x => N 0 x * N t x) + fun x => N 0 ^ 2) F P
+he :
+  (fun t x => (N t x - N 0 x) ^ 2 - min ↑t ↑(T x)) = fun t x =>
+    N t x ^ 2 - min ↑t ↑(T x) - 2 * (N 0 x * N t x) + N 0 x ^ 2
+hWQ : Martingale (fun t x => (N t x - N 0 x) ^ 2 - min ↑t ↑(T x)) F P
+t : ℝ≥0
+x : Ω
+⊢ ((fun x_1 => N x_1 x) - fun x_1 => N 0 x) (min t (T x)) = ((fun x_1 => N x_1 x) - fun x_1 => N 0 x) t

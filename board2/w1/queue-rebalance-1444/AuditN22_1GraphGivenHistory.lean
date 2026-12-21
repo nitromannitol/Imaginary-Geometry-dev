@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1GraphGivenHistory
+#print axioms IGBlueprint.Lib.N22_1.graph_of_exterior_given_history

@@ -1,0 +1,19 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1ConnectorProfile.lean:89:47: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1ConnectorProfile.lean:92:81: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  d
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1ConnectorProfile.lean:105:2: error: No goals to be solved
+'IGBlueprint.Lib.N42_1ConnectorProfile.same_side_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.outside_of_same_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.translated_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.connector_profile' does not depend on any axioms

@@ -1,0 +1,3 @@
+lq: slot 1 07:40Z cap 16G threads 2: build IGBlueprint.Lib.N37_3Mush IGBlueprint.Lib.N37_3MushParams IGBlueprint.Lib.N4_1ProtectedChartRead IGBlueprint.Lib.N4_1ProtectedChartRegion in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N37_3Mush IGBlueprint.Lib.N37_3MushParams IGBlueprint.Lib.N4_1ProtectedChartRead IGBlueprint.Lib.N4_1ProtectedChartRegion in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-074039-434353-lean.log
+Build completed successfully (19225 jobs).

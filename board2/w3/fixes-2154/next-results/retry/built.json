@@ -1,0 +1,65 @@
+{
+  "IGBlueprint.Lib.N3_2AxisClockGap": {
+    "sha256": "b1935f46f41eaa10e8532fb258f8711841af75d5dc207c81cbdb9825c1b7a845",
+    "declarations": [
+      "axis_clock_gaps",
+      "axis_compact_old_target",
+      "original_axis_gaps_lower"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2TransitionInterval": {
+    "sha256": "be774cfe8da68d1b9dc14d29fd40b4c0c6d3c8cf209f87fbd0b5f4649f266a6c",
+    "declarations": [
+      "transition_argument_zero_of_real_interval"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanCrossField": {
+    "sha256": "9210d33a92f6f197c7a2021af4726dbad3a063e65ac578a8b2e373acd268818e",
+    "declarations": [
+      "intermediateCross",
+      "intermediateCross_hasDerivAt",
+      "intermediate_cross_space",
+      "intermediateCross_time_deriv"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanDensityBound": {
+    "sha256": "657f2fa633c8e1d5dccb5dda760757e06ea3298e0398116cc1aa69f8dca7ca8c",
+    "declarations": [
+      "intermediateDensityExt_continuousOn",
+      "intermediateDensityExt_compact_bounds"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanGapOn": {
+    "sha256": "ec73ac6547942132257afe1cf009b55198d0dd3eea778da10624b40cbd155150",
+    "declarations": [
+      "IntermediateGapOn",
+      "IntermediateGapOn.restrict",
+      "IntermediateGapOn.shift",
+      "IntermediateGapOn.unique",
+      "IntermediateGapOn.congr"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3BankHeight": {
+    "sha256": "ea7dc668e4502fda8134e0e114acaeb5f0b85c4c50a96b34e869307a5b0d8f59",
+    "declarations": [
+      "ordinary_circle_bank_difference",
+      "ordinary_bank_chain_cancellation"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3Chart": {
+    "sha256": "d9ced29f46afacb9871531f46aac19d629a1942846bef55a589b885b8f15d9e0",
+    "declarations": [
+      "chart_bijections",
+      "image_points",
+      "image_exitWindow",
+      "image_mean_harmonic"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3CircleLift": {
+    "sha256": "9f013705dfb24d295871ba2ebf267c38fc9d3ad8871695a9076a597eb2d14b13",
+    "declarations": [
+      "circle_transition_argument",
+      "circle_mark_ratio_limit"
+    ]
+  }
+}

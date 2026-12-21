@@ -1,0 +1,2 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CommonFieldGivenDraft.lean:25:23: error(lean.unknownIdentifier): Unknown identifier `exists_given_sigmaFinite`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CommonFieldGivenDraft.lean:25:9: error: Tactic `rcases` failed: `x✝ : ?m.90` is not an inductive datatype

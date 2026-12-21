@@ -1,0 +1,64 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:22:37: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:35:41: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  h
+of type `z.im = 0 → False`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:47:9: error: Tactic `rcases` failed: `x✝ : ?m.196` is not an inductive datatype
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:58:43: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:64:9: error: Tactic `rcases` failed: `x✝ : ?m.81` is not an inductive datatype
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:71:42: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:94:38: error: Application type mismatch: The argument
+  y
+has type
+  x ∈ s.ray
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  realPt y
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:103:71: error: Application type mismatch: The argument
+  hx
+has type
+  ℝ
+of sort `Type` but is expected to have type
+  ?m.283 ∈ Side.ray ?m.282
+of sort `Prop` in the application
+  real_read hc hpole (htr huTr) hx
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:105:70: error: Application type mismatch: The argument
+  hx
+has type
+  ℝ
+of sort `Type` but is expected to have type
+  x ∈ Side.ray ?m.336
+of sort `Prop` in the application
+  new_real_beyond hc hpole (htr hvTr) hvr (hfresh (a.run ↑v) hvTr hvr) hx
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1MappedGeometry.lean:108:48: error: Application type mismatch: The argument
+  Y
+has type
+  ℝ
+of sort `Type` but is expected to have type
+  X ∈ s.ray
+of sort `Prop` in the application
+  hA s (↑u) u.property (↑v) v.property huvReal X Y
+'IGBlueprint.Lib.N42_1MappedGeometry.real_read' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1MappedGeometry.new_real_beyond' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1MappedGeometry.mapped_records' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

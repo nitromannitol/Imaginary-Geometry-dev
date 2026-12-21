@@ -1,0 +1,414 @@
+commit 4735ae2ee77fe47d380554aa7310646d194a8fcb
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 05:07:16 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 05:07:16 2026 -0500
+
+    Derive continuous separators from bank coherence and read chart coefficients from the record.
+
+diff --git a/IGBlueprint/Lib/N21_3CoherentContinuity.lean b/IGBlueprint/Lib/N21_3CoherentContinuity.lean
+new file mode 100644
+index 00000000..129aecaa
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CoherentContinuity.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N21_3CoherentLocal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped NNReal Real
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++theorem continuous_cut_of_coherent {e : PlaneRay} (hU : Continuous e.U)
++    (hX : ∀ t,e.X t∈Icc 0 fullTurn) (hco : ∀ T,e.coherentTo T) : Continuous e.cut := by
++  have hcut (s : ℝ) : e.cut s∈Icc 0 fullTurn := by
++    unfold PlaneRay.cut
++    exact ⟨by linarith [(hX s).2],by linarith [(hX s).1]⟩
++  apply continuous_iff_continuousAt.2
++  intro t
++  have hup (η : ℝ) (hη : 0 < η) : ∀ᶠ s in 𝓝 t,e.cut s<e.cut t+η := by
++    by_cases ht : e.cut t=fullTurn
++    · exact Eventually.of_forall fun s=>by linarith [(hcut s).2]
++    have hlt : e.cut t<min (e.cut t+η) fullTurn := lt_min (by linarith) (lt_of_le_of_ne (hcut t).2 ht)
++    obtain ⟨x,hx1,hx2⟩ := exists_between hlt
++    have hx : x∈Ioo 0 fullTurn := ⟨(hcut t).1.trans_lt hx1,hx2.trans_le (min_le_right _ _)⟩
++    let ε := min (x-e.cut t) (e.cut t+η-x)
++    have hε : 0<ε := lt_min (sub_pos.2 hx1) (sub_pos.2 (hx2.trans_le (min_le_left _ _)))
++    obtain ⟨δ,hδ,g,hnear,hpath⟩ := exists_local_old_path hU t x hx hε
++    have hwin : Ioo (t-δ) (t+δ)∈𝓝 t := Ioo_mem_nhds (by linarith) (by linarith)
++    filter_upwards [hwin] with s hs
++    have ht' : t∈Icc (t-δ) (t+δ) := ⟨by linarith,by linarith⟩
++    have hs' : s∈Icc (t-δ) (t+δ) := ⟨hs.1.le,hs.2.le⟩
++    have hnear' (u : ℝ) (hu : u∈Icc (t-δ) (t+δ)) : e.cut t<g u+e.U u ∧ g u+e.U u<e.cut t+η := by
++      have hh := abs_lt.1 (hnear u hu)
++      have h1 : ε≤x-e.cut t := min_le_left _ _
++      have h2 : ε≤e.cut t+η-x := min_le_right _ _
++      constructor <;> linarith [hh.1,hh.2]
++    have hold (a b : ℝ) (ha : a∈Icc (t-δ) (t+δ)) (hb : b∈Icc (t-δ) (t+δ)) :
++        e.oldPoint a b (g a+e.U a) (g b+e.U b) := by
++      refine ⟨g,rfl,rfl,fun u hu=>?_⟩
++      have hsub : Icc a b ⊆ Icc (t-δ) (t+δ) := Icc_subset_Icc ha.1 hb.2
++      exact ⟨(hpath u (hsub hu)).1,(hpath u (hsub hu)).2.mono hsub⟩
++    rcases lt_trichotomy s t with hst|rfl|hts
++    · have hh := (hco t s t hst le_rfl _ _ (hold s t hs' ht')).1
++      have hh' : e.cut s≤g s+e.U s := by
++        by_contra! hh'
++        exact (not_lt_of_ge (hnear' t ht').1.le) (hh hh')
++      exact hh'.trans_lt (hnear' s hs').2
++    · linarith
++    · exact ((hco s t s hts le_rfl _ _ (hold t s ht' hs')).2 (hnear' t ht').1).trans (hnear' s hs').2
++  have hdown (η : ℝ) (hη : 0 < η) : ∀ᶠ s in 𝓝 t,e.cut t-η<e.cut s := by
++    by_cases ht : e.cut t=0
++    · exact Eventually.of_forall fun s=>by linarith [(hcut s).1]
++    have hlt : max (e.cut t-η) 0<e.cut t := max_lt (by linarith) (lt_of_le_of_ne (hcut t).1 (Ne.symm ht))
++    obtain ⟨x,hx1,hx2⟩ := exists_between hlt
++    have hx : x∈Ioo 0 fullTurn := ⟨(le_max_right _ _).trans_lt hx1,hx2.trans_le (hcut t).2⟩
++    let ε := min (e.cut t-x) (x-(e.cut t-η))
++    have hε : 0<ε := lt_min (sub_pos.2 hx2) (sub_pos.2 ((le_max_left _ _).trans_lt hx1))
++    obtain ⟨δ,hδ,g,hnear,hpath⟩ := exists_local_old_path hU t x hx hε
++    have hwin : Ioo (t-δ) (t+δ)∈𝓝 t := Ioo_mem_nhds (by linarith) (by linarith)
++    filter_upwards [hwin] with s hs
++    have ht' : t∈Icc (t-δ) (t+δ) := ⟨by linarith,by linarith⟩
++    have hs' : s∈Icc (t-δ) (t+δ) := ⟨hs.1.le,hs.2.le⟩
++    have hnear' (u : ℝ) (hu : u∈Icc (t-δ) (t+δ)) : e.cut t-η<g u+e.U u ∧ g u+e.U u<e.cut t := by
++      have hh := abs_lt.1 (hnear u hu)
++      have h1 : ε≤e.cut t-x := min_le_left _ _
++      have h2 : ε≤x-(e.cut t-η) := min_le_right _ _
++      constructor <;> linarith [hh.1,hh.2]
++    have hold (a b : ℝ) (ha : a∈Icc (t-δ) (t+δ)) (hb : b∈Icc (t-δ) (t+δ)) :
++        e.oldPoint a b (g a+e.U a) (g b+e.U b) := by
++      refine ⟨g,rfl,rfl,fun u hu=>?_⟩
++      have hsub : Icc a b ⊆ Icc (t-δ) (t+δ) := Icc_subset_Icc ha.1 hb.2
++      exact ⟨(hpath u (hsub hu)).1,(hpath u (hsub hu)).2.mono hsub⟩
++    rcases lt_trichotomy s t with hst|rfl|hts
++    · have hh := (hco t s t hst le_rfl _ _ (hold s t hs' ht')).2
++      have hh' : g s+e.U s≤e.cut s := by
++        by_contra! hh'
++        exact (not_lt_of_ge (hnear' t ht').2.le) (hh hh')
++      exact (hnear' s hs').1.trans_le hh'
++    · linarith
++    · exact (hnear' s hs').1.trans ((hco s t s hts le_rfl _ _ (hold t s ht' hs')).1 (hnear' t ht').2)
++  apply Metric.tendsto_nhds.2
++  intro η hη
++  filter_upwards [hup η hη,hdown η hη] with s hs1 hs2
++  rw [Real.dist_eq,abs_lt]
++  constructor <;> linarith
++
++theorem continuous_X_of_admissible {e : PlaneRay} (he : e.admissible) : Continuous e.X := by
++  have hU : Continuous e.U := continuous_iff_continuousAt.2 fun u=>
++    ((he.2 (u+1)).1.2.1).continuousAt (Iic_mem_nhds (by linarith))
++  have hX (u : ℝ) := ((he.2 u).1.2.2.2 u le_rfl).1
++  have hc := continuous_cut_of_coherent hU hX (fun T=>(he.2 T).2)
++  have h : e.X = fun t=>fullTurn-e.cut t := by funext t;unfold PlaneRay.cut;ring
++  rw [h]
++  exact continuous_const.sub hc
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3CoherentLocal.lean b/IGBlueprint/Lib/N21_3CoherentLocal.lean
+new file mode 100644
+index 00000000..04c7e092
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CoherentLocal.lean
+@@ -0,0 +1,66 @@
++import IGBlueprint.Lib.N21_3Drift
++import IGBlueprint.Marks
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped NNReal Real
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib GapPath
++
++/-- Every interior angle has an old-boundary trajectory on a sufficiently
++short two-sided window. Its relative angle stays uniformly near the chosen interior value. -/
++theorem exists_local_old_path {e : PlaneRay} (hU : Continuous e.U) (t x : ℝ)
++    (hx : x ∈ Ioo 0 fullTurn) {η : ℝ} (hη : 0 < η) :
++    ∃ δ > 0, ∃ g : ℝ → ℝ,
++      (∀ u ∈ Icc (t-δ) (t+δ), |g u+e.U u-x|<η) ∧
++      (∀ u ∈ Icc (t-δ) (t+δ), g u+e.U u∈Ioo 0 fullTurn ∧
++        HasDerivWithinAt g (Real.cot ((g u+e.U u)/2)) (Icc (t-δ) (t+δ)) u) := by
++  let ε := min (η/4) (min (x/4) ((fullTurn-x)/4))
++  have hε : 0 < ε := by unfold ε; exact lt_min (by positivity) (lt_min (by linarith [hx.1]) (by linarith [hx.2]))
++  have hεη : 4*ε≤η := by unfold ε; linarith [min_le_left (η/4) (min (x/4) ((fullTurn-x)/4))]
++  have hεx : 4*ε≤x := by unfold ε; linarith [(min_le_right (η/4) (min (x/4) ((fullTurn-x)/4))).trans (min_le_left _ _)]
++  have hεy : 4*ε≤fullTurn-x := by unfold ε; linarith [(min_le_right (η/4) (min (x/4) ((fullTurn-x)/4))).trans (min_le_right _ _)]
++  have hεπ : ε<π := by unfold fullTurn at hεy; linarith [Real.pi_pos]
++  obtain ⟨K,hK⟩ := lipschitzWith_sDrift (L:=0) hε hεπ
++  let M := Real.cot (ε/2)+π
++  have hM (y : ℝ) : |sDrift ε 0 y|≤M := by simpa [M] using abs_sDrift_le (L:=0) le_rfl hε hεπ y
++  have hM0 := (abs_nonneg _).trans (hM 0)
++  obtain ⟨r,hr,hUr⟩ := Metric.continuousAt_iff.1 (hU.continuousAt (x:=t)) ε hε
++  let δ := min (r/2) (ε/(2*(M+1)))
++  have hδ : 0 < δ := by unfold δ; positivity
++  have hδr : δ<r := by unfold δ; linarith [min_le_left (r/2) (ε/(2*(M+1)))]
++  have hδM : M*(2*δ)<ε := by
++    have hh : δ≤ε/(2*(M+1)) := min_le_right _ _
++    rw [le_div_iff₀ (by positivity)] at hh
++    nlinarith
++  let s := t-δ
++  let w (v : ℝ) := e.U (s+v)
++  obtain ⟨v,hv0,hvd⟩ := exists_unc_sol hK hM (hU.comp (continuous_const.add continuous_id)) (T:=2*δ) (by positivity) (x-e.U s)
++  let g (u : ℝ) := v (u-s)
++  have hsub (u : ℝ) (hu : u∈Icc (t-δ) (t+δ)) : u-s∈Icc 0 (2*δ) := by
++    exact ⟨by dsimp [s]; linarith [hu.1],by dsimp [s]; linarith [hu.2]⟩
++  have hUclose (u : ℝ) (hu : u∈Icc (t-δ) (t+δ)) : |e.U u-e.U t|<ε := by
++    apply hUr
++    rw [Real.dist_eq,abs_lt]
++    constructor <;> linarith [hu.1,hu.2]
++  have hsclose : |e.U s-e.U t|<ε := hUclose s ⟨le_rfl,by dsimp [s];linarith⟩
++  have hnear (u : ℝ) (hu : u∈Icc (t-δ) (t+δ)) : |g u+e.U u-x|<3*ε := by
++    have hd := (convex_Icc (0:ℝ) (2*δ)).norm_image_sub_le_of_norm_hasDerivWithin_le hvd
++      (fun y _=>by simpa [Real.norm_eq_abs] using hM (v y+w y)) (show (0:ℝ)∈Icc 0 (2*δ) from ⟨le_rfl,by positivity⟩) (hsub u hu)
++    rw [Real.norm_eq_abs,Real.norm_eq_abs,sub_zero,hv0,abs_of_nonneg (hsub u hu).1] at hd
++    have h1 : |g u-(x-e.U s)|<ε := hd.trans_lt ( (mul_le_mul_of_nonneg_left (hsub u hu).2 hM0).trans_lt hδM)
++    have he : g u+e.U u-x=(g u-(x-e.U s))+(e.U u-e.U t)-(e.U s-e.U t) := by ring
++    rw [he]
++    exact (abs_sub _ _).trans_lt (by have hh := abs_add_le (g u-(x-e.U s)) (e.U u-e.U t); linarith [hUclose u hu])
++  refine ⟨δ,hδ,g,fun u hu=>(hnear u hu).trans (by linarith),?_⟩
++  intro u hu
++  have hh := abs_lt.1 (hnear u hu)
++  have hm : g u+e.U u∈Icc ε (2*π-ε) := by
++    unfold fullTurn at hεy
++    exact ⟨by linarith [hh.1],by linarith [hh.2]⟩
++  refine ⟨⟨hε.trans_le hm.1,by unfold fullTurn;linarith [hm.2]⟩,?_⟩
++  have hd := (hvd (u-s) (hsub u hu)).comp u ((hasDerivAt_id u).sub_const s).hasDerivWithinAt (fun y hy=>hsub y hy)
++  simpa [Function.comp_def,g,w,sDrift_of_mem (L:=0) le_rfl hε hm,show s+(u-s)=u by ring] using hd
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3ItoFVAppend.lean b/IGBlueprint/Lib/N21_3ItoFVAppend.lean
+new file mode 100644
+index 00000000..ec41fdc0
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ItoFVAppend.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N21_3CrossTelescope
++import IGBlueprint.Lib.N21_3SqMartLocalize
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito Semimart
++
++theorem martingale_mul_initial_bdd {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {M C : ℝ≥0 → Ω → ℝ}
++    (hM : IsSqMart F P M C) {g : Ω → ℝ} (hg : StronglyMeasurable[F 0] g)
++    {R : ℝ} (hb : ∀ x,|g x|≤R) : Martingale (fun t x=>g x*M t x) F P := by
++  have hg2 : MemLp g 2 P := MemLp.of_bound (hg.mono (F.le 0)).aestronglyMeasurable R (ae_of_all _ fun x=>by simpa [Real.norm_eq_abs] using hb x)
++  have hi (t : ℝ≥0) : Integrable (fun x=>g x*M t x) P := hg2.integrable_mul (hM.memLp t)
++  refine martingale_iff_setIntegral_eq.2 ⟨fun t=>(hg.mono (F.mono (zero_le : (0:ℝ≥0) ≤ t))).mul (hM.mart.1 t),hi,?_⟩
++  intro s t hst A hA
++  have hh := setIntegral_mul_martingale_incr hM hst hA (hg.mono (F.mono (zero_le : (0:ℝ≥0) ≤ s))) hg2
++  simp only [mul_sub] at hh
++  rw [integral_sub (hi t).restrict (hi s).restrict,sub_eq_zero] at hh
++  exact hh.symm
++
++/-- Append adapted finite-variation coordinates with bounded, measurable
++densities and bounded initial values to existing Itô data. -/
++theorem ItoData_append_fv {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {ι κ : Type}
++    [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
++    {X : ℝ≥0 → Ω → ι → ℝ} {M : ι → ℝ≥0 → Ω → ℝ} {b : ι → ℝ → Ω → ℝ}
++    {a : ι → ι → ℝ → Ω → ℝ} {K : ℝ} (h : ItoData P F X M b a K)
++    {g : κ → Ω → ℝ} {d : κ → ℝ → Ω → ℝ} {R : ℝ} (hR : 0≤R)
++    (hg : ∀ j,StronglyMeasurable[F 0] (g j)) (hgb : ∀ j x,|g j x|≤R)
++    (hdb : ∀ j u x,|d j u x|≤R) (hdm : ∀ j x,Measurable fun u=>d j u x)
++    (had : ∀ j t,StronglyMeasurable[F t] (fun x=>g j x+∫ u in (0:ℝ)..t,d j u x)) :
++    let N : ι ⊕ κ → ℝ≥0 → Ω → ℝ := Sum.elim M (fun j _=>g j)
++    let D : ι ⊕ κ → ℝ → Ω → ℝ := Sum.elim b d
++    let A : (ι ⊕ κ) → (ι ⊕ κ) → ℝ → Ω → ℝ := fun i j=>match i,j with
++      | .inl i,.inl j=>a i j
++      | _,_=>fun _ _=>0
++    ItoData P F (fun t x=>Sum.elim (X t x) (fun j=>g j x+∫ u in (0:ℝ)..t,d j u x)) N D A (max K R) := by
++  intro N D A
++  have hKR : 0 ≤ max K R := (h.K_nonneg).trans (le_max_left _ _)
++  have hgi (j : κ) : Integrable (g j) P := Integrable.of_bound ((hg j).mono (F.le 0)).aestronglyMeasurable R (ae_of_all _ fun x=>by simpa [Real.norm_eq_abs] using hgb j x)
++  refine ⟨hKR,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
++  · intro i
++    cases i with
++    | inl i=>exact h.mart i
++    | inr j=>exact martingale_const_fun F P (hg j) (hgi j)
++  · intro i t x
++    cases i with
++    | inl i=>exact (h.bdd i t x).trans (le_max_left _ _)
++    | inr j=>exact (hgb j x).trans (le_max_right _ _)
++  · intro i x
++    cases i with
++    | inl i=>exact h.cont i x
++    | inr j=>exact continuous_const
++  · intro i j
++    cases i <;> cases j
++    · exact h.bracket _ _
++    · simp only [N,A,Semimart.Ab,Sum.elim_inl,Sum.elim_inr,intervalIntegral.integral_zero,sub_zero]
++      simpa only [mul_comm] using martingale_mul_initial_bdd (mode_isSqMart_of_ItoData h _) (hg _) (hgb _)
++    · simp only [N,A,Semimart.Ab,Sum.elim_inl,Sum.elim_inr,intervalIntegral.integral_zero,sub_zero]
++      exact martingale_mul_initial_bdd (mode_isSqMart_of_ItoData h _) (hg _) (hgb _)
++    · simp only [N,A,Semimart.Ab,Sum.elim_inl,Sum.elim_inr,intervalIntegral.integral_zero,sub_zero]
++      apply martingale_const_fun F P ((hg _).mul (hg _))
++      exact Integrable.of_bound (((hg _).mul (hg _)).mono (F.le 0)).aestronglyMeasurable (R*R)
++        (ae_of_all _ fun x=>by rw [Real.norm_eq_abs,Pi.mul_apply,abs_mul];gcongr <;> apply hgb)
++  · intro i j u x
++    cases i <;> cases j <;> first | exact (h.a_bdd _ _ u x).trans (le_max_left _ _) | simpa [A] using hKR
++  · intro i u x
++    cases i <;> first | exact h.a_nonneg _ u x | exact le_rfl
++  · intro i j x
++    cases i <;> cases j <;> first | exact h.a_meas _ _ x | exact measurable_const
++  · intro i u x
++    cases i <;> first | exact (h.b_bdd _ u x).trans (le_max_left _ _) | exact (hdb _ u x).trans (le_max_right _ _)
++  · intro i x
++    cases i <;> first | exact h.b_meas _ x | exact hdm _ x
++  · intro t x
++    funext i
++    cases i with
++    | inl i=>exact congrFun (h.eq t x) i
++    | inr j=>rfl
++  · intro t
++    letI := F t
++    apply Measurable.stronglyMeasurable
++    apply measurable_pi_iff.2
++    intro i
++    cases i with
++    | inl i=>exact ((continuous_apply i).comp_stronglyMeasurable (h.adapted t)).measurable
++    | inr j=>exact (had j t).measurable
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3KPath.lean b/IGBlueprint/Lib/N21_3KPath.lean
+new file mode 100644
+index 00000000..b50b87e1
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3KPath.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N21_3KRead
++import IGBlueprint.Lib.N21_3Mod
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++theorem continuous_kCoef_of_admissible {e : PlaneRay} (he : e.admissible) : Continuous (kCoef e) := by
++  apply continuous_iff_continuousAt.2
++  intro t
++  exact (continuousOn_kCoef_Icc (show t-1≤t+1 by linarith) (he.2 (t+1)).1).continuousAt
++    (Icc_mem_nhds (by linarith) (by linarith))
++
++/-- A single initial conull event on which all chart coefficients can be
++read by left rational limits, with exact values at every time. -/
++theorem exists_kCoef_path_event {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J) :
++    ∃ E : Set (PlanePair p),MeasurableSet[recFilt J p.ρ 0] E ∧ (∀ᵐ x∂J,x∈E) ∧
++      (∀ x∈E,x.1.admissible) ∧ ∀ (S : Set (PlanePair p)), S⊆E →
++        MeasurableSet[recFilt J p.ρ 0] S → ∀ t,0≤t →
++        Measurable[recFilt J p.ρ t] (S.indicator (fun x=>kCoef x.1 t)) := by
++  choose k hkm hke using (fun q : ℚ=>exists_kCoef_read hJ (q:ℝ))
++  have hgood : ∀ᵐ x∂J,x.1.admissible ∧ ∀ q : ℚ,k q x=kCoef x.1 q := by
++    filter_upwards [hJ.2.2.1,ae_all_iff.2 hke] with x hx he
++    exact ⟨hx,he⟩
++  obtain ⟨N,hN,hNm,hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hgood)
++  let E := Nᶜ
++  have hE (x : PlanePair p) (hx : x∈E) : x.1.admissible ∧ ∀ q : ℚ,k q x=kCoef x.1 q := by
++    by_contra hbad
++    exact hx (hN hbad)
++  refine ⟨E,(recFilt_null hNm hN0).compl,measure_eq_zero_iff_ae_notMem.1 hN0,fun x hx=>(hE x hx).1,?_⟩
++  intro S hSE hS t ht
++  obtain ⟨q,_,hqt,hq⟩ := Real.exists_seq_rat_strictMono_tendsto t
++  have hn (n : ℕ) : Measurable[recFilt J p.ρ t] (S.indicator (k (q n))) :=
++    ((hkm (q n)).mono ((recFilt J p.ρ).mono (hqt n).le) le_rfl).indicator ((recFilt J p.ρ).mono ht S hS)
++  letI := recFilt J p.ρ t
++  apply measurable_of_tendsto_metrizable hn
++  apply tendsto_pi_nhds.2
++  intro x
++  by_cases hx:x∈S
++  · have he := hE x (hSE hx)
++    have ht' := (continuous_kCoef_of_admissible he.1).continuousAt.tendsto.comp hq
++    simp only [indicator_of_mem hx]
++    exact ht'.congr (fun n=>by simp [Function.comp_apply,he.2])
++  · simpa [hx] using (tendsto_const_nhds : Tendsto (fun _ : ℕ=>(0:ℂ)) atTop (𝓝 0))
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3KRead.lean b/IGBlueprint/Lib/N21_3KRead.lean
+new file mode 100644
+index 00000000..8efa7739
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3KRead.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N21_3Chart
++import IGBlueprint.Lib.N21_3Drive
++import IGBlueprint.Lib.N21_3LiftBrownian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex Metric
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- A measurable value of a converging sequence on its whole convergence set. -/
++theorem exists_measurable_seq_limit {Ω : Type} [MeasurableSpace Ω] {f : ℕ → Ω → ℂ}
++    (hf : ∀ n,Measurable (f n)) : ∃ g : Ω → ℂ,Measurable g ∧
++      ∀ x z,Tendsto (fun n=>f n x) atTop (𝓝 z) → g x=z := by
++  let E := {x|∃ z,Tendsto (fun n=>f n x) atTop (𝓝 z)}
++  have hE : MeasurableSet E := measurableSet_exists_tendsto hf
++  let g (x : Ω) : ℂ := if h : x∈E then h.choose else 0
++  have ht (x : Ω) : Tendsto (fun n=>E.indicator (f n) x) atTop (𝓝 (g x)) := by
++    by_cases hx:x∈E
++    · simpa [g,hx] using hx.choose_spec
++    · simpa [g,hx] using (tendsto_const_nhds : Tendsto (fun _ : ℕ=>(0:ℂ)) atTop (𝓝 0))
++  refine ⟨g,measurable_of_tendsto_metrizable (fun n=>(hf n).indicator hE) (tendsto_pi_nhds.2 ht),?_⟩
++  intro x z hz
++  exact tendsto_nhds_unique (by simpa [show x∈E from ⟨z,hz⟩] using ht x) hz
++
++/-- The Loewner coefficient at each deterministic cut is read by the
++completed marked record from countably many reciprocal chart values. -/
++theorem exists_kCoef_read {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J) (s : ℝ) :
++    ∃ k : PlanePair p → ℂ,Measurable[recFilt J p.ρ s] k ∧ k=ᵐ[J] fun x=>kCoef x.1 s := by
++  let z (n : ℕ) : ℂ := ((1 / ((n:ℝ)+2):ℝ):ℂ)
++  have hz0 (n : ℕ) : z n≠0 := Complex.ofReal_ne_zero.2 (by positivity)
++  have hz1 (n : ℕ) : z n∈ball (0:ℂ) 1 := by
++    rw [mem_ball,dist_zero_right]
++    unfold z
++    rw [Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by positivity)]
++    apply (div_lt_iff₀ (by positivity)).2
++    linarith [Nat.cast_nonneg (α:=ℝ) n]
++  choose g hgm hge using (fun n : ℕ=>exists_measurable_recipChart_recFilt J hJ.2.2.1 s (hz1 n))
++  let f (n : ℕ) (x : PlanePair p) : ℂ := -(Real.exp s:ℂ)*((Real.exp s:ℂ)*(g n x/z n)-1)/z n
++  have hfm (n : ℕ) : Measurable[recFilt J p.ρ s] (f n) := by
++    letI := recFilt J p.ρ s
++    exact (measurable_const.mul ((measurable_const.mul ((hgm n).div_const _)).sub measurable_const)).div_const _
++  obtain ⟨k,hkm,hk⟩ := @exists_measurable_seq_limit (PlanePair p) (recFilt J p.ρ s) f hfm
++  refine ⟨k,hkm,?_⟩
++  have hge' := ae_all_iff.2 hge
++  filter_upwards [hJ.2.2.1,hge'] with x hx hgx
++  apply hk
++  have hf := reciprocalDisk_inv hx s
++  have hd := ((denQ_props hf).1.differentiableAt (ball_mem_nhds (0:ℂ) one_pos)).hasDerivAt
++  have hzn : Tendsto z atTop (𝓝[≠] 0) := by
++    apply tendsto_nhdsWithin_iff.2
++    refine ⟨?_,Eventually.of_forall hz0⟩
++    have h := Complex.continuous_ofReal.continuousAt (x:=0)
++    have hseq := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜:=ℝ)).comp (tendsto_add_atTop_nat 1)
++    have hz : Tendsto (fun n : ℕ => 1 / ((n:ℝ)+2)) atTop (𝓝 0) := by
++      convert hseq using 1
++      funext n
++      simp [Function.comp_def]
++      ring
++    have hh := h.tendsto.comp hz
++    rw [ofReal_zero] at hh
++    exact hh.congr (fun n=>rfl)
++  have ht := (hasDerivAt_iff_tendsto_slope_zero.1 hd).comp hzn
++  have hh := tendsto_const_nhds.mul ht (a:=-(Real.exp s:ℂ))
++  apply hh.congr
++  intro n
++  simp only [Function.comp_apply,zero_add,smul_eq_mul]
++  change -(Real.exp s:ℂ)*((z n)⁻¹*(denQ x.1 s (z n)-denQ x.1 s 0))=f n x
++  unfold f
++  rw [(denQ_props hf).2.2,denQ,dslope_of_ne _ (hz0 n),slope_def_field,recipChart_zero hf,hgx n]
++  simp [div_eq_mul_inv]
++  ring
++
++end IGBlueprint.Lib.N21_3

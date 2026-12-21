@@ -1,0 +1,37 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:23:13: error: Application type mismatch: The argument
+  isCompact_closedBall
+has type
+  ∀ (x : ?m.68) (r : ℝ), IsCompact (closedBall x r)
+but is expected to have type
+  IsCompact ?m.67
+in the application
+  IsCompact.prod hK isCompact_closedBall
+Try this:
+  [apply] abel_nf
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:33:31: error: unsolved goals
+ε : ℝ
+hε : 0 < ε
+μ : Measure ℂ
+K : Set ℂ
+hK : IsCompact K
+hμ : ∀ᵐ (v : ℂ) ∂μ, v ∈ K
+hc : IsCompact ((fun p => p.1 + p.2) '' K ×ˢ closedBall 0 ε)
+w : ℂ
+hw : w ∈ Function.support (targetKernel ε μ)
+hn : w ∉ (fun p => p.1 + p.2) '' K ×ˢ closedBall 0 ε
+v : ℂ
+hv : v ∈ K
+h : ¬ε < ‖w - v‖
+hball : w - v ∈ closedBall 0 ε
+⊢ v + (-1 • v + w) = w
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:41:14: error: Application type mismatch: The argument
+  isCompact_closedBall
+has type
+  ∀ (x : ?m.55) (r : ℝ), IsCompact (closedBall x r)
+but is expected to have type
+  IsCompact ?m.54
+in the application
+  IsCompact.prod hK isCompact_closedBall
+'IGBlueprint.Lib.N76_1TargetBuffer.support_buffer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest_mass' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

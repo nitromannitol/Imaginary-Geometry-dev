@@ -1,0 +1,3 @@
+lq: slot 1 09:05Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordImageReadsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/collar/RecordImageReadsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-090514-618517-lean.log
+ Quot.sound]

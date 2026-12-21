@@ -1,0 +1,237 @@
+commit 4f94a78b1e0d62f6eda9a4470e4a87c117f77ac0
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 22:47:13 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 22:47:13 2026 -0500
+
+    Prepare the actual unforced corridor with equivalent fields and positive reference record.
+
+diff --git a/IGBlueprint/Lib/N5_4PositiveRecord.lean b/IGBlueprint/Lib/N5_4PositiveRecord.lean
+new file mode 100644
+index 0000000..d353528
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_4PositiveRecord.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N5_4BufferedEvents
++import IGBlueprint.Lib.N5_4ReferenceHeights
++
++/-! A positive direct reference landing already lies in a single
++buffered observation with matching real contacts. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Topology Metric MeasureTheory Filter
++open scoped ENNReal
++
++namespace IGBlueprint.Lib.N5_4
++
++theorem positive_reference_record {k r b e : ℝ} (hk : flowing k)
++    (hr : r ∈ Ioo (crit k) (avoid k)) (hb : 0 < b) (he : 0 < e) (heb : e < b/2) :
++    let I := Ioo (-e) e ∪ Ioo (b-e) (b+e)
++    let K := realPt '' Icc (b-e/2) (b+e/2)
++    ∃ n : ℕ, Positive (chordal k (.one .right (b/2) r))
++        {c | CLQ K (pt '' innerRecord I n) ∅ c} ∧
++      (points (observation I n)).Nonempty := by
++  intro I K
++  let L := Ioo (b-e/2) (b+e/2)
++  let μ := chordal k (.one .right (b/2) r)
++  have hLI : L ⊆ I := fun t ht => Or.inr ⟨by linarith [ht.1],by linarith [ht.2]⟩
++  have hL : realPt '' L ⊆ K := image_mono Ioo_subset_Icc_self
++  have hKI : Icc (b-e/2) (b+e/2) ⊆ I := fun t ht =>
++    Or.inr ⟨by linarith [ht.1],by linarith [ht.2]⟩
++  have hI : IsOpen I := isOpen_Ioo.union isOpen_Ioo
++  have hIc : Iᶜ.Nonempty := ⟨b+2*e,by
++    rintro (h | h) <;> linarith [h.2]⟩
++  have h0I : 0 ∈ I := Or.inl ⟨by linarith,he⟩
++  have hpos := reference_direct_positive hk (half_pos hb) hr isOpen_Ioo
++    (show L.Nonempty from ⟨b,by constructor <;> linarith⟩)
++    (show L ⊆ Ioi (b/2) from fun t ht => by
++      change b/2 < t
++      linarith [ht.1])
++  have hstart : ∀ᵐ c ∂μ, c.start = pt 0 :=
++    N4_3Start.ae_start hk.1 (reference_ready (r := r) (half_pos hb)).1
++      (PathMeasurable.aemeasurable_path hk.1 (reference_ready (r := r) (half_pos hb)).1)
++  let A (n : ℕ) : Set Curve := {c | CLQ K (pt '' innerRecord I n) ∅ c}
++  have hAm (n : ℕ) : MeasurableSet (A n) :=
++    measurableSet_CLQ K (pt '' innerRecord I n) ∅
++      (((isCompact_innerRecord I n).image OnePoint.continuous_coe).isClosed)
++  obtain ⟨B,hBm,hB,hBp⟩ := hpos
++  have hBU : B ≤ᵐ[μ] ⋃ n, A n := by
++    filter_upwards [hstart] with c hc hBc
++    obtain ⟨n,hn⟩ := direct_prefix_record hI hIc h0I hLI hL hc (hB hBc)
++    exact mem_iUnion.2 ⟨n,hn⟩
++  have hposU : Positive μ (⋃ n, A n) :=
++    ⟨_,MeasurableSet.iUnion hAm,subset_rfl,hBp.trans_le (measure_mono_ae hBU)⟩
++  obtain ⟨n,hn⟩ := positive_of_iUnion hAm hposU
++  have hKc : IsCompact K := isCompact_Icc.image (OnePoint.continuous_coe.comp Complex.continuous_ofReal)
++  have hKn : K.Nonempty := ⟨realPt b,b,by constructor <;> linarith,rfl⟩
++  obtain ⟨D,hDm,hD,hDpos⟩ := hn
++  obtain ⟨c,hc⟩ := nonempty_of_measure_ne_zero hDpos.ne'
++  obtain ⟨t,ht,hland,hT,hU,-⟩ := confinedLanding_of_clq hKc.isClosed hKn
++    (subset_rfl : K ⊆ realPt '' Icc (b-e/2) (b+e/2))
++    ((isCompact_innerRecord I n).image OnePoint.continuous_coe).isClosed subset_rfl
++    isOpen_empty subset_rfl (hD hc)
++  have hmid : c.run (t/2) ∈ half := by
++    by_contra h
++    exact hU (t/2) ⟨by linarith [ht.1],by linarith [ht.1]⟩ h
++  have hmidT := hT ⟨t/2,⟨by linarith [ht.1],by linarith [ht.1]⟩,rfl⟩
++  obtain ⟨z,hz,hze⟩ := hmid
++  obtain ⟨u,hu,hue⟩ := hmidT
++  have hzu : z = u := OnePoint.coe_injective (hze.trans hue.symm)
++  exact ⟨n,⟨D,hDm,hD,hDpos⟩,⟨z,(observation_contacts I n).2.2.2 ⟨hzu.symm ▸ hu,hz⟩⟩⟩
++
++/-- Both the actual field-law comparison and a positive reference
++success event use the same bounded observation. -/
++theorem positive_matched_reference {w : Word} {k r b e : ℝ} (hk : flowing k)
++    (hr : r ∈ Ioo (crit k) (avoid k)) (hb : 0 < b) (he : 0 < e) (heb : e < b/2)
++    {f : ℂ → ℂ} {a : ℂ → ℝ}
++    (hf : DifferentiableOn ℂ f H) (hi : InjOn f QuantumZipper.Hbar)
++    (hc : ContinuousOn f QuantumZipper.Hbar) (hm : MapsTo f H H) (ha : Lift H f a)
++    (hreal : ∀ t ∈ Ioo (-e) e ∪ Ioo (b-e) (b+e), (f t).im = 0)
++    (harg : ∀ t ∈ Ioo (-e) e ∪ Ioo (b-e) (b+e), Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0))
++    (hmatch : ∀ t ∈ Ioo (-e) e ∪ Ioo (b-e) (b+e), t ≠ 0 →
++      (f t).re ∉ w.marks ∧ t ∉ (Word.one .right (b/2) r).marks ∧
++        w.heights k (f t).re = (Word.one .right (b/2) r).heights k t) :
++    let I := Ioo (-e) e ∪ Ioo (b-e) (b+e)
++    let K := realPt '' Icc (b-e/2) (b+e/2)
++    ∃ n : ℕ, Positive (chordal k (.one .right (b/2) r))
++        {c | CLQ K (pt '' innerRecord I n) ∅ c} ∧
++      Equivalent ((w.field k).map (coordField (observation I n) f a (chi k)))
++        (((Word.one .right (b/2) r).field k).map (restrictField (observation I n))) := by
++  intro I K
++  obtain ⟨n,hpos,hne⟩ := positive_reference_record hk hr hb he heb
++  obtain ⟨hO,hOc,hcontacts,-⟩ := observation_contacts I n
++  exact ⟨n,hpos,equivalent_buffered_fields hf hi hc hm ha
++    (isOpen_Ioo.union isOpen_Ioo) hreal harg hmatch hO hOc hne hcontacts⟩
++
++end IGBlueprint.Lib.N5_4
+diff --git a/IGBlueprint/Lib/N5_4PreparedCorridor.lean b/IGBlueprint/Lib/N5_4PreparedCorridor.lean
+new file mode 100644
+index 0000000..c88753e
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_4PreparedCorridor.lean
+@@ -0,0 +1,123 @@
++import IGBlueprint.Lib.N5_4PositiveRecord
++
++/-! The full geometric and field-law preparation of the unforced
++fixed-corridor landing comparison, with a positive reference event. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Topology Metric Filter MeasureTheory
++open SupercriticalConformalCovariance (IsConformalBijection)
++
++namespace IGBlueprint.Lib.N5_4
++
++theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
++    (hk : flowing k) (hw : w.ready) (hu : ∀ s, w.cum s 0 = 0)
++    (hJ : OpenReading w .right J r) (hmarks : Disjoint J w.marks)
++    (hr : r ∈ Ioo (crit k) (avoid k)) (hx : x ∈ J)
++    {c : Curve} {T : Region} (hc : Crosscut half c) (h0 : c.start = pt 0)
++    (h1 : c.finish = realPt x) (hT : IsOpen T) (ht : c.trace ⊆ T) :
++    ∃ (U : Set ℂ) (F : SphereMap) (b e : ℝ) (a : ℂ → ℝ) (n : ℕ),
++      IsOpen U ∧ U ⊆ H ∧ 0 < b ∧ 0 < e ∧ e < b/2 ∧
++      ContinuousOn F (closure half) ∧ InjOn F (closure half) ∧
++      F '' closure half = pt '' closure U ∧ F '' closure half ⊆ T ∧
++      F (pt 0) = pt 0 ∧ F (realPt b) = realPt x ∧
++      IsConformalBijection (localCoord F) H U ∧ MapsTo F half half ∧
++      Lift H (localCoord F) a ∧
++      MapsTo F (realPt '' Icc (b-e/2) (b+e/2)) (realPt '' J) ∧
++      let I := Ioo (-e) e ∪ Ioo (b-e) (b+e)
++      let K := realPt '' Icc (b-e/2) (b+e/2)
++      Positive (chordal k (.one .right (b/2) r)) {c | CLQ K (pt '' innerRecord I n) ∅ c} ∧
++      Equivalent ((w.field k).map (coordField (observation I n) (localCoord F) a (chi k)))
++        (((Word.one .right (b/2) r).field k).map (restrictField (observation I n))) := by
++  obtain ⟨U,Γ,hΓ,hUΓ,hUH,hUT,hcontact,hcollar,y,hy,hyim,Ψ,hΨ,hΨc,hΨi,-,hΨ0,hΨx,hΨxi,hlim⟩ :=
++    exists_chart_in_tube hJ hmarks hx hc h0 h1 hT ht
++  have hUo : IsOpen U := hUΓ.symm ▸ InteractingSLE.WangWu.isOpen_jordanIn hΓ
++  have hUb : Bornology.IsBounded U := hUΓ.symm ▸ InteractingSLE.WangWu.isBounded_jordanIn hΓ
++  have hyfr : y ∈ frontier U := by
++    rw [hUΓ,InteractingSLE.WangWu.frontier_jordanIn hΓ]
++    exact hy
++  have hycl := frontier_subset_closure hyfr
++  have hyU : y ∉ U := fun h => hyfr.2 (hUo.interior_eq.symm ▸ h)
++  have hK := hUb.isCompact_closure
++  obtain ⟨F,hFc,hFi,hFim,hFy,hF,hInv⟩ :=
++    exists_inverse_chart hUo hK hycl hyU hΨ hΨc hΨi hlim
++  let b := (Ψ (x : ℂ)).re
++  have hb : 0 < b := hΨx
++  have hxpos : 0 < x := by simpa [Side.ray,Side.sign] using hJ.2.2.1 hx
++  have hΨxb : Ψ (x : ℂ) = (b : ℂ) := Complex.ext (by simp [b]) (by simp [hΨxi])
++  obtain ⟨δ₀,hδ₀,hδ₀U⟩ := hcollar 0 (by simp)
++  obtain ⟨δ₁,hδ₁,hδ₁U⟩ := hcollar x (by simp)
++  have hcl (t δ : ℝ) (hδ : 0 < δ) (hδU : ball (t : ℂ) δ ∩ H ⊆ U) :
++      (t : ℂ) ∈ closure U := by
++    apply closure_mono hδU
++    refine isOpen_ball.inter_closure ⟨mem_ball_self hδ,?_⟩
++    change (t : ℂ) ∈ closure QuantumZipper.H
++    rw [InteractingSLE.closure_H]
++    change 0 ≤ (t : ℂ).im
++    simp
++  have h0cl : (0 : ℂ) ∈ closure U := by simpa using hcl 0 δ₀ hδ₀ hδ₀U
++  have hxcl := hcl x δ₁ hδ₁ hδ₁U
++  have hy0 : (0 : ℂ) ≠ y := fun h => hyim.ne' (by rw [← h,Complex.zero_im])
++  have hyx : (x : ℂ) ≠ y := fun h => hyim.ne' (by rw [← h,Complex.ofReal_im])
++  have hF0 := hInv 0 h0cl hy0
++  rw [hΨ0] at hF0
++  have hFb := hInv (x : ℂ) hxcl hyx
++  rw [hΨxb] at hFb
++  have hcol₀ : UpperCollar H F 0 := chart_upperCollar hUH hFc hFi hFim hF
++    hΨc hΨ.2.mapsTo hInv hyU hyim (a := 0) (b := 0) (by simpa using hΨ0)
++    (by simpa using h0cl) hδ₀ hδ₀U
++  have hcol₁ : UpperCollar H F b := chart_upperCollar hUH hFc hFi hFim hF
++    hΨc hΨ.2.mapsTo hInv hyU hyim hΨxb hxcl hδ₁ hδ₁U
++  obtain ⟨d,hd,hdb,a,ha,ha₀,ha₁,hreal₀,hreal₁,hmono₀,hmono₁⟩ :=
++    calibrate_ordered_inverse hxpos hb hUH hFc hFi hFim hF hF0 hFb hcol₀ hcol₁
++  obtain ⟨hfin,hfc,hfi⟩ := coord_on_closed_half hFc hFi hFim
++  have hfr₀ (t : ℝ) (ht : t ∈ Ioo (-d) d) : (localCoord F t).im = 0 := by
++    change (value (F (realPt t))).im = 0
++    rw [hreal₀ t ht]
++    rfl
++  have hfr₁ (t : ℝ) (ht : t ∈ Ioo (b-d) (b+d)) : (localCoord F t).im = 0 := by
++    change (value (F (realPt t))).im = 0
++    rw [hreal₁ t ht]
++    rfl
++  have hfb : localCoord F b = (x : ℂ) := congrArg value hFb
++  have hf0 : localCoord F 0 = 0 := congrArg value hF0
++  obtain ⟨e₀,he₀,he₀d,he₀b,hmatch⟩ := match_reference_heights hw.1 hu hJ hmarks hx hb hd
++    hfc hf0 hfb hfr₀ hfr₁ hmono₀ k
++  have hcont : Continuous (fun t : ℝ => (localCoord F t).re) := by
++    have h : ContinuousOn (fun t : ℝ => localCoord F t) univ :=
++      hfc.comp Complex.continuous_ofReal.continuousOn
++        (fun t ht => by change 0 ≤ (t : ℂ).im; simp)
++    exact Complex.continuous_re.comp (continuousOn_univ.1 h)
++  have hrJ : ∀ᶠ t : ℝ in 𝓝 b, (localCoord F t).re ∈ J :=
++    (hcont.tendsto b).eventually (hJ.1.mem_nhds (by rw [hfb,Complex.ofReal_re]; exact hx))
++  obtain ⟨e₁,he₁,he₁'⟩ := Metric.eventually_nhds_iff.1 hrJ
++  let e := min e₀ e₁ / 2
++  have he : 0 < e := half_pos (lt_min he₀ he₁)
++  have he0 : e < e₀ := by dsimp [e]; linarith [min_le_left e₀ e₁]
++  have he1 : e < e₁ := by dsimp [e]; linarith [min_le_right e₀ e₁]
++  have hed : e < d := he0.trans he₀d
++  have heb : e < b/2 := he0.trans he₀b
++  have hsub₀ : Ioo (-e) e ⊆ Ioo (-d) d := Ioo_subset_Ioo (by linarith) hed.le
++  have hsub₁ : Ioo (b-e) (b+e) ⊆ Ioo (b-d) (b+d) :=
++    Ioo_subset_Ioo (by linarith) (by linarith)
++  have hsub : Ioo (-e) e ∪ Ioo (b-e) (b+e) ⊆ Ioo (-e₀) e₀ ∪ Ioo (b-e₀) (b+e₀) :=
++    union_subset_union (Ioo_subset_Ioo (by linarith) he0.le)
++      (Ioo_subset_Ioo (by linarith) (by linarith))
++  have hm : MapsTo (localCoord F) H H := hF.2.mapsTo.mono subset_rfl hUH
++  obtain ⟨n,hpos,hequiv⟩ := positive_matched_reference hk hr hb he heb hF.1 hfi hfc hm ha
++    (fun t ht => ht.elim (fun h => hfr₀ t (hsub₀ h)) (fun h => hfr₁ t (hsub₁ h)))
++    (fun t ht => ht.elim (fun h => ha₀ t (hsub₀ h)) (fun h => ha₁ t (hsub₁ h)))
++    (fun t ht => hmatch t (hsub ht))
++  refine ⟨U,F,b,e,a,n,hUo,hUH,hb,he,heb,hFc,hFi,hFim,hFim.symm ▸ hUT,hF0,hFb,
++    hF,?_,ha,?_,hpos,hequiv⟩
++  · rintro _ ⟨z,hz,rfl⟩
++    rw [hfin z (show 0 < z.im from hz).le]
++    exact mem_image_of_mem pt (hm hz)
++  · rintro _ ⟨t,ht,rfl⟩
++    have ht' : t ∈ Ioo (b-e) (b+e) := ⟨by linarith [ht.1],by linarith [ht.2]⟩
++    have htJ : (localCoord F t).re ∈ J := he₁' (by rw [Real.dist_eq,abs_lt]; constructor <;> linarith [ht.1,ht.2,he1])
++    rw [hreal₁ t (hsub₁ ht')]
++    exact ⟨_,htJ,rfl⟩
++
++end IGBlueprint.Lib.N5_4

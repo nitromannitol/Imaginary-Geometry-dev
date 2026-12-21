@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N42_1ReplayLocal.replay_pullAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.pullAdd_active_restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.measurable_active_restriction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

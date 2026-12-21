@@ -1,0 +1,3 @@
+94919878e04404aeeb178b1474ed4ff34171be29 Recover actual mixed bracket for arbitrary high observation points
+IGBlueprint/Lib/N29_4PlaneFamily.lean:83: trailing whitespace.
++  have hfirst (r : ℝ) (hr : 8*(R+1)+4*wordRadius w (R+1)+2 < r) := 

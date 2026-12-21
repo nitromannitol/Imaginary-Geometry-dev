@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:44:31: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (addRight ?w ?x).cum ?s ?r
+in the target expression
+  w.cum Side.left 0 ≤ -2 ∨ w.cum Side.right 0 ≤ -2
+
+w : Word
+hw : w.ready
+x : ℝ
+hx : 0 < x
+hfar : ∀ q ∈ w.right, q.1 ≤ x
+ho : (addRight w x).ordered
+h : w.cum Side.left 0 ≤ -2 ∨ (addRight w x).cum Side.right 0 ≤ -2
+⊢ w.cum Side.left 0 ≤ -2 ∨ w.cum Side.right 0 ≤ -2
+'IGBlueprint.Lib.N62_4.addRight_cum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.addRight_ready' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.addRight_extreme' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.addRight_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.ae_right_overshoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:133:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:159:31: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:147:55: warning: Variable name `hl` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hl
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:157:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:164:29: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:193:26: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/TerminalProbe.lean:205:65: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N62_4.measurableSet_overshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.trace_time_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.ae_chord_overshot' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1InfiniteGeometry.records_of_root_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InfiniteGeometry.infinite_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,16 @@
+lq: slot 4 02:32Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1MovingEvaluation.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1MovingEvaluation.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-023229-3856369-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1MovingEvaluation.lean:32:15: error: don't know how to synthesize implicit argument `y`
+  @Tendsto.mono_left ℝ ℂ D (𝓝 t) (𝓝[?m.275] t) (𝓝 (D t))
+    (ContinuousAt.tendsto (ContinuousOn.continuousAt hD (IsOpen.mem_nhds hJ ht))) nhdsWithin_le_nhds
+context:
+J : Set ℝ
+O : Set ℂ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1MovingEvaluation.lean:32:69: error: don't know how to synthesize implicit argument `s`
+  @nhdsWithin_le_nhds ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace t ?m.275
+context:
+J : Set ℝ
+O : Set ℂ
+hJ : IsOpen J
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1MovingEvaluation.lean:32:9: error: failed to infer `have` declaration type
+'IGBlueprint.Lib.N4_1.hasDerivAt_fixed_of_moving' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,104 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SeamReverseRetryTrial.lean:49:6: error: Tactic `assumption` failed
+
+case sr
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+Y : Window
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+H : Ω → Fld Y
+hH : ∀ (ω : Ω) (φ : TestFunction Y ℝ ⊤), (H ω) φ = pairProc h (pinZeroTest α hα ((testIncl Y ⊤) φ)) ω
+φ : PlaneTest
+χ : ℕ → Test Y
+w : ↥(Lp ℝ 2 P)
+hw : w ∈ gaussSpace (pairProc h) ⋯
+hwY : w ∈ (germSpan hh (points Y))ᗮ
+hLim :
+  Tendsto (fun n => MemLp.toLp (pairProc h (pinZeroTest α hα ((testIncl Y ⊤) (χ n)))) ⋯) atTop
+    (𝓝 (MemLp.toLp (pairProc h (pinZeroTest α hα φ)) ⋯ - w))
+j : Test Y → TestC0 := fun ψ => pinZeroTest α hα ((testIncl Y ⊤) ψ)
+ψ : Test Y
+⊢ tsupport ⇑ψ ⊆ points Y
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SeamReverseRetryTrial.lean:56:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SeamReverseRetryTrial.lean:112:60: error: unsolved goals
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+α : PlaneTest
+hα : mass α = 1
+g : Ω → Fld ⊤ := fun ω => shift (h ω) (-(h ω) α)
+hg : Measurable g
+hg0 : ∀ (φ : TestC0) (ω : Ω), (g ω) ↑φ = (h ω) ↑φ
+hgG : IsWholePlaneGFF g P
+x : Ω × ℝ
+φ : Test ⊤
+⊢ (g x.1) φ + x.2 * mass φ = (g x.1) φ + x.2 * ∫ (x : ℂ), φ x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SeamReverseRetryTrial.lean:147:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SeamReverseRetryTrial.lean:216:67: error: don't know how to synthesize placeholder for argument `W`
+context:
+e : PlaneRay
+s T R δ : ℝ
+t : ℝ≥0
+he : e.geometricTo T
+hst : s + ↑t ≤ T
+hR : 0 < R
+hTrace : e.trace (s + ↑t) ⊆ closedBall 0 R
+hδ0 : 0 ≤ δ
+hδ : δ < R⁻¹
+b : ℂ → ℝ
+hbc : Continuous b
+hbs : ∀ (x : ℂ), δ < ‖x‖ → b x = 0
+hbr : ∀ (c : Circle) (x : ℂ), b (↑c * x) = b x
+a f g : TestOn puncPlane
+ha : ∫ (z : ℂ), a z = 1
+has : ∀ (x : ℂ), δ < ‖x‖ → a x = 0
+har : ∀ (c : Circle) (x : ℂ), a (↑c * x) = a x
+hfr : ∀ (z : ℂ), f z = b z * z.re
+hgi : ∀ (z : ℂ), g z = b z * z.im
+tests : Fin 3 → TestOn puncPlane := ⋯
+C : ℝ := ⋯
+d : ℝ → Fin 3 → ℝ := ⋯
+hs : e.atTip s
+hgen : ∀ u ≤ t, e.atTip (s + ↑u) ∧ e.step s u
+hW : ContinuousOn (fun r => (e.inward s).W r.toNNReal) (Icc 0 ↑t)
+hst' : s ≤ T
+hKs : IsClosed (e.trace s)
+hKt : IsClosed (e.trace (s + ↑t))
+hB : closedBall 0 δ ⊆ recipChart (e.inv (s + ↑t)) '' ball 0 1
+hA : ∀ (i : Fin 3), tsupport ⇑(tests i) ⊆ recipChart (e.inv (s + ↑t)) '' ball 0 1
+u : ℝ
+hu : u ∈ Icc 0 ↑t
+hVo : IsOpen (recipChart (e.inv (s + ↑t)) '' ball 0 1)
+hg' : DifferentiableOn ℂ (radialMap (e.inward s).W u.toNNReal ∘ cInv e s) (recipChart (e.inv (s + ↑t)) '' ball 0 1)
+hgD : MapsTo (radialMap (e.inward s).W u.toNNReal ∘ cInv e s) (recipChart (e.inv (s + ↑t)) '' ball 0 1) D
+hg0 : (radialMap (e.inward s).W u.toNNReal ∘ cInv e s) 0 = 0
+⊢ Angle
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SeamReverseRetryTrial.lean:216:11: error: failed to infer `have` declaration type

@@ -1,0 +1,28 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:24:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:29:2: error: Tactic `rfl` failed: The left-hand side
+  Measure.map (probe M s) (μ.prod (Measure.map id (circleUnif 0 1)))
+is not definitionally equal to the right-hand side
+  Measure.map (F ∘ Prod.map (fun x => s • x) id) (μ.prod (circleUnif 0 1))
+
+M : ℂ → ℂ
+hM : Measurable M
+s : ℝ
+hs : 0 < s
+F : ℂ × ℂ → ℂ := fun p => M p.2 + p.1
+hF : Measurable F
+μ : Measure ℂ := weight volume (scaledBump 1)
+this : IsProbabilityMeasure μ := bump_probability one_pos
+⊢ Measure.map (probe M s) (μ.prod (Measure.map id (circleUnif 0 1))) =
+    Measure.map (F ∘ Prod.map (fun x => s • x) id) (μ.prod (circleUnif 0 1))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:32:79: error: unexpected token ')'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:47:84: error: unexpected token ')'; expected term
+'IGBlueprint.Lib.N76_1ProbeRegular.probe_mixture' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:72:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1ProbeRegular.probe_ball`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N76_1ProbeRegular.lean:73:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1ProbeRegular.probe_regular`

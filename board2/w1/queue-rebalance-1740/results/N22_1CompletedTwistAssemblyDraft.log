@@ -1,0 +1,159 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedTwistAssemblyDraft.lean:51:6: error: `fun_prop` was unable to prove `Measurable fun x => cis (a * N u x) * ↑(rexp (a ^ 2 * ↑(ℓ u x) / 2))`
+
+Issues:
+  No theorems found for `IGBlueprint.cis` in order to prove `Measurable fun i0 => cis i0`
+  No theorems found for `IGBlueprint.cis` in order to prove `Measurable fun i => cis (a * N u i)`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedTwistAssemblyDraft.lean:69:19: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ‖cis ?u‖
+in the target expression
+  ‖(cis ∘ fun x => a * complNoise N (fun t x => min t (T x)) β u x) z‖ * ‖↑(rexp (a ^ 2 * ↑u / 2))‖ ≤
+    rexp (a ^ 2 * ↑u / 2)
+
+Ω Ξ : Type
+mΩ : MeasurableSpace Ω
+mΞ : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+F : Filtration ℝ≥0 mΩ
+G : Filtration ℝ≥0 mΞ
+N D : ℝ≥0 → Ω → ℝ
+T : Ω → ℝ≥0
+β : ℝ≥0 → Ξ → ℝ
+hN : StronglyAdapted F N
+hD : StronglyAdapted F D
+hDi : ∀ (t : ℝ≥0), Integrable (D t) P
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+hβ : IsFilteredPreBrownian β G Q
+hβc : ∀ (w : Ξ), Continuous fun x => β x w
+hBrown : IsFilteredBrownianReal (prodFiltration F G) (complNoise N (fun t x => min t (T x)) β) (P.prod Q)
+hMart :
+  ∀ (a : ℝ) (s t : ℝ≥0),
+    s ≤ t →
+      P[fun x => cis (a * N t x) * ↑(rexp (a ^ 2 * min ↑t ↑(T x) / 2)) * ↑(D t x) | ↑F s] =ᵐ[P] fun x =>
+        cis (a * N s x) * ↑(rexp (a ^ 2 * min ↑s ↑(T x) / 2)) * ↑(D s x)
+B : ℝ≥0 → Ω × Ξ → ℝ := complNoise N (fun t x => min t (T x)) β
+D' : ℝ≥0 → Ω × Ξ → ℝ := fun t z => D t z.1
+s t : ℝ≥0
+hst : s ≤ t
+hD'm : ∀ (u : ℝ≥0), StronglyMeasurable (D' u)
+hD'i : ∀ (u : ℝ≥0), Integrable (D' u) (P.prod Q)
+a : ℝ
+ℓ : ℝ≥0 → Ω → ℝ≥0 := fun t x => min t (T x)
+Z : ℝ≥0 → Ω → ℂ := fun t x => cis (a * N t x) * ↑(rexp (a ^ 2 * ↑(ℓ t x) / 2)) * ↑(D t x)
+W : ℝ≥0 → Ω × Ξ → ℂ := fun t z => cis (a * B t z) * ↑(rexp (a ^ 2 * ↑t / 2)) * ↑(D' t z)
+hZ : ∀ (u : ℝ≥0), Measurable (Z u)
+hZi : ∀ (u : ℝ≥0), Integrable (Z u) P
+hWm : ∀ (u : ℝ≥0), StronglyMeasurable (W u)
+u : ℝ≥0
+h : Integrable (fun z => ↑(D' u z)) (P.prod Q)
+z : Ω × Ξ
+⊢ ‖(cis ∘ fun x => a * complNoise N (fun t x => min t (T x)) β u x) z‖ * ‖↑(rexp (a ^ 2 * ↑u / 2))‖ ≤
+    rexp (a ^ 2 * ↑u / 2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedTwistAssemblyDraft.lean:73:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  min (min ?a ?b) ?c
+in the target expression
+  cexp (↑(a * N u z.1) * I) * ↑(rexp (a ^ 2 * ↑(ℓ u z.1) / 2)) * ↑(D u z.1) *
+      cexp (↑a * ↑(β u z.2 - β (min u (ℓ u z.1)) z.2) * I + ↑(a ^ 2 * (↑u - ↑(min u (ℓ u z.1))) / 2)) =
+    cexp (↑(a * (N u z.1 + β u z.2 - β ((fun t x => min t (T x)) u z.1) z.2)) * I) * ↑(rexp (a ^ 2 * ↑u / 2)) *
+      ↑(D' u z)
+
+Ω Ξ : Type
+mΩ : MeasurableSpace Ω
+mΞ : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+F : Filtration ℝ≥0 mΩ
+G : Filtration ℝ≥0 mΞ
+N D : ℝ≥0 → Ω → ℝ
+T : Ω → ℝ≥0
+β : ℝ≥0 → Ξ → ℝ
+hN : StronglyAdapted F N
+hD : StronglyAdapted F D
+hDi : ∀ (t : ℝ≥0), Integrable (D t) P
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+hβ : IsFilteredPreBrownian β G Q
+hβc : ∀ (w : Ξ), Continuous fun x => β x w
+hBrown : IsFilteredBrownianReal (prodFiltration F G) (complNoise N (fun t x => min t (T x)) β) (P.prod Q)
+hMart :
+  ∀ (a : ℝ) (s t : ℝ≥0),
+    s ≤ t →
+      P[fun x => cis (a * N t x) * ↑(rexp (a ^ 2 * min ↑t ↑(T x) / 2)) * ↑(D t x) | ↑F s] =ᵐ[P] fun x =>
+        cis (a * N s x) * ↑(rexp (a ^ 2 * min ↑s ↑(T x) / 2)) * ↑(D s x)
+B : ℝ≥0 → Ω × Ξ → ℝ := complNoise N (fun t x => min t (T x)) β
+D' : ℝ≥0 → Ω × Ξ → ℝ := fun t z => D t z.1
+s t : ℝ≥0
+hst : s ≤ t
+hD'm : ∀ (u : ℝ≥0), StronglyMeasurable (D' u)
+hD'i : ∀ (u : ℝ≥0), Integrable (D' u) (P.prod Q)
+a : ℝ
+ℓ : ℝ≥0 → Ω → ℝ≥0 := fun t x => min t (T x)
+Z : ℝ≥0 → Ω → ℂ := fun t x => cis (a * N t x) * ↑(rexp (a ^ 2 * ↑(ℓ t x) / 2)) * ↑(D t x)
+W : ℝ≥0 → Ω × Ξ → ℂ := fun t z => cis (a * B t z) * ↑(rexp (a ^ 2 * ↑t / 2)) * ↑(D' t z)
+hZ : ∀ (u : ℝ≥0), Measurable (Z u)
+hZi : ∀ (u : ℝ≥0), Integrable (Z u) P
+hWm : ∀ (u : ℝ≥0), StronglyMeasurable (W u)
+hWi : ∀ (u : ℝ≥0), Integrable (W u) (P.prod Q)
+u : ℝ≥0
+z : Ω × Ξ
+⊢ cexp (↑(a * N u z.1) * I) * ↑(rexp (a ^ 2 * ↑(ℓ u z.1) / 2)) * ↑(D u z.1) *
+      cexp (↑a * ↑(β u z.2 - β (min u (ℓ u z.1)) z.2) * I + ↑(a ^ 2 * (↑u - ↑(min u (ℓ u z.1))) / 2)) =
+    cexp (↑(a * (N u z.1 + β u z.2 - β ((fun t x => min t (T x)) u z.1) z.2)) * I) * ↑(rexp (a ^ 2 * ↑u / 2)) *
+      ↑(D' u z)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedTwistAssemblyDraft.lean:87:4: error: 'change' tactic failed, pattern
+  cis (a * B u z) * ↑(D' u z) = (↑(c u))⁻¹ * W u z
+is not definitionally equal to target
+  cis (a * B u z) * ↑(D' u z) = ((c u)⁻¹ • W u) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedTwistAssemblyDraft.lean:90:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m.1420 {x | (fun x => ?m.1420[?c • ?f | ?m] x = (?c • ?m.1420[?f | ?m]) x) x}ᶜ
+in the target expression
+  (P.prod Q)[(c t)⁻¹ • W t | ↑(prodFiltration F G) s] =ᵐ[P.prod Q] fun x =>
+    cis (a * complNoise N (fun t x => min t (T x)) β s x) * ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2)) * ↑(D' s x)
+
+Ω Ξ : Type
+mΩ : MeasurableSpace Ω
+mΞ : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+F : Filtration ℝ≥0 mΩ
+G : Filtration ℝ≥0 mΞ
+N D : ℝ≥0 → Ω → ℝ
+T : Ω → ℝ≥0
+β : ℝ≥0 → Ξ → ℝ
+hN : StronglyAdapted F N
+hD : StronglyAdapted F D
+hDi : ∀ (t : ℝ≥0), Integrable (D t) P
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+hβ : IsFilteredPreBrownian β G Q
+hβc : ∀ (w : Ξ), Continuous fun x => β x w
+hBrown : IsFilteredBrownianReal (prodFiltration F G) (complNoise N (fun t x => min t (T x)) β) (P.prod Q)
+hMart :
+  ∀ (a : ℝ) (s t : ℝ≥0),
+    s ≤ t →
+      P[fun x => cis (a * N t x) * ↑(rexp (a ^ 2 * min ↑t ↑(T x) / 2)) * ↑(D t x) | ↑F s] =ᵐ[P] fun x =>
+        cis (a * N s x) * ↑(rexp (a ^ 2 * min ↑s ↑(T x) / 2)) * ↑(D s x)
+B : ℝ≥0 → Ω × Ξ → ℝ := complNoise N (fun t x => min t (T x)) β
+D' : ℝ≥0 → Ω × Ξ → ℝ := fun t z => D t z.1
+s t : ℝ≥0
+hst : s ≤ t
+hD'm : ∀ (u : ℝ≥0), StronglyMeasurable (D' u)
+hD'i : ∀ (u : ℝ≥0), Integrable (D' u) (P.prod Q)
+a : ℝ
+ℓ : ℝ≥0 → Ω → ℝ≥0 := fun t x => min t (T x)
+Z : ℝ≥0 → Ω → ℂ := fun t x => cis (a * N t x) * ↑(rexp (a ^ 2 * ↑(ℓ t x) / 2)) * ↑(D t x)
+W : ℝ≥0 → Ω × Ξ → ℂ := fun t z => cis (a * B t z) * ↑(rexp (a ^ 2 * ↑t / 2)) * ↑(D' t z)
+hZ : ∀ (u : ℝ≥0), Measurable (Z u)
+hZi : ∀ (u : ℝ≥0), Integrable (Z u) P
+hWm : ∀ (u : ℝ≥0), StronglyMeasurable (W u)
+hWi : ∀ (u : ℝ≥0), Integrable (W u) (P.prod Q)
+hFactor : ∀ (u : ℝ≥0), (fun z => Z u z.1 * complChar β a u (ℓ u z.1) z.2) = W u
+hTw : (P.prod Q)[W t | ↑(prodFiltration F G) s] =ᵐ[P.prod Q] W s
+c : ℝ≥0 → ℝ := fun u => rexp (a ^ 2 * ↑u / 2)
+hNorm : ∀ (u : ℝ≥0), (fun z => cis (a * B u z) * ↑(D' u z)) = (c u)⁻¹ • W u
+⊢ (P.prod Q)[(c t)⁻¹ • W t | ↑(prodFiltration F G) s] =ᵐ[P.prod Q] fun x =>
+    cis (a * complNoise N (fun t x => min t (T x)) β s x) * ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2)) * ↑(D' s x)

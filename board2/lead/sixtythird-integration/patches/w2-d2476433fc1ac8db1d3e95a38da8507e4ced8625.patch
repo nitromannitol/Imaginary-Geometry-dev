@@ -1,0 +1,279 @@
+commit d2476433fc1ac8db1d3e95a38da8507e4ced8625
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:35:51 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:35:51 2026 -0500
+
+    Prove simple crosscut trimming and translated continuation geometry
+
+diff --git a/IGBlueprint/Lib/N59_2CrosscutTrim.lean b/IGBlueprint/Lib/N59_2CrosscutTrim.lean
+new file mode 100644
+index 0000000..8821fee
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CrosscutTrim.lean
+@@ -0,0 +1,129 @@
++import IGBlueprint.Lib.N59_2SimpleJoin
++import IGBlueprint.Lib.N15_1Simple
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- Three simple pieces with a disjoint initial and terminal piece can
++be trimmed at the last initial contact and first subsequent terminal
++contact, forming a simple crosscut within their union. -/
++theorem crosscut_of_three_pieces {U : Set ℂ} (hU : U⊆H)
++    {L C R : Curve} (hL : L.Simple) (hC : C.Simple) (hR : R.Simple)
++    {x y : ℝ} (hx : L.start=realPt x) (hy : R.finish=realPt y)
++    (hLC : L.finish=C.start) (hCR : C.finish=R.start)
++    (hLR : Disjoint L.trace R.trace)
++    (hLt : L.trace⊆pt '' U∪{realPt x}) (hCt : C.trace⊆pt '' U)
++    (hRt : R.trace⊆pt '' U∪{realPt y}) :
++    ∃ D : Curve,Crosscut half D ∧ D.start=realPt x ∧ D.finish=realPt y ∧ D.openTrace⊆pt '' U := by
++  have hLc : IsCompact L.trace := isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run L)
++  have hRc : IsCompact R.trace := isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run R)
++  let S := Icc (0:ℝ) 1∩C.run ⁻¹' L.trace
++  have hS : IsCompact S := isCompact_Icc.inter_right (hLc.isClosed.preimage (N17_2Window.continuous_run C))
++  have hS0 : (0:ℝ)∈S := ⟨unitInterval.zero_mem,by change C.start∈L.trace; rw [←hLC]; exact ⟨1,unitInterval.one_mem,rfl⟩⟩
++  obtain ⟨a,ha,hamax⟩ := hS.exists_isMaxOn ⟨0,hS0⟩ continuous_id.continuousOn
++  have ha1 : a<1 := by
++    refine lt_of_le_of_ne ha.1.2 ?_
++    intro he
++    have hh := ha.2
++    rw [he] at hh
++    change C.finish∈L.trace at hh
++    exact disjoint_left.1 hLR hh (hCR.symm ▸ ⟨0,unitInterval.zero_mem,rfl⟩)
++  let T := Icc a 1∩C.run ⁻¹' R.trace
++  have hT : IsCompact T := isCompact_Icc.inter_right (hRc.isClosed.preimage (N17_2Window.continuous_run C))
++  have hT1 : (1:ℝ)∈T := ⟨⟨ha1.le,le_rfl⟩,by change C.finish∈R.trace; rw [hCR]; exact ⟨0,unitInterval.zero_mem,rfl⟩⟩
++  obtain ⟨b,hb,hbmin⟩ := hT.exists_isMinOn ⟨1,hT1⟩ continuous_id.continuousOn
++  have hab : a<b := by
++    refine lt_of_le_of_ne hb.1.1 ?_
++    intro he
++    exact disjoint_left.1 hLR ha.2 (he ▸ hb.2)
++  obtain ⟨u,hu,huEq⟩ := ha.2
++  obtain ⟨v,hv,hvEq⟩ := hb.2
++  have hCpoint (t : ℝ) (ht : t∈Icc 0 1) : C.run t∈half := by
++    obtain ⟨z,hz,he⟩ := hCt ⟨t,ht,rfl⟩
++    exact ⟨z,hU hz,he⟩
++  have hu0 : 0<u := by
++    refine lt_of_le_of_ne hu.1 ?_
++    intro he
++    have hh := hCpoint a ha.1
++    rw [←huEq,←he,show L.run 0=L.start from rfl,hx] at hh
++    obtain ⟨z,hz,heq⟩ := hh
++    have hz' : z=(x:ℂ) := OnePoint.coe_injective heq
++    simpa [hz',H,QuantumZipper.H] using hz
++  have hv1 : v<1 := by
++    refine lt_of_le_of_ne hv.2 ?_
++    intro he
++    have hh := hCpoint b ⟨ha.1.1.trans hb.1.1,hb.1.2⟩
++    rw [←hvEq,he,show R.run 1=R.finish from rfl,hy] at hh
++    obtain ⟨z,hz,heq⟩ := hh
++    have hz' : z=(y:ℂ) := OnePoint.coe_injective heq
++    simpa [hz',H,QuantumZipper.H] using hz
++  let L' := L.part 0 u
++  let C' := C.part a b
++  let R' := R.part v 1
++  have hL' := N4_5B.simple_part hL le_rfl hu0 hu.2
++  have hC' := N4_5B.simple_part hC ha.1.1 hab hb.1.2
++  have hR' := N4_5B.simple_part hR hv.1 hv1 le_rfl
++  have hL't := N15_1.trace_part L (u:=0) (v:=u) le_rfl hu0.le hu.2
++  have hC't := N15_1.trace_part C ha.1.1 hab.le hb.1.2
++  have hR't := N15_1.trace_part R hv.1 hv1.le le_rfl
++  have hLsub : L'.trace⊆L.trace := by rw [hL't]; exact image_mono fun t ht => ⟨ht.1,ht.2.trans hu.2⟩
++  have hCsub : C'.trace⊆C.trace := by rw [hC't]; exact image_mono fun t ht => ⟨ha.1.1.trans ht.1,ht.2.trans hb.1.2⟩
++  have hRsub : R'.trace⊆R.trace := by rw [hR't]; exact image_mono fun t ht => ⟨hv.1.trans ht.1,ht.2⟩
++  have hL'fin : L'.finish=C'.start := by rw [N1_1J.part_finish,N1_1J.part_start]; exact huEq
++  have hC'fin : C'.finish=R'.start := by rw [N1_1J.part_finish,N1_1J.part_start]; exact hvEq.symm
++  have hdLC : L'.trace∩C'.trace={L'.finish} := by
++    refine subset_antisymm ?_ ?_
++    · intro p hp
++      obtain ⟨t,ht,rfl⟩ := hC't ▸ hp.2
++      have htS : t∈S := ⟨⟨ha.1.1.trans ht.1,ht.2.trans hb.1.2⟩,hLsub hp.1⟩
++      have htEq : t=a := le_antisymm (hamax htS) ht.1
++      rw [htEq,N1_1J.part_finish,huEq]
++      exact mem_singleton _
++    · rintro _ rfl
++      refine ⟨⟨1,unitInterval.one_mem,rfl⟩,?_⟩
++      rw [hL'fin]
++      exact ⟨0,unitInterval.zero_mem,rfl⟩
++  have hdCR : C'.trace∩R'.trace={C'.finish} := by
++    refine subset_antisymm ?_ ?_
++    · intro p hp
++      obtain ⟨t,ht,rfl⟩ := hC't ▸ hp.1
++      have htT : t∈T := ⟨⟨ht.1,ht.2.trans hb.1.2⟩,hRsub hp.2⟩
++      have htEq : t=b := le_antisymm ht.2 (hbmin htT)
++      rw [htEq,N1_1J.part_finish]
++      exact mem_singleton _
++    · rintro _ rfl
++      refine ⟨⟨1,unitInterval.one_mem,rfl⟩,?_⟩
++      rw [hC'fin]
++      exact ⟨0,unitInterval.zero_mem,rfl⟩
++  have hJoin := simple_join_trace hL' hC' hL'fin hdLC
++  have hjR : (Curve.join L' C').trace∩R'.trace={(Curve.join L' C').finish} := by
++    rw [hJoin.2.2.2,hJoin.2.2.1,union_inter_distrib_right,hdCR]
++    have h0 : L'.trace∩R'.trace=∅ := disjoint_iff_inter_eq_empty.1 (hLR.mono hLsub hRsub)
++    rw [h0,empty_union]
++  let D := Curve.join (Curve.join L' C') R'
++  have hD := simple_join_trace hJoin.1 hR' (hJoin.2.2.1.trans hC'fin) hjR
++  have hD0 : D.start=realPt x := by change (Curve.join (Curve.join L' C') R').start=_; rw [hD.2.1,hJoin.2.1,N1_1J.part_start]; exact hx
++  have hD1 : D.finish=realPt y := by change (Curve.join (Curve.join L' C') R').finish=_; rw [hD.2.2.1,N1_1J.part_finish]; exact hy
++  have hDi : D.openTrace⊆pt '' U := by
++    rintro _ ⟨t,ht,rfl⟩
++    have htD : D.run t∈D.trace := ⟨t,Ioo_subset_Icc_self ht,rfl⟩
++    rw [show D.trace=(Curve.join L' C').trace∪R'.trace from hD.2.2.2,hJoin.2.2.2] at htD
++    rcases htD with (h|h)|h
++    · rcases hLt (hLsub h) with h|h
++      · exact h
++      · have he : D.run t=D.run 0 := (show D.run t=realPt x from h).trans hD0.symm
++        exact (ht.1.ne' (hD.1 (Ioo_subset_Icc_self ht) unitInterval.zero_mem he)).elim
++    · exact hCt (hCsub h)
++    · rcases hRt (hRsub h) with h|h
++      · exact h
++      · have he : D.run t=D.run 1 := (show D.run t=realPt y from h).trans hD1.symm
++        exact (ht.2.ne (hD.1 (Ioo_subset_Icc_self ht) unitInterval.one_mem he)).elim
++  refine ⟨D,⟨hD.1,hDi.trans (image_mono hU),?_,?_⟩,hD0,hD1,hDi⟩
++  · rw [hD0,N1_1.isOpen_half.frontier_eq]
++    exact N4_5B.realPt_mem_frontier x
++  · rw [hD1,N1_1.isOpen_half.frontier_eq]
++    exact N4_5B.realPt_mem_frontier y
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2SimpleJoin.lean b/IGBlueprint/Lib/N59_2SimpleJoin.lean
+new file mode 100644
+index 0000000..a22728e
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2SimpleJoin.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N1_1Join
++import IGBlueprint.Lib.N4_5B
++import IGBlueprint.Lib.N15_3G1Cut
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- Joining two simple traces meeting only in their matched endpoint
++preserves simplicity and gives their exact union trace. -/
++theorem simple_join_trace {A B : Curve} (hA : A.Simple) (hB : B.Simple)
++    (hjoin : A.finish=B.start) (hdis : A.trace∩B.trace={A.finish}) :
++    (Curve.join A B).Simple ∧ (Curve.join A B).start=A.start ∧
++      (Curve.join A B).finish=B.finish ∧ (Curve.join A B).trace=A.trace∪B.trace := by
++  let j := N1_1J.joinF A B
++  let p : RawCurve := ⟨fun t : unitInterval => j t,(N1_1J.continuous_joinF hjoin).comp continuous_subtype_val⟩
++  have he : Curve.join A B=Curve.ofRaw p := N1_2.ofFun_eq_ofRaw (fun _ => rfl)
++  have hcross {s t : ℝ} (hs : s∈Icc 0 1) (ht : t∈Icc 0 1)
++      (hs' : s≤1/2) (ht' : 1/2<t) (he : A.run (2*s)=B.run (2*t-1)) : False := by
++    have hsA : 2*s∈Icc 0 1 := ⟨by linarith [hs.1],by linarith⟩
++    have htB : 2*t-1∈Icc 0 1 := ⟨by linarith,by linarith [ht.2]⟩
++    have hmem : A.run (2*s)∈A.trace∩B.trace := ⟨⟨_,hsA,rfl⟩,⟨_,htB,he.symm⟩⟩
++    rw [hdis] at hmem
++    have hB0 : B.run (2*t-1)=B.start := he.symm.trans ((show A.run (2*s)=A.finish from hmem).trans hjoin)
++    have hzero := hB htB unitInterval.zero_mem hB0
++    linarith
++  have hpi : Function.Injective p := by
++    intro s t he'
++    apply Subtype.ext
++    change (if (s:ℝ)≤1/2 then A.run (2*s) else B.run (2*s-1))=
++      (if (t:ℝ)≤1/2 then A.run (2*t) else B.run (2*t-1)) at he'
++    by_cases hs' : (s:ℝ)≤1/2
++    · by_cases ht' : (t:ℝ)≤1/2
++      · rw [if_pos hs',if_pos ht'] at he'
++        have hh := hA ⟨by linarith [s.property.1],by linarith⟩ ⟨by linarith [t.property.1],by linarith⟩ he'
++        linarith
++      · rw [if_pos hs',if_neg ht'] at he'
++        exact (hcross s.property t.property hs' (lt_of_not_ge ht') he').elim
++    · by_cases ht' : (t:ℝ)≤1/2
++      · rw [if_neg hs',if_pos ht'] at he'
++        exact (hcross t.property s.property ht' (lt_of_not_ge hs') he'.symm).elim
++      · rw [if_neg hs',if_neg ht'] at he'
++        have hh := hB ⟨by linarith,by linarith [s.property.2]⟩ ⟨by linarith,by linarith [t.property.2]⟩ he'
++        linarith
++  rw [he,N4_3Rep.start_ofRaw,N4_3Rep.finish_ofRaw,N15_3G1Cut.trace_ofRaw]
++  refine ⟨N4_5B.simple_ofRaw hpi,?_,?_,?_⟩
++  · change (if (0:ℝ)≤1/2 then A.run (2*0) else B.run (2*0-1))=A.start
++    simp [Curve.start]
++  · change (if (1:ℝ)≤1/2 then A.run (2*1) else B.run (2*1-1))=B.finish
++    norm_num [Curve.finish]
++  · ext z
++    constructor
++    · rintro ⟨t,rfl⟩
++      change (if (t:ℝ)≤1/2 then A.run (2*t) else B.run (2*t-1))∈A.trace∪B.trace
++      by_cases h : (t:ℝ)≤1/2
++      · rw [if_pos h]
++        exact Or.inl ⟨2*t,⟨by linarith [t.property.1],by linarith⟩,rfl⟩
++      · rw [if_neg h]
++        exact Or.inr ⟨2*t-1,⟨by linarith,by linarith [t.property.2]⟩,rfl⟩
++    · rintro (⟨t,ht,rfl⟩|⟨t,ht,rfl⟩)
++      · refine ⟨⟨t/2,⟨by linarith [ht.1],by linarith [ht.2]⟩⟩,?_⟩
++        change (if t/2≤1/2 then A.run (2*(t/2)) else B.run (2*(t/2)-1))=A.run t
++        rw [if_pos (by linarith [ht.2]),show 2*(t/2)=t by ring]
++      · by_cases ht0 : t=0
++        · subst t
++          refine ⟨⟨1/2,by norm_num⟩,?_⟩
++          change (if (1:ℝ)/2≤1/2 then A.run (2*(1/2)) else B.run (2*(1/2)-1))=B.run 0
++          rw [if_pos le_rfl,show (2:ℝ)*(1/2)=1 by norm_num]
++          exact hjoin
++        · refine ⟨⟨(t+1)/2,⟨by linarith [ht.1],by linarith [ht.2]⟩⟩,?_⟩
++          have hpos : 0<t := lt_of_le_of_ne ht.1 (Ne.symm ht0)
++          change (if (t+1)/2≤1/2 then A.run (2*((t+1)/2)) else B.run (2*((t+1)/2)-1))=B.run t
++          rw [if_neg (by linarith),show 2*((t+1)/2)-1=t by ring]
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2TranslatedContinuation.lean b/IGBlueprint/Lib/N59_2TranslatedContinuation.lean
+new file mode 100644
+index 0000000..5931282
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2TranslatedContinuation.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N59_2CommonCorridor
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- A finite compact continuation in the closed half-plane can be
++translated a small positive height into a prescribed open common
++neighborhood, keeping its initial point in a smaller open collar.
++Translation preserves its original injective parametrization. -/
++theorem translate_continuation_into_half {w : ℝ→ℂ} {s t : ℝ}
++    (hwc : ContinuousOn w (Icc s t)) (hst : s≤t)
++    (hH : MapsTo w (Icc s t) Hbar)
++    {O Q : Set ℂ} (hO : IsOpen O) (hQ : IsOpen Q)
++    (hOmap : MapsTo w (Icc s t) O) (hQ0 : w s∈Q) :
++    ∃ δ : ℝ, 0<δ ∧ δ≤1 ∧ MapsTo (fun a => w a+(δ:ℂ)*I) (Icc s t) (O∩H) ∧
++      w s+(δ:ℂ)*I∈Q := by
++  let C := w '' Icc s t
++  have hC : IsCompact C := isCompact_Icc.image_of_continuousOn hwc
++  obtain ⟨d,hd,hdO⟩ := hC.exists_cthickening_subset_open hO (image_subset_iff.2 hOmap)
++  obtain ⟨r,hr,hrQ⟩ := Metric.mem_nhds_iff.1 (hQ.mem_nhds hQ0)
++  let δ := min (min d r) 1/2
++  have hδ : 0<δ := by dsimp [δ]; positivity
++  have hδd : δ≤d := by dsimp [δ]; linarith [min_le_left (min d r) 1,min_le_left d r]
++  have hδr : δ<r := by dsimp [δ]; linarith [min_le_left (min d r) 1,min_le_right d r]
++  have hδ1 : δ≤1 := by dsimp [δ]; linarith [min_le_right (min d r) 1]
++  have hdist (a : ℝ) : dist (w a+(δ:ℂ)*I) (w a)=δ := by
++    rw [dist_eq_norm,add_sub_cancel_left,norm_mul,norm_I,mul_one,norm_real,Real.norm_eq_abs,abs_of_pos hδ]
++  refine ⟨δ,hδ,hδ1,?_,hrQ (by rw [mem_ball,hdist]; exact hδr)⟩
++  intro a ha
++  refine ⟨hdO (Metric.mem_cthickening_of_dist_le _ (w a) d C (mem_image_of_mem _ ha) ?_),?_⟩
++  · rw [hdist]
++    exact hδd
++  · change 0<(w a+(δ:ℂ)*I).im
++    simpa only [add_im,mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,mul_zero,add_zero]
++      using add_pos_of_nonneg_of_pos (hH ha) hδ
++
++/-- A short positive translation stays far out when its original
++endpoint has a unit margin beyond the required ball. -/
++theorem translated_far_endpoint {z : ℂ} {R δ : ℝ} (hδ : 0≤δ) (hδ1 : δ≤1)
++    (hfar : R+1<‖z‖) : R<‖z+(δ:ℂ)*I‖ := by
++  have hh := norm_sub_norm_le z (z+(δ:ℂ)*I)
++  rw [show z-(z+(δ:ℂ)*I)= -((δ:ℂ)*I) by ring,norm_neg,norm_mul,norm_I,mul_one,norm_real,Real.norm_eq_abs,abs_of_nonneg hδ] at hh
++  linarith
++
++end IGBlueprint.Lib.N59_2

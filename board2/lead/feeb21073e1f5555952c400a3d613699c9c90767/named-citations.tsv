@@ -1,0 +1,7 @@
+node	theorem	source	locator	arxiv locator	author	reviewer	verdict
+3.2	IGBlueprint.External.Yu.prop_2_1	Yu, Time-reversal of multiple-force-point chordal SLE_kappa(rho)	Prop 2.1 with Sec 2.1	arXiv 2211.04581v2 Prop 2.1, p. 6, with (1.1), Def 1.1/(1.2), Sec 2.1	lc-ig-p6	lc-ig-p5	MATCHES
+3.2	IGBlueprint.External.Zhan.reversal_one_force	Zhan, Reversibility of some chordal SLE(kappa; rho) traces	Thm 1.1	arXiv 0807.3265v2 Thm 1.1, p. 1	lc-ig-p2	lc-ig-p6	MATCHES
+7.1	IGBlueprint.External.WangWuLevel.level_line_reversal	Wang-Wu, Level lines of Gaussian free field I	Thm 1.1.6	arXiv 1412.3839v3 Thm 1.1.6, p. 3	lc-ig-p2	lc-ig-p6	MATCHES
+14.2	IGBlueprint.External.WangWuLevel.level_line_reversal	Wang-Wu, Level lines of Gaussian free field I	Thm 1.1.6	arXiv 1412.3839v3 Thm 1.1.6, p. 3	lc-ig-p2	lc-ig-p6	MATCHES
+14.2	IGBlueprint.External.Yu.prop_2_1	Yu, Time-reversal of multiple-force-point chordal SLE_kappa(rho)	Prop 2.1 with Sec 2.1	arXiv 2211.04581v2 Prop 2.1, p. 6, with (1.1), Def 1.1/(1.2), Sec 2.1	lc-ig-p6	lc-ig-p5	MATCHES
+14.2	IGBlueprint.External.Zhan.reversal_one_force	Zhan, Reversibility of some chordal SLE(kappa; rho) traces	Thm 1.1	arXiv 0807.3265v2 Thm 1.1, p. 1	lc-ig-p2	lc-ig-p6	MATCHES

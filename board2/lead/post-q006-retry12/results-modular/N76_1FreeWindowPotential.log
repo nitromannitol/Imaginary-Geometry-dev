@@ -1,0 +1,27 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1FreeWindowPotential.lean:75:7: error(lean.unknownIdentifier): Unknown constant `continuousOn_snd.min`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1FreeWindowPotential.lean:140:6: error(lean.unknownIdentifier): Unknown identifier `ae_smul_measure_iff`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1FreeWindowPotential.lean:136:37: error: unsolved goals
+f : ℂ → ℝ
+hf : Continuous f
+z : ℂ
+ε M : ℝ
+hM : ∀ x ∈ Metric.closedBall z |ε|, ‖f x‖ ≤ M
+⊢ ∀ᵐ (x : ℂ) ∂(ENNReal.ofReal (2 * π))⁻¹ • Measure.map (circleMap z ε) (volume.restrict (Ico 0 (2 * π))), ‖f x‖ ≤ M
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1FreeWindowPotential.lean:150:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (id + fun x => ?m.52) (Measure.map (circleMap z r) ?m.35)
+in the target expression
+  (ENNReal.ofReal (2 * π))⁻¹ • Measure.map (circleMap (z + c) r) (volume.restrict (Ico 0 (2 * π))) =
+    (ENNReal.ofReal (2 * π))⁻¹ •
+      Measure.map (fun x => x + c) (Measure.map (circleMap z r) (volume.restrict (Ico 0 (2 * π))))
+
+z c : ℂ
+r : ℝ
+⊢ (ENNReal.ofReal (2 * π))⁻¹ • Measure.map (circleMap (z + c) r) (volume.restrict (Ico 0 (2 * π))) =
+    (ENNReal.ofReal (2 * π))⁻¹ •
+      Measure.map (fun x => x + c) (Measure.map (circleMap z r) (volume.restrict (Ico 0 (2 * π))))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1FreeWindowPotential.lean:160:6: error(lean.unknownIdentifier): Unknown identifier `ae_smul_measure_iff`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1FreeWindowPotential.lean:158:41: error: unsolved goals
+z : ℂ
+r : ℝ
+hr : 0 < r
+⊢ ∀ᵐ (w : ℂ) ∂(ENNReal.ofReal (2 * π))⁻¹ • Measure.map (circleMap z r) (volume.restrict (Ico 0 (2 * π))), ‖w - z‖ = r

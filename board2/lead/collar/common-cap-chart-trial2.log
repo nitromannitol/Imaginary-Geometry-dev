@@ -1,0 +1,8 @@
+lq: slot 2 02:16Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-021641-3811811-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:133:4: error: Type mismatch: After simplification, term
+  Tendsto.comp (Continuous.tendsto continuous_norm 0) hdiff
+ has type
+  @Tendsto ℂ ℝ ((fun a => ‖a‖) ∘ (fun z => φ z - z) ∘ f) (𝓝[U] ↑x) (𝓝 0)
+but is expected to have type
+  @Tendsto ℂ ℝ (fun z => ‖φ (f z) - f z‖) (𝓝[U] ↑x) (𝓝 0)

@@ -1,0 +1,14 @@
+lq: slot 2 02:13Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageRate.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageRate.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-021300-3803252-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageRate.lean:26:6: error: Type mismatch
+  hy
+has type
+  y ∈ closure (onSphere N.inner.inside)
+but is expected to have type
+  w ∈ OnePoint.some ⁻¹' closure (OnePoint.some '' points N.inner.inside)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageRate.lean:28:48: error: Application type mismatch: The argument
+  he
+has type
+  A.embed y = pt z
+but is expected to have type
+  A.embed (pt w) = ↑z

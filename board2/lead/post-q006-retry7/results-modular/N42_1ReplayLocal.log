@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ReplayLocal.lean:42:32: error(lean.unknownIdentifier): Unknown identifier `injective_id.injOn`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ReplayLocal.lean:62:24: error(lean.unknownIdentifier): Unknown identifier `injective_id.injOn`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ReplayLocal.lean:63:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  pullAdd C (fun z => z) (fun x => 0) ?h
+in the target expression
+  pullAdd hWin f a (pullAdd C id (fun x => 0) g) = pullAdd hWin (id ∘ f) (fun z => 0 + a z) g
+
+C : Window
+f : ℂ → ℂ
+a : ℂ → ℝ
+hC : C ≤ hWin
+hd : DifferentiableOn ℂ f H
+hi : InjOn f H
+hm : MapsTo f H (points C)
+ha : ContinuousOn a H
+g : HField
+he : pullAdd hWin f a (pullAdd C id (fun x => 0) g) = pullAdd hWin (id ∘ f) (fun z => 0 + a z) g
+⊢ pullAdd hWin f a g = pullAdd hWin f a (restrictField C g)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ReplayLocal.lean:76:64: error: Application type mismatch: The argument
+  ha
+has type
+  ContinuousOn a H
+but is expected to have type
+  ContinuousOn ?m.48 (points ?m.46)
+in the application
+  N4_6FieldCompose.pullAdd_rule ?m.49 ?m.50 ?m.51 ha
+'IGBlueprint.Lib.N42_1ReplayLocal.replay_pullAdd' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.pullAdd_active_restriction' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.measurable_active_restriction' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

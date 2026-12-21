@@ -1,0 +1,15 @@
+import IGBlueprint.Lib.N14_1PocketFieldLaw
+import Mathlib.Data.List.Sort
+#check List.mergeSort
+#check List.pairwise_mergeSort
+#check List.mergeSort_perm
+#check List.Perm.sum_eq
+#check List.Perm.map
+#check List.mem_filterMap
+#check List.mem_mergeSort
+#check List.pairwise_map
+#check List.Pairwise.imp
+#check List.Pairwise.imp_of_mem
+#check Set.IsPreconnected.Icc_subset
+#check StrictMonoOn.le_iff_le
+#check strictMonoOn_const

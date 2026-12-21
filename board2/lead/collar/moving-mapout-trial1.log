@@ -1,0 +1,8 @@
+lq: slot 4 02:48Z cap 16G threads 2: env lean ../../board2/lead/collar/MovingMapOutCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/MovingMapOutCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-024825-3899184-lean.log
+../../board2/lead/collar/MovingMapOutCombined.lean:115:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  fwdMap W (t, z).1 (fwdMapInv W (t, z).1 (z - ↑(W t)))
+in the target expression
+  fwdMap V (s t) (φ (fwdMapInv W t (z - ↑(W t)))) + ↑(V (s t)) =
+    mapOut (obstacle W K t) (gmap W t (fwdMapInv W t (z - ↑(W t))))
+

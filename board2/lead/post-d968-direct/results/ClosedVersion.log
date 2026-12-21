@@ -1,0 +1,142 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:83:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:119:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:123:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:127:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:156:18: error(lean.unknownIdentifier): Unknown identifier `min_top`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:156:6: error: Type mismatch: After simplification, term
+  continuous_id
+ has type
+  @Continuous ℝ≥0 ℝ≥0 NNReal.instTopologicalSpace NNReal.instTopologicalSpace id
+but is expected to have type
+  @Continuous ℝ≥0 ℝ≥0 NNReal.instTopologicalSpace NNReal.instTopologicalSpace fun t => (min ↑t ∞).toNNReal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:170:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  V ω ?s ?i
+in the target expression
+  Continuous ((W ω, V ω, η ω, L ω).2.1 s i)
+
+case hV
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+w : Word
+X : Ω → Stage
+r : RecordedDrive w X
+hX : Measurable X
+hreg : ∀ᵐ (ω : Ω) ∂P, N2_3.Regular w (X ω) ∧ 0 < (X ω).life
+τ : ℕ → Ω → ℝ≥0∞
+hτ : ∀ (n : ℕ), IsStoppingTime (driveInfo P w X r) (τ n)
+σ : Ω → ℝ≥0∞
+hlim : ∀ᵐ (ω : Ω) ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω))
+hmono : Monotone τ
+G : MeasurableSpace Ω := ⨆ n, ⋯.measurableSpace
+this : MeasurableSpace Ω := mΩ
+hW : IsStronglyProgressive (driveInfo P w X r) fun t ω => StageLaw.reg (X ω).W t
+hV : ∀ (s : Side) (i : ℕ), IsStronglyProgressive (driveInfo P w X r) fun t ω => StageLaw.reg ((X ω).V s i) t
+hη : IsStronglyProgressive (driveInfo P w X r) (etaC X)
+L : Ω → ℝ≥0∞ := fun ω => ⨆ n, τ n ω
+W : Ω → ℝ≥0 → ℝ := fun ω t => atTop.limUnder fun n => StageLaw.reg (X ω).W (min (↑t) (τ n ω)).toNNReal
+V : Ω → Side → ℕ → ℝ≥0 → ℝ :=
+  fun ω s i t => atTop.limUnder fun n => StageLaw.reg ((X ω).V s i) (min (↑t) (τ n ω)).toNNReal
+η : Ω → ℝ≥0 → ℂ := fun ω t => atTop.limUnder fun n => etaC X (min (↑t) (τ n ω)).toNNReal ω
+hle : ∀ (n : ℕ), ⋯.measurableSpace ≤ G
+hLm : Measurable L
+hWclamp : ∀ (n : ℕ) (t : ℝ≥0), Measurable fun ω => StageLaw.reg (X ω).W (min (↑t) (τ n ω)).toNNReal
+hVclamp :
+  ∀ (n : ℕ) (s : Side) (i : ℕ) (t : ℝ≥0), Measurable fun ω => StageLaw.reg ((X ω).V s i) (min (↑t) (τ n ω)).toNNReal
+hηclamp : ∀ (n : ℕ) (t : ℝ≥0), Measurable fun ω => etaC X (min (↑t) (τ n ω)).toNNReal ω
+hWm : Measurable W
+hVm : Measurable V
+hηm : Measurable η
+Z : Ω → Stage := fun ω => stageOfPrefix (W ω, V ω, η ω, L ω)
+ω : Ω
+h : N2_3.Regular w (X ω)
+p : 0 < (X ω).life
+hl : Tendsto (fun n => τ n ω) atTop (𝓝 (σ ω))
+hLe : L ω = σ ω
+hmin : ∀ (t : ℝ≥0), Tendsto (fun n => (min (↑t) (τ n ω)).toNNReal) atTop (𝓝 (min (↑t) (σ ω)).toNNReal)
+hWread : W ω = fun t => (X ω).W (min (↑t) (σ ω)).toNNReal
+hVread : ∀ (s : Side) (i : ℕ), V ω s i = fun t => (X ω).V s i (min (↑t) (σ ω)).toNNReal
+hηc : Continuous (X ω).η
+hηread : η ω = fun t => (X ω).η (min (↑t) (σ ω)).toNNReal
+htime : Continuous fun t => (min (↑t) (σ ω)).toNNReal
+s : Side
+i : ℕ
+⊢ Continuous ((W ω, V ω, η ω, L ω).2.1 s i)
+'IGBlueprint.Lib.N42_1StopVersion.adapted_regular_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StopVersion.measurable_clamped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1StopVersion.exists_closed_stage_version' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:203:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:233:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:233:48: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:244:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:245:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:249:15: warning: `Set.mem_diff` has been deprecated: Use `Set.mem_sdiff` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:276:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:261:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1ClosedCurveLaw.measurable_recordedCurve'
+'IGBlueprint.Lib.N42_1ClosedCurveLaw.recorded_domain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ClosedCurveLaw.exists_mean_from_closed_stage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1ClosedCurveLaw.exists_mean_from_closed_stage]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:338:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ClosedVersion.lean:356:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1GivenChar.given_of_chars' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GivenChar.given_restrict_of_announced_chars' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

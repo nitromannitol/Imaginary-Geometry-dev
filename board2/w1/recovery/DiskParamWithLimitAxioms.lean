@@ -1,0 +1,4 @@
+import IGBlueprint.Lib.N21_1DiskJointKernel
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_paramDiskTerminalRead_withLimit
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_paramDiskTerminalRead
+#print axioms IGBlueprint.Lib.N21_1Pair.exists_diskJointKernel

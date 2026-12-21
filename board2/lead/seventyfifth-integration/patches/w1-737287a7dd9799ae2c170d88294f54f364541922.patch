@@ -1,0 +1,393 @@
+commit 737287a7dd9799ae2c170d88294f54f364541922
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 19:01:00 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 19:01:00 2026 -0500
+
+    Verify full absolute force, completed ray-law identification and slab moments
+
+diff --git a/IGBlueprint/Lib/N22_1AbsoluteCompletedCenterCut.lean b/IGBlueprint/Lib/N22_1AbsoluteCompletedCenterCut.lean
+new file mode 100644
+index 0000000..c340836
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AbsoluteCompletedCenterCut.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N22_1CompletedCenterRestart
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real
++open LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_3 QuantumZipper.RS RadTransfer
++
++/-- Forgetting the initial gap in the actual independent restart
++gives the common completed center path law at a deterministic cut. -/
++theorem absolute_completed_center_cut {p : Seed} {V : Window} {J : Measure (PlaneRay×PlaneField)}
++    (hJ : AbsoluteExitLaw p V J) {s : ℝ}
++    (hs : ∀ᵐ x∂J,s≤x.1.exitTime V) (hCenter : J.map (fun x=>centerValue x.1 p s)=volume)
++    (hV : 0∈points V) {B r δ : ℝ} (hB : 0<B) (hVB : points V⊆closedBall 0 B)
++    (hr : 0<r) (hrB : r≤B⁻¹) (hδ : 0<δ) (hδr : δ<r)
++    (ψ : TestOn puncPlane) (hψ0 : ∀ z,0≤ψ z) (hψ1 : ∫ z,ψ z=1)
++    (hsupp : ∀ z,δ<‖z‖→ψ z=0) (hrad : ∀ (c : Circle) z,ψ (c*z)=ψ z)
++    (hvar : 0≤greenCov (ball (0:ℂ) r) ψ ψ-Real.log r-s)
++    {ν : Measure (CPath×CPath)} [IsProbabilityMeasure ν]
++    (hν : ∀ n,IsBrownianReal (entranceIncrement bilateralNoise n) ν)
++    {W : Measure CPath} [IsProbabilityMeasure W] (hW : IsBrownianReal canonBM0 W)
++    (hW0 : ∀ᵐ w∂W,w.1 0=0) :
++    let P := J.prod ν
++    let C (t : ℝ) (z : (PlaneRay×PlaneField)×(CPath×CPath)) :=
++      completedAbsoluteCenter p V z.1.1 z.2 t
++    P.map (C s)=volume ∧
++    ∃ H : ((PlaneRay×PlaneField)×(CPath×CPath))→CPath,Measurable H ∧
++      P.map (fun z=>(C s z,H z))=volume.prod W ∧
++      ∀ᵐ z∂P,∀ u : ℝ≥0,C (s+u) z=C s z+canonBM0 u (H z) := by
++  intro P C
++  letI := hJ.1
++  let F (u : ℝ≥0) (z : (PlaneRay×PlaneField)×(CPath×CPath)) := C (s+u) z-C s z
++  let hFc (z : (PlaneRay×PlaneField)×(CPath×CPath)) : Continuous (F · z) :=
++    ((continuous_completedAbsoluteCenter p V z.1.1 z.2).comp
++      (continuous_const.add NNReal.continuous_coe)).sub continuous_const
++  let H := toCPath F hFc
++  obtain ⟨hHm,hLaw⟩ := completed_center_restart hJ hs hCenter hV hB hVB hr hrB hδ hδr ψ hψ0 hψ1 hsupp hrad hvar hν hW hW0
++  have hInit : C s=ᵐ[P] fun z=>centerValue z.1.1 p s := by
++    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hJ.2.1,
++      Measure.quasiMeasurePreserving_fst.ae hs] with z hz hsx
++    simp [C,completedAbsoluteCenter,extendedCenter,planeContinuous,continuous_stopped_plane hz.1 hz.2.1,min_eq_left hsx]
++  have hVol : P.map (C s)=volume := by
++    rw [Measure.map_congr hInit]
++    change (J.prod ν).map ((fun x : PlaneRay×PlaneField=>centerValue x.1 p s)∘Prod.fst)=_
++    have hCM : Measurable (fun x : PlaneRay×PlaneField=>centerValue x.1 p s) :=
++      (measurable_centerValue p s).comp measurable_fst
++    rw [←Measure.map_map hCM measurable_fst,
++      Measure.map_fst_prod,measure_univ,one_smul,hCenter]
++  refine ⟨hVol,H,hHm,?_,?_⟩
++  · let A (z : (PlaneRay×PlaneField)×(CPath×CPath)) := (centerValue z.1.1 p s,z.1.1.X s)
++    have hAm : Measurable A := ((measurable_centerValue p s).comp measurable_fst.fst).prodMk
++      (((measurable_pi_apply s).comp measurable_planeX).comp measurable_fst.fst)
++    have hh := congrArg (fun m : Measure ((ℝ×ℝ)×CPath)=>m.map (Prod.map Prod.fst id)) hLaw
++    have hm : Measurable (Prod.map Prod.fst id : (ℝ×ℝ)×CPath→ℝ×CPath) :=
++      measurable_fst.fst.prodMk measurable_snd
++    rw [Measure.map_map hm (hAm.prodMk hHm),←Measure.map_prod_map _ _ measurable_fst measurable_id,
++      Measure.map_id,Measure.map_map measurable_fst hAm] at hh
++    change P.map (fun z=>(centerValue z.1.1 p s,H z))=(P.map (fun z=>centerValue z.1.1 p s)).prod W at hh
++    rw [←Measure.map_congr hInit, hVol] at hh
++    exact (Measure.map_congr (hInit.prodMk EventuallyEq.rfl)).trans hh
++  · exact ae_of_all _ fun z u=>by
++      change C (s+u) z=C s z+(F u z-F 0 z)
++      simp [F]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1AbsoluteCompletedRayLaw.lean b/IGBlueprint/Lib/N22_1AbsoluteCompletedRayLaw.lean
+new file mode 100644
+index 0000000..4fdaf06
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AbsoluteCompletedRayLaw.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N22_1AbsoluteSampleCode
++import IGBlueprint.Lib.N22_1CPathCode
++import IGBlueprint.Lib.N22_1RayLawFromCompletedAngles
++
++set_option autoImplicit false
++set_option maxHeartbeats 1400000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 QuantumZipper.RS
++open InteractingSLE.Sec2.Assembly (PCode)
++
++/-- Use the standard Borel continuous-ray code to couple the common
++completed center and gap law and identify the actual ray marginal. -/
++theorem absolute_completed_ray_law {p : Seed} {V : Window}
++    {J J' : Measure (PlaneRay×PlaneField)} (hJ : AbsoluteExitLaw p V J) (hJ' : AbsoluteExitLaw p V J')
++    {ν : Measure (CPath×CPath)} [IsProbabilityMeasure ν]
++    {s : ℝ} (hvol : J'.map (fun x=>centerValue x.1 p s)=volume)
++    {C X D Y : ℝ→((PlaneRay×PlaneField)×(CPath×CPath))→ℝ}
++    (hC : ∀ t,Measurable (C t)) (hX : ∀ t,Measurable (X t))
++    (hD : ∀ t,Measurable (D t)) (hY : ∀ t,Measurable (Y t))
++    (hCc : ∀ z,Continuous (fun t=>C t z)) (hXc : ∀ z,Continuous (fun t=>X t z))
++    (hDc : ∀ z,Continuous (fun t=>D t z)) (hYc : ∀ z,Continuous (fun t=>Y t z))
++    (hRpre : ∀ᵐ z∂J.prod ν,∀ t : ℝ,t≤z.1.1.exitTime V→
++      extendedDriver p (fun u=>C u z) (fun u=>X u z) t=z.1.1.U t ∧ (p.ρ≠0→X t z=z.1.1.X t))
++    (hSpre : ∀ᵐ z∂J'.prod ν,∀ t : ℝ,t≤z.1.1.exitTime V→
++      extendedDriver p (fun u=>D u z) (fun u=>Y u z) t=z.1.1.U t ∧ (p.ρ≠0→Y t z=z.1.1.X t))
++    (hLaw : (J.prod ν).map (fun x t=>(C t x,X t x))=(J'.prod ν).map (fun x t=>(D t x,Y t x)))
++    (hDvol : (J'.prod ν).map (D s)=volume) :
++    J.map Prod.fst=J'.map Prod.fst := by
++  letI := hJ.1
++  letI := hJ'.1
++  let Q := J'.map (fun x=>(encodePlane x.1,x.2))
++  let d (z : PlaneCode×PlaneField) := (decodePlane z.1,z.2)
++  let enc (z : CPath×CPath) := (codeCPath z.1,codeCPath z.2)
++  let dec (z : PCode×PCode) := (decodeCPath z.1,decodeCPath z.2)
++  let νc := ν.map enc
++  have henc : Measurable enc := (measurable_codeCPath.comp measurable_fst).prodMk (measurable_codeCPath.comp measurable_snd)
++  have hdec : Measurable dec := (measurable_decodeCPath.comp measurable_fst).prodMk (measurable_decodeCPath.comp measurable_snd)
++  haveI : IsProbabilityMeasure νc := (Measure.isProbabilityMeasure_map_iff henc.aemeasurable).2 inferInstance
++  have hνc : νc.map dec=ν := by
++    rw [show νc=ν.map enc from rfl,Measure.map_map hdec henc]
++    conv_rhs => rw [←Measure.map_id (μ:=ν)]
++    apply Measure.map_congr
++    exact ae_of_all _ fun z=>Prod.ext (decodeCPath_codeCPath _) (decodeCPath_codeCPath _)
++  let E (z : (PlaneCode×PlaneField)×(PCode×PCode)) := (d z.1,dec z.2)
++  have hd : Measurable d := (measurable_decodePlane.comp measurable_fst).prodMk measurable_snd
++  have hE : Measurable E := (hd.comp measurable_fst).prodMk (hdec.comp measurable_snd)
++  obtain ⟨hQ,hDecode⟩ := absolute_sample_code hJ' hvol
++  letI : SigmaFinite Q := hQ
++  have hEJ : (Q.prod νc).map E=J'.prod ν := by
++    change (Q.prod νc).map (Prod.map d dec)=_
++    rw [←Measure.map_prod_map _ _ hd hdec,hνc]
++    exact congrArg (fun m : Measure (PlaneRay×PlaneField)=>m.prod ν) hDecode
++  let R (z : (PlaneRay×PlaneField)×(CPath×CPath)) := z.1.1
++  let S := R∘E
++  have hR : Measurable R := measurable_fst.fst
++  have hS : Measurable S := hR.comp hE
++  have hRG : ∀ᵐ z∂J.prod ν,R z∈planeCont ∧ (R z).stoppedAt V ∧
++      (R z).admissibleTo ((R z).exitTime V) ∧ (p.ρ=0→(R z).passiveTo ((R z).exitTime V)) := by
++    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hJ.2.1] with z hz
++    exact ⟨continuous_stopped_plane hz.1 hz.2.1,hz⟩
++  have hSG' : ∀ᵐ z∂J'.prod ν,R z∈planeCont ∧ (R z).stoppedAt V ∧
++      (R z).admissibleTo ((R z).exitTime V) ∧ (p.ρ=0→(R z).passiveTo ((R z).exitTime V)) := by
++    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hJ'.2.1] with z hz
++    exact ⟨continuous_stopped_plane hz.1 hz.2.1,hz⟩
++  have hSG : ∀ᵐ z∂Q.prod νc,S z∈planeCont ∧ (S z).stoppedAt V ∧
++      (S z).admissibleTo ((S z).exitTime V) ∧ (p.ρ=0→(S z).passiveTo ((S z).exitTime V)) :=
++    ae_of_ae_map hE.aemeasurable (hEJ.symm ▸ hSG')
++  have hSp : ∀ᵐ z∂Q.prod νc,∀ t : ℝ,t≤(S z).exitTime V→
++      extendedDriver p (fun u=>D u (E z)) (fun u=>Y u (E z)) t=(S z).U t ∧
++        (p.ρ≠0→Y t (E z)=(S z).X t) :=
++    ae_of_ae_map hE.aemeasurable (hEJ.symm ▸ hSpre)
++  have hPath : (J.prod ν).map (fun x t=>(C t x,X t x))=
++      (Q.prod νc).map (fun x t=>(D t (E x),Y t (E x))) := by
++    rw [hLaw,←hEJ,Measure.map_map (Measurable.of_eval fun t=>(hD t).prodMk (hY t)) hE]
++    rfl
++  have hVol : (Q.prod νc).map (D s∘E)=volume := by
++    rw [←Measure.map_map (hD s) hE,hEJ,hDvol]
++  have hra := ray_law_of_completed_angles hR hS hC hX
++    (fun t=>(hD t).comp hE) (fun t=>(hY t).comp hE)
++    (ae_of_all _ fun x=>⟨hCc x,hXc x⟩) (ae_of_all _ fun x=>⟨hDc (E x),hYc (E x)⟩)
++    hRG hSG hRpre hSp hPath hVol
++  have hPMap (J₀ : Measure (PlaneRay×PlaneField)) : (J₀.prod ν).map R=J₀.map Prod.fst := by
++    change (J₀.prod ν).map (Prod.fst∘Prod.fst)=_
++    rw [←Measure.map_map measurable_fst measurable_fst,Measure.map_fst_prod,measure_univ,one_smul]
++  have hSMap : (Q.prod νc).map S=J'.map Prod.fst := by
++    change (Q.prod νc).map (R∘E)=_
++    rw [←Measure.map_map hR hE,hEJ,hPMap]
++  rw [hPMap,hSMap] at hra
++  exact hra
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1AbsoluteExitFuture.lean b/IGBlueprint/Lib/N22_1AbsoluteExitFuture.lean
+new file mode 100644
+index 0000000..88d5bab
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AbsoluteExitFuture.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N22_1CanonicalGapVersion
++import IGBlueprint.Lib.N22_1CompletedCenterRead
++import IGBlueprint.Lib.N22_1RandomFutureCPath
++import IGBlueprint.Lib.N22_1AbsoluteExitLaw
++
++set_option autoImplicit false
++set_option maxHeartbeats 1200000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_3 OneRad OneLaw RadTransfer RMk QuantumZipper.RS
++
++attribute [local irreducible] gapPath
++
++/-- The independent future of the bilateral sample at the actual exit
++has the canonical gap certificate for the actual exit angle. -/
++theorem absolute_exit_future {p : Seed} (hp : p.good) {V : Window}
++    {J : Measure (PlaneRay×PlaneField)} (hJ : AbsoluteExitLaw p V J)
++    {ν : Measure (CPath×CPath)} [IsProbabilityMeasure ν]
++    (hν : ∀ n,IsBrownianReal (entranceIncrement bilateralNoise n) ν) :
++    ∃ H : ((PlaneRay×PlaneField)×(CPath×CPath))→CPath,Measurable H ∧
++      (∀ z u,canonBM0 u (H z)=entranceFuture bilateralNoise ((planeContinuous z.1.1).exitTime V) u z.2) ∧
++      ∀ᵐ z∂J.prod ν,((planeContinuous z.1.1).X ((planeContinuous z.1.1).exitTime V),H z)
++        ∈canonicalGapEvent p.q p.ρ p.μ := by
++  letI := hJ.1
++  let R (x : PlaneRay×PlaneField) := planeContinuous x.1
++  have hR : Measurable R := measurable_planeContinuous.comp measurable_fst
++  let T (x : PlaneRay×PlaneField) := (R x).exitTime V
++  have hT : Measurable T := (measurable_exitTime_version V).comp measurable_fst
++  let Z (x : PlaneRay×PlaneField) := (R x).X (T x)
++  have hZ : Measurable Z := (measurable_planeEval hR (fun _=>planeContinuous_cont _) hT).2.1
++  obtain ⟨W,hW,H,hH,hWB,hHread,hPair⟩ := random_future_cpath (P:=J) (Q:=ν)
++    measurable_bilateralNoise continuous_bilateralNoise hν hT
++  letI := hW
++  have hProd : (J.prod ν).map (fun z=>(Z z.1,H z))=(J.map Z).prod W := by
++    have hm : Measurable (Prod.map Z id : (PlaneRay×PlaneField)×CPath→ℝ×CPath) :=
++      (hZ.comp measurable_fst).prodMk measurable_snd
++    have h := congrArg (fun m : Measure ((PlaneRay×PlaneField)×CPath)=>m.map (Prod.map Z id)) hPair
++    rw [Measure.map_map hm (measurable_fst.prodMk hH),←Measure.map_prod_map _ _ hZ measurable_id,Measure.map_id] at h
++    exact h
++  have hZrange : ∀ᵐ x∂J,Z x∈Icc 0 (2*π) := by
++    filter_upwards [hJ.2.1] with x hx
++    simp only [Z,T,R,planeContinuous,if_pos (continuous_stopped_plane hx.1 hx.2.1)]
++    simpa [fullTurn] using (hx.2.1.1.2.2.2 _ le_rfl).1
++  refine ⟨H,hH,hHread,?_⟩
++  have hS := measurableSet_canonicalGapEvent (μ:=p.μ) hp.1 hp.2
++  apply (ae_map_iff ((hZ.comp measurable_fst).prodMk hH).aemeasurable hS).1
++  change ∀ᵐ z∂(J.prod ν).map (fun z=>(Z z.1,H z)),z∈canonicalGapEvent p.q p.ρ p.μ
++  rw [hProd,Measure.ae_prod_mem_iff_ae_ae_mem hS]
++  filter_upwards [(ae_map_iff hZ.aemeasurable measurableSet_Icc).2 hZrange] with x hx
++  filter_upwards [ae_fin_eq (q:=p.q) (μ:=p.μ) hWB measurable_canonBM0 continuous_canonBM0 hp.2 hx] with w hw
++  have hh := goodGap_gapPath continuous_canonBM0 hp.2 hw.1 hw.2
++  exact ⟨hw.1,fun r=>hh.2.2.2 (r:ℝ).toNNReal⟩
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1AbsoluteForce.lean b/IGBlueprint/Lib/N22_1AbsoluteForce.lean
+new file mode 100644
+index 0000000..a65f4d0
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AbsoluteForce.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N22_1AbsoluteSlabForce
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal Real
++open LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_3
++
++/-- The force equation on normalized center slabs is an almost-sure
++equation of the full sigma-finite absolute intensity. -/
++theorem absolute_force {p : Seed} (hp : p.good) (hu : uu p≠0)
++    {V : Window} {J : Measure (PlaneRay×PlaneField)} (hJ : AbsoluteExitLaw p V J)
++    {s : ℝ} (hs : ∀ᵐ x∂J,s≤x.1.exitTime V)
++    (hCenter : J.map (fun x=>centerValue x.1 p s)=volume)
++    (hV : 0∈points V) {B δ : ℝ} (hB : 0<B) (hVB : points V⊆closedBall 0 B)
++    (hδ : 0≤δ) (hδB : δ<B⁻¹)
++    (a f g : TestOn puncPlane) (ha : ∫ z,a z=1)
++    (has : ∀ z,δ<‖z‖→a z=0) (har : ∀ (c : Circle) z,a (c*z)=a z)
++    (hfr : ∀ z,f z=a z*z.re) (hgi : ∀ z,g z=a z*z.im)
++    (hC : (∫ z,a z*‖z‖^2)≠0) :
++    ∀ᵐ x∂J,noCollisionTime (fun t=>x.1.X (s+t)) (x.1.exitTime V-s).toNNReal ∧
++      ∀ t : ℝ≥0,t≤(x.1.exitTime V-s).toNNReal→
++        x.1.V (s+t)-x.1.V s=cotInt (fun u=>x.1.X (s+u)) t := by
++  let C (x : PlaneRay×PlaneField) := centerValue x.1 p s
++  let E (n : ℕ) := C ⁻¹' Icc (-(n+1:ℝ)) (n+1)
++  have hCmeas : Measurable C := (measurable_centerValue p s).comp measurable_fst
++  have hE (n : ℕ) : MeasurableSet (E n) := hCmeas measurableSet_Icc
++  have hU : ⋃ n,E n=univ := by
++    ext x
++    simp only [mem_iUnion,mem_preimage,mem_Icc,mem_univ,iff_true,E]
++    obtain ⟨n,hn⟩ := exists_nat_gt |C x|
++    exact ⟨n,by linarith [neg_abs_le (C x)],by linarith [le_abs_self (C x)]⟩
++  rw [←Measure.restrict_univ (μ:=J),←hU,ae_restrict_iUnion_iff]
++  intro n
++  let c := ENNReal.ofReal ((n+1:ℝ)-(-(n+1:ℝ)))
++  have hn : (0:ℝ)≤(n:ℝ) := by positivity
++  have hc0 : c≠0 := ENNReal.ofReal_ne_zero_iff.2 (by linarith)
++  have hct : c≠∞ := ENNReal.ofReal_ne_top
++  have h := absolute_slab_force hp hu hJ hs hCenter hV hB hVB hδ hδB a f g ha has har hfr hgi hC
++    (show -(n+1:ℝ)<n+1 by linarith)
++  have hEq : J.restrict (E n)=c • (c⁻¹ • J.restrict (E n)) := by
++    rw [smul_smul,ENNReal.mul_inv_cancel hc0 hct,one_smul]
++  rw [hEq]
++  exact Measure.smul_absolutelyContinuous.ae_le h
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SlabMeanProcessData.lean b/IGBlueprint/Lib/N22_1SlabMeanProcessData.lean
+new file mode 100644
+index 0000000..94e9043
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SlabMeanProcessData.lean
+@@ -0,0 +1,90 @@
++import IGBlueprint.Lib.N22_1AbsoluteCenterEvalData
++import IGBlueprint.Lib.N22_1StoppedTraceBound
++import IGBlueprint.Lib.N22_1SlabAllTests
++import IGBlueprint.Lib.N22_1CenterIntegrability
++import IGBlueprint.Lib.N22_1CanonicalMarkedClock
++import IGBlueprint.Lib.GivenOutput
++
++set_option autoImplicit false
++set_option maxHeartbeats 1800000
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real
++open LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 N25_2
++
++/-- On a finite slab the conditional center data and integrability
++of every compact plane evaluation follow from the actual Gaussian law. -/
++theorem slab_mean_process_data {Ω : Type} [MeasurableSpace Ω]
++    {P₀ : Measure Ω} [IsProbabilityMeasure P₀] {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P₀)
++    {p : Seed} {V : Window} {J : Measure (PlaneRay×PlaneField)} (hJ : AbsoluteExitLaw p V J)
++    (hField : J.map Prod.snd=(P₀.prod volume).map (model 1 h))
++    {s : ℝ} (hs : ∀ᵐ x∂J,s≤x.1.exitTime V)
++    (hCenter : J.map (fun x=>centerValue x.1 p s)=volume)
++    (hV : 0∈points V) {B r δ : ℝ} (hB : 0<B) (hVB : points V⊆closedBall 0 B)
++    (hr : 0<r) (hrB : r≤B⁻¹) (hδ : 0<δ) (hδr : δ<r)
++    (ψ : TestOn puncPlane) (hψ0 : ∀ z,0≤ψ z) (hψ1 : ∫ z,ψ z=1)
++    (hsupp : ∀ z,δ<‖z‖→ψ z=0) (hrad : ∀ (c : Circle) z,ψ (c*z)=ψ z)
++    (hvar : 0≤greenCov (ball (0:ℂ) r) ψ ψ-Real.log r-s)
++    {a b : ℝ} (hab : a<b) :
++    let P := (ENNReal.ofReal (b-a))⁻¹ • J.restrict ((fun x=>centerValue x.1 p s) ⁻¹' Icc a b)
++    let A (t : ℝ≥0) := canonicalMarkedClock V s t
++    let c (t : ℝ≥0) (e : PlaneRay) := centerValue e p (min (s+t) (e.exitTime V))
++    let v (t : ℝ≥0) (e : PlaneRay) := greenCov (ball (0:ℂ) r) ψ ψ-Real.log r-min (s+t) (e.exitTime V)
++    ∃ (K : ℝ≥0→Kernel MarkedHistory PlaneField) (M : ℝ≥0→MarkedHistory→PlaneField),
++      (∀ t,IsMarkovKernel (K t)) ∧ (∀ t,Measurable (M t)) ∧
++      (∀ t,Given P (A t∘Prod.fst) Prod.snd (K t)) ∧
++      (∀ t φ,∀ᵐ x∂P,(K t (A t x.1)).map (fun g=>g φ)=
++        gaussianReal (M t (A t x.1) φ) (greenCov (x.1.outside (min (s+t) (x.1.exitTime V))) φ φ).toNNReal) ∧
++      (∀ t,∀ᵐ x∂P,Represents (M t (A t x.1)) (x.1.outside (min (s+t) (x.1.exitTime V)))
++        (x.1.mean p (min (s+t) (x.1.exitTime V)))) ∧
++      (∀ t,∀ᵐ x∂P,M t (A t x.1) (planeTest ψ)=c t x.1 ∧
++        greenCov (x.1.outside (min (s+t) (x.1.exitTime V))) (planeTest ψ) (planeTest ψ)=v t x.1 ∧ 0≤v t x.1) ∧
++      ∀ φ : PlaneTest,Integrable (fun x=>x.2 φ) P := by
++  intro P A c v
++  obtain ⟨hP,hPac,hKernel⟩ := absolute_slab_canonical_kernel hJ hs hCenter hab
++  letI := hP
++  choose K hK M hM hGiven hChar hRep using hKernel
++  have hData (t : ℝ≥0) : ∀ᵐ x∂P,M t (A t x.1) (planeTest ψ)=c t x.1 ∧
++      greenCov (x.1.outside (min (s+t) (x.1.exitTime V))) (planeTest ψ) (planeTest ψ)=v t x.1 ∧ 0≤v t x.1 := by
++    filter_upwards [hPac.ae_le hJ.2.1,hRep t] with x hx hm
++    let u := min (s+t) (x.1.exitTime V)
++    have hu : u≤x.1.exitTime V := min_le_right _ _
++    have hg := N30_1PastGeometry.geometricTo_mono hx.2.1.1 hu
++    exact absolute_center_eval_data hg hm.2 hB hr hrB hδ hδr
++      ((stopped_capacity_upper hV hx.1 hx.2.1 hB hVB).2 _ hu) ψ hψ0 hψ1 hsupp hrad
++  refine ⟨K,M,hK,hM,hGiven,hChar,fun t=>(hRep t).mono fun _ hx=>hx.2,hData,?_⟩
++  let α := planeTest ψ
++  let L := (K 0).map (fun g=>g α)
++  letI := hK 0
++  letI : IsMarkovKernel L := Kernel.IsMarkovKernel.map _ (measurable_distOn_apply α)
++  have hL : Given P (A 0∘Prod.fst) (fun x=>x.2 α) L :=
++    N20_0.given_kernel_congr (N29_2.given_comp_output (hGiven 0) (measurable_distOn_apply α))
++      (ae_of_all _ fun z=>(Kernel.map_apply _ (measurable_distOn_apply α) z).symm)
++  let D₀ := greenCov (ball (0:ℂ) r) ψ ψ-Real.log r-s
++  have hGauss : ∀ᵐ x∂P,L (A 0 x.1)=gaussianReal (centerValue x.1 p s) D₀.toNNReal := by
++    filter_upwards [hData 0,hChar 0 α,hPac.ae_le hs] with x hd hc hsx
++    rw [show L (A 0 x.1)=(K 0 (A 0 x.1)).map (fun g=>g α) from Kernel.map_apply _ (measurable_distOn_apply α) _,
++      hc,hd.1,hd.2.1]
++    simp [c,v,D₀,min_eq_left hsx]
++  have hSlab : ∀ᵐ x∂P,centerValue x.1 p s∈Icc a b :=
++    Measure.smul_absolutelyContinuous.ae_le (ae_restrict_mem (((measurable_centerValue p s).comp measurable_fst) measurableSet_Icc))
++  have hBound : ∀ᵐ x∂P,|centerValue x.1 p s| ≤ max |a| |b| ∧ (D₀.toNNReal:ℝ)≤D₀ := by
++    filter_upwards [hSlab] with x hx
++    refine ⟨abs_le.2 ⟨by linarith [neg_abs_le a,le_max_left |a| |b|,hx.1],
++      by linarith [le_abs_self b,le_max_right |a| |b|,hx.2]⟩,?_⟩
++    rw [Real.coe_toNNReal _ hvar]
++  have hY := memLp_of_bounded_gaussian_given ((measurable_canonicalMarkedClock V s 0).comp measurable_fst)
++    L hL (le_trans (abs_nonneg a) (le_max_left _ _)) hvar hGauss hBound
++  have hc : (ENNReal.ofReal (b-a))⁻¹≠∞ :=
++    ENNReal.inv_ne_top.2 (ENNReal.ofReal_ne_zero_iff.2 (sub_pos.2 hab))
++  have hDom : P≤(ENNReal.ofReal (b-a))⁻¹ • J := by
++    apply Measure.le_iff.2
++    intro S hS
++    change ((ENNReal.ofReal (b-a))⁻¹ • J.restrict ((fun x=>centerValue x.1 p s) ⁻¹' Icc a b)) S≤_
++    rw [Measure.smul_apply,Measure.smul_apply]
++    gcongr <;> exact Measure.restrict_le_self
++  exact slab_all_tests_integrable hh hField hc hDom (mass_planeTest ψ |>.trans hψ1) hY
++
++end IGBlueprint.Lib.N22_1

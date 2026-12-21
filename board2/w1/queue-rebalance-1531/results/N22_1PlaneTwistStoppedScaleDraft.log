@@ -1,0 +1,19 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedScaleDraft.lean:25:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⟪?r • ?x, ?y⟫
+in the target expression
+  ⟪r • x, t • y⟫ = r * t * ⟪x, y⟫
+
+V : Window
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+φ α : PlaneTest
+u a : ℝ
+L : PlaneTest →ₗ[ℝ] ↥(gradClosure (↑V) (zeroSpace ↑V)) := plane_ambientVectorLin hV hVne
+r t : ℝ
+x y : ↥(gradClosure (↑V) (zeroSpace ↑V))
+⊢ ⟪r • x, t • y⟫ = r * t * ⟪x, y⟫
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneTwistStoppedScaleDraft.lean:27:2: error: 'change' tactic failed, pattern
+  ⟪u • L φ, u • L φ⟫ + ⟪u • L φ, a • L α⟫ + ⟪a • L α, u • L φ⟫ + ⟪a • L α, a • L α⟫ = ?m.321
+is not definitionally equal to target
+  ⟪u • L φ, u • L φ⟫ + ⟪u • L φ, a • L α⟫ + (⟪a • L α, u • L φ⟫ + ⟪a • L α, a • L α⟫) =
+    u ^ 2 * ⟪L φ, L φ⟫ + 2 * u * a * ⟪L φ, L α⟫ + a ^ 2 * ⟪L α, L α⟫

@@ -1,0 +1,24 @@
+import IGBlueprint.Lib.N21_2CutStoppedField
+import IGBlueprint.Lib.N21_2CommonStoppedMean
+open IGBlueprint.Lib.N21_2
+#print axioms lifted_atCut_harmonic_turn
+#print axioms plane_survivor_mean_transport_turn
+#print axioms plane_bank_local_turn
+#print axioms exists_reciprocal_mean_certificate_common
+#print axioms exists_diskKernels_rational_common
+#print axioms disk_mean_limits_of_mart
+#print axioms gaussian_of_rational_chars
+#print axioms condExp_readSigma_condDistrib
+#print axioms greenGiven_condDistrib_gaussian
+#print axioms exists_conditional_fiber
+#print axioms inward_prefix_of_plane_past
+#print axioms exists_earlier_record_read
+#print axioms disk_greenCov_mono
+#print axioms tendsto_disk_residual_covariance
+#print axioms gaussian_eval_char
+#print axioms gaussian_disk_all_of_coords
+#print axioms greenGiven_condDistrib_all
+#print axioms greenGiven_mean_unique_disk
+#print axioms exists_common_stopped_mean
+#print axioms measurableSet_prob_eq
+#print axioms exists_plane_cut_stopped_field

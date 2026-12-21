@@ -1,0 +1,836 @@
+commit 202356a975af463d09f6cf7a217d1e84f21a96d4
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:53:31 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:53:31 2026 -0500
+
+    Prove subcritical target convergence and normalized coincident field law
+
+diff --git a/IGBlueprint/Lib/N35_2CoincidentField.lean b/IGBlueprint/Lib/N35_2CoincidentField.lean
+new file mode 100644
+index 00000000..e95fe947
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2CoincidentField.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N35_2Coincident
++import IGBlueprint.DiskMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.OneRad
++
++def shiftedFusionConstant (a : CircleWord) (q C : ℝ) : ℝ :=
++  C+(∑ i, a.ρ i*a.offset i)/(2*Real.sqrt q)
++
++abbrev fusedWord (a : CircleWord) := CircleWord.one a.w a.w a.total
++
++theorem zero_gap_raw_angle {a : CircleWord} (h : ∀ i, a.gap i = 0) (i : a.Idx) :
++    a.v i = a.w-a.offset i := by
++  have he := h i
++  unfold CircleWord.gap at he
++  linarith
++
++theorem zero_gap_cis {a : CircleWord} (h : ∀ i, a.gap i = 0) (i : a.Idx) :
++    cis (-a.v i) = cis (-a.w) := by
++  rw [zero_gap_raw_angle h i,show -(a.w-a.offset i) = -a.w+a.offset i by ring,
++    IGBlueprint.Lib.N21_1.cis_add]
++  simp [CircleWord.offset,IGBlueprint.Lib.N21_1.cis_int]
++
++theorem fused_harmonic_eq {a : CircleWord} (h : ∀ i, a.gap i = 0) {q : ℝ} (hq : 0 < q) (C : ℝ) :
++    a.harmonic q C = (fusedWord a).harmonic q (shiftedFusionConstant a q C) := by
++  funext z
++  have hsum : (∑ i, a.ρ i*a.v i) = a.total*a.w-∑ i,a.ρ i*a.offset i := by
++    simp_rw [zero_gap_raw_angle h,mul_sub,Finset.sum_sub_distrib,←Finset.sum_mul,CircleWord.total]
++  have harg : (∑ i, a.ρ i/Real.sqrt q*(1-z*cis (-a.v i)).arg) =
++      a.total/Real.sqrt q*(1-z*cis (-a.w)).arg := by
++    simp_rw [zero_gap_cis h,div_mul_eq_mul_div,←Finset.sum_div,←Finset.sum_mul,CircleWord.total]
++  unfold CircleWord.harmonic
++  rw [hsum,harg]
++  simp only [fusedWord,one_v,one_ρ]
++  change C-(a.w+(a.total*a.w-∑ i,a.ρ i*a.offset i)/2)/Real.sqrt q-
++    2/Real.sqrt q*(1-z*cis (-a.w)).arg-a.total/Real.sqrt q*(1-z*cis (-a.w)).arg =
++      shiftedFusionConstant a q C-(a.w+(∑ _ : Fin 1,a.total*a.w)/2)/Real.sqrt q-
++      2/Real.sqrt q*(1-z*cis (-a.w)).arg-(∑ _ : Fin 1,a.total/Real.sqrt q*(1-z*cis (-a.w)).arg)
++  simp [shiftedFusionConstant]
++  field_simp [Real.sqrt_ne_zero'.2 hq]
++  ring
++
++theorem expanded_innovation_eq (a : CircleWord) (r : Radial) (q b : ℝ) (t : ℝ≥0) :
++    (expandCoincident a r).innovation a q b t = r.innovation (fusedWord a) q b t := by
++  unfold Radial.innovation
++  simp only [expandCoincident_gap,←Finset.sum_mul,fusedWord,one_ρ,radial_gap_one]
++  change (r.W t-a.w+a.total*cotInt r.oneGap t/2)/Real.sqrt q-b*t =
++    (r.W t-a.w+(∑ _ : Fin 1,a.total)*cotInt r.oneGap t/2)/Real.sqrt q-b*t
++  simp
++
++theorem expanded_residual_eq (a : CircleWord) (r : Radial) (t : ℝ≥0) :
++    (expandCoincident a r).residual t = r.residual t := rfl
++
++theorem expanded_poisson_eq (a : CircleWord) (r : Radial) (t : ℝ≥0) :
++    (expandCoincident a r).poisson t = r.poisson t := rfl
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2DiskLive.lean b/IGBlueprint/Lib/N35_2DiskLive.lean
+new file mode 100644
+index 00000000..31aeca20
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2DiskLive.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.S21Radial
++import IGBlueprint.Lib.N35_2CoincidentField
++import IGBlueprint.Lib.N21_2ReciprocalRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.N21_2
++
++/-- The chosen disk kernel supplies the finite-time conditional character
++and martingale limits on a full-lifetime legal word. -/
++theorem diskK_live_stops {q b C : ℝ} (hq : 0 < q) {a : CircleWord} (ha : a.legal) :
++    let P := diskK q b C a
++    IsProbabilityMeasure P ∧ P.map Prod.fst = radial q (b/Real.sqrt q) a ∧
++      (∀ᵐ x ∂P, x.1 ∈ IGBlueprint.Lib.RadTransfer.Cont ∧ x.1.life = ⊤) ∧
++      ∃ M : Radial → ℝ≥0 → DiskField, ∀ t : ℝ≥0,
++        GreenGiven P (readSigma P (fun x : DiskPair => x.1.record a t)) Prod.snd
++          (fun x => M x.1 t) (fun x => x.1.residual t) ∧
++        FieldMartAt P (fun u x => x.1.innovation a q b u) (fun _ => (t:ℝ≥0∞))
++          (fun x u => x.1.poisson u) (a.harmonic q C) (fun x => x.1.residual t) (fun x => M x.1 t) := by
++  intro P
++  have hK : DiskKernels q b C (diskK q b C) := Classical.epsilon_spec (n21_1 q b C hq).2
++  have hP := hK.1.2 a ha.1
++  have hC := (hK.2 a ha.1).1.1
++  have hG : ∀ᵐ r ∂radial q (b/Real.sqrt q) a, r∈IGBlueprint.Lib.RadTransfer.Cont ∧ r.life=⊤ := by
++    filter_upwards [legal_radial_global (μ := b/Real.sqrt q) hq ha,
++      ae_radial_live_cuts (μ := b/Real.sqrt q) hq ha.1 (legal_not_killed ha)] with r hr hcont
++    exact ⟨hcont.1,hr.1⟩
++  have hG' : ∀ᵐ x ∂P, x.1∈IGBlueprint.Lib.RadTransfer.Cont ∧ x.1.life=⊤ :=
++    ae_of_ae_map measurable_fst.aemeasurable (hC.symm ▸ hG)
++  obtain ⟨M,_,hM⟩ := (hK.2 a ha.1).2.2
++  refine ⟨hP,hC,hG',M,fun t => ?_⟩
++  have h := hM (fun _ => t) (radialRecordStop_const _ t)
++  have he : P.restrict {x : DiskPair | (t:ℝ≥0∞)<x.1.life} = P :=
++    Measure.restrict_eq_self_of_ae_mem (hG'.mono fun x hx => by simp [hx.2])
++  change (GreenGiven (P.restrict {x : DiskPair | (t:ℝ≥0∞)<x.1.life}) _ _ _ _) ∧ _ at h
++  rw [he] at h
++  exact ⟨h.1,h.2.1⟩
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2ExpandedJoint.lean b/IGBlueprint/Lib/N35_2ExpandedJoint.lean
+new file mode 100644
+index 00000000..c4e35cbd
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2ExpandedJoint.lean
+@@ -0,0 +1,170 @@
++import IGBlueprint.Lib.N35_2DiskLive
++import IGBlueprint.Lib.N35_2FusedConvergence
++import IGBlueprint.Lib.N35_2FusionProjection
++import IGBlueprint.Lib.N35_2ExpandedRecord
++import IGBlueprint.Lib.N35_2RecordCompare
++import IGBlueprint.Lib.N21_2JointRead
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.N21_2 IGBlueprint.Lib.OneRad LQGMetric
++
++def expandJoint (a : CircleWord) (x : DiskPair) : DiskPair := (expandFusion a x.1,x.2)
++
++theorem measurable_expandJoint (a : CircleWord) : Measurable (expandJoint a) :=
++  ((measurable_expandFusion a).comp measurable_fst).prodMk measurable_snd
++
++theorem predictable_fusion_eq (a : CircleWord) {q b : ℝ} (r : Radial)
++    (t : ℝ≥0) (φ : DiskTest) (n : ℕ) :
++    predictableSum (fun x : Radial => fun u => against (x.poisson u) φ)
++      (fun u x => x.innovation a q b u) (fun _ => (t:ℝ≥0∞)) n (expandCoincident a r) =
++    predictableSum (fun x : Radial => fun u => against (x.poisson u) φ)
++      (fun u x => x.innovation (fusedWord a) q b u) (fun _ => (t:ℝ≥0∞)) n r := by
++  unfold predictableSum
++  simp only [expanded_innovation_eq,expanded_poisson_eq]
++
++theorem fusion_raw_sum_aemeasurable {P : Measure DiskPair} {a : CircleWord} {q b : ℝ}
++    (hc : ∀ᵐ x ∂P, x.1∈IGBlueprint.Lib.RadTransfer.Cont) (t : ℝ≥0) (φ : DiskTest) (n : ℕ) :
++    AEMeasurable (predictableSum (fun x : DiskPair => fun u => against (x.1.poisson u) φ)
++      (fun u x => x.1.innovation a q b u) (fun _ => (t:ℝ≥0∞)) n) P := by
++  have hc' : ∀ᵐ r ∂P.map Prod.fst, r∈IGBlueprint.Lib.RadTransfer.Cont :=
++    (ae_map_iff measurable_fst.aemeasurable IGBlueprint.Lib.RadTransfer.measurableSet_cont).2 hc
++  have he := ae_of_ae_map measurable_fst.aemeasurable (ae_disk_raw_sum_eq_read (a:=a) (q:=q) (b:=b) hc' (fun _=>t) φ n)
++  have hm : Measurable (fun x : DiskPair => diskPredRead a q b (fun _=>(t:ℝ≥0∞)) φ n (encodeRadial x.1)) :=
++    (measurable_diskPredRead a q b measurable_const φ n).comp (measurable_encodeRadial.comp measurable_fst)
++  exact hm.aemeasurable.congr (Filter.EventuallyEq.symm he)
++
++theorem fusion_disk_mean_eq {Ω : Type} [MeasurableSpace Ω] {Q : Measure Ω}
++    {P₁ P₂ : Measure DiskPair} {f₁ f₂ : Ω → DiskPair}
++    (hf₁ : Measurable f₁) (hf₂ : Measurable f₂)
++    (hQ₁ : Q.map f₁=P₁) (hQ₂ : Q.map f₂=P₂)
++    {a : CircleWord} {q b C : ℝ} (hq : 0 < q) (h0 : ∀ i, a.gap i=0) (t : ℝ≥0)
++    (hc₁ : ∀ᵐ x ∂P₁, x.1∈IGBlueprint.Lib.RadTransfer.Cont)
++    (hc₂ : ∀ᵐ x ∂P₂, x.1∈IGBlueprint.Lib.RadTransfer.Cont)
++    (he : ∀ᵐ x ∂Q, (f₁ x).1 = expandCoincident a (f₂ x).1)
++    {M₁ M₂ : DiskPair → DiskField} (hM₁ : AEMeasurable M₁ P₁) (hM₂ : AEMeasurable M₂ P₂)
++    (h₁ : FieldMartAt P₁ (fun u x => x.1.innovation a q b u) (fun _ => (t:ℝ≥0∞))
++      (fun x u => x.1.poisson u) (a.harmonic q C) (fun x => x.1.residual t) M₁)
++    (h₂ : FieldMartAt P₂ (fun u x => x.1.innovation (fusedWord a) q b u) (fun _ => (t:ℝ≥0∞))
++      (fun x u => x.1.poisson u) ((fusedWord a).harmonic q (shiftedFusionConstant a q C))
++      (fun x => x.1.residual t) M₂) :
++    M₁ ∘ f₁ =ᵐ[Q] M₂ ∘ f₂ := by
++  have hEq (φ : DiskTest) : ∀ᵐ x ∂Q, M₁ (f₁ x) φ=M₂ (f₂ x) φ := by
++    let F (c : CircleWord) n := predictableSum (fun x : DiskPair => fun u => against (x.1.poisson u) φ)
++      (fun u x => x.1.innovation c q b u) (fun _ => (t:ℝ≥0∞)) n
++    let g₁ (x : DiskPair) := against (a.harmonic q C) φ-M₁ x φ
++    let g₂ (x : DiskPair) := against ((fusedWord a).harmonic q (shiftedFusionConstant a q C)) φ-M₂ x φ
++    have hm₁ : AEMeasurable g₁ P₁ := aemeasurable_const.sub ((measurable_distOn_apply φ).comp_aemeasurable hM₁)
++    have hm₂ : AEMeasurable g₂ P₂ := aemeasurable_const.sub ((measurable_distOn_apply φ).comp_aemeasurable hM₂)
++    have hl₁ : TendstoInMeasure Q (fun n => F a n ∘ f₁) atTop (g₁ ∘ f₁) :=
++      (tendstoInMeasure_map_iff_ae hf₁
++        (fun n => hQ₁.symm ▸ fusion_raw_sum_aemeasurable (q := q) (b := b) hc₁ t φ n)
++        (hQ₁.symm ▸ hm₁)).1 (hQ₁.symm ▸ h₁.1 φ)
++    have hl₂ : TendstoInMeasure Q (fun n => F (fusedWord a) n ∘ f₂) atTop (g₂ ∘ f₂) :=
++      (tendstoInMeasure_map_iff_ae hf₂
++        (fun n => hQ₂.symm ▸ fusion_raw_sum_aemeasurable (q := q) (b := b) hc₂ t φ n)
++        (hQ₂.symm ▸ hm₂)).1 (hQ₂.symm ▸ h₂.1 φ)
++    have hs (n : ℕ) : F (fusedWord a) n ∘ f₂ =ᵐ[Q] F a n ∘ f₁ := by
++      filter_upwards [he] with x hx
++      change predictableSum (fun y : Radial => fun u => against (y.poisson u) φ)
++        (fun u y => y.innovation (fusedWord a) q b u) (fun _ => (t:ℝ≥0∞)) n (f₂ x).1 =
++        predictableSum (fun y : Radial => fun u => against (y.poisson u) φ)
++        (fun u y => y.innovation a q b u) (fun _ => (t:ℝ≥0∞)) n (f₁ x).1
++      rw [hx,predictable_fusion_eq]
++    have hl₂' := hl₂.congr hs (Filter.EventuallyEq.rfl)
++    filter_upwards [tendstoInMeasure_ae_unique hl₁ hl₂'] with x hx
++    change against (a.harmonic q C) φ-M₁ (f₁ x) φ = against ((fusedWord a).harmonic q (shiftedFusionConstant a q C)) φ-M₂ (f₂ x) φ at hx
++    rw [fused_harmonic_eq h0 hq C] at hx
++    linarith
++  filter_upwards [ae_all_iff.2 (fun c : CoordJ => hEq (comb dWin c))] with x hx
++  apply injective_pairJ dWin
++  funext c
++  exact hx c
++
++/-- The chosen disk kernel of an entirely coincident word is exactly
++the image of the chosen single-force disk kernel under label expansion. -/
++theorem diskK_expanded_fusion {q b C : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) (hc : -2 < a.total) (h0 : ∀ i, a.gap i = 0) :
++    diskK q b C a = (diskK q b (shiftedFusionConstant a q C) (fusedWord a)).map (expandJoint a) := by
++  let c := fusedWord a
++  let P₁ := diskK q b C a
++  let P₂ := diskK q b (shiftedFusionConstant a q C) c
++  have hc0 (i : c.Idx) : c.gap i = 0 := by
++    change (CircleWord.one a.w a.w a.total).gap i = 0
++    unfold CircleWord.gap
++    rw [one_v,one_offset]
++    simp [CircleWord.one]
++  have hct : c.total = a.total := by
++    change (CircleWord.one a.w a.w a.total).total = _
++    unfold CircleWord.total
++    simp only [one_ρ]
++    change (∑ _ : Fin 1,a.total) = _
++    simp [CircleWord.total]
++  have hcl : c.legal := zero_gap_legal hc0 (by rwa [hct])
++  obtain ⟨hP₁,hpath₁,hcont₁,M₁,hM₁⟩ := diskK_live_stops (b := b) (C := C) hq ha
++  obtain ⟨hP₂,hpath₂,hcont₂,M₂,hM₂⟩ := diskK_live_stops (b := b) (C := shiftedFusionConstant a q C) hq hcl
++  letI : IsProbabilityMeasure P₁ := hP₁
++  letI : IsProbabilityMeasure P₂ := hP₂
++  have hMap : P₁.map Prod.fst = P₂.map (expandFusion a ∘ Prod.fst) := by
++    rw [←Measure.map_map (measurable_expandFusion a) measurable_fst,hpath₁,hpath₂]
++    have he : expandFusion a =ᵐ[radial q (b/Real.sqrt q) c] expandCoincident a :=
++      (ae_radial_live_cuts (μ := b/Real.sqrt q) hq hcl.1 (legal_not_killed hcl)).mono fun r hr => expandFusion_eq a hr.1
++    rw [Measure.map_congr he,coincident_radial_map (μ := b/Real.sqrt q) hq ha.1 h0 hc ⟨le_rfl,by positivity⟩]
++    simp only [OneRadial,c,fusedWord,add_zero]
++  obtain ⟨Q,hQ,hQ₂,hQ₁⟩ := lift_coupling (P:=P₂) (T:=P₁) ((measurable_expandFusion a).comp measurable_fst).aemeasurable hMap
++  letI := hQ
++  let f₁ (x : DiskPair × DiskField) : DiskPair := (expandFusion a x.1.1,x.2)
++  let f₂ : DiskPair × DiskField → DiskPair := Prod.fst
++  have hf₁ : Measurable f₁ := ((measurable_expandFusion a).comp measurable_fst.fst).prodMk measurable_snd
++  have hf₂ : Measurable f₂ := measurable_fst
++  have he : ∀ᵐ x ∂Q, (f₁ x).1=expandCoincident a (f₂ x).1 := by
++    have hh : ∀ᵐ x ∂Q.map f₂, x.1 ∈ IGBlueprint.Lib.RadTransfer.Cont ∧ x.1.life=⊤ := by rw [show Q.map f₂=P₂ from hQ₂]; exact hcont₂
++    have h := ae_of_ae_map hf₂.aemeasurable hh
++    exact h.mono fun x hx => expandFusion_eq a hx.1
++  let P₃ := P₂.map (expandJoint a)
++  haveI : IsProbabilityMeasure P₃ := (Measure.isProbabilityMeasure_map_iff (measurable_expandJoint a).aemeasurable).2 inferInstance
++  have hc₃ : ∀ᵐ x ∂P₃, x.1∈IGBlueprint.Lib.RadTransfer.Cont ∧ x.1.life=⊤ := by
++    apply (ae_map_iff (measurable_expandJoint a).aemeasurable ((IGBlueprint.Lib.RadTransfer.measurableSet_cont.inter
++      (measurableSet_eq_fun IGBlueprint.Lib.OneUnique.measurable_life measurable_const)).preimage measurable_fst)).2
++    filter_upwards [hcont₂] with x hx
++    change expandFusion a x.1 ∈ _ ∧ (expandFusion a x.1).life=⊤
++    rw [expandFusion_eq a hx.1]
++    exact ⟨expandCoincident_continuous hx.1,hx.2⟩
++  change P₁=P₃
++  apply jointRead_eq_of_record _ hcont₁ hc₃
++  intro t
++  have hmean := fusion_disk_mean_eq hf₁ hf₂ hQ₁ hQ₂ hq h0 t
++    (hcont₁.mono fun _ h => h.1) (hcont₂.mono fun _ h => h.1) he
++    (hM₁ t).1.1 (hM₂ t).1.1 (hM₁ t).2 (hM₂ t).2
++  have hr : (fun x : DiskPair => x.1.record a t) ∘ f₁ =ᵐ[Q]
++      expandRecord a t ∘ (fun x : DiskPair => x.1.record c t) ∘ f₂ :=
++    he.mono fun x hx => by simp only [Function.comp_apply,hx,expanded_record_eq]; rfl
++  have hA : (fun x : DiskPair => x.1.residual t) ∘ f₁ =ᵐ[Q] (fun x : DiskPair => x.1.residual t) ∘ f₂ :=
++    he.mono fun x hx => by simp only [Function.comp_apply,hx,expanded_residual_eq]
++  have hcmp := common_record_field_eq hf₁ hf₂ hQ₁ hQ₂
++    ((measurable_fixed_record a t).comp measurable_fst) ((measurable_fixed_record c t).comp measurable_fst)
++    (measurable_expandRecord a t) hr hmean hA (hM₁ t).1 (hM₂ t).1
++  let G (x : IGBlueprint.Lib.RMk.Rec × DiskField) := (x.1.2.1,x.2)
++  have hm : Measurable G := measurable_fst.snd.fst.prodMk measurable_snd
++  have h' := congrArg (fun μ : Measure (IGBlueprint.Lib.RMk.Rec × DiskField) => μ.map G) hcmp
++  have hR₁ : Measurable (fun x : DiskPair => (x.1.record a t,x.2)) := ((measurable_fixed_record a t).comp measurable_fst).prodMk measurable_snd
++  have hR₂ : Measurable (fun x : DiskPair => (expandRecord a t (x.1.record c t),x.2)) := ((measurable_expandRecord a t).comp ((measurable_fixed_record c t).comp measurable_fst)).prodMk measurable_snd
++  change (P₁.map (fun x : DiskPair => (x.1.record a t,x.2))).map G = (P₂.map (fun x : DiskPair => (expandRecord a t (x.1.record c t),x.2))).map G at h'
++  rw [Measure.map_map hm hR₁,Measure.map_map hm hR₂] at h'
++  change P₁.map (fun x => (x.1.past t,x.2)) = P₂.map (fun x => ((expandRecord a t (x.1.record c t)).2.1,x.2)) at h'
++  rw [h']
++  have hpast : Measurable (fun x : DiskPair => (x.1.past t,x.2)) := ((measurable_radial_past t).comp measurable_fst).prodMk measurable_snd
++  change _ = (P₂.map (expandJoint a)).map (fun x : DiskPair => (x.1.past t,x.2))
++  rw [Measure.map_map hpast (measurable_expandJoint a)]
++  apply Measure.map_congr
++  filter_upwards [hcont₂] with x hx
++  change ((expandRecord a t (x.1.record c t)).2.1,x.2) = ((expandFusion a x.1).past t,x.2)
++  rw [expandFusion_eq a hx.1,←expanded_record_eq]
++  rfl
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2ExpandedRecord.lean b/IGBlueprint/Lib/N35_2ExpandedRecord.lean
+new file mode 100644
+index 00000000..75e97cbb
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2ExpandedRecord.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N35_2CoincidentField
++import IGBlueprint.Lib.N21_2ReciprocalRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.RMk
++
++/-- The fixed-time labelled record of an expanded word is a measurable
++read of the corresponding one-force record. -/
++def expandRecord (a : CircleWord) (t : ℝ≥0) (p : Rec) : Rec :=
++  let W := p.2.1.1
++  let V := fun i u => if h : i < a.data.length then p.2.1.2.1 0 u-a.offset ⟨i,h⟩ else 0
++  (t,(W,V,p.2.1.2.2),⟨W t,List.ofFn fun i : a.Idx => (V i.val t,a.ρ i,a.turns i)⟩)
++
++theorem measurable_expandRecord (a : CircleWord) (t : ℝ≥0) : Measurable (expandRecord a t) := by
++  let V (p : Rec) (i : ℕ) (u : ℝ≥0) := if h : i < a.data.length then p.2.1.2.1 0 u-a.offset ⟨i,h⟩ else 0
++  have hV (i : ℕ) (u : ℝ≥0) : Measurable (fun p : Rec => V p i u) := by
++    by_cases hi : i < a.data.length
++    · simpa [V,hi] using (((measurable_pi_apply u).comp ((measurable_pi_apply 0).comp measurable_snd.fst.snd.fst) : Measurable (fun p : Rec => p.2.1.2.1 0 u))).sub_const (a.offset ⟨i,hi⟩)
++    · simp [V,hi]
++  have hword : Measurable (fun p : Rec => CircleWord.mk (p.2.1.1 t) (List.ofFn fun i : a.Idx => (V p i.val t,a.ρ i,a.turns i))) := by
++    apply measurable_comap_iff.2
++    refine ((measurable_pi_apply t).comp measurable_snd.fst.fst).prodMk ?_
++    apply measurable_comap_iff.2
++    apply Measurable.of_eval
++    intro n
++    change Measurable (fun p : Rec => (List.ofFn fun i : a.Idx => (V p i.val t,a.ρ i,a.turns i))[n]?)
++    by_cases hn : n < a.data.length
++    · simp only [List.getElem?_ofFn,hn,dif_pos]
++      exact measurable_some' ((hV n t).prodMk (measurable_const (a := (a.ρ ⟨n,hn⟩,a.turns ⟨n,hn⟩))))
++    · simp only [List.getElem?_ofFn,hn,dif_neg]
++      exact measurable_const
++  exact measurable_const.prodMk ((measurable_snd.fst.fst.prodMk
++    ((Measurable.of_eval fun i => Measurable.of_eval fun u => hV i u).prodMk measurable_snd.fst.snd.snd)).prodMk hword)
++
++theorem expanded_record_eq (a : CircleWord) (r : Radial) (t : ℝ≥0) :
++    (expandCoincident a r).record a t = expandRecord a t (r.record (fusedWord a) t) := by
++  simp [expandRecord,Radial.record,Radial.past,Radial.atCut,expandCoincident] <;> rfl
++
++theorem measurable_fixed_record (a : CircleWord) (t : ℝ≥0) :
++    Measurable (fun r : Radial => r.record a t) := by
++  have hword : Measurable (fun r : Radial => r.atCut a t) := by
++    apply measurable_comap_iff.2
++    refine (IGBlueprint.Lib.RadTransfer.measurable_W t).prodMk ?_
++    apply measurable_comap_iff.2
++    apply Measurable.of_eval
++    intro n
++    change Measurable (fun r : Radial => (List.ofFn fun i : a.Idx => (r.V i.val t,a.ρ i,a.turns i))[n]?)
++    by_cases hn : n < a.data.length
++    · simp only [Radial.atCut,List.getElem?_ofFn,hn,dif_pos]
++      exact measurable_some' ((IGBlueprint.Lib.RadTransfer.measurable_V n t).prodMk (measurable_const (a := (a.ρ ⟨n,hn⟩,a.turns ⟨n,hn⟩))))
++    · simp only [Radial.atCut,List.getElem?_ofFn,hn,dif_neg]
++      exact measurable_const
++  exact measurable_const.prodMk ((IGBlueprint.Lib.N21_2.measurable_radial_past t).prodMk hword)
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2FusedConvergence.lean b/IGBlueprint/Lib/N35_2FusedConvergence.lean
+new file mode 100644
+index 00000000..fce0f233
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2FusedConvergence.lean
+@@ -0,0 +1,150 @@
++import IGBlueprint.Lib.N35_2Coincident
++import IGBlueprint.Lib.N35_2FusionStop
++import IGBlueprint.Lib.N35_2SubcriticalHit
++import IGBlueprint.Lib.N21_1PairMarkov
++
++set_option autoImplicit false
++set_option maxHeartbeats 600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.N20_1P
++
++theorem cut_total (r : Radial) (a : CircleWord) (t : ℝ≥0) :
++    (r.atCut a t).total = a.total := by
++  unfold CircleWord.total
++  rw [←Equiv.sum_comp (cutLabel r a t)]
++  simp
++
++theorem cut_full_fusion {a : CircleWord} {r : Radial} {t : ℝ≥0}
++    (h : ∀ i : a.Idx, r.gap a i t = 0) :
++    ∀ i : (r.atCut a t).Idx, (r.atCut a t).gap i = 0 := by
++  intro i
++  obtain ⟨j,rfl⟩ := (cutLabel r a t).surjective i
++  rw [cutLabel_gap,h j]
++
++theorem zero_gap_legal {a : CircleWord} (h : ∀ i : a.Idx, a.gap i = 0)
++    (hc : -2 < a.total) : a.legal := by
++  refine ⟨⟨fun i j _ => by rw [h i,h j],fun i => by rw [h i]; exact ⟨le_rfl,by positivity⟩⟩,?_⟩
++  intro x hx
++  simp only [h,if_pos hx.1]
++  constructor
++  · exact hc
++  · by_cases he : x ≤ 0
++    · simpa [he,CircleWord.total] using hc
++    · simp [he]
++
++theorem fused_cut_ev_null {q μ : ℝ} (hq : 0 < q) {a : CircleWord} (hc : -2 < a.total)
++    {r : Radial} {t : ℝ≥0} (hf : ∀ i : a.Idx, r.gap a i t = 0) :
++    radial q μ (r.atCut a t) {z | z.W ∉ EvAll} = 0 := by
++  let b := r.atCut a t
++  have h0 : ∀ i : b.Idx, b.gap i = 0 := cut_full_fusion hf
++  have hc' : -2 < b.total := by rw [show b.total = a.total from cut_total r a t]; exact hc
++  have hlegal := zero_gap_legal h0 hc'
++  have htip := coincident_tip_convergence (μ := μ) hq hlegal h0 hc' ⟨le_rfl,by positivity⟩
++  have hg := legal_radial_global (μ := μ) hq hlegal
++  have hcontinuous := ae_radial_live_cuts (μ := μ) hq hlegal.1 (legal_not_killed hlegal)
++  have hA : ∀ᵐ z ∂radial q μ b, z.W ∈ EvAll := by
++    filter_upwards [htip,hg,hcontinuous] with z ht hz hz'
++    exact mem_EvAll hz'.1.1 hz.2 hz.1 ht
++  exact ae_iff.1 hA
++
++/-- On a legal word the live restriction at any finite record stop is
++the full radial law. -/
++theorem legal_restrict_live {q μ : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) (τ : Radial → ℝ≥0) :
++    (radial q μ a).restrict {r | (τ r:ℝ≥0∞)<r.life} = radial q μ a :=
++  Measure.restrict_eq_self_of_ae_mem ((legal_radial_global (μ := μ) hq ha).mono fun r hr => by simp [hr.1])
++
++theorem legal_restart_given {q μ : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) {τ : Radial → ℝ≥0} (hτ : RecordStop (radial q μ a) Radial.past τ) :
++    (∀ᵐ r ∂radial q μ a, r.resume (τ r)) ∧
++      Given (radial q μ a) (fun r => r.record a (τ r)) (fun r => r.rest (τ r)) (fun z => radial q μ z.2.2) := by
++  have h : (∀ᵐ r ∂(radial q μ a).restrict {r | (τ r:ℝ≥0∞)<r.life}, r.resume (τ r)) ∧
++      Given ((radial q μ a).restrict {r | (τ r:ℝ≥0∞)<r.life})
++        (fun r => r.record a (τ r)) (fun r => r.rest (τ r)) (fun z => radial q μ z.2.2) :=
++    radialMarkov_all (μ := μ) hq ha.1 τ hτ
++  rwa [legal_restrict_live hq ha τ] at h
++
++theorem legal_restart_valid {q μ : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) {τ : Radial → ℝ≥0} (hτ : RecordStop (radial q μ a) Radial.past τ) :
++    ∀ᵐ r ∂radial q μ a, (r.rest (τ r)).valid := by
++  have hv := ae_event_at_recordStop (μ := μ) hq ha.1 (legal_not_killed ha) hτ
++    (p := radialValidityEvent) (measurable_radialValidityEvent _) (fun b hb => ae_radialValidityEvent hq hb)
++  rw [legal_restrict_live hq ha τ] at hv
++  filter_upwards [hv,ae_radial_live_cuts (μ := μ) hq ha.1 (legal_not_killed ha)] with r hr hcon
++  exact radialValidityEvent_valid ⟨hcon.1.1.comp (continuous_const.add continuous_id),
++    fun i => (hcon.1.2 i).comp (continuous_const.add continuous_id)⟩ hr
++
++theorem ae_fusion_stop_first {q μ : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) (hc : -2 < a.total) (hsub : a.total < q/2-2) :
++    RecordStop (radial q μ a) Radial.past (fusionStop a) ∧
++    ∀ᵐ r ∂radial q μ a, IsLeast {t | ∀ i : a.Idx, r.gap a i t = 0} (fusionStop a r) := by
++  have hcont := ae_radial_live_cuts (μ := μ) hq ha.1 (legal_not_killed ha)
++  have hhit := ae_subcritical_full_fusion (μ := μ) hq ha hc hsub
++  refine ⟨recordStop_fusionStop a (hcont.mono fun _ h => h.1) hhit,?_⟩
++  filter_upwards [hcont,hhit] with r hcon hh
++  exact first_fusion a hcon.1 hh
++
++theorem ae_fusion_rest_EvAll {q μ : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) (hc : -2 < a.total) (hsub : a.total < q/2-2) :
++    ∀ᵐ r ∂radial q μ a, (r.rest (fusionStop a r)).W ∈ EvAll := by
++  let τ := fusionStop a
++  obtain ⟨hstop,hfirst⟩ := ae_fusion_stop_first (μ := μ) hq ha hc hsub
++  have hGiven := (legal_restart_given hq ha hstop).2
++  let E := {r : Radial | r.W ∉ EvAll}
++  have hE : MeasurableSet E := (IGBlueprint.Lib.N20_1R.measurable_W measurableSet_EvAll).compl
++  have hgood : ∀ᵐ r ∂radial q μ a, radial q μ (r.atCut a (τ r)) E = 0 :=
++    hfirst.mono fun r hr => fused_cut_ev_null (μ := μ) hq hc hr.1
++  have he := hGiven.2.2.2.2 univ E MeasurableSet.univ hE
++  simp only [Set.mem_univ,true_and,Set.preimage_univ,Measure.restrict_univ,Radial.record] at he
++  rw [ae_iff]
++  change radial q μ a {r | r.rest (τ r) ∈ E} = 0
++  rw [he,lintegral_congr_ae hgood,lintegral_zero]
++
++/-- A first-fusion stop has a zero-gap legal residual word with the
++original total charge, and its conditional rest converges to the target. -/
++theorem ae_subcritical_fusion_rest {q μ : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) (hc : -2 < a.total) (hsub : a.total < q/2-2) :
++    RecordStop (radial q μ a) Radial.past (fusionStop a) ∧
++      ∀ᵐ r ∂radial q μ a, IsLeast {t | ∀ i : a.Idx, r.gap a i t = 0} (fusionStop a r) ∧
++        (r.rest (fusionStop a r)).valid ∧ Tendsto (r.rest (fusionStop a r)).tip atTop (𝓝 0) ∧ r.resume (fusionStop a r) := by
++  obtain ⟨hstop,hfirst⟩ := ae_fusion_stop_first (μ := μ) hq ha hc hsub
++  refine ⟨hstop,?_⟩
++  have hvalid := legal_restart_valid hq ha hstop
++  have hresume := (legal_restart_given hq ha hstop).1
++  filter_upwards [hfirst,hvalid,ae_radial_live_cuts (μ := μ) hq ha.1 (legal_not_killed ha),
++    legal_radial_global (μ := μ) hq ha,ae_fusion_rest_EvAll (μ := μ) hq ha hc hsub,hresume] with r hf hv hcon hg he hres
++  have hrc : Continuous (r.rest (fusionStop a r)).W := hcon.1.1.comp (continuous_const.add continuous_id)
++  have hrl : (r.rest (fusionStop a r)).life = ⊤ := by simp [Radial.rest,hg.1]
++  exact ⟨hf,hv,tendsto_of_mem_EvAll hrc hv hrl he,hres⟩
++
++/-- Convergence after the finite fusion stop implies convergence of the
++original radial path, using the exact geometric restart map. -/
++theorem ae_subcritical_tip_convergence {q μ : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.legal) (hc : -2 < a.total) (hsub : a.total < q/2-2) :
++    ∀ᵐ r ∂radial q μ a, Tendsto r.tip atTop (𝓝 0) := by
++  have h := (ae_subcritical_fusion_rest (μ := μ) hq ha hc hsub).2
++  filter_upwards [h,legal_radial_global (μ := μ) hq ha,
++    ae_radial_live_cuts (μ := μ) hq ha.1 (legal_not_killed ha)] with r hr hg hcont
++  let s := fusionStop a r
++  have hinv := (radialInv_differentiableOn (RadSew.contW hcont.1.1 s)).continuousOn
++  have hzero : r.inv s 0 = 0 := radialInv_zero (RadSew.contW hcont.1.1 s)
++  have hcn : ContinuousAt (r.inv s) 0 := hinv.continuousAt (by apply Metric.isOpen_ball.mem_nhds; exact Metric.mem_ball_self zero_lt_one)
++  have hlim := hcn.tendsto.comp hr.2.2.1
++  rw [hzero] at hlim
++  have he : (fun t => r.tip (s+t)) = r.inv s ∘ (r.rest s).tip := funext fun t =>
++    (hr.2.2.2 t (by rw [hg.1]; exact ENNReal.coe_lt_top)).1
++  rw [←he] at hlim
++  have ht : Tendsto (fun t : ℝ≥0 => t-s) atTop atTop := by
++    refine tendsto_atTop.2 fun b => ?_
++    filter_upwards [eventually_ge_atTop (b+s)] with t ht
++    exact le_tsub_of_add_le_right ht
++  have h' := hlim.comp ht
++  apply h'.congr'
++  filter_upwards [eventually_ge_atTop s] with t ht
++  simp [Function.comp_apply,add_tsub_cancel_of_le ht]
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2FusionProjection.lean b/IGBlueprint/Lib/N35_2FusionProjection.lean
+new file mode 100644
+index 00000000..39f6baac
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2FusionProjection.lean
+@@ -0,0 +1,94 @@
++import IGBlueprint.Lib.N35_2CoincidentField
++import IGBlueprint.Lib.N21_1PairWindowRestart
++import IGBlueprint.Lib.N21_1PairStrongRecovery
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.OneRad
++open InteractingSLE.Sec2.Assembly (enc)
++
++/-- Borel version of the labelled expansion on continuous paths. -/
++def expandFusion (a : CircleWord) (r : Radial) := expandCoincident a (decodeRadial (encodeRadial r))
++
++theorem measurable_expandFusion (a : CircleWord) : Measurable (expandFusion a) :=
++  (measurable_expandCoincident_decode a).comp measurable_encodeRadial
++
++theorem expandFusion_eq (a : CircleWord) {r : Radial} (hc : r ∈ IGBlueprint.Lib.RadTransfer.Cont) :
++    expandFusion a r = expandCoincident a r := by simp [expandFusion,decodeRadial_encode hc]
++
++/-- Collapse a nonempty coincident word to a single normalized passive mark. -/
++def collapseFusion (a : CircleWord) (j : a.Idx) (r : Radial) :=
++  let z := decodeRadial (encodeRadial r)
++  Radial.mk z.W (fun i t => if i=0 then z.V j.val t+a.offset j else 0) z.life
++
++theorem measurable_collapseFusion (a : CircleWord) (j : a.Idx) : Measurable (collapseFusion a j) := by
++  let f (c : RadialCode) : Radial :=
++    ⟨(decodeRadial c).W,fun i t => if i=0 then (decodeRadial c).V j.val t+a.offset j else 0,(decodeRadial c).life⟩
++  have hf : Measurable f := by
++    apply measurable_comap_iff.2
++    have hc (c : RadialCode) : decide (Continuous (f c).W ∧ ∀ i, Continuous ((f c).V i)) = true := by
++      apply decide_eq_true
++      refine ⟨(decodeRadial_continuous c).1,fun i => ?_⟩
++      by_cases hi : i=0
++      · simp only [f,hi,if_true]
++        exact ((decodeRadial_continuous c).2 j.val).add continuous_const
++      · simpa [f,hi] using (continuous_const : Continuous (fun _ : ℝ≥0 => (0:ℝ)))
++    change Measurable (fun c : RadialCode => ((f c).W,(f c).V,(f c).life,decide (Continuous (f c).W ∧ ∀ i, Continuous ((f c).V i))))
++    simp only [hc]
++    refine (measurable_decodeAngle.comp measurable_fst).prodMk
++      ((Measurable.of_eval fun i => ?_).prodMk (measurable_snd.snd.prodMk measurable_const))
++    apply Measurable.of_eval
++    intro t
++    by_cases hi : i=0
++    · simp only [f,hi,if_true]
++      exact ((measurable_pi_apply t).comp (measurable_decodeAngle.comp ((measurable_pi_apply j.val).comp measurable_snd.fst))).add_const (a.offset j)
++    · simp [f,hi]
++  exact hf.comp measurable_encodeRadial
++
++/-- Adding the zero-weight geometric mark is a Borel function of the
++driver when the original word is empty. -/
++theorem empty_fusion_inverse {q μ : ℝ} (hq : 0 < q) {a : CircleWord} (ha : a.data.length = 0) :
++    ∃ F : Radial → Radial, Measurable F ∧
++      ∀ᵐ r ∂radial q μ (fusedWord a), F (expandFusion a r) = r := by
++  have hρ : a.total = 0 := by
++    unfold CircleWord.total
++    haveI : IsEmpty a.Idx := ⟨fun i => by have h := i.isLt; omega⟩
++    simp
++  have hgap (i : (fusedWord a).Idx) : (fusedWord a).gap i = 0 := by
++    change (CircleWord.one a.w a.w a.total).gap i = 0
++    unfold CircleWord.gap
++    rw [one_v,one_offset]
++    simp [CircleWord.one]
++  have hord : (fusedWord a).ordered := ⟨fun i j _ => by rw [hgap i,hgap j],fun i => by rw [hgap i]; exact ⟨le_rfl,by positivity⟩⟩
++  have hkill : ¬(fusedWord a).killed := by
++    have h := IGBlueprint.Lib.N21_1.one_not_killed a.w 0 a.total (by rw [hρ]; norm_num)
++    simpa [fusedWord] using h
++  obtain ⟨P,hP,G,X,hX,hXc,hLaw⟩ := exists_radialCode_experiment (μ := μ) hq hord hkill
++  letI := hP
++  obtain ⟨g,hg,hread,_⟩ := exists_canonical_radial_read hq hX.2.2.1 continuous_codeNoise codeNoise_zero hX.2.2.2.1 hX.2.1 hX.2.2.2.2
++  let noise (r : Radial) (t : ℝ≥0) := (r.W t-a.w-q*μ*t)/Real.sqrt q
++  let F (r : Radial) := decodeRadial (g (enc (noise r)))
++  have hnoise : Measurable noise := Measurable.of_eval fun t =>
++    (((IGBlueprint.Lib.RadTransfer.measurable_W t).sub_const a.w).sub_const (q*μ*t)).div_const (Real.sqrt q)
++  refine ⟨F,measurable_decodeRadial.comp (hg.comp (IGBlueprint.Lib.OneStrong.measurable_enc.comp hnoise)),?_⟩
++  rw [←hLaw]
++  apply ae_radial_of_experiment hX.2.1 hXc
++  filter_upwards [hread,hX.2.2.2.2] with x hx hs
++  have hzero (i : (fusedWord a).Idx) : (fusedWord a).ρ i = 0 := by change (CircleWord.one a.w a.w a.total).ρ i = 0; rw [one_ρ,hρ]
++  have he : noise (expandFusion a (X x)) = (codeNoise · x) := by
++    funext t
++    rw [expandFusion_eq a (hXc x)]
++    have hw := (hs.2 t (by have hh := life_eq_top_of_solves (by rw [hρ]; norm_num : -2 < a.total) (show (X x).solves q μ (.one a.w a.w a.total) (codeNoise · x) from hs); simp [hh])).2.2.2
++    simp only [hzero,zero_mul,Finset.sum_const_zero,zero_div,sub_zero] at hw
++    change ((X x).W t-a.w-q*μ*t)/Real.sqrt q = _
++    rw [hw]
++    change (a.w+Real.sqrt q*codeNoise t x+q*μ*t-a.w-q*μ*t)/Real.sqrt q = _
++    field_simp [Real.sqrt_ne_zero'.2 hq]
++    ring
++  simp only [F,he,hx,decodeRadial_encode (hXc x)]
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2ProjectionInverse.lean b/IGBlueprint/Lib/N35_2ProjectionInverse.lean
+new file mode 100644
+index 00000000..ddd88030
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2ProjectionInverse.lean
+@@ -0,0 +1,106 @@
++import IGBlueprint.Lib.N35_2FusionProjection
++import IGBlueprint.Lib.N35_2FusedConvergence
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.OneRad
++
++private theorem radial_ext {r s : Radial} (hw : r.W=s.W) (hv : r.V=s.V) (hl : r.life=s.life) : r=s := by
++  cases r; cases s; simp_all
++
++theorem expanded_cut_eq (a : CircleWord) (r s : Radial) (t : ℝ≥0) :
++    expandCoincident (r.atCut a t) s = expandCoincident a s := by
++  apply radial_ext
++  · rfl
++  · funext i u
++    unfold expandCoincident
++    by_cases hi : i < a.data.length
++    · have hj : i < (r.atCut a t).data.length := by rwa [cutWord_length]
++      simp only [dif_pos hi,dif_pos hj]
++      have he : (⟨i,hj⟩ : (r.atCut a t).Idx) = cutLabel r a t ⟨i,hi⟩ := Fin.ext rfl
++      rw [he,cutLabel_offset]
++    · have hj : ¬ i < (r.atCut a t).data.length := by rwa [cutWord_length]
++      simp [hi,hj]
++  · rfl
++
++theorem expandFusion_cut_eq (a : CircleWord) (r s : Radial) (t : ℝ≥0) :
++    expandFusion (r.atCut a t) s = expandFusion a s := expanded_cut_eq a r _ t
++
++theorem one_unused_marks {q μ : ℝ} (hq : 0 < q) (a : CircleWord) (hc : -2 < a.total) :
++    ∀ᵐ r ∂radial q μ (fusedWord a), r ∈ IGBlueprint.Lib.RadTransfer.Cont ∧ ∀ i : ℕ, 1 ≤ i → r.V i = fun _ => 0 := by
++  have hg (i : (fusedWord a).Idx) : (fusedWord a).gap i = 0 := by
++    unfold CircleWord.gap
++    rw [one_v,one_offset]
++    simp [CircleWord.one]
++  have hord : (fusedWord a).ordered := ⟨fun i j _ => by rw [hg i,hg j],fun i => by rw [hg i]; exact ⟨le_rfl,by positivity⟩⟩
++  have hk : ¬ (fusedWord a).killed := by simpa [fusedWord] using IGBlueprint.Lib.N21_1.one_not_killed a.w 0 a.total hc
++  obtain ⟨P,hP,F,X,hX,hcX,hLaw⟩ := exists_radialCode_experiment (μ := μ) hq hord hk
++  letI := hP
++  rw [←hLaw]
++  apply ae_radial_of_experiment hX.2.1 hcX
++  filter_upwards [hX.2.2.2.2] with x hx
++  exact ⟨hcX x,fun i hi => hx.1.2.2.1 i (by simpa [fusedWord,CircleWord.one] using hi)⟩
++
++theorem collapse_expanded_one {a : CircleWord} (j : a.Idx) {r : Radial}
++    (hc : r ∈ IGBlueprint.Lib.RadTransfer.Cont) (hz : ∀ i : ℕ, 1 ≤ i → r.V i = fun _ => 0) :
++    collapseFusion a j (expandFusion a r) = r := by
++  rw [expandFusion_eq a hc]
++  have hcont := expandCoincident_continuous (a := a) hc
++  unfold collapseFusion
++  rw [decodeRadial_encode hcont]
++  apply radial_ext
++  · rfl
++  · funext i u
++    by_cases hi : i=0
++    · subst i
++      simp only [if_true,expandCoincident,dif_pos j.isLt]
++      ring
++    · simp only [hi,if_false]
++      rw [hz i (by omega)]
++  · rfl
++
++/-- One measurable projection works for every fused cut of the original word.
++In the empty case the missing zero-charge geometric mark is reconstructed
++from the Brownian driver. -/
++theorem exists_fusion_projection {q μ : ℝ} (hq : 0 < q) {a : CircleWord} (hc : -2 < a.total) :
++    ∃ F : Radial → Radial, Measurable F ∧ (∀ r, F r ∈ IGBlueprint.Lib.RadTransfer.Cont) ∧
++      ∀ r : Radial, ∀ t : ℝ≥0, (a.data.length=0 → r.W t=a.w) →
++        ∀ᵐ s ∂radial q μ (fusedWord (r.atCut a t)), F (expandFusion (r.atCut a t) s) = s := by
++  by_cases hn : 0 < a.data.length
++  · let j : a.Idx := ⟨0,hn⟩
++    refine ⟨collapseFusion a j,measurable_collapseFusion a j,fun r => ?_,?_⟩
++    · let z := decodeRadial (encodeRadial r)
++      refine ⟨(decodeRadial_continuous (encodeRadial r)).1,fun i => ?_⟩
++      by_cases hi : i=0
++      · simp only [collapseFusion,hi,if_true]
++        exact ((decodeRadial_continuous (encodeRadial r)).2 j.val).add continuous_const
++      · simp only [collapseFusion,hi,if_false]
++        exact continuous_const
++    · intro r t _
++      have hc' : -2 < (r.atCut a t).total := by rwa [cut_total]
++      filter_upwards [one_unused_marks (μ := μ) hq (r.atCut a t) hc'] with s hs
++      rw [expandFusion_cut_eq]
++      exact collapse_expanded_one j hs.1 hs.2
++  · have hlen : a.data.length=0 := Nat.eq_zero_of_not_pos hn
++    obtain ⟨G,hG,hGinv⟩ := empty_fusion_inverse (μ := μ) hq hlen
++    let F := decodeRadial ∘ encodeRadial ∘ G
++    refine ⟨F,measurable_decodeRadial.comp (measurable_encodeRadial.comp hG),fun r => decodeRadial_continuous _,?_⟩
++    intro r t h
++    have hdata : (r.atCut a t).data = [] := List.length_eq_zero_iff.1 ((cutWord_length r a t).trans hlen)
++    have ha0 : a.data=[] := List.length_eq_zero_iff.1 hlen
++    have he : r.atCut a t = a := by
++      cases a with
++      | mk w data =>
++        change CircleWord.mk (r.W t) _ = CircleWord.mk w data
++        rw [h hlen]
++        congr
++        exact hdata.trans ha0.symm
++    rw [he]
++    filter_upwards [hGinv,one_unused_marks (μ := μ) hq a hc] with s hs hcs
++    simp only [F,Function.comp_apply,hs,decodeRadial_encode hcs.1]
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2RecordCompare.lean b/IGBlueprint/Lib/N35_2RecordCompare.lean
+new file mode 100644
+index 00000000..677e05ec
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2RecordCompare.lean
+@@ -0,0 +1,95 @@
++import IGBlueprint.Lib.N21_2RecordCompare
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_2 LQGMetric
++
++/-- Equality of conditional Gaussian characters on two coupled experiments
++implies equality of their common observed record and field laws. The
++record on the second experiment may be finer than the common record. -/
++theorem common_record_field_eq {Ω H H' : Type} [MeasurableSpace Ω] [MeasurableSpace H] [MeasurableSpace H']
++    {Q : Measure Ω} [IsProbabilityMeasure Q] {P₁ P₂ : Measure DiskPair}
++    {f₁ f₂ : Ω → DiskPair} (hf₁ : Measurable f₁) (hf₂ : Measurable f₂)
++    (hQ₁ : Q.map f₁ = P₁) (hQ₂ : Q.map f₂ = P₂)
++    {R₁ : DiskPair → H} {R₂ : DiskPair → H'} {J : H' → H}
++    (hR₁ : Measurable R₁) (hR₂ : Measurable R₂) (hJ : Measurable J)
++    (hR : R₁ ∘ f₁ =ᵐ[Q] J ∘ R₂ ∘ f₂)
++    {M₁ M₂ : DiskPair → DiskField} {A₁ A₂ : DiskPair → Set ℂ}
++    (hM : M₁ ∘ f₁ =ᵐ[Q] M₂ ∘ f₂) (hA : A₁ ∘ f₁ =ᵐ[Q] A₂ ∘ f₂)
++    (h₁ : GreenGiven P₁ (readSigma P₁ R₁) Prod.snd M₁ A₁)
++    (h₂ : GreenGiven P₂ (readSigma P₂ R₂) Prod.snd M₂ A₂) :
++    P₁.map (fun x => (R₁ x,x.2)) = P₂.map (fun x => (J (R₂ x),x.2)) := by
++  haveI : IsProbabilityMeasure P₁ := hQ₁ ▸ (Measure.isProbabilityMeasure_map_iff hf₁.aemeasurable).2 inferInstance
++  haveI : IsProbabilityMeasure P₂ := hQ₂ ▸ (Measure.isProbabilityMeasure_map_iff hf₂.aemeasurable).2 inferInstance
++  let F₁ (x : DiskPair) := (R₁ x,x.2)
++  let F₂ (x : DiskPair) := (J (R₂ x),x.2)
++  have hF₁ : Measurable F₁ := hR₁.prodMk measurable_snd
++  have hF₂ : Measurable F₂ := (hJ.comp hR₂).prodMk measurable_snd
++  apply Measure.ext_prod
++  intro S T hS hT
++  let E₁ := R₁ ⁻¹' S
++  let E₂ := (J ∘ R₂) ⁻¹' S
++  let D₁ := f₁ ⁻¹' E₁
++  let D₂ := f₂ ⁻¹' E₂
++  have hE₁ : MeasurableSet E₁ := hR₁ hS
++  have hE₂ : MeasurableSet E₂ := (hJ.comp hR₂) hS
++  have hD : D₁ =ᵐ[Q] D₂ := hR.mono fun x hx => by change (R₁ (f₁ x) ∈ S) = (J (R₂ (f₂ x)) ∈ S); rw [show R₁ (f₁ x) = J (R₂ (f₂ x)) from hx]
++  have hmap₁ : (Q.restrict D₁).map f₁ = P₁.restrict E₁ := by
++    rw [← Measure.restrict_map hf₁ hE₁,hQ₁]
++  have hmap₂ : (Q.restrict D₁).map f₂ = P₂.restrict E₂ := by
++    rw [Measure.restrict_congr_set hD,← Measure.restrict_map hf₂ hE₂,hQ₂]
++  have hES₁ : MeasurableSet[readSigma P₁ R₁] E₁ :=
++    MeasurableSpace.measurableSet_generateFrom ⟨hE₁,E₁,⟨S,hS,rfl⟩,ae_of_all _ fun _ => Iff.rfl⟩
++  have hES₂ : MeasurableSet[readSigma P₂ R₂] E₂ :=
++    MeasurableSpace.measurableSet_generateFrom ⟨hE₂,E₂,⟨J ⁻¹' S,hJ hS,rfl⟩,ae_of_all _ fun _ => Iff.rfl⟩
++  have hEq : (Q.restrict D₁).map (Prod.snd ∘ f₁)=(Q.restrict D₁).map (Prod.snd ∘ f₂) := by
++    apply diskField_map_eq_of_char_finite (measurable_snd.comp hf₁) (measurable_snd.comp hf₂)
++    intro φ
++    let χ (x : DiskPair) := cis (x.2 φ)
++    have hχ : Measurable χ := (show Measurable cis from by unfold cis; fun_prop).comp ((measurable_distOn_apply φ).comp measurable_snd)
++    have hi (P : Measure DiskPair) [IsFiniteMeasure P] : Integrable χ P :=
++      Integrable.of_bound hχ.aestronglyMeasurable 1 (ae_of_all _ fun x => (IGBlueprint.Lib.norm_cis _).le)
++    let C₁ := P₁[χ | readSigma P₁ R₁]
++    let C₂ := P₂[χ | readSigma P₂ R₂]
++    have hC₁ : AEStronglyMeasurable C₁ P₁ := (integrable_condExp (μ := P₁) (f := χ) (m := readSigma P₁ R₁)).aestronglyMeasurable
++    have hC₂ : AEStronglyMeasurable C₂ P₂ := (integrable_condExp (μ := P₂) (f := χ) (m := readSigma P₂ R₂)).aestronglyMeasurable
++    have he₁ : ∀ᵐ x∂Q,C₁ (f₁ x)=charGaussian (M₁ (f₁ x) φ) (greenCov (A₁ (f₁ x)) φ φ) :=
++      by
++        have hh : ∀ᵐ y ∂Q.map f₁, C₁ y = charGaussian (M₁ y φ) (greenCov (A₁ y) φ φ) := by rw [hQ₁]; exact h₁.2.2 φ
++        exact ae_of_ae_map hf₁.aemeasurable hh
++    have he₂ : ∀ᵐ x∂Q,C₂ (f₂ x)=charGaussian (M₂ (f₂ x) φ) (greenCov (A₂ (f₂ x)) φ φ) :=
++      by
++        have hh : ∀ᵐ y ∂Q.map f₂, C₂ y = charGaussian (M₂ y φ) (greenCov (A₂ y) φ φ) := by rw [hQ₂]; exact h₂.2.2 φ
++        exact ae_of_ae_map hf₂.aemeasurable hh
++    have he : C₁ ∘ f₁=ᵐ[Q.restrict D₁] C₂ ∘ f₂ := ae_restrict_of_ae (by
++      filter_upwards [he₁,he₂,hM,hA] with x hx₁ hx₂ hm ha
++      change C₁ (f₁ x)=C₂ (f₂ x)
++      rw [hx₁,hx₂,show M₁ (f₁ x)=M₂ (f₂ x) from hm,show A₁ (f₁ x)=A₂ (f₂ x) from ha])
++    calc
++      (∫ x,cis ((Prod.snd ∘ f₁) x φ)∂Q.restrict D₁) = (∫ x,χ x∂P₁.restrict E₁) := by
++        rw [← hmap₁,integral_map hf₁.aemeasurable hχ.aestronglyMeasurable]
++        rfl
++      _ = (∫ x,C₁ x∂P₁.restrict E₁) :=
++        (setIntegral_condExp (IGBlueprint.Lib.N21_3.readSigma_le P₁ _) (hi P₁) hES₁).symm
++      _ = (∫ x,C₁ (f₁ x)∂Q.restrict D₁) := by rw [← hmap₁,integral_map hf₁.aemeasurable (hmap₁.symm ▸ hC₁.restrict)]
++      _ = (∫ x,C₂ (f₂ x)∂Q.restrict D₁) := integral_congr_ae he
++      _ = (∫ x,C₂ x∂P₂.restrict E₂) := by rw [← hmap₂,integral_map hf₂.aemeasurable (hmap₂.symm ▸ hC₂.restrict)]
++      _ = (∫ x,χ x∂P₂.restrict E₂) :=
++        setIntegral_condExp (IGBlueprint.Lib.N21_3.readSigma_le P₂ _) (hi P₂) hES₂
++      _ = (∫ x,cis ((Prod.snd ∘ f₂) x φ)∂Q.restrict D₁) := by
++        rw [← hmap₂,integral_map hf₂.aemeasurable hχ.aestronglyMeasurable]
++        rfl
++  have hEq' := congrArg (fun μ : Measure DiskField=>μ T) hEq
++  rw [← Measure.map_map measurable_snd hf₁,← Measure.map_map measurable_snd hf₂,hmap₁,hmap₂,
++    Measure.map_apply measurable_snd hT,Measure.map_apply measurable_snd hT,
++    Measure.restrict_apply (measurable_snd hT),Measure.restrict_apply (measurable_snd hT)] at hEq'
++  rw [Measure.map_apply hF₁ (hS.prod hT),Measure.map_apply hF₂ (hS.prod hT)]
++  have he₁ : F₁ ⁻¹' (S ×ˢ T) = Prod.snd ⁻¹' T ∩ E₁ := by ext x; simp [F₁,E₁,and_comm]
++  have he₂ : F₂ ⁻¹' (S ×ˢ T) = Prod.snd ⁻¹' T ∩ E₂ := by ext x; simp [F₂,E₂,and_comm]
++  rwa [he₁,he₂]
++
++end IGBlueprint.Lib.N35_2

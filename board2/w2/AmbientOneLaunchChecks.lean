@@ -1,0 +1,22 @@
+import IGBlueprint.Lib.N4_1AmbientFieldMeanAssemble
+import IGBlueprint.Lib.N4_1AmbientInitialPairing
+import IGBlueprint.Lib.N4_1AmbientOneLaunchMean
+import IGBlueprint.Lib.N4_1AmbientOneLaunchPoints
+import IGBlueprint.Lib.N4_1AmbientPointComparison
+import IGBlueprint.Lib.N4_1AmbientPrefixStage
+import IGBlueprint.Lib.N4_1AmbientRecordForceBounds
+import IGBlueprint.Lib.N4_1AmbientReferenceLimitRead
+import IGBlueprint.Lib.N4_1AmbientReferenceSumRead
+import IGBlueprint.Lib.N4_1AmbientStageLossRead
+#print axioms IGBlueprint.Lib.N4_1.ambient_field_mean_assemble
+#print axioms IGBlueprint.Lib.N4_1.ambient_initial_pairing
+#print axioms IGBlueprint.Lib.N4_1.ambient_one_launch_tested_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_one_launch_point_family
+#print axioms IGBlueprint.Lib.N4_1.ambient_point_comparison
+#print axioms IGBlueprint.Lib.N4_1.ambient_prefix_stage
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_force_bounds
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_limit_read
+#print axioms IGBlueprint.Lib.N4_1.ambientReferenceSum
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_sum_measurable
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_sum_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_stage_loss_read

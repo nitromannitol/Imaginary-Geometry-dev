@@ -1,0 +1,8 @@
+ActualGroup	FAIL
+Build-N22_1AbsoluteStopTransport	FAIL
+Build-N22_1ForwardExitCertificates	PASS
+Audit-N22_1ForwardExitCertificates	PASS
+Build-N22_1ForwardExitGiven	PASS
+Audit-N22_1ForwardExitGiven	PASS
+N22_1AbsoluteExitExistenceDraft	FAIL
+N22_1ForwardAbsoluteExitCompleteDraft	FAIL

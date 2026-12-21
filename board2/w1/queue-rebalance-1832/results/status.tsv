@@ -1,0 +1,9 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+Audit-N22_1CompletedCenterRestartSlab	PASS
+Audit-N22_1RayLawFromCompletedAngles	PASS
+Audit-N22_1CommonPlaneTwistRead	PASS
+Audit-N22_1PuncturedFieldApprox	PASS
+Audit-N22_1JointEqFromPuncturedChar	PASS
+Audit-N22_1MeanDifferenceClock	PASS
+Audit-N22_1AbsoluteInnovationReader	PASS

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ExteriorModeTests
+#print axioms IGBlueprint.Lib.N22_1.exists_exterior_mode_tests

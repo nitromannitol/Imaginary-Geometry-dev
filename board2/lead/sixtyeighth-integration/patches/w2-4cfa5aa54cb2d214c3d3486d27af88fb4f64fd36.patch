@@ -1,0 +1,271 @@
+commit 4cfa5aa54cb2d214c3d3486d27af88fb4f64fd36
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:21:40 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:21:40 2026 -0500
+
+    Prove strict terminal probe overshoot and uniform reference graphs.
+
+diff --git a/IGBlueprint/Lib/N62_4GraphUniform.lean b/IGBlueprint/Lib/N62_4GraphUniform.lean
+new file mode 100644
+index 0000000..62d69d6
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4GraphUniform.lean
+@@ -0,0 +1,100 @@
++import IGBlueprint.Lib.N2_3Graph
++import IGBlueprint.Lib.N2_3KK
++import IGBlueprint.Lib.N4_6Receiving
++import IGBlueprint.Lib.N4_1SegmentMap
++import IGBlueprint.Lib.N2_9Base
++import IGBlueprint.Lib.N4_1Mk
++import IGBlueprint.Lib.N5_2L
++import IGBlueprint.Lib.N4_1Stage
++import LQGMetric.Field.StandardBorelRange
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++open N4_1 N5_2L
++
++/-- Identity reference launch with the actual word and no angle shift. -/
++def identityLaunch (w : Word) : Launch := ⟨w,id,fun _=>0⟩
++
++theorem identityLaunch_matches_self (N : Nest) (k : ℝ) (w : Word) :
++    (identityLaunch w).matchesOn N k (identityLaunch w) := by
++  intro x hx
++  exact ⟨Iff.rfl,⟨0,tendsto_const_nhds,tendsto_const_nhds⟩,fun _=>rfl⟩
++
++theorem identityLaunch_segment {N : Nest} (hN : N.valid) {w : Word} (hw : w.ready)
++    {c : Curve} (h0 : c.start=pt 0) (hc : c.trace⊆closure half) :
++    (identityLaunch w).segment N c=c.through N.inner.edge.trace := by
++  have he := (launch_segment_map_spec hN (launch_valid_id hN hw) h0 hc).2
++  change ((identityLaunch w).segment N c).map id=c.through (id '' N.inner.edge.trace) at he
++  simpa only [N1_1.map_id,image_id] using he
++
++/-- A single jointly Borel reference graph, indexed by the ready word,
++works in each fixed nest and every matching coordinate. The graph comes
++from the Borel joint kernel, and the local joint-law equivalence transfers
++its identity to any matched launch. -/
++theorem exists_uniform_reference_graph {k : ℝ} (hk : 0<k) (h41 : N4_6.Launch41 k)
++    {N : Nest} (hN : N.valid) :
++    ∃ G : Word × Fld N.middle.inside → Curve, Measurable G ∧
++      ∀ w : Word, w.ready → ∀ B : Launch, B.valid N → (identityLaunch w).matchesOn N k B →
++      ∀ᵐ z ∂paired k B.word, G (w,B.localField N k z.2)=B.segment N z.1 := by
++  obtain ⟨L,hLm,hL⟩ := N2_3KK.exists_coupled_kernel
++  let μ : Word → Measure (Stage × HField) := fun w=>coupled k w
++  have hK : ProbKernelOn {w : Word | w.ready} μ := by
++    refine ⟨⟨fun w=>L (k,w),hLm.comp (measurable_const.prodMk measurable_id),?_⟩,?_⟩
++    · intro w hw
++      exact hL k w hk hw.1
++    · intro w hw
++      exact N2_3KK.isProbabilityMeasure_coupled hk hw.1
++  let F (w : Word) (x : Stage × HField) := (identityLaunch Word.bare).localField N k x.2
++  let T (w : Word) (x : Stage × HField) := (Curve.ofRaw (PathMeasurable.raw x.1)).through N.inner.edge.trace
++  have hmF : Measurable (Function.uncurry F) :=
++    (measurable_localField hN (launch_valid_id hN N4_6.ready_bare) k).comp measurable_snd.snd
++  have hmT : Measurable (Function.uncurry T) :=
++    (N2_9.measurable_through (isCompact_trace N.inner.edge).isClosed).comp
++      (PathMeasurable.measurable_path'.comp measurable_snd.fst)
++  obtain ⟨G,hG,hGa⟩ := N2_3Graph.exists_uniform_graph hK hmF hmT
++  refine ⟨G,hG,?_⟩
++  intro w hw B hB hmatch
++  let A := identityLaunch w
++  have hA : A.valid N := launch_valid_id hN hw
++  obtain ⟨_,I,hIm,hI,-⟩ := h41 N A A hN hA hA (identityLaunch_matches_self N k w)
++  have hrec : Recovers (μ w) (F w) (T w) := by
++    refine ⟨(hmF.comp (measurable_prodMk_left (x := w))).aemeasurable,I,hIm,?_⟩
++    have hM : MeasurableSet {p : Curve × HField | I (A.localField N k p.2)=p.1.through N.inner.edge.trace} :=
++      measurableSet_eq_fun (hIm.comp ((measurable_localField hN hA k).comp measurable_snd))
++        ((N2_9.measurable_through (isCompact_trace N.inner.edge).isClosed).comp measurable_fst)
++    have he : ∀ᵐ p ∂paired k w,p∈{p : Curve × HField | I (A.localField N k p.2)=p.1.through N.inner.edge.trace} := by
++      filter_upwards [hI.1,ae_paired_geom hk hw.1] with p hp hg
++      exact hp.trans (identityLaunch_segment hN hw hg.1 hg.2)
++    unfold paired at he
++    have he' := (ae_map_iff (aemeasurable_pathPair hk hw.1) hM).1 he
++    filter_upwards [he',ae_good2 hk hw.1] with x hx hg
++    change I (A.localField N k x.2)=x.1.path.through N.inner.edge.trace at hx
++    change I (A.localField N k x.2)=(Curve.ofRaw (PathMeasurable.raw x.1)).through N.inner.edge.trace
++    rwa [PathMeasurable.path_eq_raw hg.1] at hx
++  have hAGraw := hGa w hw hrec
++  have hAG : ∀ᵐ p ∂paired k w,G (w,A.localField N k p.2)=p.1.through N.inner.edge.trace := by
++    have hM : MeasurableSet {p : Curve × HField | G (w,A.localField N k p.2)=p.1.through N.inner.edge.trace} :=
++      measurableSet_eq_fun (hG.comp (measurable_const.prodMk ((measurable_localField hN hA k).comp measurable_snd)))
++        ((N2_9.measurable_through (isCompact_trace N.inner.edge).isClosed).comp measurable_fst)
++    unfold paired
++    apply (ae_map_iff (aemeasurable_pathPair hk hw.1) hM).2
++    filter_upwards [hAGraw,ae_good2 hk hw.1] with x hx hg
++    change G (w,A.localField N k x.2)=x.1.path.through N.inner.edge.trace
++    rw [PathMeasurable.path_eq_raw hg.1]
++    exact hx
++  let E : Set (Curve × Fld N.middle.inside) := {p | G (w,p.2)=p.1}
++  have hE : MeasurableSet E := measurableSet_eq_fun
++    (hG.comp (measurable_const.prodMk measurable_snd)) measurable_fst
++  have hmeas (D : Launch) (hD : D.valid N) : AEMeasurable
++      (fun z : Curve × HField => (D.segment N z.1,D.localField N k z.2)) (paired k D.word) :=
++    ((aemeasurable_segment_curve hk hN hD).comp_measurable measurable_fst).prodMk
++      ((measurable_localField hN hD k).comp measurable_snd).aemeasurable
++  have ha : ∀ᵐ p ∂A.experiment N k,p∈E := by
++    apply (ae_map_iff (hmeas A hA) hE).2
++    filter_upwards [hAG,ae_paired_geom hk hw.1] with p hp hg
++    exact hp.trans (identityLaunch_segment hN hw hg.1 hg.2).symm
++  exact (ae_map_iff (hmeas B hB) hE).1 ((h41 N A B hN hA hB hmatch).1.2.ae_le ha)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeEvent.lean b/IGBlueprint/Lib/N62_4ProbeEvent.lean
+new file mode 100644
+index 0000000..eb227aa
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeEvent.lean
+@@ -0,0 +1,151 @@
++import IGBlueprint.Lib.N62_4Overshoot
++import IGBlueprint.Lib.N4_5I
++import IGBlueprint.Lib.N15_3Up
++import IGBlueprint.Lib.N15_3G1Cut
++import IGBlueprint.Lib.N2_6
++import IGBlueprint.Lib.N1_1RestartJoin
++
++/-! A probe strictly overshot before the terminal access is a Borel
++property of its directed path and the probe coordinate. This lets the
++zero-weight augmentation be removed before applying a held law. -/
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N62_4
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++def Overshot (c : Curve) (x : ℝ) : Prop :=
++  realPt x∉c.trace ∧ ∃ y : ℝ,x<y ∧ realPt y∈c.trace
++
++theorem measurableSet_real_interval_hit (q r : ℚ) :
++    MeasurableSet {c : Curve | ∃ y∈Icc (q:ℝ) (r:ℝ),realPt y∈c.trace} := by
++  let K : Set (ℝ × ℝ) := unitInterval ×ˢ ({0}:Set ℝ)
++  let C : Set (Sph × Sph) := (realPt '' Icc (q:ℝ) (r:ℝ)) ×ˢ univ
++  have hK : IsCompact K := isCompact_Icc.prod isCompact_singleton
++  have hC : IsClosed C := ((isCompact_Icc.image (OnePoint.continuous_coe.comp Complex.continuous_ofReal)).isClosed).prod isClosed_univ
++  have he : {c : Curve | ∃ y∈Icc (q:ℝ) (r:ℝ),realPt y∈c.trace} =
++      {c : Curve | ∃ z∈K,(c.run z.1,c.run z.2)∈C} := by
++    ext c
++    constructor
++    · rintro ⟨y,hy,t,ht,he⟩
++      exact ⟨(t,0),⟨ht,rfl⟩,⟨⟨y,hy,he.symm⟩,mem_univ _⟩⟩
++    · rintro ⟨z,hz,⟨y,hy,he⟩,-⟩
++      exact ⟨y,hy,z.1,hz.1,he.symm⟩
++  rw [he]
++  exact N4_5I.meas_exists hK hC
++
++/-- Measurability holds jointly for every randomly specified probe. -/
++theorem measurableSet_overshot : MeasurableSet {p : Curve × ℝ | Overshot p.1 p.2} := by
++  have he : {p : Curve × ℝ | ∃ y : ℝ,p.2<y ∧ realPt y∈p.1.trace} = ⋃ q : ℚ, ⋃ r : ℚ,
++      {p : Curve × ℝ | p.2<(q:ℝ) ∧ ∃ y∈Icc (q:ℝ) (r:ℝ),realPt y∈p.1.trace} := by
++    ext p
++    simp only [mem_setOf_eq,mem_iUnion]
++    constructor
++    · rintro ⟨y,hy,ht⟩
++      obtain ⟨q,hq,hqy⟩ := exists_rat_btwn hy
++      obtain ⟨r,hr⟩ := exists_rat_gt y
++      exact ⟨q,r,hq,y,⟨hqy.le,hr.le⟩,ht⟩
++    · rintro ⟨q,r,hq,y,hy,ht⟩
++      exact ⟨y,hq.trans_le hy.1,ht⟩
++  have hfar : MeasurableSet {p : Curve × ℝ | ∃ y : ℝ,p.2<y ∧ realPt y∈p.1.trace} := by
++    rw [he]
++    exact MeasurableSet.iUnion fun q=>MeasurableSet.iUnion fun r=>
++      (measurableSet_lt measurable_snd measurable_const).inter (measurable_fst (measurableSet_real_interval_hit q r))
++  have hm : Measurable realPt := (OnePoint.continuous_coe.comp Complex.continuous_ofReal).measurable
++  have hhit : MeasurableSet {p : Curve × ℝ | realPt p.2∈p.1.trace} :=
++    (measurable_snd.prodMk measurable_fst) (N15_3.measurableSet_mem_trace hm)
++  exact hhit.compl.inter hfar
++
++/-- A finite point of the actual continuous trace belongs to the directed
++quotient from the same stage, on every generated infinite-life sample. -/
++theorem trace_time_mem {a : Stage} (hg : a.generated) (hl : a.life=⊤) (t : ℝ≥0) :
++    pt (a.η t)∈a.path.trace := by
++  rw [PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated hg),N15_3G1Cut.trace_ofRaw]
++  let u : ℝ := (t:ℝ)/(1+(t:ℝ))
++  have hd : 0 < 1+(t:ℝ) := by positivity
++  have hu : u∈unitInterval := ⟨div_nonneg t.coe_nonneg hd.le,(div_le_iff₀ hd).2 (by linarith)⟩
++  have hu' : u<1 := (div_lt_iff₀ hd).2 (by linarith)
++  have hratio : u/(1-u)=(t:ℝ) := by
++    dsimp [u]
++    field_simp
++    <;> ring
++  refine ⟨⟨u,hu⟩,?_⟩
++  rw [PathMeasurable.raw_apply,if_pos (PathMeasurable.good_of_generated hg)]
++  simp [Stage.fromTime,hu',hratio]
++
++theorem finish_eq_endpoint {a : Stage} (hg : a.generated) : a.path.finish=a.endPoint := by
++  rw [PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated hg),N4_3Rep.finish_ofRaw,
++    PathMeasurable.raw_apply,if_pos (PathMeasurable.good_of_generated hg)]
++  simp [Stage.fromTime]
++
++/-- The strict probe-overshoot property is transferred back to the
++unaugmented chordal law by the actual passive-label identity. -/
++theorem ae_chord_overshot {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ready)
++    {x : ℝ} (hxp : 0<x) (hfar : ∀ q∈w.right,q.1≤x) (hc : crit k<w.cum .right |x|)
++    (hR : w.total .right<avoid k) (hL : -2<w.total .left) :
++    ∀ᵐ c ∂chordal k w,c.finish=pole → Overshot c x := by
++  let v := addRight w x
++  have hv := addRight_ready hw hxp hfar
++  have he := N14_1.chordal_eq_of_cum hk.1 hv.1 hw.1 (fun s r _=>addRight_cum w x s r)
++  rw [←he]
++  have hsw := ae_right_overshoot hk hv (addRight_extreme hfar) hxp
++    (by simpa [v,addRight_total] using hR) (by simpa [v,addRight_total] using hL)
++    (by simpa [v,addRight_cum] using hc)
++  obtain ⟨e,X,hRun,hLaw⟩ := N2_6.isStageLaw_stageLaw hk.1 hv.1
++  have hp : AEMeasurable Stage.path (stageLaw k v) := PathMeasurable.aemeasurable_path hk.1 hv.1
++  have hXm := hRun.1
++  have hmap : chordal k v=e.law.map (Stage.path ∘ X) := by
++    unfold chordal
++    rw [←hLaw.2]
++    exact AEMeasurable.map_map_of_aemeasurable (hLaw.2.symm ▸ hp) hXm.aemeasurable
++  have hm : AEMeasurable (Stage.path ∘ X) e.law := by
++    rw [←hLaw.2] at hp
++    exact hp.comp_measurable hXm
++  have hE : MeasurableSet {c : Curve | c.finish=pole → Overshot c x} := by
++    rw [show {c : Curve | c.finish=pole → Overshot c x} =
++      {c : Curve | c.finish=pole}ᶜ ∪ {c : Curve | Overshot c x} by
++        ext c; simp only [mem_setOf_eq,mem_union,mem_compl_iff,imp_iff_not_or]]
++    exact N15_3.measurableSet_finish_pole.compl.union ((measurable_id.prodMk measurable_const) measurableSet_overshot)
++  rw [hmap]
++  apply (ae_map_iff hm hE).2
++  have hsw' : ∀ᵐ ω ∂e.law, (X ω).life=⊤ → ∃ t : ℝ≥0,
++      (X ω).toDrive.swallows x t ∧ NewRecord (X ω) .right t ∧ x<((X ω).η t).re := by
++    rw [←hLaw.2] at hsw
++    exact ae_of_ae_map hXm.aemeasurable hsw
++  have hno : ∀ᵐ a ∂stageLaw k v,∀ t,a.toDrive.swallows x t → a.η t≠(x:ℂ) :=
++    n4_4 k v .right x ⟨hk.1,hk.2.le⟩ hv (addRight_extreme hfar).1
++      (by simpa [Side.ray,Side.sign] using hxp) (by simpa [v,addRight_cum] using hc)
++  rw [←hLaw.2] at hno
++  have hno' := ae_of_ae_map hXm.aemeasurable hno
++  obtain ⟨F,B,hE⟩ := hRun.2.1
++  filter_upwards [hsw',hRun.2.2,hno',hE.2.2.2.2.2] with ω hsw hgen hno hp hfin
++  have hg := hgen.2
++  have hl : (X ω).life=⊤ := by
++    by_contra hne
++    rw [Function.comp_apply,finish_eq_endpoint hg,Stage.endPoint,if_neg hne] at hfin
++    exact OnePoint.coe_ne_infty _ hfin
++  obtain ⟨t,ht,hrec,hgt⟩ := hsw hl
++  refine ⟨?_,⟨((X ω).η t).re,hgt,?_⟩⟩
++  · intro hvis
++    change realPt x ∈ (X ω).path.trace at hvis
++    rw [PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated hg),N15_3G1Cut.trace_ofRaw] at hvis
++    obtain ⟨u,hu⟩ := hvis
++    rw [PathMeasurable.raw_apply,if_pos (PathMeasurable.good_of_generated hg)] at hu
++    obtain ⟨t',ht'⟩ : ∃ t' : ℝ≥0,(X ω).η t'=(x:ℂ) := by
++      unfold Stage.fromTime at hu
++      split_ifs at hu with h1
++      · exact ⟨_,OnePoint.coe_injective hu⟩
++      · simp [Stage.endPoint,hl,pole,realPt,pt] at hu
++    obtain ⟨t₀,-,ht₀,-,hsw₀⟩ := N15_3.first_visit_swallows hgen.1.1 hp.1 hg hl hxp ht'
++    exact hno t₀ hsw₀ ht₀
++  ·
++    have hreal : (↑((X ω).η t).re : ℂ) = (X ω).η t := Complex.ext (by simp) (by simpa using hrec.1.symm)
++    change pt (↑((X ω).η t).re : ℂ)∈(X ω).path.trace
++    rw [hreal]
++    exact trace_time_mem hg hl t
++
++end IGBlueprint.Lib.N62_4

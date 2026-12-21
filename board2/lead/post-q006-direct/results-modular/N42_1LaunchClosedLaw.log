@@ -1,0 +1,54 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:45:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:48:36: error(lean.unknownIdentifier): Unknown identifier `hl`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:49:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:87:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:88:36: error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:84:100: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+w : Word
+X : Ω → Stage
+r : RecordedDrive w X
+hX : Measurable X
+hreg : ∀ᵐ (ω : Ω) ∂P, N2_3.Regular w (X ω) ∧ 0 < (X ω).life
+test : Stage → ℝ≥0∞
+htest : Measurable test
+hT : IsStoppingTime (driveInfo P w X r) (test ∘ X)
+τ : ℕ → Ω → ℝ≥0∞
+hτ : ∀ (n : ℕ), IsStoppingTime (driveInfo P w X r) (τ n)
+hmono : Monotone τ
+hlim : ∀ᵐ (ω : Ω) ∂P, Tendsto (fun n => τ n ω) atTop (𝓝 (min (test (X ω)) (X ω).life))
+hflag : ∀ᵐ (ω : Ω) ∂P, (∀ (n : ℕ), τ n ω < test (X ω)) ↔ (X ω).life ≤ test (X ω)
+σ : Ω → ℝ≥0∞ := fun ω => min (test (X ω)) (X ω).life
+G : MeasurableSpace Ω := ⨆ n, ⋯.measurableSpace
+this : MeasurableSpace Ω := mΩ
+⊢ let σ := fun ω => min (test (X ω)) (X ω).life;
+  let G := ⨆ n, ⋯.measurableSpace;
+  ∃ R,
+    Measurable R ∧
+      (∀ (ω : Ω), encode (stage (R ω)) = (R ω).1) ∧
+        ∀ᵐ (ω : Ω) ∂P,
+          (stage (R ω) = if σ ω = ∞ then X ω else RootData.stopped (X ω) (σ ω).toNNReal) ∧
+            (R ω).2.1 = decide ((X ω).life ≤ test (X ω)) ∧ (R ω).2.2 = decide (test (X ω) ≤ (X ω).life)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:130:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1LaunchClosedLaw.lean:163:4: error: No goals to be solved
+'IGBlueprint.Lib.N42_1LaunchClosedLaw.eq_retained' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1LaunchClosedLaw.exists_stopped_record_mean' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

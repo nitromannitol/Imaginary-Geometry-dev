@@ -1,0 +1,2 @@
+IGBlueprint/Lib/N21_2MixtureMean.lean:65: trailing whitespace.
++    refine MeasurableSet.iInter fun i=>MeasurableSet.iInter fun j=>MeasurableSet.iInter fun m=>MeasurableSet.iInter fun k=>?_ 

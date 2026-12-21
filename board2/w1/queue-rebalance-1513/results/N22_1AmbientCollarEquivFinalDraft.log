@@ -1,0 +1,24 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivFinalDraft.lean:23:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivFinalDraft.lean:71:20: error: Ambiguous term
+  restrictDist_restrictDist
+Possible interpretations:
+  N25_2.restrictDist_restrictDist h₁ hDU
+    (h x + M) : restrictDist V₁ (restrictDist D (h x + M)) = restrictDist V₁ (h x + M)
+  
+  InteractingSLE.GFF.restrictDist_restrictDist h₁ hDU
+    (h x + M) : restrictDist V₁ (restrictDist D (h x + M)) = restrictDist V₁ (h x + M)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AmbientCollarEquivFinalDraft.lean:71:57: error: Ambiguous term
+  restrictDist_restrictDist
+Possible interpretations:
+  N25_2.restrictDist_restrictDist h₂ hDU
+    (h x + M) : restrictDist V₂ (restrictDist D (h x + M)) = restrictDist V₂ (h x + M)
+  
+  InteractingSLE.GFF.restrictDist_restrictDist h₂ hDU
+    (h x + M) : restrictDist V₂ (restrictDist D (h x + M)) = restrictDist V₂ (h x + M)

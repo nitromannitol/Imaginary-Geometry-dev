@@ -1,0 +1,248 @@
+commit 992b4a540899080d3cb80f7d67e45004073dd817
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 08:35:01 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 08:35:01 2026 -0500
+
+    Separate the finite and outgoing real boundary arcs at a landing.
+
+diff --git a/IGBlueprint/Lib/N59_2BoundaryArcs.lean b/IGBlueprint/Lib/N59_2BoundaryArcs.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4931c2da9a89c6dd7e7138afa45ee1cbbca59332
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2BoundaryArcs.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Geometry
++import InteractingSLE.Foundations.Topology.ThetaCurve
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric
++open InteractingSLE.Foundations.ThetaCurve
++namespace IGBlueprint.Lib.N59_2
++
++/-- Two connected pieces of the punctured boundary circle occupy the two
++different boundary arcs of a disk crosscut. -/
++theorem boundary_arc_partition {a b : ℂ} {u v : ℝ→ℂ}
++    (hu : IsArcFrom u a b) (hv : IsArcFrom v a b)
++    (hI : arc u∩arc v⊆{a,b}) (hC : arc u∪arc v=sphere 0 1)
++    {M N : Set ℂ} (hM : IsPreconnected M) (hN : IsPreconnected N)
++    (hMN : M∪N=sphere 0 1\{a,b}) :
++    (M⊆arc u ∧ N⊆arc v) ∨ (M⊆arc v ∧ N⊆arc u) := by
++  have hMc : M⊆sphere 0 1\{a,b} := hMN ▸ subset_union_left
++  have hNc : N⊆sphere 0 1\{a,b} := hMN ▸ subset_union_right
++  have huc : IsClosed (arc u) := (isCompact_Icc.image_of_continuousOn hu.1).isClosed
++  have hvc : IsClosed (arc v) := (isCompact_Icc.image_of_continuousOn hv.1).isClosed
++  have hsides (S : Set ℂ) (hS : IsPreconnected S) (hsub : S⊆sphere 0 1\{a,b}) :
++      S⊆arc u ∨ S⊆arc v := by
++    by_cases hs : S⊆arc u
++    · exact Or.inl hs
++    right
++    by_contra hn
++    obtain ⟨p,hp,hu'⟩ := not_subset.1 hs
++    obtain ⟨q,hq,hv'⟩ := not_subset.1 hn
++    have hSu : S⊆arc u∪arc v := by rw [hC]; exact hsub.trans diff_subset
++    obtain ⟨z,hz,hzu,hzv⟩ := isPreconnected_closed_iff.1 hS _ _ huc hvc hSu
++      ⟨q,hq,(hSu hq).resolve_right hv'⟩ ⟨p,hp,(hSu hp).resolve_left hu'⟩
++    exact (hsub hz).2 (hI ⟨hzu,hzv⟩)
++  have hmid {w : ℝ→ℂ} (hw : IsArcFrom w a b) : w (1/2)∉({a,b}:Set ℂ) := by
++    intro h
++    rcases h with h|h
++    · exact (by norm_num : (1/2:ℝ)≠0) (hw.2.1 (by norm_num) (by norm_num) (h.trans hw.2.2.1.symm))
++    · exact (by norm_num : (1/2:ℝ)≠1) (hw.2.1 (by norm_num) (by norm_num) (h.trans hw.2.2.2.symm))
++  have hnotU : ¬ (M⊆arc u ∧ N⊆arc u) := by
++    intro ⟨hMu,hNu⟩
++    have hv' : v (1/2)∈arc v := ⟨1/2,by norm_num,rfl⟩
++    have h : v (1/2)∈M∪N := by rw [hMN,←hC]; exact ⟨Or.inr hv',hmid hv⟩
++    exact hmid hv (hI ⟨h.elim (fun hz => hMu hz) (fun hz => hNu hz),hv'⟩)
++  have hnotV : ¬ (M⊆arc v ∧ N⊆arc v) := by
++    intro ⟨hMv,hNv⟩
++    have hu' : u (1/2)∈arc u := ⟨1/2,by norm_num,rfl⟩
++    have h : u (1/2)∈M∪N := by rw [hMN,←hC]; exact ⟨Or.inl hu',hmid hu⟩
++    exact hmid hu (hI ⟨hu',h.elim (fun hz => hMv hz) (fun hz => hNv hz)⟩)
++  rcases hsides M hM hMc with h|h
++  · exact Or.inl ⟨h,(hsides N hN hNc).resolve_left (fun hk => hnotU ⟨h,hk⟩)⟩
++  · exact Or.inr ⟨h,(hsides N hN hNc).resolve_right (fun hk => hnotV ⟨h,hk⟩)⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2BoundarySplit.lean b/IGBlueprint/Lib/N59_2BoundarySplit.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b0b6c02d99320c698db2a48aaced8d081cf120e
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2BoundarySplit.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N59_2RealBoundary
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- Removing two finite real endpoints splits the spherical half-plane
++boundary into the finite interval and the exterior arc through the pole. -/
++theorem real_boundary_split {x : ℝ} (hx : x≠0) :
++    (realPt '' Ioo (min 0 x) (max 0 x)) ∪
++      insert pole (realPt '' (Iio (min 0 x)∪Ioi (max 0 x)))=
++    (closure half\half)\{realPt 0,realPt x} := by
++  have hpart : Ioo (min 0 x) (max 0 x)∪(Iio (min 0 x)∪Ioi (max 0 x))=({0,x}:Set ℝ)ᶜ := by
++    ext y
++    rcases lt_or_gt_of_ne hx with hn|hp
++    · simp only [min_eq_right hn.le,max_eq_left hn.le,mem_union,mem_Ioo,mem_Iio,mem_Ioi,mem_compl_iff,mem_insert_iff,mem_singleton_iff,not_or]
++      constructor
++      · rintro (h|h|h) <;> constructor <;> first | linarith [h.1,h.2] | linarith
++      · intro h
++        rcases lt_or_gt_of_ne h.2 with h1|h1
++        · exact Or.inr (Or.inl h1)
++        · rcases lt_or_gt_of_ne h.1 with h2|h2
++          · exact Or.inl ⟨h1,h2⟩
++          · exact Or.inr (Or.inr h2)
++    · simp only [min_eq_left hp.le,max_eq_right hp.le,mem_union,mem_Ioo,mem_Iio,mem_Ioi,mem_compl_iff,mem_insert_iff,mem_singleton_iff,not_or]
++      constructor
++      · rintro (h|h|h) <;> constructor <;> first | linarith [h.1,h.2] | linarith
++      · intro h
++        rcases lt_or_gt_of_ne h.1 with h1|h1
++        · exact Or.inr (Or.inl h1)
++        · rcases lt_or_gt_of_ne h.2 with h2|h2
++          · exact Or.inl ⟨h1,h2⟩
++          · exact Or.inr (Or.inr h2)
++  have hi : Function.Injective realPt := fun x y h => Complex.ofReal_injective (OnePoint.coe_injective h)
++  have him : realPt '' ({0,x}:Set ℝ)ᶜ=range realPt\{realPt 0,realPt x} := by
++    rw [image_compl_eq_range_sdiff_image hi,image_insert_eq,image_singleton]
++  rw [real_half_boundary,union_insert,←image_union,hpart,him]
++  ext p
++  simp only [mem_insert_iff,mem_sdiff,mem_singleton_iff,not_or]
++  constructor
++  · rintro (rfl|h)
++    · exact ⟨Or.inl rfl,OnePoint.infty_ne_coe _,OnePoint.infty_ne_coe _⟩
++    · exact ⟨Or.inr h.1,h.2⟩
++  · rintro ⟨rfl|h,hp,hx⟩
++    · exact Or.inl rfl
++    · exact Or.inr ⟨h,hp,hx⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2LandingArithmetic.lean b/IGBlueprint/Lib/N59_2LandingArithmetic.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..99123d446195d2c9eab20c3dfb0c4ecfb5956bbf
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2LandingArithmetic.lean
+@@ -0,0 +1,19 @@
++import IGBlueprint.Geometry
++
++set_option autoImplicit false
++noncomputable section
++open Set
++namespace IGBlueprint.Lib.N59_2
++
++/-- At a nonzero endpoint, the genuine outgoing side points outside the
++interval spanned by the launch and landing. -/
++theorem landing_side_real_interval {x t : ℝ} (hx : x≠0) (ht : t∈Ioo 0 |x|) (s : Side) :
++    (x∈s.ray → x+s.sign*t∈Iio (min 0 x)∪Ioi (max 0 x)) ∧
++    (x∉s.ray → x+s.sign*t∈Ioo (min 0 x) (max 0 x)) := by
++  rcases lt_or_gt_of_ne hx with hx|hx
++  · simp only [min_eq_right hx.le,max_eq_left hx.le,abs_of_neg hx] at ht ⊢
++    cases s <;> simp only [Side.ray,Side.sign,mem_setOf_eq,neg_one_mul,one_mul,mem_union,mem_Iio,mem_Ioi,mem_Ioo] <;> constructor <;> intro h <;> first | (left; linarith [ht.1,ht.2]) | (right; linarith [ht.1,ht.2]) | (constructor <;> linarith [ht.1,ht.2]) | linarith
++  · simp only [min_eq_left hx.le,max_eq_right hx.le,abs_of_pos hx] at ht ⊢
++    cases s <;> simp only [Side.ray,Side.sign,mem_setOf_eq,neg_one_mul,one_mul,mem_union,mem_Iio,mem_Ioi,mem_Ioo] <;> constructor <;> intro h <;> first | (left; linarith [ht.1,ht.2]) | (right; linarith [ht.1,ht.2]) | (constructor <;> linarith [ht.1,ht.2]) | linarith
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2RealBoundary.lean b/IGBlueprint/Lib/N59_2RealBoundary.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9614ae08212f907721e2d072fc016c3d503f9a26
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2RealBoundary.lean
+@@ -0,0 +1,95 @@
++import IGBlueprint.Geometry
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Bornology Complex
++namespace IGBlueprint.Lib.N59_2
++
++private theorem pole_closure_real_Ioi (a : ℝ) : pole∈closure (realPt '' Ioi a) := by
++  have h := OnePoint.tendsto_coe_infty (X:=ℂ)
++  rw [coclosedCompact_eq_cocompact,←cobounded_eq_cocompact] at h
++  have hn : Tendsto (fun n : ℕ => (n:ℂ)) atTop (cobounded ℂ) := by
++    rw [←tendsto_norm_atTop_iff_cobounded]
++    simpa using tendsto_natCast_atTop_atTop (R:=ℝ)
++  have hA := h.comp ((tendsto_add_const_cobounded (a:ℂ)).comp hn)
++  refine mem_closure_of_tendsto hA ?_
++  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
++  refine ⟨(n:ℝ)+a,mem_Ioi.2 (by linarith [show 0<(n:ℝ) by exact_mod_cast hn]),?_⟩
++  simp [realPt,pt]
++
++private theorem pole_closure_real_Iio (a : ℝ) : pole∈closure (realPt '' Iio a) := by
++  have h := OnePoint.tendsto_coe_infty (X:=ℂ)
++  rw [coclosedCompact_eq_cocompact,←cobounded_eq_cocompact] at h
++  have hn : Tendsto (fun n : ℕ => -(n:ℂ)) atTop (cobounded ℂ) := by
++    rw [←tendsto_norm_atTop_iff_cobounded]
++    simpa using tendsto_natCast_atTop_atTop (R:=ℝ)
++  have hA := h.comp ((tendsto_add_const_cobounded (a:ℂ)).comp hn)
++  refine mem_closure_of_tendsto hA ?_
++  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
++  refine ⟨-(n:ℝ)+a,mem_Iio.2 (by linarith [show 0<(n:ℝ) by exact_mod_cast hn]),?_⟩
++  simp [realPt,pt]
++
++/-- The boundary arc from the smaller endpoint to the larger one through
++infinity, with the endpoints deleted, is still connected. -/
++theorem real_exterior_preconnected (l r : ℝ) :
++    IsPreconnected (insert pole (realPt '' (Iio l∪Ioi r))) := by
++  have hreal : Continuous realPt := OnePoint.continuous_coe.comp Complex.continuous_ofReal
++  have hL : IsPreconnected (realPt '' Iio l) := isPreconnected_Iio.image _ hreal.continuousOn
++  have hR : IsPreconnected (realPt '' Ioi r) := isPreconnected_Ioi.image _ hreal.continuousOn
++  have hLp : IsPreconnected (insert pole (realPt '' Iio l)) :=
++    hL.subset_closure (subset_insert _ _) (insert_subset_iff.2 ⟨pole_closure_real_Iio l,subset_closure⟩)
++  have hRp : IsPreconnected (insert pole (realPt '' Ioi r)) :=
++    hR.subset_closure (subset_insert _ _) (insert_subset_iff.2 ⟨pole_closure_real_Ioi r,subset_closure⟩)
++  have h := hLp.union pole (mem_insert _ _) (mem_insert _ _) hRp
++  rw [image_union,insert_union_distrib]
++  exact h
++
++/-- The frontier of the spherical half-plane consists exactly of the
++finite real points and the pole. -/
++theorem real_half_boundary : closure half\half=insert pole (range realPt) := by
++  have hC : IsClosed (insert pole (pt '' {z : ℂ | 0≤z.im})) := by
++    refine (OnePoint.isClosed_iff_of_mem (mem_insert pole _)).2 ?_
++    have he : ((↑):ℂ→Sph) ⁻¹' insert pole (pt '' {z : ℂ | 0≤z.im})={z : ℂ | 0≤z.im} := by
++      ext z
++      simp only [mem_preimage,mem_insert_iff,mem_image,pt,mem_setOf_eq]
++      constructor
++      · rintro (h|⟨w,hw,he⟩)
++        · exact (OnePoint.coe_ne_infty z h).elim
++        · exact (OnePoint.coe_injective he) ▸ hw
++      · intro h; exact Or.inr ⟨z,h,rfl⟩
++    rw [he]
++    exact isClosed_le continuous_const continuous_im
++  have hsub : closure half⊆insert pole (pt '' {z : ℂ | 0≤z.im}) := by
++    refine closure_minimal ?_ hC
++    rintro _ ⟨z,hz,rfl⟩
++    exact Or.inr ⟨z,(show 0<z.im from hz).le,rfl⟩
++  have hr (x : ℝ) : realPt x∈closure half := by
++    have hx : (x:ℂ)∈closure H := by
++      change (x:ℂ)∈closure QuantumZipper.H
++      rw [show closure QuantumZipper.H=QuantumZipper.Hbar from Complex.closure_setOfPred_lt_im 0]
++      simp [QuantumZipper.Hbar]
++    exact image_closure_subset_closure_image OnePoint.continuous_coe ⟨(x:ℂ),hx,rfl⟩
++  have hp : pole∈closure half := by
++    have h := OnePoint.tendsto_coe_infty (X:=ℂ)
++    rw [coclosedCompact_eq_cocompact,←cobounded_eq_cocompact] at h
++    have hn : Tendsto (fun n : ℕ => (n:ℂ)*I) atTop (cobounded ℂ) := by
++      rw [←tendsto_norm_atTop_iff_cobounded]
++      simpa using tendsto_natCast_atTop_atTop (R:=ℝ)
++    refine mem_closure_of_tendsto (h.comp hn) ?_
++    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
++    exact ⟨(n:ℂ)*I,by change 0<((n:ℂ)*I).im; simpa using hn,rfl⟩
++  ext p
++  constructor
++  · intro hp'
++    rcases hsub hp'.1 with h|⟨z,hz,rfl⟩
++    · exact Or.inl h
++    · have he : z.im=0 := le_antisymm (le_of_not_gt fun h => hp'.2 ⟨z,h,rfl⟩) hz
++      exact Or.inr ⟨z.re,congrArg pt (by apply Complex.ext <;> simp [he])⟩
++  · rintro (rfl|⟨x,rfl⟩)
++    · exact ⟨hp,by rintro ⟨z,-,h⟩; exact OnePoint.coe_ne_infty _ h⟩
++    · refine ⟨hr x,?_⟩
++      rintro ⟨z,hz,he⟩
++      have e : z=(x:ℂ) := OnePoint.coe_injective he
++      simpa [e,H,QuantumZipper.H] using hz
++
++end IGBlueprint.Lib.N59_2

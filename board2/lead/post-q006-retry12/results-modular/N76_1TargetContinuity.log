@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N76_1TargetContinuity.uniform_target_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetContinuity.target_pairing_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

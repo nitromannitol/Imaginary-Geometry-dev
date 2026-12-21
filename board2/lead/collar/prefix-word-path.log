@@ -1,0 +1,14 @@
+lq: slot 4 09:09Z cap 16G threads 2: env lean ../../board2/lead/collar/PrefixWordPathTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/PrefixWordPathTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-090904-625606-lean.log
+../../board2/lead/collar/PrefixWordPathTrial.lean:30:28: error: Application type mismatch: The argument
+  List.get_ofFn (fun j => (g (w.xL (Fin.castLE hL j)), w.ρL (Fin.castLE hL j))) i
+has type
+  (List.ofFn fun j => (g (w.xL (Fin.castLE hL j)), w.ρL (Fin.castLE hL j))).get i =
+    (g (w.xL (Fin.castLE hL (Fin.cast ⋯ i))), w.ρL (Fin.castLE hL (Fin.cast ⋯ i)))
+but is expected to have type
+../../board2/lead/collar/PrefixWordPathTrial.lean:31:28: error: Application type mismatch: The argument
+  List.get_ofFn (fun j => (g (w.xR (Fin.castLE hR j)), w.ρR (Fin.castLE hR j))) i
+has type
+  (List.ofFn fun j => (g (w.xR (Fin.castLE hR j)), w.ρR (Fin.castLE hR j))).get i =
+    (g (w.xR (Fin.castLE hR (Fin.cast ⋯ i))), w.ρR (Fin.castLE hR (Fin.cast ⋯ i)))
+but is expected to have type

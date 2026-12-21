@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N22_1RelativeGapUntilStop
+#print axioms IGBlueprint.Lib.N22_1.relative_gap_zero_occupation_until_stop
+#print axioms IGBlueprint.Lib.N22_1.relative_gap_sqrt_inv_integrable_until_stop

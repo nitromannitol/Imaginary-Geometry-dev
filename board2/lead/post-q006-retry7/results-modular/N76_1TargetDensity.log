@@ -1,0 +1,34 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1TargetDensity.lean:30:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1TargetDensity.lean:66:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (a : ℂ), (b ∘ ((fun x => ?m.649) - id)) a * ?m.635 ∂?m.634
+in the target expression
+  ∫⁻ (v : ℂ), b (w - v) * f w ∂μ = ENNReal.ofReal (targetKernel ε μ w) * f w
+
+ε : ℝ
+hε : 0 < ε
+μ : Measure ℂ
+inst✝ : IsProbabilityMeasure μ
+ν : Measure ℂ := weight volume (scaledBump ε)
+this : IsProbabilityMeasure ν := bump_probability hε
+b : ℂ → ℝ≥0∞ := fun u => ENNReal.ofReal (scaledBump ε u)
+hb : Measurable b
+M : ℝ
+hM : ∀ x ∈ tsupport (scaledBump ε), ‖scaledBump ε x‖ ≤ M
+hi : ∀ (w : ℂ), Integrable (fun v => scaledBump ε (w - v)) μ
+hden : ∀ (w : ℂ), ∫⁻ (v : ℂ), b (w - v) ∂μ = ENNReal.ofReal (targetKernel ε μ w)
+A : Set ℂ
+hA : MeasurableSet A
+f : ℂ → ℝ≥0∞ := A.indicator 1
+hf : Measurable f
+hg : Measurable fun p => b (p.2 - p.1) * f p.2
+w : ℂ
+⊢ ∫⁻ (v : ℂ), b (w - v) * f w ∂μ = ENNReal.ofReal (targetKernel ε μ w) * f w
+'IGBlueprint.Lib.N76_1TargetDensity.bump_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetDensity.target_density' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,264 @@
+commit 00fdbd6b1071dced8251f68fd0ee3c3830eeb483
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:29:31 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:29:31 2026 -0500
+
+    Prove positive reference gap estimates and actual coupling path bridge
+
+diff --git a/IGBlueprint/Lib/N3_2GeneratedPath.lean b/IGBlueprint/Lib/N3_2GeneratedPath.lean
+new file mode 100644
+index 0000000..d0c2120
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2GeneratedPath.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N4_6LandingStop
++import IGBlueprint.Lib.N5_2U
++import IGBlueprint.Lib.N5_2P
++import InteractingSLE.Spec.Sec7.Lemma71Joint
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE N2_3KK N4_6 N4_6Gen
++
++/-- Any actual infinite-lifetime optional hull coupling with its generating
++trace has the paired completed law. The field component is the same
++actual field in that coupling. -/
++theorem pathOf_of_actual_coupling {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0→Ω→ℝ}
++    {VL : Fin w.left.length→ℝ≥0→Ω→ℝ} {VR : Fin w.right.length→ℝ≥0→Ω→ℝ}
++    {B : ℝ≥0→Ω→ℝ} {ζ : Ω→ℝ≥0∞} {H : Ω→HField} {η : Ω→ℝ≥0→ℂ}
++    (hC : IsOptionalHullCoupling k w.xL w.xR w.ρL w.ρR P F W VL VR B ζ H)
++    (hTop : ∀ᵐ ω ∂P,ζ ω=⊤) (hη : ∀ᵐ ω ∂P,IsGeneratingTrace (fun t=>W t ω) (ζ ω) (η ω)) :
++    PathOf k w P H (fun ω=>completedTrace (η ω) ⊤) := by
++  let A := stageOfC w W VL VR ζ
++  have hAm : Measurable A := N4_6.measurable_stageOfC hC
++  have hμ := isCoupledLaw_of_coupling hk hw hC
++  have hgen := ae_of_ae_map (hAm.prodMk hC.2.1).aemeasurable (ae_gen_of_coupled hμ)
++  have hEq : P.map (fun ω=>(A ω,H ω))=coupled k w := by
++    obtain ⟨e,X,h,hcomp,hLaw⟩ := hμ
++    obtain ⟨hm,⟨F,B,hS⟩,hfg⟩ := hcomp
++    letI : IsProbabilityMeasure e.law := hS.1
++    exact hLaw.2.symm.trans (N5_2.coupledByLaw hk hw F X B h hm.aemeasurable hS hfg).2
++  have hpair : AEMeasurable (fun a : Stage×HField=>(a.1.path,a.2)) (coupled k w) := by
++    refine ⟨fun a=>(Curve.ofRaw (PathMeasurable.raw a.1),a.2),
++      (PathMeasurable.measurable_path'.comp measurable_fst).prodMk measurable_snd,?_⟩
++    rw [←hEq]
++    filter_upwards [ae_gen_of_coupled hμ] with a ha
++    rw [PathMeasurable.path_eq_raw (PathMeasurable.good_of_generated (generated_of_mem ha))]
++  have hAe : AEMeasurable (fun ω=>(A ω,H ω)) P := (hAm.prodMk hC.2.1).aemeasurable
++  have hAeq : (fun ω=>(completedTrace (η ω) ⊤,H ω))=ᵐ[P]
++      (fun a : Stage×HField=>(a.1.path,a.2)) ∘ fun ω=>(A ω,H ω) := by
++    filter_upwards [hTop,hη,hgen,hC.1.ae_isIntegratedSLEPath] with ω htop hη hgen hp
++    have hgood := StageLaw.mkDrive_good (w:=w) hp (by rw [htop]; intro t ht he; exact (ENNReal.coe_ne_top he).elim)
++    have hW : (A ω).W=(fun t=>W t ω) := by
++      funext t
++      exact (hgood.2.2 t (by rw [htop]; exact ENNReal.coe_lt_top)).1
++    have hLife : (A ω).life=⊤ := htop
++    have htrace : IsGeneratingTrace (fun t=>W t ω) (ζ ω) (A ω).η := by
++      rw [←hW]
++      exact (generated_of_mem hgen).1
++    have he : (A ω).η=η ω := by
++      funext t
++      exact htrace.eq_of_le hη hp.2.2.2.1 hp.1 (by rw [htop]; exact le_top)
++    change (completedTrace (η ω) ⊤,H ω)=((A ω).path,H ω)
++    rw [show (A ω).path=completedTrace (A ω).η ⊤ from N5_2.path_eq_completedTrace hLife,he]
++  unfold PathOf paired
++  have hm : AEMeasurable (fun a : Stage×HField=>(a.1.path,a.2)) (P.map fun ω=>(A ω,H ω)) := by rw [hEq]; exact hpair
++  refine ⟨(hm.comp_aemeasurable hAe).congr hAeq.symm,?_⟩
++  rw [Measure.map_congr hAeq,←AEMeasurable.map_map_of_aemeasurable hm hAe,hEq]
++
++/-- The actual conditional branch law follows from the optional
++characteristic-function identity and hull locality, once the driver has
++been reconstructed by the martingale characterization. -/
++theorem pathOf_of_actual_charFun {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
++    {VL : Fin w.left.length → ℝ≥0 → Ω → ℝ} {VR : Fin w.right.length → ℝ≥0 → Ω → ℝ}
++    {B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {H : Ω → HField} {η : Ω → ℝ≥0 → ℂ}
++    (hE : IsIntegratedSLEEvolution k w.xL w.xR w.ρL w.ρR P F W VL VR B ζ)
++    (hH : Measurable H)
++    (hcf : Coupling.MartMeans.IsCouplingCharFun k w.ρL w.ρR P (usualAugmentation F P) W VL VR ζ H)
++    (hloc : ∀ τ : Ω → WithTop ℝ≥0,IsStoppingTime (usualAugmentation F P) τ →
++      (∀ᵐ ω ∂P,(τ ω:ℝ≥0∞)<ζ ω) →
++      IsLocalSet (fun ω=>QuantumZipper.fwdHull (fun s : ℝ=>W s.toNNReal ω) ((τ ω).untopD 0 : ℝ≥0)) H P)
++    (hTop : ∀ᵐ ω ∂P,ζ ω=⊤) (hη : ∀ᵐ ω ∂P,IsGeneratingTrace (fun t=>W t ω) (ζ ω) (η ω)) :
++    PathOf k w P H (fun ω=>completedTrace (η ω) ⊤) := by
++  have hpos : ∀ᵐ ω ∂P,0<ζ ω := hTop.mono fun ω h=>by rw [h]; exact ENNReal.zero_lt_top
++  exact pathOf_of_actual_coupling hk hw (Sec7.Lemma71J.isOptionalHullCoupling_of_isCouplingCharFun hE hH hcf hpos hloc) hTop hη
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanComparator.lean b/IGBlueprint/Lib/N3_2ZhanComparator.lean
+new file mode 100644
+index 0000000..8dab627
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanComparator.lean
+@@ -0,0 +1,87 @@
++import IGBlueprint.Lib.N3_2ZhanPositive
++import InteractingSLE.Spec.Sec2.OneForceLaw
++import InteractingSLE.Spec.Sec4.RepulsionNoncollision
++import InteractingSLE.Stochastic.Bessel.Comparison
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE
++
++/-- A strictly positive ordinary repulsive gap driven by the same
++Brownian motion exists globally for 0<κ<4 and a separated initial mark.
++This is the zero-weight one-force evolution and Aux. lemma 6. -/
++theorem exists_positive_gap_reference {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0→Ω→ℝ}
++    (hB : IsFilteredBrownianReal 𝓕 B P) (hBc : ∀ ω,Continuous (B · ω)) (hB0 : ∀ ω,B 0 ω=0)
++    {k z : ℝ} (hk : 0<k) (hk4 : k<4) (hz : 0<z) :
++    ∃ Z : ℝ≥0→Ω→ℝ,(∀ t,Measurable[𝓕 t] (Z t)) ∧
++      ∀ᵐ ω ∂P,Continuous (Z · ω) ∧ (∀ t,0<Z t ω) ∧
++        ∀ t : ℝ≥0,Z t ω=z-Real.sqrt k*B t ω+∫ s in (0:ℝ)..t,2/Z s.toNNReal ω := by
++  let xL : Fin 0→ℝ := Fin.elim0
++  let xR : Fin 1→ℝ := fun _=>z
++  let ρL : Fin 0→ℝ := Fin.elim0
++  let ρR : Fin 1→ℝ := fun _=>0
++  let VL : Fin 0→ℝ≥0→Ω→ℝ := Fin.elim0
++  let W := OneForce.rightWProc k z 0 B
++  let VR : Fin 1→ℝ≥0→Ω→ℝ := fun _=>OneForce.rightVProc k z 0 B
++  let ζ := OneForce.rightζ k z 0 B
++  have he : IsIntegratedSLEEvolution k xL xR ρL ρR P 𝓕 W VL VR B ζ := OneForce.isIntegratedSLEEvolution_right hk (by exact hz.le) hB hBc hB0 VL
++  have hord : IsOrderedForceWord xL xR := ⟨fun i=>i.elim0,fun i=>i.elim0,fun _ _ _=>le_rfl,fun _=>hz.le⟩
++  have ha : Sec4.HasAdmissiblePartialSums k ρL ρR xL xR := by
++    refine ⟨fun _ _ ⟨i,_⟩=>i.elim0,fun x hx h=>?_⟩
++    simp [ρR]; linarith
++  let Z : ℝ≥0→Ω→ℝ := fun t ω=>killedProc ζ (VR 0) t ω-killedProc ζ W t ω
++  have hZm (t : ℝ≥0) : Measurable[𝓕 t] (Z t) :=
++    (measurable_killedProc (he.adaptedBefore_VR 0) t).sub (measurable_killedProc he.adaptedBefore_W t)
++  refine ⟨Z,hZm,?_⟩
++  have h6 := Sec4.aux6Statement hk xL xR ρL ρR P 𝓕 W VL VR B ζ hord ha he
++  filter_upwards [h6,he.ae_isIntegratedSLEPath] with ω h6 hp
++  obtain ⟨htop,hsep⟩ := h6
++  have hlt (t : ℝ≥0) : (t:ℝ≥0∞)<ζ ω := by rw [htop]; exact ENNReal.coe_lt_top
++  have hZ (t : ℝ≥0) : Z t ω=VR 0 t ω-W t ω := by simp [Z,killedProc,hlt t]
++  have hf : Sec2.IsForcePath xL xR ρL ρR (fun t=>W t ω) (fun i t=>VL i t ω) (fun i t=>VR i t ω) (ζ ω) := hp.isForcePath
++  have hcont : Continuous (VR 0 · ω) ∧ Continuous (W · ω) := by
++    rw [←continuousOn_univ,←continuousOn_univ]
++    exact ⟨(hf.continuousOn_vR 0).mono fun t _=>hlt t,(hf.continuousOn_w).mono fun t _=>hlt t⟩
++  refine ⟨(hcont.1.sub hcont.2).congr fun t=>(hZ t).symm,fun t=>?_,fun t=>?_⟩
++  · rw [hZ]
++    rcases eq_or_lt_of_le (show 0≤t from zero_le) with h|h
++    · have hw0 : W 0 ω=0 := hp.1
++      have hv0 : VR 0 0 ω=z := hp.2.2.1 0
++      rw [←h,hw0,hv0,sub_zero]; exact hz
++    · exact sub_pos.mpr ((hsep t h).2 0)
++  · obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,hWeq,_,hVeq,_,_,_,_,_⟩ := hp
++    have hW := hWeq t (hlt t)
++    have hV := hVeq t (hlt t) 0
++    have hW' : W t ω=Real.sqrt k*B t ω := by simpa [ρL,ρR] using hW
++    have hV' : VR 0 t ω=z+∫ s in (0:ℝ)..t,2/(VR 0 s.toNNReal ω-W s.toNNReal ω) := hV
++    rw [hZ,hW',hV']
++    change z+(∫ s in (0:ℝ)..t,2/(VR 0 s.toNNReal ω-W s.toNNReal ω))-Real.sqrt k*B t ω=_
++    simp_rw [hZ]
++    ring
++
++/-- On each collision-free finite interval, the actual intermediate first
++gap dominates any ordinary repulsive reference with the same noise and
++initial gap. -/
++theorem intermediate_gap_comparison {k ρ T : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    {X Y Z B : ℝ→ℝ} (hX : ContinuousOn X (Icc 0 T)) (hZ : ContinuousOn Z (Icc 0 T))
++    (hXY : ∀ t∈Icc (0:ℝ) T,0<X t ∧ X t<Y t) (hZpos : ∀ t∈Icc (0:ℝ) T,0<Z t)
++    (hXZ : Z 0≤X 0) (hf : IntervalIntegrable (fun s=>2/Z s) volume 0 T)
++    (hh : IntervalIntegrable (fun s=>2/X s-intermediateJ k ρ (X s) (Y s)) volume 0 T)
++    (hxe : ∀ t∈Icc (0:ℝ) T,X t=X 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/X s-intermediateJ k ρ (X s) (Y s))
++    (hze : ∀ t∈Icc (0:ℝ) T,Z t=Z 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/Z s) :
++    ∀ t∈Icc (0:ℝ) T,Z t≤X t := by
++  apply Bessel.le_of_sub_eq_integral hZ hX hf hh hXZ
++  · intro t ht
++    rw [hze t ht,hxe t ht,intervalIntegral.integral_sub (hf.mono_set (by rw [uIcc_of_le ht.1,uIcc_of_le (ht.1.trans ht.2)]; exact Icc_subset_Icc_right ht.2))
++      (hh.mono_set (by rw [uIcc_of_le ht.1,uIcc_of_le (ht.1.trans ht.2)]; exact Icc_subset_Icc_right ht.2))]
++    ring
++  · exact Eventually.of_forall fun t ht hlt=>
++      (div_le_div_of_nonneg_left (by norm_num) (hXY t ht).1 hlt.le).trans
++        (by linarith [intermediateJ_nonpos hk hk4 hρ (hXY t ht).1 (hXY t ht).2])
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanGapDifference.lean b/IGBlueprint/Lib/N3_2ZhanGapDifference.lean
+new file mode 100644
+index 0000000..2cf1f2a
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanGapDifference.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N3_2ZhanComparator
++import Mathlib.Analysis.SpecialFunctions.ExpDeriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE
++
++/-- Once the first gap is bounded below by m, the force-force gap cannot
++collapse at finite time: its exact ordinary drift gives an exponential
++lower bound. -/
++theorem intermediate_gap_difference_bound {X D : ℝ→ℝ} {m T : ℝ} (hm : 0<m) (hT : 0≤T)
++    (hX : ContinuousOn X (Icc 0 T)) (hD : ContinuousOn D (Icc 0 T))
++    (hXpos : ∀ t∈Icc (0:ℝ) T,m≤X t) (hDnonneg : ∀ t∈Icc (0:ℝ) T,0≤D t)
++    (hDeq : ∀ t∈Icc (0:ℝ) T,D t=D 0+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s))) :
++    ∀ t∈Icc (0:ℝ) T,D 0*Real.exp (-(2/m^2)*t)≤D t := by
++  let c := 2/m^2
++  let A := fun t : ℝ=>D 0*Real.exp (-c*t)
++  let f := fun t : ℝ=>-c*A t
++  let g := fun t : ℝ=>-2*D t/(X t*(X t+D t))
++  have hc : 0≤c := by positivity
++  have hcA : Continuous A := by unfold A; fun_prop
++  have hf : Continuous f := by unfold f; fun_prop
++  have hgc : ContinuousOn g (Icc 0 T) := by
++    unfold g
++    exact (continuousOn_const.mul hD).div (hX.mul (hX.add hD)) (fun t ht=>
++      mul_ne_zero (hm.trans_le (hXpos t ht)).ne' (by linarith [hXpos t ht,hDnonneg t ht]))
++  have hi : IntervalIntegrable g volume 0 T := hgc.intervalIntegrable_of_Icc hT
++  have hAeq (t : ℝ) (ht : 0≤t) : A t=A 0+∫ s in (0:ℝ)..t,f s := by
++    have hd (s : ℝ) : HasDerivAt A (f s) s := by
++      unfold A f
++      have h := ((Real.hasDerivAt_exp (-c*s)).comp s ((hasDerivAt_id s).const_mul (-c))).const_mul (D 0)
++      exact h.congr_deriv (by dsimp [A,Function.comp_def]; ring)
++    have he := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hcA.continuousOn (fun s hs=>hd s) (hf.intervalIntegrable _ _)
++    rw [he]; ring
++  have hA0 : A 0=D 0 := by simp [A]
++  apply Bessel.le_of_sub_eq_integral hcA.continuousOn hD (hf.intervalIntegrable _ _) hi hA0.le
++  · intro t ht
++    rw [hAeq t ht.1,hDeq t ht,intervalIntegral.integral_sub (hf.intervalIntegrable _ _)
++      ((hgc.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)]
++    ring
++  · exact Eventually.of_forall fun t ht hlt=>by
++      have hden : 0<X t*(X t+D t) := mul_pos (hm.trans_le (hXpos t ht)) (by linarith [hXpos t ht,hDnonneg t ht])
++      have hden' : m^2≤X t*(X t+D t) := by
++        have h1 := mul_le_mul (hXpos t ht) (show m≤X t+D t by linarith [hXpos t ht,hDnonneg t ht]) hm.le (hm.trans_le (hXpos t ht)).le
++        nlinarith only [h1]
++      have hcoef : 2/(X t*(X t+D t))≤c := div_le_div_of_nonneg_left (by norm_num) (by positivity) hden'
++      change -c*A t≤-2*D t/(X t*(X t+D t))
++      have h1 := mul_le_mul_of_nonneg_left hlt.le hc
++      have h2 := mul_le_mul_of_nonneg_right hcoef (hDnonneg t ht)
++      rw [show -2*D t/(X t*(X t+D t))=-(2/(X t*(X t+D t))*D t) by ring]
++      linarith only [h1,h2]
++
++/-- The difference never increases on a collision-free interval. -/
++theorem intermediate_gap_difference_upper {X D : ℝ→ℝ} {T : ℝ} (hT : 0≤T)
++    (hX : ContinuousOn X (Icc 0 T)) (hD : ContinuousOn D (Icc 0 T))
++    (hXpos : ∀ t∈Icc (0:ℝ) T,0<X t) (hDpos : ∀ t∈Icc (0:ℝ) T,0≤D t)
++    (hDeq : ∀ t∈Icc (0:ℝ) T,D t=D 0+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s))) :
++    ∀ t∈Icc (0:ℝ) T,D t≤D 0 := by
++  intro t ht
++  rw [hDeq t ht,add_le_iff_nonpos_right]
++  rw [intervalIntegral.integral_of_le ht.1]
++  apply integral_nonpos_of_ae
++  filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
++  have hsT := Icc_subset_Icc_right ht.2 (Ioc_subset_Icc_self hs)
++  exact div_nonpos_of_nonpos_of_nonneg (by linarith [hDpos s hsT]) (mul_nonneg (hXpos s hsT).le (by linarith [hXpos s hsT,hDpos s hsT]))
++
++end IGBlueprint.Lib.N3_2

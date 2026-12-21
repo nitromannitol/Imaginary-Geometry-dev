@@ -1,0 +1,323 @@
+commit 9935f5f20f43a915eadead3fdb744fe4fd2304c8
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:51:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:51:08 2026 -0500
+
+    Prove quantitative argument increments and weighted bracket integration
+
+diff --git a/IGBlueprint/Lib/N29_4ArgChain.lean b/IGBlueprint/Lib/N29_4ArgChain.lean
+new file mode 100644
+index 00000000..b7ad9aee
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ArgChain.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N29_4ArgIncrement
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++
++/-- First-order decomposition of a force mean when its nonmartingale
++coordinates are collected in a complex coordinate P and a real term B.
++The normalized first sine martingale appears linearly inside the argument. -/
++theorem force_arg_chain_increment {P P' : ℂ} {B B' U U' d c : ℝ}
++    (hcd : c*d = 1) {δ : ℝ} (hδ : 0 < δ)
++    (hz : 0 < (P+(d*U : ℝ)).im) (hz' : 0 < (P'+(d*U' : ℝ)).im)
++    (hN : δ ≤ ‖P+(d*U : ℝ)‖)
++    (hsmall : 2*‖(P'+(d*U' : ℝ))-(P+(d*U : ℝ))‖ ≤ ‖P+(d*U : ℝ)‖) :
++    |(B'-c*(P'+(d*U' : ℝ)).arg)-(B-c*(P+(d*U : ℝ)).arg)-
++        (-((P+(d*U : ℝ))⁻¹).im)*(U'-U)| ≤
++      |B'-B|+|c| *‖P'-P‖/δ+
++        |c| *(2*‖P'-P‖^2+2*d^2*(U'-U)^2)/δ^2 := by
++  let z := P+(d*U : ℝ)
++  let z' := P'+(d*U' : ℝ)
++  have hn : 0 < ‖z‖ := hδ.trans_le hN
++  have hz0 : z ≠ 0 := norm_pos_iff.1 hn
++  have h := arg_increment_linear hz hz' hsmall
++  change |z'.arg-z.arg-((z'-z)/z).im| ≤ ‖z'-z‖^2/‖z‖^2 at h
++  have he : ((z'-z)/z).im = ((P'-P)/z).im+d*(U'-U)*(z⁻¹).im := by
++    have hh : z'-z = (P'-P)+((d*(U'-U) : ℝ):ℂ) := by dsimp [z,z']; push_cast; ring
++    rw [hh,add_div,add_im]
++    simp only [div_eq_mul_inv,mul_im,ofReal_re,ofReal_im,zero_mul,add_zero]
++  have hP : |((P'-P)/z).im| ≤ ‖P'-P‖/δ := by
++    refine (abs_im_le_norm _).trans ?_
++    rw [norm_div]
++    exact div_le_div_of_nonneg_left (norm_nonneg _) hδ hN
++  have hN' : ‖z'-z‖ ≤ ‖P'-P‖+|d| *|U'-U| := by
++    have hh : z'-z = (P'-P)+((d*(U'-U) : ℝ):ℂ) := by dsimp [z,z']; push_cast; ring
++    rw [hh]
++    simpa only [norm_real,Real.norm_eq_abs,abs_mul] using norm_add_le (P'-P) ((d*(U'-U) : ℝ):ℂ)
++  have hsq : ‖z'-z‖^2 ≤ 2*‖P'-P‖^2+2*d^2*(U'-U)^2 := by
++    have h0 := pow_le_pow_left₀ (norm_nonneg _) hN' 2
++    have h1 : (|d| *|U'-U|)^2 = d^2*(U'-U)^2 := by rw [mul_pow,sq_abs,sq_abs]
++    nlinarith [sq_nonneg (‖P'-P‖-|d| *|U'-U|)]
++  have hR : |z'.arg-z.arg-((z'-z)/z).im| ≤
++      (2*‖P'-P‖^2+2*d^2*(U'-U)^2)/δ^2 :=
++    h.trans ((div_le_div_of_nonneg_right hsq (sq_nonneg _)).trans
++      (div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos hδ) (pow_le_pow_left₀ hδ.le hN 2)))
++  change |(B'-c*z'.arg)-(B-c*z.arg)-(- (z⁻¹).im)*(U'-U)| ≤ _
++  have hE : (B'-c*z'.arg)-(B-c*z.arg)-(- (z⁻¹).im)*(U'-U) =
++      (B'-B)+(-c*((P'-P)/z).im)+(-c*(z'.arg-z.arg-((z'-z)/z).im)) := by
++    rw [he]
++    linear_combination -(U'-U)*(z⁻¹).im * hcd
++  rw [hE]
++  refine (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl) |>.trans ?_
++  rw [abs_mul,abs_neg,abs_mul,abs_neg]
++  exact (add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hP (abs_nonneg c)))
++    (mul_le_mul_of_nonneg_left hR (abs_nonneg c))).trans_eq (by ring)
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ArgIncrement.lean b/IGBlueprint/Lib/N29_4ArgIncrement.lean
+new file mode 100644
+index 00000000..303358e4
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ArgIncrement.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N29_4UniformArg
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++
++/-- On the upper half-plane the first-order remainder of an argument
++increment is quadratic in the relative increment. -/
++theorem arg_increment_linear {z z' : ℂ} (hz : 0 < z.im) (hz' : 0 < z'.im)
++    (h : 2*‖z'-z‖ ≤ ‖z‖) :
++    |z'.arg-z.arg-((z'-z)/z).im| ≤ ‖z'-z‖^2/‖z‖^2 := by
++  have hz0 : z ≠ 0 := by intro he; simp [he] at hz
++  have hn : 0 < ‖z‖ := norm_pos_iff.2 hz0
++  let δ := (z'-z)/z
++  have hδ : ‖δ‖ ≤ 1/2 := by dsimp [δ]; rw [norm_div,div_le_iff₀ hn]; linarith
++  have hq : z'/z = 1+δ := by dsimp [δ]; field_simp; ring
++  have hh := arg_one_add_im hδ
++  rw [←hq,←arg_sub_arg hz' hz] at hh
++  simpa [δ,norm_div,div_pow] using hh
++
++/-- A Lipschitz estimate for argument increments under the same margin. -/
++theorem arg_increment_bound {z z' : ℂ} (hz : 0 < z.im) (hz' : 0 < z'.im)
++    (h : 2*‖z'-z‖ ≤ ‖z‖) :
++    |z'.arg-z.arg| ≤ 2*‖z'-z‖/‖z‖ := by
++  have hz0 : z ≠ 0 := by intro he; simp [he] at hz
++  have hn : 0 < ‖z‖ := norm_pos_iff.2 hz0
++  let δ := (z'-z)/z
++  have hδ : ‖δ‖ ≤ 1/2 := by dsimp [δ]; rw [norm_div,div_le_iff₀ hn]; linarith
++  have hq : z'/z = 1+δ := by dsimp [δ]; field_simp; ring
++  have hh := abs_arg_one_add hδ
++  rw [←hq,←arg_sub_arg hz' hz] at hh
++  simpa [δ,norm_div,mul_div_assoc] using hh
++
++/-- Two complex values in the right half-plane have a principal argument
++difference equal to the principal argument of their quotient. -/
++theorem arg_sub_arg_right {z z' : ℂ} (hz : 0 < z.re) (hz' : 0 < z'.re) :
++    z'.arg-z.arg = (z'/z).arg := by
++  have hz0 : z ≠ 0 := by intro he; simp [he] at hz
++  have hz'0 : z' ≠ 0 := by intro he; simp [he] at hz'
++  have h1 := abs_lt.1 (abs_arg_lt_pi_div_two_iff.2 (Or.inl hz))
++  have h2 := abs_lt.1 (abs_arg_lt_pi_div_two_iff.2 (Or.inl hz'))
++  have e1 : (z'/z).arg = ((((z'/z).arg : ℝ) : Real.Angle)).toReal :=
++    (Real.Angle.toReal_coe_eq_self_iff.2 ⟨neg_pi_lt_arg _,arg_le_pi _⟩).symm
++  rw [e1,arg_div_coe_angle hz'0 hz0,←Real.Angle.coe_sub,
++    Real.Angle.toReal_coe_eq_self_iff.2 ⟨by linarith,by linarith⟩]
++
++theorem arg_increment_bound_right {z z' : ℂ} (hz : 0 < z.re) (hz' : 0 < z'.re)
++    (h : 2*‖z'-z‖ ≤ ‖z‖) :
++    |z'.arg-z.arg| ≤ 2*‖z'-z‖/‖z‖ := by
++  have hz0 : z ≠ 0 := by intro he; simp [he] at hz
++  have hn : 0 < ‖z‖ := norm_pos_iff.2 hz0
++  let δ := (z'-z)/z
++  have hδ : ‖δ‖ ≤ 1/2 := by dsimp [δ]; rw [norm_div,div_le_iff₀ hn]; linarith
++  have hq : z'/z = 1+δ := by dsimp [δ]; field_simp; ring
++  have hh := abs_arg_one_add hδ
++  rw [←hq,←arg_sub_arg_right hz hz'] at hh
++  simpa [δ,norm_div,mul_div_assoc] using hh
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4PartitionVariation.lean b/IGBlueprint/Lib/N29_4PartitionVariation.lean
+new file mode 100644
+index 00000000..ff1755e0
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4PartitionVariation.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N29_4MapVariation
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Finset MeasureTheory
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N29_4
++
++/-- A quantitative total variation bound on a time interval, in the
++ordinary real norm rather than extended distance. -/
++def PartitionVariationBound {E : Type} [NormedAddCommGroup E]
++    (f : ℝ≥0 → E) (T : ℝ≥0) (C : ℝ) : Prop :=
++  ∀ (π : ℕ → ℝ≥0) (n : ℕ), Monotone π → π n ≤ T →
++    (∑ k ∈ range n, ‖f (π (k+1))-f (π k)‖) ≤ C
++
++namespace PartitionVariationBound
++
++variable {E : Type} [NormedAddCommGroup E] {T : ℝ≥0} {C D : ℝ} {f g : ℝ≥0 → E}
++
++theorem mono (hf : PartitionVariationBound f T C) (h : C ≤ D) : PartitionVariationBound f T D :=
++  fun π n hπ ht => (hf π n hπ ht).trans h
++
++theorem of_control {c : ℝ≥0 → ℝ} (h : ∀ s t, s ≤ t → t ≤ T → ‖f t-f s‖ ≤ c t-c s)
++    (hm : Monotone c) : PartitionVariationBound f T (c T-c 0) := by
++  intro π n hπ ht
++  calc
++    ∑ k ∈ range n, ‖f (π (k+1))-f (π k)‖ ≤ ∑ k ∈ range n, (c (π (k+1))-c (π k)) :=
++      sum_le_sum fun k hk => h _ _ (hπ (Nat.le_succ k)) ((hπ (mem_range.1 hk)).trans ht)
++    _ = c (π n)-c (π 0) := sum_range_sub (fun k => c (π k)) n
++    _ ≤ c T-c 0 := sub_le_sub (hm ht) (hm zero_le)
++
++theorem const (a : E) : PartitionVariationBound (fun _ => a) T 0 := by
++  intro π n hπ ht
++  simp
++
++theorem add (hf : PartitionVariationBound f T C) (hg : PartitionVariationBound g T D) :
++    PartitionVariationBound (fun t => f t+g t) T (C+D) := by
++  intro π n hπ ht
++  calc
++    (∑ k ∈ range n, ‖f (π (k+1))+g (π (k+1))-(f (π k)+g (π k))‖) ≤
++      ∑ k ∈ range n, (‖f (π (k+1))-f (π k)‖+‖g (π (k+1))-g (π k)‖) := by
++        apply sum_le_sum
++        intro k _
++        rw [show f (π (k+1))+g (π (k+1))-(f (π k)+g (π k)) =
++          (f (π (k+1))-f (π k))+(g (π (k+1))-g (π k)) by abel]
++        exact norm_add_le _ _
++    _ ≤ C+D := by rw [sum_add_distrib]; exact add_le_add (hf π n hπ ht) (hg π n hπ ht)
++
++theorem neg (hf : PartitionVariationBound f T C) : PartitionVariationBound (fun t => -f t) T C := by
++  intro π n hπ ht
++  simpa only [neg_sub_neg, norm_sub_rev] using hf π n hπ ht
++
++theorem sub (hf : PartitionVariationBound f T C) (hg : PartitionVariationBound g T D) :
++    PartitionVariationBound (fun t => f t-g t) T (C+D) := by
++  simpa only [sub_eq_add_neg] using hf.add hg.neg
++
++theorem smul [NormedSpace ℝ E] (hf : PartitionVariationBound f T C) (c : ℝ) :
++    PartitionVariationBound (fun t => c • f t) T (|c| *C) := by
++  intro π n hπ ht
++  simp only [←smul_sub,norm_smul,Real.norm_eq_abs,←mul_sum]
++  exact mul_le_mul_of_nonneg_left (hf π n hπ ht) (abs_nonneg c)
++
++theorem map {G : Type} [NormedAddCommGroup G] (hf : PartitionVariationBound f T C)
++    {g : ℝ≥0 → G} {L : ℝ} (hL : 0 ≤ L)
++    (h : ∀ s t, s ≤ t → t ≤ T → ‖g t-g s‖ ≤ L*‖f t-f s‖) :
++    PartitionVariationBound g T (L*C) := by
++  intro π n hπ ht
++  calc
++    ∑ k ∈ range n, ‖g (π (k+1))-g (π k)‖ ≤ ∑ k ∈ range n, L*‖f (π (k+1))-f (π k)‖ :=
++      sum_le_sum fun k hk => h _ _ (hπ (Nat.le_succ k)) ((hπ (mem_range.1 hk)).trans ht)
++    _ ≤ _ := by rw [←mul_sum]; exact mul_le_mul_of_nonneg_left (hf π n hπ ht) hL
++
++theorem comp_monotone {g : ℝ≥0 → ℝ≥0} (hf : PartitionVariationBound f T C)
++    (hg : Monotone g) {T' : ℝ≥0} (h : g T' ≤ T) :
++    PartitionVariationBound (f ∘ g) T' C := by
++  intro π n hπ ht
++  exact hf (g ∘ π) n (hg.comp hπ) ((hg ht).trans h)
++
++theorem sum {ι : Type} (s : Finset ι) {f : ι → ℝ≥0 → E} {C : ι → ℝ}
++    (h : ∀ i ∈ s, PartitionVariationBound (f i) T (C i)) :
++    PartitionVariationBound (fun t => ∑ i ∈ s, f i t) T (∑ i ∈ s, C i) := by
++  classical
++  induction s using Finset.induction_on with
++  | empty => simpa using (const (T := T) (0:E))
++  | @insert i s hi ih =>
++    simpa only [sum_insert hi] using (h i (mem_insert_self _ _)).add
++      (ih fun j hj => h j (mem_insert_of_mem hj))
++
++end PartitionVariationBound
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4WeightedStieltjes.lean b/IGBlueprint/Lib/N29_4WeightedStieltjes.lean
+new file mode 100644
+index 00000000..7d27d2a4
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4WeightedStieltjes.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N29_4QVLimit
++import InteractingSLE.Spec.Ito.GenStieltjes
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open InteractingSLE.Ito.GenCont MathFin MathFin.LevyQuadraticSums
++
++/-- The continuous increasing bracket as a Lebesgue–Stieltjes path. -/
++def bracketPath {Ω : Type} (A : ℝ≥0 → Ω → ℝ) (hm : ∀ x, Monotone (A · x))
++    (hc : ∀ x, Continuous (A · x)) (x : Ω) : StieltjesFunction ℝ≥0 where
++  toFun t := A t x
++  mono' _ _ h := hm x h
++  right_continuous' _ := (hc x).continuousWithinAt
++
++@[simp] theorem bracketPath_apply {Ω : Type} (A : ℝ≥0 → Ω → ℝ) (hm : ∀ x, Monotone (A · x))
++    (hc : ∀ x, Continuous (A · x)) (x : Ω) (t : ℝ≥0) :
++    bracketPath A hm hc x t = A t x := rfl
++
++/-- Realized predictable weighted quadratic sums converge to the integral
++against the continuous increasing bracket, without assuming a density of
++that bracket in the original clock. -/
++theorem weighted_qv_stieltjes {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {M A θ : ℝ≥0 → Ω → ℝ} {K L C : ℝ}
++    (hM : Martingale M F P) (hM2 : Martingale (fun t x => M t x^2-A t x) F P)
++    (hK : ∀ t x, |M t x| ≤ K) (hL : ∀ t x, |A t x| ≤ L)
++    (hcM : ∀ x, Continuous (M · x)) (hcA : ∀ x, Continuous (A · x)) (hmA : ∀ x, Monotone (A · x))
++    (hθ : StronglyAdapted F θ) (hcθ : ∀ x, Continuous (θ · x)) (hC : ∀ t x, |θ t x| ≤ C)
++    {s t : ℝ≥0} (hst : s ≤ t) :
++    TendstoInMeasure P (fun n x => ∑ k ∈ range n,
++      θ (unifPartIcc s t n k) x*(M (unifPartIcc s t n (k+1)) x-M (unifPartIcc s t n k) x)^2) atTop
++        (fun x => ∫ v in Ioc s t, θ v x ∂(bracketPath A hmA hcA x).measure) := by
++  let π := unifPartIcc s t
++  have hvar (x : Ω) (n : ℕ) : (∑ k ∈ range n, |A (π n (k+1)) x-A (π n k) x|) ≤ 2*L := by
++    have hpos (k : ℕ) : 0 ≤ A (π n (k+1)) x-A (π n k) x :=
++      sub_nonneg.2 (hmA x (unifPartIcc_mono s t n (Nat.le_succ k)))
++    rw [show (∑ k ∈ range n, |A (π n (k+1)) x-A (π n k) x|) =
++      ∑ k ∈ range n, (A (π n (k+1)) x-A (π n k) x) from sum_congr rfl (fun k _ => abs_of_nonneg (hpos k))]
++    rw [sum_range_sub (fun k => A (π n k) x) n]
++    exact (le_abs_self _).trans (abs_sub_le_two_mul hL _ _ x)
++  have he := tendstoInMeasure_weighted_quadError hM hM2 hK hL hcM hcA hθ hC s t hvar
++  let S := fun n x => ∑ k ∈ range n, θ (π n k) x*(M (π n (k+1)) x-M (π n k) x)^2
++  let B := fun n x => ∑ k ∈ range n, θ (π n k) x*(A (π n (k+1)) x-A (π n k) x)
++  have hSm (n : ℕ) : AEStronglyMeasurable (S n) P := by
++    unfold S
++    apply Measurable.aestronglyMeasurable
++    apply Finset.measurable_sum
++    intro k _
++    have hθm : Measurable (θ (π n k)) := ((hθ (π n k)).mono (F.le _)).measurable
++    have h1 : Measurable (M (π n (k+1))) := ((hM.1 _).mono (F.le _)).measurable
++    have h2 : Measurable (M (π n k)) := ((hM.1 _).mono (F.le _)).measurable
++    exact hθm.mul ((h1.sub h2).pow_const 2)
++  have hBlim (x : Ω) : Tendsto (fun n => B n x) atTop
++      (𝓝 (∫ v in Ioc s t, θ v x ∂(bracketPath A hmA hcA x).measure)) :=
++    InteractingSLE.Ito.Gen.tendsto_stieltjes_sum _ (hcθ x) hst
++  have hErr : TendstoInMeasure P (fun n x => S n x-B n x) atTop (fun _ => 0) := by
++    apply he.congr
++    · intro n
++      exact ae_of_all _ fun x => by dsimp [S,B,π]; simp_rw [mul_sub]; rw [sum_sub_distrib]
++    · exact EventuallyEq.rfl
++  apply (exists_seq_tendstoInMeasure_atTop_iff hSm).2
++  intro ns hns
++  obtain ⟨ns',hns',hsub⟩ := (hErr.comp hns.tendsto_atTop).exists_seq_tendsto_ae
++  refine ⟨ns',hns',?_⟩
++  filter_upwards [hsub] with x hx
++  have h1 := (hBlim x).comp (hns.tendsto_atTop.comp hns'.tendsto_atTop)
++  have he := hx.add h1
++  rw [zero_add] at he
++  exact he.congr (fun n => by change S (ns (ns' n)) x-B (ns (ns' n)) x+B (ns (ns' n)) x = _; ring)
++
++end IGBlueprint.Lib.N29_4

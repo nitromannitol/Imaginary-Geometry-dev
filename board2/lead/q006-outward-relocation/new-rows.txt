@@ -1,0 +1,7 @@
+C IGBlueprint.Outward.avoidsVertices def 2160426760 33377473
+C IGBlueprint.Outward.cutLaw def 1150699433 1955318396
+C IGBlueprint.Outward.cutLaw._proof_1 thm 1237143868 -
+C IGBlueprint.Outward.heights def 1924213554 22518279
+C IGBlueprint.Outward.recordsOnly def 487526410 355657558
+C IGBlueprint.Outward.works def 648318256 1666152149
+C IGBlueprint.n42_1 thm 1722951730 -

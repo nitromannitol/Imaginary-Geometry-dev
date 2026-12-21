@@ -1,0 +1,415 @@
+commit 80a243a6f42dac62b16bca37c3355f782d0387cc
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:02:39 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:02:39 2026 -0500
+
+    Prove the actual cover lift and uniqueness of literal boundary readings.
+
+diff --git a/IGBlueprint/Lib/N59_2BoundaryActual.lean b/IGBlueprint/Lib/N59_2BoundaryActual.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f36be39c9ca127f0da2729d5ab259fa64d634c17
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2BoundaryActual.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.RealReadings
++import IGBlueprint.Lib.N59_2LiteralMass
++import IGBlueprint.Lib.N59_2ThinTest
++import IGBlueprint.Lib.N25_2Pin
++import IGBlueprint.Lib.N2_3Restrict
++import IGBlueprint.Lib.N21_2PullRestrict
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex Metric
++namespace IGBlueprint.Lib.N59_2
++
++/-- Two literal boundary readings on a nonempty open interval coincide. -/
++theorem boundary_value_unique {U : Window} {h : Fld U} {J : Set ℝ} (hJ : IsOpen J) (hN : J.Nonempty)
++    {a b : ℝ} (ha : boundaryValue h J a) (hb : boundaryValue h J b) : a=b := by
++  obtain ⟨K,hK,hKH,hKJ,φ,hφ,hφm⟩ := literal_mass_one hJ hN
++  have h1 := (ha K hK hKH hKJ (fun _ => φ) (fun _ => hφ) ⟨sobolevSq 3 φ,fun _ => le_rfl⟩).2
++  have h2 := (hb K hK hKH hKJ (fun _ => φ) (fun _ => hφ) ⟨sobolevSq 3 φ,fun _ => le_rfl⟩).2
++  simp only [hφm,mul_one] at h1 h2
++  exact literal_constant_unique h1 h2
++
++/-- Adding a constant to a field adds precisely that constant to its literal bank reading. -/
++theorem boundary_value_shift {U : Window} {h : Fld U} {J : Set ℝ} {a : ℝ}
++    (ha : boundaryValue h J a) (c : ℝ) : boundaryValue (shift h c) J (a+c) := by
++  intro K hK hKH hKJ Φ hΦ hnorm
++  obtain ⟨hs,hlim⟩ := ha K hK hKH hKJ Φ hΦ hnorm
++  refine ⟨hs,hlim.congr' ?_⟩
++  filter_upwards [hs] with n hn
++  rw [N25_2Pin.shift_apply]
++  have hmass := thin_asTest_mass (U:=U) (Φ n) (d:=(2:ℝ)^n) (by positivity) hn
++  change (∫ z, asTest U (thinTest (Φ n) n) z)=∫ z,Φ n z at hmass
++  unfold mass
++  rw [hmass]
++  ring
++
++/-- Readings on nested charts are unique on any nonempty common open interval. -/
++theorem boundary_value_nested_unique {U V : Window} {h : Fld U} {g : Fld V}
++    (hVU : V≤U) (hg : g=restrictField V h) {J I₁ I₂ : Set ℝ}
++    (hJ : IsOpen J) (hN : J.Nonempty) (hJ₁ : J⊆I₁) (hJ₂ : J⊆I₂)
++    {a b : ℝ} (ha : boundaryValue h I₁ a) (hb : boundaryValue g I₂ b) : a=b := by
++  obtain ⟨K,hK,hKH,hKJ,φ,hφ,hφm⟩ := literal_mass_one hJ hN
++  obtain ⟨hsU,h1⟩ := ha K hK hKH (hKJ.trans hJ₁) (fun _ => φ) (fun _ => hφ) ⟨sobolevSq 3 φ,fun _ => le_rfl⟩
++  obtain ⟨hsV,h2⟩ := hb K hK hKH (hKJ.trans hJ₂) (fun _ => φ) (fun _ => hφ) ⟨sobolevSq 3 φ,fun _ => le_rfl⟩
++  simp only [hφm,mul_one] at h1 h2
++  have hEq : ∀ᶠ n : ℕ in atTop, g (asTest V (thinTest φ n))=
++      h (asTest U (thinTest φ n)) := by
++    filter_upwards [hsU,hsV] with n hnU hnV
++    rw [hg,N2_3R.restrictField_apply hVU]
++    congr 1
++    ext z
++    rw [N2_3R.asTest_eq hVU]
++    simp [N2_3R.incl,TestFunction.monoCLM_apply,hVU]
++    exact (thin_asTest_apply φ (d:=(2:ℝ)^n) (by positivity) hnV z).trans
++      (thin_asTest_apply φ (d:=(2:ℝ)^n) (by positivity) hnU z).symm
++  have h2' := h2.congr' (hEq.mono fun n hn => congrArg (fun v : ℝ => v-b) hn)
++  exact literal_constant_unique h1 h2'
++
++
++/-- Nested half-disks of the same tip chart give the same two literal
++bank readings. -/
++theorem readsAtTip_unique {A : Curve} {k : ℝ} {P : SphereMap} {α : ℂ→ℝ} {h : HField}
++    {b b' : Side→ℝ} (ha : A.readsAtTip k P α h b) (hb : A.readsAtTip k P α h b') : b=b' := by
++  let x := A.driver
++  let F := localCoord (P ∘ A.hydroChart)
++  let L := fun z => α (localCoord A.hydroChart z)+A.hydroArg z
++  let U (r : ℝ) := win (ball (x:ℂ) r∩H)
++  let J (r : ℝ) (s : Side) := {y | s.sign*(y-x)∈Ioo 0 r}
++  have hU (r : ℝ) : points (U r)=ball (x:ℂ) r∩H := (isOpen_ball.inter QuantumZipper.isOpen_H).interior_eq
++  have hJ (r : ℝ) (hr : 0<r) (s : Side) : IsOpen (J r s) ∧ (J r s).Nonempty := by
++    constructor
++    · exact isOpen_Ioo.preimage (by fun_prop)
++    · cases s
++      · refine ⟨x-r/2,?_⟩
++        change -(1:ℝ)*(x-r/2-x)∈Ioo 0 r
++        constructor <;> linarith
++      · refine ⟨x+r/2,?_⟩
++        change (1:ℝ)*(x+r/2-x)∈Ioo 0 r
++        constructor <;> linarith
++  have hJsub {r t : ℝ} (hrt : r≤t) (s : Side) : J r s⊆J t s :=
++    fun y hy => ⟨hy.1,hy.2.trans_le hrt⟩
++  obtain ⟨-,r,hr,hi,hm,hL,hrd⟩ := ha
++  obtain ⟨-,t,ht,hi',hm',hL',htd⟩ := hb
++  have hcompare {r t : ℝ} (hr : 0<r) (hrt : r≤t)
++      (hi : InjOn F (points (U t))) (hm : MapsTo F (points (U t)) H) (hL : Lift (points (U t)) F L)
++      {c c' : Side→ℝ}
++      (h₁ : ∀ s, boundaryValue (coordField (U t) F L (chi k) h) (J t s) (c s))
++      (h₂ : ∀ s, boundaryValue (coordField (U r) F L (chi k) h) (J r s) (c' s)) :
++      c=c' := by
++    have hrt' : U r≤U t := by
++      change points (U r)⊆points (U t)
++      rw [hU,hU]
++      exact inter_subset_inter_left _ (ball_subset_ball hrt)
++    have hD : DifferentiableOn ℂ F (points (U t)) := fun z hz =>
++      (differentiableAt_of_deriv_ne_zero (hL.2 z hz).1).differentiableWithinAt
++    have hrestrict : coordField (U r) F L (chi k) h=restrictField (U r) (coordField (U t) F L (chi k) h) :=
++      (N21_2.restrictField_pullAdd (U:=hWin) hrt' hD hi (show MapsTo F (points (U t)) (points hWin) from hm) (continuousOn_const.mul hL.1) h).symm
++    funext s
++    exact boundary_value_nested_unique hrt' hrestrict (hJ r hr s).1 (hJ r hr s).2
++      (hJsub hrt s) subset_rfl (h₁ s) (h₂ s)
++  rcases le_total r t with hrt|htr
++  · exact (hcompare hr hrt hi' hm' hL' htd hrd).symm
++  · exact hcompare ht htr hi hm hL hrd htd
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2CoverActual.lean b/IGBlueprint/Lib/N59_2CoverActual.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b7fba9cc83781b430fdad979d03aa32e3f27a0c
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CoverActual.lean
+@@ -0,0 +1,123 @@
++import IGBlueprint.RadialCover
++import IGBlueprint.Lib.N59_2CoverValue
++import IGBlueprint.Lib.N59_2DeckArgument
++import IGBlueprint.Lib.N17_2Raw
++import QuantumZipper.Proofs.Complex.BasicsCayley
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++namespace IGBlueprint.Lib.N59_2
++
++theorem cover_out_value {u z : ℂ} (hu : u∈H) (hz : z∈H) :
++    localCoord (coverOut u) z =
++      (cis (2*u.arg)*exp (-I/z)-1)/(u*(1-exp (-I/z))) := by
++  have hz0 : z≠0 := fun e => by simpa [e,H,QuantumZipper.H] using hz
++  have hp : pt z≠pt 0 := fun h => hz0 (OnePoint.coe_injective h)
++  change value (exchange (diskToHalf u (coverDisk u (pt z))))=_
++  rw [show coverDisk u (pt z)=pt (cis (2*u.arg)*exp (-I/z)) from by
++    simp [coverDisk,coverTurn,pt,hz0,value]]
++  rw [show diskToHalf u (pt (cis (2*u.arg)*exp (-I/z)))=
++      pt ((u-(cis (2*u.arg)*exp (-I/z))*star u)/(1-cis (2*u.arg)*exp (-I/z))) from by
++    simp [diskToHalf,pt,cover_disk_value_ne_one u hz]]
++  exact outward_disk_cover_value hu hz
++
++theorem cover_out_lift {u : ℂ} (hu : u∈H) :
++    Lift H (localCoord (coverOut u)) coverArgument := by
++  have h := outward_exp_lift hu
++  refine ⟨h.1,fun z hz => ?_⟩
++  have he : localCoord (coverOut u) =ᶠ[𝓝 z]
++      fun v : ℂ => (cis (2*u.arg)*exp (-I/v)-1)/(u*(1-exp (-I/v))) :=
++    (isOpen_lt continuous_const Complex.continuous_im).eventually_mem hz |>.mono
++      (fun _ hv => cover_out_value hu hv)
++  rw [he.deriv_eq]
++  exact h.2 z hz
++
++/-- The outward cover coordinate is in the upper half-plane on every
++interior point of the reciprocal chart. -/
++theorem cover_out_mem_half {u z : ℂ} (hu : u∈H) (hz : z∈H) :
++    coverOut u (pt z)∈half := by
++  let w := cis (2*u.arg)*exp (-I/z)
++  have hW : w∈Metric.ball (0:ℂ) 1 := by
++    rw [Metric.mem_ball,dist_zero_right]
++    dsimp [w]
++    rw [norm_mul,cis,Complex.norm_exp_ofReal_mul_I,one_mul]
++    exact cover_exp_small hz
++  have hw : w≠1 := cover_disk_value_ne_one u hz
++  have hden : 1-w≠0 := sub_ne_zero.2 hw.symm
++  have he : (u-w*star u)/(1-w) =
++      (u.re:ℂ)+(u.im:ℂ)*QuantumZipper.CA.cayleyInv w := by
++    have hu' := Complex.re_add_im u
++    have hstar : star u=(u.re:ℂ)-(u.im:ℂ)*I := by apply Complex.ext <;> simp
++    unfold QuantumZipper.CA.cayleyInv
++    rw [hstar]
++    nth_rw 1 [←hu']
++    field_simp [hden] <;> ring
++  have hval : (u-w*star u)/(1-w)∈H := by
++    rw [he]
++    change 0<((u.re:ℂ)+(u.im:ℂ)*QuantumZipper.CA.cayleyInv w).im
++    simp only [add_im,ofReal_im,mul_im,ofReal_re,zero_mul,add_zero,zero_add]
++    exact mul_pos (show 0<u.im from hu) (QuantumZipper.CA.cayleyInv_mem_H hW)
++  have hz0 : z≠0 := fun e => by simpa [e,H,QuantumZipper.H] using hz
++  have hp : pt z≠pt 0 := fun h => hz0 (OnePoint.coe_injective h)
++  change exchange (diskToHalf u (coverDisk u (pt z)))∈half
++  have hEq : coverDisk u (pt z)=pt w := by simp [coverDisk,hz0,coverTurn,w,value,pt]
++  rw [hEq]
++  rw [show diskToHalf u (pt w)=pt ((u-w*star u)/(1-w)) from by simp [diskToHalf,pt,hw]]
++  exact N17_2Raw.mapsTo_exchange_half ⟨_,hval,rfl⟩
++
++/-- The actual deck map preserves the physical outward cover coordinate
++at every point in the upper half-plane. -/
++theorem cover_deck_value {u z : ℂ} (hu : u∈H) (hz : z∈H) (n : ℤ) :
++    localCoord (coverOut u ∘ coverShift n) z=localCoord (coverOut u) z := by
++  let t := fullTurn*(n:ℝ)
++  let w := z/(1-(t:ℂ)*z)
++  have hw : w∈H := real_fractional_mem_H t hz
++  have hs : coverShift n (pt z)=pt w := by
++    simpa only [coverShift,t,w,Complex.ofReal_mul,Complex.ofReal_intCast] using reciprocal_shift_value t hz
++  change value (coverOut u (coverShift n (pt z)))=localCoord (coverOut u) z
++  rw [hs]
++  change localCoord (coverOut u) w=localCoord (coverOut u) z
++  rw [cover_out_value hu hw,cover_out_value hu hz]
++  have hz0 : z≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hz
++  have hd := real_fractional_den_ne t hz
++  have hturn : -I/w=-I/z+(t:ℂ)*I := by
++    dsimp [w]
++    field_simp [hz0,hd]
++    ring
++  have hE : exp (-I/w)=exp (-I/z) := by
++    rw [hturn,exp_add]
++    have hperiod : exp ((t:ℂ)*I)=1 := by
++      dsimp [t,fullTurn]
++      push_cast
++      rw [show (2*(Real.pi:ℂ)*(n:ℂ))*I=(n:ℂ)*(2*(Real.pi:ℂ)*I) by ring]
++      exact exp_int_mul_two_pi_mul_I n
++    rw [hperiod,mul_one]
++  rw [hE]
++
++theorem cover_deck_sphere {u z : ℂ} (hu : u∈H) (hz : z∈H) (n : ℤ) :
++    coverOut u (coverShift n (pt z))=coverOut u (pt z) := by
++  have hs : coverShift n (pt z)=pt (z/(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z)) :=
++    by simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using reciprocal_shift_value (fullTurn*(n:ℝ)) hz
++  have h₁ := cover_out_mem_half hu hz
++  have h₂ : coverOut u (coverShift n (pt z))∈half := by
++    rw [hs]
++    exact cover_out_mem_half hu (real_fractional_mem_H _ hz)
++  obtain ⟨a,ha,he₁⟩ := h₁
++  obtain ⟨b,hb,he₂⟩ := h₂
++  have he := cover_deck_value hu hz n
++  change value (coverOut u (coverShift n (pt z)))=value (coverOut u (pt z)) at he
++  rw [←he₂,←he₁] at he ⊢
++  exact congrArg pt he
++
++theorem cover_deck_lift_change {z : ℂ} (hz : z∈H) (n : ℤ) :
++    coverArgument (localCoord (coverShift n) z) -
++      2*(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z).arg = coverArgument z+fullTurn*(n:ℝ) := by
++  have hs : localCoord (coverShift n) z=z/(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z) := by
++    change value (coverShift n (pt z))=_
++    rw [show coverShift n (pt z)=pt (z/(1-((fullTurn*(n:ℝ):ℝ):ℂ)*z)) from by simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using reciprocal_shift_value (fullTurn*(n:ℝ)) hz]
++    rfl
++  rw [hs]
++  exact deck_argument_change n hz
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2FreeRayArgument.lean b/IGBlueprint/Lib/N59_2FreeRayArgument.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..022ed0458dc4f69caa21a644318b3e8d9ec283a7
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FreeRayArgument.lean
+@@ -0,0 +1,162 @@
++import IGBlueprint.Lib.N4_5X
++import IGBlueprint.Lib.N29_3R
++import InteractingSLE.Foundations.Loewner.ConformalImageFullRateMain
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++open scoped Real
++namespace IGBlueprint.Lib.N59_2
++open IGBlueprint InteractingSLE
++
++/-- At a free real point the calibrated map-out argument is locally a
++constant multiple of one turn plus the principal argument of the
++reflected derivative. In particular its limits on a real collar agree. -/
++theorem free_real_argument_local {K : Set ℂ} {g : ℂ→ℂ} (hK : IsHPHull K) (hg : IsMapOut K g)
++    {α : ℂ→ℝ} (ha : Lift (H\K) g α)
++    {x ρ : ℝ} (hρ : 0<ρ) (hdis : Disjoint (ball (x:ℂ) ρ) K) :
++    ∃ r>0, ∃ c∈N4_5.TT, ∀ y : ℝ, y∈ball x r →
++      Tendsto α (𝓝[H] (y:ℂ)) (𝓝 c) := by
++  obtain ⟨G,hG,hGx⟩ := ConformalImageFull.IsMapOut.exists_isRefl hK hg hρ hdis
++  have hup : ∀ z∈ball (x:ℂ) (ρ/2)∩H,0<(G z).im := by
++    intro z hz
++    rw [hG.eqOn hz]
++    exact hg.1.2.mapsTo ⟨hz.2,fun h => disjoint_left.1 hdis (ball_subset_ball (by linarith) hz.1) h⟩
++  have hpos := ConformalImageFull.IsRefl.deriv_pos hρ hG hup
++  have hxB : (x:ℂ)∈ball (x:ℂ) (ρ/2) := mem_ball_self (by positivity)
++  have hdc : ContinuousAt (deriv G) (x:ℂ) :=
++    ((hG.diff.deriv isOpen_ball).differentiableAt (isOpen_ball.mem_nhds hxB)).continuousAt
++  have hb : {z : ℂ | 0<(deriv G z).re}∩ball (x:ℂ) (ρ/2)∈𝓝 (x:ℂ) :=
++    inter_mem ((continuous_re.continuousAt.comp hdc).tendsto.eventually (lt_mem_nhds hpos.1)) (isOpen_ball.mem_nhds hxB)
++  obtain ⟨r,hr,hrB⟩ := Metric.mem_nhds_iff.1 hb
++  have hrpos (z : ℂ) (hz : z∈ball (x:ℂ) r) : 0<(deriv G z).re := (hrB hz).1
++  have hrsub : ball (x:ℂ) r⊆ball (x:ℂ) (ρ/2) := fun z hz => (hrB hz).2
++  let S := ball (x:ℂ) r∩H
++  have hS : IsOpen S := isOpen_ball.inter QuantumZipper.isOpen_H
++  have hSsub : S⊆H\K := fun z hz => ⟨hz.2,fun h => disjoint_left.1 hdis
++    (ball_subset_ball (by linarith) (hrsub hz.1)) h⟩
++  have hder (z : ℂ) (hz : z∈S) : deriv g z=deriv G z := by
++    have he : g =ᶠ[𝓝 z] G := (hS.eventually_mem hz).mono fun w hw => (hG.eqOn ⟨hrsub hw.1,hw.2⟩).symm
++    exact he.deriv_eq
++  let d := fun z => α z-(deriv G z).arg
++  have hSconn : IsPreconnected S := ((convex_ball _ _).inter (convex_halfSpace_gt Complex.imLm.isLinear 0)).isPreconnected
++  have hdc' : ContinuousOn d S := (ha.1.mono hSsub).sub (fun z hz =>
++    ((Complex.continuousAt_arg (Or.inl (hrpos z hz.1))).comp
++      (((hG.diff.deriv isOpen_ball).differentiableAt (isOpen_ball.mem_nhds (hrsub hz.1))).continuousAt)).continuousWithinAt)
++  have hTT : MapsTo d S N4_5.TT := by
++    intro z hz
++    have h := N4_5X.argOf_sub_mem_TT (ha.2 z (hSsub hz))
++    simpa only [d,hder z hz] using h
++  let z₀ : ℂ := (x:ℂ)+(r/2:ℝ)*I
++  have hz₀ : z₀∈S := by
++    refine ⟨?_,?_⟩
++    · rw [mem_ball,dist_eq_norm]
++      dsimp [z₀]
++      rw [add_sub_cancel_left,norm_mul,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by positivity : 0<r/2)]
++      linarith
++    · change 0<z₀.im
++      simp [z₀]
++      positivity
++  let c := d z₀
++  have hconst : ∀ z∈S,d z=c := fun z hz =>
++    hSconn.constant_of_mapsTo N4_5.isDiscrete_TT hdc' hTT hz hz₀
++  refine ⟨r,hr,c,hTT hz₀,fun y hy => ?_⟩
++  have hyC : (y:ℂ)∈ball (x:ℂ) r := by
++    rwa [mem_ball,dist_eq_norm,←Complex.ofReal_sub,Complex.norm_real,←dist_eq_norm]
++  have hreal : (deriv G y).im=0 := by
++    apply N4_5.im_deriv_eq_zero ((hG.diff.differentiableAt (isOpen_ball.mem_nhds (hrsub hyC))).hasDerivAt)
++    filter_upwards [Complex.continuous_ofReal.continuousAt.eventually_mem (isOpen_ball.mem_nhds (hrsub hyC))] with u hu
++    exact hG.real _ hu (by simp)
++  have harg : (deriv G y).arg=0 := by
++    have he : deriv G y=((deriv G y).re:ℂ) := Complex.ext rfl (by simp [hreal])
++    rw [he]
++    exact Complex.arg_ofReal_of_nonneg (hrpos _ hyC).le
++  have hlim : Tendsto (fun z => (deriv G z).arg) (𝓝[H] (y:ℂ)) (𝓝 0) := by
++    rw [←harg]
++    exact ((continuousAt_arg (Or.inl (hrpos _ hyC))).comp
++      (((hG.diff.deriv isOpen_ball).differentiableAt (isOpen_ball.mem_nhds (hrsub hyC))).continuousAt)).tendsto.mono_left nhdsWithin_le_nhds
++  have hmem : S∈𝓝[H] (y:ℂ) := inter_mem (mem_nhdsWithin_of_mem_nhds (isOpen_ball.mem_nhds hyC)) self_mem_nhdsWithin
++  have heq : α =ᶠ[𝓝[H] (y:ℂ)] fun z => (deriv G z).arg+c := (show ∀ᶠ z in 𝓝[H] (y:ℂ),z∈S from hmem).mono fun z hz => by
++    have he := hconst z hz
++    dsimp [d] at he
++    linarith
++  exact (by simpa using (hlim.add tendsto_const_nhds).congr' heq.symm :
++    Tendsto α (𝓝[H] (y:ℂ)) (𝓝 c))
++
++/-- The real boundary limit of the lift is constant throughout any
++connected interval of free real points. -/
++theorem free_interval_argument_constant {K : Set ℂ} {g : ℂ→ℂ} (hK : IsHPHull K) (hg : IsMapOut K g)
++    {α : ℂ→ℝ} (ha : Lift (H\K) g α) {J : Set ℝ} (hJ : IsPreconnected J)
++    (hne : J.Nonempty) (hfree : ∀ x∈J,∃ ρ>0,Disjoint (ball (x:ℂ) ρ) K) :
++    ∃ c∈N4_5.TT,∀ x∈J,Tendsto α (𝓝[H] (x:ℂ)) (𝓝 c) := by
++  let b (x : ℝ) := limUnder (𝓝[H] (x:ℂ)) α
++  have hloc (x : ℝ) (hx : x∈J) : ∃ r>0,∃ c∈N4_5.TT,∀ y∈ball x r,b y=c := by
++    obtain ⟨ρ,hρ,hdis⟩ := hfree x hx
++    obtain ⟨r,hr,c,hc,hlim⟩ := free_real_argument_local hK hg ha hρ hdis
++    refine ⟨r,hr,c,hc,fun y hy => ?_⟩
++    letI : (𝓝[H] (y:ℂ)).NeBot := N29_3R.neBot y
++    exact (hlim y hy).limUnder_eq
++  have hbc : ContinuousOn b J := by
++    intro x hx
++    obtain ⟨r,hr,c,hc,hEq⟩ := hloc x hx
++    have hmem : ball x r ∈ 𝓝 x := ball_mem_nhds x hr
++    have h : b =ᶠ[𝓝 x] fun _ => c := (show ∀ᶠ y in 𝓝 x,y∈ball x r from hmem).mono hEq
++    have hxc : b x=c := hEq x (mem_ball_self hr)
++    exact (continuousAt_const.congr h.symm).continuousWithinAt
++  have hTT : MapsTo b J N4_5.TT := by
++    intro x hx
++    obtain ⟨r,hr,c,hc,hEq⟩ := hloc x hx
++    rw [hEq x (mem_ball_self hr)]
++    exact hc
++  obtain ⟨x₀,hx₀⟩ := hne
++  refine ⟨b x₀,hTT hx₀,fun x hx => ?_⟩
++  have hEq : b x=b x₀ := hJ.constant_of_mapsTo N4_5.isDiscrete_TT hbc hTT hx hx₀
++  obtain ⟨ρ,hρ,hdis⟩ := hfree x hx
++  obtain ⟨r,hr,c,hc,hlim⟩ := free_real_argument_local hK hg ha hρ hdis
++  letI : (𝓝[H] (x:ℂ)).NeBot := N29_3R.neBot x
++  have hh := hlim x (mem_ball_self hr)
++  have hxc : b x=c := hh.limUnder_eq
++  rw [←hEq,hxc]
++  exact hh
++
++/-- On an unbounded free real interval, normalization at infinity forces
++the literal derivative argument to have boundary limit zero. -/
++theorem free_ray_argument_zero {K : Set ℂ} {g : ℂ→ℂ} (hK : IsHPHull K) (hg : IsMapOut K g)
++    {α : ℂ→ℝ} (ha : Lift (H\K) g α)
++    (hInf : Tendsto α (cocompact ℂ ⊓ Filter.principal (H\K)) (𝓝 0))
++    {J : Set ℝ} (hJ : IsPreconnected J)
++    (hfree : ∀ x∈J,∃ ρ>0,Disjoint (ball (x:ℂ) ρ) K)
++    (hunb : ∀ B : ℝ,∃ x∈J,B < |x|) :
++    ∀ x∈J,Tendsto α (𝓝[H] (x:ℂ)) (𝓝 0) := by
++  obtain ⟨x₀,hx₀,-⟩ := hunb 0
++  obtain ⟨c,hc,hlim⟩ := free_interval_argument_constant hK hg ha hJ ⟨x₀,hx₀⟩ hfree
++  have hev : ∀ᶠ z in cocompact ℂ ⊓ Filter.principal (H\K), α z∈Ioo (-Real.pi) Real.pi :=
++    hInf.eventually (Ioo_mem_nhds (by linarith [Real.pi_pos]) Real.pi_pos)
++  obtain ⟨V,hV,W,hW,hVW⟩ := mem_inf_iff_superset.1 hev
++  obtain ⟨R,hR⟩ := Metric.closedBall_compl_subset_of_mem_cocompact hV (0:ℂ)
++  have hWsub : H\K⊆W := mem_principal.1 hW
++  obtain ⟨x,hx,hxR⟩ := hunb R
++  obtain ⟨ρ,hρ,hdis⟩ := hfree x hx
++  have hxC : (x:ℂ)∈(closedBall (0:ℂ) R)ᶜ := by
++    rw [mem_compl_iff,mem_closedBall,dist_zero_right,Complex.norm_real,Real.norm_eq_abs]
++    exact not_le.2 hxR
++  have hA : (closedBall (0:ℂ) R)ᶜ∩ball (x:ℂ) ρ∈𝓝 (x:ℂ) :=
++    inter_mem (isClosed_closedBall.isOpen_compl.mem_nhds hxC) (ball_mem_nhds _ hρ)
++  have hα : ∀ᶠ z in 𝓝[H] (x:ℂ), α z∈Icc (-Real.pi) Real.pi := by
++    have hn : ∀ᶠ z in 𝓝[H] (x:ℂ),z∈H := self_mem_nhdsWithin
++    filter_upwards [nhdsWithin_le_nhds hA,hn] with z hz hzH
++    exact Ioo_subset_Icc_self (hVW ⟨hR hz.1,hWsub ⟨hzH,fun h => disjoint_left.1 hdis hz.2 h⟩⟩)
++  letI : (𝓝[H] (x:ℂ)).NeBot := N29_3R.neBot x
++  have hcsmall := isClosed_Icc.mem_of_tendsto (hlim x hx) hα
++  have hc0 : c=0 := by
++    obtain ⟨n,he⟩ := hc
++    have he' : (n:ℝ)*(2*Real.pi)=c := by simpa [zsmul_eq_mul] using he
++    by_contra hn
++    have hn' : n≠0 := fun h => hn (by simpa [h] using he'.symm)
++    have habs : 1≤|(n:ℝ)| := by rw [←Int.cast_abs]; exact_mod_cast Int.one_le_abs hn'
++    have hbound : |c|≤Real.pi := abs_le.2 hcsmall
++    rw [←he',abs_mul,abs_of_pos (by positivity : 0<2*Real.pi)] at hbound
++    nlinarith [Real.pi_pos]
++  simpa [hc0] using hlim
++
++end IGBlueprint.Lib.N59_2

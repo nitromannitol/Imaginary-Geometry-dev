@@ -1,0 +1,409 @@
+commit 4735f14393b810a91a906684c6f17e4101c4d3ee
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:34:13 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:34:13 2026 -0500
+
+    Read the stopped field and select physical records for the landing corridor.
+
+diff --git a/IGBlueprint/Lib/N15_4AmbientRecords.lean b/IGBlueprint/Lib/N15_4AmbientRecords.lean
+new file mode 100644
+index 0000000..6584872
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4AmbientRecords.lean
+@@ -0,0 +1,71 @@
++import IGBlueprint.Lib.N5_2CenterField
++import IGBlueprint.Lib.N15_4ActualLines
++import IGBlueprint.Lib.N5_2FixedGraph
++import IGBlueprint.Lib.N5_4GraphLaw
++import IGBlueprint.Lib.N5_2PhysicalCapFamily
++import IGBlueprint.Lib.N5_2FiniteSimple
++import IGBlueprint.Lib.N21_2FieldSequence
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 N4_1 N5_2L
++
++/-- The actual original boundary line has all the fixed physical launch
++records on a single conull event, ready to disintegrate at the test stop. -/
++theorem ambient_records {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {k : ℝ} (hk : flowing k) (h41 : N4_6.Launch41 k) {D : Steps} (hw : (D.word k 0 0).ready)
++    {H : Ω→HField} {C : Ω→Curve} (hC : BoundaryLine k D 0 0 P H C) :
++    ∃ Fset : Set {N : Nest // N.valid},Fset.Countable ∧
++      (∀ N : {N : Nest // N.valid},∀ K V : Set (closure half),IsCompact K → IsOpen V →
++        K⊆innerRelative N.val → outerRelative N.val⊆V →
++        ∃ M∈Fset,K⊆innerRelative M.val ∧ outerRelative M.val⊆V) ∧
++      ∃ G : (N : Fset)→Fld N.val.val.middle.inside→Curve,
++        (∀ N : Fset,∀ A : Launch,A.valid N.val.val → (⟨D.word k 0 0,id,fun _=>0⟩ : Launch).matchesOn N.val.val k A →
++          ∀ᵐ H ∂A.word.field k,G N (A.localField N.val.val k H)=A.segment N.val.val (graphPath k A.word H)) ∧
++        ∀ᵐ ω ∂P,(C ω).Simple ∧ (C ω).start=pt 0 ∧ (C ω).trace⊆closure half ∧
++          ∀ N : Fset,G N ((⟨D.word k 0 0,id,fun _=>0⟩ : Launch).localField N.val.val k (H ω))=
++            (⟨D.word k 0 0,id,fun _=>0⟩ : Launch).segment N.val.val (C ω) := by
++  let w := D.word k 0 0
++  obtain ⟨H',hT,hP⟩ := pathOf_boundary_all hk.1 hC
++  have he : H'=H := by
++    funext ω
++    rw [translate_eq_pullAdd (hT ω)]
++    simp only [Complex.ofReal_zero,add_zero,zero_mul]
++    rw [N4_6.pullAdd_id le_rfl _ (fun _=>rfl)]
++    exact N21_2.restrictField_self _
++  have hpair : PathOf k w P H C := by
++    unfold PathOf at hP ⊢
++    rw [he] at hP
++    simpa only [N7_1L.map_translate_zero] using hP
++  have hHlaw : P.map H=w.field k := by
++    rw [←paired_snd' hk.1 hw.1,←hpair.2,AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable hpair.1]
++    rfl
++  have hClaw : P.map C=chordal k w := by
++    rw [←N4_5ZT.paired_fst hk.1 hw.1,←hpair.2,AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable hpair.1]
++    rfl
++  have hgraph := (N5_4.fieldGraph_graphPath hk.1 hw.1).2
++  rw [←hpair.2] at hgraph
++  have hgraph' : ∀ᵐ ω ∂P,graphPath k w (H ω)=C ω := ae_of_ae_map hpair.1 hgraph
++  obtain ⟨Fset,hFc,hF⟩ := countable_physical_nests
++  letI : Countable Fset := hFc.to_subtype
++  let A : Launch := ⟨w,id,fun _=>0⟩
++  have hG (N : Fset) := fixed_ambient_graph hk.1 h41 N.val.property hw
++  choose G hGm hGA hGB using hG
++  have hR : ∀ᵐ H ∂w.field k,∀ N : Fset,G N (A.localField N.val.val k H)=A.segment N.val.val (graphPath k w H) := by
++    rw [ae_all_iff]
++    intro N
++    exact hGB N A (launch_valid_id N.val.property hw) (fun t ht=>⟨Iff.rfl,⟨0,tendsto_const_nhds,tendsto_const_nhds⟩,fun _=>rfl⟩)
++  rw [←hHlaw] at hR
++  have hR' := ae_of_ae_map hpair.1.snd hR
++  have hgeom : ∀ᵐ c ∂chordal k w,c.Simple ∧ c.start=pt 0 ∧ c.trace⊆closure half := by
++    filter_upwards [ae_chordal_simple_ready hk hw,N4_3Start.ae_start hk.1 hw.1 (PathMeasurable.aemeasurable_path hk.1 hw.1),N3_2.ae_trace hk.1 hw.1] with c hs h0 hH
++    exact ⟨hs,by simpa [realPt] using h0,hH⟩
++  rw [←hClaw] at hgeom
++  refine ⟨Fset,hFc,hF,G,hGB,?_⟩
++  filter_upwards [ae_of_ae_map hpair.1.fst hgeom,hgraph',hR'] with ω hω hgraph hR
++  exact ⟨hω.1,hω.2.1,hω.2.2,fun N=>hgraph ▸ hR N⟩
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4BufferedPrefix.lean b/IGBlueprint/Lib/N15_4BufferedPrefix.lean
+new file mode 100644
+index 0000000..7617709
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4BufferedPrefix.lean
+@@ -0,0 +1,44 @@
++import IGBlueprint.Lib.N5_2ConnectedPrefix
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2
++
++/-- If every proper point of a mapped local prefix belongs to the actual
++simple original curve, then its endpoint belongs as well and the original
++prefix is contained in the mapped prefix. The proper-point premise is
++provided by the fixed buffered launch records. -/
++theorem bounded_prefix_of_records {C D : Curve} (hC : C.Simple) {F : SphereMap}
++    (hF : ContinuousOn F (closure half)) (hD : D.trace⊆closure half)
++    (hstart : F D.start=C.start) {t : ℝ} (ht : t∈Ioc (0:ℝ) 1) {U : Set Sph}
++    (hpoint : ∀ r∈Ico 0 t,F (D.run r)∈C.trace)
++    (hU : ∀ r∈Icc 0 t,F (D.run r)∈U) :
++    ∃ s∈unitInterval,C.run s=F (D.run t) ∧ C.run '' Icc 0 s⊆U := by
++  have hc : ContinuousOn (F ∘ D.run) unitInterval :=
++    hF.comp (N17_2Window.continuous_run D).continuousOn (fun r hr=>hD ⟨r,hr,rfl⟩)
++  have htI : t∈unitInterval := ⟨ht.1.le,ht.2⟩
++  have htcl : t∈closure (Ico 0 t) := by rw [closure_Ico ht.1.ne]; exact ⟨ht.1.le,le_rfl⟩
++  haveI : (𝓝[Ico 0 t] t).NeBot := mem_closure_iff_nhdsWithin_neBot.1 htcl
++  have hh : F (D.run t)∈C.trace := by
++    have hlim := (hc t htI).tendsto.mono_left (nhdsWithin_mono _ (show Ico 0 t⊆unitInterval from fun r hr=>⟨hr.1,hr.2.le.trans ht.2⟩))
++    exact (N4_1.isCompact_trace C).isClosed.mem_of_tendsto hlim
++      (eventually_nhdsWithin_of_forall fun r hr=>hpoint r hr)
++  obtain ⟨s,hs,hse⟩ := hh
++  let E := (F ∘ D.run) '' Icc 0 t
++  have hpre : IsPreconnected E := isPreconnected_Icc.image _ (hc.mono (fun r hr=>⟨hr.1,hr.2.trans ht.2⟩))
++  have hsub : E⊆C.trace := by
++    rintro _ ⟨r,hr,rfl⟩
++    rcases hr.2.eq_or_lt with rfl|hr'
++    · exact ⟨s,hs,hse⟩
++    · exact hpoint r ⟨hr.1,hr'⟩
++  have h0 : C.start∈E := ⟨0,⟨le_rfl,ht.1.le⟩,hstart⟩
++  have hEnd : C.run s∈E := ⟨t,⟨ht.1.le,le_rfl⟩,hse.symm⟩
++  have hp := prefix_subset_of_connected hC hpre hsub h0 hs hEnd
++  refine ⟨s,hs,hse,hp.trans ?_⟩
++  rintro _ ⟨r,hr,rfl⟩
++  exact hU r hr
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4ChartReflection.lean b/IGBlueprint/Lib/N15_4ChartReflection.lean
+new file mode 100644
+index 0000000..97124ae
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4ChartReflection.lean
+@@ -0,0 +1,84 @@
++import InteractingSLE.Spec.Supplement.R6RefPhase
++import IGBlueprint.Lib.N4_6PositiveReal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++
++namespace IGBlueprint.Lib.N15_4
++open QuantumZipper (H Hbar)
++open QuantumZipper.CA (schwarzReflect)
++open InteractingSLE.R16
++
++/-- A conformal chart of the half-plane that is real on a genuine open
++base interval has one holomorphic reflection on an open neighborhood of
++that interval, with a positive real derivative and injectivity up to the base. -/
++theorem chart_reflection {F : ℂ→ℂ} (hFd : DifferentiableOn ℂ F H)
++    (hFc : ContinuousOn F Hbar) (hFi : InjOn F H) (hFH : MapsTo F H H)
++    {l r : ℝ} (hreal : ∀ x∈Ioo l r,(F x).im=0) :
++    let g := schwarzReflect F
++    ∃ U : Set ℂ,IsOpen U ∧ DifferentiableOn ℂ g U ∧
++      (∀ z : ℂ,0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r) → z∈U) ∧
++      InjOn g {z : ℂ | 0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r)} ∧
++      StrictMonoOn (fun x : ℝ=>(g x).re) (Ioo l r) ∧
++      (∀ x∈Ioo l r,∃ d : ℝ,0<d ∧ deriv g x=d) ∧ EqOn g F Hbar := by
++  intro g
++  let R (x : ℝ) := min (x-l) (r-x)/2
++  let U := H ∪ ⋃ x : Ioo l r,ball (x.val:ℂ) (R x.val)
++  have hRpos (x : ℝ) (hx : x∈Ioo l r) : 0<R x := div_pos (lt_min (sub_pos.mpr hx.1) (sub_pos.mpr hx.2)) (by norm_num)
++  have hU : IsOpen U := QuantumZipper.isOpen_H.union (isOpen_iUnion fun _=>isOpen_ball)
++  have hEq : EqOn g F Hbar := fun z hz=>if_pos hz
++  have hRBC (x : ℝ) (hx : x∈Ioo l r) : IsRealBoundaryConformal F x (R x) := by
++    refine ⟨hFd.mono inter_subset_left,hFc.mono inter_subset_left,?_,hFH.mono_left inter_subset_left,hFi.mono inter_subset_left⟩
++    intro z hz him
++    have hzreal : z=(z.re:ℂ) := Complex.ext rfl (by simp [him])
++    have hzr : |z.re-x|<R x := by rwa [hzreal,mem_ball,dist_eq_norm,←Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs] at hz
++    dsimp [R] at hzr
++    rw [hzreal]
++    exact hreal _ ⟨by linarith [hx.1,(abs_lt.mp hzr).1,min_le_left (x-l) (r-x)],by linarith [hx.2,(abs_lt.mp hzr).2,min_le_right (x-l) (r-x)]⟩
++  have hgd : DifferentiableOn ℂ g U := by
++    intro z hz
++    rcases hz with hz|hz
++    · have he : g=ᶠ[𝓝 z] F := by
++        filter_upwards [QuantumZipper.isOpen_H.mem_nhds hz] with w hw
++        exact hEq (show 0<w.im from hw).le
++      exact ((hFd.differentiableAt (QuantumZipper.isOpen_H.mem_nhds hz)).congr_of_eventuallyEq he).differentiableWithinAt
++    · obtain ⟨x,hx⟩ := mem_iUnion.1 hz
++      exact ((hRBC x x.property).differentiableOn_schwarzReflect.differentiableAt (isOpen_ball.mem_nhds hx)).differentiableWithinAt
++  have hsub (z : ℂ) (hz : 0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r)) : z∈U := by
++    rcases hz with hz|⟨hz,hzr⟩
++    · exact Or.inl hz
++    · right
++      have he : z=(z.re:ℂ) := Complex.ext rfl (by simp [hz])
++      refine mem_iUnion.2 ⟨⟨z.re,hzr⟩,?_⟩
++      change z∈ball (z.re:ℂ) (R z.re)
++      rw [mem_ball,dist_eq_norm,show z-(z.re:ℂ)=0 by exact sub_eq_zero.mpr he,norm_zero]
++      exact hRpos _ hzr
++  have hder (x : ℝ) (hx : x∈Ioo l r) : ∃ d : ℝ,0<d ∧ deriv g x=d := by
++    have h := (hRBC x hx).deriv_schwarzReflect_pos (mem_ball_self (hRpos x hx))
++    exact ⟨(deriv g x).re,h.2,Complex.ext rfl (by simpa using h.1)⟩
++  have hdreal (x : ℝ) (hx : x∈Ioo l r) : HasDerivAt (fun x : ℝ=>(g x).re) (deriv g x).re x :=
++    ((hgd.differentiableAt (hU.mem_nhds (hsub x (Or.inr ⟨by simp,by simpa using hx⟩)))).hasDerivAt).real_of_complex
++  have hmono : StrictMonoOn (fun x : ℝ=>(g x).re) (Ioo l r) := by
++    apply strictMonoOn_of_deriv_pos (convex_Ioo _ _) (fun x hx=>(hdreal x hx).continuousAt.continuousWithinAt)
++    intro x hx
++    have hx' := interior_subset hx
++    obtain ⟨d,hd,hde⟩ := hder x hx'
++    rw [(hdreal x hx').deriv,hde,Complex.ofReal_re]
++    exact hd
++  have hgH (z : ℂ) (hz : 0<z.im) : g z∈H := by rw [hEq hz.le]; exact hFH hz
++  have hgR (z : ℂ) (hz : z.im=0) (hzr : z.re∈Ioo l r) : (g z).im=0 := by
++    have he : z=(z.re:ℂ) := Complex.ext rfl (by simp [hz])
++    rw [hEq hz.ge,he]; exact hreal _ hzr
++  refine ⟨U,hU,hgd,hsub,?_,hmono,hder,hEq⟩
++  intro z hz w hw he
++  rcases hz with hz|⟨hz,hzr⟩ <;> rcases hw with hw|⟨hw,hwr⟩
++  · rw [hEq hz.le,hEq hw.le] at he; exact hFi hz hw he
++  · have h : 0<(g z).im := hgH z hz; rw [he,hgR w hw hwr] at h; exact False.elim (lt_irrefl _ h)
++  · have h : 0<(g w).im := hgH w hw; rw [←he,hgR z hz hzr] at h; exact False.elim (lt_irrefl _ h)
++  · have hzr' : z=(z.re:ℂ) := Complex.ext rfl (by simp [hz])
++    have hwr' : w=(w.re:ℂ) := Complex.ext rfl (by simp [hw])
++    rw [hzr',hwr'] at he ⊢
++    exact congrArg Complex.ofReal (hmono.injOn hzr hwr (congrArg Complex.re he))
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4CrosscutTube.lean b/IGBlueprint/Lib/N15_4CrosscutTube.lean
+new file mode 100644
+index 0000000..48adadf
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4CrosscutTube.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N4_5B
++import IGBlueprint.Lib.N17_2Far
++import IGBlueprint.Lib.N4_1Meas
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint
++open QuantumZipper (H Hbar)
++
++/-- A finite simple chart access yields the exact spherical crosscut and an
++open receiving tube whose finite closed-half-plane points obey the strict
++physical height constraint. -/
++theorem crosscut_tube {γ : ℝ→ℂ} (hγ : ContinuousOn γ unitInterval) (hi : InjOn γ unitInterval)
++    (h0 : γ 0=0) {p : ℝ} (h1 : γ 1=(p:ℂ)) (hH : MapsTo γ (Ioo 0 1) H)
++    {F : ℂ→ℂ} (hF : ContinuousOn F Hbar) {h H₀ : ℝ} (hh : h<H₀)
++    (hpre : ∀ s∈unitInterval,(F (γ s)).im ≤ h) :
++    ∃ c : Curve,Crosscut half c ∧ c.start=pt 0 ∧ c.finish=realPt p ∧
++      ∃ T : Region,IsOpen T ∧ c.trace⊆T ∧ T⊆pt '' (univ : Set ℂ) ∧
++        ∀ z∈Hbar,pt z∈T → (F z).im<H₀ := by
++  have hγH : MapsTo γ unitInterval Hbar := by
++    intro s hs
++    rcases hs.1.eq_or_lt with he|hpos
++    · rw [←he,h0]; simp [Hbar]
++    rcases hs.2.eq_or_lt with he|hlt
++    · rw [he,h1]; simp [Hbar]
++    · exact le_of_lt (show 0<(γ s).im from hH ⟨hpos,hlt⟩)
++  let R : RawCurve := ⟨fun s=>pt (γ s),OnePoint.continuous_coe.comp (continuousOn_iff_continuous_restrict.1 hγ)⟩
++  let c := Curve.ofRaw R
++  have hRi : Function.Injective R := fun s t he=>Subtype.ext (hi s.property t.property (OnePoint.coe_injective he))
++  have hc0 : c.start=pt 0 := by rw [N4_3Rep.start_ofRaw]; exact congrArg pt h0
++  have hc1 : c.finish=realPt p := by rw [N4_3Rep.finish_ofRaw]; exact congrArg pt h1
++  have hc : Crosscut half c := by
++    refine ⟨N4_5B.simple_ofRaw hRi,?_,?_,?_⟩
++    · change (Curve.ofRaw R).openTrace⊆half
++      rw [N4_5B.openTrace_ofRaw hRi]
++      rintro _ ⟨s,hs,rfl⟩
++      exact ⟨γ s,hH hs,rfl⟩
++    · rw [hc0]; exact N17_2Far.pt_real_mem 0
++    · rw [hc1]; exact N17_2Far.pt_real_mem p
++  have hFc : Continuous (fun z : Hbar => (F z).im) :=
++    continuous_im.comp (continuousOn_iff_continuous_restrict.1 hF)
++  have hOpen : IsOpen {z : Hbar | (F z).im<H₀} := isOpen_lt hFc continuous_const
++  obtain ⟨O,hO,hEq⟩ := isOpen_induced_iff.1 hOpen
++  let T : Region := pt '' O
++  refine ⟨c,hc,hc0,hc1,T,OnePoint.isOpenMap_coe O hO,?_,image_mono (subset_univ _),?_⟩
++  · change (Curve.ofRaw R).trace⊆T
++    rw [N4_1.trace_ofRaw]
++    rintro _ ⟨s,rfl⟩
++    refine ⟨γ s,?_,rfl⟩
++    have he : (⟨γ s,hγH s.property⟩ : Hbar) ∈ {z : Hbar | (F z).im<H₀} := (hpre s s.property).trans_lt hh
++    rw [←hEq] at he
++    exact he
++  · intro z hz hzT
++    obtain ⟨w,hw,he⟩ := hzT
++    have hzO : z∈O := OnePoint.coe_injective he ▸ hw
++    have hmem : (⟨z,hz⟩ : Hbar)∈Subtype.val ⁻¹' O := hzO
++    rw [hEq] at hmem
++    exact hmem
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4SelectBuffer.lean b/IGBlueprint/Lib/N15_4SelectBuffer.lean
+new file mode 100644
+index 0000000..395c958
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4SelectBuffer.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N15_4PhysicalBuffer
++import IGBlueprint.Lib.N5_2PhysicalCapFamily
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 N4_1
++open QuantumZipper (Hbar)
++
++/-- Once a compact physical prefix has one buffered nest, a fixed countable
++family supplies a nest inside the same relative open safe region. -/
++theorem select_physical_buffer {Fset : Set {N : Nest // N.valid}}
++    (hF : ∀ N : {N : Nest // N.valid},∀ K V : Set (closure half),IsCompact K → IsOpen V →
++      K⊆innerRelative N.val → outerRelative N.val⊆V →
++      ∃ M∈Fset,K⊆innerRelative M.val ∧ outerRelative M.val⊆V)
++    {L : Set Sph} (hL : IsCompact L) {V : Set (closure half)} (hV : IsOpen V)
++    {D : Nest} (hD : D.valid)
++    (hKD : L⊆closure (onSphere D.inner.inside)\D.inner.edge.trace) (hDV : outerRelative D⊆V) :
++    ∃ N∈Fset,L⊆closure (onSphere N.val.inner.inside)\N.val.inner.edge.trace ∧ outerRelative N.val⊆V := by
++  let J : Set (closure half) := Subtype.val ⁻¹' L
++  haveI : CompactSpace (closure half : Set Sph) := isCompact_iff_compactSpace.1 (isClosed_closure.isCompact)
++  have hJ : IsCompact J := (hL.isClosed.preimage continuous_subtype_val).isCompact
++  have hD' : closure (onSphere D.inner.inside)⊆closure half := closure_mono (fun z hz=>by
++    obtain ⟨w,hw,rfl⟩ := hz
++    exact ⟨w,inside_le_hWin hD.1 hw,rfl⟩)
++  have hI : J⊆innerRelative D := fun z hz=>innerRelative_of_mem hD (hKD hz).1 (hKD hz).2
++  obtain ⟨N,hN,hJN,hNV⟩ := hF ⟨D,hD⟩ J V hJ hV hI hDV
++  refine ⟨N,hN,?_,hNV⟩
++  intro z hz
++  have hzh : z∈closure half := hD' (hKD hz).1
++  have he := hJN (show (⟨z,hzh⟩:closure half)∈J from hz)
++  exact ⟨(show (⟨z,hzh⟩ : closure half)∈Subtype.val ⁻¹' closure (onSphere N.val.inner.inside) from interior_subset he.1),he.2⟩
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4StoppedActive.lean b/IGBlueprint/Lib/N15_4StoppedActive.lean
+new file mode 100644
+index 0000000..b8d3c5d
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4StoppedActive.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N15_4StoppedField
++import IGBlueprint.Lib.N4_6RestartGen
++import IGBlueprint.Lib.N4_6Active
++import IGBlueprint.Lib.N5_2PocketField
++import IGBlueprint.Lib.N37_3Kern0
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE N2_3KK N4_6RestartGen N5_2 N15_1M
++open InteractingSLE.LocalExt InteractingSLE.Sec7
++
++/-- The actual fixed stopped stage transports the original field under its
++conditional kernel to a GFF with the current restarted word's boundary datum. -/
++theorem ae_stopped_active {Ω : Type} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℝ} (hk : 0<k) {w : Word}
++    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {VL : Fin w.left.length → ℝ≥0 → Ω → ℝ}
++    {VR : Fin w.right.length → ℝ≥0 → Ω → ℝ} {B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {H₀ : Ω → HField}
++    (hC : IsOptionalHullCoupling k w.xL w.xR w.ρL w.ρR P F W VL VR B ζ H₀)
++    (hX : IsMeasurableKilledDriving W VL VR ζ) {T : Ω → ℝ≥0}
++    (hT : IsStoppingTime (drivingFiltration P hX) fun ω => (T ω : WithTop ℝ≥0)) :
++    ∀ᵐ ω₀ ∂P, (T ω₀ : ℝ≥0∞)<ζ ω₀ →
++      let a := stageOfC w W VL VR ζ ω₀
++      let d := wordSteps k (a.reword w (T ω₀))
++      IsGFFWithBoundaryData (condExpKernel P hT.measurableSpace ω₀)
++        (fun ω=>a.active k (H₀ ω) (T ω₀)) d.value d.changes := by
++  obtain ⟨K,hKm,hK,hG⟩ := stopped_chart_field hk hC hX hT
++  filter_upwards [hK,hG,ae_good_stageOfC hk hC,hC.1.2.2.2.2] with ω₀ hKω hGω hg hp ht
++  let a := stageOfC w W VL VR ζ ω₀
++  let v := a.reword w (T ω₀)
++  have hf : (fun ω=>restartField k (H₀ ω,K ω₀))=(fun ω=>a.active k (H₀ ω) (T ω₀)) := by
++    funext ω
++    rw [hKω ht]
++    exact N4_6Active.restartField_eq_active (H₀ ω) hp hg ht
++  obtain ⟨hW,hL,hR⟩ := hg.2.2 (T ω₀) ht
++  have eL : (fun i=>a.toDrive.left w i (T ω₀)-a.W (T ω₀))=
++      fun i=>VL i (T ω₀) ω₀-W (T ω₀) ω₀ := funext fun i=>congrArg₂ (·-·) (hL i) hW
++  have eR : (fun j=>a.toDrive.right w j (T ω₀)-a.W (T ω₀))=
++      fun j=>VR j (T ω₀) ω₀-W (T ω₀) ω₀ := funext fun j=>congrArg₂ (·-·) (hR j) hW
++  have hv : v.heights k=forceBoundaryData k w.ρL w.ρR
++      (fun i=>a.toDrive.left w i (T ω₀)-a.W (T ω₀))
++      (fun j=>a.toDrive.right w j (T ω₀)-a.W (T ω₀)) := by
++    funext x
++    exact InteractingSLE.Restart.RetAux79.forceBoundaryData_eq_of_cast length_left_rw length_right_rw
++      (fun i=>ρL_rw i) (fun j=>ρR_rw j) (fun i=>xL_rw i) (fun j=>xR_rw j) x
++  have hM : v.marks=forceJumpSet (fun i=>a.toDrive.left w i (T ω₀)-a.W (T ω₀))
++      (fun j=>a.toDrive.right w j (T ω₀)-a.W (T ω₀)) := by
++    ext x
++    change x∈insert 0 (range v.xL ∪ range v.xR) ↔ x∈insert 0 (range _ ∪ range _)
++    simp only [mem_insert_iff,mem_union,mem_range]
++    constructor
++    · rintro (h|⟨i,h⟩|⟨j,h⟩)
++      · exact Or.inl h
++      · exact Or.inr (Or.inl ⟨Fin.cast length_left_rw i,(xL_rw i).symm.trans h⟩)
++      · exact Or.inr (Or.inr ⟨Fin.cast length_right_rw j,(xR_rw j).symm.trans h⟩)
++    · rintro (h|⟨i,h⟩|⟨j,h⟩)
++      · exact Or.inl h
++      · exact Or.inr (Or.inl ⟨Fin.cast length_left_rw.symm i,by simpa only [v,xL_rw,Fin.cast_cast,Fin.cast_eq_self] using h⟩)
++      · exact Or.inr (Or.inr ⟨Fin.cast length_right_rw.symm j,by simpa only [v,xR_rw,Fin.cast_cast,Fin.cast_eq_self] using h⟩)
++  change IsGFFWithBoundaryData _ _ (v.heights k) ((wordSteps k v).changes:Set ℝ)
++  rw [←hf,wordSteps_marks,hv,hM,eL,eR]
++  exact hGω ht
++
++end IGBlueprint.Lib.N15_4

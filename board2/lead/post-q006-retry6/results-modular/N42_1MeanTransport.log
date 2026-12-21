@@ -1,0 +1,57 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1MeanTransport.lean:32:81: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ), x ∂gaussianReal ?m.146 ?m.147
+in the target expression
+  ∫ (y : ℝ), id y ∂gaussianReal (m φ) v = m φ
+
+U : Window
+P : Measure (Fld U)
+inst✝ : IsProbabilityMeasure P
+m : Fld U
+φ : Test U
+v : ℝ≥0
+h : Measure.map (fun g => g φ) P = gaussianReal (m φ) v
+hm : Measurable fun g => g φ
+hg : HasGaussianLaw (fun g => g φ) P
+⊢ ∫ (y : ℝ), id y ∂gaussianReal (m φ) v = m φ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1MeanTransport.lean:46:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  M φ
+in the target expression
+  M φ = (pullAdd V f b m) φ
+
+U V : Window
+f : ℂ → ℂ
+b : ℂ → ℝ
+hd : DifferentiableOn ℂ f (points V)
+hi : InjOn f (points V)
+hm : MapsTo f (points V) (points U)
+hb : ContinuousOn b (points V)
+P : Measure (Fld U)
+inst✝ : IsProbabilityMeasure P
+m : Fld U
+M : Fld V
+hP : ∀ (ψ : Test U), Integrable (fun g => g ψ) P ∧ ∫ (g : Fld U), g ψ ∂P = m ψ
+hM : ∀ (φ : Test V), M φ = ∫ (g : Fld U), (pullAdd V f b g) φ ∂P
+Q : Test V → Test U
+hs : ∀ (φ : Test V), tsupport ⇑(Q φ) ⊆ f '' points V
+he : ∀ (h : Fld U) (φ : Test V), (pullAdd V f b h) φ = h (Q φ) + ∫ (z : ℂ), b z * φ z
+hint : ∀ (a : ℂ → ℝ) (φ : Test V), ∫ (y : ℂ), a y * (Q φ) y = ∫ (z : ℂ), a (f z) * φ z
+hj : ∀ (φ : Test V), ∀ z ∈ points V, (Q φ) (f z) * ‖deriv f z‖ ^ 2 = φ z
+φ : TestFunction V ℝ ⊤
+hv : (fun g => (pullAdd V f b g) φ) = fun g => g (Q φ) + ∫ (z : ℂ), b z * φ z
+⊢ M φ = (pullAdd V f b m) φ
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    M
+  has type
+    Fld V
+  but is expected to have type
+    TestFunction V ℝ ⊤ →L[ℝ] ℝ
+  in the application
+    ⇑M
+'IGBlueprint.Lib.N42_1MeanTransport.integral_of_scalar_law' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1MeanTransport.mean_read' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,31 @@
+[ig-lead 0ed8c9c5] Identify the physical stopped mean and Gaussian covariance with quantitative entrance point bounds.
+ Date: Sun Dec 20 03:32:09 2026 -0500
+ 5 files changed, 367 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2GivenCondDistrib.lean
+ create mode 100644 IGBlueprint/Lib/N21_2MeanRep.lean
+ create mode 100644 IGBlueprint/Lib/N21_2NearZeroNorm.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PhysicalStoppedGaussian.lean
+ create mode 100644 IGBlueprint/Lib/N21_2TraceHardy.lean
+[ig-lead cbd7c727] Read actual force marks and ordinary driver measurably
+ Date: Sun Dec 20 03:30:35 2026 -0500
+ 3 files changed, 319 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ObservedDeriv.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ObservedMark.lean
+ create mode 100644 IGBlueprint/Lib/N29_4OrdinaryDriverAdapted.lean
+[ig-lead 677b76b3] Recover constant integer shift in the initial sigma field
+ Date: Sun Dec 20 03:30:35 2026 -0500
+ 5 files changed, 499 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ObservedShift.lean
+ create mode 100644 IGBlueprint/Lib/N29_4RightEndRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftFormula.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftLocalize.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftMeasurable.lean
+[ig-lead 5ec278c5] Localize shifted bracket family on initial magnitude events
+ Date: Sun Dec 20 03:34:08 2026 -0500
+ 1 file changed, 58 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftBoundedFamily.lean
+[ig-lead 1c9d08ad] Provide continuous bounded adapted mixed coefficient at safe stops
+ Date: Sun Dec 20 03:34:08 2026 -0500
+ 2 files changed, 225 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4MixedCoefficient.lean
+ create mode 100644 IGBlueprint/Lib/N29_4StoppedAdapted.lean

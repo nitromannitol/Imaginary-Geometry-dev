@@ -1,0 +1,27 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1ChainExtension.lean:39:8: error: Type mismatch
+  add_le_add_left (dist_triangle ?m.310 ?m.311 ?m.312) ?m.313
+has type
+  dist ?m.310 ?m.312 + ?m.313 ≤ dist ?m.310 ?m.311 + dist ?m.311 ?m.312 + ?m.313
+but is expected to have type
+  dist (F x) (f (a n x)) + dist (f (a n x)) (F y) ≤
+    dist (F x) (f (a n x)) + (dist (f (a n x)) (f (a n y)) + dist (f (a n y)) (F y))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1ChainExtension.lean:56:6: error: Application type mismatch: The argument
+  Eventually.of_forall fun n => ha n x
+has type
+  ∀ᶠ (x_1 : ℕ) in ?m.570, a x_1 x ∈ A
+but is expected to have type
+  Tendsto ?m.567 ?m.564 (𝓝 ?m.563)
+in the application
+  tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within ?m.567 (Eventually.of_forall fun n => ha n x)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1ChainExtension.lean:55:72: error: Application type mismatch: The argument
+  ha0
+has type
+  Tendsto (fun n => a n x) atTop (𝓝 x)
+of sort `Prop` but is expected to have type
+  ?m.561 → ?m.560
+of sort `Type (max ?u.341 ?u.342)` in the application
+  tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within ha0
+'IGBlueprint.Lib.N76_1ChainExtension.exists_extension' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

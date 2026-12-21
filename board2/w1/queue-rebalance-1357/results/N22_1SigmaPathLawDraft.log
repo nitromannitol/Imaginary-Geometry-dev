@@ -1,0 +1,2 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SigmaPathLawDraft.lean:29:8: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `B ?n ?a✝` is a value of type
+  Prop

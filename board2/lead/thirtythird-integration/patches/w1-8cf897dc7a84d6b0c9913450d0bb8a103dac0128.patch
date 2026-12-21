@@ -1,0 +1,603 @@
+commit 8cf897dc7a84d6b0c9913450d0bb8a103dac0128
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:57:38 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:57:38 2026 -0500
+
+    Prove mass-preserving entrance approximation and Gaussian conditional mean convergence.
+
+diff --git a/IGBlueprint/Lib/N21_2GaussianConvergence.lean b/IGBlueprint/Lib/N21_2GaussianConvergence.lean
+new file mode 100644
+index 00000000..8091602e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GaussianConvergence.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N21_2GaussianLimit
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++theorem centered_gaussian_tendstoInMeasure {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {f : ℕ→Ω→ℝ} (hf : ∀ n,AEMeasurable (f n) P) {v : ℕ→ℝ} (hv : ∀ n,0≤v n)
++    (hG : ∀ n,P.map (f n)=gaussianReal 0 (v n).toNNReal) (hV : Tendsto v atTop (𝓝 0)) :
++    TendstoInMeasure P f atTop 0 := by
++  rw [tendstoInMeasure_iff_norm]
++  intro ε hε
++  have hT : Tendsto (fun n=>ENNReal.ofReal (v n/ε^2)) atTop (𝓝 0) := by
++    have h : Tendsto (fun n=>v n/ε^2) atTop (𝓝 0) := by simpa using hV.div_const (ε^2)
++    simpa [Function.comp_def] using (ENNReal.continuous_ofReal.tendsto (0:ℝ)).comp h
++  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hT (fun _=>bot_le) (fun n=>?_)
++  · have hmem : MemLp (f n) 2 P := by
++      have h := memLp_id_gaussianReal (μ:=0) (v:=(v n).toNNReal) 2
++      rw [← hG n] at h
++      exact (memLp_map_measure_iff aestronglyMeasurable_id (hf n)).1 h
++    have hmean : ∫ x,f n x∂P=0 := by
++      change (∫ x,id (f n x)∂P)=0
++      rw [← integral_map (hf n) stronglyMeasurable_id.aestronglyMeasurable,hG]
++      exact integral_id_gaussianReal
++    have hvar : variance (f n) P=v n := by
++      rw [← variance_id_map (hf n),hG,variance_id_gaussianReal,Real.coe_toNNReal _ (hv n)]
++    simpa [Pi.zero_apply,sub_zero,Real.norm_eq_abs,hmean,hvar] using meas_ge_le_variance_div_sq hmem hε
++
++theorem given_ae_fiber {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y] [Nonempty Y]
++    {P : Measure Ω} [IsFiniteMeasure P] {H : Ω→X} {F : Ω→Y}
++    {K : Kernel X Y} [IsMarkovKernel K] (hK : Given P H F K)
++    {S : Set Y} (hS : MeasurableSet S) (h : ∀ᵐ x∂P,F x∈S) :
++    ∀ᵐ x∂P,∀ᵐ y∂K (H x),y∈S := by
++  obtain ⟨κ,hκ,hκK,hFG⟩ := N1_1.map_pair_eq_compProd hK
++  letI := hκ
++  have he : P.map H ⊗ₘ K=P.map (fun x=>(H x,F x)) := by
++    rw [← Measure.compProd_congr hκK,← hFG]
++  have hMeas : AEMeasurable (fun x=>(H x,F x)) P := hK.1.prodMk hK.2.1
++  have hh : ∀ᵐ z∂P.map (fun x=>(H x,F x)),z.2∈S := (ae_map_iff hMeas (measurable_snd hS)).2 h
++  rw [← he] at hh
++  exact ae_of_ae_map hK.1 (Measure.ae_ae_of_ae_compProd hh)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2GaussianLimit.lean b/IGBlueprint/Lib/N21_2GaussianLimit.lean
+new file mode 100644
+index 00000000..64c51663
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GaussianLimit.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N21_2ConditionalGaussianAll
++import IGBlueprint.Lib.N21_2GaussianMean
++import Mathlib.Topology.MetricSpace.Sequences
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++/-- Almost-sure limits of scalar Gaussian variables remain Gaussian
++when their variances converge to a finite value. -/
++theorem gaussian_limit_ae {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {f : ℕ→Ω→ℝ} {g : Ω→ℝ} (hf : ∀ n,Measurable (f n)) (hg : Measurable g)
++    {m : ℕ→ℝ} {v : ℕ→ℝ} {b : ℝ} (hv : ∀ n,0≤v n) (hb : 0≤b)
++    (hG : ∀ n,P.map (f n)=gaussianReal (m n) (v n).toNNReal)
++    (hV : Tendsto v atTop (𝓝 b)) (hL : ∀ᵐ x∂P,Tendsto (fun n=>f n x) atTop (𝓝 (g x))) :
++    ∃ a : ℝ,P.map g=gaussianReal a b.toNNReal := by
++  let S (k : ℕ) : Set Ω := {x|∀ n,|f n x|≤(k:ℝ)}
++  have hSmono : Monotone S := fun i j hij x hx n=>(hx n).trans (by exact_mod_cast hij)
++  have hSunion : ∀ᵐ x∂P,x∈⋃ k,S k := by
++    filter_upwards [hL] with x hx
++    obtain ⟨c,hc⟩ := (isBounded_range_of_tendsto _ hx).subset_closedBall 0
++    obtain ⟨k,hk⟩ := exists_nat_gt c
++    exact mem_iUnion.2 ⟨k,fun n=>((mem_closedBall_zero_iff.1 (hc (mem_range_self n))).trans hk.le)⟩
++  have hSup : ⨆ k, P (S k)=1 := by
++    rw [← hSmono.measure_iUnion,measure_congr (show (⋃ k,S k)=ᵐ[P] univ from hSunion.mono fun x hx=>by simp [hx]),measure_univ]
++  obtain ⟨k,hk⟩ : ∃ k,(1/2:ℝ≥0∞)<P (S k) := by
++    by_contra! h
++    have he := iSup_le h
++    rw [hSup] at he
++    norm_num at he
++  have hm (n : ℕ) : |m n|≤(k:ℝ) := by
++    by_contra! h
++    have hsub : S k⊆(f n) ⁻¹' {x| |x|≤(k:ℝ)} := fun x hx=>hx n
++    have hle := measure_mono (μ:=P) hsub
++    rw [← Measure.map_apply (hf n) (show MeasurableSet {x : ℝ| |x|≤(k:ℝ)} from measurableSet_le measurable_id.abs measurable_const),hG n] at hle
++    exact not_lt_of_ge (hle.trans (gaussian_abs_interval_le_half h)) hk
++  obtain ⟨a,ha,ψ,hψ,hma⟩ := tendsto_subseq_of_bounded (isBounded_closedBall (x:=(0:ℝ)) (r:=(k:ℝ)))
++    (fun n=>mem_closedBall_zero_iff.2 (hm n))
++  refine ⟨a,?_⟩
++  apply gaussian_of_rational_chars hg _ _ hb
++  intro q
++  have hC : Tendsto (fun n=>∫ x,cis ((q:ℝ)*f (ψ n) x)∂P) atTop
++      (𝓝 (∫ x,cis ((q:ℝ)*g x)∂P)) := by
++    refine tendsto_integral_of_dominated_convergence (fun _=>1)
++      (fun n=>(continuous_cis.measurable.comp ((hf (ψ n)).const_mul _)).aestronglyMeasurable)
++      (integrable_const _) (fun n=>ae_of_all _ fun _=>(norm_cis _).le) ?_
++    filter_upwards [hL] with x hx
++    exact (continuous_cis.tendsto _).comp ((hx.comp hψ.tendsto_atTop).const_mul _)
++  have he (n : ℕ) : (∫ x,cis ((q:ℝ)*f (ψ n) x)∂P)=
++      charGaussian ((q:ℝ)*m (ψ n)) ((q:ℝ)^2*v (ψ n)) := by
++    rw [← integral_map (hf (ψ n)).aemeasurable
++      (show AEStronglyMeasurable (fun y : ℝ=>cis ((q:ℝ)*y)) (P.map (f (ψ n))) from (continuous_cis.comp (continuous_const.mul continuous_id)).aestronglyMeasurable),hG]
++    have hh := charFun_gaussianReal (μ:=m (ψ n)) (v:=(v (ψ n)).toNNReal) (q:ℝ)
++    rw [charFun_apply_real] at hh
++    simp_rw [← Complex.ofReal_mul] at hh
++    change (∫ y,cis ((q:ℝ)*y)∂gaussianReal (m (ψ n)) (v (ψ n)).toNNReal)=_ at hh
++    rw [Real.coe_toNNReal _ (hv _)] at hh
++    rw [hh,charGaussian]
++    congr 1
++    push_cast
++    ring
++  have hT : Continuous (fun z : ℝ×ℝ=>charGaussian z.1 z.2) := by unfold charGaussian;fun_prop
++  have hR := (hT.tendsto _).comp ((hma.const_mul (q:ℝ)).prodMk_nhds ((hV.comp hψ.tendsto_atTop).const_mul ((q:ℝ)^2)))
++  exact tendsto_nhds_unique hC (hR.congr fun n=>(he n).symm)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2GivenChar.lean b/IGBlueprint/Lib/N21_2GivenChar.lean
+new file mode 100644
+index 00000000..74734221
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GivenChar.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++import IGBlueprint.Lib.N21_2ConditionalGaussian
++import IGBlueprint.Lib.N21_2GivenIntegral
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair LQGMetric
++
++theorem integral_given_bounded {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y] [Nonempty Y]
++    {P : Measure Ω} [IsFiniteMeasure P] {H : Ω→X} {F : Ω→Y} {K : Kernel X Y} [IsMarkovKernel K]
++    (hK : Given P H F K) {f : Y→ℂ} (hf : Measurable f) (hb : ∀ y,‖f y‖≤1) :
++    (∫ x,f (F x)∂P)=∫ x,(∫ y,f y∂K (H x))∂P := by
++  obtain ⟨κ,hκ,hκK,hFG⟩ := N1_1.map_pair_eq_compProd hK
++  letI := hκ
++  have he : P.map (fun x=>(H x,F x))=P.map H ⊗ₘ K := by rw [hFG,Measure.compProd_congr hκK]
++  have hfm : Measurable (fun z : X × Y=>f z.2) := hf.comp measurable_snd
++  have hgm : Measurable (fun z : X=>∫ y,f y∂K z) := (hf.stronglyMeasurable.integral_kernel (κ:=K)).measurable
++  calc
++    (∫ x,f (F x)∂P) = (∫ z : X × Y,f z.2∂(P.map (fun x=>(H x,F x)))) := by
++      rw [integral_map (hK.1.prodMk hK.2.1) hfm.aestronglyMeasurable]
++    _ = (∫ z : X × Y,f z.2∂(P.map H ⊗ₘ K)) := by rw [he]
++    _ = (∫ z,∫ y,f y∂K z∂(P.map H)) := Measure.integral_compProd
++      (Integrable.of_bound hfm.aestronglyMeasurable 1 (ae_of_all _ fun z=>hb z.2))
++    _=_ := integral_map hK.1 hgm.aestronglyMeasurable
++
++theorem condExp_readSigma_given {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y] [Nonempty Y]
++    {P : Measure Ω} [IsFiniteMeasure P] {H : Ω→X} {F : Ω→Y} {K : Kernel X Y} [IsMarkovKernel K]
++    (hH : Measurable H) (hK : Given P H F K) {f : Y→ℂ} (hf : Measurable f) (hb : ∀ y,‖f y‖≤1) :
++    condExp (readSigma P H) P (f ∘ F)=ᵐ[P] fun x=>∫ y,f y∂K (H x) := by
++  let g (x : Ω) := ∫ y,f y∂K (H x)
++  have hgm : Measurable (fun z : X=>∫ y,f y∂K z) := (hf.stronglyMeasurable.integral_kernel (κ:=K)).measurable
++  have hRead : Measurable[readSigma P H] H := fun S hS=>
++    MeasurableSpace.measurableSet_generateFrom ⟨hH hS,H ⁻¹' S,⟨S,hS,rfl⟩,ae_of_all _ fun _=>Iff.rfl⟩
++  have hg : Measurable[readSigma P H] g := hgm.comp hRead
++  have hi : Integrable (f ∘ F) P := Integrable.of_bound (hf.comp_aemeasurable hK.2.1).aestronglyMeasurable 1
++    (ae_of_all _ fun x=>hb (F x))
++  have hig : Integrable g P := by
++    apply Integrable.of_bound (hgm.comp hH).aestronglyMeasurable 1
++    exact ae_of_all _ fun x=>by
++      change ‖∫ y,f y∂K (H x)‖≤1
++      simpa using (norm_integral_le_of_norm_le_const (μ:=K (H x)) (ae_of_all _ hb))
++  symm
++  refine ae_eq_condExp_of_forall_setIntegral_eq (N21_3.readSigma_le P H) hi
++    (fun _ _ _=>hig.integrableOn) (fun S hS _=>?_) hg.stronglyMeasurable.aestronglyMeasurable
++  obtain ⟨A,hA,hEq⟩ := N21_3.known_of_readSigma P H hS
++  have he : S=ᵐ[P] A := hEq.mono fun x hx=>propext hx
++  rw [setIntegral_congr_set he,setIntegral_congr_set he]
++  obtain ⟨B,hB,rfl⟩ := hA
++  exact (integral_given_bounded (given_restrict_record hK hB) hf hb).symm
++
++theorem given_pushforward {Ω Z X Y : Type} [MeasurableSpace Ω] [MeasurableSpace Z] [MeasurableSpace X]
++    [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P] {I : Ω→Z} (hI : AEMeasurable I P)
++    {H : Z→X} {F : Z→Y} {K : Kernel X Y} [IsMarkovKernel K]
++    (hH : AEMeasurable H (P.map I)) (hF : AEMeasurable F (P.map I))
++    (hK : Given P (H ∘ I) (F ∘ I) K) : Given (P.map I) H F K := by
++  obtain ⟨κ,hκ,hκK,hFG⟩ := N1_1.map_pair_eq_compProd hK
++  letI := hκ
++  have he : P.map (fun x=>((H ∘ I) x,(F ∘ I) x))=(P.map (H ∘ I)) ⊗ₘ K := by
++    rw [hFG,Measure.compProd_congr hκK]
++  change P.map ((fun x=>(H x,F x)) ∘ I)=(P.map (H ∘ I)) ⊗ₘ K at he
++  rw [← AEMeasurable.map_map_of_aemeasurable (hH.prodMk hF) hI,← AEMeasurable.map_map_of_aemeasurable hH hI] at he
++  exact given_of_compProd_ae hH hF K he
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2KernelMean.lean b/IGBlueprint/Lib/N21_2KernelMean.lean
+new file mode 100644
+index 00000000..926d3dbb
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2KernelMean.lean
+@@ -0,0 +1,107 @@
++import IGBlueprint.Lib.N21_2GaussianConvergence
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++theorem exists_comb_tendsto_all {U : Window} (φ : Test U) :
++    ∃ c : ℕ → CoordJ,Tendsto (fun n=>comb U (c n)) atTop (𝓝 φ) := by
++  obtain ⟨n,hn⟩ := exists_exhaustK_superset U φ.hasCompactSupport.isCompact φ.tsupport_subset
++  let ψ := mkT U φ hn
++  have hψφ : iotaK U n ψ=φ := by ext; rfl
++  obtain ⟨s,hs,hlim⟩ := mem_closure_iff_seq_limit.1 (show ψ∈closure (combSub U n : Set _) by
++    rw [(dense_combSub U n).closure_eq];trivial)
++  choose c hc using hs
++  refine ⟨c,?_⟩
++  simp_rw [hc]
++  rw [← hψφ]
++  exact ((iotaK U n).continuous.tendsto ψ).comp hlim
++
++theorem gaussian_eval_integral {U : Window} {ν : Measure (Fld U)} {φ : Test U} {a : ℝ} {v : ℝ≥0}
++    (h : ν.map (fun g=>g φ)=gaussianReal a v) :
++    Integrable (fun g=>g φ) ν ∧ (∫ g,g φ∂ν)=a := by
++  have hi := (memLp_id_gaussianReal (μ:=a) (v:=v) 1).integrable (by norm_num)
++  rw [← h] at hi
++  refine ⟨(integrable_map_measure stronglyMeasurable_id.aestronglyMeasurable (measurable_distOn_apply φ).aemeasurable).1 hi,?_⟩
++  change (∫ g,id (g φ)∂ν)=a
++  rw [← integral_map (measurable_distOn_apply φ).aemeasurable stronglyMeasurable_id.aestronglyMeasurable,h]
++  exact integral_id_gaussianReal
++
++theorem gaussian_mean_tendsto_zero {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {f : ℕ→Ω→ℝ} (hf : ∀ n,Measurable (f n)) {m : ℕ→ℝ} {v : ℕ→ℝ≥0}
++    (hG : ∀ n,P.map (f n)=gaussianReal (m n) (v n))
++    (hL : ∀ᵐ x∂P,Tendsto (fun n=>f n x) atTop (𝓝 0)) :
++    Tendsto m atTop (𝓝 0) := by
++  rw [tendsto_zero_iff_norm_tendsto_zero,Metric.tendsto_nhds]
++  intro ε hε
++  let S (k : ℕ) : Set Ω := {x|∀ n≥k,|f n x|≤ε/2}
++  have hSmono : Monotone S := fun i j hij x hx n hn=>hx n (hij.trans hn)
++  have hSunion : ∀ᵐ x∂P,x∈⋃ k,S k := by
++    filter_upwards [hL] with x hx
++    have h := (Metric.tendsto_nhds.1 hx) (ε/2) (by positivity)
++    obtain ⟨k,hk⟩ := eventually_atTop.1 h
++    exact mem_iUnion.2 ⟨k,fun n hn=>by simpa [Real.dist_eq] using (hk n hn).le⟩
++  have hSup : ⨆ k,P (S k)=1 := by
++    rw [← hSmono.measure_iUnion,measure_congr (show (⋃ k,S k)=ᵐ[P] univ from hSunion.mono fun x hx=>by simp [hx]),measure_univ]
++  obtain ⟨k,hk⟩ : ∃ k,(1/2:ℝ≥0∞)<P (S k) := by
++    by_contra! h
++    have he := iSup_le h
++    rw [hSup] at he
++    norm_num at he
++  apply eventually_atTop.2
++  refine ⟨k,fun n hn=>?_⟩
++  have hm : |m n|≤ε/2 := by
++    by_contra! h
++    have hsub : S k⊆(f n) ⁻¹' {x| |x|≤ε/2} := fun x hx=>hx n hn
++    have hle := measure_mono (μ:=P) hsub
++    rw [← Measure.map_apply (hf n) (show MeasurableSet {x : ℝ| |x|≤ε/2} from measurableSet_le measurable_id.abs measurable_const),hG n] at hle
++    exact not_lt_of_ge (hle.trans (gaussian_abs_interval_le_half h)) hk
++  rw [Real.dist_eq,sub_zero,Real.norm_eq_abs,abs_abs]
++  linarith
++
++def kernelMean {X : Type} [MeasurableSpace X] (U : Window) (K : Kernel X (Fld U)) (z : X) : Fld U :=
++  pairJInv U (fun c=>∫ g,g (comb U c)∂K z)
++
++theorem measurable_kernelMean {X : Type} [MeasurableSpace X] (U : Window) (K : Kernel X (Fld U)) :
++    Measurable (kernelMean U K) :=
++  (measurable_pairJInv U).comp (measurable_pi_iff.2 fun c=>((measurable_distOn_apply (comb U c)).stronglyMeasurable.integral_kernel (κ:=K)).measurable)
++
++theorem kernelMean_coords {X : Type} [MeasurableSpace X] {U : Window} {K : Kernel X (Fld U)}
++    [IsMarkovKernel K] {z : X} (h : ∀ c : CoordJ,∃ a v,(K z).map (fun g=>g (comb U c))=gaussianReal a v) :
++    ∀ c : CoordJ,kernelMean U K z (comb U c)=∫ g,g (comb U c)∂K z := by
++  obtain ⟨M,hM⟩ := gaussian_distribution_mean U (K z) h
++  have he : (fun c=>∫ g,g (comb U c)∂K z)=pairJ U M := funext (fun c=>(hM c).symm)
++  intro c
++  rw [kernelMean,he,pairJInv_pairJ]
++  exact hM c
++
++theorem kernelMean_test {X : Type} [MeasurableSpace X] {U : Window} {K : Kernel X (Fld U)}
++    [IsMarkovKernel K] {z : X} (h : ∀ c : CoordJ,∃ a v,(K z).map (fun g=>g (comb U c))=gaussianReal a v)
++    (φ : Test U) {a : ℝ} {v : ℝ≥0} (hφ : (K z).map (fun g=>g φ)=gaussianReal a v)
++    (c : ℕ → CoordJ) (hc : Tendsto (fun n=>comb U (c n)) atTop (𝓝 φ))
++    (hD : ∀ n,∃ b w,(K z).map (fun g=>g (comb U (c n)-φ))=gaussianReal b w) :
++    kernelMean U K z φ=a := by
++  let ν := K z
++  let M := kernelMean U K z
++  choose b w hG using hD
++  have hzero : Tendsto b atTop (𝓝 0) := gaussian_mean_tendsto_zero (fun n=>measurable_distOn_apply (comb U (c n)-φ)) hG
++    (ae_of_all _ fun g=>by
++      have hh := ((g.continuous.tendsto φ).comp hc).sub_const (g φ)
++      have hh' : Tendsto (fun n=>g (comb U (c n))-g φ) atTop (𝓝 0) := by
++        change Tendsto (fun n=>g (comb U (c n))-g φ) atTop (𝓝 (g φ-g φ)) at hh
++        rw [sub_self] at hh
++        exact hh
++      exact hh'.congr (fun n=>(map_sub g (comb U (c n)) φ).symm))
++  have he (n : ℕ) : b n=M (comb U (c n))-a := by
++    obtain ⟨m,u,hm⟩ := h (c n)
++    rw [← (gaussian_eval_integral (hG n)).2]
++    simp only [map_sub]
++    rw [integral_sub (gaussian_eval_integral hm).1 (gaussian_eval_integral hφ).1, (gaussian_eval_integral hφ).2,← kernelMean_coords h]
++  have hz : Tendsto (fun n=>M (comb U (c n))-a) atTop (𝓝 0) := hzero.congr he
++  have hlim := ((M.continuous.tendsto φ).comp hc).sub_const a
++  exact sub_eq_zero.1 (tendsto_nhds_unique hlim hz)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2NearCov.lean b/IGBlueprint/Lib/N21_2NearCov.lean
+new file mode 100644
+index 00000000..6eda6392
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2NearCov.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N21_2PlaneApprox
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical RealInnerProductSpace
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 QuantumZipper.Thm11Asm LQGMetric
++
++theorem plane_pos_riesz_normSq {e : PlaneRay} (he : e.generated) (t : ℝ) (φ : PlaneTest) :
++    dualNormSq (e.outside t) (zeroSpace (e.outside t)) (testMeasPos φ)=
++      ENNReal.ofReal (‖rieszVec (e.outside t) (zeroSpace (e.outside t)) ((testMeasPos φ).restrict (e.outside t))‖^2) := by
++  have hU : IsOpen (e.outside t) := (isClosed_trace e t (he t).1 (he t).2.2.1).isOpen_compl
++  haveI : IsFiniteMeasure (testMeasPos φ) := (isGoodMeas_withDensity φ.continuous φ.hasCompactSupport).1
++  obtain ⟨hfin,⟨K,hK,_,hμ⟩,hN⟩ := plane_positive_admissible he t φ
++  rw [dualNormSq_zeroSpace_restrict hU]
++  exact dualNormSq_eq_norm_rieszVec (isDNSpace_zeroSpace _) ⟨K,hK,hμ⟩ hN
++
++theorem plane_near_covVec_tendsto {e : PlaneRay} (he : e.generated) (t : ℝ) (φ : PlaneTest) :
++    Tendsto (fun n=>covVec (e.outside t) (entranceNear φ n)) atTop (𝓝 0) := by
++  obtain ⟨R,hR,hN⟩ := near_zero_dualNorm_bound he t
++  obtain ⟨B,hB⟩ := φ.hasCompactSupport.exists_bound_of_continuous φ.continuous
++  have hB' : ∀ z,|φ z|≤B := fun z=>by simpa [Real.norm_eq_abs] using hB z
++  have hB0 : 0≤B := (abs_nonneg _).trans (hB' 0)
++  let U := e.outside t
++  let C (n : ℕ) := 8*Real.pi^4*B^2*(2*entranceRadius n)^4
++  have hC : Tendsto C atTop (𝓝 0) := by
++    have h := (entranceRadius_tendsto.const_mul 2).pow 4 |>.const_mul (8*Real.pi^4*B^2)
++    simpa [C] using h
++  have hN' (n : ℕ) (hn : 2*entranceRadius n≤R) (ψ : PlaneTest)
++      (hs : tsupport ψ⊆closedBall 0 (entranceRadius n)) (hb : ∀ z,|ψ z|≤B) :
++      ‖rieszVec U (zeroSpace U) ((testMeasPos ψ).restrict U)‖≤Real.sqrt (C n) := by
++    have hr : 0<entranceRadius n := entranceRadius_pos n
++    have h := hN _ (by positivity) hn ψ (hs.trans (closedBall_subset_ball (by linarith))) B hB0 hb
++    rw [plane_pos_riesz_normSq he t] at h
++    have he' := ENNReal.ofReal_le_ofReal_iff (show 0≤C n by unfold C;positivity) |>.1 h
++    exact (Real.le_sqrt (norm_nonneg _) (by unfold C;positivity)).2 he'
++  rw [tendsto_zero_iff_norm_tendsto_zero]
++  have hRR : Tendsto (fun n=>2*entranceRadius n) atTop (𝓝 0) := by simpa using entranceRadius_tendsto.const_mul 2
++  have hR' := hRR.eventually_lt_const hR
++  refine squeeze_zero' (g:=fun n=>2*Real.sqrt (C n)) (Eventually.of_forall fun _=>norm_nonneg _) ?_ ?_
++  · filter_upwards [hR'] with n hn
++    have hS : tsupport (entranceNear φ n)⊆closedBall 0 (entranceRadius n) := planeNearTest_support φ _ (entranceRadius_pos n)
++    have hB'' : ∀ z,|entranceNear φ n z|≤B := planeNearTest_bound φ _ (entranceRadius_pos n) hB'
++    have hp := hN' n hn.le (entranceNear φ n) hS hB''
++    have hm := hN' n hn.le (-entranceNear φ n) (by simpa using hS) (fun z=>by simpa using hB'' z)
++    change ‖covVec U (entranceNear φ n)‖ ≤ 2*Real.sqrt (C n)
++    unfold covVec
++    change ‖rieszVec U (zeroSpace U) ((testMeasPos (entranceNear φ n)).restrict U)-rieszVec U (zeroSpace U) ((testMeasPos (-entranceNear φ n : PlaneTest)).restrict U)‖≤_
++    exact (norm_sub_le _ _).trans (by linarith [hp,hm])
++  · simpa using (Real.continuous_sqrt.tendsto 0 |>.comp hC).const_mul 2
++
++theorem plane_delta_covVec_tendsto {e : PlaneRay} (he : e.generated) (t : ℝ) (φ : PlaneTest) :
++    Tendsto (fun n=>covVec (e.outside t) (entranceDelta φ n)) atTop (𝓝 0) := by
++  have h (n : ℕ) : covVec (e.outside t) (entranceDelta φ n)=
++      (-mass (entranceNear φ n)) • covVec (e.outside t) entrancePlaneAnchor+covVec (e.outside t) (entranceNear φ n) := by
++    apply plane_covVec_linear he t
++    intro z
++    change entranceNear φ n z-mass (entranceNear φ n)*entrancePlaneAnchor z=_
++    ring
++  simp_rw [h]
++  have h' := ((entranceNear_mass_tendsto φ).neg.smul_const (covVec (e.outside t) entrancePlaneAnchor)).add (plane_near_covVec_tendsto he t φ)
++  simpa using h'
++
++theorem plane_approx_cov_tendsto {e : PlaneRay} (he : e.generated) (t : ℝ) (φ : PlaneTest) :
++    Tendsto (fun n=>greenCov (e.outside t) (entranceApprox φ n) (entranceApprox φ n)) atTop (𝓝 (greenCov (e.outside t) φ φ)) := by
++  simp_rw [plane_greenCov_inner he t]
++  have h (n : ℕ) : covVec (e.outside t) (entranceApprox φ n)=
++      (-1:ℝ) • covVec (e.outside t) (entranceDelta φ n)+covVec (e.outside t) φ := by
++    apply plane_covVec_linear he t
++    intro z
++    change φ z-entranceDelta φ n z=_
++    ring
++  have h' : Tendsto (fun n=>covVec (e.outside t) (entranceApprox φ n)) atTop (𝓝 (covVec (e.outside t) φ)) := by
++    simp_rw [h]
++    simpa using ((plane_delta_covVec_tendsto he t φ).const_smul (-1:ℝ)).add tendsto_const_nhds
++  exact h'.inner h'
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PlaneApprox.lean b/IGBlueprint/Lib/N21_2PlaneApprox.lean
+new file mode 100644
+index 00000000..0f1005c0
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PlaneApprox.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N21_2PlaneCovVec
++import IGBlueprint.Lib.N21_2Unique
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical RealInnerProductSpace
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 QuantumZipper.Thm11Asm LQGMetric
++
++def entranceRadius (n : ℕ) : ℝ := 1/((n:ℝ)+1)
++theorem entranceRadius_pos (n : ℕ) : 0<entranceRadius n := by unfold entranceRadius;positivity
++theorem entranceRadius_tendsto : Tendsto entranceRadius atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
++
++def entranceNear (φ : PlaneTest) (n : ℕ) : PlaneTest :=
++  φ-planeCutTest φ (entranceRadius n) (entranceRadius_pos n)
++
++def entranceDelta (φ : PlaneTest) (n : ℕ) : PlaneTest :=
++  entranceNear φ n-mass (entranceNear φ n) • entrancePlaneAnchor
++
++def entranceApprox (φ : PlaneTest) (n : ℕ) : PlaneTest := φ-entranceDelta φ n
++
++theorem entranceDelta_mass (φ : PlaneTest) (n : ℕ) : mass (entranceDelta φ n)=0 := by
++  rw [entranceDelta,mass_sub_smul,mass_entrancePlaneAnchor,mul_one,sub_self]
++
++theorem entranceApprox_away (φ : PlaneTest) (n : ℕ) : (0:ℂ)∉tsupport (entranceApprox φ n) := by
++  have h : entranceApprox φ n=planeCutTest φ (entranceRadius n) (entranceRadius_pos n)+mass (entranceNear φ n) • entrancePlaneAnchor := by
++    unfold entranceApprox entranceDelta entranceNear
++    abel
++  rw [h]
++  have hA : (0:ℂ)∉tsupport entrancePlaneAnchor := by
++    have h := entranceAnchor.tsupport_subset
++    have hEq : (entrancePlaneAnchor:ℂ→ℝ)=entranceAnchor := funext (asTest_apply_of_le le_top _)
++    rw [hEq]
++    exact fun hz=>by
++      have hh := h hz
++      simp [entranceWindow,points] at hh
++      norm_num at hh
++  refine notMem_tsupport_iff_eventuallyEq.2 ?_
++  filter_upwards [notMem_tsupport_iff_eventuallyEq.1 (planeCutTest_away φ _ (entranceRadius_pos n)),
++    notMem_tsupport_iff_eventuallyEq.1 hA] with z hz₁ hz₂
++  change planeCutTest φ (entranceRadius n) (entranceRadius_pos n) z+mass (entranceNear φ n)*entrancePlaneAnchor z=0
++  rw [hz₁,hz₂]
++  simp
++
++theorem entranceNear_tendsto (φ : PlaneTest) {z : ℂ} (hz : z≠0) :
++    Tendsto (fun n=>entranceNear φ n z) atTop (𝓝 0) := by
++  apply tendsto_const_nhds.congr'
++  filter_upwards [entranceRadius_tendsto.eventually_lt_const (norm_pos_iff.2 hz)] with n hn
++  exact (image_eq_zero_of_notMem_tsupport (f:=entranceNear φ n) (fun h=>
++    (not_le_of_gt hn) (mem_closedBall_zero_iff.1 (planeNearTest_support φ _ (entranceRadius_pos n) h)))).symm
++
++theorem entranceNear_abs_le (φ : PlaneTest) (n : ℕ) (z : ℂ) :
++    |entranceNear φ n z|≤|φ z| := by
++  have hχ := bubbleCutoff_logCutoff_mem_Icc 0 (entranceRadius n/4) (entranceRadius n) z
++  change |φ z-logCutoff 0 (entranceRadius n/4) (entranceRadius n) z*φ z|≤|φ z|
++  rw [show φ z-logCutoff 0 (entranceRadius n/4) (entranceRadius n) z*φ z=(1-logCutoff 0 (entranceRadius n/4) (entranceRadius n) z)*φ z by ring,abs_mul,abs_of_nonneg (sub_nonneg.2 hχ.2)]
++  exact mul_le_of_le_one_left (abs_nonneg _) (by linarith [hχ.1])
++
++theorem entranceNear_mass_tendsto (φ : PlaneTest) :
++    Tendsto (fun n=>mass (entranceNear φ n)) atTop (𝓝 0) := by
++  unfold mass
++  rw [← integral_zero (α:=ℂ) (μ:=volume) (G:=ℝ)]
++  refine tendsto_integral_of_dominated_convergence (fun z=>|φ z|)
++    (fun n=>(entranceNear φ n).continuous.aestronglyMeasurable)
++    (φ.continuous.abs.integrable_of_hasCompactSupport φ.hasCompactSupport.abs)
++    (fun n=>ae_of_all _ fun z=>by simpa [Real.norm_eq_abs] using entranceNear_abs_le φ n z) ?_
++  filter_upwards [(ae_iff.2 (show (volume:Measure ℂ) {z | ¬z≠0}=0 by simp))] with z hz
++  exact entranceNear_tendsto φ hz
++
++theorem entranceDelta_tendsto (φ : PlaneTest) {z : ℂ} (hz : z≠0) :
++    Tendsto (fun n=>entranceDelta φ n z) atTop (𝓝 0) := by
++  have h := (entranceNear_tendsto φ hz).sub ((entranceNear_mass_tendsto φ).mul_const (entrancePlaneAnchor z))
++  change Tendsto (fun n=>entranceNear φ n z-mass (entranceNear φ n)*entrancePlaneAnchor z) atTop (𝓝 0)
++  simpa only [zero_mul,sub_zero] using h
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2WPApprox.lean b/IGBlueprint/Lib/N21_2WPApprox.lean
+new file mode 100644
+index 00000000..f596f1c7
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2WPApprox.lean
+@@ -0,0 +1,106 @@
++import IGBlueprint.Lib.N21_2PlaneApprox
++import IGBlueprint.Lib.N21_2LogIntegrable
++import IGBlueprint.Lib.N4_5P
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N4_5P N21_3 QuantumZipper.K3 LQGMetric
++
++theorem entranceDelta_support (φ : PlaneTest) (n : ℕ) :
++    tsupport (entranceDelta φ n)⊆tsupport φ ∪ tsupport entrancePlaneAnchor := by
++  apply closure_minimal _ ((isClosed_tsupport φ).union (isClosed_tsupport entrancePlaneAnchor))
++  intro z hz
++  by_contra h
++  have h1 := image_eq_zero_of_notMem_tsupport (f:=φ) (fun h' =>h (Or.inl h'))
++  have h2 := image_eq_zero_of_notMem_tsupport (f:=entrancePlaneAnchor) (fun h' =>h (Or.inr h'))
++  apply hz
++  change φ z-logCutoff 0 (entranceRadius n/4) (entranceRadius n) z*φ z-mass (entranceNear φ n)*entrancePlaneAnchor z=0
++  rw [h1,h2,mul_zero,mul_zero,sub_zero,sub_zero]
++
++theorem entranceNear_mass_bound (φ : PlaneTest) (n : ℕ) :
++    |mass (entranceNear φ n)|≤∫ z,|φ z| := by
++  rw [← Real.norm_eq_abs]
++  unfold mass
++  refine (norm_integral_le_integral_norm (fun z : ℂ=>(entranceNear φ n) z)).trans ?_ 
++  apply integral_mono
++  · exact (entranceNear φ n).continuous.abs.integrable_of_hasCompactSupport (entranceNear φ n).hasCompactSupport.abs
++  · exact φ.continuous.abs.integrable_of_hasCompactSupport φ.hasCompactSupport.abs
++  · intro z
++    simpa [Real.norm_eq_abs] using entranceNear_abs_le φ n z
++
++theorem entranceDelta_uniform_bound (φ : PlaneTest) : ∃ B : ℝ,0≤B ∧ ∀ n z,|entranceDelta φ n z|≤B := by
++  obtain ⟨B,hB⟩ := φ.hasCompactSupport.exists_bound_of_continuous φ.continuous
++  obtain ⟨C,hC⟩ := entrancePlaneAnchor.hasCompactSupport.exists_bound_of_continuous entrancePlaneAnchor.continuous
++  have hB0 := (norm_nonneg _).trans (hB 0)
++  have hC0 := (norm_nonneg _).trans (hC 0)
++  let A := ∫ z,|φ z|
++  have hA : 0≤A := integral_nonneg fun _=>abs_nonneg _
++  refine ⟨B+A*C,by positivity,fun n z=>?_⟩
++  change |entranceNear φ n z-mass (entranceNear φ n)*entrancePlaneAnchor z|≤_
++  refine (abs_sub _ _).trans ?_
++  rw [abs_mul]
++  exact add_le_add ((entranceNear_abs_le φ n z).trans (by simpa [Real.norm_eq_abs] using hB z))
++    (mul_le_mul (entranceNear_mass_bound φ n) (by simpa [Real.norm_eq_abs] using hC z) (abs_nonneg _) hA)
++
++theorem planeCov_self_prod (φ : PlaneTest) :
++    planeCov φ φ=∫ p : ℂ × ℂ, -(φ p.1*φ p.2*Real.log ‖p.1-p.2‖)∂((volume:Measure ℂ).prod (volume:Measure ℂ)) := by
++  change planeCov φ φ=∫ p,(-fun q : ℂ × ℂ=>φ q.1*φ q.2*Real.log ‖q.1-q.2‖) p∂((volume:Measure ℂ).prod (volume:Measure ℂ))
++  rw [integral_prod _ (integrable_test_log_prod φ).neg]
++  unfold planeCov
++  apply integral_congr_ae
++  exact ae_of_all _ fun z=>integral_congr_ae (ae_of_all _ fun w=>by simp only [Pi.neg_apply];ring)
++
++theorem entranceDelta_planeCov_tendsto (φ : PlaneTest) :
++    Tendsto (fun n=>planeCov (entranceDelta φ n) (entranceDelta φ n)) atTop (𝓝 0) := by
++  let K := tsupport φ ∪ tsupport entrancePlaneAnchor
++  have hK : IsCompact K := φ.hasCompactSupport.isCompact.union entrancePlaneAnchor.hasCompactSupport.isCompact
++  obtain ⟨r,hr⟩ := hK.isBounded.subset_closedBall 0
++  let R := 2*(max 0 r+1)
++  have hR : 0<R := by dsimp [R];positivity
++  have hS : HasCompactSupport (bump 0 R) := by
++    apply (isCompact_closedBall (0:ℂ) R).of_isClosed_subset (isClosed_tsupport _)
++    apply closure_minimal _ isClosed_closedBall
++    intro z hz
++    by_contra h
++    exact hz (bump_of_ge hR (by rw [← dist_eq_norm];exact (not_le.1 h).le))
++  let χ : PlaneTest := ⟨bump 0 R,contDiff_bump _ _,hS,by simp [points]⟩
++  have hχ (z : ℂ) : 0≤χ z := bump_nonneg _ _ _
++  have hχ1 (z : ℂ) (hz : z∈K) : χ z=1 := by
++    apply bump_of_le hR
++    rw [sub_zero]
++    have h := mem_closedBall_zero_iff.1 (hr hz)
++    dsimp [R]
++    linarith [le_max_right 0 r]
++  obtain ⟨B,hB,hBd⟩ := entranceDelta_uniform_bound φ
++  have hDom (n : ℕ) (z : ℂ) : |entranceDelta φ n z|≤B*χ z := by
++    by_cases hz : z∈K
++    · rw [hχ1 z hz,mul_one]
++      exact hBd n z
++    · rw [image_eq_zero_of_notMem_tsupport (fun h=>hz (entranceDelta_support φ n h)),abs_zero]
++      exact mul_nonneg hB (hχ _)
++  let μ := (volume:Measure ℂ).prod (volume:Measure ℂ)
++  simp_rw [planeCov_self_prod]
++  rw [← integral_zero (α:=ℂ × ℂ) (μ:=μ) (G:=ℝ)]
++  refine tendsto_integral_of_dominated_convergence
++    (fun p : ℂ × ℂ=>B^2*|χ p.1*χ p.2*Real.log ‖p.1-p.2‖|)
++    (fun n=>(integrable_test_log_prod (entranceDelta φ n)).neg.aestronglyMeasurable)
++    ((integrable_test_log_prod χ).abs.const_mul _) (fun n=>ae_of_all _ fun p=>?_) ?_
++  · simp only [norm_neg,Real.norm_eq_abs,abs_mul,abs_of_nonneg (hχ _)]
++    calc
++      |entranceDelta φ n p.1| * |entranceDelta φ n p.2| * |Real.log ‖p.1-p.2‖|
++        ≤ (B*χ p.1)*(B*χ p.2)*|Real.log ‖p.1-p.2‖| :=
++          mul_le_mul_of_nonneg_right (mul_le_mul (hDom n _) (hDom n _) (abs_nonneg _) (mul_nonneg hB (hχ _))) (abs_nonneg _)
++      _ = _ := by ring
++  · have hAE : ∀ᵐ p∂μ,p.1≠0 ∧ p.2≠0 := by
++      apply (Measure.ae_prod_iff_ae_ae ((measurableSet_eq_fun measurable_fst measurable_const).compl.inter (measurableSet_eq_fun measurable_snd measurable_const).compl)).2
++      have h : ∀ᵐ z∂(volume:Measure ℂ),z≠0 := ae_iff.2 (by simp)
++      filter_upwards [h] with z hz
++      exact h.mono fun w hw=>⟨hz,hw⟩
++    filter_upwards [hAE] with p hp
++    have h := ((entranceDelta_tendsto φ hp.1).mul (entranceDelta_tendsto φ hp.2)).mul_const (Real.log ‖p.1-p.2‖) |>.neg
++    simpa using h
++
++end IGBlueprint.Lib.N21_2

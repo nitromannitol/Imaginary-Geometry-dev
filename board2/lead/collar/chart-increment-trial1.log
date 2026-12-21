@@ -1,0 +1,9 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 105G, need 20G) 03:32Z
+lq: slot 3 03:33Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1ChartIncrement.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1ChartIncrement.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-033259-4012415-lean.log
+../../board2/lead/collar/N4_1ChartIncrement.lean:37:30: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ) in ?m.766..?m.767, ?f (x + ?d)
+in the target expression
+  f t z =
+    f a z +
+      ∫ (u : ℝ) in 0..t - a,

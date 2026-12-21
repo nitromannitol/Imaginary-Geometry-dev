@@ -1,0 +1,79 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RefinedHarmonic.lean:40:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RefinedHarmonic.lean:42:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1RefinedHarmonic.lean:55:117: error: unsolved goals
+A R : Type
+inst✝⁴ : MeasurableSpace A
+inst✝³ : MeasurableSpace R
+inst✝² : MeasurableSpace.CountablyGenerated R
+μ : Measure A
+inst✝¹ : IsProbabilityMeasure μ
+κ : Kernel A HField
+inst✝ : IsMarkovKernel κ
+D : A × HField → R
+hD : Measurable D
+q : A × R → Curve
+hq : Measurable q
+hscalar :
+  ∀ᵐ (a : A) ∂μ,
+    ∀ᵐ (g : HField) ∂κ a,
+      ∀ (φ : HTest),
+        ∃ m,
+          Measure.map (fun y => y φ) ((condDistrib id (fun y => D (a, y)) (κ a)) (D (a, g))) =
+            gaussianReal m (greenCov ↑(N4_5K.offTr (q (a, D (a, g)))) ⇑φ ⇑φ).toNNReal
+hharm :
+  ∀ᵐ (a : A) ∂μ,
+    ∀ᵐ (g : HField) ∂κ a,
+      IsHarmonicDistOn (kernelMean hWin (condDistrib id (fun y => D (a, y)) (κ a)) (D (a, g)))
+        ↑(N4_5K.offTr (q (a, D (a, g))))
+K : Kernel (A × R) HField
+hK : IsMarkovKernel K
+hGiven : Given (μ ⊗ₘ κ) (fun p => (p.1, D p)) Prod.snd ⇑K
+hG :
+  ∀ (φ : HTest),
+    ∀ᵐ (p : A × HField) ∂μ ⊗ₘ κ,
+      Measure.map (fun g => g φ) (K (p.1, D p)) =
+        gaussianReal ((kernelMean hWin K (p.1, D p)) φ) (greenCov ↑(N4_5K.offTr (q (p.1, D p))) ⇑φ ⇑φ).toNNReal
+this✝ : IsMarkovKernel K := hK
+L : Kernel (A × R) HField
+hL : IsMarkovKernel L
+hLgiven : ∀ (a : A), Given (κ a) (fun y => (a, D (a, y))) (fun y => (a, y).2) ⇑L
+hSec :
+  ∀ (a : A),
+    ∀ᵐ (y : HField) ∂κ a, L (a, D (a, y)) = (condDistrib (fun y => (a, y).2) (fun y => D (a, y)) (κ a)) (D (a, y))
+this : IsMarkovKernel L := hL
+J : A × HField → A × R := fun p => (p.1, D p)
+hJ : Measurable J
+hGL : Given (μ ⊗ₘ κ) J Prod.snd ⇑L
+hKL : ∀ᵐ (x : A × HField) ∂μ ⊗ₘ κ, K (x.1, D x) = L (x.1, D x)
+hS : MeasurableSet {p | IsHarmonicDistOn (kernelMean hWin L (J p)) ↑(N4_5K.offTr (q (J p)))}
+a : A
+ha :
+  ∀ᵐ (g : HField) ∂κ a,
+    IsHarmonicDistOn (kernelMean hWin (condDistrib id (fun y => D (a, y)) (κ a)) (D (a, g)))
+      ↑(N4_5K.offTr (q (a, D (a, g))))
+g : HField
+hg :
+  IsHarmonicDistOn (kernelMean hWin (condDistrib id (fun y => D (a, y)) (κ a)) (D (a, g)))
+    ↑(N4_5K.offTr (q (a, D (a, g))))
+he : L (a, D (a, g)) = (condDistrib (fun y => y) (fun y => D (a, y)) (κ a)) (D (a, g))
+⊢ (pairJInv hWin fun c =>
+      ∫ (g : Fld hWin), g ((comb hWin) c) ∂(condDistrib (fun y => y) (fun y => D (a, y)) (κ a)) (D (a, g))) =
+    pairJInv hWin fun c => ∫ (g : Fld hWin), g ((comb hWin) c) ∂(condDistrib id (fun y => D (a, y)) (κ a)) (D (a, g))
+'IGBlueprint.Lib.N42_1RefinedHarmonic.exists_refined_harmonic' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

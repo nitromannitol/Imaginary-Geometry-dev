@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ExteriorMeanPinLimit
+#print axioms IGBlueprint.Lib.N22_1.exterior_mean_pin_limit

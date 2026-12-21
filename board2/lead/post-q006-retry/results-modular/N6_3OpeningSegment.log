@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N6_3OpeningSegment.map_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningSegment.segment_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningSegment.segment_stubs' depends on axioms: [propext, Classical.choice, Quot.sound]

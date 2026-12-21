@@ -1,0 +1,9 @@
+lq: slot 2 08:35Z cap 16G threads 2: env lean ../../board2/lead/collar/PrefixCapacityTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/PrefixCapacityTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-083525-552715-lean.log
+../../board2/lead/collar/PrefixCapacityTrial.lean:29:14: error(lean.unknownIdentifier): Unknown identifier `N4_5ZF.driver_eq_before_end`
+../../board2/lead/collar/PrefixCapacityTrial.lean:18:61: error: unsolved goals
+a b : Stage
+ha : a.generated
+hb : b.generated
+hW : Continuous a.W
+hV : Continuous b.W

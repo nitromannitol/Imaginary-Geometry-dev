@@ -1,0 +1,30 @@
+import IGBlueprint.Lib.N4_1AmbientActiveMean
+import IGBlueprint.Lib.N4_1AmbientActualCoeffBound
+import IGBlueprint.Lib.N4_1AmbientDiscrepancy
+import IGBlueprint.Lib.N4_1AmbientEvolutionRestart
+import IGBlueprint.Lib.N4_1AmbientNormalizedPk
+import IGBlueprint.Lib.N4_1AmbientProtectedClipTransfer
+import IGBlueprint.Lib.N4_1AmbientProtectedCompare
+import IGBlueprint.Lib.N4_1AmbientSampledPrefix
+import IGBlueprint.Lib.N4_1AmbientSpatialClipData
+import IGBlueprint.Lib.N4_1AmbientSpatialCoeff
+import IGBlueprint.Lib.N4_1AmbientSpatialPull
+
+open IGBlueprint.Lib.N4_1
+#print axioms ambient_active_evolution_mean_continuous
+#print axioms ambient_actual_coeff_bound
+#print axioms ambient_pk_closed_congr
+#print axioms ambientDiscrepancy
+#print axioms ambient_discrepancy_slab
+#print axioms ambient_discrepancy_cut
+#print axioms ambient_evolution_restart_mean
+#print axioms ambient_pk_translate
+#print axioms ambient_protected_clip_transfer
+#print axioms ambient_protected_compare
+#print axioms ambient_sampled_prefix_adapted
+#print axioms ambient_spatial_clip_data
+#print axioms ambient_protected_coeff_spatial_slab
+#print axioms ambient_protected_coeff_joint
+#print axioms ambient_continuous_pk_joint
+#print axioms ambient_spatial_pull_fixed
+#print axioms ambient_spatial_pull_slab

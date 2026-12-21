@@ -1,0 +1,187 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:99:17: error: Type mismatch: After simplification, term
+  Tendsto.inner hconv hconv
+ has type
+  Tendsto (fun t => ⟪(covL hV hVH) (a t + b t), (covL hV hVH) (a t + b t)⟫) atTop (𝓝 ⟪(covL hV hVH) φ, (covL hV hVH) φ⟫)
+but is expected to have type
+  Tendsto (fun n => greenCov V (⇑(a n) + ⇑(b n)) (⇑(a n) + ⇑(b n))) atTop (𝓝 ⟪(covL hV hVH) φ, (covL hV hVH) φ⟫)
+'IGBlueprint.Lib.N42_1ComponentCutoff.exists_component_tests' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:126:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N42_1ComponentExtend.centered_moments`:
+  [IsProbabilityMeasure P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:163:72: warning: This simp argument is unused:
+  one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_one, one_pow, integral_const, probReal_univ, smul_eq_mul, sq_abs] at hcs
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:172:73: error: unexpected token 'set_option'; expected 'lemma'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:187:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:174:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'IGBlueprint.Lib.N42_1ComponentExtend.centered_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentExtend.centered_L1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentExtend.all_ambient_tests' does not depend on any axioms
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:265:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:296:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov (points C) ⇑b ⇑b
+in the target expression
+  greenCov ↑C ⇑b ⇑b + greenCov ↑D ⇑b ⇑b = greenCov ↑D ⇑b ⇑b
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+C D : Window
+hCH : C ≤ hWin
+hDH : D ≤ hWin
+hdis : Disjoint (points C) (points D)
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov (points C ∪ points D) ⇑φ ⇑φ).toNNReal
+G : MeasurableSpace HField
+hG : G ≤ observed (restrictField C)
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ points C
+hactive :
+  ∀ (a : HTest),
+    tsupport ⇑a ⊆ points C →
+      P[fun g => cis (g a - M a) | G] =ᵐ[P] fun g => charGaussian (P[fun g' => g' a - M a | G] g) (greenCov (V g) ⇑a ⇑a)
+this : MeasurableSpace (DistOn hWin) := DistOn.measurableSpace hWin
+hOldO : IsOpen (↑C ∪ ↑D)
+hOldH : ↑C ∪ ↑D ⊆ ↑hWin
+a b : HTest
+ha : tsupport ⇑a ⊆ points C
+hb : tsupport ⇑b ⊆ points D
+A : MeasurableSpace (Fld hWin) := observed (restrictField C)
+X : HField → ℝ := fun g => g a - M a
+Y : HField → ℝ := fun g => g b - M b
+B : MeasurableSpace HField := observed Y
+hAm : A ≤ DistOn.measurableSpace hWin
+hYm : Measurable Y
+a' : Test C := { toFun := ⇑a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ha }
+hXeq : X = (fun T => T a' - M a) ∘ restrictField C
+hXm : Measurable X
+hind : Indep B A P
+hX2 : MemLp (fun g => g a - M a) 2 P
+left✝ : ∫ (g : HField), (fun g => g a - M a) g ∂P = 0
+right✝¹ : ∫ (g : HField), (fun g => g a - M a) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑a ⇑a
+hY2 : MemLp (fun g => g b - M b) 2 P
+hY0 : ∫ (g : HField), (fun g => g b - M b) g ∂P = 0
+right✝ : ∫ (g : HField), (fun g => g b - M b) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑b ⇑b
+⊢ greenCov ↑C ⇑b ⇑b + greenCov ↑D ⇑b ⇑b = greenCov ↑D ⇑b ⇑b
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:307:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (y : ℝ), Complex.exp (1 * ↑y * Complex.I) ∂Measure.map Y P
+in the target expression
+  ∫ (x : ℝ), Complex.exp (↑1 * ↑x * Complex.I) ∂Measure.map Y P =
+    Complex.exp (↑1 * ↑0 * Complex.I - ↑↑(greenCov (points D) ⇑b ⇑b).toNNReal * ↑1 ^ 2 / 2)
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+C D : Window
+hCH : C ≤ hWin
+hDH : D ≤ hWin
+hdis : Disjoint (points C) (points D)
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov (points C ∪ points D) ⇑φ ⇑φ).toNNReal
+G : MeasurableSpace HField
+hG : G ≤ observed (restrictField C)
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ points C
+hactive :
+  ∀ (a : HTest),
+    tsupport ⇑a ⊆ points C →
+      P[fun g => cis (g a - M a) | G] =ᵐ[P] fun g => charGaussian (P[fun g' => g' a - M a | G] g) (greenCov (V g) ⇑a ⇑a)
+this : MeasurableSpace (DistOn hWin) := DistOn.measurableSpace hWin
+hOldO : IsOpen (↑C ∪ ↑D)
+hOldH : ↑C ∪ ↑D ⊆ ↑hWin
+a b : HTest
+ha : tsupport ⇑a ⊆ points C
+hb : tsupport ⇑b ⊆ points D
+A : MeasurableSpace (Fld hWin) := observed (restrictField C)
+X : HField → ℝ := fun g => g a - M a
+Y : HField → ℝ := fun g => g b - M b
+B : MeasurableSpace HField := observed Y
+hAm : A ≤ DistOn.measurableSpace hWin
+hYm : Measurable Y
+a' : Test C := { toFun := ⇑a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ha }
+hXeq : X = (fun T => T a' - M a) ∘ restrictField C
+hXm : Measurable X
+hind : Indep B A P
+hX2 : MemLp (fun g => g a - M a) 2 P
+left✝ : ∫ (g : HField), (fun g => g a - M a) g ∂P = 0
+right✝¹ : ∫ (g : HField), (fun g => g a - M a) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑a ⇑a
+hY2 : MemLp (fun g => g b - M b) 2 P
+hY0 : ∫ (g : HField), (fun g => g b - M b) g ∂P = 0
+right✝ : ∫ (g : HField), (fun g => g b - M b) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑b ⇑b
+hv : greenCov (points C ∪ points D) ⇑b ⇑b = greenCov (points D) ⇑b ⇑b
+hYlaw : Measure.map Y P = gaussianReal 0 (greenCov (points D) ⇑b ⇑b).toNNReal
+he :
+  ∫ (x : ℝ), Complex.exp (↑1 * ↑x * Complex.I) ∂Measure.map Y P =
+    Complex.exp (↑1 * ↑0 * Complex.I - ↑↑(greenCov (points D) ⇑b ⇑b).toNNReal * ↑1 ^ 2 / 2)
+hi : AEStronglyMeasurable (fun x => Complex.exp (1 * ↑x * Complex.I)) (Measure.map Y P)
+⊢ ∫ (g : HField), cis (Y g) ∂P = charGaussian 0 (greenCov (points D) ⇑b ⇑b)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:310:16: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  B
+inferred
+  DistOn.measurableSpace hWin
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:321:17: error: Application type mismatch: The argument
+  congrArg (charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g))
+    (Eq.symm (pair_covariance hv'.left (TopologicalSpace.Opens.isOpen D) hv'.right hCH hDH hdis ha hb))
+has type
+  charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g) ⇑a ⇑a + greenCov ↑D ⇑b ⇑b) =
+    charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g ∪ ↑D) (⇑a + ⇑b) (⇑a + ⇑b))
+but is expected to have type
+  charGaussian (P[fun ω => X ω + Y ω | G] g) (greenCov (V g) ⇑a ⇑a + greenCov (points D) ⇑b ⇑b) =
+    charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g ∪ points D) (⇑a + ⇑b) (⇑a + ⇑b))
+in the application
+  Eq.trans hg
+    (congrArg (charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g))
+      (Eq.symm (pair_covariance hv'.left (TopologicalSpace.Opens.isOpen D) hv'.right hCH hDH hdis ha hb)))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:252:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1ComponentExtend.all_ambient_tests'
+'IGBlueprint.Lib.N42_1ComponentPair.pair_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentPair.all_ambient_after_active' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1ComponentPair.all_ambient_after_active]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:392:13: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+'IGBlueprint.Lib.N42_1RefinedMean.scalar_of_centered' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.mean_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.all_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:511:88: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:513:88: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:545:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-d968-direct/ComponentLaw.lean:565:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+'IGBlueprint.Lib.N42_1HarmonicUnion.harmonic_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicUnion.measurable_harmonic_complement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.passive_mean_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.harmonic_passive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.harmonic_refined' depends on axioms: [propext, Classical.choice, Quot.sound]

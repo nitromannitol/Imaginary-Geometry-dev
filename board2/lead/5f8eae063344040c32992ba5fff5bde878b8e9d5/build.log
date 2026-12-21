@@ -1,0 +1,26 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 97G, need 20G) 19:32Z
+lq: slot 4 19:37Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/sixtysecond-integration/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/5f8eae063344040c32992ba5fff5bde878b8e9d5 5f8eae063344040c32992ba5fff5bde878b8e9d5 in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/sixtysecond-integration/full-and-targets.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/5f8eae063344040c32992ba5fff5bde878b8e9d5 5f8eae063344040c32992ba5fff5bde878b8e9d5 in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-193253-2455603-lean.log
+IGBlueprint.Lib.N42_1RecordOperations
+warning: IGBlueprint/Lib/N24_4PhaseExtend.lean:16:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N24_4.integral_error`:
+  [IsProbabilityMeasure P]
+  hA
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] hA in theorem ...
+
+warning: IGBlueprint/Lib/N24_4PhaseExtend.lean:16:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N24_4.integral_error`:
+  [IsProbabilityMeasure P]
+  hA
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] hA in theorem ...
+
+error: IGBlueprint/Lib/N42_1RecordOperations.lean:77:57: Unknown identifier `linePiece`
+
+Note: It is not possible to treat `linePiece` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: IGBlueprint/Lib/N42_1RecordOperations.lean:78:9: Unknown identifier `linePiece`
+warning: IGBlueprint/Lib/N42_1RecordOperations.lean:100:14: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h']
+error: build failed

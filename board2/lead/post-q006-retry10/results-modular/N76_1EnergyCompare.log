@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N76_1EnergyCompare.logCov_density_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.logConv_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.logCov_sub_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1EnergyCompare.coupling_logEnergy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

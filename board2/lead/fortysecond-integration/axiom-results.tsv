@@ -1,0 +1,21 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N4_1AmbientActiveMeanRead	IGBlueprint.Lib.N4_1.ambientLiveLog	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientActiveMeanRead	IGBlueprint.Lib.N4_1.ambient_live_log_measurable	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientActiveMeanRead	IGBlueprint.Lib.N4_1.ambient_live_log_eq	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientActiveMeanRead	IGBlueprint.Lib.N4_1.ambientActiveMean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientActiveMeanRead	IGBlueprint.Lib.N4_1.ambient_active_mean_measurable	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientActiveMeanRead	IGBlueprint.Lib.N4_1.ambient_active_mean_read	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientCapAnnounce	IGBlueprint.Lib.N4_1.ambient_cap_announce	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientDomainWeight	IGBlueprint.Lib.N4_1.exists_ambient_domain_weight	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientFrozenAdapted	IGBlueprint.Lib.N4_1.ambient_frozen_adapted	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientInitialPointRead	IGBlueprint.Lib.N4_1.ambient_initial_point_data	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientPointTargetRead	IGBlueprint.Lib.N4_1.ambientPointTarget	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientPointTargetRead	IGBlueprint.Lib.N4_1.ambient_point_target_measurable	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientPointTargetRead	IGBlueprint.Lib.N4_1.ambient_point_target_read	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientStageSequenceLimits	IGBlueprint.Lib.N4_1.ambient_stage_sequence_limits	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientStageVersion	IGBlueprint.Lib.N4_1.ambient_stage_version	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientSuccessfulMean	IGBlueprint.Lib.N4_1.ambient_successful_mean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientTestedDiscrepancyRead	IGBlueprint.Lib.N4_1.ambient_tested_discrepancy_read	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1AmbientTestedDriftRead	IGBlueprint.Lib.N4_1.ambient_actual_tested_drift_read	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchTransitionBank	IGBlueprint.Lib.N4_1.launch_transition_preserves_bank	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1LaunchActiveWindows	IGBlueprint.Lib.N4_1.launch_active_windows	propext, Classical.choice, Quot.sound	strict

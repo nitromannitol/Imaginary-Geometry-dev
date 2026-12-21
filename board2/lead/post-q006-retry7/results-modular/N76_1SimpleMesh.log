@@ -1,0 +1,17 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:22:30: error: typeclass instance problem is stuck
+  PseudoMetricSpace ?m.21
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `PseudoMetricSpace` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:51:63: error(lean.invalidField): Invalid field `indicator`: The environment does not contain `And.indicator`, so it is not possible to project the field `indicator` from an expression
+  integrable_const ?m.76
+of type
+  AEStronglyMeasurable (fun x => ?m.76) ?m.73 ∧ HasFiniteIntegral (fun x => ?m.76) ?m.73
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N76_1SimpleMesh.lean:64:6: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `F ?x ?a✝` is a value of type
+  E
+'IGBlueprint.Lib.N76_1SimpleMesh.exists_simple_mesh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1SimpleMesh.integral_simple_composition' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

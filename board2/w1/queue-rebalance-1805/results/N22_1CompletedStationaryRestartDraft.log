@@ -1,0 +1,131 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedStationaryRestartDraft.lean:40:64: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (Prod.map Prod.fst id) (Measure.prod ?m.364 ?m.365)
+in the target expression
+  Measure.map (f ∘ fun a_1 => ((C a a_1, X a a_1), H a_1)) P =
+    Measure.map f ((Measure.map (fun x => (C a x, X a x)) P).prod W)
+
+Ω : Type
+inst✝² : MeasurableSpace Ω
+P : Measure Ω
+inst✝¹ : SigmaFinite P
+q ρ μ base : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+W : Measure CPath
+inst✝ : IsProbabilityMeasure W
+hW : IsBrownianReal canonBM0 W
+hW0 : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+C X : ℝ → Ω → ℝ
+hC : ∀ (s : ℝ), Measurable (C s)
+hX : ∀ (s : ℝ), Measurable (X s)
+hVol : ∀ s ≤ base, Measure.map (C s) P = ℙ
+hCut :
+  ∀ s ≤ base,
+    ∃ H,
+      Measurable H ∧
+        Measure.map (fun x => ((C s x, X s x), H x)) P = (Measure.map (fun x => (C s x, X s x)) P).prod W ∧
+          ∀ᵐ (x : Ω) ∂P,
+            (∀ (u : ℝ≥0), C (s + ↑u) x = C s x + canonBM0 u (H x)) ∧
+              GoodGap q ρ μ (X s x) (fun u => canonBM0 u (H x)) fun u => X (s + ↑u) x
+s : ℝ
+hs : s ≤ base
+d : ℝ≥0
+a : ℝ := s - ↑d
+ha : a ≤ base
+H : Ω → CPath
+hH : Measurable H
+hLaw : Measure.map (fun x => ((C a x, X a x), H x)) P = (Measure.map (fun x => (C a x, X a x)) P).prod W
+hGood :
+  ∀ᵐ (x : Ω) ∂P,
+    (∀ (u : ℝ≥0), C (a + ↑u) x = C a x + canonBM0 u (H x)) ∧
+      GoodGap q ρ μ (X a x) (fun u => canonBM0 u (H x)) fun u => X (a + ↑u) x
+f : (ℝ × ℝ) × CPath → ℝ × CPath := fun z => (z.1.1, z.2)
+hf : Measurable f
+hh :
+  Measure.map (f ∘ fun a_1 => ((C a a_1, X a a_1), H a_1)) P =
+    Measure.map f ((Measure.map (fun x => (C a x, X a x)) P).prod W)
+⊢ Measure.map (fun x => (C a x, H x)) P = ℙ.prod W
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedStationaryRestartDraft.lean:58:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (Prod.map Prod.snd id) (Measure.prod ?m.610 ?m.611)
+in the target expression
+  Measure.map (f ∘ fun a => ((C s a, X s a), H a)) P = Measure.map f ((Measure.map (fun x => (C s x, X s x)) P).prod W)
+
+Ω : Type
+inst✝² : MeasurableSpace Ω
+P : Measure Ω
+inst✝¹ : SigmaFinite P
+q ρ μ base : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+W : Measure CPath
+inst✝ : IsProbabilityMeasure W
+hW : IsBrownianReal canonBM0 W
+hW0 : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+C X : ℝ → Ω → ℝ
+hC : ∀ (s : ℝ), Measurable (C s)
+hX : ∀ (s : ℝ), Measurable (X s)
+hVol : ∀ s ≤ base, Measure.map (C s) P = ℙ
+hCut :
+  ∀ s ≤ base,
+    ∃ H,
+      Measurable H ∧
+        Measure.map (fun x => ((C s x, X s x), H x)) P = (Measure.map (fun x => (C s x, X s x)) P).prod W ∧
+          ∀ᵐ (x : Ω) ∂P,
+            (∀ (u : ℝ≥0), C (s + ↑u) x = C s x + canonBM0 u (H x)) ∧
+              GoodGap q ρ μ (X s x) (fun u => canonBM0 u (H x)) fun u => X (s + ↑u) x
+s : ℝ
+hs : s ≤ base
+hStationary : Measure.map (fun x => (C s x, X s x)) P = ℙ.prod (gapLaw q ρ μ)
+H : Ω → CPath
+hH : Measurable H
+hLaw : Measure.map (fun x => ((C s x, X s x), H x)) P = (Measure.map (fun x => (C s x, X s x)) P).prod W
+hGood :
+  ∀ᵐ (x : Ω) ∂P,
+    (∀ (u : ℝ≥0), C (s + ↑u) x = C s x + canonBM0 u (H x)) ∧
+      GoodGap q ρ μ (X s x) (fun u => canonBM0 u (H x)) fun u => X (s + ↑u) x
+f : (ℝ × ℝ) × CPath → ℝ × CPath := fun z => (z.1.2, z.2)
+hf : Measurable f
+hh :
+  Measure.map (f ∘ fun a => ((C s a, X s a), H a)) P = Measure.map f ((Measure.map (fun x => (C s x, X s x)) P).prod W)
+⊢ Measure.map (fun x => (X s x, H x)) P = (Measure.map (X s) P).prod W
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedStationaryRestartDraft.lean:28:60: error: unsolved goals
+Ω : Type
+inst✝² : MeasurableSpace Ω
+P : Measure Ω
+inst✝¹ : SigmaFinite P
+q ρ μ base : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+W : Measure CPath
+inst✝ : IsProbabilityMeasure W
+hW : IsBrownianReal canonBM0 W
+hW0 : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+C X : ℝ → Ω → ℝ
+hC : ∀ (s : ℝ), Measurable (C s)
+hX : ∀ (s : ℝ), Measurable (X s)
+hVol : ∀ s ≤ base, Measure.map (C s) P = ℙ
+hCut :
+  ∀ s ≤ base,
+    ∃ H,
+      Measurable H ∧
+        Measure.map (fun x => ((C s x, X s x), H x)) P = (Measure.map (fun x => (C s x, X s x)) P).prod W ∧
+          ∀ᵐ (x : Ω) ∂P,
+            (∀ (u : ℝ≥0), C (s + ↑u) x = C s x + canonBM0 u (H x)) ∧
+              GoodGap q ρ μ (X s x) (fun u => canonBM0 u (H x)) fun u => X (s + ↑u) x
+s : ℝ
+hs : s ≤ base
+hStationary : Measure.map (fun x => (C s x, X s x)) P = ℙ.prod (gapLaw q ρ μ)
+H : Ω → CPath
+hH : Measurable H
+hLaw : Measure.map (fun x => ((C s x, X s x), H x)) P = (Measure.map (fun x => (C s x, X s x)) P).prod W
+hGood :
+  ∀ᵐ (x : Ω) ∂P,
+    (∀ (u : ℝ≥0), C (s + ↑u) x = C s x + canonBM0 u (H x)) ∧
+      GoodGap q ρ μ (X s x) (fun u => canonBM0 u (H x)) fun u => X (s + ↑u) x
+hProd : Measure.map (fun x => (X s x, H x)) P = (Measure.map (X s) P).prod W
+hRange : ∀ᵐ (x : Ω) ∂P, X s x ∈ Icc 0 (2 * π)
+⊢ ∃ H,
+    Measurable H ∧
+      Measure.map (fun x => ((C s x, X s x), H x)) P = (ℙ.prod (gapLaw q ρ μ)).prod W ∧
+        ∀ᵐ (x : Ω) ∂P,
+          ∀ (u : ℝ≥0), C (s + ↑u) x = C s x + canonBM0 u (H x) ∧ X (s + ↑u) x = gapPath q ρ μ (X s x) canonBM0 (H x) u

@@ -1,0 +1,269 @@
+commit 27ad3004139e3378ca93f31b9bb038d112172d5f
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:28:52 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:28:52 2026 -0500
+
+    Read the center cross covariance and identify the weighted Brownian sine increment.
+
+diff --git a/IGBlueprint/Lib/N21_3BrownianCrossSupport.lean b/IGBlueprint/Lib/N21_3BrownianCrossSupport.lean
+new file mode 100644
+index 00000000..1e3e7735
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3BrownianCrossSupport.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N21_3GaussianError
++import IGBlueprint.Lib.N2_2Brown
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito InteractingSLE
++
++theorem filtered_brownian_increment_law {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {B : ℝ≥0→Ω→ℝ}
++    (hB : IsFilteredBrownianReal F B P) {s t : ℝ≥0} (hst : s≤t) :
++    P.map (fun x=>B t x-B s x)=gaussianReal 0 ((t:ℝ)-s).toNNReal := by
++  have h := (hB.1.toIsPreBrownianReal.hasLaw_sub t s).map_eq
++  change P.map (fun x=>B t x-B s x)=_ at h
++  rw [Real.nndist_eq] at h
++  have he : Real.nnabs ((t:ℝ)-(s:ℝ))=((t:ℝ)-s).toNNReal := by
++    apply NNReal.eq
++    rw [Real.coe_nnabs,abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 hst)),Real.coe_toNNReal _ (sub_nonneg.2 (NNReal.coe_le_coe.2 hst))]
++  exact h.trans (congrArg (gaussianReal 0) he)
++
++theorem filtered_brownian_sqMart {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {B : ℝ≥0→Ω→ℝ}
++    (hB : IsFilteredBrownianReal F B P)
++    (hnull : ∀ t N,MeasurableSet N→P N=0→MeasurableSet[F t] N) :
++    IsSqMart F P B (fun t _=>(t:ℝ)) := by
++  have h := WholeField.martingale_noiseOn hB hnull (G:=univ) MeasurableSet.univ (by simp)
++  have he : WholeField.noiseOn B (univ:Set Ω)=B := by funext t x; simp [WholeField.noiseOn]
++  rw [he] at h
++  refine ⟨h.1,h.2,fun t=>?_⟩
++  have hLaw := hB.1.toIsPreBrownianReal.hasLaw_eval t
++  have hh := memLp_id_gaussianReal (μ:=0) (v:=t) 2
++  rw [← hLaw.map_eq] at hh
++  exact (memLp_map_measure_iff aestronglyMeasurable_id hLaw.aemeasurable).1 hh
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3BrownianTrig.lean b/IGBlueprint/Lib/N21_3BrownianTrig.lean
+new file mode 100644
+index 00000000..1afae260
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3BrownianTrig.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N21_3BrownianCrossSupport
++import Mathlib.Probability.Independence.Integration
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib InteractingSLE
++
++theorem gaussian_trig_integral {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {n : Ω→ℝ} (hn : Measurable n) {d : ℝ} (hd : 0≤d)
++    (hG : P.map n=gaussianReal 0 d.toNNReal) (w : ℝ) :
++    (∫ x,Real.sin (w*n x)∂P)=0 ∧
++      (∫ x,Real.cos (w*n x)∂P)=Real.exp (-(w^2*d)/2) := by
++  haveI : IsProbabilityMeasure (P.map n) := hG.symm ▸ inferInstance
++  haveI : IsProbabilityMeasure P := (Measure.isProbabilityMeasure_map_iff hn.aemeasurable).1 inferInstance
++  have h := charFun_gaussianReal (μ:=0) (v:=d.toNNReal) w
++  rw [← hG,charFun_apply_real,integral_map hn.aemeasurable (by fun_prop),Real.coe_toNNReal _ hd] at h
++  have hExp : Integrable (fun x=>cexp ((w:ℂ)*(n x:ℂ)*I)) P :=
++    Integrable.of_bound (by fun_prop) 1 (ae_of_all _ fun x=>by simp [Complex.norm_exp,Complex.mul_re,Complex.mul_im])
++  have he (x : Ω) : ((w:ℂ)*(n x:ℂ)*I).re=0 := by simp [Complex.mul_re,Complex.mul_im]
++  have hm (x : Ω) : ((w:ℂ)*(n x:ℂ)*I).im=w*n x := by simp [Complex.mul_re,Complex.mul_im]
++  have hRe : (∫ x,(cexp ((w:ℂ)*(n x:ℂ)*I)).re∂P)= (∫ x,cexp ((w:ℂ)*(n x:ℂ)*I)∂P).re := integral_re hExp
++  have hIm : (∫ x,(cexp ((w:ℂ)*(n x:ℂ)*I)).im∂P)= (∫ x,cexp ((w:ℂ)*(n x:ℂ)*I)∂P).im := integral_im hExp
++  rw [h] at hRe hIm
++  simp_rw [Complex.exp_re,Complex.exp_im,he,hm,Real.exp_zero,one_mul] at hRe hIm
++  simp [Complex.exp_re,Complex.exp_im,Complex.mul_re,Complex.mul_im] at hRe hIm
++  have hwR : ((w:ℂ)^2).re=w^2 := by norm_cast
++  have hwI : ((w:ℂ)^2).im=0 := by rw [← Complex.ofReal_pow];exact Complex.ofReal_im _
++  simp only [hwR,hwI,mul_zero,zero_div,Real.sin_zero,Real.cos_zero,neg_zero,mul_zero,mul_one] at hIm hRe
++  refine ⟨hIm,?_⟩
++  rw [hRe]
++  congr 1
++  ring
++
++theorem brownian_weighted_trig {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {B : ℝ≥0→Ω→ℝ}
++    (hB : IsFilteredBrownianReal F B P) {s t : ℝ≥0} (hst : s≤t) {A : Set Ω}
++    (hA : MeasurableSet[F s] A) {Y : Ω→ℝ} (hY : Measurable[F s] Y) (w : ℝ) :
++    (∫ x in A,Y x*Real.sin (w*(B t x-B s x))∂P)=0 ∧
++      (∫ x in A,Y x*Real.cos (w*(B t x-B s x))∂P)=
++        Real.exp (-(w^2*((t:ℝ)-s))/2)*(∫ x in A,Y x∂P) := by
++  let n (x : Ω) := B t x-B s x
++  have hn : Measurable n := ((hB.2.1 t).mono (F.le t) le_rfl).sub ((hB.2.1 s).mono (F.le s) le_rfl)
++  obtain ⟨hSin,hCos⟩ := gaussian_trig_integral hn (sub_nonneg.2 (NNReal.coe_le_coe.2 hst)) (filtered_brownian_increment_law hB hst) w
++  let Z := A.indicator Y
++  have hZ : Measurable[F s] Z := hY.indicator hA
++  have hnZ : n ⟂ᵢ[P] Z := indep_of_indep_of_le_right (hB.2.2 s t hst) hZ.comap_le
++  have hZm := hZ.mono (F.le s) le_rfl
++  have hS : (∫ x, Z x*Real.sin (w*n x)∂P)=0 := by
++    have hRead : Measurable[MeasurableSpace.comap n inferInstance] (fun x=>Real.sin (w*n x)) := Real.measurable_sin.comp ((measurable_const (a:=w)).mul (comap_measurable n))
++    have hi : Z ⟂ᵢ[P] (fun x=>Real.sin (w*n x)) := indep_of_indep_of_le_right hnZ.symm hRead.comap_le
++    have hI := IndepFun.integral_fun_mul_eq_mul_integral hi hZm.aestronglyMeasurable ((Real.measurable_sin.comp (measurable_const.mul hn)).aestronglyMeasurable)
++    rw [hI,hSin,mul_zero]
++  have hC : (∫ x, Z x*Real.cos (w*n x)∂P)= (∫ x,Z x∂P)*Real.exp (-(w^2*((t:ℝ)-s))/2) := by
++    have hRead : Measurable[MeasurableSpace.comap n inferInstance] (fun x=>Real.cos (w*n x)) := Real.measurable_cos.comp ((measurable_const (a:=w)).mul (comap_measurable n))
++    have hi : Z ⟂ᵢ[P] (fun x=>Real.cos (w*n x)) := indep_of_indep_of_le_right hnZ.symm hRead.comap_le
++    have hI := IndepFun.integral_fun_mul_eq_mul_integral hi hZm.aestronglyMeasurable ((Real.measurable_cos.comp (measurable_const.mul hn)).aestronglyMeasurable)
++    rw [hI,hCos]
++  have hSm : (fun x=>Z x*Real.sin (w*n x))=A.indicator (fun x=>Y x*Real.sin (w*n x)) := funext fun x=>by by_cases hx:x∈A <;> simp [Z,hx]
++  have hCm : (fun x=>Z x*Real.cos (w*n x))=A.indicator (fun x=>Y x*Real.cos (w*n x)) := funext fun x=>by by_cases hx:x∈A <;> simp [Z,hx]
++  rw [hSm,integral_indicator (F.le s A hA)] at hS
++  rw [hCm,integral_indicator (F.le s A hA),show Z=A.indicator Y from rfl,integral_indicator (F.le s A hA),mul_comm] at hC
++  exact ⟨hS,hC⟩
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3CenterReads.lean b/IGBlueprint/Lib/N21_3CenterReads.lean
+new file mode 100644
+index 00000000..1425d382
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CenterReads.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.N21_3CenterBr
++import IGBlueprint.Lib.N21_2PlaneCovVec
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib QuantumZipper.CA.Koebe
++
++theorem resonant_variance_read {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    (t : ℝ) (φ : PlaneTest) (hφ : resonant p.r φ) :
++    AEStronglyMeasurable[recFilt J p.ρ t] (fun x=>greenCov (x.1.outside t) φ φ) J := by
++  obtain ⟨M,hM,hχ⟩ := exists_charMart J hJ
++  let f (x : PlanePair p) := J[fun x : PlanePair p=>x.2.character φ|recFilt J p.ρ t] x
++  have hm : StronglyMeasurable[recFilt J p.ρ t] f := stronglyMeasurable_condExp
++  have he : (fun x=>greenCov (x.1.outside t) φ φ)=ᵐ[J] fun x=> -2*Real.log ‖f x‖ := by
++    filter_upwards [(hχ φ hφ).2 t] with x hx
++    change _= -2*Real.log ‖f x‖
++    rw [show f x=charGaussian (M t x φ) (greenCov (x.1.outside t) φ φ) from hx,
++      norm_charGaussian_cm,Real.log_exp]
++    ring
++  have hmg : StronglyMeasurable[recFilt J p.ρ t] (fun x=> -2*Real.log ‖f x‖) := by
++    letI := recFilt J p.ρ t
++    exact (measurable_const.mul (Real.measurable_log.comp hm.measurable.norm)).stronglyMeasurable
++  exact hmg.aestronglyMeasurable.congr he.symm
++
++theorem plane_center_cross_reads {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {δ T : ℝ} (hδ : δ < koebeCovConst*Real.exp (-T))
++    (b ψ : LQGMetric.TestOn puncPlane) (hbm : ∫ z,b z=0) (hψ : ∫ z,ψ z=1)
++    (hbs : ∀ x,δ<‖x‖→b x=0) (hψs : ∀ x,δ<‖x‖→ψ x=0)
++    {w : ℝ} (hw : w≠0) (hres : ∃ k : ℤ,p.r*w=2*π*(k:ℝ)) {t : ℝ} (ht : t≤T) :
++    AEStronglyMeasurable[recFilt J p.ρ t] (fun x=>planeVar x.1 t ψ) J ∧
++      AEStronglyMeasurable[recFilt J p.ρ t] (fun x=>planeCross x.1 t b ψ) J := by
++  obtain ⟨k,hk⟩ := hres
++  have hres₀ : resonant p.r (planeTest ((0:ℝ) • b+w • ψ)) := ⟨k,by rw [mass_planeTest,integral_lin_test,hbm,hψ,← hk];ring⟩
++  have hres₁ : resonant p.r (planeTest ((1:ℝ) • b+w • ψ)) := ⟨k,by rw [mass_planeTest,integral_lin_test,hbm,hψ,← hk];ring⟩
++  have hres₂ : resonant p.r (planeTest ((-1:ℝ) • b+w • ψ)) := ⟨k,by rw [mass_planeTest,integral_lin_test,hbm,hψ,← hk];ring⟩
++  have h₀ := resonant_variance_read hJ t _ hres₀
++  have h₁ := resonant_variance_read hJ t _ hres₁
++  have h₂ := resonant_variance_read hJ t _ hres₂
++  have hlin (a : ℝ) : ∀ᵐ x∂J,planeVar x.1 t (a • b+w • ψ)=a^2*planeVar x.1 t b+2*a*w*planeCross x.1 t b ψ+w^2*planeVar x.1 t ψ := by
++    filter_upwards [hJ.2.2.1] with x he
++    have hB := closedBall_subset_of_le he hδ ht
++    have hsupp : ∀ {h : LQGMetric.TestOn puncPlane},(∀ x,δ<‖x‖→h x=0)→tsupport h⊆recipChart (x.1.inv t) '' Metric.ball 0 1 :=
++      fun hh=>(tsupport_subset_closedBall (z:=0) fun y hy=>hh y (by rwa [sub_zero] at hy)).trans hB
++    exact planeVar_lin (reciprocalDisk_inv he t) (isClosed_trace_of_admissible he t) b ψ (hsupp hbs) (hsupp hψs) a w
++  have hb : AEStronglyMeasurable[recFilt J p.ρ t] (fun x=>planeVar x.1 t ((0:ℝ) • b+w • ψ)/w^2) J := by
++    simpa only [div_eq_mul_inv,planeVar,Pi.mul_def,Pi.sub_def] using h₀.mul (show AEStronglyMeasurable[recFilt J p.ρ t] (fun _ : PlanePair p=>(w^2)⁻¹) J from aestronglyMeasurable_const)
++  have hc : AEStronglyMeasurable[recFilt J p.ρ t] (fun x=>(planeVar x.1 t ((1:ℝ) • b+w • ψ)-planeVar x.1 t ((-1:ℝ) • b+w • ψ))/(4*w)) J := by
++    simpa only [div_eq_mul_inv,planeVar,Pi.mul_def,Pi.sub_def] using (h₁.sub h₂).mul (show AEStronglyMeasurable[recFilt J p.ρ t] (fun _ : PlanePair p=>(4*w)⁻¹) J from aestronglyMeasurable_const)
++  constructor
++  · apply hb.congr
++    filter_upwards [hlin 0] with x hx
++    rw [hx]
++    field_simp
++    ring
++  · apply hc.congr
++    filter_upwards [hlin 1,hlin (-1)] with x hx hy
++    rw [hx,hy]
++    field_simp
++    ring
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3TwistCross.lean b/IGBlueprint/Lib/N21_3TwistCross.lean
+new file mode 100644
+index 00000000..ee1a6934
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3TwistCross.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N21_3CrossError
++import IGBlueprint.Lib.N21_3CenterBr
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++theorem twist_cross_eq {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
++    [IsFiniteMeasure μ] {m₀ m₁ c₀ c₁ n : Ω→ℝ} {w E : ℝ}
++    (hw : w≠0)
++    (hm₀ : Integrable m₀ μ) (hm₁ : Integrable m₁ μ)
++    (hc₀ : Integrable c₀ μ) (hc₁ : Integrable c₁ μ)
++    (hn : Measurable n)
++    (hTwist : (∫ x,cexp (I*((w*n x:ℝ):ℂ))*(I*(m₁ x:ℂ)-(w*c₁ x:ℝ))∂μ)=
++      (E:ℂ)*∫ x,I*(m₀ x:ℂ)-(w*c₀ x:ℝ)∂μ)
++    (hSin : (∫ x,m₀ x*Real.sin (w*n x)∂μ)=0)
++    (hCos : (∫ x,c₀ x*Real.cos (w*n x)∂μ)=E*∫ x,c₀ x∂μ) :
++    (∫ x,(m₁ x-m₀ x)*(Real.sin (w*n x)/w)∂μ)=
++      ∫ x,(c₀ x-c₁ x)*Real.cos (w*n x)∂μ := by
++  have hs (m : Ω→ℝ) (h : Integrable m μ) : Integrable (fun x=>m x*Real.sin (w*n x)) μ := by
++    refine h.norm.mono' (h.aestronglyMeasurable.mul ((Real.measurable_sin.comp (measurable_const.mul hn)).aestronglyMeasurable)) ?_
++    exact ae_of_all _ fun x=>by
++      rw [norm_mul,Real.norm_eq_abs,Real.norm_eq_abs]
++      exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one _)
++  have hc (c : Ω→ℝ) (h : Integrable c μ) : Integrable (fun x=>c x*Real.cos (w*n x)) μ := by
++    refine h.norm.mono' (h.aestronglyMeasurable.mul ((Real.measurable_cos.comp (measurable_const.mul hn)).aestronglyMeasurable)) ?_
++    exact ae_of_all _ fun x=>by
++      rw [norm_mul,Real.norm_eq_abs,Real.norm_eq_abs]
++      exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
++  have hC (m c : Ω→ℝ) (hm : Integrable m μ) (hc : Integrable c μ) :
++      Integrable (fun x=>I*(m x:ℂ)-(w*c x:ℝ)) μ := by
++    exact ((hm.ofReal.const_mul I).sub ((hc.const_mul w).ofReal))
++  have hL : Integrable (fun x=>cexp (I*((w*n x:ℝ):ℂ))*(I*(m₁ x:ℂ)-(w*c₁ x:ℝ))) μ := by
++    refine (hC m₁ c₁ hm₁ hc₁).norm.mono' ?_ (ae_of_all _ fun x=>?_ )
++    · exact (Complex.measurable_exp.comp (measurable_const.mul (Complex.measurable_ofReal.comp (measurable_const.mul hn)))).aestronglyMeasurable.mul (hC m₁ c₁ hm₁ hc₁).aestronglyMeasurable
++    · rw [norm_mul,Complex.norm_exp,Complex.mul_re,Complex.I_re,Complex.I_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,mul_zero,sub_self,Real.exp_zero,one_mul]
++  have hR := hC m₀ c₀ hm₀ hc₀
++  have he := congrArg Complex.re hTwist
++  have hLre : (∫ x,(cexp (I*((w*n x:ℝ):ℂ))*(I*(m₁ x:ℂ)-(w*c₁ x:ℝ))).re∂μ)=(∫ x,cexp (I*((w*n x:ℝ):ℂ))*(I*(m₁ x:ℂ)-(w*c₁ x:ℝ))∂μ).re := integral_re hL
++  have hRre : (∫ x,(I*(m₀ x:ℂ)-(w*c₀ x:ℝ)).re∂μ)=(∫ x,I*(m₀ x:ℂ)-(w*c₀ x:ℝ)∂μ).re := integral_re hR
++  rw [← hLre,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,← hRre] at he
++  have hP (x : Ω) : (cexp (I*((w*n x:ℝ):ℂ))*(I*(m₁ x:ℂ)-(w*c₁ x:ℝ))).re=
++      -(m₁ x*Real.sin (w*n x))-w*(c₁ x*Real.cos (w*n x)) := by
++    simp [Complex.mul_re,Complex.mul_im,Complex.exp_re,Complex.exp_im]
++    ring
++  simp_rw [hP] at he
++  have hQ (x : Ω) : (I*(m₀ x:ℂ)-(w*c₀ x:ℝ)).re = -w*c₀ x := by simp [Complex.mul_re]
++  simp_rw [hQ] at he
++  rw [integral_sub _ ((hc c₁ hc₁).const_mul w),integral_neg,integral_const_mul,integral_const_mul] at he
++  · have h1 : (∫ x,m₁ x*(Real.sin (w*n x)/w)∂μ)= (∫ x,m₁ x*Real.sin (w*n x)∂μ)/w := by
++      simp_rw [← mul_div_assoc]
++      exact integral_div _ _
++    have h0 : (∫ x,m₀ x*(Real.sin (w*n x)/w)∂μ)=0 := by
++      simp_rw [← mul_div_assoc]
++      rw [integral_div,hSin,zero_div]
++    simp_rw [sub_mul]
++    have hi₁ : Integrable (fun x=>m₁ x*(Real.sin (w*n x)/w)) μ := by simpa only [← mul_div_assoc] using (hs m₁ hm₁).div_const w
++    have hi₀ : Integrable (fun x=>m₀ x*(Real.sin (w*n x)/w)) μ := by simpa only [← mul_div_assoc] using (hs m₀ hm₀).div_const w
++    rw [integral_sub hi₁ hi₀,h1,h0,sub_zero,
++      integral_sub (hc c₀ hc₀) (hc c₁ hc₁),hCos]
++    apply (div_eq_iff hw).2
++    ring_nf at he ⊢
++    linarith
++  · exact (hs m₁ hm₁).neg
++
++end IGBlueprint.Lib.N21_3

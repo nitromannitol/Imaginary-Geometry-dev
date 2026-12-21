@@ -1,0 +1,5 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelDraft.lean:16:40: error(lean.unknownIdentifier): Unknown identifier `gapPath`
+
+Note: It is not possible to treat `gapPath` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelDraft.lean:17:22: error(lean.unknownIdentifier): Unknown identifier `exists_bilateral_wiener`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelDraft.lean:17:9: error: Tactic `rcases` failed: `property✝ : ∀ ε > 0, ∃ i, ∀ j ≥ i, |P j - P i| < ε` is not an inductive datatype

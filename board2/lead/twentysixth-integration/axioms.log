@@ -1,0 +1,3 @@
+lq: slot 2 08:25Z cap 16G threads 2: env lean ../../board2/lead/twentysixth-integration/Axioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/twentysixth-integration/Axioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-082558-533579-lean.log
+'IGBlueprint.Lib.N4_1.canonical_image_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PlaneCommonProjection
+#print axioms IGBlueprint.Lib.N22_1.plane_common_projection

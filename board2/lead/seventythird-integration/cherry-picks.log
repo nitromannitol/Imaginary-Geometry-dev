@@ -1,0 +1,44 @@
+[ig-lead 74a12337] Verify common completed path law, puncture approximation and decoded readers
+ Date: Sun Dec 20 18:17:05 2026 -0500
+ 7 files changed, 431 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCompletedPathLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteSampleCode.lean
+ create mode 100644 IGBlueprint/Lib/N22_1DecodedFiberRead.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PuncturedTestApprox.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SlabAllTests.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TransferRayAE.lean
+ create mode 100644 IGBlueprint/Lib/N22_1WienerPathJoint.lean
+[ig-lead 0b696d7e] Verify actual mode and force localization, canonical marks and stationary restarts
+ Date: Sun Dec 20 18:26:37 2026 -0500
+ 7 files changed, 807 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteModeProcesses.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CanonicalMarkedClock.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedStationaryRestart.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ModesForceLocalization.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TruncatedTraceUnique.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TwistedClockNormalize.lean
+ create mode 100644 IGBlueprint/Lib/N22_1UniformEarlyCuts.lean
+[ig-lead 7586da3f] Prove actual restart geometry and compact planar filling
+ Date: Sun Dec 20 18:24:05 2026 -0500
+ 8 files changed, 547 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4CompactFill.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ForwardCarrier.lean
+ create mode 100644 IGBlueprint/Lib/N62_4GermTransition.lean
+ create mode 100644 IGBlueprint/Lib/N62_4PrefixClose.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RestartGeometry.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SimpleCapacity.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SlitFill.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ZipComplex.lean
+[ig-lead 4b0572c7] Prove actual bank capacity level and marked holder harmonic mean
+ Date: Sun Dec 20 18:27:38 2026 -0500
+ 2 files changed, 252 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2BankLevel.lean
+ create mode 100644 IGBlueprint/Lib/N3_2MarkedPocketMean.lean
+[ig-lead 1c1b627d] Prove the principal power on the closed half-plane is injective and continuous with its derivative argument and sphere extension.
+ Date: Sun Dec 20 18:00:44 2026 -0500
+ 1 file changed, 235 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Pow.lean
+[ig-lead cb0fe9e6] Build the explicit auxiliary chart onto the complement of a fat disk segment with its sphere extension and real line monotonicity.
+ Date: Sun Dec 20 18:07:49 2026 -0500
+ 1 file changed, 400 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4LensMap.lean

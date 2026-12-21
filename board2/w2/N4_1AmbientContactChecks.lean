@@ -1,0 +1,22 @@
+import IGBlueprint.Lib.N4_1AmbientChartDomain
+import IGBlueprint.Lib.N4_1AmbientLocalCorrection
+import IGBlueprint.Lib.N4_1AmbientProtectedBound
+import IGBlueprint.Lib.N4_1AmbientProtectedPoint
+import IGBlueprint.Lib.N4_1AmbientSwallowCenter
+import IGBlueprint.Lib.N4_1AmbientJumpLimit
+import IGBlueprint.Lib.N4_1AmbientRestartLimit
+import IGBlueprint.Lib.N4_1AmbientProtectedJump
+#print axioms IGBlueprint.Lib.N4_1.ambient_composite_upper
+#print axioms IGBlueprint.Lib.N4_1.ambient_composite_ball_bound
+#print axioms IGBlueprint.Lib.N4_1.ambient_rectangle_correction
+#print axioms IGBlueprint.Lib.N4_1.ambient_compact_local_bound
+#print axioms IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_uniform_correction
+#print axioms IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_point_domain
+#print axioms IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_uniform_point_correction
+#print axioms IGBlueprint.Lib.N4_1.ambient_centered_tendsto_swallow
+#print axioms IGBlueprint.Lib.N4_1.ambient_dslope_continuousOn
+#print axioms IGBlueprint.Lib.N4_1.ambient_shared_jump_limit
+#print axioms IGBlueprint.Lib.N4_1.ambient_remote_left_limit
+#print axioms IGBlueprint.Lib.N4_1.ambient_remote_right_limit
+#print axioms IGBlueprint.Lib.N4_1.ambient_corrected_restart_limit
+#print axioms IGBlueprint.Lib.N4_1.ProtectedChartGeometry.ambient_shared_jump

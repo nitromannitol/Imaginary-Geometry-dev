@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.contact_clock_in_pocket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.first_merge_far' depends on axioms: [propext, Classical.choice, Quot.sound]

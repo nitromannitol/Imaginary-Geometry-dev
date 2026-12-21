@@ -1,0 +1,159 @@
+commit 0a36671f226428153ad785e1c058629f6c4e484c
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Mon Dec 21 00:28:32 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Mon Dec 21 00:28:32 2026 -0500
+
+    Prove compact exit uniqueness and complete 22.1 with an absolute exit witness
+
+diff --git a/IGBlueprint/Lib/N22_1AbsoluteExitUnique.lean b/IGBlueprint/Lib/N22_1AbsoluteExitUnique.lean
+new file mode 100644
+index 0000000..70bdb0b
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AbsoluteExitUnique.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N22_1AbsoluteRayUniqueness
++import IGBlueprint.Lib.N22_1UniformEarlyCuts
++import IGBlueprint.Lib.N22_1AbsoluteSlabCharComparison
++import IGBlueprint.Lib.N22_1SlabCharExhaustion
++import IGBlueprint.Lib.N22_1PuncturedFieldApprox
++import IGBlueprint.Lib.N22_1JointEqFromPuncturedChar
++import IGBlueprint.Lib.N21_3CharUnique
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real
++open LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 N25_2 QuantumZipper.RS RadTransfer
++
++/-- Any two full absolute compact-exit laws with the unpinned
++whole-plane field marginal coincide as joint measures. -/
++theorem absolute_exit_unique {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {h : Ω→PlaneField}
++    (hh : IsWholePlaneGFF h P) {p : Seed} (hp : p.good) {U V : Window} (hV : exitWindow V U)
++    {J J' : Measure (PlaneRay×PlaneField)} (hJ : AbsoluteExitLaw p V J) (hJ' : AbsoluteExitLaw p V J')
++    (hField : J.map Prod.snd=(P.prod volume).map (model 1 h))
++    (hField' : J'.map Prod.snd=(P.prod volume).map (model 1 h)) :
++    J=J' := by
++  obtain ⟨B,δ,base,a,f,g,hB,hVB,hδ,hδB,ha0,ha,has,har,hfr,hgi,hMoment,_,hvar,hEarly⟩ :=
++    uniform_early_cuts hV 0
++  have hr : 0<B⁻¹ := inv_pos.2 hB
++  have hs (s : ℝ) (h : s≤base) : ∀ᵐ x∂J,s≤x.1.exitTime V :=
++    hJ.2.1.mono fun x hx=>h.trans (hEarly x.1 hx.1 hx.2.1)
++  have hs' (s : ℝ) (h : s≤base) : ∀ᵐ x∂J',s≤x.1.exitTime V :=
++    hJ'.2.1.mono fun x hx=>h.trans (hEarly x.1 hx.1 hx.2.1)
++  have hv (s : ℝ) (h : s≤base) : 0<greenCov (ball (0:ℂ) B⁻¹) a a-Real.log B⁻¹-s := by linarith
++  have hCenter (s : ℝ) (h : s≤base) := absolute_center_marginal hh.measurable hJ hField hV.1 hB hVB
++    hr le_rfl hδ hδB a ha0 ha has har (hs s h) (hv s h)
++  have hCenter' (s : ℝ) (h : s≤base) := absolute_center_marginal hh.measurable hJ' hField' hV.1 hB hVB
++    hr le_rfl hδ hδB a ha0 ha has har (hs' s h) (hv s h)
++  obtain ⟨W,hW,hBW,hW0⟩ := exists_wiener
++  letI := hW
++  let ν := W.prod W
++  have hν (n : ℕ) : IsBrownianReal (entranceIncrement bilateralNoise n) ν :=
++    isBrownianReal_entranceIncrement hBW.toIsPreBrownianReal n
++  obtain ⟨hRay,X,hPre,hGap⟩ := absolute_ray_uniqueness hp hJ hJ' hs hs' hCenter hCenter'
++    hV.1 hB hVB hδ hδB a f g ha0 ha has har hfr hgi hMoment.ne' hvar.le hν hBW hW0
++  have hRayCenter : (J.map Prod.fst).map (fun e=>centerValue e p base)=volume := by
++    rw [Measure.map_map (measurable_centerValue p base) measurable_fst]
++    exact hCenter base le_rfl
++  letI : SigmaFinite (J.map Prod.fst) := by
++    apply SigmaFinite.of_map _ (measurable_centerValue p base).aemeasurable
++    rw [hRayCenter]
++    infer_instance
++  apply joint_eq_of_punctured_char hRay
++  · intro φ
++    obtain ⟨ψ,hψ,hAE⟩ := punctured_field_ae_approx hh ((mass_planeTest a).trans ha) (away_planeTest a) φ
++    have h1 : ∀ᵐ g∂J.map Prod.snd,Tendsto (fun n=>g (ψ n)) atTop (𝓝 (g φ)) := by rw [hField];exact hAE
++    have h2 : ∀ᵐ g∂J'.map Prod.snd,Tendsto (fun n=>g (ψ n)) atTop (𝓝 (g φ)) := by rw [hField'];exact hAE
++    exact ⟨ψ,hψ,ae_of_ae_map measurable_snd.aemeasurable h1,ae_of_ae_map measurable_snd.aemeasurable h2⟩
++  · intro φ hφ
++    obtain ⟨s,hsbase,hSupport⟩ := exists_early_test_cut hV.1 φ hφ base
++    have hSup : ∀ᵐ x∂J,tsupport φ⊆x.1.outside s :=
++      hJ.2.1.mono fun x hx=>(hSupport x.1 hx.1 hx.2.1).2
++    apply slab_char_exhaustion hRay ((measurable_centerValue p s).comp measurable_fst) φ
++    intro n
++    exact absolute_slab_char_comparison hh hp hJ hJ' hField hField' hRay
++      (hs s hsbase.le) (hs' s hsbase.le) (hCenter s hsbase.le) (hCenter' s hsbase.le)
++      hV.1 hB hVB hr le_rfl hδ hδB a ha0 ha has har (hv s hsbase.le).le hν hPre (hGap s hsbase.le)
++      φ hSup (show -(n+1:ℝ)<n+1 by linarith [show (0:ℝ)≤(n:ℝ) by positivity])
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ExitWitnessComplete.lean b/IGBlueprint/Lib/N22_1ExitWitnessComplete.lean
+new file mode 100644
+index 0000000..7d5060d
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ExitWitnessComplete.lean
+@@ -0,0 +1,18 @@
++import IGBlueprint.Lib.N22_1ProperExitWitness
++import IGBlueprint.Lib.N22_1FullLocalUnique
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0
++
++theorem exitWitness (p : Seed) (hp : p.good) :
++    ∀ U V m, properData U m → exitWindow V U →
++      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (_ : StandardBorelSpace Ω) (_ : Nonempty Ω)
++        (ν : Measure Ω) (_ : SFinite ν) (_ : NeZero ν) (Φ : Ω → ExitPair U) (g : Ω → PlaneRay),
++        Measurable Φ ∧ Measurable g ∧ exitJoint p m V U ≪ ν.map Φ ∧ ν.map g ≪ p.rayLaw ∧
++        ∀ᵐ ω ∂ν,(Φ ω).1∈planeCont ∧ (Φ ω).1.η=((g ω).exitRay V).η :=
++  exitWitness_of_unique p hp (fun U V m hU hV=>local_exit_unique p hp hU hV)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1FullLocalUnique.lean b/IGBlueprint/Lib/N22_1FullLocalUnique.lean
+new file mode 100644
+index 0000000..c4c0e27
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1FullLocalUnique.lean
+@@ -0,0 +1,20 @@
++import IGBlueprint.Lib.N22_1AbsoluteExitUnique
++import IGBlueprint.Lib.N22_1LocalUniquenessTransfer
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory
++open LQGMetric InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++theorem local_exit_unique (p : Seed) (hp : p.good) {U V : Window} {m : ℂ→ℝ}
++    (hU : properData U m) (hV : exitWindow V U) :
++    ∃! J : Measure (ExitPair U),ExitPrescription p m V J := by
++  obtain ⟨Ω,mΩ,P,hP,h,hh⟩ := GFFExist.exists_normalizedWPGFF
++  letI := mΩ
++  letI := hP
++  exact proper_exit_unique_of_absolute hh hp hU hV
++    (fun S₁ S₂ hS₁ hS₂ hF₁ hF₂=>absolute_exit_unique hh.1 hp hV hS₁ hS₂ hF₁ hF₂)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/S22.lean b/IGBlueprint/S22.lean
+index f8046eb..c0cf76b 100644
+--- a/IGBlueprint/S22.lean
++++ b/IGBlueprint/S22.lean
+@@ -1,4 +1,7 @@
+ import IGBlueprint.S22Data
++import IGBlueprint.Lib.N22_1FullLocalUnique
++import IGBlueprint.Lib.N22_1RootAssembly
++import IGBlueprint.Lib.N22_1LocalGraphUnique
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -20,6 +23,11 @@ theorem n22_1 (p : Seed) (U : Window) (m : ℂ → ℝ) (hp : p.good) (hU : prop
+     (∃ V, Exhausts U V) ∧
+     (∀ V, Exhausts U V → ∃! J, Maximal p U m V J) ∧
+     (PlaneGraph p → ProperGraph p U m) := by
+-  sorry
++  have hLocal (V : Window) (hV : exitWindow V U) :
++      ∃! J : Measure (ExitPair U),ExitPrescription p m V J :=
++    IGBlueprint.Lib.N22_1.local_exit_unique p hp hU hV
++  exact IGBlueprint.Lib.N22_1.n22_1_assemble p U m hp hU hLocal
++    (fun V O hV hO hVO hGraph=>
++      IGBlueprint.Lib.N22_1.local_graph_of_unique p hp hU hV hO hVO (hLocal V hV) hGraph)
+ 
+ end IGBlueprint

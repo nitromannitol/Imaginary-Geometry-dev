@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabProductLawDraft.lean:31:2: error: Type mismatch
+  h n
+has type
+  Measure.map (fun x => (C x, Z x)) (P.restrict (C ⁻¹' Icc (-↑n) ↑n)) = (volume.restrict (Icc (-↑n) ↑n)).prod W
+but is expected to have type
+  Measure.map (fun a => (C a, Z a)) (P.restrict ((fun a => (C a, Z a)) ⁻¹' B n)) = (volume.restrict (A n)).prod W

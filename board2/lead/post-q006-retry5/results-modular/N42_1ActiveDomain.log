@@ -1,0 +1,24 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N42_1ActiveDomain.lean:69:21: error: Type mismatch
+  this
+has type
+  pt w ∈ half
+of sort `Prop` but is expected to have type
+  Sph
+of sort `Type`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N42_1ActiveDomain.lean:71:13: error: Tactic `rcases` failed: `a✝ : ∀ ⦃a : ℂ⦄, a ∈ z → a ∈ points C` is not an inductive datatype
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N42_1ActiveDomain.lean:89:36: error: invalid `▸` notation, expected result type of cast is 
+  z ∈ c.past.finiteTrace
+however, the equality 
+  hpZ
+of type 
+  c.past.finish = pt z
+does not contain the expected result type on either the left or the right hand side
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry5/trial-root/IGBlueprint/Lib/N42_1ActiveDomain.lean:96:48: error: Type mismatch: After simplification, term
+  hz.left
+ has type
+  ↑y ∈ H
+but is expected to have type
+  False
+'IGBlueprint.Lib.N42_1ActiveDomain.active_pt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveDomain.chart_comp_holomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveDomain.active_passive' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

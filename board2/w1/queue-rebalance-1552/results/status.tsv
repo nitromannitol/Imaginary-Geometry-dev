@@ -1,0 +1,8 @@
+ActualGroup	PASS
+Audit-N22_1PathwiseSeamFiber	PASS
+N22_1DeterministicSeamNamesDraft	FAIL
+N22_1ProperExteriorGlueTypedDraft	FAIL
+N22_1PlaneExteriorGlueTypedDraft	FAIL
+N22_1FieldBracketMartingalesImportDraft	FAIL
+N22_1ExitSeamSetupDraft	FAIL
+N22_1CollarMarginalACDraft	PASS

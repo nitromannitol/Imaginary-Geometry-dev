@@ -1,0 +1,12 @@
+ActualGroup	FAIL
+Build-N22_1AbsoluteChartRead	PASS
+Audit-N22_1AbsoluteChartRead	PASS
+Build-N22_1StoppedGreenCov	PASS
+Audit-N22_1StoppedGreenCov	PASS
+Build-N22_1AbsoluteGraphCollapse	FAIL
+Build-N22_1KernelCovariance	FAIL
+Build-N22_1StoppedAnglesRead	FAIL
+N22_1LocalGraphDraft	FAIL
+N22_1ReverseAbsoluteRetainedNextDraft	PASS
+N22_1ProperRetainedReconstructNextDraft	FAIL
+N22_1AbsoluteSlabBrownianNextDraft	FAIL

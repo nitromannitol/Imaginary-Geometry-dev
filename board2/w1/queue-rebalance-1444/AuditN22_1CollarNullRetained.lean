@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CollarNullRetained
+#print axioms IGBlueprint.Lib.N22_1.ambient_collar_null_retained

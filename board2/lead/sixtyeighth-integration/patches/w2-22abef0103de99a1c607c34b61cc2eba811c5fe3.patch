@@ -1,0 +1,488 @@
+commit 22abef0103de99a1c607c34b61cc2eba811c5fe3
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:17:05 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:17:05 2026 -0500
+
+    Prove terminal probe escape, confinement, and canonical suffix geometry.
+
+diff --git a/IGBlueprint/Lib/N62_4CommonProbe.lean b/IGBlueprint/Lib/N62_4CommonProbe.lean
+new file mode 100644
+index 0000000..84a6fde
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4CommonProbe.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N6_3Nest
++import IGBlueprint.Lib.N17_2Chart
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N62_4
++
++/-- Every sufficiently small signed real point is in the closed sector
++base. -/
++theorem signed_real_mem_base {r : ℝ} (hr : 0<r) (s : Side) {t : ℝ}
++    (ht : |t|<r) : realPt (s.sign*t)∈pt '' closure (halfDisk r) := by
++  refine ⟨(s.sign*t:ℝ),N6_3Nest.cdisk_sub_closure hr ?_,rfl⟩
++  constructor
++  · simp
++  · rw [Complex.norm_real,Real.norm_eq_abs,abs_mul]
++    cases s <;> simp [Side.sign,ht.le]
++
++/-- In a terminal chart, genuine real probes with reference coordinate
++approaching zero escape every compact finite physical ball. -/
++theorem terminal_real_escape {F : SphereMap} {r : ℝ} (hr : 0<r)
++    (hc : ContinuousOn F (pt '' closure (halfDisk r))) (h0 : F (pt 0)=pole)
++    (s : Side) (M : ℝ) :
++    ∃ ε>0,∀ t : ℝ,|t|<ε → F (realPt (s.sign*t))∉pt '' closedBall (0:ℂ) M := by
++  let K := pt '' closedBall (0:ℂ) M
++  have hK : IsCompact K := (isCompact_closedBall _ _).image OnePoint.continuous_coe
++  have hKPole : pole∉K := by rintro ⟨z,hz,he⟩; exact OnePoint.coe_ne_infty z he
++  let W := Ioo (-r) r
++  let a (t : ℝ) := realPt (s.sign*t)
++  have ha : Continuous a := OnePoint.continuous_coe.comp (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id))
++  have haW : MapsTo a W (pt '' closure (halfDisk r)) := fun t ht => signed_real_mem_base hr s (abs_lt.2 ht)
++  have hFc : ContinuousOn (F ∘ a) W := hc.comp ha.continuousOn haW
++  have h0W : (0:ℝ)∈W := ⟨by linarith,hr⟩
++  have hFc0 : ContinuousAt (F ∘ a) 0 := (hFc 0 h0W).continuousAt (isOpen_Ioo.mem_nhds h0W)
++  have hval : (F ∘ a) 0=pole := by change F (realPt (s.sign*0))=pole; rw [mul_zero]; exact h0
++  obtain ⟨ε,hε,hεK⟩ := Metric.eventually_nhds_iff.1 (hFc0.eventually_mem (by rw [hval]; exact hK.isClosed.isOpen_compl.mem_nhds hKPole))
++  exact ⟨ε,hε,fun t ht => hεK (by simpa [Real.dist_eq] using ht)⟩
++
++/-- A common dense subfamily supplies one arbitrarily late probe in both
++physical charts, with the same signed reference coordinate. -/
++theorem common_late_probe {F G : SphereMap} {r : ℝ} (hr : 0<r)
++    (hF : ContinuousOn F (pt '' closure (halfDisk r))) (hG : ContinuousOn G (pt '' closure (halfDisk r)))
++    (hF0 : F (pt 0)=pole) (hG0 : G (pt 0)=pole) (s : Side) (a b : ℕ→ℝ)
++    (hd : Ioo 0 r ⊆ closure {t : ℝ | t∈Ioo 0 r ∧ F (realPt (s.sign*t))∈realPt '' range a ∧
++      G (realPt (s.sign*t))∈realPt '' range b})
++    (M : ℝ) {δ : ℝ} (hδ : 0<δ) :
++    ∃ t∈Ioo 0 (min r δ),∃ i j : ℕ,F (realPt (s.sign*t))=realPt (a i) ∧
++      G (realPt (s.sign*t))=realPt (b j) ∧ M < |a i| ∧ M < |b j| := by
++  let S := {t : ℝ | t∈Ioo 0 r ∧ F (realPt (s.sign*t))∈realPt '' range a ∧ G (realPt (s.sign*t))∈realPt '' range b}
++  obtain ⟨ε,hε,hFε⟩ := terminal_real_escape hr hF hF0 s M
++  obtain ⟨ρ,hρ,hGρ⟩ := terminal_real_escape hr hG hG0 s M
++  let d := min (min r δ) (min ε ρ)
++  have hd0 : 0<d := lt_min (lt_min hr hδ) (lt_min hε hρ)
++  have hdS : Ioo 0 d⊆Ioo 0 r := Ioo_subset_Ioo_right ((min_le_left _ _).trans (min_le_left _ _))
++  have hmid : d/2∈Ioo 0 d := ⟨by linarith,by linarith⟩
++  obtain ⟨t,htd,htS⟩ := mem_closure_iff.1 (hd (hdS hmid)) _ isOpen_Ioo hmid
++  obtain ⟨⟨ti,⟨i,rfl⟩,hei⟩,⟨tj,⟨j,rfl⟩,hej⟩⟩ := htS.2
++  have htε : |t|<ε := by rw [abs_of_pos htd.1]; exact htd.2.trans_le ((min_le_right _ _).trans (min_le_left _ _))
++  have htρ : |t|<ρ := by rw [abs_of_pos htd.1]; exact htd.2.trans_le ((min_le_right _ _).trans (min_le_right _ _))
++  refine ⟨t,⟨htd.1,htd.2.trans_le (min_le_left _ _)⟩,i,j,hei.symm,hej.symm,?_,?_⟩
++  · by_contra! h
++    apply hFε t htε
++    exact ⟨(a i:ℂ),by simpa [mem_closedBall,dist_zero_right,Complex.norm_real,Real.norm_eq_abs] using h,hei⟩
++  · by_contra! h
++    apply hGρ t htρ
++    exact ⟨(b j:ℂ),by simpa [mem_closedBall,dist_zero_right,Complex.norm_real,Real.norm_eq_abs] using h,hej⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4Overshoot.lean b/IGBlueprint/Lib/N62_4Overshoot.lean
+new file mode 100644
+index 0000000..fca197f
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4Overshoot.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.S04Path
++import IGBlueprint.Lib.N15_1Early
++import IGBlueprint.S02Path
++import IGBlueprint.Lib.N14_1Cum
++import IGBlueprint.Lib.N15_1Simple
++import IGBlueprint.Lib.N5_2PocketTotals
++import IGBlueprint.Lib.N15_3Ins
++
++/-! A terminal genuine probe outside all earlier force vertices is
++strictly overshot on an infinite flowing stage, with no legality
++assumption on earlier separated cumulatives. -/
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++open scoped Classical NNReal ENNReal
++
++namespace IGBlueprint.Lib.N62_4
++
++/-- The inserted extreme passive probe keeps all cumulative readings. -/
++abbrev addRight (w : Word) (x : ℝ) : Word := N15_3.insR w w.right.length x
++
++theorem addRight_cum (w : Word) (x : ℝ) (s : Side) (r : ℝ) :
++    (addRight w x).cum s r=w.cum s r := N15_3.cum_insR w le_rfl x s r
++
++theorem addRight_ordered {w : Word} (hw : w.ordered) {x : ℝ} (hx : 0<x)
++    (hfar : ∀ q∈w.right,q.1≤x) : (addRight w x).ordered := by
++  apply N15_3.ordered_insR hw le_rfl hx.le
++  · intro i _
++    exact hfar _ (List.get_mem _ i)
++  · intro i hi
++    exact (not_le_of_gt i.2 hi).elim
++
++theorem addRight_ready {w : Word} (hw : w.ready) {x : ℝ} (hx : 0<x)
++    (hfar : ∀ q∈w.right,q.1≤x) : (addRight w x).ready := by
++  have ho := addRight_ordered hw.1 hx hfar
++  refine ⟨ho,fun h=>hw.2 ?_⟩
++  rw [N15_1.threshold_iff_cum] at h ⊢
++  simpa only [addRight_cum] using h
++
++theorem addRight_extreme {w : Word} {x : ℝ} (hfar : ∀ q∈w.right,q.1≤x) :
++    IsGreatest ((addRight w x).sites .right) x := by
++  refine ⟨⟨0,?_⟩,?_⟩
++  · change (x,0)∈w.right.insertIdx w.right.length (x,0)
++    rw [List.mem_insertIdx le_rfl]
++    exact Or.inl rfl
++  · rintro y ⟨b,hb⟩
++    change (y,b)∈w.right.insertIdx w.right.length (x,0) at hb
++    rcases List.eq_or_mem_of_mem_insertIdx hb with he|h
++    · exact le_of_eq (congrArg Prod.fst he)
++    · exact hfar _ h
++
++theorem addRight_total (w : Word) (x : ℝ) (s : Side) :
++    (addRight w x).total s=w.total s := by
++  obtain ⟨r,h₁,h₂⟩ := ((N5_2.eventually_cum_total (addRight w x) s).and
++    (N5_2.eventually_cum_total w s)).exists
++  exact h₁.symm.trans ((addRight_cum w x s r).trans h₂)
++
++/-- At a marked extreme even a nonlegal ready word has an actual new
++record beyond the probe on the infinite-life event. -/
++theorem ae_right_overshoot {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ready)
++    {x : ℝ} (hx : IsGreatest (w.sites .right) x) (hxp : 0<x)
++    (hR : w.total .right<avoid k) (hL : -2<w.total .left)
++    (hc : crit k<w.cum .right |x|) :
++    ∀ᵐ a ∂stageLaw k w,a.life=⊤ → ∃ t : ℝ≥0,
++        a.toDrive.swallows x t ∧ NewRecord a .right t ∧ x<(a.η t).re := by
++  have ho : ordinary k := ⟨hk.1,hk.2.le⟩
++  have hxray : x∈Side.right.ray := by simpa [Side.ray,Side.sign] using hxp
++  filter_upwards [n2_6 k w hk.1 hw hR hL x hx,n2_8 k w ho hw,
++    n4_4 k w .right x ho hw hx.1 hxray hc] with a hsw hs hpol htop
++  rcases hsw with hzero|⟨t,ht⟩|hfin
++  · exact (hxp.ne' hzero).elim
++  · obtain ⟨hrec,habs⟩ := hs.2.2 .right x hxray t ht
++    have hpos : 0<(a.η t).re := by simpa [Side.ray,Side.sign] using hrec.2.1
++    have hle : x≤(a.η t).re := by simpa [abs_of_pos hxp,abs_of_pos hpos] using habs
++    refine ⟨t,ht,hrec,lt_of_le_of_ne hle ?_⟩
++    intro he
++    exact hpol t ht (Complex.ext (by simpa using he.symm) (by simpa using hrec.1))
++  · exact (hfin.1.ne htop).elim
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeConfined.lean b/IGBlueprint/Lib/N62_4ProbeConfined.lean
+new file mode 100644
+index 0000000..66fe970
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeConfined.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N5_2PocketSafe
++import IGBlueprint.Lib.N6_6Region
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N62_4
++
++/-- A probe rooted on the open base of a pocket remains in the closed
++pocket up to its first point on the holder. Real-boundary contacts are
++allowed throughout the prefix. -/
++theorem prefix_in_pocket {c d : Curve} {p : Pocket} (hp : p.ofChord c)
++    (hd : d.trace⊆closure half) (hstart : d.start∈p.base)
++    {t : ℝ} (ht : t∈Ioc 0 1) (hbefore : ∀ r∈Ico 0 t,d.run r∉c.trace) :
++    d.run '' Icc 0 t ⊆ closure (onSphere p.dom) := by
++  let U : Set ℝ := {r | d.run r∈onSphere p.dom∪p.base}
++  have hU : IsOpen U := by
++    apply isOpen_iff_mem_nhds.2
++    intro r hr
++    obtain ⟨V,hVo,hrV,hsub⟩ := N5_2.pocket_safe_nhds hp hr
++    refine Filter.mem_of_superset ((hVo.preimage (N17_2Window.continuous_run d)).mem_nhds hrV) ?_
++    intro s hs
++    exact hsub ⟨hs,hd (N9_8.run_mem_trace d s)⟩
++  have hsafe : U⊆d.run ⁻¹' closure (onSphere p.dom) := by
++    intro r hr
++    rcases hr with hr|hr
++    · exact subset_closure hr
++    · exact N6_6Region.base_closure hp hr
++  have hclosed : IsClosed (d.run ⁻¹' closure (onSphere p.dom)) :=
++    isClosed_closure.preimage (N17_2Window.continuous_run d)
++  have hcl := closure_minimal hsafe hclosed
++  have h0 : 0∈Ico (0:ℝ) t ∩ U := ⟨⟨le_rfl,ht.1⟩,Or.inr hstart⟩
++  have hprefix : Ico (0:ℝ) t⊆U := by
++    apply isPreconnected_Ico.subset_of_closure_inter_subset hU ⟨0,h0⟩
++    rintro r ⟨hr,hr'⟩
++    rcases N6_6Region.closed_cases hp (hcl hr) with h|h|⟨q,hq,he⟩
++    · exact Or.inl h
++    · exact Or.inr h
++    · exact (hbefore r hr' (he ▸ N9_8.run_mem_trace c q)).elim
++  have hlast : Icc (0:ℝ) t ⊆ d.run ⁻¹' closure (onSphere p.dom) := by
++    rw [←closure_Ico ht.1.ne]
++    exact closure_minimal (hprefix.trans hsafe) hclosed
++  rintro _ ⟨r,hr,rfl⟩
++  exact hlast hr
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeLife.lean b/IGBlueprint/Lib/N62_4ProbeLife.lean
+new file mode 100644
+index 0000000..12c1673
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeLife.lean
+@@ -0,0 +1,47 @@
++import IGBlueprint.Lib.N5_2FlowCompletion
++import InteractingSLE.Spec.Restart.FCK2TermSource
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData N5_2
++
++/-- The actual finite endpoint test for a ready flow line. If every real
++point of its trace has admissible incident height relative to its own
++root, the probe has infinite lifetime. -/
++theorem ae_top_of_safe_real_trace {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {k v : ℝ} (hk : flowing k) {b : Steps} (hb : b.valid)
++    (hw : (b.word k v 0).ready) {h : Ω → HField} {η : Ω → ℝ≥0 → ℂ} {ζ : Ω → ℝ≥0∞}
++    (hF : IsFlowLine k b.value b.changes v 0 P h η ζ) :
++    ∀ᵐ ω ∂P,
++      (∀ y : ℝ, realPt y ∈ (completedTrace (η ω) (ζ ω)).trace →
++        (y ≤ v → leftLim b.value y < lam k) ∧ (v ≤ y → -lam k < rightLim b.value y)) →
++      ζ ω = ⊤ := by
++  filter_upwards [ae_flow_completion hk hw hF,ae_continuousOn hF,ae_transient hk.1 hw.1 hF,
++    Restart.FCPlumb.ae_original_terminal_bad_incident hk.1 hb hF] with ω hC hco htr hend hsafe
++  by_contra hn
++  let T := (ζ ω).toNNReal
++  have he : (T : ℝ≥0∞)=ζ ω := ENNReal.coe_toNNReal hn
++  have hT : 0<T := ENNReal.toNNReal_pos hC.2.2.1.ne' hn
++  obtain ⟨him,hbad⟩ := hend T hT he
++  let y := (η ω T).re
++  have hy : η ω T = (y:ℂ) := Complex.ext rfl (by simp [him])
++  have hr : Regular (η ω) (ζ ω) := ⟨hco,htr⟩
++  have hfinish : (completedTrace (η ω) (ζ ω)).finish=realPt y := by
++    rw [completedTrace_eq]
++    change (Curve.ofRaw (rawOf (ctFun (η ω) (ζ ω)))).finish=realPt y
++    have hp (u : unitInterval) : rawOf (ctFun (η ω) (ζ ω)) u=ctFun (η ω) (ζ ω) u :=
++      N1_2.ofFun_spec (continuousOn_ctFun hr) u
++    rw [N4_3Rep.finish_ofRaw,hp]
++    change ctFun (η ω) (ζ ω) 1=realPt y
++    simp [ctFun,hn,←hy,T,realPt]
++  have ht : realPt y ∈ (completedTrace (η ω) (ζ ω)).trace :=
++    hfinish ▸ ⟨1,unitInterval.one_mem,rfl⟩
++  have hs := hsafe y ht
++  rcases hbad with hL|hR
++  · exact not_le_of_gt (hs.1 hL.1) (by simpa using hL.2)
++  · exact not_le_of_gt (hs.2 hR.1) (by simpa using hR.2)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4Sector.lean b/IGBlueprint/Lib/N62_4Sector.lean
+new file mode 100644
+index 0000000..8f4e699
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4Sector.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.S60Shore
++import IGBlueprint.Lib.N17_2Window
++import IGBlueprint.Lib.N17_2Chart
++import IGBlueprint.Lib.N15_1Simple
++import IGBlueprint.Lib.LiftedFuture
++import IGBlueprint.Lib.N27_2Bank
++
++/-! Compactness of the terminal chart and containment of actual terminal
++subarcs in its relative neighborhood. -/
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped Classical
++
++namespace IGBlueprint.Lib.N62_4
++
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- The frozen closed half disk is compact in the sphere. -/
++theorem compact_base (r : ℝ) : IsCompact ((pt '' closure (halfDisk r))) := by
++  exact ((isBounded_ball.subset (show halfDisk r⊆ball (0:ℂ) r from inter_subset_right)).isCompact_closure).image
++    OnePoint.continuous_coe
++
++theorem inv_spec {F : SphereMap} {r : ℝ} {z : Sph} (hz : z∈F '' (pt '' closure (halfDisk r))) :
++    InverseOn F (pt '' closure (halfDisk r)) z ∈ (pt '' closure (halfDisk r)) ∧ F (InverseOn F (pt '' closure (halfDisk r)) z)=z := by
++  exact Classical.epsilon_spec hz
++
++theorem inv_left {F : SphereMap} {r : ℝ} (hFi : InjOn F (pt '' closure (halfDisk r)))
++    {z : Sph} (hz : z∈(pt '' closure (halfDisk r))) : InverseOn F (pt '' closure (halfDisk r)) (F z)=z := by
++  have h := inv_spec (show F z∈F '' (pt '' closure (halfDisk r)) from ⟨z,hz,rfl⟩)
++  exact hFi h.1 hz h.2
++
++/-- The chosen inverse is continuous on the actual terminal sector. -/
++theorem continuousOn_inv {F : SphereMap} {r : ℝ} (hFc : ContinuousOn F (pt '' closure (halfDisk r)))
++    (hFi : InjOn F (pt '' closure (halfDisk r))) :
++    ContinuousOn (InverseOn F (pt '' closure (halfDisk r))) (F '' (pt '' closure (halfDisk r))) := by
++  have h := LiftedFuture.continuousOn_invFunOn (compact_base r) hFc hFi
++  refine h.congr ?_
++  rintro _ ⟨z,hz,rfl⟩
++  exact (inv_left hFi hz).trans (hFi.leftInvOn_invFunOn hz).symm
++
++/-- A curve approaching the terminal access has a nondegenerate suffix
++in every relative terminal neighborhood, including the endpoint. -/
++theorem suffix_in {c : Curve} {E : Set Sph} {y : Sph}
++    (htrace : c.trace⊆closure half) (hend : c.finish=y)
++    (hE : E∈𝓝[closure half] y) :
++    ∃ u∈Ioo (0:ℝ) 1, (c.part u 1).trace⊆E := by
++  obtain ⟨V,hV,hVE⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 hE
++  have hlim : Tendsto c.run (𝓝 1) (𝓝 y) := by
++    rw [←hend]
++    exact (N17_2Window.continuous_run c).continuousAt
++  obtain ⟨δ,hδ,hδV⟩ := Metric.mem_nhds_iff.1 (hlim hV)
++  let u : ℝ := 1-min (δ/2) (1/2)
++  have hmin : 0 < min (δ/2) (1/2) := lt_min (by linarith) (by norm_num)
++  have hu : u∈Ioo (0:ℝ) 1 := ⟨by dsimp [u]; linarith [min_le_right (δ/2) (1/2)],by dsimp [u]; linarith⟩
++  refine ⟨u,hu,?_⟩
++  rw [N15_1.trace_part c hu.1.le hu.2.le le_rfl]
++  rintro _ ⟨t,ht,rfl⟩
++  apply hVE
++  refine ⟨hδV ?_,htrace ⟨t,⟨hu.1.le.trans ht.1,ht.2⟩,rfl⟩⟩
++  rw [mem_ball,Real.dist_eq,abs_of_nonpos (sub_nonpos.2 ht.2)]
++  have hm := min_le_left (δ/2) (1/2)
++  dsimp [u] at ht
++  linarith [ht.1]
++
++/-- Both physical tail pieces can be taken in their actual closed
++sector. This result is independent of the earlier path histories. -/
++theorem sector_suffix {F : SphereMap} {r : ℝ} {c : Curve}
++    (hF : F '' (pt '' closure (halfDisk r))∈𝓝[closure half] pole)
++    (htrace : c.trace⊆closure half) (hend : c.finish=pole) :
++    ∃ u∈Ioo (0:ℝ) 1, (c.part u 1).trace⊆F '' (pt '' closure (halfDisk r)) ∧ (c.part u 1).subarc c := by
++  obtain ⟨u,hu,hsub⟩ := suffix_in htrace hend hF
++  refine ⟨u,hu,hsub,?_⟩
++  exact ⟨u,⟨hu.1.le,hu.2.le⟩,1,⟨hu.2.le,le_rfl⟩,rfl⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4TailEquality.lean b/IGBlueprint/Lib/N62_4TailEquality.lean
+new file mode 100644
+index 0000000..2b69ad0
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4TailEquality.lean
+@@ -0,0 +1,125 @@
++import IGBlueprint.Lib.N7_1Curve
++import IGBlueprint.Lib.N15_1Simple
++import IGBlueprint.Lib.N1_1Join
++import IGBlueprint.Lib.N4_1PhysicalRecordTrace
++import IGBlueprint.Lib.N59_2MapSimple
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Function
++namespace IGBlueprint.Lib.N62_4
++
++/-- A continuous injection on the trace is enough to preserve the
++simplicity of the actual mapped curve. -/
++theorem mapped_simple_on_trace {c : Curve} {F : SphereMap} (hc : c.Simple)
++    (hF : ContinuousOn F c.trace) (hI : InjOn F c.trace) : (c.map F).Simple := by
++  let p := N17_2Chart.comp F c.rep hF (fun t => N17_2Chart.rep_mem_trace c t)
++  have he : c.map F=Curve.ofRaw p := N17_2Chart.map_eq
++    (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run c)) subset_rfl hF
++  rw [he]
++  apply N4_5B.simple_ofRaw
++  intro x y h
++  apply N7_1C.injective_rep hc
++  apply hI (N17_2Chart.rep_mem_trace c x) (N17_2Chart.rep_mem_trace c y)
++  exact h
++
++/-- A simple subarc whose trace lies in a simple curve and whose finish
++is the curve's finish is the unique terminal suffix beginning at its start. -/
++theorem terminal_subarc_of_trace {c d : Curve} (hc : c.Simple) (hd : d.Simple)
++    (htrace : d.trace⊆c.trace) (hfin : d.finish=c.finish)
++    {t : ℝ} (ht : t∈Ico 0 1) (hst : c.run t=d.start) : c.part t 1=d := by
++  have hcr := N7_1C.injective_rep hc
++  have hdr := N7_1C.injective_rep hd
++  have hex (u : unitInterval) : ∃ v : unitInterval,c.rep v=d.rep u := by
++    have h : d.rep u∈c.trace := htrace (N17_2Chart.rep_mem_trace d u)
++    rw [N7_1C.trace_eq_range] at h
++    exact h
++  choose φ hφ using hex
++  have hqe : Topology.IsClosedEmbedding c.rep := c.rep.continuous.isClosedEmbedding hcr
++  have hφc : Continuous φ := by
++    rw [hqe.isEmbedding.continuous_iff]
++    rw [show c.rep ∘ φ=d.rep from funext hφ]
++    exact d.rep.continuous
++  have hφi : Injective φ := fun a b hab => hdr (by rw [←hφ a,←hφ b,hab])
++  let t' : unitInterval := ⟨t,ht.1,ht.2.le⟩
++  have h0 : φ 0=t' := hcr (by rw [hφ,←N17_2Chart.run_coe d 0,←N17_2Chart.run_coe c t']; exact hst.symm)
++  have h1 : φ 1=1 := hcr (by rw [hφ,←N17_2Chart.run_coe d 1,←N17_2Chart.run_coe c 1]; exact hfin)
++  have hm : StrictMono φ := Continuous.strictMono_of_inj_boundedOrder hφc (by change φ 0 ≤ φ 1; rw [h1]; exact (φ 0).property.2) hφi
++  have him : range φ=Icc t' 1 := by
++    refine subset_antisymm ?_ ?_
++    · rintro _ ⟨u,rfl⟩
++      exact ⟨h0 ▸ hm.monotone u.property.1,(φ u).property.2⟩
++    · intro u hu
++      have hu' : u∈Icc (φ 0) (φ 1) := by rwa [h0,h1]
++      obtain ⟨v,hv,he⟩ := intermediate_value_Icc (show (0:unitInterval)≤1 from zero_le_one) hφc.continuousOn hu'
++      exact ⟨v,he⟩
++  have htTrace : (c.part t 1).trace=d.trace := by
++    rw [N15_1.trace_part c ht.1 ht.2.le le_rfl,N7_1C.trace_eq_range d]
++    ext z
++    constructor
++    · rintro ⟨v,hv,rfl⟩
++      let v' : unitInterval := ⟨v,ht.1.trans hv.1,hv.2⟩
++      have hv' : v'∈range φ := him.symm ▸ ⟨hv.1,hv.2⟩
++      obtain ⟨u,hu⟩ := hv'
++      exact ⟨u,by rw [←hφ u,hu,←N17_2Chart.run_coe c v']⟩
++    · rintro ⟨u,rfl⟩
++      have hu' : φ u∈Icc t' 1 := him ▸ mem_range_self u
++      exact ⟨φ u,⟨hu'.1,hu'.2⟩,by rw [N17_2Chart.run_coe,hφ]⟩
++  have hpart := N4_5B.simple_part hc ht.1 ht.2 le_rfl
++  have hstart : (c.part t 1).start=d.start := (N1_1J.part_start _ _ _).trans hst
++  have hend : (c.part t 1).finish=d.finish := (N1_1J.part_finish _ _ _).trans hfin.symm
++  have he := N7_1C.ofRaw_eq_of_range (N7_1C.injective_rep hpart) hdr
++    (by rw [←N7_1C.trace_eq_range,←N7_1C.trace_eq_range,htTrace])
++    (by rw [←N17_2Chart.run_coe (c.part t 1) 0,←N17_2Chart.run_coe d 0]; exact hstart)
++    (by rw [←N17_2Chart.run_coe (c.part t 1) 1,←N17_2Chart.run_coe d 1]; exact hend)
++  simpa only [N1_2.ofRaw_rep (N4_3Rep.hasRep _)] using he
++
++/-- A common simple reference trace ending at the target determines a
++physical terminal suffix under each injective chart. The curve clock
++may change under the chart, but the canonical terminal curve does not. -/
++theorem mapped_terminal_arc {c Q : Curve} {F : SphereMap} {u : ℝ}
++    (hc : c.Simple) (hQ : Q.Simple) (hu : u∈Ioo (0:ℝ) 1)
++    (hFc : ContinuousOn F (c.part u 1).trace) (hFi : InjOn F (c.part u 1).trace)
++    (htrace : Q.trace⊆F '' (c.part u 1).trace) (hfinish : Q.finish=F c.finish) :
++    ∃ t∈Ioo (0:ℝ) 1,u≤t ∧ (c.part t 1).map F=Q := by
++  let A := c.part u 1
++  let B := A.map F
++  have hA := N4_5B.simple_part hc hu.1.le hu.2 le_rfl
++  have hB := mapped_simple_on_trace hA hFc hFi
++  have hBt : B.trace=F '' A.trace := N4_1.trace_map_compact
++    (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run A)) subset_rfl hFc
++  have hQBt : Q.trace⊆B.trace := hBt.symm ▸ htrace
++  have hBfin : B.finish=F c.finish := by
++    rw [show B.finish=F A.finish from (N59_2.map_endpoints hFc).2, N1_1J.part_finish]
++    rfl
++  have hstartQ : Q.start∈Q.trace := ⟨0,unitInterval.zero_mem,rfl⟩
++  obtain ⟨z,hz,hez⟩ := htrace hstartQ
++  rw [show A.trace=c.run '' Icc u 1 from N15_1.trace_part c hu.1.le hu.2.le le_rfl] at hz
++  obtain ⟨t,ht,htz⟩ := hz
++  have htQ : F (c.run t)=Q.start := by rwa [htz]
++  have ht1 : t<1 := by
++    refine lt_of_le_of_ne ht.2 ?_
++    intro h
++    rw [h] at htQ
++    exact zero_ne_one (hQ unitInterval.zero_mem unitInterval.one_mem (htQ.symm.trans hfinish.symm))
++  let D := c.part t 1
++  have hD := N4_5B.simple_part hc (hu.1.le.trans ht.1) ht1 le_rfl
++  have hDA : D.trace⊆A.trace := by
++    change (c.part t 1).trace⊆(c.part u 1).trace
++    rw [N15_1.trace_part c (hu.1.le.trans ht.1) ht1.le le_rfl,N15_1.trace_part c hu.1.le hu.2.le le_rfl]
++    exact image_mono (Icc_subset_Icc_left ht.1)
++  have hFD := hFc.mono hDA
++  have hFD' := mapped_simple_on_trace hD hFD (hFi.mono hDA)
++  have hDt : (D.map F).trace⊆B.trace := by
++    rw [N4_1.trace_map_compact (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run D)) subset_rfl hFD,hBt]
++    exact image_mono hDA
++  have hD0 : (D.map F).start=Q.start := by rw [(N59_2.map_endpoints hFD).1,N1_1J.part_start]; exact htQ
++  have hD1 : (D.map F).finish=B.finish := by rw [(N59_2.map_endpoints hFD).2,N1_1J.part_finish,hBfin]; rfl
++  obtain ⟨q,hq,hqE⟩ := hQBt hstartQ
++  have hq1 : q<1 := lt_of_le_of_ne hq.2 fun h => zero_ne_one (hQ unitInterval.zero_mem unitInterval.one_mem
++    (show Q.start=Q.finish from hqE.symm.trans ((show B.run q=B.finish by rw [h]; rfl).trans (hBfin.trans hfinish.symm))))
++  have heQ := terminal_subarc_of_trace hB hQ hQBt (hfinish.trans hBfin.symm) ⟨hq.1,hq1⟩ hqE
++  have heD := terminal_subarc_of_trace hB hFD' hDt hD1 ⟨hq.1,hq1⟩ (hqE.trans hD0.symm)
++  exact ⟨t,⟨hu.1.trans_le ht.1,ht1⟩,ht.1,heD.symm.trans heQ⟩
++
++end IGBlueprint.Lib.N62_4

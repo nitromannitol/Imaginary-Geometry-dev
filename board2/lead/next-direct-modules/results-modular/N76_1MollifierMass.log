@@ -1,0 +1,42 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1MollifierMass.lean:18:35: warning: Variable name `hε` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hε
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N76_1MollifierMass.lean:66:23: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  0 * ?a
+in the target expression
+  scaledBump (ε n) w * ‖f (z + w) - f z‖ ≤ 0
+
+case neg
+f : ℂ → ℝ
+hf : Continuous f
+z : ℂ
+ε : ℕ → ℝ := fun n => (↑n + 1)⁻¹
+hε : ∀ (n : ℕ), 0 < ε n
+hεlim : Tendsto ε atTop (𝓝 0)
+η : ℝ
+hη : η > 0
+δ : ℝ
+hδ : δ > 0
+hclose : ∀ ⦃x : ℂ⦄, dist x z < δ → dist (f x) (f z) < η / 2
+n : ℕ
+hn : ε n < δ
+B : ℂ → ℝ := scaledBump (ε n)
+hBc : Continuous B
+hBk : HasCompactSupport B
+hBi : Integrable B volume
+hF : Continuous fun w => B w * f (z + w)
+hFk : HasCompactSupport fun w => B w * f (z + w)
+hFi : Integrable (fun w => B w * f (z + w)) volume
+w : ℂ
+hB0 : 0 ≤ scaledBump (ε n) w
+hw : ¬‖w‖ ≤ ε n
+hBz : B w = 0
+⊢ scaledBump (ε n) w * ‖f (z + w) - f z‖ ≤ 0
+'IGBlueprint.Lib.N76_1MollifierMass.scaledBump_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1MollifierMass.tendsto_scaledBump_integral' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

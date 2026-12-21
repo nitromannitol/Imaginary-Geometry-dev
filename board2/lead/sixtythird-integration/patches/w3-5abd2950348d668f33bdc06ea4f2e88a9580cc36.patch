@@ -1,0 +1,362 @@
+commit 5abd2950348d668f33bdc06ea4f2e88a9580cc36
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:29:22 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:29:22 2026 -0500
+
+    Verify the physical buffer, simple access and equal-angle merger.
+
+diff --git a/IGBlueprint/Lib/N15_4ConditionalRecords.lean b/IGBlueprint/Lib/N15_4ConditionalRecords.lean
+new file mode 100644
+index 0000000..edcb283
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4ConditionalRecords.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N5_2FixedGraph
++import IGBlueprint.Lib.N5_4GraphLaw
++import IGBlueprint.Lib.N5_2PhysicalCapFamily
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2
++
++/-- The fixed countable physical family simultaneously compares the actual
++ambient field graph with the local chart graph under its conditional law. -/
++theorem conditional_records {Ω : Type} [MeasurableSpace Ω] {Q : Measure Ω}
++    {k : ℝ} (hk : 0<k) {w v : Word} (hv : v.ready)
++    {Fset : Set {N : Nest // N.valid}} (hFc : Fset.Countable)
++    (G : (N : Fset)→Fld N.val.val.middle.inside→Curve)
++    (hG : ∀ N : Fset,∀ A : Launch,A.valid N.val.val → (⟨w,id,fun _=>0⟩ : Launch).matchesOn N.val.val k A →
++      ∀ᵐ H ∂A.word.field k,G N (A.localField N.val.val k H)=A.segment N.val.val (graphPath k A.word H))
++    {H₀ Hloc : Ω→HField} (hloc : HasLawOn Q Hloc (v.field k)) {C : Ω→Curve}
++    (hAmbient : ∀ᵐ ω ∂Q,∀ N : Fset,G N ((⟨w,id,fun _=>0⟩ : Launch).localField N.val.val k (H₀ ω))=
++      (⟨w,id,fun _=>0⟩ : Launch).segment N.val.val (C ω))
++    (safe : Fset→Prop) (A : Fset→Launch) (hwA : ∀ N,(A N).word=v)
++    (hA : ∀ N,safe N → (A N).valid N.val.val ∧ (⟨w,id,fun _=>0⟩ : Launch).matchesOn N.val.val k (A N) ∧
++      ∀ ω,(A N).localField N.val.val k (Hloc ω)=(⟨w,id,fun _=>0⟩ : Launch).localField N.val.val k (H₀ ω)) :
++    let L := fun ω=>graphPath k v (Hloc ω)
++    HasLawOn Q L (chordal k v) ∧ ∀ᵐ ω ∂Q,∀ N : Fset,safe N →
++      (⟨w,id,fun _=>0⟩ : Launch).segment N.val.val (C ω)=(A N).segment N.val.val (L ω) := by
++  intro L
++  have hL : HasLawOn Q L (chordal k v) := by
++    have h := N5_4.hasLawOn_graphPath hk hv.1
++    have hm := (N5_4.fieldGraph_graphPath hk hv.1).1
++    refine ⟨hm.comp_aemeasurable hloc.1,?_⟩
++    change Q.map (graphPath k v ∘ Hloc)=_
++    rw [←AEMeasurable.map_map_of_aemeasurable hm.aemeasurable hloc.1,hloc.2,h.2]
++  letI : Countable Fset := hFc.to_subtype
++  have hRec (N : Fset) : ∀ᵐ ω ∂Q,safe N → G N ((A N).localField N.val.val k (Hloc ω))=(A N).segment N.val.val (L ω) := by
++    by_cases hs : safe N
++    · obtain ⟨hvalid,hmatch,-⟩ := hA N hs
++      have h := hG N (A N) hvalid hmatch
++      rw [hwA N,←hloc.2] at h
++      exact (ae_of_ae_map hloc.1 h).mono fun ω hω _=>hω
++    · exact Eventually.of_forall fun ω hs'=>False.elim (hs hs')
++  refine ⟨hL,?_⟩
++  filter_upwards [hAmbient,ae_all_iff.mpr hRec] with ω hamb hrec N hs
++  exact (hamb N).symm.trans ((congrArg (G N) ((hA N hs).2.2 ω)).symm.trans (hrec N hs))
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4HeightCut.lean b/IGBlueprint/Lib/N15_4HeightCut.lean
+new file mode 100644
+index 0000000..f0709c9
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4HeightCut.lean
+@@ -0,0 +1,35 @@
++import Mathlib.Topology.Order.IntermediateValue
++import Mathlib.Topology.Order.Compact
++import Mathlib.Topology.Instances.Real.Lemmas
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++
++namespace IGBlueprint.Lib.N15_4
++
++/-- A continuous approach from below to above a height has a first positive
++height crossing with its entire preceding parameter interval below that height. -/
++theorem first_height_cut {f : ℝ→ℝ} (hf : ContinuousOn f (Icc 0 1)) {h : ℝ}
++    (h0 : f 0<h) (h1 : h<f 1) :
++    ∃ t∈Ioo (0:ℝ) 1, f t=h ∧ ∀ s∈Icc 0 t,f s ≤ h := by
++  let S := {s∈Icc (0:ℝ) 1 | f s=h}
++  have hSc : IsCompact S := isCompact_Icc.of_isClosed_subset
++    (hf.preimage_isClosed_of_isClosed isClosed_Icc (isClosed_singleton (x:=h))) (fun _ (hs : _∈S)=>hs.1)
++  have hSn : S.Nonempty := by
++    obtain ⟨t,ht,he⟩ := intermediate_value_Icc zero_le_one hf ⟨h0.le,h1.le⟩
++    exact ⟨t,ht,he⟩
++  let t := sInf S
++  have ht : t∈S := hSc.sInf_mem hSn
++  have ht0 : 0<t := lt_of_le_of_ne ht.1.1 (fun e=>h0.ne (by rw [e]; exact ht.2))
++  have ht1 : t<1 := lt_of_le_of_ne ht.1.2 (fun e=>h1.ne (by rw [←e]; exact ht.2.symm))
++  refine ⟨t,⟨ht0,ht1⟩,ht.2,?_⟩
++  intro s hs
++  by_contra! hn
++  obtain ⟨v,hv,hve⟩ := intermediate_value_Icc hs.1 (hf.mono (Icc_subset_Icc_right (hs.2.trans ht.1.2))) ⟨h0.le,hn.le⟩
++  have hvS : v∈S := ⟨⟨hv.1,hv.2.trans (hs.2.trans ht.1.2)⟩,hve⟩
++  have htv : t ≤ v := csInf_le ⟨0,fun _ hz=>hz.1.1⟩ hvS
++  have hs_eq : s=t := le_antisymm hs.2 (htv.trans hv.2)
++  exact hn.ne (by rw [hs_eq]; exact ht.2.symm)
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4MergeHit.lean b/IGBlueprint/Lib/N15_4MergeHit.lean
+new file mode 100644
+index 0000000..5b7c368
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4MergeHit.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N5_2ChronologicalContact
++import InteractingSLE.Frozen.Spec.AgreeAsCurvesAfter
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE
++
++/-- When the original line has infinite lifetime, equal-angle agreement
++carries every available subsequent point of the second line to the original,
++with its entire intervening prefix. -/
++theorem merge_preserves_hit {η₁ η₂ : ℝ≥0 → ℂ} {ζ₂ : ℝ≥0∞} {s₀ t₀ T : ℝ≥0}
++    (hmerge : AgreeAsCurvesAfter η₁ ⊤ s₀ η₂ ζ₂ t₀) (hT : t₀ ≤ T) (hTζ : (T:ℝ≥0∞)≤ζ₂)
++    {U : Set ℂ} (hA : η₁ '' Icc 0 s₀⊆U) (hB : η₂ '' Icc t₀ T⊆U) :
++    ∃ s : ℝ≥0,s₀ ≤ s ∧ η₁ s=η₂ T ∧ η₁ '' Icc 0 s ⊆ U := by
++  obtain ⟨a,c,ha,ha',hc,hc',hwhole,e,he⟩ := hmerge
++  have hTc : (T:ℝ≥0∞) ≤ c := by
++    rcases hwhole with htop|hcEq
++    · subst a
++      by_contra! hn
++      have hcfin : c≠⊤ := ne_top_of_lt hn
++      have hcEq : (c.toNNReal:ℝ≥0∞)=c := ENNReal.coe_toNNReal hcfin
++      have htmax : t₀ ≤ c.toNNReal := by exact ENNReal.coe_le_coe.1 (hcEq.symm ▸ hc)
++      let z : {t : ℝ≥0 // t₀ ≤ t ∧ (t:ℝ≥0∞) ≤ c} := ⟨c.toNNReal,htmax,hcEq.le⟩
++      let v := e.symm z
++      let vp : {s : ℝ≥0 // s₀ ≤ s ∧ (s:ℝ≥0∞)≤⊤} := ⟨v+1,v.property.1.trans (le_self_add),le_top⟩
++      have hlt : z<e vp := by
++        rw [← e.apply_symm_apply z]
++        exact e.strictMono (show (v:ℝ≥0)<vp from lt_add_of_pos_right _ zero_lt_one)
++      have hle : e vp ≤ z := by
++        change ((e vp):ℝ≥0) ≤ c.toNNReal
++        exact ENNReal.coe_le_coe.1 (hcEq.symm ▸ (e vp).property.2)
++      exact hlt.not_ge hle
++    · exact hcEq ▸ hTζ
++  let z : {t : ℝ≥0 // t₀ ≤ t ∧ (t:ℝ≥0∞) ≤ c} := ⟨T,hT,hTc⟩
++  let s := e.symm z
++  refine ⟨s,s.property.1,?_ ,?_⟩
++  · have h := he s
++    rw [e.apply_symm_apply z] at h
++    exact h.symm
++  · rintro _ ⟨r,hr,rfl⟩
++    by_cases h : r ≤ s₀
++    · exact hA ⟨r,⟨hr.1,h⟩,rfl⟩
++    have hr₀ := le_of_not_ge h
++    let v : {p : ℝ≥0 // s₀ ≤ p ∧ (p:ℝ≥0∞) ≤ a} :=
++      ⟨r,hr₀,(ENNReal.coe_le_coe.2 hr.2).trans s.property.2⟩
++    have hvt : e v ≤ z := by rw [←e.apply_symm_apply z]; exact e.monotone hr.2
++    exact hB ⟨e v,⟨(e v).property.1,hvt⟩,he v⟩
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4PhysicalBuffer.lean b/IGBlueprint/Lib/N15_4PhysicalBuffer.lean
+new file mode 100644
+index 0000000..d7ce24b
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4PhysicalBuffer.lean
+@@ -0,0 +1,114 @@
++import IGBlueprint.Lib.N5_2MapCapGeometry
++import IGBlueprint.Lib.N5_2MappedNest
++import IGBlueprint.Lib.N5_2PhysicalCapFamily
++import IGBlueprint.Lib.N4_6FlaredChoice
++import IGBlueprint.Lib.N4_6LaunchGeometry
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 N4_1 N4_6FlaredChoice N4_6FlaredCap N4_6FlaredNest N4_6Flare N6_3Nest
++open QuantumZipper (Hbar)
++
++/-- A conformal coordinate on the upper half-plane that reflects across
++an open base interval takes a suitably flared nest to a physical nest.
++Every point of its outer closure is in the genuine chart region. -/
++theorem physical_buffer {g : ℂ→ℂ} {U : Set ℂ} (hU : IsOpen U) (hg : DifferentiableOn ℂ g U)
++    (hH : MapsTo g H H) (h0 : g 0=0) {l r : ℝ} (hl : l<0) (hr : 0<r)
++    (hDom : ∀ z : ℂ,0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r) → z∈U)
++    (hi : InjOn g {z : ℂ | 0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r)})
++    (hreal : ∀ x∈Ioo l r,(g x).im=0)
++    (hmono : StrictMonoOn (fun x : ℝ=>(g x).re) (Ioo l r))
++    (hder : ∀ x∈Ioo l r,∃ R : ℝ,0<R ∧ deriv g x=R)
++    {K : Set ℂ} (hK : IsCompact K) (hKH : K⊆Hbar)
++    (hbase : ∀ z∈K,z.im=0 → z.re∈Ioo l r) :
++    ∃ N : Nest,N.valid ∧ (pt ∘ g) '' K⊆closure (onSphere N.inner.inside)\N.inner.edge.trace ∧
++      closure (onSphere N.outer.inside)⊆(pt ∘ g) '' {z : ℂ | 0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r)} := by
++  obtain ⟨c,m,h,ρ,R,S,hm,hh,hN,hflat,hcover⟩ := exists_rational_flared_nest hK hKH hl hr hbase
++  let N := flaredNest (c:ℝ) m h ρ R S hm hh
++  have hρ : 0<(ρ:ℝ) := by have h1:=hN.1.1; have h2:=hN.1.2.1; change (c:ℝ)-ρ<0 at h1; change 0<(c:ℝ)+ρ at h2; linarith
++  have hρR : (ρ:ℝ)<R := by have h1:=hN.2.2.2.1.1; change (c:ℝ)-R<(c:ℝ)-ρ at h1; linarith
++  have hRS : (R:ℝ)<S := by have h1:=hN.2.2.2.2.1; change (c:ℝ)-S<(c:ℝ)-R at h1; linarith
++  let V : Set ℂ := {z | 0<z.im ∨ (z.im=0 ∧ z.re∈Ioo l r)}
++  have hclosed {C : Cap} (hC : C.valid) (hflatC : C.flat⊆Ioo l r) : closure (points C.inside)⊆V := by
++    intro z hz
++    have hzH := closure_mono (inside_le_hWin hC) hz
++    change z∈closure QuantumZipper.H at hzH
++    rw [InteractingSLE.closure_H] at hzH
++    rcases (show 0 ≤ z.im from hzH).lt_or_eq with hpos|he
++    · exact Or.inl hpos
++    · have hzreal : z=(z.re:ℂ) := Complex.ext rfl (by simp [←he])
++      have hmem : pt z∈closure (onSphere C.inside) := (closed_cap_image hC).symm ▸ mem_image_of_mem _ hz
++      rw [hzreal] at hmem
++      exact Or.inr ⟨he.symm,hflatC (N4_6LaunchGeometry.cap_real_mem_flat hC hmem)⟩
++  have hcform (σ : ℝ) (hσ : (ρ:ℝ)≤σ) (hσS : σ ≤ S) :
++      let C := flaredCap (c:ℝ) m h σ hm hh
++      ∃ ho : IsOpen (g '' points C.inside),
++        let D := imageCap C g ho
++        D.valid ∧ ContinuousOn (atInfinity g) (closure (onSphere C.inside)) ∧
++          InjOn (atInfinity g) (closure (onSphere C.inside)) ∧
++          onSphere D.inside=(atInfinity g) '' onSphere C.inside ∧
++          D.edge.trace=(atInfinity g) '' C.edge.trace ∧
++          closure (onSphere D.inside)=(atInfinity g) '' closure (onSphere C.inside) ∧
++          closure (points C.inside)⊆V := by
++    intro C
++    have hlC : (c:ℝ)-σ<0 := by have h:=hN.1.1; change (c:ℝ)-ρ<0 at h; linarith
++    have hrC : 0<(c:ℝ)+σ := by have h:=hN.1.2.1; change 0<(c:ℝ)+ρ at h; linarith
++    have hC := flaredCap_valid hm hh hlC hrC
++    have hflatC : C.flat⊆Ioo l r := fun z hz=>hflat (show z∈N.outer.flat from
++      ⟨by have hz₁ : (c:ℝ)-σ ≤ z := hz.1; change (c:ℝ)-S ≤ z; linarith,
++       by have hz₂ : z≤(c:ℝ)+σ := hz.2; change z≤(c:ℝ)+S; linarith⟩)
++    have hV := hclosed hC hflatC
++    obtain ⟨ho,hD,hFc,hFi,hI,hE⟩ := image_flared_valid hm hh hlC hrC hU hg
++      (fun z hz=>hDom z (hV hz)) (hi.mono hV) hH h0
++      (fun z hz=>hreal z (hflatC hz)) (hmono.mono hflatC) (fun z hz=>hder z (hflatC hz))
++    refine ⟨ho,hD,hFc,hFi,hI,hE,?_,hV⟩
++    rw [hI]
++    exact (ContinuousWithinAt.image_closure fun z hz=>(hFc z hz).mono subset_closure).antisymm
++      (closure_minimal (image_mono subset_closure) (isClosed_closure.isCompact.image_of_continuousOn hFc).isClosed) |>.symm
++  obtain ⟨hI,hIV,hIc,hIi,hII,hIE,hIC,hIV'⟩ := hcform ρ le_rfl (hρR.trans hRS).le
++  obtain ⟨hM,hMV,hMc,hMi,hMI,hME,hMC,hMV'⟩ := hcform R hρR.le hRS.le
++  obtain ⟨hO,hOV,hOc,hOi,hOI,hOE,hOC,hOV'⟩ := hcform S (hρR.trans hRS).le le_rfl
++  let D : Nest := ⟨imageCap N.inner g hI,imageCap N.middle g hM,imageCap N.outer g hO⟩
++  have hmonoL {a b : ℝ} (ha : 0<a) (hab : a<b) (hbS : b ≤ S) : (g ((c-b:ℝ):ℂ)).re<(g ((c-a:ℝ):ℂ)).re :=
++    hmono (hflat (show (c:ℝ)-b∈Icc ((c:ℝ)-S) ((c:ℝ)+S) from ⟨by linarith,by linarith⟩))
++      (hflat (show (c:ℝ)-a∈Icc ((c:ℝ)-S) ((c:ℝ)+S) from ⟨by linarith,by linarith⟩)) (by linarith)
++  have hmonoR {a b : ℝ} (ha : 0<a) (hab : a<b) (hbS : b ≤ S) : (g ((c+a:ℝ):ℂ)).re<(g ((c+b:ℝ):ℂ)).re :=
++    hmono (hflat (show (c:ℝ)+a∈Icc ((c:ℝ)-S) ((c:ℝ)+S) from ⟨by linarith,by linarith⟩))
++      (hflat (show (c:ℝ)+b∈Icc ((c:ℝ)-S) ((c:ℝ)+S) from ⟨by linarith,by linarith⟩)) (by linarith)
++  have hD : D.valid := ⟨hIV,hMV,hOV,
++    mapped_cap_within hN.2.1 hN.2.2.2.1 hMc hMi hII hMI hME (hmonoL hρ hρR hRS.le) (hmonoR hρ hρR hRS.le),
++    mapped_cap_within hN.2.2.1 hN.2.2.2.2 hOc hOi hMI hOI hOE (hmonoL (hρ.trans hρR) hRS le_rfl) (hmonoR (hρ.trans hρR) hRS le_rfl)⟩
++  have hKi : pt '' K⊆closure (onSphere N.inner.inside)\N.inner.edge.trace := by
++    let G := (flareHomeo (c:ℝ) m h hm hh).onePointCongr
++    rintro _ ⟨z,hz,rfl⟩
++    obtain ⟨w,hw,rfl⟩ := hcover hz
++    have hnorm : ‖w‖<(ρ:ℝ) := by simpa [Metric.mem_ball,dist_zero_right] using hw.1
++    refine ⟨?_,?_⟩
++    · change G (pt w)∈closure (onSphere (flaredWindow (c:ℝ) m h ρ hm hh))
++      rw [flaredWindow_sphere,←G.image_closure,onSphere_hCap,closure_semi hρ]
++      exact ⟨pt w,⟨w,⟨hw.2,hnorm.le⟩,rfl⟩,rfl⟩
++    · change G (pt w)∉(flaredArc (c:ℝ) m h ρ).trace
++      rw [flaredArc_trace hm hh hρ]
++      rintro ⟨v,hv,he⟩
++      have he' := G.injective he
++      rw [he'] at hv
++      obtain ⟨t,ht,he⟩ := mem_arc_trace hv
++      have hw' := OnePoint.coe_injective he
++      rw [hw',norm_arcF hρ.le] at hnorm
++      exact (lt_irrefl _ hnorm).elim
++  refine ⟨D,hD,?_,?_⟩
++  · rintro _ ⟨z,hz,rfl⟩
++    have hz' := hKi (mem_image_of_mem pt hz)
++    refine ⟨hIC.symm ▸ mem_image_of_mem _ hz'.1,?_⟩
++    rw [show D.inner.edge.trace=(atInfinity g) '' N.inner.edge.trace from hIE]
++    rintro ⟨w,hw,he⟩
++    have hwc : w∈closure (onSphere N.inner.inside) := frontier_subset_closure (frontier_of_valid hN.1 ▸ Or.inl hw)
++    exact hz'.2 (hIi hwc hz'.1 he ▸ hw)
++  · rw [show closure (onSphere D.outer.inside)=(atInfinity g) '' closure (onSphere N.outer.inside) from hOC,closed_cap_image hN.2.2.1]
++    rintro _ ⟨_,⟨z,hz,rfl⟩,rfl⟩
++    exact ⟨z,hOV' hz,rfl⟩
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4SimpleAccess.lean b/IGBlueprint/Lib/N15_4SimpleAccess.lean
+new file mode 100644
+index 0000000..b823b7f
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4SimpleAccess.lean
+@@ -0,0 +1,74 @@
++import InteractingSLE.Spec.Supplement.SBLwPath
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N15_4
++open InteractingSLE.Theorem14.SB.Lw
++
++/-- Join two simple accesses to their first common point. Both boundary
++endpoints stay distinct, and all proper traversal times lie in the
++prescribed region. -/
++theorem connect_accesses {P Q : ℝ→ℂ} {U : Set ℂ}
++    (hP : ContinuousOn P unitInterval) (hQ : ContinuousOn Q unitInterval)
++    (hiP : InjOn P unitInterval) (hiQ : InjOn Q unitInterval)
++    (hPU : ∀ t∈Ioc (0:ℝ) 1,P t∈U) (hQU : ∀ t∈Ioc (0:ℝ) 1,Q t∈U)
++    (hP0 : P 0∉U) (hQ0 : Q 0∉U) (hne : P 0≠Q 0) (hend : P 1=Q 1) :
++    ∃ γ : ℝ→ℂ,ContinuousOn γ unitInterval ∧ InjOn γ unitInterval ∧
++      γ 0=P 0 ∧ γ 1=Q 0 ∧ MapsTo γ (Ioo 0 1) U := by
++  let S := {s∈unitInterval | Q s∈P '' unitInterval}
++  have hPc : IsCompact (P '' unitInterval) := isCompact_Icc.image_of_continuousOn hP
++  have hSc : IsCompact S := isCompact_Icc.of_isClosed_subset
++    (hQ.preimage_isClosed_of_isClosed isClosed_Icc hPc.isClosed) (fun _ h=>h.1)
++  have hSn : S.Nonempty := ⟨1,unitInterval.one_mem,⟨1,unitInterval.one_mem,hend⟩⟩
++  let v := sInf S
++  have hv : v∈S := hSc.sInf_mem hSn
++  obtain ⟨u,hu,huv⟩ := hv.2
++  have hvpos : 0<v := by
++    refine lt_of_le_of_ne hv.1.1 ?_
++    intro he
++    have hQ := huv
++    rw [←he] at hQ
++    rcases eq_or_lt_of_le hu.1 with hzero|hpos
++    · exact hne (by rwa [←hzero] at hQ)
++    · exact hQ0 (hQ ▸ hPU u ⟨hpos,hu.2⟩)
++  have hupos : 0<u := by
++    refine lt_of_le_of_ne hu.1 ?_
++    intro he
++    rw [←he] at huv
++    exact hP0 (huv.symm ▸ hQU v ⟨hvpos,hv.1.2⟩)
++  let P₁ : ℝ→ℂ := fun s=>P (u*s)
++  let Q₁ : ℝ→ℂ := fun s=>Q (v*(1-s))
++  have hPm : MapsTo (fun s : ℝ=>u*s) unitInterval unitInterval :=
++    fun s hs=>unitInterval.mul_mem hu hs
++  have hQm : MapsTo (fun s : ℝ=>v*(1-s)) unitInterval unitInterval :=
++    fun s hs=>unitInterval.mul_mem hv.1 ⟨by linarith [hs.2],by linarith [hs.1]⟩
++  have hP₁ : ContinuousOn P₁ unitInterval := hP.comp (continuous_const.mul continuous_id).continuousOn hPm
++  have hQ₁ : ContinuousOn Q₁ unitInterval := hQ.comp (continuous_const.mul (continuous_const.sub continuous_id)).continuousOn hQm
++  have hI₁ : InjOn P₁ unitInterval := by
++    intro s hs t ht he
++    exact mul_left_cancel₀ hupos.ne' (hiP (hPm hs) (hPm ht) he)
++  have hI₂ : InjOn Q₁ unitInterval := by
++    intro s hs t ht he
++    have h := mul_left_cancel₀ hvpos.ne' (hiQ (hQm hs) (hQm ht) he)
++    linarith
++  have hj : P₁ 1=Q₁ 0 := by simpa only [P₁,Q₁,mul_one,sub_zero] using huv
++  have hmeet : ∀ r∈unitInterval,Q₁ r∈P₁ '' unitInterval → r=0 := by
++    rintro r hr ⟨s,hs,he⟩
++    have hm : v*(1-r)∈S := ⟨hQm hr,⟨u*s,hPm hs,he⟩⟩
++    have hmin := csInf_le ⟨0,fun t ht=>ht.1.1⟩ hm
++    rcases eq_or_lt_of_le hr.1 with hzero|hpos
++    · exact hzero.symm
++    · have hvlt : v*(1-r)<v := by nlinarith
++      exact (hvlt.not_ge hmin).elim
++  refine ⟨concatPath P₁ Q₁,continuousOn_concatPath hP₁ hQ₁ hj,injOn_concatPath hj hI₁ hI₂ hmeet,
++    by simp [concatPath,P₁],by norm_num [concatPath,Q₁],?_⟩
++  intro s hs
++  by_cases hhalf : s≤1/2
++  · rw [concatPath_eqOn_left _ _ ⟨hs.1.le,hhalf⟩]
++    exact hPU _ ⟨mul_pos hupos (by linarith [hs.1]),(hPm ⟨by linarith [hs.1],by linarith⟩).2⟩
++  · rw [concatPath_eqOn_right hj ⟨le_of_not_ge hhalf,hs.2.le⟩]
++    exact hQU _ ⟨mul_pos hvpos (by linarith [hs.2]),(hQm ⟨by linarith,by linarith [hs.2]⟩).2⟩
++
++end IGBlueprint.Lib.N15_4

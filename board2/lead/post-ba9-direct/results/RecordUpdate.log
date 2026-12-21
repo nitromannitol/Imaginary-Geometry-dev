@@ -1,0 +1,22 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordUpdate.lean:103:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordUpdate.lean:135:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_pieceFrom'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordUpdate.lean:162:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/RecordUpdate.lean:188:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_wordFrom'
+'IGBlueprint.Lib.N42_1RecordUpdate.measurable_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_nextWord,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_piece]
+'IGBlueprint.Lib.N42_1RecordUpdate.decode_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.measurable_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.field_of_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.measurable_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.ready_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

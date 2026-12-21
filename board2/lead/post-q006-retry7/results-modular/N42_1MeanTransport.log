@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1MeanTransport.integral_of_scalar_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1MeanTransport.mean_read' depends on axioms: [propext, Classical.choice, Quot.sound]

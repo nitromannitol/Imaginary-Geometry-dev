@@ -1,0 +1,8 @@
+theorem	axioms	log
+IGBlueprint.Lib.N21_2.exists_complete_entrance	propext, Classical.choice, Quot.sound	1220-091919-643874-lean.log
+IGBlueprint.Lib.N21_2.stopped_plane_modGiven	propext, Classical.choice, Quot.sound	1220-091919-643874-lean.log
+IGBlueprint.n21_2	propext, Classical.choice, Quot.sound	1220-091919-643874-lean.log
+IGBlueprint.Lib.N4_1.ClosedForce.weighted_primitive	propext, Classical.choice, Quot.sound	1220-091919-643874-lean.log
+IGBlueprint.Lib.N4_1.record_old_drift	propext, Classical.choice, Quot.sound	1220-091919-643874-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.record_image_reads	propext, Classical.choice, Quot.sound	1220-091919-643874-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.record_image_threshold	propext, Classical.choice, Quot.sound	1220-091919-643874-lean.log

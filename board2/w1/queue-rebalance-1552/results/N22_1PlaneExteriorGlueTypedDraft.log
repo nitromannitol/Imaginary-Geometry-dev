@@ -1,0 +1,255 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneExteriorGlueTypedDraft.lean:63:16: error: don't know how to synthesize implicit argument `f`
+  @Measurable.comp (DistOn A) (ℝ × ℝ≥0) (Measure ℝ) (DistOn.measurableSpace A) Prod.instMeasurableSpace
+    Measure.instMeasurableSpace (Function.uncurry gaussianReal)
+    (fun a_1 => ((r ∘ restrictDist (collarWindow K a d)) a_1, ?m.656)) measurable_gaussianReal
+    (Measurable.prodMk hRm measurable_const)
+context:
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+P : Measure Ω
+inst✝² : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+a d : ℝ
+ha : 0 < a
+had : a < d
+J : SeamCollarData K a d
+D : Window
+hD : ZBAdmissible D
+hDne : (points D).Nonempty
+hCD : J.C ≤ D
+hYD : collarWindow K a d ≤ D
+M : PlaneField
+f : ℂ → ℝ
+hM : Represents M (cthickening a K)ᶜ f
+hf : smooth f
+hfD : tsupport f ⊆ points D
+hEnergy : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+C : ℝ
+hC : 0 ≤ C
+hBound : ∀ (z : ℂ), |f z| ≤ C
+hH : Harmonic (points J.C) f
+ν : Measure PlaneField
+inst✝¹ : IsProbabilityMeasure ν
+hν : IsZBGFFExtOn D ⊤ id ν
+hAC :
+  Measure.map (restrictDist (collarWindow K a d)) (Measure.map (fun T => T + M) ν) ≪
+    Measure.map (restrictDist (collarWindow K a d)) (Measure.map (model 1 h) (P.prod ℙ))
+L : Kernel (Fld (collarWindow K a d)) (Fld { carrier := (cthickening a K)ᶜ, is_open' := ⋯ })
+inst✝ : IsMarkovKernel L
+hL :
+  Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist (collarWindow K a d))
+    (restrictDist { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }) ⇑L
+A : Window := ⋯
+E : Window := ⋯
+H : points ⊤ ∩ tsupport J.ψ ⊆ points A := ⋯
+H' : (points ⊤ ∩ tsupport fun z => 1 - J.ψ z) ⊆ points E := ⋯
+L' : Kernel (DistOn A) (Fld ⊤) := ⋯
+hYA : collarWindow K a d ≤ A
+hYE : collarWindow K a d ≤ E
+hAne : (points A).Nonempty
+hYne : (points (collarWindow K a d)).Nonempty
+W : Ω × ℝ → Fld ⊤ := ⋯
+G : PlaneField → PlaneField := ⋯
+hWm : Measurable W
+hGm : Measurable G
+hRead :
+  have W := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2;
+  have G := fun x => id x + M;
+  ∀ (φ : Test E),
+    ∃ r v,
+      Measurable r ∧
+        (Given (P.prod ℙ) (restrictDist A ∘ W) (fun x => (restrictDist E (W x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
+          Given ν (restrictDist A ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+φ : Test E
+r : Fld (collarWindow K a d) → ℝ
+v : ℝ≥0
+hr : Measurable r
+h₁ :
+  Given (P.prod ℙ) (restrictDist A ∘ fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2)
+    (fun x => (restrictDist E ((fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+h₂ :
+  Given ν (restrictDist A ∘ fun x => id x + M) (fun x => (restrictDist E ((fun x => id x + M) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+hRm : Measurable (r ∘ restrictDist (collarWindow K a d))
+⊢ DistOn A → ℝ × ℝ≥0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneExteriorGlueTypedDraft.lean:63:46: error: don't know how to synthesize implicit argument `g`
+  @Measurable.prodMk (DistOn A) (DistOn.measurableSpace A) ℝ ℝ≥0 Real.measurableSpace NNReal.measurableSpace
+    (r ∘ restrictDist (collarWindow K a d)) (fun x => ?m.656) hRm measurable_const
+context:
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+P : Measure Ω
+inst✝² : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+a d : ℝ
+ha : 0 < a
+had : a < d
+J : SeamCollarData K a d
+D : Window
+hD : ZBAdmissible D
+hDne : (points D).Nonempty
+hCD : J.C ≤ D
+hYD : collarWindow K a d ≤ D
+M : PlaneField
+f : ℂ → ℝ
+hM : Represents M (cthickening a K)ᶜ f
+hf : smooth f
+hfD : tsupport f ⊆ points D
+hEnergy : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+C : ℝ
+hC : 0 ≤ C
+hBound : ∀ (z : ℂ), |f z| ≤ C
+hH : Harmonic (points J.C) f
+ν : Measure PlaneField
+inst✝¹ : IsProbabilityMeasure ν
+hν : IsZBGFFExtOn D ⊤ id ν
+hAC :
+  Measure.map (restrictDist (collarWindow K a d)) (Measure.map (fun T => T + M) ν) ≪
+    Measure.map (restrictDist (collarWindow K a d)) (Measure.map (model 1 h) (P.prod ℙ))
+L : Kernel (Fld (collarWindow K a d)) (Fld { carrier := (cthickening a K)ᶜ, is_open' := ⋯ })
+inst✝ : IsMarkovKernel L
+hL :
+  Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist (collarWindow K a d))
+    (restrictDist { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }) ⇑L
+A : Window := ⋯
+E : Window := ⋯
+H : points ⊤ ∩ tsupport J.ψ ⊆ points A := ⋯
+H' : (points ⊤ ∩ tsupport fun z => 1 - J.ψ z) ⊆ points E := ⋯
+L' : Kernel (DistOn A) (Fld ⊤) := ⋯
+hYA : collarWindow K a d ≤ A
+hYE : collarWindow K a d ≤ E
+hAne : (points A).Nonempty
+hYne : (points (collarWindow K a d)).Nonempty
+W : Ω × ℝ → Fld ⊤ := ⋯
+G : PlaneField → PlaneField := ⋯
+hWm : Measurable W
+hGm : Measurable G
+hRead :
+  have W := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2;
+  have G := fun x => id x + M;
+  ∀ (φ : Test E),
+    ∃ r v,
+      Measurable r ∧
+        (Given (P.prod ℙ) (restrictDist A ∘ W) (fun x => (restrictDist E (W x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
+          Given ν (restrictDist A ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+φ : Test E
+r : Fld (collarWindow K a d) → ℝ
+v : ℝ≥0
+hr : Measurable r
+h₁ :
+  Given (P.prod ℙ) (restrictDist A ∘ fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2)
+    (fun x => (restrictDist E ((fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+h₂ :
+  Given ν (restrictDist A ∘ fun x => id x + M) (fun x => (restrictDist E ((fun x => id x + M) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+hRm : Measurable (r ∘ restrictDist (collarWindow K a d))
+⊢ DistOn A → ℝ≥0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneExteriorGlueTypedDraft.lean:63:57: error: don't know how to synthesize implicit argument `a`
+  @measurable_const ℝ≥0 (DistOn A) NNReal.measurableSpace (DistOn.measurableSpace A) ?m.656
+context:
+Ω : Type
+inst✝³ : MeasurableSpace Ω
+P : Measure Ω
+inst✝² : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+K : Set ℂ
+hK : IsCompact K
+hKne : K.Nonempty
+a d : ℝ
+ha : 0 < a
+had : a < d
+J : SeamCollarData K a d
+D : Window
+hD : ZBAdmissible D
+hDne : (points D).Nonempty
+hCD : J.C ≤ D
+hYD : collarWindow K a d ≤ D
+M : PlaneField
+f : ℂ → ℝ
+hM : Represents M (cthickening a K)ᶜ f
+hf : smooth f
+hfD : tsupport f ⊆ points D
+hEnergy : Integrable (fun z => ‖fderiv ℝ f z‖ ^ 2) ℙ
+C : ℝ
+hC : 0 ≤ C
+hBound : ∀ (z : ℂ), |f z| ≤ C
+hH : Harmonic (points J.C) f
+ν : Measure PlaneField
+inst✝¹ : IsProbabilityMeasure ν
+hν : IsZBGFFExtOn D ⊤ id ν
+hAC :
+  Measure.map (restrictDist (collarWindow K a d)) (Measure.map (fun T => T + M) ν) ≪
+    Measure.map (restrictDist (collarWindow K a d)) (Measure.map (model 1 h) (P.prod ℙ))
+L : Kernel (Fld (collarWindow K a d)) (Fld { carrier := (cthickening a K)ᶜ, is_open' := ⋯ })
+inst✝ : IsMarkovKernel L
+hL :
+  Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist (collarWindow K a d))
+    (restrictDist { carrier := (cthickening a K)ᶜ, is_open' := ⋯ }) ⇑L
+A : Window := ⋯
+E : Window := ⋯
+H : points ⊤ ∩ tsupport J.ψ ⊆ points A := ⋯
+H' : (points ⊤ ∩ tsupport fun z => 1 - J.ψ z) ⊆ points E := ⋯
+L' : Kernel (DistOn A) (Fld ⊤) := ⋯
+hYA : collarWindow K a d ≤ A
+hYE : collarWindow K a d ≤ E
+hAne : (points A).Nonempty
+hYne : (points (collarWindow K a d)).Nonempty
+W : Ω × ℝ → Fld ⊤ := ⋯
+G : PlaneField → PlaneField := ⋯
+hWm : Measurable W
+hGm : Measurable G
+hRead :
+  have W := fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2;
+  have G := fun x => id x + M;
+  ∀ (φ : Test E),
+    ∃ r v,
+      Measurable r ∧
+        (Given (P.prod ℙ) (restrictDist A ∘ W) (fun x => (restrictDist E (W x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v) ∧
+          Given ν (restrictDist A ∘ G) (fun x => (restrictDist E (G x)) φ) fun y =>
+            gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+φ : Test E
+r : Fld (collarWindow K a d) → ℝ
+v : ℝ≥0
+hr : Measurable r
+h₁ :
+  Given (P.prod ℙ) (restrictDist A ∘ fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2)
+    (fun x => (restrictDist E ((fun x => shift (shift (h x.1) (-(h x.1) J.α)) x.2) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+h₂ :
+  Given ν (restrictDist A ∘ fun x => id x + M) (fun x => (restrictDist E ((fun x => id x + M) x)) φ) fun y =>
+    gaussianReal (r (restrictDist (collarWindow K a d) y)) v
+hRm : Measurable (r ∘ restrictDist (collarWindow K a d))
+⊢ ℝ≥0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneExteriorGlueTypedDraft.lean:63:9: error: failed to infer `have` declaration type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneExteriorGlueTypedDraft.lean:69:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneExteriorGlueTypedDraft.lean:71:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`

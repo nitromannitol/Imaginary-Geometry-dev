@@ -1,0 +1,10 @@
+--- approved Q014 theorem module
++++ proof-sharing trial theorem module
+@@ -7,6 +7,7 @@
+ open scoped NNReal ENNReal Real Classical
+ 
+ namespace IGBlueprint
++attribute [local instance] quantumQ._proof_1
+ /-- The area statement uses a Dirichlet patch. The boundary
+ statement uses the reflected Neumann patch, realized as the
+ symmetrized Dirichlet field with doubled covariance. -/

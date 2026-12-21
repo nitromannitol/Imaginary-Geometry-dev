@@ -1,0 +1,144 @@
+[ig-lead de479411] Identify the actual ray law and establish tested conditional mean reads.
+ Date: Sun Dec 20 06:45:48 2026 -0500
+ 6 files changed, 521 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N21_3AngleLaw.lean
+ create mode 100644 IGBlueprint/Lib/N21_3OldContract.lean
+ create mode 100644 IGBlueprint/Lib/N21_3PhaseJoint.lean
+ create mode 100644 IGBlueprint/Lib/N21_3PhaseUniform.lean
+ create mode 100644 IGBlueprint/Lib/N21_3TestMean.lean
+[ig-lead 6f98eaea] Prove contraction for canonical separators and differentiate conditional Gaussian characters.
+ Date: Sun Dec 20 06:52:44 2026 -0500
+ 3 files changed, 315 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CanonicalContract.lean
+ create mode 100644 IGBlueprint/Lib/N21_3OldInterval.lean
+ create mode 100644 IGBlueprint/Lib/N21_3TwistedMean.lean
+[ig-lead aa5aa9a8] Prove global canonical separator uniqueness and the actual tested conditional mean.
+ Date: Sun Dec 20 06:59:57 2026 -0500
+ 3 files changed, 207 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CanonicalUnique.lean
+ create mode 100644 IGBlueprint/Lib/N21_3PlaneTwistedMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_3VisibleRecord.lean
+[ig-lead fc1de42e] Recover canonical marks from the common ray law and prove the conditional mean projection and Fourier separation tools.
+ Date: Sun Dec 20 07:10:34 2026 -0500
+ 7 files changed, 445 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CanonicalRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_3FourierWeights.lean
+ create mode 100644 IGBlueprint/Lib/N21_3IntegralPi.lean
+ create mode 100644 IGBlueprint/Lib/N21_3MappedMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_3TwistedProjection.lean
+ create mode 100644 IGBlueprint/Lib/N21_3VisibleMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_3VisibleTransfer.lean
+[ig-lead e4de2217] Prove reconstruction from continuous circle innovations and the projected twisted martingale tools.
+ Date: Sun Dec 20 07:24:08 2026 -0500
+ 13 files changed, 1089 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CancelTwist.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CenterInnovation.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CircleInnovation.lean
+ create mode 100644 IGBlueprint/Lib/N21_3FiniteInnovation.lean
+ create mode 100644 IGBlueprint/Lib/N21_3FourierStep.lean
+ create mode 100644 IGBlueprint/Lib/N21_3IndependentSup.lean
+ create mode 100644 IGBlueprint/Lib/N21_3InnovationRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_3PastVisible.lean
+ create mode 100644 IGBlueprint/Lib/N21_3ProtectedReads.lean
+ create mode 100644 IGBlueprint/Lib/N21_3PullMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_3ReferenceRecord.lean
+ create mode 100644 IGBlueprint/Lib/N21_3VisiblePast.lean
+ create mode 100644 IGBlueprint/Lib/N21_3VisibleTwist.lean
+[ig-lead 024dc40a] Prove uniqueness of projected conditional means and identify the scalar conditional variance.
+ Date: Sun Dec 20 07:33:04 2026 -0500
+ 5 files changed, 471 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3ConditionalVariance.lean
+ create mode 100644 IGBlueprint/Lib/N21_3EarlyMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_3MeanDifference.lean
+ create mode 100644 IGBlueprint/Lib/N21_3MeanDifferenceStep.lean
+ create mode 100644 IGBlueprint/Lib/N21_3MeanUnique.lean
+[ig-lead cab54443] Close whole-plane prescription uniqueness including deterministic canonical mark recovery.
+ Date: Sun Dec 20 07:35:40 2026 -0500
+ 6 files changed, 533 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N21_3CharUnique.lean
+ create mode 100644 IGBlueprint/Lib/N21_3FullMeanUnique.lean
+ create mode 100644 IGBlueprint/Lib/N21_3JointRecordLaw.lean
+ create mode 100644 IGBlueprint/Lib/N21_3JointVisibleLaw.lean
+ create mode 100644 IGBlueprint/Lib/N21_3VisibleDecode.lean
+[ig-lead f1c820f2] Identify the simultaneous paired physical tested means
+ Date: Sun Dec 20 06:38:31 2026 -0500
+ 3 files changed, 193 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonReferenceTest.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCompletedPhysicalMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPairedPhysicalMeans.lean
+[ig-lead 5662289b] Read common cumulative weights and exhaust actual reference stage witnesses
+ Date: Sun Dec 20 06:44:15 2026 -0500
+ 6 files changed, 494 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonCumulativeMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCompletedLaunchReference.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCumulativeRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientInitialChartTest.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLaunchGlobalReference.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPairedReferenceScalars.lean
+[ig-lead e26a5be4] Encode compact bank limits by measurable countable probes
+ Date: Sun Dec 20 06:53:55 2026 -0500
+ 1 file changed, 140 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientBankCertificate.lean
+[ig-lead ad1d9f7f] Prove measurable physical bank grids and passive endpoint reads.
+ Date: Sun Dec 20 07:21:27 2026 -0500
+ 3 files changed, 172 insertions(+), 6 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPhysicalBankGrid.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordPassiveRead.lean
+[ig-lead c02c6e41] Prove actual prefix stage bank limits and normalized reference mean reads.
+ Date: Sun Dec 20 07:25:47 2026 -0500
+ 4 files changed, 311 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientBankCertificateFromStage.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPrefixStageBank.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferencePathDilation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceWitnessMean.lean
+[ig-lead 8ac344a0] Prove the actual measurable physical bank certificate for each launch.
+ Date: Sun Dec 20 07:32:38 2026 -0500
+ 4 files changed, 328 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCompletedLaunchBankGrid.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPhysicalGridFromStage.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankGrid.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankRead.lean
+[ig-lead f2000b84] Prove almost sure finite subcritical fusion and recurring antipodal gaps
+ Date: Sun Dec 20 06:42:35 2026 -0500
+ 2 files changed, 209 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2ActualReturns.lean
+ create mode 100644 IGBlueprint/Lib/N35_2SubcriticalHit.lean
+[ig-lead 66268c9a] Prove subcritical target convergence and normalized coincident field law
+ Date: Sun Dec 20 06:53:31 2026 -0500
+ 8 files changed, 780 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2CoincidentField.lean
+ create mode 100644 IGBlueprint/Lib/N35_2DiskLive.lean
+ create mode 100644 IGBlueprint/Lib/N35_2ExpandedJoint.lean
+ create mode 100644 IGBlueprint/Lib/N35_2ExpandedRecord.lean
+ create mode 100644 IGBlueprint/Lib/N35_2FusedConvergence.lean
+ create mode 100644 IGBlueprint/Lib/N35_2FusionProjection.lean
+ create mode 100644 IGBlueprint/Lib/N35_2ProjectionInverse.lean
+ create mode 100644 IGBlueprint/Lib/N35_2RecordCompare.lean
+[ig-lead 9296fa87] Prove exact conditional fusion field and labelled rest projection
+ Date: Sun Dec 20 06:58:14 2026 -0500
+ 2 files changed, 245 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2CutShape.lean
+ create mode 100644 IGBlueprint/Lib/N35_2FusionGiven.lean
+[ig-lead 4035f4b2] Prove uniform passive collar bounds and the antipodal restart reduction.
+ Date: Sun Dec 20 07:19:09 2026 -0500
+ 7 files changed, 674 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2AntipodalBoost.lean
+ create mode 100644 IGBlueprint/Lib/N35_2AntipodalStop.lean
+ create mode 100644 IGBlueprint/Lib/N35_2NearGap.lean
+ create mode 100644 IGBlueprint/Lib/N35_2PassiveCollar.lean
+ create mode 100644 IGBlueprint/Lib/N35_2PrefixUnique.lean
+ create mode 100644 IGBlueprint/Lib/N35_2ReferenceCollar.lean
+ create mode 100644 IGBlueprint/Lib/N35_2TiltBound.lean
+[ig-lead c5ea32dc] Prove actual reference gap estimates and measurable finite prefix events.
+ Date: Sun Dec 20 07:27:38 2026 -0500
+ 2 files changed, 311 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2ClampedReference.lean
+ create mode 100644 IGBlueprint/Lib/N35_2ReferenceEvents.lean
+[ig-lead 04c6ce58] Prove uniform clustered convergence and global radial tip convergence.
+ Date: Sun Dec 20 07:30:14 2026 -0500
+ 2 files changed, 409 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2ClusterConvergence.lean
+ create mode 100644 IGBlueprint/Lib/N35_2FiniteTilt.lean
+[ig-lead 4c6aaa7a] Prove global radial word and final fusion.
+ Date: Sun Dec 20 07:31:11 2026 -0500
+ 1 file changed, 8 insertions(+), 1 deletion(-)

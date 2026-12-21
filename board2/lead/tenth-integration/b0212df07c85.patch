@@ -1,0 +1,37 @@
+commit b0212df07c857d00a4e09dce05d783b44d95c92e
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 22:58:04 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 22:58:04 2026 -0500
+
+    Apply the reviewed Yu rectangle to arbitrary legal finite words.
+
+diff --git a/IGBlueprint/Lib/N5_3YuRectangle.lean b/IGBlueprint/Lib/N5_3YuRectangle.lean
+new file mode 100644
+index 0000000..3e372b8
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3YuRectangle.lean
+@@ -0,0 +1,23 @@
++import IGBlueprint.Lib.N5_3RectangleReduction
++import IGBlueprint.Lib.N3_2Orders
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory
++open scoped Classical ENNReal
++
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint IGBlueprint.Lib YuWays
++
++/-- Exact zero-power Yu rectangle for the frozen arbitrary-word inputs.
++This wrapper uses the existing named external External.Yu.prop_2_1
++through N3_2.rectangle, with no added external assumption. -/
++theorem all_word_rectangle {k d : ℝ} (hk : flowing k) (hd : 0 < d)
++    {w v : Word} (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
++    {A B : Set Curve} (hA : MeasurableSet A) (hB : MeasurableSet B) :
++    (∫⁻ c in A, holderDraw k v .right (d/lam k-2) c B ∂chordal k w) =
++      ∫⁻ y in B, holderDraw k w .left (d/lam k-2) y A ∂chordal k v :=
++  all_word_rectangle_of hk hd hw hv h (fun {u} hu hl hr ht {A B} hA hB =>
++    N3_2.rectangle hk hu hl hr (sep_weight_gt hk.1 hd) ht hA hB) hA hB
++
++end IGBlueprint.Lib.N5_3

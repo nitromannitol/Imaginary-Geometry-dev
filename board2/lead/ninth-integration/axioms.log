@@ -1,0 +1,3 @@
+lq: slot 3 03:53Z cap 16G threads 2: env lean ../../board2/lead/ninth-integration/NinthAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/ninth-integration/NinthAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-035301-4062832-lean.log
+'IGBlueprint.Lib.N5_4.terminal_gap_energy' depends on axioms: [propext, Classical.choice, Quot.sound]

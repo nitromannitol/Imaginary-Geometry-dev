@@ -1,0 +1,38 @@
+lq: slot 4 08:50Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordControlReadTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordControlReadTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-085050-585607-lean.log
+../../board2/lead/collar/RecordControlReadTrial.lean:45:40: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+F : Filtration ℝ≥0 mΩ
+w : ℝ≥0 → Ω → ℝ
+σ : Ω → ℝ≥0
+../../board2/lead/collar/RecordControlReadTrial.lean:49:40: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+F : Filtration ℝ≥0 mΩ
+w : ℝ≥0 → Ω → ℝ
+σ : Ω → ℝ≥0
+../../board2/lead/collar/RecordControlReadTrial.lean:53:40: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+F : Filtration ℝ≥0 mΩ
+w : ℝ≥0 → Ω → ℝ
+σ : Ω → ℝ≥0
+../../board2/lead/collar/RecordControlReadTrial.lean:57:66: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+F : Filtration ℝ≥0 mΩ
+w : ℝ≥0 → Ω → ℝ
+σ : Ω → ℝ≥0
+../../board2/lead/collar/RecordControlReadTrial.lean:62:73: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+F : Filtration ℝ≥0 mΩ
+w : ℝ≥0 → Ω → ℝ
+σ : Ω → ℝ≥0
+../../board2/lead/collar/RecordControlReadTrial.lean:115:68: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+F : Filtration ℝ≥0 mΩ
+w : ℝ≥0 → Ω → ℝ
+σ : Ω → ℝ≥0

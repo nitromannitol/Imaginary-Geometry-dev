@@ -1,0 +1,154 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:38:18: error: unexpected token ':='; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:38:13: error: Function expected at
+  0
+but this term has type
+  ?m.91
+
+Note: Expected a function because this term is being applied to the argument
+  x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:38:7: error: Missing cases:
+_
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:70:57: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c.state.toCursor
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:73:64: error(lean.unknownIdentifier): Unknown identifier `continuous_iff_continuousOn_univ`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:80:24: error: unsolved goals
+c : Outward
+k : ℝ
+hk : flowing k
+b : Steps
+hb : b.valid
+u : BoundaryPlan
+B : Set ℝ
+hB : B.Finite
+hc : sorry
+hchart : ContinuousOn c.state.chart (closure half)
+hw : c.state.w.ordered
+h : HeightsOff c k b u B
+hC : Continuous fun x => c.state.chart (realPt x)
+x : ℝ
+hx : x ∉ c.state.w.marks
+y : ℝ
+hy : y ∉ b.changes
+hxy : c.state.chart (realPt x) = realPt y
+hfree : realPt y ∉ c.state.past.trace
+hx0 : x ≠ 0
+s : Side
+hs : x ∈ s.ray
+R : ℝ → ℝ := fun z => (value (c.state.chart (realPt z))).re
+⊢ (OnePoint.elim (c.state.chart ↑↑x) 0 id).re = y
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:88:6: error: Tactic `apply` failed: could not unify the conclusion of `Tendsto.eventually
+  (have this := hRx ▸ ContinuousAt.tendsto hRc;
+  this)`
+  ∀ᶠ (x : ℝ) in 𝓝 x, ?m.171 (R x)
+with the goal
+  ∀ᶠ (z : ℝ) in 𝓝 x, b.value (R z) = b.value y ∧ R z ∉ b.changes
+
+Note: The full type of `Tendsto.eventually
+  (have this := hRx ▸ ContinuousAt.tendsto hRc;
+  this)` is
+  (∀ᶠ (y : ℝ) in 𝓝 y, ?m.171 y) → ∀ᶠ (x : ℝ) in 𝓝 x, ?m.171 (R x)
+
+c : Outward
+k : ℝ
+hk : flowing k
+b : Steps
+hb : b.valid
+u : BoundaryPlan
+B : Set ℝ
+hB : B.Finite
+hc : sorry
+hchart : ContinuousOn c.state.chart (closure half)
+hw : c.state.w.ordered
+h : HeightsOff c k b u B
+hC : Continuous fun x => c.state.chart (realPt x)
+x : ℝ
+hx : x ∉ c.state.w.marks
+y : ℝ
+hy : y ∉ b.changes
+hxy : c.state.chart (realPt x) = realPt y
+hfree : realPt y ∉ c.state.past.trace
+hx0 : x ≠ 0
+s : Side
+hs : x ∈ s.ray
+R : ℝ → ℝ := fun z => (value (c.state.chart (realPt z))).re
+hRx : R x = y
+hRc : ContinuousAt R x
+hx' : x ∉ N7_1H.marksF c.state.w
+hW : ∀ᶠ (z : ℝ) in 𝓝 x, (N7_1H.stepsOf k c.state.w).value z = (N7_1H.stepsOf k c.state.w).value x
+hM : ∀ᶠ (z : ℝ) in 𝓝 x, z ∉ c.state.w.marks
+⊢ ∀ᶠ (z : ℝ) in 𝓝 x, b.value (R z) = b.value y ∧ R z ∉ b.changes
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:80:35: warning: This simp argument is unused:
+  hxy
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [R, realPt, value, pt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:149:37: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  { left := (0, -((i.θ - c.state.last) * chi k / lam k)) :: c.state.w.left,
+        right := (0, (i.θ - c.state.last) * chi k / lam k) :: c.state.w.right }.heights
+    k z
+in the target expression
+  s.sign * lam k * (1 + d.state.w.cum s |x|) = (c.state.turn k i.θ).heights k z
+
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+c d : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hu : u.valid
+hw : c.state.w.ordered
+hdw : d.state.w.ordered
+hl : d.state.last = i.θ
+hp : c.state.past.trace ⊆ d.state.past.trace
+B : Set ℝ
+hR : ReadingsOff k c.state d.state i.θ B
+hOld :
+  ∀ x ∉ c.state.w.marks,
+    ∀ y ∉ b.changes,
+      c.state.chart (realPt x) = realPt y →
+        realPt y ∉ c.state.past.trace → c.state.w.heights k x - c.state.last * chi k = b.value y
+hProtected :
+  ∀ i ∈ u,
+    ∀ (s : Side),
+      ∀ x ∈ s.ray,
+        x ∉ (c.state.turn k i.θ).sites s →
+          c.state.chart (realPt x) ∈ c.state.past.trace → avoid k ≤ (c.state.turn k i.θ).cum s |x|
+hturn :
+  { left := (0, -((i.θ - c.state.last) * chi k / lam k)) :: c.state.w.left,
+      right := (0, (i.θ - c.state.last) * chi k / lam k) :: c.state.w.right }.ordered
+x : ℝ
+hx : x ∉ d.state.w.marks
+hxB : x ∉ B
+y : ℝ
+hy : y ∉ b.changes
+hxy : d.state.chart (realPt x) = realPt y
+hnot : realPt y ∉ d.state.past.trace
+hx0 : x ≠ 0
+s : Side
+hs : x ∈ s.ray
+z : ℝ
+hz : z ∈ s.ray
+hzm : z ∉ c.state.w.marks
+hchart : d.state.chart (realPt x) = c.state.chart (realPt z)
+hcum : d.state.w.cum s |x| = (c.state.turn k i.θ).cum s |z|
+hprior : d.state.chart (realPt x) ∈ d.state.past.trace → c.state.chart (realPt z) ∈ c.state.past.trace
+hz' : z ∉ (c.state.turn k i.θ).marks
+⊢ s.sign * lam k * (1 + d.state.w.cum s |x|) = (c.state.turn k i.θ).heights k z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:161:40: error(lean.unknownIdentifier): Unknown identifier `π`
+'IGBlueprint.Lib.N42_1GenericHeights.near_ray_avoid' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GenericHeights.heights_of_generic' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1GenericHeights.generic_heights_after' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

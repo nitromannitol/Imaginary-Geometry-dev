@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1RelativeForceFromGap
+#print axioms IGBlueprint.Lib.N22_1.relative_force_from_gapData

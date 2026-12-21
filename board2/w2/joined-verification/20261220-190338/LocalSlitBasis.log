@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.local_slit_exterior_basis' depends on axioms: [propext, Classical.choice, Quot.sound]

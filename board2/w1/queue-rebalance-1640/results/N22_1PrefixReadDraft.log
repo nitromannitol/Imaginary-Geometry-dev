@@ -1,0 +1,60 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:23:13: warning: `Set.setOf_forall` has been deprecated: Use `Set.ofPred_forall` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:23:26: warning: `Set.setOf_exists` has been deprecated: Use `Set.ofPred_exists` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:43:70: error: unexpected token '<-'; expected ')', ',' or ':'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:43:69: error: Type mismatch
+  s
+has type
+  ℝ
+but is expected to have type
+  Prop
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:35:97: error: unsolved goals
+e : PlaneRay
+he : e ∈ PrefixRegular
+ε : ℝ
+hε : ε > 0
+k : ℕ
+hk : 1 / (↑k + 1) < ε
+N : ℕ
+hN : ∀ (q : ℚ), ↑q ≤ -↑N → ‖e.η ↑q‖ ≤ 1 / (↑k + 1)
+s : ℝ
+hs : s ≤ -↑N - 1
+h : ‖e.η s‖ ∈ Iic (1 / (↑k + 1))
+⊢ dist (e.η s) 0 < ε
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:55:11: error: don't know how to synthesize implicit argument `f`
+  @ContinuousAt.congr ℝ Sph PseudoMetricSpace.toUniformSpace.toTopologicalSpace OnePoint.instTopologicalSpace
+    (fun x => ?m.57) t (prefixFun e s) continuousAt_const ?m.65
+context:
+e : PlaneRay
+he : e ∈ PrefixRegular
+s t : ℝ
+h : t < 0
+⊢ ℝ → Sph
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:55:30: error: don't know how to synthesize placeholder
+context:
+e : PlaneRay
+he : e ∈ PrefixRegular
+s t : ℝ
+h : t < 0
+⊢ Sph
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:62:4: error: unsolved goals
+e : PlaneRay
+he : e ∈ PrefixRegular
+s : ℝ
+hlog : Tendsto (fun t => s + Real.log t) (𝓝[>] 0) atBot
+t : ℝ
+ht : t ∈ Ioi 0
+⊢ ↑(e.η (s + Real.log t)) = pt (e.η (s + Real.log t))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:109:8: warning: This simp argument is unused:
+  prefixRead
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rawPrefix, he, prefixFun, PlaneRay.prefixTo]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PrefixReadDraft.lean:109:42: warning: This simp argument is unused:
+  PlaneRay.prefixTo
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [prefixRead, rawPrefix, he, prefixFun]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

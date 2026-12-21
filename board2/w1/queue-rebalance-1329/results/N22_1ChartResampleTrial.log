@@ -1,0 +1,558 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:47:6: error: Type mismatch: After simplification, term
+  Continuous.comp (hMc i x) (Continuous.min continuous_id continuous_const)
+ has type
+  @Continuous ℝ≥0 ℝ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    ((fun x_1 => M i x_1 x) ∘ fun b => min b (τ x))
+but is expected to have type
+  @Continuous ℝ≥0 ℝ NNReal.instTopologicalSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace fun t =>
+    M i (min t (τ x)) x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:48:4: error: unsolved goals
+case neg
+Ω ι : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : Fintype ι
+inst✝¹ : DecidableEq ι
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 inst✝³
+M : ι → ℝ≥0 → Ω → ℝ
+a : ι → ι → ℝ → Ω → ℝ
+K : ℝ
+hK : 0 ≤ K
+hM : ∀ (i : ι), Martingale (M i) ℱ P
+hMc : ∀ (i : ι) (x : Ω), Continuous fun x_1 => M i x_1 x
+hA : ∀ (i j : ι), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) ℱ P
+ha : ∀ (i j : ι) (u : ℝ) (x : Ω), |a i j u x| ≤ K
+han : ∀ (i : ι) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : ι) (x : Ω), Measurable fun x_1 => a i j x_1 x
+τ : Ω → ℝ≥0
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+S : Set Ω
+hS : MeasurableSet S
+hb : ∀ (i : ι) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ K
+N : ι → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => M i (min t (τ x)) x
+A : ι → ι → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a i j x_1 x) u
+hN : ∀ (i : ι), Martingale (N i) ℱ P
+i : ι
+x : Ω
+hx : x ∉ S
+⊢ Continuous fun t => 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:58:41: error: Ambiguous term
+  Ab
+Possible interpretations:
+  _root_.Ab : Type (?u.223 + 1)
+  
+  Semimart.Ab : (?m.418 → ?m.418 → ℝ → ?m.417 → ℝ) → ?m.418 → ?m.418 → ℝ≥0 → ?m.417 → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:59:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (u : ℝ) in 0..↑t, trunc (τ x) (fun x_1 => a i j x_1 x) u
+in the target expression
+  M i (min t (τ x)) x * M j (min t (τ x)) x -
+      Semimart.Ab (fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a i j x_1 x) u) i j t x =
+    M i (min t (τ x)) x * M j (min t (τ x)) x - Semimart.Ab a i j (min t (τ x)) x
+
+case pos
+Ω ι : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : Fintype ι
+inst✝¹ : DecidableEq ι
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 inst✝³
+M : ι → ℝ≥0 → Ω → ℝ
+a : ι → ι → ℝ → Ω → ℝ
+K : ℝ
+hK : 0 ≤ K
+hM : ∀ (i : ι), Martingale (M i) ℱ P
+hMc : ∀ (i : ι) (x : Ω), Continuous fun x_1 => M i x_1 x
+hA : ∀ (i j : ι), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) ℱ P
+ha : ∀ (i j : ι) (u : ℝ) (x : Ω), |a i j u x| ≤ K
+han : ∀ (i : ι) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : ι) (x : Ω), Measurable fun x_1 => a i j x_1 x
+τ : Ω → ℝ≥0
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+S : Set Ω
+hS : MeasurableSet S
+hb : ∀ (i : ι) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ K
+N : ι → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => M i (min t (τ x)) x
+A : ι → ι → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a i j x_1 x) u
+hN : ∀ (i : ι), Martingale (N i) ℱ P
+i j : ι
+hc : ∀ (x : Ω), Continuous fun t => Semimart.Ab a i j t x
+hs : Martingale (fun t ω => M i (min t (τ ω)) ω * M j (min t (τ ω)) ω - Semimart.Ab a i j (min t (τ ω)) ω) ℱ P
+hh :
+  Martingale
+    (fun t => S.indicator fun ω => M i (min t (τ ω)) ω * M j (min t (τ ω)) ω - Semimart.Ab a i j (min t (τ ω)) ω) ℱ P
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+⊢ M i (min t (τ x)) x * M j (min t (τ x)) x -
+      Semimart.Ab (fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a i j x_1 x) u) i j t x =
+    M i (min t (τ x)) x * M j (min t (τ x)) x - Semimart.Ab a i j (min t (τ x)) x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:60:16: error: Ambiguous term
+  Ab
+Possible interpretations:
+  _root_.Ab : Type (?u.230 + 1)
+  
+  Semimart.Ab : (?m.422 → ?m.422 → ℝ → ?m.421 → ℝ) → ?m.422 → ?m.422 → ℝ≥0 → ?m.421 → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:60:4: error: unsolved goals
+case neg
+Ω ι : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : Fintype ι
+inst✝¹ : DecidableEq ι
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 inst✝³
+M : ι → ℝ≥0 → Ω → ℝ
+a : ι → ι → ℝ → Ω → ℝ
+K : ℝ
+hK : 0 ≤ K
+hM : ∀ (i : ι), Martingale (M i) ℱ P
+hMc : ∀ (i : ι) (x : Ω), Continuous fun x_1 => M i x_1 x
+hA : ∀ (i j : ι), Martingale (fun t x => M i t x * M j t x - Semimart.Ab a i j t x) ℱ P
+ha : ∀ (i j : ι) (u : ℝ) (x : Ω), |a i j u x| ≤ K
+han : ∀ (i : ι) (u : ℝ) (x : Ω), 0 ≤ a i i u x
+ham : ∀ (i j : ι) (x : Ω), Measurable fun x_1 => a i j x_1 x
+τ : Ω → ℝ≥0
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+S : Set Ω
+hS : MeasurableSet S
+hb : ∀ (i : ι) (t : ℝ≥0), ∀ x ∈ S, |M i (min t (τ x)) x| ≤ K
+N : ι → ℝ≥0 → Ω → ℝ := fun i t => S.indicator fun x => M i (min t (τ x)) x
+A : ι → ι → ℝ → Ω → ℝ := fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a i j x_1 x) u
+hN : ∀ (i : ι), Martingale (N i) ℱ P
+i j : ι
+hc : ∀ (x : Ω), Continuous fun t => Semimart.Ab a i j t x
+hs : Martingale (fun t ω => M i (min t (τ ω)) ω * M j (min t (τ ω)) ω - Semimart.Ab a i j (min t (τ ω)) ω) ℱ P
+hh :
+  Martingale
+    (fun t => S.indicator fun ω => M i (min t (τ ω)) ω * M j (min t (τ ω)) ω - Semimart.Ab a i j (min t (τ ω)) ω) ℱ P
+t : ℝ≥0
+x : Ω
+hx : x ∉ S
+⊢ Semimart.Ab (fun i j u => S.indicator fun x => trunc (τ x) (fun x_1 => a i j x_1 x) u) i j t x = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:80:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:98:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace (TopologicalSpace.NonemptyCompacts ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:102:18: error(lean.unknownIdentifier): Unknown identifier `NonemptyCompacts`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:103:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (GoodCond (R x))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:111:46: error(lean.unknownIdentifier): Unknown identifier `NonemptyCompacts`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:112:19: error(lean.unknownIdentifier): Unknown identifier `hfm`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:113:2: error: Type mismatch
+  tendsto_pi_nhds.mpr fun x => ?m.119
+has type
+  Tendsto ?m.113 ?m.115 (𝓝 ?m.114)
+but is expected to have type
+  Measurable (hullMapG R s)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:122:16: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:120:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N22_1.hullMapG_local_eq`:
+  [MeasurableSpace Ω]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [MeasurableSpace Ω] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:133:37: error(lean.unknownIdentifier): Unknown identifier `measurable_hullMapG_local`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:144:13: error: unexpected token '≤s'; expected ',' or binderPred
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:216:15: error(lean.unknownIdentifier): Unknown identifier `ModeIndex`
+
+Note: It is not possible to treat `ModeIndex` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:216:33: error(lean.unknownIdentifier): Unknown identifier `ModeIndex`
+
+Note: It is not possible to treat `ModeIndex` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:217:9: error(lean.unknownIdentifier): Unknown identifier `ModeIndex`
+
+Note: It is not possible to treat `ModeIndex` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:217:19: error(lean.unknownIdentifier): Unknown identifier `ModeIndex`
+
+Note: It is not possible to treat `ModeIndex` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:222:36: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+
+Note: It is not possible to treat `chartDrift` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:245:25: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:245:12: error: unsolved goals
+case pos.none
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → sorry → ℝ
+M : sorry → ℝ≥0 → Ω → ℝ
+a : sorry → sorry → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then sorry else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+u : ℝ
+x : Ω
+hx : x ∈ S ∧ u ∈ Icc 0 ↑(τ x)
+⊢ |if 0 ≤ u ∧ u ≤ ↑(τ x) then sorry () else 0| ≤ R
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:247:24: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:247:32: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:254:4: error: unsolved goals
+case neg
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → sorry → ℝ
+M : sorry → ℝ≥0 → Ω → ℝ
+a : sorry → sorry → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ := fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then sorry else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+j : Option (Fin 2)
+u : ℝ
+x : Ω
+hx : ¬(x ∈ S ∧ u ∈ Icc 0 ↑(τ x))
+⊢ |if x ∈ S ∧ 0 ≤ u ∧ u ≤ ↑(τ x) then sorry () else 0| ≤ R
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:252:74: error: Application type mismatch: The argument
+  add_le_add_left (LE.le.trans hx.right.right (NNReal.coe_le_coe.mpr (hτT x))) ?m.591
+has type
+  u + ?m.591 ≤ ↑T + ?m.591
+but is expected to have type
+  s + u ≤ s + ↑T
+in the application
+  Real.exp_le_exp.mpr (add_le_add_left (LE.le.trans hx.right.right (NNReal.coe_le_coe.mpr (hτT x))) ?m.591)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:258:26: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:264:20: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:270:60: error: Application type mismatch: The argument
+  hi
+has type
+  ∀ (a b : ℝ), IntervalIntegrable f ℙ a b
+but is expected to have type
+  ∀ (a b : ℝ), IntervalIntegrable ((Icc 0 ↑(τ x)).indicator ?m.941) ℙ a b
+in the application
+  integral_indicator_Icc (τ x).property t.property hi
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:274:45: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:274:95: error: Invalid `←` modifier: `indicator` is a declaration name to be unfolded
+
+Hint: The simplifier cannot "refold" definitions by name. Use `rw` for this instead,
+                      or use the `←` simp modifier with an equational lemma for `indicator`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:283:89: error: not a positivity goal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:245:36: warning: This simp argument is unused:
+  hR1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [d, hx, chartDrift]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:247:24: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, hx, chartDrift, Sum.elim_inr, Option.elim_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:247:43: warning: This simp argument is unused:
+  Sum.elim_inr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, hx, if_true, chartDrift, Option.elim_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:247:56: warning: This simp argument is unused:
+  Option.elim_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, hx, if_true, chartDrift, Sum.elim_inr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:254:14: warning: This simp argument is unused:
+  hx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [d, hR]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:254:17: warning: This simp argument is unused:
+  hR
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [d, hx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:274:56: warning: This simp argument is unused:
+  Sum.elim_inr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, g, H, hx, indicator_of_mem, chartDrift, Option.elim_none, true_and, ← Set.indicator]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:350:16: error: don't know how to synthesize implicit argument
+  @Measurable.comp (Ω × ℝ) Ω ℝ Prod.instMeasurableSpace (↑ℱ t) Real.measurableSpace
+    (NNReal.toReal ∘ fun x => min t (τ x)) Prod.fst
+    (Measurable.comp (Continuous.measurable NNReal.continuous_coe) (hτ t)) measurable_fst
+context:
+Ω : Type
+mΩ : MeasurableSpace Ω
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+base : ℝ
+τ : Ω → ℝ≥0
+hgeo : ∀ x ∈ S, (e x).geometricTo (base + ↑(τ x))
+hUc₀ : ∀ x ∈ S, Continuous (e x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted ℱ U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (e x).U (base + ↑t)
+hτ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+k₀ : Ω → ℂ
+h₀ : StronglyMeasurable k₀
+h₀eq : ∀ x ∈ S, k₀ x = kCoef (e x) base
+t : ℝ≥0
+f : Ω → ℝ → ℂ := ⋯
+hUm : Measurable fun z => U (min z.2.toNNReal t) z.1
+⊢ MeasurableSpace (Ω × ℝ)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:350:95: error: don't know how to synthesize placeholder
+context:
+Ω : Type
+mΩ : MeasurableSpace Ω
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+base : ℝ
+τ : Ω → ℝ≥0
+hgeo : ∀ x ∈ S, (e x).geometricTo (base + ↑(τ x))
+hUc₀ : ∀ x ∈ S, Continuous (e x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted ℱ U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (e x).U (base + ↑t)
+hτ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+k₀ : Ω → ℂ
+h₀ : StronglyMeasurable k₀
+h₀eq : ∀ x ∈ S, k₀ x = kCoef (e x) base
+t : ℝ≥0
+f : Ω → ℝ → ℂ := ⋯
+hUm : Measurable fun z => U (min z.2.toNNReal t) z.1
+⊢ MeasurableSpace ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:350:9: error: failed to infer `have` declaration type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:357:13: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:371:6: error: unsolved goals
+case pos
+Ω : Type
+mΩ : MeasurableSpace Ω
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+base : ℝ
+τ : Ω → ℝ≥0
+hgeo : ∀ x ∈ S, (e x).geometricTo (base + ↑(τ x))
+hUc₀ : ∀ x ∈ S, Continuous (e x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted ℱ U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (e x).U (base + ↑t)
+hτ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+k₀ : Ω → ℂ
+h₀ : StronglyMeasurable k₀
+h₀eq : ∀ x ∈ S, k₀ x = kCoef (e x) base
+t : ℝ≥0
+f : Ω → ℝ → ℂ :=
+  fun x u => if u ∈ Icc 0 ↑(min t (τ x)) then 2 * ↑(rexp (base + u)) * cis (U (min u.toNNReal t) x) else 0
+hFm : Measurable (Function.uncurry f)
+hFint : Measurable fun x => ∫ (u : ℝ) in 0..↑t, f x u
+x : Ω
+hx : x ∈ S
+z : ℝ≥0 := min t (τ x)
+g : ℝ → ℂ := fun u => 2 * ↑(rexp (base + u)) * cis ((e x).U (base + u))
+hg : ∀ (a b : ℝ), IntervalIntegrable g ℙ a b
+u : ℝ
+hu : u ∈ Icc 0 ↑z
+h₁ : u.toNNReal ≤ τ x
+h₂ : u.toNNReal ≤ t
+⊢ (if 0 ≤ u ∧ u ≤ ↑t ∧ u ≤ ↑(τ x) then 2 * cexp (↑base + ↑u) * cis ((e x).U (base + u)) else 0) =
+    (Icc 0 (min ↑t ↑(τ x))).indicator (fun u => 2 * cexp (↑base + ↑u) * cis ((e x).U (base + u))) u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:374:6: error: unsolved goals
+case neg
+Ω : Type
+mΩ : MeasurableSpace Ω
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+base : ℝ
+τ : Ω → ℝ≥0
+hgeo : ∀ x ∈ S, (e x).geometricTo (base + ↑(τ x))
+hUc₀ : ∀ x ∈ S, Continuous (e x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted ℱ U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (e x).U (base + ↑t)
+hτ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+k₀ : Ω → ℂ
+h₀ : StronglyMeasurable k₀
+h₀eq : ∀ x ∈ S, k₀ x = kCoef (e x) base
+t : ℝ≥0
+f : Ω → ℝ → ℂ :=
+  fun x u => if u ∈ Icc 0 ↑(min t (τ x)) then 2 * ↑(rexp (base + u)) * cis (U (min u.toNNReal t) x) else 0
+hFm : Measurable (Function.uncurry f)
+hFint : Measurable fun x => ∫ (u : ℝ) in 0..↑t, f x u
+x : Ω
+hx : x ∈ S
+z : ℝ≥0 := min t (τ x)
+g : ℝ → ℂ := fun u => 2 * ↑(rexp (base + u)) * cis ((e x).U (base + u))
+hg : ∀ (a b : ℝ), IntervalIntegrable g ℙ a b
+u : ℝ
+hu : u ∉ Icc 0 ↑z
+⊢ (if 0 ≤ u ∧ u ≤ ↑t ∧ u ≤ ↑(τ x) then 2 * cexp (↑base + ↑u) * cis (U (min u.toNNReal t) x) else 0) =
+    (Icc 0 (min ↑t ↑(τ x))).indicator (fun u => 2 * cexp (↑base + ↑u) * cis ((e x).U (base + u))) u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:377:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ) in 0..↑t, ?m.606 x ∂?m.607
+in the target expression
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑z).indicator g u = ∫ (u : ℝ) in 0..↑z, g u
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+base : ℝ
+τ : Ω → ℝ≥0
+hgeo : ∀ x ∈ S, (e x).geometricTo (base + ↑(τ x))
+hUc₀ : ∀ x ∈ S, Continuous (e x).U
+U : ℝ≥0 → Ω → ℝ
+hU : StronglyAdapted ℱ U
+hUc : ∀ (x : Ω), Continuous fun x_1 => U x_1 x
+hUeq : ∀ x ∈ S, ∀ t ≤ τ x, U t x = (e x).U (base + ↑t)
+hτ : ∀ (t : ℝ≥0), Measurable fun x => min t (τ x)
+k₀ : Ω → ℂ
+h₀ : StronglyMeasurable k₀
+h₀eq : ∀ x ∈ S, k₀ x = kCoef (e x) base
+t : ℝ≥0
+f : Ω → ℝ → ℂ :=
+  fun x u => if u ∈ Icc 0 ↑(min t (τ x)) then 2 * ↑(rexp (base + u)) * cis (U (min u.toNNReal t) x) else 0
+hFm : Measurable (Function.uncurry f)
+hFint : Measurable fun x => ∫ (u : ℝ) in 0..↑t, f x u
+x : Ω
+hx : x ∈ S
+z : ℝ≥0 := min t (τ x)
+g : ℝ → ℂ := fun u => 2 * ↑(rexp (base + u)) * cis ((e x).U (base + u))
+hg : ∀ (a b : ℝ), IntervalIntegrable g ℙ a b
+hEq : f x = (Icc 0 ↑z).indicator g
+hzt : ↑z ≤ ↑t
+⊢ ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑z).indicator g u = ∫ (u : ℝ) in 0..↑z, g u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:388:75: error: not a positivity goal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:373:20: warning: This simp argument is unused:
+  hu
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [f, g, z, min_eq_left h₂, hUeq x hx _ h₁, Real.coe_toNNReal _ hu.1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:374:20: warning: This simp argument is unused:
+  hu
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [f, g, z]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:474:13: error: `simp` made no progress
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:516:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:520:32: error(lean.unknownIdentifier): Unknown identifier `N29_2.given_comp_output`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ChartResampleTrial.lean:525:2: error: Tactic `apply` failed: could not unify the conclusion of `@Measure.compProd_congr`
+  ?μ ⊗ₘ ?κ = ?μ ⊗ₘ ?η
+with the goal
+  Measure.map Prod.fst (Measure.map Prod.fst J ⊗ₘ K) ⊗ₘ (L ∘ₖ M) = Measure.map Prod.fst J ⊗ₘ K
+
+Note: The full type of `@Measure.compProd_congr` is
+  ∀ {α : Type ?u.162} {β : Type ?u.161} {mα : MeasurableSpace α} {mβ : MeasurableSpace β} {μ : Measure α}
+    {κ η : Kernel α β} [IsSFiniteKernel κ] [IsSFiniteKernel η], ⇑κ =ᵐ[μ] ⇑η → μ ⊗ₘ κ = μ ⊗ₘ η
+
+R X Y : Type
+inst✝⁶ : MeasurableSpace R
+inst✝⁵ : MeasurableSpace X
+inst✝⁴ : MeasurableSpace Y
+J : Measure (R × X)
+inst✝³ : SigmaFinite J
+H : X → Y
+hH : Measurable H
+inst✝² : SigmaFinite (Measure.map Prod.fst J)
+K : Kernel R X
+inst✝¹ : IsMarkovKernel K
+hK : Given J Prod.fst Prod.snd ⇑K
+L : Kernel Y X
+inst✝ : IsMarkovKernel L
+hL : ∀ᵐ (r : R) ∂Measure.map Prod.fst J, Given (K r) H id ⇑L
+M : Kernel R Y := K.map H
+this : IsMarkovKernel M
+hPair : Measure.map (fun x => (x.1, x.2)) J = Measure.map Prod.fst J ⊗ₘ K
+hObs : Measure.map (fun z => (z.1, H z.2)) J = Measure.map Prod.fst J ⊗ₘ M
+⊢ Measure.map Prod.fst (Measure.map Prod.fst J ⊗ₘ K) ⊗ₘ (L ∘ₖ M) = Measure.map Prod.fst J ⊗ₘ K

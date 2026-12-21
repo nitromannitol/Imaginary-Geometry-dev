@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.given_pair_of_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.given_pair_of_fst' depends on axioms: [propext, Classical.choice, Quot.sound]

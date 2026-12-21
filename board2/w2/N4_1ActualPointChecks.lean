@@ -1,0 +1,58 @@
+import IGBlueprint.Lib.N4_1AmbientActivePointLimit
+import IGBlueprint.Lib.N4_1AmbientActualCoeffLoss
+import IGBlueprint.Lib.N4_1AmbientActualDrift
+import IGBlueprint.Lib.N4_1AmbientActualLossEquiv
+import IGBlueprint.Lib.N4_1AmbientActualPointLimit
+import IGBlueprint.Lib.N4_1AmbientActualProtectedMean
+import IGBlueprint.Lib.N4_1AmbientActualProtection
+import IGBlueprint.Lib.N4_1AmbientClippedObservation
+import IGBlueprint.Lib.N4_1AmbientCommonTransportEnergy
+import IGBlueprint.Lib.N4_1AmbientDriftProtectedRead
+import IGBlueprint.Lib.N4_1AmbientFlowMeasurable
+import IGBlueprint.Lib.N4_1AmbientLocalDiscrepancy
+import IGBlueprint.Lib.N4_1AmbientLossLimitStop
+import IGBlueprint.Lib.N4_1AmbientLostPointConvergence
+import IGBlueprint.Lib.N4_1AmbientNormalizedActive
+import IGBlueprint.Lib.N4_1AmbientPointSlabRead
+import IGBlueprint.Lib.N4_1AmbientStageMeanLoss
+import IGBlueprint.Lib.N4_1AmbientTestedClipTransfer
+import IGBlueprint.Lib.N4_1AmbientTestedOriginalRead
+import IGBlueprint.Lib.N4_1AmbientTestedPoisson
+import IGBlueprint.Lib.N4_1AmbientWeightedDifference
+
+open IGBlueprint.Lib.N4_1
+#print axioms ambient_active_point_limit
+#print axioms ambient_lost_sequence_limit
+#print axioms ambient_actual_coeff_lost
+#print axioms ambientActualDrift
+#print axioms ambient_actual_drift_joint
+#print axioms ambient_actual_drift_L1
+#print axioms ambient_actual_alive_iff
+#print axioms ambient_actual_point_limit
+#print axioms ambient_actual_protected_mean
+#print axioms ambient_actual_common_protection
+#print axioms ambient_clipped_point_observation
+#print axioms ambient_common_transport_energy
+#print axioms ambient_drift_protected_read
+#print axioms ambientLiveForward
+#print axioms ambient_live_forward_fixed
+#print axioms ambient_live_forward_rightCont
+#print axioms ambient_live_forward_joint
+#print axioms ambient_local_discrepancy_read
+#print axioms ambient_local_clip_read
+#print axioms ambient_loss_limit_stop
+#print axioms ambient_lost_point_convergence
+#print axioms ambient_pk_neg_iff_active
+#print axioms ambient_normalized_active_iff
+#print axioms ambient_positive_point_coeff_data
+#print axioms ambient_stage_mean_loss
+#print axioms ambient_tested_clip_time_eq
+#print axioms ambient_tested_clip_sum
+#print axioms ambient_original_tested_cut_read
+#print axioms ambientTestedPoisson
+#print axioms ambient_tested_poisson_read
+#print axioms ambient_tested_poisson_slab
+#print axioms ambient_tested_poisson_data
+#print axioms ambient_tendstoInMeasure_mul_const
+#print axioms ambient_predSum_mul_const
+#print axioms ambient_weighted_tested_difference

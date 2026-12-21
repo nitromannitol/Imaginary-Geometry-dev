@@ -1,0 +1,124 @@
+import IGBlueprint.Lib.N27_1Hyp
+import IGBlueprint.Lib.GaussCM
+import QuantumZipper.Proofs.GFF.K3.CondCM
+
+/-! Node 27.1 (board draft, igc-c2), sequence interface S-b2, abstract core: a probability density
+`D` with `∫ D² ≤ 1 + ε` moves every probability by at most `√ε`. With the Cameron–Martin density of
+GaussCM (`∫ D² = exp c`), a Gaussian shift of energy c changes probabilities by at most
+`√(exp c − 1) → 0`. This is the paper's "the variation cost is o(1)". -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+open scoped NNReal ENNReal Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem abs_setIntegral_density_sub_le {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {D : Ω → ℝ} (hD2 : MemLp D 2 P) (hint : ∫ ω, D ω ∂P = 1) {ε : ℝ}
+    (hε : ∫ ω, D ω ^ 2 ∂P ≤ 1 + ε) (S : Set Ω) :
+    |∫ ω in S, D ω ∂P - P.real S| ≤ Real.sqrt ε := by
+  have hDi : Integrable D P := hD2.integrable one_le_two
+  set f : Ω → ℝ := fun ω => ‖D ω - 1‖ with hf
+  have hf2 : MemLp f 2 P := (hD2.sub (memLp_const 1)).norm
+  have hfi : Integrable f P := hf2.integrable one_le_two
+  have hvar : (∫ ω, f ω ∂P) ^ 2 ≤ ∫ ω, f ω ^ 2 ∂P := by
+    have h := variance_nonneg f P
+    rw [variance_eq_sub hf2] at h
+    simp only [Pi.pow_apply] at h
+    linarith
+  have hf2eq : ∫ ω, f ω ^ 2 ∂P = ∫ ω, D ω ^ 2 ∂P - 1 := by
+    have e : ∀ ω, f ω ^ 2 = D ω ^ 2 - 2 * D ω + 1 := fun ω => by
+      simp only [hf, Real.norm_eq_abs, sq_abs]
+      ring
+    simp_rw [e]
+    have h₁ : Integrable (fun ω => D ω ^ 2 - 2 * D ω) P := hD2.integrable_sq.sub (hDi.const_mul 2)
+    rw [integral_add h₁ (integrable_const 1), integral_sub hD2.integrable_sq (hDi.const_mul 2),
+      integral_const_mul, hint, integral_const, probReal_univ]
+    simp only [smul_eq_mul, mul_one]
+    ring
+  have h1 : ∫ ω in S, D ω ∂P - P.real S = ∫ ω in S, (D ω - 1) ∂P := by
+    rw [integral_sub hDi.integrableOn (integrable_const 1).integrableOn, setIntegral_const]
+    simp
+  have h2 : |∫ ω in S, (D ω - 1) ∂P| ≤ ∫ ω, f ω ∂P := by
+    rw [← Real.norm_eq_abs]
+    exact (norm_integral_le_integral_norm _).trans
+      (setIntegral_le_integral hfi (Eventually.of_forall fun ω => norm_nonneg _))
+  rw [h1]
+  calc |∫ ω in S, (D ω - 1) ∂P| ≤ ∫ ω, f ω ∂P := h2
+    _ ≤ |∫ ω, f ω ∂P| := le_abs_self _
+    _ ≤ Real.sqrt (∫ ω, f ω ^ 2 ∂P) := Real.abs_le_sqrt hvar
+    _ ≤ Real.sqrt ε := Real.sqrt_le_sqrt (by rw [hf2eq]; linarith)
+
+/-- Lower bound form: the tilted probability of `S` is at least `P S − √ε`. -/
+theorem setIntegral_density_ge {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {D : Ω → ℝ} (hD2 : MemLp D 2 P) (hint : ∫ ω, D ω ∂P = 1) {ε : ℝ}
+    (hε : ∫ ω, D ω ^ 2 ∂P ≤ 1 + ε) (S : Set Ω) :
+    P.real S - Real.sqrt ε ≤ ∫ ω in S, D ω ∂P := by
+  have h := abs_setIntegral_density_sub_le hD2 hint hε S
+  rw [abs_le] at h
+  linarith [h.1]
+
+section LimitShift
+
+open QuantumZipper.CameronMartin
+
+variable {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : I → Ω → ℝ}
+
+/-- **Total-variation bound for a limit Cameron–Martin shift.** If `m` is the limit of the shifts
+`K(·, σ n)` and `c` is the limit of the energies, then the shift by `m` moves every bounded test
+by at most `√(exp c − 1)`. This passes QuantumZipper's finite bound (`K3.abs_integral_shift_sub_le`)
+to the limit using GaussCM's `L²` density. As `c → 0` the cost tends to 0, which is the paper's
+"variation cost o(1)". -/
+theorem abs_integral_limShift_sub_le (hX : IsGaussianProcess X P) (hmeas : ∀ i, Measurable (X i))
+    (hcent : ∀ i, P[X i] = 0) (σ : ℕ → I →₀ ℝ) (c : ℝ) (m : I → ℝ)
+    (hc : Tendsto (fun p : ℕ × ℕ => cov[comb X (σ p.1), comb X (σ p.2); P]) atTop (𝓝 c))
+    (hm : ∀ j, Tendsto (fun n => covShift X P (σ n) j) atTop (𝓝 (m j)))
+    {F : (I → ℝ) → ℝ} (hF : Measurable F) (hFb : ∀ x, |F x| ≤ 1) :
+    |∫ ω, F (fun j => X j ω + m j) ∂P - ∫ ω, F (fun j => X j ω) ∂P| ≤
+      Real.sqrt (Real.exp c - 1) := by
+  have := hX.isProbabilityMeasure
+  have hp : Measurable fun ω j => X j ω := measurable_pi_iff.mpr hmeas
+  have hp' : Measurable fun ω j => X j ω + m j :=
+    measurable_pi_iff.mpr fun j => (hmeas j).add_const _
+  obtain ⟨D, hDm, hD0, hD2, -, hlim⟩ := GaussCM.exists_L2_limit hX hmeas hcent σ c hc
+  obtain ⟨-, hD⟩ := GaussCM.density_of_limit hX hmeas hcent σ m hm D hDm hD0 hD2 hlim
+  set Ψ : Ω → ℝ := fun ω => F (fun j => X j ω) with hΨ
+  have hL := hlim Ψ (hF.comp hp) ⟨1, fun ω => hFb _⟩
+  have hw : (fun ω => ENNReal.ofReal (D ω)) = fun ω => ((Real.toNNReal (D ω) : ℝ≥0) : ℝ≥0∞) :=
+    rfl
+  have key1 : ∫ ω, Ψ ω * D ω ∂P = ∫ ω, F (fun j => X j ω + m j) ∂P := by
+    calc ∫ ω, Ψ ω * D ω ∂P = ∫ ω, Real.toNNReal (D ω) • F (fun j => X j ω) ∂P := by
+          refine integral_congr_ae (hD0.mono fun ω h => ?_)
+          simp only [hΨ, NNReal.smul_def, smul_eq_mul, Real.coe_toNNReal _ h]
+          ring
+      _ = ∫ ω, F (fun j => X j ω) ∂(P.withDensity fun ω => ENNReal.ofReal (D ω)) := by
+          rw [hw, integral_withDensity_eq_integral_smul hDm.real_toNNReal]
+      _ = ∫ x, F x ∂((P.withDensity fun ω => ENNReal.ofReal (D ω)).map fun ω j => X j ω) :=
+          (integral_map hp.aemeasurable hF.aestronglyMeasurable).symm
+      _ = ∫ x, F x ∂(P.map fun ω j => X j ω + m j) := by rw [hD]
+      _ = ∫ ω, F (fun j => X j ω + m j) ∂P := integral_map hp'.aemeasurable hF.aestronglyMeasurable
+  have hn : ∀ n, |∫ ω, Ψ ω * tiltDensity X P (σ n) ω ∂P - ∫ ω, Ψ ω ∂P| ≤
+      Real.sqrt (Real.exp (cov[comb X (σ n), comb X (σ n); P]) - 1) := fun n => by
+    rw [← GaussCM.covNorm_eq_cov hX (σ n)]
+    have e : ∫ ω, Ψ ω * tiltDensity X P (σ n) ω ∂P =
+        ∫ ω, F (fun j => X j ω + covShift X P (σ n) j) ∂P :=
+      integral_mul_tiltDensity hX hmeas hcent (σ n) F hF
+    rw [e]
+    exact QuantumZipper.K3.abs_integral_shift_sub_le hX hmeas hcent (σ n) hF hFb
+  have h1 : Tendsto (fun n => |∫ ω, Ψ ω * tiltDensity X P (σ n) ω ∂P - ∫ ω, Ψ ω ∂P|) atTop
+      (𝓝 |∫ ω, Ψ ω * D ω ∂P - ∫ ω, Ψ ω ∂P|) := (hL.sub_const _).abs
+  have hcd : Tendsto (fun n => cov[comb X (σ n), comb X (σ n); P]) atTop (𝓝 c) :=
+    hc.comp tendsto_atTop_diagonal
+  have h2 : Tendsto (fun n => Real.sqrt (Real.exp (cov[comb X (σ n), comb X (σ n); P]) - 1))
+      atTop (𝓝 (Real.sqrt (Real.exp c - 1))) :=
+    (((Real.continuous_exp.tendsto c).comp hcd).sub_const 1).sqrt
+  have h := le_of_tendsto_of_tendsto' h1 h2 hn
+  rwa [key1] at h
+
+end LimitShift
+
+end IGBlueprint.Lib.N27_1

@@ -1,0 +1,27 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendNextDraft.lean:22:18: error: Application type mismatch: The argument
+  t
+has type
+  ℝ≥0
+but is expected to have type
+  Graph ?m.106 ?m.107
+in the application
+  Graph.IsSpanningSubgraph t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendNextDraft.lean:23:4: error: invalid occurrence of `·` notation, it must be surrounded by parentheses (e.g. `(· + 1)`)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendNextDraft.lean:30:18: error: Application type mismatch: The argument
+  t
+has type
+  ℝ≥0
+but is expected to have type
+  Graph ?m.138 ?m.139
+in the application
+  Graph.IsSpanningSubgraph t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendNextDraft.lean:31:4: error: invalid occurrence of `·` notation, it must be surrounded by parentheses (e.g. `(· + 1)`)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendNextDraft.lean:34:18: error: Application type mismatch: The argument
+  t
+has type
+  ℝ≥0
+but is expected to have type
+  Graph ?m.152 ?m.153
+in the application
+  Graph.IsSpanningSubgraph t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendNextDraft.lean:35:4: error: invalid occurrence of `·` notation, it must be surrounded by parentheses (e.g. `(· + 1)`)

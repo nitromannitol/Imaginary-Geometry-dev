@@ -1,0 +1,11 @@
+IGBlueprint.Lib.N35_2Coincident	IGBlueprint.Lib.N35_2.coincident_radial_map
+IGBlueprint.Lib.N35_2Coincident	IGBlueprint.Lib.N35_2.coincident_tip_convergence
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.gapDecrease
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.intervalIntegrable_gapDecrease
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.ae_gapDecrease_nonneg
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.gap_separation_primitive
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.radial_weighted_gapDecrease
+IGBlueprint.Lib.N35_2WeightedDecrease	IGBlueprint.Lib.N35_2.weighted_decrease_bound
+IGBlueprint.Lib.N4_1ActiveStageMean	IGBlueprint.Lib.N4_1.active_stage_mean_read
+IGBlueprint.Lib.N4_1CommonInitialOuter	IGBlueprint.Lib.N4_1.common_initial_chart_outer
+IGBlueprint.Lib.N4_1ActualPairBoundary	IGBlueprint.Lib.N4_1.actual_pair_mean_boundary

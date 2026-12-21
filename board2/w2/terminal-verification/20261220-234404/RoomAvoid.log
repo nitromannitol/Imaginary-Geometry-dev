@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.symmetric_preimage_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.room_point_avoids_edge' depends on axioms: [propext, Classical.choice, Quot.sound]

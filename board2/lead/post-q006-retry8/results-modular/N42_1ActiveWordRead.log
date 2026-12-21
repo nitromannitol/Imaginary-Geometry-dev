@@ -1,0 +1,45 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N42_1ActiveWordRead.lean:44:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N42_1ActiveWordRead.lean:39:69: error: unsolved goals
+k : ℝ
+w : Word
+c : BoundaryWord
+hmean : EqOn (w.mean k) c.mean H
+φ : HTest
+hm : IsBoundedHarmonicExtension (w.heights k) w.marks (w.mean k)
+hi : LocallyIntegrableOn (w.mean k) (points hWin) ℙ
+hg : GFF (gffLaw hWin (w.mean k)) id (w.mean k)
+this : IsProbabilityMeasure (gffLaw hWin (w.mean k))
+hc :
+  ∫ (ω : Fld hWin), Complex.exp (Complex.I * ↑(ω φ)) ∂gffLaw hWin (w.mean k) =
+    Complex.exp
+      (Complex.I * ↑(∫ (z : ℂ), w.mean k z * φ z) - ↑(1 / 2 * QuantumZipper.zeroGFFTestCov ↑upperHalfPlaneOpens ⇑φ ⇑φ))
+⊢ Complex.exp
+      (Complex.I * ↑(∫ (z : ℂ), c.mean z * φ z) - ↑(1 / 2 * QuantumZipper.zeroGFFTestCov ↑upperHalfPlaneOpens ⇑φ ⇑φ)) =
+    Complex.exp
+      (Complex.I * ↑(∫ (z : ℂ), c.mean z * φ z) - ↑(QuantumZipper.zeroGFFTestCov ↑upperHalfPlaneOpens ⇑φ ⇑φ) / 2)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N42_1ActiveWordRead.lean:73:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N42_1ActiveWordRead.lean:76:15: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.wordRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.measurable_wordRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.word_character' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.exists_word_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.measurableSet_ordered_wordRead' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

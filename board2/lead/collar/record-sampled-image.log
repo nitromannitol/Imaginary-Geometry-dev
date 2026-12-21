@@ -1,0 +1,25 @@
+lq: waiting for a build slot (4 ahead, MemAvailable 108G, need 20G) 09:19Z
+lq: slot 3 09:19Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordSampledImageTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordSampledImageTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-091907-643211-lean.log
+../../board2/lead/collar/RecordSampledImageTrial.lean:25:16: error(lean.unknownIdentifier): Unknown identifier `invClockT`
+
+Note: It is not possible to treat `invClockT` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/RecordSampledImageTrial.lean:34:18: error(lean.unknownIdentifier): Unknown identifier `invClockT`
+
+Note: It is not possible to treat `invClockT` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/RecordSampledImageTrial.lean:35:18: error(lean.unknownIdentifier): Unknown identifier `invClockT`
+
+Note: It is not possible to treat `invClockT` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/RecordSampledImageTrial.lean:58:4: error: Type mismatch: After simplification, term
+  (hread 0 bot_le).right.left
+ has type
+  recordImageValue a K (fun x => w x ω) 0 = (p ω).U (((p ω).s ∘ (p ω).C) ↑0)
+but is expected to have type
+  recordImageValue a K (fun x => w x ω) 0 = (p ω).U 0
+../../board2/lead/collar/RecordSampledImageTrial.lean:61:16: error(lean.unknownIdentifier): Unknown identifier `invClockT`
+../../board2/lead/collar/RecordSampledImageTrial.lean:72:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  s ↑t
+in the target expression
+  recordImageValue a K (fun x => w x ω) t = (p ω).U (((p ω).s ∘ (p ω).C) ↑t)
+
+Ω : Type

@@ -1,0 +1,22 @@
+import IGBlueprint.Lib.N22_1ExitSeamSetup
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.A
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.X
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.Y
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.E
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.EU
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.AO
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.A_U
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.A_W
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.Y_A
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.X_A
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.B_U
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.C_U
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.Wbounded
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.A_nonempty
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.B_nonempty
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.B_bounded
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.C_bounded
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.ψ_for_trace
+#print axioms IGBlueprint.Lib.N22_1.ExitSeamSetup.θ_for_trace
+#print axioms IGBlueprint.Lib.N22_1.exists_exit_seam_setup

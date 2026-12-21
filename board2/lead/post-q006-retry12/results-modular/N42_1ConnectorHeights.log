@@ -1,0 +1,83 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:24:65: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:24:65: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:24:65: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:24:65: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:27:12: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.219 = ?m.219
+but is expected to have type
+  True
+in the application
+  And.intro rfl
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:31:12: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.315 = ?m.315
+but is expected to have type
+  True
+in the application
+  And.intro rfl
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:31:46: error: Application type mismatch: The argument
+  hx
+has type
+  0 < -x
+but is expected to have type
+  x < 0
+in the application
+  abs_of_neg hx
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:39:10: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c.toCursor
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorHeights.lean:80:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  t
+in the target expression
+  x ∉ d.w.marks
+
+case neg
+k θ : ℝ
+hk : flowing k
+c d : SwitchState
+hc : sorry
+hw : c.w.ordered
+hn : ¬(c.turn k θ).ready
+tie : Side
+r : ℝ
+hr : 0 ≤ r
+hL : ENNReal.ofReal r ≤ Outward.lengthToVertex (c.turn k θ) (Outward.forward (c.turn k θ) tie)
+hdw : d.w = (c.turn k θ).atNewRoot k ((Outward.forward (c.turn k θ) tie).sign * r)
+hdchart : d.chart = c.chart ∘ translate ↑((Outward.forward (c.turn k θ) tie).sign * r)
+htrace : d.past.trace = c.past.trace ∪ c.chart ∘ realPt '' uIcc 0 ((Outward.forward (c.turn k θ) tie).sign * r)
+w : Word := c.turn k θ
+s : Side := Outward.forward w tie
+y : ℝ := s.sign * r
+hord : w.ordered
+hneword : d.w.ordered
+hbad : w.cum s 0 ≤ -2
+t : Side
+x : ℝ
+hx : x ∈ s.opp.ray
+hxm : x ∉ d.w.marks
+hxB : x ∉ {x | x + (Outward.forward (c.turn k θ) tie).sign * r ∈ (c.turn k θ).marks}
+hxy : x + y ∉ w.marks
+hx0 : x ≠ 0
+hy0 : x + y ≠ 0
+hD : d.chart (realPt x) = c.chart (realPt (x + y))
+hsame : x + y ∉ t.ray
+ht : t = s.opp
+hr0 : 0 < r
+hlt : |x| < r
+hInside : x + s.sign * r ∈ uIcc 0 (s.sign * r)
+⊢ 0 ≤ ((c.turn k θ).atNewRoot k ((Outward.forward (c.turn k θ) tie).sign * r)).cum s.opp |x|
+'IGBlueprint.Lib.N42_1ConnectorHeights.rear_of_side_change' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorHeights.connector_readings' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

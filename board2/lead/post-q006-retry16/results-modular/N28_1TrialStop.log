@@ -1,0 +1,33 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:24:2: warning: Unused tactic linter: `change τ a + d ≤ t ↔ a ∈ B` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:37:20: error(lean.unknownIdentifier): Unknown identifier `measure_le_univ`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:39:33: error(lean.unknownIdentifier): Unknown identifier `mul_le_mul_left'`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:42:35: error: Function expected at
+  hω
+but this term has type
+  ω ∈ ?m.116
+
+Note: Expected a function because this term is being applied to the argument
+  ⟨i, h⟩
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:45:62: error: Application type mismatch: The argument
+  hbound
+has type
+  ∀ (n : ℕ), P E ≤ r ^ n
+but is expected to have type
+  ∀ (x : ?m.170), ?m.164 x ≤ 0
+in the application
+  Eventually.of_forall hbound
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:64:47: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `Z ?a` is a value of type
+  ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:74:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1TrialStop.lean:74:15: warning: This simp argument is unused:
+  mem_setOf_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_iUnion, V, mem_inter_iff, mem_iInter]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N28_1TrialStop.recordStop_add_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TrialStop.ae_exists_success' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1TrialStop.first_success_stop' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

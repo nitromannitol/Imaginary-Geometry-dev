@@ -1,0 +1,493 @@
+commit f767d5da65d3f0d61fdb9791025587d27be57a2f
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:08:39 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:08:39 2026 -0500
+
+    Verify stopped force recovery and stationary completed gap
+
+diff --git a/IGBlueprint/Lib/N22_1CanonicalGapUnique.lean b/IGBlueprint/Lib/N22_1CanonicalGapUnique.lean
+new file mode 100644
+index 0000000..ee16674
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CanonicalGapUnique.lean
+@@ -0,0 +1,27 @@
++import IGBlueprint.Lib.N20_0GapAllCuts
++import IGBlueprint.Lib.N22_1SigmaGoodGap
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 OneRad OneLaw RadTransfer RMk QuantumZipper.RS
++
++/-- Any actual good gap driven by the same zero-started Brownian
++sample agrees at all times with the canonical good solution. -/
++theorem canonical_gap_unique {q ρ μ x : ℝ} (hρ : -2<ρ) {w : CPath} {X : Angle}
++    (hX : GoodGap q ρ μ x (fun t=>canonBM0 t w) X)
++    (hY : GoodGap q ρ μ x (fun t=>canonBM0 t w) (gapPath q ρ μ x canonBM0 w)) :
++    X=gapPath q ρ μ x canonBM0 w := by
++  have h0 : canonBM0 0 w=0 := canonBM0_zero _
++  have hx0 : X 0=x := by simpa [h0,cotInt_zero] using hX.2.2.2 0
++  have hy0 : gapPath q ρ μ x canonBM0 w 0=x := by simpa [h0,cotInt_zero] using hY.2.2.2 0
++  have hx := OneRad.gapEq_of_goodGap hX h0
++  have hy := OneRad.gapEq_of_goodGap hY h0
++  funext t
++  have hc := GapContraction.gapContraction q ρ μ hρ.le _ _ _ hx hy 0 t bot_le
++  rw [hx0,hy0,sub_self,abs_zero,mul_zero] at hc
++  exact sub_eq_zero.1 (abs_eq_zero.1 (le_antisymm hc (abs_nonneg _)))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CanonicalGapVersion.lean b/IGBlueprint/Lib/N22_1CanonicalGapVersion.lean
+new file mode 100644
+index 0000000..7e72638
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CanonicalGapVersion.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N20_0RandomGap
++import IGBlueprint.Lib.N22_1ExtendAngles
++
++set_option autoImplicit false
++set_option maxHeartbeats 1500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 OneRad OneLaw RadTransfer RMk QuantumZipper.RS
++
++/-- A continuous Borel version of the canonical gap solution, including
++the exceptional inputs on which the canonical solver has no certificate. -/
++def canonicalGapVersion (q ρ μ : ℝ) (z : ℝ×CPath) : Angle :=
++  if z∈canonicalGapEvent q ρ μ then gapPath q ρ μ z.1 canonBM0 z.2 else fun _=>z.1
++
++theorem continuous_canonicalGapVersion {q ρ μ : ℝ} (hρ : -2<ρ) (z : ℝ×CPath) :
++    Continuous (canonicalGapVersion q ρ μ z) := by
++  unfold canonicalGapVersion
++  split_ifs with hz
++  · exact (goodGap_of_canonicalGapEvent hρ hz).1
++  · exact continuous_const
++
++theorem canonicalGapVersion_zero {q ρ μ : ℝ} (hρ : -2<ρ) (z : ℝ×CPath) :
++    canonicalGapVersion q ρ μ z 0=z.1 := by
++  unfold canonicalGapVersion
++  split_ifs with hz
++  · simpa [canonBM0_zero,cotInt_zero] using (goodGap_of_canonicalGapEvent hρ hz).2.2.2 0
++  · rfl
++
++theorem measurable_canonicalGapVersion {q ρ μ : ℝ} (hq : 0<q) (hρ : -2<ρ) (t : ℝ≥0) :
++    Measurable (fun z : ℝ×CPath=>canonicalGapVersion q ρ μ z t) := by
++  have he : (fun z : ℝ×CPath=>canonicalGapVersion q ρ μ z t)=
++      (fun z=>if z∈canonicalGapEvent q ρ μ then gapPath q ρ μ z.1 canonBM0 z.2 t else z.1) := by
++    funext z
++    by_cases hz:z∈canonicalGapEvent q ρ μ <;> simp only [canonicalGapVersion,hz,if_true,if_false]
++  rw [he]
++  exact Measurable.ite (measurableSet_canonicalGapEvent (μ:=μ) hq hρ)
++    (measurable_gapPath2 (μ:=μ) (q:=q) measurable_canonBM0 continuous_canonBM0 hq hρ t) measurable_fst
++
++attribute [local irreducible] canonicalGapVersion
++
++theorem measurable_canonicalGapVersion_eval {q ρ μ : ℝ} (hq : 0<q) (hρ : -2<ρ) :
++    Measurable (fun z : (ℝ×CPath)×ℝ≥0=>canonicalGapVersion q ρ μ z.1 z.2) := by
++  have hm : Measurable (Function.uncurry (fun t : ℝ≥0=>fun z : ℝ×CPath=>canonicalGapVersion q ρ μ z t)) :=
++    measurable_uncurry_of_continuous_of_measurable
++      (fun z : ℝ×CPath => continuous_canonicalGapVersion (q:=q) (μ:=μ) hρ z)
++      (fun t : ℝ≥0 => measurable_canonicalGapVersion (μ:=μ) hq hρ t)
++  exact hm.comp measurable_swap
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CompletedCenterPathLaw.lean b/IGBlueprint/Lib/N22_1CompletedCenterPathLaw.lean
+new file mode 100644
+index 0000000..dc70ee7
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CompletedCenterPathLaw.lean
+@@ -0,0 +1,71 @@
++import IGBlueprint.Lib.N22_1SigmaPathLaw
++import IGBlueprint.Lib.N20_0Noise
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint QuantumZipper.RS RadTransfer
++
++/-- The centered absolute Brownian path law is uniquely determined by
++Lebesgue initial intensity and independent Brownian future at all
++sufficiently early cuts. -/
++theorem completed_center_path_law {Ω Ξ : Type} [MeasurableSpace Ω] [MeasurableSpace Ξ]
++    {P : Measure Ω} {Q : Measure Ξ} {base : ℝ} {W : Measure CPath} [IsProbabilityMeasure W]
++    {C : ℝ→Ω→ℝ} {D : ℝ→Ξ→ℝ}
++    (hC : ∀ t,Measurable (C t)) (hD : ∀ t,Measurable (D t))
++    (hCutP : ∀ s : ℝ,s ≤ base→∃ H : Ω→CPath,Measurable H ∧
++      P.map (fun x=>(C s x,H x))=volume.prod W ∧
++      ∀ᵐ x∂P,∀ u : ℝ≥0,C (s+u) x=C s x+canonBM0 u (H x))
++    (hCutQ : ∀ s : ℝ,s ≤ base→∃ H : Ξ→CPath,Measurable H ∧
++      Q.map (fun x=>(D s x,H x))=volume.prod W ∧
++      ∀ᵐ x∂Q,∀ u : ℝ≥0,D (s+u) x=D s x+canonBM0 u (H x)) :
++    P.map (fun x t=>C t x)=Q.map (fun x t=>D t x) := by
++  let A (x : Ω) (t : ℝ) := C t x
++  let B (x : Ξ) (t : ℝ) := D t x
++  have hA : Measurable A := Measurable.of_eval hC
++  have hB : Measurable B := Measurable.of_eval hD
++  have hMarg : (P.map A).map (fun f=>f base)=volume := by
++    obtain ⟨H,hH,hLaw,_⟩ := hCutP base le_rfl
++    have h := congrArg (fun m : Measure (ℝ×CPath)=>m.map Prod.fst) hLaw
++    rw [Measure.map_map measurable_fst ((hC base).prodMk hH),Measure.map_fst_prod,measure_univ,one_smul] at h
++    rw [Measure.map_map (measurable_pi_apply base) hA]
++    exact h
++  haveI : SigmaFinite ((P.map A).map (fun f=>f base)) := hMarg.symm ▸ inferInstance
++  apply sigmaFinite_path_measure_eq base
++  intro I
++  classical
++  let s := (insert base I).min' (Finset.insert_nonempty _ _)
++  have hs : s≤base := Finset.min'_le _ _ (Finset.mem_insert_self _ _)
++  have hst (t : I) : s≤t.1 := Finset.min'_le _ _ (Finset.mem_insert_of_mem t.2)
++  let R (z : ℝ×CPath) (t : I) := z.1+canonBM0 (t.1-s).toNNReal z.2
++  have hR : Measurable R := Measurable.of_eval fun t=>
++    measurable_fst.add ((measurable_canonBM0 _).comp measurable_snd)
++  obtain ⟨HP,hHP,hPLaw,hPae⟩ := hCutP s hs
++  obtain ⟨HQ,hHQ,hQLaw,hQae⟩ := hCutQ s hs
++  have hPread : I.restrict∘A=ᵐ[P] R∘(fun x=>(C s x,HP x)) := by
++    filter_upwards [hPae] with x hx
++    funext t
++    have he : s+(((t.1-s).toNNReal:ℝ≥0):ℝ)=t.1 := by
++      rw [Real.coe_toNNReal _ (sub_nonneg.2 (hst t))]
++      ring
++    have hh := hx (t.1-s).toNNReal
++    rw [he] at hh
++    exact hh
++  have hQread : I.restrict∘B=ᵐ[Q] R∘(fun x=>(D s x,HQ x)) := by
++    filter_upwards [hQae] with x hx
++    funext t
++    have he : s+(((t.1-s).toNNReal:ℝ≥0):ℝ)=t.1 := by
++      rw [Real.coe_toNNReal _ (sub_nonneg.2 (hst t))]
++      ring
++    have hh := hx (t.1-s).toNNReal
++    rw [he] at hh
++    exact hh
++  have hI : Measurable (I.restrict : (ℝ→ℝ)→(I→ℝ)) :=
++    Measurable.of_eval fun t=>measurable_pi_apply t.1
++  rw [Measure.map_map hI hA,Measure.map_map hI hB,Measure.map_congr hPread,
++    Measure.map_congr hQread,←Measure.map_map hR ((hC s).prodMk hHP),
++    ←Measure.map_map hR ((hD s).prodMk hHQ),hPLaw,hQLaw]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CompletedGapEquation.lean b/IGBlueprint/Lib/N22_1CompletedGapEquation.lean
+new file mode 100644
+index 0000000..9a8f04e
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CompletedGapEquation.lean
+@@ -0,0 +1,105 @@
++import IGBlueprint.Lib.N22_1ExtendAngles
++import IGBlueprint.Lib.N22_1GapAppend
++import IGBlueprint.Lib.N22_1RelativeGapEq
++import IGBlueprint.Lib.N20_0GapAllCuts
++import IGBlueprint.Lib.N21_1PairPrefixCongr
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0 N21_3 OneRad
++
++theorem noCollisionTime_mono {X : Angle} {u v : ℝ≥0}
++    (h : noCollisionTime X v) (huv : u≤v) : noCollisionTime X u := by
++  have hle : (u:ℝ)≤v := NNReal.coe_le_coe.2 huv
++  have hs : Icc (0:ℝ) (u:ℝ)⊆Icc 0 (v:ℝ) := Icc_subset_Icc le_rfl hle
++  have hsub : uIcc (0:ℝ) (u:ℝ)⊆uIcc 0 (v:ℝ) := by
++    rw [uIcc_of_le (show (0:ℝ)≤(u:ℝ) from u.2),uIcc_of_le (show (0:ℝ)≤(v:ℝ) from v.2)]
++    exact hs
++  exact ⟨(Measure.restrict_mono hs le_rfl).absolutelyContinuous.ae_le h.1,
++    h.2.1.mono_set hsub,h.2.2.mono_set hsub⟩
++
++/-- Appending a canonical solution at the actual exit gives a complete
++gap solution on the same absolute center clock at every earlier cut. -/
++theorem completed_gap_equation {p : Seed} (hp : p.good) {e : PlaneRay} {s T : ℝ}
++    (hs : s≤T) (hU : Continuous e.U) (hX : Continuous e.X)
++    (hRange : ∀ t≤T,e.X t∈Icc 0 (2*π))
++    (hn : ∀ t : ℝ≥0,t≤(T-s).toNNReal→noCollisionTime (fun u=>e.X (s+u)) t)
++    (hForce : ∀ t : ℝ≥0,t≤(T-s).toNNReal→e.V (s+t)-e.V s=cotInt (fun u=>e.X (s+u)) t)
++    {β : ℝ→ℝ} (hβ : Continuous β) {Z : Angle}
++    (hZ : GoodGap p.q p.ρ p.μ (e.X T) (fun u=>β (T+u)-β T) Z) :
++    GoodGap p.q p.ρ p.μ (e.X s)
++      (fun t=>extendedCenter p e T β (s+t)-extendedCenter p e T β s)
++      (fun t=>extendedGap e T Z (s+t)) := by
++  let L := extendedCenter p e T β
++  let G (u : ℝ≥0) := extendedGap e T Z (s+u)
++  let B (u : ℝ≥0) := -(L (s+u)-L s)
++  let v := (T-s).toNNReal
++  have hv : s+(v:ℝ)=T := by change s+((T-s).toNNReal:ℝ)=T; rw [Real.coe_toNNReal _ (sub_nonneg.2 hs)];ring
++  have hz0 : Z 0=e.X T := by simpa [cotInt_zero] using hZ.2.2.2 0
++  have hGc : Continuous G :=
++    (continuous_extendedGap hX hZ.1 hz0).comp (continuous_const.add NNReal.continuous_coe)
++  have hG0 : G 0=e.X s := by simp [G,extendedGap,hs]
++  have hB0 : B 0=0 := by simp [B]
++  have hpre (t : ℝ≥0) (ht : t≤v) : G t∈Icc 0 (2*π) ∧ noCollisionTime G t ∧
++      G t=G 0+Real.sqrt p.q*(B t-B 0)-p.q*p.μ*t+(p.ρ+2)/2*cotInt G t := by
++    have hst : s+(t:ℝ)≤T := by linarith [NNReal.coe_le_coe.2 ht]
++    have hEq : EqOn G (fun u : ℝ≥0=>e.X (s+u)) (Icc 0 t) := by
++      intro u hu
++      have hsu : s+(u:ℝ)≤T := by linarith [NNReal.coe_le_coe.2 hu.2]
++      simp [G,extendedGap,hsu]
++    have hGt := hEq (show t∈Icc 0 t from ⟨zero_le,le_rfl⟩)
++    have hNC := N21_1Pair.noCollisionTime_congr_on (fun u hu=>(hEq ⟨zero_le,hu⟩).symm) (hn t ht)
++    have hL : L (s+t)-L s=centerValue e p (s+t)-centerValue e p s := by
++      simp [L,extendedCenter,hs,hst]
++    have hV : e.V (s+t)-e.V s=∫ u in (0:ℝ)..t,Real.cot (e.X (s+u)/2) := by
++      rw [hForce t ht]
++      unfold cotInt
++      apply intervalIntegral.integral_congr
++      intro u hu
++      have h0 := ((uIcc_of_le (show (0:ℝ)≤(t:ℝ) from t.2)) ▸ hu).1
++      simp only [Real.coe_toNNReal _ h0]
++    have hL' : (fun t : ℝ=>L (s+t)) t-(fun t : ℝ=>L (s+t)) 0=
++        centerValue e p (s+t)-centerValue e p s := by simpa using hL
++    have he := (relative_force_center_to_gap (e:=e) (L:=fun t=>L (s+t)) (t:=t) hp s hL' hV).1
++    have hCot : cotInt G t=cotInt (fun u : ℝ≥0=>e.X (s+u)) t := by
++      unfold cotInt
++      apply intervalIntegral.integral_congr
++      intro u hu
++      have hu' : u∈Icc (0:ℝ) (t:ℝ) :=
++        (uIcc_of_le (show (0:ℝ)≤(t:ℝ) from t.2)) ▸ hu
++      change Real.cot (G u.toNNReal/2)=Real.cot (e.X (s+(u.toNNReal:ℝ≥0))/2)
++      rw [hEq ⟨zero_le,Real.toNNReal_le_iff_le_coe.2 hu'.2⟩]
++    refine ⟨hGt.symm ▸ hRange _ hst,hNC,?_⟩
++    rw [hGt,hG0,hB0,hCot]
++    dsimp only
++    rw [he]
++    simp [B]
++    ring
++  have hGpost : (fun u : ℝ≥0=>G (v+u))=Z := by
++    funext u
++    have he : s+((v+u:ℝ≥0):ℝ)=T+u := by rw [NNReal.coe_add,←add_assoc,hv]
++    by_cases hu:u=0
++    · subst u
++      simp [G,extendedGap,hv,hz0]
++    have hpos : 0<(u:ℝ) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hu)
++    unfold G extendedGap
++    rw [he,if_neg (by linarith : ¬T+(u:ℝ)≤T)]
++    simp
++  have hBpost : (fun u : ℝ≥0=>B (v+u)-B v)=fun u : ℝ≥0=>-(β (T+u)-β T) := by
++    funext u
++    have he : s+((v+u:ℝ≥0):ℝ)=T+u := by rw [NNReal.coe_add,←add_assoc,hv]
++    dsimp [B,L]
++    rw [←NNReal.coe_add,he,hv]
++    simp [extendedCenter,min_eq_right (by linarith [u.2] : T≤T+(u:ℝ))]
++    ring
++  have hPost : GapEq p.q p.ρ p.μ (fun u=>B (v+u)-B v) (fun u=>G (v+u)) := by
++    rw [hBpost,hGpost]
++    exact OneRad.gapEq_of_goodGap hZ (by simp)
++  have hFull := gapEq_append_prefix hGc hB0 (hG0.symm ▸ hRange s hs) hpre hPost
++  have hFinal := goodGap_of_gapEq hFull
++  simpa only [B,G,L,hG0] using hFinal
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RelativeForceFromGap.lean b/IGBlueprint/Lib/N22_1RelativeForceFromGap.lean
+new file mode 100644
+index 0000000..0f31e2a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RelativeForceFromGap.lean
+@@ -0,0 +1,110 @@
++import IGBlueprint.Lib.N22_1RelativeEndpoint
++import IGBlueprint.Lib.N22_1RelativeForcePatch
++import IGBlueprint.Lib.N22_1StoppedInterior
++import IGBlueprint.Lib.N21_3NoCollision
++
++set_option autoImplicit false
++set_option maxHeartbeats 1800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3 Semimart
++
++/-- The local Itô equation for the actual center and cosine gap gives
++integrability of the force through every surviving deterministic
++horizon, and the full marked force integral including collisions. -/
++theorem relative_force_from_gapData {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 mΩ} {p : Seed} (hp : p.good) (hu : uu p≠0)
++    {V : Window} (R : Ω→PlaneRay) (s : ℝ) {S : Set Ω} (hS : MeasurableSet S)
++    {τ : Ω→ℝ≥0} (hτm : Measurable τ) {H : ℝ≥0} (hτH : ∀ x,τ x≤H)
++    (hCont : ∀ x∈S,R x∈N20_0.planeCont)
++    (hStop : ∀ x∈S,(R x).stoppedAt V ∧ (R x).admissibleTo ((R x).exitTime V) ∧ s+(τ x:ℝ)≤(R x).exitTime V)
++    {Z : ℝ≥0→Ω→Fin 2→ℝ} (hfreeze : ∀ t x,Z t x=Z (min t (τ x)) x)
++    (hval : ∀ t : ℝ≥0,∀ x,relativeActive S τ t x→
++      Z t x 0=centerValue (R x) p (s+t) ∧ Z t x 1=1-Real.cos ((R x).X (s+t)))
++    {M : Fin 2→ℝ≥0→Ω→ℝ} {K : ℝ}
++    (hData : ItoData P F Z M
++      (fun i u x=>if relativeActive S τ u x then gapDriftVec p (R x) (s+u) i else 0)
++      (fun i j u x=>if relativeActive S τ u x then gapNoiseVec p (R x) (s+u) i*gapNoiseVec p (R x) (s+u) j else 0) K) :
++    ∀ᵐ x∂P,x∈S→τ x=H→noCollisionTime (fun t=>(R x).X (s+t)) H ∧
++      ∀ t∈Icc (0:ℝ) (H:ℝ),(R x).V (s+t)-(R x).V s=∫ u in (0:ℝ)..t,Real.cot ((R x).X (s+u)/2) := by
++  have hval₀ (u : ℝ) (x : Ω) (hx : relativeActive S τ u x) :
++      Z u.toNNReal x 1=1-Real.cos ((R x).X (s+u)) := by
++    have ht : (u.toNNReal:ℝ)=u := Real.coe_toNNReal _ hx.2.1
++    have h := hval u.toNNReal x (by rwa [ht])
++    simpa only [ht] using h.2
++  have hX (x : Ω) (hx : x∈S) : Continuous (fun u : ℝ=>(R x).X (s+u)) :=
++    (hCont x hx).2.comp (continuous_const.add continuous_id)
++  have hRange (x : Ω) (hx : x∈S) (u : ℝ) : (R x).X (s+u)∈Icc 0 (2*π) := by
++    have hh := hStop x hx
++    have hz := congrFun (congrArg PlaneRay.X hh.1.2.2) (s+u)
++    change (R x).X (min ((R x).exitTime V) (s+u))=(R x).X (s+u) at hz
++    rw [←hz]
++    simpa [fullTurn] using (hh.2.1.1.2.2.2 _ (min_le_left _ _)).1
++  have hOcc := relative_gap_zero_occupation (T:=H) hp hu R s hval₀ hData
++  have hInv := relative_gap_sqrt_inv_integrable hp hu R s hS hτm hτH hval₀ hfreeze hX hData
++  let L (u : ℝ) (x : Ω) := centerValue (R x) p (s+u)
++  have hEnd (q r : ℚ) (ζ : Bool) :
++      ∀ᵐ x∂P,x∈S→τ x=H→
++      let u := clipTime H q
++      let v := clipTime H r
++      u≤v→
++      (∀ w∈Icc (u:ℝ) (v:ℝ),1-Real.cos ((R x).X (s+w))≤1 ∧
++        Real.sin ((R x).X (s+w))=(if ζ then (1:ℝ) else -1)*|Real.sin ((R x).X (s+w))|)→
++      Real.arccos (Real.cos ((R x).X (s+v)))-Real.arccos (Real.cos ((R x).X (s+u)))+
++        (if ζ then (1:ℝ) else -1)/cc p*(L v x-L u x)=
++        (if ζ then (1:ℝ) else -1)*((cc p+uu p)/cc p*(∫ w in (u:ℝ)..v,Real.cot ((R x).X (s+w)/2))+p.b/cc p*((v:ℝ)-u)) := by
++    let u := clipTime H q
++    let v := clipTime H r
++    by_cases huv : u≤v
++    · have hz : (if ζ then (1:ℝ) else -1)^2=1 := by cases ζ <;> norm_num
++      have h := relative_endpoint_equation_offset hp hu R s hS hτm hτH hval₀ hfreeze hX
++        (fun x hx u _=>hRange x hx u) (L:=L) (fun _=>0)
++        (fun t x hx=>by simpa [L] using (hval t x hx).1) hData hz huv (show v≤H from min_le_right _ _)
++      filter_upwards [h] with x hx hSx hτx
++      dsimp only
++      intro _
++      exact hx hSx hτx
++    · exact ae_of_all _ fun _ _ _ h=>absurd h huv
++  have hEndAll := ae_all_iff.2 fun q=>ae_all_iff.2 fun r=>ae_all_iff.2 fun ζ=>hEnd q r ζ
++  filter_upwards [hOcc,hInv,hEndAll] with x hocc hinv hEndx hx ht
++  have hnc : noCollisionTime (fun t=>(R x).X (s+t)) H := by
++    have hin : ∀ᵐ u∂volume.restrict (Icc 0 (H:ℝ)),(R x).X (s+u)∈Ioo 0 (2*π) :=
++      (hocc hx ht).mono fun u hu=>cos_ne_one_interior (hRange x hx u) hu
++    have hi := hinv hx ht
++    have huI : uIoc 0 (H:ℝ)=Ioc 0 (H:ℝ) := uIoc_of_le H.2
++    have hin' : ∀ᵐ u∂volume.restrict (uIoc 0 (H:ℝ)),(R x).X (s+u)∈Ioo 0 (2*π) := by
++      rwa [huI,restrict_Ioc_eq_restrict_Icc]
++    refine ⟨?_,?_,?_⟩
++    · filter_upwards [hin,ae_restrict_mem measurableSet_Icc] with u hu hu'
++      simpa [Real.coe_toNNReal _ hu'.1] using hu
++    · have hh := hi.mono_fun (hX x hx).measurable.inv.aestronglyMeasurable (hin'.mono fun u hu=>by
++          change ‖((R x).X (s+u))⁻¹‖≤‖(Real.sqrt (1-Real.cos ((R x).X (s+u))))⁻¹‖
++          rw [Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.2 hu.1.le),Real.norm_eq_abs,abs_of_nonneg (by positivity)]
++          exact (reciprocal_angle_le_sqrtGap hu).1)
++      refine hh.congr_ae ?_
++      filter_upwards [ae_restrict_mem measurableSet_uIoc] with u hu
++      rw [huI] at hu
++      simp [Real.coe_toNNReal _ hu.1.le]
++    · have hh := hi.mono_fun ((measurable_const.sub (hX x hx).measurable).inv.aestronglyMeasurable) (hin'.mono fun u hu=>by
++          change ‖(2*π-(R x).X (s+u))⁻¹‖≤‖(Real.sqrt (1-Real.cos ((R x).X (s+u))))⁻¹‖
++          rw [Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.2 (sub_nonneg.2 hu.2.le)),Real.norm_eq_abs,abs_of_nonneg (by positivity)]
++          exact (reciprocal_angle_le_sqrtGap hu).2)
++      refine hh.congr_ae ?_
++      filter_upwards [ae_restrict_mem measurableSet_uIoc] with u hu
++      rw [huI] at hu
++      simp [Real.coe_toNNReal _ hu.1.le]
++  refine ⟨hnc,relative_force_integral_of_endpoint hp s (hX x hx) ?_ (hRange x hx) hnc ?_ (L:=fun u=>L u x) (fun _ _=>by simp [L]) ?_⟩
++  · exact ((hCont x hx).1.1.add (hCont x hx).2).comp (continuous_const.add continuous_id)
++  · intro u hu hXint
++    have hcap : s+u<(R x).exitTime V := by linarith [(hStop x hx).2.2,hu.2]
++    simpa only [add_comm s u,Function.comp_def,mul_one,id_eq] using
++      (hasDerivAt_force_before_exit (hStop x hx).1 (hStop x hx).2.1 hcap (by simpa [fullTurn] using hXint)).comp u
++        ((hasDerivAt_id u).const_add s)
++  · intro q r ζ hζ u v huv hbranch
++    rcases hζ with rfl|rfl
++    · exact hEndx q r true hx ht huv hbranch
++    · exact hEndx q r false hx ht huv hbranch
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StationaryAbsoluteGap.lean b/IGBlueprint/Lib/N22_1StationaryAbsoluteGap.lean
+new file mode 100644
+index 0000000..eb601eb
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StationaryAbsoluteGap.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N22_1StationaryComparisonEvent
++import IGBlueprint.Lib.N22_1StationaryGapKernel
++import IGBlueprint.Lib.N22_1StationaryCoupling
++import IGBlueprint.Lib.N22_1IntensityContract
++
++set_option autoImplicit false
++set_option maxHeartbeats 1800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N20_0 OneRad OneLaw RadTransfer RMk QuantumZipper.RS
++
++/-- Arbitrarily long genuine Brownian restarts force the joint intensity
++of the center and the sided gap to be the stationary product. -/
++theorem stationary_absolute_gap {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [SigmaFinite P] {q ρ μ : ℝ} (hq : 0<q) (hρ : -2<ρ)
++    {W : Measure CPath} [IsProbabilityMeasure W] (hW : IsBrownianReal canonBM0 W)
++    (hW0 : ∀ᵐ w∂W,w.1 0=0)
++    {C X : Ω→ℝ} (hC : Measurable C) (hX : Measurable X)
++    (hvol : P.map C=volume) (c₀ : ℝ)
++    (hCut : ∀ d : ℝ≥0, ∃ (C₀ : Ω→ℝ) (H : Ω→CPath) (G : Ω→Angle),
++      Measurable C₀ ∧ Measurable H ∧
++      P.map (fun ω=>(C₀ ω,H ω))=volume.prod W ∧
++      (∀ᵐ ω∂P,C ω=C₀ ω+c₀*canonBM0 d (H ω)) ∧
++      (∀ᵐ ω∂P,GoodGap q ρ μ (G ω 0) (fun t=>canonBM0 t (H ω)) (G ω) ∧
++        X ω=G ω d)) :
++    P.map (fun ω=>(C ω,X ω))=volume.prod (gapLaw q ρ μ) := by
++  let π₀ := gapLaw q ρ μ
++  letI : IsProbabilityMeasure π₀ := (gapLaw_probability hq hρ).1
++  have hRange : ∀ᵐ z∂π₀,z∈Icc 0 (2*π) := by
++    have h := (gapLaw_probability (μ:=μ) hq hρ).2
++    exact (ae_iff.2 h).mono fun z hz=>Ioo_subset_Icc_self hz
++  have hDecay : Tendsto (fun d : ℝ=>Real.exp (-((ρ+2)/4)*d)*(2*π)) atTop (𝓝 0) := by
++    have h := (Real.tendsto_exp_atBot.comp
++      (tendsto_id.const_mul_atTop_of_neg (by linarith : -((ρ+2)/4)<0))).mul_const (2*π)
++    simpa only [zero_mul,Function.comp_def,id_eq] using h
++  have hCouple (n : ℕ) : ∃ Q : Measure (ℝ×ℝ×ℝ),
++      Q.map (fun z=>(z.1,z.2.1))=P.map (fun ω=>(C ω,X ω)) ∧
++      Q.map (fun z=>(z.1,z.2.2))=volume.prod π₀ ∧
++      ∀ᵐ z∂Q,|z.2.1-z.2.2|≤1/((n:ℝ)+1) := by
++    obtain ⟨R,hR⟩ := eventually_atTop.1 (hDecay.eventually
++      (Iio_mem_nhds (by positivity : (0:ℝ)<1/((n:ℝ)+1))))
++    let d := (max 0 R).toNNReal
++    have hd : R≤(d:ℝ) := by
++      rw [Real.coe_toNNReal _ (le_max_left _ _)]
++      exact le_max_right _ _
++    obtain ⟨C₀,H,G,hC₀,hH,hJoint,hShift,hG⟩ := hCut d
++    have hHm : ∀ᵐ ω∂P,canonBM0 0 (H ω)=0 :=
++      ae_of_all _ fun ω=>canonBM0_zero _
++    let f (z : ℝ×CPath) := gapPath q ρ μ z.1 canonBM0 z.2 d
++    have hf : Measurable f := measurable_gapPath2 (μ:=μ) (q:=q)
++      measurable_canonBM0 continuous_canonBM0 hq hρ d
++    let g := f∘(Prod.swap : CPath×ℝ→ℝ×CPath)
++    have hg : Measurable g := hf.comp measurable_swap
++    have hπ : (W.prod π₀).map g=π₀ := by
++      calc
++        (W.prod π₀).map g=((W.prod π₀).map Prod.swap).map f :=
++          (Measure.map_map hf measurable_swap).symm
++        _=(π₀.prod W).map f := by rw [Measure.prod_swap]
++        _=π₀ := stationary_gap_kernel hq hρ hW hW0 d
++    have hEvent := stationary_comparison_event (μ:=μ) hC₀ hH hq hρ hW hJoint
++    have hclose : ∀ᵐ z∂P.prod π₀,|X z.1-g (H z.1,z.2)|≤1/((n:ℝ)+1) := by
++      filter_upwards [hEvent,Measure.quasiMeasurePreserving_fst.ae hG,
++        Measure.quasiMeasurePreserving_fst.ae hHm] with z he hGz h0
++      have hY := goodGap_of_canonicalGapEvent hρ he
++      have hx := OneRad.gapEq_of_goodGap hGz.1 h0
++      have hy := OneRad.gapEq_of_goodGap hY h0
++      have hc := GapContraction.gapContraction q ρ μ hρ.le _ _ _ hx hy 0 d bot_le
++      simp only [NNReal.coe_zero,sub_zero] at hc
++      have hDist : |G z.1 0-gapPath q ρ μ z.2 canonBM0 (H z.1) 0|≤2*π :=
++        abs_le.2 ⟨by linarith [(hGz.1.2.1 0).1,(hY.2.1 0).2],
++          by linarith [(hGz.1.2.1 0).2,(hY.2.1 0).1]⟩
++      rw [hGz.2]
++      exact (hc.trans (mul_le_mul_of_nonneg_left hDist (Real.exp_pos _).le)).trans
++        (le_of_lt (hR _ hd))
++    exact stationary_gap_coupling hC₀ hC hX hH hJoint
++      ((measurable_canonBM0 d).const_mul c₀)
++      hShift hg hπ hclose
++  choose Q hQ hπ hclose using hCouple
++  apply intensity_eq_product_of_close _ Q hQ hπ hclose
++  rw [Measure.map_map measurable_fst (hC.prodMk hX)]
++  exact hvol
++
++end IGBlueprint.Lib.N22_1

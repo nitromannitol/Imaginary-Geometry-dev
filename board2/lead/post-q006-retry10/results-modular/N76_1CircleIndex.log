@@ -1,0 +1,47 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1CircleIndex.lean:20:34: error: elaboration function for `Mathlib.Tactic.superscriptTerm` has not been implemented
+  ᵇ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1CircleIndex.lean:23:4: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1CircleIndex.lean:29:8: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1CircleIndex.lean:57:52: error: typeclass instance problem is stuck
+  Norm (?m.97 x u v)
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Norm` contains metavariables. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1CircleIndex.lean:65:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  @Filter.Eventually ℂ (fun y => (closedBall 0 B ∩ ⋂ w, {z | 2 * a ≤ dist z ↑w}) y)
+    (ae (Measure.map (circleEval x) ?m.33))
+in the target expression
+  @Filter.Eventually ℂ (fun z => z ∈ buffer U B a) (ae (Measure.map (circleEval x) (circleUnif 0 1)))
+
+U : Window
+R B a m : ℝ
+n : ℕ
+x : CircleIndex
+hx : x ∈ good U R B a m n
+⊢ ∀ᵐ (z : ℂ) ∂Measure.map (circleEval x) (circleUnif 0 1), z ∈ buffer U B a
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1CircleIndex.lean:74:90: error: unsolved goals
+U : Window
+R B a m : ℝ
+n : ℕ
+ha : 0 < a
+x : ↑(good U R B a m n)
+μ : Measure ℂ := Measure.map (circleEval ↑x) (circleUnif 0 1)
+this : IsProbabilityMeasure μ := inferInstance
+⊢ Test U
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1CircleIndex.lean:80:8: warning: declaration uses `sorry`
+'IGBlueprint.Lib.N76_1CircleIndex.UnitCircle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.CircleIndex' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.circleEval' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.circleEval_coe' does not depend on any axioms
+'IGBlueprint.Lib.N76_1CircleIndex.measurable_circleEval' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.buffer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.isCompact_buffer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.buffer_sum_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.good' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.ae_eval_buffer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.test' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CircleIndex.test_apply' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

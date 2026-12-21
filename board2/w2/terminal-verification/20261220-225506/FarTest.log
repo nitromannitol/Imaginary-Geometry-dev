@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N62_4.FarProbeTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurableSet_farProbeTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.FarProbeFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurableSet_farProbeFamily' depends on axioms: [propext, Classical.choice, Quot.sound]

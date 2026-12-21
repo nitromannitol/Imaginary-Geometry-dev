@@ -1,0 +1,14 @@
+lq: slot 4 08:46Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordControlVectorTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordControlVectorTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-084625-576245-lean.log
+../../board2/lead/collar/RecordControlVectorTrial.lean:74:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  canonicalChart a K w u.toNNReal
+in the target expression
+  (fun x => (deriv (canonicalChart a K w x.toNNReal) ↑(w x.toNNReal)).re ^ 2) u =
+    (fun x => (deriv (canonicalChart a K v x.toNNReal) ↑(v x.toNNReal)).re ^ 2) u
+
+../../board2/lead/collar/RecordControlVectorTrial.lean:76:59: error: unsolved goals
+nL nR mL mR : ℕ
+w v : ℝ≥0 → ℝ
+hv : Continuous v
+t : ℝ≥0
+he : EqOn w v (Icc 0 t)

@@ -1,0 +1,267 @@
+commit d0abdb99581282b60cf0431899eacc0a9acd2135
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:18:34 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:18:34 2026 -0500
+
+    Prove coincident radial laws and uniform weighted separation variation
+
+diff --git a/IGBlueprint/Lib/N35_2Coincident.lean b/IGBlueprint/Lib/N35_2Coincident.lean
+new file mode 100644
+index 00000000..b4daaa7b
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2Coincident.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N35_2Contraction
++import IGBlueprint.Lib.N21_1PairCoincidentLaw
++import IGBlueprint.Lib.N20_1RadialConvergence
++import IGBlueprint.Lib.N21_1Life
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair IGBlueprint.Lib.OneRad IGBlueprint.Lib.OneLaw
++
++/-- The entire labelled coincident-word law is obtained by expanding
++the one-force law along the prescribed raw turn offsets. -/
++theorem coincident_radial_map {q μ x : ℝ} (hq : 0 < q) {a : CircleWord}
++    (ha : a.ordered) (hgap : ∀ i : a.Idx, a.gap i=x) (hρ : -2 < a.total)
++    (hx : x ∈ Icc 0 (2*π)) :
++    radial q μ a = (OneRadial q a.total μ a.w x).map (expandCoincident a) := by
++  obtain ⟨Ω,mΩ,P,hP,B,hB,hBm,hBc,hB0⟩ := IGBlueprint.Lib.OneUnique.exists_goodBM
++  letI : IsProbabilityMeasure P := hP
++  let F := radFilt q a.total μ x hBm hBc hρ
++  let X := radProc q a.total μ a.w x B
++  have hS : RadialSDE q μ (.one a.w (a.w+x) a.total) P F X B :=
++    radialSDE_radProc hB hBm hBc hB0 hρ hx
++  let Y (ω : Ω) := expandCoincident a (X ω)
++  have hY : Measurable Y := by
++    have he : Y=(fun c => expandCoincident a (decodeRadial c)) ∘ encodeRadial ∘ X := by
++      funext ω
++      change expandCoincident a (X ω)=expandCoincident a (decodeRadial (encodeRadial (X ω)))
++      rw [decodeRadial_encode (show Continuous (X ω).W ∧ ∀ i, Continuous ((X ω).V i) from continuous_radProc hBc hρ ω)]
++    rw [he]
++    exact (measurable_expandCoincident_decode a).comp (measurable_encodeRadial.comp hS.2.1)
++  have hYa : Adapted F (fun t ω => (Y ω).past t) := by
++    intro t
++    have h := hS.2.2.2.1 t
++    letI : MeasurableSpace Ω := F t
++    refine h.fst.prodMk ((Measurable.of_eval fun i => ?_).prodMk h.snd.snd)
++    apply Measurable.of_eval
++    intro s
++    by_cases hi : i < a.data.length
++    · simp only [Y,expandCoincident,Radial.past,dif_pos hi]
++      exact ((measurable_pi_apply s).comp ((measurable_pi_apply 0).comp h.snd.fst)).sub_const (a.offset ⟨i,hi⟩)
++    · simp only [Y,expandCoincident,Radial.past,dif_neg hi]
++      exact measurable_const
++  have hLaw : RadialLaw q μ a (P.map Y) :=
++    ⟨⟨Ω,mΩ,P⟩,F,Y,B,⟨hP,hY,hS.2.2.1,hYa,hS.2.2.2.2.mono fun ω hω =>
++      expandCoincident_solves hgap hρ hω (radProc_life ω)⟩,hY.aemeasurable,rfl⟩
++  have hU := existsUnique_radialLaw_all (μ := μ) hq ha
++  have hrad := Classical.epsilon_spec hU.exists
++  have he := hU.unique hrad hLaw
++  change Classical.epsilon (RadialLaw q μ a) = (OneRadial q a.total μ a.w x).map (expandCoincident a)
++  rw [he]
++  have hX : P.map X = OneRadial q a.total μ a.w x :=
++    (IGBlueprint.Lib.OneUnique.radialLaw_unique hρ hx
++      (IGBlueprint.Lib.OneUnique.radialLaw_map hρ hx hB hBm hBc hB0)
++      (IGBlueprint.Lib.OneUnique.radialLaw_radial hρ hx))
++  rw [←hX]
++  refine (AEMeasurable.map_map_of_aemeasurable (f := X) (g := expandCoincident a)
++    ?_ hS.2.1.aemeasurable).symm
++  have hgraph : ∀ᵐ r ∂P.map X, Continuous r.W ∧ ∀ i, Continuous (r.V i) :=
++    (ae_map_iff hS.2.1.aemeasurable IGBlueprint.Lib.RadTransfer.measurableSet_cont).2
++      (ae_of_all _ fun ω => continuous_radProc hBc hρ ω)
++  exact ((measurable_expandCoincident_decode a).comp measurable_encodeRadial).aemeasurable.congr
++    (hgraph.mono fun r hr => congrArg (expandCoincident a) (decodeRadial_encode hr))
++
++/-- Coincident passive labels, including an empty passive word, share
++the target convergence of the actual one-force law. -/
++theorem coincident_tip_convergence {q μ x : ℝ} (hq : 0 < q) {a : CircleWord} (ha : a.legal)
++    (hgap : ∀ i : a.Idx, a.gap i=x) (hρ : -2 < a.total) (hx : x ∈ Icc 0 (2*π)) :
++    ∀ᵐ r ∂radial q μ a, Tendsto r.tip atTop (𝓝 0) := by
++  have hLaw := coincident_radial_map (μ := μ) hq ha.1 hgap hρ hx
++  have hOne := IGBlueprint.Lib.N20_1.n20_1_radial q a.total μ hq hρ a.w x hx
++  have hG := IGBlueprint.Lib.N20_1G.good hq (w := a.w) (μ := μ) hρ hx
++  have hEv : ∀ᵐ r ∂OneRadial q a.total μ a.w x, r.W ∈ IGBlueprint.Lib.N20_1P.EvAll := by
++    filter_upwards [hOne,hG] with r h hr
++    exact IGBlueprint.Lib.N20_1P.mem_EvAll hr.2.2.1 hr.2.1 hr.1 h.1
++  have he (i : (CircleWord.one a.w (a.w+x) a.total).Idx) : (CircleWord.one a.w (a.w+x) a.total).gap i = x := by
++    unfold CircleWord.gap
++    rw [one_v,one_offset]
++    change a.w+x+0-a.w = x
++    ring
++  have hOneord : (CircleWord.one a.w (a.w+x) a.total).ordered :=
++    ⟨fun i j _ => le_of_eq ((he i).trans (he j).symm),fun i => by rw [he]; exact hx⟩
++  have hcont : ∀ᵐ r ∂OneRadial q a.total μ a.w x, r∈IGBlueprint.Lib.RadTransfer.Cont :=
++    (ae_radial_live_cuts (μ := μ) hq hOneord (IGBlueprint.Lib.N21_1.one_not_killed a.w x a.total hρ)).mono fun _ hr => hr.1
++  have hMe : AEMeasurable (expandCoincident a) (OneRadial q a.total μ a.w x) :=
++    ((measurable_expandCoincident_decode a).comp measurable_encodeRadial).aemeasurable.congr
++      (hcont.mono fun r hr => congrArg (expandCoincident a) (decodeRadial_encode hr))
++  have hEv' : ∀ᵐ r ∂radial q μ a, r.W ∈ IGBlueprint.Lib.N20_1P.EvAll := by
++    rw [hLaw]
++    exact (ae_map_iff hMe (IGBlueprint.Lib.N20_1R.measurable_W IGBlueprint.Lib.N20_1P.measurableSet_EvAll)).2
++      (hEv.mono fun r hr => hr)
++  have hD := legal_radial_global hq (μ := μ) ha
++  have hC := ae_radial_live_cuts (μ := μ) hq ha.1 (legal_not_killed ha)
++  filter_upwards [hEv',hD,hC] with r hEv hD hC
++  exact IGBlueprint.Lib.N20_1P.tendsto_of_mem_EvAll hC.1.1 hD.2 hD.1 hEv
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2GapVariation.lean b/IGBlueprint/Lib/N35_2GapVariation.lean
+new file mode 100644
+index 00000000..c0e321b4
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2GapVariation.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N35_2WeightedDecrease
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair
++
++/-- The decreasing separation between a label and the terminal label. -/
++def gapDecrease (r : Radial) (a : CircleWord) (i j : a.Idx) (u : ℝ) :=
++  Real.cot (r.gap a i u.toNNReal/2)-Real.cot (r.gap a j u.toNNReal/2)
++
++theorem intervalIntegrable_gapDecrease {q μ : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hl : r.life = ⊤) (i j : a.Idx) (T : ℝ≥0) :
++    IntervalIntegrable (gapDecrease r a i j) volume 0 T :=
++  (GapContraction.intervalIntegrable_cot (passive_gap_of_global hs hl i).1
++    ((hs.2 T (by simp [hl])).2.2.1 i).1).sub
++    (GapContraction.intervalIntegrable_cot (passive_gap_of_global hs hl j).1
++    ((hs.2 T (by simp [hl])).2.2.1 j).1)
++
++theorem ae_gapDecrease_nonneg {q μ : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hl : r.life = ⊤) {i j : a.Idx} (hij : i ≤ j) (T : ℝ≥0) :
++    ∀ᵐ u ∂volume.restrict (Icc (0:ℝ) (T:ℝ)), 0 ≤ gapDecrease r a i j u := by
++  have hi := ((hs.2 T (by simp [hl])).2.2.1 i).1.1
++  have hj := ((hs.2 T (by simp [hl])).2.2.1 j).1.1
++  filter_upwards [hi,hj] with u hi hj
++  exact sub_nonneg.2 (GapPath.antitoneOn_cot_half' hi hj
++    (((ordered_cut_iff a r u.toNNReal).1 (hs.2 u.toNNReal (by simp [hl])).1).1 hij))
++
++theorem gap_separation_primitive {q μ : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hl : r.life = ⊤) (i j : a.Idx) (t : ℝ≥0) :
++    r.gap a j t-r.gap a i t = r.gap a j 0-r.gap a i 0-
++      ∫ u in (0:ℝ)..(t:ℝ), gapDecrease r a i j u := by
++  have hV (k : a.Idx) := ((hs.2 t (by simp [hl])).2.2.1 k).2
++  have h0 (k : a.Idx) : r.V k.val 0 = a.v k := by
++    simpa [cotInt] using ((hs.2 0 (by simp)).2.2.1 k).2
++  have hi := GapContraction.intervalIntegrable_cot (passive_gap_of_global hs hl i).1 ((hs.2 t (by simp [hl])).2.2.1 i).1
++  have hj := GapContraction.intervalIntegrable_cot (passive_gap_of_global hs hl j).1 ((hs.2 t (by simp [hl])).2.2.1 j).1
++  unfold gapDecrease
++  rw [intervalIntegral.integral_sub hi hj]
++  change r.V j.val t+a.offset j-r.W t-(r.V i.val t+a.offset i-r.W t) =
++    r.V j.val 0+a.offset j-r.W 0-(r.V i.val 0+a.offset i-r.W 0)-
++    (cotInt (r.gap a i) t-cotInt (r.gap a j) t)
++  rw [hV i,hV j,h0 i,h0 j]
++  ring
++
++/-- The singular derivative cost of the variation in any passive gap
++is bounded uniformly as the lower cutoff tends to zero. -/
++theorem radial_weighted_gapDecrease {q μ : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hl : r.life = ⊤) {i j : a.Idx} (hij : i ≤ j)
++    {p ε : ℝ} (hp : 0 < p) (hp' : p < 1) (hε : 0 < ε) (T : ℝ≥0) :
++    (∫ u in (0:ℝ)..(T:ℝ), (max ε (r.gap a j u.toNNReal))^(-p)*gapDecrease r a i j u) ≤
++      (r.gap a j 0-r.gap a i 0)^(1-p)/(1-p) := by
++  let D := fun u : ℝ => r.gap a j 0-r.gap a i 0-∫ v in (0:ℝ)..u, gapDecrease r a i j v
++  have hD0 : D 0 = r.gap a j 0-r.gap a i 0 := by simp [D]
++  have hD (u : ℝ) (hu : 0 ≤ u) : D u = r.gap a j u.toNNReal-r.gap a i u.toNNReal := by
++    have h := gap_separation_primitive hs hl i j u.toNNReal
++    rw [Real.coe_toNNReal _ hu] at h
++    exact h.symm
++  have h := weighted_decrease_bound T.coe_nonneg hp hp' hε (D := D) (S := fun u => r.gap a j u.toNNReal)
++    (intervalIntegrable_gapDecrease hs hl i j T) (ae_gapDecrease_nonneg hs hl hij T)
++    (fun u => by simp [D])
++    (fun u hu => by
++      rw [hD u hu.1]
++      have hm := (ordered_cut_iff a r u.toNNReal).1 (hs.2 u.toNNReal (by simp [hl])).1
++      exact ⟨sub_nonneg.2 (hm.1 hij),sub_le_self _ (hm.2 i).1⟩)
++    (((passive_gap_of_global hs hl j).1.comp continuous_real_toNNReal).continuousOn)
++  rwa [hD0] at h
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2WeightedDecrease.lean b/IGBlueprint/Lib/N35_2WeightedDecrease.lean
+new file mode 100644
+index 00000000..d85f72f9
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2WeightedDecrease.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N35_2Contraction
++import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
++import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N35_2
++
++/-- The reciprocal power of a nonnegative decreasing primitive controls
++the weighted total variation uniformly as the cutoff tends to zero. -/
++theorem weighted_decrease_bound {T p ε : ℝ} (hT : 0 ≤ T) (hp : 0 < p) (hp' : p < 1) (hε : 0 < ε)
++    {D S u : ℝ → ℝ} (hu : IntervalIntegrable u volume 0 T)
++    (hu0 : ∀ᵐ t ∂volume.restrict (Icc 0 T), 0 ≤ u t)
++    (hD : ∀ t, D t = D 0-∫ r in (0:ℝ)..t, u r)
++    (hDS : ∀ t ∈ Icc 0 T, 0 ≤ D t ∧ D t ≤ S t)
++    (hSc : ContinuousOn S (Icc 0 T)) :
++    (∫ t in (0:ℝ)..T, (max ε (S t))^(-p)*u t) ≤ (D 0)^(1-p)/(1-p) := by
++  let g := fun y : ℝ => (max ε y)^(-p)
++  let F := fun y : ℝ => ∫ z in (0:ℝ)..y, g z
++  have hg : Continuous g := (continuous_const.max continuous_id).rpow_const fun y => Or.inl (ne_of_gt (hε.trans_le (le_max_left ε y)))
++  have hgb (y : ℝ) : g y ≤ ε^(-p) := Real.rpow_le_rpow_of_nonpos hε (le_max_left _ _) (neg_nonpos.2 hp.le)
++  have hg0 (y : ℝ) : 0 ≤ g y := Real.rpow_nonneg (hε.le.trans (le_max_left _ _)) _
++  have hFd (y : ℝ) : HasDerivAt F (g y) y :=
++    intervalIntegral.integral_hasDerivAt_right (hg.intervalIntegrable _ _)
++      hg.aestronglyMeasurable.stronglyMeasurableAtFilter hg.continuousAt
++  have hFL : LipschitzWith (ε^(-p)).toNNReal F := lipschitzWith_of_nnnorm_deriv_le
++    (fun y => (hFd y).differentiableAt) fun y => by
++      rw [←NNReal.coe_le_coe,coe_nnnorm,(hFd y).deriv,Real.norm_eq_abs,abs_of_nonneg (hg0 y),Real.toNNReal_of_nonneg (Real.rpow_nonneg hε.le _)]
++      exact hgb y
++  have hDc : AbsolutelyContinuousOnInterval D 0 T := by
++    have he : D = fun t => D 0-∫ r in (0:ℝ)..t, u r := funext hD
++    rw [he]
++    exact (contDiff_const.contDiffOn.absolutelyContinuousOnInterval).sub (hu.absolutelyContinuousOnInterval_intervalIntegral (c := 0) (by simp))
++  have hAC := hFL.comp_absolutelyContinuousOnInterval hDc
++  have hI : (∫ t in (0:ℝ)..T, g (D t)*u t) = F (D 0)-F (D T) := by
++    have he : (∫ t in (0:ℝ)..T, deriv (F ∘ D) t) = F (D T)-F (D 0) := hAC.integral_deriv_eq_sub
++    have hde : ∀ᵐ t ∂volume, t ∈ uIoc 0 T → deriv (F ∘ D) t = -(g (D t)*u t) := by
++      filter_upwards [hu.ae_hasDerivAt_integral] with t ht hmem
++      have hdt : HasDerivAt D (-u t) t := by
++        rw [show D = fun t => D 0-∫ r in (0:ℝ)..t, u r from funext hD]
++        exact (ht (uIoc_subset_uIcc hmem) 0 (by simp)).const_sub _
++      exact ((hFd (D t)).comp t hdt).deriv.trans (by ring)
++    rw [intervalIntegral.integral_congr_ae hde,intervalIntegral.integral_neg] at he
++    linarith
++  have hDi : IntervalIntegrable (fun t => g (D t)*u t) volume 0 T :=
++    hu.continuousOn_mul (hg.continuousOn.comp hDc.continuousOn (mapsTo_univ _ _))
++  have hSi : IntervalIntegrable (fun t => g (S t)*u t) volume 0 T :=
++    hu.continuousOn_mul ((hg.continuousOn.comp hSc (mapsTo_univ _ _)).mono (by rw [uIcc_of_le hT]))
++  have hle : (∫ t in (0:ℝ)..T, g (S t)*u t) ≤ ∫ t in (0:ℝ)..T, g (D t)*u t := by
++    apply intervalIntegral.integral_mono_ae_restrict hT hSi hDi
++    filter_upwards [hu0,ae_restrict_mem measurableSet_Icc] with t ht hmem
++    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_nonpos (hε.trans_le (le_max_left _ _))
++      (max_le_max_left ε (hDS t hmem).2) (neg_nonpos.2 hp.le)) ht
++  have hD0 := (hDS 0 ⟨le_rfl,hT⟩).1
++  have hDT := (hDS T ⟨hT,le_rfl⟩).1
++  have hFT : 0 ≤ F (D T) := intervalIntegral.integral_nonneg hDT (fun y _ => hg0 y)
++  have hF0 : F (D 0) ≤ (D 0)^(1-p)/(1-p) := by
++    have hi := intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := D 0) (r := -p) (by linarith)
++    have hle' : (∫ z in (0:ℝ)..D 0, g z) ≤ ∫ z in (0:ℝ)..D 0, z^(-p) := by
++      apply intervalIntegral.integral_mono_ae_restrict hD0 (hg.intervalIntegrable _ _) hi
++      filter_upwards [ae_restrict_mem measurableSet_Icc,ae_restrict_of_ae (μ := volume) (ae_iff.2 (by simp : volume {z : ℝ | ¬ z ≠ 0} = 0))] with y hy hn
++      exact Real.rpow_le_rpow_of_nonpos (lt_of_le_of_ne hy.1 hn.symm) (le_max_right _ _) (neg_nonpos.2 hp.le)
++    rw [integral_rpow (Or.inl (by linarith : -1 < -p)),Real.zero_rpow (by linarith : -p+1 ≠ 0),sub_zero] at hle'
++    simpa [sub_eq_add_neg,add_comm] using hle'
++  exact hle.trans (hI ▸ (sub_le_self _ hFT).trans hF0)
++
++end IGBlueprint.Lib.N35_2

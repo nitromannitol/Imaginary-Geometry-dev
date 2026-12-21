@@ -1,0 +1,15 @@
+lq: slot 1 09:31Z cap 16G threads 2: env lean ../../board2/lead/collar/LaunchLocalComparisonTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/LaunchLocalComparisonTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-093158-671585-lean.log
+../../board2/lead/collar/LaunchLocalComparisonTrial.lean:68:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (fun x => W x ω) ⊥
+in the target expression
+  W 0 ω = 0
+
+Ω : Type
+../../board2/lead/collar/LaunchLocalComparisonTrial.lean:95:65: error(lean.unknownIdentifier): Unknown identifier `C`
+../../board2/lead/collar/LaunchLocalComparisonTrial.lean:63:63: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+F : Filtration ℝ≥0 mΩ
+P : Measure Ω
+W β : ℝ≥0 → Ω → ℝ

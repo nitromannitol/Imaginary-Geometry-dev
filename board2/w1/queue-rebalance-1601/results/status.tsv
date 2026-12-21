@@ -1,0 +1,8 @@
+ActualGroup	FAIL
+Build-N22_1FixedSeamTransport	FAIL
+Build-N22_1AbsoluteExitLaw	PASS
+Audit-N22_1AbsoluteExitLaw	PASS
+Build-N22_1FixedSeamKernels	PASS
+Audit-N22_1FixedSeamKernels	PASS
+N22_1ForwardSeamLawDraft	FAIL
+N22_1ReverseSeamLawDraft	FAIL

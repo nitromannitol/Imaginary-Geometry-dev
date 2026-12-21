@@ -1,0 +1,19 @@
+import IGBlueprint.Lib.N6_3Cover
+open IGBlueprint.Lib.N6_3Pair IGBlueprint.Lib.N6_3Cover
+#print axioms cum_eq
+#print axioms cum_pair_left
+#print axioms cum_pair_right
+#print axioms mem_marks_pair
+#print axioms monotone_xR_iff
+#print axioms sum_filter_right
+#print axioms ready_pair
+#print axioms valid_oneBox
+#print axioms realPt_mem_union
+#print axioms comparison_pair
+#print axioms chordal_pair_equiv
+#print axioms restrict_ac_pair
+#print axioms miss_of_not_mem
+#print axioms ae_avoid_nat
+#print axioms ae_box_cover
+#print axioms eventually_avoid
+#print axioms ae_last_visit

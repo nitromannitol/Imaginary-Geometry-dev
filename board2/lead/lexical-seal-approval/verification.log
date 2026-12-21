@@ -1,0 +1,3 @@
+lq: slot 5 12:57Z cap 16G threads 4: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/lexical-seal-approval/verify-old-context.sh in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/lexical-seal-approval/old-context
+LAKE OK (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/../../board2/lead/lexical-seal-approval/verify-old-context.sh in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/lexical-seal-approval/old-context) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-125711-1159057-old-context.log
+209 ../baseline-types.jsonl

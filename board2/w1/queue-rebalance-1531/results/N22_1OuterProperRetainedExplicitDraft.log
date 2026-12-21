@@ -1,0 +1,368 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1OuterProperRetainedExplicitDraft.lean:81:68: error: unsolved goals
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+U D A B Y O : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hBD : points U ∩ points B ⊆ points D
+hYD : Y ≤ D
+hYA : Y ≤ A
+hAU : A ≤ U
+hOD : O ≤ D
+hYO : Y ≤ O
+hA : points A ⊆ points Y ∪ (closure (points B))ᶜ
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+h : Ω → PlaneField
+hh : IsZBGFFExtOn U ⊤ h P
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn D ⊤ g Q
+m ψ θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hψ : plateau (e.trace s) U ψ 1
+hθ : plateau (e.trace s) U θ 1
+hθO : Disjoint (tsupport θ) (points O)
+hψB : Disjoint (tsupport ψ) (points B)
+hθB : Disjoint (tsupport θ) (points B)
+S : Test U
+hS : Disjoint (tsupport ⇑S) (points B)
+hSource : ⇑S = e.sourceTerm p s m ψ
+MP : Fld U
+hM : e.grounded p m s MP
+C : Set ℂ
+hBC : Disjoint (points B) C
+χ η : ℂ → ℝ
+hχ : smooth χ
+hη : smooth η
+hχK : HasCompactSupport (fderiv ℝ χ)
+hηK : HasCompactSupport (fderiv ℝ η)
+hχb : ∀ (z : ℂ), |χ z| ≤ 1
+hηb : ∀ (z : ℂ), |η z| ≤ 1
+hχB : tsupport χ ⊆ points B
+hηC : tsupport η ⊆ C
+hcut : (tsupport fun z => 1 - χ z - η z) ⊆ points Y
+φ : Test U
+hφO : tsupport ⇑φ ⊆ points O
+hφC : Disjoint (tsupport ⇑φ) C
+Φ : TestOn ⊤ := (testIncl U ⊤) φ
+hΦC : Disjoint (tsupport ⇑Φ) C
+hDA : ZBAdmissible D
+ξ : ℕ → Test Y
+v : ↥(gradClosure (↑U) (zeroSpace ↑U))
+w : ↥(gradClosure (↑D) (zeroSpace ↑D))
+hvY : v ∈ collarNull U (points Y)
+hwY : w ∈ collarNull D (points Y)
+hwB : w ∈ supportedEnergy D (points B)
+hn : ‖v‖ = ‖w‖
+hvLim : Tendsto (fun n => ambientVector U ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector U Φ - v))
+hwLim : Tendsto (fun n => ambientVector D ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector D Φ - w))
+hvB : v ∈ supportedEnergy U (points B)
+ξU : ℕ → TestOn U := fun n => (testIncl Y U) (ξ n)
+hYU : Y ≤ U
+hξU : ∀ (n : ℕ), ⇑(ξU n) = ⇑(ξ n)
+hξO : ∀ (n : ℕ), tsupport ⇑(ξU n) ⊆ points O
+hwLim' : Tendsto (fun n => ambientVector D (ξU n)) atTop (𝓝 (ambientVector D φ - w))
+hML : Tendsto (fun n => MP (ξU n) - against m ⇑(ξU n)) atTop (𝓝 (MP φ - against m ⇑φ))
+M : DistOn A := restrictDist A (regular U m)
+N : DistOn A := restrictDist A MP
+H : Ω → DistOn A := fun x => restrictDist A (restrictDist U (h x) + regular U m)
+G : Ξ → DistOn A := fun x => restrictDist A (restrictDist U (g x) + MP)
+hHm : Measurable H
+hGm : Measurable G
+he : ∀ (ζ : Test A), (testIncl U ⊤) ((testIncl A U) ζ) = (testIncl A ⊤) ζ
+x : Ω
+ζ : Test A
+⊢ (h x) ((testIncl A ⊤) ζ) + ↑(regular U m) ((testIncl A U) ζ) =
+    (h x) ((testIncl A ⊤) ζ) + (regular U m) ((testIncl A U) ζ)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1OuterProperRetainedExplicitDraft.lean:86:68: error: unsolved goals
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+U D A B Y O : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hBD : points U ∩ points B ⊆ points D
+hYD : Y ≤ D
+hYA : Y ≤ A
+hAU : A ≤ U
+hOD : O ≤ D
+hYO : Y ≤ O
+hA : points A ⊆ points Y ∪ (closure (points B))ᶜ
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+h : Ω → PlaneField
+hh : IsZBGFFExtOn U ⊤ h P
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn D ⊤ g Q
+m ψ θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hψ : plateau (e.trace s) U ψ 1
+hθ : plateau (e.trace s) U θ 1
+hθO : Disjoint (tsupport θ) (points O)
+hψB : Disjoint (tsupport ψ) (points B)
+hθB : Disjoint (tsupport θ) (points B)
+S : Test U
+hS : Disjoint (tsupport ⇑S) (points B)
+hSource : ⇑S = e.sourceTerm p s m ψ
+MP : Fld U
+hM : e.grounded p m s MP
+C : Set ℂ
+hBC : Disjoint (points B) C
+χ η : ℂ → ℝ
+hχ : smooth χ
+hη : smooth η
+hχK : HasCompactSupport (fderiv ℝ χ)
+hηK : HasCompactSupport (fderiv ℝ η)
+hχb : ∀ (z : ℂ), |χ z| ≤ 1
+hηb : ∀ (z : ℂ), |η z| ≤ 1
+hχB : tsupport χ ⊆ points B
+hηC : tsupport η ⊆ C
+hcut : (tsupport fun z => 1 - χ z - η z) ⊆ points Y
+φ : Test U
+hφO : tsupport ⇑φ ⊆ points O
+hφC : Disjoint (tsupport ⇑φ) C
+Φ : TestOn ⊤ := (testIncl U ⊤) φ
+hΦC : Disjoint (tsupport ⇑Φ) C
+hDA : ZBAdmissible D
+ξ : ℕ → Test Y
+v : ↥(gradClosure (↑U) (zeroSpace ↑U))
+w : ↥(gradClosure (↑D) (zeroSpace ↑D))
+hvY : v ∈ collarNull U (points Y)
+hwY : w ∈ collarNull D (points Y)
+hwB : w ∈ supportedEnergy D (points B)
+hn : ‖v‖ = ‖w‖
+hvLim : Tendsto (fun n => ambientVector U ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector U Φ - v))
+hwLim : Tendsto (fun n => ambientVector D ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector D Φ - w))
+hvB : v ∈ supportedEnergy U (points B)
+ξU : ℕ → TestOn U := fun n => (testIncl Y U) (ξ n)
+hYU : Y ≤ U
+hξU : ∀ (n : ℕ), ⇑(ξU n) = ⇑(ξ n)
+hξO : ∀ (n : ℕ), tsupport ⇑(ξU n) ⊆ points O
+hwLim' : Tendsto (fun n => ambientVector D (ξU n)) atTop (𝓝 (ambientVector D φ - w))
+hML : Tendsto (fun n => MP (ξU n) - against m ⇑(ξU n)) atTop (𝓝 (MP φ - against m ⇑φ))
+M : DistOn A := restrictDist A (regular U m)
+N : DistOn A := restrictDist A MP
+H : Ω → DistOn A := fun x => restrictDist A (restrictDist U (h x) + regular U m)
+G : Ξ → DistOn A := fun x => restrictDist A (restrictDist U (g x) + MP)
+hHm : Measurable H
+hGm : Measurable G
+he : ∀ (ζ : Test A), (testIncl U ⊤) ((testIncl A U) ζ) = (testIncl A ⊤) ζ
+hHp : ∀ (x : Ω) (ζ : Test A), (H x) ζ = (h x) ((testIncl A ⊤) ζ) + M ζ
+x : Ξ
+ζ : Test A
+⊢ (g x) ((testIncl A ⊤) ζ) + ↑MP ((testIncl A U) ζ) = (g x) ((testIncl A ⊤) ζ) + MP ((testIncl A U) ζ)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1OuterProperRetainedExplicitDraft.lean:99:4: error: Tactic `rfl` failed: The left-hand side
+  MP (ξU n) - against m ⇑(ξU n)
+is not definitionally equal to the right-hand side
+  MP (ξU n) - (regular U m) (ξU n)
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+U D A B Y O : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hBD : points U ∩ points B ⊆ points D
+hYD : Y ≤ D
+hYA : Y ≤ A
+hAU : A ≤ U
+hOD : O ≤ D
+hYO : Y ≤ O
+hA : points A ⊆ points Y ∪ (closure (points B))ᶜ
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+h : Ω → PlaneField
+hh : IsZBGFFExtOn U ⊤ h P
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn D ⊤ g Q
+m ψ θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hψ : plateau (e.trace s) U ψ 1
+hθ : plateau (e.trace s) U θ 1
+hθO : Disjoint (tsupport θ) (points O)
+hψB : Disjoint (tsupport ψ) (points B)
+hθB : Disjoint (tsupport θ) (points B)
+S : Test U
+hS : Disjoint (tsupport ⇑S) (points B)
+hSource : ⇑S = e.sourceTerm p s m ψ
+MP : Fld U
+hM : e.grounded p m s MP
+C : Set ℂ
+hBC : Disjoint (points B) C
+χ η : ℂ → ℝ
+hχ : smooth χ
+hη : smooth η
+hχK : HasCompactSupport (fderiv ℝ χ)
+hηK : HasCompactSupport (fderiv ℝ η)
+hχb : ∀ (z : ℂ), |χ z| ≤ 1
+hηb : ∀ (z : ℂ), |η z| ≤ 1
+hχB : tsupport χ ⊆ points B
+hηC : tsupport η ⊆ C
+hcut : (tsupport fun z => 1 - χ z - η z) ⊆ points Y
+φ : Test U
+hφO : tsupport ⇑φ ⊆ points O
+hφC : Disjoint (tsupport ⇑φ) C
+Φ : TestOn ⊤ := (testIncl U ⊤) φ
+hΦC : Disjoint (tsupport ⇑Φ) C
+hDA : ZBAdmissible D
+ξ : ℕ → Test Y
+v : ↥(gradClosure (↑U) (zeroSpace ↑U))
+w : ↥(gradClosure (↑D) (zeroSpace ↑D))
+hvY : v ∈ collarNull U (points Y)
+hwY : w ∈ collarNull D (points Y)
+hwB : w ∈ supportedEnergy D (points B)
+hn : ‖v‖ = ‖w‖
+hvLim : Tendsto (fun n => ambientVector U ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector U Φ - v))
+hwLim : Tendsto (fun n => ambientVector D ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector D Φ - w))
+hvB : v ∈ supportedEnergy U (points B)
+ξU : ℕ → TestOn U := fun n => (testIncl Y U) (ξ n)
+hYU : Y ≤ U
+hξU : ∀ (n : ℕ), ⇑(ξU n) = ⇑(ξ n)
+hξO : ∀ (n : ℕ), tsupport ⇑(ξU n) ⊆ points O
+hwLim' : Tendsto (fun n => ambientVector D (ξU n)) atTop (𝓝 (ambientVector D φ - w))
+hML : Tendsto (fun n => MP (ξU n) - against m ⇑(ξU n)) atTop (𝓝 (MP φ - against m ⇑φ))
+M : DistOn A := restrictDist A (regular U m)
+N : DistOn A := restrictDist A MP
+H : Ω → DistOn A := fun x => restrictDist A (restrictDist U (h x) + regular U m)
+G : Ξ → DistOn A := fun x => restrictDist A (restrictDist U (g x) + MP)
+hHm : Measurable H
+hGm : Measurable G
+he : ∀ (ζ : Test A), (testIncl U ⊤) ((testIncl A U) ζ) = (testIncl A ⊤) ζ
+hHp : ∀ (x : Ω) (ζ : Test A), (H x) ζ = (h x) ((testIncl A ⊤) ζ) + M ζ
+hGp : ∀ (x : Ξ) (ζ : Test A), (G x) ζ = (g x) ((testIncl A ⊤) ζ) + N ζ
+n : ℕ
+he' : (testIncl A U) ((testIncl Y A) (ξ n)) = ξU n
+⊢ MP (ξU n) - against m ⇑(ξU n) = MP (ξU n) - (regular U m) (ξU n)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1OuterProperRetainedExplicitDraft.lean:111:6: error: Tactic `rfl` failed: The left-hand side
+  (h x) Φ + against m ⇑φ
+is not definitionally equal to the right-hand side
+  (h x) ((testIncl U ⊤) φ) + (regular U m) φ
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+U D A B Y O : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hBD : points U ∩ points B ⊆ points D
+hYD : Y ≤ D
+hYA : Y ≤ A
+hAU : A ≤ U
+hOD : O ≤ D
+hYO : Y ≤ O
+hA : points A ⊆ points Y ∪ (closure (points B))ᶜ
+hK : IsClosed (e.trace s)
+hKU : e.trace s ⊆ points U
+h : Ω → PlaneField
+hh : IsZBGFFExtOn U ⊤ h P
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn D ⊤ g Q
+m ψ θ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hψ : plateau (e.trace s) U ψ 1
+hθ : plateau (e.trace s) U θ 1
+hθO : Disjoint (tsupport θ) (points O)
+hψB : Disjoint (tsupport ψ) (points B)
+hθB : Disjoint (tsupport θ) (points B)
+S : Test U
+hS : Disjoint (tsupport ⇑S) (points B)
+hSource : ⇑S = e.sourceTerm p s m ψ
+MP : Fld U
+hM : e.grounded p m s MP
+C : Set ℂ
+hBC : Disjoint (points B) C
+χ η : ℂ → ℝ
+hχ : smooth χ
+hη : smooth η
+hχK : HasCompactSupport (fderiv ℝ χ)
+hηK : HasCompactSupport (fderiv ℝ η)
+hχb : ∀ (z : ℂ), |χ z| ≤ 1
+hηb : ∀ (z : ℂ), |η z| ≤ 1
+hχB : tsupport χ ⊆ points B
+hηC : tsupport η ⊆ C
+hcut : (tsupport fun z => 1 - χ z - η z) ⊆ points Y
+φ : Test U
+hφO : tsupport ⇑φ ⊆ points O
+hφC : Disjoint (tsupport ⇑φ) C
+Φ : TestOn ⊤ := (testIncl U ⊤) φ
+hΦC : Disjoint (tsupport ⇑Φ) C
+hDA : ZBAdmissible D
+ξ : ℕ → Test Y
+v : ↥(gradClosure (↑U) (zeroSpace ↑U))
+w : ↥(gradClosure (↑D) (zeroSpace ↑D))
+hvY : v ∈ collarNull U (points Y)
+hwY : w ∈ collarNull D (points Y)
+hwB : w ∈ supportedEnergy D (points B)
+hn : ‖v‖ = ‖w‖
+hvLim : Tendsto (fun n => ambientVector U ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector U Φ - v))
+hwLim : Tendsto (fun n => ambientVector D ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector D Φ - w))
+hvB : v ∈ supportedEnergy U (points B)
+ξU : ℕ → TestOn U := fun n => (testIncl Y U) (ξ n)
+hYU : Y ≤ U
+hξU : ∀ (n : ℕ), ⇑(ξU n) = ⇑(ξ n)
+hξO : ∀ (n : ℕ), tsupport ⇑(ξU n) ⊆ points O
+hwLim' : Tendsto (fun n => ambientVector D (ξU n)) atTop (𝓝 (ambientVector D φ - w))
+hML : Tendsto (fun n => MP (ξU n) - against m ⇑(ξU n)) atTop (𝓝 (MP φ - against m ⇑φ))
+M : DistOn A := restrictDist A (regular U m)
+N : DistOn A := restrictDist A MP
+H : Ω → DistOn A := fun x => restrictDist A (restrictDist U (h x) + regular U m)
+G : Ξ → DistOn A := fun x => restrictDist A (restrictDist U (g x) + MP)
+hHm : Measurable H
+hGm : Measurable G
+he : ∀ (ζ : Test A), (testIncl U ⊤) ((testIncl A U) ζ) = (testIncl A ⊤) ζ
+hHp : ∀ (x : Ω) (ζ : Test A), (H x) ζ = (h x) ((testIncl A ⊤) ζ) + M ζ
+hGp : ∀ (x : Ξ) (ζ : Test A), (G x) ζ = (g x) ((testIncl A ⊤) ζ) + N ζ
+hML' : Tendsto (fun n => N ((testIncl Y A) (ξ n)) - M ((testIncl Y A) (ξ n))) atTop (𝓝 (MP φ - against m ⇑φ))
+hvO : ∀ (ζ : Test A), ⟪ambientVector U ((testIncl A ⊤) ζ), v⟫ = 0
+hwO : ∀ (ζ : Test A), ⟪ambientVector D ((testIncl A ⊤) ζ), w⟫ = 0
+r : Fld Y → ℝ
+hr : Measurable r
+hP : Given P H (fun ω => (h ω) Φ + against m ⇑φ) fun y => gaussianReal (r (restrictDist Y y)) (‖w‖ ^ 2).toNNReal
+hQ : Given Q G (fun ω => (g ω) Φ + MP φ) fun y => gaussianReal (r (restrictDist Y y)) (‖w‖ ^ 2).toNNReal
+x : Ω
+⊢ (h x) Φ + against m ⇑φ = (h x) ((testIncl U ⊤) φ) + (regular U m) φ

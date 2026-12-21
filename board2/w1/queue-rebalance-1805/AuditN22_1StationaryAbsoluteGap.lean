@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1StationaryAbsoluteGap
+#print axioms IGBlueprint.Lib.N22_1.stationary_absolute_gap

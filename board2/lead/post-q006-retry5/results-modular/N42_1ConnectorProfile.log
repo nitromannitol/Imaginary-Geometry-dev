@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N42_1ConnectorProfile.same_side_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.outside_of_same_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.translated_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ConnectorProfile.connector_profile' depends on axioms: [propext, Classical.choice, Quot.sound]

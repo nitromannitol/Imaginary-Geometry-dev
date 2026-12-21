@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N59_2.halfCut_track_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.exposed_slit_neighborhood' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,15 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N42_1ReplayLocal.lean:64:2: error: Type mismatch: After simplification, term
+  Eq.symm he
+ has type
+  @Eq (Fld hWin) (pullAdd hWin ((fun z => z) ∘ f) (fun z => a z) g) (pullAdd hWin f a (restrictField C g))
+but is expected to have type
+  @Eq (Fld hWin) (pullAdd hWin f a g) (pullAdd hWin f a (restrictField C g))
+'IGBlueprint.Lib.N42_1ReplayLocal.replay_pullAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.pullAdd_active_restriction' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ReplayLocal.measurable_active_restriction' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

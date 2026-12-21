@@ -1,0 +1,51 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:40:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:40:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:71:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:71:26: warning: `if_false` has been deprecated: Use `ite_false` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:71:26: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if False then ?t else ?e
+in the target expression
+  (if false = true then N42_1WordReads.rewordC (stage p.2) (turn k p) (time p)
+    else N42_1RootCode.root k (turn k p) (distance p)) =
+    (turnWord k i r).atNewRoot k (distance p)
+
+k : ℝ
+hk : 0 < k
+i : BoundaryTurn
+r : RecordCode
+ho : (turnWord k i r).ordered
+hfin : duration (r, walkEvent k i r) ≠ ∞
+p : Input := (r, walkEvent k i r)
+hkind : p.2.2.1.1 = false
+ht : turn k p = turnWord k i r
+⊢ (if false = true then N42_1WordReads.rewordC (stage p.2) (turn k p) (time p)
+    else N42_1RootCode.root k (turn k p) (distance p)) =
+    (turnWord k i r).atNewRoot k (distance p)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:79:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:79:26: warning: `if_false` has been deprecated: Use `ite_false` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1AdvanceField.lean:79:26: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if False then ?t else ?e
+in the target expression
+  (if false = true then recField k (recOf (↑(time (p, g).1)) (N42_1StageChartCode.driver (stage (p, g).1.2))) (p, g).2
+    else Exist.flowField (distance (p, g).1) 0 (p, g).2) =
+    pullAdd hWin (fun z => z + ↑(distance p)) (fun x => 0) g
+
+k : ℝ
+hk : 0 < k
+i : BoundaryTurn
+r : RecordCode
+ho : (turnWord k i r).ordered
+hfin : duration (r, walkEvent k i r) ≠ ∞
+p : Input := (r, walkEvent k i r)
+hkind : p.2.2.1.1 = false
+ht : turn k p = turnWord k i r
+hnext : nextWord k p = (turnWord k i r).atNewRoot k (distance p)
+g : HField
+⊢ (if false = true then recField k (recOf (↑(time (p, g).1)) (N42_1StageChartCode.driver (stage (p, g).1.2))) (p, g).2
+    else Exist.flowField (distance (p, g).1) 0 (p, g).2) =
+    pullAdd hWin (fun z => z + ↑(distance p)) (fun x => 0) g
+'IGBlueprint.Lib.N42_1AdvanceField.recField_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1AdvanceField.field_shift_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1AdvanceField.turned_shift_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1AdvanceField.turned_field_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1AdvanceField.walk_fiber_map' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

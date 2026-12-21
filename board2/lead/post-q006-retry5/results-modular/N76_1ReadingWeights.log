@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N76_1Readings.measurable_areaApprox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1Readings.measurable_areaIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1Readings.measurable_lineApprox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1Readings.measurable_lineIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1Readings.measurable_stripApprox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1Readings.measurable_stripIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.kernel_evalCov_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.plane_twist_readers' depends on axioms: [propext, Classical.choice, Quot.sound]

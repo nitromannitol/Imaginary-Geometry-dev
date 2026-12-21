@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N25_6AbsoluteRawStopped
+#print axioms IGBlueprint.Lib.N25_6.absolute_raw_stopped_given

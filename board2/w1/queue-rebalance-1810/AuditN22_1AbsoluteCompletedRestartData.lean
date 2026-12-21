@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteCompletedRestartData
+#print axioms IGBlueprint.Lib.N22_1.absolute_completed_restart_data

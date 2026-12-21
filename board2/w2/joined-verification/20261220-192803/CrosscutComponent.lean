@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2CrosscutComponent
+#print axioms IGBlueprint.Lib.N59_2.crosscut_component_with_collars

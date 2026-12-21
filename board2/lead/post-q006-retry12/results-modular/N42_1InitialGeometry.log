@@ -1,0 +1,20 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1InitialGeometry.lean:40:4: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  (Outward.initial k b h).state.toCursor
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1InitialGeometry.lean:45:2: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1InitialGeometry.lean:71:4: warning: Unused tactic linter: `change
+  (Outward.initial k b h).state.chart (realPt x) ∈ (Outward.initial k b h).state.past.trace` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1InitialGeometry.lean:75:34: warning: Unused tactic linter: `change (Outward.initial k b h).state.chart (realPt x) = _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'IGBlueprint.Lib.N42_1InitialGeometry.initial_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialGeometry.initial_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialGeometry.initial_profile' does not depend on any axioms
+'IGBlueprint.Lib.N42_1InitialGeometry.initial_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialGeometry.initial_heights' depends on axioms: [propext, Classical.choice, Quot.sound]

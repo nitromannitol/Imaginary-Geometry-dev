@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CompletedStationaryRestart
+#print axioms IGBlueprint.Lib.N22_1.completed_stationary_restart

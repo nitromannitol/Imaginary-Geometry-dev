@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharFinalDraft.lean:26:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : Ω), (cis ∘ ((fun x => ?m.298) * id)) (n x) ∂?m.284
+in the target expression
+  ∫ (x : Ω), cis (a * n x) ∂P = ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2))
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := fun x => B t x - B s x
+hn : Measurable n
+hnm : StronglyMeasurable fun x => cis (a * n x)
+h : P[fun x => cis (a * n x) | ↑F s] =ᵐ[P] fun x => ∫ (x : Ω), cis (a * n x) ∂P
+hLaw : Measure.map (fun x => B t x - B s x) P = gaussianReal 0 (↑t - ↑s).toNNReal
+⊢ ∫ (x : Ω), cis (a * n x) ∂P = ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2))

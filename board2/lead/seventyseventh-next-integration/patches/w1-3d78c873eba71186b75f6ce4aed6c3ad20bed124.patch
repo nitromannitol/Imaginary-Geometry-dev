@@ -1,0 +1,1610 @@
+commit 3d78c873eba71186b75f6ce4aed6c3ad20bed124
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Mon Dec 21 03:56:13 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Mon Dec 21 03:56:13 2026 -0500
+
+    Extract verified opening and translation geometry for compact interior tests.
+
+diff --git a/IGBlueprint/Lib/N28_3BoundaryAtlas.lean b/IGBlueprint/Lib/N28_3BoundaryAtlas.lean
+index 620165c..df83e90 100644
+--- a/IGBlueprint/Lib/N28_3BoundaryAtlas.lean
++++ b/IGBlueprint/Lib/N28_3BoundaryAtlas.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.Lib.N29_1OpeningDiskChart
+ import IGBlueprint.Lib.N29_1OpeningCalibratedMean
+ import SupercriticalConformalCovariance.Reversal.Inverse
+@@ -86,29 +87,6 @@ theorem opening_bank_ne_reference_pole (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
+     rw [he,boundaryAtlas_pole_zero,dist_comm] at hh
+     linarith
+ 
+-/-- The literal inverse rational map is the inverse on the disk. -/
+-theorem opening_inv_f_inside (o : Opening) (hz : 0 < o.z.im) {u : ℂ} (hu : 0 < u.im) :
+-    o.f u ≠ o.poleImage ∧ o.inv (o.f u) = u := by
+-  have hz0 : o.z ≠ 0 := fun h => by rw [h,Complex.zero_im] at hz; exact (lt_irrefl _ hz)
+-  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
+-  have hden := PlaneTurn.sub_star_ne o.z hz hu
+-  have hzz : o.z ≠ star o.z := by
+-    intro h
+-    have hh := congrArg Complex.im h
+-    simp at hh
+-    linarith
+-  have himage : o.f u*(u-star o.z) = o.poleImage*(u-o.z) := by
+-    unfold Opening.f
+-    exact div_mul_cancel₀ _ hden
+-  have hne : o.f u ≠ o.poleImage := by
+-    intro h
+-    rw [h] at himage
+-    have hh := mul_left_cancel₀ hP himage
+-    exact hzz (by linear_combination hh)
+-  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
+-  change o.f u*star o.z-o.poleImage*o.z = u*(o.f u-o.poleImage)
+-  linear_combination -himage
+-
+ /-- Any two opening coordinates on the disk differ by a positive
+ determinant real Möbius map of the half-plane. -/
+ theorem opening_chart_change (o₀ o : Opening) (h₀ : 0 < o₀.z.im) (hz : 0 < o.z.im)
+diff --git a/IGBlueprint/Lib/N29_1OpeningBank.lean b/IGBlueprint/Lib/N29_1OpeningBank.lean
+index a825d50..d6fc3d1 100644
+--- a/IGBlueprint/Lib/N29_1OpeningBank.lean
++++ b/IGBlueprint/Lib/N29_1OpeningBank.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningMeanBase
+ import IGBlueprint.Lib.N29_1LineArg
+ import IGBlueprint.Lib.N21_1
+ import IGBlueprint.Lib.PlaneAlignment
+@@ -10,129 +11,4 @@ open scoped Real
+ namespace IGBlueprint.Lib.N29_1
+ open IGBlueprint
+ 
+-/-- The two tip-normalized logarithms satisfy their original analytic specifications. -/
+-theorem opening_log_specs (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R) (hz : 8*R < z.im) :
+-    let o := PlaneTurn.before w v ρ z R x
+-    let U := Metric.ball (0 : ℂ) (3*R)
+-    (DifferentiableOn ℂ o.lift U ∧ o.lift 0 = (w : ℂ)*Complex.I ∧
+-      ∀ u ∈ U, Complex.exp (o.lift u) = o.f u) ∧
+-    (DifferentiableOn ℂ o.dlift U ∧ o.dlift 0 = (Real.log ‖deriv o.f 0‖ : ℂ)+((w : ℂ)+(π : ℂ)/2)*Complex.I ∧
+-      ∀ u ∈ U, Complex.exp (o.dlift u) = deriv o.f u) := by
+-  intro o U
+-  obtain ⟨⟨g,hg⟩,⟨d,hd⟩⟩ := PlaneTurn.logsExist w v ρ z R x hR hz
+-  constructor
+-  · exact Classical.epsilon_spec (p := fun l : ℂ → ℂ => DifferentiableOn ℂ l U ∧ l 0 = (w : ℂ)*Complex.I ∧
+-        ∀ u ∈ U, Complex.exp (l u) = o.f u) ⟨g,hg⟩
+-  · exact Classical.epsilon_spec (p := fun l : ℂ → ℂ => DifferentiableOn ℂ l U ∧
+-        l 0 = (Real.log ‖deriv o.f 0‖ : ℂ)+((w : ℂ)+(π : ℂ)/2)*Complex.I ∧
+-        ∀ u ∈ U, Complex.exp (l u) = deriv o.f u) ⟨d,hd⟩
+-
+-/-- The derivative divided by the boundary value is a positive imaginary multiple. -/
+-theorem opening_real_ratio_positive (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hzim : 0 < z.im) (u : ℝ) :
+-    let o := PlaneTurn.before w v ρ z R x
+-    ∃ a > (0 : ℝ), deriv o.f (u : ℂ) / o.f (u : ℂ) = (a : ℂ)*Complex.I := by
+-  intro o
+-  have hz0 : z ≠ 0 := fun h => by simp [h] at hzim
+-  have hzn : (u : ℂ)-z ≠ 0 := by
+-    intro h
+-    have he := congrArg Complex.im h
+-    simp at he
+-    linarith
+-  have hczn : (u : ℂ)-star z ≠ 0 := by
+-    intro h
+-    have he := congrArg Complex.im h
+-    simp at he
+-    linarith
+-  have hP : Complex.exp (w*Complex.I)*star z/z ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
+-  have hf : o.f (u : ℂ) = Complex.exp (w*Complex.I)*star z/z*((u : ℂ)-z)/((u : ℂ)-star z) := rfl
+-  have hd := (PlaneTurn.hasDerivAt_f w v ρ z R x (hczn)).deriv
+-  change deriv o.f (u : ℂ) = _ at hd
+-  let a := 2*z.im/Complex.normSq ((u : ℂ)-z)
+-  have ha : 0 < a := div_pos (by positivity) (Complex.normSq_pos.2 (hzn))
+-  refine ⟨a,ha,?_⟩
+-  have hconj : (u : ℂ)-star z = star ((u : ℂ)-z) := by simp
+-  have hdiff : z-star z = 2*z.im*Complex.I := by apply Complex.ext <;> simp <;> ring
+-  rw [hf,hd,div_div_eq_mul_div,hdiff]
+-  have he : ((u : ℂ)-z)*((u : ℂ)-star z) = (Complex.normSq ((u : ℂ)-z) : ℂ) := by
+-    rw [hconj]; exact Complex.mul_conj _
+-  dsimp [a]
+-  push_cast
+-  rw [← he]
+-  field_simp [hP,hzn,hczn,hz0]
+-  ring
+-  change (z.im : ℂ)*(u : ℂ)*((u : ℂ)-star z)⁻¹ - (z.im : ℂ)*star z*((u : ℂ)-star z)⁻¹ = (z.im : ℂ)
+-  rw [← sub_mul,← mul_sub,mul_assoc,mul_inv_cancel₀ hczn,mul_one]
+-
+-/-- In a reciprocal opening the real bank maps to the unit circle. Its derivative
+-is a positive multiple of i times the boundary value, so the two normalized real
+-argument lifts differ by π/2 throughout the real interval of the opening ball. -/
+-theorem opening_real_arguments (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R) (hz : 8*R < z.im) :
+-    let o := PlaneTurn.before w v ρ z R x
+-    ∀ u ∈ Ioo (-(3*R)) (3*R), (o.lift (u : ℂ)).re = 0 ∧
+-      o.f (u : ℂ) = cis (o.lift (u : ℂ)).im ∧
+-      (o.dlift (u : ℂ)).im = (o.lift (u : ℂ)).im+π/2 := by
+-  intro o
+-  let U := Metric.ball (0 : ℂ) (3*R)
+-  let I := Ioo (-(3*R)) (3*R)
+-  obtain ⟨hLg,hDg⟩ := opening_log_specs w v ρ z R x hR hz
+-  have huU (u : ℝ) (hu : u ∈ I) : (u : ℂ) ∈ U := by
+-    rw [Metric.mem_ball,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_lt]
+-    exact hu
+-  have hz0 : z ≠ 0 := fun h => by simp [h] at hz; linarith
+-  have hzim : 0 < z.im := by linarith
+-  have hzn (u : ℝ) : (u : ℂ)-z ≠ 0 := by
+-    intro h
+-    have he := congrArg Complex.im h
+-    simp at he
+-    linarith
+-  have hczn (u : ℝ) : (u : ℂ)-star z ≠ 0 := by
+-    intro h
+-    have he := congrArg Complex.im h
+-    simp at he
+-    linarith
+-  have hnorm (u : ℝ) : ‖o.f (u : ℂ)‖ = 1 := by
+-    rw [show o.f (u : ℂ) = Complex.exp (w*Complex.I)*star z/z*((u : ℂ)-z)/((u : ℂ)-star z) from rfl]
+-    rw [norm_div,norm_mul,norm_div,norm_mul,Complex.norm_exp_ofReal_mul_I,norm_star,one_mul,div_self (norm_ne_zero_iff.2 hz0),one_mul]
+-    have he : (u : ℂ)-star z = star ((u : ℂ)-z) := by simp
+-    rw [he,norm_star,div_self (norm_ne_zero_iff.2 (hzn u))]
+-  have hreal (u : ℝ) (hu : u ∈ I) : (o.lift (u : ℂ)).re = 0 := by
+-    have he := congrArg norm (hLg.2.2 _ (huU u hu))
+-    rw [Complex.norm_exp,hnorm] at he
+-    exact (Real.exp_eq_one_iff _).1 he
+-  have hcis (u : ℝ) (hu : u ∈ I) : o.f (u : ℂ) = cis (o.lift (u : ℂ)).im := by
+-    rw [← hLg.2.2 _ (huU u hu)]
+-    unfold cis
+-    congr 1
+-    apply Complex.ext
+-    · change (o.lift (u : ℂ)).re = _
+-      simp [hreal u hu]
+-    · change (o.lift (u : ℂ)).im = _
+-      simp
+-  let A := fun u : ℝ => (o.dlift (u : ℂ)).im-(o.lift (u : ℂ)).im-π/2
+-  have hA : ContinuousOn A I := ((Complex.continuous_im.comp_continuousOn (hDg.1.continuousOn.comp
+-    Complex.continuous_ofReal.continuousOn huU)).sub (Complex.continuous_im.comp_continuousOn
+-    (hLg.1.continuousOn.comp Complex.continuous_ofReal.continuousOn huU))).sub continuousOn_const
+-  have hAint (u : ℝ) (hu : u ∈ I) : ∃ j : ℤ, A u = j*fullTurn := by
+-    obtain ⟨a,ha,he⟩ := opening_real_ratio_positive w v ρ z R x hzim u
+-    have hExp : Complex.exp (o.dlift (u : ℂ)-o.lift (u : ℂ)) = (a : ℂ)*Complex.I := by
+-      rw [Complex.exp_sub,hDg.2.2 _ (huU _ hu),hLg.2.2 _ (huU _ hu),he]
+-    have harg : ArgOf (π/2) ((a : ℂ)*Complex.I) := by
+-      have hci : cis (π/2) = Complex.I := by unfold cis; push_cast; exact Complex.exp_pi_div_two_mul_I
+-      refine ⟨mul_ne_zero (Complex.ofReal_ne_zero.2 ha.ne') Complex.I_ne_zero,?_⟩
+-      rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos ha,Complex.norm_I,mul_one,hci]
+-    have harg' := argOf_exp_im (o.dlift (u : ℂ)-o.lift (u : ℂ))
+-    rw [hExp,Complex.sub_im] at harg'
+-    exact ArcTurn.argOf_sub harg' harg
+-  have h0 : (0 : ℝ) ∈ I := ⟨by linarith,by linarith⟩
+-  have hA0 : A 0 = 0 := by
+-    change (o.dlift 0).im-(o.lift 0).im-π/2 = 0
+-    have hL0 : o.lift 0 = (w : ℂ)*Complex.I := hLg.2.1
+-    have hD0 : o.dlift 0 = (Real.log ‖deriv o.f 0‖ : ℂ)+((w : ℂ)+(π : ℂ)/2)*Complex.I := hDg.2.1
+-    rw [hL0,hD0]
+-    simp <;> ring
+-  intro u hu
+-  have he := connected_turn_constant (X := ℝ) (U := I) (d := A) isPreconnected_Ioo hA hAint hu h0
+-  rw [hA0] at he
+-  exact ⟨hreal _ hu,hcis _ hu,by dsimp [A] at he; linarith⟩
+-
+ end IGBlueprint.Lib.N29_1
+diff --git a/IGBlueprint/Lib/N29_1OpeningBase.lean b/IGBlueprint/Lib/N29_1OpeningBase.lean
+new file mode 100644
+index 0000000..10dfdb1
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_1OpeningBase.lean
+@@ -0,0 +1,156 @@
++import IGBlueprint.DiskWindow
++import QuantumZipper.Proofs.Complex.BasicsCayley
++import SupercriticalConformalCovariance.Reversal.Inverse
++
++/-! Acyclic opening Möbius geometry shared by boundary and interior
++restart tests. Existing declarations retain their original namespaces. -/
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open TopologicalSpace (Opens)
++open scoped Real
++open LQGMetric SupercriticalConformalCovariance QuantumZipper
++
++namespace IGBlueprint.Lib.PlaneTurn
++open IGBlueprint
++
++variable (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
++
++/-- The opening of the turned word, with the same target, radius and anchor. -/
++abbrev before : Opening := ⟨CircleWord.reciprocal w v ρ, z, R, x⟩
++
++theorem sub_star_ne (hz : 0 < z.im) {u : ℂ} (hu : 0 < u.im) : u - star z ≠ 0 := by
++  intro h
++  have := congrArg Complex.im h
++  simp at this
++  linarith
++
++end IGBlueprint.Lib.PlaneTurn
++
++namespace IGBlueprint.Lib.N29_1
++open IGBlueprint
++/-- The inverse of a genuine opening sends its entire finite real bank back
++to the actual real coordinate. -/
++theorem opening_inv_f_real (o : Opening) (hz : 0 < o.z.im) (u : ℝ) :
++    o.f (u : ℂ) ≠ o.poleImage ∧ o.inv (o.f (u : ℂ)) = (u : ℂ) := by
++  have hz0 : o.z ≠ 0 := fun h => by simp [h] at hz
++  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
++  have hden : (u : ℂ)-star o.z ≠ 0 := by
++    intro h
++    have hh := congrArg Complex.im h
++    simp at hh
++    linarith
++  have hzz : o.z ≠ star o.z := by
++    intro h
++    have hh := congrArg Complex.im h
++    simp at hh
++    linarith
++  have himage : o.f (u : ℂ)*((u : ℂ)-star o.z) = o.poleImage*((u : ℂ)-o.z) :=
++    by unfold Opening.f; exact div_mul_cancel₀ _ hden
++  have hne : o.f (u : ℂ) ≠ o.poleImage := by
++    intro h
++    rw [h] at himage
++    have hh := mul_left_cancel₀ hP himage
++    exact hzz (by linear_combination hh)
++  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
++  change o.f (u : ℂ)*star o.z-o.poleImage*o.z = (u : ℂ)*(o.f (u : ℂ)-o.poleImage)
++  linear_combination -himage
++
++/-- The opening Möbius map extends to a conformal bijection from the whole
++upper half-plane onto the full disk, including the image zero of its target. -/
++theorem opening_full_disk (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hz : 0 < z.im) :
++    IsConformalBijection (PlaneTurn.before w v ρ z R x).f (points hWin) (points dWin) := by
++  let o := PlaneTurn.before w v ρ z R x
++  let A := fun u : ℂ => (u-(z.re : ℂ))/(z.im : ℂ)
++  let P := o.poleImage
++  have hz0 : z ≠ 0 := fun h => by simp [h] at hz
++  have hb : (z.im : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hz.ne'
++  have hPnorm : ‖P‖ = 1 := by
++    change ‖cis w*star z/z‖ = 1
++    rw [norm_div,norm_mul,show ‖cis w‖ = 1 from Complex.norm_exp_ofReal_mul_I _,norm_star,one_mul,
++      div_self (norm_ne_zero_iff.2 hz0)]
++  have hP : P ≠ 0 := norm_ne_zero_iff.1 (by rw [hPnorm]; norm_num)
++  have hA : BijOn A QuantumZipper.H QuantumZipper.H := by
++    refine ⟨fun u hu => ?_,fun u hu v hv h => ?_,fun u hu => ?_⟩
++    · change 0 < u.im at hu
++      change 0 < (A u).im
++      dsimp [A]
++      rw [Complex.div_ofReal_im,Complex.sub_im,Complex.ofReal_im,sub_zero]
++      exact div_pos hu hz
++    · dsimp [A] at h
++      have he := (div_left_inj' hb).1 h
++      linear_combination he
++    · refine ⟨u*(z.im : ℂ)+(z.re : ℂ),?_,?_⟩
++      · change 0 < (u*(z.im : ℂ)+(z.re : ℂ)).im
++        simp only [Complex.add_im,Complex.mul_im,Complex.ofReal_im,mul_zero,zero_add,add_zero,Complex.ofReal_re]
++        exact mul_pos (show 0 < u.im from hu) hz
++      · dsimp [A]
++        rw [add_sub_cancel_right,mul_div_cancel_right₀ _ hb]
++  have hrot : BijOn (fun u : ℂ => P*u) D D := by
++    refine ⟨fun u hu => ?_,fun u _ v _ h => mul_left_cancel₀ hP h,fun u hu => ?_⟩
++    · change P*u ∈ ball (0 : ℂ) 1
++      rw [Metric.mem_ball,dist_zero_right,norm_mul,hPnorm,one_mul]
++      exact mem_ball_zero_iff.1 hu
++    · refine ⟨u/P,?_,?_⟩
++      · change u/P ∈ ball (0 : ℂ) 1
++        rw [Metric.mem_ball,dist_zero_right,norm_div,hPnorm,div_one]
++        exact mem_ball_zero_iff.1 hu
++      · change P*(u/P) = u
++        rw [mul_comm,div_mul_cancel₀ _ hP]
++  have hdiff : DifferentiableOn ℂ (fun u => P*CA.cayley (A u)) QuantumZipper.H := by
++    have hC : DifferentiableOn ℂ CA.cayley QuantumZipper.H :=
++      CA.differentiableOn_cayley_Hbar.mono (fun u h => (show 0 < u.im from h).le)
++    have hA' : DifferentiableOn ℂ A QuantumZipper.H := ((differentiable_id.sub_const _).div_const _).differentiableOn
++    exact (hC.comp hA' hA.mapsTo).const_mul _
++  have he : EqOn (fun u => P*CA.cayley (A u)) o.f QuantumZipper.H := by
++    intro u hu
++    have hu0 : u-star z ≠ 0 := PlaneTurn.sub_star_ne z hz hu
++    have h1 : A u+Complex.I ≠ 0 := CA.add_I_ne_zero_of_im_nonneg (show 0 < (A u).im from hA.mapsTo hu).le
++    change P*((A u-Complex.I)/(A u+Complex.I)) = P*(u-z)/(u-star z)
++    dsimp [A] at h1 ⊢
++    have hZ : (z.re : ℂ)+(z.im : ℂ)*Complex.I = z := by apply Complex.ext <;> simp <;> ring
++    have hZs : (z.re : ℂ)-(z.im : ℂ)*Complex.I = star z := by apply Complex.ext <;> simp <;> ring
++    have hn : A u-Complex.I = (u-z)/(z.im : ℂ) := by
++      calc
++        _ = (u-((z.re : ℂ)+(z.im : ℂ)*Complex.I))/(z.im : ℂ) := by dsimp [A]; field_simp [hb]; ring
++        _ = _ := by rw [hZ]
++    have hd : A u+Complex.I = (u-star z)/(z.im : ℂ) := by
++      calc
++        _ = (u-((z.re : ℂ)-(z.im : ℂ)*Complex.I))/(z.im : ℂ) := by dsimp [A]; field_simp [hb]; ring
++        _ = _ := by rw [hZs]
++    rw [hn,hd,div_div_div_cancel_right₀ hb,mul_div_assoc]
++    rfl
++  have hdisk : points dWin = D := isOpen_ball.interior_eq
++  have hhalf : points hWin = QuantumZipper.H := rfl
++  rw [hhalf,hdisk]
++  exact ⟨hdiff.congr he.symm,(hrot.comp (CA.bijOn_cayley_H.comp hA)).congr he⟩
++
++end IGBlueprint.Lib.N29_1
++
++namespace IGBlueprint.Lib.N28_3
++open IGBlueprint IGBlueprint.Lib.N29_1
++
++/-- The literal inverse rational map is the inverse on the disk. -/
++theorem opening_inv_f_inside (o : Opening) (hz : 0 < o.z.im) {u : ℂ} (hu : 0 < u.im) :
++    o.f u ≠ o.poleImage ∧ o.inv (o.f u) = u := by
++  have hz0 : o.z ≠ 0 := fun h => by rw [h,Complex.zero_im] at hz; exact (lt_irrefl _ hz)
++  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
++  have hden := PlaneTurn.sub_star_ne o.z hz hu
++  have hzz : o.z ≠ star o.z := by
++    intro h
++    have hh := congrArg Complex.im h
++    simp at hh
++    linarith
++  have himage : o.f u*(u-star o.z) = o.poleImage*(u-o.z) := by
++    unfold Opening.f
++    exact div_mul_cancel₀ _ hden
++  have hne : o.f u ≠ o.poleImage := by
++    intro h
++    rw [h] at himage
++    have hh := mul_left_cancel₀ hP himage
++    exact hzz (by linear_combination hh)
++  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
++  change o.f u*star o.z-o.poleImage*o.z = u*(o.f u-o.poleImage)
++  linear_combination -himage
++
++end IGBlueprint.Lib.N28_3
+diff --git a/IGBlueprint/Lib/N29_1OpeningCalibratedMean.lean b/IGBlueprint/Lib/N29_1OpeningCalibratedMean.lean
+index b1eaa16..956a42e 100644
+--- a/IGBlueprint/Lib/N29_1OpeningCalibratedMean.lean
++++ b/IGBlueprint/Lib/N29_1OpeningCalibratedMean.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningMeanBase
+ import IGBlueprint.Lib.N29_1OpeningGap
+ import IGBlueprint.Lib.N29_1BankIntegral
+ 
+@@ -9,128 +10,4 @@ open scoped Real
+ namespace IGBlueprint.Lib.N29_1
+ open IGBlueprint N29_2
+ 
+-/-- Points of the anchoring interval lie on the same side of zero as the anchor,
+-and their absolute values lie in the prescribed open annulus. -/
+-theorem anchor_interval_sign {o : Opening} (hv : o.valid) {u : ℝ} (hu : u ∈ o.interval) :
+-    |u| ∈ Ioo (3*o.R/2) (2*o.R) ∧ (u < 0 ↔ o.x < 0) := by
+-  obtain ⟨hI,hδ,-⟩ := BankTest.bump_spec hv
+-  rw [hI] at hu
+-  have hu' := hδ.2 u ⟨hu.1.le,hu.2.le⟩
+-  have hno : (0 : ℝ) ∉ o.interval := by
+-    intro h
+-    rw [hI] at h
+-    have hzero := (hδ.2 0 ⟨h.1.le,h.2.le⟩).1.1
+-    rw [abs_zero] at hzero
+-    linarith [hv.2.1]
+-  have hx : o.x ∈ o.interval := by rw [hI]; exact ⟨by linarith [hδ.1],by linarith [hδ.1]⟩
+-  refine ⟨hu'.1,⟨fun hh => ?_,fun hh => ?_⟩⟩
+-  · by_contra! h
+-    apply hno
+-    rw [hI] at hx ⊢
+-    exact ⟨hu.1.trans_le hh.le,lt_of_le_of_lt h hx.2⟩
+-  · by_contra! h
+-    apply hno
+-    rw [hI] at hx ⊢
+-    exact ⟨hx.1.trans_le hh.le,lt_of_le_of_lt h hu.2⟩
+-
+-/-- At an unforced anchor the regular reciprocal disk mean, with the two
+-normalized opening logarithms, has exactly the bare chordal bank height. -/
+-theorem opening_real_mean_eq {p : Seed} (hp : p.good) (U X : ℝ) (hX : X ∈ Icc 0 fullTurn)
+-    (z : ℂ) (R x : ℝ) {u : ℝ}
+-    (hv : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).valid)
+-    (hu : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).unforced)
+-    (hmem : u ∈ (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).interval) :
+-    let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
+-    o.a.harmonic p.q p.C (o.f (u : ℂ)) + o.correction p.q p.b (u : ℂ) = o.word.heights p.q o.x := by
+-  intro o
+-  have hR := hv.2.1
+-  have hz := hv.2.2.1
+-  have hx := hv.2.2.2.2.1
+-  obtain ⟨ha,hsign⟩ := anchor_interval_sign hv hmem
+-  have huI : u ∈ Ioo (-(3*R)) (3*R) := by
+-    have h : |u| < 3*R := ha.2.trans (by change 2*R < 3*R; linarith)
+-    exact abs_lt.1 h
+-  let θ := (o.lift (u : ℂ)).im+U
+-  obtain ⟨hmono,h0,hgap⟩ := opening_real_gap (-U) (-(U+X)) p.ρ z R x hR hz
+-  obtain ⟨hreal,hcis,hder⟩ := opening_real_arguments (-U) (-(U+X)) p.ρ z R x hR hz u huI
+-  obtain ⟨hpiv,hpiv'⟩ := opening_pivot_spec (-U) (-(U+X)) p.ρ z R x (by linarith)
+-  have hθgap : θ ∈ Ioo (o.pivot-fullTurn) o.pivot := by simpa only [θ,sub_neg_eq_add] using hgap u huI
+-  have h0I : (0 : ℝ) ∈ Ioo (-(3*R)) (3*R) := ⟨by linarith,by linarith⟩
+-  have hθpos : 0 < u → 0 < θ := by
+-    intro hh
+-    have h := hmono h0I huI hh
+-    rw [h0] at h
+-    simpa only [θ,sub_neg_eq_add] using h
+-  have hθneg : u < 0 → θ < 0 := by
+-    intro hh
+-    have h := hmono huI h0I hh
+-    rw [h0] at h
+-    simpa only [θ,sub_neg_eq_add] using h
+-  have hcut : o.a.gap (0 : Fin 1) = fullTurn-X := by
+-    change -(U+X)+2*π*((1 : ℤ) : ℝ)-(-U) = _
+-    unfold fullTurn
+-    push_cast
+-    ring
+-  have hcutne : fullTurn-X ≠ o.pivot := by
+-    intro he
+-    have hmark := hv.2.2.2.1 (0 : Fin 1)
+-    change cis (-(U+X)) ≠ o.poleImage at hmark
+-    apply hmark
+-    rw [← hpiv',← he,show -U+(fullTurn-X) = -(U+X)+fullTurn by ring]
+-    unfold fullTurn
+-    rw [N21_2.cis_add,show cis (2*π) = 1 by simpa using N21_2.cis_int 1,mul_one]
+-  have hcoef : o.a.strength p.q-chi p.q = p.r/fullTurn := by
+-    unfold CircleWord.strength CircleWord.total
+-    change chi p.q + (2 + (∑ i : Fin 1, p.ρ))/(2*Real.sqrt p.q)-chi p.q = _
+-    simp only [Fin.sum_univ_one]
+-    rw [PlaneTurn.r_eq]
+-    unfold fullTurn
+-    field_simp [Real.pi_ne_zero,(Real.sqrt_pos.2 hp.1).ne']
+-    ring
+-  have ho : o.a = CircleWord.reciprocal (-U) (-(U+X)) p.ρ := rfl
+-  have hcorr : o.correction p.q p.b (u : ℂ) = p.r/fullTurn*(o.lift (u : ℂ)).im-chi p.q*(π/2) := by
+-    unfold Opening.correction
+-    rw [hreal,hder]
+-    linear_combination ((o.lift (u : ℂ)).im)*hcoef
+-  rw [hcorr,heights_at_unforced hu]
+-  have hq := Real.sqrt_pos.2 hp.1
+-  by_cases hxneg : x < 0
+-  · have huneg : u < 0 := hsign.mpr hxneg
+-    have hθn := hθneg huneg
+-    have hcutlt : fullTurn-X < o.pivot := by
+-      refine lt_of_le_of_ne (le_of_not_gt fun hh => (not_lt_of_ge hxneg.le) ((hu (0 : Fin 1)).2 (by rwa [hcut]))) hcutne
+-    have hgap' : θ+fullTurn ∈ Ioo 0 fullTurn := ⟨by linarith [hθgap.1,hpiv.1],by linarith⟩
+-    have hside : fullTurn-X < θ+fullTurn := by linarith [hθgap.1]
+-    have hf : o.f (u : ℂ) = cis (θ+fullTurn-U) := by
+-      rw [hcis,show θ+fullTurn-U = (o.lift (u : ℂ)).im+fullTurn by dsimp [θ]; ring]
+-      unfold fullTurn
+-      rw [N21_2.cis_add,show cis (2*π) = 1 by simpa using N21_2.cis_int 1,mul_one]
+-    rw [ho,hf,reciprocal_boundary_mean hp U X hX hgap' (ne_of_gt hside),if_neg (not_lt_of_gt hside),if_pos hxneg]
+-    rw [show lam p.q = π/Real.sqrt p.q from rfl]
+-    unfold Seed.C Seed.σ
+-    rw [PlaneTurn.r_eq]
+-    unfold fullTurn at *
+-    dsimp only [θ]
+-    field_simp [hq.ne',Real.pi_ne_zero]
+-    ring
+-  · have hup : 0 < u := by
+-      have h := ha.1
+-      have hn : ¬u < 0 := fun hu' => hxneg (hsign.mp hu')
+-      rw [abs_of_nonneg (le_of_not_gt hn)] at h
+-      linarith
+-    have hθp := hθpos hup
+-    have hcutgt : o.pivot < fullTurn-X := by
+-      refine lt_of_le_of_ne (le_of_not_gt fun hh => hxneg ((hu (0 : Fin 1)).1 (by rwa [hcut]))) hcutne.symm
+-    have hgap' : θ ∈ Ioo 0 fullTurn := ⟨hθp,hθgap.2.trans hpiv.2⟩
+-    have hside : θ < fullTurn-X := hθgap.2.trans hcutgt
+-    have hf : o.f (u : ℂ) = cis (θ-U) := by rw [hcis]; congr 1; dsimp [θ]; ring
+-    rw [ho,hf,reciprocal_boundary_mean hp U X hX hgap' hside.ne,if_pos hside,if_neg hxneg]
+-    rw [show lam p.q = π/Real.sqrt p.q from rfl]
+-    unfold Seed.C Seed.σ
+-    rw [PlaneTurn.r_eq]
+-    unfold fullTurn at *
+-    dsimp only [θ]
+-    field_simp [hq.ne',Real.pi_ne_zero]
+-    ring
+-
+ end IGBlueprint.Lib.N29_1
+diff --git a/IGBlueprint/Lib/N29_1OpeningClearance.lean b/IGBlueprint/Lib/N29_1OpeningClearance.lean
+index f7f05f5..44deeb8 100644
+--- a/IGBlueprint/Lib/N29_1OpeningClearance.lean
++++ b/IGBlueprint/Lib/N29_1OpeningClearance.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.Lib.N29_1OpeningBank
+ import IGBlueprint.Lib.N29_2FieldIndex
+ import IGBlueprint.Lib.N29_1V
+@@ -10,33 +11,6 @@ open scoped Real
+ namespace IGBlueprint.Lib.N29_1
+ open IGBlueprint N29_2
+ 
+-/-- The inverse of a genuine opening sends its entire finite real bank back
+-to the actual real coordinate. -/
+-theorem opening_inv_f_real (o : Opening) (hz : 0 < o.z.im) (u : ℝ) :
+-    o.f (u : ℂ) ≠ o.poleImage ∧ o.inv (o.f (u : ℂ)) = (u : ℂ) := by
+-  have hz0 : o.z ≠ 0 := fun h => by simp [h] at hz
+-  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
+-  have hden : (u : ℂ)-star o.z ≠ 0 := by
+-    intro h
+-    have hh := congrArg Complex.im h
+-    simp at hh
+-    linarith
+-  have hzz : o.z ≠ star o.z := by
+-    intro h
+-    have hh := congrArg Complex.im h
+-    simp at hh
+-    linarith
+-  have himage : o.f (u : ℂ)*((u : ℂ)-star o.z) = o.poleImage*((u : ℂ)-o.z) :=
+-    by unfold Opening.f; exact div_mul_cancel₀ _ hden
+-  have hne : o.f (u : ℂ) ≠ o.poleImage := by
+-    intro h
+-    rw [h] at himage
+-    have hh := mul_left_cancel₀ hP himage
+-    exact hzz (by linear_combination hh)
+-  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
+-  change o.f (u : ℂ)*star o.z-o.poleImage*o.z = (u : ℂ)*(o.f (u : ℂ)-o.poleImage)
+-  linear_combination -himage
+-
+ /-- The real opening bank has no driver point away from zero. -/
+ theorem opening_f_ne_driver {w v ρ : ℝ} {z : ℂ} {R x u : ℝ} (hz : 0 < z.im) (hu : u ≠ 0) :
+     (PlaneTurn.before w v ρ z R x).f (u : ℂ) ≠ cis w := by
+diff --git a/IGBlueprint/Lib/N29_1OpeningDiskChart.lean b/IGBlueprint/Lib/N29_1OpeningDiskChart.lean
+index 3d9acab..b178404 100644
+--- a/IGBlueprint/Lib/N29_1OpeningDiskChart.lean
++++ b/IGBlueprint/Lib/N29_1OpeningDiskChart.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.Lib.N29_1OpeningClearance
+ import IGBlueprint.Lib.N29_1TestTransport
+ 
+@@ -11,73 +12,4 @@ open IGBlueprint LQGMetric SupercriticalConformalCovariance
+ open QuantumZipper
+ open scoped Real
+ 
+-/-- The opening Möbius map extends to a conformal bijection from the whole
+-upper half-plane onto the full disk, including the image zero of its target. -/
+-theorem opening_full_disk (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hz : 0 < z.im) :
+-    IsConformalBijection (PlaneTurn.before w v ρ z R x).f (points hWin) (points dWin) := by
+-  let o := PlaneTurn.before w v ρ z R x
+-  let A := fun u : ℂ => (u-(z.re : ℂ))/(z.im : ℂ)
+-  let P := o.poleImage
+-  have hz0 : z ≠ 0 := fun h => by simp [h] at hz
+-  have hb : (z.im : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hz.ne'
+-  have hPnorm : ‖P‖ = 1 := by
+-    change ‖cis w*star z/z‖ = 1
+-    rw [norm_div,norm_mul,show ‖cis w‖ = 1 from Complex.norm_exp_ofReal_mul_I _,norm_star,one_mul,
+-      div_self (norm_ne_zero_iff.2 hz0)]
+-  have hP : P ≠ 0 := norm_ne_zero_iff.1 (by rw [hPnorm]; norm_num)
+-  have hA : BijOn A QuantumZipper.H QuantumZipper.H := by
+-    refine ⟨fun u hu => ?_,fun u hu v hv h => ?_,fun u hu => ?_⟩
+-    · change 0 < u.im at hu
+-      change 0 < (A u).im
+-      dsimp [A]
+-      rw [Complex.div_ofReal_im,Complex.sub_im,Complex.ofReal_im,sub_zero]
+-      exact div_pos hu hz
+-    · dsimp [A] at h
+-      have he := (div_left_inj' hb).1 h
+-      linear_combination he
+-    · refine ⟨u*(z.im : ℂ)+(z.re : ℂ),?_,?_⟩
+-      · change 0 < (u*(z.im : ℂ)+(z.re : ℂ)).im
+-        simp only [Complex.add_im,Complex.mul_im,Complex.ofReal_im,mul_zero,zero_add,add_zero,Complex.ofReal_re]
+-        exact mul_pos (show 0 < u.im from hu) hz
+-      · dsimp [A]
+-        rw [add_sub_cancel_right,mul_div_cancel_right₀ _ hb]
+-  have hrot : BijOn (fun u : ℂ => P*u) D D := by
+-    refine ⟨fun u hu => ?_,fun u _ v _ h => mul_left_cancel₀ hP h,fun u hu => ?_⟩
+-    · change P*u ∈ ball (0 : ℂ) 1
+-      rw [Metric.mem_ball,dist_zero_right,norm_mul,hPnorm,one_mul]
+-      exact mem_ball_zero_iff.1 hu
+-    · refine ⟨u/P,?_,?_⟩
+-      · change u/P ∈ ball (0 : ℂ) 1
+-        rw [Metric.mem_ball,dist_zero_right,norm_div,hPnorm,div_one]
+-        exact mem_ball_zero_iff.1 hu
+-      · change P*(u/P) = u
+-        rw [mul_comm,div_mul_cancel₀ _ hP]
+-  have hdiff : DifferentiableOn ℂ (fun u => P*CA.cayley (A u)) QuantumZipper.H := by
+-    have hC : DifferentiableOn ℂ CA.cayley QuantumZipper.H :=
+-      CA.differentiableOn_cayley_Hbar.mono (fun u h => (show 0 < u.im from h).le)
+-    have hA' : DifferentiableOn ℂ A QuantumZipper.H := ((differentiable_id.sub_const _).div_const _).differentiableOn
+-    exact (hC.comp hA' hA.mapsTo).const_mul _
+-  have he : EqOn (fun u => P*CA.cayley (A u)) o.f QuantumZipper.H := by
+-    intro u hu
+-    have hu0 : u-star z ≠ 0 := PlaneTurn.sub_star_ne z hz hu
+-    have h1 : A u+Complex.I ≠ 0 := CA.add_I_ne_zero_of_im_nonneg (show 0 < (A u).im from hA.mapsTo hu).le
+-    change P*((A u-Complex.I)/(A u+Complex.I)) = P*(u-z)/(u-star z)
+-    dsimp [A] at h1 ⊢
+-    have hZ : (z.re : ℂ)+(z.im : ℂ)*Complex.I = z := by apply Complex.ext <;> simp <;> ring
+-    have hZs : (z.re : ℂ)-(z.im : ℂ)*Complex.I = star z := by apply Complex.ext <;> simp <;> ring
+-    have hn : A u-Complex.I = (u-z)/(z.im : ℂ) := by
+-      calc
+-        _ = (u-((z.re : ℂ)+(z.im : ℂ)*Complex.I))/(z.im : ℂ) := by dsimp [A]; field_simp [hb]; ring
+-        _ = _ := by rw [hZ]
+-    have hd : A u+Complex.I = (u-star z)/(z.im : ℂ) := by
+-      calc
+-        _ = (u-((z.re : ℂ)-(z.im : ℂ)*Complex.I))/(z.im : ℂ) := by dsimp [A]; field_simp [hb]; ring
+-        _ = _ := by rw [hZs]
+-    rw [hn,hd,div_div_div_cancel_right₀ hb,mul_div_assoc]
+-    rfl
+-  have hdisk : points dWin = D := isOpen_ball.interior_eq
+-  have hhalf : points hWin = QuantumZipper.H := rfl
+-  rw [hhalf,hdisk]
+-  exact ⟨hdiff.congr he.symm,(hrot.comp (CA.bijOn_cayley_H.comp hA)).congr he⟩
+-
+ end IGBlueprint.Lib.N29_1
+diff --git a/IGBlueprint/Lib/N29_1OpeningGap.lean b/IGBlueprint/Lib/N29_1OpeningGap.lean
+index eb135b8..4967dd9 100644
+--- a/IGBlueprint/Lib/N29_1OpeningGap.lean
++++ b/IGBlueprint/Lib/N29_1OpeningGap.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningMeanBase
+ import IGBlueprint.Lib.N29_1OpeningClearance
+ import IGBlueprint.Lib.N29_1HarmonicBank
+ import IGBlueprint.Lib.N29_1S
+@@ -10,89 +11,4 @@ open scoped Real
+ namespace IGBlueprint.Lib.N29_1
+ open IGBlueprint
+ 
+-/-- The real pivot is the unique cut-order angle of the finite chart's pole image. -/
+-theorem opening_pivot_spec (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hz : 0 < z.im) :
+-    let o := PlaneTurn.before w v ρ z R x
+-    o.pivot ∈ Ioo 0 fullTurn ∧ cis (w+o.pivot) = o.poleImage := by
+-  intro o
+-  have hz0 : z ≠ 0 := fun h => by simp [h] at hz
+-  have hnorm : ‖o.poleImage‖ = 1 := by
+-    change ‖cis w * star z / z‖ = 1
+-    rw [norm_div,norm_mul,show ‖cis w‖ = 1 from Complex.norm_exp_ofReal_mul_I _,norm_star,one_mul,
+-      div_self (norm_ne_zero_iff.2 hz0)]
+-  have hcis : cis (Complex.arg o.poleImage) = o.poleImage := by
+-    have h := Complex.norm_mul_exp_arg_mul_I o.poleImage
+-    rwa [hnorm,Complex.ofReal_one,one_mul] at h
+-  have hne : o.poleImage ≠ cis w := by
+-    intro h
+-    change cis w*star z/z = cis w at h
+-    have h' := mul_left_cancel₀ (Complex.exp_ne_zero ((w : ℂ)*Complex.I)) ((div_eq_iff hz0).1 h)
+-    have h'' := congrArg Complex.im h'
+-    simp at h''
+-    linarith
+-  have hne' : cis (Complex.arg o.poleImage-w) ≠ 1 := by
+-    intro h
+-    have hh := congrArg (fun u : ℂ => cis w*u) h
+-    rw [← N21_2.cis_add,show w+(Complex.arg o.poleImage-w) = Complex.arg o.poleImage by ring,
+-      hcis,mul_one] at hh
+-    exact hne hh
+-  obtain ⟨k,hk⟩ := N21_1.exists_window hne'
+-  refine Classical.epsilon_spec (p := fun y => y ∈ Ioo 0 fullTurn ∧ cis (w+y) = o.poleImage) ?_
+-  refine ⟨Complex.arg o.poleImage-w-2*π*k,hk,?_⟩
+-  rw [show w+(Complex.arg o.poleImage-w-2*π*k) = Complex.arg o.poleImage-2*π*k by ring,
+-    N21_1.cis_sub_int,hcis]
+-
+-/-- The normalized real opening angle is strictly increasing and never passes
+-through the pole cut. -/
+-theorem opening_real_gap (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R) (hz : 8*R < z.im) :
+-    let o := PlaneTurn.before w v ρ z R x
+-    let θ := fun u : ℝ => (o.lift (u : ℂ)).im-w
+-    StrictMonoOn θ (Ioo (-(3*R)) (3*R)) ∧ θ 0 = 0 ∧
+-      ∀ u ∈ Ioo (-(3*R)) (3*R), θ u ∈ Ioo (o.pivot-fullTurn) o.pivot := by
+-  intro o θ
+-  let I := Ioo (-(3*R)) (3*R)
+-  let U := ball (0 : ℂ) (3*R)
+-  have hI0 : (0 : ℝ) ∈ I := ⟨by linarith,by linarith⟩
+-  have huU (u : ℝ) (hu : u ∈ I) : (u : ℂ) ∈ U := by
+-    rw [Metric.mem_ball,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_lt]
+-    exact hu
+-  obtain ⟨hL,hD⟩ := opening_log_specs w v ρ z R x hR hz
+-  have hθc : ContinuousOn θ I :=
+-    (Complex.continuous_im.comp_continuousOn (hL.1.continuousOn.comp Complex.continuous_ofReal.continuousOn huU)).sub continuousOn_const
+-  have hθ0 : θ 0 = 0 := by dsimp [θ]; rw [hL.2.1]; simp
+-  have hθd (u : ℝ) (hu : u ∈ I) : 0 < deriv θ u := by
+-    have hu' := Metric.isOpen_ball.mem_nhds (huU u hu)
+-    have hd := (hL.1.differentiableAt hu').hasDerivAt
+-    have he := hd.cexp.congr_of_eventuallyEq (eventuallyEq_of_mem hu' fun a ha => (hL.2.2 a ha).symm)
+-    have hEq := he.deriv
+-    rw [hL.2.2 _ (huU u hu)] at hEq
+-    obtain ⟨a,ha,har⟩ := opening_real_ratio_positive w v ρ z R x (show 0 < z.im by linarith) u
+-    have hfne : o.f (u : ℂ) ≠ 0 := by rw [← hL.2.2 _ (huU u hu)]; exact Complex.exp_ne_zero _
+-    change deriv o.f (u : ℂ) = o.f (u : ℂ)*deriv o.lift (u : ℂ) at hEq
+-    change deriv o.f (u : ℂ)/o.f (u : ℂ) = (a : ℂ)*Complex.I at har
+-    rw [hEq,mul_comm (o.f (u : ℂ)),mul_div_cancel_right₀ _ hfne] at har
+-    have hReal := hd.comp_ofReal
+-    have hθ := (N29_1.hasDerivAt_im hReal).sub_const w
+-    rw [hθ.deriv,har]
+-    simpa using ha
+-  have hmono : StrictMonoOn θ I := strictMonoOn_of_deriv_pos (convex_Ioo _ _) hθc
+-    (fun u hu => hθd u (interior_subset hu))
+-  obtain ⟨hp,hp'⟩ := opening_pivot_spec w v ρ z R x (show 0 < z.im by linarith)
+-  have hskip (u : ℝ) (hu : u ∈ I) : θ u ≠ o.pivot ∧ θ u ≠ o.pivot-fullTurn := by
+-    have hcis := (opening_real_arguments w v ρ z R x hR hz u hu).2.1
+-    have hne := (opening_inv_f_real o (show 0 < o.z.im by dsimp [o,PlaneTurn.before]; linarith) u).1
+-    have hangle : o.f (u : ℂ) = cis (w+θ u) := by rw [hcis]; congr 1; dsimp [θ]; ring
+-    refine ⟨fun h => hne (by rw [hangle,h,hp']),fun h => hne (by
+-      rw [hangle,h,show w+(o.pivot-fullTurn) = w+o.pivot-2*π by unfold fullTurn; ring,
+-        PlaneTurn.cis_sub_two_pi,hp'])⟩
+-  have hpre := isPreconnected_Ioo.image θ hθc
+-  have h0im : (0 : ℝ) ∈ θ '' I := ⟨0,hI0,hθ0⟩
+-  refine ⟨hmono,hθ0,fun u hu => ⟨?_,?_⟩⟩
+-  · by_contra! hn
+-    obtain ⟨v,hv,hv'⟩ := hpre.Icc_subset (mem_image_of_mem θ hu) h0im ⟨hn,sub_nonpos.2 hp.2.le⟩
+-    exact (hskip v hv).2 hv'
+-  · by_contra! hn
+-    obtain ⟨v,hv,hv'⟩ := hpre.Icc_subset h0im (mem_image_of_mem θ hu) ⟨hp.1.le,hn⟩
+-    exact (hskip v hv).1 hv'
+-
+ end IGBlueprint.Lib.N29_1
+diff --git a/IGBlueprint/Lib/N29_1OpeningMeanBase.lean b/IGBlueprint/Lib/N29_1OpeningMeanBase.lean
+new file mode 100644
+index 0000000..8756427
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_1OpeningMeanBase.lean
+@@ -0,0 +1,356 @@
++import IGBlueprint.Lib.N29_1TurnConstant
++import IGBlueprint.Lib.N29_1OpeningBase
++import IGBlueprint.Lib.N29_1ArgExp
++import IGBlueprint.Lib.N29_1HarmonicBank
++import IGBlueprint.Lib.N29_1S
++import IGBlueprint.Lib.N29_2BankWindow
++import IGBlueprint.Lib.ArcTurn
++import IGBlueprint.Lib.PlaneAlignment
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped Real
++namespace IGBlueprint.Lib.N29_1
++open IGBlueprint
++
++/-- The two tip-normalized logarithms satisfy their original analytic specifications. -/
++theorem opening_log_specs (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R) (hz : 8*R < z.im) :
++    let o := PlaneTurn.before w v ρ z R x
++    let U := Metric.ball (0 : ℂ) (3*R)
++    (DifferentiableOn ℂ o.lift U ∧ o.lift 0 = (w : ℂ)*Complex.I ∧
++      ∀ u ∈ U, Complex.exp (o.lift u) = o.f u) ∧
++    (DifferentiableOn ℂ o.dlift U ∧ o.dlift 0 = (Real.log ‖deriv o.f 0‖ : ℂ)+((w : ℂ)+(π : ℂ)/2)*Complex.I ∧
++      ∀ u ∈ U, Complex.exp (o.dlift u) = deriv o.f u) := by
++  intro o U
++  obtain ⟨⟨g,hg⟩,⟨d,hd⟩⟩ := PlaneTurn.logsExist w v ρ z R x hR hz
++  constructor
++  · exact Classical.epsilon_spec (p := fun l : ℂ → ℂ => DifferentiableOn ℂ l U ∧ l 0 = (w : ℂ)*Complex.I ∧
++        ∀ u ∈ U, Complex.exp (l u) = o.f u) ⟨g,hg⟩
++  · exact Classical.epsilon_spec (p := fun l : ℂ → ℂ => DifferentiableOn ℂ l U ∧
++        l 0 = (Real.log ‖deriv o.f 0‖ : ℂ)+((w : ℂ)+(π : ℂ)/2)*Complex.I ∧
++        ∀ u ∈ U, Complex.exp (l u) = deriv o.f u) ⟨d,hd⟩
++
++/-- The derivative divided by the boundary value is a positive imaginary multiple. -/
++theorem opening_real_ratio_positive (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hzim : 0 < z.im) (u : ℝ) :
++    let o := PlaneTurn.before w v ρ z R x
++    ∃ a > (0 : ℝ), deriv o.f (u : ℂ) / o.f (u : ℂ) = (a : ℂ)*Complex.I := by
++  intro o
++  have hz0 : z ≠ 0 := fun h => by simp [h] at hzim
++  have hzn : (u : ℂ)-z ≠ 0 := by
++    intro h
++    have he := congrArg Complex.im h
++    simp at he
++    linarith
++  have hczn : (u : ℂ)-star z ≠ 0 := by
++    intro h
++    have he := congrArg Complex.im h
++    simp at he
++    linarith
++  have hP : Complex.exp (w*Complex.I)*star z/z ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
++  have hf : o.f (u : ℂ) = Complex.exp (w*Complex.I)*star z/z*((u : ℂ)-z)/((u : ℂ)-star z) := rfl
++  have hd := (PlaneTurn.hasDerivAt_f w v ρ z R x (hczn)).deriv
++  change deriv o.f (u : ℂ) = _ at hd
++  let a := 2*z.im/Complex.normSq ((u : ℂ)-z)
++  have ha : 0 < a := div_pos (by positivity) (Complex.normSq_pos.2 (hzn))
++  refine ⟨a,ha,?_⟩
++  have hconj : (u : ℂ)-star z = star ((u : ℂ)-z) := by simp
++  have hdiff : z-star z = 2*z.im*Complex.I := by apply Complex.ext <;> simp <;> ring
++  rw [hf,hd,div_div_eq_mul_div,hdiff]
++  have he : ((u : ℂ)-z)*((u : ℂ)-star z) = (Complex.normSq ((u : ℂ)-z) : ℂ) := by
++    rw [hconj]; exact Complex.mul_conj _
++  dsimp [a]
++  push_cast
++  rw [← he]
++  field_simp [hP,hzn,hczn,hz0]
++  ring
++  change (z.im : ℂ)*(u : ℂ)*((u : ℂ)-star z)⁻¹ - (z.im : ℂ)*star z*((u : ℂ)-star z)⁻¹ = (z.im : ℂ)
++  rw [← sub_mul,← mul_sub,mul_assoc,mul_inv_cancel₀ hczn,mul_one]
++
++/-- In a reciprocal opening the real bank maps to the unit circle. Its derivative
++is a positive multiple of i times the boundary value, so the two normalized real
++argument lifts differ by π/2 throughout the real interval of the opening ball. -/
++theorem opening_real_arguments (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R) (hz : 8*R < z.im) :
++    let o := PlaneTurn.before w v ρ z R x
++    ∀ u ∈ Ioo (-(3*R)) (3*R), (o.lift (u : ℂ)).re = 0 ∧
++      o.f (u : ℂ) = cis (o.lift (u : ℂ)).im ∧
++      (o.dlift (u : ℂ)).im = (o.lift (u : ℂ)).im+π/2 := by
++  intro o
++  let U := Metric.ball (0 : ℂ) (3*R)
++  let I := Ioo (-(3*R)) (3*R)
++  obtain ⟨hLg,hDg⟩ := opening_log_specs w v ρ z R x hR hz
++  have huU (u : ℝ) (hu : u ∈ I) : (u : ℂ) ∈ U := by
++    rw [Metric.mem_ball,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_lt]
++    exact hu
++  have hz0 : z ≠ 0 := fun h => by simp [h] at hz; linarith
++  have hzim : 0 < z.im := by linarith
++  have hzn (u : ℝ) : (u : ℂ)-z ≠ 0 := by
++    intro h
++    have he := congrArg Complex.im h
++    simp at he
++    linarith
++  have hczn (u : ℝ) : (u : ℂ)-star z ≠ 0 := by
++    intro h
++    have he := congrArg Complex.im h
++    simp at he
++    linarith
++  have hnorm (u : ℝ) : ‖o.f (u : ℂ)‖ = 1 := by
++    rw [show o.f (u : ℂ) = Complex.exp (w*Complex.I)*star z/z*((u : ℂ)-z)/((u : ℂ)-star z) from rfl]
++    rw [norm_div,norm_mul,norm_div,norm_mul,Complex.norm_exp_ofReal_mul_I,norm_star,one_mul,div_self (norm_ne_zero_iff.2 hz0),one_mul]
++    have he : (u : ℂ)-star z = star ((u : ℂ)-z) := by simp
++    rw [he,norm_star,div_self (norm_ne_zero_iff.2 (hzn u))]
++  have hreal (u : ℝ) (hu : u ∈ I) : (o.lift (u : ℂ)).re = 0 := by
++    have he := congrArg norm (hLg.2.2 _ (huU u hu))
++    rw [Complex.norm_exp,hnorm] at he
++    exact (Real.exp_eq_one_iff _).1 he
++  have hcis (u : ℝ) (hu : u ∈ I) : o.f (u : ℂ) = cis (o.lift (u : ℂ)).im := by
++    rw [← hLg.2.2 _ (huU u hu)]
++    unfold cis
++    congr 1
++    apply Complex.ext
++    · change (o.lift (u : ℂ)).re = _
++      simp [hreal u hu]
++    · change (o.lift (u : ℂ)).im = _
++      simp
++  let A := fun u : ℝ => (o.dlift (u : ℂ)).im-(o.lift (u : ℂ)).im-π/2
++  have hA : ContinuousOn A I := ((Complex.continuous_im.comp_continuousOn (hDg.1.continuousOn.comp
++    Complex.continuous_ofReal.continuousOn huU)).sub (Complex.continuous_im.comp_continuousOn
++    (hLg.1.continuousOn.comp Complex.continuous_ofReal.continuousOn huU))).sub continuousOn_const
++  have hAint (u : ℝ) (hu : u ∈ I) : ∃ j : ℤ, A u = j*fullTurn := by
++    obtain ⟨a,ha,he⟩ := opening_real_ratio_positive w v ρ z R x hzim u
++    have hExp : Complex.exp (o.dlift (u : ℂ)-o.lift (u : ℂ)) = (a : ℂ)*Complex.I := by
++      rw [Complex.exp_sub,hDg.2.2 _ (huU _ hu),hLg.2.2 _ (huU _ hu),he]
++    have harg : ArgOf (π/2) ((a : ℂ)*Complex.I) := by
++      have hci : cis (π/2) = Complex.I := by unfold cis; push_cast; exact Complex.exp_pi_div_two_mul_I
++      refine ⟨mul_ne_zero (Complex.ofReal_ne_zero.2 ha.ne') Complex.I_ne_zero,?_⟩
++      rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos ha,Complex.norm_I,mul_one,hci]
++    have harg' := argOf_exp_im (o.dlift (u : ℂ)-o.lift (u : ℂ))
++    rw [hExp,Complex.sub_im] at harg'
++    exact ArcTurn.argOf_sub harg' harg
++  have h0 : (0 : ℝ) ∈ I := ⟨by linarith,by linarith⟩
++  have hA0 : A 0 = 0 := by
++    change (o.dlift 0).im-(o.lift 0).im-π/2 = 0
++    have hL0 : o.lift 0 = (w : ℂ)*Complex.I := hLg.2.1
++    have hD0 : o.dlift 0 = (Real.log ‖deriv o.f 0‖ : ℂ)+((w : ℂ)+(π : ℂ)/2)*Complex.I := hDg.2.1
++    rw [hL0,hD0]
++    simp <;> ring
++  intro u hu
++  have he := connected_turn_constant (X := ℝ) (U := I) (d := A) isPreconnected_Ioo hA hAint hu h0
++  rw [hA0] at he
++  exact ⟨hreal _ hu,hcis _ hu,by dsimp [A] at he; linarith⟩
++
++/-- The real pivot is the unique cut-order angle of the finite chart's pole image. -/
++theorem opening_pivot_spec (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hz : 0 < z.im) :
++    let o := PlaneTurn.before w v ρ z R x
++    o.pivot ∈ Ioo 0 fullTurn ∧ cis (w+o.pivot) = o.poleImage := by
++  intro o
++  have hz0 : z ≠ 0 := fun h => by simp [h] at hz
++  have hnorm : ‖o.poleImage‖ = 1 := by
++    change ‖cis w * star z / z‖ = 1
++    rw [norm_div,norm_mul,show ‖cis w‖ = 1 from Complex.norm_exp_ofReal_mul_I _,norm_star,one_mul,
++      div_self (norm_ne_zero_iff.2 hz0)]
++  have hcis : cis (Complex.arg o.poleImage) = o.poleImage := by
++    have h := Complex.norm_mul_exp_arg_mul_I o.poleImage
++    rwa [hnorm,Complex.ofReal_one,one_mul] at h
++  have hne : o.poleImage ≠ cis w := by
++    intro h
++    change cis w*star z/z = cis w at h
++    have h' := mul_left_cancel₀ (Complex.exp_ne_zero ((w : ℂ)*Complex.I)) ((div_eq_iff hz0).1 h)
++    have h'' := congrArg Complex.im h'
++    simp at h''
++    linarith
++  have hne' : cis (Complex.arg o.poleImage-w) ≠ 1 := by
++    intro h
++    have hh := congrArg (fun u : ℂ => cis w*u) h
++    rw [← N21_2.cis_add,show w+(Complex.arg o.poleImage-w) = Complex.arg o.poleImage by ring,
++      hcis,mul_one] at hh
++    exact hne hh
++  obtain ⟨k,hk⟩ := N21_1.exists_window hne'
++  refine Classical.epsilon_spec (p := fun y => y ∈ Ioo 0 fullTurn ∧ cis (w+y) = o.poleImage) ?_
++  refine ⟨Complex.arg o.poleImage-w-2*π*k,hk,?_⟩
++  rw [show w+(Complex.arg o.poleImage-w-2*π*k) = Complex.arg o.poleImage-2*π*k by ring,
++    N21_1.cis_sub_int,hcis]
++
++/-- The normalized real opening angle is strictly increasing and never passes
++through the pole cut. -/
++theorem opening_real_gap (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hR : 0 < R) (hz : 8*R < z.im) :
++    let o := PlaneTurn.before w v ρ z R x
++    let θ := fun u : ℝ => (o.lift (u : ℂ)).im-w
++    StrictMonoOn θ (Ioo (-(3*R)) (3*R)) ∧ θ 0 = 0 ∧
++      ∀ u ∈ Ioo (-(3*R)) (3*R), θ u ∈ Ioo (o.pivot-fullTurn) o.pivot := by
++  intro o θ
++  let I := Ioo (-(3*R)) (3*R)
++  let U := ball (0 : ℂ) (3*R)
++  have hI0 : (0 : ℝ) ∈ I := ⟨by linarith,by linarith⟩
++  have huU (u : ℝ) (hu : u ∈ I) : (u : ℂ) ∈ U := by
++    rw [Metric.mem_ball,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_lt]
++    exact hu
++  obtain ⟨hL,hD⟩ := opening_log_specs w v ρ z R x hR hz
++  have hθc : ContinuousOn θ I :=
++    (Complex.continuous_im.comp_continuousOn (hL.1.continuousOn.comp Complex.continuous_ofReal.continuousOn huU)).sub continuousOn_const
++  have hθ0 : θ 0 = 0 := by dsimp [θ]; rw [hL.2.1]; simp
++  have hθd (u : ℝ) (hu : u ∈ I) : 0 < deriv θ u := by
++    have hu' := Metric.isOpen_ball.mem_nhds (huU u hu)
++    have hd := (hL.1.differentiableAt hu').hasDerivAt
++    have he := hd.cexp.congr_of_eventuallyEq (eventuallyEq_of_mem hu' fun a ha => (hL.2.2 a ha).symm)
++    have hEq := he.deriv
++    rw [hL.2.2 _ (huU u hu)] at hEq
++    obtain ⟨a,ha,har⟩ := opening_real_ratio_positive w v ρ z R x (show 0 < z.im by linarith) u
++    have hfne : o.f (u : ℂ) ≠ 0 := by rw [← hL.2.2 _ (huU u hu)]; exact Complex.exp_ne_zero _
++    change deriv o.f (u : ℂ) = o.f (u : ℂ)*deriv o.lift (u : ℂ) at hEq
++    change deriv o.f (u : ℂ)/o.f (u : ℂ) = (a : ℂ)*Complex.I at har
++    rw [hEq,mul_comm (o.f (u : ℂ)),mul_div_cancel_right₀ _ hfne] at har
++    have hReal := hd.comp_ofReal
++    have hθ := (N29_1.hasDerivAt_im hReal).sub_const w
++    rw [hθ.deriv,har]
++    simpa using ha
++  have hmono : StrictMonoOn θ I := strictMonoOn_of_deriv_pos (convex_Ioo _ _) hθc
++    (fun u hu => hθd u (interior_subset hu))
++  obtain ⟨hp,hp'⟩ := opening_pivot_spec w v ρ z R x (show 0 < z.im by linarith)
++  have hskip (u : ℝ) (hu : u ∈ I) : θ u ≠ o.pivot ∧ θ u ≠ o.pivot-fullTurn := by
++    have hcis := (opening_real_arguments w v ρ z R x hR hz u hu).2.1
++    have hne := (opening_inv_f_real o (show 0 < o.z.im by dsimp [o,PlaneTurn.before]; linarith) u).1
++    have hangle : o.f (u : ℂ) = cis (w+θ u) := by rw [hcis]; congr 1; dsimp [θ]; ring
++    refine ⟨fun h => hne (by rw [hangle,h,hp']),fun h => hne (by
++      rw [hangle,h,show w+(o.pivot-fullTurn) = w+o.pivot-2*π by unfold fullTurn; ring,
++        PlaneTurn.cis_sub_two_pi,hp'])⟩
++  have hpre := isPreconnected_Ioo.image θ hθc
++  have h0im : (0 : ℝ) ∈ θ '' I := ⟨0,hI0,hθ0⟩
++  refine ⟨hmono,hθ0,fun u hu => ⟨?_,?_⟩⟩
++  · by_contra! hn
++    obtain ⟨v,hv,hv'⟩ := hpre.Icc_subset (mem_image_of_mem θ hu) h0im ⟨hn,sub_nonpos.2 hp.2.le⟩
++    exact (hskip v hv).2 hv'
++  · by_contra! hn
++    obtain ⟨v,hv,hv'⟩ := hpre.Icc_subset h0im (mem_image_of_mem θ hu) ⟨hp.1.le,hn⟩
++    exact (hskip v hv).1 hv'
++
++end IGBlueprint.Lib.N29_1
++
++namespace IGBlueprint.Lib.N29_1
++open IGBlueprint N29_2
++
++/-- Points of the anchoring interval lie on the same side of zero as the anchor,
++and their absolute values lie in the prescribed open annulus. -/
++theorem anchor_interval_sign {o : Opening} (hv : o.valid) {u : ℝ} (hu : u ∈ o.interval) :
++    |u| ∈ Ioo (3*o.R/2) (2*o.R) ∧ (u < 0 ↔ o.x < 0) := by
++  obtain ⟨hI,hδ,-⟩ := BankTest.bump_spec hv
++  rw [hI] at hu
++  have hu' := hδ.2 u ⟨hu.1.le,hu.2.le⟩
++  have hno : (0 : ℝ) ∉ o.interval := by
++    intro h
++    rw [hI] at h
++    have hzero := (hδ.2 0 ⟨h.1.le,h.2.le⟩).1.1
++    rw [abs_zero] at hzero
++    linarith [hv.2.1]
++  have hx : o.x ∈ o.interval := by rw [hI]; exact ⟨by linarith [hδ.1],by linarith [hδ.1]⟩
++  refine ⟨hu'.1,⟨fun hh => ?_,fun hh => ?_⟩⟩
++  · by_contra! h
++    apply hno
++    rw [hI] at hx ⊢
++    exact ⟨hu.1.trans_le hh.le,lt_of_le_of_lt h hx.2⟩
++  · by_contra! h
++    apply hno
++    rw [hI] at hx ⊢
++    exact ⟨hx.1.trans_le hh.le,lt_of_le_of_lt h hu.2⟩
++
++/-- At an unforced anchor the regular reciprocal disk mean, with the two
++normalized opening logarithms, has exactly the bare chordal bank height. -/
++theorem opening_real_mean_eq {p : Seed} (hp : p.good) (U X : ℝ) (hX : X ∈ Icc 0 fullTurn)
++    (z : ℂ) (R x : ℝ) {u : ℝ}
++    (hv : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).valid)
++    (hu : (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).unforced)
++    (hmem : u ∈ (PlaneTurn.before (-U) (-(U+X)) p.ρ z R x).interval) :
++    let o := PlaneTurn.before (-U) (-(U+X)) p.ρ z R x
++    o.a.harmonic p.q p.C (o.f (u : ℂ)) + o.correction p.q p.b (u : ℂ) = o.word.heights p.q o.x := by
++  intro o
++  have hR := hv.2.1
++  have hz := hv.2.2.1
++  have hx := hv.2.2.2.2.1
++  obtain ⟨ha,hsign⟩ := anchor_interval_sign hv hmem
++  have huI : u ∈ Ioo (-(3*R)) (3*R) := by
++    have h : |u| < 3*R := ha.2.trans (by change 2*R < 3*R; linarith)
++    exact abs_lt.1 h
++  let θ := (o.lift (u : ℂ)).im+U
++  obtain ⟨hmono,h0,hgap⟩ := opening_real_gap (-U) (-(U+X)) p.ρ z R x hR hz
++  obtain ⟨hreal,hcis,hder⟩ := opening_real_arguments (-U) (-(U+X)) p.ρ z R x hR hz u huI
++  obtain ⟨hpiv,hpiv'⟩ := opening_pivot_spec (-U) (-(U+X)) p.ρ z R x (by linarith)
++  have hθgap : θ ∈ Ioo (o.pivot-fullTurn) o.pivot := by simpa only [θ,sub_neg_eq_add] using hgap u huI
++  have h0I : (0 : ℝ) ∈ Ioo (-(3*R)) (3*R) := ⟨by linarith,by linarith⟩
++  have hθpos : 0 < u → 0 < θ := by
++    intro hh
++    have h := hmono h0I huI hh
++    rw [h0] at h
++    simpa only [θ,sub_neg_eq_add] using h
++  have hθneg : u < 0 → θ < 0 := by
++    intro hh
++    have h := hmono huI h0I hh
++    rw [h0] at h
++    simpa only [θ,sub_neg_eq_add] using h
++  have hcut : o.a.gap (0 : Fin 1) = fullTurn-X := by
++    change -(U+X)+2*π*((1 : ℤ) : ℝ)-(-U) = _
++    unfold fullTurn
++    push_cast
++    ring
++  have hcutne : fullTurn-X ≠ o.pivot := by
++    intro he
++    have hmark := hv.2.2.2.1 (0 : Fin 1)
++    change cis (-(U+X)) ≠ o.poleImage at hmark
++    apply hmark
++    rw [← hpiv',← he,show -U+(fullTurn-X) = -(U+X)+fullTurn by ring]
++    unfold fullTurn
++    rw [N21_2.cis_add,show cis (2*π) = 1 by simpa using N21_2.cis_int 1,mul_one]
++  have hcoef : o.a.strength p.q-chi p.q = p.r/fullTurn := by
++    unfold CircleWord.strength CircleWord.total
++    change chi p.q + (2 + (∑ i : Fin 1, p.ρ))/(2*Real.sqrt p.q)-chi p.q = _
++    simp only [Fin.sum_univ_one]
++    rw [PlaneTurn.r_eq]
++    unfold fullTurn
++    field_simp [Real.pi_ne_zero,(Real.sqrt_pos.2 hp.1).ne']
++    ring
++  have ho : o.a = CircleWord.reciprocal (-U) (-(U+X)) p.ρ := rfl
++  have hcorr : o.correction p.q p.b (u : ℂ) = p.r/fullTurn*(o.lift (u : ℂ)).im-chi p.q*(π/2) := by
++    unfold Opening.correction
++    rw [hreal,hder]
++    linear_combination ((o.lift (u : ℂ)).im)*hcoef
++  rw [hcorr,heights_at_unforced hu]
++  have hq := Real.sqrt_pos.2 hp.1
++  by_cases hxneg : x < 0
++  · have huneg : u < 0 := hsign.mpr hxneg
++    have hθn := hθneg huneg
++    have hcutlt : fullTurn-X < o.pivot := by
++      refine lt_of_le_of_ne (le_of_not_gt fun hh => (not_lt_of_ge hxneg.le) ((hu (0 : Fin 1)).2 (by rwa [hcut]))) hcutne
++    have hgap' : θ+fullTurn ∈ Ioo 0 fullTurn := ⟨by linarith [hθgap.1,hpiv.1],by linarith⟩
++    have hside : fullTurn-X < θ+fullTurn := by linarith [hθgap.1]
++    have hf : o.f (u : ℂ) = cis (θ+fullTurn-U) := by
++      rw [hcis,show θ+fullTurn-U = (o.lift (u : ℂ)).im+fullTurn by dsimp [θ]; ring]
++      unfold fullTurn
++      rw [N21_2.cis_add,show cis (2*π) = 1 by simpa using N21_2.cis_int 1,mul_one]
++    rw [ho,hf,reciprocal_boundary_mean hp U X hX hgap' (ne_of_gt hside),if_neg (not_lt_of_gt hside),if_pos hxneg]
++    rw [show lam p.q = π/Real.sqrt p.q from rfl]
++    unfold Seed.C Seed.σ
++    rw [PlaneTurn.r_eq]
++    unfold fullTurn at *
++    dsimp only [θ]
++    field_simp [hq.ne',Real.pi_ne_zero]
++    ring
++  · have hup : 0 < u := by
++      have h := ha.1
++      have hn : ¬u < 0 := fun hu' => hxneg (hsign.mp hu')
++      rw [abs_of_nonneg (le_of_not_gt hn)] at h
++      linarith
++    have hθp := hθpos hup
++    have hcutgt : o.pivot < fullTurn-X := by
++      refine lt_of_le_of_ne (le_of_not_gt fun hh => hxneg ((hu (0 : Fin 1)).1 (by rwa [hcut]))) hcutne.symm
++    have hgap' : θ ∈ Ioo 0 fullTurn := ⟨hθp,hθgap.2.trans hpiv.2⟩
++    have hside : θ < fullTurn-X := hθgap.2.trans hcutgt
++    have hf : o.f (u : ℂ) = cis (θ-U) := by rw [hcis]; congr 1; dsimp [θ]; ring
++    rw [ho,hf,reciprocal_boundary_mean hp U X hX hgap' hside.ne,if_pos hside,if_neg hxneg]
++    rw [show lam p.q = π/Real.sqrt p.q from rfl]
++    unfold Seed.C Seed.σ
++    rw [PlaneTurn.r_eq]
++    unfold fullTurn at *
++    dsimp only [θ]
++    field_simp [hq.ne',Real.pi_ne_zero]
++    ring
++
++end IGBlueprint.Lib.N29_1
+diff --git a/IGBlueprint/Lib/N29_1Secants.lean b/IGBlueprint/Lib/N29_1Secants.lean
+index ae5a48e..5093221 100644
+--- a/IGBlueprint/Lib/N29_1Secants.lean
++++ b/IGBlueprint/Lib/N29_1Secants.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1TurnConstant
+ import IGBlueprint.Lib.N29_1ArgExp
+ import IGBlueprint.Lib.N29_1Deck
+ import Mathlib.Analysis.Complex.BranchLogRoot
+@@ -12,23 +13,6 @@ namespace IGBlueprint.Lib.N29_1
+ 
+ open IGBlueprint
+ 
+-theorem connected_turn_constant {X : Type} [TopologicalSpace X] {U : Set X}
+-    (hU : IsPreconnected U) {d : X → ℝ} (hd : ContinuousOn d U)
+-    (hint : ∀ x ∈ U, ∃ j : ℤ, d x = j * fullTurn) {x y : X} (hx : x ∈ U) (hy : y ∈ U) :
+-    d x = d y := by
+-  have hturn : 0 < fullTurn := by unfold fullTurn; positivity
+-  let j := fun z => ⌊d z / fullTurn⌋
+-  have hj : ∀ z ∈ U, (j z : ℝ) = d z / fullTurn := by
+-    intro z hz
+-    obtain ⟨n, hn⟩ := hint z hz
+-    have h : d z / fullTurn = n := by rw [hn, mul_div_cancel_right₀ _ hturn.ne']
+-    simp [j, h]
+-  have hjc : ContinuousOn j U := Int.isClosedEmbedding_coe_real.isEmbedding.continuousOn_iff.2
+-    ((hd.div_const _).congr hj)
+-  have heq := hU.constant hjc hx hy
+-  have := (hj x hx).symm.trans ((congrArg (fun k : ℤ => (k : ℝ)) heq).trans (hj y hy))
+-  exact (div_left_inj' hturn.ne').mp this
+-
+ /-- The directed secants of a proper line have the normalization used by `logSecants`.
+ A logarithm exists on the convex time triangle. On any rectangle of sufficiently early first
+ times, its argument differs from the principal argument by one constant integer turn. -/
+diff --git a/IGBlueprint/Lib/N29_1TurnConstant.lean b/IGBlueprint/Lib/N29_1TurnConstant.lean
+new file mode 100644
+index 0000000..53d2f6b
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_1TurnConstant.lean
+@@ -0,0 +1,28 @@
++import IGBlueprint.PlaneGrowth
++import Mathlib.Topology.Instances.Int
++import Mathlib.Topology.Algebra.Order.Floor
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N29_1
++open IGBlueprint
++
++theorem connected_turn_constant {X : Type} [TopologicalSpace X] {U : Set X}
++    (hU : IsPreconnected U) {d : X → ℝ} (hd : ContinuousOn d U)
++    (hint : ∀ x ∈ U, ∃ j : ℤ, d x = j * fullTurn) {x y : X} (hx : x ∈ U) (hy : y ∈ U) :
++    d x = d y := by
++  have hturn : 0 < fullTurn := by unfold fullTurn; positivity
++  let j := fun z => ⌊d z / fullTurn⌋
++  have hj : ∀ z ∈ U, (j z : ℝ) = d z / fullTurn := by
++    intro z hz
++    obtain ⟨n, hn⟩ := hint z hz
++    have h : d z / fullTurn = n := by rw [hn, mul_div_cancel_right₀ _ hturn.ne']
++    simp [j, h]
++  have hjc : ContinuousOn j U := Int.isClosedEmbedding_coe_real.isEmbedding.continuousOn_iff.2
++    ((hd.div_const _).congr hj)
++  have heq := hU.constant hjc hx hy
++  have := (hj x hx).symm.trans ((congrArg (fun k : ℤ => (k : ℝ)) heq).trans (hj y hy))
++  exact (div_left_inj' hturn.ne').mp this
++
++end IGBlueprint.Lib.N29_1
+diff --git a/IGBlueprint/Lib/N30_2Around.lean b/IGBlueprint/Lib/N30_2Around.lean
+index 3634b28..acde4c0 100644
+--- a/IGBlueprint/Lib/N30_2Around.lean
++++ b/IGBlueprint/Lib/N30_2Around.lean
+@@ -1,4 +1,5 @@
+ import IGBlueprint.S30Access
++import IGBlueprint.Lib.N30_2AroundBase
+ 
+ /-!
+ # The window seen from a seed has proper data (hypothesis H1 of report 022)
+@@ -18,176 +19,6 @@ namespace IGBlueprint.Lib.N30_2Around
+ 
+ open IGBlueprint QuantumZipper
+ 
+-/-! ## The dual norm as a supremum over plane tests (as in `Lib.N30_4Green`) -/
+-
+-/-- The Dirichlet energy on the plane. -/
+-def E0 (f : ℂ → ℝ) : ℝ := dirichletEnergyOn univ f
+-
+-lemma energy_of_tsupport {W : Set ℂ} {f : ℂ → ℝ} (h : tsupport f ⊆ W) :
+-    dirichletEnergyOn W f = E0 f := by
+-  unfold E0 dirichletEnergyOn
+-  rw [setIntegral_univ, setIntegral_eq_integral_of_forall_compl_eq_zero]
+-  intro z hz
+-  have : fderiv ℝ f z = 0 := by
+-    by_contra hne
+-    exact hz (h (support_fderiv_subset ℝ (Function.mem_support.2 hne)))
+-  simp [this]
+-
+-/-- Smooth tests with compact support and positive energy. -/
+-def S : Set (ℂ → ℝ) := {f | f ∈ zeroSpace univ ∧ 0 < E0 f}
+-
+-/-- The term of the supremum. -/
+-def c (μ : Measure ℂ) (f : ℂ → ℝ) : ℝ≥0∞ := ENNReal.ofReal ((∫ x, f x ∂μ) ^ 2 / E0 f)
+-
+-lemma dualNormSq_eq (W : Set ℂ) (μ : Measure ℂ) :
+-    dualNormSq W (zeroSpace W) μ = ⨆ f ∈ S, ⨆ (_ : tsupport f ⊆ W), c μ f := by
+-  unfold dualNormSq
+-  refine le_antisymm (iSup₂_le fun f hf => ?_) (iSup₂_le fun f hf => iSup_le fun hW => ?_)
+-  · obtain ⟨hfz, hpos⟩ := hf
+-    have hE := energy_of_tsupport hfz.2.2
+-    refine le_iSup₂_of_le f ⟨⟨hfz.1, hfz.2.1, subset_univ _⟩, hE ▸ hpos⟩
+-      (le_iSup_of_le hfz.2.2 ?_)
+-    rw [hE]; exact le_rfl
+-  · have hE := energy_of_tsupport hW
+-    refine le_iSup₂_of_le f ⟨⟨hf.1.1, hf.1.2.1, hW⟩, by rw [hE]; exact hf.2⟩ ?_
+-    rw [hE]; exact le_rfl
+-
+-/-! ## Translation -/
+-
+-lemma E0_translate (f : ℂ → ℝ) (a : ℂ) : E0 (fun w => f (w + a)) = E0 f := by
+-  unfold E0 dirichletEnergyOn
+-  rw [setIntegral_univ, setIntegral_univ]
+-  congr 1
+-  simp_rw [fderiv_comp_add_right]
+-  exact integral_add_right_eq_self (fun x => ‖fderiv ℝ f x‖ ^ 2) a
+-
+-lemma tsupport_translate (f : ℂ → ℝ) (a : ℂ) :
+-    tsupport (fun w => f (w + a)) = (· + a) ⁻¹' tsupport f := by
+-  have : (fun w => f (w + a)) = f ∘ (Homeomorph.addRight a) := rfl
+-  rw [this, tsupport, Function.support_comp_eq_preimage, ← Homeomorph.preimage_closure]
+-  rfl
+-
+-lemma mem_S_translate {f : ℂ → ℝ} (hf : f ∈ S) (a : ℂ) : (fun w => f (w + a)) ∈ S :=
+-  ⟨⟨hf.1.1.comp (contDiff_id.add contDiff_const),
+-    hf.1.2.1.comp_isClosedEmbedding (Homeomorph.addRight a).isClosedEmbedding, subset_univ _⟩,
+-    by rw [E0_translate]; exact hf.2⟩
+-
+-lemma integral_testMeasPos {ρ : ℂ → ℝ} (hρ : Measurable ρ) (f : ℂ → ℝ) :
+-    ∫ x, f x ∂(testMeasPos ρ) = ∫ x, (ρ x).toNNReal • f x :=
+-  integral_withDensity_eq_integral_smul hρ.real_toNNReal f
+-
+-lemma testMeasPos_translate_apply (ρ : ℂ → ℝ) (a : ℂ) {s : Set ℂ} (hs : MeasurableSet s) :
+-    testMeasPos (fun x => ρ (x + a)) ((· + a) ⁻¹' s) = testMeasPos ρ s := by
+-  unfold testMeasPos
+-  rw [withDensity_apply _ ((measurable_add_const a) hs), withDensity_apply _ hs,
+-    ← lintegral_indicator ((measurable_add_const a) hs), ← lintegral_indicator hs]
+-  have : ((· + a) ⁻¹' s).indicator (fun x => ENNReal.ofReal (ρ (x + a))) =
+-      fun x => s.indicator (fun y => ENNReal.ofReal (ρ y)) (x + a) := by
+-    funext x
+-    simp only [indicator, mem_preimage]
+-  rw [this]
+-  exact lintegral_add_right_eq_self (fun y => s.indicator (fun y => ENNReal.ofReal (ρ y)) y) a
+-
+-/-- **Admissibility of a test measure is invariant under translation.** -/
+-theorem admissible_translate {A : Set ℂ} (a : ℂ) {ρ : ℂ → ℝ} (hρ : Measurable ρ)
+-    (h : IsAdmissibleDual A (zeroSpace A) (testMeasPos ρ)) :
+-    IsAdmissibleDual ((· + a) ⁻¹' A) (zeroSpace ((· + a) ⁻¹' A))
+-      (testMeasPos (fun x => ρ (x + a))) := by
+-  obtain ⟨hfin, ⟨K, hK, hKA, hK0⟩, hdn⟩ := h
+-  refine ⟨⟨?_⟩, ⟨(· + a) ⁻¹' K, (Homeomorph.addRight a).isCompact_preimage.2 hK, ?_, ?_⟩, ?_⟩
+-  · rw [← preimage_univ (f := (· + a)), testMeasPos_translate_apply _ _ MeasurableSet.univ]
+-    exact measure_lt_top _ _
+-  · have := (Homeomorph.addRight a).preimage_closure A
+-    intro x hx
+-    have h1 : x ∈ (Homeomorph.addRight a) ⁻¹' closure A := hKA hx
+-    rw [this] at h1
+-    exact h1
+-  · rw [← preimage_compl, testMeasPos_translate_apply _ _ hK.isClosed.measurableSet.compl]
+-    exact hK0
+-  · refine lt_of_le_of_lt ?_ hdn
+-    rw [dualNormSq_eq, dualNormSq_eq]
+-    refine iSup₂_le fun f hf => iSup_le fun hsub => ?_
+-    refine le_iSup₂_of_le (fun w => f (w + -a)) (mem_S_translate hf (-a)) (le_iSup_of_le ?_ ?_)
+-    · rw [tsupport_translate]
+-      intro w hw
+-      have := hsub hw
+-      simpa using this
+-    · unfold c
+-      rw [E0_translate, integral_testMeasPos hρ,
+-        integral_testMeasPos (ρ := fun x => ρ (x + a)) (hρ.comp (measurable_add_const a))]
+-      have := integral_add_right_eq_self (μ := (volume : Measure ℂ))
+-        (fun y => (ρ y).toNNReal • f (y + -a)) a
+-      simp only [add_neg_cancel_right] at this
+-      rw [this]
+-
+-/-- **`ZBAdmissible` is invariant under translation.** -/
+-theorem zbAdmissible_translate {U V : TopologicalSpace.Opens ℂ} (a : ℂ)
+-    (hU : LQGMetric.ZBAdmissible U) (hV : (V : Set ℂ) = (· + a) ⁻¹' (U : Set ℂ)) :
+-    LQGMetric.ZBAdmissible V := by
+-  intro φ
+-  have hts : tsupport (fun x => φ (x + -a)) ⊆ U := by
+-    rw [tsupport_translate]
+-    intro w hw
+-    have h1 := φ.tsupport_subset hw
+-    rw [hV] at h1
+-    simpa using h1
+-  let ψ : LQGMetric.TestOn U :=
+-    ⟨fun x => φ (x + -a), φ.contDiff.comp (contDiff_id.add contDiff_const),
+-      φ.hasCompactSupport.comp_isClosedEmbedding (Homeomorph.addRight (-a)).isClosedEmbedding, hts⟩
+-  have hψ : ∀ x, ψ (x + a) = φ x := fun x => by
+-    show φ (x + a + -a) = φ x
+-    rw [add_neg_cancel_right]
+-  have hcont : Continuous (ψ : ℂ → ℝ) := ψ.contDiff.continuous
+-  obtain ⟨h1, h2⟩ := hU ψ
+-  have e1 := admissible_translate a hcont.measurable h1
+-  have e2 := admissible_translate (ρ := fun x => -ψ x) a hcont.measurable.neg h2
+-  simp only [hψ] at e1 e2
+-  rw [← hV] at e1 e2
+-  exact ⟨e1, e2⟩
+-
+-/-! ## The window seen from a seed -/
+-
+-lemma points_around {U : Window} (hU : U ≠ ⊤) (z : ℂ) :
+-    points (around U z) = (· + z) ⁻¹' points U := by
+-  have ho : IsOpen ((· + z) ⁻¹' points U) := U.2.preimage (continuous_id.add continuous_const)
+-  simp only [around, hU, ↓reduceIte, points, win]
+-  exact ho.interior_eq
+-
+-lemma harmonicAt_comp_add_const {f : ℂ → ℝ} {z a : ℂ}
+-    (h : InnerProductSpace.HarmonicAt f (z + a)) :
+-    InnerProductSpace.HarmonicAt (fun w => f (w + a)) z := by
+-  have hΔ : Laplacian.laplacian (fun w => f (w + a)) =
+-      fun w => Laplacian.laplacian f (w + a) := by
+-    rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis,
+-      InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
+-    funext w
+-    simp only [iteratedFDeriv_comp_add_right]
+-  refine ⟨h.1.comp z (contDiffAt_id.add contDiffAt_const), ?_⟩
+-  rw [hΔ]
+-  exact h.2.comp_tendsto ((continuous_id.add continuous_const).tendsto z)
+-
+-/-- **H1**: the window seen from a seed, with the translated mean, has proper data. -/
+-theorem properData_around {U : Window} {m : ℂ → ℝ} {z : ℂ} (c : ℝ)
+-    (hG : Greenian U) (hU : U ≠ ⊤) (hc : IsConnected (points U)) (hm : Harmonic (points U) m)
+-    (hz : z ∈ points U) :
+-    properData (around U z) (fun w => m (w + z) + c) := by
+-  have hp := points_around hU z
+-  have h0 : (0 : ℂ) ∈ points (around U z) := by rw [hp]; simpa using hz
+-  refine ⟨⟨⟨0, h0⟩, zbAdmissible_translate z hG.2 hp⟩, ?_, h0, ?_, ?_⟩
+-  · rw [hp]
+-    exact (Homeomorph.addRight z).isConnected_preimage.2 hc
+-  · intro htop
+-    apply hU
+-    have : points (around U z) = univ := by rw [htop]; rfl
+-    rw [hp] at this
+-    ext w
+-    simp only [TopologicalSpace.Opens.coe_top, mem_univ, iff_true]
+-    have := this ▸ mem_univ (w - z)
+-    simpa [points] using this
+-  · intro x hx
+-    rw [hp] at hx
+-    exact (harmonicAt_comp_add_const (hm _ hx)).add (InnerProductSpace.harmonicAt_const c)
+-
+ /-- **H1 for a survey**: the hypothesis `hprop` of cards 022, 06 and 075 holds. -/
+ theorem hprop_of_samples {n : ℕ} {Ω : Type} [MeasurableSpace Ω] (d : Survey n)
+     {P : Measure Ω} {h : Ω → Fld d.b.U} {γ : Ω → Fin n → Ray} (hf : d.samples P h γ) :
+diff --git a/IGBlueprint/Lib/N30_2AroundBase.lean b/IGBlueprint/Lib/N30_2AroundBase.lean
+new file mode 100644
+index 0000000..83148cb
+--- /dev/null
++++ b/IGBlueprint/Lib/N30_2AroundBase.lean
+@@ -0,0 +1,191 @@
++import IGBlueprint.RayFamilies
++
++/-!
++# The window seen from a seed has proper data (hypothesis H1 of report 022)
++
++For a bounded background `b`, the translated window `around b.U z` with the translated harmonic
++mean `m (· + z) + c` satisfies `properData`. Admissibility of test measures (`ZBAdmissible`) is
++invariant under translation: a test, its energy and its pairing translate together.
++-/
++
++set_option autoImplicit false
++noncomputable section
++
++open MeasureTheory Set Filter Topology
++open scoped ENNReal NNReal Classical
++
++namespace IGBlueprint.Lib.N30_2Around
++
++open IGBlueprint QuantumZipper
++
++/-! ## The dual norm as a supremum over plane tests (as in `Lib.N30_4Green`) -/
++
++/-- The Dirichlet energy on the plane. -/
++def E0 (f : ℂ → ℝ) : ℝ := dirichletEnergyOn univ f
++
++lemma energy_of_tsupport {W : Set ℂ} {f : ℂ → ℝ} (h : tsupport f ⊆ W) :
++    dirichletEnergyOn W f = E0 f := by
++  unfold E0 dirichletEnergyOn
++  rw [setIntegral_univ, setIntegral_eq_integral_of_forall_compl_eq_zero]
++  intro z hz
++  have : fderiv ℝ f z = 0 := by
++    by_contra hne
++    exact hz (h (support_fderiv_subset ℝ (Function.mem_support.2 hne)))
++  simp [this]
++
++/-- Smooth tests with compact support and positive energy. -/
++def S : Set (ℂ → ℝ) := {f | f ∈ zeroSpace univ ∧ 0 < E0 f}
++
++/-- The term of the supremum. -/
++def c (μ : Measure ℂ) (f : ℂ → ℝ) : ℝ≥0∞ := ENNReal.ofReal ((∫ x, f x ∂μ) ^ 2 / E0 f)
++
++lemma dualNormSq_eq (W : Set ℂ) (μ : Measure ℂ) :
++    dualNormSq W (zeroSpace W) μ = ⨆ f ∈ S, ⨆ (_ : tsupport f ⊆ W), c μ f := by
++  unfold dualNormSq
++  refine le_antisymm (iSup₂_le fun f hf => ?_) (iSup₂_le fun f hf => iSup_le fun hW => ?_)
++  · obtain ⟨hfz, hpos⟩ := hf
++    have hE := energy_of_tsupport hfz.2.2
++    refine le_iSup₂_of_le f ⟨⟨hfz.1, hfz.2.1, subset_univ _⟩, hE ▸ hpos⟩
++      (le_iSup_of_le hfz.2.2 ?_)
++    rw [hE]; exact le_rfl
++  · have hE := energy_of_tsupport hW
++    refine le_iSup₂_of_le f ⟨⟨hf.1.1, hf.1.2.1, hW⟩, by rw [hE]; exact hf.2⟩ ?_
++    rw [hE]; exact le_rfl
++
++/-! ## Translation -/
++
++lemma E0_translate (f : ℂ → ℝ) (a : ℂ) : E0 (fun w => f (w + a)) = E0 f := by
++  unfold E0 dirichletEnergyOn
++  rw [setIntegral_univ, setIntegral_univ]
++  congr 1
++  simp_rw [fderiv_comp_add_right]
++  exact integral_add_right_eq_self (fun x => ‖fderiv ℝ f x‖ ^ 2) a
++
++lemma tsupport_translate (f : ℂ → ℝ) (a : ℂ) :
++    tsupport (fun w => f (w + a)) = (· + a) ⁻¹' tsupport f := by
++  have : (fun w => f (w + a)) = f ∘ (Homeomorph.addRight a) := rfl
++  rw [this, tsupport, Function.support_comp_eq_preimage, ← Homeomorph.preimage_closure]
++  rfl
++
++lemma mem_S_translate {f : ℂ → ℝ} (hf : f ∈ S) (a : ℂ) : (fun w => f (w + a)) ∈ S :=
++  ⟨⟨hf.1.1.comp (contDiff_id.add contDiff_const),
++    hf.1.2.1.comp_isClosedEmbedding (Homeomorph.addRight a).isClosedEmbedding, subset_univ _⟩,
++    by rw [E0_translate]; exact hf.2⟩
++
++lemma integral_testMeasPos {ρ : ℂ → ℝ} (hρ : Measurable ρ) (f : ℂ → ℝ) :
++    ∫ x, f x ∂(testMeasPos ρ) = ∫ x, (ρ x).toNNReal • f x :=
++  integral_withDensity_eq_integral_smul hρ.real_toNNReal f
++
++lemma testMeasPos_translate_apply (ρ : ℂ → ℝ) (a : ℂ) {s : Set ℂ} (hs : MeasurableSet s) :
++    testMeasPos (fun x => ρ (x + a)) ((· + a) ⁻¹' s) = testMeasPos ρ s := by
++  unfold testMeasPos
++  rw [withDensity_apply _ ((measurable_add_const a) hs), withDensity_apply _ hs,
++    ← lintegral_indicator ((measurable_add_const a) hs), ← lintegral_indicator hs]
++  have : ((· + a) ⁻¹' s).indicator (fun x => ENNReal.ofReal (ρ (x + a))) =
++      fun x => s.indicator (fun y => ENNReal.ofReal (ρ y)) (x + a) := by
++    funext x
++    simp only [indicator, mem_preimage]
++  rw [this]
++  exact lintegral_add_right_eq_self (fun y => s.indicator (fun y => ENNReal.ofReal (ρ y)) y) a
++
++/-- **Admissibility of a test measure is invariant under translation.** -/
++theorem admissible_translate {A : Set ℂ} (a : ℂ) {ρ : ℂ → ℝ} (hρ : Measurable ρ)
++    (h : IsAdmissibleDual A (zeroSpace A) (testMeasPos ρ)) :
++    IsAdmissibleDual ((· + a) ⁻¹' A) (zeroSpace ((· + a) ⁻¹' A))
++      (testMeasPos (fun x => ρ (x + a))) := by
++  obtain ⟨hfin, ⟨K, hK, hKA, hK0⟩, hdn⟩ := h
++  refine ⟨⟨?_⟩, ⟨(· + a) ⁻¹' K, (Homeomorph.addRight a).isCompact_preimage.2 hK, ?_, ?_⟩, ?_⟩
++  · rw [← preimage_univ (f := (· + a)), testMeasPos_translate_apply _ _ MeasurableSet.univ]
++    exact measure_lt_top _ _
++  · have := (Homeomorph.addRight a).preimage_closure A
++    intro x hx
++    have h1 : x ∈ (Homeomorph.addRight a) ⁻¹' closure A := hKA hx
++    rw [this] at h1
++    exact h1
++  · rw [← preimage_compl, testMeasPos_translate_apply _ _ hK.isClosed.measurableSet.compl]
++    exact hK0
++  · refine lt_of_le_of_lt ?_ hdn
++    rw [dualNormSq_eq, dualNormSq_eq]
++    refine iSup₂_le fun f hf => iSup_le fun hsub => ?_
++    refine le_iSup₂_of_le (fun w => f (w + -a)) (mem_S_translate hf (-a)) (le_iSup_of_le ?_ ?_)
++    · rw [tsupport_translate]
++      intro w hw
++      have := hsub hw
++      simpa using this
++    · unfold c
++      rw [E0_translate, integral_testMeasPos hρ,
++        integral_testMeasPos (ρ := fun x => ρ (x + a)) (hρ.comp (measurable_add_const a))]
++      have := integral_add_right_eq_self (μ := (volume : Measure ℂ))
++        (fun y => (ρ y).toNNReal • f (y + -a)) a
++      simp only [add_neg_cancel_right] at this
++      rw [this]
++
++/-- **`ZBAdmissible` is invariant under translation.** -/
++theorem zbAdmissible_translate {U V : TopologicalSpace.Opens ℂ} (a : ℂ)
++    (hU : LQGMetric.ZBAdmissible U) (hV : (V : Set ℂ) = (· + a) ⁻¹' (U : Set ℂ)) :
++    LQGMetric.ZBAdmissible V := by
++  intro φ
++  have hts : tsupport (fun x => φ (x + -a)) ⊆ U := by
++    rw [tsupport_translate]
++    intro w hw
++    have h1 := φ.tsupport_subset hw
++    rw [hV] at h1
++    simpa using h1
++  let ψ : LQGMetric.TestOn U :=
++    ⟨fun x => φ (x + -a), φ.contDiff.comp (contDiff_id.add contDiff_const),
++      φ.hasCompactSupport.comp_isClosedEmbedding (Homeomorph.addRight (-a)).isClosedEmbedding, hts⟩
++  have hψ : ∀ x, ψ (x + a) = φ x := fun x => by
++    show φ (x + a + -a) = φ x
++    rw [add_neg_cancel_right]
++  have hcont : Continuous (ψ : ℂ → ℝ) := ψ.contDiff.continuous
++  obtain ⟨h1, h2⟩ := hU ψ
++  have e1 := admissible_translate a hcont.measurable h1
++  have e2 := admissible_translate (ρ := fun x => -ψ x) a hcont.measurable.neg h2
++  simp only [hψ] at e1 e2
++  rw [← hV] at e1 e2
++  exact ⟨e1, e2⟩
++
++/-! ## The window seen from a seed -/
++
++lemma points_around {U : Window} (hU : U ≠ ⊤) (z : ℂ) :
++    points (around U z) = (· + z) ⁻¹' points U := by
++  have ho : IsOpen ((· + z) ⁻¹' points U) := U.2.preimage (continuous_id.add continuous_const)
++  simp only [around, hU, ↓reduceIte, points, win]
++  exact ho.interior_eq
++
++lemma harmonicAt_comp_add_const {f : ℂ → ℝ} {z a : ℂ}
++    (h : InnerProductSpace.HarmonicAt f (z + a)) :
++    InnerProductSpace.HarmonicAt (fun w => f (w + a)) z := by
++  have hΔ : Laplacian.laplacian (fun w => f (w + a)) =
++      fun w => Laplacian.laplacian f (w + a) := by
++    rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis,
++      InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
++    funext w
++    simp only [iteratedFDeriv_comp_add_right]
++  refine ⟨h.1.comp z (contDiffAt_id.add contDiffAt_const), ?_⟩
++  rw [hΔ]
++  exact h.2.comp_tendsto ((continuous_id.add continuous_const).tendsto z)
++
++/-- **H1**: the window seen from a seed, with the translated mean, has proper data. -/
++theorem properData_around {U : Window} {m : ℂ → ℝ} {z : ℂ} (c : ℝ)
++    (hG : Greenian U) (hU : U ≠ ⊤) (hc : IsConnected (points U)) (hm : Harmonic (points U) m)
++    (hz : z ∈ points U) :
++    properData (around U z) (fun w => m (w + z) + c) := by
++  have hp := points_around hU z
++  have h0 : (0 : ℂ) ∈ points (around U z) := by rw [hp]; simpa using hz
++  refine ⟨⟨⟨0, h0⟩, zbAdmissible_translate z hG.2 hp⟩, ?_, h0, ?_, ?_⟩
++  · rw [hp]
++    exact (Homeomorph.addRight z).isConnected_preimage.2 hc
++  · intro htop
++    apply hU
++    have : points (around U z) = univ := by rw [htop]; rfl
++    rw [hp] at this
++    ext w
++    simp only [TopologicalSpace.Opens.coe_top, mem_univ, iff_true]
++    have := this ▸ mem_univ (w - z)
++    simpa [points] using this
++  · intro x hx
++    rw [hp] at hx
++    exact (harmonicAt_comp_add_const (hm _ hx)).add (InnerProductSpace.harmonicAt_const c)
++
++end IGBlueprint.Lib.N30_2Around
+diff --git a/IGBlueprint/Lib/N4_1CapImageFill.lean b/IGBlueprint/Lib/N4_1CapImageFill.lean
+index d724c74..155315c 100644
+--- a/IGBlueprint/Lib/N4_1CapImageFill.lean
++++ b/IGBlueprint/Lib/N4_1CapImageFill.lean
+@@ -11,7 +11,7 @@ open InteractingSLE QuantumZipper
+ namespace IGBlueprint.Lib.N4_1
+ open IGBlueprint
+ 
+-theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
++private theorem cap_image_fill_jordan {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
+     (hfc : ContinuousOn f (closure (points C.inside)))
+     (hfi : InjOn f (closure (points C.inside)))
+     (hfd : DifferentiableOn ℂ f (points C.inside))
+@@ -19,7 +19,8 @@ theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
+     (hfedge : ∀ z, pt z ∈ C.edge.openTrace → f z ∈ H)
+     (hflat : ∀ x ∈ C.flat, f (x : ℂ) = ((f x).re : ℂ))
+     (hmono : StrictMonoOn (fun x : ℝ => (f x).re) C.flat) :
+-    fillH (f '' closure (points C.inside)) = f '' closure (points C.inside) ∩ H := by
++    (fillH (f '' closure (points C.inside)) = f '' closure (points C.inside) ∩ H) ∧
++      LQGMetric.JordanMap.IsJordanCurve (frontier (f '' points C.inside)) := by
+   let U := points C.inside
+   let D := f '' U
+   have hUcpt : IsCompact (closure U) := isCompact_closure_cap hC
+@@ -132,7 +133,31 @@ theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
+         · rw [ofReal_injective he]; exact right_mem_Icc.2 hab.le
+       · exact ofReal_injective he ▸ hy
+     · exact fun h => Or.inr ⟨x,h,rfl⟩
++  refine ⟨?_,hJordan⟩
+   rw [← hcl]
+   exact fillH_closure_of_jordan_frontier hDo hDc hDb hfH.image_subset hJordan hJR
+ 
++
++theorem cap_image_fill {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
++    (hfc : ContinuousOn f (closure (points C.inside)))
++    (hfi : InjOn f (closure (points C.inside)))
++    (hfd : DifferentiableOn ℂ f (points C.inside))
++    (hfH : MapsTo f (points C.inside) H)
++    (hfedge : ∀ z, pt z ∈ C.edge.openTrace → f z ∈ H)
++    (hflat : ∀ x ∈ C.flat, f (x : ℂ) = ((f x).re : ℂ))
++    (hmono : StrictMonoOn (fun x : ℝ => (f x).re) C.flat) :
++    fillH (f '' closure (points C.inside)) = f '' closure (points C.inside) ∩ H :=
++  (cap_image_fill_jordan hC hfc hfi hfd hfH hfedge hflat hmono).1
++
++theorem cap_image_jordan {C : Cap} (hC : C.valid) {f : ℂ → ℂ}
++    (hfc : ContinuousOn f (closure (points C.inside)))
++    (hfi : InjOn f (closure (points C.inside)))
++    (hfd : DifferentiableOn ℂ f (points C.inside))
++    (hfH : MapsTo f (points C.inside) H)
++    (hfedge : ∀ z, pt z ∈ C.edge.openTrace → f z ∈ H)
++    (hflat : ∀ x ∈ C.flat, f (x : ℂ) = ((f x).re : ℂ))
++    (hmono : StrictMonoOn (fun x : ℝ => (f x).re) C.flat) :
++    LQGMetric.JordanMap.IsJordanCurve (frontier (f '' points C.inside)) :=
++  (cap_image_fill_jordan hC hfc hfi hfd hfH hfedge hflat hmono).2
++
+ end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/PlaneAlignment.lean b/IGBlueprint/Lib/PlaneAlignment.lean
+index fffefba..41db4ce 100644
+--- a/IGBlueprint/Lib/PlaneAlignment.lean
++++ b/IGBlueprint/Lib/PlaneAlignment.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.RayFamilies
+ import IGBlueprint.Lib.PlaneFieldChart
+ 
+@@ -33,8 +34,6 @@ theorem lifted_addIndex_succ (e : PlaneRay) (ρ : ℝ) (i : ℤ) :
+ 
+ variable (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
+ 
+-/-- The opening of the turned word, with the same target, radius and anchor. -/
+-abbrev before : Opening := ⟨CircleWord.reciprocal w v ρ, z, R, x⟩
+ abbrev after : Opening := ⟨CircleWord.reciprocal (w - 2 * π) (v - 2 * π) ρ, z, R, x⟩
+ 
+ theorem poleImage_turn : (after w v ρ z R x).poleImage = (before w v ρ z R x).poleImage := by
+@@ -405,12 +404,6 @@ theorem mem_of_points_hCap {r : ℝ} {u : ℂ} (hu : u ∈ points (hCap r)) : 0
+   have h : u ∈ halfDisk r := interior_subset hu
+   exact ⟨h.1, by simpa using h.2⟩
+ 
+-theorem sub_star_ne (hz : 0 < z.im) {u : ℂ} (hu : 0 < u.im) : u - star z ≠ 0 := by
+-  intro h
+-  have := congrArg Complex.im h
+-  simp at this
+-  linarith
+-
+ theorem opening_chart (hR : 0 < R) (hz : 8 * R < z.im) :
+     DifferentiableOn ℂ (before w v ρ z R x).f (points (hCap (2 * R))) ∧
+     InjOn (before w v ρ z R x).f (points (hCap (2 * R))) ∧

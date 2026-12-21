@@ -1,0 +1,49 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharTransferFixedDraft.lean:90:8: error: linarith failed to find a contradiction
+Ω Ξ : Type
+mΩ : MeasurableSpace Ω
+mΞ : MeasurableSpace Ξ
+P : Measure Ω
+Q : Measure Ξ
+inst✝¹ : IsProbabilityMeasure P
+inst✝ : IsProbabilityMeasure Q
+F : Filtration ℝ≥0 mΩ
+G : Filtration ℝ≥0 mΞ
+B : ℝ≥0 → Ξ → ℝ
+hB : IsFilteredPreBrownian B G Q
+hBc : ∀ (w : Ξ), Continuous fun u => B u w
+a : ℝ
+s t : ℝ≥0
+hst : s ≤ t
+ℓ : ℝ≥0 → Ω → ℝ≥0
+hℓ : ∀ (u : ℝ≥0), Measurable (ℓ u)
+hmin : ∀ (x : Ω), min s (ℓ t x) = ℓ s x
+Z : ℝ≥0 → Ω → ℂ
+hZ : ∀ (u : ℝ≥0), Measurable (Z u)
+hZi : ∀ (u : ℝ≥0), Integrable (Z u) P
+hmart : P[Z t | ↑F s] =ᵐ[P] Z s
+hi : ∀ (u : ℝ≥0), Integrable (fun z => Z u z.1 * complChar B a u (ℓ u z.1) z.2) (P.prod Q)
+hs : StronglyMeasurable fun z => Z s z.1 * complChar B a s (ℓ s z.1) z.2
+A : Set Ω
+C : Set Ξ
+hA : MeasurableSet A
+hC : MeasurableSet C
+hA' : MeasurableSet A
+hC' : MeasurableSet C
+Ψ : ℝ≥0 → ℂ := fun v => ∫ (w : Ξ) in C, complChar B a s v w ∂Q
+hBm : ∀ (u : ℝ≥0), Measurable (B u)
+hjoint : Measurable fun z => complChar B a s z.1 z.2
+hΨm : Measurable Ψ
+v : ℝ≥0
+w : Ξ
+a✝ : a ^ 2 * ↑s / 2 < a ^ 2 * (↑s - min ↑s ↑v) / 2
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ComplCharTransferFixedDraft.lean:89:14: warning: This simp argument is unused:
+  ← Complex.ofReal_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

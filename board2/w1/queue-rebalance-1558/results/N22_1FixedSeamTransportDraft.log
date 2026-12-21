@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FixedSeamTransportDraft.lean:31:11: warning: Variable name `z` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _z
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FixedSeamTransportDraft.lean:116:69: error: Application type mismatch: The argument
+  hU
+has type
+  ZBAdmissible U
+of sort `Prop` but is expected to have type
+  Seed
+of sort `Type` in the application
+  deterministic_retained_seam hh hK hKne G.pos G.I G.J hU

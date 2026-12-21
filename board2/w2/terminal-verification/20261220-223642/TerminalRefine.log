@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N62_4.tail_of_mergeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.exists_common_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.holder_tails_of_probe_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,1 @@
+Omitted four orphan cache metadata files for old unused N30_1AvoidPoint trace: actual olean, ilean and generated C are absent even in source lead cache. No source file changed; Lake rebuilds if targeted.

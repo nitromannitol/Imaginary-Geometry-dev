@@ -1,0 +1,191 @@
+commit da8be1a114f087f3e48ca4c1ad150ff7b0b60f4a
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:46:25 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:46:25 2026 -0500
+
+    Prove actual bank domain reads and stopped union boundary comparison
+
+diff --git a/IGBlueprint/Lib/N3_2BankDomain.lean b/IGBlueprint/Lib/N3_2BankDomain.lean
+new file mode 100644
+index 0000000..7fe7987
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2BankDomain.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N3_2BankInverse
++import IGBlueprint.Lib.N6_6Branch
++import IGBlueprint.Lib.N5_3ChartAt
++import InteractingSLE.Spec.Sec7.Lemma71JRule
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Classical
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- The measurable inverse of an actual compact bank chart reads the
++physical open pocket exactly, and agrees with its conformal coordinate. -/
++theorem bankInverseValue_actual {c : Curve} {p : Pocket} (hp : p.ofChord c) {f : BankMap}
++    (hf : EqOn (fillChart f) p.chart (closure half)) (z : ℂ) :
++    (bankInverseValue (f,z)∈IGBlueprint.H ↔ z∈p.dom) ∧
++    (z∈p.dom → bankInverseValue (f,z)=value (InverseOn p.chart (closure half) (pt z))) := by
++  have hfe (u : BankDomain) : f u=p.chart u.val := (fill_at f u.2).symm.trans (hf u.2)
++  have hinj : Function.Injective f := by
++    intro u v huv
++    apply Subtype.ext
++    exact hp.2.2.2.2.1.2 u.2 v.2 ((hfe u).symm.trans (huv.trans (hfe v)))
++  have hback (hz : z∈p.dom) : ∃ u : BankDomain,u.val∈half ∧ f u=pt z := by
++    have hmem : pt z∈onSphere p.dom := ⟨z,hz,rfl⟩
++    rw [←N9_8.image_half hp] at hmem
++    obtain ⟨u,hu,he⟩ := hmem
++    let u' : BankDomain := ⟨u,subset_closure hu⟩
++    exact ⟨u',hu,(hfe u').trans he⟩
++  refine ⟨⟨?_,?_⟩,?_⟩
++  · intro h
++    by_cases hm : pt z∈range f
++    · obtain ⟨u,hu⟩ := hm
++      rw [bankInverseValue_eq hinj u hu] at h
++      have hne : u.val≠pole := by
++        intro he
++        rw [he] at h
++        change 0<(0:ℂ).im at h
++        simp at h
++      have huH : u.val∈half := by
++        rw [←N17_2Chart.pt_value hne]
++        exact N6_6.pt_mem_half h
++      have hdom : p.chart u.val∈onSphere p.dom := by rw [←N9_8.image_half hp]; exact mem_image_of_mem _ huH
++      rw [←hfe u,hu] at hdom
++      obtain ⟨v,hv,he⟩ := hdom
++      exact (OnePoint.coe_injective he) ▸ hv
++    · rw [bankInverseValue,if_neg hm] at h
++      change 0<(0:ℂ).im at h
++      simp at h
++  · intro hz
++    obtain ⟨u,hu,he⟩ := hback hz
++    rw [bankInverseValue_eq hinj u he]
++    apply N1_1.pt_mem_half_iff.1
++    rw [N17_2Chart.pt_value (ne_of_mem_of_not_mem hu N17_2Comp.pole_not_mem_half)]
++    exact hu
++  · intro hz
++    obtain ⟨u,hu,he⟩ := hback hz
++    rw [bankInverseValue_eq hinj u he,←he,hfe u,N6_6Branch.inverse_at hp u.2]
++
++/-- The chart-domain predicate is jointly Borel and the native
++relative-capacity level rule can use the exact chart inverse. -/
++theorem measurableSet_bankInterior : MeasurableSet {p : BankMap × ℂ  | bankInverseValue p∈IGBlueprint.H} :=
++  measurable_bankInverseValue N1_1.isOpen_H.measurableSet
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2LocalBoundary.lean b/IGBlueprint/Lib/N3_2LocalBoundary.lean
+new file mode 100644
+index 0000000..b305b7b
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2LocalBoundary.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N3_2UnionCollar
++import InteractingSLE.Spec.Supplement.S9BSide
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE InteractingSLE.Supp9B QuantumZipper
++
++/-- At every point of a finite stopped neighbor prefix other than its
++current tip, the remaining proper simple curve is locally absent. -/
++theorem complete_union_locally_stopped {L R : ℝ≥0→ℂ} (hR : IsProperCurve R)
++    {t : ℝ≥0} {z : ℂ} (hz : z∈R '' Icc 0 t) (hne : z≠R t) :
++    ∃ r>0,((range L∪range R)∩H)∩ball z r⊆(range L∪R '' Icc 0 t)∩H := by
++  have hclosed : IsClosed (R '' Ici t) := Supp9B.isClosed_image hR isClosed_Ici
++  have hnot : z∉R '' Ici t := by
++    rintro ⟨v,hv,he⟩
++    obtain ⟨u,hu,huZ⟩ := hz
++    have huv : u=v := hR.2.1 (huZ.trans he.symm)
++    have hut : u=t := le_antisymm hu.2 (huv ▸ hv)
++    exact hne (hut ▸ huZ.symm)
++  obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.1 hclosed.isOpen_compl z hnot
++  refine ⟨r,hr,?_⟩
++  rintro w ⟨⟨hL|⟨u,rfl⟩,hH⟩,hw⟩
++  · exact ⟨Or.inl hL,hH⟩
++  · have hut : u<t := lt_of_not_ge fun hu=>hball hw ⟨u,hu,rfl⟩
++    exact ⟨Or.inr ⟨u,⟨zero_le,hut.le⟩,rfl⟩,hH⟩
++
++/-- A point outside the stopped neighboring prefix has a neighborhood
++where the actual stopped union is exactly the holder. -/
++theorem stopped_union_locally_holder {L R : ℝ≥0→ℂ} (hR : Continuous R)
++    {t : ℝ≥0} {z : ℂ} (hz : z∉R '' Icc 0 t) :
++    ∃ r>0,((range L∪R '' Icc 0 t)∩H)∩ball z r⊆range L∩H := by
++  have hclosed : IsClosed (R '' Icc 0 t) := (isCompact_Icc.image hR).isClosed
++  obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.1 hclosed.isOpen_compl z hz
++  refine ⟨r,hr,?_⟩
++  rintro w ⟨⟨hL|hR,hH⟩,hw⟩
++  · exact ⟨hL,hH⟩
++  · exact (hball hw hR).elim
++
++/-- The two local comparisons required by Proposition 6.1 for a complete
++holder and a stopped neighbor cover every physical boundary point except
++the active neighbor tip. -/
++theorem stopped_union_boundary_dichotomy {L R : ℝ≥0→ℂ} (hR : IsProperCurve R)
++    {t : ℝ≥0} {z : ℂ} (hz : z∈((range L∪R '' Icc 0 t)∩H)∪{w : ℂ | w.im=0}) (hne : z≠R t) :
++    (z∈((range L∪R '' Icc 0 t)∩H)∪{w : ℂ | w.im=0} ∧
++      ∃ r>0,((range L∪range R)∩H)∩ball z r⊆(range L∪R '' Icc 0 t)∩H) ∨
++    (z∈(range L∩H)∪{w : ℂ | w.im=0} ∧
++      ∃ r>0,((range L∪R '' Icc 0 t)∩H)∩ball z r⊆range L∩H) := by
++  by_cases h : z∈R '' Icc 0 t
++  · exact Or.inl ⟨hz,complete_union_locally_stopped hR h hne⟩
++  · refine Or.inr ⟨?_,stopped_union_locally_holder hR.1 h⟩
++    rcases hz with ⟨hL|hR,hH⟩|hReal
++    · exact Or.inl ⟨hL,hH⟩
++    · exact False.elim (h hR)
++    · exact Or.inr hReal
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2VisitPhysical.lean b/IGBlueprint/Lib/N3_2VisitPhysical.lean
+index c8901fc..3727771 100644
+--- a/IGBlueprint/Lib/N3_2VisitPhysical.lean
++++ b/IGBlueprint/Lib/N3_2VisitPhysical.lean
+@@ -108,12 +108,13 @@ theorem actual_branch_physical_clock {R : ℝ≥0→ℂ} (hR : IsProperCurve R)
+ /-- The physical clock supplies the native visit-clock hypothesis of the
+ relative-capacity stopping rule. Its dense visits use the absence of real
+ intervals in the actual normalized branch. -/
+-theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R)
++theorem actual_branch_visit_clock_with_image {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R)
+     (hNo : Sec7.Lemma71I.NoCommonArc L R) {c y : Curve} (hc : c.Simple ∧ halfChord c)
+     (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
+     {p : Pocket} (hp : p.ofChord c) (hPaste : Pasted c y p.side) (hthin : N5_3.SideThin p.side y) :
+     ∃ κ : ℝ→ℝ,Sec7.Lemma71L.IsVisitClock p.dom (fun z=>value (InverseOn p.chart (closure half) (pt z))) R
+-      (fun u=>properParam (p.branch y) u.toNNReal) κ := by
++      (fun u=>properParam (p.branch y) u.toNNReal) κ ∧
++    (∀ u : ℝ,p.chart (pt (properParam (p.branch y) u.toNNReal))=pt (R (κ u).toNNReal)) := by
+   obtain ⟨T,hTc,hTm,hT,hcov⟩ := actual_branch_physical_clock hR hc.1 hyR hp hPaste
+   let B := p.branch y
+   let κ : ℝ→ℝ := fun u=>T u.toNNReal
+@@ -135,7 +136,7 @@ theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (
+     rw [hchart] at hi
+     obtain ⟨z,hz,he⟩ := hi
+     exact (OnePoint.coe_injective he) ▸ hz
+-  refine ⟨κ,(NNReal.continuous_coe.comp (hTc.comp continuous_real_toNNReal)).continuousOn,?_,(T _).2,?_,?_,?_⟩
++  refine ⟨κ,⟨(NNReal.continuous_coe.comp (hTc.comp continuous_real_toNNReal)).continuousOn,?_,(T _).2,?_,?_,?_⟩,hchart⟩
+   · intro u hu v hv huv
+     have he : u.toNNReal<v.toNNReal := by exact_mod_cast (show (u.toNNReal:ℝ)<(v.toNNReal:ℝ) by rwa [Real.coe_toNNReal _ hu,Real.coe_toNNReal _ hv])
+     exact_mod_cast hTm he
+@@ -163,4 +164,14 @@ theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (
+     rw [branch_real_time_interior_empty hL hR hNo hc hPaste.2.1 hcL hyR hp hfollow hthin] at hi
+     exact (nonempty_Ioo.mpr hlt).not_subset_empty hi
+ 
++/-- The native visit-clock hypothesis for the actual normalized branch. -/
++theorem actual_branch_visit_clock {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R)
++    (hNo : Sec7.Lemma71I.NoCommonArc L R) {c y : Curve} (hc : c.Simple ∧ halfChord c)
++    (hcL : c=completedTrace L ⊤) (hyR : y=completedTrace R ⊤)
++    {p : Pocket} (hp : p.ofChord c) (hPaste : Pasted c y p.side) (hthin : N5_3.SideThin p.side y) :
++    ∃ κ : ℝ→ℝ,Sec7.Lemma71L.IsVisitClock p.dom (fun z=>value (InverseOn p.chart (closure half) (pt z))) R
++      (fun u=>properParam (p.branch y) u.toNNReal) κ := by
++  obtain ⟨κ,hκ,-⟩ := actual_branch_visit_clock_with_image hL hR hNo hc hcL hyR hp hPaste hthin
++  exact ⟨κ,hκ⟩
++
+ end IGBlueprint.Lib.N3_2

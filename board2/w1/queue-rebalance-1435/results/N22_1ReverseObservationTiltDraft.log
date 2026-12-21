@@ -1,0 +1,26 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseObservationTiltDraft.lean:24:71: error(lean.invalidField): Invalid field `mono`: The environment does not contain `Eq.mono`, so it is not possible to project the field `mono` from an expression
+  Measure.AbsolutelyContinuous.ae_le hEq.right (Measure.rnDeriv_pos hEq.left)
+of type
+  μ {x | (fun x => 0 < (Measure.map H P).rnDeriv μ x) x}ᶜ = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseObservationTiltDraft.lean:28:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map H (Measure.withDensity ?m.149 (d⁻¹ ∘ H))
+in the target expression
+  Measure.map H (P.withDensity ((fun x => (d x)⁻¹) ∘ H)) = μ
+
+Ω X : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace X
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+H : Ω → X
+hH : Measurable H
+μ : Measure X
+inst✝ : SigmaFinite μ
+hEq : Equivalent (Measure.map H P) μ
+d : X → ℝ≥0∞ := (Measure.map H P).rnDeriv μ
+Q : Measure Ω := P.withDensity ((fun x => (d x)⁻¹) ∘ H)
+hμ : μ.withDensity d = Measure.map H P
+hd : Measurable d
+hd0 : ∀ᵐ (x : X) ∂μ, d x ≠ 0
+hdt : ∀ᵐ (x : X) ∂μ, d x ≠ ∞
+⊢ Measure.map H (P.withDensity ((fun x => (d x)⁻¹) ∘ H)) = μ

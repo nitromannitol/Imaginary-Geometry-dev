@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundSourceSupportDraft.lean:22:53: error: unsolved goals
+e : PlaneRay
+U : Window
+p : Seed
+s : ℝ
+m ψ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+N : Set ℂ
+hN : IsOpen N
+hNU : N ⊆ points U
+hOne : EqOn ψ 1 N
+f : ℂ → ℝ := ψ * (e.mean p s - m)
+S : ℂ → ℝ := e.sourceTerm p s m ψ
+z : ℂ
+hz : z ∈ N
+he : z ∈ e.outside s
+w : ℂ
+hw : w ∈ N
+⊢ 1 w * (e.mean p s w - m w) = e.mean p s w - m w
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundSourceSupportDraft.lean:42:75: error: Application type mismatch: The argument
+  isClosed_tsupport
+has type
+  ∀ (f : ?m.320 → ?m.321), IsClosed[?m.323] (tsupport f)
+but is expected to have type
+  IsClosed (tsupport ψ)
+in the application
+  closure_minimal (fun z hz => ?m.318) isClosed_tsupport
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundSourceSupportDraft.lean:24:55: warning: This simp argument is unused:
+  one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [f, Pi.mul_apply, Pi.sub_apply, hOne hw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

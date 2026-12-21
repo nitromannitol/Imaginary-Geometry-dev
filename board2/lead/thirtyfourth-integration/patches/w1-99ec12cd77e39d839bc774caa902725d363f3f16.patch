@@ -1,0 +1,191 @@
+commit 99ec12cd77e39d839bc774caa902725d363f3f16
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:00:21 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:00:21 2026 -0500
+
+    Prove the whole-plane entrance coupling and every completed-stop prescription.
+
+diff --git a/IGBlueprint/Lib/N21_2Complete.lean b/IGBlueprint/Lib/N21_2Complete.lean
+new file mode 100644
+index 00000000..29325aef
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2Complete.lean
+@@ -0,0 +1,85 @@
++import IGBlueprint.Lib.N21_2PlaneModGiven
++import IGBlueprint.Lib.N21_2CommonStoppedMean
++import IGBlueprint.Lib.N21_2Canonical
++import IGBlueprint.Lib.N21_2PlaneJoinMap
++import IGBlueprint.Lib.N21_2CutBanks
++
++set_option autoImplicit false
++set_option maxHeartbeats 2500000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 LQGMetric
++
++theorem exists_complete_entrance (p : Seed) (hp : p.good) :
++    ∃ J : Measure (PlanePair p),Coupling J p.rayLaw (wpField p.r) ∧ PlanePrescription p J ∧
++      (∀ᵐ x∂J,x.1.canonical) ∧
++      ∃ L : CircleWord→Measure DiskPair,DiskKernels p.q p.b p.C L ∧
++        ∀ τ : PlaneRay→ℝ,RecordStop (J.map Prod.fst) PlaneRay.past τ →
++          Given J (fun x=>x.1.record p.ρ (τ x.1))
++            (fun x=>(x.1.inward (τ x.1),x.1.rechart p (τ x.1) x.2))
++            (fun z=>(L z.2.2).map (fun x : DiskPair=>(x.1,reduceField p.r (restrictField punctured x.2)))) := by
++  obtain ⟨L,hL,hRat,A,hA,hStop,E,hE,hAE,hSound⟩ := exists_common_stopped_mean p hp
++  obtain ⟨Q,hQ,hQs,hQf,hG,hT,hF⟩ := exists_entrance_assembly p hp hL
++  letI := hQ
++  let I := entranceJoin p
++  let J := Q.map I
++  have hIm := measurable_entranceJoin p
++  have hJ : IsProbabilityMeasure J := (Measure.isProbabilityMeasure_map_iff hIm.aemeasurable).2 inferInstance
++  letI := hJ
++  have hJf : J.map Prod.fst=p.rayLaw := by
++    rw [show J=Q.map I from rfl,Measure.map_map measurable_fst hIm]
++    change Q.map (Prod.fst ∘ sequenceCut 0 ∘ (Prod.fst : EntranceSample→EntranceSequence))=p.rayLaw
++    rw [← Measure.map_map measurable_fst ((measurable_sequenceCut 0).comp measurable_fst)]
++    exact hQf 0
++  have hred : Measurable (reduceField (U:=⊤) p.r) := fun _ h=>h
++  have hJs : J.map Prod.snd=wpField p.r := by
++    rw [show J=Q.map I from rfl,Measure.map_map measurable_snd hIm]
++    change Q.map (reduceField p.r ∘ (Prod.snd : EntranceSample→PlaneField))=wpField p.r
++    rw [← Measure.map_map hred measurable_snd,hQs,Measure.map_map hred (measurable_anchorLift _ _)]
++    have he : reduceField p.r ∘ anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor=id :=
++      funext fun g=>reduce_anchorLift _ _ g
++    rw [he,Measure.map_id]
++  have hCan : ∀ᵐ x∂J,x.1.canonical := ae_of_ae_map measurable_fst.aemeasurable (hJf.symm ▸ rayLaw_canonical p hp)
++  have hAdm : ∀ᵐ x∂J,x.1.admissible := hCan.mono fun x hx=>⟨hx.1,fun T=>⟨(hx.2 T).1,(hx.2 T).2.1⟩⟩
++  have hExt (τ : PlaneRay→ℝ) (hτ : RecordStop (J.map Prod.fst) PlaneRay.past τ) :
++      Given J (fun x=>x.1.record p.ρ (τ x.1))
++        (fun x=>(x.1.inward (τ x.1),x.1.rechart p (τ x.1) x.2))
++        (fun z=>(L z.2.2).map (fun x : DiskPair=>(x.1,reduceField p.r (restrictField punctured x.2)))) := by
++    have hτ' : RecordStop p.rayLaw PlaneRay.past τ := hJf ▸ hτ
++    exact given_entranceJoin p hp (hQf 0) hτ'.1 (assembly_restart_on p hp hL hRat hQf hG hT hF hτ')
++  refine ⟨J,⟨hJf,hJs⟩,⟨hJ,hJs.symm ▸ wpField_isWP p hp,hAdm,?_⟩,hCan,L,hL,hExt⟩
++  intro τ hτ H
++  have hτ' : RecordStop p.rayLaw PlaneRay.past τ := hJf ▸ hτ
++  have hHJ : AEMeasurable H J := (hExt τ hτ).1
++  let e (x : EntranceSample) := (I x).1
++  let t := τ ∘ e
++  let Hq := H ∘ I
++  let F := selectedStopLift p t
++  let K := condDistrib F Hq Q
++  have ht : AEMeasurable t Q := by
++    have h : AEMeasurable τ (J.map Prod.fst) := hJf.symm ▸ hτ'.1
++    exact (h.comp_measurable measurable_fst).comp_measurable hIm
++  have hHq : AEMeasurable Hq Q := hHJ.comp_measurable hIm
++  have hFm : AEMeasurable F Q := aemeasurable_selectedStopLift p hp hQf ht
++  have hGiven : Given Q Hq F K := given_condDistrib hHq hFm
++  obtain ⟨hRed,hWindow⟩ := assembly_window_gaussian p hp hL hA hStop hE hAE hSound hQf hG hT hF hτ' hHq
++  have hGenJ : ∀ᵐ x∂J,x.1.generated :=
++    ae_of_ae_map measurable_fst.aemeasurable (hJf.symm ▸ (rayLaw_planeLaw p hp).2.1.mono fun _ h=>h.1)
++  have hGen : ∀ᵐ x∂Q,(e x).generated := ae_of_ae_map hIm.aemeasurable hGenJ
++  have hAll (φ : PlaneTest) := plane_kernel_gaussian_test hp hGiven hRed hQs hGen
++    (hWindow.mono fun x hx n=>by obtain ⟨M,hM,_⟩ := hx n;exact ⟨M,hM⟩) φ
++  have hMean (φ : PlaneTest) := plane_kernel_mean_test hAll φ
++  have hRep := kernel_mean_represents_plane (p:=p) hGen hAll hWindow
++  have hBank := assembly_hasBanks p hp hL hQf hG hT
++  let M := kernelMean ⊤ K ∘ hHJ.mk H
++  have hJrep : ∀ᵐ x∂J,∃ j : ℤ,Represents (kernelMean ⊤ K (H x)) (x.1.outside (τ x.1))
++      (fun z=>x.1.mean p (τ x.1) z+j*p.r) := ae_entranceJoin p hp (hQf 0) hRep
++  have hJbank : ∀ᵐ x∂J,x.1.hasBanks p (τ x.1) := ae_entranceJoin p hp (hQf 0)
++    (hBank.mono fun x hx=>hx (t x))
++  refine ⟨M,?_,stopped_plane_modGiven p hp (hQf 0) hGiven hRed hHJ hGen hMean⟩
++  filter_upwards [hJrep,hJbank,hHJ.ae_eq_mk] with x hx hb hEq
++  exact ⟨hb,by simpa [M,← hEq] using hx⟩
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PlaneModGiven.lean b/IGBlueprint/Lib/N21_2PlaneModGiven.lean
+new file mode 100644
+index 00000000..f08aab27
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PlaneModGiven.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N21_2PlaneKernelMean
++import IGBlueprint.Lib.N21_2GivenChar
++import IGBlueprint.Lib.N21_2EntranceAe
++
++set_option autoImplicit false
++set_option maxHeartbeats 1600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair LQGMetric
++
++theorem stopped_plane_modGiven (p : Seed) (hp : p.good)
++    {Q : Measure EntranceSample} [IsProbabilityMeasure Q]
++    (hQ : (Q.map (sequenceCut 0 ∘ Prod.fst)).map Prod.fst=p.rayLaw)
++    {τ : PlaneRay→ℝ} {F : EntranceSample→PlaneField}
++    {K : Kernel CutRec PlaneField} [IsMarkovKernel K]
++    (hGiven : Given Q (fun x=>(entranceJoin p x).1.record p.ρ (τ (entranceJoin p x).1)) F K)
++    (hred : ∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2)
++    (hH : AEMeasurable (fun x : PlanePair p=>x.1.record p.ρ (τ x.1)) (Q.map (entranceJoin p)))
++    (hGen : ∀ᵐ x∂Q,(entranceJoin p x).1.generated)
++    (hG : ∀ φ : PlaneTest,∀ᵐ x∂Q,(K ((entranceJoin p x).1.record p.ρ (τ (entranceJoin p x).1))).map (fun g=>g φ)=
++      gaussianReal (kernelMean ⊤ K ((entranceJoin p x).1.record p.ρ (τ (entranceJoin p x).1)) φ)
++        (greenCov ((entranceJoin p x).1.outside (τ (entranceJoin p x).1)) φ φ).toNNReal) :
++    let J := Q.map (entranceJoin p)
++    let H := fun x : PlanePair p=>x.1.record p.ρ (τ x.1)
++    let M := kernelMean ⊤ K ∘ hH.mk H
++    ModGreenGiven J (readSigma J H) Prod.snd M (fun x=>x.1.outside (τ x.1)) := by
++  intro J H M
++  let H₀ := hH.mk H
++  have hH₀ : Measurable H₀ := hH.measurable_mk
++  have hHE : H=ᵐ[J] H₀ := hH.ae_eq_mk
++  have hIm := measurable_entranceJoin p
++  let R := K.map (reduceField p.r)
++  have hRm : Measurable (reduceField (U:=⊤) p.r) := fun _ h=>h
++  letI : IsMarkovKernel R := Kernel.IsMarkovKernel.map _ hRm
++  have hR := given_recode hGiven (R:=id) (S:=fun z : CutRec×PlaneField=>reduceField p.r z.2)
++    measurable_id (hRm.comp measurable_snd) R (ae_of_all _ fun z=>(Kernel.map_apply K hRm z).symm)
++  have hQGiven : Given Q (H ∘ entranceJoin p) (Prod.snd ∘ entranceJoin p) R := by
++    apply RMk.given_congr hR (ae_of_all _ fun _=>rfl)
++    exact hred
++  have hJGiven : Given J H Prod.snd R := given_pushforward hIm.aemeasurable hH measurable_snd.aemeasurable hQGiven
++  have hJGiven₀ : Given J H₀ Prod.snd R := RMk.given_congr hJGiven hHE (ae_of_all _ fun _=>rfl)
++  have hGJ (φ : PlaneTest) : ∀ᵐ x∂J,(K (H x)).map (fun g=>g φ)=
++      gaussianReal (kernelMean ⊤ K (H x) φ) (greenCov (x.1.outside (τ x.1)) φ φ).toNNReal := by
++    exact ae_entranceJoin p hp hQ (hG φ)
++  have hGenJ : ∀ᵐ x∂J,x.1.generated := ae_entranceJoin p hp hQ hGen
++  have hMm : Measurable M := (measurable_kernelMean ⊤ K).comp hH₀
++  have hRead : Measurable[readSigma J H₀] H₀ := fun S hS=>
++    MeasurableSpace.measurableSet_generateFrom ⟨hH₀ hS,H₀ ⁻¹' S,⟨S,hS,rfl⟩,ae_of_all _ fun _=>Iff.rfl⟩
++  rw [disk_readSigma_congr hHE]
++  refine ⟨hMm.aemeasurable,fun B hB=>⟨M ⁻¹' B,((measurable_kernelMean ⊤ K).comp hRead) hB,ae_of_all _ fun _=>Iff.rfl⟩,?_⟩
++  intro φ hφ
++  let f (g : WPField p.r) := g.character φ
++  have hfm : Measurable f := measurable_character_window (seed_r_pos hp) mass_entrancePlaneAnchor
++  have hb (g : WPField p.r) : ‖f g‖≤1 := (norm_cis _).le
++  apply (condExp_readSigma_given hH₀ hJGiven₀ hfm hb).trans
++  filter_upwards [hHE,hGJ φ,hGenJ] with x hx hLaw he
++  change (∫ g,f g∂R (H₀ x))=charGaussian (kernelMean ⊤ K (H₀ x) φ) (greenCov (x.1.outside (τ x.1)) φ φ)
++  rw [← hx,Kernel.map_apply K hRm,integral_map hRm.aemeasurable hfm.aestronglyMeasurable]
++  simp_rw [show ∀ g : PlaneField,f (reduceField p.r g)=cis (g φ) from character_reduce_window (seed_r_pos hp) mass_entrancePlaneAnchor hφ]
++  have hv : 0≤greenCov (x.1.outside (τ x.1)) φ φ := by rw [plane_greenCov_inner he];exact real_inner_self_nonneg
++  simpa using gaussian_eval_char hv hLaw 1
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/S21Entrance.lean b/IGBlueprint/S21Entrance.lean
+index b01172a9..4dc60916 100644
+--- a/IGBlueprint/S21Entrance.lean
++++ b/IGBlueprint/S21Entrance.lean
+@@ -1,5 +1,7 @@
+ import IGBlueprint.S21Radial
+ import IGBlueprint.Marks
++import IGBlueprint.Lib.N21_2Complete
++import IGBlueprint.Lib.N21_2Unique
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -29,7 +31,7 @@ Seed.total. There is one height quotient, also after disconnection. -/
+ theorem n21_2 (p : Seed) (hp : p.good) :
+     (∃! ν : Measure (WPField p.r), IsWPField ν) ∧
+     ∃ J, IsEntrance p J := by
+-  sorry
++  exact ⟨Lib.N21_2.existsUnique_isWPField_seed hp, Lib.N21_2.exists_complete_entrance p hp⟩
+ 
+ /-- 21.3. No SDE or radial joint restart in the hypothesis. At zero
+ weight the unmarked law is always fixed. The geometric mark can be

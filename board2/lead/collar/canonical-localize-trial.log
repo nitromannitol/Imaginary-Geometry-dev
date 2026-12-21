@@ -1,0 +1,38 @@
+lq: slot 1 08:10Z cap 16G threads 2: env lean ../../board2/lead/collar/CanonicalLocalizeTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/CanonicalLocalizeTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-081048-503138-lean.log
+../../board2/lead/collar/CanonicalLocalizeTrial.lean:22:77: error: Application type mismatch: The argument
+  (hY i).adapted
+has type
+  StronglyAdapted 𝓕 (Y i)
+but is expected to have type
+  Measurable ?m.55
+../../board2/lead/collar/CanonicalLocalizeTrial.lean:46:9: error: Application type mismatch: The argument
+  hst
+has type
+  ∀ (n : ℕ),
+    IsStoppingTime 𝓕 fun ω =>
+      ↑((fun n ω => recordControlStop (σ ω) (↑n + 1) (B + ↑n + 1) fun x => controlEnvelope Y x ω) n ω)
+../../board2/lead/collar/CanonicalLocalizeTrial.lean:46:13: error: Application type mismatch: The argument
+  hm
+has type
+  Monotone fun n ω => recordControlStop (σ ω) (↑n + 1) (B + ↑n + 1) fun x => controlEnvelope Y x ω
+but is expected to have type
+  Monotone τ
+../../board2/lead/collar/CanonicalLocalizeTrial.lean:46:16: error: Application type mismatch: The argument
+  hle
+has type
+  ∀ (n : ℕ) (ω : Ω),
+    (fun n ω => recordControlStop (σ ω) (↑n + 1) (B + ↑n + 1) fun x => controlEnvelope Y x ω) n ω ≤ σ ω ∧
+      (fun n ω => recordControlStop (σ ω) (↑n + 1) (B + ↑n + 1) fun x => controlEnvelope Y x ω) n ω ≤ ↑n + 1
+../../board2/lead/collar/CanonicalLocalizeTrial.lean:46:20: error: Application type mismatch: The argument
+  hp
+has type
+  ∀ (n : ℕ) (ω : Ω),
+    0 < σ ω → 0 < (fun n ω => recordControlStop (σ ω) (↑n + 1) (B + ↑n + 1) fun x => controlEnvelope Y x ω) n ω
+but is expected to have type
+../../board2/lead/collar/CanonicalLocalizeTrial.lean:46:83: error: Application type mismatch: The argument
+  n
+has type
+  ℝ≥0
+but is expected to have type
+  ℕ

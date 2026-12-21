@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1RelativeForcePatch
+#print axioms IGBlueprint.Lib.N22_1.relative_force_integral_of_endpoint

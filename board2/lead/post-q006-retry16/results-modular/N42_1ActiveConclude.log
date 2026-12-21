@@ -1,0 +1,20 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1ActiveConclude.lean:18:34: error: Application type mismatch: The argument
+  G
+has type
+  MeasurableSpace Ω
+but is expected to have type
+  Matroid ?m.8
+in the application
+  Matroid.IsMinor G
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1ActiveConclude.lean:21:11: error(lean.unknownIdentifier): Unknown identifier `BoundaryWord`
+
+Note: It is not possible to treat `BoundaryWord` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1ActiveConclude.lean:25:56: error(lean.unknownIdentifier): Unknown identifier `gaussCF`
+
+Note: It is not possible to treat `gaussCF` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1ActiveConclude.lean:26:4: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  mΩ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1ActiveConclude.lean:39:56: error(lean.unknownIdentifier): Unknown identifier `gaussCF`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N42_1ActiveConclude.lean:47:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N42_1ActiveClosedLaw.given_on_finite_record`

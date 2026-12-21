@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1StationaryComparisonEvent
+#print axioms IGBlueprint.Lib.N22_1.stationary_comparison_event

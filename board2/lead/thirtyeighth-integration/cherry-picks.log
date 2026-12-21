@@ -1,0 +1,27 @@
+[ig-lead a7e89a7c] Convert the prescribed center-mode character into a real mixed-bracket increment.
+ Date: Sun Dec 20 04:37:25 2026 -0500
+ 6 files changed, 342 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CenterCrossRate.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CenterCrossStep.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CircleCharLift.lean
+ create mode 100644 IGBlueprint/Lib/N21_3DeterministicClamp.lean
+ create mode 100644 IGBlueprint/Lib/N21_3RealCrossStep.lean
+ create mode 100644 IGBlueprint/Lib/N21_3WeightedNormalize.lean
+[ig-lead f3339d1f] Prove the localized actual center-mode mixed product martingale.
+ Date: Sun Dec 20 04:42:07 2026 -0500
+ 5 files changed, 275 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3ActualCenterCross.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CenterModeMart.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CrossRateBounds.lean
+ create mode 100644 IGBlueprint/Lib/N21_3LiftBrownian.lean
+ create mode 100644 IGBlueprint/Lib/N21_3SqMartLocalize.lean
+[ig-lead a78f0ac7] Construct normalized sampled capacity martingales and drivers at actual stops
+ Date: Sun Dec 20 04:33:35 2026 -0500
+ 2 files changed, 289 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ActualClockModel.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ClockModel.lean
+[ig-lead 59deae4f] Read sampled force-word martingale with both support-end weights
+ Date: Sun Dec 20 04:33:36 2026 -0500
+ 2 files changed, 165 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ForceWordRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4LocalDriven.lean

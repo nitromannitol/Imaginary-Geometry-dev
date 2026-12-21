@@ -1,0 +1,5 @@
+published old IGBlueprint.S76Quantum 75 2e0dcd2a23b4ae5917771a86503b29b496d22fd9736306edca796a917f894962
+Traceback (most recent call last):
+  File "/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q014-quantum-relocation/compare.py", line 30, in <module>
+    assert len(rows[side])==len(set(rows[side]))==len(set(row.split()[1] for row in rows[side]))==75
+AssertionError

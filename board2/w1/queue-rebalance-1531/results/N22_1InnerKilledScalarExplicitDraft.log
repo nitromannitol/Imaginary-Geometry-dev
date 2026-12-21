@@ -1,0 +1,89 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1InnerKilledScalarExplicitDraft.lean:89:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  M' (ξ n)
+in the target expression
+  MP (ξU n) - MW ((testIncl U ⊤) (ξU n)) = (fun n => M' (ξ n) - M (ξ n)) n
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+U V D B Y O : Window
+e : PlaneRay
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hUne : (points U).Nonempty
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hDV : D ≤ V
+hDU : D ≤ U
+hDne : (points D).Nonempty
+hD : points D = points U \ e.trace s
+hBD : points V ∩ points B ⊆ points D
+hYD : Y ≤ D
+hOU : insideCompactly O U
+hKO : e.trace s ⊆ points O
+hYO : Y ≤ O
+hK : IsClosed (e.trace s)
+h : Ω → PlaneField
+hh : IsZBGFFExtOn V ⊤ h P
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn D ⊤ g Q
+m ψ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hψ : plateau (e.trace s) U ψ 1
+MW : PlaneField
+MP : Fld U
+S : Test U
+hMean : MP = (restrictField U MW + regular U fun z => (1 - ψ z) * (m z - e.mean p s z)) + ambientCovDist hUne hU hDU S
+N C : Set ℂ
+hN : IsOpen N
+hBN : points B ⊆ points O ∩ N
+hOne : EqOn ψ 1 N
+hS : Disjoint (tsupport ⇑S) (points B)
+hBC : Disjoint (points B) C
+χ θ : ℂ → ℝ
+hχ : smooth χ
+hθ : smooth θ
+hχK : HasCompactSupport (fderiv ℝ χ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hχb : ∀ (z : ℂ), |χ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hχB : tsupport χ ⊆ points B
+hθC : tsupport θ ⊆ C
+hcut : (tsupport fun z => 1 - χ z - θ z) ⊆ points Y
+φ : Test U
+hφO : tsupport ⇑φ ⊆ points O
+hφC : Disjoint (tsupport ⇑φ) C
+Φ : TestOn ⊤ := (testIncl U ⊤) φ
+hΦC : Disjoint (tsupport ⇑Φ) C
+hDA : ZBAdmissible D
+ξ : ℕ → Test Y
+v : ↥(gradClosure (↑V) (zeroSpace ↑V))
+w : ↥(gradClosure (↑D) (zeroSpace ↑D))
+hvY : v ∈ collarNull V (points Y)
+hwY : w ∈ collarNull D (points Y)
+hwB : w ∈ supportedEnergy D (points B)
+hn : ‖v‖ = ‖w‖
+hvLim : Tendsto (fun n => ambientVector V ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector V Φ - v))
+hwLim : Tendsto (fun n => ambientVector D ((testIncl Y ⊤) (ξ n))) atTop (𝓝 (ambientVector D Φ - w))
+ξU : ℕ → TestOn U := fun n => (testIncl Y U) (ξ n)
+hYU : Y ≤ U
+hξU : ∀ (n : ℕ), ⇑(ξU n) = ⇑(ξ n)
+hξO : ∀ (n : ℕ), tsupport ⇑(ξU n) ⊆ points O
+hwLim' : Tendsto (fun n => ambientVector D (ξU n)) atTop (𝓝 (ambientVector D φ - w))
+hM : Tendsto (fun n => MP (ξU n) - MW ((testIncl U ⊤) (ξU n))) atTop (𝓝 (MP φ - MW ((testIncl U ⊤) φ)))
+M : DistOn Y := restrictDist Y MW
+M' : DistOn Y := restrictDist Y MP
+H : Ω → DistOn Y := fun x => restrictDist Y (h x + MW)
+G : Ξ → DistOn Y := fun x => restrictDist Y (restrictDist U (g x) + MP)
+hHm : Measurable H
+hGm : Measurable G
+hHp : ∀ (x : Ω) (η : Test Y), (H x) η = (h x) ((testIncl Y ⊤) η) + M η
+hGp : ∀ (x : Ξ) (η : Test Y), (G x) η = (g x) ((testIncl Y ⊤) η) + M' η
+n : ℕ
+⊢ MP (ξU n) - MW ((testIncl U ⊤) (ξU n)) = (fun n => M' (ξ n) - M (ξ n)) n

@@ -1,0 +1,68 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadFinalDraft.lean:45:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadFinalDraft.lean:58:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadFinalDraft.lean:58:69: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadFinalDraft.lean:91:61: error: Application type mismatch: The argument
+  EventuallyEq.symm (hNread u)
+has type
+  (fun x =>
+      centerValue (planeContinuous ((R x).absolute (s + ↑u))) p
+        (exitClockRead V (s + ↑u) ((R x).absolute (s + ↑u)))) =ᵐ[P]
+    N u
+but is expected to have type
+  P
+      {x |
+          (fun x =>
+              ?m.1173 x ((R x).absolute (s + ↑u)) = ?m.1173 x (AEMeasurable.mk (fun x => (R x).absolute (s + ↑u)) hA x))
+            x}ᶜ =
+    ?m.1181
+in the application
+  Eq.trans (Eq.symm (Eventually.mono (AEMeasurable.ae_eq_mk hA) fun x hx => congrArg (?m.1173 x) hx))
+    (EventuallyEq.symm (hNread u))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadFinalDraft.lean:97:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  max (-s + (R x).exitTime V) 0
+in the target expression
+  centerValue (R x) p (min (s + ↑u) (s + max ((R x).exitTime V - s) 0)) =
+    centerValue (R x) p (min (s + ↑u) ((R x).exitTime V))
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+R : Ω → PlaneRay
+hR : Measurable R
+V : Window
+p : Seed
+s : ℝ
+hGood : ∀ᵐ (x : Ω) ∂P, R x ∈ planeCont ∧ (R x).stoppedAt V ∧ s ≤ (R x).exitTime V
+ℱ : Filtration ℝ mΩ := absoluteExitFiltration P R ⋯
+T : Ω → ℝ≥0 := fun x => ((planeContinuous (R x)).exitTime V - s).toNNReal
+N : ℝ≥0 → Ω → ℝ := fun u x => centerValue (planeContinuous (R x)) p (s + ↑(min u (T x)))
+e : Ω → PlaneRay := planeContinuous ∘ R
+he : Measurable e
+hec : ∀ (x : Ω), e x ∈ planeCont
+hTm : Measurable T
+hN : ∀ (u : ℝ≥0), Measurable (N u)
+hTread : ∀ (u : ℝ≥0), ∀ᵐ (x : Ω) ∂P, ↑(min u (T x)) = exitClockRead V (s + ↑u) ((R x).absolute (s + ↑u)) - s
+hNread :
+  ∀ (u : ℝ≥0),
+    N u =ᵐ[P] fun x =>
+      centerValue (planeContinuous ((R x).absolute (s + ↑u))) p (exitClockRead V (s + ↑u) ((R x).absolute (s + ↑u)))
+hRecord : ∀ (u : ℝ≥0), Measurable fun e => centerValue (planeContinuous e) p (exitClockRead V (s + ↑u) e)
+x : Ω
+hx : R x ∈ planeCont ∧ (R x).stoppedAt V ∧ s ≤ (R x).exitTime V
+u : ℝ≥0
+⊢ centerValue (R x) p (min (s + ↑u) (s + max ((R x).exitTime V - s) 0)) =
+    centerValue (R x) p (min (s + ↑u) ((R x).exitTime V))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadFinalDraft.lean:59:80: warning: This simp argument is unused:
+  min_eq_right (min_le_left _ _)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [centerValue_explicit, PlaneRay.absolute, PlaneRay.V, Function.comp_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedCenterReadFinalDraft.lean:96:50: warning: This simp argument is unused:
+  Real.coe_toNNReal _ (sub_nonneg.2 hx.2.2)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [N, T, planeContinuous, hx.1, NNReal.coe_min, add_min]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

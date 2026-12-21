@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CompactMeanPredictor
+#print axioms IGBlueprint.Lib.N22_1.compact_mean_predictor_limit

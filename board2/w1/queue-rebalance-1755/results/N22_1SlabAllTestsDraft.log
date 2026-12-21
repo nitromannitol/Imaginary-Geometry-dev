@@ -1,0 +1,44 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabAllTestsDraft.lean:28:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SlabAllTestsDraft.lean:43:2: error: Tactic `apply` failed: could not unify the conclusion of `@funext`
+  ?f = ?g
+with the goal
+  SeminormedAddGroup.toContinuousENorm = NormedAddCommGroup.toENormedAddCommMonoid.toContinuousENorm
+
+Note: The full type of `@funext` is
+  ∀ {α : Sort ?u.187} {β : α → Sort ?u.186} {f g : (x : α) → β x}, (∀ (x : α), f x = g x) → f = g
+
+case e'_3
+Ω : Type
+inst✝² : MeasurableSpace Ω
+P₀ : Measure Ω
+inst✝¹ : IsProbabilityMeasure P₀
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P₀
+J P : Measure (PlaneRay × PlaneField)
+inst✝ : IsProbabilityMeasure P
+hField : Measure.map Prod.snd J = Measure.map (model 1 h) (P₀.prod ℙ)
+c : ℝ≥0∞
+hc : c ≠ ∞
+hDom : P ≤ c • J
+α : PlaneTest
+hα : mass α = 1
+hY : MemLp (fun x => x.2 α) 2 P
+φ : PlaneTest
+ψ : TestC0 := pinZeroTest α hα φ
+f : Ω → ℝ := fun x => (h x) ↑ψ
+ν : Measure ℝ := Measure.map f P₀
+hf : Measurable f
+this : IsProbabilityMeasure ν
+hX2 : Integrable (fun x => x ^ 2) ν
+hLaw : Measure.map (fun x => (x.2 α, x.2 ↑ψ)) J = ℙ.prod ν
+hI : Integrable ((fun h => h ↑ψ) ∘ Prod.snd) P
+hYI : Integrable (fun x => x.2 α) P
+hh' : Integrable ((fun h => h ↑ψ) ∘ Prod.snd + fun x => mass φ * x.2 α) P
+⊢ SeminormedAddGroup.toContinuousENorm = NormedAddCommGroup.toENormedAddCommMonoid.toContinuousENorm

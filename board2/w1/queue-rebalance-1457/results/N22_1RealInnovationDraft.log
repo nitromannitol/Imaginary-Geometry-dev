@@ -1,0 +1,49 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:18:22: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:17:0: warning: Definition `IGBlueprint.Lib.N22_1.finiteRealInnovation` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:20:8: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:21:5: warning: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:22:48: warning: Variable name `hS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:29:73: error(lean.unknownIdentifier): Unknown identifier `observed`
+
+Note: It is not possible to treat `observed` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:35:62: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:36:82: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:40:2: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:37:15: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:58:31: error(lean.unknownIdentifier): Unknown identifier `observed`
+
+Note: It is not possible to treat `observed` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:59:38: error(lean.unknownIdentifier): Unknown identifier `observed`
+
+Note: It is not possible to treat `observed` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:63:19: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:85:15: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:87:55: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:89:55: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:91:63: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:93:46: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:95:61: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:71:11: warning: declaration uses `sorry`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:99:23: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:98:0: warning: Definition `IGBlueprint.Lib.N22_1.allRealInnovation` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:110:39: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:118:37: error(lean.unknownIdentifier): Unknown identifier `observed`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:124:31: error(lean.unknownIdentifier): Unknown identifier `observed`
+
+Note: It is not possible to treat `observed` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:125:38: error(lean.unknownIdentifier): Unknown identifier `observed`
+
+Note: It is not possible to treat `observed` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationDraft.lean:157:0: error: Invalid name after `end`: Expected `IGBlueprint.Lib.N22_1`, but found `IGBlueprint.Lib.N21_3`

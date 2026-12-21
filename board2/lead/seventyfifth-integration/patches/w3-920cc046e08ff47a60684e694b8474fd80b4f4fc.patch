@@ -1,0 +1,627 @@
+commit 920cc046e08ff47a60684e694b8474fd80b4f4fc
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 21:29:44 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 21:29:44 2026 -0500
+
+    Prove actual stopped holder kernels and gap chart boundaries
+
+diff --git a/IGBlueprint/Lib/N3_2ChartTransportAgree.lean b/IGBlueprint/Lib/N3_2ChartTransportAgree.lean
+new file mode 100644
+index 0000000..80c2a61
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ChartTransportAgree.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N4_5J
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE QuantumZipper
++
++/-- Chart transport depends only on the interior conformal coordinate
++and calibrated lift on that coordinate, independent of arbitrary values
++outside the open domains. -/
++theorem chartTransport_eq_of_coordinate {c d : Chart} (hc : c.IsConformal) (hd : d.IsConformal)
++    (hi : EqOn c.2.1 d.2.1 QuantumZipper.H)
++    (hlc : ContinuousOn c.2.2 c.dom) (hld : ContinuousOn d.2.2 d.dom)
++    (hl : ∀ z∈QuantumZipper.H,c.2.2 (c.2.1 z)=d.2.2 (d.2.1 z))
++    (σ a k : ℝ) (f : HField) : Chart.chartTransport hc σ a k f=Chart.chartTransport hd σ a k f := by
++  have he : c.dom=d.dom := TopologicalSpace.Opens.ext (by rw [hc.coe_dom,hd.coe_dom,hi.image_eq])
++  have hf : EqOn c.1 d.1 c.dom := by
++    intro z hz
++    have hcz := hc.fwd_mem hz
++    have hcz' := hc.inv_fwd hz
++    have hdz : d.2.1 (c.1 z)=z := (hi hcz).symm.trans hcz'
++    exact (hd.2.2 _ hcz).symm.trans (congrArg d.1 hdz)
++  have hpush (φ : HTest) : Chart.pushTest hc φ=Chart.pushTest hd φ := by
++    ext z
++    by_cases hz : z∈c.dom
++    · have hz' : z∈d.dom := he ▸ hz
++      rw [Chart.pushTest_apply_of_mem hc φ hz,Chart.pushTest_apply_of_mem hd φ hz',
++        hf.deriv c.dom.isOpen hz,hf hz]
++    · rw [Chart.pushTest_apply_of_notMem hc φ hz,Chart.pushTest_apply_of_notMem hd φ (he ▸ hz)]
++  have hlocc := Chart.locallyIntegrableOn_of_continuousOn (hc.continuousOn_lift_inv hlc)
++  have hlocd := Chart.locallyIntegrableOn_of_continuousOn (hd.continuousOn_lift_inv hld)
++  ext φ
++  rw [Chart.chartTransport_apply hc hlocc,Chart.chartTransport_apply hd hlocd,hpush]
++  congr 1
++  congr 1
++  apply integral_congr_ae
++  exact ae_of_all _ fun z=>by
++    by_cases hz : z∈QuantumZipper.H
++    · simp only [hl z hz]
++    · simp [φ.zero_on_compl hz]
++
++/-- A Borel-coded actual bank chart transports the original field exactly
++as the frozen pocket pullback. -/
++theorem chartTransport_eq_inPocket {c : Chart} (hc : c.IsConformal) {p : Pocket} {C : Curve}
++    (hp : p.ofChord C) (hi : EqOn c.2.1 (localCoord p.chart) QuantumZipper.H)
++    (hlc : ContinuousOn c.2.2 c.dom) (hl : ∀ z∈QuantumZipper.H,c.2.2 (c.2.1 z)=p.arg z)
++    (k : ℝ) (f : HField) : Chart.chartTransport hc 1 0 (-chi k) f=p.inPocket k f := by
++  let d := N4_5J.pc p
++  have hd := N4_5J.pc_conformal hp
++  have ha := (N4_5J.pocket_facts hp).2.2.2.2
++  have hld : ContinuousOn d.2.2 d.dom := ha.comp hd.differentiableOn_fwd.continuousOn (fun z hz=>hd.fwd_mem hz)
++  rw [chartTransport_eq_of_coordinate hc hd hi hlc hld (fun z hz=>(hl z hz).trans
++      (N4_5J.lift_pchart (N4_5J.pocket_facts hp).2.2.1 hz).symm)]
++  exact (N4_5J.pullAdd_eq_pchart hd (N4_5J.pocket_facts hp).2.2.1 ha (chi k) f).symm
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ChartedMarkedKernel.lean b/IGBlueprint/Lib/N3_2ChartedMarkedKernel.lean
+new file mode 100644
+index 0000000..3cd819a
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ChartedMarkedKernel.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N3_2RuleLocal
++import InteractingSLE.Spec.Restart.DomainMarkovMean
++import InteractingSLE.Spec.Restart.DomainMarkovLocP
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE QuantumZipper LQGMetric
++open InteractingSLE.LocalSets InteractingSLE.WholeField InteractingSLE.Restart.DomainMarkov InteractingSLE.Restart.DomainMarkov.Mean
++open SupercriticalConformalCovariance.GM24 (smoothDist)
++
++variable {Ω : Type} {ℋ : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω]
++  {P : Measure Ω} [IsProbabilityMeasure P]
++
++/-- The actual history-marked local-set kernel transports to any
++observable charted union of active components. The local-set mean is
++retained as the conditional mean, including the background and the
++charted winding shift. -/
++theorem exists_actual_marked_chart_kernel {f : Ω→HField} (hf : Measurable f)
++    {u₀ : ℂ→ℝ} (hzero : IsZeroBoundaryGFF upperHalfPlaneOpens (centredField f u₀) P)
++    {A : Ω→Set ℂ} (hA : Measurable[mΩ,hittingSigma] A) (hℋ : ℋ ≤ mΩ)
++    (hmark : IsHistoryAvoidanceLocal ℋ A (centredField f u₀) P)
++    (hAc : ∀ᵐ ω ∂P,A ω⊆QuantumZipper.H ∧ IsOpen (QuantumZipper.H\A ω))
++    {c : Ω→Chart} (hc : ∀ ω,(c ω).IsConformal)
++    (hdom : ∀ z,MeasurableSet[ℋ] {ω | z∈(c ω).dom})
++    (hfwd : ∀ z,Measurable[ℋ] ({ω | z∈(c ω).dom}.indicator fun ω=>(c ω).1 z))
++    (hliftm : ∀ z,Measurable[ℋ] ({ω | z∈(c ω).dom}.indicator fun ω=>(c ω).2.2 z))
++    (hliftc : ∀ ω,ContinuousOn (c ω).2.2 (c ω).dom)
++    {V : Ω→Set ℂ} (hVo : ∀ ω,IsOpen (V ω)) (hVH : ∀ ω,V ω⊆QuantumZipper.H)
++    {E : Set Ω} (hcover : ∀ᵐ ω ∂P,ω∈E →
++      (c ω).2.1 '' V ω⊆QuantumZipper.H\A ω ∧
++      ∀ z∈(c ω).2.1 '' V ω,connectedComponentIn (QuantumZipper.H\A ω) z⊆(c ω).2.1 '' V ω)
++    (a k : ℝ) :
++    let 𝒦 := germSigma A (centredField f u₀) ⊔ ℋ
++    letI : MeasurableSpace Ω := mΩ
++    ∃ g : Ω→HField,Measurable[germSigma A (centredField f u₀)] g ∧
++      (∀ᵐ ω ∂P,IsHarmonicDistOn (g ω) (QuantumZipper.H\A ω)) ∧
++      ∀ ψ : HTest,∀ F : Set Ω,MeasurableSet[ℋ] F →
++        (∀ᵐ ω ∂P,ω∈F→ω∈E) → (∀ ω∈F,tsupport ψ⊆V ω) →
++        ∀ᵐ ω ∂P,ω∈F→
++          P[fun ω=>Complex.exp (Complex.I*(Chart.chartTransport (hc ω) 1 a k (f ω) ψ:ℂ)) | 𝒦] ω =
++          Complex.exp (Complex.I*(Chart.chartTransport (hc ω) 1 a k
++            (g ω+smoothDist upperHalfPlaneOpens u₀) ψ:ℂ)-
++            (((1/2:ℝ)*zeroGFFTestCov (V ω) ψ ψ:ℝ):ℂ)) := by
++  let H₀ := centredField f u₀
++  let 𝒦 := germSigma A H₀ ⊔ ℋ
++  letI : MeasurableSpace Ω := mΩ
++  change ∃ g : Ω→HField,_
++  have h𝒦 : 𝒦 ≤ mΩ := sup_le (germSigma_le hA hzero.measurable) hℋ
++  obtain ⟨g,hgm,hgH,hG⟩ := Sec7.Lemma72C.exists_germLaw_of_isHistoryAvoidanceLocal hzero hA hℋ hmark hAc
++  let M : Ω→HField := fun ω=>g ω+smoothDist upperHalfPlaneOpens u₀
++  have hMm : Measurable[𝒦] M := (measurable_add_dist _).comp (hgm.mono le_sup_left le_rfl)
++  have hGc : IsCondZeroBoundaryGFF P 𝒦 (fun ω=>QuantumZipper.H\A ω) (fun ω=>f ω-M ω) := by
++    have hEq : (fun ω=>centredField f u₀ ω-g ω)=(fun ω=>f ω-M ω) := by
++      funext ω; dsimp [centredField,M]; abel
++    rw [←hEq]
++    exact hG
++  have hcond (φ : HTest) : ∀ᵐ ω ∂P,ω∈E→tsupport φ⊆(c ω).2.1 '' V ω →
++      P[fun ω=>Complex.exp (Complex.I*(f ω φ:ℂ)) | 𝒦] ω =
++        Complex.exp (Complex.I*(M ω φ:ℂ)-(((1/2:ℝ)*zeroGFFTestCov ((c ω).2.1 '' V ω) φ φ:ℝ):ℂ)) := by
++    filter_upwards [condExp_cexp_eq_rangeKerCF h𝒦 hf hMm hGc φ,hcover,hAc] with ω hkernel hC hAω hE hφ
++    obtain ⟨hsub,hcomp⟩ := hC hE
++    have heq := zeroGFFTestCov_eq_of_isClopen hAω.2 sdiff_subset
++      (isOpen_image_inv (hc ω) (hVo ω) (hVH ω)) hsub
++      (isOpen_diff_of_forall_connectedComponentIn_subset hAω.2 hcomp) φ hφ
++    simpa only [rangeKerCF,heq] using hkernel
++  refine ⟨g,hgm,hgH,fun ψ F hF hFE hs=>?_⟩
++  exact ae_condExp_cexp_chartTransport_sub h𝒦 hc (fun z=>show MeasurableSet[𝒦] _ from (show ℋ≤𝒦 from le_sup_right) _ (hdom z))
++    (fun z=>(hfwd z).mono le_sup_right le_rfl) (fun z=>(hliftm z).mono le_sup_right le_rfl)
++    hliftc hf a k hVo hVH hcond ψ ((show ℋ≤𝒦 from le_sup_right) _ hF) hFE hs
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2GapChart.lean b/IGBlueprint/Lib/N3_2GapChart.lean
+new file mode 100644
+index 0000000..28b94cc
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2GapChart.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N5_3CellChart
++import IGBlueprint.Lib.N5_2InverseLift
++import IGBlueprint.Lib.N4_1CorrA
++import IGBlueprint.Lib.N1_1Aut
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint IGBlueprint.Lib.N5_3 IGBlueprint.Lib.N4_5J InteractingSLE SupercriticalConformalCovariance
++open QuantumZipper.CA (cayleyInv)
++
++/-- The actual composed outgoing gap chart has the opposite of the
++sum of the calibrated inward lifts. -/
++theorem nested_chart_inverse {c y : Curve} {p q : Pocket}
++    (hp : p.ofChord c) (hq : q.ofChord (p.branch y))
++    {U : Set ℂ} (hU : IsOpen U) (he : nestedCoord p q '' IGBlueprint.H=U) :
++    let g := Function.invFunOn (nestedCoord p q) IGBlueprint.H
++    IsConformalBijection (nestedCoord p q) IGBlueprint.H U ∧
++    IsConformalBijection g U IGBlueprint.H ∧
++    Lift U g (fun z=> -nestedArg p q (g z)) := by
++  intro g
++  obtain ⟨hd,hm,hi,ha,_⟩ := nested_coord_facts hp hq
++  have hL : Lift IGBlueprint.H (nestedCoord p q) (nestedArg p q) := by
++    refine ⟨ha,fun z hz=>?_⟩
++    have hp' := (pocket_facts hp).1
++    have hq' := (pocket_facts hq).1
++    have hqz := (pocket_facts hq).2.1 hz
++    have hdp := (hp'.differentiableAt (N1_1.isOpen_H.mem_nhds hqz)).hasDerivAt
++    have hdq := (hq'.differentiableAt (N1_1.isOpen_H.mem_nhds hz)).hasDerivAt
++    have he' := (hdp.comp z hdq).deriv
++    change ArgOf (p.arg (localCoord q.chart z)+q.arg z) (deriv (localCoord p.chart ∘ localCoord q.chart) z)
++    rw [he']
++    exact N4_1.argOf_mul' (hp.2.2.2.2.2.2.2.2.2.1.2 _ hqz) (hq.2.2.2.2.2.2.2.2.2.1.2 _ hz)
++  have hb : IsConformalBijection (nestedCoord p q) IGBlueprint.H U :=
++    ⟨hd,he ▸ hi.bijOn_image⟩
++  have hg := isConformalBijection_invFunOn N1_1.isOpen_H hb
++  exact ⟨hb,hg,(N5_2.inverse_lift N1_1.isOpen_H hU hd hL
++    hb.2.injOn.leftInvOn_invFunOn hb.2.surjOn.rightInvOn_invFunOn hg.2.mapsTo).2⟩
++
++/-- The disk parameter has just two exceptional boundary points, namely
++the preimages of zero and infinity. Every other point approaches a
++nonzero finite half-plane base coordinate. -/
++theorem cayley_disk_base {z : ℂ} (hz : z∈sphere (0:ℂ) 1)
++    (hz1 : z≠1) (hzn : z≠ -1) :
++    ∃ x : ℝ,x≠0 ∧ Tendsto cayleyInv (𝓝[ball 0 1] z) (𝓝[IGBlueprint.H] (x:ℂ)) := by
++  have him : (cayleyInv z).im=0 := by
++    rw [QuantumZipper.CA.im_cayleyInv,mem_sphere_zero_iff_norm.1 hz]
++    norm_num
++  have he : ((cayleyInv z).re:ℂ)=cayleyInv z := by
++    apply Complex.ext <;> simp [him]
++  have hne : (cayleyInv z).re≠0 := by
++    intro h
++    have h0 : cayleyInv z=0 := by rw [←he,h]; simp
++    have h' := QuantumZipper.CA.cayley_cayleyInv hz1
++    rw [h0] at h'
++    exact hzn (by simpa [QuantumZipper.CA.cayley] using h'.symm)
++  refine ⟨(cayleyInv z).re,hne,?_⟩
++  rw [he]
++  exact ((QuantumZipper.CA.differentiableAt_cayleyInv hz1).continuousAt.continuousWithinAt).tendsto_nhdsWithin
++    InteractingSLE.isConformalBijection_cayleyInv.2.mapsTo
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2GapComponent.lean b/IGBlueprint/Lib/N3_2GapComponent.lean
+new file mode 100644
+index 0000000..10d4ddd
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2GapComponent.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N5_3PairCellGeometry
++import IGBlueprint.Lib.N5_3CellChart
++import IGBlueprint.Lib.N4_5K
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint IGBlueprint.Lib.N5_3
++
++/-- A subdivided actual pocket is an entire connected component of
++the joint physical trace complement. -/
++theorem nested_cell_component {c y : Curve} {s : Side} (hc : c.Simple)
++    (hy : Pasted c y s) {p q : Pocket} (hp : p.ofChord c) (hs : p.side=s)
++    (hq : q.ofChord (p.branch y)) :
++    let U := nestedCoord p q '' IGBlueprint.H
++    let V := IGBlueprint.H\(c.finiteTrace∪y.finiteTrace)
++    IsOpen U ∧ ∀ z∈U,U=connectedComponentIn V z := by
++  intro U V
++  obtain ⟨hd,hm,hi,ha,him⟩ := nested_coord_facts hp hq
++  have hU : IsOpen U := SmallGammaGeodesics.CC.isOpen_image_conf N1_1.isOpen_H hd hi
++  obtain ⟨hreg,hsub,hclosed⟩ := subdivided_cell hc hy hp hs hq
++  have hsub' : U⊆V := by
++    intro z hz
++    have hh : pt z∈half\(c.trace∪y.trace) := hsub (him ▸ mem_image_of_mem pt hz)
++    exact ⟨N1_1.pt_mem_half_iff.1 hh.1,hh.2⟩
++  have hclosed' : closure U∩V⊆U := by
++    rintro z ⟨hz,hm⟩
++    have hh : pt z∈closure (p.chart '' onSphere q.dom) := by
++      rw [←him]
++      exact OnePoint.continuous_coe.continuousOn.image_closure (mem_image_of_mem pt hz)
++    have hz' := hclosed ⟨hh,N6_6.pt_mem_half hm.1,hm.2⟩
++    rw [←him] at hz'
++    obtain ⟨u,hu,he⟩ := hz'
++    exact OnePoint.coe_injective he ▸ hu
++  have hpre : IsPreconnected U := InteractingSLE.convex_H.isPreconnected.image _ hd.continuousOn
++  refine ⟨hU,fun z hz=>le_antisymm (hpre.subset_connectedComponentIn hz hsub') ?_⟩
++  have hpre' : IsPreconnected (connectedComponentIn V z) := isPreconnected_connectedComponentIn
++  exact hpre'.subset_of_closure_inter_subset hU ⟨z,mem_connectedComponentIn (hsub' hz),hz⟩
++    (fun w hw=>hclosed' ⟨hw.1,connectedComponentIn_subset _ _ hw.2⟩)
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2PrefixVisit.lean b/IGBlueprint/Lib/N3_2PrefixVisit.lean
+new file mode 100644
+index 0000000..bef2cd7
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2PrefixVisit.lean
+@@ -0,0 +1,91 @@
++import InteractingSLE.Spec.Sec7.Lemma71LFilt
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open InteractingSLE Sec6 Sec7 Sec7.Lemma71C Sec7.Lemma71I Sec7.Lemma71L
++
++/-- The native prefix-set reader depends only on a visit clock and the
++closing-point test. The two earlier history slots may encode one actual
++complete holder and a deterministic dummy history. -/
++theorem prefixSet_of_visit {γ : ℝ≥0→ℂ} {Γ : ℝ→ℂ} {C : Set ℂ} {F : ℂ→ℂ}
++    {G : (Hist × Hist) × ℂ→ℂ} {M : Set ((Hist × Hist) × ℂ)} {Y : Hist × Hist→ℂ} {x : Hist × Hist}
++    {κ : ℝ→ℝ} (hMiff : ∀ z,(x,z)∈M ↔ z∈C) (hGeq : ∀ z∈C,G (x,z)=F z)
++    (hCo : IsOpen C) (hFc : ContinuousOn F C) (hγc : Continuous γ) (hΓ : IsSegCurve Γ)
++    (hvc : IsVisitClock C F γ Γ κ)
++    (hD1 : ∀ u,0≤u→EndOK (Y x) (ENNReal.ofReal (κ u)) (pathCoord γ))
++    (hD2 : ∀ T : ℝ≥0,EndOK (Y x) T (pathCoord γ) → ∃ U,∀ u,0≤u→κ u≤T→u≤U)
++    {r t : ℝ≥0} (hr : 0<r) (hrt : r≤t) {Q : Set ℂ} (hQc : IsCompact Q) (hQne : Q.Nonempty) :
++    ((r:ℝ≥0∞)<capLife Γ ∧ (Q∩Γ '' Icc 0 (capInv Γ r)).Nonempty) ↔
++      (x,histOf (pathCoord γ) (capRule G M Y (ENNReal.ofReal (2*(t:ℝ))) x (pathCoord γ)))∈prefixSet G M Y r Q := by
++  let cγ := pathCoord γ
++  let T := capRule G M Y (ENNReal.ofReal (2*(t:ℝ))) x cγ
++  have hTx : T=capRule G M Y (ENNReal.ofReal (2*(t:ℝ))) x cγ := rfl
++  have hr' : (0:ℝ)<r := hr
++  have hF1 : T < ⊤ → ENNReal.ofReal (t : ℝ) < capLife Γ := fun hT =>
++    lt_capLife_of_capRule_lt_top hMiff hGeq hFc hΓ hvc hD2 (hTx ▸ hT)
++  have hF3 : ENNReal.ofReal (r : ℝ) < capLife Γ →
++      levelRule (capFamily G M) (ENNReal.ofReal (2 * (r : ℝ))) x cγ ≤ T := by
++    intro hrl
++    have hvc' := hvc
++    obtain ⟨hκc, hκm, hκ0, hlim, hcov, hdense⟩ := hvc'
++    rw [Lemma71Pin.levelRule_capFamily_eq hMiff hGeq hCo hFc hγc hΓ hκc hκm hκ0 hlim hcov hdense hr' hrl]
++    by_cases hT : T < ⊤
++    · have htl := hF1 hT
++      have ht' : (0 : ℝ) < t := lt_of_lt_of_le hr' (NNReal.coe_le_coe.2 hrt)
++      rw [hTx, capRule_eq_visitClock hMiff hGeq hCo hFc hγc hΓ hvc hD1 ht' htl]
++      refine ENNReal.ofReal_le_ofReal (hκm.monotoneOn (capInv_nonneg _ _) (capInv_nonneg _ _) ?_)
++      obtain ⟨ht0, htt⟩ := hΓ.capInv_spec ht'.le htl
++      exact hΓ.capInv_le ht0 hr'.le (by rw [htt]; exact_mod_cast hrt)
++    · rw [not_lt, top_le_iff] at hT
++      rw [hT]
++      exact le_top
++  have hstop : ∀ L, L ≤ T → ∀ q : ℚ≥0, ((q : ℝ≥0) : ℝ≥0∞) ≤ L → stopCoord cγ T q = cγ q :=
++    fun L hL q hq => stopCoord_of_le (hq.trans hL)
++  have hF4 : ENNReal.ofReal (r : ℝ) < capLife Γ →
++      levelRule (capFamily G M) (ENNReal.ofReal (2 * (r : ℝ))) x (stopCoord cγ T) =
++        levelRule (capFamily G M) (ENNReal.ofReal (2 * (r : ℝ))) x cγ := fun hrl =>
++    levelRule_galmarino (capFamily_local G M) x cγ (stopCoord cγ T) fun q hq => (hstop _ (hF3 hrl) q hq).symm
++  have htop : stopCoord cγ ⊤ = cγ := funext fun q => stopCoord_of_le le_top
++  have hcap := ofReal_lt_capLife_iff hMiff hGeq hCo hFc hγc hΓ hvc hD1 hD2 hr'.le
++  show ((r : ℝ≥0∞) < capLife Γ ∧ (Q ∩ Γ '' Icc 0 (capInv Γ r)).Nonempty) ↔
++    ((T < ⊤ ∨ ∃ q : ℚ≥0, EndOK (Y x) ((q : ℝ≥0) : ℝ≥0∞) (stopCoord cγ T) ∧
++        ENNReal.ofReal (2 * (r : ℝ)) < capFamily G M q x (stopCoord cγ T)) ∧
++      ∀ m : ℕ, ∃ q : ℚ≥0, ((q : ℝ≥0) : ℝ≥0∞) ≤
++          levelRule (capFamily G M) (ENNReal.ofReal (2 * (r : ℝ))) x (stopCoord cγ T) ∧
++        (x, stopCoord cγ T q) ∈ M ∧ infDist (G (x, stopCoord cγ T q)) Q <
++          1 / ((m : ℝ) + 1))
++  rw [← ENNReal.ofReal_coe_nnreal]
++  constructor
++  · rintro ⟨hrl, hne⟩
++    refine ⟨?_, fun m => ?_⟩
++    · by_cases hT : T < ⊤
++      · exact Or.inl hT
++      · right
++        rw [not_lt, top_le_iff] at hT
++        rw [hT, htop]
++        exact hcap.1 hrl
++    · obtain ⟨q, hq, hqM, hqd⟩ := (inter_image_nonempty_iff hMiff hGeq hCo hFc hγc hΓ hvc hr' hrl hQc hQne).1 hne m
++      refine ⟨q, by rw [hF4 hrl]; exact hq, ?_⟩
++      rw [hstop _ (hF3 hrl) q hq]
++      exact ⟨hqM, hqd⟩
++  · rintro ⟨hcp, himg⟩
++    have hrl : ENNReal.ofReal (r : ℝ) < capLife Γ := by
++      by_cases hT : T < ⊤
++      · exact lt_of_le_of_lt (ENNReal.ofReal_le_ofReal (NNReal.coe_le_coe.2 hrt)) (hF1 hT)
++      · rw [not_lt, top_le_iff] at hT
++        rcases hcp with h1 | h2
++        · rw [hT] at h1
++          exact absurd h1 (lt_irrefl _)
++        · rw [hT, htop] at h2
++          exact hcap.2 h2
++    refine ⟨hrl, (inter_image_nonempty_iff hMiff hGeq hCo hFc hγc hΓ hvc hr' hrl hQc hQne).2 fun m => ?_⟩
++    obtain ⟨q, hq, hqM, hqd⟩ := himg m
++    rw [hF4 hrl] at hq
++    rw [hstop _ (hF3 hrl) q hq] at hqM hqd
++    exact ⟨q, hq, hqM, hqd⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2RuleMeanBoundary.lean b/IGBlueprint/Lib/N3_2RuleMeanBoundary.lean
+new file mode 100644
+index 0000000..ccf963f
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2RuleMeanBoundary.lean
+@@ -0,0 +1,73 @@
++import IGBlueprint.Lib.N3_2RuleLocal
++import IGBlueprint.Lib.N3_2LocalBoundary
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE QuantumZipper LQGMetric LocalSets Sec6 WholeField
++open InteractingSLE.Restart.DomainMarkov
++
++/-- For actual complete field-determined curves, the means of two
++nested successive rule stops have zero difference at every local
++boundary where the smaller explored set agrees with the larger one.
++This is the one-sided comparison needed both with the full union and
++with the original holder alone. -/
++theorem actual_rule_mean_boundary {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {h : Ω → HField} (hh : IsZeroBoundaryGFF upperHalfPlaneOpens h P)
++    {n : ℕ} {R : Fin n → Ω → ℝ≥0 → ℂ} {x : Fin n → ℝ}
++    (hRc : ∀ i ω,Continuous (R i ω)) (hR0 : ∀ i ω,R i ω 0=x i)
++    (hRm : ∀ i t,Measurable (fun ω=>R i ω t))
++    (hRd : ∀ i (t : ℝ≥0),∃ F : HField → ℂ,Measurable F ∧ (fun ω=>R i ω t)=ᵐ[P] fun ω=>F (h ω))
++    (hRl : ∀ i,IsEntranceHistoryLocal (R i) h P)
++    (hRim : ∀ i ω t,0≤(R i ω t).im)
++    (hRt : ∀ᵐ ω ∂P,∀ i,Tendsto (R i ω) atTop (Bornology.cobounded ℂ))
++    {S L : Fin n → (Fin n → Hist) → (ℚ≥0 → ℂ) → ℝ≥0∞}
++    (hSm : ∀ i,Measurable (Function.uncurry (S i))) (hSg : ∀ i,IsGalmarino (S i))
++    (hLm : ∀ i,Measurable (Function.uncurry (L i))) (hLg : ∀ i,IsGalmarino (L i))
++    (hle : ∀ i ω,ruleStop S R i ω≤ruleStop L R i ω)
++    {gS gL : Ω → HField}
++    (hgS : IsLocalSetMean (explored R (ruleStop S R)) h P gS)
++    (hgL : IsLocalSetMean (explored R (ruleStop L R)) h P gL) :
++    let A := explored R (ruleStop S R)
++    let B := explored R (ruleStop L R)
++    ∀ᵐ ω ∂P,∀ vS vL : ℂ → ℝ,
++      InnerProductSpace.HarmonicOnNhd vS (QuantumZipper.H\A ω)  →
++      (∀ φ : HTest,tsupport φ⊆QuantumZipper.H\A ω → gS ω φ=∫ z,vS z*φ z)  →
++      InnerProductSpace.HarmonicOnNhd vL (QuantumZipper.H\B ω)  →
++      (∀ φ : HTest,tsupport φ⊆QuantumZipper.H\B ω → gL ω φ=∫ z,vL z*φ z)  →
++      ∀ p∈A ω∪{z : ℂ | z.im=0},(∃ r>0,B ω∩ball p r⊆A ω)  →
++        Tendsto (fun z=>vL z-vS z) (𝓝[QuantumZipper.H\B ω] p) (𝓝 0) := by
++  intro A B
++  have hAm : Measurable[mΩ,hittingSigma] A := measurable_explored hRc hRm (measurable_ruleStop hRm hSm)
++  have hBm : Measurable[mΩ,hittingSigma] B := measurable_explored hRc hRm (measurable_ruleStop hRm hLm)
++  have hAloc : IsLocalSet A h P := isLocalSet_explored_of_tendsto hh hRc
++    (fun i ω=>hR0 i ω) hRm hRd hRl hRt hSm hSg (ruleStop_eq S R)
++  have hBloc : IsLocalSet B h P := isLocalSet_explored_of_tendsto hh hRc
++    (fun i ω=>hR0 i ω) hRm hRd hRl hRt hLm hLg (ruleStop_eq L R)
++  have hAunb : ∀ᵐ ω ∂P,∀ z∈lowerUnion (A ω),¬Bornology.IsBounded (connectedComponentIn (lowerUnion (A ω)) z) :=
++    ae_of_all _ fun ω=>not_isBounded_lowerUnion_explored (fun i=>hRc i ω) (fun i=>by rw [hR0]; simp) (fun i t=>hRim i ω t)
++  have hBdet : MeasurableSpace.comap B hittingSigma ≤ aeSigma (MeasurableSpace.comap h inferInstance) P :=
++    comap_explored_le_aeSigma (P:=P) hRc hRd hLm hLg (ruleStop_eq L R)
++  have hci := condIndepEv_of_le_aeSigma hh.measurable.comap_le hAm.comap_le hBdet
++  have hsub (ω : Ω) : A ω⊆B ω := explored_mono fun i=>hle i ω
++  have hU : (fun ω=>B ω∪A ω)=B := funext fun ω=>union_eq_left.2 (hsub ω)
++  have hUmean : IsLocalSetMean (fun ω=>B ω∪A ω) h P gL := by rw [hU]; exact hgL
++  have hcmp := IsLocalSetMean.ae_tendsto_sub_of_union hh hBm hAm hci hBloc hAloc hAunb hUmean hgS
++  filter_upwards [hcmp,hBloc.2.1] with ω ⟨v,hv,hrep,hlim⟩ hBo vS vL hvS hS hvL hL p hp hcont
++  rw [union_eq_left.2 (hsub ω)] at hv hrep hlim
++  have he : EqOn v (fun z=>vL z-vS z) (QuantumZipper.H\B ω) := by
++    apply Sec6.eqOn_of_integral_mul_eq hBo.2 sdiff_subset hv (hvL.sub (hvS.mono (sdiff_subset_sdiff_right (hsub ω))))
++    intro φ hφ
++    have hφS := hφ.trans (sdiff_subset_sdiff_right (hsub ω))
++    have hvcS : ContinuousOn vS (QuantumZipper.H\B ω) := hvS.continuousOn.mono (sdiff_subset_sdiff_right (hsub ω))
++    rw [←hrep φ hφ,hL φ hφ,hS φ hφS,←integral_sub
++      (WholeField.integrable_mul_testOn hvL.continuousOn φ hφ) (WholeField.integrable_mul_testOn hvcS φ hφ)]
++    congr 1
++    funext z
++    simp only [Pi.sub_apply,sub_mul]
++  exact (hlim p hp hcont).congr' (eventually_nhdsWithin_of_forall fun z hz=>he hz)
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2StoppedHolder.lean b/IGBlueprint/Lib/N3_2StoppedHolder.lean
+new file mode 100644
+index 0000000..db69533
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2StoppedHolder.lean
+@@ -0,0 +1,86 @@
++import IGBlueprint.Lib.N3_2HistoryCurve
++import IGBlueprint.Lib.N3_2BankCut
++import InteractingSLE.Spec.Restart.DomainMarkovS2
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B Sec6
++open InteractingSLE.Restart.DomainMarkov
++
++/-- The complete holder is Borel-readable in any retained history which
++has explored that holder to infinity. -/
++def holderChordRead {Ω : Type} {n : ℕ} (G : (ℚ≥0→ℂ)→Curve)
++    (R : Fin n→Ω→ℝ≥0→ℂ) (τ : Fin n→Ω→ℝ≥0∞) (i : Fin n) (ω : Ω) : Curve :=
++  G (histOf (pathCoord (R i ω)) (τ i ω)).2
++
++theorem measurable_holderChordRead {Ω : Type} {n : ℕ} {G : (ℚ≥0→ℂ)→Curve} (hG : Measurable G)
++    (R : Fin n→Ω→ℝ≥0→ℂ) (τ : Fin n→Ω→ℝ≥0∞) (i : Fin n) :
++    Measurable[stoppedHistSigma R τ] (holderChordRead G R τ i) := by
++  have hY := comap_measurable (m := (inferInstance : MeasurableSpace (Fin n→Hist)))
++    (fun ω j=>histOf (pathCoord (R j ω)) (τ j ω))
++  exact hG.comp (measurable_snd.comp ((measurable_pi_apply i).comp hY))
++
++theorem holderChordRead_eq {Ω : Type} {n : ℕ} {G : (ℚ≥0→ℂ)→Curve}
++    (hG : ∀ (R : ℝ≥0→ℂ) (hR : IsProperCurve R),G (pathCoord R)=completedTrace R ⊤)
++    {R : Fin n→Ω→ℝ≥0→ℂ} {τ : Fin n→Ω→ℝ≥0∞} {i : Fin n} {ω : Ω}
++    (hτ : τ i ω=⊤) (hR : IsProperCurve (R i ω)) :
++    holderChordRead G R τ i ω=completedTrace (R i ω) ⊤ := by
++  simp only [holderChordRead,hτ,histOf,stopCoord_top,hG _ hR]
++
++/-- The actual sequential cut rule explores the holder completely, then
++the neighboring line to the physical stop selected by the bank chart. -/
++theorem later_bankCutStop_eq {Ω : Type} (G : (ℚ≥0→ℂ)→Curve) (s : Side) (x q : ℝ)
++    (R : Fin 2→Ω→ℝ≥0→ℂ) (ω : Ω) :
++    laterLine ⊤ (bankCutStop G s x q) R 0 ω=⊤ ∧
++      laterLine ⊤ (bankCutStop G s x q) R 1 ω=
++        bankCutStop G s x q (fun i=>if i=0 then (⊤,pathCoord (R 0 ω)) else (0,0)) (pathCoord (R 1 ω)) := by
++  refine ⟨laterLine_zero _ _ _ _,?_⟩
++  rw [laterLine_one]
++  congr 1
++  funext i
++  fin_cases i <;> simp [histOf,stopCoord_top]
++
++/-- The actual explored set is the complete holder together with the
++neighbor prefix. This is the set used by history-marked locality. -/
++theorem explored_laterLine_eq {Ω : Type} (S : (Fin 2→Hist)→(ℚ≥0→ℂ)→ℝ≥0∞)
++    (R : Fin 2→Ω→ℝ≥0→ℂ) (ω : Ω) :
++    explored R (laterLine ⊤ S R) ω=
++      (range (R 0 ω)∪R 1 ω '' {t : ℝ≥0 | (t:ℝ≥0∞)≤laterLine ⊤ S R 1 ω})∩QuantumZipper.H := by
++  unfold explored
++  ext z
++  simp only [mem_inter_iff,mem_iUnion,mem_union]
++  constructor
++  · rintro ⟨⟨i,hi⟩,hz⟩
++    refine ⟨?_,hz⟩
++    fin_cases i
++    · obtain ⟨t,_,rfl⟩ := hi
++      exact Or.inl ⟨t,rfl⟩
++    · exact Or.inr hi
++  · rintro ⟨h|h,hz⟩
++    · obtain ⟨t,rfl⟩ := h
++      exact ⟨⟨0,⟨t,by rw [laterLine_zero]; exact (le_top : (t:ℝ≥0∞)≤⊤),rfl⟩⟩,hz⟩
++    · exact ⟨⟨1,h⟩,hz⟩
++
++/-- The full holder alone is the physical finite trace of the observed
++chord. The second curve is only sampled at its real initial point. -/
++theorem explored_holder_only {Ω : Type} (R : Fin 2→Ω→ℝ≥0→ℂ) (ω : Ω)
++    (hR : IsProperCurve (R 0 ω)) (hstart : (R 1 ω 0).im=0) :
++    explored R (laterLine ⊤ (fun _ _=>0) R) ω=
++      (completedTrace (R 0 ω) ⊤).finiteTrace∩QuantumZipper.H := by
++  rw [explored_laterLine_eq, laterLine_const, completedTrace_eq_properChord hR,N15_1.chordOf_finiteTrace]
++  have hset : {t : ℝ≥0 | (t:ℝ≥0∞)≤(![⊤,0] : Fin 2→ℝ≥0∞) 1}={0} := by
++    ext t; simp
++  rw [hset,image_singleton]
++  ext z
++  simp only [mem_inter_iff,mem_union,mem_singleton_iff]
++  constructor
++  · rintro ⟨h|rfl,hh⟩
++    · exact ⟨h,hh⟩
++    · exact False.elim (by change 0<(R 1 ω 0).im at hh; rw [hstart] at hh; exact lt_irrefl _ hh)
++  · exact fun ⟨h,hh⟩=>⟨Or.inl h,hh⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanFiniteSolution.lean b/IGBlueprint/Lib/N3_2ZhanFiniteSolution.lean
+index b1ca741..17e46cf 100644
+--- a/IGBlueprint/Lib/N3_2ZhanFiniteSolution.lean
++++ b/IGBlueprint/Lib/N3_2ZhanFiniteSolution.lean
+@@ -14,11 +14,11 @@ namespace IGBlueprint.Lib.N3_2
+ with a positive ordinary Bessel reference, the intermediate evolution
+ exists throughout every finite interval. The clipping is never active,
+ by comparison and exponential separation of the two force points. -/
+-theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
+-    (hT : 0≤T) (hx : 0<x) (hd : 0<d) {B Z : ℝ→ℝ} (hB : Continuous B) (hB0 : B 0=0)
+-    (hZ : ContinuousOn Z (Icc 0 T)) (hZpos : ∀ t∈Icc (0:ℝ) T,0<Z t) (hZ0 : Z 0=x)
+-    (hZeq : ∀ t∈Icc (0:ℝ) T,Z t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/Z s) :
+-    ∃ X D : ℝ→ℝ,ContinuousOn X (Icc 0 T) ∧ ContinuousOn D (Icc 0 T) ∧
++theorem exists_intermediate_finite_solution_of_lower_reference {k ρ T x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hT : 0≤T) (hx : 0<x) (hd : 0<d) {B Z : ℝ → ℝ} (hB : Continuous B) (hB0 : B 0=0)
++    (hZ : ContinuousOn Z (Icc 0 T)) (hZpos : ∀ t∈Icc (0:ℝ) T,0<Z t) (hZ0 : Z 0≤x)
++    (hZeq : ∀ t∈Icc (0:ℝ) T,Z t=Z 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/Z s) :
++    ∃ X D : ℝ → ℝ,ContinuousOn X (Icc 0 T) ∧ ContinuousOn D (Icc 0 T) ∧
+       (∀ t∈Icc (0:ℝ) T,0<X t ∧ 0<D t) ∧
+       (∀ t∈Icc (0:ℝ) T,X t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/X s-intermediateJ k ρ (X s) (X s+D s)) ∧
+       (∀ t∈Icc (0:ℝ) T,D t=d+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s))) := by
+@@ -42,7 +42,7 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
+   have hε : 0<ε := lt_min (by linarith) (by linarith)
+   have hεm : ε<m := (min_le_left _ _).trans_lt (by linarith)
+   have hεδ : ε<δ := (min_le_right _ _).trans_lt (by linarith)
+-  have hmx : m≤x := by simpa only [hZ0] using hmZ 0 ⟨le_rfl,hT⟩
++  have hmx : m≤x := (hmZ 0 ⟨le_rfl,hT⟩).trans hZ0
+   have hδd : δ≤d := by
+     dsimp [δ]
+     exact mul_le_of_le_one_right hd.le (Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (show 0≤2/m^2 by positivity)) hT))
+@@ -51,7 +51,7 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
+   obtain ⟨⟨L,hLip⟩,⟨A,hA⟩⟩ := intermediateClippedDrift_lipschitz_bounded hk hk4 hρ hε
+     (hεm.le.trans (hmx.trans hM.le)) (hεδ.le.trans (hδd.trans hN.le))
+   let F := intermediateGapDrift k ρ ∘ intermediateClip ε M N
+-  let w : ℝ→ℝ×ℝ := fun t=>(-Real.sqrt k*B t,0)
++  let w : ℝ → ℝ × ℝ := fun t=>(-Real.sqrt k*B t,0)
+   have hw : Continuous w := (continuous_const.mul hB).prodMk continuous_const
+   obtain ⟨S,hSc,hSeq⟩ := exists_vector_lipSol (f:=F) (w:=w) hLip hA hw hT (x,d)
+   let X := fun t=>(S t).1
+@@ -61,10 +61,10 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
+   have hS0 : S 0=(x,d) := by rw [hSeq 0 ⟨le_rfl,hT⟩,intervalIntegral.integral_same]; simp [w,hB0]
+   have hX0 : X 0=x := congrArg Prod.fst hS0
+   have hD0 : D 0=d := congrArg Prod.snd hS0
+-  let Cset : Set (ℝ×ℝ) := Icc ε M×ˢIcc ε N
++  let Cset : Set (ℝ × ℝ) := Icc ε M ×ˢ Icc ε N
+   have hclosed : IsClosed Cset := isClosed_Icc.prod isClosed_Icc
+   have hS0mem : S 0∈interior Cset := by
+-    rw [hS0,show Cset=Icc ε M×ˢIcc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
++    rw [hS0,show Cset=Icc ε M ×ˢ Icc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
+     exact ⟨⟨hεm.trans_le hmx,hM⟩,⟨hεδ.trans_le hδd,hN⟩⟩
+   have hprefix {t : ℝ} (ht : t∈Icc (0:ℝ) T) (hS : MapsTo S (Icc 0 t) Cset) :
+       (∀ s∈Icc (0:ℝ) t,0<X s ∧ 0<D s) ∧
+@@ -108,8 +108,8 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
+       (continuousOn_const.div (hZ.mono hsub) (fun u hu=>(hZpos u (hsub hu)).ne')).intervalIntegrable_of_Icc ht.1
+     have hcmp := intermediate_gap_comparison hk hk4 hρ (hX.mono hsub) (hZ.mono hsub)
+       (fun u hu=>⟨(hpos u hu).1,by linarith [(hpos u hu).2]⟩) (fun u hu=>hZpos u (hsub hu))
+-      (by rw [hX0,hZ0]) hzint (hgc.intervalIntegrable_of_Icc ht.1)
+-      (by simpa only [hX0] using hxe) (by simpa only [hZ0] using fun u hu=>hZeq u (hsub hu))
++      (by rw [hX0]; exact hZ0) hzint (hgc.intervalIntegrable_of_Icc ht.1)
++      (by simpa only [hX0] using hxe) (fun u hu=>hZeq u (hsub hu))
+     have hxm (u : ℝ) (hu : u∈Icc (0:ℝ) t) : m≤X u := (hmZ u (hsub hu)).trans (hcmp u hu)
+     have hdup := intermediate_gap_difference_upper ht.1 (hX.mono hsub) (hD.mono hsub)
+       (fun u hu=>(hpos u hu).1) (fun u hu=>(hpos u hu).2.le) (by simpa only [hD0] using hde)
+@@ -137,7 +137,7 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
+     have hi := intervalIntegral.integral_mono_on (μ:=volume) ht.1 (hgc.intervalIntegrable_of_Icc ht.1) (continuous_const.intervalIntegrable _ _) hbound
+     rw [intervalIntegral.integral_const,sub_zero,smul_eq_mul] at hi
+     change S t∈interior Cset
+-    rw [show Cset=Icc ε M×ˢIcc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
++    rw [show Cset=Icc ε M ×ˢ Icc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
+     refine ⟨⟨hεm.trans_le (hxm t ⟨ht.1,le_rfl⟩),?_⟩,⟨hεδ.trans_le hδlo,?_⟩⟩
+     · change X t<M
+       rw [hxe t ⟨ht.1,le_rfl⟩]
+@@ -148,4 +148,16 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
+       exact (hdup t ⟨ht.1,le_rfl⟩).trans_lt hN
+   exact ⟨X,D,hX,hD,hprefix ⟨hT,le_rfl⟩ (fun t ht=>interior_subset (hall ht))⟩
+ 
++/-- The same-gap reference is the special case of a lower positive reference. -/
++theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hT : 0≤T) (hx : 0<x) (hd : 0<d) {B Z : ℝ → ℝ} (hB : Continuous B) (hB0 : B 0=0)
++    (hZ : ContinuousOn Z (Icc 0 T)) (hZpos : ∀ t∈Icc (0:ℝ) T,0<Z t) (hZ0 : Z 0=x)
++    (hZeq : ∀ t∈Icc (0:ℝ) T,Z t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/Z s) :
++    ∃ X D : ℝ → ℝ,ContinuousOn X (Icc 0 T) ∧ ContinuousOn D (Icc 0 T) ∧
++      (∀ t∈Icc (0:ℝ) T,0<X t ∧ 0<D t) ∧
++      (∀ t∈Icc (0:ℝ) T,X t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/X s-intermediateJ k ρ (X s) (X s+D s)) ∧
++      (∀ t∈Icc (0:ℝ) T,D t=d+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s))) := by
++  exact exists_intermediate_finite_solution_of_lower_reference hk hk4 hρ hT hx hd hB hB0 hZ hZpos hZ0.le
++    (fun t ht=>by rw [hZ0]; exact hZeq t ht)
++
+ end IGBlueprint.Lib.N3_2

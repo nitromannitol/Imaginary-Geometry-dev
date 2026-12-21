@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1SharedObservationCoupling
+#print axioms IGBlueprint.Lib.N22_1.shared_observation_coupling

@@ -1,0 +1,19 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:71:89: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:116:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N42_1CutLawOfCode.lean:129:6: error: 'change' tactic failed, pattern
+  @ite (Option (WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph))) (∀ (i : Fin n), tsupport ⇑(v i) ⊆ A x)
+      (Nat.decidableForallFin fun i => tsupport ⇑(v i) ⊆ A x) (some (f x).info) none =
+    ?m.1228
+is not definitionally equal to target
+  @ite (Option (WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph))) (Safe x) (Classical.propDecidable (Safe x))
+      (some (f x).info) none =
+    if ∀ (i : Fin n), tsupport ⇑(v i) ⊆ H \ (f x).state.past.finiteTrace then some ((Outward.info ∘ f) x) else none
+'IGBlueprint.Lib.N42_1CutLawOfCode.given_read_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CutLawOfCode.cutLaw_of_code' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

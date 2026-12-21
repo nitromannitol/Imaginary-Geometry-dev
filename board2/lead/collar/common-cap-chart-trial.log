@@ -1,0 +1,62 @@
+lq: slot 2 02:15Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-021556-3809956-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:18:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LT ℂ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:31:73: error: Application type mismatch: The argument
+  hψH
+has type
+  0 ∈ QuantumZipper.H
+but is expected to have type
+  ?m.340 < ?m.340
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:32:73: error: Application type mismatch: The argument
+  hφH
+has type
+  0 ∈ QuantumZipper.H
+but is expected to have type
+  ?m.361 < ?m.361
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:45:14: error: Application type mismatch: The argument
+  hp
+has type
+  0 < a / d
+but is expected to have type
+  ↑a / ↑d > 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:56:33: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.35 = ?m.35
+but is expected to have type
+  localCoord A.embed w = z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:57:33: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.43 = ?m.43
+but is expected to have type
+  anchorMap (A.wall x) w = z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:86:24: error: Application type mismatch: The argument
+  hp
+has type
+  ↑a ∈ H
+but is expected to have type
+  ?m.176 < ?m.176
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:97:33: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.49 = ?m.49
+but is expected to have type
+  f w = z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:106:4: error: Type mismatch: After simplification, term
+  hφ.right
+ has type
+  Tendsto (fun z => φ z - z)
+    (cobounded ℂ ⊓
+      𝓟 (QuantumZipper.H \ (H \ (fun x_1 => anchorMap (A.wall x) (localCoord A.embed x_1)) '' points N.outer.inside)))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:111:113: error: Application type mismatch: The argument
+  of_eq_true zero_lt_one._simp_1
+has type
+  0 < 1
+but is expected to have type
+  ‖0‖ < ?m.224
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CommonCapChart.lean:123:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LT ℂ

@@ -1,0 +1,8 @@
+'IGBlueprint.Lib.N22_1.realIncrement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.finiteRealInnovation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.finiteRealInnovation_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.finiteRealInnovation_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.finiteRealInnovation_condExp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.allRealInnovation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.allRealInnovation_finsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.allRealInnovation_condExp' depends on axioms: [propext, Classical.choice, Quot.sound]

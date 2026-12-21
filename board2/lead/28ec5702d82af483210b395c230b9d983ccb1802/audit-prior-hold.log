@@ -1,0 +1,11 @@
+Verification logs in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.runner/verification-28ec5702d82af483210b395c230b9d983ccb1802.vNBQh7
+lq: waiting for a build slot (8 ahead, MemAvailable 94G, need 20G) 16:07Z
+lq: slot 4 16:11Z cap 16G threads 4: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/verification-20261217/ig/ParallelAudit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/verification-20261217/ig/ParallelAudit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-160740-1815481-lean.log
+S IGBlueprint.n9_8 IGBlueprint.n9_8 IGBlueprint.S09Tilt
+CHANGED IGBlueprint.Passage.confinedHelper | base: C IGBlueprint.Passage.confinedHelper def 3180582753 269944755 | now: C IGBlueprint.Passage.confinedHelper def 3180582753 4091915642
+CHANGED IGBlueprint.Passage.firstAt | base: C IGBlueprint.Passage.firstAt def 2617372532 1580952969 | now: C IGBlueprint.Passage.firstAt def 2617372532 2717213664
+CHANGED IGBlueprint.PlaneRay.clean | base: C IGBlueprint.PlaneRay.clean def 7599139 1787303921 | now: C IGBlueprint.PlaneRay.clean def 7599139 2674717240
+CHANGED IGBlueprint.RecordCap.valid | base: C IGBlueprint.RecordCap.valid def 926016952 97703047 | now: C IGBlueprint.RecordCap.valid def 926016952 2565361980
+CHANGED IGBlueprint.WallCollar.sector | base: C IGBlueprint.WallCollar.sector def 1392321610 3661364088 | now: C IGBlueprint.WallCollar.sector def 1392321610 73658315
+audit: 5 changed frozen constant(s), 0 axiom declaration(s); 60 of 367 nodes proved (axioms within propext, Classical.choice, Quot.sound, no sorry in the closure); 4 proved modulo External theorems only

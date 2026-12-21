@@ -1,0 +1,140 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1HarmonicTransfer.lean:64:26: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  φ z
+in the target expression
+  (v ∘ g * ⇑φ) z = 0
+
+U V C : Window
+hC : C ≤ V
+g : ℂ → ℂ
+hd : DifferentiableOn ℂ g (points C)
+hi : InjOn g (points C)
+hm : MapsTo g (points C) (points U)
+b : ℂ → ℝ
+hb : ContinuousOn b (points C)
+m : Fld U
+T : Fld V
+W A : Set ℂ
+hWC : W ⊆ points C
+hWA : MapsTo g W A
+hbW : HarmonicOnNhd b W
+hread : restrictField C T = pullAdd C g b m
+v : ℂ → ℝ
+hv : Harmonic A v
+hrep : Represents m A v
+P : Test C → Test U
+hPs : ∀ (φ : Test C), tsupport ⇑(P φ) ⊆ g '' points C
+hPe : ∀ (h : Fld U) (φ : Test C), (pullAdd C g b h) φ = h (P φ) + ∫ (z : ℂ), b z * φ z
+hPi : ∀ (a : ℂ → ℝ) (φ : Test C), ∫ (y : ℂ), a y * (P φ) y = ∫ (z : ℂ), a (g z) * φ z
+hPj : ∀ (φ : Test C), ∀ z ∈ points C, (P φ) (g z) * ‖deriv g z‖ ^ 2 = φ z
+hcomp : HarmonicOnNhd (v ∘ g) W
+φ : Test V
+hφ : tsupport ⇑φ ⊆ W
+ψ : Test C := { toFun := ⇑φ, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+he : asTest V ⇑ψ = φ
+hs : tsupport ⇑(P ψ) ⊆ A
+hcont : ContinuousOn (v ∘ g) (tsupport ⇑φ)
+z : ℂ
+hz : z ∉ tsupport ⇑φ
+⊢ (v ∘ g * ⇑φ) z = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1HarmonicTransfer.lean:68:26: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  φ z
+in the target expression
+  (b * ⇑φ) z = 0
+
+U V C : Window
+hC : C ≤ V
+g : ℂ → ℂ
+hd : DifferentiableOn ℂ g (points C)
+hi : InjOn g (points C)
+hm : MapsTo g (points C) (points U)
+b : ℂ → ℝ
+hb : ContinuousOn b (points C)
+m : Fld U
+T : Fld V
+W A : Set ℂ
+hWC : W ⊆ points C
+hWA : MapsTo g W A
+hbW : HarmonicOnNhd b W
+hread : restrictField C T = pullAdd C g b m
+v : ℂ → ℝ
+hv : Harmonic A v
+hrep : Represents m A v
+P : Test C → Test U
+hPs : ∀ (φ : Test C), tsupport ⇑(P φ) ⊆ g '' points C
+hPe : ∀ (h : Fld U) (φ : Test C), (pullAdd C g b h) φ = h (P φ) + ∫ (z : ℂ), b z * φ z
+hPi : ∀ (a : ℂ → ℝ) (φ : Test C), ∫ (y : ℂ), a y * (P φ) y = ∫ (z : ℂ), a (g z) * φ z
+hPj : ∀ (φ : Test C), ∀ z ∈ points C, (P φ) (g z) * ‖deriv g z‖ ^ 2 = φ z
+hcomp : HarmonicOnNhd (v ∘ g) W
+φ : Test V
+hφ : tsupport ⇑φ ⊆ W
+ψ : Test C := { toFun := ⇑φ, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+he : asTest V ⇑ψ = φ
+hs : tsupport ⇑(P ψ) ⊆ A
+hi₁ : Integrable (fun z => v (g z) * φ z) volume
+hcont : ContinuousOn b (tsupport ⇑φ)
+z : ℂ
+hz : z ∉ tsupport ⇑φ
+⊢ (b * ⇑φ) z = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1HarmonicTransfer.lean:72:47: error: unsolved goals
+U V C : Window
+hC : C ≤ V
+g : ℂ → ℂ
+hd : DifferentiableOn ℂ g (points C)
+hi : InjOn g (points C)
+hm : MapsTo g (points C) (points U)
+b : ℂ → ℝ
+hb : ContinuousOn b (points C)
+m : Fld U
+T : Fld V
+W A : Set ℂ
+hWC : W ⊆ points C
+hWA : MapsTo g W A
+hbW : HarmonicOnNhd b W
+hread : restrictField C T = pullAdd C g b m
+v : ℂ → ℝ
+hv : Harmonic A v
+hrep : Represents m A v
+P : Test C → Test U
+hPs : ∀ (φ : Test C), tsupport ⇑(P φ) ⊆ g '' points C
+hPe : ∀ (h : Fld U) (φ : Test C), (pullAdd C g b h) φ = h (P φ) + ∫ (z : ℂ), b z * φ z
+hPi : ∀ (a : ℂ → ℝ) (φ : Test C), ∫ (y : ℂ), a y * (P φ) y = ∫ (z : ℂ), a (g z) * φ z
+hPj : ∀ (φ : Test C), ∀ z ∈ points C, (P φ) (g z) * ‖deriv g z‖ ^ 2 = φ z
+hcomp : HarmonicOnNhd (v ∘ g) W
+φ : Test V
+hφ : tsupport ⇑φ ⊆ W
+ψ : Test C := { toFun := ⇑φ, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+he : asTest V ⇑ψ = φ
+hs : tsupport ⇑(P ψ) ⊆ A
+hi₁ : Integrable (fun z => v (g z) * φ z) volume
+hi₂ : Integrable (fun z => b z * φ z) volume
+⊢ (∫ (z : ℂ), v (g z) * ψ z) + ∫ (z : ℂ), b z * ψ z = (∫ (z : ℂ), v (g z) * φ z) + ∫ (z : ℂ), b z * φ z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1HarmonicTransfer.lean:84:46: error: Application type mismatch: The argument
+  hgm
+has type
+  MapsTo g (points C) H
+but is expected to have type
+  MapsTo g (points C) (points ?m.49)
+in the application
+  pullAdd_comp ?m.55 ?m.56 ?m.57 ?m.58 hg hgi hgm
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N42_1HarmonicTransfer.lean:83:61: error: unsolved goals
+C : Window
+hC : C ≤ hWin
+f g : ℂ → ℂ
+hf : DifferentiableOn ℂ f H
+hfi : InjOn f H
+hfm : MapsTo f H H
+a : ℂ → ℝ
+ha : ContinuousOn a H
+hg : DifferentiableOn ℂ g (points C)
+hgi : InjOn g (points C)
+hgm : MapsTo g (points C) H
+hinv : ∀ z ∈ points C, f (g z) = z
+T m : HField
+hread : m = pullAdd hWin f a T
+⊢ restrictField C T = pullAdd C g (fun z => -a (g z)) (pullAdd hWin f a T)
+'IGBlueprint.Lib.N42_1HarmonicTransfer.push_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicTransfer.harmonic_transfer' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicTransfer.inverse_read' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N28_1LaunchFiber.finite_access_of_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1LaunchFiber.ae_no_launch_through_simple' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

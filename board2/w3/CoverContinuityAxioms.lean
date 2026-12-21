@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N23_1CoverContinuity
+#print axioms IGBlueprint.Lib.N23_1.continuous_radialCoverTip_of_restarts

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N23_1LeftRouteData
+#print axioms IGBlueprint.Lib.N23_1.PeriodicFrontier.left_step_of_last_contact

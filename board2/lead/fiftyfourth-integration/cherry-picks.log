@@ -1,0 +1,6 @@
+[ig-lead 8d33cab0] Prove coincident radial laws and uniform weighted separation variation
+ Date: Sun Dec 20 06:18:34 2026 -0500
+ 3 files changed, 241 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2Coincident.lean
+ create mode 100644 IGBlueprint/Lib/N35_2GapVariation.lean
+ create mode 100644 IGBlueprint/Lib/N35_2WeightedDecrease.lean

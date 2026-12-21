@@ -1,0 +1,5 @@
+[ig-lead 79fe5213] Prove the whole-plane entrance coupling and every completed-stop prescription.
+ Date: Sun Dec 20 04:00:21 2026 -0500
+ 3 files changed, 153 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N21_2Complete.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneModGiven.lean

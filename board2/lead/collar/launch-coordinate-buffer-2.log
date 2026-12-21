@@ -1,0 +1,8 @@
+lq: slot 2 10:02Z cap 16G threads 2: env lean ../../board2/lead/collar/LaunchCoordinateBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/LaunchCoordinateBufferTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-100228-744840-lean.log
+../../board2/lead/collar/LaunchCoordinateBufferTrial.lean:100:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  f w
+in the target expression
+  (localCoord A.embed w).im = 0
+
+case inl

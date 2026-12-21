@@ -1,0 +1,260 @@
+diff --git a/IGBlueprint/Lib/N22_1IntensityConvolution.lean b/IGBlueprint/Lib/N22_1IntensityConvolution.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fcf97cf41ae4ed0225e1cf2862263fc4fdd9dfc
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1IntensityConvolution.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N22_1GaussianIntensity
++import Mathlib.MeasureTheory.Measure.Prod
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++
++/-- Convolving a real sigma-finite intensity with a nondegenerate
++Gaussian can give Lebesgue measure only if the initial intensity was
++Lebesgue measure. -/
++theorem intensity_eq_volume_of_gaussian_convolution {ν : Measure ℝ} [SigmaFinite ν] {v : ℝ≥0} (hv : v≠0)
++    (h : (ν.prod (gaussianReal 0 v)).map (fun z : ℝ×ℝ=>z.1+z.2)=volume) : ν=volume := by
++  let f (z : ℝ×ℝ) := gaussianPDF z.1 v z.2
++  have hf : Measurable f := measurable_uncurry_gaussianPDF.comp (measurable_fst.prodMk (measurable_const.prodMk measurable_snd))
++  let d (x : ℝ) := ∫⁻ y,gaussianPDF x v y∂ν
++  have hdm : Measurable d := hf.lintegral_prod_right
++  have hsym (x y : ℝ) : gaussianPDF x v y=gaussianPDF y v x := by
++    unfold gaussianPDF gaussianPDFReal
++    rw [show (y-x)^2=(x-y)^2 by ring]
++  have hc : (ν.prod (gaussianReal 0 v)).map (fun z : ℝ×ℝ=>z.1+z.2)=volume.withDensity d := by
++    ext S hS
++    rw [Measure.map_apply measurable_add hS,Measure.prod_apply (measurable_add hS),withDensity_apply _ hS]
++    have hF (y : ℝ) : gaussianReal 0 v (Prod.mk y ⁻¹' ((fun z : ℝ×ℝ=>z.1+z.2) ⁻¹' S))=
++        ∫⁻ x in S,gaussianPDF y v x∂volume := by
++      have hh := congrArg (fun Q : Measure ℝ=>Q S) (gaussianReal_map_const_add (μ:=0) (v:=v) y)
++      have hm : Measurable (fun x : ℝ=>y+x) := measurable_const.add measurable_id
++      rw [Measure.map_apply hm hS,zero_add] at hh
++      rw [show gaussianReal y v S=(volume.withDensity (gaussianPDF y v)) S from congrArg (fun Q : Measure ℝ=>Q S) (gaussianReal_of_var_ne_zero y hv),withDensity_apply _ hS] at hh
++      exact hh
++    simp_rw [hF]
++    rw [lintegral_lintegral_swap (show AEMeasurable (Function.uncurry fun y x=>gaussianPDF y v x) _ from hf.aemeasurable)]
++    apply lintegral_congr
++    intro x
++    exact lintegral_congr fun y=>(hsym x y).symm
++  have hd : volume.withDensity d=volume.withDensity (fun _=>1) := by
++    change volume.withDensity d=volume.withDensity 1
++    rw [withDensity_one,←hc,h]
++  exact intensity_eq_volume hv ((withDensity_eq_iff_of_sigmaFinite hdm.aemeasurable measurable_const.aemeasurable).1 hd)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1LiftIntensity.lean b/IGBlueprint/Lib/N22_1LiftIntensity.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..29b185e4a4cfa7a1071763bfdb482e9baf0895b3
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1LiftIntensity.lean
+@@ -0,0 +1,31 @@
++import IGBlueprint.Lib.N22_1UnpinnedLaw
++import Mathlib.MeasureTheory.Measure.Count
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N25_2 LQGMetric
++
++/-- Sampling all integer lifts of any section over the entrance coupling
++produces the absolute whole-plane Gaussian intensity. -/
++theorem count_lift_eq_model {Ω Ξ : Type} [MeasurableSpace Ω] [MeasurableSpace Ξ]
++    {Q : Measure Ω} [IsProbabilityMeasure Q] {P : Measure Ξ} [IsProbabilityMeasure P]
++    {h : Ξ→Fld ⊤} (hh : IsWholePlaneGFF h P) {r : ℝ} (hr : 0<r)
++    {φ : PlaneTest} (hφ : mass φ=1) {F : Ω→PlaneField} (hF : Measurable F)
++    (hQ : Q.map (reduceField r ∘ F)=wpField r) :
++    ENNReal.ofReal r • (Q.prod Measure.count).map (fun x : Ω×ℤ=>shift (F x.1) ((x.2:ℝ)*r)) =
++      (P.prod volume).map (model 1 h) := by
++  have hm : Measurable (fun x : Ω×ℤ=>shift (F x.1) ((x.2:ℝ)*r)) := by
++    apply measurable_distOn_iff.2
++    intro ψ
++    simp only [shift_apply_window]
++    exact ((measurable_distOn_apply ψ).comp (hF.comp measurable_fst)).add
++      (((measurable_of_countable (fun n : ℤ=>(n:ℝ))).comp measurable_snd).mul_const _ |>.mul_const _)
++  rw [show (Measure.count : Measure ℤ)=Measure.sum Measure.dirac from rfl,Measure.prod_sum_right,Measure.map_sum hm.aemeasurable]
++  simp_rw [Measure.prod_dirac,Measure.map_map hm measurable_prodMk_right]
++  change ENNReal.ofReal r • Measure.sum (fun n : ℤ=>Q.map (fun x=>shift (F x) ((n:ℝ)*r)))=(P.prod volume).map (model 1 h)
++  rw [←sum_lift_translates hr hφ hF,hQ,unpinned_eq_model hh hr hφ]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1LiftTransport.lean b/IGBlueprint/Lib/N22_1LiftTransport.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..50c7121d2dd2780f99ee574b5c91843c5444044b
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1LiftTransport.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N21_2StopLiftRead
++import IGBlueprint.Lib.N22_1PosteriorRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N21_1Pair
++
++theorem index_spec (e : PlaneRay) (t : ℝ) : e.U t-fracTurn (e.U t)=(e.index t:ℝ)*fullTurn := by
++  obtain ⟨n,hn⟩ := N24_4.integer_angle (e.U t)
++  have he : e.U t=fracTurn (e.U t)+(-n:ℤ)*fullTurn := by
++    rw [hn,Int.cast_neg,fullTurn]
++    ring
++  have hi : e.U t=fracTurn (e.U t)+(e.index t:ℝ)*fullTurn := by
++    unfold PlaneRay.index
++    exact Classical.epsilon_spec (p:=fun i : ℤ=>e.U t=fracTurn (e.U t)+(i:ℝ)*fullTurn) ⟨-n,he⟩
++  linarith
++
++/-- The entrance assembly's real field at a cut uses the bank convention
++of the driver at that cut. Transport to the fixed time-zero absolute lift
++changes it by precisely the integer number of driver turns. -/
++theorem selectedStopLift_absolute_transport (p : Seed) (hp : p.good) (t : EntranceSample→ℝ) (x : EntranceSample)
++    (he : ∀ n,(sequenceCut n x.1).1.generated)
++    (hnorm : (sequenceCut 0 x.1).1.normalized)
++    (hT : ∀ n,(x.1 (n+1)).1=(x.1 n).1 ∧
++        (x.1 n).2=shift (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).rechart p.a p.σ p.b 1 (x.1 (n+1)).2)
++          (normalHeight p (((sequenceCut n x.1).1.inward (-((n+1:ℕ):ℝ))).W 1))) :
++    selectedStopLift p t x=shift (selectedStopLift p (fun _=>0) x)
++      (-( ((sequenceCut 0 x.1).1.index (t x)):ℝ)*p.r) := by
++  let n := ⌈-(t x)⌉₊
++  have ht : -(n:ℝ) ≤ t x := by linarith [Nat.le_ceil (-(t x))]
++  have h0 : -(n:ℝ) ≤ (fun _ : EntranceSample=> (0:ℝ)) x := by dsimp; exact neg_nonpos.mpr (Nat.cast_nonneg n)
++  have heq (j : ℕ) : (sequenceCut j x.1).1=(sequenceCut 0 x.1).1 := by
++    induction j with
++    | zero=>rfl
++    | succ j ih=>exact (congrArg decodePlane (hT j).1).trans ih
++  rw [selectedStopLift_eq p hp t x n ht he hT,selectedStopLift_eq p hp (fun _=>0) x n h0 he hT]
++  unfold stopAbsoluteLift
++  rw [shift_shift_window]
++  congr 1
++  rw [heq n]
++  simp only [normalHeight_plane,Real.coe_toNNReal _ (by linarith : 0≤t x+(n:ℝ)),zero_add]
++  rw [Real.coe_toNNReal _ (by positivity : 0≤(n:ℝ)),show -(n:ℝ)+(t x+n)=t x by ring,show -(n:ℝ)+(n:ℝ)=0 by ring]
++  have hNorm : (sequenceCut 0 x.1).1.U 0=fracTurn ((sequenceCut 0 x.1).1.U 0) := hnorm
++  have hZero : (sequenceCut 0 x.1).1.U 0-fracTurn ((sequenceCut 0 x.1).1.U 0)=0 := sub_eq_zero.mpr hNorm
++  rw [hZero,index_spec]
++  unfold fullTurn
++  field_simp
++  ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1Reindex.lean b/IGBlueprint/Lib/N22_1Reindex.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1037779ea19bd553f4bc87b7b7ed74f69c5e0fc1
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1Reindex.lean
+@@ -0,0 +1,29 @@
++import Mathlib.MeasureTheory.Measure.Prod
++import Mathlib.MeasureTheory.Measure.Count
++import Mathlib.MeasureTheory.Group.Measure
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++
++/-- Counting intensity on the lifted driver is invariant under changing
++its integer origin by a measurable function of the entrance sample. -/
++theorem count_reindex {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} [SigmaFinite Q]
++    {j : Ω→ℤ} (hj : Measurable j) :
++    (Q.prod Measure.count).map (fun x : Ω×ℤ=>(x.1,x.2+j x.1))=Q.prod Measure.count := by
++  have hm : Measurable (fun x : Ω×ℤ=>(x.1,x.2+j x.1)) :=
++    measurable_fst.prodMk (measurable_snd.add (hj.comp measurable_fst))
++  ext S hS
++  rw [Measure.map_apply hm hS,Measure.prod_apply (hm hS),Measure.prod_apply hS]
++  apply lintegral_congr
++  intro x
++  have hs : MeasurableSet (Prod.mk x ⁻¹' S) := measurable_prodMk_left hS
++  have he := congrArg (fun μ : Measure ℤ=>μ (Prod.mk x ⁻¹' S))
++    (measurePreserving_add_right Measure.count (j x)).map_eq
++  have hm' : Measurable (fun u : ℤ=>u+j x) := measurable_id.add_const _
++  rw [Measure.map_apply hm' hs] at he
++  exact he
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1UnpinnedLaw.lean b/IGBlueprint/Lib/N22_1UnpinnedLaw.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..685f01256711c690fd9d1a1afc6130883c326103
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1UnpinnedLaw.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N22_1PlaneModel
++import IGBlueprint.Lib.N22_1UnpinLift
++import IGBlueprint.Lib.N22_1UnpinPhase
++import Mathlib.MeasureTheory.Measure.WithDensity
++import Mathlib.MeasureTheory.Group.Measure
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2 N25_2 LQGMetric
++
++/-- Absolute plane intensity is independent of the chosen unit-mass
++section of the period quotient; summing with weight `r` restores the
++Lebesgue distribution of the unpinned real constant. -/
++theorem unpinned_eq_model {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→Fld ⊤} (hh : IsWholePlaneGFF h P) {r : ℝ} (hr : 0<r) {φ : PlaneTest} (hφ : mass φ=1) :
++    ENNReal.ofReal r • Measure.sum (fun n : ℤ => (wpField r).map (fun g=>shift (anchorLift hr hφ g) ((n:ℝ)*r))) =
++      (P.prod volume).map (model 1 h) := by
++  let U := volume.restrict (Icc (0:ℝ) 1)
++  haveI : IsProbabilityMeasure U := isProb_unif
++  have hF := measurable_model r hh.measurable
++  have hG := measurable_model 1 hh.measurable
++  rw [wpField_eq_model hh hr,sum_lift_translates hr hφ hF]
++  have hN (n : ℤ) : (P.prod U).map (fun x=>shift (model r h x) ((n:ℝ)*r))=
++      (P.prod (U.map (fun u=>r*u+(n:ℝ)*r))).map (model 1 h) := by
++    have hm : Measurable (fun u : ℝ=>r*u+(n:ℝ)*r) := (measurable_id.const_mul _).add_const _
++    have hprod : P.prod (U.map (fun u=>r*u+(n:ℝ)*r))=(P.prod U).map (Prod.map id (fun u=>r*u+(n:ℝ)*r)) := by
++      rw [←Measure.map_prod_map _ _ measurable_id hm,Measure.map_id]
++    rw [hprod,Measure.map_map hG (measurable_id.prodMap hm)]
++    congr 1
++    funext x
++    apply field_ext
++    intro ψ
++    simp only [shift_apply,model,GFFInv.addConst_apply,Function.comp_apply,Prod.map_fst,Prod.map_snd,id_eq,one_mul]
++    unfold mass
++    ring
++  change ENNReal.ofReal r • Measure.sum (fun n : ℤ=>(P.prod U).map (fun x=>shift (model r h x) ((n:ℝ)*r)))=(P.prod volume).map (model 1 h)
++  simp only [hN]
++  rw [←Measure.map_sum hG.aemeasurable,←Measure.prod_sum_right,←Measure.map_smul _ hG.aemeasurable,
++    ←Measure.prod_smul_right,volume_sum_period_translates hr]
++
++/-- Reading any unit-mass test of the unpinned plane field gives Lebesgue
++intensity; the absolute plane measure is therefore sigma-finite. -/
++theorem unpinned_mass_one {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→Fld ⊤} (hh : Measurable h) {φ : PlaneTest} (hφ : mass φ=1) :
++    ((P.prod volume).map (model 1 h)).map (fun g=>g φ)=volume := by
++  have hM := measurable_model 1 hh
++  rw [Measure.map_map (measurable_distOn_apply φ) hM]
++  have hEval : (fun g : PlaneField=>g φ) ∘ model 1 h =fun x : Ω×ℝ=>h x.1 φ+x.2 := by
++    funext x
++    simp only [Function.comp_apply,model,GFFInv.addConst_apply,one_mul]
++    change h x.1 φ+mass φ*x.2=_
++    rw [hφ,one_mul]
++  rw [hEval]
++  have hm : Measurable (fun x : Ω×ℝ=>h x.1 φ+x.2) := ((measurable_distOn_apply φ).comp (hh.comp measurable_fst)).add measurable_snd
++  ext S hS
++  rw [Measure.map_apply hm hS,Measure.prod_apply (hm hS)]
++  have hev (ω : Ω) : volume (Prod.mk ω ⁻¹' ((fun x : Ω×ℝ=>h x.1 φ+x.2) ⁻¹' S))=volume S := by
++    have he := congrArg (fun Q : Measure ℝ=>Q S) (measurePreserving_add_left volume (h ω φ)).map_eq
++    have hm' : Measurable (fun x : ℝ=>h ω φ+x) := measurable_const.add measurable_id
++    rw [Measure.map_apply hm' hS] at he
++    exact he
++  simp_rw [hev]
++  simp
++
++theorem sigmaFinite_unpinned_model {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→Fld ⊤} (hh : Measurable h) {φ : PlaneTest} (hφ : mass φ=1) :
++    SigmaFinite ((P.prod volume).map (model 1 h)) := by
++  apply SigmaFinite.of_map _ (measurable_distOn_apply φ).aemeasurable
++  rw [unpinned_mass_one hh hφ]
++  infer_instance
++
++end IGBlueprint.Lib.N22_1

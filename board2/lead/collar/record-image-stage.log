@@ -1,0 +1,45 @@
+lq: slot 1 09:27Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordImageStageTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordImageStageTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-092721-662626-lean.log
+../../board2/lead/collar/RecordImageStageTrial.lean:113:8: error: Type mismatch: After simplification, term
+  hInv
+ has type
+  ∀ (ω : Ω) (u : ℝ≥0), I (invClockT (extendedRecordClock I σ) u ω) ω = min (↑u) (I (σ ω) ω)
+but is expected to have type
+  ∀ (ω : Ω) (u : ℝ≥0),
+../../board2/lead/collar/RecordImageStageTrial.lean:123:4: error: 'change' tactic failed, pattern
+  U (invClockT (extendedRecordClock (fun t ω => recordImageClock a K (fun x => w x ω) (min t (σ ω))) σ) t ω) = ?m.840
+is not definitionally equal to target
+  (fun t ω => recordImageValue a K (fun x => w x ω) (min t (σ ω)))
+        (invClockT (extendedRecordClock (fun t ω => recordImageClock a K (fun x => w x ω) (min t (σ ω))) σ) t ω) ω =
+      (p ω).U ↑t ∧
+../../board2/lead/collar/RecordImageStageTrial.lean:130:4: error: 'change' tactic failed, pattern
+  V (Sum.inl (Lcast i))
+      (invClockT (extendedRecordClock (fun t ω => recordImageClock a K (fun x => w x ω) (min t (σ ω))) σ) t ω) =
+    ?m.899
+is not definitionally equal to target
+  (fun i t ω => recordImageMark a K word.xL word.xR eL eR (fun x => w x ω) (min t (σ ω)) i) (Sum.inl (Lcast i))
+../../board2/lead/collar/RecordImageStageTrial.lean:138:4: error: 'change' tactic failed, pattern
+  V (Sum.inr (Rcast i))
+      (invClockT (extendedRecordClock (fun t ω => recordImageClock a K (fun x => w x ω) (min t (σ ω))) σ) t ω) =
+    ?m.958
+is not definitionally equal to target
+  (fun i t ω => recordImageMark a K word.xL word.xR eL eR (fun x => w x ω) (min t (σ ω)) i) (Sum.inr (Rcast i))
+../../board2/lead/collar/RecordImageStageTrial.lean:153:10: error: invalid occurrence of `·` notation, it must be surrounded by parentheses (e.g. `(· + 1)`)
+../../board2/lead/collar/RecordImageStageTrial.lean:188:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((p ω).s ((p ω).C ↑(σ ω))).toNNReal
+in the target expression
+  (GoodWord (word.ρL ∘ ⇑eL) (word.ρR ∘ ⇑eR)
+        (fun i =>
+          chartImageForces (σ ω) ((p ω).s ∘ (p ω).C) (fun u => canonicalChart a K (fun x => w x ω) u.toNNReal)
+../../board2/lead/collar/RecordImageStageTrial.lean:205:46: error: Type mismatch: After simplification, term
+  hη ω
+ has type
+  IsGeneratingTrace (fun x => w x ω) (↑(σ ω)) (η ω)
+but is expected to have type
+  IsGeneratingTrace (fun t => ((fun x => w x ω) ∘ Real.toNNReal) ↑t) (↑(σ ω)) (η ω)
+../../board2/lead/collar/RecordImageStageTrial.lean:208:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((p ω).s ((p ω).C ↑(σ ω))).toNNReal
+in the target expression
+  have s := fun t => ((p ω).s ((p ω).C ↑t)).toNNReal;
+  have g := targetInitialChart a (mapOut K);
+  IsGeneratingTrace (fun u => (p ω).U ↑u - (p ω).U 0) (↑(s (σ ω))) (g ∘ η ω ∘ clockInverse s (σ ω))

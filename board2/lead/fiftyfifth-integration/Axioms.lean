@@ -1,0 +1,46 @@
+import IGBlueprint.Lib.N4_1AmbientDomainWeightData
+import IGBlueprint.Lib.N4_1AmbientInitialMeanDilation
+import IGBlueprint.Lib.N4_1AmbientLaunchGlobalMean
+import IGBlueprint.Lib.N4_1AmbientLaunchLocalMeanData
+import IGBlueprint.Lib.N4_1AmbientLocalTestedMean
+import IGBlueprint.Lib.N4_1AmbientMeanLocalIntegrability
+import IGBlueprint.Lib.N4_1AmbientPointReferenceRead
+import IGBlueprint.Lib.N4_1AmbientRecordPointTarget
+import IGBlueprint.Lib.N4_1AmbientReferenceActiveDilation
+import IGBlueprint.Lib.N4_1AmbientReferenceActiveRead
+import IGBlueprint.Lib.N4_1AmbientReferenceLawExists
+import IGBlueprint.Lib.N4_1AmbientTestPairingIntegrable
+import IGBlueprint.Lib.N4_1AmbientTestedTargetIntegrability
+import IGBlueprint.Lib.N21_3GoodGap
+import IGBlueprint.Lib.N4_1CanonicalPairProfile
+import IGBlueprint.Lib.N4_1ClosedStageForce
+
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_domain_weight_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_word_mean_dilation
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_global_mean
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_local_mean_full_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_launch_local_mean_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_local_tested_mean_data
+#print axioms IGBlueprint.Lib.N4_1.ambient_local_tested_mean
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_exhaustion_test
+#print axioms IGBlueprint.Lib.N4_1.ambient_mean_local_integrability
+#print axioms IGBlueprint.Lib.N4_1.ambient_mean_simultaneous_of_test_integrable
+#print axioms IGBlueprint.Lib.N4_1.ambient_point_reference_read
+#print axioms IGBlueprint.Lib.N4_1.ambientRecordPointTarget
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_point_target_measurable
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_point_target_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_arg_scaled_sub
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_active_dilation
+#print axioms IGBlueprint.Lib.N4_1.ambientReferenceActiveMean
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_active_read
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_full_reference_law
+#print axioms IGBlueprint.Lib.N4_1.ambient_test_pairing_integrable
+#print axioms IGBlueprint.Lib.N4_1.ambient_tested_target_integrable
+#print axioms IGBlueprint.Lib.N21_3.force_center_to_gap
+#print axioms IGBlueprint.Lib.N21_3.exists_actual_goodGap
+#print axioms IGBlueprint.Lib.N4_1.canonicalLaunchDiscrepancy
+#print axioms IGBlueprint.Lib.N4_1.canonical_pair_profile
+#print axioms IGBlueprint.Lib.N4_1.canonicalCenteredDiscrepancy
+#print axioms IGBlueprint.Lib.N4_1.canonical_centered_read
+#print axioms IGBlueprint.Lib.N4_1.terminal_force_order
+#print axioms IGBlueprint.Lib.N4_1.actual_stopped_force_data

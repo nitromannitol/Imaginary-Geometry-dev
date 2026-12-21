@@ -1,0 +1,377 @@
+commit 9d1f6d286c072dbf9e5af11f4a1e716e62064c95
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:28:38 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:28:38 2026 -0500
+
+    Prove recurring Brownian increments and first full-fusion stop
+
+diff --git a/IGBlueprint/Lib/N35_2BrownianReturns.lean b/IGBlueprint/Lib/N35_2BrownianReturns.lean
+new file mode 100644
+index 00000000..b95f92a0
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2BrownianReturns.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N35_2Contraction
++import Mathlib.Probability.Martingale.BorelCantelli
++import Mathlib.Probability.ConditionalExpectation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint InteractingSLE
++
++/-- Any positive Gaussian-probability unit increment event occurs
++infinitely often along the integer grid, using the actual filtered
++Brownian conditional probabilities. -/
++theorem ae_unit_increment_frequent {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
++    (hB : IsFilteredBrownianReal F B P) {A : Set ℝ} (hA : MeasurableSet A)
++    (hpos : 0 < gaussianReal 0 1 A) :
++    ∀ᵐ x ∂P, ∀ N : ℕ, ∃ n ≥ N, B ((n:ℝ≥0)+1) x-B n x ∈ A := by
++  let G : Filtration ℕ mΩ := ⟨fun n => F n,fun i j hij => F.mono (by exact_mod_cast hij),fun n => F.le n⟩
++  let s : ℕ → Set Ω := fun n => if n = 0 then ∅ else {x | B n x-B (n-1) x ∈ A}
++  have hsm (n : ℕ) : MeasurableSet[G n] (s n) := by
++    cases n with
++    | zero => simp [s]
++    | succ n =>
++      have he : s (n+1) = {x | B ((n:ℝ≥0)+1) x-B n x ∈ A} := by ext x; simp [s,Nat.cast_succ]
++      rw [he]
++      change MeasurableSet[F ((n+1:ℕ):ℝ≥0)] {x | B ((n:ℝ≥0)+1) x-B n x ∈ A}
++      rw [Nat.cast_add,Nat.cast_one]
++      have h1 : Measurable[F ((n:ℝ≥0)+1)] (B ((n:ℝ≥0)+1)) := hB.2.1 _
++      have h2 : Measurable[F ((n:ℝ≥0)+1)] (B n) := (hB.2.1 n).mono (F.mono (le_self_add : (n:ℝ≥0) ≤ (n:ℝ≥0)+1)) le_rfl
++      exact (h1.sub h2) hA
++  let c := (gaussianReal 0 1 A).toReal
++  have hc : 0 < c := ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)
++  have hcond (n : ℕ) : condExp (G n) P ((s (n+1)).indicator (fun _ => (1:ℝ))) =ᵐ[P] fun _ => c := by
++    let d := fun x => B ((n:ℝ≥0)+1) x-B n x
++    have hd : Measurable d := ((hB.2.1 _).mono (F.le _) le_rfl).sub ((hB.2.1 _).mono (F.le _) le_rfl)
++    have he : s (n+1) = d ⁻¹' A := by ext x; simp [s,d,Nat.cast_succ]
++    have hsm' : MeasurableSet[MeasurableSpace.comap d inferInstance] (s (n+1)) := he ▸ ⟨A,hA,rfl⟩
++    have hI : condExp (G n) P ((s (n+1)).indicator (fun _ => (1:ℝ))) =ᵐ[P]
++        fun _ => ∫ x, (s (n+1)).indicator (fun _ => (1:ℝ)) x ∂P :=
++      condExp_indep_eq hd.comap_le (G.le n) (stronglyMeasurable_const.indicator hsm') (hB.2.2 n ((n:ℝ≥0)+1) le_self_add)
++    have hdLaw : P.map d = gaussianReal 0 1 := by
++      have hh := (hB.1.toIsPreBrownianReal.hasLaw_sub ((n:ℝ≥0)+1) n).map_eq
++      change P.map d = _ at hh
++      rw [Real.nndist_eq] at hh
++      simpa using hh
++    have hmass : P (s (n+1)) = gaussianReal 0 1 A := by
++      rw [he,←Measure.map_apply hd hA,hdLaw]
++    rw [integral_indicator_const (1:ℝ) (G.le (n+1) (s (n+1)) (hsm (n+1)))] at hI
++    simp only [Measure.real,hmass,smul_eq_mul,mul_one] at hI
++    exact hI
++  filter_upwards [ae_mem_limsup_atTop_iff (ℱ := G) P hsm,ae_all_iff.2 hcond] with x hx hce N
++  have hdiv : Tendsto (fun n => ∑ k ∈ range n, (condExp (G k) P ((s (k+1)).indicator (fun _ => (1:ℝ)))) x) atTop atTop := by
++    simp_rw [hce]
++    simp only [sum_const,card_range,nsmul_eq_mul]
++    exact (tendsto_mul_const_atTop_of_pos hc).2 tendsto_natCast_atTop_atTop
++  have hf := mem_limsup_iff_frequently_mem.1 (hx.2 hdiv)
++  obtain ⟨n,hn,hsn⟩ := (frequently_atTop.1 hf) (N+1)
++  have hp : 0 < n := by omega
++  refine ⟨n-1,by omega,?_⟩
++  have he : ((n-1:ℕ):ℝ≥0)+1 = n := by exact_mod_cast (Nat.sub_add_cancel hp)
++  rw [he]
++  simpa [s,hp.ne',Nat.cast_sub (Nat.one_le_iff_ne_zero.2 hp.ne')] using hsn
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2FusionStop.lean b/IGBlueprint/Lib/N35_2FusionStop.lean
+new file mode 100644
+index 00000000..388cef9a
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2FusionStop.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N35_2Contraction
++import IGBlueprint.Lib.N20_1LevelStop
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint
++
++/-- A nonnegative continuous score detecting exact full fusion. -/
++def fusionScore (a : CircleWord) (r : Radial) (t : ℝ≥0) :=
++  ∑ i : a.Idx, |r.gap a i t|
++
++theorem fusionScore_zero (a : CircleWord) (r : Radial) (t : ℝ≥0) :
++    fusionScore a r t = 0 ↔ ∀ i : a.Idx, r.gap a i t = 0 := by
++  unfold fusionScore
++  constructor
++  · intro h i
++    have hz := (sum_eq_zero_iff_of_nonneg (fun j _ => abs_nonneg (r.gap a j t))).1 h i (mem_univ i)
++    exact abs_eq_zero.1 hz
++  · intro h
++    simp [h]
++
++theorem continuous_fusionScore (a : CircleWord) {r : Radial}
++    (hc : Continuous r.W ∧ ∀ i, Continuous (r.V i)) : Continuous (fusionScore a r) := by
++  unfold fusionScore
++  exact continuous_finset_sum _ fun i _ => (((hc.2 i.val).add continuous_const).sub hc.1).abs
++
++/-- The time defined by the frozen formula for first full fusion. -/
++def fusionStop (a : CircleWord) (r : Radial) : ℝ≥0 := sInf {t | ∀ i : a.Idx, r.gap a i t = 0}
++
++theorem first_fusion (a : CircleWord) {r : Radial}
++    (hc : Continuous r.W ∧ ∀ i, Continuous (r.V i))
++    (h : ∃ t, ∀ i : a.Idx, r.gap a i t = 0) :
++    IsLeast {t | ∀ i : a.Idx, r.gap a i t = 0} (fusionStop a r) := by
++  let D := {t | ∀ i : a.Idx, r.gap a i t = 0}
++  have he : D = (fusionScore a r) ⁻¹' {0} := by ext t; exact (fusionScore_zero a r t).symm
++  have hcl : IsClosed D := he ▸ isClosed_singleton.preimage (continuous_fusionScore a hc)
++  exact ⟨hcl.csInf_mem h (OrderBot.bddBelow _),fun t ht => csInf_le (OrderBot.bddBelow _) ht⟩
++
++private theorem observable_score (a : CircleWord) {u t : ℝ≥0} (hu : u ≤ t) :
++    Measurable[observed (fun r : Radial => r.past t)] (fun r => fusionScore a r u) := by
++  let g (p : Angle × (ℕ → Angle) × ℝ≥0∞) : ℝ :=
++    ∑ i : a.Idx, |p.2.1 i.val u+a.offset i-p.1 u|
++  have hgm : Measurable g := by
++    unfold g
++    apply Finset.measurable_sum _
++    intro i _
++    exact ((((measurable_pi_apply u).comp ((measurable_pi_apply i.val).comp (measurable_fst.comp measurable_snd))).add_const _).sub
++      ((measurable_pi_apply u).comp measurable_fst)).abs
++  have he : (fun r => fusionScore a r u) = g ∘ fun r => r.past t := by
++    funext r
++    simp [fusionScore,g,Radial.gap,Radial.past,min_eq_right hu]
++  rw [he]
++  exact hgm.comp (Measurable.of_comap_le le_rfl)
++
++/-- Once almost-sure finite full fusion is known, its first attainment
++time is a stopping rule of the actual radial record. -/
++theorem recordStop_fusionStop {P : Measure Radial} (a : CircleWord)
++    (hc : ∀ᵐ r ∂P, Continuous r.W ∧ ∀ i, Continuous (r.V i))
++    (hf : ∀ᵐ r ∂P, ∃ t, ∀ i : a.Idx, r.gap a i t = 0) :
++    RecordStop P Radial.past (fusionStop a) := by
++  have hknown (t : ℝ≥0) : Known P (observed fun r : Radial => r.past t) {r | fusionStop a r ≤ t} := by
++    let E := {r : Radial | ∀ n : ℕ, ∃ q : ℚ,
++      |fusionScore a r (min t (max 0 ((q:ℝ).toNNReal)))| ≤ 1/((n:ℝ)+1)}
++    refine ⟨E,?_,?_⟩
++    · have he : E = ⋂ n : ℕ, ⋃ q : ℚ, {r : Radial |
++          |fusionScore a r (min t (max 0 ((q:ℝ).toNNReal)))| ≤ 1/((n:ℝ)+1)} := by
++        ext r
++        simp [E]
++      rw [he]
++      letI : MeasurableSpace Radial := observed fun r : Radial => r.past t
++      exact MeasurableSet.iInter fun n => MeasurableSet.iUnion fun q =>
++        measurableSet_le (observable_score a (min_le_left t (max 0 ((q:ℝ).toNNReal)))).abs measurable_const
++    · filter_upwards [hc,hf] with r hr he
++      have hmin := first_fusion a hr he
++      have hvisit : fusionStop a r ≤ t ↔ ∃ u ∈ Icc (0:ℝ≥0) t, fusionScore a r u = 0 := by
++        constructor
++        · intro h
++          exact ⟨fusionStop a r,⟨zero_le,h⟩,(fusionScore_zero a r _).2 hmin.1⟩
++        · rintro ⟨u,hu,hz⟩
++          exact (hmin.2 ((fusionScore_zero a r u).1 hz)).trans hu.2
++      refine hvisit.trans ?_
++      have hh := IGBlueprint.Lib.N20_1.exists_visit_iff_samples (continuous_fusionScore a hr) (show (0:ℝ≥0) ≤ t from zero_le) 0
++      change (∃ u ∈ Icc 0 t, fusionScore a r u = 0) ↔ ∀ n : ℕ, ∃ q : ℚ,
++        |fusionScore a r (min t (max 0 ((q:ℝ).toNNReal)))-0| ≤ 1/((n:ℝ)+1) at hh
++      change (∃ u ∈ Icc 0 t, fusionScore a r u = 0) ↔ ∀ n : ℕ, ∃ q : ℚ,
++        |fusionScore a r (min t (max 0 ((q:ℝ).toNNReal)))| ≤ 1/((n:ℝ)+1)
++      simpa only [sub_zero] using hh
++  refine ⟨?_,hknown⟩
++  have hnull (t : ℝ≥0) : NullMeasurableSet {r | fusionStop a r ≤ t} P := by
++    obtain ⟨E,hE,he⟩ := hknown t
++    exact ⟨E,(IGBlueprint.Lib.N20_1Z.measurable_past t).comap_le E hE,he.mono fun _ h => propext h⟩
++  have h := measurable_of_Iic (δ := NullMeasurableSpace Radial P) (f := fusionStop a) hnull
++  exact (show NullMeasurable (fusionStop a) P from fun E hE => h hE).aemeasurable
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2LastGapReturns.lean b/IGBlueprint/Lib/N35_2LastGapReturns.lean
+new file mode 100644
+index 00000000..2cc9d6f5
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2LastGapReturns.lean
+@@ -0,0 +1,123 @@
++import IGBlueprint.Lib.N35_2BrownianReturns
++import IGBlueprint.Lib.N35_2GapVariation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint InteractingSLE IGBlueprint.Lib IGBlueprint.Lib.N21_1Pair
++
++/-- A label of maximal index, for a nonempty passive list. -/
++def lastLabel (a : CircleWord) (h : 0 < a.data.length) : a.Idx :=
++  ⟨a.data.length-1,Nat.sub_lt h (by norm_num)⟩
++
++theorem le_lastLabel (a : CircleWord) (h : 0 < a.data.length) (i : a.Idx) : i ≤ lastLabel a h := by
++  change i.val ≤ a.data.length-1
++  omega
++
++/-- The cumulative finite-variation correction in the last-gap equation
++has uniformly bounded increments, independently of the time horizon. -/
++theorem last_gap_variation_bound {q μ : ℝ} {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q μ a B) (hl : r.life = ⊤) (hn : 0 < a.data.length) :
++    let j := lastLabel a hn
++    let E := fun t => -(1/2:ℝ)*(∑ i, a.ρ i*(r.gap a j t-r.gap a i t))
++    ∀ s t : ℝ≥0, |E t-E s| ≤ π*(∑ i, |a.ρ i|) := by
++  intro j E s t
++  have hb (i : a.Idx) (u : ℝ≥0) : r.gap a j u-r.gap a i u ∈ Icc 0 (2*π) := by
++    have hm := (ordered_cut_iff a r u).1 (hs.2 u (by simp [hl])).1
++    exact ⟨sub_nonneg.2 (hm.1 (le_lastLabel a hn i)),(sub_le_self _ (hm.2 i).1).trans (hm.2 j).2⟩
++  have hdiff (i : a.Idx) : |(r.gap a j t-r.gap a i t)-(r.gap a j s-r.gap a i s)| ≤ 2*π := by
++    rw [abs_le]
++    constructor <;> linarith [(hb i t).1,(hb i t).2,(hb i s).1,(hb i s).2]
++  change |-(1/2:ℝ)*(∑ i,a.ρ i*(r.gap a j t-r.gap a i t))-
++      (-(1/2:ℝ)*(∑ i,a.ρ i*(r.gap a j s-r.gap a i s)))| ≤ _
++  rw [←mul_sub,abs_mul,←Finset.sum_sub_distrib]
++  have he (i : a.Idx) : a.ρ i*(r.gap a j t-r.gap a i t)-a.ρ i*(r.gap a j s-r.gap a i s) =
++      a.ρ i*((r.gap a j t-r.gap a i t)-(r.gap a j s-r.gap a i s)) := by ring
++  simp only [he,abs_neg,abs_div,abs_one,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
++  have hsum := Finset.abs_sum_le_sum_abs (fun i : a.Idx => a.ρ i*((r.gap a j t-r.gap a i t)-(r.gap a j s-r.gap a i s))) univ
++  simp only [abs_mul] at hsum
++  have hsum' : (∑ i, |a.ρ i| *|(r.gap a j t-r.gap a i t)-(r.gap a j s-r.gap a i s)|) ≤ ∑ i, |a.ρ i| *(2*π) :=
++    Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hdiff i) (abs_nonneg _)
++  rw [←Finset.sum_mul] at hsum'
++  nlinarith [hsum.trans hsum']
++
++/-- A bounded angular gap with restoring cotangent drift and a uniformly
++bounded perturbation must visit the midpoint after every integer time,
++provided both signs of the noise have arbitrarily late large increments. -/
++theorem midpoint_returns {q c m L : ℝ} (hq : 0 < q) (hc : -2 < c) (hL : 0 ≤ L)
++    {S B E : Angle} (hS : Continuous S) (hX : ∀ t, S t ∈ Icc 0 (2*π))
++    (hcoll : ∀ t, noCollisionTime S t)
++    (hE : ∀ s t, |E t-E s| ≤ L)
++    (heq : ∀ t, S t=S 0-Real.sqrt q*B t-m*t+(1+c/2)*cotInt S t+E t-E 0)
++    (hplus : ∀ N : ℕ, ∃ n ≥ N, (2*π+|m|+L+1)/Real.sqrt q < B ((n:ℝ≥0)+1)-B n)
++    (hminus : ∀ N : ℕ, ∃ n ≥ N, B ((n:ℝ≥0)+1)-B n < -((2*π+|m|+L+1)/Real.sqrt q)) :
++    ∀ N : ℕ, ∃ t : ℝ≥0, (N:ℝ≥0) ≤ t ∧ S t=π := by
++  have hκ : 0 < 1+c/2 := by linarith
++  intro N
++  by_contra hno
++  push_neg at hno
++  have hdiff (n : ℕ) : S ((n:ℝ≥0)+1)-S n =
++      -Real.sqrt q*(B ((n:ℝ≥0)+1)-B n)-m+
++      (1+c/2)*(∫ u in (n:ℝ)..((n:ℝ)+1), Real.cot (S u.toNNReal/2))+
++      (E ((n:ℝ≥0)+1)-E n) := by
++    have hi := GapContraction.intervalIntegrable_cot hS (hcoll ((n:ℝ≥0)+1))
++    have hj := GapContraction.intervalIntegrable_cot hS (hcoll (n:ℝ≥0))
++    have he := intervalIntegral.integral_interval_sub_left hi hj
++    change cotInt S ((n:ℝ≥0)+1)-cotInt S n = _ at he
++    push_cast at he
++    rw [heq ((n:ℝ≥0)+1),heq (n:ℝ≥0)]
++    push_cast
++    rw [←he]
++    ring
++  rcases lt_or_gt_of_ne (hno N le_rfl) with hbelow|habove
++  · have hsmall (t : ℝ≥0) (ht : (N:ℝ≥0) ≤ t) : S t < π := by
++      by_contra hh
++      obtain ⟨u,hu,he⟩ := intermediate_value_Icc ht hS.continuousOn ⟨hbelow.le,le_of_not_gt hh⟩
++      exact hno u hu.1 he
++    obtain ⟨n,hn,hB⟩ := hminus N
++    have hn' : (N:ℝ≥0) ≤ n := by exact_mod_cast hn
++    have hInt : 0 ≤ ∫ u in (n:ℝ)..((n:ℝ)+1), Real.cot (S u.toNNReal/2) := by
++      apply intervalIntegral.integral_nonneg_of_ae_restrict (by linarith)
++      have h := (hcoll ((n:ℝ≥0)+1)).1.filter_mono (ae_mono (Measure.restrict_mono
++        (Icc_subset_Icc_left (by positivity : (0:ℝ) ≤ n)) le_rfl))
++      filter_upwards [h,ae_restrict_mem measurableSet_Icc] with u hu hum
++      have hu0 : 0 ≤ u := (Nat.cast_nonneg n).trans hum.1
++      have hnu : (n:ℝ≥0) ≤ u.toNNReal := by
++        apply NNReal.coe_le_coe.1
++        rw [Real.coe_toNNReal _ hu0,NNReal.coe_natCast]
++        exact hum.1
++      exact GapTest.cot_half_nonneg hu.1 (hsmall _ (hn'.trans hnu)).le
++    have hB' := (div_lt_iff₀ (Real.sqrt_pos.2 hq)).1 (show (2*π+|m|+L+1)/Real.sqrt q < -(B ((n:ℝ≥0)+1)-B n) by linarith)
++    have hE' := (abs_le.1 (hE n ((n:ℝ≥0)+1))).1
++    have he := hdiff n
++    nlinarith [mul_nonneg hκ.le hInt,(hX ((n:ℝ≥0)+1)).2,(hX n).1,le_abs_self m]
++  · have hbig (t : ℝ≥0) (ht : (N:ℝ≥0) ≤ t) : π < S t := by
++      by_contra hh
++      obtain ⟨u,hu,he⟩ := intermediate_value_Icc' ht hS.continuousOn ⟨le_of_not_gt hh,habove.le⟩
++      exact hno u hu.1 he
++    obtain ⟨n,hn,hB⟩ := hplus N
++    have hn' : (N:ℝ≥0) ≤ n := by exact_mod_cast hn
++    have hInt : (∫ u in (n:ℝ)..((n:ℝ)+1), Real.cot (S u.toNNReal/2)) ≤ 0 := by
++      have hnon : 0 ≤ ∫ u in (n:ℝ)..((n:ℝ)+1), -Real.cot (S u.toNNReal/2) := by
++        apply intervalIntegral.integral_nonneg_of_ae_restrict (by linarith)
++        have h := (hcoll ((n:ℝ≥0)+1)).1.filter_mono (ae_mono (Measure.restrict_mono
++          (Icc_subset_Icc_left (by positivity : (0:ℝ) ≤ n)) le_rfl))
++        filter_upwards [h,ae_restrict_mem measurableSet_Icc] with u hu hum
++        rw [←GapPath.cot_half_two_pi_sub]
++        have hu0 : 0 ≤ u := (Nat.cast_nonneg n).trans hum.1
++        have hnu : (n:ℝ≥0) ≤ u.toNNReal := by
++          apply NNReal.coe_le_coe.1
++          rw [Real.coe_toNNReal _ hu0,NNReal.coe_natCast]
++          exact hum.1
++        exact GapTest.cot_half_nonneg (M := 2*π-S u.toNNReal) (by linarith [hu.2])
++          (by linarith [hbig _ (hn'.trans hnu)])
++      rwa [intervalIntegral.integral_neg,neg_nonneg] at hnon
++    have hB' := (div_lt_iff₀ (Real.sqrt_pos.2 hq)).1 hB
++    have hE' := (abs_le.1 (hE n ((n:ℝ≥0)+1))).2
++    have he := hdiff n
++    nlinarith [mul_nonpos_of_nonneg_of_nonpos hκ.le hInt,(hX ((n:ℝ≥0)+1)).1,(hX n).2,neg_abs_le m]
++
++end IGBlueprint.Lib.N35_2
+diff --git a/IGBlueprint/Lib/N35_2LyapunovBound.lean b/IGBlueprint/Lib/N35_2LyapunovBound.lean
+new file mode 100644
+index 00000000..f87f8d78
+--- /dev/null
++++ b/IGBlueprint/Lib/N35_2LyapunovBound.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.LbMeanB
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real NNReal
++
++namespace IGBlueprint.Lib.N35_2
++open IGBlueprint.Lib.LbMean
++
++/-- The reflected subcritical Lyapunov derivative grows at most as
++the inverse power of the last gap at the lower colliding endpoint. -/
++theorem reflected_lyapunov_derivative_bound {p l y : ℝ} (hp : 0 < p)
++    (hy : 0 < y) (hyπ : y ≤ 2*π) :
++    |ψF (-l) (-p) (2*π-y)| ≤ (2*Real.exp (2*π*|l|)*(2*π)^p)*y^(-p) := by
++  have hπ : 0 < (2*π:ℝ) := by positivity
++  have hv : 0 ≤ 2*π-y := sub_nonneg.2 hyπ
++  have hcos : Real.cos ((2*π-y)/4) = Real.sin (y/4) := by
++    rw [show (2*π-y)/4 = π/2-y/4 by ring,Real.cos_pi_div_two_sub]
++  have hsin : y/(2*π) ≤ Real.sin (y/4) := by
++    have h := Real.mul_le_sin (x := y/4) (by positivity) (by linarith)
++    convert h using 1
++    field_simp [Real.pi_ne_zero]
++    ring
++  have hfrac : 0 < y/(2*π) := div_pos hy hπ
++  have hfrac1 : y/(2*π) ≤ 1 := (div_le_one hπ).2 hyπ
++  have hpower : Real.cos ((2*π-y)/4)^(-p) ≤ (y/(2*π))^(-p) := by
++    rw [hcos]
++    exact Real.rpow_le_rpow_of_nonpos hfrac hsin (neg_nonpos.2 hp.le)
++  have hcos0 : 0 ≤ Real.cos ((2*π-y)/4)^(-p) :=
++    Real.rpow_nonneg (by rw [hcos]; exact hfrac.le.trans hsin) _
++  have hpow1 : 1 ≤ (y/(2*π))^(-p) :=
++    Real.one_le_rpow_of_pos_of_le_one_of_nonpos hfrac hfrac1 (neg_nonpos.2 hp.le)
++  have h₁ : |pP (-p) (2*π-y)| ≤ 2*(y/(2*π))^(-p) := by
++    unfold pP
++    calc _ ≤ |Real.sin ((2*π-y)/4)*Real.cos ((2*π-y)/4)^(-p)|+|Real.sin ((2*π-y)/2)/4| :=
++           abs_sub _ _
++         _ ≤ _ := by
++           rw [abs_mul,abs_of_nonneg hcos0,abs_div,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 4)]
++           have h₁ := mul_le_mul_of_nonneg_right (Real.abs_sin_le_one ((2*π-y)/4)) hcos0
++           have h₂ := div_le_div_of_nonneg_right (Real.abs_sin_le_one ((2*π-y)/2)) (by norm_num : (0:ℝ) ≤ 4)
++           linarith
++  have h₂ : Real.exp (-l*(2*π-y)) ≤ Real.exp (2*π*|l|) := by
++    apply Real.exp_le_exp.2
++    calc -l*(2*π-y) ≤ |l| *(2*π-y) := mul_le_mul_of_nonneg_right (neg_le_abs _) hv
++         _ ≤ 2*π*|l| := by nlinarith [abs_nonneg l]
++  have hpow : (y/(2*π))^(-p) = (2*π)^p*y^(-p) := by
++    rw [Real.div_rpow hy.le hπ.le,Real.rpow_neg hπ.le]
++    simp [div_eq_mul_inv,mul_comm]
++  unfold ψF
++  rw [abs_mul,abs_of_pos (Real.exp_pos _)]
++  calc _ ≤ Real.exp (2*π*|l|)*(2*(y/(2*π))^(-p)) :=
++    mul_le_mul h₂ h₁ (abs_nonneg _) (Real.exp_pos _).le
++  _ = _ := by rw [hpow]; ring
++
++end IGBlueprint.Lib.N35_2

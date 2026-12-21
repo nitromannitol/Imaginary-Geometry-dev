@@ -1,0 +1,62 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:29:58: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:30:81: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:34:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:43:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:43:56: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hz
+of type `u = 0 → False`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:64:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:67:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:69:57: error(lean.invalidField): Invalid field `sub_const`: The environment does not contain `Continuous.sub_const`, so it is not possible to project the field `sub_const` from an expression
+  Continuous.const_mul continuous_id 2
+of type
+  Continuous[?m.302, ?m.302] fun x => 2 * id x
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:55:18: error: unsolved goals
+a b : Curve
+h : a.finish = b.start
+ha : ¬a.Nontrivial
+h0 : a.start = b.start
+φ : ℝ → ℝ := fun t => max 0 (2 * t - 1)
+he : a.join b = Curve.ofFun (b.run ∘ φ)
+⊢ Curve.ofFun (b.run ∘ φ) = b
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:82:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:84:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:87:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Curve.ofFun (a.run ∘ fun u => min 1 (2 * id u))
+in the target expression
+  Curve.ofFun (a.run ∘ φ) = a
+
+a b : Curve
+h : a.finish = b.start
+hb : ¬b.Nontrivial
+φ : ℝ → ℝ := fun t => min 1 (2 * t)
+he : a.join b = Curve.ofFun (a.run ∘ φ)
+⊢ Curve.ofFun (a.run ∘ φ) = a
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:99:45: error: Type mismatch: After simplification, term
+  he
+ has type
+  (if u ≤ 2⁻¹ then a.run (2 * u) else b.run (2 * u - 1)) = if v ≤ 2⁻¹ then a.run (2 * v) else b.run (2 * v - 1)
+but is expected to have type
+  a.run (2 * u) = a.run (2 * v)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:103:47: error: Type mismatch: After simplification, term
+  he
+ has type
+  (if u ≤ 2⁻¹ then a.run (2 * u) else b.run (2 * u - 1)) = if v ≤ 2⁻¹ then a.run (2 * v) else b.run (2 * v - 1)
+but is expected to have type
+  a.run (2 * u) = b.run (2 * v - 1)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:108:47: error: Type mismatch: After simplification, term
+  he
+ has type
+  (if u ≤ 2⁻¹ then a.run (2 * u) else b.run (2 * u - 1)) = if v ≤ 2⁻¹ then a.run (2 * v) else b.run (2 * v - 1)
+but is expected to have type
+  b.run (2 * u - 1) = a.run (2 * v)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:113:49: error: Type mismatch: After simplification, term
+  he
+ has type
+  (if u ≤ 2⁻¹ then a.run (2 * u) else b.run (2 * u - 1)) = if v ≤ 2⁻¹ then a.run (2 * v) else b.run (2 * v - 1)
+but is expected to have type
+  b.run (2 * u - 1) = b.run (2 * v - 1)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:136:18: error: unexpected token '|'; expected ')'
+'IGBlueprint.Lib.N42_1JoinGeometry.trace_join' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1JoinGeometry.simple_join' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1JoinGeometry.lean:185:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N42_1JoinGeometry.records_join`

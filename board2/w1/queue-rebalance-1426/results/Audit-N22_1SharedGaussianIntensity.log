@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.given_eval_kernel_eq_sigmaFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.shared_gaussian_kernel_sigmaFinite' depends on axioms: [propext, Classical.choice, Quot.sound]

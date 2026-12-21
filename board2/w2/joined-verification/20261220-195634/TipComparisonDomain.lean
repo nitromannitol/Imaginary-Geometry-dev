@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2TipComparisonDomain
+#print axioms IGBlueprint.Lib.N59_2.joined_tip_comparison_in_domain

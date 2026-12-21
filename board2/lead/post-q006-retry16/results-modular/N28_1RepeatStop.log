@@ -1,0 +1,43 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:27:25: error: Application type mismatch: The argument
+  repeatStop a s T
+has type
+  ℝ
+but is expected to have type
+  Matroid ?m.3
+in the application
+  Matroid.IsMinor (repeatStop a s T)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:27:43: error(lean.unknownIdentifier): Unknown identifier `ax`
+
+Note: It is not possible to treat `ax` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:47:17: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:57:48: error: Application type mismatch: The argument
+  hv.left
+has type
+  v ∈ Icc s T
+but is expected to have type
+  s ≤ v
+in the application
+  And.intro hv.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:62:17: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:71:17: error(lean.unknownIdentifier): Unknown identifier `repeatStop_bounds`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:82:19: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:105:16: error(lean.unknownIdentifier): Unknown identifier `repeatStop_bounds`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:106:16: error(lean.unknownIdentifier): Unknown identifier `repeatStop_bounds`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry16/trial-root/IGBlueprint/Lib/N28_1RepeatStop.lean:115:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N28_1RepeatStop.repeatStop_bounds`
+'IGBlueprint.Lib.N28_1RepeatStop.exists_firstRepeatBy_of_noninjective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatStop.repeatStop_of_noninjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatStop.firstRepeatBy_unique' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatStop.repeatStop_eq_of_first' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatStop.repeatStop_le_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1RepeatStop.recordStop_repeatStop' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

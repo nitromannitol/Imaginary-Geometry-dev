@@ -1,0 +1,6 @@
+lq: slot 2 08:47Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordForceDataTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordForceDataTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-084739-578795-lean.log
+../../board2/lead/collar/RecordForceDataTrial.lean:96:83: error(lean.invalidField): Invalid field `toNNReal`: The environment does not contain `Subtype.toNNReal`, so it is not possible to project the field `toNNReal` from an expression
+  t
+of type `{ r // 0 ≤ r }`
+'IGBlueprint.Lib.N4_1.record_force_data' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

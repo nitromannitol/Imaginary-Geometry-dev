@@ -1,0 +1,22 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1ShiftClean.lean:16:43: warning: This simp argument is unused:
+  Function.comp_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [image_image, PlaneRay.viewedAt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1ShiftClean.lean:51:4: error: No goals to be solved
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1ShiftClean.lean:72:32: error: Application type mismatch: The argument
+  add_lt_add_right hut ?m.577
+has type
+  ?m.577 + u < ?m.577 + t
+but is expected to have type
+  u + d < t + d
+in the application
+  And.intro (add_lt_add_right hut ?m.577)
+'IGBlueprint.Lib.N28_1ShiftClean.image_viewedAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1ShiftClean.injOn_of_viewedAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1ShiftClean.clean_geometry_of_viewedAt' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

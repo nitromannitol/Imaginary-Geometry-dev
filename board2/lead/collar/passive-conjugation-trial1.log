@@ -1,0 +1,26 @@
+lq: slot 1 02:53Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1PassiveConjugation.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1PassiveConjugation.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-025348-3912405-lean.log
+../../board2/lead/collar/N4_1PassiveConjugation.lean:28:93: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑r.toNNReal
+in the target expression
+  (fun s => W ↑s.toNNReal) r = W r
+
+W V : ℝ → ℝ
+../../board2/lead/collar/N4_1PassiveConjugation.lean:30:72: error: Application type mismatch: The argument
+  hWeq
+has type
+  ∀ r ∈ Icc 0 ↑t, (fun s => W ↑s.toNNReal) r = W r
+but is expected to have type
+  ∀ r ∈ Icc 0 (↑t + 1), W ↑r.toNNReal = W r
+../../board2/lead/collar/N4_1PassiveConjugation.lean:32:95: error: Application type mismatch: The argument
+  hCI.right
+has type
+  C ≤ clk (rate a (fun t => W ↑t) vk) ↑T
+but is expected to have type
+  C + 1 ≤ clk (rate a (fun t => W ↑t) vk) ↑T
+../../board2/lead/collar/N4_1PassiveConjugation.lean:38:20: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  newPath a (fun t => W ↑t) vk (mobPath a (fun t => W ↑t) vk fun t => W ↑t)
+    (clk (rate a (fun t => W ↑t) vk) ↑t).toNNReal
+in the target expression
+  ↑(mob a (fun t => W ↑t) vk (↑t) (W ↑t)) = ↑(newDrv a (fun t => W ↑t) vk (clk (rate a (fun t => W ↑t) vk) ↑t).toNNReal)
+

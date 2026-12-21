@@ -1,0 +1,146 @@
+commit a6f978008a42094b29fd8f3b0495f20425482fa2
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:26:48 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:26:48 2026 -0500
+
+    Sample bounded martingales in capacity time with terminal stopping clock
+
+diff --git a/IGBlueprint/Lib/N29_4ClockSampling.lean b/IGBlueprint/Lib/N29_4ClockSampling.lean
+new file mode 100644
+index 00000000..d36c5e01
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ClockSampling.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Lib.N29_4ClockChange
++import InteractingSLE.Spec.Ito.GenCvTimeChange
++import InteractingSLE.Stochastic.Martingale.OptionalSampling
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open InteractingSLE InteractingSLE.Ito
++open InteractingSLE.Ito.GenCont InteractingSLE.Sec6.Prop65
++open MathFin.LevyQuadraticSums
++
++/-- True martingales sampled at a bounded monotone family of finite
++stopping times are martingales of the sampled filtration. -/
++theorem martingale_readAt_bounded {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsFiniteMeasure P] {F : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ}
++    (hM : Martingale M F P) (hc : ∀ x, Continuous (M · x))
++    {τ : ℝ≥0 → Ω → ℝ≥0} (hτ : ∀ t, IsStoppingTime F (fun x => (τ t x : WithTop ℝ≥0)))
++    (hm : ∀ x, Monotone (τ · x)) {T : ℝ≥0} (hb : ∀ t x, τ t x ≤ T) :
++    Martingale (readAt M τ) (samplingFiltration hτ hm) P := by
++  have hrc : ∀ x t, ContinuousWithinAt (M · x) (Ici t) t := fun x t => (hc x).continuousAt.continuousWithinAt
++  refine ⟨stronglyAdapted_readAt hM.1 hc hτ hm,fun s t hst => ?_⟩
++  have h := Martingale.stoppedValue_ae_eq_condExp_of_rightContinuous hM hrc (hτ s) (hτ t)
++    (fun x => WithTop.coe_le_coe.2 (hm x hst)) (T := T) (fun x => WithTop.coe_le_coe.2 (hb t x))
++  exact h.symm
++
++/-- A bounded stopped bracket clock supplies a sampled martingale and
++its square compensated by the stopped identity clock. -/
++theorem bounded_bracket_sampling {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {M A : ℝ≥0 → Ω → ℝ}
++    (hM : Martingale M F P) (hM2 : Martingale (fun t x => M t x^2-A t x) F P)
++    (hMc : ∀ x, Continuous (M · x)) {T : ℝ≥0}
++    (hA : ∀ x, IsClockAt A (fun _ => T) x) :
++    ∃ (τ : ℝ≥0 → Ω → ℝ≥0) (hτ : ∀ t, IsStoppingTime F (fun x => (τ t x : WithTop ℝ≥0)))
++      (hm : ∀ x, Monotone (τ · x)),
++      (∀ t x, τ t x ≤ T) ∧ (∀ t x, A (τ t x) x = min (t : ℝ) (A T x)) ∧
++      Martingale (readAt M τ) (samplingFiltration hτ hm) P ∧
++      Martingale (fun t x => readAt M τ t x^2-min (t : ℝ) (A T x)) (samplingFiltration hτ hm) P := by
++  let τ := fun (t : ℝ≥0) x => lvl A (fun _ => T) (fun _ => (t : ℝ)) x
++  have hAa := stronglyAdapted_of_martingale_sq_sub hM hM2
++  have hτ (t : ℝ≥0) : IsStoppingTime F (fun x => (τ t x : WithTop ℝ≥0)) :=
++    isStoppingTime_lvl hA (isStoppingTime_const F T)
++      (fun u => measurableSet_le measurable_const (hAa u).measurable)
++  have hm (x : Ω) : Monotone (τ · x) := fun s t hst => IsClockAt.lvl_mono (by exact_mod_cast hst)
++  have hb (t : ℝ≥0) (x : Ω) : τ t x ≤ T := IsClockAt.lvl_le _
++  have hclock (t : ℝ≥0) (x : Ω) : A (τ t x) x = min (t : ℝ) (A T x) := (hA x).clock_lvl t.2
++  refine ⟨τ,hτ,hm,hb,hclock,martingale_readAt_bounded hM hMc hτ hm hb,?_⟩
++  convert martingale_readAt_bounded hM2 (fun x => ((hMc x).pow 2).sub (hA x).cont) hτ hm hb using 1
++  funext t x
++  simp [readAt,hclock]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4TerminalClock.lean b/IGBlueprint/Lib/N29_4TerminalClock.lean
+new file mode 100644
+index 00000000..274207ec
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4TerminalClock.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N29_4ClockSampling
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open InteractingSLE InteractingSLE.Ito
++open InteractingSLE.Ito.GenCont InteractingSLE.Sec6.Prop65
++
++/-- The terminal clock value is a stopping time in the right-continuous
++sampled filtration. At a level strictly above it the capped clock
++reveals its terminal value. -/
++theorem terminal_clock_stopping {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {A : ℝ≥0 → Ω → ℝ} (hAa : StronglyAdapted F A)
++    {T : ℝ≥0} (hA : ∀ x, IsClockAt A (fun _ => T) x)
++    {τ : ℝ≥0 → Ω → ℝ≥0} (hτ : ∀ t, IsStoppingTime F (fun x => (τ t x : WithTop ℝ≥0)))
++    (hm : ∀ x, Monotone (τ · x)) (hclock : ∀ t x, A (τ t x) x = min (t : ℝ) (A T x)) :
++    IsStoppingTime (usualAugmentation (samplingFiltration hτ hm) P)
++      (fun x => ((A T x).toNNReal : WithTop ℝ≥0)) := by
++  have hnon (x : Ω) : 0 ≤ A T x := (hA x).zero ▸ (hA x).mono zero_le
++  intro u
++  rw [usualAugmentation_apply]
++  rw [MeasurableSpace.measurableSet_iInf]
++  intro v
++  rw [MeasurableSpace.measurableSet_iInf]
++  intro huv
++  have he : {x | ((A T x).toNNReal : WithTop ℝ≥0) ≤ u} = {x | A (τ v x) x ≤ (u : ℝ)} := by
++    ext x
++    simp only [mem_setOf_eq,WithTop.coe_le_coe,Real.toNNReal_le_iff_le_coe,hclock,min_le_iff]
++    exact ⟨Or.inr,fun h => h.resolve_left (by exact_mod_cast not_le_of_gt huv)⟩
++  rw [he]
++  exact le_nullAugmented _ _ _ _ (measurableSet_le
++    (stronglyAdapted_readAt hAa (fun x => (hA x).cont) hτ hm v).measurable measurable_const)
++
++/-- The sampled filtration at finite stopping times of an augmented
++filtration contains the original null sets. -/
++theorem sampled_nullAugmented_eq {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {τ : ℝ≥0 → Ω → ℝ≥0}
++    (hτ : ∀ t, IsStoppingTime (usualAugmentation F P) (fun x => (τ t x : WithTop ℝ≥0)))
++    (hm : ∀ x, Monotone (τ · x)) :
++    nullAugmented (samplingFiltration hτ hm) P = samplingFiltration hτ hm := by
++  apply Filtration.ext
++  funext t
++  rw [nullAugmented_apply,sup_eq_left]
++  change nullSets P ≤ (hτ t).measurableSpace
++  have hle : usualAugmentation F P 0 ≤ (hτ t).measurableSpace := by
++    have h := IsStoppingTime.measurableSpace_mono (isStoppingTime_const (usualAugmentation F P) 0) (hτ t)
++      (fun x => WithTop.coe_le_coe.2 (zero_le (a := τ t x)))
++    rwa [IsStoppingTime.measurableSpace_const] at h
++  exact (nullSets_le_usualAugmentation F P 0).trans hle
++
++/-- Bounded-clock sampling of a path that is constant on the clock's
++flats is continuous, even if the selected level times jump. -/
++theorem continuous_readAt_clock {Ω : Type} {A M : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
++    (hA : ∀ x, IsClockAt A (fun _ => T) x)
++    (hc : ∀ x, Continuous (M · x))
++    (hf : ∀ x s t, s ≤ t → A s x = A t x → M s x = M t x)
++    {τ : ℝ≥0 → Ω → ℝ≥0} (hclock : ∀ t x, A (τ t x) x = min (t : ℝ) (A T x)) :
++    ∀ x, Continuous (readAt M τ · x) := by
++  intro x
++  have h := continuous_comp_lvl (hA x) (hc x) (hf x)
++  apply h.congr
++  intro t
++  let l := lvl A (fun _ => T) (fun _ => (t : ℝ)) x
++  have he : A (τ t x) x = A l x := (hclock t x).trans ((hA x).clock_lvl (L := fun _ => (t : ℝ)) t.2).symm
++  rcases le_total l (τ t x) with hle|hle
++  · exact hf x _ _ hle he.symm
++  · exact (hf x _ _ hle he).symm
++
++end IGBlueprint.Lib.N29_4

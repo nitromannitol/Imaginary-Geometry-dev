@@ -1,0 +1,30 @@
+import IGBlueprint.Lib.N4_1AmbientFullReferenceLaw
+import IGBlueprint.Lib.N4_1AmbientRecordPrefixVersion
+import IGBlueprint.Lib.N4_1AmbientReferenceClosedStop
+import IGBlueprint.Lib.N4_1AmbientReferenceDilationRecord
+import IGBlueprint.Lib.N4_1AmbientReferenceFullIntegral
+import IGBlueprint.Lib.N4_1AmbientReferenceRecordStopRead
+import IGBlueprint.Lib.N4_1AmbientReferenceScaledSuccess
+import IGBlueprint.Lib.N4_1AmbientReferenceSuccessRead
+import IGBlueprint.Lib.N4_1AmbientReferenceSuccessfulCap
+import IGBlueprint.Lib.N29_4CanonicalArg
+import IGBlueprint.Lib.N4_1PairedBankPhysicalRead
+import IGBlueprint.Lib.N4_1ClosedInverseRealContact
+
+#print axioms IGBlueprint.Lib.N4_1.ambient_full_reference_law
+#print axioms IGBlueprint.Lib.N4_1.ambient_record_prefix_version
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_closed_stop
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_dilation_record
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_full_integral
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_record_stop_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_physical_map_read
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_reference_physical_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_scaled_success
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_success_read
+#print axioms IGBlueprint.Lib.N4_1.ambient_reference_successful_cap
+#print axioms IGBlueprint.Lib.N29_4.continuousOn_liveLog
+#print axioms IGBlueprint.Lib.N29_4.actual_map_eq_fwd
+#print axioms IGBlueprint.Lib.N29_4.actual_arg_eq_log
+#print axioms IGBlueprint.Lib.N4_1.paired_bank_physical_read
+#print axioms IGBlueprint.Lib.N4_1.closed_inverse_at_surviving_real
+#print axioms IGBlueprint.Lib.N4_1.inverse_real_anchor_interval

@@ -1,0 +1,326 @@
+commit c77745de62091d49c2270c31ba4349587eb5307c
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 07:53:34 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 07:53:34 2026 -0500
+
+    Prove exit posterior and countable compatible ray-field sequence laws.
+
+diff --git a/IGBlueprint/Lib/N22_1Posterior.lean b/IGBlueprint/Lib/N22_1Posterior.lean
+new file mode 100644
+index 0000000..20177b2
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1Posterior.lean
+@@ -0,0 +1,27 @@
++import IGBlueprint.Lib.N22_1CutContinuity
++import IGBlueprint.Lib.N22_1PosteriorRead
++import IGBlueprint.Lib.N22_1PosteriorMix
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0
++
++theorem exit_continuous {p : Seed} {U V : Window} {m : ℂ→ℝ} {J : Measure (ExitPair U)}
++    (hJ : ExitPrescription p m V J) : ∀ᵐ x∂J,x.1∈planeCont := by
++  filter_upwards [hJ.2.1] with x hx
++  exact continuous_stopped_plane hx.1 hx.2.1
++
++theorem posterior_of_exit {p : Seed} {U V : Window} {m : ℂ→ℝ} {J : Measure (ExitPair U)}
++    (hJ : ExitPrescription p m V J) {τ : PlaneRay→ℝ} (hτ : exitStop V J τ) :
++    posterior J τ := by
++  haveI := hJ.1.1
++  have hτm := hτ.1.1.comp_measurable (measurable_fst : Measurable (Prod.fst : ExitPair U→PlaneRay))
++  have hc := exit_continuous hJ
++  have hF := hτm.prodMk (aemeasurable_noLift measurable_fst hc hτm)
++  have hB := aemeasurable_index measurable_fst hc hτm
++  exact posterior_mix hF hB (measurable_snd : Measurable (Prod.snd : ExitPair U→Fld U)).aemeasurable
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PosteriorRead.lean b/IGBlueprint/Lib/N22_1PosteriorRead.lean
+new file mode 100644
+index 0000000..8f48af9
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PosteriorRead.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N20_0RecordMeas
++import IGBlueprint.Lib.N24_4Lift
++import IGBlueprint.CompactExits
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N20_0
++
++def turnIndex (u : ℝ) : ℤ := ⌊(u-fracTurn u)/fullTurn+1/2⌋
++
++theorem measurable_turnIndex : Measurable turnIndex := by
++  have hm : Measurable fracTurn := Complex.measurable_arg.comp N21_2.continuous_cis.measurable
++  exact (((measurable_id.sub hm).div_const _).add_const _).floor
++
++theorem turnIndex_eq (e : PlaneRay) (t : ℝ) : e.index t=turnIndex (e.U t) := by
++  obtain ⟨n,hn⟩ := N24_4.integer_angle (e.U t)
++  have he : e.U t=fracTurn (e.U t)+(-n:ℤ)*fullTurn := by
++    rw [hn,Int.cast_neg,fullTurn]
++    ring
++  have hi : e.U t=fracTurn (e.U t)+(e.index t:ℝ)*fullTurn := by
++    unfold PlaneRay.index
++    exact Classical.epsilon_spec (p := fun i : ℤ => e.U t=fracTurn (e.U t)+(i:ℝ)*fullTurn) ⟨-n,he⟩
++  have hpi : fullTurn≠0 := by unfold fullTurn;positivity
++  have hEq : (e.U t-fracTurn (e.U t))/fullTurn=(e.index t:ℝ) := by
++    apply (div_eq_iff hpi).2
++    linarith
++  unfold turnIndex
++  rw [hEq,add_comm,Int.floor_add_intCast]
++  norm_num
++
++theorem measurable_noLift_cont {Ω : Type} [MeasurableSpace Ω] {R : Ω→PlaneRay}
++    (hR : Measurable R) (hc : ∀ x,R x∈planeCont) {s : Ω→ℝ} (hs : Measurable s) :
++    Measurable (fun x=>(R x).noLift (s x)) := by
++  have hU := (measurable_planeEval hR hc hs).1
++  have hfrac : Measurable (fun x=>fracTurn ((R x).U (s x))) :=
++    (Complex.measurable_arg.comp N21_2.continuous_cis.measurable).comp hU
++  have hV (u : ℝ) := measurable_planeEval hR hc (hs.min (measurable_const : Measurable (fun _ : Ω=>u)))
++  let f (x : Ω) := (R x).noLift (s x)
++  have h1 (x : Ω) : Continuous (f x).U := by
++    exact continuous_const.add (((hc x).1.1.comp (continuous_id.min continuous_const)).sub continuous_const)
++  have h2 (x : Ω) : Continuous (f x).X := (hc x).2.comp (continuous_const.min continuous_id)
++  have h3 (x : Ω) : Continuous (f x).η := (hc x).1.2.comp (continuous_const.min continuous_id)
++  apply measurable_comap_iff.2
++  change Measurable (fun x=>((f x).U,(f x).X,(f x).η,
++    decide (Continuous (f x).U∧Continuous (f x).η),decide (Continuous (f x).X)))
++  simp only [h1,h2,h3,true_and,decide_true]
++  have hU' : Measurable (fun x => (f x).U) := by
++    apply Measurable.of_eval
++    intro u
++    change Measurable (fun x => fracTurn ((R x).U (s x)) + ((R x).U (min u (s x)) - (R x).U (s x)))
++    simp only [min_comm u]
++    exact hfrac.add ((hV u).1.sub hU)
++  exact hU'.prodMk ((Measurable.of_eval fun u=>(hV u).2.1).prodMk
++    ((Measurable.of_eval fun u=>(hV u).2.2).prodMk (measurable_const.prodMk measurable_const)))
++
++theorem aemeasurable_noLift {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {R : Ω→PlaneRay} (hR : Measurable R) (hc : ∀ᵐ x∂P,R x∈planeCont)
++    {s : Ω→ℝ} (hs : AEMeasurable s P) :
++    AEMeasurable (fun x=>(R x).noLift (s x)) P := by
++  let R' := planeContinuous ∘ R
++  have hR' : Measurable R' := measurable_planeContinuous.comp hR
++  have hc' (x : Ω) : R' x∈planeCont := planeContinuous_cont _
++  refine (measurable_noLift_cont hR' hc' hs.measurable_mk).aemeasurable.congr ?_
++  filter_upwards [hc,hs.ae_eq_mk] with x hx hy
++  simp [R',planeContinuous,hx,←hy]
++
++theorem aemeasurable_index {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {R : Ω→PlaneRay} (hR : Measurable R) (hc : ∀ᵐ x∂P,R x∈planeCont)
++    {s : Ω→ℝ} (hs : AEMeasurable s P) :
++    AEMeasurable (fun x=>(R x).index (s x)) P := by
++  let R' := planeContinuous ∘ R
++  have hR' : Measurable R' := measurable_planeContinuous.comp hR
++  have hc' (x : Ω) : R' x∈planeCont := planeContinuous_cont _
++  refine (measurable_turnIndex.comp (measurable_planeEval hR' hc' hs.measurable_mk).1).aemeasurable.congr ?_
++  filter_upwards [hc,hs.ae_eq_mk] with x hx hy
++  simp [R',planeContinuous,hx,←hy,turnIndex_eq]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1Sequence.lean b/IGBlueprint/Lib/N22_1Sequence.lean
+new file mode 100644
+index 0000000..77c80ff
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1Sequence.lean
+@@ -0,0 +1,109 @@
++import IGBlueprint.Lib.N21_2GoodCode
++import IGBlueprint.Lib.N21_2Projective
++import IGBlueprint.Lib.N21_2SequenceUnique
++import IGBlueprint.Lib.N21_2AeDescendPred
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2
++
++variable {Y : Type} [MeasurableSpace Y] [StandardBorelSpace Y] [Nonempty Y]
++
++/-- Compatible continuous-ray laws with a common field admit a single
++sequence realization. The ray restrictions need only be measurable under
++the relevant marginals. -/
++theorem exists_ray_field_sequence (μ : ℕ→Measure (PlaneRay×Y))
++    [∀ n,IsProbabilityMeasure (μ n)] (r : ℕ→PlaneRay→PlaneRay)
++    (hc : ∀ n,∀ᵐ x∂(μ n),x.1∈N20_0.planeCont)
++    (hr : ∀ n,AEMeasurable (fun x : PlaneRay×Y=>(r n x.1,x.2)) (μ (n+1)))
++    (hm : ∀ n,(μ (n+1)).map (fun x : PlaneRay×Y=>(r n x.1,x.2))=μ n) :
++    ∃ J : Measure ((ℕ→PlaneRay)×Y),IsProbabilityMeasure J ∧
++      (∀ n,J.map (fun x=>(x.1 n,x.2))=μ n) ∧
++      (∀ᵐ x∂J,∀ n,r n (x.1 (n+1))=x.1 n) := by
++  let E (x : PlaneRay×Y) : PlaneCode×Y := (encodePlane x.1,x.2)
++  let D (x : PlaneCode×Y) : PlaneRay×Y := (decodePlane x.1,x.2)
++  have hE : Measurable E := (measurable_encodePlane.comp measurable_fst).prodMk measurable_snd
++  have hD : Measurable D := (measurable_decodePlane.comp measurable_fst).prodMk measurable_snd
++  have hDE (n : ℕ) : D ∘ E =ᵐ[μ n] id := by
++    filter_upwards [hc n] with x hx
++    exact Prod.ext (decodePlane_encode hx) rfl
++  let ν (n : ℕ) := (μ n).map E
++  let f (n : ℕ) := (hr n).mk _
++  have hf (n : ℕ) : Measurable (f n) := (hr n).measurable_mk
++  let R (n : ℕ) := E ∘ f n ∘ D
++  have hR (n : ℕ) : Measurable (R n) := hE.comp ((hf n).comp hD)
++  have hν (n : ℕ) : (ν (n+1)).map (R n)=ν n := by
++    have he : R n ∘ E =ᵐ[μ (n+1)] E ∘ (fun x : PlaneRay×Y=>(r n x.1,x.2)) := by
++      filter_upwards [hDE (n+1),(hr n).ae_eq_mk] with x hx hy
++      change E (f n (D (E x)))=E (r n x.1,x.2)
++      change D (E x)=x at hx
++      change (r n x.1,x.2)=f n x at hy
++      rw [hx,←hy]
++    change ((μ (n+1)).map E).map (R n)=(μ n).map E
++    rw [Measure.map_map (hR n) hE,Measure.map_congr he,←AEMeasurable.map_map_of_aemeasurable hE.aemeasurable (hr n),hm n]
++  letI : ∀ n : ℕ, MeasurableSpace (PlaneCode×Y) := fun _=>inferInstance
++  letI : ∀ n : ℕ, StandardBorelSpace (PlaneCode×Y) := fun _=>StandardBorelSpace.prod
++  letI : ∀ n : ℕ, Nonempty (PlaneCode×Y) := fun _=>inferInstance
++  haveI (n : ℕ) : IsProbabilityMeasure (ν n) := (Measure.isProbabilityMeasure_map_iff hE.aemeasurable).2 inferInstance
++  obtain ⟨P,hP,hPn,hPc⟩ := @exists_compatible_sequence (fun _ : ℕ=>PlaneCode×Y) (fun _=>inferInstance) (fun _=>StandardBorelSpace.prod) (fun _=>inferInstance) ν (fun n=>inferInstance) R hR hν
++  letI := hP
++  have hcoord (n : ℕ) : Measurable (fun x : ℕ→PlaneCode×Y=>x n) :=
++    @measurable_pi_apply ℕ (fun _=>PlaneCode×Y) (fun _=>inferInstance) n
++  have hmaxcoord (n : ℕ) : Measurable (fun x : (ℕ→PlaneRay)×Y=>(x.1 n,x.2)) :=
++    ((measurable_pi_apply n).comp measurable_fst).prodMk measurable_snd
++  have hLaw (n : ℕ) : P.map (D ∘ fun x=>x n)=μ n := by
++    rw [←Measure.map_map hD (hcoord n),hPn n]
++    change ((μ n).map E).map D=μ n
++    rw [Measure.map_map hD hE,Measure.map_congr (hDE n),Measure.map_id]
++  have hfa (n : ℕ) : ∀ᵐ x∂P,f n (D (x (n+1)))=(r n (D (x (n+1))).1,(D (x (n+1))).2) := by
++    have hh : ∀ᵐ z∂(μ (n+1)),f n z=(r n z.1,z.2) := (hr n).ae_eq_mk.symm
++    rw [←hLaw (n+1)] at hh
++    exact ae_of_ae_map (hD.comp (hcoord (n+1))).aemeasurable hh
++  have hdec (n : ℕ) : ∀ᵐ x∂P,D (E (f n (D (x (n+1)))))=f n (D (x (n+1))) := by
++    have hfmap : (μ (n+1)).map (f n)=μ n := (Measure.map_congr (hr n).ae_eq_mk.symm).trans (hm n)
++    have hh := ae_of_ae_map (hf n).aemeasurable (hfmap.symm ▸ hDE n)
++    exact ae_of_ae_map (hD.comp (hcoord (n+1))).aemeasurable ((hLaw (n+1)).symm ▸ hh)
++  have hstep : ∀ᵐ x∂P,∀ n,D (x n)=(r n (decodePlane (x (n+1)).1),(x (n+1)).2) := by
++    filter_upwards [hPc,ae_all_iff.2 hfa,ae_all_iff.2 hdec] with x hx hy hz
++    intro n
++    rw [←hx n]
++    exact (hz n).trans (hy n)
++  let I (x : ℕ→PlaneCode×Y) : (ℕ→PlaneRay)×Y := (fun n=>decodePlane (x n).1,(x 0).2)
++  have hI : Measurable I := (Measurable.of_eval fun n=>measurable_decodePlane.comp (hcoord n).fst).prodMk (hcoord 0).snd
++  let J := P.map I
++  have hField : ∀ᵐ x∂P,∀ n,(x n).2=(x 0).2 := by
++    filter_upwards [hstep] with x hx
++    intro n
++    induction n with
++    | zero=>rfl
++    | succ n ih=>exact (congrArg Prod.snd (hx n)).symm.trans ih
++  have hJ (n : ℕ) : J.map (fun x=>(x.1 n,x.2))=μ n := by
++    change (P.map I).map (fun x=>(x.1 n,x.2))=μ n
++    rw [Measure.map_map (hmaxcoord n) hI]
++    refine (Measure.map_congr ?_).trans (hLaw n)
++    filter_upwards [hField] with x hx
++    exact Prod.ext rfl (hx n).symm
++  refine ⟨J,(Measure.isProbabilityMeasure_map_iff hI.aemeasurable).2 inferInstance,hJ,?_⟩
++  let A (x : (ℕ→PlaneRay)×Y) : ℕ→PlaneCode×Y := fun n=>E (x.1 n,x.2)
++  let B (x : ℕ→PlaneCode×Y) : (ℕ→PlaneRay)×Y := I x
++  have hA : Measurable A := @Measurable.of_eval _ ℕ (fun _=>PlaneCode×Y) _ (fun _=>inferInstance) _ (fun n=>hE.comp (hmaxcoord n))
++  have hBA : ∀ᵐ x∂J,B (A x)=x := by
++    have hcont (n : ℕ) : ∀ᵐ x∂J,x.1 n∈N20_0.planeCont :=
++      ae_of_ae_map (hmaxcoord n).aemeasurable ((hJ n).symm ▸ hc n)
++    filter_upwards [ae_all_iff.2 hcont] with x hx
++    exact Prod.ext (funext fun n=>decodePlane_encode (hx n)) rfl
++  have hPred : ∀ᵐ x∂P,∀ n,r n ((B (A (I x))).1 (n+1))=(B (A (I x))).1 n := by
++    filter_upwards [hstep,ae_of_ae_map hI.aemeasurable hBA] with x hx hy
++    rw [hy]
++    intro n
++    exact (congrArg Prod.fst (hx n)).symm
++  letI : StandardBorelSpace (ℕ→PlaneCode×Y) := @StandardBorelSpace.pi_countable ℕ inferInstance (fun _=>PlaneCode×Y) (fun _=>inferInstance) (fun _=>StandardBorelSpace.prod)
++  have hPred' := ae_map_pred_standard (P:=P) (p:=fun c : ℕ→PlaneCode×Y=>∀ n,r n ((B c).1 (n+1))=(B c).1 n) (hA.comp hI) hPred
++  rw [←Measure.map_map hA hI] at hPred'
++  filter_upwards [ae_of_ae_map hA.aemeasurable hPred',hBA] with x hx hy
++  rwa [hy] at hx
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SequenceUnique.lean b/IGBlueprint/Lib/N22_1SequenceUnique.lean
+new file mode 100644
+index 0000000..c12ab2e
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SequenceUnique.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N21_2SequenceUnique
++import IGBlueprint.PlaneGrowth
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2
++
++variable {Y : Type} [MeasurableSpace Y]
++
++/-- The laws of all cuts determine the law of the ray sequence and shared field
++when every earlier cut is recovered from each later cut. -/
++theorem ray_field_sequence_unique {J K : Measure ((ℕ→PlaneRay)×Y)}
++    [IsProbabilityMeasure J] [IsProbabilityMeasure K]
++    (μ : ℕ→Measure (PlaneRay×Y)) (r : ℕ→ℕ→PlaneRay→PlaneRay)
++    (hJ : ∀ n,J.map (fun x=>(x.1 n,x.2))=μ n)
++    (hK : ∀ n,K.map (fun x=>(x.1 n,x.2))=μ n)
++    (hr : ∀ n m,n≤m → AEMeasurable (fun x : PlaneRay×Y=>(r n m x.1,x.2)) (μ m))
++    (hcJ : ∀ᵐ x∂J,∀ n m,n≤m → r n m (x.1 m)=x.1 n)
++    (hcK : ∀ᵐ x∂K,∀ n m,n≤m → r n m (x.1 m)=x.1 n) : J=K := by
++  let f (n m : ℕ) : PlaneRay×Y→PlaneRay×Y :=
++    if h : n≤m then (hr n m h).mk _ else id
++  have hf (n m : ℕ) (h : n≤m) : Measurable (f n m) := by
++    simpa only [f,dif_pos h] using (hr n m h).measurable_mk
++  have hfa (n m : ℕ) (h : n≤m) : f n m=ᵐ[μ m] (fun x=>(r n m x.1,x.2)) := by
++    simpa only [f,dif_pos h] using (hr n m h).ae_eq_mk.symm
++  let I (x : (ℕ→PlaneRay)×Y) (n : ℕ) := (x.1 n,x.2)
++  have hcoord (n : ℕ) : Measurable (I · n) :=
++    ((measurable_pi_apply n).comp measurable_fst).prodMk measurable_snd
++  have hI : Measurable I := @Measurable.of_eval _ ℕ (fun _=>PlaneRay×Y) _ (fun _=>inferInstance) _ hcoord
++  have hL {L : Measure ((ℕ→PlaneRay)×Y)} (hL : ∀ n,L.map (fun x=>(x.1 n,x.2))=μ n)
++      (hcL : ∀ᵐ x∂L,∀ n m,n≤m → r n m (x.1 m)=x.1 n) :
++      ∀ᵐ x∂L,∀ n m,n≤m → f n m (I x m)=I x n := by
++    have he (n m : ℕ) : ∀ᵐ x∂L,∀ h : n≤m,f n m (I x m)=(r n m (x.1 m),x.2) := by
++      by_cases h : n≤m
++      · have hh : ∀ᵐ z∂L.map (I · m), f n m z=(r n m z.1,z.2) := hL m ▸ hfa n m h
++        filter_upwards [ae_of_ae_map (hcoord m).aemeasurable hh] with x hx
++        exact fun _=>hx
++      · exact ae_of_all _ fun _ h'=>False.elim (h h')
++    filter_upwards [ae_all_iff.2 fun n=>ae_all_iff.2 (he n),hcL] with x hx hy n m h
++    rw [hx n m h,hy n m h]
++  -- Apply finite-dimensional uniqueness through the highest coordinate, using
++  -- the compatible restrictions on the original sample rather than descent of
++  -- a predicate through a non-standard-Borel plane-ray space.
++  let P := J.map I
++  let Q := K.map I
++  let M (F : Finset ℕ) := P.map F.restrict
++  haveI : IsFiniteMeasure P := inferInstance
++  haveI : IsFiniteMeasure Q := inferInstance
++  haveI (F : Finset ℕ) : IsFiniteMeasure (M F) := inferInstance
++  have hPQ : P=Q := by
++    apply IsProjectiveLimit.unique (P:=M) (fun _=>rfl)
++    intro F
++    let m := F.sup id
++    let G (z : PlaneRay×Y) (i : F) := f i.val m z
++    have hG : Measurable G := Measurable.of_eval fun i=>hf i.val m (Finset.le_sup (f:=id) i.2)
++    have hJK (L : Measure ((ℕ→PlaneRay)×Y)) (hL' : ∀ n,L.map (fun x=>(x.1 n,x.2))=μ n)
++        (hcL : ∀ᵐ x∂L,∀ n m,n≤m → r n m (x.1 m)=x.1 n) :
++        (L.map I).map F.restrict=(μ m).map G := by
++      have he : F.restrict ∘ I =ᵐ[L] G ∘ (I · m) := by
++        filter_upwards [hL hL' hcL] with x hx
++        funext i
++        exact (hx i.val m (Finset.le_sup (f:=id) i.2)).symm
++      have hF : Measurable (F.restrict : (ℕ→PlaneRay×Y)→(F→PlaneRay×Y)) :=
++        Measurable.of_eval fun i=>measurable_pi_apply i.val
++      rw [Measure.map_map hF hI,Measure.map_congr he,←Measure.map_map hG (hcoord m),hL' m]
++    exact (hJK K hK hcK).trans (hJK J hJ hcJ).symm
++  let D (x : ℕ→PlaneRay×Y) : (ℕ→PlaneRay)×Y := (fun n=>(x n).1,(x 0).2)
++  have hD : Measurable D := (Measurable.of_eval fun n=>(measurable_pi_apply n).fst).prodMk (measurable_pi_apply 0).snd
++  have h := congrArg (Measure.map D) hPQ
++  change (J.map I).map D=(K.map I).map D at h
++  rw [Measure.map_map hD hI,Measure.map_map hD hI,show D ∘ I=id from rfl,Measure.map_id,Measure.map_id] at h
++  exact h
++
++end IGBlueprint.Lib.N22_1

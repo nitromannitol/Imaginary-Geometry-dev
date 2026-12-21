@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2CrosscutDirection
+#print axioms IGBlueprint.Lib.N59_2.crosscut_direction_of_chart

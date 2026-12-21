@@ -1,0 +1,94 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:56:51: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:59:24: warning: `if_true` has been deprecated: Use `ite_true` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:66:46: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:73:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:75:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:92:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:119:126: error: Application type mismatch: The argument
+  add_le_add_left
+    (have this := NNReal.coe_le_coe.mpr (min_le_right t (τ x));
+    this)
+    s
+has type
+  min ↑t ↑(τ x) + s ≤ ↑(τ x) + s
+but is expected to have type
+  s + ↑(min t (τ x)) ≤ s + ↑(τ x)
+in the application
+  kCoef_sub_eq_integral (hgeo x hx) (le_add_of_nonneg_right (min t (τ x)).property)
+    (add_le_add_left
+      (have this := NNReal.coe_le_coe.mpr (min_le_right t (τ x));
+      this)
+      s)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:126:37: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (chartCLM j) (∫ (x_1 : ℝ) in 0..↑(min t (τ x)), kVel (e x) (s + x_1) ∂?m.1551)
+in the target expression
+  (chartCLM j) (kCoef (e x) s) + ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u)) =
+    (chartCLM j) (kCoef (e x) s) + (chartCLM j) (∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v)
+
+case pos.some
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+S : Set Ω
+hS : MeasurableSet S
+e : Ω → PlaneRay
+s : ℝ
+τ : Ω → ℝ≥0
+T : ℝ≥0
+hτT : ∀ (x : Ω), τ x ≤ T
+hτ : IsStoppingTime ℱ fun x => ↑(τ x)
+hgeo : ∀ x ∈ S, (e x).geometricTo (s + ↑(τ x))
+hU : ∀ x ∈ S, Continuous (e x).U
+K₀ : Ω → ℂ
+hK₀ : StronglyMeasurable K₀
+hK₀eq : ∀ x ∈ S, K₀ x = kCoef (e x) s
+R : ℝ
+hR : 0 ≤ R
+hRs : |s| ≤ R
+hR1 : 1 ≤ R
+hRT : 2 * rexp (s + ↑T) ≤ R
+hK₀b : ∀ x ∈ S, ‖K₀ x‖ ≤ R
+hread : ∀ (t : ℝ≥0), StronglyMeasurable (S.indicator fun x => kCoef (e x) (s + ↑(min t (τ x))))
+X : ℝ≥0 → Ω → ModeIndex → ℝ
+M : ModeIndex → ℝ≥0 → Ω → ℝ
+a : ModeIndex → ModeIndex → ℝ → Ω → ℝ
+K : ℝ
+hData : ItoData P ℱ X M (fun x x_1 x_2 => 0) a K
+g : Option (Fin 2) → Ω → ℝ := fun j => j.elim (S.indicator fun x => s) fun j => S.indicator fun x => (chartCLM j) (K₀ x)
+d : Option (Fin 2) → ℝ → Ω → ℝ :=
+  fun j u x => if x ∈ S ∧ u ∈ Icc 0 ↑(τ x) then chartDrift (e x) (s + u) (Sum.inr j) else 0
+H : ℝ≥0 → Ω → Option (Fin 2) → ℝ :=
+  fun t x j =>
+    S.indicator (fun x => j.elim (s + min ↑t ↑(τ x)) fun j => (chartCLM j) (kCoef (e x) (s + ↑(min t (τ x))))) x
+hg : ∀ (j : Option (Fin 2)), StronglyMeasurable (g j)
+hgb : ∀ (j : Option (Fin 2)) (x : Ω), |g j x| ≤ R
+hdb : ∀ (j : Option (Fin 2)) (u : ℝ) (x : Ω), |d j u x| ≤ R
+hdEq :
+  ∀ (j : Option (Fin 2)),
+    ∀ x ∈ S, (fun u => d j u x) = (Icc 0 ↑(τ x)).indicator fun u => chartDrift (e x) (s + u) (Sum.inr j)
+hdm : ∀ (j : Option (Fin 2)) (x : Ω), Measurable fun u => d j u x
+t : ℝ≥0
+x : Ω
+hx : x ∈ S
+hI :
+  ∀ (f : ℝ → ℝ),
+    (∀ (a b : ℝ), IntervalIntegrable f ℙ a b) →
+      ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator f u = ∫ (u : ℝ) in 0..↑(min t (τ x)), f u
+j : Fin 2
+hc : Continuous fun u => kVel (e x) (s + u)
+hi :
+  ∫ (u : ℝ) in 0..↑t, (Icc 0 ↑(τ x)).indicator (fun u => (chartCLM j) (kVel (e x) (s + u))) u =
+    ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u))
+hk : kCoef (e x) (s + ↑(min t (τ x))) = kCoef (e x) s + ∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v
+hd : (fun u => d (some j) u x) = (Icc 0 ↑(τ x)).indicator fun u => (chartCLM j) (kVel (e x) (s + u))
+⊢ (chartCLM j) (kCoef (e x) s) + ∫ (u : ℝ) in 0..↑(min t (τ x)), (chartCLM j) (kVel (e x) (s + u)) =
+    (chartCLM j) (kCoef (e x) s) + (chartCLM j) (∫ (v : ℝ) in s..s + ↑(min t (τ x)), kVel (e x) v)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeChartAppendNextDraft.lean:59:24: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d, hx, chartDrift, Sum.elim_inr, Option.elim_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

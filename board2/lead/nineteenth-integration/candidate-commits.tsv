@@ -1,0 +1,4 @@
+worker	commit	parent	files	subject
+w3	697cd806ae4af2d721adba86d225fe83a9262037	c0c4d9bb9618248bd97dde224d8dc3256b31d3b8	4	Bound centered high force means uniformly on bounded hulls
+w3	1c48ac5014ff78c6a896e46f27e7bb7fe6634a8c	697cd806ae4af2d721adba86d225fe83a9262037	2	Pass high test martingales and capacity compensators to infinity
+w3	16c73a306fd30b4c30b23682321443b5a71097f4	1c48ac5014ff78c6a896e46f27e7bb7fe6634a8c	1	Extract stopped first sine moment and capacity bracket in simple-path case

@@ -1,0 +1,399 @@
+commit 6954192f78f1bdc3505d1df3aac33ee80cce4a06
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 22:58:06 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 22:58:06 2026 -0500
+
+    Choose normalized charts and calibrated pocket fields jointly measurably.
+
+diff --git a/IGBlueprint/Lib/N5_3ChartAt.lean b/IGBlueprint/Lib/N5_3ChartAt.lean
+new file mode 100644
+index 0000000..650c2e3
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3ChartAt.lean
+@@ -0,0 +1,213 @@
++import IGBlueprint.Lib.N3_2Select
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++local instance : CompactSpace BankDomain := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
++local instance : LocallyCompactSpace H := N1_1.isOpen_H.locallyCompactSpace
++
++def chartDataAt (s : Side) (x : ℝ) : Set ChartData :=
++  {w | Function.Injective w.2.1 ∧
++    DifferentiableOn ℂ (upperVal w.2.2) H ∧
++    (∀ z : H, w.2.1 (upperPt z) = pt (w.2.2 z)) ∧
++    (∀ z : H, w.2.1 (upperPt z) ∈ half) ∧
++    (∀ z : H, w.2.1 (upperPt z) ∉ range w.1) ∧
++    (∀ t : s.ray, w.2.1 (wallPt t) ∉ half) ∧
++    (∀ t : s.ray, w.2.1 (wallPt t) ∉ range w.1) ∧
++    (∀ t : s.opp.ray, w.2.1 (wallPt t) ∈ range w.1) ∧
++    w.2.1 (wallPt 0) ∈ range w.1 ∧
++    w.2.1 ⟨pole,N17_2Chart.pole_mem⟩ ∈ range w.1 ∧
++    w.2.1 (wallPt s.sign) = realPt x}
++
++theorem chartDataAt_borel (s : Side) (x : ℝ) : MeasurableSet (chartDataAt s x) := by
++  letI : LocallyCompactSpace s.ray := (ray_open s).locallyCompactSpace
++  letI : LocallyCompactSpace s.opp.ray := (ray_open s.opp).locallyCompactSpace
++  unfold chartDataAt
++  simp only [setOf_and]
++  refine (bankMap_injective.preimage measurable_snd.fst).inter
++    ((analytic_closed.measurableSet.preimage measurable_snd.snd).inter
++      ((all_closed ?_).inter ((all_open ?_).inter ((all_open ?_).inter
++        ((all_closed ?_).inter ((all_open ?_).inter ((all_closed ?_).inter
++          ((closed_hits ?_ ?_).measurableSet.inter ((closed_hits ?_ ?_).measurableSet.inter
++            (isClosed_eq (by fun_prop) continuous_const).measurableSet)))))))))
++  · intro z
++    exact isClosed_eq (by fun_prop) (OnePoint.continuous_coe.comp (by fun_prop))
++  · exact N1_1.isOpen_half.preimage (by fun_prop)
++  · exact (closed_hits (f := fun w : ChartData × H => w.1.1)
++      (g := fun w => w.1.2.1 (upperPt w.2)) (by fun_prop) (by fun_prop)).isOpen_compl
++  · intro t
++    exact (N1_1.isOpen_half.preimage (by fun_prop : Continuous
++      fun w : ChartData => w.2.1 (wallPt t))).isClosed_compl
++  · exact (closed_hits (f := fun w : ChartData × s.ray => w.1.1)
++      (g := fun w => w.1.2.1 (wallPt w.2)) (by fun_prop) (by fun_prop)).isOpen_compl
++  · intro t
++    exact closed_hits (f := fun w : ChartData => w.1) (g := fun w => w.2.1 (wallPt t))
++      (by fun_prop) (by fun_prop)
++  all_goals fun_prop
++
++structure FitAt (c : Curve) (s : Side) (x : ℝ) (f : SphereMap) : Prop where
++  ext : Extended f half (f '' half)
++  inj : InjOn f (closure half)
++  inside : f '' half ⊆ half \ c.trace
++  shore : ∀ t ∈ s.ray, f (realPt t) ∉ half ∧ f (realPt t) ∉ c.trace
++  opposite : ∀ t ∈ s.opp.ray, f (realPt t) ∈ c.trace
++  entry : f (realPt 0) ∈ c.trace
++  exit : f pole ∈ c.trace
++  mark : f (realPt s.sign) = realPt x
++
++variable {s : Side} {x : ℝ} {c : Curve} {f g : SphereMap}
++
++theorem FitAt.rel_closed (h : FitAt c s x f) :
++    closure (f '' half) ∩ (half \ c.trace) ⊆ f '' half := by
++  have hc : closure (f '' half) ⊆ f '' closure half :=
++    closure_minimal (image_mono subset_closure)
++      (isClosed_closure.isCompact.image_of_continuousOn h.ext.2).isClosed
++  rintro y ⟨hy,hw,hn⟩
++  obtain ⟨x,hx,rfl⟩ := hc hy
++  by_cases hm : x ∈ half
++  · exact ⟨x,hm,rfl⟩
++  by_cases hp : x = pole
++  · exact (hn (hp.symm ▸ h.exit)).elim
++  obtain ⟨t,rfl⟩ := N4_5B.frontier_real ⟨hx,hm⟩ hp
++  by_cases ht : t = 0
++  · subst t;exact (hn h.entry).elim
++  rcases N4_5H.ray_cases s ht with h' | h'
++  · exact ((h.shore t h').1 hw).elim
++  · exact (hn (h.opposite t h')).elim
++
++theorem FitAt.unique (h : FitAt c s x f) (k : FitAt c s x g) : EqOn f g (closure half) := by
++  have hs : s.sign ∈ s.ray := by
++    change 0 < s.sign * s.sign
++    rw [N6_6.sign_mul_self];norm_num
++  have hn := (h.shore _ hs).2
++  rw [h.mark] at hn
++  have hb {F : SphereMap} (a : FitAt c s x F) : realPt x ∈ closure (F '' half) := by
++    have h' := a.ext.2.image_closure (mem_image_of_mem F (N9_8.realPt_mem_closure_half s.sign))
++    rwa [a.mark] at h'
++  have e := region_at h.ext.1.2.1 k.ext.1.2.1 h.inside k.inside h.rel_closed k.rel_closed
++    hn (hb h) (hb k)
++  have hg := k.ext
++  rw [← e] at hg
++  have ho (t : ℝ) (ht : s.sign * t < 0) : t ∈ s.opp.ray := by
++    change 0 < s.opp.sign * t
++    rw [N6_6.opp_sign,neg_mul]
++    exact neg_pos.2 ht
++  refine N6_6.eqOn_of_signs (T := c.trace) (N6_6.sign_mul_self s) h.ext hg k.inj
++    (fun _ hu hp => N17_2Comp.pole_not_mem_half (hp ▸ (h.inside hu).1))
++    (fun t ht => (h.shore t ht).2) (fun t ht => h.opposite t (ho t ht))
++    (fun t ht => (k.shore t ht).2) (fun t ht => k.opposite t (ho t ht)) ?_
++    (h.mark.trans k.mark.symm)
++  simpa [realPt] using k.entry
++
++theorem datum_fit_at {s : Side} {x : ℝ} {w : ChartData} (h : w ∈ chartDataAt s x) :
++    FitAt (Curve.ofRaw w.1) s x (fillChart w.2.1) := by
++  obtain ⟨hi,hd,he,hm,hc,hs,hn,ho,h₀,h₁,hσ⟩ := h
++  have h' := fill_inj hi
++  have e : ∀ z ∈ H, fillChart w.2.1 (pt z) = pt (upperVal w.2.2 z) := by
++    intro z hz
++    rw [fill_at _ (subset_closure (N6_6.pt_mem_half hz)),upperVal,dif_pos hz]
++    exact he ⟨z,hz⟩
++  refine ⟨ext_of_upper hd e (fill_cont _) h',?_,?_,?_,?_,?_,?_,?_⟩
++  · exact h'
++  · rintro _ ⟨_,⟨z,hz,rfl⟩,rfl⟩
++    rw [N19_2.trace_ofRaw,fill_at _ (subset_closure (N6_6.pt_mem_half hz))]
++    exact ⟨hm ⟨z,hz⟩,hc ⟨z,hz⟩⟩
++  · intro t ht
++    rw [N19_2.trace_ofRaw,fill_at _ (N9_8.realPt_mem_closure_half t)]
++    exact ⟨hs ⟨t,ht⟩,hn ⟨t,ht⟩⟩
++  · intro t ht
++    rw [N19_2.trace_ofRaw,fill_at _ (N9_8.realPt_mem_closure_half t)]
++    exact ho ⟨t,ht⟩
++  · rw [N19_2.trace_ofRaw,fill_at _ (N9_8.realPt_mem_closure_half 0)];exact h₀
++  · rw [N19_2.trace_ofRaw,fill_at _ N17_2Chart.pole_mem];exact h₁
++  · rw [fill_at _ (N9_8.realPt_mem_closure_half s.sign)];exact hσ
++
++theorem select_data_at (s : Side) (x : ℝ) :
++    ∃ g : Curve → BankMap, Measurable g ∧ ∀ w ∈ chartDataAt s x, w.2.1 = g (Curve.ofRaw w.1) := by
++  let ψ := fun c : Curve => Classical.epsilon (fun F : BankMap => FitAt c s x (fillChart F))
++  apply AeFactor.exists_factor (ψ := ψ)
++    (CurveBorel.continuous_ofRaw.measurable.comp measurable_fst) measurable_snd.fst
++    (chartDataAt_borel s x)
++  intro w hw
++  have hf := datum_fit_at hw
++  have hk : FitAt (Curve.ofRaw w.1) s x (fillChart (ψ (Curve.ofRaw w.1))) :=
++    Classical.epsilon_spec (p := fun F : BankMap => FitAt (Curve.ofRaw w.1) s x (fillChart F)) ⟨w.2.1,hf⟩
++  exact ContinuousMap.ext fun z => (fill_at _ z.2).symm.trans
++    ((hf.unique hk z.2).trans (fill_at _ z.2))
++
++def wallChartAt (s : Side) (x : ℝ) : Curve → BankMap := (select_data_at s x).choose
++
++theorem measurable_wallChartAt (s : Side) (x : ℝ) : Measurable (wallChartAt s x) :=
++  (select_data_at s x).choose_spec.1
++
++theorem wallChartAt_and_fit {c : Curve} {p : Pocket} {s : Side} {x : ℝ} (hx : x ∈ s.ray)
++    (hp : N9_8.ispec c x p) :
++    EqOn (fillChart (wallChartAt s x c)) p.chart (closure half) ∧ FitAt c s x p.chart := by
++  have hs : p.side = s := N6_6.side_eq_of_sign (N6_6.ispec_sign hp)
++    hx
++  have hc := hp.1.2.2.2.2.1.1.1.2
++  let f : BankMap := ⟨_,continuousOn_iff_continuous_restrict.1 hc⟩
++  have he (z : H) : f (upperPt z) = pt (localCoord p.chart z) :=
++    N17_2Chart.chart_pt (fun a =>
++      N17_2Comp.pole_not_mem_half (N6_6Region.dom_in hp.1 a).1) hp.1.2.2.2.2.1 z.2
++  have hd : DifferentiableOn ℂ (localCoord p.chart) H :=
++    (N17_2Chart.conformal (fun a => N17_2Comp.pole_not_mem_half
++      (N6_6Region.dom_in hp.1 a).1) hp.1.2.2.2.2.1).1
++  let u : UpperMap := ⟨_,continuousOn_iff_continuous_restrict.1 hd.continuousOn⟩
++  have hraw : range c.rep = c.trace := (N7_1C.trace_eq_range c).symm
++  have hi (z : H) : f (upperPt z) ∈ half \ c.trace := N6_6Region.dom_in hp.1
++    (hp.1.2.2.2.2.1.1.1.1.2.2.1.mapsTo (N6_6.pt_mem_half z.2))
++  have hb (t : s.ray) : f (wallPt t) ∈ p.base :=
++    ⟨_,⟨(t : ℝ),show t.val ∈ p.side.ray by rw [hs];exact t.2,rfl⟩,rfl⟩
++  have h : (c.rep,f,u) ∈ chartDataAt s x := by
++    change Function.Injective f ∧ DifferentiableOn ℂ (upperVal u) H ∧ _
++    refine ⟨fun x y h => Subtype.ext (hp.1.2.2.2.2.1.2 x.2 y.2 h),
++      hd.congr (fun z hz => dif_pos hz),he,fun z => (hi z).1,?_,?_,?_,?_,?_,?_,?_⟩
++    · intro z
++      change f (upperPt z) ∉ range c.rep
++      rw [hraw];exact (hi z).2
++    · intro t
++      exact fun hx => Set.disjoint_left.1 (N6_6Compose.base_off hp.1) (hb t) hx
++    · intro t
++      change f (wallPt t) ∉ range c.rep
++      rw [hraw];exact Set.disjoint_left.1 hp.1.2.2.2.2.2.2.1 (hb t)
++    · intro t
++      change p.chart (realPt t) ∈ range c.rep
++      rw [hraw]
++      apply N6_6Compose.opp_mem hp.1
++      have hx : 0 < s.opp.sign * t.val := t.2
++      rw [N6_6.opp_sign,neg_mul] at hx
++      rw [hs];exact neg_pos.1 hx
++    · change p.chart (realPt 0) ∈ range c.rep
++      rw [hraw,show realPt 0 = pt 0 by simp [realPt],hp.1.2.2.2.2.1.1.2.1]
++      exact N9_8.run_mem_trace _ _
++    · change p.chart pole ∈ range c.rep
++      rw [hraw,hp.1.2.2.2.2.1.1.2.2]
++      exact N9_8.run_mem_trace _ _
++    · have e := hp.2.2.1
++      rw [hs] at e
++      exact e
++  have hsel : f = wallChartAt s x (Curve.ofRaw c.rep) := (select_data_at s x).choose_spec.2 _ h
++  rw [N17_2Chart.ofRaw_rep] at hsel
++  rw [← hsel]
++  refine ⟨fun _ hz => fill_at f hz,?_⟩
++  have a := datum_fit_at h
++  have b : fillChart f = p.chart := by
++    funext z
++    by_cases hz : z ∈ closure half
++    · exact fill_at f hz
++    · rw [fillChart,dif_neg hz,hp.2.2.2.1 _ hz]
++  rw [N17_2Chart.ofRaw_rep,b] at a
++  exact a
++
++theorem wallChartAt_spec {c : Curve} {p : Pocket} {s : Side} {x : ℝ} (hx : x ∈ s.ray)
++    (hp : N9_8.ispec c x p) :
++    EqOn (fillChart (wallChartAt s x c)) p.chart (closure half) := by
++  exact (wallChartAt_and_fit hx hp).1
++
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3RandomPocketField.lean b/IGBlueprint/Lib/N5_3RandomPocketField.lean
+new file mode 100644
+index 0000000..f6eba35
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3RandomPocketField.lean
+@@ -0,0 +1,166 @@
++import IGBlueprint.Lib.N5_3ChartAt
++import IGBlueprint.Lib.N4_6LiftCode
++import IGBlueprint.Lib.N4_6FieldCode
++import IGBlueprint.Lib.N4_6FieldRead
++import IGBlueprint.Lib.N4_6CompactInverse
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Classical
++
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint IGBlueprint.Lib N3_2
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++local instance : CompactSpace BankDomain := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
++
++theorem measurable_fillChart_joint : Measurable fun p : BankMap × Sph => fillChart p.1 p.2 := by
++  let g (z : Sph) : BankDomain := if hz : z ∈ closure half then ⟨z,hz⟩ else ⟨pole,N17_2Chart.pole_mem⟩
++  have hg : Measurable g := by
++    have he : (fun z => (g z : Sph)) = fun z => if z ∈ closure half then z else pole := by
++      funext z
++      by_cases hz : z ∈ closure half <;> simp [g,hz]
++    exact (by rw [he]; exact Measurable.ite isClosed_closure.measurableSet measurable_id measurable_const : Measurable (fun z => (g z : Sph))).subtype_mk
++  have he : (fun p : BankMap × Sph => fillChart p.1 p.2) =
++      fun p => if p.2 ∈ closure half then p.1 (g p.2) else pole := by
++    funext p
++    by_cases hz : p.2 ∈ closure half <;> simp [fillChart,g,hz]
++  rw [he]
++  exact Measurable.ite (measurable_snd isClosed_closure.measurableSet)
++    (continuous_eval.measurable.comp (measurable_fst.prodMk (hg.comp measurable_snd))) measurable_const
++
++theorem measurable_bankLocalCoord : Measurable fun p : BankMap × ℂ => localCoord (fillChart p.1) p.2 :=
++  N1_1.measurable_value.comp (measurable_fillChart_joint.comp
++    (measurable_fst.prodMk (PathMeasurable.measurable_pt.comp measurable_snd)))
++
++private theorem lift_difference_constant {f : ℂ → ℂ} {a b : ℂ → ℝ} (ha : Lift H f a) (hb : Lift H f b) :
++    ∀ z ∈ H, ∀ u ∈ H, a z-b z = a u-b u := by
++  have hc : ContinuousOn (fun z => a z-b z) H := ha.1.sub hb.1
++  have hmaps : MapsTo (fun z => a z-b z) H N4_5.TT := by
++    intro z hz
++    obtain ⟨hne,hA⟩ := ha.2 z hz
++    obtain ⟨_,hB⟩ := hb.2 z hz
++    have he : cis (a z) = cis (b z) := mul_left_cancel₀ (by exact_mod_cast norm_ne_zero_iff.2 hne) (hA.symm.trans hB)
++    unfold cis at he
++    obtain ⟨n,hn⟩ := Complex.exp_eq_exp_iff_exists_int.1 he
++    have him := congrArg Complex.im hn
++    simp [Complex.mul_im] at him
++    have hdiff : a z-b z = (n : ℝ)*(2*Real.pi) := by linarith
++    change a z-b z ∈ N4_5.TT
++    rw [hdiff]; exact N4_5.mem_TT n
++  exact fun z hz u hu => InteractingSLE.convex_H.isPreconnected.constant_of_mapsTo N4_5.isDiscrete_TT hc hmaps hz hu
++
++private def verticalAt (x : ℝ) (n : ℕ) : ℂ := (x : ℂ) + ((1/((n : ℝ)+1) : ℝ) : ℂ)*Complex.I
++
++private theorem verticalAt_mem (x : ℝ) (n : ℕ) : verticalAt x n ∈ H := by
++  change 0 < (verticalAt x n).im
++  simp only [verticalAt,Complex.add_im,Complex.ofReal_im,Complex.mul_im,Complex.ofReal_re,Complex.I_im,Complex.I_re,zero_mul,mul_one,add_zero,zero_add]
++  positivity
++
++private theorem verticalAt_tendsto (x : ℝ) :
++    Tendsto (verticalAt x) atTop (𝓝[H] (x : ℂ)) := by
++  refine tendsto_nhdsWithin_iff.2 ⟨?_,Eventually.of_forall (verticalAt_mem x)⟩
++  have ht : Tendsto (fun n : ℕ => (1/((n : ℝ)+1) : ℝ)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
++  have hc := (Complex.continuous_ofReal.continuousAt.tendsto.comp ht).mul_const Complex.I
++  convert hc.const_add (x : ℂ) using 1
++  · funext n
++    rfl
++  · simp
++
++/-- The genuine base calibration removes the integer ambiguity from a
++jointly Borel interior normalized derivative lift. -/
++theorem exists_calibrated_arg (side : Side) :
++    ∃ A : BankMap × ℂ → ℝ, Measurable A ∧
++      ∀ (p : Pocket) (c : Curve) (f : BankMap), p.ofChord c → p.side = side →
++        EqOn (fillChart f) p.chart (closure half) → EqOn (fun z => A (f,z)) p.arg H := by
++  obtain ⟨θ,hθ,hθL⟩ := N4_6LiftCode.exists_physical_lift_code (F := fun f z => localCoord (fillChart f) z) measurable_bankLocalCoord
++  let B (f : BankMap) := limUnder atTop fun n => θ (f,verticalAt side.sign n)
++  have hBm : Measurable B := (StronglyMeasurable.limUnder fun n =>
++    (hθ.comp (measurable_id.prodMk measurable_const) : Measurable fun f => θ (f,verticalAt side.sign n)).stronglyMeasurable).measurable
++  let A (p : BankMap × ℂ) := θ p-B p.1
++  refine ⟨A,hθ.sub (hBm.comp measurable_fst),?_⟩
++  intro p c f hp hs he
++  have hF : EqOn (localCoord (fillChart f)) (localCoord p.chart) H := fun z hz =>
++    congrArg value (he (N1_1.pt_mem_cl hz.le))
++  obtain ⟨hd,hm,hi,_,ha⟩ := N4_5J.pocket_facts hp
++  have hL := hθL f (hd.congr hF) (hi.congr hF.symm)
++  have hL' : Lift H (localCoord p.chart) (fun z => θ (f,z)) := by
++    refine ⟨hL.1,fun z hz => ?_⟩
++    have he' := hF.deriv N1_1.isOpen_H hz
++    rw [←he']
++    exact hL.2 z hz
++  have hC := lift_difference_constant hL' hp.2.2.2.2.2.2.2.2.2.1
++  have hI : Complex.I ∈ H := by change 0 < Complex.I.im; simp
++  let a := θ (f,Complex.I)-p.arg Complex.I
++  have hcal : p.side.sign ∈ p.side.ray := by
++    change 0 < p.side.sign*p.side.sign
++    rw [N6_6.sign_mul_self]; norm_num
++  have hpL := (hp.2.2.2.2.2.2.2.2.2.2 p.side.sign hcal).comp (verticalAt_tendsto p.side.sign)
++  have ht : Tendsto (fun n => θ (f,verticalAt side.sign n)) atTop (𝓝 a) := by
++    have h' : Tendsto (fun n => p.arg (verticalAt side.sign n)+a) atTop (𝓝 a) := by
++      rw [hs] at hpL
++      simpa using hpL.add_const a
++    refine h'.congr fun n => ?_
++    have he' := hC _ (verticalAt_mem side.sign n) _ hI
++    change θ (f,verticalAt side.sign n)-p.arg (verticalAt side.sign n) = a at he'
++    linarith
++  have hB : B f = a := Tendsto.limUnder_eq ht
++  intro z hz
++  change θ (f,z)-B f = p.arg z
++  rw [hB]
++  have he' := hC z hz _ hI
++  change θ (f,z)-p.arg z = a at he'
++  linarith
++
++/-- Joint Borel read of the physical field in any calibrated pocket chart,
++with the source distribution preserved exactly. -/
++theorem exists_pocket_field_code (k : ℝ) (side : Side) :
++    ∃ E : BankMap × HField → HField, Measurable E ∧
++      ∀ (p : Pocket) (c : Curve) (f : BankMap), p.ofChord c → p.side = side →
++        EqOn (fillChart f) p.chart (closure half) → ∀ H, E (f,H) = p.inPocket k H := by
++  let F (f : BankMap) := localCoord (fillChart f)
++  obtain ⟨A,hAm,hAe⟩ := exists_calibrated_arg side
++  letI : Nonempty BankDomain := ⟨⟨pole,N17_2Chart.pole_mem⟩⟩
++  obtain ⟨J,hJm,hJe⟩ := N4_6CompactInverse.exists_measurable_compact_inverse (X := BankDomain) (Y := Sph)
++  let Q (f : BankMap) (z : ℂ) := value (J (f,pt z))
++  have hQm : Measurable fun p : BankMap × ℂ => Q p.1 p.2 :=
++    N1_1.measurable_value.comp (measurable_subtype_coe.comp
++      (hJm.comp (measurable_fst.prodMk (PathMeasurable.measurable_pt.comp measurable_snd))))
++  let D (f : BankMap) : Set ℂ := {z | Q f z ∈ H ∧ F f (Q f z) = z}
++  have hD (z : ℂ) : MeasurableSet {f | z ∈ D f} := by
++    have hQ := hQm.comp (measurable_id.prodMk measurable_const : Measurable fun f : BankMap => (f,z))
++    exact (hQ N1_1.isOpen_H.measurableSet).inter
++      (measurableSet_eq_fun (measurable_bankLocalCoord.comp (measurable_id.prodMk hQ)) measurable_const)
++  obtain ⟨E,hEm,hEe⟩ := N4_6FieldCode.exists_pullAdd_version (U := hWin) (V := hWin)
++    (F := F) (G := Q) (D := D) (b := fun f z => -chi k*A (f,z))
++    hD (fun z => hQm.comp (measurable_id.prodMk measurable_const)) (hAm.const_mul _)
++  refine ⟨E,hEm,?_⟩
++  intro p c f hp hs he g
++  have hF : EqOn (F f) (localCoord p.chart) H := fun z hz => congrArg value (he (N1_1.pt_mem_cl hz.le))
++  have hf (z : BankDomain) : f z = p.chart z := (fill_at f z.2).symm.trans (he z.2)
++  have hfi : Function.Injective f := fun x y h => Subtype.ext
++    (hp.2.2.2.2.1.2 x.2 y.2 (by rw [←hf x,←hf y]; exact h))
++  obtain ⟨hd,hm,hi,_,ha⟩ := N4_5J.pocket_facts hp
++  have hQ (z : ℂ) (hz : z ∈ H) : Q f (F f z) = z := by
++    have hzK : pt z ∈ closure half := N1_1.pt_mem_cl hz.le
++    have hpt := N17_2Chart.chart_pt (fun h => N17_2Comp.pole_not_mem_half (N6_6Region.dom_in hp h).1)
++      hp.2.2.2.2.1 hz
++    have hval : f ⟨pt z,hzK⟩ = pt (F f z) := by rw [hf,hF hz]; exact hpt
++    unfold Q
++    rw [←hval,hJe f hfi]
++    rfl
++  have hD' : D f = F f '' H := by
++    ext z
++    constructor
++    · intro hz
++      exact ⟨Q f z,hz.1,hz.2⟩
++    · rintro ⟨w,hw,rfl⟩
++      change Q f (F f w) ∈ H ∧ F f (Q f (F f w)) = F f w
++      rw [hQ w hw]
++      exact ⟨hw,rfl⟩
++  have hA := hAe p c f hp hs he
++  rw [hEe f (hd.congr hF) (hi.congr hF.symm) (hm.congr hF.symm) ((ha.congr hA).const_mul _) hQ hD' g,
++    N4_5J.inPocket_eq]
++  exact N4_6FieldRead.pullAdd_congr_on g hF (fun z hz => congrArg (fun t : ℝ => -chi k*t) (hA hz))
++
++end IGBlueprint.Lib.N5_3

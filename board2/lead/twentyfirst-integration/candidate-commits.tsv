@@ -1,0 +1,3 @@
+worker	commit	parent	files	subject
+w2	1f1bbf04f532888f5107cbb340a885260e1a1685	f45c9a6ebb82ff62573c76f85e9929fb1c877903	2	Narrow the final corridor-law field and sheared-cap imports.
+w3	b5d731a7fcd20a7b2513e9350562ff065217c9f6	16c73a306fd30b4c30b23682321443b5a71097f4	4	Extract stopped first sine martingales from dense Green-bracket cuts

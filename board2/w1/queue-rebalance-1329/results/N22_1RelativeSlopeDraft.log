@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeSlopeDraft.lean:65:84: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeSlopeDraft.lean:66:88: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeSlopeDraft.lean:69:18: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeSlopeDraft.lean:72:66: error: Application type mismatch: The argument
+  hX
+has type
+  ∀ (t : ℝ≥0) (x : Ω), ‖X t x‖ ≤ K + K * ↑T
+but is expected to have type
+  ∀ (t : ℝ≥0) (x : ?m.307), ‖?m.318 t x‖ ≤ K + K * ↑T
+in the application
+  @ItoData_comp_smooth_bdd ?m.307 ?m.308 ?m.309 ?m.310 ?m.311 ChartIndex ModeIndex (instFintypeSum ModeIndex ModeIndex)
+    (fun a b => instDecidableEqSum a b) instFintypeOption (fun a b => Option.instDecidableEq a b) ?m.318 ?m.319 ?m.320
+    ?m.321 ?m.322 ?m.323 ?m.324 ?m.326 ?m.328 ?m.330 (K + K * ↑T) hR hX
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RelativeSlopeDraft.lean:137:24: error: unexpected token '('; expected ']'

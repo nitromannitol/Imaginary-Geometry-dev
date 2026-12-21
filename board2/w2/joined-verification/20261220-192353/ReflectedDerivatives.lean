@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N59_2ReflectedDerivatives
+#print axioms IGBlueprint.Lib.N59_2.iteratedDeriv_reflected
+#print axioms IGBlueprint.Lib.N59_2.reflected_rescaled_derivative_uniform

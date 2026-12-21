@@ -1,0 +1,196 @@
+commit b2d36a359ff13f49b457a7cd9743ac99c61feb2b
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:29:36 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:29:36 2026 -0500
+
+    Use canonical rational pocket marks and enumerate actual final cells
+
+diff --git a/IGBlueprint/Lib/N5_3CellLabels.lean b/IGBlueprint/Lib/N5_3CellLabels.lean
+new file mode 100644
+index 0000000..c3d0ed3
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3CellLabels.lean
+@@ -0,0 +1,89 @@
++import IGBlueprint.Lib.N5_3PairWindows
++import IGBlueprint.Lib.N5_3NestedIndependent
++import IGBlueprint.Lib.N5_3ExteriorLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Filter MeasureTheory ProbabilityTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N6_6Region
++
++/-- A final cell is either an untouched initial component or an actual
++subcomponent of an active initial component. -/
++def CellParts {c : Curve} (y : Curve) (side : Side) (i : AllDisks c) : Type :=
++  if (allRepresentative i).side = side then AllDisks ((allRepresentative i).branch y) else Unit
++
++abbrev CellLabels (c y : Curve) (side : Side) := Sigma (CellParts (c := c) y side)
++
++def cellInner {c y : Curve} {side : Side} (i : AllDisks c)
++    (hs : (allRepresentative i).side = side) (j : CellParts y side i) :
++    AllDisks ((allRepresentative i).branch y) :=
++  cast (if_pos hs) j
++
++def innerLabel {c y : Curve} {side : Side} (i : AllDisks c)
++    (hs : (allRepresentative i).side = side) (j : AllDisks ((allRepresentative i).branch y)) :
++    CellParts y side i := cast (if_pos hs).symm j
++
++def passiveLabel {c y : Curve} {side : Side} (i : AllDisks c)
++    (hs : (allRepresentative i).side ≠ side) : CellParts y side i := cast (if_neg hs).symm ()
++
++@[simp] theorem cellInner_innerLabel {c y : Curve} {side : Side} (i : AllDisks c)
++    (hs : (allRepresentative i).side = side) (j : AllDisks ((allRepresentative i).branch y)) :
++    cellInner i hs (innerLabel (side := side) i hs j) = j := by unfold cellInner innerLabel; exact eq_of_heq ((cast_heq _ _).trans (cast_heq _ _))
++
++def cellRegion {c y : Curve} {side : Side} (l : CellLabels c y side) : Set Sph :=
++  if hs : (allRepresentative l.1).side = side then
++    (allRepresentative l.1).chart '' onSphere (allRepresentative (cellInner l.1 hs l.2)).dom
++  else onSphere (allRepresentative l.1).dom
++
++theorem cellRegion_cell {c y : Curve} {side : Side} (l : CellLabels c y side) :
++    PairCell c y side (cellRegion l) := by
++  by_cases hs : (allRepresentative l.1).side = side
++  · rw [cellRegion,dif_pos hs]
++    exact Or.inr ⟨_,_,(all_rep_info l.1).1,hs,(all_rep_info (cellInner l.1 hs l.2)).1,rfl⟩
++  · rw [cellRegion,dif_neg hs]
++    exact Or.inl ⟨_,(all_rep_info l.1).1,hs,rfl⟩
++
++theorem countable_cell_parts {c y : Curve} {side : Side} (hc : c.Simple) (hy : Pasted c y side)
++    (i : AllDisks c) : Countable (CellParts y side i) := by
++  by_cases hs : (allRepresentative i).side = side
++  · rw [CellParts,if_pos hs]
++    obtain ⟨hB,h₀,h₁,hT,_⟩ := N6_6Branch.branch_geometry (all_rep_info i).1 hy.2.1
++      (hy.2.2.2.1 _ (all_rep_info i).1 hs)
++    exact countable_all_disks ⟨hB,h₀,h₁,hT⟩
++  · rw [CellParts,if_neg hs]
++    infer_instance
++
++theorem cellRegion_cover {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) {z : Sph} (hz : z ∈ half \ (c.trace ∪ y.trace)) :
++    ∃ l : CellLabels c y side, z ∈ cellRegion l := by
++  obtain ⟨p,hp,hpz⟩ := exists_pocket_at hc ⟨hz.1,fun h => hz.2 (Or.inl h)⟩
++  let i : AllDisks c := ⟨p.dom,p,hp,rfl⟩
++  let P := allRepresentative i
++  have hP := (all_rep_info i).1
++  have hPz : z ∈ onSphere P.dom := by rw [(all_rep_info i).2]; exact hpz
++  by_cases hs : P.side = side
++  · obtain ⟨u,hu,he⟩ := branch_preimage_off hy hP hs hPz (fun h => hz.2 (Or.inr h))
++    obtain ⟨hB,h₀,h₁,hT,_⟩ := N6_6Branch.branch_geometry hP hy.2.1 (hy.2.2.2.1 P hP hs)
++    obtain ⟨q,hq,hqu⟩ := exists_pocket_at ⟨hB,h₀,h₁,hT⟩ hu
++    let j : AllDisks (P.branch y) := ⟨q.dom,q,hq,rfl⟩
++    refine ⟨⟨i,innerLabel i hs j⟩,?_⟩
++    rw [cellRegion,dif_pos hs,cellInner_innerLabel,(all_rep_info j).2]
++    exact ⟨u,hqu,he⟩
++  · exact ⟨⟨i,passiveLabel i hs⟩,by rw [cellRegion,dif_neg hs]; exact hPz⟩
++
++theorem cellRegion_realizes {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) (i : PairWindows c y side) :
++    ∃ l : CellLabels c y side, cellRegion l = onSphere i.val := by
++  obtain ⟨hreg,hsub,hcl⟩ := pairCell_region hc.1 hy i.property
++  obtain ⟨z,hz⟩ := hreg.2.nonempty
++  obtain ⟨l,hl⟩ := cellRegion_cover hc hy (hsub hz)
++  obtain ⟨hreg',hsub',hcl'⟩ := pairCell_region hc.1 hy (cellRegion_cell l)
++  refine ⟨l,Subset.antisymm
++    (hreg'.2.isPreconnected.subset_of_closure_inter_subset hreg.1 ⟨z,hl,hz⟩ ?_)
++    (hreg.2.isPreconnected.subset_of_closure_inter_subset hreg'.1 ⟨z,hz,hl⟩ ?_)⟩
++  · exact (inter_subset_inter_right _ hsub').trans hcl
++  · exact (inter_subset_inter_right _ hsub).trans hcl'
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean b/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean
+index db6e2a8..83a4a12 100644
+--- a/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean
++++ b/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean
+@@ -1,6 +1,6 @@
+ import IGBlueprint.Lib.N5_3IndependentGiven
+ import IGBlueprint.Lib.N5_3FullLawReduction
+-import IGBlueprint.Lib.N5_3PairCellGeometry
++import IGBlueprint.Lib.N5_3RationalRepresentative
+ import IGBlueprint.Lib.N14_1PocketShift
+ 
+ set_option autoImplicit false
+@@ -13,10 +13,35 @@ open IGBlueprint
+ 
+ def AllDisks (c : Curve) := {U : Window // ∃ p : Pocket, p.ofChord c ∧ p.dom = U}
+ 
+-def allRepresentative {c : Curve} (i : AllDisks c) : Pocket := i.property.choose
++def representativeMark {c : Curve} (i : AllDisks c) (n : ℕ) : Prop :=
++  N9_8.ispec c (rationalMark n) (incident c (rationalMark n)) ∧
++    (incident c (rationalMark n)).dom = i.val
++
++theorem representativeMark_exists {c : Curve} (hc : c.Simple ∧ halfChord c) (i : AllDisks c) :
++    ∃ n, representativeMark i n := by
++  obtain ⟨p,hp,he⟩ := i.property
++  obtain ⟨n,hn,hn'⟩ := rational_incident_cover hc hp
++  exact ⟨n,hn,hn'.trans he⟩
++
++/-- Choose the first rational boundary mark of a physical pocket, when
++available. This gives the same physical disk and makes its chart readable
++from the observed chord by countable Borel tests. -/
++def allRepresentative {c : Curve} (i : AllDisks c) : Pocket :=
++  if h : ∃ n, representativeMark i n then incident c (rationalMark (Nat.find h))
++  else i.property.choose
+ 
+ theorem all_rep_info {c : Curve} (i : AllDisks c) :
+-    (allRepresentative i).ofChord c ∧ (allRepresentative i).dom = i.val := i.property.choose_spec
++    (allRepresentative i).ofChord c ∧ (allRepresentative i).dom = i.val := by
++  unfold allRepresentative
++  split_ifs with h
++  · exact ⟨(Nat.find_spec h).1.1,(Nat.find_spec h).2⟩
++  · exact i.property.choose_spec
++
++theorem allRepresentative_rational {c : Curve} (hc : c.Simple ∧ halfChord c) (i : AllDisks c) :
++    ∃ n, representativeMark i n ∧ (∀ m < n, ¬ representativeMark i m) ∧
++      allRepresentative i = incident c (rationalMark n) := by
++  have h := representativeMark_exists hc i
++  exact ⟨Nat.find h,Nat.find_spec h,fun m hm => Nat.find_min h hm,by rw [allRepresentative,dif_pos h]⟩
+ 
+ theorem countable_all_disks {c : Curve} (hc : c.Simple ∧ halfChord c) : Countable (AllDisks c) := by
+   letI := countable_disks (side := .left) hc
+diff --git a/IGBlueprint/Lib/N5_3RationalRepresentative.lean b/IGBlueprint/Lib/N5_3RationalRepresentative.lean
+new file mode 100644
+index 0000000..759de21
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3RationalRepresentative.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N5_3PairCellGeometry
++import IGBlueprint.Lib.N6_6Pocket
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N6_6Region
++
++def rationalMark : ℕ → ℚ := (exists_surjective_nat ℚ).choose
++
++theorem rationalMark_surj : Function.Surjective rationalMark := (exists_surjective_nat ℚ).choose_spec
++
++theorem rational_base_exists {c : Curve} {p : Pocket} (hp : p.ofChord c) :
++    ∃ x : ℚ, realPt x ∈ p.base := by
++  obtain ⟨z,hz⟩ := pocket_base_nonempty hp
++  obtain ⟨x,hx,rfl⟩ := hp.2.2.2.2.2.1 hz
++  obtain ⟨δ,hδ,hd⟩ := Metric.mem_nhds_iff.1 (N6_6.base_nhds hp hz)
++  obtain ⟨q,hq,hq'⟩ := exists_rat_btwn (show x-δ < x+δ by linarith)
++  refine ⟨q,hd ?_⟩
++  rw [Metric.mem_ball,Real.dist_eq,abs_lt]
++  constructor <;> linarith
++
++theorem rational_incident_cover {c : Curve} (hc : c.Simple ∧ halfChord c) {p : Pocket}
++    (hp : p.ofChord c) :
++    ∃ n : ℕ, N9_8.ispec c (rationalMark n) (incident c (rationalMark n)) ∧
++      (incident c (rationalMark n)).dom = p.dom := by
++  obtain ⟨x,hx⟩ := rational_base_exists hp
++  obtain ⟨n,rfl⟩ := rationalMark_surj x
++  have hmiss := disjoint_left.1 hp.2.2.2.2.2.2.1 hx
++  have hq := N9_8.incident_spec (N6_6Pocket.exists_ispec hc.1 hc.2.1 hc.2.2.1 hc.2.2.2 hmiss)
++  have he := region_at (dom_region hp) (dom_region hq.1) (dom_in hp) (dom_in hq.1)
++    (dom_closed hp) (dom_closed hq.1) hmiss (base_closure hp hx) (base_closure hq.1 hq.2.1)
++  exact ⟨n,hq,SetLike.coe_injective (Set.image_injective.mpr OnePoint.coe_injective he.symm)⟩
++
++end IGBlueprint.Lib.N5_3

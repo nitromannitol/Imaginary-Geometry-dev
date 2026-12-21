@@ -1,0 +1,255 @@
+commit 645154596e0efa26fc8de7721fa46ba34887b7b5
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:59:00 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:59:00 2026 -0500
+
+    Extend the stopped Gaussian law and its harmonic mean to every plane test.
+
+diff --git a/IGBlueprint/Lib/N21_2AeDescendPred.lean b/IGBlueprint/Lib/N21_2AeDescendPred.lean
+new file mode 100644
+index 00000000..68a0a8ba
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2AeDescendPred.lean
+@@ -0,0 +1,32 @@
++import IGBlueprint.Lib.N21_2Descend
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++
++/-- On a standard Borel image, an arbitrary predicate which holds on
++almost every original sample holds on almost every image sample. -/
++theorem ae_map_pred_standard {Ω X : Type} [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]
++    [MeasurableSpace X] [MeasurableEq X] {P : Measure Ω} [IsProbabilityMeasure P]
++    {f : Ω→X} (hf : Measurable f) {p : X→Prop} (h : ∀ᵐ ω∂P,p (f ω)) :
++    ∀ᵐ x∂P.map f,p x := by
++  let E := (toMeasurable P {ω | ¬p (f ω)})ᶜ
++  have hE : MeasurableSet E := (measurableSet_toMeasurable _ _).compl
++  have hfull : ∀ᵐ ω∂P,ω∈E := by
++    rw [ae_iff,show {ω | ω∉E}=toMeasurable P {ω | ¬p (f ω)} by ext; simp [E],measure_toMeasurable]
++    exact ae_iff.1 h
++  let κ := condDistrib id f P
++  let R : Set (X×Ω) := {z | z.2∈E ∧ f z.2=z.1}
++  have hR : MeasurableSet R := (measurable_snd hE).inter (measurableSet_eq_fun (hf.comp measurable_snd) measurable_fst)
++  have hAE : ∀ᵐ z∂P.map f ⊗ₘ κ,z∈R := by
++    rw [show P.map f ⊗ₘ κ = P.map (fun ω=>(f ω,ω)) from compProd_map_condDistrib hf.aemeasurable measurable_id.aemeasurable]
++    exact (ae_map_iff (hf.prodMk measurable_id).aemeasurable hR).2 (hfull.mono fun ω hw=>⟨hw,rfl⟩)
++  filter_upwards [(Measure.ae_compProd_iff hR).1 hAE] with x hx
++  obtain ⟨ω,hω,hfω⟩ := hx.exists
++  rw [← hfω]
++  by_contra hn
++  exact hω (subset_toMeasurable P _ hn)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2EntranceAe.lean b/IGBlueprint/Lib/N21_2EntranceAe.lean
+new file mode 100644
+index 00000000..4772b101
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2EntranceAe.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N21_2PlaneJoinMap
++import IGBlueprint.Lib.N21_2AeDescendPred
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair LQGMetric
++
++theorem ae_entranceJoin (p : Seed) (hp : p.good) {Q : Measure EntranceSample} [IsProbabilityMeasure Q]
++    (hQ : (Q.map (sequenceCut 0 ∘ Prod.fst)).map Prod.fst=p.rayLaw)
++    {P : PlanePair p→Prop} (h : ∀ᵐ x∂Q,P (entranceJoin p x)) :
++    ∀ᵐ x∂Q.map (entranceJoin p),P x := by
++  let I := entranceJoin p
++  let J := Q.map I
++  have hIm := measurable_entranceJoin p
++  have hf : J.map Prod.fst=p.rayLaw := by
++    rw [show J=Q.map I from rfl,Measure.map_map measurable_fst hIm]
++    change Q.map (Prod.fst ∘ sequenceCut 0 ∘ (Prod.fst : EntranceSample→EntranceSequence))=p.rayLaw
++    rw [← Measure.map_map measurable_fst ((measurable_sequenceCut 0).comp measurable_fst)]
++    exact hQ
++  have hAE : ∀ᵐ x∂J,x.1.generated ∧ Continuous x.1.X ∧ x.1.normalized :=
++    ae_of_ae_map measurable_fst.aemeasurable (hf.symm ▸ (N21_3.rayLaw_planeLaw p hp).2.1)
++  let A := anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor
++  let C := PlaneCode×PlaneField
++  let E (x : PlanePair p) : C := (encodePlane x.1,A x.2)
++  let D (x : C) : PlanePair p := (decodePlane x.1,reduceField p.r x.2)
++  have hEm : Measurable E := (measurable_encodePlane.comp measurable_fst).prodMk ((measurable_anchorLift _ _).comp measurable_snd)
++  have hDE : ∀ᵐ x∂J,D (E x)=x := by
++    filter_upwards [hAE] with x hx
++    exact Prod.ext (decodePlane_encode ⟨N20_0.continuous_of_generated hx.1,hx.2.1⟩) (reduce_anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor x.2)
++  letI : StandardBorelSpace (PlaneCode×DiskField) := StandardBorelSpace.prod
++  letI : ∀ n : ℕ,MeasurableSpace (PlaneCode×DiskField) := fun _=>inferInstance
++  letI : ∀ n : ℕ,StandardBorelSpace (PlaneCode×DiskField) := fun _=>inferInstance
++  letI : StandardBorelSpace EntranceSequence := @StandardBorelSpace.pi_countable ℕ inferInstance (fun _=>PlaneCode×DiskField) (fun _=>inferInstance) (fun _=>StandardBorelSpace.prod)
++  letI : Nonempty EntranceSequence := ⟨fun _=>(default,0)⟩
++  have hh : ∀ᵐ x∂Q,P (D (E (I x))) := by
++    filter_upwards [h,ae_of_ae_map hIm.aemeasurable hDE] with x hx he
++    rwa [he]
++  have hC := ae_map_pred_standard (P:=Q) (p:=fun c=>P (D c)) (hEm.comp hIm) hh
++  rw [← Measure.map_map hEm hIm] at hC
++  filter_upwards [ae_of_ae_map hEm.aemeasurable hC,hDE] with x hx he
++  rwa [he] at hx
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PlaneAllTests.lean b/IGBlueprint/Lib/N21_2PlaneAllTests.lean
+new file mode 100644
+index 00000000..427eb86a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PlaneAllTests.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N21_2AssemblyWindowLaw
++import IGBlueprint.Lib.N21_2WPApprox
++import IGBlueprint.Lib.N21_2NearCov
++import IGBlueprint.Lib.N21_2GaussianConvergence
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical RealInnerProductSpace
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 LQGMetric
++
++theorem away_test_window (φ : PlaneTest) (hφ : (0:ℂ)∉tsupport φ) :
++    ∃ n : ℕ,∃ ψ : Test (entranceWindow n),asTest ⊤ ψ=φ := by
++  obtain ⟨n,hn⟩ := compact_subset_entrance φ.hasCompactSupport.isCompact hφ
++  let ψ : Test (entranceWindow n) := ⟨φ,φ.contDiff,φ.hasCompactSupport,hn⟩
++  refine ⟨n,ψ,?_⟩
++  apply DFunLike.ext
++  intro z
++  exact asTest_apply_of_le le_top ψ z
++
++theorem selected_plane_zeroMass {p : Seed} (hp : p.good)
++    {Q : Measure EntranceSample} {F : EntranceSample→PlaneField} (hF : AEMeasurable F Q)
++    (hred : ∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2)
++    (hQ : Q.map Prod.snd=(wpField p.r).map (anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor))
++    (φ : PlaneTest) (hφ : mass φ=0) :
++    Q.map (fun x=>F x φ)=gaussianReal 0 (planeCov φ φ).toNNReal := by
++  have he : (fun x=>F x φ)=ᵐ[Q] fun x=>x.2 φ := by
++    filter_upwards [hred] with x hx
++    obtain ⟨j,hj⟩ := reduce_eq_iff_window.1 hx
++    rw [hj,shift_apply_window,hφ,mul_zero,add_zero]
++  rw [Measure.map_congr he,show (fun x : EntranceSample=>x.2 φ)=(fun g : PlaneField=>g φ) ∘ Prod.snd from rfl,
++    ← Measure.map_map (measurable_distOn_apply φ) measurable_snd,hQ,
++    Measure.map_map (measurable_distOn_apply φ) (measurable_anchorLift _ _)]
++  exact wp_anchored_zeroMass p hp φ hφ
++
++theorem plane_kernel_gaussian_test {p : Seed} (hp : p.good)
++    {Q : Measure EntranceSample} [IsProbabilityMeasure Q]
++    {H : EntranceSample→CutRec} {F : EntranceSample→PlaneField} {K : Kernel CutRec PlaneField} [IsMarkovKernel K]
++    (hGiven : Given Q H F K)
++    (hred : ∀ᵐ x∂Q,reduceField p.r (F x)=reduceField p.r x.2)
++    (hQ : Q.map Prod.snd=(wpField p.r).map (anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor))
++    {e : EntranceSample→PlaneRay} {t : EntranceSample→ℝ}
++    (hGen : ∀ᵐ x∂Q,(e x).generated)
++    (hWindow : ∀ᵐ x∂Q,∀ n : ℕ,∃ M : Fld (entranceWindow n),∀ ψ : Test (entranceWindow n),
++      (K (H x)).map (fun g=>g (asTest ⊤ ψ))=gaussianReal (M ψ) (greenCov ((e x).outside (t x)) (asTest ⊤ ψ) (asTest ⊤ ψ)).toNNReal)
++    (φ : PlaneTest) :
++    ∀ᵐ x∂Q,∃ a : ℝ,(K (H x)).map (fun g=>g φ)=gaussianReal a (greenCov ((e x).outside (t x)) φ φ).toNNReal := by
++  let f (n : ℕ) (x : EntranceSample) := F x (entranceDelta φ n)
++  have hG (n : ℕ) : Q.map (f n)=gaussianReal 0 (planeCov (entranceDelta φ n) (entranceDelta φ n)).toNNReal :=
++    selected_plane_zeroMass hp hGiven.2.1 hred hQ _ (entranceDelta_mass φ n)
++  have hconv := centered_gaussian_tendstoInMeasure (fun n=>(measurable_distOn_apply (entranceDelta φ n)).comp_aemeasurable hGiven.2.1)
++    (fun n=>planeCov_nonneg_zeroMass _ (entranceDelta_mass φ n)) hG (entranceDelta_planeCov_tendsto φ)
++  obtain ⟨s,hs,hS⟩ := hconv.exists_seq_tendsto_ae
++  let B : Set PlaneField := {g|Tendsto (fun n=>g (entranceDelta φ (s n))) atTop (𝓝 0)}
++  have hB : MeasurableSet B := measurableSet_tendsto _ (fun n=>measurable_distOn_apply _)
++  have hBae : ∀ᵐ x∂Q,F x∈B := hS
++  have hk := given_ae_fiber hGiven hB hBae
++  filter_upwards [hk,hGen,hWindow] with x hx he hw
++  let ν := K (H x)
++  letI : IsProbabilityMeasure ν := inferInstance
++  let g (n : ℕ) (y : PlaneField) := y (entranceApprox φ (s n))
++  have hG' (n : ℕ) : ∃ a : ℝ,ν.map (g n)=gaussianReal a (greenCov ((e x).outside (t x)) (entranceApprox φ (s n)) (entranceApprox φ (s n))).toNNReal := by
++    obtain ⟨j,ψ,hψ⟩ := away_test_window _ (entranceApprox_away φ (s n))
++    obtain ⟨M,hM⟩ := hw j
++    exact ⟨M ψ,by simpa [hψ,g] using hM ψ⟩
++  choose m hm using hG'
++  have hA (n : ℕ) : 0≤greenCov ((e x).outside (t x)) (entranceApprox φ (s n)) (entranceApprox φ (s n)) := by
++    rw [plane_greenCov_inner he]
++    exact real_inner_self_nonneg
++  have hV : 0≤greenCov ((e x).outside (t x)) φ φ := by rw [plane_greenCov_inner he];exact real_inner_self_nonneg
++  refine gaussian_limit_ae (fun n=>measurable_distOn_apply _) (measurable_distOn_apply φ) hA hV hm
++    ((plane_approx_cov_tendsto he (t x) φ).comp hs.tendsto_atTop) ?_
++  filter_upwards [hx] with y hy
++  have hh := (tendsto_const_nhds (x:=y φ)).sub hy
++  simpa [g,entranceApprox,map_sub] using hh
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PlaneKernelMean.lean b/IGBlueprint/Lib/N21_2PlaneKernelMean.lean
+new file mode 100644
+index 00000000..cbc8db44
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PlaneKernelMean.lean
+@@ -0,0 +1,66 @@
++import IGBlueprint.Lib.N21_2PlaneAllTests
++import IGBlueprint.Lib.N21_2KernelMean
++
++set_option autoImplicit false
++set_option maxHeartbeats 1600000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 LQGMetric
++
++theorem plane_kernel_mean_test {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {H : Ω→CutRec} {K : Kernel CutRec PlaneField} [IsMarkovKernel K] {e : Ω→PlaneRay} {t : Ω→ℝ}
++    (hG : ∀ φ : PlaneTest,∀ᵐ x∂P,∃ a : ℝ,(K (H x)).map (fun g=>g φ)=gaussianReal a (greenCov ((e x).outside (t x)) φ φ).toNNReal)
++    (φ : PlaneTest) :
++    ∀ᵐ x∂P,(K (H x)).map (fun g=>g φ)=gaussianReal (kernelMean ⊤ K (H x) φ) (greenCov ((e x).outside (t x)) φ φ).toNNReal := by
++  obtain ⟨c,hc⟩ := exists_comb_tendsto_all φ
++  filter_upwards [ae_all_iff.2 (fun c : CoordJ=>hG (comb ⊤ c)),
++    ae_all_iff.2 (fun n=>hG (comb ⊤ (c n)-φ)),hG φ] with x hx hd ⟨a,ha⟩
++  have hC : ∀ c : CoordJ,∃ a v,(K (H x)).map (fun g=>g (comb ⊤ c))=gaussianReal a v := by
++    intro j
++    obtain ⟨b,hb⟩ := hx j
++    exact ⟨b,_,hb⟩
++  have hD : ∀ n,∃ b w,(K (H x)).map (fun g=>g (comb ⊤ (c n)-φ))=gaussianReal b w := by
++    intro n
++    obtain ⟨b,hb⟩ := hd n
++    exact ⟨b,_,hb⟩
++  rw [kernelMean_test hC φ ha c hc hD]
++  exact ha
++
++theorem kernel_mean_represents_plane {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {H : Ω→CutRec} {K : Kernel CutRec PlaneField} [IsMarkovKernel K]
++    {p : Seed} {e : Ω→PlaneRay} {t : Ω→ℝ}
++    (hGen : ∀ᵐ x∂P,(e x).generated)
++    (hG : ∀ φ : PlaneTest,∀ᵐ x∂P,∃ a : ℝ,(K (H x)).map (fun g=>g φ)=gaussianReal a (greenCov ((e x).outside (t x)) φ φ).toNNReal)
++    (hWindow : ∀ᵐ x∂P,∀ n : ℕ,∃ M : Fld (entranceWindow n),
++      (∀ φ : Test (entranceWindow n),(K (H x)).map (fun g=>g (asTest ⊤ φ))=
++        gaussianReal (M φ) (greenCov ((e x).outside (t x)) (asTest ⊤ φ) (asTest ⊤ φ)).toNNReal) ∧
++      ∀ k : ℤ,(e x).U (t x)-fracTurn ((e x).U (t x))=2*π*(k:ℝ) →
++        Represents M ((e x).outside (t x)) (fun z=>(e x).mean p (t x) z+(-k:ℤ)*p.r)) :
++    ∀ᵐ x∂P,∃ j : ℤ,Represents (kernelMean ⊤ K (H x)) ((e x).outside (t x)) (fun z=>(e x).mean p (t x) z+j*p.r) := by
++  filter_upwards [hGen,hWindow,ae_all_iff.2 (fun n : ℕ=>ae_all_iff.2 (fun c : CoordJ=>plane_kernel_mean_test hG (asTest ⊤ (comb (entranceWindow n) c))))] with x he hw hg
++  let M := kernelMean ⊤ K (H x)
++  obtain ⟨k,hk⟩ := normalTurn_int (-((e x).U (t x)))
++  have hk' : (e x).U (t x)-fracTurn ((e x).U (t x))=2*π*(k:ℝ) := by
++    rw [normalTurn,neg_neg] at hk
++    linarith
++  refine ⟨-k,?_⟩
++  intro φ hφ
++  have h0 : (0:ℂ)∉tsupport φ := fun hz=>hφ hz (mem_insert 0 _)
++  obtain ⟨n,ψ,hψ⟩ := away_test_window φ h0
++  obtain ⟨N,hN,hrep⟩ := hw n
++  have heq : restrictField (entranceWindow n) M=N := by
++    apply injective_pairJ (entranceWindow n)
++    funext c
++    change (restrictField (entranceWindow n) M) (comb (entranceWindow n) c)=N (comb (entranceWindow n) c)
++    rw [N2_3R.restrictField_apply le_top]
++    have hh := congrArg (fun μ : Measure ℝ=>∫ y,y∂μ) ((hg n c).symm.trans (hN (comb (entranceWindow n) c)))
++    simpa only [integral_id_gaussianReal] using hh
++  have hψ' : (ψ:ℂ→ℝ)=φ := funext fun z=>by rw [← hψ,asTest_apply_of_le le_top]
++  have hSupp : tsupport ψ⊆(e x).outside (t x) := by rw [hψ']; exact hφ
++  have hEval := hrep k hk' ψ hSupp
++  rw [← heq,N2_3R.restrictField_apply le_top,hψ] at hEval
++  simpa only [hψ'] using hEval
++
++end IGBlueprint.Lib.N21_2

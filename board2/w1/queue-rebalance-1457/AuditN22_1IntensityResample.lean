@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1IntensityResample
+#print axioms IGBlueprint.Lib.N22_1.intensity_resample_retained

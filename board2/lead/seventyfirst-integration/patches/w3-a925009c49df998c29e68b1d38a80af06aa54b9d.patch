@@ -1,0 +1,237 @@
+commit a925009c49df998c29e68b1d38a80af06aa54b9d
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 18:01:24 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 18:01:24 2026 -0500
+
+    Read complete histories and expose the actual completed-chord Gaussian kernel
+
+diff --git a/IGBlueprint/Lib/N3_2HistoryCurve.lean b/IGBlueprint/Lib/N3_2HistoryCurve.lean
+new file mode 100644
+index 0000000..58ae43b
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2HistoryCurve.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N3_2ActualFree
++import IGBlueprint.Lib.N15_1Same
++import IGBlueprint.Lib.AeFactor
++import InteractingSLE.Spec.Sec6.CondMeanStop
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Classical
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++
++/-- A full proper chord is reconstructed Borel-measurably from its
++countable physical-time history, on a common code valid for every path. -/
++theorem exists_full_history_curve_reader : ∃ G : (ℚ≥0→ℂ)→Curve,Measurable G ∧
++    ∀ (R : ℝ≥0→ℂ) (hR : IsProperCurve R),G (Sec6.pathCoord R)=completedTrace R ⊤ := by
++  let π : RawCurve→(ℚ≥0→ℂ) := fun p q=>value (p (N15_1.tauI (q:ℝ≥0)))
++  let E : Set RawCurve := {p | p 1=pole ∧ ∀ q : ℚ≥0,p (N15_1.tauI (q:ℝ≥0))≠pole}
++  have hπ : Measurable π := measurable_pi_iff.2 fun q=>N1_1.measurable_value.comp (ContinuousMap.measurable_eval _)
++  have hEm : MeasurableSet E := by
++    have h0 := (ContinuousMap.measurable_eval (1:unitInterval) (measurableSet_singleton pole))
++    have h1 := MeasurableSet.iInter fun q : ℚ≥0=>(ContinuousMap.measurable_eval (N15_1.tauI (q:ℝ≥0)) (measurableSet_singleton pole)).compl
++    convert h0.inter h1 using 1
++    ext p; simp [E]
++  have hτ : Continuous N15_1.tauI := by
++    apply Continuous.subtype_mk
++    exact continuous_subtype_val.div (continuous_const.add continuous_subtype_val) (fun r=>by linarith [r.2])
++  have hinj : InjOn π E := by
++    intro p hp q hq he
++    have hrat (r : ℚ≥0) : p (N15_1.tauI (r:ℝ≥0))=q (N15_1.tauI (r:ℝ≥0)) := by
++      have h := congrFun he r
++      change value (p (N15_1.tauI (r:ℝ≥0)))=value (q (N15_1.tauI (r:ℝ≥0))) at h
++      exact (N17_2Chart.pt_value (hp.2 r)).symm.trans ((congrArg pt h).trans (N17_2Chart.pt_value (hq.2 r)))
++    let P : ℝ→Sph := fun r=>p (N15_1.tauI r.toNNReal)
++    let Q : ℝ→Sph := fun r=>q (N15_1.tauI r.toNNReal)
++    have hPc : Continuous P := p.continuous.comp (hτ.comp continuous_real_toNNReal)
++    have hQc : Continuous Q := q.continuous.comp (hτ.comp continuous_real_toNNReal)
++    have hall (r : ℝ) : P r=Q r := by
++      have hd : DenseRange (fun a : ℚ=>(a:ℝ)) := Rat.denseRange_cast
++      refine hd.induction_on (p:=fun r=>P r=Q r) r (isClosed_eq hPc hQc) ?_
++      intro a
++      by_cases ha : 0≤a
++      · let b : ℚ≥0 := ⟨a,ha⟩
++        have hcast : (a:ℝ).toNNReal=(b:ℝ≥0) := by
++          apply Subtype.ext
++          change ((a:ℝ).toNNReal:ℝ)=((b:ℝ≥0):ℝ)
++          calc ((a:ℝ).toNNReal:ℝ) = (a:ℝ) := Real.coe_toNNReal _ (by exact_mod_cast ha)
++            _ = ((b:ℝ≥0):ℝ) := rfl
++        simpa [P,Q,hcast] using hrat b
++      · have h0 : (a:ℝ).toNNReal=0 := Real.toNNReal_of_nonpos (by exact_mod_cast le_of_not_ge ha)
++        simpa [P,Q,h0] using hrat 0
++    ext t
++    by_cases ht : (t:ℝ)<1
++    · have hs : 0≤(t:ℝ)/(1-(t:ℝ)) := div_nonneg t.2.1 (by linarith)
++      have heq : N15_1.tauI ((t:ℝ)/(1-(t:ℝ))).toNNReal=t := by
++        apply Subtype.ext
++        change (↑(((t:ℝ)/(1-(t:ℝ))).toNNReal):ℝ)/(1+↑(((t:ℝ)/(1-(t:ℝ))).toNNReal))=(t:ℝ)
++        rw [Real.coe_toNNReal _ hs]
++        field_simp [show 1-(t:ℝ)≠0 by linarith]
++        ring
++      simpa [P,Q,heq] using hall ((t:ℝ)/(1-(t:ℝ)))
++    · have ht1 : t=1 := Subtype.ext (le_antisymm t.2.2 (le_of_not_gt ht))
++      rw [ht1,hp.1,hq.1]
++  let ψ : (ℚ≥0→ℂ)→Curve := fun c=>Curve.ofRaw (Classical.epsilon (fun p : RawCurve=>p∈E ∧ π p=c))
++  obtain ⟨G,hG,hGe⟩ := AeFactor.exists_factor (ψ:=ψ) hπ CurveBorel.continuous_ofRaw.measurable hEm (by
++    intro p hp
++    have h := Classical.epsilon_spec (p:=fun q : RawCurve=>q∈E ∧ π q=π p) ⟨p,hp,rfl⟩
++    exact congrArg Curve.ofRaw (hinj hp h.1 h.2.symm))
++  refine ⟨G,hG,?_⟩
++  intro R hR
++  let p := N15_1.chordRaw hR
++  have h : p∈E := ⟨N15_1.chordRaw_one hR,fun q=>by rw [N15_1.chordRaw_tau hR]; exact OnePoint.coe_ne_infty _⟩
++  have he : π p=Sec6.pathCoord R := by
++    funext q
++    change value (N15_1.chordRaw hR (N15_1.tauI (q:ℝ≥0)))=R q
++    rw [N15_1.chordRaw_tau hR]; rfl
++  rw [←he,←hGe p h]
++  exact (completedTrace_eq_properChord hR).symm
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ObservablePocket.lean b/IGBlueprint/Lib/N3_2ObservablePocket.lean
+new file mode 100644
+index 0000000..731ae55
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ObservablePocket.lean
+@@ -0,0 +1,135 @@
++import IGBlueprint.Lib.N4_5KernelUnion
++import IGBlueprint.Lib.N4_5ObservableMean
++
++/-! The observable endpoint mean and the full conditional characteristic
++functional underlying the strictly proved C2 theorem. -/
++
++set_option autoImplicit false
++
++noncomputable section
++
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++
++open IGBlueprint IGBlueprint.Lib.N4_5ZR IGBlueprint.Lib.N4_5ZQ IGBlueprint.Lib.N4_5ZS
++open IGBlueprint.Lib.N4_5L IGBlueprint.Lib.N4_5K IGBlueprint.Lib.N4_5J
++open IGBlueprint.Lib.N4_5KernelMean IGBlueprint.Lib.N4_5KernelUnion
++open InteractingSLE.Certify2426
++
++/-- The actual conditional field kernel has the covariance off the
++completed chord and an observable physical mean on every eligible pocket.
++This retains the quantitative mean identification in the proof of C2
++for comparison with the history-marked union kernel. -/
++theorem actual_observable_pocket_kernel {k : ℝ} {w : Word} (hk : ordinary k) (hw : w.ready) :
++    letI : IsProbabilityMeasure (paired k w) := isProb_paired hk hw
++    ∃ M : Curve→ℂ→ℝ,Measurable (fun p : ℂ×Curve=>M p.2 p.1) ∧
++      (∀ᵐ c ∂(paired k w).map Prod.fst,LocallyIntegrableOn (M c) (Vs w c) ∧
++        ∀ p : Pocket,p.eligible w c → PointMean k w p (M c)) ∧
++      (∀ Φ : HTest,∀ᵐ c ∂(paired k w).map Prod.fst,∀ p : Pocket,
++        p.eligible w c → tsupport Φ⊆points p.dom → kernelMean k w Φ c=∫ z,M c z*Φ z) ∧
++      (∀ Φ : HTest,∀ᵐ c ∂(paired k w).map Prod.fst,
++        ∫ u,cis (u Φ) ∂(paired k w).condKernel c =
++          charGaussian (kernelMean k w Φ c) (QuantumZipper.zeroGFFTestCov (offTr c) Φ Φ)) := by
++  have : IsProbabilityMeasure (paired k w) := isProb_paired hk hw
++  obtain ⟨e, X, h, ⟨hXm, ⟨F, B, hSC⟩, hfg⟩, -, hlaw⟩ : IsCoupledLaw k w (coupled k w) :=
++    Classical.epsilon_spec (n2_3.1 k hk.1 w hw.1).1.exists
++  have : IsProbabilityMeasure e.law := hSC.1
++  have hhm := hSC.2.1.2.1
++  obtain ⟨-, r, hann, hstop⟩ := n2_2 k w hk.1 hw.1 e.law F X B h hSC
++  obtain ⟨R, hR, hRae⟩ := hann hw
++  let S := runMax R
++  have hS := runMax_stop hR
++  have hmono := runMax_le_succ R
++  have hSl : ∀ n, ∀ᵐ ω ∂e.law, S n ω < (X ω).life := fun n => by
++    filter_upwards [hRae] with ω hω
++    exact runMax_lt (fun j => (hω.2.1 j).1) n
++  have hSt : ∀ᵐ ω ∂e.law, Tendsto (fun n => S n ω) atTop (𝓝 (X ω).life) := by
++    filter_upwards [hRae] with ω hω
++    have he : (fun n => S n ω) = fun n => R n ω := funext (runMax_eq hω.1)
++    rw [he]
++    exact hω.2.2
++  have hA : ∀ n, ∃ Mn : e.space → HField, GreenGiven e.law (hS n).measurableSpace h Mn
++      fun ω => offAt (X ω) (S n ω) := fun n => by
++    obtain ⟨-, -, -, Mn, hG, -⟩ := hstop (S n) (hS n) (hSl n)
++    exact ⟨Mn, hG⟩
++  choose Mn hG using hA
++  obtain ⟨Z, hZA, hZe⟩ := N4_5N.exists_path_measurable hSC hXm hfg r S hS hmono hSl hSt
++  have hle : (⨆ n, (hS n).measurableSpace) ≤ e.sigma := iSup_le fun n => (hS n).measurableSpace_le
++  have hZm : Measurable Z := hZA.mono hle le_rfl
++  have hPair : e.law.map (fun ω => (Z ω, h ω)) = paired k w := by
++    have ha := aem_pair hk.1 hw.1
++    rw [← hlaw] at ha
++    unfold paired
++    rw [← hlaw, AEMeasurable.map_map_of_aemeasurable ha (hXm.prodMk hhm).aemeasurable]
++    apply Measure.map_congr
++    filter_upwards [hZe] with ω hω
++    simp only [Function.comp_apply, hω]
++  have hZlaw : e.law.map Z = (paired k w).map Prod.fst := by
++    rw [← hPair, Measure.map_map measurable_fst (hZm.prodMk hhm)]
++    rfl
++  obtain ⟨M, hMm, hM, -⟩ := N4_5ObservableMean.exists_observable_mean hk hw
++  have hMp := hM.mono fun _ ha => ha.2
++  obtain ⟨G, hGm, hGmap, hGa⟩ := N4_5ObservableMean.exists_stage_reader hk hw
++  rw [← N4_5ZT.paired_fst hk.1 hw.1] at hGa
++  have hGsample := ae_of_ae_map hZm.aemeasurable (hZlaw.symm ▸ hGa)
++  have hXlaw := N4_5ZN.map_stageLaw hk.1 hw.1 hSC hXm hfg
++  have hsimple := n2_8 k w hk hw
++  rw [← hXlaw] at hsimple
++  have htr := N2_1.ae_reciprocal_transports (X := Stage.toDrive ∘ X) (F := F) (B := B) ⟨hSC.1, hSC.2.1.1⟩
++  have hGZ : X =ᵐ[e.law] G ∘ Z := by
++    filter_upwards [hGsample, hfg, hSC.2.1.1.2.2.2.2, ae_of_ae_map hXm.aemeasurable hsimple,
++      htr, hZe, hSl 0] with ω hGω hfgω hinit hs htr he hpos
++    obtain ⟨hp, hf, hg, hsG, hW0, htrG, hl⟩ := hGω
++    have he' : (X ω).path = (G (Z ω)).path := he.symm.trans hp.symm
++    have hlife := (N4_5CapacityRead.life_eta_eq_of_path_eq hfgω.2 hg hs.1 hsG.1 hfgω.1.1 hf.1
++      hinit.1 hW0 he').1
++    have hposG : (0 : ℝ≥0∞) < (G (Z ω)).life := hlife ▸ (bot_le.trans_lt hpos)
++    have hregX : N2_3.Regular w (X ω) := ⟨hfgω.1, hfgω.2, hinit.1, hinit.2.1, hinit.2.2.1⟩
++    have hregG : N2_3.Regular w (G (Z ω)) := by
++      refine ⟨hf, hg, hW0, ?_, ?_⟩
++      · intro i
++        obtain ⟨v, hv, heq⟩ := (htrG 0 (by simpa only [ENNReal.coe_zero] using hposG)).1 i
++        exact (heq ⟨le_rfl, le_rfl⟩).trans (IsLeftForceImage.apply_zero hv)
++      · intro j
++        obtain ⟨v, hv, heq⟩ := (htrG 0 (by simpa only [ENNReal.coe_zero] using hposG)).2 j
++        exact (heq ⟨le_rfl, le_rfl⟩).trans (IsRightForceImage.apply_zero hv)
++    exact N4_5CapacityRead.stage_eq_of_path_eq hregX hregG hs hsG htr.2 htrG he'
++  have hmean (Φ : HTest) : ∀ᵐ c ∂(paired k w).map Prod.fst, ∀ p : Pocket,
++      p.eligible w c → tsupport Φ ⊆ points p.dom → kernelMean k w Φ c = ∫ z, M c z * Φ z := by
++    refine mean_of_compacts M Φ fun s hΦ hH hc ⟨z, hz⟩ => ?_
++    exact ae_kernel_mean_conn hk hw hSC hXm hfg r hS hmono hSl hSt hZA hZe hPair hGm hGZ hGa
++      M hMp Φ (isCompact_Kc s) hc hH hz hΦ
++  have hchar (Φ : HTest) : ∀ᵐ c ∂(paired k w).map Prod.fst,
++      ∫ u, cis (u Φ) ∂(paired k w).condKernel c =
++        charGaussian (kernelMean k w Φ c) (QuantumZipper.zeroGFFTestCov (offTr c) Φ Φ) := by
++    let f : HField → ℂ := fun u => cis (u Φ)
++    have hf : Measurable f := by
++      convert measurable_cexp Φ using 1
++      funext u
++      simp [f, cis, mul_comm]
++    have hfi : Integrable (f ∘ h) e.law := Integrable.of_bound (hf.comp hhm).aestronglyMeasurable 1
++      (Eventually.of_forall fun ω => norm_cis_le (h ω Φ))
++    have hi := N4_5T.integrable_eval hSC Φ
++    have hce := N4_5EndChord.condExp_end_eq_chord hk hw hSC hXm hfg r hS hZA hZe hfi
++    have hJ := (N4_5EndChord.condExp_end_eq_chord hk hw hSC hXm hfg r hS hZA hZe hi).trans
++      (condExp_kernelMean hZm hhm hPair Φ hi)
++    have hK := condExp_ae_eq_integral_condDistrib hZm hhm.aemeasurable hf.stronglyMeasurable hfi
++    have hKD (μ ν : Measure (Curve × HField)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
++        (e : μ = ν) : μ.condKernel = ν.condKernel := by subst ν; rfl
++    have heK : condDistrib h Z e.law = (paired k w).condKernel := by
++      rw [condDistrib]
++      exact hKD _ _ hPair
++    rw [heK] at hK
++    have hχ := condChar_end hSC hfg r hS hmono hSl hSt hG Φ
++    rw [← hZlaw]
++    refine (ae_map_iff hZm.aemeasurable (measurableSet_eq_fun
++      (hf.stronglyMeasurable.integral_kernel (κ := (paired k w).condKernel)).measurable
++      (continuous_charGaussian.measurable.comp ((measurable_kernelMean Φ).prodMk
++        (N4_5M.measurable_cov_offTr Φ Φ))))).2 ?_
++    filter_upwards [hce.trans hK, hχ, hJ, hZe] with ω h1 h2 h3 he
++    exact h1.symm.trans (h2.trans (by rw [h3, ← he]; rfl))
++  exact ⟨M,hMm,hM,hmean,hchar⟩
++
++end IGBlueprint.Lib.N3_2

@@ -1,0 +1,4 @@
+import IGBlueprint.Lib.N22_1CommonGaussian
+import IGBlueprint.Lib.N22_1PlaneCollarApprox
+#print axioms IGBlueprint.Lib.N22_1.common_conditional_gaussian_reader
+#print axioms IGBlueprint.Lib.N22_1.exists_plane_collar_approx

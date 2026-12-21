@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N59_2.local_push_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.local_rescaled_push_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N59_2.local_rescaled_push_support' depends on axioms: [propext, Classical.choice, Quot.sound]

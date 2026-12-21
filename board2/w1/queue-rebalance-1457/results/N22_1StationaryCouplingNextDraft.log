@@ -1,0 +1,4 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryCouplingNextDraft.lean:65:121: error(lean.invalidField): Invalid field `abs`: The environment does not contain `Function.abs`, so it is not possible to project the field `abs` from an expression
+  Measurable.sub (Measurable.fst measurable_snd) (Measurable.snd measurable_snd)
+of type
+  ∀ ⦃t : Set ?m.1225⦄, MeasurableSet t → MeasurableSet (((fun a => a.2.1) - fun a => a.2.2) ⁻¹' t)

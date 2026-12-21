@@ -1,0 +1,125 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N42_1ComponentPair.lean:62:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N42_1ComponentPair.lean:93:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov (points C) ⇑b ⇑b
+in the target expression
+  greenCov ↑C ⇑b ⇑b + greenCov ↑D ⇑b ⇑b = greenCov ↑D ⇑b ⇑b
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+C D : Window
+hCH : C ≤ hWin
+hDH : D ≤ hWin
+hdis : Disjoint (points C) (points D)
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov (points C ∪ points D) ⇑φ ⇑φ).toNNReal
+G : MeasurableSpace HField
+hG : G ≤ observed (restrictField C)
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ points C
+hactive :
+  ∀ (a : HTest),
+    tsupport ⇑a ⊆ points C →
+      P[fun g => cis (g a - M a) | G] =ᵐ[P] fun g => charGaussian (P[fun g' => g' a - M a | G] g) (greenCov (V g) ⇑a ⇑a)
+this : MeasurableSpace (DistOn hWin) := DistOn.measurableSpace hWin
+hOldO : IsOpen (↑C ∪ ↑D)
+hOldH : ↑C ∪ ↑D ⊆ ↑hWin
+a b : HTest
+ha : tsupport ⇑a ⊆ points C
+hb : tsupport ⇑b ⊆ points D
+A : MeasurableSpace (Fld hWin) := observed (restrictField C)
+X : HField → ℝ := fun g => g a - M a
+Y : HField → ℝ := fun g => g b - M b
+B : MeasurableSpace HField := observed Y
+hAm : A ≤ DistOn.measurableSpace hWin
+hYm : Measurable Y
+a' : Test C := { toFun := ⇑a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ha }
+hXeq : X = (fun T => T a' - M a) ∘ restrictField C
+hXm : Measurable X
+hind : Indep B A P
+hX2 : MemLp (fun g => g a - M a) 2 P
+left✝ : ∫ (g : HField), (fun g => g a - M a) g ∂P = 0
+right✝¹ : ∫ (g : HField), (fun g => g a - M a) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑a ⇑a
+hY2 : MemLp (fun g => g b - M b) 2 P
+hY0 : ∫ (g : HField), (fun g => g b - M b) g ∂P = 0
+right✝ : ∫ (g : HField), (fun g => g b - M b) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑b ⇑b
+⊢ greenCov ↑C ⇑b ⇑b + greenCov ↑D ⇑b ⇑b = greenCov ↑D ⇑b ⇑b
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N42_1ComponentPair.lean:104:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (y : ℝ), Complex.exp (1 * ↑y * Complex.I) ∂Measure.map Y P
+in the target expression
+  ∫ (x : ℝ), Complex.exp (↑1 * ↑x * Complex.I) ∂Measure.map Y P =
+    Complex.exp (↑1 * ↑0 * Complex.I - ↑↑(greenCov (points D) ⇑b ⇑b).toNNReal * ↑1 ^ 2 / 2)
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+C D : Window
+hCH : C ≤ hWin
+hDH : D ≤ hWin
+hdis : Disjoint (points C) (points D)
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov (points C ∪ points D) ⇑φ ⇑φ).toNNReal
+G : MeasurableSpace HField
+hG : G ≤ observed (restrictField C)
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ points C
+hactive :
+  ∀ (a : HTest),
+    tsupport ⇑a ⊆ points C →
+      P[fun g => cis (g a - M a) | G] =ᵐ[P] fun g => charGaussian (P[fun g' => g' a - M a | G] g) (greenCov (V g) ⇑a ⇑a)
+this : MeasurableSpace (DistOn hWin) := DistOn.measurableSpace hWin
+hOldO : IsOpen (↑C ∪ ↑D)
+hOldH : ↑C ∪ ↑D ⊆ ↑hWin
+a b : HTest
+ha : tsupport ⇑a ⊆ points C
+hb : tsupport ⇑b ⊆ points D
+A : MeasurableSpace (Fld hWin) := observed (restrictField C)
+X : HField → ℝ := fun g => g a - M a
+Y : HField → ℝ := fun g => g b - M b
+B : MeasurableSpace HField := observed Y
+hAm : A ≤ DistOn.measurableSpace hWin
+hYm : Measurable Y
+a' : Test C := { toFun := ⇑a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ha }
+hXeq : X = (fun T => T a' - M a) ∘ restrictField C
+hXm : Measurable X
+hind : Indep B A P
+hX2 : MemLp (fun g => g a - M a) 2 P
+left✝ : ∫ (g : HField), (fun g => g a - M a) g ∂P = 0
+right✝¹ : ∫ (g : HField), (fun g => g a - M a) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑a ⇑a
+hY2 : MemLp (fun g => g b - M b) 2 P
+hY0 : ∫ (g : HField), (fun g => g b - M b) g ∂P = 0
+right✝ : ∫ (g : HField), (fun g => g b - M b) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑b ⇑b
+hv : greenCov (points C ∪ points D) ⇑b ⇑b = greenCov (points D) ⇑b ⇑b
+hYlaw : Measure.map Y P = gaussianReal 0 (greenCov (points D) ⇑b ⇑b).toNNReal
+he :
+  ∫ (x : ℝ), Complex.exp (↑1 * ↑x * Complex.I) ∂Measure.map Y P =
+    Complex.exp (↑1 * ↑0 * Complex.I - ↑↑(greenCov (points D) ⇑b ⇑b).toNNReal * ↑1 ^ 2 / 2)
+hi : AEStronglyMeasurable (fun x => Complex.exp (1 * ↑x * Complex.I)) (Measure.map Y P)
+⊢ ∫ (g : HField), cis (Y g) ∂P = charGaussian 0 (greenCov (points D) ⇑b ⇑b)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N42_1ComponentPair.lean:107:16: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  B
+inferred
+  DistOn.measurableSpace hWin
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N42_1ComponentPair.lean:118:17: error: Application type mismatch: The argument
+  congrArg (charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g))
+    (Eq.symm (pair_covariance hv'.left (TopologicalSpace.Opens.isOpen D) hv'.right hCH hDH hdis ha hb))
+has type
+  charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g) ⇑a ⇑a + greenCov ↑D ⇑b ⇑b) =
+    charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g ∪ ↑D) (⇑a + ⇑b) (⇑a + ⇑b))
+but is expected to have type
+  charGaussian (P[fun ω => X ω + Y ω | G] g) (greenCov (V g) ⇑a ⇑a + greenCov (points D) ⇑b ⇑b) =
+    charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g ∪ points D) (⇑a + ⇑b) (⇑a + ⇑b))
+in the application
+  Eq.trans hg
+    (congrArg (charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g))
+      (Eq.symm (pair_covariance hv'.left (TopologicalSpace.Opens.isOpen D) hv'.right hCH hDH hdis ha hb)))
+'IGBlueprint.Lib.N42_1ComponentPair.pair_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentPair.all_ambient_after_active' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

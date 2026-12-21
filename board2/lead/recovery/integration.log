@@ -1,0 +1,181 @@
+From https://github.com/nitromannitol/Imaginary-Geometry-dev
+   e84fa211..7537038b  team/w1    -> github/team/w1
+   9561b303..0d46b56d  team/w2    -> github/team/w2
+[ig-lead 9e0c3b53] Prove the conditional Gaussian field and tested martingale at every completed radial stop.
+ Date: Fri Dec 18 05:13:56 2026 -0500
+ 8 files changed, 722 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskGreenGivenRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskJointGreen.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskJointStop.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskLiveChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskMeanExpr.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskMeanVersion.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskMeasureLimit.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRecordCov.lean
+[ig-lead 0c63082e] Encode arbitrary finite lifted force words by measurable fixed length parameter spaces.
+ Date: Fri Dec 18 05:14:01 2026 -0500
+ 1 file changed, 109 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1ParamWord.lean
+[ig-lead acbd3cfa] Establish continuous martingale block sums and their maximal bound by optional sampling.
+ Date: Fri Dec 18 05:14:07 2026 -0500
+ 3 files changed, 206 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskMaximal.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskProcessSum.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskStochProc.lean
+[ig-lead 8240a0e3] Construct a continuous scalar stochastic mean shared by all radial stops.
+ Date: Fri Dec 18 05:28:01 2026 -0500
+ 4 files changed, 344 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskCovAdapted.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskMedianUnion.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskUniform.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskUniformRead.lean
+[ig-lead 5ba03770] Prove the joint Borel radial order and integrated equations in the signed word parameters.
+ Date: Fri Dec 18 05:28:06 2026 -0500
+ 1 file changed, 121 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1ParamWordAt.lean
+[ig-lead fd609dfc] Establish the conditional Gaussian median inequality and uniform coordinate bounds.
+ Date: Sat Dec 19 20:16:03 2026 -0500
+ 2 files changed, 201 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskMedianChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRangeBound.lean
+[ig-lead 22b8b3fa] Recover the live conditional median estimate and measurable radial killing event.
+ Date: Sat Dec 19 20:17:46 2026 -0500
+ 2 files changed, 207 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskMedianAt.lean
+ create mode 100644 IGBlueprint/Lib/N21_1ParamWordKill.lean
+[ig-lead 623a5f98] Construct one measurable distribution-valued mean for every radial live time.
+ Date: Sat Dec 19 20:19:38 2026 -0500
+ 2 files changed, 217 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskSimultMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskSimultRange.lean
+[ig-lead ef48b101] Assemble proper split-mean recovery in the original labelled germ.
+ Date: Fri Dec 18 05:13:47 2026 -0500
+ 1 file changed, 124 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N30_2ProperGermRecovery.lean
+[ig-lead 0c81da69] Construct shrinking probability tests with vanishing ambient annulus covariance.
+ Date: Fri Dec 18 05:13:47 2026 -0500
+ 4 files changed, 451 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N30_2AnnulusBumps.lean
+ create mode 100644 IGBlueprint/Lib/N30_2AnnulusPairing.lean
+ create mode 100644 IGBlueprint/Lib/N30_2AnnulusSequence.lean
+ create mode 100644 IGBlueprint/Lib/N30_2AnnulusTests.lean
+[ig-lead 8a4ae9ad] Deduce Gaussian residual convergence and integer recovery from geometric limits.
+ Date: Fri Dec 18 05:13:47 2026 -0500
+ 2 files changed, 175 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N30_2CommonSeedLimit.lean
+ create mode 100644 IGBlueprint/Lib/N30_2VarianceMoment.lean
+[ig-lead c4e694fa] Realize actual embedded Dirichlet energy distributions and frozen plate projections.
+ Date: Fri Dec 18 05:13:47 2026 -0500
+ 2 files changed, 186 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N30_2EnergyDistribution.lean
+ create mode 100644 IGBlueprint/Lib/N30_2PlateProjection.lean
+[ig-lead dda54375] Recover the common-seed relative integer from actual individual Gaussian kernels.
+ Date: Fri Dec 18 05:13:47 2026 -0500
+ 2 files changed, 135 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N30_2CommonSeedAnalytic.lean
+ create mode 100644 IGBlueprint/Lib/N30_2PlateAnnulusLimit.lean
+[ig-lead bc07b27e] Prove conformal bank collar Poincare estimates.
+ Date: Fri Dec 18 05:20:49 2026 -0500
+ 3 files changed, 268 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankChartEnergy.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankPull.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankRectangle.lean
+[ig-lead 633c1326] Bound the Green variances of the original bank tests.
+ Date: Fri Dec 18 05:29:49 2026 -0500
+ 3 files changed, 423 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankCovariance.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankPairing.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankTests.lean
+[ig-lead 26de09c0] Realize the harmonic difference on the surviving bank chart.
+ Date: Sat Dec 19 20:15:22 2026 -0500
+ 1 file changed, 85 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankHarmonic.lean
+[ig-lead a0501c86] Recover residual measurability from centered Green characters.
+ Date: Sat Dec 19 20:15:25 2026 -0500
+ 1 file changed, 101 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankResidual.lean
+[ig-lead 885417fd] Prove lifted contact order and the geometric force impression.
+ Date: Fri Dec 18 05:26:11 2026 -0500
+ 3 files changed, 345 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1ForceImpression.lean
+ create mode 100644 IGBlueprint/Lib/N23_1LastContact.lean
+ create mode 100644 IGBlueprint/Lib/N23_1LiftRecords.lean
+[ig-lead 9f52a753] Prove the periodic spine boundary fold and interval injectivity.
+ Date: Fri Dec 18 05:26:11 2026 -0500
+ 7 files changed, 833 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1Comb.lean
+ create mode 100644 IGBlueprint/Lib/N23_1CombInjective.lean
+ create mode 100644 IGBlueprint/Lib/N23_1CoverDomain.lean
+ create mode 100644 IGBlueprint/Lib/N23_1CoverFold.lean
+ create mode 100644 IGBlueprint/Lib/N23_1FrontierInjective.lean
+ create mode 100644 IGBlueprint/Lib/N23_1PeriodExtend.lean
+ create mode 100644 IGBlueprint/Lib/N23_1RightSpine.lean
+[ig-lead deb46234] Recover the right frontier and canonical force impression proofs.
+ Date: Sat Dec 19 20:16:41 2026 -0500
+ 3 files changed, 480 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N23_1CanonForceImpression.lean
+ create mode 100644 IGBlueprint/Lib/N23_1ChartForceRead.lean
+ create mode 100644 IGBlueprint/Lib/N23_1RightFrontier.lean
+[ig-lead 0410c129] Recover the conditional bank limit and covariance continuity proofs.
+ Date: Sat Dec 19 20:17:23 2026 -0500
+ 2 files changed, 131 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_1ConditionalBankLimit.lean
+ create mode 100644 IGBlueprint/Lib/N29_1CovContinuity.lean
+ IGBlueprint/Lib/N21_1DiskCovAdapted.lean       |  79 +++++++++++
+ IGBlueprint/Lib/N21_1DiskGreenGivenRead.lean   |  73 ++++++++++
+ IGBlueprint/Lib/N21_1DiskJointGreen.lean       | 175 +++++++++++++++++++++++
+ IGBlueprint/Lib/N21_1DiskJointStop.lean        |  94 +++++++++++++
+ IGBlueprint/Lib/N21_1DiskLiveChar.lean         | 122 ++++++++++++++++
+ IGBlueprint/Lib/N21_1DiskMaximal.lean          |  67 +++++++++
+ IGBlueprint/Lib/N21_1DiskMeanExpr.lean         |  49 +++++++
+ IGBlueprint/Lib/N21_1DiskMeanVersion.lean      | 129 +++++++++++++++++
+ IGBlueprint/Lib/N21_1DiskMeasureLimit.lean     |  33 +++++
+ IGBlueprint/Lib/N21_1DiskMedianAt.lean         |  82 +++++++++++
+ IGBlueprint/Lib/N21_1DiskMedianChar.lean       |  93 +++++++++++++
+ IGBlueprint/Lib/N21_1DiskMedianUnion.lean      |  73 ++++++++++
+ IGBlueprint/Lib/N21_1DiskProcessSum.lean       |  77 ++++++++++
+ IGBlueprint/Lib/N21_1DiskRangeBound.lean       | 108 ++++++++++++++
+ IGBlueprint/Lib/N21_1DiskRecordCov.lean        |  47 +++++++
+ IGBlueprint/Lib/N21_1DiskSimultMean.lean       |  90 ++++++++++++
+ IGBlueprint/Lib/N21_1DiskSimultRange.lean      | 127 +++++++++++++++++
+ IGBlueprint/Lib/N21_1DiskStochProc.lean        |  62 +++++++++
+ IGBlueprint/Lib/N21_1DiskUniform.lean          |  92 ++++++++++++
+ IGBlueprint/Lib/N21_1DiskUniformRead.lean      | 100 +++++++++++++
+ IGBlueprint/Lib/N21_1ParamWord.lean            | 109 +++++++++++++++
+ IGBlueprint/Lib/N21_1ParamWordAt.lean          | 121 ++++++++++++++++
+ IGBlueprint/Lib/N21_1ParamWordKill.lean        | 125 +++++++++++++++++
+ IGBlueprint/Lib/N23_1CanonForceImpression.lean | 133 ++++++++++++++++++
+ IGBlueprint/Lib/N23_1ChartForceRead.lean       | 161 +++++++++++++++++++++
+ IGBlueprint/Lib/N23_1Comb.lean                 | 137 ++++++++++++++++++
+ IGBlueprint/Lib/N23_1CombInjective.lean        |  56 ++++++++
+ IGBlueprint/Lib/N23_1CoverDomain.lean          | 115 +++++++++++++++
+ IGBlueprint/Lib/N23_1CoverFold.lean            | 134 ++++++++++++++++++
+ IGBlueprint/Lib/N23_1ForceImpression.lean      |  66 +++++++++
+ IGBlueprint/Lib/N23_1FrontierInjective.lean    | 118 ++++++++++++++++
+ IGBlueprint/Lib/N23_1LastContact.lean          | 151 ++++++++++++++++++++
+ IGBlueprint/Lib/N23_1LiftRecords.lean          | 128 +++++++++++++++++
+ IGBlueprint/Lib/N23_1PeriodExtend.lean         |  90 ++++++++++++
+ IGBlueprint/Lib/N23_1RightFrontier.lean        | 186 +++++++++++++++++++++++++
+ IGBlueprint/Lib/N23_1RightSpine.lean           | 183 ++++++++++++++++++++++++
+ IGBlueprint/Lib/N25_5BankChartEnergy.lean      |  86 ++++++++++++
+ IGBlueprint/Lib/N25_5BankCovariance.lean       | 163 ++++++++++++++++++++++
+ IGBlueprint/Lib/N25_5BankHarmonic.lean         |  85 +++++++++++
+ IGBlueprint/Lib/N25_5BankPairing.lean          | 111 +++++++++++++++
+ IGBlueprint/Lib/N25_5BankPull.lean             |  83 +++++++++++
+ IGBlueprint/Lib/N25_5BankRectangle.lean        |  99 +++++++++++++
+ IGBlueprint/Lib/N25_5BankResidual.lean         | 101 ++++++++++++++
+ IGBlueprint/Lib/N25_5BankTests.lean            | 149 ++++++++++++++++++++
+ IGBlueprint/Lib/N29_1ConditionalBankLimit.lean |  79 +++++++++++
+ IGBlueprint/Lib/N29_1CovContinuity.lean        |  52 +++++++
+ IGBlueprint/Lib/N30_2AnnulusBumps.lean         |  86 ++++++++++++
+ IGBlueprint/Lib/N30_2AnnulusPairing.lean       | 182 ++++++++++++++++++++++++
+ IGBlueprint/Lib/N30_2AnnulusSequence.lean      |  74 ++++++++++
+ IGBlueprint/Lib/N30_2AnnulusTests.lean         | 109 +++++++++++++++
+ IGBlueprint/Lib/N30_2CommonSeedAnalytic.lean   |  81 +++++++++++
+ IGBlueprint/Lib/N30_2CommonSeedLimit.lean      |  78 +++++++++++
+ IGBlueprint/Lib/N30_2EnergyDistribution.lean   | 104 ++++++++++++++
+ IGBlueprint/Lib/N30_2PlateAnnulusLimit.lean    |  54 +++++++
+ IGBlueprint/Lib/N30_2PlateProjection.lean      |  82 +++++++++++
+ IGBlueprint/Lib/N30_2ProperGermRecovery.lean   | 124 +++++++++++++++++
+ IGBlueprint/Lib/N30_2VarianceMoment.lean       |  97 +++++++++++++
+ 57 files changed, 5864 insertions(+)

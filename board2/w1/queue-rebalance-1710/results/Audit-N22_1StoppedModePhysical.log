@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N22_1.stoppedPhysicalMode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.stoppedPhysicalMode_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.continuousOn_stoppedPhysicalMode' depends on axioms: [propext, Classical.choice, Quot.sound]

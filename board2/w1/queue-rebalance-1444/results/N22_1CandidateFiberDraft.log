@@ -1,0 +1,54 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CandidateFiberDraft.lean:37:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CandidateFiberDraft.lean:38:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CandidateFiberDraft.lean:43:33: error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CandidateFiberDraft.lean:29:41: error: unsolved goals
+Ω H X Y : Type
+inst✝⁷ : MeasurableSpace Ω
+inst✝⁶ : MeasurableSpace H
+inst✝⁵ : MeasurableSpace X
+inst✝⁴ : MeasurableSpace Y
+P : Measure Ω
+inst✝³ : SigmaFinite P
+R : Ω → H
+F : Ω → X
+hR : Measurable R
+hF : Measurable F
+inst✝² : SigmaFinite (Measure.map R P)
+K : Kernel H X
+inst✝¹ : IsMarkovKernel K
+hK : Given P R F ⇑K
+G : Y → X
+hG : Measurable G
+L : Kernel X Y
+inst✝ : IsMarkovKernel L
+d : X → ℝ≥0∞
+hd : Measurable d
+Q : H → Measure Y
+hSeam :
+  ∀ᵐ (z : H) ∂Measure.map R P,
+    IsProbabilityMeasure (Q z) ∧
+      Given (Q z) G id ⇑L ∧ ∃ c, c ≠ 0 ∧ c ≠ ∞ ∧ (K z).withDensity d = c • Measure.map G (Q z)
+T : Measure Ω := P.withDensity (d ∘ F)
+J : Measure (Ω × Y) := T ⊗ₘ L.comap F hF
+c : H → ℝ≥0∞ := fun z => ∫⁻ (y : X), d y ∂K z
+hcM : Measurable c
+hcEq :
+  ∀ᵐ (z : H) ∂Measure.map R P,
+    IsProbabilityMeasure (Q z) ∧
+      Given (Q z) G id ⇑L ∧ c z ≠ 0 ∧ c z ≠ ∞ ∧ (K z).withDensity d = c z • Measure.map G (Q z)
+⊢ ∃ N,
+    ∃ (_ : IsMarkovKernel N), Given J (R ∘ Prod.fst) Prod.snd ⇑N ∧ ∀ᵐ (z : H) ∂Measure.map (R ∘ Prod.fst) J, N z = Q z

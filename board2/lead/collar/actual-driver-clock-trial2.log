@@ -1,0 +1,8 @@
+lq: slot 1 03:25Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1ActualDriverClock.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1ActualDriverClock.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-032528-3995735-lean.log
+../../board2/lead/collar/N4_1ActualDriverClock.lean:39:125: error: unsolved goals
+a t T : ℝ
+ha : 0 < a
+w vk : ℝ≥0 → ℝ
+hsep : IsSep w vk T
+ht : t ∈ Icc 0 T

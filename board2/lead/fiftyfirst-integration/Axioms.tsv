@@ -1,0 +1,13 @@
+IGBlueprint.Lib.N29_4GapPrimitives	IGBlueprint.Lib.N29_4.gap_primitives
+IGBlueprint.Lib.N29_4ShiftContradiction	IGBlueprint.Lib.N29_4.shifted_window_impossible
+IGBlueprint.Lib.N29_4ShiftFixed	IGBlueprint.Lib.N29_4.fixed_shift_impossible
+IGBlueprint.Lib.N29_4ShiftZero	IGBlueprint.Lib.N29_4.ordinary_dense_read
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.surviving_force_continuous
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.compact_test_integral
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.continuous_restrict_second
+IGBlueprint.Lib.N29_4SurvivingMean	IGBlueprint.Lib.N29_4.surviving_test_continuous
+IGBlueprint.Lib.N29_4Assembly	IGBlueprint.Lib.N29_4.n29_4_assembly
+IGBlueprint.Lib.N29_4MeanVersion	IGBlueprint.Lib.N29_4.green_mean_version
+IGBlueprint.S29Forces	IGBlueprint.n29_4
+IGBlueprint.Lib.N4_1ExteriorPairMean	IGBlueprint.Lib.N4_1.exterior_pair_mean_comparison
+IGBlueprint.Lib.N4_1PairedBankZero	IGBlueprint.Lib.N4_1.paired_bank_zero

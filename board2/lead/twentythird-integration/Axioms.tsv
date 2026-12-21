@@ -1,0 +1,8 @@
+IGBlueprint.Lib.N4_1CanonicalChartPrefix	IGBlueprint.Lib.N4_1.passiveRead_prefix
+IGBlueprint.Lib.N4_1CanonicalChartPrefix	IGBlueprint.Lib.N4_1.canonicalChart_prefix
+IGBlueprint.Lib.N4_1CanonicalChartPrefix	IGBlueprint.Lib.N4_1.canonicalChart_at_zero
+IGBlueprint.Lib.N4_1CanonicalInnovation	IGBlueprint.Lib.N4_1.stopped_imageInnovation
+IGBlueprint.Lib.N4_1CanonicalInnovation	IGBlueprint.Lib.N4_1.imageInnovation_zero
+IGBlueprint.Lib.N4_1CanonicalInnovation	IGBlueprint.Lib.N4_1.StoppedScalarRead.inv_of_ne
+IGBlueprint.Lib.N4_1ProtectedStoppedControls	IGBlueprint.Lib.N4_1.stopped_scalar_of_prefix
+IGBlueprint.Lib.N4_1ProtectedStoppedControls	IGBlueprint.Lib.N4_1.protected_stopped_controls

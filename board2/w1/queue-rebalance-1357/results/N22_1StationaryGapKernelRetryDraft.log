@@ -1,0 +1,129 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:19:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:37:6: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:55:33: error: Application type mismatch: The argument
+  measurable_canonBM0
+has type
+  ∀ (t : ℝ≥0), Measurable (canonBM0 t)
+but is expected to have type
+  ∀ (t : ℝ≥0), Measurable (?m.429 t)
+in the application
+  QuantumZipper.GermZeroOne.map_path_eq_of_isPreBrownianReal hC.toIsPreBrownianReal ?m.438 hCm measurable_canonBM0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:56:82: error: numerals are data in Lean, but the expected type is a proposition
+  ∀ (ω : CPath × CPath), B 0 ω = 0 : Prop
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:68:15: error: Ambiguous term
+  gapEq_of_goodGap
+Possible interpretations:
+  OneRad.gapEq_of_goodGap hω (hC0 ω) : GapEq q ρ μ (fun t => -C t ω) (gapPath q ρ μ (Z ω) canonBM0 (toCPath C hCc ω))
+  
+  N20_0.gapEq_of_goodGap hω (hC0 ω) : GapEq q ρ μ (fun u => -C u ω) (gapPath q ρ μ (Z ω) canonBM0 (toCPath C hCc ω))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:69:15: error: Ambiguous term
+  gapEq_of_goodGap
+Possible interpretations:
+  OneRad.gapEq_of_goodGap hr
+    (hC0 ω) : GapEq q ρ μ (fun t => -entranceFuture B 0 t ω) fun u => entranceGap q ρ μ B ω (0 + ↑u)
+  
+  N20_0.gapEq_of_goodGap hr
+    (hC0 ω) : GapEq q ρ μ (fun u => -entranceFuture B 0 u ω) fun u => entranceGap q ρ μ B ω (0 + ↑u)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:74:43: error: Application type mismatch: The argument
+  hd
+has type
+  |gapPath q ρ μ (entranceGap q ρ μ B ω 0) canonBM0 (toCPath C hCc ω) t - entranceGap q ρ μ B ω ↑t| ≤
+    rexp (-((ρ + 2) / 4) * (↑t - 0)) *
+      |gapPath q ρ μ (entranceGap q ρ μ B ω 0) canonBM0 (toCPath C hCc ω) 0 - entranceGap q ρ μ B ω 0|
+but is expected to have type
+  |?m.682| ≤ 0
+in the application
+  le_antisymm hd
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:77:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun x => gapPath q ρ μ (Z x) canonBM0 (H x) t) P
+in the target expression
+  Measure.map ((fun p => gapPath q ρ μ p.1 canonBM0 p.2 t) ∘ fun a => (Z a, toCPath C hCc a)) P = gapLaw q ρ μ
+
+q ρ μ : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+W : Measure CPath
+inst✝ : IsProbabilityMeasure W
+hW : IsBrownianReal canonBM0 W
+hW0 : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+t : ℝ≥0
+P : Measure (CPath × CPath)
+hP : IsProbabilityMeasure P
+hB : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) P
+this : IsProbabilityMeasure P := hP
+B : ℝ → CPath × CPath → ℝ := bilateralNoise
+hBm : ∀ (s : ℝ), Measurable (B s)
+hBc : ∀ (ω : CPath × CPath), Continuous fun s => B s ω
+C : ℝ≥0 → CPath × CPath → ℝ := entranceFuture B 0
+hC : IsBrownianReal (entranceFuture bilateralNoise 0) P
+hCm : ∀ (u : ℝ≥0), Measurable (C u)
+hCc : ∀ (ω : CPath × CPath), Continuous fun x => C x ω
+hC0 : ∀ (ω : CPath × CPath), C 0 ω = 0
+H : CPath × CPath → CPath := toCPath C hCc
+hHm : Measurable (toCPath C hCc)
+Z : CPath × CPath → ℝ := fun ω => entranceGap q ρ μ B ω 0
+hZm : Measurable Z
+hI₀ : (fun ω => entranceGap q ρ μ B ω 0) ⟂ᵢ[P] fun ω t => entranceFuture B 0 t ω
+hI : Z ⟂ᵢ[P] H
+hCanon : ∀ (u : ℝ≥0) (ω : CPath × CPath), canonBM0 u (H ω) = C u ω
+hHw : Measure.map H P = W
+hZlaw : Measure.map Z P = gapLaw q ρ μ
+hPair : Measure.map (fun ω => (Z ω, H ω)) P = (gapLaw q ρ μ).prod W
+hGood :
+  ∀ᵐ (ω : CPath × CPath) ∂P,
+    GoodGap q ρ μ (Z ω) (fun t => canonBM0 t (toCPath C hCc ω)) (gapPath q ρ μ (Z ω) canonBM0 (toCPath C hCc ω))
+hRef :
+  ∀ᵐ (ω : CPath × CPath) ∂P,
+    GoodGap q ρ μ (entranceGap q ρ μ B ω 0) (fun u => entranceFuture B 0 u ω) fun u => entranceGap q ρ μ B ω (0 + ↑u)
+he : ∀ᵐ (ω : CPath × CPath) ∂P, gapPath q ρ μ (Z ω) canonBM0 (H ω) t = entranceGap q ρ μ B ω ↑t
+hm : Measurable fun p => gapPath q ρ μ p.1 canonBM0 p.2 t
+⊢ Measure.map ((fun p => gapPath q ρ μ p.1 canonBM0 p.2 t) ∘ fun a => (Z a, toCPath C hCc a)) P = gapLaw q ρ μ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:52:21: warning: This simp argument is unused:
+  canonBM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [canonBM0, hw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:73:15: warning: This simp argument is unused:
+  h0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Z, NNReal.coe_zero, zero_add, sub_self, abs_zero, mul_zero] at hd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:73:45: warning: This simp argument is unused:
+  sub_self
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, Z, NNReal.coe_zero, zero_add, abs_zero, mul_zero] at hd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:73:54: warning: This simp argument is unused:
+  abs_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, Z, NNReal.coe_zero, zero_add, sub_self, mul_zero] at hd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelRetryDraft.lean:73:63: warning: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h0, Z, NNReal.coe_zero, zero_add, sub_self, abs_zero] at hd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

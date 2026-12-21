@@ -1,0 +1,8 @@
+'IGBlueprint.Lib.N62_4ChartLaw.coef_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4ChartLaw.hasDerivAt_primCode_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4ChartLaw.logCode_ofReal_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4ChartLaw.primCode_ofReal_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4ChartLaw.conj_mem_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3DomOpen.openingNull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3DomOpen.adj_null_from_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3DomOpen.dom_altered_open' depends on axioms: [propext, Classical.choice, Quot.sound]

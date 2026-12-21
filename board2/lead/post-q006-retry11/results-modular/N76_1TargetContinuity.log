@@ -1,0 +1,70 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry11/trial-root/IGBlueprint/Lib/N76_1TargetContinuity.lean:35:60: error(lean.invalidField): Invalid field `uniformContinuousOn_of_continuousOn`: The environment does not contain `Function.uniformContinuousOn_of_continuousOn`, so it is not possible to project the field `uniformContinuousOn_of_continuousOn` from an expression
+  hS
+of type
+  ?m.200 ≤ 𝓟 S → ∃ x ∈ S, ClusterPt x ?m.200
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry11/trial-root/IGBlueprint/Lib/N76_1TargetContinuity.lean:47:31: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace (ℂ [×n]→L[ℝ] ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry11/trial-root/IGBlueprint/Lib/N76_1TargetContinuity.lean:57:50: error: linarith failed to find a contradiction
+A : Type u_1
+Z : Type u_2
+inst✝¹ : MeasurableSpace Z
+l : Filter A
+ν : Measure Z
+inst✝ : IsProbabilityMeasure ν
+M : A → Z → ℂ
+M₀ : Z → ℂ
+hM : ∀ (a : A), Measurable (M a)
+hM₀ : Measurable M₀
+s : A → ℝ
+s₀ B R : ℝ
+hs₀ : 0 < s₀
+hs : Tendsto s l (𝓝 s₀)
+hMb : ∀ (a : A), ∀ᵐ (u : Z) ∂ν, ‖M a u‖ ≤ B
+hM₀b : ∀ᵐ (u : Z) ∂ν, ‖M₀ u‖ ≤ B
+hclose : ∀ (ε : ℝ), 0 < ε → ∀ᶠ (a : A) in l, ∀ᵐ (u : Z) ∂ν, dist (M a u) (M₀ u) ≤ ε
+n : ℕ
+η : ℝ
+hη : 0 < η
+J : ℝ × ℂ → ℂ [×n]→L[ℝ] ℝ := fun p => iteratedFDeriv ℝ n (scaledBump p.1) p.2
+S : Set (ℝ × ℂ) := Icc (s₀ / 2) (s₀ + 1) ×ˢ closedBall 0 (R + B)
+hS : IsCompact S
+hcont : ContinuousOn J S
+δ : ℝ
+hδ : δ > 0
+huc : ∀ x ∈ ?m.197, ∀ y ∈ ?m.197, dist x y < δ → dist (?m.196 x) (?m.196 y) < η
+hS₀ : s₀ ∈ Ioo (s₀ / 2) (s₀ + 1)
+hWidth : ∀ᶠ (x : A) in l, s₀ / 2 < s x ∧ s x < s₀ + 1
+hWidth' : ∀ᶠ (x : A) in l, dist (s x) s₀ < δ / 2
+a : A
+ha : s₀ / 2 < s a ∧ s a < s₀ + 1
+ha' : dist (s a) s₀ < δ / 2
+hac : ∀ᵐ (u : Z) ∂ν, dist (M a u) (M₀ u) ≤ δ / 2
+z : ℂ
+hz : z ∈ closedBall 0 R
+hsa : 0 < s a
+hI :
+  ∀ (s : ℝ), 0 < s → ∀ (M : Z → ℂ), Measurable M → Integrable (fun u => iteratedFDeriv ℝ n (scaledBump s) (z - M u)) ν
+hz0 : ‖z‖ ≤ R
+u : Z
+hb : ‖M a u‖ ≤ B
+hb₀ : ‖M₀ u‖ ≤ B
+hd : dist (M a u) (M₀ u) ≤ δ / 2
+hx : (s a, z - M a u) ∈ S
+a✝ : ?m.681 < s₀
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry11/trial-root/IGBlueprint/Lib/N76_1TargetContinuity.lean:81:31: error(lean.invalidField): Invalid field `exists_subset_closedBall`: The environment does not contain `Function.exists_subset_closedBall`, so it is not possible to project the field `exists_subset_closedBall` from an expression
+  Compacts.isCompact K
+of type
+  ?m.116 ≤ 𝓟 ↑K → ∃ x ∈ ↑K, ClusterPt x ?m.116
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry11/trial-root/IGBlueprint/Lib/N76_1TargetContinuity.lean:81:9: error: Tactic `rcases` failed: `x✝ : ?m.118` is not an inductive datatype
+'IGBlueprint.Lib.N76_1TargetContinuity.uniform_target_jet' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1TargetContinuity.target_pairing_limit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

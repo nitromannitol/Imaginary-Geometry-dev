@@ -1,0 +1,104 @@
+commit e31cf29406e066fc54ee1de21ff36c7fb4a2e10f
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:14:07 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:14:07 2026 -0500
+
+    Cut the unnecessary Section 74 imports from the deck comparison
+
+diff --git a/IGBlueprint/Lib/N59_2DeckExterior.lean b/IGBlueprint/Lib/N59_2DeckExterior.lean
+index 7296343..0819048 100644
+--- a/IGBlueprint/Lib/N59_2DeckExterior.lean
++++ b/IGBlueprint/Lib/N59_2DeckExterior.lean
+@@ -46,7 +46,7 @@ theorem coverShift_liftedStem {A : Curve} {u : ℂ} (hu : u∈H)
+   have hi := coverShift_injective n
+   have hm := (coverShift_bijOn_half n).mapsTo
+   have hs := map_simple ha.1 hc hi
+-  obtain ⟨h0,h1⟩ := N74_1Prop.start_finish_map ha.1 hc hi
++  obtain ⟨h0,h1⟩ := map_endpoints hc.continuousOn
+   have h0' : (A.map T).start=pt 0 := by rw [h0,ha.2.1]; exact coverShift_zero n
+   have hfin : (A.map T).finish∈half := by rw [h1]; exact hm ha.2.2.1.2.1
+   have ho : (A.map T).openTrace⊆half := by
+diff --git a/IGBlueprint/Lib/N59_2FreshTransition.lean b/IGBlueprint/Lib/N59_2FreshTransition.lean
+index 51533d7..3ed4d6c 100644
+--- a/IGBlueprint/Lib/N59_2FreshTransition.lean
++++ b/IGBlueprint/Lib/N59_2FreshTransition.lean
+@@ -37,8 +37,7 @@ theorem deck_fresh_transition {A : Curve} {u : ℂ} (hu : u∈H)
+   let T := coverShift n
+   obtain ⟨hb,ho⟩ := coverShift_liftedStem hu ha hopen n
+   have hhydro := finite_halfCut_hydro ⟨0,hb.2.1⟩ hb.2.2.1.1
+-  have hfinish : B.finish=T A.finish := (N74_1Prop.start_finish_map ha.1
+-    (coverShift_continuous n) (coverShift_injective n)).2
++  have hfinish : B.finish=T A.finish := (map_endpoints (coverShift_continuous n).continuousOn).2
+   have hxR : realPt x∈frontier half := by
+     rw [N1_1.isOpen_half.frontier_eq]
+     exact N4_5B.realPt_mem_frontier x
+diff --git a/IGBlueprint/Lib/N59_2MapSimple.lean b/IGBlueprint/Lib/N59_2MapSimple.lean
+index 1101758..1c6d921 100644
+--- a/IGBlueprint/Lib/N59_2MapSimple.lean
++++ b/IGBlueprint/Lib/N59_2MapSimple.lean
+@@ -1,4 +1,4 @@
+-import IGBlueprint.Lib.N74_1Prop
++import IGBlueprint.Lib.N17_2Chart
+ import IGBlueprint.Lib.N4_5B
+ import IGBlueprint.Lib.N15_1Simple
+ import IGBlueprint.Lib.N7_1Curve
+@@ -40,11 +40,25 @@ theorem map_simple {A : Curve} (hA : A.Simple) {f : Sph→Sph}
+   have huv : u=v := hpI he'
+   exact congrArg Subtype.val (hu.symm.trans ((congrArg (Phi p) huv).trans hv))
+ 
++/-- The start and finish of a continuously mapped compact trace are its
++actual mapped endpoints. -/
++theorem map_endpoints {A : Curve} {f : SphereMap} (hf : ContinuousOn f A.trace) :
++    (A.map f).start=f A.start ∧ (A.map f).finish=f A.finish := by
++  let p := N17_2Chart.comp f A.rep hf (fun u => N17_2Chart.rep_mem_trace A u)
++  have hm : A.map f=Curve.ofRaw p := N17_2Chart.map_eq
++    (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run A)) subset_rfl hf
++  rw [hm,N4_3Rep.start_ofRaw,N4_3Rep.finish_ofRaw]
++  constructor
++  · change f (A.rep 0)=f (A.run 0)
++    exact congrArg f (N1_2.run_eq_rep A 0).symm
++  · change f (A.rep 1)=f (A.run 1)
++    exact congrArg f (N1_2.run_eq_rep A 1).symm
++
+ /-- Under global injectivity, the interior trace also maps exactly. -/
+ theorem map_openTrace {A : Curve} (hA : A.Simple) {f : Sph→Sph}
+     (hf : Continuous f) (hi : Injective f) : (A.map f).openTrace=f '' A.openTrace := by
+   have hs := map_simple hA hf hi
+-  obtain ⟨h0,h1⟩ := N74_1Prop.start_finish_map hA hf hi
++  obtain ⟨h0,h1⟩ := map_endpoints hf.continuousOn
+   have htrace (c : Curve) (hc : c.Simple) : c.openTrace=c.trace\{c.start,c.finish} := by
+     ext y
+     constructor
+diff --git a/IGBlueprint/Lib/N59_2MobiusSphere.lean b/IGBlueprint/Lib/N59_2MobiusSphere.lean
+index d47f1e3..0906d6f 100644
+--- a/IGBlueprint/Lib/N59_2MobiusSphere.lean
++++ b/IGBlueprint/Lib/N59_2MobiusSphere.lean
+@@ -1,5 +1,5 @@
+ import IGBlueprint.Lib.N59_2DeckSphere
+-import IGBlueprint.Lib.N74_1Prop
++import IGBlueprint.Lib.N1_1DilStage
+ import IGBlueprint.Lib.N5_2L
+ import IGBlueprint.Lib.N7_1Curve
+ import QuantumZipper.Proofs.Complex.BasicsCayley
+@@ -32,15 +32,18 @@ theorem mobiusSphere_continuous {a b c d : ℝ} (hdet : 0<a*d-b*c) :
+ 
+ theorem mobiusSphere_injective {a b c d : ℝ} (hdet : 0<a*d-b*c) :
+     Injective (mobiusSphere a b c d) := by
++  have hDil {k : ℝ} (hk : k≠0) : Injective (dilation k) := by
++    show Injective (Option.map fun z : ℂ => (k:ℂ)*z)
++    exact Option.map_injective (mul_right_injective₀ (Complex.ofReal_ne_zero.2 hk))
+   unfold mobiusSphere
+   split
+   · rename_i hc
+     have hd : d≠0 := by intro h; simp [hc,h] at hdet
+     have ha : a≠0 := by intro h; simp [hc,h] at hdet
+-    exact (N5_2L.translate_injective _).comp (N74_1Prop.injective_dilation (div_ne_zero ha hd))
++    exact (N5_2L.translate_injective _).comp (hDil (div_ne_zero ha hd))
+   · rename_i hc
+     have hq : (a*d-b*c)/c^2≠0 := div_ne_zero hdet.ne' (pow_ne_zero _ hc)
+-    exact (N5_2L.translate_injective _).comp ((N74_1Prop.injective_dilation hq).comp
++    exact (N5_2L.translate_injective _).comp ((hDil hq).comp
+       (N7_1C.exchange_injective.comp (N5_2L.translate_injective _)))
+ 
+ theorem mobiusSphere_pt {a b c d : ℝ} (hdet : 0<a*d-b*c) {z : ℂ}

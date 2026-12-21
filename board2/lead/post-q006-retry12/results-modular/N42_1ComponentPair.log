@@ -1,0 +1,20 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ComponentPair.lean:62:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ComponentPair.lean:107:4: error: Type mismatch: After simplification, term
+  he
+ has type
+  ∫ (x : HField), Complex.exp (↑(Y x) * Complex.I) ∂P =
+    Complex.exp (-(↑↑(greenCov (points D) ⇑b ⇑b).toNNReal * ↑1 ^ 2 / 2))
+but is expected to have type
+  ∫ (g : HField), Complex.exp (↑(Y g) * Complex.I) ∂P = Complex.exp (-(↑(greenCov (points D) ⇑b ⇑b) / 2))
+'IGBlueprint.Lib.N42_1ComponentPair.pair_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentPair.all_ambient_after_active' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

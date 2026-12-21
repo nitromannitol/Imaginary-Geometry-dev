@@ -1,0 +1,5 @@
+import IGBlueprint.Lib.N22_1PlaneCollarResidual
+import IGBlueprint.Lib.N22_1AmbientCollarTransport
+#print axioms IGBlueprint.Lib.N22_1.cmIso_disjoint
+#print axioms IGBlueprint.Lib.N22_1.plane_collar_inner_residual_zero
+#print axioms IGBlueprint.Lib.N22_1.ambient_collar_residual_transport

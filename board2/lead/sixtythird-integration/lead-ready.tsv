@@ -1,0 +1,5 @@
+module	board_source	sha256	direct_log	probes
+IGBlueprint.Lib.N42_1GivenChar	lead-sources/N42_1GivenChar.lean	62f3b189de8e6bda7b8125b43c75e89473ce557b12ab94860f88b87249d785f5	1220-193949-2474081/ClosedVersion	2
+IGBlueprint.Lib.N42_1HarmonicUnion	lead-sources/N42_1HarmonicUnion.lean	135b685484f0cbdf49e40c722c50523babd102b53a15ff4e480e74634decfd76	1220-193949-2474081/ComponentLaw	2
+IGBlueprint.Lib.N76_1ReadBasics	lead-sources/N76_1ReadBasics.lean	f6aa292af5081e769a0a31eb7ff664f191982f742300ac2addc138543f187da2	1220-193949-2474081/QuantumBasics	4
+IGBlueprint.Lib.N62_4Held	lead-sources/N62_4Held.lean	b211553581fc75a5972c47eb45a7c43c1678b00af7f8ef6f41a2620267499bfb	1220-193949-2474081/N62_4Held	1

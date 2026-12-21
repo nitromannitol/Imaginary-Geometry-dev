@@ -1,0 +1,14 @@
+lq: slot 2 08:19Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedImageOrderTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedImageOrderTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-081917-519467-lean.log
+../../board2/lead/collar/ProtectedImageOrderTrial.lean:52:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  V (s t) (Sum.inl i)
+in the target expression
+  (fun i => V (s t) (Sum.inl i)) j ≤ (fun i => V (s t) (Sum.inl i)) i
+
+case refine_1
+../../board2/lead/collar/ProtectedImageOrderTrial.lean:64:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  V (s t) (Sum.inr i)
+in the target expression
+  (fun i => V (s t) (Sum.inr i)) i ≤ (fun i => V (s t) (Sum.inr i)) j
+
+case refine_4

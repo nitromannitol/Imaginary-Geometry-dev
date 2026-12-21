@@ -1,0 +1,77 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:58:66: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:59:66: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:80:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  min t (min s u)
+in the target expression
+  (cis (a.U (min s u)), a.X (min s u), a.η (min s u)) =
+    (cis (a.U (min (min s u) t)), a.X (min (min s u) t), a.η (min (min s u) t))
+
+u t : ℝ
+hu : u ≤ t
+F : (ℝ → ℂ × ℝ × ℂ) → ℝ → ℂ × ℝ × ℂ := fun h s => h (min s u)
+hm : Measurable F
+a : PlaneRay
+s : ℝ
+he0 : min t (min s u) = min u s
+⊢ (cis (a.U (min s u)), a.X (min s u), a.η (min s u)) =
+    (cis (a.U (min (min s u) t)), a.X (min (min s u) t), a.η (min (min s u) t))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:107:4: warning: Unused tactic linter: `change τm a ≤ u ↔ a ∈ B` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:126:17: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  PlaneRay.instMeasurableSpace
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:127:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:130:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:153:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:155:21: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  PlaneRay.instMeasurableSpace
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:155:8: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  PlaneRay.instMeasurableSpace
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:156:2: error: No goals to be solved
+'IGBlueprint.Lib.N28_1StopKnown.Param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurableSet_noninjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.injective_rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.observed_past_mono' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurable_clipped_stop' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurable_stopped_point' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.known_noninjective_since_stop' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

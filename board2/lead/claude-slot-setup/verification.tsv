@@ -1,0 +1,15 @@
+slot	path	evidence
+claude1	lean-toolchain	8190e75a201741065fe508b28955dd64dd72d090babe5f70ce6848879d68ae88
+claude1	lake-manifest.json	f1ade0699267c29237ed7d1e354bd679590c25e08c2f598c589e9ab2189fd7e2
+claude1	lakefile.lean	d5da81e7fb83e5cfd42f5d6f3fd66118137aa4661315fbd826760a598660a637
+claude1	.lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Algebra/Algebra/Basic.olean	inode=626648,links=1,sha256=39ff2a55a6b210faa016ec2a3b2774382fd513e503dc85b7c4534501227e1f42
+claude1	.lake/build/lib/lean/IGBlueprint/Lib/N4_1Stage.olean	inode=1228464,links=1,sha256=c5b3cfd6ce1f103f40fce3f2884a0b48c0a8b9248d52a635962ee5a4cae7d4e1
+claude1	.lake/build/lib/lean/IGBlueprint/Lib/N4_1AmbientActualLossEquiv.ilean	inode=1261926,links=1,sha256=204c81413f937d05525e2775f06055089cbf40cce10c2afe916cf962c235f747
+claude2	lean-toolchain	8190e75a201741065fe508b28955dd64dd72d090babe5f70ce6848879d68ae88
+claude2	lake-manifest.json	f1ade0699267c29237ed7d1e354bd679590c25e08c2f598c589e9ab2189fd7e2
+claude2	lakefile.lean	d5da81e7fb83e5cfd42f5d6f3fd66118137aa4661315fbd826760a598660a637
+claude2	.lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Algebra/Algebra/Basic.olean	inode=626642,links=1,sha256=39ff2a55a6b210faa016ec2a3b2774382fd513e503dc85b7c4534501227e1f42
+claude2	.lake/build/lib/lean/IGBlueprint/Lib/N4_1Stage.olean	inode=1228465,links=1,sha256=c5b3cfd6ce1f103f40fce3f2884a0b48c0a8b9248d52a635962ee5a4cae7d4e1
+claude2	.lake/build/lib/lean/IGBlueprint/Lib/N4_1AmbientActualLossEquiv.ilean	inode=1261927,links=1,sha256=204c81413f937d05525e2775f06055089cbf40cce10c2afe916cf962c235f747
+claude1	cache_manifest	225488 entries, 221105 private regular-file inodes
+claude2	cache_manifest	225488 entries, 221105 private regular-file inodes

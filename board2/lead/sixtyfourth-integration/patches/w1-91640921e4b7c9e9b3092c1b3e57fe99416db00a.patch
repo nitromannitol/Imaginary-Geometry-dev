@@ -1,0 +1,312 @@
+commit 91640921e4b7c9e9b3092c1b3e57fe99416db00a
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:08:15 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:08:15 2026 -0500
+
+    Verify completed center and gap clock conditional identities.
+
+diff --git a/IGBlueprint/Lib/N22_1BrownianRealChar.lean b/IGBlueprint/Lib/N22_1BrownianRealChar.lean
+new file mode 100644
+index 0000000..87153de
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1BrownianRealChar.lean
+@@ -0,0 +1,38 @@
++import IGBlueprint.Lib.N21_3BrownianTrig
++import IGBlueprint.Lib.N21_3CancelTwist
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3 N21_2 InteractingSLE
++
++/-- The conditional characteristic of the real increment of the
++completed Brownian motion is the ordinary Gaussian characteristic. -/
++theorem brownian_real_char_condExp {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {B : ℝ≥0→Ω→ℝ}
++    (hB : IsFilteredBrownianReal F B P) {s t : ℝ≥0} (hst : s≤t) (a : ℝ) :
++    P[fun x=>cis (a*(B t x-B s x))|F s]=ᵐ[P]
++      fun _=>(Real.exp (-(a^2*((t:ℝ)-s))/2):ℂ) := by
++  let n (x : Ω) := B t x-B s x
++  have hn : Measurable n := ((hB.2.1 t).mono (F.le t) le_rfl).sub ((hB.2.1 s).mono (F.le s) le_rfl)
++  have hnm : StronglyMeasurable[MeasurableSpace.comap n inferInstance] (fun x=>cis (a*n x)) :=
++    (N21_2.continuous_cis.measurable.comp (measurable_const.mul (Measurable.of_comap_le (f:=n) le_rfl))).stronglyMeasurable
++  have h := condExp_indep_eq hn.comap_le (F.le s) hnm
++    (hB.2.2 s t hst)
++  have hLaw := filtered_brownian_increment_law hB hst
++  have hInt : ∫ x,cis (a*n x)∂P=(Real.exp (-(a^2*((t:ℝ)-s))/2):ℂ) := by
++    rw [←integral_map hn.aemeasurable (show AEStronglyMeasurable (fun y : ℝ=>cis (a*y)) (P.map n) from (N21_2.continuous_cis.comp (continuous_const.mul continuous_id)).aestronglyMeasurable),hLaw]
++    have hc := charFun_gaussianReal (μ:=0) (v:=((t:ℝ)-(s:ℝ)).toNNReal) a
++    rw [charFun_apply_real,Real.coe_toNNReal _ (sub_nonneg.2 (NNReal.coe_le_coe.2 hst))] at hc
++    rw [Complex.ofReal_exp]
++    convert hc using 1
++    · apply integral_congr_ae
++      exact ae_of_all _ fun x=>by unfold cis;congr 1;push_cast;ring
++    · congr 1
++      push_cast
++      ring
++  exact h.trans (ae_of_all _ fun _=>hInt)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ComplCharFactor.lean b/IGBlueprint/Lib/N22_1ComplCharFactor.lean
+new file mode 100644
+index 0000000..2903d30
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ComplCharFactor.lean
+@@ -0,0 +1,89 @@
++import IGBlueprint.Lib.N21_3BrownianTrig
++import InteractingSLE.Spec.Coupling.WholeField5Ext
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint InteractingSLE
++
++/-- The normalized characteristic exponential of the independent
++Brownian continuation, starting at a fixed clock value. -/
++def complChar {Ω : Type} (B : ℝ≥0→Ω→ℝ) (a : ℝ) (r x : ℝ≥0) (w : Ω) : ℂ :=
++  Complex.exp ((a:ℂ)*(B r w-B (min r x) w:ℝ)*I+
++    (a^2*((r:ℝ)-((min r x:ℝ≥0):ℝ))/2:ℝ))
++
++theorem complChar_min {Ω : Type} (B : ℝ≥0→Ω→ℝ) (a : ℝ) (r x : ℝ≥0) (w : Ω) :
++    complChar B a r (min r x) w=complChar B a r x w := by
++  simp [complChar,←min_assoc]
++
++/-- Fixed-clock complement factors have unit normalized characteristic
++expectation even when tested against the past of the auxiliary Brownian motion. -/
++theorem integral_mul_complChar {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {B : ℝ≥0→Ω→ℝ}
++    (hB : IsFilteredPreBrownian B F P) (a : ℝ) {s t : ℝ≥0} (hst : s≤t) (x : ℝ≥0)
++    {A : Set Ω} (hA : MeasurableSet[F s] A) :
++    ∫ w in A,complChar B a t x w ∂P=∫ w in A,complChar B a s x w ∂P := by
++  let p := max s (min t x)
++  have hsp : s≤p := le_max_left _ _
++  have hpt : p≤t := max_le hst (min_le_left _ _)
++  have hBad (r : ℝ≥0) : Measurable[F r] (B r) := (hB.stronglyAdapted r).measurable
++  have hBm (r : ℝ≥0) : Measurable (B r) := (hBad r).mono (F.le r) le_rfl
++  let C : Ω→ℂ := A.indicator (complChar B a s x)
++  let g (z : ℝ) := Complex.exp ((a:ℂ)*(z:ℂ)*I+(a^2*((t:ℝ)-(p:ℝ))/2:ℝ))
++  let Z := B t-B p
++  have hCm : Measurable[F p] C := by
++    apply Measurable.indicator _ (F.mono hsp A hA)
++    unfold complChar
++    have h1 := (hBad s).mono (F.mono hsp) le_rfl
++    have h2 := (hBad (min s x)).mono (F.mono ((min_le_left _ _).trans hsp)) le_rfl
++    exact Complex.measurable_exp.comp (((measurable_const.mul (Complex.measurable_ofReal.comp (h1.sub h2))).mul_const I).add_const _)
++  have hgm : Measurable g := by fun_prop
++  have hZm : Measurable Z := (hBm t).sub (hBm p)
++  have hD : Measurable[MeasurableSpace.comap Z inferInstance] (g∘Z) :=
++    hgm.comp (Measurable.of_comap_le le_rfl)
++  have hInd : IndepFun C (g∘Z) P := by
++    rw [IndepFun_iff_Indep]
++    exact indep_of_indep_of_le_right (indep_of_indep_of_le_left (hB.indep p t hpt).symm hCm.comap_le) hD.comap_le
++  have hfac (w : Ω) : complChar B a t x w=complChar B a s x w*g (Z w) := by
++    unfold complChar g Z
++    rw [←Complex.exp_add]
++    congr 1
++    dsimp [p]
++    rcases le_total x s with hxs|hsx
++    · simp only [min_eq_right hxs,min_eq_right (hxs.trans hst),max_eq_left hxs,Pi.sub_apply]
++      push_cast
++      ring
++    · rcases le_total x t with hxt|htx
++      · simp only [min_eq_left hsx,min_eq_right hxt,max_eq_right hsx,Pi.sub_apply,sub_self]
++        push_cast
++        ring
++      · simp only [min_eq_left htx,min_eq_left (hst.trans htx),max_eq_right hst,Pi.sub_apply,sub_self]
++        push_cast
++        ring
++  have hZlaw := MathFin.hasLaw_increment hB.toIsPreBrownianReal hpt
++  have hInt : ∫ w,g (Z w) ∂P=1 := by
++    change (∫ w,g (B t w-B p w)∂P)=1
++    rw [←integral_map hZlaw.aemeasurable hgm.aestronglyMeasurable,hZlaw.map_eq]
++    unfold g
++    simp_rw [Complex.exp_add]
++    rw [integral_mul_const,←charFun_apply_real,charFun_gaussianReal,NNReal.coe_sub hpt,←Complex.exp_add]
++    have hzero : ((a:ℂ)*((0:ℝ):ℂ)*I-(((t:ℝ)-(p:ℝ)):ℂ)*(a:ℂ)^2/2+
++      ((a^2*((t:ℝ)-(p:ℝ))/2:ℝ):ℂ))=0 := by
++      push_cast
++      ring
++    rw [Complex.ofReal_sub,hzero,Complex.exp_zero]
++  have hmul := IndepFun.integral_fun_mul_eq_mul_integral hInd
++    (hCm.mono (F.le p) le_rfl).aestronglyMeasurable
++    (hgm.comp hZm).aestronglyMeasurable
++  change (∫ w,C w*g (Z w)∂P)=(∫ w,C w∂P)*(∫ w,g (Z w)∂P) at hmul
++  rw [hInt,mul_one] at hmul
++  rw [←integral_indicator (F.le s A hA),←integral_indicator (F.le s A hA)]
++  convert hmul using 1
++  apply integral_congr_ae
++  exact ae_of_all _ fun w=>by
++    change A.indicator (complChar B a t x) w=C w*g (Z w)
++    by_cases hw : w∈A <;> simp [C,hw,hfac]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GapAppend.lean b/IGBlueprint/Lib/N22_1GapAppend.lean
+new file mode 100644
+index 0000000..0b23183
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GapAppend.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N20_0GapShifts
++import IGBlueprint.Lib.N21_1PairRawPrefix
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint QuantumZipper.RS
++
++/-- The local gap equations up to an exit and the canonical continuation
++after that exit join to a full integrated gap solution on the same
++Brownian clock. Endpoint occupation and reciprocal integrability also
++join across the exit. -/
++theorem gapEq_append_prefix {q ρ μ : ℝ} {B X : Angle} (hX : Continuous X) (hB0 : B 0=0)
++    (h₀ : X 0∈Icc 0 (2*π)) {s : ℝ≥0}
++    (hpre : ∀ t ≤ s,X t∈Icc 0 (2*π) ∧ noCollisionTime X t ∧
++      X t=X 0+Real.sqrt q*(B t-B 0)-q*μ*t+(ρ+2)/2*cotInt X t)
++    (hpost : GapEq q ρ μ (fun u=>B (s+u)-B s) (fun u=>X (s+u))) :
++    GapEq q ρ μ B X := by
++  have hn (t : ℝ≥0) : noCollisionTime X t := by
++    by_cases ht : t ≤ s
++    · exact (hpre t ht).2.1
++    · have he : s+(t-s)=t := add_tsub_cancel_of_le (le_of_not_ge ht)
++      have h := N21_1Pair.noCollisionTime_append (hpre s le_rfl).2.1
++        (hpost.2.2 (t-s)).2.1
++      rwa [he] at h
++  have hi (t : ℝ≥0) := GapContraction.intervalIntegrable_cot hX (hn t)
++  refine ⟨hX,h₀,fun t=>⟨?_,hn t,?_⟩⟩
++  · by_cases ht : t ≤ s
++    · exact (hpre t ht).1
++    · have he := add_tsub_cancel_of_le (le_of_not_ge ht)
++      simpa only [he] using (hpost.2.2 (t-s)).1
++  · by_cases ht : t ≤ s
++    · simpa only [hB0,sub_zero] using (hpre t ht).2.2
++    · have hst := le_of_not_ge ht
++      have he := add_tsub_cancel_of_le hst
++      have hsplit : cotInt X t=cotInt X s+cotInt (fun u=>X (s+u)) (t-s) := by
++        have h := ChartRad.cotInt_split (r:=((t-s:ℝ≥0):ℝ)) hi s (t-s).2
++        simpa only [Real.toNNReal_coe,he,cotInt] using h
++      have h := (hpost.2.2 (t-s)).2.2
++      simp only [he,add_zero,sub_zero] at h
++      rw [NNReal.coe_sub hst] at h
++      rw [hsplit]
++      have hp := (hpre s le_rfl).2.2
++      rw [h,hp,hB0]
++      ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StoppedCenterRead.lean b/IGBlueprint/Lib/N22_1StoppedCenterRead.lean
+new file mode 100644
+index 0000000..78e474f
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StoppedCenterRead.lean
+@@ -0,0 +1,104 @@
++import IGBlueprint.Lib.N22_1ExitClock
++import IGBlueprint.Lib.N21_3Chart
++import IGBlueprint.Lib.N22_1CenterObservation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N20_0 N21_3
++
++/-- Borel continuous center paths, using the actual truncated capacity
++rather than evaluating the linear drift at the untruncated clock. -/
++theorem stopped_center_read {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {R : Ω→PlaneRay} (hR : Measurable R) (V : Window) (p : Seed) (s : ℝ)
++    (hGood : ∀ᵐ x∂P,R x∈planeCont ∧ (R x).stoppedAt V ∧ s≤(R x).exitTime V) :
++    let ℱ := absoluteExitFiltration P R (hGood.mono fun _ h=>h.1)
++    let T (x : Ω) := ((planeContinuous (R x)).exitTime V-s).toNNReal
++    let N (u : ℝ≥0) (x : Ω) := centerValue (planeContinuous (R x)) p (s+min u (T x))
++    (∀ u : ℝ≥0,Measurable[ℱ (s+u)] (fun x=>min u (T x))) ∧
++    (∀ u : ℝ≥0,StronglyMeasurable[ℱ (s+u)] (N u)) ∧ (∀ x,Continuous (N · x)) ∧
++    (∀ᵐ x∂P, ∀ u : ℝ≥0,N u x=centerValue (R x) p (min (s+u) ((R x).exitTime V))) := by
++  intro ℱ T N
++  let e := planeContinuous ∘ R
++  have he : Measurable e := measurable_planeContinuous.comp hR
++  have hec (x : Ω) : e x∈planeCont := planeContinuous_cont _
++  have hTm : Measurable T := ((measurable_exitTime_version V).comp hR).sub_const s |>.real_toNNReal
++  have hN (u : ℝ≥0) : Measurable (N u) := by
++    have htime : Measurable (fun x=>s+((min u (T x):ℝ≥0):ℝ)) :=
++      measurable_const.add (NNReal.continuous_coe.measurable.comp (measurable_const.min hTm))
++    have hv := measurable_planeEval he hec htime
++    have hEq : N u=fun x=>p.C+cc p*(e x).U (s+min u (T x))+
++        uu p*((e x).U (s+min u (T x))+(e x).X (s+min u (T x)))+
++        p.b*(s+min u (T x))-π*p.σ := by
++      funext x
++      exact centerValue_explicit p (e x) _
++    rw [hEq]
++    exact (((measurable_const.add (hv.1.const_mul _)).add ((hv.1.add hv.2.1).const_mul _)).add
++      (htime.const_mul _)).sub_const _
++  have hTread (u : ℝ≥0) :
++      ∀ᵐ x∂P,((min u (T x):ℝ≥0):ℝ)=exitClockRead V (s+u) ((R x).absolute (s+u))-s := by
++    filter_upwards [hGood] with x hx
++    rw [exitClockRead_absolute hx.1 hx.2.1]
++    change ((min u ((planeContinuous (R x)).exitTime V-s).toNNReal:ℝ≥0):ℝ)=_
++    rw [planeContinuous,if_pos hx.1,NNReal.coe_min,Real.coe_toNNReal _ (sub_nonneg.2 hx.2.2)]
++    rw [←min_sub_sub_right]
++    ring_nf
++  have hNread (u : ℝ≥0) :
++      N u=ᵐ[P] fun x=>centerValue (planeContinuous ((R x).absolute (s+u))) p
++        (exitClockRead V (s+u) ((R x).absolute (s+u))) := by
++    filter_upwards [hGood,hTread u] with x hx hTx
++    have hc : (R x).absolute (s+u)∈planeCont :=
++      ⟨⟨hx.1.1.1.comp (continuous_const.min continuous_id),hx.1.1.2.comp (continuous_const.min continuous_id)⟩,
++        hx.1.2.comp (continuous_const.min continuous_id)⟩
++    have ht := (exitClockRead_absolute hx.1 hx.2.1 (s+u))
++    change N u x=_
++    rw [show N u x=centerValue (planeContinuous (R x)) p (s+min u (T x)) from rfl,
++      planeContinuous,if_pos hx.1,hTx,add_sub_cancel,planeContinuous,if_pos hc,ht]
++    simp [centerValue_explicit,PlaneRay.absolute,PlaneRay.V,Function.comp_apply,min_eq_right (min_le_left _ _)]
++  have hRecord (u : ℝ≥0) : Measurable (fun e : PlaneRay=>centerValue (planeContinuous e) p (exitClockRead V (s+u) e)) := by
++    have hv := measurable_planeEval measurable_planeContinuous planeContinuous_cont
++      (measurable_exitClockRead V (s+u))
++    simp_rw [centerValue_explicit,PlaneRay.V]
++    exact (((measurable_const.add (hv.1.const_mul _)).add ((hv.1.add hv.2.1).const_mul _)).add
++      ((measurable_exitClockRead V (s+u)).const_mul _)).sub_const _
++  refine ⟨?_,?_,?_,?_⟩
++  · intro u
++    apply measurable_readSigma_of_ae P (fun x=>(R x).absolute (s+u)) (measurable_const.min hTm)
++    let A (x : Ω) := (R x).absolute (s+u)
++    have hA := aemeasurable_absolute hR (hGood.mono fun _ h=>h.1) (aemeasurable_const (b:=s+u))
++    let B := hA.mk A
++    have hB : Measurable[readSigma P A] B := by
++      rw [N21_1Pair.disk_readSigma_congr hA.ae_eq_mk]
++      exact N21_3.measurable_readSigma P measurable_id hA.measurable_mk (fun _=>rfl)
++    have hRead := ((measurable_exitClockRead V (s+u)).sub_const s |>.real_toNNReal).comp hB
++    refine hRead.stronglyMeasurable.aestronglyMeasurable.congr ?_
++    filter_upwards [hA.ae_eq_mk,hTread u] with x hx hy
++    change (exitClockRead V (s+u) (B x)-s).toNNReal=min u (T x)
++    change (R x).absolute (s+u)=B x at hx
++    rw [←hx,←hy,Real.toNNReal_coe]
++  · intro u
++    apply Measurable.stronglyMeasurable
++    apply measurable_readSigma_of_ae P (fun x=>(R x).absolute (s+u)) (hN u)
++    let A (x : Ω) := (R x).absolute (s+u)
++    have hA := aemeasurable_absolute hR (hGood.mono fun _ h=>h.1) (aemeasurable_const (b:=s+u))
++    let B := hA.mk A
++    have hB : Measurable[readSigma P A] B := by
++      rw [N21_1Pair.disk_readSigma_congr hA.ae_eq_mk]
++      exact N21_3.measurable_readSigma P measurable_id hA.measurable_mk (fun _=>rfl)
++    refine ((hRecord u).comp hB).stronglyMeasurable.aestronglyMeasurable.congr ?_
++    filter_upwards [hA.ae_eq_mk,hNread u] with x hx hy
++    change A x=B x at hx
++    change centerValue (planeContinuous (B x)) p (exitClockRead V (s+u) (B x))=N u x
++    rw [←hx]
++    exact hy.symm
++  · intro x
++    exact (continuous_absolute_center p (hec x)).comp (continuous_const.add (NNReal.continuous_coe.comp (continuous_id.min continuous_const)))
++  · filter_upwards [hGood] with x hx
++    intro u
++    simp [N,T,planeContinuous,hx.1,NNReal.coe_min,Real.coe_toNNReal _ (sub_nonneg.2 hx.2.2),add_min]
++    rw [max_eq_left (by linarith [hx.2.2] : 0≤(R x).exitTime V-s)]
++    ring_nf
++
++end IGBlueprint.Lib.N22_1

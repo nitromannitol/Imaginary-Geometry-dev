@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.plane_ambientVectorLin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.plane_predictor_restore_pin' depends on axioms: [propext, Classical.choice, Quot.sound]

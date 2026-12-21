@@ -1,0 +1,229 @@
+commit a3ffea8ddf5dc86dfab6534ef845723662eac588
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:21:44 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:21:44 2026 -0500
+
+    Read the local word, strict hit and stopped conditional field for 15.4.
+
+diff --git a/IGBlueprint/Lib/N15_4LocalWord.lean b/IGBlueprint/Lib/N15_4LocalWord.lean
+new file mode 100644
+index 0000000..f372fab
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4LocalWord.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N5_2PocketBoundaryRead
++import IGBlueprint.Lib.N5_2L
++import IGBlueprint.Lib.N6_3Match
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- The test seed has precisely the two adjacent cumulative weights obtained
++from its constant base height, even when the ambient word has remote jumps. -/
++theorem local_seed_cumulatives {k x b a d : ℝ} (hk : 0 < k) {D : Steps} (hD : D.valid)
++    (hx : x ∈ Ioo a d) (hh : ∀ y ∈ Ioo a d, D.value y = b - lam k) :
++    (D.word k x 0).cum .left 0 = -b / lam k ∧
++      (D.word k x 0).cum .right 0 = b / lam k - 2 := by
++  have hL := Sec4.leftLim_eq_of_forall hx.1 (fun y hy => hh y ⟨hy.1,hy.2.trans hx.2⟩)
++  have hR := Sec4.rightLim_eq_of_forall hx.2 (fun y hy => hh y ⟨hx.1.trans hy.1,hy.2⟩)
++  rw [N5_2.left_cum_height hk hD x 0 le_rfl,N5_2.right_cum_height hk hD x 0 le_rfl]
++  simp only [sub_zero,add_zero,zero_mul,hL,hR,Sec4.cumWeightLeft,Sec4.cumWeightRight]
++  change -(b-lam k)/lam k-1 = -b/lam k ∧ (b-lam k)/lam k-1 = b/lam k-2
++  have hLam : lam k ≠ 0 := (Sec4.sleLambda_pos hk).ne'
++  constructor <;> field_simp <;> ring
++
++/-- Constant height near the new opening makes both launch weights ready. -/
++theorem local_seed_ready {k x b a d : ℝ} (hk : 0 < k) {D : Steps} (hD : D.valid)
++    (hb : b ∈ Ioo 0 (2 * lam k)) (hx : x ∈ Ioo a d)
++    (hh : ∀ y ∈ Ioo a d, D.value y = b - lam k) : (D.word k x 0).ready := by
++  have hLam : 0 < lam k := Sec4.sleLambda_pos hk
++  obtain ⟨hL,hR⟩ := local_seed_cumulatives hk hD hx hh
++  apply N61_1.ready_of (N5_2.word_ordered D k x 0)
++  intro s
++  cases s with
++  | left => rw [hL]; rw [lt_div_iff₀ hLam]; linarith [hb.2]
++  | right => rw [hR]; linarith [(div_pos hb.1 hLam)]
++
++/-- The genuine marks and boundary readings agree on every common flat contained
++in the constant-height launch interval. -/
++theorem local_matches {k x b a d : ℝ} (hk : 0 < k) {D : Steps} (hD : D.valid)
++    (hh : ∀ y ∈ Ioo a d, D.value y = b - lam k) {N : Nest}
++    (hflat : ∀ t ∈ Ioo N.outer.l N.outer.r, x + t ∈ Ioo a d) :
++    (⟨D.word k x 0,id,fun _=>0⟩ : Launch).matchesOn N k
++      ⟨Word.adjacent (-b / lam k) (b / lam k - 2),id,fun _=>0⟩ := by
++  intro t ht
++  have hx := hflat t ht
++  have hL := Sec4.leftLim_eq_of_forall hx.1 (fun y hy => hh y ⟨hy.1,hy.2.trans hx.2⟩)
++  have hR := Sec4.rightLim_eq_of_forall hx.2 (fun y hy => hh y ⟨hx.1.trans hy.1,hy.2⟩)
++  have hm : t ∈ (D.word k x 0).marks ↔ t=0 := by
++    rw [N5_2.marks_flowWord,N5_2.mem_jumpSet_iff_lims_ne hD,add_comm t x,hL,hR]
++    simp
++  refine ⟨?_,⟨0,tendsto_const_nhds,tendsto_const_nhds⟩,?_⟩
++  · change t ∈ (D.word k x 0).marks ↔ t ∈ (Word.adjacent _ _).marks
++    rw [hm,N6_3Nest.adj_marks,mem_singleton_iff]
++  · change t ∉ (D.word k x 0).marks → (D.word k x 0).heights k t = _
++    intro hn
++    have ht0 : t≠0 := fun h=>hn (hm.mpr h)
++    have hLam : lam k ≠ 0 := (Sec4.sleLambda_pos hk).ne'
++    rw [N6_3Nest.adj_heights]
++    change (D.word k x 0).heights k t = if t < 0 then _ else _
++    rcases lt_or_gt_of_ne ht0 with htneg|htpos
++    · rw [N5_2.word_height_left_limit hk hD x 0 htneg hn,hL,if_pos htneg]
++      simp only [zero_mul,add_zero]
++      change b-lam k = -(lam k) * (1 + -b / lam k)
++      field_simp [hLam] <;> ring
++    · rw [N5_2.word_height_right_limit hk hD x 0 htpos,hR,if_neg (not_lt.mpr htpos.le)]
++      simp only [zero_mul,add_zero]
++      change b-lam k = lam k * (1 + (b / lam k - 2))
++      field_simp [hLam] <;> ring
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4StoppedField.lean b/IGBlueprint/Lib/N15_4StoppedField.lean
+new file mode 100644
+index 0000000..6191e90
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4StoppedField.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Couplings
++import InteractingSLE.Spec.Restart.DomainMarkovLocKer
++import InteractingSLE.Spec.Exist.StagedLawStep
++import InteractingSLE.Spec.Sec7.Lemma725RefK2
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++set_option synthInstance.maxHeartbeats 400000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++
++open IGBlueprint InteractingSLE InteractingSLE.LocalExt InteractingSLE.Sec7
++
++/-- Given the actual stopped driving record, the field transported to the
++centered hydrodynamic chart has the current word's GFF law. The chart in
++the conditional law is fixed at the conditioned realization. -/
++theorem stopped_chart_field {Ω : Type} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℝ} (hk : 0<k) {nL nR : ℕ}
++    {xL : Fin nL → ℝ} {xR : Fin nR → ℝ} {ρL : Fin nL → ℝ} {ρR : Fin nR → ℝ}
++    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {VL : Fin nL → ℝ≥0 → Ω → ℝ}
++    {VR : Fin nR → ℝ≥0 → Ω → ℝ} {B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {H₀ : Ω → HField}
++    (hC : IsOptionalHullCoupling k xL xR ρL ρR P F W VL VR B ζ H₀)
++    (hX : IsMeasurableKilledDriving W VL VR ζ) {T : Ω → ℝ≥0}
++    (hT : IsStoppingTime (drivingFiltration P hX) fun ω => (T ω : WithTop ℝ≥0)) :
++    ∃ K : Ω → DrivingHist nL nR, Measurable[hT.measurableSpace] K ∧
++      (∀ᵐ ω ∂P, (T ω : ℝ≥0∞)<ζ ω →
++        K ω = stoppedHistory (completedState W VL VR ζ) (fun ω => (T ω : WithTop ℝ≥0)) ω) ∧
++      ∀ᵐ ω₀ ∂P, (T ω₀ : ℝ≥0∞)<ζ ω₀ →
++        IsGFFWithBoundaryData (condExpKernel P hT.measurableSpace ω₀)
++          (fun ω => restartField k (H₀ ω,K ω₀))
++          (forceBoundaryData k ρL ρR (fun i => VL i (T ω₀) ω₀-W (T ω₀) ω₀)
++            (fun j => VR j (T ω₀) ω₀-W (T ω₀) ω₀))
++          (forceJumpSet (fun i => VL i (T ω₀) ω₀-W (T ω₀) ω₀)
++            (fun j => VR j (T ω₀) ω₀-W (T ω₀) ω₀)) := by
++  obtain ⟨K,hKm,hK⟩ := exists_measurable_stoppedHistory_version
++    (κ := k) (xL := xL) (xR := xR) (ρL := ρL) (ρR := ρR) (B := B) hX hT
++  have hKae : ∀ᵐ ω ∂P, (T ω : ℝ≥0∞)<ζ ω →
++      K ω = stoppedHistory (completedState W VL VR ζ) (fun ω => (T ω : WithTop ℝ≥0)) ω :=
++    hC.1.2.2.2.2.mono fun ω hp => hK ω hp
++  have hG := Restart.DomainMarkov.ae_isZBGFFProcess_restartField hk hC hX hT hKm hKae
++  have hle := hT.measurableSpace_le
++  have hKt := Lemma725RefK2.ae_ae_condExpKernel_eq_self (P := P) hle hKm.fst
++  have hKq (q : ℚ≥0) := Lemma725RefK2.ae_ae_condExpKernel_eq_self (P := P) hle
++    ((measurable_pi_apply q).comp hKm.snd)
++  have hKv : ∀ᵐ ω₀ ∂P, ∀ᵐ ω ∂condExpKernel P hT.measurableSpace ω₀, K ω = K ω₀ := by
++    filter_upwards [hKt, ae_all_iff.mpr hKq] with ω₀ ht hq
++    filter_upwards [ht, ae_all_iff.mpr hq] with ω ht hq
++    exact Prod.ext ht (funext hq)
++  have hm : Measurable fun ω => restartField k (H₀ ω,K ω) :=
++    (measurable_restartField k).comp (hC.2.1.prodMk (hKm.mono hle le_rfl))
++  refine ⟨K,hKm,hKae,?_⟩
++  filter_upwards [hG,hKv] with ω₀ hg hfix hlt
++  have hG₀ : IsGFFWithBoundaryData (condExpKernel P hT.measurableSpace ω₀)
++      (fun ω => restartField k (H₀ ω,K ω)) _ _ := ⟨hm,hg hlt⟩
++  exact Exist.StagedLaw.isGFFWithBoundaryData_congr_ae hG₀
++    ((measurable_restartField k).comp (hC.2.1.prodMk measurable_const))
++    (hfix.mono fun ω he => by change restartField k (H₀ ω,K ω) = restartField k (H₀ ω,K ω₀); rw [he])
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4StrictHit.lean b/IGBlueprint/Lib/N15_4StrictHit.lean
+new file mode 100644
+index 0000000..5e3d030
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4StrictHit.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N5_2FlowCompletion
++import IGBlueprint.Lib.N5_2ClockRead
++import IGBlueprint.Lib.N5_2StrictRealRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint N5_2 InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- A successful target test in the constant-height launch interval is reached
++at a positive strictly live capacity time, and its whole capacity prefix
++is in the prescribed tube. -/
++theorem ae_strict_test_hit {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {k x b r R : ℝ} (hk : flowing k) (hb : b∈Ioo 0 (2*lam k)) (hR : r<R)
++    {D : Steps} (hD : D.valid) (hh : ∀ y∈Ioo (x-R) (x+R),D.value y=b-lam k)
++    {H₀ : Ω → HField} (hH : IsGFFWithBoundaryData P H₀ D.value D.changes)
++    {η : Ω → ℝ≥0 → ℂ} {ζ : Ω → ℝ≥0∞} (hη : IsFlowLine k D.value D.changes x 0 P H₀ η ζ)
++    (hw : (D.word k x 0).ready) {E : Set ℝ} (he : E⊆Ioo x (x+r)) {U : Set ℂ} :
++    ∀ᵐ ω ∂P, (∃ s∈unitInterval,(completedTrace (η ω) (ζ ω)).run s∈realPt '' E ∧
++      (completedTrace (η ω) (ζ ω)).run '' Icc 0 s⊆pt '' U) →
++      ∃ t : ℝ≥0,0<t ∧ (t:ℝ≥0∞)<ζ ω ∧ (∃ y∈E, η ω t=(y:ℂ)) ∧
++        η ω '' Icc 0 t⊆U := by
++  filter_upwards [ae_flow_completion hk hw hη,ae_continuousOn hη,ae_transient hk.1 hw.1 hη,
++    Theorem15.ae_injOn_of_isFlowLine Theorem15.aux25Statement hk.1 hk.2 hη,
++    ae_real_reading hk hD hH hη] with ω hcomp hc ht hinj hread
++  -- The original (not centered) completed trace has the same canonical capacity clock properties.
++  have hr : Regular (η ω) (ζ ω) := ⟨hc,ht⟩
++  have hpos : 0<ζ ω := hcomp.2.2.1
++  have hstart : η ω 0=(x:ℂ) := sub_eq_zero.1 hcomp.2.2.2.1
++  have hL := ct_capacity_positive hr hinj hpos
++  have hs := ct_simple hr hinj hL
++  rintro ⟨s,hsI,⟨y,hy,hyhit⟩,hT⟩
++  obtain ⟨t,htt,hte⟩ := capacity_of_finiteTrace hr (show pt (y:ℂ) ∈(completedTrace (η ω) (ζ ω)).trace from
++    by rw [show pt (y:ℂ) = (completedTrace (η ω) (ζ ω)).run s from hyhit]; exact N9_8.run_mem_trace _ s)
++  have hyI := he hy
++  have htpos : 0<t := by
++    by_contra! hn
++    have ht0 : t=0 := le_antisymm hn bot_le
++    rw [ht0,hstart] at hte
++    exact hyI.1.ne (Complex.ofReal_injective hte)
++  have hstrict : (t:ℝ≥0∞)<ζ ω := by
++    by_contra! hn
++    have heq := le_antisymm htt hn
++    have hfin : ζ ω≠⊤ := heq.symm ▸ ENNReal.coe_ne_top
++    have ht_eq : t=(ζ ω).toNNReal := by rw [←heq,ENNReal.toNNReal_coe]
++    have hbad := (hread.2 hpos hfin y (ht_eq ▸ hte)).2 hyI.1
++    have hR' : y<x+R := hyI.2.trans (by linarith)
++    have hl := Sec4.rightLim_eq_of_forall hR' (fun z hz => hh z ⟨by linarith [hyI.1,hz.1,hR],hz.2⟩)
++    rw [zero_mul,add_zero,hl] at hbad
++    change (b-lam k)/lam k-1≤ -2 at hbad
++    have hLam : 0<lam k := Sec4.sleLambda_pos hk.1
++    have hb' := (div_le_iff₀ hLam).mp (show (b-lam k)/lam k≤-1 by linarith)
++    linarith [hb.1]
++  have hsclock : (capacityClock (η ω) (ζ ω) t : ℝ)=s :=
++    hs (capacityClock (η ω) (ζ ω) t).property hsI (by rw [capacityClock_run hr hL htt,hte]; exact hyhit)
++  refine ⟨t,htpos,hstrict,?_,?_⟩
++  · exact ⟨y,hy,hte⟩
++  · rintro z ⟨v,hv,rfl⟩
++    have hvc := capacityClock_mono (η ω) (ζ ω) hv.2
++    have hvζ : (v:ℝ≥0∞)≤ζ ω := (ENNReal.coe_le_coe.2 hv.2).trans htt
++    have hz := hT ⟨capacityClock (η ω) (ζ ω) v,⟨(capacityClock (η ω) (ζ ω) v).property.1,
++      hsclock ▸ hvc⟩,capacityClock_run hr hL hvζ⟩
++    obtain ⟨z,hz,hze⟩ := hz
++    exact (OnePoint.coe_injective hze) ▸ hz
++
++end IGBlueprint.Lib.N15_4

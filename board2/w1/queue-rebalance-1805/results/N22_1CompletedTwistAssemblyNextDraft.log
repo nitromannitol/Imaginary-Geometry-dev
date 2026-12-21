@@ -1,0 +1,50 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedTwistAssemblyNextDraft.lean:87:76: error: unsolved goals
+Ω Ξ : Type
+mΩ : MeasurableSpace Ω
+mΞ : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+F : Filtration ℝ≥0 mΩ
+G : Filtration ℝ≥0 mΞ
+N D : ℝ≥0 → Ω → ℝ
+T : Ω → ℝ≥0
+β : ℝ≥0 → Ξ → ℝ
+hN : StronglyAdapted F N
+hD : StronglyAdapted F D
+hDi : ∀ (t : ℝ≥0), Integrable (D t) P
+hℓ : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+hβ : IsFilteredPreBrownian β G Q
+hβc : ∀ (w : Ξ), Continuous fun x => β x w
+hBrown : IsFilteredBrownianReal (prodFiltration F G) (complNoise N (fun t x => min t (T x)) β) (P.prod Q)
+hMart :
+  ∀ (a : ℝ) (s t : ℝ≥0),
+    s ≤ t →
+      P[fun x => cis (a * N t x) * ↑(rexp (a ^ 2 * min ↑t ↑(T x) / 2)) * ↑(D t x) | ↑F s] =ᵐ[P] fun x =>
+        cis (a * N s x) * ↑(rexp (a ^ 2 * min ↑s ↑(T x) / 2)) * ↑(D s x)
+B : ℝ≥0 → Ω × Ξ → ℝ := complNoise N (fun t x => min t (T x)) β
+D' : ℝ≥0 → Ω × Ξ → ℝ := fun t z => D t z.1
+s t : ℝ≥0
+hst : s ≤ t
+hD'm : ∀ (u : ℝ≥0), StronglyMeasurable (D' u)
+hD'i : ∀ (u : ℝ≥0), Integrable (D' u) (P.prod Q)
+a : ℝ
+ℓ : ℝ≥0 → Ω → ℝ≥0 := fun t x => min t (T x)
+Z : ℝ≥0 → Ω → ℂ := fun t x => cis (a * N t x) * ↑(rexp (a ^ 2 * ↑(ℓ t x) / 2)) * ↑(D t x)
+W : ℝ≥0 → Ω × Ξ → ℂ := fun t z => cis (a * B t z) * ↑(rexp (a ^ 2 * ↑t / 2)) * ↑(D' t z)
+hZ : ∀ (u : ℝ≥0), Measurable (Z u)
+hZi : ∀ (u : ℝ≥0), Integrable (Z u) P
+hWm : ∀ (u : ℝ≥0), StronglyMeasurable (W u)
+hWi : ∀ (u : ℝ≥0), Integrable (W u) (P.prod Q)
+hFactor : ∀ (u : ℝ≥0), (fun z => Z u z.1 * complChar β a u (ℓ u z.1) z.2) = W u
+hTw : (P.prod Q)[W t | ↑(prodFiltration F G) s] =ᵐ[P.prod Q] W s
+c : ℝ≥0 → ℝ := fun u => rexp (a ^ 2 * ↑u / 2)
+u : ℝ≥0
+z : Ω × Ξ
+⊢ cis (a * B u z) * ↑(D' u z) = cis (a * B u z) * ↑(D' u z) * ↑(1 / rexp (a ^ 2 * ↑u / 2)) * ↑(rexp (a ^ 2 * ↑u / 2))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedTwistAssemblyNextDraft.lean:96:2: error: 'change' tactic failed, pattern
+  (↑(c t))⁻¹ * W s z = ?m.1421
+is not definitionally equal to target
+  ↑(c t)⁻¹ * W s z =
+    cis (a * complNoise N (fun t x => min t (T x)) β s z) * ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2)) * ↑(D' s z)

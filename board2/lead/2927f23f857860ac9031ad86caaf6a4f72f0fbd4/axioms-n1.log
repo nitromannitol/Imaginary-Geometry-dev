@@ -1,0 +1,55 @@
+'IGBlueprint.Lib.N14_3Strict.poissonKernelH_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.tendsto_poissonIntegralH_of_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.mul_poissonKernelH_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.integral_poissonKernelH_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.boundaryWord_mean_eq_scaled_poisson' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.tendsto_scaled_charts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.lemma75_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.retOrdMeanWord_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.retOrdMeanWordFst_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.retainedCanonCondDetHist_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.martingale_martProc_stop_zeroPhase_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.ae_isWordEntrance_stop_zeroPhase_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.ae_capLife_eq_top_of_hasPhaseMeans_zeroPhase_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_ae_isIntegratedSLEEvolution_of_charFun_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.neg_two_pi_mul_chiC_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.chi_eq_chiC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.sleLambda_eq_lam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.heights_wL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.stepsOf_word_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.stepsOf_word_neg_two_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.DisjointFlowPair2.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_flowPair_one_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.DisjointFlowPair2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.tendsto_zeroGFFTestCov_diff_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.tendsto_zeroGFFTestCov_clopen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.isClosed_image_Ici_of_isSimpleChord' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.isClosed_leftBarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.leftDoubled_disjoint_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.leftDoubled_eq_connectedComponent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_leftUniformizer_of_isSimpleChord' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.isSimplyConnected_leftDoubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_measurable_leftUniformizer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.isDrivenCurve_inLeftPocket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.leftBarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.chordCurve' depends on axioms: [propext, Classical.choice, Quot.sound]

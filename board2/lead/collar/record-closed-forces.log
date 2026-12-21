@@ -1,0 +1,32 @@
+lq: slot 1 08:56Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordClosedForcesTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordClosedForcesTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-085610-597629-lean.log
+../../board2/lead/collar/RecordClosedForcesTrial.lean:17:23: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  W u
+in the target expression
+  (fun u => 2 / (V u - W u)) u = (fun u => 2 / (V' u - W' u)) u
+
+W V W' V' : ℝ → ℝ
+../../board2/lead/collar/RecordClosedForcesTrial.lean:26:18: error(lean.invalidField): Invalid field `absolutelyContinuousOnInterval_integral`: The environment does not contain `And.absolutelyContinuousOnInterval_integral`, so it is not pos
+  hi
+of type
+  IntegrableOn (fun u => 2 / (V' u - W' u)) (Ioc 0 T) volume ∧
+    IntegrableOn (fun u => 2 / (V' u - W' u)) (Ioc T 0) volume
+../../board2/lead/collar/RecordClosedForcesTrial.lean:15:56: error: unsolved goals
+W V W' V' : ℝ → ℝ
+T : ℝ
+hT : 0 ≤ T
+h : ClosedForce W V T
+hW : EqOn W W' (Icc 0 T)
+../../board2/lead/collar/RecordClosedForcesTrial.lean:41:74: error: Application type mismatch: The argument
+  vR
+has type
+  Fin nR → ℝ
+but is expected to have type
+  Fin nR → ℝ≥0 → ℝ
+../../board2/lead/collar/RecordClosedForcesTrial.lean:42:78: error: Application type mismatch: The argument
+  vR j
+has type
+  ℝ
+but is expected to have type
+  ?m.20 j → ?m.21 j
+../../board2/lead/collar/RecordClosedForcesTrial.lean:62:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N4_1.record_closed_forces`

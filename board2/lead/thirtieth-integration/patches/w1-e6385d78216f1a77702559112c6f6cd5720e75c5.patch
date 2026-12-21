@@ -1,0 +1,278 @@
+commit e6385d78216f1a77702559112c6f6cd5720e75c5
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:39:35 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:39:35 2026 -0500
+
+    Construct stopped physical window kernels and finite entrance cutoff energies.
+
+diff --git a/IGBlueprint/Lib/N21_2AwayDualNorm.lean b/IGBlueprint/Lib/N21_2AwayDualNorm.lean
+new file mode 100644
+index 00000000..49d274e9
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2AwayDualNorm.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N21_2ResidualCov
++import IGBlueprint.Lib.N21_2NearZeroNorm
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 LQGMetric QuantumZipper QuantumZipper.K3 InteractingSLE.LocalSets
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++
++/-- A smooth density supported away from zero has finite dual energy
++on the entire physical residual, including all bounded components. -/
++theorem away_zero_dualNorm_finite {e : PlaneRay} (he : e.generated) (t : ℝ)
++    (φ : PlaneTest) (hφ : (0:ℂ)∉tsupport φ) :
++    dualNormSq (e.outside t) (zeroSpace (e.outside t)) (testMeasPos φ)<⊤ := by
++  obtain ⟨n,hn⟩ := compact_subset_entrance φ.hasCompactSupport.isCompact hφ
++  obtain ⟨m,hm⟩ := exists_nat_gt (-t)
++  let k := max n m
++  let s : ℝ := -(k:ℝ)
++  have hst : s≤t := by
++    have h : (m:ℝ)≤k := by exact_mod_cast le_max_right n m
++    dsimp [s]
++    linarith
++  let V := e.outside t
++  let U := e.exterior s
++  have hs := ((he s).2.2.2 s le_rfl).2.1.1
++  have hV : IsOpen V := (isClosed_trace e t (he t).1 (he t).2.2.1).isOpen_compl
++  have hU : IsOpen U := by rw [show U=points (physicalExterior e s) from (points_physicalExterior he s).symm];exact (physicalExterior e s).isOpen
++  have hVC : IsOpen (V\U) := by
++    have hO := isOpen_compl_diff_planePart (isClosed_trace e s (he s).1 (he s).2.2.1) hs.1.1.2.1.1
++    have heq : V\U=V∩((e.trace s)ᶜ\U) := by
++      ext z
++      constructor
++      · intro hz
++        exact ⟨hz.1,fun h=>hz.1 (trace_mono e hst h),hz.2⟩
++      · intro hz
++        exact ⟨hz.1,hz.2.2⟩
++    rw [heq]
++    exact hV.inter hO
++  have hSupp : tsupport φ⊆U := hn.trans ((show points (entranceWindow n)⊆points (entranceWindow k) from entranceWindow_mono (le_max_left n m)).trans (entranceWindow_subset_exterior he k))
++  let C := V∩U
++  have hC : IsOpen C := hV.inter hU
++  have hCV : C⊆V := inter_subset_left
++  have hdiff : V\C=V\U := by ext z;unfold C;simp only [Set.mem_sdiff,mem_inter_iff];tauto
++  have hμ : testMeasPos φ (V\C)=0 := by
++    rw [hdiff]
++    exact measure_mono_null (fun z hz=>hz.2) (withDensity_ofReal_compl_eq_zero hU
++      (fun z hz=>image_eq_zero_of_notMem_tsupport (fun h=>hz (hSupp h))))
++  haveI : IsFiniteMeasure (testMeasPos φ) := (isGoodMeas_withDensity φ.continuous φ.hasCompactSupport).1
++  rw [dualNormSq_eq_clopen_restrict hV hC hCV (hdiff.symm ▸ hVC) _ hμ]
++  apply lt_of_le_of_lt (dualNormSq_zeroSpace_mono hC (show C⊆U from inter_subset_right))
++  let ψ : Test (physicalExterior e s) := ⟨φ,φ.contDiff,φ.hasCompactSupport,by change tsupport φ⊆points (physicalExterior e s);rw [points_physicalExterior he];exact hSupp⟩
++  have hJ := exterior_jCoord_bij he s
++  have hpair (f : ℂ→ℝ) (hf : f∈zeroSpace puncDisc) :
++      ∫ y,f y∂testMeasPos (confPushTest hJ ψ)=∫ y,f y∂((testMeasPos ψ).restrict (physicalExterior e s) |>.map (e.jCoord s)) :=
++    integral_pos_transport_measure hJ ψ f hf.1.continuous
++  have hEq := dualNormSq_transport hJ hpair
++  rw [show U=points (physicalExterior e s) from (points_physicalExterior he s).symm]
++  change dualNormSq (↑(physicalExterior e s)) (zeroSpace (↑(physicalExterior e s))) (testMeasPos ψ)<⊤
++  rw [← hEq]
++  have hsub : puncDisc≤dWin := by change (puncDisc:Set ℂ)⊆points dWin;rw [points_diskWin];exact fun _ hz=>hz.1
++  have hD : (puncDisc:Set ℂ)⊆D := fun _ hz=>hz.1
++  apply lt_of_le_of_lt (dualNormSq_zeroSpace_mono puncDisc.isOpen hD)
++  let f := asTest dWin (confPushTest hJ ψ)
++  have hF : (f:ℂ→ℝ)=confPushTest hJ ψ := funext (asTest_apply_of_le hsub _)
++  rw [← hF,← points_diskWin]
++  exact ((diskWin_admissible f).1).2.2
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2CutPhysicalField.lean b/IGBlueprint/Lib/N21_2CutPhysicalField.lean
+new file mode 100644
+index 00000000..5791e005
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2CutPhysicalField.lean
+@@ -0,0 +1,119 @@
++import IGBlueprint.Lib.N21_2CutStoppedField
++import IGBlueprint.Lib.N21_2PhysicalStoppedGaussian
++import IGBlueprint.Lib.N21_2MeanRep
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 RMk LQGMetric
++
++def stoppedPhysical (p : Seed) (s : ℝ) (V : Window) (τ : PlaneRay→ℝ)
++    (x : PlaneRay×DiskField) : Fld V :=
++  shift (physicalAt p s V x) (normalHeight p ((x.1.inward s).W (τ x.1-s).toNNReal))
++
++def stoppedPhysicalMean (p : Seed) (s : ℝ) (V : Window) (τ : PlaneRay→ℝ)
++    (A : ((ℝ×ℝ)×Radial)×ℝ≥0→DiskField) (e : PlaneRay) : Fld V :=
++  stoppedPhysical p s V τ (e,A (((e.w s,e.v s),e.inward s),(τ e-s).toNNReal))
++
++theorem exists_plane_cut_physical_field (p : Seed) (hp : p.good) (s : ℝ)
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L)
++    {A : ((ℝ×ℝ)×Radial)×ℝ≥0→DiskField} (hA : Measurable A)
++    (hStop : ∀ {w v : ℝ},w-v∈Icc 0 (2*π) →
++        ∀ τ : Radial→ℝ≥0,RationalRecordStop (radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ)) τ →
++        let a := CircleWord.reciprocal w v p.ρ
++        GreenGiven (L a) (readSigma (L a) (fun x : DiskPair=>x.1.record a (τ x.1))) Prod.snd
++          (fun x=>A (((w,v),x.1),τ x.1)) (fun x=>x.1.residual (τ x.1)))
++    {E : Set ((ℝ×ℝ)×Radial)} (hE : MeasurableSet E)
++    (hAE : ∀ {w v : ℝ},w-v∈Icc 0 (2*π) →
++        ∀ᵐ r∂radial p.q (p.b/Real.sqrt p.q) (CircleWord.reciprocal w v p.ρ),((w,v),r)∈E)
++    (hSound : ∀ (u : ℝ×ℝ) (r : Radial), (u,r)∈E → r.valid → r.life=⊤ →
++        Continuous r.W ∧ (∀ i,Continuous (r.V i)) →
++        r.sealedMeans (CircleWord.reciprocal u.1 u.2 p.ρ) p.q p.b p.C (fun t=>A ((u,r),t)) ∧
++        ∀ φ : DiskTest,Continuous (fun t=>A ((u,r),t) φ))
++    {Q : Measure (PlaneRay×DiskField)} [IsProbabilityMeasure Q]
++    (hQ : Q.map Prod.fst=p.rayLaw)
++    (hG : Given Q (fun x=>x.1.record p.ρ s) (fun x=>(x.1.inward s,x.2)) (fun z=>L z.2.2))
++    {τ : PlaneRay→ℝ} (hτ : RecordStop p.rayLaw PlaneRay.past τ)
++    (V : Window) (hV : ∀ e : PlaneRay,e.generated→points V⊆e.exterior (s+1)) :
++    ∃ K : Kernel CutRec (Fld V),IsMarkovKernel K ∧
++      Given Q (fun x=>x.1.record p.ρ (s+(τ x.1-s).toNNReal)) (stoppedPhysical p s V τ) K ∧
++      (∀ᵐ x∂Q,
++        let t := (τ x.1-s).toNNReal
++        let H := x.1.record p.ρ (s+t)
++        let M := stoppedPhysicalMean p s V τ A x.1
++        (∀ φ : Test V,(K H).map (fun g=>g φ)=gaussianReal (M φ)
++          (greenCov (x.1.outside (s+t)) (asTest ⊤ φ) (asTest ⊤ φ)).toNNReal) ∧
++        ∀ k : ℤ,x.1.U (s+t)-fracTurn (x.1.U (s+t))=2*π*(k:ℝ) →
++          Represents M (x.1.outside (s+t)) (fun z=>x.1.mean p (s+t) z+(-k:ℤ)*p.r)) := by
++  obtain ⟨K,hK,hKG,hLaw⟩ := exists_plane_cut_stopped_field p hp s hL hA hStop hE hAE hQ hG hτ
++  letI := hK
++  obtain ⟨I,hIm,hI⟩ := exists_earlier_record_read p hp s
++  have hV' (e : PlaneRay) (he : e.generated) : points V⊆e.exterior s :=
++    (hV e he).trans (plane_exterior_antitone e (by linarith))
++  obtain ⟨F,hFm,hF⟩ := exists_cut_past_pull p hp s V hV'
++  let S (z : CutRec×DiskField) := shift (F (encodePlanePast (I z.1).1.2.1,z.2))
++    (normalHeight p (I z.1).2.2.2.w)
++  have hSm : Measurable S := measurable_shift_eval.comp (((measurable_normalHeight p).comp
++    (measurable_cw.comp (hIm.snd.snd.snd.comp measurable_fst))).prodMk
++    (hFm.comp ((measurable_encodePlanePast.comp (hIm.fst.snd.fst.comp measurable_fst)).prodMk measurable_snd)))
++  let K' := (Kernel.id ×ₖ K).map S
++  letI : IsMarkovKernel K' := Kernel.IsMarkovKernel.map _ hSm
++  have hK' (z : CutRec) : K' z=(K z).map (fun g=>S (z,g)) := by
++    ext B hB
++    rw [Kernel.map_apply _ hSm,Measure.map_apply hSm hB,Kernel.id_prod_apply' _ _ (hSm hB),
++      Measure.map_apply (show Measurable fun g=>S (z,g) from hSm.comp measurable_prodMk_left) hB]
++    rfl
++  let H (x : PlaneRay×DiskField) := x.1.record p.ρ (s+(τ x.1-s).toNNReal)
++  have hRead : ∀ᵐ x∂Q,∀ g : DiskField,S (H x,g)=stoppedPhysical p s V τ (x.1,g) := by
++    filter_upwards [ae_of_ae_map measurable_fst.aemeasurable (hQ.symm ▸ hI),
++      ae_of_ae_map measurable_fst.aemeasurable (hQ.symm ▸ hF)] with x hi hf g
++    unfold S H
++    rw [hi]
++    change shift (F (encodePlanePast (x.1.past s),g)) (normalHeight p ((radialCutRecord p ((τ x.1-s).toNNReal) (x.1.inward s)).2.2.w))=_
++    rw [hf]
++    rfl
++  have hG' : Given Q H (stoppedPhysical p s V τ) K' := by
++    apply RMk.given_congr (given_recode hKG measurable_id hSm K' (ae_of_all _ fun z=>(hK' z).symm))
++    · exact ae_of_all _ fun _=>rfl
++    · filter_upwards [hRead] with x hx
++      exact hx x.2
++  refine ⟨K',inferInstance,hG',?_⟩
++  have hGen := ae_of_ae_map measurable_fst.aemeasurable (hQ.symm ▸ (rayLaw_planeLaw p hp).2.1.mono fun _ h=>h.1)
++  filter_upwards [hLaw,hRead,hGen] with x hx hr he
++  let t := (τ x.1-s).toNNReal
++  let r := x.1.inward s
++  let M := A (((x.1.w s,x.1.v s),r),t)
++  have hExt : V≤physicalExterior x.1 s := by
++    change points V⊆points (physicalExterior x.1 s)
++    rw [points_physicalExterior he]
++    exact hV' x.1 he
++  let c := normalHeight p (r.W t)
++  have hRes (g : DiskField) :
++      restrictField V (shift (pullAdd (physicalExterior x.1 s) (x.1.jCoord s) (x.1.chartTerm p s) g) c)=
++        stoppedPhysical p s V τ (x.1,g) := by
++    rw [restrict_shift hExt,exterior_pull_restrict he p s hExt (by rw [points_physicalExterior he])];rfl
++  constructor
++  · intro φ
++    have hψ := physical_stopped_gaussian p he s t hx.2.1 (K (H x)) M hx.2.2.2.2 (asTest (physicalExterior x.1 s) φ) c
++    have hTest : asTest ⊤ (asTest (physicalExterior x.1 s) φ)=asTest ⊤ φ := by
++      ext z
++      rw [asTest_apply_of_le le_top,asTest_apply_of_le hExt,asTest_apply_of_le le_top]
++    rw [hTest] at hψ
++    have hEval (g : DiskField) : shift (pullAdd (physicalExterior x.1 s) (x.1.jCoord s) (x.1.chartTerm p s) g) c (asTest (physicalExterior x.1 s) φ)=
++        stoppedPhysical p s V τ (x.1,g) φ := by rw [← N2_3R.restrictField_apply hExt,hRes]
++    simp_rw [hEval] at hψ
++    change (K' (H x)).map _=_
++    rw [hK',Measure.map_map (measurable_distOn_apply φ) (show Measurable (fun g=>S (H x,g)) from hSm.comp measurable_prodMk_left)]
++    have hFun : (fun g : Fld V=>g φ) ∘ (fun g : DiskField=>S (H x,g))=(fun g=>stoppedPhysical p s V τ (x.1,g) φ) := by
++      funext g
++      exact congrArg (fun F : Fld V=>F φ) (hr g)
++    rw [hFun]
++    exact hψ
++  · intro k hk
++    have hS := hSound (x.1.w s,x.1.v s) r hx.1 hx.2.1 hx.2.2.1 hx.2.2.2.1
++    exact normalized_mean_represents p hp he s t hx.2.1 hS.1 hS.2 (hV x.1 he) k hk
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2EntranceTestCutoff.lean b/IGBlueprint/Lib/N21_2EntranceTestCutoff.lean
+new file mode 100644
+index 00000000..71db94c7
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2EntranceTestCutoff.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N21_2AwayDualNorm
++import IGBlueprint.Lib.N21_2WPZeroMass
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 LQGMetric
++
++/-- The logarithmic cutoff is a compactly supported smooth test away
++from the entrance point. -/
++def planeCutTest (φ : PlaneTest) (R : ℝ) (hR : 0<R) : PlaneTest :=
++  ⟨fun z=>logCutoff 0 (R/4) R z*φ z,
++    (contDiff_logCutoff 0 (by positivity) (by linarith)).mul φ.contDiff,
++    φ.hasCompactSupport.mul_left,by simp [points]⟩
++
++theorem planeCutTest_away (φ : PlaneTest) (R : ℝ) (hR : 0<R) :
++    (0:ℂ)∉tsupport (planeCutTest φ R hR) := by
++  refine (notMem_tsupport_iff_eventuallyEq.2 ?_)
++  filter_upwards [ball_mem_nhds (0:ℂ) (show 0<2*(R/4) by positivity)] with z hz
++  have hz' : ‖z-0‖≤2*(R/4) := by rw [← dist_eq_norm];exact hz.le
++  change logCutoff 0 (R/4) R z*φ z=0
++  rw [bubbleCutoff_logCutoff_eq_zero _ (by positivity) (by linarith) hz',zero_mul]
++
++theorem planeNearTest_support (φ : PlaneTest) (R : ℝ) (hR : 0<R) :
++    tsupport (φ-planeCutTest φ R hR : PlaneTest)⊆closedBall 0 R := by
++  apply closure_minimal _ isClosed_closedBall
++  intro z hz
++  by_contra hn
++  have hnorm : R≤‖z-0‖ := by rw [← dist_eq_norm];exact (not_le.1 hn).le
++  have h : (φ-planeCutTest φ R hR : PlaneTest) z=0 := by
++    change φ z-logCutoff 0 (R/4) R z*φ z=0
++    rw [bubbleCutoff_logCutoff_eq_one _ (by positivity) (by linarith) hnorm,one_mul,sub_self]
++  exact hz h
++
++theorem planeNearTest_bound (φ : PlaneTest) (R : ℝ) (hR : 0<R)
++    {B : ℝ} (hB : ∀ z,|φ z|≤B) :
++    ∀ z,|(φ-planeCutTest φ R hR : PlaneTest) z|≤B := by
++  intro z
++  have hχ := bubbleCutoff_logCutoff_mem_Icc 0 (R/4) R z
++  change |φ z-logCutoff 0 (R/4) R z*φ z|≤B
++  rw [show φ z-logCutoff 0 (R/4) R z*φ z=(1-logCutoff 0 (R/4) R z)*φ z by ring,abs_mul,abs_of_nonneg (sub_nonneg.2 hχ.2)]
++  exact (mul_le_of_le_one_left (abs_nonneg _) (by linarith [hχ.1])).trans (hB z)
++
++theorem planeTest_positive_split (φ : PlaneTest) (R : ℝ) (hR : 0<R) :
++    testMeasPos φ=testMeasPos (planeCutTest φ R hR)+testMeasPos (φ-planeCutTest φ R hR : PlaneTest) := by
++  unfold testMeasPos
++  rw [← withDensity_add_left ((planeCutTest φ R hR).continuous.measurable.ennreal_ofReal)]
++  congr 1
++  funext z
++  change ENNReal.ofReal (φ z)=ENNReal.ofReal (logCutoff 0 (R/4) R z*φ z)+
++    ENNReal.ofReal (φ z-logCutoff 0 (R/4) R z*φ z)
++  have hχ := bubbleCutoff_logCutoff_mem_Icc 0 (R/4) R z
++  by_cases hz : 0≤φ z
++  · rw [← ENNReal.ofReal_add (mul_nonneg hχ.1 hz) (by nlinarith [mul_le_mul_of_nonneg_right hχ.2 hz])]
++    congr 1
++    ring
++  · have h := le_of_not_ge hz
++    rw [ENNReal.ofReal_eq_zero.2 h,ENNReal.ofReal_eq_zero.2 (mul_nonpos_of_nonneg_of_nonpos hχ.1 h),
++      ENNReal.ofReal_eq_zero.2 (by nlinarith [mul_le_mul_of_nonpos_right hχ.2 h]),add_zero]
++
++end IGBlueprint.Lib.N21_2

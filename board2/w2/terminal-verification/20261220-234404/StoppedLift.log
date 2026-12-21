@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.stopped_transition_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.logTerm_limit_of_alive' depends on axioms: [propext, Classical.choice, Quot.sound]

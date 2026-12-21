@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N30_1RayLoops.isJordanCurve_image_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N30_1RayLoops.pt_mem_unboundedComp_of_jordanOut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1RestrictedMix.lintegral_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RestrictedMix.given_branch_mix' depends on axioms: [propext, Classical.choice, Quot.sound]

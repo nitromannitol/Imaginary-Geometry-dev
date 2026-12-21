@@ -1,0 +1,5 @@
+import IGBlueprint.Lib.N22_1CompletedCenterRead
+#print axioms IGBlueprint.Lib.N22_1.completedAbsoluteCenter
+#print axioms IGBlueprint.Lib.N22_1.continuous_completedAbsoluteCenter
+#print axioms IGBlueprint.Lib.N22_1.measurable_completedAbsoluteCenter
+#print axioms IGBlueprint.Lib.N22_1.completedAbsoluteCenter_increment

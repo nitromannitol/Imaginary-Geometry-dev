@@ -1,0 +1,18 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:17:50: error: unknown namespace `IGBlueprint.Lib.WinCanon`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:24:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:32:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:42:4: error(lean.unknownIdentifier): Unknown identifier `ae_radial_window_geometry_full`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:44:33: error(lean.unknownIdentifier): Unknown identifier `exists_rat_avoids_two`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1AntipodalSlit.lean:44:9: error: Tactic `rcases` failed: `x✝ : ?m.130` is not an inductive datatype
+'IGBlueprint.Lib.N28_1AntipodalSlit.ae_antipodal_slit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1AntipodalSlit.ae_antipodal_gap_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

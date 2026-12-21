@@ -1,0 +1,59 @@
+[ig-lead 4636dada] Verify deterministic initial coordinates and centered point observable.
+ Date: Sat Dec 19 22:00:48 2026 -0500
+ 1 file changed, 50 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskPointInitial.lean
+[ig-lead 4d5b7a9a] Prove local survivor martingales and their exact disk bump predictable sums.
+ Date: Sat Dec 19 22:03:10 2026 -0500
+ 2 files changed, 308 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskPointBumpSum.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskPointLocal.lean
+[ig-lead 71800618] Identify bump stochastic limits by countable compact survivor exhaustion.
+ Date: Sat Dec 19 22:06:22 2026 -0500
+ 2 files changed, 99 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskPointExhaust.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskPointIdentify.lean
+[ig-lead 7506fc23] Prove the full survivor profile and common sealed mean at every live time.
+ Date: Sat Dec 19 22:11:01 2026 -0500
+ 3 files changed, 245 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskCommonSealed.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskSurvivorBumpAE.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskSurvivorProfile.lean
+[ig-lead 6de1f912] Verify rechart test transport of fields, Poisson factors and harmonic mean.
+ Date: Sat Dec 19 22:14:25 2026 -0500
+ 1 file changed, 108 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartChart.lean
+[ig-lead b7e3ac06] Glue the two disk faces along the prescribed crosscut parameter.
+ Date: Sat Dec 19 22:02:26 2026 -0500
+ 2 files changed, 317 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4DiskTube.lean
+ create mode 100644 IGBlueprint/Lib/N5_4Parametrize.lean
+[ig-lead 1fda1d75] Construct a buffered Jordan disk with both endpoint collars.
+ Date: Sat Dec 19 22:04:00 2026 -0500
+ 2 files changed, 267 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4BufferedTube.lean
+ create mode 100644 IGBlueprint/Lib/N5_4Strip.lean
+[ig-lead b995275f] Construct a Jordan corridor for each prescribed half-plane crosscut.
+ Date: Sat Dec 19 22:09:51 2026 -0500
+ 2 files changed, 207 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_4ActualCorridor.lean
+ create mode 100644 IGBlueprint/Lib/N5_4CorridorGeometry.lean
+[ig-lead 12cc0f8c] Pull finite force thresholds into pocket coordinates.
+ Date: Sat Dec 19 22:06:27 2026 -0500
+ 1 file changed, 111 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3GeneralPocketWord.lean
+[ig-lead d818a9a1] Paste left pocket curves for holders touching either shore.
+ Date: Sat Dec 19 22:06:40 2026 -0500
+ 1 file changed, 588 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3GeneralPaste.lean
+[ig-lead b05dc5b7] Construct the legal force word of a genuine pocket.
+ Date: Sat Dec 19 22:13:58 2026 -0500
+ 1 file changed, 263 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PocketWordAssemble.lean
+[ig-lead 7a67f8ee] Normalize holder words while preserving their component laws.
+ Date: Sat Dec 19 22:14:00 2026 -0500
+ 1 file changed, 48 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3NormalizedHolder.lean
+[ig-lead 8b16b7f8] Make the general countable pocket paste measurable.
+ Date: Sat Dec 19 22:14:02 2026 -0500
+ 1 file changed, 56 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3GeneralSample.lean

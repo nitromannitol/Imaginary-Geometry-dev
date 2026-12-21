@@ -1,0 +1,51 @@
+[ig-lead 1b9cc907] Identify random-test tail means and conditional Gaussian field laws.
+ Date: Sat Dec 19 23:12:41 2026 -0500
+ 8 files changed, 596 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartFieldFiber.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartParamEval.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartParamFiber.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartReadEq.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartTailMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartTestBound.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartGivenFiber.lean
+ create mode 100644 IGBlueprint/Lib/N21_1RestartIndicator.lean
+[ig-lead e569fa44] Sew the stochastic mean through the actual random rechart test.
+ Date: Sat Dec 19 23:16:56 2026 -0500
+ 5 files changed, 339 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartFixedTail.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartMeanAt.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartParamConv.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartRandomTest.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartTailLimit.lean
+[ig-lead 615b5625] Construct the conditional law in one sampled holder order.
+ Date: Sat Dec 19 23:07:35 2026 -0500
+ 1 file changed, 90 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3SampledOrder.lean
+[ig-lead 21d16ebe] Construct a jointly measurable actual holder reconstruction.
+ Date: Sat Dec 19 23:10:30 2026 -0500
+ 1 file changed, 223 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3RandomHolderPaste.lean
+[ig-lead 1830a028] Identify the sampled pair law by holder rectangles.
+ Date: Sat Dec 19 23:14:24 2026 -0500
+ 1 file changed, 79 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PairOrder.lean
+[ig-lead 27ea5537] Transport word field laws by their constant height difference.
+ Date: Sat Dec 19 23:14:32 2026 -0500
+ 1 file changed, 44 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3FieldShift.lean
+[ig-lead fc0ad160] Construct both actual field and second-path sampling orders.
+ Date: Sat Dec 19 23:15:05 2026 -0500
+ 1 file changed, 44 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3SampledBoth.lean
+[ig-lead 9c40c5e6] Derive the raywise level-line rectangle from the reviewed Wang Wu carrier.
+ Date: Sat Dec 19 23:15:10 2026 -0500
+ 1 file changed, 97 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3LevelRectangle.lean
+[ig-lead 1ece4da7] Construct the conditional product for independent coordinate kernels.
+ Date: Sat Dec 19 23:21:45 2026 -0500
+ 1 file changed, 129 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3IndependentKernel.lean
+[ig-lead 970be228] Reduce the frozen two-angle assertion to the full sampled joint law.
+ Date: Sat Dec 19 23:21:52 2026 -0500
+ 1 file changed, 127 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3FullLawReduction.lean

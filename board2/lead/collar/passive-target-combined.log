@@ -1,0 +1,14 @@
+lq: slot 1 02:23Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/PassiveTargetCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/PassiveTargetCombined.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-022306-3831706-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/PassiveTargetCombined.lean:167:4: error: Tactic `apply` failed: could not unify the conclusion of `@EqOn.image_eq`
+  ?f₁ '' ?s = ?f₂ '' ?s
+with the goal
+  (fun x => Sec7.targetChange a (localCoord A.embed x)) '' points N.outer.inside = ⇑e '' E
+
+Note: The full type of `@EqOn.image_eq` is
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/PassiveTargetCombined.lean:177:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⇑(affHomeo ?m.158 ?hr ?m.159) '' (QuantumZipper.H \ ?A)
+in the target expression
+  H \ ⇑e '' E = ⇑e '' (H \ E)
+
+N : Nest

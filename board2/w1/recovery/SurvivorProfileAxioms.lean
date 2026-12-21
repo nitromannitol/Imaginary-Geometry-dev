@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N21_1DiskSurvivorProfile
+#print axioms IGBlueprint.Lib.N21_1Pair.ae_disk_survivor_of_bumps

@@ -1,0 +1,22 @@
+import IGBlueprint.Lib.N21_2AnchorRestrict
+#print axioms IGBlueprint.Lib.N21_2.shift_apply_window
+#print axioms IGBlueprint.Lib.N21_2.shift_zero_window
+#print axioms IGBlueprint.Lib.N21_2.shift_shift_window
+#print axioms IGBlueprint.Lib.N21_2.fieldCongr_equivalence_window
+#print axioms IGBlueprint.Lib.N21_2.reduce_eq_iff_window
+#print axioms IGBlueprint.Lib.N21_2.anchorField_mem
+#print axioms IGBlueprint.Lib.N21_2.anchorField_unique
+#print axioms IGBlueprint.Lib.N21_2.anchorField_congr
+#print axioms IGBlueprint.Lib.N21_2.anchorLift_reduce
+#print axioms IGBlueprint.Lib.N21_2.reduce_anchorLift
+#print axioms IGBlueprint.Lib.N21_2.measurable_anchorField
+#print axioms IGBlueprint.Lib.N21_2.measurable_anchorLift
+#print axioms IGBlueprint.Lib.N21_2.mass_asTest
+#print axioms IGBlueprint.Lib.N21_2.restrict_shift
+#print axioms IGBlueprint.Lib.N21_2.anchorField_restrict
+#print axioms IGBlueprint.Lib.N21_2.unitTest_mass_of_exists
+#print axioms IGBlueprint.Lib.N21_2.rep_spec_window
+#print axioms IGBlueprint.Lib.N21_2.rep_reduce_window
+#print axioms IGBlueprint.Lib.N21_2.character_reduce_window
+#print axioms IGBlueprint.Lib.N21_2.measurable_rep_window
+#print axioms IGBlueprint.Lib.N21_2.part_reduce

@@ -1,0 +1,18 @@
+[ig-lead 906836a0] Exhaust the actual launch comparison and read its common reference mean
+ Date: Sun Dec 20 06:25:35 2026 -0500
+ 13 files changed, 1135 insertions(+), 24 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDomainWeightData.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientInitialMeanDilation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLaunchGlobalMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientMeanLocalIntegrability.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointReferenceRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordPointTarget.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceActiveDilation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceActiveRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceLawExists.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestPairingIntegrable.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedTargetIntegrability.lean
+[ig-lead 2ff877a9] Identify the global radial gap and driver equations from the actual center.
+ Date: Sun Dec 20 06:21:53 2026 -0500
+ 1 file changed, 80 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3GoodGap.lean

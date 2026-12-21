@@ -1,0 +1,12 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N35_2Coincident	IGBlueprint.Lib.N35_2.coincident_radial_map	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Coincident	IGBlueprint.Lib.N35_2.coincident_tip_convergence	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.gapDecrease	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.intervalIntegrable_gapDecrease	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.ae_gapDecrease_nonneg	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.gap_separation_primitive	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2GapVariation	IGBlueprint.Lib.N35_2.radial_weighted_gapDecrease	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2WeightedDecrease	IGBlueprint.Lib.N35_2.weighted_decrease_bound	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ActiveStageMean	IGBlueprint.Lib.N4_1.active_stage_mean_read	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1CommonInitialOuter	IGBlueprint.Lib.N4_1.common_initial_chart_outer	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ActualPairBoundary	IGBlueprint.Lib.N4_1.actual_pair_mean_boundary	propext, Classical.choice, Quot.sound	strict

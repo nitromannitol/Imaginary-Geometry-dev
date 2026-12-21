@@ -1,0 +1,495 @@
+commit e70f54ed7f49fc21b2113fa27ff7f2902104b12e
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 07:10:34 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 07:10:34 2026 -0500
+
+    Recover canonical marks from the common ray law and prove the conditional mean projection and Fourier separation tools.
+
+diff --git a/IGBlueprint/Lib/N21_3CanonicalRead.lean b/IGBlueprint/Lib/N21_3CanonicalRead.lean
+new file mode 100644
+index 00000000..a19b0869
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CanonicalRead.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N21_3CanonicalUnique
++import IGBlueprint.Lib.N21_3AngleLaw
++import IGBlueprint.Lib.N21_2PlaneCode
++import IGBlueprint.Lib.N21_2Canonical
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N21_2
++
++def restoredGap (e : PlaneRay) (t : ℝ) : ℝ :=
++  (markMap t (e.unmarked t) t).2.1
++
++theorem measurable_restoredGap : Measurable restoredGap :=
++  Measurable.of_eval fun t=>
++    (((measurable_pi_apply t).comp ((measurable_markMap t).comp (measurable_unmarked t))).snd.fst)
++
++def restoreCanonicalMark (e : PlaneRay) : PlaneRay :=
++  decodePlane (encodeRealPath e.U,encodeRealPath (restoredGap e),
++    encodeRealPath (fun t=>(e.η t).re),encodeRealPath (fun t=>(e.η t).im))
++
++theorem measurable_restoreCanonicalMark : Measurable restoreCanonicalMark :=
++  measurable_decodePlane.comp ((measurable_encodeRealPath.comp N20_0.measurable_planeU).prodMk
++    ((measurable_encodeRealPath.comp measurable_restoredGap).prodMk
++      ((measurable_encodeRealPath.comp (Measurable.of_eval fun t=>Complex.measurable_re.comp
++        ((measurable_pi_apply t).comp N20_0.measurable_planeη))).prodMk
++        (measurable_encodeRealPath.comp (Measurable.of_eval fun t=>Complex.measurable_im.comp
++        ((measurable_pi_apply t).comp N20_0.measurable_planeη))))))
++
++theorem restoredGap_forget (e : PlaneRay) : restoredGap e.forget=restoredGap e := rfl
++
++theorem restoreCanonicalMark_forget (e : PlaneRay) : restoreCanonicalMark e.forget=restoreCanonicalMark e := rfl
++
++theorem restoreCanonicalMark_eq {e : PlaneRay} (he : e∈N20_0.planeCont)
++    (hX : ∀ c,PassiveFrom e.U e.X c) : restoreCanonicalMark e=e := by
++  have hgap : restoredGap e=e.X := by
++    funext t
++    unfold restoredGap
++    rw [markMap_unmarked he.1.1 hX t]
++    simp [PlaneRay.past]
++  unfold restoreCanonicalMark
++  rw [hgap]
++  exact decodePlane_encode he
++
++theorem restoreCanonicalMark_driver {e : PlaneRay} (hU : Continuous e.U) :
++    (restoreCanonicalMark e).U=e.U := decodeRealPath_encode hU
++
++theorem restoreCanonicalMark_tip {e : PlaneRay} (hη : Continuous e.η) :
++    (restoreCanonicalMark e).η=e.η := by
++  unfold restoreCanonicalMark decodePlane
++  have hre : Continuous (fun t=>(e.η t).re) := Complex.continuous_re.comp hη
++  have him : Continuous (fun t=>(e.η t).im) := Complex.continuous_im.comp hη
++  simp only [decodeRealPath_encode hre,decodeRealPath_encode him,Complex.re_add_im]
++
++/-- Canonical marks are restored from the unmarked whole-plane ray law,
++using the canonical reference read and deterministic passive uniqueness. -/
++theorem ae_restoreCanonicalMark {p : Seed} (hp : p.good) {J K : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (hK : PlanePrescription p K)
++    (hKray : K.map Prod.fst=p.rayLaw) (hC : ∀ᵐ x∂J,x.1.canonical) :
++    (fun x : PlanePair p=>restoreCanonicalMark x.1.forget)=ᵐ[J] Prod.fst := by
++  have hreference : (fun e=>restoreCanonicalMark e.forget)=ᵐ[p.rayLaw] id := by
++    filter_upwards [ae_passive p hp,(rayLaw_planeLaw p hp).2.1] with e he hg
++    rw [restoreCanonicalMark_forget]
++    exact restoreCanonicalMark_eq ⟨N20_0.continuous_of_generated hg.1,hg.2.1⟩ he.2
++  have hforget := (actual_ray_law_eq hp hJ hK).2
++  have hmap : J.map (fun x=>restoreCanonicalMark x.1.forget)=p.rayLaw := by
++    have h := congrArg (Measure.map restoreCanonicalMark) hforget
++    change Measure.map restoreCanonicalMark (J.map (PlaneRay.forget ∘ Prod.fst))=Measure.map restoreCanonicalMark (K.map (PlaneRay.forget ∘ Prod.fst)) at h
++    rw [Measure.map_map measurable_restoreCanonicalMark (measurable_forget.comp measurable_fst),
++      Measure.map_map measurable_restoreCanonicalMark (measurable_forget.comp measurable_fst)] at h
++    change J.map (fun x=>restoreCanonicalMark x.1.forget)=K.map ((fun e=>restoreCanonicalMark e.forget) ∘ Prod.fst) at h
++    change J.map (fun x=>restoreCanonicalMark x.1.forget)=K.map ((restoreCanonicalMark ∘ PlaneRay.forget) ∘ Prod.fst) at h
++    rw [← Measure.map_map (measurable_restoreCanonicalMark.comp measurable_forget) measurable_fst,hKray,
++      show restoreCanonicalMark ∘ PlaneRay.forget=(fun e=>restoreCanonicalMark e.forget) from rfl,Measure.map_congr hreference,Measure.map_id] at h
++    exact h
++  have hCr : ∀ᵐ x∂J,(restoreCanonicalMark x.1.forget).canonical :=
++    ae_of_ae_map ((measurable_restoreCanonicalMark.comp measurable_forget).comp measurable_fst).aemeasurable
++      (hmap.symm ▸ rayLaw_canonical p hp)
++  filter_upwards [hJ.2.2.1,hC,hCr] with x hx hc hcr
++  rw [restoreCanonicalMark_forget] at hcr ⊢
++  have hcont := admissible_cont hx
++  have hU := restoreCanonicalMark_driver hcont.1.1
++  have hη := restoreCanonicalMark_tip hcont.1.2
++  have hX := canonical_separator_unique hcr hc hU
++  generalize hE : restoreCanonicalMark x.1=e at *
++  generalize hF : x.1=f at *
++  cases e;cases f
++  simp only [PlaneRay.mk.injEq] at *
++  exact ⟨hU,hX,hη⟩
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3FourierWeights.lean b/IGBlueprint/Lib/N21_3FourierWeights.lean
+new file mode 100644
+index 00000000..94cb44d2
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3FourierWeights.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N21_3Wrap
++import IGBlueprint.Lib.N24_4Determine
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint.Lib.N24_4
++
++/-- A real integrable weight is invisible to a circle observation if all its
++weighted Fourier coefficients vanish. -/
++theorem circle_weight_zero {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {r : ℝ} [Fact (0<r)] {F : Ω→AddCircle r} (hF : Measurable F)
++    {w : Ω→ℝ} (hw : Integrable w P)
++    (h : ∀ n : ℤ,(∫ x,fourier n (F x)*(w x:ℂ) ∂P)=0)
++    {A : Set (AddCircle r)} (hA : MeasurableSet A) :
++    ∫ x in F ⁻¹' A,w x ∂P=0 := by
++  let μ := P.withDensity fun x=>ENNReal.ofReal (w x+|w x|)
++  let ν := P.withDensity fun x=>ENNReal.ofReal |w x|
++  haveI : IsFiniteMeasure μ := isFiniteMeasure_withDensity_ofReal (hw.add hw.abs).2
++  haveI : IsFiniteMeasure ν := isFiniteMeasure_withDensity_ofReal hw.abs.2
++  have h0 (x : Ω) : 0≤w x+|w x| := by linarith [neg_le_abs (w x)]
++  have key (g : Ω→ℂ) (hg : Measurable g) (hb : ∀ x,‖g x‖≤1) :
++      (∫ x,g x ∂μ)=(∫ x,g x*(w x:ℂ) ∂P)+∫ x,g x ∂ν := by
++    rw [show μ=P.withDensity _ from rfl,show ν=P.withDensity _ from rfl,
++      weighted_integral (w:=fun x=>w x+|w x|) (hw.add hw.abs) h0,weighted_integral (w:=fun x=>|w x|) hw.abs (fun _=>abs_nonneg _) ]
++    simp only [Complex.ofReal_add,mul_add]
++    exact integral_add (hw.ofReal.bdd_mul hg.aestronglyMeasurable (.of_forall hb))
++      (hw.abs.ofReal.bdd_mul hg.aestronglyMeasurable (.of_forall hb))
++  have he : μ.map F=ν.map F := by
++    apply measure_eq_of_fourier
++    intro n
++    rw [integral_map hF.aemeasurable (fourier n).continuous.aestronglyMeasurable,
++      integral_map hF.aemeasurable (fourier n).continuous.aestronglyMeasurable,
++      key (fun x=>fourier n (F x)) ((fourier n).continuous.measurable.comp hF) (fun x=>by simp),h n,zero_add]
++  let g (x : Ω) : ℂ := A.indicator (fun _=>1) (F x)
++  have hg : Measurable g := (measurable_const.indicator hA).comp hF
++  have hb (x : Ω) : ‖g x‖≤1 := by by_cases hx : F x∈A <;> simp [g,hx]
++  have hk := key g hg hb
++  have hEq : (∫ x,g x ∂μ)=∫ x,g x ∂ν := by
++    rw [← integral_map hF.aemeasurable (measurable_const.indicator hA).aestronglyMeasurable,
++      ← integral_map hF.aemeasurable (measurable_const.indicator hA).aestronglyMeasurable,he]
++  have hz : (∫ x,g x*(w x:ℂ) ∂P)=0 := by rw [hEq] at hk;exact add_right_cancel (hk.symm.trans (zero_add _).symm)
++  have hg' : (fun x=>g x*(w x:ℂ))=(F ⁻¹' A).indicator (fun x=>(w x:ℂ)) := by
++    funext x
++    by_cases hx : F x∈A <;> simp [g,hx]
++  rw [hg',integral_indicator (hF hA)] at hz
++  change (∫ x,(w x:ℂ) ∂P.restrict (F ⁻¹' A))=0 at hz
++  have hcast := Complex.ofRealCLM.integral_comp_comm (μ:=P.restrict (F ⁻¹' A)) (φ:=w) hw.integrableOn
++  simp only [Complex.ofRealCLM_apply] at hcast
++  rw [hz] at hcast
++  exact Complex.ofReal_eq_zero.mp hcast.symm
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3IntegralPi.lean b/IGBlueprint/Lib/N21_3IntegralPi.lean
+new file mode 100644
+index 00000000..6a7d0e9e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3IntegralPi.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N21_3Wrap
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++
++theorem integral_zero_of_piSystem {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {w : Ω→ℝ} (hw : Integrable w P) {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
++    {S : Set (Set Ω)} (hgen : G=MeasurableSpace.generateFrom S) (hpi : IsPiSystem S)
++    (huniv : univ∈S) (h : ∀ A∈S, ∫ x in A,w x ∂P=0)
++    {A : Set Ω} (hA : MeasurableSet[G] A) : ∫ x in A,w x ∂P=0 := by
++  refine MeasurableSpace.induction_on_inter (m:=G) (C:=fun B _=>∫ x in B,w x ∂P=0)
++    hgen hpi (by simp) h ?_ ?_ A hA
++  · intro B hB hzero
++    have htotal : ∫ x,w x ∂P=0 := by simpa using h univ huniv
++    rw [setIntegral_compl (hG _ hB) hw,htotal,hzero,sub_zero]
++  · intro B hd hBm hzero
++    rw [integral_iUnion (fun i=>hG _ (hBm i)) hd hw.integrableOn]
++    simp_rw [hzero]
++    simp
++
++theorem generated_intersections {Ω : Type} (G H : MeasurableSpace Ω) :
++    G⊔H=MeasurableSpace.generateFrom {A : Set Ω | ∃ B C,MeasurableSet[G] B ∧ MeasurableSet[H] C ∧ A=B∩C} := by
++  apply le_antisymm
++  · apply sup_le
++    · intro B hB
++      exact MeasurableSpace.measurableSet_generateFrom ⟨B,univ,hB,MeasurableSet.univ,by simp⟩
++    · intro C hC
++      exact MeasurableSpace.measurableSet_generateFrom ⟨univ,C,MeasurableSet.univ,hC,by simp⟩
++  · apply MeasurableSpace.generateFrom_le
++    rintro _ ⟨B,C,hB,hC,rfl⟩
++    exact ((show G ≤ G⊔H from le_sup_left) _ hB).inter ((show H ≤ G⊔H from le_sup_right) _ hC)
++
++theorem isPiSystem_intersections {Ω : Type} (G H : MeasurableSpace Ω) :
++    IsPiSystem {A : Set Ω | ∃ B C,MeasurableSet[G] B ∧ MeasurableSet[H] C ∧ A=B∩C} := by
++  rintro _ ⟨B,C,hB,hC,rfl⟩ _ ⟨D,E,hD,hE,rfl⟩ _
++  exact ⟨B∩D,C∩E,hB.inter hD,hC.inter hE,by ext x; simp only [mem_inter_iff]; tauto⟩
++
++theorem condExp_eq_of_intersections {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsFiniteMeasure P] {G H : MeasurableSpace Ω} (hG : G ≤ mΩ) (hH : H ≤ mΩ)
++    {v w : Ω→ℝ} (hv : Integrable v P) (hw : Integrable w P) (hwm : StronglyMeasurable[G] w)
++    (h : ∀ B C,MeasurableSet[G] B→MeasurableSet[H] C→∫ x in B∩C,(v x-w x) ∂P=0) :
++    P[v|G⊔H]=ᵐ[P] w := by
++  symm
++  refine ae_eq_condExp_of_forall_setIntegral_eq (sup_le hG hH) hv
++    (fun _ _ _=>hw.integrableOn) (fun A hA _=>?_) (hwm.mono le_sup_left).aestronglyMeasurable
++  have hz : ∫ x in A,(v x-w x) ∂P=0 :=
++    @integral_zero_of_piSystem Ω mΩ P (fun x=>v x-w x) (hv.sub hw) (G⊔H) (sup_le hG hH) _ (generated_intersections G H)
++      (isPiSystem_intersections G H) ⟨univ,univ,MeasurableSet.univ,MeasurableSet.univ,by simp⟩
++      (by rintro _ ⟨B,C,hB,hC,rfl⟩;exact h B C hB hC) A hA
++  rw [integral_sub hv.integrableOn hw.integrableOn,sub_eq_zero] at hz
++  exact hz.symm
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3MappedMean.lean b/IGBlueprint/Lib/N21_3MappedMean.lean
+new file mode 100644
+index 00000000..6ff0b6da
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3MappedMean.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Lib.N21_3TestMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint
++
++/-- Two observed conditional expectations with nested records transport
++their tower identity to the common law of the observations. -/
++theorem mapped_mean_tower {Ω Y H E : Type} [MeasurableSpace Ω] [MeasurableSpace Y]
++    [MeasurableSpace H] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
++    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
++    {P : Measure Ω} [IsFiniteMeasure P] {R : Ω→Y} (hR : Measurable R)
++    {F G : Y→H} (hF : Measurable F) (hG : Measurable G)
++    (hle : observed F≤observed G)
++    {X : Ω→E} (hX : Integrable X P) {a b : H→E}
++    (ha : Measurable a) (hb : Measurable b)
++    (hae : P[X|readSigma P (F ∘ R)]=ᵐ[P] a ∘ F ∘ R)
++    (hbe : P[X|readSigma P (G ∘ R)]=ᵐ[P] b ∘ G ∘ R) :
++    (P.map R)[b ∘ G|readSigma (P.map R) F]=ᵐ[P.map R] a ∘ F := by
++  let Q := P.map R
++  haveI : IsFiniteMeasure Q := Measure.isFiniteMeasure_map P R
++  have hp : Integrable (a ∘ F ∘ R) P := integrable_condExp.congr hae
++  have hq : Integrable (b ∘ G ∘ R) P := integrable_condExp.congr hbe
++  have hpa : Integrable (a ∘ F) Q :=
++    (integrable_map_measure (ha.comp hF).aestronglyMeasurable hR.aemeasurable).2 hp
++  have hqb : Integrable (b ∘ G) Q :=
++    (integrable_map_measure (hb.comp hG).aestronglyMeasurable hR.aemeasurable).2 hq
++  have hAm : Measurable[readSigma Q F] (a ∘ F) :=
++    measurable_readSigma Q ha (ha.comp hF) (fun _=>rfl)
++  have hle' : observed (F ∘ R)≤observed (G ∘ R) := by
++    rw [observed,observed,← MeasurableSpace.comap_comp,← MeasurableSpace.comap_comp]
++    exact MeasurableSpace.comap_mono hle
++  symm
++  refine ae_eq_condExp_of_forall_setIntegral_eq (readSigma_le Q F) hqb
++    (fun _ _ _=>hpa.integrableOn) (fun A hA _=>?_) hAm.aestronglyMeasurable
++  obtain ⟨B,hB,hAB⟩ := known_of_readSigma Q F hA
++  have hAB' : A=ᵐ[Q] B := hAB.mono fun _ h=>propext h
++  obtain ⟨C,hC,rfl⟩ := hB
++  have hC' : MeasurableSet[readSigma P (F ∘ R)] (R ⁻¹' (F ⁻¹' C)) := by
++    exact MeasurableSpace.measurableSet_generateFrom
++      ⟨hR (hF hC),_,⟨C,hC,rfl⟩,ae_of_all _ fun _=>Iff.rfl⟩
++  rw [setIntegral_congr_set hAB',setIntegral_congr_set hAB',
++    setIntegral_map (hF hC) hpa.aestronglyMeasurable hR.aemeasurable,
++    setIntegral_map (hF hC) hqb.aestronglyMeasurable hR.aemeasurable]
++  change (∫ x in R ⁻¹' (F ⁻¹' C),(a ∘ F ∘ R) x ∂P)=(∫ x in R ⁻¹' (F ⁻¹' C),(b ∘ G ∘ R) x ∂P)
++  rw [integral_congr_ae (ae_restrict_of_ae hae.symm),
++    integral_congr_ae (ae_restrict_of_ae hbe.symm),
++    setIntegral_condExp (readSigma_le P (F ∘ R)) hX hC',
++    setIntegral_condExp (readSigma_le P (G ∘ R)) hX ((readSigma_mono P hle') _ hC')]
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3TwistedProjection.lean b/IGBlueprint/Lib/N21_3TwistedProjection.lean
+new file mode 100644
+index 00000000..12b8bca3
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3TwistedProjection.lean
+@@ -0,0 +1,59 @@
++import IGBlueprint.Lib.N21_3PlaneTwistedMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++
++/-- Project a twisted first moment through an additional observation which
++still determines the conditional character and the covariance term. -/
++theorem condExp_project_twist {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {G H : MeasurableSpace Ω} (hGH : G≤H) (hH : H ≤ mΩ)
++    {X : Ω→ℝ} (hX : Integrable X P) {Y : Ω→ℂ} (hY : Integrable Y P)
++    {Z C : Ω→ℂ} (hZ : StronglyMeasurable[G] Z) (hC : StronglyMeasurable[G] C)
++    (hZb : ∀ᵐ x∂P,‖Z x‖≤1)
++    (h : P[Y|H]=ᵐ[P] fun x=> Z x*(I*(P[X|H] x:ℂ))-C x) :
++    P[Y|G]=ᵐ[P] fun x=>Z x*(I*(P[X|G] x:ℂ))-C x := by
++  have hG := hGH.trans hH
++  have hZm := hZ.mono hG
++  let W (x : Ω) := Z x*I
++  have hW : StronglyMeasurable[G] W := hZ.mul_const I
++  have hWb : ∀ᵐ x∂P,‖W x‖≤1 := by
++    filter_upwards [hZb] with x hx
++    simpa [W,norm_mul] using hx
++  let M := P[X|H]
++  have hMi : Integrable M P := integrable_condExp
++  have hMW : Integrable (fun x=>Z x*(I*(M x:ℂ))) P := by
++    have hI : Integrable (fun x=>I*(M x:ℂ)) P :=
++      (Complex.ofRealCLM.integrable_comp hMi).const_mul _
++    exact hI.bdd_mul hZm.aestronglyMeasurable hZb
++  have hCint : Integrable C P := by
++    apply (hMW.sub (integrable_condExp (μ:=P) (m:=H) (f:=Y))).congr
++    filter_upwards [h] with x hx
++    simp only [Pi.sub_apply,M,hx]
++    ring
++  have hEq : (fun x=>Z x*(I*(M x:ℂ)))= M • W := by
++    funext x
++    change Z x*(I*(M x:ℂ))= (M x:ℂ)*W x
++    unfold W
++    ring
++  have hCEq := (condExp_congr_ae (m:=G) h)
++  change P[P[Y|H]|G]=ᵐ[P] P[(fun x=>Z x*(I*(M x:ℂ)))-C|G] at hCEq
++  rw [hEq] at hCEq
++  have ht := condExp_condExp_of_le hGH hH (μ:=P) (f:=Y)
++  have hlin := condExp_sub hMW hCint G
++  have hpull := condExp_smul_of_aestronglyMeasurable_right (m:=G) hMi
++    (hEq ▸ hMW) hW.aestronglyMeasurable
++  have hMC := condExp_condExp_of_le hGH hH (μ:=P) (f:=X)
++  have hCC := condExp_of_stronglyMeasurable hG hC hCint
++  filter_upwards [ht,hCEq,hlin,hpull,hMC] with x ht he hl hp hm
++  rw [hCC,hEq] at hl
++  rw [← ht,he,hl,Pi.sub_apply,hp]
++  change ((P[M|G] x:ℝ):ℂ)*W x-C x= _
++  change P[M|G] x=P[X|G] x at hm
++  rw [hm]
++  unfold W
++  ring
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3VisibleMean.lean b/IGBlueprint/Lib/N21_3VisibleMean.lean
+new file mode 100644
+index 00000000..16253d76
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3VisibleMean.lean
+@@ -0,0 +1,53 @@
++import IGBlueprint.Lib.N21_3VisibleRecord
++import IGBlueprint.Lib.N4_6FieldCompose
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++theorem visible_mean (p : Seed) (e : PlaneRay) (t : ℝ) :
++    (visibleRay p e).mean p t=e.mean p t := by
++  by_cases hr : p.ρ=0
++  · have htrace (u : ℝ) : e.forget.trace u=e.trace u := rfl
++    have hchart (u : ℝ) : e.forget.jCoord u=e.jCoord u := rfl
++    have hterm (u : ℝ) : e.forget.chartTerm p u=e.chartTerm p u := rfl
++    have hE (u : ℝ) : e.forget.extMean p u=e.extMean p u := by
++      funext z
++      simp only [PlaneRay.extMean,hchart,hterm,hr,PlaneRay.lifted,CircleWord.harmonic]
++      simp [CircleWord.reciprocal,PlaneRay.forget,hr,CircleWord.ρ,CircleWord.v]
++    funext z
++    simp only [visibleRay,if_pos hr,PlaneRay.mean,hE]
++    rfl
++  · simp [visibleRay,hr]
++
++theorem test_mean_repr_zero {p : Seed} {e : PlaneRay} {M : PlaneField} {t : ℝ}
++    (he : e.admissible) (hB : e.hasBanks p t)
++    {n : ℤ} (hM : Represents M (e.outside t) (fun z=>e.mean p t z+n*p.r))
++    (f : PlaneTest) (hf : mass f=0) (hsupp : tsupport f⊆e.outside t) :
++    M f=∫ z,(visibleRay p e).mean p t z*f z := by
++  have hO : IsOpen (e.outside t) := (isClosed_trace_of_admissible he t).isOpen_compl
++  let U : Window := ⟨e.outside t,hO⟩
++  let ψ : Test U := ⟨f,f.contDiff,f.hasCompactSupport,hsupp⟩
++  have hI : Integrable (fun z=>e.mean p t z*f z) :=
++    N4_6FieldCompose.integrable_mul_test (hB.1.continuousOn) ψ
++  have hIf : Integrable (fun z=>f z) volume := f.continuous.integrable_of_hasCompactSupport f.hasCompactSupport
++  rw [hM f hsupp,visible_mean]
++  simp_rw [add_mul]
++  rw [integral_add hI (hIf.const_mul _),integral_const_mul,show (∫ z,f z)=0 from hf,mul_zero,add_zero]
++
++theorem eventually_support_outside {e : PlaneRay} (he : e.generated) (f : PlaneTest)
++    (hf : 0∉tsupport f) : ∀ᶠ s in atBot,tsupport f⊆e.outside s := by
++  obtain ⟨δ,hδ,hball⟩ := Metric.isOpen_iff.1 (isClosed_tsupport (f:=f)).isOpen_compl 0 hf
++  obtain ⟨a,ha⟩ := eventually_atBot.1 ((he 0).1.eventually (Metric.ball_mem_nhds (0:ℂ) hδ))
++  refine eventually_atBot.2 ⟨a,fun s hs z hz hztr=>?_⟩
++  have hzB : z∈Metric.ball (0:ℂ) δ := by
++    rcases hztr with hztr|⟨u,hu,rfl⟩
++    · rw [hztr]
++      exact Metric.mem_ball_self hδ
++    · exact ha u (hu.trans hs)
++  exact hball hzB hz
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3VisibleTransfer.lean b/IGBlueprint/Lib/N21_3VisibleTransfer.lean
+new file mode 100644
+index 00000000..6a7fccea
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3VisibleTransfer.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N21_3VisibleRecord
++import IGBlueprint.Lib.N21_2EntranceAe
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N21_2
++
++theorem visible_ray_law_eq {p : Seed} (hp : p.good) {J K : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (hK : PlanePrescription p K) :
++    J.map (visibleRay p ∘ Prod.fst)=K.map (visibleRay p ∘ Prod.fst) := by
++  by_cases hr : p.ρ=0
++  · simpa [visibleRay,hr,Function.comp_def] using (actual_ray_law_eq hp hJ hK).2
++  · simpa [visibleRay,hr,Function.comp_def] using (actual_ray_law_eq hp hJ hK).1 hr
++
++theorem ae_visible_ray {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) {P : PlaneRay→Prop}
++    (h : ∀ᵐ x∂J,P (visibleRay p x.1)) :
++    ∀ᵐ c∂J.map (encodePlane ∘ visibleRay p ∘ Prod.fst), P (decodePlane c) := by
++  haveI := hJ.1
++  let E (x : PlanePair p) : PlaneCode×PlaneField :=
++    (encodePlane x.1,anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor x.2)
++  let D (z : PlaneCode×PlaneField) : PlanePair p := (decodePlane z.1,reduceField p.r z.2)
++  have hEm : Measurable E := (measurable_encodePlane.comp measurable_fst).prodMk
++    ((measurable_anchorLift _ _).comp measurable_snd)
++  have hDm : Measurable D := (measurable_decodePlane.comp measurable_fst).prodMk
++    ((measurable_reduce p.r).comp measurable_snd)
++  have hDE : D ∘ E =ᵐ[J] id := by
++    filter_upwards [hJ.2.2.1] with x hx
++    exact Prod.ext (decodePlane_encode (admissible_cont hx))
++      (reduce_anchorLift (seed_r_pos hp) mass_entrancePlaneAnchor x.2)
++  have hmap : (J.map E).map D=J := by
++    rw [Measure.map_map hDm hEm,Measure.map_congr hDE,Measure.map_id]
++  have hEh : ∀ᵐ z∂J.map E,P (visibleRay p (D z).1) :=
++    ae_of_ae_map hDm.aemeasurable (hmap.symm ▸ h)
++  letI : StandardBorelSpace (PlaneCode×PlaneField) := StandardBorelSpace.prod
++  haveI : IsProbabilityMeasure (J.map E) := (Measure.isProbabilityMeasure_map_iff hEm.aemeasurable).2 inferInstance
++  let F (z : PlaneCode×PlaneField) := encodePlane (visibleRay p (D z).1)
++  have hF : Measurable F := measurable_encodePlane.comp ((measurable_visibleRay p).comp (measurable_fst.comp hDm))
++  have hEh' : ∀ᵐ z∂J.map E,P (decodePlane (F z)) := by
++    filter_upwards [hEh] with z hz
++    have hc := decodePlane_cont z.1
++    have hv : visibleRay p (D z).1 ∈ N20_0.planeCont := by
++      by_cases hr : p.ρ=0
++      · simp only [visibleRay,if_pos hr,PlaneRay.forget]
++        exact ⟨hc.1,continuous_const⟩
++      · simpa [D,visibleRay,hr] using hc
++    rw [show decodePlane (F z)=visibleRay p (D z).1 from decodePlane_encode hv]
++    exact hz
++  have hh := ae_map_pred_standard (P:=J.map E) (p:=fun c=>P (decodePlane c)) hF hEh'
++  have hFmap : (J.map E).map F=J.map (encodePlane ∘ visibleRay p ∘ Prod.fst) := by
++    rw [show F=(encodePlane ∘ visibleRay p ∘ Prod.fst) ∘ D from rfl,← Measure.map_map
++      (measurable_encodePlane.comp ((measurable_visibleRay p).comp measurable_fst)) hDm,hmap]
++  rwa [hFmap] at hh
++
++theorem ae_visible_transfer {p : Seed} (hp : p.good) {J K : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (hK : PlanePrescription p K) {P : PlaneRay→Prop}
++    (h : ∀ᵐ x∂K,P (visibleRay p x.1)) :
++    ∀ᵐ x∂J,P (visibleRay p x.1) := by
++  have hm := (measurable_visibleRay p).comp (measurable_fst : Measurable (Prod.fst : PlanePair p→PlaneRay))
++  have he := congrArg (Measure.map encodePlane) (visible_ray_law_eq hp hJ hK)
++  rw [Measure.map_map measurable_encodePlane hm,Measure.map_map measurable_encodePlane hm] at he
++  have hh := ae_of_ae_map (measurable_encodePlane.comp hm).aemeasurable (he.symm ▸ ae_visible_ray hp hK h)
++  filter_upwards [hh,hJ.2.2.1] with x hx ha
++  have hc := admissible_cont ha
++  have hv : visibleRay p x.1∈N20_0.planeCont := by
++    by_cases hr : p.ρ=0
++    · simp only [visibleRay,if_pos hr,PlaneRay.forget]
++      exact ⟨hc.1,continuous_const⟩
++    · simpa [visibleRay,hr] using hc
++  exact (decodePlane_encode hv) ▸ hx
++
++end IGBlueprint.Lib.N21_3

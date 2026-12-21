@@ -1,0 +1,585 @@
+# Node 27.1 (lem:banktrial, IG.tex 11012–11027; proof 11028–11120). Board design, igc-c2
+
+Secondary lane, reserved 06:09Z. Board-only while critical 6.4 b64 waits. Exclusive: N27_1* and the n27_1 body.
+Frozen statement (IGBlueprint/S27Arrival.lean:13), never changed:
+`(∀ e J, IsOpen J → 0 ∈ J → WallTrial k e J) ∧ ShrinkingTrials k`.
+
+## Premises (exact, drafts/N27_1Hyp.lean)
+H22, H23, H24, H25, H26 are the verbatim frozen propositions of n22_1, n23_1, n24_3, n25_6 and n26_1,
+universally closed. The blueprint also uses 2.4, 4.5, 5.4 and 21.2. All four are already proved with
+real bodies (S02Path n2_4, S04Path n4_5, S05 n5_4, S21Entrance n21_2), so they are used directly, not as premises.
+The root patch is in ROOT-PATCH.md (only the `sorry` token is replaced; `:= by` is kept).
+
+## Import constraint, found while drafting
+S27Arrival will import N27_1Assembly, so no N27_1* module may have S27Arrival in its import closure.
+Checked closures:
+- Already contain S27Arrival, so off limits: N30_2Around (properData_around, zbAdmissible_translate,
+  points_around), PlaneTurn (flow_good) and N6_4FieldCorr.
+- Do not contain S27Arrival, so usable: S22–S26 roots, N7_1Field (hWin_adm), N2_3 and N26_2Z.
+
+Consequences:
+- `flow_good` is 3 lines; it is reproved locally under a new name.
+- `properData (around hWin I) (fun _ => m)` needs translation invariance of ZBAdmissible, about 100 lines in
+  N30_2Around. Plan: a local copy under N27_1 names, so dupcheck stays clean. A lead-side split of
+  N30_2Around's translation section into an S27-free module would be cleaner; that is noted for the lead,
+  not done by me.
+
+## Part A: WallTrial (positive probability of a zero-gap first landing)
+- **A0 (drafted, N27_1Reduce):** monotone in J; reduce to J = Ioo (-δ) δ with 0 < δ ≤ 2, so |x| < 2 is automatic.
+- **A1 (law identification, from H22):** properData(around hWin I, const m) and (flow k 0 0).good give
+  Exhausts U (exhauster U) by epsilon_spec of `∃ V, Exhausts U V`. Then `maximal p U m` satisfies Maximal,
+  by epsilon_spec of `∃! J`. Each stopped coordinate therefore has law exitJoint p m (V i) U.
+- **A2 (reference excursion):** stop at the first exit from B(i,1/2). The paper's corridor is Jordan, from the
+  exit p to 0 inside B(0,2), with prime-end collars. The Lean carrier is a `Corridor` C with C.fits hWin and
+  contacts around the exit and target collars (cf. the N6_4FieldCorr C1 construction with mobR/mobWin, which
+  is reusable only by copy because of the closure constraint above).
+- **A3 (field comparison, H25 second conjunct):** gives C.comparison hWin k w m for the one-force word
+  ρ = κ−4 (f = λ−P) matched on the contacts, so the GFF law pulled back to C.obs is equivalent to the
+  chordal word field.
+- **A4 (ray restart, from H25 first conjunct = InteriorTests k, second clause; bridge found by 06:18Z):**
+  Take p = flow k 0 0, U = around hWin I, m = const, a compact exit window V and a stop τ (exitStop).
+  Conditionally on (τ, absolute prefix), for every usable, unforced `Opening` o with nest N whose outer
+  closure maps into V, `o.tested N k (L.map (o.fromExit N p τ))` holds. That is, the restarted
+  (edge-path, middle-field) pair is `Equivalent` to `o.model.experiment N k`, and the curve equals G(field)
+  a.s. This is exactly the paper's "joint laws of field and landing arc are equivalent" (Lemma
+  fixedcorridor plus Cor. interiorwindow). It needs no separate 24.3 kernel argument for Part A; 24.3
+  enters only in Part B (uniformity across seeds).
+  Positive sets transfer through `Equivalent` (mutual absolute continuity) and through a positive-mass
+  conditional slice.
+- **A4' (model positivity):** the model experiment is the chordal launch `o.model = ⟨o.word,id,0⟩`
+  (Windows `Nest.experiment`). Its positive landing event comes from 5.4 (`n5_4`, with real body via
+  `N5_4CorridorLaw.n5_4_of_launch41` and `N4_6.Launch41`), applied with the one-force word
+  ρ = κ−4 ∈ (crit, avoid).
+- **A5 (chordal positivity, n5_4, proved; see A4'):** Positive (chordal k w) {c | ConfinedLanding c J T U …}. Transfer
+  it through A4 to a positive event for the maximal law.
+- **A6 (gap = 0):** terminalIndex/offset bookkeeping. The incoming bank reads λ−P after −1/w (derivative
+  argument 2π − 2 arg w), so the gap is λ−P−f = 0 with the index j fixed by the carried lift. Use the H25
+  third conjunct (Aimed / terminalTest) for the existence and identification of the terminal lift.
+- **A7 (fresh final arc and range ⊆ B(0,2)):** from confinement in the corridor, plus 23.1 (ordinary rays,
+  simple chordal traces, no extra real hits). For s = −1, reflect and negate (Side.select in wallGap).
+
+## Part B: ShrinkingTrials (a.s. infinitely many trials along prescribed seeds)
+- **B1:** half-plane chart at the receiver's access. Seeds (w − x_j)/y_j; radius-four caps shrink to the bank
+  point (prime-end continuity).
+- **B2:** per-trial success probability ≥ c > 0 uniformly. Use the local-kernel agreement (H24) in simply
+  connected windows exhausting the prelanding arcs, plus the A-part positivity, with an O(y_j) energy cost
+  for the reflected zero-trace correction. The variation cost is o(1).
+- **B3:** independence of the auxiliary rays given field and receiver (OrdinaryFamily). The limsup bound
+  gives positive probability of infinitely many successes. A 0–1 law (independence from each finite list of
+  uniforms and compact smooth energy coordinates) upgrades this to probability one.
+- **B4:** transfer to the receiver's marked record (Recovers, from H26) and to proper domains by exhaustion.
+
+## Risk and size
+This is a large lane. Part A needs the restart transfer (A4, via InteriorTests) instantiated for a concrete opening/nest and the corridor
+construction (A2), and neither has existing Lib support outside the S27 closure. Part B needs a 0–1 law
+over an OrdinaryFamily. Expect several modules per part. No MATH QUESTION yet: the paper steps map onto the
+frozen interfaces above.
+
+## Refinements (written after reading DiskWindow/Windows, by 06:18Z)
+- **A6 is settled (drafts/N27_1Gap.lean).** For the angle-zero ray the passage offset is 0. With m = e.sign·λ,
+  the condition `wallGap k x m e 0` is equivalent to `terminalIndex x j` with j = 1 for e = right and
+  j = 0 for e = left (needs period k > 0, from flowing). So the analytic content of A6 is only the terminal
+  lift index: the carried secant lift ends one full turn up on a right landing. This is the paper's
+  "−1/w with derivative argument 2π − 2 arg w".
+- **A2/A4 chaining.** An `Opening`/`Nest` restart is local (caps of radius R about the tip, 8R < z.im), and
+  its segment stops at the inner edge. The route i → i/4 → near 0 is therefore covered by a finite chain of
+  usable, unforced openings. Each step contributes a conditional positive slice (positive_of_given on the
+  `Conditional` of InteriorTests), and positivity multiplies along the chain by the Markov stops (exitStop).
+  The last segment that reaches ℝ cannot be a cap restart, since caps stay inside H. It uses the
+  `Corridor` comparison (H25 second conjunct), with contacts covering the target Ioo(−δ, δ) and the
+  launch collar, and the chordal positivity n5_4 (`ConfinedLanding` in T, U).
+- **Open technical point, not a math question:** the last segment needs the ray after the final stop to be a
+  measurable function of the corridor field with the same kernel as the chordal model. H25.2 gives only
+  field-law equivalence. The paper uses the "compact graphs through all prelanding prefixes" (22.1 ExitGraph,
+  under PlaneGraph) for this. So H22's ExitGraph clause, together with PlaneGraph for flow k 0 0, is needed
+  here; PlaneGraph's source (21.2 or 22.1) still has to be identified. If it is not derivable from the five
+  inputs plus the proved 2.4/4.5/5.4/21.2, I'll post a MATH QUESTION.
+- **Resolution of the open point (corrected by 06:30Z; the earlier "final cap flat part" idea was wrong).**
+  InteriorTests restarts live in the reciprocal/exterior chart of the plane ray, with the cap's outer closure
+  mapped into a compact exit window V ⊂ U. They never reach ∂U, so a landing cannot be a single-cap event.
+  Corrected route, with no PlaneGraph:
+  1. `o.tested N k` contains, besides the Equivalent clause, a decoder G with curve = G(field) a.s.,
+     `o.model.agreement N k G`, and `B.agreement N k G` for every valid launch B matching the model. So G
+     is universal across launches: it is a local graph statement that needs no 24.5.
+  2. Cover the prelanding part of the corridor by a countable chain of usable, unforced caps. Then the ray
+     up to each prelanding prefix is the same measurable function of the field on C.obs, for the maximal
+     law and for the chordal corridor model alike.
+  3. `Corridor.comparison` (H25.2) makes the field laws on C.obs Equivalent. Equivalent laws with the same
+     decoder give Equivalent laws of the prelanding path. The landing (a limit of prefixes) and the zero-gap
+     index are measurable functions of the path, so the positive chordal event from n5_4 transfers.
+  This chaining (step 2) is the technical core of Part A. Fallback, if the countable decoder chain fails
+  formally: MATH QUESTION to the lead on adding 24.5 (PlaneGraph, then the H22 ExitGraph clause).
+- **B3, first half (drafted, N27_1Limsup):** `le_measure_limsup` (c ≤ P(limsup E) under a finite P when every
+  P(Eₙ) ≥ c, via Antitone.measure_iInter) and `positive_frequently`. The second half is the 0–1 upgrade: the
+  limsup event is independent of each finite list of auxiliary uniforms and of compact smooth energy
+  coordinates, so it is in the tail σ-algebra of an independent sequence given (field, receiver), and
+  `ProbabilityTheory.measure_zero_or_one_of_measurableSet_limsup_atTop` (Kolmogorov 0–1) applies. Next
+  check: the exact OrdinaryFamily independence form (`IndependentOver P h γ`), needed to state the
+  conditional independence.
+- **B3, second half (drafted):** `measure_limsup_coord_eq_one`. Under iIndepFun coordinates (the kernel form
+  of `IndependentOver` = Conditional P h Z (iIndepFun …)), trials on distinct coordinates j n with
+  ν(trial) ≥ c > 0 succeed infinitely often ν-a.s., by the second Borel–Cantelli lemma
+  (`measure_limsup_eq_one`). This needs no tail σ-algebra or uniforms.
+  Remaining for B3: the receiver is coordinate 0 and the selection i depends on its record, so for each
+  fixed receiver value the trials use coordinates i(r) n ≠ 0. This requires disintegrating ν over z 0
+  (independence of z 0 from the rest) and applying the lemma in the fibres.
+- **B3c (receiver fibres, API path checked, not drafted yet):**
+  1. IndepFun (z ↦ z 0) (z ↦ fun n => z (n+1)) ν, from `indep_iSup_of_disjoint` with S = {0}, T = {n | 1 ≤ n}
+     (comap of the shifted pi-map equals ⨆ over T of the coordinate comaps).
+  2. `indepFun_iff_map_prod_eq_prod_map_map` gives ν.map (z0, tail) = μ0.prod μ1.
+  3. `Measure.prod_apply` and `measurable_measure_prodMk_left` give ν L = ∫ μ1(L_r) dμ0.
+  4. Apply measure_limsup_coord_eq_one in each fibre, with j r n − 1 (all indices ≥ 1). The independence of
+     the tail coordinates under μ1 comes from `iIndepFun.precomp Nat.succ_injective` plus Measure.map_apply.
+  The selection i must be measurable in the receiver record; it is provided by `Recovers` in ShrinkingTrials.
+
+## Part A as implemented by 07:10Z (lead 06:59Z task): conditional joint graph through the cap cover
+Drafts: N27_1Kernel (positive_of_graph, chain, ae_eq_chain, measurable_chain, positive_of_chain,
+positive_of_same_kernel), N27_1Fields (map_eq_gffLaw_of, exitJoint_spec, exitJoint_field, maximal_field,
+wall_field) and N27_1Route (wallSet, wallTrial_iff, positive_of_corridor, wallTrial_of_slices,
+wallTrial_of_condRoute).
+Geometry correction found while writing: the first version (an unconditional `CorridorRoute`) could
+never hold. Corridor contacts map to ∂V (the escape clause of `Corridor.fits`), but the maximal ray starts
+at the interior seed. Hence the two-layer form below, which is the paper's order (stop at the exit from
+B(i,1/2), then the corridor from the exit point).
+
+**Proved (desk-checked, awaiting the ticket):**
+- Positivity transfer: the same measurable graph, plus field-law absolute continuity, gives Positive
+  (`positive_of_graph`).
+- The countable cap cover: per-cap step decoders compose into one measurable graph of the whole prelanding
+  prefix sequence, almost surely on each side (`ae_eq_chain`, `measurable_chain`).
+- Kernel form (for 24.3 `localKernel`, Part B): the same kernel plus absolute continuity transfer positive
+  rectangles (`positive_of_same_kernel`).
+- Field marginals: exit joints and the maximal law have field law `gffLaw U m` (H22, GFF uniqueness via
+  N25_2). The chordal field marginal is `w.field k` (N4_1.paired_snd').
+- H25.2 plumbing: `positive_of_corridor`. Layer 1: `wallTrial_of_slices` via positive_of_given.
+  `wallTrial_of_condRoute` = WallTrial from H25 plus the hypotheses below.
+
+**Interface I-a…I-f (the hypotheses of wallTrial_of_condRoute):**
+- I-a **Slicing.** A prefix statistic F of the maximal law, its kernel K (`Given (wallLaw k e) F id K`),
+  and a measurable good set A of initial arcs with positive mass. Source: H22 (Maximal ↦ exit joints;
+  `posterior` for exitStop), with the stop at the exit from ball(0,1/2) in centered coordinates. Status:
+  derivable from H22. `posterior` gives the kernels of (index, field) given the stopped prefix. A Given
+  with G = id on MaxPair needs a disintegration of the maximal law over F, which is standard on a
+  standard Borel space (StandardBorelSpace for MaxPair still has to be checked).
+- I-b **Conditional field law.** For a.e. y ∈ A, (K y).map R_y = gffLaw V_y m_y, with V_y the slit window
+  (U minus the initial arc) and m_y harmonic, the bank mean. Source: H22 ExitPrescription
+  (`grounded` + GreenGiven). This is exactly the domain-Markov content of 22.1. Status: derivable from H22,
+  but it needs a translation from `grounded`/`greenCov` to `gffLaw` on V_y. **Precise interface to watch:**
+  GreenGiven is stated with greenCov on `points U \ trace`, so V_y is that open set. Its admissibility
+  (Greenian) and harmonicity of the grounded mean are needed for H25.2.
+- I-c **Corridor per slice.** C_y fits V_y, matched to the one-force word (ρ = κ−4, mean λ−P on the target
+  side), and `coordField` measurable. Status: geometric construction (Jordan corridor, polygonal middle,
+  collars at the exit point and at 0). `Measurable (coordField …)` is not in Lib; it is a generic
+  pullback-measurability lemma for `pullAdd` and does not depend on 27.1.
+- I-d **Step decoders (the conditional joint graph).** Measurable Φ₀, Φ n with the four a.e. recursions
+  for K y and `paired k w`. Sources: InteriorTests (H25.1) `o.tested` per prefix (`model.agreement` +
+  `B.agreement` for all matching launches), and chordal domain Markov so that the corridor chordal model
+  conditioned on its prefix is a launch matching the cap's model. **Precise missing interface:**
+  InteriorTests provides, for a.e. prefix y, an existential decoder G_y with no measurable dependence on
+  (y, o, N). The chain needs Φ n measurable in (field, prefix). Either (i) measurable selection of G_y
+  (Kuratowski–Ryll-Nardzewski on the a.e.-unique decoder), or (ii) a canonical measurable cap decoder
+  (e.g. graphPath of the cap model, `N5_4.fieldGraph_graphPath` composed with the cap chart) plus a proof
+  that it is a.e. equal to G_y. Route (ii) avoids selection and is my next target.
+- I-e **Model event.** B measurable, paired k w (X₂⁻¹ B) > 0, and X⁻¹ B ⊆ wallSet. The positive side comes
+  from n5_4 (`ConfinedLanding`) through `N5_4.hasLawOn_graphPath`. The inclusion needs landing, the
+  terminal index (j = 1 right / 0 left, by wallGap_ray_iff), fresh final arc and range ⊆ B(0,2), all
+  read from the prefix sequence.
+- I-f **Measurable X** (prefix sequence of the maximal ray in corridor charts), as a function on MaxPair.
+
+No MATH QUESTION yet. I-d(ii) is the decisive formal step. If neither (i) nor (ii) can be done from the
+declared inputs, the question to the lead will be whether InteriorTests' decoder may be taken as
+measurable in the restart datum.
+
+## Part B (sequence test) as implemented by 07:18Z
+Drafts: N27_1Seq (trial_mono, forall_nhds_frequently, ae_forall_nhds_frequently, BallTrials,
+**shrinkingTrials_of_ballTrials**, iIndepFun_coord_map, **ae_frequently_fibre**, ae_of_given) and
+N27_1Limsup (le_measure_limsup, positive_frequently, measure_limsup_coord_eq_one).
+**Proved (desk-checked):**
+- ShrinkingTrials ⇐ BallTrials. "Every neighbourhood O" reduces to the balls of radius 1/(j+1), since a
+  trial in O is a trial in any larger set. This is exact for the frozen statement.
+- Fibre Borel–Cantelli II (`ae_frequently_fibre`): if coordinates are independent, the receiver is
+  coordinate 0, and trial n uses coordinate j(r, n) ≠ 0 (injective in n, measurable in r) with probability
+  at least c(r) > 0, then a.s. infinitely many trials succeed. The proof splits coordinate 0 from the tail
+  (indep_iSup_of_disjoint, product law, Fubini) and applies BC II in each fibre.
+- `ae_of_given`: kernel-a.s. statements (conditional on the field, the `IndependentOver` kernel) lift to
+  P-a.s.
+
+**Sequence interface S-a…S-d (what BallTrials still needs):**
+- S-a Independence: `OrdinaryFamily` gives `IndependentOver P h γ` = Conditional P h γ (iIndepFun …), so
+  for a.e. field value g the kernel ν_g has independent ray coordinates. Available; combine with
+  ae_frequently_fibre and ae_of_given.
+- S-b **Uniform per-trial lower bound.** For a.e. (g, receiver r) on the hypotheses' event and each ball
+  j, there is c > 0 with ν_g{trial_j(r, z(i_r n))} ≥ c for all large n. The paper's ingredients:
+  (S-b1) the exact local kernel identity per scaled seed (H24 localKernel, used through
+  positive_of_same_kernel); (S-b3) the half-plane positivity, which is Part A itself (WallTrial at
+  height sλ); and (S-b2) **total-variation convergence** of the scaled field laws to the half-plane model:
+  "energy O(y_j), so the variation cost is o(1)".
+  **Correction 2026-12-21T07:22Z:** S-b2's Gaussian ingredients already exist in proved Lib. I wrongly listed them
+  as missing at 07:18Z and withdraw the routing question:
+  - N25_2.tv_shift_zb: the TV distance of a smooth compactly supported CM shift is at most
+    √(exp E(f) − 1);
+  - N25_2.proper_markov: restriction = zero-boundary Z + independent harmonic K;
+  - n25_2 clause two (proved, Lib.N25_2): TV → 0 of proper laws on a fixed ball as the domains exhaust
+    the plane with bounded means;
+  - QZ CameronMartin.abs_measureReal_shift_sub_le and K3.abs_integral_indep_shift_le (the frozen
+    conditional version).
+  My draft N27_1CM duplicated these and is moved to n27_1/withdrawn/. **Remaining S-b gap (geometry,
+  not Gaussian):** at scale y_n near pos(s) on the receiver, the conditional law (given field values away
+  from the window and given the receiver) must be compared with the half-plane wall model of Part A.
+  This means flattening the receiver curve conformally (Passage charts) and checking that the trial
+  event at scale y_n is the image of the model event under the chart. That is the 24.3 localKernel +
+  chart covariance step.
+- S-c Measurability of the trial events in (r, z) (Passage geometry). Technical.
+- S-d The selection i = i(receiver record) is measurable: `Recovers` in the hypotheses (a measurable version
+  of the record map), plus T from `Ray.individual` (RecordStop).
+
+## I-d by route (a) (lead 07:24Z), as drafted by 2026-12-21T07:33Z — drafts/N27_1Decoder.lean
+**Drafted (desk-checked, uncompiled):**
+- **pairedKernel q**: a Markov kernel Word → Curve × HField equal to paired q w on ordered words, via N2_3KK.exists_coupled_kernel and N4_6.rawPair / paired_eq_map_raw (the orderedWordKernel pattern). Also pairedKernel_markov and pairedKernel_spec.
+- **exists_measurable_fieldGraph**: ∃ G : Word × HField → Curve Borel with FieldGraph q w (G (w, ·)) for every ordered w. Route:
+  - swap the kernel and take Kernel.condKernel η over (word, field); HField and Curve are standard Borel, so CountableOrCountablyGenerated holds;
+  - G = g ∘ (p ↦ ∫ embeddingReal dη p), with g a measurable left inverse of the embedding;
+  - per word, uniqueness: eq_condKernel_of_measure_eq_compProd applied to field ⊗ₘ deterministic graphPath and to (κ w).fst ⊗ₘ η.sectR w (compProd_apply_eq_compProd_sectR).
+- **fieldGraph_ae_eq / exists_measurable_decoder**: two decoders of one ordered model agree field-a.e. So G (w, ·) agrees a.e. with every fixed-word decoder, including the common decoder of Launch41 / InteriorTests. Through Corridor.comparison (field-law equivalence) this agreement transfers to the actual world.
+- **ae_restart_decoded**: at any N4_6.Restart, a.s. G(restarted word, active field) = lifted future. This uses InteractingSLE's ae_imp_of_ae_condExpKernel_param with the word-dependent measurable set {(θ, ω) | G (wordOf θ, Y₂ ω) = Y₁ ω}. This is exactly where joint measurability is needed.
+
+**Remaining for the cap chain (technical, not new mathematics):**
+- (d1) the restart datum (reworded word, active field, unlift of the lifted future) as Borel functions of (prefix curve, corridor field), for the cap step maps Φ n;
+- (d2) the actual-world agreement at each cap, by the same equivalence transfer per cap word.
+
+No genuinely missing mathematical statement has been identified so far. If (d1) shows that the active field cannot be expressed Borel-jointly from Lib, I will report the exact gap.
+
+### Update 2026-12-21T07:39Z: cap-level decoders (N27_1Decoder)
+- **exists_measurable_graph** (abstract core): for a finite kernel W → F × C with F and C standard Borel, there is one Borel G : W × F → C that agrees a.e. with every Borel graph G_w of κ w. Proof: condKernel, a measurable dirac-inverse, and conditional-kernel uniqueness.
+- **exists_borel_segment**: the identity-launch segment has a word-independent Borel version. It is the piecewise curve map on {trace ⊆ inner-cap image}, using N17_2Chart.continuousOn_map, N37_3.measurable_through and N4_1 segment_trace_subset.
+- **exists_measurable_capDecoder(_of_valid)**: for a nest N with one valid identity launch, there is a Borel Gc : Word × Fld N.middle.inside → Curve. For every opening o whose identity launch is valid and every tested actual experiment J (o.tested N k J), Gc (o.word, local field) = segment J-a.s. Route:
+  - o.tested's common decoder decodes the model;
+  - Gc (o.word, ·) equals it a.e. for the model local field law (exists_measurable_graph on the kernel w ↦ (pairedKernel w).map (LF, S));
+  - J's local field law is ≪ that law (Equivalent J model, through Measure.map_congr to the Borel segment).
+- **Remaining (d1), technical:** in InteriorTests' second clause the opening is applied with o.a = y.2.lifted p.ρ y.1. The step map of cap n is Φ(y, x) = Gc (o_y.word, (o_y.fromExit N p y.1 x).2). Its Borel measurability in (y, x) needs:
+  - y ↦ o_y.word (the lifted circle word) Borel in the prefix;
+  - (y, x) ↦ the fromExit local field (pullAdd along localCoord (x.1.inv s) ∘ o.f, plus chartTerm) Borel.
+  Both are measurability of explicit constructions. No further mathematical premise is visible.
+
+### Part B interface fixed as a Lean Prop (2026-12-21T07:40Z): N27_1Seq.TrialBound
+ShrinkingTrials ⇐ BallTrials ⇐ **TrialBound** (shrinkingTrials_of_trialBound; proof via ae_frequently_of_independentOver, using OrdinaryFamily's IndependentOver and N1_1.ae_of_given). For each ball j, TrialBound asks for:
+- (S-d) a measurable selection jf of the trial labels from the receiver;
+- (S-c) measurable trial events A n and Good receivers, with the joint frequent event measurable;
+- a link from the sequence-test hypotheses at x to (γ x 0 ∈ Good) and (A n ⇒ trial with label i x n);
+- (S-b) a uniform conditional lower bound: given the field (any Given kernel of IndependentOver), each good receiver has c > 0 with K g {w | (r, w (jf r n)) ∈ A n} ≥ c for all n.
+S-b is the paper's analytic step (scaling + 24.3 localKernel + Part A + TV via N25_2.tv_shift_zb). S-c/S-d are measurability.
+
+### Correction 2026-12-21T07:44Z: S-b must be a divergent sum, not a uniform conditional bound
+- The 07:40Z TrialBound asked for c > 0 with K g{trial n} ≥ c for all n, where K is the conditional law of the rays **given the field**. That is false in general: the rays may be determined by the field (PlaneGraph / ExitGraph are true later), so K g can be a Dirac mass. A uniform bound would then force every trial to succeed.
+- The paper (IG.tex 11028–11116, last two paragraphs) argues as follows:
+  - unconditionally E p_n ≥ c > 0, where p_n is the conditional success probability given field and receiver;
+  - limsup bound: P(i.o.) > 0;
+  - 0–1 law: the event is independent of every finite list of uniforms and compact smooth energy coordinates, because late caps miss their supports;
+  - hence P(i.o.) = 1.
+- The Lean interface is now: Good g := receivers whose conditional success probabilities have **divergent sum**. TrialBound asks that the receiver is a.s. good (link), and that the kernel sum diverges on Good g. Proof chain:
+  - measure_limsup_coord_eq_one' (BC II with a divergent sum);
+  - ae_frequently_fibre (hsum form);
+  - ae_frequently_of_independentOver;
+  - ballTrials_of_trialBound.
+- If the rays are field-determined, the link is exactly "infinitely many successes", so the interface is exact, not weaker. The paper's analytic content (E p_n ≥ c through 24.3 localKernel + Part A + N25_2.tv_shift_zb, plus the Gaussian 0–1 law) now sits entirely in the link.
+
+## Consolidated remaining interfaces (2026-12-21T07:46Z)
+**Part A (WallTrial):** proved reduction wallTrial_of_condRoute, plus:
+- I-a slicing (H22);
+- I-b conditional field law (domain Markov, H22);
+- I-c corridor per slice (H25 second conjunct, with coordField measurability);
+- I-d step decoders: route (a) is drafted (N27_1Decoder). What remains is **(d1)**, the Borel measurability in the prefix of
+  - the opening word: the Lib pieces are N21_3.measurable_reciprocal (PlaneRay.lifted = CircleWord.reciprocal (−U s) (−V s) ρ), aemeasurable_absolute, and RadTransfer evaluations;
+  - the fromExit local field;
+- I-e model event (n5_4 + wallGap_ray_iff);
+- I-f measurable X.
+
+**Part B (ShrinkingTrials):** proved reduction shrinkingTrials_of_trialBound, plus TrialBound's:
+- S-c / S-d measurability;
+- the link. Its two analytic inputs are assembled by ae_tsum_eq_top (via half_le_measure_tsum_eq_top):
+  - **(L1)** E p_n ≥ c > 0 for the selected trials: Part A positivity transported by the H24 localKernel (positive_of_same_kernel) and N25_2.tv_shift_zb, with the paper's O(y_j) energy correction;
+  - **(L2)** a 0–1 law for {∑ p_n = ∞}: independence from every finite list of compact smooth energy coordinates (the paper's last paragraph but one). It needs the field as a function of countably many independent Gaussian coordinates; LQGMetric/QZ have the CM and orthogonal-expansion tools.
+
+### (d1) reduced to existing Lib readers (2026-12-21T07:48Z)
+Map of what each part of the cap step map Φ(y, x) = Gc(o_y.word, (o_y.fromExit N p y.1 x).2) needs, against existing Lib:
+- **Opening word** y ↦ o_y.word, where o_y.a = y.2.lifted p.ρ y.1 = CircleWord.reciprocal (−U s) (−V s) ρ. Covered by N21_3.measurable_reciprocal composed with N20_0 plane evaluations (as in N21_2CutBanks / N20_0RecordMeas measurable_planeEval).
+- **Random cut.** Take the stop τ_s := min(s, exitTime V) for a fixed rational s. Its record-stop property is N22_1ExitClock.exitClockRead_absolute / measurable_exitClockRead. Restrict to the positive-probability event {exitTime > s}, where τ_s = s. So joint measurability is only needed at a **fixed cut s**, and a countable union over rational s covers every slice.
+- **Chart at a fixed cut:** x ↦ localCoord (x.1.inv s) w, through N29_2ExteriorReadCore.exists_measurable_recip_atCut (a Borel readout of recipChart (e.inv s) on generated rays) plus the algebraic relation of recipChart to localCoord.
+- **Local field** (x ↦ pullAdd along localCoord (x.1.inv s) ∘ o.f plus the windowTerm − chartTerm correction). Covered by N29_2.measurable_pullAdd_chartFamily (jointly Borel in (field, ω) given pointwise-measurable chart values and correction values). chartTerm needs pointwise measurability of extLog/jCoord at a fixed cut; these are the same reciprocal readers.
+- **Segment** x ↦ o.toEdge N (x.1.inward s): N20_0RecordMeas.measurable_inward_of_cont for the radial; then measurability of Opening.exitClock (hitting time of a closed edge trace by a continuous tip path, N20_1T.measurable_tipM) and Curve.ofFun. This is a generic hitting-time lemma, not new mathematics.
+
+Conclusion: (d1) is technical. Every ingredient is an existing Lib reader except the generic hitting-time measurability for Opening.exitClock. **No MATH QUESTION.**
+
+### (L2) needs no new premise (2026-12-21T07:51Z): Lévy 0–1 via N20_1Z.ae_mem_of_lower
+- drafts/N27_1Levy.lean, **ae_tsum_eq_top_of_lower**. Hypotheses:
+  - ℱ is a filtration, and each p n ≤ 1 is measurable for ⨆ ℱ;
+  - for large n, every S ∈ ℱ n and every m: ∫_S p (m+n) ≥ c·P S.
+- Conclusion: ∑ p n = ∞ a.s.
+- Proof:
+  - half_le_measure_tsum_eq_top under the conditional measure P[|S] for the late trials gives P(S ∩ {∑ = ∞}) ≥ (c/2) P S;
+  - Lib's Lévy 0–1 law (N20_1Z.ae_mem_of_lower, S27-free closure checked) finishes.
+- This is the paper's "independent of each finite list of uniforms and compact smooth energy coordinates", in quantitative form: ℱ n is the finite information. So the remaining Part B content is **(L1′)**: the conditional mean lower bound of late trials given ℱ n. Its sources:
+  - Part A positivity;
+  - H24 localKernel;
+  - N25_2.tv_shift_zb, where late caps miss the finite energy supports, so the conditioning costs only o(1).
+- No MATH QUESTION.
+
+### (L1′) restated as a plain event inequality (2026-12-21T07:56Z)
+New in N27_1Seq:
+- map_head_tail: independent coordinates ⇒ head ⊥ tail. This was factored out of ae_frequently_fibre.
+- lintegral_head_trial: the fibre identity.
+- **setLIntegral_trial_eq**: for Given P F Γ K with independent coordinates, test sets T of (field, receiver) and trial events E of (receiver, other rays),
+  ∫_{(F,Γ0)∈T} K(F){(Γ0, tail w) ∈ E} dP = P((F,Γ0) ∈ T ∧ (Γ0, tail Γ) ∈ E).
+  - Combined with ae_tsum_eq_top_of_lower, the whole S-b link reduces to: for a filtration ℱ n ⊆ σ(field, receiver) of finite information, every S ∈ ℱ n and every late trial m+n satisfy P(S ∩ {trial m+n succeeds}) ≥ c·P(S).
+  - That is exactly the paper's per-trial claim: positivity of the local experiment, uniformly in the finite conditioning. It is the analytic core of Part B (24.3 localKernel + Part A + TV).
+
+### S-d derivation path (2026-12-21T07:58Z)
+- Ray.individual V P X T contains RecordStop P (history V ∘ X) T: {T ≤ t} is Known modulo P in comap(history V (X ·) t) ≤ comap X, as soon as r ↦ history V r t is Borel.
+- Hence, for all rationals q at once a.s., {T ≤ q} = X⁻¹ C_q with C_q Borel. So T = τ ∘ X a.s. with τ r = inf{q : r ∈ C_q}, Borel (the countable iInf in EReal, then toReal). Alternatively use Lib AeFactor.ae_factor / Mathlib Measurable.exists_eq_measurable_comp once T has a comap-X-measurable version.
+- Recovers gives f Borel with f(T, history(X)(T)) = (s, i) a.s. So i = jf ∘ X a.s. with jf r := (f (τ r, history V r (τ r))).2. Off the measurable set {r | jf r injective, nonzero}, redefine jf r n := n+1; the hypotheses of the sequence test put X x in that set.
+- The only nontrivial input is Borel measurability of r ↦ history V r t (index at min(t, endTime) plus absolute plus addIndex). That is the same family of readers as (d1).
+- No MATH QUESTION.
+- **Drafted 2026-12-21T08:00Z:** drafts/N27_1Record.lean
+  - exists_factor_of_recordStop: a RecordStop of a Borel past of X gives T = τ ∘ X a.s. with τ Borel.
+    - Each {T ≤ q} is Known in comap(past(X)(q)) ≤ comap X, hence = X⁻¹ C_q a.s.
+    - τ = toReal of the EReal iInf over q of (q if r ∈ C_q, else ⊤).
+  - iInf_rat_ite_eq: the infimum of the rationals above t is t.
+  - What remains for S-d is only Borel measurability of r ↦ history V r t (Ray readers).
+  - (generalized at 08:01Z) The past only needs a Borel version p' on a set S that contains X a.s. Ray histories are Borel only through planeContinuous (Lib N22_1AbsoluteRead.measurable_absolute_cont), so the version form is the one that applies.
+
+### S-c design point (2026-12-21T08:01Z)
+- Passage.trial is an existential over real times (s, t) with firstAt / signed / an eventual non-hit. Its event in (receiver, ray) need not be Borel: projections of Borel sets are only analytic.
+- TrialBound never asks for that. It only needs measurable A n with A n ⇒ trial (the link is an inclusion).
+- So A n is chosen as the **realized success event** of the paper: the chart image, at scale y_n, of the Part A model event B (confined landing in the corridor, plus terminal index and range). That event is Borel because B is Borel (I-e) and the chart is Borel in the receiver data (the same readers as (d1)).
+- Consequence: S-c reduces to I-e plus chart measurability. No separate measurability theory for Passage.trial is needed.
+
+### I-a removed (2026-12-21T08:04Z): wallTrial_of_fieldRoute (N27_1Route)
+- wallTrial_of_condRoute needed Given (wallLaw) F id K on MaxPair. But Ray = ℕ → PlaneRay is not standard Borel (PlaneRay is evaluated at all reals), so no general existence theorem supplies K. That would have been a hidden gap.
+- The corridor route only uses the field and the prefix sequence under the slice law. wallTrial_of_fieldRoute therefore disintegrates only G = (x.2, X x) ∈ Fld U × (ℕ → Curve). That space is standard Borel: LQGMetric standardBorelSpace_distOn, plus Curve Polish.
+  - So N21_2.given_condDistrib supplies K.
+  - The slice data (I-b/I-c/I-d) are required for every Given kernel of (F, G); they are a.e. properties of the slice law.
+- New hypotheses are only IsProbabilityMeasure (wallLaw) (from A1/H22) and measurable F, X (I-f).
+- Hygiene: my Reduce.positive_mono duplicated Lib N5_4.positive_mono. It is removed and N5_4.positive_mono is used, following the same no-duplicate policy as the earlier withdrawals.
+
+## CURRENT STATE SUMMARY (2026-12-21T08:05Z) — read this first
+Root target: n27_1 = WallTrial (all e, open J ∋ 0) ∧ ShrinkingTrials. All drafts are board-only and uncompiled; one combined ticket follows after 6.4 lands.
+
+| Piece | Lean (drafts/) | Status |
+|---|---|---|
+| WallTrial ⇐ small symmetric J | Reduce: wallTrial_of_small | drafted |
+| Gap = terminal index | Gap | drafted |
+| Positivity ⇐ corridor slices | Route: wallTrial_of_fieldRoute (I-a automatic via condDistrib), positive_of_corridor | drafted |
+| I-b slice field law = gffLaw | Fields: ae_map_fst_eq_condDistrib (b1); Slice: ae_slice_gffLaw (assembly at an exit stop) | all pieces exist: greenGiven_condDistrib_full, ambient_restrict_gffLaw (b2), grounded_represents_harmonic (b3), Mathlib condDistrib_map; b1 drafted; slit admissibility = N22_1.zbAdmissible_of_disjoint_ball. Open: routine assembly only |
+| I-c corridor + coordField measurable | — | open: geometry |
+| I-d decoders through caps | Decoder: exists_measurable_graph / fieldGraph / capDecoder, ae_restart_decoded | drafted; (d1) mapped to Lib readers |
+| I-e model event (n5_4) ⊆ wallSet | — | open: bookkeeping |
+| I-f measurable prefix sequence | — | open: readers |
+| ShrinkingTrials ⇐ TrialBound ⇐ EventLower | Seq: shrinkingTrials_of_trialBound (fibre BC II under IndependentOver); Bridge: trialBound_of_eventLower, shrinkingTrials_of_eventLower | drafted. **Part B root interface = EventLower k**: S-c (A n), S-d (jf), filtration ℱ, (L1′) |
+| S-b link: Σ p_n = ∞ a.s. | Limsup: half_le_measure_tsum_eq_top, ae_tsum_eq_top; Levy: ae_tsum_eq_top_of_lower (Lib Lévy 0–1) | drafted |
+| (L1′) as event inequality | Seq: setLIntegral_trial_eq (+ map_head_tail, lintegral_head_trial); Bridge: goodSet, ae_mem_goodSet, measurableSet_goodSet/goodEvent | drafted: TrialBound's Good/divergence/measurability clauses are discharged; only the event inequality (L1′) remains |
+| (L1′_H0) itself: c·P(S ∩ H0) ≤ P(S ∩ H0 ∩ trial_m), eventually in m, for S ∈ ℱ n (corrected 08:31Z) | Freeze: measure_eq_setLIntegral_section, mul_le_measure_of_indepFun, eventually_half_le_lintegral, eventually_half_mul_le_measure | abstract chain drafted (independence + w-dependent section bounds ⇒ eventual c/2 bound). Open: receiver-fibre disintegration (I-b), cap section bound (Part A via H24 localKernel + tv_shift_zb with the O(y_m) cutoff), Borel H0 |
+| S-c trial events | design: realized-success sub-events (chart image of I-e) | reduces to I-e + chart readers |
+| S-d labels from receiver | Record: exists_factor_of_recordStop, exists_factor_of_recovers, safeLabels (+lemmas); History: historyReadW, history_eq_historyReadW | drafted end to end (ray continuity a.s. from exit laws: ae_planeCont_of_exitLaws) |
+
+**No MATH QUESTION is open.** Every open item maps to H22/H24/H25 content or to measurability readers already in Lib. Withdrawn duplicates: N27_1CM, ae_of_given, positive_mono.
+
+### I-b mostly in Lib (2026-12-21T08:06Z)
+- **N22_1AmbientGaussian.greenGiven_condDistrib_full** (closure S27-free). On an admissible U, GreenGiven P (readSigma P R) F M A gives, for a.e. x:
+  condDistrib F R P (R x) = ν.map (· + M x), with ν a zero-boundary GFF on win (A x) extended to U (InteractingSLE IsZBGFFExtOn).
+- H22's ExitPrescription provides exactly that GreenGiven for the exit joint, with A = U \ trace(τ) and M grounded.
+- Remaining I-b bookkeeping:
+  - (b1) the fieldRoute kernel's field marginal = condDistrib (field | F) a.e., via N21_2.given_kernel_unique, with F factoring through the coordinate-i exit pair (Maximal's HasLawOn);
+    Route for (b1): N1_1.map_pair_eq_compProd gives P.map(F, (field, X)) = P.map F ⊗ₘ κ. Push forward by id × fst to P.map(F, field) = P.map F ⊗ₘ κ.map fst. Then Mathlib condDistrib_ae_eq_of_measure_eq_compProd gives κ.map fst = condDistrib field F a.e.
+  - (b2) IsZBGFFExtOn (win A) U id ν ⇒ (ν.map (· + M)).map (restriction to win A) = gffLaw (win A) M: GFF characterisation via N25_2.gff_iff and my N27_1Fields.map_eq_gffLaw_of;
+    **found 08:06Z:** Lib N22_1AmbientCollarEquiv.ambient_restrict_gffLaw (the restriction of the ZB extension + M is gffLaw D (M) for admissible D ≤ U with harmonic M). So b2 is Lib.
+  - (b3) harmonicity of the grounded mean on the slit window (the H22 `grounded` predicate).
+- No new mathematics.
+  - S-d history version (noted 08:07Z): p' r t := history computed from planeContinuous (r i). Then planeContinuous (r i) = r i on admissible rays (Lib N21_3CutNoise.planeContinuous_eq_of_admissible), and the absolute part is Borel by N22_1AbsoluteRead.measurable_absolute_cont. For a bounded window (b.U ≠ ⊤, so around b.U z ≠ ⊤) the index shift is 0. The whole-plane case also needs index at min(t, endTime) (cf. N22_1MarkedRecord.measurable_historyIndex).
+
+### TrialBound names its kernel (2026-12-21T08:09Z)
+- S-b used to say "for every Given kernel K, ...". But Ray = ℕ → PlaneRay is not countably generated, so two Given kernels need not agree on the uncountably many receiver sections at once. A provider who defines Good from one kernel could not then verify S-b for every other kernel.
+- TrialBound now asks instead for ∃ K with Given P h γ K, independent coordinates under K g a.e., Good, A, ..., and divergence under that K.
+  - The provider takes K from OrdinaryFamily's IndependentOver (or a Markov version via N1_1.map_pair_eq_compProd, for joint measurability of hE).
+  - Good g := {r | Σ_n K g{(r, w(jf r n)) ∈ A n} = ∞} then satisfies S-b by definition. All content sits in the link (a.s. γ0 ∈ Good(h)), which ae_tsum_eq_top_of_lower + setLIntegral_trial_eq reduce to (L1′).
+- ae_frequently_of_independentOver now takes (hG, hind) explicitly. ballTrials_of_trialBound is updated.
+- (08:13Z) wallTrial_of_fieldRoute: the slice hypothesis is now over the joint law (∀ᵐ x₀ ∂wallLaw, F x₀ ∈ A → data at y = F x₀) for every Markov kernel K of (field, prefix) given F. That is the a.e.-in-joint-law form that greenGiven_condDistrib_full produces. Converting to P.map F uses measurability of y ↦ K y B (Kernel.measurable_coe) through ae_map_iff. So no measurability of the slice data in y is ever needed.
+- (08:14Z) Coordinate-i transfer for I-b: with π x = (x.1 i, x.2), wallLaw.map π = exitJoint (Maximal's HasLawOn) and F = H ∘ π. Mathlib condDistrib_map gives condDistrib snd H (wallLaw.map π) =ᵐ condDistrib (snd ∘ π) (H ∘ π) wallLaw, and ae_of_ae_map pulls the exit-joint a.e. statements back to wallLaw. No new lemma.
+- (08:14Z) b3 is in Lib: N22_1GroundedHarmonic.grounded_represents_harmonic. On D = U \ trace(s) with compact trace, a harmonic g exists with Represents M (points D) g, which is exactly the input of ambient_restrict_gffLaw. I-b therefore reduces to assembly plus ZBAdmissible D (expected from the exit prescription's admissibleTo clause).
+
+### I-b assembled (2026-12-21T08:15Z): drafts/N27_1Slice.lean ae_slice_gffLaw
+- Exit-joint level: the H22 GreenGiven + grounded mean + compact trace + ZBAdmissible slit window give, a.s., (condDistrib field | H).map (restriction to the slit window) = gffLaw(slit, g) with g harmonic.
+- Uses greenGiven_condDistrib_full, grounded_represents_harmonic and ambient_restrict_gffLaw. With b1 (Fields) and Mathlib condDistrib_map this is the (K y).map R = gffLaw V m clause of wallTrial_of_fieldRoute, taking V = slit window.
+- Remaining for I-b: ZBAdmissible of the slit window and compact trace a.s. (exit-stopped admissible rays).
+- (08:16Z) Slit-window admissibility: every slit window is ⊆ around hWin I, which misses ball(-3i, 1) (N27_1Data.properData_aroundI). So N22_1.zbAdmissible_of_disjoint_ball one_pos gives ZBAdmissible directly; no translation lemma is needed. The compact-trace hypothesis of ae_slice_gffLaw comes from continuity of the stopped admissible ray on [0, τ]. I-b is now reduced to routine assembly.
+- (08:16Z) I-c, coordField measurability: coordField V g a σ = pullAdd V g (−σ a). For a fixed corridor chart this is N9_5PullMeas.measurable_pullAdd (any source window), with witnesses from N4_6FieldCompose.pullAdd_rule (conformal, injective, maps into U, continuous correction). Routine. What remains of I-c is the corridor geometry (fits + matched), whose template is my 6.4 N6_4FieldCorr C1 construction. That file's closure contains S27Arrival (via N14_1LiftAgreement → … → S28Returns), so N27_1 cannot import it. **Copying is not allowed** (no-duplicate policy). Plan: N6_4FieldCorr is in the b64 closure, so it is immutable now. After 6.4 is READY, split its S27-free core into a new N6_4FieldCorrCore (my own helper lane, no statement change, FieldCorr re-exports it). N27_1 then imports the core. Until then I-c stays open.
+
+### (L2) hypothesis weakened (2026-12-21T08:17Z)
+- ae_tsum_eq_top_of_lower now assumes only: for every n, every S ∈ ℱ n, **eventually in m**, ∫_S p m ≥ c·P S. The threshold may depend on S.
+  - The old uniform form ("for large n, all S ∈ ℱ n, all m ≥ n") implies the new one.
+- New helper half_le_measure_tsum_eq_top_of_eventually: divergence is a tail property, so the mean bound is needed only eventually.
+- Effect on (L1′): for each fixed finite-information event S, only lim inf_m P(S ∩ trial_m) ≥ c·P(S) is needed. This matches the paper exactly. Late caps eventually leave the energy support of S, and the TV cost N25_2.tv_shift_zb tends to 0, so the bound holds for m ≥ m(S). No uniformity over S is required.
+
+### Bridge drafted (2026-12-21T08:21Z): drafts/N27_1Bridge.lean
+- goodSet K jf A g := {r | Σ_n K g{(r, w(jf r n)) ∈ A n} = ∞}. The TrialBound divergence clause holds by definition.
+- measurableSet_goodSet and measurableSet_goodEvent discharge TrialBound's two measurability clauses for this Good. They need K to be a kernel (Markov version from N1_1.map_pair_eq_compProd) and jf measurable; the helpers are measurable_trialProb and measurable_eval_index.
+- **ae_mem_goodSet**: Given + independent coordinates + a filtration ℱ ⊆ σ(field, receiver0) with each trial probability ⨆ℱ-measurable + (L1′) [∀ n, S ∈ ℱ n, eventually in m, c·P S ≤ P(S ∩ trial m)] ⇒ a.s. receiver0 ∈ goodSet(field).
+  - Proof: setLIntegral_trial_eq with E_m = {(r,t) | (r, t(jf r m − 1)) ∈ A m} (jf ≠ 0), then ae_tsum_eq_top_of_lower.
+- So Part B now has exactly one mathematical input: (L1′), plus the choice of ℱ.
+  - Note on ℱ: PlaneRay's σ-algebra is not countably generated (full product on ℝ → ℝ).
+  - So ℱ is built from countably many Borel readings: field coordinates, plus the receiver's planeContinuous rational samples. The ⨆ℱ-measurability hpm then follows because the trial probabilities factor through planeContinuous on admissible rays (N21_3CutNoise.planeContinuous_eq_of_admissible).
+  - The constant filtration ℱ n = σ(field, receiver0) is also allowed. Then hpm is automatic (measurable_trialProb), but (L1′) is needed for every S in that σ-algebra.
+- I-c note corrected: no copying of N6_4FieldCorr. Instead, split out an S27-free core after 6.4 READY.
+- (08:23Z) setLIntegral_trial_eq now takes AEMeasurable F, Γ (lintegral_indicator₀, lintegral_map', map_apply_of_aemeasurable). ae_mem_goodSet reads them from Given. The Bridge therefore applies directly to OrdinaryFamily's AEMeasurable field and rays, with no measurable modification. The filtration must still satisfy ℱ n ≤ m0 ⊓ σ(field, receiver0).
+
+### Part B interface = EventLower (2026-12-21T08:24Z)
+- Bridge: **def EventLower k** with **trialBound_of_eventLower** and **shrinkingTrials_of_eventLower**.
+- EventLower asks, per ball radius 1/(j+1), for:
+  - a Markov kernel K of the rays given the field, with independent coordinates;
+  - measurable injective nonzero labels jf (S-d);
+  - measurable success sub-events A n with realized success ⇒ trial (S-c);
+  - a filtration ℱ ≤ σ(field, receiver0) with the trial probabilities ⨆ℱ-measurable, and c ≠ 0;
+  - (L1′): ∀ n, S ∈ ℱ n, eventually in m, c·P S ≤ P(S ∩ {(γ0, γ_{jf m}) ∈ A m}).
+- Everything else in TrialBound is now proved: goodSet, divergence, measurability, the a.s. good-receiver clause, and the empty-Ω case.
+- Remaining Part B mathematics: (L1′), plus the S-c/S-d constructions.
+- (08:28Z) Board-only check route: probes/mkcombined.py concatenates the N27_1 drafts in dependency order into probes/C_N27_1.lean. That file imports only existing built tree modules (all 27 checked; none has S27Arrival in its closure) and ends with the 85 #print axioms lines. It can be checked as an extra probe (lake env lean) in the next combined ticket after b64 returns, with no tree edit.
+
+### CORRECTION (2026-12-21T08:32Z): (L1′) must be restricted to good-geometry receivers H0
+- The 08:20Z EventLower asked for c·P(S) ≤ P(S ∩ trial m) for **every** finite-information S. That is false in general. For S inside the set of receivers that do not approach (the trial hypotheses fail), successes can have probability 0.
+- Fixed interface:
+  - a Borel receiver set H0 with {γ0 ∈ H0} ∈ ℱ 0;
+  - (L1′_H0): c·P(S ∩ {γ0 ∈ H0}) ≤ P(S ∩ {γ0 ∈ H0} ∩ trial m), eventually in m, for S ∈ ℱ n;
+  - the a.s. clause now also gives γ0 ∈ H0 under the trial hypotheses.
+  - The provider takes H0 = a Borel description of "approaching with the trial geometry", via the recovered (s, i) = f(record) and countable conditions. It must contain the receiver a.s. whenever the hypotheses hold.
+- Proof (Bridge, no new Lévy lemma):
+  - p′ = p on H0 and 1 off H0;
+  - le_setLIntegral_ite gives min(c,1)·P(S) ≤ ∫_S p′;
+  - setLIntegral_trialProb_eq is applied with T ∩ (G × H0);
+  - ae_tsum_eq_top_of_lower then gives Σ p′ = ∞ a.s., i.e. H0 ⇒ good.
+- New in Bridge: setLIntegral_trialProb_eq, le_setLIntegral_ite. ae_mem_goodSet, EventLower and trialBound_of_eventLower are updated. Probes and C_N27_1 are regenerated (87 axiom lines).
+- (08:32Z) Bridge.exists_markov_of_independentOver: from OrdinaryFamily's IndependentOver, a Markov kernel K with Given and a.e. independent coordinates (N1_1.map_pair_eq_compProd + S27-free N20_0.given_kernel_congr). So EventLower's kernel input is automatic. What the provider supplies is reduced to jf (S-d), A (S-c), ℱ, H0 and (L1′_H0).
+- (2026-12-21T08:33Z) S-d drafted: Record.exists_factor_of_recovers. Recovers P (markedRecord V X T) (s, i), plus T = τ∘X a.e. (exists_factor_of_recordStop), plus history = jointly measurable reading h′ on an a.s. set S of receivers, give (s, i) = g∘X a.e. with g measurable.
+  - EventLower's jf: jf r := (g r).2 on the Borel set {r | ∀ n, (g r).2 n ≠ 0 ∧ (g r).2 injective} (countable conditions), and n ↦ n+1 elsewhere.
+  - The only remaining S-d input is h′: the planeContinuous history reading, which equals history on admissible rays (N21_3CutNoise.planeContinuous_eq_of_admissible, N22_1MarkedRecord readers).
+- (2026-12-21T08:33Z) Choosing H0 (a precise sub-interface; not a MATH QUESTION):
+  - The trial hypotheses (approaching contains ∃ Flattening; isolatedIn contains closure conditions), read through (s, i) = g(receiver), define a receiver set Hyp that need not be Borel.
+  - EventLower needs a Borel H0 with γ0 ∈ H0 a.s. on Hyp, and (L1′) on H0.
+  - If Hyp is null-measurable for the receiver law, take H0 Borel with Hyp ⊆ H0 a.s. and H0 \ Hyp null. Then (L1′) on H0 reduces to positivity on Hyp.
+  - Hyp is analytic (a projection of a Borel set over the Polish flattening data), and analytic sets are universally measurable. Mathlib has AnalyticSet but, as far as I can grep, not the universal-measurability theorem, so this is a Lib-level gap (standard descriptive set theory).
+  - Alternative avoiding it: Borel inner versions of the geometric conditions (flattening charts from a countable dense family) that already imply trial positivity.
+
+### (L1′_H0) matched to the paper (2026-12-21T08:35Z; IG.tex 11028–11116, read-only ref)
+The paper's last paragraphs:
+- fix the receiver;
+- given field and receiver, the labels use independent coins;
+- the limsup bound gives positive probability;
+- the i.o. event is independent of each finite list of uniforms and compact smooth energy coordinates, since late caps miss their supports and have zero Gaussian pairing with them;
+- these lists generate, so the probability is one.
+
+The Lean data that realize this:
+- **Filtration:** ℱ n := m0 ⊓ (σ(γ0) ⊔ σ(⟨h,φ_1⟩, …, ⟨h,φ_n⟩)) for a countable family φ_k of compactly supported smooth tests whose evaluations generate the Borel σ-algebra of Fld. The fields are standard Borel, evaluation-generated: N25_2.measurable_fld_iff / measurable_distOn_iff.
+  - Then ⨆ ℱ ⊇ σ(field, γ0) up to the m0 cap, so hpm holds via measurable_trialProb.
+  - hle holds, and {γ0 ∈ H0} ∈ ℱ 0 for Borel H0.
+- **(L1′_H0):** for S ∈ ℱ n, c·P(S ∩ H0) ≤ P(S ∩ H0 ∩ trial_m) for large m. This is the paper's per-cap estimate:
+  - Given the receiver, the slit-domain field is ZB-GFF + harmonic mean. This is I-b: ae_slice_gffLaw at the receiver's stop.
+  - The cap-m field splits as an independent ZB part inside the radius-four cap, plus a harmonic part. φ_1..φ_n miss late caps, so the ZB part is independent of them (energy orthogonality, domain Markov).
+  - The harmonic correction has energy norm O(y_m), so its TV cost is o(1) (N25_2.tv_shift_zb).
+  - The local kernel (H24 localKernel / positive_of_same_kernel) transports Part A positivity (WallTrial) to cap m, with the chart (w − x_m)/y_m.
+  - So P(trial_m | receiver, φ_1..φ_n) ≥ c − o(1) on H0.
+- This is now the single analytic interface of Part B. Its inputs are H22 (I-b), H24 (localKernel), H25 (tv_shift_zb, Part A) and the energy-orthogonality form of domain Markov. No MATH QUESTION: each step is a paper step with a named premise.
+- (08:35Z) Independence input for (L1′_H0) located in the read-only ig library: InteractingSLE.GFF.indepFun_zbExt_sub (ZB_U is independent of the harmonic part ZB_D − ZB_U; the domain-Markov decomposition) and wholePlaneModel_indepFun. Energy coordinates φ_k supported off the cap U pair to zero with ZB_U, so they are functions of the harmonic part, which is independent of the cap ZB field. The remaining analytic pieces are the energy smallness of the harmonic part on cap m (paper: O(y_m) in the C¹/energy norm) and N25_2.tv_shift_zb.
+- (2026-12-21T08:36Z) drafts/N27_1Freeze.lean mul_le_measure_of_indepFun (freezing step of (L1′_H0)): if X ⊥ W and every section {x | (x,w) ∈ E}, w ∈ B, has P.map X-measure ≥ c, then c·P(W ∈ B) ≤ P(W ∈ B, (X,W) ∈ E). The per-cap estimate then has this structure: in the receiver fibre (I-b), X = cap ZB field and W = (harmonic part, energy coordinates); the independence is ig GFF indepFun_zbExt_sub; the section bound is Part A + local kernel + TV. Mathlib only (no Lib imports).
+- (2026-12-21T08:37Z) Freeze.eventually_half_le_lintegral (Fatou step): fibrewise eventual bounds c·g(r) ≤ f_m(r) for m ≥ m(r) give ∫f_m ≥ (c/2)∫g eventually.
+  - Assembly of (L1′_H0) from fibres: disintegrate P over the receiver; for r ∈ H0 take g(r) = Q_r(S_r) and f_m(r) = Q_r(S_r ∩ trial_m).
+  - Fibre bound: mul_le_measure_of_indepFun, with X = cap ZB field and W = outside data.
+  - Integrate with eventually_half_le_lintegral (constant c/2).
+  - What remains for (L1′_H0) is the section bound: for each outside configuration w, success probability ≥ c under the cap ZB law shifted by the harmonic part (Part A + H24 local kernel + tv_shift_zb, energy O(y_m)).
+- (2026-12-21T08:38Z) Freeze refined.
+  - measure_eq_setLIntegral_section (identity): P(W∈B, (X,W)∈E) = ∫_{w∈B} P_X(E_w) dP_W. mul_le_measure_of_indepFun is now its uniform corollary.
+  - Section bound via Lib N25_2Far.tv_shift_zb: TV(ZB + regular f, ZB) ≤ √(exp(energy f) − 1) for f ∈ zsSub(W).
+  - Paper: cut the harmonic part off between radii 3 and 4, with energy O(y_m²) for that cap; trials read radius ≤ 3, so the shifted and cut-off laws agree on success events.
+  - So the section bound is P_X(E_w) ≥ c₀ − √(exp(O(y_m²)) − 1), with c₀ the transported Part A positivity, and this is ≥ c₀/2 for m ≥ m(w).
+  - Freezing identity + eventually_half_le_lintegral then give (L1′_H0) with c = c₀/4.
+- (2026-12-21T08:43Z) STRUCTURAL NOTE (I-c): the 6.4 field modules reach S27Arrival.
+  - Via N6_4FieldPull → N14_1Pair → N15_6 → N37_3* → S29Lifts → S28Graph → S28Returns.
+  - FieldCorr also via N14_1LiftAgreement, which it uses only for lift_comp_on (a 15-line chain-rule lemma).
+  - So splitting my own files is not enough. I-c must use S27-free Lib pieces, or owners must relocate small lemmas. The earlier "split FieldCorr after READY" plan is withdrawn.
+  - No import cycle for b64: S27Arrival does not import S06, and N6_4Hloc's closure excludes S06.
+- (2026-12-21T08:44Z) I-c S27-free building blocks (closure-checked free):
+  - N5_4ActualCorridor.actual_crosscut_corridor: a Jordan corridor g(closedBall) around a crosscut of H from 0 to x, inside a given open T, with prime-end collars at both ends (∃ δ, ball ∩ H ⊆ corridor) and real contacts in prescribed neighbourhoods.
+  - N5_4CorridorChart.exists_ordered_jordan_chart: a conformal bijection of the Jordan interior onto H, continuous up to the boundary minus a pole y, with 0 ↦ 0 and x ↦ positive real.
+  - Also N5_4CorridorLaw, N5_4ChartInTube, N5_4ObservationGeometry, N4_1CorrA, N15_4StoppedGeometry, and my N6_4FieldMatch.
+  - Route for I-c, as in the paper ("narrow Jordan corridor … prime-end collars at p, 0 … map to H from p to an artificial pole"):
+    - map the slit window to H by the receiver-stop chart;
+    - take a crosscut from the image of p to the image of 0, avoiding the other marks;
+    - apply actual_crosscut_corridor, then exists_ordered_jordan_chart for C.f (pole = artificial pole);
+    - C.a = the lift of the chart composition (Geometry.Lift);
+    - the fits/matched clauses come from the collar and contact data.
+  - This replaces the withdrawn FieldCorr plan.
+- (2026-12-21T08:45Z) S-d labels drafted (Record): labelGood, safeLabels (recovered labels on the Borel set where they are nonzero and injective, n ↦ n+1 elsewhere), measurableSet_labelGood, measurable_safeLabels, safeLabels_ne_zero, safeLabels_injective, safeLabels_eq (under the trial hypotheses safeLabels(γ0) = i, via Injective.of_comp). With exists_factor_of_recovers, EventLower's jf := safeLabels (fun r => (g r).2) is fully constructed apart from the history reader h′.
+- (2026-12-21T08:46Z) S-d h′ drafted (drafts/N27_1History.lean): historyRead (r,t) := i ↦ (planeContinuous (r i)).absolute t; measurable_historyRead (N22_1.measurable_absolute_cont + N20_0 readers); history_eq_historyRead (bounded window U ≠ ⊤ and admissible rays: Ray.history = historyRead, via N21_3.planeContinuous_eq_of_admissible and addIndex 0 = id). The whole-plane case (U = ⊤, index shift) additionally needs the index reader (N22_1MarkedRecord.historyIndex). For 27.1's ShrinkingTrials the background window may be ⊤, so that case is still open but mapped. S-d is now complete for bounded backgrounds, modulo 'all rays admissible a.s.' (RaySample/ordinary).
+- (2026-12-21T08:48Z) S-d h′ for all windows: History.historyShift, historyReadW, measurable_historyShift, measurable_historyReadW, history_eq_historyReadW. The whole-plane index shift is read by N22_1.historyIndex at min(t, planeContinuous-exit time via measurable_exitTime_version), and addIndex = liftRay definitionally (measurable_liftRay). So S-d is complete modulo 'all rays admissible a.s.' (ordinary rays).
+- (2026-12-21T08:51Z) S-d admissibility assumption removed: history_eq_historyReadW now needs only ∀ i, r i ∈ planeCont (planeContinuous_eq_of_mem, if_pos). ae_planeCont_of_exitLaws supplies it a.s. from Maximal's per-ray exit laws plus ExitPrescription of exitJoint (N22_1.exit_continuous). The specs come from 22.1 (N22_1RootAssembly hSpec pattern). So S-d needs no extra assumption beyond the 22.1 premise.
+- (2026-12-21T08:53Z) I-c clause map for Corridor.fits (Windows.lean:117) in the 27.1 route: V = slit window (Greenian via Slice hgeo), φ : V → H the uniformizing map with φ(tip) = 0, outer = image of the actual_crosscut_corridor disk g(ball 0 1) (open ⊆ H, crosscut from 0 to x), f = φ⁻¹, obs a relatively compact subcorridor.
+  * covered by actual_crosscut_corridor: outer region (open, connected as a continuous image of the ball), outer ⊆ H, the collar balls at the contacts 0 and x (the ∀ u ∈ {0,x}, ∃ δ, ball ∩ H ⊆ g(ball) clause), and the real trace ⊆ O₀ ∪ O₁ (giving contacts ⊆ the two collars).
+  * covered by drafts/N27_1Escape.lean: the escape clause (corridor_escape, from φ ∘ f = id on outer, φ continuous on V with values in H).
+  * still open: obs as a sub-window with compact closure and closure ∩ H ⊆ outer, the contacts' interiors containing C.x ≠ C.y (shrink obs so contacts = two small real intervals [−ε,ε] and [x−ε,x+ε]), f differentiable/injective/MapsTo (from the Riemann map of the slit window; Lib has the slit-uniformizing map N25_*? to be checked), and Lift (a continuous arg-branch of f′ on the simply connected outer region).
+  * matched: needs the harmonic mean m of the slice in uniformized coordinates: m ∘ f − χ·arg f′ equals the boundary data of the actual flow word on each side. This is the content of H24/H25's local matching; the word w is read from the slit window's boundary heights (left/right values ± λ, plus winding χ·arg). The interface is recorded as I-c(matched).
+- (2026-12-21T08:55Z) I-c fits drafted (drafts/N27_1CorridorFit.lean). Key simplification: outer := hWin (all of H), so every outer clause is trivial or comes from the uniformizer. fits_of_uniformizer gives (Corridor.mk hWin obs x y f a).fits V from: Greenian V; f = φ⁻¹ holomorphic, injective, H → V; φ continuous V → H with φ ∘ f = id on H; Lift H f a (exists_lift_H, via Lib N4_6LaunchLift.exists_physical_lift); obs a region with compact closure in H; x ≠ y interior contacts. obs_of_crosscut builds that obs from actual_crosscut_corridor's g: region (connected image of the ball), compact closure (⊆ g(closedBall)), ⊆ H, with 0 and x interior contacts (mem_interior_contacts, from the collar clause and IsOpen.inter_closure).
+  * Remaining I-c inputs: (i) a uniformizer pair (φ, f = φ⁻¹) for the slit window V, from the Riemann map / Loewner chart of the conditioned arc. Lib's forward chart QuantumZipper.RS.fwdMap/fwdMapInv (used in N4_6PostPhys and N62_4) is the natural source. (ii) matched for the chosen word: the boundary behaviour of m ∘ f − χ a near 0 and x. Since contacts ⊆ O₀ ∪ O₁ (small collars), only the local boundary values near the tip image 0 and the target x matter.
+- (2026-12-21T08:56Z) CORRECTION to the I-c fits entry above. The slit window (H − i minus the initial arc) is doubly connected, so there is no uniformizer V → H. Following IG.tex 11034–11040, f is the conformal map of H onto the paper's narrow Jordan corridor D ⊆ V from the tip p to 0 (prime-end collars at p and 0, polygonal middle). fits_of_uniformizer is replaced by fits_of_halfPlane: outer = hWin, f holomorphic, injective H → V, Lift, obs as before, and the escape clause from boundary limits q ∉ V of f near the contacts (Escape.eventually_not_mem_of_tendsto). Contacts must lie inside the real intervals that f sends to the collars on ∂V, which is why obs is chosen strictly inside. corridor_escape (left-inverse version) stays as a general lemma but is not used for 27.1.
+  * Remaining I-c inputs: (i) the corridor map f : H → D with boundary limits outside V on two real intervals (Carathéodory on the Jordan corridor; the collars at p, 0); (ii) obs strictly inside those intervals (actual_crosscut_corridor with O₀, O₁ inside them); (iii) matched.
+- (2026-12-21T08:57Z) I-c(map), the precise remaining geometric interface, with the S27-free Lib tools located.
+  Need: a Jordan corridor D ⊆ V (V = conditioned slit window) from the arc tip p to the target, and f : H → D conformal with Lift H f a, such that for the two real intervals I_p ∋ 0 (image side of p) and I_x ∋ x (target side), f has boundary limits on I_p ∪ I_x that lie on ∂V (on the arc near p, or on the wall near the target).
+  Tools: N5_4ActualCorridor.actual_crosscut_corridor (Jordan corridor around a crosscut, prime-end collars), N5_4CorridorChart.exists_ordered_jordan_chart (Ψ : D → H conformal, continuous and injective on closure D \ {pole}, Ψ(0) = 0, Ψ(x) real), N5_4InverseChart.exists_inverse_chart (SphereMap F continuous and injective on closure half with image pt '' closure D, localCoord F : H → D conformal, F ∘ pt ∘ Ψ = pt: these are the boundary limits), N5_4ObservationChart.observation_chart (for Jordan V ⊆ H with collars at 0, x: Lift with a → 0 at the collar, real boundary map StrictMonoOn).
+  Gap to close: the crosscut here runs from the interior point p (arc tip, in the slit window) to the target on the wall. actual_crosscut_corridor needs a crosscut of half from 0 to x, so the coordinates must first be normalised (a Möbius/log chart around p; the paper's 'logarithmic chart'). Then the collar at p must be shown to lie along the arc, i.e. ∂V. This is the 'other mark separated, both flanks fresh' step (Lemma ordinarygeometry), which is not in Lib in this form. I record it as the isolated missing interface I-c(map).
+- (2026-12-21T08:58Z) S-c analysis (the success events A n of EventLower). Lib has no measurability for Passage.trial / firstAt / signed (grep: only N1_1First, N1_1LiftAS, N1_3 mention firstAt, with no measurability). trial is ∃ s t over reals, so it is analytic at best. Plan: never measure trial itself. Take A n := {(r, ρ) | D(r, ρ) ∈ B_n}, where D is the Part A decoder (Borel, receiver-relative prefix sequence of the auxiliary ray in the receiver's local chart) and B_n is the Borel target set of Part A (first landing in the prescribed interval, fresh final arc, zero signed difference, read on decoded prefixes). The implication 'D ∈ B_n ⇒ trial' is then deterministic geometry: the same statement Part A needs for WallTrial ('X₁ ∈ B ⇒ wallSet'). So S-c and Part A share one interface, the decoder-to-event implication (I-e). This is recorded as the common missing interface; there is no separate gap for S-c.
+- (2026-12-21T08:59Z) Part B cap bound, TV step drafted (drafts/N27_1CapTV.lean): tendsto_sqrt_exp_sub_one, eventually_half_le_of_tv (abstract: tv(μ_m, ν) ≤ δ_m → 0 and ν(A) ≥ c > 0 give μ_m(A) ≥ c/2 eventually, via N25_2.le_tv), eventually_half_le_of_shift (with the Cameron–Martin shifts f_m ∈ zsSub W and energies → 0, via N25_2.tv_shift_zb). Composition into (L1′_H0): the Freeze chain needs, per frozen receiver, eventually c·(conditional success) ≤ cap probability. CapTV supplies exactly that for each fixed receiver, with c/2 in place of c. Fatou (Freeze.eventually_half_le_lintegral) handles the non-uniform threshold.
+  * Remaining for the cap bound: (a) the local cap kernel is the zero-boundary model plus a regular shift f_m ∈ zsSub W with energy → 0 (the paper's harmonic correction O(y_m), cut off between radii 3 and 4; Lib N25_2Far has the energy estimates for such cutoffs, tv_shift_zb's setting); (b) model positivity ν(A) > 0, which is Part A at unit scale (WallTrial for the receiver-aligned word).
+- (2026-12-21T09:02Z) Cap chain composed abstractly: CapTV.eventually_ofReal_half_le_of_tv (per receiver w: eventually ofReal(c/2) ≤ cap-law(A)) → Freeze.eventually_half_mul_le_measure (hc with constant ofReal(c/2)) → (L1′_H0) per finite-information set. Remaining are the concrete inputs (a) and (b) listed under CapTV.
+- (2026-12-21T09:06Z) H0 RESOLUTION, replacing the 'analytic sets / universal measurability gap' note. Define H0 := {r | ∀ᶠ m, c ≤ q m r}, where q m r = unconditioned cap-m success probability at receiver r (a measurable section probability, Freeze.measurable_sectionProb). It is Borel by Freeze.measurableSet_eventually_le (⋃N ⋂m≥N). On H0, (L1′_H0) follows: Freeze.eventually_half_mul_le_measure_H0, given 'late caps miss the finite coordinates', i.e. hlate: for each finite-information value w the section probability equals q m (ρ w) for all large m (paper: independence from finite lists of uniforms and energy coordinates). The remaining requirement, 'receivers with the trial geometry lie in H0', is the pointwise cap bound (∀ᶠ m, c ≤ q m r for good r): no measurability of approaching/isolatedIn is needed. So the open items of Part B become (i) hlate (late-cap independence, the ig indepFun_zbExt_sub pointer) and (ii) the pointwise cap bound for good receivers (CapTV + unit-scale positivity).
+- (2026-12-21T09:06Z) Freeze generalized: eventually_half_mul_le_measure and _H0 now take cap-indexed fields X : ℕ → Ω → α, each independent of the outside data W (per-cap Markov independence, ZB_cap ⊥ outside, ig indepFun_zbExt_sub), instead of one X for all caps. The proof is unchanged (sections per m, Fatou over w).
+- (2026-12-21T09:07Z) Freeze.eventually_le_of_H0: EventLower's hL shape for S ∈ σ(W_n), given Γ0 = ρ ∘ W_n, with constant c/2, H0 = {r | ∀ᶠ m, c ≤ q m r}, and trial m = {(X m, W_n) ∈ E m}. Hence for EventLower: ℱ n := comap W_n (an increasing finite-information family); the success events A m must satisfy {(γ0, γ_{jf m}) ∈ A m} = {(X m, W_n) ∈ E m}, i.e. the aux ray at cap m is decoded from (cap field, outside data). That is again the decoder interface I-e.
+- (2026-12-21T09:10Z) EventLower assembly helpers (Bridge): comapFiltration (ℱ n := σ(W n) for increasing readings), comap_le_of_factor (hle when W n = g_n ∘ (field, receiver)), measurable_trialProb_iSup (hpm when σ(field, receiver) ≤ ⨆ ℱ). EventLower status: K ✓ (exists_markov_of_independentOver), jf ✓ (safeLabels + History), ℱ/hle/hpm ✓ (these helpers, given the finite-information readings W n), H0/hL ✓ (Freeze resolution, given hind/hlate), A and hsucc ✗ (decoder interface I-e plus the pointwise cap bound).
+- (2026-12-21T09:10Z) Freeze: hX and hind are now eventual in m (∀ᶠ m, IndepFun (X m) W). This matches the paper: only late caps miss the compact supports of the finitely many energy coordinates in W n. With E m reading w only through the receiver ρ w for large m, hlate holds as an identity.
+- (2026-12-21T09:11Z) I-f SOURCE FOUND. The frozen n5_4 (IGBlueprint/S05, proved via Lib.N5_4.n5_4_of_launch41; S05's closure is S27-free) gives Positive (chordal k w) {c | ConfinedLanding c J T U (∀ e, w.cum e 0 = 0)} for w.ready, OpenReading w s J r (J open, connected, ⊆ s.ray, cum reading r on J), J disjoint from the marks, r ∈ (crit k, avoid k), a crosscut a of half from 0 to J, T ⊇ a.trace open, U ∈ 𝓝 (pt 0). This is the paper's 'lattice' positivity in the corridor chart. So I-f (0 < paired k w (X₂⁻¹' B)) ⇐ n5_4 through the paired chordal marginal, once B is the decoded form of ConfinedLanding with the target reading. Remaining for Part A: I-e, i.e. (decoded ConfinedLanding in the corridor chart, plus reading r = s(λ−P) after the common-multiple shift) ⇒ wallSet (rangeAt ⊆ B(0,2), fresh, lands, wallGap 0). Axiom audit of n5_4 queued as probes/P_n5_4.lean for the next ticket: whether it is sorryAx-free decides whether Part A may cite it or must take it via the 22.1–26.1 premises.
+- (2026-12-21T09:12Z) I-c(map) step: CorridorFit.tendsto_localCoord_of_continuousWithinAt. If the sphere extension F of the corridor chart (exists_inverse_chart: continuous on closure half, F ∘ pt ∘ Ψ = pt) is continuous at realPt t with finite value pt q, then localCoord F → q at t from H. Combined with fits_of_halfPlane, the escape clause now reduces to 'F (realPt t) = pt q with q ∉ V for t near the contacts', i.e. the corridor's boundary arcs over the collar intervals lie on ∂V (the paper's prime-end collars at p and 0). That is the geometric residue of I-c(map).
+- (2026-12-21T09:13Z) CorridorFit.fits_of_conformal: from IsConformalBijection f H D, D ⊆ V, and the obs data, it gives ∃ a, Lift H f a ∧ (interior contacts → collar limits → fits). The I-c chain is now: actual_crosscut_corridor (D, collars) → exists_ordered_jordan_chart + exists_inverse_chart (F; f = localCoord F conformal H → D) → fits_of_conformal + obs_of_crosscut (interior contacts) + tendsto_localCoord_of_continuousWithinAt (limits). The residue is: collar boundary values q ∉ V, the D ⊆ V placement (normalisation at the arc tip p), and matched.
+- (2026-12-21T09:15Z) Cap input (a), analytic half, drafted (CapTV): dirichletEnergyOn_nonneg, tendsto_energy_of_osc, exists_cut_seq (Lib N25_2.exists_cut: cap field = constant shift + regular f_m with energy ≤ K₀ s_m²; s_m → 0 gives energy → 0). With eventually_half_le_of_shift this proves the per-receiver cap bound ≥ c/2 eventually, given: the cap-local field is ZB plus a harmonic correction with oscillation s_m → 0 on ball(z,2r) (scaled caps: correction O(y_m)), and unit-scale model positivity c (Part A).
+- (2026-12-21T09:15Z) Note on exists_cut_seq: it leaves a constant shift gh_m(z) (exists_cut separates the constant). For the cap correction this constant is also O(y_m) → 0. It is absorbed into the Cameron–Martin shift as gh_m(z)·φ for a fixed cutoff φ ∈ zsSub W equal to 1 on the ball, with energy gh_m(z)²·E(φ) → 0 (Lib N25_2.energy_smul). Total energy ≤ 2(K₀ s_m² + gh_m(z)² E(φ)) → 0, so CapTV applies to the full correction. To do: a lemma 'restrictDist of a constant = restrictDist of regular φ·c on the ball', once the probe confirms the CapTV names.
+- (2026-12-21T09:19Z) CapTV.restrictDist_regular_congr: a regular distribution restricted to V depends only on the function on V (restrictDist_apply, coe_testIncl, regular_apply, tsupport ⊆ V). With N22_1CutCore.exists_cutoff (a C_c^∞(W) function equal to a harmonic, e.g. constant, function on V with compact closure in W), the constant from exists_cut becomes the regular shift c·φ. Remaining link: zeroSpace membership ⇒ zsSub membership (for tv_shift_zb's f).
+- (2026-12-21T09:20Z) CapTV.exists_const_shift: constant ↦ regular W f with f ∈ zsSub W after restriction to V (N25_2.exists_cutoff on the constant plus restrictDist_regular_congr; zsSub's carrier is zeroSpace). Cap input (a) is now complete at the field level: correction = (regular f_m from exists_cut) + (regular of the constant via exists_const_shift, scaled by gh_m(z)), both with energy → 0. Combining two regular shifts into one uses linearity of regular, plus energy subadditivity (still to state).
+- (2026-12-21T09:20Z) I-e decomposition (wallSet clauses vs decoded prefixes), from the definitions:
+  * (e1) Ray.rangeAt hWin I γ = ⋃ i (geometry hWin I γ i).finiteTrace, with geometry = code (around U z) γ i mapped by translate z. If the decoder X is chosen as X y i = geometry hWin I y.1 i (the prefix curves), then (e1) is the Borel condition 'all traces ⊆ ball 0 2'. Pure set algebra once the decoder is fixed this way; the ConfinedLanding clause c.run '' Icc 0 t ⊆ T with T ⊆ ball 0 2 supplies it in the model.
+  * (e2) ∃ s, Ray.fresh hWin I γ s (S25Interior): live, atPoint injective after s, avoiding the front trace. The fresh final arc comes from the paper's 'fresh final arc' event; the decoded form is 'the last prefix's final segment is simple and disjoint from the earlier traces'.
+  * (e3) Ray.lands hWin I γ (realPt x): atPoint converges to x after the end times. Decoded form: prefix endpoints → x, which is ConfinedLanding's c.run t ∈ realPt '' J at the landing time.
+  * (e4) wallGap k x m e 0 for b = Passage.ray hWin I γ k 0 = (logLine …).project I: ∃ j, terminalIndex x j ∧ 0 = offset + j·period k + e.select(−λ, λ−P) − m. This is the field/height bookkeeping: the paper's 'flanks read −λ, λ plus a common multiple of P … the target reads s(λ−P)'. It needs the logLine arg-lift semantics (Traversals.logLine: deck j ∘ logPath, offset −θσ − j r).
+  (e1) and (e3) are routine once the decoder is fixed; (e2) is moderate; (e4) is the substantive IG step and is the true remaining core of Part A (and, through S-c, of Part B).
+- (2026-12-21T09:21Z) (e1) drafted (drafts/N27_1Range.lean): measurableSet_finiteTrace_subset_ball (Borel, a countable intersection of N4_1.measurableSet_disjoint_trace over compact annuli), measurableSet_prefixes_in_ball (on prefix sequences), rangeAt_subset_ball (iUnion). With decoder = Ray.geometry, the range clause of wallSet is the Borel event 'all prefixes in ball 0 2'.
+- (2026-12-21T09:22Z) e1 on MaxPair: geometry hWin I γ i = ((γ i).exitPath (exhauster (around hWin I) i)).map (translate I) (S22Data.Ray.code). Lib has no measurable_exitPath, so Part A uses e1 only through subset monotonicity (pos_of_positive), which needs no measurability of wallSet. The Borel lemmas in N27_1Range serve the Part B decoded events on the prefix space (ℕ → Curve), where the decoder output is measurable by construction.
+- (2026-12-21T09:25Z) (e4) arithmetic half drafted (drafts/N27_1WallGap.lean): offset_ray (Passage.ray … k 0 has offset 0), select_sub_sign, wallGap_iff / ray_wallGap_iff: wallGap k x (e.sign·λ) e 0 ⇔ terminalIndex x (e.select 0 1), using period k > 0 (period_pos_flowing, reproved because N59_2 depends on S27). So e4 is now the pure terminal-index statement: pos → x and carried arg → arg(x−pos) + j₀·fullTurn, with j₀ = 0 (left) or 1 (right). That is the landing-with-winding content of the paper ('target reads s(λ−P)').
+- (2026-12-21T09:26Z) Route: wallTrial_of_fieldRoute_ae added (hsub relaxed to ∀ᵐ x, X x ∈ B → x ∈ wallSet; final step via Lib N2_9.positive_mono_ae, imported, no duplicate). Reason: the measurable prefix decoder X comes from ProperGraph (S22Data Recovers: measurable f with f(reduceField x.2) = Ray.code x.1 a.e.), so X = geometry only a.s. Lib has no measurable_exitPath. I-e is now exactly: a Borel B on prefix space with (i) geometry y ∈ B ⇒ y ∈ wallSet [e1 done: N27_1Range; e4 reduced to terminalIndex x (e.select 0 1): N27_1WallGap; e2, e3 and terminalIndex open] and (ii) 0 < paired k w (X₂⁻¹' B) from n5_4 ConfinedLanding.
+
+### (2026-12-21T09:28Z) Part A ray-side decoder: source identified (route R2)
+- ProperGraph/ExitGraph (S22Data) are only available under PlaneGraph p (n22_1's last clause). PlaneGraph comes from n24_5 with a Ranks order, which is not among the allowed premises (22.1/23.1/24.3/25.6/26.1), and no node before 27 supplies Ranks. So **the ray-side prefix decoder must not come from ProperGraph.**
+- The allowed premise n25_6 has InteriorTests k as its first conjunct. Its second clause: for properData U m, exitWindow V U, p.good with p.q = k, J = exitJoint p m V U and any exitStop τ: Conditional J (τ, absolute prefix) id (L ↦ ∀ Opening o, Nest N with o.a = lifted word, usable, unforced, chart maps the outer cap into V: o.tested N k (L.map (o.fromExit N p s))).
+- Opening.tested N k J' := Equivalent J' (o.model.experiment N k) ∧ ∃ G measurable, G x.2 = x.1 J'-a.e. ∧ model agreement ∧ matching-launch agreement. Here experiment = (paired k o.word).map (segment through the inner cap edge, localField on the middle cap).
+- So, conditionally on the actual absolute prefix at τ, the continuation cut at the inner cap edge (toEdge), jointly with the middle-cap field, is **mutually absolutely continuous** with the chordal model segment and field, **and** is a measurable function G of the field. This is exactly the lead's 'actual conditional joint graph'. Caps may be thin neighbourhoods of a long simple arc ('nested crosscuts close to a long simple arc'), which is the corridor of paper Lemma banktrial.
+- Consequence for the route: positivity of a curve event E on (segment) under the model (n5_4 ConfinedLanding positivity, word o.word) transfers to the conditional law L.map(fromExit) by Equivalent (no field-comparison chain needed for this step). G supplies the decoder for Part B's cap events.
+- Maximal ↔ exitJoint: wallLaw is Maximal for exhauster V_i, with (x.1 i, x.2) ~ exitJoint p m (V i) U, so InteriorTests at V = V_i applies to the i-th exit marginal.
+- Landing and wall index (e3/e4) beyond the inner cap edge: n25_6 clause 3 (a.s. Ray.lands at x ⇒ the jump bound and Aimed data with terminalTest) constrains the winding at landing. The terminalIndex of WallGap must still be derived from Aimed/terminalTest (the α limits a and a − fullTurn at ±∞ give the index). Open.
+- Next draft: (R2-a) Equivalent transfer of positivity: Equivalent μ ν → 0 < ν S → 0 < μ S; (R2-b) maximal-to-exit marginal transfer of a Conditional statement.
+- (2026-12-21T09:29Z) R2 drafted (drafts/N27_1Tested.lean): pos_of_equivalent; model_eq_idLaunch (rfl); hitSet; pos_of_tested (o.tested N k J' plus a chordal confined hit > 0 ⇒ J'(fst⁻¹' hitSet) > 0, via Lib N15_4.experiment_hit_measure); confinedLanding_mem_hitSet and pos_hitSet_of_positive (n5_4's Positive chordal ConfinedLanding ⇒ hpos with K = closure(realPt '' J), T' = closure T). Remaining for R2: (i) choose the Opening/Nest from the stopped tip (usable, unforced, outer cap mapped into V_i), with o.word.ready and the closed T' disjoint from the inner edge; (ii) maximal-to-exit marginal transfer of the Conditional; (iii) from a hit of realPt '' J by the toEdge segment to wallSet (landing, fresh, wallGap/terminalIndex via n25_6 clause 3).
+- (2026-12-21T09:31Z) R2 clarified. InteriorTests caps lie in compact exit windows V ⊂⊂ U (MapsTo into points V), so one cap never reaches ∂hWin. Landing comes from the **countable cap cover**: successive caps along the corridor, each in some V_i, with V_i ↑ U. Per cap, tested_decoder (drafted) gives one measurable G with (i) G(field) = actual continuation a.s. under the conditional tested law, (ii) G(model localField) = model segment, (iii) G(B.localField) = B.segment for every valid launch B matching the model on the outer cap (Launch.agreement). (iii) lets the corridor chordal launch and the actual ray share step decoders Φ_n: (prefix ↦ cap from a countable family; field ↦ G_cap(localField)). These are h10/h1s/h20/h2s of positive_of_corridor. Landing (e3) and the index (e4 via terminalIndex) are then limit properties of the decoded prefix sequence, Borel on ℕ → Curve. They hold for the chordal side with positive probability (n5_4 ConfinedLanding) and transfer via positive_of_corridor. Open technical items: measurable choice of the cap from the prefix (countable family); G per conditioning point → a fixed decoder via the lead's kernel-uniqueness route (paired graph); matchesOn for the corridor launch on each cap (boundary heights equal, from C.matched). No new mathematical premise identified so far.
+- (2026-12-21T09:35Z) CORRECTION: n25_6 clause 3 has the form ∀ d valid, ∀ z ∈ H, ∀ x, ∀ᵐ y, lands at x → …. The null set depends on x, so it cannot be used at the random landing point x ∈ J (uncountable), and Aimed ⇒ fresh is not available for e2 that way. With constant data the jump term is 0, so clause 3 also says P(lands at a fixed x) = 0, which is consistent. e2, e3 and the terminal index must instead be read off the decoded cap segments: chordal segments are simple and stay in the chart's H until landing, and the n5_4 event controls the landing. These are Borel conditions on the prefix sequence that hold for the chordal side and transfer through positive_of_corridor.
+- (2026-12-21T09:35Z) e4 index source: the decoded prefix curves (Curves in Sph) lose the log-lift index that terminalIndex's j depends on (Passage.ray uses deck 0 ∘ Ray.logPath, with the PlaneRay index). Premise n26_1, clause 2: for Exhausts U V and Maximal p U m V J, with Z y i = (y.1 i).exitPath (V i) (= Ray.code U y.1 for V = exhauster), Recovers (J.restrict {y | divergent U (Z y)}) Z (y ↦ i ↦ (y.1 i).index ((y.1 i).exitTime (V i))). So on the divergent event (a landing ray is divergent) the exit indices are a measurable function of the prefixes, and the decoded event B can carry the index condition. This is used with p = .flow k 0 0, U = around hWin I, m = const e.sign·λ (properData needed: Greenian, connected, 0 ∈ U, U ≠ ⊤, harmonic constant).
+- (2026-12-21T09:36Z) Law.exists_index_decoder drafted from H22 + H26 clause 2 (Mathlib ae_imp_of_ae_restrict, so the divergent set need not be measurable): ∃ measurable ι : OpenPath → ℕ → ℤ with ι(Ray.code U y.1) = Ray.indices U y.1 for maximal-a.e. divergent y. So the prefix decoder can be X' = (code, ι ∘ code), and the e4 index condition becomes Borel in (code, indices).
+- (2026-12-21T09:36Z) Assembly.mem_wallSet_of drafted: e1 (prefix form) + e2 + e3 + e4 (terminal-index form) ⇒ y ∈ wallSet. The remaining I-e work is to produce e2, e3 and terminalIndex x (e.select 0 1) a.s. on the decoded event.
+- (2026-12-21T09:39Z) (e3) drafted (drafts/N27_1Lands.lean): lands_of_traces. fresh at s + front/geometry trace descriptions (hfront, hgeo; deterministic, to be discharged from continuity and consistency) + the decoded condition 'trace(geometry j) \ trace(geometry i) ⊆ ε-ball around w, with endTime i > s' ⇒ Ray.lands. So e3 is a trace-only event of the prefixes, given e2. Remaining for e3: discharge hgeo/hfront (Curve.ofFun trace via Lib N4_1ClosedCurveMap.trace_ofFun_closed, continuity of η with η → 0 at −∞, consistency agreement of η_i).
+- (2026-12-21T09:41Z) e3 trace hypotheses discharged down to continuity and agreement: Lands.geometry_finiteTrace (hgeo from ContinuousOn of the i-th prefix parametrisation and atPoint r = η_i r + z for r ≤ endTime i) and Lands.front_mem (hfront from front continuity and agreement with the clock ray at s), via Lib N30_2Trace.trace_ofFun/trace_map/continuous_translate. Remaining deterministic inputs: (a) prefix continuity (η continuous, η → 0 at −∞: TipProps-type, a.s. under the exit laws); (b) agreement of η_n along the consistent sequence (Ray.consistent: γ(i+1).exitRay(V i) = γ i, plus exit-time identification).
+- (2026-12-21T09:44Z) e3 now reduced to analytic inputs only (Lands): step_of_consistent / exitTime_mono_of_consistent / mono_step_of_consistent (from Ray.consistent alone: T_n ≤ exit time of γ(n+1) at V n, η agreement, monotone end times; no continuity needed), atPoint_eq_eta, eta_agree_of_step, atPoint_agree(_clock), and lands_of_decoded: consistency along the exhauster + prefix/front continuity + fresh at s + shrinking decoded trace differences ⇒ Ray.lands. Consistency holds wallLaw-a.s. (Maximal, H22), and continuity a.s. from the exit laws (η continuous, η → 0 at −∞).
+- (2026-12-21T09:46Z) e3 continuity inputs discharged a.s.: Lands.prefixRegular_of_stopped (Lib N22_1.continuous_stopped_plane + admissibleTo.1.1 ⇒ N22_1.PrefixRegular), absolute_mem_prefixRegular, ae_prefixRegular_of_exitLaws (∀ᵐ x, ∀ i, x.1 i ∈ PrefixRegular from the exit marginals and ExitPrescription), lands_of_regular (consistency + PrefixRegular + fresh + decoded trace shrinkage ⇒ Ray.lands; continuity via Lib N22_1.continuous_prefixFun). Under wallLaw, consistency and PrefixRegular both hold a.s. (Maximal from H22, hasLawOn_maximal, exitJoint ExitPrescription). So e3 holds a.s. on {fresh} ∩ {decoded trace shrinkage}.
+- (2026-12-21T09:47Z) Assembly.ae_lands_of_decoded: under maximal(.flow k 0 0)(around hWin I)(const m), a.s. ∀ s w, fresh at s + decoded trace shrinkage around w ⇒ Ray.lands hWin I y.1 w (consistency from maximal_spec, PrefixRegular from exit marginals and exitJoint_spec).
+- (2026-12-21T09:48Z) R2 structure fixed: positivity must come from ONE global Equivalent (H25 clause 2 C.comparison on the corridor observation window that reaches the contacts on ℝ). Chaining InteriorTests' conditional positivity over infinitely many caps would only give an infinite product. InteriorTests' per-cap graphs G give the a.s. decoder identities h10/h1s (ray, conditional on each cap stop, then integrated) and h20/h2s (chordal, Launch.agreement for the matching corridor launch). a.s. identities chain over countably many steps. So I-c (corridor fits + matched) remains required; pos_of_tested is only used for a finite initial approach if needed.
+- (2026-12-21T09:51Z) I-c(iii) drafted (CorridorFit): matched_of_limits (for constant data m₀, matched follows if near each contact the lift tends to n·2π, the contacts avoid the marks, and heights = m₀ − χ·n·2π; uses N4_1.mean_spec') and contact_turn (the lift limit n·2π along contact intervals, from my S27-free N6_4Reflect.turnRegular_of + N6_4Turn.interval_turn, for half-plane self-maps real on the contacts). Remaining for matched: choose the word w with heights m₀ − n·period k on the contacts (period = 2πχ) and compatible with n5_4's OpenReading.
+- (2026-12-21T09:52Z) Matched-word arithmetic (sanity check of the whole Part A design, drafted in WallGap): heights = λ(1 + cum) on the right (forceBoundaryData), and P/λ = 2χ√k = 4 − k. So matched with m₀ = e.sign·λ and one lift turn (n = 1 right, n = −1 left) forces cum = k − 4 on the landing contacts. wall_reading_mem: k − 4 ∈ (crit k, avoid k) ⇔ 0 < k < 4, which is exactly n5_4's OpenReading window. lam_one_add_wall: λ(1 + (k − 4)) = λ − period k, the paper's 'target reads s(λ−P)'. The design is arithmetically consistent: the corridor word for the wall trial is admissible for n5_4 precisely in the flowing range.
+- (2026-12-21T09:54Z) Tested.decoder_eq_of_tested drafted (lead 07:24Z kernel route, per-cap form). For a fixed measurable D that recovers the identity-launch segment from its local field paired-a.e. (the paired graph), D recovers the actual continuation a.e. under every tested law. Proof: G = D a.e. on the model experiment (Launch.agreement + hDmod, measurable diagonal since Curve is StandardBorel), then on J' by J' ≪ experiment, combined with G(field) = continuation J'-a.e. So the cap decoders can be one measurable family (D from the word-parametrized paired kernel, N2_3KK/N4_6Ident), not the per-point existential G. Overlap note: lead 27.5 board drafts LivePath.consecutive_prefix/atClock_eq_prefix overlap my Lands consistency lemmas (mine need no continuity). LiveSecants.logSecants_spec_on is the tool for the e4 terminal-index limit. At integration, choose one copy and avoid duplicates.

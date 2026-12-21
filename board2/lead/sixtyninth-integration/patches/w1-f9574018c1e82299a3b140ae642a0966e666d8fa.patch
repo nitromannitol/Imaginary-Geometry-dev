@@ -1,0 +1,74 @@
+commit f9574018c1e82299a3b140ae642a0966e666d8fa
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:25:00 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:25:00 2026 -0500
+
+    Identify the frozen graph given uniqueness and couple shared observations
+
+diff --git a/IGBlueprint/Lib/N22_1LocalGraphUnique.lean b/IGBlueprint/Lib/N22_1LocalGraphUnique.lean
+new file mode 100644
+index 0000000..766bd3f
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1LocalGraphUnique.lean
+@@ -0,0 +1,26 @@
++import IGBlueprint.Lib.N22_1LocalGraph
++import IGBlueprint.S22
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- The actual local graph prescription supplies the frozen graph
++statement whenever local uniqueness identifies the chosen exit joint. -/
++theorem local_graph_of_unique (p : Seed) (hp : p.good) {U V O : Window}
++    {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U)
++    (hO : exitWindow O U) (hVO : insideCompactly V O)
++    (hUnique : ∃! J : Measure (ExitPair U),ExitPrescription p m V J)
++    (hGraph : PlaneGraph p) : ExitGraph p m V O U := by
++  obtain ⟨J,hJ,hRec⟩ := exists_proper_exit_graph p hp hU hV hO hVO hGraph
++  have hSpec : ExitPrescription p m V (exitJoint p m V U) :=
++    Classical.epsilon_spec hUnique.exists
++  obtain ⟨L,hL,hUni⟩ := hUnique
++  have hEq : exitJoint p m V U=J := (hUni _ hSpec).trans (hUni _ hJ).symm
++  unfold ExitGraph
++  rw [hEq]
++  exact hRec
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SharedObservationCoupling.lean b/IGBlueprint/Lib/N22_1SharedObservationCoupling.lean
+new file mode 100644
+index 0000000..9b3508c
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SharedObservationCoupling.lean
+@@ -0,0 +1,28 @@
++import IGBlueprint.Lib.N22_1SigmaDisintegrate
++import IGBlueprint.Lib.N22_1GivenResampleMarginal
++import IGBlueprint.Lib.N22_1ResampleRetainsObservation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Couple exact sigma-finite laws over a shared standard Borel
++observation, retaining both full marginals. -/
++theorem shared_observation_coupling {Ω Ξ H : Type}
++    [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace H] [MeasurableEq H]
++    [StandardBorelSpace Ξ] [Nonempty Ξ]
++    {P : Measure Ω} [SigmaFinite P] {Q : Measure Ξ}
++    {A : Ω→H} {B : Ξ→H} (hA : Measurable A) (hB : Measurable B)
++    [SigmaFinite (Q.map B)] (hLaw : P.map A=Q.map B) :
++    ∃ R : Measure (Ω×Ξ),R.map Prod.fst=P ∧ R.map Prod.snd=Q ∧
++      ∀ᵐ z∂R,A z.1=B z.2 := by
++  obtain ⟨K,hK,hGiven⟩ := exists_sigmaFinite_given (P:=Q) hB measurable_id
++  letI := hK
++  let R := P ⊗ₘ K.comap A hA
++  exact ⟨R,Measure.fst_compProd _ _,given_resample_marginal hA hB K hGiven hLaw,
++    (resample_retains_observation hA hB hLaw K hGiven).mono fun _ h=>h.symm⟩
++
++end IGBlueprint.Lib.N22_1

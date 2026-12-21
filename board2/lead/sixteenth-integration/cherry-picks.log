@@ -1,0 +1,74 @@
+[ig-lead 9f4ece12] Establish deterministic plane restart consistency and whole-plane window marginal uniqueness.
+ Date: Sun Dec 20 01:53:15 2026 -0500
+ 12 files changed, 1121 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2CutCharLimit.lean
+ create mode 100644 IGBlueprint/Lib/N21_2CutRestart.lean
+ create mode 100644 IGBlueprint/Lib/N21_2DiskRechartRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EarlyCutChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GivenPull.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GivenRecode.lean
+ create mode 100644 IGBlueprint/Lib/N21_2LaterPast.lean
+ create mode 100644 IGBlueprint/Lib/N21_2LaterRecord.lean
+ create mode 100644 IGBlueprint/Lib/N21_2NormalizeRestart.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PullRestrict.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WindowMarginal.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WordEq.lean
+[ig-lead 93b71a06] Construct the compatible whole-plane field and disk cut coupling with continuous radial sealed means.
+ Date: Sun Dec 20 02:02:51 2026 -0500
+ 7 files changed, 569 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2CutSequence.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EntranceAssembly.lean
+ create mode 100644 IGBlueprint/Lib/N21_2KernelWeakMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_2RadialBank.lean
+ create mode 100644 IGBlueprint/Lib/N21_2SequenceExterior.lean
+ create mode 100644 IGBlueprint/Lib/N21_2SequenceFieldRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2SequenceMarginal.lean
+[ig-lead c0a5ff71] Verify whole exterior agreement and the disk kernel at countably specified record stops.
+ Date: Sun Dec 20 02:12:13 2026 -0500
+ 6 files changed, 510 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2AssemblyExterior.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ExteriorRechart.lean
+ create mode 100644 IGBlueprint/Lib/N21_2LaterRecordEval.lean
+ create mode 100644 IGBlueprint/Lib/N21_2RationalKernel.lean
+ create mode 100644 IGBlueprint/Lib/N21_2RationalRestart.lean
+ create mode 100644 IGBlueprint/Lib/N21_2RationalStop.lean
+[ig-lead 7915f7f7] Identify actual protected restart means with pointwise and tested stochastic integrals
+ Date: Sun Dec 20 01:47:15 2026 -0500
+ 9 files changed, 636 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockEnergy.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockPairing.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDriftFubini.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProductMartingale.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedDifference.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ProtectedInitialMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ProtectedIntegrand.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ProtectedMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ProtectedRestartMean.lean
+[ig-lead 9f96c761] Prove the full localized clock transport and frozen point-loss integral limits
+ Date: Sun Dec 20 01:59:52 2026 -0500
+ 11 files changed, 787 insertions(+), 26 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientAnnouncingIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockCut.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockIntegrand.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockStops.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockTransport.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonAnnounce.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientIntegralCut.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLossDrift.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLossIntegral.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRealClock.lean
+[ig-lead d3436344] Read actual half-path hull geometry and its hydrodynamic asymptotics
+ Date: Sun Dec 20 01:48:25 2026 -0500
+ 2 files changed, 142 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4Hull.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HydroRead.lean
+[ig-lead 7e8e0d2a] Calibrate the actual derivative argument and recover the force mean moment
+ Date: Sun Dec 20 01:55:06 2026 -0500
+ 2 files changed, 351 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ArgRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4MeanRead.lean
+[ig-lead ec17b79e] Recover adapted prefix geometry and characterize surviving test lifetimes
+ Date: Sun Dec 20 02:03:02 2026 -0500
+ 2 files changed, 249 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4Observation.lean
+ create mode 100644 IGBlueprint/Lib/N29_4TimeGeometry.lean

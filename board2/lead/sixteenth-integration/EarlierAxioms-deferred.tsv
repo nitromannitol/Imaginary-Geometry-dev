@@ -1,0 +1,12 @@
+IGBlueprint.Lib.N5_4CapAgreement	IGBlueprint.Lib.N5_4.ae_graph_geom
+IGBlueprint.Lib.N5_4CapAgreement	IGBlueprint.Lib.N5_4.ae_mapped_cap_prefix
+IGBlueprint.Lib.N5_4CapAgreement	IGBlueprint.Lib.N5_4.graph_agreement_field
+IGBlueprint.Lib.N5_4CapAgreement	IGBlueprint.Lib.N5_4.segment_map_embed
+IGBlueprint.Lib.N5_4CapAgreement	IGBlueprint.Lib.N5_4.segment_trace_closed
+IGBlueprint.Lib.N5_4CorridorLaw	IGBlueprint.Lib.N5_4.n5_4_of_launch41
+IGBlueprint.Lib.N5_4CorridorLaw	IGBlueprint.Lib.N5_4.unforcedRight_of_launch41
+IGBlueprint.Lib.N5_4CorridorPrefixAssembly	IGBlueprint.Lib.N5_4.common_corridor_prefixes
+IGBlueprint.Lib.N5_4ShearedPrefix	IGBlueprint.Lib.N5_4.exists_sheared_prefix
+IGBlueprint.Lib.N5_4ShearedPrefix	IGBlueprint.Lib.N5_4.receiving_off_cap
+IGBlueprint.Lib.N5_4WindowCut	IGBlueprint.Lib.N5_4.cap_cut_between
+IGBlueprint.Lib.N5_4WindowCut	IGBlueprint.Lib.N5_4.off_sheared_edge

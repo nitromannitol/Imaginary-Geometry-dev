@@ -1,0 +1,30 @@
+commit 16c9c50c46673a9542bc95663c2981c93c1c4c35
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:46:46 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:46:46 2026 -0500
+
+    Record that the fresh interior cut disk contains the stop point.
+
+diff --git a/IGBlueprint/Lib/N6_4IntFresh.lean b/IGBlueprint/Lib/N6_4IntFresh.lean
+index ca417fd8..5e201fce 100644
+--- a/IGBlueprint/Lib/N6_4IntFresh.lean
++++ b/IGBlueprint/Lib/N6_4IntFresh.lean
+@@ -27,7 +27,7 @@ theorem exists_int_fresh_cut {C : Cap} {A : BankView} {v : ℝ} {s : Side}
+     (hs : SimpleStage a) {t : ℝ≥0} (ht0 : 0 < t) (htL : (t : ℝ≥0∞) < a.life)
+     {p : ℂ} (hp : p ∈ points C.inside) (htip : pt (a.η t) = A.f (pt p))
+     {O : Set ℂ} (hO : IsOpen O) (hpO : p ∈ O) :
+-    ∃ c : ℚ × ℚ, ∃ r : ℚ, 0 < r ∧
++    ∃ c : ℚ × ℚ, ∃ r : ℚ, 0 < r ∧ p ∈ closedBall (WangWu.ratPt c.1 c.2) (r : ℝ) ∧
+       closedBall (WangWu.ratPt c.1 c.2) (r : ℝ) ⊆ O ∩ points C.inside ∧
+       ∃ T ≤ t, 0 < T ∧ (T : ℝ≥0∞) < a.life ∧
+         a.segment T = a.path.through (A.f '' (pt '' closedBall (WangWu.ratPt c.1 c.2) (r : ℝ))) ∧
+@@ -120,7 +120,7 @@ theorem exists_int_fresh_cut {C : Cap} {A : BankView} {v : ℝ} {s : Side}
+   have hT0 : 0 < T := by
+     have : (0 : ℝ) < T := lt_of_le_of_lt t₁.coe_nonneg (NNReal.coe_lt_coe.2 hT1)
+     exact_mod_cast this
+-  refine ⟨(c₁,c₂),r,by exact_mod_cast hr0,fun w hw => hρ₁O (hcb1 hw),T,hTt,hT0,hTL,hTseg,⟨p₀,hp₀,he₀.symm⟩,?_⟩
++  refine ⟨(c₁,c₂),r,by exact_mod_cast hr0,hpb,fun w hw => hρ₁O (hcb1 hw),T,hTt,hT0,hTL,hTseg,⟨p₀,hp₀,he₀.symm⟩,?_⟩
+   intro u hu
+   exact hobs u ⟨hT1.le.trans hu.1,hu.2⟩
+ 

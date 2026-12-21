@@ -1,0 +1,15 @@
+module	declaration
+IGBlueprint.Lib.N59_2CompositionBound	IGBlueprint.Lib.N59_2.weighted_comp_derivative_le
+IGBlueprint.Lib.N59_2CrosscutActual	IGBlueprint.Lib.N59_2.crosscut_direction_actual
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.fourier_iterated_line
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.iterated_line_L2
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.iterated_line_le_H3
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.cubic_weight_le
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.multilinear_norm_basis_sum
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.iterated_line_weight_integrable
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.cubic_weight_integral_le
+IGBlueprint.Lib.N59_2SobolevFourier	IGBlueprint.Lib.N59_2.iterated_fderiv_le_H3
+IGBlueprint.Lib.N59_2ThinTest	IGBlueprint.Lib.N59_2.thin_asTest_apply
+IGBlueprint.Lib.N59_2ThinTest	IGBlueprint.Lib.N59_2.thin_asTest_mass
+IGBlueprint.Lib.N59_2ChartShift	IGBlueprint.Lib.N59_2.coordField_argument_shift
+IGBlueprint.Lib.N59_2HullDerivative	IGBlueprint.Lib.N59_2.hull_deriv_decay

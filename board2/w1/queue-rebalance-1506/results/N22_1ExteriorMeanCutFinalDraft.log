@@ -1,0 +1,2 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorMeanCutFinalDraft.lean:49:64: error: not a positivity goal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExteriorMeanCutFinalDraft.lean:66:41: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead

@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N6_4.int_tip_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.intStop_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.ae_int_tips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.IntStopIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.intStop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_4.ae_map_eq_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]

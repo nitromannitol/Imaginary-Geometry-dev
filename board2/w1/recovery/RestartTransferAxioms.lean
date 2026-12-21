@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N21_1DiskRestartTransfer
+#print axioms IGBlueprint.Lib.N21_1Pair.diskRestart_given_transfer

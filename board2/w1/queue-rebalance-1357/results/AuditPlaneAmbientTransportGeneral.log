@@ -1,0 +1,7 @@
+'IGBlueprint.Lib.N22_1.plane_ambient_inner_supported_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.plane_ambient_collar_residual_transport_of_intersect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N22_1.plane_ambient_collar_residual_transport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

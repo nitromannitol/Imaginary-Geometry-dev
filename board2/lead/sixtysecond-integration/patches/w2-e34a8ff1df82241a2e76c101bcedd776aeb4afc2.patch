@@ -1,0 +1,307 @@
+commit e34a8ff1df82241a2e76c101bcedd776aeb4afc2
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:06:57 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:06:57 2026 -0500
+
+    Prove arbitrary-family literal transport and uniqueness of deck calibration.
+
+diff --git a/IGBlueprint/Lib/N59_2CoverInfinity.lean b/IGBlueprint/Lib/N59_2CoverInfinity.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c90fa34abe2f05c49140e9db303f432854f1f0e9
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CoverInfinity.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N59_2CoverArgument
++import IGBlueprint.Lib.N5_3LiftEdge
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++namespace IGBlueprint.Lib.N59_2
++open N4_5X N4_2 N5_3LiftDivide N5_3LiftEdge
++
++/-- The real lift of the outward exponential chart is calibrated at its
++positive end. This is a real limit, without an integer ambiguity. -/
++theorem cover_argument_infinity :
++    Tendsto (fun v : ℂ => Real.pi-2*v.arg+(-I/v).im-2*(1-exp (-I/v)).arg)
++      (cocompact ℂ⊓𝓟 H) (𝓝 0) := by
++  let l := cocompact ℂ⊓𝓟 H
++  let T (v : ℂ) := -I/v
++  have hH : ∀ᶠ v in l,v∈H := mem_inf_of_right (mem_principal_self _)
++  have hT0 : Tendsto T l (𝓝 0) := by
++    have hi : Tendsto (fun v : ℂ => v⁻¹) l (𝓝 0) := by
++      change Tendsto (fun v : ℂ => v⁻¹) (cocompact ℂ⊓𝓟 H) (𝓝 0)
++      rw [←Metric.cobounded_eq_cocompact]
++      exact tendsto_inv₀_cobounded.mono_left inf_le_left
++    simpa only [T,div_eq_mul_inv,mul_zero] using (tendsto_const_nhds (x:=(-I:ℂ))).mul hi
++  have hT : Tendsto T l (𝓝[≠] (0:ℂ)) := by
++    refine tendsto_nhdsWithin_iff.2 ⟨hT0,hH.mono fun v hv => ?_⟩
++    have hv0 : v≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hv
++    exact div_ne_zero (neg_ne_zero.mpr I_ne_zero) hv0
++  have hexp : Tendsto (fun w : ℂ => (exp w-1)/w) (𝓝[≠] (0:ℂ)) (𝓝 1) := by
++    have hd := (hasDerivAt_iff_tendsto_slope.1 (hasDerivAt_exp 0))
++    have he : slope Complex.exp 0 = (fun w : ℂ => (exp w-1)/w) := by
++      funext w
++      rw [slope_def_field,sub_zero,exp_zero]
++    rw [he] at hd
++    simpa only [exp_zero] using hd
++  let P (v : ℂ) := v*(1-exp (T v))
++  have hP : Tendsto P l (𝓝 I) := by
++    have h := (tendsto_const_nhds (x:=I)).mul (hexp.comp hT : Tendsto (fun v => (exp (T v)-1)/T v) l (𝓝 1))
++    have he : (fun v => I*((exp (T v)-1)/T v))=ᶠ[l] P := hH.mono fun v hv => by
++      have hv0 : v≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hv
++      dsimp [T,P]
++      field_simp [hv0,I_ne_zero]
++      ring
++    simpa using h.congr' he
++  have harg : Tendsto (fun v => (P v).arg) l (𝓝 (Real.pi/2)) := by
++    simpa only [Function.comp_def,arg_I] using (continuousAt_arg (x:=I) (Or.inr (by simp))).tendsto.comp hP
++  have him : ∀ᶠ v in l,0<(P v).im := (continuous_im.tendsto I).comp hP |>.eventually (Ioi_mem_nhds (show 0<I.im by simp))
++  have heq : (fun v => v.arg+(1-exp (T v)).arg) =ᶠ[l] (fun v => (P v).arg) := by
++    filter_upwards [hH,him] with v hv hp
++    have hv0 : v≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hv
++    have hw0 : 1-exp (T v)≠0 := cover_exp_ne hv
++    have hpos : 0<(1-exp (T v)).re := by
++      rw [sub_re,one_re,sub_pos]
++      exact (re_le_norm _).trans_lt (cover_exp_small hv)
++    have h1 := arg_nonneg_iff.2 (le_of_lt (show 0<v.im from hv))
++    have h2 := arg_lt_pi_iff.2 (Or.inr (ne_of_gt (show 0<v.im from hv)))
++    have h3 := abs_arg_lt_pi_div_two_iff.2 (Or.inl hpos)
++    have h4 := arg_nonneg_iff.2 hp.le
++    have h5 := arg_lt_pi_iff.2 (Or.inr hp.ne')
++    apply eq_of_argOf_of_abs_sub_lt (argOf_mul (argOf_arg hv0) (argOf_arg hw0))
++      (argOf_arg (mul_ne_zero hv0 hw0))
++    rw [abs_lt] at h3 ⊢
++    constructor <;> linarith [Real.pi_pos]
++  have hsum : Tendsto (fun v => v.arg+(1-exp (T v)).arg) l (𝓝 (Real.pi/2)) :=
++    harg.congr' heq.symm
++  have hIm := continuous_im.tendsto 0 |>.comp hT0
++  have hL := (tendsto_const_nhds (x:=Real.pi)).sub ((tendsto_const_nhds (x:=(2:ℝ))).mul hsum) |>.add hIm
++  have he : (fun v => Real.pi-2*(v.arg+(1-exp (T v)).arg)+(T v).im)=
++      fun v => Real.pi-2*v.arg+(-I/v).im-2*(1-exp (-I/v)).arg := by
++    funext v
++    dsimp [T]
++    ring
++  rw [←he]
++  convert hL using 1 <;> norm_num <;> ring
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2DeckCalibration.lean b/IGBlueprint/Lib/N59_2DeckCalibration.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e6d5fe89668d350145690e423be15440de2617c7
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2DeckCalibration.lean
+@@ -0,0 +1,52 @@
++import IGBlueprint.Lib.N59_2BoundaryActual
++import IGBlueprint.Lib.N59_2DeckSphere
++import IGBlueprint.Lib.N61_1F
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology
++namespace IGBlueprint.Lib.N59_2
++
++theorem coverShift_continuous (n : ℤ) : Continuous (coverShift n) := by
++  simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using
++    reciprocal_shift_continuous (fullTurn*(n:ℝ))
++
++theorem coverShift_add (m n : ℤ) :
++    coverShift m ∘ coverShift n=coverShift (m+n) := by
++  have h := reciprocal_shift_comp (fullTurn*(m:ℝ)) (fullTurn*(n:ℝ))
++  have he : fullTurn*(m:ℝ)+fullTurn*(n:ℝ)=fullTurn*((m+n:ℤ):ℝ) := by push_cast; ring
++  rw [he] at h
++  simpa only [coverShift,Complex.ofReal_mul,Complex.ofReal_intCast] using h
++
++theorem coverShift_map_add (A : Curve) (m n : ℤ) :
++    (A.map (coverShift n)).map (coverShift m)=A.map (coverShift (m+n)) := by
++  rw [N61_1.map_comp_curve (coverShift_continuous n) (coverShift_continuous m),coverShift_add]
++
++theorem period_pos_of_flowing {k : ℝ} (hk : flowing k) : 0<period k := by
++  have hs : 0<Real.sqrt k := Real.sqrt_pos.2 hk.1
++  have hsk := Real.sq_sqrt hk.1.le
++  have hc : 0<chi k := by
++    change 0<2/Real.sqrt k-Real.sqrt k/2
++    apply sub_pos.2
++    apply (lt_div_iff₀ hs).2
++    nlinarith [hk.2]
++  exact mul_pos (by positivity : 0<2*Real.pi) hc
++
++/-- Once literal transport holds for every deck translate, its integer
++calibration is unique by uniqueness of the two boundary readings. -/
++theorem calibrated_indices_unique {k φ : ℝ} {u : ℂ} {h : HField} {A : Curve}
++    (hk : flowing k)
++    (hshift : ∀ m n : ℤ, ∀ b, (A.map (coverShift m)).coverRead k u h b →
++      ((A.map (coverShift m)).map (coverShift n)).coverRead k u h (fun s => b s-n*period k)) :
++    {n : ℤ | (A.map (coverShift n)).calibratedAt k φ u h}.Subsingleton := by
++  intro m hm n hn
++  have h := hshift m (n-m) (flankHeights k φ) hm
++  rw [coverShift_map_add,sub_add_cancel] at h
++  have he := readsAtTip_unique hn h
++  have hside := congrFun he Side.left
++  have hzero : ((n-m:ℤ):ℝ)*period k=0 := by linarith
++  have hmn : ((n-m:ℤ):ℝ)=0 := (mul_eq_zero.1 hzero).resolve_right (period_pos_of_flowing hk).ne'
++  have hsub : n-m=0 := by exact_mod_cast hmn
++  omega
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2LiteralTransport.lean b/IGBlueprint/Lib/N59_2LiteralTransport.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..89fb18433d84708b0b354435878e32641564cd6f
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2LiteralTransport.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.RealReadings
++import IGBlueprint.Lib.N59_2RescaleTest
++import IGBlueprint.Lib.N59_2ThinTest
++import IGBlueprint.Lib.N4_6FieldCompose
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- Literal thin-strip readings transfer when the actual Jacobian-pushed
++profiles have compact support and a uniform H³ bound. The same argument
++handles every bounded family in the frozen boundaryValue definition. -/
++theorem boundary_value_pullAdd {U V : Window} {F : ℂ→ℂ} {a : ℂ→ℝ}
++    (hF : DifferentiableOn ℂ F (points V)) (hi : InjOn F (points V))
++    (hm : MapsTo F (points V) (points U)) (ha : ContinuousOn a (points V))
++    {h : Fld U} {I J : Set ℝ} {b c : ℝ} (hb : boundaryValue h I b)
++    (htransport : ∀ (P : Test V→Test U),
++      (∀ φ, tsupport (P φ : ℂ→ℝ)⊆F '' points V) →
++      (∀ (φ : Test V) z, z∈points V → P φ (F z)*‖deriv F z‖^2=φ z) →
++      ∀ K : Set ℂ, IsCompact K → K⊆H → Complex.re '' K⊆J →
++      ∀ Φ : ℕ→PlaneTest, (∀ n,tsupport (Φ n)⊆K) →
++      (∃ B,∀ n,sobolevSq 3 (Φ n)≤B) →
++      (∀ᶠ n in atTop,tsupport (thinTest (Φ n) n)⊆points V) ∧
++      ∃ K' : Set ℂ, IsCompact K' ∧ K'⊆H ∧ Complex.re '' K'⊆I ∧
++        ∃ B : ℝ, ∀ᶠ n in atTop,
++          tsupport (rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n))⊆K' ∧
++          sobolevSq 3 (rescaleTest (P (asTest V (thinTest (Φ n) n))) (by positivity : 0<(2:ℝ)^n))≤B)
++    (hcorrection : ∀ K : Set ℂ, IsCompact K → K⊆H → Complex.re '' K⊆J →
++      ∀ Φ : ℕ→PlaneTest, (∀ n,tsupport (Φ n)⊆K) →
++      (∃ B,∀ n,sobolevSq 3 (Φ n)≤B) →
++      Tendsto (fun n => (∫ z,a z*asTest V (thinTest (Φ n) n) z)-c*∫ z : ℂ,Φ n z) atTop (𝓝 0)) :
++    boundaryValue (pullAdd V F a h) J (b+c) := by
++  obtain ⟨P,hPs,hPe,hPi,hPj⟩ := N4_6FieldCompose.pullAdd_rule hF hi hm ha
++  intro K hK hKH hKJ Φ hΦ hB
++  obtain ⟨hthin,K',hK',hK'H,hK'I,B,hprof⟩ := htransport P hPs hPj K hK hKH hKJ Φ hΦ hB
++  let ψ (n : ℕ) := P (asTest V (thinTest (Φ n) n))
++  let Ψ₀ (n : ℕ) : PlaneTest := rescaleTest (ψ n) (by positivity : 0<(2:ℝ)^n)
++  obtain ⟨N,hN⟩ := eventually_atTop.1 hprof
++  let Ψ (n : ℕ) : PlaneTest := if N≤n then Ψ₀ n else 0
++  have hΨ (n : ℕ) : tsupport (Ψ n)⊆K' := by
++    by_cases hn : N≤n
++    · simpa [Ψ,hn,Ψ₀,ψ] using (hN n hn).1
++    · simp [Ψ,hn]
++  have hnorm : ∃ B',∀ n,sobolevSq 3 (Ψ n)≤B' := by
++    refine ⟨max B 0,fun n => ?_⟩
++    by_cases hn : N≤n
++    · exact (by simpa [Ψ,hn,Ψ₀,ψ] using (hN n hn).2 : sobolevSq 3 (Ψ n)≤B).trans (le_max_left _ _)
++    · simp [Ψ,hn,sobolevSq]
++  obtain ⟨hs,hl⟩ := hb K' hK' hK'H hK'I Ψ hΨ hnorm
++  have htransfer : Tendsto (fun n => h (ψ n)-b*∫ z : ℂ,Φ n z) atTop (𝓝 0) := by
++    refine hl.congr' ?_
++    filter_upwards [eventually_ge_atTop N,hthin,hs] with n hn hsV hsU
++    have heΨ : Ψ n=Ψ₀ n := if_pos hn
++    have heTest : asTest U (thinTest (Ψ n) n)=ψ n := by
++      ext z
++      change (asTest U (fun w : ℂ => (2:ℝ)^n*(Ψ n) (w.re+((2:ℝ)^n*w.im:ℝ)*Complex.I))) z=(ψ n) z
++      rw [thin_asTest_apply (Ψ n) (d:=(2:ℝ)^n) (by positivity) hsU,heΨ]
++      exact rescaleTest_thin (ψ n) (by positivity) z
++    rw [heTest,heΨ]
++    have hmass : (∫ z : ℂ,Ψ₀ n z)=∫ z : ℂ,Φ n z := by
++      rw [show (∫ z : ℂ,Ψ₀ n z)=∫ z : ℂ,ψ n z from rescaleTest_mass (ψ n) (by positivity)]
++      have h := hPi (fun _ => 1) (asTest V (thinTest (Φ n) n))
++      simp only [one_mul] at h
++      change (∫ z : ℂ,ψ n z)=∫ z : ℂ,asTest V (thinTest (Φ n) n) z at h
++      rw [h]
++      exact thin_asTest_mass (Φ n) (d:=(2:ℝ)^n) (by positivity) hsV
++    rw [hmass]
++  refine ⟨hthin,?_⟩
++  have hc := hcorrection K hK hKH hKJ Φ hΦ hB
++  have had := htransfer.add hc
++  convert had using 2
++  · rename_i n
++    rw [hPe]
++    change h (ψ n)+(∫ z,a z*asTest V (thinTest (Φ n) n) z)-(b+c)*(∫ z : ℂ,Φ n z)=_
++    ring
++  · simp
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2VerticalBounds.lean b/IGBlueprint/Lib/N59_2VerticalBounds.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fbcc898a802105f8f86fc9e3a7853162c92e986a
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2VerticalBounds.lean
+@@ -0,0 +1,69 @@
++import IGBlueprint.Lib.N59_2VerticalChart
++import IGBlueprint.Lib.N59_2SobolevFourier
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology Complex
++open scoped ContDiff
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++/-- The apparent inverse-height singularity in a rescaled holomorphic
++chart is removed by the vanishing of its pure horizontal imaginary
++derivatives at the real interval. -/
++theorem rescaled_chart_derivative_bound {F : ℂ→ℂ} {r M : ℝ}
++    (hr : 0<r) (hr1 : r≤1) (hM : 0≤M) (z : ℂ) (n : ℕ)
++    (hF : ContDiffAt ℂ n F (verticalScale r hr.ne' z))
++    (hA : ‖iteratedDeriv n F (verticalScale r hr.ne' z)‖≤M)
++    (hIm : |(iteratedDeriv n F (verticalScale r hr.ne' z)).im|≤r*M*|z.im|) :
++    ‖iteratedFDeriv ℝ n (fun w => verticalScale r⁻¹ (inv_ne_zero hr.ne') (F (verticalScale r hr.ne' w))) z‖≤
++      (2:ℝ)^n*M*(1+|z.im|) := by
++  let a := iteratedDeriv n F (verticalScale r hr.ne' z)
++  let m (e : Fin n→Fin 2) (j : Fin n) : ℂ := if e j=0 then 1 else I
++  let C := M*(1+|z.im|)
++  have hb (e : Fin n→Fin 2) :
++      ‖iteratedFDeriv ℝ n (fun w => verticalScale r⁻¹ (inv_ne_zero hr.ne') (F (verticalScale r hr.ne' w))) z (m e)‖≤C := by
++    rw [rescaled_chart_derivative hr.ne' z n hF]
++    change ‖verticalScale r⁻¹ (inv_ne_zero hr.ne') ((∏ j,verticalScale r hr.ne' (m e j))*a)‖≤C
++    by_cases he : ∀ j,e j=0
++    · have hp : (∏ j,verticalScale r hr.ne' (m e j))=1 := by
++        apply Finset.prod_eq_one
++        intro j hj
++        simp [m,he j,verticalScale]
++      rw [hp,one_mul]
++      have hEq : verticalScale r⁻¹ (inv_ne_zero hr.ne') a=(a.re:ℂ)+(r⁻¹*a.im:ℝ)*I := by
++        apply Complex.ext <;> simp
++      rw [hEq]
++      have hh := norm_add_le (a.re:ℂ) ((r⁻¹*a.im:ℝ)*I)
++      rw [norm_real,Real.norm_eq_abs,norm_mul,norm_I,mul_one,norm_real,Real.norm_eq_abs,abs_mul,abs_of_pos (inv_pos.2 hr)] at hh
++      have him := mul_le_mul_of_nonneg_left hIm (by positivity : 0≤r⁻¹)
++      have him' : r⁻¹*|a.im|≤M*|z.im| := by
++        simpa only [←mul_assoc,inv_mul_cancel₀ hr.ne',one_mul] using him
++      exact hh.trans (by change |a.re|+r⁻¹*|a.im|≤M*(1+|z.im|); nlinarith [(abs_re_le_norm a).trans hA])
++    · push_neg at he
++      obtain ⟨j₀,hj₀⟩ := he
++      have hj (j : Fin n) : ‖verticalScale r hr.ne' (m e j)‖≤1 := by
++        by_cases hj : e j=0
++        · simp [m,hj,verticalScale]
++        · simpa [m,hj,verticalScale,abs_of_pos hr] using hr1
++      have hp : ‖∏ j,verticalScale r hr.ne' (m e j)‖≤r := by
++        rw [norm_prod,←Finset.prod_erase_mul _ _ (Finset.mem_univ j₀)]
++        have h1 : (∏ j ∈ Finset.univ.erase j₀,‖verticalScale r hr.ne' (m e j)‖)≤1 :=
++          Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun j _ => hj j)
++        have h2 : ‖verticalScale r hr.ne' (m e j₀)‖=r := by simp [m,hj₀,verticalScale,abs_of_pos hr]
++        rw [h2]
++        exact mul_le_of_le_one_left hr.le h1
++      have h := verticalScale_inv_norm_le hr hr1 ((∏ j,verticalScale r hr.ne' (m e j))*a)
++      rw [norm_mul] at h
++      have hb := mul_le_mul_of_nonneg_left (mul_le_mul hp hA (norm_nonneg _) hr.le) (by positivity : 0≤r⁻¹)
++      have hbound : r⁻¹*(r*M)=M := by field_simp [hr.ne']
++      rw [hbound] at hb
++      exact h.trans (hb.trans (by dsimp [C]; nlinarith [mul_nonneg hM (abs_nonneg z.im)]))
++  calc
++    _ ≤ ∑ e : Fin n→Fin 2,‖iteratedFDeriv ℝ n (fun w => verticalScale r⁻¹ (inv_ne_zero hr.ne') (F (verticalScale r hr.ne' w))) z (m e)‖ :=
++      multilinear_norm_basis_sum _
++    _ ≤ ∑ _e : Fin n→Fin 2,C := Finset.sum_le_sum fun e _ => hb e
++    _ = _ := by
++      simp [C,Finset.sum_const,Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul,mul_assoc]
++
++end IGBlueprint.Lib.N59_2

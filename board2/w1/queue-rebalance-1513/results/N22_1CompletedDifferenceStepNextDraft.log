@@ -1,0 +1,33 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedDifferenceStepNextDraft.lean:36:68: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |rexp ?m.452|
+in the target expression
+  ‖rexp (-(a ^ 2 * (↑t - ↑s)) / 2)‖ ≤ 1
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+D E : Ω → ℝ
+hD : Integrable D P
+hE : Integrable E P
+hEm : StronglyMeasurable E
+hTw :
+  ∀ (a : ℝ),
+    P[fun x => cis (a * B t x) * ↑(D x) | ↑F s] =ᵐ[P] fun x =>
+      cis (a * B s x) * ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2)) * ↑(E x)
+n : Ω → ℝ := fun x => B t x - B s x
+hn : Measurable n
+a : ℝ
+Z : Ω → ℂ := fun x => cis (a * B s x) * ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2))
+L : Ω → ℂ := fun x => cis (a * n x)
+c : ℝ := rexp (a ^ 2 * (↑t - ↑s) / 2)
+hZm : StronglyMeasurable Z
+hZne : ∀ᵐ (x : Ω) ∂P, Z x ≠ 0
+x : Ω
+⊢ ‖rexp (-(a ^ 2 * (↑t - ↑s)) / 2)‖ ≤ 1
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CompletedDifferenceStepNextDraft.lean:46:124: error: No goals to be solved

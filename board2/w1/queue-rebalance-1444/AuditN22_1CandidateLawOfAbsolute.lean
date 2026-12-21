@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CandidateLawOfAbsolute
+#print axioms IGBlueprint.Lib.N22_1.candidate_law_of_absolute

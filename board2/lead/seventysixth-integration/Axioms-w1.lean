@@ -1,0 +1,12 @@
+import IGBlueprint.Lib.N22_1AbsoluteRayUniquenessPassive
+import IGBlueprint.Lib.N22_1AbsoluteSlabCharComparison
+import IGBlueprint.Lib.N22_1AbsoluteRayUniqueness
+import IGBlueprint.Lib.N22_1AbsoluteRayUniquenessActive
+import IGBlueprint.Lib.N22_1ProperExitWitness
+
+#print axioms IGBlueprint.Lib.N22_1.absolute_ray_uniqueness_passive
+#print axioms IGBlueprint.Lib.N22_1.absolute_slab_char_comparison
+#print axioms IGBlueprint.Lib.N22_1.absolute_ray_uniqueness
+#print axioms IGBlueprint.Lib.N22_1.absolute_ray_uniqueness_active
+#print axioms IGBlueprint.Lib.N22_1.exists_proper_exit_witness
+#print axioms IGBlueprint.Lib.N22_1.exitWitness_of_unique

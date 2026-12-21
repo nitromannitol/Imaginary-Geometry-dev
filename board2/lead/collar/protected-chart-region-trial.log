@@ -1,0 +1,8 @@
+lq: slot 1 07:37Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartRegionTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedChartRegionTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-073716-425195-lean.log
+../../board2/lead/collar/ProtectedChartRegionTrial.lean:117:26: error: Application type mismatch: The argument
+  min t T
+has type
+  ℝ≥0
+but is expected to have type
+  ℝ≥0 → ℝ

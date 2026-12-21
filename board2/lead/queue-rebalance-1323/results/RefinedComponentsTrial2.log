@@ -1,0 +1,444 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:106:61: error: typeclass instance problem is stuck
+  InnerProductSpace ?m.869 ↥(QuantumZipper.K3.GradSpace V)
+
+Note: Lean will not try to resolve this typeclass instance problem because the first and third type arguments to `InnerProductSpace` are metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+'IGBlueprint.Lib.N42_1ComponentCutoff.exists_component_tests' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:128:0: warning: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N42_1CharLimit.condExp_tendstoInMeasure`:
+  [IsProbabilityMeasure P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:157:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1CharLimit.condExp_tendstoInMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CharLimit.condExp_char_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:222:85: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ), x ∂gaussianReal ?m.254 ?m.255
+in the target expression
+  ∫ (y : ℝ), id y ∂gaussianReal 0 (greenCov O ⇑φ ⇑φ).toNNReal = 0
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+O : Set ℂ
+hO : IsOpen O
+hOH : O ⊆ H
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov O ⇑φ ⇑φ).toNNReal
+φ : HTest
+X : HField → ℝ := fun g => g φ - M φ
+hm : Measurable X
+he : Measure.map X P = gaussianReal 0 (greenCov O ⇑φ ⇑φ).toNNReal
+hg : HasGaussianLaw X P
+⊢ ∫ (y : ℝ), id y ∂gaussianReal 0 (greenCov O ⇑φ ⇑φ).toNNReal = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:244:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  @LE.le ℝ Real.instLE (∫ (g : HField), |f g| ∂P) √(zeroGFFTestCov O ⇑?m.221 ⇑?m.221)
+in the target expression
+  @LE.le ℝ Real.instLE (∫ (g : HField), ‖g (φ n) - M (φ n)‖ ∂P) √(greenCov O ⇑(φ n) ⇑(φ n))
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+O : Set ℂ
+hO : IsOpen O
+hOH : O ⊆ H
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov O ⇑φ ⇑φ).toNNReal
+φ : ℕ → HTest
+hlim : Tendsto (fun n => greenCov O ⇑(φ n) ⇑(φ n)) atTop (𝓝 0)
+n : ℕ
+h2 : MemLp (fun g => g (φ n) - M (φ n)) 2 P
+h0 : ∫ (g : HField), (fun g => g (φ n) - M (φ n)) g ∂P = 0
+hsq : ∫ (g : HField), (fun g => g (φ n) - M (φ n)) g ^ 2 ∂P = greenCov O ⇑(φ n) ⇑(φ n)
+f : HField → ℝ := fun g => g (φ n) - M (φ n)
+hcs : (∫ (x : HField), |f x| ∂P) ^ 2 ≤ greenCov O ⇑(φ n) ⇑(φ n)
+hpos : 0 ≤ ∫ (g : HField), |f g| ∂P
+⊢ ∫ (g : HField), ‖g (φ n) - M (φ n)‖ ∂P ≤ √(greenCov O ⇑(φ n) ⇑(φ n))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:241:72: warning: This simp argument is unused:
+  one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_one, one_pow, integral_const, probReal_univ, smul_eq_mul, sq_abs] at hcs
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:264:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:248:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'IGBlueprint.Lib.N42_1ComponentExtend.centered_moments' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentExtend.centered_L1' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentExtend.all_ambient_tests' does not depend on any axioms
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:358:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:359:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:360:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:361:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1CovSplit.greenCov_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CovSplit.greenCov_off_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:406:48: warning: This simp argument is unused:
+  norm_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [f, g, norm_cis]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:436:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N42_1IndependentPart.condExp_cis_add_of_indep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1IndependentPart.condExp_gaussian_add_of_indep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:508:38: warning: This simp argument is unused:
+  φ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_smul, smul_eq_mul, V, X]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:561:40: warning: This simp argument is unused:
+  hdis
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [E, hdis.symm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N42_1GaussianProcess.gaussian_process' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GaussianProcess.indep_component_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GaussianProcess.restriction_reader' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GaussianProcess.indep_passive_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:645:70: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov C' ⇑a ⇑b
+in the target expression
+  zeroGFFTestCov C' ⇑a ⇑a + zeroGFFTestCov C' ⇑a ⇑b + (zeroGFFTestCov C' ⇑a ⇑b + zeroGFFTestCov C' ⇑b ⇑b) +
+      (zeroGFFTestCov D ⇑a ⇑a + zeroGFFTestCov D ⇑b ⇑a + (zeroGFFTestCov D ⇑b ⇑a + zeroGFFTestCov D ⇑b ⇑b)) =
+    greenCov C' ⇑a ⇑a + greenCov D ⇑b ⇑b
+
+C D C' : Set ℂ
+hC' : IsOpen C'
+hD : IsOpen D
+hC'C : C' ⊆ C
+hCH : C ⊆ H
+hDH : D ⊆ H
+hdis : Disjoint C D
+a b : HTest
+ha : tsupport ⇑a ⊆ C
+hb : tsupport ⇑b ⊆ D
+hC'H : C' ⊆ H
+h₁ : Disjoint C' (tsupport ⇑b)
+h₂ : Disjoint D (tsupport ⇑a)
+hz₁ : greenCov C' ⇑a ⇑b = 0
+hz₂ : greenCov C' ⇑b ⇑b = 0
+hz₃ : greenCov D ⇑b ⇑a = 0
+hz₄ : greenCov D ⇑a ⇑a = 0
+⊢ zeroGFFTestCov C' ⇑a ⇑a + zeroGFFTestCov C' ⇑a ⇑b + (zeroGFFTestCov C' ⇑a ⇑b + zeroGFFTestCov C' ⇑b ⇑b) +
+      (zeroGFFTestCov D ⇑a ⇑a + zeroGFFTestCov D ⇑b ⇑a + (zeroGFFTestCov D ⇑b ⇑a + zeroGFFTestCov D ⇑b ⇑b)) =
+    greenCov C' ⇑a ⇑a + greenCov D ⇑b ⇑b
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:667:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:684:4: error: Tactic `rfl` failed: The left-hand side
+  g a - M a
+is not definitionally equal to the right-hand side
+  (InteractingSLE.GFF.restrictDist C g) a' - M a
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+C D : Window
+hCH : C ≤ hWin
+hDH : D ≤ hWin
+hdis : Disjoint (points C) (points D)
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov (points C ∪ points D) ⇑φ ⇑φ).toNNReal
+G : MeasurableSpace HField
+hG : G ≤ observed (restrictField C)
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ points C
+hactive :
+  ∀ (a : HTest),
+    tsupport ⇑a ⊆ points C →
+      P[fun g => cis (g a - M a) | G] =ᵐ[P] fun g => charGaussian (P[fun g' => g' a - M a | G] g) (greenCov (V g) ⇑a ⇑a)
+this : MeasurableSpace (DistOn hWin) := DistOn.measurableSpace hWin
+hOldO : IsOpen (↑C ∪ ↑D)
+hOldH : ↑C ∪ ↑D ⊆ ↑hWin
+a b : HTest
+ha : tsupport ⇑a ⊆ points C
+hb : tsupport ⇑b ⊆ points D
+A : MeasurableSpace (Fld hWin) := observed (restrictField C)
+X : HField → ℝ := fun g => g a - M a
+Y : HField → ℝ := fun g => g b - M b
+B : MeasurableSpace HField := observed Y
+hAm : A ≤ DistOn.measurableSpace hWin
+hYm : Measurable Y
+a' : Test C := { toFun := ⇑a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ha }
+g : HField
+⊢ g a - M a = (InteractingSLE.GFF.restrictDist C g) a' - M a
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:693:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov (↑C ∪ ↑D) ⇑?φ ⇑?ψ
+in the target expression
+  greenCov (points C ∪ points D) ⇑b ⇑b = greenCov (points D) ⇑b ⇑b
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+C D : Window
+hCH : C ≤ hWin
+hDH : D ≤ hWin
+hdis : Disjoint (points C) (points D)
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov (points C ∪ points D) ⇑φ ⇑φ).toNNReal
+G : MeasurableSpace HField
+hG : G ≤ observed (restrictField C)
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ points C
+hactive :
+  ∀ (a : HTest),
+    tsupport ⇑a ⊆ points C →
+      P[fun g => cis (g a - M a) | G] =ᵐ[P] fun g => charGaussian (P[fun g' => g' a - M a | G] g) (greenCov (V g) ⇑a ⇑a)
+this : MeasurableSpace (DistOn hWin) := DistOn.measurableSpace hWin
+hOldO : IsOpen (↑C ∪ ↑D)
+hOldH : ↑C ∪ ↑D ⊆ ↑hWin
+a b : HTest
+ha : tsupport ⇑a ⊆ points C
+hb : tsupport ⇑b ⊆ points D
+A : MeasurableSpace (Fld hWin) := observed (restrictField C)
+X : HField → ℝ := fun g => g a - M a
+Y : HField → ℝ := fun g => g b - M b
+B : MeasurableSpace HField := observed Y
+hAm : A ≤ DistOn.measurableSpace hWin
+hYm : Measurable Y
+a' : Test C := { toFun := ⇑a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ha }
+hXeq : X = (fun T => T a' - M a) ∘ restrictField C
+hXm : Measurable X
+hind : Indep B A P
+hX2 : MemLp (fun g => g a - M a) 2 P
+left✝ : ∫ (g : HField), (fun g => g a - M a) g ∂P = 0
+right✝¹ : ∫ (g : HField), (fun g => g a - M a) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑a ⇑a
+hY2 : MemLp (fun g => g b - M b) 2 P
+hY0 : ∫ (g : HField), (fun g => g b - M b) g ∂P = 0
+right✝ : ∫ (g : HField), (fun g => g b - M b) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑b ⇑b
+⊢ greenCov (points C ∪ points D) ⇑b ⇑b = greenCov (points D) ⇑b ⇑b
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:695:15: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  B
+inferred
+  DistOn.measurableSpace hWin
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:696:11: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  B
+inferred
+  DistOn.measurableSpace hWin
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:704:16: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  B
+inferred
+  DistOn.measurableSpace hWin
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:701:69: error: `fun_prop` was unable to prove `AEStronglyMeasurable ?m.524 (Measure.map Y ?m.523)`
+
+Issues:
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:712:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  P[fun ω => cis (X ω + Y ω) | G] g
+in the target expression
+  P[fun g => cis (g (a + b) - M (a + b)) | G] g =
+    charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g ∪ points D) (⇑a + ⇑b) (⇑a + ⇑b))
+
+P : Measure HField
+inst✝ : IsProbabilityMeasure P
+M : HField
+C D : Window
+hCH : C ≤ hWin
+hDH : D ≤ hWin
+hdis : Disjoint (points C) (points D)
+h : ∀ (φ : HTest), Measure.map (fun g => g φ) P = gaussianReal (M φ) (greenCov (points C ∪ points D) ⇑φ ⇑φ).toNNReal
+G : MeasurableSpace HField
+hG : G ≤ observed (restrictField C)
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ points C
+hactive :
+  ∀ (a : HTest),
+    tsupport ⇑a ⊆ points C →
+      P[fun g => cis (g a - M a) | G] =ᵐ[P] fun g => charGaussian (P[fun g' => g' a - M a | G] g) (greenCov (V g) ⇑a ⇑a)
+this : MeasurableSpace (DistOn hWin) := DistOn.measurableSpace hWin
+hOldO : IsOpen (↑C ∪ ↑D)
+hOldH : ↑C ∪ ↑D ⊆ ↑hWin
+a b : HTest
+ha : tsupport ⇑a ⊆ points C
+hb : tsupport ⇑b ⊆ points D
+A : MeasurableSpace (Fld hWin) := observed (restrictField C)
+X : HField → ℝ := fun g => g a - M a
+Y : HField → ℝ := fun g => g b - M b
+B : MeasurableSpace HField := observed Y
+hAm : A ≤ DistOn.measurableSpace hWin
+hYm : Measurable Y
+a' : Test C := { toFun := ⇑a, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ha }
+hXeq : X = (fun T => T a' - M a) ∘ restrictField C
+hXm : Measurable X
+hind : Indep B A P
+hX2 : MemLp (fun g => g a - M a) 2 P
+left✝ : ∫ (g : HField), (fun g => g a - M a) g ∂P = 0
+right✝¹ : ∫ (g : HField), (fun g => g a - M a) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑a ⇑a
+hY2 : MemLp (fun g => g b - M b) 2 P
+hY0 : ∫ (g : HField), (fun g => g b - M b) g ∂P = 0
+right✝ : ∫ (g : HField), (fun g => g b - M b) g ^ 2 ∂P = greenCov (↑C ∪ ↑D) ⇑b ⇑b
+hv : greenCov (points C ∪ points D) ⇑b ⇑b = greenCov (points D) ⇑b ⇑b
+hYlaw : sorry = gaussianReal 0 (greenCov (points D) ⇑b ⇑b).toNNReal
+hc : ∫ (g : HField), cis (Y g) ∂P = charGaussian 0 (greenCov (points D) ⇑b ⇑b)
+hpair :
+  P[fun ω => cis (X ω + Y ω) | G] =ᵐ[P] fun ω =>
+    charGaussian (P[fun g => g (a + b) - M (a + b) | G] ω) (greenCov (V ω) ⇑a ⇑a + greenCov (points D) ⇑b ⇑b)
+he : (fun g => X g + Y g) = fun g => g (a + b) - M (a + b)
+g : HField
+hg :
+  P[fun ω => cis (X ω + Y ω) | G] g =
+    charGaussian (P[fun g => g (a + b) - M (a + b) | G] g) (greenCov (V g) ⇑a ⇑a + greenCov (points D) ⇑b ⇑b)
+hv' : IsOpen (V g) ∧ V g ⊆ points C
+⊢ P[fun g => cis (g (a + b) - M (a + b)) | G] g =
+    charGaussian (P[fun g' => g' (a + b) - M (a + b) | G] g) (greenCov (V g ∪ points D) (⇑a + ⇑b) (⇑a + ⇑b))
+'IGBlueprint.Lib.N42_1ComponentPair.pair_covariance' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ComponentPair.all_ambient_after_active' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1GaussianKernel.tendsto_cov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GaussianKernel.all_scalar_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GaussianKernel.kernel_scalar_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:871:18: error: don't know how to synthesize implicit argument `μ`
+  @condExp_smul HField ℝ ℝ Real.instRCLike ?m.410 ?m.411 Real.normedAddCommGroup
+    RCLike.toInnerProductSpaceReal.toNormedSpace Real.instCompleteSpace RCLike.toInnerProductSpaceReal.toNormedSpace c
+    (fun g => g φ - M φ) (observed Z)
+context:
+P : Measure HField
+inst✝¹ : IsProbabilityMeasure P
+R : Type
+inst✝ : MeasurableSpace R
+Z : HField → R
+hZ : Measurable Z
+M : HField
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ H
+hχ :
+  ∀ (φ : HTest),
+    P[fun g => cis (g φ - M φ) | observed Z] =ᵐ[P] fun g =>
+      charGaussian (P[fun g' => g' φ - M φ | observed Z] g) (greenCov (V g) ⇑φ ⇑φ)
+φ : HTest
+a : ℚ
+c : ℝ := ⋯
+f : HField → ℂ := ⋯
+hf : Measurable f
+hfi : Integrable f P
+he : P[fun a => f (id a) | MeasurableSpace.comap Z inst✝] =ᵐ[P] fun a => ∫ (y : HField), f y ∂(condDistrib id Z P) (Z a)
+hscale : (fun g => g (c • φ) - M (c • φ)) = c • fun g => g φ - M φ
+⊢ Measure HField
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:871:18: error: don't know how to synthesize implicit argument `m₀`
+  @condExp_smul HField ℝ ℝ Real.instRCLike ?m.410 ?m.411 Real.normedAddCommGroup
+    RCLike.toInnerProductSpaceReal.toNormedSpace Real.instCompleteSpace RCLike.toInnerProductSpaceReal.toNormedSpace c
+    (fun g => g φ - M φ) (observed Z)
+context:
+P : Measure HField
+inst✝¹ : IsProbabilityMeasure P
+R : Type
+inst✝ : MeasurableSpace R
+Z : HField → R
+hZ : Measurable Z
+M : HField
+V : HField → Set ℂ
+hV : ∀ᵐ (g : HField) ∂P, IsOpen (V g) ∧ V g ⊆ H
+hχ :
+  ∀ (φ : HTest),
+    P[fun g => cis (g φ - M φ) | observed Z] =ᵐ[P] fun g =>
+      charGaussian (P[fun g' => g' φ - M φ | observed Z] g) (greenCov (V g) ⇑φ ⇑φ)
+φ : HTest
+a : ℚ
+c : ℝ := ⋯
+f : HField → ℂ := ⋯
+hf : Measurable f
+hfi : Integrable f P
+he : P[fun a => f (id a) | MeasurableSpace.comap Z inst✝] =ᵐ[P] fun a => ∫ (y : HField), f y ∂(condDistrib id Z P) (Z a)
+hscale : (fun g => g (c • φ) - M (c • φ)) = c • fun g => g φ - M φ
+⊢ MeasurableSpace HField
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:871:9: error: failed to infer `have` declaration type
+'IGBlueprint.Lib.N42_1RefinedMean.scalar_of_centered' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.mean_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RefinedMean.all_of_centered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicLimit.exists_localWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicLimit.harmonic_of_localWindows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicLimit.ae_harmonic_tested_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:1090:88: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:1092:88: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:1124:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:1134:16: error(lean.unknownIdentifier): Unknown constant `Set.disjoint_comm`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:1134:4: error: Type mismatch: After simplification, term
+  hq (measurableSet_disjoint_finiteTrace (IsCompact.isClosed (Compacts.isCompact (exhaustK (localWindow i) n))))
+ has type
+  MeasurableSet (q ⁻¹' {c | Disjoint c.finiteTrace ↑(exhaustK (localWindow i) n)})
+but is expected to have type
+  MeasurableSet {ω | Disjoint (↑(exhaustK (localWindow i) n)) (q ω).finiteTrace}
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/RefinedComponentsTrial2.lean:1139:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+'IGBlueprint.Lib.N42_1HarmonicUnion.harmonic_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicUnion.measurable_harmonic_complement' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.passive_mean_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.harmonic_passive' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1PassiveMean.harmonic_refined' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

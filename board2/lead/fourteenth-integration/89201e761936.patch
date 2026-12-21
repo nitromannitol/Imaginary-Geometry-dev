@@ -1,0 +1,339 @@
+commit 89201e76193619043e04863dccc3ad20ccc42537
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:39:59 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:39:59 2026 -0500
+
+    Prove independent physical cell restrictions and measurable rational chart selection
+
+diff --git a/IGBlueprint/Lib/N5_3CellFiber.lean b/IGBlueprint/Lib/N5_3CellFiber.lean
+new file mode 100644
+index 0000000..b973a44
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3CellFiber.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N5_3CellLabels
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++def firstCellRead {c : Curve} (side : Side) (k d : ℝ) (i : AllDisks c) (H : HField) : HField :=
++  (allRepresentative i).inPocket k (if (allRepresentative i).side = side then shift H (-d) else H)
++
++def innerCellRead {c y : Curve} {side : Side} (k : ℝ) (i : AllDisks c) (j : CellParts y side i) (H : HField) : HField :=
++  if hs : (allRepresentative i).side = side then (allRepresentative (cellInner i hs j)).inPocket k H else H
++
++def cellRead {c y : Curve} {side : Side} (k d : ℝ) (l : CellLabels c y side) (H : HField) : HField :=
++  innerCellRead k l.1 l.2 (firstCellRead side k d l.1 H)
++
++def cellWord {c y : Curve} {side : Side} (k d b : ℝ) (w : Word) (l : CellLabels c y side) : Word :=
++  if hs : (allRepresentative l.1).side = side then
++    pocketWord (allRepresentative (cellInner l.1 hs l.2)) (secondPocketWord k d b w (allRepresentative l.1)) (-2)
++  else pocketWord (allRepresentative l.1) w (-2)
++
++/-- The local second-conditioning product gives independent readings of all
++final normalized cells and their exact actual word fields. -/
++theorem cell_read_law {k d b : ℝ} (hk : 0 < k) {w v : Word} (hw : w.legal) (hv : v.legal)
++    (hd : DiffBy k d w v) {side : Side} {c y : Curve} (hc : c.Simple ∧ halfChord c)
++    (hy : Pasted c y side) (hb : -2 < b)
++    (hsep : side.sign*lam k-d = -side.sign*lam k*(1+b))
++    {P Q : Measure HField} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
++    (hP : PocketFields k w c P)
++    {K : AllDisks c → Measure HField} [∀ i, IsProbabilityMeasure (K i)]
++    (hprod : Q.map (fun H i => firstCellRead side k d i H) = Measure.infinitePi K)
++    (hactive : ∀ i, (allRepresentative i).side = side →
++      PocketFields k (secondPocketWord k d b w (allRepresentative i)) ((allRepresentative i).branch y) (K i))
++    (hpass : ∀ i, (allRepresentative i).side ≠ side → K i = P.map (firstCellRead side k d i)) :
++    iIndepFun (cellRead (c := c) (y := y) (side := side) k d) Q ∧
++      ∀ l : CellLabels c y side, Q.map (cellRead k d l) = (cellWord k d b w l).field k := by
++  letI := countable_all_disks hc
++  letI : ∀ i : AllDisks c, Countable (CellParts y side i) := countable_cell_parts hc.1 hy
++  have hV (i : AllDisks c) : Measurable (firstCellRead side k d i) := by
++    change Measurable (fun H => (allRepresentative i).inPocket k (if (allRepresentative i).side = side then shift H (-d) else H))
++    by_cases hs : (allRepresentative i).side = side
++    · simpa [hs,Function.comp_def] using (hP.1 _ ⟨(all_rep_info i).1,Or.inr (Or.inl hw)⟩).1.comp
++        (show Measurable (fun H : HField => shift H (-d)) from N25_2.measurable_add_fld _)
++    · simpa [hs] using (hP.1 _ ⟨(all_rep_info i).1,Or.inr (Or.inl hw)⟩).1
++  have hU (i : AllDisks c) (hs : (allRepresentative i).side = side) :
++      (secondPocketWord k d b w (allRepresentative i)).legal := by
++    have hsep' : (allRepresentative i).side.sign*lam k-d = -(allRepresentative i).side.sign*lam k*(1+b) := by rw [hs]; exact hsep
++    exact (shifted_pocket_fieldLaw_fixed hk hw hv hd (all_rep_info i).1 hb hsep' hP).1
++  have hR (i : AllDisks c) (j : CellParts y side i) : Measurable (innerCellRead k i j) := by
++    change Measurable (fun H => if hs : (allRepresentative i).side = side then (allRepresentative (cellInner i hs j)).inPocket k H else H)
++    by_cases hs : (allRepresentative i).side = side
++    · simp only [dif_pos hs]
++      exact ((hactive i hs).1 _ ⟨(all_rep_info (cellInner i hs j)).1,Or.inr (Or.inl (hU i hs))⟩).1
++    · simp only [dif_neg hs]
++      exact measurable_id
++  have hI (i : AllDisks c) : iIndepFun (innerCellRead (y := y) (side := side) k i) (K i) := by
++    by_cases hs : (allRepresentative i).side = side
++    · have h := independent_all_fields (hU i hs) (hactive i hs)
++      have hi : Function.Injective (cellInner (y := y) i hs) := by
++        intro j l he
++        exact (Equiv.cast (if_pos hs)).injective he
++      exact (h.precomp hi).congr (fun j => ae_of_all _ fun H => by simp [innerCellRead,hs])
++    · letI : Subsingleton (CellParts y side i) := by rw [CellParts,if_neg hs]; infer_instance
++      exact iIndepFun.of_subsingleton
++  obtain ⟨hInd,hLaw⟩ := independent_nested_readings hV hprod hR hI
++  refine ⟨hInd,?_⟩
++  intro l
++  have he := hLaw l.1 l.2
++  change Q.map (cellRead k d l) = _ at he
++  rw [he]
++  by_cases hs : (allRepresentative l.1).side = side
++  · rw [show innerCellRead k l.1 l.2 = (allRepresentative (cellInner l.1 hs l.2)).inPocket k from funext fun H => by simp [innerCellRead,hs],cellWord,dif_pos hs]
++    exact (pocket_field_law_unshifted (hU l.1 hs) (all_rep_info (cellInner l.1 hs l.2)).1 (hactive l.1 hs)).2
++  · rw [show innerCellRead k l.1 l.2 = id from funext fun H => by simp [innerCellRead,hs],Measure.map_id,hpass l.1 hs,cellWord,dif_neg hs]
++    rw [show firstCellRead side k d l.1 = (allRepresentative l.1).inPocket k from funext fun H => by simp [firstCellRead,hs]]
++    exact (pocket_field_law_unshifted hw (all_rep_info l.1).1 hP).2
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3CellPhysical.lean b/IGBlueprint/Lib/N5_3CellPhysical.lean
+new file mode 100644
+index 0000000..f01ee0b
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3CellPhysical.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N5_3CellFiber
++import IGBlueprint.Lib.N5_3ComponentRestriction
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++/-- The independent normalized observations determine the actual physical
++restriction of every labeled cell by a measurable factor. -/
++theorem cell_physical_factor {k d : ℝ} {c y : Curve} {side : Side}
++    {U : Window} (hU : U ≤ hWin) (l : CellLabels c y side)
++    (he : onSphere U = cellRegion l) (P : Measure HField) [IsFiniteMeasure P] :
++    ∃ R : HField → Fld U, Measurable R ∧
++      ∀ᵐ H ∂P, restrictField U H = R (cellRead k d l H) := by
++  let p := allRepresentative l.1
++  have hp := (all_rep_info l.1).1
++  by_cases hs : p.side = side
++  · let q := allRepresentative (cellInner l.1 hs l.2)
++    have hq := (all_rep_info (cellInner l.1 hs l.2)).1
++    have he' : onSphere U = p.chart '' onSphere q.dom := by
++      rw [he,cellRegion,dif_pos hs]
++    obtain ⟨hd,hm,hi,ha,_⟩ := nested_coord_facts hp hq
++    obtain ⟨R,hR,hRe⟩ := physical_field_factor (V := hWin) hU hd hi (nested_coord_image hp hq he')
++      (continuousOn_const.mul ha : ContinuousOn (fun z => -chi k*nestedArg p q z) H) P
++    refine ⟨R ∘ (fun H => shift H d),hR.comp (N25_2.measurable_add_fld _),?_⟩
++    filter_upwards [hRe] with H hH
++    have hread : cellRead k d l H = q.inPocket k (p.inPocket k (shift H (-d))) := by simp [cellRead,innerCellRead,firstCellRead,p,q,hs]
++    rw [hH,Function.comp_apply,hread,nested_shifted_field_eq hp hq]
++    rfl
++  · have he' : onSphere U = onSphere p.dom := by rw [he,cellRegion,dif_neg hs]
++    obtain ⟨hd,hm,hi,himg,ha⟩ := N4_5J.pocket_facts hp
++    have himg' : localCoord p.chart '' H = points U := by
++      change localCoord p.chart '' QuantumZipper.H = points U
++      rw [himg]
++      exact Set.image_injective.mpr OnePoint.coe_injective he'.symm
++    obtain ⟨R,hR,hRe⟩ := physical_field_factor (V := hWin) hU hd hi himg'
++      (continuousOn_const.mul ha : ContinuousOn (fun z => -chi k*p.arg z) H) P
++    refine ⟨R,hR,?_⟩
++    filter_upwards [hRe] with H hH
++    rw [hH]
++    have hread : cellRead k d l H = p.inPocket k H := by simp [cellRead,innerCellRead,firstCellRead,p,hs]
++    rw [hread,N4_5J.inPocket_eq]
++    rfl
++
++/-- All physical restrictions of the field outside the pair are independent
++under the conditional law obtained from independent normalized cell fields. -/
++theorem physical_cell_independent {k d : ℝ} {c y : Curve} {side : Side}
++    (hc : c.Simple ∧ halfChord c) (hy : Pasted c y side)
++    {P : Measure HField} [IsProbabilityMeasure P]
++    (hI : iIndepFun (cellRead (c := c) (y := y) (side := side) k d) P) :
++    iIndepFun (fun i : PairWindows c y side => restrictField i.val) P := by
++  choose L hL using cellRegion_realizes hc hy
++  have hi : Function.Injective L := by
++    intro i j he
++    apply Subtype.ext
++    apply SetLike.coe_injective
++    exact Set.image_injective.mpr OnePoint.coe_injective ((hL i).symm.trans (he ▸ hL j))
++  have hU (i : PairWindows c y side) : i.val ≤ hWin := by
++    intro z hz
++    have h := (pair_window_le hc.1 hy i) hz
++    change z ∈ points (pairWindow c y) at h
++    rw [points_pairWindow] at h
++    exact h.1
++  choose R hR hRe using fun i => cell_physical_factor (k := k) (d := d) (hU i) (L i) (hL i).symm P
++  exact ((hI.precomp hi).comp R hR).congr (fun i => (show restrictField i.val =ᵐ[P] R i ∘ cellRead k d (L i) from hRe i).symm)
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3MarkedChart.lean b/IGBlueprint/Lib/N5_3MarkedChart.lean
+new file mode 100644
+index 0000000..aa1eb73
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3MarkedChart.lean
+@@ -0,0 +1,114 @@
++import IGBlueprint.Lib.N5_3FixedPocketConditioning
++import IGBlueprint.Lib.N5_3RandomHolderPaste
++import IGBlueprint.Lib.N4_1Transfer
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Topology Filter MeasureTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++local instance : CompactSpace BankDomain := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
++
++def markedSide (n : ℕ) : Side := if (rationalMark n : ℝ) < 0 then .left else .right
++
++def markValid (c : Curve) (n : ℕ) : Prop := realPt (rationalMark n) ∉ c.trace
++
++theorem measurable_markValid (n : ℕ) : MeasurableSet {c : Curve | markValid c n} := by
++  simpa [markValid,Set.disjoint_singleton_right] using
++    (N4_1.measurableSet_disjoint_trace (C := {realPt (rationalMark n)}) isCompact_singleton)
++
++theorem mark_ray {c : Curve} (hc : halfChord c) {n : ℕ} (h : markValid c n) :
++    (rationalMark n : ℝ) ∈ (markedSide n).ray := by
++  have hn : (rationalMark n : ℝ) ≠ 0 := fun he => h (by rw [he,show realPt 0 = pt 0 from rfl,←hc.1]; exact N9_8.run_mem_trace c 0)
++  unfold markedSide
++  split_ifs with he
++  · simpa [Side.ray,Side.sign] using he
++  · simpa [Side.ray,Side.sign] using lt_of_le_of_ne (le_of_not_gt he) hn.symm
++
++theorem marked_incident_spec {c : Curve} (hc : c.Simple ∧ halfChord c) {n : ℕ} (h : markValid c n) :
++    N9_8.ispec c (rationalMark n) (incident c (rationalMark n)) :=
++  N9_8.incident_spec (N6_6Pocket.exists_ispec hc.1 hc.2.1 hc.2.2.1 hc.2.2.2 h)
++
++theorem marked_incident_side {c : Curve} (hc : c.Simple ∧ halfChord c) {n : ℕ} (h : markValid c n) :
++    (incident c (rationalMark n)).side = markedSide n :=
++  N6_6.side_eq_of_sign (N6_6.ispec_sign (marked_incident_spec hc h)) (mark_ray hc.2 h)
++
++def markChart (n : ℕ) (c : Curve) : BankMap := wallChartAt (markedSide n) (rationalMark n) c
++
++theorem measurable_markChart (n : ℕ) : Measurable (markChart n) := measurable_wallChartAt _ _
++
++theorem markChart_spec {c : Curve} (hc : c.Simple ∧ halfChord c) {n : ℕ} (h : markValid c n) :
++    EqOn (fillChart (markChart n c)) (incident c (rationalMark n)).chart (closure half) :=
++  wallChartAt_spec (mark_ray hc.2 h) (marked_incident_spec hc h)
++
++def markEnds (n : ℕ) (c : Curve) : Sph × Sph :=
++  (markChart n c (wallPt 0),markChart n c ⟨pole,N17_2Chart.pole_mem⟩)
++
++theorem measurable_markEnds (n : ℕ) : Measurable (markEnds n) :=
++  ((ContinuousMap.measurable_eval _).comp (measurable_markChart n)).prodMk
++    ((ContinuousMap.measurable_eval _).comp (measurable_markChart n))
++
++theorem markEnds_spec {c : Curve} (hc : c.Simple ∧ halfChord c) {n : ℕ} (h : markValid c n) :
++    markEnds n c = ((incident c (rationalMark n)).entry,(incident c (rationalMark n)).exit) := by
++  apply Prod.ext
++  · exact (fill_at _ (wallPt 0).2).symm.trans (markChart_spec hc h (wallPt 0).2)
++  · exact (fill_at _ N17_2Chart.pole_mem).symm.trans (markChart_spec hc h N17_2Chart.pole_mem)
++
++def markFirst (n : ℕ) (c : Curve) : Prop :=
++  markValid c n ∧ ∀ m < n, markValid c m → markedSide m ≠ markedSide n ∨ markEnds m c ≠ markEnds n c
++
++theorem measurable_markFirst (n : ℕ) : MeasurableSet {c : Curve | markFirst n c} := by
++  have he : {c : Curve | markFirst n c} = {c | markValid c n} ∩
++      ⋂ m : ℕ, {c | m < n → markValid c m → markedSide m ≠ markedSide n ∨ markEnds m c ≠ markEnds n c} := by
++    ext c; simp [markFirst]
++  rw [he]
++  apply (measurable_markValid n).inter
++  apply MeasurableSet.iInter
++  intro m
++  by_cases hm : m < n
++  · by_cases hs : markedSide m = markedSide n
++    · have he : {c : Curve | m < n → markValid c m → markedSide m ≠ markedSide n ∨ markEnds m c ≠ markEnds n c} =
++          {c | markValid c m}ᶜ ∪ {c | markEnds m c = markEnds n c}ᶜ := by
++          ext c; simp [hm,hs,imp_iff_not_or]
++      rw [he]
++      exact (measurable_markValid m).compl.union (measurableSet_eq_fun (measurable_markEnds m) (measurable_markEnds n)).compl
++    · simp [hm,hs]
++  · simp [hm]
++
++theorem marked_same_disk {c : Curve} (hc : c.Simple ∧ halfChord c) {n m : ℕ}
++    (hn : markValid c n) (hm : markValid c m) :
++    (incident c (rationalMark m)).dom = (incident c (rationalMark n)).dom ↔
++      markedSide m = markedSide n ∧ markEnds m c = markEnds n c := by
++  let p := incident c (rationalMark m)
++  let q := incident c (rationalMark n)
++  have hp := (marked_incident_spec hc hm).1
++  have hq := (marked_incident_spec hc hn).1
++  rw [←marked_incident_side hc hm,←marked_incident_side hc hn,markEnds_spec hc hm,markEnds_spec hc hn]
++  constructor
++  · intro he
++    have he' := congrArg onSphere he
++    exact ⟨side_eq_of_pocket_region hp hq he',Prod.ext (same_ends hp hq hc.1 he').1 (same_ends hp hq hc.1 he').2⟩
++  · rintro ⟨hs,he⟩
++    have hf := congrArg Prod.fst he
++    have hl := congrArg Prod.snd he
++    change p.entry = q.entry at hf
++    change p.exit = q.exit at hl
++    rw [Pocket.entry,Pocket.entry,hp.2.2.2.2.1.1.2.1,hq.2.2.2.2.1.1.2.1] at hf
++    rw [Pocket.exit,Pocket.exit,hp.2.2.2.2.1.1.2.2,hq.2.2.2.2.1.1.2.2] at hl
++    have hfirst := hc.1 ⟨hp.1,hp.2.1.le.trans hp.2.2.1⟩ ⟨hq.1,hq.2.1.le.trans hq.2.2.1⟩ hf
++    have hlast := hc.1 ⟨hp.1.trans hp.2.1.le,hp.2.2.1⟩ ⟨hq.1.trans hq.2.1.le,hq.2.2.1⟩ hl
++    exact dom_of_times hc hp hs hq rfl hfirst hlast
++
++theorem marked_rep {c : Curve} (hc : c.Simple ∧ halfChord c) (i : AllDisks c) :
++    ∃ n, markFirst n c ∧ allRepresentative i = incident c (rationalMark n) := by
++  obtain ⟨n,hn,hmin,he⟩ := allRepresentative_rational hc i
++  have hvalid : markValid c n := disjoint_left.1 hn.1.1.2.2.2.2.2.2.1 hn.1.2.1
++  refine ⟨n,⟨hvalid,?_⟩,he⟩
++  intro m hm hv
++  by_contra! h
++  exact hmin m hm ⟨marked_incident_spec hc hv,((marked_same_disk hc hvalid hv).2 h).trans hn.2⟩
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3PastedContact.lean b/IGBlueprint/Lib/N5_3PastedContact.lean
+new file mode 100644
+index 0000000..e0b9a8d
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3PastedContact.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.Lib.N5_3GeneralPaste
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++/-- With dense holder gaps, the common wall contacts already follow from
++the observed endpoints of every active pocket. -/
++theorem contact_mem_of_pocket_ends {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hm : SideThin side c)
++    (hE : ∀ p : Pocket, p.ofChord c → p.side = side → p.entry ∈ y.trace ∧ p.exit ∈ y.trace)
++    {t : ℝ} (ht : t ∈ sideContacts side c) : c.run t ∈ y.trace := by
++  let E := c.run ⁻¹' y.trace
++  have hclosed : IsClosed E := (N9_8.isClosed_trace y).preimage (N17_2Window.continuous_run c)
++  by_contra hmiss
++  have htO : t ∈ Eᶜ := hmiss
++  obtain ⟨ε,hε,hball⟩ := Metric.mem_nhds_iff.1 (hclosed.isOpen_compl.mem_nhds htO)
++  obtain ⟨u,hu,huε⟩ := Metric.mem_closure_iff.1 (gaps_dense hc hm ht.1) ε hε
++  obtain ⟨p,hp,hs,hgap⟩ := interval_exists hc hu.1 hu.2
++  have htp : t ∉ Ioo p.first p.last := fun h => disjoint_left.1 (gap_side hc hp hs) h ht
++  have ht' : t ≤ p.first ∨ p.last ≤ t := by
++    by_contra! h
++    exact htp ⟨h.1,h.2⟩
++  rw [Real.dist_eq,abs_lt] at huε
++  rcases ht' with h | h
++  · have htime : p.first ∈ ball t ε := by
++      rw [mem_ball,Real.dist_eq,abs_lt]
++      constructor <;> linarith [hgap.1]
++    have hY := (hE p hp hs).1
++    change p.chart (pt 0) ∈ y.trace at hY
++    rw [hp.2.2.2.2.1.1.2.1] at hY
++    exact hball htime hY
++  · have htime : p.last ∈ ball t ε := by
++      rw [mem_ball,Real.dist_eq,abs_lt]
++      constructor <;> linarith [hgap.2]
++    have hY := (hE p hp hs).2
++    change p.chart pole ∈ y.trace at hY
++    rw [hp.2.2.2.2.1.1.2.2] at hY
++    exact hball htime hY
++
++end IGBlueprint.Lib.N5_3

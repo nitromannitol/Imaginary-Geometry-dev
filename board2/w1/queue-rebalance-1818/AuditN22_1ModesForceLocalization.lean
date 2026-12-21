@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ModesForceLocalization
+#print axioms IGBlueprint.Lib.N22_1.modes_force_localization

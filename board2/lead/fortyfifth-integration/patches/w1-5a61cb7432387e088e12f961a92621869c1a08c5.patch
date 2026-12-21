@@ -1,0 +1,549 @@
+commit 5a61cb7432387e088e12f961a92621869c1a08c5
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 05:30:39 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 05:30:39 2026 -0500
+
+    Prove the actual center and cosine-gap Itô data on exhausting localizations.
+
+diff --git a/IGBlueprint/Lib/N21_3ActualSlope.lean b/IGBlueprint/Lib/N21_3ActualSlope.lean
+new file mode 100644
+index 00000000..59e3d1dd
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3ActualSlope.lean
+@@ -0,0 +1,115 @@
++import IGBlueprint.Lib.N21_3SlopeIto
++import IGBlueprint.Lib.N21_3ActualJointIto
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart InteractingSLE
++
++/-- The original process has the stated joint S and center Itô data on
++any prescribed common initial localization with bounded initial chart coefficient. -/
++theorem actual_slope_ItoData {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {T : ℝ≥0} {S : Set (PlanePair p)} (hS : MeasurableSet[recFilt J p.ρ 0] S)
++    (hSa : ∀ x∈S,x.1.admissible) (hKm : ∀ u,0≤u→Measurable[recFilt J p.ρ u] (S.indicator (fun x=>kCoef x.1 u)))
++    {L : ℝ → PlanePair p → ℝ} (hLc : ∀ x,Continuous fun u=>L u x)
++    (hB : IsFilteredBrownianReal (recFiltNN J p.ρ) (fun t x=>L t x-L 0 x) J)
++    {Y : Fin 2 → ℝ → PlanePair p → ℝ} {C K : ℝ} (hC : C≠0)
++    (hYe : ∀ x∈S,∀ u∈Icc 0 (T:ℝ),Y 0 u x=(actualFirst p x.1 u).im/2*C ∧ Y 1 u x=(actualFirst p x.1 u).re/2*C)
++    (hData : ItoData J (recFiltNN J p.ρ) (fun t x i=>S.indicator (Y i (min (t:ℝ) T)) x)
++      (fun i t=>S.indicator (Y i (min (t:ℝ) T))) (fun _ _ _=>0)
++      (fun i j u=>S.indicator (fun x=>(Icc 0 (T:ℝ)).indicator (pairDens C x.1 i j) u)) K)
++    (hCross : ∀ i : Fin 2,Martingale (fun (t : ℝ≥0) x=>S.indicator (Y i (min (t:ℝ) T)) x*
++      S.indicator (fun y=>L (min (t:ℝ) T) y-L 0 y) x-
++      ∫ u in (0:ℝ)..t,S.indicator (fun y=>(Icc 0 (T:ℝ)).indicator
++        (centerCrossDens (![Real.cos,Real.sin] i) C y.1) u) x) (recFiltNN J p.ρ) J)
++    {R : ℝ} (hR : 0 < R) (hR1 : 1 ≤ R) (hRC : Real.exp T*|C|≤R)
++    (hRT : 2*Real.exp T≤R) (hK0 : ∀ x∈S,‖kCoef x.1 0‖≤R) :
++    let B (t : ℝ≥0) := S.indicator (fun x=>L (min (t:ℝ) T) x-L 0 x)
++    let τ := hitTime (fun t x=>B t x/R) T
++    IsStoppingTime (recFiltNN J p.ρ) (fun x=>(τ x:WithTop ℝ≥0)) ∧
++    ∃ M' K',ItoData J (recFiltNN J p.ρ)
++      (fun t x i=>S.indicator (fun y=>i.elim (L ((min t (τ x):ℝ≥0):ℝ) y-L 0 y)
++        (fun j=>chartCLM j (physicalSlope p y.1 ((min t (τ x):ℝ≥0):ℝ)))) x) M'
++      (fun i u x=>if chartActive S τ u x then slopeDrift p x.1 u i else 0)
++      (fun i j u x=>if chartActive S τ u x then slopeNoise x.1 u i*slopeNoise x.1 u j else 0) K' := by
++  intro B τ
++  haveI := hJ.1
++  obtain ⟨hτ,hJData⟩ := actual_joint_ItoData hJ hS hSa hLc hB hData hCross hR hR1 hRC
++  have hτT (x : PlanePair p) : τ x≤T := hitTime_le _ _ _
++  let N : ModeIndex → ℝ≥0 → PlanePair p → ℝ := fun i t x=>i.elim (B (min t (τ x)) x)
++      (fun j=>S.indicator (Y j (min ((min t (τ x):ℝ≥0):ℝ) T)) x)
++  let A (i j : ModeIndex) (u : ℝ) (x : PlanePair p) := trunc (τ x) (fun v=>S.indicator (fun y : PlanePair p=>(Icc 0 (T:ℝ)).indicator
++      (fun v=>match i,j with
++        | none,none=>1
++        | none,some j=>centerCrossDens (![Real.cos,Real.sin] j) C y.1 v
++        | some i,none=>centerCrossDens (![Real.cos,Real.sin] i) C y.1 v
++        | some i,some j=>pairDens C y.1 i j v) v) x) u
++  have hN : ItoData J (recFiltNN J p.ρ) (Mv N) N (fun _ _ _=>0) A (max K R) := by
++    dsimp only at hJData
++    convert hJData using 1 <;> first | rfl | (funext i t x; cases i <;> rfl) | (funext t x i; cases i <;> rfl)
++  let g : ModeIndex → PlanePair p → ℝ := fun j=>j.elim (fun _=>0) (fun j=>S.indicator (fun x=>chartCLM j (kCoef x.1 0)))
++  let d (j : ModeIndex) (u : ℝ) (x : PlanePair p) := trunc (τ x) (fun v=>j.elim
++    (S.indicator (fun _ : PlanePair p=>(Icc 0 (T:ℝ)).indicator (fun _=>(1:ℝ)) v) x)
++    (fun j=>S.indicator (fun y : PlanePair p=>(Icc 0 (T:ℝ)).indicator (fun w=>chartCLM j (kVel y.1 w)) v) x)) u
++  let H (t : ℝ≥0) (x : PlanePair p) (j : ModeIndex) := j.elim (S.indicator (fun _ : PlanePair p=>((min t (τ x):ℝ≥0):ℝ)) x)
++      (fun j=>S.indicator (fun y=>chartCLM j (kCoef y.1 ((min t (τ x):ℝ≥0):ℝ))) x)
++  let X (t : ℝ≥0) (x : PlanePair p) : ChartIndex → ℝ := Sum.elim (Mv N t x) (H t x)
++  let a (i j : ChartIndex) := match i,j with | .inl i,.inl j=>A i j | _,_=>fun _ _=> (0:ℝ)
++  let b : ChartIndex → ℝ → PlanePair p → ℝ := Sum.elim (fun _ _ _=>0) d
++  have hAug : ItoData J (recFiltNN J p.ρ) X (Sum.elim N (fun j _=>g j)) b a (max (max K R) R) := by
++    have hh := append_chart_ItoData hJ hS hSa hKm T hτ hτT hR.le hR1 hRT hK0 hN
++    dsimp only at hh
++    convert hh using 1 <;> first | rfl | (funext i j; cases i <;> cases j <;> rfl)
++  have hXfreeze (t : ℝ≥0) (x : PlanePair p) : X t x=X (min t (τ x)) x := by
++    funext i
++    cases i with
++    | inl i=>cases i <;> simp [X,Mv,N,min_assoc]
++    | inr i=>cases i <;> simp [X,H,min_assoc]
++  have hclock (t : ℝ≥0) (x : PlanePair p) (hx : chartActive S τ t x) : clockCLM (X t x)=t := by
++    have hle : t≤τ x := NNReal.coe_le_coe.1 hx.2.2
++    simp [clockCLM,coord,X,H,hx.1,min_eq_left (NNReal.coe_le_coe.2 hle)]
++  have hphys (t : ℝ≥0) (x : PlanePair p) (hx : chartActive S τ t x) (j : Fin 2) : slopeMap p C j (X t x)=chartCLM j (physicalSlope p x.1 t) := by
++    have hle : t≤τ x := NNReal.coe_le_coe.1 hx.2.2
++    have hleT := hle.trans (hτT x)
++    have hY := hYe x hx.1 t ⟨t.2,NNReal.coe_le_coe.2 hleT⟩
++    apply slopeMap_physical p x.1 t C hC (X t x) (hclock t x hx) _ _ _ _ j
++    · simpa [X,Mv,N,hx.1,min_eq_left (NNReal.coe_le_coe.2 hle),min_eq_left (NNReal.coe_le_coe.2 hleT)] using hY.1
++    · simpa [X,Mv,N,hx.1,min_eq_left (NNReal.coe_le_coe.2 hle),min_eq_left (NNReal.coe_le_coe.2 hleT)] using hY.2
++    · simp [X,H,hx.1,min_eq_left (NNReal.coe_le_coe.2 hle),chartCLM]
++    · simp [X,H,hx.1,min_eq_left (NNReal.coe_le_coe.2 hle),chartCLM]
++  have hb (i : ChartIndex) (u : ℝ) (x : PlanePair p) : b i u x=if chartActive S τ u x then chartDrift x.1 u i else 0 := by
++    have ht : (τ x:ℝ)≤T := NNReal.coe_le_coe.2 (hτT x)
++    cases i with
++    | inl i=>simp [b,chartDrift]
++    | inr j=>
++      by_cases hx:x∈S <;> by_cases h0:0≤u <;> by_cases hτu:u≤(τ x:ℝ)
++      all_goals cases j <;> simp [b,d,trunc,chartActive,chartDrift,hx,h0,hτu,(fun h : u≤(τ x:ℝ)=>h.trans ht)]
++  have ha (i j : ChartIndex) (u : ℝ) (x : PlanePair p) : a i j u x=if chartActive S τ u x then chartNoise C x.1 u i*chartNoise C x.1 u j else 0 := by
++    have ht : (τ x:ℝ)≤T := NNReal.coe_le_coe.2 (hτT x)
++    cases i <;> cases j
++    · rename_i i j
++      by_cases hx:x∈S <;> by_cases h0:0≤u <;> by_cases hτu:u≤(τ x:ℝ)
++      all_goals simp [a,A,trunc,chartActive,chartNoise,hx,h0,hτu,(fun h : u≤(τ x:ℝ)=>h.trans ht),jointDens_rank_one]
++      all_goals cases i <;> cases j <;> simp [jointNoise,pairDens_rank_one]
++    all_goals simp [a,chartNoise]
++  obtain ⟨M',K',hSlope⟩ := slope_ItoData_of_chart hτT hC hAug hXfreeze hclock hphys hb ha
++  refine ⟨hτ,M',K',?_⟩
++  have he : (fun t x i=>transformed p C i (X t x)) = (fun (t : ℝ≥0) (x : PlanePair p) (i : ModeIndex)=>S.indicator (fun y=>i.elim
++      (L ((min t (τ x):ℝ≥0):ℝ) y-L 0 y) (fun j=>chartCLM j (physicalSlope p y.1 ((min t (τ x):ℝ≥0):ℝ)))) x) := by
++    funext t x i
++    rw [hXfreeze t x]
++    by_cases hx:x∈S
++    · have hact : chartActive S τ (min t (τ x):ℝ≥0) x := ⟨hx,(min t (τ x)).2,NNReal.coe_le_coe.2 (min_le_right _ _)⟩
++      cases i with
++      | none=>simp [transformed,coord,X,Mv,N,B,hx,min_assoc,min_eq_left (NNReal.coe_le_coe.2 (hτT x))]
++      | some j=>simpa [transformed,hx] using hphys (min t (τ x)) x hact j
++    · have hz : X (min t (τ x)) x=0 := by funext i;cases i <;> rename_i i <;> cases i <;> simp [X,Mv,N,B,H,hx]
++      rw [hz]
++      cases i <;> simp [transformed,slopeMap,coord,hx]
++  rw [he] at hSlope
++  exact hSlope
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3GapCalc.lean b/IGBlueprint/Lib/N21_3GapCalc.lean
+new file mode 100644
+index 00000000..32bed6fe
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3GapCalc.lean
+@@ -0,0 +1,41 @@
++import IGBlueprint.Lib.N21_3SlopePhysical
++
++set_option autoImplicit false
++noncomputable section
++open Set Complex Filter Topology
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart
++
++def gapMap (p : Seed) (x : ModeIndex → ℝ) : ℝ :=
++  ((cc p+uu p)^2-(x (some 0)^2+x (some 1)^2))/(2*cc p*uu p)
++
++theorem contDiff_gapMap (p : Seed) : ContDiff ℝ 3 (gapMap p) := by unfold gapMap;fun_prop
++
++theorem fderiv_gapMap (p : Seed) (x v : ModeIndex → ℝ) :
++    fderiv ℝ (gapMap p) x v= -(x (some 0)*v (some 0)+x (some 1)*v (some 1))/(cc p*uu p) := by
++  let l : (ModeIndex → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (some 0)
++  let m : (ModeIndex → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (some 1)
++  have hd := ((hasFDerivAt_const ((cc p+uu p)^2) x).sub (((l.hasFDerivAt (x:=x)).pow 2).add ((m.hasFDerivAt (x:=x)).pow 2))).mul_const ((2*cc p*uu p)⁻¹)
++  have hh := hd.congr_of_eventuallyEq (show gapMap p =ᶠ[𝓝 x] _ from Eventually.of_forall fun y=>rfl)
++  rw [hh.fderiv]
++  simp [l,m,ContinuousLinearMap.add_apply,ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,div_eq_mul_inv,mul_inv_rev]
++  ring
++
++theorem fderiv2_gapMap (p : Seed) (x v : ModeIndex → ℝ) :
++    fderiv ℝ (fderiv ℝ (gapMap p)) x v v= -(v (some 0)^2+v (some 1)^2)/(cc p*uu p) := by
++  let l : (ModeIndex → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (some 0)
++  let m : (ModeIndex → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (some 1)
++  have hf : DifferentiableAt ℝ (fderiv ℝ (gapMap p)) x := (((contDiff_gapMap p).fderiv_right (show (1:WithTop ℕ∞)+1≤3 by norm_num)).differentiable (by norm_num)) x
++  have hd := hf.hasFDerivAt.clm_apply (hasFDerivAt_const v x)
++  have he : (fun y=>fderiv ℝ (gapMap p) y v)=(fun y=> -(l y*l v+m y*m v)/(cc p*uu p)) := by
++    funext y
++    rw [fderiv_gapMap]
++    rfl
++  have hh := (((l.hasFDerivAt (x:=x)).mul_const (l v)).add ((m.hasFDerivAt (x:=x)).mul_const (m v))).neg.mul_const ((cc p*uu p)⁻¹)
++  have hh' := hh.congr_of_eventuallyEq (show (fun y=> -(l y*l v+m y*m v)/(cc p*uu p)) =ᶠ[𝓝 x] _ from Eventually.of_forall fun y=>rfl)
++  have hhEq := congrArg (fun F : (ModeIndex → ℝ) → ℝ=>fderiv ℝ F x v) he
++  rw [hd.fderiv,hh'.fderiv] at hhEq
++  convert hhEq using 1 <;> simp [l,m,ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,pow_two,div_eq_mul_inv] <;> ring
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3GapIto.lean b/IGBlueprint/Lib/N21_3GapIto.lean
+new file mode 100644
+index 00000000..137b4010
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3GapIto.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N21_3GapPhysical
++import IGBlueprint.Lib.N21_3SlopeExhaust
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart
++
++def gapTransform (p : Seed) (i : Fin 2) : (ModeIndex → ℝ) → ℝ := ![fun x=>x none,gapMap p] i
++
++def gapNoiseVec (p : Seed) (e : PlaneRay) (u : ℝ) (i : Fin 2) : ℝ := ![1,gapNoise p e u] i
++
++def gapDriftVec (p : Seed) (e : PlaneRay) (u : ℝ) (i : Fin 2) : ℝ := ![0,gapDrift p e u] i
++
++theorem gapTransform_smooth (p : Seed) (i : Fin 2) : ContDiff ℝ 3 (gapTransform p i) := by
++  fin_cases i
++  · exact contDiff_apply ℝ ℝ none
++  · exact contDiff_gapMap p
++
++theorem gapTransform_noise (p : Seed) (e : PlaneRay) (u : ℝ) (hu : uu p≠0)
++    (x : ModeIndex → ℝ) (hR : x (some 0)=(physicalSlope p e u).re) (hI : x (some 1)=(physicalSlope p e u).im) (i : Fin 2) :
++    fderiv ℝ (gapTransform p i) x (slopeNoise e u)=gapNoiseVec p e u i := by
++  fin_cases i
++  · change fderiv ℝ (ContinuousLinearMap.proj (R:=ℝ) (φ:=fun _ : ModeIndex=>ℝ) none) x (slopeNoise e u)=1
++    rw [(ContinuousLinearMap.proj (R:=ℝ) (φ:=fun _ : ModeIndex=>ℝ) none).hasFDerivAt.fderiv]
++    rfl
++  · exact fderiv_gap_physical p e u hu x hR hI
++
++theorem gapTransform_gen (p : Seed) (hp : p.good) (e : PlaneRay) (u : ℝ) (hu : uu p≠0)
++    (x : ModeIndex → ℝ) (hR : x (some 0)=(physicalSlope p e u).re) (hI : x (some 1)=(physicalSlope p e u).im) (i : Fin 2) :
++    itoGen (gapTransform p i) x (slopeDrift p e u) (fun k l=>slopeNoise e u k*slopeNoise e u l)=gapDriftVec p e u i := by
++  fin_cases i
++  · let ℓ : (ModeIndex→ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj none
++    change itoGen ℓ x _ _=0
++    rw [itoGen_rank_one]
++    have hder : fderiv ℝ ℓ=fun _=>ℓ := funext fun y=>ℓ.hasFDerivAt.fderiv
++    rw [hder,(hasFDerivAt_const ℓ x).fderiv]
++    simp [ℓ,slopeDrift]
++  · exact itoGen_gap_physical p hp e u hu x hR hI
++
++/-- The actual bounded localized center and cosine gap have exactly the
++prescribed drift and the joint rank-one bracket. -/
++theorem actual_gap_ItoData {p : Seed} (hp : p.good) (hu : uu p≠0)
++    {J : Measure (PlanePair p)} [IsProbabilityMeasure J] {S : Set (PlanePair p)} {τ : PlanePair p → ℝ≥0}
++    {T : ℝ≥0} (hτT : ∀ x,τ x≤T) {L : ℝ → PlanePair p → ℝ}
++    {M : ModeIndex → ℝ≥0 → PlanePair p → ℝ} {K : ℝ}
++    (hData : ItoData J (recFiltNN J p.ρ) (slopeProcess S τ L) M
++      (fun i u x=>if chartActive S τ u x then slopeDrift p x.1 u i else 0)
++      (fun i j u x=>if chartActive S τ u x then slopeNoise x.1 u i*slopeNoise x.1 u j else 0) K) :
++    ∃ M' K',ItoData J (recFiltNN J p.ρ) (fun t x i=>gapTransform p i (slopeProcess S τ L t x)) M'
++      (fun i u x=>if chartActive S τ u x then gapDriftVec p x.1 u i else 0)
++      (fun i j u x=>if chartActive S τ u x then gapNoiseVec p x.1 u i*gapNoiseVec p x.1 u j else 0) K' := by
++  have hR : 0≤K+K*T := by have := hData.K_nonneg;positivity
++  have hX (t : ℝ≥0) (x : PlanePair p) : ‖slopeProcess S τ L t x‖≤K+K*T := by
++    have he : slopeProcess S τ L t x=slopeProcess S τ L (min t (τ x)) x := by funext i;simp [slopeProcess,min_assoc]
++    rw [he]
++    exact hData.norm_X_le_of_le ((min_le_right _ _).trans (hτT x)) x
++  have hvan (u : ℝ) (x : PlanePair p) (hu : (T:ℝ)<u) : ¬ chartActive S τ u x := fun hx=>(not_le.2 hu) (hx.2.2.trans (NNReal.coe_le_coe.2 (hτT x)))
++  let b (i : ModeIndex) (u : ℝ) (x : PlanePair p) := if chartActive S τ u x then slopeDrift p x.1 u i else 0
++  let a (i j : ModeIndex) (u : ℝ) (x : PlanePair p) := if chartActive S τ u x then slopeNoise x.1 u i*slopeNoise x.1 u j else 0
++  have hbT (i : ModeIndex) (u : ℝ) (x : PlanePair p) (hu : (T:ℝ)<u) : b i u x=0 := by simp [b,hvan u x hu]
++  have haT (i j : ModeIndex) (u : ℝ) (x : PlanePair p) (hu : (T:ℝ)<u) : a i j u x=0 := by simp [a,hvan u x hu]
++  have hpsd (u : ℝ) (x : PlanePair p) (v : ModeIndex→ℝ) : 0≤∑ i,∑ j,a i j u x*(v i*v j) := by
++    by_cases hx:chartActive S τ u x
++    · simpa [a,hx] using rank_one_psd (slopeNoise x.1 u) v
++    · simp [a,hx]
++  have hD : ItoData J (recFiltNN J p.ρ) (slopeProcess S τ L) M b a K := hData
++  obtain ⟨K',hh⟩ := ItoData_comp_smooth_bdd hD hbT haT hpsd hR hX (gapTransform_smooth p)
++  have hcoord (u : ℝ) (x : PlanePair p) (hx : chartActive S τ u x) :
++      slopeProcess S τ L u.toNNReal x (some 0)=(physicalSlope p x.1 u).re ∧
++      slopeProcess S τ L u.toNNReal x (some 1)=(physicalSlope p x.1 u).im := by
++    simp [slopeProcess,hx.1,chartCLM,Real.coe_toNNReal _ hx.2.1,min_eq_left hx.2.2]
++  have hb' : (fun i u x=>itoGen (gapTransform p i) (slopeProcess S τ L u.toNNReal x) (fun j=>b j u x) (fun j l=>a j l u x))=
++      (fun i u x=>if chartActive S τ u x then gapDriftVec p x.1 u i else 0) := by
++    funext i u x
++    by_cases hx:chartActive S τ u x
++    · simpa [b,a,hx] using gapTransform_gen p hp x.1 u hu _ (hcoord u x hx).1 (hcoord u x hx).2 i
++    · simp [itoGen,b,a,hx]
++      exact map_zero _
++  have ha' : (fun i j u x=>brGen (gapTransform p i) (gapTransform p j) (slopeProcess S τ L u.toNNReal x) (fun k l=>a k l u x))=
++      (fun i j u x=>if chartActive S τ u x then gapNoiseVec p x.1 u i*gapNoiseVec p x.1 u j else 0) := by
++    funext i j u x
++    by_cases hx:chartActive S τ u x
++    · simp only [a,hx,if_true]
++      rw [brGen_rank_one,gapTransform_noise p x.1 u hu _ (hcoord u x hx).1 (hcoord u x hx).2 i,
++        gapTransform_noise p x.1 u hu _ (hcoord u x hx).1 (hcoord u x hx).2 j]
++    · simp [brGen,a,hx]
++  rw [hb',ha'] at hh
++  exact ⟨_,K',hh⟩
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3GapPhysical.lean b/IGBlueprint/Lib/N21_3GapPhysical.lean
+new file mode 100644
+index 00000000..9f392af3
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3GapPhysical.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N21_3GapCalc
++import IGBlueprint.Lib.N21_3SlopeIto
++
++set_option autoImplicit false
++noncomputable section
++open Set Complex
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart
++
++def gapNoise (p : Seed) (e : PlaneRay) (u : ℝ) : ℝ := -Real.sin (e.X u)/cc p
++
++def gapDrift (p : Seed) (e : PlaneRay) (u : ℝ) : ℝ :=
++    (cc p+uu p)/cc p*(1+Real.cos (e.X u))+Real.cos (e.X u)/(2*cc p^2)+p.b/cc p*Real.sin (e.X u)
++
++theorem cis_eq_trig (w : ℝ) : cis w = ⟨Real.cos w,Real.sin w⟩ := by
++  apply Complex.ext <;> simp [cis,Complex.exp_re,Complex.exp_im,Complex.mul_re,Complex.mul_im]
++
++theorem physicalSlope_normSq (p : Seed) (e : PlaneRay) (t : ℝ) :
++    Complex.normSq (physicalSlope p e t)=cc p^2+uu p^2+2*cc p*uu p*Real.cos (e.X t) := by
++  have hh := normSq_circ_sum (cc p) (uu p) (-e.U t) (-e.V t)
++  have hθ : -e.U t - -e.V t=e.X t := by unfold PlaneRay.V;ring
++  rw [hθ] at hh
++  simpa [physicalSlope,circ,cis] using hh
++
++theorem gapMap_physical (p : Seed) (e : PlaneRay) (t : ℝ) (hc : cc p≠0) (hu : uu p≠0)
++    (x : ModeIndex → ℝ) (hR : x (some 0)=(physicalSlope p e t).re) (hI : x (some 1)=(physicalSlope p e t).im) :
++    gapMap p x=1-Real.cos (e.X t) := by
++  rw [gapMap,hR,hI]
++  simp only [pow_two]
++  rw [← Complex.normSq_apply,physicalSlope_normSq]
++  field_simp
++  ring
++
++theorem slope_noise_dot (p : Seed) (e : PlaneRay) (t : ℝ) :
++    (physicalSlope p e t).re*slopeNoise e t (some 0)+(physicalSlope p e t).im*slopeNoise e t (some 1)=uu p*Real.sin (e.X t) := by
++  have he : e.V t-e.U t=e.X t := by unfold PlaneRay.V;ring
++  rw [← he,Real.sin_sub]
++  simp [physicalSlope,slopeNoise,chartCLM,cis_eq_trig,Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im]
++  ring
++
++theorem slope_noise_sq (e : PlaneRay) (t : ℝ) :
++    (slopeNoise e t (some 0))^2+(slopeNoise e t (some 1))^2=1 := by
++  simp [slopeNoise,chartCLM,cis_eq_trig,Complex.mul_re,Complex.mul_im]
++
++theorem slope_drift_dot (p : Seed) (e : PlaneRay) (t : ℝ) :
++    (physicalSlope p e t).re*slopeDrift p e t (some 0)+(physicalSlope p e t).im*slopeDrift p e t (some 1)=
++      -(Complex.normSq (physicalSlope p e t)+p.A*(cc p+uu p*Real.cos (e.X t))+p.b*uu p*Real.sin (e.X t)) := by
++  have he : e.V t-e.U t=e.X t := by unfold PlaneRay.V;ring
++  rw [← he,Real.sin_sub,Real.cos_sub,Complex.normSq_apply]
++  simp [slopeDrift,chartCLM,physicalSlope,cis_eq_trig,Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im]
++  linear_combination -p.A*cc p*(Real.sin_sq_add_cos_sq (e.U t))
++
++theorem fderiv_gap_physical (p : Seed) (e : PlaneRay) (t : ℝ) (hu : uu p≠0)
++    (x : ModeIndex → ℝ) (hR : x (some 0)=(physicalSlope p e t).re) (hI : x (some 1)=(physicalSlope p e t).im) :
++    fderiv ℝ (gapMap p) x (slopeNoise e t)=gapNoise p e t := by
++  rw [fderiv_gapMap,hR,hI,slope_noise_dot,gapNoise]
++  simp [div_eq_mul_inv, mul_inv_rev,hu]
++  field_simp
++
++theorem itoGen_gap_physical (p : Seed) (hp : p.good) (e : PlaneRay) (t : ℝ) (hu : uu p≠0)
++    (x : ModeIndex → ℝ) (hR : x (some 0)=(physicalSlope p e t).re) (hI : x (some 1)=(physicalSlope p e t).im) :
++    itoGen (gapMap p) x (slopeDrift p e t) (fun i j=>slopeNoise e t i*slopeNoise e t j)=gapDrift p e t := by
++  have hc := (cc_pos p hp.1).ne'
++  have hA : p.A=uu p-cc p+1/(2*cc p) := by linarith [drift_identity p hp.1]
++  rw [itoGen_rank_one,fderiv_gapMap,fderiv2_gapMap,hR,hI,slope_drift_dot,slope_noise_sq,physicalSlope_normSq,gapDrift,hA]
++  field_simp [hu,hc]
++  ring
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3RestrictJoint.lean b/IGBlueprint/Lib/N21_3RestrictJoint.lean
+new file mode 100644
+index 00000000..7b00cb2a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3RestrictJoint.lean
+@@ -0,0 +1,51 @@
++import IGBlueprint.Lib.N21_3JointCenterModes
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart
++
++/-- A further initial record localization preserves both physical mode
++data and the true cross compensators. -/
++theorem restrict_joint_modes {p : Seed} {J : Measure (PlanePair p)} (hJ : PlanePrescription p J)
++    {T : ℝ≥0} {S E : Set (PlanePair p)} (hES : E⊆S) (hE : MeasurableSet[recFilt J p.ρ 0] E)
++    {L : ℝ → PlanePair p → ℝ} {Y : Fin 2 → ℝ → PlanePair p → ℝ} {C K : ℝ}
++    (hData : ItoData J (recFiltNN J p.ρ) (fun t x i=>S.indicator (Y i (min (t:ℝ) T)) x)
++      (fun i t=>S.indicator (Y i (min (t:ℝ) T))) (fun _ _ _=>0)
++      (fun i j u=>S.indicator (fun x=>(Icc 0 (T:ℝ)).indicator (pairDens C x.1 i j) u)) K)
++    (hCross : ∀ i : Fin 2,Martingale (fun (t : ℝ≥0) x=>S.indicator (Y i (min (t:ℝ) T)) x*
++      S.indicator (fun y=>L (min (t:ℝ) T) y-L 0 y) x-
++      ∫ u in (0:ℝ)..t,S.indicator (fun y=>(Icc 0 (T:ℝ)).indicator
++        (centerCrossDens (![Real.cos,Real.sin] i) C y.1) u) x) (recFiltNN J p.ρ) J) :
++    ItoData J (recFiltNN J p.ρ) (fun t x i=>E.indicator (Y i (min (t:ℝ) T)) x)
++      (fun i t=>E.indicator (Y i (min (t:ℝ) T))) (fun _ _ _=>0)
++      (fun i j u=>E.indicator (fun x=>(Icc 0 (T:ℝ)).indicator (pairDens C x.1 i j) u)) K ∧
++    ∀ i : Fin 2,Martingale (fun (t : ℝ≥0) x=>E.indicator (Y i (min (t:ℝ) T)) x*
++      E.indicator (fun y=>L (min (t:ℝ) T) y-L 0 y) x-
++      ∫ u in (0:ℝ)..t,E.indicator (fun y=>(Icc 0 (T:ℝ)).indicator
++        (centerCrossDens (![Real.cos,Real.sin] i) C y.1) u) x) (recFiltNN J p.ρ) J := by
++  haveI := hJ.1
++  refine ⟨?_,?_⟩
++  · have h' := mode_ItoData_indicator (S:=E) hData hE
++    have he : (fun (i : Fin 2) (t : ℝ≥0)=>E.indicator (S.indicator (Y i (min (t:ℝ) T)))) =
++        (fun (i : Fin 2) (t : ℝ≥0)=>E.indicator (Y i (min (t:ℝ) T))) := by funext i t;exact indicator_indicator_of_subset hES _
++    change ItoData J _ (Mv (fun i t=>E.indicator (S.indicator (Y i (min (t:ℝ) T))))) (fun i t=>E.indicator (S.indicator (Y i (min (t:ℝ) T)))) _ _ _ at h'
++    rw [he] at h'
++    have ha : (fun (i j : Fin 2) (u : ℝ)=>E.indicator (S.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (pairDens C x.1 i j) u))) =
++        (fun (i j : Fin 2) (u : ℝ)=>E.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (pairDens C x.1 i j) u)) := by
++      funext i j u
++      exact indicator_indicator_of_subset hES _
++    change ItoData J _ _ _ _ (fun i j u=>E.indicator (S.indicator (fun x : PlanePair p=>(Icc 0 (T:ℝ)).indicator (pairDens C x.1 i j) u))) _ at h'
++    rw [ha] at h'
++    exact h'
++  · intro i
++    have h' := martingale_indicator_of_zero (hCross i) hE
++    convert h' using 1
++    funext t x
++    by_cases hx:x∈E
++    · simp [hx,hES hx]
++    · simp [hx]
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3SlopeExhaust.lean b/IGBlueprint/Lib/N21_3SlopeExhaust.lean
+new file mode 100644
+index 00000000..0e067393
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3SlopeExhaust.lean
+@@ -0,0 +1,135 @@
++import IGBlueprint.Lib.N21_3ActualSlope
++import IGBlueprint.Lib.N21_3RestrictJoint
++import IGBlueprint.Lib.N21_3CenterReal
++
++set_option autoImplicit false
++set_option maxHeartbeats 2200000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib Semimart InteractingSLE
++
++def slopeProcess {p : Seed} (S : Set (PlanePair p)) (τ : PlanePair p → ℝ≥0) (L : ℝ → PlanePair p → ℝ)
++    (t : ℝ≥0) (x : PlanePair p) (i : ModeIndex) : ℝ :=
++    S.indicator (fun y=>i.elim (L ((min t (τ x):ℝ≥0):ℝ) y-L 0 y)
++        (fun j=>chartCLM j (physicalSlope p y.1 ((min t (τ x):ℝ≥0):ℝ)))) x
++
++/-- The actual slope and center have an exhausting sequence of bounded
++localized Itô data on every deterministic finite horizon. -/
++theorem exists_slope_exhaust {p : Seed} (hp : p.good) {J : Measure (PlanePair p)} (hJ : PlanePrescription p J) (T : ℝ≥0) :
++    ∃ L : ℝ → PlanePair p → ℝ, (∀ u,Measurable (L u)) ∧ (∀ x,Continuous fun u=>L u x) ∧
++      IsFilteredBrownianReal (recFiltNN J p.ρ) (fun t x=>L t x-L 0 x) J ∧
++      (∀ᵐ x∂J,∀ u≥0,L u x-L 0 x=centerValue x.1 p u-centerValue x.1 p 0) ∧
++      ∃ S : ℕ → Set (PlanePair p), ∃ τ : ℕ → PlanePair p → ℝ≥0,
++        (∀ n,MeasurableSet[recFilt J p.ρ 0] (S n) ∧ (∀ x∈S n,x.1.admissible) ∧
++          IsStoppingTime (recFiltNN J p.ρ) (fun x=>(τ n x:WithTop ℝ≥0)) ∧ (∀ x,τ n x≤T) ∧
++          ∃ M K,ItoData J (recFiltNN J p.ρ) (slopeProcess (S n) (τ n) L) M
++            (fun i u x=>if chartActive (S n) (τ n) u x then slopeDrift p x.1 u i else 0)
++            (fun i j u x=>if chartActive (S n) (τ n) u x then slopeNoise x.1 u i*slopeNoise x.1 u j else 0) K) ∧
++        ∀ᵐ x∂J,∃ n,∀ m≥n,x∈S m ∧ τ m x=T := by
++  haveI := hJ.1
++  obtain ⟨ψ,δ,hψ0,hψ1,hδ0,hδ,hsupp,hrad⟩ := exists_annulus_test (T:ℝ)
++  let C : ℝ := ∫ z,ψ z*‖z‖^2
++  have hC : 0<C := by
++    obtain ⟨z0,hz0⟩ : ∃ z0,ψ z0≠0 := by
++      by_contra h
++      push_neg at h
++      simp [h] at hψ1
++    have hz0' : z0≠0 := ψ.tsupport_subset (subset_tsupport _ hz0)
++    exact (ψ.contDiff.continuous.mul (continuous_norm.pow 2)).integral_pos_of_hasCompactSupport_nonneg_nonzero
++      (ψ.hasCompactSupport.mul_right) (fun z=>mul_nonneg (hψ0 z) (by positivity)) (x:=z0)
++      (mul_ne_zero hz0 (pow_ne_zero 2 (norm_ne_zero_iff.2 hz0')))
++  let bR : LQGMetric.TestOn puncPlane := ⟨fun z=>ψ z*z.re,ψ.contDiff.mul Complex.reCLM.contDiff,
++    ψ.hasCompactSupport.mul_right,tsupport_mul_subset_left.trans ψ.tsupport_subset⟩
++  let bI : LQGMetric.TestOn puncPlane := ⟨fun z=>ψ z*z.im,ψ.contDiff.mul Complex.imCLM.contDiff,
++    ψ.hasCompactSupport.mul_right,tsupport_mul_subset_left.trans ψ.tsupport_subset⟩
++  obtain ⟨L,Y,hLm,hLc,hLe,hB,hYm,hYad,hYc,hYeR,hYeI,hData⟩ :=
++    exists_joint_center_modes hp hJ T hδ0 hδ ψ ψ hsupp hrad hψ0 hψ1 hsupp hrad bR bI (fun _=>rfl) (fun _=>rfl)
++  refine ⟨L,hLm,hLc,hB,ae_center_real_increments hp hJ hLc hLe,?_⟩
++  obtain ⟨E,hEm,hEae,hEa,hKm⟩ := exists_kCoef_path_event hJ
++  have hmode := ae_modes_all_times hJ hYc hYeR hYeI
++  obtain ⟨N,hN,hNm,hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hmode)
++  have hN' (x : PlanePair p) (hx : x∉N) (he : x.1.admissible) (u : ℝ) (hu : u∈Icc 0 (T:ℝ)) :
++      Y 0 u x=(actualFirst p x.1 u).im/2*C ∧ Y 1 u x=(actualFirst p x.1 u).re/2*C := by
++    have hgood : ∀ u∈Icc 0 (T:ℝ),Y 0 u x=modeRe p ψ u x ∧ Y 1 u x=modeIm p ψ u x := by
++      by_contra hh
++      exact hx (hN hh)
++    have hh := hgood u hu
++    rw [modeRe_actualFirst he,modeIm_actualFirst he] at hh
++    exact hh
++  let R (n : ℕ) := (n:ℝ)+1+Real.exp (T:ℝ)*|C|+2*Real.exp (T:ℝ)
++  have hR (n : ℕ) : 0<R n := by unfold R;positivity
++  have hnon : 0≤Real.exp (T:ℝ)*|C| := by positivity
++  have hRn (n : ℕ) : (n:ℝ)<R n := by unfold R;linarith [Real.exp_pos (T:ℝ)]
++  have hR1 (n : ℕ) : 1≤R n := by unfold R;linarith [Real.exp_pos (T:ℝ),Nat.cast_nonneg (α:=ℝ) n]
++  have hRC (n : ℕ) : Real.exp T*|C|≤R n := by unfold R;linarith [Real.exp_pos (T:ℝ),Nat.cast_nonneg (α:=ℝ) n]
++  have hRT (n : ℕ) : 2*Real.exp T≤R n := by unfold R;linarith [Nat.cast_nonneg (α:=ℝ) n]
++  let Init (n : ℕ) (x : PlanePair p) := |modeRe p ψ 0 x|≤(n:ℝ) ∧ |modeIm p ψ 0 x|≤(n:ℝ) ∧
++    modeVar p (planeTest bR) 0 x≤(n:ℝ) ∧ modeVar p (planeTest bI) 0 x≤(n:ℝ) ∧
++    modeVar p (planeTest (halfSum bR bI)) 0 x≤(n:ℝ) ∧ |planeCross x.1 0 bR ψ|≤(n:ℝ) ∧
++    |planeCross x.1 0 bI ψ|≤(n:ℝ) ∧ |planeVar x.1 0 ψ|≤(n:ℝ) ∧ ‖kCoef x.1 0‖≤R n
++  have hlocal (n : ℕ) : ∃ S : Set (PlanePair p),MeasurableSet[recFilt J p.ρ 0] S ∧ (∀ x∈S,x.1.admissible) ∧
++      (∀ᵐ x∂J,x∈S↔Init n x) ∧
++      let B (t : ℝ≥0) := S.indicator (fun x=>L (min (t:ℝ) T) x-L 0 x)
++      let τ := hitTime (fun t x=>B t x/R n) T
++      IsStoppingTime (recFiltNN J p.ρ) (fun x=>(τ x:WithTop ℝ≥0)) ∧ (∀ x,τ x≤T) ∧
++      ∃ M K,ItoData J (recFiltNN J p.ρ) (slopeProcess S τ L) M
++        (fun i u x=>if chartActive S τ u x then slopeDrift p x.1 u i else 0)
++        (fun i j u x=>if chartActive S τ u x then slopeNoise x.1 u i*slopeNoise x.1 u j else 0) K := by
++    obtain ⟨S,hSm,hSa,hSe,hD,hCross⟩ := hData (n:ℝ) (Nat.cast_nonneg n)
++    let E₀ := (S∩E)\N
++    have hE₀m : MeasurableSet[recFilt J p.ρ 0] E₀ := (hSm.inter hEm).diff (recFilt_null hNm hN0)
++    have hE₀E : E₀⊆E := fun x hx=>hx.1.2
++    let F := E₀∩{x|‖E₀.indicator (fun y=>kCoef y.1 0) x‖≤R n}
++    have hFm : MeasurableSet[recFilt J p.ρ 0] F := by
++      letI := recFilt J p.ρ 0
++      exact hE₀m.inter (measurableSet_le (hKm E₀ hE₀E hE₀m 0 le_rfl).norm measurable_const)
++    have hFE : F⊆E := inter_subset_left.trans hE₀E
++    have hFS : F⊆S := fun x hx=>hx.1.1.1
++    have hFa (x : PlanePair p) (hx : x∈F) := hSa x (hFS hx)
++    have hK0 (x : PlanePair p) (hx : x∈F) : ‖kCoef x.1 0‖≤R n := by simpa [indicator_of_mem hx.1] using hx.2
++    have hFYe (x : PlanePair p) (hx : x∈F) (u : ℝ) (hu : u∈Icc 0 (T:ℝ)) := hN' x hx.1.2 (hFa x hx) u hu
++    obtain ⟨hDF,hCF⟩ := restrict_joint_modes hJ hFS hFm hD hCross
++    obtain ⟨hτ,M,K,hIto⟩ := actual_slope_ItoData hJ hFm hFa (hKm F hFE hFm) hLc hB hC.ne' hFYe hDF hCF (hR n) (hR1 n) (hRC n) (hRT n) hK0
++    refine ⟨F,hFm,hFa,?_,hτ,fun x=>hitTime_le _ _ _,M,K,hIto⟩
++    filter_upwards [hSe,hEae,measure_eq_zero_iff_ae_notMem.1 hN0] with x hs he hn
++    have hE₀iff : x∈E₀↔x∈S := by simp [E₀,he,hn]
++    by_cases hx:x∈S
++    · change (x∈E₀ ∧ ‖E₀.indicator (fun y=>kCoef y.1 0) x‖≤R n) ↔ Init n x
++      rw [indicator_of_mem (hE₀iff.2 hx),hE₀iff]
++      unfold Init
++      tauto
++    · change (x∈E₀ ∧ ‖E₀.indicator (fun y=>kCoef y.1 0) x‖≤R n) ↔ Init n x
++      rw [hE₀iff]
++      unfold Init
++      tauto
++  choose S hSm hSa hSe hRest using hlocal
++  let B (n : ℕ) (t : ℝ≥0) := (S n).indicator (fun x=>L (min (t:ℝ) T) x-L 0 x)
++  let τ (n : ℕ) := hitTime (fun t x=>B n t x/R n) T
++  refine ⟨S,τ,fun n=>⟨hSm n,hSa n,(hRest n).1,(hRest n).2.1,(hRest n).2.2⟩,?_⟩
++  filter_upwards [ae_all_iff.2 hSe] with x hx
++  obtain ⟨A,hA⟩ := isCompact_Icc.exists_bound_of_continuousOn (s:=Icc (0:ℝ≥0) T)
++    (((hLc x).comp NNReal.continuous_coe).sub continuous_const).continuousOn
++  obtain ⟨n,hn⟩ := exists_nat_gt (max A (max ‖kCoef x.1 0‖ (max |modeRe p ψ 0 x| (max |modeIm p ψ 0 x|
++    (max (modeVar p (planeTest bR) 0 x) (max (modeVar p (planeTest bI) 0 x) (max (modeVar p (planeTest (halfSum bR bI)) 0 x)
++    (max |planeCross x.1 0 bR ψ| (max |planeCross x.1 0 bI ψ| |planeVar x.1 0 ψ|)))))))))
++  refine ⟨n,fun m hm=>?_⟩
++  have hnm : (n:ℝ)≤(m:ℝ) := Nat.cast_le.2 hm
++  have hn' := hn.trans_le hnm
++  simp only [max_lt_iff] at hn'
++  have hSx : x∈S m := (hx m).2 (by unfold Init; exact ⟨hn'.2.2.1.le,hn'.2.2.2.1.le,hn'.2.2.2.2.1.le,hn'.2.2.2.2.2.1.le,
++    hn'.2.2.2.2.2.2.1.le,hn'.2.2.2.2.2.2.2.1.le,hn'.2.2.2.2.2.2.2.2.1.le,hn'.2.2.2.2.2.2.2.2.2.le,hn'.2.1.le.trans (hRn m).le⟩)
++  refine ⟨hSx,?_⟩
++  have hBc (y : PlanePair p) : Continuous fun t=>B m t y := by
++    by_cases hy:y∈S m
++    · have hh : Continuous fun t : ℝ≥0=>L (min (t:ℝ) T) y-L 0 y := ((hLc y).comp (NNReal.continuous_coe.min continuous_const)).sub continuous_const
++      simpa [B,hy] using hh
++    · simpa [B,hy] using (continuous_const : Continuous fun _ : ℝ≥0=>(0:ℝ))
++  apply hitTime_eq_cap_of_bound hBc (hR m) T x
++  intro t ht
++  simp only [B,indicator_of_mem hSx,min_eq_left (NNReal.coe_le_coe.2 ht)]
++  have h := hA t ⟨zero_le,ht⟩
++  exact (by simpa [Real.norm_eq_abs] using h : |L t x-L 0 x|≤A).trans_lt (hn'.1.trans (hRn m))
++
++end IGBlueprint.Lib.N21_3

@@ -1,0 +1,6 @@
+Verification logs in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.runner/verification-45554ca557fe0de4855bcc209bc47a1e6656a51e.aUGNpn
+lq: slot 4 03:55Z cap 16G threads 4: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/verification-20261217/ig/ParallelAudit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/verification-20261217/ig/ParallelAudit.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-035514-4068228-lean.log
+S IGBlueprint.n9_8 IGBlueprint.n9_8 IGBlueprint.S09Tilt
+audit: 0 changed frozen constant(s), 0 axiom declaration(s); 49 of 367 nodes proved (axioms within propext, Classical.choice, Quot.sound, no sorry in the closure); 3 proved modulo External theorems only
+Verified 45554ca557fe0de4855bcc209bc47a1e6656a51e in 55 s including queue time

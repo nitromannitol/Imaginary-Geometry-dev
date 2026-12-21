@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N23_1NoContactFrontier
+#print axioms IGBlueprint.Lib.N23_1.radialCoverInv_no_contact_frontier_route
+#print axioms IGBlueprint.Lib.N23_1.radialCoverInv_no_contact_frontier_injective

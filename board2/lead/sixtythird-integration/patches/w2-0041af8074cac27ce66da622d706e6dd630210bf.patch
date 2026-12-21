@@ -1,0 +1,455 @@
+commit 0041af8074cac27ce66da622d706e6dd630210bf
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:30:53 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:30:53 2026 -0500
+
+    Prove actual incoming suffix matching and finite hydro approach
+
+diff --git a/IGBlueprint/Lib/N59_2CommonIncomingLocal.lean b/IGBlueprint/Lib/N59_2CommonIncomingLocal.lean
+new file mode 100644
+index 0000000..5fc6546
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CommonIncomingLocal.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N59_2ExposedSlit
++import IGBlueprint.Lib.N59_2MatchedSuffix
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Filter Function
++namespace IGBlueprint.Lib.N59_2
++
++/-- Two matching terminal suffixes give exact local agreement of their
++complete old traces, since their compact earlier prefixes avoid the
++common tip and the transition is locally injective. -/
++theorem local_trace_agreement_of_suffix {A B : Curve} {P : SphereMap}
++    (ha : A.exposedTip) (hb : B.exposedTip) (hPtip : P A.finish=B.finish)
++    {a b : ℝ} (haI : a∈Ico (0:ℝ) 1) (hbI : b∈Ico (0:ℝ) 1)
++    (he : P '' (A.run '' Icc a 1)=B.run '' Icc b 1)
++    {U : Set Sph} (hU : IsOpen U) (hpU : A.finish∈U)
++    (hPc : ContinuousOn P U) (hPi : InjOn P U)
++    (hAU : A.run '' Icc a 1⊆U) :
++    ∃ N : Set Sph,IsOpen N ∧ A.finish∈N ∧ N⊆U ∧
++      ∀ p∈N,p∈A.trace ↔ P p∈B.trace := by
++  let C := A.run '' Icc 0 a
++  let D := B.run '' Icc 0 b
++  have hC : IsClosed C := (isCompact_Icc.image (N17_2Window.continuous_run A)).isClosed
++  have hD : IsClosed D := (isCompact_Icc.image (N17_2Window.continuous_run B)).isClosed
++  have htip (X : Curve) (hX : X.exposedTip) {s : ℝ} (hs : s∈Ico (0:ℝ) 1) : X.finish∉X.run '' Icc 0 s := by
++    rintro ⟨t,ht,he⟩
++    have hmem : t∈X.times X.finish := ⟨⟨ht.1,ht.2.trans hs.2.le⟩,he⟩
++    rw [hX.2.2.1] at hmem
++    have ht1 : t=1 := hmem
++    linarith [ht.2,hs.2]
++  have htipC : A.finish∉C := htip A ha haI
++  have htipD : B.finish∉D := htip B hb hbI
++  let N := (U∩P ⁻¹' Dᶜ)∩Cᶜ
++  have hN : IsOpen N := (hPc.isOpen_inter_preimage hU hD.isOpen_compl).inter hC.isOpen_compl
++  have hpN : A.finish∈N := ⟨⟨hpU,show P A.finish∉D from hPtip.symm ▸ htipD⟩,htipC⟩
++  refine ⟨N,hN,hpN,fun p hp => hp.1.1,?_⟩
++  intro p hp
++  constructor
++  · rintro ⟨t,ht,rfl⟩
++    have hta : a<t := by
++      by_contra! h
++      exact hp.2 ⟨t,⟨ht.1,h⟩,rfl⟩
++    have hh : P (A.run t)∈P '' (A.run '' Icc a 1) := ⟨_,⟨t,⟨hta.le,ht.2⟩,rfl⟩,rfl⟩
++    rw [he] at hh
++    obtain ⟨v,hv,hve⟩ := hh
++    exact ⟨v,⟨hbI.1.trans hv.1,hv.2⟩,hve⟩
++  · rintro ⟨v,hv,hve⟩
++    have hbv : b<v := by
++      by_contra! h
++      exact hp.1.2 ⟨v,⟨hv.1,h⟩,hve⟩
++    have hh : P p∈B.run '' Icc b 1 := ⟨v,⟨hbv.le,hv.2⟩,hve⟩
++    rw [←he] at hh
++    obtain ⟨q,hq,hqp⟩ := hh
++    have heq : q=p := hPi (hAU hq) hp.1.1 hqp
++    obtain ⟨t,ht,hqt⟩ := hq
++    exact ⟨t,⟨haI.1.trans ht.1,ht.2⟩,hqt.trans heq⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2CoverNeighborhood.lean b/IGBlueprint/Lib/N59_2CoverNeighborhood.lean
+new file mode 100644
+index 0000000..ab389fd
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CoverNeighborhood.lean
+@@ -0,0 +1,164 @@
++import IGBlueprint.RealReadings
++import IGBlueprint.Lib.N59_2CoverLocalInjection
++import IGBlueprint.Lib.N30_1RawClock
++import IGBlueprint.Lib.N5_2L
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Function
++namespace IGBlueprint.Lib.N59_2
++open N4_3Rep N17_2Chart
++
++/-- The physical disk chart is a continuous spherical fractional-linear map. -/
++theorem diskToHalf_continuous {u : ℂ} (hu : u∈H) : Continuous (diskToHalf u) := by
++  let c := u-star u
++  let S : SphereMap := atInfinity (fun z => c*z)
++  have hc : c≠0 := by
++    intro he
++    have hi := congrArg Complex.im he
++    simp [c] at hi
++    have hh : 0<u.im := hu
++    linarith
++  have hS : Continuous S := by
++    refine OnePoint.continuous_map (continuous_const.mul continuous_id) ?_
++    rw [Filter.coclosedCompact_eq_cocompact]
++    exact (Homeomorph.mulLeft₀ c hc).isClosedEmbedding.tendsto_cocompact
++  have he : diskToHalf u=translate (star u) ∘ S ∘ exchange ∘ translate (-1) := by
++    funext p
++    induction p using OnePoint.rec with
++    | infty =>
++      change pt (star u)=translate (star u) (S (exchange pole))
++      rw [N17_2Ends.exchange_pole]
++      change pt (star u)=pt (c*0+star u)
++      simp
++    | coe z =>
++      by_cases hz : z=1
++      · subst z
++        change diskToHalf u (pt 1)=translate (star u) (S (exchange (pt (1+(-1)))))
++        rw [show (1:ℂ)+(-1)=0 by ring,N17_2Ends.exchange_pt_zero]
++        simp [diskToHalf,pt,S,translate,pole,atInfinity]
++      · have hz' : z+(-1:ℂ)≠0 := by intro he; apply hz; linear_combination he
++        change diskToHalf u (pt z)=translate (star u) (S (exchange (pt (z+(-1)))))
++        rw [N6_3.exchange_pt hz']
++        change diskToHalf u (pt z)=pt (c*(-(z+(-1))⁻¹)+star u)
++        rw [show diskToHalf u (pt z)=pt ((u-z*star u)/(1-z)) from by simp [diskToHalf,pt,hz]]
++        congr 1
++        have hden : 1-z≠0 := sub_ne_zero.2 (Ne.symm hz)
++        dsimp [c]
++        field_simp [hz',hden] <;> ring
++  rw [he]
++  exact (N30_2Trace.continuous_translate _).comp (hS.comp (N17_2Rev.continuous_exchange.comp (N30_2Trace.continuous_translate _)))
++
++/-- Away from the seed, the outward cover is continuous also at the
++compactified real opening. -/
++theorem coverOut_continuousAt {u : ℂ} (hu : u∈H) {p : Sph} (hp : p≠pt 0) :
++    ContinuousAt (coverOut u) p := by
++  have hefin : exchange p≠pole := fun h => hp (N7_1C.exchange_injective (h.trans N17_2Ends.exchange_pt_zero.symm))
++  have hcont : ContinuousAt (fun q : Sph => pt (cis (2*u.arg)*exp (I*value (exchange q)))) p :=
++    OnePoint.continuous_coe.continuousAt.comp (continuousAt_const.mul
++      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul
++        ((N4_5.continuousAt_value hefin).comp N17_2Rev.continuous_exchange.continuousAt))))
++  have he : coverDisk u =ᶠ[𝓝 p] fun q : Sph => pt (cis (2*u.arg)*exp (I*value (exchange q))) :=
++    (isClosed_singleton.isOpen_compl.eventually_mem hp).mono fun q hq => coverDisk_reciprocal hq
++  exact (N17_2Rev.continuous_exchange.comp (diskToHalf_continuous hu)).continuousAt.comp
++    (hcont.congr_of_eventuallyEq he)
++
++/-- Local injectivity on the open trace precludes a constant interval in
++the mapped raw traversal, including at a singular initial seed. -/
++theorem map_raw_no_constant {Y : Curve} {P : SphereMap} (hy : Y.Simple)
++    (hP : ContinuousOn P Y.trace)
++    (hloc : ∀ p∈Y.openTrace,∃ U∈𝓝 p,InjOn P U) :
++    ∀ a b : unitInterval,a<b → ∃ x∈Icc a b,
++      N17_2Chart.comp P Y.rep hP (fun u => rep_mem_trace Y u) x ≠
++      N17_2Chart.comp P Y.rep hP (fun u => rep_mem_trace Y u) a := by
++  let r := N17_2Chart.comp P Y.rep hP (fun u => rep_mem_trace Y u)
++  intro a b hab
++  let m : ℝ := ((a:ℝ)+(b:ℝ))/2
++  have hab' : (a:ℝ)<b := hab
++  have hmA : (a:ℝ)< m := by dsimp [m]; linarith
++  have hmB : m<(b:ℝ) := by dsimp [m]; linarith
++  have hm0 : 0< m := a.property.1.trans_lt hmA
++  have hm1 : m<1 := hmB.trans_le b.property.2
++  let c : unitInterval := ⟨m,hm0.le,hm1.le⟩
++  by_cases hca : r c=r a
++  · obtain ⟨U,hU,hi⟩ := hloc (Y.run m) ⟨m,⟨hm0,hm1⟩,rfl⟩
++    have hmU : Y.run m∈U := mem_of_mem_nhds hU
++    have hnear : ∀ᶠ t in 𝓝[>] m,Y.run t∈U :=
++      nhdsWithin_le_nhds ((N17_2Window.continuous_run Y).continuousAt.preimage_mem_nhds hU)
++    have hlt : ∀ᶠ t in 𝓝[>] m,t<(b:ℝ) := nhdsWithin_le_nhds (Iio_mem_nhds hmB)
++    obtain ⟨t,htU,htb,hta⟩ := (hnear.and (hlt.and self_mem_nhdsWithin)).exists
++    let q : unitInterval := ⟨t,⟨hm0.le.trans hta.le,htb.le.trans b.property.2⟩⟩
++    refine ⟨q,⟨hmA.le.trans hta.le,htb.le⟩,?_⟩
++    intro he
++    have he' : P (Y.run t)=P (Y.run m) := by
++      have hh := he.trans hca.symm
++      change P (Y.rep q)=P (Y.rep c) at hh
++      rw [←run_coe Y q,←run_coe Y c] at hh
++      exact hh
++    have h := hy q.property c.property (hi htU hmU he')
++    exact hta.ne' h
++  · exact ⟨c,⟨hmA.le,hmB.le⟩,hca⟩
++/-- The canonical clock of this mapped traversal is strictly increasing. -/
++theorem map_clock_of_local_openTrace {Y : Curve} {P : SphereMap} (hy : Y.Simple)
++    (hP : ContinuousOn P Y.trace)
++    (hloc : ∀ p∈Y.openTrace,∃ U∈𝓝 p,InjOn P U) :
++    ∃ E : unitInterval ≃ₜ unitInterval, StrictMono E ∧ StrictMono E.symm ∧
++      E 0=0 ∧ E 1=1 ∧ ∀ t : unitInterval,(Y.map P).run (E t)=P (Y.run t) := by
++  let r := N17_2Chart.comp P Y.rep hP (fun u => rep_mem_trace Y u)
++  have hm : Y.map P=Curve.ofRaw r := map_eq (isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run Y)) subset_rfl hP
++  have hno := map_raw_no_constant hy hP hloc
++  obtain ⟨E,hE,hE',h0,h1,hEq⟩ := N30_1RawClock.exists_raw_clock hno
++  refine ⟨E,hE,hE',h0,h1,?_⟩
++  intro t
++  rw [hm,hEq]
++  simp [r,N17_2Chart.comp,run_coe]
++
++/-- A locally injective continuous image of a simple traversal is
++injective on the complete trace whenever the image curve is simple. -/
++theorem injOn_trace_of_simple_map {Y : Curve} {P : SphereMap} (hy : Y.Simple)
++    (hP : ContinuousOn P Y.trace) (hT : (Y.map P).Simple)
++    (hloc : ∀ p∈Y.trace,∃ U∈𝓝 p,InjOn P U) : InjOn P Y.trace := by
++  obtain ⟨E,hE,hE',h0,h1,hEq⟩ := map_clock_of_local_openTrace hy hP
++    (fun p hp => hloc p (by obtain ⟨t,ht,rfl⟩ := hp; exact ⟨t,Ioo_subset_Icc_self ht,rfl⟩))
++  rintro _ ⟨s,hs,rfl⟩ _ ⟨t,ht,rfl⟩ he
++  let a : unitInterval := ⟨s,hs⟩
++  let b : unitInterval := ⟨t,ht⟩
++  have ha := hEq a
++  have hb := hEq b
++  have ht' := hT (E a).property (E b).property (ha.trans (he.trans hb.symm))
++  have hab : a=b := E.injective (Subtype.ext ht')
++  exact congrArg (fun v : ℝ => Y.run v) (congrArg Subtype.val hab)
++
++end IGBlueprint.Lib.N59_2
++
++namespace IGBlueprint.Lib.N59_2
++open Set Filter Topology Metric
++attribute [local instance] CurveBorel.sphMetric
++
++/-- The full continuation has a neighborhood on which the same outward
++cover is injective, including its terminal opening. -/
++theorem joined_cover_injective_neighborhood {u : ℂ} (hu : u∈H) {A Y : Curve}
++    (ha : A.liftedStem u) (hy : Y.Simple) (hmap : (Y.map (coverOut u)).Simple)
++    (hPc : ContinuousOn (coverOut u) Y.trace) (hdis : Y.trace∩A.trace={A.finish}) :
++    ∃ U : Set Sph,IsOpen U ∧ Y.trace⊆U ∧ pt 0∉U ∧ InjOn (coverOut u) U := by
++  have hzero : pt 0∉Y.trace := by
++    intro h
++    have hA0 : pt 0∈A.trace := by rw [←ha.2.1]; exact ⟨0,unitInterval.zero_mem,rfl⟩
++    have he : pt 0∈Y.trace∩A.trace := ⟨h,hA0⟩
++    rw [hdis] at he
++    have hfin := ha.2.2.1.2.1
++    rw [←(show pt 0=A.finish from he)] at hfin
++    obtain ⟨z,hz,heq⟩ := hfin
++    have hz0 : z=0 := OnePoint.coe_injective heq
++    simpa [hz0,H,QuantumZipper.H] using hz
++  have hloc (p : Sph) (hp : p∈Y.trace) := coverOut_locally_injective hu (fun h => hzero (h ▸ hp))
++  have hK : IsCompact Y.trace := isCompact_Icc.image_of_continuousOn (N1_2.continuousOn_run Y)
++  have hi := injOn_trace_of_simple_map hy hPc hmap hloc
++  obtain ⟨r,hr,hri⟩ := exists_injOn_thickening hK hi
++    (fun p hp => coverOut_continuousAt hu (fun h => hzero (h ▸ hp))) hloc
++  let U := thickening r Y.trace\{pt 0}
++  exact ⟨U,isOpen_thickening.sdiff isClosed_singleton,
++    fun p hp => ⟨self_subset_thickening hr _ hp,fun h => hzero (h ▸ hp)⟩,
++    fun h => h.2 rfl,hri.mono sdiff_subset⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2FreshApproach.lean b/IGBlueprint/Lib/N59_2FreshApproach.lean
+new file mode 100644
+index 0000000..c82ec80
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2FreshApproach.lean
+@@ -0,0 +1,115 @@
++import IGBlueprint.RealReadings
++import IGBlueprint.Lib.N59_2FiniteHydro
++import IGBlueprint.Lib.N59_2FiberUnique
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Function
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE
++
++/-- The actual map-out and compactified hydro chart are mutual inverses
++on the finite exterior. -/
++theorem finite_hydro_inverse {A : Curve} (h0 : ∃ x : ℝ,A.start=realPt x)
++    (ha : A.trace⊆closure half\{pole}) :
++    (∀ z∈H,A.halfCut.g 1 (localCoord A.hydroChart z)=z) ∧
++    (∀ z∈A.halfCut.exterior 1,A.hydroChart (pt (A.halfCut.g 1 z))=pt z) := by
++  obtain ⟨hc,hc0,hch⟩ := finite_halfCut_properties h0 ha
++  have hK : IsHPHull (fillH (A.halfCut.track 1)) := Hydro.isHPHull_fillH_track hc.continuousOn hc0.le
++  have hf := finite_halfCut_hydro h0 ha
++  have hg := finite_halfCut_mapOut h0 ha
++  have hInv := (Hydro.isHydro_unique hK (finite_halfCut_exterior h0 ha) hf).2 _ hg
++  refine ⟨hInv,?_⟩
++  intro z hz
++  obtain ⟨v,hv,hvEq⟩ := hf.1.1.2.2.1.surjOn (show pt z∈pt '' A.halfCut.exterior 1 from ⟨z,hz,rfl⟩)
++  obtain ⟨w,hw,rfl⟩ := hv
++  have he : localCoord A.hydroChart w=z := Hydro.localCoord_pt hvEq
++  rw [←he,hInv w hw]
++  rw [he]
++  exact hvEq
++
++/-- A real boundary value of the compactified hydro chart cannot lie
++in the actual open exterior. -/
++theorem finite_hydro_real_not_exterior {A : Curve} (h0 : ∃ y : ℝ,A.start=realPt y)
++    (ha : A.trace⊆closure half\{pole}) (x : ℝ) :
++    A.hydroChart (realPt x)∉pt '' A.halfCut.exterior 1 := by
++  rintro ⟨p,hp,he⟩
++  let f := localCoord A.hydroChart
++  let g := A.halfCut.g 1
++  have hf := finite_halfCut_hydro h0 ha
++  have hfc := Hydro.isConformalBijection_localCoord hf.1.1
++  have hg := finite_halfCut_mapOut h0 ha
++  have hE := finite_halfCut_exterior h0 ha
++  have hp' : p∈H\fillH (A.halfCut.track 1) := hE ▸ hp
++  have hgp : g p∈H := hg.1.2.mapsTo hp'
++  have hx : realPt x∈closure half := (N4_5B.realPt_mem_frontier x).1
++  have hc : Tendsto (A.hydroChart ∘ pt) (𝓝[H] (x:ℂ)) (𝓝 (pt p)) := by
++    have hpt : Tendsto pt (𝓝[H] (x:ℂ)) (𝓝[closure half] (realPt x)) := tendsto_nhdsWithin_iff.2
++      ⟨OnePoint.continuous_coe.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
++        mem_of_superset self_mem_nhdsWithin (fun z hz => subset_closure ⟨z,hz,rfl⟩)⟩
++    have h := (hf.1.2 _ hx).tendsto.comp hpt
++    rwa [←he] at h
++  have hflim : Tendsto f (𝓝[H] (x:ℂ)) (𝓝 p) :=
++    (N4_5.continuousAt_value (OnePoint.coe_ne_infty p)).tendsto.comp hc
++  have hglim : Tendsto (g ∘ f) (𝓝[H] (x:ℂ)) (𝓝 (g p)) := by
++    apply (show ContinuousWithinAt g (A.halfCut.exterior 1) p from by rw [hE]; exact hg.1.1.continuousOn p hp').tendsto.comp
++    exact tendsto_nhdsWithin_iff.2 ⟨hflim,mem_of_superset self_mem_nhdsWithin hfc.2.mapsTo⟩
++  have hEq : g ∘ f =ᶠ[𝓝[H] (x:ℂ)] id := mem_of_superset self_mem_nhdsWithin (finite_hydro_inverse h0 ha).1
++  haveI : NeBot (𝓝[H] (x:ℂ)) := mem_closure_iff_nhdsWithin_neBot.1 (N29_3E.real_mem_closure_H x)
++  have he' : g p=(x:ℂ) := tendsto_nhds_unique (hglim.congr' hEq) nhdsWithin_le_nhds
++  rw [he'] at hgp
++  simpa [H,QuantumZipper.H] using hgp
++
++/-- At a fresh finite tip every approach through the old exterior has
++inverse chart coordinate converging to the unique real driver. -/
++theorem fresh_hydro_approach {A : Curve} (h0 : ∃ y : ℝ,A.start=realPt y)
++    {x : ℝ} (hx : A.freshChart x) :
++    Tendsto (A.halfCut.g 1) (𝓝[A.halfCut.exterior 1] (value A.finish)) (𝓝 (x:ℂ)) := by
++  let E := A.halfCut.exterior 1
++  let f := A.hydroChart
++  let g : ℂ→Sph := pt ∘ A.halfCut.g 1
++  let l := 𝓝[E] (value A.finish)
++  have hK : IsCompact (closure half) := isClosed_closure.isCompact
++  have hfin : A.finish≠pole := by obtain ⟨z,hz,he⟩ := hx.1.2.1; rw [←he]; exact OnePoint.coe_ne_infty z
++  have hpt : pt (value A.finish)=A.finish := N4_5.pt_value' hfin
++  have hE : E=H\fillH (A.halfCut.track 1) := finite_halfCut_exterior h0 hx.1.1
++  have hgm : MapsTo g E half := by
++    intro z hz
++    have hz' : z∈H\fillH (A.halfCut.track 1) := hE ▸ hz
++    exact ⟨_,(finite_halfCut_mapOut h0 hx.1.1).1.2.mapsTo hz',rfl⟩
++  have hgf := (finite_hydro_inverse h0 hx.1.1).2
++  have hlim : Tendsto (f ∘ g) l (𝓝 A.finish) := by
++    rw [←hpt]
++    apply (OnePoint.continuous_coe.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr'
++    filter_upwards [self_mem_nhdsWithin] with z hz
++    exact (hgf z hz).symm
++  have htipE : A.finish∉pt '' E := by
++    rintro ⟨z,hz,he⟩
++    have hmem : z∈A.halfCut.track 1 := by
++      refine ⟨1,⟨zero_le,le_rfl⟩,?_⟩
++      change value A.finish=z
++      rw [←he]; rfl
++    rw [hE] at hz
++    exact hz.2 ⟨hz.1,Or.inl (subset_closure hmem)⟩
++  have hgLim : Tendsto g l (𝓝 (realPt x)) := by
++    refine hK.tendsto_nhds_of_unique_mapClusterPt (mem_of_superset self_mem_nhdsWithin (hgm.mono_right subset_closure)) ?_
++    intro z hz hcl
++    have hle : 𝓝 z ⊓ map g l ≤ 𝓝[closure half] z :=
++      le_inf inf_le_left (inf_le_right.trans (le_principal_iff.mpr (mem_map.mpr
++        (mem_of_superset self_mem_nhdsWithin (hgm.mono_right subset_closure)))))
++    haveI : NeBot (𝓝 z ⊓ map g l) := hcl
++    have he : f z=A.finish := tendsto_nhds_unique ((hx.2.1.1.2 z hz).mono_left hle)
++      ((tendsto_map'_iff.mpr hlim).mono_left inf_le_right)
++    have hzR : z∈frontier half := by
++      rw [N1_1.isOpen_half.frontier_eq]
++      exact ⟨hz,fun h => htipE (he ▸ hx.2.1.1.1.2.2.1.mapsTo h)⟩
++    have hzfin : z≠pole := by intro h; rw [h] at he; change A.hydroChart pole=A.finish at he; rw [hx.2.1.2.1] at he; exact hfin he.symm
++    obtain ⟨y,hy⟩ := (N17_2Far.frontier_half_cases hzR).resolve_left hzfin
++    rw [hy] at he
++    rw [hy,hx.2.2.2 y he]
++    rfl
++  have hh := (N4_5.continuousAt_value (p:=realPt x) (OnePoint.coe_ne_infty (x:ℂ))).tendsto.comp hgLim
++  change Tendsto (value ∘ g) l (𝓝 (x:ℂ))
++  exact hh
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2MatchedSuffix.lean b/IGBlueprint/Lib/N59_2MatchedSuffix.lean
+new file mode 100644
+index 0000000..ea48180
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MatchedSuffix.lean
+@@ -0,0 +1,86 @@
++import IGBlueprint.Lib.N30_1RawClock
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Function
++namespace IGBlueprint.Lib.N59_2
++open N4_3Rep
++
++/-- The suffix of a nonconstant raw traversal is the image of its
++canonical suffix, with the initial time converted by the actual clock. -/
++theorem raw_suffix_clock_image {p : RawCurve} (hp : 0<Curve.clock p 1)
++    (a : unitInterval) :
++    p '' Icc a 1=(Curve.ofRaw p).rep '' Icc (Phi p a) 1 := by
++  have he : (fun t : unitInterval => p t)=(Curve.ofRaw p).rep ∘ Phi p := by
++    funext t
++    exact (N1_1.rep_ofRaw_Phi hp t).symm
++  change (fun t : unitInterval => p t) '' Icc a 1=(Curve.ofRaw p).rep '' Icc (Phi p a) 1
++  rw [he]
++  change (fun t : unitInterval => (Curve.ofRaw p).rep (Phi p t)) '' Icc a 1=_
++  rw [←image_image (⇑(Curve.ofRaw p).rep) (Phi p) (Icc a 1)]
++  have him : Phi p '' Icc a 1=Icc (Phi p a) 1 := by
++    have hh := ((Phi_mono p).image_Icc_subset (a:=a) (b:=1)).antisymm
++      (intermediate_value_Icc (show a≤(1:unitInterval) from a.property.2) (Phi_continuous p).continuousOn)
++    simpa only [Phi_one p hp] using hh
++  rw [him]
++
++/-- Equal canonical traversals have matching final raw suffixes
++arbitrarily late in both parametrizations, when the terminal point is
++visited only at the end of the second and the first clock is strict. -/
++theorem matched_raw_suffixes {p q : RawCurve} (he : Curve.ofRaw p=Curve.ofRaw q)
++    (hp : 0<Curve.clock p 1) (hq : 0<Curve.clock q 1)
++    (hstrict : StrictMono (Phi p))
++    (hunique : ∀ t : unitInterval,q t=q 1 → t=1)
++    (a₀ b₀ : unitInterval) (ha₀ : a₀<1) (hb₀ : b₀<1) :
++    ∃ a b : unitInterval,a₀<a ∧ a<1 ∧ b₀<b ∧ b<1 ∧ p '' Icc a 1=q '' Icc b 1 := by
++  have ha : Phi p a₀<1 := by simpa [Phi_one p hp] using hstrict ha₀
++  have hb : Phi q b₀<1 := by
++    refine lt_of_le_of_ne (Phi q b₀).property.2 ?_
++    intro e
++    have he' : Phi q b₀=Phi q 1 := e.trans (Phi_one q hq).symm
++    exact hb₀.ne (hunique b₀ (eq_of_Phi_eq q hq he'))
++  let v : ℝ := max (Phi p a₀ : ℝ) (Phi q b₀ : ℝ)
++  have hv0 : 0≤v := (Phi p a₀).property.1.trans (le_max_left _ _)
++  have hv1 : v<1 := max_lt ha hb
++  let m : unitInterval := ⟨(v+1)/2,⟨by linarith,by linarith⟩⟩
++  have hm1 : m<1 := by change (v+1)/2<1; linarith
++  have hma : Phi p a₀< m := by change (Phi p a₀:ℝ)<(v+1)/2; have hh : (Phi p a₀:ℝ)≤v := le_max_left _ _; linarith
++  have hmb : Phi q b₀< m := by change (Phi q b₀:ℝ)<(v+1)/2; have hh : (Phi q b₀:ℝ)≤v := le_max_right _ _; linarith
++  obtain ⟨a,haa⟩ := Phi_surj p hp m
++  obtain ⟨b,hbb⟩ := Phi_surj q hq m
++  have hlate (r : RawCurve) (hr : 0<Curve.clock r 1) {t₀ t : unitInterval}
++      (ht₀ : Phi r t₀< m) (ht : Phi r t=m) : t₀<t ∧ t<1 := by
++    constructor
++    · by_contra! h
++      exact ht₀.not_ge (ht ▸ Phi_mono r h)
++    · refine lt_of_le_of_ne t.property.2 ?_
++      intro he
++      rw [he,Phi_one r hr] at ht
++      exact hm1.ne' ht
++  have hA := hlate p hp hma haa
++  have hB := hlate q hq hmb hbb
++  refine ⟨a,b,hA.1,hA.2,hB.1,hB.2,?_⟩
++  rw [raw_suffix_clock_image hp,raw_suffix_clock_image hq,haa,hbb,he]
++
++end IGBlueprint.Lib.N59_2
++
++namespace IGBlueprint.Lib.N59_2
++open Set Topology Function
++
++/-- An increasing continuous parametrization ending at one maps a raw
++suffix onto the entire corresponding real-time suffix. -/
++theorem raw_suffix_reparam_image {p : RawCurve} {W : ℝ→Sph}
++    {G : unitInterval→unitInterval} (hG : Continuous G) (hm : Monotone G)
++    (h1 : G 1=1) (he : ∀ t : unitInterval,p t=W (G t)) (a : unitInterval) :
++    p '' Icc a 1=W '' Icc (G a:ℝ) 1 := by
++  ext z
++  constructor
++  · rintro ⟨t,ht,rfl⟩
++    exact ⟨G t,⟨hm ht.1,(G t).property.2⟩,(he t).symm⟩
++  · rintro ⟨s,hs,rfl⟩
++    let v : unitInterval := ⟨s,⟨(G a).property.1.trans hs.1,hs.2⟩⟩
++    have hv : v∈Icc (G a) (G 1) := by rw [h1]; exact hs
++    obtain ⟨t,ht,htv⟩ := intermediate_value_Icc (show a≤(1:unitInterval) from a.property.2) hG.continuousOn hv
++    exact ⟨t,ht,by rw [he,htv]⟩
++
++end IGBlueprint.Lib.N59_2

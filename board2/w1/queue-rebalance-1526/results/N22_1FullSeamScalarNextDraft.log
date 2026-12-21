@@ -1,0 +1,170 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:26:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (y : Z) in R ⁻¹' A, ((fun μ => μ B) ∘ K ∘ R) y ∂Measure.map I ?m.155
+in the target expression
+  P (I ⁻¹' {z | R z ∈ A ∧ F z ∈ B}) = ∫⁻ (ω : Z) in R ⁻¹' A, ((fun a => (K a) B) ∘ R) ω ∂Measure.map I P
+
+Ω Z H Y : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Z
+inst✝¹ : MeasurableSpace H
+inst✝ : MeasurableSpace Y
+P : Measure Ω
+I : Ω → Z
+hI : Measurable I
+R : Z → H
+F : Z → Y
+hR : Measurable R
+hF : Measurable F
+K : H → Measure Y
+hK : Measurable K
+hProb : ∀ (x : H), IsProbabilityMeasure (K x)
+h : Given P (R ∘ I) (F ∘ I) K
+A : Set H
+B : Set Y
+hA : MeasurableSet A
+hB : MeasurableSet B
+hm : MeasurableSet {z | R z ∈ A ∧ F z ∈ B}
+hh : P {ω | (R ∘ I) ω ∈ A ∧ (F ∘ I) ω ∈ B} = ∫⁻ (ω : Ω) in R ∘ I ⁻¹' A, (K ((R ∘ I) ω)) B ∂P
+⊢ P (I ⁻¹' {z | R z ∈ A ∧ F z ∈ B}) = ∫⁻ (ω : Z) in R ⁻¹' A, ((fun a => (K a) B) ∘ R) ω ∂Measure.map I P
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:36:20: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:36:37: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:40:25: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:40:64: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:41:25: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:41:64: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:42:26: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:42:66: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:43:26: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:43:66: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:45:15: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:46:15: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:48:16: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:49:16: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:51:15: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:51:39: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:52:16: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:52:40: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:54:15: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:54:39: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:55:16: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:55:40: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:56:22: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:56:55: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:56:73: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+
+Note: It is not possible to treat `restrictDist` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:59:35: error(lean.unknownIdentifier): Unknown identifier `measurable_restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:60:23: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:61:23: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:62:67: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:64:67: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:66:32: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:66:57: error(lean.unknownIdentifier): Unknown identifier `restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:67:16: error(lean.unknownIdentifier): Unknown identifier `measurable_restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:67:54: error(lean.unknownIdentifier): Unknown identifier `measurable_restrictDist`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FullSeamScalarNextDraft.lean:57:81: error: unsolved goals
+A X Y : Window
+hXA : X ≤ A
+hYA : Y ≤ A
+μ : Measure (Fld X)
+ν : Measure (Fld Y)
+inst✝¹² : IsProbabilityMeasure μ
+inst✝¹¹ : IsProbabilityMeasure ν
+W P WK PK : Measure (Fld A)
+inst✝¹⁰ : SigmaFinite W
+inst✝⁹ : SigmaFinite P
+hPW : Equivalent P W
+H : Fld A → Fld X × Fld Y
+hH : H = fun f => (sorry, sorry)
+hW : Equivalent (Measure.map H W) (μ.prod ν)
+hP : Equivalent (Measure.map H P) (μ.prod ν)
+hWK : Equivalent (Measure.map H WK) (μ.prod ν)
+hPK : Equivalent (Measure.map H PK) (μ.prod ν)
+inst✝⁸ : SigmaFinite (Measure.map H W)
+inst✝⁷ : SigmaFinite (Measure.map sorry W)
+inst✝⁶ : SigmaFinite (Measure.map sorry P)
+inst✝⁵ : SigmaFinite (Measure.map sorry W)
+inst✝⁴ : SigmaFinite (Measure.map sorry P)
+inst✝³ : SigmaFinite (Measure.map sorry WK)
+inst✝² : SigmaFinite (Measure.map sorry PK)
+inst✝¹ : SigmaFinite (Measure.map sorry WK)
+inst✝ : SigmaFinite (Measure.map sorry PK)
+hInside :
+  ∀ (φ : Test A),
+    ∃ r v,
+      Measurable r ∧
+        (Given W sorry (fun f => f φ) fun y => gaussianReal (r y) v) ∧
+          Given P sorry (fun f => f φ) fun y => gaussianReal (r y) v
+hInsideK :
+  ∀ (φ : Test A),
+    ∃ r v,
+      Measurable r ∧
+        (Given WK sorry (fun f => f φ) fun y => gaussianReal (r y) v) ∧
+          Given PK sorry (fun f => f φ) fun y => gaussianReal (r y) v
+hOutside :
+  ∀ (φ : Test Y),
+    ∃ r v,
+      Measurable r ∧
+        (Given W sorry (fun f => sorry) fun y => gaussianReal (r y) v) ∧
+          Given WK sorry (fun f => sorry) fun y => gaussianReal (r y) v
+hOutsideK :
+  ∀ (φ : Test Y),
+    ∃ r v,
+      Measurable r ∧
+        (Given P sorry (fun f => sorry) fun y => gaussianReal (r y) v) ∧
+          Given PK sorry (fun f => sorry) fun y => gaussianReal (r y) v
+d : Fld A → ℝ≥0∞ := ∂Measure.map sorry P/∂Measure.map sorry W ∘ sorry
+hHm : Measurable H
+hX : Prod.fst ∘ H = sorry
+hY : Prod.snd ∘ H = sorry
+hmapX : ∀ (M : Measure (Fld A)), Measure.map Prod.fst (Measure.map H M) = Measure.map sorry M
+hmapY : ∀ (M : Measure (Fld A)), Measure.map Prod.snd (Measure.map H M) = Measure.map sorry M
+⊢ ∂P/∂W =ᵐ[W] d ∧ ∃ c, 0 < c ∧ WK.withDensity d = ENNReal.ofReal c • PK

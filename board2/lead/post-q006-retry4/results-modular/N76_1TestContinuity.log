@@ -1,0 +1,6 @@
+'IGBlueprint.Lib.N76_1TestContinuity.tendsto_test_of_uniform_jets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1TestContinuity.tendsto_pairing_of_uniform_jets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

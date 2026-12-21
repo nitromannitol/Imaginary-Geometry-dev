@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ExteriorMeanEnergy
+#print axioms IGBlueprint.Lib.N22_1.integrable_gradient_sq_of_reciprocal

@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N62_4.symmetric_ball_upper' depends on axioms: [propext, Classical.choice, Quot.sound]

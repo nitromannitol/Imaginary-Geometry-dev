@@ -1,0 +1,574 @@
+commit 9e1011daa377b0fdd95c82b5394b99891b913e04
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:51:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:51:08 2026 -0500
+
+    Bound variation of actual high force coordinates and chain sums
+
+diff --git a/IGBlueprint/Lib/N29_4ChainSums.lean b/IGBlueprint/Lib/N29_4ChainSums.lean
+new file mode 100644
+index 00000000..5c370f77
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ChainSums.lean
+@@ -0,0 +1,122 @@
++import IGBlueprint.Lib.N29_4ArgChain
++import IGBlueprint.Lib.N29_4PartitionVariation
++import InteractingSLE.Spec.Ito.GenCvQuadratic
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric Finset
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open MathFin MathFin.LevyQuadraticSums
++
++/-- A first-order covariation chain rule along a deterministic refining
++partition sequence. Only the finite variation of the supplementary
++coordinates and convergence of the martingale quadratic sums are used. -/
++theorem force_chain_sums {P : ℝ≥0 → ℂ} {B U Y θ : ℝ≥0 → ℝ}
++    {c d δ CP CB : ℝ} (hcd : c*d = 1) (hδ : 0 < δ) (hCP : 0 ≤ CP) (hCB : 0 ≤ CB)
++    (hcP : Continuous P) (hcU : Continuous U)
++    {s t : ℝ≥0} (hst : s ≤ t)
++    (hP : PartitionVariationBound P t CP) (hB : PartitionVariationBound B t CB)
++    (hN : ∀ u ≤ t, δ ≤ ‖P u+(d*U u : ℝ)‖)
++    (hH : ∀ u ≤ t, 0 < (P u+(d*U u : ℝ)).im)
++    (hY : ∀ u ≤ t, Y u = B u-c*(P u+(d*U u : ℝ)).arg)
++    (hθ : ∀ u ≤ t, θ u = -((P u+(d*U u : ℝ))⁻¹).im)
++    {l : ℕ → ℕ} (hl : Tendsto l atTop atTop) {L : ℝ}
++    (hQ : Tendsto (fun n => ∑ k ∈ range (l n),
++      (U (unifPartIcc s t (l n) (k+1))-U (unifPartIcc s t (l n) k))^2) atTop (𝓝 L)) :
++    Tendsto (fun n => (∑ k ∈ range (l n),
++      (U (unifPartIcc s t (l n) (k+1))-U (unifPartIcc s t (l n) k))*
++      (Y (unifPartIcc s t (l n) (k+1))-Y (unifPartIcc s t (l n) k)))-
++      ∑ k ∈ range (l n), θ (unifPartIcc s t (l n) k)*
++        (U (unifPartIcc s t (l n) (k+1))-U (unifPartIcc s t (l n) k))^2) atTop (𝓝 0) := by
++  let p := unifPartIcc s t
++  let dU := fun n k => U (p n (k+1))-U (p n k)
++  let dY := fun n k => Y (p n (k+1))-Y (p n k)
++  let dP := fun n k => P (p n (k+1))-P (p n k)
++  let dB := fun n k => B (p n (k+1))-B (p n k)
++  let C := fun n => ∑ k ∈ range n, (dU n k*dY n k-θ (p n k)*(dU n k)^2)
++  let z := fun u => P u+(d*U u : ℝ)
++  have hz : Continuous z := hcP.add (continuous_ofReal.comp (continuous_const.mul hcU))
++  obtain ⟨ε,hε,hosc⟩ := Metric.uniformContinuousOn_iff.1
++    (isCompact_Icc.uniformContinuousOn_of_continuous hz.continuousOn) (δ/2) (by positivity)
++  have hmesh : ∀ᶠ n : ℕ in atTop, ((t : ℝ)-s)/n < ε := (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).eventually_lt_const hε
++  have hpart : ∀ᶠ n : ℕ in atTop, ∀ k < n, p n k ∈ Icc s t ∧ p n (k+1) ∈ Icc s t ∧
++      2*‖z (p n (k+1))-z (p n k)‖ ≤ ‖z (p n k)‖ := by
++    filter_upwards [eventually_ne_atTop 0,hmesh] with n hn hm k hk
++    have hp (j : ℕ) (hj : j ≤ n) : p n j ∈ Icc s t :=
++      ⟨(unifPartIcc_zero s t n) ▸ unifPartIcc_mono s t n (Nat.zero_le j),
++        (unifPartIcc_mono s t n hj).trans_eq (unifPartIcc_self hst hn)⟩
++    have hd : dist (p n (k+1)) (p n k) < ε := by
++      rw [NNReal.dist_eq,abs_of_nonneg (sub_nonneg.2 (by exact_mod_cast unifPartIcc_mono s t n (Nat.le_succ k))),
++        unifPartIcc_succ_sub hst]
++      exact hm
++    have h := hosc _ (hp _ hk) _ (hp _ hk.le) hd
++    have h' : ‖z (p n (k+1))-z (p n k)‖ < δ/2 := by rwa [dist_eq_norm] at h
++    exact ⟨hp _ hk.le,hp _ hk,by linarith [hN _ (hp _ hk.le).2]⟩
++  let maxU := fun n => maxIncr (fun t (_ : Unit) => U t) s t n ()
++  have hmax : Tendsto maxU atTop (𝓝 0) := tendsto_maxIncr (fun _ => hcU) s t ()
++  have hmax0 (n : ℕ) : 0 ≤ maxU n := maxIncr_nonneg s t n ()
++  have he : ∀ᶠ n : ℕ in atTop, |C n| ≤ maxU n*(CB+|c| *CP/δ+
++      |c| *(2*CP^2+2*d^2*(∑ k ∈ range n, (dU n k)^2))/δ^2) := by
++    filter_upwards [hpart,eventually_ne_atTop 0] with n hn hne
++    have hlast : p n n = t := unifPartIcc_self hst hne
++    have hPsum := hP (p n) n (unifPartIcc_mono _ _ _) hlast.le
++    have hBsum := hB (p n) n (unifPartIcc_mono _ _ _) hlast.le
++    have hPsq : (∑ k ∈ range n, ‖dP n k‖^2) ≤ CP^2 := by
++      have hcell (k : ℕ) (hk : k ∈ range n) : ‖dP n k‖ ≤ CP :=
++        (single_le_sum (f := fun k => ‖dP n k‖) (fun _ _ => norm_nonneg _) hk).trans hPsum
++      calc
++        ∑ k ∈ range n, ‖dP n k‖^2 ≤ ∑ k ∈ range n, CP*‖dP n k‖ :=
++          sum_le_sum fun k hk => by nlinarith [mul_le_mul_of_nonneg_right (hcell k hk) (norm_nonneg (dP n k))]
++        _ ≤ CP^2 := by rw [←mul_sum,pow_two]; exact mul_le_mul_of_nonneg_left hPsum hCP
++    have hcell (k : ℕ) (hk : k ∈ range n) : |dY n k-θ (p n k)*dU n k| ≤
++        |dB n k|+|c| *‖dP n k‖/δ+|c| *(2*‖dP n k‖^2+2*d^2*(dU n k)^2)/δ^2 := by
++      obtain ⟨hs,ht,hsmall⟩ := hn k (mem_range.1 hk)
++      dsimp [dY,dB,dP,dU]
++      rw [hY _ hs.2,hY _ ht.2,hθ _ hs.2]
++      exact force_arg_chain_increment hcd hδ (hH _ hs.2) (hH _ ht.2) (hN _ hs.2) hsmall
++    have hCsum : ∑ k ∈ range n, |dY n k-θ (p n k)*dU n k| ≤
++        CB+|c| *CP/δ+|c| *(2*CP^2+2*d^2*(∑ k ∈ range n, (dU n k)^2))/δ^2 := by
++      calc
++        ∑ k ∈ range n, |dY n k-θ (p n k)*dU n k| ≤
++          ∑ k ∈ range n, (|dB n k|+|c| *‖dP n k‖/δ+|c| *(2*‖dP n k‖^2+2*d^2*(dU n k)^2)/δ^2) :=
++            sum_le_sum hcell
++        _ = (∑ k ∈ range n, |dB n k|)+|c| *(∑ k ∈ range n, ‖dP n k‖)/δ+
++            |c| *(2*(∑ k ∈ range n, ‖dP n k‖^2)+2*d^2*(∑ k ∈ range n, (dU n k)^2))/δ^2 := by
++          rw [sum_add_distrib,sum_add_distrib,←sum_div,←mul_sum,←sum_div,←mul_sum,
++            sum_add_distrib,←mul_sum,←mul_sum]
++        _ ≤ _ := by
++          have hB' : (∑ k ∈ range n, |dB n k|) ≤ CB := by simpa [dB,Real.norm_eq_abs] using hBsum
++          refine add_le_add (add_le_add hB' (div_le_div_of_nonneg_right
++            (mul_le_mul_of_nonneg_left hPsum (abs_nonneg c)) hδ.le)) ?_
++          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
++            (add_le_add (mul_le_mul_of_nonneg_left hPsq (by norm_num)) le_rfl) (abs_nonneg c)) (sq_nonneg δ)
++    have hrewrite : C n = ∑ k ∈ range n, dU n k*(dY n k-θ (p n k)*dU n k) := by
++      dsimp [C]
++      apply sum_congr rfl
++      intro k _
++      ring
++    rw [hrewrite]
++    calc
++      |∑ k ∈ range n, dU n k*(dY n k-θ (p n k)*dU n k)| ≤
++          ∑ k ∈ range n, |dU n k*(dY n k-θ (p n k)*dU n k)| := abs_sum_le_sum_abs _ _
++      _ ≤ ∑ k ∈ range n, maxU n*|dY n k-θ (p n k)*dU n k| := by
++        apply sum_le_sum
++        intro k hk
++        rw [abs_mul]
++        exact mul_le_mul_of_nonneg_right (abs_le_maxIncr (M := fun t (_ : Unit) => U t) s t hk ()) (abs_nonneg _)
++      _ ≤ _ := by rw [←mul_sum]; exact mul_le_mul_of_nonneg_left hCsum (hmax0 n)
++  have hlim := (hmax.comp hl).mul
++    (((((hQ.const_mul (2*d^2)).const_add (2*CP^2)).const_mul |c|).div_const (δ^2)).const_add (CB+|c| *CP/δ))
++  have hzero : Tendsto (fun n => C (l n)) atTop (𝓝 0) := by
++    apply squeeze_zero_norm'
++    · filter_upwards [hl.eventually he] with n hn
++      simpa only [Real.norm_eq_abs] using hn
++    · simpa [Function.comp_def,dU,p] using hlim
++  refine hzero.congr fun n => ?_
++  dsimp [C,dU,dY,p]
++  rw [sum_sub_distrib]
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ForceCoordinates.lean b/IGBlueprint/Lib/N29_4ForceCoordinates.lean
+new file mode 100644
+index 00000000..2fb5f059
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ForceCoordinates.lean
+@@ -0,0 +1,155 @@
++import IGBlueprint.Lib.N29_4HighStateVariation
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric Finset
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The complex BV coordinate obtained by collecting the current force
++marks in the first sine coefficient. -/
++def forcePosition (a : HalfPath) (w : Word) (e : ℝ) (t : ℝ≥0) (z : ℂ) : ℂ :=
++  a.g t z+(((moment a w .left t+moment a w .right t)/2+e*(a.edge .right t-a.edge .left t)/2 : ℝ):ℂ)
++
++/-- The remaining real finite-variation part of the force mean. -/
++def forceBase (a : HalfPath) (q : ℝ) (w : Word) (b e : ℝ) (t : ℝ≥0) (z : ℂ) : ℝ :=
++  b-(Real.sqrt q)⁻¹*
++    (a.weightedArgs w .left t (a.g t z)+a.weightedArgs w .right t (a.g t z)+
++      e*((a.g t z-a.edge .right t).arg-(a.g t z-a.edge .left t).arg))-chi q*a.argDeriv t z
++
++/-- The actual force-mean representation with the normalized first sine
++moment U as its only martingale coordinate. -/
++theorem forcePosition_add_first {a : HalfPath} {q : ℝ} (hq : 0 < q) (w : Word)
++    (t : ℝ≥0) (W e : ℝ) (z : ℂ) :
++    forcePosition a w e t z+(((Real.sqrt q/2)*(-(Real.sqrt q)⁻¹*(2*readA a w t W e)) : ℝ):ℂ) =
++      a.g t z-(W : ℂ) := by
++  unfold forcePosition readA
++  push_cast
++  field_simp [Real.sqrt_pos.2 hq |>.ne']
++  ring
++
++theorem forceMean_eq_forceCoordinates {a : HalfPath} {q : ℝ} (hq : 0 < q) (w : Word)
++    (b : ℝ) (t : ℝ≥0) (W e : ℝ) (z : ℂ) :
++    a.forceMean q w b t W e z =
++      forceBase a q w b e t z- (2*(Real.sqrt q)⁻¹)*
++        (forcePosition a w e t z+(((Real.sqrt q/2)*(-(Real.sqrt q)⁻¹*(2*readA a w t W e)) : ℝ):ℂ)).arg := by
++  rw [forcePosition_add_first hq]
++  unfold HalfPath.forceMean forceBase
++  ring
++
++/-- Quantitative variation of the weighted sum of actual geometric mark
++images on a bounded physical prefix. -/
++theorem moment_variation {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal)
++    (s : Side) {T : ℝ≥0} {R : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (htrack : a.track T ⊆ closedBall 0 R) :
++    PartitionVariationBound (fun t => moment a w s t) T (2*wordRadius w R*absTotal w s) := by
++  let B := wordRadius w R
++  have hB : 0 ≤ B := (by positivity : 0 ≤ 6*R).trans (wordRadius_ge w R)
++  let l := w.atSide s
++  have h (i : Fin l.length) : PartitionVariationBound (a.mark s (l.get i).1) T (2*B) := by
++    have hx : 0 ≤ s.sign*(l.get i).1 := by
++      cases s
++      · simpa [l,Word.atSide,Side.select,Side.sign,Word.xL] using hw.1.2.1 i
++      · simpa [l,Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.2 i
++    have hm := (((n29_3 a ha).2.2.2.2.2.1 s).2.2.2 (l.get i).1 hx)
++    have h0 : |a.mark s (l.get i).1 0| ≤ B :=
++      wordRadius_mark ha 0 hw hR
++        ((fillH_mono (image_mono (Icc_subset_Icc_right (zero_le (a := T))))).trans hK)
++        ((image_mono (Icc_subset_Icc_right (zero_le (a := T)))).trans htrack) s i
++    exact signed_mono_variation (s := s) hm.2.2 h0 (wordRadius_mark ha T hw hR hK htrack s i)
++  have hsum := PartitionVariationBound.sum (s := (univ : Finset (Fin l.length)))
++    (f := fun i t => (l.get i).2*a.mark s (l.get i).1 t)
++    (C := fun i => |(l.get i).2| *(2*B)) (fun i _ => (h i).smul (l.get i).2)
++  apply hsum.mono
++  rw [←sum_mul,absTotal]
++  dsimp [B,l]
++  ring_nf
++  exact le_rfl
++
++/-- The complete complex coordinate P has bounded variation with a
++deterministic bound depending only on the physical radius and word. -/
++theorem forcePosition_variation {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal)
++    (e : ℝ) {T : ℝ≥0} {R r : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (htrack : a.track T ⊆ closedBall 0 R)
++    (hr : 64*R < r) :
++    PartitionVariationBound (fun t => forcePosition a w e t (r*I)) T
++      (R/2+((absTotal w .left+absTotal w .right)*wordRadius w R)+|e| *(12*R)) := by
++  have hL := moment_variation ha hw .left hR hK htrack
++  have hRt := moment_variation ha hw .right hR hK htrack
++  have h1 := (hL.add hRt).smul (1/2:ℝ)
++  have h2 := (((edge_variation ha hR hK htrack .right).sub
++    (edge_variation ha hR hK htrack .left)).smul e).smul (1/2:ℝ)
++  have h := (high_map_variation ha hR hK hr).add (ofReal_variation (h1.add h2))
++  unfold forcePosition
++  convert h using 1
++  · funext t
++    simp only [smul_eq_mul]
++    push_cast
++    ring
++  · rw [abs_of_nonneg (by norm_num : (0:ℝ) ≤ 1/2)]
++    ring
++
++/-- The actual weighted argument sum has a deterministic variation
++bound at sufficiently remote points. -/
++theorem weightedArgs_variation {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal)
++    (s : Side) {T : ℝ≥0} {R r : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (htrack : a.track T ⊆ closedBall 0 R)
++    (hr : 64*R+8*wordRadius w R+2 < r) :
++    PartitionVariationBound (fun t => a.weightedArgs w s t (a.g t (r*I))) T
++      (absTotal w s*((4/r)*(R/2+2*wordRadius w R))) := by
++  let B := wordRadius w R
++  let l := w.atSide s
++  have h (i : Fin l.length) : PartitionVariationBound
++      (fun t => (a.g t (r*I)-a.mark s (l.get i).1 t).arg) T ((4/r)*(R/2+2*B)) := by
++    have hx : 0 ≤ s.sign*(l.get i).1 := by
++      cases s
++      · simpa [l,Word.atSide,Side.select,Side.sign,Word.xL] using hw.1.2.1 i
++      · simpa [l,Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.2 i
++    have hv (t : ℝ≥0) (ht : t ≤ T) : |a.mark s (l.get i).1 t| ≤ B :=
++      wordRadius_mark ha t hw hR
++        ((fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK)
++        ((image_mono (Icc_subset_Icc_right ht)).trans htrack) s i
++    have hm := (((n29_3 a ha).2.2.2.2.2.1 s).2.2.2 (l.get i).1 hx)
++    exact high_moving_arg_variation ha hR hK hv (signed_mono_variation (s := s) hm.2.2 (hv 0 zero_le) (hv T le_rfl)) hr
++  have hsum := PartitionVariationBound.sum (s := (univ : Finset (Fin l.length)))
++    (f := fun i t => (l.get i).2*(a.g t (r*I)-a.mark s (l.get i).1 t).arg)
++    (C := fun i => |(l.get i).2| *((4/r)*(R/2+2*B))) (fun i _ => (h i).smul (l.get i).2)
++  apply hsum.mono
++  rw [←sum_mul,absTotal]
++
++/-- The remaining real term of the force mean has a deterministic
++variation bound on the bounded prefix. -/
++theorem forceBase_variation {a : HalfPath} (ha : a.valid) (q : ℝ) {w : Word} (hw : w.legal)
++    (b e : ℝ) {T : ℝ≥0} {R r : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (htrack : a.track T ⊆ closedBall 0 R)
++    (hr : 64*R+8*wordRadius w R+2 < r) :
++    PartitionVariationBound (fun t => forceBase a q w b e t (r*I)) T
++      (|(Real.sqrt q)⁻¹| *(absTotal w .left+absTotal w .right+2*|e|)*
++        ((4/r)*(R/2+2*wordRadius w R))+|chi q| *(4*(R/r))) := by
++  let B := wordRadius w R
++  have hB : 0 ≤ B := (by positivity : 0 ≤ 6*R).trans (wordRadius_ge w R)
++  have hr0 : 0 < r := by linarith
++  have hR' := wordRadius_ge w R
++  have h_arg (s : Side) : PartitionVariationBound (fun t => (a.g t (r*I)-a.edge s t).arg) T
++      ((4/r)*(R/2+2*B)) := by
++    apply high_moving_arg_variation ha hR hK (v := a.edge s) ?_ ?_ hr
++    · intro t ht
++      exact (edge_bound ha t hR ((fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK)
++        ((image_mono (Icc_subset_Icc_right ht)).trans htrack) s).trans hR'
++    · exact (edge_variation ha hR hK htrack s).mono (by linarith)
++  have h1 := weightedArgs_variation ha hw .left hR hK htrack hr
++  have h2 := weightedArgs_variation ha hw .right hR hK htrack hr
++  have h3 := ((h_arg .right).sub (h_arg .left)).smul e
++  have h4 := high_deriv_arg_variation ha hR hK (show 64*R < r by linarith)
++  have h := ((PartitionVariationBound.const (T := T) b).sub (((h1.add h2).add h3).smul (Real.sqrt q)⁻¹)).sub
++    (h4.smul (chi q))
++  unfold forceBase
++  convert h using 1
++  · funext t
++    simp [smul_eq_mul]
++  · ring
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4GreenVariation.lean b/IGBlueprint/Lib/N29_4GreenVariation.lean
+new file mode 100644
+index 00000000..50c8fc60
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4GreenVariation.lean
+@@ -0,0 +1,99 @@
++import IGBlueprint.Lib.N29_4HighStateVariation
++import IGBlueprint.Lib.N29_4GreenDiagonal
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric Finset
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- A logarithm has a uniform Lipschitz bound on any positive ray
++separated from zero. -/
++theorem log_increment_bound {x y δ : ℝ} (hδ : 0 < δ) (hx : δ ≤ x) (hy : δ ≤ y) :
++    |Real.log y-Real.log x| ≤ |y-x|/δ := by
++  have hle (x y : ℝ) (hx : δ ≤ x) (hy : δ ≤ y) (hxy : x ≤ y) :
++      |Real.log y-Real.log x| ≤ |y-x|/δ := by
++    have hx0 := hδ.trans_le hx
++    have hy0 := hδ.trans_le hy
++    rw [abs_of_nonneg (sub_nonneg.2 (Real.strictMonoOn_log.monotoneOn hx0 hy0 hxy)),
++      abs_of_nonneg (sub_nonneg.2 hxy),←Real.log_div hy0.ne' hx0.ne']
++    refine (Real.log_le_sub_one_of_pos (div_pos hy0 hx0)).trans ?_
++    rw [show y/x-1 = (y-x)/x by field_simp]
++    exact div_le_div_of_nonneg_left (sub_nonneg.2 hxy) hδ hx
++  rcases le_total x y with h | h
++  · exact hle x y hx hy h
++  · rw [abs_sub_comm (Real.log y),abs_sub_comm y]
++    exact hle y x hy hx h
++
++/-- The imaginary height lost by a remote point has bounded variation
++on the bounded physical-prefix window. -/
++theorem high_heightloss_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 64*R < r) :
++    PartitionVariationBound (fun t => 2*(r-(a.g t (r*I)).im)) T R := by
++  have h := (high_map_variation ha hR hK hr).map (g := fun t => (a.g t (r*I)).im)
++    (L := 1) (by norm_num) (fun s t _ _ => by rw [Real.norm_eq_abs,one_mul,←sub_im]; exact abs_im_le_norm _)
++  have h' := ((PartitionVariationBound.const (T := T) r).sub h).smul (2:ℝ)
++  convert h' using 1
++  · rfl
++  · norm_num; ring
++
++/-- The regular diagonal Green decrement has bounded variation on a
++remote surviving point throughout the bounded hull window. -/
++theorem high_green_diagonal_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 64*R+2 < r) :
++    PartitionVariationBound (fun t => actualGreenDiff a t (r*I) (r*I)) T (3*R/r) := by
++  have hr0 : 0 < r := by linarith
++  have hr' : 64*R < r := by linarith
++  let g := fun t => a.g t (r*I)
++  let d := fun t => deriv (a.g t) (r*I)
++  have hg (t : ℝ≥0) (ht : t ≤ T) : r/2 ≤ (g t).im := by
++    have hKt : fillH (a.track t) ⊆ closedBall (0 : ℂ) R :=
++      (fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK
++    have h := (actual_mapOut ha t).norm_sub_le_of_four_mul_le (prefix_hull ha t) (x := 0) hR
++      (by simpa using hKt) (show (r : ℂ)*I ∈ H by change 0 < ((r : ℂ)*I).im; simpa [mul_im] using hr0)
++      (by simp [abs_of_pos hr0]; linarith)
++    have hi := abs_im_le_norm (a.g t (r*I)-(r : ℂ)*I)
++    simp only [sub_im,mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,zero_mul,add_zero] at hi
++    change r/2 ≤ (a.g t (r*I)).im
++    linarith [(abs_le.1 (hi.trans h)).1]
++  have hd (t : ℝ≥0) (ht : t ≤ T) : 1/2 ≤ ‖d t‖ := by
++    have hKt : fillH (a.track t) ⊆ closedBall (0 : ℂ) R :=
++      (fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK
++    have h := (high_deriv_bound ha t hR hKt (show 8*R < r by linarith)).trans
++      ((div_le_iff₀ hr0).2 (show 2*R ≤ (1/4)*r by linarith))
++    have h' := norm_sub_norm_le (1:ℂ) (d t)
++    rw [norm_one,norm_sub_rev] at h'
++    change ‖d t-1‖ ≤ 1/4 at h
++    linarith
++  have h1 := (high_map_variation ha hR hK hr').map (g := fun t => Real.log (g t).im)
++    (L := 2/r) (by positivity) (fun s t hst ht => by
++      rw [Real.norm_eq_abs]
++      refine (log_increment_bound (by positivity : 0 < r/2) (hg s (hst.trans ht)) (hg t ht)).trans ?_
++      rw [←sub_im,show |(g t-g s).im|/(r/2) = (2/r)*|(g t-g s).im| by ring]
++      exact mul_le_mul_of_nonneg_left (abs_im_le_norm _) (by positivity))
++  have h2 := (high_deriv_variation ha hR hK hr').map (g := fun t => Real.log ‖d t‖)
++    (L := 2) (by norm_num) (fun s t hst ht => by
++      rw [Real.norm_eq_abs]
++      refine (log_increment_bound (by norm_num : 0 < (1:ℝ)/2) (hd s (hst.trans ht)) (hd t ht)).trans ?_
++      rw [show |‖d t‖-‖d s‖|/(1/2) = 2*|‖d t‖-‖d s‖| by ring]
++      exact mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le _ _) (by norm_num))
++  have h := ((PartitionVariationBound.const (T := T) (Real.log r)).sub h1).add h2
++  apply PartitionVariationBound.mono (C := 0+(2/r)*(R/2)+2*(R/r)) ?_ (by ring_nf; exact le_rfl)
++  intro p n hp hpt
++  have he (k : ℕ) (hk : k ≤ n) : actualGreenDiff a (p k) (r*I) (r*I) =
++      Real.log r-Real.log (g (p k)).im+Real.log ‖d (p k)‖ := by
++    have hz := highBump_survives ha hR hK (show 8*R+2 < r by linarith)
++      ((hp hk).trans hpt) (mem_closedBall_self zero_le_one)
++    rw [actualGreenDiff_diagonal ha _ hz]
++    simp [g,d,mul_im]
++  calc
++    ∑ k ∈ range n, ‖actualGreenDiff a (p (k+1)) (r*I) (r*I)-actualGreenDiff a (p k) (r*I) (r*I)‖ =
++        ∑ k ∈ range n, ‖(Real.log r-Real.log (g (p (k+1))).im+Real.log ‖d (p (k+1))‖)-
++          (Real.log r-Real.log (g (p k)).im+Real.log ‖d (p k)‖)‖ := by
++          exact sum_congr rfl fun k hk => by rw [he _ (mem_range.1 hk),he _ (mem_range.1 hk).le]
++    _ ≤ _ := h p n hp hpt
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4HighStateVariation.lean b/IGBlueprint/Lib/N29_4HighStateVariation.lean
+new file mode 100644
+index 00000000..7cc07648
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4HighStateVariation.lean
+@@ -0,0 +1,166 @@
++import IGBlueprint.Lib.N29_4PartitionVariation
++import IGBlueprint.Lib.N29_4ArgChain
++import IGBlueprint.Lib.N29_4WordBound
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology Complex Metric Finset
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- The high mapping coordinate has a deterministic variation bound on
++the bounded hull window. -/
++theorem high_map_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 64*R < r) :
++    PartitionVariationBound (fun t => a.g t (r*I)) T (R/2) := by
++  have hr0 : 0 < r := by linarith
++  have hc : Monotone (fun t => (a.cap t : ℝ)/R) := fun s t hst =>
++    div_le_div_of_nonneg_right (by exact_mod_cast (n29_3 a ha).2.2.2.1 hst) hR.le
++  apply PartitionVariationBound.mono (PartitionVariationBound.of_control (c := fun t => (a.cap t : ℝ)/R) ?_ hc)
++  · rw [(n29_3 a ha).2.1,NNReal.coe_zero,zero_div,sub_zero,div_le_iff₀ hR]
++    linarith [cap_le_half_radius_sq ha T hK]
++  · intro s t hst ht
++    rw [←sub_div]
++    exact high_map_increment ha hst ht hR hK (by change 0 < ((r : ℂ)*I).im; simpa [mul_im] using hr0)
++      (by simp [abs_of_pos hr0]; linarith)
++
++theorem high_deriv_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 64*R < r) :
++    PartitionVariationBound (fun t => deriv (a.g t) (r*I)) T (R/r) := by
++  have hr0 : 0 < r := by linarith
++  have hc : Monotone (fun t => ((a.cap t : ℝ)/R)/(r/2)) := fun s t hst =>
++    div_le_div_of_nonneg_right (div_le_div_of_nonneg_right (by exact_mod_cast (n29_3 a ha).2.2.2.1 hst) hR.le) (by positivity)
++  apply PartitionVariationBound.mono (PartitionVariationBound.of_control (c := fun t => ((a.cap t : ℝ)/R)/(r/2)) ?_ hc)
++  · rw [(n29_3 a ha).2.1,NNReal.coe_zero,zero_div,zero_div,sub_zero]
++    have h : (a.cap T : ℝ)/R ≤ R/2 := (div_le_iff₀ hR).2 (by linarith [cap_le_half_radius_sq ha T hK])
++    exact (div_le_div_of_nonneg_right h (by positivity : 0 ≤ r/2)).trans_eq (by ring)
++  · intro s t hst ht
++    rw [←sub_div,←sub_div]
++    exact high_deriv_increment ha hst ht hR hK hr
++
++/-- Any outward-moving real mark with deterministic endpoint bounds has
++a quantitative variation bound. -/
++theorem signed_mono_variation {f : ℝ≥0 → ℝ} {s : Side} {C : ℝ} {u : ℝ≥0}
++    (hmono : Monotone (fun t => s.sign*f t)) (h0 : |f 0| ≤ C) (hT : |f u| ≤ C) :
++    PartitionVariationBound f u (2*C) := by
++  have hσ : s.sign = 1 ∨ s.sign = -1 := by cases s <;> simp [Side.sign]
++  apply PartitionVariationBound.mono (PartitionVariationBound.of_control (c := fun t => s.sign*f t) ?_ hmono)
++  · rcases hσ with hσ|hσ
++    · simp only [hσ,one_mul]; linarith [(abs_le.1 h0).1,(abs_le.1 hT).2]
++    · simp only [hσ,neg_mul,one_mul]; linarith [(abs_le.1 h0).2,(abs_le.1 hT).1]
++  · intro a b hab _
++    have h := hmono hab
++    change s.sign*f a ≤ s.sign*f b at h
++    rcases hσ with hσ|hσ
++    · rw [hσ,one_mul,one_mul] at h ⊢
++      rw [Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.2 h)]
++    · rw [hσ] at h ⊢
++      rw [Real.norm_eq_abs,abs_of_nonpos (by linarith)]
++      linarith
++
++theorem mark_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (htrack : a.track T ⊆ closedBall 0 R)
++    {s : Side} {x : ℝ} (hx : 0 ≤ s.sign*x) :
++    PartitionVariationBound (a.mark s x) T (2*(|x|+6*R)) := by
++  have hm := (((n29_3 a ha).2.2.2.2.2.1 s).2.2.2 x hx)
++  apply signed_mono_variation (s := s) hm.2.2
++  · rw [hm.1]; linarith
++  · exact mark_bound ha T hR hK htrack hx
++
++theorem edge_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R : ℝ} (hR : 0 < R)
++    (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (htrack : a.track T ⊆ closedBall 0 R) (s : Side) :
++    PartitionVariationBound (a.edge s) T (12*R) := by
++  have hm := ((n29_3 a ha).2.2.2.2.2.1 s)
++  have h := signed_mono_variation (s := s) hm.2.2.1 (C := 6*R) (by rw [hm.1,abs_zero]; positivity)
++    (edge_bound ha T hR hK htrack s)
++  simpa only [show 2*(6*R)=12*R by ring] using h
++
++/-- Embed a real variation coordinate into the complex state. -/
++theorem ofReal_variation {f : ℝ≥0 → ℝ} {T : ℝ≥0} {C : ℝ}
++    (h : PartitionVariationBound f T C) :
++    PartitionVariationBound (fun t => (f t : ℂ)) T C := by
++  intro p n hp ht
++  simpa only [←Complex.ofReal_sub,norm_real] using h p n hp ht
++
++/-- A remote point's argument relative to any real moving mark is of
++bounded variation with a uniform quantitative bound. -/
++theorem high_moving_arg_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R B r C : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R)
++    {v : ℝ≥0 → ℝ} (hv : ∀ t ≤ T, |v t| ≤ B) (hvV : PartitionVariationBound v T C)
++    (hr : 64*R+8*B+2 < r) :
++    PartitionVariationBound (fun t => (a.g t (r*I)-v t).arg) T ((4/r)*(R/2+C)) := by
++  have hB : 0 ≤ B := (abs_nonneg _).trans (hv T le_rfl)
++  have hr0 : 0 < r := by linarith
++  have hr' : 64*R < r := by linarith
++  let z := (r : ℂ)*I
++  have hzN : ‖z‖ = r := by simp [z,abs_of_pos hr0]
++  have hzH : z ∈ H := by change 0 < z.im; simpa [z,mul_im] using hr0
++  let f := fun t => a.g t z-(v t : ℂ)
++  have hf (t : ℝ≥0) (ht : t ≤ T) : r/2 ≤ (f t).im ∧ ‖f t-z‖ ≤ R+B := by
++    have hKt : fillH (a.track t) ⊆ closedBall (0 : ℂ) R :=
++      (fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK
++    have h := (actual_mapOut ha t).norm_sub_le_of_four_mul_le (prefix_hull ha t) (x := 0) hR
++      (by simpa using hKt) hzH (by simp [hzN]; linarith)
++    have hi := abs_im_le_norm (a.g t z-z)
++    rw [sub_im,show z.im = r by simp [z,mul_im]] at hi
++    refine ⟨?_,?_⟩
++    · change r/2 ≤ (a.g t z-(v t:ℂ)).im
++      rw [sub_im,ofReal_im,sub_zero]
++      linarith [(abs_le.1 (hi.trans h)).1]
++    · change ‖a.g t z-(v t:ℂ)-z‖ ≤ R+B
++      rw [show a.g t z-(v t:ℂ)-z = (a.g t z-z)-(v t:ℂ) by ring]
++      exact (norm_sub_le _ _).trans (by simpa using add_le_add h (hv t ht))
++  have hfv : PartitionVariationBound f T (R/2+C) :=
++    (high_map_variation ha hR hK hr').sub (ofReal_variation hvV)
++  apply hfv.map (L := 4/r) (by positivity)
++  intro s t hst ht
++  have hs := hf s (hst.trans ht)
++  have ht' := hf t ht
++  have hn : r/2 ≤ ‖f s‖ := hs.1.trans ((le_abs_self _).trans (abs_im_le_norm _))
++  have hdiff : ‖f t-f s‖ ≤ 2*(R+B) := by
++    rw [show f t-f s = (f t-z)-(f s-z) by ring]
++    exact (norm_sub_le _ _).trans (by linarith [hs.2,ht'.2])
++  have hh := arg_increment_bound (show 0 < (f s).im by linarith [hs.1])
++    (show 0 < (f t).im by linarith [ht'.1]) (by linarith)
++  change ‖(f t).arg-(f s).arg‖ ≤ _
++  rw [Real.norm_eq_abs]
++  exact hh.trans ((div_le_div_of_nonneg_left (by positivity) (by positivity) hn).trans_eq (by ring))
++
++/-- The derivative argument has bounded variation at remote points,
++with its actual calibration at infinity. -/
++theorem high_deriv_arg_variation {a : HalfPath} (ha : a.valid) {T : ℝ≥0} {R r : ℝ}
++    (hR : 0 < R) (hK : fillH (a.track T) ⊆ closedBall (0 : ℂ) R) (hr : 64*R < r) :
++    PartitionVariationBound (fun t => a.argDeriv t (r*I)) T (4*(R/r)) := by
++  have hr0 : 0 < r := by linarith
++  let f := fun t => deriv (a.g t) (r*I)
++  have hf (t : ℝ≥0) (ht : t ≤ T) : ‖f t-1‖ ≤ 1/8 := by
++    have hKt : fillH (a.track t) ⊆ closedBall (0 : ℂ) R :=
++      (fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK
++    exact (high_deriv_bound ha t hR hKt (by linarith)).trans ((div_le_iff₀ hr0).2 (by linarith))
++  have he (t : ℝ≥0) (ht : t ≤ T) : a.argDeriv t (r*I) = (f t).arg :=
++    high_arg_eq ha t hR ((fillH_mono (image_mono (Icc_subset_Icc_right ht))).trans hK) (by linarith)
++  apply (high_deriv_variation ha hR hK hr).map (L := 4) (by norm_num)
++  intro s t hst ht
++  rw [he s (hst.trans ht),he t ht]
++  have h1 := hf s (hst.trans ht)
++  have h2 := hf t ht
++  have hpos (u : ℝ≥0) (hu : u ≤ T) : 0 < (f u).re := by
++    have h := abs_re_le_norm (f u-1)
++    rw [sub_re,one_re] at h
++    linarith [(abs_le.1 (h.trans (hf u hu))).1]
++  have hn : 1/2 ≤ ‖f s‖ := by
++    have h := norm_sub_norm_le (1:ℂ) (f s)
++    rw [norm_one,norm_sub_rev] at h
++    linarith
++  have hd : ‖f t-f s‖ ≤ 1/4 := by
++    rw [show f t-f s = (f t-1)-(f s-1) by ring]
++    exact (norm_sub_le _ _).trans (by linarith)
++  have hh := arg_increment_bound_right (hpos s (hst.trans ht)) (hpos t ht) (by linarith)
++  change ‖(f t).arg-(f s).arg‖ ≤ _
++  rw [Real.norm_eq_abs]
++  exact hh.trans ((div_le_div_of_nonneg_left (by positivity) (by norm_num) hn).trans_eq (by ring))
++
++end IGBlueprint.Lib.N29_4

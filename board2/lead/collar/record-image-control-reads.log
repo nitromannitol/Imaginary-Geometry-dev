@@ -1,0 +1,3 @@
+lq: slot 4 09:06Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordImageControlReadsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordImageControlReadsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-090632-620588-lean.log
+../../board2/lead/collar/RecordImageControlReadsTrial.lean:1:0: error: object file '/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/lib/lean/IGBlueprint/CompactExits.olean' of module IGBlueprint.CompactExits d

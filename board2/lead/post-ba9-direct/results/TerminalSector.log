@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N62_4.compact_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.continuousOn_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.suffix_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.sector_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]

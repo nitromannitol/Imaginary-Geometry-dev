@@ -1,0 +1,415 @@
+commit c86ad84e307b36b7dfa29fd0c95846f25f0eb8f5
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:30:53 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:30:53 2026 -0500
+
+    Prove comparison lift calibration and reflected derivative bounds
+
+diff --git a/IGBlueprint/Lib/N59_2ComparisonLift.lean b/IGBlueprint/Lib/N59_2ComparisonLift.lean
+new file mode 100644
+index 0000000..a3ff468
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ComparisonLift.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N59_2CoverChartLift
++import IGBlueprint.Lib.N5_3LiftDivide
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Function
++namespace IGBlueprint.Lib.N59_2
++
++/-- The literal lift of a comparison chart is obtained by subtracting
++its target hydro lift from the source composed lift. -/
++theorem comparison_lift {U : Set ℂ} (hU : IsOpen U) (hUH : U⊆H)
++    {F f G : ℂ→ℂ} {a b : ℂ→ℝ} (hL : Lift H F a) (hB : Lift H f b)
++    (hG : DifferentiableOn ℂ G U) (hm : MapsTo G U H)
++    (he : EqOn F (f ∘ G) U) :
++    Lift U G (fun z => a z-b (G z)) := by
++  refine ⟨(hL.1.mono hUH).sub (hB.1.comp hG.continuousOn hm),?_⟩
++  intro z hz
++  have hder := ((differentiableAt_of_deriv_ne_zero (hB.2 _ (hm hz)).1).hasDerivAt.comp z
++    ((hG z hz).differentiableAt (hU.mem_nhds hz)).hasDerivAt).deriv
++  have hEq : F =ᶠ[𝓝 z] f ∘ G := (hU.eventually_mem hz).mono fun w hw => he hw
++  have hq := N5_3LiftDivide.argOf_quotient (hL.2 z (hUH hz)) (hB.2 _ (hm hz))
++  rw [hEq.deriv_eq,hder,mul_div_cancel_left₀ _ (hB.2 _ (hm hz)).1] at hq
++  exact hq
++
++/-- The comparison lift of the actual two hydro charts, using the fixed
++outward cover argument throughout its open comparison domain. -/
++theorem cover_hydro_comparison_lift {A B : Curve} {u : ℂ} (hu : u∈H)
++    (hA0 : ∃ t : ℝ,A.start=realPt t) (hB0 : ∃ t : ℝ,B.start=realPt t)
++    (hA : A.trace⊆closure half\{pole}) (hB : B.trace⊆closure half\{pole})
++    {U : Set ℂ} (hU : IsOpen U) (hUH : U⊆H) {G : ℂ→ℂ}
++    (hG : DifferentiableOn ℂ G U) (hm : MapsTo G U H)
++    (he : EqOn (localCoord (coverOut u ∘ A.hydroChart)) (localCoord B.hydroChart ∘ G) U) :
++    Lift U G (fun z => coverArgument (localCoord A.hydroChart z)+A.hydroArg z-B.hydroArg (G z)) :=
++  comparison_lift hU hUH (cover_chart_lift_finite hu hA0 hA) (finite_hydroArg_lift hB0 hB) hG hm he
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2CrosscutCalibration.lean b/IGBlueprint/Lib/N59_2CrosscutCalibration.lean
+new file mode 100644
+index 0000000..05d9ff3
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CrosscutCalibration.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.S04Path
++import IGBlueprint.Lib.N17_2Window
++import IGBlueprint.Lib.N4_5
++import Mathlib.Topology.ExtendFrom
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Function
++namespace IGBlueprint.Lib.N59_2
++
++/-- The literal derivative lift at a fresh real access is fixed by a
++crosscut to a regular zero-lift access with the same endpoint order. -/
++theorem crosscut_calibrates_lift {U : Set ℂ} {F : SphereMap} {p q : ℝ} {C : Curve}
++    (hU : IsRegion U) (hu : U⊆H) (hF : DifferentiableOn ℂ (localCoord F) U)
++    (hI : InjOn F (pt '' U)) (hH : MapsTo F (pt '' U) half)
++    (hp : UpperCollar U F p) (hq : UpperCollar U F q)
++    (hc : Crosscut half C) (h0 : C.start=realPt p) (h1 : C.finish=realPt q)
++    (hin : C.openTrace⊆pt '' U) (himage : Crosscut half (C.map F))
++    {a : ℂ→ℝ} (ha : Lift U (localCoord F) a) {m : ℝ}
++    (hplim : Tendsto a (𝓝[H] (p:ℂ)) (𝓝 m))
++    (hqlim : Tendsto a (𝓝[H] (q:ℂ)) (𝓝 0))
++    (horder : 0<(q-p)*((value (F (realPt q))).re-(value (F (realPt p))).re)) : m=0 := by
++  let w : ℝ→ℂ := value ∘ C.run
++  have hwm : MapsTo w (Ioo 0 1) U := by
++    intro t ht
++    obtain ⟨z,hz,he⟩ := hin ⟨t,ht,rfl⟩
++    change value (C.run t)∈U
++    rw [←he]
++    exact hz
++  have hwc : ContinuousOn w (Ioo 0 1) := by
++    intro t ht
++    obtain ⟨z,hz,he⟩ := hin ⟨t,ht,rfl⟩
++    have hfin : C.run t≠pole := by rw [←he]; exact OnePoint.coe_ne_infty z
++    exact ((N4_5.continuousAt_value hfin).comp (N17_2Window.continuous_run C).continuousAt).continuousWithinAt
++  have hw0 : w 0=(p:ℂ) := by change value C.start=(p:ℂ); rw [h0]; rfl
++  have hw1 : w 1=(q:ℂ) := by change value C.finish=(q:ℂ); rw [h1]; rfl
++  have hco0 : ContinuousAt w 0 := by
++    apply (N4_5.continuousAt_value ?_).comp (N17_2Window.continuous_run C).continuousAt
++    change C.start≠pole
++    rw [h0]
++    exact OnePoint.coe_ne_infty _
++  have hco1 : ContinuousAt w 1 := by
++    apply (N4_5.continuousAt_value ?_).comp (N17_2Window.continuous_run C).continuousAt
++    change C.finish≠pole
++    rw [h1]
++    exact OnePoint.coe_ne_infty _
++  have hlim0 : Tendsto (a ∘ w) (𝓝[Ioo (0:ℝ) 1] 0) (𝓝 m) := by
++    apply hplim.comp
++    rw [tendsto_nhdsWithin_iff]
++    refine ⟨?_,mem_of_superset self_mem_nhdsWithin (fun t ht => hu (hwm ht))⟩
++    rw [←hw0]
++    exact hco0.tendsto.mono_left nhdsWithin_le_nhds
++  have hlim1 : Tendsto (a ∘ w) (𝓝[Ioo (0:ℝ) 1] 1) (𝓝 0) := by
++    apply hqlim.comp
++    rw [tendsto_nhdsWithin_iff]
++    refine ⟨?_,mem_of_superset self_mem_nhdsWithin (fun t ht => hu (hwm ht))⟩
++    rw [←hw1]
++    exact hco1.tendsto.mono_left nhdsWithin_le_nhds
++  have hcl : closure (Ioo (0:ℝ) 1)=unitInterval := closure_Ioo zero_ne_one
++  let b := extendFrom (Ioo (0:ℝ) 1) (a ∘ w)
++  have hbEq : EqOn b (a ∘ w) (Ioo 0 1) := extendFrom_extends (ha.1.comp hwc hwm)
++  have hb0 : b 0=m := extendFrom_eq (hcl.symm ▸ unitInterval.zero_mem) hlim0
++  have hb1 : b 1=0 := extendFrom_eq (hcl.symm ▸ unitInterval.one_mem) hlim1
++  have hbc : ContinuousOn b unitInterval := by
++    apply continuousOn_extendFrom (hcl.symm ▸ subset_rfl)
++    intro t ht
++    rcases eq_or_lt_of_le ht.1 with h|h
++    · subst t; exact ⟨m,hlim0⟩
++    rcases eq_or_lt_of_le ht.2 with h'|h'
++    · subst t; exact ⟨0,hlim1⟩
++    exact ⟨a (w t),((ha.1.comp hwc hwm) t ⟨h,h'⟩).tendsto⟩
++  have hbarg (t : ℝ) (ht : t∈Ioo 0 1) : ArgOf (b t) (deriv (localCoord F) (value (C.run t))) := by
++    rw [hbEq ht]
++    exact ha.2 _ (hwm ht)
++  have hh := (n4_2 U F p q C hU hu hF hI hH hp hq hc h0 h1 hin himage b hbc hb1 hbarg).1 horder
++  exact hb0.symm.trans hh
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2CrosscutComponent.lean b/IGBlueprint/Lib/N59_2CrosscutComponent.lean
+new file mode 100644
+index 0000000..9202a56
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CrosscutComponent.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N4_5
++import IGBlueprint.Lib.N17_2Window
++import Mathlib.Topology.Connected.LocallyConnected
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex Function
++namespace IGBlueprint.Lib.N59_2
++
++/-- A crosscut inside an open upper-half-plane comparison set selects one
++connected component containing the full endpoint half-disk collars. -/
++theorem crosscut_component_with_collars {O : Set ℂ} (hO : IsOpen O) (hOH : O⊆H)
++    {C : Curve} {x y εx εy : ℝ} (hx : C.start=realPt x) (hy : C.finish=realPt y)
++    (hxε : 0<εx) (hyε : 0<εy)
++    (hCx : ball (x:ℂ) εx∩H⊆O) (hCy : ball (y:ℂ) εy∩H⊆O)
++    (hC : C.openTrace⊆pt '' O) :
++    ∃ U : Set ℂ,IsRegion U ∧ U⊆O ∧ C.openTrace⊆pt '' U ∧
++      ball (x:ℂ) εx∩H⊆U ∧ ball (y:ℂ) εy∩H⊆U := by
++  let w := value ∘ C.run
++  let S := w '' Ioo (0:ℝ) 1
++  have hSO : S⊆O := by
++    rintro _ ⟨t,ht,rfl⟩
++    obtain ⟨z,hz,he⟩ := hC ⟨t,ht,rfl⟩
++    change value (C.run t)∈O
++    rw [←he]
++    exact hz
++  have hSc : ContinuousOn w (Icc 0 1) := by
++    intro t ht
++    have hfin : C.run t≠pole := by
++      rcases eq_or_lt_of_le ht.1 with h|h
++      · rw [←h,show C.run 0=C.start from rfl,hx]
++        exact OnePoint.coe_ne_infty _
++      rcases eq_or_lt_of_le ht.2 with h'|h'
++      · rw [h',show C.run 1=C.finish from rfl,hy]
++        exact OnePoint.coe_ne_infty _
++      obtain ⟨z,hz,he⟩ := hC ⟨t,⟨h,h'⟩,rfl⟩
++      rw [←he]
++      exact OnePoint.coe_ne_infty _
++    exact ((N4_5.continuousAt_value hfin).comp (N17_2Window.continuous_run C).continuousAt).continuousWithinAt
++  have hS : IsPreconnected S := isPreconnected_Ioo.image w (hSc.mono Ioo_subset_Icc_self)
++  let p := w (1/2)
++  have hpS : p∈S := ⟨1/2,by norm_num,rfl⟩
++  have hpO := hSO hpS
++  let U := connectedComponentIn O p
++  have hUo : IsOpen U := hO.connectedComponentIn
++  have hUc : IsConnected U := isConnected_connectedComponentIn_iff.2 hpO
++  have hUO : U⊆O := connectedComponentIn_subset _ _
++  have hSU : S⊆U := hS.subset_connectedComponentIn hpS hSO
++  have hCimage : C.openTrace⊆pt '' U := by
++    rintro _ ⟨t,ht,rfl⟩
++    obtain ⟨z,hz,he⟩ := hC ⟨t,ht,rfl⟩
++    have hfin : C.run t≠pole := by rw [←he]; exact OnePoint.coe_ne_infty z
++    exact ⟨w t,hSU ⟨t,ht,rfl⟩,N4_5.pt_value' hfin⟩
++  have hcl : closure (Ioo (0:ℝ) 1)=Icc 0 1 := closure_Ioo zero_ne_one
++  have hxS : (x:ℂ)∈closure S := by
++    have h0 : (0:ℝ)∈closure (Ioo 0 1) := by rw [hcl]; exact unitInterval.zero_mem
++    have hw0 : w 0=(x:ℂ) := by change value C.start=(x:ℂ); rw [hx]; rfl
++    rw [←hw0]
++    exact ((hSc 0 unitInterval.zero_mem).mono Ioo_subset_Icc_self).mem_closure_image h0
++  have hyS : (y:ℂ)∈closure S := by
++    have h1 : (1:ℝ)∈closure (Ioo 0 1) := by rw [hcl]; exact unitInterval.one_mem
++    have hw1 : w 1=(y:ℂ) := by change value C.finish=(y:ℂ); rw [hy]; rfl
++    rw [←hw1]
++    exact ((hSc 1 unitInterval.one_mem).mono Ioo_subset_Icc_self).mem_closure_image h1
++  have hcollar (r ε : ℝ) (hε : 0<ε) (hrS : (r:ℂ)∈closure S) (hrO : ball (r:ℂ) ε∩H⊆O) :
++      ball (r:ℂ) ε∩H⊆U := by
++    obtain ⟨z,hzB,hzS⟩ := mem_closure_iff.1 hrS _ isOpen_ball (mem_ball_self hε)
++    have hz : z∈ball (r:ℂ) ε∩H := ⟨hzB,hOH (hSO hzS)⟩
++    have hc : IsPreconnected (ball (r:ℂ) ε∩H) := ((convex_ball _ _).inter (convex_halfSpace_gt Complex.imLm.isLinear 0)).isPreconnected
++    have h1 := hc.subset_connectedComponentIn hz hrO
++    rw [←connectedComponentIn_eq (hSU hzS)] at h1
++    exact h1
++  exact ⟨U,⟨hUo,hUc⟩,hUO,hCimage,hcollar x εx hxε hxS hCx,hcollar y εy hyε hyS hCy⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ReflectedCompactImage.lean b/IGBlueprint/Lib/N59_2ReflectedCompactImage.lean
+new file mode 100644
+index 0000000..419b625
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ReflectedCompactImage.lean
+@@ -0,0 +1,107 @@
++import IGBlueprint.Lib.N59_2VerticalImage
++import IGBlueprint.Lib.N28_3MobiusRescaled
++import Mathlib.Analysis.Complex.CauchyIntegral
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric Function
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++/-- Thin-strip rescalings of a regular real holomorphic chart send a
++compact profile into a common compact interior region. -/
++theorem reflected_chart_compact_image {G : ℂ→ℂ} {O K : Set ℂ} {J : Set ℝ}
++    (hO : IsOpen O) (hG : DifferentiableOn ℂ G O) (hK : IsCompact K) (hKH : K⊆H)
++    (hJ : IsOpen J) (hbase : ∀ z∈K,(z.re:ℂ)∈O)
++    (hreal : ∀ z∈K,(G (z.re:ℂ)).im=0)
++    (hpos : ∀ z∈K,0<(deriv G (z.re:ℂ)).re)
++    (hJmap : ∀ z∈K,(G (z.re:ℂ)).re∈J) :
++    ∃ r₀>0,∃ L : Set ℂ,IsCompact L ∧ L⊆H ∧ Complex.re '' L⊆J ∧
++      ∀ (r : ℝ) (hr : r∈Ioc 0 r₀),MapsTo
++        (fun z => verticalScale r⁻¹ (inv_ne_zero hr.1.ne') (G (verticalScale r hr.1.ne' z))) K L := by
++  by_cases hne : K.Nonempty
++  · have hD := (hG.deriv hO).continuousOn
++    let W := O∩{z : ℂ | 0<(deriv G z).re}∩{z : ℂ | (G z).re∈J}
++    have hW₁ : IsOpen (O∩{z : ℂ | 0<(deriv G z).re}) :=
++      (Complex.continuous_re.continuousOn.comp hD (mapsTo_univ _ _)).isOpen_inter_preimage hO isOpen_Ioi
++    have hW : IsOpen W := (Complex.continuous_re.continuousOn.comp hG.continuousOn (mapsTo_univ _ _)).mono inter_subset_left |>.isOpen_inter_preimage hW₁ hJ
++    let U := restoreHeight ⁻¹' W
++    have hU : IsOpen U := hW.preimage contDiff_restoreHeight.continuous
++    have hU0 : ({0}:Set ℝ)×ˢK⊆U := by
++      rintro ⟨t,z⟩ ⟨ht,hz⟩
++      have ht' : t=0 := ht
++      subst t
++      have he : restoreHeight (0,z)=(z.re:ℂ) := by apply Complex.ext <;> simp
++      change restoreHeight (0,z)∈W
++      rw [he]
++      exact ⟨⟨hbase z hz,hpos z hz⟩,hJmap z hz⟩
++    obtain ⟨V,N,hV,hN,hV0,hNK,hVN⟩ := generalized_tube_lemma isCompact_singleton hK hU hU0
++    obtain ⟨δ,hδ,hδV⟩ := Metric.mem_nhds_iff.1 (hV.mem_nhds (hV0 (mem_singleton 0)))
++    let r₀ := δ/2
++    have hr₀ : 0<r₀ := by dsimp [r₀]; positivity
++    let S := Icc 0 r₀×ˢK
++    have hSU : S⊆U := by
++      rintro ⟨t,z⟩ ⟨ht,hz⟩
++      apply hVN
++      refine ⟨hδV ?_,hNK hz⟩
++      rw [mem_ball,Real.dist_eq,sub_zero,abs_of_nonneg ht.1]
++      dsimp [r₀] at ht
++      linarith [ht.2]
++    let T := restoreHeight '' S
++    have hT : IsCompact T := (isCompact_Icc.prod hK).image contDiff_restoreHeight.continuous
++    have hTW : T⊆W := image_subset_iff.2 hSU
++    have hTO : T⊆O := fun z hz => (hTW hz).1.1
++    have hTne : T.Nonempty := by obtain ⟨z,hz⟩ := hne; exact ⟨restoreHeight (0,z),⟨(0,z),⟨⟨le_rfl,hr₀.le⟩,hz⟩,rfl⟩⟩
++    obtain ⟨v,hv,hvmin⟩ := hT.exists_isMinOn hTne
++      (Complex.continuous_re.continuousOn.comp (hD.mono hTO) (mapsTo_univ _ _))
++    let m := (deriv G v).re
++    have hm : 0< m := (hTW hv).1.2
++    obtain ⟨B,hB⟩ := (hT.image_of_continuousOn (hD.mono hTO)).isBounded.exists_norm_le
++    let M := max B 1
++    have hM : 0<M := zero_lt_one.trans_le (le_max_right _ _)
++    obtain ⟨z₀,hz₀,hzmin⟩ := hK.exists_isMinOn hne Complex.continuous_im.continuousOn
++    obtain ⟨z₁,hz₁,hzmax⟩ := hK.exists_isMaxOn hne Complex.continuous_im.continuousOn
++    have hz₀pos : 0<z₀.im := hKH hz₀
++    let R := (Complex.re ∘ G) '' T
++    have hR : IsCompact R := hT.image_of_continuousOn (Complex.continuous_re.continuousOn.comp (hG.continuousOn.mono hTO) (mapsTo_univ _ _))
++    have hRJ : R⊆J := by rintro _ ⟨z,hz,rfl⟩; exact (hTW hz).2
++    let L := (fun p : ℝ×ℝ => (p.1:ℂ)+(p.2:ℝ)*I) '' (R×ˢIcc (m*z₀.im) (M*z₁.im))
++    have hL : IsCompact L := (hR.prod isCompact_Icc).image (by fun_prop)
++    refine ⟨r₀,hr₀,L,hL,?_,?_,?_⟩
++    · rintro _ ⟨⟨a,b⟩,⟨ha,hb⟩,rfl⟩
++      change 0<((a:ℂ)+(b:ℝ)*I).im
++      simpa using (mul_pos hm hz₀pos).trans_le hb.1
++    · rintro _ ⟨_,⟨⟨a,b⟩,⟨ha,hb⟩,rfl⟩,rfl⟩
++      simpa using hRJ ha
++    · intro r hr z hz
++      have hseg (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : (z.re:ℂ)+(t*(r*z.im):ℝ)*I∈T := by
++        have he : restoreHeight (t*r,z)=(z.re:ℂ)+(t*(r*z.im):ℝ)*I := by apply Complex.ext <;> simp [mul_assoc]
++        rw [←he]
++        exact ⟨(t*r,z),⟨⟨mul_nonneg ht.1 hr.1.le,(mul_le_of_le_one_left hr.1.le ht.2).trans hr.2⟩,hz⟩,rfl⟩
++      have hbounds := vertical_image_height_bounds (mul_nonneg hr.1.le (hKH hz).le) (hreal z hz)
++        (fun t ht => (hG _ (hTO (hseg t ht))).differentiableAt (hO.mem_nhds (hTO (hseg t ht))))
++        (m:=m) (M:=M) (fun t ht => ⟨hvmin (hseg t ht),
++          (Complex.re_le_norm _).trans ((hB _ (mem_image_of_mem _ (hseg t ht))).trans (le_max_left _ _))⟩)
++      have hw : verticalScale r hr.1.ne' z=(z.re:ℂ)+(r*z.im:ℝ)*I := by apply Complex.ext <;> simp
++      let w := G (verticalScale r hr.1.ne' z)
++      have hwT : verticalScale r hr.1.ne' z∈T := by rw [hw]; simpa using hseg 1 unitInterval.one_mem
++      have hRmem : w.re∈R := ⟨_,hwT,rfl⟩
++      have hb' : m*z₀.im≤r⁻¹*w.im ∧ r⁻¹*w.im≤M*z₁.im := by
++        have hb0 : m*(r*z.im)≤w.im ∧ w.im≤M*(r*z.im) := by simpa only [w,hw] using hbounds
++        constructor
++        · have hh := mul_le_mul_of_nonneg_left hb0.1 (inv_nonneg.2 hr.1.le)
++          have he : r⁻¹*(m*(r*z.im))=m*z.im := by field_simp [hr.1.ne']
++          rw [he] at hh
++          exact (mul_le_mul_of_nonneg_left (hzmin hz) hm.le).trans hh
++        · have hh := mul_le_mul_of_nonneg_left hb0.2 (inv_nonneg.2 hr.1.le)
++          have he : r⁻¹*(M*(r*z.im))=M*z.im := by field_simp [hr.1.ne']
++          rw [he] at hh
++          exact hh.trans (mul_le_mul_of_nonneg_left (hzmax hz) hM.le)
++      refine ⟨(w.re,r⁻¹*w.im),⟨hRmem,hb'⟩,?_⟩
++      change (w.re:ℂ)+(r⁻¹*w.im:ℝ)*I=verticalScale r⁻¹ (inv_ne_zero hr.1.ne') w
++      apply Complex.ext <;> simp
++  · refine ⟨1,zero_lt_one,∅,isCompact_empty,empty_subset _,by simp,?_⟩
++    intro r hr z hz
++    exact (hne ⟨z,hz⟩).elim
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ReflectedDerivatives.lean b/IGBlueprint/Lib/N59_2ReflectedDerivatives.lean
+new file mode 100644
+index 0000000..46ecaff
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ReflectedDerivatives.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N59_2VerticalBounds
++import IGBlueprint.Lib.N59_2VerticalImaginary
++import Mathlib.Analysis.Calculus.Deriv.Star
++import Mathlib.Analysis.Complex.CauchyIntegral
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex Function
++open scoped ContDiff
++open ComplexConjugate
++namespace IGBlueprint.Lib.N59_2
++open N28_3
++
++/-- Every complex derivative of a reflected holomorphic function is
++again reflected on the same real-centered disk. -/
++theorem iteratedDeriv_reflected {F : ℂ→ℂ} {x ε : ℝ}
++    (hF : ∀ z∈ball (x:ℂ) ε,F (conj z)=conj (F z)) (n : ℕ) :
++    ∀ z∈ball (x:ℂ) ε,iteratedDeriv n F (conj z)=conj (iteratedDeriv n F z) := by
++  induction n with
++  | zero => simpa using hF
++  | succ n ih =>
++    intro z hz
++    let f := iteratedDeriv n F
++    have he : (conj ∘ f ∘ conj) =ᶠ[𝓝 z] f := by
++      filter_upwards [isOpen_ball.eventually_mem hz] with w hw
++      simp only [Function.comp_apply]
++      change conj (iteratedDeriv n F (conj w)) = iteratedDeriv n F w
++      rw [ih w hw,conj_conj]
++    have hh := he.deriv_eq
++    rw [deriv_conj_conj] at hh
++    rw [iteratedDeriv_succ]
++    change deriv f (conj z)=conj (deriv f z)
++    have hh' := congrArg conj hh
++    simpa only [Function.comp_apply,conj_conj] using hh'
++
++/-- Uniform derivative bounds for a reflected chart on any compact set
++containing the relevant vertical segments. -/
++theorem reflected_rescaled_derivative_uniform {F : ℂ→ℂ} {x ε : ℝ}
++    (hF : DifferentiableOn ℂ F (ball (x:ℂ) ε))
++    (href : ∀ z∈ball (x:ℂ) ε,F (conj z)=conj (F z))
++    {L K : Set ℂ} (hL : IsCompact L) (hK : IsCompact K)
++    (hKb : K⊆ball (x:ℂ) ε) {r₀ : ℝ} (hr₀ : r₀≤1)
++    (hvert : ∀ r∈Ioc 0 r₀,∀ z∈L,∀ t∈Icc (0:ℝ) 1,
++      (z.re:ℂ)+(t*(r*z.im):ℝ)*I∈K) (n : ℕ) :
++    ∃ M : ℝ,0≤M ∧ ∀ (r : ℝ) (hr : r∈Ioc 0 r₀),∀ z∈L,
++      ‖iteratedFDeriv ℝ n (fun w => verticalScale r⁻¹ (inv_ne_zero hr.1.ne') (F (verticalScale r hr.1.ne' w))) z‖≤M := by
++  have hd (j : ℕ) : DifferentiableOn ℂ (iteratedDeriv j F) (ball (x:ℂ) ε) := by
++    induction j with
++    | zero => simpa using hF
++    | succ j ih => rw [iteratedDeriv_succ]; exact ih.deriv isOpen_ball
++  obtain ⟨B,hB⟩ := (hK.image_of_continuousOn ((hd n).continuousOn.mono hKb)).isBounded.exists_norm_le
++  obtain ⟨C,hC⟩ := (hK.image_of_continuousOn ((hd (n+1)).continuousOn.mono hKb)).isBounded.exists_norm_le
++  obtain ⟨D,hD⟩ := hL.isBounded.exists_norm_le
++  let A := max 0 (max B C)
++  have hA : 0≤A := le_max_left _ _
++  refine ⟨(2:ℝ)^n*A*(1+max D 0),by positivity,?_⟩
++  intro r hr z hz
++  have hh : verticalScale r hr.1.ne' z=(z.re:ℂ)+(r*z.im:ℝ)*I := by apply Complex.ext <;> simp
++  have hzK : verticalScale r hr.1.ne' z∈K := by rw [hh]; simpa using hvert r hr z hz 1 unitInterval.one_mem
++  have hz0 : (z.re:ℂ)∈K := by simpa using hvert r hr z hz 0 unitInterval.zero_mem
++  have hreal : (iteratedDeriv n F (z.re:ℂ)).im=0 := by
++    have he := iteratedDeriv_reflected href n _ (hKb hz0)
++    simp only [conj_ofReal] at he
++    have hi := congrArg Complex.im he
++    simp only [conj_im] at hi
++    linarith
++  have him := imaginary_vertical_bound (G:=iteratedDeriv n F) (x:=z.re) (y:=r*z.im) (M:=A) hreal
++    (fun t ht => (hd n _ (hKb (hvert r hr z hz t ht))).differentiableAt (isOpen_ball.mem_nhds (hKb (hvert r hr z hz t ht))))
++    (fun t ht => by rw [←iteratedDeriv_succ]; exact (hC _ (mem_image_of_mem _ (hvert r hr z hz t ht))).trans (le_max_right B C |>.trans (le_max_right 0 _)))
++  have him' : |(iteratedDeriv n F (verticalScale r hr.1.ne' z)).im|≤r*A*|z.im| := by
++    rw [hh]
++    rw [abs_mul,abs_of_pos hr.1] at him
++    nlinarith [him]
++  have hnorm : ‖iteratedDeriv n F (verticalScale r hr.1.ne' z)‖≤A :=
++    (hB _ (mem_image_of_mem _ hzK)).trans ((le_max_left B C).trans (le_max_right 0 _))
++  have hF' : ContDiffAt ℂ n F (verticalScale r hr.1.ne' z) :=
++    ((hF.analyticOnNhd isOpen_ball) _ (hKb hzK)).contDiffAt
++  have hbound := rescaled_chart_derivative_bound hr.1 (hr.2.trans hr₀) hA z n hF' hnorm him'
++  exact hbound.trans (mul_le_mul_of_nonneg_left (by linarith [(abs_im_le_norm z).trans ((hD z hz).trans (le_max_left D 0))]) (by positivity))
++
++end IGBlueprint.Lib.N59_2

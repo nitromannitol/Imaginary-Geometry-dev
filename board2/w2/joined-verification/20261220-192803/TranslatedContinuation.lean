@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N59_2TranslatedContinuation
+#print axioms IGBlueprint.Lib.N59_2.translate_continuation_into_half
+#print axioms IGBlueprint.Lib.N59_2.translated_far_endpoint

@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.simple_join_trace' depends on axioms: [propext, Classical.choice, Quot.sound]

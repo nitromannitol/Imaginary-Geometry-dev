@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CommonAmbientRetainedReader
+#print axioms IGBlueprint.Lib.N22_1.common_ambient_retained_reader_of_projection

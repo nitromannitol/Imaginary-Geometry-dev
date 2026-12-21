@@ -1,0 +1,14 @@
+worker	commit	parent	files	subject
+w1	0e62e9f2c33fbe9c690dbe8d80e1937e3de32747	3d4911e8cc3318c7c9d1d9a970acc71c33345ec7	6	Prove exact physical field sewing, covariance asymptotics and measurable cut transport.
+w1	8dc98821a29b2717f99907b07c45f573fbf50f50	0e62e9f2c33fbe9c690dbe8d80e1937e3de32747	6	Determine infinite-lifetime disk joint laws from the stopped martingale and conditional characters.
+w1	0256a14c585da8675def9c2d6061ab8c6ab3aeab	8dc98821a29b2717f99907b07c45f573fbf50f50	8	Prove full disk kernel turn equivariance and recovery of normalized plane rays from cut histories.
+w1	5a2f9d146768628493396723d2a7ffff2e98c6f9	0256a14c585da8675def9c2d6061ab8c6ab3aeab	12	Verify physical cut characters, Borel plane recovery and extension of compatible field restrictions.
+w2	7013dbd843c65ec29bcaa52c8dc873b7baa5a6ca	344e495ac67817a5381660d3d7b9474770d068b4	11	Identify the terminal conditional mean and transport stopped stochastic integrals across the capacity clock.
+w2	63a2fdd0c591ae852a6d92011a202e519b3f84b1	7013dbd843c65ec29bcaa52c8dc873b7baa5a6ca	4	Prove the full closed-record conditional Gaussian law and equivalent active field means
+w2	09bf7a696a4b836d0ef05d96b2b287d21a038619	66c23fa361eab204b82f362283ac0c218f84cfd9	3	Identify the protected pointwise stochastic integral and its spatial version
+w2	f99bb6f18f056f09f4c489b2754fc3fb909d7ee4	09bf7a696a4b836d0ef05d96b2b287d21a038619	6	Prove bounded Poisson discrepancy integration and common-clock mean comparison
+w3	9a7f46df20cb628d9004c6caf1ff9cf2b9c7639f	cc35ffce1cf6be3ef619157a9a2241a722edce68	5	Make the ordinary pasted geometry and normalized cell reads jointly Borel
+w3	def50b6e347300bc1624ec019158ae222b426193	9a7f46df20cb628d9004c6caf1ff9cf2b9c7639f	4	Prove both actual conditional field laws agree on the common complement
+w3	1b4161a3682bf970f966775a606f5d50fbfd017d	def50b6e347300bc1624ec019158ae222b426193	3	Prove equality of the full actual sampled laws from their path pair marginals
+w3	d93f19e6a726710b94c2b3d2e072b3670cb23b07	1b4161a3682bf970f966775a606f5d50fbfd017d	13	Narrow the actual two-path field and record dependencies
+w3	42233b3ff9cd248192f2afeb7250360d383c035c	d93f19e6a726710b94c2b3d2e072b3670cb23b07	2	Prove the frozen two-angle conditional reads modulo reviewed externals

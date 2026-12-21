@@ -1,0 +1,18 @@
+lq: slot 3 13:33Z cap 24G threads 2: build in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (build in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-133318-1257851-lean.log
+IGBlueprint.Lib.N28_3ReplicaFamily
+warning: IGBlueprint/Lib/N24_4PhaseExtend.lean:16:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N24_4.integral_error`:
+  [IsProbabilityMeasure P]
+  hA
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] hA in theorem ...
+
+error: IGBlueprint/Lib/N28_3ReplicaFamily.lean:71:8: Unknown identifier `points_top`
+error: IGBlueprint/Lib/N28_3ReplicaFamily.lean:84:57: Unknown identifier `points_top`
+error: IGBlueprint/Lib/N28_3ReplicaFamily.lean:84:12: unsolved goals
+p : Seed
+hp : p.good
+Q : Kernel (WPField p.r) PlaneRay
+inst✝ : IsMarkovKernel Q
+hQ : Given (entrance p) Prod.snd Prod.fst ⇑Q
+error: build failed

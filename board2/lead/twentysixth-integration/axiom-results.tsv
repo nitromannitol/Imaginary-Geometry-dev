@@ -1,0 +1,23 @@
+theorem	axioms	log
+IGBlueprint.Lib.N29_4.bounded_bracket_version	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.capContinuous_of_flat	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.stopped_driver_flat	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.first_moment_bound	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.martingale_flat_of_bracket	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.observedExtent_eq	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.measurable_observedExtent	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.ae_ordinary_capacity_driver	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.tendstoInMeasure_zero_of_integral_sq	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.tendstoInMeasure_quadError_variation	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.tendstoInMeasure_weighted_quadError	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.integral_quadError_sq_le_variation	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N29_4.tendsto_integral_quadError_sq_variation	propext,
+ Classical.choice,
+ Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.image_order	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.initial_value	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.initial_normalized	propext,
+ Classical.choice,
+ Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N4_1.ProtectedChartGeometry.image_sle	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log
+IGBlueprint.Lib.N4_1.canonical_image_sampling	propext, Classical.choice, Quot.sound	1220-082558-533579-lean.log

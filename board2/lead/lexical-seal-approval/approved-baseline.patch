@@ -1,0 +1,87 @@
+diff --git a/IGBlueprint/CommonGate.lean b/IGBlueprint/CommonGate.lean
+index 0dd9d652..00e156e3 100644
+--- a/IGBlueprint/CommonGate.lean
++++ b/IGBlueprint/CommonGate.lean
+@@ -17,7 +17,7 @@ structure Sheet where
+ 
+ namespace Sheet
+ 
+-def over (l : Sheet) (O : Window) :=
++def «over» (l : Sheet) (O : Window) :=
+   DifferentiableOn ℂ l.log (points O) ∧ ∀ w ∈ points O, Complex.exp (l.log w) = w-l.z
+ 
+ def insertion (l : Sheet) (p : Seed) (w : ℂ) :=
+diff --git a/IGBlueprint/Profiles.lean b/IGBlueprint/Profiles.lean
+index 38f31e49..0a07d0ea 100644
+--- a/IGBlueprint/Profiles.lean
++++ b/IGBlueprint/Profiles.lean
+@@ -38,7 +38,7 @@ def valid (u : Wall) : Prop := StrictMono u.pos ∧ ∀ i, 0 < u.pos i
+ def top (u : Wall) := u.bottom + ∑ i, u.diff i
+ def val (u : Wall) (r : ℝ) := u.bottom + ∑ i, if u.pos i ≤ r then u.diff i else 0
+ def prior (u : Wall) (r : ℝ) := u.bottom + ∑ i, if u.pos i < r then u.diff i else 0
+-def over (u : Wall) (y : ℝ) := u.val (stripPos y)
++def «over» (u : Wall) (y : ℝ) := u.val (stripPos y)
+ def bounded (u : Wall) (n : ℕ) (B : ℝ) : Prop :=
+   u.steps.length ≤ n ∧ ∀ r, 0 ≤ r → |u.val r| ≤ B
+ 
+@@ -110,7 +110,7 @@ def turned (p : Profile) : Profile :=
+   ⟨fun s => (p.wall s.opp).flip,p.one.map Side.opp,p.r⟩
+ 
+ def wallHeight (p : Profile) (k : ℝ) (s : Side) (y : ℝ) :=
+-  s.sign * (lp k + lam k * (p.wall s).over y)
++  s.sign * (lp k + lam k * (p.wall s).«over» y)
+ 
+ def wallWeights (p : Profile) (k : ℝ) (f : ℝ → ℝ) (s : Side) :=
+   if p.required s then ((p.wall s).change fun x => avoid k + f x).marks s else [(0,p.r)]
+diff --git a/IGBlueprint/RegularStarts.lean b/IGBlueprint/RegularStarts.lean
+index f3d0ae66..ffcf4cdd 100644
+--- a/IGBlueprint/RegularStarts.lean
++++ b/IGBlueprint/RegularStarts.lean
+@@ -77,10 +77,10 @@ def continuation {U : Window} (a : OffRay) (p : Seed) (u : ℂ) (v : ℝ) (h : F
+   let w := Complex.exp u
+   a.maximal U u ∧
+   (∀ d : TravelDisk, d.allowed U → w ∈ points d.inside →
+-    ∀ l : Sheet, l.z = 0 → l.over d.collar → l.log w = u →
++    ∀ l : Sheet, l.z = 0 → l.«over» d.collar → l.log w = u →
+       ∃ t > 0, a.front t = d.read p w v l h) ∧
+   ∀ t > 0, ∃ (d : TravelDisk) (l : Sheet) (z : ℂ),
+-    d.allowed U ∧ ratPoint z ∧ z ∈ points d.inside ∧ l.z = 0 ∧ l.over d.collar ∧
++    d.allowed U ∧ ratPoint z ∧ z ∈ points d.inside ∧ l.z = 0 ∧ l.«over» d.collar ∧
+     ∃ s r i j, 0 < s ∧ s < t ∧ t < r ∧
+       (∀ m ∈ Icc s r, a.pos m ∈ points d.inside ∧ l.log (a.pos m) = a.u m) ∧
+       0 < i ∧ i < j ∧ j < 1 ∧ a.piece s r = (d.read p z v l h).part i j
+diff --git a/IGBlueprint/S27Common.lean b/IGBlueprint/S27Common.lean
+index d69b7cd8..e4ecf8b3 100644
+--- a/IGBlueprint/S27Common.lean
++++ b/IGBlueprint/S27Common.lean
+@@ -13,7 +13,7 @@ def OnSheet {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (k : ℝ)
+     (b : Background) (p : Seed) (θ : ℝ) (h : Ω → Fld b.U) (γ : Ω → Ray)
+     (O : Window) (l : Sheet) :=
+   p.good ∧ p.q = k ∧ b.fits p ∧ HasLawOn P h b.law ∧ RaySample b p P l.z θ h γ ∧
+-    O ≤ b.U ∧ l.over O
++    O ≤ b.U ∧ l.«over» O
+ 
+ /-- 27.5. The common field is tested after choosing actual argument
+ sheets. Positive parameters specify visits. The signed rule includes
+diff --git a/IGBlueprint/S28Returns.lean b/IGBlueprint/S28Returns.lean
+index 454db149..70256037 100644
+--- a/IGBlueprint/S28Returns.lean
++++ b/IGBlueprint/S28Returns.lean
+@@ -24,7 +24,7 @@ def helperAt {U : Window} (h : Fld U) (γ : Ray) (p : Seed) (θ s : ℝ)
+   let β := θ + j*p.r/p.σ
+   ∃ (V O : Window) (l : Sheet) (i : ℕ),
+     Greenian V ∧ IsConnected (points V) ∧ insideCompactly V U ∧
+-    insideCompactly O V ∧ IsConnected (points O) ∧ l.z = 0 ∧ l.over V ∧
++    insideCompactly O V ∧ IsConnected (points O) ∧ l.z = 0 ∧ l.«over» V ∧
+     l.marked U γ s j ∧ z i ∈ points O ∧
+     ∃ y ∈ B V (z i) β,
+       let c := Passage.ray V (z i) y.1 p.q β
+@@ -49,7 +49,7 @@ theorem n28_2 (p : Seed) (hp : p.good) (hk : p.q < 4) (hc : p.ρ < avoid p.q) :
+     ∀ {Ω : Type} [MeasurableSpace Ω] (b : Background) (P : Measure Ω)
+       (θ : Fin 2 → ℝ) (h : Ω → Fld b.U) (γ : Ω → Fin 2 → Ray),
+       RayFamily b p P (fun _ => 0) θ h γ →
+-      ∀ (O : Window) (l : Sheet), O ≤ b.U → l.z = 0 → l.over O →
++      ∀ (O : Window) (l : Sheet), O ≤ b.U → l.z = 0 → l.«over» O →
+       ∀ T, Typical p.q T →
+       ∀ᵐ x ∂P, ∀ (m n : ℤ) (s t : ℝ),
+         let a := Passage.fromRay b.U 0 (γ x 0) p (θ 0) m

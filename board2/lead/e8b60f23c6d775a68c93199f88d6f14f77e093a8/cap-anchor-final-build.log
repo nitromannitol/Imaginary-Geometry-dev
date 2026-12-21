@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 112G, need 20G) 01:53Z
+lq: slot 2 01:53Z cap 16G threads 2: build IGBlueprint.Lib.N4_1CapAnchor in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N4_1CapAnchor in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-015309-3746766-lean.log
+Build completed successfully (18328 jobs).

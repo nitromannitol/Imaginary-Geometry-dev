@@ -1,0 +1,12 @@
+'IGBlueprint.Lib.N22_1.SeamCollarData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.exists_seam_collar_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.anchor_in_collar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.anchor_disjoint_germ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.inner_retained_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.exterior_retained_split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.retained_exterior_orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.abs_ψ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.abs_θ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.SeamCollarData.transition_swap' depends on axioms: [propext, Classical.choice, Quot.sound]

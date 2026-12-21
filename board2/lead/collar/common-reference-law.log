@@ -1,0 +1,8 @@
+lq: slot 3 09:44Z cap 16G threads 2: env lean ../../board2/lead/collar/CommonReferenceLawTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/CommonReferenceLawTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-094402-702446-lean.log
+../../board2/lead/collar/CommonReferenceLawTrial.lean:16:79: error: unsolved goals
+case e_left.fst
+w : Word
+nL nR : ℕ
+hL : nL ≤ List.length w.left
+hR : nR ≤ List.length w.right

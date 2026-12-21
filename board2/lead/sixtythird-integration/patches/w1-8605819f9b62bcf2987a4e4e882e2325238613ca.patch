@@ -1,0 +1,536 @@
+commit 8605819f9b62bcf2987a4e4e882e2325238613ca
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:38:09 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:38:09 2026 -0500
+
+    Verify collar geometry, stopped Itô localization and resample recovery.
+
+diff --git a/IGBlueprint/Lib/N22_1CenterExpIntegrable.lean b/IGBlueprint/Lib/N22_1CenterExpIntegrable.lean
+new file mode 100644
+index 0000000..6dbd297
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CenterExpIntegrable.lean
+@@ -0,0 +1,61 @@
++import IGBlueprint.Lib.N21_3ConditionalVariance
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++import Mathlib.Probability.Kernel.Composition.IntegralCompProd
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3
++
++/-- On a finite early-center restriction, bounded conditional centers
++and variances imply the required exponential integrability of the actual
++field evaluation. -/
++theorem exp_integrable_of_bounded_gaussian_given {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
++    {P : Measure Ω} [IsProbabilityMeasure P] {H : Ω→X} (hH : Measurable H)
++    {Y : Ω→ℝ} (K : Kernel X ℝ) [IsMarkovKernel K] (h : Given P H Y K)
++    {N : Ω→ℝ} {v : Ω→ℝ≥0} {C D : ℝ} (hC : 0≤C) (hD : 0≤D)
++    (hG : ∀ᵐ x∂P,K (H x)=gaussianReal (N x) (v x))
++    (hB : ∀ᵐ x∂P,|N x|≤C ∧ (v x:ℝ)≤D) (a : ℝ) :
++    Integrable (fun x=>Real.exp (a*Y x)) P := by
++  let μ := P.map H
++  let f (y : ℝ) := Real.exp (a*y)
++  have hf : StronglyMeasurable f := (Real.continuous_exp.comp (continuous_const.mul continuous_id)).stronglyMeasurable
++  have hKInt : ∀ᵐ z∂μ,Integrable f (K z) := by
++    apply (ae_map_iff hH.aemeasurable (ProbabilityTheory.measurableSet_integrable (κ:=K) hf)).2
++    filter_upwards [hG] with x hx
++    change Integrable f (K (H x))
++    rw [hx]
++    exact integrable_exp_mul_gaussianReal (μ:=N x) (v:=v x) a
++  let M (z : X) := ∫ y,‖f y‖∂K z
++  have hm : Measurable M := hf.norm.integral_kernel.measurable
++  have hMb : ∀ᵐ z∂μ,‖M z‖≤Real.exp (|a| * C+D*a^2/2) := by
++    apply (ae_map_iff hH.aemeasurable (measurableSet_le hm.norm measurable_const)).2
++    filter_upwards [hG,hB] with x hx hb
++    change ‖∫ y,‖Real.exp (a*y)‖∂K (H x)‖≤Real.exp (|a| * C+D*a^2/2)
++    rw [hx]
++    simp_rw [Real.norm_of_nonneg (Real.exp_pos _).le]
++    change ‖mgf id (gaussianReal (N x) (v x)) a‖≤_
++    rw [mgf_id_gaussianReal,Real.norm_of_nonneg (Real.exp_pos _).le]
++    apply Real.exp_le_exp.2
++    have h1 : N x*a≤|a| * C := by
++      calc N x*a≤|N x*a| := le_abs_self _
++           _=|a| * |N x| := by rw [abs_mul,mul_comm]
++           _≤_ := mul_le_mul_of_nonneg_left hb.1 (abs_nonneg _)
++    have h2 := mul_le_mul_of_nonneg_right hb.2 (sq_nonneg a)
++    linarith
++  have hMi : Integrable M μ := Integrable.of_bound hm.aestronglyMeasurable _ hMb
++  have hi : Integrable (f∘(Prod.snd : X×ℝ→ℝ)) (μ ⊗ₘ K) :=
++    (Measure.integrable_compProd_iff (hf.comp_measurable measurable_snd).aestronglyMeasurable).2 ⟨hKInt,hMi⟩
++  have hpair : P.map (fun x=>(H x,Y x))=μ ⊗ₘ K := by
++    apply Measure.ext_prod
++    intro A B hA hB
++    rw [Measure.map_apply_of_aemeasurable (hH.aemeasurable.prodMk h.2.1) (hA.prod hB),
++      Measure.compProd_apply_prod hA hB,setLIntegral_map hA (K.measurable_coe hB) hH]
++    exact h.2.2.2.2 A B hA hB
++  rw [←hpair] at hi
++  exact (integrable_map_measure (hf.comp_measurable measurable_snd).aestronglyMeasurable
++    (hH.aemeasurable.prodMk h.2.1)).1 hi
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CollarGeometry.lean b/IGBlueprint/Lib/N22_1CollarGeometry.lean
+new file mode 100644
+index 0000000..45fc52c
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CollarGeometry.lean
+@@ -0,0 +1,108 @@
++import IGBlueprint.Lib.N22_1CollarWindows
++import IGBlueprint.Lib.N22_1AdmissibleBall
++import Mathlib.Topology.Order.IntermediateValue
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric TopologicalSpace
++open LQGMetric LQGMetric.Blueprint
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Every positive-width collar of a nonempty compact set has an
++actual nonempty open observation window. -/
++theorem collarWindow_nonempty {K : Set ℂ} (hK : IsCompact K) (hKne : K.Nonempty)
++    {a b : ℝ} (ha : 0 < a) (hab : a < b) : (points (collarWindow K a b)).Nonempty := by
++  obtain ⟨x,hx⟩ := hKne
++  have hKne : K.Nonempty := ⟨x,hx⟩
++  obtain ⟨R,hR⟩ := hK.isBounded.subset_closedBall (0:ℂ)
++  let r := max R 0
++  let y : ℂ := ((r+b+1:ℝ):ℂ)
++  have hy : b+1 ≤ infDist y K := by
++    apply (le_infDist hKne).2
++    intro z hz
++    have hz' := mem_closedBall_zero_iff.1 (hR hz)
++    have hyn : ‖y‖=r+b+1 := by
++      rw [show y=((r+b+1:ℝ):ℂ) from rfl,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg]
++      have := le_max_right R 0
++      linarith
++    have ht : ‖y‖≤dist y z+‖z‖ := by
++      rw [dist_eq_norm]
++      calc ‖y‖=‖y-z+z‖ := by rw [sub_add_cancel]
++           _≤‖y-z‖+‖z‖ := norm_add_le _ _
++    rw [hyn] at ht
++    have := le_max_left R 0
++    linarith
++  have hxm : infDist x K=0 := infDist_zero_of_mem hx
++  let m := (a+b)/2
++  have ham : a < m := by dsimp [m];linarith
++  have hmb : m < b := by dsimp [m];linarith
++  have hm : m ∈ Icc (infDist x K) (infDist y K) := by rw [hxm];exact ⟨by linarith,by linarith⟩
++  obtain ⟨z,hz⟩ := intermediate_value_univ x y (continuous_infDist_pt (s:=K)) hm
++  change infDist z K=m at hz
++  refine ⟨z,?_,?_⟩
++  · apply (mem_thickening_iff_infDist_lt hKne).2
++    rw [hz]
++    exact hmb
++  · intro h
++    have h' := cthickening_subset_thickening' (by linarith : 0 < m) ham K h
++    have hh := (mem_thickening_iff_infDist_lt hKne).1 h'
++    rw [hz] at hh
++    exact (lt_irrefl m) hh
++
++/-- The open complement of a thinner collar is admissible by any
++omitted ball, and its thin germ neighborhood fits in the larger collar. -/
++theorem collar_germ_geometry {K : Set ℂ} (hK : IsCompact K) (hKne : K.Nonempty)
++    {a b c d ε : ℝ} (ha : 0 < a) (hab : a < b) (hbc : b < c)
++    (hcd : c < d) (hε : 0 < ε) (hε₁ : a+ε < b) (hε₂ : c+ε < d) :
++    let V : Window := ⟨thickening b K ∪ (cthickening c K)ᶜ,
++      isOpen_thickening.union isClosed_cthickening.isOpen_compl⟩
++    (points V).Nonempty ∧ ZBAdmissible V ∧
++      Disjoint (points V) (points (collarWindow K b c)) ∧
++      (nbhdO ε (points V)ᶜ:Set ℂ)⊆points (collarWindow K a d) ∧
++      ∃ α : PlaneTest,mass α=1 ∧ tsupport α⊆points (collarWindow K b c) ∧
++        tsupport α⊆(nbhdO ε (points V)ᶜ:Set ℂ) := by
++  intro V
++  have hVne : (points V).Nonempty := hKne.mono ((self_subset_thickening (by linarith : 0 < b) K).trans subset_union_left)
++  let Z := collarWindow K b c
++  have hZne : (points Z).Nonempty := collarWindow_nonempty hK hKne (by linarith) hbc
++  have hZV : Disjoint (points V) (points Z) := by
++    apply Set.disjoint_left.2
++    intro z hz hzZ
++    rcases hz with hb'|hc'
++    · exact hzZ.2 (thickening_subset_cthickening _ _ hb')
++    · exact hc' (thickening_subset_cthickening _ _ hzZ.1)
++  obtain ⟨z,hz⟩ := hZne
++  have hZne : (points Z).Nonempty := ⟨z,hz⟩
++  obtain ⟨δ,hδ,hball⟩ := Metric.isOpen_iff.1 Z.isOpen z hz
++  have hAdm := zbAdmissible_of_disjoint_ball hδ (hZV.mono_right hball)
++  have hZsub : points Z⊆(points V)ᶜ := fun z hz hv=>Set.disjoint_left.1 hZV hv hz
++  have hSub : (nbhdO ε (points V)ᶜ:Set ℂ)⊆points (collarWindow K a d) := by
++    intro z hz
++    obtain ⟨y,hy,hyz⟩ := mem_thickening_iff.1 hz
++    have hyB : y∉thickening b K := fun h=>hy (Or.inl h)
++    have hyC : y∈cthickening c K := by by_contra h;exact hy (Or.inr h)
++    constructor
++    · let c' := (c+(d-ε))/2
++      have hc' : c < c' := by dsimp [c'];linarith
++      have hc'd : c'+ε < d := by dsimp [c'];linarith
++      obtain ⟨w,hw,hyw⟩ := mem_thickening_iff.1 (cthickening_subset_thickening' (by linarith : 0 < c') hc' K hyC)
++      exact mem_thickening_iff.2 ⟨w,hw,(dist_triangle z y w).trans_lt (by linarith)⟩
++    · intro hzA
++      let a' := (a+(b-ε))/2
++      have ha' : a < a' := by dsimp [a'];linarith
++      have ha'b : a'+ε < b := by dsimp [a'];linarith
++      obtain ⟨w,hw,hzw⟩ := mem_thickening_iff.1 (cthickening_subset_thickening' (by linarith : 0 < a') ha' K hzA)
++      apply hyB
++      refine mem_thickening_iff.2 ⟨w,hw,(dist_triangle y z w).trans_lt ?_⟩
++      rw [dist_comm y z]
++      linarith
++  obtain ⟨α,hα⟩ := N30_2BoundaryHilbertSchmidt.exists_unit_anchor hZne
++  let A := InteractingSLE.GFF.testIncl Z (⊤:Window) α
++  have hAe : (A:ℂ→ℝ)=α := InteractingSLE.GFF.coe_testIncl le_top α
++  have hA : mass A=1 := by unfold mass;rw [hAe];exact hα
++  have hAs : tsupport A⊆points Z := by rw [hAe];exact α.tsupport_subset
++  refine ⟨hVne,hAdm,hZV,hSub,A,hA,hAs,?_⟩
++  exact hAs.trans (hZsub.trans (self_subset_thickening hε _))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1CollarPairGiven.lean b/IGBlueprint/Lib/N22_1CollarPairGiven.lean
+new file mode 100644
+index 0000000..c00423e
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CollarPairGiven.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N22_1GivenRecodeSigma
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- A conditional kernel for one collar given the other yields the
++conditional law of the pair by retaining the observed collar. -/
++theorem given_pair_of_snd {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] [Nonempty X]
++    {P : Measure (X×Y)} [SigmaFinite (P.map Prod.snd)]
++    (K : Kernel Y X) [IsMarkovKernel K] (hK : Given P Prod.snd Prod.fst K) :
++    Given P Prod.snd id (K ×ₖ Kernel.id) := by
++  let L : Kernel Y (X×Y) := K ×ₖ Kernel.id
++  have hL (z : Y) : (K z).map (fun x=>(x,z))=L z := by
++    rw [Kernel.prod_apply,Kernel.id_apply,Measure.prod_dirac]
++  have h := given_recode_sigmaFinite measurable_snd measurable_fst hK measurable_id
++    (measurable_snd.prodMk measurable_fst) L (ae_of_all _ hL)
++  change Given P Prod.snd id L
++  exact h
++
++theorem given_pair_of_fst {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] [Nonempty Y]
++    {P : Measure (X×Y)} [SigmaFinite (P.map Prod.fst)]
++    (K : Kernel X Y) [IsMarkovKernel K] (hK : Given P Prod.fst Prod.snd K) :
++    Given P Prod.fst id (Kernel.id ×ₖ K) := by
++  let L : Kernel X (X×Y) := Kernel.id ×ₖ K
++  have hL (z : X) : (K z).map (fun y=>(z,y))=L z := by
++    rw [Kernel.prod_apply,Kernel.id_apply,Measure.dirac_prod]
++  have h := given_recode_sigmaFinite measurable_fst measurable_snd hK measurable_id
++    (measurable_fst.prodMk measurable_snd) L (ae_of_all _ hL)
++  change Given P Prod.fst id L
++  exact h
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1InitialChart.lean b/IGBlueprint/Lib/N22_1InitialChart.lean
+new file mode 100644
+index 0000000..6c9f61f
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1InitialChart.lean
+@@ -0,0 +1,108 @@
++import IGBlueprint.Lib.N21_3Stop
++import IGBlueprint.Lib.N21_3KRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory ProbabilityTheory Complex TopologicalSpace
++open scoped NNReal Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_3
++attribute [local instance] ncSigma ncBorel
++variable {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++
++theorem measurable_hullMapG_local (P : Measure Ω) {R : Ω → PlaneRay} (F : Ω → H) (hR : Measurable R)
++    (hGood : ∀ᵐ x∂P,GoodCond (R x)) (s : ℝ)
++    (hη : ∀ u ≤ s, Measurable[readSigma P F] fun x => (R x).η u) :
++    Measurable[readSigma P F] (hullMapG R s) := by
++  have hG : MeasurableSet[readSigma P F] {x | GoodCond (R x)} :=
++    measurableSet_readSigma_of_ae P F (measurableSet_goodCond hR)
++      hGood
++  set f : ℕ → Ω → NonemptyCompacts ℂ := fun n x =>
++    if GoodCond (R x) then gridNC (R x) s n else finNC (m := 0) Fin.elim0 with hf
++  have hfm : ∀ n, Measurable[readSigma P F] (f n) := by
++    intro n
++    refine Measurable.ite hG ?_ measurable_const
++    have hpi : Measurable[readSigma P F] fun x => fun i : Fin (n + 1) => (R x).η (tq s i) :=
++      (@measurable_pi_iff Ω (Fin (n + 1)) (fun _ => ℂ) (readSigma P F) _ _).2
++        fun i => hη _ (tq_le s i)
++    exact @Measurable.comp _ _ _ (readSigma P F) _ _ _ _ (continuous_finNC _).measurable hpi
++  refine @measurable_of_tendsto_metrizable Ω (NonemptyCompacts ℂ) (readSigma P F) _ _ _ _ f
++    (hullMapG R s) hfm ?_
++  refine tendsto_pi_nhds.2 fun x => ?_
++  by_cases hx : GoodCond (R x)
++  · simp only [hf, hullMapG, if_pos hx]
++    exact tendsto_gridNC (goodRay_of_goodCond hx) s
++  · simp only [hf, hullMapG, if_neg hx]
++    exact tendsto_const_nhds
++
++theorem hullMapG_local_eq {R : Ω → PlaneRay} {x : Ω} (hx : GoodCond (R x)) (s : ℝ) :
++    (hullMapG R s x : Set ℂ) = (R x).trace s := by
++  rw [hullMapG, if_pos hx, coe_hullNC (goodRay_of_goodCond hx),
++    (isClosed_trace (R x) s (goodRay_of_goodCond hx).2 (goodRay_of_goodCond hx).1.continuousOn).closure_eq]
++
++/-- **The chart value is read by any observation that reads the ray up to the cut.** -/
++theorem exists_measurable_recipChartG_local (P : Measure Ω) {R : Ω → PlaneRay} (F : Ω → H)
++    (hR : Measurable R) (hGood : ∀ᵐ x∂P,GoodCond (R x)) (s : ℝ)
++    (hf : ∀ᵐ x∂P,reciprocalDisk ((R x).trace s) s ((R x).inv s))
++    (hη : ∀ u ≤ s, Measurable[readSigma P F] fun x => (R x).η u) {z : ℂ}
++    (hz : z ∈ ball (0 : ℂ) 1) :
++    ∃ g : Ω → ℂ, Measurable[readSigma P F] g ∧ ∀ᵐ x ∂P, g x = recipChart ((R x).inv s) z := by
++  obtain ⟨ψ, hψ, hψe⟩ := exists_measurable_chartFn s hz
++  refine ⟨ψ ∘ hullMapG R s, hψ.comp (measurable_hullMapG_local P F hR hGood s hη), ?_⟩
++  filter_upwards [hGood,hf] with x hx hfx
++  have he := hullMapG_local_eq hx s
++  have hmem : hullMapG R s x ∈ chartSet s :=
++    ⟨by rw [he]; exact mem_insert _ _, by rw [he]; exact hfx⟩
++  rw [Function.comp_apply, hψe _ hmem, chartFn, he]
++  rfl
++
++theorem exists_kCoef_read_local (P : Measure Ω) {R : Ω→PlaneRay} (F : Ω→H)
++    (hR : Measurable R) (hGood : ∀ᵐ x∂P,GoodCond (R x)) (s : ℝ)
++    (hf : ∀ᵐ x∂P,reciprocalDisk ((R x).trace s) s ((R x).inv s))
++    (hη : ∀ u ≤ s,Measurable[readSigma P F] fun x=>(R x).η u) :
++    ∃ k : Ω→ℂ,Measurable[readSigma P F] k ∧ k=ᵐ[P] fun x=>kCoef (R x) s := by
++  let z (n : ℕ) : ℂ := ((1 / ((n:ℝ)+2):ℝ):ℂ)
++  have hz0 (n : ℕ) : z n≠0 := Complex.ofReal_ne_zero.2 (by positivity)
++  have hz1 (n : ℕ) : z n∈ball (0:ℂ) 1 := by
++    rw [mem_ball,dist_zero_right]
++    unfold z
++    rw [Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by positivity)]
++    apply (div_lt_iff₀ (by positivity)).2
++    linarith [Nat.cast_nonneg (α:=ℝ) n]
++  choose g hgm hge using (fun n : ℕ=>exists_measurable_recipChartG_local P F hR hGood s hf hη (hz1 n))
++  let f (n : ℕ) (x : Ω) : ℂ := -(Real.exp s:ℂ)*((Real.exp s:ℂ)*(g n x/z n)-1)/z n
++  have hfm (n : ℕ) : Measurable[readSigma P F] (f n) := by
++    letI := readSigma P F
++    exact (measurable_const.mul ((measurable_const.mul ((hgm n).div_const _)).sub measurable_const)).div_const _
++  obtain ⟨k,hkm,hk⟩ := @exists_measurable_seq_limit (Ω) (readSigma P F) f hfm
++  refine ⟨k,hkm,?_⟩
++  have hge' := ae_all_iff.2 hge
++  filter_upwards [hf,hge'] with x hx hgx
++  apply hk
++  have hf := hx
++  have hd := ((denQ_props hf).1.differentiableAt (ball_mem_nhds (0:ℂ) one_pos)).hasDerivAt
++  have hzn : Tendsto z atTop (𝓝[≠] 0) := by
++    apply tendsto_nhdsWithin_iff.2
++    refine ⟨?_,Eventually.of_forall hz0⟩
++    have h := Complex.continuous_ofReal.continuousAt (x:=0)
++    have hseq := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜:=ℝ)).comp (tendsto_add_atTop_nat 1)
++    have hz : Tendsto (fun n : ℕ => 1 / ((n:ℝ)+2)) atTop (𝓝 0) := by
++      convert hseq using 1
++      funext n
++      simp [Function.comp_def]
++      ring
++    have hh := h.tendsto.comp hz
++    rw [ofReal_zero] at hh
++    exact hh.congr (fun n=>rfl)
++  have ht := (hasDerivAt_iff_tendsto_slope_zero.1 hd).comp hzn
++  have hh := tendsto_const_nhds.mul ht (a:=-(Real.exp s:ℂ))
++  apply hh.congr
++  intro n
++  simp only [Function.comp_apply,zero_add,smul_eq_mul]
++  change -(Real.exp s:ℂ)*((z n)⁻¹*(denQ (R x) s (z n)-denQ (R x) s 0))=f n x
++  unfold f
++  rw [(denQ_props hf).2.2,denQ,dslope_of_ne _ (hz0 n),slope_def_field,recipChart_zero hf,hgx n]
++  simp [div_eq_mul_inv]
++  ring
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneProperReader.lean b/IGBlueprint/Lib/N22_1PlaneProperReader.lean
+new file mode 100644
+index 0000000..a1937e8
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneProperReader.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N22_1PlaneReaderData
++import IGBlueprint.Lib.N22_1AmbientReaderGeneral
++import IGBlueprint.Lib.N22_1CommonShiftGaussian
++import IGBlueprint.Lib.N22_1PinnedIntensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace
++open scoped RealInnerProductSpace ENNReal NNReal
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss LQGMetric.MarkovGermVer
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_2 InteractingSLE.GFF
++
++/-- A common energy projection for the plane and a proper killed
++field gives the actual common scalar conditional law at the observed
++collar. The harmonic/distributional mean pairing enters only through
++its limit along the common collar tests. -/
++theorem plane_proper_reader_of_projection {Ω Ξ : Type} [MeasurableSpace Ω] [MeasurableSpace Ξ]
++    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ξ} [IsProbabilityMeasure Q]
++    {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P)
++    {D Y : Window} (hD : ZBAdmissible D) {g : Ξ→PlaneField} (hg : IsZBGFFExtOn D ⊤ g Q)
++    (α : PlaneTest) (hα : mass α=1) (hαY : tsupport α⊆points Y)
++    {H : Ω→Fld Y} (hH : Measurable H)
++    (hH' : ∀ ω ψ,H ω ψ=pairProc h (pinZeroTest α hα (testIncl Y ⊤ ψ)) ω)
++    {G : Ξ→Fld Y} (hG : Measurable G) (M : Fld Y)
++    (hG' : ∀ ω ψ,G ω ψ=g ω (testIncl Y ⊤ ψ)+M ψ)
++    (φ : PlaneTest) (χ : ℕ→Test Y) (hc : ∀ i,mass (χ i)=mass φ)
++    (w : Lp ℝ 2 P) (v : gradClosure D (zeroSpace D))
++    (hw : w∈gaussSpace (pairProc h) (memLp_pair hh)) (hwY : w∈(germSpan hh (points Y))ᗮ)
++    (hv : ∀ ψ : Test Y,⟪ambientVector D (testIncl Y ⊤ ψ),v⟫=0)
++    (hn : ‖w‖=‖v‖)
++    (hPlane : Tendsto (fun i=>(memLp_pair hh (pinZeroTest α hα (testIncl Y ⊤ (χ i)))).toLp
++        (pairProc h (pinZeroTest α hα (testIncl Y ⊤ (χ i))))) atTop
++      (𝓝 ((memLp_pair hh (pinZeroTest α hα φ)).toLp (pairProc h (pinZeroTest α hα φ))-w)))
++    (hProper : Tendsto (fun i=>ambientVector D (testIncl Y ⊤ (χ i))) atTop
++      (𝓝 (ambientVector D φ-v)))
++    (m : ℝ) (hM : Tendsto (fun i=>M (χ i)) atTop (𝓝 m)) :
++    ∃ r : Fld Y→ℝ,Measurable r ∧
++      Given (P.prod volume) (fun x=>shift (H x.1) x.2)
++        (fun x=>pairProc h (pinZeroTest α hα φ) x.1+mass φ*x.2)
++        (fun y=>gaussianReal (r y) (‖v‖^2).toNNReal) ∧
++      Given Q G (fun ω=>g ω φ+m) (fun y=>gaussianReal (r y) (‖v‖^2).toNNReal) := by
++  obtain ⟨X,E,hE,hEI,hEL,hX,hEval⟩ := plane_reader_data hh α hα hαY hH' φ χ w hw hwY hPlane
++  obtain ⟨Z,F,hF,hFI,hFL,hZ,hGval⟩ := ambient_reader_data_of_orth hD hg M hG' φ χ v hv hProper
++  rw [hn] at hEL
++  have he : ∀ᵐ x∂P.prod (volume:Measure ℝ),
++      pairProc h (pinZeroTest α hα φ) x.1+mass φ*x.2=X x.1+E x.1+0+mass φ*x.2 := by
++    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hEval] with x hx
++    rw [hx,add_zero]
++  have hf : (fun ω=>g ω φ+m)=ᵐ[Q] fun ω=>Z ω+F ω+m :=
++    hGval.mono (fun _ hx=>congrArg (fun z=>z+m) hx)
++  exact common_shifted_conditional_gaussian hH hG χ (mass φ) hc (fun _=>0) (fun i=>M (χ i))
++    0 m (by simpa using hX) hZ (by simpa using hM) hE hF hEI hFI _ hEL hFL he hf
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ResampleRecovery.lean b/IGBlueprint/Lib/N22_1ResampleRecovery.lean
+new file mode 100644
+index 0000000..f37b9ac
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ResampleRecovery.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.Lib.N22_1GivenIntensity
++import IGBlueprint.Lib.N22_1ResampleKernel
++import IGBlueprint.Lib.GivenOutput
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- A field law whose exterior given the retained field is unchanged
++by the marked history is recovered exactly by resampling that
++exterior. This accommodates any sigma-finite marked history law. -/
++theorem resample_recovers_joint {R X Y : Type} [MeasurableSpace R] [MeasurableSpace X]
++    [MeasurableSpace Y] {J : Measure (R×X)} [SigmaFinite J]
++    {H : X→Y} (hH : Measurable H)
++    [SigmaFinite (J.map Prod.fst)]
++    (K : Kernel R X) [IsMarkovKernel K] (hK : Given J Prod.fst Prod.snd K)
++    (L : Kernel Y X) [IsMarkovKernel L]
++    (hL : ∀ᵐ r∂J.map Prod.fst,Given (K r) H id L) :
++    (J ⊗ₘ L.comap (H∘Prod.snd) (hH.comp measurable_snd)).map
++      (fun z : (R×X)×X=>(z.1.1,z.2))=J := by
++  let M := K.map H
++  haveI : IsMarkovKernel M := Kernel.IsMarkovKernel.map _ hH
++  have hPair := given_sigmaFinite_pair measurable_fst measurable_snd hK
++  have hObs : J.map (fun z=>(z.1,H z.2))=J.map Prod.fst ⊗ₘ M := by
++    have hGiven : Given J Prod.fst (H∘Prod.snd) M :=
++      N20_0.given_kernel_congr (N29_2.given_comp_output hK hH)
++        (ae_of_all _ fun r=>(Kernel.map_apply K hH r).symm)
++    exact given_sigmaFinite_pair measurable_fst (hH.comp measurable_snd) hGiven
++  rw [resample_kernel_pair measurable_fst (hH.comp measurable_snd) L hObs]
++  refine Eq.trans (Measure.compProd_congr ?_) (show (J.map Prod.fst) ⊗ₘ K=J by simpa using hPair.symm)
++  filter_upwards [hL] with r hr
++  ext B hB
++  rw [Kernel.comp_apply]
++  have he := hr.2.2.2.2 univ B MeasurableSet.univ hB
++  simp only [mem_univ,true_and,id_eq,preimage_univ,Measure.restrict_univ] at he
++  rw [show M r=(K r).map H from Kernel.map_apply _ hH _,Measure.bind_apply hB L.measurable.aemeasurable,
++    lintegral_map (L.measurable_coe hB) hH]
++  exact he.symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StoppedItoData.lean b/IGBlueprint/Lib/N22_1StoppedItoData.lean
+new file mode 100644
+index 0000000..bcde8c6
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StoppedItoData.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N21_3JointItoStop
++import IGBlueprint.Lib.N21_3ItoFVAppend
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib Semimart N21_3
++
++/-- Simultaneous localization of continuous martingales with their
++mixed brackets. This is the bounded Itô input for the stopped
++constant and two first modes. -/
++theorem stopped_ItoData {Ω ι : Type} [MeasurableSpace Ω] [Fintype ι] [DecidableEq ι]
++    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
++    {M : ι→ℝ≥0→Ω→ℝ} {a : ι→ι→ℝ→Ω→ℝ} {K : ℝ} (hK : 0≤K)
++    (hM : ∀ i,Martingale (M i) ℱ P) (hMc : ∀ i x,Continuous (M i · x))
++    (hA : ∀ i j,Martingale (fun t x=>M i t x*M j t x-Semimart.Ab a i j t x) ℱ P)
++    (ha : ∀ i j u x,|a i j u x|≤K) (han : ∀ i u x,0≤a i i u x)
++    (ham : ∀ i j x,Measurable (a i j · x))
++    {τ : Ω→ℝ≥0} (hτ : IsStoppingTime ℱ (fun x=>(τ x:WithTop ℝ≥0)))
++    {S : Set Ω} (hS : MeasurableSet[ℱ 0] S)
++    (hb : ∀ i t x,x∈S→|M i (min t (τ x)) x|≤K) :
++    let N (i : ι) (t : ℝ≥0) := S.indicator (fun x=>M i (min t (τ x)) x)
++    let A (i j : ι) (u : ℝ) := S.indicator (fun x=>trunc (τ x) (a i j · x) u)
++    ItoData P ℱ (Mv N) N (fun _ _ _=>0) A K := by
++  intro N A
++  have hN (i : ι) : Martingale (N i) ℱ P :=
++    martingale_indicator_of_zero (martingale_stopE (hM i) (hMc i) hτ) hS
++  refine ⟨hK,hN,?_,?_,?_,?_,?_,?_,fun _ _ _=>by simp [hK],fun _ _=>measurable_const,?_,?_⟩
++  · intro i t x
++    by_cases hx:x∈S
++    · simpa [N,hx] using hb i t x hx
++    · simp [N,hx,hK]
++  · intro i x
++    by_cases hx:x∈S
++    · simp only [N,indicator_of_mem hx]
++      exact (hMc i x).comp (continuous_id.min continuous_const)
++    · simp only [N,indicator_of_notMem hx]
++      exact continuous_const
++  · intro i j
++    have hc (x : Ω) : Continuous (fun t : ℝ≥0=>Semimart.Ab a i j t x) :=
++      (intervalIntegral.continuous_primitive (fun p q=>intervalIntegrable_of_bdd (ham i j x)
++        (ha i j · x) p q) 0).comp NNReal.continuous_coe
++    have hs := martingale_stopE (hA i j) (fun x=>((hMc i x).mul (hMc j x)).sub (hc x)) hτ
++    have hh := martingale_indicator_of_zero hs hS
++    convert hh using 1
++    funext t x
++    by_cases hx:x∈S
++    · simp only [N,A,indicator_of_mem hx,Semimart.Ab]
++      rw [integral_trunc (τ x) (ham i j x) hK (ha i j · x) t]
++    · simp [N,A,Semimart.Ab,hx]
++  · intro i j u x
++    by_cases hx:x∈S
++    · simpa [A,hx] using abs_trunc_le (τ x) hK (ha i j · x) u
++    · simp [A,hx,hK]
++  · intro i u x
++    by_cases hx:x∈S
++    · simp only [A,indicator_of_mem hx,trunc]
++      split_ifs
++      · exact han i u x
++      · exact le_rfl
++    · simp [A,hx]
++  · intro i j x
++    by_cases hx:x∈S
++    · simpa [A,hx] using measurable_trunc (τ x) (ham i j x)
++    · simp [A,hx]
++  · intro t x
++    ext i
++    simp [Mv,Dv]
++  · intro t
++    letI := ℱ t
++    exact (measurable_pi_iff.2 (fun i=>((hN i).1 t).measurable)).stronglyMeasurable
++
++end IGBlueprint.Lib.N22_1

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.pullAdd_common_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.pullAdd_inverse_transition' depends on axioms: [propext, Classical.choice, Quot.sound]

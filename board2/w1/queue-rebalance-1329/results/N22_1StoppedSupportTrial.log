@@ -1,0 +1,335 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:36:97: error: Application type mismatch: The argument
+  h
+has type
+  rexp s / koebeCovConst < ‖z‖
+but is expected to have type
+  ‖z‖ < rexp ?m.86 / koebeCovConst
+in the application
+  (inv_lt_inv₀ (div_pos (Real.exp_pos ?m.86) koebeCovConst_pos) (norm_pos_iff.mpr hz0)).mpr h
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:54:67: error: Application type mismatch: The argument
+  le_rfl
+has type
+  ?m.87 ≤ ?m.87
+but is expected to have type
+  e.exitTime V ∈ Iic (e.exitTime V)
+in the application
+  And.intro le_rfl
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:215:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:245:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:249:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:303:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:304:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:316:34: error: Invalid `←` modifier: `cis` is a declaration name to be unfolded
+
+Hint: The simplifier cannot "refold" definitions by name. Use `rw` for this instead,
+                      or use the `←` simp modifier with an equational lemma for `cis`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:317:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (y : ℝ), cis (n * y) ∂Measure.map F ?m.373
+in the target expression
+  ∫ (x : ℝ), cexp (↑n * ↑x * I) ∂Measure.map F μ = ∫ (x : ℝ), cexp (↑n * ↑x * I) ∂Measure.map F ν
+
+Ω : Type
+inst✝ : MeasurableSpace Ω
+P : Measure Ω
+F : Ω → ℝ
+hF : Measurable F
+w : Ω → ℝ
+hw : Integrable w P
+h : ∀ (n : ℝ), ∫ (x : Ω), cis (n * F x) * ↑(w x) ∂P = 0
+A : Set ℝ
+hA : MeasurableSet A
+μ : Measure Ω := P.withDensity fun x => ENNReal.ofReal (w x + |w x|)
+ν : Measure Ω := P.withDensity fun x => ENNReal.ofReal |w x|
+this✝ : IsFiniteMeasure μ
+this : IsFiniteMeasure ν
+h0 : ∀ (x : Ω), 0 ≤ w x + |w x|
+key :
+  ∀ (g : Ω → ℂ),
+    Measurable g → (∀ (x : Ω), ‖g x‖ ≤ 1) → ∫ (x : Ω), g x ∂μ = ∫ (x : Ω), g x * ↑(w x) ∂P + ∫ (x : Ω), g x ∂ν
+n : ℝ
+⊢ ∫ (x : ℝ), cexp (↑n * ↑x * I) ∂Measure.map F μ = ∫ (x : ℝ), cexp (↑n * ↑x * I) ∂Measure.map F ν
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:395:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:411:34: error: Application type mismatch: The argument
+  martingale_condExp (fun ω => rexp (a * Y ω)) ℱ
+has type
+  ∀ (μ : Measure Ω) [SigmaFiniteFiltration μ ℱ], Martingale (fun i => μ[fun ω => rexp (a * Y ω) | ↑ℱ i]) ℱ μ
+but is expected to have type
+  Martingale ?m.499 ?m.500 ?m.496
+in the application
+  Martingale.smul c (martingale_condExp (fun ω => rexp (a * Y ω)) ℱ)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:389:76: error: unsolved goals
+Ω H : Type
+mΩ : MeasurableSpace Ω
+inst✝¹ : MeasurableSpace H
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+A : ℝ≥0 → Ω → H
+hA : ∀ (u : ℝ≥0), Measurable (A u)
+hℱ : ∀ (u : ℝ≥0), ↑ℱ u = readSigma P (A u)
+Y : Ω → ℝ
+hY : Measurable Y
+hi : ∀ (a : ℝ), Integrable (fun ω => rexp (a * Y ω)) P
+N : ℝ≥0 → Ω → ℝ
+hN : StronglyAdapted ℱ N
+ℓ : ℝ≥0 → Ω → ℝ≥0
+hℓ : ∀ (u : ℝ≥0), Measurable (ℓ u)
+C : ℝ
+hV : ∀ (u : ℝ≥0), ∀ᵐ (ω : Ω) ∂P, 0 ≤ C - ↑(ℓ u ω)
+hG :
+  ∀ (u : ℝ≥0),
+    ∃ K,
+      ∃ (_ : IsMarkovKernel K),
+        Given P (A u) Y ⇑K ∧ ∀ᵐ (ω : Ω) ∂P, K (A u ω) = gaussianReal (N u ω) (C - ↑(ℓ u ω)).toNNReal
+a : ℝ
+hCE : ∀ (u : ℝ≥0), P[fun ω => rexp (a * Y ω) | ↑ℱ u] =ᵐ[P] fun ω => rexp (a * N u ω + a ^ 2 * (C - ↑(ℓ u ω)) / 2)
+c : ℝ := rexp (-(a ^ 2 * C / 2))
+⊢ Martingale (fun u ω => rexp (a * N u ω - a ^ 2 * ↑(ℓ u ω) / 2)) ℱ P
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:437:38: error: unexpected token '|*'; expected '|' or '|ₘ'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:432:76: error: unsolved goals
+case hwb
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+N : ℝ≥0 → Ω → ℝ
+ℓ : ℝ≥0 → Ω → ℝ≥0
+hN : StronglyAdapted ℱ N
+hℓ : ∀ (u : ℝ≥0), Measurable (ℓ u)
+K : ℝ
+hB : ∀ᵐ (x : Ω) ∂P, |N 0 x| ≤ K
+a : ℝ
+hM : Martingale (fun t x => rexp (a * N t x - a ^ 2 * ↑(ℓ t x) / 2)) ℱ P
+f : ℝ≥0 → Ω → ℝ := fun t x => rexp (a * N t x - a ^ 2 * ↑(ℓ t x) / 2)
+w : Ω → ℝ := fun x => rexp (-a * N 0 x)
+hw : ∀ (t : ℝ≥0), StronglyMeasurable w
+⊢ ∀ᵐ (x : Ω) ∂P, ‖w x‖ ≤ rexp |a|
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+N : ℝ≥0 → Ω → ℝ
+ℓ : ℝ≥0 → Ω → ℝ≥0
+hN : StronglyAdapted ℱ N
+hℓ : ∀ (u : ℝ≥0), Measurable (ℓ u)
+K : ℝ
+hB : ∀ᵐ (x : Ω) ∂P, |N 0 x| ≤ K
+a : ℝ
+hM : Martingale (fun t x => rexp (a * N t x - a ^ 2 * ↑(ℓ t x) / 2)) ℱ P
+f : ℝ≥0 → Ω → ℝ := fun t x => rexp (a * N t x - a ^ 2 * ↑(ℓ t x) / 2)
+w : Ω → ℝ := fun x => rexp (-a * N 0 x)
+hw : ∀ (t : ℝ≥0), StronglyMeasurable w
+hwb : ∀ᵐ (x : Ω) ∂P, ‖w x‖ ≤ rexp |a|
+⊢ Martingale (fun t x => rexp (a * (N t x - N 0 x) - a ^ 2 * ↑(ℓ t x) / 2)) ℱ P
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:475:4: error(lean.unknownIdentifier): Unknown identifier `IsFilteredBrownianReal`
+
+Note: It is not possible to treat `IsFilteredBrownianReal` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:479:17: error: Type mismatch: After simplification, term
+  hM a
+ has type
+  @Martingale Ω ℝ ℝ≥0 NNReal.instPartialOrder.toPreorder mΩ Real.normedAddCommGroup
+    RCLike.toInnerProductSpaceReal.toNormedSpace (fun t x => rexp (a * N t x - a ^ 2 * min ↑t ↑(T x) / 2)) ℱ P
+but is expected to have type
+  @Martingale Ω ℝ ℝ≥0 NNReal.instPartialOrder.toPreorder mΩ Real.normedAddCommGroup
+    RCLike.toInnerProductSpaceReal.toNormedSpace (fun t ω => rexp (a * N t ω - a ^ 2 * ↑(min t (T ω)) / 2)) ℱ P
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:483:6: error(lean.unknownIdentifier): Unknown identifier `InteractingSLE.WholeField.iSupFiltration_const`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:476:86: error: unsolved goals
+Ω Ξ : Type
+mΩ : MeasurableSpace Ω
+mΞ : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+ℱ : Filtration ℝ≥0 mΩ
+𝒲 : Filtration ℝ≥0 mΞ
+N : ℝ≥0 → Ω → ℝ
+T : Ω → ℝ≥0
+B : ℝ≥0 → Ξ → ℝ
+hNc : ∀ (x : Ω), Continuous fun x_1 => N x_1 x
+hN0 : ∀ (x : Ω), N 0 x = 0
+hstop : ∀ (t : ℝ≥0) (x : Ω), N (min t (T x)) x = N t x
+hTm : ∀ (t : ℝ≥0), Measurable fun x => min t (T x)
+hM : ∀ (a : ℝ), Martingale (fun t x => rexp (a * N t x - a ^ 2 * min ↑t ↑(T x) / 2)) ℱ P
+hB : IsFilteredPreBrownian B 𝒲 Q
+hBc : ∀ (x : Ξ), Continuous fun x_1 => B x_1 x
+hB0 : ∀ (x : Ξ), B 0 x = 0
+hTC :
+  InteractingSLE.Sec6.Prop65.IsTCExpMartingale P (iSupFiltration fun x => ℱ)
+    (fun u ω => N (annClock (fun x => T) u ω) ω) (annClock fun x => T)
+hClock : (annClock fun x => T) = fun t x => min t (T x)
+⊢ sorry
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:525:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:526:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:541:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Measure.map (fun a => ((R ∘ Prod.fst) a, a.2)) ?m.519) (A ×ˢ B)
+in the target expression
+  (Measure.map (fun x => (R x.1, x.2)) J) (A ×ˢ B) = (Measure.map R T ⊗ₘ (L ∘ₖ K')) (A ×ˢ B)
+
+Ω H X Y : Type
+inst✝⁸ : MeasurableSpace Ω
+inst✝⁷ : MeasurableSpace H
+inst✝⁶ : MeasurableSpace X
+inst✝⁵ : MeasurableSpace Y
+P : Measure Ω
+inst✝⁴ : SigmaFinite P
+R : Ω → H
+F : Ω → X
+hR : Measurable R
+hF : Measurable F
+inst✝³ : SigmaFinite (Measure.map R P)
+K K' : Kernel H X
+inst✝² : IsMarkovKernel K
+inst✝¹ : IsMarkovKernel K'
+hK : Given P R F ⇑K
+L : Kernel X Y
+inst✝ : IsMarkovKernel L
+d : X → ℝ≥0∞
+hd : Measurable d
+c : H → ℝ≥0∞
+hc : Measurable c
+hseam : ∀ᵐ (z : H) ∂Measure.map R P, (K z).withDensity d = c z • K' z
+hcfin : ∀ᵐ (z : H) ∂Measure.map R P, c z ≠ ∞
+hcpos : ∀ᵐ (z : H) ∂Measure.map R P, c z ≠ 0
+T : Measure Ω := P.withDensity (d ∘ F)
+J : Measure (Ω × Y) := T ⊗ₘ L.comap F hF
+hTR : Measure.map R (P.withDensity (d ∘ F)) = (Measure.map R P).withDensity c
+hTF : Given (P.withDensity (d ∘ F)) R F ⇑K'
+hTfinite : SigmaFinite (Measure.map R T)
+this✝ : SigmaFinite (Measure.map R T) := hTfinite
+this : SigmaFinite T
+hpair : Measure.map (fun x => (R x.1, x.2)) J = Measure.map R T ⊗ₘ (L ∘ₖ K')
+hJR : Measure.map (R ∘ Prod.fst) J = Measure.map R T
+A : Set H
+B : Set Y
+hA : MeasurableSet A
+hB : MeasurableSet B
+h : (Measure.map (fun x => (R x.1, x.2)) J) (A ×ˢ B) = (Measure.map R T ⊗ₘ (L ∘ₖ K')) (A ×ˢ B)
+⊢ J {ω | (R ∘ Prod.fst) ω ∈ A ∧ ω.2 ∈ B} = ∫⁻ (ω : Ω × Y) in R ∘ Prod.fst ⁻¹' A, ((L ∘ₖ K') ((R ∘ Prod.fst) ω)) B ∂J
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:587:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  χ w
+in the target expression
+  (fun z => (1 - χ z) * φ z) w = 0 w
+
+case pos
+U Y C : Window
+hYU : Y ≤ U
+φ : Test U
+hφ : tsupport ⇑φ ∩ closure (points C) ⊆ points Y
+K : Set ℂ := tsupport ⇑φ ∩ closure (points C)
+hK : IsCompact K
+χ : TestOn Y
+left✝ : ∀ (x : ℂ), 0 ≤ χ x ∧ χ x ≤ 1
+hχ : EqOn (⇑χ) 1 K
+g : Test Y := { toFun := fun z => χ z * φ z, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+f : Test U := φ - (testIncl Y U) g
+hfun : ⇑f = fun z => (1 - χ z) * φ z
+hfs : tsupport ⇑f ⊆ tsupport ⇑φ
+z : ℂ
+hzf : z ∈ tsupport ⇑f
+hzC : z ∈ points C
+hzK : z ∈ K
+w : ℂ
+hw : w ∈ ↑C
+hws : w ∈ tsupport ⇑φ
+⊢ (fun z => (1 - χ z) * φ z) w = 0 w
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:588:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  φ w
+in the target expression
+  (fun z => (1 - χ z) * φ z) w = 0 w
+
+case neg
+U Y C : Window
+hYU : Y ≤ U
+φ : Test U
+hφ : tsupport ⇑φ ∩ closure (points C) ⊆ points Y
+K : Set ℂ := tsupport ⇑φ ∩ closure (points C)
+hK : IsCompact K
+χ : TestOn Y
+left✝ : ∀ (x : ℂ), 0 ≤ χ x ∧ χ x ≤ 1
+hχ : EqOn (⇑χ) 1 K
+g : Test Y := { toFun := fun z => χ z * φ z, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+f : Test U := φ - (testIncl Y U) g
+hfun : ⇑f = fun z => (1 - χ z) * φ z
+hfs : tsupport ⇑f ⊆ tsupport ⇑φ
+z : ℂ
+hzf : z ∈ tsupport ⇑f
+hzC : z ∈ points C
+hzK : z ∈ K
+w : ℂ
+hw : w ∈ ↑C
+hws : w ∉ tsupport ⇑φ
+⊢ (fun z => (1 - χ z) * φ z) w = 0 w
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:590:10: error(lean.unknownIdentifier): Unknown identifier `hfs`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:619:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedSupportTrial.lean:620:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`

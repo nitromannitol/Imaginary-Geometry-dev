@@ -1,0 +1,48 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterExpDraft.lean:33:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterExpDraft.lean:46:4: warning: Unused tactic linter: `congr 1` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterExpDraft.lean:93:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  P[w * f t | ↑ℱ s] x
+in the target expression
+  P[g t | ↑ℱ s] x = w x * f s x
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+ℱ : Filtration ℝ≥0 mΩ
+N : ℝ≥0 → Ω → ℝ
+ℓ : ℝ≥0 → Ω → ℝ≥0
+hN : StronglyAdapted ℱ N
+hℓ : ∀ (u : ℝ≥0), Measurable (ℓ u)
+K : ℝ
+hB : ∀ᵐ (x : Ω) ∂P, |N 0 x| ≤ K
+a : ℝ
+hM : Martingale (fun t x => Real.exp (a * N t x - a ^ 2 * ↑(ℓ t x) / 2)) ℱ P
+f : ℝ≥0 → Ω → ℝ := fun t x => Real.exp (a * N t x - a ^ 2 * ↑(ℓ t x) / 2)
+w : Ω → ℝ := fun x => Real.exp (-a * N 0 x)
+hw : ∀ (t : ℝ≥0), StronglyMeasurable w
+hwb : ∀ᵐ (x : Ω) ∂P, ‖w x‖ ≤ Real.exp (|a| * K)
+g : ℝ≥0 → Ω → ℝ := fun t x => w x * f t x
+s t : ℝ≥0
+hst : s ≤ t
+hi : Integrable (g t) P
+hh : P[w * f t | ↑ℱ s] =ᵐ[P] w * P[f t | ↑ℱ s]
+x : Ω
+hx : P[w * f t | ↑ℱ s] x = (w * P[f t | ↑ℱ s]) x
+hy : P[fun x => Real.exp (a * N t x - a ^ 2 * ↑(ℓ t x) / 2) | ↑ℱ s] x = Real.exp (a * N s x - a ^ 2 * ↑(ℓ s x) / 2)
+⊢ P[g t | ↑ℱ s] x = w x * f s x

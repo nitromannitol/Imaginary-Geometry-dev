@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1TruncatedInnovationUnique
+#print axioms IGBlueprint.Lib.N22_1.truncated_innovation_unique

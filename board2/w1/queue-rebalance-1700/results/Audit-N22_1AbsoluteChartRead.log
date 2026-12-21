@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N22_1.absoluteHullRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.measurable_absoluteHullRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.absoluteHullRead_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.exists_absolute_kCoef_read' depends on axioms: [propext, Classical.choice, Quot.sound]

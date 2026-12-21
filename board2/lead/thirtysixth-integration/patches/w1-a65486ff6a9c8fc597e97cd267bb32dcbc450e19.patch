@@ -1,0 +1,255 @@
+commit a65486ff6a9c8fc597e97cd267bb32dcbc450e19
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:23:42 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:23:42 2026 -0500
+
+    Control the real mixed-bracket error and telescope it to a martingale.
+
+diff --git a/IGBlueprint/Lib/N21_3CrossError.lean b/IGBlueprint/Lib/N21_3CrossError.lean
+new file mode 100644
+index 00000000..5fdc9f22
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CrossError.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N21_3GaussianError
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- A twisted characteristic product identifies the real quadratic
++increment up to a summable cubic-mesh error. -/
++theorem cross_increment_error {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {A : Set Ω} (hA : MeasurableSet A) {m c n : Ω→ℝ}
++    (hm : Measurable m) (hc : Measurable c) (hn : Measurable n)
++    {d M D w : ℝ} (hd : 0≤d) (hM : 0≤M) (hD : 0≤D) (hw : w≠0)
++    (hG : P.map n=gaussianReal 0 d.toNNReal)
++    (hmb : ∀ᵐ x∂P.restrict A,|m x|≤M)
++    (hcb : ∀ᵐ x∂P.restrict A,|c x|≤D*d)
++    (hEq : (∫ x in A,m x*(Real.sin (w*n x)/w)∂P)=∫ x in A,c x*Real.cos (w*n x)∂P) :
++    |(∫ x in A,m x*n x∂P)-(∫ x in A,c x∂P)|≤
++      (M*w^2/6*(∫ y,|y|^3∂gaussianReal 0 1)+D*|w| *(∫ y,|y|^1∂gaussianReal 0 1))*(Real.sqrt d)^3 := by
++  let μ := P.restrict A
++  obtain ⟨hN1,hI1⟩ := brownian_increment_abs_moment hn hd hG 1
++  obtain ⟨hN3,hI3⟩ := brownian_increment_abs_moment hn hd hG 3
++  have hn1 : Integrable n μ := (integrable_norm_iff hn.aestronglyMeasurable).1 (by simpa [Real.norm_eq_abs] using hN1.restrict)
++  have hmI : Integrable m μ := Integrable.of_bound hm.aestronglyMeasurable M (hmb.mono fun x hx=>by simpa [Real.norm_eq_abs] using hx)
++  have hcI : Integrable c μ := Integrable.of_bound hc.aestronglyMeasurable (D*d) (hcb.mono fun x hx=>by simpa [Real.norm_eq_abs] using hx)
++  have hmN : Integrable (fun x=>m x*n x) μ := by
++    refine (hn1.norm.const_mul M).mono' (hm.mul hn).aestronglyMeasurable ?_
++    filter_upwards [hmb] with x hx
++    rw [norm_mul,Real.norm_eq_abs,Real.norm_eq_abs]
++    exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
++  have hms : Integrable (fun x=>m x*(Real.sin (w*n x)/w)) μ := by
++    refine Integrable.of_bound (hm.mul ((Real.measurable_sin.comp (measurable_const.mul hn)).div_const w)).aestronglyMeasurable (M/|w|) ?_
++    filter_upwards [hmb] with x hx
++    rw [norm_mul,Real.norm_eq_abs,Real.norm_eq_abs,abs_div,← mul_div_assoc]
++    exact div_le_div_of_nonneg_right ((mul_le_mul hx (Real.abs_sin_le_one _) (abs_nonneg _) hM).trans_eq (mul_one _)) (abs_nonneg _)
++  have hcc : Integrable (fun x=>c x*Real.cos (w*n x)) μ := by
++    refine Integrable.of_bound (hc.mul (Real.measurable_cos.comp (measurable_const.mul hn))).aestronglyMeasurable (D*d) ?_
++    filter_upwards [hcb] with x hx
++    rw [norm_mul,Real.norm_eq_abs,Real.norm_eq_abs]
++    exact (mul_le_mul hx (Real.abs_cos_le_one _) (abs_nonneg _) (mul_nonneg hD hd)).trans_eq (mul_one _)
++  have h1 : |∫ x in A,m x*n x-m x*(Real.sin (w*n x)/w)∂P|≤
++      M*w^2/6 * ∫ x,|n x|^3∂P := by
++    rw [← Real.norm_eq_abs]
++    apply (norm_integral_le_integral_norm _).trans
++    have hDom : Integrable (fun x=>M*w^2/6*|n x|^3) P := hN3.const_mul _
++    refine (integral_mono_ae (hmN.sub hms).norm hDom.restrict ?_).trans ?_
++    · filter_upwards [hmb] with x hx
++      change ‖m x*n x-m x*(Real.sin (w*n x)/w)‖≤_
++      rw [← mul_sub,norm_mul,Real.norm_eq_abs,Real.norm_eq_abs,abs_sub_comm]
++      have h := mul_le_mul hx (abs_sin_div_sub_le w (n x) hw) (abs_nonneg _) hM
++      exact h.trans_eq (by ring)
++    · rw [← integral_const_mul]
++      exact setIntegral_le_integral hDom (ae_of_all _ fun x=>by positivity)
++  have h2 : |∫ x in A,c x*Real.cos (w*n x)-c x∂P|≤
++      D*d*|w| * ∫ x,|n x|^1∂P := by
++    rw [← Real.norm_eq_abs]
++    apply (norm_integral_le_integral_norm _).trans
++    have hDom : Integrable (fun x=>D*d*|w| * |n x|^1) P := hN1.const_mul _
++    refine (integral_mono_ae (hcc.sub hcI).norm hDom.restrict ?_).trans ?_
++    · filter_upwards [hcb] with x hx
++      change ‖c x*Real.cos (w*n x)-c x‖≤_
++      rw [show c x*Real.cos (w*n x)-c x=c x*(Real.cos (w*n x)-1) by ring,norm_mul,Real.norm_eq_abs,Real.norm_eq_abs,pow_one]
++      have h := mul_le_mul hx (abs_cos_sub_one_le w (n x)) (abs_nonneg _) (mul_nonneg hD hd)
++      exact h.trans_eq (by ring)
++    · rw [← integral_const_mul]
++      exact setIntegral_le_integral hDom (ae_of_all _ fun x=>by positivity)
++  change |(∫ x,m x*n x∂μ)-(∫ x,c x∂μ)|≤_
++  rw [show (∫ x,m x*n x∂μ)-(∫ x,c x∂μ)=
++    ((∫ x,m x*n x∂μ)-(∫ x,m x*(Real.sin (w*n x)/w)∂μ))+
++    ((∫ x,c x*Real.cos (w*n x)∂μ)-(∫ x,c x∂μ)) by rw [hEq];ring]
++  rw [← integral_sub hmN hms,← integral_sub hcc hcI]
++  refine (abs_add_le _ _).trans ((add_le_add h1 h2).trans_eq ?_)
++  rw [hI1,hI3,pow_one]
++  have hd' : d*Real.sqrt d=(Real.sqrt d)^3 := by rw [pow_succ,Real.sq_sqrt hd]
++  calc _ = M*w^2/6*((Real.sqrt d)^3 * ∫ y,|y|^3∂gaussianReal 0 1)+D*|w| *(d*Real.sqrt d)*(∫ y,|y|∂gaussianReal 0 1) := by ring
++       _ = _ := by rw [hd'];ring
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3CrossTelescope.lean b/IGBlueprint/Lib/N21_3CrossTelescope.lean
+new file mode 100644
+index 00000000..23d42a9b
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CrossTelescope.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N21_3Mixed
++import IGBlueprint.Lib.N21_1PairTelescope
++import IGBlueprint.Lib.N2_2Ito
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N2_2Ito Semimart
++
++theorem setIntegral_mul_martingale_incr {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {X C : ℝ≥0→Ω→ℝ}
++    (hX : IsSqMart F P X C) {s t : ℝ≥0} (hst : s≤t) {A : Set Ω} (hA : MeasurableSet[F s] A)
++    {Y : Ω→ℝ} (hYm : StronglyMeasurable[F s] Y) (hY : MemLp Y 2 P) :
++    (∫ x in A,Y x*(X t x-X s x)∂P)=0 := by
++  have h := hX.integral_mul_incr hst (hYm.indicator hA) (hY.indicator (F.le s A hA))
++  rw [show (fun x=>A.indicator Y x*(X t x-X s x))=A.indicator (fun x=>Y x*(X t x-X s x)) from
++    funext fun x=>by by_cases hx:x∈A <;> simp [hx],integral_indicator (F.le s A hA)] at h
++  exact h
++
++theorem mixed_product_increment {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {M B U V : ℝ≥0→Ω→ℝ}
++    (hM : IsSqMart F P M U) (hB : IsSqMart F P B V) {s t : ℝ≥0} (hst : s≤t)
++    {A : Set Ω} (hA : MeasurableSet[F s] A) :
++    (∫ x in A,M t x*B t x∂P)-(∫ x in A,M s x*B s x∂P)=
++      ∫ x in A,(M t x-M s x)*(B t x-B s x)∂P := by
++  have h1 := setIntegral_mul_martingale_incr hM hst hA (hB.mart.1 s) (hB.memLp s)
++  have h2 := setIntegral_mul_martingale_incr hB hst hA (hM.mart.1 s) (hM.memLp s)
++  have hMt := hM.memLp t
++  have hMs := hM.memLp s
++  have hBt := hB.memLp t
++  have hBs := hB.memLp s
++  have hi (u : ℝ≥0) : Integrable (fun x=>M u x*B u x) P := (hM.memLp u).integrable_mul (hB.memLp u)
++  rw [← integral_sub (hi t).restrict (hi s).restrict]
++  change (∫ x in A,M t x*B t x-M s x*B s x∂P)=_
++  have he : (fun x=>M t x*B t x-M s x*B s x)=fun x=>
++    (M t x-M s x)*(B t x-B s x)+B s x*(M t x-M s x)+M s x*(B t x-B s x) := funext fun x=>by ring
++  have hi1 : Integrable (fun x=>(M t x-M s x)*(B t x-B s x)) P := (hMt.sub hMs).integrable_mul (hBt.sub hBs)
++  have hi2 : Integrable (fun x=>B s x*(M t x-M s x)) P := hBs.integrable_mul (hMt.sub hMs)
++  have hi3 : Integrable (fun x=>M s x*(B t x-B s x)) P := hMs.integrable_mul (hBt.sub hBs)
++  have hi12 : Integrable (fun x=>(M t x-M s x)*(B t x-B s x)+B s x*(M t x-M s x)) P := hi1.add hi2
++  rw [he,integral_add hi12.restrict hi3.restrict,integral_add hi1.restrict hi2.restrict]
++  rw [h1,h2,add_zero,add_zero]
++
++theorem martingale_of_cross_mesh {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)} {M B U V C : ℝ≥0→Ω→ℝ}
++    (hM : IsSqMart F P M U) (hB : IsSqMart F P B V)
++    (hC : StronglyAdapted F C) (hCi : ∀ t,Integrable (C t) P)
++    {K : ℝ} (hK : 0≤K)
++    (hStep : ∀ s t : ℝ≥0,s≤t → ∀ A : Set Ω,MeasurableSet[F s] A →
++      |(∫ x in A,(M t x-M s x)*(B t x-B s x)∂P)-(∫ x in A,C t x-C s x∂P)|≤
++      K*(Real.sqrt ((t:ℝ)-s))^3) :
++    Martingale (fun t x=>M t x*B t x-C t x) F P := by
++  refine martingale_iff_setIntegral_eq.2 ⟨fun t=>( (hM.mart.1 t).mul (hB.mart.1 t)).sub (hC t),
++    fun t=>((hM.memLp t).integrable_mul (hB.memLp t)).sub (hCi t),?_⟩
++  intro s t hst A hA
++  let v (u : ℝ≥0) := ∫ x in A,M u x*B u x-C u x∂P
++  have hDiff (a b : ℝ≥0) (hab : a≤b) (hsa : s≤a) :
++      |v b-v a|≤K*(Real.sqrt ((b:ℝ)-a))^3 := by
++    have hA' := F.mono hsa A hA
++    dsimp [v]
++    have hi (u : ℝ≥0) : Integrable (fun x=>M u x*B u x) P := (hM.memLp u).integrable_mul (hB.memLp u)
++    rw [integral_sub (hi b).restrict (hCi b).restrict,integral_sub (hi a).restrict (hCi a).restrict]
++    rw [show (∫ x in A,M b x*B b x∂P)-(∫ x in A,C b x∂P)-((∫ x in A,M a x*B a x∂P)-(∫ x in A,C a x∂P)) =
++      ((∫ x in A,M b x*B b x∂P)-(∫ x in A,M a x*B a x∂P))-((∫ x in A,C b x∂P)-(∫ x in A,C a x∂P)) by ring,
++      mixed_product_increment hM hB hab hA',← integral_sub (hCi b).restrict (hCi a).restrict]
++    exact hStep _ _ hab _ hA'
++  have hBound (n : ℕ) (hn : n≠0) : |v t-v s|≤ (n:ℝ)*(K*(Real.sqrt (((t:ℝ)-s)/n))^3) := by
++    have h := N21_1Pair.abs_telescope_le (fun k=>v (grid s t n k)) n
++    rw [grid_self hst hn,grid_zero] at h
++    refine h.trans (?_ : _≤_)
++    calc
++      (∑ j ∈ Finset.range n,|v (grid s t n (j+1))-v (grid s t n j)|)
++        ≤ ∑ j ∈ Finset.range n,K*(Real.sqrt (((t:ℝ)-s)/n))^3 := by
++        refine Finset.sum_le_sum fun j hj=>?_
++        have h' := hDiff _ _ (grid_mono n (Nat.le_succ _)) (grid_mem hst (Finset.mem_range.1 hj).le).1
++        rwa [grid_sub hst] at h'
++      _ = _ := by simp
++  have hT : Tendsto (fun n : ℕ=>(n:ℝ)*(K*(Real.sqrt (((t:ℝ)-s)/n))^3)) atTop (𝓝 0) := by
++    have hst' : (s:ℝ)≤t := NNReal.coe_le_coe.2 hst
++    have h' : Tendsto (fun n : ℕ=>K*((t:ℝ)-s)*Real.sqrt (((t:ℝ)-s)/n)) atTop (𝓝 0) := by
++      have h := (Real.continuous_sqrt.tendsto 0).comp (tendsto_const_div_atTop_nhds_zero_nat ((t:ℝ)-s))
++      simpa [Function.comp_def] using h.const_mul (K*((t:ℝ)-s))
++    apply h'.congr'
++    filter_upwards [eventually_ne_atTop 0] with n hn
++    rw [pow_succ,Real.sq_sqrt (div_nonneg (sub_nonneg.2 hst') (Nat.cast_nonneg n))]
++    field_simp
++  have h0 : |v t-v s|≤0 := ge_of_tendsto hT (by filter_upwards [eventually_ne_atTop 0] with n hn;exact hBound n hn)
++  exact (sub_eq_zero.1 (abs_eq_zero.1 (le_antisymm h0 (abs_nonneg _)))).symm
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3GaussianError.lean b/IGBlueprint/Lib/N21_3GaussianError.lean
+new file mode 100644
+index 00000000..e5d9887e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3GaussianError.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N21_3Global
++import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++theorem gaussian_abs_moment_scaled (d : ℝ) (hd : 0 ≤ d) (k : ℕ) :
++    (∫ y,|y|^k∂gaussianReal 0 d.toNNReal) =
++      (Real.sqrt d)^k * ∫ y,|y|^k∂gaussianReal 0 1 := by
++  have hm : (gaussianReal 0 1).map (fun x=>Real.sqrt d*x)=gaussianReal 0 d.toNNReal := by
++    rw [gaussianReal_map_const_mul,mul_zero]
++    congr 1
++    apply NNReal.eq
++    simp [Real.sq_sqrt hd,Real.coe_toNNReal _ hd]
++  have hf : Measurable (fun x : ℝ=>Real.sqrt d*x) := measurable_const.mul measurable_id
++  rw [← hm,integral_map hf.aemeasurable
++    (show AEStronglyMeasurable (fun y : ℝ=>|y|^k) ((gaussianReal 0 1).map (fun x=>Real.sqrt d*x)) from (continuous_abs.pow k).aestronglyMeasurable)]
++  simp_rw [abs_mul,abs_of_nonneg (Real.sqrt_nonneg d),mul_pow,integral_const_mul]
++
++theorem gaussian_abs_moment_integrable (v : ℝ≥0) (k : ℕ) :
++    Integrable (fun y : ℝ=>|y|^k) (gaussianReal 0 v) := by
++  by_cases hk : k=0
++  · simp [hk]
++  have h := memLp_id_gaussianReal (μ:=0) (v:=v) (k:ℝ≥0)
++  have h' := h.integrable_norm_pow hk
++  simpa [Real.norm_eq_abs] using h'
++
++theorem brownian_increment_abs_moment {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    {X : Ω→ℝ} (hX : Measurable X) {d : ℝ} (hd : 0≤d)
++    (hG : P.map X=gaussianReal 0 d.toNNReal) (k : ℕ) :
++    Integrable (fun x=>|X x|^k) P ∧
++    (∫ x,|X x|^k∂P)=(Real.sqrt d)^k * ∫ y,|y|^k∂gaussianReal 0 1 := by
++  have hI := gaussian_abs_moment_integrable d.toNNReal k
++  rw [← hG] at hI
++  refine ⟨(integrable_map_measure (continuous_abs.pow k).aestronglyMeasurable hX.aemeasurable).1 hI,?_⟩
++  have hF : Continuous (fun y : ℝ=>|y|^k) := continuous_abs.pow k
++  rw [← integral_map hX.aemeasurable hF.aestronglyMeasurable,hG,gaussian_abs_moment_scaled d hd]
++
++theorem abs_sin_div_sub_le (w x : ℝ) (hw : w≠0) :
++    |Real.sin (w*x)/w-x|≤w^2*|x|^3/6 := by
++  have h := Real.abs_sub_sin_le (w*x)
++  rw [abs_mul,mul_pow] at h
++  rw [show Real.sin (w*x)/w-x=(Real.sin (w*x)-w*x)/w by field_simp,abs_div,abs_sub_comm]
++  apply (div_le_iff₀ (abs_pos.2 hw)).2
++  refine h.trans_eq ?_
++  rw [← sq_abs w]
++  ring
++
++theorem abs_cos_sub_one_le (w x : ℝ) :
++    |Real.cos (w*x)-1|≤|w| * |x| := by
++  simpa [abs_mul] using Real.abs_cos_sub_cos_le (w*x) 0
++
++end IGBlueprint.Lib.N21_3

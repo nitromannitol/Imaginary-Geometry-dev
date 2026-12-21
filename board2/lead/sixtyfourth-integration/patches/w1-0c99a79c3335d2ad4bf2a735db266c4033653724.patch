@@ -1,0 +1,409 @@
+commit 0c99a79c3335d2ad4bf2a735db266c4033653724
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:09:38 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:09:38 2026 -0500
+
+    Verify buffered seam geometry and cutoff independence on all tests.
+
+diff --git a/IGBlueprint/Lib/N22_1BufferedCollar.lean b/IGBlueprint/Lib/N22_1BufferedCollar.lean
+new file mode 100644
+index 0000000..6a2046a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1BufferedCollar.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N22_1CollarGeometry
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric TopologicalSpace
++open LQGMetric LQGMetric.Blueprint
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- The smaller closed central band of a collar can support both the
++whole-plane germ anchor and the transition of a pair of separated
++smooth energy multipliers. -/
++theorem buffered_collar_data {K : Set ℂ} (hK : IsCompact K) (hKne : K.Nonempty)
++    {a d : ℝ} (ha : 0<a) (had : a<d) :
++    ∃ (V B C : Window) (Z : Set ℂ) (ε : ℝ) (α : PlaneTest) (ψ θ : ℂ→ℝ),
++      (points V).Nonempty ∧ ZBAdmissible V ∧ Disjoint (points B) (points C) ∧
++      0<ε ∧ (nbhdO ε (points V)ᶜ:Set ℂ)⊆points (collarWindow K a d) ∧
++      Disjoint (points V) Z ∧ Z⊆points (collarWindow K a d) ∧
++      mass α=1 ∧ tsupport α⊆Z ∧ tsupport α⊆(nbhdO ε (points V)ᶜ:Set ℂ) ∧
++      smooth ψ ∧ smooth θ ∧ HasCompactSupport ψ ∧
++      HasCompactSupport (fderiv ℝ ψ) ∧ HasCompactSupport (fderiv ℝ θ) ∧
++      (∀ z,0≤ψ z ∧ ψ z≤1) ∧ (∀ z,0≤θ z ∧ θ z≤1) ∧
++      tsupport ψ⊆points B ∧ tsupport θ⊆points C ∧
++      tsupport (fun z=>1-ψ z-θ z)⊆Z ∧
++      thickening a K⊆points B ∧ (cthickening d K)ᶜ⊆points C ∧
++      points B⊆thickening d K ∧ Disjoint (thickening a K) (points C) ∧
++      EqOn ψ 1 (cthickening a K) ∧ EqOn θ 1 (thickening d K)ᶜ := by
++  let b := a+(d-a)/3
++  let c := a+2*(d-a)/3
++  let ε := (d-a)/6
++  have hab : a<b := by dsimp [b];linarith
++  have hbc : b<c := by dsimp [b,c];linarith
++  have hcd : c<d := by dsimp [c];linarith
++  have hε : 0<ε := by dsimp [ε];linarith
++  let V : Window := ⟨thickening b K ∪ (cthickening c K)ᶜ,
++    isOpen_thickening.union isClosed_cthickening.isOpen_compl⟩
++  obtain ⟨hVne,hV,hZV,hY,α,hα,hαZ,hαO⟩ := collar_germ_geometry hK hKne ha hab hbc hcd hε
++    (by dsimp [b,ε];linarith) (by dsimp [c,ε];linarith)
++  let b' := b+(c-b)/3
++  let c' := b+2*(c-b)/3
++  have hbb' : b<b' := by dsimp [b'];linarith
++  have hb'c' : b'<c' := by dsimp [b',c'];linarith
++  have hc'c : c'<c := by dsimp [c'];linarith
++  obtain ⟨ψ,θ,hψ,hθ,hψcs,hψK,hθK,hψb,hθb,hψB,hθC,hcut,hψone,hθone⟩ :=
++    exists_collar_cutoffs hK (ha.trans hab) hbb' hb'c'.le hc'c
++  let B : Window := ⟨thickening b' K,isOpen_thickening⟩
++  let C : Window := ⟨(cthickening c' K)ᶜ,isClosed_cthickening.isOpen_compl⟩
++  let Z := points (collarWindow K b c)
++  have hBC : Disjoint (points B) (points C) := by
++    apply Set.disjoint_left.2
++    intro z hz hz'
++    exact hz' (thickening_subset_cthickening_of_le hb'c'.le K hz)
++  have hZY : Z⊆points (collarWindow K a d) := by
++    intro z hz
++    exact ⟨thickening_mono hcd.le K hz.1,fun h=>hz.2 (cthickening_mono hab.le K h)⟩
++  refine ⟨V,B,C,Z,ε,α,ψ,θ,hVne,hV,hBC,hε,hY,hZV,hZY,hα,hαZ,hαO,
++    hψ,hθ,hψcs,hψK,hθK,hψb,hθb,hψB,hθC,hcut,?_,?_,?_,?_,?_,?_⟩
++  · exact thickening_mono (hab.trans hbb').le K
++  · exact compl_subset_compl.2 (cthickening_mono (hc'c.trans hcd).le K)
++  · exact thickening_mono ((hb'c'.trans hc'c).trans hcd).le K
++  · apply Set.disjoint_left.2
++    intro z hz hz'
++    exact hz' (thickening_subset_cthickening_of_le ((hab.trans hbb').trans hb'c').le K hz)
++  · exact fun z hz=>hψone (cthickening_mono hab.le K hz)
++  · exact fun z hz=>hθone (fun hh=>hz (thickening_mono hcd.le K hh))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GroundedPlateauAmbient.lean b/IGBlueprint/Lib/N22_1GroundedPlateauAmbient.lean
+new file mode 100644
+index 0000000..dfb73f1
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GroundedPlateauAmbient.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N22_1GroundCutoff
++import IGBlueprint.Lib.N22_1GroundedCorrection
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 N30_2EnergyDistribution QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++
++/-- The change of plateau cancels on all ambient tests, including tests
++which cross the trace. This lets the same full distributional mean be
++used with whichever plateau is convenient for each side of the seam. -/
++theorem grounded_plateau_ambient_identity {e : PlaneRay} {U : Window}
++    (p : Seed) (s : ℝ) (hU : ZBAdmissible U) {m ψ χ : ℂ→ℝ}
++    (hm : Harmonic (points U) m) (hb : e.hasBanks p s)
++    (hK : IsClosed (e.trace s)) (hKU : e.trace s⊆points U)
++    (hψ : plateau (e.trace s) U ψ 1) (hχ : plateau (e.trace s) U χ 1)
++    (S T : Test U) (hS : (S:ℂ→ℝ)=e.sourceTerm p s m ψ)
++    (hT : (T:ℂ→ℝ)=e.sourceTerm p s m χ)
++    (hSsup : tsupport S⊆points U\e.trace s) (hTsup : tsupport T⊆points U\e.trace s)
++    (φ : Test U) :
++    against (fun z=>(1-ψ z)*(m z-e.mean p s z)) φ+greenCov (points U\e.trace s) S φ=
++      against (fun z=>(1-χ z)*(m z-e.mean p s z)) φ+greenCov (points U\e.trace s) T φ := by
++  let A : Window := ⟨points U\e.trace s,U.isOpen.sdiff hK⟩
++  have hAU : A≤U := sdiff_subset
++  let f : zsSub A := ⟨fun z=>(ψ z-χ z)*(e.mean p s z-m z),plateau_difference_test p s hm hb hK hKU hψ hχ⟩
++  have hDiff : ((S-T : Test U):ℂ→ℝ)=negLap (-f.1) := by
++    funext z
++    change S z-T z=negLap (-f.1) z
++    rw [show S z=e.sourceTerm p s m ψ z from congrFun hS z,show T z=e.sourceTerm p s m χ z from congrFun hT z]
++    by_cases hz : z∈points A
++    · have hψa : ContDiffAt ℝ 2 (ψ*(e.mean p s-m)) z := (hψ.1.contDiffAt.mul
++        ((_root_.HarmonicAt.analyticAt (hb.1 z hz.2)).contDiffAt.sub
++          (_root_.HarmonicAt.analyticAt (hm z hz.1)).contDiffAt)).of_le (by simp)
++      have hχa : ContDiffAt ℝ 2 (χ*(e.mean p s-m)) z := (hχ.1.contDiffAt.mul
++        ((_root_.HarmonicAt.analyticAt (hb.1 z hz.2)).contDiffAt.sub
++          (_root_.HarmonicAt.analyticAt (hm z hz.1)).contDiffAt)).of_le (by simp)
++      have he : -f.1=χ*(e.mean p s-m)-ψ*(e.mean p s-m) := by funext w;change -((ψ w-χ w)*(e.mean p s w-m w))=_;simp only [Pi.sub_apply,Pi.mul_apply];ring
++      have hout : z∈e.outside s := hz.2
++      simp only [PlaneRay.sourceTerm,indicator_of_mem hout]
++      rw [he]
++      change -negLap (ψ*(e.mean p s-m)) z - -negLap (χ*(e.mean p s-m)) z = negLap (fun x=>(χ*(e.mean p s-m)) x-(ψ*(e.mean p s-m)) x) z
++      rw [negLap_eq_at (hχa.sub hψa),negLap_eq_at hψa,negLap_eq_at hχa]
++      change _ = -(2*π)⁻¹*Laplacian.laplacian (χ*(e.mean p s-m)-ψ*(e.mean p s-m)) z
++      rw [hχa.laplacian_sub hψa]
++      ring
++    · have hzero : z∉tsupport (-f.1) := fun h=>hz (f.2.2.2 ((tsupport_neg f.1) ▸ h))
++      have hf0 : (-f.1)=ᶠ[𝓝 z] fun _=>0 := by
++        filter_upwards [(isClosed_tsupport (-f.1)).isOpen_compl.mem_nhds hzero] with w hw
++        exact image_eq_zero_of_notMem_tsupport hw
++      have hh : InnerProductSpace.HarmonicAt (-f.1) z := (InnerProductSpace.harmonicAt_congr_nhds hf0).2 (InnerProductSpace.harmonicAt_const 0)
++      rw [←congrFun hS z,←congrFun hT z,image_eq_zero_of_notMem_tsupport (fun h=>hz (hSsup h)),
++        image_eq_zero_of_notMem_tsupport (fun h=>hz (hTsup h)),sub_zero,negLap_eq_at hh.1,hh.2.eq_of_nhds]
++      simp
++  have hGreen : greenCov (points A) (S:ℂ→ℝ) φ-greenCov (points A) (T:ℂ→ℝ) φ=-(∫ z,f.1 z*φ z) := by
++    rw [←ambientCov_sub hU hAU S T φ]
++    change greenCov (points A) ((S-T : Test U):ℂ→ℝ) φ=_
++    rw [hDiff,show -f.1=(-f:zsSub A).1 from rfl,ambient_green_laplacian hU hAU (-f) φ]
++    simp only [Submodule.coe_neg,Pi.neg_apply,neg_mul,integral_neg]
++  let d (g : ℂ→ℝ) (z : ℂ) := (1-g z)*(m z-e.mean p s z)
++  have hcont (g : ℂ→ℝ) (hg : plateau (e.trace s) U g 1) : ContinuousOn (d g) (points U) := by
++    intro z hz
++    exact ((grounded_correction_smooth p s hm hb hg z hz).continuousAt).continuousWithinAt
++  have hψi := integrable_mul_test (hcont ψ hψ) φ
++  have hχi := integrable_mul_test (hcont χ hχ) φ
++  have hf : (∫ z,d ψ z*φ z)-(∫ z,d χ z*φ z)=∫ z,f.1 z*φ z := by
++    rw [←integral_sub hψi hχi]
++    apply integral_congr_ae
++    exact ae_of_all _ fun z=>by
++      change d ψ z*φ z-d χ z*φ z=f.1 z*φ z
++      dsimp [d,f]
++      ring
++  change (∫ z,d ψ z*φ z)+greenCov (points A) S φ=(∫ z,d χ z*φ z)+greenCov (points A) T φ
++  linarith
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1NestedGiven.lean b/IGBlueprint/Lib/N22_1NestedGiven.lean
+new file mode 100644
+index 0000000..e05ba81
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1NestedGiven.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.N22_1GivenIntensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- A conditional field kernel whose exterior disintegration is the
++same at almost every history yields the exterior disintegration of the
++joint history and retained-field observation. -/
++theorem nested_given_exterior {Ω R X Y Z : Type}
++    [MeasurableSpace Ω] [MeasurableSpace R] [MeasurableSpace X]
++    [MeasurableSpace Y] [MeasurableSpace Z]
++    {P : Measure Ω} {A : Ω→R} {F : Ω→X}
++    (hA : Measurable A) (hF : Measurable F) [SigmaFinite (P.map A)]
++    (K : Kernel R X) [IsMarkovKernel K] (hK : Given P A F K)
++    {B : X→Y} {C : X→Z} (hB : Measurable B) (hC : Measurable C)
++    (L : Kernel Y Z) [IsMarkovKernel L]
++    (hL : ∀ᵐ r∂P.map A,Given (K r) B C L) :
++    P.map (fun x=>((A x,B (F x)),C (F x)))=
++      P.map (fun x=>(A x,B (F x))) ⊗ₘ L.comap Prod.snd measurable_snd := by
++  let μ := P.map A
++  let J := P.map (fun x=>(A x,F x))
++  have hJ : J=μ ⊗ₘ K := given_sigmaFinite_pair hA hF hK
++  let S (p : R×X) := (p.1,B p.2)
++  let T (p : R×X) := (S p,C p.2)
++  have hS : Measurable S := measurable_fst.prodMk (hB.comp measurable_snd)
++  have hT : Measurable T := hS.prodMk (hC.comp measurable_snd)
++  change P.map (T∘fun x=>(A x,F x))=
++    P.map (S∘fun x=>(A x,F x)) ⊗ₘ L.comap Prod.snd measurable_snd
++  rw [←Measure.map_map hT (hA.prodMk hF),←Measure.map_map hS (hA.prodMk hF)]
++  change J.map T=(J.map S) ⊗ₘ L.comap Prod.snd measurable_snd
++  rw [hJ]
++  apply Measure.ext_of_lintegral
++  intro f hf
++  rw [lintegral_map hf hT]
++  change (∫⁻ x,(f∘T) x∂μ ⊗ₘ K)=_
++  rw [Measure.lintegral_compProd (hf.comp hT),Measure.lintegral_compProd hf]
++  let g (z : R×Y) := ∫⁻ w,f (z,w)∂L z.2
++  have hg : Measurable g := Measurable.lintegral_kernel_prod_right'
++    (κ:=L.comap Prod.snd measurable_snd) hf
++  change (∫⁻ r,∫⁻ x,f ((r,B x),C x)∂K r∂μ)=∫⁻ z,g z∂(μ ⊗ₘ K).map S
++  rw [lintegral_map hg hS]
++  change _=(∫⁻ x,(g∘S) x∂μ ⊗ₘ K)
++  rw [Measure.lintegral_compProd (hg.comp hS)]
++  apply lintegral_congr_ae
++  filter_upwards [hL] with r hr
++  haveI : IsProbabilityMeasure ((K r).map B) := (Measure.isProbabilityMeasure_map_iff hB.aemeasurable).2 inferInstance
++  have hpair := given_sigmaFinite_pair hB hC hr
++  have hm : Measurable (fun p : Y×Z=>f ((r,p.1),p.2)) :=
++    hf.comp ((measurable_const.prodMk measurable_fst).prodMk measurable_snd)
++  calc
++    (∫⁻ x,f ((r,B x),C x)∂K r)=∫⁻ p,f ((r,p.1),p.2)∂(K r).map (fun x=>(B x,C x)) := by
++      rw [lintegral_map hm (hB.prodMk hC)]
++    _=∫⁻ y,∫⁻ z,f ((r,y),z)∂L y∂(K r).map B := by
++      rw [hpair,Measure.lintegral_compProd hm]
++    _=∫⁻ x,g (S (r,x))∂K r := by
++      change (∫⁻ y,g (r,y)∂(K r).map B)=_
++      rw [lintegral_map (show Measurable (fun y : Y=>g (r,y)) from hg.comp measurable_prodMk_left) hB]
++      try rfl
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1PlaneFiberModel.lean b/IGBlueprint/Lib/N22_1PlaneFiberModel.lean
+new file mode 100644
+index 0000000..0adcb73
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneFiberModel.lean
+@@ -0,0 +1,30 @@
++import IGBlueprint.Lib.N22_1PlaneAmbientLawCountable
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 LQGMetric InteractingSLE.GFF
++
++/-- Countably many coordinate-combination identities give a single
++almost-sure set of entire Gaussian conditional field laws. This is the
++law needed for deterministic seam arguments at individual histories. -/
++theorem plane_fiber_model_ae {Ω H : Type}
++    [MeasurableSpace Ω] [MeasurableSpace H] {P : Measure Ω}
++    {A : Ω→H} (K : Kernel H PlaneField) [IsMarkovKernel K]
++    (M : Ω→PlaneField) (V : Ω→Window)
++    (hV : ∀ᵐ x∂P,ZBAdmissible (V x))
++    (hChar : ∀ φ : PlaneTest,∀ᵐ x∂P,
++      (K (A x)).map (fun g=>g φ)=gaussianReal (M x φ)
++        (greenCov (points (V x)) φ φ).toNNReal) :
++    ∀ᵐ x∂P,∃ ν : Measure PlaneField,IsProbabilityMeasure ν ∧
++      IsZBGFFExtOn (V x) ⊤ id ν ∧ K (A x)=ν.map (fun T=>T+M x) := by
++  have h : ∀ᵐ x∂P,∀ c : CoordJ,
++      (K (A x)).map (fun g=>g (comb ⊤ c))=gaussianReal (M x (comb ⊤ c))
++        (greenCov (points (V x)) (comb ⊤ c) (comb ⊤ c)).toNNReal :=
++    ae_all_iff.2 (fun c=>hChar (comb ⊤ c))
++  filter_upwards [hV,h] with x hx h
++  exact plane_gaussian_law_eq_of_comb hx (M x) h
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ProperOuterMean.lean b/IGBlueprint/Lib/N22_1ProperOuterMean.lean
+new file mode 100644
+index 0000000..867c184
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ProperOuterMean.lean
+@@ -0,0 +1,91 @@
++import IGBlueprint.Lib.N22_1GroundCutoff
++import IGBlueprint.Lib.N22_1GroundedPredictor
++import IGBlueprint.Lib.N22_1AmbientLaplacian
++import IGBlueprint.Lib.N22_1CutCore
++import IGBlueprint.Lib.N25_2TestIntegrable
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 N30_2EnergyDistribution N30_2CompletedMultiplier
++
++/-- For the outer comparison of proper fields, both the compact
++prescribed-mean change and its Green source are orthogonal to the
++residual in the untouched outer region. Use a second cutoff vanishing
++on every tested window, so the mean change is smooth even at the trace. -/
++theorem proper_outer_mean_predictor {e : PlaneRay} {U V O : Window}
++    (p : Seed) (s : ℝ) (hU : ZBAdmissible U)
++    (hVU : V≤U) (hV : points V=points U\e.trace s) (hVne : (points V).Nonempty)
++    (hOV : O≤V) (hK : IsClosed (e.trace s)) (hKU : e.trace s⊆points U)
++    {m ψ θ : ℂ→ℝ} (hm : Harmonic (points U) m) (hb : e.hasBanks p s)
++    (hψ : plateau (e.trace s) U ψ 1) (hθ : plateau (e.trace s) U θ 1)
++    (hθO : Disjoint (tsupport θ) (points O))
++    {B : Set ℂ} (hψB : Disjoint (tsupport ψ) B) (hθB : Disjoint (tsupport θ) B)
++    (S : Test U) (hS : Disjoint (tsupport S) B)
++    (hSource : (S:ℂ→ℝ)=e.sourceTerm p s m ψ)
++    {M : Fld U} (hM : e.grounded p m s M)
++    (φ : Test U) (hφ : tsupport φ⊆points O) (χ : ℕ→Test U)
++    (hχO : ∀ n,tsupport (χ n)⊆points O)
++    {w : gradClosure V (zeroSpace V)} (hw : w∈supportedEnergy V B)
++    (hLim : Tendsto (fun n=>ambientVector V (χ n)) atTop (𝓝 (ambientVector V φ-w))) :
++    Tendsto (fun n=>M (χ n)-against m (χ n)) atTop (𝓝 (M φ-against m φ)) := by
++  let f (z : ℂ) := (ψ z-θ z)*(e.mean p s z-m z)
++  have hf : f∈zeroSpace V := by
++    change f∈zeroSpace (points V)
++    rw [hV]
++    exact plateau_difference_test p s hm hb hK hKU hψ hθ
++  let F : zsSub V := ⟨f,hf⟩
++  let T := testIncl V U (cmTestOn F)
++  have hT : (T:ℂ→ℝ)=negLap f := by
++    funext z
++    rw [coe_testIncl hVU,cmTestOn_apply,cmTest_apply,N2_2Integrand.negLap_eq (hf.1.of_le (by simp))]
++    rfl
++  have hfB : Disjoint (tsupport f) B := by
++    apply (hψB.union_left hθB).mono_left
++    exact tsupport_mul_subset_left.trans (tsupport_sub _ _)
++  have hTB : Disjoint (tsupport T) B := by
++    apply Set.disjoint_left.2
++    intro z hz hzB
++    have hz' : z∉tsupport f := fun h=>Set.disjoint_left.1 hfB h hzB
++    have he : (T:ℂ→ℝ)=ᶠ[𝓝 z] 0 := by
++      filter_upwards [(isClosed_tsupport f).isOpen_compl.mem_nhds hz'] with y hy
++      rw [hT]
++      have he : f=ᶠ[𝓝 y] (fun _=>0) := by
++        filter_upwards [(isClosed_tsupport f).isOpen_compl.mem_nhds hy] with v hv
++        exact image_eq_zero_of_notMem_tsupport hv
++      have hH : InnerProductSpace.HarmonicAt f y := (InnerProductSpace.harmonicAt_congr_nhds he).2 (InnerProductSpace.harmonicAt_const 0)
++      rw [negLap_eq_at (hf.1.contDiffAt.of_le (by simp)),hH.2.eq_of_nhds]
++      simp
++    exact (notMem_tsupport_iff_eventuallyEq.2 he) hz
++  have hTlim := grounded_predictor_limit hU hVU hVne T φ hTB χ hw hLim
++  have hSlim := grounded_predictor_limit hU hVU hVne S φ hS χ hw hLim
++  have he (ξ : Test U) (hξ : tsupport ξ⊆points O) :
++      M ξ-against m ξ=greenCov (points V) T ξ+greenCov (points V) S ξ := by
++    have hξV := hξ.trans hOV
++    have hξK : tsupport ξ⊆points U\e.trace s := hV ▸ hξV
++    rw [hM.2 ψ hψ ξ hξK,←hSource,←hV,hT,show f=F.1 from rfl,
++      ambient_green_laplacian hU hVU F ξ]
++    have hm' : Integrable (fun z=>m z*ξ z) :=
++      integrable_mul_test (continuousOn_of_harmonic hm) ξ
++    have hf' : Integrable (fun z=>f z*ξ z) := (hf.1.continuous.mul ξ.continuous).integrable_of_hasCompactSupport ξ.hasCompactSupport.mul_left
++    have hEq : (fun z=>(m z+ψ z*(e.mean p s z-m z))*ξ z)=
++        (fun z=>m z*ξ z+f z*ξ z) := by
++      funext z
++      by_cases hz : z∈tsupport ξ
++      · have hzθ : θ z=0 := image_eq_zero_of_notMem_tsupport
++          (fun ht=>Set.disjoint_left.1 hθO ht (hξ hz))
++        simp [f,hzθ]
++        ring
++      · rw [image_eq_zero_of_notMem_tsupport hz]
++        ring
++    unfold against
++    rw [show (fun z=>(m+ψ*(e.mean p s-m)) z*ξ z)=_ from hEq,integral_add hm' hf']
++    ring
++  have h := hTlim.add hSlim
++  rw [←he φ hφ] at h
++  exact h.congr fun n=>(he (χ n) (hχO n)).symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SlabProductLaw.lean b/IGBlueprint/Lib/N22_1SlabProductLaw.lean
+new file mode 100644
+index 0000000..a1ec5db
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SlabProductLaw.lean
+@@ -0,0 +1,37 @@
++import Mathlib.MeasureTheory.Measure.Prod
++import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++
++/-- Exact finite slab laws determine the full sigma-finite product
++intensity. This is the passage from normalized center restrictions
++to the absolute completed Brownian path law. -/
++theorem product_law_of_center_slabs {Ω Y : Type} [MeasurableSpace Ω] [MeasurableSpace Y]
++    {P : Measure Ω} {C : Ω→ℝ} {Z : Ω→Y}
++    (hC : Measurable C) (hZ : Measurable Z)
++    (W : Measure Y) [IsProbabilityMeasure W]
++    (h : ∀ n : ℕ,(P.restrict (C ⁻¹' Icc (-(n:ℝ)) n)).map (fun x=>(C x,Z x))=
++      (volume.restrict (Icc (-(n:ℝ)) n)).prod W) :
++    P.map (fun x=>(C x,Z x))=volume.prod W := by
++  let A (n : ℕ) := Icc (-(n:ℝ)) n
++  let B (n : ℕ) := A n×ˢ(univ:Set Y)
++  have hBU : ⋃ n,B n=univ := by
++    ext x
++    simp only [mem_iUnion,mem_prod,mem_Icc,mem_univ,and_true,iff_true,A,B]
++    obtain ⟨n,hn⟩ := exists_nat_gt |x.1|
++    exact ⟨n,by linarith [neg_abs_le x.1],by linarith [le_abs_self x.1]⟩
++  apply Measure.ext_of_iUnion_eq_univ hBU
++  intro n
++  have hB : MeasurableSet (B n) := measurableSet_Icc.prod MeasurableSet.univ
++  rw [Measure.restrict_map (hC.prodMk hZ) hB,←Measure.prod_restrict,Measure.restrict_univ]
++  have he : (fun x=>(C x,Z x)) ⁻¹' B n=C ⁻¹' A n := by
++    ext x
++    simp [B]
++  rw [he]
++  exact h n
++
++end IGBlueprint.Lib.N22_1

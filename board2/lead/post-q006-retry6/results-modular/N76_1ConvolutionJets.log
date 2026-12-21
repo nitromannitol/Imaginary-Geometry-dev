@@ -1,0 +1,54 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1ConvolutionJets.lean:34:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m.359 (∫ (x : ?m.346), ?φ x ∂?m.350)
+in the target expression
+  C (∫ (y : ℂ), fderiv ℝ (iteratedFDeriv ℝ n F) (x - g y) ∂ν) = ∫ (y : ℂ), iteratedFDeriv ℝ (n + 1) F (x - g y) ∂ν
+
+case succ
+ν : Measure ℂ
+inst✝³ : IsFiniteMeasure ν
+g : ℂ → ℂ
+hg : Continuous g
+E : Type
+inst✝² : NormedAddCommGroup E
+inst✝¹ : NormedSpace ℝ E
+inst✝ : CompleteSpace E
+F : ℂ → E
+hF : ContDiff ℝ (↑⊤) F
+hFc : HasCompactSupport F
+n : ℕ
+ih : ∀ (x : ℂ), iteratedFDeriv ℝ n (fun x => ∫ (y : ℂ), F (x - g y) ∂ν) x = ∫ (y : ℂ), iteratedFDeriv ℝ n F (x - g y) ∂ν
+x : ℂ
+he : (iteratedFDeriv ℝ n fun x => ∫ (y : ℂ), F (x - g y) ∂ν) = fun x => ∫ (y : ℂ), iteratedFDeriv ℝ n F (x - g y) ∂ν
+hd : ContDiff ℝ 1 (iteratedFDeriv ℝ n F)
+hfd :
+  fderiv ℝ (fun x => ∫ (y : ℂ), iteratedFDeriv ℝ n F (x - g y) ∂ν) x =
+    ∫ (y : ℂ), fderiv ℝ (iteratedFDeriv ℝ n F) (x - g y) ∂ν
+C : (ℂ →L[ℝ] ℂ [×n]→L[ℝ] E) ≃L[ℝ] ContinuousMultilinearMap ℝ (fun x => ℂ) E :=
+  ↑(continuousMultilinearCurryLeftEquiv ℝ (fun x => ℂ) E).symm
+⊢ C (∫ (y : ℂ), fderiv ℝ (iteratedFDeriv ℝ n F) (x - g y) ∂ν) = ∫ (y : ℂ), iteratedFDeriv ℝ (n + 1) F (x - g y) ∂ν
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry6/trial-root/IGBlueprint/Lib/N76_1ConvolutionJets.lean:34:9: error: Application type mismatch: The argument
+  C
+has type
+  @ContinuousLinearEquiv ℝ ℝ Field.toSemifield.toSemiring Field.toSemifield.toSemiring (RingHom.id ℝ) (RingHom.id ℝ) ⋯ ⋯
+    (ℂ →L[ℝ] ℂ [×n]→L[ℝ] E)
+    (@UniformSpace.toTopologicalSpace (ℂ →L[ℝ] ℂ [×n]→L[ℝ] E)
+      (@PseudoMetricSpace.toUniformSpace (ℂ →L[ℝ] ℂ [×n]→L[ℝ] E)
+        (@SeminormedAddCommGroup.toPseudoMetricSpace (ℂ →L[ℝ] ℂ [×n]→L[ℝ] E)
+          ContinuousLinearMap.toSeminormedAddCommGroup)))
+    ContinuousLinearMap.toSeminormedAddCommGroup.toAddCommMonoid (ContinuousMultilinearMap ℝ (fun x => ℂ) E)
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ContinuousMultilinearMap.seminormedAddCommGroup.toAddCommMonoid
+    ContinuousLinearMap.module ContinuousMultilinearMap.instModule
+but is expected to have type
+  @ContinuousLinearEquiv ?m.351 ?m.351 Field.toSemifield.toSemiring Field.toSemifield.toSemiring (RingHom.id ?m.351)
+    (RingHom.id ?m.351) ⋯ ⋯ ?m.347
+    (@UniformSpace.toTopologicalSpace ?m.347
+      (@PseudoMetricSpace.toUniformSpace ?m.347
+        (@SeminormedAddCommGroup.toPseudoMetricSpace ?m.347 NormedAddCommGroup.toSeminormedAddCommGroup)))
+    NormedAddCommGroup.toAddCommGroup.toAddCommMonoid ?m.348 PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    NormedAddCommGroup.toAddCommGroup.toAddCommMonoid NormedSpace.toModule NormedSpace.toModule
+in the application
+  ContinuousLinearEquiv.integral_comp_comm C
+'IGBlueprint.Lib.N76_1ConvolutionJets.convolution_jet' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

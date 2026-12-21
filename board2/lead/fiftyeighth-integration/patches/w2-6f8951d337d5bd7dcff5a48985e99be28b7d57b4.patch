@@ -1,0 +1,360 @@
+commit 6f8951d337d5bd7dcff5a48985e99be28b7d57b4
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 07:32:38 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 07:32:38 2026 -0500
+
+    Prove the actual measurable physical bank certificate for each launch.
+
+diff --git a/IGBlueprint/Lib/N4_1AmbientCompletedLaunchBankGrid.lean b/IGBlueprint/Lib/N4_1AmbientCompletedLaunchBankGrid.lean
+new file mode 100644
+index 00000000..a52f18e1
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientCompletedLaunchBankGrid.lean
+@@ -0,0 +1,112 @@
++import IGBlueprint.Lib.N4_1AmbientCompletedLaunchReference
++import IGBlueprint.Lib.N4_1AmbientPrefixStageBank
++import IGBlueprint.Lib.N4_1AmbientPhysicalGridFromStage
++import IGBlueprint.Lib.N4_1AmbientReferenceDilationRecord
++
++set_option autoImplicit false
++noncomputable section
++open Classical Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++open IGBlueprint InteractingSLE QuantumZipper ConformalImage Zhan.Retarget InteractingSLE.ZhanGT4
++namespace IGBlueprint.Lib.N4_1
++open N61_1 Sec2 Sec2.Assembly2 InteractingSLE.Ito InteractingSLE.Ito.GenCont N2_2Ito N2_2Adapt N2_2Integrand N4_1Cut
++
++variable {Ω : Type} [mΩ : MeasurableSpace Ω] {F : Filtration ℝ≥0 mΩ} {P : Measure Ω}
++    [IsProbabilityMeasure P] {β : ℝ≥0 → Ω → ℝ} {X : Ω → Stage}
++
++set_option maxHeartbeats 2100000 in
++theorem ambient_completed_launch_bank_grid {N : Nest} {A : Launch} (hN : N.valid) (hA : A.valid N)
++    {x L R : ℝ} (hx : x∈Ioo N.inner.r N.middle.r)
++    (hL : N.middle.l≤L) (hLi : L<N.inner.l) (hRi : N.inner.r<R) (hRx : R<x)
++    (hl : A.wall L<0) (hr : 0<A.wall R)
++    (hK : IsHPHull (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)))
++    {q : ℝ} (hq : 0<q)
++    {nL nR : ℕ} (eL : nL≤A.word.left.length) (eR : nR≤A.word.right.length)
++    (hXL : ∀ i : Fin nL, A.word.xL (Fin.castLE eL i)∈Icc (A.wall L) 0)
++    (hXR : ∀ i : Fin nR, A.word.xR (Fin.castLE eR i)∈Icc 0 (A.wall R))
++    (hLo : ∀ i, i∉range (Fin.castLEEmb eL) → A.word.xL i<A.wall L)
++    (hRo : ∀ i, i∉range (Fin.castLEEmb eR) → A.wall R<A.word.xR i)
++    (hWord : (prefixWord A.word eL eR (initialRealChart (A.wall x)
++      (mapOut (H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside))))).ready)
++    {h : Ω → HField} (hC : SignedCoupling q A.word P F X β h)
++    (hXm : Measurable X) (r : RecordedDrive A.word X)
++    {σ : Ω → ℝ≥0∞} (hσ : IsStoppingTime (driveInfo P A.word X r) σ)
++    {Z : Ω → Curve}
++    (hGood : ∀ᵐ ω ∂P, (X ω).generated ∧ (X ω).toDrive.frozen A.word ∧
++      0<σ ω ∧ σ ω≠⊤ ∧ σ ω≤(X ω).life ∧ Z ω=A.segment N (X ω).path ∧
++      (∀ t<(σ ω).toNNReal, pt ((X ω).η t)∉A.embed '' N.inner.edge.trace) ∧
++      (σ ω=(X ω).life ∨ pt ((X ω).η (σ ω).toNNReal)∈A.embed '' N.inner.edge.trace))
++    {F₀ : Sph → Sph} (hFc : ContinuousOn F₀ (closure (onSphere N.inner.inside)))
++    (hFi : InjOn F₀ (closure (onSphere N.inner.inside)))
++    {c : ℝ≥0} (hc : c≠0)
++    {R₀ : Curve → ℝ≥0∞ × (ℝ≥0 → ℝ)} (hR : Measurable R₀) (hRc : ∀ d, Continuous (R₀ d).2)
++    (hRread : ∀ (a : Stage) (s : ℝ≥0), a.generated → Continuous a.W → a.W 0=0 → 0<s →
++        (s:ℝ≥0∞)≤a.life → (∀ t<s, pt (a.η t)∉F₀ '' N.inner.edge.trace) →
++        ((s:ℝ≥0∞)=a.life ∨ pt (a.η s)∈F₀ '' N.inner.edge.trace) →
++        (a.path.through (F₀ '' N.inner.edge.trace)).trace⊆F₀ '' closure (onSphere N.inner.inside) →
++        R₀ (referenceRecord N F₀ a.path)=((s:ℝ≥0∞),fun t => a.W (min t s)))
++    {Rold : Curve → ℝ≥0∞ × (ℝ≥0 → ℝ)} (hRoM : Measurable Rold)
++    (hRoC : ∀ d, Continuous (Rold d).2)
++    (hRoRead : ∀ (a : Stage) (s : ℝ≥0), a.generated → Continuous a.W → a.W 0=0 → 0<s →
++      (s:ℝ≥0∞)≤a.life → (∀ t<s, pt (a.η t)∉A.embed '' N.inner.edge.trace) →
++      ((s:ℝ≥0∞)=a.life ∨ pt (a.η s)∈A.embed '' N.inner.edge.trace) →
++      Rold (A.segment N a.path)=((s:ℝ≥0∞),fun t => a.W (min s t)))
++    (hZm : Measurable Z) (D : ℕ → ℂ) {a₀ : ℂ → ℝ} {v₀ : Word} (hv₀ : v₀.ordered) :
++    let K := H \ Sec7.targetChange (A.wall x) '' (localCoord A.embed '' points N.outer.inside)
++    let φ := mapOut K
++    let u := prefixWord A.word eL eR (initialRealChart (A.wall x) φ)
++    let J := H∩(Sec7.targetChange (A.wall x)) ⁻¹' Kᶜ
++    let d₀ := recordImageValue (A.wall x) K (fun _ => 0) 0
++    let ψ := fun z => (φ (Sec7.targetChange (A.wall x) z)-(d₀:ℂ))/(√(c:ℝ):ℂ)
++    let G := targetPhysicalChart A x φ
++    let v := wdil (√(c:ℝ))⁻¹ u
++    MeasurableSet J → ContinuousOn ψ J → ContinuousOn a₀ J →
++    (∀ z∈J, ArgOf (a₀ z) (deriv (φ ∘ Sec7.targetChange (A.wall x)) z)) →
++    Tendsto a₀ (𝓝[H] (A.wall L:ℂ)) (𝓝 0) →
++    MapsTo (localCoord A.embed) (points N.outer.inside) J →
++    EqOn F₀ (dilation (√(c:ℝ))⁻¹ ∘ G) (closure (onSphere N.inner.inside)) →
++    v.ordered → (∀ s r,v₀.cum s r=v.cum s r) →
++    ∀ᵐ y ∂P.map Z,
++      ambientPhysicalBankGrid D (points N.outer.inside)
++        (ambientRecordPassive Rold y (A.wall L)-(Rold y).2 (Rold y).1.toNNReal)
++        (ambientRecordPassive Rold y (A.wall R)-(Rold y).2 (Rold y).1.toNNReal)
++        (ambientRecordLiveForward Rold y ∘ localCoord A.embed)
++        (fun z => ambientRecordPointTarget q A.word v₀ Rold R₀ J
++          (J.piecewise ψ (fun _ => 0)) (J.piecewise a₀ (fun _ => 0)) (y,localCoord A.embed z)) := by
++  intro K φ u J d₀ ψ G v hJm hψc ha₀c ha₀ ha₀lim hJphys hFG hv hCum
++  have hφ : IsMapOut K φ := ConformalImage.isMapOut_mapOut hK
++  obtain ⟨ha,_,hra,_,_,_,_,_,_⟩ := launch_initial_chart_data hN hA hx hL hLi hRi hRx
++  obtain ⟨hGc,hGi,_,_⟩ := target_physical_chart hN hA hx hL hLi hRi hRx hK hφ
++  have hWit := ambient_completed_launch_reference hN hA hx hL hLi hRi hRx hl hr hK hq eL eR hXL hXR
++    (fun i hi => (hLo i hi).le) (fun i hi => (hRo i hi).le) hWord hC hXm r hσ hGood
++  have hψm : Measurable (J.piecewise ψ (fun _ => 0)) := hψc.measurable_piecewise continuousOn_const hJm
++  have ha₀m : Measurable (J.piecewise a₀ (fun _ => 0)) := ha₀c.measurable_piecewise continuousOn_const hJm
++  have hMeas := ambient_record_physical_bank_grid_measurable (q:=q) (w:=A.word) (v:=v₀)
++    hRoM hR hRoC hRc hJm hψm ha₀m (localCoord A.embed) (points N.outer.inside)
++    (A.wall L) (A.wall R) D
++  apply (ae_map_iff (μ:=P) hZm.aemeasurable hMeas).2
++  filter_upwards [hWit,hGood,hC.2.1.1.2.2.2.2] with ω hwit h hp
++  have hT : 0<(σ ω).toNNReal := ENNReal.toNNReal_pos (ne_of_gt h.2.2.1) h.2.2.2.1
++  have hTl : ((σ ω).toNNReal:ℝ≥0∞)≤(X ω).life := by rw [ENNReal.coe_toNNReal h.2.2.2.1]; exact h.2.2.2.2.1
++  have hterm : ((σ ω).toNNReal:ℝ≥0∞)=(X ω).life ∨
++      pt ((X ω).η (σ ω).toNNReal)∈A.embed '' N.inner.edge.trace := by
++    rw [ENNReal.coe_toNNReal h.2.2.2.1]
++    exact h.2.2.2.2.2.2.2
++  have hOld : Rold (Z ω)=(((σ ω).toNNReal:ℝ≥0∞),fun t => (X ω).W (min t (σ ω).toNNReal)) := by
++    rw [h.2.2.2.2.2.1,hRoRead _ _ h.1 h.2.1.1 hp.1 hT hTl h.2.2.2.2.2.2.1 hterm]
++    congr 1
++    funext t
++    rw [min_comm]
++  obtain ⟨p,b,S,B',hbg,hbf,hb0,hS,hSl,hbp,hclock,hmarks,hrec,hbefore,hterminal,hsupport⟩ := hwit
++  have hRef : R₀ (Z ω)=(((S/c:ℝ≥0):ℝ≥0∞),fun t => (sdil c b).W (min t (S/c))) := by
++    rw [h.2.2.2.2.2.1,←hrec]
++    exact ambient_reference_dilation_record hN hFc hFi hGc hGi hc hFG hRread hbg hbf.1 hb0 hS hSl hbefore hterminal hsupport
++  have hbank := ambient_prefix_stage_bank (q:=q) (X ω) b A.word eL eR (initialRealChart (A.wall x) φ)
++    hp h.2.1.1 hp.1 p hT hl hr hra hK hφ hXL hXR hLo hRo
++    (fun i => h.2.1.2.1 .left i) (fun i => h.2.1.2.1 .right i) d₀ ha₀c ha₀ ha₀lim
++    hS hclock hTl hSl (fun t ht => (hmarks t ht).1) h.2.1 hbp hbf
++    (fun i t ht => (hmarks t ht).2.1 i) (fun i t ht => (hmarks t ht).2.2 i)
++  exact ambient_record_physical_bank_grid_from_stage h.2.1 hbf hp hbp hT hTl hS hSl p hl hr hφ hclock d₀
++    (fun t ht => (hmarks t ht).1) a₀ (Z ω) hOld hc hRef hv₀ hv hCum hbank D hJphys
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientPhysicalGridFromStage.lean b/IGBlueprint/Lib/N4_1AmbientPhysicalGridFromStage.lean
+new file mode 100644
+index 00000000..c64fd566
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientPhysicalGridFromStage.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N4_1AmbientRecordPhysicalBankRead
++import IGBlueprint.Lib.N4_1AmbientBankCertificateFromStage
++
++set_option autoImplicit false
++noncomputable section
++open Classical Set Filter Topology MeasureTheory Complex QuantumZipper InteractingSLE ConformalImage Zhan.Retarget
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N61_1 N2_2Integrand
++
++set_option maxHeartbeats 1800000 in
++theorem ambient_record_physical_bank_grid_from_stage {Y : Type} [MeasurableSpace Y] {q : ℝ}
++    {w v : Word} {A B : Stage} {T S : ℝ≥0} {a l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
++    (hfA : A.toDrive.frozen w) (hfB : B.toDrive.frozen v) {β β' : ℝ≥0 → ℝ}
++    (hpA : IsIntegratedSLEPath q w.xL w.xR w.ρL w.ρR A.W
++      (fun i => A.toDrive.left w i) (fun i => A.toDrive.right w i) β A.life)
++    (hpB : IsIntegratedSLEPath q v.xL v.xR v.ρL v.ρR B.W
++      (fun i => B.toDrive.left v i) (fun i => B.toDrive.right v i) β' B.life)
++    (hT : 0<T) (hTl : (T:ℝ≥0∞)≤A.life) (hS : 0<S) (hSl : (S:ℝ≥0∞)≤B.life)
++    (p : ProtectedChartGeometry (Ito.rpath A.W) T a l r K φ)
++    (hl : l<0) (hr : 0<r) (hφ : IsMapOut K φ)
++    (hclock : (S:ℝ)=p.s (p.C T)) (δ₀ : ℝ)
++    (hBW : ∀ u≤S,B.W u=p.U u-δ₀)
++    (a₀ : ℂ → ℝ)
++    {R₁ R₂ : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)} (d : Y)
++    (hread₁ : R₁ d=((T:ℝ≥0∞),fun t => A.W (min t T)))
++    {c : ℝ≥0} (hc : c≠0)
++    (hread₂ : R₂ d=(((S/c:ℝ≥0):ℝ≥0∞),fun t => (sdil c B).W (min t (S/c))))
++    {v₀ : Word} (hv₀ : v₀.ordered) (hv : (wdil (√(c:ℝ))⁻¹ v).ordered)
++    (hCum : ∀ s r,v₀.cum s r=(wdil (√(c:ℝ))⁻¹ v).cum s r)
++    (hbank : ∀ y : ℝ, y+A.W T∈Icc (gmap (Ito.rpath A.W) T l).re (gmap (Ito.rpath A.W) T r).re →
++      Tendsto (centeredMeanDiscrepancy q A B w v T S (fun z => φ (Sec7.targetChange a z)-(δ₀:ℂ)) a₀)
++        (𝓝[H] (y:ℂ)) (𝓝 0))
++    (D : ℕ → ℂ) {U : Set ℂ} {f : ℂ → ℂ}
++    (hJ : MapsTo f U (H∩(Sec7.targetChange a)⁻¹' Kᶜ)) :
++    let J := H∩(Sec7.targetChange a)⁻¹' Kᶜ
++    let ψ := fun z => (φ (Sec7.targetChange a z)-(δ₀:ℂ))/(√(c:ℝ):ℂ)
++    ambientPhysicalBankGrid D U
++      (ambientRecordPassive R₁ d l-(R₁ d).2 (R₁ d).1.toNNReal)
++      (ambientRecordPassive R₁ d r-(R₁ d).2 (R₁ d).1.toNNReal)
++      (ambientRecordLiveForward R₁ d ∘ f)
++      (fun z => ambientRecordPointTarget q w v₀ R₁ R₂ J (J.piecewise ψ (fun _ => 0)) (J.piecewise a₀ (fun _ => 0)) (d,f z)) := by
++  intro J ψ
++  have hWc := hfA.1.comp continuous_real_toNNReal
++  have hW0 : Ito.rpath A.W 0=0 := by simpa [Ito.rpath] using hpA.1
++  have hl' := ambient_record_passive_centered_eq hfA.1 d hread₁ p.leftFlow
++  have hr' := ambient_record_passive_centered_eq hfA.1 d hread₁ p.rightFlow
++  have hinterval := (canonical_force_bounds hWc hW0 T.coe_nonneg hl hr p.leftFlow p.rightFlow).1 T ⟨T.coe_nonneg,le_rfl⟩
++  change (Ito.rpath A.W T)∈Ioo (gmap (Ito.rpath A.W) T l).re (gmap (Ito.rpath A.W) T r).re at hinterval
++  rw [hl',hr']
++  apply ambient_physical_bank_grid_of_limits D (by linarith [hinterval.1,hinterval.2])
++    (g:=centeredMeanDiscrepancy q A B w v T S (fun z => φ (Sec7.targetChange a z)-(δ₀:ℂ)) a₀)
++  · intro z hz hG
++    exact ambient_record_physical_bank_read hfA hfB hpA hpB hT hTl hS hSl p hφ hclock δ₀ hBW a₀ d hread₁ hc hread₂ hv₀ hv hCum (f z) (hJ hz) hG
++  · intro y hy
++    exact hbank y ⟨by linarith [hy.1],by linarith [hy.2]⟩
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankGrid.lean b/IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankGrid.lean
+new file mode 100644
+index 00000000..a9fd640a
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankGrid.lean
+@@ -0,0 +1,55 @@
++import IGBlueprint.Lib.N4_1AmbientPhysicalBankGrid
++import IGBlueprint.Lib.N4_1AmbientRecordPassiveRead
++import IGBlueprint.Lib.N4_1AmbientRecordPointTarget
++
++/-! All physical grid quantities are Borel reads of the two frozen
++physical records. The active chart is read only at fixed physical
++probe points, with zero on swallowed points. -/
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory QuantumZipper InteractingSLE
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++
++def ambientRecordLiveForward {Y : Type} (R : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)) (d : Y) (z : ℂ) : ℂ :=
++  ambientLiveForward (fun t d => (R d).2 t) d z (R d).1.toNNReal
++
++set_option maxHeartbeats 1000000 in
++theorem ambient_record_live_forward_measurable {Y : Type} [MeasurableSpace Y]
++    {R : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)} (hR : Measurable R) (hRc : ∀ d, Continuous (R d).2) (z : ℂ) :
++    Measurable (fun d : Y => ambientRecordLiveForward R d z) := by
++  let W (t : ℝ≥0) (d : Y) := (R d).2 t
++  let T (d : Y) := (R d).1.toNNReal
++  have hm (t : ℝ≥0) : Measurable (W t) := (measurable_pi_apply t).comp hR.snd
++  have hT : Measurable T := ENNReal.measurable_toNNReal.comp hR.fst
++  have hF := ambient_live_forward_joint hm hRc
++  have hmap : Measurable (fun d : Y => ((T d:ℝ),(z,d))) :=
++    (NNReal.continuous_coe.measurable.comp hT).prodMk (measurable_const.prodMk measurable_id)
++  change Measurable (fun d : Y => ambientLiveForward W d z (T d))
++  have hcomp := hF.comp hmap
++  simpa only [Function.comp_def] using hcomp
++
++set_option maxHeartbeats 1000000 in
++theorem ambient_record_physical_bank_grid_measurable {Y : Type} [MeasurableSpace Y]
++    {q : ℝ} {w v : Word} {R₁ R₂ : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)}
++    (hR₁ : Measurable R₁) (hR₂ : Measurable R₂)
++    (hc₁ : ∀ d, Continuous (R₁ d).2) (hc₂ : ∀ d, Continuous (R₂ d).2)
++    {J : Set ℂ} (hJ : MeasurableSet J) {ψ : ℂ → ℂ} (hψ : Measurable ψ)
++    {a₀ : ℂ → ℝ} (ha₀ : Measurable a₀) (f : ℂ → ℂ) (U : Set ℂ) (l r : ℝ) (D : ℕ → ℂ) :
++    MeasurableSet {d | ambientPhysicalBankGrid D U
++      (ambientRecordPassive R₁ d l-(R₁ d).2 (R₁ d).1.toNNReal)
++      (ambientRecordPassive R₁ d r-(R₁ d).2 (R₁ d).1.toNNReal)
++      (ambientRecordLiveForward R₁ d ∘ f)
++      (fun z => ambientRecordPointTarget q w v R₁ R₂ J ψ a₀ (d,f z))} := by
++  have hW : Measurable (fun d => (R₁ d).2 (R₁ d).1.toNNReal) :=
++    (measurable_uncurry_of_continuous_of_measurable hc₁
++      (fun t => (measurable_pi_apply t).comp hR₁.snd)).comp
++      ((ENNReal.measurable_toNNReal.comp hR₁.fst).prodMk measurable_id)
++  exact ambient_physical_bank_grid_measurable D U
++    ((ambient_record_passive_measurable hR₁ hc₁ l).sub hW)
++    ((ambient_record_passive_measurable hR₁ hc₁ r).sub hW)
++    (fun k => ambient_record_live_forward_measurable hR₁ hc₁ (f (D k)))
++    (fun k => (ambient_record_point_target_measurable hR₁ hR₂ hc₁ hc₂ hJ hψ ha₀).comp
++      (measurable_id.prodMk measurable_const))
++
++end IGBlueprint.Lib.N4_1
+diff --git a/IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankRead.lean b/IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankRead.lean
+new file mode 100644
+index 00000000..5bad706c
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_1AmbientRecordPhysicalBankRead.lean
+@@ -0,0 +1,103 @@
++import IGBlueprint.Lib.N4_1AmbientRecordPhysicalBankGrid
++import IGBlueprint.Lib.N4_1AmbientReferenceWitnessMean
++import IGBlueprint.Lib.N4_1AmbientCumulativeRead
++import IGBlueprint.Lib.N4_1ClosedStageForce
++import IGBlueprint.Lib.N4_1ProtectedCenteredMean
++import IGBlueprint.Lib.N4_1AmbientNormalizedActive
++
++set_option autoImplicit false
++noncomputable section
++open Classical Set Filter Topology MeasureTheory Complex QuantumZipper InteractingSLE ConformalImage Zhan.Retarget
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N4_1
++open N61_1 N2_2Integrand
++
++set_option maxHeartbeats 1800000 in
++theorem ambient_record_physical_bank_read {Y : Type} [MeasurableSpace Y] {q : ℝ}
++    {w v : Word} {A B : Stage} {T S : ℝ≥0} {a l r : ℝ} {K : Set ℂ} {φ : ℂ → ℂ}
++    (hfA : A.toDrive.frozen w) (hfB : B.toDrive.frozen v) {β β' : ℝ≥0 → ℝ}
++    (hpA : IsIntegratedSLEPath q w.xL w.xR w.ρL w.ρR A.W
++      (fun i => A.toDrive.left w i) (fun i => A.toDrive.right w i) β A.life)
++    (hpB : IsIntegratedSLEPath q v.xL v.xR v.ρL v.ρR B.W
++      (fun i => B.toDrive.left v i) (fun i => B.toDrive.right v i) β' B.life)
++    (hT : 0<T) (hTl : (T:ℝ≥0∞)≤A.life) (hS : 0<S) (hSl : (S:ℝ≥0∞)≤B.life)
++    (p : ProtectedChartGeometry (Ito.rpath A.W) T a l r K φ)
++    (hφ : IsMapOut K φ)
++    (hclock : (S:ℝ)=p.s (p.C T)) (δ₀ : ℝ)
++    (hBW : ∀ u≤S,B.W u=p.U u-δ₀)
++    (a₀ : ℂ → ℝ)
++    {R₁ R₂ : Y → ℝ≥0∞ × (ℝ≥0 → ℝ)} (d : Y)
++    (hread₁ : R₁ d=((T:ℝ≥0∞),fun t => A.W (min t T)))
++    {c : ℝ≥0} (hc : c≠0)
++    (hread₂ : R₂ d=(((S/c:ℝ≥0):ℝ≥0∞),fun t => (sdil c B).W (min t (S/c))))
++    {v₀ : Word} (hv₀ : v₀.ordered) (hv : (wdil (√(c:ℝ))⁻¹ v).ordered)
++    (hCum : ∀ s r,v₀.cum s r=(wdil (√(c:ℝ))⁻¹ v).cum s r)
++    :
++    let J := H∩(Sec7.targetChange a)⁻¹' Kᶜ
++    let ψ := fun z => (φ (Sec7.targetChange a z)-(δ₀:ℂ))/(√(c:ℝ):ℂ)
++    ∀ z∈J, ambientRecordLiveForward R₁ d z∈H →
++      ambientRecordPointTarget q w v₀ R₁ R₂ J (J.piecewise ψ (fun _ => 0)) (J.piecewise a₀ (fun _ => 0)) (d,z)=
++        -centeredMeanDiscrepancy q A B w v T S (fun z => φ (Sec7.targetChange a z)-(δ₀:ℂ)) a₀
++          (ambientRecordLiveForward R₁ d z) := by
++  intro J ψ z hz hG
++  let W := Ito.rpath A.W
++  have hWc : Continuous W := hfA.1.comp continuous_real_toNNReal
++  have hW0 : W 0=0 := by simpa [W,Ito.rpath] using hpA.1
++  have hV : Continuous (Ito.rpath B.W) := hfB.1.comp continuous_real_toNNReal
++  have hRT : (R₁ d).1.toNNReal=T := by rw [hread₁]; rfl
++  have hpre : EqOn (Ito.rpath (R₁ d).2) W (Icc 0 (T:ℝ)) := by
++    intro t ht
++    change (R₁ d).2 t.toNNReal=A.W t.toNNReal
++    rw [hread₁]
++    exact congrArg A.W (min_eq_left (Real.toNNReal_le_iff_le_coe.2 ht.2))
++  have hRc : Continuous (R₁ d).2 := by rw [hread₁]; exact hfA.1.comp (continuous_id.min continuous_const)
++  have hHull : fwdHull (Ito.rpath (R₁ d).2) T=fwdHull W T :=
++    Thm14FromThm13.fwdHull_eq_of_eqOn (hRc.comp continuous_real_toNNReal) hWc T.coe_nonneg hpre
++  have hzA : z∈H\fwdHull W T := by
++    by_contra h
++    have hnot : z∉H\fwdHull (Ito.rpath (R₁ d).2) T := by rw [hHull]; exact h
++    change 0<(ambientLiveForward (fun t d => (R₁ d).2 t) d z (R₁ d).1.toNNReal).im at hG
++    unfold ambientLiveForward at hG
++    rw [hRT,max_eq_left T.coe_nonneg,if_neg hnot,Complex.zero_im] at hG
++    exact (lt_irrefl (0:ℝ)) hG
++  have hF : ambientRecordLiveForward R₁ d z=fwdMap W T z := by
++    have hmem : z∈H\fwdHull (Ito.rpath (R₁ d).2) T := hHull.symm ▸ hzA
++    unfold ambientRecordLiveForward ambientLiveForward
++    rw [hRT,max_eq_left T.coe_nonneg,if_pos hmem]
++    exact Ito.fwdMap_congr_of_eqOn hpre
++  have hpreB : EqOn (Ito.rpath B.W) (fun t => p.U t-δ₀) (Icc 0 (p.s (p.C T))) := by
++    intro t ht
++    change B.W t.toNNReal=p.U t-δ₀
++    have ht' : t.toNNReal≤S := Real.toNNReal_le_iff_le_coe.2 (by rw [hclock]; exact ht.2)
++    rw [hBW _ ht',Real.coe_toNNReal _ ht.1]
++  have hBact := (ambient_normalized_active_iff hV p hφ δ₀ le_rfl hpreB hzA.1 hz.2).1 hzA
++  rw [←hclock] at hBact
++  obtain ⟨hoA,hLA,hRA⟩ := terminal_force_order hfA hpA hT hTl
++  obtain ⟨hoB,hLB,hRB⟩ := terminal_force_order hfB hpB hS hSl
++  letI : MeasurableSpace Unit := ⊤
++  have hOld := ambient_record_point_target_read (X:=fun _ : Unit => A) (T:=fun _ => T)
++    (B:=fun t (_ : Unit) => β t) (v:=v₀) (R₂:=R₂) () d hread₁ hpA hfA.1
++    (fun i => hfA.2.1 .left i) (fun i => hfA.2.1 .right i) hT hTl
++    (ψ:=J.piecewise ψ (fun _ => 0)) (a₀:=J.piecewise a₀ (fun _ => 0)) hz hzA.1
++  have hAct := active_stage_mean_read (q:=q) (w:=w) (W:=drvW (fun _ : Unit => A))
++    (VL:=drvL w (fun _ : Unit => A)) (VR:=drvR w (fun _ : Unit => A)) (σ:=fun _ => T)
++    () A hfA.1 rfl (fun _ => rfl) (fun _ => rfl) hoA hLA hRA hzA
++  have hRef := ambient_reference_witness_mean hc hfB hpB hS hSl hoB hLB hRB d hread₂ hBact
++  rw [hOld,if_pos hzA.2,piecewise_eq_of_mem J _ _ hz,piecewise_eq_of_mem J _ _ hz,hAct]
++  rw [ambient_cumulative_reference_active_mean hv₀ hv hCum]
++  change ambientReferenceActiveMean q (wdil (√(c:ℝ))⁻¹ v) R₂ d
++    ((φ (Sec7.targetChange a z)-(δ₀:ℂ))/(√(c:ℝ):ℂ))-_ -_ = _
++  rw [hRef,hF]
++  unfold centeredMeanDiscrepancy
++  dsimp only []
++  have hInv := RS.fwdMapInv_fwdMap hWc hW0 T.coe_nonneg hzA
++  change _ = -((A.reword w T).mean q (fwdMap W T z)-chi q*(logDerivFwd W T (fwdMapInv W T (fwdMap W T z))).im-
++    ((B.reword v S).mean q (fwdMap (Ito.rpath B.W) S (φ (Sec7.targetChange a (fwdMapInv W T (fwdMap W T z)))-(δ₀:ℂ)))-
++      chi q*((logDerivFwd (Ito.rpath B.W) S (φ (Sec7.targetChange a (fwdMapInv W T (fwdMap W T z)))-(δ₀:ℂ))).im+
++        a₀ (fwdMapInv W T (fwdMap W T z)))))
++  rw [hInv]
++  have hWe : W=(fun r : ℝ => A.W r.toNNReal) := rfl
++  rw [hWe]
++  ring
++
++end IGBlueprint.Lib.N4_1

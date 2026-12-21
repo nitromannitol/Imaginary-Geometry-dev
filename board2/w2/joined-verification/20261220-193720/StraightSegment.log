@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.exists_straight_segment_curve' depends on axioms: [propext, Classical.choice, Quot.sound]

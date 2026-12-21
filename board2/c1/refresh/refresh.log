@@ -1,0 +1,13 @@
+start 2026-12-20 16:11:10 UTC
+lead HEAD 28ec5702d82af483210b395c230b9d983ccb1802
+own  HEAD 28ec5702d82af483210b395c230b9d983ccb1802
+copied 2026-12-20 16:11:16 UTC
+lib files lead 77510 own 77510
+ir c files lead 30637 own 30637
+ir setup.json own (kept, not deleted) 2470 lead 3935
+own files with link count > 1: 0
+checked 108147 lead outputs: missing in own 0, shared inodes 0
+sha256 sample 2000 files: 0 mismatches
+own git status unchanged
+lead HEAD after 28ec5702d82af483210b395c230b9d983ccb1802
+done 2026-12-20 16:11:22 UTC

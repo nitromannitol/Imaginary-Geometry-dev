@@ -1,0 +1,82 @@
+[ig-lead f1c22ba3] Assemble fixed collar readers and exterior field gluing
+ Date: Sun Dec 20 15:54:23 2026 -0500
+ 4 files changed, 275 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AeMapSigmaFinite.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorGlueScalar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamInsideReaders.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamPlaneOutside.lean
+[ig-lead abfd9b77] Normalize the actual seam kernel from pathwise Gaussian certificates
+ Date: Sun Dec 20 15:54:24 2026 -0500
+ 1 file changed, 69 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1PathwiseSeamFiber.lean
+[ig-lead 2fe31499] Transfer absolute continuity to the exterior collar marginal
+ Date: Sun Dec 20 15:57:00 2026 -0500
+ 1 file changed, 31 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CollarMarginalAC.lean
+[ig-lead 1d2df213] Prove the deterministic compact-exit seam and both exterior kernels
+ Date: Sun Dec 20 15:59:49 2026 -0500
+ 4 files changed, 485 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1DeterministicSeam.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExitSeamSetup.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneExteriorGlue.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ProperExteriorGlue.lean
+[ig-lead 0c2b277e] Derive mixed mode bracket martingales from full Gaussian field kernels
+ Date: Sun Dec 20 15:59:51 2026 -0500
+ 1 file changed, 86 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1FieldBracketMartingales.lean
+[ig-lead 8968e681] Specify absolute compact exits and choose the fixed exterior kernels
+ Date: Sun Dec 20 16:04:15 2026 -0500
+ 2 files changed, 59 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteExitLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1FixedSeamKernels.lean
+[ig-lead f2c90ff8] Transport fixed seam laws and descend sigma-finite pathwise predicates
+ Date: Sun Dec 20 16:12:16 2026 -0500
+ 3 files changed, 281 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AeMapContinuousSigma.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AeMapSourceSigma.lean
+ create mode 100644 IGBlueprint/Lib/N22_1FixedSeamTransport.lean
+[ig-lead 6d0bb379] Prove actual adjacent conditional fields and complete holder geometry
+ Date: Sun Dec 20 15:50:15 2026 -0500
+ 4 files changed, 380 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ActualField.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualFree.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualHolder.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualOrder.lean
+[ig-lead 0f265665] Expose the two mathematical inputs of adjacent reversal without external dependence
+ Date: Sun Dec 20 16:03:21 2026 -0500
+ 5 files changed, 107 insertions(+), 19 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N3_2StrictReduction.lean
+[ig-lead 97583994] Transfer actual conditional holder reads and identify the physical side covers
+ Date: Sun Dec 20 16:03:22 2026 -0500
+ 3 files changed, 213 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ActualConditional.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualLeftCover.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualRight.lean
+[ig-lead 62620711] Establish positivity and uniform bounds for the intermediate SLE Euler integral
+ Date: Sun Dec 20 16:03:24 2026 -0500
+ 1 file changed, 88 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanEuler.lean
+[ig-lead 84bf1bf4] Compare the node 6.3 flow-line word from y with the adjacent chord off the strip over its interval of jumps, reading marks and cumulatives from the boundary heights.
+ Date: Sun Dec 20 15:58:28 2026 -0500
+ 1 file changed, 100 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3FlowAdj.lean
+[ig-lead a1b3de79] Show that the node 6.3 line from y in the altered field has a chord law equivalent to the adjacent chord with the final cumulatives, off the strip over the marks.
+ Date: Sun Dec 20 16:04:35 2026 -0500
+ 1 file changed, 266 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Altered.lean
+[ig-lead 74ad20b9] Require only the prefix up to the tip to stay in the chart domain for the interior tip continuation.
+ Date: Sun Dec 20 15:56:23 2026 -0500
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+[ig-lead 2bf8f622] Prove that almost surely under a matched field coupling read prefix agreements with tips inside a fitting cap extend past the tip.
+ Date: Sun Dec 20 15:56:23 2026 -0500
+ 1 file changed, 82 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntTips.lean
+[ig-lead d78ddb9c] Prove flow-line locality through a matched chart from the common launch, real and interior tip continuations over a countable cap cover, and the supremum argument.
+ Date: Sun Dec 20 15:57:12 2026 -0500
+ 1 file changed, 96 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Locality.lean
+[ig-lead cd3a4f72] Add verified strict boundary extension and deterministic mean limit helpers for 14.3
+ Date: Sun Dec 20 16:12:11 2026 -0500
+ 2 files changed, 2830 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N14_3StrictBdryExt.lean
+ create mode 100644 IGBlueprint/Lib/N14_3StrictMeanLimitDet.lean

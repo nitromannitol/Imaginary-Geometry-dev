@@ -1,0 +1,314 @@
+commit eba273271c7cbc2f06838d838ff04c5a0629995f
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:51:44 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:51:44 2026 -0500
+
+    Prove Borel launch carrier and full-stage field read
+
+diff --git a/IGBlueprint/Lib/N62_4FarReady.lean b/IGBlueprint/Lib/N62_4FarReady.lean
+new file mode 100644
+index 0000000..a3713e6
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4FarReady.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Lib.N62_4ProbeHeight
++import IGBlueprint.Lib.N5_2WeightRead
++import InteractingSLE.Spec.Restart.FCK2BdryVisit
++import IGBlueprint.Lib.N61_1B
++
++set_option autoImplicit false
++noncomputable section
++open Set
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N5_2 Restart.FCPlumb
++
++/-- Admissible incident heights on the actual physical ray give ready
++translated seed weights, even when central original weights are illegal. -/
++theorem far_probe_ready {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {s : Side} {v : ℝ} (hv : v∈s.ray) (hv0 : v≠0)
++    (hf : ∀ t,v∈t.ray → Far w t v) (hm : v∉w.marks)
++    (hg : w.total s∈Ioo (-2) 0) (hm' : -2<w.total s.opp) :
++    ((N7_1H.stepsOf k w).word k v 0).ready := by
++  let b := N7_1H.stepsOf k w
++  have hb := N7_1H.stepsOf_valid k w
++  obtain ⟨hL,hR⟩ := far_probe_safe hk hw hv hv0 hf hm hg hm'
++  apply N61_1.ready_of (word_ordered b k v 0)
++  intro r
++  cases r with
++  | left =>
++    rw [left_cum_height hk hb _ _ le_rfl,sub_zero,zero_mul,add_zero,cumWeightLeft_gt_iff hk]
++    exact hL le_rfl
++  | right =>
++    rw [right_cum_height hk hb _ _ le_rfl,add_zero,zero_mul,add_zero,cumWeightRight_gt_iff hk]
++    exact hR le_rfl
++
++/-- Every point on a far pocket base has strict weight in the actual
++translated word. The legal incident height is read in the correct direction. -/
++theorem far_probe_strict_read {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {s r : Side} {v z : ℝ} (hv : v∈s.ray) (hz : z∈r.ray) (hy : z+v≠0)
++    (hf : ∀ t,z+v∈t.ray → Far w t (z+v)) (hm : z+v∉w.marks)
++    (hg : w.total s∈Ioo (-2) 0) (hm' : -2<w.total s.opp) :
++    -2<((N7_1H.stepsOf k w).word k v 0).cum r |z| := by
++  let b := N7_1H.stepsOf k w
++  have hb := N7_1H.stepsOf_valid k w
++  obtain ⟨hL,hR⟩ := far_probe_safe hk hw hv hy hf hm hg hm'
++  cases r with
++  | left =>
++    have hz' : z<0 := by simpa [Side.ray,Side.sign] using hz
++    rw [left_cum_height hk hb _ _ (abs_nonneg z),abs_of_neg hz',sub_neg_eq_add,add_comm v z,
++      zero_mul,add_zero,cumWeightLeft_gt_iff hk]
++    exact hL (by linarith)
++  | right =>
++    have hz' : 0<z := by simpa [Side.ray,Side.sign] using hz
++    rw [right_cum_height hk hb _ _ (abs_nonneg z),abs_of_pos hz',add_comm v z,
++      zero_mul,add_zero,cumWeightRight_gt_iff hk]
++    exact hR (by linarith)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4GraphCarrier.lean b/IGBlueprint/Lib/N62_4GraphCarrier.lean
+new file mode 100644
+index 0000000..47d9e41
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4GraphCarrier.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N62_4GraphReference
++import IGBlueprint.Lib.N4_6ReceivingCode
++import IGBlueprint.Lib.N6_3Nest
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++open N4_1 N6_3Nest
++
++/-- Concentric nested half-disks, with the three radii chosen independently. -/
++def diskNest (a b c : ℝ) : Nest := ⟨semiCap a,semiCap b,semiCap c⟩
++
++theorem diskNest_valid {a b c : ℝ} (ha : 0<a) (hab : a<b) (hbc : b<c) :
++    (diskNest a b c).valid :=
++  ⟨semiCap_valid ha,semiCap_valid (ha.trans hab),semiCap_valid (ha.trans (hab.trans hbc)),
++    semiCap_within ha hab,semiCap_within (ha.trans hab) hbc⟩
++
++/-- A Borel family of coordinate tests gives a single full carrier in the
++original word and sample by Fubini. Valid coordinates are tested separately
++at each fixed code before exchanging the two almost-sure quantifiers. -/
++theorem exists_launch_carrier {k : ℝ} (hk : 0<k) (h41 : N4_6.Launch41 k)
++    {X ι : Type} [MeasurableSpace X] [Countable ι] (γ : Measure X) [IsProbabilityMeasure γ]
++    (N : ι → Nest) (hN : ∀ i,(N i).valid)
++    (F : X → ℂ → ℂ) (arg : X → ℂ → ℝ)
++    (hF : Measurable fun p : X × ℂ => F p.1 p.2)
++    (ha : Measurable fun p : X × ℂ => arg p.1 p.2)
++    (V : ι → Set (Word × X)) (hV : ∀ i,MeasurableSet (V i))
++    (hLaunch : ∀ i w x, w.ready → (w,x)∈V i → ∃ L : Launch,
++      L.word=w ∧ L.valid (N i) ∧ (identityLaunch (openingWord w)).matchesOn (N i) k L ∧
++      EqOn (F x) (localCoord L.embed) (points (N i).middle.inside) ∧
++      EqOn (arg x) L.arg (points (N i).middle.inside) ∧
++      (∀ z ∈ closure (onSphere (N i).outer.inside), value z ∈ QuantumZipper.Hbar ∧
++        Tendsto (fun u => pt (F x u)) (𝓝[QuantumZipper.H] (value z)) (𝓝 (L.embed z)))) :
++    ∃ G : ∀ i, Word × Fld (N i).middle.inside → Curve,
++    ∃ S : ∀ i, X × Curve → Curve, ∃ E : ∀ i, X × HField → Fld (N i).middle.inside,
++    ∃ U : Set (Word × (Curve × HField)), MeasurableSet U ∧
++      (∀ w,w.ready → ∀ᵐ z ∂paired k w,(w,z)∈U) ∧
++      (∀ p ∈ U, ∀ᵐ x ∂γ, ∀ i,(p.1,x)∈V i →
++        G i (openingWord p.1,E i (x,p.2.2))=S i (x,p.2.1)) ∧
++      (∀ i x (L : Launch), L.valid (N i) →
++        EqOn (F x) (localCoord L.embed) (points (N i).middle.inside) →
++        EqOn (arg x) L.arg (points (N i).middle.inside) →
++        (∀ z ∈ closure (onSphere (N i).outer.inside), value z ∈ QuantumZipper.Hbar ∧
++          Tendsto (fun u => pt (F x u)) (𝓝[QuantumZipper.H] (value z)) (𝓝 (L.embed z))) →
++        (∀ c, c.start=pt 0 → c.trace⊆closure half → S i (x,c)=L.segment (N i) c) ∧
++        ∀ h,E i (x,h)=L.localField (N i) k h) := by
++  choose G hGm hG using fun i=>exists_uniform_reference_graph hk h41 (hN i)
++  choose S E hSm hEm hCode using fun i=>N4_6ReceivingCode.exists_receiving_code (hN i) k hF ha
++  let P := Word × (Curve × HField)
++  let D : Set (P × X) := {p | ∀ i,(p.1.1,p.2)∈V i →
++    G i (openingWord p.1.1,E i (p.2,p.1.2.2))=S i (p.2,p.1.2.1)}
++  have hD : MeasurableSet D := by
++    have he : D=⋂ i,{p : P × X | (p.1.1,p.2)∉V i ∨
++      G i (openingWord p.1.1,E i (p.2,p.1.2.2))=S i (p.2,p.1.2.1)} := by
++      ext p
++      simp [D,imp_iff_not_or]
++    rw [he]
++    apply MeasurableSet.iInter
++    intro i
++    exact (((measurable_fst.fst.prodMk measurable_snd) (hV i)).compl).union
++      (measurableSet_eq_fun ((hGm i).comp ((measurable_openingWord.comp measurable_fst.fst).prodMk
++        ((hEm i).comp (measurable_snd.prodMk measurable_fst.snd.snd))))
++        ((hSm i).comp (measurable_snd.prodMk measurable_fst.snd.fst)))
++  let U : Set P := {p | ∀ᵐ x ∂γ,(p,x)∈D}
++  have hU : MeasurableSet U := by
++    have he : U={p | γ (Prod.mk p ⁻¹' Dᶜ)=0} := by
++      ext p
++      simp only [U,mem_setOf_eq,ae_iff]
++      rfl
++    rw [he]
++    exact (measurable_measure_prodMk_left hD.compl) (measurableSet_singleton 0)
++  refine ⟨G,S,E,U,hU,?_,fun p hp=>hp,hCode⟩
++  intro w hw
++  haveI := isProbabilityMeasure_paired hk hw.1
++  have hDw : MeasurableSet {p : (Curve × HField) × X | ((w,p.1),p.2)∈D} :=
++    ((measurable_const.prodMk measurable_fst).prodMk measurable_snd) hD
++  apply (Measure.ae_ae_comm hDw).2
++  apply ae_of_all
++  intro x
++  apply ae_all_iff.2
++  intro i
++  by_cases hx : (w,x)∈V i
++  · obtain ⟨L,hwL,hL,hM,hf,harg,hlim⟩ := hLaunch i w x hw hx
++    have h := hG i (openingWord w) (openingWord_ready hw) L hL hM
++    rw [hwL] at h
++    filter_upwards [h,ae_paired_geom hk hw.1] with z hz hg _
++    obtain ⟨hs,he⟩ := hCode i x L hL hf harg hlim
++    rw [hs z.1 hg.1 hg.2,he]
++    exact hz
++  · exact ae_of_all _ fun z hz=>(hx hz).elim
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeHeight.lean b/IGBlueprint/Lib/N62_4ProbeHeight.lean
+new file mode 100644
+index 0000000..934564a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeHeight.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N62_4HeldProbe
++import IGBlueprint.Lib.N14_1OpeningMatch
++import IGBlueprint.Lib.N7_1Heights
++import InteractingSLE.Spec.Exist.StagedLawData
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- The real boundary height sufficiently far on either original side
++is its terminal cumulative, with the exact physical sign. -/
++theorem far_height {k : ℝ} {w : Word} (hw : w.ordered) {s : Side} {y : ℝ}
++    (hy : y∈s.ray) (hf : Far w s y) (hm : y∉w.marks) :
++    w.heights k y=s.sign*lam k*(1+w.total s) := by
++  rw [N14_1.heights_of_unmarked_cum hw k hm]
++  cases s with
++  | left =>
++    have h : y<0 := by simpa [Side.ray,Side.sign] using hy
++    rw [if_pos h,far_cum_total hf]
++    simp [Side.sign]
++  | right =>
++    have h : 0<y := by simpa [Side.ray,Side.sign] using hy
++    rw [if_neg (not_lt_of_ge h.le),far_cum_total hf]
++    simp [Side.sign]
++
++/-- The two incident readings of a genuine far probe are legal at all
++far physical real points. The opposite original bank need only have
++cumulative strictly above the threshold. -/
++theorem far_probe_safe {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered)
++    {s : Side} {v y : ℝ} (hv : v∈s.ray) (hy : y≠0) (hf : ∀ t, y∈t.ray → Far w t y)
++    (hm : y∉w.marks) (hg : w.total s∈Ioo (-2) 0) (hm' : -2<w.total s.opp) :
++    (y≤v → leftLim (w.heights k) y<lam k) ∧
++      (v≤y → -lam k<rightLim (w.heights k) y) := by
++  have hvalid := N7_1H.stepsOf_valid k w
++  have hmark : y∉(N7_1H.stepsOf k w).changes := by
++    change y∉N7_1H.marksF w
++    simpa only [←Finset.mem_coe,N7_1H.coe_marksF] using hm
++  have hL := Exist.StagedLaw.leftLim_eq_of_notMem hvalid hmark
++  have hR := Exist.StagedLaw.rightLim_eq_of_notMem hvalid hmark
++  change leftLim (w.heights k) y=w.heights k y at hL
++  change rightLim (w.heights k) y=w.heights k y at hR
++  rw [hL,hR]
++  have hlam := Sec4.sleLambda_pos hk
++  rcases lt_or_gt_of_ne hy with hy|hy
++  · have hyr : y∈Side.left.ray := by simpa [Side.ray,Side.sign] using hy
++    rw [far_height hw hyr (hf _ hyr) hm]
++    simp only [Side.sign,neg_mul,one_mul]
++    cases s with
++    | left => constructor <;> intro _ <;> nlinarith [hg.1,hg.2]
++    | right =>
++      simp only [Side.opp] at hm'
++      have hv' : 0<v := by simpa [Side.ray,Side.sign] using hv
++      exact ⟨fun _ => by simpa [Side.opp] using (show -lam k*(1+w.total Side.left)<lam k by nlinarith [hm']),
++        fun h => (not_le_of_gt (hy.trans hv') h).elim⟩
++  · have hyr : y∈Side.right.ray := by simpa [Side.ray,Side.sign] using hy
++    rw [far_height hw hyr (hf _ hyr) hm]
++    simp only [Side.sign,one_mul]
++    cases s with
++    | right => constructor <;> intro _ <;> nlinarith [hg.1,hg.2]
++    | left =>
++      simp only [Side.opp] at hm'
++      have hv' : v<0 := by simpa [Side.ray,Side.sign] using hv
++      exact ⟨fun h => (not_le_of_gt (hv'.trans hy) h).elim,
++        fun _ => by simpa [Side.opp] using (show -lam k<lam k*(1+w.total Side.right) by nlinarith [hm'])⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4StageGraph.lean b/IGBlueprint/Lib/N62_4StageGraph.lean
+new file mode 100644
+index 0000000..c672e9d
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4StageGraph.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.S02Field
++import IGBlueprint.Lib.N4_1Stage
++import IGBlueprint.Lib.N4_1Mk
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Classical
++
++namespace IGBlueprint.Lib.N62_4
++open IGBlueprint IGBlueprint.Lib ChartExperiment
++
++private def stageFrame : Frame := ⟨hWin,id,id,fun _ => 0⟩
++
++private theorem stageFrame_valid : stageFrame.valid := by
++  change Forward (id,id,(fun _ => 0)) H
++  refine ⟨⟨QuantumZipper.isOpen_H,InteractingSLE.convex_H.isConnected ⟨Complex.I,by simp [H,QuantumZipper.H]⟩⟩,
++    differentiableOn_id,mapsTo_id _,mapsTo_id _,⟨?_,?_⟩,continuousOn_const,?_⟩
++  · intro z _
++    rfl
++  · intro z _
++    rfl
++  · intro z _
++    change ArgOf 0 (deriv (fun x : ℂ => x) z)
++    rw [deriv_id'']
++    simp [ArgOf,cis]
++
++/-- The stage, including the actual capacity driver and force reads, is
++jointly Borel in the word and field. -/
++theorem exists_uniform_stageGraph :
++    ∃ G : (ℝ × Word) × HField → Stage, Measurable G ∧
++      ∀ k w, 0<k → w.ordered → ∀ᵐ p ∂coupled k w,G ((k,w),p.2)=p.1 := by
++  obtain ⟨g,hgm,hg⟩ := n2_3.2.2.2.1
++  let par : ℝ × Word → ChartExperiment := fun x => ⟨x.1,x.2,stageFrame⟩
++  have hpar : Measurable par := measurable_comap_iff.2 (measurable_fst.prodMk (measurable_snd.prodMk measurable_const))
++  let G : (ℝ × Word) × HField → Stage := fun x=>g (par x.1,x.2)
++  have hGm : Measurable G := hgm.comp ((hpar.comp measurable_fst).prodMk measurable_snd)
++  refine ⟨G,hGm,?_⟩
++  intro k w hk hw
++  let p := par (k,w)
++  have hp : p.valid := ⟨hk,hw,stageFrame_valid⟩
++  have hrec : Recovers p.law Prod.snd Prod.fst :=
++    N4_1Stage.recovers_stage_of hk hw (N4_1.coupled_spec hk hw)
++  exact hg p hp hrec
++
++def uniformStageGraph : (ℝ × Word) × HField → Stage := exists_uniform_stageGraph.choose
++
++theorem measurable_uniformStageGraph : Measurable uniformStageGraph := exists_uniform_stageGraph.choose_spec.1
++
++theorem uniformStageGraph_spec {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered) :
++    ∀ᵐ p ∂coupled k w,uniformStageGraph ((k,w),p.2)=p.1 :=
++  exists_uniform_stageGraph.choose_spec.2 k w hk hw
++
++/-- The uniform read on the field marginal has the actual full coupled law. -/
++theorem uniformStageGraph_law {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered) :
++    HasLawOn (w.field k) (fun h=>(uniformStageGraph ((k,w),h),h)) (coupled k w) := by
++  have hm : Measurable (fun h=>(uniformStageGraph ((k,w),h),h)) :=
++    (measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id)).prodMk measurable_id
++  refine ⟨hm.aemeasurable,?_⟩
++  rw [←N4_1.coupled_snd' hk hw,Measure.map_map hm measurable_snd]
++  trans (coupled k w).map id
++  · apply Measure.map_congr
++    filter_upwards [uniformStageGraph_spec hk hw] with p hp
++    exact Prod.ext hp rfl
++  · exact Measure.map_id
++
++end IGBlueprint.Lib.N62_4

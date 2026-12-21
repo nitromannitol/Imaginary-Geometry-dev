@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2LocalBoundaryTurn
+#print axioms IGBlueprint.Lib.N59_2.local_corridor_boundary_turn

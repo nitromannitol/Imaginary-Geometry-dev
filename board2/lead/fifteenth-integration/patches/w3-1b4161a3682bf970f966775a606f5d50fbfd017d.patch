@@ -1,0 +1,450 @@
+commit 1b4161a3682bf970f966775a606f5d50fbfd017d
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:05:36 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:05:36 2026 -0500
+
+    Prove equality of the full actual sampled laws from their path pair marginals
+
+diff --git a/IGBlueprint/Lib/N5_3MarkedCondition.lean b/IGBlueprint/Lib/N5_3MarkedCondition.lean
+new file mode 100644
+index 0000000..a0d7fb4
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3MarkedCondition.lean
+@@ -0,0 +1,188 @@
++import IGBlueprint.Lib.N5_3MarkedCellRead
++import IGBlueprint.Lib.N5_3IndependentKernel
++import IGBlueprint.Lib.N5_3IteratedDisintegration
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped Classical
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++def orderedWordKernel (k : ℝ) (hk : 0 < k) : Kernel Word HField := by
++  let L := (exists_word_field_kernel k hk).choose
++  have hL : Measurable L := (exists_word_field_kernel k hk).choose_spec.1
++  let R (w : Word) := if L w univ = 1 then L w else Measure.dirac 0
++  have hR : Measurable R := Measurable.ite
++    (measurableSet_eq_fun ((Measure.measurable_coe MeasurableSet.univ).comp hL) measurable_const)
++    hL measurable_const
++  exact ⟨R,hR⟩
++
++instance orderedWordKernel_markov (k : ℝ) (hk : 0 < k) : IsMarkovKernel (orderedWordKernel k hk) := by
++  constructor
++  intro w
++  change IsProbabilityMeasure (if (exists_word_field_kernel k hk).choose w univ = 1 then
++      (exists_word_field_kernel k hk).choose w else Measure.dirac 0)
++  split_ifs with h
++  · exact ⟨h⟩
++  · infer_instance
++
++theorem orderedWordKernel_spec {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) :
++    orderedWordKernel k hk w = w.field k := by
++  have h := (exists_word_field_kernel k hk).choose_spec.2 w hw
++  haveI := N2_3KK.isProbabilityMeasure_coupled hk hw
++  have hprob : IsProbabilityMeasure (w.field k) := by
++    rw [←N4_1.coupled_snd' hk hw]
++    exact (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).2 inferInstance
++  change (if (exists_word_field_kernel k hk).choose w univ = 1 then
++    (exists_word_field_kernel k hk).choose w else Measure.dirac 0) = _
++  rw [if_pos (h.symm ▸ hprob.measure_univ),h]
++
++/-- For any finite family of distinct valid labels, the normalized
++conditional law is the measurable product of its prescribed word fields. -/
++def MarkedCondition (k d b : ℝ) (hk : 0 < k) (w : Word) (side : Side)
++    (η : Kernel (Curve × Curve) HField) (z : Curve × Curve) : Prop :=
++  ∀ s : Finset MarkLabel, (∀ l ∈ s, markCellValid side z l) →
++    (η z).map (fun H (l : s) => markedRead k d side l.val (z,H)) =
++      Measure.infinitePi (fun l : s => orderedWordKernel k hk (markedWord k d b w side l.val z))
++
++theorem measurableSet_markedCondition (k d b : ℝ) (hk : 0 < k) (w : Word) (side : Side)
++    (η : Kernel (Curve × Curve) HField) [IsMarkovKernel η] :
++    MeasurableSet {z | MarkedCondition k d b hk w side η z} := by
++  unfold MarkedCondition
++  rw [setOf_forall]
++  apply MeasurableSet.iInter
++  intro s
++  let F : (Curve × Curve) × HField → (s → HField) :=
++    fun z l => markedRead k d side l.val z
++  have hF : Measurable F := measurable_pi_iff.2 fun l => measurable_markedRead k d side l.val
++  let K : Kernel (Curve × Curve) (s → HField) := (Kernel.id ×ₖ η).map F
++  have hK (z : Curve × Curve) : K z = (η z).map (fun H => F (z,H)) := by
++    change ((Kernel.id ×ₖ η).map F) z = _
++    rw [Kernel.map_apply _ hF,Kernel.prod_apply,Kernel.id_apply,Measure.dirac_prod,Measure.map_map hF measurable_prodMk_left]
++    rfl
++  let L (l : s) : Kernel (Curve × Curve) HField :=
++    (orderedWordKernel k hk).comap (markedWord k d b w side l.val) (measurable_markedWord k d b w side l.val)
++  letI (l : s) : IsMarkovKernel (L l) := inferInstance
++  have hL : Measurable (fun z : Curve × Curve => Measure.infinitePi (fun l => L l z)) := measurable_infinite_kernel L
++  have hEq : MeasurableSet {z : Curve × Curve | K z = Measure.infinitePi (fun l => L l z)} := by
++    have he : {z : Curve × Curve | K z = Measure.infinitePi (fun l => L l z)} =
++        ⋂ t : Finset ℕ, {z | K z (AeFactor.piGen (s → HField) t) =
++          Measure.infinitePi (fun l => L l z) (AeFactor.piGen (s → HField) t)} := by
++      ext z
++      simp only [mem_setOf_eq,mem_iInter]
++      constructor
++      · intro h t; rw [h]
++      · intro h
++        exact AeFactor.ext_piGen h
++    rw [he]
++    apply MeasurableSet.iInter
++    intro t
++    exact measurableSet_eq_fun (K.measurable_coe (AeFactor.measurableSet_piGen t))
++      ((Measure.measurable_coe (AeFactor.measurableSet_piGen t)).comp hL)
++  have hAll : MeasurableSet {z : Curve × Curve | ∀ l ∈ s, markCellValid side z l} := by
++    have he : {z : Curve × Curve | ∀ l ∈ s, markCellValid side z l} =
++        ⋂ l ∈ s, {z | markCellValid side z l} := by ext z; simp
++    rw [he]
++    exact s.measurableSet_biInter (fun l _ => measurable_markCellValid side l)
++  have hSet : {z : Curve × Curve | (∀ l ∈ s, markCellValid side z l) →
++      (η z).map (fun H (l : s) => markedRead k d side l.val (z,H)) =
++        Measure.infinitePi (fun l : s => orderedWordKernel k hk (markedWord k d b w side l.val z))} =
++      {z | ∀ l ∈ s, markCellValid side z l}ᶜ ∪ {z | K z = Measure.infinitePi (fun l => L l z)} := by
++    ext z
++    simp only [mem_setOf_eq,mem_union,mem_compl_iff,imp_iff_not_or]
++    rw [hK]
++    rfl
++  rw [hSet]
++  exact hAll.compl.union hEq
++
++/-- The measurable countable-label tests follow from the actual independent
++final component laws. -/
++theorem markedCondition_of_cell_law {k d b : ℝ} (hk : 0 < k)
++    {w v : Word} (hw : w.legal) (hv : v.legal) (hd : DiffBy k d w v) (hb : -2 < b)
++    {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c) (hy : Pasted c y side)
++    {η : Kernel (Curve × Curve) HField} [IsMarkovKernel η]
++    (hI : iIndepFun (cellRead (c := c) (y := y) (side := side) k d) (η (c,y)))
++    (hLaw : ∀ a : CellLabels c y side, (η (c,y)).map (cellRead k d a) = (cellWord k d b w a).field k) :
++    MarkedCondition k d b hk w side η (c,y) := by
++  intro s hs
++  choose A hA using fun l : s => mark_valid_corresponds hc hy (hs l.val l.property)
++  have hi : Function.Injective A := by
++    intro l m he
++    apply Subtype.ext
++    exact markCorresponds_unique_mark hc hy (hA l) (he.symm ▸ hA m)
++  have hF (l : s) : Measurable (fun H => markedRead k d side l.val ((c,y),H)) :=
++    (measurable_markedRead k d side l.val).comp measurable_prodMk_left
++  have hI' : iIndepFun (fun l : s => fun H => markedRead k d side l.val ((c,y),H)) (η (c,y)) :=
++    (hI.precomp hi).congr (fun l => ae_of_all _ fun H => (markedRead_spec hc hy (hA l) H).symm)
++  rw [hI'.map_fun_eq_infinitePi_map hF]
++  congr 1
++  funext l
++  have hread : (fun H => markedRead k d side l.val ((c,y),H)) = cellRead k d (A l) := funext fun H => markedRead_spec hc hy (hA l) H
++  rw [hread,hLaw,markedWord_spec hk hw hv hd hb hc hy (hA l)]
++  apply (orderedWordKernel_spec hk ?_).symm
++  unfold cellWord
++  split_ifs with h
++  · exact (pocketWord_reads (all_rep_info (cellInner (A l).1 h (A l).2)).1 _ _).1
++  · exact (pocketWord_reads (all_rep_info (A l).1).1 _ _).1
++
++
++/-- Each measurable finite test gives independence and its individual
++marginal identities on the finite family of valid labels. -/
++theorem markedCondition_finite {k d b : ℝ} {hk : 0 < k} {w : Word} {side : Side}
++    {η : Kernel (Curve × Curve) HField} [IsMarkovKernel η] {z : Curve × Curve}
++    (h : MarkedCondition k d b hk w side η z) (s : Finset MarkLabel)
++    (hs : ∀ l ∈ s, markCellValid side z l) :
++    iIndepFun (fun l : s => fun H => markedRead k d side l.val (z,H)) (η z) ∧
++      ∀ l : s, (η z).map (fun H => markedRead k d side l.val (z,H)) =
++        orderedWordKernel k hk (markedWord k d b w side l.val z) := by
++  have hF (l : s) : Measurable (fun H => markedRead k d side l.val (z,H)) :=
++    (measurable_markedRead k d side l.val).comp measurable_prodMk_left
++  have hEq := h s hs
++  have hM (l : s) : (η z).map (fun H => markedRead k d side l.val (z,H)) =
++      orderedWordKernel k hk (markedWord k d b w side l.val z) := by
++    have he := congrArg (fun μ : Measure (s → HField) => μ.map (fun f => f l)) hEq
++    rw [Measure.map_map (measurable_pi_apply l) (measurable_pi_iff.2 hF),Measure.infinitePi_map_eval] at he
++    exact he
++  refine ⟨(iIndepFun_iff_map_fun_eq_infinitePi_map hF).2 ?_,hM⟩
++  rw [hEq]
++  congr 1
++  exact funext fun l => (hM l).symm
++
++theorem cell_law_of_markedCondition {k d b : ℝ} {hk : 0 < k}
++    {w v : Word} (hw : w.legal) (hv : v.legal) (hd : DiffBy k d w v) (hb : -2 < b)
++    {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c) (hy : Pasted c y side)
++    {η : Kernel (Curve × Curve) HField} [IsMarkovKernel η]
++    (h : MarkedCondition k d b hk w side η (c,y)) :
++    iIndepFun (cellRead (c := c) (y := y) (side := side) k d) (η (c,y)) ∧
++      ∀ a : CellLabels c y side, (η (c,y)).map (cellRead k d a) = (cellWord k d b w a).field k := by
++  choose L hL using fun a : CellLabels c y side => markedCell_of_label hc hy a
++  have hi : Function.Injective L := fun a a' he => markCorresponds_unique_cell (hL a) (he.symm ▸ hL a')
++  have hvL (a : CellLabels c y side) : markCellValid side (c,y) (L a) := markCorresponds_valid hc hy (hL a)
++  refine ⟨?_,?_⟩
++  · rw [iIndepFun_iff_finset]
++    intro s
++    let t := s.image L
++    let f : s → t := fun a => ⟨L a.val,Finset.mem_image.2 ⟨a.val,a.property,rfl⟩⟩
++    have hf : Function.Injective f := fun a a' he => Subtype.ext (hi (congrArg Subtype.val he))
++    have ht (l : MarkLabel) (hl : l ∈ t) : markCellValid side (c,y) l := by
++      obtain ⟨a,ha,rfl⟩ := Finset.mem_image.1 hl
++      exact hvL a
++    obtain ⟨hI,_⟩ := markedCondition_finite h t ht
++    exact (hI.precomp hf).congr (fun a => ae_of_all _ fun H => markedRead_spec hc hy (hL a.val) H)
++  · intro a
++    let s : Finset MarkLabel := {L a}
++    have hs (l : MarkLabel) (hl : l ∈ s) : markCellValid side (c,y) l := by
++      rw [Finset.mem_singleton] at hl
++      exact hl.symm ▸ hvL a
++    obtain ⟨_,hM⟩ := markedCondition_finite h s hs
++    have he := hM ⟨L a,Finset.mem_singleton_self _⟩
++    have hread : (fun H => markedRead k d side (L a) ((c,y),H)) = cellRead k d a := funext fun H => markedRead_spec hc hy (hL a) H
++    rw [hread,markedWord_spec hk hw hv hd hb hc hy (hL a),orderedWordKernel_spec hk ?_] at he
++    · exact he
++    · unfold cellWord
++      split_ifs with h'
++      · exact (pocketWord_reads (all_rep_info (cellInner a.1 h' a.2)).1 _ _).1
++      · exact (pocketWord_reads (all_rep_info a.1).1 _ _).1
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3PairPatchKernel.lean b/IGBlueprint/Lib/N5_3PairPatchKernel.lean
+new file mode 100644
+index 0000000..e6e516e
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3PairPatchKernel.lean
+@@ -0,0 +1,164 @@
++import IGBlueprint.Lib.N5_3PairSlitRecovery
++import IGBlueprint.Lib.N5_3MatchedPairWindow
++import IGBlueprint.Lib.N5_3SampledMarked
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++/-- Mapping a conditional experiment and its observation through a measurable
++change of observation is the corresponding mapped conditional kernel. -/
++theorem compProd_map_observation {X Y Z T : Type} [MeasurableSpace X] [MeasurableSpace Y]
++    [MeasurableSpace Z] [MeasurableSpace T]
++    (μ : Measure X) [IsFiniteMeasure μ] (κ : Kernel X Z) [IsMarkovKernel κ]
++    (e : X ≃ᵐ Y) {F : X × Z → T} (hF : Measurable F) :
++    (μ ⊗ₘ κ).map (fun z => (e z.1,F z)) =
++      μ.map e ⊗ₘ ((dependentReadKernel κ F).fst.comap e.symm e.symm.measurable) := by
++  let K := (dependentReadKernel κ F).fst
++  letI : IsMarkovKernel (dependentReadKernel κ F) := dependentReadKernel_markov κ hF
++  have hK (x : X) : K x = (κ x).map (fun z => F (x,z)) := by
++    change (dependentReadKernel κ F).fst x = _
++    have hFx : Measurable (fun z => (F (x,z),z)) := (hF.prodMk measurable_snd).comp measurable_prodMk_left
++    rw [Kernel.fst_apply,dependentReadKernel_apply κ hF,Measure.map_map measurable_fst hFx]
++    rfl
++  let E : X × Z → Y × T := fun z => (e z.1,F z)
++  have hE : Measurable E := (e.measurable.comp measurable_fst).prodMk hF
++  ext A hA
++  rw [Measure.map_apply hE hA,Measure.compProd_apply (hE hA),Measure.compProd_apply hA]
++  let B (y : Y) := (K.comap e.symm e.symm.measurable) y ((Prod.mk y) ⁻¹' A)
++  have hB : Measurable B := (K.comap e.symm e.symm.measurable).measurable_kernel_prodMk_left hA
++  rw [lintegral_map hB e.measurable]
++  refine lintegral_congr fun x => ?_
++  change κ x ((Prod.mk x) ⁻¹' (E ⁻¹' A)) = K (e.symm (e x)) ((Prod.mk (e x)) ⁻¹' A)
++  have hFx : Measurable (fun z => F (x,z)) := hF.comp measurable_prodMk_left
++  rw [e.symm_apply_apply,hK,Measure.map_apply hFx (measurable_prodMk_left hA)]
++  rfl
++
++/-- A patch on a fixed observed pair is the restricted field on the
++complement, with this domain included as an observed constant. -/
++theorem pairPatch_fixed_law {c y : Curve} {P Q : Measure HField}
++    (h : P.map (restrictField (pairWindow c y)) = Q.map (restrictField (pairWindow c y))) :
++    P.map (fun H => pairPatch (c,y,H)) = Q.map (fun H => pairPatch (c,y,H)) := by
++  let W := pairWindow c y
++  have hW : W ≤ hWin := by intro z hz; change z ∈ points W at hz; rw [points_pairWindow] at hz; exact hz.1
++  let J : Fld W → Patch := fun H => ⟨W,H⟩
++  have hJ : Measurable J := by
++    apply N2_3.measurable_patch_iff.2
++    refine ⟨measurable_const,fun φ => ?_⟩
++    by_cases hφ : tsupport φ ⊆ points W
++    · simpa only [J,Patch.read,if_pos hφ] using (LQGMetric.measurable_distOn_apply (asTest W φ))
++    · simp only [J,Patch.read,if_neg hφ]; exact measurable_const
++  change P.map (J ∘ restrictField W) = Q.map (J ∘ restrictField W)
++  rw [←Measure.map_map hJ (N25_2.measurable_restrictField hW),
++    ←Measure.map_map hJ (N25_2.measurable_restrictField hW),h]
++
++/-- The two actual sampling orders have identical laws of the observed
++pair and the entire complementary field patch, hence identical full laws. -/
++theorem sampled_full_law {k d : ℝ} (hk : ordinary k) (hd : 0 < d) {w v : Word}
++    (hw : w.legal) (hv : v.legal) (h : DiffBy k d w v)
++    {F G : Curve × HField → Curve} (hF : Measurable F) (hG : Measurable G)
++    (hFg : Given (paired k w) Prod.fst F (holderDraw k v .right (d/lam k-2)))
++    (hGg : Given (paired k v) Prod.fst G (holderDraw k w .left (d/lam k-2)))
++    (hFb : ReadsBranches k d (d/lam k-2) w .right F)
++    (hGb : ReadsBranches k (-d) (d/lam k-2) v .left G)
++    (hpair : (paired k w).map (fun z => (z.1,F z)) = (paired k v).map (fun z => (G z,z.1))) :
++    (paired k w).map (fun z => (z.1,F z,z.2)) =
++      (paired k v).map (fun z => (G z,z.1,shift z.2 d)) := by
++  let b := d/lam k-2
++  have hlam := lam_pos hk.1
++  have hb : -2 < b := by dsimp [b]; linarith [div_pos hd hlam]
++  have hsepR : Side.right.sign*lam k-d = -Side.right.sign*lam k*(1+b) := by
++    change 1*lam k-d = -(1:ℝ)*lam k*(1+(d/lam k-2))
++    field_simp [hlam.ne']; ring
++  have hsepL : Side.left.sign*lam k-(-d) = -Side.left.sign*lam k*(1+b) := by
++    change (-1)*lam k-(-d) = -(-1:ℝ)*lam k*(1+(d/lam k-2))
++    field_simp [hlam.ne']; ring
++  have hrev : DiffBy k (-d) v w := by intro x hx; have hh := h x (by rwa [union_comm]); linarith
++  haveI := N4_1.isProbabilityMeasure_paired hk.1 hw.1
++  haveI := N4_1.isProbabilityMeasure_paired hk.1 hv.1
++  obtain ⟨P,hP,hPL,hPA⟩ := sampled_marked_condition hk hw hv h hb hsepR hF hFg hFb
++  obtain ⟨Q,hQ,hQL,hQA⟩ := sampled_marked_condition hk hv hw hrev hb hsepL hG hGg hGb
++  letI := hP
++  letI := hQ
++  let μ := (paired k w).map (fun z => (z.1,F z))
++  let ν := (paired k v).map (fun z => (z.1,G z))
++  let e : (Curve × Curve) ≃ᵐ (Curve × Curve) := MeasurableEquiv.prodComm
++  have hνμ : ν.map e = μ := by
++    change ((paired k v).map (fun z => (z.1,G z))).map e = μ
++    rw [Measure.map_map e.measurable (measurable_fst.prodMk hG)]
++    exact hpair.symm
++  have hQA' : ∀ᵐ z ∂μ, (z.2.Simple ∧ halfChord z.2) ∧ SideThin .left z.2 ∧
++      Pasted z.2 z.1 .left ∧ MarkedCondition k (-d) b hk.1 v .left Q (z.2,z.1) := by
++    rw [←hνμ]
++    apply AeFactor.ae_map_of_ae e.measurable
++    exact hQA
++  let A : (Curve × Curve) × HField → Patch := fun z => pairPatch (z.1.1,z.1.2,z.2)
++  let B : (Curve × Curve) × HField → Patch := fun z => pairPatch (z.1.2,z.1.1,shift z.2 d)
++  have hmS : Measurable (fun H : HField => shift H d) := N25_2.measurable_add_fld _
++  have hA : Measurable A := measurable_pairPatch.comp (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk measurable_snd))
++  have hB : Measurable B := measurable_pairPatch.comp (measurable_fst.snd.prodMk (measurable_fst.fst.prodMk (hmS.comp measurable_snd)))
++  let K := (dependentReadKernel P A).fst
++  let L := (dependentReadKernel Q B).fst.comap e.symm e.symm.measurable
++  letI : IsMarkovKernel (dependentReadKernel P A) := dependentReadKernel_markov P hA
++  letI : IsMarkovKernel (dependentReadKernel Q B) := dependentReadKernel_markov Q hB
++  have hK (z : Curve × Curve) : K z = (P z).map (fun H => A (z,H)) := by
++    change (dependentReadKernel P A).fst z = _
++    have hFz : Measurable (fun H => (A (z,H),H)) := (hA.prodMk measurable_snd).comp measurable_prodMk_left
++    rw [Kernel.fst_apply,dependentReadKernel_apply P hA,Measure.map_map measurable_fst hFz]
++    rfl
++  have hL (z : Curve × Curve) : L z = (Q (e.symm z)).map (fun H => B (e.symm z,H)) := by
++    change ((dependentReadKernel Q B).fst.comap e.symm e.symm.measurable) z = _
++    have hFz : Measurable (fun H => (B (e.symm z,H),H)) := (hB.prodMk measurable_snd).comp measurable_prodMk_left
++    rw [Kernel.comap_apply,Kernel.fst_apply,dependentReadKernel_apply Q hB,Measure.map_map measurable_fst hFz]
++    rfl
++  have hKL : K =ᵐ[μ] L := by
++    filter_upwards [hPA,hQA'] with z hp hq
++    obtain ⟨hc,hm,hcy,hMP⟩ := hp
++    obtain ⟨hy,hn,hyc,hMQ⟩ := hq
++    obtain ⟨hIP,hWP⟩ := cell_law_of_markedCondition hw hv h hb hc hcy hMP
++    obtain ⟨hIQ,hWQ⟩ := cell_law_of_markedCondition hv hw hrev hb hy hyc hMQ
++    have hWindow := matched_pairWindow_law hk.1 hw hv h hb hc hy hm hn hcy hyc hIP hIQ hWP hWQ
++    have hPatch := pairPatch_fixed_law hWindow
++    rw [hK,hL]
++    let patch : HField → Patch := fun H => A (z,H)
++    have hpM : Measurable patch := hA.comp measurable_prodMk_left
++    change (P z).map patch = ((Q (z.2,z.1)).map (fun H => shift H d)).map patch at hPatch
++    rw [Measure.map_map hpM hmS] at hPatch
++    exact hPatch
++  have hComp := Measure.compProd_congr hKL
++  have hleft : (μ ⊗ₘ P).map (fun z => (z.1,A z)) = μ ⊗ₘ K := by
++    have hh := compProd_map_observation μ P (MeasurableEquiv.refl (Curve × Curve)) hA
++    change _ = μ.map id ⊗ₘ K.comap id measurable_id at hh
++    rwa [Measure.map_id,Kernel.comap_id] at hh
++  have hright : (ν ⊗ₘ Q).map (fun z => (e z.1,B z)) = μ ⊗ₘ L := by
++    rw [←hνμ]
++    exact compProd_map_observation ν Q e hB
++  have hPatchPair := hleft.trans (hComp.trans hright.symm)
++  let AR : (Curve × Curve) × HField → (Curve × Curve) × Patch := fun z => (z.1,A z)
++  let BR : (Curve × Curve) × HField → (Curve × Curve) × Patch := fun z => (e z.1,B z)
++  let FP : Curve × HField → (Curve × Curve) × HField := fun z => ((z.1,F z),z.2)
++  let GP : Curve × HField → (Curve × Curve) × HField := fun z => ((z.1,G z),z.2)
++  have hmAR : Measurable AR := measurable_fst.prodMk hA
++  have hmBR : Measurable BR := (e.measurable.comp measurable_fst).prodMk hB
++  have hmFP : Measurable FP := (measurable_fst.prodMk hF).prodMk measurable_snd
++  have hmGP : Measurable GP := (measurable_fst.prodMk hG).prodMk measurable_snd
++  change (μ ⊗ₘ P).map AR = (ν ⊗ₘ Q).map BR at hPatchPair
++  rw [←hPL,←hQL,Measure.map_map hmAR hmFP,Measure.map_map hmBR hmGP] at hPatchPair
++  let assoc : ((Curve × Curve) × Patch) ≃ᵐ (Curve × Curve × Patch) := MeasurableEquiv.prodAssoc
++  have hPatchTriple := congrArg (fun M : Measure ((Curve × Curve) × Patch) => M.map assoc) hPatchPair
++  rw [Measure.map_map assoc.measurable (hmAR.comp hmFP),Measure.map_map assoc.measurable (hmBR.comp hmGP)] at hPatchTriple
++  obtain ⟨hSupportP,hSupportQ⟩ := sampled_slit_support hk hw hv h hF hG hpair
++  apply full_law_of_pairPatch (s := 1/8) (by norm_num) (by norm_num) hSupportP hSupportQ
++  have hM : Measurable (fun z : Curve × Curve × HField => (z.1,z.2.1,pairPatch z)) :=
++    measurable_fst.prodMk (measurable_snd.fst.prodMk measurable_pairPatch)
++  have hF' : Measurable (fun z : Curve × HField => (z.1,F z,z.2)) :=
++    measurable_fst.prodMk (hF.prodMk measurable_snd)
++  have hG' : Measurable (fun z : Curve × HField => (G z,z.1,shift z.2 d)) :=
++    hG.prodMk (measurable_fst.prodMk (hmS.comp measurable_snd))
++  rw [Measure.map_map hM hF',Measure.map_map hM hG']
++  exact hPatchTriple
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3SampledMarked.lean b/IGBlueprint/Lib/N5_3SampledMarked.lean
+new file mode 100644
+index 0000000..78b9a5e
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3SampledMarked.lean
+@@ -0,0 +1,72 @@
++import IGBlueprint.Lib.N5_3MarkedCondition
++import IGBlueprint.Lib.N5_3MarkedPasted
++import IGBlueprint.Lib.N5_3SampledFieldKernel
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++/-- For one actual sampled order, the joint measurable pair conditional
++kernel satisfies the countable normalized cell law tests almost surely. -/
++theorem sampled_marked_condition {k d b : ℝ} (hk : ordinary k) {w v : Word}
++    (hw : w.legal) (hv : v.legal) (hd : DiffBy k d w v) {side : Side}
++    (hb : -2 < b) (hsep : side.sign*lam k-d = -side.sign*lam k*(1+b))
++    {F : Curve × HField → Curve} (hF : Measurable F)
++    (hFg : Given (paired k w) Prod.fst F (holderDraw k v side b))
++    (hFb : ReadsBranches k d b w side F) :
++    ∃ η : Kernel (Curve × Curve) HField, IsMarkovKernel η ∧
++      (paired k w).map (fun z => ((z.1,F z),z.2)) =
++        ((paired k w).map (fun z => (z.1,F z))) ⊗ₘ η ∧
++      ∀ᵐ z ∂(paired k w).map (fun z => (z.1,F z)),
++        (z.1.Simple ∧ halfChord z.1) ∧ SideThin side z.1 ∧
++        Pasted z.1 z.2 side ∧ MarkedCondition k d b hk.1 w side η z := by
++  haveI := N4_1.isProbabilityMeasure_paired hk.1 hw.1
++  haveI := StageLaw.isProbabilityMeasure_chordal hk.1 hw.1
++  obtain ⟨κ,η,hκ,hη,hpair,hηlaw,hηGiven,hκGood⟩ := sampled_field_kernel hk hw hv hb hF hFg
++  letI := hκ
++  letI := hη
++  let K := (dependentReadKernel κ F).fst
++  letI : IsMarkovKernel (dependentReadKernel κ F) := dependentReadKernel_markov κ hF
++  have hK (c : Curve) : K c = (κ c).map (fun H => F (c,H)) := by
++    have hm : Measurable (fun H => (F (c,H),H)) := (hF.comp measurable_prodMk_left).prodMk measurable_id
++    change (dependentReadKernel κ F).fst c = _
++    rw [Kernel.fst_apply,dependentReadKernel_apply κ hF,Measure.map_map measurable_fst hm]
++    rfl
++  have hPair : (paired k w).map (fun z => (z.1,F z)) = chordal k w ⊗ₘ K := by
++    rw [hpair]
++    ext A hA
++    have hT : Measurable (fun z : Curve × HField => (z.1,F z)) := measurable_fst.prodMk hF
++    rw [Measure.map_apply hT hA,Measure.compProd_apply (hT hA),Measure.compProd_apply hA]
++    refine lintegral_congr fun c => ?_
++    have hFm : Measurable (fun H => F (c,H)) := hF.comp measurable_prodMk_left
++    rw [hK,Measure.map_apply hFm (measurable_prodMk_left hA)]
++    rfl
++  refine ⟨η,hη,hηlaw,?_⟩
++  rw [hPair]
++  have hGeom := measurable_ordinary_pasted side
++  have hCond := measurableSet_markedCondition k d b hk.1 w side η
++  have hGood : MeasurableSet {z : Curve × Curve | (z.1.Simple ∧ halfChord z.1) ∧ SideThin side z.1 ∧
++      Pasted z.1 z.2 side ∧ MarkedCondition k d b hk.1 w side η z} := by
++    exact (hGeom.inter hCond).congr (by ext z; simp [and_assoc])
++  apply Measure.ae_compProd_of_ae_ae hGood
++  filter_upwards [hκGood] with c hc
++  obtain ⟨hc,hm,hP,hFmap⟩ := hc
++  have hFm : Measurable (fun H => F (c,H)) := hF.comp measurable_prodMk_left
++  have hHolder := holderDraw_spec hk hv hb hc hm
++  have hPaste' : ∀ᵐ y ∂(κ c).map (fun H => F (c,H)), Pasted c y side := hFmap.symm ▸ hHolder.2.1
++  have hPaste : ∀ᵐ H ∂κ c, Pasted c (F (c,H)) side := ae_of_ae_map hFm.aemeasurable hPaste'
++  obtain ⟨J,hJ,hJlaw⟩ := fixed_pair_conditioning hk hw hv hd hc hb hsep hP hFm hPaste
++    (hFb hc hm hP) (hηGiven c)
++  letI := hJ
++  rw [hK]
++  filter_upwards [hPaste',hJlaw] with y hy hJ'
++  obtain ⟨hprod,hactive,hpassive⟩ := hJ'
++  let Q (i : AllDisks c) := J i (allBranchRead side y i)
++  letI (i : AllDisks c) : IsProbabilityMeasure (Q i) := inferInstance
++  have hCell := cell_read_law hk.1 hw hv hd hc hy hb hsep hP (K := Q)
++    (Q := η (c,y)) hprod hactive hpassive
++  exact ⟨hc,hm,hy,markedCondition_of_cell_law hk.1 hw hv hd hb hc hy hCell.1 hCell.2⟩
++
++end IGBlueprint.Lib.N5_3

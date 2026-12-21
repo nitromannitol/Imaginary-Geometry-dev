@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1InverseOrder.inverse_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InverseOrder.inverse_live_outward' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,82 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:10:33: error: unknown namespace `N25_2`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:34:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:35:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:39:13: error(lean.unknownIdentifier): Unknown identifier `comb`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:60:4: error: 'change' tactic failed, pattern
+  J (Prod.fst ⁻¹' spanningSets ν n) ≠ ∞
+is not definitionally equal to target
+  J (S n) ≠ ∞
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:65:64: error: Application type mismatch: The argument
+  MeasurableSet.univ
+has type
+  MeasurableSet univ
+but is expected to have type
+  univ ∈ {t | MeasurableSet t}
+in the application
+  And.intro MeasurableSet.univ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:77:43: error: Application type mismatch: The argument
+  hB
+has type
+  B ∈ {t | MeasurableSet t}
+but is expected to have type
+  MeasurableSet ?m.581
+in the application
+  Measure.map_apply measurable_snd hB
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1JointEqFromPuncturedCharDraft.lean:81:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (⋃ i, ?m.586 i) ×ˢ ?m.587
+in the target expression
+  J ((fun x1 x2 => x1 ×ˢ x2) (⋃ n, A₀ n) B) = J' ((fun x1 x2 => x1 ×ˢ x2) (⋃ n, A₀ n) B)
+
+case refine_2
+R : Type
+inst✝¹ : MeasurableSpace R
+J J' : Measure (R × PlaneField)
+inst✝ : SigmaFinite (Measure.map Prod.fst J)
+hRay : Measure.map Prod.fst J = Measure.map Prod.fst J'
+hApprox :
+  ∀ (φ : PlaneTest),
+    ∃ ψ,
+      (∀ (n : ℕ), 0 ∉ tsupport ⇑(ψ n)) ∧
+        (∀ᵐ (x : R × PlaneField) ∂J, Tendsto (fun n => x.2 (ψ n)) atTop (𝓝 (x.2 φ))) ∧
+          ∀ᵐ (x : R × PlaneField) ∂J', Tendsto (fun n => x.2 (ψ n)) atTop (𝓝 (x.2 φ))
+hChar :
+  ∀ (φ : PlaneTest),
+    0 ∉ tsupport ⇑φ →
+      ∀ (B : Set R),
+        MeasurableSet B →
+          J (Prod.fst ⁻¹' B) ≠ ∞ →
+            ∫ (x : R × PlaneField) in Prod.fst ⁻¹' B, cis (x.2 φ) ∂J =
+              ∫ (x : R × PlaneField) in Prod.fst ⁻¹' B, cis (x.2 φ) ∂J'
+hField :
+  ∀ (B : Set R),
+    MeasurableSet B →
+      J (Prod.fst ⁻¹' B) ≠ ∞ →
+        Measure.map Prod.snd (J.restrict (Prod.fst ⁻¹' B)) = Measure.map Prod.snd (J'.restrict (Prod.fst ⁻¹' B))
+ν : Measure R := Measure.map Prod.fst J
+S : ℕ → Set (R × PlaneField) := fun n => spanningSets ν n ×ˢ univ
+hSU : ⋃ n, S n = univ
+hSf : ∀ (n : ℕ), J (S n) ≠ ∞
+A : Set R
+hA : A ∈ {s | MeasurableSet s}
+B : Set PlaneField
+hB : B ∈ {t | MeasurableSet t}
+A₀ : ℕ → Set R := fun n => A ∩ spanningSets ν n
+hm : ∀ (n : ℕ), MeasurableSet (A₀ n)
+hmono : Monotone A₀
+hU : ⋃ n, A₀ n = A
+hEq : ∀ (n : ℕ), J (A₀ n ×ˢ B) = J' (A₀ n ×ˢ B)
+⊢ J ((fun x1 x2 => x1 ×ˢ x2) (⋃ n, A₀ n) B) = J' ((fun x1 x2 => x1 ×ˢ x2) (⋃ n, A₀ n) B)

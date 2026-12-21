@@ -1,0 +1,37 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 106G, need 20G) 02:46Z
+lq: slot 4 02:46Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1CanonicalReflection.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1CanonicalReflection.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-024644-3894263-lean.log
+../../board2/lead/collar/N4_1CanonicalReflection.lean:12:77: error(lean.unknownIdentifier): Unknown identifier `H`
+
+Note: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1CanonicalReflection.lean:13:38: error(lean.unknownIdentifier): Unknown identifier `conj`
+
+Note: It is not possible to treat `conj` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1CanonicalReflection.lean:13:48: error(lean.unknownIdentifier): Unknown identifier `conj`
+
+Note: It is not possible to treat `conj` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1CanonicalReflection.lean:17:43: error(lean.unknownIdentifier): Unknown identifier `conj_mem_ball`
+../../board2/lead/collar/N4_1CanonicalReflection.lean:19:36: error(lean.unknownIdentifier): Unknown identifier `H`
+../../board2/lead/collar/N4_1CanonicalReflection.lean:19:45: error(lean.unknownIdentifier): Unknown identifier `H`
+../../board2/lead/collar/N4_1CanonicalReflection.lean:17:69: error: linarith failed to find a contradiction
+g G : ℂ → ℂ
+x ρ : ℝ
+hG : ContinuousOn G (ball (↑x) ρ)
+hEq : EqOn G g (ball (↑x) ρ ∩ sorry)
+hconj : ∀ z ∈ ball (↑x) ρ, G sorry = sorry
+../../board2/lead/collar/N4_1CanonicalReflection.lean:21:44: error(lean.unknownIdentifier): Unknown identifier `H`
+../../board2/lead/collar/N4_1CanonicalReflection.lean:23:14: error(lean.unknownIdentifier): Unknown identifier `H`
+../../board2/lead/collar/N4_1CanonicalReflection.lean:35:34: error(lean.unknownIdentifier): Unknown identifier `conj`
+
+Note: It is not possible to treat `conj` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1CanonicalReflection.lean:35:44: error(lean.unknownIdentifier): Unknown identifier `conj`
+
+Note: It is not possible to treat `conj` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1CanonicalReflection.lean:36:32: error(lean.unknownIdentifier): Unknown identifier `Hbar`
+
+Note: It is not possible to treat `Hbar` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1CanonicalReflection.lean:36:65: error(lean.unknownIdentifier): Unknown identifier `Hbar`
+
+Note: It is not possible to treat `Hbar` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+'IGBlueprint.Lib.N4_1.reflectMapOut_eqOn_extension' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.reflectMapOut_protected' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

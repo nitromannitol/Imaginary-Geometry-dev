@@ -1,0 +1,12 @@
+lq: slot 3 08:13Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedRegionSystemTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedRegionSystemTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-081336-508676-lean.log
+../../board2/lead/collar/ProtectedRegionSystemTrial.lean:65:39: error(lean.unknownIdentifier): Unknown identifier `invClock`
+
+Note: It is not possible to treat `invClock` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/ProtectedRegionSystemTrial.lean:66:35: error(lean.unknownIdentifier): Unknown identifier `invClock`
+
+Note: It is not possible to treat `invClock` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/ProtectedRegionSystemTrial.lean:66:51: error(lean.unknownIdentifier): Unknown identifier `nvClock`
+
+Note: It is not possible to treat `nvClock` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/ProtectedRegionSystemTrial.lean:106:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N4_1.protected_region_innovations`

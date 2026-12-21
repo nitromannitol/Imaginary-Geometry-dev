@@ -1,0 +1,64 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1CoupledProbe.lean:30:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1CoupledProbe.lean:39:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1CoupledProbe.lean:41:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1CoupledProbe.lean:44:25: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  SFinite (weight volume (scaledBump 1))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1CoupledProbe.lean:45:4: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (Prod.fst + Prod.snd) (Measure.map (Prod.map (fun x => s • x) M) ?m.134)
+in the target expression
+  Measure.map (probe M s) base =
+    Measure.map (fun p => p.1 + p.2)
+      (Measure.map (Prod.map (fun x => s • x) M) ((weight volume (scaledBump 1)).prod (circleUnif 0 1)))
+
+M : ℂ → ℂ
+hM : Measurable M
+s : ℝ
+hs : 0 < s
+μ : Measure ℂ := Measure.map M (circleUnif 0 1)
+this✝ : IsProbabilityMeasure μ := inferInstance
+ν : Measure ℂ := weight volume (scaledBump s)
+this : IsProbabilityMeasure ν := bump_probability hs
+⊢ Measure.map (probe M s) base =
+    Measure.map (fun p => p.1 + p.2)
+      (Measure.map (Prod.map (fun x => s • x) M) ((weight volume (scaledBump 1)).prod (circleUnif 0 1)))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1CoupledProbe.lean:55:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'IGBlueprint.Lib.N76_1CoupledProbe.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CoupledProbe.probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CoupledProbe.measurable_probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CoupledProbe.base_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CoupledProbe.probe_law' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CoupledProbe.ae_probe_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1CoupledProbe.exists_probe_coupling' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

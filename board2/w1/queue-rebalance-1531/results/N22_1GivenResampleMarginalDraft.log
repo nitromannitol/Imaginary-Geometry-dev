@@ -1,0 +1,6 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GivenResampleMarginalDraft.lean:24:2: error: Type mismatch: After simplification, term
+  Eq.symm he
+ has type
+  @Eq ℝ≥0∞ (∫⁻ (ω : Y), (K (G ω)) B ∂Q) (Q {ω | ω ∈ B})
+but is expected to have type
+  @Eq ℝ≥0∞ (∫⁻ (a : Y), (K (G a)) B ∂Q) (Q B)

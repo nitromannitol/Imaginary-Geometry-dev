@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:89:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:119:19: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:166:6: error: Type mismatch: After simplification, term
+  gaussian_eval_char (LocalSets.zeroGFFTestCov_self_nonneg QuantumZipper.isOpen_H subset_rfl φ) (initial_scalar hb φ) 1
+ has type
+  @Eq ℂ (∫ (g : Fld hWin), cis (g φ) ∂b.law)
+    (charGaussian ((regular hWin b.mean) φ) (QuantumZipper.zeroGFFTestCov QuantumZipper.H ⇑φ ⇑φ))
+but is expected to have type
+  @Eq ℂ (∫ (y : HField), cis (y φ) ∂P) (charGaussian ((regular hWin b.mean) φ) (greenCov H ⇑φ ⇑φ))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1InitialLaw.lean:180:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'IGBlueprint.Lib.N42_1InitialLaw.initial_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InitialLaw.initial_cutLaw' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

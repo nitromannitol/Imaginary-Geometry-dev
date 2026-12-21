@@ -1,0 +1,216 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:107:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:139:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_pieceFrom'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:166:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2000000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:192:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N42_1RecordUpdate.measurable_wordFrom'
+'IGBlueprint.Lib.N42_1RecordUpdate.measurable_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_nextWord,
+ IGBlueprint.Lib.N42_1RecordUpdate.measurable_piece]
+'IGBlueprint.Lib.N42_1RecordUpdate.decode_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.measurable_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1FieldUpdate.field_of_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.measurable_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1EventRead.ready_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:560:2: error: Tactic `apply` failed: could not unify the conclusion of `@funext`
+  ?f = ?g
+with the goal
+  (c.index, c.state.last, c.state.past, c.state.w, c.state.done, eval r.2.2.2.2.2.2) =
+    (c.index, c.state.last, c.state.past, c.state.w, c.state.done, fun z =>
+      if z ∈ closure half then c.state.chart z else pole)
+
+Note: The full type of `@funext` is
+  ∀ {α : Sort ?u.14} {β : α → Sort ?u.13} {f g : (x : α) → β x}, (∀ (x : α), f x = g x) → f = g
+
+case e_snd
+r : RecordCode
+c : Outward
+hc : ∀ e ∈ c.log, continuousEvent e
+hl : r.1 = encodeLog c.log
+hi : r.2.1 = c.index
+ht : r.2.2.1 = c.state.last
+hp : r.2.2.2.1 = c.state.past
+hw : r.2.2.2.2.1 = encodeWord c.state.w
+hd : r.2.2.2.2.2.1 = c.state.done
+hF : ∀ (z : ↑K), r.2.2.2.2.2.2 z = c.state.chart ↑z
+⊢ (c.index, c.state.last, c.state.past, c.state.w, c.state.done, eval r.2.2.2.2.2.2) =
+    (c.index, c.state.last, c.state.past, c.state.w, c.state.done, fun z =>
+      if z ∈ closure half then c.state.chart z else pole)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:594:8: error: (kernel) deterministic timeout
+'IGBlueprint.Lib.N42_1RecordAgreement.info_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordAgreement.matches_push' does not depend on any axioms
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:690:12: error: Type mismatch
+  measurable_id
+has type
+  Measurable id
+but is expected to have type
+  Measurable fun x =>
+    match u[(x, n).2]? with
+    | none => (x, n).1
+    | some i => execute k i (x, n).1
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:691:14: error: Type mismatch
+  measurable_execute k i (hu.right.left i (List.mem_of_getElem? h))
+has type
+  Measurable (execute k i)
+but is expected to have type
+  Measurable fun x =>
+    match u[(x, n).2]? with
+    | none => (x, n).1
+    | some i => execute k i (x, n).1
+'IGBlueprint.Lib.N42_1Iteration.measurable_atStage' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Iteration.initial_matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:765:45: error: Application type mismatch: The argument
+  measurable_replayN k b
+has type
+  ∀ (n : ℕ), Measurable (replayN k b n)
+but is expected to have type
+  ∀ (y : ℕ), Measurable fun x => ?m.47 (x, y)
+in the application
+  measurable_from_prod_countable_left (measurable_replayN k b)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:815:45: error: Application type mismatch: The argument
+  N42_1ListCode.measurable_getD (encodeEvent defaultEvent)
+has type
+  ∀ (i : ℕ), Measurable fun l => l.getD i (encodeEvent defaultEvent)
+but is expected to have type
+  ∀ (y : ℕ), Measurable fun x => ?m.98 (x, y)
+in the application
+  measurable_from_prod_countable_left (N42_1ListCode.measurable_getD (encodeEvent defaultEvent))
+'IGBlueprint.Lib.N42_1RecordReplay.measurable_replayList' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1RecordReplay.atStage_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RecordReplay.priorAndEvent_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:873:32: warning: `continuousOn_iff_continuous_restrict` has been deprecated: Use `continuousOn_iff_continuous_domRestrict` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:899:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Classical.choose exists_maskedChart f) z
+in the target expression
+  (maskedChart f) z = r.2.2.2.2.2.2 z
+
+r : RecordCode
+c : Outward
+hc : ContinuousOn c.state.chart (closure half)
+hlog : r.1 = encodeLog c.log
+hi : r.2.1 = c.index
+hθ : r.2.2.1 = c.state.last
+hp : r.2.2.2.1 = c.state.past
+hw : r.2.2.2.2.1 = encodeWord c.state.w
+hd : r.2.2.2.2.2.1 = c.state.done
+hF : ∀ (z : ↑K), r.2.2.2.2.2.2 z = c.state.chart ↑z
+f : SphereMap := fun z => if z ∈ closure half then c.state.chart z else pole
+hf : ContinuousOn f (closure half)
+z : ↑K
+⊢ (maskedChart f) z = r.2.2.2.2.2.2 z
+'IGBlueprint.Lib.N42_1InfoCode.encodeInfo_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InfoCode.readSigma_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1InfoCode.recover_safe_info' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:1023:93: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `A ?g ?a✝` is a value of type
+  Prop
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:1024:89: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:1035:72: error: unsolved goals
+k : ℝ
+b : Steps
+hb : b.valid
+inst✝ : IsProbabilityMeasure b.law
+f : HField → Outward
+R : HField → RecordCode
+hRm : Measurable R
+hMatch :
+  ∀ᵐ (g : HField) ∂b.law,
+    Matches (R g) (f g) ∧ ContinuousOn (f g).state.chart (closure half) ∧ ∀ e ∈ (f g).log, continuousEvent e
+hGiven :
+  Given (b.law.restrict {g | (R g).2.2.2.2.2.1 = false}) R (fun g => shift (f g).state.h ((f g).state.last * chi k))
+    fun r => (decodeWord r.2.2.2.2.1).field k
+M : HField → HField
+hG : GreenGiven b.law (readSigma b.law R) id M fun g => H \ (R g).2.2.2.1.finiteTrace
+hH : ∀ᵐ (g : HField) ∂b.law, HarmonicDist (M g) (H \ (R g).2.2.2.1.finiteTrace)
+P : Measure (Fld hWin) := b.law
+Z : HField → WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph) := Outward.info ∘ f
+A : HField → Set ℂ := fun g => H \ (R g).2.2.2.1.finiteTrace
+E : Set HField := {g | (R g).2.2.2.2.2.1 = false}
+hZ : decodeInfo ∘ R =ᵐ[P] Z
+hA : A =ᵐ[P] fun g => H \ (f g).state.past.finiteTrace
+hE : E =ᵐ[P] {g | (f g).state.done = false}
+hQ : P.restrict E = P.restrict {g | (f g).state.done = false}
+hσ : readSigma b.law R = readSigma b.law (Outward.info ∘ f)
+Q : Measure (Fld hWin) := P.restrict E
+read : RecordCode → Info × Word × ℝ := fun r => (decodeInfo r, decodeWord r.2.2.2.2.1, r.2.2.1)
+back : Info × Word × ℝ → RecordCode := fun y => encodeInfo y.1
+Y : HField → (WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph)) × Word × ℝ :=
+  fun g => (Z g, (f g).state.w, (f g).state.last)
+hread : Measurable read
+hback : Measurable back
+g : HField
+hg : Matches (R g) (f g) ∧ ContinuousOn (f g).state.chart (closure half) ∧ ∀ e ∈ (f g).log, continuousEvent e
+⊢ ((f g).info, (f g).state.w, (f g).state.last) = Y g
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:1050:12: error: Type mismatch: After simplification, term
+  congrArg decodeWord h
+ has type
+  decodeWord (back y).2.2.2.2.1 = y.2.1
+but is expected to have type
+  y ∈ {y | decodeWord (back y).2.2.2.2.1 = y.2.1}
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:1061:73: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  A g
+in the target expression
+  (fun ω => charGaussian ((M ω) φ) (greenCov ((fun g => H \ (R g).2.2.2.1.finiteTrace) ω) ⇑φ ⇑φ)) g =
+    (fun ω => charGaussian ((M ω) φ) (greenCov ((fun h => H \ (f h).state.past.finiteTrace) ω) ⇑φ ⇑φ)) g
+
+k : ℝ
+b : Steps
+hb : b.valid
+inst✝ : IsProbabilityMeasure b.law
+f : HField → Outward
+R : HField → RecordCode
+hRm : Measurable R
+hMatch :
+  ∀ᵐ (g : HField) ∂b.law,
+    Matches (R g) (f g) ∧ ContinuousOn (f g).state.chart (closure half) ∧ ∀ e ∈ (f g).log, continuousEvent e
+hGiven :
+  Given (b.law.restrict {g | (R g).2.2.2.2.2.1 = false}) R (fun g => shift (f g).state.h ((f g).state.last * chi k))
+    fun r => (decodeWord r.2.2.2.2.1).field k
+M : HField → HField
+hG : GreenGiven b.law (readSigma b.law R) id M fun g => H \ (R g).2.2.2.1.finiteTrace
+hH : ∀ᵐ (g : HField) ∂b.law, HarmonicDist (M g) (H \ (R g).2.2.2.1.finiteTrace)
+P : Measure (Fld hWin) := b.law
+Z : HField → WordLog × ℕ × ℝ × Curve × Word × Bool × (Sph → Sph) := Outward.info ∘ f
+A : HField → Set ℂ := fun g => H \ (R g).2.2.2.1.finiteTrace
+E : Set HField := {g | (R g).2.2.2.2.2.1 = false}
+hZ : decodeInfo ∘ R =ᵐ[P] Z
+hA : A =ᵐ[P] fun g => H \ (f g).state.past.finiteTrace
+hE : E =ᵐ[P] {g | (f g).state.done = false}
+hQ : P.restrict E = P.restrict {g | (f g).state.done = false}
+hσ : readSigma b.law R = readSigma b.law (Outward.info ∘ f)
+φ : Test hWin
+g : Fld hWin
+hg : A g = (fun g => H \ (f g).state.past.finiteTrace) g
+⊢ (fun ω => charGaussian ((M ω) φ) (greenCov ((fun g => H \ (R g).2.2.2.1.finiteTrace) ω) ⇑φ ⇑φ)) g =
+    (fun ω => charGaussian ((M ω) φ) (greenCov ((fun h => H \ (f h).state.past.finiteTrace) ω) ⇑φ ⇑φ)) g
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:1065:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-ba9-direct/ReplayAndCutCode.lean:1068:36: error: Application type mismatch: The argument
+  hrec
+has type
+  Recovers b.law (remainder v b.mean) fun g =>
+    @ite (Option RecordCode) (∀ (i : Fin n), tsupport ⇑(v i) ⊆ H \ (R g).2.2.2.1.finiteTrace)
+      (Nat.decidableForallFin fun i => tsupport ⇑(v i) ⊆ H \ (R g).2.2.2.1.finiteTrace) (some (R g)) none
+but is expected to have type
+  Recovers b.law ?m.967 fun ω =>
+    @ite (Option RecordCode) (?m.970 ω) (Classical.propDecidable (?m.970 ω)) (some (R ω)) none
+in the application
+  recover_safe_info hrec
+'IGBlueprint.Lib.N42_1CutLawOfCode.given_read_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1CutLawOfCode.cutLaw_of_code' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

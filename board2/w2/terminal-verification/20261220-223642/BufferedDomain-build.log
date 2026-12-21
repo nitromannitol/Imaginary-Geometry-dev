@@ -1,0 +1,124 @@
+⚠ [2958/3140] Replayed QuantumZipper.Proofs.Complex.PolygonDixonBasic
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/PolygonDixonBasic.lean:60:10: `ContinuousLinearMap.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/PolygonDixonBasic.lean:60:42: `ContinuousLinearMap.one_apply` has been deprecated: Use `one_apply_eq_self` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.one_apply` to `one_apply_eq_self x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/PolygonDixonBasic.lean:94:14: `ContinuousLinearMap.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/PolygonDixonBasic.lean:94:59: `ContinuousLinearMap.one_apply` has been deprecated: Use `one_apply_eq_self` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.one_apply` to `one_apply_eq_self x`).
+⚠ [2960/3140] Replayed QuantumZipper.Proofs.Complex.TopoSep
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/TopoSep.lean:49:17: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+⚠ [2962/3140] Replayed QuantumZipper.Proofs.Complex.PolygonDixonReduce
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/PolygonDixonReduce.lean:157:58: Variable name `hU` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hU
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/PolygonDixonReduce.lean:159:5: Variable name `hw` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hw
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [2966/3140] Replayed QuantumZipper.Proofs.Complex.PolygonDixonCore
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/PolygonDixonCore.lean:185:45: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [3155/3316] Replayed QuantumZipper.Proofs.Complex.BasicsUnivalent
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/BasicsUnivalent.lean:75:52: This simp argument is unused:
+  zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [id, sub_self, zero_mul, one_mul] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/BasicsUnivalent.lean:116:48: This simp argument is unused:
+  zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [id, sub_self, zero_mul, one_mul, hrz₀] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3162/3316] Replayed QuantumZipper.Proofs.Complex.BasicsAutomorphisms
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/BasicsAutomorphisms.lean:125:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3164/3316] Replayed QuantumZipper.Proofs.Complex.TopoDegree
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/TopoDegree.lean:222:22: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/TopoDegree.lean:225:8: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [3422/3448] Replayed QuantumZipper.Proofs.GFF.K3.DualNorm
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:246:16: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:261:41: `ContinuousLinearMap.add_apply` has been deprecated: Use `add_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.add_apply` to `add_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:268:4: `ContinuousLinearMap.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:277:36: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:277:49: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:277:62: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:286:26: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:286:39: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/GFF/K3/DualNorm.lean:518:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [3428/3448] Replayed QuantumZipper.Proofs.Analysis.Pushforward
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:69:28: Variable name `hderiv` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hderiv
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:105:20: Variable name `hρ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hρ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:153:20: Variable name `hρs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hρs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:216:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Analysis/Pushforward.lean:251:54: `ContinuousLinearMap.one_apply` has been deprecated: Use `one_apply_eq_self` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.one_apply` to `one_apply_eq_self x`).
+⚠ [3443/3448] Replayed QuantumZipper.Proofs.Complex.UniformizerTopo
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/UniformizerTopo.lean:68:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/UniformizerTopo.lean:84:18: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/UniformizerTopo.lean:156:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: ig/quantum_zipper/QuantumZipper/Proofs/Complex/UniformizerTopo.lean:302:46: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3448/3448] Replayed IGBlueprint.Lib.N62_4BufferedDomain
+warning: IGBlueprint/Lib/N62_4BufferedDomain.lean:33:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Build completed successfully (3448 jobs).

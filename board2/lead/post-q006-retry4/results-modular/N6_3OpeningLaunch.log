@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N6_3OpeningLaunch.real_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.wall_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.valid_launch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.semi_launch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N6_3OpeningLaunch.opening_null' depends on axioms: [propext, Classical.choice, Quot.sound]

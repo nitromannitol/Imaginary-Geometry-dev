@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N22_1ProjectionResidualSupport
+#print axioms IGBlueprint.Lib.N22_1.ambient_projection_residual_of_limit
+#print axioms IGBlueprint.Lib.N22_1.ambient_projection_supported_side

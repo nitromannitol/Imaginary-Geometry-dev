@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N22_1AbsoluteCompletedGapRead
+#print axioms IGBlueprint.Lib.N22_1.absolute_completed_gap_prefix
+#print axioms IGBlueprint.Lib.N22_1.absolute_completed_gap_good

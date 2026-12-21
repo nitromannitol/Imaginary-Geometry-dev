@@ -1,0 +1,9 @@
+theorem	axioms	log
+IGBlueprint.Lib.N4_1.passiveRead_prefix	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log
+IGBlueprint.Lib.N4_1.canonicalChart_prefix	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log
+IGBlueprint.Lib.N4_1.canonicalChart_at_zero	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log
+IGBlueprint.Lib.N4_1.stopped_imageInnovation	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log
+IGBlueprint.Lib.N4_1.imageInnovation_zero	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log
+IGBlueprint.Lib.N4_1.StoppedScalarRead.inv_of_ne	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log
+IGBlueprint.Lib.N4_1.stopped_scalar_of_prefix	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log
+IGBlueprint.Lib.N4_1.protected_stopped_controls	propext, Classical.choice, Quot.sound	1220-080631-494627-lean.log

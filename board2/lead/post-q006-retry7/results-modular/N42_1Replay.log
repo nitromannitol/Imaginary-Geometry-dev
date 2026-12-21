@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1Replay.measurable_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Replay.atStage_replay' depends on axioms: [propext, Classical.choice, Quot.sound]

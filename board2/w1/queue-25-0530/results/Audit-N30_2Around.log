@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N30_2Around.hprop_of_samples' depends on axioms: [propext, Classical.choice, Quot.sound]

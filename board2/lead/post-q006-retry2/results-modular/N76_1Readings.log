@@ -1,0 +1,61 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:56:10: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:51:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:66:10: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:60:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:93:56: error: unexpected token ';'; expected '{' or tactic
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:93:44: error: unsolved goals
+F : ℂ → ℂ := fun z => ↑Real.pi * Complex.I - z
+hd : Differentiable ℂ F
+hi : Function.Injective F
+hF : MapsTo F (points quantumStrip) (points quantumStrip)
+z : ℂ
+⊢ MeasurableSet {ω | z ∈ F '' points quantumStrip}
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:79:2: error: unsolved goals
+case left
+F : ℂ → ℂ := fun z => ↑Real.pi * Complex.I - z
+hd : Differentiable ℂ F
+hi : Function.Injective F
+hF : MapsTo F (points quantumStrip) (points quantumStrip)
+hB :
+  (∀ (z : ℂ), Measurable fun ω => F z) →
+    (Measurable fun p => 0) → Measurable fun p => pullAdd quantumStrip F (fun x => 0) p.2
+⊢ Measurable fun g => stripShore g Side.left
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:77:81: error: unsolved goals
+case right
+⊢ Measurable fun g => stripShore g Side.right
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:140:12: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:138:2: error: (deterministic) timeout at `«tactic execution»`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:133:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N76_1Readings.lean:149:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N76_1Readings.measurable_areaLimit'
+'IGBlueprint.Lib.N76_1Readings.quantumReadingsMeasurable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N76_1Readings.quantumReadingsMeasurable]

@@ -1,0 +1,8 @@
+'IGBlueprint.Lib.N24_3.ordinary_circle_bank_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N24_3.ordinary_bank_chain_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N24_3.chart_bijections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N24_3.image_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N24_3.image_exitWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N24_3.image_mean_harmonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N24_3.circle_transition_argument' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N24_3.circle_mark_ratio_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

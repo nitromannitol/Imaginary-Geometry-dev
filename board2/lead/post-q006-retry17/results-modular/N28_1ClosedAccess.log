@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N28_1ClosedAccess.closing_access_subsingleton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1ClosedAccess.no_physical_return' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,233 @@
+commit e5ebc2bd4994a2afc2d293bf78fbb515521bc5a9
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:59:57 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:59:57 2026 -0500
+
+    Prove global canonical separator uniqueness and the actual tested conditional mean.
+
+diff --git a/IGBlueprint/Lib/N21_3CanonicalUnique.lean b/IGBlueprint/Lib/N21_3CanonicalUnique.lean
+new file mode 100644
+index 00000000..c2e136cf
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3CanonicalUnique.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N21_3CanonicalContract
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric
++open scoped Real NNReal
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib
++
++/-- Coherent passive separators with a common driver have the same
++whole-plane history. On short windows a surviving old point always exists,
++and the exponential contraction then extends to the entire real clock. -/
++theorem canonical_separator_unique {e f : PlaneRay} (he : e.canonical) (hf : f.canonical)
++    (hU : e.U=f.U) : e.X=f.X := by
++  have hea : e.admissible := ⟨he.1,fun T=>⟨(he.2 T).1,(he.2 T).2.1⟩⟩
++  have hfa : f.admissible := ⟨hf.1,fun T=>⟨(hf.2 T).1,(hf.2 T).2.1⟩⟩
++  have hUc : Continuous e.U := continuous_iff_continuousAt.2 fun u=>
++    ((he.2 (u+1)).1.2.1).continuousAt (Iic_mem_nhds (by linarith))
++  let F (u : ℝ) := Real.exp u*(f.cut u-e.cut u)^2
++  have hF : Continuous F := Real.continuous_exp.mul
++    (((continuous_const.sub (continuous_X_of_admissible hfa)).sub
++      (continuous_const.sub (continuous_X_of_admissible hea))).pow 2)
++  have hloc (a : ℝ) : ∃ δ>0,∀ u v, u∈Icc (a-δ) (a+δ)→v∈Icc (a-δ) (a+δ)→u<v→F v≤F u := by
++    obtain ⟨δ,hδ,g,_,hg⟩ := exists_local_old_path hUc a π
++      (show π∈Ioo 0 fullTurn by unfold fullTurn;exact ⟨Real.pi_pos,by linarith [Real.pi_pos]⟩) (η:=1) zero_lt_one
++    refine ⟨δ,hδ,fun u v hu hv huv=>?_⟩
++    have hsub : Icc u v⊆Icc (a-δ) (a+δ) := Icc_subset_Icc hu.1 hv.2
++    have hos : e.oldPoint u v (g u+e.U u) (g v+e.U v) :=
++      ⟨g,rfl,rfl,fun w hw=>⟨(hg w (hsub hw)).1,(hg w (hsub hw)).2.mono hsub⟩⟩
++    exact canonical_cut_contract he hf hU hUc huv ⟨_,_,hos⟩
++  have hanti : Antitone F := by
++    intro s t hst
++    apply image_le_of_liminf_slope_right_le_deriv_boundary (f:=F) (B:=fun _=>F s) (B':=fun _=>0)
++      hF.continuousOn le_rfl continuousOn_const (fun x _=>(hasDerivAt_const x (F s)).hasDerivWithinAt) _ ⟨hst,le_rfl⟩
++    intro x hx r hr
++    obtain ⟨δ,hδ,hδeq⟩ := hloc x
++    have hN : ∀ᶠ z in 𝓝[>] x, z∈Ioo x (x+δ) := by
++      exact mem_nhdsWithin_iff_exists_mem_nhds_inter.2
++        ⟨Iio (x+δ),Iio_mem_nhds (by linarith),fun z hz=>⟨hz.2,hz.1⟩⟩
++    apply Eventually.frequently
++    filter_upwards [hN] with z hz
++    have hle := hδeq x z ⟨by linarith,by linarith⟩ ⟨by linarith [hz.1],hz.2.le⟩ hz.1
++    rw [slope_def_field]
++    exact (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hle) (sub_nonneg.2 hz.1.le)).trans_lt hr
++  funext t
++  have hBound (n : ℕ) : F t≤Real.exp (t-(n:ℝ))*(2*π)^2 := by
++    have h := hanti (show t-(n:ℝ)≤t from sub_le_self _ (Nat.cast_nonneg n))
++    let u := t-(n:ℝ)
++    have h1 : e.cut u∈Icc 0 (2*π) := by
++      have hh := ((hea.2 u).1.2.2.2 u le_rfl).1
++      unfold PlaneRay.cut fullTurn at *
++      exact ⟨by linarith [hh.2],by linarith [hh.1]⟩
++    have h2 : f.cut u∈Icc 0 (2*π) := by
++      have hh := ((hfa.2 u).1.2.2.2 u le_rfl).1
++      unfold PlaneRay.cut fullTurn at *
++      exact ⟨by linarith [hh.2],by linarith [hh.1]⟩
++    have hab : |f.cut u-e.cut u|≤2*π := abs_le.2 ⟨by linarith [h1.2,h2.1],by linarith [h2.2,h1.1]⟩
++    have hsq := pow_le_pow_left₀ (abs_nonneg _) hab 2
++    rw [sq_abs] at hsq
++    exact h.trans (mul_le_mul_of_nonneg_left hsq (Real.exp_nonneg _))
++  have hLim : Tendsto (fun n : ℕ=>Real.exp (t-(n:ℝ))*(2*π)^2) atTop (𝓝 0) := by
++    have hn := tendsto_natCast_atTop_atTop (R:=ℝ)
++    have h0 := tendsto_neg_atTop_atBot.comp (tendsto_atTop_add_const_left atTop (-t) (tendsto_natCast_atTop_atTop (R:=ℝ)))
++    have h1 : Tendsto (fun n : ℕ=>t-(n:ℝ)) atTop atBot := by
++      exact h0.congr (fun n=>by simp [Function.comp_apply];ring)
++    have h : Tendsto (fun n : ℕ=>Real.exp (t-(n:ℝ))) atTop (𝓝 0) := Real.tendsto_exp_atBot.comp h1
++    simpa only [zero_mul] using h.mul_const ((2*π)^2)
++  have hzero : F t≤0 := le_of_tendsto_of_tendsto tendsto_const_nhds hLim (Eventually.of_forall hBound)
++  have hd : f.cut t-e.cut t=0 := by
++    have hsq : (f.cut t-e.cut t)^2≤0 := by
++      by_contra hn
++      exact (not_le_of_gt (mul_pos (Real.exp_pos t) (lt_of_not_ge hn))) hzero
++    nlinarith
++  unfold PlaneRay.cut at hd
++  linarith
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3PlaneTwistedMean.lean b/IGBlueprint/Lib/N21_3PlaneTwistedMean.lean
+new file mode 100644
+index 00000000..08404bb9
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3PlaneTwistedMean.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N21_3TwistedMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal Real Classical RealInnerProductSpace
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N21_2
++
++theorem plane_twisted_mean {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (t : ℝ) {M : PlanePair p→PlaneField}
++    (hM : ModGreenGiven J (recFilt J p.ρ t) Prod.snd M (fun x=>x.1.outside t))
++    (f g : PlaneTest) (hf : mass f=0) (hg : resonant p.r g) :
++    J[fun x=>x.2.character g*(Complex.I*(x.2.rep f:ℂ))|recFilt J p.ρ t]=ᵐ[J]
++      fun x=>charGaussian (M x g) (greenCov (x.1.outside t) g g)*
++        (Complex.I*(M x f:ℂ)-(greenCov (x.1.outside t) f g:ℝ)) := by
++  haveI := hJ.1
++  have hX := integrable_tested_field_zeroMass hp hJ f hf
++  have hZ : Measurable (fun x : PlanePair p=>x.2.character g) :=
++    (measurable_character (seed_r_pos hp) hg).comp measurable_snd
++  have hZb (x : PlanePair p) : ‖x.2.character g‖≤1 := by
++    unfold ModField.character
++    rw [IGBlueprint.Lib.norm_cis]
++  apply condExp_twisted_mean ((recFilt J p.ρ).le t) hX hZ hZb
++    (V:=fun x=>greenCov (x.1.outside t) f f)
++  intro ξ
++  have hr : resonant p.r (ξ • f+g) := by
++    rw [resonant,mass_lin_test,hf,mul_zero,zero_add]
++    exact hg
++  have he (x : PlanePair p) : x.2.character g*cis (ξ*x.2.rep f)=x.2.character (ξ • f+g) := by
++    unfold ModField.character
++    rw [← N21_2.cis_add,map_add,map_smul,smul_eq_mul,add_comm]
++  refine (condExp_congr_ae (ae_of_all _ he)).trans ((hM.2.2 _ hr).trans ?_)
++  filter_upwards [hJ.2.2.1] with x hx
++  have he : x.1.generated := fun T=>(hx.2 T).1
++  change charGaussian (M x (ξ • f+g)) (greenCov (x.1.outside t) (ξ • (f : ℂ → ℝ)+g) (ξ • (f : ℂ → ℝ)+g)) = _
++  rw [plane_greenCov_lin he t f g ξ,map_add,map_smul,smul_eq_mul,add_comm]
++
++theorem plane_test_mean {p : Seed} (hp : p.good) {J : Measure (PlanePair p)}
++    (hJ : PlanePrescription p J) (t : ℝ) {M : PlanePair p→PlaneField}
++    (hM : ModGreenGiven J (recFilt J p.ρ t) Prod.snd M (fun x=>x.1.outside t))
++    (f : PlaneTest) (hf : mass f=0) :
++    J[fun x=>x.2.rep f|recFilt J p.ρ t]=ᵐ[J] fun x=>M x f := by
++  have hz : resonant p.r (0:PlaneTest) := ⟨0,by simp [mass]⟩
++  have h := plane_twisted_mean hp hJ t hM f 0 hf hz
++  have hX := integrable_tested_field_zeroMass hp hJ f hf
++  have hY : Integrable (fun x=>Complex.I*(x.2.rep f:ℂ)) J :=
++    (Complex.ofRealCLM.integrable_comp hX).const_mul _
++  have hC1 := ContinuousLinearMap.comp_condExp_comm (m:=recFilt J p.ρ t) hY Complex.imCLM
++  have hC0 : (fun x : PlanePair p=>x.2.character (0:PlaneTest)*(Complex.I*(x.2.rep f:ℂ))) =
++      fun x=>Complex.I*(x.2.rep f:ℂ) := by funext x;simp [ModField.character,cis]
++  rw [hC0] at h
++  have he : Complex.imCLM ∘ (fun x : PlanePair p=>Complex.I*(x.2.rep f:ℂ))=fun x=>x.2.rep f := by
++    funext x
++    simp [Function.comp_def,mul_im]
++  filter_upwards [h,hC1,hJ.2.2.1] with x hx hy ha
++  rw [he] at hy
++  rw [← hy,Function.comp_apply,hx]
++  have he : x.1.generated := fun T=>(ha.2 T).1
++  have hzero : QuantumZipper.Thm11Asm.covVec (x.1.outside t) (0:PlaneTest)=0 := by
++    have h := plane_covVec_linear he t 0 0 0 1 (fun z=>by simp)
++    rw [one_smul] at h
++    exact add_left_cancel (show QuantumZipper.Thm11Asm.covVec (x.1.outside t) (0:PlaneTest)+QuantumZipper.Thm11Asm.covVec (x.1.outside t) (0:PlaneTest) = QuantumZipper.Thm11Asm.covVec (x.1.outside t) (0:PlaneTest)+0 by rw [add_zero];exact h.symm)
++  rw [plane_greenCov_inner he t 0 0,plane_greenCov_inner he t f 0,hzero]
++  simp [charGaussian,mul_im]
++
++end IGBlueprint.Lib.N21_3
+diff --git a/IGBlueprint/Lib/N21_3VisibleRecord.lean b/IGBlueprint/Lib/N21_3VisibleRecord.lean
+new file mode 100644
+index 00000000..668b741b
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_3VisibleRecord.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N21_3AngleLaw
++import IGBlueprint.Lib.N20_0CausalTrace
++import IGBlueprint.Lib.N20_0CausalGap
++import IGBlueprint.Lib.N21_3Meas
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N21_3
++open IGBlueprint IGBlueprint.Lib N20_0
++
++def visibleRay (p : Seed) (e : PlaneRay) : PlaneRay :=
++  if p.ρ=0 then e.forget else e
++
++theorem measurable_visibleRay (p : Seed) : Measurable (visibleRay p) := by
++  unfold visibleRay
++  split_ifs
++  · exact measurable_forget
++  · exact measurable_id
++
++def VisibleRecord (p : Seed) (s : ℝ) (x : PlanePair p) :=
++  (visibleRay p x.1).record p.ρ s
++
++theorem measurable_visibleRecord (p : Seed) (s : ℝ) : Measurable (VisibleRecord p s) :=
++  (measurable_fixed_record p s).comp ((measurable_visibleRay p).comp measurable_fst)
++
++def eraseRecord (p : Seed) (s : ℝ) (z : ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord) :=
++  if p.ρ=0 then (z.1,fun t=>((z.2.1 t).1,(0:ℝ),(z.2.1 t).2.2),
++      CircleWord.reciprocal (-(z.2.1 s).1.arg) (-(z.2.1 s).1.arg) p.ρ) else z
++
++theorem measurable_eraseRecord (p : Seed) (s : ℝ) : Measurable (eraseRecord p s) := by
++  unfold eraseRecord
++  split_ifs
++  · have hp : Measurable (fun z : ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord=>fun t=>((z.2.1 t).1,(0:ℝ),(z.2.1 t).2.2)) :=
++      Measurable.of_eval fun t=>((measurable_pi_apply t).comp measurable_snd.fst).fst.prodMk
++        (measurable_const.prodMk ((measurable_pi_apply t).comp measurable_snd.fst).snd.snd)
++    have ha : Measurable (fun z : ℝ × (ℝ → ℂ × ℝ × ℂ) × CircleWord=> -(z.2.1 s).1.arg) :=
++      (Complex.measurable_arg.comp ((measurable_pi_apply s).comp measurable_snd.fst).fst).neg
++    exact measurable_fst.prodMk (hp.prodMk ((measurable_reciprocal p.ρ).comp (ha.prodMk ha)))
++  · exact measurable_id
++
++theorem visibleRecord_read (p : Seed) (s : ℝ) (x : PlanePair p) :
++    VisibleRecord p s x=eraseRecord p s (x.1.record p.ρ s) := by
++  by_cases hr : p.ρ=0 <;> simp [VisibleRecord,visibleRay,eraseRecord,hr,PlaneRay.record,
++    PlaneRay.past,PlaneRay.initial,PlaneRay.v,PlaneRay.w,PlaneRay.forget,fracTurn]
++  rfl
++
++theorem visibleRecord_filtration_le (p : Seed) (J : Measure (PlanePair p)) (s : ℝ) :
++    readSigma J (VisibleRecord p s)≤recFilt J p.ρ s := by
++  apply readSigma_mono
++  rw [show VisibleRecord p s=eraseRecord p s ∘ (fun x : PlanePair p=>x.1.record p.ρ s) from funext (visibleRecord_read p s)]
++  exact observed_comp_le (measurable_eraseRecord p s)
++
++theorem visible_centerValue (p : Seed) (e : PlaneRay) (s : ℝ) :
++    centerValue (visibleRay p e) p s=centerValue e p s := by
++  by_cases hr : p.ρ=0 <;> simp [visibleRay,hr,centerValue_explicit,PlaneRay.V,PlaneRay.forget,uu]
++
++theorem visible_outside (p : Seed) (e : PlaneRay) (s : ℝ) :
++    (visibleRay p e).outside s=e.outside s := by
++  by_cases hr : p.ρ=0 <;> simp [visibleRay,hr,PlaneRay.outside,PlaneRay.trace,PlaneRay.forget]
++
++end IGBlueprint.Lib.N21_3

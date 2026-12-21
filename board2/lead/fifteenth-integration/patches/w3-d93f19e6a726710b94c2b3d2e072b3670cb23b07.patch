@@ -1,0 +1,400 @@
+commit d93f19e6a726710b94c2b3d2e072b3670cb23b07
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:39:35 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:39:35 2026 -0500
+
+    Narrow the actual two-path field and record dependencies
+
+diff --git a/IGBlueprint/Lib/N5_3CellChart.lean b/IGBlueprint/Lib/N5_3CellChart.lean
+index 64031e6..19ea797 100644
+--- a/IGBlueprint/Lib/N5_3CellChart.lean
++++ b/IGBlueprint/Lib/N5_3CellChart.lean
+@@ -1,6 +1,5 @@
+ import IGBlueprint.Lib.N5_3PairWindows
+-import IGBlueprint.Lib.N14_1LocalField
+-import IGBlueprint.Lib.N14_1PocketShift
++import IGBlueprint.Lib.N4_6FieldRead
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -41,6 +40,21 @@ theorem nested_coord_image {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
+   rw [(nested_coord_facts hp hq).2.2.2.2,←hU]
+   rfl
+ 
++/-- Composition of actual half-plane coordinate reads uses the sum of the
++two derivative lifts. Its proof depends only on distribution pullback. -/
++theorem coordField_comp_H {f g j : ℂ → ℂ} {a b c : ℂ → ℝ}
++    (σ : ℝ) (hf : DifferentiableOn ℂ f H) (hfi : InjOn f H)
++    (hfm : MapsTo f H H) (ha : ContinuousOn a H)
++    (hg : DifferentiableOn ℂ g H) (hgi : InjOn g H)
++    (hgm : MapsTo g H H) (hb : ContinuousOn b H)
++    (hj : EqOn (f ∘ g) j H) (hc : EqOn (fun z => a (g z)+b z) c H)
++    (h : HField) : coordField hWin g b σ (coordField hWin f a σ h) = coordField hWin j c σ h := by
++  have ha' : ContinuousOn (fun z => -σ*a z) (points hWin) := continuousOn_const.mul ha
++  have hb' : ContinuousOn (fun z => -σ*b z) (points hWin) := continuousOn_const.mul hb
++  unfold coordField
++  rw [N4_6FieldCompose.pullAdd_comp hf hfi hfm ha' hg hgi hgm hb']
++  exact N4_6FieldRead.pullAdd_congr_on h hj (fun z hz => by rw [←hc hz]; ring)
++
+ /-- The field of a nested cell is the actual original field read through
+ the composed physical chart, with the sum of the two calibrated lifts. -/
+ theorem nested_field_eq {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
+@@ -49,14 +63,14 @@ theorem nested_field_eq {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
+       coordField hWin (nestedCoord p q) (nestedArg p q) (chi k) H := by
+   obtain ⟨hpd,hpm,hpi,_,hpa⟩ := N4_5J.pocket_facts hp
+   obtain ⟨hqd,hqm,hqi,_,hqa⟩ := N4_5J.pocket_facts hq
+-  exact N14_1.coordField_comp_on (chi k) hpd hpi hpm hpa hqd hqi hqm hqa
++  exact coordField_comp_H (chi k) hpd hpi hpm hpa hqd hqi hqm hqa
+     (fun _ _ => rfl) (fun _ _ => rfl) H
+ 
+ theorem nested_shifted_field_eq {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
+     (hq : q.ofChord (p.branch y)) (k d : ℝ) (H : HField) :
+     shift (q.inPocket k (p.inPocket k (shift H (-d)))) d =
+       coordField hWin (nestedCoord p q) (nestedArg p q) (chi k) H := by
+-  rw [N14_1.inPocket_shift hp,N14_1.inPocket_shift hq,N25_2Pin.shift_shift,neg_add_cancel,N25_2Pin.shift_zero]
++  rw [pocket_read_shift hp,pocket_read_shift hq,N25_2Pin.shift_shift,neg_add_cancel,N25_2Pin.shift_zero]
+   exact nested_field_eq hp hq k H
+ 
+ end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3CellMatchData.lean b/IGBlueprint/Lib/N5_3CellMatchData.lean
+index a1aab9a..640eb7c 100644
+--- a/IGBlueprint/Lib/N5_3CellMatchData.lean
++++ b/IGBlueprint/Lib/N5_3CellMatchData.lean
+@@ -1,5 +1,5 @@
+ import IGBlueprint.Lib.N5_3CellFiber
+-import IGBlueprint.Lib.N14_1InitialCoupling
++import IGBlueprint.Lib.N4_7
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -69,6 +69,18 @@ theorem cell_read_active_law {k d b : ℝ} {w : Word} {c y : Curve} {side : Side
+   rw [he]
+   simpa [cellWord,hs,p,q] using h
+ 
++/-- Restricting an ambient half-plane field commutes with its height shift. -/
++theorem restrict_field_shift_H {V : Window} (hV : V ≤ hWin) (H : HField) (d : ℝ) :
++    restrictField V (shift H d) = shift (restrictField V H) d := by
++  refine N25_2Pin.fld_ext fun φ => ?_
++  rw [N4_7.restrictField_apply hV,N25_2Pin.shift_apply,N25_2Pin.shift_apply,
++    N4_7.restrictField_apply hV]
++  have hm : mass (asTest hWin φ) = mass φ := by
++    unfold mass
++    apply integral_congr_ae
++    exact ae_of_all _ fun z => N4_7.asTest_apply hV φ z
++  rw [hm]
++
+ theorem shifted_measure_physical {U : Window} (hU : U ≤ hWin) (P : Measure HField) (d : ℝ) :
+     (P.map (fun H => shift H d)).map (restrictField U) =
+       (P.map (restrictField U)).map (fun T : Fld U => shift T d) := by
+@@ -76,7 +88,7 @@ theorem shifted_measure_physical {U : Window} (hU : U ≤ hWin) (P : Measure HFi
+     Measure.map_map (show Measurable (fun T : Fld U => shift T d) from N25_2.measurable_add_fld _) (N25_2.measurable_restrictField hU)]
+   congr 1
+   funext H
+-  exact N14_1.restrictField_shift_H hU H d
++  exact restrict_field_shift_H hU H d
+ 
+ theorem shifted_measure_cancel (P : Measure HField) (d : ℝ) :
+     (P.map (fun H => shift H (-d))).map (fun H => shift H d) = P := by
+diff --git a/IGBlueprint/Lib/N5_3FieldShift.lean b/IGBlueprint/Lib/N5_3FieldShift.lean
+index 0d471fd..c096171 100644
+--- a/IGBlueprint/Lib/N5_3FieldShift.lean
++++ b/IGBlueprint/Lib/N5_3FieldShift.lean
+@@ -1,4 +1,5 @@
+-import IGBlueprint.Lib.N14_1Field
++import IGBlueprint.Lib.N4_1Mk
++import InteractingSLE.Impl.ForceBoundaryData
+ import IGBlueprint.Lib.N7_1Heights
+ 
+ set_option autoImplicit false
+@@ -8,14 +9,47 @@ open Set Filter MeasureTheory Topology
+ namespace IGBlueprint.Lib.N5_3
+ open IGBlueprint
+ 
++/-- Subtracting a constant from a continuous harmonic mean shifts its field
++law; the centered zero-boundary field is identical. -/
++private theorem continuous_gffLaw_sub_const {m : ℂ → ℝ} (hm : ContinuousOn m (points hWin))
++    (c : ℝ) : gffLaw hWin (fun z => m z-c) =
++      (gffLaw hWin m).map (fun T => shift T (-c)) := by
++  have hml : LocallyIntegrableOn m (points hWin) :=
++    hm.locallyIntegrableOn N1_1.isOpen_H.measurableSet
++  have hc : LocallyIntegrableOn (fun _ : ℂ => -c) (points hWin) := locallyIntegrableOn_const _
++  have hmc : LocallyIntegrableOn (fun z => m z-c) (points hWin) := by
++    have e : (fun z => m z-c) = m + fun _ => -c := by funext z; simp [sub_eq_add_neg]
++    rw [e]
++    exact hml.add hc
++  have hreg : regular hWin (fun z => m z-c) = regular hWin m + regular hWin (fun _ => -c) :=
++    N25_2.fld_ext fun φ => by
++      rw [N25_2.regular_apply hmc, ContinuousLinearMap.add_apply, N25_2.regular_apply hml,
++        N25_2.regular_apply hc, ←integral_add]
++      · congr 1; funext z; ring
++      · exact N25_2.integrable_mul_test hm φ
++      · exact N25_2.integrable_mul_test continuousOn_const φ
++  obtain ⟨hprob,_,hZ⟩ := (N25_2.gff_iff hml).1 (N25_2.gff_gffLaw N4_1.hWin_adm' hml)
++  have he : (fun T : HField => shift T (-c)-regular hWin (fun z => m z-c)) =
++      fun T => T-regular hWin m := by
++    funext T
++    rw [hreg]
++    unfold shift
++    abel
++  have hG : GFF (gffLaw hWin m) (fun T => shift T (-c)) (fun z => m z-c) := by
++    apply (N25_2.gff_iff hmc).2
++    refine ⟨hprob,N25_2.measurable_add_fld _,?_⟩
++    rw [he]
++    exact hZ
++  exact (N4_1.map_eq_gffLaw' hmc hG).symm
++
+ /-- The field law of a word whose heights differ by a constant is the actual
+ translated field law, even if the two words have different passive marks. -/
+ theorem field_shift_of_diffBy {k d : ℝ} {w v : Word} (h : DiffBy k d w v) :
+     v.field k = (w.field k).map (fun T => shift T (-d)) := by
+   let S := w.marks ∪ v.marks
+   have hfin : S.Finite := (N7_1H.finite_marks w).union (N7_1H.finite_marks v)
+-  have hw := N37_3.mean_spec k w
+-  have hv := N37_3.mean_spec k v
++  have hw := N4_1.mean_spec' k w
++  have hv := N4_1.mean_spec' k v
+   have h₁ : InteractingSLE.IsBoundedHarmonicExtension (v.heights k) S
+       (fun z => w.mean k z-d) := by
+     obtain ⟨hh,⟨C,hC⟩,hl⟩ := hw
+@@ -29,7 +63,7 @@ theorem field_shift_of_diffBy {k d : ℝ} {w v : Word} (h : DiffBy k d w v) :
+     ⟨hv.1,hv.2.1,fun x hx => hv.2.2 x (fun hm => hx (Or.inr hm))⟩
+   have he := InteractingSLE.Impl.eqOn_of_isBoundedHarmonicExtension hfin h₁ h₂
+   unfold Word.field
+-  rw [←N14_1.gffLaw_sub_const (N37_3.locInt_mean k _) d]
++  rw [←continuous_gffLaw_sub_const hw.1.continuousOn d]
+   have e : ∀ φ : HTest, ∫ x, v.mean k x * φ x =
+       ∫ x, (fun z => w.mean k z-d) x * φ x := fun φ => by
+     congr 1
+diff --git a/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean b/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean
+index 83a4a12..5620a67 100644
+--- a/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean
++++ b/IGBlueprint/Lib/N5_3FixedPocketConditioning.lean
+@@ -1,7 +1,6 @@
+ import IGBlueprint.Lib.N5_3IndependentGiven
+ import IGBlueprint.Lib.N5_3FullLawReduction
+ import IGBlueprint.Lib.N5_3RationalRepresentative
+-import IGBlueprint.Lib.N14_1PocketShift
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -127,7 +126,7 @@ theorem fixed_pocket_conditioning {k d b : ℝ} (hk : ordinary k) {w v : Word}
+       exact measurable_id
+   have he (i : AllDisks c) (H : HField) : V i H = f i ((allRepresentative i).inPocket k H) := by
+     by_cases hs : (allRepresentative i).side = side
+-    · simpa only [V,f,if_pos hs] using N14_1.inPocket_shift (all_rep_info i).1 k (-d) H
++    · simpa only [V,f,if_pos hs] using pocket_read_shift (all_rep_info i).1 k (-d) H
+     · simp [V,f,hs]
+   have hInd : iIndepFun V P := ((independent_all_fields hw hP).comp f hf).congr
+     fun i => ae_of_all _ fun H => (he i H).symm
+diff --git a/IGBlueprint/Lib/N5_3GapFieldLaw.lean b/IGBlueprint/Lib/N5_3GapFieldLaw.lean
+index 92525e2..9018a11 100644
+--- a/IGBlueprint/Lib/N5_3GapFieldLaw.lean
++++ b/IGBlueprint/Lib/N5_3GapFieldLaw.lean
+@@ -1,6 +1,7 @@
+ import IGBlueprint.Lib.N5_3PocketField
+ import IGBlueprint.Lib.N5_3FieldShift
+ import IGBlueprint.Lib.N7_1Field
++import IGBlueprint.Lib.N3_2Orders
+ 
+ set_option autoImplicit false
+ noncomputable section
+diff --git a/IGBlueprint/Lib/N5_3GapLawMatch.lean b/IGBlueprint/Lib/N5_3GapLawMatch.lean
+index 5345931..c433482 100644
+--- a/IGBlueprint/Lib/N5_3GapLawMatch.lean
++++ b/IGBlueprint/Lib/N5_3GapLawMatch.lean
+@@ -60,7 +60,7 @@ theorem coordinate_read_dilation {a : ℝ} (ha : 0 < a) {f g : ℂ → ℂ} {u v
+   have hsd : DifferentiableOn ℂ (fun z : ℂ => (a : ℂ)*z) H := (differentiable_id.const_mul _).differentiableOn
+   rw [dilField_eq_pullAdd (inv_pos.2 ha)]
+   simp only [inv_inv]
+-  have h := N14_1.coordField_comp_on (U := hWin) (V := hWin) (W := hWin) (c := v) (chi k) hf hi hm hu hsd hsi hsm
++  have h := coordField_comp_H (c := v) (chi k) hf hi hm hu hsd hsi hsm
+     (continuousOn_const : ContinuousOn (fun _ : ℂ => (0 : ℝ)) H) hge.symm
+     (fun z hz => by change u ((a : ℂ)*z)+0 = v z; rw [hve hz,add_zero]) T
+   simpa [coordField] using h.symm
+diff --git a/IGBlueprint/Lib/N5_3MarkedBranch.lean b/IGBlueprint/Lib/N5_3MarkedBranch.lean
+index c9d2e37..f88aead 100644
+--- a/IGBlueprint/Lib/N5_3MarkedBranch.lean
++++ b/IGBlueprint/Lib/N5_3MarkedBranch.lean
+@@ -23,7 +23,7 @@ theorem measurable_markedBranch (n : ℕ) : Measurable (markedBranch n) := by
+   let M : Curve × Curve → Curve × Sph × Sph := fun z => (z.2,markEnds n z.1)
+   let R : Curve × Sph × Sph → Curve := fun z => z.1.between z.2.1 z.2.2
+   have hM : Measurable M := measurable_snd.prodMk ((measurable_markEnds n).comp measurable_fst)
+-  have hR : Measurable R := N14_1.measurable_between_points
++  have hR : Measurable R := measurable_between_points
+   have hRM : Measurable (R ∘ M) := hR.comp hM
+   have hC : Measurable (markChart n ∘ (Prod.fst : Curve × Curve → Curve)) :=
+     (measurable_markChart n).comp measurable_fst
+diff --git a/IGBlueprint/Lib/N5_3MarkedPasted.lean b/IGBlueprint/Lib/N5_3MarkedPasted.lean
+index f976d42..7eac295 100644
+--- a/IGBlueprint/Lib/N5_3MarkedPasted.lean
++++ b/IGBlueprint/Lib/N5_3MarkedPasted.lean
+@@ -43,7 +43,7 @@ theorem measurable_precedes_points : MeasurableSet {z : Curve × Sph × Sph | z.
+   have hA : Measurable A := measurable_fst.prodMk measurable_snd.fst
+   have hB : Measurable B := measurable_fst.prodMk measurable_snd.snd
+   let F : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
+-  have hF : Measurable F := N14_1.measurable_firstTime_point
++  have hF : Measurable F := measurable_firstTime_point
+   have hFA : Measurable (F ∘ A) := hF.comp hA
+   have hFB : Measurable (F ∘ B) := hF.comp hB
+   change MeasurableSet (A ⁻¹' {z : Curve × Sph | z.2 ∈ z.1.trace} ∩
+@@ -61,7 +61,7 @@ def markedBetween (n : ℕ) (z : Curve × Curve) : Curve :=
+ theorem measurable_markedBetween (n : ℕ) : Measurable (markedBetween n) := by
+   let F : Curve × Sph × Sph → Curve := fun z => z.1.between z.2.1 z.2.2
+   let M : Curve × Curve → Curve × Sph × Sph := fun z => (z.2,markEnds n z.1)
+-  have hF : Measurable F := N14_1.measurable_between_points
++  have hF : Measurable F := measurable_between_points
+   have hM : Measurable M := measurable_snd.prodMk ((measurable_markEnds n).comp measurable_fst)
+   change Measurable (F ∘ M)
+   exact hF.comp hM
+@@ -73,7 +73,7 @@ theorem measurable_markedTimes (n : ℕ) : Measurable (markedTimes n) := by
+   let R : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
+   let A : Curve → Curve × Sph := fun c => (c,(markEnds n c).1)
+   let B : Curve → Curve × Sph := fun c => (c,(markEnds n c).2)
+-  have hR : Measurable R := N14_1.measurable_firstTime_point
++  have hR : Measurable R := measurable_firstTime_point
+   have hA : Measurable A := measurable_id.prodMk (measurable_markEnds n).fst
+   have hB : Measurable B := measurable_id.prodMk (measurable_markEnds n).snd
+   change Measurable (fun c => ((R ∘ A) c,(R ∘ B) c))
+diff --git a/IGBlueprint/Lib/N5_3MatchedCellLaw.lean b/IGBlueprint/Lib/N5_3MatchedCellLaw.lean
+index 6944428..9df57e4 100644
+--- a/IGBlueprint/Lib/N5_3MatchedCellLaw.lean
++++ b/IGBlueprint/Lib/N5_3MatchedCellLaw.lean
+@@ -21,7 +21,7 @@ theorem nested_read_shift_law {k d : ℝ} {c y : Curve} {p q : Pocket}
+   rw [Measure.map_map hR hm',Measure.map_map hm' hR]
+   congr 1
+   funext H
+-  simp only [Function.comp_apply,←nested_field_eq hp hq,N14_1.inPocket_shift hp,N14_1.inPocket_shift hq]
++  simp only [Function.comp_apply,←nested_field_eq hp hq,pocket_read_shift hp,pocket_read_shift hq]
+ 
+ /-- The actual conditional physical restriction in each common cell has
+ the same law in the two sampling orders after the original height shift. -/
+diff --git a/IGBlueprint/Lib/N5_3MatchedPairWindow.lean b/IGBlueprint/Lib/N5_3MatchedPairWindow.lean
+index 54645fd..4aa4851 100644
+--- a/IGBlueprint/Lib/N5_3MatchedPairWindow.lean
++++ b/IGBlueprint/Lib/N5_3MatchedPairWindow.lean
+@@ -1,5 +1,6 @@
+ import IGBlueprint.Lib.N5_3MatchedCellLaw
+ import IGBlueprint.Lib.N5_3CellPhysical
++import IGBlueprint.Lib.N25_2Cut
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -40,7 +41,7 @@ theorem matched_pairWindow_law {k d : ℝ} (hk : 0 < k) {w v : Word}
+   have hIndS : iIndepFun (fun i : I => restrictField i.val) S := by
+     have h := hIndQ.comp (fun i T => shift T d) (fun _ => N25_2.measurable_add_fld _)
+     have he : ∀ i : I, (fun H : HField => restrictField i.val (shift H d)) =
+-        fun H => shift (restrictField i.val H) d := fun i => funext fun H => N14_1.restrictField_shift_H (hU' i) H d
++        fun H => shift (restrictField i.val H) d := fun i => funext fun H => restrict_field_shift_H (hU' i) H d
+     have h' : iIndepFun (fun i : I => restrictField i.val ∘ (fun H : HField => shift H d)) Q :=
+       h.congr (fun i => ae_of_all _ fun H => (congrFun (he i) H).symm)
+     have hms (i : I) : Measurable (restrictField i.val : HField → Fld i.val) := N25_2.measurable_restrictField (hU' i)
+diff --git a/IGBlueprint/Lib/N5_3PocketField.lean b/IGBlueprint/Lib/N5_3PocketField.lean
+index d62d5ed..cdf015c 100644
+--- a/IGBlueprint/Lib/N5_3PocketField.lean
++++ b/IGBlueprint/Lib/N5_3PocketField.lean
+@@ -15,7 +15,7 @@ namespace IGBlueprint.Lib.N5_3
+ open IGBlueprint IGBlueprint.Lib
+ 
+ /-- Adding a real constant commutes with the actual conformal pocket field. -/
+-private theorem inPocket_shift {c : Curve} {p : Pocket} (hp : p.ofChord c) (k d : ℝ) (h : HField) :
++theorem pocket_read_shift {c : Curve} {p : Pocket} (hp : p.ofChord c) (k d : ℝ) (h : HField) :
+     p.inPocket k (shift h d) = shift (p.inPocket k h) d := by
+   obtain ⟨hd,hm,hi,_,ha⟩ := N4_5J.pocket_facts hp
+   have hb : ContinuousOn (fun z => -chi k*p.arg z) (points hWin) :=
+@@ -143,7 +143,7 @@ theorem shifted_pocket_fieldLaw_fixed {k d b : ℝ} (hk : 0 < k) {w v : Word} (h
+     rw [hread.2.2 x hx,Pocket.read,Pocket.read,hcum _ _ (abs_nonneg _)]
+   have hshift := gff_boundary_shift (hP.1 p ⟨hp,Or.inr (Or.inl hw)⟩) (-d)
+   have he : (fun H => p.inPocket k (shift H (-d))) = fun H => shift (p.inPocket k H) (-d) :=
+-    funext fun H => inPocket_shift hp k _ H
++    funext fun H => pocket_read_shift hp k _ H
+   have hG : InteractingSLE.IsGFFWithBoundaryData P (fun H => p.inPocket k (shift H (-d)))
+       (fun x => p.pocketHeights w k x-d) (p.changes w) := by
+     rw [he]
+@@ -213,7 +213,7 @@ theorem shifted_pocket_across {k d : ℝ} {w : Word} (hw : w.legal) {c : Curve}
+   have hm : Measurable (fun H : HField => shift H (-d)) := N25_2.measurable_add_fld _
+   refine (h.comp (fun _ H => shift H (-d)) (fun _ => hm)).congr ?_
+   intro i
+-  exact ae_of_all _ fun H => (inPocket_shift (hp i).1 k (-d) H).symm
++  exact ae_of_all _ fun H => (pocket_read_shift (hp i).1 k (-d) H).symm
+ 
+ /-- **A graph path of a field with the field law is a path of the word.** -/
+ theorem pathOf_graphPath {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {Ω : Type}
+diff --git a/IGBlueprint/Lib/N5_3RandomHolderPaste.lean b/IGBlueprint/Lib/N5_3RandomHolderPaste.lean
+index 2900a89..abb41b7 100644
+--- a/IGBlueprint/Lib/N5_3RandomHolderPaste.lean
++++ b/IGBlueprint/Lib/N5_3RandomHolderPaste.lean
+@@ -1,7 +1,7 @@
+ import IGBlueprint.Lib.N5_3RandomPocketGraph
+ import IGBlueprint.Lib.N5_3FixedHolderGraph
+ import IGBlueprint.Lib.N4_6ChartCode
+-import IGBlueprint.Lib.N14_1RecordRead
++import IGBlueprint.Lib.N5_3RecordRead
+ 
+ set_option autoImplicit false
+ set_option maxHeartbeats 1000000
+@@ -26,7 +26,7 @@ private theorem measurable_chart_clock (side : Side) (x : ℝ) (y : BankDomain)
+     Measurable (fun c : Curve => c.firstTime {wallChartAt side x c y}) := by
+   let R : Curve × Sph → ℝ := fun z => z.1.firstTime {z.2}
+   let G : Curve → Curve × Sph := fun c => (c,wallChartAt side x c y)
+-  have hR : Measurable R := N14_1.measurable_firstTime_point
++  have hR : Measurable R := measurable_firstTime_point
+   have he : Measurable (fun f : BankMap => f y) := ContinuousMap.measurable_eval y
+   have hG : Measurable G := measurable_id.prodMk (he.comp (measurable_wallChartAt side x))
+   change Measurable (R ∘ G)
+diff --git a/IGBlueprint/Lib/N5_3RecordRead.lean b/IGBlueprint/Lib/N5_3RecordRead.lean
+new file mode 100644
+index 0000000..71ea156
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3RecordRead.lean
+@@ -0,0 +1,50 @@
++import IGBlueprint.Lib.CurveMeasCore
++import IGBlueprint.Lib.N37_3MC
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint CurveBorel
++attribute [local instance] sphMetric sph_secondCountable CurveMeas.sph_borel
++
++/-- A first visit to a variable physical point is jointly measurable in the
++curve and point, by projecting a closed condition over the compact clock. -/
++theorem measurable_firstTime_point :
++    Measurable (fun z : Curve × Sph => z.1.firstTime {z.2}) := by
++  refine measurable_of_Iic fun a => ?_
++  let K := {z : RawCurve × Sph | ∃ t : unitInterval, (t : ℝ) ≤ a ∧ z.1 t = z.2}
++  let C := {q : (RawCurve × Sph) × unitInterval | (q.2 : ℝ) ≤ a ∧ q.1.1 q.2 = q.1.2}
++  have hC : IsClosed C := by
++    refine (isClosed_le (continuous_subtype_val.comp continuous_snd) continuous_const).inter ?_
++    exact isClosed_eq (continuous_eval.comp ((continuous_fst.comp continuous_fst).prodMk continuous_snd))
++      (continuous_snd.comp continuous_fst)
++  have hK : IsClosed K := by
++    have h := isClosedMap_fst_of_compactSpace C hC
++    convert h using 1
++    ext z
++    simp only [K,C,mem_setOf_eq,mem_image,Prod.exists,exists_and_right,exists_eq_right]
++  have hrep : Measurable (fun z : Curve × Sph => (z.1.rep,z.2)) :=
++    (CurveRepMeasurable.measurable_rep.comp measurable_fst).prodMk measurable_snd
++  have he : (fun z : Curve × Sph => z.1.firstTime {z.2}) ⁻¹' Iic a =
++      {z : Curve × Sph | 1 ≤ a} ∪ (fun z : Curve × Sph => (z.1.rep,z.2)) ⁻¹' K := by
++    ext z
++    exact (N37_3.firstTime_le_iff isClosed_singleton z.1 a).trans (by simp only [K,mem_singleton_iff]; rfl)
++  rw [he]
++  exact (MeasurableSet.const _).union (hrep hK.measurableSet)
++
++/-- The exact middle record between two observed physical points is measurable. -/
++theorem measurable_between_points :
++    Measurable (fun z : Curve × Sph × Sph => z.1.between z.2.1 z.2.2) := by
++  let R := fun z : Curve × Sph => z.1.firstTime {z.2}
++  let A := fun z : Curve × Sph × Sph => (z.1,z.2.1)
++  let B := fun z : Curve × Sph × Sph => (z.1,z.2.2)
++  have hR : Measurable R := measurable_firstTime_point
++  have hA : Measurable A := measurable_fst.prodMk (measurable_fst.comp measurable_snd)
++  have hB : Measurable B := measurable_fst.prodMk (measurable_snd.comp measurable_snd)
++  let Q := fun z : Curve × Sph × Sph => (z.1,R (A z),R (B z))
++  have hQ : Measurable Q := measurable_fst.prodMk ((hR.comp hA).prodMk (hR.comp hB))
++  change Measurable ((fun x : Curve × ℝ × ℝ => x.1.part x.2.1 x.2.2) ∘ Q)
++  exact CurveMeas.measurable_part.comp hQ
++
++end IGBlueprint.Lib.N5_3

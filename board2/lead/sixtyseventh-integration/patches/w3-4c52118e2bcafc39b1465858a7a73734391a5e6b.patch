@@ -1,0 +1,412 @@
+commit 4c52118e2bcafc39b1465858a7a73734391a5e6b
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:50:15 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:50:15 2026 -0500
+
+    Prove actual adjacent conditional fields and complete holder geometry
+
+diff --git a/IGBlueprint/Lib/N3_2ActualField.lean b/IGBlueprint/Lib/N3_2ActualField.lean
+new file mode 100644
+index 0000000..1e5d421
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ActualField.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N3_2ActualPair
++import IGBlueprint.Lib.N4_5ConditionalAll
++import IGBlueprint.Lib.N5_3FullLawReduction
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE
++
++/-- A height change at the same opening is the frozen constant shift on tests. -/
++theorem translate_zero_height {c : ℝ} {H H' : HField}
++    (h : IsTranslateAddConst 0 c H H') : H'=shift H c := by
++  ext φ
++  have hφ := h φ φ (fun z=>by simp)
++  rw [hφ,N25_2Pin.shift_apply]
++  rfl
++
++/-- Both completed actual curves have the joint field law for their own
++word, and the restriction fields conditioned on either curve are the
++independent GFFs of its eligible pockets. -/
++theorem adjacent_actual_fields {k a b : ℝ} (hk : flowing k) (ha : -2<a) (hb : -2<b) :
++    let w := Word.adjacent a (b+2)
++    let v := Word.adjacent (a+b+2) 0
++    let D := N5_2.wordSteps k w
++    let d := (b+2)*lam k
++    let θ := -d/chi k
++    let P := w.field k
++    ∃ ηL ηR : HField→ℝ≥0→ℂ, ∃ ζL ζR : HField→ℝ≥0∞,
++      IsFlowLine k D.value D.changes 0 0 P id ηL ζL ∧
++      IsFlowLine k D.value D.changes 0 θ P id ηR ζR ∧
++      (∀ᵐ H ∂P, ζL H=⊤ ∧ ζR H=⊤) ∧
++      (∀ᵐ H ∂P,∀ u t : ℝ≥0,HasOrderedProperCompletions (ηR H) u (ηL H) t) ∧
++      let L := fun H=>completedTrace (ηL H) (ζL H)
++      let R := fun H=>completedTrace (ηR H) (ζR H)
++      PathOf k w P id L ∧ PathOf k v P (fun H=>shift H (-d)) R ∧
++      Conditional P L id (PocketFields k w) ∧
++      Conditional P R (fun H=>shift H (-d)) (PocketFields k v) := by
++  intro w v D d θ P
++  haveI : IsProbabilityMeasure P := by
++    change IsProbabilityMeasure (w.field k)
++    haveI := N4_1.isProbabilityMeasure_paired hk.1 (ordered_adj a (b+2))
++    rw [←N4_1.paired_snd' hk.1 (ordered_adj a (b+2))]
++    infer_instance
++  obtain ⟨hwordL,hwordR,hθ,hθd⟩ := adjacent_pair_words (a:=a) hk hb
++  obtain ⟨ηL,ηR,ζL,ζR,hL,hR,hmapL,hmapR,hTop,hOrd⟩ := exists_adjacent_actual_pair hk ha hb
++  have hlegal (l r : ℝ) (hl : -2<l) (hr : -2<r) : (Word.adjacent l r).legal := by
++    refine ⟨ordered_adj _ _,fun s t ht=>?_⟩
++    rw [cum_adjacent_side _ _ _ ht]
++    cases s
++    · exact hl
++    · exact hr
++  have hw : w.legal := hlegal a (b+2) ha (by linarith)
++  have hv : v.legal := hlegal (a+b+2) 0 (by linarith) (by norm_num)
++  let L := fun H=>completedTrace (ηL H) (ζL H)
++  let R := fun H=>completedTrace (ηR H) (ζR H)
++  have hpath {η : HField→ℝ≥0→ℂ} {ζ : HField→ℝ≥0∞} {α : ℝ}
++      (hf : IsFlowLine k D.value D.changes 0 α P id η ζ)
++      (hleg : (D.word k 0 α).legal) :
++      PathOf k (D.word k 0 α) P (fun H=>shift H (α*chi k)) (fun H=>completedTrace (η H) (ζ H)) := by
++    have hm := N7_1L.aemeasurable_ct hk.1 hleg hf
++    simp only [N7_1L.map_translate_zero] at hm
++    have hB : BoundaryLine k D 0 α P id (fun H=>completedTrace (η H) (ζ H)) :=
++      ⟨hm,η,ζ,hf,Eventually.of_forall fun _=>rfl⟩
++    obtain ⟨H',hH',hp⟩ := N5_2.pathOf_boundary' hk.1 hleg hB
++    have he : H'=fun H=>shift H (α*chi k) := funext fun H=>translate_zero_height (hH' H)
++    rw [he] at hp
++    unfold PathOf at hp ⊢
++    simpa only [N7_1L.map_translate_zero] using hp
++  have hpL := hpath hL (show (D.word k 0 0).legal from hwordL ▸ hw)
++  have hpR := hpath hR (show (D.word k 0 θ).legal from hwordR ▸ hv)
++  change PathOf k (D.word k 0 0) P (fun H=>shift H (0*chi k)) L at hpL
++  change PathOf k (D.word k 0 θ) P (fun H=>shift H (θ*chi k)) R at hpR
++  rw [hwordL,zero_mul] at hpL
++  simp only [N25_2Pin.shift_zero] at hpL
++  rw [hwordR,hθd] at hpR
++  have ho : ordinary k := ⟨hk.1,hk.2.le⟩
++  refine ⟨ηL,ηR,ζL,ζR,hL,hR,hTop,hOrd,hpL,hpR,?_,?_⟩
++  · haveI := N4_1.isProbabilityMeasure_paired hk.1 hw.1
++    refine N5_3.conditional_of_joint_eq (Q:=paired k w) (C:=Prod.fst) (D:=Prod.snd)
++      (A:=L) (B:=id) hpL.1.fst hpL.1.snd ?_ (N4_5ConditionalAll.C2 ho (N5_2.ready_of_legal hw))
++    rw [show (fun z : Curve × HField => (z.1,z.2))=id from rfl,Measure.map_id]
++    exact hpL.2
++  · haveI := N4_1.isProbabilityMeasure_paired hk.1 hv.1
++    refine N5_3.conditional_of_joint_eq (Q:=paired k v) (C:=Prod.fst) (D:=Prod.snd)
++      (A:=R) (B:=fun H=>shift H (-d)) hpR.1.fst hpR.1.snd ?_ (N4_5ConditionalAll.C2 ho (N5_2.ready_of_legal hv))
++    rw [show (fun z : Curve × HField => (z.1,z.2))=id from rfl,Measure.map_id]
++    exact hpR.2
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ActualFree.lean b/IGBlueprint/Lib/N3_2ActualFree.lean
+new file mode 100644
+index 0000000..c29b5d7
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ActualFree.lean
+@@ -0,0 +1,144 @@
++import IGBlueprint.Lib.N3_2ActualOrder
++import IGBlueprint.Lib.N3_2Free
++import IGBlueprint.Lib.N15_1Arcs
++import IGBlueprint.Lib.N5_2G
++import InteractingSLE.Spec.Supplement.SB4SewSides
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B N6_6Region
++
++/-- The abstract complete proper chord and the actual flow completion
++are the same oriented curve. -/
++theorem completedTrace_eq_properChord {γ : ℝ≥0→ℂ} (hg : IsProperCurve γ) :
++    completedTrace γ ⊤=N15_1.chordOf hg := by
++  rw [N5_2.completedTrace_eq]
++  apply N17_2Chart.ofFun_eq
++  intro u
++  change N15_1.chordF γ (u:ℝ)=N5_2.ctFun γ ⊤ (u:ℝ)
++  rcases u.2.2.lt_or_eq with hu|hu
++  · rw [N5_2.ctFun_lt hu]
++    simp [N15_1.chordF,hu]
++  · rw [hu,N5_2.ctFun_one]
++    simp [N15_1.chordF]
++
++/-- The free-side pocket contains every interior point that can reach the
++free real ray in the complement of the actual holder. -/
++theorem free_right_contains_side {γ : ℝ≥0→ℂ} (hg : IsProperCurve γ)
++    {c : Curve} (hc : c.finiteTrace=range γ)
++    (ha : Disjoint c.realTrace Side.right.ray) {p : Pocket}
++    (hp : p.ofChord c) (hs : p.side=Side.right) :
++    pt '' rightSideOf (range γ)⊆onSphere p.dom := by
++  rintro _ ⟨z,hz,rfl⟩
++  obtain ⟨hzH,x,hx,hxn,hxC⟩ := hz
++  let D := connectedComponentIn (QuantumZipper.H \ range γ) z
++  have hsub : pt '' D⊆half \ c.trace := by
++    rintro _ ⟨w,hw,rfl⟩
++    have hw' := connectedComponentIn_subset (QuantumZipper.H \ range γ) z hw
++    exact ⟨N4_5.pt_mem_half hw'.1,fun h=>hw'.2 (show w∈range γ from hc ▸ (show w∈c.finiteTrace from h))⟩
++  have hReal : realPt x∉c.trace := fun h=>hxn (show (x:ℂ)∈range γ from hc ▸ (show (x:ℂ)∈c.finiteTrace from h))
++  have hbase : realPt x∈p.base := whole_base hp (by rwa [hs]) x (by simpa [hs,Side.ray,Side.sign] using hx)
++  obtain ⟨U,hU,hxU,hUsub⟩ := half_near (dom_region hp).1 (dom_closed hp) hReal
++    (base_closure hp hbase) ((dom_in hp).trans sdiff_subset)
++  have hcl : realPt x∈closure (pt '' D) := mem_closure_image OnePoint.continuous_coe.continuousAt hxC
++  obtain ⟨y,hyU,hyD⟩ := mem_closure_iff.1 hcl U hU hxU
++  have hconn := (isPreconnected_connectedComponentIn (F:=QuantumZipper.H \ range γ) (x:=z)).image pt
++    OnePoint.continuous_coe.continuousOn
++  have hD := hconn.subset_of_closure_inter_subset (dom_region hp).1
++    ⟨y,hyD,hUsub ⟨hyU,(hsub hyD).1⟩⟩
++    ((inter_subset_inter_right _ hsub).trans (dom_closed hp))
++  exact hD ⟨z,mem_connectedComponentIn hzH,rfl⟩
++
++/-- If the holder has a free right shore, its whole actual right-hand
++curve is pasted on its single right pocket. Real contacts of the holder
++on the opposite shore are allowed. -/
++theorem actual_free_right_pasted {L R : ℝ≥0→ℂ} (hL : IsProperCurve L) (hR : IsProperCurve R)
++    (hL0 : L 0=0) (hR0 : R 0=0)
++    (hord : range R⊆closedRightSide L)
++    (ha : Disjoint (completedTrace L ⊤).realTrace Side.right.ray)
++    (hb : Disjoint (completedTrace R ⊤).realTrace Side.right.ray)
++    {p : Pocket} (hp : p.ofChord (completedTrace L ⊤)) (hs : p.side=Side.right) :
++    Pasted (completedTrace L ⊤) (completedTrace R ⊤) .right := by
++  let c := completedTrace L ⊤
++  let y := completedTrace R ⊤
++  have hc : c.Simple ∧ halfChord c := by
++    dsimp [c]
++    rw [completedTrace_eq_properChord hL]
++    exact ⟨N15_1.chordOf_simple hL,N15_1.chordOf_halfChord hL hL0⟩
++  have hy : y.Simple ∧ halfChord y := by
++    dsimp [y]
++    rw [completedTrace_eq_properChord hR]
++    exact ⟨N15_1.chordOf_simple hR,N15_1.chordOf_halfChord hR hR0⟩
++  have hcF : c.finiteTrace=range L := by
++    dsimp [c]
++    rw [completedTrace_eq_properChord hL,N15_1.chordOf_finiteTrace]
++  have hyF : y.finiteTrace=range R := by
++    dsimp [y]
++    rw [completedTrace_eq_properChord hR,N15_1.chordOf_finiteTrace]
++  have htimes := N14_1.first_last hc.1 hc.2.1 hc.2.2.1 hp (by rwa [hs])
++  have hcSub : c.trace⊆closure (onSphere p.dom) := by
++    rw [N7_1C.trace_eq_range]
++    rintro _ ⟨u,rfl⟩
++    rw [←N1_2.run_eq_rep c u]
++    apply (run_mem hp hc.1 u.2).2
++    simpa [htimes.1,htimes.2] using u.2
++  have hsub : y.trace⊆closure (onSphere p.dom) := by
++    intro z hz
++    by_cases hzP : z=pole
++    · rw [hzP]
++      exact hcSub (by rw [←hc.2.2.1]; exact N9_8.run_mem_trace _ _)
++    obtain ⟨w,rfl⟩ := OnePoint.ne_infty_iff_exists.mp hzP
++    have hw : w∈range R := hyF ▸ (show w∈y.finiteTrace from hz)
++    have horder := hord hw
++    obtain ⟨t,rfl⟩ := hw
++    by_cases hcur : R t∈range L
++    · exact hcSub (show R t∈c.finiteTrace from hcF.symm ▸ hcur)
++    have hH : R t∈QuantumZipper.H := by
++      by_contra hn
++      have him : (R t).im=0 := le_antisymm (le_of_not_gt hn) (hR.2.2.1 t)
++      have hre : ((R t).re:ℂ)=R t := by apply Complex.ext <;> simp [him]
++      have hneg : (R t).re<0 := by
++        rcases lt_trichotomy (R t).re 0 with h|h|h
++        · exact h
++        · exact (hcur ⟨0,by rw [hL0,←hre,h,Complex.ofReal_zero]⟩).elim
++        · exact (Set.disjoint_left.1 hb (show (R t).re∈y.realTrace from by
++            change pt (((R t).re:ℝ):ℂ)∈y.trace
++            rw [hre]
++            exact hz)
++            (by simpa [Side.ray,Side.sign] using h)).elim
++      have hleft := Theorem14.SB.ofReal_mem_leftSide' hL hL0 hneg (by rwa [hre])
++      rw [hre] at hleft
++      exact Theorem14.SB.notMem_closedRightSide_of_mem_leftSide hL hL0 hleft horder
++    have hright : R t∈rightSide L := by
++      rcases horder with h|h
++      · exact h
++      · rcases h with h|h
++        · exact (hcur h).elim
++        · rw [hL0] at h
++          exact (not_lt_of_ge h.2 (show 0<(R t).im from hH)).elim
++    have hmem : R t∈rightSideOf (range L) :=
++      Theorem14.SB.rightSide_inter_H_subset_rightSideOf hL hL0 ⟨hright,hH⟩
++    exact subset_closure (free_right_contains_side hL hcF ha hp hs ⟨R t,hmem,rfl⟩)
++  refine ⟨hy.2,hy.1,?_,?_,?_,?_⟩
++  · rintro _ ⟨h,x,hx,rfl⟩
++    exact (Set.disjoint_left.1 ha h hx).elim
++  · intro q hq ht
++    obtain ⟨he,hb⟩ := free_between ha hc.1 hc.2 hq ht hy.1 hy.2
++    refine ⟨he,?_⟩
++    rw [hb,←free_domain ha hp hs hq ht]
++    exact hsub
++  · intro q r hq ht hr hu h
++    have hq' := N14_1.first_last hc.1 hc.2.1 hc.2.2.1 hq (by rwa [ht])
++    have hr' := N14_1.first_last hc.1 hc.2.1 hc.2.2.1 hr (by rwa [hu])
++    exact False.elim (by linarith [hq'.2,hr'.1])
++  · intro z hz
++    apply subset_closure
++    exact mem_iUnion.2 ⟨p,mem_iUnion.2 ⟨⟨hp,hs⟩,by
++      rw [(free_between ha hc.1 hc.2 hp hs hy.1 hy.2).2]
++      exact hz⟩⟩
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ActualHolder.lean b/IGBlueprint/Lib/N3_2ActualHolder.lean
+new file mode 100644
+index 0000000..1cec74f
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ActualHolder.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N5_3FixedHolderGraph
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Classical
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint N5_3
++
++/-- Physical branch agreement on one representative of each component
++determines the oriented pasted curve. -/
++theorem pasted_eq_of_representative_reads {c y z : Curve} {s : Side}
++    (hc : c.Simple ∧ halfChord c) (hy : Pasted c y s) (hz : Pasted c z s)
++    (he : ∀ i : SideDisks s c,
++      (sideRepresentative i).branch y=(sideRepresentative i).branch z) : y=z := by
++  have htrace : y.trace=z.trace := by
++    rw [pasted_trace_components hy,pasted_trace_components hz]
++    congr 1
++    apply Set.iUnion_congr
++    intro p
++    apply Set.iUnion_congr
++    intro hp
++    let i := sideDiskOf hp.1 hp.2
++    obtain ⟨hq,hs,hd⟩ := side_rep_info i
++    obtain ⟨hf,hl⟩ := N5_3.times_of_dom hc hq hp.1 (show (sideRepresentative i).dom=p.dom from hd)
++    have hentry : (sideRepresentative i).entry=p.entry :=
++      hq.2.2.2.2.1.1.2.1.trans (by rw [hf]; exact hp.1.2.2.2.2.1.1.2.1.symm)
++    have hexit : (sideRepresentative i).exit=p.exit :=
++      hq.2.2.2.2.1.1.2.2.trans (by rw [hl]; exact hp.1.2.2.2.2.1.1.2.2.symm)
++    have h := congrArg (fun C : Curve=>(C.map (sideRepresentative i).chart).trace) (he i)
++    rw [pasted_chart_trace hy hq hs,pasted_chart_trace hz hq hs,hentry,hexit] at h
++    exact h
++  have h0 : y.rep 0=z.rep 0 := by
++    rw [N7_1C.rep_zero,N7_1C.rep_zero]
++    change y.start=z.start
++    rw [hy.1.1,hz.1.1]
++  have h1 : y.rep 1=z.rep 1 := by
++    rw [N7_1C.rep_one,N7_1C.rep_one]
++    change y.finish=z.finish
++    rw [hy.1.2.1,hz.1.2.1]
++  have h := N7_1C.ofRaw_eq_of_range (N7_1C.injective_rep hy.2.1) (N7_1C.injective_rep hz.2.1)
++    (by rw [←N7_1C.trace_eq_range,←N7_1C.trace_eq_range,htrace]) h0 h1
++  rwa [N17_2Chart.ofRaw_rep,N17_2Chart.ofRaw_rep] at h
++
++set_option maxHeartbeats 600000 in
++/-- For a genuine conditional pocket field, an actual pasted curve whose
++component reads agree with the shifted field graphs has the holder law.
++The agreement needs only a countable family of physical representatives. -/
++theorem holder_of_actual_representative_reads {k d b : ℝ} (hk : ordinary k)
++    {w v : Word} (hw : w.legal) (hv : v.legal) (hd : DiffBy k d w v)
++    {s : Side} {c : Curve} (hc : c.Simple ∧ halfChord c) (hm : SideThin s c)
++    (hb : -2<b) (hsep : s.sign*lam k-d = -s.sign*lam k*(1+b))
++    {P : Measure HField} [IsProbabilityMeasure P] (hP : PocketFields k w c P)
++    {Y : HField→Curve} (hY : ∀ᵐ H ∂P,Pasted c (Y H) s)
++    (hread : ∀ i : SideDisks s c,
++      secondPocketPath k d b w (sideRepresentative i) =ᵐ[P] fun H=>(sideRepresentative i).branch (Y H)) :
++    ∃ C : HField→Curve, Measurable C ∧ C=ᵐ[P] Y ∧ HolderLaw k v s b c (P.map Y) := by
++  letI := N5_3.countable_disks (side:=s) hc
++  obtain ⟨C,hCm,hC,hCa,hCr⟩ := fixed_holder_graph_explicit_reads hk hw hv hd hc hm hb hsep hP
++  have hCgood : ∀ᵐ H ∂P,Pasted c (C H) s := by
++    filter_upwards [hCa] with H ⟨hY,he⟩
++    rw [he]
++    exact N5_3.pasted hc hY hm
++  have hreads (i : SideDisks s c) :
++      ∀ᵐ H ∂P,(sideRepresentative i).branch (C H)=(sideRepresentative i).branch (Y H) := by
++    obtain ⟨hp,hs,-⟩ := side_rep_info i
++    filter_upwards [hCr _ hp hs,hread i] with H hC hY
++    exact hC.symm.trans hY
++  have he : C=ᵐ[P] Y := by
++    filter_upwards [hCgood,hY,ae_all_iff.mpr hreads] with H hC hY hreads
++    exact pasted_eq_of_representative_reads hc hC hY hreads
++  refine ⟨C,hCm,he,?_⟩
++  have hl := hC.1
++  have hshift : Measurable (fun H : HField=>shift H (-d)) := N25_2.measurable_add_fld _
++  rw [Measure.map_map measurable_fst (hCm.prodMk hshift)] at hl
++  change HolderLaw k v s b c (P.map C) at hl
++  rwa [Measure.map_congr he] at hl
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ActualOrder.lean b/IGBlueprint/Lib/N3_2ActualOrder.lean
+new file mode 100644
+index 0000000..ca6ee66
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ActualOrder.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.N3_2ActualPair
++import IGBlueprint.Lib.N2_8Transfer
++import IGBlueprint.Lib.N5_2S
++import InteractingSLE.Spec.Supplement.SB4SewCompare
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N3_2
++open IGBlueprint InteractingSLE InteractingSLE.Supp9B
++
++/-- Ordered proper completions at every cutoff of two complete curves give
++their actual closed Jordan sides. The conclusion includes available real
++contacts as well as the interior. -/
++theorem complete_order_of_prefixes {L R : ℝ≥0→ℂ}
++    (hL : IsProperCurve L) (hR : IsProperCurve R)
++    (hL0 : L 0=0) (hR0 : R 0=0)
++    (h : ∀ s t,HasOrderedProperCompletions R s L t) :
++    range L⊆closedLeftSide R ∧ range R⊆closedRightSide L := by
++  have hS (s t : ℝ≥0) (ht : (t:ℝ≥0∞)≤⊤) :
++      Theorem14.SB.IsOneSided (R '' Icc 0 s ∪ Complex.ofReal '' Icc 0 0) L t := by
++    obtain ⟨R',L',hR',hL',hord⟩ := h s t
++    have hR'0 : R' 0=0 := (hR'.2.2.2.2 0 bot_le).trans hR0
++    have hL'0 : L' 0=0 := (hL'.2.2.2.2 0 bot_le).trans hL0
++    have hside := range_subset_closedRightSide
++      (isProperCurve_of_isProperCompletion hR') (isProperCurve_of_isProperCompletion hL')
++      (by simp [hR'0]) (by simp [hL'0]) (by simp [hR'0,hL'0]) hord
++    refine ⟨L',hL',?_⟩
++    rintro z (⟨u,hu,rfl⟩|⟨x,hx,rfl⟩)
++    · exact hside ⟨u,hR'.2.2.2.2 u hu.2⟩
++    · have hx0 : x=0 := le_antisymm hx.2 hx.1
++      rw [hx0,Complex.ofReal_zero]
++      exact hside ⟨0,hR'0⟩
++  have hleft : range L⊆closedLeftSide R := by
++    have h' := Theorem14.SB.available_subset_closedLeftSide_of_prefix_comparisons
++      (ζ:=⊤) hR hR0 le_rfl (by simpa using hL0) hS
++    rintro _ ⟨t,rfl⟩
++    exact h' ⟨t,show (t:ℝ≥0∞)≤⊤ from le_top,rfl⟩
++  exact ⟨hleft,range_subset_closedRightSide hR hL (by simp [hR0]) (by simp [hL0])
++    (by simp [hR0,hL0]) hleft⟩
++
++/-- A legal actual flow with proper completions at every finite cutoff
++is itself proper on its infinite lifetime. -/
++theorem ae_proper_of_complete_prefixes {Ω : Type} [MeasurableSpace Ω]
++    {k : ℝ} (hk : flowing k) {D : Steps} {θ : ℝ} {P : Measure Ω} [IsProbabilityMeasure P]
++    {H : Ω→HField} {η : Ω→ℝ≥0→ℂ} {ζ : Ω→ℝ≥0∞}
++    (hw : (D.word k 0 θ).legal)
++    (hf : IsFlowLine k D.value D.changes 0 θ P H η ζ)
++    (hp : ∀ᵐ ω ∂P,∀ t : ℝ≥0,∃ γ,IsProperCompletion (η ω) t γ) :
++    ∀ᵐ ω ∂P, IsProperCurve (η ω) ∧ η ω 0=0 := by
++  filter_upwards [N5_2.ae_life_top hk.1 hw hf,N5_2.ae_continuousOn hf,
++    N5_2.ae_injective hk hw hf,N5_2.ae_transient hk.1 hw.1 hf,
++    InteractingSLE.Sec7.Prop74Pocket.IsFlowLine.ae_apply_zero hf,hp] with ω htop hcont hinj htr hzero hpre
++  refine ⟨⟨?_,hinj,?_,N2_8Transfer.tendsto_norm_of_pole (htr htop)⟩,by simpa using hzero⟩
++  · apply continuousOn_univ.1
++    simpa [htop] using hcont
++  · intro t
++    obtain ⟨γ,hγ⟩ := hpre t
++    rw [←hγ.2.2.2.2 t le_rfl]
++    exact hγ.2.2.1 t
++
++end IGBlueprint.Lib.N3_2

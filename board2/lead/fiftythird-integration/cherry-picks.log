@@ -1,0 +1,13 @@
+[ig-lead 1a1b6d43] Patch separated and endpoint force evolution on the entire horizon.
+ Date: Sun Dec 20 06:05:31 2026 -0500
+ 1 file changed, 195 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3ForcePatch.lean
+[ig-lead a6da1750] Assemble the actual force integral and Brownian center through all collisions.
+ Date: Sun Dec 20 06:08:14 2026 -0500
+ 1 file changed, 69 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3ForceActual.lean
+[ig-lead 27ce7724] Prove global legal radial lifetime and passive word contraction
+ Date: Sun Dec 20 06:08:51 2026 -0500
+ 2 files changed, 186 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N35_2Contraction.lean
+ create mode 100644 IGBlueprint/Lib/N35_2Legal.lean

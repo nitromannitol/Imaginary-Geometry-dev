@@ -1,0 +1,3 @@
+lq: slot 3 04:26Z cap 16G threads 2: env lean ../../board2/lead/eleventh-integration/LevelClosure.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/eleventh-integration/LevelClosure.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-042608-4145112-lean.log
+S IGBlueprint.Lib.N5_3.level_rectangle IGBlueprint.External.WangWuLevel.two_level_lines IGBlueprint.External.WangWuLevel

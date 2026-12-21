@@ -1,0 +1,126 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelFinalDraft.lean:19:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelFinalDraft.lean:37:6: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelFinalDraft.lean:58:21: error: don't know how to synthesize implicit argument `P`
+  @isProjectiveLimit_map ℝ≥0 (CPath × CPath) (fun t => ℝ) Prod.instMeasurableSpace (fun a => Real.measurableSpace) C
+    ?m.489 (Measurable.aemeasurable hmC)
+context:
+q ρ μ : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+W : Measure CPath
+inst✝ : IsProbabilityMeasure W
+hW : IsBrownianReal canonBM0 W
+hW0 : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+t : ℝ≥0
+P : Measure (CPath × CPath)
+hP : IsProbabilityMeasure P
+hB : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) P
+this : IsProbabilityMeasure P := hP
+B : ℝ → CPath × CPath → ℝ := bilateralNoise
+hBm : ∀ (s : ℝ), Measurable (B s)
+hBc : ∀ (ω : CPath × CPath), Continuous fun s => B s ω
+C : ℝ≥0 → CPath × CPath → ℝ := ⋯
+hC : IsBrownianReal (entranceFuture bilateralNoise 0) P
+hCm : ∀ (u : ℝ≥0), Measurable (C u)
+hCc : ∀ (ω : CPath × CPath), Continuous fun x => C x ω
+hC0 : ∀ (ω : CPath × CPath), C 0 ω = 0
+H : CPath × CPath → CPath := ⋯
+hHm : Measurable (toCPath C hCc)
+Z : CPath × CPath → ℝ := ⋯
+hZm : Measurable Z
+hI₀ : (fun ω => entranceGap q ρ μ B ω 0) ⟂ᵢ[P] fun ω t => entranceFuture B 0 t ω
+hI : Z ⟂ᵢ[P] H
+hCanon : ∀ (u : ℝ≥0) (ω : CPath × CPath), canonBM0 u (H ω) = C u ω
+hWe : (fun w t => canonBM0 t w) =ᵐ[W] Subtype.val
+hmC : Measurable fun ω t => C t ω
+hmW : Measurable fun w t => canonBM0 t w
+⊢ Measure (CPath × CPath)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelFinalDraft.lean:58:43: error: don't know how to synthesize implicit argument `μ`
+  @Measurable.aemeasurable (CPath × CPath) (ℝ≥0 → ℝ) Prod.instMeasurableSpace MeasurableSpace.pi (fun ω t => C t ω)
+    ?m.489 hmC
+context:
+q ρ μ : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+W : Measure CPath
+inst✝ : IsProbabilityMeasure W
+hW : IsBrownianReal canonBM0 W
+hW0 : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+t : ℝ≥0
+P : Measure (CPath × CPath)
+hP : IsProbabilityMeasure P
+hB : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) P
+this : IsProbabilityMeasure P := hP
+B : ℝ → CPath × CPath → ℝ := bilateralNoise
+hBm : ∀ (s : ℝ), Measurable (B s)
+hBc : ∀ (ω : CPath × CPath), Continuous fun s => B s ω
+C : ℝ≥0 → CPath × CPath → ℝ := ⋯
+hC : IsBrownianReal (entranceFuture bilateralNoise 0) P
+hCm : ∀ (u : ℝ≥0), Measurable (C u)
+hCc : ∀ (ω : CPath × CPath), Continuous fun x => C x ω
+hC0 : ∀ (ω : CPath × CPath), C 0 ω = 0
+H : CPath × CPath → CPath := ⋯
+hHm : Measurable (toCPath C hCc)
+Z : CPath × CPath → ℝ := ⋯
+hZm : Measurable Z
+hI₀ : (fun ω => entranceGap q ρ μ B ω 0) ⟂ᵢ[P] fun ω t => entranceFuture B 0 t ω
+hI : Z ⟂ᵢ[P] H
+hCanon : ∀ (u : ℝ≥0) (ω : CPath × CPath), canonBM0 u (H ω) = C u ω
+hWe : (fun w t => canonBM0 t w) =ᵐ[W] Subtype.val
+hmC : Measurable fun ω t => C t ω
+hmW : Measurable fun w t => canonBM0 t w
+⊢ Measure (CPath × CPath)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelFinalDraft.lean:58:15: error: failed to infer `have` declaration type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelFinalDraft.lean:55:8: error: unsolved goals
+q ρ μ : ℝ
+hq : 0 < q
+hρ : -2 < ρ
+W : Measure CPath
+inst✝ : IsProbabilityMeasure W
+hW : IsBrownianReal canonBM0 W
+hW0 : ∀ᵐ (w : CPath) ∂W, ↑w 0 = 0
+t : ℝ≥0
+P : Measure (CPath × CPath)
+hP : IsProbabilityMeasure P
+hB : ∀ (n : ℕ), IsBrownianReal (entranceIncrement bilateralNoise n) P
+this : IsProbabilityMeasure P := hP
+B : ℝ → CPath × CPath → ℝ := bilateralNoise
+hBm : ∀ (s : ℝ), Measurable (B s)
+hBc : ∀ (ω : CPath × CPath), Continuous fun s => B s ω
+C : ℝ≥0 → CPath × CPath → ℝ := entranceFuture B 0
+hC : IsBrownianReal (entranceFuture bilateralNoise 0) P
+hCm : ∀ (u : ℝ≥0), Measurable (C u)
+hCc : ∀ (ω : CPath × CPath), Continuous fun x => C x ω
+hC0 : ∀ (ω : CPath × CPath), C 0 ω = 0
+H : CPath × CPath → CPath := toCPath C hCc
+hHm : Measurable (toCPath C hCc)
+Z : CPath × CPath → ℝ := fun ω => entranceGap q ρ μ B ω 0
+hZm : Measurable Z
+hI₀ : (fun ω => entranceGap q ρ μ B ω 0) ⟂ᵢ[P] fun ω t => entranceFuture B 0 t ω
+hI : Z ⟂ᵢ[P] H
+hCanon : ∀ (u : ℝ≥0) (ω : CPath × CPath), canonBM0 u (H ω) = C u ω
+hWe : (fun w t => canonBM0 t w) =ᵐ[W] Subtype.val
+hmC : Measurable fun ω t => C t ω
+hmW : Measurable fun w t => canonBM0 t w
+⊢ Measure.map (fun ω t => C t ω) P = Measure.map (fun w t => canonBM0 t w) W
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelFinalDraft.lean:52:21: warning: This simp argument is unused:
+  canonBM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [canonBM0, hw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

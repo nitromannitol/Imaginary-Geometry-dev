@@ -1,0 +1,8 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N76_1TestPartition.lean:37:14: error: Invalid projection: Projections cannot be used on functions, and
+  Finite.mem_toFinset
+has function type
+  ∀ (hs : Set.Finite ?m.217), ?m.218 ∈ hs.toFinset ↔ ?m.218 ∈ ?m.217
+'IGBlueprint.Lib.N76_1TestPartition.exists_finite_test_partition' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

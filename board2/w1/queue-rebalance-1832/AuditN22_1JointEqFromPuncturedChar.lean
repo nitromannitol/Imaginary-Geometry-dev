@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1JointEqFromPuncturedChar
+#print axioms IGBlueprint.Lib.N22_1.joint_eq_of_punctured_char

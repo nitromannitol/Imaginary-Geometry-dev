@@ -1,0 +1,19 @@
+file has vanished: "/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/ir/IGBlueprint/Lib/N4_1ActualAdaptedReads.c"
+
+Number of files: 32,815 (reg: 32,654, dir: 161)
+Number of created files: 32,814 (reg: 32,654, dir: 160)
+Number of deleted files: 0
+Number of regular files transferred: 32,654
+Total file size: 62,453,440 bytes
+Total transferred file size: 62,453,440 bytes
+Literal data: 62,451,381 bytes
+Matched data: 0 bytes
+File list size: 1,114,054
+File list generation time: 0.002 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 64,958,874
+Total bytes received: 621,521
+
+sent 64,958,874 bytes  received 621,521 bytes  2,790,655.11 bytes/sec
+total size is 62,453,440  speedup is 0.95
+rsync warning: some files vanished before they could be transferred (code 24) at main.c(1205) [sender=3.1.3]

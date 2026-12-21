@@ -1,0 +1,616 @@
+commit 47f5dc218cc35e88542b2a73dc59233d6b5add68
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:21:52 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:21:52 2026 -0500
+
+    Construct compatible field experiments and sew the normalized exterior logarithms.
+
+diff --git a/IGBlueprint/Lib/N21_2CutCoupling.lean b/IGBlueprint/Lib/N21_2CutCoupling.lean
+new file mode 100644
+index 0000000..a357cdd
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2CutCoupling.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N21_2LiftCoupling
++import IGBlueprint.Lib.N1_1Cond
++import IGBlueprint.Lib.N20_0Given
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter
++open scoped ENNReal
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint
++
++/-- The joint measure of an observation and a sampled variable determines
++the completed conditional law as well. -/
++theorem given_of_compProd_ae {Ω A B : Type} [MeasurableSpace Ω] [MeasurableSpace A]
++    [MeasurableSpace B] {P : Measure Ω} [IsFiniteMeasure P] {f : Ω→A} {g : Ω→B}
++    (hf : AEMeasurable f P) (hg : AEMeasurable g P) (κ : Kernel A B) [IsMarkovKernel κ]
++    (h : P.map (fun x=>(f x,g x))=(P.map f) ⊗ₘ κ) : Given P f g κ := by
++  let fm := hf.mk f
++  let gm := hg.mk g
++  have hfm := hf.measurable_mk
++  have hgm := hg.measurable_mk
++  have he : (fun x=>(fm x,gm x))=ᵐ[P] fun x=>(f x,g x) := by
++    filter_upwards [hf.ae_eq_mk,hg.ae_eq_mk] with x hx hy
++    change (hf.mk f x,hg.mk g x)=(f x,g x)
++    rw [← hx,← hy]
++  have h' : P.map (fun x=>(fm x,gm x))=(P.map fm) ⊗ₘ κ := by
++    rw [Measure.map_congr hf.ae_eq_mk.symm,Measure.map_congr he,h]
++  have hG : Given P fm gm κ := by
++    refine ⟨hfm.aemeasurable,hgm.aemeasurable,κ.measurable.aemeasurable,
++      ae_of_all _ fun _=>inferInstance,fun S T hS hT=>?_⟩
++    have hE := congrArg (fun ν : Measure (A × B)=>ν (S ×ˢ T)) h'
++    have hmap := setLIntegral_map (μ:=P) hS (κ.measurable_coe hT) hfm
++    rw [Measure.map_apply (hfm.prodMk hgm) (hS.prod hT),Measure.compProd_apply_prod hS hT,hmap] at hE
++    exact hE
++  exact RMk.given_congr hG hf.ae_eq_mk.symm hg.ae_eq_mk.symm
++
++/-- Enlarge a ray experiment by sampling a field from the joint disk
++kernel given the initial record, while keeping the actual entire ray.
++The disk kernel has the same radial marginal as the original restart. -/
++theorem lift_given_joint {Ω A Y B : Type} [MeasurableSpace Ω] [MeasurableSpace A]
++    [MeasurableSpace Y] [MeasurableSpace B] [Nonempty Y] [Nonempty B] [StandardBorelSpace B]
++    {P : Measure Ω} [IsProbabilityMeasure P] {f : Ω→A} {g : Ω→Y}
++    {R : A→Measure Y} (hR : Given P f g R)
++    {L : A→Measure (Y × B)} (hL : AEMeasurable L (P.map f))
++    (hprob : ∀ᵐ a∂P.map f,IsProbabilityMeasure (L a))
++    (hmarg : ∀ᵐ a∂P.map f,(L a).map Prod.fst=R a) :
++    ∃ Q : Measure (Ω × B),IsProbabilityMeasure Q ∧ Q.map Prod.fst=P ∧
++      Given Q (fun x=>f x.1) (fun x=>(g x.1,x.2)) L := by
++  obtain ⟨κ,hκ,hκL⟩ := N1_1.exists_markov_version hL hprob
++  letI := hκ
++  obtain ⟨η,hη,hηR,hpair⟩ := N1_1.map_pair_eq_compProd hR
++  letI := hη
++  let T := (P.map f) ⊗ₘ κ
++  haveI : IsProbabilityMeasure (P.map f) :=
++    (Measure.isProbabilityMeasure_map_iff hR.1).2 inferInstance
++  haveI : IsProbabilityMeasure T := by dsimp [T];infer_instance
++  have hκmap : κ.map Prod.fst=ᵐ[P.map f] η := by
++    filter_upwards [hκL,hηR,hmarg] with a ha hb hc
++    rw [Kernel.map_apply _ measurable_fst,ha,hc,hb]
++  have hTmap : T.map (fun x=>(x.1,x.2.1))=P.map (fun x=>(f x,g x)) := by
++    rw [hpair]
++    change (T.map (Prod.map id Prod.fst))=_
++    rw [show T=(P.map f) ⊗ₘ κ from rfl,← Measure.compProd_map measurable_fst,Measure.compProd_congr hκmap]
++  let S := T.map (fun x : A × (Y × B)=>((x.1,x.2.1),x.2.2))
++  have hSm : Measurable (fun x : A × (Y × B)=>((x.1,x.2.1),x.2.2)) := by fun_prop
++  haveI : IsProbabilityMeasure S := by
++    dsimp [S]; exact (Measure.isProbabilityMeasure_map_iff hSm.aemeasurable).2 inferInstance
++  have hSfst : S.map Prod.fst=P.map (fun x=>(f x,g x)) := by
++    rw [show S=T.map _ from rfl,Measure.map_map measurable_fst hSm]
++    exact hTmap
++  obtain ⟨Q,hQ,hQfst,hQmap⟩ := lift_coupling (hR.1.prodMk hR.2.1) hSfst
++  letI := hQ
++  have hfQ : AEMeasurable (fun x : Ω × B=>f x.1) Q := (hQfst.symm ▸ hR.1 : AEMeasurable f (Q.map Prod.fst)).comp_measurable measurable_fst
++  have hgQ : AEMeasurable (fun x : Ω × B=>(g x.1,x.2)) Q :=
++    ((hQfst.symm ▸ hR.2.1 : AEMeasurable g (Q.map Prod.fst)).comp_measurable measurable_fst).prodMk measurable_snd.aemeasurable
++  have hfm : Q.map (fun x=>f x.1)=P.map f := by
++    rw [← hQfst,AEMeasurable.map_map_of_aemeasurable (hQfst.symm ▸ hR.1) measurable_fst.aemeasurable]
++    rfl
++  have hQr : Q.map (fun x=>(f x.1,(g x.1,x.2)))=(Q.map (fun x=>f x.1)) ⊗ₘ κ := by
++    have hr : Measurable (fun x : (A × Y) × B=>(x.1.1,(x.1.2,x.2))) := by fun_prop
++    have he := congrArg (fun ν=>ν.map (fun x : (A × Y) × B=>(x.1.1,(x.1.2,x.2)))) hQmap
++    have hM : AEMeasurable (fun x : Ω × B=>((f x.1,g x.1),x.2)) Q :=
++      (hfQ.prodMk (measurable_fst.comp_aemeasurable hgQ)).prodMk measurable_snd.aemeasurable
++    rw [AEMeasurable.map_map_of_aemeasurable hr.aemeasurable hM] at he
++    rw [show S=T.map _ from rfl,Measure.map_map hr hSm] at he
++    change Q.map _=T.map id at he
++    rw [Measure.map_id] at he
++    rw [hfm]
++    exact he
++  exact ⟨Q,hQ,hQfst,N20_0.given_kernel_congr (given_of_compProd_ae hfQ hgQ κ hQr) (hfm.symm ▸ hκL)⟩
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2ExteriorSew.lean b/IGBlueprint/Lib/N21_2ExteriorSew.lean
+new file mode 100644
+index 0000000..dcbd331
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2ExteriorSew.lean
+@@ -0,0 +1,128 @@
++import IGBlueprint.Lib.N21_3Coef
++import IGBlueprint.Lib.N21_1DiskLog
++import IGBlueprint.Lib.N20_0PlaneMeas
++import IGBlueprint.Lib.N21_3CmpRad
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal Real
++
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 N21_1Pair
++
++private theorem exp_extQ_inverse {e : PlaneRay} {s : ℝ} {w : ℂ}
++    (hf : reciprocalDisk (e.trace s) s (e.inv s)) (hw : w∈D) :
++    Complex.exp (extQ e s w)=(denQ e s w)⁻¹ := by
++  by_cases hz : w=0
++  · subst w
++    rw [extQ,extDisc_zero,Complex.exp_zero,(denQ_props hf).2.2,inv_one]
++  · exact eq_inv_of_mul_eq_one_left (exp_extQ_mul_denQ hf ⟨hw,hz⟩)
++
++private theorem exp_extL_inverse {e : PlaneRay} {s : ℝ} {w : ℂ}
++    (hf : reciprocalDisk (e.trace s) s (e.inv s)) (hw : w∈D) :
++    Complex.exp (extL e s w)=(denL e s w)⁻¹ := by
++  by_cases hz : w=0
++  · subst w
++    rw [extL,extDisc_zero,Complex.exp_zero,(denL_props hf).2.2,inv_one]
++  · exact eq_inv_of_mul_eq_one_left (exp_extL_mul_denL hf ⟨hw,hz⟩)
++
++/-- The normalized analytic exterior logarithms sew through the radial inverse transition.
++The two respective corrections are its normalized logarithmic ratio and its Jacobian
++logarithm, with the exact real capacity increment. -/
++theorem exterior_logs_inverse_step {e : PlaneRay} (he : e.generated) (s : ℝ) (T : ℝ≥0) :
++    let W := (e.inward s).W
++    let G := radialInv W T
++    ∀ w ∈ D,
++      extQ e (s+T) w = extQ e s (G w) - logRatio D G (-(T : ℝ)) w - (T : ℂ) ∧
++      extL e (s+T) w = extL e s (G w) - logDeriv D G (-(T : ℝ)) w - (T : ℂ) := by
++  intro W G
++  let t := s+(T : ℝ)
++  let R := fun u => recipChart (e.inv u)
++  have hU := (N20_0.continuous_of_generated he).1
++  have hW : ContinuousOn (fun u : ℝ => W u.toNNReal) (Icc 0 (T : ℝ)) := by
++    change ContinuousOn (fun u : ℝ => e.w s-(e.U (s+(u.toNNReal : ℝ))-e.U s)) _
++    exact (continuous_const.sub ((hU.comp (continuous_const.add (NNReal.continuous_coe.comp continuous_real_toNNReal))).sub continuous_const)).continuousOn
++  have hs := ((he s).2.2.2 s le_rfl).2.1.1
++  have ht := ((he t).2.2.2 t le_rfl).2.1.1
++  have hG0 : G 0 = 0 := radialInv_zero hW
++  have hGd : DifferentiableOn ℂ G D := radialInv_differentiableOn hW
++  have hGD : MapsTo G D D := by
++    intro w hw
++    obtain ⟨y,hy⟩ := (radialInv_spec hW hw).1
++    change radialInv W T w ∈ D
++    rw [← hy.1]
++    exact hy.2.1 ⟨le_rfl,T.coe_nonneg⟩
++  have hGne {w : ℂ} (hw : w ∈ D) (hne : w ≠ 0) : G w ≠ 0 := fun h => hne (RadGen.injOn_radialInv hW hw (Metric.mem_ball_self one_pos) (h.trans hG0.symm))
++  have hcomp : EqOn (R t) (R s ∘ G) D := by
++    intro w hw
++    have hstep := ((he t).2.2.2 s (show s ≤ t by dsimp [t]; linarith [T.coe_nonneg])).2.2.2 T (le_refl _) |>.2.2
++    have heq := hstep w (subset_closure hw)
++    change value (invert (e.inv t (pt w))) = value (invert (e.inv s (pt (G w))))
++    rw [heq]
++    rfl
++  have hRs : DifferentiableOn ℂ (R s) D := differentiableOn_recipChart hs (zero_mem_trace e s)
++  have hRt : DifferentiableOn ℂ (R t) D := differentiableOn_recipChart ht (zero_mem_trace e t)
++  have hRs0 : R s 0 = 0 := recipChart_zero hs
++  have hRt0 : R t 0 = 0 := recipChart_zero ht
++  have hqlog (u : ℝ) (hu : reciprocalDisk (e.trace u) u (e.inv u)) : ContinuousOn (extQ e u) D :=
++    (differentiableOn_extDisc hu (extLog_Q_spec hu).1 (extLog_Q_spec hu).2.1).continuousOn
++  have hllog (u : ℝ) (hu : reciprocalDisk (e.trace u) u (e.inv u)) : ContinuousOn (extL e u) D :=
++    (differentiableOn_extDisc hu (extLog_L_spec hu).1 (extLog_L_spec hu).2.1).continuousOn
++  have hlogR := logRatio_radialInv hW
++  have hlogD := radialInv_logDeriv_spec hW
++  have hqEq := eq_of_exp_eq_on_D (g₂ := fun w => extQ e s (G w)-logRatio D G (-(T : ℝ)) w-(T : ℂ)) (hqlog t ht)
++    (((hqlog s hs).comp hGd.continuousOn hGD).sub hlogR.1.continuousOn |>.sub continuousOn_const)
++  have hlEq := eq_of_exp_eq_on_D (g₂ := fun w => extL e s (G w)-logDeriv D G (-(T : ℝ)) w-(T : ℂ)) (hllog t ht)
++    (((hllog s hs).comp hGd.continuousOn hGD).sub hlogD.1.continuousOn |>.sub continuousOn_const)
++  have hqexp (w : ℂ) (hw : w ∈ D) : Complex.exp (extQ e t w) =
++      Complex.exp (extQ e s (G w)-logRatio D G (-(T : ℝ)) w-(T : ℂ)) := by
++    by_cases hw0 : w = 0
++    · subst w
++      simp only [extQ,extDisc_zero,hG0,Complex.exp_zero,sub_zero]
++      rw [hlogR.2.1,Complex.ofReal_neg]
++      simp
++    have hGw := hGD hw
++    have hGw0 := hGne hw hw0
++    have hRsne := recipChart_ne_zero hs (zero_mem_trace e s) ⟨hGw,hGw0⟩
++    have hq : denQ e t w = denQ e s (G w)*(G w/w)*(Real.exp T : ℂ) := by
++      unfold denQ
++      rw [dslope_of_ne _ hw0,dslope_of_ne _ hGw0,slope_def_field,slope_def_field]
++      change (Real.exp t : ℂ)*((R t w-R t 0)/(w-0)) =
++        (Real.exp s : ℂ)*((R s (G w)-R s 0)/(G w-0))*(G w/w)*(Real.exp T : ℂ)
++      rw [hRt0,hRs0]
++      simp only [sub_zero]
++      change (Real.exp t : ℂ)*(R t w/w) = _
++      rw [hcomp hw,Function.comp_apply,show t = s+T from rfl,Real.exp_add,Complex.ofReal_mul]
++      field_simp [hw0,hGw0]
++    rw [exp_extQ_inverse ht hw,Complex.exp_sub,Complex.exp_sub,exp_extQ_inverse hs hGw,hlogR.2.2 w hw,if_neg hw0,hq,Complex.ofReal_exp]
++    simp only [G] at *
++    field_simp [hw0,hGw0,(denQ_props hs).2.1 _ hGw,Complex.exp_ne_zero]
++  have hlexp (w : ℂ) (hw : w ∈ D) : Complex.exp (extL e t w) =
++      Complex.exp (extL e s (G w)-logDeriv D G (-(T : ℝ)) w-(T : ℂ)) := by
++    have hGw := hGD hw
++    have hder : deriv (R t) w = deriv (R s) (G w)*deriv G w := by
++      have h1 := ((hRs.differentiableAt (Metric.isOpen_ball.mem_nhds hGw)).hasDerivAt.comp w
++        (hGd.differentiableAt (Metric.isOpen_ball.mem_nhds hw)).hasDerivAt)
++      have heq : R t =ᶠ[𝓝 w] R s ∘ G := eventuallyEq_of_mem (Metric.isOpen_ball.mem_nhds hw) fun z hz => hcomp hz
++      exact (h1.congr_of_eventuallyEq heq).deriv
++    have hl : denL e t w = denL e s (G w)*deriv G w*(Real.exp T : ℂ) := by
++      unfold denL
++      change (Real.exp t : ℂ)*deriv (R t) w = _
++      rw [hder,show t = s+T from rfl,Real.exp_add,Complex.ofReal_mul]
++      ring
++    rw [exp_extL_inverse ht hw,Complex.exp_sub,Complex.exp_sub,exp_extL_inverse hs hGw,hlogD.2.2 w hw,hl,Complex.ofReal_exp]
++    have hGder : deriv G w ≠ 0 := by rw [← hlogD.2.2 w hw]; exact Complex.exp_ne_zero _
++    change deriv (radialInv W T) w ≠ 0 at hGder
++    dsimp only [G]
++    field_simp [(denL_props hs).2.1 _ hGw,hGder,Complex.exp_ne_zero]
++  have hq0 : extQ e t 0 = extQ e s (G 0)-logRatio D G (-(T : ℝ)) 0-(T : ℂ) := by
++    rw [hG0, hlogR.2.1]
++    simp [extQ,extDisc_zero]
++  have hl0 : extL e t 0 = extL e s (G 0)-logDeriv D G (-(T : ℝ)) 0-(T : ℂ) := by
++    rw [hG0,hlogD.2.1]
++    simp [extL,extDisc_zero]
++  intro w hw
++  exact ⟨hqEq hqexp hq0 w hw,hlEq hlexp hl0 w hw⟩
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2LiftCoupling.lean b/IGBlueprint/Lib/N21_2LiftCoupling.lean
+new file mode 100644
+index 0000000..6641952
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2LiftCoupling.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N21_2
++import Mathlib.Probability.Kernel.CondDistrib
++import Mathlib.Probability.Kernel.Composition.MeasureCompProd
++import LQGMetric.Field.StandardBorelRange
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter
++open scoped ENNReal
++namespace IGBlueprint.Lib.N21_2
++
++/-- A coupling with an observed quantity can be realized on the
++original experiment by disintegrating only its field coordinate. -/
++theorem lift_coupling {Ω A B : Type} [MeasurableSpace Ω] [MeasurableSpace A] [MeasurableSpace B]
++    [Nonempty B] [StandardBorelSpace B] {P : Measure Ω} [IsProbabilityMeasure P]
++    {T : Measure (A × B)} [IsProbabilityMeasure T] {a : Ω→A}
++    (ha : AEMeasurable a P) (hT : T.map Prod.fst=P.map a) :
++    ∃ Q : Measure (Ω × B),IsProbabilityMeasure Q ∧ Q.map Prod.fst=P ∧
++      Q.map (fun x=>(a x.1,x.2))=T := by
++  let am := ha.mk a
++  have ham := ha.measurable_mk
++  let κ := T.condKernel
++  let Q := P ⊗ₘ κ.comap am ham
++  have hfst : Q.map Prod.fst=P := Measure.fst_compProd _ _
++  have hmap : Q.map (fun x=>(am x.1,x.2))=T := by
++    ext S hS
++    have hM : Measurable (fun x : Ω × B=>(am x.1,x.2)) := (ham.comp measurable_fst).prodMk measurable_snd
++    have hS' : MeasurableSet ((fun x : Ω × B=>(am x.1,x.2)) ⁻¹' S) :=
++      ((ham.comp measurable_fst).prodMk measurable_snd) hS
++    change ((P ⊗ₘ κ.comap am ham).map (fun x : Ω × B=>(am x.1,x.2))) S=T S
++    rw [Measure.map_apply hM hS,
++      Measure.compProd_apply hS',← T.disintegrate κ,Measure.compProd_apply hS]
++    have hm : Measurable (fun x : A=>κ x (Prod.mk x ⁻¹' S)) :=
++      Kernel.measurable_kernel_prodMk_left (κ:=κ) hS
++    have hμ : P.map am=T.fst := by rw [Measure.map_congr ha.ae_eq_mk.symm,← hT];rfl
++    rw [← hμ,lintegral_map hm ham]
++    apply lintegral_congr
++    intro x
++    rfl
++  refine ⟨Q,by dsimp [Q];infer_instance,hfst,?_⟩
++  have he : ∀ᵐ x∂Q,a x.1=am x.1 := by
++    have h : ∀ᵐ ω∂Q.map Prod.fst,a ω=am ω := hfst.symm ▸ ha.ae_eq_mk
++    exact ae_of_ae_map (f:=Prod.fst) measurable_fst.aemeasurable h
++  rw [Measure.map_congr (he.mono fun x hx=>by rw [hx]),hmap]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PlaneCode.lean b/IGBlueprint/Lib/N21_2PlaneCode.lean
+new file mode 100644
+index 0000000..3cf5cac
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PlaneCode.lean
+@@ -0,0 +1,112 @@
++import IGBlueprint.Lib.N21_1PairCode
++import IGBlueprint.Lib.N20_0RecordMeas
++import IGBlueprint.Lib.N21_3Third
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped Real NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair
++open InteractingSLE.Sec2.Assembly (PCode enc)
++
++abbrev RealPathCode := PCode × PCode
++abbrev PlaneCode := RealPathCode × (RealPathCode × (RealPathCode × RealPathCode))
++
++/-- Use the existing dyadic continuous path decoder on the two half
++lines, joining their values at zero. -/
++def decodeRealPath (c : RealPathCode) (t : ℝ) : ℝ :=
++  if 0≤t then decodeAngle c.1 t.toNNReal
++  else decodeAngle c.2 (-t).toNNReal-decodeAngle c.2 0+decodeAngle c.1 0
++
++def encodeRealPath (f : ℝ→ℝ) : RealPathCode :=
++  (enc fun t=>f t,enc fun t=>f (-t:ℝ))
++
++theorem continuous_decodeRealPath (c : RealPathCode) : Continuous (decodeRealPath c) := by
++  unfold decodeRealPath
++  apply Continuous.if_le ((continuous_decodeAngle c.1).comp continuous_real_toNNReal)
++    ((((continuous_decodeAngle c.2).comp (continuous_real_toNNReal.comp continuous_neg)).sub continuous_const).add continuous_const) continuous_const continuous_id
++  intro t ht
++  have ht' : t=0 := ht.symm
++  subst t
++  simp
++
++theorem decodeRealPath_encode {f : ℝ→ℝ} (hf : Continuous f) :
++    decodeRealPath (encodeRealPath f)=f := by
++  funext t
++  unfold decodeRealPath encodeRealPath
++  have hp : Continuous (fun t : ℝ≥0=>f t) := hf.comp NNReal.continuous_coe
++  have hn : Continuous (fun t : ℝ≥0=>f (-t:ℝ)) := hf.comp NNReal.continuous_coe.neg
++  simp only [Prod.fst,Prod.snd,decodeAngle_enc hp,decodeAngle_enc hn]
++  split_ifs with ht
++  · simp only [Real.coe_toNNReal _ ht]
++  · simp only [Real.coe_toNNReal _ (neg_nonneg.mpr (le_of_not_ge ht)),neg_neg,NNReal.coe_zero,neg_zero,sub_add_cancel]
++
++theorem measurable_encodeRealPath : Measurable encodeRealPath :=
++  (IGBlueprint.Lib.OneStrong.measurable_enc.comp (Measurable.of_eval fun t=>measurable_pi_apply (t:ℝ))).prodMk
++    (IGBlueprint.Lib.OneStrong.measurable_enc.comp (Measurable.of_eval fun t=>measurable_pi_apply (-(t:ℝ))))
++
++theorem measurable_decodeRealPath : Measurable decodeRealPath := by
++  apply Measurable.of_eval
++  intro t
++  unfold decodeRealPath
++  split_ifs
++  · exact (measurable_pi_apply t.toNNReal).comp (measurable_decodeAngle.comp measurable_fst)
++  · exact (((measurable_pi_apply (-t).toNNReal).comp (measurable_decodeAngle.comp measurable_snd)).sub
++      ((measurable_pi_apply 0).comp (measurable_decodeAngle.comp measurable_snd))).add
++      ((measurable_pi_apply 0).comp (measurable_decodeAngle.comp measurable_fst))
++
++def encodePlane (e : PlaneRay) : PlaneCode :=
++  (encodeRealPath e.U,encodeRealPath e.X,encodeRealPath (fun t=>(e.η t).re),encodeRealPath (fun t=>(e.η t).im))
++
++def decodePlane (c : PlaneCode) : PlaneRay :=
++  ⟨decodeRealPath c.1,decodeRealPath c.2.1,
++    fun t=>(decodeRealPath c.2.2.1 t:ℂ)+(decodeRealPath c.2.2.2 t:ℂ)*Complex.I⟩
++
++theorem decodePlane_cont (c : PlaneCode) : decodePlane c∈IGBlueprint.Lib.N20_0.planeCont :=
++  ⟨⟨continuous_decodeRealPath _,(Complex.continuous_ofReal.comp (continuous_decodeRealPath _)).add ((Complex.continuous_ofReal.comp (continuous_decodeRealPath _)).mul continuous_const)⟩,continuous_decodeRealPath _⟩
++
++theorem measurable_encodePlane : Measurable encodePlane := by
++  exact (measurable_encodeRealPath.comp N20_0.measurable_planeU).prodMk
++    ((measurable_encodeRealPath.comp N20_0.measurable_planeX).prodMk
++      ((measurable_encodeRealPath.comp (Measurable.of_eval fun t=>Complex.measurable_re.comp ((measurable_pi_apply t).comp N20_0.measurable_planeη))).prodMk
++        (measurable_encodeRealPath.comp (Measurable.of_eval fun t=>Complex.measurable_im.comp ((measurable_pi_apply t).comp N20_0.measurable_planeη)))))
++
++theorem measurable_decodePlane : Measurable decodePlane := by
++  apply measurable_comap_iff.2
++  have he (c : PlaneCode) : ((decodePlane c).U,(decodePlane c).X,(decodePlane c).η,
++      decide (Continuous (decodePlane c).U∧Continuous (decodePlane c).η),decide (Continuous (decodePlane c).X)) =
++      ((decodePlane c).U,(decodePlane c).X,(decodePlane c).η,true,true) := by
++    simp [(decodePlane_cont c).1,(decodePlane_cont c).2]
++  change Measurable (fun c : PlaneCode=>((decodePlane c).U,(decodePlane c).X,(decodePlane c).η,
++      decide (Continuous (decodePlane c).U∧Continuous (decodePlane c).η),decide (Continuous (decodePlane c).X)))
++  simp only [he]
++  have hη : Measurable (fun c : PlaneCode=>(decodePlane c).η) := by
++    apply Measurable.of_eval
++    intro t
++    exact (Complex.measurable_ofReal.comp ((measurable_pi_apply t).comp (measurable_decodeRealPath.comp measurable_snd.snd.fst))).add
++      ((Complex.measurable_ofReal.comp ((measurable_pi_apply t).comp (measurable_decodeRealPath.comp measurable_snd.snd.snd))).mul_const Complex.I)
++  exact (measurable_decodeRealPath.comp measurable_fst).prodMk
++    ((measurable_decodeRealPath.comp measurable_snd.fst).prodMk (hη.prodMk measurable_const))
++
++theorem decodePlane_encode {e : PlaneRay} (he : e∈N20_0.planeCont) :
++    decodePlane (encodePlane e)=e := by
++  cases e with
++  | mk U X η=>
++    have hU : Continuous U := he.1.1
++    have hX : Continuous X := he.2
++    have hη : Continuous η := he.1.2
++    have hre : Continuous (fun t=>(η t).re) := Complex.continuous_re.comp hη
++    have him : Continuous (fun t=>(η t).im) := Complex.continuous_im.comp hη
++    simp only [decodePlane,encodePlane,decodeRealPath_encode hU,decodeRealPath_encode hX,
++      decodeRealPath_encode hre,decodeRealPath_encode him,Complex.re_add_im]
++
++theorem rayLaw_decode_encode (p : Seed) (hp : p.good) :
++    (p.rayLaw.map encodePlane).map decodePlane=p.rayLaw := by
++  rw [Measure.map_map measurable_decodePlane measurable_encodePlane]
++  have he : decodePlane ∘ encodePlane=ᵐ[p.rayLaw] id := by
++    filter_upwards [(N21_3.rayLaw_planeLaw p hp).2.1] with e he
++    exact decodePlane_encode ⟨N20_0.continuous_of_generated he.1,he.2.1⟩
++  rw [Measure.map_congr he,Measure.map_id]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2Projective.lean b/IGBlueprint/Lib/N21_2Projective.lean
+new file mode 100644
+index 0000000..8633c4b
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2Projective.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N21_2
++import Mathlib.Probability.Kernel.IonescuTulcea.Traj
++import Mathlib.Probability.Kernel.CondDistrib
++
++set_option autoImplicit false
++noncomputable section
++open Set Finset Filter Topology MeasureTheory ProbabilityTheory Preorder
++open scoped ENNReal
++namespace IGBlueprint.Lib.N21_2
++
++variable {X : ℕ → Type} [∀ n,MeasurableSpace (X n)] [∀ n,StandardBorelSpace (X n)]
++  [∀ n,Nonempty (X n)]
++
++/-- Consistent probability laws on a countable sequence of restriction
++spaces have a joint law on their compatible sequences. The conditional
++kernel of the next space given its restriction defines the forward
++trajectory. -/
++theorem exists_compatible_sequence (μ : ∀ n,Measure (X n)) [∀ n,IsProbabilityMeasure (μ n)]
++    (p : ∀ n,X (n+1)→X n) (hp : ∀ n,Measurable (p n))
++    (hc : ∀ n,(μ (n+1)).map (p n)=μ n) :
++    ∃ Q : Measure (∀ n,X n),IsProbabilityMeasure Q ∧
++      (∀ n,Q.map (fun x=>x n)=μ n) ∧
++      (∀ᵐ x∂Q,∀ n,p n (x (n+1))=x n) := by
++  let last (n : ℕ) (x : ∀ i : Finset.Iic n,X i) : X n := x ⟨n,Finset.mem_Iic.2 le_rfl⟩
++  have hlast (n : ℕ) : Measurable (last n) := measurable_pi_apply _
++  let k (n : ℕ) := condDistrib id (p n) (μ (n+1))
++  let κ (n : ℕ) := (k n).comap (last n) (hlast n)
++  let Q := Kernel.trajMeasure (μ 0) κ
++  haveI : ∀ n,IsMarkovKernel (κ n) := fun n=>by dsimp [κ,k]; infer_instance
++  haveI : IsProbabilityMeasure Q := by dsimp [Q]; infer_instance
++  have hpair (n : ℕ) (hμ : Q.map (fun x=>x n)=μ n) :
++      Q.map (fun x=>(x n,x (n+1)))=(μ (n+1)).map (fun x=>(p n x,x)) := by
++    have h := Kernel.map_frestrictLe_trajMeasure_compProd_eq_map_trajMeasure (μ₀:=μ 0) (κ:=κ) (a:=n)
++    change Q.map (frestrictLe n) ⊗ₘ κ n = Q.map (fun x=>(frestrictLe n x,x (n+1))) at h
++    have hproj : Measurable (fun x : (∀ i : Finset.Iic n,X i) × X (n+1)=>(last n x.1,x.2)) :=
++      ((hlast n).comp measurable_fst).prodMk measurable_snd
++    have he := congrArg (fun ν=>ν.map (fun x : (∀ i : Finset.Iic n,X i) × X (n+1)=>(last n x.1,x.2))) h
++    rw [Measure.map_map hproj (by fun_prop)] at he
++    change ((Q.map (frestrictLe n)) ⊗ₘ κ n).map _=Q.map (fun x=>(x n,x (n+1))) at he
++    have hd : (μ (n+1)).map (fun x=>(p n x,x)) = (μ (n+1)).map (p n) ⊗ₘ k n :=
++      (compProd_map_condDistrib (hp n).aemeasurable measurable_id.aemeasurable).symm
++    rw [← he,hd,hc n,← hμ]
++    ext S hS
++    rw [Measure.map_apply hproj hS,Measure.compProd_apply (hproj hS),Measure.compProd_apply hS]
++    have hm : Measurable (fun a : X n=>(k n a) ((fun b : X (n+1)=>(a,b)) ⁻¹' S)) :=
++      Kernel.measurable_kernel_prodMk_left (κ:=k n) hS
++    change (∫⁻ a, k n (last n a) (Prod.mk (last n a) ⁻¹' S) ∂Q.map (frestrictLe n)) = _
++    rw [lintegral_map hm (measurable_pi_apply n)]
++    exact lintegral_map (hm.comp (hlast n)) (measurable_frestrictLe n)
++  have hzero : Q.map (fun x=>x 0)=μ 0 := by
++    have h := Kernel.traj_map_frestrictLe (κ:=κ) 0 0
++    rw [Kernel.partialTraj_self] at h
++    change (Kernel.traj κ 0).map (frestrictLe 0)=Kernel.id at h
++    have hQ : Q.map (frestrictLe 0)=(μ 0).map (MeasurableEquiv.piUnique _).symm := by
++      change (Kernel.trajMeasure (μ 0) κ).map (frestrictLe 0)=_
++      rw [Kernel.trajMeasure,Measure.map_comp _ _ (by fun_prop),h,Measure.id_comp]
++    have he := congrArg (fun ν=>ν.map (last 0)) hQ
++    rw [Measure.map_map (hlast 0) (by fun_prop),Measure.map_map (hlast 0) (MeasurableEquiv.piUnique _).symm.measurable] at he
++    change Q.map (fun x=>x 0)=(μ 0).map id at he
++    rwa [Measure.map_id] at he
++  have hmarg (n : ℕ) : Q.map (fun x=>x n)=μ n := by
++    induction n with
++    | zero=>exact hzero
++    | succ n ih=>
++      have h := congrArg (fun ν=>ν.map (Prod.snd : X n × X (n+1)→X (n+1))) (hpair n ih)
++      rw [Measure.map_map measurable_snd (by fun_prop),Measure.map_map measurable_snd (by fun_prop)] at h
++      change Q.map (fun x=>x (n+1))=(μ (n+1)).map id at h
++      rwa [Measure.map_id] at h
++  refine ⟨Q,inferInstance,hmarg,ae_all_iff.2 fun n=>?_⟩
++  have hgraph : MeasurableSet {x : X n × X (n+1) | p n x.2=x.1} :=
++    measurableSet_eq_fun ((hp n).comp measurable_snd) measurable_fst
++  have he : ∀ᵐ x∂(μ (n+1)).map (fun x=>(p n x,x)),p n x.2=x.1 :=
++    ae_map_iff ((hp n).prodMk measurable_id).aemeasurable hgraph |>.2 (ae_of_all _ fun _=>rfl)
++  rw [← hpair n (hmarg n)] at he
++  exact (ae_map_iff (by fun_prop : AEMeasurable (fun x : ∀ n,X n=>(x n,x (n+1))) Q) hgraph).1 he
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2WindowUnique.lean b/IGBlueprint/Lib/N21_2WindowUnique.lean
+new file mode 100644
+index 0000000..8d6078d
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2WindowUnique.lean
+@@ -0,0 +1,117 @@
++import IGBlueprint.Lib.N21_2Unique
++import IGBlueprint.Lib.N21_2AnchorRestrict
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped Real NNReal ENNReal
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint LQGMetric
++
++variable {W : Window}
++
++abbrev ZeroTest (W : Window) := {ψ : Test W // mass ψ=0}
++
++theorem mass_eq_window (ψ : Test W) : mass ψ=regular W (fun _=>1) ψ := by
++  rw [N25_2.regular_apply (locallyIntegrableOn_const (1:ℝ)),integral_const_mul,one_mul]
++  rfl
++
++def zeroPartWindow (φ : Test W) (hφ : mass φ=1) (ψ : Test W) : ZeroTest W :=
++  ⟨ψ-mass ψ • φ,by
++    rw [mass_eq_window,map_sub,map_smul,smul_eq_mul,← mass_eq_window,← mass_eq_window,hφ,mul_one,sub_self]⟩
++
++theorem pair_decomp_window (φ : Test W) (hφ : mass φ=1) (g : Fld W) (ψ : Test W) :
++    g ψ=g (zeroPartWindow φ hφ ψ).1+mass ψ*g φ := by
++  show g ψ=g (ψ-mass ψ • φ)+_
++  rw [map_sub,map_smul,smul_eq_mul]
++  ring
++
++def coordsWindow (r : ℝ) (φ : Test W) (g : Fld W) : (ZeroTest W→ℝ)×AddCircle r :=
++  (fun ψ=>g ψ.1,((g φ:ℝ):AddCircle r))
++
++theorem measurable_coordsWindow (r : ℝ) (φ : Test W) : Measurable (coordsWindow r φ) :=
++  (measurable_pi_iff.2 fun ψ : ZeroTest W=>measurable_distOn_apply ψ.1).prodMk
++    (AddCircle.measurable_mk'.comp (measurable_distOn_apply φ))
++
++theorem anchorLift_mem {r : ℝ} (hr : 0<r) {φ : Test W} (hφ : mass φ=1) (x : ModField W r) :
++    anchorLift hr hφ x φ∈Ico 0 r := by
++  obtain ⟨g,rfl⟩ := Quot.exists_rep x
++  exact anchorField_mem hr hφ g
++
++theorem anchorLift_measurable_coords {r : ℝ} (hr : 0<r) {φ : Test W} (hφ : mass φ=1) :
++    Measurable[MeasurableSpace.comap (fun x : ModField W r=>coordsWindow r φ (anchorLift hr hφ x)) inferInstance]
++      (anchorLift hr hφ) := by
++  haveI : Fact (0<r) := ⟨hr⟩
++  refine (@measurable_distOn_iff W _ (MeasurableSpace.comap (fun x : ModField W r=>coordsWindow r φ (anchorLift hr hφ x)) inferInstance) _).2 fun ψ=>?_
++  let F : (ZeroTest W→ℝ)×AddCircle r→ℝ :=
++    fun p=>p.1 (zeroPartWindow φ hφ ψ)+mass ψ*lift r p.2
++  have hF : Measurable F :=
++    ((measurable_pi_apply _).comp measurable_fst).add (measurable_const.mul ((measurable_lift r).comp measurable_snd))
++  have e : (fun x : ModField W r=>anchorLift hr hφ x ψ)=F ∘ fun x : ModField W r=>coordsWindow r φ (anchorLift hr hφ x) := by
++    funext x
++    simp only [Function.comp_apply,F,coordsWindow,lift_coe r (anchorLift_mem hr hφ x)]
++    exact pair_decomp_window φ hφ (anchorLift hr hφ x) ψ
++  rw [e]
++  exact hF.comp (comap_measurable _)
++
++def chiTestWindow (r : ℝ) (φ : Test W) (J : Finset (ZeroTest W)) (u : J→ℝ) (n : ℤ) : Test W :=
++  (∑ j,u j • (j : ZeroTest W).1)+(2*π*n/r) • φ
++
++theorem resonant_chiTestWindow {r : ℝ} (hr : 0<r) {φ : Test W} (hφ : mass φ=1)
++    (J : Finset (ZeroTest W)) (u : J→ℝ) (n : ℤ) : resonant r (chiTestWindow r φ J u n) := by
++  refine ⟨n,?_⟩
++  have hm : mass (chiTestWindow r φ J u n)=2*π*n/r := by
++    rw [mass_eq_window,chiTestWindow,map_add,map_sum,map_smul]
++    simp only [map_smul,smul_eq_mul]
++    have h0 : ∀ j : J,regular W (fun _=>1) (j : ZeroTest W).1=0 := by
++      intro j
++      rw [← mass_eq_window]
++      exact (j : ZeroTest W).2
++    simp only [h0,mul_zero,Finset.sum_const_zero,zero_add]
++    rw [← mass_eq_window,hφ,mul_one]
++  rw [hm]
++  field_simp
++
++theorem chiFun_coordsWindow {r : ℝ} (hr : 0<r) (φ : Test W)
++    (J : Finset (ZeroTest W)) (u : J→ℝ) (n : ℤ) (g : Fld W) :
++    chiFun u n (proj J (coordsWindow r φ g))=cis (g (chiTestWindow r φ J u n)) := by
++  simp only [chiFun,proj,coordsWindow,fourier_coe_apply,chiTestWindow,map_add,map_sum,map_smul,smul_eq_mul]
++  unfold cis
++  rw [← Complex.exp_add]
++  congr 1
++  push_cast
++  field_simp
++
++/-- The resonant characters determine the probability law on the
++one-period quotient of any nonempty window admitting a unit-mass test. -/
++theorem modField_unique_of_characters {r : ℝ} (hr : 0<r) {φ : Test W} (hφ : mass φ=1)
++    {ν₁ ν₂ : Measure (ModField W r)} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
++    (h : ∀ ψ : Test W,resonant r ψ → (∫ x,x.character ψ∂ν₁)=∫ x,x.character ψ∂ν₂) :
++    ν₁=ν₂ := by
++  haveI : Fact (0<r) := ⟨hr⟩
++  let A := anchorLift hr hφ
++  let c := fun x : ModField W r=>coordsWindow r φ (A x)
++  have hc : Measurable c := (measurable_coordsWindow r φ).comp (measurable_anchorLift hr hφ)
++  have hcoords : ν₁.map c=ν₂.map c := by
++    refine ext_of_restrict fun J=>?_
++    apply ext_of_chi
++    intro u n
++    have key (ν : Measure (ModField W r)) :
++        ∫ p,chiFun u n p ∂(ν.map c).map (proj J)=∫ x,x.character (chiTestWindow r φ J u n)∂ν := by
++      rw [Measure.map_map (measurable_proj J) hc,integral_map ((measurable_proj J).comp hc).aemeasurable (continuous_chiFun u n).aestronglyMeasurable]
++      refine integral_congr_ae (ae_of_all _ fun x=>?_ )
++      change chiFun u n (proj J (coordsWindow r φ (A x)))=_
++      rw [chiFun_coordsWindow hr,← character_reduce_window hr hφ (resonant_chiTestWindow hr hφ J u n),reduce_anchorLift hr hφ]
++    rw [key ν₁,key ν₂,h _ (resonant_chiTestWindow hr hφ J u n)]
++  have hA : ν₁.map A=ν₂.map A := by
++    ext S hS
++    rw [Measure.map_apply (measurable_anchorLift hr hφ) hS,Measure.map_apply (measurable_anchorLift hr hφ) hS]
++    obtain ⟨T,hT,hTS⟩ := anchorLift_measurable_coords hr hφ hS
++    rw [← hTS,← Measure.map_apply hc hT,← Measure.map_apply hc hT,hcoords]
++  have hred : Measurable (reduceField (U:=W) r) := fun _ hs=>hs
++  replace hA := congrArg (fun ν=>ν.map (reduceField r)) hA
++  rw [Measure.map_map hred (measurable_anchorLift hr hφ),Measure.map_map hred (measurable_anchorLift hr hφ)] at hA
++  have he : reduceField r ∘ A=id := funext (reduce_anchorLift hr hφ)
++  rwa [he,Measure.map_id,Measure.map_id] at hA
++
++end IGBlueprint.Lib.N21_2

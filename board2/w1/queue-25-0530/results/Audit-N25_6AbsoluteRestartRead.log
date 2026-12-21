@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N25_6.selected_stop_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.raw_exterior_rechart' depends on axioms: [propext, Classical.choice, Quot.sound]

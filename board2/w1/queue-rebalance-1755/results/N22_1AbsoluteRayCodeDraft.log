@@ -1,0 +1,14 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteRayCodeDraft.lean:28:66: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun x => centerValue x.1 p s) J
+in the target expression
+  Measure.map ((fun e => centerValue e p s) ∘ Prod.fst) J = ℙ
+
+p : Seed
+V : Window
+J : Measure (PlaneRay × PlaneField)
+hJ : AbsoluteExitLaw p V J
+s : ℝ
+hvol : Measure.map (fun x => centerValue x.1 p s) J = ℙ
+Q : Measure PlaneCode := Measure.map (encodePlane ∘ Prod.fst) J
+hDecode : Measure.map decodePlane Q = Measure.map Prod.fst J
+⊢ Measure.map ((fun e => centerValue e p s) ∘ Prod.fst) J = ℙ

@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N28_1RadialRepeat.noninjective_of_compact_domain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1RadialRepeat.ae_finite_repeat' depends on axioms: [propext, Classical.choice, Quot.sound]

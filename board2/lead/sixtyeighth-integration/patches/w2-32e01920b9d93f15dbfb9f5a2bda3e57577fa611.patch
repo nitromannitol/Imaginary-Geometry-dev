@@ -1,0 +1,197 @@
+commit 32e01920b9d93f15dbfb9f5a2bda3e57577fa611
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:26:08 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:26:08 2026 -0500
+
+    Prove Borel probe rerooting and normalized force and field identities.
+
+diff --git a/IGBlueprint/Lib/N62_4NormEmbedding.lean b/IGBlueprint/Lib/N62_4NormEmbedding.lean
+new file mode 100644
+index 0000000..b92007c
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4NormEmbedding.lean
+@@ -0,0 +1,58 @@
++import IGBlueprint.Lib.N7_1Norm
++
++set_option autoImplicit false
++noncomputable section
++open Set Finset
++open scoped Classical
++namespace IGBlueprint.Lib.N62_4
++open N7_1N
++open InteractingSLE.LP (amXL amClsL amPos amCls amWeight)
++
++/-- The actual normalized Steps word embeds into the amalgamated version
++of the seeded original word. Keep the exact two embeddings, so the same
++integrated evolution and field can be projected for the joint law. -/
++theorem norm_embeddings {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered) :
++    let W := N6_3.seeded w
++    let v := fw k w
++    ∃ (eL : Fin v.left.length ↪o Fin (Finset.univ.image W.xL).card)
++      (eR : Fin v.right.length ↪o Fin (Finset.univ.image W.xR).card),
++      (∀ i,amXL W.xL (eL i)=v.xL i) ∧ (∀ i,amPos W.xR (eR i)=v.xR i) ∧
++      (∀ i,amWeight (amClsL W.xL) W.ρL (eL i)=v.ρL i) ∧
++      (∀ i,amWeight (amCls W.xR) W.ρR (eR i)=v.ρR i) ∧
++      (∀ t,t∉range eL → amWeight (amClsL W.xL) W.ρL t=0) ∧
++      (∀ t,t∉range eR → amWeight (amCls W.xR) W.ρR t=0) := by
++  dsimp only
++  obtain ⟨LM,LW,LR,-⟩ := XL_facts hk hw
++  obtain ⟨RM,RW,RR,-⟩ := XR_facts hk hw
++  let W := N6_3.seeded w
++  have exL := N5_2.word_xL (N7_1H.stepsOf k w) k 0 0
++  have exR := N5_2.word_xR (N7_1H.stepsOf k w) k 0 0
++  have erL := N5_2.word_ρL (N7_1H.stepsOf k w) k 0 0
++  have erR := N5_2.word_ρR (N7_1H.stepsOf k w) k 0 0
++  have hlL := N5_2.word_left_length (N7_1H.stepsOf k w) k 0 0
++  have hlR := N5_2.word_right_length (N7_1H.stepsOf k w) k 0 0
++  have hyL : StrictAnti (fw k w).xL := fun i i' h => by
++    rw [exL]
++    exact InteractingSLE.Theorem14.GW0.flowLineXL_lt _ _ _ h
++  have hyR : StrictMono (fw k w).xR := fun i i' h => by
++    rw [exR]
++    exact InteractingSLE.Theorem14.GW0.flowLineXR_lt _ _ _ h
++  obtain ⟨eL,h1L,h2L,h3L⟩ := embL W.xL W.ρL (fw k w).xL (fw k w).ρL hyL
++    (fun i => by rw [exL]; exact LM _) (fun i => by rw [erL,exL]; exact LW _)
++    (fun j hj => by
++      obtain ⟨i,hi⟩ := LR j hj
++      refine ⟨Fin.cast hlL.symm i,?_⟩
++      rw [exL]
++      exact (congrArg (InteractingSLE.flowLineXL (w.heights k) (N7_1H.marksF w) 0)
++        (Fin.ext rfl)).trans hi)
++  obtain ⟨eR,h1R,h2R,h3R⟩ := embR W.xR W.ρR (fw k w).xR (fw k w).ρR hyR
++    (fun i => by rw [exR]; exact RM _) (fun i => by rw [erR,exR]; exact RW _)
++    (fun j hj => by
++      obtain ⟨i,hi⟩ := RR j hj
++      refine ⟨Fin.cast hlR.symm i,?_⟩
++      rw [exR]
++      exact (congrArg (InteractingSLE.flowLineXR (w.heights k) (N7_1H.marksF w) 0)
++        (Fin.ext rfl)).trans hi)
++  exact ⟨eL,eR,h1L,h1R,h2L,h2R,h3L,h3R⟩
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4NormFields.lean b/IGBlueprint/Lib/N62_4NormFields.lean
+new file mode 100644
+index 0000000..a59cc15
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4NormFields.lean
+@@ -0,0 +1,48 @@
++import InteractingSLE.Spec.Sec7.PhaseSel2
++import InteractingSLE.Spec.Supplement.FlowLocal
++import InteractingSLE.Spec.Coupling.CouplingThrough
++import InteractingSLE.Spec.Coupling.SafeEnergy
++import IGBlueprint.Lib.N2_3Couple
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory Filter Topology
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE QuantumZipper
++
++/-- The two harmonic extensions of finite step data that agree off the
++union of their marked sets agree throughout the actual upper half-plane. -/
++theorem bhe_eq_of_same_steps {b b' : ℝ → ℝ} {J J' : Set ℝ} (hJ : J.Finite) (hJ' : J'.Finite)
++    (hb : EqOn b b' (J∪J')ᶜ) {u u' : ℂ → ℝ}
++    (hu : IsBoundedHarmonicExtension b J u) (hu' : IsBoundedHarmonicExtension b' J' u') :
++    EqOn u' u H := by
++  have h₁ := RLC.isBoundedHarmonicExtension_mono (S' := J∪J') hu subset_union_left
++  have h₂ := RLC.isBoundedHarmonicExtension_mono (S' := J∪J') hu' subset_union_right
++  exact Impl.eqOn_of_isBoundedHarmonicExtension (hJ.union hJ') h₁
++    (Sec7.PhaseSel.isBoundedHarmonicExtension_congr_data h₂ fun x hx=>(hb hx).symm)
++
++/-- The distributional harmonic mean tests depend only on the actual
++upper-half-plane values. -/
++theorem integral_bhe_eq {u u' : ℂ → ℝ} (he : EqOn u' u H)
++    (φ : LQGMetric.TestOn upperHalfPlaneOpens) : ∫ z,u' z*φ z = ∫ z,u z*φ z := by
++  apply integral_congr_ae
++  filter_upwards with z
++  by_cases hz : z∈tsupport (φ : ℂ → ℝ)
++  · rw [he (Coupling.tsupport_subset_H φ hz)]
++  · simp [image_eq_zero_of_notMem_tsupport hz]
++
++/-- A stopped field mean with support disjoint from the actual hull is
++also determined by the upper-half-plane extension values. -/
++theorem integral_stopped_bhe_eq {k : ℝ} {u u' : ℂ → ℝ} (he : EqOn u' u H)
++    {W : ℝ → ℝ} {T : ℝ} (hT : 0≤T) (hW : ContinuousOn W (Icc 0 T))
++    (φ : LQGMetric.TestOn upperHalfPlaneOpens) (hdis : Disjoint (tsupport (φ : ℂ → ℝ)) (fwdHull W T)) :
++    ∫ z,couplingMean k W T u' z*φ z = ∫ z,couplingMean k W T u z*φ z := by
++  apply integral_congr_ae
++  filter_upwards with z
++  by_cases hz : z∈tsupport (φ : ℂ → ℝ)
++  · have hh := WFS.fwdMap_mem_H_of_notMem hT hW (Coupling.tsupport_subset_H φ hz)
++      (fun hk=>disjoint_left.1 hdis hz hk)
++    simp only [couplingMean,he hh]
++  · simp [image_eq_zero_of_notMem_tsupport hz]
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeGraph.lean b/IGBlueprint/Lib/N62_4ProbeGraph.lean
+new file mode 100644
+index 0000000..facb024
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeGraph.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N42_1RootCode
++import IGBlueprint.Lib.N5_3UniformGraph
++import IGBlueprint.Lib.N4_6FieldRandom
++import IGBlueprint.Lib.N5_2CenterField
++import IGBlueprint.Lib.N4_6RandomMap
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory Topology Complex
++
++namespace IGBlueprint.Lib.N62_4
++open N5_2L
++
++/-- The physical real root is a varying parameter of the field translation. -/
++def probeField (x : ℝ) (h : HField) := pullAdd hWin (fun z : ℂ => z+x) (fun _ => 0) h
++
++theorem measurable_probeField : Measurable fun p : ℝ × HField => probeField p.1 p.2 := by
++  classical
++  unfold probeField
++  apply N4_6FieldRandom.measurable_pullAdd_family (U := hWin) (V := hWin)
++    (F := fun (x : ℝ) (z : ℂ) => z+x) (G := fun (x : ℝ) (z : ℂ) => z-x)
++    (b := fun (_ : ℝ) (_ : ℂ) => 0)
++  · intro x
++    exact (differentiable_id.add_const _).differentiableOn
++  · intro x a ha b hb he
++    exact add_right_cancel he
++  · intro x z hz
++    exact add_real_mem hz x
++  · intro x
++    exact continuousOn_const
++  · intro x z hz
++    exact add_sub_cancel_right _ _
++  · intro z
++    by_cases hz : z ∈ QuantumZipper.H
++    · have he : {x : ℝ | z ∈ (fun a : ℂ => a+(x:ℂ)) '' points hWin} = univ := by
++        ext x
++        simp only [mem_setOf_eq,mem_univ,iff_true]
++        refine ⟨z-(x:ℂ),?_,sub_add_cancel _ _⟩
++        change z-(x:ℂ)∈QuantumZipper.H
++        simpa [sub_eq_add_neg] using add_real_mem hz (-x)
++      rw [he]
++      exact MeasurableSet.univ
++    · have he : {x : ℝ | z ∈ (fun a : ℂ => a+(x:ℂ)) '' points hWin} = ∅ := by
++        ext x
++        simp only [mem_setOf_eq,mem_empty_iff_false,iff_false]
++        rintro ⟨a,ha,rfl⟩
++        exact hz (add_real_mem ha x)
++      rw [he]
++      exact MeasurableSet.empty
++  · intro z
++    exact measurable_const.sub (Complex.continuous_ofReal.measurable)
++  · exact measurable_const
++
++/-- A single Borel probe graph in its centered half-plane, for all initial
++words and physical roots. -/
++def probeGraph (k : ℝ) (w : Word) (x : ℝ) (h : HField) : Curve :=
++  N5_3.uniformGraph ((k,N42_1RootCode.root k w x),probeField x h)
++
++theorem measurable_probeGraph (k : ℝ) :
++    Measurable fun p : (Word × ℝ) × HField => probeGraph k p.1.1 p.1.2 p.2 := by
++  exact N5_3.measurable_uniformGraph.comp
++    ((measurable_const.prodMk ((N42_1RootCode.measurable_root k).comp measurable_fst)).prodMk
++      (measurable_probeField.comp (measurable_fst.snd.prodMk measurable_snd)))
++
++end IGBlueprint.Lib.N62_4

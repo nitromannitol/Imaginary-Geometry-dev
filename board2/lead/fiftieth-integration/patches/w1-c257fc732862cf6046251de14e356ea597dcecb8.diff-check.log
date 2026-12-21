@@ -1,0 +1,7 @@
+c257fc732862cf6046251de14e356ea597dcecb8 Establish zero collision occupation, reciprocal integrability, and the local force identity.
+IGBlueprint/Lib/N21_3GapInv.lean:109: trailing whitespace.
++    rw [integral_sub hFi' hGint,sub_eq_zero] at hKey' 
+IGBlueprint/Lib/N21_3GapInv.lean:171: trailing whitespace.
++    exact hs.inv₀ (Real.sqrt_pos.2 hpos).ne' 
+IGBlueprint/Lib/N21_3SqrtBound.lean:56: trailing whitespace.
++  exact hmain' 

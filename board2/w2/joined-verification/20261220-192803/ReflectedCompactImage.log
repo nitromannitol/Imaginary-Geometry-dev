@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N59_2.reflected_chart_compact_image' depends on axioms: [propext, Classical.choice, Quot.sound]

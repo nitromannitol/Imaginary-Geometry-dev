@@ -1,0 +1,47 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:44:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:46:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (ω : Fld hWin), Complex.exp (Complex.I * ↑((id ω) φ)) ∂gffLaw hWin (w.mean k)
+in the target expression
+  ∫ (g : Fld hWin), Complex.exp (Complex.I * ↑(g φ)) ∂gffLaw hWin (w.mean k) = gaussCF c φ
+
+k : ℝ
+w : Word
+c : BoundaryWord
+hmean : EqOn (w.mean k) c.mean H
+φ : HTest
+hm : IsBoundedHarmonicExtension (w.heights k) w.marks (w.mean k)
+hi : LocallyIntegrableOn (w.mean k) (points hWin) ℙ
+hg : GFF (gffLaw hWin (w.mean k)) id (w.mean k)
+this : IsProbabilityMeasure (gffLaw hWin (w.mean k))
+⊢ ∫ (g : Fld hWin), Complex.exp (Complex.I * ↑(g φ)) ∂gffLaw hWin (w.mean k) = gaussCF c φ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:130:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:151:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:152:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:167:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry7/trial-root/IGBlueprint/Lib/N42_1ActiveClosedLaw.lean:52:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.exists_closed_active_given' does not depend on any axioms

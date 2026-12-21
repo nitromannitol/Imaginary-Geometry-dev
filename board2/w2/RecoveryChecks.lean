@@ -1,0 +1,7 @@
+import IGBlueprint.Lib.N25_5BankHarmonic
+import IGBlueprint.Lib.N25_5BankResidual
+#print axioms IGBlueprint.Lib.N25_5BankHarmonic.harmonicDist_sub_of_le
+#print axioms IGBlueprint.Lib.N25_5BankHarmonic.harmonic_bank_difference
+#print axioms IGBlueprint.Lib.N25_5BankResidual.injective_scaled_cis
+#print axioms IGBlueprint.Lib.N25_5BankResidual.residual_eval_aemeasurable
+#print axioms IGBlueprint.Lib.N25_5BankResidual.residual_aemeasurable

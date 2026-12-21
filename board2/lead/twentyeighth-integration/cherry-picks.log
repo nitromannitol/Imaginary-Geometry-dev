@@ -1,0 +1,16 @@
+[ig-lead 703e656c] Prove the normalized actual mean loss and measurable coefficient localization.
+ Date: Sun Dec 20 03:28:07 2026 -0500
+ 16 files changed, 1124 insertions(+), 29 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientAffineRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientBankLimit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCoefficientClip.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientImageAnchor.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientInitialAnchor.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientInitialLift.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientNormalizedLift.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPositiveCollar.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedBanks.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedMeanLoss.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientProtectedWinding.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSpatialWinding.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientWindingCollar.lean

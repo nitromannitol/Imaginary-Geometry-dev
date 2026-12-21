@@ -1,0 +1,7 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1FlowReadings.lean:79:57: error: Type mismatch: After simplification, term
+  hz0
+ has type
+  @Eq ℝ (extendFrom QuantumZipper.H (fwdMapInv W ↑T) ↑x).im 0
+but is expected to have type
+  @Eq ℝ z.im 0
+'IGBlueprint.Lib.N42_1FlowReadings.flow_readings' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

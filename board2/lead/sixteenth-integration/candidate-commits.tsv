@@ -1,0 +1,9 @@
+worker	commit	parent	files	subject
+w1	7c062241a5c6a0b96f09f926d09a3274259ee7a6	70a37f6a11dc3a0f80a599552c8be2254968d52a	12	Establish deterministic plane restart consistency and whole-plane window marginal uniqueness.
+w1	7df445ac982b39ceac209abc35125f359b54c9a6	7c062241a5c6a0b96f09f926d09a3274259ee7a6	7	Construct the compatible whole-plane field and disk cut coupling with continuous radial sealed means.
+w1	2f20cdcfca7796bbd1da6dfaef8a83f4979864fa	7df445ac982b39ceac209abc35125f359b54c9a6	6	Verify whole exterior agreement and the disk kernel at countably specified record stops.
+w2	ed39b039fb5e544456682213e086a1972309fc2c	f99bb6f18f056f09f4c489b2754fc3fb909d7ee4	9	Identify actual protected restart means with pointwise and tested stochastic integrals
+w2	6b0e5134f8df65ef67137d4c937f98039a0bc5b3	ed39b039fb5e544456682213e086a1972309fc2c	11	Prove the full localized clock transport and frozen point-loss integral limits
+w3	8a282c8b2b4382d576cd3954b749a6125d674d3d	c6bdfebdcee0fd32e1c887cf7c1ed1f0d8e15660	2	Read actual half-path hull geometry and its hydrodynamic asymptotics
+w3	84090704692db63f475a715152f448e9f46601c6	8a282c8b2b4382d576cd3954b749a6125d674d3d	2	Calibrate the actual derivative argument and recover the force mean moment
+w3	bf573d9dbd28f3ce978e8ce350de6bfd2041bd19	84090704692db63f475a715152f448e9f46601c6	2	Recover adapted prefix geometry and characterize surviving test lifetimes

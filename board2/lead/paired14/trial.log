@@ -1,0 +1,15 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 114G, need 20G) 01:18Z
+lq: slot 3 01:18Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-011810-3642643-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean:393:4: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean:501:10: error(lean.unknownIdentifier): Unknown constant `differentiableAt_const.mul`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean:531:43: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑v
+in the target expression
+  pt v ∈ U
+
+f : SphereMap

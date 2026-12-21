@@ -1,0 +1,409 @@
+commit 7643d17a65fd7f8b849c774543cdb9d9d0c4ffcd
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 23:38:55 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 23:38:55 2026 -0500
+
+    Complete the common corridor field coupling and preserve the matched launch data.
+
+diff --git a/IGBlueprint/Lib/N5_4CommonFields.lean b/IGBlueprint/Lib/N5_4CommonFields.lean
+new file mode 100644
+index 0000000..5048cae
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_4CommonFields.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N14_1CommonObservation
++import IGBlueprint.Lib.N4_1Meas
++import IGBlueprint.Lib.N15_6
++import IGBlueprint.Lib.N7_1Field
++import LQGMetric.Field.StandardBorelRange
++
++/-! Complete the common corridor observation with each actual exterior
++law and read both full-field graph paths. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++namespace IGBlueprint.Lib.N5_4
++
++/-- Complete the reference observation by the original conditional exterior
++law. The exact reference full field law and AC original field law are retained. -/
++theorem common_corridor_fields {k : ℝ} {w v : Word} {O : Window}
++    {f : ℂ → ℂ} {a : ℂ → ℝ} (hO : points O ⊆ H)
++    (hf : DifferentiableOn ℂ f H) (hi : InjOn f H) (hm : MapsTo f H H)
++    (ha : Lift H f a)
++    (he : Equivalent ((w.field k).map (coordField O f a (chi k)))
++      ((v.field k).map (restrictField O))) :
++    ∃ P : Measure (HField × HField), IsProbabilityMeasure P ∧
++      P.map Prod.fst = v.field k ∧ P.map Prod.snd ≪ w.field k ∧
++      ∀ᵐ z ∂P, restrictField O z.1 = coordField O f a (chi k) z.2 := by
++  haveI := N7_1F.isProb_word k v
++  haveI := N7_1F.isProb_word k w
++  have hR : Measurable (restrictField (U := hWin) O) := N25_2.measurable_restrictField hO
++  have hC : Measurable (coordField O f a (chi k) : HField → Fld O) := by
++    exact N4_1.measurable_pullAdd (hf.mono hO) (hi.mono hO) (hm.mono hO subset_rfl)
++      (fun z hz => (ha.2 z (hO hz)).1) (continuousOn_const.mul (ha.1.mono hO))
++  exact N14_1.exists_common_observation (v.field k) (w.field k)
++    (restrictField O) hR (coordField O f a (chi k)) hC he.2
++
++/-- The pair of actual graph paths on a full-field comparison has
++the exact reference chordal law and an AC original chordal law. -/
++theorem corridor_graph_marginals {k : ℝ} (hk : 0 < k) {w v : Word}
++    (hw : w.ordered) (hv : v.ordered) {P : Measure (HField × HField)}
++    (hP₁ : P.map Prod.fst = v.field k) (hP₂ : P.map Prod.snd ≪ w.field k) :
++    let G := fun z : HField × HField => (graphPath k v z.1,graphPath k w z.2)
++    (P.map G).map Prod.fst = chordal k v ∧ (P.map G).map Prod.snd ≪ chordal k w := by
++  intro G
++  have hvG := (N15_6.fieldGraph_graphPath hk hv).1
++  have hwG := (N15_6.fieldGraph_graphPath hk hw).1
++  have hG : Measurable G := (hvG.comp measurable_fst).prodMk (hwG.comp measurable_snd)
++  constructor
++  · rw [Measure.map_map measurable_fst hG]
++    change P.map (graphPath k v ∘ Prod.fst) = _
++    rw [← Measure.map_map hvG measurable_fst,hP₁]
++    exact (N15_6.hasLawOn_graphPath hk hv).2
++  · rw [Measure.map_map measurable_snd hG]
++    change P.map (graphPath k w ∘ Prod.snd) ≪ _
++    rw [← Measure.map_map hwG measurable_snd,← (N15_6.hasLawOn_graphPath hk hw).2]
++    exact hP₂.map hwG
++
++end IGBlueprint.Lib.N5_4
+diff --git a/IGBlueprint/Lib/N5_4FieldPrefixTransfer.lean b/IGBlueprint/Lib/N5_4FieldPrefixTransfer.lean
+new file mode 100644
+index 0000000..fd776b9
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_4FieldPrefixTransfer.lean
+@@ -0,0 +1,48 @@
++import IGBlueprint.Lib.N5_4CommonFields
++import IGBlueprint.Lib.N5_4PrefixTransfer
++
++/-! The actual full-field pair determines its chordal graph marginals
++and transfers positive landing from a proper-prefix comparison. -/
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N5_4
++
++/-- With the proper-prefix comparison on the completed fields, the
++original graph path has positive probability of direct confinement. -/
++theorem positive_of_field_prefixes {k : ℝ} (hk : 0 < k) {w v : Word}
++    (hw : w.ordered) (hv : v.ordered) {P : Measure (HField × HField)}
++    (hP₁ : P.map Prod.fst = v.field k) (hP₂ : P.map Prod.snd ≪ w.field k)
++    {K A : Set Sph} {L J : Set ℝ} {T U : Region} {F : SphereMap}
++    (hK : IsCompact K) (hKn : K.Nonempty) (hKL : K ⊆ realPt '' L)
++    (hKhalf : K ⊆ closure half) (hA : IsClosed A)
++    (hL : 0 ∉ L) (hJ : 0 ∉ J)
++    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
++    (hF0 : F (pt 0) = pt 0) (hFH : MapsTo F half half)
++    (hFT : F '' closure half ⊆ T) (hKJ : F '' K ⊆ realPt '' J)
++    (hpos : Positive (chordal k v) {c | CLQ K A ∅ c})
++    (hpre : ∀ᵐ z ∂P, CLQ K A ∅ (graphPath k v z.1) →
++      ∀ t ∈ Ioc (0 : ℝ) 1, ((graphPath k v z.1).map F).run t ∈ F '' K →
++        ((graphPath k v z.1).map F).run '' Ioo 0 t ⊆ half →
++        ∃ u : ℕ → ℝ, Tendsto u atTop (𝓝 t) ∧
++          (∀ n, u n ∈ Ioo 0 t ∧
++            (((graphPath k v z.1).map F).part 0 (u n)).Prefix (graphPath k w z.2))) :
++    Positive (chordal k w) {c | ConfinedLanding c J T U True} := by
++  have hvG := (N15_6.fieldGraph_graphPath hk hv).1
++  have hwG := (N15_6.fieldGraph_graphPath hk hw).1
++  have hμ : P.map (graphPath k v ∘ Prod.fst) = chordal k v := by
++    rw [← Measure.map_map hvG measurable_fst,hP₁]
++    exact (N15_6.hasLawOn_graphPath hk hv).2
++  have hν : P.map (graphPath k w ∘ Prod.snd) ≪ chordal k w := by
++    rw [← Measure.map_map hwG measurable_snd,← (N15_6.hasLawOn_graphPath hk hw).2]
++    exact hP₂.map hwG
++  have hgeom : ∀ᵐ c ∂chordal k v, c.start = pt 0 ∧ c.trace ⊆ closure half := by
++    simpa only [realPt,Complex.ofReal_zero] using
++      (N4_3Start.ae_start hk hv (PathMeasurable.aemeasurable_path hk hv)).and (N3_2.ae_trace hk hv)
++  exact positive_of_measurable_prefixes (hvG.comp measurable_fst) (hwG.comp measurable_snd)
++    hμ hν hK hKn hKL hKhalf hA hL hJ hFc hFi hF0 hFH hFT hKJ hpos hgeom hpre
++
++
++end IGBlueprint.Lib.N5_4
+diff --git a/IGBlueprint/Lib/N5_4LaunchValid.lean b/IGBlueprint/Lib/N5_4LaunchValid.lean
+new file mode 100644
+index 0000000..162564f
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_4LaunchValid.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.N5_4PreparedCorridor
++import IGBlueprint.Lib.N4_6
++
++/-! A proper cap within the launch collar of the prepared corridor
++has two valid, matched actual launches in the same coordinates. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N5_4
++
++theorem chart_launch_valid {e : ℝ} {w : Word} {N : Nest}
++    (hN : N.valid) (hw : w.ready)
++    {F : SphereMap} {a : ℂ → ℝ}
++    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
++    (hF0 : F (pt 0) = pt 0) (hm : MapsTo F half half)
++    (hfp : pole ∉ F '' closure half)
++    (hd : DifferentiableOn ℂ (localCoord F) H) (ha : Lift H (localCoord F) a)
++    (hflat : N.outer.flat ⊆ Ioo (-e) e)
++    (hreal : ∀ t ∈ Ioo (-e) e, F (realPt t) = realPt (localCoord F t).re)
++    (hmono : StrictMonoOn (fun t : ℝ => (localCoord F t).re) (Ioo (-e) e)) :
++    (⟨w,F,a⟩ : Launch).valid N := by
++  have hsub := N4_1.inside_le_hWin hN.2.2.1
++  have hH : onSphere N.outer.inside ⊆ half := image_mono hsub
++  have hcl := closure_mono hH
++  refine ⟨hw,hF0,hFc.mono hcl,hFi.mono hcl,hm.mono hH subset_rfl,
++    fun h => hfp ((image_mono hcl) h),hd.mono hsub,
++    ⟨ha.1.mono hsub,fun z hz => ha.2 z (hsub hz)⟩,hmono.mono hflat,?_⟩
++  exact fun t ht => hreal t (hflat ht)
++
++theorem valid_matched_corridor_launch {k e : ℝ} {w v : Word} {N : Nest}
++    (hN : N.valid) (hw : w.ready) (hv : v.ready)
++    {F : SphereMap} {a : ℂ → ℝ}
++    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
++    (hF0 : F (pt 0) = pt 0) (hm : MapsTo F half half)
++    (hfp : pole ∉ F '' closure half)
++    (hd : DifferentiableOn ℂ (localCoord F) H) (ha : Lift H (localCoord F) a)
++    (hflat : N.outer.flat ⊆ Ioo (-e) e)
++    (hreal : ∀ t ∈ Ioo (-e) e, F (realPt t) = realPt (localCoord F t).re)
++    (hmono : StrictMonoOn (fun t : ℝ => (localCoord F t).re) (Ioo (-e) e))
++    (harg : ∀ t ∈ Ioo (-e) e, Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0))
++    (hmatch : ∀ t ∈ Ioo (-e) e, t ≠ 0 →
++      (localCoord F t).re ∉ w.marks ∧ t ∉ v.marks ∧
++      w.heights k (localCoord F t).re = v.heights k t) :
++    let A : Launch := ⟨w,F,a⟩
++    let B := N4_6.idLaunch v
++    A.valid N ∧ B.valid N ∧ A.matchesOn N k B := by
++  intro A B
++  have hsub := N4_1.inside_le_hWin hN.2.2.1
++  have hH : onSphere N.outer.inside ⊆ half := image_mono hsub
++  have hcl := closure_mono hH
++  have hwall (t : ℝ) : A.wall t = (localCoord F t).re := rfl
++  have hA : A.valid N :=
++    chart_launch_valid hN hw hFc hFi hF0 hm hfp hd ha hflat hreal hmono
++  refine ⟨hA,N4_6.idLaunch_valid hN hv,?_⟩
++  intro t ht
++  have hte := hflat (Ioo_subset_Icc_self ht)
++  have hBwall : B.wall t = t := rfl
++  have ha' : Tendsto A.arg (𝓝[points N.outer.inside] (t : ℂ)) (𝓝 0) :=
++    (harg _ hte).mono_left (nhdsWithin_mono _ hsub)
++  refine ⟨?_,⟨0,ha',tendsto_const_nhds⟩,?_⟩
++  · rw [hwall,hBwall]
++    by_cases h0 : t = 0
++    · subst t
++      have hf0 : (localCoord F (0:ℝ)).re = 0 := congrArg (Complex.re ∘ value) hF0
++      rw [hf0]
++      simp [Word.marks,InteractingSLE.forceJumpSet]
++    · obtain ⟨hw0,hv0,-⟩ := hmatch t hte h0
++      exact ⟨fun h => (hw0 h).elim,fun h => (hv0 h).elim⟩
++  · rw [hwall,hBwall]
++    intro hn
++    have ht0 : t ≠ 0 := by
++      intro h
++      subst t
++      have hf0 : (localCoord F (0:ℝ)).re = 0 := congrArg (Complex.re ∘ value) hF0
++      exact hn (hf0.symm ▸ (by simp [Word.marks,InteractingSLE.forceJumpSet] : 0 ∈ w.marks))
++    exact (hmatch t hte ht0).2.2
++
++end IGBlueprint.Lib.N5_4
+diff --git a/IGBlueprint/Lib/N5_4PrefixTransfer.lean b/IGBlueprint/Lib/N5_4PrefixTransfer.lean
+index 82f63e8..07f1616 100644
+--- a/IGBlueprint/Lib/N5_4PrefixTransfer.lean
++++ b/IGBlueprint/Lib/N5_4PrefixTransfer.lean
+@@ -11,8 +11,10 @@ open Set Filter Topology MeasureTheory
+ 
+ namespace IGBlueprint.Lib.N5_4
+ 
+-theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve × Curve)}
+-    (hμ : P.map Prod.fst = μ) (hν : P.map Prod.snd ≪ ν)
++theorem positive_of_measurable_prefixes {Ω : Type} [MeasurableSpace Ω]
++    {μ ν : Measure Curve} {P : Measure Ω} {C D : Ω → Curve}
++    (hC : Measurable C) (hD : Measurable D)
++    (hμ : P.map C = μ) (hν : P.map D ≪ ν)
+     {K A : Set Sph} {L J : Set ℝ} {T U : Region} {F : SphereMap}
+     (hK : IsCompact K) (hKn : K.Nonempty) (hKL : K ⊆ realPt '' L)
+     (hKhalf : K ⊆ closure half) (hA : IsClosed A)
+@@ -23,11 +25,11 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
+     (hKJ : F '' K ⊆ realPt '' J)
+     (hpos : Positive μ {c | CLQ K A ∅ c})
+     (hgeom : ∀ᵐ c ∂μ, c.start = pt 0 ∧ c.trace ⊆ closure half)
+-    (hpre : ∀ᵐ z ∂P, CLQ K A ∅ z.1 →
+-      ∀ t ∈ Ioc (0 : ℝ) 1, (z.1.map F).run t ∈ F '' K →
+-        (z.1.map F).run '' Ioo 0 t ⊆ half →
++    (hpre : ∀ᵐ z ∂P, CLQ K A ∅ (C z) →
++      ∀ t ∈ Ioc (0 : ℝ) 1, ((C z).map F).run t ∈ F '' K →
++        ((C z).map F).run '' Ioo 0 t ⊆ half →
+         ∃ u : ℕ → ℝ, Tendsto u atTop (𝓝 t) ∧
+-          (∀ n, u n ∈ Ioo 0 t ∧ ((z.1.map F).part 0 (u n)).Prefix z.2)) :
++          (∀ n, u n ∈ Ioo 0 t ∧ (((C z).map F).part 0 (u n)).Prefix (D z))) :
+     Positive ν {c | ConfinedLanding c J T U True} := by
+   let K' := F '' K
+   let FT := F '' closure half
+@@ -58,9 +60,9 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
+   let S' := {c : Curve | CLQ K' FT ∅ c}
+   have hSm : MeasurableSet S := measurableSet_CLQ K A ∅ hA
+   have hS'm : MeasurableSet S' := measurableSet_CLQ K' FT ∅ hFTc.isClosed
+-  have hgeomP := ae_of_ae_map (μ := P) measurable_fst.aemeasurable
++  have hgeomP := ae_of_ae_map (μ := P) hC.aemeasurable
+     (by rw [hμ]; exact hgeom)
+-  have himp : Prod.fst ⁻¹' S ≤ᵐ[P] Prod.snd ⁻¹' S' := by
++  have himp : C ⁻¹' S ≤ᵐ[P] D ⁻¹' S' := by
+     filter_upwards [hgeomP,hpre] with z hz hpr hS
+     obtain ⟨t,ht,hland,hT,-,hdir⟩ := map_direct_landing hz.2 hz.1 hFc hFi hFH
+       (subset_rfl : F '' closure half ⊆ FT) hL₀ hFJ₀
+@@ -73,17 +75,17 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
+         rw [← he]
+         by_contra hn
+         exact hu v hv hn)
+-    have hland' : (z.1.map F).run t ∈ K' := by
++    have hland' : ((C z).map F).run t ∈ K' := by
+       obtain ⟨x,hx,he⟩ := hland
+       rw [← he]
+       exact hx
+-    have hstart : (z.1.map F).start = pt 0 := by
++    have hstart : ((C z).map F).start = pt 0 := by
+       rw [N17_2Chart.map_eq isClosed_closure.isCompact hz.2 hFc,N4_3Rep.start_ofRaw]
+-      change F (z.1.rep 0) = pt 0
+-      rw [← N1_2.run_eq_rep z.1 (0:unitInterval)]
++      change F ((C z).rep 0) = pt 0
++      rw [← N1_2.run_eq_rep (C z) (0:unitInterval)]
+       exact (congrArg F hz.1).trans hF0
+-    have hne : (z.1.map F).run 0 ≠ (z.1.map F).run t := by
+-      rw [show (z.1.map F).run 0 = pt 0 from hstart]
++    have hne : ((C z).map F).run 0 ≠ ((C z).map F).run t := by
++      rw [show ((C z).map F).run 0 = pt 0 from hstart]
+       intro he
+       obtain ⟨x,hx,hxe⟩ := hland
+       exact hJ₀ (Complex.ofReal_injective (OnePoint.coe_injective (hxe.trans he.symm)) ▸ hx)
+@@ -92,12 +94,12 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
+     exact clq_of (by rintro _ ⟨x,hx,rfl⟩; exact hx) subset_rfl subset_rfl isOpen_empty hconf
+   obtain ⟨B,hBm,hBS,hBp⟩ := hpos
+   have hSp : 0 < μ S := hBp.trans_le (measure_mono hBS)
+-  have hS'P : 0 < P (Prod.snd ⁻¹' S') := by
++  have hS'P : 0 < P (D ⁻¹' S') := by
+     have hle := measure_mono_ae himp
+-    rw [← Measure.map_apply measurable_fst hSm,hμ] at hle
++    rw [← Measure.map_apply hC hSm,hμ] at hle
+     exact hSp.trans_le hle
+   have hS'ν : 0 < ν S' := by
+-    rw [← Measure.map_apply measurable_snd hS'm] at hS'P
++    rw [← Measure.map_apply hD hS'm] at hS'P
+     exact pos_iff_ne_zero.2 fun h0 => hS'P.ne' (hν h0)
+   refine ⟨S',hS'm,fun c hc => ?_,hS'ν⟩
+   obtain ⟨t,ht,hl,htrace,hreal,-⟩ := confinedLanding_of_clq hK'.isClosed
+@@ -111,4 +113,25 @@ theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve
+   rw [← he]
+   exact hdirect s hs
+ 
++theorem positive_of_coupled_prefixes {μ ν : Measure Curve} {P : Measure (Curve × Curve)}
++    (hμ : P.map Prod.fst = μ) (hν : P.map Prod.snd ≪ ν)
++    {K A : Set Sph} {L J : Set ℝ} {T U : Region} {F : SphereMap}
++    (hK : IsCompact K) (hKn : K.Nonempty) (hKL : K ⊆ realPt '' L)
++    (hKhalf : K ⊆ closure half) (hA : IsClosed A)
++    (hL : 0 ∉ L) (hJ : 0 ∉ J)
++    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
++    (hF0 : F (pt 0) = pt 0) (hFH : MapsTo F half half)
++    (hFT : F '' closure half ⊆ T)
++    (hKJ : F '' K ⊆ realPt '' J)
++    (hpos : Positive μ {c | CLQ K A ∅ c})
++    (hgeom : ∀ᵐ c ∂μ, c.start = pt 0 ∧ c.trace ⊆ closure half)
++    (hpre : ∀ᵐ z ∂P, CLQ K A ∅ z.1 →
++      ∀ t ∈ Ioc (0 : ℝ) 1, (z.1.map F).run t ∈ F '' K →
++        (z.1.map F).run '' Ioo 0 t ⊆ half →
++        ∃ u : ℕ → ℝ, Tendsto u atTop (𝓝 t) ∧
++          (∀ n, u n ∈ Ioo 0 t ∧ ((z.1.map F).part 0 (u n)).Prefix z.2)) :
++    Positive ν {c | ConfinedLanding c J T U True} :=
++  positive_of_measurable_prefixes measurable_fst measurable_snd hμ hν hK hKn hKL
++    hKhalf hA hL hJ hFc hFi hF0 hFH hFT hKJ hpos hgeom hpre
++
+ end IGBlueprint.Lib.N5_4
+diff --git a/IGBlueprint/Lib/N5_4PreparedCorridor.lean b/IGBlueprint/Lib/N5_4PreparedCorridor.lean
+index c88753e..e3d5a80 100644
+--- a/IGBlueprint/Lib/N5_4PreparedCorridor.lean
++++ b/IGBlueprint/Lib/N5_4PreparedCorridor.lean
+@@ -11,20 +11,26 @@ open SupercriticalConformalCovariance (IsConformalBijection)
+ 
+ namespace IGBlueprint.Lib.N5_4
+ 
+-theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
++theorem prepare_unforced_corridor_with_launch {k r x : ℝ} {w : Word} {J : Set ℝ}
+     (hk : flowing k) (hw : w.ready) (hu : ∀ s, w.cum s 0 = 0)
+     (hJ : OpenReading w .right J r) (hmarks : Disjoint J w.marks)
+     (hr : r ∈ Ioo (crit k) (avoid k)) (hx : x ∈ J)
+     {c : Curve} {T : Region} (hc : Crosscut half c) (h0 : c.start = pt 0)
+     (h1 : c.finish = realPt x) (hT : IsOpen T) (ht : c.trace ⊆ T) :
+     ∃ (U : Set ℂ) (F : SphereMap) (b e : ℝ) (a : ℂ → ℝ) (n : ℕ),
+-      IsOpen U ∧ U ⊆ H ∧ 0 < b ∧ 0 < e ∧ e < b/2 ∧
++      IsOpen U ∧ U ⊆ H ∧ 0 < b ∧ 0 < e ∧ e < b/4 ∧
+       ContinuousOn F (closure half) ∧ InjOn F (closure half) ∧
+       F '' closure half = pt '' closure U ∧ F '' closure half ⊆ T ∧
+       F (pt 0) = pt 0 ∧ F (realPt b) = realPt x ∧
+       IsConformalBijection (localCoord F) H U ∧ MapsTo F half half ∧
+       Lift H (localCoord F) a ∧
+       MapsTo F (realPt '' Icc (b-e/2) (b+e/2)) (realPt '' J) ∧
++      (∀ t ∈ Ioo (-e) e, F (realPt t) = realPt ((localCoord F t).re)) ∧
++      StrictMonoOn (fun t : ℝ => (localCoord F t).re) (Ioo (-e) e) ∧
++      (∀ t ∈ Ioo (-e) e, Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0)) ∧
++      (∀ t ∈ Ioo (-e) e, t ≠ 0 →
++        (localCoord F t).re ∉ w.marks ∧ t ∉ (Word.one .right (b/2) r).marks ∧
++        w.heights k (localCoord F t).re = (Word.one .right (b/2) r).heights k t) ∧
+       let I := Ioo (-e) e ∪ Ioo (b-e) (b+e)
+       let K := realPt '' Icc (b-e/2) (b+e/2)
+       Positive (chordal k (.one .right (b/2) r)) {c | CLQ K (pt '' innerRecord I n) ∅ c} ∧
+@@ -98,6 +104,7 @@ theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
+   have he1 : e < e₁ := by dsimp [e]; linarith [min_le_right e₀ e₁]
+   have hed : e < d := he0.trans he₀d
+   have heb : e < b/2 := he0.trans he₀b
++  have heb4 : e < b/4 := by dsimp [e]; linarith [min_le_left e₀ e₁]
+   have hsub₀ : Ioo (-e) e ⊆ Ioo (-d) d := Ioo_subset_Ioo (by linarith) hed.le
+   have hsub₁ : Ioo (b-e) (b+e) ⊆ Ioo (b-d) (b+d) :=
+     Ioo_subset_Ioo (by linarith) (by linarith)
+@@ -109,8 +116,9 @@ theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
+     (fun t ht => ht.elim (fun h => hfr₀ t (hsub₀ h)) (fun h => hfr₁ t (hsub₁ h)))
+     (fun t ht => ht.elim (fun h => ha₀ t (hsub₀ h)) (fun h => ha₁ t (hsub₁ h)))
+     (fun t ht => hmatch t (hsub ht))
+-  refine ⟨U,F,b,e,a,n,hUo,hUH,hb,he,heb,hFc,hFi,hFim,hFim.symm ▸ hUT,hF0,hFb,
+-    hF,?_,ha,?_,hpos,hequiv⟩
++  refine ⟨U,F,b,e,a,n,hUo,hUH,hb,he,heb4,hFc,hFi,hFim,hFim.symm ▸ hUT,hF0,hFb,
++    hF,?_,ha,?_,?_,hmono₀.mono hsub₀,fun t ht => ha₀ t (hsub₀ ht),
++    fun t ht => hmatch t (hsub (Or.inl ht)),hpos,hequiv⟩
+   · rintro _ ⟨z,hz,rfl⟩
+     rw [hfin z (show 0 < z.im from hz).le]
+     exact mem_image_of_mem pt (hm hz)
+@@ -119,5 +127,32 @@ theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
+     have htJ : (localCoord F t).re ∈ J := he₁' (by rw [Real.dist_eq,abs_lt]; constructor <;> linarith [ht.1,ht.2,he1])
+     rw [hreal₁ t (hsub₁ ht')]
+     exact ⟨_,htJ,rfl⟩
++  · intro t ht
++    exact hreal₀ t (hsub₀ ht)
++
++theorem prepare_unforced_corridor {k r x : ℝ} {w : Word} {J : Set ℝ}
++    (hk : flowing k) (hw : w.ready) (hu : ∀ s, w.cum s 0 = 0)
++    (hJ : OpenReading w .right J r) (hmarks : Disjoint J w.marks)
++    (hr : r ∈ Ioo (crit k) (avoid k)) (hx : x ∈ J)
++    {c : Curve} {T : Region} (hc : Crosscut half c) (h0 : c.start = pt 0)
++    (h1 : c.finish = realPt x) (hT : IsOpen T) (ht : c.trace ⊆ T) :
++    ∃ (U : Set ℂ) (F : SphereMap) (b e : ℝ) (a : ℂ → ℝ) (n : ℕ),
++      IsOpen U ∧ U ⊆ H ∧ 0 < b ∧ 0 < e ∧ e < b/2 ∧
++      ContinuousOn F (closure half) ∧ InjOn F (closure half) ∧
++      F '' closure half = pt '' closure U ∧ F '' closure half ⊆ T ∧
++      F (pt 0) = pt 0 ∧ F (realPt b) = realPt x ∧
++      IsConformalBijection (localCoord F) H U ∧ MapsTo F half half ∧
++      Lift H (localCoord F) a ∧
++      MapsTo F (realPt '' Icc (b-e/2) (b+e/2)) (realPt '' J) ∧
++      let I := Ioo (-e) e ∪ Ioo (b-e) (b+e)
++      let K := realPt '' Icc (b-e/2) (b+e/2)
++      Positive (chordal k (.one .right (b/2) r)) {c | CLQ K (pt '' innerRecord I n) ∅ c} ∧
++      Equivalent ((w.field k).map (coordField (observation I n) (localCoord F) a (chi k)))
++        (((Word.one .right (b/2) r).field k).map (restrictField (observation I n))) := by
++  obtain ⟨U,F,b,e,a,n,hUo,hUH,hb,he,heb,hFc,hFi,hFim,hFT,hF0,hFb,
++    hF,hFH,ha,hFJ,-,-,-,-,hpos,hequiv⟩ :=
++    prepare_unforced_corridor_with_launch hk hw hu hJ hmarks hr hx hc h0 h1 hT ht
++  exact ⟨U,F,b,e,a,n,hUo,hUH,hb,he,by linarith,hFc,hFi,hFim,hFT,hF0,hFb,
++    hF,hFH,ha,hFJ,hpos,hequiv⟩
+ 
+ end IGBlueprint.Lib.N5_4

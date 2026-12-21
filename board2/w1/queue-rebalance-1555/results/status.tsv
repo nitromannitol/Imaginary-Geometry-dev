@@ -1,0 +1,7 @@
+ActualGroup	PASS
+Audit-N22_1CollarMarginalAC	PASS
+N22_1DeterministicSeamBaselineDraft	FAIL
+N22_1ProperExteriorGlueExplicitDraft	PASS
+N22_1PlaneExteriorGlueExplicitDraft	PASS
+N22_1FieldBracketMartingalesFinalDraft	FAIL
+N22_1ExitSeamSetupFixedDraft	PASS

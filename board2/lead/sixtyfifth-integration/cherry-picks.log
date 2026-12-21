@@ -1,0 +1,64 @@
+[ig-lead c0edc474] Prove exterior energy approximation and grounded correction limits
+ Date: Sun Dec 20 15:16:32 2026 -0500
+ 3 files changed, 234 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorEnergyApprox.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundSourceSupport.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundedCorrectionLimit.lean
+[ig-lead 39fe71c0] Construct conditional Gaussian fibers and glue fields
+ Date: Sun Dec 20 15:16:34 2026 -0500
+ 4 files changed, 238 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CandidateFiber.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CommonFieldGiven.lean
+ create mode 100644 IGBlueprint/Lib/N22_1FiberMean.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GlueConditional.lean
+[ig-lead 514b65c3] Recover stopped charts and real innovations on center slabs
+ Date: Sun Dec 20 15:16:35 2026 -0500
+ 4 files changed, 459 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CenterSlabGiven.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RealInnovation.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RelativeChartAppend.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RelativeChartRead.lean
+[ig-lead c4a7bb04] Couple the completed gap process with its stationary kernel
+ Date: Sun Dec 20 15:21:29 2026 -0500
+ 2 files changed, 160 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1StationaryCoupling.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StationaryGapKernel.lean
+[ig-lead 6382a22d] Prove buffered exit geometry and the scalar seam weight identity
+ Date: Sun Dec 20 15:21:31 2026 -0500
+ 5 files changed, 316 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ExitSeamWindows.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorMeanCut.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenSigmaPush.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamScalar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SplitScalarReaderGeneral.lean
+[ig-lead b9846226] Prove killed collar equivalence and recover the ambient mean
+ Date: Sun Dec 20 15:29:10 2026 -0500
+ 3 files changed, 231 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AmbientCollarEquiv.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorEnergyRep.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReverseMeanPatch.lean
+[ig-lead 12058e44] Recover real innovations and retained resampling observations
+ Date: Sun Dec 20 15:29:12 2026 -0500
+ 2 files changed, 87 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedDifferenceStep.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ResampleRetainsObservation.lean
+[ig-lead 2c235a81] Prove positive conditional landing in the actual physical corridor.
+ Date: Sun Dec 20 15:15:26 2026 -0500
+ 1 file changed, 210 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N15_4StoppedLanding.lean
+[ig-lead 84279ca1] Prove node 15.4 by transferring the actual compact boundary hit.
+ Date: Sun Dec 20 15:26:01 2026 -0500
+ 3 files changed, 230 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N15_4ActualTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N15_4Complete.lean
+[ig-lead 7a2ba852] Prove that two good stages read through a matched chart up to fresh interior stops give the interior comparison hypotheses.
+ Date: Sun Dec 20 15:15:36 2026 -0500
+ 1 file changed, 115 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntChart.lean
+[ig-lead e1ecd1d4] Generalize the interior stage bridge to stages with finite lifetimes through global prefix extensions.
+ Date: Sun Dec 20 15:29:36 2026 -0500
+ 1 file changed, 49 insertions(+), 38 deletions(-)
+[ig-lead 68022455] Prove that before its lifetime a stage swallows a positive point only by visiting beyond it, giving a live anchor for matched traces.
+ Date: Sun Dec 20 15:29:36 2026 -0500
+ 1 file changed, 113 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntAnchor.lean

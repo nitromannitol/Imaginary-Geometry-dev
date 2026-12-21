@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ResampleRetainsObservation
+#print axioms IGBlueprint.Lib.N22_1.resample_retains_observation

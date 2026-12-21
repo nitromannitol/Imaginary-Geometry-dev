@@ -1,0 +1,3 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1SurvivingMarks.lean:44:35: error(lean.unknownIdentifier): Unknown identifier `rightImg`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/lead-sources/N42_1SurvivingMarks.lean:57:35: error(lean.unknownIdentifier): Unknown identifier `rightImg`
+'IGBlueprint.Lib.N42_1SurvivingMarks.marked_image' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,185 @@
+commit 6511c142cfaf8c5e0e409a6d7c7e79d5accb3dd8
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 04:33:36 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 04:33:36 2026 -0500
+
+    Read sampled force-word martingale with both support-end weights
+
+diff --git a/IGBlueprint/Lib/N29_4ForceWordRead.lean b/IGBlueprint/Lib/N29_4ForceWordRead.lean
+new file mode 100644
+index 00000000..c910aaff
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ForceWordRead.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N29_4LocalDriven
++import IGBlueprint.Lib.N29_4ActualClockModel
++import InteractingSLE.Spec.Sec2.T26PvLevy
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito InteractingSLE.MartChar
++open InteractingSLE.Sec7.PocketTraversal InteractingSLE.MartChar.RealFlow
++
++/-- Include the side support end at index zero, with the source word
++retained in its original order after that index. -/
++def augX (w : Word) (s : Side) : Fin ((w.atSide s).length+1) → ℝ :=
++  Fin.cases 0 (fun i => ((w.atSide s).get i).1)
++
++def augRho (w : Word) (s : Side) (e : ℝ) : Fin ((w.atSide s).length+1) → ℝ :=
++  Fin.cases (s.sign*e) (fun i => ((w.atSide s).get i).2)
++
++theorem augX_side {w : Word} (hw : w.legal) (s : Side) (i : Fin ((w.atSide s).length+1)) :
++    0 ≤ s.sign*augX w s i := by
++  refine Fin.cases ?_ (fun j => ?_) i
++  · simp [augX]
++  · rw [augX,Fin.cases_succ]
++    cases s
++    · simpa [augX,Fin.cases_succ,Word.atSide,Side.select,Side.sign,Word.xL] using hw.1.2.1 j
++    · simpa [augX,Fin.cases_succ,Word.atSide,Side.select,Side.sign,Word.xR] using hw.1.2.2.2 j
++
++theorem moment_augmented {a : HalfPath} (w : Word) (s : Side) (e : ℝ) (t : ℝ≥0)
++    (hB : 0 ≤ a.extent s t) :
++    (∑ i : Fin ((w.atSide s).length+1), augRho w s e i*a.mark s (augX w s i) t) =
++      moment a w s t+s.sign*e*a.edge s t := by
++  rw [Fin.sum_univ_succ]
++  simp only [augRho,augX,Fin.cases_zero,Fin.cases_succ,moment]
++  have hm0 : a.mark s 0 t = a.edge s t := by unfold HalfPath.mark; simp [hB]
++  rw [hm0]; ring
++
++theorem moment_augmented_initial {w : Word} (s : Side) (e : ℝ) :
++    (∑ i : Fin ((w.atSide s).length+1), augRho w s e i*augX w s i) =
++      ∑ i : Fin (w.atSide s).length, ((w.atSide s).get i).2*((w.atSide s).get i).1 := by
++  rw [Fin.sum_univ_succ]
++  simp [augRho,augX]
++
++/-- The sampled martingale part in the actual normalized Laurent read is
++the martingale part of the geometric capacity driver with its two
++support-end weights. -/
++theorem sampled_force_martProc {a : HalfPath} (ha : a.valid) {w : Word} (hw : w.legal)
++    {V c : ℝ≥0 → ℝ} (hd : a.driven V) (hc : ContinuousOn c (range a.cap)) (hVc : V = c ∘ a.cap)
++    (T : ℝ≥0) {W : ℝ≥0 → ℝ} (hW : Continuous W) (hW0 : W 0 = 0)
++    (hWc : ∀ u, W u = c (min u (a.cap T))) (e : ℝ) {t : ℝ≥0} (ht : t ≤ T) :
++    martProc (jointρ (augRho w .left e) (augRho w .right e)) (fun t (_ : Unit) => W t)
++      (jointV (geomLW (fun t (_ : Unit) => W t) (fun _ => augX w .left))
++        (geomRW (fun t (_ : Unit) => W t) (fun _ => augX w .right))) (a.cap t) () =
++      readA a w t (V t) e-initialA w := by
++  let W' := fun t (_ : Unit) => W t
++  have hWv : W (a.cap t) = V t := by
++    rw [hWc,hVc]; simp [min_eq_left ((n29_3 a ha).2.2.2.1 ht)]
++  have hl (i : Fin ((w.atSide .left).length+1)) : geomLW W' (fun _ => augX w .left) i (a.cap t) () =
++      a.mark .left (augX w .left i) t := by
++    have h := clamped_mark_read ha hd hc hVc T ht hW hW0 hWc .left (augX w .left i) (augX_side hw .left i)
++    simp [Side.sign] at h
++    change -rightImg (fun u : ℝ => -W u.toNNReal) (-augX w .left i) (a.cap t) = _
++    simpa using congrArg Neg.neg h.symm
++  have hr (i : Fin ((w.atSide .right).length+1)) : geomRW W' (fun _ => augX w .right) i (a.cap t) () =
++      a.mark .right (augX w .right i) t := by
++    have h := clamped_mark_read ha hd hc hVc T ht hW hW0 hWc .right (augX w .right i) (augX_side hw .right i)
++    change rightImg (fun u : ℝ => W u.toNNReal) (augX w .right i) (a.cap t) = _
++    simpa [Side.sign] using h.symm
++  have hL0 (i : Fin ((w.atSide .left).length+1)) : geomLW W' (fun _ => augX w .left) i 0 () = augX w .left i :=
++    geomLW_zero (fun _ => hW) (fun _ => hW0) (by simpa [Side.sign] using augX_side hw .left i)
++  have hR0 (i : Fin ((w.atSide .right).length+1)) : geomRW W' (fun _ => augX w .right) i 0 () = augX w .right i :=
++    geomRW_zero (fun _ => hW) (fun _ => hW0) (by simpa [Side.sign] using augX_side hw .right i)
++  unfold martProc martValue
++  change W (a.cap t)-W 0 + 1/2*(∑ j : Fin ((w.atSide .left).length+1) ⊕ Fin ((w.atSide .right).length+1), _) = _
++  rw [Fintype.sum_sum_type]
++  simp only [jointρ,jointV,Sum.elim_inl,Sum.elim_inr]
++  change W (a.cap t)-W 0 + 1/2 *
++    ((∑ i, augRho w .left e i*(geomLW W' (fun _ => augX w .left) i (a.cap t) ()-
++      geomLW W' (fun _ => augX w .left) i 0 ())) +
++     ∑ j, augRho w .right e j*(geomRW W' (fun _ => augX w .right) j (a.cap t) ()-
++      geomRW W' (fun _ => augX w .right) j 0 ())) = _
++  simp_rw [hl,hr,hL0,hR0,mul_sub,Finset.sum_sub_distrib]
++  rw [moment_augmented w .left e t (N29_3M.extent_nonneg ha.1 ha.2.1 (by simp [Side.sign]) t),
++    moment_augmented w .right e t (N29_3M.extent_nonneg ha.1 ha.2.1 (by simp [Side.sign]) t),
++    moment_augmented_initial (w := w) .left e,moment_augmented_initial (w := w) .right e,hWv,hW0]
++  unfold readA initialA
++  simp only [Side.sign]
++  ring
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4LocalDriven.lean b/IGBlueprint/Lib/N29_4LocalDriven.lean
+new file mode 100644
+index 00000000..8221b7b0
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4LocalDriven.lean
+@@ -0,0 +1,73 @@
++import IGBlueprint.Lib.N29_4MarkRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE QuantumZipper
++
++/-- A capacity-continuous actual driver has a continuous clamped
++extension matching all the hulls up to any finite original cut. -/
++theorem clamped_hull_of_driven {a : HalfPath} (ha : a.valid) {V w : ℝ≥0 → ℝ}
++    (hd : a.driven V) (hw : ContinuousOn w (range a.cap)) (hVw : V = w ∘ a.cap)
++    (T : ℝ≥0) {t : ℝ≥0} (ht : t ≤ T) :
++    fwdHull (fun r : ℝ => w (min r.toNNReal (a.cap T))) (a.cap t) = fillH (a.track t) := by
++  obtain ⟨v,hVv,hv⟩ := hd.2.2
++  have he (u : ℝ≥0) (hu : u ∈ range a.cap) : w u = v u := by
++    obtain ⟨s,rfl⟩ := hu
++    exact (congrFun hVw s).symm.trans (congrFun hVv s)
++  obtain ⟨s,hs⟩ := cap_has_later ha T
++  let W := fun r : ℝ => v r.toNNReal
++  let WT := fun r : ℝ => w (min r.toNNReal (a.cap T))
++  let WS := fun r : ℝ => w (min r.toNNReal (a.cap s))
++  have hc (u : ℝ≥0) : Continuous (fun r : ℝ => w (min r.toNNReal (a.cap u))) :=
++    hw.comp_continuous (continuous_real_toNNReal.min continuous_const) fun r => by
++      obtain ⟨v,_,hv⟩ := cap_range_Icc ha (min_le_right r.toNNReal (a.cap u))
++      exact ⟨v,hv⟩
++  have hct := (n29_3 a ha).2.2.2.1 ht
++  have h1 : fwdHull WT (a.cap t) = fwdHull WS (a.cap t) :=
++    YuanCorollary13.fwdHull_eq_of_eqOn_Icc (hc T) (hc s) (a.cap t).coe_nonneg fun r hr => by
++      have hr' := (Real.toNNReal_le_iff_le_coe.2 hr.2).trans hct
++      simp [WT,WS,min_eq_left hr',min_eq_left (hr'.trans hs.le)]
++  have h2 : fwdHull WS (a.cap t) = fwdHull W (a.cap t) :=
++    fwdHull_eq_of_eqOn (a.cap t).coe_nonneg (by exact_mod_cast hct.trans_lt hs) fun r hr => by
++      have h := Real.toNNReal_le_iff_le_coe.2 hr.2
++      obtain ⟨u,_,hu⟩ := cap_range_Icc ha h
++      simpa [WS,W,min_eq_left h] using he _ ⟨u,hu⟩
++  have hh := hv t
++  rw [exterior_eq_fill ha] at hh
++  have hK : fillH (a.track t) = fwdHull W (a.cap t) := by
++    ext z
++    have hK := (prefix_hull ha t).1
++    have hF : fwdHull W (a.cap t) ⊆ QuantumZipper.H := fun z hz => hz.1
++    by_cases hz : z ∈ QuantumZipper.H
++    · have h := Set.ext_iff.1 hh z
++      change (z ∈ QuantumZipper.H ∧ z ∉ fillH (a.track t)) ↔ (z ∈ QuantumZipper.H ∧ z ∉ fwdHull W (a.cap t)) at h
++      simp only [hz,true_and] at h
++      exact not_iff_not.mp h
++    · exact iff_of_false (fun h => hz (hK h)) (fun h => hz (hF h))
++  exact h1.trans (h2.trans hK.symm)
++
++/-- On the clamped capacity window, the force image at a sampled
++capacity equals the actual mark at every original cut of that capacity. -/
++theorem clamped_mark_read {a : HalfPath} (ha : a.valid) {V w : ℝ≥0 → ℝ}
++    (hd : a.driven V) (hw : ContinuousOn w (range a.cap)) (hVw : V = w ∘ a.cap)
++    (T : ℝ≥0) {t : ℝ≥0} (ht : t ≤ T) {W : ℝ≥0 → ℝ}
++    (hW : Continuous W) (hW0 : W 0 = 0) (hWw : ∀ u, W u = w (min u (a.cap T)))
++    (side : Side) (x : ℝ) (hx : 0 ≤ side.sign*x) :
++    side.sign*a.mark side x t =
++      MartChar.RealFlow.rightImg (fun u : ℝ => side.sign*W u.toNNReal) (side.sign*x) (a.cap t) := by
++  have hWc : Continuous (fun u : ℝ => W u.toNNReal) := hW.comp continuous_real_toNNReal
++  have hW0' : W (0:ℝ).toNNReal = 0 := by simpa using hW0
++  by_cases ht0 : t = 0
++  · subst t
++    rw [((n29_3 a ha).2.2.2.2.2.1 side).2.2.2 x hx |>.1,(n29_3 a ha).2.1]
++    exact (MartChar.RealFlow.rightImg_zero (continuous_const.mul hWc) (by simp [hW0]) hx).symm
++  · have hK := clamped_hull_of_driven ha hd hw hVw T ht
++    have hK' : fwdHull (fun u : ℝ => W u.toNNReal) (a.cap t) = fillH (a.track t) := by
++      simpa only [hWw] using hK
++    exact actual_mark_eq_signed_rightImg ha (lt_of_le_of_ne zero_le (Ne.symm ht0)) hWc hW0' hK' side hx
++
++end IGBlueprint.Lib.N29_4

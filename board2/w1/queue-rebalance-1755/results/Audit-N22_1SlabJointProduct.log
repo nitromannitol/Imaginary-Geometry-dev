@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N22_1.joint_product_of_normalized_slabs' depends on axioms: [propext, Classical.choice, Quot.sound]

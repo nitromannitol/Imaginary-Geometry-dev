@@ -1,0 +1,218 @@
+commit a71bcb56346538d87e336e71f1843e782d3a7a3d
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:30:09 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:30:09 2026 -0500
+
+    Verify shifted Gaussian conditioning and general collar transport.
+
+diff --git a/IGBlueprint/Lib/N22_1PlaneAmbientTransportGeneral.lean b/IGBlueprint/Lib/N22_1PlaneAmbientTransportGeneral.lean
+new file mode 100644
+index 0000000..438a64a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1PlaneAmbientTransportGeneral.lean
+@@ -0,0 +1,79 @@
++import IGBlueprint.Lib.N22_1PlaneAmbientTransport
++import IGBlueprint.Lib.N22_1PlaneAmbientEnergy
++
++set_option autoImplicit false
++set_option maxHeartbeats 1800000
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N30_2AmbientCov SupercriticalConformalCovariance.Markov N30_2CompletedMultiplier N30_2MultiplierRiesz N30_2EnergyDistribution
++
++/-- A retained test may cross the compact trace. Its residual is
++still the same completed supported energy in the common interior. -/
++theorem plane_ambient_collar_residual_transport_of_intersect {V A : Opens ℂ}
++    (hV : ZBAdmissible V) (hVne : (V:Set ℂ).Nonempty)
++    (hAne : (A:Set ℂ).Nonempty) (hAV : A≤V) {B C Y : Set ℂ}
++    (hBA : (V:Set ℂ)∩B⊆(A:Set ℂ)) (hYA : Y⊆(A:Set ℂ)) (hBC : Disjoint B C)
++    {ψ θ : ℂ→ℝ} (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ) (hθ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) θ)
++    (hψK : HasCompactSupport (fderiv ℝ ψ)) (hθK : HasCompactSupport (fderiv ℝ θ))
++    {P Q : ℝ} (hP : 0≤P) (hQ : 0≤Q) (hvalψ : ∀ z,|ψ z|≤P) (hvalθ : ∀ z,|θ z|≤Q)
++    (hψB : tsupport ψ⊆B) (hθC : tsupport θ⊆C) (hcut : tsupport (fun z=>1-ψ z-θ z)⊆Y)
++    (φ : PlaneTest) (hφC : Disjoint (tsupport φ) C) :
++    let S := collarNull A Y ⊓ supportedEnergy A B
++    let T := collarNull V Y
++    letI : CompleteSpace ↥S := (isClosed_collarNull A Y |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
++    letI : CompleteSpace ↥T := (isClosed_collarNull V Y).completeSpace_coe
++    T.starProjection (ambientVector V φ)=inclEnergy hAV (S.starProjection (ambientVector A φ)) := by
++  intro S T
++  letI : CompleteSpace ↥S := (isClosed_collarNull A Y |>.inter (Submodule.isClosed_topologicalClosure _)).completeSpace_coe
++  letI : CompleteSpace ↥T := (isClosed_collarNull V Y).completeSpace_coe
++  have hSA (v : gradClosure A (zeroSpace A)) : v∈supportedEnergy A B ↔ inclEnergy hAV v∈supportedEnergy V B := by
++    let R (W : Opens ℂ) := ((zsSub ((W:Set ℂ)∩B)).comap (zsSub W).subtype).map (gradLin W)
++    have hRA : (inclEnergy hAV).toLinearMap '' (R A:Set _)=R V := by
++      ext w
++      constructor
++      · rintro ⟨v,⟨f,hf,rfl⟩,rfl⟩
++        change f.1∈zeroSpace ((A:Set ℂ)∩B) at hf
++        refine ⟨inclEnergyTest hAV f,?_,(inclEnergy_gradLin hAV f).symm⟩
++        exact ⟨hf.1,hf.2.1,hf.2.2.trans (inter_subset_inter_left _ hAV)⟩
++      · rintro ⟨f,hf,rfl⟩
++        change f.1∈zeroSpace ((V:Set ℂ)∩B) at hf
++        let g : zsSub A := ⟨f.1,hf.1,hf.2.1,hf.2.2.trans hBA⟩
++        refine ⟨gradLin A g,⟨g,?_,rfl⟩,?_⟩
++        · exact ⟨hf.1,hf.2.1,hf.2.2.trans (by intro z hz;exact ⟨hBA hz,hz.2⟩)⟩
++        · rw [LinearIsometry.coe_toLinearMap,inclEnergy_gradLin];rfl
++    change v∈closure (R A:Set _) ↔ inclEnergy hAV v∈closure (R V:Set _)
++    rw [←hRA]
++    change v∈closure (R A:Set _) ↔ inclEnergy hAV v∈closure (Set.image (⇑(inclEnergy hAV)) (R A:Set _))
++    rw [(inclEnergy hAV).isometry.isClosedEmbedding.closure_image_eq]
++    exact ⟨fun hv=>⟨v,hv,rfl⟩,fun ⟨w,hw,he⟩=>(inclEnergy hAV).injective he ▸ hw⟩
++  have hNull (v : gradClosure A (zeroSpace A)) : v∈collarNull A Y ↔ inclEnergy hAV v∈collarNull V Y := by
++    rw [mem_collarNull,mem_collarNull]
++    constructor
++    · intro h φ hφ
++      rw [inner_inclEnergy_local hVne hV hAne hAV φ (hφ.trans hYA)]
++      exact h _ hφ
++    · intro h φ hφ
++      let χ : TestOn V := ⟨φ,φ.contDiff,φ.hasCompactSupport,φ.tsupport_subset.trans hAV⟩
++      have hχ := h χ hφ
++      rw [inner_inclEnergy_local hVne hV hAne hAV χ φ.tsupport_subset] at hχ
++      exact hχ
++  refine projection_transport (inclEnergy hAV) S T (fun x=>plane_ambient_inner_incl hV hAV hAne φ x) ?_ ?_
++  · intro x hx
++    exact (hNull x).1 hx.1
++  · intro y hy
++    obtain ⟨v₁,hv₁,v₂,hv₂,he,hEyes⟩ := energy_split_of_collar hVne hV hψ hθ hψK hθK hP hQ hvalψ hvalθ hψB hθC hcut ((mem_collarNull).1 hy)
++    have hr : v₁∈LinearMap.range (inclEnergy hAV).toLinearMap := by
++      rw [←supportedEnergy_eq_range hAV]
++      exact Submodule.topologicalClosure_mono (by rintro _ ⟨f,hf,rfl⟩;exact ⟨f,⟨hf.1,hf.2.1,hf.2.2.trans (fun z hz=>⟨hz.1,hBA hz⟩)⟩,rfl⟩) hv₁
++    obtain ⟨x,rfl⟩ := hr
++    have hx : x∈S := ⟨(hNull x).2 ((mem_collarNull).2 fun χ hχ=>(hEyes χ hχ).1),(hSA x).2 hv₁⟩
++    refine ⟨x,hx,v₂,he,plane_ambient_inner_supported_zero hV hVne φ hφC hv₂,?_⟩
++    intro w
++    exact (Submodule.mem_orthogonal' _ _).1 (supportedEnergy_orthogonal hBC ((hSA w.1).1 w.2.2)) v₂ hv₂
++
++
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ShiftedGaussianReader.lean b/IGBlueprint/Lib/N22_1ShiftedGaussianReader.lean
+new file mode 100644
+index 0000000..0c96176
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ShiftedGaussianReader.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N22_1GaussianReader
++import IGBlueprint.Lib.N22_1GivenProd
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib
++
++/-- Reinstating an independent real Lebesgue coordinate gives the
++same conditional scalar Gaussian with the reader evaluated at the
++unrestricted, shifted observation. -/
++theorem given_shifted_gaussian_reader {Ω H : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    {P : Measure Ω} [IsProbabilityMeasure P] {A : Ω→H} (hA : Measurable A)
++    {E : Ω→ℝ} (hE : Measurable E) (hInd : IndepFun A E P)
++    {v : ℝ≥0} (hLaw : P.map E=gaussianReal 0 v)
++    {R : H×ℝ→H} (hR : Measurable R) {r : H→ℝ} (hr : Measurable r)
++    {Y : Ω×ℝ→ℝ} (hY : Y=ᵐ[P.prod volume] fun x=>r (R (A x.1,x.2))+E x.1) :
++    Given (P.prod volume) (fun x=>R (A x.1,x.2)) Y (fun z=>gaussianReal (r z) v) := by
++  let K : Kernel H ℝ := Kernel.const H (gaussianReal 0 v)
++  have hG : Given P A E K := by
++    refine ⟨hA.aemeasurable,hE.aemeasurable,K.measurable.aemeasurable,ae_of_all _ fun _=>inferInstance,?_⟩
++    intro B C hB hC
++    simp only [K,Kernel.const_apply,lintegral_const,Measure.restrict_apply MeasurableSet.univ,univ_inter]
++    change P (A⁻¹' B∩E⁻¹' C)=_
++    rw [hInd.measure_inter_preimage_eq_mul B C hB hC,←Measure.map_apply hE hC,hLaw,mul_comm]
++  let B (x : Ω×ℝ) := (A x.1,x.2)
++  have hB : Measurable B := (hA.comp measurable_fst).prodMk measurable_snd
++  have hBmap : (P.prod (volume : Measure ℝ)).map B=(P.map A).prod volume := by
++    change (P.prod (volume : Measure ℝ)).map (Prod.map A id)=(P.map A).prod volume
++    rw [←Measure.map_prod_map _ _ hA measurable_id,Measure.map_id]
++  haveI : SigmaFinite ((P.prod (volume : Measure ℝ)).map B) := hBmap.symm ▸ inferInstance
++  let L : Kernel (H×ℝ) ℝ := Kernel.const _ (gaussianReal 0 v)
++  have hG' : Given (P.prod (volume : Measure ℝ)) B (E∘Prod.fst) L :=
++    given_independent_prod hA hE K hG
++  let S (z : (H×ℝ)×ℝ) := r (R z.1)+z.2
++  have hS : Measurable S := ((hr.comp hR).comp measurable_fst).add measurable_snd
++  let M : Kernel H ℝ := (Kernel.id ×ₖ K).map (fun z : H×ℝ=>r z.1+z.2)
++  have hMmap : Measurable (fun z : H×ℝ=>r z.1+z.2) := (hr.comp measurable_fst).add measurable_snd
++  letI : IsMarkovKernel M := Kernel.IsMarkovKernel.map _ hMmap
++  have hM (z : H) : M z=gaussianReal (r z) v := by
++    rw [Kernel.map_apply _ hMmap,Kernel.prod_apply,Kernel.id_apply,Kernel.const_apply,
++      Measure.dirac_prod,Measure.map_map hMmap measurable_prodMk_left]
++    change (gaussianReal 0 v).map (fun e=>r z+e)=_
++    rw [gaussianReal_map_const_add,zero_add]
++  have hK (z : H×ℝ) : (L z).map (fun e=>S (z,e))=M (R z) := by
++    rw [hM]
++    change (gaussianReal 0 v).map (fun e=>r (R z)+e)=_
++    rw [gaussianReal_map_const_add,zero_add]
++  have hOut := given_recode_sigmaFinite hB (hE.comp measurable_fst) hG' hR hS M (ae_of_all _ hK)
++  have hOut' : Given (P.prod volume) (fun x=>R (A x.1,x.2))
++      (fun x=>r (R (A x.1,x.2))+E x.1) (fun z=>gaussianReal (r z) v) :=
++    N20_0.given_kernel_congr hOut (ae_of_all _ hM)
++  exact RMk.given_congr hOut' EventuallyEq.rfl hY.symm
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1TiltKernelAe.lean b/IGBlueprint/Lib/N22_1TiltKernelAe.lean
+new file mode 100644
+index 0000000..cf4bcfc
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1TiltKernelAe.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N22_1KnownTilt
++import IGBlueprint.Lib.N22_1GivenIntensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Normalize the tilted conditional measure on precisely the records
++where its weight is positive and finite. A default Markov kernel on
++null records makes the result globally measurable. -/
++theorem given_intensity_tilt_ae {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
++    {P : Measure Ω} {H : Ω→X} {F : Ω→Y} (hH : Measurable H) (hF : Measurable F)
++    [SigmaFinite (P.map H)] {K : Kernel X Y} [IsMarkovKernel K] (h : Given P H F K)
++    {d : Y→ℝ≥0∞} (hd : Measurable d)
++    (hN : ∀ᵐ z∂P.map H,(∫⁻ y,d y∂K z)≠0 ∧ (∫⁻ y,d y∂K z)≠∞) :
++    let N := fun z=>∫⁻ y,d y∂K z
++    let Q := P.withDensity (d∘F)
++    ∃ L : Kernel X Y,∃ _ : IsMarkovKernel L,
++      Q.map H=(P.map H).withDensity N ∧ Given Q H F L ∧
++      ∀ᵐ z∂P.map H,(K z).withDensity d=N z • L z := by
++  intro N Q
++  have hNm : Measurable N := hd.lintegral_kernel
++  let A := {z | N z≠0 ∧ N z≠∞}
++  have hA : MeasurableSet A := (measurableSet_eq_fun hNm measurable_const).compl.inter (measurableSet_eq_fun hNm measurable_const).compl
++  have hD : Measurable (Function.uncurry fun z y=>d y/N z) :=
++    (hd.comp measurable_snd).div (hNm.comp measurable_fst)
++  let J := K.withDensity (fun z y=>d y/N z)
++  let L := Kernel.piecewise hA J K
++  haveI : IsMarkovKernel L := by
++    constructor
++    intro z
++    rw [Kernel.piecewise_apply]
++    split_ifs with hz
++    · constructor
++      change J z univ=1
++      rw [Kernel.withDensity_apply _ hD,withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ]
++      simp_rw [div_eq_mul_inv]
++      rw [lintegral_mul_const' (N z)⁻¹ d (ENNReal.inv_ne_top.2 hz.1)]
++      exact ENNReal.mul_inv_cancel hz.1 hz.2
++    · infer_instance
++  have he : ∀ᵐ z∂P.map H,(K z).withDensity d=N z • L z := by
++    filter_upwards [hN] with z hz
++    rw [Kernel.piecewise_apply,if_pos (show z∈A from hz)]
++    ext B hB
++    rw [Measure.smul_apply,Kernel.withDensity_apply _ hD,withDensity_apply _ hB,withDensity_apply _ hB]
++    simp_rw [div_eq_mul_inv]
++    rw [lintegral_mul_const' (N z)⁻¹ d (ENNReal.inv_ne_top.2 hz.1),smul_eq_mul,←mul_assoc]
++    change (∫⁻ y in B,d y∂K z)= (N z*(∫⁻ y in B,d y∂K z))*(N z)⁻¹
++    rw [mul_comm (N z),mul_assoc,ENNReal.mul_inv_cancel hz.1 hz.2,mul_one]
++  obtain ⟨hQmap,hGiven⟩ := given_known_tilt hH hF (given_sigmaFinite_pair hH hF h) hd hNm he
++  exact ⟨L,inferInstance,hQmap,hGiven,he⟩
++
++end IGBlueprint.Lib.N22_1

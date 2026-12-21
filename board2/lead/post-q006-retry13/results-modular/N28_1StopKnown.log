@@ -1,0 +1,120 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:35:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:35:6: error: `push Not` made no progress at `hf`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:58:66: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:59:66: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:73:20: error: unexpected token ')'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:73:17: error: Application type mismatch: The argument
+  ℝ
+has type
+  Type
+of sort `Type 1` but is expected to have type
+  Set ℝ
+of sort `Type` in the application
+  Complex.reProdIm ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:72:83: error: unsolved goals
+case F
+u t : ℝ
+hu : u ≤ t
+h : ℝ → ℂ × ↑(sorry ×ℂ sorry)
+⊢ ?m.14 h
+
+u t : ℝ
+hu : u ≤ t
+F : (h : ℝ → ℂ × ↑(sorry ×ℂ sorry)) → ?m.14 h := fun h => ?F
+⊢ (observed fun a => a.past u) ≤ observed fun a => a.past t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:92:54: error: unsolved goals
+P : Measure PlaneRay
+τ : PlaneRay → ℝ
+hτ : RecordStop P PlaneRay.past τ
+t : ℝ
+τm : PlaneRay → ℝ := AEMeasurable.mk τ ⋯
+hτm : Measurable τm
+u : ℝ
+hu : t ≤ u
+a : PlaneRay
+⊢ τm a ≤ u ∨ t ≤ u
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:104:16: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:104:4: error: Type mismatch: After simplification, term
+  h2
+ has type
+  τ a ≤ u ↔ a ∈ B
+but is expected to have type
+  τm a ≤ u ↔ a ∈ B
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:92:69: warning: This simp argument is unused:
+  show min (τm a) t ≤ u from (min_le_right _ _).trans hu
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:117:6: error: Type mismatch: After simplification, term
+  Continuous.comp ha.left.right (Continuous.min continuous_id continuous_const)
+ has type
+  @Continuous ℝ ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace (a.η ∘ fun b => min b t)
+but is expected to have type
+  @Continuous ℝ ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace fun u => a.η (min u t)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:121:7: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  PlaneRay.instMeasurableSpace
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:123:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:138:6: error: Type mismatch: After simplification, term
+  Continuous.comp ha.left.right
+    (Continuous.min (Continuous.add continuous_const (Continuous.mul continuous_const continuous_subtype_val))
+      continuous_const)
+ has type
+  @Continuous { x // x ∈ Icc 0 1 } ℂ instTopologicalSpaceSubtype PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    (a.η ∘ fun b => min (l a + (t - l a) * ↑b) t)
+but is expected to have type
+  @Continuous Param ℂ instTopologicalSpaceSubtype PseudoMetricSpace.toUniformSpace.toTopologicalSpace fun u =>
+    a.η (min (l a + (t - l a) * ↑u) t)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:147:21: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  PlaneRay.instMeasurableSpace
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:147:8: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  G
+inferred
+  PlaneRay.instMeasurableSpace
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry13/trial-root/IGBlueprint/Lib/N28_1StopKnown.lean:148:2: error: No goals to be solved
+'IGBlueprint.Lib.N28_1StopKnown.Param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurableSet_noninjective' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.injective_rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.observed_past_mono' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ IGBlueprint.Lib.N28_1StopKnown.observed_past_mono]
+'IGBlueprint.Lib.N28_1StopKnown.measurable_clipped_stop' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.measurable_stopped_point' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1StopKnown.known_noninjective_since_stop' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

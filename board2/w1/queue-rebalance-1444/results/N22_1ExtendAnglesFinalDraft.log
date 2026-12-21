@@ -1,0 +1,2 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExtendAnglesFinalDraft.lean:61:13: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ExtendAnglesFinalDraft.lean:62:70: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead

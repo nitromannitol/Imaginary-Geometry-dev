@@ -1,0 +1,423 @@
+commit 64e23e500c5726994f88a999e2bf3bcfb705f7bb
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:04:28 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:04:28 2026 -0500
+
+    Verify the stopped corridor, safe launch and exact frozen capacity history.
+
+diff --git a/IGBlueprint/Lib/N15_4ChartCorridor.lean b/IGBlueprint/Lib/N15_4ChartCorridor.lean
+new file mode 100644
+index 0000000..642b25d
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4ChartCorridor.lean
+@@ -0,0 +1,123 @@
++import IGBlueprint.Lib.N15_4AboveCap
++import IGBlueprint.Lib.N15_4VerticalAccess
++import IGBlueprint.Lib.N15_4SimpleAccess
++import InteractingSLE.Spec.Supplement.BHMeanReal
++import InteractingSLE.Spec.Supplement.Aux10FullTD
++import InteractingSLE.Spec.Dimension.TraceBridge
++import InteractingSLE.WangWu.ReverseContactBdryChart
++import InteractingSLE.Spec.Sec7.SideHeightGeom
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++
++namespace IGBlueprint.Lib.N15_4
++open InteractingSLE MartChar.RealFlow
++open QuantumZipper (H Hbar fwdMap fwdMapInv fwdHull)
++
++/-- Make a simple corridor in a stopped conformal chart connecting an
++unvisited real opening outside the test disk to a visible bank coordinate.
++The inverse image of the entire corridor stays below a prescribed height. -/
++theorem chart_corridor {W : ℝ→ℝ} {η : ℝ→ℂ} {T t x r h : ℝ}
++    (hη : IsLoewnerTraceLT W T η) (hW : Continuous W) (hW0 : W 0=0)
++    (ht : 0 ≤ t) (htT : t<T) (hr : 0<r) (hx : r<x) (hh : r<h)
++    (hHull : closure (fwdHull W t)⊆closedBall 0 r)
++    {p : ℝ} (hp : p<0) (hpH : extendFrom H (fwdMapInv W t) (p:ℂ)∈H)
++    (hph : (extendFrom H (fwdMapInv W t) (p:ℂ)).im ≤ r) :
++    ∃ p₀ : ℝ, p₀<0 ∧ p₀≠p ∧ p₀≤ -rightImg (fun s=> -W s) 0 t-W t ∧ fwdMap W t ((-x:ℝ):ℂ)=(p₀:ℂ) ∧ extendFrom H (fwdMapInv W t) (p₀:ℂ)=((-x:ℝ):ℂ) ∧
++      ∃ γ : ℝ→ℂ, ContinuousOn γ unitInterval ∧ InjOn γ unitInterval ∧
++        γ 0=(p₀:ℂ) ∧ γ 1=(p:ℂ) ∧ MapsTo γ (Ioo 0 1) H ∧
++        ∀ s∈unitInterval,(extendFrom H (fwdMapInv W t) (γ s)).im ≤ h := by
++  let F := extendFrom H (fwdMapInv W t)
++  let g := fwdMap W t
++  have hb := hη.hasBdryLimits hW hW0 ht htT
++  have hFx (z : ℂ) (hz : z∈H) : F z=fwdMapInv W t z :=
++    extendFrom_H_eq (QuantumZipper.RS.differentiableOn_fwdMapInv hW hW0 ht).continuousOn hz
++  have hCB := Aux10.isConformalBijection_fwdMap hW hW0 ht
++  have hx0 : 0<x := hr.trans hx
++  have hxmiss : ((-x:ℝ):ℂ)∉closure (fwdHull W t) := by
++    intro hK
++    have hb := hHull hK
++    rw [mem_closedBall,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_neg,abs_of_pos hx0] at hb
++    exact hx.not_ge hb
++  obtain ⟨v,hv⟩ := Supp8.BHMean.exists_isForwardSol_of_notMem_closure hW hW0 ht hxmiss (by linarith)
++  let p₀ := (v t).re
++  have hp₀ : p₀<0 := QuantumZipper.re_neg_isForwardSol_real hW ht hv (by rw [hW0]; linarith) t ⟨ht,le_rfl⟩
++  have hvreal : v t=(p₀:ℂ) := Complex.ext rfl (by simp [im_eq_zero_of_isForwardSol_real hW hv ⟨ht,le_rfl⟩])
++  have hp₀g : g ((-x:ℝ):ℂ)=(p₀:ℂ) := (fwdMap_eq_of_isForwardSol hW hv ⟨ht,le_rfl⟩).trans hvreal
++  have hp₀bound := WangWu.re_fwdMap_le_neg_rightImg hW hW0 ht (show -x<0 by linarith) hv
++  rw [show fwdMap W t ((-x:ℝ):ℂ)=(p₀:ℂ) from hp₀g,Complex.ofReal_re] at hp₀bound
++  have hp₀F : F (p₀:ℂ)=((-x:ℝ):ℂ) := by
++    rw [←hvreal]
++    exact Sec7.SideHeight.extendFrom_eq_of_isForwardSol' hb hW hW0 ht (by simp [Hbar]) hv
++  have hpne : p₀≠p := by
++    intro he
++    rw [he] at hp₀F
++    change 0<(F (p:ℂ)).im at hpH
++    rw [hp₀F] at hpH
++    simpa using hpH
++  obtain ⟨d,hd,hdh,hdpre⟩ := vertical_access hW hW0 ht hb (hph.trans_lt hh)
++  let Q : ℝ→ℂ := fun s=>(p:ℂ)+(s*d:ℝ)*I
++  let z := fwdMapInv W t (Q 1)
++  have hz : z.im=h := by simpa [z,Q] using hdh
++  obtain ⟨P,hPc,hPi,hP0,hP1,hP⟩ := access_above_cap hx hr hh hz
++  have hPactive (s : ℝ) (hs : s∈Ioc 0 1) : P s∈H \ fwdHull W t :=
++    ⟨(hP s hs).1.1,fun hK=>(hP s hs).1.2 (hHull (subset_closure hK))⟩
++  let A := H \ fwdHull W t
++  let U := {w : ℂ | w∈H ∧ (F w).im ≤ h}
++  have hgc : ContinuousOn g (insert (((-x:ℝ):ℂ)) A) := by
++    intro w hw
++    rcases hw with rfl|hw
++    · apply ContinuousWithinAt.insert
++      change Tendsto g (𝓝[A] (((-x:ℝ):ℂ))) (𝓝 (g (((-x:ℝ):ℂ))))
++      rw [hp₀g,←hvreal]
++      exact (tendsto_fwdMap_of_isForwardSol hW ht hv).mono_left (nhdsWithin_mono _ diff_subset)
++    · exact (hCB.1.continuousOn w hw).insert'
++  have hPm : MapsTo P unitInterval (insert (((-x:ℝ):ℂ)) A) := by
++    intro s hs
++    rcases hs.1.eq_or_lt with he|hs'
++    · rw [←he,hP0]; exact mem_insert _ _
++    · exact mem_insert_of_mem _ (hPactive s ⟨hs',hs.2⟩)
++  let L := g ∘ P
++  have hL0 : L 0=(p₀:ℂ) := by change g (P 0)=(p₀:ℂ); rw [hP0]; exact hp₀g
++  have hQ0 : Q 0=(p:ℂ) := by simp [Q]
++  have hQH (s : ℝ) (hs : 0<s) : Q s∈H := by change 0<(Q s).im; simp [Q]; positivity
++  have hLH (s : ℝ) (hs : s∈Ioc 0 1) : L s∈H := hCB.2.1 (hPactive s hs)
++  have hLinv (s : ℝ) (hs : s∈Ioc 0 1) : F (L s)=P s := by
++    rw [hFx _ (hLH s hs)]
++    exact QuantumZipper.RS.fwdMapInv_fwdMap hW hW0 ht (hPactive s hs)
++  have hLU (s : ℝ) (hs : s∈Ioc 0 1) : L s∈U := ⟨hLH s hs,by rw [hLinv s hs]; exact (hP s hs).2⟩
++  have hQU (s : ℝ) (hs : s∈Ioc 0 1) : Q s∈U := ⟨hQH s hs.1,hdpre s ⟨hs.1.le,hs.2⟩⟩
++  have hL0n : L 0∉U := by rw [hL0]; intro h; simpa [U,H] using h.1
++  have hQ0n : Q 0∉U := by rw [hQ0]; intro h; simpa [U,H] using h.1
++  have hLi : InjOn L unitInterval := by
++    intro s hs u hu he
++    rcases hs.1.eq_or_lt with hs0|hspos <;> rcases hu.1.eq_or_lt with hu0|hupos
++    · linarith
++    · exact False.elim (hL0n (by rw [hs0,he]; exact hLU u ⟨hupos,hu.2⟩))
++    · exact False.elim (hL0n (by rw [hu0,←he]; exact hLU s ⟨hspos,hs.2⟩))
++    · exact hPi hs hu (hCB.2.2.1 (hPactive s ⟨hspos,hs.2⟩) (hPactive u ⟨hupos,hu.2⟩) he)
++  have hQc : Continuous Q := by unfold Q; fun_prop
++  have hQi : InjOn Q unitInterval := by
++    intro s hs u hu he
++    have h := congrArg Complex.im he
++    simp [Q] at h
++    exact h.resolve_right hd.ne'
++  have hEnd : L 1=Q 1 := by
++    change g (P 1)=Q 1
++    rw [hP1]
++    exact QuantumZipper.RS.fwdMap_fwdMapInv hW hW0 ht (hQH 1 zero_lt_one)
++  obtain ⟨γ,hγc,hγi,hγ0,hγ1,hγU⟩  := connect_accesses (P:=L) (Q:=Q) (hgc.comp hPc hPm) hQc.continuousOn hLi hQi hLU hQU hL0n hQ0n
++    (fun he=>hpne (Complex.ofReal_injective (by rwa [hL0,hQ0] at he))) hEnd
++  rw [hL0] at hγ0
++  rw [hQ0] at hγ1
++  refine ⟨p₀,hp₀,hpne,hp₀bound,hp₀g,hp₀F,γ,hγc,hγi,hγ0,hγ1,fun s hs=>(hγU hs).1,?_⟩
++  intro s hs
++  change (F (γ s)).im ≤ h
++  rcases hs.1.eq_or_lt with hs0|hspos
++  · rw [←hs0,hγ0,hp₀F]; simpa using (hr.trans hh).le
++  rcases hs.2.eq_or_lt with hs1|hslt
++  · rw [hs1,hγ1]; exact hph.trans hh.le
++  · exact (hγU ⟨hspos,hslt⟩).2
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4FrozenPrefix.lean b/IGBlueprint/Lib/N15_4FrozenPrefix.lean
+new file mode 100644
+index 0000000..5466b44
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4FrozenPrefix.lean
+@@ -0,0 +1,126 @@
++import IGBlueprint.Lib.N15_4StoppedField
++import IGBlueprint.Lib.N4_6Stop
++import IGBlueprint.Lib.N4_6Active
++import IGBlueprint.Lib.CondKernelAe
++
++set_option autoImplicit false
++set_option maxHeartbeats 1200000
++set_option synthInstance.maxHeartbeats 400000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE InteractingSLE.LocalExt InteractingSLE.Sec7
++
++/-- Equal actual driving histories determine equal alive traces throughout the stopped interval. -/
++theorem frozen_history_prefix {Ω : Type} {k : ℝ} {nL nR : ℕ}
++    {xL : Fin nL→ℝ} {xR : Fin nR→ℝ} {ρL : Fin nL→ℝ} {ρR : Fin nR→ℝ}
++    {W : ℝ≥0→Ω→ℝ} {VL : Fin nL→ℝ≥0→Ω→ℝ} {VR : Fin nR→ℝ≥0→Ω→ℝ}
++    {B : ℝ≥0→Ω→ℝ} {ζ : Ω→ℝ≥0∞} {η : Ω→ℝ≥0→ℂ} {T : Ω→ℝ≥0}
++    {ω ω₀ : Ω}
++    (hp : IsIntegratedSLEPath k xL xR ρL ρR (fun t=>W t ω) (fun i t=>VL i t ω)
++      (fun j t=>VR j t ω) (fun t=>B t ω) (ζ ω))
++    (hp₀ : IsIntegratedSLEPath k xL xR ρL ρR (fun t=>W t ω₀) (fun i t=>VL i t ω₀)
++      (fun j t=>VR j t ω₀) (fun t=>B t ω₀) (ζ ω₀))
++    (hη : IsGeneratingTrace (fun t=>W t ω) (ζ ω) (η ω))
++    (hη₀ : IsGeneratingTrace (fun t=>W t ω₀) (ζ ω₀) (η ω₀))
++    (ht' : (T ω:ℝ≥0∞)<ζ ω) (hlt : (T ω₀:ℝ≥0∞)<ζ ω₀)
++    (he : stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω=
++      stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω₀) :
++    T ω=T ω₀ ∧ (T ω:ℝ≥0∞)<ζ ω ∧ ∀ t ≤ T ω₀,η ω t=η ω₀ t := by
++  let S := stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0))
++  have htime : T ω=T ω₀ := by
++    have h := congrArg histTime he
++    change histTime (stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω)=
++      histTime (stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω₀) at h
++    rw [histTime_stoppedHistory _ T ω,histTime_stoppedHistory _ T ω₀] at h
++    exact h
++  have hDrv (u : ℝ≥0) (hu : u ≤ T ω₀) : W u ω=W u ω₀ := by
++    have h := congrArg (fun K=>histDrv K u) he
++    change histDrv (S ω) u=histDrv (S ω₀) u at h
++    rw [show S ω=stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω from rfl,
++      show S ω₀=stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω₀ from rfl,
++      histDrv_stoppedHistory hp.2.2.2.1 hp.1 ht',histDrv_stoppedHistory hp₀.2.2.2.1 hp₀.1 hlt,htime,min_eq_left hu] at h
++    exact h
++  refine ⟨htime,ht',fun t ht=>?_⟩
++  have hlt₁ : (t:ℝ≥0∞)<ζ ω := (ENNReal.coe_le_coe.2 (htime.symm ▸ ht)).trans_lt ht'
++  have hlt₀ : (t:ℝ≥0∞)<ζ ω₀ := (ENNReal.coe_le_coe.2 ht).trans_lt hlt
++  rw [←LP.traceAt_eq_of_isGeneratingTrace hη hp.2.2.2.1 hp.1 hlt₁,
++    ←LP.traceAt_eq_of_isGeneratingTrace hη₀ hp₀.2.2.2.1 hp₀.1 hlt₀]
++  exact LP.traceAt_congr fun u hu=>hDrv u (hu.trans ht)
++
++
++/-- A measurable stopped-history version fixes both the alive event and the recorded history. -/
++theorem fixed_conditional_history {Ω : Type} {m : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω]
++    [StandardBorelSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {nL nR : ℕ}
++    {K S : Ω→DrivingHist nL nR} (hle : m ≤ mΩ) (hKm : Measurable[m] K)
++    {A : Set Ω} (hAm : MeasurableSet[m] A) (hKae : ∀ᵐ ω ∂P,ω∈A → K ω=S ω) :
++    ∀ᵐ ω₀ ∂P,ω₀∈A → ∀ᵐ ω ∂condExpKernel (mΩ:=mΩ) P m ω₀,ω∈A ∧ S ω=S ω₀ := by
++  have hKt := Lemma725RefK2.ae_ae_condExpKernel_eq_self (P:=P) hle hKm.fst
++  have hKq (q : ℚ≥0) := Lemma725RefK2.ae_ae_condExpKernel_eq_self (P:=P) hle ((measurable_pi_apply q).comp hKm.snd)
++  have hKv : ∀ᵐ ω₀ ∂P,∀ᵐ ω ∂condExpKernel (mΩ:=mΩ) P m ω₀,K ω=K ω₀ := by
++    filter_upwards [hKt,ae_all_iff.mpr hKq] with ω₀ ht hq
++    filter_upwards [ht,ae_all_iff.mpr hq] with ω ht hq
++    exact Prod.ext ht (funext hq)
++  have hA := Aux122Disint.ae_ae_condExpKernel_mem (P:=P) hle hAm
++  have hKQ := CondKernelAe.ae_ae_condExpKernel (P:=P) (mΩ:=mΩ) (m:=m) hKae
++  filter_upwards [hKae,hKv,hA,hKQ] with ω₀ hk₀ hfix halive hKQ hlt
++  filter_upwards [hfix,halive hlt,hKQ] with ω hfix' ht' hk
++  exact ⟨ht', (hk ht').symm.trans (hfix'.trans (hk₀ hlt))⟩
++
++/-- The same alive history is fixed under the stopping-time conditional law. -/
++theorem ae_frozen_history {Ω : Type} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℝ} {nL nR : ℕ}
++    {xL : Fin nL→ℝ} {xR : Fin nR→ℝ} {ρL : Fin nL→ℝ} {ρR : Fin nR→ℝ}
++    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0→Ω→ℝ} {VL : Fin nL→ℝ≥0→Ω→ℝ} {VR : Fin nR→ℝ≥0→Ω→ℝ}
++    {B : ℝ≥0→Ω→ℝ} {ζ : Ω→ℝ≥0∞} {H : Ω→HField}
++    (hC : IsOptionalHullCoupling k xL xR ρL ρR P F W VL VR B ζ H)
++    (hX : IsMeasurableKilledDriving W VL VR ζ) {T : Ω→ℝ≥0}
++    (hT : IsStoppingTime (drivingFiltration P hX) fun ω=>(T ω:WithTop ℝ≥0)) :
++    ∀ᵐ ω₀ ∂P,(T ω₀:ℝ≥0∞)<ζ ω₀ → ∀ᵐ ω ∂condExpKernel P hT.measurableSpace ω₀,
++      (T ω:ℝ≥0∞)<ζ ω ∧
++      stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω=
++        stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0)) ω₀ := by
++  obtain ⟨K,hKm,hK⟩ := exists_measurable_stoppedHistory_version
++    (κ:=k) (xL:=xL) (xR:=xR) (ρL:=ρL) (ρR:=ρR) (B:=B) hX hT
++  let S := stoppedHistory (completedState W VL VR ζ) (fun ω=>(T ω:WithTop ℝ≥0))
++  have hKae : ∀ᵐ ω ∂P,(T ω:ℝ≥0∞)<ζ ω → K ω=S ω :=
++    hC.1.2.2.2.2.mono fun ω hp=>hK ω hp
++  have hle : killedDrivingFiltration hX ≤ drivingFiltration P hX := Ito.le_usualAugmentation _ P
++  have hζ : IsStoppingTime (drivingFiltration P hX) fun ω=>(ζ ω : WithTop ℝ≥0) :=
++    Ito.isStoppingTime_lifetime (Ito.adaptedBefore_mono hle (Coupling.adaptedBefore_killedDriving_W hX))
++  have hAm : MeasurableSet[hT.measurableSpace] {ω | (T ω:ℝ≥0∞)<ζ ω} := by
++    have hm := IsStoppingTime.measurableSet_stopping_time_le hζ hT
++    have e : {ω | (T ω:ℝ≥0∞)<ζ ω} = {ω | (ζ ω:WithTop ℝ≥0)≤(T ω:WithTop ℝ≥0)}ᶜ := by
++      ext ω
++      exact (not_le (a := (ζ ω:ℝ≥0∞)) (b := (T ω:ℝ≥0∞))).symm
++    rw [e]
++    exact hm.compl
++  exact fixed_conditional_history (P:=P) (m:=hT.measurableSpace) (K:=K) (S:=S)
++    (A:={ω | (T ω:ℝ≥0∞)<ζ ω}) hT.measurableSpace_le hKm hAm hKae
++
++
++/-- The same actual stopped history freezes the alive capacity prefix under
++its conditional kernel, including the terminal tip of that prefix. -/
++theorem ae_frozen_prefix {Ω : Type} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℝ} {nL nR : ℕ}
++    {xL : Fin nL→ℝ} {xR : Fin nR→ℝ} {ρL : Fin nL→ℝ} {ρR : Fin nR→ℝ}
++    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0→Ω→ℝ} {VL : Fin nL→ℝ≥0→Ω→ℝ} {VR : Fin nR→ℝ≥0→Ω→ℝ}
++    {B : ℝ≥0→Ω→ℝ} {ζ : Ω→ℝ≥0∞} {H : Ω→HField} {η : Ω→ℝ≥0→ℂ}
++    (hC : IsOptionalHullCoupling k xL xR ρL ρR P F W VL VR B ζ H)
++    (hgen : ∀ᵐ ω ∂P,IsGeneratingTrace (fun t=>W t ω) (ζ ω) (η ω))
++    (hX : IsMeasurableKilledDriving W VL VR ζ) {T : Ω→ℝ≥0}
++    (hT : IsStoppingTime (drivingFiltration P hX) fun ω=>(T ω:WithTop ℝ≥0)) :
++    ∀ᵐ ω₀ ∂P,(T ω₀:ℝ≥0∞)<ζ ω₀ → ∀ᵐ ω ∂condExpKernel P hT.measurableSpace ω₀,
++      T ω=T ω₀ ∧ (T ω:ℝ≥0∞)<ζ ω ∧ ∀ t ≤ T ω₀,η ω t=η ω₀ t := by
++  have hp : ∀ᵐ ω ∂P, IsIntegratedSLEPath k xL xR ρL ρR (fun t=>W t ω)
++    (fun i t=>VL i t ω) (fun j t=>VR j t ω) (fun t=>B t ω) (ζ ω) := hC.1.2.2.2.2
++  have hhist := ae_frozen_history hC hX hT
++  have hpQ := CondKernelAe.ae_ae_condExpKernel (P:=P) (mΩ:=mΩ) (m:=hT.measurableSpace) hp
++  have hηQ := CondKernelAe.ae_ae_condExpKernel (P:=P) (mΩ:=mΩ) (m:=hT.measurableSpace) hgen
++  filter_upwards [hp,hgen,hhist,hpQ,hηQ] with ω₀ hp₀ hη₀ hhist hpQ hηQ hlt
++  filter_upwards [hhist hlt,hpQ,hηQ] with ω hh hp hη
++  exact frozen_history_prefix hp hp₀ hη hη₀ hh.1 hlt hh.2
++
++end IGBlueprint.Lib.N15_4
+diff --git a/IGBlueprint/Lib/N15_4SafeLaunch.lean b/IGBlueprint/Lib/N15_4SafeLaunch.lean
+new file mode 100644
+index 0000000..6277024
+--- /dev/null
++++ b/IGBlueprint/Lib/N15_4SafeLaunch.lean
+@@ -0,0 +1,148 @@
++import IGBlueprint.Lib.N15_4ForwardExtension
++import IGBlueprint.Lib.N5_2MapCapGeometry
++import IGBlueprint.Lib.N4_6LaunchGeometry
++import IGBlueprint.Lib.N4_5X
++import IGBlueprint.Lib.N6_3Arg
++import IGBlueprint.Lib.N5_2L
++import IGBlueprint.Lib.N4_1Meas
++import InteractingSLE.Spec.Supplement.BHMeanReal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N15_4
++open IGBlueprint InteractingSLE ConformalImage N4_1 N5_2 N5_2L
++open QuantumZipper (H Hbar fwdMap fwdMapInv fwdHull logDerivFwd)
++
++/-- Every physical nest in the active region together with the untouched
++left bank admits the actual stopped forward launch, with the continuously
++normalized Loewner argument and the prescribed boundary comparison. -/
++theorem safe_launch {W : ℝ→ℝ} (hW : Continuous W) (hW0 : W 0=0) {t s x p k : ℝ}
++    (ht : 0 ≤ t) (hs : 0<s) (hsx : s<x) (hclear : ∀ y≤ -s,(y:ℂ)∉closure (fwdHull W t))
++    (hp : fwdMap W t ((-x:ℝ):ℂ)=(p:ℂ)) {N : Nest} (hN : N.valid) {w v : Word} (hv : v.ready)
++    (hSafe : ∀ z∈closure (points N.outer.inside), z-(x:ℂ)∈(H\fwdHull W t)∪Complex.ofReal '' Iio (-s))
++    (hread : ∀ y∈Ioo N.outer.l N.outer.r,
++      (y∈w.marks ↔ (fwdMap W t ((y-x:ℝ):ℂ)).re-p∈v.marks) ∧
++      (y∉w.marks → w.heights k y=v.heights k ((fwdMap W t ((y-x:ℝ):ℂ)).re-p))) :
++    let R := fun z=>reflectMapOut (fun z=>fwdMap W t z+(W t:ℂ)) z-(W t:ℂ)
++    let E := fun z : ℂ=>R (z-x)-p
++    let A : Launch := ⟨v,atInfinity E,fun z=>(logDerivFwd W t (z-x)).im⟩
++    A.valid N ∧ (⟨w,id,fun _=>0⟩ : Launch).matchesOn N k A := by
++  intro R E A
++  let D := (H\fwdHull W t)∪Complex.ofReal '' Iio (-s)
++  obtain ⟨hRc,hRi,hReq,hRreal,hRmono⟩ := forward_extension hW hW0 ht hs hclear
++  change ContinuousOn R D at hRc
++  change InjOn R D at hRi
++  change EqOn R (fwdMap W t) (H\fwdHull W t) at hReq
++  change ∀ y< -s,R y=fwdMap W t y ∧ (R y).im=0 at hRreal
++  change StrictMonoOn (fun y : ℝ=>(R y).re) (Iio (-s)) at hRmono
++  let K := closure (points N.outer.inside)
++  have hCl : closure (onSphere N.outer.inside)=pt '' K := closed_cap_image hN.2.2.1
++  have hEcont : ContinuousOn E K := (hRc.comp (continuous_id.sub continuous_const).continuousOn hSafe).sub continuousOn_const
++  have hEi : InjOn E K := by
++    intro z hz y hy he
++    have he' : R (z-x)=R (y-x) := by change R (z-x)-p=R (y-x)-p at he; linear_combination he
++    have hh := hRi (hSafe z hz) (hSafe y hy) he'
++    linear_combination hh
++  have hE0 : E 0=0 := by
++    change R (0-x)-p=0
++    rw [zero_sub,←Complex.ofReal_neg,(hRreal (-x) (by linarith)).1,hp,sub_self]
++  have hLive (z : ℂ) (hz : z∈points N.outer.inside) : z-(x:ℂ)∈H\fwdHull W t := by
++    have hh := hSafe z (subset_closure hz)
++    rcases hh with hh|⟨y,hy,he⟩
++    · exact hh
++    · have him : 0<z.im := inside_le_hWin hN.2.2.1 hz
++      have h := congrArg Complex.im he
++      simp at h
++      linarith
++  have hEeq (z : ℂ) (hz : z∈points N.outer.inside) : E z=fwdMap W t (z-x)-p := by rw [show E z=R (z-x)-p from rfl,hReq (hLive z hz)]
++  have hgD : DifferentiableOn ℂ (fun z : ℂ=>fwdMap W t (z-x)-p) (points N.outer.inside) :=
++    ((QuantumZipper.FwdHolo.differentiableOn_fwdMap hW ht).comp (differentiable_id.sub_const _).differentiableOn hLive).sub_const _
++  have hEd : DifferentiableOn ℂ E (points N.outer.inside) := hgD.congr hEeq
++  have hLcoord : localCoord A.embed=E := funext fun z=>rfl
++  have hEreal (y : ℝ) (hy : y∈N.outer.flat) : y-x< -s ∧ E y=((fwdMap W t ((y-x:ℝ):ℂ)).re-p:ℝ) := by
++    have hKmem : (y:ℂ)∈K := by
++      have hh := realPt_mem_closure hN.2.2.1 hy
++      rw [hCl] at hh
++      obtain ⟨z,hz,he⟩ := hh
++      exact (OnePoint.coe_injective he) ▸ hz
++    have hS := hSafe _ hKmem
++    rw [←Complex.ofReal_sub] at hS
++    rcases hS with hh|⟨z,hz,he⟩
++    · have him : 0<(((y-x:ℝ):ℂ)).im := hh.1
++      simp at him
++    · have hz' := Complex.ofReal_injective he
++      have hy' : y-x< -s := hz' ▸ hz
++      refine ⟨hy',?_⟩
++      change R ((y:ℂ)-x)-p=_
++      rw [←Complex.ofReal_sub,(hRreal (y-x) hy').1]
++      apply Complex.ext
++      · simp
++      · have h := (hRreal (y-x) hy').2
++        rw [(hRreal (y-x) hy').1] at h
++        simp [h,←Complex.ofReal_sub]
++  have hLift : Lift (points N.outer.inside) E A.arg := by
++    have hlogc : ContinuousOn (logDerivFwd W t) (H\fwdHull W t) := fun z hz=>(N6_3Arg.continuousAt_logDerivFwd hW ht hz).continuousWithinAt
++    refine ⟨Complex.continuous_im.comp_continuousOn (hlogc.comp
++      (continuous_id.sub continuous_const).continuousOn hLive),?_⟩
++    intro z hz
++    have hF := QuantumZipper.FwdHolo.hasDerivAt_fwdMap hW ht (hLive z hz)
++    have hD := (hF.comp z (hasDerivAt_id z |>.sub_const (x:ℂ))).sub_const (p:ℂ)
++    have hev : E=ᶠ[𝓝 z] fun y=>fwdMap W t (y-x)-p := by
++      filter_upwards [N.outer.inside.isOpen.mem_nhds hz] with y hy
++      exact hEeq y hy
++    have hD' : HasDerivAt (fun y : ℂ=>fwdMap W t (y-x)-p) _ z := hD
++    rw [hev.deriv_eq,hD'.deriv,mul_one]
++    exact N4_5X.argOf_exp _
++  have hA : A.valid N := by
++    refine ⟨hv,congrArg pt hE0,?_,?_,?_,?_,?_,?_,?_,?_⟩
++    · rw [hCl]
++      have hVc : ContinuousOn value (pt '' K) := fun z hz=>(N4_5.continuousAt_value (by obtain ⟨a,ha,rfl⟩ := hz; exact OnePoint.coe_ne_infty a)).continuousWithinAt
++      have hVm : MapsTo value (pt '' K) K := by rintro _ ⟨z,hz,rfl⟩; exact hz
++      exact (OnePoint.continuous_coe.continuousOn.comp (hEcont.comp hVc hVm) (mapsTo_univ _ _)).congr (by rintro _ ⟨z,hz,rfl⟩; rfl)
++    · rw [hCl]
++      rintro _ ⟨z,hz,rfl⟩ _ ⟨y,hy,rfl⟩ he
++      exact congrArg pt (hEi hz hy (OnePoint.coe_injective he))
++    · rintro _ ⟨z,hz,rfl⟩
++      refine ⟨E z,?_,rfl⟩
++      rw [hEeq z hz]
++      change fwdMap W t (z-x)-p∈QuantumZipper.H
++      simpa [sub_eq_add_neg] using add_real_mem (QuantumZipper.FwdHolo.mapsTo_fwdMap hW ht (hLive z hz)) (-p)
++    · rw [hCl]
++      rintro ⟨_,⟨z,hz,rfl⟩,he⟩
++      exact OnePoint.coe_ne_infty (E z) he
++    · rwa [hLcoord]
++    · rwa [hLcoord]
++    · intro y hy z hz hyz
++      change (E y).re<(E z).re
++      have hyE := congrArg Complex.re (hEreal y hy).2
++      have hzE := congrArg Complex.re (hEreal z hz).2
++      rw [hyE,hzE,Complex.ofReal_re,Complex.ofReal_re]
++      have hh := hRmono (hEreal y hy).1 (hEreal z hz).1 (by linarith)
++      change (R ((y-x:ℝ):ℂ)).re<(R ((z-x:ℝ):ℂ)).re at hh
++      rw [(hRreal (y-x) (hEreal y hy).1).1,(hRreal (z-x) (hEreal z hz).1).1] at hh
++      exact sub_lt_sub_right hh _
++    · intro y hy
++      change pt (E y)=pt (((E y).re:ℝ):ℂ)
++      rw [(hEreal y hy).2,Complex.ofReal_re]
++  refine ⟨hA,?_⟩
++  intro y hy
++  have hy' := Ioo_subset_Icc_self hy
++  have he := hEreal y hy'
++  have hY : ((y-x:ℝ):ℂ)∉closure (fwdHull W t) := hclear _ he.1.le
++  have harg : Tendsto A.arg (𝓝[points N.outer.inside] (y:ℂ)) (𝓝 0) := by
++    have ht := Supp8.BHMean.tendsto_im_logDerivFwd_of_notMem_closure hW hW0 ht (y := y-x) hY
++    have hT : Tendsto (fun z : ℂ=>z-x) (𝓝[points N.outer.inside] (y:ℂ)) (𝓝[H] ((y-x:ℝ):ℂ)) :=
++      tendsto_nhdsWithin_iff.2 ⟨by push_cast; exact (continuous_id.sub continuous_const).continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
++        eventually_nhdsWithin_of_forall fun z hz=>(hLive z hz).1⟩
++    exact ht.comp hT
++  have hwall : A.wall y=(fwdMap W t ((y-x:ℝ):ℂ)).re-p := by change (E y).re=_; rw [he.2,Complex.ofReal_re]
++  refine ⟨?_,⟨0,tendsto_const_nhds,harg⟩,?_⟩
++  · change y∈w.marks ↔ A.wall y∈v.marks
++    rw [hwall]; exact (hread y hy).1
++  · change y∉w.marks → w.heights k y=v.heights k (A.wall y)
++    rw [hwall]; exact (hread y hy).2
++
++end IGBlueprint.Lib.N15_4

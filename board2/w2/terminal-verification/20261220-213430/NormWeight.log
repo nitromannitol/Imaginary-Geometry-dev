@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N62_4.seeded_weighted_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.normalized_weighted_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.forceBoundaryData_same_sums' depends on axioms: [propext, Classical.choice, Quot.sound]

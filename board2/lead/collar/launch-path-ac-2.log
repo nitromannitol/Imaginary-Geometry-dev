@@ -1,0 +1,45 @@
+lq: slot 1 09:44Z cap 16G threads 2: env lean ../../board2/lead/collar/LaunchPathACTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/LaunchPathACTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-094450-704332-lean.log
+../../board2/lead/collar/LaunchPathACTrial.lean:158:6: error: Type mismatch: After simplification, term
+  hτbound n ω t ht
+ has type
+  ∑ i,
+      |recordControlVector q (A.wall x) K A.word.xL A.word.ρL A.word.xR A.word.ρR (Fin.castLEEmb eL) (Fin.castLEEmb eR)
+          (fun x => W x ω) (min t (T ω)) i| ≤
+../../board2/lead/collar/LaunchPathACTrial.lean:167:44: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Zraw
+in the target expression
+  Measure.map (referenceRecord N (targetPhysicalChart A x φ) ∘ Stage.path ∘ Y) Q = ν
+
+N : Nest
+../../board2/lead/collar/LaunchPathACTrial.lean:174:65: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  AEMeasurable.mk (referenceRecord N (targetPhysicalChart A x φ) ∘ Stage.path ∘ Y) hZraw ω
+in the target expression
+  z.path = launchRecordMap N A (Z' ω)
+
+N : Nest
+../../board2/lead/collar/LaunchPathACTrial.lean:178:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  AEMeasurable.mk (referenceRecord N (targetPhysicalChart A x φ) ∘ Stage.path ∘ Y) hZraw ω
+in the target expression
+  Z' ω = f ω
+
+N : Nest
+../../board2/lead/collar/LaunchPathACTrial.lean:184:28: error: invalid occurrence of `·` notation, it must be surrounded by parentheses (e.g. `(· + 1)`)
+../../board2/lead/collar/LaunchPathACTrial.lean:186:69: error: Type mismatch
+  hzlife
+has type
+  ↑(τ n ω) ≤ z.life
+but is expected to have type
+  ↑(τ n ω) ≤ ↑(↑z.life.toNNReal).toNNReal
+../../board2/lead/collar/LaunchPathACTrial.lean:195:26: error: Type mismatch: After simplification, term
+  h
+ has type
+  recordControlStop (T ω) (↑n + 1) Bn
+      (recordControlEnvelope q (A.wall x) K A.word.xL A.word.ρL A.word.xR A.word.ρR (Fin.castLEEmb eL)
+        (Fin.castLEEmb eR) (R₀ (f ω)).W (T ω)) =
+../../board2/lead/collar/LaunchPathACTrial.lean:198:27: error: Type mismatch: After simplification, term
+  hS.right h.right
+ has type
+  recordControlStop (T ω) (↑n + 1) Bn
+      (recordControlEnvelope q (A.wall x) K A.word.xL A.word.ρL A.word.xR A.word.ρR (Fin.castLEEmb eL)
+        (Fin.castLEEmb eR) (R₀ (f ω)).W (T ω)) =

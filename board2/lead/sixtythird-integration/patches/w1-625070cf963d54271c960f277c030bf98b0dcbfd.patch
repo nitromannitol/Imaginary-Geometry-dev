@@ -1,0 +1,168 @@
+commit 625070cf963d54271c960f277c030bf98b0dcbfd
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:51:26 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:51:26 2026 -0500
+
+    Verify retained seam reversal and conditional graph recovery.
+
+diff --git a/IGBlueprint/Lib/N22_1GivenAeTransfer.lean b/IGBlueprint/Lib/N22_1GivenAeTransfer.lean
+new file mode 100644
+index 0000000..6450ca3
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GivenAeTransfer.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N22_1GivenIntensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- An almost-everywhere identity under the aggregate field marginal
++holds under almost every conditional field kernel, even if an
++individual conditioned field law is singular to the aggregate. -/
++theorem given_ae_of_field_marginal {Ω H X : Type} [MeasurableSpace Ω]
++    [MeasurableSpace H] [MeasurableSpace X]
++    {P : Measure Ω} {A : Ω→H} {F : Ω→X} (hA : Measurable A) (hF : Measurable F)
++    [SigmaFinite (P.map A)] {K : Kernel H X} [IsMarkovKernel K]
++    (hK : Given P A F K) {E : Set X} (hE : MeasurableSet E)
++    (h : ∀ᵐ y∂P.map F,y∈E) :
++    ∀ᵐ a∂P.map A,∀ᵐ y∂K a,y∈E := by
++  let J := P.map (fun x=>(A x,F x))
++  have hpair : J=P.map A ⊗ₘ K := given_sigmaFinite_pair hA hF hK
++  have hJ : ∀ᵐ z∂J,z.2∈E := by
++    apply (ae_map_iff (hA.prodMk hF).aemeasurable (measurable_snd hE)).2
++    exact ae_of_ae_map hF.aemeasurable h
++  rw [hpair] at hJ
++  exact (Measure.ae_compProd_iff (measurable_snd hE)).1 hJ
++
++theorem given_density_eq_ae {Ω H X : Type} [MeasurableSpace Ω]
++    [MeasurableSpace H] [MeasurableSpace X]
++    {P : Measure Ω} {A : Ω→H} {F : Ω→X} (hA : Measurable A) (hF : Measurable F)
++    [SigmaFinite (P.map A)] {K : Kernel H X} [IsMarkovKernel K]
++    (hK : Given P A F K) {d e : X→ℝ≥0∞} (hd : Measurable d) (he : Measurable e)
++    (h : d=ᵐ[P.map F] e) : ∀ᵐ a∂P.map A,d=ᵐ[K a] e :=
++  given_ae_of_field_marginal hA hF hK (measurableSet_eq_fun hd he) h
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1GraphGivenHistory.lean b/IGBlueprint/Lib/N22_1GraphGivenHistory.lean
+new file mode 100644
+index 0000000..fb2f018
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1GraphGivenHistory.lean
+@@ -0,0 +1,46 @@
++import IGBlueprint.Lib.N21_2GivenCondDistrib
++import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Real ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint IGBlueprint.Lib N21_2
++
++/-- A graph using an exterior observation whose conditional law depends
++only on the interior observation factors through the interior. -/
++theorem graph_of_exterior_given_history {Ω R X Y Z : Type} [MeasurableSpace Ω]
++    [MeasurableSpace R] [MeasurableSpace X] [StandardBorelSpace X] [Nonempty X] [MeasurableSpace Y] [MeasurableSpace Z]
++    {P : Measure Ω} [SigmaFinite P] {R₀ : Ω→R} {A : R→X} {B : Ω→Y} {C : Ω→Z}
++    (hR : AEMeasurable R₀ P) (hA : Measurable A) (hB : AEMeasurable B P) (hC : AEMeasurable C P)
++    {K : Kernel Y Z} [IsMarkovKernel K]
++    (hLaw : P.map (fun ω=>((R₀ ω,B ω),C ω))=P.map (fun ω=>(R₀ ω,B ω)) ⊗ₘ K.comap Prod.snd measurable_snd)
++    {F : Y×Z→X} (hF : Measurable F) (hGraph : ∀ᵐ ω∂P,A (R₀ ω)=F (B ω,C ω)) : Recovers P B (A∘R₀) := by
++  let E : Set ((R×Y)×Z) := {z | A z.1.1=F (z.1.2,z.2)}
++  have hE : MeasurableSet E := measurableSet_eq_fun (hA.comp measurable_fst.fst) (hF.comp (measurable_fst.snd.prodMk measurable_snd))
++  have hAll : ∀ᵐ z∂P.map (fun ω=>(R₀ ω,B ω)),∀ᵐ y∂K z.2,A z.1=F (z.2,y) := by
++    have hh : ∀ᵐ z∂P.map (fun ω=>(R₀ ω,B ω)) ⊗ₘ K.comap Prod.snd measurable_snd,z∈E := by
++      rw [←hLaw]
++      exact (ae_map_iff ((hR.prodMk hB).prodMk hC) hE).2 hGraph
++    exact (Measure.ae_compProd_iff hE).1 hh
++  let e := embeddingReal X
++  have he := measurableEmbedding_embeddingReal X
++  let g (y : Y) := ∫ z,Real.arctan (e (F (y,z)))∂K y
++  have hgm : Measurable g := (Real.continuous_arctan.measurable.comp (he.measurable.comp hF)).stronglyMeasurable.integral_kernel_prod_right'.measurable
++  have hval : ∀ᵐ w∂P,g (B w)=Real.arctan (e (A (R₀ w))) := by
++    filter_upwards [ae_of_ae_map (hR.prodMk hB) hAll] with w hw
++    change (∫ z,Real.arctan (e (F (B w,z)))∂K (B w))=Real.arctan (e (A (R₀ w)))
++    have hh : ∀ᵐ z∂K (B w),Real.arctan (e (F (B w,z)))=Real.arctan (e (A (R₀ w))) :=
++      hw.mono fun z hz=>congrArg (fun x=>Real.arctan (e x)) hz.symm
++    rw [integral_congr_ae hh]
++    simp
++  have htan : Measurable Real.tan := by
++    rw [show Real.tan=fun x=>Real.sin x/Real.cos x from funext Real.tan_eq_sin_div_cos]
++    exact Real.continuous_sin.measurable.div Real.continuous_cos.measurable
++  refine ⟨hB,he.invFun ∘ Real.tan ∘ g,he.measurable_invFun.comp (htan.comp hgm),?_⟩
++  filter_upwards [hval] with w hw
++  change he.invFun (Real.tan (g (B w)))=A (R₀ w)
++  rw [hw,Real.tan_arctan,he.leftInverse_invFun]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1RetainedSeam.lean b/IGBlueprint/Lib/N22_1RetainedSeam.lean
+new file mode 100644
+index 0000000..968ec6c
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1RetainedSeam.lean
+@@ -0,0 +1,32 @@
++import IGBlueprint.Lib.N22_1SeamRetained
++import IGBlueprint.Lib.N22_1SeamDensityRead
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- Lift the two-collar seam identity to the actual retained field.
++The retained Radon--Nikodym weight has been identified with the
++outer collar weight on this conditional sample by disintegration. -/
++theorem retained_seam_weight_of_pair {A X Y : Type}
++    [MeasurableSpace A] [MeasurableSpace X] [MeasurableSpace Y]
++    {W P WK PK : Measure A} {H : A→X×Y} (hH : Measurable H)
++    (K : Kernel Y A) [IsMarkovKernel K]
++    (hWK : Given WK (Prod.snd∘H) id K) (hPK : Given PK (Prod.snd∘H) id K)
++    {c : ℝ≥0∞}
++    (hSeam : (WK.map H).withDensity
++      (((P.map (Prod.snd∘H)).rnDeriv (W.map (Prod.snd∘H)))∘Prod.snd)=c • PK.map H)
++    (hRN : P.rnDeriv W=ᵐ[WK] ((P.map (Prod.snd∘H)).rnDeriv (W.map (Prod.snd∘H)))∘Prod.snd∘H) :
++    WK.withDensity (P.rnDeriv W)=c • PK := by
++  let δ := (P.map (Prod.snd∘H)).rnDeriv (W.map (Prod.snd∘H))
++  have hδ : Measurable δ := Measure.measurable_rnDeriv _ _
++  have hObs := congrArg (fun M : Measure (X×Y)=>M.map Prod.snd) hSeam
++  rw [map_withDensity_read measurable_snd hδ,Measure.map_smul _ measurable_snd.aemeasurable,
++    Measure.map_map measurable_snd hH,Measure.map_map measurable_snd hH] at hObs
++  have h := seam_retained_weight (measurable_snd.comp hH) K hWK hPK hδ c hObs
++  exact (withDensity_congr_ae hRN).trans h
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ReverseTilt.lean b/IGBlueprint/Lib/N22_1ReverseTilt.lean
+new file mode 100644
+index 0000000..f40d4f6
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ReverseTilt.lean
+@@ -0,0 +1,22 @@
++import Mathlib.MeasureTheory.Measure.WithDensity
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++
++/-- The strictly positive finite deterministic seam tilt is reversible
++at the level of each actual conditional field measure. -/
++theorem reverse_seam_tilt {X : Type} [MeasurableSpace X] {W P : Measure X}
++    {d : X→ℝ≥0∞} (hd : Measurable d) {c : ℝ≥0∞}
++    (hc0 : c≠0) (hct : c≠∞)
++    (hd0 : ∀ᵐ x∂W,d x≠0) (hdt : ∀ᵐ x∂W,d x≠∞)
++    (h : W.withDensity d=c • P) :
++    P.withDensity (fun x=>(d x)⁻¹)=c⁻¹ • W := by
++  have he := withDensity_inv_same hd hd0 hdt
++  rw [h,withDensity_smul_measure] at he
++  have h' := congrArg (fun μ : Measure X=>c⁻¹ • μ) he
++  simpa only [smul_smul,ENNReal.inv_mul_cancel hc0 hct,one_smul] using h'
++
++end IGBlueprint.Lib.N22_1

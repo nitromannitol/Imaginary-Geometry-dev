@@ -1,0 +1,119 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SplitScalarReaderGeneralNextDraft.lean:54:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((testIncl A U) fA) z
+in the target expression
+  φ z = ((testIncl A U) fA + (testIncl Y U) g) z
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+Q : Measure Ξ
+U V A Y C : Window
+hAU : A ≤ U
+hAV : A ≤ V
+hYU : Y ≤ U
+hYV : Y ≤ V
+H : Ω → Fld Y
+G : Ξ → Fld Y
+F : Ω → Fld U
+L : Ξ → Fld V
+hH : Measurable H
+hG : Measurable G
+hF : Measurable F
+hL : Measurable L
+hHF : ∀ (x : Ω), H x = restrictDist Y (F x)
+hGL : ∀ (x : Ξ), G x = restrictDist Y (L x)
+inst✝¹ : SigmaFinite (Measure.map H P)
+inst✝ : SigmaFinite (Measure.map G Q)
+hGeo : points A ∩ closure (points C) ⊆ points Y
+hRead :
+  ∀ (φ : Test A),
+    Disjoint (tsupport ⇑φ) (points C) →
+      ∃ r v,
+        Measurable r ∧
+          (Given P H (fun x => (F x) ((testIncl A U) φ)) fun y => gaussianReal (r y) v) ∧
+            Given Q G (fun x => (L x) ((testIncl A V) φ)) fun y => gaussianReal (r y) v
+φ : Test A
+hφ : tsupport ⇑φ ∩ closure (points C) ⊆ points Y
+W : Window := U ⊔ V
+hAW : A ≤ W
+hYW : Y ≤ W
+ψ : TestOn W := (testIncl A W) φ
+hψ : tsupport ⇑ψ ∩ closure (points C) ⊆ points Y
+f : Test W
+g : Test Y
+hfg : ψ = f + (testIncl Y W) g
+hf : Disjoint (tsupport ⇑f) (points C)
+hfs : tsupport ⇑f ⊆ tsupport ⇑ψ
+hfA : tsupport ⇑f ⊆ points A
+fA : Test A := { toFun := ⇑f, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := hfA }
+r : Fld Y → ℝ
+v : ℝ≥0
+hr : Measurable r
+hP : Given P H (fun x => (F x) ((testIncl A U) fA)) fun y => gaussianReal (r y) v
+hQ : Given Q G (fun x => (L x) ((testIncl A V) fA)) fun y => gaussianReal (r y) v
+hP' : Given P H (fun x => ((fun h => h ((testIncl A U) fA)) ∘ F) x + (H x) g) fun z => gaussianReal (r z + z g) v
+hQ' : Given Q G (fun x => ((fun h => h ((testIncl A V) fA)) ∘ L) x + (G x) g) fun z => gaussianReal (r z + z g) v
+z : ℂ
+he : ψ z = (f + (testIncl Y W) g) z
+⊢ φ z = ((testIncl A U) fA + (testIncl Y U) g) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1SplitScalarReaderGeneralNextDraft.lean:61:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((testIncl A V) fA) z
+in the target expression
+  φ z = ((testIncl A V) fA + (testIncl Y V) g) z
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+Q : Measure Ξ
+U V A Y C : Window
+hAU : A ≤ U
+hAV : A ≤ V
+hYU : Y ≤ U
+hYV : Y ≤ V
+H : Ω → Fld Y
+G : Ξ → Fld Y
+F : Ω → Fld U
+L : Ξ → Fld V
+hH : Measurable H
+hG : Measurable G
+hF : Measurable F
+hL : Measurable L
+hHF : ∀ (x : Ω), H x = restrictDist Y (F x)
+hGL : ∀ (x : Ξ), G x = restrictDist Y (L x)
+inst✝¹ : SigmaFinite (Measure.map H P)
+inst✝ : SigmaFinite (Measure.map G Q)
+hGeo : points A ∩ closure (points C) ⊆ points Y
+hRead :
+  ∀ (φ : Test A),
+    Disjoint (tsupport ⇑φ) (points C) →
+      ∃ r v,
+        Measurable r ∧
+          (Given P H (fun x => (F x) ((testIncl A U) φ)) fun y => gaussianReal (r y) v) ∧
+            Given Q G (fun x => (L x) ((testIncl A V) φ)) fun y => gaussianReal (r y) v
+φ : Test A
+hφ : tsupport ⇑φ ∩ closure (points C) ⊆ points Y
+W : Window := U ⊔ V
+hAW : A ≤ W
+hYW : Y ≤ W
+ψ : TestOn W := (testIncl A W) φ
+hψ : tsupport ⇑ψ ∩ closure (points C) ⊆ points Y
+f : Test W
+g : Test Y
+hfg : ψ = f + (testIncl Y W) g
+hf : Disjoint (tsupport ⇑f) (points C)
+hfs : tsupport ⇑f ⊆ tsupport ⇑ψ
+hfA : tsupport ⇑f ⊆ points A
+fA : Test A := { toFun := ⇑f, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := hfA }
+r : Fld Y → ℝ
+v : ℝ≥0
+hr : Measurable r
+hP : Given P H (fun x => (F x) ((testIncl A U) fA)) fun y => gaussianReal (r y) v
+hQ : Given Q G (fun x => (L x) ((testIncl A V) fA)) fun y => gaussianReal (r y) v
+hP' : Given P H (fun x => ((fun h => h ((testIncl A U) fA)) ∘ F) x + (H x) g) fun z => gaussianReal (r z + z g) v
+hQ' : Given Q G (fun x => ((fun h => h ((testIncl A V) fA)) ∘ L) x + (G x) g) fun z => gaussianReal (r z + z g) v
+htestU : (testIncl A U) φ = (testIncl A U) fA + (testIncl Y U) g
+z : ℂ
+he : ψ z = (f + (testIncl Y W) g) z
+⊢ φ z = ((testIncl A V) fA + (testIncl Y V) g) z

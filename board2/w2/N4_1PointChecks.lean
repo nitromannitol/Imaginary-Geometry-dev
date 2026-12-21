@@ -1,0 +1,7 @@
+import IGBlueprint.Lib.N4_1AmbientBlockIntegral
+import IGBlueprint.Lib.N4_1AmbientPointIntegral
+import IGBlueprint.Lib.N4_1AmbientPointLimit
+#print axioms IGBlueprint.Lib.N4_1.exists_ambient_block_integral
+#print axioms IGBlueprint.Lib.N4_1.protected_point_integral_eq
+#print axioms IGBlueprint.Lib.N4_1.ambient_point_difference_limit
+#print axioms IGBlueprint.Lib.N4_1.ambient_lost_difference_tendsto

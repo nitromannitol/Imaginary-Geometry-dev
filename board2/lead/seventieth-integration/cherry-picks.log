@@ -1,0 +1,46 @@
+[ig-lead 2949e651] Prove actual landing carrier, far cutoff, pole reflection and strict launch extension
+ Date: Sun Dec 20 17:36:16 2026 -0500
+ 5 files changed, 425 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4FarCutoff.lean
+ create mode 100644 IGBlueprint/Lib/N62_4LaunchExtend.lean
+ create mode 100644 IGBlueprint/Lib/N62_4PoleGerm.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RestartTest.lean
+ create mode 100644 IGBlueprint/Lib/N62_4TransitionLift.lean
+[ig-lead 730ddacf] Prove actual physical branch visit clocks and complete entrance versions
+ Date: Sun Dec 20 17:40:14 2026 -0500
+ 3 files changed, 278 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2BankInverse.lean
+ create mode 100644 IGBlueprint/Lib/N3_2CompleteVersion.lean
+ create mode 100644 IGBlueprint/Lib/N3_2VisitPhysical.lean
+[ig-lead 3f744179] Prove actual bank domain reads and stopped union boundary comparison
+ Date: Sun Dec 20 17:46:25 2026 -0500
+ 3 files changed, 141 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N3_2BankDomain.lean
+ create mode 100644 IGBlueprint/Lib/N3_2LocalBoundary.lean
+[ig-lead 73762297] Strengthen the pair coupling to give the second marginal exactly the paired law.
+ Date: Sun Dec 20 17:06:01 2026 -0500
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+[ig-lead d74c3a69] Build the Möbius observation window with region, compact closure, contact interval and escape to infinity facts.
+ Date: Sun Dec 20 17:06:01 2026 -0500
+ 1 file changed, 192 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FieldObs.lean
+[ig-lead a0fe7621] Couple the reference field with the chart field on the chart window through two corridor comparisons.
+ Date: Sun Dec 20 17:06:01 2026 -0500
+ 1 file changed, 246 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4FieldCorr.lean
+[ig-lead 835ba647] Prove chordal traces almost surely miss a closed interval of the left ray and so miss a shrinking rectangle.
+ Date: Sun Dec 20 17:06:01 2026 -0500
+ 1 file changed, 122 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4MissJ.lean
+[ig-lead ae19b8a3] Cover the window off a rectangle by a countable family of fitting sheared caps.
+ Date: Sun Dec 20 17:06:01 2026 -0500
+ 1 file changed, 331 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4CapCover.lean
+[ig-lead 4c73584f] Add windows off a rectangle, chart shrinking, chart injectivity and image laws from joinings.
+ Date: Sun Dec 20 17:36:55 2026 -0500
+ 1 file changed, 250 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4OffWin.lean
+[ig-lead ab7aa73b] Prove the generic comparison lemma carrying the source chordal law through a matched chart to a law absolutely continuous to the target chordal law.
+ Date: Sun Dec 20 17:36:55 2026 -0500
+ 1 file changed, 152 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4Compare.lean

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N62_4SelectedExteriorField
+#print axioms IGBlueprint.Lib.N62_4.selected_exterior_field

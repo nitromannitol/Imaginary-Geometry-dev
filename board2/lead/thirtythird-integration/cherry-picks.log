@@ -1,0 +1,21 @@
+[ig-lead 26ee9754] Extract the pure chart pullback congruence and remove the entrance import cycle.
+ Date: Sun Dec 20 03:57:33 2026 -0500
+ 6 files changed, 55 insertions(+), 40 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_6PullCongr.lean
+[ig-lead 7b349a6d] Prove mass-preserving entrance approximation and Gaussian conditional mean convergence.
+ Date: Sun Dec 20 03:57:38 2026 -0500
+ 7 files changed, 553 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2GaussianConvergence.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GaussianLimit.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GivenChar.lean
+ create mode 100644 IGBlueprint/Lib/N21_2KernelMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_2NearCov.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneApprox.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WPApprox.lean
+[ig-lead 01c50dc4] Extend the stopped Gaussian law and its harmonic mean to every plane test.
+ Date: Sun Dec 20 03:59:00 2026 -0500
+ 4 files changed, 223 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2AeDescendPred.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EntranceAe.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneAllTests.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneKernelMean.lean

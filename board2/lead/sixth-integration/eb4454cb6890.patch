@@ -1,0 +1,197 @@
+commit eb4454cb6890bc8c55e9239d27f2a1cee55bd7a2
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 21:34:46 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 21:34:46 2026 -0500
+
+    Prove the integrated radial coordinates and localized observable bracket laws.
+
+diff --git a/IGBlueprint/Lib/N21_1DiskCoordAC.lean b/IGBlueprint/Lib/N21_1DiskCoordAC.lean
+new file mode 100644
+index 0000000..1badc75
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskCoordAC.lean
+@@ -0,0 +1,106 @@
++import IGBlueprint.Lib.N21_1DiskObservablePath
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory Complex
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open IGBlueprint.Lib.RadSew
++
++open IGBlueprint.Lib.N21_3 (continuousOn_radialMap2)
++
++/-- The finite-variation coordinates at a surviving point are exactly
++integrals of the displayed density up to the finite cut. -/
++theorem diskCoordAt_eq_integral {q b : ℝ} (hq : 0<q) {a : CircleWord} {r : Radial} {B : Angle}
++    (hs : r.solves q (b/Real.sqrt q) a B) {t : ℝ≥0} (ht : (t:ℝ≥0∞)≤r.life) {z : ℂ} (hz : z∈r.dom t) :
++    IntervalIntegrable (diskCoordDensity a q b r z) volume 0 t ∧
++      diskCoordAt a q r B z t=diskCoordAt a q r B z 0+∫ u in (0:ℝ)..t,diskCoordDensity a q b r z u := by
++  let S := Icc (0:ℝ) (t:ℝ)
++  let cot (i : a.Idx) (u : ℝ) := Real.cot (r.gap a i u.toNNReal/2)
++  have hcot (i : a.Idx) : IntervalIntegrable (cot i) volume 0 t := radial_cot_intervalIntegrable hs ht i
++  have hSum : IntervalIntegrable (fun u : ℝ => ∑ i : a.Idx,a.ρ i*cot i u) volume 0 t := by
++    have he : (fun u : ℝ => ∑ i : a.Idx,a.ρ i*cot i u) = ∑ i : a.Idx,fun u : ℝ => a.ρ i*cot i u := by funext u; simp
++    rw [he]
++    exact IntervalIntegrable.sum Finset.univ (fun i _ => (hcot i).const_mul (a.ρ i))
++  have hC : IntervalIntegrable (fun u : ℝ => Real.sqrt q*b-(∑ i : a.Idx,a.ρ i*cot i u)/2) volume 0 t :=
++    intervalIntegrable_const.sub (hSum.div_const 2)
++  have hV : IntervalIntegrable (fun u : ℝ => fun i : a.Idx => cot i u) volume 0 t :=
++    intervalIntegrable_iff.2 (integrable_pi_iff.2 fun i => intervalIntegrable_iff.1 (hcot i))
++  have hW := contW hs.1.1 t
++  have hg : ContinuousOn (fun u : ℝ => r.g u.toNNReal z) S :=
++    (continuousOn_radialMap2 (RadGen.isOpen_radialDomain hW) (RadGen.continuousOn_radialMap hW)).comp
++      (continuous_id.prodMk continuous_const).continuousOn (fun u hu => ⟨hu,hz⟩)
++  have hx : ContinuousOn (fun u : ℝ => radialImageFactor r.W u z) S := hg.mul (cis_continuousOn hW)
++  have hR := continuousOn_radialQ.comp hx (fun u hu => radialImageFactor_mem hu hz)
++  have hL := continuousOn_radialDerivFactor.comp hx (fun u hu => radialImageFactor_mem hu hz)
++  have hZi : IntervalIntegrable (fun u : ℝ => r.g u.toNNReal z*radQ (radialImageFactor r.W u z)) volume 0 t :=
++    (hg.mul hR).intervalIntegrable_of_Icc t.2
++  have hRi : IntervalIntegrable (fun u : ℝ => radQ (radialImageFactor r.W u z)) volume 0 t := hR.intervalIntegrable_of_Icc t.2
++  have hLi : IntervalIntegrable (fun u : ℝ => radialDerivFactor (radialImageFactor r.W u z)) volume 0 t := hL.intervalIntegrable_of_Icc t.2
++  have hProd {E F : Type} [NormedAddCommGroup E] [NormedAddCommGroup F] {f : ℝ → E} {g : ℝ → F}
++      (hf : IntervalIntegrable f volume 0 t) (hg : IntervalIntegrable g volume 0 t) :
++      IntervalIntegrable (fun u => (f u,g u)) volume 0 t := ⟨hf.1.prodMk hg.1,hf.2.prodMk hg.2⟩
++  have hi : IntervalIntegrable (diskCoordDensity a q b r z) volume 0 t := hProd hC (hProd hV (hProd hZi (hProd hRi hLi)))
++  refine ⟨hi,?_⟩
++  have hPair {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
++      [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {f : ℝ → E} {g : ℝ → F}
++      (hf : IntervalIntegrable f volume 0 t) (hg : IntervalIntegrable g volume 0 t) :
++      (∫ u in (0:ℝ)..t,(f u,g u))=(∫ u in (0:ℝ)..t,f u,∫ u in (0:ℝ)..t,g u) := by
++    apply Prod.ext
++    · exact ((ContinuousLinearMap.fst ℝ E F).intervalIntegral_comp_comm (hProd hf hg)).symm
++    · exact ((ContinuousLinearMap.snd ℝ E F).intervalIntegral_comp_comm (hProd hf hg)).symm
++  have hPi : (∫ u in (0:ℝ)..t,fun i : a.Idx => cot i u)=fun i => ∫ u in (0:ℝ)..t,cot i u := by
++    funext i
++    exact ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : a.Idx => ℝ) i).intervalIntegral_comp_comm hV).symm
++  have hz0 : z∈r.dom 0 := radial_dom_subset_before zero_le hz
++  have hg0 := radial_image_eq_integral hs.1.1 hz0
++  simp only [NNReal.coe_zero,intervalIntegral.integral_same,add_zero] at hg0
++  have hl0 := radialMap_logRatio_integral (contW hs.1.1 0) hz0
++  have hd0 := radialMap_logDeriv_integral (contW hs.1.1 0) hz0
++  have hl := radialMap_logRatio_integral hW hz
++  have hd := radialMap_logDeriv_integral hW hz
++  have hW0 := (hs.2 0 zero_le).2.2.2
++  have hWt := (hs.2 t ht).2.2.2
++  have hV0 := (hs.2 0 zero_le).2.2.1
++  have hVt := (hs.2 t ht).2.2.1
++  unfold diskCoordAt diskCoordDensity
++  change _ = _ + ∫ u in (0:ℝ)..t,(_,_,_,_,_)
++  rw [hPair hC (hProd hV (hProd hZi (hProd hRi hLi))),hPair hV (hProd hZi (hProd hRi hLi)),
++    hPair hZi (hProd hRi hLi),hPair hRi hLi,hPi]
++  apply Prod.ext
++  · simp only [Prod.fst_add]
++    rw [hWt,hW0]
++    simp only [cotInt,intervalIntegral.integral_same,mul_zero,Finset.sum_const_zero,NNReal.coe_zero,sub_zero]
++    rw [intervalIntegral.integral_sub intervalIntegrable_const (hSum.div_const 2),
++      intervalIntegral.integral_div,intervalIntegral.integral_finsetSum (s := Finset.univ) fun i _ => (hcot i).const_mul (a.ρ i)]
++    simp_rw [intervalIntegral.integral_const_mul]
++    rw [intervalIntegral.integral_const,sub_zero]
++    have hs0 : Real.sqrt q≠0 := Real.sqrt_ne_zero'.2 hq
++    have he : q*(b/Real.sqrt q)=Real.sqrt q*b := by
++      calc
++        _ = (Real.sqrt q)^2*(b/Real.sqrt q) := by rw [Real.sq_sqrt hq.le]
++        _ = _ := by field_simp
++    rw [he]
++    ring
++  · apply Prod.ext
++    · funext i
++      simp only [Prod.snd_add,Prod.fst_add,Pi.add_apply]
++      rw [(hVt i).2,(hV0 i).2]
++      simp [cotInt,cot]
++    · apply Prod.ext
++      · simp only [Prod.snd_add,Prod.fst_add]
++        rw [hg0,radial_image_eq_integral hs.1.1 hz]
++      · apply Prod.ext
++        · simp only [Prod.snd_add,Prod.fst_add]
++          change logRatio (r.dom t) (r.g t) t z = logRatio (r.dom 0) (r.g 0) 0 z+_
++          rw [show logRatio (r.dom t) (r.g t) t z=_ from hl,show logRatio (r.dom 0) (r.g 0) 0 z=_ from hl0]
++          simp
++        · simp only [Prod.snd_add]
++          change logDeriv (r.dom t) (r.g t) t z = logDeriv (r.dom 0) (r.g 0) 0 z+_
++          rw [show logDeriv (r.dom t) (r.g t) t z=_ from hd,show logDeriv (r.dom 0) (r.g 0) 0 z=_ from hd0]
++          simp
++
++end IGBlueprint.Lib.N21_1Pair
+diff --git a/IGBlueprint/Lib/N21_1DiskLocalBrackets.lean b/IGBlueprint/Lib/N21_1DiskLocalBrackets.lean
+new file mode 100644
+index 0000000..2b8d952
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_1DiskLocalBrackets.lean
+@@ -0,0 +1,71 @@
++import InteractingSLE.Spec.Ito.Bracket
++import IGBlueprint.Lib.N2_2Act3
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory InteractingSLE
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N21_1Pair
++
++open InteractingSLE.Ito
++
++/-- A smooth local observable with vanishing generator has the stopped
++martingale, quadratic variation and Brownian cross-variation identities. -/
++theorem localObservable_brackets {Ω E : Type} [mΩ : MeasurableSpace Ω]
++    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
++    [MeasurableSpace E] [BorelSpace E] {P : Measure Ω} {F : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
++    (hB : IsFilteredBrownianReal F B P) (hBc : ∀ ω,Continuous (B · ω))
++    {U : Set (E × ℝ)} (hU : IsOpen U) {Φ : E × ℝ → ℝ} (hΦ : ContDiffOn ℝ 3 Φ U)
++    {K : Set (E × ℝ)} (hK : IsCompact K) (hKU : K⊆U)
++    {σ : Ω → ℝ≥0} (hσ : IsStoppingTime F fun ω => (σ ω:WithTop ℝ≥0))
++    {Λ : ℝ≥0 → Ω → E} {lam : ℝ → Ω → E}
++    (hΛm : ∀ t,Measurable[F t] fun ω => Λ (min t (σ ω)) ω)
++    (hlam : ∀ ω,IntervalIntegrable (lam · ω) volume 0 (σ ω))
++    (hΛ : ∀ ω (t : ℝ≥0),t≤σ ω → Λ t ω=Λ 0 ω+∫ s in (0:ℝ)..t,lam s ω)
++    {Kb : ℝ} (hKb : ∀ ω,∫ s in (0:ℝ)..(σ ω),‖lam s ω‖≤Kb)
++    (hState : ∀ ω (t : ℝ≥0),t≤σ ω → (Λ t ω,B t ω)∈K)
++    (hGen : ∀ ω,∀ᵐ u ∂volume.restrict (Icc 0 (σ ω:ℝ)),itoGen Φ (Λ u.toNNReal ω,B u.toNNReal ω) (lam u ω)=0) :
++    let M (t : ℝ≥0) (ω : Ω) := Φ (Λ (min t (σ ω)) ω,B (min t (σ ω)) ω)
++    let Y (t : ℝ≥0) (ω : Ω) := B (min t (σ ω)) ω
++    let p (u : ℝ) (ω : Ω) := partialSnd Φ (Λ u.toNNReal ω,B u.toNNReal ω)
++    Martingale M F P ∧
++      Martingale (fun t ω => M t ω^2-∫ u in (0:ℝ)..(min t (σ ω):ℝ≥0),p u ω^2) F P ∧
++      Martingale (fun t ω => M t ω*Y t ω-∫ u in (0:ℝ)..(min t (σ ω):ℝ≥0),p u ω) F P := by
++  let M (t : ℝ≥0) (ω : Ω) := Φ (Λ (min t (σ ω)) ω,B (min t (σ ω)) ω)
++  let Y (t : ℝ≥0) (ω : Ω) := B (min t (σ ω)) ω
++  let p (u : ℝ) (ω : Ω) := partialSnd Φ (Λ u.toNNReal ω,B u.toNNReal ω)
++  have h0 := martingale_itoLocalized hB hBc hU hΦ hK hKU hσ hΛm hlam hΛ hKb hState
++  have h2 := martingale_itoLocalized hB hBc hU (hΦ.mul hΦ) hK hKU hσ hΛm hlam hΛ hKb hState
++  have hC := martingale_itoLocalized hB hBc hU (hΦ.mul contDiff_obsX.contDiffOn) hK hKU hσ hΛm hlam hΛ hKb hState
++  have hgen (ω : Ω) (t : ℝ≥0) : ∀ᵐ u ∂volume.restrict (Ioc 0 (min t (σ ω):ℝ)),
++      itoGen Φ (Λ u.toNNReal ω,B u.toNNReal ω) (lam u ω)=0 := by
++    have hsub : Ioc (0:ℝ) (min t (σ ω):ℝ)⊆Icc 0 (σ ω:ℝ) := fun u hu => ⟨hu.1.le,hu.2.trans (by exact_mod_cast min_le_right t (σ ω))⟩
++    exact ae_mono (Measure.restrict_mono hsub le_rfl) (hGen ω)
++  have hzero (ω : Ω) (t : ℝ≥0) : (∫ u in (0:ℝ)..(min t (σ ω):ℝ≥0),itoGen Φ (Λ u.toNNReal ω,B u.toNNReal ω) (lam u ω))=0 := by
++    rw [intervalIntegral.integral_of_le (min t (σ ω)).coe_nonneg]
++    exact integral_eq_zero_of_ae (hgen ω t)
++  have hsq (ω : Ω) (t : ℝ≥0) : (∫ u in (0:ℝ)..(min t (σ ω):ℝ≥0),itoGen (fun q => Φ q*Φ q) (Λ u.toNNReal ω,B u.toNNReal ω) (lam u ω))=
++      ∫ u in (0:ℝ)..(min t (σ ω):ℝ≥0),p u ω^2 := by
++    rw [intervalIntegral.integral_of_le (min t (σ ω)).coe_nonneg,intervalIntegral.integral_of_le (min t (σ ω)).coe_nonneg]
++    apply integral_congr_ae
++    filter_upwards [hgen ω t,ae_restrict_mem measurableSet_Ioc] with u hu hI
++    have hst : u.toNNReal≤σ ω := Real.toNNReal_le_iff_le_coe.2 (hI.2.trans (by exact_mod_cast min_le_right t (σ ω)))
++    have hc := (hΦ.contDiffAt (hU.mem_nhds (hKU (hState ω _ hst)))).of_le (show (2:WithTop ℕ∞)≤3 by norm_num)
++    simp only [itoGen_mul hc hc,hu,mul_zero,add_zero,zero_add,pow_two,p]
++  have hcross (ω : Ω) (t : ℝ≥0) : (∫ u in (0:ℝ)..(min t (σ ω):ℝ≥0),itoGen (fun q => Φ q*obsX q) (Λ u.toNNReal ω,B u.toNNReal ω) (lam u ω))=
++      ∫ u in (0:ℝ)..(min t (σ ω):ℝ≥0),p u ω := by
++    rw [intervalIntegral.integral_of_le (min t (σ ω)).coe_nonneg,intervalIntegral.integral_of_le (min t (σ ω)).coe_nonneg]
++    apply integral_congr_ae
++    filter_upwards [hgen ω t,ae_restrict_mem measurableSet_Ioc] with u hu hI
++    have hst : u.toNNReal≤σ ω := Real.toNNReal_le_iff_le_coe.2 (hI.2.trans (by exact_mod_cast min_le_right t (σ ω)))
++    have hc := (hΦ.contDiffAt (hU.mem_nhds (hKU (hState ω _ hst)))).of_le (show (2:WithTop ℕ∞)≤3 by norm_num)
++    rw [itoGen_mul hc contDiff_obsX.contDiffAt,itoGen_obsX,partialSnd_obsX,hu,mul_zero,mul_zero,add_zero,zero_add,mul_one]
++  refine ⟨?_,?_,?_⟩
++  · simpa only [hzero,sub_zero,M] using h0
++  · simpa only [hsq,pow_two,M] using h2
++  · simp only [hcross] at hC
++    exact hC
++
++end IGBlueprint.Lib.N21_1Pair

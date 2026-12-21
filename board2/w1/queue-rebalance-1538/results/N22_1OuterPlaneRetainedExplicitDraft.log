@@ -1,0 +1,87 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1OuterPlaneRetainedExplicitDraft.lean:67:15: error(lean.unknownIdentifier): Unknown identifier `pinned_intensity_eq`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1OuterPlaneRetainedExplicitDraft.lean:50:58: error: unsolved goals
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+D V B C Y L A : Window
+hD : ZBAdmissible D
+hDne : (points D).Nonempty
+hL : ZBAdmissible L
+hBL : B ≤ L
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hBD : B ≤ D
+hYD : Y ≤ D
+hYA : Y ≤ A
+hA : points A ⊆ points Y ∪ (closure (points B))ᶜ
+hBC : Disjoint (points B) (points C)
+g : Ξ → PlaneField
+hg : IsZBGFFExtOn D ⊤ g Q
+M : PlaneField
+f : ℂ → ℝ
+E : Set ℂ
+hM : Represents M E f
+hYE : points Y ⊆ E
+u : ↥(gradClosure (↑L) (zeroSpace ↑L))
+hRep : EnergyRep u f
+hH : Harmonic (points B) f
+hPair : ∀ (φ : TestC0), ⟪MemLp.toLp (pairProc h φ) ⋯, (cmIso ⋯ L) u⟫ = ∫ (z : ℂ), f z * ↑φ z
+ε : ℝ
+hε : 0 < ε
+hY : ↑(nbhdO ε (points V)ᶜ) ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαB : Disjoint (tsupport ⇑α) (points B)
+hαO : tsupport ⇑α ⊆ ↑(nbhdO ε (points V)ᶜ)
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : PlaneTest
+hφE : tsupport ⇑φ ⊆ E
+hφC : Disjoint (tsupport ⇑φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+χ : ℕ → Test Y
+w : ↥(Lp ℝ 2 P)
+v : ↥(gradClosure (↑D) (zeroSpace ↑D))
+hMass : ∀ (n : ℕ), mass (χ n) = mass φ
+hw : w ∈ gaussSpace (pairProc h) ⋯
+hwY : w ∈ (germSpan ⋯ (points Y))ᗮ
+hvY : v ∈ collarNull D (points Y)
+hvB : v ∈ supportedEnergy D (points B)
+hn : ‖w‖ = ‖v‖
+wb : ↥(gradClosure (↑B) (zeroSpace ↑B))
+hwb : w = (cmIso ⋯ B) wb
+hPlane :
+  Tendsto (fun n => MemLp.toLp (pairProc h (pinZeroTest α hα ((testIncl Y ⊤) (χ n)))) ⋯) atTop
+    (𝓝 (MemLp.toLp (pairProc h (pinZeroTest α hα φ)) ⋯ - (cmIso ⋯ B) wb))
+hProper : Tendsto (fun n => ambientVector D ((testIncl Y ⊤) (χ n))) atTop (𝓝 (ambientVector D φ - v))
+hχE : ∀ (n : ℕ), tsupport ⇑((testIncl Y ⊤) (χ n)) ⊆ E
+hχmass : ∀ (n : ℕ), mass ((testIncl Y ⊤) (χ n)) = mass φ
+hML : Tendsto (fun n => M ((testIncl Y ⊤) (χ n))) atTop (𝓝 (M φ))
+M' : DistOn A := restrictDist A M
+H : Ω → DistOn A := fun x => restrictDist A (shift (h x) (-(h x) α))
+G : Ξ → DistOn A := fun x => restrictDist A (g x + M)
+⊢ ∃ r v,
+    Measurable r ∧
+      (Given (P.prod ℙ) (fun x => restrictDist A (shift (shift (h x.1) (-(h x.1) α)) x.2))
+          (fun x => (shift (shift (h x.1) (-(h x.1) α)) x.2) φ) fun y => gaussianReal (r (restrictDist Y y)) v) ∧
+        Given Q (fun x => restrictDist A (g x + M)) (fun x => (g x + M) φ) fun y =>
+          gaussianReal (r (restrictDist Y y)) v

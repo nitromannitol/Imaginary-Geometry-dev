@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.ambient_collar_approx_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.ambient_common_projection' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+lq: slot 2 10:00Z cap 16G threads 2: env lean ../../board2/lead/collar/PairedPhysicalFillTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/PairedPhysicalFillTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-100000-738774-lean.log
+../../board2/lead/collar/PairedPhysicalFillTrial.lean:64:17: error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+../../board2/lead/collar/PairedPhysicalFillTrial.lean:66:17: error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+'IGBlueprint.Lib.N4_1.paired_physical_fill' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

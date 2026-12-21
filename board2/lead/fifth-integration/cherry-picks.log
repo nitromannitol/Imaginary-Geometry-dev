@@ -1,0 +1,25 @@
+[ig-lead 9c6e61af] Extract upstream harmonic reflection and compact bank hypotheses.
+ Date: Sat Dec 19 21:09:37 2026 -0500
+ 22 files changed, 632 insertions(+), 1373 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N25_5BankHyp.lean
+ rewrite IGBlueprint/Lib/N25_5BankWeyl.lean (87%)
+ create mode 100644 IGBlueprint/Lib/N26_2Base.lean
+ create mode 100644 IGBlueprint/Lib/N26_2Calc.lean
+ create mode 100644 IGBlueprint/Lib/N26_2Hvalue.lean
+ rewrite IGBlueprint/Lib/N26_6.lean (90%)
+ copy IGBlueprint/Lib/{N26_6.lean => N26_6Base.lean} (95%)
+ rewrite IGBlueprint/Lib/N26_6O.lean (90%)
+ copy IGBlueprint/Lib/{N26_6O.lean => N26_6OddBase.lean} (95%)
+[ig-lead b4b9ee06] Prove odd reflection from the actual two conditional bank means.
+ Date: Sat Dec 19 21:09:43 2026 -0500
+ 4 files changed, 459 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N25_5BankComplete.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankDyadic.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankLocalL1.lean
+ create mode 100644 IGBlueprint/Lib/N25_5BankWeak.lean
+[ig-lead 46531436] Prove node 25.5 from the conditional bank variance estimates.
+ Date: Sat Dec 19 21:09:48 2026 -0500
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+[ig-lead a0a818f4] Restrict bank proof imports to preserve the frozen parser and field APIs.
+ Date: Sat Dec 19 21:28:38 2026 -0500
+ 16 files changed, 151 insertions(+), 80 deletions(-)

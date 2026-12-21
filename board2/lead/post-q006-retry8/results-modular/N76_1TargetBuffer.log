@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry8/trial-root/IGBlueprint/Lib/N76_1TargetBuffer.lean:42:7: error: Application type mismatch: The argument
+  isClosed_tsupport
+has type
+  ∀ (f : ?m.86 → ?m.87), IsClosed[?m.89] (tsupport f)
+but is expected to have type
+  IsClosed (tsupport (targetKernel ε μ))
+in the application
+  IsCompact.of_isClosed_subset
+    (IsCompact.image (IsCompact.prod hK (isCompact_closedBall 0 ε)) (Continuous.add continuous_fst continuous_snd))
+    isClosed_tsupport
+'IGBlueprint.Lib.N76_1TargetBuffer.support_buffer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1TargetBuffer.targetTest_mass' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

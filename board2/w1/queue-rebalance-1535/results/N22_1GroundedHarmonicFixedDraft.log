@@ -1,0 +1,90 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicFixedDraft.lean:76:24: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `TestFunction.mk` has 4 explicit field, but only 3 were provided
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicFixedDraft.lean:82:12: error(lean.unknownIdentifier): Unknown identifier `integral_mul_cmTest_of_harmonic`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicFixedDraft.lean:90:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  S z
+in the target expression
+  (fun z => ↑f z * S z) z = 0 z
+
+case pos
+e : PlaneRay
+U D : Window
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hDU : D ≤ U
+hD : points D = points U \ e.trace s
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+hK : IsCompact (e.trace s)
+hKU : e.trace s ⊆ points U
+M : Fld U
+hM : e.grounded p m s M
+T : DistOn D := restrictDist D M
+f : ↥(zsSub ↑D)
+φ : TestOn U := (testIncl D U) (cmTestOn f)
+hφD : tsupport ⇑φ ⊆ points D
+hφ : ⇑φ = negLap ↑f
+W : Window := { carrier := points U \ tsupport ↑f, is_open' := ⋯ }
+hKW : e.trace s ⊆ points W
+δ : ℝ
+hδ : 0 < δ
+hδW : cthickening δ (e.trace s) ⊆ ↑W
+ψ : TestOn W
+hψ : ∀ (x : ℂ), 0 ≤ ψ x ∧ ψ x ≤ 1
+hOne : EqOn (⇑ψ) 1 (cthickening δ (e.trace s))
+hPlateau : plateau (e.trace s) U (⇑ψ) 1
+S : Test U
+hS : ⇑S = e.sourceTerm p s m ⇑ψ
+hSsup : tsupport ⇑S ⊆ points U \ e.trace s
+hSψ : tsupport (e.sourceTerm p s m fun z => ψ z) ⊆ tsupport fun z => ψ z
+hSdis : Disjoint (tsupport ⇑S) (tsupport ↑f)
+hφsup : tsupport ⇑φ ⊆ tsupport ↑f
+hAgainst : against (m + ⇑ψ * (e.mean p s - m)) ⇑φ = 0
+hSymm : greenCov (points D) ⇑S ⇑φ = greenCov (points D) ⇑φ ⇑S
+z : ℂ
+hz : z ∈ tsupport ↑f
+⊢ (fun z => ↑f z * S z) z = 0 z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicFixedDraft.lean:91:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑f z
+in the target expression
+  (fun z => ↑f z * S z) z = 0 z
+
+case neg
+e : PlaneRay
+U D : Window
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hDU : D ≤ U
+hD : points D = points U \ e.trace s
+m : ℂ → ℝ
+hm : Harmonic (points U) m
+hK : IsCompact (e.trace s)
+hKU : e.trace s ⊆ points U
+M : Fld U
+hM : e.grounded p m s M
+T : DistOn D := restrictDist D M
+f : ↥(zsSub ↑D)
+φ : TestOn U := (testIncl D U) (cmTestOn f)
+hφD : tsupport ⇑φ ⊆ points D
+hφ : ⇑φ = negLap ↑f
+W : Window := { carrier := points U \ tsupport ↑f, is_open' := ⋯ }
+hKW : e.trace s ⊆ points W
+δ : ℝ
+hδ : 0 < δ
+hδW : cthickening δ (e.trace s) ⊆ ↑W
+ψ : TestOn W
+hψ : ∀ (x : ℂ), 0 ≤ ψ x ∧ ψ x ≤ 1
+hOne : EqOn (⇑ψ) 1 (cthickening δ (e.trace s))
+hPlateau : plateau (e.trace s) U (⇑ψ) 1
+S : Test U
+hS : ⇑S = e.sourceTerm p s m ⇑ψ
+hSsup : tsupport ⇑S ⊆ points U \ e.trace s
+hSψ : tsupport (e.sourceTerm p s m fun z => ψ z) ⊆ tsupport fun z => ψ z
+hSdis : Disjoint (tsupport ⇑S) (tsupport ↑f)
+hφsup : tsupport ⇑φ ⊆ tsupport ↑f
+hAgainst : against (m + ⇑ψ * (e.mean p s - m)) ⇑φ = 0
+hSymm : greenCov (points D) ⇑S ⇑φ = greenCov (points D) ⇑φ ⇑S
+z : ℂ
+hz : z ∉ tsupport ↑f
+⊢ (fun z => ↑f z * S z) z = 0 z

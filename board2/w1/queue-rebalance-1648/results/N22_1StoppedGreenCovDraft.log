@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedGreenCovDraft.lean:28:14: error(lean.unknownIdentifier): Unknown identifier `trace_norm_le_capacity`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StoppedGreenCovDraft.lean:41:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest f + planeTest g) ⇑(planeTest f + planeTest g)
+in the target expression
+  (greenCov (e.outside s) ⇑(planeTest f + planeTest g) ⇑(planeTest f + planeTest g) -
+        greenCov (e.outside s) ⇑(planeTest f + -1 • planeTest g) ⇑(planeTest f + -1 • planeTest g)) /
+      4 =
+    greenCov (e.outside s) ⇑(planeTest f) ⇑(planeTest g)
+
+e : PlaneRay
+s : ℝ
+he : e.geometricTo s
+f g : TestOn puncPlane
+hK : IsClosed (e.trace s)
+V : Window := { carrier := e.outside s, is_open' := ⋯ }
+hV : ZBAdmissible { carrier := e.outside s, is_open' := ⋯ }
+hne : (points V).Nonempty
+hplus : planeTest (f + g) = planeTest f + planeTest g
+hminus : planeTest (f - g) = planeTest f - planeTest g
+h₁ :
+  greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest f + planeTest g)
+      ⇑(planeTest f + planeTest g) =
+    greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest f) ⇑(planeTest f) +
+        2 * greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest f) ⇑(planeTest g) +
+      greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest g) ⇑(planeTest g)
+h₂' :
+  greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest f + -1 • planeTest g)
+      ⇑(planeTest f + -1 • planeTest g) =
+    1 ^ 2 * greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest f) ⇑(planeTest f) +
+        2 * 1 * -1 * greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest f) ⇑(planeTest g) +
+      (-1) ^ 2 * greenCov (points { carrier := e.outside s, is_open' := ⋯ }) ⇑(planeTest g) ⇑(planeTest g)
+⊢ (greenCov (e.outside s) ⇑(planeTest f + planeTest g) ⇑(planeTest f + planeTest g) -
+        greenCov (e.outside s) ⇑(planeTest f + -1 • planeTest g) ⇑(planeTest f + -1 • planeTest g)) /
+      4 =
+    greenCov (e.outside s) ⇑(planeTest f) ⇑(planeTest g)

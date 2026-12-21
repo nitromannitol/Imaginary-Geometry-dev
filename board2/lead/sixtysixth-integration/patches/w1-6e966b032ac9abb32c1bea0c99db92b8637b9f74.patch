@@ -1,0 +1,173 @@
+commit 6e966b032ac9abb32c1bea0c99db92b8637b9f74
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:48:52 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:48:52 2026 -0500
+
+    Realize proper Gaussian laws with common independent collar references
+
+diff --git a/IGBlueprint/Lib/N22_1ProperBaselineModel.lean b/IGBlueprint/Lib/N22_1ProperBaselineModel.lean
+new file mode 100644
+index 0000000..32501b3
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ProperBaselineModel.lean
+@@ -0,0 +1,38 @@
++import IGBlueprint.Lib.N22_1ProperAmbientPlane
++import IGBlueprint.Lib.N22_1AmbientCollarEquiv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++open LQGMetric InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2
++
++/-- Restriction of the plane zero extension, shifted by the prescribed
++harmonic mean, realizes exactly the proper Dirichlet law. -/
++theorem exists_proper_baseline_plane_model {U : Window} (hU : ZBAdmissible U)
++    {m : ℂ→ℝ} (hm : Harmonic (points U) m) :
++    ∃ ν : Measure PlaneField,IsProbabilityMeasure ν ∧ IsZBGFFExtOn U ⊤ id ν ∧
++      gffLaw U m=ν.map (fun T=>restrictDist U T+regular U m) := by
++  have hml : LocallyIntegrableOn m (points U) volume := (continuousOn_of_harmonic hm).locallyIntegrableOn U.isOpen.measurableSet
++  have hRep : Represents (regular U m) (points U) m := fun φ _=>regular_apply hml φ
++  obtain ⟨ξ,hξ,hξZ,hξChar⟩ := exists_ambient_zb_law hU (le_rfl : U≤U)
++  letI := hξ
++  have he := ambient_restrict_gffLaw (le_rfl : U≤U) hU hξZ hm hRep
++  have hId (T : Fld U) : restrictDist U T=T := by
++    apply fld_ext
++    intro φ
++    rw [restrictDist_apply]
++    congr 1
++    ext z
++    rw [coe_testIncl le_rfl]
++  rw [show (fun T : Fld U=>restrictDist U (id T+regular U m))=fun T=>T+regular U m from funext fun T=>hId _] at he
++  have hQ (c : CoordJ) : (∫ T,cis (T (comb U c))∂gffLaw U m)=
++      charGaussian (regular U m (comb U c)) (greenCov (points U) (comb U c) (comb U c)) := by
++    rw [←he]
++    exact ambient_shift_char hξChar (regular U m) _
++  letI := isProbabilityMeasure_gffLaw hU hml
++  exact proper_ambient_law_as_plane hU (regular U m) hQ
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ProperKilledModel.lean b/IGBlueprint/Lib/N22_1ProperKilledModel.lean
+new file mode 100644
+index 0000000..a88c737
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ProperKilledModel.lean
+@@ -0,0 +1,31 @@
++import IGBlueprint.Lib.N22_1ProperAmbientPlane
++import IGBlueprint.Lib.N22_1AmbientCollarEquiv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++open LQGMetric InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2
++
++/-- The chosen proper killed Gaussian law has an intrinsic proper
++zero extension and a common ambient-plane realization. -/
++theorem exists_proper_killed_model {U D : Window} (hU : ZBAdmissible U) (hDU : D≤U)
++    (M : Fld U) :
++    ∃ Q : Measure (Fld U),IsProbabilityMeasure Q ∧
++      (∀ φ : Test U,(∫ T,cis (T φ)∂Q)=charGaussian (M φ) (greenCov (points D) φ φ)) ∧
++      (∃ ν : Measure (Fld U),IsProbabilityMeasure ν ∧ IsZBGFFExtOn D U id ν ∧
++        Q=ν.map (fun T=>T+M)) ∧
++      ∃ ξ : Measure PlaneField,IsProbabilityMeasure ξ ∧ IsZBGFFExtOn D ⊤ id ξ ∧
++        Q=ξ.map (fun T=>restrictDist U T+M) := by
++  obtain ⟨ν,hν,hZ,hChar⟩ := exists_ambient_zb_law hU hDU
++  letI := hν
++  let Q := ν.map (fun T=>T+M)
++  haveI : IsProbabilityMeasure Q := (Measure.isProbabilityMeasure_map_iff (measurable_add_fld M).aemeasurable).2 hν
++  have hQ (φ : Test U) : (∫ T,cis (T φ)∂Q)=charGaussian (M φ) (greenCov (points D) φ φ) :=
++    ambient_shift_char hChar M φ
++  refine ⟨Q,inferInstance,hQ,⟨ν,hν,hZ,rfl⟩,?_⟩
++  exact proper_ambient_law_as_plane (zbAdmissible_mono hDU hU) M (fun c=>hQ _)
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SeamLawReferences.lean b/IGBlueprint/Lib/N22_1SeamLawReferences.lean
+new file mode 100644
+index 0000000..7df36ad
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SeamLawReferences.lean
+@@ -0,0 +1,78 @@
++import IGBlueprint.Lib.N22_1CollarPairEquiv
++import IGBlueprint.Lib.N22_1AmbientCollarEquiv
++import IGBlueprint.Lib.N22_1CandidateLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal
++open LQGMetric InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 N21_2
++
++/-- All four actual retained Gaussian laws share the same independent
++collar reference product. The baseline retained laws have the same
++null sets as one another. -/
++theorem seam_law_references {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P)
++    {U V D A W X Y B C : Window}
++    (hU : ZBAdmissible U) (hV : ZBAdmissible V) (hD : ZBAdmissible D) (hDU : D≤U)
++    {m : ℂ→ℝ} (hm : Harmonic (points U) m)
++    (hAne : (points A).Nonempty) (hAW : insideCompactly A W) (hWU : W≤U)
++    (hWb : Bornology.IsBounded (points W))
++    (hXA : X≤A) (hYA : Y≤A) (hXB : insideCompactly X B) (hYC : insideCompactly Y C)
++    (hBne : (points B).Nonempty) (hBCne : (points (B⊔C)).Nonempty)
++    (hBb : Bornology.IsBounded (points B)) (hCb : Bornology.IsBounded (points C))
++    (hBC : Disjoint (points B) (points C))
++    (hBD : B≤D) (hCD : C≤D) (hBV : B≤V) (hCV : C≤V)
++    {ν : Measure PlaneField} [IsProbabilityMeasure ν] (hν : IsZBGFFExtOn V ⊤ id ν)
++    {MW : PlaneField} {mW : ℂ→ℝ} (hmW : Harmonic (points V) mW) (hMW : Represents MW (points V) mW)
++    {ξ : Measure (Fld U)} [IsProbabilityMeasure ξ] (hξ : IsZBGFFExtOn D U id ξ)
++    {MP : Fld U} {mP : ℂ→ℝ} (hmP : Harmonic (points D) mP) (hMP : Represents MP (points D) mP) :
++    let W₀ := (P.prod volume).map (model 1 h)
++    let P₀ := gffLaw U m
++    let WK₀ := ν.map (fun T=>T+MW)
++    let PK₀ := ξ.map (fun T=>T+MP)
++    let W' := W₀.map (restrictDist A)
++    let P' := P₀.map (restrictDist A)
++    let WK' := WK₀.map (restrictDist A)
++    let PK' := PK₀.map (restrictDist A)
++    let H := fun T : Fld A=>(restrictDist X T,restrictDist Y T)
++    let ref := ((gffLaw B (fun _=>0)).map (restrictDist X)).prod ((gffLaw C (fun _=>0)).map (restrictDist Y))
++    Equivalent P' W' ∧ Equivalent (W'.map H) ref ∧ Equivalent (P'.map H) ref ∧
++    Equivalent (WK'.map H) ref ∧ Equivalent (PK'.map H) ref := by
++  intro W₀ P₀ WK₀ PK₀ W' P' WK' PK' H ref
++  have hAW' : A≤W := fun _ hz=>hAW.2 (subset_closure hz)
++  have hAU := hAW'.trans hWU
++  have hWne : (points W).Nonempty := hAne.mono hAW'
++  have h₁ := proper_equiv_ref hU hm hWU hAW.1 hAW.2 hWne
++  have h₂ := unpinned_local_equiv hWb hWne hAW hh
++  rw [show (restrictField (U:=U) A)=restrictDist A from funext (restrictField_eq hAU),
++    show (restrictField (U:=W) A)=restrictDist A from funext (restrictField_eq hAW')] at h₁
++  have hWP : Equivalent P' W' := ⟨h₁.1.trans h₂.2,h₂.1.trans h₁.2⟩
++  have hWPair := plane_joint_collars_equiv hh hXB hYC hBb hCb hBne hBC
++  have hPPair := proper_joint_collars_equiv hU hm hXB hYC hBb hCb hBne hBC (hBD.trans hDU) (hCD.trans hDU)
++  have hWKPair := ambient_collar_equiv_product le_top hV hν hmW hMW hBV hCV hBCne (hBb.union hCb) hBC hXB hYC
++  have hPKPair := ambient_collar_equiv_product hDU hD hξ hmP hMP hBD hCD hBCne (hBb.union hCb) hBC hXB hYC
++  have hHm : Measurable H := (measurable_restrictDist X).prodMk (measurable_restrictDist Y)
++  have he {L : Window} (hAL : A≤L) (M : Measure (Fld L)) :
++      (M.map (restrictDist A)).map H=M.map (fun T=>(restrictDist X T,restrictDist Y T)) := by
++    rw [Measure.map_map hHm (measurable_restrictDist A)]
++    congr 1
++    funext T
++    exact Prod.ext (N25_2.restrictDist_restrictDist hXA hAL _) (N25_2.restrictDist_restrictDist hYA hAL _)
++  have hWK' : Equivalent (WK₀.map (fun T=>(restrictDist X T,restrictDist Y T))) ref := by
++    rw [show WK₀=ν.map (fun T=>T+MW) from rfl,
++      Measure.map_map ((measurable_restrictDist X).prodMk (measurable_restrictDist Y)) (measurable_add_fld MW)]
++    exact hWKPair
++  have hPK' : Equivalent (PK₀.map (fun T=>(restrictDist X T,restrictDist Y T))) ref := by
++    rw [show PK₀=ξ.map (fun T=>T+MP) from rfl,
++      Measure.map_map ((measurable_restrictDist X).prodMk (measurable_restrictDist Y)) (measurable_add_fld MP)]
++    exact hPKPair
++  refine ⟨hWP,?_,?_,?_,?_⟩
++  · rw [show W'=W₀.map (restrictDist A) from rfl,he le_top];exact hWPair
++  · rw [show P'=P₀.map (restrictDist A) from rfl,he hAU];exact hPPair
++  · rw [show WK'=WK₀.map (restrictDist A) from rfl,he le_top];exact hWK'
++  · rw [show PK'=PK₀.map (restrictDist A) from rfl,he hAU];exact hPK'
++
++end IGBlueprint.Lib.N22_1

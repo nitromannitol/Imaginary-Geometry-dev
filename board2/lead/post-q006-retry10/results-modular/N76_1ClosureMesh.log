@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1ClosureMesh.lean:24:96: error: Application type mismatch: The argument
+  h
+has type
+  (fun x => ⟨↑x, ⋯⟩) x = (fun x => ⟨↑x, ⋯⟩) y
+but is expected to have type
+  x = y
+in the application
+  congrArg Subtype.val h
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry10/trial-root/IGBlueprint/Lib/N76_1ClosureMesh.lean:46:14: error: expected token
+'IGBlueprint.Lib.N76_1ClosureMesh.closure_mesh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ClosureMesh.curve_width_dist' does not depend on any axioms

@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N22_1.condExp_eq_of_product_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N22_1.complChar_twisted_step' depends on axioms: [propext, Classical.choice, Quot.sound]

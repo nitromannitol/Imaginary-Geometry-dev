@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry15/trial-root/IGBlueprint/Lib/N28_1NextExterior.lean:94:76: error: Type mismatch
+  le_rfl
+has type
+  ?m.396 ≤ ?m.396
+but is expected to have type
+  s ∈ Iic s
+'IGBlueprint.Lib.N28_1NextExterior.exterior_avoids_inside_closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1NextExterior.tip_in_old_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1NextExterior.future_avoids_old_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1NextExterior.next_exterior' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

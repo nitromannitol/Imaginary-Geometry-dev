@@ -1,0 +1,269 @@
+commit bf573d9dbd28f3ce978e8ce350de6bfd2041bd19
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 02:03:02 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 02:03:02 2026 -0500
+
+    Recover adapted prefix geometry and characterize surviving test lifetimes
+
+diff --git a/IGBlueprint/Lib/N29_4Observation.lean b/IGBlueprint/Lib/N29_4Observation.lean
+new file mode 100644
+index 0000000..2195d3f
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4Observation.lean
+@@ -0,0 +1,173 @@
++import IGBlueprint.Lib.N29_4Hull
++import IGBlueprint.Laws
++import InteractingSLE.Spec.Theorem15D5Code
++import InteractingSLE.Spec.Restart.RetPlumbProofFilled
++import InteractingSLE.Spec.Sec7.SideHeightRange
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Theorem15D5
++
++/-- Decode the observed prefix capped at the observation time. Subtracting the
++initial point makes every decoded prefix start at zero, including the null exceptional codes. -/
++def decodedPrefix (a : HalfPath) (t : ℝ≥0) : ℝ≥0 → ℂ :=
++  let q := encC (fun u => a.η (min u t))
++  if GoodAll q then fun u => decC q u - decC q 0 else fun _ => 0
++
++theorem decodedPrefix_continuous (a : HalfPath) (t : ℝ≥0) : Continuous (decodedPrefix a t) := by
++  unfold decodedPrefix
++  dsimp only
++  split_ifs with h
++  · exact h.continuous.sub continuous_const
++  · exact continuous_const
++
++theorem decodedPrefix_zero (a : HalfPath) (t : ℝ≥0) : decodedPrefix a t 0 = 0 := by
++  unfold decodedPrefix
++  split_ifs <;> simp
++
++theorem decodedPrefix_eq {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
++    decodedPrefix a t = fun u => a.η (min u t) := by
++  let q := encC (fun u => a.η (min u t))
++  have hc : Continuous (fun u => a.η (min u t)) := ha.1.comp (continuous_id.min continuous_const)
++  have hq : GoodAll q := goodAll_encC hc
++  have he : decC q = fun u => a.η (min u t) := decC_encC_of_continuous hc
++  unfold decodedPrefix
++  change (if GoodAll q then _ else _) = _
++  rw [if_pos hq,he]
++  simp [ha.2.1]
++
++private theorem measurable_decC_eval (u : ℝ≥0) : Measurable (fun q : CCode => decC q u) := by
++  unfold decC
++  have hre : Measurable (fun q : CCode => Sec2.Assembly.dec (reCode q) u) :=
++    Sec2.Assembly.measurable_dec.comp (measurable_reCode.prodMk measurable_const)
++  have him : Measurable (fun q : CCode => Sec2.Assembly.dec (imCode q) u) :=
++    Sec2.Assembly.measurable_dec.comp (measurable_imCode.prodMk measurable_const)
++  exact (Complex.continuous_ofReal.measurable.comp hre).add ((Complex.continuous_ofReal.measurable.comp him).mul_const _)
++
++/-- Evaluation of the decoded prefix uses only observations made by time `t`. -/
++theorem measurable_decodedPrefix {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hA : ∀ u, Measurable[F u] fun x => (X x).η u) (t u : ℝ≥0) :
++    Measurable[F t] fun x => decodedPrefix (X x) t u := by
++  letI : MeasurableSpace Ω := F t
++  let q := fun x => encC (fun v => (X x).η (min v t))
++  have hq : Measurable q := measurable_pi_iff.2 fun n => measurable_pi_iff.2 fun k =>
++    (hA _).mono (F.mono (min_le_right (Sec2.Assembly.dyad n k) t)) le_rfl
++  have hgood : MeasurableSet {x | GoodAll (q x)} := by
++    simpa using (measurable_goodAll.comp hq) (measurableSet_singleton True)
++  have h : Measurable (fun x => if GoodAll (q x) then decC (q x) u-decC (q x) 0 else 0) :=
++    Measurable.ite hgood (((measurable_decC_eval u).comp hq).sub ((measurable_decC_eval 0).comp hq)) measurable_const
++  convert h using 1
++  funext x
++  unfold decodedPrefix
++  change ((if GoodAll (q x) then (fun v : ℝ≥0 => decC (q x) v-decC (q x) 0) else fun _ => 0) : ℝ≥0 → ℂ) u = _
++  split_ifs <;> rfl
++
++/-- At each fixed cut the survival of a compact subset of the half-plane
++is known in the actual filtration, using only the a.e. valid observation. -/
++theorem known_compact_survival {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hX : ∀ᵐ x ∂P, (X x).valid) (hA : ∀ u, Measurable[F u] fun x => (X x).η u)
++    (t : ℝ≥0) {C : Set ℂ} (hC : IsCompact C) :
++    Known P (F t) {x | C ⊆ (X x).exterior t} := by
++  let η := fun x => decodedPrefix (X x) t
++  let K := fun x => η x '' Icc 0 t
++  have hc : ∀ x, Continuous (η x) := fun x => decodedPrefix_continuous (X x) t
++  have hKc : ∀ x, IsCompact (K x) := fun x => isCompact_Icc.image (hc x)
++  have hdy := @Restart.RetAux79.isDyadicHitMeasurable_prefix Ω (F t) η t hc
++    (fun u _ => measurable_decodedPrefix hA t u)
++  refine ⟨{x | C ⊆ H \ fillH (K x)},Sec7.SideHeight.measurableSet_subset_H_diff_fillH hdy hKc hC,?_⟩
++  filter_upwards [hX] with x hx
++  have he : K x = (X x).track t := by
++    unfold K η HalfPath.track
++    rw [decodedPrefix_eq hx]
++    apply image_congr
++    intro u hu
++    rw [min_eq_left hu.2]
++  change (C ⊆ (X x).exterior t) ↔ (C ⊆ H \ fillH (K x))
++  rw [exterior_eq_fill hx,he]
++
++/-- A total observed mapping-out value, with zero used outside the surviving exterior. -/
++def observedMap (a : HalfPath) (t : ℝ≥0) (z : ℂ) : ℂ :=
++  let K := decodedPrefix a t '' Icc 0 t
++  if z ∈ H \ fillH K then ConformalImage.mapOut (fillH K) z else 0
++
++/-- The observed mapping-out value is adapted at each fixed point. -/
++theorem measurable_observedMap {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hA : ∀ u, Measurable[F u] fun x => (X x).η u) (t : ℝ≥0) (z : ℂ) :
++    Measurable[F t] fun x => observedMap (X x) t z := by
++  let η := fun x => decodedPrefix (X x) t
++  let K := fun x => η x '' Icc 0 t
++  have hc : ∀ x, Continuous (η x) := fun x => decodedPrefix_continuous (X x) t
++  have hKc : ∀ x, IsCompact (K x) := fun x => isCompact_Icc.image (hc x)
++  have hKp : ∀ x, IsPreconnected (K x ∪ Restart.lowerHalf) := by
++    intro x
++    have h0 : (0 : ℂ) ∈ K x := ⟨0,⟨le_rfl,by positivity⟩,decodedPrefix_zero (X x) t⟩
++    exact (isPreconnected_Icc.image _ (hc x).continuousOn).union 0 h0 Restart.zero_mem_lowerHalf isPreconnected_lowerHalf
++  have hdy := @Restart.RetAux79.isDyadicHitMeasurable_prefix Ω (F t) η t hc
++    (fun u _ => measurable_decodedPrefix hA t u)
++  have hm := @Restart.measurable_indicator_mapOut Ω (F t) K hdy hKc hKp z
++  convert hm using 1
++  funext x
++  unfold observedMap
++  simp [Set.indicator,K,η]
++  rfl
++
++/-- For a valid observation the decoded map agrees with the actual map on the exterior. -/
++theorem observedMap_eq {a : HalfPath} (ha : a.valid) (t : ℝ≥0) {z : ℂ} (hz : z ∈ a.exterior t) :
++    observedMap a t z = a.g t z := by
++  have he : decodedPrefix a t '' Icc 0 t = a.track t := by
++    unfold HalfPath.track
++    rw [decodedPrefix_eq ha]
++    apply image_congr
++    intro u hu
++    rw [min_eq_left hu.2]
++  rw [exterior_eq_fill ha] at hz
++  unfold observedMap
++  dsimp only
++  rw [he,if_pos hz]
++  have hK := prefix_hull ha t
++  exact IsMapOut.eqOn hK (ConformalImage.isMapOut_mapOut hK) (actual_mapOut ha t) hz
++
++/-- Capacity reconstructed by the imaginary-axis hydrodynamic limit, in the original clock. -/
++def observedCapacity (a : HalfPath) (t : ℝ≥0) : ℝ :=
++  limUnder atTop (fun n : ℕ => ((n : ℂ)*Complex.I*(observedMap a t ((n : ℂ)*Complex.I)-(n : ℂ)*Complex.I)).re/2)
++
++theorem measurable_observedCapacity {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hA : ∀ u, Measurable[F u] fun x => (X x).η u) (t : ℝ≥0) :
++    Measurable[F t] fun x => observedCapacity (X x) t := by
++  letI : MeasurableSpace Ω := F t
++  have hm (n : ℕ) : Measurable (fun x => observedMap (X x) t ((n : ℂ)*Complex.I)) :=
++    @measurable_observedMap Ω mΩ F X hA t _
++  exact (StronglyMeasurable.limUnder fun n : ℕ =>
++    ((Complex.measurable_re.comp (measurable_const.mul ((hm n).sub measurable_const))).div_const 2).stronglyMeasurable).measurable
++
++/-- The observable limit is the actual half-capacity on every valid path. -/
++theorem observedCapacity_eq {a : HalfPath} (ha : a.valid) (t : ℝ≥0) :
++    observedCapacity a t = a.cap t := by
++  have hK := prefix_hull ha t
++  have hg := actual_mapOut ha t
++  have hlim := (HPHull.tendsto_hcap ⟨_,hK⟩ hg).comp
++    (hK.tendsto_ofReal_mul_I.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
++  have hcap : HPHull.hcap ⟨fillH (a.track t),hK⟩ = 2*(a.cap t : ℝ) :=
++    (N29_3.two_mul_eq_hcap ha.1 ((n29_3 a ha).1 t) hK).symm
++  have hreal := ((Complex.continuous_re.tendsto _).comp hlim).div_const 2
++  have hl : Tendsto (fun n : ℕ => ((n : ℂ)*Complex.I*(a.g t ((n : ℂ)*Complex.I)-(n : ℂ)*Complex.I)).re/2)
++      atTop (𝓝 (a.cap t : ℝ)) := by simpa [Function.comp_def,hcap] using hreal
++  have hev := (hK.tendsto_ofReal_mul_I.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually
++    (mem_inf_of_right (mem_principal_self (QuantumZipper.H \ fillH (a.track t))))
++  unfold observedCapacity
++  apply Filter.Tendsto.limUnder_eq
++  refine hl.congr' ?_
++  filter_upwards [hev] with n hn
++  have hn' : (n : ℂ)*Complex.I ∈ a.exterior t := by rw [exterior_eq_fill ha]; exact_mod_cast hn
++  rw [observedMap_eq ha t hn']
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4TimeGeometry.lean b/IGBlueprint/Lib/N29_4TimeGeometry.lean
+new file mode 100644
+index 0000000..6928133
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4TimeGeometry.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N29_4Hull
++import IGBlueprint.ForceMeans
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory Complex Metric
++open scoped NNReal
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- A convergent sequence of observation cuts gives kernel convergence of their
++actual exteriors, preserving every compact survivor and the forward map and derivative. -/
++theorem actual_kernel_seq {a : HalfPath} (ha : a.valid) {t T : ℝ≥0} (htT : t ≤ T)
++    {s : ℕ → ℝ≥0} (hs : Tendsto s atTop (𝓝 t)) (hsT : ∀ n, s n ≤ T) :
++    (∀ C : Set ℂ, IsCompact C → C ⊆ a.exterior t → ∀ᶠ n in atTop, C ⊆ a.exterior (s n)) ∧
++    TendstoLocallyUniformlyOn (fun n => a.g (s n)) (a.g t) atTop (a.exterior t) ∧
++    TendstoLocallyUniformlyOn (fun n => deriv (a.g (s n))) (deriv (a.g t)) atTop (a.exterior t) := by
++  obtain ⟨R,hR,w₀,hbd,hker⟩ := N29_3C.kernel_seq ha.1 htT hs hsT
++  have hK := prefix_hull ha t
++  refine ⟨fun C hC hsub => ?_,?_,?_⟩
++  · rw [exterior_eq_fill ha] at hsub
++    have he := hker.eventually_subset (hK.H_diff_ne_singleton w₀) hC hsub
++    exact he.mono fun n hn => by rw [exterior_eq_fill ha]; exact hn
++  · rw [exterior_eq_fill ha]
++    exact tendstoLocallyUniformlyOn_of_kernelConvergesTo_H (fun n => prefix_hull ha (s n)) hK hbd
++      (fun n => actual_mapOut ha (s n)) (actual_mapOut ha t) hker
++  · rw [exterior_eq_fill ha]
++    exact tendstoLocallyUniformlyOn_deriv_of_kernelConvergesTo_H (fun n => prefix_hull ha (s n)) hK hbd
++      (fun n => actual_mapOut ha (s n)) (actual_mapOut ha t) hker
++
++/-- Every compact survivor persists over a strictly later observation cut. -/
++theorem compact_survives_later {a : HalfPath} (ha : a.valid) {t : ℝ≥0} {C : Set ℂ}
++    (hC : IsCompact C) (hsub : C ⊆ a.exterior t) : ∃ u > t, C ⊆ a.exterior u := by
++  let s : ℕ → ℝ≥0 := fun n => t+1/((n : ℝ≥0)+1)
++  have hs : Tendsto s atTop (𝓝 t) := by
++    apply NNReal.tendsto_coe.1
++    push_cast [s]
++    simpa only [add_zero] using (tendsto_const_nhds (x := (t : ℝ))).add
++      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
++  have hsT (n : ℕ) : s n ≤ t+1 := by
++    dsimp [s]
++    apply add_le_add_right
++    apply (div_le_iff₀ (by positivity : 0 < (n : ℝ≥0)+1)).2
++    rw [one_mul]
++    exact le_add_of_nonneg_left (show 0 ≤ (n : ℝ≥0) from zero_le)
++  have h := (actual_kernel_seq ha (t := t) (T := t+1) (by simp) hs hsT).1 C hC hsub
++  obtain ⟨n,hn⟩ := h.exists
++  exact ⟨s n,by dsimp [s]; exact lt_add_of_pos_right _ (by positivity),hn⟩
++
++/-- On a valid path the tests survive precisely strictly before their joint lifetime. -/
++theorem survives_iff_lifetime {a : HalfPath} (ha : a.valid) (φ ψ : HTest) (t : ℝ≥0) :
++    (a.survives φ t ∧ a.survives ψ t) ↔ (t : WithTop ℝ≥0) < a.lifetime φ ψ := by
++  constructor
++  · intro h
++    obtain ⟨u,htu,hu⟩ := compact_survives_later ha
++      (φ.hasCompactSupport.union ψ.hasCompactSupport) (union_subset h.1 h.2)
++    have hbound : (u : WithTop ℝ≥0) ≤ a.lifetime φ ψ := by
++      unfold HalfPath.lifetime
++      apply le_iInf
++      intro v
++      apply le_iInf
++      intro hv
++      by_contra h
++      have huv : v ≤ u := by exact_mod_cast (le_of_lt (lt_of_not_ge h))
++      have hs := hu.trans (exterior_antitone ha huv)
++      exact hv ⟨subset_union_left.trans hs,subset_union_right.trans hs⟩
++    exact (WithTop.coe_lt_coe.2 htu).trans_le hbound
++  · intro h
++    by_contra hn
++    have hb : a.lifetime φ ψ ≤ (t : WithTop ℝ≥0) :=
++      (iInf_le _ t).trans (iInf_le _ hn)
++    exact (not_lt_of_ge hb) h
++
++end IGBlueprint.Lib.N29_4

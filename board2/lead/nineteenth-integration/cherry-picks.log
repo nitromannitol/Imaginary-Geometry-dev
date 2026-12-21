@@ -1,0 +1,16 @@
+[ig-lead 5e7c3d0e] Bound centered high force means uniformly on bounded hulls
+ Date: Sun Dec 20 02:48:00 2026 -0500
+ 4 files changed, 341 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4UniformArg.lean
+ create mode 100644 IGBlueprint/Lib/N29_4UniformMarks.lean
+ create mode 100644 IGBlueprint/Lib/N29_4UniformMean.lean
+ create mode 100644 IGBlueprint/Lib/N29_4WordBound.lean
+[ig-lead 4656d61a] Pass high test martingales and capacity compensators to infinity
+ Date: Sun Dec 20 02:48:00 2026 -0500
+ 2 files changed, 130 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4CenteredMart.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HighLimit.lean
+[ig-lead cc7f40d8] Extract stopped first sine moment and capacity bracket in simple-path case
+ Date: Sun Dec 20 02:49:07 2026 -0500
+ 1 file changed, 99 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ExteriorLimit.lean

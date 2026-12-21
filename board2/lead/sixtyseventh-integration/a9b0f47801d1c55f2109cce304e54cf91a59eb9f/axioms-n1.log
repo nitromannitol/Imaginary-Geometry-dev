@@ -1,0 +1,20 @@
+'IGBlueprint.Lib.N14_3Strict.notMem_closure_leftComponent_of_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_leftUniformizer_inv_ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.fillH_image_Icc_eq_image_Ioc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.isSimpleChord_of_nnreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.innerDomain_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.exists_inner_loewner_ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.isPiecewiseConstant_forceBoundaryData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.bheAt_eq_poissonIntegralH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.measurable_boundaryWord_fn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.continuous_poissonKernelH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.integral_poissonKernelH_sub_const' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.det_lift_uniform_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.det_word_bounded_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_3Strict.det_mean_lift_cov_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

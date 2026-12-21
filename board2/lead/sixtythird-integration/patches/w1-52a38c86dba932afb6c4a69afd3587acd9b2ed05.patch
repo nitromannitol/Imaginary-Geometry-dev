@@ -1,0 +1,359 @@
+commit 52a38c86dba932afb6c4a69afd3587acd9b2ed05
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:31:50 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:31:50 2026 -0500
+
+    Verify capacity control, reverse conditioning and stopped trace reading.
+
+diff --git a/IGBlueprint/Lib/N22_1CapacityLower.lean b/IGBlueprint/Lib/N22_1CapacityLower.lean
+new file mode 100644
+index 0000000..92c9753
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1CapacityLower.lean
+@@ -0,0 +1,41 @@
++import IGBlueprint.Lib.N22_1PlaneExit
++import IGBlueprint.Lib.N21_3Mart
++
++set_option autoImplicit false
++noncomputable section
++open Set Metric Filter Topology
++open scoped Real Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3 QuantumZipper.CA.Koebe SphereTopology
++
++/-- A trace point has norm bounded by the reciprocal Koebe radius. -/
++theorem trace_norm_le_capacity {e : PlaneRay} {s : ℝ}
++    (hf : reciprocalDisk (e.trace s) s (e.inv s)) {z : ℂ} (hz : z∈e.trace s) :
++    ‖z‖≤Real.exp s/koebeCovConst := by
++  by_contra! h
++  have hz0 : z≠0 := norm_ne_zero_iff.1 (ne_of_gt ((div_pos (Real.exp_pos _) koebeCovConst_pos).trans h))
++  have hInv : ‖z⁻¹‖<koebeCovConst*Real.exp (-s) := by
++    rw [norm_inv,Real.exp_neg]
++    have h₁ := (inv_lt_inv₀ (norm_pos_iff.2 hz0) (div_pos (Real.exp_pos _) koebeCovConst_pos)).2 h
++    rwa [inv_div,div_eq_mul_inv] at h₁
++  have hh := closedBall_subset_recipImage_koebe hf hInv (show z⁻¹∈closedBall (0:ℂ) ‖z⁻¹‖ from mem_closedBall.2 (by simp))
++  rw [image_recipChart hf (zero_mem_trace e s)] at hh
++  change invert (pt z⁻¹)∈unboundedComp (e.trace s) at hh
++  rw [invert_pt_of_ne (inv_ne_zero hz0),inv_inv] at hh
++  exact unboundedComp_subset _ hh ⟨z,hz,rfl⟩
++
++/-- Compact exits are uniformly bounded below in capacity whenever the
++exit window contains a fixed disk about zero. -/
++theorem capacity_lower_of_exit {e : PlaneRay} {V : Window} {r : ℝ} (hr : 0<r)
++    (hV : ball (0:ℂ) r⊆points V) (he : e.stoppedAt V)
++    (hg : e.geometricTo (e.exitTime V)) :
++    Real.log (r*koebeCovConst)≤e.exitTime V := by
++  have hnorm : r≤‖e.η (e.exitTime V)‖ := by
++    by_contra! h
++    exact he.1 (hV (mem_ball.2 (by simpa using h)))
++  have hbound := trace_norm_le_capacity ((hg.2.2.2 _ le_rfl).2.1.1)
++    (show e.η (e.exitTime V)∈e.trace (e.exitTime V) from Or.inr ⟨_,mem_Iic.2 le_rfl,rfl⟩)
++  exact (Real.log_le_iff_le_exp (mul_pos hr koebeCovConst_pos)).2
++    ((le_div_iff₀ koebeCovConst_pos).1 (hnorm.trans hbound))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ConditionalTransfer.lean b/IGBlueprint/Lib/N22_1ConditionalTransfer.lean
+new file mode 100644
+index 0000000..ef4a078
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ConditionalTransfer.lean
+@@ -0,0 +1,60 @@
++import IGBlueprint.Lib.N22_1GivenIntensity
++import IGBlueprint.Lib.N22_1ResampleKernel
++import IGBlueprint.Lib.N22_1KnownTilt
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint
++
++/-- The deterministic seam identity at almost every marked history
++identifies the actual resampled conditional law. The target
++conditional measure can be specified on each sample, with
++measurability recovered from the actual normalized kernel. -/
++theorem conditional_transfer_of_seam {Ω H X Y : Type}
++    [MeasurableSpace Ω] [MeasurableSpace H] [MeasurableSpace X] [MeasurableSpace Y]
++    {P : Measure Ω} [SigmaFinite P] {R : Ω→H} {F : Ω→X}
++    (hR : Measurable R) (hF : Measurable F) [SigmaFinite (P.map R)]
++    (K K' : Kernel H X) [IsMarkovKernel K] [IsMarkovKernel K']
++    (hK : Given P R F K)
++    (L : Kernel X Y) [IsMarkovKernel L]
++    {d : X→ℝ≥0∞} (hd : Measurable d)
++    {c : H→ℝ≥0∞} (hc : Measurable c)
++    (hseam : ∀ᵐ z∂P.map R,(K z).withDensity d=c z • K' z)
++    (hcfin : ∀ᵐ z∂P.map R,c z≠∞)
++    (hcpos : ∀ᵐ z∂P.map R,c z≠0) :
++    let T := P.withDensity (d∘F)
++    let J := T ⊗ₘ L.comap F hF
++    J.map (R∘Prod.fst)=(P.map R).withDensity c ∧
++    Given J (R∘Prod.fst) Prod.snd (L ∘ₖ K') ∧
++    SigmaFinite (J.map (R∘Prod.fst)) := by
++  intro T J
++  obtain ⟨hTR,hTF⟩ := given_known_tilt hR hF
++    (given_sigmaFinite_pair hR hF hK) hd hc hseam
++  have hTfinite : SigmaFinite (T.map R) := by
++    rw [show T.map R=(P.map R).withDensity c from hTR]
++    exact SigmaFinite.withDensity_of_ne_top hcfin
++  letI := hTfinite
++  haveI : SigmaFinite T := by
++    apply SigmaFinite.of_map _ hR.aemeasurable
++    infer_instance
++  have hpair := resample_kernel_pair hR hF L (given_sigmaFinite_pair hR hF hTF)
++  change J.map (fun x=>(R x.1,x.2))=T.map R ⊗ₘ (L ∘ₖ K') at hpair
++  have hJR : J.map (R∘Prod.fst)=T.map R := by
++    rw [show J.map (R∘Prod.fst)=(J.map (fun x=>(R x.1,x.2))).map Prod.fst from
++      (Measure.map_map measurable_fst ((hR.comp measurable_fst).prodMk measurable_snd)).symm,
++      hpair]
++    exact Measure.fst_compProd _ _
++  refine ⟨hJR.trans hTR,?_,hJR.symm ▸ hTfinite⟩
++  refine ⟨(hR.comp measurable_fst).aemeasurable,measurable_snd.aemeasurable,
++    (L ∘ₖ K').measurable.aemeasurable,ae_of_all _ fun _=>inferInstance,?_⟩
++  intro A B hA hB
++  have h := congrArg (fun μ : Measure (H×Y)=>μ (A×ˢ B)) hpair
++  rw [Measure.map_apply (show Measurable (fun x : Ω×Y=>(R x.1,x.2)) from (hR.comp measurable_fst).prodMk measurable_snd) (hA.prod hB),
++    Measure.compProd_apply_prod hA hB,←hJR,
++    setLIntegral_map hA ((L ∘ₖ K').measurable_coe hB) (hR.comp measurable_fst)] at h
++  exact h
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1IntensityTranslate.lean b/IGBlueprint/Lib/N22_1IntensityTranslate.lean
+new file mode 100644
+index 0000000..29d4b09
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1IntensityTranslate.lean
+@@ -0,0 +1,36 @@
++import IGBlueprint.Lib.N22_1UnpinnedLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N22_1
++
++/-- Translating a Lebesgue center by an arbitrary function of the
++independent noise leaves the joint intensity of the center and any
++function of that noise equal to the corresponding product. -/
++theorem volume_translate_joint {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
++    {Q : Measure X} [IsProbabilityMeasure Q] {b : X→ℝ} {g : X→Y}
++    (hb : Measurable b) (hg : Measurable g) :
++    ((volume : Measure ℝ).prod Q).map (fun x=>(x.1+b x.2,g x.2))=
++      volume.prod (Q.map g) := by
++  let F (x : ℝ×X) := (x.1+b x.2,g x.2)
++  have hF : Measurable F := (measurable_fst.add (hb.comp measurable_snd)).prodMk (hg.comp measurable_snd)
++  symm
++  apply Measure.prod_eq
++  intro A B hA hB
++  rw [Measure.map_apply hF (hA.prod hB),Measure.prod_apply_symm (hF (hA.prod hB))]
++  have h (x : X) : volume ((fun y=>(y,x)) ⁻¹' (F ⁻¹' (A×ˢ B)))=
++      (g ⁻¹' B).indicator (fun _=>volume A) x := by
++    by_cases hx:g x∈B
++    · have he : (fun y=>(y,x)) ⁻¹' (F ⁻¹' (A×ˢ B))=(fun y : ℝ=>y+b x) ⁻¹' A := by
++        ext y;simp [F,hx]
++      rw [he,indicator_of_mem (show x∈g ⁻¹' B from hx)]
++      exact (measurePreserving_add_right volume (b x)).measure_preimage hA.nullMeasurableSet
++    · have he : (fun y=>(y,x)) ⁻¹' (F ⁻¹' (A×ˢ B))=∅ := by ext y;simp [F,hx]
++      rw [he,measure_empty,indicator_of_notMem (show x∉g ⁻¹' B from hx)]
++  simp_rw [h]
++  rw [lintegral_indicator (hg hB),lintegral_const,Measure.restrict_apply MeasurableSet.univ,univ_inter,
++    Measure.map_apply hg hB]
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1SigmaGoodGap.lean b/IGBlueprint/Lib/N22_1SigmaGoodGap.lean
+new file mode 100644
+index 0000000..2d38c51
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SigmaGoodGap.lean
+@@ -0,0 +1,34 @@
++import IGBlueprint.Lib.N20_0RandomGap
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal Real
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N20_0 OneRad OneLaw RadTransfer RMk QuantumZipper.RS
++
++/-- The canonical continuation from a random initial gap is usable at
++sigma-finite absolute intensity. The product condition is an exact
++joint measure identity, avoiding a probability normalization. -/
++theorem ae_goodGap_of_product {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}
++    [SigmaFinite P] {q ρ μ : ℝ} (hq : 0<q) (hρ : -2<ρ)
++    {Z : Ω→ℝ} {H : Ω→CPath} (hZm : Measurable Z) (hHm : Measurable H)
++    {W : Measure CPath} [IsProbabilityMeasure W]
++    (hprod : P.map (fun x=>(Z x,H x))=(P.map Z).prod W)
++    (hZ : ∀ᵐ x∂P,Z x∈Icc 0 (2*π)) (hB : IsBrownianReal canonBM0 W) :
++    ∀ᵐ x∂P,GoodGap q ρ μ (Z x) (fun t=>canonBM0 t (H x))
++      (gapPath q ρ μ (Z x) canonBM0 (H x)) := by
++  have hs := measurableSet_canonicalGapEvent (μ:=μ) hq hρ
++  have hz : ∀ᵐ z∂P.map Z,z∈Icc 0 (2*π) :=
++    (ae_map_iff hZm.aemeasurable measurableSet_Icc).2 hZ
++  have hp : ∀ᵐ p∂P.map (fun ω=>(Z ω,H ω)),p∈canonicalGapEvent q ρ μ := by
++    rw [hprod,Measure.ae_prod_mem_iff_ae_ae_mem hs]
++    filter_upwards [hz] with z hzi
++    filter_upwards [ae_fin_eq (q:=q) (μ:=μ) hB measurable_canonBM0 continuous_canonBM0 hρ hzi]
++      with ω hω
++    have hg := goodGap_gapPath continuous_canonBM0 hρ hω.1 hω.2
++    exact ⟨hω.1,fun r=>hg.2.2.2 (r:ℝ).toNNReal⟩
++  exact ((ae_map_iff (hZm.prodMk hHm).aemeasurable hs).1 hp).mono
++    fun _ hx=>goodGap_of_canonicalGapEvent hρ hx
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StoppedTraceRead.lean b/IGBlueprint/Lib/N22_1StoppedTraceRead.lean
+new file mode 100644
+index 0000000..821cdac
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StoppedTraceRead.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N20_0ExteriorTip
++import IGBlueprint.Lib.N20_0Driver
++import IGBlueprint.Lib.N20_0TraceUnique
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N22_1
++open N20_0
++
++open SphereRiemann
++
++/-- The finite-radius trace approximation differs from the actual generated
++whole-plane trace by at most the reciprocal chart error at its start. -/
++theorem trace_finiteExteriorTip_distance_to {a : PlaneRay} {T : ℝ} (ha : a.geometricTo T) {s t : ℝ} (ht : t≤T)
++    (hst : s ≤ t) : ‖a.η t - finiteExteriorTip a.U s t‖ ≤ 5 * Real.exp s := by
++  let u := (t - s).toNNReal
++  have hu : (u : ℝ) = t - s := Real.coe_toNNReal _ (sub_nonneg.2 hst)
++  have he : s + (u : ℝ) = t := by rw [hu]; ring
++  have hstep := (ha.2.2.2 s (hst.trans ht)).2.2.2 u (he.le.trans ht)
++  let z := (a.inward s).tip u
++  have hsub : radialDomain (a.inward s).W u ⊆ D := N20_1.radialDomain_subset
++  have hz : z ∈ closure D := closure_mono hsub (N20_2.radialTip_mem_closure hstep.1)
++  have hAz : a.inv s (pt z) = pt (a.η t) := by simpa only [he] using hstep.2.1
++  have hz₀ : z ≠ 0 := by
++    intro h
++    have hA₀ : a.inv s (pt 0) = pole := ((ha.2.2.2 s (hst.trans ht)).2.1.1).2.1
++    rw [h, hA₀] at hAz
++    exact pt_ne_pole _ hAz.symm
++  have htip := (radial_geometry_of_cis (inward_cis_exteriorDriver a s)).2.2.2
++  have hz' : z = radialInv (exteriorDriver a.U s) u (cis (-a.U t)) := by
++    show radialTip (a.inward s).W u = _
++    rw [htip]
++    simp only [radialTip, exteriorDriver, he]
++  have hF : finiteExteriorTip a.U s t = (Real.exp s : ℂ) / z := by
++    unfold finiteExteriorTip finiteExterior
++    rw [hz', div_eq_mul_inv]
++  rw [hF]
++  simpa only [hAz, value_pt] using (KoebeAreaBound.exterior_estimates (ha.2.2.2 s (hst.trans ht)).2.1.1 (mem_insert _ _)).2 z hz hz₀
++
++/-- The track of a generated ray is the measurable limit read from its driver. -/
++theorem exteriorTipM_eq_geometricTo {a : PlaneRay} {T : ℝ} (ha : a.geometricTo T)
++    (hU : Continuous a.U) {t : ℝ} (ht : t≤T) : exteriorTipM a.U t = a.η t := by
++  have he : (fun n : ℕ => finiteExteriorTip a.U (-(n : ℝ)) t) =ᶠ[atTop]
++      (fun n => (Real.exp (-(n : ℝ)) : ℂ) *
++        (N20_1T.tipM (t + (n : ℝ)).toNNReal (exteriorDriver a.U (-(n : ℝ))))⁻¹) := by
++    obtain ⟨N, hN⟩ := exists_nat_ge (-t)
++    refine eventually_atTop.2 ⟨N, fun n hn => ?_⟩
++    let s : ℝ := -(n : ℝ)
++    let u := (t + (n : ℝ)).toNNReal
++    have hst : s ≤ t := by dsimp [s]; linarith [show (N : ℝ) ≤ n from Nat.cast_le.2 hn]
++    have hu : (u : ℝ) = t + n := Real.coe_toNNReal _ (by dsimp [s] at hst; linarith)
++    have hsu : s + (u : ℝ) = t := by dsimp [s]; rw [hu]; ring
++    have hg := (ha.2.2.2 s (hst.trans ht)).2.2.2 u (hsu.le.trans ht)
++    have hg' := (diskGenerated_of_cis (inward_cis_exteriorDriver a s) u).1 hg.1
++    have htt : radialTip (exteriorDriver a.U s) u =
++        radialInv (exteriorDriver a.U s) u (cis (-a.U t)) := by
++      simp only [radialTip, exteriorDriver, hsu]
++    change finiteExteriorTip a.U s t = (Real.exp s : ℂ) * (N20_1T.tipM u (exteriorDriver a.U s))⁻¹
++    rw [N20_1T.tipM_eq (continuous_exteriorDriver hU s) hg', htt]
++    simp only [finiteExteriorTip, finiteExterior, s, u, sub_neg_eq_add]
++  have hl : Tendsto (fun n : ℕ => finiteExteriorTip a.U (-(n : ℝ)) t) atTop (𝓝 (a.η t)) := by
++    rw [Metric.tendsto_atTop]
++    intro ε hε
++    have hexp : Tendsto (fun n : ℕ => 5 * Real.exp (-(n : ℝ))) atTop (𝓝 0) := by
++      have h := (Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop)).const_mul 5
++      simpa only [Function.comp_def, mul_zero] using h
++    obtain ⟨M, hM⟩ := eventually_atTop.1 (hexp.eventually (Iio_mem_nhds hε))
++    obtain ⟨N, hN⟩ := exists_nat_ge (-t)
++    refine ⟨max M N, fun n hn => ?_⟩
++    have hnN : (N : ℝ) ≤ n := Nat.cast_le.2 ((le_max_right _ _).trans hn)
++    have hst : -(n : ℝ) ≤ t := by linarith
++    rw [dist_eq_norm, norm_sub_rev]
++    exact (trace_finiteExteriorTip_distance_to ha ht hst).trans_lt (hM _ ((le_max_left _ _).trans hn))
++  exact (hl.congr' he).limUnder_eq
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1TwistedDifference.lean b/IGBlueprint/Lib/N22_1TwistedDifference.lean
+new file mode 100644
+index 0000000..a53f14a
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1TwistedDifference.lean
+@@ -0,0 +1,64 @@
++import IGBlueprint.Lib.N21_3PullMean
++import IGBlueprint.Lib.N21_3TwistedMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped Real NNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3
++
++/-- Twisted conditional first moments of two fields on a common
++stopped history law differ only by the change in their conditional
++means. The center characteristic and mixed covariance cancel. -/
++theorem twisted_difference_tower {Ω Y H : Type} [MeasurableSpace Ω] [MeasurableSpace Y]
++    [MeasurableSpace H] {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
++    {R : Ω→Y} (hR : Measurable R) (hLaw : P.map R=Q.map R)
++    {F G : Y→H} (hF : Measurable F) (hG : Measurable G) (hle : observed F≤observed G)
++    {X : Ω→ℂ} (hXP : Integrable X P) (hXQ : Integrable X Q)
++    {m₀ m₁ n₀ n₁ c₀ c₁ : H→ℝ} {z₀ z₁ : H→ℂ}
++    (hm₀ : Measurable m₀) (hm₁ : Measurable m₁)
++    (hn₀ : Measurable n₀) (hn₁ : Measurable n₁)
++    (hc₀ : Measurable c₀) (hc₁ : Measurable c₁)
++    (hz₀ : Measurable z₀) (hz₁ : Measurable z₁)
++    (hP₀ : P[X|readSigma P (F∘R)]=ᵐ[P]
++      fun x=>z₀ (F (R x))*(I*(m₀ (F (R x)):ℂ)-(c₀ (F (R x)):ℂ)))
++    (hP₁ : P[X|readSigma P (G∘R)]=ᵐ[P]
++      fun x=>z₁ (G (R x))*(I*(m₁ (G (R x)):ℂ)-(c₁ (G (R x)):ℂ)))
++    (hQ₀ : Q[X|readSigma Q (F∘R)]=ᵐ[Q]
++      fun x=>z₀ (F (R x))*(I*(n₀ (F (R x)):ℂ)-(c₀ (F (R x)):ℂ)))
++    (hQ₁ : Q[X|readSigma Q (G∘R)]=ᵐ[Q]
++      fun x=>z₁ (G (R x))*(I*(n₁ (G (R x)):ℂ)-(c₁ (G (R x)):ℂ))) :
++    P[fun x=>z₁ (G (R x))*I*((m₁ (G (R x))-n₁ (G (R x)):ℝ):ℂ)|readSigma P (F∘R)]=ᵐ[P]
++      fun x=>z₀ (F (R x))*I*((m₀ (F (R x))-n₀ (F (R x)):ℝ):ℂ) := by
++  let a (m c : H→ℝ) (z : H→ℂ) (v : H) := z v*(I*(m v:ℂ)-(c v:ℂ))
++  have ham {m c : H→ℝ} {z : H→ℂ} (hm : Measurable m) (hc : Measurable c) (hz : Measurable z) :
++      Measurable (a m c z) :=
++    hz.mul ((measurable_const.mul (Complex.measurable_ofReal.comp hm)).sub (Complex.measurable_ofReal.comp hc))
++  have hp := transfer_mean_tower (P:=P) (Q:=P) hR rfl hF hG hle hXP
++      (ham hm₀ hc₀ hz₀) (ham hm₁ hc₁ hz₁)
++      (show P[X|readSigma P (F∘R)]=ᵐ[P] a m₀ c₀ z₀ ∘ F ∘ R from hP₀)
++      (show P[X|readSigma P (G∘R)]=ᵐ[P] a m₁ c₁ z₁ ∘ G ∘ R from hP₁)
++  have hq := transfer_mean_tower (P:=P) (Q:=Q) hR hLaw hF hG hle hXQ
++      (ham hn₀ hc₀ hz₀) (ham hn₁ hc₁ hz₁)
++      (show Q[X|readSigma Q (F∘R)]=ᵐ[Q] a n₀ c₀ z₀ ∘ F ∘ R from hQ₀)
++      (show Q[X|readSigma Q (G∘R)]=ᵐ[Q] a n₁ c₁ z₁ ∘ G ∘ R from hQ₁)
++  have hiP : Integrable (a m₁ c₁ z₁ ∘ G ∘ R) P := integrable_condExp.congr hP₁
++  have hiQ : Integrable (a n₁ c₁ z₁ ∘ G ∘ R) Q := integrable_condExp.congr hQ₁
++  have hi := (integrable_map_measure ((ham hn₁ hc₁ hz₁).comp hG).aestronglyMeasurable hR.aemeasurable).2 hiQ
++  rw [←hLaw] at hi
++  have hiQ' : Integrable (a n₁ c₁ z₁ ∘ G ∘ R) P :=
++    (integrable_map_measure ((ham hn₁ hc₁ hz₁).comp hG).aestronglyMeasurable hR.aemeasurable).1 hi
++  have hId (m n c : H→ℝ) (z : H→ℂ) (L : Y→H) :
++      (a m c z ∘ L ∘ R)-(a n c z ∘ L ∘ R)=
++        fun x=>z (L (R x))*I*((m (L (R x))-n (L (R x)):ℝ):ℂ) := by
++    funext x
++    simp [a,Function.comp_apply,Complex.ofReal_sub]
++    ring
++  rw [←hId m₁ n₁ c₁ z₁ G,←hId m₀ n₀ c₀ z₀ F]
++  refine (condExp_sub hiP hiQ' _).trans ?_
++  filter_upwards [hp,hq] with x hx hy
++  simp only [Pi.sub_apply]
++  rw [hx,hy]
++
++end IGBlueprint.Lib.N22_1

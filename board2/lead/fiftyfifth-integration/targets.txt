@@ -1,0 +1,16 @@
+IGBlueprint.Lib.N4_1AmbientDomainWeightData
+IGBlueprint.Lib.N4_1AmbientInitialMeanDilation
+IGBlueprint.Lib.N4_1AmbientLaunchGlobalMean
+IGBlueprint.Lib.N4_1AmbientLaunchLocalMeanData
+IGBlueprint.Lib.N4_1AmbientLocalTestedMean
+IGBlueprint.Lib.N4_1AmbientMeanLocalIntegrability
+IGBlueprint.Lib.N4_1AmbientPointReferenceRead
+IGBlueprint.Lib.N4_1AmbientRecordPointTarget
+IGBlueprint.Lib.N4_1AmbientReferenceActiveDilation
+IGBlueprint.Lib.N4_1AmbientReferenceActiveRead
+IGBlueprint.Lib.N4_1AmbientReferenceLawExists
+IGBlueprint.Lib.N4_1AmbientTestPairingIntegrable
+IGBlueprint.Lib.N4_1AmbientTestedTargetIntegrability
+IGBlueprint.Lib.N21_3GoodGap
+IGBlueprint.Lib.N4_1CanonicalPairProfile
+IGBlueprint.Lib.N4_1ClosedStageForce

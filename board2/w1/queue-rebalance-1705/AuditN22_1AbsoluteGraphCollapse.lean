@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteGraphCollapse
+#print axioms IGBlueprint.Lib.N22_1.absolute_graph_collapse

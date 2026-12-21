@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2ReflectedCompactImage
+#print axioms IGBlueprint.Lib.N59_2.reflected_chart_compact_image

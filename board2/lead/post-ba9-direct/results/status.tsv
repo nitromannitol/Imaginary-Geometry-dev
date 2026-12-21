@@ -1,0 +1,12 @@
+IndependentGeometry	FAIL
+ClosedVersion	FAIL
+InitialAndCongruence	FAIL
+RecordUpdate	FAIL
+RecordAgreement	FAIL
+ReplayAndCutCode	FAIL
+Connector	FAIL
+TerminalSector	PASS
+TerminalProbe	FAIL
+QuantumBasics	PASS
+Reflection	FAIL
+CircleMass	FAIL

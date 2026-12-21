@@ -1,0 +1,337 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:47:97: error: Application type mismatch: The argument
+  i
+has type
+  ℕ
+but is expected to have type
+  Fin n
+in the application
+  hxL i
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:48:61: error: Application type mismatch: The argument
+  j
+has type
+  ℕ
+but is expected to have type
+  Fin m
+in the application
+  hxR j
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:65:13: error: don't know how to synthesize implicit argument `f`
+  @measurable_frzPathJ (WordData ?m.43 ?m.44 × Stage) Prod.instMeasurableSpace 0 ((fun a => a.life) ∘ Prod.snd)
+    (noise k) measurable_const (Measurable.comp PathMeasurable.measurable_life measurable_snd)
+    (measurable_pi_iff.mpr fun t => measurable_noise k t)
+context:
+n m : ℕ
+k : ℝ
+⊢ WordData ?m.43 ?m.44 × Stage → ℝ≥0 → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:65:13: error: don't know how to synthesize implicit argument `T`
+  @measurable_frzPathJ (WordData ?m.43 ?m.44 × Stage) Prod.instMeasurableSpace 0 ((fun a => a.life) ∘ Prod.snd)
+    (noise k) measurable_const (Measurable.comp PathMeasurable.measurable_life measurable_snd)
+    (measurable_pi_iff.mpr fun t => measurable_noise k t)
+context:
+n m : ℕ
+k : ℝ
+⊢ WordData ?m.43 ?m.44 × Stage → ℝ≥0∞
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:65:13: error: don't know how to synthesize implicit argument `α`
+  @measurable_frzPathJ (WordData ?m.43 ?m.44 × Stage) Prod.instMeasurableSpace 0 ((fun a => a.life) ∘ Prod.snd)
+    (noise k) measurable_const (Measurable.comp PathMeasurable.measurable_life measurable_snd)
+    (measurable_pi_iff.mpr fun t => measurable_noise k t)
+context:
+n m : ℕ
+k : ℝ
+⊢ Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:67:5: error: don't know how to synthesize implicit argument `b`
+  @Iff.mpr (Measurable (noise k)) (∀ (a : ℝ≥0), Measurable fun x => noise k x a) measurable_pi_iff fun t =>
+    measurable_noise k t
+context:
+n m : ℕ
+k : ℝ
+⊢ Prop
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:67:5: error: don't know how to synthesize implicit argument `a`
+  @Iff.mpr (Measurable (noise k)) (∀ (a : ℝ≥0), Measurable fun x => noise k x a) measurable_pi_iff fun t =>
+    measurable_noise k t
+context:
+n m : ℕ
+k : ℝ
+⊢ Prop
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:67:32: error: don't know how to synthesize implicit argument `m`
+  @measurable_noise ?m.43 ?m.44 k t
+context:
+n m : ℕ
+k : ℝ
+t : ℝ≥0
+⊢ ℕ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:67:32: error: don't know how to synthesize implicit argument `n`
+  @measurable_noise ?m.43 ?m.44 k t
+context:
+n m : ℕ
+k : ℝ
+t : ℝ≥0
+⊢ ℕ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:67:23: error: don't know how to synthesize placeholder
+context:
+n m : ℕ
+k : ℝ
+⊢ WordData ?m.43 ?m.44 × Stage → ℝ≥0 → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:67:23: error: don't know how to synthesize implicit argument
+  @measurable_pi_iff (WordData ?m.43 ?m.44 × Stage) ℝ≥0 (fun a => ℝ) Prod.instMeasurableSpace
+context:
+n m : ℕ
+k : ℝ
+⊢ MeasurableSpace (WordData ?m.43 ?m.44 × Stage)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:67:23: error: don't know how to synthesize placeholder
+context:
+n m : ℕ
+k : ℝ
+⊢ Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:66:5: error: don't know how to synthesize implicit argument `f`
+  @Measurable.comp (WordData ?m.43 ?m.44 × Stage) Stage ℝ≥0∞ Prod.instMeasurableSpace Stage.instMeasurableSpace
+    ENNReal.measurableSpace (fun a => a.life) Prod.snd PathMeasurable.measurable_life measurable_snd
+context:
+n m : ℕ
+k : ℝ
+⊢ WordData ?m.43 ?m.44 × Stage → Stage
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:66:5: error: don't know how to synthesize implicit argument
+  @Measurable.comp (WordData ?m.43 ?m.44 × Stage) Stage ℝ≥0∞ Prod.instMeasurableSpace Stage.instMeasurableSpace
+    ENNReal.measurableSpace (fun a => a.life) Prod.snd PathMeasurable.measurable_life measurable_snd
+context:
+n m : ℕ
+k : ℝ
+⊢ MeasurableSpace (WordData ?m.43 ?m.44 × Stage)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:66:5: error: don't know how to synthesize implicit argument `α`
+  @Measurable.comp (WordData ?m.43 ?m.44 × Stage) Stage ℝ≥0∞ Prod.instMeasurableSpace Stage.instMeasurableSpace
+    ENNReal.measurableSpace (fun a => a.life) Prod.snd PathMeasurable.measurable_life measurable_snd
+context:
+n m : ℕ
+k : ℝ
+⊢ Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:66:41: error: don't know how to synthesize implicit argument
+  @measurable_snd (WordData ?m.43 ?m.44) Stage Prod.instMeasurableSpace Stage.instMeasurableSpace
+context:
+n m : ℕ
+k : ℝ
+⊢ MeasurableSpace (WordData ?m.43 ?m.44)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:66:41: error: don't know how to synthesize implicit argument `α`
+  @measurable_snd (WordData ?m.43 ?m.44) Stage Prod.instMeasurableSpace Stage.instMeasurableSpace
+context:
+n m : ℕ
+k : ℝ
+⊢ Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:65:41: error: don't know how to synthesize implicit argument
+  @measurable_const ℝ (WordData ?m.43 ?m.44 × Stage) Real.measurableSpace Prod.instMeasurableSpace Real.zero✝
+context:
+n m : ℕ
+k : ℝ
+⊢ MeasurableSpace (WordData ?m.43 ?m.44 × Stage)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:65:41: error: don't know how to synthesize implicit argument `β`
+  @measurable_const ℝ (WordData ?m.43 ?m.44 × Stage) Real.measurableSpace Prod.instMeasurableSpace Real.zero✝
+context:
+n m : ℕ
+k : ℝ
+⊢ Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:65:38: error: don't know how to synthesize implicit argument
+  @OfNat.ofNat (WordData ?m.43 ?m.44 × Stage → ℝ) 0 Zero.toOfNat0
+context:
+n m : ℕ
+k : ℝ
+⊢ OfNat (WordData ?m.43 ?m.44 × Stage → ℝ) 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:65:7: error: failed to infer `have` declaration type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:64:70: error: unsolved goals
+n m : ℕ
+k : ℝ
+⊢ Measurable (integratedCode k)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:87:34: error: Application type mismatch: The argument
+  Continuous.continuousOn ha.left.left
+has type
+  ContinuousOn a.W ?m.60
+but is expected to have type
+  ContinuousOn (fun x => ?m.40 x a.toDrive) {t | ↑t < a.life}
+in the application
+  @dec_killedCode Drive ?m.40 ?m.41 Drive.life a.toDrive ?m.50 (Continuous.continuousOn ha.left.left)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:89:40: error: Application type mismatch: The argument
+  Continuous.continuousOn (ha.left.right.left Side.left ↑i)
+has type
+  ContinuousOn (a.V Side.left ↑i) ?m.94
+but is expected to have type
+  ContinuousOn (fun x => ?m.70 x a.toDrive) {t | ↑t < a.life}
+in the application
+  @dec_killedCode Drive ?m.70 ?m.71 Drive.life a.toDrive ?m.82
+    (Continuous.continuousOn (ha.left.right.left Side.left ↑i))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:91:40: error: Application type mismatch: The argument
+  Continuous.continuousOn (ha.left.right.left Side.right ↑j)
+has type
+  ContinuousOn (a.V Side.right ↑j) ?m.128
+but is expected to have type
+  ContinuousOn (fun x => ?m.104 x a.toDrive) {t | ↑t < a.life}
+in the application
+  @dec_killedCode Drive ?m.104 ?m.105 Drive.life a.toDrive ?m.116
+    (Continuous.continuousOn (ha.left.right.left Side.right ↑j))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:135:8: error(lean.unknownIdentifier): Unknown identifier `dec_enc_of_continuous`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:153:78: error(lean.unknownIdentifier): Unknown identifier `dec_enc_of_continuous`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:150:34: error: unsolved goals
+k : ℝ
+hk : 0 < k
+w : Word
+a : Stage
+ha : N2_3.Regular w a
+β : ℝ≥0 → ℝ
+hβc : Continuous β
+hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+p : WordData (List.length w.left) (List.length w.right) × Stage := (wdOf w, a)
+D : XCode (List.length w.left) (List.length w.right) := zeroCode p
+C : XCode (List.length w.left) (List.length w.right) := integratedCode k p
+h0w : cw D 0 = a.W 0
+h0L : ∀ (i : Fin (List.length w.left)), cvL D i 0 = a.left w i 0
+h0R : ∀ (j : Fin (List.length w.right)), cvR D j 0 = a.right w j 0
+hw : ∀ (t : ℝ≥0), ↑t < a.life → cw (zeroCode (wdOf w, a)) t = a.W t
+hL : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (i : Fin (List.length w.left)), cvL (zeroCode (wdOf w, a)) i t = a.left w i t
+hR : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (j : Fin (List.length w.right)), cvR (zeroCode (wdOf w, a)) j t = a.right w j t
+hb0 : ∀ (t : ℝ≥0), cb D t = 0
+hpred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw D) (cvL D) (cvR D) β a.life
+hNoise : ∀ (t : ℝ≥0), ↑t < a.life → noise k p t = β t
+⊢ (√k = 0 ∨ dec (enc fun x => 0) 0 = 0) ∨ √k = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:165:8: error(lean.unknownIdentifier): Unknown identifier `dec_enc_of_continuous`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:169:35: error: Application type mismatch: The argument
+  Continuous.continuousOn ha.left.left
+has type
+  ContinuousOn a.W ?m.572
+but is expected to have type
+  ContinuousOn (fun x => ?m.552 x C.2) {t | ↑t < C.2.1}
+in the application
+  @uc_killedCode (SCode (List.length w.left) (List.length w.right)) ?m.552 ?m.553 Prod.fst C.2 ?m.562
+    (Continuous.continuousOn ha.left.left)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:170:41: error: Application type mismatch: The argument
+  Continuous.continuousOn (ha.left.right.left Side.left ↑i)
+has type
+  ContinuousOn (a.V Side.left ↑i) ?m.600
+but is expected to have type
+  ContinuousOn (fun x => ?m.576 x C.2) {t | ↑t < C.2.1}
+in the application
+  @uc_killedCode (SCode (List.length w.left) (List.length w.right)) ?m.576 ?m.577 Prod.fst C.2 ?m.588
+    (Continuous.continuousOn (ha.left.right.left Side.left ↑i))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:171:41: error: Application type mismatch: The argument
+  Continuous.continuousOn (ha.left.right.left Side.right ↑j)
+has type
+  ContinuousOn (a.V Side.right ↑j) ?m.628
+but is expected to have type
+  ContinuousOn (fun x => ?m.604 x C.2) {t | ↑t < C.2.1}
+in the application
+  @uc_killedCode (SCode (List.length w.left) (List.length w.right)) ?m.604 ?m.605 Prod.fst C.2 ?m.616
+    (Continuous.continuousOn (ha.left.right.left Side.right ↑j))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:181:6: error: Application type mismatch: The argument
+  Continuous.prodMk (continuous_pi fun i => ha.left.right.left Side.left i)
+    (continuous_pi fun j => ha.left.right.left Side.right j)
+has type
+  Continuous fun x => (fun (i : ℕ) => a.V Side.left i x, fun j => a.V Side.right j x)
+but is expected to have type
+  Continuous fun t => (fun (i : Fin (List.length w.left)) => a.left w i t, fun j => a.right w j t)
+in the application
+  Continuous.prodMk ha.left.left
+    (Continuous.prodMk (continuous_pi fun i => ha.left.right.left Side.left i)
+      (continuous_pi fun j => ha.left.right.left Side.right j))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:183:59: error: Application type mismatch: The argument
+  T
+has type
+  ℝ≥0
+of sort `Type` but is expected to have type
+  0 < ?m.803
+of sort `Prop` in the application
+  (IsIntegratedSLEPath.isForcePath hp).threshold_of_tendsto T
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:199:4: error: unsolved goals
+case left
+k : ℝ
+hk : 0 < k
+w : Word
+a : Stage
+ha : N2_3.Regular w a
+β : ℝ≥0 → ℝ
+hβc : Continuous β
+hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+p : WordData (List.length w.left) (List.length w.right) × Stage := (wdOf w, a)
+D : XCode (List.length w.left) (List.length w.right) := zeroCode p
+C : XCode (List.length w.left) (List.length w.right) := integratedCode k p
+h0w : cw D 0 = a.W 0
+h0L : ∀ (i : Fin (List.length w.left)), cvL D i 0 = a.left w i 0
+h0R : ∀ (j : Fin (List.length w.right)), cvR D j 0 = a.right w j 0
+hw : ∀ (t : ℝ≥0), ↑t < a.life → cw (zeroCode (wdOf w, a)) t = a.W t
+hL : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (i : Fin (List.length w.left)), cvL (zeroCode (wdOf w, a)) i t = a.left w i t
+hR : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (j : Fin (List.length w.right)), cvR (zeroCode (wdOf w, a)) j t = a.right w j t
+hb0 : ∀ (t : ℝ≥0), cb D t = 0
+hpred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw D) (cvL D) (cvR D) β a.life
+hNoise : ∀ (t : ℝ≥0), ↑t < a.life → noise k p t = β t
+hNoise0 : noise k p 0 = 0
+hNc : ContinuousOn (noise k p) {t | ↑t < a.life}
+hLim : ∀ (t : ℝ≥0), 0 < t → ↑t = a.life → ∃ l, Tendsto (noise k p) (𝓝[<] t) (𝓝 l)
+hFrozen : Continuous (StageLaw.frzVal 0 a.life (noise k p))
+left✝ : StageLaw.frzVal 0 a.life (noise k p) 0 = 0
+hFrozenRead : ∀ (t : ℝ≥0), ↑t < a.life → StageLaw.frzVal 0 a.life (noise k p) t = noise k p t
+right✝ :
+  ∀ (t : ℝ≥0),
+    a.life ≤ ↑t → StageLaw.frzVal 0 a.life (noise k p) t = StageLaw.frzVal 0 a.life (noise k p) a.life.toNNReal
+hB : ∀ (t : ℝ≥0), ↑t < a.life → cb C t = β t
+hGood : Good C
+hPred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw C) (cvL C) (cvR C) (cb C) (cζ C)
+hLimThr : LimThr w.ρL w.ρR C
+n l : ℕ
+h0 : dyad n l = 0
+⊢ (∀ (i : Fin (List.length w.left)), p.1.1.1 i = w.xL i) ∧ ∀ (j : Fin (List.length w.right)), p.1.1.2 j = w.xR j
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:201:4: error: unsolved goals
+case right
+k : ℝ
+hk : 0 < k
+w : Word
+a : Stage
+ha : N2_3.Regular w a
+β : ℝ≥0 → ℝ
+hβc : Continuous β
+hp : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+p : WordData (List.length w.left) (List.length w.right) × Stage := (wdOf w, a)
+D : XCode (List.length w.left) (List.length w.right) := zeroCode p
+C : XCode (List.length w.left) (List.length w.right) := integratedCode k p
+h0w : cw D 0 = a.W 0
+h0L : ∀ (i : Fin (List.length w.left)), cvL D i 0 = a.left w i 0
+h0R : ∀ (j : Fin (List.length w.right)), cvR D j 0 = a.right w j 0
+hw : ∀ (t : ℝ≥0), ↑t < a.life → cw (zeroCode (wdOf w, a)) t = a.W t
+hL : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (i : Fin (List.length w.left)), cvL (zeroCode (wdOf w, a)) i t = a.left w i t
+hR : ∀ (t : ℝ≥0), ↑t < a.life → ∀ (j : Fin (List.length w.right)), cvR (zeroCode (wdOf w, a)) j t = a.right w j t
+hb0 : ∀ (t : ℝ≥0), cb D t = 0
+hpred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw D) (cvL D) (cvR D) β a.life
+hNoise : ∀ (t : ℝ≥0), ↑t < a.life → noise k p t = β t
+hNoise0 : noise k p 0 = 0
+hNc : ContinuousOn (noise k p) {t | ↑t < a.life}
+hLim : ∀ (t : ℝ≥0), 0 < t → ↑t = a.life → ∃ l, Tendsto (noise k p) (𝓝[<] t) (𝓝 l)
+hFrozen : Continuous (StageLaw.frzVal 0 a.life (noise k p))
+left✝ : StageLaw.frzVal 0 a.life (noise k p) 0 = 0
+hFrozenRead : ∀ (t : ℝ≥0), ↑t < a.life → StageLaw.frzVal 0 a.life (noise k p) t = noise k p t
+right✝ :
+  ∀ (t : ℝ≥0),
+    a.life ≤ ↑t → StageLaw.frzVal 0 a.life (noise k p) t = StageLaw.frzVal 0 a.life (noise k p) a.life.toNNReal
+hB : ∀ (t : ℝ≥0), ↑t < a.life → cb C t = β t
+hGood : Good C
+hPred : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (cw C) (cvL C) (cvR C) (cb C) (cζ C)
+hLimThr : LimThr w.ρL w.ρR C
+n l : ℕ
+h0 : dyad n l ≠ 0
+hlt : ¬↑(dyad n l) < cζ C
+⊢ (↑(dyad n l) < p.2.life → p.2.W (dyad n l) = 0) ∧
+    (∀ (i : Fin (List.length w.left)), ↑(dyad n l) < p.2.life → p.2.V Side.left (↑i) (dyad n l) = 0) ∧
+      ∀ (j : Fin (List.length w.right)), ↑(dyad n l) < p.2.life → p.2.V Side.right (↑j) (dyad n l) = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:153:10: warning: This simp argument is unused:
+  D
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zeroCode, codeOf, cw, cb, dec_zero_of_const (killedCode_zero _ _ _ _),
+    dec_enc_of_continuous continuous_const]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1ForceCode.lean:202:59: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [C, integratedCode, zeroCode, codeOf, killedCode, h0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'IGBlueprint.Lib.N42_1ForceCode.measurableSet_validCode' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1ForceCode.path_of_validCode' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1ForceCode.validCode_of_path' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,91 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:56:41: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  h
+of type `z.im = 0 → False`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:98:31: error: unexpected token '∧'; expected term
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:98:26: error: Application type mismatch: The argument
+  d
+has type
+  ℝ
+but is expected to have type
+  Prop
+in the application
+  0 < d ∧ d
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:98:7: error: Missing cases:
+_
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:123:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a.zipChart T (realPt x)
+in the target expression
+  a.zipChart T (pt ↑x) = pt (extendFrom H (a.unzip T) ↑x)
+
+c d : Cursor
+hc : Profile c
+a : Stage
+hg : a.generated
+hW : Continuous a.W
+h0 : a.W 0 = 0
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+hchart : d.chart = c.chart ∘ a.zipChart T
+htrace : d.past.trace = c.past.trace ∪ c.chart ∘ pt '' a.track T
+hz :
+  ContinuousOn (a.zipChart T) (closure half) ∧
+    MapsTo (a.zipChart T) (closure half) (closure half) ∧
+      (∀ z ∈ H, a.zipChart T (pt z) = pt (a.unzip T z)) ∧
+        a.zipChart T (pt 0) = pt (a.η T) ∧
+          a.zipChart T pole = pole ∧ EqOn (a.zipChart T) (N6_3Inv.uzChart a.realDriver ↑T) (closure half)
+x : ℝ
+⊢ a.zipChart T (pt ↑x) = pt (extendFrom H (a.unzip T) ↑x)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:153:32: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  c.chart (realPt y)
+in the target expression
+  c.chart (pt ↑y) = realPt p
+
+c d : Cursor
+hc : Profile c
+a : Stage
+hg : a.generated
+hW : Continuous a.W
+h0 : a.W 0 = 0
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+hchart : d.chart = c.chart ∘ a.zipChart T
+htrace : d.past.trace = c.past.trace ∪ c.chart ∘ pt '' a.track T
+hz :
+  ContinuousOn (a.zipChart T) (closure half) ∧
+    MapsTo (a.zipChart T) (closure half) (closure half) ∧
+      (∀ z ∈ H, a.zipChart T (pt z) = pt (a.unzip T z)) ∧
+        a.zipChart T (pt 0) = pt (a.η T) ∧
+          a.zipChart T pole = pole ∧ EqOn (a.zipChart T) (N6_3Inv.uzChart a.realDriver ↑T) (closure half)
+hZ : ∀ (x : ℝ), a.zipChart T (realPt x) = pt (extendFrom H (a.unzip T) ↑x)
+hD : ∀ (x : ℝ), d.chart (realPt x) = c.chart (pt (extendFrom H (a.unzip T) ↑x))
+hread :
+  ∀ (s : Side),
+    ∀ x ∈ s.ray,
+      d.chart (realPt x) ∉ d.past.trace →
+        ∃ y ∈ s.ray,
+          extendFrom H (a.unzip T) ↑x = ↑y ∧
+            c.chart (realPt y) ∉ c.past.trace ∧ ∃ u, IsForwardSol a.realDriver (↑y) (↑T) u ∧ u ↑T = ↑x
+s : Side
+x : ℝ
+hx : x ∈ s.ray
+hfree : d.chart (realPt x) ∉ d.past.trace
+y : ℝ
+hy : y ∈ s.ray
+hyEq : extendFrom H (a.unzip T) ↑x = ↑y
+hyfree : c.chart (realPt y) ∉ c.past.trace
+u : ℝ → ℂ
+hu : IsForwardSol a.realDriver (↑y) (↑T) u
+hux : u ↑T = ↑x
+p : ℝ
+hp : p ∈ s.ray
+hyp : c.chart (realPt y) = realPt p
+hprior : ∀ z ∈ s.ray, realPt z ∈ c.past.trace → |z| < |p|
+⊢ c.chart (pt ↑y) = realPt p
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1RayProfile.lean:163:72: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  h
+of type `v.im = 0 → False`
+'IGBlueprint.Lib.N42_1RayProfile.free_fiber' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.selected_ray_fresh' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1RayProfile.flow_profile' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

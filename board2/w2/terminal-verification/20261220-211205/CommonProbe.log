@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N62_4.signed_real_mem_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.terminal_real_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.common_late_probe' depends on axioms: [propext, Classical.choice, Quot.sound]

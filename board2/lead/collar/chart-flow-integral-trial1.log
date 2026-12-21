@@ -1,0 +1,8 @@
+lq: slot 4 03:00Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1ChartFlowIntegral.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1ChartFlowIntegral.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030029-3929788-lean.log
+../../board2/lead/collar/N4_1ChartFlowIntegral.lean:37:60: error: Application type mismatch: The argument
+  ContinuousOn.mono hg hsub
+has type
+  ContinuousOn g (Icc 0 t)
+but is expected to have type
+  ContinuousOn (fun u => 2 * deriv (f u) ↑(w u) ^ 2 / (f u z - f u ↑(w u)) - 2 * deriv (f u) z / (z - ↑(w u)))

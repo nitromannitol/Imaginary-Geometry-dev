@@ -1,0 +1,55 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:19:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:37:6: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:55:8: error: Type mismatch
+  QuantumZipper.GermZeroOne.map_path_eq_of_isPreBrownianReal hC.toIsPreBrownianReal ?m.443 hCm ?m.445
+has type
+  Measure.map (fun ω t => entranceFuture bilateralNoise 0 t ω) P =
+    Measure.map (fun (ω : CPath × CPath) t => ?m.434 t ω) P
+but is expected to have type
+  Measure.map (fun ω t => C t ω) P = Measure.map (fun (w : CPath) t => canonBM0 t w) W
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:56:37: error: Application type mismatch: The argument
+  measurable_canonBM0
+has type
+  ∀ (t : ℝ≥0), Measurable (canonBM0 t)
+but is expected to have type
+  ∀ (t : ℝ≥0), Measurable (?m.434 t)
+in the application
+  QuantumZipper.GermZeroOne.map_path_eq_of_isPreBrownianReal hC.toIsPreBrownianReal ?m.443 hCm measurable_canonBM0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:58:82: error: numerals are data in Lean, but the expected type is a proposition
+  ∀ (ω : CPath × CPath), B 0 ω = 0 : Prop
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:77:4: error: Type mismatch: After simplification, term
+  abs_eq_zero.mp
+    (le_antisymm hd (abs_nonneg (gapPath q ρ μ (Z ω) canonBM0 (toCPath C hCc ω) t - entranceGap q ρ μ B ω (0 + ↑t))))
+ has type
+  gapPath q ρ μ (Z ω) canonBM0 (toCPath C hCc ω) t - entranceGap q ρ μ B ω ↑t = 0
+but is expected to have type
+  gapPath q ρ μ (Z ω) canonBM0 (H ω) t = entranceGap q ρ μ B ω ↑t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:82:51: error: Application type mismatch: The argument
+  t
+has type
+  ℝ≥0
+of sort `Type` but is expected to have type
+  ∀ (ω : CPath × CPath), B 0 ω = 0
+of sort `Prop` in the application
+  map_entranceGap_eq_gapLaw hq hρ hBm hBc hB t
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1StationaryGapKernelNextDraft.lean:52:21: warning: This simp argument is unused:
+  canonBM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [canonBM0, hw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

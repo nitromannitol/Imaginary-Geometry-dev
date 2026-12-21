@@ -1,0 +1,11 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ActiveAEGeometry.lean:50:4: error: Type mismatch: After simplification, term
+  Tendsto.comp (ENNReal.tendsto_toNNReal hfin) hl
+ has type
+  @Tendsto ℕ ℝ≥0 (ENNReal.toNNReal ∘ fun n => ↑(stopSeqR T s n ω)) atTop (𝓝 (min (T ω) (X ω).life).toNNReal)
+but is expected to have type
+  @Tendsto ℕ ℝ≥0 (fun n => stopSeqR T s n ω) atTop (𝓝 (min (T ω) (X ω).life).toNNReal)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ActiveAEGeometry.lean:51:96: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'IGBlueprint.Lib.N42_1ActiveClosedLaw.ae_closed_geometry' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

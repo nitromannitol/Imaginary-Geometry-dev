@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N62_4ExteriorDerivative
+#print axioms IGBlueprint.Lib.N62_4.exterior_derivative_positive

@@ -1,0 +1,39 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1HalfplaneCov.lean:23:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1HalfplaneCov.lean:52:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1HalfplaneCov.lean:79:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  greenCov QuantumZipper.H ⇑?φ ⇑?ψ
+in the target expression
+  greenCov H ⇑0 ⇑0 = 0
+
+ψ : ℕ → HTest
+hψ : Tendsto ψ atTop (𝓝 0)
+h : Tendsto (fun k => greenCov H ⇑(ψ k) ⇑(ψ k)) atTop (𝓝 (greenCov H ⇑0 ⇑0))
+⊢ greenCov H ⇑0 ⇑0 = 0
+'IGBlueprint.Lib.N42_1HalfplaneCov.halfplane_initial_char' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HalfplaneCov.tendsto_halfplane_greenCov' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N42_1HalfplaneCov.tendsto_halfplane_greenCov_zero' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

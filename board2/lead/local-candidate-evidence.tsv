@@ -1,0 +1,4 @@
+node	audit	actual_build_or_probe	exact_axiom_closure
+5.2	strict-worker-verified	W3 3d99b52 1220-163947-1911080	1220-164035-1913284
+14.3	modulo-worker-verified	N1 a75f4dc5 1220-162054-1852536	1220-164754-1934967 / 1220-164825-1938097 sole Yu
+76.1–5	open	Q002/Q004 exact amended statements verified and adopted	1220-165040-1946303 open; 76.11 remains strict

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N59_2ParametricArc
+#print axioms IGBlueprint.Lib.N59_2.exists_curve_of_parametric_arc

@@ -1,0 +1,7 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GapAppendLastDraft.lean:42:29: warning: This simp argument is unused:
+  sub_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [he, add_zero] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

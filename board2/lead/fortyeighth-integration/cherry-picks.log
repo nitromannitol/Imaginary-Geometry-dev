@@ -1,0 +1,6 @@
+[ig-lead cf2a1e6c] Prove the ordinary stage reconstruction and shifted launch density inequality
+ Date: Sun Dec 20 05:47:15 2026 -0500
+ 4 files changed, 228 insertions(+), 4 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N29_4CanonicalTrace.lean
+ create mode 100644 IGBlueprint/Lib/N29_4OrdinaryStage.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftSample.lean

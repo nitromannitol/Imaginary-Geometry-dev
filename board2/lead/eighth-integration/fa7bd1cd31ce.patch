@@ -1,0 +1,257 @@
+commit fa7bd1cd31ce21dbbb2492a569697cd9fc63fe3a
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sat Dec 19 22:30:41 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sat Dec 19 22:30:41 2026 -0500
+
+    Calibrate one derivative argument at both ordered corridor collars.
+
+diff --git a/IGBlueprint/Lib/N5_4CalibratedChart.lean b/IGBlueprint/Lib/N5_4CalibratedChart.lean
+new file mode 100644
+index 0000000..abad378
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_4CalibratedChart.lean
+@@ -0,0 +1,56 @@
++import IGBlueprint.Lib.N5_4TwoEndLift
++
++/-! The actual corridor chart with one derivative lift calibrated at
++the launch and the positive receiving coordinate. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Topology Metric Filter
++open SupercriticalConformalCovariance (IsConformalBijection)
++
++namespace IGBlueprint.Lib.N5_4
++
++theorem calibrate_ordered_inverse {U : Set ℂ} {F : SphereMap} {x b : ℝ}
++    (hx : 0 < x) (hb : 0 < b) (hU : U ⊆ H)
++    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
++    (hFim : F '' closure half = pt '' closure U)
++    (hF : IsConformalBijection (localCoord F) H U)
++    (hF0 : F (pt 0) = pt 0) (hFb : F (realPt b) = realPt x)
++    (h0 : UpperCollar H F 0) (h1 : UpperCollar H F b) :
++    ∃ d > 0, 2*d ≤ b ∧ ∃ a : ℂ → ℝ, Lift H (localCoord F) a ∧
++      (∀ t ∈ Ioo (-d) d, Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0)) ∧
++      (∀ t ∈ Ioo (b-d) (b+d), Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0)) ∧
++      (∀ t ∈ Ioo (-d) d, F (realPt t) = realPt (localCoord F t).re) ∧
++      (∀ t ∈ Ioo (b-d) (b+d), F (realPt t) = realPt (localCoord F t).re) ∧
++      StrictMonoOn (fun t : ℝ => (localCoord F t).re) (Ioo (-d) d) ∧
++      StrictMonoOn (fun t : ℝ => (localCoord F t).re) (Ioo (b-d) (b+d)) := by
++  obtain ⟨hfin,hfc,hfi⟩ := coord_on_closed_half hFc hFi hFim
++  obtain ⟨d₀,hd₀,h0u,h0c,-,h0r,h0m⟩ := h0
++  obtain ⟨d₁,hd₁,h1u,h1c,-,h1r,h1m⟩ := h1
++  let d := min (min d₀ d₁) (b/2)
++  have hd : 0 < d := lt_min (lt_min hd₀ hd₁) (half_pos hb)
++  have hdd₀ : d ≤ d₀ := (min_le_left _ _).trans (min_le_left _ _)
++  have hdd₁ : d ≤ d₁ := (min_le_left _ _).trans (min_le_right _ _)
++  have hdb : 2*d ≤ b := by dsimp [d]; linarith [min_le_right (min d₀ d₁) (b/2)]
++  have hmap : MapsTo F (pt '' H) half := by
++    rintro _ ⟨z,hz,rfl⟩
++    rw [hfin z (show 0 < z.im from hz).le]
++    exact mem_image_of_mem pt (hU (hF.2.mapsTo hz))
++  obtain ⟨-, -, hreal₀,hmono₀⟩ := N4_2.collar H F 0 d₀ d hdd₀ hmap h0u h0c h0r h0m
++  obtain ⟨-, -, hreal₁,hmono₁⟩ := N4_2.collar H F b d₁ d hdd₁ hmap h1u h1c h1r h1m
++  have horder : (localCoord F 0).re < (localCoord F b).re := by
++    have h0f : localCoord F 0 = 0 := congrArg value hF0
++    have hbf : localCoord F b = (x : ℂ) := congrArg value hFb
++    rw [h0f,hbf,Complex.zero_re,Complex.ofReal_re]
++    exact hx
++  obtain ⟨a,ha,ha₀,ha₁⟩ := two_end_lift hb hd hdb hfc hfi hF.1
++    (hF.2.mapsTo.mono subset_rfl hU) (by simpa using hreal₀) hreal₁
++    (by simpa using hmono₀) hmono₁ horder
++  refine ⟨d,hd,hdb,a,ha,ha₀,ha₁,?_,?_,by simpa using hmono₀,hmono₁⟩
++  · intro t ht
++    exact h0r t ⟨by linarith [ht.1],by linarith [ht.2]⟩
++  · intro t ht
++    exact h1r t ⟨by linarith [ht.1],by linarith [ht.2]⟩
++
++end IGBlueprint.Lib.N5_4
+diff --git a/IGBlueprint/Lib/N5_4ChartCollar.lean b/IGBlueprint/Lib/N5_4ChartCollar.lean
+index 07209a9..7b2022e 100644
+--- a/IGBlueprint/Lib/N5_4ChartCollar.lean
++++ b/IGBlueprint/Lib/N5_4ChartCollar.lean
+@@ -13,16 +13,14 @@ open SupercriticalConformalCovariance (IsConformalBijection)
+ 
+ namespace IGBlueprint.Lib.N5_4
+ 
+-theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y : ℂ}
+-    {a b : ℝ} (hU : U ⊆ H) (hFc : ContinuousOn F (closure half))
+-    (hFi : InjOn F (closure half)) (hFim : F '' closure half = pt '' closure U)
+-    (hF : IsConformalBijection (localCoord F) H U)
+-    (hΨc : ContinuousOn Ψ (closure U \ {y}))
+-    (hΨ : MapsTo Ψ U H) (hInv : ∀ z ∈ closure U, z ≠ y → F (pt (Ψ z)) = pt z)
+-    (hyU : y ∉ U) (hy : 0 < y.im) (ha : Ψ (a : ℂ) = (b : ℂ))
+-    (haU : (a : ℂ) ∈ closure U) {r : ℝ} (hr : 0 < r)
+-    (hcol : ball (a : ℂ) r ∩ H ⊆ U) :
+-    UpperCollar H F b := by
++/-- The finite inverse collar has continuous and injective planar
++coordinates on the entire closed upper half-plane. -/
++theorem coord_on_closed_half {U : Set ℂ} {F : SphereMap}
++    (hFc : ContinuousOn F (closure half)) (hFi : InjOn F (closure half))
++    (hFim : F '' closure half = pt '' closure U) :
++    (∀ z ∈ QuantumZipper.Hbar, F (pt z) = pt (localCoord F z)) ∧
++      ContinuousOn (localCoord F) QuantumZipper.Hbar ∧
++      InjOn (localCoord F) QuantumZipper.Hbar := by
+   let f := localCoord F
+   have hpa (z : ℂ) (hz : z ∈ QuantumZipper.Hbar) : pt z ∈ closure half :=
+     N4_5.pt_mem_closure_half hz
+@@ -42,6 +40,22 @@ theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y :
+   have hfi : InjOn f QuantumZipper.Hbar := fun z hz v hv he =>
+     OnePoint.coe_injective (hFi (hpa z hz) (hpa v hv)
+       ((hfin z hz).trans ((congrArg pt he).trans (hfin v hv).symm)))
++  exact ⟨hfin,hfc,hfi⟩
++
++theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y : ℂ}
++    {a b : ℝ} (hU : U ⊆ H) (hFc : ContinuousOn F (closure half))
++    (hFi : InjOn F (closure half)) (hFim : F '' closure half = pt '' closure U)
++    (hF : IsConformalBijection (localCoord F) H U)
++    (hΨc : ContinuousOn Ψ (closure U \ {y}))
++    (hΨ : MapsTo Ψ U H) (hInv : ∀ z ∈ closure U, z ≠ y → F (pt (Ψ z)) = pt z)
++    (hyU : y ∉ U) (hy : 0 < y.im) (ha : Ψ (a : ℂ) = (b : ℂ))
++    (haU : (a : ℂ) ∈ closure U) {r : ℝ} (hr : 0 < r)
++    (hcol : ball (a : ℂ) r ∩ H ⊆ U) :
++    UpperCollar H F b := by
++  let f := localCoord F
++  have hpa (z : ℂ) (hz : z ∈ QuantumZipper.Hbar) : pt z ∈ closure half :=
++    N4_5.pt_mem_closure_half hz
++  obtain ⟨hfin,hfc,hfi⟩ := coord_on_closed_half hFc hFi hFim
+   have han : (a : ℂ) ≠ y := fun he => hy.ne' (by rw [← he,Complex.ofReal_im])
+   have hFb : F (realPt b) = realPt a := by
+     have h := hInv (a : ℂ) haU han
+@@ -52,6 +66,7 @@ theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y :
+     have hm : F (pt z) ∈ pt '' closure U := hFim ▸ mem_image_of_mem F (hpa z hz)
+     rw [hfin z hz] at hm
+     obtain ⟨v,hv,he⟩ := hm
++    change localCoord F z ∈ closure U
+     exact (OnePoint.coe_injective he) ▸ hv
+   have hbd (t : ℝ) : f t ∉ U := by
+     intro ht
+@@ -62,7 +77,7 @@ theorem chart_upperCollar {U : Set ℂ} {F : SphereMap} {Ψ : ℂ → ℂ} {y :
+     simp at this
+   have hcont := (hfc (b:ℂ) (by change 0 ≤ (b:ℂ).im; simp)).tendsto
+   have hnear : ∀ᶠ z in 𝓝[QuantumZipper.Hbar] (b : ℂ), f z ∈ ball (a : ℂ) r :=
+-    hcont.eventually (by rw [hfb]; exact ball_mem_nhds _ hr)
++    hcont.eventually (by change ball (a:ℂ) r ∈ 𝓝 (f b); rw [hfb]; exact ball_mem_nhds _ hr)
+   obtain ⟨d,hd,hd'⟩ := Metric.eventually_nhds_iff.1 (eventually_nhdsWithin_iff.1 hnear)
+   have hreal (z : ℂ) (hz : z ∈ ball (b : ℂ) d) (him : z.im = 0) : (f z).im = 0 := by
+     have hzH : z ∈ QuantumZipper.Hbar := him.symm.le
+diff --git a/IGBlueprint/Lib/N5_4TwoEndLift.lean b/IGBlueprint/Lib/N5_4TwoEndLift.lean
+new file mode 100644
+index 0000000..2dabfd5
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_4TwoEndLift.lean
+@@ -0,0 +1,112 @@
++import IGBlueprint.Lib.N5_4ChartCollar
++import IGBlueprint.Lib.N4_5
++import Mathlib.Topology.Order.ExtendFrom
++
++/-! A single continuous derivative argument can be normalized to zero
++at both collars of the ordered corridor. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Topology Metric Filter
++
++namespace IGBlueprint.Lib.N5_4
++
++open N4_5
++
++/-- The derivative argument on the upper half-plane agrees at two real
++collars when their coordinate order is preserved. -/
++theorem two_end_lift {f : ℂ → ℂ} {b d : ℝ} (hb : 0 < b) (hd : 0 < d)
++    (hdb : 2*d ≤ b)
++    (hc : ContinuousOn f QuantumZipper.Hbar) (hi : InjOn f QuantumZipper.Hbar)
++    (hf : DifferentiableOn ℂ f H) (hm : MapsTo f H H)
++    (h0 : ∀ t ∈ Ioo (-d) d, (f t).im = 0)
++    (h1 : ∀ t ∈ Ioo (b-d) (b+d), (f t).im = 0)
++    (hm0 : StrictMonoOn (fun t : ℝ => (f t).re) (Ioo (-d) d))
++    (hm1 : StrictMonoOn (fun t : ℝ => (f t).re) (Ioo (b-d) (b+d)))
++    (horder : (f 0).re < (f b).re) :
++    ∃ a : ℂ → ℝ, Lift H f a ∧
++      (∀ t ∈ Ioo (-d) d, Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0)) ∧
++      (∀ t ∈ Ioo (b-d) (b+d), Tendsto a (𝓝[H] (t : ℂ)) (𝓝 0)) := by
++  have hsub (I : Set ℝ) : H ∪ Complex.ofReal '' I ⊆ QuantumZipper.Hbar := by
++    rintro z (hz | ⟨t,ht,rfl⟩)
++    · exact (show 0 < z.im from hz).le
++    · change 0 ≤ (t : ℂ).im
++      simp
++  obtain ⟨a,ha,ha0⟩ := exists_lift_calibrated hf hm isOpen_Ioo
++    (convex_Ioo (-d) d).isPreconnected (hc.mono (hsub _)) (hi.mono (hsub _)) h0
++  obtain ⟨a',ha',ha1⟩ := exists_lift_calibrated hf hm isOpen_Ioo
++    (convex_Ioo (b-d) (b+d)).isPreconnected (hc.mono (hsub _)) (hi.mono (hsub _)) h1
++  have hdiff : MapsTo (fun z => a' z - a z) H TT := by
++    intro z hz
++    have hA := (ha.2 z hz).2
++    have hB := (ha'.2 z hz).2
++    have hne : (‖deriv f z‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.2 (ha.2 z hz).1)
++    obtain ⟨n,hn⟩ := Complex.exp_eq_exp_iff_exists_int.1
++      (mul_left_cancel₀ hne (hB.symm.trans hA))
++    have h : a' z - a z = (n : ℝ)*(2*Real.pi) := by
++      have he := congrArg Complex.im hn
++      simp [Complex.mul_im,Complex.add_im] at he
++      linarith
++    change a' z - a z ∈ TT
++    rw [h]
++    exact mem_TT n
++  let C := a' Complex.I - a Complex.I
++  have hI : Complex.I ∈ H := by change 0 < Complex.I.im; simp
++  have hconst (z : ℂ) (hz : z ∈ H) : a' z - a z = C :=
++    isPreconnected_QH.constant_of_mapsTo isDiscrete_TT (ha'.1.sub ha.1) hdiff hz hI
++  have hlim0 : Tendsto a' (𝓝[H] (0 : ℂ)) (𝓝 C) := by
++    have hl := (ha0 0 ⟨by linarith,hd⟩).add (tendsto_const_nhds (x := C))
++    have hl' : Tendsto (fun z => a z + C) (𝓝[H] (0 : ℂ)) (𝓝 C) := by simpa using hl
++    refine hl'.congr' ?_
++    filter_upwards [self_mem_nhdsWithin] with z hz
++    linarith [hconst z hz]
++  let γ (t : ℝ) : ℂ := (b*t : ℝ) + ((t*(1-t) : ℝ) : ℂ)*Complex.I
++  have hγc : Continuous γ := by unfold γ; fun_prop
++  have hγ0 : γ 0 = 0 := by simp [γ]
++  have hγ1 : γ 1 = b := by simp [γ]
++  have hγH (t : ℝ) (ht : t ∈ Ioo 0 1) : γ t ∈ H := by
++    change 0 < (γ t).im
++    simpa [γ,Complex.mul_im] using mul_pos ht.1 (sub_pos.2 ht.2)
++  have hγi : InjOn γ (Icc 0 1) := fun u hu v hv he => by
++    have hh := congrArg Complex.re he
++    simp [γ,Complex.mul_re] at hh
++    exact hh.resolve_right hb.ne'
++  let A := a' ∘ γ
++  have hAc : ContinuousOn A (Ioo 0 1) := ha'.1.comp hγc.continuousOn hγH
++  have hγ0lim : Tendsto γ (𝓝[>] (0:ℝ)) (𝓝[H] (0:ℂ)) := by
++    refine tendsto_nhdsWithin_iff.2 ⟨?_,?_⟩
++    · simpa only [hγ0] using (hγc.tendsto 0).mono_left nhdsWithin_le_nhds
++    · rw [← nhdsWithin_Ioo_eq_nhdsGT zero_lt_one]
++      exact eventually_nhdsWithin_of_forall hγH
++  have hγ1lim : Tendsto γ (𝓝[<] (1:ℝ)) (𝓝[H] (b:ℂ)) := by
++    refine tendsto_nhdsWithin_iff.2 ⟨?_,?_⟩
++    · simpa only [hγ1] using (hγc.tendsto 1).mono_left nhdsWithin_le_nhds
++    · rw [← nhdsWithin_Ioo_eq_nhdsLT zero_lt_one]
++      exact eventually_nhdsWithin_of_forall hγH
++  have hAl : Tendsto A (𝓝[>] (0:ℝ)) (𝓝 C) := hlim0.comp hγ0lim
++  have hAr : Tendsto A (𝓝[<] (1:ℝ)) (𝓝 0) :=
++    (ha1 b ⟨by linarith,by linarith⟩).comp hγ1lim
++  let B := extendFrom (Ioo (0:ℝ) 1) A
++  have hBc : ContinuousOn B (Icc 0 1) := continuousOn_Icc_extendFrom_Ioo hAc hAl hAr
++  have hB0 : B 0 = C := eq_lim_at_left_extendFrom_Ioo zero_lt_one hAl
++  have hB1 : B 1 = 0 := eq_lim_at_right_extendFrom_Ioo zero_lt_one hAr
++  have hBarg (t : ℝ) (ht : t ∈ Ioo 0 1) : ArgOf (B t) (deriv f (γ t)) := by
++    rw [show B t = A t from extendFrom_eq (subset_closure ht) (hAc t ht).tendsto]
++    exact ha'.2 _ (hγH t ht)
++  have hturn := (N4_2.core f γ H 0 b d B
++    isOpen_QH (fun z hz => hz) hf (hi.mono fun z hz => (show 0 < z.im from hz).le) hm
++    hd (by simpa [abs_of_pos hb] using hdb)
++    (fun z _ hz => hz) (fun z _ hz => hz)
++    (hc.mono inter_subset_right) (hc.mono inter_subset_right)
++    (by simpa using h0) h1 (by simpa using hm0) hm1 hγc.continuousOn
++    (by simpa using hγ0) hγ1 hγH hγi hBc hB1 hBarg).1
++  have hzero : C = 0 := hB0.symm.trans (hturn (by
++    rw [sub_zero]; exact mul_pos hb (sub_pos.2 horder)))
++  refine ⟨a',ha',?_,ha1⟩
++  intro t ht
++  refine (ha0 t ht).congr' ?_
++  filter_upwards [self_mem_nhdsWithin] with z hz
++  linarith [hconst z hz]
++
++end IGBlueprint.Lib.N5_4

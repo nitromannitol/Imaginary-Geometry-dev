@@ -1,0 +1,52 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1NestedGivenNextDraft.lean:50:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1NestedGivenNextDraft.lean:61:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (a : Y), (g ∘ Prod.mk ?m.706) a ∂Measure.map B ?m.691
+in the target expression
+  ∫⁻ (y : Y), g (r, y) ∂Measure.map B (K r) = ∫⁻ (x : X), g (S (r, x)) ∂K r
+
+Ω R X Y Z : Type
+inst✝⁷ : MeasurableSpace Ω
+inst✝⁶ : MeasurableSpace R
+inst✝⁵ : MeasurableSpace X
+inst✝⁴ : MeasurableSpace Y
+inst✝³ : MeasurableSpace Z
+P : Measure Ω
+A : Ω → R
+F : Ω → X
+hA : Measurable A
+hF : Measurable F
+inst✝² : SigmaFinite (Measure.map A P)
+K : Kernel R X
+inst✝¹ : IsMarkovKernel K
+hK : Given P A F ⇑K
+B : X → Y
+C : X → Z
+hB : Measurable B
+hC : Measurable C
+L : Kernel Y Z
+inst✝ : IsMarkovKernel L
+hL : ∀ᵐ (r : R) ∂Measure.map A P, Given (K r) B C ⇑L
+μ : Measure R := Measure.map A P
+J : Measure (R × X) := Measure.map (fun x => (A x, F x)) P
+hJ : J = μ ⊗ₘ K
+S : R × X → R × Y := fun p => (p.1, B p.2)
+T : R × X → (R × Y) × Z := fun p => (S p, C p.2)
+hS : Measurable S
+hT : Measurable T
+f : (R × Y) × Z → ℝ≥0∞
+hf : Measurable f
+g : R × Y → ℝ≥0∞ := fun z => ∫⁻ (w : Z), f (z, w) ∂L z.2
+hg : Measurable g
+r : R
+hr : Given (K r) B C ⇑L
+this : IsProbabilityMeasure (Measure.map B (K r))
+hpair : Measure.map (fun x => (B x, C x)) (K r) = Measure.map B (K r) ⊗ₘ L
+hm : Measurable fun p => f ((r, p.1), p.2)
+⊢ ∫⁻ (y : Y), g (r, y) ∂Measure.map B (K r) = ∫⁻ (x : X), g (S (r, x)) ∂K r

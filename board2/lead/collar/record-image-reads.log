@@ -1,0 +1,14 @@
+lq: slot 2 09:04Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordImageReadsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordImageReadsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-090403-616263-lean.log
+../../board2/lead/collar/RecordImageReadsTrial.lean:67:60: error: Type mismatch: After simplification, term
+  hWmem
+ has type
+  (w ∘ Real.toNNReal) ↑t ∈ Icc (gmap (w ∘ Real.toNNReal) ↑t ↑l).re (gmap (w ∘ Real.toNNReal) ↑t ↑r).re
+but is expected to have type
+  w t ∈ Icc (gmap (fun u => w u.toNNReal) ↑t ↑l).re (gmap (fun u => w u.toNNReal) ↑t ↑r).re
+../../board2/lead/collar/RecordImageReadsTrial.lean:77:6: error: Type mismatch: After simplification, term
+  sub_eq_zero.mp he
+ has type
+  (canonicalChart a K w t ↑(retainedRecordForces xL xR eL eR w t i)).re = (canonicalChart a K w t ↑(w t)).re
+but is expected to have type
+  (canonicalChart a K (fun u => (w ∘ Real.toNNReal) ↑u) t ↑(retainedRecordForces xL xR eL eR w t i)).re =

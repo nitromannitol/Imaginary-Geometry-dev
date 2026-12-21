@@ -1,0 +1,549 @@
+diff --git a/IGBlueprint/Lib/N59_2BoundaryCorrection.lean b/IGBlueprint/Lib/N59_2BoundaryCorrection.lean
+new file mode 100644
+index 00000000..4c2a8ca6
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2BoundaryCorrection.lean
+@@ -0,0 +1,47 @@
++import Mathlib.MeasureTheory.Integral.Bochner.Basic
++import Mathlib.Topology.MetricSpace.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N59_2
++
++/-- A vanishing uniform correction on the support of a family with bounded
++L¹ mass contributes a vanishing literal read. -/
++theorem boundary_correction_zero {X : Type*} [MeasurableSpace X] {μ : Measure X}
++    {a φ : ℕ → X → ℝ} {K : ℕ → Set X} {B : ℝ}
++    (hB : 0≤B) (hφ : ∀ n, Integrable (φ n) μ)
++    (hs : ∀ n, Function.support (φ n)⊆K n)
++    (hm : ∀ n, (∫ x, |φ n x| ∂μ) ≤ B)
++    (ha : ∀ n, Integrable (fun x => a n x*φ n x) μ)
++    (hsmall : ∀ ε>0, ∀ᶠ n in atTop, ∀ x∈K n, |a n x|≤ε) :
++    Tendsto (fun n => ∫ x,a n x*φ n x ∂μ) atTop (𝓝 0) := by
++  rw [Metric.tendsto_nhds]
++  intro ε hε
++  let δ := ε/(2*(B+1))
++  have hδ : 0<δ := by dsimp [δ]; positivity
++  filter_upwards [hsmall δ hδ] with n hn
++  rw [Real.dist_eq,sub_zero]
++  have hp (x : X) : |a n x*φ n x|≤δ*|φ n x| := by
++    by_cases hx : x∈K n
++    · rw [abs_mul]
++      exact mul_le_mul_of_nonneg_right (hn x hx) (abs_nonneg _)
++    · have hz : φ n x=0 := by
++        by_contra h
++        exact hx (hs n h)
++      simp [hz]
++  have hi := integral_mono_of_nonneg (ae_of_all μ fun x => abs_nonneg _) ((hφ n).abs.const_mul δ)
++    (ae_of_all μ hp)
++  rw [integral_const_mul] at hi
++  calc
++    _ ≤ ∫ x,|a n x*φ n x| ∂μ := abs_integral_le_integral_abs
++    _ ≤ δ*∫ x,|φ n x| ∂μ := hi
++    _ ≤ δ*B := mul_le_mul_of_nonneg_left (hm n) hδ.le
++    _ < ε := by
++      dsimp [δ]
++      have h : 0<2*(B+1) := by positivity
++      rw [div_mul_eq_mul_div₀]
++      apply (div_lt_iff₀ h).2
++      nlinarith
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2BoundaryFiberAnalytic.lean b/IGBlueprint/Lib/N59_2BoundaryFiberAnalytic.lean
+new file mode 100644
+index 00000000..5d4df4cf
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2BoundaryFiberAnalytic.lean
+@@ -0,0 +1,64 @@
++import QuantumZipper.Proofs.Complex.BasicsReflection
++import Mathlib.Analysis.Analytic.IsolatedZeros
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++namespace IGBlueprint.Lib.N59_2
++open QuantumZipper
++
++/-- A holomorphic injective chart cannot collapse a real interval to a
++single boundary point, even when that point is not real. -/
++theorem no_constant_boundary_interval {F : ℂ→ℂ} {x r : ℝ} (hr : 0<r)
++    (hd : DifferentiableOn ℂ F (H∩ball (x:ℂ) r))
++    (hi : InjOn F (H∩ball (x:ℂ) r))
++    (hc : ContinuousOn F (Hbar∩ball (x:ℂ) r)) {p : ℂ}
++    (he : ∀ z∈ball (x:ℂ) r,z.im=0 → F z=p) : False := by
++  let g := fun z => F z-p
++  obtain ⟨G,hGd,hGe,hGsym⟩ := CA.exists_reflection_extension (hd.sub_const p) (hc.sub continuousOn_const)
++    (fun z hz hz0 => by simp [g,he z hz hz0])
++  have hx : (x:ℂ)∈ball (x:ℂ) r := mem_ball_self hr
++  have hclose : (x:ℂ)∈closure {z∈ball (x:ℂ) r | G z=(0:ℂ) ∧ z≠(x:ℂ)} := by
++    let T := Complex.ofReal '' (Ioo x (x+r))
++    have hxc : x∈closure (Ioo x (x+r)) := by
++      rw [closure_Ioo (by linarith : x≠x+r)]
++      exact ⟨le_rfl,by linarith⟩
++    have hcT : (x:ℂ)∈closure T := Complex.continuous_ofReal.continuousAt.continuousWithinAt.mem_closure_image hxc
++    apply closure_mono _ hcT
++    rintro _ ⟨t,ht,rfl⟩
++    have htB : (t:ℂ)∈ball (x:ℂ) r := by
++      rw [mem_ball,dist_eq_norm,←Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (sub_pos.2 ht.1)]
++      linarith [ht.2]
++    refine ⟨htB,?_,fun h => ht.1.ne' (Complex.ofReal_injective h)⟩
++    rw [hGe ⟨by simp [Hbar],htB⟩]
++    simp [g,he _ htB (by simp)]
++  have hZero : EqOn G (fun _ => (0:ℂ)) (ball (x:ℂ) r) :=
++    (hGd.analyticOnNhd isOpen_ball).eqOn_of_preconnected_of_mem_closure analyticOnNhd_const
++      (convex_ball _ _).isPreconnected hx (by
++        apply closure_mono _ hclose
++        intro z hz
++        exact ⟨hz.2.1,hz.2.2⟩)
++  let z : ℂ := (x:ℂ)+(r/2:ℝ)*I
++  let w : ℂ := (x:ℂ)+(r/3:ℝ)*I
++  have hz : z∈H∩ball (x:ℂ) r := by
++    refine ⟨?_,?_⟩
++    · change 0<z.im
++      simp [z,hr]
++    · rw [mem_ball,dist_eq_norm]
++      simp [z,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hr] <;> linarith
++  have hw : w∈H∩ball (x:ℂ) r := by
++    refine ⟨?_,?_⟩
++    · change 0<w.im
++      simp [w,hr]
++    · rw [mem_ball,dist_eq_norm]
++      simp [w,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hr] <;> linarith
++  have hgz := hZero hz.2
++  have hgw := hZero hw.2
++  rw [hGe ⟨(show 0<z.im from hz.1).le,hz.2⟩] at hgz
++  rw [hGe ⟨(show 0<w.im from hw.1).le,hw.2⟩] at hgw
++  have heq := hi hz hw ((sub_eq_zero.1 hgz).trans (sub_eq_zero.1 hgw).symm)
++  have hh := congrArg Complex.im heq
++  simp [z,w] at hh
++  linarith
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2CompactInjection.lean b/IGBlueprint/Lib/N59_2CompactInjection.lean
+new file mode 100644
+index 00000000..757e5633
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CompactInjection.lean
+@@ -0,0 +1,45 @@
++import Mathlib.Topology.MetricSpace.Thickening
++import Mathlib.Topology.Separation.Hausdorff
++
++set_option autoImplicit false
++open Set Filter Topology Metric
++namespace IGBlueprint.Lib.N59_2
++
++/-- A continuous chart injective on a compact arc and locally injective at
++each point of the arc is injective on some open neighborhood of the arc. -/
++theorem exists_injOn_thickening {X Y : Type*} [MetricSpace X] [TopologicalSpace Y] [T2Space Y]
++    {K : Set X} {f : X→Y} (hK : IsCompact K) (hi : InjOn f K)
++    (hc : ∀ x∈K,ContinuousAt f x)
++    (hloc : ∀ x∈K,∃ U∈𝓝 x,InjOn f U) :
++    ∃ r>0, InjOn f (Metric.thickening r K) := by
++  let B : Set (X×X) := {p | p.1≠p.2 ∧ f p.1=f p.2}
++  have havoid : K×ˢK⊆(closure B)ᶜ := by
++    rintro ⟨x,y⟩ ⟨hx,hy⟩
++    rw [mem_compl_iff]
++    by_cases h : x=y
++    · subst y
++      obtain ⟨U,hU,hUi⟩ := hloc x hx
++      have hn : U×ˢU∈𝓝 (x,x) := by
++        rw [nhds_prod_eq]
++        exact prod_mem_prod hU hU
++      intro hcl
++      obtain ⟨⟨u,v⟩,⟨hu,hv⟩,huv⟩ := mem_closure_iff_nhds.1 hcl _ hn
++      exact huv.1 (hUi hu hv huv.2)
++    · have hne : f x≠f y := fun e => h (hi hx hy e)
++      have hcont : ContinuousAt (fun p : X×X => (f p.1,f p.2)) (x,y) :=
++        ((hc x hx).comp continuous_fst.continuousAt).prodMk ((hc y hy).comp continuous_snd.continuousAt)
++      have hn : ∀ᶠ p in 𝓝 (x,y),f p.1≠f p.2 :=
++        hcont.eventually_mem (isClosed_diagonal.isOpen_compl.mem_nhds hne)
++      intro hcl
++      obtain ⟨p,hpne,hpB⟩ := mem_closure_iff_nhds.1 hcl _ hn
++      exact hpne hpB.2
++  obtain ⟨r,hr,hrsub⟩ := (hK.prod hK).exists_cthickening_subset_open isClosed_closure.isOpen_compl havoid
++  refine ⟨r,hr,fun x hx y hy he => ?_⟩
++  obtain ⟨x₀,hx₀,hdx⟩ := mem_thickening_iff.1 hx
++  obtain ⟨y₀,hy₀,hdy⟩ := mem_thickening_iff.1 hy
++  have hp : (x,y)∈Metric.thickening r (K×ˢK) :=
++    mem_thickening_iff.2 ⟨(x₀,y₀),⟨hx₀,hy₀⟩,by rw [Prod.dist_eq,max_lt_iff]; exact ⟨hdx,hdy⟩⟩
++  by_contra hne
++  exact hrsub (Metric.thickening_subset_cthickening r _ hp) (subset_closure ⟨hne,he⟩)
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2CompositionIntegral.lean b/IGBlueprint/Lib/N59_2CompositionIntegral.lean
+new file mode 100644
+index 00000000..658b5a22
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CompositionIntegral.lean
+@@ -0,0 +1,89 @@
++import IGBlueprint.Lib.N59_2SobolevFourier
++import IGBlueprint.Lib.N59_2CompositionBound
++import Mathlib.MeasureTheory.Function.Jacobian
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped SchwartzMap FourierTransform ContDiff
++namespace IGBlueprint.Lib.N59_2
++
++theorem iterated_fderiv_sq_integrable (g : 𝓢(ℂ,ℂ)) (j : ℕ) :
++    Integrable (fun z : ℂ => ‖iteratedFDeriv ℝ j g z‖^2) := by
++  have h := g.integrable_pow_mul_iteratedFDeriv volume 0 j
++  have hi : Integrable (fun z : ℂ => ‖iteratedFDeriv ℝ j g z‖) := by simpa using h
++  let C := SchwartzMap.seminorm ℝ 0 j g
++  refine (hi.const_mul C).mono' (((g.smooth ⊤).continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2).aestronglyMeasurable
++    (ae_of_all _ fun z => ?_)
++  rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),sq]
++  exact mul_le_mul_of_nonneg_right (SchwartzMap.norm_iteratedFDeriv_le_seminorm ℝ g j z) (norm_nonneg _)
++
++theorem weighted_comp_integral_le {g ψ : 𝓢(ℂ,ℂ)} {f w : ℂ→ℂ} {K U : Set ℂ}
++    (hK : IsCompact K) (hU : IsOpen U) (hKU : K⊆U)
++    (hS : tsupport ψ⊆K) (he : EqOn ψ (fun z => w z*g (f z)) U)
++    (hf : ContDiffOn ℝ 3 f U) (hw : ContDiffOn ℝ 3 w U)
++    (hi : InjOn f K) {D δ : ℝ} (hD : 1≤D) (hδ : 0<δ)
++    (hfD : ∀ z∈K,∀ j : ℕ,1≤j → j≤3 → ‖iteratedFDeriv ℝ j f z‖≤D)
++    (hwD : ∀ z∈K,∀ j : ℕ,j≤3 → ‖iteratedFDeriv ℝ j w z‖≤D)
++    (hdet : ∀ z∈K,δ≤|(fderiv ℝ f z).det|)
++    {n : ℕ} (hn : n≤3) :
++    (∫ z : ℂ, ‖iteratedFDeriv ℝ n ψ z‖^2) ≤
++      ((48*D^4)^2*4/δ)*∑ j : Fin 4,∫ z : ℂ,‖iteratedFDeriv ℝ j.val g z‖^2 := by
++  let G (z : ℂ) := ∑ j : Fin 4,‖iteratedFDeriv ℝ j.val g z‖^2
++  let C := (48*D^4)^2*4/δ
++  have hD0 : 0≤D := le_trans zero_le_one hD
++  have hC0 : 0≤C := by dsimp [C]; positivity
++  have hG (z : ℂ) : 0≤G z := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
++  have hGc : Continuous G := continuous_finsetSum _ fun j _ =>
++    ((g.smooth ⊤).continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2
++  have hGi : Integrable G := integrable_finsetSum _ fun j _ => iterated_fderiv_sq_integrable g j.val
++  have hd (z : ℂ) (hz : z∈K) : HasFDerivAt f (fderiv ℝ f z) z :=
++    ((hf.contDiffAt (hU.mem_nhds (hKU hz))).differentiableAt (by norm_num)).hasFDerivAt
++  have hpoint (z : ℂ) (hz : z∈K) : ‖iteratedFDeriv ℝ n ψ z‖^2 ≤
++      C* (|(fderiv ℝ f z).det| *G (f z)) := by
++    have hez : ψ =ᶠ[𝓝 z] fun y => w y*g (f y) := (hU.eventually_mem (hKU hz)).mono (fun y hy => he hy)
++    have hb := weighted_comp_derivative_le hU (hKU hz) (g.smooth 3) hf hw hD (hfD z hz) (hwD z hz) hn
++    rw [(hez.iteratedFDeriv ℝ n).eq_of_nhds]
++    have hb2 := pow_le_pow_left₀ (norm_nonneg _) hb 2
++    have hc := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin 4))
++      (fun j => ‖iteratedFDeriv ℝ j.val g (f z)‖) (fun _ => (1:ℝ))
++    simp only [mul_one,one_pow,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at hc
++    have h1 : ‖iteratedFDeriv ℝ n (fun y => w y*g (f y)) z‖^2 ≤ (48*D^4)^2*4*G (f z) := by
++      rw [mul_pow] at hb2
++      refine hb2.trans ?_
++      rw [mul_assoc]
++      exact mul_le_mul_of_nonneg_left (by simpa only [G,mul_comm (4:ℝ)] using hc) (sq_nonneg (48*D^4))
++    calc
++      _ ≤ (48*D^4)^2*4*G (f z) := h1
++      _ = C*(δ*G (f z)) := by dsimp [C]; field_simp [hδ.ne'] <;> ring
++      _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hdet z hz) (hG _)) hC0
++  have hpsi : (∫ z : ℂ, ‖iteratedFDeriv ℝ n ψ z‖^2) =
++      ∫ z in K, ‖iteratedFDeriv ℝ n ψ z‖^2 := by
++    rw [←integral_indicator hK.measurableSet]
++    apply integral_congr_ae (ae_of_all _ fun z => ?_)
++    by_cases hz : z∈K
++    · rw [indicator_of_mem hz]
++    · rw [indicator_of_notMem hz]
++      have hzero : iteratedFDeriv ℝ n ψ z=0 := by
++        by_contra h
++        exact hz (hS (support_iteratedFDeriv_subset n h))
++      rw [hzero,norm_zero,zero_pow (by decide : (2:ℕ)≠0)]
++  have hder : ContinuousOn (fderiv ℝ f) U :=
++    (hf.continuousOn_fderiv_of_isOpen hU (by norm_num))
++  have hprod : IntegrableOn (fun z => C*(|(fderiv ℝ f z).det| *G (f z))) K :=
++    ((continuousOn_const.mul (((ContinuousLinearMap.continuous_det.continuousOn.comp hder (mapsTo_univ _ _)).abs).mul
++      (hGc.continuousOn.comp hf.continuousOn (mapsTo_univ _ _)))).mono hKU).integrableOn_compact hK
++  rw [hpsi]
++  calc
++    _ ≤ ∫ z in K,C*(|(fderiv ℝ f z).det| *G (f z)) :=
++      integral_mono_of_nonneg (ae_of_all _ fun z => sq_nonneg _) hprod
++        ((ae_restrict_iff' hK.measurableSet).mpr (ae_of_all _ hpoint))
++    _ = C*∫ z in f '' K,G z := by
++      rw [integral_const_mul,integral_image_eq_integral_abs_det_fderiv_smul volume hK.measurableSet
++        (fun z hz => (hd z hz).hasFDerivWithinAt) hi G]
++      rfl
++    _ ≤ C*∫ z,G z := mul_le_mul_of_nonneg_left (setIntegral_le_integral hGi (ae_of_all _ hG)) hC0
++    _ = _ := by rw [show (∫ z,G z)=∑ j : Fin 4,∫ z : ℂ,‖iteratedFDeriv ℝ j.val g z‖^2 from
++      integral_finsetSum _ (fun j _ => iterated_fderiv_sq_integrable g j.val)]
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2ContinuationAccess.lean b/IGBlueprint/Lib/N59_2ContinuationAccess.lean
+new file mode 100644
+index 00000000..da3e3d60
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2ContinuationAccess.lean
+@@ -0,0 +1,77 @@
++import InteractingSLE.Foundations.Loewner.HullBasic
++import Mathlib.Topology.MetricSpace.HausdorffDistance
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE QuantumZipper
++
++/-- A compact connected continuation in the closed half-plane can be pushed
++slightly upwards, preserving clearance from the old trace. Its initial
++interior point therefore lies in the unbounded component whenever the
++continuation reaches beyond a ball containing the old trace. -/
++theorem continuation_reaches_exterior {A C : Set ℂ} (hA : IsClosed A)
++    (hC : IsCompact C) (hCc : IsPreconnected C) (hdis : Disjoint C A)
++    (hCH : C⊆Hbar) {R : ℝ} (hR : 0<R) (hAR : A⊆ball 0 R)
++    {p q : ℂ} (hp : p∈C) (hpH : p∈H) (hq : q∈C) (hqR : R<‖q‖) :
++    p∈H\fillH A := by
++  obtain ⟨r,hr,hrd⟩ := Metric.exists_pos_forall_lt_edist hC hA hdis
++  let d : ℝ := min (r:ℝ) (‖q‖-R)/2
++  have hd : 0<d := div_pos (lt_min (by exact_mod_cast hr) (sub_pos.2 hqR)) (by norm_num)
++  have hdr : d<(r:ℝ) := by
++    have hh : 0<(r:ℝ) := by exact_mod_cast hr
++    dsimp [d]
++    linarith [min_le_left (r:ℝ) (‖q‖-R)]
++  have hdR : d<‖q‖-R := by
++    dsimp [d]
++    linarith [min_le_right (r:ℝ) (‖q‖-R)]
++  have hclear (x : ℂ) (hx : x∈C) (y : ℂ) (hy : ‖y-x‖≤d) : y∉A := by
++    intro hyA
++    have h := hrd x hx y hyA
++    rw [edist_dist,dist_comm,dist_eq_norm] at h
++    have he : ENNReal.ofReal (‖y-x‖)≤(r:ℝ≥0∞) :=
++      by simpa using ENNReal.ofReal_le_ofReal (hy.trans hdr.le)
++    exact (not_lt_of_ge he) h
++  let T := (fun x : ℂ => x+(d:ℂ)*I) '' C
++  let J := (fun t : ℝ => p+(t:ℂ)*I) '' Icc 0 d
++  have hT : IsPreconnected T := hCc.image _ (continuous_id.add continuous_const).continuousOn
++  have hJ : IsPreconnected J := isPreconnected_Icc.image _ (by fun_prop)
++  have hTJ : (T∩J).Nonempty := ⟨p+(d:ℂ)*I,⟨p,hp,rfl⟩,⟨d,⟨hd.le,le_rfl⟩,rfl⟩⟩
++  have hsub : T∪J⊆H\A := by
++    rintro y (⟨x,hx,rfl⟩|⟨t,ht,rfl⟩)
++    · refine ⟨?_,hclear x hx _ ?_⟩
++      · change 0<(x+(d:ℂ)*I).im
++        simp only [add_im,mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,mul_zero,add_zero]
++        exact add_pos_of_nonneg_of_pos (hCH hx) hd
++      · rw [add_sub_cancel_left,norm_mul,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hd]
++    · refine ⟨?_,hclear p hp _ ?_⟩
++      · change 0<(p+(t:ℂ)*I).im
++        simp only [add_im,mul_im,ofReal_re,I_im,mul_one,ofReal_im,I_re,mul_zero,add_zero]
++        exact add_pos_of_pos_of_nonneg hpH ht.1
++      · rw [add_sub_cancel_left,norm_mul,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg ht.1]
++        exact ht.2
++  have hpJ : p∈J := ⟨0,⟨le_rfl,hd.le⟩,by simp⟩
++  have hqT : q+(d:ℂ)*I∈T := ⟨q,hq,rfl⟩
++  have hqfar : R<‖q+(d:ℂ)*I‖ := by
++    have hh := norm_sub_norm_le q (q+(d:ℂ)*I)
++    rw [show q-(q+(d:ℂ)*I)= -((d:ℂ)*I) by ring,norm_neg,norm_mul,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hd] at hh
++    linarith
++  have hcomp := (IsPreconnected.union' hTJ hT hJ).subset_connectedComponentIn (Or.inr hpJ) hsub (Or.inl hqT)
++  have hqcomp : ¬ Bornology.IsBounded (connectedComponentIn (H\A) (q+(d:ℂ)*I)) :=
++    by
++      have hqmem := mem_connectedComponentIn_of_le_norm hR hAR
++        (hsub (Or.inl hqT)).1 hqfar.le
++      change ¬ Bornology.IsBounded (connectedComponentIn (QuantumZipper.H\A) (q+(d:ℂ)*I))
++      rw [←connectedComponentIn_eq hqmem]
++      exact not_isBounded_connectedComponentIn_of_lt hR hAR
++  have hpcomp : ¬ Bornology.IsBounded (connectedComponentIn (H\A) p) := by
++    rw [connectedComponentIn_eq hcomp]
++    exact hqcomp
++  refine ⟨hpH,?_⟩
++  intro h
++  rw [fillH,hA.closure_eq] at h
++  exact h.2.elim (fun h => (disjoint_left.1 hdis hp h)) hpcomp
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2DeckSphere.lean b/IGBlueprint/Lib/N59_2DeckSphere.lean
+new file mode 100644
+index 00000000..d50dfa47
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2DeckSphere.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N59_2DeckArgument
++import IGBlueprint.Lib.N17_2Rev
++import IGBlueprint.Lib.N30_2Trace
++import IGBlueprint.Lib.N3_2
++import IGBlueprint.Lib.N17_2Ends
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology
++namespace IGBlueprint.Lib.N59_2
++
++/-- The reciprocal real shifts are mutually inverse sphere homeomorphisms. -/
++theorem reciprocal_shift_leftInverse (t : ℝ) :
++    LeftInverse (exchange ∘ translate ((-t:ℝ):ℂ) ∘ exchange)
++      (exchange ∘ translate (t:ℂ) ∘ exchange) := by
++  intro x
++  simp only [Function.comp_apply,N3_2.exchange_exchange]
++  have he (y : Sph) : translate ((-t:ℝ):ℂ) (translate (t:ℂ) y)=y := by
++    induction y using OnePoint.rec with
++    | infty => rfl
++    | coe z =>
++      change pt ((z+(t:ℂ))+((-t:ℝ):ℂ))=pt z
++      push_cast
++      rw [add_neg_cancel_right]
++  rw [he,N3_2.exchange_exchange]
++
++theorem reciprocal_shift_continuous (t : ℝ) :
++    Continuous (exchange ∘ translate (t:ℂ) ∘ exchange) :=
++  N17_2Rev.continuous_exchange.comp ((N30_2Trace.continuous_translate _).comp N17_2Rev.continuous_exchange)
++
++theorem reciprocal_shift_bijOn_half (t : ℝ) :
++    BijOn (exchange ∘ translate (t:ℂ) ∘ exchange) half half := by
++  refine ⟨reciprocal_shift_mem_half t,(reciprocal_shift_leftInverse t).injective.injOn,?_⟩
++  intro y hy
++  refine ⟨(exchange ∘ translate ((-t:ℝ):ℂ) ∘ exchange) y,reciprocal_shift_mem_half (-t) hy,?_⟩
++  simpa only [neg_neg] using reciprocal_shift_leftInverse (-t) y
++
++theorem reciprocal_shift_zero (t : ℝ) :
++    (exchange ∘ translate (t:ℂ) ∘ exchange) (pt 0)=pt 0 := by
++  simp only [Function.comp_apply,N17_2Ends.exchange_pt_zero]
++  rw [show translate (t:ℂ) pole=pole from rfl,N17_2Ends.exchange_pole]
++
++theorem reciprocal_shift_comp (s t : ℝ) :
++    (exchange ∘ translate (s:ℂ) ∘ exchange) ∘ (exchange ∘ translate (t:ℂ) ∘ exchange)=
++      exchange ∘ translate ((s+t:ℝ):ℂ) ∘ exchange := by
++  funext x
++  simp only [Function.comp_apply,N3_2.exchange_exchange]
++  have he (y : Sph) : translate (s:ℂ) (translate (t:ℂ) y)=translate ((s+t:ℝ):ℂ) y := by
++    induction y using OnePoint.rec with
++    | infty => rfl
++    | coe z =>
++      change pt ((z+(t:ℂ))+(s:ℂ))=pt (z+((s+t:ℝ):ℂ))
++      congr 1
++      push_cast
++      ring
++  rw [he]
++
++theorem reciprocal_shift_identity :
++    exchange ∘ translate (0:ℂ) ∘ exchange=id := by
++  funext x
++  have he (y : Sph) : translate (0:ℂ) y=y := by
++    induction y using OnePoint.rec with
++    | infty => rfl
++    | coe z => change pt (z+0)=pt z; rw [add_zero]
++  simp only [Function.comp_apply,he,N3_2.exchange_exchange,id_eq]
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2SlitTip.lean b/IGBlueprint/Lib/N59_2SlitTip.lean
+new file mode 100644
+index 00000000..eb7776e8
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2SlitTip.lean
+@@ -0,0 +1,50 @@
++import Mathlib.Analysis.Convex.PathConnected
++import Mathlib.Analysis.Normed.Module.Convex
++import Mathlib.Analysis.Complex.Basic
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Metric Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- A disk centred at the end of a straight slit remains connected after
++removing the slit. This is the local connectedness needed for the tip fiber. -/
++theorem slit_tip_preconnected {r : ℝ} (hr : 0<r) :
++    IsPreconnected (ball (0:ℂ) r \ (Complex.ofReal '' Iic (0:ℝ))) := by
++  let p : ℂ := (r/2:ℝ)
++  have hp : p∈ball (0:ℂ) r \ (Complex.ofReal '' Iic (0:ℝ)) := by
++    refine ⟨?_,?_⟩
++    · rw [mem_ball_zero_iff]
++      dsimp [p]
++      rw [Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by positivity : 0<r/2)]
++      linarith
++    · rintro ⟨x,hx,he⟩
++      change x≤0 at hx
++      have hh : x=r/2 := Complex.ofReal_injective he
++      linarith
++  have hstar : StarConvex ℝ p (ball (0:ℂ) r \ (Complex.ofReal '' Iic (0:ℝ))) := by
++    intro z hz a b ha hb hab
++    refine ⟨(convex_ball (0:ℂ) r) hp.1 hz.1 ha hb hab,?_⟩
++    rintro ⟨x,hx,he⟩
++    change x≤0 at hx
++    have him := congrArg Complex.im he
++    have hre := congrArg Complex.re he
++    simp only [ofReal_im,add_im,smul_im,ofReal_re,add_re,smul_re] at him hre
++    dsimp [p] at him hre
++    simp only [ofReal_im,ofReal_re,mul_zero,zero_add] at him hre
++    by_cases hb0 : b=0
++    · subst b
++      have ha1 : a=1 := by linarith
++      rw [ha1] at hre
++      linarith
++    · have hzi : z.im=0 := (mul_eq_zero.1 him.symm).resolve_left hb0
++      have hzpos : 0<z.re := by
++        by_contra h
++        exact hz.2 ⟨z.re,le_of_not_gt h,Complex.ext rfl (by simp [hzi])⟩
++      have hbp : 0<b := lt_of_le_of_ne hb (Ne.symm hb0)
++      have hpos := mul_pos hbp hzpos
++      have hnon := mul_nonneg ha (by positivity : 0≤r/2)
++      linarith
++  exact (hstar.isPathConnected hp).isConnected.isPreconnected
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2SobolevNormalization.lean b/IGBlueprint/Lib/N59_2SobolevNormalization.lean
+new file mode 100644
+index 00000000..a28144e6
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2SobolevNormalization.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N59_2SobolevFourier
++import IGBlueprint.Lib.N4_7Reg
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++open scoped SchwartzMap FourierTransform ContDiff Real
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE.Sobolev
++
++/-- The Fourier convention used by the literal reading and the normalized
++Schwartz Fourier convention control one another at order three. -/
++theorem sobolev_normalization_three {ψ : ℂ→ℝ} (hψ : ContDiff ℝ ∞ ψ)
++    (hψc : HasCompactSupport ψ) :
++    let f := schwartzCplx hψ hψc
++    let W := ∫ η : ℂ, (1+‖η‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) η‖^2
++    W≤N4_7.sobIG 3 ψ ∧ N4_7.sobIG 3 ψ≤(2*Real.pi)^8*W := by
++  let f := schwartzCplx hψ hψc
++  let w (η : ℂ) := (1+‖η‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) η‖^2
++  let G (η : ℂ) := (1+‖(2*Real.pi) • η‖^2)^3*‖(𝓕 f : 𝓢(ℂ,ℂ)) η‖^2
++  have hπ : 0<2*Real.pi := by positivity
++  have hπ1 : 1≤2*Real.pi := by linarith [Real.pi_gt_three]
++  have hw : Integrable w := by
++    have h := N4_7Reg.integrable_weight hψ hψc (s:=3) (by norm_num)
++    simpa only [w,f,fourier_cplx_eq hψ hψc,Real.rpow_natCast,show (3:ℝ)=((3:ℕ):ℝ) by norm_num] using h
++  have hpoint (η : ℂ) : w η≤G η ∧ G η≤(2*Real.pi)^6*w η := by
++    have hA : 1+‖η‖^2≤1+‖(2*Real.pi) • η‖^2 := by
++      rw [norm_smul,Real.norm_eq_abs,abs_of_pos hπ,mul_pow]
++      nlinarith [mul_le_mul_of_nonneg_right (show 1≤(2*Real.pi)^2 by nlinarith) (sq_nonneg ‖η‖)]
++    have hB : 1+‖(2*Real.pi) • η‖^2≤(2*Real.pi)^2*(1+‖η‖^2) := by
++      rw [norm_smul,Real.norm_eq_abs,abs_of_pos hπ,mul_pow]
++      nlinarith
++    constructor
++    · exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hA 3) (sq_nonneg _)
++    · have h := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hB 3) (sq_nonneg ‖(𝓕 f : 𝓢(ℂ,ℂ)) η‖)
++      dsimp [G,w]
++      exact h.trans_eq (by ring)
++  have hG : Integrable G := (hw.const_mul ((2*Real.pi)^6)).mono'
++    (((continuous_const.add ((continuous_const_smul _).norm.pow 2)).pow 3).mul ((SchwartzMap.continuous (𝓕 f : 𝓢(ℂ,ℂ))).norm.pow 2)).aestronglyMeasurable
++    (ae_of_all _ fun η => by rw [Real.norm_eq_abs,abs_of_nonneg (by dsimp [G]; positivity)]; exact (hpoint η).2)
++  have he : N4_7.sobIG 3 ψ = (2*Real.pi)^2*∫ η : ℂ,G η := by
++    have he' : N4_7.sobIG 3 ψ = ∫ ξ : ℂ,G ((2*Real.pi)⁻¹ • ξ) := by
++      unfold N4_7.sobIG
++      apply integral_congr_ae (ae_of_all _ fun ξ => ?_)
++      simp only [G,N4_7.inner_eq_fourier,show (3:ℝ)=((3:ℕ):ℝ) by norm_num,Real.rpow_natCast]
++      rw [smul_inv_smul₀ hπ.ne']
++      rw [fourier_cplx_eq hψ hψc]
++    rw [he',Measure.integral_comp_smul_of_nonneg _ _ _ (hR:=inv_nonneg.2 hπ.le),Complex.finrank_real_complex]
++    rw [smul_eq_mul,inv_pow,inv_inv]
++  change (∫ η,w η)≤N4_7.sobIG 3 ψ ∧ N4_7.sobIG 3 ψ≤(2*Real.pi)^8*(∫ η,w η)
++  rw [he]
++  have hGw := integral_mono_of_nonneg (ae_of_all _ fun η => by dsimp [w]; positivity) hG
++    (ae_of_all _ fun η => (hpoint η).1)
++  have hGi := integral_mono_of_nonneg (ae_of_all _ fun η => by dsimp [G]; positivity) (hw.const_mul _)
++    (ae_of_all _ fun η => (hpoint η).2)
++  rw [integral_const_mul] at hGi
++  refine ⟨hGw.trans (le_mul_of_one_le_left (integral_nonneg fun η => by dsimp [G]; positivity) (by nlinarith)),?_⟩
++  calc
++    _ ≤ (2*Real.pi)^2*((2*Real.pi)^6*∫ η,w η) := mul_le_mul_of_nonneg_left hGi (by positivity)
++    _ = _ := by ring
++
++end IGBlueprint.Lib.N59_2

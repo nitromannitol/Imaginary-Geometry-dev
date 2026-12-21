@@ -1,0 +1,44 @@
+lq: waiting for a build slot (2 ahead, MemAvailable 96G, need 20G) 19:02Z
+lq: slot 2 19:07Z cap 16G threads 2: bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/verify-targets-and-probes.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/d968414dcb41af475279d540f78c5d4c3dd1789a d968414dcb41af475279d540f78c5d4c3dd1789a in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (bash /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/verify-targets-and-probes.sh /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/d968414dcb41af475279d540f78c5d4c3dd1789a d968414dcb41af475279d540f78c5d4c3dd1789a in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-190238-2368039-lean.log
+IGBlueprint.Lib.N59_2CompositionBound
+IGBlueprint.Lib.N59_2CompositionIntegral
+IGBlueprint.Lib.N59_2HullArgument
+IGBlueprint.Lib.N59_2HullDerivative
+IGBlueprint.Lib.N59_2SobolevFourier
+IGBlueprint.Lib.N59_2SobolevNormalization
+warning: IGBlueprint/Lib/N24_4PhaseExtend.lean:16:0: automatically included section variable(s) unused in theorem `IGBlueprint.Lib.N24_4.integral_error`:
+  [IsProbabilityMeasure P]
+  hA
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [IsProbabilityMeasure P] hA in theorem ...
+
+error: no such file or directory (error code: 2)
+  file: /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/IGBlueprint/Lib/N59_2SobolevFourier.lean
+✖ [22345/22352] Running IGBlueprint.Lib.N59_2CompositionBound
+error: no such file or directory (error code: 2)
+  file: /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/IGBlueprint/Lib/N59_2CompositionBound.lean
+✖ [22346/22352] Running IGBlueprint.Lib.N59_2CompositionIntegral
+error: IGBlueprint/Lib/N59_2CompositionIntegral.lean: bad import 'IGBlueprint.Lib.N59_2SobolevFourier'
+error: IGBlueprint/Lib/N59_2CompositionIntegral.lean: bad import 'IGBlueprint.Lib.N59_2CompositionBound'
+✔ [22347/22352] Built IGBlueprint.Lib.N59_2ContinuationAccess (3.4s)
+✔ [22348/22355] Built IGBlueprint.Lib.N59_2ContinuationFace (2.9s)
+⚠ [22349/22355] Replayed IGBlueprint.Lib.N59_2DiskSides
+warning: IGBlueprint/Lib/N59_2DiskSides.lean:97:70: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+⚠ [22350/22356] Built IGBlueprint.Lib.N14_1PocketBoundary (8.6s)
+error: no such file or directory (error code: 2)
+  file: /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/IGBlueprint/Lib/N59_2HullDerivative.lean
+✖ [22357/22361] Running IGBlueprint.Lib.N59_2HullArgument
+error: IGBlueprint/Lib/N59_2HullArgument.lean: bad import 'IGBlueprint.Lib.N59_2HullDerivative'
+✔ [22358/22362] Built IGBlueprint.Lib.N59_2DeckSphere (8.2s)
+⚠ [22359/22364] Built IGBlueprint.Lib.N42_1SurvivingRead (8.9s)
+warning: IGBlueprint/Lib/N42_1SurvivingRead.lean:87:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: IGBlueprint/Lib/N42_1SurvivingRead.lean:87:22: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: IGBlueprint/Lib/N42_1SurvivingRead.lean:94:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+error: IGBlueprint/Lib/N59_2SobolevNormalization.lean: bad import 'IGBlueprint.Lib.N59_2SobolevFourier'
+⚠ [22361/22365] Built IGBlueprint.Lib.N59_2SlitTip (2.6s)
+warning: IGBlueprint/Lib/N59_2SlitTip.lean:34:15: This simp argument is unused:
+  ofReal_im
+
+Hint: Omit it from the simp argument list.
+error: build failed

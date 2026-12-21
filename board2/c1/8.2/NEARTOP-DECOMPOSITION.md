@@ -1,0 +1,84 @@
+# NearTop k: decomposition into analytic inputs (C1 board, 2026-12-21T08:11:51Z)
+
+Target (N8_2Root.NearTop): for valid w with top < 0 and c n → ∞ beyond its steps, and every ε > 0, eventually
+  Near ε ε ((directWalkLaw k .left (w.changeTop (c n))).map snd) ((directWalkLaw k .left w).map snd).
+Then topCore_of_near (with the exact 7.3 premise) gives TopCore, and n8_2_of_core gives 8.2.
+
+## Top-level reduction (board: N8_2Down; audit: audits/AuditRoot82.n8_2_body_check_down)
+8.2 = n8_2_of_core with:
+- N73 = frozen 7.3;
+- PassesMeasurable k (N1 N7_3OnePass.aemeasurable_bothPasses);
+- topCore_of_near (nearTop_of_records hmeas hdown hrec), where:
+  - DownGiven k u (open measurability input): Given ((passWord k .left u).field k) (upData k u) (downward arc)
+    (downKernel k). Here downKernel k r = ((passWord k side rem).field k).map (downRead k r), and
+    downArc_eq (rfl) shows the downward arc is downRead of (end data, noise). Board proof: downGiven_of_measurable
+    derives DownGiven from N73 (fresh clause 2) and Measurable (fun z : UpData × HField => downRead k z.1 z.2), via
+    given_comp_pair_ae (a.e. records through AEMeasurable.mk + RMk.given_congr) and given_congr_kernel. The remaining
+    measurability premise is joint measurability of the downward reading.
+  - RecordNear k (open analytic input): ∀ ε>0, eventually there is a probability coupling J of the two upward end-data
+    laws and a measurable G with J Gᶜ ≤ ε/2 and Near ε (ε/2) (downKernel k l.1) (downKernel k l.2) on G.
+    The kernel is the same function for both walls, so C3-C6 compare downKernel at matched end data.
+- Published support for C3: IGBlueprint/Lib/N8_2Kernel.lean (namespace IGBlueprint.Lib.N8_2): kernel_uniform
+  (Carathéodory kernel theorem from Leo's library + External Pommerenke Cor. 2.4).
+
+## Assembly (generic, proved on the board: N8_2Prox.near_of_given)
+- Ω = HField; P = (passWord k .left w).field k; P'_n = the same for w.changeTop (c n).
+- Record F = up-pass end data (endHistory, side, remaining); observation D = downArc (bothPasses).2.
+- K, K'_n: conditional laws of D given F. Their source is 7.3's second fresh clause (exact premise N73):
+  noise | (endHistory, side, remaining) ~ (passWord k side remaining).field k. D is a measurable function of
+  (record, noise); the retained-chart reading is N1's N7_3OnePass machinery (aemeasurable_bothPasses).
+  Generic piece G1 is done on the board as N8_2Prox.given_comp_pair. From Given P F N K₀ and a jointly measurable Φ it gives
+  a Markov version κ of K₀ and Given P F (Φ(F, N)) (x ↦ (κ x).map (Φ(x, ·))), via N1_1.map_pair_eq_compProd and
+  Kernel.measurable_kernel_prodMk_left.
+- J_n: coupling of the record laws P'_n.map F'_n and P.map F, with a measurable matched set G_n:
+  - C1, fixed marked prefix coupling. The up pass of the changed wall uses passWord (changed) = the original
+    left marks (the fixed marked prefix, N8_2Wall.passWord_changeTop_left) ++ [(-c n, -2 top)]. Couple launch by
+    launch through the start of the last connector: given matched records, fresh fields (7.3 fresh clause 1).
+    The stage laws for word and word++far mark are close in TV on fixed capacity/driver bounds
+    (Girsanov as in 6.1; the Lib framework is N6_1Tilt.GirsanovSetup / densityBound_of_setup). Finite
+    iteration then gives J_n(records differ before the last connector) → 0.
+  - C2: the extra arc meets B(0,R) with probability O((R/c n)^a) (9.2 via N10_1.uniform_cap_estimate after
+    translation; 7.3 shieldorder for protection). So the extra arc shrinks to the top in probability.
+- On G_n: Near ε_n ε_n (K'_n r') (K r) with ε_n → 0 (C3-C6, the conditional down comparison):
+  - C3: inverse charts converge uniformly in compactified coordinates (Jordan parametrizations, kernel convergence,
+    Pommerenke 1.8/2.4). Transfer through near_map.
+  - C4: drop drifts to width δ at cost O(δ) (near_of_le); common Jacobi increments (2.1); Gronwall.
+  - C5: continuation through thresholds and relaunches by 8.1 word clause: N8_2Prem.N81Words k (S08 passes
+    (n8_1 k hk).1). Its couplings + Align (d → 1) give near_of_coupling bounds.
+  - C6: discarded hulls and inverse displacement O(δ); δ ↓ 0 after n → ∞ (eventually_near_of_approx).
+- near_of_given yields Near (ε_n + J_n G_nᶜ); the δ errors go through eventually_near_of_approx.
+
+## C1 algebra (board: N8_2Up)
+- farLeft w x c = w with one more left mark. passWord_changeTop: changed up word = farLeft (original) (-b) (-2 top).
+- reword_farLeft: after a stage, the restarted changed word is farLeft of the restarted original word, with the far
+  mark moved by the stage; so the fixed marked prefix is transported exactly.
+- sites_farLeft_left/right and cum_farLeft (cumulatives at radii below |x| are unchanged); ready_farLeft
+  (the far mark keeps order and readiness, as it carries no weight at zero).
+- Connectors: connectSites_farLeft (left-ray sites gain exactly the far mark), sInf_abs_insert + abs_le_of_far (the
+  nearest site is unchanged while the original has one). So connect crosses to the same point x. If the original has
+  no site, it completes along the ray, while the changed walk connects to the far mark (the last connector, C2).
+- Open algebraic input NewRootFar k: (farLeft w xf c).atNewRoot k x = farLeft (w.atNewRoot k x) (xf - x) c for
+  c ≠ 0, xf < 0, xf < x and all marks beyond xf. Reason: the heights agree on (xf, ∞) (forceBoundaryData sums q < vL);
+  the jump set gains its new minimum xf, with jump sleLambda k · c, so flowLineXL/RhoL append (xf - x, c) last.
+  Board proof: N8_2NewRoot.newRootFar (word_left/word_right through Finset.sort, word_far for a new minimal jump,
+  heights_far_right/left, heights_const_near, jumpSet_insert). Isolated in its own module so a compile failure there
+  cannot block N8_2Up.
+- Invariant along the coupled walk: the changed cursor word is farLeft (original word) xf c with xf beyond all marks.
+  - Kept by connect: NewRootFar gives positions shifted by -x, and xf - x < 0 ≤ the new marks.
+  - Kept by restart: reword_farLeft. Order of the far force point after a stage: V .left n t ≤ V .left i t, from the
+    stage's Runs (ordered force points); IGBlueprint.IsStageLaw = ∃ experiment with Runs q w and the law.
+  - readiness/branch: ready_farLeft.
+  Hence the coupled steps differ only through the stage laws (FarStage), until the last connector.
+- Records: the record (past, w, done, chart) depends only on the stages, not on the field, so the walk coupling is
+  built from stage couplings step by step (fresh clause 1). Matched records agree inside radius R, not exactly:
+  G_n = {records agree inside B(0,R)}, with R → ∞ through eventually_near_of_approx. The metric fd is compactified,
+  so differences outside B(0,R) are small.
+- Stage-level open input: FarStage k. Couplings of stageLaw k w and stageLaw k (farLeft w (x n) c) with x n → -∞, under which
+  AgreeWithin w R holds with probability → 1 for every fixed R (life, trace, driver and the forces of the common marks
+  agree while the original trace stays within radius R).
+
+## Status
+- Proved on the board, not yet compiled: N8_2Prox (Near toolkit, near_of_given, weakFor_of_near), N8_2Couple, N8_2Root
+  assembly, N8_2Prem (8.1 word premise), PocketTop, WalksInHalf (given measurability).
+- Open analytic inputs: C1 stage level (FarStage) and its walk-level iteration, C2, C3, C4, C6. C5 comes from the 8.1 premise.
+- G1 is done (given_comp_pair). The C1 algebra is done (N8_2Up). Neither is compiled yet: both are staged for b-next-82.

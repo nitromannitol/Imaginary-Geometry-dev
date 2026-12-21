@@ -1,0 +1,138 @@
+{
+  "IGBlueprint.Lib.N3_2BankChartCode": {
+    "sha256": "7fa8f57e3d5e6121953ba9800d36b6a1d990708eade23b9809a22f3f9ea758d9",
+    "declarations": [
+      "BankLiftMap",
+      "bankChartWitness",
+      "measurableSet_bankChartWitness",
+      "bankChartWitness_inj",
+      "exists_bank_chart_code"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2GapAssembly": {
+    "sha256": "accdfb08e612a0f36b593515ddbd4c7f4e1c67d7a26b52d2583ec85e1b50dd7c",
+    "declarations": [
+      "actual_gap_boundary_input"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2RetargetHorizon": {
+    "sha256": "219d7398f7f4493cbab4e847cc1f5d0d0ce32a4e4ef0046c2268bdcf6a2b10aa",
+    "declarations": [
+      "original_gap_compact_of_finite_retarget"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2RootSplit": {
+    "sha256": "dcad5d335c26ab43e3525c10dc679f336d71f33e65fdfa4a1305acf44f9bdc8a",
+    "declarations": [
+      "duplicate_right_root_evolution",
+      "duplicate_left_root_evolution",
+      "duplicate_right_root_data",
+      "duplicate_left_root_data",
+      "duplicate_right_root_charFun",
+      "duplicate_left_root_charFun"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanCorrectionAxis": {
+    "sha256": "7b24bf1e6aeeb409a51db1f4266944ad2329377c9bbb79160912950814e655ec",
+    "declarations": [
+      "intermediateCorrection",
+      "intermediateCorrectionExt",
+      "intermediateCorrection_eq_ext",
+      "second_dslope_seed_gap",
+      "intermediateCorrectionExt_continuousOn",
+      "intermediateCorrectionExt_other_zero"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanDegenerateLaunch": {
+    "sha256": "67de554d772702b1f2406b06071c8e680854007dde2fd76a946b2013874031be",
+    "declarations": [
+      "exists_intermediate_degenerate_launch_integrable",
+      "exists_intermediate_degenerate_launch"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanGapGlobalDrift": {
+    "sha256": "39b3376ab68fe1ceb11fa383e573eabbbd71a615cf75f180bafa58b01360c3da",
+    "declarations": [
+      "intermediateGapDrift_continuousAt",
+      "intermediateGapOn_of_positive"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanGapSplice": {
+    "sha256": "71bf7f5a9342c1af33f4f8b343f53d6abecfa95da074723a3e404fea99036029",
+    "declarations": [
+      "glue_scalar_equation",
+      "IntermediateGapOn.glue"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanLocalTrace": {
+    "sha256": "6a89fdbc9f5a201ccc162d7339f96a1c0c9db2fe589416cd0d3a2167d78a861a",
+    "declarations": [
+      "intermediate_trace_before_collar"
+    ]
+  },
+  "IGBlueprint.Lib.N3_2ZhanNF": {
+    "sha256": "abd5379be3c28f78d40b067c38fc023b8cbe6552fc3c806f3949383a4ba6da8c",
+    "declarations": [
+      "intermediateNFLog",
+      "intermediateNF_generator_algebra",
+      "intermediateNF_time_deriv"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3AeMap": {
+    "sha256": "bb8970794298a0fa6cbe2eaad83a89e702f697ce02c36076a18dbeb6b113c6d8",
+    "declarations": [
+      "ae_map_chartExit_pred"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3Capacity": {
+    "sha256": "982edd1dfb03701f95c60a28119fd175806fb6839ebea1afa11190f142e968c5",
+    "declarations": [
+      "reciprocal_capacity_strict"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3ClockStop": {
+    "sha256": "89391a96cb504184561bdec6668c53fa6dc67f327a7d3fcce41eef7453dfc873",
+    "declarations": [
+      "strict_clock_stop_known",
+      "countable_clock_stop_known"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3Field": {
+    "sha256": "4e14a464349fdb34355ab33e5e566928050edb91826a5dbb91c56ad0c3281aa0",
+    "declarations": [
+      "quotient_chart_restrict",
+      "measurable_chart_write",
+      "measurable_target_observation"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3Gaussian": {
+    "sha256": "f9556ca42f9e7baa3e1acd4bbe774e5a327a402304f5f820536b087655f03141",
+    "declarations": [
+      "chart_write_apply",
+      "chart_write_GFF"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3Kernel": {
+    "sha256": "27818d00717b038affa1bf592c3f47a4900f2605ab89a53dfb1d03408bd7f6ae",
+    "declarations": [
+      "common_given_of_coupling",
+      "aemeasurable_actual_exitPath"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3Proper": {
+    "sha256": "4fccf72326e0f3d138d89295fbad0677f610f694928f7c1160b45736e09f9f9c",
+    "declarations": [
+      "disk_uniformization_local",
+      "scDomain_ne_top",
+      "image_properData"
+    ]
+  },
+  "IGBlueprint.Lib.N24_3RadialAssembly": {
+    "sha256": "5cfd58a501b235f46f8379e3df39d4e0743f97e8a0b107841e2b94887c2a367c",
+    "declarations": [
+      "radial_mapping_identity",
+      "radial_inverse_identity",
+      "diskGenerated_of_mapping_ode"
+    ]
+  }
+}

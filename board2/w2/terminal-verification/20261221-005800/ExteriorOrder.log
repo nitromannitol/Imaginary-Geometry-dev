@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N62_4.exterior_real_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.exterior_real_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.exterior_preserves_real_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.exterior_centered_order' depends on axioms: [propext, Classical.choice, Quot.sound]

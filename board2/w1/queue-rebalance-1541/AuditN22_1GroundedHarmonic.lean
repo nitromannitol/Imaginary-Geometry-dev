@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1GroundedHarmonic
+#print axioms IGBlueprint.Lib.N22_1.grounded_represents_harmonic

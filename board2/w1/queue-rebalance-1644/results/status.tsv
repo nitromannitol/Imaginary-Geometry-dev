@@ -1,0 +1,14 @@
+ActualGroup	FAIL
+Build-N22_1LocalExistence	PASS
+Audit-N22_1LocalExistence	PASS
+Build-N22_1ReverseAbsoluteExit	FAIL
+Build-N22_1PrefixRead	FAIL
+Build-N22_1EarlyCenter	PASS
+Audit-N22_1EarlyCenter	PASS
+Build-N22_1ExitRecordStop	PASS
+Audit-N22_1ExitRecordStop	PASS
+Build-N22_1AbsoluteSlabKernel	FAIL
+N22_1AbsoluteExitWithSourceDraft	FAIL
+N22_1ForwardAbsoluteExitGraphDraft	FAIL
+N22_1NestedGivenStrengthenedDraft	FAIL
+N22_1AbsoluteQuotientGraphDraft	FAIL

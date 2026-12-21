@@ -1,0 +1,107 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharNextDraft.lean:20:12: error: don't know how to synthesize implicit argument `f`
+  @condExp_indep_eq Ω ℂ instNormedAddCommGroup instInnerProductSpaceRealComplex.toNormedSpace instCompleteSpace
+    (MeasurableSpace.comap n Real.measurableSpace) (↑F s) mΩ P (cis ∘ ((fun x => ?m.174) * n)) (Measurable.comap_le hn)
+    (Filtration.le F s) (sigmaFinite_of_sigmaFiniteFiltration P F s)
+    (Measurable.stronglyMeasurable
+      (Measurable.comp (Continuous.measurable N21_2.continuous_cis)
+        (Measurable.mul measurable_const (Measurable.of_comap_le le_rfl))))
+    (hB.right.right s t hst)
+context:
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := ⋯
+hn : Measurable n
+⊢ Ω → ℂ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharNextDraft.lean:21:5: error: don't know how to synthesize implicit argument `f`
+  @Measurable.stronglyMeasurable Ω ℂ (cis ∘ ((fun x => ?m.174) * n)) (MeasurableSpace.comap n Real.measurableSpace)
+    measurableSpace PseudoMetricSpace.toUniformSpace.toTopologicalSpace PseudoEMetricSpace.pseudoMetrizableSpace
+    secondCountable_of_proper BorelSpace.opensMeasurable
+    (Measurable.comp (Continuous.measurable N21_2.continuous_cis)
+      (Measurable.mul measurable_const (Measurable.of_comap_le le_rfl)))
+context:
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := ⋯
+hn : Measurable n
+⊢ Ω → ℂ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharNextDraft.lean:21:6: error: don't know how to synthesize implicit argument `f`
+  @Measurable.comp Ω ℝ ℂ (MeasurableSpace.comap n Real.measurableSpace) Real.measurableSpace measurableSpace cis
+    ((fun x => ?m.174) * n) (Continuous.measurable N21_2.continuous_cis)
+    (Measurable.mul measurable_const (Measurable.of_comap_le le_rfl))
+context:
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := ⋯
+hn : Measurable n
+⊢ Ω → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharNextDraft.lean:21:44: error: don't know how to synthesize implicit argument `f`
+  @Measurable.mul ℝ Ω Real.measurableSpace Real.instMul (MeasurableSpace.comap n Real.measurableSpace) (fun x => ?m.174)
+    n ContinuousMul.measurableMul₂ measurable_const (Measurable.of_comap_le le_rfl)
+context:
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := ⋯
+hn : Measurable n
+⊢ Ω → ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharNextDraft.lean:21:61: error: don't know how to synthesize placeholder
+context:
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := ⋯
+hn : Measurable n
+⊢ ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharNextDraft.lean:20:7: error: failed to infer `have` declaration type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1BrownianRealCharNextDraft.lean:17:50: error: unsolved goals
+Ω : Type
+mΩ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+F : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : IsFilteredBrownianReal F B P
+s t : ℝ≥0
+hst : s ≤ t
+a : ℝ
+n : Ω → ℝ := fun x => B t x - B s x
+hn : Measurable n
+⊢ P[fun x => cis (a * (B t x - B s x)) | ↑F s] =ᵐ[P] fun x => ↑(rexp (-(a ^ 2 * (↑t - ↑s)) / 2))

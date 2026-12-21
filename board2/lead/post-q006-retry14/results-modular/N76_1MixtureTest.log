@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:38:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  ContinuousENorm (BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:41:16: error: Application type mismatch: The argument
+  BoundedContinuousFunction.evalCLM ℝ z
+has type
+  @ContinuousLinearMap ℝ ℝ Real.semiring Real.semiring (RingHom.id ℝ) (BoundedContinuousFunction ℂ ?m.174)
+    (@UniformSpace.toTopologicalSpace (BoundedContinuousFunction ℂ ?m.174) PseudoMetricSpace.toUniformSpace)
+    BoundedContinuousFunction.instAddCommMonoid ?m.174 PseudoMetricSpace.toUniformSpace.toTopologicalSpace ?m.179
+    BoundedContinuousFunction.instModule ?m.180
+but is expected to have type
+  @ContinuousLinearMap ?m.189 ?m.189 Field.toSemifield.toSemiring Field.toSemifield.toSemiring (RingHom.id ?m.189)
+    ?m.185 (@UniformSpace.toTopologicalSpace ?m.185 PseudoMetricSpace.toUniformSpace)
+    NormedAddCommGroup.toAddCommGroup.toAddCommMonoid ?m.186 PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    NormedAddCommGroup.toAddCommGroup.toAddCommMonoid NormedSpace.toModule NormedSpace.toModule
+in the application
+  @ContinuousLinearMap.integral_comp_comm ?m.184 ?m.185 ?m.186 ?m.187 ?m.188 ?m.189 ?m.190 ?m.191 ?m.192 ?m.193 ?m.194
+    ?m.195 ?m.196 ?m.197 ?m.198 (BoundedContinuousFunction.evalCLM ℝ z)
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_jets' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_pairing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

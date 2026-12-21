@@ -1,0 +1,42 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1WindowEnd.lean:60:38: error: not a positivity goal
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1WindowEnd.lean:69:36: error: `gcongr` did not make progress.
+
+W g : Angle
+hW : Continuous W
+hlocal : LocalWindowFull W g
+t : ℝ≥0
+ht : 0 < t
+htsmall : ↑t ≤ (1 / 100) ^ 2
+hTc : (1 / 8).cot * (2 * ↑t) ≤ 1 / 4
+hosc : ∀ r ≤ 2 * t, |W r - W 0| ≤ 1 / 100
+hgap : g 0 ∈ Icc 0 (2 * π)
+hendgap : g t ∈ Ioo 0 (2 * π)
+T : ℝ := 2 * ↑t
+hT : 0 < T
+hT1 : T < 1
+htT : ↑t < T
+hW0 : shiftW W 0 = W
+hg0 : shiftW g 0 = g
+hlocal0 :
+  ∀ (T : ℝ),
+    0 < T →
+      T < 1 →
+        (1 / 8).cot * T ≤ 1 / 4 →
+          (∀ a ∈ Icc 0 T, |W a.toNNReal - W 0| ≤ 1 / 4) →
+            ∃ pole,
+              ∃ y ∈ Icc (π / 2) (3 * π / 2),
+                pole = W 0 + y ∧
+                  RadialWindowGeometry W pole y (g 0) T ∧
+                    RadialWindowForceRead W g T ∧ ContinuousOn (radialTip W) {r | ↑r ≤ T}
+pole y : ℝ
+hy : y ∈ Icc (π / 2) (3 * π / 2)
+hpole : pole = W 0 + y
+hgeom : RadialWindowGeometry W pole y (g 0) T
+hread : RadialWindowForceRead W g T
+hc : ContinuousOn (radialTip W) {r | ↑r ≤ T}
+hpole' : pole = W 0 + y + 2 * π * ↑0
+r : ℝ≥0
+hr : r ≤ t
+⊢ t ≤ 2 * t
+'IGBlueprint.Lib.N28_1WindowEnd.small_window_end_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1WindowEnd.local_end_interior' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

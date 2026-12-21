@@ -1,0 +1,5 @@
+'IGBlueprint.Lib.N28_1CleanExterior.unboundedComp_union_of_inside' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N28_1CleanExterior.preconnected_stem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N28_1CleanExterior.clean_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]

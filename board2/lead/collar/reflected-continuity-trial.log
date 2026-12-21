@@ -1,0 +1,23 @@
+lq: slot 1 02:36Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1ReflectedContinuity.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1ReflectedContinuity.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-023620-3866922-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1ReflectedContinuity.lean:32:4: error: linarith failed to find a contradiction
+J : Set ℝ
+D O : Set ℂ
+hDO : D ⊆ O
+hD : O ⊆ closure D
+f : ℝ → ℂ → ℂ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1ReflectedContinuity.lean:33:32: error: Tactic `assumption` failed
+
+J : Set ℝ
+D O : Set ℂ
+hDO : D ⊆ O
+hD : O ⊆ closure D
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1ReflectedContinuity.lean:38:4: error: Application type mismatch: The argument
+  add_le_add_left (dist_triangle (f s w) (f t w) (f t z)) ?m.322
+has type
+  dist (f s w) (f t z) + ?m.322 ≤ dist (f s w) (f t w) + dist (f t w) (f t z) + ?m.322
+but is expected to have type
+  dist (f s y) (f s w) + dist (f s w) (f t z) ≤ ?m.313
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1ReflectedContinuity.lean:99:8: error(lean.unknownIdentifier): Unknown identifier `continuous_iff_continuousOn_univ`
+'IGBlueprint.Lib.N4_1.continuousOn_family_of_dense' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.reflected_joint_continuity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

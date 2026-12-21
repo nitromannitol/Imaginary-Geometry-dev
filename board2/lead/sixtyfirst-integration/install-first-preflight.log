@@ -1,0 +1,10 @@
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch              e6edc77b42f6103b80db4a6640f09dd768c16c05 -> FETCH_HEAD
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch              0fafb211c39219581c49b55b1613bc8ed77e2407 -> FETCH_HEAD
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch              edaac00092a815f0209bf1d13e11ceb8a0fb0cbf -> FETCH_HEAD
+Traceback (most recent call last):
+  File "/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/sixtyfirst-integration/install-reviewed.py", line 36, in <module>
+    assert normalize(patch) == normalize(archived.read_bytes()), sha
+AssertionError: edaac00092a815f0209bf1d13e11ceb8a0fb0cbf

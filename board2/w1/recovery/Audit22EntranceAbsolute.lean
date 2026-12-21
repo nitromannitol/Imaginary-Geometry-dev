@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1EntranceAbsolute
+#print axioms IGBlueprint.Lib.N22_1.exists_absolute_entrance_data

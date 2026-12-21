@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N42_1HarmonicTransfer.push_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicTransfer.harmonic_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1HarmonicTransfer.inverse_read' depends on axioms: [propext, Classical.choice, Quot.sound]

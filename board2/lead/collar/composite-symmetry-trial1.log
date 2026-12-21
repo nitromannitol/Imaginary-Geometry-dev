@@ -1,0 +1,4 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 107G, need 20G) 03:32Z
+lq: slot 3 03:32Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1CompositeSymmetry.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/collar/N4_1CompositeSymmetry.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-033214-4010931-lean.log
+'IGBlueprint.Lib.N4_1.conj_mem_real_thickening' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1DeterministicSeam
+#print axioms IGBlueprint.Lib.N22_1.deterministic_retained_seam

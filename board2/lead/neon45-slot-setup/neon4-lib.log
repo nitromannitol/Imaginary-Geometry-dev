@@ -1,0 +1,22 @@
+file has vanished: "/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/lib/lean/IGBlueprint/Lib/N4_1ConditionalObservation.ilean"
+file has vanished: "/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/lib/lean/IGBlueprint/Lib/N4_1ConditionalObservation.olean"
+file has vanished: "/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/lib/lean/IGBlueprint/Lib/N4_6RestartActual.ilean"
+file has vanished: "/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/lib/lean/IGBlueprint/Lib/N4_6RestartActual.olean"
+
+Number of files: 82,715 (reg: 82,553, dir: 162)
+Number of created files: 82,714 (reg: 82,553, dir: 161)
+Number of deleted files: 0
+Number of regular files transferred: 82,553
+Total file size: 7,046,381,664 bytes
+Total transferred file size: 7,046,381,664 bytes
+Literal data: 7,044,766,983 bytes
+Matched data: 0 bytes
+File list size: 3,669,633
+File list generation time: 0.001 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 7,052,944,722
+Total bytes received: 1,569,902
+
+sent 7,052,944,722 bytes  received 1,569,902 bytes  16,124,604.85 bytes/sec
+total size is 7,046,381,664  speedup is 1.00
+rsync warning: some files vanished before they could be transferred (code 24) at main.c(1205) [sender=3.1.3]

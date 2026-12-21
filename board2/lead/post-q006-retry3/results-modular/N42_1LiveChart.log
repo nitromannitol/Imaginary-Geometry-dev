@@ -1,0 +1,36 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1LiveChart.lean:30:59: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1LiveChart.lean:45:13: error: Tactic `rcases` failed: `x✝ : ?m.79` is not an inductive datatype
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1LiveChart.lean:51:62: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1LiveChart.lean:64:50: error: Tactic `assumption` failed
+
+c : Cursor
+hc : LiveChart c
+hp : sorry
+x : Sph
+hx : x ∈ {z | z ∈ closure half ∧ (z = realPt 0 ∨ c.chart z ∉ c.past.trace)}
+hx0 : ¬x = realPt 0
+hxF : c.chart x ∉ c.past.trace
+hxP : x = pole
+Y : ℂ
+hY : 0 ≤ Y.im
+hy : pt Y ∈ {z | z ∈ closure half ∧ (z = realPt 0 ∨ c.chart z ∉ c.past.trace)}
+hxy : pole = c.chart (pt Y)
+hy0 : ¬pt Y = realPt 0
+hyF : c.chart (pt Y) ∉ c.past.trace
+⊢ c.chart (pt Y) = pole
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1LiveChart.lean:93:65: error: expected token
+'IGBlueprint.Lib.N42_1LiveChart.finite_image' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1LiveChart.injOn_free_root' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry3/trial-root/IGBlueprint/Lib/N42_1LiveChart.lean:133:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N42_1LiveChart.compose_live`

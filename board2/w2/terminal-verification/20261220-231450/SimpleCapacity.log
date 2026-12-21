@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N62_4.simple_stage_of_simple_path' depends on axioms: [propext, Classical.choice, Quot.sound]

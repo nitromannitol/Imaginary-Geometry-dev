@@ -1,0 +1,1 @@
+'IGBlueprint.Lib.N76_1AnalyticMesh.analytic_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]

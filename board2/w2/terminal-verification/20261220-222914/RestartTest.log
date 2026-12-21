@@ -1,0 +1,4 @@
+'IGBlueprint.Lib.N62_4.restartCarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.measurableSet_restartCarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.ae_restartCarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.restartCarrier_landing' depends on axioms: [propext, Classical.choice, Quot.sound]

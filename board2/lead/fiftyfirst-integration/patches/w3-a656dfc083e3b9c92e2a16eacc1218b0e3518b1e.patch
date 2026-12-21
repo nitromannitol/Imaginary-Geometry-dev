@@ -1,0 +1,170 @@
+commit a656dfc083e3b9c92e2a16eacc1218b0e3518b1e
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 06:00:45 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 06:00:45 2026 -0500
+
+    Prove the frozen force mean converse theorem 29.4
+
+diff --git a/IGBlueprint/Lib/N29_4Assembly.lean b/IGBlueprint/Lib/N29_4Assembly.lean
+new file mode 100644
+index 00000000..a1c1a75f
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4Assembly.lean
+@@ -0,0 +1,75 @@
++import IGBlueprint.Lib.N29_4MeanVersion
++import IGBlueprint.Lib.N29_4ShiftZero
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Filter Topology
++open scoped NNReal ENNReal Real Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++theorem n29_4_assembly {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
++    (F : Filtration ℝ≥0 mΩ) (hF : F.IsRightContinuous)
++    (X : Ω → HalfPath) (hX : ∀ᵐ x ∂P, (X x).valid)
++    (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    (q : ℝ) (hq : 0 < q) (hq' : q ≠ 4) (w : Word) (hw : w.legal)
++    (d : Steps) (hd : d.valid) (b : ℝ) (hb : ∀ᶠ r in atTop, d.value r = b)
++    (h : Ω → HField) (hh : GFF P h d.mean)
++    (M : ChordMeans Ω) (hm : IsMeanProcess P F X h M)
++    (S : Ω → Set ℝ≥0) (W : Ω → ℝ≥0 → ℝ) (n : Ω → ℝ≥0 → ℤ) (p : ℝ)
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ 0 ∈ S x ∧
++      ∀ t ∈ S x, (X x).formula q w b t (W x t) (n x t * p) (M x t))
++    (hp : AllowedShifts P F X w S W n p)
++    (hc : GreenBrackets P F X M ∨
++      (p = 0 ∧ ExteriorCovariance P F X h M ∧
++        ∀ᵐ x ∂P, Function.Injective (X x).η ∧ (X x).driven (W x) ∧ S x = univ)) :
++    ∃ Y : Ω → Stage, HasLawOn P Y (stageLaw q w) ∧
++      ∃ N : ChordMeans Ω, IsMeanProcess P F X h N ∧
++        ∀ᵐ x ∂P, (X x).collapse (Y x) ∧
++          (∀ t ∈ S x, W x t = (Y x).W ((X x).cap t) ∧
++            (0 < (X x).cap t → n x t = 0)) ∧
++          ∀ t, (X x).formula q w b t ((Y x).W ((X x).cap t)) 0 (N x t) := by
++  letI : IsProbabilityMeasure P := hh.1
++  rcases hc with hc | ⟨rfl,hc,hpath⟩
++  · obtain ⟨V,hV,hS⟩ := ordinary_dense_read hF hX hA hq hw b hm hc hs hp
++    have hS' : ∀ᵐ x ∂P, Dense (S x) ∧ 0 ∈ S x ∧ ∀ t ∈ S x, (X x).formula q w b t (W x t) 0 (M x t) := hS.mono fun x hx => ⟨hx.1,hx.2.1,fun t ht => (hx.2.2 t ht).1⟩
++    have hVc : ∀ᵐ x ∂P, Continuous (V x) ∧ EqOn (V x) (W x) (S x) := (hX.and hV).mono fun x hx => ⟨capContinuous_continuous hx.1 hx.2.1,hx.2.2⟩
++    have hVa := ordinary_driver_adapted_version hX hA hq hw b hc hS' hVc
++    have hG : ∀ᵐ x ∂P, Dense (S x) ∧ Continuous (V x) ∧ |(0:ℝ)| ≤ 0 ∧
++        ∀ t ∈ S x, (X x).formula q w b t (V x t) 0 (M x t) := by
++      filter_upwards [hS',hVc] with x hx hv
++      exact ⟨hx.1,hv.1,by simp,fun t ht => by rw [hv.2 ht]; exact hx.2.2 t ht⟩
++    have hd' := green_driven hX hA hq hw b hc (e := fun _ => 0) (le_refl (0:ℝ)) hG hVa (hV.mono fun _ hx => hx.1)
++    have hD : ∀ᵐ x ∂P, (X x).driven (V x) ∧ ∀ t, V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t) := by
++      filter_upwards [hX,hd',hG] with x hx hd hg
++      exact ⟨hd,continuous_driver_between_edges hx hg.1 hg.2.1 (fun t ht => (hg.2.2.2 t ht).1)⟩
++    obtain ⟨Y,hY,hYc⟩ := ordinary_stage hX hA hq hw b hD hVa
++      (fun R hR T => green_stopped_first_moment hX hA hw b hc (e := fun _ => 0) (le_refl (0:ℝ)) hG hR T)
++    let N : ChordMeans Ω := fun x t φ => ∫ z, (X x).forceMean q w b t ((Y x).W ((X x).cap t)) 0 z * φ z
++    have hN := green_mean_version hX hw b hm hc (hG.mono fun _ hx => ⟨hx.1,hx.2.2.2⟩) hd' hYc
++    refine ⟨Y,hY,N,hN,?_⟩
++    filter_upwards [hYc,hD,hS,hV] with x hy hd hsx hv
++    refine ⟨hy.1,fun t ht => ⟨?_,(hsx.2.2 t ht).2⟩,fun t => ⟨?_,fun φ _ => rfl⟩⟩
++    · exact (hv.2 ht).symm.trans (congrFun hy.2 t)
++    · rw [←show V x t = (Y x).W ((X x).cap t) from congrFun hy.2 t]
++      exact hd.2 t
++  · have hf : ∀ᵐ x ∂P, ∀ t, (X x).formula q w b t (W x t) 0 (M x t) := by
++      filter_upwards [hs,hpath] with x hx hp
++      intro t
++      simpa using hx.2.2 t (by rw [hp.2.2]; exact mem_univ _)
++    have hzero : ∀ᵐ x ∂P, ∀ t ∈ S x, n x t = 0 := by
++      rcases hp with ⟨_,hn⟩ | ⟨hp,_⟩
++      · exact hn
++      · exact False.elim (lt_irrefl _ hp)
++    have hcap := hpath.mono fun _ hx => hx.2.1.2.1
++    have hD : ∀ᵐ x ∂P, (X x).driven (W x) ∧ ∀ t, W x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t) := (hpath.and hf).mono fun x hx => ⟨hx.1.2.1,fun t => (hx.2 t).1⟩
++    obtain ⟨Y,hY,hYc⟩ := ordinary_stage hX hA hq hw b hD
++      (exterior_driver_adapted_version hX hA hq hw b hh hm hc hcap hf)
++      (fun R hR T => exterior_stopped_first_moment hX hA hw b hh hm hc hcap hf hR T)
++    refine ⟨Y,hY,M,hm,?_⟩
++    filter_upwards [hYc,hf,hzero] with x hy hf hn
++    exact ⟨hy.1,fun t ht => ⟨congrFun hy.2 t,fun _ => hn t ht⟩,
++      fun t => by rw [←show W x t = (Y x).W ((X x).cap t) from congrFun hy.2 t]; exact hf t⟩
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4MeanVersion.lean b/IGBlueprint/Lib/N29_4MeanVersion.lean
+new file mode 100644
+index 00000000..a1e82e3e
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4MeanVersion.lean
+@@ -0,0 +1,57 @@
++import IGBlueprint.Lib.N29_4SurvivingMean
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- A continuous ordinary dense formula gives the conditional-mean
++version on every independently fixed surviving test. -/
++theorem green_mean_version {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath} (hX : ∀ᵐ x ∂P, (X x).valid)
++    {q : ℝ} {w : Word} (hw : w.legal) (b : ℝ)
++    {h : Ω → HField} {M : ChordMeans Ω} (hm : IsMeanProcess P F X h M) (hc : GreenBrackets P F X M)
++    {S : Ω → Set ℝ≥0} {V : Ω → ℝ≥0 → ℝ}
++    (hs : ∀ᵐ x ∂P, Dense (S x) ∧ ∀ t ∈ S x, (X x).formula q w b t (V x t) 0 (M x t))
++    (hd : ∀ᵐ x ∂P, (X x).driven (V x))
++    {Y : Ω → Stage} (hY : ∀ᵐ x ∂P, (X x).collapse (Y x) ∧ V x = (Y x).W ∘ (X x).cap) :
++    IsMeanProcess P F X h (fun x t φ => ∫ z, (X x).forceMean q w b t ((Y x).W ((X x).cap t)) 0 z * φ z) := by
++  intro t φ
++  filter_upwards [hX,hs,hd,hY,hm t φ,(hc.1 φ).1] with x hx hsx hdx hy hm' hmc hφ
++  obtain ⟨T,htT,hT⟩ := compact_survives_later hx φ.hasCompactSupport hφ
++  have hsurj : Function.Surjective (X x).cap := fun u => by
++    obtain ⟨T,hT⟩ := eventually_atTop.1 (hy.1.2.1.eventually_ge_atTop u)
++    obtain ⟨t,_,ht⟩ := cap_range_Icc hx (hT T le_rfl)
++    exact ⟨t,ht⟩
++  obtain ⟨C,hCc,hCe⟩ := hdx.2.1
++  obtain ⟨D,hDe,hDK⟩ := hdx.2.2
++  have hCD : C = D := by
++    funext u
++    obtain ⟨v,rfl⟩ := hsurj u
++    exact (congrFun hCe v).symm.trans (congrFun hDe v)
++  have hCY : C = (Y x).W := by
++    funext u
++    obtain ⟨v,rfl⟩ := hsurj u
++    exact (congrFun hCe v).symm.trans (congrFun hy.2 v)
++  have hCc' : Continuous C := continuousOn_univ.1 (by simpa [hsurj.range_eq] using hCc)
++  have hC0 : C 0 = 0 := by
++    have he := congrFun hCe 0
++    rw [Function.comp_apply,(n29_3 (X x) hx).2.1,hdx.1] at he
++    exact he.symm
++  have hCl := (surviving_test_continuous hx hCc' hC0 (by rw [hCD]; exact hDK) q hw b T φ hT).mono Iio_subset_Iic_self
++  have hl := (survives_iff_lifetime hx φ φ T).1 ⟨hT,hT⟩
++  have hmc' : ContinuousOn (fun u => M x u φ) (Iio T) :=
++    hmc.mono fun u hu => (WithTop.coe_le_coe.2 (show u ≤ T from hu.le)).trans_lt hl
++  have he : EqOn (fun u => M x u φ) (fun u => ∫ z, (X x).forceMean q w b u (C ((X x).cap u)) 0 z*φ z) (Iio T ∩ S x) := by
++    intro u hu
++    change M x u φ = ∫ z, (X x).forceMean q w b u (C ((X x).cap u)) 0 z*φ z
++    rw [←show V x u = C ((X x).cap u) from congrFun hCe u]
++    exact (hsx.2 u hu.2).2 φ (hT.trans (exterior_antitone hx hu.1.le))
++  have hEq := dense_eq_on_open isOpen_Iio hsx.1 hmc' hCl he htT
++  rw [hCY] at hEq
++  exact hEq.symm.trans (hm' hφ)
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/S29Forces.lean b/IGBlueprint/S29Forces.lean
+index ee9211a8..39d5c5f8 100644
+--- a/IGBlueprint/S29Forces.lean
++++ b/IGBlueprint/S29Forces.lean
+@@ -1,4 +1,5 @@
+ import IGBlueprint.ForceMeans
++import IGBlueprint.Lib.N29_4Assembly
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -32,6 +33,6 @@ theorem n29_4 {Ω : Type} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
+           (∀ t ∈ S x, W x t = (Y x).W ((X x).cap t) ∧
+             (0 < (X x).cap t → n x t = 0)) ∧
+           ∀ t, (X x).formula q w b t ((Y x).W ((X x).cap t)) 0 (N x t) := by
+-  sorry
++  exact Lib.N29_4.n29_4_assembly P F hF X hX hA q hq hq' w hw d hd b hb h hh M hm S W n p hs hp hc
+ 
+ end IGBlueprint

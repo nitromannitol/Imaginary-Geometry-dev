@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphDraft.lean:20:41: error: Ambiguous term
+  EntranceSample
+Possible interpretations:
+  N21_2.EntranceSample : Type
+  
+  N20_0.EntranceSample : Type
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1AbsoluteGraphDraft.lean:21:9: error: Ambiguous term
+  EntranceSample
+Possible interpretations:
+  N21_2.EntranceSample : Type
+  
+  N20_0.EntranceSample : Type

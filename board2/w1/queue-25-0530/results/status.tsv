@@ -1,0 +1,14 @@
+ActualGroup	FAIL
+VerifiedSubset	PASS
+Audit-N30_2AroundBase	PASS
+Audit-N30_2Around	PASS
+Audit-N4_1CapImageFill	PASS
+Audit-N29_1OpeningBase	PASS
+Audit-N29_1OpeningMeanBase	PASS
+Audit-N29_1TurnConstant	PASS
+Audit-N25_6AbsoluteRestartRead	PASS
+Audit-N25_6Calibration	PASS
+Audit-N25_6MaxOrdinary	PASS
+Audit-N25_6ProperSeed	PASS
+Audit-N25_6Tested	PASS
+Audit-N25_6TubeHull	PASS

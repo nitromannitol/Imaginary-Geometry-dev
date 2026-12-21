@@ -1,0 +1,43 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedCorrectionLimitDraft.lean:26:46: error(lean.unknownIdentifier): Unknown identifier `supportedEnergy`
+
+Note: It is not possible to treat `supportedEnergy` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedCorrectionLimitDraft.lean:36:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  points V
+in the target expression
+  tsupport f ⊆ ↑V
+
+e : PlaneRay
+U O : Window
+p : Seed
+s : ℝ
+hU : ZBAdmissible U
+hOU : insideCompactly O U
+hK : IsClosed (e.trace s)
+hKO : e.trace s ⊆ points O
+m ψ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hψ : plateau (e.trace s) U ψ 1
+V : Window
+hV : points V = points U \ e.trace s
+hVne : (points V).Nonempty
+B N : Set ℂ
+hN : IsOpen N
+hBN : B ⊆ points O ∩ N
+hH : Harmonic N fun z => (1 - ψ z) * (m z - e.mean p s z)
+φ : Test U
+hφ : tsupport ⇑φ ⊆ points O
+χ : ℕ → Test U
+hχO : ∀ (n : ℕ), tsupport ⇑(χ n) ⊆ points O
+w : ↥(gradClosure (↑V) (zeroSpace ↑V))
+hw : w ∈ sorry
+hχ : Tendsto (fun n => ambientVector V (χ n)) atTop (𝓝 (ambientVector V φ - w))
+d : ℂ → ℝ := fun z => (1 - ψ z) * (m z - e.mean p s z)
+f : ℂ → ℝ
+hf : f ∈ zeroSpace (points U)
+hfd : ∀ z ∈ points O, f z = d z
+hVU : V ≤ U
+⊢ tsupport f ⊆ ↑V
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedCorrectionLimitDraft.lean:48:28: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  IsOpen.mem_nhds (Opens.isOpen O) hz.left
+has type `(𝓝 z).1 ↑O` which does not have the necessary form.

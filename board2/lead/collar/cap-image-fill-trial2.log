@@ -1,0 +1,21 @@
+lq: waiting for a build slot (1 ahead, MemAvailable 112G, need 20G) 02:02Z
+lq: slot 2 02:02Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-020223-3773208-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:44:4: error: unsolved goals
+case some
+C : Cap
+hC : C.valid
+f : ℂ → ℂ
+hfc : ContinuousOn f (closure (points C.inside))
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:59:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  pt '' frontier ↑C.inside
+in the target expression
+  OnePoint.some '' frontier U = OnePoint.some '' (γ '' unitInterval ∪ ofReal '' C.flat)
+
+C : Cap
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1CapImageFill.lean:100:4: error: Type mismatch
+  ContinuousOn.image_Icc_of_monotoneOn (LT.lt.le hlr) hc (StrictMonoOn.monotoneOn hmono)
+has type
+  (fun x => (f ↑x).re) '' Icc C.l C.r = Icc (f ↑C.l).re (f ↑C.r).re
+but is expected to have type
+  (ofReal ∘ fun x => (f ↑x).re) = ofReal

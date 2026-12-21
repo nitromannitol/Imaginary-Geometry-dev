@@ -1,0 +1,19 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1FiberMeanDraft.lean:23:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : DistOn U), id (x ((comb U) c)) ∂?m.66
+in the target expression
+  ∫ (g : Fld U), g ((comb U) c) ∂K z = pairJ U M c
+
+H : Type
+inst✝¹ : MeasurableSpace H
+U : Window
+K : Kernel H (Fld U)
+inst✝ : IsMarkovKernel K
+z : H
+M : Fld U
+A : Set ℂ
+h :
+  ∀ (c : CoordJ),
+    Measure.map (fun g => g ((comb U) c)) (K z) =
+      gaussianReal (M ((comb U) c)) (greenCov A ⇑((comb U) c) ⇑((comb U) c)).toNNReal
+c : CoordJ
+⊢ ∫ (g : Fld U), g ((comb U) c) ∂K z = pairJ U M c

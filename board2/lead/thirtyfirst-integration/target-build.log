@@ -1,0 +1,3 @@
+lq: slot 2 08:48Z cap 16G threads 2: build IGBlueprint.Lib.N21_2AssemblyWindowLaw IGBlueprint.Lib.N21_2PlaneCovVec IGBlueprint.Lib.N4_1ReferenceLocalRecord IGBlueprint.Lib.N4_1RecordControlVector in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N21_2AssemblyWindowLaw IGBlueprint.Lib.N21_2PlaneCovVec IGBlueprint.Lib.N4_1ReferenceLocalRecord IGBlueprint.Lib.N4_1RecordControlVector in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-084832-580998-lean.log
+Build completed successfully (19546 jobs).

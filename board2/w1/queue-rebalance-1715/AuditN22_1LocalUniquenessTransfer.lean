@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1LocalUniquenessTransfer
+#print axioms IGBlueprint.Lib.N22_1.proper_exit_unique_of_absolute

@@ -1,0 +1,3 @@
+lq: slot 2 03:02Z cap 16G threads 2: env lean ../../board2/lead/fifth-integration/FifthAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (env lean ../../board2/lead/fifth-integration/FifthAxioms.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030251-3937736-lean.log
+'IGBlueprint.n25_5' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,23 @@
+[ig-lead 876e00b8] Verify regularized angle generator bounds and actual noncollision integrability.
+ Date: Sun Dec 20 06:00:55 2026 -0500
+ 4 files changed, 253 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3AngleBound.lean
+ create mode 100644 IGBlueprint/Lib/N21_3AngleCalc.lean
+ create mode 100644 IGBlueprint/Lib/N21_3NoCollision.lean
+ create mode 100644 IGBlueprint/Lib/N21_3ScalarIto.lean
+[ig-lead cbeb952f] Prove the actual compensated angle increment across endpoint collisions.
+ Date: Sun Dec 20 06:03:55 2026 -0500
+ 1 file changed, 202 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3EndpointEquation.lean
+[ig-lead 0ee5bc07] Assemble the actual local launch tested conditional mean
+ Date: Sun Dec 20 06:04:27 2026 -0500
+ 9 files changed, 882 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLaunchLocalMeanData.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLaunchReferenceCancellation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLaunchSuccessMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLocalOriginalMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLocalTestedMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientOriginalOnGoodMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPrefixStageLoss.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordMarkTransport.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestPush.lean

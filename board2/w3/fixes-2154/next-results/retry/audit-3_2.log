@@ -1,0 +1,17 @@
+'IGBlueprint.Lib.N3_2.axis_clock_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.axis_compact_old_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.original_axis_gaps_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.transition_argument_zero_of_real_interval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N3_2.intermediateCross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.intermediateCross_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.intermediate_cross_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.intermediateCross_time_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.intermediateDensityExt_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.intermediateDensityExt_compact_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.IntermediateGapOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.IntermediateGapOn.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.IntermediateGapOn.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.IntermediateGapOn.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N3_2.IntermediateGapOn.congr' depends on axioms: [propext, Classical.choice, Quot.sound]

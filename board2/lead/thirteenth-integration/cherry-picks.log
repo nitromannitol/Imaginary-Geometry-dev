@@ -1,0 +1,54 @@
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean
+ * branch              acc12a41ae0fc55d0e745126655dad132239f61e -> FETCH_HEAD
+[ig-lead 69f09186] Prove the full absolute radial coupling and joint continuation at every record stop.
+ Date: Sat Dec 19 23:38:38 2026 -0500
+ 8 files changed, 462 insertions(+), 11 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N21_1DiskKernelKilledStops.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskKernelsAll.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartExperimentMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartExperimentTest.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartParamRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_1DiskRestartRecordStop.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean
+ * branch              7643d17a65fd7f8b849c774543cdb9d9d0c4ffcd -> FETCH_HEAD
+[ig-lead ce45cfcc] Complete the common corridor field coupling and preserve the matched launch data.
+ Date: Sat Dec 19 23:38:55 2026 -0500
+ 5 files changed, 265 insertions(+), 21 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_4CommonFields.lean
+ create mode 100644 IGBlueprint/Lib/N5_4FieldPrefixTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N5_4LaunchValid.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              66b4197155ef3c1c1cfe4a13398f0bbe7d4b9e01 -> FETCH_HEAD
+[ig-lead c7e00a6b] Match genuine exterior disks and intervening gaps between orders.
+ Date: Sat Dec 19 23:34:27 2026 -0500
+ 1 file changed, 131 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3PairCellKinds.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              6f445fc691d57222ad4b838a6b8a021e97a73568 -> FETCH_HEAD
+[ig-lead c3aed111] Condition all actual pocket fields on their component graphs.
+ Date: Sat Dec 19 23:34:29 2026 -0500
+ 1 file changed, 155 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3FixedPocketConditioning.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              2429076294073fecb4a0d8c068efbf8a97406517 -> FETCH_HEAD
+[ig-lead a30bc7ed] Expose the actual branch identities of the measurable sampler.
+ Date: Sat Dec 19 23:34:30 2026 -0500
+ 3 files changed, 68 insertions(+), 15 deletions(-)
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              2a984b2f028114858132406c9950c149016c722a -> FETCH_HEAD
+[ig-lead 28052862] Identify the sampled path-pair marginal using the reviewed rectangles.
+ Date: Sat Dec 19 23:34:32 2026 -0500
+ 1 file changed, 46 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3SampledPair.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              b77a1171bce2167254e4c700e5f13b1e1a1b90df -> FETCH_HEAD
+[ig-lead 8bf07d3c] Disintegrate the actual field jointly in two observations.
+ Date: Sat Dec 19 23:34:33 2026 -0500
+ 1 file changed, 86 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3IteratedDisintegration.lean
+From /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol3/lean
+ * branch              0678f80f28b2696e664df169010541a0361c9649 -> FETCH_HEAD
+[ig-lead 085ca84f] Show the holder bank coordinate increases with its directed clock.
+ Date: Sat Dec 19 23:34:35 2026 -0500
+ 1 file changed, 73 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N5_3BankClock.lean

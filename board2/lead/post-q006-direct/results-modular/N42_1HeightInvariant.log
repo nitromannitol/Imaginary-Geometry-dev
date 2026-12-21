@@ -1,0 +1,13 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:28:30: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:28:30: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:66:12: error(lean.invalidField): Invalid field `heights`: The environment does not contain `IGBlueprint.Outward.heights`, so it is not possible to project the field `heights` from an expression
+  c
+of type `Outward`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-direct/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:68:46: error(lean.invalidField): Invalid field `heights`: The environment does not contain `IGBlueprint.Outward.heights`, so it is not possible to project the field `heights` from an expression
+  d
+of type `Outward`
+'IGBlueprint.Lib.N42_1HeightInvariant.heights_after' does not depend on any axioms

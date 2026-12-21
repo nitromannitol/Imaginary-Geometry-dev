@@ -1,0 +1,18 @@
+lq: slot 1 07:51Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedChartDriftTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedChartDriftTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-075108-459425-lean.log
+../../board2/lead/collar/ProtectedChartDriftTrial.lean:16:4: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+
+Note: It is not possible to treat `chartDrift` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/ProtectedChartDriftTrial.lean:19:6: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+../../board2/lead/collar/ProtectedChartDriftTrial.lean:18:82: error: unsolved goals
+ι : Type
+inst✝ : Fintype ι
+q : ℝ
+b : ι → ℝ
+f : ℂ → ℂ
+../../board2/lead/collar/ProtectedChartDriftTrial.lean:34:27: error(lean.unknownIdentifier): Unknown identifier `chartDrift`
+
+Note: It is not possible to treat `chartDrift` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+'IGBlueprint.Lib.N4_1.chartDrift_real_read' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.ProtectedChartGeometry.drift_continuous' depends on axioms: [propext,
+ sorryAx,

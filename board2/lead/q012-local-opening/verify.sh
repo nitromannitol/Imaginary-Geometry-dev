@@ -1,0 +1,13 @@
+#!/bin/bash
+# Run inside ordinary admitted LQ slot, against unchanged integration imports.
+set -euo pipefail
+b=$(cd "$(dirname "$0")" && pwd)
+lean_exe=$(elan which lean)
+path=$(lake env printenv LEAN_PATH)
+for side in old new; do
+  src="$b/$side"
+  export LEAN_PATH="$b/olean:$path"
+  "$lean_exe" --root="$src" -o "$b/olean/IGBlueprint/S25Interior.olean" "$src/IGBlueprint/S25Interior.lean" > "$b/$side-build.log" 2>&1
+  "$lean_exe" "$b/DeclarationDump.lean" > "$b/$side-declarations.log" 2>&1
+done
+python3 "$b/compare.py"

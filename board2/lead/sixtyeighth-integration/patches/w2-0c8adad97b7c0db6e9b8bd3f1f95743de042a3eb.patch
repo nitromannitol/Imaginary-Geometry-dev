@@ -1,0 +1,487 @@
+commit 0c8adad97b7c0db6e9b8bd3f1f95743de042a3eb
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:38:38 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:38:38 2026 -0500
+
+    Prove geometric force recovery and countable landing carrier
+
+diff --git a/IGBlueprint/Lib/N62_4GraphReference.lean b/IGBlueprint/Lib/N62_4GraphReference.lean
+new file mode 100644
+index 0000000..b66e2b1
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4GraphReference.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N62_4GraphUniform
++import IGBlueprint.Lib.N4_6WordInterval
++import IGBlueprint.Lib.N4_1WallLimits
++import IGBlueprint.Lib.N6_3Match
++import IGBlueprint.Lib.N42_1WordReads
++import IGBlueprint.Lib.N37_3Opening
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++namespace IGBlueprint.Lib.N62_4
++open N4_1
++
++/-- The reference word at a launch records precisely its two opening weights. -/
++def openingWord (w : Word) : Word := Word.adjacent (w.cum .left 0) (w.cum .right 0)
++
++theorem measurable_openingWord : Measurable openingWord := by
++  have hL : Measurable fun w : Word=>w.cum .left 0 :=
++    (N42_1WordReads.measurable_cum .left).comp (measurable_const.prodMk measurable_id)
++  have hR : Measurable fun w : Word=>w.cum .right 0 :=
++    (N42_1WordReads.measurable_cum .right).comp (measurable_const.prodMk measurable_id)
++  apply StageLaw.measurable_of_comap (F := fun w : Word=>(w.left,w.right))
++  exact (N4_6.measurable_ofFn (n:=1) fun _=>measurable_const.prodMk hL).prodMk
++    (N4_6.measurable_ofFn (n:=1) fun _=>measurable_const.prodMk hR)
++
++theorem openingWord_ready {w : Word} (hw : w.ready) : (openingWord w).ready := by
++  have hn := hw.2
++  rw [N15_1.threshold_iff_cum] at hn
++  exact N37_3.adjacent_ready (not_le.1 (fun h => hn (Or.inl h))) (not_le.1 (fun h => hn (Or.inr h)))
++
++/-- A valid launch whose image real diameter contains no separated mark,
++and whose derivative branch is real-grounded there, matches the adjacent
++opening reference word. -/
++theorem matches_opening_reference {N : Nest} (hN : N.valid) (k : ℝ) {B : Launch}
++    (hB : B.valid N)
++    (hclear : ∀ s,∀ x∈B.word.sites s,x∈Icc (B.wall N.outer.l) (B.wall N.outer.r) → x=0)
++    (harg : ∀ x∈Ioo N.outer.l N.outer.r,
++      Tendsto B.arg (𝓝[points N.outer.inside] (x:ℂ)) (𝓝 0)) :
++    (identityLaunch (openingWord B.word)).matchesOn N k B := by
++  intro x hx
++  have hmono := hB.2.2.2.2.2.2.2.2.1
++  have hl : N.outer.l∈N.outer.flat := ⟨le_rfl,hN.2.2.1.1.le.trans hN.2.2.1.2.1.le⟩
++  have hr : N.outer.r∈N.outer.flat := ⟨hl.2,le_rfl⟩
++  have h0 : (0:ℝ)∈N.outer.flat := ⟨hN.2.2.1.1.le,hN.2.2.1.2.1.le⟩
++  have hxf : x∈N.outer.flat := ⟨hx.1.le,hx.2.le⟩
++  have hwl : B.wall N.outer.l<0 := (hmono hl h0 hN.2.2.1.1).trans_eq (wall_origin hB)
++  have hwr : 0<B.wall N.outer.r := (wall_origin hB).symm.trans_lt (hmono h0 hr hN.2.2.1.2.1)
++  have hwi : B.wall x∈Ioo (B.wall N.outer.l) (B.wall N.outer.r) :=
++    ⟨hmono hl hxf hx.1,hmono hxf hr hx.2⟩
++  have hx0 : B.wall x=0 ↔ x=0 := by
++    simpa only [wall_origin hB] using hmono.injOn.eq_iff hxf h0
++  have hsign : B.wall x<0 ↔ x<0 := by
++    simpa only [wall_origin hB] using hmono.lt_iff_lt hxf h0
++  refine ⟨?_,⟨0,tendsto_const_nhds,harg x hx⟩,fun _=>?_⟩
++  · change x∈(openingWord B.word).marks ↔ B.wall x∈B.word.marks
++    rw [openingWord,N6_3Nest.adj_marks,mem_singleton_iff,
++      N4_6.mem_marks_iff_interval hB.1.1 hclear (Ioo_subset_Icc_self hwi),hx0]
++  · change (openingWord B.word).heights k x=B.word.heights k (B.wall x)
++    rw [openingWord,N6_3Nest.adj_heights,N4_6.heights_eq_interval hB.1.1 hwl.le hwr.le hclear k hwi]
++    simp only [hsign]
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4NormFiltration.lean b/IGBlueprint/Lib/N62_4NormFiltration.lean
+new file mode 100644
+index 0000000..369340d
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4NormFiltration.lean
+@@ -0,0 +1,98 @@
++import IGBlueprint.Lib.N4_1RecordForceGeometry
++import InteractingSLE.Spec.Sec5.CrossCond
++import InteractingSLE.Spec.Coupling.WholeField8Trace
++import InteractingSLE.Spec.Coupling.CompactTransfer
++import InteractingSLE.Spec.Exist.TransferFilt
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N4_1
++
++/-- For a killed driver with almost surely continuous live prefixes, adding
++its actual geometric force reads does not enlarge the usual driving
++filtration. Almost sure equality of the given force coordinates suffices. -/
++theorem drivingFiltration_eq_driver {Ω : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} {nL nR : ℕ} {xL : Fin nL → ℝ} {xR : Fin nR → ℝ}
++    {W : ℝ≥0 → Ω → ℝ} {VL : Fin nL → ℝ≥0 → Ω → ℝ} {VR : Fin nR → ℝ≥0 → Ω → ℝ}
++    {ζ : Ω → ℝ≥0∞} (hX : IsMeasurableKilledDriving W VL VR ζ)
++    (hc : ∀ᵐ ω ∂P, ContinuousOn (W · ω) {u | (u : ℝ≥0∞)<ζ ω})
++    (hforce : ∀ᵐ ω ∂P,∀ r : ℝ≥0, (r : ℝ≥0∞)<ζ ω →
++      (∀ i, VL i r ω=recordLeft (xL i) (W · ω) r) ∧
++      (∀ j, VR j r ω=recordRight (xR j) (W · ω) r)) :
++    drivingFiltration P hX=drivingFiltration P (Sec5.Cond44Ref.isMeasurableKilledDriving_elim0 hX) := by
++  classical
++  let hX0 := Sec5.Cond44Ref.isMeasurableKilledDriving_elim0 hX
++  let D := killedDrivingFiltration hX
++  let D0 := killedDrivingFiltration hX0
++  have hW := Coupling.adaptedBefore_killedDriving_W hX0
++  obtain ⟨N,hNsub,hNm,hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hc)
++  have hNc : ∀ᵐ ω ∂P, ω ∉ N := ae_iff.2 (by simpa using hN0)
++  have hcont (ω : Ω) (hω : ω ∉ N) : ContinuousOn (W · ω) {u | (u : ℝ≥0∞)<ζ ω} := by
++    by_contra hn
++    exact hω (hNsub hn)
++  unfold drivingFiltration
++  apply Exist.usualAugmentation_eq_of_le_nullAugmented
++  · intro t
++    apply MeasurableSpace.generateFrom_le
++    rintro E ⟨r,hr,A,hA,rfl⟩
++    let G : Set Ω := {ω | (r : ℝ≥0∞)<ζ ω}
++    have hG : MeasurableSet[D0 t] G := by
++      have h := hW r univ MeasurableSet.univ
++      exact D0.mono hr _ (by simpa [G] using h)
++    let M := Ito.nullAugmented D0 P t
++    have hNm' : MeasurableSet[M] N := Ito.measurableSet_nullAugmented_of_null hNm hN0 t
++    have hG' : MeasurableSet[M] (G ∩ Nᶜ) := (Ito.le_nullAugmented D0 P t _ hG).inter hNm'.compl
++    let X (u : ℝ≥0) (ω : Ω) : ℝ := if (r : ℝ≥0∞)<ζ ω ∧ ω ∉ N then W (min u r) ω else 0
++    have hXm (u : ℝ≥0) : Measurable[M] (X u) := by
++      have hkill := (WholeField.measurable_killedVal hW (min u r)).mono
++        ((D0.mono ((min_le_right u r).trans hr)).trans (Ito.le_nullAugmented D0 P t)) le_rfl
++      have he : X u = (G ∩ Nᶜ).indicator (fun ω => if ((min u r : ℝ≥0) : ℝ≥0∞)<ζ ω then W (min u r) ω else 0) := by
++        funext ω
++        by_cases h : (r : ℝ≥0∞)<ζ ω ∧ ω ∉ N
++        · have hh := (ENNReal.coe_le_coe.2 (min_le_right u r)).trans_lt h.1
++          simp [X,G,h,hh]
++        · simp [X,G,h]
++      rw [he]
++      exact hkill.indicator hG'
++    have hXc (ω : Ω) : Continuous (X · ω) := by
++      by_cases h : (r : ℝ≥0∞)<ζ ω ∧ ω ∉ N
++      · simp only [X,h,if_pos]
++        exact (hcont ω h.2).comp_continuous (continuous_id.min continuous_const)
++          fun u=>(ENNReal.coe_le_coe.2 (min_le_right u r)).trans_lt h.1
++      · simp [X,h,continuous_const]
++    let C : Filtration ℝ≥0 M := ⟨fun _=>M,monotone_const,fun _=>le_rfl⟩
++    have hXa : Adapted C X := fun u => hXm u
++    have hXL (i : Fin nL) : Measurable[M] (fun ω=>recordLeft (xL i) (X · ω) r) :=
++      adapted_recordLeft (F := C) hXa hXc (xL i) r
++    have hXR (j : Fin nR) : Measurable[M] (fun ω=>recordRight (xR j) (X · ω) r) :=
++      adapted_recordRight (F := C) hXa hXc (xR j) r
++    let E' : Set Ω := {ω | ω∈G ∧
++      (X r ω, fun i=>recordLeft (xL i) (X · ω) r,fun j=>recordRight (xR j) (X · ω) r) ∈ A}
++    have hE' : MeasurableSet[M] E' := by
++      have hGm := Ito.le_nullAugmented D0 P t _ hG
++      letI : MeasurableSpace Ω := M
++      exact hGm.inter (((hXm r).prodMk ((measurable_pi_iff.2 hXL).prodMk (measurable_pi_iff.2 hXR))) hA)
++    obtain ⟨E₀,hE₀,hEq₀⟩ := Ito.exists_ae_eq_of_measurableSet_nullAugmented hE'
++    apply Coupling.measurableSet_nullAugmented_of_ae_eq (𝓕 := D0) (P := P) (u := t)
++      (hX r A hA) hE₀
++    apply EventuallyEq.trans _ hEq₀
++    filter_upwards [hforce,hNc] with ω hω hn
++    apply propext
++    change ((r : ℝ≥0∞)<ζ ω ∧ (W r ω,(fun i=>VL i r ω),(fun j=>VR j r ω))∈A) ↔ ω∈E'
++    by_cases hh : (r : ℝ≥0∞)<ζ ω
++    · have hEq : EqOn (W · ω) (X · ω) (Icc 0 r) := by
++        intro u hu
++        simp [X,hh,hn,min_eq_left hu.2]
++      have hL : (fun i=>VL i r ω) = fun i=>recordLeft (xL i) (X · ω) r :=
++        funext fun i=> (hω r hh).1 i |>.trans (recordLeft_prefix (hXc ω) hEq _)
++      have hR : (fun j=>VR j r ω) = fun j=>recordRight (xR j) (X · ω) r :=
++        funext fun j=> (hω r hh).2 j |>.trans (recordRight_prefix (hXc ω) hEq _)
++      simp [E',G,X,hh,hn,hL,hR]
++    · simp [E',G,hh]
++  · intro t
++    exact (Sec5.CrossCond.killedDrivingSigma_elim0_le W VL VR ζ t).trans (Ito.le_nullAugmented D P t)
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4NormReads.lean b/IGBlueprint/Lib/N62_4NormReads.lean
+new file mode 100644
+index 0000000..eeb2a49
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4NormReads.lean
+@@ -0,0 +1,33 @@
++import IGBlueprint.Lib.N4_1RecordForceGeometry
++import InteractingSLE.Spec.Sec7.SideHeightGeom
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N4_1 Sec7.SideHeight Sec7.Lemma71B
++
++/-- Before its lifetime, every force coordinate is a geometric read from
++just the driver and its own initial position. -/
++theorem force_record_reads {k : ℝ} {nL nR : ℕ} {xL ρL : Fin nL → ℝ}
++    {xR ρR : Fin nR → ℝ} {W B : ℝ≥0 → ℝ}
++    {VL : Fin nL → ℝ≥0 → ℝ} {VR : Fin nR → ℝ≥0 → ℝ} {ζ : ℝ≥0∞}
++    (hp : IsIntegratedSLEPath k xL xR ρL ρR W VL VR B ζ)
++    {t : ℝ≥0} (ht : (t : ℝ≥0∞)<ζ) :
++    (∀ i, VL i t=recordLeft (xL i) W t) ∧ (∀ j, VR j t=recordRight (xR j) W t) := by
++  obtain ⟨T,hT,hTL⟩ := exists_real_btwn_of_lt ht
++  have hc := continuous_frozenDrive_of_lt hp.2.2.2.1 hTL
++  have he : EqOn (Ito.rpath W) (frozenDrive W T) (Icc (0 : ℝ) t) := by
++    intro u hu
++    exact (frozenDrive_eq ⟨hu.1,hu.2.trans hT.le⟩).symm
++  constructor
++  · intro i
++    rw [vL_eq_neg_rightImg_frozenDrive hp hTL hT.le i,recordLeft]
++    congr 1
++    exact (rightImg_congr hc.neg t.coe_nonneg (fun u hu=>congrArg Neg.neg (he hu)) _).symm
++  · intro j
++    rw [vR_eq_rightImg_frozenDrive hp hTL hT.le j,recordRight]
++    exact (rightImg_congr hc t.coe_nonneg he _).symm
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4NormWeight.lean b/IGBlueprint/Lib/N62_4NormWeight.lean
+new file mode 100644
+index 0000000..746f309
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4NormWeight.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N62_4NormEmbedding
++import InteractingSLE.Spec.Sec4.PartialSums
++
++set_option autoImplicit false
++noncomputable section
++open Set Finset
++namespace IGBlueprint.Lib.N62_4
++open InteractingSLE N7_1N
++open InteractingSLE.LP (amXL amClsL amPos amCls amWeight amXL_amClsL amPos_amCls)
++
++/-- All weighted readings at a position are retained under zero-insertion,
++including arbitrary geometric images of the original position. -/
++theorem seeded_weighted_sums (w : Word) (f : ℝ → ℝ) :
++    (∑ i, f ((N6_3.seeded w).xL i)*(N6_3.seeded w).ρL i)=(∑ i,f (w.xL i)*w.ρL i) ∧
++    (∑ i, f ((N6_3.seeded w).xR i)*(N6_3.seeded w).ρR i)=(∑ i,f (w.xR i)*w.ρR i) := by
++  constructor
++  · change (∑ i : Fin (w.left.length+1), f (((0,0)::w.left).get i).1 * (((0,0)::w.left).get i).2) = _
++    rw [Fin.sum_univ_succ]
++    change f 0 * 0 + (∑ i, f (w.xL i)*w.ρL i) = _
++    simp
++  · change (∑ i : Fin (w.right.length+1), f (((0,0)::w.right).get i).1 * (((0,0)::w.right).get i).2) = _
++    rw [Fin.sum_univ_succ]
++    change f 0 * 0 + (∑ i, f (w.xR i)*w.ρR i) = _
++    simp
++
++/-- The exact merged finite data preserve weighted reads under every
++function of the original force position. -/
++theorem normalized_weighted_sums {k : ℝ} (hk : 0<k) {w : Word} (hw : w.ordered) (f : ℝ→ℝ) :
++    (∑ i,f ((fw k w).xL i)*(fw k w).ρL i)=(∑ i,f ((N6_3.seeded w).xL i)*(N6_3.seeded w).ρL i) ∧
++    (∑ i,f ((fw k w).xR i)*(fw k w).ρR i)=(∑ i,f ((N6_3.seeded w).xR i)*(N6_3.seeded w).ρR i) := by
++  obtain ⟨eL,eR,h1L,h1R,h2L,h2R,h3L,h3R⟩ := norm_embeddings hk hw
++  let W := N6_3.seeded w
++  let v := fw k w
++  exact ⟨sum_emb (amClsL W.xL) (amXL W.xL) W.xL W.ρL (amXL_amClsL W.xL)
++    v.xL v.ρL eL h1L h2L h3L f,
++    sum_emb (amCls W.xR) (amPos W.xR) W.xR W.ρR (amPos_amCls W.xR)
++    v.xR v.ρR eR h1R h2R h3R f⟩
++
++/-- Equality of all weighted position reads yields equality of the actual
++left/right boundary heights after any prescribed geometric image of each
++original force label. -/
++theorem forceBoundaryData_same_sums {k : ℝ} {w v : Word} (fL fR : ℝ → ℝ)
++    (hL : ∀ f : ℝ→ℝ,(∑ i,f (w.xL i)*w.ρL i)=(∑ i,f (v.xL i)*v.ρL i))
++    (hR : ∀ f : ℝ→ℝ,(∑ i,f (w.xR i)*w.ρR i)=(∑ i,f (v.xR i)*v.ρR i)) :
++    forceBoundaryData k w.ρL w.ρR (fL ∘ w.xL) (fR ∘ w.xR)=
++      forceBoundaryData k v.ρL v.ρR (fL ∘ v.xL) (fR ∘ v.xR) := by
++  classical
++  funext y
++  by_cases hy : y<0
++  · rw [Sec4.forceBoundaryData_of_neg _ _ _ _ hy,Sec4.forceBoundaryData_of_neg _ _ _ _ hy]
++    have he := hL (fun x=>if y<fL x then 1 else 0)
++    simp only [ite_mul,one_mul,zero_mul] at he
++    rw [Finset.sum_filter,Finset.sum_filter]
++    exact congrArg (fun z=>-sleLambda k*(1+z)) he
++  · rw [Sec4.forceBoundaryData_of_nonneg _ _ _ _ (not_lt.1 hy),
++      Sec4.forceBoundaryData_of_nonneg _ _ _ _ (not_lt.1 hy)]
++    have he := hR (fun x=>if fR x≤y then 1 else 0)
++    simp only [ite_mul,one_mul,zero_mul] at he
++    rw [Finset.sum_filter,Finset.sum_filter]
++    exact congrArg (fun z=>sleLambda k*(1+z)) he
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4ProbeSide.lean b/IGBlueprint/Lib/N62_4ProbeSide.lean
+new file mode 100644
+index 0000000..ce4d7b5
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ProbeSide.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N62_4ProbeEvent
++import IGBlueprint.Lib.N5_4Mirror
++import IGBlueprint.Lib.N15_3Side
++
++/-! The left-side probe test follows by actual reflection of the chordal
++law. Its event remains a Borel property of the directed path. -/
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N62_4
++
++open N15_3 N5_4 N1_1
++
++/-- The total reading is the eventual finite cumulative reading, so it
++is exchanged by the existing reflected-word cumulative identity. -/
++theorem total_swap (w : Word) (s : Side) : w.swap.total s=w.total s.opp := by
++  obtain ⟨r,h₁,h₂⟩ := ((N5_2.eventually_cum_total w.swap s).and
++    (N5_2.eventually_cum_total w s.opp)).exists
++  exact h₁.symm.trans ((N5_4.cum_swap w s r).trans h₂)
++
++/-- A genuine left probe strictly beyond all left vertices is strictly
++overshot by an infinite ordinary chord with the indicated terminal weights. -/
++theorem ae_left_chord_overshot {k : ℝ} (hk : flowing k) {w : Word} (hw : w.ready)
++    {x : ℝ} (hx : x<0) (hfar : ∀ q∈w.left,x≤q.1) (hc : crit k<w.cum .left |x|)
++    (hL : w.total .left<avoid k) (hR : -2<w.total .right) :
++    ∀ᵐ c ∂chordal k w,c.finish=pole → realPt x∉c.trace ∧ ∃ y<x,realPt y∈c.trace := by
++  have hfar' : ∀ q∈w.swap.right,q.1≤-x := by
++    rintro _ hq
++    change _∈w.left.map (fun p : ℝ×ℝ=>(-p.1,p.2)) at hq
++    obtain ⟨p,hp,rfl⟩ := List.mem_map.1 hq
++    exact neg_le_neg (hfar p hp)
++  have hg := ae_chord_overshot hk (swap_ready w hw) (neg_pos.2 hx) hfar'
++    (by rw [cum_swap_right,abs_neg]; exact hc)
++    (by rw [total_swap]; exact hL) (by rw [total_swap]; exact hR)
++  have hE : MeasurableSet {c : Curve | c.finish=pole → Overshot c (-x)} := by
++    rw [show {c : Curve | c.finish=pole → Overshot c (-x)} =
++      {c : Curve | c.finish=pole}ᶜ ∪ {c | Overshot c (-x)} by
++      ext c; simp only [mem_setOf_eq,mem_union,mem_compl_iff,imp_iff_not_or]]
++    exact N15_3.measurableSet_finish_pole.compl.union ((measurable_id.prodMk measurable_const) measurableSet_overshot)
++  rw [chordal_swap hk.1 hw.1] at hg
++  have hg' := (ae_map_iff (measurable_cmap iso_mirror).aemeasurable hE).1 hg
++  filter_upwards [hg'] with c h hfin
++  have hmirror : (cmap iso_mirror c).finish=pole := by rw [finish_cmap,hfin];rfl
++  obtain ⟨hno,y,hy,ht⟩ := h hmirror
++  refine ⟨?_,⟨-y,by linarith,?_⟩⟩
++  · intro hxmem
++    apply hno
++    obtain ⟨t,ht,he⟩ := hxmem
++    refine ⟨t,ht,?_⟩
++    rw [N1_3.run_cmap iso_mirror c t,he,N5_4.mirror_realPt]
++  ·
++    obtain ⟨t,ht,he⟩ := ht
++    refine ⟨t,ht,?_⟩
++    apply N15_3S.mirror_injective
++    have hz : mirror (c.run t)=realPt y := by
++      rw [←N1_3.run_cmap iso_mirror c t]
++      exact he
++    rw [hz,N15_3S.mirror_realPt]
++
++end IGBlueprint.Lib.N62_4
+diff --git a/IGBlueprint/Lib/N62_4RestartCarrier.lean b/IGBlueprint/Lib/N62_4RestartCarrier.lean
+new file mode 100644
+index 0000000..cf4bf14
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4RestartCarrier.lean
+@@ -0,0 +1,125 @@
++import IGBlueprint.Lib.N4_6BoundaryFamily
++import IGBlueprint.Lib.N4_6Receiving
++import IGBlueprint.Lib.N4_6RestartFamily
++import IGBlueprint.Lib.N4_6HistoryRead
++import IGBlueprint.Lib.N4_6Active
++
++/-! The countable landing-end stopping family supports all countably many
++past-readable receiving charts on the original coupled law. On each genuine
++landing we also retain the actual generating restarted stage and the
++measurable history that determines the receiving geometry. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped Classical NNReal ENNReal
++
++namespace IGBlueprint.Lib.N62_4
++
++open IGBlueprint InteractingSLE InteractingSLE.LocalExt
++open IGBlueprint.Lib.N4_6 IGBlueprint.Lib.N4_6ReceivingLaw
++open IGBlueprint.Lib.N4_6RestartGen IGBlueprint.Lib.N4_6RestartActual
++open IGBlueprint.Lib.N4_6HistoryRead IGBlueprint.Lib.N4_6Active
++open IGBlueprint.Lib.N4_6LandingStop IGBlueprint.Lib.N4_6Gen IGBlueprint.Lib.N2_3KK
++open Sec2.Assembly Exist.Param12
++open QuantumZipper (Hbar)
++
++open IGBlueprint.Lib.N4_6BoundaryFamily IGBlueprint.Lib.N4_6Receiving
++open InteractingSLE.Exist.Staged IGBlueprint.Lib.N15_1M
++
++/-- A jointly Borel carrier of full measure at every ready word transfers to all
++actual ready stopped words in a countable family. -/
++theorem ae_restart_carrier {k : ℝ} {nL nR : ℕ} {Ω ι : Type} [MeasurableSpace Ω]
++    [StandardBorelSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    [Countable ι] {m : ι → MeasurableSpace Ω} (R : ∀ i, Restart k nL nR (m i) P)
++    {E : Set (Word × (Curve × HField))} (hE : MeasurableSet E)
++    (hfull : ∀ u, u.ready → ∀ᵐ z ∂paired k u, (u,z) ∈ E) :
++    ∀ᵐ ω ∂P, ∀ i, ω ∈ (R i).F → ((R i).u ω).ready → ((R i).u ω,(R i).Y ω) ∈ E := by
++  let d (i : ι) (ω : Ω) : WordData nL nR := encN nL nR ((R i).u ω)
++  let D : Set (WordData nL nR × (Curve × HField)) :=
++    (fun p : WordData nL nR × (Curve × HField) => (wordOf p.1,p.2)) ⁻¹' E
++  have hD : MeasurableSet D := ((measurable_wordOf.comp measurable_fst).prodMk measurable_snd) hE
++  have hd (i : ι) : Measurable[m i] (d i) := (measurable_encN nL nR).comp (R i).mu
++  have he (i : ι) (ω : Ω) : wordOf (d i ω) = (R i).u ω :=
++    wordOf_encN ((R i).lenL ω) ((R i).lenR ω)
++  filter_upwards [ae_receiving_tests R d hd (fun _ => D) (fun _ => hD)] with ω hω i hF hr
++  have h := hω i hF hr.1
++    ((hfull _ hr).mono fun z hz => show (wordOf (d i ω),z) ∈ E from (he i ω).symm ▸ hz)
++  change (wordOf (d i ω),(R i).Y ω) ∈ E at h
++  rwa [he] at h
++
++/-- The same full Borel carrier holds at every genuine landing end, with the
++actual restarted stage and stopped geometric history retained. -/
++theorem ae_landing_carrier {k : ℝ} {w : Word} (hk : 0 < k) (hw : w.ordered)
++    {s : Side} {v : ℝ} {E : Set (Word × (Curve × HField))} (hE : MeasurableSet E)
++    (hfull : ∀ u, u.ready → ∀ᵐ z ∂paired k u, (u,z) ∈ E) :
++    ∀ᵐ p ∂coupled k w, ∀ t : ℝ≥0, p.1.landingEnd w s v t →
++      ∃ K : DrivingHist w.left.length w.right.length, ∃ b : Stage,
++        histPrefix K = p.1.segment t ∧ histChart K = N37_3.lchart p.1.toDrive.realDriver t ∧
++        b.generated ∧ Continuous b.W ∧ b.W 0 = 0 ∧ b.life = p.1.life-t ∧
++        (∀ u : ℝ≥0, (u : ℝ≥0∞) < b.life → b.W u = p.1.W (t+u)-p.1.W t) ∧
++        b.path = p.1.liftedFuture t ∧
++        (p.1.reword w t,(b.path,p.1.active k p.2 t)) ∈ E := by
++  obtain ⟨ν,hπ⟩ := exists_canonCond (ρL := w.ρL) (ρR := w.ρR) hk hw
++  let π : Measure (XCode w.left.length w.right.length × LQGMetric.DistOn upperHalfPlaneOpens) := ν
++  haveI : IsProbabilityMeasure π := by unfold π; infer_instance
++  let P := liftμ.{0} π
++  let Ω := ULift.{0} (XCode w.left.length w.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
++  haveI : StandardBorelSpace Ω := standardBorel_lift _ _
++  haveI : IsProbabilityMeasure P := by unfold P liftμ; infer_instance
++  let W (t : ℝ≥0) (p : Ω) := Wl t p.1
++  let VL (i : Fin w.left.length) (t : ℝ≥0) (p : Ω) := cvL p.1.down i t
++  let VR (j : Fin w.right.length) (t : ℝ≥0) (p : Ω) := cvR p.1.down j t
++  let B (t : ℝ≥0) (p : Ω) := cb p.1.down t
++  let ζ (p : Ω) := cζ p.1.down
++  let Q := stageOfC w W VL VR ζ
++  let h : Ω → HField := fun p => p.2
++  have hC := isOptionalHullCoupling_canon hk hπ
++  have hX : IsMeasurableKilledDriving W VL VR ζ := InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1
++  let T (i : ℚ × ℕ) (ω : Ω) := landingStopN (Q ω) (i.1 : ℝ).toNNReal i.2
++  have hs (i : ℚ × ℕ) : IsStoppingTime (drivingFiltration P hX) fun ω => (T i ω : WithTop ℝ≥0) :=
++    isStoppingTime_landingStopN hk hw hC hX _ _
++  choose K hKm R hR using fun i => restart_identified_with_history hk hw hC hX (T i) (hs i)
++  have hGraph := ae_restart_carrier R hE hfull
++  have hA (ω : Ω) : Q ω = (canonPair w (ω.1.down,ω.2)).1 := by
++    unfold Q canonPair stageOfC stageN
++    congr 1
++  have hGen := ae_stageOfC_gen hk hw hC
++  have hGood := ae_good_stageOfC hk hC
++  have hlift : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, (Q ω).landingEnd w s v t →
++      ∃ K₀ : DrivingHist w.left.length w.right.length, ∃ b : Stage,
++        histPrefix K₀ = (Q ω).segment t ∧ histChart K₀ = N37_3.lchart (Q ω).toDrive.realDriver t ∧
++        b.generated ∧ Continuous b.W ∧ b.W 0 = 0 ∧ b.life = (Q ω).life-t ∧
++        (∀ u : ℝ≥0, (u : ℝ≥0∞) < b.life → b.W u = (Q ω).W (t+u)-(Q ω).W t) ∧
++        b.path = (Q ω).liftedFuture t ∧
++        ((Q ω).reword w t,(b.path,(Q ω).active k (h ω) t)) ∈ E := by
++    filter_upwards [ae_all_iff.2 hR,hGraph,hGen,hGood,hC.1.2.2.2.2] with ω hRω hGω hg hgood hp t ht
++    have hgen := generated_of_mem hg
++    obtain ⟨ht0,htalive,j,hj⟩ := exists_landing_stop_index hgen ht
++    have htζ : (t : ℝ≥0∞) < ζ ω := htalive
++    have hTe : T j ω = t := hj
++    obtain ⟨hK,hb,hbW,hb0,hbl,hshift,hRF,hRu,hRY⟩ :=
++      hRω j (hTe.symm ▸ ht0) (hTe.symm ▸ htζ)
++    let b := pvStage w W VL VR ζ (T j) ω
++    rw [hTe] at hbl hshift hRu hRY
++    have hp' : IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR (fun t => W t ω)
++        (fun i t => VL i t ω) (fun i t => VR i t ω) (fun t => B t ω) (ζ ω) := hp
++    have hprefix := histPrefix_eq (T := T j) hgen hp' hgood (hTe.symm ▸ ht0) (hTe.symm ▸ htζ)
++    have hchart := histChart_eq_stage (T := T j) hp' hgood (hTe.symm ▸ htζ)
++    rw [← hK,hTe] at hprefix hchart
++    have hpath := (N4_6Lifted.liftedFuture_eq hgen hb hg.1.1.1 hbW hg.1.2.1 hb0 ht0 htalive hbl hshift).symm
++    refine ⟨K j ω,b,hprefix,hchart,hb,hbW,hb0,hbl,hshift,hpath,?_⟩
++    have hready : ((Q ω).reword w t).ready := ready_reword_of_path hgood.2.1 htalive
++    have h := hGω j hRF (hRu.symm ▸ hready)
++    rw [hRu,hRY,← hpath] at h
++    exact h
++  refine ae_coupled_of_canon hk hw hπ ?_
++  have hLift := hlift
++  -- Change the lifted property into the corresponding canonical-pair event.
++  simp only [hA] at hLift
++  unfold P at hLift
++  rw [Exist.Param12.liftμ,Exist.Param12.measurableEmbedding_liftUp.ae_map_iff] at hLift
++  exact hLift
++
++end IGBlueprint.Lib.N62_4

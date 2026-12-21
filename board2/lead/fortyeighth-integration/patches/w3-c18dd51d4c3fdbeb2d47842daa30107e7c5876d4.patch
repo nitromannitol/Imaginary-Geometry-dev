@@ -1,0 +1,281 @@
+commit c18dd51d4c3fdbeb2d47842daa30107e7c5876d4
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 05:47:15 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 05:47:15 2026 -0500
+
+    Prove the ordinary stage reconstruction and shifted launch density inequality
+
+diff --git a/IGBlueprint/Lib/N29_4CanonicalTrace.lean b/IGBlueprint/Lib/N29_4CanonicalTrace.lean
+new file mode 100644
+index 00000000..a0b72344
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4CanonicalTrace.lean
+@@ -0,0 +1,65 @@
++import IGBlueprint.Lib.N29_4CanonicalStage
++import IGBlueprint.Lib.N29_4CollapseRead
++import InteractingSLE.Spec.Restart.RetLeafTraceBorel
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE
++
++/-- Generating-trace regularity is a measurable test on the canonical
++continuous reconstruction of a capacity driver. -/
++def canonicalGenerates (w : Word) : Set (ℝ≥0 → ℝ) :=
++  {W | (StageLaw.reg W) 0 = 0 ∧ IsGeneratingTrace (StageLaw.reg W) ⊤ (canonicalStage w W).η}
++
++theorem measurableSet_canonicalGenerates (w : Word) : MeasurableSet (canonicalGenerates w) := by
++  let f := fun (t : ℝ≥0) (W : ℝ≥0 → ℝ) => StageLaw.reg W t-StageLaw.reg W 0
++  have hr : Measurable (StageLaw.reg : (ℝ≥0 → ℝ) → ℝ≥0 → ℝ) :=
++    StageLaw.measurable_reg (X := fun t (W : ℝ≥0 → ℝ) => W t) fun t => measurable_pi_apply t
++  have hm (t : ℝ≥0) : Measurable (f t) := ((measurable_pi_apply (X := fun _ : ℝ≥0 => ℝ) t).comp hr).sub ((measurable_pi_apply (X := fun _ : ℝ≥0 => ℝ) 0).comp hr)
++  have hfc (W : ℝ≥0 → ℝ) : Continuous (f · W) := (StageLaw.continuous_reg W).sub continuous_const
++  have hz (W : ℝ≥0 → ℝ) : f 0 W = 0 := sub_self _
++  have hηm (t : ℝ≥0) : Measurable fun W => (canonicalStage w W).η t :=
++    (measurable_pi_apply t).comp (((comap_measurable (fun a : Stage => (a.toDrive,a.η,decide (Continuous a.η)))).snd.fst.comp (measurable_canonicalStage w)))
++  have hηc (W : ℝ≥0 → ℝ) : Continuous (canonicalStage w W).η := StageLaw.continuous_creg _
++  have hmeas := Restart.RetLeaf.measurableSet_isGeneratingTrace hm hfc hz (measurable_const : Measurable (fun _ : ℝ≥0 → ℝ => (⊤:ℝ≥0∞))) hηm hηc
++  have he : canonicalGenerates w = {W | StageLaw.reg W 0 = 0} ∩ {W | IsGeneratingTrace (f · W) ⊤ (canonicalStage w W).η} := by
++    ext W
++    change (StageLaw.reg W 0 = 0 ∧ IsGeneratingTrace (StageLaw.reg W) ⊤ _) ↔ _
++    simp only [mem_inter_iff,mem_setOf_eq]
++    refine and_congr_right fun h => ?_
++    have hf : (f · W) = StageLaw.reg W := funext fun t => by simp [f,h]
++    rw [hf]
++  rw [he]
++  exact (measurableSet_eq_fun ((measurable_pi_apply (X := fun _ : ℝ≥0 => ℝ) 0).comp hr) measurable_const).inter hmeas
++
++/-- The canonical reconstruction of the full reference driver generates
++its Loewner hulls almost surely. -/
++theorem ae_canonicalGenerates {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) {ν : Measure Drive}
++    (hν : ∀ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
++      (X : Ω → Drive) B, Evolves q w P F X B → P.map (fun x => (X x).killed w) = ν) :
++    ∀ᵐ W ∂ν.map Drive.W, W ∈ canonicalGenerates w := by
++  obtain ⟨e,Y,hR,hYm,hYlaw⟩ := Classical.epsilon_spec (StageLaw.exists_isStageLaw hq hw.1)
++  have htop := N61_1.life_eq_top_of_legal hw hR
++  obtain ⟨hYm',⟨F,B,hEv⟩,hG⟩ := hR
++  have htr := N2_1.ae_reciprocal_transports hEv
++  have h0 := hEv.2.2.2.2.2
++  rw [←hν _ _ _ _ _ _ hEv,AEMeasurable.map_map_of_aemeasurable measurable_driveW.aemeasurable
++    (N2_1.aemeasurable_killed hq hEv)]
++  refine (ae_map_iff (measurable_driveW.aemeasurable.comp_aemeasurable (N2_1.aemeasurable_killed hq hEv))
++    (measurableSet_canonicalGenerates w)).2 ?_
++  filter_upwards [hG,htop,htr,h0] with x hg ht ht' hpath
++  have hkill : ((Y x).toDrive.killed w).W = (Y x).W := by
++    funext t; simp [Drive.killed,ht]
++  change ((Y x).toDrive.killed w).W ∈ canonicalGenerates w
++  rw [hkill]
++  have hcan := canonicalStage_eq hg.1 ht hg.2 ht'.2 hpath.1
++  change (StageLaw.reg (Y x).W) 0 = 0 ∧ IsGeneratingTrace (StageLaw.reg (Y x).W) ⊤ (canonicalStage w (Y x).W).η
++  rw [StageLaw.reg_eq hg.1.1,hcan,←ht]
++  exact ⟨hpath.1,hg.2.1⟩
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4CollapseRead.lean b/IGBlueprint/Lib/N29_4CollapseRead.lean
+index 64fda116..8ba706d6 100644
+--- a/IGBlueprint/Lib/N29_4CollapseRead.lean
++++ b/IGBlueprint/Lib/N29_4CollapseRead.lean
+@@ -34,14 +34,14 @@ theorem new_boundary_of_fill_growth {A B : Set ℂ} (hA : IsCompact A) (hB : IsC
+ capacity clock, must agree at every physical time of nontrivial local
+ hull growth. -/
+ theorem collapse_of_hull_agreement {a : HalfPath} (ha : a.valid) {b : Stage}
+-    (hb : b.life = ⊤) (hgen : b.generated) (hinf : Tendsto a.cap atTop atTop)
++    (hb : b.life = ⊤) (hgen : IsGeneratingTrace b.W b.life b.η) (hinf : Tendsto a.cap atTop atTop)
+     (hEq : ∀ t, a.exterior t = H \ b.toDrive.hull (a.cap t)) : a.collapse b := by
+   refine ⟨hb,hinf,hEq,fun t ht => ?_⟩
+-  have hηc : Continuous b.η := continuousOn_univ.1 (by simpa [hb] using hgen.1.2.1)
++  have hηc : Continuous b.η := continuousOn_univ.1 (by simpa [hb] using hgen.2.1)
+   have hfill (t : ℝ≥0) : fillH (a.track t) = fillH (b.track (a.cap t)) := by
+     have h := hEq t
+     rw [exterior_eq_fill ha] at h
+-    have hg := hgen.1.2.2 (a.cap t) (by simp [hb])
++    have hg := hgen.2.2 (a.cap t) (by simp [hb])
+     have hg' : b.toDrive.hull (a.cap t) = fillH (b.track (a.cap t)) :=
+       (fillH_eq_iff_isFilling_of_isClosed (N29_3.isCompact_image hηc _).isBounded (N29_3.isCompact_image hηc _).isClosed (fun z hz => hz.1)).1 hg
+     rw [hg'] at h
+@@ -88,7 +88,7 @@ theorem collapse_of_hull_agreement {a : HalfPath} (ha : a.valid) {b : Stage}
+       rw [hfill s]
+       exact mem_fillH_of_mem_closure hz.1 (subset_closure ⟨v,⟨hv.1,h⟩,he⟩)
+   by_cases h0 : t = 0
+-  · subst t; rw [ha.2.1,(n29_3 a ha).2.1,hgen.1.1]
++  · subst t; rw [ha.2.1,(n29_3 a ha).2.1,hgen.1]
+   · apply eq_of_dist_eq_zero
+     apply le_antisymm _ dist_nonneg
+     apply le_of_forall_pos_le_add fun ε hε => ?_
+diff --git a/IGBlueprint/Lib/N29_4OrdinaryStage.lean b/IGBlueprint/Lib/N29_4OrdinaryStage.lean
+new file mode 100644
+index 00000000..d27c302c
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4OrdinaryStage.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N29_4CanonicalTrace
++import IGBlueprint.Lib.N29_4LocalWindowFamily
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Complex Metric
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.Ito
++
++/-- The ordinary driver is the generating driver of the requested
++stage law. This statement works with either source of the stopped first
++sine coefficient and bracket martingales. -/
++theorem ordinary_stage {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {X : Ω → HalfPath}
++    (hX : ∀ᵐ x ∂P, (X x).valid) (hA : ∀ t, Measurable[F t] fun x => (X x).η t)
++    {q : ℝ} (hq : 0 < q) {w : Word} (hw : w.legal) (b : ℝ)
++    {V : Ω → ℝ≥0 → ℝ}
++    (hd : ∀ᵐ x ∂P, (X x).driven (V x) ∧ ∀ t, V x t ∈ Icc ((X x).edge .left t) ((X x).edge .right t))
++    (hVa : ∀ t, ∃ v : Ω → ℝ, Measurable[usualAugmentation F P t] v ∧ (fun x => V x t) =ᵐ[P] v)
++    (hfirst : ∀ (R : ℝ), 0 < R → ∀ T : ℝ≥0,
++      ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime (usualAugmentation F P) τ ∧
++      (∀ x, τ x ≤ T) ∧ (∀ᵐ x ∂P, τ x = min ((exitTime (ball 0 R) (X x).η : ℝ≥0∞) : WithTop ℝ≥0) T) ∧
++      ∃ U Z : ℝ≥0 → Ω → ℝ, Martingale U (usualAugmentation F P) P ∧ Martingale Z (usualAugmentation F P) P ∧
++        ∀ᵐ x ∂P, ∀ t, U t x = -(Real.sqrt q)⁻¹*(2*readA (X x) w (cutAt τ t x) (V x (cutAt τ t x)) 0) ∧
++          Z t x = U t x^2-4*((X x).cap (cutAt τ t x) : ℝ)) :
++    ∃ Y : Ω → Stage, HasLawOn P Y (stageLaw q w) ∧
++      ∀ᵐ x ∂P, (X x).collapse (Y x) ∧ V x = (Y x).W ∘ (X x).cap := by
++  obtain ⟨ν,hν,hνc,hνlaw,hWin⟩ := ordinary_local_window_family hX hA hq hw b hd hVa hfirst
++  letI : IsProbabilityMeasure ν := hν
++  have hinf := infinite_capacity_of_local_window_family hX hA (hd.mono fun x hx => hx.1)
++    (hνc.mono fun a ha => ha.2) hWin
++  obtain ⟨W,hWm,hW⟩ := full_capacity_driver hX hA (hd.mono fun x hx => hx.1.2.1) hVa hinf
++  have hWlaw := full_driver_law hX hA hWm hW hinf hWin
++  let Y := fun x => canonicalStage w (W x)
++  have hY : HasLawOn P Y (stageLaw q w) := by
++    refine ⟨((measurable_canonicalStage w).comp hWm).aemeasurable,?_⟩
++    change P.map (canonicalStage w ∘ W) = _
++    rw [←Measure.map_map (measurable_canonicalStage w) hWm,hWlaw.2,canonical_stage_law hq hw hνlaw]
++  have hgen := ae_canonicalGenerates hq hw hνlaw
++  rw [←hWlaw.2] at hgen
++  have hgen' := ae_of_ae_map hWm.aemeasurable hgen
++  refine ⟨Y,hY,?_⟩
++  filter_upwards [hX,hd,hinf,hW,hgen'] with x hx hv hi hwc hg
++  have hYW : (Y x).W = W x := StageLaw.reg_eq hwc.1
++  have hgenY : IsGeneratingTrace (Y x).W (Y x).life (Y x).η := hg.2
++  have hYlife : (Y x).life = ⊤ := rfl
++  have hVY : V x = (Y x).W ∘ (X x).cap := by rw [hYW]; exact hwc.2
++  obtain ⟨v,hv',hmap⟩ := hv.1.2.2
++  have hsurj : Function.Surjective (X x).cap := fun u => by
++    obtain ⟨T,hT⟩ := eventually_atTop.1 (hi.eventually_ge_atTop u)
++    obtain ⟨t,_,ht⟩ := cap_range_Icc hx (hT T le_rfl)
++    exact ⟨t,ht⟩
++  have he : v = (Y x).W := by
++    funext u
++    obtain ⟨t,rfl⟩ := hsurj u
++    exact (congrFun hv' t).symm.trans (congrFun hVY t)
++  have hh (t : ℝ≥0) : (X x).exterior t = H \ (Y x).toDrive.hull ((X x).cap t) := by
++    rw [hmap,he]; rfl
++  exact ⟨collapse_of_hull_agreement hx hYlife hgenY hi hh,hVY⟩
++
++end IGBlueprint.Lib.N29_4
+diff --git a/IGBlueprint/Lib/N29_4ShiftSample.lean b/IGBlueprint/Lib/N29_4ShiftSample.lean
+new file mode 100644
+index 00000000..9ce36916
+--- /dev/null
++++ b/IGBlueprint/Lib/N29_4ShiftSample.lean
+@@ -0,0 +1,96 @@
++import IGBlueprint.Lib.N29_4StoppedForcePrimitive
++import IGBlueprint.Lib.N29_4ShiftSplit
++import IGBlueprint.Lib.N29_4SampleBounds
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory Finset
++open scoped NNReal ENNReal Classical
++
++namespace IGBlueprint.Lib.N29_4
++open IGBlueprint InteractingSLE InteractingSLE.MartChar InteractingSLE.Sec7.PocketTraversal
++open InteractingSLE.Sec7.PocketMartLife InteractingSLE.Sec7.PhaseSelFull
++
++/-- Signed force densities split into the cumulative weight at zero and
++bounded contributions from the separated marks. -/
++theorem shifted_density_drift {w : Word} (hw : w.legal) {p : ℝ} (hp : 0 < p)
++    (hsmall : ∀ s, 2+w.cum s 0 ∈ Ioc 0 (p/2)) {n : ℤ} (hn : n ≠ 0)
++    {W L R : ℝ} (hLW : L < W) (hWR : W < R)
++    {VL : Fin (w.left.length+1) → ℝ} {VR : Fin (w.right.length+1) → ℝ}
++    (hL : ∀ i, augX w .left i = 0 → VL i = L)
++    (hR : ∀ j, augX w .right j = 0 → VR j = R)
++    {δ A : ℝ} (hδ : 0 < δ)
++    (hsepL : ∀ i, augX w .left i ≠ 0 → δ ≤ W - VL i)
++    (hsepR : ∀ j, augX w .right j ≠ 0 → δ ≤ VR j - W)
++    (hA : (∑ i, |augRho w .left ((n:ℝ)*p) i|)+(∑ j, |augRho w .right ((n:ℝ)*p) j|) ≤ A)
++    (hb : A/δ*(R-L) ≤ p) :
++    let d := 2/(R-W)-2/(L-W)
++    let h := -(1/2:ℝ)*((∑ i, augRho w .left ((n:ℝ)*p) i*(2/(VL i-W)))+
++      ∑ j, augRho w .right ((n:ℝ)*p) j*(2/(VR j-W)))-2/(L-W)
++    if 0 < n then h-((W-L)/(R-L))*d ≤ -(p/8)*d
++      else (d-h)-(1-(W-L)/(R-L))*d ≤ -(p/8)*d := by
++  let ρL := augRho w .left ((n:ℝ)*p)
++  let ρR := augRho w .right ((n:ℝ)*p)
++  let gL := fun i => 2/(VL i-W)
++  let gR := fun j => 2/(VR j-W)
++  let bL := ∑ i, if augX w .left i = 0 then 0 else ρL i*gL i
++  let bR := ∑ j, if augX w .right j = 0 then 0 else ρR j*gR j
++  let b := -(1/2:ℝ)*(bL+bR)
++  have h0L : gL 0 = 2/(L-W) := congrArg (fun y : ℝ => 2/(y-W)) (hL 0 rfl)
++  have h0R : gR 0 = 2/(R-W) := congrArg (fun y : ℝ => 2/(y-W)) (hR 0 rfl)
++  have heL := augmented_zero_density_split w .left ((n:ℝ)*p) gL (fun i hi => by dsimp [gL]; rw [hL i hi,hL 0 rfl])
++  have heR := augmented_zero_density_split w .right ((n:ℝ)*p) gR (fun j hj => by dsimp [gR]; rw [hR j hj,hR 0 rfl])
++  have hbL : |bL| ≤ (∑ i, |ρL i|)*(2/δ) := by
++    unfold bL
++    refine (abs_sum_le_sum_abs _ _).trans ?_
++    rw [sum_mul]
++    apply sum_le_sum
++    intro i _
++    split_ifs with hi
++    · simp; positivity
++    · apply remote_term_bound hδ
++      rw [abs_of_nonpos (by linarith [hsepL i hi] : VL i-W ≤ 0)]
++      linarith [hsepL i hi]
++  have hbR : |bR| ≤ (∑ j, |ρR j|)*(2/δ) := by
++    unfold bR
++    refine (abs_sum_le_sum_abs _ _).trans ?_
++    rw [sum_mul]
++    apply sum_le_sum
++    intro j _
++    split_ifs with hj
++    · simp; positivity
++    · apply remote_term_bound hδ
++      rw [abs_of_nonneg (by linarith [hsepR j hj] : 0 ≤ VR j-W)]
++      exact hsepR j hj
++  have hbb : |b| ≤ A/δ := by
++    unfold b
++    rw [abs_mul,abs_of_nonpos (by norm_num : -(1/2:ℝ) ≤ 0),neg_neg]
++    refine (mul_le_mul_of_nonneg_left (abs_add_le _ _) (by norm_num)).trans ?_
++    refine (mul_le_mul_of_nonneg_left (add_le_add hbL hbR) (by norm_num)).trans ?_
++    have hh := mul_le_mul_of_nonneg_right hA (by positivity : 0 ≤ 2/δ)
++    calc
++      _ = (1/2:ℝ)*(((∑ i, |ρL i|)+(∑ j, |ρR j|))*(2/δ)) := by ring
++      _ ≤ (1/2:ℝ)*(A*(2/δ)) := mul_le_mul_of_nonneg_left hh (by norm_num)
++      _ = A/δ := by ring
++  have hb' : |b| *(R-L) ≤ p := (mul_le_mul_of_nonneg_right hbb (sub_nonneg.2 (hLW.le.trans hWR.le))).trans hb
++  have hj := jacobi_physical_drift hp (hsmall .left) (hsmall .right) hLW hWR hb' hn
++  change (if 0 < n then -(1/2:ℝ)*((∑ i, ρL i*gL i)+(∑ j, ρR j*gR j))-2/(L-W)-
++      ((W-L)/(R-L))*(2/(R-W)-2/(L-W)) ≤ -(p/8)*(2/(R-W)-2/(L-W)) else _)
++  have he : -(1/2:ℝ)*((∑ i, ρL i*gL i)+(∑ j, ρR j*gR j))-2/(L-W) =
++      (2+w.cum .left 0-(n:ℝ)*p)/(W-L)-(w.cum .right 0+(n:ℝ)*p)/(R-W)+b := by
++    dsimp [ρL,ρR]
++    rw [heL,heR]
++    change -(1/2:ℝ)*(((Side.left.sign*((n:ℝ)*p)+w.cum .left 0)*gL 0+bL)+
++      ((Side.right.sign*((n:ℝ)*p)+w.cum .right 0)*gR 0+bR))-2/(L-W) = _
++    rw [h0L,h0R]
++    unfold b
++    simp only [Side.sign]
++    field_simp [(sub_pos.2 hLW).ne',(sub_neg.2 hLW).ne,(sub_pos.2 hWR).ne']
++    ring
++  have hd : 2/(R-W)-2/(L-W) = 2/(R-W)+2/(W-L) := by
++    field_simp [(sub_pos.2 hLW).ne',(sub_neg.2 hLW).ne,(sub_pos.2 hWR).ne']
++    ring
++  split_ifs at hj ⊢ <;> rw [he,hd] <;> exact hj
++
++end IGBlueprint.Lib.N29_4

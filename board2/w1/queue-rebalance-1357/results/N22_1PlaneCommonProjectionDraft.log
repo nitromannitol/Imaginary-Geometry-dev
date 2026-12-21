@@ -1,0 +1,66 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionDraft.lean:23:30: error(lean.unknownIdentifier): Unknown identifier `nbhdO`
+
+Note: It is not possible to treat `nbhdO` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionDraft.lean:27:23: error(lean.unknownIdentifier): Unknown identifier `nbhdO`
+
+Note: It is not possible to treat `nbhdO` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionDraft.lean:40:58: error(lean.unknownIdentifier): Unknown identifier `testIncl`
+
+Note: It is not possible to treat `testIncl` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionDraft.lean:41:39: error(lean.unknownIdentifier): Unknown identifier `testIncl`
+
+Note: It is not possible to treat `testIncl` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionDraft.lean:43:39: error(lean.unknownIdentifier): Unknown identifier `testIncl`
+
+Note: It is not possible to treat `testIncl` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionDraft.lean:44:12: error(lean.unknownIdentifier): Unknown identifier `zbAdmissible_mono`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PlaneCommonProjectionDraft.lean:43:95: error: unsolved goals
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+V D A B C Y : Window
+hVne : (points V).Nonempty
+hV : ZBAdmissible V
+hD : ZBAdmissible D
+hAne : (points A).Nonempty
+hAD : A ≤ D
+hBA : B ≤ A
+hYA : Y ≤ A
+hBC : Disjoint (points B) (points C)
+ε : ℝ
+hε : 0 < ε
+hY : sorry ⊆ points Y
+Z : Set ℂ
+hZ : Disjoint (points V) Z
+α : PlaneTest
+hα : mass α = 1
+hαY : tsupport ⇑α ⊆ points Y
+hαV : Disjoint (tsupport ⇑α) (points V)
+hαO : tsupport ⇑α ⊆ sorry
+ψ θ : ℂ → ℝ
+hψ : smooth ψ
+hθ : smooth θ
+hψK : HasCompactSupport (fderiv ℝ ψ)
+hθK : HasCompactSupport (fderiv ℝ θ)
+hψB : tsupport ψ ⊆ points B
+hθC : tsupport θ ⊆ points C
+hψb : ∀ (z : ℂ), |ψ z| ≤ 1
+hθb : ∀ (z : ℂ), |θ z| ≤ 1
+hcut : (tsupport fun z => 1 - ψ z - θ z) ⊆ Z
+hcutY : Z ⊆ points Y
+φ : PlaneTest
+hφC : Disjoint (tsupport ⇑φ) (points C)
+hαC : Disjoint (tsupport ⇑α) (points (V ⊓ C))
+⊢ ∃ χ w v,
+    (∀ (n : ℕ), mass (χ n) = mass φ) ∧
+      w ∈ gaussSpace (pairProc h) ⋯ ∧
+        w ∈ (germSpan ⋯ (points Y))ᗮ ∧
+          v ∈ collarNull D (points Y) ∧
+            v ∈ supportedEnergy D (points B) ∧
+              ‖w‖ = ‖v‖ ∧
+                Tendsto (fun n => MemLp.toLp (pairProc h (pinZeroTest α hα sorry)) ⋯) atTop
+                    (𝓝 (MemLp.toLp (pairProc h (pinZeroTest α hα φ)) ⋯ - w)) ∧
+                  Tendsto (fun n => ambientVector D sorry) atTop (𝓝 (ambientVector D φ - v))

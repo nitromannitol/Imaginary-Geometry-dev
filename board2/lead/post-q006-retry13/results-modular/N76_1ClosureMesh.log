@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N76_1ClosureMesh.closure_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ClosureMesh.curve_width_dist' depends on axioms: [propext, Classical.choice, Quot.sound]

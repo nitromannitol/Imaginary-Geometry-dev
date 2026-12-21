@@ -1,0 +1,20 @@
+module	declaration	axioms	status
+IGBlueprint.Lib.N21_3ForcePatch	IGBlueprint.Lib.N21_3.clipTime	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3ForcePatch	IGBlueprint.Lib.N21_3.clipTime_mem	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3ForcePatch	IGBlueprint.Lib.N21_3.clipTime_eq	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3ForcePatch	IGBlueprint.Lib.N21_3.continuous_clipTime	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3ForcePatch	IGBlueprint.Lib.N21_3.force_integral_of_endpoint	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N21_3ForceActual	IGBlueprint.Lib.N21_3.exists_actual_force_equation	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Contraction	IGBlueprint.Lib.N35_2.passive_gap_of_global	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Contraction	IGBlueprint.Lib.N35_2.gap_contraction_of_global	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Contraction	IGBlueprint.Lib.N35_2.ordered_gap_separation_antitone	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Contraction	IGBlueprint.Lib.N35_2.last_gap_equation	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Legal	IGBlueprint.Lib.N35_2.legal_atCut	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Legal	IGBlueprint.Lib.N35_2.legal_not_killed	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Legal	IGBlueprint.Lib.N35_2.life_top_of_legal	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N35_2Legal	IGBlueprint.Lib.N35_2.legal_radial_global	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ReferenceStageDilation	IGBlueprint.Lib.N4_1.reword_sdil_eq	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ReferenceDilationMean	IGBlueprint.Lib.N4_1.reference_sdil_mean	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ReferencePairMean	IGBlueprint.Lib.N4_1.reference_pair_mean_same_prefix	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ProtectedCenteredMean	IGBlueprint.Lib.N4_1.centeredMeanDiscrepancy	propext, Classical.choice, Quot.sound	strict
+IGBlueprint.Lib.N4_1ProtectedCenteredMean	IGBlueprint.Lib.N4_1.ProtectedChartGeometry.centered_terminal_mean_limit	propext, Classical.choice, Quot.sound	strict

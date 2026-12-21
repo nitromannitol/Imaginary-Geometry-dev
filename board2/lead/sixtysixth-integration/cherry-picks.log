@@ -1,0 +1,103 @@
+[ig-lead b8c16582] Prove grounded mean comparison and common residual support
+ Date: Sun Dec 20 15:32:59 2026 -0500
+ 3 files changed, 191 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1GroundedMeanLimit.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ProjectionResidualSupport.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ReverseGroundedMean.lean
+[ig-lead 3b43c0e5] Transfer completed stochastic characters and conditional kernels
+ Date: Sun Dec 20 15:33:00 2026 -0500
+ 3 files changed, 180 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ComplCharTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenSigmaPull.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RealInnovationRead.lean
+[ig-lead cda5f006] Prove the full retained seam with separated collar anchors
+ Date: Sun Dec 20 15:36:59 2026 -0500
+ 3 files changed, 277 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1BaselineScalarReader.lean
+ create mode 100644 IGBlueprint/Lib/N22_1FullSeamScalar.lean
+[ig-lead cec2b9cb] Identify the stopped covariance clock and exterior mean limits
+ Date: Sun Dec 20 15:37:00 2026 -0500
+ 3 files changed, 163 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorPredictor.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GroundedMeanReplateau.lean
+ create mode 100644 IGBlueprint/Lib/N22_1StoppedModeClock.lean
+[ig-lead d6a5fbe6] Prove actual killed-field inner and proper exterior comparisons
+ Date: Sun Dec 20 15:40:53 2026 -0500
+ 3 files changed, 275 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorMeanPinLimit.lean
+ create mode 100644 IGBlueprint/Lib/N22_1InnerKilledScalar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1OuterProperRetained.lean
+[ig-lead fa5a67f6] Identify exterior disintegrations and full stopped twisted means
+ Date: Sun Dec 20 15:40:54 2026 -0500
+ 4 files changed, 233 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ExteriorGivenCollar.lean
+ create mode 100644 IGBlueprint/Lib/N22_1GivenResampleMarginal.lean
+ create mode 100644 IGBlueprint/Lib/N22_1PlaneTwistStopped.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SplitRetainedExterior.lean
+[ig-lead 50f78ab2] Prove harmonic grounded means and recover completed real innovation paths
+ Date: Sun Dec 20 15:48:49 2026 -0500
+ 4 files changed, 270 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1GroundedHarmonic.lean
+ create mode 100644 IGBlueprint/Lib/N22_1RealInnovationRecover.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamCollarData.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamCutoffs.lean
+[ig-lead 5e4b7f4e] Construct exterior readers for the actual retained-field laws
+ Date: Sun Dec 20 15:48:50 2026 -0500
+ 3 files changed, 225 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1OuterPlaneRetained.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamProperOutside.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamPushReaders.lean
+[ig-lead 5ce2b0d8] Realize proper Gaussian laws with common independent collar references
+ Date: Sun Dec 20 15:48:52 2026 -0500
+ 3 files changed, 147 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1ProperBaselineModel.lean
+ create mode 100644 IGBlueprint/Lib/N22_1ProperKilledModel.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SeamLawReferences.lean
+[ig-lead f5de0d78] Construct actual adjacent flow pairs and reduce their rectangle to holder reads
+ Date: Sun Dec 20 15:42:20 2026 -0500
+ 2 files changed, 189 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ActualPair.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ActualRectangle.lean
+[ig-lead 6ca453f0] Prove the node 6.3 interval comparison for one left block of marks marched across a gap, by successive node 6.1 box comparisons.
+ Date: Sun Dec 20 15:35:02 2026 -0500
+ 1 file changed, 403 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Interval.lean
+[ig-lead fa3ad9fc] Collapse the left marks of an interval of a node 6.3 word onto its outermost mark, keeping the chord law up to equivalence off the strip.
+ Date: Sun Dec 20 15:43:43 2026 -0500
+ 1 file changed, 201 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Collapse.lean
+[ig-lead ffffe039] Identify a node 6.3 word whose interval marks carry zero total weight with the adjacent chord, up to equivalence off the strip.
+ Date: Sun Dec 20 15:51:11 2026 -0500
+ 1 file changed, 189 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_3Adjacent.lean
+[ig-lead 17b4fc48] Prove that first-visit cuts at closed sets commute with sphere maps continuous and injective on a compact set.
+ Date: Sun Dec 20 15:31:54 2026 -0500
+ 1 file changed, 41 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntThrough.lean
+[ig-lead 25fa6e58] Prove that near an interior tip a simple stage first hits the image of a closed rational disk at a positive time before the tip.
+ Date: Sun Dec 20 15:33:32 2026 -0500
+ 1 file changed, 127 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntFresh.lean
+[ig-lead 6373cb6d] Prove that a stage segment read through a locally injective map as another segment gives the matched first-visit cut with matched tips.
+ Date: Sun Dec 20 15:33:32 2026 -0500
+ 1 file changed, 83 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntMatch.lean
+[ig-lead 1d830dfb] Prove that two equal bank pieces passing through the images of one closed cap point have equal nontrivial pieces after that contact.
+ Date: Sun Dec 20 15:44:09 2026 -0500
+ 1 file changed, 50 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntTail.lean
+[ig-lead 139fa03c] Record that the fresh interior cut disk contains the stop point.
+ Date: Sun Dec 20 15:46:46 2026 -0500
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+[ig-lead 07d5d0d2] Prove the interior observation interval from a fresh cut past the stop and the matched track between matched cuts.
+ Date: Sun Dec 20 15:46:46 2026 -0500
+ 1 file changed, 160 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntObs.lean
+[ig-lead edb0ed36] Prove that interior samples read from equal fields with segments matched up to an interior stop have equal nontrivial bank pieces past the stop.
+ Date: Sun Dec 20 15:49:27 2026 -0500
+ 1 file changed, 264 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntExtend.lean
+[ig-lead edf4948f] Prove that a read prefix agreement with its tip inside a fitting cap extends past the tip for interior samples from equal fields.
+ Date: Sun Dec 20 15:49:27 2026 -0500
+ 1 file changed, 92 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N6_4IntNext.lean

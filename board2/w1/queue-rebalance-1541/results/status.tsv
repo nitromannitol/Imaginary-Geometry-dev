@@ -1,0 +1,12 @@
+ActualGroup	PASS
+Audit-N22_1GroundedHarmonic	PASS
+Audit-N22_1RealInnovationRecover	PASS
+Audit-N22_1SeamCollarData	PASS
+Audit-N22_1SeamCutoffs	PASS
+N22_1OuterPlaneRetainedPinnedDraft	PASS
+N22_1SeamPushReadersNamesDraft	PASS
+N22_1SeamInsideReadersDraft	FAIL
+N22_1SeamProperOutsideDraft	PASS
+N22_1ProperKilledModelDraft	PASS
+N22_1ProperBaselineModelDraft	PASS
+N22_1SeamLawReferencesDraft	PASS

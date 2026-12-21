@@ -1,0 +1,342 @@
+commit 2ab5a0af6033ed62d5c4e36edb8d54788ac3d567
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 16:58:23 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 16:58:23 2026 -0500
+
+    Construct the smooth positive intermediate density and exact axis extension
+
+diff --git a/IGBlueprint/Lib/N3_2ZhanAxis.lean b/IGBlueprint/Lib/N3_2ZhanAxis.lean
+new file mode 100644
+index 0000000..8ce65c6
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanAxis.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N3_2ZhanV
++import Mathlib.Analysis.SpecialFunctions.Pow.Real
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The normalized hypergeometric factor has its prescribed unit value at
++zero cross-ratio (including zero force). -/
++theorem intermediateU_zero {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) : intermediateU k ρ 0=1 := by
++  by_cases h : ρ=0
++  · simp [intermediateU,h]
++  · have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    rw [intermediateU,if_neg h]
++    exact div_self (eulerIntegral_pos ha hq (by norm_num)).ne'
++
++/-- After replacing the two zero seed gaps by divided differences,
++Zhan's extended density (4.37) cancels exactly on an axis. Here g is the
++remote force gap, d the force-force gap, and A the chart derivative. -/
++theorem intermediate_density_axis {k ρ g d A : ℝ} (hk : 0<k) (hg : 0<g) (hd : 0<d) (hA : 0<A) :
++    let α := (6-k)/(2*k)
++    let τ := (ρ+2)*(k-6-ρ)/(2*k)
++    let δ := -ρ*(k-4-ρ)/(4*k)
++    g^(-(k-6-ρ)/k)*d^(-ρ*(k-6-ρ)/(2*k))*A^(τ/2)*
++      (A/d^2)^δ*(d*g)^(-ρ/k)*(A/g^2)^α*A^(ρ/k)=1 := by
++  dsimp only
++  have hd2 : 0<d^2 := by positivity
++  have hg2 : 0<g^2 := by positivity
++  rw [Real.rpow_def_of_pos hg,Real.rpow_def_of_pos hd,Real.rpow_def_of_pos hA,
++    Real.rpow_def_of_pos (div_pos hA hd2),Real.rpow_def_of_pos (mul_pos hd hg),
++    Real.rpow_def_of_pos (div_pos hA hg2),Real.rpow_def_of_pos hA]
++  rw [Real.log_div hA.ne' hd2.ne',Real.log_pow,Real.log_mul hd.ne' hg.ne',Real.log_div hA.ne' hg2.ne',Real.log_pow]
++  simp only [←Real.exp_add]
++  rw [←Real.exp_zero]
++  congr 1
++  field_simp [hk.ne']
++  ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanDensity.lean b/IGBlueprint/Lib/N3_2ZhanDensity.lean
+new file mode 100644
+index 0000000..83dc2f2
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanDensity.lean
+@@ -0,0 +1,83 @@
++import IGBlueprint.Lib.N3_2ZhanAxis
++import IGBlueprint.Lib.N3_2ZhanVDeriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The cross-ratio of the four ordered real coordinates in (4.27).
++It is in the half-open unit interval even on an axis. -/
++theorem intermediate_crossRatio_bounds {a b c d : ℝ} (hab : a≤b) (hbc : b<c) (hcd : c≤d) :
++    ((b-a)*(d-c))/((c-a)*(d-b))∈Ico (0:ℝ) 1 := by
++  have hca : 0<c-a := sub_pos.mpr (hab.trans_lt hbc)
++  have hdb : 0<d-b := sub_pos.mpr (hbc.trans_le hcd)
++  refine ⟨div_nonneg (mul_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr hcd)) (mul_pos hca hdb).le,?_⟩
++  apply (div_lt_one (mul_pos hca hdb)).2
++  have he : (c-a)*(d-b)-(b-a)*(d-c)=(c-b)*(d-a) := by ring
++  have hp := mul_pos (sub_pos.mpr hbc) (sub_pos.mpr (hab.trans_lt (hbc.trans_le hcd)))
++  linarith
++
++/-- The actual one-coordinate density factor (4.10). -/
++def intermediateOneFactor (k ρ a b c D : ℝ) : ℝ :=
++    a^(-ρ/k)*b^(-(k-6-ρ)/k)*c^(-ρ*(k-6-ρ)/(2*k))*D^((ρ+2)*(k-6-ρ)/(4*k))
++
++/-- The extended factor (4.36) has no singular seed-gap term. -/
++def intermediateOneFactorExt (k ρ b c D : ℝ) : ℝ :=
++    b^(-(k-6-ρ)/k)*c^(-ρ*(k-6-ρ)/(2*k))*D^((ρ+2)*(k-6-ρ)/(4*k))
++
++/-- The scalar density (4.34) on the positive-time region, with the actual
++Euler factor V. -/
++def intermediateDensity (k ρ s r₁ r₂ D R N F : ℝ) : ℝ :=
++    s^((ρ+2)*(k-6-ρ)/(2*k))*r₁*r₂*D^(-ρ*(k-4-ρ)/(4*k))*intermediateV k ρ R*
++      N^((6-k)/(2*k))*F^(-(8-3*k)*(6-k)/(2*k))
++
++/-- The continuous extension (4.37–4.38) after cancellation of the seed
++gaps. E is the product of the two nonzero cross-gaps. -/
++def intermediateDensityExt (k ρ s r₁ r₂ D R N F E L₁ L₂ : ℝ) : ℝ :=
++    s^((ρ+2)*(k-6-ρ)/(2*k))*r₁*r₂*D^(-ρ*(k-4-ρ)/(4*k))*E^(-ρ/k)*intermediateU k ρ R*
++      N^((6-k)/(2*k))*F^(-(8-3*k)*(6-k)/(2*k))*L₁^(ρ/k)*L₂^(ρ/k)
++
++/-- The extended density is strictly positive throughout the protected
++cross-ratio region, including zero own times. -/
++theorem intermediateDensityExt_pos {k ρ s r₁ r₂ D R N F E L₁ L₂ : ℝ}
++    (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) (hs : 0<s) (h₁ : 0<r₁) (h₂ : 0<r₂)
++    (hD : 0<D) (hR : R∈Icc (0:ℝ) 1) (hN : 0<N) (hF : 0<F) (hE : 0<E)
++    (hL₁ : 0<L₁) (hL₂ : 0<L₂) : 0 < intermediateDensityExt k ρ s r₁ r₂ D R N F E L₁ L₂ := by
++  unfold intermediateDensityExt
++  have hU := intermediateU_pos hk hk4 hρ hR
++  positivity
++
++/-- The positive-time singular and extended expressions coincide exactly
++when the two seed gaps are related to their images by divided differences. -/
++theorem intermediateDensity_eq_ext {k ρ s r₁ r₂ D N F E g₁ g₂ L₁ L₂ : ℝ}
++    (hE : 0<E) (hg₁ : 0<g₁) (hg₂ : 0<g₂) (hL₁ : 0<L₁) (hL₂ : 0<L₂) :
++    intermediateDensity k ρ s (g₁^(-ρ/k)*r₁) (g₂^(-ρ/k)*r₂) D ((g₁*L₁)*(g₂*L₂)/E) N F=
++      intermediateDensityExt k ρ s r₁ r₂ D ((g₁*L₁)*(g₂*L₂)/E) N F E L₁ L₂ := by
++  unfold intermediateDensity intermediateDensityExt intermediateV
++  have hpow : (((g₁*L₁)*(g₂*L₂))/E)^(ρ/k)=
++      g₁^(ρ/k)*L₁^(ρ/k)*g₂^(ρ/k)*L₂^(ρ/k)*E^(-ρ/k) := by
++    rw [Real.div_rpow (by positivity) hE.le,Real.mul_rpow (by positivity) (by positivity),
++      Real.mul_rpow hg₁.le hL₁.le,Real.mul_rpow hg₂.le hL₂.le,neg_div,Real.rpow_neg hE.le]
++    ring
++  rw [hpow]
++  simp only [neg_div,Real.rpow_neg hg₁.le,Real.rpow_neg hg₂.le]
++  field_simp [(Real.rpow_pos_of_pos hg₁ (ρ/k)).ne',(Real.rpow_pos_of_pos hg₂ (ρ/k)).ne']
++
++/-- The Itô drift of the one-coordinate factor (4.11), after inserting the
++original one-coordinate force drift and the two ordinary gap equations.
++The variables X,Y are signed gaps from driver to seed and remote mark. -/
++theorem intermediateOneFactor_ito_algebra {k ρ X Y : ℝ} (hk : k≠0) (hX : X≠0) (hY : Y≠0) :
++    let a := -ρ/k
++    let b := -(k-6-ρ)/k
++    let c := -ρ*(k-6-ρ)/(2*k)
++    let d := (ρ+2)*(k-6-ρ)/(4*k)
++    let l := ρ/X+(k-6-ρ)/Y
++    a*(l/X+(2-k/2)/X^2)+b*(l/Y+(2-k/2)/Y^2)+c*(-2/(X*Y))+d*(-2/Y^2)+
++      k/2*(a/X+b/Y)^2=ρ*(k-4-ρ)/(2*k*X^2) := by
++  dsimp only
++  field_simp [hk,hX,hY]
++  ring
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanSmooth.lean b/IGBlueprint/Lib/N3_2ZhanSmooth.lean
+new file mode 100644
+index 0000000..9ecb89a
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanSmooth.lean
+@@ -0,0 +1,71 @@
++import IGBlueprint.Lib.N3_2ZhanDensity
++import Mathlib.Analysis.Calculus.ContDiff.Deriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped ContDiff
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- Every power moment is smooth in the subunit interval. The induction
++reuses the same beta-integrability bound for multiplication by t. -/
++theorem eulerMoment_contDiffOn {g : ℝ→ℝ} (hg : Measurable g)
++    (hi : IntegrableOn g (Ioo (0:ℝ) 1)) (p : ℝ) :
++    ContDiffOn ℝ ∞ (eulerMoment g p) (Ioo (-1:ℝ) 1) := by
++  apply contDiffOn_infty.2
++  intro n
++  induction n generalizing g p with
++  | zero =>
++    rw [Nat.cast_zero,contDiffOn_zero]
++    exact fun x hx=>(hasDerivAt_eulerMoment hg hi hx).continuousAt.continuousWithinAt
++  | succ n IH =>
++    rw [Nat.cast_succ,contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioo]
++    refine ⟨fun x hx=>(hasDerivAt_eulerMoment hg hi hx).differentiableAt.differentiableWithinAt,by simp,?_⟩
++    have hc : ContDiffOn ℝ (n:ℕ∞ω) (fun _ : ℝ=>-p) (Ioo (-1:ℝ) 1) := contDiffOn_const
++    have h := hc.mul (IH (hg.mul measurable_id) (integrable_weight_mul_id hg hi) (p-1))
++    exact h.congr fun x hx=>(hasDerivAt_eulerMoment hg hi hx).deriv
++
++/-- The Euler continuation through zero cross-ratio remains positive on
++(-1,1), including the values reached by small variations of a seed. -/
++theorem eulerIntegral_pos_subunit {a q x : ℝ} (ha : 0<a) (hq : 0<q) (hx : x∈Ioo (-1:ℝ) 1) :
++    0<eulerIntegral a q x := by
++  have hm : Measurable (eulerWeight a q) := by unfold eulerWeight; fun_prop
++  have hi := integrable_power_moment hm (integrable_eulerWeight ha (by linarith : -1<q)) (p:=q) hx
++  have hp (t : ℝ) (ht : t∈Ioo (0:ℝ) 1) : 0<eulerWeight a q t*(1-x*t)^q := by
++    have hxt := mul_le_mul_of_nonneg_right hx.2.le ht.1.le
++    exact mul_pos (mul_pos (Real.rpow_pos_of_pos ht.1 _) (Real.rpow_pos_of_pos (by linarith [ht.2]) _))
++      (Real.rpow_pos_of_pos (by linarith [ht.2]) _)
++  apply (setIntegral_pos_iff_support_of_nonneg_ae (f:=fun t=>eulerWeight a q t*(1-x*t)^q) ?_ hi).2
++  · have he : Function.support (fun t=>eulerWeight a q t*(1-x*t)^q) ∩ Ioo (0:ℝ) 1 = Ioo 0 1 :=
++      Subset.antisymm inter_subset_right fun t ht=>⟨(hp t ht).ne',ht⟩
++    rw [he,Real.volume_Ioo]; norm_num
++  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++    exact (hp t ht).le
++
++/-- The actual intermediate Euler factor extends smoothly across the
++zero cross-ratio axes and is positive in an open neighborhood there. -/
++theorem intermediateU_smooth_positive {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) :
++    ContDiffOn ℝ ∞ (intermediateU k ρ) (Ioo (-1:ℝ) 1) ∧
++      ∀ x∈Ioo (-1:ℝ) 1,0 < intermediateU k ρ x := by
++  by_cases h : ρ=0
++  · have he : intermediateU k ρ=fun _=>1 := by funext x; simp [intermediateU,h]
++    rw [he]; exact ⟨contDiffOn_const,fun _ _=>zero_lt_one⟩
++  · have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    have he : intermediateU k ρ=eulerHyp (2*ρ/k) (4/k-1) := by funext x; simp [intermediateU,h]
++    rw [he]
++    have hm : Measurable (eulerWeight (2*ρ/k) (4/k-1)) := by unfold eulerWeight; fun_prop
++    let I := eulerIntegral (2*ρ/k) (4/k-1)
++    have hi : ContDiffOn ℝ ∞ I (Ioo (-1:ℝ) 1) :=
++      eulerMoment_contDiffOn hm (integrable_eulerWeight ha (by linarith : -1<4/k-1)) _
++    refine ⟨hi.div_const _,fun x hx=>div_pos (eulerIntegral_pos_subunit ha hq hx) (eulerIntegral_pos ha hq (by norm_num))⟩
++
++/-- The logarithm of the actual Euler factor is smooth on the entire
++subunit interval, for the protected density's differentiations. -/
++theorem intermediateU_log_smooth {k ρ : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ) :
++    ContDiffOn ℝ ∞ (fun x=>Real.log (intermediateU k ρ x)) (Ioo (-1:ℝ) 1) := by
++  obtain ⟨h₁,h₂⟩ := intermediateU_smooth_positive hk hk4 hρ
++  exact h₁.log fun x hx=>(h₂ x hx).ne'
++
++end IGBlueprint.Lib.N3_2
+diff --git a/IGBlueprint/Lib/N3_2ZhanVDeriv.lean b/IGBlueprint/Lib/N3_2ZhanVDeriv.lean
+new file mode 100644
+index 0000000..efbedba
+--- /dev/null
++++ b/IGBlueprint/Lib/N3_2ZhanVDeriv.lean
+@@ -0,0 +1,114 @@
++import IGBlueprint.Lib.N3_2ZhanV
++import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++
++namespace IGBlueprint.Lib.N3_2
++
++/-- The positive Euler factor is twice differentiable on the open
++cross-ratio interval. -/
++theorem intermediateU_differentiable {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hx : x∈Ioo (0:ℝ) 1) : DifferentiableAt ℝ (intermediateU k ρ) x ∧
++      DifferentiableAt ℝ (deriv (intermediateU k ρ)) x := by
++  by_cases h : ρ=0
++  · have he : intermediateU k ρ=fun _=>1 := by funext x; simp [intermediateU,h]
++    rw [he]
++    simp
++  · have ha : 0<2*ρ/k := div_pos (mul_pos (by norm_num) (lt_of_le_of_ne hρ (Ne.symm h))) hk
++    have hq : 0<4/k-1 := sub_pos.mpr ((lt_div_iff₀ hk).2 (by linarith))
++    have he : intermediateU k ρ=eulerHyp (2*ρ/k) (4/k-1) := by funext x; simp [intermediateU,h]
++    rw [he]
++    let a := 2*ρ/k
++    let q := 4/k-1
++    let C := eulerIntegral a q 0
++    have hd (t : ℝ) (ht : t∈Ioo (-1:ℝ) 1) : deriv (eulerHyp a q) t=deriv (eulerIntegral a q) t/C :=
++      ((hasDerivAt_eulerIntegral ha hq ht).div_const C).deriv.trans
++        (congrArg (fun z=>z/C) (hasDerivAt_eulerIntegral ha hq ht).deriv.symm)
++    have hx' : x∈Ioo (-1:ℝ) 1 := ⟨by linarith [hx.1],hx.2⟩
++    refine ⟨((hasDerivAt_eulerIntegral ha hq hx').div_const C).differentiableAt,?_⟩
++    exact (((hasDerivAt_eulerIntegral_deriv ha hq hx').div_const C).congr_of_eventuallyEq (by
++      filter_upwards [isOpen_Ioo.mem_nhds hx'] with t ht; exact hd t ht)).differentiableAt
++
++/-- The function V is positive before a cross-ratio collision. -/
++theorem intermediateV_pos {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hx : x∈Ioo (0:ℝ) 1) : 0 < intermediateV k ρ x :=
++  mul_pos (Real.rpow_pos_of_pos hx.1 _) (intermediateU_pos hk hk4 hρ (Ioo_subset_Icc_self hx))
++
++/-- The first and second derivatives of V, with its actual Euler factor. -/
++theorem intermediateV_derivatives {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hx : x∈Ioo (0:ℝ) 1) :
++    let p := ρ/k
++    let U := intermediateU k ρ
++    deriv (intermediateV k ρ) x=p*x^(p-1)*U x+x^p*deriv U x ∧
++    deriv (deriv (intermediateV k ρ)) x=p*(p-1)*x^(p-2)*U x+2*p*x^(p-1)*deriv U x+x^p*deriv (deriv U) x := by
++  dsimp only
++  let p := ρ/k
++  let U := intermediateU k ρ
++  have hd (z : ℝ) (hz : z∈Ioo (0:ℝ) 1) :
++      deriv (intermediateV k ρ) z=p*z^(p-1)*U z+z^p*deriv U z := by
++    exact ((Real.hasDerivAt_rpow_const (p:=p) (Or.inl hz.1.ne')).mul
++      (intermediateU_differentiable hk hk4 hρ hz).1.hasDerivAt).deriv
++  refine ⟨hd x hx,?_⟩
++  obtain ⟨hU,hU'⟩ := intermediateU_differentiable hk hk4 hρ hx
++  have h₁ := ((Real.hasDerivAt_rpow_const (p:=p-1) (Or.inl hx.1.ne')).const_mul p).mul hU.hasDerivAt
++  have h₂ := (Real.hasDerivAt_rpow_const (p:=p) (Or.inl hx.1.ne')).mul hU'.hasDerivAt
++  have h := (h₁.add h₂).congr_of_eventuallyEq (show deriv (intermediateV k ρ)=ᶠ[𝓝 x]
++    (fun z=>p*z^(p-1)*U z+z^p*deriv U z) from by
++      filter_upwards [isOpen_Ioo.mem_nhds hx] with z hz; exact hd z hz)
++  rw [h.deriv]
++  rw [show p-1-1=p-2 by ring]
++  ring
++
++/-- The normalized logarithmic derivative of U and its drift agree with
++Zhan's definition (3.5). -/
++theorem intermediateG_eq_U {k ρ x : ℝ} : intermediateG k ρ x =
++    ρ+k*x*deriv (intermediateU k ρ) x/intermediateU k ρ x := by
++  by_cases h : ρ=0
++  · have he : intermediateU k ρ=fun _=>1 := by funext x; simp [intermediateU,h]
++    rw [intermediateG,if_pos h,he,h]; simp
++  · have he : intermediateU k ρ=eulerHyp (2*ρ/k) (4/k-1) := by funext x; simp [intermediateU,h]
++    rw [intermediateG,if_neg h,he,eulerLogDerivative]; ring
++
++/-- Equations (4.29) and (4.30) for the actual V factor, valid also at
++zero force. -/
++theorem intermediateV_equations {k ρ x : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
++    (hx : x∈Ioo (0:ℝ) 1) :
++    x*deriv (intermediateV k ρ) x/intermediateV k ρ x=intermediateG k ρ x/k ∧
++    k/2*(deriv (deriv (intermediateV k ρ)) x/intermediateV k ρ x)*x^2 =
++      ((2-k/2)*(x+1)/(x-1)-k/2)*intermediateG k ρ x/k-ρ*(k-4-ρ)/(2*k) := by
++  let p := ρ/k
++  let U := intermediateU k ρ
++  have hU : 0<U x := intermediateU_pos hk hk4 hρ (Ioo_subset_Icc_self hx)
++  obtain ⟨h₁,h₂⟩ := intermediateV_derivatives hk hk4 hρ hx
++  have hp : 0<x^p := Real.rpow_pos_of_pos hx.1 _
++  have he₁ : x^(p-1)*x=x^p := by rw [←Real.rpow_add_one hx.1.ne']; congr 1; ring
++  have he₂ : x^(p-2)*x=x^(p-1) := by rw [←Real.rpow_add_one hx.1.ne']; congr 1; ring
++  have heG := intermediateG_eq_U (k:=k) (ρ:=ρ) (x:=x)
++  have hlog : x*deriv (intermediateV k ρ) x/intermediateV k ρ x=p+x*deriv U x/U x := by
++    rw [h₁]
++    change x*(p*x^(p-1)*U x+x^p*deriv U x)/(x^p*U x)=p+x*deriv U x/U x
++    field_simp [hp.ne',hU.ne']
++    linear_combination p*U x*he₁
++  refine ⟨?_,?_⟩
++  · rw [hlog,heG]
++    change p+x*deriv U x/U x=(ρ+k*x*deriv U x/U x)/k
++    unfold p
++    field_simp [hk.ne',hU.ne']
++  · have hGauss := intermediateU_gauss hk hk4 hρ hx
++    have hGauss' : x*(1-x)*(deriv (deriv U) x/U x)+
++        ((2*ρ/k)+(4/k-1)+1-((2*ρ/k)-(4/k-1)+1)*x)*(deriv U x/U x)+(2*ρ/k)*(4/k-1)=0 := by
++      field_simp [hU.ne',hk.ne'] at hGauss ⊢
++      simpa [U,mul_comm,mul_left_comm,mul_assoc] using hGauss
++    have hEq := intermediateV_equation_algebra hk.ne' hx.2.ne hx.1.ne' hGauss'
++    have hNorm : deriv (deriv (intermediateV k ρ)) x/intermediateV k ρ x*x^2 =
++        p*(p-1)+2*p*x*(deriv U x/U x)+x^2*(deriv (deriv U) x/U x) := by
++      rw [h₂]
++      change (p*(p-1)*x^(p-2)*U x+2*p*x^(p-1)*deriv U x+x^p*deriv (deriv U) x)/(x^p*U x)*x^2=_
++      field_simp [hp.ne',hU.ne']
++      linear_combination p*(p-1)*U x*(x*he₂+he₁)+2*p*x*deriv U x*he₁
++    rw [mul_assoc,hNorm,heG]
++    convert hEq using 1 <;> ring
++
++end IGBlueprint.Lib.N3_2

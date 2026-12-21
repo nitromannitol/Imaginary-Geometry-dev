@@ -1,0 +1,1068 @@
+commit 5a2f9d146768628493396723d2a7ffff2e98c6f9
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 01:36:31 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 01:36:31 2026 -0500
+
+    Verify physical cut characters, Borel plane recovery and extension of compatible field restrictions.
+
+diff --git a/IGBlueprint/Lib/N21_2CutChar.lean b/IGBlueprint/Lib/N21_2CutChar.lean
+new file mode 100644
+index 0000000..5eee340
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2CutChar.lean
+@@ -0,0 +1,97 @@
++import IGBlueprint.Lib.N21_2PastPull
++import IGBlueprint.Lib.N21_2PhysicalChar
++import IGBlueprint.Lib.N21_2GivenIntegral
++import IGBlueprint.Lib.N21_2KernelLive
++
++set_option autoImplicit false
++set_option maxHeartbeats 1200000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 N21_1Pair LQGMetric
++
++def cutMean (p : Seed) (e : PlaneRay) (s : ℝ) {V : Window} (φ : Test V) :=
++  ∫ z,((e.initial p.ρ s).harmonic p.q p.C (e.jCoord s z)+e.chartTerm p s z)*φ z
++
++def cutCov (e : PlaneRay) (s : ℝ) {V : Window} (φ : Test V) :=
++  ∫ x,φ x*(∫ y,φ y*green2 (e.jCoord s x) (e.jCoord s y))
++
++/-- At a deterministic cut the characteristic function of the
++physical regular field is the averaged exterior conditional Gaussian. -/
++theorem plane_cut_char (p : Seed) (hp : p.good) (s : ℝ)
++    {L : CircleWord→Measure DiskPair} (hL : DiskKernels p.q p.b p.C L)
++    {Q : Measure (PlaneRay × DiskField)} [IsProbabilityMeasure Q]
++    (hQ : Q.map Prod.fst=p.rayLaw)
++    (hG : Given Q (fun x=>x.1.record p.ρ s) (fun x=>(x.1.inward s,x.2)) (fun z=>L z.2.2))
++    {V : Window} (hV : ∀ e : PlaneRay,e.generated→points V⊆e.exterior s) (φ : Test V) :
++    AEMeasurable (fun e=>charGaussian (cutMean p e s φ) (cutCov e s φ)) p.rayLaw ∧
++    (∫ x,cis (pullAdd V (x.1.jCoord s) (x.1.chartTerm p s) x.2 φ)∂Q)=
++      ∫ e,charGaussian (cutMean p e s φ) (cutCov e s φ) ∂p.rayLaw := by
++  obtain ⟨f,hf,hEq⟩ := exists_cut_past_pull p hp s V hV
++  let F (x : PlaneRay × DiskField) := x.1.record p.ρ s
++  let G (x : PlaneRay × DiskField) := (x.1.inward s,x.2)
++  let ψ (x : (ℝ × PlanePast × CircleWord) × DiskPair) := cis (f (encodePlanePast x.1.2.1,x.2.2) φ)
++  have hψ : Measurable ψ := (show Measurable cis from by unfold cis;fun_prop).comp
++    ((measurable_distOn_apply φ).comp (hf.comp ((measurable_encodePlanePast.comp measurable_fst.snd.fst).prodMk measurable_snd.snd)))
++  let v (z : ℝ × PlanePast × CircleWord) := ∫ y,ψ (z,y) ∂L z.2.2
++  have hB (x : (ℝ × PlanePast × CircleWord) × DiskPair) : ‖ψ x‖≤1 := (norm_cis _).le
++  have ⟨hvm,hint⟩ := integral_given_complex hG hψ hB (v:=v) (ae_of_all _ fun _=>rfl)
++  have hEQ : ∀ᵐ x∂Q,ψ (F x,G x)=cis (pullAdd V (x.1.jCoord s) (x.1.chartTerm p s) x.2 φ) := by
++    have hh := ae_of_ae_map measurable_fst.aemeasurable (hQ.symm ▸ hEq)
++    filter_upwards [hh] with x hx
++    exact congrArg (fun g : Fld V=>cis (g φ)) (hx x.2)
++  have hPL := rayLaw_planeLaw p hp
++  letI := hPL.1
++  have hVeq : ∀ᵐ e∂p.rayLaw,v (e.record p.ρ s)=charGaussian (cutMean p e s φ) (cutCov e s φ) := by
++    filter_upwards [hEq,hPL.2.1] with e he hg
++    let a := e.initial p.ρ s
++    have ha : a.ordered := initial_ordered ((hg.1 s).2.2.2 s le_rfl).1 p.ρ
++    have hLfld : (L a).map Prod.snd=gffLaw dWin (a.harmonic p.q p.C) := (hL.2 a ha).1.2
++    have hMeas : Measurable (fun g : DiskField=>cis (f (encodePlanePast (e.past s),g) φ)) :=
++      (show Measurable cis from by unfold cis;fun_prop).comp ((measurable_distOn_apply φ).comp (hf.comp (measurable_const.prodMk measurable_id)))
++    change (∫ y : DiskPair,cis (f (encodePlanePast (e.past s),y.2) φ)∂L a)=_
++    rw [← integral_map measurable_snd.aemeasurable hMeas.aestronglyMeasurable,hLfld]
++    have hfun : (fun g : DiskField=>cis (f (encodePlanePast (e.past s),g) φ))=
++        fun g=>cis (pullAdd V (e.jCoord s) (e.chartTerm p s) g φ) := funext fun g=>congrArg (fun h : Fld V=>cis (h φ)) (he g)
++    rw [hfun]
++    have hD := ((hg.1 s).2.2.2 s le_rfl).2.1.1
++    have hm : MapsTo (e.jCoord s) (points V) D := fun z hz=>(jCoord_mem hD (hV e hg.1 hz)).1
++    have hd := (differentiableOn_jCoord hD).mono (hV e hg.1)
++    have hi : InjOn (e.jCoord s) (points V) := by
++      intro x hx y hy h
++      rw [← chart_jCoord hD (hV e hg.1 hx),← chart_jCoord hD (hV e hg.1 hy),h]
++    have hL' := (extLog_L_spec hD).1.continuousOn.mono (hV e hg.1)
++    have hQ' := (extLog_Q_spec hD).1.continuousOn.mono (hV e hg.1)
++    have hb : ContinuousOn (e.chartTerm p s) (points V) := by
++      unfold PlaneRay.chartTerm
++      exact ((((Complex.continuous_im.comp_continuousOn hQ').const_mul p.a).sub ((Complex.continuous_im.comp_continuousOn hL').const_mul p.σ)).add
++        ((Complex.continuous_re.comp_continuousOn hQ').const_mul p.b)).add_const _ |>.sub continuousOn_const
++    exact disk_pull_char (a:=a) (q:=p.q) (C:=p.C) hd hi hm hb φ
++  have hFray : AEMeasurable (fun e : PlaneRay=>e.record p.ρ s) p.rayLaw :=
++    (hPL.2.2 s).2.2.1
++  have hFmap : Q.map F=p.rayLaw.map (fun e=>e.record p.ρ s) := by
++    rw [← hQ,AEMeasurable.map_map_of_aemeasurable (hQ.symm ▸ hFray) measurable_fst.aemeasurable]
++    rfl
++  obtain ⟨κ,hκ,hκK⟩ := N1_1.exists_markov_version hG.2.2.1 hG.2.2.2.1
++  letI := hκ
++  let v' (z : ℝ × PlanePast × CircleWord) := ∫ y,ψ (z,y) ∂κ z
++  have hv' : Measurable v' := (hψ.stronglyMeasurable.integral_kernel_prod_right' (κ:=κ)).measurable
++  have hEq' : v'=ᵐ[p.rayLaw.map (fun e=>e.record p.ρ s)] v := by
++    filter_upwards [hFmap ▸ hκK] with z hz
++    change (∫ y,ψ (z,y) ∂κ z)=∫ y,ψ (z,y) ∂L z.2.2
++    rw [hz]
++  have hve : AEMeasurable (fun e=>v (e.record p.ρ s)) p.rayLaw :=
++    (hv'.comp_aemeasurable hFray).congr (ae_of_ae_map hFray hEq')
++  have hchar := hve.congr hVeq
++  refine ⟨hchar,?_⟩
++  have heQ : ∀ᵐ x∂Q,v (F x)=charGaussian (cutMean p x.1 s φ) (cutCov x.1 s φ) :=
++    ae_of_ae_map measurable_fst.aemeasurable (hQ.symm ▸ hVeq)
++  calc (∫ x,cis (pullAdd V (x.1.jCoord s) (x.1.chartTerm p s) x.2 φ)∂Q) =
++      ∫ x,ψ (F x,G x)∂Q := integral_congr_ae (Filter.EventuallyEq.symm hEQ)
++    _ = ∫ x,v (F x)∂Q := hint
++    _ = ∫ x,charGaussian (cutMean p x.1 s φ) (cutCov x.1 s φ)∂Q := integral_congr_ae heQ
++    _ = ∫ e,charGaussian (cutMean p e s φ) (cutCov e s φ)∂p.rayLaw := by
++      rw [← hQ,integral_map measurable_fst.aemeasurable (hQ.symm ▸ hchar).aestronglyMeasurable]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2CutUnique.lean b/IGBlueprint/Lib/N21_2CutUnique.lean
+new file mode 100644
+index 0000000..b3d0b90
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2CutUnique.lean
+@@ -0,0 +1,54 @@
++import IGBlueprint.Lib.N21_2PlaneRecordRead
++import IGBlueprint.Lib.N21_2GivenUnique
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib.N21_1Pair
++
++/-- Given the deterministic cut record and inward radial joint kernel,
++there is a unique law on the actual entire plane ray and disk field. -/
++theorem plane_cut_joint_unique (p : Seed) (hp : p.good) (s : ℝ)
++    {Q₁ Q₂ : Measure (PlaneRay × DiskField)} [IsProbabilityMeasure Q₁] [IsProbabilityMeasure Q₂]
++    (hQ₁ : Q₁.map Prod.fst=p.rayLaw) (hQ₂ : Q₂.map Prod.fst=p.rayLaw)
++    {L : CircleWord→Measure DiskPair}
++    (h₁ : Given Q₁ (fun x=>x.1.record p.ρ s) (fun x=>(x.1.inward s,x.2)) (fun z=>L z.2.2))
++    (h₂ : Given Q₂ (fun x=>x.1.record p.ρ s) (fun x=>(x.1.inward s,x.2)) (fun z=>L z.2.2)) :
++    Q₁=Q₂ := by
++  let F (x : PlaneRay × DiskField) := x.1.record p.ρ s
++  let G (x : PlaneRay × DiskField) := (x.1.inward s,x.2)
++  have hf : AEMeasurable (fun e : PlaneRay=>e.record p.ρ s) p.rayLaw :=
++    (N21_3.rayLaw_planeLaw p hp).2.2 s |>.2.2.1
++  have hF₁ : Q₁.map F=p.rayLaw.map (fun e=>e.record p.ρ s) := by
++    rw [← hQ₁,AEMeasurable.map_map_of_aemeasurable (hQ₁.symm ▸ hf) measurable_fst.aemeasurable]
++    rfl
++  have hF₂ : Q₂.map F=p.rayLaw.map (fun e=>e.record p.ρ s) := by
++    rw [← hQ₂,AEMeasurable.map_map_of_aemeasurable (hQ₂.symm ▸ hf) measurable_fst.aemeasurable]
++    rfl
++  have hEq := given_joint_unique (F:=F) (G:=G) (hF₁.trans hF₂.symm) h₁ h₂
++  obtain ⟨d,hd,he⟩ := exists_plane_cut_decoder p hp s
++  let H (x : (ℝ × PlanePast × CircleWord) × DiskPair) :=
++    (d (encodePlanePast x.1.2.1,encodeRadial x.2.1),x.2.2)
++  have hH : Measurable H := (hd.comp ((measurable_encodePlanePast.comp measurable_fst.snd.fst).prodMk
++    (measurable_encodeRadial.comp measurable_snd.fst))).prodMk measurable_snd.snd
++  let U (x : PlaneRay × DiskField) := (F x,G x)
++  have hU₁ : AEMeasurable U Q₁ := h₁.1.prodMk h₁.2.1
++  have hU₂ : AEMeasurable U Q₂ := h₂.1.prodMk h₂.2.1
++  have hE₁ : H ∘ U=ᵐ[Q₁] id := by
++    have he' := ae_of_ae_map measurable_fst.aemeasurable (hQ₁.symm ▸ he)
++    filter_upwards [he'] with x hx
++    exact Prod.ext hx rfl
++  have hE₂ : H ∘ U=ᵐ[Q₂] id := by
++    have he' := ae_of_ae_map measurable_fst.aemeasurable (hQ₂.symm ▸ he)
++    filter_upwards [he'] with x hx
++    exact Prod.ext hx rfl
++  have h' := congrArg (fun μ : Measure ((ℝ × PlanePast × CircleWord) × DiskPair)=>μ.map H) hEq
++  change (Q₁.map U).map H=(Q₂.map U).map H at h'
++  rwa [AEMeasurable.map_map_of_aemeasurable hH.aemeasurable hU₁,
++    AEMeasurable.map_map_of_aemeasurable hH.aemeasurable hU₂,Measure.map_congr hE₁,Measure.map_congr hE₂,
++    Measure.map_id,Measure.map_id] at h'
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2EarlyCov.lean b/IGBlueprint/Lib/N21_2EarlyCov.lean
+index e112574..f858ca4 100644
+--- a/IGBlueprint/Lib/N21_2EarlyCov.lean
++++ b/IGBlueprint/Lib/N21_2EarlyCov.lean
+@@ -14,13 +14,14 @@ theorem norm_inv_sub_inv_eq {u v : ℂ} (hu : u≠0) (hv : v≠0) :
+ 
+ /-- The exterior covariance in physical test coordinates, with its
+ diverging constant mode retained explicitly. -/
+-theorem earlyCov_error {e : PlaneRay} (he : e.generated) {W : Window} (φ : Test W)
++theorem earlyCov_error_integrable {e : PlaneRay} (he : e.generated) {W : Window} (φ : Test W)
+     (h0 : (0:ℂ)∉tsupport φ) :
+     Tendsto (fun s : ℝ=>
+       (∫ p : ℂ × ℂ,φ p.1*φ p.2*green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)
+           ∂((volume:Measure ℂ).prod volume)) -
+       (-(s:ℝ)*(mass φ)^2+planeCov (asTest ⊤ φ) (asTest ⊤ φ)+
+-        2*mass φ*(∫ z,φ z*Real.log ‖z‖))) atBot (𝓝 0) := by
++        2*mass φ*(∫ z,φ z*Real.log ‖z‖))) atBot (𝓝 0) ∧
++      (∀ᶠ s : ℝ in atBot, Integrable (fun p : ℂ × ℂ=>φ p.1*φ p.2*green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)) ((volume:Measure ℂ).prod volume)) := by
+   let μ := (volume : Measure ℂ).prod (volume : Measure ℂ)
+   have hφ : Integrable (fun z : ℂ=>φ z) := φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport
+   have has (z : ℂ) : asTest ⊤ φ z=φ z := by simp [N2_3R.asTest_eq le_top,N2_3R.incl,TestFunction.monoCLM_apply]
+@@ -95,66 +96,80 @@ theorem earlyCov_error {e : PlaneRay} (he : e.generated) {W : Window} (φ : Test
+       simp [eq_comm]
+   let C := (∫ z,|φ z|)^2+1
+   have hC : 0<C := by dsimp [C];positivity
+-  rw [Metric.tendsto_nhds]
+-  intro ε hε
+-  have hδ : 0<ε/C := div_pos hε hC
+-  have hR : ∀ᶠ s : ℝ in atBot,N≤Real.exp (-s)/16 :=
+-    ((Real.tendsto_exp_atTop.comp tendsto_neg_atBot_atTop).atTop_div_const (by norm_num : (0:ℝ)<16)).eventually_ge_atTop N
+-  filter_upwards [earlyGreen_uniform he N hN (ε/C) hδ,hR] with s hs hsR
+-  let K (p : ℂ × ℂ) := φ p.1*φ p.2*green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)
+-  have hKbound : ∀ᵐ p∂μ,‖K p-ref s p‖≤(ε/C)*(|φ p.1| * |φ p.2|) := by
+-    filter_upwards [hae] with p hp
+-    by_cases hx : p.1∈tsupport φ
+-    · by_cases hy : p.2∈tsupport φ
+-      · have hx0 : p.1≠0 := fun h=>h0 (h ▸ hx)
+-        have hy0 : p.2≠0 := fun h=>h0 (h ▸ hy)
+-        have hxy : p.1⁻¹≠p.2⁻¹ := fun h=>hp (inv_injective h)
+-        have hb := hs _ _ (hN' _ hx) (hN' _ hy) hxy
+-        rw [norm_inv_sub_inv_eq hx0 hy0,Real.log_div (norm_ne_zero_iff.2 (sub_ne_zero.mpr hp))
+-          (mul_ne_zero (norm_ne_zero_iff.2 hx0) (norm_ne_zero_iff.2 hy0)),
+-          Real.log_mul (norm_ne_zero_iff.2 hx0) (norm_ne_zero_iff.2 hy0)] at hb
+-        have heq : K p-ref s p=φ p.1*φ p.2*(green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)+s+
+-            (Real.log ‖p.1-p.2‖-(Real.log ‖p.1‖+Real.log ‖p.2‖))) := by dsimp [K,ref];ring
+-        rw [heq,norm_mul,norm_mul]
+-        exact (mul_le_mul_of_nonneg_left hb.le (mul_nonneg (abs_nonneg _) (abs_nonneg _))).trans_eq (by ring)
+-      · simp [K,ref,image_eq_zero_of_notMem_tsupport hy]
+-    · simp [K,ref,image_eq_zero_of_notMem_tsupport hx]
+-  have hf := ((he s).2.2.2 s le_rfl).2.1.1
+-  have hsub : ball (0:ℂ) (Real.exp (-s)/8)⊆recipChart (e.inv s) '' ball 0 1 :=
+-    ball_subset_closedBall.trans (closedBall_subset_recipImage hf (KoebeAreaBound.generated_exterior_estimates he s).1
+-      (by linarith [Real.exp_pos (-s)]))
+-  let G (z : ℂ) := if z∈ball (0:ℂ) (Real.exp (-s)/8) then cInv e s z else 0
+-  have hG : Measurable G := ContinuousOn.measurable_piecewise
+-    ((isConformalBijection_cInv hf).1.continuousOn.mono hsub) continuousOn_const isOpen_ball.measurableSet
+-  have hKg : K=fun p=>φ p.1*φ p.2*green2 (G p.1⁻¹) (G p.2⁻¹) := by
+-    funext p
+-    by_cases hx : p.1∈tsupport φ
+-    · by_cases hy : p.2∈tsupport φ
+-      · have h1 : p.1⁻¹∈ball (0:ℂ) (Real.exp (-s)/8) := mem_ball_zero_iff.2 (by linarith [hN' p.1 hx,hsR,Real.exp_pos (-s)])
+-        have h2 : p.2⁻¹∈ball (0:ℂ) (Real.exp (-s)/8) := mem_ball_zero_iff.2 (by linarith [hN' p.2 hy,hsR,Real.exp_pos (-s)])
+-        simp only [K,G,if_pos h1,if_pos h2]
+-      · simp [K,image_eq_zero_of_notMem_tsupport hy]
+-    · simp [K,image_eq_zero_of_notMem_tsupport hx]
+-  have hKmeas : Measurable K := by
+-    rw [hKg]
+-    unfold green2
+-    fun_prop
+-  have hI : Integrable (K-ref s) μ := by
+-    refine ((hφ.abs.mul_prod hφ.abs).const_mul (ε/C)).mono' (hKmeas.sub (by
+-      rw [hrefEq];fun_prop)).aestronglyMeasurable hKbound
+-  have hKI : Integrable K μ := by
+-    have hh := hI.add (hrefI s)
+-    exact hh.congr (ae_of_all _ fun p=>by simp)
+-  have hnorm := norm_integral_le_of_norm_le ((hφ.abs.mul_prod hφ.abs).const_mul (ε/C)) hKbound
+-  rw [integral_sub hKI (hrefI s),integral_const_mul] at hnorm
+-  change _ ≤ ε / C * (∫ p : ℂ × ℂ, (fun x : ℂ=>|φ x|) p.1 * (fun x : ℂ=>|φ x|) p.2 ∂((volume:Measure ℂ).prod volume)) at hnorm
+-  rw [integral_prod_mul (μ:=volume) (ν:=volume) (fun z : ℂ=>|φ z|) (fun z : ℂ=>|φ z|)] at hnorm
+-  change dist ((∫ p,K p∂μ)-(-(s:ℝ)*(mass φ)^2+planeCov (asTest ⊤ φ) (asTest ⊤ φ)+
+-        2*mass φ*(∫ z,φ z*Real.log ‖z‖))) 0<ε
+-  rw [dist_zero_right,← hrefInt s]
+-  exact hnorm.trans_lt (by
+-    have hCeq : C=(∫ z,|φ z|)^2+1 := rfl
+-    calc ε / C * ((∫ z, |φ z|) * (∫ z, |φ z|))
+-      = (ε * (∫ z, |φ z|)^2) / C := by ring
+-      _ < ε := (div_lt_iff₀ hC).2 (by rw [hCeq];nlinarith))
++  have hAll (ε : ℝ) (hε : 0<ε) : ∀ᶠ s : ℝ in atBot,
++      Integrable (fun p : ℂ × ℂ=>φ p.1*φ p.2*green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)) μ ∧
++      dist ((∫ p : ℂ × ℂ,φ p.1*φ p.2*green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)∂μ)-
++        (-s*(mass φ)^2+planeCov (asTest ⊤ φ) (asTest ⊤ φ)+2*mass φ*(∫ z,φ z*Real.log ‖z‖))) 0<ε := by
++    have hδ : 0<ε/C := div_pos hε hC
++    have hR : ∀ᶠ s : ℝ in atBot,N≤Real.exp (-s)/16 :=
++      ((Real.tendsto_exp_atTop.comp tendsto_neg_atBot_atTop).atTop_div_const (by norm_num : (0:ℝ)<16)).eventually_ge_atTop N
++    filter_upwards [earlyGreen_uniform he N hN (ε/C) hδ,hR] with s hs hsR
++    let K (p : ℂ × ℂ) := φ p.1*φ p.2*green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)
++    have hKbound : ∀ᵐ p∂μ,‖K p-ref s p‖≤(ε/C)*(|φ p.1| * |φ p.2|) := by
++      filter_upwards [hae] with p hp
++      by_cases hx : p.1∈tsupport φ
++      · by_cases hy : p.2∈tsupport φ
++        · have hx0 : p.1≠0 := fun h=>h0 (h ▸ hx)
++          have hy0 : p.2≠0 := fun h=>h0 (h ▸ hy)
++          have hxy : p.1⁻¹≠p.2⁻¹ := fun h=>hp (inv_injective h)
++          have hb := hs _ _ (hN' _ hx) (hN' _ hy) hxy
++          rw [norm_inv_sub_inv_eq hx0 hy0,Real.log_div (norm_ne_zero_iff.2 (sub_ne_zero.mpr hp))
++            (mul_ne_zero (norm_ne_zero_iff.2 hx0) (norm_ne_zero_iff.2 hy0)),
++            Real.log_mul (norm_ne_zero_iff.2 hx0) (norm_ne_zero_iff.2 hy0)] at hb
++          have heq : K p-ref s p=φ p.1*φ p.2*(green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)+s+
++              (Real.log ‖p.1-p.2‖-(Real.log ‖p.1‖+Real.log ‖p.2‖))) := by dsimp [K,ref];ring
++          rw [heq,norm_mul,norm_mul]
++          exact (mul_le_mul_of_nonneg_left hb.le (mul_nonneg (abs_nonneg _) (abs_nonneg _))).trans_eq (by ring)
++        · simp [K,ref,image_eq_zero_of_notMem_tsupport hy]
++      · simp [K,ref,image_eq_zero_of_notMem_tsupport hx]
++    have hf := ((he s).2.2.2 s le_rfl).2.1.1
++    have hsub : ball (0:ℂ) (Real.exp (-s)/8)⊆recipChart (e.inv s) '' ball 0 1 :=
++      ball_subset_closedBall.trans (closedBall_subset_recipImage hf (KoebeAreaBound.generated_exterior_estimates he s).1
++        (by linarith [Real.exp_pos (-s)]))
++    let G (z : ℂ) := if z∈ball (0:ℂ) (Real.exp (-s)/8) then cInv e s z else 0
++    have hG : Measurable G := ContinuousOn.measurable_piecewise
++      ((isConformalBijection_cInv hf).1.continuousOn.mono hsub) continuousOn_const isOpen_ball.measurableSet
++    have hKg : K=fun p=>φ p.1*φ p.2*green2 (G p.1⁻¹) (G p.2⁻¹) := by
++      funext p
++      by_cases hx : p.1∈tsupport φ
++      · by_cases hy : p.2∈tsupport φ
++        · have h1 : p.1⁻¹∈ball (0:ℂ) (Real.exp (-s)/8) := mem_ball_zero_iff.2 (by linarith [hN' p.1 hx,hsR,Real.exp_pos (-s)])
++          have h2 : p.2⁻¹∈ball (0:ℂ) (Real.exp (-s)/8) := mem_ball_zero_iff.2 (by linarith [hN' p.2 hy,hsR,Real.exp_pos (-s)])
++          simp only [K,G,if_pos h1,if_pos h2]
++        · simp [K,image_eq_zero_of_notMem_tsupport hy]
++      · simp [K,image_eq_zero_of_notMem_tsupport hx]
++    have hKmeas : Measurable K := by
++      rw [hKg]
++      unfold green2
++      fun_prop
++    have hI : Integrable (K-ref s) μ := by
++      refine ((hφ.abs.mul_prod hφ.abs).const_mul (ε/C)).mono' (hKmeas.sub (by
++        rw [hrefEq];fun_prop)).aestronglyMeasurable hKbound
++    have hKI : Integrable K μ := by
++      have hh := hI.add (hrefI s)
++      exact hh.congr (ae_of_all _ fun p=>by simp)
++    have hnorm := norm_integral_le_of_norm_le ((hφ.abs.mul_prod hφ.abs).const_mul (ε/C)) hKbound
++    rw [integral_sub hKI (hrefI s),integral_const_mul] at hnorm
++    change _ ≤ ε / C * (∫ p : ℂ × ℂ, (fun x : ℂ=>|φ x|) p.1 * (fun x : ℂ=>|φ x|) p.2 ∂((volume:Measure ℂ).prod volume)) at hnorm
++    rw [integral_prod_mul (μ:=volume) (ν:=volume) (fun z : ℂ=>|φ z|) (fun z : ℂ=>|φ z|)] at hnorm
++    refine ⟨hKI,?_⟩
++    change dist ((∫ p,K p∂μ)-(-(s:ℝ)*(mass φ)^2+planeCov (asTest ⊤ φ) (asTest ⊤ φ)+
++          2*mass φ*(∫ z,φ z*Real.log ‖z‖))) 0<ε
++    rw [dist_zero_right,← hrefInt s]
++    exact hnorm.trans_lt (by
++      have hCeq : C=(∫ z,|φ z|)^2+1 := rfl
++      calc ε / C * ((∫ z, |φ z|) * (∫ z, |φ z|))
++        = (ε * (∫ z, |φ z|)^2) / C := by ring
++        _ < ε := (div_lt_iff₀ hC).2 (by rw [hCeq];nlinarith))
++  refine ⟨Metric.tendsto_nhds.2 (fun ε hε=>(hAll ε hε).mono fun _ h=>h.2),(hAll 1 one_pos).mono fun _ h=>h.1⟩
++
++theorem earlyCov_error {e : PlaneRay} (he : e.generated) {W : Window} (φ : Test W)
++    (h0 : (0:ℂ)∉tsupport φ) :
++    Tendsto (fun s : ℝ=>
++      (∫ p : ℂ × ℂ,φ p.1*φ p.2*green2 (cInv e s p.1⁻¹) (cInv e s p.2⁻¹)
++          ∂((volume:Measure ℂ).prod volume)) -
++      (-(s:ℝ)*(mass φ)^2+planeCov (asTest ⊤ φ) (asTest ⊤ φ)+
++        2*mass φ*(∫ z,φ z*Real.log ‖z‖))) atBot (𝓝 0) := by
++  exact (earlyCov_error_integrable he φ h0).1
++
+ end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2EarlyPhysical.lean b/IGBlueprint/Lib/N21_2EarlyPhysical.lean
+new file mode 100644
+index 0000000..699a493
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2EarlyPhysical.lean
+@@ -0,0 +1,123 @@
++import IGBlueprint.Lib.N21_1
++import IGBlueprint.Lib.N21_2EarlyMean
++import IGBlueprint.Lib.N21_2EarlyCov
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory
++open scoped NNReal ENNReal Real
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3
++
++theorem jCoord_eq_cInv {e : PlaneRay} {s : ℝ}
++    (hf : reciprocalDisk (e.trace s) s (e.inv s)) {z : ℂ} (hz : z∈e.exterior s) :
++    e.jCoord s z=cInv e s z⁻¹ := by
++  have hw := jCoord_mem hf hz
++  have h := cInv_spec hf (e.jCoord s z) hw.1
++  rw [recipChart_eq hf hw,chart_jCoord hf hz] at h
++  exact h.symm
++
++/-- Every compact physical set away from zero is eventually in the
++exterior, uniformly deep inside its normalized reciprocal disk. -/
++theorem early_jCoord_uniform {e : PlaneRay} (he : e.generated)
++    {K : Set ℂ} (hK : IsCompact K) (h0 : 0∉K) (δ : ℝ) (hδ : 0<δ) :
++    ∀ᶠ s : ℝ in atBot,∀ z∈K,z∈e.exterior s ∧ ‖e.jCoord s z‖<δ := by
++  have hInvC : ContinuousOn (fun z : ℂ=>‖z⁻¹‖) K :=
++    (continuousOn_inv₀.mono fun z hz=>mem_compl_singleton_iff.2 (fun h=>h0 (h ▸ hz))).norm
++  obtain ⟨M,hM⟩ := (hK.image_of_continuousOn hInvC).bddAbove
++  let N := max M 1
++  have hN : 0<N := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
++  have hN' (z : ℂ) (hz : z∈K) : ‖z⁻¹‖≤N := (hM (mem_image_of_mem _ hz)).trans (le_max_left _ _)
++  have hR : ∀ᶠ s : ℝ in atBot,N≤Real.exp (-s)/16 :=
++    ((Real.tendsto_exp_atTop.comp tendsto_neg_atBot_atTop).atTop_div_const (by norm_num : (0:ℝ)<16)).eventually_ge_atTop N
++  let C := N+8*N4_5U.kC*N^2
++  have hC : 0<C := by dsimp [C];have := N4_5U.kC_pos;positivity
++  have hE : ∀ᶠ s : ℝ in atBot,Real.exp s < min 1 (δ/C) :=
++    Real.tendsto_exp_atBot.eventually (gt_mem_nhds (lt_min zero_lt_one (div_pos hδ hC)))
++  filter_upwards [hR,hE] with s hs hs'
++  intro z hz
++  have hz0 : z≠0 := fun h=>h0 (h ▸ hz)
++  have hb : ‖z⁻¹‖≤Real.exp (-s)/16 := (hN' _ hz).trans hs
++  have hExt : z∈e.exterior s := by
++    by_contra h
++    have hk := (KoebeAreaBound.generated_exterior_estimates he s).1 z h
++    rw [norm_inv] at hb
++    have hh := mul_le_mul_of_nonneg_left hb (norm_nonneg z)
++    rw [mul_inv_cancel₀ (norm_ne_zero_iff.2 hz0)] at hh
++    have hmul := mul_le_mul_of_nonneg_right hk (show 0≤Real.exp (-s)/16 by positivity)
++    have hEq : 4*Real.exp s*(Real.exp (-s)/16)=1/4 := by
++      rw [show 4*Real.exp s*(Real.exp (-s)/16)=4*(Real.exp s*Real.exp (-s))/16 by ring,← Real.exp_add,add_neg_cancel,Real.exp_zero]
++      norm_num
++    rw [hEq] at hmul
++    linarith
++  refine ⟨hExt,?_⟩
++  have hf := ((he s).2.2.2 s le_rfl).2.1.1
++  rw [jCoord_eq_cInv hf hExt]
++  have hscale := earlyScale_value_bound he s hb
++  have hnorm : ‖earlyScale e s z⁻¹‖≤C := by
++    have htri := norm_add_le (earlyScale e s z⁻¹-z⁻¹) z⁻¹
++    rw [sub_add_cancel] at htri
++    refine htri.trans ((add_le_add hscale (hN' _ hz)).trans ?_)
++    dsimp [C]
++    have hk := N4_5U.kC_pos
++    have hPow := pow_le_pow_left₀ (norm_nonneg (z⁻¹)) (hN' _ hz) 2
++    have hh := mul_le_mul_of_nonneg_left hPow (show 0≤8*N4_5U.kC*Real.exp s by positivity)
++    have he1 := mul_le_mul_of_nonneg_left (hs'.trans_le (min_le_left _ _)).le (show 0≤8*N4_5U.kC by positivity)
++    nlinarith [mul_le_mul_of_nonneg_right he1 (sq_nonneg N)]
++  unfold earlyScale at hnorm
++  rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)] at hnorm
++  have hc := mul_le_mul_of_nonneg_left hnorm (Real.exp_pos s).le
++  rw [← mul_assoc,← Real.exp_add,add_neg_cancel,Real.exp_zero,one_mul] at hc
++  exact hc.trans_lt ((lt_div_iff₀ hC).1 (hs'.trans_le (min_le_right _ _)))
++
++/-- At early times the regular physical mean, after removal of its
++one constant mode, vanishes on every compactly supported exterior test. -/
++theorem earlyPhysical_mean {e : PlaneRay} (he : e.generated) (p : Seed) {W : Window} (φ : Test W)
++    (h0 : (0:ℂ)∉tsupport φ) :
++    Tendsto (fun s : ℝ=>
++      (∫ z,((e.initial p.ρ s).harmonic p.q p.C (e.jCoord s z)+e.chartTerm p s z)*φ z)-
++        ((e.initial p.ρ s).harmonic p.q p.C 0+p.b*s-π*p.σ)*mass φ) atBot (𝓝 0) := by
++  let C := (∫ z,|φ z|)+1
++  have hφ : Integrable (fun z : ℂ=>φ z) := φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport
++  have hC : 0<C := by dsimp [C];have := integral_nonneg (μ:=volume) (f:=fun z : ℂ=>|φ z|) (fun z=>abs_nonneg (φ z));linarith
++  rw [Metric.tendsto_nhds]
++  intro ε hε
++  obtain ⟨δ,hδ,hδ1,hmean⟩ := earlyMean_oscillation p (ε/C) (div_pos hε hC)
++  filter_upwards [early_jCoord_uniform he φ.hasCompactSupport.isCompact h0 δ hδ] with s hs
++  let m (z : ℂ) := (e.initial p.ρ s).harmonic p.q p.C (e.jCoord s z)+e.chartTerm p s z
++  let b := (e.initial p.ρ s).harmonic p.q p.C 0+p.b*s-π*p.σ
++  have hf := ((he s).2.2.2 s le_rfl).2.1.1
++  have hK : tsupport φ⊆e.exterior s := fun z hz=>(hs z hz).1
++  have hb (z : ℂ) (hz : z∈tsupport φ) : |m z-b|<ε/C := by
++    have hw := jCoord_mem hf (hK hz)
++    have hh := hmean hf (e.jCoord s z) hw (hs z hz).2
++    rw [chart_jCoord hf (hK hz)] at hh
++    exact hh
++  have hQ := (extLog_Q_spec hf).1.continuousOn.mono hK
++  have hL := (extLog_L_spec hf).1.continuousOn.mono hK
++  have hj := (differentiableOn_jCoord hf).continuousOn.mono hK
++  have hH := (IGBlueprint.Lib.N21_1.harmonic_harmonic (e.initial p.ρ s) p.q p.C).continuousOn.comp hj
++    (fun z hz=>(jCoord_mem hf (hK hz)).1)
++  have hTerm : ContinuousOn (e.chartTerm p s) (tsupport φ) := by
++    unfold PlaneRay.chartTerm
++    exact ((((Complex.continuous_im.comp_continuousOn hQ).const_mul p.a).sub ((Complex.continuous_im.comp_continuousOn hL).const_mul p.σ)).add
++      ((Complex.continuous_re.comp_continuousOn hQ).const_mul p.b)).add_const _ |>.sub continuousOn_const
++  have hm : ContinuousOn m (tsupport φ) := hH.add hTerm
++  have hI : Integrable (fun z=>m z*φ z) := by
++    have hc : IntegrableOn (fun z=>m z*φ z) (tsupport φ) volume := (hm.mul φ.continuous.continuousOn).integrableOn_compact φ.hasCompactSupport.isCompact
++    exact hc.integrable_of_forall_notMem_eq_zero (fun z hz=>by rw [image_eq_zero_of_notMem_tsupport hz,mul_zero])
++  have hBound : ∀ᵐ z∂(volume:Measure ℂ),‖m z*φ z-b*φ z‖≤ε/C*|φ z| := ae_of_all _ fun z=>by
++    by_cases hz : z∈tsupport φ
++    · rw [← sub_mul,norm_mul,Real.norm_eq_abs,Real.norm_eq_abs]
++      exact mul_le_mul_of_nonneg_right (hb z hz).le (abs_nonneg _)
++    · simp [image_eq_zero_of_notMem_tsupport hz]
++  have hnorm := norm_integral_le_of_norm_le (hφ.abs.const_mul (ε/C)) hBound
++  rw [integral_sub hI (hφ.const_mul b),integral_const_mul,integral_const_mul] at hnorm
++  change dist ((∫ z,m z*φ z)-b*mass φ) 0<ε
++  rw [dist_zero_right]
++  unfold mass
++  exact hnorm.trans_lt (by
++    calc ε/C*(∫ z,|φ z|) = (ε*(∫ z,|φ z|))/C := by ring
++      _ < ε := (div_lt_iff₀ hC).2 (by dsimp [C];nlinarith))
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2FieldSequence.lean b/IGBlueprint/Lib/N21_2FieldSequence.lean
+new file mode 100644
+index 0000000..c61ccbc
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2FieldSequence.lean
+@@ -0,0 +1,93 @@
++import IGBlueprint.Lib.N21_2EntranceWindow
++import IGBlueprint.Lib.N21_2LiftCoupling
++import IGBlueprint.Lib.N21_2SequenceUnique
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++theorem asTest_apply_of_le {U V : Window} (h : V≤U) (φ : Test V) (z : ℂ) :
++    asTest U φ z=φ z := by rw [N2_3R.asTest_eq h];simp [N2_3R.incl,TestFunction.monoCLM_apply,h]
++
++theorem restrictField_trans {U V W : Window} (hWV : W≤V) (hVU : V≤U) (g : Fld U) :
++    restrictField W (restrictField V g)=restrictField W g := by
++  apply DFunLike.ext
++  intro φ
++  rw [N2_3R.restrictField_apply hWV,N2_3R.restrictField_apply hVU,N2_3R.restrictField_apply (hWV.trans hVU)]
++  congr 1
++  ext z
++  rw [asTest_apply_of_le hVU,asTest_apply_of_le hWV,asTest_apply_of_le (hWV.trans hVU)]
++
++theorem restrictField_self {U : Window} (g : Fld U) : restrictField U g=g := by
++  apply DFunLike.ext
++  intro φ
++  rw [N2_3R.restrictField_apply le_rfl]
++  congr 1
++  ext z
++  exact asTest_apply_of_le le_rfl φ z
++
++/-- Adjacent consistency of the restrictions gives all pairwise
++consistency on the countable physical exhaustion. -/
++theorem entrance_sequence_restrict {g : ∀ n,Fld (entranceWindow n)}
++    (h : ∀ n,restrictField (entranceWindow n) (g (n+1))=g n) :
++    ∀ n m,n ≤ m → restrictField (entranceWindow n) (g m)=g n := by
++  intro n m hnm
++  induction m,hnm using Nat.le_induction with
++  | base => exact restrictField_self _
++  | succ m hnm ih =>
++    rw [← h m] at ih
++    rwa [restrictField_trans (entranceWindow_mono hnm) (entranceWindow_mono (Nat.le_succ m))] at ih
++
++/-- A compatible sequence of physical field restrictions with the
++reference marginal laws can be lifted to a full plane field, retaining
++the original experiment and its joint law with every restriction. -/
++theorem lift_entrance_field {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure PlaneField} [IsProbabilityMeasure ν]
++    {F : Ω→∀ n,Fld (entranceWindow n)} (hF : Measurable F)
++    (hCompat : ∀ᵐ ω∂P,∀ n,restrictField (entranceWindow n) (F ω (n+1))=F ω n)
++    (hLaw : ∀ n,P.map (fun ω=>F ω n)=ν.map (restrictField (entranceWindow n))) :
++    ∃ Q : Measure (Ω×PlaneField),IsProbabilityMeasure Q ∧ Q.map Prod.fst=P ∧ Q.map Prod.snd=ν ∧
++      (∀ᵐ x∂Q,∀ n,restrictField (entranceWindow n) x.2=F x.1 n) := by
++  let R (g : PlaneField) (n : ℕ) := restrictField (entranceWindow n) g
++  have hR : Measurable R := Measurable.of_eval fun n=>N2_3R.measurable_restrictField le_top
++  let μ := P.map F
++  let νR := ν.map R
++  have hset : MeasurableSet {x : ∀ n,Fld (entranceWindow n) | ∀ n m,n ≤ m → restrictField (entranceWindow n) (x m)=x n} := by
++    simp only [Set.setOf_forall,← imp_iff_or_not]
++    refine MeasurableSet.iInter fun n=>MeasurableSet.iInter fun m=>?_
++    by_cases h : n ≤ m
++    · simpa [h] using measurableSet_eq_fun ((N2_3R.measurable_restrictField (entranceWindow_mono h)).comp (measurable_pi_apply m)) (measurable_pi_apply n)
++    · simp [h]
++  have hEq : μ=νR := by
++    apply compatible_sequence_unique (r:=fun n m=>restrictField (entranceWindow n))
++    · intro n m h;exact N2_3R.measurable_restrictField (entranceWindow_mono h)
++    · exact (ae_map_iff hF.aemeasurable hset).2 (hCompat.mono fun x hx=>entrance_sequence_restrict hx)
++    · exact (ae_map_iff hR.aemeasurable hset).2 (ae_of_all _ fun g n m h=>restrictField_trans (entranceWindow_mono h) le_top g)
++    · intro n
++      rw [Measure.map_map (measurable_pi_apply n) hF,Measure.map_map (measurable_pi_apply n) hR]
++      exact hLaw n
++  let T := ν.map (fun g=>(R g,g))
++  have hTm : Measurable (fun g : PlaneField=>(R g,g)) := hR.prodMk measurable_id
++  haveI : IsProbabilityMeasure T := (Measure.isProbabilityMeasure_map_iff hTm.aemeasurable).2 inferInstance
++  have hTf : T.map Prod.fst=P.map F := by rw [Measure.map_map measurable_fst hTm];exact hEq.symm
++  obtain ⟨Q,hQ,hQf,hQT⟩ := lift_coupling hF.aemeasurable hTf
++  have hQm : Q.map Prod.snd=ν := by
++    have he := congrArg (fun μ : Measure ((∀ n,Fld (entranceWindow n))×PlaneField)=>μ.map Prod.snd) hQT
++    have hmap : Measurable (fun x : Ω×PlaneField=>(F x.1,x.2)) := (hF.comp measurable_fst).prodMk measurable_snd
++    rw [Measure.map_map measurable_snd hmap,
++      Measure.map_map measurable_snd hTm] at he
++    change Q.map Prod.snd=ν.map id at he
++    rwa [Measure.map_id] at he
++  refine ⟨Q,hQ,hQf,hQm,?_⟩
++  have hgraph : MeasurableSet {x : (∀ n,Fld (entranceWindow n))×PlaneField | ∀ n,R x.2 n=x.1 n} := by
++    rw [Set.setOf_forall]
++    exact MeasurableSet.iInter fun n=>measurableSet_eq_fun ((measurable_pi_apply n).comp (hR.comp measurable_snd))
++      ((measurable_pi_apply n).comp measurable_fst)
++  have hfull : ∀ᵐ x∂T,∀ n,R x.2 n=x.1 n := (ae_map_iff hTm.aemeasurable hgraph).2 (ae_of_all _ fun _ _=>rfl)
++  rw [← hQT] at hfull
++  exact ae_of_ae_map ((hF.comp measurable_fst).prodMk measurable_snd).aemeasurable hfull
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2GivenIntegral.lean b/IGBlueprint/Lib/N21_2GivenIntegral.lean
+new file mode 100644
+index 0000000..7c81b91
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GivenIntegral.lean
+@@ -0,0 +1,38 @@
++import IGBlueprint.Lib.N1_1Cond
++import Mathlib.Probability.Kernel.Composition.IntegralCompProd
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint
++
++/-- A bounded jointly measurable test of observed history and fresh output can
++be integrated using its specified conditional kernel. -/
++theorem integral_given_complex {Ω X Y : Type} [MeasurableSpace Ω]
++    [MeasurableSpace X] [MeasurableSpace Y] [Nonempty Y] {P : Measure Ω}
++    [IsProbabilityMeasure P] {F : Ω → X} {G : Ω → Y} {K : X → Measure Y}
++    (hG : Given P F G K) {f : X × Y → ℂ} (hf : Measurable f)
++    (hb : ∀ z, ‖f z‖ ≤ 1) {v : X → ℂ}
++    (hv : ∀ᵐ x ∂P.map F, (∫ y, f (x,y) ∂K x) = v x) :
++    AEMeasurable (v ∘ F) P ∧
++      (∫ ω, f (F ω,G ω) ∂P) = ∫ ω, v (F ω) ∂P := by
++  obtain ⟨κ,hκ,hκK,hFG⟩ := N1_1.map_pair_eq_compProd hG
++  letI := hκ
++  haveI : IsProbabilityMeasure (P.map F) :=
++    (Measure.isProbabilityMeasure_map_iff hG.1).2 inferInstance
++  let g := fun x => ∫ y, f (x,y) ∂κ x
++  have hgm : Measurable g := (hf.stronglyMeasurable.integral_kernel_prod_right' (κ := κ)).measurable
++  have hgv : g =ᵐ[P.map F] v := by
++    filter_upwards [hκK,hv] with x hx hy
++    change (∫ y, f (x,y) ∂κ x) = v x
++    rwa [hx]
++  have he : g ∘ F =ᵐ[P] v ∘ F := ae_of_ae_map hG.1 (p := fun x => g x = v x) hgv
++  refine ⟨(hgm.comp_aemeasurable hG.1).congr he,?_⟩
++  rw [← integral_map (hG.1.prodMk hG.2.1) hf.aestronglyMeasurable,hFG,
++    Measure.integral_compProd (Integrable.of_bound hf.aestronglyMeasurable (C := 1)
++      (Eventually.of_forall hb)),integral_map hG.1 hgm.aestronglyMeasurable]
++  exact integral_congr_ae he
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2GivenUnique.lean b/IGBlueprint/Lib/N21_2GivenUnique.lean
+new file mode 100644
+index 0000000..9d89389
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GivenUnique.lean
+@@ -0,0 +1,24 @@
++import IGBlueprint.Lib.N21_2CutCoupling
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint
++
++/-- The conditional kernel and the marginal record law uniquely fix
++the joint observable law. -/
++theorem given_joint_unique {Ω A B : Type} [MeasurableSpace Ω] [MeasurableSpace A] [MeasurableSpace B]
++    [Nonempty B] {P₁ P₂ : Measure Ω} [IsFiniteMeasure P₁] [IsFiniteMeasure P₂]
++    {F : Ω→A} {G : Ω→B} {K : A→Measure B}
++    (hF : P₁.map F=P₂.map F) (h₁ : Given P₁ F G K) (h₂ : Given P₂ F G K) :
++    P₁.map (fun x=>(F x,G x))=P₂.map (fun x=>(F x,G x)) := by
++  obtain ⟨κ₁,hκ₁,hκ₁K,hEq₁⟩ := N1_1.map_pair_eq_compProd h₁
++  obtain ⟨κ₂,hκ₂,hκ₂K,hEq₂⟩ := N1_1.map_pair_eq_compProd h₂
++  have hEq : κ₁=ᵐ[P₂.map F] κ₂ := by
++    filter_upwards [hF ▸ hκ₁K,hκ₂K] with a ha hb
++    exact ha.trans hb.symm
++  rw [hEq₁,hEq₂,hF,Measure.compProd_congr hEq]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2InwardRest.lean b/IGBlueprint/Lib/N21_2InwardRest.lean
+new file mode 100644
+index 0000000..6a8e012
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2InwardRest.lean
+@@ -0,0 +1,68 @@
++import IGBlueprint.Lib.N21_2KernelTurn
++import IGBlueprint.Lib.N21_2AnchorRestrict
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N20_1R
++
++/-- The normalization at the next plane cut differs from the raw
++radial continuing lift by an integer turn of both angles. -/
++theorem inward_rest_turn (e : PlaneRay) (ρ s : ℝ) (T : ℝ≥0) :
++    ∃ k : ℤ, e.inward (s+T)=turnRadial (2*π*k) ((e.inward s).rest T) ∧
++      e.initial ρ (s+T)=CircleWord.reciprocal ((e.inward s).W T+2*π*k)
++        ((e.inward s).V 0 T+2*π*k) ρ := by
++  have hw (u : ℝ) : cis (e.w u)=cis (-e.U u) := by
++    unfold PlaneRay.w
++    have h := N21_3.cis_fracTurn' (e.U u)
++    have hn (x : ℝ) : cis (-x)=(cis x)⁻¹ := by unfold cis;rw [Complex.ofReal_neg,neg_mul,Complex.exp_neg]
++    rw [hn,hn,h]
++  have he : cis (e.w (s+T))=cis ((e.inward s).W T) := by
++    rw [hw]
++    change cis (-e.U (s+T))=cis (e.w s-(e.U (s+T)-e.U s))
++    rw [show e.w s-(e.U (s+T)-e.U s)=e.w s+(-e.U (s+T)+e.U s) by ring,cis_add,hw,← cis_add]
++    congr 1
++    ring
++  obtain ⟨k,hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp he
++  have hk' := congrArg Complex.im hk
++  norm_num [cis,Complex.mul_re,Complex.mul_im] at hk'
++  have hW : e.w (s+T)=(e.inward s).W T+2*π*k := by linarith
++  refine ⟨k,?_,?_⟩
++  · simp only [PlaneRay.inward,Radial.rest,turnRadial,Radial.mk.injEq]
++    refine ⟨?_,?_,by simp [PlaneRay.inward,Radial.rest,turnRadial]⟩
++    · funext t
++      change e.w (s+T)-(e.U (s+T+t)-e.U (s+T))=
++        e.w s-(e.U (s+(T+t:ℝ≥0))-e.U s)+2*π*k
++      change e.w (s+T)=e.w s-(e.U (s+T)-e.U s)+2*π*k at hW
++      rw [hW,NNReal.coe_add,← add_assoc]
++      ring
++    · funext i t
++      by_cases hi : i=0
++      · subst i
++        simp only [PlaneRay.inward,Radial.rest,turnRadial,Sh,ite_true,NNReal.coe_add]
++        change e.w (s+T)=e.w s-(e.U (s+T)-e.U s)+2*π*k at hW
++        rw [hW,← add_assoc]
++        ring
++      · simp [PlaneRay.inward,Radial.rest,turnRadial,Sh,hi]
++  · unfold PlaneRay.initial PlaneRay.v
++    rw [hW]
++    congr 1
++    change _=(e.inward s).W T-e.X (s+T)+2*π*k
++    ring
++
++theorem diskReduction_shift_turn (p : Seed) (g : DiskField) (k : ℤ) :
++    reduceField p.r (restrictField punctured (shift g (-(k:ℝ)*p.r)))=
++      reduceField p.r (restrictField punctured g) := by
++  have hsub : punctured≤dWin := by
++    intro z hz
++    change z ∈ interior D
++    rw [RadGen.isOpen_D.interior_eq]
++    exact (interior_subset hz).1
++  rw [restrict_shift hsub]
++  apply reduce_eq_iff_window.mpr
++  refine ⟨k,?_⟩
++  rw [shift_shift_window,show -(k:ℝ)*p.r+(k:ℝ)*p.r=0 by ring,shift_zero_window]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PastPull.lean b/IGBlueprint/Lib/N21_2PastPull.lean
+new file mode 100644
+index 0000000..ea38e6a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PastPull.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N21_2PlaneRecordRead
++import IGBlueprint.Lib.AeFactor
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib LQGMetric
++
++theorem trace_eq_of_past {e f : PlaneRay} {s : ℝ} (h : e.past s=f.past s) :
++    e.trace s=f.trace s := by
++  have he (u : ℝ) (hu : u ≤ s) : e.η u=f.η u := by
++    have hh := congrArg (fun x : ℂ × ℝ × ℂ =>x.2.2) (congrFun h u)
++    simpa [PlaneRay.past,min_eq_left hu] using hh
++  ext z
++  simp only [PlaneRay.trace,mem_insert_iff,mem_image,mem_Iic]
++  apply or_congr Iff.rfl
++  constructor
++  · rintro ⟨u,hu,rfl⟩
++    exact ⟨u,hu,(he u hu).symm⟩
++  · rintro ⟨u,hu,rfl⟩
++    exact ⟨u,hu,he u hu⟩
++
++theorem physical_pull_eq_of_past {e f : PlaneRay} {s : ℝ} (h : e.past s=f.past s)
++    (p : Seed) (V : Window) (g : DiskField) :
++    pullAdd V (e.jCoord s) (e.chartTerm p s) g=pullAdd V (f.jCoord s) (f.chartTerm p s) g := by
++  have htrace := trace_eq_of_past h
++  have hj : e.jCoord s=f.jCoord s := by
++    unfold PlaneRay.jCoord PlaneRay.j PlaneRay.inv
++    rw [htrace]
++  have hex : e.exterior s=f.exterior s := by unfold PlaneRay.exterior PlaneRay.domain;rw [htrace]
++  have hlog (g : ℂ→ℂ) : e.extLog s g=f.extLog s g := by unfold PlaneRay.extLog;rw [hex]
++  have ht : e.chartTerm p s=f.chartTerm p s := by
++    funext z
++    unfold PlaneRay.chartTerm
++    rw [hj,hlog,hlog]
++  rw [hj,ht]
++
++/-- The physical field in a common exterior window is read from the
++past code at its cut and the absolute disk field alone, uniformly
++for all later extensions of that past. -/
++theorem exists_cut_past_pull (p : Seed) (hp : p.good) (s : ℝ) (V : Window)
++    (hV : ∀ e : PlaneRay,e.generated→points V⊆e.exterior s) :
++    ∃ f : PlanePastCode × DiskField→Fld V,Measurable f ∧
++      ∀ᵐ e∂p.rayLaw,∀ g : DiskField,f (encodePlanePast (e.past s),g)=pullAdd V (e.jCoord s) (e.chartTerm p s) g := by
++  obtain ⟨E,hE,hGood,hfull⟩ := exists_good_plane_codes p hp
++  have hPL := N21_3.rayLaw_planeLaw p hp
++  letI := hPL.1
++  have hne : E.Nonempty := by
++    obtain ⟨e,he⟩ := hfull.exists
++    exact ⟨encodePlane e,he⟩
++  letI : Nonempty E := hne.to_subtype
++  letI : StandardBorelSpace E := hE.standardBorel
++  let e (c : E) := decodePlane c.1
++  have hem : Measurable e := measurable_decodePlane.comp measurable_subtype_coe
++  have heg (c : E) : (e c).generated := (hGood c.1 c.2).1
++  have hec (c : E) : N20_0.planeCont (e c) := decodePlane_cont c.1
++  let F (x : E × DiskField) := (encodePlanePast ((e x.1).past s),x.2)
++  let H (x : E × DiskField) := pullAdd V ((e x.1).jCoord s) ((e x.1).chartTerm p s) x.2
++  have hP : Measurable (fun c : E=>(e c).past s) :=
++    measurable_snd.fst.comp (N20_0.measurable_record_of_cont hem hec measurable_const p.ρ)
++  have hFm : Measurable F := ((measurable_encodePlanePast.comp hP).comp measurable_fst).prodMk measurable_snd
++  have hHm : Measurable H := measurable_exterior_pull (e:=e) hem heg p s V (fun c=>hV _ (heg c))
++  let g (y : PlanePastCode × DiskField) := H (Function.invFun F y)
++  have hfac (x : E × DiskField) : H x=g (F x) := by
++    have he : F (Function.invFun F (F x))=F x := Function.invFun_eq ⟨x,rfl⟩
++    have hp' := encodePlanePast_injectiveOn (continuous_planePast (hec (Function.invFun F (F x)).1) s)
++      (continuous_planePast (hec x.1) s) (congrArg Prod.fst he)
++    have hg := congrArg Prod.snd he
++    change (Function.invFun F (F x)).2=x.2 at hg
++    unfold g H
++    rw [hg]
++    exact (physical_pull_eq_of_past hp' p V x.2).symm
++  letI : StandardBorelSpace (ℕ→ℝ) := StandardBorelSpace.pi_countable
++  letI : StandardBorelSpace InteractingSLE.Sec2.Assembly.PCode := StandardBorelSpace.pi_countable
++  letI : StandardBorelSpace RealPathCode := StandardBorelSpace.prod
++  letI : StandardBorelSpace PlanePastCode := StandardBorelSpace.prod
++  letI : StandardBorelSpace (E × DiskField) := StandardBorelSpace.prod
++  letI : StandardBorelSpace (PlanePastCode × DiskField) := StandardBorelSpace.prod
++  obtain ⟨f,hf,hEq⟩ := AeFactor.exists_factor hFm hHm (E:=univ) MeasurableSet.univ (ψ:=g) (fun x _=>hfac x)
++  refine ⟨f,hf,?_⟩
++  filter_upwards [hfull,hPL.2.1] with a ha hg h
++  let c : E := ⟨encodePlane a,ha⟩
++  have hdec : e c=a := decodePlane_encode ⟨N20_0.continuous_of_generated hg.1,hg.2.1⟩
++  have heq := hEq (c,h) (mem_univ _)
++  change pullAdd V ((e c).jCoord s) ((e c).chartTerm p s) h=f (encodePlanePast ((e c).past s),h) at heq
++  rw [hdec] at heq
++  exact heq.symm
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PhysicalChar.lean b/IGBlueprint/Lib/N21_2PhysicalChar.lean
+new file mode 100644
+index 0000000..6751be7
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PhysicalChar.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N21_2EarlyCov
++import IGBlueprint.Lib.N21_2Lift
++import IGBlueprint.Lib.N21_1DiskGaussLaw
++import IGBlueprint.Lib.N21_1DiskMarginal
++import IGBlueprint.Lib.N21_1DiskCovariance
++import IGBlueprint.Lib.N4_6FieldCompose
++
++set_option autoImplicit false
++set_option maxHeartbeats 800000
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 N21_1Pair LQGMetric
++open SupercriticalConformalCovariance.TV QuantumZipper.K3
++
++/-- The exact characteristic function of a disk GFF transported by
++a conformal map into a physical observation window. -/
++theorem disk_pull_char {V : Window} {f : ℂ→ℂ} {b : ℂ→ℝ} {a : CircleWord} {q C : ℝ}
++    (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (points V))
++    (hm : MapsTo f (points V) D) (hb : ContinuousOn b (points V)) (φ : Test V) :
++    (∫ h,cis (pullAdd V f b h φ)∂gffLaw dWin (a.harmonic q C))=
++      charGaussian (∫ z,(a.harmonic q C (f z)+b z)*φ z)
++        (∫ x,φ x*(∫ y,φ y*green2 (f x) (f y))) := by
++  obtain ⟨P,hPs,hRule,hInt,hJac⟩ := N4_6FieldCompose.pullAdd_rule (U:=dWin) hd hi (by simpa only [points_diskWin] using hm) hb
++  let ψ := P φ
++  have hH := (N21_1.harmonic_harmonic a q C).continuousOn
++  have hμ := locallyIntegrable_diskHarmonic a q C
++  rw [diskGffLaw_eq_map_add hμ]
++  have hM : Measurable (fun h : DiskField=>cis (pullAdd V f b h φ)) := by
++    have h : (fun h : DiskField=>cis (pullAdd V f b h φ))=
++      fun h=>cis (h ψ+∫ z,b z*φ z) := funext fun h=>congrArg cis (hRule h φ)
++    rw [h]
++    exact ((show Measurable cis from by unfold cis;fun_prop).comp ((measurable_distOn_apply ψ).add_const _))
++  rw [integral_map ((N25_2.measurable_add_fld _).aemeasurable) hM.aestronglyMeasurable]
++  have hE (h : DiskField) : cis (pullAdd V f b (h+regular dWin (a.harmonic q C)) φ)=
++      cis ((∫ z,(a.harmonic q C (f z)+b z)*φ z))*cis (h ψ) := by
++    rw [hRule,ContinuousLinearMap.add_apply,N25_2.regular_apply hμ]
++    have hI₁ := N4_6FieldCompose.integrable_mul_test (hH.comp hd.continuousOn hm) φ
++    have hI₂ := N4_6FieldCompose.integrable_mul_test hb φ
++    rw [hInt (a.harmonic q C) φ]
++    have he : (fun z=>(a.harmonic q C (f z)+b z)*φ z) =
++      (fun z=>a.harmonic q C (f z)*φ z)+(fun z=>b z*φ z) := by funext z;simp [add_mul]
++    have hsum : (∫ z,((fun y=>a.harmonic q C (f y)*φ y)+(fun y=>b y*φ y)) z)=
++      (∫ z,a.harmonic q C (f z)*φ z)+(∫ z,b z*φ z) := integral_add hI₁ hI₂
++    rw [he,hsum,← cis_add]
++    congr 1
++    ring
++  change (∫ h : DiskField,cis (pullAdd V f b (h+regular dWin (a.harmonic q C)) φ)∂gffLaw dWin (fun _=>0))=_
++  simp_rw [hE,integral_const_mul]
++  have hchar : ∫ h,cis (h ψ) ∂gffLaw dWin (fun _=>0)=charGaussian 0 (greenCov D ψ ψ) := by
++    simpa only [cis,mul_comm Complex.I] using disk_initial_char ψ
++  rw [hchar]
++  have hCov : greenCov D ψ ψ=(∫ x,φ x*(∫ y,φ y*green2 (f x) (f y))) := by
++    let ψD : Test ⟨D,RadGen.isOpen_D⟩ := ⟨ψ,ψ.contDiff,ψ.hasCompactSupport,by simpa [dWin,win,RadGen.isOpen_D.interior_eq] using ψ.tsupport_subset⟩
++    have hc := zeroGFFTestCov_disk_eq_discG one_pos ψD ψD
++    change greenCov D ψ ψ=∫ p : ℂ × ℂ,ψ p.1*ψ p.2*discG 0 1 p.1 p.2∂((volume:Measure ℂ).prod volume) at hc
++    have hInt' : Integrable (fun p : ℂ × ℂ=>ψ p.1*ψ p.2*discG 0 1 p.1 p.2) ((volume:Measure ℂ).prod volume) := integrable_discG_test_mul one_pos ψD ψD
++    rw [hc,integral_prod _ hInt']
++    have hinner (x : ℂ) : (∫ y,ψ x*ψ y*discG 0 1 x y)= ψ x*(∫ y,φ y*green2 x (f y)) := by
++      have he : (fun y=>ψ x*ψ y*discG 0 1 x y)=fun y=>ψ x*(green2 x y*ψ y) := by
++        funext y;rw [green2_eq_discG];ring
++      rw [he,integral_const_mul,hInt (green2 x) φ]
++      congr 1
++      exact integral_congr_ae (ae_of_all _ fun y=>mul_comm _ _)
++    simp_rw [hinner]
++    have he : (fun x=>ψ x*(∫ y,φ y*green2 x (f y)))=fun x=>(∫ y,φ y*green2 x (f y))*ψ x := by funext x;ring
++    rw [he,hInt (fun x=>∫ y,φ y*green2 x (f y)) φ]
++    exact integral_congr_ae (ae_of_all _ fun x=>mul_comm _ _)
++  rw [hCov]
++  unfold cis charGaussian
++  rw [← Complex.exp_add]
++  congr 1
++  push_cast;ring
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PlaneRecordRead.lean b/IGBlueprint/Lib/N21_2PlaneRecordRead.lean
+new file mode 100644
+index 0000000..d1d80b3
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PlaneRecordRead.lean
+@@ -0,0 +1,127 @@
++import IGBlueprint.Lib.N21_2PlaneRecordInjective
++import IGBlueprint.Lib.N21_2PhysicalCut
++
++set_option autoImplicit false
++set_option maxHeartbeats 1000000
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair
++
++abbrev PlanePast := ℝ → ℂ × ℝ × ℂ
++abbrev PlanePastCode := RealPathCode × PlaneCode
++
++def encodePlanePast (f : PlanePast) : PlanePastCode :=
++  (encodeRealPath (fun u=>(f u).1.re),encodeRealPath (fun u=>(f u).1.im),encodeRealPath (fun u=>(f u).2.1),
++    encodeRealPath (fun u=>(f u).2.2.re),encodeRealPath (fun u=>(f u).2.2.im))
++
++theorem measurable_encodePlanePast : Measurable encodePlanePast :=
++  (measurable_encodeRealPath.comp (Measurable.of_eval fun u=>Complex.measurable_re.comp (measurable_pi_apply u).fst)).prodMk
++    ((measurable_encodeRealPath.comp (Measurable.of_eval fun u=>Complex.measurable_im.comp (measurable_pi_apply u).fst)).prodMk
++      ((measurable_encodeRealPath.comp (Measurable.of_eval fun u=>(measurable_pi_apply u).snd.fst)).prodMk
++        ((measurable_encodeRealPath.comp (Measurable.of_eval fun u=>Complex.measurable_re.comp (measurable_pi_apply u).snd.snd)).prodMk
++          (measurable_encodeRealPath.comp (Measurable.of_eval fun u=>Complex.measurable_im.comp (measurable_pi_apply u).snd.snd)))))
++
++theorem encodePlanePast_injectiveOn : InjOn encodePlanePast {f | Continuous f} := by
++  intro f hf g hg h
++  have h1 := congrArg Prod.fst h
++  have h2 := congrArg (fun z : PlanePastCode=>z.2.1) h
++  have h3 := congrArg (fun z : PlanePastCode=>z.2.2.1) h
++  have h4 := congrArg (fun z : PlanePastCode=>z.2.2.2.1) h
++  have h5 := congrArg (fun z : PlanePastCode=>z.2.2.2.2) h
++  funext u
++  have hh1 := congrFun (congrArg decodeRealPath h1) u
++  have hh2 := congrFun (congrArg decodeRealPath h2) u
++  have hh3 := congrFun (congrArg decodeRealPath h3) u
++  have hh4 := congrFun (congrArg decodeRealPath h4) u
++  have hh5 := congrFun (congrArg decodeRealPath h5) u
++  have hf' : Continuous f := hf
++  have hg' : Continuous g := hg
++  have hf1 : Continuous (fun u : ℝ=>(f u).1.re) := Complex.continuous_re.comp hf'.fst
++  have hg1 : Continuous (fun u : ℝ=>(g u).1.re) := Complex.continuous_re.comp hg'.fst
++  change decodeRealPath (encodeRealPath (fun u=>(f u).1.re)) u=decodeRealPath (encodeRealPath (fun u=>(g u).1.re)) u at hh1
++  rw [decodeRealPath_encode hf1,decodeRealPath_encode hg1] at hh1
++  have hf2 : Continuous (fun u : ℝ=>(f u).1.im) := Complex.continuous_im.comp hf'.fst
++  have hg2 : Continuous (fun u : ℝ=>(g u).1.im) := Complex.continuous_im.comp hg'.fst
++  change decodeRealPath (encodeRealPath (fun u=>(f u).1.im)) u=decodeRealPath (encodeRealPath (fun u=>(g u).1.im)) u at hh2
++  rw [decodeRealPath_encode hf2,decodeRealPath_encode hg2] at hh2
++  simp only [encodePlanePast,decodeRealPath_encode hf'.snd.fst,decodeRealPath_encode hg'.snd.fst] at hh3
++  have hf4 : Continuous (fun u : ℝ=>(f u).2.2.re) := Complex.continuous_re.comp hf'.snd.snd
++  have hg4 : Continuous (fun u : ℝ=>(g u).2.2.re) := Complex.continuous_re.comp hg'.snd.snd
++  change decodeRealPath (encodeRealPath (fun u=>(f u).2.2.re)) u=decodeRealPath (encodeRealPath (fun u=>(g u).2.2.re)) u at hh4
++  rw [decodeRealPath_encode hf4,decodeRealPath_encode hg4] at hh4
++  have hf5 : Continuous (fun u : ℝ=>(f u).2.2.im) := Complex.continuous_im.comp hf'.snd.snd
++  have hg5 : Continuous (fun u : ℝ=>(g u).2.2.im) := Complex.continuous_im.comp hg'.snd.snd
++  change decodeRealPath (encodeRealPath (fun u=>(f u).2.2.im)) u=decodeRealPath (encodeRealPath (fun u=>(g u).2.2.im)) u at hh5
++  rw [decodeRealPath_encode hf5,decodeRealPath_encode hg5] at hh5
++  exact Prod.ext (Complex.ext hh1 hh2) (Prod.ext hh3 (Complex.ext hh4 hh5))
++
++theorem continuous_planePast {e : PlaneRay} (he : N20_0.planeCont e) (s : ℝ) : Continuous (e.past s) := by
++  exact ((N21_3.continuous_cis.comp (he.1.1.comp (continuous_id.min continuous_const))).prodMk
++    ((he.2.comp (continuous_id.min continuous_const)).prodMk (he.1.2.comp (continuous_id.min continuous_const))))
++
++/-- Reconstruction of the whole ray from the continuous past and the
++radial continuation at a deterministic cut, through countable codes. -/
++theorem exists_plane_cut_decoder (p : Seed) (hp : p.good) (s : ℝ) :
++    ∃ f : PlanePastCode × RadialCode→PlaneRay,Measurable f ∧
++      ∀ᵐ e∂p.rayLaw,f (encodePlanePast (e.past s),encodeRadial (e.inward s))=e := by
++  obtain ⟨E,hE,hGood,hfull⟩ := exists_good_plane_codes p hp
++  let E' := E∩{c | encodePlane (decodePlane c)=c}
++  have hE' : MeasurableSet E' := hE.inter (measurableSet_eq_fun (measurable_encodePlane.comp measurable_decodePlane) measurable_id)
++  have hPL := N21_3.rayLaw_planeLaw p hp
++  letI := hPL.1
++  have hfull' : ∀ᵐ e∂p.rayLaw,encodePlane e∈E' := by
++    filter_upwards [hfull,hPL.2.1] with e hE hgen
++    exact ⟨hE,congrArg encodePlane (decodePlane_encode ⟨N20_0.continuous_of_generated hgen.1,hgen.2.1⟩)⟩
++  have hne : E'.Nonempty := by
++    obtain ⟨e,he⟩ := hfull'.exists
++    exact ⟨encodePlane e,he⟩
++  letI : Nonempty E' := hne.to_subtype
++  letI : StandardBorelSpace E' := hE'.standardBorel
++  let e (c : E') := decodePlane c.1
++  have hem : Measurable e := measurable_decodePlane.comp measurable_subtype_coe
++  have hec (c : E') : N20_0.planeCont (e c) := decodePlane_cont c.1
++  let F (c : E') := (encodePlanePast ((e c).past s),encodeRadial ((e c).inward s))
++  have hP : Measurable (fun c : E'=>(e c).past s) :=
++    measurable_snd.fst.comp (N20_0.measurable_record_of_cont hem hec measurable_const p.ρ)
++  have hI := N20_0.measurable_inward_of_cont hem hec (s:=fun _=>s) measurable_const
++  have hFm : Measurable F := (measurable_encodePlanePast.comp hP).prodMk (measurable_encodeRadial.comp hI)
++  have hcR (c : E') : (e c).inward s∈IGBlueprint.Lib.RadTransfer.Cont := by
++    have hc := hec c
++    have hw : Continuous ((e c).inward s).W := continuous_const.sub ((hc.1.1.comp (continuous_const.add NNReal.continuous_coe)).sub continuous_const)
++    refine ⟨hw,fun i=>?_⟩
++    by_cases hi : i=0
++    · subst i
++      exact hw.sub (hc.2.comp (continuous_const.add NNReal.continuous_coe))
++    · simp only [PlaneRay.inward,if_neg hi]
++      exact continuous_const
++  have hFi : Function.Injective F := by
++    intro c d h
++    have hP' := encodePlanePast_injectiveOn (continuous_planePast (hec c) s) (continuous_planePast (hec d) s) (congrArg Prod.fst h)
++    have hI' : (e c).inward s=(e d).inward s := by
++      have hh := congrArg (decodeRadial ∘ Prod.snd) h
++      simpa only [Function.comp_apply,F,decodeRadial_encode (hcR c),decodeRadial_encode (hcR d)] using hh
++    have heq := plane_eq_of_past_inward (hGood _ c.2.1).1 (hGood _ d.2.1).1
++      (hGood _ c.2.1).2.2 (hGood _ d.2.1).2.2 s hP' hI'
++    apply Subtype.ext
++    exact c.2.2.symm.trans ((congrArg encodePlane heq).trans d.2.2)
++  letI : StandardBorelSpace (ℕ→ℝ) := StandardBorelSpace.pi_countable
++  letI : StandardBorelSpace InteractingSLE.Sec2.Assembly.PCode := StandardBorelSpace.pi_countable
++  letI : StandardBorelSpace RealPathCode := StandardBorelSpace.prod
++  letI : StandardBorelSpace PlanePastCode := StandardBorelSpace.prod
++  letI : StandardBorelSpace (PlanePastCode × RadialCode) := StandardBorelSpace.prod
++  let emb := hFm.measurableEmbedding hFi
++  let f : PlanePastCode × RadialCode→PlaneRay := e ∘ emb.invFun
++  refine ⟨f,hem.comp emb.measurable_invFun,?_⟩
++  filter_upwards [hfull',hPL.2.1] with a ha hg
++  let c : E' := ⟨encodePlane a,ha⟩
++  have hdec : e c=a := decodePlane_encode ⟨N20_0.continuous_of_generated hg.1,hg.2.1⟩
++  have hFc : F c=(encodePlanePast (a.past s),encodeRadial (a.inward s)) :=
++    congrArg (fun b : PlaneRay=>(encodePlanePast (b.past s),encodeRadial (b.inward s))) hdec
++  rw [← hFc]
++  change e (emb.invFun (F c))=a
++  rw [emb.leftInverse_invFun c]
++  exact hdec
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2SequenceUnique.lean b/IGBlueprint/Lib/N21_2SequenceUnique.lean
+new file mode 100644
+index 0000000..2607d91
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2SequenceUnique.lean
+@@ -0,0 +1,38 @@
++import Mathlib.MeasureTheory.Constructions.Projective
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Classical
++namespace IGBlueprint.Lib.N21_2
++
++variable {X : ℕ→Type} [∀ n,MeasurableSpace (X n)]
++
++/-- If a later coordinate determines every earlier one, the marginal
++law of each coordinate determines the law of the full sequence. -/
++theorem compatible_sequence_unique {P Q : Measure (∀ n,X n)} [IsFiniteMeasure P]
++    [IsFiniteMeasure Q] (r : ∀ n m,X m→X n)
++    (hm : ∀ n m,n ≤ m → Measurable (r n m))
++    (hP : ∀ᵐ x∂P,∀ n m,n ≤ m → r n m (x m)=x n)
++    (hQ : ∀ᵐ x∂Q,∀ n m,n ≤ m → r n m (x m)=x n)
++    (h : ∀ n,P.map (fun x=>x n)=Q.map (fun x=>x n)) : P=Q := by
++  let μ (J : Finset ℕ) := P.map J.restrict
++  haveI (J : Finset ℕ) : IsFiniteMeasure (μ J) := inferInstance
++  apply IsProjectiveLimit.unique (P:=μ) (fun _=>rfl)
++  intro J
++  let m := J.sup id
++  let G (x : X m) (i : J) := r i.val m x
++  have hG : Measurable G := Measurable.of_eval fun i=>hm i.val m (Finset.le_sup (f:=id) i.2)
++  have heP : J.restrict=ᵐ[P] G ∘ (fun x=>x m) := by
++    filter_upwards [hP] with x hx
++    funext i
++    exact (hx i.val m (Finset.le_sup (f:=id) i.2)).symm
++  have heQ : J.restrict=ᵐ[Q] G ∘ (fun x=>x m) := by
++    filter_upwards [hQ] with x hx
++    funext i
++    exact (hx i.val m (Finset.le_sup (f:=id) i.2)).symm
++  change Q.map J.restrict=P.map J.restrict
++  rw [Measure.map_congr heQ,Measure.map_congr heP,← Measure.map_map hG (measurable_pi_apply m),
++    ← Measure.map_map hG (measurable_pi_apply m),h m]
++
++end IGBlueprint.Lib.N21_2

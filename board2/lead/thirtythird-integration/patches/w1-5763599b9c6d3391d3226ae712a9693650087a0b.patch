@@ -1,0 +1,205 @@
+commit 5763599b9c6d3391d3226ae712a9693650087a0b
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:57:33 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:57:33 2026 -0500
+
+    Extract the pure chart pullback congruence and remove the entrance import cycle.
+
+diff --git a/IGBlueprint/Lib/N21_2AssemblyRestart.lean b/IGBlueprint/Lib/N21_2AssemblyRestart.lean
+index e8aeb2b2..7ede32c1 100644
+--- a/IGBlueprint/Lib/N21_2AssemblyRestart.lean
++++ b/IGBlueprint/Lib/N21_2AssemblyRestart.lean
+@@ -1,7 +1,7 @@
+ import IGBlueprint.Lib.N21_2AssemblyStep
+ import IGBlueprint.Lib.N21_2PlaneCutStop
+ import IGBlueprint.Lib.N21_2GivenExhaust
+-import IGBlueprint.S21Entrance
++import IGBlueprint.Marks
+ 
+ set_option autoImplicit false
+ set_option maxHeartbeats 1800000
+@@ -20,7 +20,7 @@ theorem measurable_entranceJoin (p : Seed) : Measurable (entranceJoin p) :=
+   (measurable_fst.comp ((measurable_sequenceCut 0).comp measurable_fst)).prodMk
+     ((show Measurable (reduceField (U:=⊤) p.r) from fun _ h=>h).comp measurable_snd)
+ 
+-theorem measurable_diskReduction (p : Seed) : Measurable (diskReduction p.r) :=
++theorem measurable_diskReduction (p : Seed) : Measurable (fun x : DiskPair=>(x.1,reduceField p.r (restrictField punctured x.2))) :=
+   measurable_fst.prodMk ((show Measurable (reduceField (U:=punctured) p.r) from fun _ h=>h).comp
+     ((N2_3R.measurable_restrictField (U:=dWin) (V:=punctured) (by
+       change points punctured⊆points dWin
+@@ -51,7 +51,7 @@ theorem assembly_restart_on (p : Seed) (hp : p.good)
+     Given Q (fun x=>(entranceJoin p x).1.record p.ρ (τ (entranceJoin p x).1))
+       (fun x=>((entranceJoin p x).1.inward (τ (entranceJoin p x).1),
+         (entranceJoin p x).1.rechart p (τ (entranceJoin p x).1) (entranceJoin p x).2))
+-      (fun z=>(L z.2.2).map (diskReduction p.r)) := by
++      (fun z=>(L z.2.2).map (fun x : DiskPair=>(x.1,reduceField p.r (restrictField punctured x.2)))) := by
+   let e (x : EntranceSample) := (entranceJoin p x).1
+   let f (x : EntranceSample) := (entranceJoin p x).2
+   let H (x : EntranceSample) := (e x).record p.ρ (τ (e x))
+@@ -70,7 +70,7 @@ theorem assembly_restart_on (p : Seed) (hp : p.good)
+     | succ n ih => exact (congrArg decodePlane (hx n).1).trans ih
+   obtain ⟨K,hK,hKL⟩ := exists_diskKernel_markov p hL
+   letI := hK
+-  let KR : Kernel CutRec _ := (K.comap (fun z : CutRec=>z.2.2) measurable_snd.snd).map (diskReduction p.r)
++  let KR : Kernel CutRec _ := (K.comap (fun z : CutRec=>z.2.2) measurable_snd.snd).map (fun x : DiskPair=>(x.1,reduceField p.r (restrictField punctured x.2)))
+   haveI : IsMarkovKernel KR := Kernel.IsMarkovKernel.map _ (measurable_diskReduction p)
+   let E (n : ℕ) : Set EntranceSample := {x | -(n:ℝ) < τ (e x)}
+   have hE : Monotone E := by
+@@ -92,10 +92,10 @@ theorem assembly_restart_on (p : Seed) (hp : p.good)
+       apply (ae_map_iff hStop.1 (measurable_snd.snd measurableSet_circleOrdered)).2
+       have hh := ae_of_ae_map measurable_fst.aemeasurable ((hQ n).symm ▸ hPL.2.1)
+       exact hh.mono fun x hx=>initial_ordered ((hx.1 (t x)).2.2.2 (t x) le_rfl).1 p.ρ
+-    have hRec := given_recode hStop (R:=id) (S:=fun z : CutRec×DiskPair=>diskReduction p.r z.2) measurable_id
++    have hRec := given_recode hStop (R:=id) (S:=fun z : CutRec×DiskPair=>(z.2.1,reduceField p.r (restrictField punctured z.2.2))) measurable_id
+       ((measurable_diskReduction p).comp measurable_snd) KR (by
+         filter_upwards [hOrd] with z hz
+-        change (L z.2.2).map (diskReduction p.r)=KR z
++        change (L z.2.2).map (fun x : DiskPair=>(x.1,reduceField p.r (restrictField punctured x.2)))=KR z
+         rw [Kernel.map_apply _ (measurable_diskReduction p),Kernel.comap_apply, hKL _ hz])
+     have hGiven := given_pullback hUm.aemeasurable KR hRec
+     let H' (x : EntranceSample) := (e x).record p.ρ (s+(τ (e x)-s).toNNReal)
+@@ -115,7 +115,7 @@ theorem assembly_restart_on (p : Seed) (hp : p.good)
+         rw [hx n]
+       · filter_upwards [hB',heEq,hEq,hGen n] with x hb he hExt hg
+         have he' : (e x).generated := (he n) ▸ hg
+-        change diskReduction p.r ((sequenceCut n x.1).1.inward (s+(τ (sequenceCut n x.1).1-s).toNNReal),B (U x))=_
++        change ((sequenceCut n x.1).1.inward (s+(τ (sequenceCut n x.1).1-s).toNNReal),reduceField p.r (restrictField punctured (B (U x))))=_
+         change B (U x)=shift (((sequenceCut n x.1).1.inward s).rechart p.a p.σ p.b (τ (sequenceCut n x.1).1-s).toNNReal (x.1 n).2)
+           (normalHeight p (((sequenceCut n x.1).1.inward s).W (τ (sequenceCut n x.1).1-s).toNNReal)) at hb
+         rw [hb,he n]
+@@ -142,7 +142,7 @@ theorem assembly_restart_on (p : Seed) (hp : p.good)
+     exact initial_ordered ((hx (τ (e x))).2.2.2 (τ (e x)) le_rfl).1 p.ρ
+   apply N20_0.given_kernel_congr hGiven
+   filter_upwards [hOrd] with z hz
+-  change KR z=(L z.2.2).map (diskReduction p.r)
++  change KR z=(L z.2.2).map (fun x : DiskPair=>(x.1,reduceField p.r (restrictField punctured x.2)))
+   rw [Kernel.map_apply _ (measurable_diskReduction p),Kernel.comap_apply,hKL _ hz]
+ 
+ end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2CutBanks.lean b/IGBlueprint/Lib/N21_2CutBanks.lean
+index 1e5ac919..13a9c189 100644
+--- a/IGBlueprint/Lib/N21_2CutBanks.lean
++++ b/IGBlueprint/Lib/N21_2CutBanks.lean
+@@ -1,5 +1,5 @@
+ import IGBlueprint.Lib.N21_2MixtureMean
+-import IGBlueprint.Lib.N21_2EntranceRestart
++import IGBlueprint.Lib.N21_2PlaneJoinMap
+ 
+ set_option autoImplicit false
+ set_option maxHeartbeats 1500000
+diff --git a/IGBlueprint/Lib/N21_2EntranceRestart.lean b/IGBlueprint/Lib/N21_2EntranceRestart.lean
+index 793936b5..62bb779f 100644
+--- a/IGBlueprint/Lib/N21_2EntranceRestart.lean
++++ b/IGBlueprint/Lib/N21_2EntranceRestart.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.S21Entrance
+ import IGBlueprint.Lib.N21_2PlaneJoinMap
+ import IGBlueprint.Lib.N21_2Canonical
+ 
+diff --git a/IGBlueprint/Lib/N21_2PhysicalSew.lean b/IGBlueprint/Lib/N21_2PhysicalSew.lean
+index 5c25962c..410ed9fe 100644
+--- a/IGBlueprint/Lib/N21_2PhysicalSew.lean
++++ b/IGBlueprint/Lib/N21_2PhysicalSew.lean
+@@ -1,5 +1,6 @@
+ import IGBlueprint.Lib.N21_2ChartTermStep
+-import IGBlueprint.Lib.N4_6FieldRead
++import IGBlueprint.Lib.N4_6PullCongr
++import IGBlueprint.Lib.N21_1DiskKilled
+ 
+ set_option autoImplicit false
+ noncomputable section
+diff --git a/IGBlueprint/Lib/N4_6FieldRead.lean b/IGBlueprint/Lib/N4_6FieldRead.lean
+index 97d9aaa5..a7d2507e 100644
+--- a/IGBlueprint/Lib/N4_6FieldRead.lean
++++ b/IGBlueprint/Lib/N4_6FieldRead.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N4_6PullCongr
+ import IGBlueprint.Lib.N4_6FieldCompose
+ import IGBlueprint.Lib.N4_6Unzip
+ import IGBlueprint.Lib.N4_6BankNhd
+@@ -17,36 +18,6 @@ namespace IGBlueprint.Lib.N4_6FieldRead
+ open IGBlueprint IGBlueprint.Lib.N4_6FieldCompose IGBlueprint.Lib.N4_1
+ open QuantumZipper (fwdMap fwdMapInv logDerivFwd)
+ 
+-/-- The frozen distribution pullback depends only on the map and additive
+-correction on the open observation window. -/
+-theorem pullAdd_congr_on {U V : Window} {f g : ℂ → ℂ} {a b : ℂ → ℝ} (h : Fld U)
+-    (hfg : EqOn f g (points V)) (hab : EqOn a b (points V)) :
+-    pullAdd V f a h = pullAdd V g b h := by
+-  have hde := hfg.deriv V.isOpen
+-  have him := hfg.image_eq
+-  have hi (φ : Test V) : (∫ z, a z * φ z) = ∫ z, b z * φ z := by
+-    apply integral_congr_ae (Eventually.of_forall fun z => ?_)
+-    by_cases hz : z ∈ points V
+-    · rw [hab hz]
+-    · rw [image_eq_zero_of_notMem_tsupport (fun ht => hz (φ.tsupport_subset ht)),mul_zero,mul_zero]
+-  unfold pullAdd
+-  congr 1
+-  funext k
+-  apply propext
+-  constructor
+-  · intro hk φ
+-    obtain ⟨ψ,hψ,hj,hv⟩ := hk φ
+-    refine ⟨ψ,him ▸ hψ,fun z hz => ?_,?_⟩
+-    · rw [← hfg hz,← hde hz]
+-      exact hj z hz
+-    · rwa [← hi]
+-  · intro hk φ
+-    obtain ⟨ψ,hψ,hj,hv⟩ := hk φ
+-    refine ⟨ψ,him.symm ▸ hψ,fun z hz => ?_,?_⟩
+-    · rw [hfg hz,hde hz]
+-      exact hj z hz
+-    · rwa [hi]
+-
+ /-- The observable field of a launch obtained from a stopped bank chart is the
+ pullback of the original bank reading by the common physical coordinate.
+ The argument formula is the continued derivative lift of the composed chart. -/
+diff --git a/IGBlueprint/Lib/N4_6PullCongr.lean b/IGBlueprint/Lib/N4_6PullCongr.lean
+new file mode 100644
+index 00000000..5edb4fdc
+--- /dev/null
++++ b/IGBlueprint/Lib/N4_6PullCongr.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N4_6FieldCompose
++
++set_option autoImplicit false
++noncomputable section
++
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N4_6FieldRead
++open IGBlueprint
++
++/-- The frozen distribution pullback depends only on the map and additive
++correction on the open observation window. -/
++theorem pullAdd_congr_on {U V : Window} {f g : ℂ → ℂ} {a b : ℂ → ℝ} (h : Fld U)
++    (hfg : EqOn f g (points V)) (hab : EqOn a b (points V)) :
++    pullAdd V f a h = pullAdd V g b h := by
++  have hde := hfg.deriv V.isOpen
++  have him := hfg.image_eq
++  have hi (φ : Test V) : (∫ z, a z * φ z) = ∫ z, b z * φ z := by
++    apply integral_congr_ae (Eventually.of_forall fun z => ?_)
++    by_cases hz : z ∈ points V
++    · rw [hab hz]
++    · rw [image_eq_zero_of_notMem_tsupport (fun ht => hz (φ.tsupport_subset ht)),mul_zero,mul_zero]
++  unfold pullAdd
++  congr 1
++  funext k
++  apply propext
++  constructor
++  · intro hk φ
++    obtain ⟨ψ,hψ,hj,hv⟩ := hk φ
++    refine ⟨ψ,him ▸ hψ,fun z hz => ?_,?_⟩
++    · rw [← hfg hz,← hde hz]
++      exact hj z hz
++    · rwa [← hi]
++  · intro hk φ
++    obtain ⟨ψ,hψ,hj,hv⟩ := hk φ
++    refine ⟨ψ,him.symm ▸ hψ,fun z hz => ?_,?_⟩
++    · rw [hfg hz,hde hz]
++      exact hj z hz
++    · rwa [hi]
++
++end IGBlueprint.Lib.N4_6FieldRead

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1AbsoluteModeProcesses
+#print axioms IGBlueprint.Lib.N22_1.absolute_mode_processes

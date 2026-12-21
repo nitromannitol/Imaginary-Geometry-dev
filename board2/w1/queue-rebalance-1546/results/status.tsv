@@ -1,0 +1,12 @@
+ActualGroup	PASS
+Audit-N22_1OuterPlaneRetained	PASS
+Audit-N22_1SeamPushReaders	PASS
+Audit-N22_1SeamProperOutside	PASS
+Audit-N22_1ProperKilledModel	PASS
+Audit-N22_1ProperBaselineModel	PASS
+Audit-N22_1SeamLawReferences	PASS
+N22_1SeamInsideReadersOrderDraft	PASS
+N22_1SeamPlaneOutsideNamesDraft	PASS
+N22_1ExteriorGlueScalarDraft	PASS
+N22_1PathwiseSeamFiberDraft	FAIL
+N22_1AeMapSigmaFiniteDraft	PASS

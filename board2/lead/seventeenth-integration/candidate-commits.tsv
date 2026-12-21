@@ -1,0 +1,9 @@
+worker	commit	parent	files	subject
+w1	3d495d293b5eb0aca42a2ad30d553bd7a36096cc	2f20cdcfca7796bbd1da6dfaef8a83f4979864fa	13	Prove whole-plane exterior restart at every completed record stop and transport radial bank means.
+w2	5d6ba1af99e00d3e28dd2d2c3772ee157025f95d	6b0e5134f8df65ef67137d4c937f98039a0bc5b3	13	Prove singleton point protection and full closed cap stopping geometry
+w2	a0198af2361661dd7cd52ee852a6177cf0790d19	5d6ba1af99e00d3e28dd2d2c3772ee157025f95d	4	Construct the genuine closed cap record and simultaneous tested mean identity
+w3	ffc7d8d24f62d79ea720c203cb659a2bf6492656	bf573d9dbd28f3ce978e8ce350de6bfd2041bd19	6	Extract actual Green decrements and force means through surviving radial tests
+w3	ee212d9596b0b4dae8c1487e1f08e2eae8fc7a00	ffc7d8d24f62d79ea720c203cb659a2bf6492656	4	Recover continuous drivers and constant integer shifts on dense cuts
+w3	5b5a91d294fae7dfcf5664a5f25bd5b5959e83d7	ee212d9596b0b4dae8c1487e1f08e2eae8fc7a00	2	Prove continuous localized conditional martingale versions
+w3	ab243e6f9b3e785ee7ca770e34c9fecfa3486792	5b5a91d294fae7dfcf5664a5f25bd5b5959e83d7	3	Prove bounded hull stops and continuous high test reads
+w3	7f93ba98982a9bc58962467ab07ab235e0419196	5bf90a37e0dfa1026397384fba14b8606001253a	1	Extract continuous stopped high test martingales from exterior covariance

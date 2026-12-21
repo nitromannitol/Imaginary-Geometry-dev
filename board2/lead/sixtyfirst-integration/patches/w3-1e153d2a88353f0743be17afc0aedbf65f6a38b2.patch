@@ -1,0 +1,214 @@
+commit 1e153d2a88353f0743be17afc0aedbf65f6a38b2
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 08:28:12 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 08:28:12 2026 -0500
+
+    Prove the topological image-cap and both terminal weight profiles.
+
+diff --git a/IGBlueprint/Lib/N5_2MappedCap.lean b/IGBlueprint/Lib/N5_2MappedCap.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f8cf73562ec612a841d92d2c11047b0999db7ca
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2MappedCap.lean
+@@ -0,0 +1,80 @@
++import IGBlueprint.Lib.N4_1Seg
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_1
++
++/-- The component condition follows from an open connected interior and
++its edge/flat frontier, with the flat contained in the physical bank. -/
++theorem cap_component_of_frontier {C : Cap}
++    (hC : IsConnected (onSphere C.inside)) (hH : onSphere C.inside⊆half)
++    (hE : Disjoint (onSphere C.inside) C.edge.trace)
++    (hf : frontier (onSphere C.inside)=C.edge.trace∪realPt '' C.flat) :
++    IsComp (half \ C.edge.trace) (onSphere C.inside) := by
++  let U := onSphere C.inside
++  have hU := isOpen_onSphere C.inside
++  have hsub : U⊆half \ C.edge.trace := fun z hz=>⟨hH hz,disjoint_left.1 hE hz⟩
++  obtain ⟨x,hx⟩ := hC.nonempty
++  refine ⟨x,hsub hx,subset_antisymm (hC.isPreconnected.subset_connectedComponentIn hx hsub) ?_⟩
++  have hcover : half \ C.edge.trace⊆U∪(closure U)ᶜ := by
++    intro z hz
++    by_cases hzu : z∈U
++    · exact Or.inl hzu
++    · right
++      intro hzc
++      have hfr : z∈frontier U := hU.frontier_eq.symm ▸ ⟨hzc,hzu⟩
++      rw [hf] at hfr
++      rcases hfr with he|⟨r,_,rfl⟩
++      · exact hz.2 he
++      · obtain ⟨v,hv,he⟩ := hz.1
++        have hv' : v=(r:ℂ) := OnePoint.coe_injective he
++        subst v
++        change 0 < (r:ℂ).im at hv
++        simp at hv
++  exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hU
++    isClosed_closure.isOpen_compl (disjoint_left.2 fun _ hu hc=>hc (subset_closure hu))
++    ((connectedComponentIn_subset _ _).trans hcover) ⟨x,mem_connectedComponentIn (hsub hx),hx⟩
++
++/-- Topological transport of a cap, given the smooth image crosscut
++and the exact image interval on the flat bank. -/
++theorem mapped_cap_valid {C D : Cap} (hC : C.valid) {F : SphereMap}
++    (hF : ContinuousOn F (closure (onSphere C.inside)))
++    (hi : InjOn F (closure (onSphere C.inside)))
++    (hfin : pole∉F '' closure (onSphere C.inside))
++    (hH : onSphere D.inside⊆half)
++    (hI : onSphere D.inside=F '' onSphere C.inside)
++    (hE : D.edge.trace=F '' C.edge.trace)
++    (hB : realPt '' D.flat=F '' (realPt '' C.flat))
++    (hl : D.l<0) (hr : 0<D.r) (hs : PieceSmoothCrosscut D.edge)
++    (hstart : D.edge.start=realPt D.l) (hend : D.edge.finish=realPt D.r) : D.valid := by
++  let U := onSphere C.inside
++  let V := onSphere D.inside
++  have hcl : F '' closure U=closure V := by
++    change F '' closure (onSphere C.inside)=closure (onSphere D.inside)
++    rw [hI]
++    exact (ContinuousWithinAt.image_closure fun z hz=>(hF z hz).mono subset_closure).antisymm
++      (closure_minimal (image_mono subset_closure) ((isCompact_univ.of_isClosed_subset isClosed_closure (subset_univ _)).image_of_continuousOn hF).isClosed)
++  have hfr : frontier V=F '' frontier U := by
++    rw [(isOpen_onSphere D.inside).frontier_eq,(isOpen_onSphere C.inside).frontier_eq,←hcl,hI]
++    exact (hi.image_sdiff_subset subset_closure).symm
++  rw [frontier_of_valid hC,image_union,←hE,←hB] at hfr
++  have hcon : IsConnected U := by
++    obtain ⟨x,hx,he⟩ := hC.2.2.2.2.2.1
++    change IsConnected (onSphere C.inside)
++    rw [he]
++    exact ⟨⟨x,mem_connectedComponentIn hx⟩,isPreconnected_connectedComponentIn⟩
++  have hcon' : IsConnected V := by
++    change IsConnected (onSphere D.inside)
++    rw [hI]
++    exact hcon.image F (hF.mono subset_closure)
++  have hdis : Disjoint V D.edge.trace := by
++    apply disjoint_left.2
++    intro z hz he
++    have hfront : z∈frontier V := hfr.symm ▸ Or.inl he
++    exact ((isOpen_onSphere D.inside).frontier_eq ▸ hfront).2 hz
++  exact ⟨hl,hr,hs,hstart,hend,cap_component_of_frontier hcon' hH hdis hfr,hfr,hcl ▸ hfin⟩
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2ProfileHeight.lean b/IGBlueprint/Lib/N5_2ProfileHeight.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa3d39b3b58701a86f07bcc2c7259d136f629c23
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ProfileHeight.lean
+@@ -0,0 +1,114 @@
++import IGBlueprint.Lib.N5_2WeightRead
++import InteractingSLE.Spec.Supplement.GB7aB
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter
++open scoped Classical
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint InteractingSLE InteractingSLE.PiecewiseConstantBoundaryData
++
++/-- With both sides of a seed admissible and a constant minus-lambda
++bank beyond the origin, the recentered right word has its only illegal
++prefix at the origin of the original chart. -/
++theorem right_profile_of_heights {q x : ℝ} (hq : 0<q) (hx : x<0) {b : Steps} (hb : b.valid)
++    (hleft : ∀ y<x,y∉b.changes → b.value y<lam q)
++    (hright : ∀ y∈Ioo x 0,y∉b.changes → -lam q<b.value y)
++    (hbank : ∀ y>0,y∉b.changes → b.value y= -lam q) :
++    let w := b.word q x 0
++    (∀ i : Fin w.right.length,w.xR i≤ -x) ∧ w.cum .right (-x)= -2 ∧
++    (∀ r,0≤r → r< -x → -2<w.cum .right r) ∧ (∀ r,0≤r → -2<w.cum .left r) := by
++  intro w
++  have hlam := Sec4.sleLambda_pos hq
++  refine ⟨?_,?_,?_,?_⟩
++  · intro i
++    by_contra hn
++    have hmark : w.xR i∈w.marks := Or.inr (Or.inr ⟨i,rfl⟩)
++    have hy : 0<w.xR i+x := by linarith
++    have hJ := (marks_flowWord b q x 0 _).1 hmark
++    rcases hJ with hzero|hJ
++    · linarith
++    · exact (Supp8.notMem_jumpSet_of_eq hb (a := 0) (a' := w.xR i+x+1)
++        (v := -lam q) (fun y hy hyJ=>hbank y hy.1 hyJ) ⟨hy,by linarith⟩).1 hJ
++  · have hlim : rightLim b.value 0= -lam q :=
++      Sec4.rightLim_eq_of_forall_notMem b.changes (show 0<(1:ℝ) by norm_num) (fun y hy hyJ=>hbank y hy.1 hyJ)
++    rw [right_cum_height hq hb x 0 (neg_nonneg.2 hx.le),add_neg_cancel,hlim,zero_mul,add_zero]
++    unfold Sec4.cumWeightRight
++    rw [neg_div,div_self hlam.ne']
++    norm_num
++  · intro r hr hR
++    have hz : x+r<0 := by linarith
++    obtain ⟨δ,hδ,hlim⟩ := Supp7.exists_pos_eq_lims hb (x+r)
++    let ε := min (δ/2) (-(x+r)/2)
++    have hε : 0<ε := lt_min (by linarith) (by linarith)
++    have hεδ : ε<δ := (min_le_left _ _).trans_lt (by linarith)
++    have hεz : ε≤ -(x+r)/2 := min_le_right _ _
++    obtain ⟨hJ,_,he,_⟩ := hlim ε hε hεδ
++    have hh := hright (x+r+ε) ⟨by linarith,by linarith⟩ hJ
++    rw [he] at hh
++    rw [right_cum_height hq hb x 0 hr,zero_mul,add_zero]
++    unfold Sec4.cumWeightRight
++    have hh' : -1<rightLim b.value (x+r)/lam q := (lt_div_iff₀ hlam).2 (by simpa using hh)
++    linarith
++  · intro r hr
++    obtain ⟨δ,hδ,hlim⟩ := Supp7.exists_pos_eq_lims hb (x-r)
++    obtain ⟨_,hJ,_,he⟩ := hlim (δ/2) (by linarith) (by linarith)
++    have hh := hleft (x-r-δ/2) (by linarith) hJ
++    rw [he] at hh
++    rw [left_cum_height hq hb x 0 hr,zero_mul,add_zero]
++    unfold Sec4.cumWeightLeft
++    have hh' : -1< -leftLim b.value (x-r)/lam q := (lt_div_iff₀ hlam).2 (by linarith)
++    linarith
++
++/-- The reflected height conditions give the unique left threshold. -/
++theorem left_profile_of_heights {q x : ℝ} (hq : 0<q) (hx : 0<x) {b : Steps} (hb : b.valid)
++    (hright : ∀ y>x,y∉b.changes → -lam q<b.value y)
++    (hleft : ∀ y∈Ioo 0 x,y∉b.changes → b.value y<lam q)
++    (hbank : ∀ y<0,y∉b.changes → b.value y=lam q) :
++    let w := b.word q x 0
++    (∀ i : Fin w.left.length,-w.xL i≤x) ∧ w.cum .left x= -2 ∧
++    (∀ r,0≤r → r<x → -2<w.cum .left r) ∧ (∀ r,0≤r → -2<w.cum .right r) := by
++  intro w
++  have hlam := Sec4.sleLambda_pos hq
++  refine ⟨?_,?_,?_,?_⟩
++  · intro i
++    by_contra hn
++    have hmark : w.xL i∈w.marks := Or.inr (Or.inl ⟨i,rfl⟩)
++    have hy : w.xL i+x<0 := by linarith
++    have hJ := (marks_flowWord b q x 0 _).1 hmark
++    rcases hJ with hzero|hJ
++    · linarith
++    · exact (Supp8.notMem_jumpSet_of_eq hb (a := w.xL i+x-1) (a' := 0)
++        (v := lam q) (fun y hy hyJ=>hbank y hy.2 hyJ) ⟨by linarith,hy⟩).1 hJ
++  · have hlim : leftLim b.value 0=lam q :=
++      Sec4.leftLim_eq_of_forall_notMem b.changes (show (-1:ℝ)<0 by norm_num) (fun y hy hyJ=>hbank y hy.2 hyJ)
++    rw [left_cum_height hq hb x 0 hx.le,sub_self,hlim,zero_mul,add_zero]
++    unfold Sec4.cumWeightLeft
++    rw [neg_div,div_self hlam.ne']
++    norm_num
++  · intro r hr hR
++    have hz : 0<x-r := by linarith
++    obtain ⟨δ,hδ,hlim⟩ := Supp7.exists_pos_eq_lims hb (x-r)
++    let ε := min (δ/2) ((x-r)/2)
++    have hε : 0<ε := lt_min (by linarith) (by linarith)
++    have hεδ : ε<δ := (min_le_left _ _).trans_lt (by linarith)
++    have hεz : ε≤ (x-r)/2 := min_le_right _ _
++    obtain ⟨_,hJ,_,he⟩ := hlim ε hε hεδ
++    have hh := hleft (x-r-ε) ⟨by linarith,by linarith⟩ hJ
++    rw [he] at hh
++    rw [left_cum_height hq hb x 0 hr,zero_mul,add_zero]
++    unfold Sec4.cumWeightLeft
++    have hh' : -1< -leftLim b.value (x-r)/lam q := (lt_div_iff₀ hlam).2 (by linarith)
++    linarith
++  · intro r hr
++    obtain ⟨δ,hδ,hlim⟩ := Supp7.exists_pos_eq_lims hb (x+r)
++    obtain ⟨hJ,_,he,_⟩ := hlim (δ/2) (by linarith) (by linarith)
++    have hh := hright (x+r+δ/2) (by linarith) hJ
++    rw [he] at hh
++    rw [right_cum_height hq hb x 0 hr,zero_mul,add_zero]
++    unfold Sec4.cumWeightRight
++    have hh' : -1<rightLim b.value (x+r)/lam q := (lt_div_iff₀ hlam).2 (by simpa using hh)
++    linarith
++
++end IGBlueprint.Lib.N5_2

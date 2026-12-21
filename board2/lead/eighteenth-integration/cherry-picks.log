@@ -1,0 +1,29 @@
+[ig-lead cff775be] Prove absolute chart lifts, Gaussian distribution means and measurable reciprocal mean reads.
+ Date: Sun Dec 20 02:44:24 2026 -0500
+ 5 files changed, 474 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2AbsoluteLift.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GaussianMean.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ParamMeanRead.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PointCov.lean
+ create mode 100644 IGBlueprint/Lib/N21_2WPZeroMass.lean
+[ig-lead d3e22dbb] Derive actual closed conditional Gaussian reads and the mixed chart innovation bracket
+ Date: Sun Dec 20 02:40:19 2026 -0500
+ 9 files changed, 772 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientBrownianStop.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientChartCross.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientMeanTiltOld.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointObservation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSlabClock.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSlabInnovations.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalObservation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ConditionalRecordReaders.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ProtectedPoisson.lean
+[ig-lead 4532165f] Use the earlier launch geometry and paired graph laws in corridor comparisons
+ Date: Sun Dec 20 02:40:41 2026 -0500
+ 3 files changed, 44 insertions(+), 49 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N5_4GraphLaw.lean
+[ig-lead 5d43a229] Bound rescaled Green diagonal uniformly over bounded hulls
+ Date: Sun Dec 20 02:41:45 2026 -0500
+ 2 files changed, 163 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4UniformDiagonal.lean
+ create mode 100644 IGBlueprint/Lib/N29_4UniformHydro.lean

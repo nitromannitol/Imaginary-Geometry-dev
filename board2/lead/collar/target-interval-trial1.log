@@ -1,0 +1,16 @@
+lq: slot 4 02:43Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1TargetInterval.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1TargetInterval.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-024348-3886407-lean.log
+../../board2/lead/collar/N4_1TargetInterval.lean:46:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  localCoord A.embed ↑y
+in the target expression
+  (fun y => A.wall y) y = (re ∘ localCoord A.embed ∘ ofReal) y
+
+N : Nest
+../../board2/lead/collar/N4_1TargetInterval.lean:52:45: error: Application type mismatch: The argument
+  LT.lt.ne (hlt y hy)
+has type
+  A.wall y ≠ a
+but is expected to have type
+  a ≠ A.wall y
+../../board2/lead/collar/N4_1TargetInterval.lean:71:42: error(lean.unknownIdentifier): Unknown identifier `ofReal_ne_ofReal`
+'IGBlueprint.Lib.N4_1.target_wall_interval_clear' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

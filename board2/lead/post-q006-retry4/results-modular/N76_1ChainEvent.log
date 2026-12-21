@@ -1,0 +1,55 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:28:4: error: unsolved goals
+case e'_3
+B c r : ℝ
+hc : 0 < c
+hr : 1 < r
+ht : Tendsto (fun n => ↑n ^ 2 / r ^ n) atTop (𝓝 0)
+h : Tendsto (fun x => r * ((fun n => ↑n ^ 2 / r ^ n) ∘ fun a => a + 1) x) atTop (𝓝 (r * 0))
+n : ℕ
+⊢ r ^ (n + 1) = r ^ n * r
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:36:4: error: Tactic `apply` failed: could not unify the conclusion of `Tendsto.eventually h`
+  ∀ᶠ (x : ℕ) in atTop, ?m.327 ((|B| + 1) * ((↑x + 1) ^ 2 / r ^ x))
+with the goal
+  ∀ᶠ (n : ℕ) in atTop, (|B| + 1) * ((↑n + 1) ^ 2 / r ^ n) < c
+
+Note: The full type of `Tendsto.eventually h` is
+  (∀ᶠ (y : ℝ) in 𝓝 ((|B| + 1) * 0), ?m.327 y) → ∀ᶠ (x : ℕ) in atTop, ?m.327 ((|B| + 1) * ((↑x + 1) ^ 2 / r ^ x))
+
+B c r : ℝ
+hc : 0 < c
+hr : 1 < r
+ht : Tendsto (fun n => ↑n ^ 2 / r ^ n) atTop (𝓝 0)
+hshift : Tendsto (fun n => (↑n + 1) ^ 2 / r ^ n) atTop (𝓝 0)
+h : Tendsto (fun x => (|B| + 1) * ((↑x + 1) ^ 2 / r ^ x)) atTop (𝓝 ((|B| + 1) * 0))
+⊢ ∀ᶠ (n : ℕ) in atTop, (|B| + 1) * ((↑n + 1) ^ 2 / r ^ n) < c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:71:6: error: Type mismatch
+  Finset.single_le_sum (fun m x => Finset.sum_nonneg fun j x_1 => div_nonneg ?m.412 (LT.lt.le (hb m))) hmem
+has type
+  ∑ i ∈ ?m.395 n, |?m.428 n i| / b n ≤ ∑ x ∈ Finset.range N, ∑ i ∈ ?m.395 x, |?m.428 x i| / b x
+but is expected to have type
+  ∑ j, |D n j ω| / b n ≤ ∑ m ∈ Finset.range N, ∑ j, |D m j ω| / b m
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N76_1ChainEvent.lean:102:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Real.exp (-?x)
+in the target expression
+  ↑(Fintype.card (I n)) * (2 * Real.exp (-c * r ^ n)) ≤ 2 * (Real.exp (B * (↑n + 1) ^ 2) / Real.exp (c * r ^ n))
+
+Ω : Type u_1
+inst✝² : MeasurableSpace Ω
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+I : ℕ → Type u_2
+inst✝ : (n : ℕ) → Fintype (I n)
+D : (n : ℕ) → I n → Ω → ℝ
+b : ℕ → ℝ
+hb : ∀ (n : ℕ), 0 < b n
+B c r : ℝ
+hc : 0 < c
+hr : 1 < r
+hcard : ∀ (n : ℕ), ↑(Fintype.card (I n)) ≤ Real.exp (B * (↑n + 1) ^ 2)
+htail : ∀ (n : ℕ) (i : I n), P.real {ω | b n ≤ |D n i ω|} ≤ 2 * Real.exp (-c * r ^ n)
+n : ℕ
+he : {ω | ∃ i, b n < |D n i ω|} ⊆ ⋃ i, {ω | b n ≤ |D n i ω|}
+⊢ ↑(Fintype.card (I n)) * (2 * Real.exp (-c * r ^ n)) ≤ 2 * (Real.exp (B * (↑n + 1) ^ 2) / Real.exp (c * r ^ n))
+'IGBlueprint.Lib.N76_1ChainEvent.summable_net_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChainEvent.ae_bounded_edges' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1ChainEvent.ae_net_event' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

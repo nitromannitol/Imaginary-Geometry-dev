@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1PuncturedFieldApprox
+#print axioms IGBlueprint.Lib.N22_1.punctured_field_ae_approx

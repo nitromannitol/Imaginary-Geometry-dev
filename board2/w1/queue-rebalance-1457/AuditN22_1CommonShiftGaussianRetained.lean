@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1CommonShiftGaussianRetained
+#print axioms IGBlueprint.Lib.N22_1.common_shifted_conditional_gaussian_retained

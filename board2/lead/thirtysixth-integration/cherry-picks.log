@@ -1,0 +1,53 @@
+[ig-lead ff840048] Control the real mixed-bracket error and telescope it to a martingale.
+ Date: Sun Dec 20 04:23:42 2026 -0500
+ 3 files changed, 229 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CrossError.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CrossTelescope.lean
+ create mode 100644 IGBlueprint/Lib/N21_3GaussianError.lean
+[ig-lead 8890ce09] Read the center cross covariance and identify the weighted Brownian sine increment.
+ Date: Sun Dec 20 04:28:52 2026 -0500
+ 4 files changed, 237 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3BrownianCrossSupport.lean
+ create mode 100644 IGBlueprint/Lib/N21_3BrownianTrig.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CenterReads.lean
+ create mode 100644 IGBlueprint/Lib/N21_3TwistCross.lean
+[ig-lead 700804b7] Prove the actual common protection and closed point mean comparison with tested energy transport.
+ Date: Sun Dec 20 04:29:08 2026 -0500
+ 21 files changed, 1569 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActivePointLimit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActualCoeffLoss.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActualDrift.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActualLossEquiv.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActualPointLimit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActualProtectedMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientActualProtection.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClippedObservation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonTransportEnergy.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDriftProtectedRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientFlowMeasurable.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLocalDiscrepancy.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLossLimitStop.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientLostPointConvergence.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientNormalizedActive.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointSlabRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientStageMeanLoss.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedClipTransfer.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedOriginalRead.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedPoisson.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientWeightedDifference.lean
+[ig-lead 4dcdeb48] Identify the actual capacity-clock Loewner hulls and driven path
+ Date: Sun Dec 20 04:26:47 2026 -0500
+ 4 files changed, 376 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4CapacityLoewner.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ClockChange.lean
+ create mode 100644 IGBlueprint/Lib/N29_4Driven.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HullEquality.lean
+[ig-lead 9db78a38] Identify both actual geometric mark images with real force flows
+ Date: Sun Dec 20 04:26:48 2026 -0500
+ 1 file changed, 183 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4MarkRead.lean
+[ig-lead 99faa00c] Sample bounded martingales in capacity time with terminal stopping clock
+ Date: Sun Dec 20 04:26:48 2026 -0500
+ 2 files changed, 126 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ClockSampling.lean
+ create mode 100644 IGBlueprint/Lib/N29_4TerminalClock.lean

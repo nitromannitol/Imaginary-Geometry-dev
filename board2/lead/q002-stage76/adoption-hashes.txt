@@ -1,0 +1,4 @@
+95ff7e4198ae535c35180096a86888c54731461741a71d7adef2712ec2e50d74  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q002-stage76/adoption.tsv
+da5edddf944de1355f7000600337921792dd27b61a0f60b45c976f7ab12e750a  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q002-stage76/revised-baseline.patch
+b9173e49c7f1ed3796a10b7fcc211443ddb524439667fbb86526ae27a794db0b  /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q002-stage76/actual-merge.patch
+82d1f04a88fd8570c2dee3ef7565b3934f41a3d986606b2a6df68d5fc1a33888  /mnt/bigfiles/lean-coord-suna/codex-takeover/verification-20261217/ig/audit-base.txt

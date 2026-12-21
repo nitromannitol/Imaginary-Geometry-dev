@@ -1,0 +1,314 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:31:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:36:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:37:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:41:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:45:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:66:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:97:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:105:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:106:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:126:10: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  SigmaFinite Jraw
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:132:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:133:18: error(lean.unknownIdentifier): Unknown identifier `given_sigmaFinite_pull`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1ReverseAbsoluteExitDraft.lean:30:54: error: unsolved goals
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsNormalizedWPGFF h P
+p : Seed
+U V O : Window
+m : ℂ → ℝ
+hU : properData U m
+hV : exitWindow V U
+G : ExitSeamSetup U O (closure (points V))
+J : Measure (ExitPair U)
+hJ : ExitPrescription p m V J
+this✝⁸ : IsProbabilityMeasure J := hJ.left.left
+hUne : (points U).Nonempty
+hKne : (closure (points V)).Nonempty
+hJc : ∀ᵐ (x : ExitPair U) ∂J, x.1 ∈ planeCont
+Lw : Kernel (Fld G.Y) (Fld G.E)
+hLw : IsMarkovKernel Lw
+Lp : Kernel (Fld G.Y) (Fld G.EU)
+hLp : IsMarkovKernel Lp
+hLwG : Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.Y) (restrictDist G.E) ⇑Lw
+hLpG : Given (gffLaw U m) (restrictDist G.Y) (restrictDist G.EU) ⇑Lp
+this✝⁷ : IsMarkovKernel Lw := hLw
+this✝⁶ : IsMarkovKernel Lp := hLp
+W₀ : Measure (Fld ⊤) := Measure.map (model 1 h) (P.prod ℙ)
+P₀ : Measure (Fld U) := gffLaw U m
+hm : LocallyIntegrableOn m (points U) ℙ
+this✝⁵ : IsProbabilityMeasure P₀ := isProbabilityMeasure_gffLaw hU.left.right hm
+hField : Measure.map Prod.snd J = P₀
+W : Measure (DistOn G.A) := Measure.map (restrictDist G.A) W₀
+Q : Measure (DistOn G.A) := Measure.map (restrictDist G.A) P₀
+this✝⁴ : SigmaFinite W
+hWne : (points G.W).Nonempty
+hEq₂ :
+  Equivalent
+    (Measure.map (restrictDist { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (Measure.map (model 1 h) (P.prod ℙ)))
+    (Measure.map (restrictDist { carrier := Metric.thickening (7 * G.r) (closure (points V)), is_open' := ⋯ })
+      (gffLaw G.W fun x => 0))
+hEq₁ : Equivalent (Measure.map (restrictDist G.A) (gffLaw U m)) (Measure.map (restrictDist G.A) (gffLaw G.W fun x => 0))
+hEq : Equivalent Q W
+d : Fld G.A → ℝ≥0∞ := ∂Measure.map (restrictDist G.Y) Q/∂Measure.map (restrictDist G.Y) W ∘ restrictDist G.Y
+hd : Measurable d
+E : ExitPair U → PlaneCode × Fld U := fun x => (encodePlane x.1, x.2)
+D : PlaneCode × Fld U → ExitPair U := fun x => (decodePlane x.1, x.2)
+hE : Measurable E
+hD : Measurable D
+B : Measure (PlaneCode × Fld U) := Measure.map E J
+hBD : Measure.map D B = J
+this✝³ : IsProbabilityMeasure B
+R : PlaneCode × Fld U → PlaneRay := fun z => (D z).1
+F : PlaneCode × Fld U → DistOn G.A := fun z => restrictDist G.A (D z).2
+hR : Measurable R
+hF : Measurable F
+hBc : ∀ᵐ (z : PlaneCode × Fld U) ∂B, R z ∈ planeCont
+hObs : Measure.map F B = Q
+hBRay : Measure.map R B = Measure.map Prod.fst J
+hRayGeom : ∀ᵐ (e : PlaneRay) ∂Measure.map Prod.fst J, e ∈ planeCont ∧ e.stoppedAt V
+τ₀ : PlaneRay → ℝ := fun e => min 0 (e.exitTime V)
+hτ₀ : exitStop V J τ₀
+w✝¹ : ExitPair U → MarkedHistory
+left✝² : Measurable w✝¹
+left✝¹ : w✝¹ =ᵐ[J] fun x => (τ₀ x.1, x.1.absolute (τ₀ x.1))
+K₀ : Kernel MarkedHistory (Fld U)
+w✝ : IsMarkovKernel K₀
+left✝ : Given J w✝¹ Prod.snd ⇑K₀
+hCert₀ :
+  ∀ᵐ (x : ExitPair U) ∂J,
+    Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+      Given (gffLaw U m) (restrictDist G.A) id ⇑(G.properGlue Lp) ∧
+        ∂Measure.map (restrictDist G.A)
+                (gffLaw U
+                  m)/∂Measure.map (restrictDist G.A)
+                (Measure.map (model 1 h)
+                  (P.prod ℙ)) =ᵐ[Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))]
+            ∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A)
+                    (gffLaw U
+                      m))/∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+              restrictDist G.Y ∧
+          ∃ W,
+            IsProbabilityMeasure W ∧
+              Given W (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+                (∃ MW,
+                    x.1.hasBanks p (τ₀ x.1) ∧
+                      Represents MW (x.1.outside (τ₀ x.1)) (x.1.mean p (τ₀ x.1)) ∧
+                        ∀ (φ : PlaneTest),
+                          Measure.map (fun g => g φ) W =
+                            gaussianReal (MW φ) (greenCov (x.1.outside (τ₀ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                  ∃ c,
+                    c ≠ 0 ∧
+                      c ≠ ∞ ∧
+                        ((Measure.map (restrictDist G.A) (K₀ (w✝¹ x))).withDensity fun x =>
+                            ((∂Measure.map (restrictDist G.Y)
+                                      (Measure.map (restrictDist G.A)
+                                        (gffLaw U
+                                          m))/∂Measure.map (restrictDist G.Y)
+                                      (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+                                  restrictDist G.Y)
+                                x)⁻¹) =
+                          c • Measure.map (restrictDist G.A) W
+x : ExitPair U
+hx :
+  Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+    Given (gffLaw U m) (restrictDist G.A) id ⇑(G.properGlue Lp) ∧
+      ∂Measure.map (restrictDist G.A)
+              (gffLaw U
+                m)/∂Measure.map (restrictDist G.A)
+              (Measure.map (model 1 h)
+                (P.prod ℙ)) =ᵐ[Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))]
+          ∂Measure.map (restrictDist G.Y)
+                (Measure.map (restrictDist G.A)
+                  (gffLaw U
+                    m))/∂Measure.map (restrictDist G.Y)
+                (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+            restrictDist G.Y ∧
+        ∃ W,
+          IsProbabilityMeasure W ∧
+            Given W (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+              (∃ MW,
+                  x.1.hasBanks p (τ₀ x.1) ∧
+                    Represents MW (x.1.outside (τ₀ x.1)) (x.1.mean p (τ₀ x.1)) ∧
+                      ∀ (φ : PlaneTest),
+                        Measure.map (fun g => g φ) W =
+                          gaussianReal (MW φ) (greenCov (x.1.outside (τ₀ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                ∃ c,
+                  c ≠ 0 ∧
+                    c ≠ ∞ ∧
+                      ((Measure.map (restrictDist G.A) (K₀ (w✝¹ x))).withDensity fun x =>
+                          ((∂Measure.map (restrictDist G.Y)
+                                    (Measure.map (restrictDist G.A)
+                                      (gffLaw U
+                                        m))/∂Measure.map (restrictDist G.Y)
+                                    (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+                                restrictDist G.Y)
+                              x)⁻¹) =
+                        c • Measure.map (restrictDist G.A) W
+hLwFull : Given W₀ (restrictDist G.A) id ⇑(G.planeGlue Lw)
+hRN : ∂Q/∂W =ᵐ[W] d
+hRNQ : ∂Q/∂W =ᵐ[Q] d
+hRNB : ∂Q/∂W =ᵐ[Measure.map F B] d
+hDensity : (fun x => (d (F x))⁻¹) =ᵐ[B] fun x => ((∂Q/∂W) (F x))⁻¹
+T : Measure (PlaneCode × Fld U) := B.withDensity ((fun y => (d y)⁻¹) ∘ F)
+hTeq : T = B.withDensity ((fun y => ((∂Q/∂W) y)⁻¹) ∘ F)
+hT : SigmaFinite T
+hTEq : Equivalent T B
+hTmap : Measure.map F T = W
+this✝² : SigmaFinite T := hT
+Jraw : Measure ((PlaneCode × Fld U) × PlaneField) := T ⊗ₘ (G.planeGlue Lw).comap F hF
+I : (PlaneCode × Fld U) × PlaneField → PlaneRay × PlaneField := fun z => (R z.1, z.2)
+S : Measure (PlaneRay × PlaneField) := Measure.map I Jraw
+hIm : Measurable I
+hSfield : Measure.map Prod.snd S = W₀
+this✝¹ : SigmaFinite W₀
+this✝ : SigmaFinite S
+hSfst : Measure.map Prod.fst Jraw = T
+hSRay : Measure.map Prod.fst S = Measure.map R T
+hRayEq : Equivalent (Measure.map Prod.fst S) (Measure.map Prod.fst J)
+hLift :
+  ∀ {q : ExitPair U → Prop}, (∀ᵐ (x : ExitPair U) ∂J, q x) → ∀ᵐ (z : (PlaneCode × Fld U) × PlaneField) ∂Jraw, q (D z.1)
+hIc : ∀ᵐ (z : (PlaneCode × Fld U) × PlaneField) ∂Jraw, (I z).1 ∈ planeCont
+hSgeo :
+  ∀ᵐ (x : PlaneRay × PlaneField) ∂S,
+    x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧ (p.ρ = 0 → x.1.passiveTo (x.1.exitTime V))
+τ : PlaneRay → ℝ
+hτ : RecordStop (Measure.map Prod.fst S) PlaneRay.absolute τ
+hbound : ∀ᵐ (x : PlaneRay × PlaneField) ∂S, τ x.1 ≤ x.1.exitTime V
+hRayBound : ∀ᵐ (e : PlaneRay) ∂Measure.map Prod.fst S, τ e ≤ e.exitTime V
+hJbound : ∀ᵐ (x : ExitPair U) ∂J, τ x.1 ≤ x.1.exitTime V
+H : ExitPair U → MarkedHistory
+hH : Measurable H
+hHR : H =ᵐ[J] fun x => (τ x.1, x.1.absolute (τ x.1))
+K : Kernel MarkedHistory (Fld U)
+hK : IsMarkovKernel K
+hGiven : Given J H Prod.snd ⇑K
+hCert :
+  ∀ᵐ (x : ExitPair U) ∂J,
+    Given (Measure.map (model 1 h) (P.prod ℙ)) (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+      Given (gffLaw U m) (restrictDist G.A) id ⇑(G.properGlue Lp) ∧
+        ∂Measure.map (restrictDist G.A)
+                (gffLaw U
+                  m)/∂Measure.map (restrictDist G.A)
+                (Measure.map (model 1 h)
+                  (P.prod ℙ)) =ᵐ[Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))]
+            ∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A)
+                    (gffLaw U
+                      m))/∂Measure.map (restrictDist G.Y)
+                  (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+              restrictDist G.Y ∧
+          ∃ W,
+            IsProbabilityMeasure W ∧
+              Given W (restrictDist G.A) id ⇑(G.planeGlue Lw) ∧
+                (∃ MW,
+                    x.1.hasBanks p (τ x.1) ∧
+                      Represents MW (x.1.outside (τ x.1)) (x.1.mean p (τ x.1)) ∧
+                        ∀ (φ : PlaneTest),
+                          Measure.map (fun g => g φ) W =
+                            gaussianReal (MW φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                  ∃ c,
+                    c ≠ 0 ∧
+                      c ≠ ∞ ∧
+                        ((Measure.map (restrictDist G.A) (K (H x))).withDensity fun x =>
+                            ((∂Measure.map (restrictDist G.Y)
+                                      (Measure.map (restrictDist G.A)
+                                        (gffLaw U
+                                          m))/∂Measure.map (restrictDist G.Y)
+                                      (Measure.map (restrictDist G.A) (Measure.map (model 1 h) (P.prod ℙ))) ∘
+                                  restrictDist G.Y)
+                                x)⁻¹) =
+                          c • Measure.map (restrictDist G.A) W
+this : IsMarkovKernel K := hK
+⊢ have R := markedObservation τ;
+  SigmaFinite (Measure.map R S) ∧
+    ∃ K,
+      ∃ (_ : IsMarkovKernel K),
+        ∃ M,
+          Measurable M ∧
+            Given S R Prod.snd ⇑K ∧
+              (∀ (φ : PlaneTest),
+                  ∀ᵐ (x : PlaneRay × PlaneField) ∂S,
+                    Measure.map (fun g => g φ) (K (R x)) =
+                      gaussianReal ((M (R x)) φ) (greenCov (x.1.outside (τ x.1)) ⇑φ ⇑φ).toNNReal) ∧
+                ∀ᵐ (x : PlaneRay × PlaneField) ∂S,
+                  x.1.hasBanks p (τ x.1) ∧ Represents (M (R x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1))

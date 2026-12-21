@@ -1,0 +1,257 @@
+commit 9587b6d6a91e8f28248e11e0e66fa6ccdaa49e6c
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 15:29:10 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 15:29:10 2026 -0500
+
+    Prove killed collar equivalence and recover the ambient mean
+
+diff --git a/IGBlueprint/Lib/N22_1AmbientCollarEquiv.lean b/IGBlueprint/Lib/N22_1AmbientCollarEquiv.lean
+new file mode 100644
+index 0000000..9940f19
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1AmbientCollarEquiv.lean
+@@ -0,0 +1,74 @@
++import IGBlueprint.Lib.N22_1CollarProduct
++import IGBlueprint.Lib.N22_1PlaneAmbientLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped ENNReal
++open QuantumZipper LQGMetric InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2
++
++/-- On genuine surviving windows a translated killed field is the
++proper Dirichlet field with its actual harmonic bank mean, irrespective
++of the chosen distribution on the trace. -/
++theorem ambient_restrict_gffLaw {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {U D : Window}
++    (hDU : D≤U) (hD : ZBAdmissible D)
++    {h : Ω→Fld U} (hh : IsZBGFFExtOn D U h P)
++    {M : Fld U} {m : ℂ→ℝ} (hm : Harmonic (points D) m)
++    (hM : Represents M (points D) m) :
++    P.map (fun x=>restrictDist D (h x+M))=gffLaw D m := by
++  have hml : LocallyIntegrableOn m (points D) volume := (continuousOn_of_harmonic hm).locallyIntegrableOn D.isOpen.measurableSet
++  haveI := isProbabilityMeasure_gffLaw hD hml
++  have hM' : restrictDist D M=regular D m := by
++    apply fld_ext
++    intro φ
++    rw [restrictDist_apply,regular_apply hml]
++    have he := hM (testIncl D U φ) (by rw [coe_testIncl hDU];exact φ.tsupport_subset)
++    rwa [coe_testIncl hDU] at he
++  have hZ : IsZeroBoundaryGFF D (fun x=>restrictDist D (h x)) P :=
++    hh.isZeroBoundaryGFF_restrictDist hDU
++  have hz := map_eq_gffLaw_zero hD hZ
++  have hg := map_eq_gffLaw_zero hD (isZeroBoundaryGFF_gffLaw hD hml)
++  have hmap : Measurable (fun T : Fld D=>T+regular D m) := measurable_add_fld _
++  have he := congrArg (fun μ : Measure (Fld D)=>μ.map (fun T=>T+regular D m)) (hz.trans hg.symm)
++  rw [Measure.map_map hmap hZ.measurable,Measure.map_map hmap (measurable_sub_fld _)] at he
++  have e₁ : (fun x=>restrictDist D (h x+M))=(fun T : Fld D=>T+regular D m)∘fun x=>restrictDist D (h x) := by
++    funext x
++    rw [N25_2.restrictDist_add,hM']
++    rfl
++  have e₂ : (fun T : Fld D=>T+regular D m)∘(fun T=>T-regular D m)=id := by
++    funext T
++    simp
++  rwa [e₂,Measure.map_id,←e₁] at he
++
++/-- The joint collar law of a translated ambient killed field has
++the same null sets as the product of the two bounded Dirichlet
++references. Both collars lie inside the surviving domain. -/
++theorem ambient_collar_equiv_product {Ω : Type} [MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {U D W₁ W₂ V₁ V₂ : Window}
++    (hDU : D≤U) (hD : ZBAdmissible D)
++    {h : Ω→Fld U} (hh : IsZBGFFExtOn D U h P)
++    {M : Fld U} {m : ℂ→ℝ} (hm : Harmonic (points D) m)
++    (hM : Represents M (points D) m)
++    (hW₁ : W₁≤D) (hW₂ : W₂≤D) (hWne : (points (W₁⊔W₂)).Nonempty)
++    (hb : Bornology.IsBounded (points (W₁⊔W₂))) (hd : Disjoint (points W₁) (points W₂))
++    (hV₁ : insideCompactly V₁ W₁) (hV₂ : insideCompactly V₂ W₂) :
++    Equivalent (P.map (fun x=>(restrictDist V₁ (h x+M),restrictDist V₂ (h x+M))))
++      (((gffLaw W₁ (fun _=>0)).map (restrictDist V₁)).prod
++        ((gffLaw W₂ (fun _=>0)).map (restrictDist V₂))) := by
++  have h₁ : V₁≤D := (show V₁≤W₁ from fun _ hz=>hV₁.2 (subset_closure hz)).trans hW₁
++  have h₂ : V₂≤D := (show V₂≤W₂ from fun _ hz=>hV₂.2 (subset_closure hz)).trans hW₂
++  have hPair := proper_collar_equiv_product hD hm hW₁ hW₂ hWne hb hd hV₁ hV₂
++  rw [←ambient_restrict_gffLaw hDU hD hh hm hM,Measure.map_map
++    ((measurable_restrictDist V₁).prodMk (measurable_restrictDist V₂))
++    (show Measurable (fun x=>restrictDist D (h x+M)) from (measurable_restrictDist D).comp ((measurable_add_fld M).comp hh.measurable))] at hPair
++  have he : (fun T : Fld D=>(restrictDist V₁ T,restrictDist V₂ T))∘
++      (fun x=>restrictDist D (h x+M))=
++      fun x=>(restrictDist V₁ (h x+M),restrictDist V₂ (h x+M)) := by
++    funext x
++    exact Prod.ext (N25_2.restrictDist_restrictDist h₁ hDU _) (N25_2.restrictDist_restrictDist h₂ hDU _)
++  rwa [he] at hPair
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ExteriorEnergyRep.lean b/IGBlueprint/Lib/N22_1ExteriorEnergyRep.lean
+new file mode 100644
+index 0000000..91f2252
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ExteriorEnergyRep.lean
+@@ -0,0 +1,67 @@
++import IGBlueprint.Lib.N22_1ExteriorEnergyApprox
++import IGBlueprint.Lib.N22_1PlaneCollarRange
++import IGBlueprint.Lib.N30_2EnergyHarmonic
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory TopologicalSpace
++open scoped RealInnerProductSpace
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovGauss
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint InteractingSLE.GFF N30_2EnergyTesting N30_2EnergyHarmonic N30_2EnergyDistribution N30_2MultiplierRiesz
++
++/-- A bounded finite-energy smooth exterior function belongs to its
++actual completed zero-boundary energy, with all ordinary and plane
++mean-zero test pairings represented by that function. -/
++theorem exterior_energy_rep {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
++    {h : Ω→PlaneField} (hh : IsWholePlaneGFF h P)
++    {D : Window} (hD : ZBAdmissible D) (hDne : (points D).Nonempty)
++    {f : ℂ→ℝ} (hf : smooth f) (hfD : tsupport f⊆points D)
++    (hE : Integrable (fun z=>‖fderiv ℝ f z‖^2)) {K : ℝ} (hK : 0≤K)
++    (hb : ∀ z,|f z|≤K) :
++    ∃ v : gradClosure D (zeroSpace D),EnergyRep v f ∧
++      ∀ φ : TestC0,⟪(memLp_pair hh φ).toLp (pairProc h φ),cmIso hh D v⟫=∫ z,f z*φ.1 z := by
++  obtain ⟨cut,hcut,hcut1,hLim⟩ := exterior_energy_approx hf hfD hE hK hb
++  let F (n : ℕ) : zsSub D := ⟨fun z=>cut n z*f z,
++    (hcut n).1.mul hf,(hcut n).2.1.mul_right,tsupport_mul_subset_right.trans hfD⟩
++  have hmem : gradFeat (points D) f∈gradClosure D (zeroSpace D) :=
++    (Submodule.isClosed_topologicalClosure _).mem_of_tendsto hLim
++      (Eventually.of_forall fun n=>(gradLin D (F n)).2)
++  let v : gradClosure D (zeroSpace D) := ⟨gradFeat (points D) f,hmem⟩
++  have hV : Tendsto (fun n=>gradLin D (F n)) atTop (𝓝 v) :=
++    tendsto_subtype_rng.2 hLim
++  have hInt (φ : PlaneTest) : ∀ᶠ n : ℕ in atTop,(∫ z,(F n).1 z*φ z)=∫ z,f z*φ z := by
++    obtain ⟨R,hR⟩ := φ.hasCompactSupport.isCompact.isBounded.subset_closedBall (0:ℂ)
++    obtain ⟨N,hN⟩ := exists_nat_ge R
++    filter_upwards [eventually_ge_atTop N] with n hn
++    apply integral_congr_ae
++    exact ae_of_all _ fun z=>by
++      by_cases hz : z∈tsupport φ
++      · have hz' := mem_closedBall_zero_iff.1 (hR hz)
++        change cut n z*f z*φ z=f z*φ z
++        rw [hcut1 n z (hz'.trans (hN.trans (Nat.cast_le.2 hn))),one_mul]
++      · change (F n).1 z*φ z=f z*φ z
++        rw [image_eq_zero_of_notMem_tsupport hz,mul_zero,mul_zero]
++  refine ⟨v,?_,?_⟩
++  · intro φ
++    have h := (tendsto_const_nhds.inner hV : Tendsto (fun n=>⟪testVector φ,gradLin D (F n)⟫) atTop
++        (𝓝 ⟪testVector φ,v⟫))
++    have he (n : ℕ) : ⟪testVector φ,gradLin D (F n)⟫=∫ z,(F n).1 z*φ z :=
++      inner_zbRiesz_gradFeat hD (exists_pos_energy_zeroSpace_m7d D.isOpen hDne) φ (F n).2
++    simp_rw [he] at h
++    let ψ := testIncl D ⊤ φ
++    have hInt' : ∀ᶠ n in atTop,(∫ z,(F n).1 z*φ z)=∫ z,f z*φ z := by
++      simpa only [show (ψ:ℂ→ℝ)=φ from coe_testIncl le_top φ] using hInt ψ
++    exact tendsto_nhds_unique h (tendsto_const_nhds.congr' (hInt'.mono fun _ h=>h.symm))
++  · intro φ
++    have h := (tendsto_const_nhds.inner ((cmIso hh D).continuous.tendsto v |>.comp hV) :
++      Tendsto (fun n=>⟪(memLp_pair hh φ).toLp _,cmIso hh D (gradLin D (F n))⟫) atTop
++        (𝓝 ⟪(memLp_pair hh φ).toLp _,cmIso hh D v⟫))
++    have he (n : ℕ) : ⟪(memLp_pair hh φ).toLp _,cmIso hh D (gradLin D (F n))⟫=∫ z,(F n).1 z*φ.1 z := by
++      rw [real_inner_comm,inner_cmIso_gradLin]
++      apply integral_congr_ae
++      exact ae_of_all _ fun z=>mul_comm _ _
++    simp_rw [he] at h
++    exact tendsto_nhds_unique h (tendsto_const_nhds.congr' ((hInt φ.1).mono fun _ h=>h.symm))
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1ReverseMeanPatch.lean b/IGBlueprint/Lib/N22_1ReverseMeanPatch.lean
+new file mode 100644
+index 0000000..049b486
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1ReverseMeanPatch.lean
+@@ -0,0 +1,90 @@
++import IGBlueprint.Lib.N22_1CutoffPatch
++import IGBlueprint.Lib.N22_1GroundedMean
++
++set_option autoImplicit false
++set_option maxHeartbeats 2000000
++noncomputable section
++open Set Filter Topology MeasureTheory TopologicalSpace
++open scoped Real Classical
++open QuantumZipper QuantumZipper.K3 LQGMetric LQGMetric.MarkovZB LQGMetric.MarkovHarm InteractingSLE.GFF
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N25_2 N30_2EnergyDistribution N30_2MultiplierRiesz
++
++/-- The given compact cutoff can patch an arbitrary distribution on the
++trace to its prescribed harmonic mean outside. The entire original
++local distribution is retained, including any mass on the trace. -/
++theorem exists_plane_mean_patch {U : Window} {K : Set ℂ} (hK : IsClosed K)
++    (hKU : K⊆points U) {g χ : ℂ→ℝ} (hg : Harmonic Kᶜ g)
++    (hχ : plateau K U χ 1) {N : Fld U} (hN : Represents N (points U\K) g) :
++    ∃ M : PlaneField,Represents M Kᶜ g ∧ restrictField U M=N := by
++  let A : Window := ⟨points U\K,U.isOpen.sdiff hK⟩
++  let ψ : Test U := ⟨χ,hχ.1,hχ.2.1,hχ.2.2.1⟩
++  let d (z : ℂ) := (1-χ z)*g z
++  obtain ⟨O,hO,hKO,hOne⟩ := hχ.2.2.2
++  have hd : Continuous d := by
++    apply continuous_iff_continuousAt.2
++    intro z
++    by_cases hz : z∈K
++    · have he : d=ᶠ[𝓝 z] 0 := by
++        filter_upwards [hO.mem_nhds (hKO hz)] with w hw
++        simp [d,hOne hw]
++      exact continuousAt_const.congr he.symm
++    · exact (continuousAt_const.sub hχ.1.continuous.continuousAt).mul ((hg z hz).1.continuousAt)
++  have hdl : LocallyIntegrableOn d (points (⊤:Window)) := hd.locallyIntegrable.locallyIntegrableOn _
++  let R : PlaneField := N.comp (cutoff_plane_to_window ψ)
++  let M : PlaneField := R+regular ⊤ d
++  have hM (φ : PlaneTest) : M φ=N (cutoff_plane_to_window ψ φ)+∫ z,d z*φ z := by
++    change N (cutoff_plane_to_window ψ φ)+regular ⊤ d φ=_
++    rw [regular_apply hdl]
++  have hψF (φ : PlaneTest) : ((cutoff_plane_to_window ψ φ):ℂ→ℝ)=fun z=>φ z*χ z := rfl
++  have hRep : Represents M Kᶜ g := by
++    intro φ hφ
++    have hcut : tsupport (cutoff_plane_to_window ψ φ)⊆points A := by
++      refine subset_inter (cutoff_plane_to_window ψ φ).tsupport_subset ?_
++      rw [hψF]
++      exact tsupport_mul_subset_left.trans hφ
++    rw [hM,hN _ hcut,hψF]
++    let φ' : Test ⟨Kᶜ,hK.isOpen_compl⟩ := ⟨φ,φ.contDiff,φ.hasCompactSupport,hφ⟩
++    have hi : Integrable (fun z=>g z*φ z) := integrable_mul_test ((show ContinuousOn g Kᶜ from fun z hz=>(hg z hz).1.continuousAt.continuousWithinAt)) φ'
++    have hj : Integrable (fun z=>g z*(φ z*χ z)) := by
++      let ξ : Test A := ⟨cutoff_plane_to_window ψ φ,(cutoff_plane_to_window ψ φ).contDiff,
++        (cutoff_plane_to_window ψ φ).hasCompactSupport,hcut⟩
++      have h := integrable_mul_test (((show ContinuousOn g Kᶜ from fun z hz=>(hg z hz).1.continuousAt.continuousWithinAt)).mono (sdiff_subset_compl _ _)) ξ
++      simpa only [show (ξ:ℂ→ℝ)=fun z=>φ z*χ z from hψF φ] using h
++    have hk : Integrable (fun z=>d z*φ z) := (hd.mul φ.continuous).integrable_of_hasCompactSupport φ.hasCompactSupport.mul_left
++    rw [←integral_add hj hk]
++    exact integral_congr_ae (ae_of_all _ fun z=>by dsimp [d];ring)
++  refine ⟨M,hRep,?_⟩
++  apply N25_2.fld_ext
++  intro φ
++  let φP := testIncl U ⊤ φ
++  let ξ := cutoff_plane_to_window ψ φP
++  let ζ : Test U := φ-ξ
++  have hξ : (ξ:ℂ→ℝ)=fun z=>φ z*χ z := by rw [hψF,coe_testIncl le_top]
++  have hζ : (ζ:ℂ→ℝ)=fun z=>φ z*(1-χ z) := by
++    funext z
++    change φ z-ξ z=_
++    rw [congrFun hξ z]
++    ring
++  have hζsup : tsupport ζ⊆points A := by
++    refine subset_inter ζ.tsupport_subset ?_
++    intro z hz hzK
++    have hzero : (ζ:ℂ→ℝ)=ᶠ[𝓝 z] 0 := by
++      filter_upwards [hO.mem_nhds (hKO hzK)] with w hw
++      rw [hζ]
++      change φ w*(1-χ w)=0
++      rw [hOne hw,sub_self,mul_zero]
++    exact (notMem_tsupport_iff_eventuallyEq.2 hzero) hz
++  rw [restrictField_eq le_top,restrictDist_apply,hM]
++  change N ξ+(∫ z,d z*φP z)=N φ
++  have hNφ : N φ=N ξ+N ζ := by rw [←map_add,show ξ+ζ=φ from by dsimp [ζ];abel]
++  rw [hNφ,hN ζ hζsup]
++  congr 1
++  apply integral_congr_ae
++  exact ae_of_all _ fun z=>by
++    change d z*φP z=g z*ζ z
++    rw [show φP z=φ z from congrFun (coe_testIncl le_top φ) z,congrFun hζ z]
++    dsimp [d]
++    ring
++
++end IGBlueprint.Lib.N22_1

@@ -1,0 +1,59 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:28:30: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:28:30: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:79:37: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  { left := (0, -((i.θ - c.state.last) * chi k / lam k)) :: c.state.w.left,
+        right := (0, (i.θ - c.state.last) * chi k / lam k) :: c.state.w.right }.heights
+    k z
+in the target expression
+  s.sign * lam k * (1 + d.state.w.cum s |x|) = (c.state.turn k i.θ).heights k z
+
+k : ℝ
+hk : flowing k
+b : Steps
+u : BoundaryPlan
+c d : Outward
+i : BoundaryTurn
+hi : i ∈ u
+hu : u.valid
+hw : c.state.w.ordered
+hdw : d.state.w.ordered
+hl : d.state.last = i.θ
+hp : c.state.past.trace ⊆ d.state.past.trace
+hR : Readings k c.state d.state i.θ
+hOld :
+  ∀ x ∉ c.state.w.marks,
+    ∀ y ∉ b.changes,
+      c.state.chart (realPt x) = realPt y →
+        realPt y ∉ c.state.past.trace → c.state.w.heights k x - c.state.last * chi k = b.value y
+hProtected :
+  ∀ i ∈ u,
+    ∀ (s : Side),
+      ∀ x ∈ s.ray,
+        x ∉ (c.state.turn k i.θ).sites s →
+          c.state.chart (realPt x) ∈ c.state.past.trace → avoid k ≤ (c.state.turn k i.θ).cum s |x|
+hturn :
+  { left := (0, -((i.θ - c.state.last) * chi k / lam k)) :: c.state.w.left,
+      right := (0, (i.θ - c.state.last) * chi k / lam k) :: c.state.w.right }.ordered
+x : ℝ
+hx : x ∉ d.state.w.marks
+y : ℝ
+hy : y ∉ b.changes
+hxy : d.state.chart (realPt x) = realPt y
+hnot : realPt y ∉ d.state.past.trace
+hx0 : x ≠ 0
+s : Side
+hs : x ∈ s.ray
+z : ℝ
+hz : z ∈ s.ray
+hzm : z ∉ c.state.w.marks
+hchart : d.state.chart (realPt x) = c.state.chart (realPt z)
+hcum : d.state.w.cum s |x| = (c.state.turn k i.θ).cum s |z|
+hprior : d.state.chart (realPt x) ∈ d.state.past.trace → c.state.chart (realPt z) ∈ c.state.past.trace
+hz' : z ∉ (c.state.turn k i.θ).marks
+⊢ s.sign * lam k * (1 + d.state.w.cum s |x|) = (c.state.turn k i.θ).heights k z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry/trial-root/IGBlueprint/Lib/N42_1HeightInvariant.lean:91:40: error(lean.unknownIdentifier): Unknown identifier `π`
+'IGBlueprint.Lib.N42_1HeightInvariant.heights_after' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

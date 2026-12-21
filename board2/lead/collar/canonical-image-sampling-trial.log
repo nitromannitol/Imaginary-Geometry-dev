@@ -1,0 +1,17 @@
+lq: slot 2 08:18Z cap 16G threads 2: env lean ../../board2/lead/collar/CanonicalImageSamplingTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/CanonicalImageSamplingTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-081802-517507-lean.log
+../../board2/lead/collar/CanonicalImageSamplingTrial.lean:60:13: error: Application type mismatch: The argument
+  ↑(σ ω)
+has type
+  WithTop ℝ≥0
+of sort `Type` but is expected to have type
+  Type ?u.273
+../../board2/lead/collar/CanonicalImageSamplingTrial.lean:60:32: error(lean.unknownIdentifier): Unknown identifier `nvClock`
+../../board2/lead/collar/CanonicalImageSamplingTrial.lean:62:10: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+../../board2/lead/collar/CanonicalImageSamplingTrial.lean:62:23: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+../../board2/lead/collar/CanonicalImageSamplingTrial.lean:71:4: error: unsolved goals
+case refine_2.inl
+Ω : Type
+mΩ : MeasurableSpace Ω
+𝓕 : Filtration ℝ≥0 mΩ
+σ : Ω → ℝ≥0

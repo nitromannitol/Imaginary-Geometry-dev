@@ -1,0 +1,138 @@
+import IGBlueprint.Lib.N42_1ActiveGeometry
+import IGBlueprint.Lib.N42_1AnnounceEvent
+
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+noncomputable section
+
+open Set Filter Topology MeasureTheory ProbabilityTheory LQGMetric
+open scoped NNReal ENNReal Classical
+
+namespace IGBlueprint.Lib.N42_1ActiveClosedLaw
+
+open InteractingSLE InteractingSLE.Exist InteractingSLE.Exist.StagedLaw
+open InteractingSLE.Restart InteractingSLE.Theorem14 InteractingSLE.Theorem14.GW2KM2
+open N42_1LaunchClosedLaw N42_1Announced N42_1RegularDriver N42_1RecordField
+
+variable {Ω : Type} [mΩ : MeasurableSpace Ω] {q : ℝ} {P : Measure Ω}
+  {F : Filtration ℝ≥0 mΩ} {w : Word} {X : Ω → Stage} {B : ℝ≥0 → Ω → ℝ} {h : Ω → HField}
+
+/-- On the finite branch the actual active field, with the launch angle
+already included in the original field, has the restarted word law. -/
+theorem exists_closed_active_given (hq : 0<q) (hw : w.ready)
+    (hC : SignedCoupling q w P F X B h) [IsProbabilityMeasure P]
+    (hX : Measurable X)
+    (hfg : ∀ᵐ ω ∂P, (X ω).toDrive.frozen w ∧ (X ω).generated)
+    {test : Stage → ℝ≥0∞} (htest : Measurable test)
+    (hRule : ∀ a b (t : ℝ≥0), Stage.readAt a t=Stage.readAt b t →
+      (test a≤(t:ℝ≥0∞) ↔ test b≤(t:ℝ≥0∞))) :
+    let σ := fun ω => min (test (X ω)) (X ω).life
+    ∃ R : Ω → Event, Measurable R ∧ (∀ ω, N42_1StageCode.encode (stage (R ω))=(R ω).1) ∧
+      (∀ᵐ ω ∂P, stage (R ω)=(if σ ω=⊤ then X ω else RootData.stopped (X ω) (σ ω).toNNReal) ∧
+        (R ω).2.1=decide ((X ω).life≤test (X ω)) ∧ (R ω).2.2=decide (test (X ω)≤(X ω).life)) ∧
+      Given (P.restrict {ω | σ ω≠⊤}) R
+        (fun ω => (X ω).active q (h ω) (σ ω).toNNReal)
+        (fun e => (wordRead w e).field q) := by
+  let r := N2_2.recordedDrive_of_coupling hC
+  let T := test ∘ X
+  let σ := fun ω => min (T ω) (X ω).life
+  have hreg : ∀ᵐ ω ∂P, N2_3.Regular w (X ω) ∧ 0<(X ω).life := by
+    filter_upwards [hfg,hC.2.1.1.2.2.2.2] with ω hg hp
+    exact ⟨⟨hg.1,hg.2,hp.isForcePath.w_zero,hp.isForcePath.vL_zero,hp.isForcePath.vR_zero⟩,
+      pos_iff_ne_zero.2 fun he => hw.2 (hp.isForcePath.threshold_of_eq_zero he)⟩
+  have hT : IsStoppingTime (driveInfo P w X r) T :=
+    N42_1ClosedRead.stoppingTime_of_own_test r hX hreg htest hRule
+  obtain ⟨E,hEm,hEr,hEl,hEq,r',hFil,hC'⟩ := exists_regular_driver hC hX (hreg.mono fun _ hg=>hg.1) r
+  have hT' : IsStoppingTime (drivingFiltration P r') T := by rw [hFil]; exact hT
+  let xL (i : ℕ) := if hi : i<w.left.length then w.xL ⟨i,hi⟩ else 0
+  let xR (i : ℕ) := if hi : i<w.right.length then w.xR ⟨i,hi⟩ else 0
+  let ρL (i : ℕ) := if hi : i<w.left.length then w.ρL ⟨i,hi⟩ else 0
+  let ρR (i : ℕ) := if hi : i<w.right.length then w.ρR ⟨i,hi⟩ else 0
+  have hxL (i : Fin w.left.length) : xL i=w.xL i := by simp [xL,i.isLt]
+  have hxR (i : Fin w.right.length) : xR i=w.xR i := by simp [xR,i.isLt]
+  have hρL (i : Fin w.left.length) : ρL i=w.ρL i := by simp [ρL,i.isLt]
+  have hρR (i : Fin w.right.length) : ρR i=w.ρR i := by simp [ρR,i.isLt]
+  have htr (ω : Ω) : IsTranslateAddConst 0 (0*QuantumZipper.chiC q) (h ω) (h ω) := by
+    intro φ φ' hφ
+    have he : φ'=φ := by
+      ext z
+      rw [hφ z,Complex.ofReal_zero,add_zero]
+    subst φ'
+    simp
+  obtain ⟨s,hs,R',hR'm,hsup,hR'read,hchar⟩ := N42_1ActiveAnnounced.exists_closed_active_character
+    hq 0 P h E hEm hEr htr hC' hw.2 r' (htest.comp hX) hT' hρL hρR hxL hxR
+  obtain ⟨R,hRG,hcan,hread,hτζ,hlim⟩ := exists_announced_event r hX hreg htest hT hEl hFil hT' hs hsup
+  let G := annSigmaR hT' hs.1
+  letI := mΩ
+  have hGm := annSigmaR_le hT' hs.1
+  have hRm := hRG.mono hGm le_rfl
+  let S := {ω | (stage (R ω)).life≠⊤}
+  have hS : MeasurableSet[observed R] S :=
+    ((PathMeasurable.measurable_life.comp measurable_stage).comp (comap_measurable R))
+      (measurableSet_singleton ⊤).compl
+  have hSae : S=ᵐ[P] {ω | σ ω≠⊤} := by
+    filter_upwards [hread] with ω hr
+    change ((stage (R ω)).life≠⊤) = (σ ω≠⊤)
+    have he : stage (R ω)=(if σ ω=⊤ then X ω else RootData.stopped (X ω) (σ ω).toNNReal) := hr.1
+    rw [he]
+    by_cases hfin : σ ω=⊤
+    · have htop : (X ω).life=⊤ := top_unique (hfin.symm ▸ min_le_right _ _)
+      rw [if_pos hfin,htop,hfin]
+    · rw [if_neg hfin]
+      change ((↑(σ ω).toNNReal : ℝ≥0∞)≠⊤) = (σ ω≠⊤)
+      simp [hfin]
+  have hgood := ae_isGoodStopPath_all hq hEr hC'.1 hw.2
+  obtain ⟨K,hKm,hKlaw⟩ := exists_word_kernel q hq w
+  letI : IsMarkovKernel K := hKm
+  let Y (ω : Ω) := recField q (recOf (T ω) (E ω)) (h ω)
+  have hY : Measurable Y := (measurable_recField q).comp
+    ((GW2Schedule.measurable_recOf_joint hEm hEr (htest.comp hX)).prodMk hC.2.1.2.1)
+  have hgeom : ∀ᵐ ω ∂P, ω∈S →
+      wordRead w (R ω)=(X ω).reword w (σ ω).toNNReal ∧
+      (wordRead w (R ω)).ordered ∧
+      Y ω=(X ω).active q (h ω) (σ ω).toNNReal ∧
+      EqOn ((wordRead w (R ω)).mean q)
+        (forceWord q w.left.length w.right.length
+          (fun i=>markPosL (rdrv (recOf (T ω) (E ω))) (rtime (recOf (T ω) (E ω))) (xL i))
+          (fun j=>markPos (rdrv (recOf (T ω) (E ω))) (rtime (recOf (T ω) (E ω))) (xR j)) ρL ρR 0).mean H := by
+    filter_upwards [hreg,hEq,hgood,hread,hSae,hlim,ae_all_iff.2 hτζ,hC.2.1.1.2.2.2.2]
+      with ω hg he hp hr hS hl hlt hpath hω
+    have hfin : σ ω≠⊤ := hS ▸ hω
+    have he' : E ω=((X ω).W,(X ω).life) := Prod.ext he (hEl ω)
+    have hgood := hp (T ω) (by rw [hEl]; exact hfin)
+    rw [he'] at hgood
+    have hsl : Tendsto (fun n=>stopSeqR T s n ω) atTop (𝓝 (σ ω).toNNReal) := by
+      simpa only [ENNReal.toNNReal_coe,Function.comp_apply] using (ENNReal.tendsto_toNNReal hfin).comp hl
+    have hes : stage (R ω)=RootData.stopped (X ω) (σ ω).toNNReal := by rw [hr.1,if_neg hfin]
+    unfold Y σ
+    rw [he']
+    exact closed_geometry hw hg.1 hpath hgood hes hlt hsl hxL hxR hρL hρR (h ω)
+  have hKactual : ∀ᵐ ω ∂P, ω∈S → K (R ω)=(wordRead w (R ω)).field q := by
+    filter_upwards [hgeom] with ω hg hs
+    exact hKlaw _ (hg hs).2.1
+  have hχ (φ : HTest) : ∀ᵐ ω ∂P, ω∈S →
+      P[fun ω' => Complex.exp (Complex.I*(Y ω' φ:ℂ))|G] ω =
+        ∫ g,Complex.exp (Complex.I*(g φ:ℂ))∂K (R ω) := by
+    filter_upwards [hchar φ,hgeom,hKactual,hSae] with ω hc hg hk hs hS
+    have hfin : min (T ω) (E ω).2≠⊤ := by rw [hEl]; exact hs ▸ hS
+    have h := hc hfin
+    rw [zero_mul] at h
+    rw [hk hS,word_character q _ _ (hg hS).2.2.2 φ]
+    exact h
+  have hGiven := N42_1GivenChar.given_restrict_of_announced_chars hY hGm hRG hS K hχ
+  have hS' : S=ᵐ[P] {ω | σ ω≠⊤} := hSae
+  have hEqP : P.restrict S=P.restrict {ω | σ ω≠⊤} := Measure.restrict_congr_set hS'
+  have hYactual : Y=ᵐ[P.restrict S] fun ω => (X ω).active q (h ω) (σ ω).toNNReal :=
+    (ae_restrict_iff' (hRm.comap_le _ hS)).2 (hgeom.mono fun ω hg hs=>(hg hs).2.2.1)
+  have hOrd := measurableSet_ordered_wordRead w
+  have hOr : ∀ᵐ z ∂(P.restrict S).map R, (wordRead w z).ordered := by
+    apply (ae_map_iff hRm.aemeasurable hOrd).2
+    exact (ae_restrict_iff' (hRm.comap_le _ hS)).2 (hgeom.mono fun ω hg hs=>(hg hs).2.1)
+  have hKr : ∀ᵐ z ∂(P.restrict S).map R, K z=(wordRead w z).field q := hOr.mono hKlaw
+  refine ⟨R,hRm,hcan,hread,?_⟩
+  rw [←hEqP]
+  exact N20_0.given_kernel_congr (RMk.given_congr hGiven EventuallyEq.rfl hYactual) hKr
+
+end IGBlueprint.Lib.N42_1ActiveClosedLaw
+
+#print axioms IGBlueprint.Lib.N42_1ActiveClosedLaw.exists_closed_active_given

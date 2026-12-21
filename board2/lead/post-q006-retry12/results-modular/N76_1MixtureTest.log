@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:32:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  ContinuousENorm (BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1MixtureTest.lean:32:37: error: Application type mismatch: The argument
+  hLc
+has type
+  @Continuous A (BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ)) PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    (@UniformSpace.toTopologicalSpace (BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ))
+      (@PseudoMetricSpace.toUniformSpace (BoundedContinuousFunction ℂ (ℂ [×i]→L[ℝ] ℝ))
+        BoundedContinuousFunction.instPseudoMetricSpace))
+    (⇑L ∘ φ)
+but is expected to have type
+  @Continuous ?m.166 ?m.167 ?m.169
+    (@UniformSpace.toTopologicalSpace ?m.167
+      (@PseudoMetricSpace.toUniformSpace ?m.167 NormedAddCommGroup.toSeminormedAddCommGroup.toPseudoMetricSpace))
+    ?m.170
+in the application
+  Continuous.integrable_of_hasCompactSupport hLc
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_jets' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N76_1MixtureTest.mixture_pairing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

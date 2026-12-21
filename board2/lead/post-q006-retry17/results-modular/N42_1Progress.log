@@ -1,0 +1,22 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Progress.lean:51:28: error: Type mismatch: After simplification, term
+  hx.right
+ has type
+  0 <
+    (match s with
+      | Side.left => -1
+      | Side.right => 1) *
+      x
+but is expected to have type
+  x < 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry17/trial-root/IGBlueprint/Lib/N42_1Progress.lean:54:28: error: Type mismatch: After simplification, term
+  hx.right
+ has type
+  0 <
+    (match s with
+      | Side.left => -1
+      | Side.right => 1) *
+      x
+but is expected to have type
+  0 < x
+'IGBlueprint.Lib.N42_1Progress.connector_decreases' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1Progress.natural_next_connector' depends on axioms: [propext, Classical.choice, Quot.sound]

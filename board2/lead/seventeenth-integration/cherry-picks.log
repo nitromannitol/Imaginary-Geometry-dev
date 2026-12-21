@@ -1,0 +1,66 @@
+[ig-lead 81269947] Prove whole-plane exterior restart at every completed record stop and transport radial bank means.
+ Date: Sun Dec 20 02:31:47 2026 -0500
+ 13 files changed, 1324 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2AssemblyRestart.lean
+ create mode 100644 IGBlueprint/Lib/N21_2AssemblyStep.lean
+ create mode 100644 IGBlueprint/Lib/N21_2BanksAll.lean
+ create mode 100644 IGBlueprint/Lib/N21_2Descend.lean
+ create mode 100644 IGBlueprint/Lib/N21_2DiskRechartEval.lean
+ create mode 100644 IGBlueprint/Lib/N21_2EntranceRestart.lean
+ create mode 100644 IGBlueprint/Lib/N21_2GivenExhaust.lean
+ create mode 100644 IGBlueprint/Lib/N21_2MeanTransport.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneBank.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneCutStop.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneJoinMap.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PlaneResidual.lean
+ create mode 100644 IGBlueprint/Lib/N21_2StopFiber.lean
+[ig-lead 874dcfa5] Prove singleton point protection and full closed cap stopping geometry
+ Date: Sun Dec 20 02:17:20 2026 -0500
+ 13 files changed, 907 insertions(+), 61 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockSigma.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonLoss.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPastImage.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPointLossStop.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSamplingUsual.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientSwallowHeight.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestProbability.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ClosedCapTerminal.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ClosedLevLimit.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ProtectedPointAnnounce.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ProtectedRaw.lean
+[ig-lead 0c642506] Construct the genuine closed cap record and simultaneous tested mean identity
+ Date: Sun Dec 20 02:25:02 2026 -0500
+ 4 files changed, 309 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCutIntegrand.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientMeanSimultaneous.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ClosedCapObservation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1ObservationLaw.lean
+[ig-lead 29f407fb] Extract actual Green decrements and force means through surviving radial tests
+ Date: Sun Dec 20 02:16:44 2026 -0500
+ 6 files changed, 509 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4BumpMean.lean
+ create mode 100644 IGBlueprint/Lib/N29_4DerivInfinity.lean
+ create mode 100644 IGBlueprint/Lib/N29_4GreenDiagonal.lean
+ create mode 100644 IGBlueprint/Lib/N29_4GreenInfinity.lean
+ create mode 100644 IGBlueprint/Lib/N29_4GreenTest.lean
+[ig-lead 68cd4dfb] Recover continuous drivers and constant integer shifts on dense cuts
+ Date: Sun Dec 20 02:34:37 2026 -0500
+ 4 files changed, 549 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N29_4DriverRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HighRead.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ShiftRead.lean
+[ig-lead 16a85cc8] Prove continuous localized conditional martingale versions
+ Date: Sun Dec 20 02:36:36 2026 -0500
+ 2 files changed, 239 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ConditionalStop.lean
+ create mode 100644 IGBlueprint/Lib/N29_4StopMart.lean
+[ig-lead 204abc1a] Prove bounded hull stops and continuous high test reads
+ Date: Sun Dec 20 02:36:36 2026 -0500
+ 3 files changed, 181 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4FieldMoments.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HighMoments.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HullStop.lean
+[ig-lead be026f45] Extract continuous stopped high test martingales from exterior covariance
+ Date: Sun Dec 20 02:38:24 2026 -0500
+ 1 file changed, 177 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ExteriorMoments.lean

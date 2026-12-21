@@ -1,0 +1,4 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry4/trial-root/IGBlueprint/Lib/N42_1GenericHeights.lean:39:42: warning: `Set.Finite.diff` has been deprecated: Use `Set.Finite.sdiff` instead
+'IGBlueprint.Lib.N42_1GenericHeights.near_ray_avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GenericHeights.heights_of_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1GenericHeights.generic_heights_after' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,44 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedMeanLimitFixedDraft.lean:46:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  points U \ e.trace s
+in the target expression
+  (MW ((testIncl U ⊤) ξ) + ∫ (z : ℂ), d z * ξ z) + zeroGFFTestCov ↑V ⇑S ⇑ξ - MW ((testIncl U ⊤) ξ) =
+    (∫ (z : ℂ), d z * ξ z) + greenCov (points V) ⇑S ⇑ξ
+
+e : PlaneRay
+U V O : Window
+p : Seed
+s : ℝ
+hUne : (points U).Nonempty
+hU : ZBAdmissible U
+hOU : insideCompactly O U
+hK : IsClosed (e.trace s)
+hKO : e.trace s ⊆ points O
+hVU : V ≤ U
+hV : points V = points U \ e.trace s
+hVne : (points V).Nonempty
+m ψ : ℂ → ℝ
+hm : Harmonic (points U) m
+hb : e.hasBanks p s
+hψ : plateau (e.trace s) U ψ 1
+MW : PlaneField
+MP : Fld U
+S : Test U
+hMean : MP = (restrictField U MW + regular U fun z => (1 - ψ z) * (m z - e.mean p s z)) + ambientCovDist hUne hU hVU S
+B N : Set ℂ
+hN : IsOpen N
+hBN : B ⊆ points O ∩ N
+hH : Harmonic N fun z => (1 - ψ z) * (m z - e.mean p s z)
+hS : Disjoint (tsupport ⇑S) B
+φ : Test U
+hφ : tsupport ⇑φ ⊆ points O
+χ : ℕ → Test U
+hχO : ∀ (n : ℕ), tsupport ⇑(χ n) ⊆ points O
+w : ↥(gradClosure (↑V) (zeroSpace ↑V))
+hw : w ∈ supportedEnergy V B
+hχ : Tendsto (fun n => ambientVector V (χ n)) atTop (𝓝 (ambientVector V φ - w))
+d : ℂ → ℝ := fun z => (1 - ψ z) * (m z - e.mean p s z)
+hd : ContinuousOn d (points U)
+hdl : LocallyIntegrableOn d (points U) volume
+ξ : Test U
+⊢ (MW ((testIncl U ⊤) ξ) + ∫ (z : ℂ), d z * ξ z) + zeroGFFTestCov ↑V ⇑S ⇑ξ - MW ((testIncl U ⊤) ξ) =
+    (∫ (z : ℂ), d z * ξ z) + greenCov (points V) ⇑S ⇑ξ

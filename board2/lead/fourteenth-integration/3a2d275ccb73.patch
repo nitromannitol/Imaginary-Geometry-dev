@@ -1,0 +1,522 @@
+commit 3a2d275ccb734d56bd11afba48391689ae2921cc
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:24:29 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:24:29 2026 -0500
+
+    Identify physical gap and exterior component field laws in both orders
+
+diff --git a/IGBlueprint/Lib/N5_3ExteriorChart.lean b/IGBlueprint/Lib/N5_3ExteriorChart.lean
+new file mode 100644
+index 0000000..13e974b
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3ExteriorChart.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N5_3GapLiftMatch
++import IGBlueprint.Lib.PocketExist
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region
++
++/-- An untouched pocket and its genuine subdivision in the reversed order
++have the same physical chart up to a positive source dilation. -/
++theorem exterior_chart {c y : Curve} {side : Side}
++    (hc : c.Simple ∧ halfChord c) (hy : y.Simple ∧ halfChord y)
++    (hcy : Pasted c y side) (hyc : Pasted y c side.opp)
++    {p q r : Pocket} (hp : p.ofChord c) (hs : p.side ≠ side)
++    (hq : q.ofChord y) (hqs : q.side = side.opp)
++    (hr : r.ofChord (q.branch c)) (hrs : r.side = q.side)
++    (he : onSphere p.dom = q.chart '' onSphere r.dom) :
++    ∃ a : ℝ, 0 < a ∧ EqOn p.chart ((q.chart ∘ r.chart) ∘ dilation a) (closure half) := by
++  have hps : p.side = q.side := by cases side <;> cases hp' : p.side <;> cases hq' : q.side <;> simp_all [Side.opp]
++  let σ := p.side.sign
++  have hσ : σ*σ = 1 := N6_6.sign_mul_self _
++  have hx : realPt σ ∈ p.side.physicalRay := N9_8.mem_physicalRay.2 (by change 0 < σ*σ; rw [hσ]; norm_num)
++  have hbase : p.chart (realPt σ) ∈ p.base := mem_image_of_mem _ hx
++  obtain ⟨x,hxr,hx'⟩ := hp.2.2.2.2.2.1 hbase
++  have hxcl : realPt x ∈ closure (q.chart '' onSphere r.dom) := by rw [←he,hx']; exact base_closure hp hbase
++  have hxoff : realPt x ∉ y.trace ∪ c.trace := by
++    rw [hx']
++    exact fun h => h.elim (disjoint_left.1 (pasted_avoids_opposite_base hcy hp hs) · hbase)
++      (disjoint_left.1 hp.2.2.2.2.2.2.1 hbase)
++  obtain ⟨_,u,hu,hue⟩ := subdivided_real_classification hyc hq hqs hr hxcl hxoff
++  obtain ⟨z,hz,ht'⟩ := hu
++  obtain ⟨t,ht,rfl⟩ := hz
++  have ht'': t ∈ p.side.ray := by rw [hps,←hrs]; exact ht
++  let a := σ*t
++  have ha : 0 < a := ht''
++  have hscale : a*σ = t := by dsimp [a]; rw [mul_comm σ t, mul_assoc,hσ,mul_one]
++  have hR := N17_2Comp.stripChart_comp
++    (fun h => N17_2Comp.pole_not_mem_half ((dom_in hq).trans sdiff_subset h))
++    hq.2.2.2.2.1 hr.2.2.2.2.1 ((dom_in hr).trans sdiff_subset)
++  rw [←he] at hR
++  have hD := PocketExist.stripChart_dil hR ha
++  let f := PocketExist.dilChart (q.chart ∘ r.chart) a
++  have hf (z : ℝ) : f (realPt z) = q.chart (r.chart (realPt (a*z))) := by
++    rw [show f = PocketExist.dilChart (q.chart ∘ r.chart) a from rfl, PocketExist.dilChart_of (N9_8.realPt_mem_closure_half z)]
++    change q.chart (r.chart (dilation a (pt (z : ℂ)))) = _
++    rw [PocketExist.dilation_pt,←Complex.ofReal_mul]
++    rfl
++  have hmatch : f (realPt σ) = p.chart (realPt σ) := by
++    rw [hf,hscale,ht',hue,hx']
++  have hF := N6_6.eqOn_of_signs (σ := σ) hσ hD.1.1 hp.2.2.2.2.1.1.1 hp.2.2.2.2.1.2
++    (fun z hz h => N17_2Comp.pole_not_mem_half (h ▸ (dom_in hp).trans sdiff_subset hz))
++    (T := c.trace) ?_ ?_ ?_ ?_ ?_ hmatch
++  · exact ⟨a,ha,fun z hz => (hF hz).symm.trans (PocketExist.dilChart_of hz)⟩
++  · intro z hz
++    change f (realPt z) ∉ c.trace
++    rw [hf]
++    have hb : r.chart (realPt (a*z)) ∈ r.base := mem_image_of_mem _
++      (N9_8.mem_physicalRay.2 (by rw [hrs,←hps]; change 0 < σ*(a*z); rw [mul_left_comm]; exact mul_pos ha hz))
++    exact N6_6Compose.base_avoids hq hc.1 (hyc.2.2.2.1 q hq hqs)
++      (pasted_local hq hy.1 hyc) hr hrs hb
++  · intro z hz
++    change f (realPt z) ∈ c.trace
++    rw [hf]
++    apply N6_6Compose.map_branch hq hc.1 (hyc.2.2.2.1 q hq hqs)
++    apply N6_6Compose.opp_mem hr
++    rw [hrs,←hps]
++    change σ*(a*z) < 0
++    rw [mul_left_comm]
++    exact mul_neg_of_pos_of_neg ha hz
++  · intro z hz
++    exact disjoint_left.1 hp.2.2.2.2.2.2.1 (mem_image_of_mem _ (N9_8.mem_physicalRay.2 hz))
++  · exact fun z hz => N6_6Compose.opp_mem hp hz
++  · rw [hp.2.2.2.2.1.1.2.1]
++    exact N9_8.run_mem_trace c _
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3ExteriorLaw.lean b/IGBlueprint/Lib/N5_3ExteriorLaw.lean
+new file mode 100644
+index 0000000..f662d67
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3ExteriorLaw.lean
+@@ -0,0 +1,122 @@
++import IGBlueprint.Lib.N5_3ExteriorLift
++import IGBlueprint.Lib.N5_3ExteriorWord
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory Topology
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N61_1
++open InteractingSLE.Sec7.Lemma725RefFull InteractingSLE.Sec7.Dilation
++
++/-- The physical real-base readings of a single exterior chart and the
++dilated composite agree at every genuine coordinate. -/
++theorem exterior_base_read {c y : Curve} {p q r : Pocket}
++    (hp : p.ofChord c) (hq : q.ofChord y) (hr : r.ofChord (q.branch c))
++    (hps : p.side = q.side) (hrs : r.side = q.side)
++    {a : ℝ} (ha : 0 < a)
++    (he : EqOn p.chart ((q.chart ∘ r.chart) ∘ dilation a) (closure half))
++    {x : ℝ} (hx : x ∈ p.side.ray) :
++    p.atReal x = q.atReal (r.atReal (a*x)) := by
++  have hax : a*x ∈ r.side.ray := by
++    rw [hrs,←hps]
++    change 0 < p.side.sign*(a*x)
++    rw [mul_left_comm]
++    exact mul_pos ha hx
++  have h := he (N9_8.realPt_mem_closure_half x)
++  change p.chart (realPt x) = q.chart (r.chart (dilation a (pt (x : ℂ)))) at h
++  rw [PocketExist.dilation_pt,←Complex.ofReal_mul,←show realPt (a*x) = pt ((a*x : ℝ) : ℂ) from rfl,
++    (N4_5ZE.base_pt hr hax).1] at h
++  exact congrArg (fun z => (value z).re) h
++
++/-- Genuine normalized exterior data agree under the actual positive-scale
++transition, even when the words contain different passive marks. -/
++theorem exterior_word_match {k : ℝ} {w u : Word} (hw : w.ordered) (hu : u.ordered)
++    {c y : Curve} {p q r : Pocket} (hp : p.ofChord c) (hq : q.ofChord y)
++    (hr : r.ofChord (q.branch c)) (hps : p.side = q.side) (hrs : r.side = q.side)
++    {b a : ℝ} (ha : 0 < a) (hread : q.readsWord w u b)
++    (he : EqOn p.chart ((q.chart ∘ r.chart) ∘ dilation a) (closure half)) :
++    (pocketWord p w (-2)).field k = (wdil a⁻¹ (pocketWord r u (-2))).field k := by
++  let W := pocketWord p w (-2)
++  let V := pocketWord r u (-2)
++  have hW := pocketWord_reads hp w (-2)
++  have hV := pocketWord_reads hr u (-2)
++  apply word_field_eq_of_cum hW.1 (ordered_wdil (inv_pos.2 ha) hV.1)
++  intro s t ht
++  rw [cum_dilation (inv_pos.2 ha)]
++  have hscale : t/a⁻¹ = a*t := by rw [div_inv_eq_mul,mul_comm]
++  rw [hscale]
++  by_cases hsp : s = p.side
++  · subst s
++    have hpos (t : ℝ) (ht : 0 < t) : W.cum p.side t = V.cum p.side (a*t) := by
++      let x := p.side.sign*t
++      have hx : x ∈ p.side.ray := by change 0 < p.side.sign*(p.side.sign*t); rw [←mul_assoc,N6_6.sign_mul_self,one_mul]; exact ht
++      have hax : a*x ∈ r.side.ray := by
++        rw [hrs,←hps]
++        change 0 < p.side.sign*(a*x)
++        rw [mul_left_comm]
++        exact mul_pos ha hx
++      have habs : |x| = t := by dsimp [x]; cases p.side <;> simp [Side.sign,abs_of_pos ht]
++      have habs' : |a*x| = a*t := by rw [abs_mul,abs_of_pos ha,habs]
++      have hreadP := hW.2.2 x hx
++      have hreadR := hV.2.2 (a*x) hax
++      rw [habs] at hreadP
++      rw [habs'] at hreadR
++      rw [hps,←hrs] at hreadP
++      rw [hps,←hrs]
++      rw [hreadP,hreadR]
++      unfold Pocket.read
++      have hbase : r.atReal (a*x) ∈ q.side.ray := by rw [←hrs]; exact (N4_5ZE.base_pt hr hax).2
++      have hU := hread.2.2 (r.atReal (a*x)) hbase
++      rw [←hrs] at hU
++      rw [hU,Pocket.read,←exterior_base_read hp hq hr hps hrs ha he hx,hps,←hrs]
++    rcases ht.lt_or_eq with h | rfl
++    · exact hpos _ h
++    · rw [mul_zero]
++      obtain ⟨t,⟨hW',hV'⟩,ht'⟩ := (((eventually_cum W p.side 0).and
++        (eventually_cum (wdil a⁻¹ V) p.side 0)).and self_mem_nhdsWithin).exists
++      have hV'' : V.cum p.side (a*t) = V.cum p.side 0 := by
++        simp only [cum_dilation (inv_pos.2 ha),div_inv_eq_mul,mul_comm t a,zero_mul,mul_zero] at hV'
++        exact hV'
++      exact hW'.symm.trans ((hpos t ht').trans hV'')
++  · have hs' : s = p.side.opp := by cases hp' : p.side <;> cases s <;> simp_all [Side.opp]
++    rw [hs',hW.2.1 _ ht,hps,←hrs,hV.2.1 _ (mul_nonneg ha.le ht)]
++
++/-- The exterior restriction has the same actual law under either sampling
++order when the normalized pockets have their prescribed word field laws. -/
++theorem exterior_physical_law {k : ℝ} (hk : 0 < k) {w u : Word} (hw : w.ordered) (hu : u.ordered)
++    {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c) (hy : y.Simple ∧ halfChord y)
++    (hcy : Pasted c y side) (hyc : Pasted y c side.opp)
++    {p q r : Pocket} (hp : p.ofChord c) (hs : p.side ≠ side)
++    (hq : q.ofChord y) (hqs : q.side = side.opp)
++    (hr : r.ofChord (q.branch c)) (hrs : r.side = q.side)
++    {b : ℝ} (hread : q.readsWord w u b)
++    {U : Window} (hU : U ≤ hWin)
++    (he : onSphere U = onSphere p.dom) (he' : onSphere U = q.chart '' onSphere r.dom)
++    {P Q : Measure HField} [IsFiniteMeasure P] [IsFiniteMeasure Q]
++    (hP : P.map (p.inPocket k) = (pocketWord p w (-2)).field k)
++    (hQ : Q.map (coordField hWin (nestedCoord q r) (nestedArg q r) (chi k)) = (pocketWord r u (-2)).field k) :
++    P.map (restrictField U) = Q.map (restrictField U) := by
++  obtain ⟨a,ha,hchart,hcoord,harg⟩ := exterior_lift hc hy hcy hyc hp hs hq hqs hr hrs (he.symm.trans he')
++  have hps : p.side = q.side := by cases side <;> cases hp' : p.side <;> cases hq' : q.side <;> simp_all [Side.opp]
++  obtain ⟨hpd,hpm,hpi,hpimg,hpa⟩ := N4_5J.pocket_facts hp
++  obtain ⟨hgd,hgm,hgi,hga,_⟩ := nested_coord_facts hq hr
++  have hR : Measurable (coordField hWin (nestedCoord q r) (nestedArg q r) (chi k) : HField → HField) :=
++    N4_1.measurable_pullAdd hgd hgi hgm
++      (fun z hz => QuantumZipper.CA.deriv_ne_zero_of_injOn N1_1.isOpen_H hgd hgi hz)
++      (continuousOn_const.mul hga)
++  have hE : p.inPocket k =
++      dilField (inv_pos.2 ha) ∘ coordField hWin (nestedCoord q r) (nestedArg q r) (chi k) := by
++    funext H
++    exact coordinate_read_dilation ha hgd hgi hgm hga hcoord harg k H
++  have hQ' : Q.map (p.inPocket k) = (pocketWord p w (-2)).field k := by
++    rw [hE,←Measure.map_map (measurable_dilField (inv_pos.2 ha)) hR,hQ,
++      word_field_dilation hk (inv_pos.2 ha) (pocketWord_reads hr u (-2)).1,
++      ←exterior_word_match hw hu hp hq hr hps hrs ha hread hchart]
++  have hi : localCoord p.chart '' H = points U := by
++    change localCoord p.chart '' QuantumZipper.H = points U
++    rw [hpimg]
++    exact Set.image_injective.mpr OnePoint.coe_injective he.symm
++  exact physical_law_of_chart_law hU hpd hpi hi (continuousOn_const.mul hpa)
++    (hP.trans hQ'.symm)
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3ExteriorLift.lean b/IGBlueprint/Lib/N5_3ExteriorLift.lean
+new file mode 100644
+index 0000000..6c43f39
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3ExteriorLift.lean
+@@ -0,0 +1,82 @@
++import IGBlueprint.Lib.N5_3ExteriorChart
++import IGBlueprint.Lib.N5_3GapLawMatch
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N4_2 N5_3LiftDivide
++
++/-- The genuine base calibration fixes the composite exterior lift, with
++no additional winding. -/
++theorem exterior_lift {c y : Curve} {side : Side}
++    (hc : c.Simple ∧ halfChord c) (hy : y.Simple ∧ halfChord y)
++    (hcy : Pasted c y side) (hyc : Pasted y c side.opp)
++    {p q r : Pocket} (hp : p.ofChord c) (hs : p.side ≠ side)
++    (hq : q.ofChord y) (hqs : q.side = side.opp)
++    (hr : r.ofChord (q.branch c)) (hrs : r.side = q.side)
++    (he : onSphere p.dom = q.chart '' onSphere r.dom) :
++    ∃ a : ℝ, 0 < a ∧ EqOn p.chart ((q.chart ∘ r.chart) ∘ dilation a) (closure half) ∧
++      EqOn (localCoord p.chart) (fun z => nestedCoord q r ((a : ℂ)*z)) H ∧
++      EqOn p.arg (fun z => nestedArg q r ((a : ℂ)*z)) H := by
++  obtain ⟨a,ha,hchart⟩ := exterior_chart hc hy hcy hyc hp hs hq hqs hr hrs he
++  have hps : p.side = q.side := by cases side <;> cases hp' : p.side <;> cases hq' : q.side <;> simp_all [Side.opp]
++  have hm : MapsTo (fun z : ℂ => (a : ℂ)*z) H H := by
++    intro z hz
++    change 0 < ((a : ℂ)*z).im
++    simpa [Complex.mul_im] using mul_pos ha hz
++  have hCoord : EqOn (localCoord p.chart) (fun z => nestedCoord q r ((a : ℂ)*z)) H := by
++    intro z hz
++    have h := hchart (N1_1.pt_mem_cl hz.le)
++    change p.chart (pt z) = q.chart (r.chart (pt ((a : ℂ)*z))) at h
++    rw [←pocket_coord_pt hp hz,←pocket_coord_pt hr (hm hz),
++      ←pocket_coord_pt hq ((N4_5J.pocket_facts hr).2.1 (hm hz))] at h
++    exact OnePoint.coe_injective h
++  refine ⟨a,ha,hchart,hCoord,?_⟩
++  obtain ⟨hqd,hqm,hqi,_,hqa⟩ := N4_5J.pocket_facts hq
++  obtain ⟨hrd,hrm,hri,_,hra⟩ := N4_5J.pocket_facts hr
++  have hsc : Continuous (fun z : ℂ => (a : ℂ)*z) := continuous_const.mul continuous_id
++  let j := fun z : ℂ => nestedArg q r ((a : ℂ)*z)
++  have hjc : ContinuousOn j H := ((hqa.comp hrd.continuousOn hrm).add hra).comp hsc.continuousOn hm
++  have hja : ∀ z ∈ H, ArgOf (j z) (deriv (localCoord p.chart) z) := by
++    intro z hz
++    have hda : HasDerivAt (fun z : ℂ => (a : ℂ)*z) (a : ℂ) z := by
++      simpa using (hasDerivAt_id z).const_mul (a : ℂ)
++    have hdr := (hrd.differentiableAt (N1_1.isOpen_H.mem_nhds (hm hz))).hasDerivAt
++    have hdq := (hqd.differentiableAt (N1_1.isOpen_H.mem_nhds (hrm (hm hz)))).hasDerivAt
++    have he' := hCoord.deriv N1_1.isOpen_H hz
++    rw [he']
++    change ArgOf (j z) (deriv (localCoord q.chart ∘ (localCoord r.chart ∘ fun z => (a : ℂ)*z)) z)
++    rw [(hdq.comp z (hdr.comp z hda)).deriv]
++    have hA : ArgOf 0 (a : ℂ) := ⟨by exact_mod_cast ha.ne',by simp [abs_of_pos ha,cis]⟩
++    have hR := hr.2.2.2.2.2.2.2.2.2.1.2 _ (hm hz)
++    have hQ := hq.2.2.2.2.2.2.2.2.2.1.2 _ (hrm (hm hz))
++    simpa [j,nestedArg] using N4_5X.argOf_mul hQ (N4_5X.argOf_mul hR hA)
++  let x := p.side.sign
++  have hx : x ∈ p.side.ray := by change 0 < p.side.sign*p.side.sign; rw [N6_6.sign_mul_self]; norm_num
++  have hax : a*x ∈ r.side.ray := by
++    rw [hrs,←hps]
++    change 0 < p.side.sign*(a*x)
++    rw [mul_left_comm,N6_6.sign_mul_self,mul_one]
++    exact ha
++  have ht : Tendsto (fun z : ℂ => (a : ℂ)*z) (𝓝[H] (x : ℂ)) (𝓝[H] ((a*x : ℝ) : ℂ)) := by
++    simpa only [Complex.ofReal_mul] using (hsc.continuousAt : ContinuousAt _ (x : ℂ)).continuousWithinAt.tendsto_nhdsWithin hm
++  have hRlim := (hr.2.2.2.2.2.2.2.2.2.2 _ hax).comp ht
++  obtain ⟨hB,hB₀,hB₁,hBt,_⟩ := N6_6Branch.branch_geometry hq hyc.2.1 (hyc.2.2.2.1 q hq hqs)
++  have hrcl := (pocket_coord_closed ⟨hB,hB₀,hB₁,hBt⟩ hr).1
++  have haxcl : ((a*x : ℝ) : ℂ) ∈ closure H := by change _ ∈ closure {z : ℂ | 0 < z.im}; rw [Complex.closure_setOfPred_lt_im]; simp
++  have hreal : localCoord r.chart ((a*x : ℝ) : ℂ) = (r.atReal (a*x) : ℂ) := by
++    change value (r.chart (realPt (a*x))) = _
++    rw [(N4_5ZE.base_pt hr hax).1]
++    rfl
++  have hrt : Tendsto (localCoord r.chart) (𝓝[H] ((a*x : ℝ) : ℂ)) (𝓝[H] (r.atReal (a*x) : ℂ)) := by
++    rw [←hreal]
++    exact ((hrcl _ haxcl).mono subset_closure).tendsto_nhdsWithin hrm
++  have hqbase : r.atReal (a*x) ∈ q.side.ray := by rw [←hrs]; exact (N4_5ZE.base_pt hr hax).2
++  have hQlim := (hq.2.2.2.2.2.2.2.2.2.2 _ hqbase).comp (hrt.comp ht)
++  have hjlim : Tendsto j (𝓝[H] (x : ℂ)) (𝓝 0) := by simpa [j,nestedArg] using hQlim.add hRlim
++  have hxcl : (x : ℂ) ∈ closure H := by change _ ∈ closure {z : ℂ | 0 < z.im}; rw [Complex.closure_setOfPred_lt_im]; simp
++  exact arg_lifts_eq_of_boundary_limit InteractingSLE.convex_H.isPreconnected hp.2.2.2.2.2.2.2.2.2.1.1 hjc
++    hp.2.2.2.2.2.2.2.2.2.1.2 hja hxcl (hp.2.2.2.2.2.2.2.2.2.2 _ hx) hjlim
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3ExteriorWord.lean b/IGBlueprint/Lib/N5_3ExteriorWord.lean
+new file mode 100644
+index 0000000..4a9a577
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3ExteriorWord.lean
+@@ -0,0 +1,102 @@
++import IGBlueprint.Lib.N5_3GapFieldLaw
++import IGBlueprint.Lib.N5_3PocketChartLaw
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++/-- The word with the actual genuine-base readings and an arbitrary constant
++opposite weight. This includes the field-only value minus two. -/
++theorem pocketWord_reads {c : Curve} {p : Pocket} (hp : p.ofChord c) (w : Word) (b : ℝ) :
++    p.readsWord w (pocketWord p w b) b := by
++  refine ⟨pocketWord_ordered hp (pocket_atReal_strictMono hp) w b,
++    fun r hr => pocketWord_other_cum p w b r hr,?_⟩
++  intro x hx
++  have hx0 : x ≠ 0 := fun h => by simp [Side.ray,h] at hx
++  rw [pocketWord_cum_pos hp (pocket_atReal_strictMono hp) w b (abs_pos.2 hx0)]
++  unfold Pocket.read pocketRadius
++  have he : p.side.sign*|x| = x := by
++    cases hs : p.side with
++    | left =>
++      have h := N4_5ZI.ray_left hs hx
++      simp [hs,Side.sign,abs_of_neg h]
++    | right =>
++      have h := N4_5ZI.ray_right hs hx
++      simp [hs,Side.sign,abs_of_pos h]
++  rw [he]
++
++private theorem heights_cum_formula {w : Word} (hw : w.ordered) (k : ℝ) {x : ℝ} (hx : x ∉ w.marks) :
++    w.heights k x = if x < 0 then -lam k*(1+w.cum .left |x|) else lam k*(1+w.cum .right |x|) := by
++  by_cases h : x < 0
++  · rw [if_pos h]
++    exact heights_left hw k h (fun i he => hx (Or.inr (Or.inl ⟨i,he⟩)))
++  · rw [if_neg h,abs_of_nonneg (le_of_not_gt h)]
++    exact heights_right hw k (le_of_not_gt h)
++
++/-- The actual unshifted component field is represented by its pulled
++genuine marks, with a constant minus-two cumulative on the path bank. -/
++theorem pocket_field_law_unshifted {k : ℝ} {c : Curve} {p : Pocket} {w : Word}
++    (hw : w.legal) (hp : p.ofChord c) {P : Measure HField} [IsProbabilityMeasure P]
++    (hP : PocketFields k w c P) :
++    HasLawOn P (p.inPocket k) ((pocketWord p w (-2)).field k) := by
++  let u := pocketWord p w (-2)
++  have hg := hP.1 p ⟨hp,Or.inr (Or.inl hw)⟩
++  have hread := pocketWord_reads hp w (-2)
++  have hmark : u.marks ⊆ p.changes w := pocketWord_marks hp hw.1 _
++  have hE : EqOn (u.heights k) (p.pocketHeights w k) (p.changes w)ᶜ := by
++    intro x hx
++    have hx0 : x ≠ 0 := fun he => hx (he ▸ mem_insert _ _)
++    have hxm : x ∉ u.marks := fun h => hx (hmark h)
++    rw [heights_cum_formula hread.1 k hxm]
++    unfold Pocket.pocketHeights
++    by_cases hxr : x ∈ p.side.ray
++    · rw [if_pos hxr]
++      have hxm' : p.atReal x ∉ w.marks := fun hh => hx (Or.inr ⟨hxr,hh⟩)
++      rw [heights_cum_formula hw.1 k hxm']
++      have hxR : p.atReal x ∈ p.side.ray := (N4_5ZE.base_pt hp hxr).2
++      have hreadx := hread.2.2 x hxr
++      unfold Pocket.read at hreadx
++      cases hs : p.side with
++      | left =>
++        have hx' := N4_5ZI.ray_left hs hxr
++        have hy' := N4_5ZI.ray_left hs hxR
++        simp only [hs] at hreadx
++        rw [if_pos hx',if_pos hy',hreadx]
++      | right =>
++        have hx' := N4_5ZI.ray_right hs hxr
++        have hy' := N4_5ZI.ray_right hs hxR
++        simp only [hs] at hreadx
++        rw [if_neg hx'.not_gt,if_neg hy'.not_gt,hreadx]
++    · rw [if_neg hxr]
++      have hother := hread.2.1 |x| (abs_nonneg _)
++      cases hs : p.side with
++      | left =>
++        have hx' : 0 ≤ x := N4_5ZI.not_ray_left hs hxr
++        simp only [hs,Side.opp] at hother
++        rw [if_neg hx'.not_gt,hother]
++        simp [Side.sign]; ring
++      | right =>
++        have hx' : x ≤ 0 := N4_5ZI.not_ray_right hs hxr
++        have hx'' : x < 0 := lt_of_le_of_ne hx' hx0
++        simp only [hs,Side.opp] at hother
++        rw [if_pos hx'',hother]
++        simp [Side.sign]; ring
++  have hm := N4_1.mean_spec' k u
++  have hm' : InteractingSLE.IsBoundedHarmonicExtension (p.pocketHeights w k) (p.changes w) (u.mean k) :=
++    ⟨hm.1,hm.2.1,fun x hx => by rw [←hE hx]; exact hm.2.2 x (fun hz => hx (hmark hz))⟩
++  exact ⟨hg.1.aemeasurable,N4_1.map_eq_gffLaw' (N4_1.locInt_mean' k u) ⟨inferInstance,hg.1,hg.2 _ hm'⟩⟩
++
++/-- Cumulative equality preserves the actual field law for ordered words,
++including words carrying the nonlegal bank weight minus two. -/
++theorem word_field_eq_of_cum {k : ℝ} {w v : Word} (hw : w.ordered) (hv : v.ordered)
++    (he : ∀ s r, 0 ≤ r → w.cum s r = v.cum s r) : w.field k = v.field k := by
++  have h : DiffBy k 0 w v := by
++    intro x hx
++    rw [heights_cum_formula hw k (fun hh => hx (Or.inl hh)),
++      heights_cum_formula hv k (fun hh => hx (Or.inr hh)),he _ _ (abs_nonneg _),he _ _ (abs_nonneg _),add_zero]
++  have h' := field_shift_of_diffBy h
++  simpa only [neg_zero,N25_2Pin.shift_zero,Measure.map_id'] using h'.symm
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3GapLawMatch.lean b/IGBlueprint/Lib/N5_3GapLawMatch.lean
+new file mode 100644
+index 0000000..5345931
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3GapLawMatch.lean
+@@ -0,0 +1,101 @@
++import IGBlueprint.Lib.N5_3GapLiftMatch
++import IGBlueprint.Lib.N5_3GapFieldLaw
++import IGBlueprint.Lib.N5_3PhysicalComponentRead
++import IGBlueprint.Lib.N5_3PocketFieldDilation
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N61_1
++open InteractingSLE.Sec7.Lemma725RefFull InteractingSLE.Sec7.Dilation
++
++/-- Dilation of an actual word field multiplies the positions of its marks. -/
++theorem word_field_dilation {k : ℝ} (hk : 0 < k) {a : ℝ} (ha : 0 < a) {w : Word} (hw : w.ordered) :
++    (w.field k).map (dilField ha) = (wdil a w).field k := by
++  let c : ℝ≥0 := ⟨a⁻¹^2,sq_nonneg _⟩
++  have hc : c ≠ 0 := by
++    rw [ne_eq,←NNReal.coe_eq_zero]
++    show a⁻¹^2 ≠ 0
++    positivity
++  have hscale : (√(c : ℝ))⁻¹ = a := by
++    show (√(a⁻¹^2))⁻¹ = a
++    rw [Real.sqrt_sq (inv_nonneg.2 ha.le),inv_inv]
++  have hpair := paired_dilation hk hw hc
++  have hf : (fun x : Curve × HField =>
++    (x.1.map (dilation (√(c : ℝ))⁻¹),dilField (inv_pos.2 (sqrt_pos_of_ne hc)) x.2)) =
++    (fun x => (x.1.map (dilation a),dilField ha x.2)) := by
++    have he {r s : ℝ} (h : r = s) (hr : 0 < r) (hs : 0 < s) : dilField hr = dilField hs := by subst s; rfl
++    funext x
++    exact Prod.ext (congrArg (fun t => x.1.map (dilation t)) hscale)
++      (congrFun (he hscale (inv_pos.2 (sqrt_pos_of_ne hc)) ha) x.2)
++  rw [hf,hscale] at hpair
++  have hmap : Measurable (fun x : Curve × HField => (x.1.map (dilation a),dilField ha x.2)) :=
++    (N17_2Chart.continuous_mapCurve (N61_1.continuous_dilation ha.ne')).measurable.prodMap (measurable_dilField ha)
++  have h := congrArg (fun P : Measure (Curve × HField) => P.map Prod.snd) hpair
++  rw [Measure.map_map measurable_snd hmap,N4_1.paired_snd' hk (ordered_wdil ha hw)] at h
++  rw [←N4_1.paired_snd' hk hw,Measure.map_map (measurable_dilField ha) measurable_snd]
++  exact h
++
++/-- A constant two-ray gap field is invariant under every positive dilation. -/
++theorem gap_field_dilation {k : ℝ} (hk : 0 < k) {a : ℝ} (ha : 0 < a) (s : Side) (b : ℝ) :
++    ((gapWord s b).field k).map (dilField ha) = (gapWord s b).field k := by
++  rw [word_field_dilation hk ha (gapWord_ordered s b)]
++  congr 1
++  cases s <;> simp [gapWord,Side.select,wdil,Word.adjacent]
++
++/-- A change of chart by positive scaling gives precisely the inverse
++dilation on its normalized field. -/
++theorem coordinate_read_dilation {a : ℝ} (ha : 0 < a) {f g : ℂ → ℂ} {u v : ℂ → ℝ}
++    (hf : DifferentiableOn ℂ f H) (hi : InjOn f H) (hm : MapsTo f H H) (hu : ContinuousOn u H)
++    (hge : EqOn g (fun z => f ((a : ℂ)*z)) H) (hve : EqOn v (fun z => u ((a : ℂ)*z)) H)
++    (k : ℝ) (T : HField) :
++    coordField hWin g v (chi k) T = dilField (inv_pos.2 ha) (coordField hWin f u (chi k) T) := by
++  have hsm : MapsTo (fun z : ℂ => (a : ℂ)*z) H H := by
++    intro z hz
++    change 0 < ((a : ℂ)*z).im
++    simpa [Complex.mul_im] using mul_pos ha hz
++  have hsi : InjOn (fun z : ℂ => (a : ℂ)*z) H := fun _ _ _ _ h => mul_left_cancel₀ (by exact_mod_cast ha.ne') h
++  have hsd : DifferentiableOn ℂ (fun z : ℂ => (a : ℂ)*z) H := (differentiable_id.const_mul _).differentiableOn
++  rw [dilField_eq_pullAdd (inv_pos.2 ha)]
++  simp only [inv_inv]
++  have h := N14_1.coordField_comp_on (U := hWin) (V := hWin) (W := hWin) (c := v) (chi k) hf hi hm hu hsd hsi hsm
++    (continuousOn_const : ContinuousOn (fun _ : ℂ => (0 : ℝ)) H) hge.symm
++    (fun z hz => by change u ((a : ℂ)*z)+0 = v z; rw [hve hz,add_zero]) T
++  simpa [coordField] using h.symm
++
++/-- Equality of the actual normalized gap field laws, after shift
++restoration, implies equality of physical restrictions in the two orders. -/
++theorem matched_gap_physical_law {k : ℝ} (hk : 0 < k) {b : ℝ}
++    {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c) (hy : y.Simple ∧ halfChord y)
++    (hm : SideThin side c) (hn : SideThin side.opp y)
++    (hcy : Pasted c y side) (hyc : Pasted y c side.opp)
++    {p q r v : Pocket} (hp : p.ofChord c) (hs : p.side = side)
++    (hq : q.ofChord (p.branch y)) (hg : q.side = p.side.opp)
++    (hr : r.ofChord y) (hrs : r.side = side.opp)
++    (hv : v.ofChord (r.branch c)) (hvg : v.side = r.side.opp)
++    {U : Window} (hU : U ≤ hWin)
++    (he : onSphere U = p.chart '' onSphere q.dom)
++    (he' : onSphere U = r.chart '' onSphere v.dom)
++    {P Q : Measure HField} [IsFiniteMeasure P] [IsFiniteMeasure Q]
++    (hP : P.map (coordField hWin (nestedCoord p q) (nestedArg p q) (chi k)) = (gapWord .right b).field k)
++    (hQ : Q.map (coordField hWin (nestedCoord r v) (nestedArg r v) (chi k)) = (gapWord .right b).field k) :
++    P.map (restrictField U) = Q.map (restrictField U) := by
++  obtain ⟨a,ha,hcoord,harg⟩ := matched_gap_lift hc hy hm hn hcy hyc hp hs hq hg hr hrs hv hvg (he.symm.trans he')
++  obtain ⟨hfd,hfm,hfi,hfa,_⟩ := nested_coord_facts hp hq
++  obtain ⟨hgd,hgm,hgi,hga,_⟩ := nested_coord_facts hr hv
++  have hR : Measurable (coordField hWin (nestedCoord r v) (nestedArg r v) (chi k) : HField → HField) :=
++    N4_1.measurable_pullAdd hgd hgi hgm
++      (fun z hz => QuantumZipper.CA.deriv_ne_zero_of_injOn N1_1.isOpen_H hgd hgi hz)
++      (continuousOn_const.mul hga)
++  have hE : coordField (U := hWin) hWin (nestedCoord p q) (nestedArg p q) (chi k) =
++      dilField (inv_pos.2 ha) ∘ coordField hWin (nestedCoord r v) (nestedArg r v) (chi k) := by
++    funext H
++    exact coordinate_read_dilation ha hgd hgi hgm hga hcoord harg k H
++  have hQ' : Q.map (coordField hWin (nestedCoord p q) (nestedArg p q) (chi k)) = (gapWord .right b).field k := by
++    rw [hE,←Measure.map_map (measurable_dilField (inv_pos.2 ha)) hR,hQ,gap_field_dilation hk (inv_pos.2 ha)]
++  exact physical_law_of_chart_law hU hfd hfi (nested_coord_image hp hq he)
++    (continuousOn_const.mul hfa) (hP.trans hQ'.symm)
++
++end IGBlueprint.Lib.N5_3

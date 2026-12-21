@@ -1,0 +1,1775 @@
+commit 0b4e4449717f50a8431fb07ea961dadb9e4e1825
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 17:53:38 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 17:53:38 2026 -0500
+
+    Prove that composing the Q007 Gaussian log-derivative code with a deterministic normalized chart has square-summable triangular shifts and an absolutely continuous restricted law, and that every compact piece of the disk is covered by a univalent near-dilation chart on an event of positive probability.
+
+diff --git a/IGBlueprint/Lib/N62_4ChartLawCode.lean b/IGBlueprint/Lib/N62_4ChartLawCode.lean
+new file mode 100644
+index 00000000..8bbcf913
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawCode.lean
+@@ -0,0 +1,240 @@
++import IGBlueprint.Lib.N62_4ChartLawShift
++import Mathlib.Analysis.Complex.HasPrimitives
++import Mathlib.Analysis.Analytic.OfScalars
++import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
++import Mathlib.Analysis.PSeries
++
++/-!
++# Q007 §1: the analytic coordinate codes
++
++Advisor answer 007 §1: for a real sequence `X`,
++`A_X(z) = ∑ X_n z^n / (n+1)²` and `R_X(z) = ∫_0^z exp A_X`. "These are Borel power series
++codes, with defaults on failure. Almost surely the first series converges absolutely on the
++closed disk and `∑ n² |[z^n] A_X|² < ∞`, by summing expectations."
++
++* `coef X n`, `logCode X` (`A_X`, a `tsum`, zero when the series fails) and
++  `primCode X z = z ∫_0^1 exp A_X(t z) dt` (`R_X`).
++* `measurable_logCode`, `measurable_primCode`: both evaluations are jointly Borel in `(X, z)`.
++* `AbsGood X`, `SqGood X`, their measurability, and `ae_absGood`, `ae_sqGood` under `gauss`.
++* `hasFPowerSeriesOnBall_logCode`, `differentiableOn_logCode`, `norm_logCode_le`.
++* `hasDerivAt_primCode`: on the unit disk `R_X' = exp A_X`; `primCode_zero`.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory ProbabilityTheory Set Metric Filter Topology
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-! ### A Borel `tsum` -/
++
++/-- A pointwise `tsum` of Borel complex functions is Borel (zero where it fails). -/
++theorem measurable_tsum_complex {α : Type*} [MeasurableSpace α] {f : ℕ → α → ℂ}
++    (hf : ∀ n, Measurable (f n)) : Measurable (fun a => ∑' n, f n a) :=
++  (StronglyMeasurable.tsum fun n => (hf n).stronglyMeasurable).measurable
++
++/-- Summability of a nonnegative real series as finiteness of its extended sum. -/
++theorem summable_iff_ofReal_tsum_ne_top {f : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n) :
++    Summable f ↔ ∑' n, ENNReal.ofReal (f n) ≠ ∞ := by
++  rw [show (fun n => ENNReal.ofReal (f n)) = fun n => ((f n).toNNReal : ℝ≥0∞) from rfl,
++    ENNReal.tsum_coe_ne_top_iff_summable, ← NNReal.summable_coe]
++  have : (fun n => ((f n).toNNReal : ℝ)) = f := funext fun n => Real.coe_toNNReal _ (hf n)
++  rw [this]
++
++/-! ### The codes -/
++
++/-- The coefficients `X_n / (n+1)²` of the logarithmic-derivative code. -/
++def coef (X : ℕ → ℝ) (n : ℕ) : ℂ := ((X n / ((n : ℝ) + 1) ^ 2 : ℝ) : ℂ)
++
++/-- The logarithmic-derivative code `A_X(z) = ∑ X_n z^n / (n+1)²`. -/
++def logCode (X : ℕ → ℝ) (z : ℂ) : ℂ := ∑' n, coef X n * z ^ n
++
++/-- The map code `R_X(z) = ∫_0^z exp A_X = z ∫_0^1 exp A_X(t z) dt`. -/
++def primCode (X : ℕ → ℝ) (z : ℂ) : ℂ := z * ∫ t in (0 : ℝ)..1, Complex.exp (logCode X (t * z))
++
++theorem norm_coef (X : ℕ → ℝ) (n : ℕ) : ‖coef X n‖ = |X n| / ((n : ℝ) + 1) ^ 2 := by
++  rw [coef, Complex.norm_real, Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) <
++    ((n : ℝ) + 1) ^ 2)]
++
++theorem measurable_coef (n : ℕ) : Measurable (fun X : ℕ → ℝ => coef X n) :=
++  Complex.measurable_ofReal.comp ((measurable_pi_apply n).div_const _)
++
++theorem measurable_logCode : Measurable (fun p : (ℕ → ℝ) × ℂ => logCode p.1 p.2) :=
++  measurable_tsum_complex fun n =>
++    ((measurable_coef n).comp measurable_fst).mul (measurable_snd.pow_const n)
++
++theorem measurable_primCode : Measurable (fun p : (ℕ → ℝ) × ℂ => primCode p.1 p.2) := by
++  have hF : Measurable (fun q : ((ℕ → ℝ) × ℂ) × ℝ =>
++      Complex.exp (logCode q.1.1 ((q.2 : ℂ) * q.1.2))) :=
++    Complex.measurable_exp.comp (measurable_logCode.comp ((measurable_fst.comp measurable_fst).prodMk
++      ((Complex.measurable_ofReal.comp measurable_snd).mul (measurable_snd.comp measurable_fst))))
++  have hI : Measurable (fun p : (ℕ → ℝ) × ℂ =>
++      ∫ t in (0 : ℝ)..1, Complex.exp (logCode p.1 (t * p.2))) := by
++    simp_rw [intervalIntegral.integral_of_le zero_le_one]
++    exact (hF.stronglyMeasurable.integral_prod_right'
++      (ν := volume.restrict (Set.Ioc (0 : ℝ) 1))).measurable
++  exact measurable_snd.mul hI
++
++theorem primCode_zero (X : ℕ → ℝ) : primCode X 0 = 0 := by
++  simp [primCode]
++
++/-! ### The good events -/
++
++/-- Absolute convergence of the code on the closed disk. -/
++def AbsGood (X : ℕ → ℝ) : Prop := Summable fun n => |X n| / ((n : ℝ) + 1) ^ 2
++
++/-- Square summability `∑ X_n² / (n+1)² < ∞`, which bounds `∑ n² |[z^n] A_X|²`. -/
++def SqGood (X : ℕ → ℝ) : Prop := Summable fun n => X n ^ 2 / ((n : ℝ) + 1) ^ 2
++
++theorem measurableSet_weighted {g : ℝ → ℝ} (hg : Measurable g) (hg0 : ∀ x, 0 ≤ g x) :
++    MeasurableSet {X : ℕ → ℝ | Summable fun n : ℕ => g (X n) / ((n : ℝ) + 1) ^ 2} := by
++  have hE : {X : ℕ → ℝ | Summable fun n : ℕ => g (X n) / ((n : ℝ) + 1) ^ 2} =
++      {X | ∑' n : ℕ, ENNReal.ofReal (g (X n) / ((n : ℝ) + 1) ^ 2) ≠ ∞} := by
++    ext X
++    exact summable_iff_ofReal_tsum_ne_top fun n => div_nonneg (hg0 _) (by positivity)
++  rw [hE]
++  have hm : ∀ n : ℕ, Measurable (fun X : ℕ → ℝ => ENNReal.ofReal (g (X n) / ((n : ℝ) + 1) ^ 2)) :=
++    fun n => ENNReal.measurable_ofReal.comp ((hg.comp (measurable_pi_apply n)).div_const _)
++  exact (Measurable.tsum hm) (measurableSet_singleton ∞).compl
++
++theorem measurableSet_absGood : MeasurableSet {X : ℕ → ℝ | AbsGood X} :=
++  measurableSet_weighted (g := fun x : ℝ => |x|) continuous_abs.measurable fun x => abs_nonneg x
++
++theorem measurableSet_sqGood : MeasurableSet {X : ℕ → ℝ | SqGood X} :=
++  measurableSet_weighted (g := fun x : ℝ => x ^ 2) (continuous_pow 2).measurable
++    fun x => sq_nonneg x
++
++theorem map_eval_gauss (n : ℕ) : gauss.map (fun X : ℕ → ℝ => X n) = gaussianReal 0 1 := by
++  unfold gauss
++  exact Measure.infinitePi_map_eval _ n
++
++/-- Summing expectations: a weighted series of a coordinate function with finite Gaussian mean
++converges almost surely. -/
++theorem ae_summable_weighted {g : ℝ → ℝ} (hg : Measurable g) (hg0 : ∀ x, 0 ≤ g x)
++    (hint : ∫⁻ x, ENNReal.ofReal (g x) ∂gaussianReal 0 1 ≠ ∞) :
++    ∀ᵐ X ∂gauss, Summable fun n : ℕ => g (X n) / ((n : ℝ) + 1) ^ 2 := by
++  set c := ∫⁻ x, ENNReal.ofReal (g x) ∂gaussianReal 0 1 with hc
++  have hpos : ∀ n : ℕ, (0 : ℝ) < ((n : ℝ) + 1) ^ 2 := fun n => by positivity
++  have hm : ∀ n, Measurable (fun X : ℕ → ℝ => ENNReal.ofReal (g (X n) / ((n : ℝ) + 1) ^ 2)) :=
++    fun n => ENNReal.measurable_ofReal.comp ((hg.comp (measurable_pi_apply n)).div_const _)
++  have hterm : ∀ n : ℕ, ∫⁻ X, ENNReal.ofReal (g (X n) / ((n : ℝ) + 1) ^ 2) ∂gauss =
++      c * ENNReal.ofReal (1 / ((n : ℝ) + 1) ^ 2) := by
++    intro n
++    have h1 : (fun X : ℕ → ℝ => ENNReal.ofReal (g (X n) / ((n : ℝ) + 1) ^ 2)) =
++        fun X => ENNReal.ofReal (g (X n)) * ENNReal.ofReal (1 / ((n : ℝ) + 1) ^ 2) := by
++      funext X
++      rw [← ENNReal.ofReal_mul (hg0 _), mul_one_div]
++    have hmn : Measurable (fun X : ℕ → ℝ => ENNReal.ofReal (g (X n))) :=
++      ENNReal.measurable_ofReal.comp (hg.comp (measurable_pi_apply n))
++    have hm1 : Measurable (fun x : ℝ => ENNReal.ofReal (g x)) := ENNReal.measurable_ofReal.comp hg
++    rw [h1, lintegral_mul_const _ hmn]
++    congr 1
++    rw [hc, ← map_eval_gauss n, lintegral_map hm1 (measurable_pi_apply n)]
++  have hsum : Summable fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 2 := by
++    have := (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 (by norm_num : 1 < 2))
++    simpa only [Nat.cast_add, Nat.cast_one] using this
++  have hfin : ∫⁻ X, ∑' n, ENNReal.ofReal (g (X n) / ((n : ℝ) + 1) ^ 2) ∂gauss ≠ ∞ := by
++    rw [lintegral_tsum fun n => (hm n).aemeasurable]
++    simp_rw [hterm]
++    rw [ENNReal.tsum_mul_left, ← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) hsum]
++    exact ENNReal.mul_ne_top hint ENNReal.ofReal_ne_top
++  filter_upwards [ae_lt_top' (Measurable.tsum hm).aemeasurable hfin] with X hX
++  exact (summable_iff_ofReal_tsum_ne_top fun n => div_nonneg (hg0 _) (hpos n).le).2 hX.ne
++
++theorem ae_absGood : ∀ᵐ X ∂gauss, AbsGood X := by
++  refine ae_summable_weighted (g := fun x : ℝ => |x|) continuous_abs.measurable
++    (fun x => abs_nonneg x) ?_
++  have hi : Integrable (fun x : ℝ => |x|) (gaussianReal 0 1) :=
++    ((memLp_id_gaussianReal 1).integrable le_rfl).abs
++  exact hi.lintegral_lt_top.ne
++
++theorem ae_sqGood : ∀ᵐ X ∂gauss, SqGood X := by
++  refine ae_summable_weighted (g := fun x : ℝ => x ^ 2) (continuous_pow 2).measurable
++    (fun x => sq_nonneg x) ?_
++  have hi : Integrable (fun x : ℝ => x ^ 2) (gaussianReal 0 1) :=
++    (memLp_id_gaussianReal 2).integrable_sq
++  exact hi.lintegral_lt_top.ne
++
++/-! ### Analytic facts -/
++
++theorem summable_norm_coef {X : ℕ → ℝ} (hX : AbsGood X) : Summable fun n => ‖coef X n‖ := by
++  simp_rw [norm_coef]
++  exact hX
++
++/-- The code has its coefficients as power series on the unit disk. -/
++theorem hasFPowerSeriesOnBall_logCode {X : ℕ → ℝ} (hX : AbsGood X) :
++    HasFPowerSeriesOnBall (logCode X) (FormalMultilinearSeries.ofScalars ℂ (coef X)) 0 1 := by
++  set p := FormalMultilinearSeries.ofScalars ℂ (coef X)
++  have hr : (1 : ℝ≥0∞) ≤ p.radius := by
++    have := p.le_radius_of_summable_norm (r := 1) (by
++      simp only [NNReal.coe_one, one_pow, mul_one, p, FormalMultilinearSeries.ofScalars_norm]
++      exact summable_norm_coef hX)
++    simpa using this
++  have h := (p.hasFPowerSeriesOnBall (lt_of_lt_of_le one_pos hr)).mono one_pos hr
++  have hsum : p.sum = logCode X := by
++    funext z
++    rw [show p.sum z = FormalMultilinearSeries.ofScalarsSum (coef X) z from rfl,
++      FormalMultilinearSeries.ofScalars_sum_eq]
++    simp only [smul_eq_mul, logCode]
++  rwa [hsum] at h
++
++theorem differentiableOn_logCode {X : ℕ → ℝ} (hX : AbsGood X) :
++    DifferentiableOn ℂ (logCode X) (ball 0 1) := by
++  have h := (hasFPowerSeriesOnBall_logCode hX).differentiableOn
++  rwa [show (1 : ℝ≥0∞) = ((1 : ℝ≥0) : ℝ≥0∞) from rfl, Metric.eball_coe, NNReal.coe_one] at h
++
++theorem norm_logCode_le {X : ℕ → ℝ} (hX : AbsGood X) {z : ℂ} (hz : ‖z‖ ≤ 1) :
++    ‖logCode X z‖ ≤ ∑' n, |X n| / ((n : ℝ) + 1) ^ 2 := by
++  have hs : Summable fun n => ‖coef X n * z ^ n‖ := by
++    refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) (summable_norm_coef hX)
++    rw [norm_mul, norm_pow]
++    exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hz)
++  refine (norm_tsum_le_tsum_norm hs).trans (hs.tsum_le_tsum (fun n => ?_) hX)
++  rw [norm_mul, norm_pow, norm_coef]
++  exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) hz)
++
++/-- **`R_X' = exp A_X` on the unit disk.** -/
++theorem hasDerivAt_primCode {X : ℕ → ℝ} (hX : AbsGood X) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
++    HasDerivAt (primCode X) (Complex.exp (logCode X z)) z := by
++  have hd : DifferentiableOn ℂ (fun w => Complex.exp (logCode X w)) (ball 0 1) :=
++    (differentiableOn_logCode hX).cexp
++  obtain ⟨g, hg0, hg⟩ := hd.isExactOn_ball.with_val_at 0 0
++  have hseg : ∀ w ∈ ball (0 : ℂ) 1, ∀ t ∈ Set.uIcc (0 : ℝ) 1, (t : ℂ) * w ∈ ball (0 : ℂ) 1 := by
++    intro w hw t ht
++    rw [Set.uIcc_of_le zero_le_one] at ht
++    rw [mem_ball_zero_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
++    rw [mem_ball_zero_iff] at hw
++    calc t * ‖w‖ ≤ 1 * ‖w‖ := mul_le_mul_of_nonneg_right ht.2 (norm_nonneg _)
++      _ < 1 := by rw [one_mul]; exact hw
++  have heq : ∀ w ∈ ball (0 : ℂ) 1, primCode X w = g w := by
++    intro w hw
++    have hder : ∀ t ∈ Set.uIcc (0 : ℝ) 1,
++        HasDerivAt (fun s : ℝ => g ((s : ℂ) * w)) (Complex.exp (logCode X ((t : ℂ) * w)) * w) t := by
++      intro t ht
++      have h1 : HasDerivAt (fun u : ℂ => g (u * w)) (Complex.exp (logCode X ((t : ℂ) * w)) * w)
++          (t : ℂ) := by
++        have := (hg _ (hseg w hw t ht)).comp (t : ℂ) ((hasDerivAt_id (t : ℂ)).mul_const w)
++        simp only [id, one_mul] at this
++        exact this
++      exact h1.comp_ofReal
++    have hcont : ContinuousOn (fun t : ℝ => Complex.exp (logCode X ((t : ℂ) * w)) * w)
++        (Set.uIcc 0 1) := by
++      refine (ContinuousOn.mul ?_ continuousOn_const)
++      refine hd.continuousOn.comp (Continuous.continuousOn (by fun_prop)) ?_
++      intro t ht
++      exact hseg w hw t ht
++    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable
++    simp only [Complex.ofReal_one, one_mul, Complex.ofReal_zero, zero_mul, hg0, sub_zero] at hftc
++    rw [primCode, ← hftc, ← intervalIntegral.integral_const_mul]
++    congr 1
++    funext t
++    ring
++  have hev : primCode X =ᶠ[𝓝 z] g :=
++    Filter.eventually_of_mem (isOpen_ball.mem_nhds hz) heq
++  exact (hg z hz).congr_of_eventuallyEq hev
++
++theorem differentiableOn_primCode {X : ℕ → ℝ} (hX : AbsGood X) :
++    DifferentiableOn ℂ (primCode X) (ball 0 1) :=
++  fun _ hz => (hasDerivAt_primCode hX hz).differentiableAt.differentiableWithinAt
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N62_4ChartLawCompose.lean b/IGBlueprint/Lib/N62_4ChartLawCompose.lean
+new file mode 100644
+index 00000000..132bfeb9
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawCompose.lean
+@@ -0,0 +1,233 @@
++import IGBlueprint.Lib.N62_4ChartLawCode
++import IGBlueprint.Lib.N62_4ChartLawJet
++import IGBlueprint.Lib.N62_4ChartLawParseval
++
++/-!
++# Q007 §1: the triangular shift of a composed chart
++
++Advisor answer 007 §1, "Local absolute continuity": for a univalent real-symmetric `L` on the
++disk with `L(0) = 0`, `L'(0) > 0` and real-normalized `ℓ = log L'`, the code of `L ∘ R_X` is
++`Y_n = X_n + b_n(X_{<n})` with `b_n = (n+1)² [z^n] ℓ(R_X(z))`, "strictly triangular, since
++its degree `n` coefficient uses only `X_0, …, X_{n-1}`", `A_Y = A_X + ℓ(R_X)` and hence
++`R_Y = L ∘ R_X`.
++
++* `extZ p`: a finite prefix extended by zeros; `aJet`, `rJet`: the jets of `A_X`, `R_X` at `0`,
++  read off the coefficients by the recursion of `N62_4ChartLawJet`.
++* `iteratedDeriv_logCode`, `iteratedDeriv_primCode`: these are the actual jets.
++* `chartCoef ℓ X n`, `chartShift ℓ : PredictableShift`. **`chartCoef_pre`** (triangularity):
++  `chartCoef ℓ (extZ (pre n X)) n = chartCoef ℓ X n`. `measurable_chartShift`.
++* `chartCoef_eq_tcoef`: `chartCoef ℓ X n = [z^n] ℓ(R_X(z))` when `R_X` maps the disk into
++  the disk; `chartCoef_real`: it is real when `ℓ` has real jets.
++* `composeCode ℓ X = shiftMap (chartShift ℓ) X`; `coef_composeCode`,
++  **`logCode_composeCode`**: `A_Y = A_X + ℓ ∘ R_X` on the disk, and
++  **`primCode_composeCode`**: `R_Y = L ∘ R_X` on the disk.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Metric Filter Topology
++open scoped Nat
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-! ### Jets of the codes -/
++
++/-- A finite prefix extended by zeros. -/
++def extZ {n : ℕ} (p : Fin n → ℝ) : ℕ → ℝ := fun m => if h : m < n then p ⟨m, h⟩ else 0
++
++theorem extZ_pre {n : ℕ} (X : ℕ → ℝ) {m : ℕ} (hm : m < n) : extZ (pre n X) m = X m := by
++  simp only [extZ, hm, ↓reduceDIte, pre]
++
++/-- The jets of `A_X` at `0`. -/
++def aJet (X : ℕ → ℝ) (m : ℕ) : ℂ := (m ! : ℂ) * coef X m
++
++/-- The jets of `R_X` at `0`, by the jet recursion for `exp ∘ A_X`. -/
++def rJet (X : ℕ → ℝ) : ℕ → ℂ
++  | 0 => 0
++  | m + 1 => compJet (fun _ => Complex.exp (coef X 0)) (aJet X) m 0
++
++theorem iteratedDeriv_cexp_eq (k : ℕ) : iteratedDeriv k Complex.exp = Complex.exp := by
++  induction k with
++  | zero => exact iteratedDeriv_zero
++  | succ k ih => rw [iteratedDeriv_succ, ih, Complex.deriv_exp]
++
++theorem logCode_zero (X : ℕ → ℝ) : logCode X 0 = coef X 0 := by
++  rw [logCode, tsum_eq_single 0 (fun b hb => by rw [zero_pow hb, mul_zero])]
++  simp
++
++theorem iteratedDeriv_logCode {X : ℕ → ℝ} (hX : AbsGood X) (m : ℕ) :
++    iteratedDeriv m (logCode X) 0 = aJet X m := by
++  have h := tcoef_eq_of_hasFPowerSeriesOnBall (hasFPowerSeriesOnBall_logCode hX) m
++  rw [FormalMultilinearSeries.ofScalars_apply_eq, one_pow, smul_eq_mul, mul_one, tcoef] at h
++  rw [aJet, ← h, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero m))]
++
++theorem iteratedDeriv_primCode {X : ℕ → ℝ} (hX : AbsGood X) (m : ℕ) :
++    iteratedDeriv m (primCode X) 0 = rJet X m := by
++  cases m with
++  | zero => rw [iteratedDeriv_zero, primCode_zero, rJet]
++  | succ m =>
++    have h0 : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
++    have hev : deriv (primCode X) =ᶠ[𝓝 0] (iteratedDeriv 0 Complex.exp ∘ logCode X) := by
++      filter_upwards [isOpen_ball.mem_nhds h0] with z hz
++      rw [iteratedDeriv_zero, Function.comp_apply]
++      exact (hasDerivAt_primCode hX hz).deriv
++    rw [iteratedDeriv_succ', hev.iteratedDeriv_eq m,
++      iteratedDeriv_comp_eq_compJet isOpen_univ isOpen_ball h0 (differentiableOn_logCode hX)
++        Complex.differentiable_exp.differentiableOn (mapsTo_univ _ _) m 0, rJet]
++    have h1 : (fun k => iteratedDeriv k Complex.exp (logCode X 0)) =
++        fun _ => Complex.exp (coef X 0) := by
++      funext k
++      rw [iteratedDeriv_cexp_eq, logCode_zero]
++    have h2 : (fun j => iteratedDeriv j (logCode X) 0) = aJet X :=
++      funext fun j => iteratedDeriv_logCode hX j
++    rw [h1, h2]
++
++/-- The jets of `R_X` up to order `n` read only `X_{<n}`. -/
++theorem rJet_congr {X Y : ℕ → ℝ} {n : ℕ} (h : ∀ m, m < n → X m = Y m) {m : ℕ} (hm : m ≤ n) :
++    rJet X m = rJet Y m := by
++  cases m with
++  | zero => rfl
++  | succ m =>
++    simp only [rJet]
++    have h0 : coef X 0 = coef Y 0 := by simp only [coef, h 0 (by omega)]
++    rw [h0]
++    exact compJet_congr m (fun j hj => by simp only [aJet, coef, h j (by omega)]) 0
++
++theorem conj_rJet (X : ℕ → ℝ) (m : ℕ) : starRingEnd ℂ (rJet X m) = rJet X m := by
++  cases m with
++  | zero => simp only [rJet, map_zero]
++  | succ m =>
++    simp only [rJet]
++    refine conj_compJet (fun _ => ?_) (fun j => ?_) m 0
++    · rw [← Complex.exp_conj, coef, Complex.conj_ofReal]
++    · rw [aJet, coef, map_mul, Complex.conj_natCast, Complex.conj_ofReal]
++
++/-! ### The shift -/
++
++/-- The degree-`n` coefficient of `ℓ ∘ R_X`, by the jet recursion. -/
++def chartCoef (ℓ : ℂ → ℂ) (X : ℕ → ℝ) (n : ℕ) : ℂ :=
++  compJet (fun k => iteratedDeriv k ℓ 0) (rJet X) n 0 / (n ! : ℂ)
++
++/-- The triangular shift `b_n = (n+1)² [z^n] ℓ(R_X(z))`, read from the first `n` inputs. -/
++def chartShift (ℓ : ℂ → ℂ) : PredictableShift :=
++  fun n p => ((n : ℝ) + 1) ^ 2 * (chartCoef ℓ (extZ p) n).re
++
++/-- **Triangularity**: the degree-`n` coefficient reads only `X_{<n}`. -/
++theorem chartCoef_pre (ℓ : ℂ → ℂ) (X : ℕ → ℝ) (n : ℕ) :
++    chartCoef ℓ (extZ (pre n X)) n = chartCoef ℓ X n := by
++  unfold chartCoef
++  rw [compJet_congr n (fun m hm => rJet_congr (fun j hj => extZ_pre X hj) hm) 0]
++
++theorem chartShift_pre (ℓ : ℂ → ℂ) (X : ℕ → ℝ) (n : ℕ) :
++    chartShift ℓ n (pre n X) = ((n : ℝ) + 1) ^ 2 * (chartCoef ℓ X n).re := by
++  rw [chartShift, chartCoef_pre]
++
++theorem continuous_rJet_extZ (n : ℕ) : Continuous (fun p : Fin n → ℝ => rJet (extZ p)) := by
++  have hc : ∀ j, Continuous (fun p : Fin n → ℝ => coef (extZ p) j) := by
++    intro j
++    by_cases h : j < n
++    · simp only [coef, extZ, h, ↓reduceDIte]
++      exact Complex.continuous_ofReal.comp ((continuous_apply _).div_const _)
++    · simp only [coef, extZ, h, ↓reduceDIte, zero_div, Complex.ofReal_zero]
++      exact continuous_const
++  refine continuous_pi fun m => ?_
++  cases m with
++  | zero => exact continuous_const
++  | succ m =>
++    simp only [rJet]
++    exact (continuous_compJet m 0).comp
++      ((continuous_pi fun _ => Complex.continuous_exp.comp (hc 0)).prodMk
++        (continuous_pi fun j => continuous_const.mul (hc j)))
++
++theorem measurable_chartShift (ℓ : ℂ → ℂ) (n : ℕ) : Measurable (chartShift ℓ n) := by
++  have hcont : Continuous (chartShift ℓ n) := by
++    unfold chartShift chartCoef
++    exact continuous_const.mul (Complex.continuous_re.comp
++      (((continuous_compJet n 0).comp (continuous_const.prodMk (continuous_rJet_extZ n))).div_const _))
++  exact hcont.measurable
++
++/-- The recursion computes the Taylor coefficients of `ℓ ∘ R_X`. -/
++theorem chartCoef_eq_tcoef {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1)) {X : ℕ → ℝ}
++    (hX : AbsGood X) (hR : MapsTo (primCode X) (ball 0 1) (ball 0 1)) (n : ℕ) :
++    chartCoef ℓ X n = tcoef (ℓ ∘ primCode X) n := by
++  have h := iteratedDeriv_comp_eq_compJet isOpen_ball isOpen_ball (mem_ball_self one_pos)
++    (differentiableOn_primCode hX) hℓ hR n 0
++  rw [iteratedDeriv_zero, primCode_zero] at h
++  have h2 : (fun m => iteratedDeriv m (primCode X) 0) = rJet X :=
++    funext fun m => iteratedDeriv_primCode hX m
++  rw [h2] at h
++  rw [chartCoef, tcoef, h]
++
++/-- Real jets of `ℓ` give real coefficients. -/
++theorem chartCoef_real {ℓ : ℂ → ℂ}
++    (hℓr : ∀ k, starRingEnd ℂ (iteratedDeriv k ℓ 0) = iteratedDeriv k ℓ 0) (X : ℕ → ℝ) (n : ℕ) :
++    ((chartCoef ℓ X n).re : ℂ) = chartCoef ℓ X n := by
++  have h : starRingEnd ℂ (chartCoef ℓ X n) = chartCoef ℓ X n := by
++    rw [chartCoef, map_div₀, conj_compJet hℓr (conj_rJet X) n 0, Complex.conj_natCast]
++  exact Complex.conj_eq_iff_re.1 h
++
++/-! ### The composed code -/
++
++/-- The code of the composed chart. -/
++def composeCode (ℓ : ℂ → ℂ) (X : ℕ → ℝ) : ℕ → ℝ := shiftMap (chartShift ℓ) X
++
++theorem composeCode_apply (ℓ : ℂ → ℂ) (X : ℕ → ℝ) (n : ℕ) :
++    composeCode ℓ X n = X n + ((n : ℝ) + 1) ^ 2 * (chartCoef ℓ X n).re := by
++  rw [composeCode, shiftMap, chartShift_pre]
++
++theorem measurable_composeCode (ℓ : ℂ → ℂ) : Measurable (composeCode ℓ) :=
++  measurable_shiftMap _ (measurable_chartShift ℓ)
++
++theorem coef_composeCode {ℓ : ℂ → ℂ}
++    (hℓr : ∀ k, starRingEnd ℂ (iteratedDeriv k ℓ 0) = iteratedDeriv k ℓ 0) (X : ℕ → ℝ) (n : ℕ) :
++    coef (composeCode ℓ X) n = coef X n + chartCoef ℓ X n := by
++  have hpos : ((n : ℝ) + 1) ^ 2 ≠ 0 := by positivity
++  rw [coef, coef, composeCode_apply, ← chartCoef_real hℓr X n, add_div,
++    mul_div_cancel_left₀ _ hpos, Complex.ofReal_add, Complex.ofReal_re]
++
++/-- **`A_Y = A_X + ℓ ∘ R_X` on the disk.** -/
++theorem logCode_composeCode {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1))
++    (hℓr : ∀ k, starRingEnd ℂ (iteratedDeriv k ℓ 0) = iteratedDeriv k ℓ 0) {X : ℕ → ℝ}
++    (hX : AbsGood X) (hR : MapsTo (primCode X) (ball 0 1) (ball 0 1)) {z : ℂ}
++    (hz : z ∈ ball (0 : ℂ) 1) :
++    logCode (composeCode ℓ X) z = logCode X z + ℓ (primCode X z) := by
++  have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.1 hz
++  have hg : DifferentiableOn ℂ (ℓ ∘ primCode X) (ball 0 1) := hℓ.comp (differentiableOn_primCode hX) hR
++  have hs1 : Summable fun n => coef X n * z ^ n := by
++    refine Summable.of_norm (Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
++      (summable_norm_coef hX))
++    rw [norm_mul, norm_pow]
++    exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hz1.le)
++  have h2 := hasSum_tcoef hg hz1
++  have he : (fun n => coef (composeCode ℓ X) n * z ^ n) =
++      fun n => coef X n * z ^ n + tcoef (ℓ ∘ primCode X) n * z ^ n := by
++    funext n
++    rw [coef_composeCode hℓr, chartCoef_eq_tcoef hℓ hX hR, add_mul]
++  rw [logCode, he, (hs1.hasSum.add h2).tsum_eq]
++  rfl
++
++/-- **`R_Y = L ∘ R_X` on the disk**, given that the composed code is absolutely convergent. -/
++theorem primCode_composeCode {L ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1))
++    (hℓr : ∀ k, starRingEnd ℂ (iteratedDeriv k ℓ 0) = iteratedDeriv k ℓ 0)
++    (hL : ∀ z ∈ ball (0 : ℂ) 1, HasDerivAt L (Complex.exp (ℓ z)) z) (hL0 : L 0 = 0)
++    {X : ℕ → ℝ} (hX : AbsGood X) (hR : MapsTo (primCode X) (ball 0 1) (ball 0 1))
++    (hY : AbsGood (composeCode ℓ X)) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
++    primCode (composeCode ℓ X) z = L (primCode X z) := by
++  set F : ℂ → ℂ := fun w => primCode (composeCode ℓ X) w - L (primCode X w) with hFdef
++  have hF : ∀ w ∈ ball (0 : ℂ) 1, HasDerivAt F 0 w := by
++    intro w hw
++    have h1 := hasDerivAt_primCode hY hw
++    have h2 := (hL _ (hR hw)).comp w (hasDerivAt_primCode hX hw)
++    rw [logCode_composeCode hℓ hℓr hX hR hw, Complex.exp_add] at h1
++    have h3 := h1.sub h2
++    rw [mul_comm (Complex.exp (logCode X w)), sub_self] at h3
++    exact h3
++  have hb := (convex_ball (0 : ℂ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
++    (fun w hw => (hF w hw).hasDerivWithinAt) (fun _ _ => (norm_zero).le)
++    (mem_ball_self one_pos) hz
++  rw [zero_mul, norm_le_zero_iff, sub_eq_zero] at hb
++  have hF0 : F 0 = 0 := by simp only [hFdef, primCode_zero, hL0, sub_zero]
++  rw [hF0] at hb
++  simp only [hFdef] at hb
++  exact sub_eq_zero.1 hb
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N62_4ChartLawJet.lean b/IGBlueprint/Lib/N62_4ChartLawJet.lean
+new file mode 100644
+index 00000000..3909bdad
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawJet.lean
+@@ -0,0 +1,131 @@
++import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
++import Mathlib.Analysis.Complex.CauchyIntegral
++
++/-!
++# Q007 §1: jets of compositions by an explicit recursion
++
++Advisor answer 007 §1: "The integral defining `R_X` makes the shift strictly triangular, since
++its degree `n` coefficient uses only `X_0, …, X_{n-1}`. [...] The coefficients can be defined
++everywhere by finite formal expansion at zero."
++
++This module supplies the finite formal expansion. `compJet φd fd j k` is defined by the
++Leibniz recursion for `d/dz (φ^{(k)} ∘ f) = (φ^{(k+1)} ∘ f) f'`, with inputs the jets
++`φd k = φ^{(k)}(f 0)` and `fd m = f^{(m)}(0)`.
++
++* `iteratedDeriv_comp_eq_compJet`: for `f` holomorphic near `0` and `φ` holomorphic on an open
++  set containing its values, `(φ^{(k)} ∘ f)^{(j)}(0) = compJet φd fd j k`.
++* `compJet_congr`: `compJet φd fd j k` reads `fd` only at indices `≤ j`.
++* `continuous_compJet`: it is continuous in the jets.
++* `conj_compJet`: real jets give a real result.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-- The Leibniz recursion for the jets of `φ^{(k)} ∘ f` at `0`. -/
++def compJet (φd fd : ℕ → ℂ) : ℕ → ℕ → ℂ
++  | 0, k => φd k
++  | j + 1, k => ∑ i : Fin (j + 1), ((j.choose i : ℕ) : ℂ) * compJet φd fd i (k + 1) * fd (j - i + 1)
++termination_by j _ => j
++decreasing_by exact i.isLt
++
++theorem compJet_zero (φd fd : ℕ → ℂ) (k : ℕ) : compJet φd fd 0 k = φd k := by
++  rw [compJet]
++
++theorem compJet_succ (φd fd : ℕ → ℂ) (j k : ℕ) :
++    compJet φd fd (j + 1) k =
++      ∑ i : Fin (j + 1), ((j.choose i : ℕ) : ℂ) * compJet φd fd i (k + 1) * fd (j - i + 1) := by
++  rw [compJet]
++
++/-- **The recursion reads the inner jets only up to its order.** -/
++theorem compJet_congr {φd fd fd' : ℕ → ℂ} (j : ℕ) (h : ∀ m, m ≤ j → fd m = fd' m) (k : ℕ) :
++    compJet φd fd j k = compJet φd fd' j k := by
++  induction j using Nat.strong_induction_on generalizing k with
++  | _ j ih =>
++    cases j with
++    | zero => rw [compJet_zero, compJet_zero]
++    | succ j =>
++      rw [compJet_succ, compJet_succ]
++      refine Finset.sum_congr rfl fun i _ => ?_
++      rw [ih i (by omega) (fun m hm => h m (by omega)) (k + 1), h (j - i + 1) (by omega)]
++
++/-- **The recursion is continuous in the jets.** -/
++theorem continuous_compJet (j k : ℕ) :
++    Continuous (fun q : (ℕ → ℂ) × (ℕ → ℂ) => compJet q.1 q.2 j k) := by
++  induction j using Nat.strong_induction_on generalizing k with
++  | _ j ih =>
++    cases j with
++    | zero =>
++      simp only [compJet_zero]
++      exact (continuous_apply k).comp continuous_fst
++    | succ j =>
++      simp only [compJet_succ]
++      refine continuous_finsetSum _ fun i _ => ?_
++      exact (continuous_const.mul (ih i (by omega) (k + 1))).mul
++        ((continuous_apply _).comp continuous_snd)
++
++/-- **Real jets give a real result.** -/
++theorem conj_compJet {φd fd : ℕ → ℂ} (hφ : ∀ k, starRingEnd ℂ (φd k) = φd k)
++    (hf : ∀ m, starRingEnd ℂ (fd m) = fd m) (j k : ℕ) :
++    starRingEnd ℂ (compJet φd fd j k) = compJet φd fd j k := by
++  induction j using Nat.strong_induction_on generalizing k with
++  | _ j ih =>
++    cases j with
++    | zero => rw [compJet_zero, hφ]
++    | succ j =>
++      rw [compJet_succ, map_sum]
++      refine Finset.sum_congr rfl fun i _ => ?_
++      rw [map_mul, map_mul, map_natCast, ih i (by omega), hf]
++
++/-! ### The jet formula -/
++
++theorem differentiableOn_iteratedDeriv {φ : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
++    (hφ : DifferentiableOn ℂ φ U) (k : ℕ) : DifferentiableOn ℂ (iteratedDeriv k φ) U := by
++  induction k with
++  | zero => simpa only [iteratedDeriv_zero] using hφ
++  | succ k ih =>
++    rw [iteratedDeriv_succ]
++    exact ih.deriv hU
++
++/-- **Jets of a composition.** For `f` holomorphic on an open `V ∋ 0` and `φ` holomorphic on an
++open `U ⊇ f '' V`, the jets of `φ^{(k)} ∘ f` at `0` are given by `compJet`. -/
++theorem iteratedDeriv_comp_eq_compJet {φ f : ℂ → ℂ} {U V : Set ℂ} (hU : IsOpen U) (hV : IsOpen V)
++    (h0 : (0 : ℂ) ∈ V) (hf : DifferentiableOn ℂ f V) (hφ : DifferentiableOn ℂ φ U)
++    (hfU : MapsTo f V U) (j k : ℕ) :
++    iteratedDeriv j (iteratedDeriv k φ ∘ f) 0 =
++      compJet (fun k => iteratedDeriv k φ (f 0)) (fun m => iteratedDeriv m f 0) j k := by
++  induction j using Nat.strong_induction_on generalizing k with
++  | _ j ih =>
++    cases j with
++    | zero => rw [iteratedDeriv_zero, compJet_zero, Function.comp_apply]
++    | succ j =>
++      have hVn : V ∈ 𝓝 (0 : ℂ) := hV.mem_nhds h0
++      -- the derivative of `φ^{(k)} ∘ f` near `0`
++      have hderiv : deriv (iteratedDeriv k φ ∘ f) =ᶠ[𝓝 0]
++          (iteratedDeriv (k + 1) φ ∘ f) * deriv f := by
++        filter_upwards [hVn] with z hz
++        have hfz : DifferentiableAt ℂ f z := (hf z hz).differentiableAt (hV.mem_nhds hz)
++        have hφz : DifferentiableAt ℂ (iteratedDeriv k φ) (f z) :=
++          (differentiableOn_iteratedDeriv hU hφ k (f z) (hfU hz)).differentiableAt
++            (hU.mem_nhds (hfU hz))
++        rw [deriv_comp z hφz hfz, iteratedDeriv_succ]
++        rfl
++      have hP : ContDiffAt ℂ j (iteratedDeriv (k + 1) φ ∘ f) 0 := by
++        have h1 : ContDiffAt ℂ j (iteratedDeriv (k + 1) φ) (f 0) :=
++          ((differentiableOn_iteratedDeriv hU hφ (k + 1)).contDiffOn hU).contDiffAt
++            (hU.mem_nhds (hfU h0))
++        exact h1.comp 0 ((hf.contDiffOn hV).contDiffAt hVn)
++      have hQ : ContDiffAt ℂ j (deriv f) 0 :=
++        ((hf.deriv hV).contDiffOn hV).contDiffAt hVn
++      rw [iteratedDeriv_succ', hderiv.iteratedDeriv_eq j, compJet_succ]
++      have hmul := iteratedDerivWithin_mul (mem_univ (0 : ℂ)) uniqueDiffOn_univ
++        (hP.contDiffWithinAt (s := univ)) (hQ.contDiffWithinAt (s := univ))
++      simp only [iteratedDerivWithin_univ] at hmul
++      rw [hmul, Finset.sum_range (fun i => ((j.choose i : ℕ) : ℂ) * iteratedDeriv i
++        (iteratedDeriv (k + 1) φ ∘ f) 0 * iteratedDeriv (j - i) (deriv f) 0)]
++      refine Finset.sum_congr rfl fun i _ => ?_
++      rw [ih i (by omega) (k + 1), ← iteratedDeriv_succ']
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N62_4ChartLawParseval.lean b/IGBlueprint/Lib/N62_4ChartLawParseval.lean
+new file mode 100644
+index 00000000..6ec90d7a
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawParseval.lean
+@@ -0,0 +1,179 @@
++import Mathlib.Analysis.Polynomial.Fourier
++import Mathlib.Analysis.Complex.TaylorSeries
++import Mathlib.Analysis.Complex.CauchyIntegral
++
++/-!
++# Q007 §1: Parseval's identity on circles inside the unit disk
++
++Advisor answer 007 §1: "The circular mean squares of `A_X'` are uniformly bounded over radii
++below one, by Parseval. The same holds for `B''`, so Parseval and increasing radii give
++`∑_n b_n² < ∞`."
++
++* `tcoef f m = f^{(m)}(0) / m!`, the Taylor coefficients at `0`.
++* `hasSum_tcoef`: a function holomorphic on the unit disk is its Taylor series there.
++* `summable_norm_tcoef_mul_pow`: absolute convergence on every smaller circle.
++* `hasSum_sq_tcoef`: **Parseval**, `∑ ‖tcoef f m‖² r^{2m} = circleAverage ‖f‖² 0 r` for
++  `0 ≤ r < 1`. The proof uses Mathlib's polynomial Parseval on Taylor truncations and dominated
++  convergence.
++* `summable_sq_tcoef_of_le`: circle averages bounded uniformly in `r < 1` give
++  `∑ ‖tcoef f m‖² < ∞`.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open Set Metric Filter Topology MeasureTheory
++open scoped Real Nat
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-- The Taylor coefficients at `0`. -/
++def tcoef (f : ℂ → ℂ) (m : ℕ) : ℂ := iteratedDeriv m f 0 / (m ! : ℂ)
++
++/-- A function holomorphic on the unit disk is its Taylor series there. -/
++theorem hasSum_tcoef {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {z : ℂ} (hz : ‖z‖ < 1) :
++    HasSum (fun m => tcoef f m * z ^ m) (f z) := by
++  have h := Complex.hasSum_taylorSeries_on_ball hf (mem_ball_zero_iff.2 hz)
++  have he : (fun m => tcoef f m * z ^ m) =
++      fun n : ℕ => ((n ! : ℂ))⁻¹ • (z - 0) ^ n • iteratedDeriv n f 0 := by
++    funext m
++    simp only [tcoef, smul_eq_mul, sub_zero]
++    ring
++  rw [he]
++  exact h
++
++/-- The Taylor coefficients are the coefficients of the Cauchy power series. -/
++theorem tcoef_eq_of_hasFPowerSeriesOnBall {f : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ}
++    {R : ENNReal} (hp : HasFPowerSeriesOnBall f p 0 R) (m : ℕ) :
++    tcoef f m = p m (fun _ => 1) := by
++  have h := hp.factorial_smul 1 m
++  rw [← iteratedDeriv_eq_iteratedFDeriv] at h
++  rw [tcoef, ← h, nsmul_eq_mul]
++  exact mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero m))
++
++/-- Absolute convergence on every circle of radius `< 1`. -/
++theorem summable_norm_tcoef_mul_pow {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {r : ℝ}
++    (hr0 : 0 ≤ r) (hr : r < 1) : Summable fun m => ‖tcoef f m‖ * r ^ m := by
++  let R : NNReal := ⟨(r + 1) / 2, by linarith⟩
++  have hRval : (R : ℝ) = (r + 1) / 2 := rfl
++  have hR1 : (R : ℝ) < 1 := by rw [hRval]; linarith
++  have hrR : r < R := by rw [hRval]; linarith
++  have hR0 : 0 < R := by
++    rw [← NNReal.coe_pos, hRval]
++    linarith
++  have hd : DifferentiableOn ℂ f (closedBall 0 R) := hf.mono (closedBall_subset_ball hR1)
++  have hp := hd.hasFPowerSeriesOnBall hR0
++  set p := cauchyPowerSeries f 0 R
++  let r' : NNReal := ⟨r, hr0⟩
++  have hr'val : (r' : ℝ) = r := rfl
++  have hrad : (r' : ENNReal) < p.radius := by
++    refine lt_of_lt_of_le ?_ hp.r_le
++    exact ENNReal.coe_lt_coe.2 (by rw [← NNReal.coe_lt_coe, hr'val]; exact hrR)
++  have hs := p.summable_norm_mul_pow hrad
++  rw [hr'val] at hs
++  refine Summable.of_nonneg_of_le (fun m => mul_nonneg (norm_nonneg _) (pow_nonneg hr0 _))
++    (fun m => ?_) hs
++  rw [tcoef_eq_of_hasFPowerSeriesOnBall hp m]
++  refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hr0 _)
++  calc ‖p m (fun _ => 1)‖ ≤ ‖p m‖ * ∏ _i : Fin m, ‖(1 : ℂ)‖ := (p m).le_opNorm _
++    _ = ‖p m‖ := by simp
++
++/-- **Parseval on circles inside the unit disk.** -/
++theorem hasSum_sq_tcoef {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {r : ℝ} (hr0 : 0 ≤ r)
++    (hr : r < 1) :
++    HasSum (fun m => ‖tcoef f m‖ ^ 2 * r ^ (2 * m))
++      (Real.circleAverage (fun z => ‖f z‖ ^ 2) 0 r) := by
++  set c : ℕ → ℂ := fun m => tcoef f m * (r : ℂ) ^ m with hc
++  set P : ℕ → Polynomial ℂ := fun N => ∑ m ∈ Finset.range N, Polynomial.monomial m (c m) with hP
++  have hcoeff : ∀ N i, (P N).coeff i = if i < N then c i else 0 := by
++    intro N i
++    simp only [hP, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
++    rw [Finset.sum_ite_eq' (Finset.range N) i c]
++    simp only [Finset.mem_range]
++  -- the partial sums of the left side are polynomial circle averages
++  have hpart : ∀ N, ∑ m ∈ Finset.range N, ‖tcoef f m‖ ^ 2 * r ^ (2 * m) =
++      Real.circleAverage (fun z => ‖(P N).eval z‖ ^ 2) 0 1 := by
++    intro N
++    rw [← Polynomial.sum_sq_norm_coeff_eq_circleAverage]
++    have hsupp : (P N).support ⊆ Finset.range N := by
++      intro i hi
++      rw [Polynomial.mem_support_iff, hcoeff] at hi
++      rw [Finset.mem_range]
++      by_contra h
++      exact hi (ite_eq_right h)
++    rw [Finset.sum_subset hsupp (fun i _ hi => by
++      rw [Polynomial.notMem_support_iff.1 hi, norm_zero]
++      norm_num)]
++    refine Finset.sum_congr rfl fun m hm => ?_
++    rw [hcoeff, ite_eq_left (Finset.mem_range.1 hm), hc]
++    simp only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0]
++    ring
++  -- the polynomial on the unit circle is the Taylor truncation on the circle of radius `r`
++  have heval : ∀ N θ, (P N).eval (circleMap 0 1 θ) =
++      ∑ m ∈ Finset.range N, tcoef f m * circleMap 0 r θ ^ m := by
++    intro N θ
++    simp only [hP, Polynomial.eval_finsetSum, Polynomial.eval_monomial, hc, circleMap, zero_add,
++      Complex.ofReal_one, one_mul]
++    refine Finset.sum_congr rfl fun m _ => ?_
++    rw [mul_pow]
++    ring
++  set S := ∑' m, ‖tcoef f m‖ * r ^ m with hS
++  have hsum := summable_norm_tcoef_mul_pow hf hr0 hr
++  have hnorm : ∀ θ, ‖circleMap 0 r θ‖ = r := by
++    intro θ
++    rw [norm_circleMap_zero, abs_of_nonneg hr0]
++  have hbound : ∀ N θ, ‖∑ m ∈ Finset.range N, tcoef f m * circleMap 0 r θ ^ m‖ ≤ S := by
++    intro N θ
++    calc ‖∑ m ∈ Finset.range N, tcoef f m * circleMap 0 r θ ^ m‖
++        ≤ ∑ m ∈ Finset.range N, ‖tcoef f m * circleMap 0 r θ ^ m‖ := norm_sum_le _ _
++      _ = ∑ m ∈ Finset.range N, ‖tcoef f m‖ * r ^ m := by
++          refine Finset.sum_congr rfl fun m _ => ?_
++          rw [norm_mul, norm_pow, hnorm]
++      _ ≤ S := hsum.sum_le_tsum _ (fun m _ => mul_nonneg (norm_nonneg _) (pow_nonneg hr0 _))
++  have hS0 : 0 ≤ S := tsum_nonneg fun m => mul_nonneg (norm_nonneg _) (pow_nonneg hr0 _)
++  -- dominated convergence on `[0, 2π]`
++  have hlim : Tendsto (fun N => ∫ θ in (0 : ℝ)..2 * π,
++      ‖∑ m ∈ Finset.range N, tcoef f m * circleMap 0 r θ ^ m‖ ^ 2) atTop
++      (𝓝 (∫ θ in (0 : ℝ)..2 * π, ‖f (circleMap 0 r θ)‖ ^ 2)) := by
++    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => S ^ 2)
++      (Eventually.of_forall fun N => ?_) (Eventually.of_forall fun N => ?_)
++      intervalIntegrable_const ?_
++    · refine Continuous.aestronglyMeasurable ?_
++      have : Continuous (fun θ => circleMap 0 r θ) := continuous_circleMap 0 r
++      fun_prop
++    · refine Eventually.of_forall fun θ _ => ?_
++      rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
++      exact pow_le_pow_left₀ (norm_nonneg _) (hbound N θ) 2
++    · refine Eventually.of_forall fun θ _ => ?_
++      have ht := (hasSum_tcoef hf (z := circleMap 0 r θ) (by rw [hnorm]; exact hr)).tendsto_sum_nat
++      exact ((continuous_norm.pow 2).tendsto _).comp ht
++  have hconv : Tendsto (fun N => ∑ m ∈ Finset.range N, ‖tcoef f m‖ ^ 2 * r ^ (2 * m)) atTop
++      (𝓝 (Real.circleAverage (fun z => ‖f z‖ ^ 2) 0 r)) := by
++    have h2 := hlim.const_smul (2 * π)⁻¹
++    simp only [hpart, Real.circleAverage_def, heval]
++    exact h2
++  exact (hasSum_iff_tendsto_nat_of_nonneg
++    (fun m => mul_nonneg (sq_nonneg _) (pow_nonneg hr0 _)) _).2 hconv
++
++/-- **Bounded circle averages give square-summable Taylor coefficients.** -/
++theorem summable_sq_tcoef_of_le {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1)) {C : ℝ}
++    (hC : ∀ r : ℝ, 0 ≤ r → r < 1 → Real.circleAverage (fun z => ‖f z‖ ^ 2) 0 r ≤ C) :
++    Summable (fun m => ‖tcoef f m‖ ^ 2) ∧ ∑' m, ‖tcoef f m‖ ^ 2 ≤ C := by
++  have hpart : ∀ N, ∑ m ∈ Finset.range N, ‖tcoef f m‖ ^ 2 ≤ C := by
++    intro N
++    -- the finite sum is the limit of its weighted versions as `r → 1`
++    have hcont : Tendsto (fun r : ℝ => ∑ m ∈ Finset.range N, ‖tcoef f m‖ ^ 2 * r ^ (2 * m))
++        (𝓝[<] 1) (𝓝 (∑ m ∈ Finset.range N, ‖tcoef f m‖ ^ 2 * 1 ^ (2 * m))) := by
++      refine (Continuous.tendsto ?_ 1).mono_left nhdsWithin_le_nhds
++      fun_prop
++    simp only [one_pow, mul_one] at hcont
++    refine le_of_tendsto hcont ?_
++    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with r hr
++    have hs := hasSum_sq_tcoef hf hr.1.le hr.2
++    calc ∑ m ∈ Finset.range N, ‖tcoef f m‖ ^ 2 * r ^ (2 * m)
++        ≤ Real.circleAverage (fun z => ‖f z‖ ^ 2) 0 r :=
++          sum_le_hasSum _ (fun m _ => mul_nonneg (sq_nonneg _) (pow_nonneg hr.1.le _)) hs
++      _ ≤ C := hC r hr.1.le hr.2
++  have hs : Summable (fun m => ‖tcoef f m‖ ^ 2) :=
++    summable_of_sum_range_le (fun m => sq_nonneg _) hpart
++  exact ⟨hs, hs.tsum_le_of_sum_range_le hpart⟩
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N62_4ChartLawRoom.lean b/IGBlueprint/Lib/N62_4ChartLawRoom.lean
+new file mode 100644
+index 00000000..6e783ac7
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawRoom.lean
+@@ -0,0 +1,408 @@
++import IGBlueprint.Lib.N62_4ChartLawRoomMap
++import Mathlib.Probability.Independence.InfinitePi
++
++/-!
++# Q007 §1: room for a prescribed compact piece
++
++Advisor answer 007 §1: "Fix `d ∈ (0,1)`. The event that `A_X` is uniformly close to the
++constant `log d` on the closed unit disk has positive Gaussian probability. Condition the first
++`N` coordinates into a small box and use the summable tail bound for the remaining coefficients."
++"For any compact `K ⊂ D` choose `d` and rational `0 < a < b < c < 1` with `max_K |z| < d a`.
++Then `K ⊂ R_X(D_a)` throughout a positive-probability event."
++
++* `indep_cylinderEvents`: under the product law, coordinates in disjoint index sets are
++  independent.
++* `exists_tail_prob`: Markov's inequality for the weighted absolute tail.
++* `exists_near_event`: for every constant `a` and `ε > 0`, a measurable event of positive mass
++  on which `AbsGood`, `SqGood` and `‖A_X − a‖ ≤ ε` on the closed disk.
++* `Univ`, `measurableSet_univGood`, `Univ.injOn`: a Borel quantitative univalence event.
++* `logCode_conj`, `primCode_conj`: real symmetry of the codes.
++* **`exists_room`**: every `0 ≤ r < 1` admits rational `0 < a < b < c < 1` and a measurable
++  event of positive mass inside `Good` and `Univ`, on which `R_X` is univalent on the disk, maps
++  the closed disk into a strictly smaller disk, and `closedBall 0 r ⊆ R_X '' ball 0 a`.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Metric Filter Topology ProbabilityTheory intervalIntegral
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-! ### Prefix and tail are independent -/
++
++theorem indep_cylinderEvents {S T : Set ℕ} (hST : Disjoint S T) :
++    Indep (cylinderEvents (X := fun _ : ℕ => ℝ) S) (cylinderEvents T) gauss := by
++  have h := iIndepFun_infinitePi (P := fun _ : ℕ => gaussianReal 0 1)
++    (X := fun _ => (id : ℝ → ℝ)) (fun _ => measurable_id)
++  rw [iIndepFun_iff_iIndep] at h
++  exact indep_iSup_of_disjoint (fun i => (measurable_pi_apply i).comap_le) h hST
++
++/-- The tail of a sequence. -/
++def tailSeq (N : ℕ) (X : ℕ → ℝ) : ℕ → ℝ := fun n => X (n + N)
++
++theorem measurable_tailSeq (N : ℕ) : Measurable (tailSeq N) :=
++  measurable_pi_iff.2 fun n => measurable_pi_apply (n + N)
++
++theorem measurable_tailSeq_cyl (N : ℕ) :
++    Measurable[cylinderEvents (X := fun _ : ℕ => ℝ) {i | N ≤ i}] (tailSeq N) := by
++  rw [@measurable_pi_iff]
++  intro n
++  exact measurable_cylinderEvent_apply (X := fun _ : ℕ => ℝ) (i := n + N) (Nat.le_add_left N n)
++
++theorem measurableSet_pre_cyl (N : ℕ) {B : Set (GaussianPast N)} (hB : MeasurableSet B) :
++    MeasurableSet[cylinderEvents (X := fun _ : ℕ => ℝ) {i | i < N}] (pre N ⁻¹' B) := by
++  have hm : Measurable[cylinderEvents (X := fun _ : ℕ => ℝ) {i | i < N}] (pre N) := by
++    rw [@measurable_pi_iff]
++    intro i
++    exact measurable_cylinderEvent_apply (X := fun _ : ℕ => ℝ) (i := (i : ℕ)) i.2
++  exact hm hB
++
++/-- The weighted absolute tail. -/
++def tailW (N : ℕ) (Y : ℕ → ℝ) : ℝ≥0∞ :=
++  ∑' n, ENNReal.ofReal (|Y n| / (((n + N : ℕ) : ℝ) + 1) ^ 2)
++
++theorem measurable_weight (k : ℕ) (c : ℝ) :
++    Measurable fun Y : ℕ → ℝ => ENNReal.ofReal (|Y k| / c) := by
++  have habs : Measurable (fun x : ℝ => |x|) := continuous_abs.measurable
++  have hk : Measurable (fun Y : ℕ → ℝ => Y k) := measurable_pi_apply k
++  exact ENNReal.measurable_ofReal.comp ((habs.comp hk).div_const _)
++
++theorem measurable_tailW (N : ℕ) : Measurable (tailW N) :=
++  Measurable.tsum fun n => measurable_weight n _
++
++theorem lintegral_tailW (N : ℕ) :
++    ∫⁻ X, tailW N (tailSeq N X) ∂gauss =
++      (∫⁻ x, ENNReal.ofReal |x| ∂gaussianReal 0 1) *
++        ∑' n, ENNReal.ofReal (1 / (((n + N : ℕ) : ℝ) + 1) ^ 2) := by
++  have hm : ∀ n, Measurable (fun X : ℕ → ℝ =>
++      ENNReal.ofReal (|X (n + N)| / (((n + N : ℕ) : ℝ) + 1) ^ 2)) := fun n =>
++    measurable_weight (n + N) _
++  simp only [tailW, tailSeq]
++  rw [lintegral_tsum fun n => (hm n).aemeasurable, ← ENNReal.tsum_mul_left]
++  refine tsum_congr fun n => ?_
++  have h1 : (fun X : ℕ → ℝ => ENNReal.ofReal (|X (n + N)| / (((n + N : ℕ) : ℝ) + 1) ^ 2)) =
++      fun X => ENNReal.ofReal |X (n + N)| * ENNReal.ofReal (1 / (((n + N : ℕ) : ℝ) + 1) ^ 2) := by
++    funext X
++    rw [← ENNReal.ofReal_mul (abs_nonneg _), mul_one_div]
++  have hmn : Measurable (fun X : ℕ → ℝ => ENNReal.ofReal |X (n + N)|) := by
++    have habs : Measurable (fun x : ℝ => |x|) := continuous_abs.measurable
++    have hk : Measurable (fun Y : ℕ → ℝ => Y (n + N)) := measurable_pi_apply (n + N)
++    exact ENNReal.measurable_ofReal.comp (habs.comp hk)
++  have hm1 : Measurable (fun x : ℝ => ENNReal.ofReal |x|) :=
++    ENNReal.measurable_ofReal.comp continuous_abs.measurable
++  rw [h1, lintegral_mul_const _ hmn]
++  congr 1
++  rw [← map_eval_gauss (n + N), lintegral_map hm1 (measurable_pi_apply _)]
++
++/-- Markov's inequality for the weighted tail. -/
++theorem exists_tail_prob {η : ℝ} (hη : 0 < η) :
++    ∃ N : ℕ, 0 < N ∧
++      gauss {X | ENNReal.ofReal η ≤ tailW N (tailSeq N X)} ≤ ENNReal.ofReal (1 / 2) := by
++  set c := ∫⁻ x, ENNReal.ofReal |x| ∂gaussianReal 0 1 with hc
++  have hcfin : c ≠ ∞ := by
++    have hi : Integrable (fun x : ℝ => |x|) (gaussianReal 0 1) :=
++      ((memLp_id_gaussianReal 1).integrable le_rfl).abs
++    exact hi.lintegral_lt_top.ne
++  set C := c.toReal with hC
++  have hC0 : 0 ≤ C := ENNReal.toReal_nonneg
++  have hsum : Summable fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 2 := by
++    have := (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 (by norm_num : 1 < 2))
++    simpa only [Nat.cast_add, Nat.cast_one] using this
++  have hT := tendsto_sum_nat_add (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 2)
++  have hC1 : (0 : ℝ) < C + 1 := by linarith
++  have hpos : 0 < η / (2 * (C + 1)) := div_pos hη (by linarith)
++  obtain ⟨N, hN1, hN⟩ :=
++    ((eventually_ge_atTop 1).and (hT.eventually (gt_mem_nhds hpos))).exists
++  refine ⟨N, hN1, ?_⟩
++  have hs0 : 0 ≤ ∑' k : ℕ, 1 / (((k + N : ℕ) : ℝ) + 1) ^ 2 :=
++    tsum_nonneg fun k => by positivity
++  have hsN : Summable fun k : ℕ => 1 / (((k + N : ℕ) : ℝ) + 1) ^ 2 :=
++    (summable_nat_add_iff N).2 hsum
++  have hmeas : AEMeasurable (fun X => tailW N (tailSeq N X)) gauss :=
++    ((measurable_tailW N).comp (measurable_tailSeq N)).aemeasurable
++  refine (meas_ge_le_lintegral_div hmeas (ENNReal.ofReal_pos.2 hη).ne' ENNReal.ofReal_ne_top).trans ?_
++  rw [lintegral_tailW, ← hc, ← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hsN,
++    ← ENNReal.ofReal_toReal hcfin, ← hC, ← ENNReal.ofReal_mul hC0,
++    ← ENNReal.ofReal_div_of_pos hη]
++  refine ENNReal.ofReal_le_ofReal ?_
++  rw [div_le_iff₀ hη]
++  have hle : C * ∑' k : ℕ, 1 / (((k + N : ℕ) : ℝ) + 1) ^ 2 ≤
++      (C + 1) * ∑' k : ℕ, 1 / (((k + N : ℕ) : ℝ) + 1) ^ 2 :=
++    mul_le_mul_of_nonneg_right (by linarith) hs0
++  have hlt : (C + 1) * ∑' k : ℕ, 1 / (((k + N : ℕ) : ℝ) + 1) ^ 2 ≤ η / 2 := by
++    have h1 := hN.le
++    have h2 : (C + 1) * (η / (2 * (C + 1))) = η / 2 := by
++      have := hC1.ne'
++      field_simp
++    calc _ ≤ (C + 1) * (η / (2 * (C + 1))) := mul_le_mul_of_nonneg_left h1 (by linarith)
++      _ = η / 2 := h2
++  linarith
++
++/-- The first `N` coordinates lie in a box with positive probability. -/
++theorem gauss_pre_box_ne_zero (N : ℕ) (c : ℕ → ℝ) {τ : ℝ} (hτ : 0 < τ) :
++    gauss (pre N ⁻¹' Set.pi univ (fun i : Fin N => Icc (c i - τ) (c i + τ))) ≠ 0 := by
++  rw [← Measure.map_apply (measurable_pre N) (MeasurableSet.univ_pi fun _ => measurableSet_Icc),
++    map_pre_gauss, finiteGaussian, Measure.pi_pi, Finset.prod_ne_zero_iff]
++  intro i _ h0
++  have h1 := gaussianReal_absolutelyContinuous' 0 one_ne_zero h0
++  rw [Real.volume_Icc, ENNReal.ofReal_eq_zero] at h1
++  linarith
++
++/-! ### The codes near a constant -/
++
++theorem absGood_sub_center {X : ℕ → ℝ} (hX : AbsGood X) (a : ℝ) :
++    AbsGood (fun n => X n - if n = 0 then a else 0) := by
++  unfold AbsGood
++  rw [← summable_nat_add_iff 1]
++  refine ((summable_nat_add_iff 1).2 hX).congr fun n => ?_
++  simp
++
++theorem logCode_sub_center {X : ℕ → ℝ} (hX : AbsGood X) (a : ℝ) {z : ℂ} (hz : ‖z‖ ≤ 1) :
++    logCode X z - a = logCode (fun n => X n - if n = 0 then a else 0) z := by
++  have hY := absGood_sub_center hX a
++  set Y : ℕ → ℝ := fun n => X n - if n = 0 then a else 0 with hYdef
++  have hs : ∀ W : ℕ → ℝ, AbsGood W → Summable fun n => coef W n * z ^ n := fun W hW =>
++    Summable.of_norm (Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => by
++      rw [norm_mul, norm_pow]
++      exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hz))
++      (summable_norm_coef hW))
++  rw [logCode, logCode, (hs X hX).tsum_eq_zero_add, (hs Y hY).tsum_eq_zero_add]
++  have h1 : ∀ b : ℕ, coef Y (b + 1) = coef X (b + 1) := fun b => by simp [coef, hYdef]
++  have h2 : ∑' b : ℕ, coef Y (b + 1) * z ^ (b + 1) = ∑' b : ℕ, coef X (b + 1) * z ^ (b + 1) :=
++    tsum_congr fun b => by rw [h1]
++  have h0 : coef Y 0 = coef X 0 - a := by simp [coef, hYdef]
++  rw [h2, h0]
++  simp only [pow_zero, mul_one]
++  ring
++
++theorem norm_logCode_sub_le {N : ℕ} (hN : 0 < N) {a τ η : ℝ} (hη : 0 < η) {X : ℕ → ℝ}
++    (hX : AbsGood X) (hbox : ∀ i < N, |X i - if i = 0 then a else 0| ≤ τ)
++    (htail : tailW N (tailSeq N X) < ENNReal.ofReal η) {z : ℂ} (hz : ‖z‖ ≤ 1) :
++    ‖logCode X z - a‖ ≤ N * τ + η := by
++  rw [logCode_sub_center hX a hz]
++  have hY := absGood_sub_center hX a
++  set Y : ℕ → ℝ := fun n => X n - if n = 0 then a else 0 with hYdef
++  refine (norm_logCode_le hY hz).trans ?_
++  rw [← Summable.sum_add_tsum_nat_add N hY]
++  refine add_le_add ?_ ?_
++  · calc ∑ i ∈ Finset.range N, |Y i| / ((i : ℝ) + 1) ^ 2 ≤ ∑ _i ∈ Finset.range N, τ := by
++          refine Finset.sum_le_sum fun i hi => ?_
++          have h1 : 1 ≤ ((i : ℝ) + 1) ^ 2 := by
++            have : (1 : ℝ) ≤ (i : ℝ) + 1 := by linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]
++            nlinarith
++          exact (div_le_self (abs_nonneg _) h1).trans (hbox i (Finset.mem_range.1 hi))
++      _ = N * τ := by simp
++  · have hYt : ∀ n, Y (n + N) = X (n + N) := fun n => by
++      simp [hYdef, hN.ne']
++    have hsX : Summable fun n => |X (n + N)| / (((n + N : ℕ) : ℝ) + 1) ^ 2 :=
++      (summable_nat_add_iff N).2 hX
++    have hEq : tailW N (tailSeq N X) =
++        ENNReal.ofReal (∑' n, |X (n + N)| / (((n + N : ℕ) : ℝ) + 1) ^ 2) := by
++      simp only [tailW, tailSeq]
++      rw [ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) hsX]
++    rw [hEq, ENNReal.ofReal_lt_ofReal_iff hη] at htail
++    simp only [hYt]
++    exact htail.le
++
++/-- **Positive probability near a constant.** -/
++theorem exists_near_event (a : ℝ) {ε : ℝ} (hε : 0 < ε) :
++    ∃ E : Set (ℕ → ℝ), MeasurableSet E ∧ gauss E ≠ 0 ∧ ∀ X ∈ E, AbsGood X ∧ SqGood X ∧
++      ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - a‖ ≤ ε := by
++  obtain ⟨N, hN, hP⟩ := exists_tail_prob (half_pos hε)
++  set c : ℕ → ℝ := fun i => if i = 0 then a else 0 with hcdef
++  have hNr : (0 : ℝ) < N := by exact_mod_cast hN
++  set τ : ℝ := ε / 2 / N with hτdef
++  have hτ : 0 < τ := by positivity
++  set B : Set (GaussianPast N) := Set.pi univ (fun i : Fin N => Icc (c i - τ) (c i + τ)) with hB
++  set T : Set (ℕ → ℝ) := {X | tailW N (tailSeq N X) < ENNReal.ofReal (ε / 2)} with hTdef
++  set M : Set (ℕ → ℝ) := {X | ENNReal.ofReal (ε / 2) ≤ tailW N (tailSeq N X)} with hMdef
++  have hBm : MeasurableSet B := MeasurableSet.univ_pi fun _ => measurableSet_Icc
++  have hTm : MeasurableSet T :=
++    measurableSet_lt ((measurable_tailW N).comp (measurable_tailSeq N)) measurable_const
++  refine ⟨pre N ⁻¹' B ∩ T ∩ {X | AbsGood X} ∩ {X | SqGood X},
++    (((measurable_pre N hBm).inter hTm).inter measurableSet_absGood).inter measurableSet_sqGood,
++    ?_, ?_⟩
++  · have hA : gauss {X : ℕ → ℝ | AbsGood X}ᶜ = 0 := mem_ae_iff.1 ae_absGood
++    have hS : gauss {X : ℕ → ℝ | SqGood X}ᶜ = 0 := mem_ae_iff.1 ae_sqGood
++    have hTcyl : MeasurableSet[cylinderEvents (X := fun _ : ℕ => ℝ) {i | N ≤ i}] T :=
++      measurable_tailSeq_cyl N (measurableSet_lt (measurable_tailW N) measurable_const)
++    have hdisj : Disjoint {i : ℕ | i < N} {i : ℕ | N ≤ i} :=
++      Set.disjoint_left.2 fun i (h1 : i < N) (h2 : N ≤ i) => absurd h2 (not_le.2 h1)
++    have hInd := (Indep_iff _ _ _).1 (indep_cylinderEvents hdisj) (pre N ⁻¹' B) T
++      (measurableSet_pre_cyl N hBm) hTcyl
++    have hT0 : gauss T ≠ 0 := by
++      intro h0
++      have hU : T ∪ M = univ := by
++        ext X
++        simp only [mem_union, mem_univ, iff_true]
++        exact lt_or_ge (tailW N (tailSeq N X)) (ENNReal.ofReal (ε / 2))
++      have h1 : gauss (univ : Set (ℕ → ℝ)) ≤ gauss T + gauss M := by
++        rw [← hU]
++        exact measure_union_le _ _
++      rw [measure_univ, h0, zero_add] at h1
++      have h2 := h1.trans hP
++      rw [← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff (by norm_num)] at h2
++      norm_num at h2
++    rw [measure_inter_conull hS, measure_inter_conull hA, hInd]
++    exact mul_ne_zero (gauss_pre_box_ne_zero N c hτ) hT0
++  · rintro X ⟨⟨⟨hXB, hXT⟩, hXA⟩, hXS⟩
++    refine ⟨hXA, hXS, fun z hz => ?_⟩
++    have hbox : ∀ i < N, |X i - if i = 0 then a else 0| ≤ τ := by
++      intro i hi
++      have h : (if i = 0 then a else 0) - τ ≤ X i ∧ X i ≤ (if i = 0 then a else 0) + τ :=
++        hXB ⟨i, hi⟩ (mem_univ _)
++      exact abs_le.2 ⟨by linarith [h.1], by linarith [h.2]⟩
++    have hb := norm_logCode_sub_le hN (half_pos hε) hXA hbox hXT (mem_closedBall_zero_iff.1 hz)
++    have hNt : (N : ℝ) * τ = ε / 2 := by
++      have hN0 : (N : ℝ) ≠ 0 := hNr.ne'
++      rw [hτdef]
++      field_simp
++    linarith
++
++/-! ### A Borel univalence event -/
++
++/-- Quantitative univalence on the disk. -/
++def Univ (X : ℕ → ℝ) : Prop :=
++  ∃ q : ℕ, ∀ z ∈ ball (0 : ℂ) 1, ∀ w ∈ ball (0 : ℂ) 1,
++    ‖w - z‖ ≤ ((q : ℝ) + 1) * ‖primCode X w - primCode X z‖
++
++theorem Univ.injOn {X : ℕ → ℝ} (h : Univ X) : InjOn (primCode X) (ball 0 1) := by
++  obtain ⟨q, hq⟩ := h
++  intro z hz w hw hzw
++  have h1 := hq z hz w hw
++  rw [hzw, sub_self, norm_zero, mul_zero] at h1
++  exact (sub_eq_zero.1 (norm_le_zero_iff.1 h1)).symm
++
++theorem measurableSet_univGood : MeasurableSet {X : ℕ → ℝ | AbsGood X ∧ Univ X} := by
++  obtain ⟨s, hsc, hsd⟩ := TopologicalSpace.exists_countable_dense (ball (0 : ℂ) 1)
++  have hE : {X : ℕ → ℝ | AbsGood X ∧ Univ X} = {X | AbsGood X} ∩
++      ⋃ q : ℕ, ⋂ z ∈ s, ⋂ w ∈ s,
++        {X | ‖(w : ℂ) - z‖ ≤ ((q : ℝ) + 1) * ‖primCode X w - primCode X z‖} := by
++    ext X
++    simp only [mem_ofPred_eq, mem_inter_iff, mem_iUnion, mem_iInter, Univ]
++    constructor
++    · rintro ⟨h1, q, hq⟩
++      exact ⟨h1, q, fun z _ w _ => hq z z.2 w w.2⟩
++    · rintro ⟨h1, q, hq⟩
++      refine ⟨h1, q, fun z hz w hw => ?_⟩
++      have hR : Continuous (fun u : ball (0 : ℂ) 1 => primCode X u) :=
++        (differentiableOn_primCode h1).continuousOn.domRestrict
++      have hc : Continuous (fun p : ball (0 : ℂ) 1 × ball (0 : ℂ) 1 =>
++          ((q : ℝ) + 1) * ‖primCode X p.2 - primCode X p.1‖ - ‖(p.2 : ℂ) - p.1‖) :=
++        (continuous_const.mul ((hR.comp continuous_snd).sub (hR.comp continuous_fst)).norm).sub
++          ((continuous_subtype_val.comp continuous_snd).sub
++            (continuous_subtype_val.comp continuous_fst)).norm
++      have hcl : IsClosed {p : ball (0 : ℂ) 1 × ball (0 : ℂ) 1 |
++          0 ≤ ((q : ℝ) + 1) * ‖primCode X p.2 - primCode X p.1‖ - ‖(p.2 : ℂ) - p.1‖} :=
++        isClosed_le continuous_const hc
++      have hsub : s ×ˢ s ⊆ {p : ball (0 : ℂ) 1 × ball (0 : ℂ) 1 |
++          0 ≤ ((q : ℝ) + 1) * ‖primCode X p.2 - primCode X p.1‖ - ‖(p.2 : ℂ) - p.1‖} := by
++        rintro ⟨u, v⟩ ⟨hu, hv⟩
++        have h2 := hq u hu v hv
++        show 0 ≤ ((q : ℝ) + 1) * ‖primCode X v - primCode X u‖ - ‖(v : ℂ) - u‖
++        linarith
++      have hcs := hcl.closure_subset_iff.2 hsub
++      rw [(hsd.prod hsd).closure_eq] at hcs
++      have h3 := hcs (mem_univ ((⟨z, hz⟩, ⟨w, hw⟩) : ball (0 : ℂ) 1 × ball (0 : ℂ) 1))
++      dsimp only [mem_ofPred_eq] at h3
++      linarith
++  rw [hE]
++  refine measurableSet_absGood.inter (MeasurableSet.iUnion fun q => ?_)
++  refine MeasurableSet.biInter hsc fun z _ => MeasurableSet.biInter hsc fun w _ =>
++    measurableSet_le measurable_const ?_
++  have hm : ∀ u : ℂ, Measurable fun X : ℕ → ℝ => primCode X u := fun u =>
++    measurable_primCode.comp (measurable_id.prodMk (measurable_const (a := u)))
++  exact measurable_const.mul ((hm _).sub (hm _)).norm
++
++theorem univ_of_near {X : ℕ → ℝ} (hX : AbsGood X) {d ε : ℝ} (hd : 0 < d) (hε : ε < 1 / 2)
++    (h : ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - Real.log d‖ ≤ ε) : Univ X := by
++  obtain ⟨q, hq⟩ := exists_nat_ge (1 / (d * (1 - 2 * ε)))
++  refine ⟨q, fun z hz w hw => ?_⟩
++  have hl := dil_lipschitz hX hd hε.le h hz hw
++  have hk : 0 < d * (1 - 2 * ε) := mul_pos hd (by linarith)
++  have htri : d * ‖w - z‖ ≤ ‖primCode X w - primCode X z‖ + d * (2 * ε) * ‖w - z‖ := by
++    have he : (d : ℂ) * (w - z) = (primCode X w - primCode X z) -
++        ((primCode X w - d * w) - (primCode X z - d * z)) := by ring
++    have h1 := norm_sub_le (primCode X w - primCode X z)
++      ((primCode X w - d * w) - (primCode X z - d * z))
++    rw [← he, norm_mul, Complex.norm_real, Real.norm_of_nonneg hd.le] at h1
++    linarith
++  have h1 : d * (1 - 2 * ε) * ‖w - z‖ ≤ ‖primCode X w - primCode X z‖ := by linarith
++  have h2 : ‖w - z‖ ≤ 1 / (d * (1 - 2 * ε)) * ‖primCode X w - primCode X z‖ := by
++    rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ hk]
++    linarith
++  calc ‖w - z‖ ≤ 1 / (d * (1 - 2 * ε)) * ‖primCode X w - primCode X z‖ := h2
++    _ ≤ ((q : ℝ) + 1) * ‖primCode X w - primCode X z‖ :=
++        mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
++
++/-! ### Real symmetry -/
++
++theorem logCode_conj (X : ℕ → ℝ) (z : ℂ) :
++    logCode X (starRingEnd ℂ z) = starRingEnd ℂ (logCode X z) := by
++  rw [logCode, logCode, Complex.conj_tsum]
++  refine tsum_congr fun n => ?_
++  rw [map_mul, map_pow, coef, Complex.conj_ofReal]
++
++theorem primCode_conj (X : ℕ → ℝ) (z : ℂ) :
++    primCode X (starRingEnd ℂ z) = starRingEnd ℂ (primCode X z) := by
++  have h : ∀ t : ℝ, Complex.exp (logCode X ((t : ℂ) * starRingEnd ℂ z)) =
++      starRingEnd ℂ (Complex.exp (logCode X ((t : ℂ) * z))) := fun t => by
++    have ht : (t : ℂ) * starRingEnd ℂ z = starRingEnd ℂ ((t : ℂ) * z) := by
++      rw [map_mul, Complex.conj_ofReal]
++    rw [ht, logCode_conj, Complex.exp_conj]
++  rw [primCode, primCode, map_mul]
++  simp only [h]
++  rw [intervalIntegral_conj]
++
++/-! ### Room -/
++
++/-- **Room for a prescribed compact piece.** -/
++theorem exists_room {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
++    ∃ a b c : ℚ, 0 < a ∧ a < b ∧ b < c ∧ (c : ℝ) < 1 ∧
++      ∃ E : Set (ℕ → ℝ), MeasurableSet E ∧ gauss E ≠ 0 ∧ E ⊆ {X | Good X} ∧
++        E ⊆ {X | AbsGood X ∧ Univ X} ∧ ∀ X ∈ E,
++          InjOn (primCode X) (ball 0 1) ∧
++          (∃ ρ < 1, primCode X '' closedBall 0 1 ⊆ closedBall 0 ρ) ∧
++          closedBall 0 r ⊆ primCode X '' ball 0 (a : ℝ) := by
++  set ε : ℝ := (1 - r) / 16 with hεdef
++  have hε0 : 0 < ε := by rw [hεdef]; linarith
++  have hε1 : ε ≤ 1 / 16 := by rw [hεdef]; linarith
++  set d : ℝ := 1 - 3 * ε with hddef
++  have hd : 0 < d := by rw [hddef]; linarith
++  have hρ : d * (1 + 2 * ε) < 1 := by rw [hddef]; nlinarith
++  have h5 : 0 < 1 - 5 * ε := by linarith
++  set L : ℝ := r / (1 - 5 * ε) with hLdef
++  have hL0 : 0 ≤ L := div_nonneg hr0 h5.le
++  have hL1 : L < 1 := by
++    rw [hLdef, div_lt_one h5, hεdef]
++    linarith
++  obtain ⟨s, hLs, hs1⟩ := exists_rat_btwn hL1
++  obtain ⟨a, hsa, ha1⟩ := exists_rat_btwn hs1
++  obtain ⟨b, hab, hb1⟩ := exists_rat_btwn ha1
++  obtain ⟨c, hbc, hc1⟩ := exists_rat_btwn hb1
++  have hs0 : (0 : ℝ) ≤ s := hL0.trans hLs.le
++  have ha0 : (0 : ℝ) < a := hs0.trans_lt hsa
++  refine ⟨a, b, c, by exact_mod_cast ha0, by exact_mod_cast hab, by exact_mod_cast hbc, hc1, ?_⟩
++  obtain ⟨E, hEm, hE0, hE⟩ := exists_near_event (Real.log d) hε0
++  have hε2 : ε < 1 / 2 := by linarith
++  have hrs : r ≤ d * s * (1 - 2 * ε) := by
++    have h1 : r = L * (1 - 5 * ε) := by rw [hLdef, div_mul_cancel₀ r h5.ne']
++    have h2 : 1 - 5 * ε ≤ d * (1 - 2 * ε) := by rw [hddef]; nlinarith
++    rw [h1]
++    calc L * (1 - 5 * ε) ≤ s * (1 - 5 * ε) := mul_le_mul_of_nonneg_right hLs.le h5.le
++      _ ≤ s * (d * (1 - 2 * ε)) := mul_le_mul_of_nonneg_left h2 hs0
++      _ = d * s * (1 - 2 * ε) := by ring
++  refine ⟨E, hEm, hE0, fun X hX => ?_, fun X hX => ?_, fun X hX => ?_⟩
++  · obtain ⟨hA, hS, h⟩ := hE X hX
++    exact good_of_bound hA hS hρ fun z hz =>
++      norm_primCode_le_of_near hA hd hε2.le h (ball_subset_closedBall hz)
++  · obtain ⟨hA, -, h⟩ := hE X hX
++    exact ⟨hA, univ_of_near hA hd hε2 h⟩
++  · obtain ⟨hA, -, h⟩ := hE X hX
++    refine ⟨injOn_primCode_of_near hA hd hε2 h, ⟨d * (1 + 2 * ε), hρ, ?_⟩, ?_⟩
++    · rintro _ ⟨z, hz, rfl⟩
++      exact mem_closedBall_zero_iff.2 (norm_primCode_le_of_near hA hd hε2.le h hz)
++    · refine (closedBall_subset_image_of_near hA hd hε2 h hs0 hs1 hrs).trans ?_
++      exact image_mono (closedBall_subset_ball hsa)
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N62_4ChartLawRoomMap.lean b/IGBlueprint/Lib/N62_4ChartLawRoomMap.lean
+new file mode 100644
+index 00000000..103b967d
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawRoomMap.lean
+@@ -0,0 +1,176 @@
++import IGBlueprint.Lib.N62_4ChartLawSquare
++import Mathlib.Topology.MetricSpace.Contracting
++
++/-!
++# Q007 §1: maps close to a dilation
++
++Advisor answer 007 §1, "Room for a prescribed compact piece": "On a sufficiently small such
++event `ℜ R_X' > 0` gives univalence by integration along segments, and `R_X(closed D) ⋐ D`.
++For any compact `K ⊂ D` choose `d` and rational `0 < a < b < c < 1` with `max_K |z| < d a`.
++Then `K ⊂ R_X(D_a)` throughout a positive-probability event by Rouché."
++
++This module is deterministic. Its hypothesis is a uniform bound `‖A_X − log d‖ ≤ ε` on the
++closed disk, and it derives the conclusions by elementary estimates. In place of the real part
++and Rouché it uses the mean value inequality and a contraction.
++
++* `continuousOn_logCode`: `A_X` is continuous on the closed disk.
++* `norm_exp_sub_le`, `primCode_sub_dil`, `dil_lipschitz`: `‖R_X' − d‖ ≤ 2 d ε`, hence
++  `‖R_X(z) − d z‖ ≤ 2 d ε ‖z‖` on the closed disk and `R_X − d·id` is `2 d ε`-Lipschitz on the disk.
++* `injOn_primCode_of_near`: for `ε < 1/2`, `R_X` is injective on the disk.
++* `norm_primCode_le_of_near`: `‖R_X(z)‖ ≤ d (1 + 2ε)` on the closed disk.
++* `closedBall_subset_image_of_near`: `closedBall 0 r ⊆ R_X '' closedBall 0 s` when
++  `r ≤ d s (1 − 2ε)` and `s < 1` (Banach fixed point).
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Metric Filter Topology
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++theorem continuousOn_logCode {X : ℕ → ℝ} (hX : AbsGood X) :
++    ContinuousOn (logCode X) (closedBall 0 1) := by
++  refine continuousOn_tsum (u := fun n => ‖coef X n‖)
++    (fun n => (continuous_const.mul (continuous_pow n)).continuousOn) (summable_norm_coef hX) ?_
++  intro n z hz
++  rw [norm_mul, norm_pow]
++  exact mul_le_of_le_one_right (norm_nonneg _)
++    (pow_le_one₀ (norm_nonneg _) (mem_closedBall_zero_iff.1 hz))
++
++/-- The derivative of `R_X` is close to `d`. -/
++theorem norm_exp_sub_le {X : ℕ → ℝ} {d ε : ℝ} (hd : 0 < d) (hε : ε ≤ 1 / 2)
++    (h : ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - Real.log d‖ ≤ ε) {z : ℂ}
++    (hz : z ∈ closedBall (0 : ℂ) 1) :
++    ‖Complex.exp (logCode X z) - d‖ ≤ d * (2 * ε) := by
++  have hw := h z hz
++  have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
++  have hexp : Complex.exp (logCode X z) - d =
++      d * (Complex.exp (logCode X z - Real.log d) - 1) := by
++    rw [Complex.exp_sub, ← Complex.ofReal_exp, Real.exp_log hd]
++    field_simp
++  rw [hexp, norm_mul, Complex.norm_real, Real.norm_of_nonneg hd.le]
++  refine mul_le_mul_of_nonneg_left ?_ hd.le
++  exact (Complex.norm_exp_sub_one_le (hw.trans (by linarith))).trans (by linarith)
++
++/-- `‖R_X(z) − d z‖ ≤ 2 d ε ‖z‖` on the closed disk. -/
++theorem primCode_sub_dil {X : ℕ → ℝ} (hX : AbsGood X) {d ε : ℝ} (hd : 0 < d) (hε : ε ≤ 1 / 2)
++    (h : ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - Real.log d‖ ≤ ε) {z : ℂ}
++    (hz : z ∈ closedBall (0 : ℂ) 1) :
++    ‖primCode X z - d * z‖ ≤ d * (2 * ε) * ‖z‖ := by
++  have hseg : ∀ t ∈ Set.uIcc (0 : ℝ) 1, (t : ℂ) * z ∈ closedBall (0 : ℂ) 1 := by
++    intro t ht
++    rw [Set.uIcc_of_le zero_le_one] at ht
++    rw [mem_closedBall_zero_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs,
++      abs_of_nonneg ht.1]
++    rw [mem_closedBall_zero_iff] at hz
++    nlinarith [norm_nonneg z, ht.2]
++  have hcont : ContinuousOn (fun t : ℝ => Complex.exp (logCode X ((t : ℂ) * z))) (Set.uIcc 0 1) :=
++    (continuousOn_logCode hX).cexp.comp (Continuous.continuousOn (by fun_prop)) hseg
++  have heq : primCode X z - d * z =
++      z * ∫ t in (0 : ℝ)..1, (Complex.exp (logCode X ((t : ℂ) * z)) - d) := by
++    rw [intervalIntegral.integral_sub hcont.intervalIntegrable intervalIntegrable_const,
++      intervalIntegral.integral_const, primCode]
++    simp only [sub_zero, one_smul]
++    ring
++  rw [heq, norm_mul, mul_comm (d * (2 * ε))]
++  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
++  have hb := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1)
++    (C := d * (2 * ε)) (f := fun t : ℝ => Complex.exp (logCode X ((t : ℂ) * z)) - d)
++    (fun t ht => norm_exp_sub_le hd hε h (hseg t (Set.uIoc_subset_uIcc ht)))
++  simpa only [sub_zero, abs_one, mul_one] using hb
++
++/-- `R_X − d·id` is `2 d ε`-Lipschitz on the disk. -/
++theorem dil_lipschitz {X : ℕ → ℝ} (hX : AbsGood X) {d ε : ℝ} (hd : 0 < d) (hε : ε ≤ 1 / 2)
++    (h : ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - Real.log d‖ ≤ ε) {z w : ℂ}
++    (hz : z ∈ ball (0 : ℂ) 1) (hw : w ∈ ball (0 : ℂ) 1) :
++    ‖(primCode X w - d * w) - (primCode X z - d * z)‖ ≤ d * (2 * ε) * ‖w - z‖ := by
++  refine (convex_ball (0 : ℂ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
++    (f := fun u => primCode X u - d * u) (f' := fun u => Complex.exp (logCode X u) - d)
++    (fun u hu => ?_) (fun u hu => norm_exp_sub_le hd hε h (ball_subset_closedBall hu)) hz hw
++  have hd1 := ((hasDerivAt_primCode hX hu).sub ((hasDerivAt_id u).const_mul (d : ℂ))).hasDerivWithinAt
++    (s := ball (0 : ℂ) 1)
++  rw [mul_one] at hd1
++  exact hd1
++
++/-- **Univalence on the disk.** -/
++theorem injOn_primCode_of_near {X : ℕ → ℝ} (hX : AbsGood X) {d ε : ℝ} (hd : 0 < d)
++    (hε : ε < 1 / 2) (h : ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - Real.log d‖ ≤ ε) :
++    InjOn (primCode X) (ball 0 1) := by
++  intro z hz w hw hzw
++  have hl := dil_lipschitz hX hd hε.le h hz hw
++  have he : primCode X w - (d : ℂ) * w - (primCode X z - d * z) = d * (z - w) := by
++    rw [← hzw]
++    ring
++  rw [he, norm_mul, Complex.norm_real, Real.norm_of_nonneg hd.le, norm_sub_rev] at hl
++  have h0 : ‖w - z‖ = 0 := by
++    by_contra hne
++    have hpos : 0 < ‖w - z‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
++    nlinarith [mul_pos hd hpos]
++  exact (sub_eq_zero.1 (norm_eq_zero.1 h0)).symm
++
++/-- **Clearance**: the closed disk is mapped into the disk of radius `d (1 + 2ε)`. -/
++theorem norm_primCode_le_of_near {X : ℕ → ℝ} (hX : AbsGood X) {d ε : ℝ} (hd : 0 < d)
++    (hε : ε ≤ 1 / 2) (h : ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - Real.log d‖ ≤ ε) {z : ℂ}
++    (hz : z ∈ closedBall (0 : ℂ) 1) : ‖primCode X z‖ ≤ d * (1 + 2 * ε) := by
++  have h1 := primCode_sub_dil hX hd hε h hz
++  have hz1 := mem_closedBall_zero_iff.1 hz
++  have hε0 : 0 ≤ ε := (norm_nonneg _).trans (h 0 (mem_closedBall_self zero_le_one))
++  calc ‖primCode X z‖ ≤ ‖(d : ℂ) * z‖ + ‖primCode X z - d * z‖ := norm_le_insert' _ _
++    _ ≤ d * 1 + d * (2 * ε) * 1 := by
++        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hd.le]
++        refine add_le_add (mul_le_mul_of_nonneg_left hz1 hd.le) (h1.trans ?_)
++        exact mul_le_mul_of_nonneg_left hz1 (by positivity)
++    _ = d * (1 + 2 * ε) := by ring
++
++/-- **Coverage**: `closedBall 0 r ⊆ R_X '' closedBall 0 s` when `r ≤ d s (1 − 2ε)`, `s < 1`. -/
++theorem closedBall_subset_image_of_near {X : ℕ → ℝ} (hX : AbsGood X) {d ε : ℝ} (hd : 0 < d)
++    (hε : ε < 1 / 2) (h : ∀ z ∈ closedBall (0 : ℂ) 1, ‖logCode X z - Real.log d‖ ≤ ε)
++    {r s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) (hrs : r ≤ d * s * (1 - 2 * ε)) :
++    closedBall (0 : ℂ) r ⊆ primCode X '' closedBall 0 s := by
++  intro w₀ hw₀
++  have hε0 : 0 ≤ ε := (norm_nonneg _).trans (h 0 (mem_closedBall_self zero_le_one))
++  have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
++  set F : ℂ → ℂ := fun u => primCode X u - d * u with hF
++  set T : ℂ → ℂ := fun u => (w₀ - F u) / d with hT
++  have hsub : closedBall (0 : ℂ) s ⊆ ball 0 1 := closedBall_subset_ball hs1
++  have hw₀' : ‖w₀‖ ≤ r := mem_closedBall_zero_iff.1 hw₀
++  have hmaps : MapsTo T (closedBall 0 s) (closedBall 0 s) := by
++    intro u hu
++    have hu1 : ‖u‖ ≤ s := mem_closedBall_zero_iff.1 hu
++    have hFu : ‖F u‖ ≤ d * (2 * ε) * ‖u‖ :=
++      primCode_sub_dil hX hd hε.le h (ball_subset_closedBall (hsub hu))
++    rw [mem_closedBall_zero_iff, hT, norm_div, Complex.norm_real, Real.norm_of_nonneg hd.le,
++      div_le_iff₀ hd]
++    calc ‖w₀ - F u‖ ≤ ‖w₀‖ + ‖F u‖ := norm_sub_le _ _
++      _ ≤ r + d * (2 * ε) * s :=
++          add_le_add hw₀' (hFu.trans (mul_le_mul_of_nonneg_left hu1 (by positivity)))
++      _ ≤ s * d := by nlinarith
++  have hlip : ∀ u ∈ closedBall (0 : ℂ) s, ∀ v ∈ closedBall (0 : ℂ) s,
++      dist (T u) (T v) ≤ (2 * ε) * dist u v := by
++    intro u hu v hv
++    rw [dist_eq_norm, dist_eq_norm]
++    have he : T u - T v = (F v - F u) / d := by
++      rw [hT]
++      field_simp
++      ring
++    rw [he, norm_div, Complex.norm_real, Real.norm_of_nonneg hd.le, div_le_iff₀ hd]
++    have hl := dil_lipschitz hX hd hε.le h (hsub hu) (hsub hv)
++    rw [norm_sub_rev v u] at hl
++    simp only [hF]
++    linarith
++  set K : NNReal := ⟨2 * ε, by positivity⟩ with hK
++  have hKc : ContractingWith K (hmaps.restrict T _ _) := by
++    refine ⟨?_, LipschitzWith.of_dist_le_mul fun u v => ?_⟩
++    · have hKv : (K : ℝ) = 2 * ε := rfl
++      rw [← NNReal.coe_lt_coe, hKv, NNReal.coe_one]
++      linarith
++    · exact hlip u u.2 v v.2
++  obtain ⟨y, hy, hfix, -⟩ := ContractingWith.exists_fixedPoint' isClosed_closedBall.isComplete
++    hmaps hKc (mem_closedBall_self hs0) (edist_ne_top _ _)
++  refine ⟨y, hy, ?_⟩
++  have hTy : (w₀ - F y) / d = y := hfix
++  have h2 : w₀ - F y = d * y := by
++    rw [(div_eq_iff hd').1 hTy, mul_comm]
++  simp only [hF] at h2
++  linear_combination -h2
++
++end IGBlueprint.Lib.N62_4ChartLaw
+diff --git a/IGBlueprint/Lib/N62_4ChartLawSquare.lean b/IGBlueprint/Lib/N62_4ChartLawSquare.lean
+new file mode 100644
+index 00000000..73726d56
+--- /dev/null
++++ b/IGBlueprint/Lib/N62_4ChartLawSquare.lean
+@@ -0,0 +1,358 @@
++import IGBlueprint.Lib.N62_4ChartLawCompose
++
++/-!
++# Q007 §1: square-summable shifts and local absolute continuity
++
++Advisor answer 007 §1: "On the indicated event `B = ℓ(R_X)` satisfies
++`B'' = ℓ''(R_X)(R_X')² + ℓ'(R_X) R_X' A_X'`. The multipliers are bounded for this draw. The
++circular mean squares of `A_X'` are uniformly bounded over radii below one, by Parseval. The
++same holds for `B''`, so Parseval and increasing radii give `∑_n b_n² < ∞`." "Taking the union
++proves the claim."
++
++* `Good X`: absolutely and square summable code whose map stays in a disk of radius `rad q < 1`;
++  `measurableSet_good`, `Good.mapsTo`, `good_of_bound`.
++* `summable_sq_chartShift`: on `Good`, `∑_n b_n(X_{<n})² < ∞`.
++* `absGood_composeCode`, `chart_compose`: the composed code converges absolutely, and
++  `A_Y = A_X + ℓ ∘ R_X` and `R_Y = L ∘ R_X` on the disk.
++* **`compose_null`**: `gauss S = 0 → gauss ({Good} ∩ composeCode ℓ ⁻¹' S) = 0`, and
++  **`compose_ac`**: `(gauss.restrict {Good}).map (composeCode ℓ) ≪ gauss`.
++-/
++
++set_option autoImplicit false
++noncomputable section
++open MeasureTheory Set Metric Filter Topology
++open scoped Nat
++namespace IGBlueprint.Lib.N62_4ChartLaw
++
++/-! ### The good event -/
++
++/-- The radii `1 - 1/(q+2)`. -/
++def rad (q : ℕ) : ℝ := 1 - 1 / ((q : ℝ) + 2)
++
++theorem rad_lt_one (q : ℕ) : rad q < 1 := by
++  have : 0 < 1 / ((q : ℝ) + 2) := by positivity
++  unfold rad
++  linarith
++
++theorem rad_nonneg (q : ℕ) : 0 ≤ rad q := by
++  have : 1 / ((q : ℝ) + 2) ≤ 1 / 2 := by
++    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
++    have : (0 : ℝ) ≤ q := Nat.cast_nonneg q
++    linarith
++  unfold rad
++  linarith
++
++theorem exists_rad {ρ : ℝ} (hρ : ρ < 1) : ∃ q : ℕ, ρ ≤ rad q := by
++  obtain ⟨q, hq⟩ := exists_nat_gt (1 / (1 - ρ))
++  refine ⟨q, ?_⟩
++  have h1 : 0 < 1 - ρ := by linarith
++  have h2 : 1 / ((q : ℝ) + 2) ≤ 1 - ρ := by
++    rw [div_le_iff₀ (by positivity)]
++    rw [div_lt_iff₀ h1] at hq
++    nlinarith
++  unfold rad
++  linarith
++
++/-- The good event: absolutely and square summable codes whose map stays in a smaller disk. -/
++def Good (X : ℕ → ℝ) : Prop :=
++  AbsGood X ∧ SqGood X ∧ ∃ q : ℕ, ∀ z ∈ ball (0 : ℂ) 1, ‖primCode X z‖ ≤ rad q
++
++theorem good_of_bound {X : ℕ → ℝ} (h1 : AbsGood X) (h2 : SqGood X) {ρ : ℝ} (hρ : ρ < 1)
++    (h : ∀ z ∈ ball (0 : ℂ) 1, ‖primCode X z‖ ≤ ρ) : Good X := by
++  obtain ⟨q, hq⟩ := exists_rad hρ
++  exact ⟨h1, h2, q, fun z hz => (h z hz).trans hq⟩
++
++theorem Good.mapsTo {X : ℕ → ℝ} (hX : Good X) : MapsTo (primCode X) (ball 0 1) (ball 0 1) := by
++  obtain ⟨-, -, q, hq⟩ := hX
++  intro z hz
++  rw [mem_ball_zero_iff]
++  exact (hq z hz).trans_lt (rad_lt_one q)
++
++theorem measurableSet_good : MeasurableSet {X : ℕ → ℝ | Good X} := by
++  obtain ⟨s, hsc, hsd⟩ := TopologicalSpace.exists_countable_dense (ball (0 : ℂ) 1)
++  have hE : {X : ℕ → ℝ | Good X} = {X | AbsGood X} ∩ {X | SqGood X} ∩
++      ⋃ q : ℕ, ⋂ w ∈ s, {X | ‖primCode X (w : ℂ)‖ ≤ rad q} := by
++    ext X
++    simp only [mem_ofPred_eq, mem_inter_iff, mem_iUnion, mem_iInter, Good]
++    constructor
++    · rintro ⟨h1, h2, q, hq⟩
++      exact ⟨⟨h1, h2⟩, q, fun w _ => hq w w.2⟩
++    · rintro ⟨⟨h1, h2⟩, q, hq⟩
++      refine ⟨h1, h2, q, fun z hz => ?_⟩
++      have hc : Continuous (fun w : ball (0 : ℂ) 1 => ‖primCode X w‖) :=
++        ((differentiableOn_primCode h1).continuousOn.domRestrict).norm
++      have hcl : IsClosed {w : ball (0 : ℂ) 1 | ‖primCode X w‖ ≤ rad q} :=
++        isClosed_le hc continuous_const
++      have hsub : s ⊆ {w : ball (0 : ℂ) 1 | ‖primCode X w‖ ≤ rad q} := fun w hw => hq w hw
++      have hcs := hcl.closure_subset_iff.2 hsub
++      rw [hsd.closure_eq] at hcs
++      exact hcs (mem_univ ⟨z, hz⟩)
++  rw [hE]
++  refine (measurableSet_absGood.inter measurableSet_sqGood).inter (MeasurableSet.iUnion fun q => ?_)
++  refine MeasurableSet.biInter hsc fun w _ => measurableSet_le ?_ measurable_const
++  have hm := measurable_primCode.comp (measurable_id.prodMk (measurable_const (a := (w : ℂ))))
++  exact hm.norm
++
++/-! ### Derivatives of `ℓ ∘ R_X` -/
++
++theorem deriv_deriv_chart {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1)) {X : ℕ → ℝ}
++    (hX : AbsGood X) (hR : MapsTo (primCode X) (ball 0 1) (ball 0 1)) {z : ℂ}
++    (hz : z ∈ ball (0 : ℂ) 1) :
++    deriv (deriv (ℓ ∘ primCode X)) z =
++      deriv (deriv ℓ) (primCode X z) * Complex.exp (logCode X z) * Complex.exp (logCode X z) +
++        deriv ℓ (primCode X z) * (Complex.exp (logCode X z) * deriv (logCode X) z) := by
++  have hev : deriv (ℓ ∘ primCode X) =ᶠ[𝓝 z]
++      fun w => deriv ℓ (primCode X w) * Complex.exp (logCode X w) := by
++    filter_upwards [isOpen_ball.mem_nhds hz] with w hw
++    exact (((hℓ _ (hR hw)).differentiableAt (isOpen_ball.mem_nhds (hR hw))).hasDerivAt.comp w
++      (hasDerivAt_primCode hX hw)).deriv
++  rw [hev.deriv_eq]
++  have hd1 : HasDerivAt (fun w => deriv ℓ (primCode X w))
++      (deriv (deriv ℓ) (primCode X z) * Complex.exp (logCode X z)) z :=
++    (((hℓ.deriv isOpen_ball) _ (hR hz)).differentiableAt
++      (isOpen_ball.mem_nhds (hR hz))).hasDerivAt.comp z (hasDerivAt_primCode hX hz)
++  have hd2 : HasDerivAt (fun w => Complex.exp (logCode X w))
++      (Complex.exp (logCode X z) * deriv (logCode X) z) z :=
++    (((differentiableOn_logCode hX) z hz).differentiableAt
++      (isOpen_ball.mem_nhds hz)).hasDerivAt.cexp
++  exact (hd1.mul hd2).deriv
++
++theorem tcoef_deriv_logCode {X : ℕ → ℝ} (hX : AbsGood X) (m : ℕ) :
++    tcoef (deriv (logCode X)) m = ((m : ℂ) + 1) * coef X (m + 1) := by
++  have hne : ((m ! : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero m)
++  rw [tcoef, ← iteratedDeriv_succ', iteratedDeriv_logCode hX, aJet, Nat.factorial_succ]
++  push_cast
++  field_simp
++
++theorem norm_sq_tcoef_deriv_logCode_le {X : ℕ → ℝ} (hX : AbsGood X) (m : ℕ) :
++    ‖tcoef (deriv (logCode X)) m‖ ^ 2 ≤ X (m + 1) ^ 2 / (((m + 1 : ℕ) : ℝ) + 1) ^ 2 := by
++  rw [tcoef_deriv_logCode hX, norm_mul, norm_coef]
++  have h1 : ‖(m : ℂ) + 1‖ = (m : ℝ) + 1 := by
++    rw [show (m : ℂ) + 1 = ((m + 1 : ℕ) : ℂ) by push_cast; ring, Complex.norm_natCast]
++    push_cast
++    ring
++  rw [h1]
++  push_cast
++  set v : ℝ := (m : ℝ) + 1 with hv
++  set u : ℝ := (m : ℝ) + 1 + 1 with hu
++  have hv0 : 0 < v := by positivity
++  have hvu : v ≤ u := by rw [hv, hu]; linarith
++  have hu0 : 0 < u := by linarith
++  have hvu2 : v ^ 2 / u ^ 2 ≤ 1 := by
++    rw [div_le_one (by positivity)]
++    exact pow_le_pow_left₀ hv0.le hvu 2
++  calc (v * (|X (m + 1)| / u ^ 2)) ^ 2 = X (m + 1) ^ 2 / u ^ 2 * (v ^ 2 / u ^ 2) := by
++        rw [mul_pow, div_pow, sq_abs]
++        field_simp
++    _ ≤ X (m + 1) ^ 2 / u ^ 2 * 1 := mul_le_mul_of_nonneg_left hvu2 (by positivity)
++    _ = X (m + 1) ^ 2 / u ^ 2 := mul_one _
++
++theorem norm_add_natCast_two (m : ℕ) : ‖(m : ℂ) + 2‖ = (m : ℝ) + 2 := by
++  rw [show (m : ℂ) + 2 = ((m + 2 : ℕ) : ℂ) by push_cast; ring, Complex.norm_natCast]
++  push_cast
++  ring
++
++theorem norm_add_natCast_one (m : ℕ) : ‖(m : ℂ) + 1‖ = (m : ℝ) + 1 := by
++  rw [show (m : ℂ) + 1 = ((m + 1 : ℕ) : ℂ) by push_cast; ring, Complex.norm_natCast]
++  push_cast
++  ring
++
++/-! ### Square summability -/
++
++/-- **On the good event the shifts are square summable.** -/
++theorem summable_sq_chartShift {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1)) {X : ℕ → ℝ}
++    (hX : Good X) : Summable fun n => chartShift ℓ n (pre n X) ^ 2 := by
++  have hR : MapsTo (primCode X) (ball 0 1) (ball 0 1) := hX.mapsTo
++  obtain ⟨habs, hsq, q, hq⟩ := hX
++  set g := ℓ ∘ primCode X with hgdef
++  set A' := deriv (logCode X) with hA'def
++  set h := deriv (deriv g) with hhdef
++  have hg : DifferentiableOn ℂ g (ball 0 1) := hℓ.comp (differentiableOn_primCode habs) hR
++  have hh : DifferentiableOn ℂ h (ball 0 1) := (hg.deriv isOpen_ball).deriv isOpen_ball
++  have hA' : DifferentiableOn ℂ A' (ball 0 1) := (differentiableOn_logCode habs).deriv isOpen_ball
++  have hK : closedBall (0 : ℂ) (rad q) ⊆ ball 0 1 := closedBall_subset_ball (rad_lt_one q)
++  have h0K : (0 : ℂ) ∈ closedBall (0 : ℂ) (rad q) := mem_closedBall_self (rad_nonneg q)
++  obtain ⟨C₁, hC₁⟩ := (isCompact_closedBall (0 : ℂ) (rad q)).exists_bound_of_continuousOn
++    ((hℓ.deriv isOpen_ball).continuousOn.mono hK)
++  obtain ⟨C₂, hC₂⟩ := (isCompact_closedBall (0 : ℂ) (rad q)).exists_bound_of_continuousOn
++    (((hℓ.deriv isOpen_ball).deriv isOpen_ball).continuousOn.mono hK)
++  have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0 h0K)
++  have hC₂0 : 0 ≤ C₂ := (norm_nonneg _).trans (hC₂ 0 h0K)
++  set E := Real.exp (∑' n, |X n| / ((n : ℝ) + 1) ^ 2) with hEdef
++  have hE : ∀ z ∈ ball (0 : ℂ) 1, ‖Complex.exp (logCode X z)‖ ≤ E := fun z hz =>
++    (Complex.norm_exp_le_exp_norm _).trans
++      (Real.exp_le_exp.2 (norm_logCode_le habs (mem_ball_zero_iff.1 hz).le))
++  have hE0 : 0 ≤ E := (Real.exp_pos _).le
++  set a := 2 * (C₂ * E ^ 2) ^ 2 with ha
++  set b := 2 * (C₁ * E) ^ 2 with hb
++  have hb0 : 0 ≤ b := by positivity
++  -- the pointwise bound on `B''`
++  have hpt : ∀ z ∈ ball (0 : ℂ) 1, ‖h z‖ ^ 2 ≤ a + b * ‖A' z‖ ^ 2 := by
++    intro z hz
++    have hRz : primCode X z ∈ closedBall (0 : ℂ) (rad q) := mem_closedBall_zero_iff.2 (hq z hz)
++    have e1 := hE z hz
++    have c1 := hC₁ _ hRz
++    have c2 := hC₂ _ hRz
++    have hA0 := norm_nonneg (A' z)
++    have hnorm : ‖h z‖ ≤ C₂ * E ^ 2 + C₁ * E * ‖A' z‖ := by
++      rw [hhdef, hgdef, deriv_deriv_chart hℓ habs hR hz]
++      refine (norm_add_le _ _).trans ?_
++      rw [norm_mul, norm_mul, norm_mul, norm_mul]
++      have t1 : ‖deriv (deriv ℓ) (primCode X z)‖ * ‖Complex.exp (logCode X z)‖ *
++          ‖Complex.exp (logCode X z)‖ ≤ C₂ * E * E :=
++        mul_le_mul (mul_le_mul c2 e1 (norm_nonneg _) hC₂0) e1 (norm_nonneg _)
++          (mul_nonneg hC₂0 hE0)
++      have t2 : ‖deriv ℓ (primCode X z)‖ * (‖Complex.exp (logCode X z)‖ * ‖deriv (logCode X) z‖)
++          ≤ C₁ * (E * ‖A' z‖) :=
++        mul_le_mul c1 (mul_le_mul_of_nonneg_right e1 hA0) (by positivity) hC₁0
++      calc _ ≤ C₂ * E * E + C₁ * (E * ‖A' z‖) := add_le_add t1 t2
++        _ = C₂ * E ^ 2 + C₁ * E * ‖A' z‖ := by ring
++    have hsq2 : ‖h z‖ ^ 2 ≤ (C₂ * E ^ 2 + C₁ * E * ‖A' z‖) ^ 2 :=
++      pow_le_pow_left₀ (norm_nonneg _) hnorm 2
++    have hab : (C₂ * E ^ 2 + C₁ * E * ‖A' z‖) ^ 2 ≤ a + b * ‖A' z‖ ^ 2 := by
++      rw [ha, hb]
++      nlinarith [sq_nonneg (C₂ * E ^ 2 - C₁ * E * ‖A' z‖)]
++    exact hsq2.trans hab
++  -- square summability of the coefficients of `A_X'`
++  have hT : Summable fun m => ‖tcoef A' m‖ ^ 2 := by
++    refine Summable.of_nonneg_of_le (fun m => sq_nonneg _)
++      (fun m => norm_sq_tcoef_deriv_logCode_le habs m) ?_
++    exact hsq.comp_injective (add_left_injective 1)
++  set T := ∑' m, ‖tcoef A' m‖ ^ 2 with hTdef
++  -- circle averages of `‖B''‖²` are bounded below radius one
++  have havg : ∀ r : ℝ, 0 ≤ r → r < 1 →
++      Real.circleAverage (fun z => ‖h z‖ ^ 2) 0 r ≤ a + b * T := by
++    intro r hr0 hr1
++    have hsph : sphere (0 : ℂ) |r| ⊆ ball 0 1 := by
++      intro z hz
++      rw [mem_sphere_zero_iff_norm] at hz
++      rw [mem_ball_zero_iff, hz, abs_of_nonneg hr0]
++      exact hr1
++    have hcA : ContinuousOn (fun z => ‖A' z‖ ^ 2) (ball 0 1) := hA'.continuousOn.norm.pow 2
++    have hi1 : CircleIntegrable (fun z => ‖h z‖ ^ 2) 0 r :=
++      ((hh.continuousOn.norm.pow 2).mono hsph).circleIntegrable'
++    have hib : CircleIntegrable (fun z => b * ‖A' z‖ ^ 2) 0 r :=
++      ((continuousOn_const.mul hcA).mono hsph).circleIntegrable'
++    have hi2 : CircleIntegrable (fun z => a + b * ‖A' z‖ ^ 2) 0 r :=
++      ((continuousOn_const.add (continuousOn_const.mul hcA)).mono hsph).circleIntegrable'
++    have hmono := Real.circleAverage_mono hi1 hi2 (fun z hz => hpt z (hsph hz))
++    have hlin : Real.circleAverage (fun z => a + b * ‖A' z‖ ^ 2) 0 r =
++        a + b * Real.circleAverage (fun z => ‖A' z‖ ^ 2) 0 r := by
++      rw [Real.circleAverage_fun_add (circleIntegrable_const a 0 r) hib, Real.circleAverage_const]
++      have hs := Real.circleAverage_fun_smul (a := b) (f := fun z => ‖A' z‖ ^ 2) (c := 0) (R := r)
++      simp only [smul_eq_mul] at hs
++      rw [hs]
++    have hle1 : ∀ m, ‖tcoef A' m‖ ^ 2 * r ^ (2 * m) ≤ ‖tcoef A' m‖ ^ 2 := fun m =>
++      mul_le_of_le_one_right (sq_nonneg _) (pow_le_one₀ hr0 hr1.le)
++    have hle : Real.circleAverage (fun z => ‖A' z‖ ^ 2) 0 r ≤ T :=
++      hasSum_le hle1 (hasSum_sq_tcoef hA' hr0 hr1) hT.hasSum
++    rw [hlin] at hmono
++    calc _ ≤ _ := hmono
++      _ ≤ a + b * T := by
++        have := mul_le_mul_of_nonneg_left hle hb0
++        linarith
++  obtain ⟨hsumh, -⟩ := summable_sq_tcoef_of_le hh havg
++  -- `B''` and `B` coefficients
++  have hrel : ∀ m, tcoef g (m + 2) * (((m : ℂ) + 2) * ((m : ℂ) + 1)) = tcoef h m := by
++    intro m
++    have hne : ((m ! : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero m)
++    have hd : iteratedDeriv (m + 2) g 0 = iteratedDeriv m h 0 := by
++      rw [show m + 2 = m + 1 + 1 from rfl, iteratedDeriv_succ', iteratedDeriv_succ']
++    rw [tcoef, tcoef, hd, show m + 2 = m + 1 + 1 from rfl, Nat.factorial_succ, Nat.factorial_succ]
++    push_cast
++    have hm1 : (m : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero m
++    have hm11 : (m : ℂ) + 1 + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (m + 1)
++    rw [div_mul_eq_mul_div, div_eq_div_iff (mul_ne_zero hm11 (mul_ne_zero hm1 hne)) hne]
++    ring
++  have hbd : ∀ m, chartShift ℓ (m + 2) (pre (m + 2) X) ^ 2 ≤ 25 * ‖tcoef h m‖ ^ 2 := by
++    intro m
++    rw [chartShift_pre, chartCoef_eq_tcoef hℓ habs hR]
++    set w := tcoef g (m + 2) with hwdef
++    have hw : ‖tcoef h m‖ = ‖w‖ * (((m : ℝ) + 2) * ((m : ℝ) + 1)) := by
++      rw [← hrel m, norm_mul, norm_mul, norm_add_natCast_two, norm_add_natCast_one]
++    have hre : |w.re| ≤ ‖w‖ := Complex.abs_re_le_norm w
++    have h1 : w.re ^ 2 ≤ ‖w‖ ^ 2 := by
++      rw [← sq_abs]
++      exact pow_le_pow_left₀ (abs_nonneg _) hre 2
++    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
++    have h2 : ((m : ℝ) + 2 + 1) ^ 2 ≤ 5 * (((m : ℝ) + 2) * ((m : ℝ) + 1)) := by nlinarith
++    rw [hw]
++    push_cast
++    calc (((m : ℝ) + 2 + 1) ^ 2 * w.re) ^ 2 = (((m : ℝ) + 2 + 1) ^ 2) ^ 2 * w.re ^ 2 := by ring
++      _ ≤ (5 * (((m : ℝ) + 2) * ((m : ℝ) + 1))) ^ 2 * ‖w‖ ^ 2 :=
++          mul_le_mul (pow_le_pow_left₀ (by positivity) h2 2) h1 (sq_nonneg _) (by positivity)
++      _ = 25 * (‖w‖ * (((m : ℝ) + 2) * ((m : ℝ) + 1))) ^ 2 := by ring
++  refine (summable_nat_add_iff 2).1 ?_
++  exact Summable.of_nonneg_of_le (fun m => sq_nonneg _) hbd (hsumh.mul_left 25)
++
++theorem exists_sumSq_le {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1)) {X : ℕ → ℝ}
++    (hX : Good X) : ∃ M : ℕ, ∀ n, sumSq (chartShift ℓ) n (pre n X) ≤ M := by
++  have hs := summable_sq_chartShift hℓ hX
++  obtain ⟨M, hM⟩ := exists_nat_ge (∑' n, chartShift ℓ n (pre n X) ^ 2)
++  refine ⟨M, fun n => ?_⟩
++  rw [sumSq_pre]
++  exact (hs.sum_le_tsum _ (fun m _ => sq_nonneg _)).trans hM
++
++/-- The composed code converges absolutely. -/
++theorem absGood_composeCode {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1)) {X : ℕ → ℝ}
++    (hX : Good X) : AbsGood (composeCode ℓ X) := by
++  have hs := summable_sq_chartShift hℓ hX
++  have hu : Summable fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 2 := by
++    have := (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 (by norm_num : 1 < 2))
++    simpa only [Nat.cast_add, Nat.cast_one] using this
++  refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) ((hX.1.add hs).add hu)
++  show |X n + chartShift ℓ n (pre n X)| / ((n : ℝ) + 1) ^ 2 ≤ _
++  set c := chartShift ℓ n (pre n X)
++  set u := ((n : ℝ) + 1) ^ 2 with hudef
++  have hu1 : 1 ≤ u := by
++    rw [hudef]
++    have : (1 : ℝ) ≤ (n : ℝ) + 1 := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
++    nlinarith
++  have hu0 : 0 < u := by linarith
++  have h1 : |X n + c| / u ≤ |X n| / u + |c| / u := by
++    rw [← add_div]
++    exact div_le_div_of_nonneg_right (abs_add_le _ _) hu0.le
++  have h2 : |c| / u ≤ c ^ 2 + 1 / u := by
++    by_cases hc : |c| ≤ 1
++    · have : |c| / u ≤ 1 / u := div_le_div_of_nonneg_right hc hu0.le
++      nlinarith [sq_nonneg c]
++    · replace hc : 1 < |c| := not_le.1 hc
++      have h3 : |c| / u ≤ |c| := div_le_self (abs_nonneg _) hu1
++      have h4 : |c| ≤ c ^ 2 := by
++        rw [← sq_abs]
++        nlinarith
++      have : 0 ≤ 1 / u := by positivity
++      linarith
++  linarith
++
++/-- **The composed chart**: absolute convergence and the two code identities on the disk. -/
++theorem chart_compose {L ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1))
++    (hℓr : ∀ k, starRingEnd ℂ (iteratedDeriv k ℓ 0) = iteratedDeriv k ℓ 0)
++    (hL : ∀ z ∈ ball (0 : ℂ) 1, HasDerivAt L (Complex.exp (ℓ z)) z) (hL0 : L 0 = 0)
++    {X : ℕ → ℝ} (hX : Good X) :
++    AbsGood (composeCode ℓ X) ∧
++      (∀ z ∈ ball (0 : ℂ) 1, logCode (composeCode ℓ X) z = logCode X z + ℓ (primCode X z)) ∧
++      ∀ z ∈ ball (0 : ℂ) 1, primCode (composeCode ℓ X) z = L (primCode X z) := by
++  have hY := absGood_composeCode hℓ hX
++  exact ⟨hY, fun z hz => logCode_composeCode hℓ hℓr hX.1 hX.mapsTo hz,
++    fun z hz => primCode_composeCode hℓ hℓr hL hL0 hX.1 hX.mapsTo hY hz⟩
++
++/-! ### Local absolute continuity -/
++
++/-- **Local absolute continuity, null-set form.** -/
++theorem compose_null {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1)) {S : Set (ℕ → ℝ)}
++    (hS : gauss S = 0) : gauss ({X | Good X} ∩ composeCode ℓ ⁻¹' S) = 0 := by
++  refine measure_mono_null ?_ (shift_null (chartShift ℓ) (measurable_chartShift ℓ) hS)
++  intro X hX
++  exact ⟨exists_sumSq_le hℓ hX.1, hX.2⟩
++
++/-- **Local absolute continuity**: the law of the composed code restricted to the good event is
++absolutely continuous with respect to the product Gaussian law. -/
++theorem compose_ac {ℓ : ℂ → ℂ} (hℓ : DifferentiableOn ℂ ℓ (ball 0 1)) :
++    (gauss.restrict {X | Good X}).map (composeCode ℓ) ≪ gauss := by
++  refine Measure.AbsolutelyContinuous.mk fun S hSm hS => ?_
++  rw [Measure.map_apply (measurable_composeCode ℓ) hSm,
++    Measure.restrict_apply (measurable_composeCode ℓ hSm), inter_comm]
++  exact compose_null hℓ hS
++
++end IGBlueprint.Lib.N62_4ChartLaw

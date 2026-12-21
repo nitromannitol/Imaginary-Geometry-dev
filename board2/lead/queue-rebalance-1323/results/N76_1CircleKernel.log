@@ -1,0 +1,10 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1CircleKernel.lean:19:63: error: expected token
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1CircleKernel.lean:72:31: error: expected token
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1CircleKernel.lean:98:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1CircleKernel.smooth_circle_convolution`
+'IGBlueprint.Lib.N76_1CircleKernel.support_circle_convolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IGBlueprint.Lib.N76_1CircleKernel.measurable_circle_convolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/seventy-six-measure/N76_1CircleKernel.lean:101:14: error(lean.unknownIdentifier): Unknown constant `IGBlueprint.Lib.N76_1CircleKernel.measurable_guarded_pairing`

@@ -1,0 +1,2 @@
+import IGBlueprint.Lib.N22_1ObservedGaussianAdd
+#print axioms IGBlueprint.Lib.N22_1.given_gaussian_add_observed

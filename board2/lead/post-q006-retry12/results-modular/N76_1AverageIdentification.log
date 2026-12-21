@@ -1,0 +1,5 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N76_1AverageIdentification.lean:51:11: error: invalid 'by' tactic, expected type has not been provided
+'IGBlueprint.Lib.N76_1AverageIdentification.identify_average' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

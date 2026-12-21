@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N25_6.maximal_ordinary_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.atClock_ordinary_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N25_6.maximal_ordinary_from_exhaustion' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,8 @@
+2026-12-20T14:48:24.874856-05:00 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q002-stage76/current/olean 20756 files 1550237696 exclusive allocated bytes
+2026-12-20T14:48:25.619432-05:00 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q002-stage76/frozen-old/olean 135 files 12230656 exclusive allocated bytes
+2026-12-20T14:48:25.627525-05:00 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/q002-stage76/frozen-new/olean 135 files 12320768 exclusive allocated bytes
+2026-12-20T14:48:25.632444-05:00 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/lexical-seal-approval/old-context/.lake/build 50 files 4857856 exclusive allocated bytes
+2026-12-20T14:48:26.343341-05:00 /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/lexical-seal-approval/old-context/.lake/packages/mathlib/.lake/build 22030 files 1145548800 exclusive allocated bytes
+Removed only completed private derived audit artifacts. Sources, patches, logs, type dumps, recorded hashes, scripts and frozen tags retained.
+
+2026-12-21 02:15:34Z — Removed retired Q006 private elaboration overlay q006-outward-relocation/olean (11474 independent regular files, 1040994304 allocated bytes, 0.97 GiB). Checked no live Lean/Lake/leanir/rsync/python3 use; preserved exact approval, source patches, declaration dumps, logs, hashes and baseline tags. Current separate post-q006-direct verified proof-trial cache retained. No active tree or queue change.

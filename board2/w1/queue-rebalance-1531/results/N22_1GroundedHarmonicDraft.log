@@ -1,0 +1,21 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:32:60: error: Application type mismatch: The argument
+  isClosed_tsupport
+has type
+  ∀ (f : ?m.116 → ?m.117), IsClosed[?m.119] (tsupport f)
+but is expected to have type
+  IsClosed (tsupport ↑f)
+in the application
+  IsOpen.sdiff (Opens.isOpen U) isClosed_tsupport
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:35:30: error: invalid `▸` notation, the equality
+  hD
+has type 
+  points D = points U \ e.trace s
+but neither side of the equality is mentioned in the type
+  tsupport ↑f ⊆ ↑D
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:41:8: error(lean.unknownIdentifier): Unknown identifier `thickening`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:41:33: error(lean.unknownIdentifier): Unknown identifier `isOpen_thickening`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:41:51: error(lean.unknownIdentifier): Unknown identifier `self_subset_thickening`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:42:24: error(lean.unknownIdentifier): Unknown identifier `thickening_subset_cthickening`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:44:51: error(lean.unknownIdentifier): Unknown identifier `isOpen_thickening`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:46:23: error(lean.unknownIdentifier): Unknown identifier `thickening_subset_cthickening`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1GroundedHarmonicDraft.lean:45:8: error(lean.unknownIdentifier): Unknown identifier `thickening_subset_cthickening`

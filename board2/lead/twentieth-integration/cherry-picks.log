@@ -1,0 +1,7 @@
+[ig-lead 4c9fe1b1] Transport residual Green covariance across reciprocal exterior charts and sew stopped lifts.
+ Date: Sun Dec 20 02:49:46 2026 -0500
+ 4 files changed, 262 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_2ClopenCov.lean
+ create mode 100644 IGBlueprint/Lib/N21_2PointTestCov.lean
+ create mode 100644 IGBlueprint/Lib/N21_2ResidualCov.lean
+ create mode 100644 IGBlueprint/Lib/N21_2StopLift.lean

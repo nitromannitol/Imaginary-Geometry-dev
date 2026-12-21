@@ -1,0 +1,3 @@
+lq: slot 1 02:12Z cap 16G threads 2: build IGBlueprint.Lib.N4_1LaunchFilledCap IGBlueprint.Lib.N4_1CapDisjoint in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE OK (build IGBlueprint.Lib.N4_1LaunchFilledCap IGBlueprint.Lib.N4_1CapDisjoint in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-021217-3801702-lean.log
+Build completed successfully (18343 jobs).

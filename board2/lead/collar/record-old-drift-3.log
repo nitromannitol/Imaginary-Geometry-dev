@@ -1,0 +1,15 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 104G, need 20G) 09:02Z
+lq: slot 4 09:03Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordOldDriftTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordOldDriftTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-090255-614328-lean.log
+../../board2/lead/collar/RecordOldDriftTrial.lean:66:4: error: Type mismatch: After simplification, term
+  IntervalIntegrable.sum Finset.univ fun i x => hℓi i
+ has type
+  IntervalIntegrable (∑ i, ℓ i) volume 0 ↑t
+but is expected to have type
+  IntervalIntegrable (fun u => ∑ i, ℓ i u) volume 0 ↑t
+../../board2/lead/collar/RecordOldDriftTrial.lean:68:4: error: Type mismatch: After simplification, term
+  IntervalIntegrable.sum Finset.univ fun i x => hri i
+ has type
+  IntervalIntegrable (∑ i, r i) volume 0 ↑t
+but is expected to have type
+  IntervalIntegrable (fun u => ∑ i, r i u) volume 0 ↑t

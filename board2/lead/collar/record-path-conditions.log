@@ -1,0 +1,3 @@
+lq: slot 2 09:10Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordPathConditionsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordPathConditionsTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-091045-628731-lean.log
+../../board2/lead/collar/RecordPathConditionsTrial.lean:1:0: error: object file '/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean/.lake/build/lib/lean/IGBlueprint/Lib/N4_1Cut.olean' of module IGBlueprint.Lib.N4_1Cut does n

@@ -1,0 +1,14 @@
+lq: waiting for a build slot (0 ahead, MemAvailable 113G, need 20G) 01:19Z
+lq: slot 3 01:19Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-011922-3646053-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean:373:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/paired14/Trial14.lean:403:8: error: (kernel) unknown constant 'IGBlueprint.Lib.N14_2.measurable_ends'
+'IGBlueprint.Lib.N14_2.ae_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_2.map_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_2.map_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_2.star_invol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N14_2.clock_of_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]

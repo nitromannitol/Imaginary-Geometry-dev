@@ -1,0 +1,44 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarNullRetainedDraft.lean:44:53: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  1 * ?a
+in the target expression
+  φ w - 1 w * φ w = 0
+
+V A Y : Window
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hYV : Y ≤ V
+B : Set ℂ
+hA : points A ⊆ points Y ∪ (closure B)ᶜ
+v : ↥(gradClosure (↑V) (zeroSpace ↑V))
+hY : v ∈ collarNull V (points Y)
+hB : v ∈ supportedEnergy V B
+φ : PlaneTest
+hφ : tsupport ⇑φ ⊆ points A
+K : Set ℂ := tsupport ⇑φ ∩ closure B
+hK : IsCompact K
+hKY : K ⊆ points Y
+δ : ℝ
+hδ : 0 < δ
+hδY : cthickening δ K ⊆ ↑Y
+χ : TestOn Y
+hχb : ∀ (x : ℂ), 0 ≤ χ x ∧ χ x ≤ 1
+hχ1 : EqOn (⇑χ) 1 (cthickening δ K)
+ξ : PlaneTest := { toFun := fun z => χ z * φ z, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+ζ : PlaneTest := φ - ξ
+hξ : tsupport ⇑ξ ⊆ points Y
+z : ℂ
+hz : z ∈ tsupport ⇑ζ
+hzB : z ∈ B
+hzφ : z ∈ tsupport ⇑φ
+hzK : z ∈ K
+hz' : z ∈ thickening δ K
+w : ℂ
+hw : w ∈ thickening δ K
+⊢ φ w - 1 w * φ w = 0
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarNullRetainedDraft.lean:62:8: error: Function expected at
+  add_eq_zero
+but this term has type
+  ?m.526 + ?m.527 = 0 ↔ ?m.526 = 0 ∧ ?m.527 = 0
+
+Note: Expected a function because this term is being applied to the argument
+  hi

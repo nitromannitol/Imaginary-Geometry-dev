@@ -1,0 +1,37 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CollarNullRetainedRetryDraft.lean:64:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ⟪ambientVector V ξ, v⟫
+in the target expression
+  ⟪L ξ, v⟫ + ⟪L ζ, v⟫ = 0
+
+V A Y : Window
+hV : ZBAdmissible V
+hVne : (points V).Nonempty
+hYV : Y ≤ V
+B : Set ℂ
+hA : points A ⊆ points Y ∪ (closure B)ᶜ
+v : ↥(gradClosure (↑V) (zeroSpace ↑V))
+hY : v ∈ collarNull V (points Y)
+hB : v ∈ supportedEnergy V B
+φ : PlaneTest
+hφ : tsupport ⇑φ ⊆ points A
+K : Set ℂ := tsupport ⇑φ ∩ closure B
+hK : IsCompact K
+hKY : K ⊆ points Y
+δ : ℝ
+hδ : 0 < δ
+hδY : cthickening δ K ⊆ ↑Y
+χ : TestOn Y
+hχb : ∀ (x : ℂ), 0 ≤ χ x ∧ χ x ≤ 1
+hχ1 : EqOn (⇑χ) 1 (cthickening δ K)
+ξ : PlaneTest := { toFun := fun z => χ z * φ z, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+ζ : PlaneTest := φ - ξ
+hξ : tsupport ⇑ξ ⊆ points Y
+hζ : Disjoint (tsupport ⇑ζ) B
+ξY : Test Y := { toFun := ⇑ξ, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := hξ }
+ξV : TestOn V := (testIncl Y V) ξY
+hξe : (testIncl V ⊤) ξV = ξ
+hi : ⟪ambientVector V ξ, v⟫ = 0
+hj : ⟪ambientVector V ζ, v⟫ = 0
+L : PlaneTest →ₗ[ℝ] ↥(gradClosure (↑V) (zeroSpace ↑V)) := plane_ambientVectorLin hV hVne
+he : φ = ξ + ζ
+⊢ ⟪L ξ, v⟫ + ⟪L ζ, v⟫ = 0

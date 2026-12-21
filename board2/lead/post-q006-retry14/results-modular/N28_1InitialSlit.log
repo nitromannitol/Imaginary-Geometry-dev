@@ -1,0 +1,43 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1InitialSlit.lean:28:41: error(lean.unknownIdentifier): Unknown identifier `radialTip_at_zero`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1InitialSlit.lean:30:59: error: linarith failed to find a contradiction
+W : Angle
+pole y T : ℝ
+hW : Continuous W
+hT : 0 < T
+hy : y = pole - W 0
+hyI : y ∈ Ioo 0 π
+hgeom : RadialWindowGeometry W pole y π T
+hc : ContinuousOn (radialTip W) {r | ↑r ≤ T}
+h0 : radialTip W 0 = cis (W 0)
+a✝ : π ≤ y / 2
+⊢ False
+failed
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry14/trial-root/IGBlueprint/Lib/N28_1InitialSlit.lean:55:30: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (cay (cis pole) (radialTip W 0)).re
+in the target expression
+  0 < (fun r => (cay (cis pole) (radialTip W r)).re) 0
+
+W : Angle
+pole y T : ℝ
+hW : Continuous W
+hT : 0 < T
+hy : y = pole - W 0
+hyI : y ∈ Ioo 0 π
+hgeom : RadialWindowGeometry W pole y π T
+hc : ContinuousOn (radialTip W) {r | ↑r ≤ T}
+h0 : radialTip W 0 = cis (W 0)
+hsiny : 0 < Real.sin (y / 2)
+hcosy : 0 < Real.cos (y / 2)
+hsinN : Real.sin ((y - π) / 2) < 0
+hcosN : 0 < Real.cos ((y - π) / 2)
+hcot0 : 0 < (y / 2).cot
+hcotN : ((y - π) / 2).cot < 0
+hcay0 : (cay (cis pole) (radialTip W 0)).re = (y / 2).cot
+hden : cis pole - cis (W 0) ≠ 0
+hC : ContinuousAt (fun z => cay (cis pole) z) (radialTip W 0)
+hct : ContinuousWithinAt (fun r => (cay (cis pole) (radialTip W r)).re) {r | ↑r ≤ T} 0
+⊢ 0 < (fun r => (cay (cis pole) (radialTip W r)).re) 0
+'IGBlueprint.Lib.N28_1InitialSlit.exists_initial_slit' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

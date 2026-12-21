@@ -1,0 +1,78 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:114:75: error: unexpected token '('; expected ')', ',' or ':'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:33:4: error: Type mismatch: After simplification, term
+  Tendsto.comp tendsto_inv_atTop_zero (tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop)
+ has type
+  @Tendsto ℕ ℝ ((fun r => r⁻¹) ∘ fun x => ↑x + 1) atTop (𝓝 0)
+but is expected to have type
+  @Tendsto ℕ ℝ (fun n => (↑n + 1)⁻¹) atTop (𝓝 0)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:36:20: error(lean.unknownIdentifier): Unknown identifier `ae_neq`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:55:11: error: Function expected at
+  abs_integral_le_integral_abs
+but this term has type
+  |∫ (a : ?m.587), ?m.590 a ∂?m.589| ≤ ∫ (a : ?m.587), |?m.590 a| ∂?m.589
+
+Note: Expected a function because this term is being applied to the argument
+  _
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:69:38: error: Invalid field notation: Function `Function.const_mul` does not have a usable parameter of type `Function` for which to substitute
+  HasCompactSupport.abs (TestFunction.hasCompactSupport α)
+
+Note: Such a parameter must be explicit, or implicit with a unique name, to be used by field notation
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:73:58: error: Type mismatch
+  hdb n z
+has type
+  |(d n) z| ≤ |φ z|
+but is expected to have type
+  0 ≤ (d n) z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:78:57: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (e n) z ^ 2
+in the target expression
+  (⇑(e n) ^ 2) z ≤ D z
+
+Ω : Type
+inst✝¹ : MeasurableSpace Ω
+P : Measure Ω
+inst✝ : IsProbabilityMeasure P
+h : Ω → PlaneField
+hh : IsWholePlaneGFF h P
+α : PlaneTest
+hα : mass α = 1
+hα₀ : 0 ∉ tsupport ⇑α
+φ : PlaneTest
+r : ℕ → ℝ := fun n => 1 / (↑n + 1)
+hr : ∀ (n : ℕ), 0 < r n
+b : ℕ → ContDiffBump 0 := fun n => { rIn := r n / 2, rOut := r n, rIn_pos := ⋯, rIn_lt_rOut := ⋯ }
+d : ℕ → PlaneTest :=
+  fun n => { toFun := fun z => φ z * ↑(b n) z, contDiff' := ⋯, hasCompactSupport' := ⋯, tsupport_subset' := ⋯ }
+e : ℕ → PlaneTest := fun n => ↑(pinZeroTest α hα (d n))
+ψ : ℕ → PlaneTest := fun n => φ - e n
+he : ∀ (n : ℕ), e n = d n - mass (d n) • α
+hzero : ∀ (n : ℕ), mass (e n) = 0
+hdlim : Tendsto r atTop (𝓝 0)
+hdpt : ∀ᵐ (z : ℂ), Tendsto (fun n => (d n) z) atTop (𝓝 0)
+hdb : ∀ (n : ℕ) (z : ℂ), |(d n) z| ≤ |φ z|
+hmasslim : Tendsto (fun n => mass (d n)) atTop (𝓝 0)
+hmassbound : ∀ (n : ℕ), |mass (d n)| ≤ ∫ (z : ℂ), |φ z|
+C : ℝ := ∫ (z : ℂ), |φ z|
+hC : 0 ≤ C
+hept : ∀ᵐ (z : ℂ), Tendsto (fun n => (e n) z) atTop (𝓝 0)
+D : ℂ → ℝ := fun z => (|φ z| + C * |α z|) ^ 2
+hDc : Continuous D
+hDs : HasCompactSupport D
+hbound : ∀ (n : ℕ) (z : ℂ), |(e n) z| ≤ |φ z| + C * |α z|
+n : ℕ
+z : ℂ
+⊢ (⇑(e n) ^ 2) z ≤ D z
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:106:6: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  ball_mem_nhds ?m.1537 ?m.1549
+has type
+  (𝓝 ?m.1537).1 (ball ?m.1537 (r n / 2))
+which does not have the necessary form.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:109:6: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  IsOpen.mem_nhds IsClosed.isOpen_compl hα₀
+has type `(𝓝 0).1 (tsupport ⇑α)ᶜ` which does not have the necessary form.
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1PuncturedTestApproxDraft.lean:114:50: error: Type mismatch: After simplification, term
+  fun b => Tendsto.const_mul b hsq
+ has type
+  ∀ (b : ℝ), Tendsto (fun x => b * ∫ (z : ℂ), (e x) z ^ 2) atTop (𝓝 0)
+but is expected to have type
+  Tendsto (fun t => 2 * (2 * R₀ * (π * (2 * R₀) ^ 2) + logBallConst) * ∫ (z : ℂ), (e t) z ^ 2) ?m.1626 (𝓝 0)

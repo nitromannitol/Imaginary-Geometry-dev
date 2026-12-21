@@ -1,0 +1,12 @@
+ActualGroup	FAIL
+Build-N22_1AbsoluteQuotientGraph	PASS
+Audit-N22_1AbsoluteQuotientGraph	PASS
+Build-N22_1CenterBrownianClock	PASS
+Audit-N22_1CenterBrownianClock	PASS
+Build-N22_1AbsoluteChartRead	FAIL
+Build-N22_1StoppedGreenCov	FAIL
+Build-N22_1AbsoluteGraphCollapse	FAIL
+N22_1LocalGraphDraft	FAIL
+N22_1ReverseAbsoluteRetainedDraft	FAIL
+N22_1ProperRetainedReconstructDraft	FAIL
+N22_1AbsoluteSlabBrownianDraft	FAIL

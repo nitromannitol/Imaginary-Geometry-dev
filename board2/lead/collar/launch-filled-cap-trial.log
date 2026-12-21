@@ -1,0 +1,32 @@
+lq: slot 2 02:08Z cap 16G threads 2: env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1LaunchFilledCap.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1LaunchFilledCap.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-020817-3790045-lean.log
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1LaunchFilledCap.lean:30:37: error: Application type mismatch: The argument
+  ContinuousOn.comp hA.right.right.left (Continuous.continuousOn OnePoint.continuous_coe) hpt z hz
+has type
+  ContinuousWithinAt (A.embed ∘ OnePoint.some) (closure (points N.inner.inside)) z
+but is expected to have type
+  ContinuousWithinAt A.embed ?m.64 (pt z)
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1LaunchFilledCap.lean:33:82: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  A.embed (pt w)
+in the target expression
+  pt (localCoord A.embed z) = A.embed ↑w
+
+N : Nest
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1LaunchFilledCap.lean:55:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  anchorMap ?a ↑?x
+in the target expression
+  (fun x => (anchorMap a ↑x).re) x < (fun x => (anchorMap a ↑x).re) y
+
+a x : ℝ
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1LaunchFilledCap.lean:96:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  frontier (onSphere N.inner.inside)
+in the target expression
+  ↑z ∈ frontier (OnePoint.some '' points N.inner.inside)
+
+N : Nest
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/collar/N4_1LaunchFilledCap.lean:101:58: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (↑?r).re
+in the target expression
+  ↑(-(A.wall y - A.wall x)⁻¹) = ↑(f ↑y).re
+
+case refine_3

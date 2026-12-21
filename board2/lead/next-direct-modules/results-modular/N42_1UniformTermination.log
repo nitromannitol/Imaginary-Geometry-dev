@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N42_1UniformTermination.uniform_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N42_1UniformTermination.result_cutLaw' depends on axioms: [propext, Classical.choice, Quot.sound]

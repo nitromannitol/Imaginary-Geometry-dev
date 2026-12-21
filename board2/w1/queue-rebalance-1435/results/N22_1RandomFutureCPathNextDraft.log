@@ -1,0 +1,42 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathNextDraft.lean:31:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RandomFutureCPathNextDraft.lean:69:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫⁻ (a : CPath), (f ∘ Prod.mk ?m.712) a ∂Measure.map (F (τ x)) ?m.697
+in the target expression
+  ∫⁻ (w : Ξ), f (x, F (τ x) w) ∂Q = ∫⁻ (v : CPath), f (x, v) ∂Measure.map (F (τ x)) Q
+
+Ω Ξ : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace Ξ
+P : Measure Ω
+inst✝¹ : SigmaFinite P
+Q : Measure Ξ
+inst✝ : IsProbabilityMeasure Q
+B : ℝ → Ξ → ℝ
+hBm : ∀ (t : ℝ), Measurable (B t)
+hBc : ∀ (w : Ξ), Continuous fun t => B t w
+hB : ∀ (n : ℕ), IsBrownianReal (entranceIncrement B n) Q
+τ : Ω → ℝ
+hτ : Measurable τ
+C : ℝ → ℝ≥0 → Ξ → ℝ := fun s => entranceFuture B s
+hCc : ∀ (s : ℝ) (w : Ξ), Continuous fun x => C s x w
+F : ℝ → Ξ → CPath := fun s => toCPath (C s) ⋯
+hFm : ∀ (s : ℝ), Measurable (F s)
+W : Measure CPath := Measure.map (F 0) Q
+this : IsProbabilityMeasure W
+hcanon : ∀ (s : ℝ) (w : Ξ) (u : ℝ≥0), canonBM0 u (F s w) = C s u w
+hW : IsBrownianReal canonBM0 W
+hFconst : ∀ (s : ℝ), Measure.map (F s) Q = W
+H : Ω × Ξ → CPath := fun z => F (τ z.1) z.2
+hjoint : Measurable (Function.uncurry B)
+hHm : Measurable H
+f : Ω × CPath → ℝ≥0∞
+hf : Measurable f
+x : Ω
+⊢ ∫⁻ (w : Ξ), f (x, F (τ x) w) ∂Q = ∫⁻ (v : CPath), f (x, v) ∂Measure.map (F (τ x)) Q

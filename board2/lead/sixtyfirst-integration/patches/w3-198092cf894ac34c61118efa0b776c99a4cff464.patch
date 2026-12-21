@@ -1,0 +1,483 @@
+diff --git a/IGBlueprint/Lib/N5_2ClockRead.lean b/IGBlueprint/Lib/N5_2ClockRead.lean
+new file mode 100644
+index 0000000..76bd0c1
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2ClockRead.lean
+@@ -0,0 +1,89 @@
++import IGBlueprint.Lib.N5_2W
++import IGBlueprint.Lib.N4_1ClosedCurveMap
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology
++open scoped NNReal ENNReal
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N4_3Rep
++
++/-- Read a capacity time in the completed curve's canonical clock. -/
++def capacityClock (η : ℝ≥0 → ℂ) (ζ : ℝ≥0∞) (t : ℝ≥0) : unitInterval :=
++  Phi (rawOf (ctFun η ζ)) ⟨N1_2.psi t,(by unfold N1_2.psi; positivity),(N1_2.psi_lt_one t.coe_nonneg).le⟩
++
++theorem capacityClock_mono (η : ℝ≥0 → ℂ) (ζ : ℝ≥0∞) : Monotone (capacityClock η ζ) :=
++  fun r t h=>Phi_mono _ (N1_2.psi_le r.coe_nonneg (NNReal.coe_le_coe.2 h))
++
++theorem ct_capacity_positive {η : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} (hr : Regular η ζ)
++    (hi : InjOn η {t | (t:ℝ≥0∞)≤ζ}) (hpos : 0<ζ) : 0<Curve.clock (rawOf (ctFun η ζ)) 1 := by
++  obtain ⟨t,ht,htζ⟩ : ∃ t : ℝ≥0,0<t ∧ (t:ℝ≥0∞)≤ζ := by
++    rcases eq_or_ne ζ ⊤ with h|h
++    · exact ⟨1,zero_lt_one,by rw [h]; exact le_top⟩
++    · exact ⟨ζ.toNNReal,ENNReal.toNNReal_pos hpos.ne' h,ENNReal.coe_toNNReal_le_self⟩
++  let u : unitInterval := ⟨N1_2.psi t,(by unfold N1_2.psi; positivity),(N1_2.psi_lt_one t.coe_nonneg).le⟩
++  apply clock_pos_of_ne (rawOf (ctFun η ζ)) (a := u) (b := 0)
++  have hp (v : unitInterval) : rawOf (ctFun η ζ) v=ctFun η ζ v := N1_2.ofFun_spec (continuousOn_ctFun hr) v
++  rw [hp u,hp 0]
++  change ctFun η ζ (N1_2.psi t)≠ctFun η ζ 0
++  rw [ctFun_psi_le η htζ,ctFun_zero]
++  exact fun h=>ht.ne' (hi htζ (by simp) (OnePoint.coe_injective h))
++
++theorem capacityClock_run {η : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} (hr : Regular η ζ)
++    (hL : 0<Curve.clock (rawOf (ctFun η ζ)) 1) {t : ℝ≥0} (ht : (t:ℝ≥0∞)≤ζ) :
++    (completedTrace η ζ).run (capacityClock η ζ t)=pt (η t) := by
++  rw [completedTrace_eq,capacityClock,run_Phi (continuousOn_ctFun hr) hL]
++  exact ctFun_psi_le η ht
++
++/-- All finite physical points of a completed trace come from its
++available capacity times, including a finite terminal point. -/
++theorem capacity_of_finiteTrace {η : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} (hr : Regular η ζ) {z : ℂ}
++    (hz : pt z∈(completedTrace η ζ).trace) : ∃ t : ℝ≥0,(t:ℝ≥0∞)≤ζ ∧ η t=z := by
++  rw [completedTrace_eq,N4_1.trace_ofFun_closed (continuousOn_ctFun hr)] at hz
++  obtain ⟨r,hr,he⟩ := hz
++  rcases lt_or_ge r 1 with hr1|hr1
++  · rw [ctFun,if_pos hr1] at he
++    exact ⟨_,(ENNReal.coe_toNNReal_le_self).trans (min_le_left _ _),OnePoint.coe_injective he⟩
++  · rw [ctFun,if_neg (not_lt_of_ge hr1)] at he
++    by_cases ht : ζ=⊤
++    · rw [if_pos ht] at he
++      exact (OnePoint.coe_ne_infty z he.symm).elim
++    · rw [if_neg ht] at he
++      exact ⟨ζ.toNNReal,ENNReal.coe_toNNReal_le_self,OnePoint.coe_injective he⟩
++
++/-- A finite point reached at a strict capacity time is strictly before
++the terminal canonical clock, and conversely. -/
++theorem capacityClock_lt_one {η : ℝ≥0 → ℂ} {ζ : ℝ≥0∞} (hr : Regular η ζ)
++    (hi : InjOn η {t | (t:ℝ≥0∞)≤ζ}) (hpos : 0<ζ) {t : ℝ≥0} (ht : (t:ℝ≥0∞)≤ζ) :
++    (capacityClock η ζ t : ℝ)<1 ↔ (t:ℝ≥0∞)<ζ := by
++  have hL := ct_capacity_positive hr hi hpos
++  have hS := ct_simple hr hi hL
++  have hEnd : (completedTrace η ζ).finish=if ζ=⊤ then pole else pt (η ζ.toNNReal) := by
++    rw [completedTrace_eq]
++    change (Curve.ofRaw (rawOf (ctFun η ζ))).finish=_
++    have hp (v : unitInterval) : rawOf (ctFun η ζ) v=ctFun η ζ v := N1_2.ofFun_spec (continuousOn_ctFun hr) v
++    rw [N4_3Rep.finish_ofRaw,hp]
++    change ctFun η ζ 1=_
++    simp [ctFun]
++  constructor
++  · intro h
++    by_contra hn
++    have he := le_antisymm ht (le_of_not_gt hn)
++    have htfin : ζ≠⊤ := by rw [←he]; exact ENNReal.coe_ne_top
++    have hEnd' : (completedTrace η ζ).run 1=pt (η t) := by
++      change (completedTrace η ζ).finish=_
++      rw [hEnd,if_neg htfin,←he,ENNReal.toNNReal_coe]
++    exact h.ne (hS (capacityClock η ζ t).2 unitInterval.one_mem ((capacityClock_run hr hL ht).trans hEnd'.symm))
++  · intro h
++    refine lt_of_le_of_ne (capacityClock η ζ t).2.2 ?_
++    intro he
++    have hh := capacityClock_run hr hL ht
++    rw [he,show (completedTrace η ζ).run 1=(completedTrace η ζ).finish from rfl,hEnd] at hh
++    split_ifs at hh with hζ
++    · exact OnePoint.coe_ne_infty _ hh.symm
++    · have hu : (ζ.toNNReal:ℝ≥0∞)=ζ := ENNReal.coe_toNNReal hζ
++      have ht' := hi hu.le ht (OnePoint.coe_injective hh)
++      exact h.ne (by rw [←hu,ht'])
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2FirstContactMeasure.lean b/IGBlueprint/Lib/N5_2FirstContactMeasure.lean
+new file mode 100644
+index 0000000..a4133d1
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2FirstContactMeasure.lean
+@@ -0,0 +1,81 @@
++import IGBlueprint.Lib.CurveMeasCore
++import IGBlueprint.Lib.N4_1Meas
++import IGBlueprint.Lib.N7_1Curve
++import IGBlueprint.Lib.N1_1Join
++import IGBlueprint.Lib.N5_3RecordRead
++import IGBlueprint.Lib.N15_3Up
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable CurveMeas.sph_borel
++
++/-- The first time of one observed curve on the trace of another is
++Borel, with the usual sentinel at time one. -/
++theorem measurable_pair_firstTime : Measurable fun p : Curve×Curve=>p.1.firstTime p.2.trace := by
++  apply measurable_of_Iic
++  intro a
++  change MeasurableSet {p : Curve×Curve | p.1.firstTime p.2.trace∈Iic a}
++  by_cases h1 : 1≤a
++  · have he : {p : Curve×Curve | p.1.firstTime p.2.trace∈Iic a}=univ := by
++      ext p; simp only [mem_setOf_eq,mem_Iic,mem_univ,iff_true]
++      exact (N4_1.firstTime_mem p.1 p.2.trace).2.trans h1
++    rw [he]
++    exact MeasurableSet.univ
++  by_cases h0 : a<0
++  · have he : {p : Curve×Curve | p.1.firstTime p.2.trace∈Iic a}=∅ := by
++      ext p; simp only [mem_setOf_eq,mem_Iic,mem_empty_iff_false,iff_false]
++      exact fun h=>h0.not_ge ((N4_1.firstTime_mem p.1 p.2.trace).1.trans h)
++    rw [he]
++    exact MeasurableSet.empty
++  let K := {p : RawCurve × RawCurve | ∃ t : unitInterval, ∃ s : unitInterval,
++    (t:ℝ)≤a ∧ p.1 t=p.2 s}
++  let E := {p : (RawCurve × RawCurve) × (unitInterval × unitInterval) |
++    (p.2.1:ℝ)≤a ∧ p.1.1 p.2.1=p.1.2 p.2.2}
++  have hE : IsClosed E := by
++    refine (isClosed_le (continuous_subtype_val.comp (continuous_fst.comp continuous_snd)) continuous_const).inter ?_
++    exact isClosed_eq
++      (continuous_eval.comp ((continuous_fst.comp continuous_fst).prodMk (continuous_fst.comp continuous_snd)))
++      (continuous_eval.comp ((continuous_snd.comp continuous_fst).prodMk (continuous_snd.comp continuous_snd)))
++  have hK : IsClosed K := by
++    have h := isClosedMap_fst_of_compactSpace E hE
++    convert h using 1
++    ext z
++    simp only [K,E,mem_setOf_eq,mem_image,Prod.exists,exists_and_right,exists_eq_right]
++  have hrep : Measurable (fun p : Curve×Curve=>(p.1.rep,p.2.rep)) :=
++    (CurveRepMeasurable.measurable_rep.comp measurable_fst).prodMk
++      (CurveRepMeasurable.measurable_rep.comp measurable_snd)
++  have he : {p : Curve×Curve | p.1.firstTime p.2.trace∈Iic a} =
++      (fun p : Curve×Curve=>(p.1.rep,p.2.rep)) ⁻¹' K := by
++    ext p
++    rw [mem_setOf_eq,mem_Iic,N37_3.firstTime_le_iff (N37_3.isCompact_trace p.2).isClosed,
++      or_iff_right h1,mem_preimage,mem_setOf_eq]
++    rw [N7_1C.trace_eq_range]
++    constructor
++    · rintro ⟨t,ht,s,he⟩
++      exact ⟨t,s,ht,he.symm⟩
++    · rintro ⟨t,s,ht,he⟩
++      exact ⟨t,ht,s,he.symm⟩
++  rw [he]
++  exact hrep hK.measurableSet
++
++/-- Joint evaluation follows from the measurable directed cut and its
++terminal point. -/
++theorem measurable_run_pair : Measurable fun p : Curve×ℝ=>p.1.run p.2 := by
++  have hm : Measurable fun p : Curve×ℝ=>p.1.part 0 p.2 := CurveMeas.measurable_part.comp
++    (measurable_fst.prodMk (measurable_const.prodMk measurable_snd))
++  have he : (fun p : Curve×ℝ=>p.1.run p.2)=fun p=>(p.1.part 0 p.2).run 1 := by
++    funext p
++    exact (N1_1J.part_finish p.1 0 p.2).symm
++  rw [he]
++  exact (N1_1.measurable_run 1).comp hm
++
++def pairFirstPoint (p : Curve×Curve) : Sph := p.1.run (p.1.firstTime p.2.trace)
++
++theorem measurable_pairFirstPoint : Measurable pairFirstPoint :=
++  measurable_run_pair.comp (measurable_fst.prodMk measurable_pair_firstTime)
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2IncidentMeasure.lean b/IGBlueprint/Lib/N5_2IncidentMeasure.lean
+new file mode 100644
+index 0000000..47a8b98
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2IncidentMeasure.lean
+@@ -0,0 +1,76 @@
++import IGBlueprint.Lib.N5_3ChartAt
++import IGBlueprint.Lib.N5_3RecordRead
++import IGBlueprint.Lib.N5_3RandomPocketWord
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N3_2 IGBlueprint.Lib.N5_3
++attribute [local instance] CurveBorel.sphMetric CurveBorel.sph_secondCountable PathMeasurable.sph_borel
++local instance : CompactSpace BankDomain := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
++local instance : LocallyCompactSpace H := N1_1.isOpen_H.locallyCompactSpace
++
++/-- The existence of a normalized chart witness is Borel even for a
++finite holder: chart uniqueness makes the raw-curve projection injective. -/
++theorem measurable_incident_witness {s : Side} {x : ℝ} {D : Set ChartData}
++    (hD : MeasurableSet D) (hsub : D⊆chartDataAt s x) :
++    MeasurableSet {c : Curve | ∃ f : BankMap,∃ g : UpperMap,(c.rep,f,g)∈D} := by
++  have hi : InjOn (Prod.fst : ChartData → RawCurve) (chartDataAt s x) := by
++    intro p hp q hq he
++    have hp' := datum_fit_at hp
++    have hq' := datum_fit_at hq
++    rw [←he] at hq'
++    have hf : p.2.1=q.2.1 := ContinuousMap.ext fun z => (fill_at _ z.2).symm.trans
++      ((hp'.unique hq' z.2).trans (fill_at _ z.2))
++    have hg : p.2.2=q.2.2 := ContinuousMap.ext fun z => OnePoint.coe_injective (by
++      change pt (p.2.2 z)=pt (q.2.2 z)
++      rw [←hp.2.2.1 z,←hq.2.2.1 z,hf])
++    exact Prod.ext he (Prod.ext hf hg)
++  have hS := hD.image_of_measurable_injOn measurable_fst (hi.mono hsub)
++  have he : {c : Curve | ∃ f : BankMap,∃ g : UpperMap,(c.rep,f,g)∈D} =
++      Curve.rep ⁻¹' ((Prod.fst : ChartData → RawCurve) '' D) := by
++    ext c
++    constructor
++    · rintro ⟨f,g,h⟩
++      exact ⟨(c.rep,f,g),h,rfl⟩
++    · rintro ⟨⟨r,f,g⟩,h,he⟩
++      change r=c.rep at he
++      subst r
++      exact ⟨f,g,h⟩
++  rw [he]
++  exact CurveRepMeasurable.measurable_rep hS
++
++/-- The measurable endpoints of the incident chart agree with the
++endpoints of every physically incident, normalized pocket. -/
++def incidentClock (s : Side) (x : ℝ) (c : Curve) : ℝ×ℝ :=
++  (c.firstTime {wallChartAt s x c (wallPt 0)},c.firstTime {wallChartAt s x c ⟨pole,N17_2Chart.pole_mem⟩})
++
++theorem measurable_incidentClock (s : Side) (x : ℝ) : Measurable (incidentClock s x) := by
++  have h (z : BankDomain) : Measurable fun c : Curve=>c.firstTime {wallChartAt s x c z} := by
++    have hm : Measurable (fun c : Curve=>wallChartAt s x c z) :=
++      (ContinuousMap.measurable_eval z).comp (measurable_wallChartAt s x)
++    have hpair : Measurable (fun c : Curve=>(c,wallChartAt s x c z)) := measurable_id.prodMk hm
++    let g : Curve × Sph → ℝ := fun p=>p.1.firstTime {p.2}
++    have hg : Measurable g := N5_3.measurable_firstTime_point
++    change Measurable (g ∘ (fun c : Curve=>(c,wallChartAt s x c z)))
++    exact hg.comp hpair
++  exact (h (wallPt 0)).prodMk (h ⟨pole,N17_2Chart.pole_mem⟩)
++
++theorem incidentClock_eq {c : Curve} (hc : c.Simple) {p : Pocket} {s : Side} {x : ℝ}
++    (hx : x∈s.ray) (hp : N9_8.ispec c x p) : incidentClock s x c=(p.first,p.last) := by
++  have hchart := wallChartAt_spec hx hp
++  have h0 : wallChartAt s x c (wallPt 0)=c.run p.first := by
++    rw [←fill_at _ (wallPt 0).2,hchart (wallPt 0).2]
++    exact hp.1.2.2.2.2.1.1.2.1
++  have h1 : wallChartAt s x c ⟨pole,N17_2Chart.pole_mem⟩=c.run p.last := by
++    rw [←fill_at _ N17_2Chart.pole_mem,hchart N17_2Chart.pole_mem]
++    exact hp.1.2.2.2.2.1.1.2.2
++  have hi (t : ℝ) (ht : t∈unitInterval) : c.firstTime {c.run t}=t := by
++    obtain ⟨hu,he⟩ := N17_2Step.firstTime_spec (N9_8.run_mem_trace c t)
++    exact hc hu ht he
++  unfold incidentClock
++  rw [h0,h1,hi _ ⟨hp.1.1,hp.1.2.1.le.trans hp.1.2.2.1⟩,hi _ ⟨hp.1.1.trans hp.1.2.1.le,hp.1.2.2.1⟩]
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketBuffer.lean b/IGBlueprint/Lib/N5_2PocketBuffer.lean
+new file mode 100644
+index 0000000..4b7503d
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketBuffer.lean
+@@ -0,0 +1,115 @@
++import IGBlueprint.Lib.N5_2PocketImageNest
++import IGBlueprint.Lib.N5_2PhysicalCapFamily
++import IGBlueprint.Lib.N5_2PocketSafe
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N5_2L IGBlueprint.Lib.N4_1
++open IGBlueprint.Lib.N4_6FlaredChoice IGBlueprint.Lib.N4_6FlaredCap IGBlueprint.Lib.N4_6FlaredNest
++open IGBlueprint.Lib.N4_6Flare IGBlueprint.Lib.N6_3Nest
++open QuantumZipper (Hbar)
++
++/-- The real contacts of a compact prefix and its seed fit in an open
++interval whose translation stays in the genuine base ray. -/
++theorem compact_base_interval {K : Set ℂ} (hK : IsCompact K) {p : Pocket} {x : ℝ}
++    (hx : x∈p.side.ray) (hb : ∀ z∈K,z.im=0 → z.re+x∈p.side.ray) :
++    ∃ l r : ℝ,l<0 ∧ 0<r ∧ (∀ z∈K,z.im=0 → z.re∈Ioo l r) ∧
++      ∀ t∈Ioo l r,t+x∈p.side.ray := by
++  let J := insert (0:ℂ) (K∩{z:ℂ | z.im=0})
++  have hJ : IsCompact J := (hK.inter_right (isClosed_eq continuous_im continuous_const)).insert _
++  have hJne : J.Nonempty := ⟨0,mem_insert _ _⟩
++  obtain ⟨z₁,h₁,hmin⟩ := hJ.exists_isMinOn hJne continuous_re.continuousOn
++  obtain ⟨z₂,h₂,hmax⟩ := hJ.exists_isMaxOn hJne continuous_re.continuousOn
++  have hJbase (z : ℂ) (hz : z∈J) : z.re+x∈p.side.ray := by
++    rcases hz with rfl|hz
++    · simpa using hx
++    · exact hb z hz.1 hz.2
++  have h₁base := hJbase z₁ h₁
++  have h₂base := hJbase z₂ h₂
++  have h₁0 : z₁.re ≤ 0 := by simpa using isMinOn_iff.1 hmin (0:ℂ) (mem_insert _ _)
++  have h₂0 : 0 ≤ z₂.re := by simpa using isMaxOn_iff.1 hmax (0:ℂ) (mem_insert _ _)
++  cases hs : p.side with
++  | left =>
++    have h₂x : z₂.re+x<0 := N4_5ZI.ray_left hs h₂base
++    refine ⟨z₁.re-1,(z₂.re-x)/2,by linarith,by linarith,?_,?_⟩
++    · intro z hz him
++      have hzJ : z∈J := Or.inr ⟨hz,him⟩
++      have hmin' := isMinOn_iff.1 hmin z hzJ
++      have hmax' := isMaxOn_iff.1 hmax z hzJ
++      exact ⟨by linarith,by linarith⟩
++    · intro t ht
++      simp only [hs,Side.ray,Side.sign,neg_one_mul,mem_setOf_eq]
++      linarith [ht.2]
++  | right =>
++    have h₁x : 0<z₁.re+x := N4_5ZI.ray_right hs h₁base
++    refine ⟨(z₁.re-x)/2,z₂.re+1,by linarith,by linarith,?_,?_⟩
++    · intro z hz him
++      have hzJ : z∈J := Or.inr ⟨hz,him⟩
++      have hmin' := isMinOn_iff.1 hmin z hzJ
++      have hmax' := isMaxOn_iff.1 hmax z hzJ
++      exact ⟨by linarith,by linarith⟩
++    · intro t ht
++      simp only [hs,Side.ray,Side.sign,one_mul,mem_setOf_eq]
++      linarith [ht.1]
++
++/-- Every compact portion of the local path strictly before its first
++contact with the other bank fits in a fixed-type physical nest with
++buffered outer closure in the genuine pocket safe set. -/
++theorem exists_physical_buffer {p : Pocket} {c : Curve} (hp : p.ofChord c) {x y : ℝ}
++    (hx : x∈p.side.ray) (h0 : p.chart (realPt x)=realPt y)
++    {K : Set ℂ} (hK : IsCompact K) (hKH : K⊆Hbar)
++    (hbase : ∀ z∈K,z.im=0 → z.re+x∈p.side.ray) :
++    let F := embedAt p.chart x y
++    ∃ D : Nest,D.valid ∧ F '' (pt '' K)⊆closure (onSphere D.inner.inside)\D.inner.edge.trace ∧
++      MapsTo (translate (y:ℂ)) (closure (onSphere D.outer.inside)) (onSphere p.dom∪p.base) := by
++  intro F
++  obtain ⟨l,r,hl,hr,hKlr,hflat⟩ := compact_base_interval hK hx hbase
++  obtain ⟨a,m,h,ρ,R,S,hm,hh,hN,hNflat,hcover⟩ := exists_rational_flared_nest hK hKH hl hr hKlr
++  let N := flaredNest (a:ℝ) m h ρ R S hm hh
++  have hlρ : (a:ℝ)-ρ<0 := hN.1.1
++  have hrρ : 0<(a:ℝ)+ρ := hN.1.2.1
++  have hρ : 0<(ρ:ℝ) := by linarith
++  have hlR : (a:ℝ)-R<(a:ℝ)-ρ := hN.2.2.2.1.1
++  have hR : (ρ:ℝ)<R := by linarith
++  have hlS : (a:ℝ)-S<(a:ℝ)-R := hN.2.2.2.2.1
++  have hS : (R:ℝ)<S := by linarith
++  obtain ⟨D,hD,hCl,hE,hSafe⟩ := pocket_image_nest hp h0 hm hh hN.1.1 hN.1.2.1 hR hS
++    (fun t ht=>hflat t (hNflat ht))
++  have hKi : pt '' K⊆closure (onSphere N.inner.inside)\N.inner.edge.trace := by
++    let G := (flareHomeo (a:ℝ) m h hm hh).onePointCongr
++    rintro _ ⟨z,hz,rfl⟩
++    obtain ⟨w,hw,rfl⟩ := hcover hz
++    have hnorm : ‖w‖<(ρ:ℝ) := by simpa [Metric.mem_ball,dist_zero_right] using hw.1
++    refine ⟨?_,?_⟩
++    · change G (pt w)∈closure (onSphere (flaredWindow (a:ℝ) m h ρ hm hh))
++      rw [flaredWindow_sphere,←G.image_closure,onSphere_hCap,closure_semi hρ]
++      exact ⟨pt w,⟨w,⟨hw.2,hnorm.le⟩,rfl⟩,rfl⟩
++    · change G (pt w)∉(flaredArc (a:ℝ) m h ρ).trace
++      rw [flaredArc_trace hm hh hρ]
++      rintro ⟨v,hv,he⟩
++      have he' := G.injective he
++      rw [he'] at hv
++      obtain ⟨t,ht,he⟩ := mem_arc_trace hv
++      have hw' := OnePoint.coe_injective he
++      rw [hw',norm_arcF hρ.le] at hnorm
++      exact (lt_irrefl _ hnorm).elim
++  refine ⟨D,hD,?_,hSafe⟩
++  rintro _ ⟨z,hz,rfl⟩
++  have hz' := hKi hz
++  refine ⟨hCl.symm ▸ mem_image_of_mem _ hz'.1,?_⟩
++  rw [hE]
++  rintro ⟨w,hw,he⟩
++  have hWC : w∈closure (onSphere N.inner.inside) := frontier_subset_closure (frontier_of_valid hN.1 ▸ Or.inl hw)
++  have hclosed := closure_mono (show onSphere N.inner.inside⊆half from fun z hz=>by
++    obtain ⟨a,ha,rfl⟩ := hz
++    exact ⟨a,inside_le_hWin hN.1 ha,rfl⟩)
++  have hfi : InjOn F (closure half) := by
++    intro a ha b hb he
++    exact translate_injective (x:ℂ) (hp.2.2.2.2.1.2
++      (translate_closure (by simp) ha) (translate_closure (by simp) hb) (translate_injective (-(y:ℂ)) he))
++  exact hz'.2 (hfi (hclosed hWC) (hclosed hz'.1) he ▸ hw)
++
++end IGBlueprint.Lib.N5_2
+diff --git a/IGBlueprint/Lib/N5_2PocketMatch.lean b/IGBlueprint/Lib/N5_2PocketMatch.lean
+new file mode 100644
+index 0000000..a1e73c6
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_2PocketMatch.lean
+@@ -0,0 +1,92 @@
++import IGBlueprint.Lib.N5_2PocketInverse
++import IGBlueprint.Lib.N5_2PocketBoundaryRead
++
++set_option autoImplicit false
++set_option maxHeartbeats 900000
++noncomputable section
++open Set Filter Topology Complex
++
++namespace IGBlueprint.Lib.N5_2
++open IGBlueprint IGBlueprint.Lib.N5_2L IGBlueprint.Lib.N5_3
++
++/-- The negative pocket inverse argument tends to zero at a genuine
++interior point of the common physical base. -/
++theorem inverse_arg_tendsto {p : Pocket} {c : Curve} (hp : p.ofChord c)
++    {D : Window} {y t r : ℝ} (hr : r∈p.side.ray)
++    (h0 : p.chart (realPt r)=realPt (t+y))
++    (hU : ∀ z∈points D,z+y∈points p.dom) :
++    Tendsto (fun z=> -p.arg (localCoord (InverseOn p.chart (closure half)) (z+y)))
++      (𝓝[points D] (t:ℂ)) (𝓝 0) := by
++  let f := InverseOn p.chart (closure half)
++  have hinv : f (realPt (t+y))=realPt r := by
++    rw [←h0]
++    exact N6_6Branch.inverse_at hp (N9_8.realPt_mem_closure_half r)
++  have hbase : realPt (t+y)∈closure (onSphere p.dom) :=
++    N6_6Region.base_closure hp ⟨realPt r,⟨r,hr,rfl⟩,h0⟩
++  have ht : Tendsto (fun z : ℂ=>pt (z+y)) (𝓝[points D] (t:ℂ))
++      (𝓝[closure (onSphere p.dom)] (realPt (t+y))) := by
++    refine tendsto_nhdsWithin_iff.2 ⟨?_,?_⟩
++    · have hc : Continuous (fun z : ℂ=>pt (z+y)) := OnePoint.continuous_coe.comp (continuous_id.add continuous_const)
++      have ht := (hc.continuousAt (x := (t:ℂ))).tendsto.mono_left (nhdsWithin_le_nhds (s := points D))
++      simpa only [realPt,Complex.ofReal_add] using ht
++    · filter_upwards [self_mem_nhdsWithin] with z hz
++      exact subset_closure ⟨z+y,hU z hz,rfl⟩
++  have hft : Tendsto (fun z : ℂ=>f (pt (z+y))) (𝓝[points D] (t:ℂ)) (𝓝 (realPt r)) := by
++    rw [←hinv]
++    exact ((N6_6Branch.inverse_continuous hp) _ hbase).tendsto.comp ht
++  have hvt : Tendsto (fun z : ℂ=>localCoord f (z+y)) (𝓝[points D] (t:ℂ)) (𝓝[H] (r:ℂ)) := by
++    refine tendsto_nhdsWithin_iff.2 ⟨?_,?_⟩
++    · exact (N4_5.continuousAt_value (OnePoint.coe_ne_infty (r:ℂ))).tendsto.comp hft
++    · filter_upwards [self_mem_nhdsWithin] with z hz
++      exact (pocket_inverse_facts hp).1 (hU z hz)
++  have h := (hp.2.2.2.2.2.2.2.2.2.2 r hr).comp hvt
++  simpa only [neg_zero,Function.comp_def,f] using h.neg
++
++/-- The actual pocket launch and the ambient identity launch match
++throughout a physical comparison flat inside the genuine pocket base. -/
++theorem pocket_launch_matches {k u v θ : ℝ} (hk : 0<k) {b : Steps} (hb : b.valid)
++    {c : Curve} {p : Pocket} (hp : p.ofChord c) {N : Nest} {x : ℝ}
++    (hx : x∈p.side.ray) (h0 : p.chart (realPt x)=realPt (v-u))
++    (hU : ∀ z∈points N.outer.inside,z+(v-u)∈points p.dom)
++    (hbase : ∀ t∈N.outer.flat,realPt (t+v-u)∈p.base) :
++    let d := wordSteps k (pocketWord p (b.word k u θ) (-2))
++    let A : Launch := ⟨b.word k v θ,id,fun _=>0⟩
++    let B : Launch := ⟨d.word k x 0,embedAt (InverseOn p.chart (closure half)) (v-u) x,
++      fun z=> -p.arg (localCoord (InverseOn p.chart (closure half)) (z+(v-u)))⟩
++    A.matchesOn N k B := by
++  intro d A B t ht
++  have htflat : t∈N.outer.flat := Ioo_subset_Icc_self ht
++  have htb : realPt (t+(v-u))∈p.base := by
++    rw [show t+(v-u)=t+v-u by ring]
++    exact hbase t htflat
++  let r := p.realInv (t+(v-u))
++  obtain ⟨hreal,hm,hread⟩ := pocket_inverse_base hp
++  have hr := (hread _ htb).1
++  have hr' := (hread _ htb).2
++  have hx0 : p.atReal x=v-u := by rw [Pocket.atReal,h0]; rfl
++  have hchart : p.chart (realPt r)=realPt (t+(v-u)) := (N4_5ZE.base_pt hp hr).1.trans (congrArg realPt hr')
++  have hwall : B.wall t=r-x := wall_embedAt hreal htb _ _
++  have hA : A.wall t=t := rfl
++  have hread' := pocket_word_base_read (θ := θ) hk hb hp hr hx hx0
++  have he : p.atReal r-(v-u)=t := by rw [hr']; ring
++  rw [he] at hread'
++  refine ⟨?_,?_,?_⟩
++  · rw [hA,hwall]
++    exact hread'.1.symm
++  · refine ⟨0,?_ ,?_⟩
++    · change Tendsto (fun _ : ℂ=> (0:ℝ)) (𝓝[points N.outer.inside] (t:ℂ)) (𝓝 0)
++      exact tendsto_const_nhds
++    · change Tendsto (fun z : ℂ=> -p.arg (localCoord (InverseOn p.chart (closure half)) (z+(v-u))))
++        (𝓝[points N.outer.inside] (t:ℂ)) (𝓝 0)
++      have hU' : ∀ z∈points N.outer.inside,z+((v-u:ℝ):ℂ)∈points p.dom := by
++        intro z hz
++        push_cast
++        exact hU z hz
++      have hh := inverse_arg_tendsto (D := N.outer.inside) (y := v-u) (t := t) (r := r) hp hr hchart hU'
++      simpa only [Complex.ofReal_sub] using hh
++  · intro htM
++    rw [hA] at htM
++    rw [hA,hwall]
++    exact (hread'.2 htM).symm
++
++end IGBlueprint.Lib.N5_2

@@ -1,0 +1,12 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorOpen.lean:32:51: error: Function expected at
+  Profile
+but this term has type
+  Type
+
+Note: Expected a function because this term is being applied to the argument
+  c
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry12/trial-root/IGBlueprint/Lib/N42_1ConnectorOpen.lean:57:13: error: Tactic `rcases` failed: `x✝ : ?m.147` is not an inductive datatype
+'IGBlueprint.Lib.N42_1ConnectorOpen.finite_connector_open' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

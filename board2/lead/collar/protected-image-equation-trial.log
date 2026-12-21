@@ -1,0 +1,8 @@
+lq: slot 2 08:15Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedImageEquationTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedImageEquationTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-081538-512905-lean.log
+../../board2/lead/collar/ProtectedImageEquationTrial.lean:69:2: error: 'change' tactic failed, pattern
+  B (s v).toNNReal = ((F v ↑(W v)).re - (F 0 ↑(W 0)).re) / √q - chartCompensator q b F X v
+is not definitionally equal to target
+  B (p.s (p.C ↑t)).toNNReal =
+    ((canonicalChart a K (fun u => W ↑u) t ↑(W ↑t)).re - (canonicalChart a K (fun u => W ↑u) 0 ↑(W 0)).re) / √q -
+      chartCompensator q b (fun u => canonicalChart a K (fun v => W ↑v) u.toNNReal) X ↑t

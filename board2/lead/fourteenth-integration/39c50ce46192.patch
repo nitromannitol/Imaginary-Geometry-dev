@@ -1,0 +1,725 @@
+commit 39c50ce4619212f7a1fe37562b47b37b9e378a89
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 00:08:32 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 00:08:32 2026 -0500
+
+    Prove calibrated round pocket lifts and actual gap field laws and endpoints
+
+diff --git a/IGBlueprint/Lib/N5_3CellChart.lean b/IGBlueprint/Lib/N5_3CellChart.lean
+new file mode 100644
+index 0000000..64031e6
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3CellChart.lean
+@@ -0,0 +1,62 @@
++import IGBlueprint.Lib.N5_3PairWindows
++import IGBlueprint.Lib.N14_1LocalField
++import IGBlueprint.Lib.N14_1PocketShift
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology MeasureTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++theorem pocket_coord_pt {c : Curve} {p : Pocket} (hp : p.ofChord c) {z : ℂ} (hz : z ∈ H) :
++    pt (localCoord p.chart z) = p.chart (pt z) := by
++  obtain ⟨u,hu,he⟩ := hp.2.2.2.2.1.1.1.1.2.2.1.mapsTo (N4_5.pt_mem_half hz)
++  change pt (value (p.chart (pt z))) = p.chart (pt z)
++  rw [←he]
++  rfl
++
++def nestedCoord (p q : Pocket) : ℂ → ℂ := localCoord p.chart ∘ localCoord q.chart
++
++def nestedArg (p q : Pocket) : ℂ → ℝ := fun z => p.arg (localCoord q.chart z)+q.arg z
++
++theorem nested_coord_facts {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
++    (hq : q.ofChord (p.branch y)) :
++    DifferentiableOn ℂ (nestedCoord p q) H ∧ MapsTo (nestedCoord p q) H H ∧
++    InjOn (nestedCoord p q) H ∧ ContinuousOn (nestedArg p q) H ∧
++    pt '' (nestedCoord p q '' H) = p.chart '' onSphere q.dom := by
++  obtain ⟨hpd,hpm,hpi,hpi',hpa⟩ := N4_5J.pocket_facts hp
++  obtain ⟨hqd,hqm,hqi,hqi',hqa⟩ := N4_5J.pocket_facts hq
++  refine ⟨hpd.comp hqd hqm,hpm.comp hqm,hpi.comp hqi hqm,(hpa.comp hqd.continuousOn hqm).add hqa,?_⟩
++  have he : localCoord q.chart '' H = points q.dom := hqi'
++  rw [nestedCoord,image_comp,he,←image_comp pt,show onSphere q.dom = pt '' points q.dom from rfl,←image_comp p.chart]
++  apply image_congr
++  intro z hz
++  exact pocket_coord_pt hp (N9_8.dom_subset hq hz).1
++
++theorem nested_coord_image {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
++    (hq : q.ofChord (p.branch y)) {U : Window} (hU : onSphere U = p.chart '' onSphere q.dom) :
++    nestedCoord p q '' H = points U := by
++  apply Set.image_injective.mpr OnePoint.coe_injective
++  change pt '' (nestedCoord p q '' H) = pt '' points U
++  rw [(nested_coord_facts hp hq).2.2.2.2,←hU]
++  rfl
++
++/-- The field of a nested cell is the actual original field read through
++the composed physical chart, with the sum of the two calibrated lifts. -/
++theorem nested_field_eq {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
++    (hq : q.ofChord (p.branch y)) (k : ℝ) (H : HField) :
++    q.inPocket k (p.inPocket k H) =
++      coordField hWin (nestedCoord p q) (nestedArg p q) (chi k) H := by
++  obtain ⟨hpd,hpm,hpi,_,hpa⟩ := N4_5J.pocket_facts hp
++  obtain ⟨hqd,hqm,hqi,_,hqa⟩ := N4_5J.pocket_facts hq
++  exact N14_1.coordField_comp_on (chi k) hpd hpi hpm hpa hqd hqi hqm hqa
++    (fun _ _ => rfl) (fun _ _ => rfl) H
++
++theorem nested_shifted_field_eq {c y : Curve} {p q : Pocket} (hp : p.ofChord c)
++    (hq : q.ofChord (p.branch y)) (k d : ℝ) (H : HField) :
++    shift (q.inPocket k (p.inPocket k (shift H (-d)))) d =
++      coordField hWin (nestedCoord p q) (nestedArg p q) (chi k) H := by
++  rw [N14_1.inPocket_shift hp,N14_1.inPocket_shift hq,N25_2Pin.shift_shift,neg_add_cancel,N25_2Pin.shift_zero]
++  exact nested_field_eq hp hq k H
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3GapEnds.lean b/IGBlueprint/Lib/N5_3GapEnds.lean
+new file mode 100644
+index 0000000..10a0483
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3GapEnds.lean
+@@ -0,0 +1,166 @@
++import IGBlueprint.Lib.N5_3CommonOrder
++import IGBlueprint.Lib.N5_3PairCellKinds
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region
++
++/-- The entire normalized holder bank maps onto the corresponding directed
++arc of the original holder. -/
++theorem chart_bank_clock {c : Curve} (hc : c.Simple) {p : Pocket} (hp : p.ofChord c)
++    {z : Sph} (hz : z ∈ sideShore p.side.opp) :
++    ∃ t ∈ Icc p.first p.last, p.chart z = c.run t := by
++  rcases shore_cases hz with rfl | ⟨x,hx,rfl⟩
++  · exact ⟨p.last,right_mem_Icc.2 hp.2.1.le,hp.2.2.2.2.1.1.2.2⟩
++  by_cases he : x = 0
++  · subst x
++    exact ⟨p.first,left_mem_Icc.2 hp.2.1.le,hp.2.2.2.2.1.1.2.1⟩
++  have hx' : x ∈ p.side.opp.ray := hx.lt_of_ne (fun h => he (mul_eq_zero.1 h.symm |>.resolve_left (by cases p.side <;> norm_num [Side.opp,Side.sign])))
++  have hmem : p.chart (realPt x) ∈ (p.arc c).openTrace := by
++    rw [←hp.2.2.2.2.2.2.2.1]
++    exact mem_image_of_mem _ (N9_8.mem_physicalRay.2 hx')
++  rw [Pocket.arc,N4_5B.openTrace_part hc hp.1 hp.2.1 hp.2.2.1] at hmem
++  obtain ⟨u,hu,he⟩ := hmem
++  exact ⟨p.first+(p.last-p.first)*u,⟨by nlinarith [hp.2.1,hu.1],
++    by nlinarith [hp.2.1,hu.2]⟩,he.symm⟩
++
++/-- At any point of the closed selected holder disk, the pasted neighbor
++can only visit within the branch of that very disk. -/
++theorem pasted_local_closed {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hm : SideThin side c) (hy : Pasted c y side) {p : Pocket} (hp : p.ofChord c)
++    (hs : p.side = side) :
++    y.trace ∩ closure (onSphere p.dom) ⊆ (y.between p.entry p.exit).trace := by
++  rintro z ⟨hz,hcl⟩
++  rcases closed_cases hp hcl with h | h | ⟨t,ht,rfl⟩
++  · exact pasted_local hp hc.1 hy ⟨hz,Or.inl h⟩
++  · exact pasted_local hp hc.1 hy ⟨hz,Or.inr h⟩
++  rcases ht.1.eq_or_lt with he | hlt
++  · subst t
++    rw [←hp.2.2.2.2.1.1.2.1]
++    have hpre := (hy.2.2.2.1 p hp hs).1
++    obtain ⟨hA,hAe⟩ := N17_2Step.firstTime_spec hpre.1
++    obtain ⟨hB,hBe⟩ := N17_2Step.firstTime_spec hpre.2.1
++    rw [Curve.between,N15_1.trace_part y hA.1 hpre.2.2 hB.2]
++    exact ⟨_,left_mem_Icc.2 hpre.2.2,hAe⟩
++  rcases ht.2.eq_or_lt with he | hlt'
++  · subst t
++    rw [←hp.2.2.2.2.1.1.2.2]
++    have hpre := (hy.2.2.2.1 p hp hs).1
++    obtain ⟨hA,hAe⟩ := N17_2Step.firstTime_spec hpre.1
++    obtain ⟨hB,hBe⟩ := N17_2Step.firstTime_spec hpre.2.1
++    rw [Curve.between,N15_1.trace_part y hA.1 hpre.2.2 hB.2]
++    exact ⟨_,right_mem_Icc.2 hpre.2.2,hBe⟩
++  let Y := sideReadPieces (side := side) (c := c) y
++  have hY := sideReadPieces_good hy
++  have hPaste : pastedPath hc hY = y := paste_read_eq hc hm hy
++  rw [←hPaste,pasted_trace] at hz
++  obtain ⟨u,hu,he⟩ := hz
++  have ht' := Icc_subset_Icc hp.1 hp.2.2.1 ht
++  rcases common_paste_interval hc hY hu ht' he with ⟨he',huc⟩ | ⟨q,hq,hqs,hqu,hqt⟩
++  · exact (disjoint_left.1 (gap_side hc hp hs) ⟨hlt,hlt'⟩ (he' ▸ huc)).elim
++  · have hd := dom_of_overlap hc hq hqs hp hs hqt ⟨hlt,hlt'⟩
++    obtain ⟨hf,hl⟩ := times_of_dom hc hq hp hd
++    have hpu : u ∈ Ioo p.first p.last := by rwa [←hf,←hl]
++    rw [paste_open hc hp hs hpu] at he
++    have hsub := N3_2.time_bij hp
++    have hs' : (Y (sideDiskOf hp hs)).run (localTime p u) ∈ (Y (sideDiskOf hp hs)).trace :=
++      N9_8.run_mem_trace _ _
++    rw [he] at hs'
++    let i := sideDiskOf hp hs
++    obtain ⟨hr,hrs,hrd⟩ := side_rep_info i
++    obtain ⟨hentry,hexit⟩ := same_ends hr hp hc.1 (congrArg onSphere hrd)
++    change c.run t ∈ (((sideRepresentative i).branch y).map (sideRepresentative i).chart).trace at hs'
++    rwa [pasted_chart_trace hy hr hrs,hentry,hexit] at hs'
++
++/-- A physical point of the normalized holder disk belongs to the pasted
++neighbor exactly when its preimage belongs to that disk's branch. -/
++theorem chart_branch_mem_iff {c y : Curve} {side : Side}
++    (hc : c.Simple ∧ halfChord c) (hm : SideThin side c) (hy : Pasted c y side)
++    {p : Pocket} (hp : p.ofChord c) (hs : p.side = side) {z : Sph} (hz : z ∈ closure half) :
++    p.chart z ∈ y.trace ↔ z ∈ (p.branch y).trace := by
++  constructor
++  · intro h
++    have hcl : p.chart z ∈ closure (onSphere p.dom) := by
++      rw [←N6_6Branch.closed_image hp]
++      exact mem_image_of_mem _ hz
++    have hseg := pasted_local_closed hc hm hy hp hs ⟨h,hcl⟩
++    obtain ⟨_,_,_,ht,he⟩ := N6_6Branch.branch_geometry hp hy.2.1 (hy.2.2.2.1 p hp hs)
++    rw [←he] at hseg
++    obtain ⟨w,hw,he'⟩ := hseg
++    exact hp.2.2.2.2.1.2 (ht hw) hz he' ▸ hw
++  · intro h; exact N6_6Compose.map_branch hp hy.2.1 (hy.2.2.2.1 p hp hs) h
++
++/-- A common point in the closure of a holder disk has preimage on the
++normalized holder bank, including its endpoints. -/
++theorem chart_holder_bank {c : Curve} {p : Pocket} (hp : p.ofChord c)
++    {z : Sph} (hz : z ∈ closure half) (hc : p.chart z ∈ c.trace) :
++    z ∈ sideShore p.side.opp := by
++  by_cases hh : z ∈ half
++  · exact ((dom_in hp (hp.2.2.2.2.1.1.1.1.2.2.1.mapsTo hh)).2 hc).elim
++  by_cases hpol : z = pole
++  · exact hpol.symm ▸ N14_1.pole_mem_closure_ray _
++  obtain ⟨x,rfl⟩ := N4_5B.frontier_real ⟨hz,hh⟩ hpol
++  by_cases hx0 : x = 0
++  · exact hx0.symm ▸ N14_1.zero_mem_closure_ray _
++  rcases N4_5H.ray_cases p.side hx0 with h | h
++  · exact (disjoint_left.1 hp.2.2.2.2.2.2.1 ⟨_,N9_8.mem_physicalRay.2 h,rfl⟩ hc).elim
++  · exact subset_closure (N9_8.mem_physicalRay.2 h)
++
++/-- The boundary of a genuine intervening gap meets both paths exactly at
++the two distinguished physical endpoints. -/
++theorem gap_common_ends {c y : Curve} {side : Side} (hc : c.Simple ∧ halfChord c)
++    (hm : SideThin side c) (hy : Pasted c y side)
++    {p q : Pocket} (hp : p.ofChord c) (hs : p.side = side) (hq : q.ofChord (p.branch y))
++    (hgap : q.side = p.side.opp) :
++    closure (p.chart '' onSphere q.dom) ∩ (c.trace ∩ y.trace) =
++      {p.chart q.entry,p.chart q.exit} := by
++  have hbranch := N6_6Branch.branch_geometry hp hy.2.1 (hy.2.2.2.1 p hp hs)
++  have hBc : (p.branch y).Simple ∧ halfChord (p.branch y) := ⟨hbranch.1,hbranch.2.1,hbranch.2.2.1,hbranch.2.2.2.1⟩
++  have hsub := (dom_in hq).trans sdiff_subset
++  have hct := hp.2.2.2.2.1.1.1.2.mono (closure_mono hsub)
++  have hcl : closure (p.chart '' onSphere q.dom) ⊆ p.chart '' closure (onSphere q.dom) :=
++    closure_minimal (image_mono subset_closure) (isClosed_closure.isCompact.image_of_continuousOn hct).isClosed
++  have hcl' : p.chart '' closure (onSphere q.dom) ⊆ closure (p.chart '' onSphere q.dom) :=
++    hct.image_closure
++  ext z
++  constructor
++  · rintro ⟨hz,hzc,hzy⟩
++    obtain ⟨u,hu,rfl⟩ := hcl hz
++    have hu' := closure_mono hsub hu
++    rcases closed_cases hq hu with hi | hb | ⟨t,ht,rfl⟩
++    · exact ((subdivided_cell hc.1 hy hp hs hq).2.1 (mem_image_of_mem _ hi)).2 (Or.inl hzc) |>.elim
++    · exact (disjoint_left.1 hq.2.2.2.2.2.2.1 hb ((chart_branch_mem_iff hc hm hy hp hs hu').1 hzy)).elim
++    · have hbank := chart_holder_bank hp hu' hzc
++      have htc : t ∈ sideContacts q.side (p.branch y) :=
++        ⟨Icc_subset_Icc hq.1 hq.2.2.1 ht,by rwa [hgap]⟩
++      have ht' : t ∉ Ioo q.first q.last := fun h => disjoint_left.1 (gap_side hBc hq rfl) h htc
++      rcases ht.1.eq_or_lt with he | hlt
++      · subst t
++        apply mem_insert_iff.2
++        exact Or.inl (congrArg p.chart hq.2.2.2.2.1.1.2.1.symm)
++      have he : t = q.last := ht.2.eq_or_lt.elim id (fun hlt' => (ht' ⟨hlt,hlt'⟩).elim)
++      subst t
++      exact mem_insert_of_mem _ (mem_singleton_iff.2 (congrArg p.chart hq.2.2.2.2.1.1.2.2.symm))
++  · intro hz
++    rw [mem_insert_iff,mem_singleton_iff] at hz
++    have hE (t : ℝ) (ht : t ∈ Icc q.first q.last) (hb : t ∈ sideContacts q.side (p.branch y)) :
++        p.chart ((p.branch y).run t) ∈ closure (p.chart '' onSphere q.dom) ∩ (c.trace ∩ y.trace) := by
++      have ht' := Icc_subset_Icc hq.1 hq.2.2.1 ht
++      have hqcl := (run_mem hq hBc.1 ht').2 ht
++      have hbank : (p.branch y).run t ∈ sideShore p.side.opp := by rw [←hgap]; exact hb.2
++      obtain ⟨u,hu,he⟩ := chart_bank_clock hc.1 hp hbank
++      exact ⟨hcl' (mem_image_of_mem _ hqcl),he.symm ▸ N9_8.run_mem_trace c u,
++        N6_6Compose.map_branch hp hy.2.1 (hy.2.2.2.1 p hp hs) (N9_8.run_mem_trace _ t)⟩
++    rcases hz with h | h
++    · rw [h]
++      change p.chart (q.chart (pt 0)) ∈ _
++      rw [hq.2.2.2.2.1.1.2.1]
++      exact hE q.first (left_mem_Icc.2 hq.2.1.le) (side_contacts hq rfl).1
++    · rw [h]
++      change p.chart (q.chart pole) ∈ _
++      rw [hq.2.2.2.2.1.1.2.2]
++      exact hE q.last (right_mem_Icc.2 hq.2.1.le) (side_contacts hq rfl).2
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3GapFieldLaw.lean b/IGBlueprint/Lib/N5_3GapFieldLaw.lean
+new file mode 100644
+index 0000000..92525e2
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3GapFieldLaw.lean
+@@ -0,0 +1,111 @@
++import IGBlueprint.Lib.N5_3PocketField
++import IGBlueprint.Lib.N5_3FieldShift
++import IGBlueprint.Lib.N7_1Field
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint
++
++/-- The constant two-ray normalization of a gap, in the second path's field. -/
++def gapWord (s : Side) (b : ℝ) : Word :=
++  s.select (Word.adjacent b (-2)) (Word.adjacent (-2) b)
++
++theorem gapWord_ordered (s : Side) (b : ℝ) : (gapWord s b).ordered := by
++  cases s <;> exact N3_2.ordered_adj _ _
++
++private theorem gapWord_marks (s : Side) (b : ℝ) : (gapWord s b).marks ⊆ ({0} : Set ℝ) := by
++  cases s <;> simp [gapWord,Side.select,Word.marks,InteractingSLE.forceJumpSet,Word.adjacent,Word.xL,Word.xR]
++
++/-- The boundary law in a non-genuine subdivision is the constant two-ray
++gap field; the force marks outside that base do not enter the mean. -/
++theorem gap_field_law {k b : ℝ} {c y : Curve} {p q : Pocket} {v u : Word}
++    (hu : u.legal) (hread : p.readsWord v u b)
++    (hq : q.ofChord (p.branch y)) (hs : q.side = p.side.opp)
++    {P : Measure HField} [IsProbabilityMeasure P] (hP : PocketFields k u (p.branch y) P) :
++    HasLawOn P (q.inPocket k) ((gapWord q.side b).field k) := by
++  have hG := hP.1 q ⟨hq,Or.inr (Or.inl hu)⟩
++  have hm := N4_1.mean_spec' k (gapWord q.side b)
++  have hS : (gapWord q.side b).marks ⊆ q.changes u := (gapWord_marks _ _).trans
++    (by intro x hx; rw [mem_singleton_iff.1 hx]; exact mem_insert _ _)
++  have he : EqOn ((gapWord q.side b).heights k) (q.pocketHeights u k) (q.changes u)ᶜ := by
++    intro x hx
++    have hxn : x ≠ 0 := fun h => hx (h ▸ mem_insert _ _)
++    have hgapmark (s : Side) : ∀ i, (gapWord s b).xL i ≠ x := by
++      intro i hi
++      exact hxn (mem_singleton_iff.1 (gapWord_marks s b (Or.inr (Or.inl ⟨i,hi⟩))))
++    have hbase (hx' : x ∈ q.side.ray) : q.atReal x ∈ q.side.ray := (N4_5ZE.base_pt hq hx').2
++    have hm' (hx' : x ∈ q.side.ray) : q.atReal x ∉ u.marks :=
++      fun h => hx (mem_insert_of_mem _ ⟨hx',h⟩)
++    unfold Pocket.pocketHeights
++    by_cases hx' : x ∈ q.side.ray
++    · rw [if_pos hx']
++      have hy := hbase hx'
++      cases hside : q.side
++      · have hneg : x < 0 := by simpa [hside,Side.ray,Side.sign] using hx'
++        have hyneg : q.atReal x < 0 := by simpa [hside,Side.ray,Side.sign] using hy
++        rw [heights_left (gapWord_ordered .left b) k hneg (hgapmark .left),
++          heights_left hu.1 k hyneg (fun i h => hm' hx' (Or.inr (Or.inl ⟨i,h⟩)))]
++        have hc := hread.2.1 |q.atReal x| (abs_nonneg _)
++        rw [←hs,hside] at hc
++        rw [hc]
++        change -lam k*(1+(gapWord .left b).cum .left |x|) = _
++        rw [show gapWord .left b = Word.adjacent b (-2) from rfl,N3_2.cum_adjacent_side _ _ _ (abs_nonneg _)]
++        simp [Side.select]
++      · have hpos : 0 ≤ x := le_of_lt (by simpa [hside,Side.ray,Side.sign] using hx')
++        have hypos : 0 ≤ q.atReal x := le_of_lt (by simpa [hside,Side.ray,Side.sign] using hy)
++        rw [heights_right (gapWord_ordered .right b) k hpos,heights_right hu.1 k hypos]
++        have hc := hread.2.1 (q.atReal x) hypos
++        rw [←hs,hside] at hc
++        rw [hc]
++        change lam k*(1+(gapWord .right b).cum .right x) = _
++        rw [show gapWord .right b = Word.adjacent (-2) b from rfl,N3_2.cum_adjacent_side _ _ _ hpos]
++        simp [Side.select]
++    · rw [if_neg hx']
++      cases hside : q.side
++      · have hpos : 0 ≤ x := by
++          by_contra h
++          exact hx' (by simpa [hside,Side.ray,Side.sign] using lt_of_not_ge h)
++        rw [heights_right (gapWord_ordered .left b) k hpos]
++        change lam k*(1+(gapWord .left b).cum .right x) = -1*lam k
++        rw [show gapWord .left b = Word.adjacent b (-2) from rfl,N3_2.cum_adjacent_side _ _ _ hpos]
++        simp [Side.select] <;> ring
++      · have hn : x < 0 := by
++          by_contra h
++          exact hx' (by simp [hside,Side.ray,Side.sign,lt_of_le_of_ne (le_of_not_gt h) hxn.symm])
++        rw [heights_left (gapWord_ordered .right b) k hn (hgapmark .right)]
++        change -lam k*(1+(gapWord .right b).cum .left |x|) = 1*lam k
++        rw [show gapWord .right b = Word.adjacent (-2) b from rfl,N3_2.cum_adjacent_side _ _ _ (abs_nonneg _)]
++        simp [Side.select] <;> ring
++  have hm' : InteractingSLE.IsBoundedHarmonicExtension (q.pocketHeights u k) (q.changes u)
++      ((gapWord q.side b).mean k) :=
++    ⟨hm.1,hm.2.1,fun x hx => by rw [←he hx]; exact hm.2.2 x (fun hm => hx (hS hm))⟩
++  exact ⟨hG.1.aemeasurable,N4_1.map_eq_gffLaw' (N4_1.locInt_mean' k _) ⟨inferInstance,hG.1,hG.2 _ hm'⟩⟩
++
++/-- The left-order and right-order gap means differ by exactly the original
++height shift. -/
++theorem gap_field_shift {k d : ℝ} (hk : 0 < k) :
++    (gapWord .right (d/lam k-2)).field k =
++      ((gapWord .left (d/lam k-2)).field k).map (fun H => shift H d) := by
++  have hlam := lam_pos hk
++  have hDiff : DiffBy k (-d) (gapWord .left (d/lam k-2)) (gapWord .right (d/lam k-2)) := by
++    intro x hx
++    by_cases hneg : x < 0
++    · rw [heights_left (gapWord_ordered _ _) k hneg (fun i h => hx (Or.inl (Or.inr (Or.inl ⟨i,h⟩)))),
++        heights_left (gapWord_ordered _ _) k hneg (fun i h => hx (Or.inr (Or.inr (Or.inl ⟨i,h⟩))))]
++      change -lam k*(1+(Word.adjacent (d/lam k-2) (-2)).cum .left |x|) =
++        -lam k*(1+(Word.adjacent (-2) (d/lam k-2)).cum .left |x|)+(-d)
++      rw [N3_2.cum_adjacent_side _ _ _ (abs_nonneg _),N3_2.cum_adjacent_side _ _ _ (abs_nonneg _)]
++      simp [Side.select]
++      field_simp [hlam.ne'] <;> ring
++    · rw [heights_right (gapWord_ordered _ _) k (le_of_not_gt hneg),
++        heights_right (gapWord_ordered _ _) k (le_of_not_gt hneg)]
++      change lam k*(1+(Word.adjacent (d/lam k-2) (-2)).cum .right x) =
++        lam k*(1+(Word.adjacent (-2) (d/lam k-2)).cum .right x)+(-d)
++      rw [N3_2.cum_adjacent_side _ _ _ (le_of_not_gt hneg),N3_2.cum_adjacent_side _ _ _ (le_of_not_gt hneg)]
++      simp [Side.select]
++      field_simp [hlam.ne'] <;> ring
++  simpa only [neg_neg] using field_shift_of_diffBy hDiff
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3RoundArcTransport.lean b/IGBlueprint/Lib/N5_3RoundArcTransport.lean
+new file mode 100644
+index 0000000..e0d857d
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3RoundArcTransport.lean
+@@ -0,0 +1,162 @@
++import IGBlueprint.Lib.N5_3RoundPocketLift
++import IGBlueprint.Lib.N5_3BankClock
++import IGBlueprint.Lib.N5_3LiftOrder
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N3_2 N6_6Region N4_2 N5_3LiftBase N5_3LiftArc N5_3LiftEdge
++
++def roundCurve (c : Curve) (t : ℝ) : ℂ := sphereRound (c.run t)
++
++theorem roundCurve_facts {c : Curve} (hc : c.Simple ∧ halfChord c) :
++    ContinuousOn (roundCurve c) (Icc 0 1) ∧ InjOn (roundCurve c) (Icc 0 1) ∧
++      roundCurve c 0 = -1 ∧ roundCurve c 1 = 1 ∧
++      ∀ t ∈ Icc (0 : ℝ) 1, ‖roundCurve c t‖ ≤ 1 := by
++  have h (t : ℝ) (_ : t ∈ Icc (0 : ℝ) 1) : c.run t ∈ closure half := hc.2.2.2 (N9_8.run_mem_trace c t)
++  refine ⟨sphereRound_cont.comp (N17_2Window.continuous_run c).continuousOn h,
++    sphereRound_inj.comp hc.1 h,?_,?_,?_⟩
++  · change sphereRound c.start = -1
++    rw [hc.2.1,sphereRound_zero]
++  · change sphereRound c.finish = 1
++    rw [hc.2.2.1,sphereRound_pole]
++  · intro t ht
++    have hz : roundCurve c t ∈ closedBall 0 1 := sphereRound_image_closed ▸ mem_image_of_mem _ (h t ht)
++    simpa only [mem_closedBall,dist_zero_right] using hz
++
++theorem roundCurve_re (c : Curve) (t : ℝ) : (roundCurve c t).re = 2*heightOf (c.run t)-1 := by
++  simp [roundCurve,sphereRound,heightOf,Complex.mul_re]
++  ring
++
++theorem sphereRound_shore_norm {s : Side} {z : Sph} (hz : z ∈ sideShore s) : ‖sphereRound z‖ = 1 := by
++  rcases shore_cases hz with rfl | ⟨x,_,rfl⟩
++  · rw [sphereRound_pole,norm_one]
++  · rw [show realPt x = pt (x : ℂ) from rfl,
++      sphereRound_pt _ (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (by simp))]
++    exact N4_5.norm_cayley_ofReal x
++
++def roundBank (c : Curve) (p : Pocket) (t : ℝ) : ℂ :=
++  sphereRound (InverseOn p.chart (closure half) (c.run t))
++
++private theorem roundBank_inv_spec {c : Curve} (hc : c.Simple) {p : Pocket} (hp : p.ofChord c)
++    {t : ℝ} (ht : t ∈ Icc p.first p.last) :
++    InverseOn p.chart (closure half) (c.run t) ∈ closure half ∧
++      p.chart (InverseOn p.chart (closure half) (c.run t)) = c.run t := by
++  have hcl := (run_mem hp hc (Icc_subset_Icc hp.1 hp.2.2.1 ht)).2 ht
++  rw [←N6_6Branch.closed_image hp] at hcl
++  exact N14_1.inverseOn_spec hcl
++
++theorem roundBank_facts {c : Curve} (hc : c.Simple) {p : Pocket} (hp : p.ofChord c) :
++    ContinuousOn (roundBank c p) (Icc p.first p.last) ∧
++    StrictMonoOn (fun t => (roundBank c p t).re) (Icc p.first p.last) ∧
++    roundBank c p p.first = -1 ∧ roundBank c p p.last = 1 ∧
++    MapsTo (roundBank c p) (Icc p.first p.last) (closedBall 0 1) ∧
++    EqOn (roundPocket p ∘ roundBank c p) (roundCurve c) (Icc p.first p.last) := by
++  have hK := fun t ht => roundBank_inv_spec hc hp (t := t) ht
++  have hI : ContinuousOn (InverseOn p.chart (closure half) ∘ c.run) (Icc p.first p.last) :=
++    (N6_6Branch.inverse_continuous hp).comp (N17_2Window.continuous_run c).continuousOn
++      (fun t ht => (run_mem hp hc (Icc_subset_Icc hp.1 hp.2.2.1 ht)).2 ht)
++  have hR (t : ℝ) : (roundBank c p t).re = 2*pocketBankHeight c p t-1 := by
++    simp [roundBank,sphereRound,pocketBankHeight,heightOf,Complex.mul_re]
++    ring
++  refine ⟨sphereRound_cont.comp hI (fun t ht => (hK t ht).1),?_,?_,?_,?_,?_⟩
++  · intro s hs t ht hst
++    change (roundBank c p s).re < (roundBank c p t).re
++    rw [hR,hR]
++    linarith [pocket_bank_height_mono hc hp hs ht hst]
++  · rw [roundBank,←hp.2.2.2.2.1.1.2.1,N6_6Branch.inverse_at hp N6_6.pt_zero_mem_closure_half,
++      sphereRound_zero]
++  · rw [roundBank,←hp.2.2.2.2.1.1.2.2,N6_6Branch.inverse_at hp N4_5.pole_mem_closure_half,
++      sphereRound_pole]
++  · intro t ht
++    rw [←sphereRound_image_closed]
++    exact mem_image_of_mem _ (hK t ht).1
++  · intro t ht
++    change sphereRound (p.chart (roundSphere (sphereRound (InverseOn p.chart (closure half) (c.run t))))) =
++      sphereRound (c.run t)
++    rw [roundSphere_at (hK t ht).1,(hK t ht).2]
++
++/-- The calibrated round inclusion transports the global secant lift to
++the holder bank with its principal source secants, at every ordered pair
++of actual points on the bank. -/
++theorem round_bank_secant_transport {c : Curve} (hc : c.Simple ∧ halfChord c) {p : Pocket}
++    (hp : p.ofChord c) {A : ℝ × ℝ → ℝ}
++    (hA : ContinuousOn A orderedTriangle) (hA' : ∀ q ∈ orderedTriangle, ArgOf (A q) (secant (roundCurve c) q))
++    (hA₀ : A (0,1) = 0) {B : ℂ × ℂ → ℝ}
++    (hB : ContinuousOn B (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1))
++    (hB' : ∀ q ∈ ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1, ArgOf (B q) (dd (roundPocket p) q.1 q.2))
++    (hBend : extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) B ((-1 : ℂ),1) =
++      arg (roundPocket p 1-roundPocket p (-1))) {s t : ℝ}
++    (hs : s ∈ Icc p.first p.last) (ht : t ∈ Icc p.first p.last) (hst : s < t) :
++    A (s,t) = arg (roundBank c p t-roundBank c p s) +
++      extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) B (roundBank c p s,roundBank c p t) := by
++  obtain ⟨hγ,hγi,h₀,h₁,hγD⟩ := roundCurve_facts hc
++  obtain ⟨hbank,hmono,hstart,hend,hbankD,hcomm⟩ := roundBank_facts hc.1 hp
++  let τ (u : ℝ) := p.first+(p.last-p.first)*u
++  have hτ (u : ℝ) (hu : u ∈ Icc 0 1) : τ u ∈ Icc p.first p.last := by
++    have hpos := sub_pos.mpr hp.2.1
++    exact ⟨by dsimp [τ]; linarith [mul_nonneg hpos.le hu.1],
++      by dsimp [τ]; nlinarith [mul_le_mul_of_nonneg_left hu.2 hpos.le]⟩
++  have hτm : StrictMono τ := by
++    intro s t hst
++    change p.first+(p.last-p.first)*s < p.first+(p.last-p.first)*t
++    linarith [mul_lt_mul_of_pos_left hst (sub_pos.mpr hp.2.1)]
++  have hτc : Continuous τ := by unfold τ; fun_prop
++  have hT (u : ℝ) (hu : u ∈ Icc 0 1) : τ u ∈ Icc 0 1 :=
++    Icc_subset_Icc hp.1 hp.2.2.1 (hτ u hu)
++  let γ := roundBank c p ∘ τ
++  let a := fun q : ℝ × ℝ => A (τ q.1,τ q.2)
++  let b := fun q : ℝ × ℝ => arg (secant γ q)
++  have hsrc : ContinuousOn γ (Icc 0 1) := hbank.comp hτc.continuousOn hτ
++  have hsrcmono : StrictMonoOn (fun t => (γ t).re) (Icc 0 1) :=
++    fun u hu v hv huv => hmono (hτ u hu) (hτ v hv) (hτm huv)
++  have hsrci : InjOn γ (Icc 0 1) := fun u hu v hv he => hsrcmono.injOn hu hv (congrArg Complex.re he)
++  have htria (q : ℝ × ℝ) (hq : q ∈ orderedTriangle) : (τ q.1,τ q.2) ∈ orderedTriangle :=
++    ⟨(hT _ ⟨hq.1,hq.2.1.le.trans hq.2.2⟩).1,hτm hq.2.1,(hT _ ⟨hq.1.trans hq.2.1.le,hq.2.2⟩).2⟩
++  have hac : ContinuousOn a orderedTriangle :=
++    hA.comp ((hτc.comp continuous_fst).prodMk (hτc.comp continuous_snd)).continuousOn htria
++  have ha' (q : ℝ × ℝ) (hq : q ∈ orderedTriangle) : ArgOf (a q) (secant (roundPocket p ∘ γ) q) := by
++    have h := hA' _ (htria q hq)
++    change ArgOf (a q) (roundPocket p (roundBank c p (τ q.2))-roundPocket p (roundBank c p (τ q.1)))
++    rw [show roundPocket p (roundBank c p (τ q.2)) = roundCurve c (τ q.2) from hcomm (hτ _ ⟨hq.1.trans hq.2.1.le,hq.2.2⟩),
++      show roundPocket p (roundBank c p (τ q.1)) = roundCurve c (τ q.1) from hcomm (hτ _ ⟨hq.1,hq.2.1.le.trans hq.2.2⟩)]
++    exact h
++  obtain ⟨hb,hb'⟩ := increasing_arc_principal hsrc hsrcmono
++  have hDcl : closure (ball (0:ℂ) 1) = closedBall (0:ℂ) 1 := closure_ball _ (by norm_num)
++  obtain ⟨hRd,hRi,_⟩ := roundPocket_facts hp
++  have hτ₀ : τ 0 = p.first := by simp [τ]
++  have hτ₁ : τ 1 = p.last := by dsimp [τ]; ring
++  have hendpair : A (p.first,p.last) = arg (roundCurve c p.last-roundCurve c p.first) := by
++    have hcontact := side_contacts hp rfl
++    refine principal_from_boundary hγ hγi h₀ h₁ hγD hA hA' hA₀
++      ⟨hp.1,hp.2.1.trans_le hp.2.2.1⟩ ⟨hp.2.1,hp.2.2.1⟩
++      (sphereRound_shore_norm hcontact.1.2) ?_
++    rw [roundCurve_re,roundCurve_re]
++    have h := side_contact_order hc hcontact.1 hcontact.2 hp.2.1
++    change heightOf (c.run p.first) < heightOf (c.run p.last) at h
++    linarith
++  have hpin : a (0,1) = b (0,1) +
++      extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) B (γ 0,γ 1) := by
++    unfold a b γ secant
++    simp only [Function.comp_apply,hτ₀,hτ₁,hstart,hend]
++    rw [hendpair,hBend,roundPocket_ends hp |>.1,roundPocket_ends hp |>.2]
++    have he : arg ((1:ℂ)-(-1))=0 := by rw [show (1:ℂ)-(-1)=((2:ℝ):ℂ) by norm_num,Complex.arg_ofReal_of_nonneg (by norm_num)]
++    rw [he,zero_add]
++    rfl
++  have he := secant_transport_chart (convex_ball (0:ℂ) 1) isOpen_ball
++    (roundPocket_differentiable hp) (hDcl.symm ▸ hRd) (hDcl.symm ▸ hRi) hB hB'
++    hsrc (fun u hu => hDcl.symm ▸ hbankD (hτ u hu)) hsrci hb hac hb' ha'
++    (show ((0:ℝ),1) ∈ orderedTriangle from ⟨le_rfl,zero_lt_one,le_rfl⟩) hpin
++  let u := (s-p.first)/(p.last-p.first)
++  let v := (t-p.first)/(p.last-p.first)
++  have hpos := sub_pos.mpr hp.2.1
++  have hu : u ∈ Icc (0:ℝ) 1 := ⟨div_nonneg (sub_nonneg.mpr hs.1) hpos.le,(div_le_one hpos).2 (by linarith [hs.2])⟩
++  have hv : v ∈ Icc (0:ℝ) 1 := ⟨div_nonneg (sub_nonneg.mpr ht.1) hpos.le,(div_le_one hpos).2 (by linarith [ht.2])⟩
++  have huv : u < v := (div_lt_div_iff_of_pos_right hpos).2 (sub_lt_sub_right hst _)
++  have heU : τ u = s := by dsimp [τ,u]; field_simp [hpos.ne']; ring
++  have heV : τ v = t := by dsimp [τ,v]; field_simp [hpos.ne']; ring
++  have h := he (show (u,v) ∈ orderedTriangle from ⟨hu.1,huv,hv.2⟩)
++  simpa only [a,b,γ,secant,Function.comp_apply,heU,heV] using h
++
++end IGBlueprint.Lib.N5_3
+diff --git a/IGBlueprint/Lib/N5_3RoundPocketLift.lean b/IGBlueprint/Lib/N5_3RoundPocketLift.lean
+new file mode 100644
+index 0000000..1ff7ef2
+--- /dev/null
++++ b/IGBlueprint/Lib/N5_3RoundPocketLift.lean
+@@ -0,0 +1,186 @@
++import IGBlueprint.Lib.N5_3RoundPocket
++import IGBlueprint.Lib.N5_3PocketGenuineLift
++import IGBlueprint.Lib.N5_3LiftEndPair
++import IGBlueprint.Lib.N5_3LiftArc
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex Metric
++namespace IGBlueprint.Lib.N5_3
++open IGBlueprint N4_2 N5_3LiftDivide N5_3LiftTransport N5_3LiftRoundBase N5_3LiftEndPair N5_3LiftComposition
++open QuantumZipper.CA (cayley cayleyInv)
++
++private theorem roundPocket_real {c : Curve} {p : Pocket} (hp : p.ofChord c)
++    {x : ℝ} (hx : x ∈ p.side.ray) :
++    roundPocket p (cayley x) = cayley (localCoord p.chart x) := by
++  have hne := QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (z := (x : ℂ)) (by simp)
++  rw [←sphereRound_pt _ hne,roundPocket]
++  have hz : pt (x : ℂ) ∈ closure half := N9_8.realPt_mem_closure_half x
++  rw [roundSphere_at hz]
++  change sphereRound (p.chart (realPt x)) = cayley (value (p.chart (realPt x)))
++  rw [(N4_5ZE.base_pt hp hx).1]
++  exact sphereRound_pt _ (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (by simp))
++
++theorem roundPocket_differentiable {c : Curve} {p : Pocket} (hp : p.ofChord c) :
++    DifferentiableOn ℂ (roundPocket p) (ball (0 : ℂ) 1) := by
++  obtain ⟨hfd,hfm,_,_,_⟩ := N4_5J.pocket_facts hp
++  have h := (roundPocket_facts hp).2.2
++  refine DifferentiableOn.congr ?_ h
++  intro z hz
++  have hne : z ≠ 1 := fun h => by simpa [h] using hz
++  have hci := QuantumZipper.CA.differentiableAt_cayleyInv hne
++  have hw := QuantumZipper.CA.cayleyInv_mem_H hz
++  have hf := hfd.differentiableAt (N1_1.isOpen_H.mem_nhds hw)
++  have hco := QuantumZipper.CA.differentiableAt_cayley
++    (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg ((hfm hw).le))
++  have h₁ : DifferentiableAt ℂ (localCoord p.chart ∘ cayleyInv) z := hf.comp z hci
++  have h₂ : DifferentiableAt ℂ (cayley ∘ (localCoord p.chart ∘ cayleyInv)) z := hco.comp z h₁
++  exact h₂.differentiableWithinAt
++
++theorem roundPocket_ends {c : Curve} {p : Pocket} (hp : p.ofChord c) :
++    roundPocket p (-1) = sphereRound (c.run p.first) ∧
++      roundPocket p 1 = sphereRound (c.run p.last) := by
++  constructor
++  · rw [←sphereRound_zero,roundPocket,roundSphere_at N6_6.pt_zero_mem_closure_half,hp.2.2.2.2.1.1.2.1]
++  · rw [←sphereRound_pole,roundPocket,roundSphere_at N4_5.pole_mem_closure_half,hp.2.2.2.2.1.1.2.2]
++
++theorem roundPocket_ends_real_order {c : Curve} (hc : c.Simple ∧ halfChord c)
++    {p : Pocket} (hp : p.ofChord c) :
++    0 < (roundPocket p 1-roundPocket p (-1)).re := by
++  obtain ⟨hf,hl⟩ := roundPocket_ends hp
++  rw [hf,hl]
++  have h := side_contact_order hc (side_contacts hp rfl).1 (side_contacts hp rfl).2 hp.2.1
++  change N3_2.heightOf (c.run p.first) < N3_2.heightOf (c.run p.last) at h
++  have hR (z : Sph) : (sphereRound z).re = 2*N3_2.heightOf z-1 := by
++    simp [sphereRound,N3_2.heightOf,Complex.mul_re]
++    ring
++  rw [sub_re,hR,hR]
++  linarith
++
++/-- The actual calibrated chart in round coordinates transports the
++principal end-pair secant. Its diagonal is the half-plane lift with
++the explicit Cayley corrections. -/
++theorem actual_round_pocket_lift {c : Curve} (hc : c.Simple ∧ halfChord c)
++    {p : Pocket} (hp : p.ofChord c) :
++    ∃ B : ℂ × ℂ → ℝ, ContinuousOn B (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) ∧
++      (∀ z ∈ ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1, ArgOf (B z) (dd (roundPocket p) z.1 z.2)) ∧
++      extendFrom (ball (0 : ℂ) 1 ×ˢ ball (0 : ℂ) 1) B ((-1 : ℂ),1) =
++        arg (roundPocket p 1-roundPocket p (-1)) ∧
++      ∀ z ∈ H, B (cayley z,cayley z) =
++        cayleyCorrection (localCoord p.chart z) (localCoord p.chart z) +
++        p.arg z - cayleyCorrection z z := by
++  let D := ball (0 : ℂ) 1
++  let f := localCoord p.chart
++  obtain ⟨b,hb,hb',hdiag,hbase⟩ := actual_pocket_dd_lift hc hp
++  obtain ⟨hfd,hfm,hfi,_,_⟩ := N4_5J.pocket_facts hp
++  obtain ⟨hfc,hfic⟩ := pocket_coord_closed hc hp
++  obtain ⟨B,hB,hB',hBformula⟩ := N5_3LiftRoundChart.exists_round_dd_lift hfd hfm hfi hb hb'
++  obtain ⟨hRc,hRi,hReq⟩ := roundPocket_facts hp
++  have hRd := roundPocket_differentiable hp
++  have hD : Convex ℝ D := convex_ball _ _
++  have hDo : IsOpen D := isOpen_ball
++  have hcl : closure D = closedBall (0 : ℂ) 1 := closure_ball _ (by norm_num)
++  have hBarg (z : ℂ × ℂ) (hz : z ∈ D ×ˢ D) : ArgOf (B z) (dd (roundPocket p) z.1 z.2) := by
++    rw [dd_eq_of_eqOn hDo hReq z hz]
++    exact hB' z hz
++  refine ⟨B,hB,hBarg,?_,?_⟩
++  · let σ := p.side.sign
++    have hσ : σ ≠ 0 := by
++      have he := N6_6.sign_mul_self p.side
++      change σ*σ = 1 at he
++      intro h
++      rw [h,zero_mul] at he
++      norm_num at he
++    let S : Set (ℂ × ℂ) := {z | ∃ r t : ℝ, 0 < r ∧ r < t ∧
++      z = (cayley ((σ*r : ℝ) : ℂ),cayley ((σ*t : ℝ) : ℂ))}
++    have hS : S ⊆ distinctClosurePairs D := by
++      rintro _ ⟨r,t,hr,hrt,rfl⟩
++      have hs₁ : (σ*r : ℝ) ∈ p.side.ray := by change 0 < σ*(σ*r); rw [←mul_assoc,N6_6.sign_mul_self]; simpa
++      have hs₂ : (σ*t : ℝ) ∈ p.side.ray := by change 0 < σ*(σ*t); rw [←mul_assoc,N6_6.sign_mul_self]; simpa using hr.trans hrt
++      have hne : σ*r ≠ σ*t := fun he => hrt.ne (mul_left_cancel₀ hσ he)
++      have h₁ : cayley ((σ*r : ℝ) : ℂ) ∈ closure D := by
++        rw [hcl,←sphereRound_image_closed,←sphereRound_pt _ (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (by simp))]
++        exact mem_image_of_mem _ (N9_8.realPt_mem_closure_half _)
++      have h₂ : cayley ((σ*t : ℝ) : ℂ) ∈ closure D := by
++        rw [hcl,←sphereRound_image_closed,←sphereRound_pt _ (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (by simp))]
++        exact mem_image_of_mem _ (N9_8.realPt_mem_closure_half _)
++      refine ⟨h₁,h₂,?_⟩
++      intro he
++      apply hne
++      have hzr : pt ((σ*r : ℝ) : ℂ) ∈ closure half := N9_8.realPt_mem_closure_half _
++      have hzt : pt ((σ*t : ℝ) : ℂ) ∈ closure half := N9_8.realPt_mem_closure_half _
++      rw [←sphereRound_pt _ (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (by simp)),
++        ←sphereRound_pt _ (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg (by simp))] at he
++      exact Complex.ofReal_injective (OnePoint.coe_injective (sphereRound_inj hzr hzt he))
++    have hbasePair (z : ℂ × ℂ) (hz : z ∈ S) :
++        extendFrom (D ×ˢ D) B z =
++          arg (roundPocket p z.2-roundPocket p z.1)-arg (z.2-z.1) := by
++      obtain ⟨r,t,hr,hrt,rfl⟩ := hz
++      let x := σ*r
++      let y := σ*t
++      have hx : x ∈ p.side.ray := by change 0 < σ*(σ*r); rw [←mul_assoc,N6_6.sign_mul_self]; simpa
++      have hy : y ∈ p.side.ray := by change 0 < σ*(σ*t); rw [←mul_assoc,N6_6.sign_mul_self]; simpa using hr.trans hrt
++      have hne : x ≠ y := fun he => hrt.ne (mul_left_cancel₀ hσ he)
++      have hxH : (x : ℂ) ∈ closure H := by change (x : ℂ) ∈ closure {z : ℂ | 0 < z.im}; rw [Complex.closure_setOfPred_lt_im 0]; simp
++      have hyH : (y : ℂ) ∈ closure H := by change (y : ℂ) ∈ closure {z : ℂ | 0 < z.im}; rw [Complex.closure_setOfPred_lt_im 0]; simp
++      obtain ⟨a,_,ha⟩ := dd_boundary_limit InteractingSLE.convex_H N1_1.isOpen_H hfd hfc hb hb' hxH hyH
++        (by exact_mod_cast hne) (fun h => hne (Complex.ofReal_injective (hfic hxH hyH h)))
++      have hcl' : ((x : ℂ),(y : ℂ)) ∈ closure (H ×ˢ H) := by rw [closure_prod_eq]; exact ⟨hxH,hyH⟩
++      have he := extendFrom_eq hcl' ha
++      rw [hbase hx hy hne] at he
++      rw [←he] at ha
++      have hfx : f x = (p.atReal x : ℂ) := by
++        change value (p.chart (realPt x)) = _
++        rw [(N4_5ZE.base_pt hp hx).1]
++        rfl
++      have hfy : f y = (p.atReal y : ℂ) := by
++        change value (p.chart (realPt y)) = _
++        rw [(N4_5ZE.base_pt hp hy).1]
++        rfl
++      have hlim := round_dd_boundary_limit ((hfc _ hxH).mono subset_closure) ((hfc _ hyH).mono subset_closure)
++        (show (f x).im = 0 by rw [hfx]; simp) (show (f y).im = 0 by rw [hfy]; simp) ha hBformula
++      have hz' : (cayley (x : ℂ),cayley (y : ℂ)) ∈ distinctClosurePairs D :=
++        hS ⟨r,t,hr,hrt,rfl⟩
++      have hzcl : (cayley (x : ℂ),cayley (y : ℂ)) ∈ closure (D ×ˢ D) := by
++        rw [closure_prod_eq]; exact ⟨hz'.1,hz'.2.1⟩
++      have hArg := extendFrom_eq hzcl hlim
++      change extendFrom (D ×ˢ D) B (cayley (x : ℂ),cayley (y : ℂ)) =
++        cayleyCorrection (f x) (f y)-cayleyCorrection x y at hArg
++      rw [hfx,hfy] at hArg
++      have hmono := pocket_atReal_strictMono hp
++      have hreadx := (N4_5ZE.base_pt hp hx).2
++      have hready := (N4_5ZE.base_pt hp hy).2
++      have hcases : (0 ≤ x ∧ x < y ∧ 0 ≤ p.atReal x ∧ p.atReal x < p.atReal y) ∨
++          (x ≤ 0 ∧ y < x ∧ p.atReal x ≤ 0 ∧ p.atReal y < p.atReal x) := by
++        cases hs : p.side
++        · right
++          have hxy : y < x := by simp [x,y,σ,hs,Side.sign]; linarith
++          have hxr : p.atReal x ≤ 0 := by
++            change 0 < p.side.sign*p.atReal x at hreadx
++            rw [hs] at hreadx
++            norm_num [Side.sign] at hreadx
++            linarith
++          exact ⟨by simp [x,σ,hs,Side.sign,hr.le],hxy,hxr,hmono hy hx hxy⟩
++        · left
++          have hxy : x < y := by simpa [x,y,σ,hs,Side.sign] using hrt
++          have hxr : 0 ≤ p.atReal x := by
++            change 0 < p.side.sign*p.atReal x at hreadx
++            rw [hs] at hreadx
++            norm_num [Side.sign] at hreadx
++            linarith
++          exact ⟨by simp [x,σ,hs,Side.sign,hr.le],hxy,hxr,hmono hx hy hxy⟩
++      change extendFrom (D ×ˢ D) B (cayley (x : ℂ),cayley (y : ℂ)) = _
++      rw [hArg,principal_difference_of_corrections hcases,←hfx,←hfy,←roundPocket_real hp hx,←roundPocket_real hp hy]
++    have hEnd : (((-1 : ℂ),1) : ℂ × ℂ) ∈ distinctClosurePairs D := by rw [distinctClosurePairs,hcl]; norm_num
++    have hclS : (((-1 : ℂ),1) : ℂ × ℂ) ∈ closure S :=
++      round_ray_end_pair_mem_closure (σ := σ) (by dsimp [σ]; cases p.side <;> norm_num [Side.sign])
++    have hcal := boundary_end_pair_calibration hD hDo hRd (hcl.symm ▸ hRc) (hcl.symm ▸ hRi)
++      hB hBarg hS hEnd hclS (by norm_num) (roundPocket_ends_real_order hc hp) hbasePair
++    have harg : Complex.arg ((1 : ℂ)-(-1)) = 0 := by rw [show (1 : ℂ)-(-1) = ((2:ℝ):ℂ) by norm_num,Complex.arg_ofReal_of_nonneg (by norm_num)]
++    rw [harg,sub_zero] at hcal
++    exact hcal
++  · intro z hz
++    rw [hBformula _ ⟨QuantumZipper.CA.cayley_mem_ball hz,QuantumZipper.CA.cayley_mem_ball hz⟩,
++      QuantumZipper.CA.cayleyInv_cayley (QuantumZipper.CA.add_I_ne_zero_of_im_nonneg hz.le),hdiag z hz]
++
++end IGBlueprint.Lib.N5_3

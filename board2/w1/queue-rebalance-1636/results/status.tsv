@@ -1,0 +1,9 @@
+ActualGroup	FAIL
+Build-N22_1ForwardAbsoluteExit	FAIL
+Build-N22_1ReverseExitGiven	PASS
+Audit-N22_1ReverseExitGiven	PASS
+Build-N22_1ProperFieldMarginal	FAIL
+Build-N22_1AbsoluteCenterMarginal	PASS
+Audit-N22_1AbsoluteCenterMarginal	PASS
+N22_1AbsoluteGraphFinalDraft	PASS
+N22_1ReverseAbsoluteExitDraft	FAIL

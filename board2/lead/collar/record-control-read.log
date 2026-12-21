@@ -1,0 +1,44 @@
+lq: slot 1 08:50Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordControlReadTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordControlReadTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-085022-584307-lean.log
+../../board2/lead/collar/RecordControlReadTrial.lean:46:4: error: Type mismatch: After simplification, term
+  hD
+ has type
+  StoppedScalarRead F σ
+    (clampRead σ fun u ω => (deriv (canonicalChart a K (fun t => w t ω) u.toNNReal) ↑(w u.toNNReal ω)).re)
+but is expected to have type
+../../board2/lead/collar/RecordControlReadTrial.lean:48:4: error: Type mismatch: After simplification, term
+  hE
+ has type
+  StoppedScalarRead F σ
+    (clampRead σ fun u ω => (deriv (deriv (canonicalChart a K (fun t => w t ω) u.toNNReal)) ↑(w u.toNNReal ω)).re)
+but is expected to have type
+../../board2/lead/collar/RecordControlReadTrial.lean:50:4: error: Type mismatch: After simplification, term
+  hU
+ has type
+  StoppedScalarRead F σ (clampRead σ fun u ω => (canonicalChart a K (fun t => w t ω) u.toNNReal ↑(w u.toNNReal ω)).re)
+but is expected to have type
+  StoppedScalarRead F σ fun t ω => (canonicalChart a K (fun x => w x ω) (min t (σ ω)) ↑(w (min t (σ ω)) ω)).re
+../../board2/lead/collar/RecordControlReadTrial.lean:52:4: error: Type mismatch: After simplification, term
+  hV i
+ has type
+  StoppedScalarRead F σ
+    (clampRead σ fun u ω =>
+      (canonicalChart a K (fun t => w t ω) u.toNNReal
+../../board2/lead/collar/RecordControlReadTrial.lean:55:4: error: Type mismatch: After simplification, term
+  hC
+ has type
+  StoppedScalarRead F σ
+    (clampRead σ fun u ω =>
+      chartDrift q (Sum.elim (ρL ∘ ⇑eL) (ρR ∘ ⇑eR)) (canonicalChart a K (fun t => w t ω) u.toNNReal) (↑(w u.toNNReal ω))
+../../board2/lead/collar/RecordControlReadTrial.lean:64:4: error: Type mismatch: After simplification, term
+  stopped_imageInnovation hUr hVr q b
+ has type
+  StoppedScalarRead F σ
+    (imageInnovation q (Sum.elim (ρL ∘ ⇑eL) (ρR ∘ ⇑eR)) (fun t ω => recordImageValue a K (fun x => w x ω) (min t (σ ω)))
+      fun i t ω => recordImageMark a K xL xR eL eR (fun x => w x ω) (min t (σ ω)) i)
+../../board2/lead/collar/RecordControlReadTrial.lean:111:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  StoppedScalarRead F σ (clampRead σ fun t => Z t.toNNReal)
+but is expected to have type
+  StoppedScalarRead F σ fun t ω => Z (min t (σ ω)) ω

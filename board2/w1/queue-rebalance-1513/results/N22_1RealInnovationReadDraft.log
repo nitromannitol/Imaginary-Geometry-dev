@@ -1,0 +1,16 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1RealInnovationReadDraft.lean:21:2: error: Tactic `apply` failed: failed to assign synthesized instance
+
+Ω : Type
+mΩ : MeasurableSpace Ω
+G : Filtration ℝ≥0 mΩ
+B : ℝ≥0 → Ω → ℝ
+hB : ∀ (x : Ω), Continuous fun x_1 => B x_1 x
+s t : ℝ≥0
+hst : s ≤ t
+X : ℝ≥0 → Ω → ℝ := fun u x => B (min (s + u) t) x - B s x
+hX : ∀ (x : Ω), Continuous fun x_1 => X x_1 x :=
+  fun x =>
+    Continuous.sub
+      (Continuous.comp (hB x) (Continuous.min (Continuous.add continuous_const continuous_id) continuous_const))
+      continuous_const
+⊢ Measurable (toCPath X hX)

@@ -1,0 +1,3 @@
+'IGBlueprint.Lib.N62_4.sector_contains_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.excursion_pocket_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.closed_far_pocket_in_sector' depends on axioms: [propext, Classical.choice, Quot.sound]

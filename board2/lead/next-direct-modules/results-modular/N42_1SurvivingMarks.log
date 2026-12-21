@@ -1,0 +1,35 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/next-direct-modules/trial-root/IGBlueprint/Lib/N42_1SurvivingMarks.lean:57:4: error: linarith failed to find a contradiction
+case inr.inl.h1
+q : ℝ
+w : Word
+a : Stage
+β : ℝ≥0 → ℝ
+hw : w.ordered
+hf : a.frozen w
+hp : IsIntegratedSLEPath q w.xL w.xR w.ρL w.ρR a.W (fun i => a.left w i) (fun j => a.right w j) β a.life
+T : ℝ≥0
+hT : 0 < T
+hTl : ↑T ≤ a.life
+u : ℝ → ℂ
+W : ℝ → ℝ := a.realDriver
+hW : Continuous a.W
+hWc : Continuous W
+h0 : W 0 = 0
+hL :
+  ∀ (i : Fin (List.length w.left)),
+    EqOn (a.left w i) (fun t => -rightImg (fun s => -Ito.rpath a.W s) (-w.xL i) ↑t) (Icc 0 T)
+hR : ∀ (i : Fin (List.length w.right)), EqOn (a.right w i) (fun t => rightImg (Ito.rpath a.W) (w.xR i) ↑t) (Icc 0 T)
+i : Fin (List.length w.left)
+hu : IsForwardSol a.realDriver (↑(w.xL i)) (↑T) u
+hx0 : w.xL i ≠ 0
+hmap : fwdMap W ↑T ↑(w.xL i) = u ↑T
+hr : a.left w i T = -rightImg (fun r => -W r) (-w.xL i) ↑T
+hxneg : w.xL i < W 0
+hpos : (fun r => -W r) 0 < -w.xL i
+halive : Alive (-W) (-w.xL i) ↑T
+h : (u ↑T).re = -cflow (fun s => -W s) (-w.xL i) ↑T
+hWT : W ↑T = a.W T
+a✝ : -((-W) ↑T + cflow (-W) (-w.xL i) ↑T) - a.W T < (u ↑T).re
+⊢ False
+failed
+'IGBlueprint.Lib.N42_1SurvivingMarks.marked_image' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

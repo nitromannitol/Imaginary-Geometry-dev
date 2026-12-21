@@ -1,0 +1,18 @@
+lq: slot 1 03:14Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1LocalTube.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1LocalTube.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-031412-3966333-lean.log
+../../board2/lead/collar/N4_1LocalTube.lean:12:51: error(lean.unknownIdentifier): Unknown identifier `ℂ`
+
+Note: It is not possible to treat `ℂ` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1LocalTube.lean:12:51: error(lean.unknownIdentifier): Unknown identifier `ℂ`
+
+Note: It is not possible to treat `ℂ` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1LocalTube.lean:12:51: error(lean.unknownIdentifier): Unknown identifier `ℂ`
+
+Note: It is not possible to treat `ℂ` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1LocalTube.lean:13:27: error(lean.unknownIdentifier): Unknown identifier `ℂ`
+
+Note: It is not possible to treat `ℂ` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+../../board2/lead/collar/N4_1LocalTube.lean:13:31: error(lean.unknownIdentifier): Unknown identifier `ℂ`
+
+Note: It is not possible to treat `ℂ` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+'IGBlueprint.Lib.N4_1.mapsTo_local_tube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

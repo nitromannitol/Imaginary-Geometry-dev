@@ -1,0 +1,87 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1SampleClosed.lean:117:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1SampleClosed.lean:122:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/post-q006-retry2/trial-root/IGBlueprint/Lib/N42_1SampleClosed.lean:152:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (w.field k)[f | MeasurableSpace.comap Z Prod.instMeasurableSpace] (h ω)
+in the target expression
+  (Measure.map h P)[f | MeasurableSpace.comap Z Prod.instMeasurableSpace] (h ω) = A (h ω)
+
+k : ℝ
+hk : ordinary k
+w : Word
+hw : w.ready
+test : Stage → ℝ≥0∞
+htest : Measurable test
+hRule : ∀ (a b : Stage) (t : ℝ≥0), a.readAt t = b.readAt t → (test a ≤ ↑t ↔ test b ≤ ↑t)
+e : Experiment
+X : e.space → Stage
+h : e.space → HField
+hpair : AEMeasurable (fun ω => (X ω, h ω)) e.law
+hlaw : Measure.map (fun ω => (X ω, h ω)) e.law = coupled k w
+hmX : Measurable X
+hfg : ∀ᵐ (ω : e.space) ∂e.law, (X ω).frozen w ∧ (X ω).generated
+F : Filtration ℝ≥0 e.sigma
+B : ℝ≥0 → e.space → ℝ
+hC : SignedCoupling k w e.law F X B h
+P : Measure e.space := e.law
+this✝ : IsProbabilityMeasure P
+hh : Measurable h
+hfield : Measure.map h P = w.field k
+this : IsProbabilityMeasure (w.field k)
+R : e.space → Event
+hR : Measurable R
+hcanonical : ∀ (ω : e.space), encode (stage (R ω)) = (R ω).1
+hRread :
+  ∀ᵐ (ω : e.space) ∂e.law,
+    (stage (R ω) =
+        if (fun ω => min (test (X ω)) (X ω).life) ω = ∞ then X ω
+        else RootData.stopped (X ω) ((fun ω => min (test (X ω)) (X ω).life) ω).toNNReal) ∧
+      (R ω).2.1 = decide ((X ω).life ≤ test (X ω)) ∧ (R ω).2.2 = decide (test (X ω) ≤ (X ω).life)
+M : e.space → HField
+hM : Measurable M
+hχ :
+  ∀ (φ : HTest),
+    e.law[fun ω => cis ((h ω) φ) | observed R] =ᵐ[e.law] fun ω =>
+      charGaussian ((M ω) φ) (greenCov ↑(N4_5K.offTr (curve (R ω))) ⇑φ ⇑φ)
+hH : ∀ᵐ (ω : e.space) ∂e.law, IsHarmonicDistOn (M ω) ↑(N4_5K.offTr (curve (R ω)))
+M₀ : Event → HField
+hM₀ : Measurable M₀
+hMf : M = M₀ ∘ R
+Z : HField → Event := event k w test
+hZ : Measurable Z
+hXsample : ∀ᵐ (ω : e.space) ∂e.law, sample k w (h ω) = X ω
+hRZ : ∀ᵐ (ω : e.space) ∂e.law, R ω = event k w test (h ω)
+hMm : Measurable (M₀ ∘ Z)
+φ : Test hWin
+f : HField → ℂ := fun g => cis (g φ)
+hf : Measurable f
+hfi : Integrable f (w.field k)
+htr :
+  P[fun p => f (h p) | MeasurableSpace.comap R Prod.instMeasurableSpace] =ᵐ[P] fun p =>
+    (w.field k)[f | MeasurableSpace.comap Z Prod.instMeasurableSpace] (h p)
+A : HField → ℂ := fun g => charGaussian ((M₀ (Z g)) φ) (greenCov ↑(N4_5K.offTr (curve (Z g))) ⇑φ ⇑φ)
+hAm : Measurable A
+ω : e.space
+ht :
+  P[fun p => f (h p) | MeasurableSpace.comap R Prod.instMeasurableSpace] ω =
+    (w.field k)[f | MeasurableSpace.comap Z Prod.instMeasurableSpace] (h ω)
+hc : e.law[fun ω => cis ((h ω) φ) | observed R] ω = charGaussian ((M ω) φ) (greenCov ↑(N4_5K.offTr (curve (R ω))) ⇑φ ⇑φ)
+hr : R ω = event k w test (h ω)
+⊢ (Measure.map h P)[f | MeasurableSpace.comap Z Prod.instMeasurableSpace] (h ω) = A (h ω)
+'IGBlueprint.Lib.N42_1SampleClosed.sampled_closed_mean' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

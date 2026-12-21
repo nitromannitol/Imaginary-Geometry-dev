@@ -1,0 +1,5 @@
+import IGBlueprint.Lib.N59_2BoundaryFiberAnalytic
+import IGBlueprint.Lib.N59_2CompositionIntegral
+#print axioms IGBlueprint.Lib.N59_2.no_constant_boundary_interval
+#print axioms IGBlueprint.Lib.N59_2.iterated_fderiv_sq_integrable
+#print axioms IGBlueprint.Lib.N59_2.weighted_comp_integral_le

@@ -1,0 +1,17 @@
+
+Number of files: 32,817 (reg: 32,656, dir: 161)
+Number of created files: 32,816 (reg: 32,656, dir: 160)
+Number of deleted files: 0
+Number of regular files transferred: 32,656
+Total file size: 62,513,091 bytes
+Total transferred file size: 62,513,091 bytes
+Literal data: 62,513,091 bytes
+Matched data: 0 bytes
+File list size: 1,114,042
+File list generation time: 0.001 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 65,020,762
+Total bytes received: 621,515
+
+sent 65,020,762 bytes  received 621,515 bytes  26,256,910.80 bytes/sec
+total size is 62,513,091  speedup is 0.95

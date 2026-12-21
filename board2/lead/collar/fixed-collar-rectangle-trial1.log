@@ -1,0 +1,14 @@
+lq: slot 3 03:13Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1FixedCollarRectangle.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1FixedCollarRectangle.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-031304-3963430-lean.log
+../../board2/lead/collar/N4_1FixedCollarRectangle.lean:23:27: error: Tactic `assumption` failed
+
+J : Set ℝ
+L R : ℝ → ℝ
+hL : ContinuousOn L J
+hR : ContinuousOn R J
+../../board2/lead/collar/N4_1FixedCollarRectangle.lean:24:27: error: Tactic `assumption` failed
+
+J : Set ℝ
+L R : ℝ → ℝ
+hL : ContinuousOn L J
+hR : ContinuousOn R J

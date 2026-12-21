@@ -1,0 +1,250 @@
+commit b0adc8636bb8dba6480ab9a5840a9111333185d1
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 08:20:59 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 08:20:59 2026 -0500
+
+    Prove exact reciprocal deck transport and closed crosscut face separation.
+
+diff --git a/IGBlueprint/Lib/N59_2CoverValue.lean b/IGBlueprint/Lib/N59_2CoverValue.lean
+new file mode 100644
+index 0000000..c4e8f5b
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2CoverValue.lean
+@@ -0,0 +1,35 @@
++import IGBlueprint.Lib.N59_2CoverArgument
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex ComplexConjugate
++namespace IGBlueprint.Lib.N59_2
++
++theorem cover_disk_value_ne_one (u : ℂ) {z : ℂ} (hz : z∈H) : cis (2*u.arg)*exp (-I/z)≠1 := by
++  intro he
++  have hn : ‖cis (2*u.arg)*exp (-I/z)‖<1 := by
++    rw [norm_mul, cis, Complex.norm_exp_ofReal_mul_I,one_mul]
++    exact cover_exp_small hz
++  rw [he,norm_one] at hn
++  exact (lt_irrefl _ hn)
++
++/-- The outgoing chart of the interior seed on the nonzero sheet is finite. -/
++theorem outward_disk_cover_value {u z : ℂ} (hu : u∈H) (hz : z∈H) :
++    value (exchange (pt ((u-(cis (2*u.arg)*exp (-I/z))*conj u)/(1-cis (2*u.arg)*exp (-I/z))))) =
++      (cis (2*u.arg)*exp (-I/z)-1)/(u*(1-exp (-I/z))) := by
++  have hU : u≠0 := fun e => by simpa [e,H,QuantumZipper.H] using hu
++  let w := cis (2*u.arg)*exp (-I/z)
++  have hW : w≠1 := cover_disk_value_ne_one u hz
++  have he : u-w*conj u=u*(1-exp (-I/z)) := by
++    dsimp [w]
++    rw [cover_cis_ratio hU]
++    field_simp [show conj u≠0 from star_ne_zero.mpr hU] <;> ring
++  have hN : u-w*conj u≠0 := by rw [he]; exact mul_ne_zero hU (cover_exp_ne hz)
++  have hD : 1-w≠0 := sub_ne_zero.2 (Ne.symm hW)
++  change value (exchange (pt ((u-w*conj u)/(1-w))))=(w-1)/(u*(1-exp (-I/z)))
++  unfold exchange invert dilation
++  simp only [Function.comp_apply,pt,OnePoint.elim_some,if_neg (div_ne_zero hN hD),atInfinity,OnePoint.map_some,value,OnePoint.elim_some,id_eq,ofReal_neg,ofReal_one,neg_one_mul]
++  rw [he]
++  field_simp [hU,cover_exp_ne hz,hD] <;> ring
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2DeckArgument.lean b/IGBlueprint/Lib/N59_2DeckArgument.lean
+new file mode 100644
+index 0000000..1e3f4e8
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2DeckArgument.lean
+@@ -0,0 +1,87 @@
++import IGBlueprint.Lib.N5_3LiftDivide
++import IGBlueprint.Lib.N5_3LiftEdge
++
++set_option autoImplicit false
++noncomputable section
++open Set Topology Complex
++namespace IGBlueprint.Lib.N59_2
++open N4_2 N5_3LiftDivide N5_3LiftEdge
++
++theorem real_fractional_den_ne (t : ℝ) {z : ℂ} (hz : z∈H) : 1-(t:ℂ)*z≠0 := by
++  intro h
++  have him := congrArg Complex.im h
++  simp only [sub_im,one_im,mul_im,ofReal_re,ofReal_im,zero_mul,add_zero,zero_sub,zero_im,neg_eq_zero] at him
++  have ht : t=0 := (mul_eq_zero.1 him).resolve_right (ne_of_gt (show 0<z.im from hz))
++  simp [ht] at h
++
++theorem real_fractional_mem_H (t : ℝ) {z : ℂ} (hz : z∈H) : z/(1-(t:ℂ)*z)∈H := by
++  change 0<(z/(1-(t:ℂ)*z)).im
++  rw [div_im,← sub_div]
++  have he : z.im*(1-(t:ℂ)*z).re-z.re*(1-(t:ℂ)*z).im=z.im := by
++    simp only [sub_re,one_re,mul_re,ofReal_re,ofReal_im,zero_mul,sub_zero,sub_im,one_im,mul_im,add_zero,zero_sub]
++    ring
++  rw [he]
++  exact div_pos (show 0<z.im from hz) (normSq_pos.mpr (real_fractional_den_ne t hz))
++
++/-- The real fractional shift preserves the exact argument identity on the upper half-plane. -/
++theorem real_fractional_arg (t : ℝ) {z : ℂ} (hz : z∈H) :
++    (z/(1-(t:ℂ)*z)).arg=z.arg-(1-(t:ℂ)*z).arg := by
++  have hZ : z≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hz
++  have hD := real_fractional_den_ne t hz
++  have hM := real_fractional_mem_H t hz
++  apply eq_of_argOf_of_abs_sub_lt (argOf_arg (div_ne_zero hZ hD)) (argOf_quotient (argOf_arg hZ) (argOf_arg hD))
++  have h1 := arg_nonneg_iff.2 (le_of_lt (show 0<z.im from hz))
++  have h2 := arg_lt_pi_iff.2 (Or.inr (ne_of_gt (show 0<z.im from hz)))
++  have h3 := arg_nonneg_iff.2 (le_of_lt (show 0<(z/(1-(t:ℂ)*z)).im from hM))
++  have h4 := arg_lt_pi_iff.2 (Or.inr (ne_of_gt (show 0<(z/(1-(t:ℂ)*z)).im from hM)))
++  rw [abs_lt]
++  constructor <;> linarith [neg_pi_lt_arg (1-(t:ℂ)*z),arg_le_pi (1-(t:ℂ)*z)]
++
++/-- An integral shift of the reciprocal coordinate changes the exponential-cover lift by a literal full turn. -/
++theorem deck_argument_change (n : ℤ) {z : ℂ} (hz : z∈H) :
++    let t := 2*Real.pi*(n:ℝ)
++    let w := z/(1-(t:ℂ)*z)
++    Real.pi-2*w.arg+(-I/w).im-2*(1-exp (-I/w)).arg-2*(1-(t:ℂ)*z).arg =
++      Real.pi-2*z.arg+(-I/z).im-2*(1-exp (-I/z)).arg+t := by
++  intro t w
++  have hZ : z≠0 := fun h => by simpa [h,H,QuantumZipper.H] using hz
++  have hD := real_fractional_den_ne t hz
++  have hT : -I/w=-I/z+(t:ℂ)*I := by dsimp [w];field_simp [hZ,hD];ring
++  have hE : exp (-I/w)=exp (-I/z) := by
++    rw [hT,exp_add]
++    have he : exp ((t:ℂ)*I)=1 := by
++      dsimp [t]
++      push_cast
++      rw [show (2*(Real.pi:ℂ)*(n:ℂ))*I=(n:ℂ)*(2*(Real.pi:ℂ)*I) by ring]
++      exact exp_int_mul_two_pi_mul_I n
++    rw [he,mul_one]
++  have hArg : w.arg=z.arg-(1-(t:ℂ)*z).arg := real_fractional_arg t hz
++  rw [hArg,hE,hT]
++  simp only [add_im,mul_im,ofReal_re,ofReal_im,I_re,I_im,mul_one,zero_mul,add_zero]
++  ring
++
++/-- A real translation in the reciprocal coordinate induces the fractional
++map on the upper half-plane, with unchanged zero end. -/
++theorem reciprocal_shift_value (t : ℝ) {z : ℂ} (hz : z∈H) :
++    (exchange ∘ translate (t:ℂ) ∘ exchange) (pt z)=pt (z/(1-(t:ℂ)*z)) := by
++  have hZ : z≠0 := fun e => by simpa [e,H,QuantumZipper.H] using hz
++  have hD := real_fractional_den_ne t hz
++  have hT : -z⁻¹+(t:ℂ)≠0 := by
++    intro h
++    apply hD
++    have he := congrArg (fun q : ℂ => q*z) h
++    simp only [add_mul,neg_mul,inv_mul_cancel₀ hZ,zero_mul] at he
++    linear_combination -he
++  unfold exchange invert dilation translate atInfinity
++  simp only [Function.comp_apply,pt,OnePoint.elim_some,if_neg hZ,OnePoint.map_some,ofReal_neg,ofReal_one,neg_one_mul,if_neg hT]
++  congr 1
++  field_simp [hZ,hD,hT] <;> ring
++  rw [show -1+z*(t:ℂ)=-(1-z*(t:ℂ)) by ring,inv_neg,neg_neg]
++
++theorem reciprocal_shift_mem_half (t : ℝ) :
++    MapsTo (exchange ∘ translate (t:ℂ) ∘ exchange) half half := by
++  rintro _ ⟨z,hz,rfl⟩
++  rw [reciprocal_shift_value t hz]
++  exact ⟨_,real_fractional_mem_H t hz,rfl⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2DiskSides.lean b/IGBlueprint/Lib/N59_2DiskSides.lean
+new file mode 100644
+index 0000000..4fda811
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2DiskSides.lean
+@@ -0,0 +1,102 @@
++import IGBlueprint.Geometry
++import InteractingSLE.Foundations.Topology.ThetaCurve
++
++set_option autoImplicit false
++noncomputable section
++open Set Metric Topology
++open InteractingSLE.Foundations.ThetaCurve
++open InteractingSLE.WangWu
++namespace IGBlueprint.Lib.N59_2
++
++/-- The two faces of a disk crosscut have closures meeting only on the crosscut. A
++connected continuation avoiding the crosscut therefore stays in the closure of
++the face incident on its designated endpoint. -/
++theorem disk_crosscut_closed_faces_of_open_faces {a b : ℂ} {u v w : ℝ → ℂ}
++    (ha : a∈sphere (0:ℂ) 1) (hb : b∈sphere (0:ℂ) 1)
++    (hu : IsArcFrom u a b) (hv : IsArcFrom v a b) (hw : IsArcFrom w a b)
++    (huv : arc u∩arc v⊆{a,b}) (hcov : arc u∪arc v=sphere 0 1) (hin : arcInt w⊆ball 0 1)
++    (hE : ball 0 1\arc w=jordanIn (arc u∪arc w)∪jordanIn (arc v∪arc w))
++    (hdis : Disjoint (jordanIn (arc u∪arc w)) (jordanIn (arc v∪arc w)))
++    (hU : ∀ z∈jordanIn (arc u∪arc w),connectedComponentIn (ball 0 1\arc w) z=jordanIn (arc u∪arc w))
++    (hV : ∀ z∈jordanIn (arc v∪arc w),connectedComponentIn (ball 0 1\arc w) z=jordanIn (arc v∪arc w))
++    (hcomp : ∀ A, IsComp (ball 0 1\arc w) A → A=jordanIn (arc u∪arc w) ∨ A=jordanIn (arc v∪arc w)) :
++    ∃ U V : Set ℂ, IsComp (ball 0 1\arc w) U ∧ IsComp (ball 0 1\arc w) V ∧
++      closure U=U∪(arc u∪arc w) ∧ closure V=V∪(arc v∪arc w) ∧
++      closure U ∪ closure V=closedBall 0 1 ∧ closure U∩closure V⊆arc w ∧
++      (∀ A, IsComp (ball 0 1\arc w) A → A=U ∨ A=V) ∧
++      ∀ S : Set ℂ, IsPreconnected S → S⊆closedBall 0 1\arc w → S⊆closure U ∨ S⊆closure V := by
++  let U := jordanIn (arc u∪arc w)
++  let V := jordanIn (arc v∪arc w)
++  have huS : arc u⊆sphere (0:ℂ) 1 := by rw [←hcov]; exact subset_union_left
++  have hvS : arc v⊆sphere (0:ℂ) 1 := by rw [←hcov]; exact subset_union_right
++  have huw : arc u∩arc w⊆{a,b} := by
++    rintro z ⟨huz,hwz⟩
++    rcases hw.mem_arc hwz with h|rfl|rfl
++    · exact (Set.disjoint_left.1 sphere_disjoint_ball (huS huz) (hin h)).elim
++    · exact Or.inl rfl
++    · exact Or.inr rfl
++  have hvw : arc v∩arc w⊆{a,b} := by
++    rintro z ⟨hvz,hwz⟩
++    rcases hw.mem_arc hwz with h|rfl|rfl
++    · exact (Set.disjoint_left.1 sphere_disjoint_ball (hvS hvz) (hin h)).elim
++    · exact Or.inl rfl
++    · exact Or.inr rfl
++  have hJu := isJordanCurve_arc_union hu hw huw
++  have hJv := isJordanCurve_arc_union hv hw hvw
++  have hUC : closure U=U∪(arc u∪arc w) := closure_jordanIn hJu
++  have hVC : closure V=V∪(arc v∪arc w) := closure_jordanIn hJv
++  have hUb : U⊆ball 0 1 := fun z hz => (show z∈ball 0 1\arc w by rw [hE]; exact Or.inl hz).1
++  have hVb : V⊆ball 0 1 := fun z hz => (show z∈ball 0 1\arc w by rw [hE]; exact Or.inr hz).1
++  have hwC : arc w⊆closedBall (0:ℂ) 1 := by
++    rintro _ ⟨t,ht,rfl⟩
++    rcases eq_or_lt_of_le ht.1 with ht0|ht0
++    · rw [←ht0,hw.2.2.1]; exact sphere_subset_closedBall ha
++    rcases eq_or_lt_of_le ht.2 with ht1|ht1
++    · rw [ht1,hw.2.2.2]; exact sphere_subset_closedBall hb
++    exact ball_subset_closedBall (hin ⟨t,⟨ht0,ht1⟩,rfl⟩)
++  have habw : ({a,b}:Set ℂ)⊆arc w := by
++    intro z hz
++    rcases hz with h|h
++    · subst z; exact ⟨0,by simp,hw.2.2.1⟩
++    · obtain rfl := h; exact ⟨1,by simp,hw.2.2.2⟩
++  have hcl : closure U∪closure V=closedBall 0 1 := by
++    rw [hUC,hVC]
++    ext z
++    constructor
++    · rintro ((h|h|h)|(h|h|h))
++      · exact ball_subset_closedBall (hUb h)
++      · exact sphere_subset_closedBall (huS h)
++      · exact hwC h
++      · exact ball_subset_closedBall (hVb h)
++      · exact sphere_subset_closedBall (hvS h)
++      · exact hwC h
++    · intro hz
++      by_cases hzw : z∈arc w
++      · exact Or.inl (Or.inr (Or.inr hzw))
++      by_cases hzB : z∈ball (0:ℂ) 1
++      · have he : z∈U∪V := by rw [←hE]; exact ⟨hzB,hzw⟩
++        exact he.elim (fun h => Or.inl (Or.inl h)) (fun h => Or.inr (Or.inl h))
++      · have hs : z∈sphere (0:ℂ) 1 := by rw [mem_sphere_zero_iff_norm]; rw [mem_closedBall_zero_iff] at hz; rw [mem_ball_zero_iff] at hzB; exact le_antisymm hz (le_of_not_gt hzB)
++        rw [←hcov] at hs
++        exact hs.elim (fun h => Or.inl (Or.inr (Or.inl h))) (fun h => Or.inr (Or.inr (Or.inl h)))
++  have hclI : closure U∩closure V⊆arc w := by
++    rw [hUC,hVC]
++    intro z hz
++    rcases hz.1 with h|h|h <;> rcases hz.2 with k|k|k
++    all_goals first | exact h | exact k | exact (Set.disjoint_left.1 hdis h k).elim | exact habw (huv ⟨h,k⟩) | exact (Set.disjoint_left.1 sphere_disjoint_ball (hvS k) (hUb h)).elim | exact (Set.disjoint_left.1 sphere_disjoint_ball (huS h) (hVb k)).elim
++  obtain ⟨p,hp⟩ := (JordanSides hJu).2.2.2.1
++  obtain ⟨q,hq⟩ := (JordanSides hJv).2.2.2.1
++  refine ⟨U,V,⟨p,by rw [hE]; exact Or.inl hp,(hU p hp).symm⟩,⟨q,by rw [hE]; exact Or.inr hq,(hV q hq).symm⟩,hUC,hVC,hcl,hclI,hcomp,?_⟩
++  intro S hS hsub
++  by_cases hsu : S⊆closure U
++  · exact Or.inl hsu
++  right
++  by_contra hnv
++  obtain ⟨s,hs,hsu⟩ := not_subset.1 hsu
++  obtain ⟨t,ht,htv⟩ := not_subset.1 hnv
++  have hcovS : S⊆closure U∪closure V := by rw [hcl]; exact hsub.trans diff_subset
++  obtain ⟨p,hp,hpu,hpv⟩ := isPreconnected_closed_iff.1 hS (closure U) (closure V) isClosed_closure isClosed_closure hcovS
++    ⟨t,ht,(hcovS ht).resolve_right htv⟩ ⟨s,hs,(hcovS hs).resolve_left hsu⟩
++  exact (hsub hp).2 (hclI ⟨hpu,hpv⟩)
++
++end IGBlueprint.Lib.N59_2

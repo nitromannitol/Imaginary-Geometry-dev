@@ -1,0 +1,282 @@
+commit f27d528fae8c4b374217b72fdb3dca2949317ecf
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 11:24:54 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 11:24:54 2026 -0500
+
+    Prove simple slit exteriors and normalized chart argument bounds.
+
+diff --git a/IGBlueprint/Lib/N59_2MobiusArgument.lean b/IGBlueprint/Lib/N59_2MobiusArgument.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5e3d1102bdb2c0a458b8484dfabdd4ed737b948
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2MobiusArgument.lean
+@@ -0,0 +1,63 @@
++import IGBlueprint.Lib.N28_3MobiusBank
++import IGBlueprint.Lib.N59_2DeckArgument
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Complex
++open QuantumZipper.CA
++namespace IGBlueprint.Lib.N59_2
++open N4_2 N4_5X N5_3LiftDivide
++
++/-- The real derivative lift of a Möbius map, normalized on the component
++of its real boundary containing the given finite regular point. -/
++theorem mobius_normalized_argument {a b c d x : ℝ}
++    (hdet : 0<a*d-b*c) (hx : c*x+d≠0) :
++    let D (z : ℂ) := ((c:ℂ)*z+d)/((c*x+d:ℝ):ℂ)
++    let α (z : ℂ) := -2*(D z).arg
++    Lift H (realMobius a b c d) α ∧
++      ∀ y : ℝ, 0<(c*y+d)/(c*x+d) →
++        Tendsto α (𝓝[H] (y:ℂ)) (𝓝 0) := by
++  intro D α
++  have hxC : ((c*x+d:ℝ):ℂ)≠0 := by exact_mod_cast hx
++  have hD (z : ℂ) (hz : z∈H) : D z≠0 := div_ne_zero (realMobius_denom_ne_zero hdet hz) hxC
++  have hcont : Continuous D := by dsimp [D]; fun_prop
++  refine ⟨⟨?_,?_⟩,?_⟩
++  · intro z hz
++    have harg : ContinuousAt Complex.arg (D z) := by
++      by_cases hc : c=0
++      · have he : D z=1 := by dsimp [D]; simp [hc,show d≠0 by simpa [hc] using hx]
++        rw [he]
++        exact continuousAt_arg (Or.inl (by simp))
++      · apply continuousAt_arg
++        right
++        have him : (D z).im=(c*z.im)/(c*x+d) := by
++          dsimp [D]
++          rw [div_ofReal_im]
++          simp [mul_im]
++        rw [him]
++        exact div_ne_zero (mul_ne_zero hc (ne_of_gt (show 0<z.im from hz))) hx
++    exact (continuousAt_const.mul (harg.comp hcont.continuousAt)).continuousWithinAt
++  · intro z hz
++    rw [(N28_3.hasDerivAt_realMobius (realMobius_denom_ne_zero hdet hz)).deriv]
++    have hd := argOf_arg (hD z hz)
++    have hsq := argOf_mul hd hd
++    rw [←pow_two] at hsq
++    have hp : 0<(a*d-b*c)/(c*x+d)^2 := div_pos hdet (sq_pos_of_ne_zero hx)
++    have h := argOf_quotient (argOf_pos hp) hsq
++    have he : (((((a*d-b*c)/(c*x+d)^2:ℝ):ℂ))/(D z)^2) =
++        ((a:ℂ)*d-b*c)/((c:ℂ)*z+d)^2 := by
++      dsimp [D]
++      push_cast
++      have hxC' : (c:ℂ)*x+d≠0 := by exact_mod_cast hx
++      field_simp [hxC,hxC',realMobius_denom_ne_zero hdet hz] <;> ring
++    rw [he] at h
++    convert h using 1 <;> dsimp [α] <;> ring
++  · intro y hy
++    have hDy : D y=(((c*y+d)/(c*x+d):ℝ):ℂ) := by dsimp [D]; push_cast; rfl
++    have harg : ContinuousAt Complex.arg (D y) := continuousAt_arg (Or.inl (by change 0<(D y).re; rw [hDy,ofReal_re]; exact hy))
++    have hzero : (D y).arg=0 := by rw [hDy,Complex.arg_ofReal_of_nonneg hy.le]
++    have h := (harg.comp hcont.continuousAt).tendsto.mono_left (nhdsWithin_le_nhds : 𝓝[H] (y:ℂ)≤𝓝 (y:ℂ))
++    have hh := (tendsto_const_nhds (x:=(-2:ℝ))).mul h
++    simpa only [α,hzero,mul_zero,Function.comp_apply] using hh
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2RealCompositionBound.lean b/IGBlueprint/Lib/N59_2RealCompositionBound.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a676ae044335454cd6bb8aadec14a3a7af25a652
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2RealCompositionBound.lean
+@@ -0,0 +1,49 @@
++import IGBlueprint.Lib.N59_2CompositionSobolev
++import IGBlueprint.Lib.N59_2SobolevNormalization
++import IGBlueprint.RealReadings
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Complex
++open scoped SchwartzMap FourierTransform ContDiff
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE.Sobolev
++
++/-- The uniform chart composition estimate in the actual real Fourier
++convention used by the frozen literal readings. -/
++theorem real_weighted_comp_H3 {g ψ : PlaneTest} {f w : ℂ→ℂ} {K U : Set ℂ}
++    (hK : IsCompact K) (hU : IsOpen U) (hKU : K⊆U)
++    (hS : tsupport ψ⊆K)
++    (he : ∀ z∈U, (ψ z:ℂ)=w z*(g (f z):ℂ))
++    (hf : ContDiffOn ℝ 3 f U) (hw : ContDiffOn ℝ 3 w U)
++    (hi : InjOn f K) {D δ : ℝ} (hD : 1≤D) (hδ : 0<δ)
++    (hfD : ∀ z∈K,∀ j : ℕ,1≤j → j≤3 → ‖iteratedFDeriv ℝ j f z‖≤D)
++    (hwD : ∀ z∈K,∀ j : ℕ,j≤3 → ‖iteratedFDeriv ℝ j w z‖≤D)
++    (hdet : ∀ z∈K,δ≤|(fderiv ℝ f z).det|) :
++    IGBlueprint.sobolevSq 3 ψ ≤
++      ((2*Real.pi)^8*(81*((48*D^4)^2*4/δ)*(256*(2*Real.pi)^6))) *
++      IGBlueprint.sobolevSq 3 g := by
++  let G := schwartzCplx g.contDiff g.hasCompactSupport
++  let Ψ := schwartzCplx ψ.contDiff ψ.hasCompactSupport
++  have hS' : tsupport Ψ⊆K := by
++    apply closure_minimal _ hK.isClosed
++    intro z hz
++    exact hS (subset_tsupport _ (fun hzero => hz (by change (ψ z:ℂ)=0; exact_mod_cast hzero)))
++  have he' : EqOn Ψ (fun z => w z*G (f z)) U := he
++  have hInt : Integrable (fun ξ : ℂ => (1+‖ξ‖^2)^3*‖(𝓕 G : 𝓢(ℂ,ℂ)) ξ‖^2) := by
++    have h := N4_7Reg.integrable_weight g.contDiff g.hasCompactSupport (s:=3) (by norm_num)
++    simpa only [G,fourier_cplx_eq g.contDiff g.hasCompactSupport,Real.rpow_natCast,show (3:ℝ)=((3:ℕ):ℝ) by norm_num] using h
++  have hb := weighted_comp_H3 hK hU hKU hS' he' hf hw hi hD hδ hfD hwD hdet hInt
++  have hg := (sobolev_normalization_three g.contDiff g.hasCompactSupport).1
++  have hψ := (sobolev_normalization_three ψ.contDiff ψ.hasCompactSupport).2
++  let C := 81*((48*D^4)^2*4/δ)*(256*(2*Real.pi)^6)
++  have hC : 0≤C := by dsimp [C]; positivity
++  change N4_7.sobIG 3 ψ≤(2*Real.pi)^8*C*N4_7.sobIG 3 g
++  calc
++    _ ≤ (2*Real.pi)^8*(∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 Ψ : 𝓢(ℂ,ℂ)) ξ‖^2) := hψ
++    _ ≤ (2*Real.pi)^8*(C*(∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 G : 𝓢(ℂ,ℂ)) ξ‖^2)) :=
++      mul_le_mul_of_nonneg_left hb (by positivity)
++    _ = (2*Real.pi)^8*C*(∫ ξ : ℂ,(1+‖ξ‖^2)^3*‖(𝓕 G : 𝓢(ℂ,ℂ)) ξ‖^2) := by ring
++    _ ≤ _ := mul_le_mul_of_nonneg_left hg (show 0≤(2*Real.pi)^8*C by positivity)
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2SlitExterior.lean b/IGBlueprint/Lib/N59_2SlitExterior.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b62ae82218865360ef2f3f23fe56ebf7753b87cf
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2SlitExterior.lean
+@@ -0,0 +1,103 @@
++import IGBlueprint.RealReadings
++import IGBlueprint.Lib.N59_2FiniteHydro
++import IGBlueprint.Lib.N59_2MapSimple
++import IGBlueprint.Lib.N2_9C
++import InteractingSLE.Foundations.Loewner.YuanCharacterisationArc
++
++set_option autoImplicit false
++noncomputable section
++open Set Function Topology
++namespace IGBlueprint.Lib.N59_2
++open InteractingSLE
++
++theorem simple_slit_run_half {A : Curve} (hopen : A.openTrace⊆half) (hfin : A.finish∈half) :
++    MapsTo A.run (Ioc 0 1) half := by
++  intro t ht
++  rcases lt_or_eq_of_le ht.2 with ht'|ht'
++  · exact hopen ⟨t,⟨ht.1,ht'⟩,rfl⟩
++  · simpa [ht',Curve.finish] using hfin
++
++theorem simple_slit_trace {A : Curve} (h0 : A.start=pt 0)
++    (hopen : A.openTrace⊆half) (hfin : A.finish∈half) :
++    A.trace⊆closure half\{pole} := by
++  have hH := simple_slit_run_half hopen hfin
++  rintro _ ⟨t,ht,rfl⟩
++  rcases eq_or_lt_of_le ht.1 with ht0|ht0
++  · have he : A.run t=pt 0 := by rw [←ht0]; exact h0
++    rw [he]
++    exact ⟨N2_9.pt_mem_closure_half (by simp),by simp [pt,pole]⟩
++  · have htH := hH ⟨ht0,ht.2⟩
++    obtain ⟨z,hz,he⟩ := htH
++    rw [←he]
++    exact ⟨subset_closure ⟨z,hz,rfl⟩,by simp [pt,pole]⟩
++
++theorem simple_slit_exposed {A : Curve} (hA : A.Simple) (h0 : A.start=pt 0)
++    (hopen : A.openTrace⊆half) (hfin : A.finish∈half) : A.exposedTip := by
++  refine ⟨simple_slit_trace h0 hopen hfin,hfin,?_,1/2,by norm_num,?_,?_,?_⟩
++  · ext t
++    constructor
++    · intro ht
++      exact hA ht.1 unitInterval.one_mem ht.2
++    · intro ht
++      have he : t=1 := ht
++      subst t
++      exact ⟨unitInterval.one_mem,rfl⟩
++  · exact N4_5B.simple_part hA (by norm_num) (by norm_num) le_rfl
++  · rw [N15_1.trace_part A (by norm_num : 0≤(1:ℝ)/2) (by norm_num) le_rfl]
++    rintro _ ⟨t,ht,rfl⟩
++    exact simple_slit_run_half hopen hfin ⟨by linarith [ht.1],ht.2⟩
++  · rw [disjoint_left]
++    rintro _ ⟨s,hs,rfl⟩ ⟨t,ht,he⟩
++    have heq := hA ⟨by linarith [hs.1],hs.2⟩ ⟨ht.1,by linarith [ht.2]⟩ he.symm
++    linarith [hs.1,ht.2]
++
++/-- The finite history of a simple slit that stays in the open half-plane
++after its initial point has exterior exactly the complement of its trace. -/
++theorem simple_slit_exterior {A : Curve} (hA : A.Simple)
++    (h0 : A.start=pt 0) (hopen : A.openTrace⊆half) (hfin : A.finish∈half) :
++    pt '' A.halfCut.exterior 1=half\A.trace := by
++  let ζ (t : ℝ) := value (A.run t)
++  have hH := simple_slit_run_half hopen hfin
++  have htrace := simple_slit_trace h0 hopen hfin
++  have hval (t : ℝ) (ht : t∈Icc 0 1) : pt (ζ t)=A.run t :=
++    N4_5.pt_value' (fun he => (htrace ⟨t,ht,rfl⟩).2 (by simp [he]))
++  have hc : ContinuousOn ζ (Icc 0 1) := by
++    intro t ht
++    exact (N4_5.continuousAt_value (fun he => (htrace ⟨t,ht,rfl⟩).2 (by simp [he]))).comp_continuousWithinAt
++      (N1_2.continuousOn_run A t ht)
++  have hi : InjOn ζ (Icc 0 1) := by
++    intro s hs t ht he
++    exact hA hs ht (by rw [←hval s hs,←hval t ht,he])
++  have hζ0 : (ζ 0).im=0 := by change (value A.start).im=0; rw [h0]; rfl
++  have hζH : MapsTo ζ (Ioc 0 1) H := by
++    intro t ht
++    obtain ⟨z,hz,he⟩ := hH ht
++    have hEq : ζ t=z := by change value (A.run t)=z; rw [←he]; rfl
++    rwa [hEq]
++  have htrack : A.halfCut.track 1=ζ '' Icc 0 1 := by
++    ext z
++    constructor
++    · rintro ⟨t,ht,rfl⟩
++      exact ⟨t,⟨t.property,by exact_mod_cast ht.2⟩,rfl⟩
++    · rintro ⟨t,ht,rfl⟩
++      exact ⟨⟨t,ht.1⟩,⟨zero_le,by exact_mod_cast ht.2⟩,rfl⟩
++  rw [finite_halfCut_exterior ⟨0,h0⟩ htrace,htrack,
++    YuanCharacterisation.fillH_image_eq zero_le_one hc hi hζ0 hζH]
++  ext y
++  constructor
++  · rintro ⟨z,⟨hz,hzt⟩,rfl⟩
++    refine ⟨⟨z,hz,rfl⟩,?_⟩
++    rintro ⟨t,ht,he⟩
++    rcases eq_or_lt_of_le ht.1 with ht0|ht0
++    · have he0 : A.run t=pt 0 := by rw [←ht0]; exact h0
++      rw [he0] at he
++      have hz0 : z=0 := OnePoint.coe_injective he.symm
++      simpa [hz0,H,QuantumZipper.H] using hz
++    · exact hzt ⟨t,⟨ht0,ht.2⟩,OnePoint.coe_injective ((hval t ht).trans he)⟩
++  · intro hy
++    obtain ⟨z,hz,rfl⟩ := hy.1
++    refine ⟨z,⟨hz,?_⟩,rfl⟩
++    rintro ⟨t,ht,he⟩
++    exact hy.2 ⟨t,⟨ht.1.le,ht.2⟩,(hval t ⟨ht.1.le,ht.2⟩).symm.trans (congrArg pt he)⟩
++
++end IGBlueprint.Lib.N59_2
+diff --git a/IGBlueprint/Lib/N59_2VerticalImaginary.lean b/IGBlueprint/Lib/N59_2VerticalImaginary.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f2ae2ff1c9901b01e2cdb23e9bd3ff0e08bf7c6
+--- /dev/null
++++ b/IGBlueprint/Lib/N59_2VerticalImaginary.lean
+@@ -0,0 +1,35 @@
++import Mathlib.Analysis.Calculus.MeanValue
++import Mathlib.Analysis.Complex.RealDeriv
++
++set_option autoImplicit false
++noncomputable section
++open Set Complex
++namespace IGBlueprint.Lib.N59_2
++
++/-- A reflected real boundary derivative has imaginary part of order
++strip height, with the bound supplied by its next complex derivative. -/
++theorem imaginary_vertical_bound {G : ℂ→ℂ} {x y M : ℝ}
++    (hreal : (G (x:ℂ)).im=0)
++    (hd : ∀ t∈Icc (0:ℝ) 1,DifferentiableAt ℂ G ((x:ℂ)+(t*y:ℝ)*I))
++    (hM : ∀ t∈Icc (0:ℝ) 1,‖deriv G ((x:ℂ)+(t*y:ℝ)*I)‖≤M) :
++    |(G ((x:ℂ)+(y:ℝ)*I)).im|≤M*|y| := by
++  let F (t : ℝ) := G ((x:ℂ)+(t*y:ℝ)*I)
++  let D (t : ℝ) := deriv G ((x:ℂ)+(t*y:ℝ)*I)*((y:ℂ)*I)
++  have hD (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : HasDerivAt F (D t) t := by
++    have hp : HasDerivAt (fun u : ℝ => (x:ℂ)+(u*y:ℝ)*I) ((y:ℂ)*I) t := by
++      have hd' := (((hasDerivAt_id t).mul_const y).ofReal_comp.mul_const I).const_add (x:ℂ)
++      convert hd' using 1 <;> try rfl <;> try simp only [id_eq,one_mul]
++      exact congrArg (fun v : ℝ => (v:ℂ)*I) (one_mul y).symm
++    exact (hd t ht).hasDerivAt.comp t hp
++  have hB (t : ℝ) (ht : t∈Ico (0:ℝ) 1) : ‖D t‖≤M*|y| := by
++    dsimp [D]
++    rw [norm_mul,norm_mul,norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs]
++    exact mul_le_mul_of_nonneg_right (hM t (Ico_subset_Icc_self ht)) (abs_nonneg _)
++  have h := norm_image_sub_le_of_norm_deriv_le_segment'
++    (fun t ht => (hD t ht).hasDerivWithinAt) hB 1 ⟨zero_le_one,le_rfl⟩
++  have hs : |(F 1).im|≤‖F 1-F 0‖ := by
++    have h := abs_im_le_norm (F 1-F 0)
++    simpa [F,sub_im,hreal] using h
++  simpa [F] using hs.trans (by simpa using h)
++
++end IGBlueprint.Lib.N59_2

@@ -1,0 +1,148 @@
+commit 015175c1e67e301506bdcf0380deb7600ad5bfde
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 14:00:12 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 14:00:12 2026 -0500
+
+    Prove sigma-finite conditional kernel uniqueness and actual stopped Gaussian mode moments.
+
+diff --git a/IGBlueprint/Lib/N22_1SigmaKernelUnique.lean b/IGBlueprint/Lib/N22_1SigmaKernelUnique.lean
+new file mode 100644
+index 0000000..e6ea686
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1SigmaKernelUnique.lean
+@@ -0,0 +1,42 @@
++import IGBlueprint.Lib.N22_1GivenWeight
++import IGBlueprint.Lib.N22_1GivenIntensity
++import IGBlueprint.Lib.N22_1TiltMarginal
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal Classical
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_2
++
++/-- Conditional Markov kernels with a sigma-finite observation marginal
++are unique on that observation marginal. -/
++theorem given_sigmaFinite_kernel_unique {Ω H Y : Type} [MeasurableSpace Ω] [MeasurableSpace H]
++    [MeasurableSpace Y] [StandardBorelSpace Y] [Nonempty Y] {P : Measure Ω}
++    {A : Ω→H} {F : Ω→Y} (hA : Measurable A) (hF : Measurable F)
++    [SigmaFinite (P.map A)] (K L : Kernel H Y) [IsMarkovKernel K] [IsMarkovKernel L]
++    (hK : Given P A F K) (hL : Given P A F L) : K=ᵐ[P.map A] L := by
++  let μ := P.map A
++  have h (n : ℕ) : K=ᵐ[μ.restrict (spanningSets μ n)] L := by
++    let B := spanningSets μ n
++    have hB := measurableSet_spanningSets μ n
++    let d : H→ℝ≥0∞ := B.indicator 1
++    have hd : Measurable d := measurable_const.indicator hB
++    let Q := P.withDensity (d∘A)
++    have hQmap : Q.map A=μ.restrict B := by
++      rw [map_withDensity_read hA hd,withDensity_indicator_one hB]
++    haveI : IsFiniteMeasure (Q.map A) := by
++      rw [hQmap]
++      exact ⟨by rw [Measure.restrict_apply MeasurableSet.univ,univ_inter]; exact measure_spanningSets_lt_top μ n⟩
++    have hK' := given_weight_observation hA hF K hK hd
++    have hL' := given_weight_observation hA hF L hL hd
++    have he : Q.map A ⊗ₘ K=Q.map A ⊗ₘ L :=
++      (given_sigmaFinite_pair hA hF hK').symm.trans (given_sigmaFinite_pair hA hF hL')
++    exact hQmap ▸ Kernel.ae_eq_of_compProd_eq he
++  have hAE := ae_all_iff.2 fun n=>(ae_restrict_iff' (measurableSet_spanningSets μ n)).1 (h n)
++  filter_upwards [hAE] with x hx
++  have hmem : x∈⋃ n,spanningSets μ n := by rw [iUnion_spanningSets];trivial
++  obtain ⟨n,hn⟩ := mem_iUnion.1 hmem
++  exact hx n hn
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StoppedItoMoments.lean b/IGBlueprint/Lib/N22_1StoppedItoMoments.lean
+new file mode 100644
+index 0000000..6c443c9
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StoppedItoMoments.lean
+@@ -0,0 +1,43 @@
++import IGBlueprint.Lib.N22_1MixedMoments
++import IGBlueprint.Lib.N21_3JointItoStop
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter MeasureTheory ProbabilityTheory
++open scoped ENNReal NNReal
++namespace IGBlueprint.Lib.N22_1
++open Semimart
++
++/-- Conditional Gaussian first and mixed second moments identify all
++bracket martingales up to the actual stopped clock. The covariance at
++the initial observation may itself be random. -/
++theorem stopped_mode_martingales {Ω ι : Type} [mΩ : MeasurableSpace Ω]
++    {P : Measure Ω} [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ}
++    (Y : ι→Ω→ℝ) (hY : ∀ i,MemLp (Y i) 2 P)
++    (M : ι→ℝ≥0→Ω→ℝ) (C : ι→ι→ℝ≥0→Ω→ℝ)
++    (a : ι→ι→ℝ→Ω→ℝ)
++    (hM : ∀ i,StronglyAdapted F (M i))
++    (hMc : ∀ i j,StronglyAdapted F (fun t x=>M i t x*M j t x+C i j t x))
++    (hC0 : ∀ i j,StronglyMeasurable[F 0] (C i j 0))
++    (hC0i : ∀ i j,Integrable (C i j 0) P)
++    (hMean : ∀ i t,P[Y i|F t]=ᵐ[P] M i t)
++    (hSq : ∀ i t,P[fun x=>Y i x^2|F t]=ᵐ[P] fun x=>M i t x^2+C i i t x)
++    (hSum : ∀ i j t,P[fun x=>(Y i x+Y j x)^2|F t]=ᵐ[P]
++        fun x=>(M i t x+M j t x)^2+C i i t x+C j j t x+2*C i j t x)
++    (hDrop : ∀ i j t x,C i j 0 x-C i j t x=Semimart.Ab a i j t x) :
++    (∀ i,Martingale (M i) F P) ∧
++    ∀ i j,Martingale (fun t x=>M i t x*M j t x-Semimart.Ab a i j t x) F P := by
++  refine ⟨fun i=>(martingale_condExp (Y i) F P).congr (hM i) (hMean i),?_⟩
++  intro i j
++  have h := mixed_moment_martingale (hY i) (hY j) (M i) (M j) (C i i) (C j j) (C i j)
++    (hMc i j) (hSq i) (hSq j) (hSum i j)
++  have h0 := martingale_const_fun F P (hC0 i j) (hC0i i j)
++  have he : (fun t x=>M i t x*M j t x-Semimart.Ab a i j t x)=
++      (fun t x=>M i t x*M j t x+C i j t x-C i j 0 x) := by
++    funext t x
++    rw [←hDrop]
++    ring
++  rw [he]
++  exact h.sub h0
++
++end IGBlueprint.Lib.N22_1
+diff --git a/IGBlueprint/Lib/N22_1StoppedModeMean.lean b/IGBlueprint/Lib/N22_1StoppedModeMean.lean
+new file mode 100644
+index 0000000..62ceeb0
+--- /dev/null
++++ b/IGBlueprint/Lib/N22_1StoppedModeMean.lean
+@@ -0,0 +1,37 @@
++import IGBlueprint.Lib.N22_1CenterObservation
++import IGBlueprint.Lib.N21_3FirstMode
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology Metric MeasureTheory Complex
++open scoped Real
++open LQGMetric
++namespace IGBlueprint.Lib.N22_1
++open IGBlueprint N21_3
++
++/-- The same three real modes are read from an absolute stopped mean;
++no normalization at time zero or global path extension is needed. -/
++theorem stopped_mode_mean {e : PlaneRay} {s R δ : ℝ} (p : Seed)
++    (hR : 0<R) (hδ0 : 0≤δ) (hδ : δ<R⁻¹)
++    (hK : e.trace s⊆closedBall (0:ℂ) R)
++    (hf : reciprocalDisk (e.trace s) s (e.inv s))
++    {b : ℂ→ℝ} (hbc : Continuous b) (hbs : ∀ x,δ<‖x‖→b x=0)
++    (hbr : ∀ (c : Circle) (x : ℂ),b (c*x)=b x)
++    (a f g : TestOn puncPlane) (ha : ∫ z,a z=1)
++    (has : ∀ x,δ<‖x‖→a x=0) (har : ∀ (c : Circle) (x : ℂ),a (c*x)=a x)
++    (hfr : ∀ z,f z=b z*z.re) (hgi : ∀ z,g z=b z*z.im)
++    {M : PlaneField} (hM : Represents M (e.outside s) (e.mean p s)) :
++    let C := ∫ z,b z*‖z‖^2
++    let Z := deriv (firstH e p s) 0 * deriv (cInv e s) 0
++    (M (planeTest a)=centerValue e p s) ∧
++    (M (planeTest f)=Z.re/2*C) ∧ (M (planeTest g)= -Z.im/2*C) := by
++  intro C Z
++  have hB := (closedBall_subset_ball hδ).trans (recipBall_of_trace_subset hR hK hf)
++  have hM' : Represents M (e.outside s) (fun z=>e.mean p s z+(0:ℤ)*p.r) := by simpa using hM
++  refine ⟨center_mean_absolute p hR hδ hK hf a ha has har hM,?_,?_⟩
++  · exact apply_fixed_re hf p hδ0 hB hbc hbs hbr f hfr hM'
++  · have h := apply_fixed_im hf p hδ0 hB hbc hbs hbr g hgi hM'
++    dsimp only [C,Z] at *
++    linarith
++
++end IGBlueprint.Lib.N22_1

@@ -1,0 +1,18 @@
+lq: slot 4 03:02Z cap 16G threads 2: env lean ../../board2/lead/collar/N4_1CollarForceOrder.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/N4_1CollarForceOrder.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-030203-3935322-lean.log
+../../board2/lead/collar/N4_1CollarForceOrder.lean:46:8: error: Type mismatch: After simplification, term
+  IntervalIntegrable.neg hvi
+ has type
+  IntervalIntegrable (-fun s => 2 / (v s - W s)) volume 0 T
+but is expected to have type
+  IntervalIntegrable (fun s => 2 / ((-v) s - -W s)) volume 0 T
+../../board2/lead/collar/N4_1CollarForceOrder.lean:46:45: error: Type mismatch: After simplification, term
+  IntervalIntegrable.neg hui
+ has type
+  IntervalIntegrable (-fun s => 2 / (u s - W s)) volume 0 T
+but is expected to have type
+  IntervalIntegrable (fun s => 2 / ((-u) s - -W s)) volume 0 T
+../../board2/lead/collar/N4_1CollarForceOrder.lean:47:29: error: `simp` made no progress
+../../board2/lead/collar/N4_1CollarForceOrder.lean:48:29: error: `simp` made no progress
+'IGBlueprint.Lib.N4_1.right_force_order_on_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.left_force_order_on_interval' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

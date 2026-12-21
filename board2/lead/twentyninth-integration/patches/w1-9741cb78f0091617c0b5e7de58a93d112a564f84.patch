@@ -1,0 +1,405 @@
+commit 9741cb78f0091617c0b5e7de58a93d112a564f84
+Author:     nitromannitol <ahmedmb@gmail.com>
+AuthorDate: Sun Dec 20 03:32:09 2026 -0500
+Commit:     nitromannitol <ahmedmb@gmail.com>
+CommitDate: Sun Dec 20 03:32:09 2026 -0500
+
+    Identify the physical stopped mean and Gaussian covariance with quantitative entrance point bounds.
+
+diff --git a/IGBlueprint/Lib/N21_2GivenCondDistrib.lean b/IGBlueprint/Lib/N21_2GivenCondDistrib.lean
+new file mode 100644
+index 00000000..098ceb1e
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2GivenCondDistrib.lean
+@@ -0,0 +1,33 @@
++import IGBlueprint.Lib.N21_2GivenExhaust
++import IGBlueprint.Lib.N21_2GivenMix
++import Mathlib.Probability.Kernel.Disintegration.Unique
++import Mathlib.Probability.Kernel.CompProdEqIff
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint
++
++theorem given_condDistrib {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
++    [StandardBorelSpace Y] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
++    {H : Ω→X} {F : Ω→Y} (hH : AEMeasurable H P) (hF : AEMeasurable F P) :
++    Given P H F (condDistrib F H P) :=
++  given_of_compProd_ae hH hF _ (compProd_map_condDistrib hH hF).symm
++
++theorem given_kernel_unique {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
++    [StandardBorelSpace Y] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
++    {H : Ω→X} {F : Ω→Y} {K K' : Kernel X Y} [IsMarkovKernel K] [IsMarkovKernel K']
++    (h : Given P H F K) (h' : Given P H F K') :
++    ∀ᵐ x∂P,K (H x)=K' (H x) := by
++  obtain ⟨κ,hκ,hκK,hFG⟩ := N1_1.map_pair_eq_compProd h
++  obtain ⟨κ',hκ',hκK',hFG'⟩ := N1_1.map_pair_eq_compProd h'
++  letI := hκ
++  letI := hκ'
++  have he : P.map H ⊗ₘ K=P.map H ⊗ₘ K' := by
++    rw [← Measure.compProd_congr hκK,← Measure.compProd_congr hκK',← hFG,← hFG']
++  have hm : IsFiniteMeasure (P.map H) := inferInstance
++  exact ae_of_ae_map h.1 (Kernel.ae_eq_of_compProd_eq he)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2MeanRep.lean b/IGBlueprint/Lib/N21_2MeanRep.lean
+new file mode 100644
+index 00000000..47fcc583
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2MeanRep.lean
+@@ -0,0 +1,77 @@
++import IGBlueprint.Lib.N21_2PhysicalStoppedGaussian
++import IGBlueprint.Lib.N21_2BanksAll
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 LQGMetric
++
++/-- A normalized stopped absolute field mean represents the physical bank
++profile with the single integer turn fixed by the target ray angle. -/
++theorem normalized_mean_represents (p : Seed) (hp : p.good) {e : PlaneRay} (he : e.generated)
++    (s : ℝ) (t : ℝ≥0) (hv : (e.inward s).valid)
++    {M : ℝ≥0→DiskField}
++    (hM : (e.inward s).sealedMeans (e.initial p.ρ s) p.q p.b p.C M)
++    (hW : ∀ φ : DiskTest,Continuous (fun t=>M t φ))
++    {V : Window} (hV : points V⊆e.exterior (s+1))
++    (k : ℤ) (hk : e.U (s+t)-fracTurn (e.U (s+t))=2*π*(k:ℝ)) :
++    Represents (shift (pullAdd V (e.jCoord s) (e.chartTerm p s) (M t))
++      (normalHeight p ((e.inward s).W t))) (e.outside (s+t))
++      (fun z=>e.mean p (s+t) z+(-k:ℤ)*p.r) := by
++  have hL : (t:ℝ≥0∞)<(e.inward s).life := ENNReal.coe_lt_top
++  obtain ⟨g,hg,hRep⟩ := (hM t hL).2.1
++  obtain ⟨j,hj,hBank⟩ := plane_bank_local_turn p hp he s t hv hM hW hg hRep
++  let c := normalHeight p ((e.inward s).W t)
++  have hc : c=((j:ℝ)-(k:ℝ))*p.r := by
++    unfold c
++    rw [normalHeight_plane,hk,hj]
++    have hπ : (2*π:ℝ)≠0 := by positivity
++    field_simp
++    ring
++  intro φ hφ
++  let O : Window := ⟨points V∩e.outside (s+t),V.isOpen.inter (isClosed_trace e (s+t) (he (s+t)).1 (he (s+t)).2.2.1).isOpen_compl⟩
++  have hOV : O≤V := inter_subset_left
++  let ψ : Test O := ⟨φ,φ.contDiff,φ.hasCompactSupport,fun z hz=>⟨φ.tsupport_subset hz,hφ hz⟩⟩
++  have hψ : asTest V ψ=φ := by ext z;rw [asTest_apply_of_le hOV];rfl
++  have hV' : points V⊆e.exterior s := hV.trans (plane_exterior_antitone e (by linarith))
++  have hO : points O⊆e.exterior s := (show points O⊆points V from hOV).trans hV'
++  have hRestr := physicalAt_restrict (p:=p) hOV he hV' (x:=(e,M t))
++  change restrictField O (pullAdd V (e.jCoord s) (e.chartTerm p s) (M t))=
++    pullAdd O (e.jCoord s) (e.chartTerm p s) (M t) at hRestr
++  have hval := congrArg (fun h : Fld O=>h ψ) hRestr
++  rw [N2_3R.restrictField_apply hOV,hψ] at hval
++  have hD := ((he s).2.2.2 s le_rfl).2.1.1
++  have hmap : MapsTo (e.jCoord s) (points O) (points dWin) := by
++    intro z hz;rw [points_diskWin];exact (jCoord_mem hD (hO hz)).1
++  have hi : InjOn (e.jCoord s) (points O) := fun z hz w hw h=>by rw [← chart_jCoord hD (hO hz),← chart_jCoord hD (hO hw),h]
++  have hb := (chartTerm_continuousOn p he s).mono hO
++  obtain ⟨P,hPs,hRule,hInt,hJac⟩ := N4_6FieldCompose.pullAdd_rule (U:=dWin) ((differentiableOn_jCoord hD).mono hO) hi hmap hb
++  have hS : tsupport (P ψ)⊆(e.inward s).residual t := by
++    intro w hw
++    obtain ⟨z,hz,rfl⟩ := hPs ψ hw
++    exact (exterior_outside_iff_residual he s t (hO hz)).1 hz.2
++  rw [shift_apply_window,hval,hRule,hRep _ hS,hInt]
++  have hI₁ : Integrable (fun z=>g (e.jCoord s z)*ψ z) := N4_6FieldCompose.integrable_mul_test
++    (hg.continuousOn.comp ((differentiableOn_jCoord hD).mono hO).continuousOn
++      (fun z hz=>(exterior_outside_iff_residual he s t (hO hz)).1 hz.2)) ψ
++  have hI₂ := N4_6FieldCompose.integrable_mul_test hb ψ
++  have hI₃ : Integrable (ψ : ℂ→ℝ) volume := ψ.continuous.integrable_of_hasCompactSupport ψ.hasCompactSupport
++  unfold mass
++  change (∫ z,g (e.jCoord s z)*ψ z)+(∫ z,e.chartTerm p s z*ψ z)+c*(∫ z,ψ z)=_
++  rw [← integral_add hI₁ hI₂,← integral_const_mul]
++  have hI : Integrable (fun z=>g (e.jCoord s z)*ψ z+e.chartTerm p s z*ψ z) := hI₁.add hI₂
++  rw [← integral_add hI (hI₃.const_mul _)]
++  apply integral_congr_ae
++  refine ae_of_all _ fun z=>?_
++  by_cases hz : z∈points O
++  · have h := (hBank (hV hz.1) hz.2).1
++    change g (e.jCoord s z)*φ z+e.chartTerm p s z*φ z+c*φ z=(e.mean p (s+t) z+(-k:ℤ)*p.r)*φ z
++    rw [h,hc]
++    push_cast
++    ring
++  · have hzero : φ z=0 := image_eq_zero_of_notMem_tsupport (fun h=>hz (ψ.tsupport_subset h))
++    simp [show ψ z=φ z from rfl,hzero]
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2NearZeroNorm.lean b/IGBlueprint/Lib/N21_2NearZeroNorm.lean
+new file mode 100644
+index 00000000..335ec7bc
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2NearZeroNorm.lean
+@@ -0,0 +1,70 @@
++import IGBlueprint.Lib.N21_2TraceHardy
++import IGBlueprint.Lib.N21_2PointCov
++import Mathlib.MeasureTheory.Integral.MeanInequalities
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 InteractingSLE InteractingSLE.LocalSets LQGMetric
++
++/-- For small balls at the plane entrance point, the dual energy of
++a bounded smooth density is of order radius to the fourth power. -/
++theorem near_zero_dualNorm_bound {e : PlaneRay} (he : e.generated) (t : ℝ) :
++    ∃ R : ℝ,0<R ∧ ∀ r : ℝ,0 < r → r ≤ R → ∀ φ : PlaneTest,tsupport φ⊆ball 0 r →
++      ∀ B : ℝ,0≤B → (∀ z,|φ z|≤B) →
++      dualNormSq (e.outside t) (zeroSpace (e.outside t)) (testMeasPos φ) ≤ ENNReal.ofReal (8*Real.pi^4*B^2*r^4) := by
++  obtain ⟨R,hR,hL2⟩ := trace_small_ball_L2 he t
++  refine ⟨R,hR,fun r hr hrR φ hφ B hB hbound=>?_⟩
++  let V := e.outside t
++  let μ := volume.restrict (ball (0:ℂ) r)
++  haveI : IsFiniteMeasure μ := ⟨by simpa [μ] using (measure_ball_lt_top (μ:=volume) (x:=(0:ℂ)) (r:=r))⟩
++  unfold dualNormSq
++  refine iSup₂_le fun f hf=>?_ 
++  have hE : 0<energyC f := by rw [← dirichletEnergyOn_eq_energyC hf.1.2.2]; exact hf.2
++  rw [dirichletEnergyOn_eq_energyC hf.1.2.2]
++  have hL := hL2 r hr hrR f hf.1
++  have hF : Integrable (fun z=>|f z|) μ := (hf.1.1.continuous.abs.integrable_of_hasCompactSupport hf.1.2.1.abs).restrict
++  have hMf : MemLp (fun z=>|f z|) 2 μ := (hf.1.1.continuous.abs.memLp_of_hasCompactSupport hf.1.2.1.abs)
++  have hOne : MemLp (fun _ : ℂ=>(1:ℝ)) 2 μ := memLp_const _
++  have hcs := integral_mul_le_Lp_mul_Lq_of_nonneg (μ:=μ) (p:=2) (q:=2) (by norm_num [Real.holderConjugate_iff])
++    (ae_of_all _ fun z=>abs_nonneg (f z)) (ae_of_all _ fun z=>zero_le_one) (by simpa using hMf) (by simpa using hOne)
++  simp only [mul_one,Real.rpow_two,sq_abs,one_div,Real.one_rpow,integral_const,smul_eq_mul,mul_one] at hcs
++  have hcs' : (∫ z,|f z|∂μ)≤Real.sqrt (∫ z,(f z)^2∂μ)*Real.sqrt (μ.real univ) := by
++    rw [Real.sqrt_eq_rpow,Real.sqrt_eq_rpow]
++    convert hcs using 1 <;> norm_num
++  have hvol : μ.real univ=Real.pi*r^2 := by
++    unfold μ Measure.real
++    rw [Measure.restrict_apply MeasurableSet.univ,univ_inter,Complex.volume_ball,ENNReal.toReal_mul,ENNReal.toReal_pow,ENNReal.toReal_ofReal hr.le]
++    simp [mul_comm,NNReal.coe_real_pi]
++  have hI : |∫ z,f z∂testMeasPos φ|≤B*(∫ z,|f z|∂μ) := by
++    rw [integral_testMeasPos_K3 φ.continuous.measurable]
++    rw [← Real.norm_eq_abs]
++    refine (norm_integral_le_integral_norm _).trans ?_
++    rw [← integral_const_mul,← integral_indicator measurableSet_ball]
++    apply integral_mono_ae
++    · exact ((φ.continuous.max continuous_const).mul hf.1.1.continuous).norm.integrable_of_hasCompactSupport (hf.1.2.1.mul_left.norm)
++    · exact (((hf.1.1.continuous.abs.integrable_of_hasCompactSupport hf.1.2.1.abs).const_mul B).indicator measurableSet_ball)
++    · refine ae_of_all _ fun z=>?_
++      change ‖max (φ z) 0 * f z‖ ≤ (ball (0:ℂ) r).indicator (fun z=>B*|f z|) z
++      by_cases hz : z∈ball (0:ℂ) r
++      · rw [indicator_of_mem hz,norm_mul,Real.norm_of_nonneg (le_max_right _ _),Real.norm_eq_abs]
++        exact mul_le_mul_of_nonneg_right (max_le (le_trans (le_abs_self _) (hbound z)) hB) (abs_nonneg _)
++      · rw [indicator_of_notMem hz,image_eq_zero_of_notMem_tsupport (fun h=>hz (hφ h)),max_self,zero_mul,norm_zero]
++  have hI2 : (∫ z,f z∂testMeasPos φ)^2≤B^2*((∫ z,(f z)^2∂μ)*(μ.real univ)) := by
++    have h := hI.trans (mul_le_mul_of_nonneg_left hcs' hB)
++    have h0 : 0≤∫ z,f z^2∂μ := integral_nonneg fun z=>sq_nonneg _
++    have := pow_le_pow_left₀ (abs_nonneg _) h 2
++    rw [sq_abs,mul_pow,mul_pow,Real.sq_sqrt h0,Real.sq_sqrt (measureReal_nonneg)] at this
++    exact this
++  have hN : (∫ z,f z∂testMeasPos φ)^2≤(8*Real.pi^4*B^2*r^4)*energyC f := by
++    rw [hvol] at hI2
++    have h' := hI2.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hL (by positivity)) (sq_nonneg B))
++    refine h'.trans_eq ?_
++    unfold energyC
++    field_simp [Real.pi_ne_zero]
++    ring
++  exact ENNReal.ofReal_le_ofReal ((div_le_iff₀ hE).2 hN)
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2PhysicalStoppedGaussian.lean b/IGBlueprint/Lib/N21_2PhysicalStoppedGaussian.lean
+new file mode 100644
+index 00000000..e955a70a
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2PhysicalStoppedGaussian.lean
+@@ -0,0 +1,87 @@
++import IGBlueprint.Lib.N21_2ResidualCov
++import IGBlueprint.Lib.N21_2ConditionalGaussianAll
++import IGBlueprint.Lib.N21_2StopLiftRead
++import IGBlueprint.Lib.N4_6FieldCompose
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory ProbabilityTheory
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_1Pair N21_3 LQGMetric
++open SupercriticalConformalCovariance SupercriticalConformalCovariance.ZBConformal
++
++theorem chartTerm_continuousOn (p : Seed) {e : PlaneRay} (he : e.generated) (s : ℝ) :
++    ContinuousOn (e.chartTerm p s) (e.exterior s) := (chartTerm_harmonic p he s).continuousOn
++
++/-- The full exterior pullback of each test uses the conformal push
++into the punctured reciprocal disk, embedded into the entire disk. -/
++theorem exterior_pull_test (p : Seed) {e : PlaneRay} (he : e.generated) (s : ℝ)
++    (φ : Test (physicalExterior e s)) (g : DiskField) :
++    pullAdd (physicalExterior e s) (e.jCoord s) (e.chartTerm p s) g φ=
++      g (asTest dWin (confPushTest (exterior_jCoord_bij he s) φ))+
++      ∫ z,e.chartTerm p s z*φ z := by
++  let V := physicalExterior e s
++  let f := e.jCoord s
++  have hb : ContinuousOn (e.chartTerm p s) (points V) := by rw [points_physicalExterior he];exact chartTerm_continuousOn p he s
++  have hJ := exterior_jCoord_bij he s
++  have hsub : puncDisc≤dWin := by change (puncDisc:Set ℂ)⊆points dWin;rw [points_diskWin];exact fun _ hz=>hz.1
++  have hm : MapsTo f (points V) (points dWin) := fun z hz=>hsub (hJ.2.mapsTo hz)
++  obtain ⟨P,hPs,hRule,hInt,hJac⟩ := N4_6FieldCompose.pullAdd_rule (U:=dWin) hJ.1 hJ.2.injOn hm hb
++  rw [hRule]
++  congr 1
++  apply congrArg (fun ψ : DiskTest=>g ψ)
++  apply TestFunction.ext
++  intro w
++  by_cases hw : w∈puncDisc
++  · obtain ⟨z,hz,rfl⟩ := hJ.2.surjOn hw
++    rw [asTest_apply_of_le hsub]
++    have hne : deriv f z≠0 := QuantumZipper.CA.deriv_ne_zero_of_injOn V.isOpen hJ.1 hJ.2.injOn hz
++    have hinv (z : ℂ) (hz : z∈points V) : Function.invFunOn f (points V) (f z)=z := hJ.2.injOn.leftInvOn_invFunOn hz
++    have hder := SmallGammaGeodesics.CC.hasDerivAt_leftInv V.isOpen hJ.1 hJ.2.injOn hinv ⟨z,hz,rfl⟩
++    rw [hinv z hz] at hder
++    have hder' : deriv (Function.invFunOn f (points V)) (f z)=(deriv f z)⁻¹ := hder.deriv
++    have hp : confPushTest hJ φ (f z)*‖deriv f z‖^2=φ z := by
++      change (puncDisc:Set ℂ).indicator (fun y=>‖deriv (Function.invFunOn f (points V)) y‖^2 * φ (Function.invFunOn f (points V) y)) (f z)*_=_
++      rw [indicator_of_mem (hJ.2.mapsTo hz),hder',hinv z hz,norm_inv]
++      field_simp [norm_ne_zero_iff.2 hne]
++    exact mul_right_cancel₀ (pow_ne_zero _ (norm_ne_zero_iff.2 hne)) ((hJac φ z hz).trans hp.symm)
++  · have hP : P φ w=0 := image_eq_zero_of_notMem_tsupport (fun h=>hw (by obtain ⟨z,hz,rfl⟩ := hPs φ h;exact hJ.2.mapsTo hz))
++    have hQ : confPushTest hJ φ w=0 := image_eq_zero_of_notMem_tsupport (fun h=>hw ((confPushTest hJ φ).tsupport_subset h))
++    rw [hP,asTest_apply_of_le hsub,hQ]
++
++theorem physical_stopped_gaussian (p : Seed) {e : PlaneRay} (he : e.generated) (s : ℝ)
++    (t : ℝ≥0) (hv : (e.inward s).valid) (ν : Measure DiskField) [IsProbabilityMeasure ν]
++    (M : DiskField) (hG : ∀ ψ : DiskTest,ν.map (fun g=>g ψ)=
++      gaussianReal (M ψ) (greenCov ((e.inward s).residual t) ψ ψ).toNNReal)
++    (φ : Test (physicalExterior e s)) (c : ℝ) :
++    ν.map (fun g=>shift (pullAdd (physicalExterior e s) (e.jCoord s) (e.chartTerm p s) g) c φ)=
++      gaussianReal (shift (pullAdd (physicalExterior e s) (e.jCoord s) (e.chartTerm p s) M) c φ)
++        (greenCov (e.outside (s+t)) (asTest ⊤ φ) (asTest ⊤ φ)).toNNReal := by
++  let ψ : DiskTest := asTest dWin (confPushTest (exterior_jCoord_bij he s) φ)
++  let C := ∫ z,e.chartTerm p s z*φ z
++  let d := C+c*mass φ
++  have heval (g : DiskField) : shift (pullAdd (physicalExterior e s) (e.jCoord s) (e.chartTerm p s) g) c φ=g ψ+d := by
++    rw [shift_apply_window,exterior_pull_test p he s φ]
++    ring
++  have hF : Measurable (fun g : DiskField=>shift (pullAdd (physicalExterior e s) (e.jCoord s) (e.chartTerm p s) g) c φ) := by
++    simp_rw [heval]
++    exact (measurable_distOn_apply ψ).add_const _
++  have hcov : greenCov (e.outside (s+t)) (asTest ⊤ φ) (asTest ⊤ φ)=greenCov ((e.inward s).residual t) ψ ψ := by
++    rw [plane_residual_covariance he s t hv]
++    have hsub : puncDisc≤dWin := by change (puncDisc:Set ℂ)⊆points dWin;rw [points_diskWin];exact fun _ hz=>hz.1
++    simp only [ψ]
++    congr 1 <;> exact funext (fun z=>(asTest_apply_of_le hsub _ z).symm)
++  have hpos := disk_greenCov_self_nonneg (radial_residual_open hv (show (t:ℝ≥0∞)<(e.inward s).life from ENNReal.coe_lt_top)).1 sdiff_subset ψ
++  rw [hcov,heval]
++  apply gaussian_of_rational_chars hF _ _ hpos
++  intro q
++  simp_rw [heval,show ∀ x : ℝ,(q:ℝ)*(x+d)=(q:ℝ)*d+(q:ℝ)*x by intro x;ring,cis_add,integral_const_mul]
++  rw [gaussian_eval_char hpos (hG ψ),charGaussian,charGaussian]
++  unfold cis
++  rw [← Complex.exp_add]
++  congr 1
++  push_cast
++  ring
++
++end IGBlueprint.Lib.N21_2
+diff --git a/IGBlueprint/Lib/N21_2TraceHardy.lean b/IGBlueprint/Lib/N21_2TraceHardy.lean
+new file mode 100644
+index 00000000..b19c73eb
+--- /dev/null
++++ b/IGBlueprint/Lib/N21_2TraceHardy.lean
+@@ -0,0 +1,100 @@
++import IGBlueprint.Lib.N21_2BanksAll
++import IGBlueprint.Lib.N21_3Kern
++import QuantumZipper.Proofs.GFF.K3.BubbleHardy
++
++set_option autoImplicit false
++noncomputable section
++open Set Filter Topology MeasureTheory Metric
++open scoped NNReal ENNReal Real Classical
++namespace IGBlueprint.Lib.N21_2
++open IGBlueprint IGBlueprint.Lib N21_3 QuantumZipper QuantumZipper.K3 InteractingSLE
++
++/-- A generated plane trace meets all sufficiently small positive
++circles about its entrance point. -/
++theorem trace_meets_small_circles {e : PlaneRay} (he : e.generated) (t : ℝ) :
++    ∃ R : ℝ,0<R ∧ ∀ r : ℝ,0 < r → r < R →∃ z∈e.trace t,‖z‖=r := by
++  have hf := ((he t).2.2.2 t le_rfl).2.1.1
++  obtain ⟨z,hz,hz0⟩ := exists_ne_zero_of_reciprocalDisk hf (zero_mem_trace e t)
++  obtain ⟨u,hu,rfl⟩ := (mem_insert_iff.1 hz).resolve_left hz0
++  refine ⟨‖e.η u‖,norm_pos_iff.2 hz0,fun r hr hR=>?_⟩
++  have hlim := ((continuous_norm.tendsto (0:ℂ)).comp (he t).1)
++  rw [norm_zero] at hlim
++  obtain ⟨v,hvr⟩ := (eventually_atBot.1 (hlim.eventually (gt_mem_nhds hr)))
++  let w := min v u
++  have hw : w≤u := min_le_right _ _
++  have hwr : ‖e.η w‖≤r := (hvr _ (min_le_left _ _)).le
++  have hcont : ContinuousOn (fun x=>‖e.η x‖) (Icc w u) :=
++    ((N20_0.continuous_of_generated he).2.norm).continuousOn
++  obtain ⟨x,hx,hEq⟩ := intermediate_value_Icc hw hcont ⟨hwr,hR.le⟩
++  exact ⟨e.η x,mem_insert_of_mem _ ⟨x,hx.2.trans hu,rfl⟩,hEq⟩
++
++/-- An annulus Hardy bound controls the square integral on the entire
++small interior ball for tests vanishing on the trace. -/
++theorem trace_small_ball_L2 {e : PlaneRay} (he : e.generated) (t : ℝ) :
++    ∃ R : ℝ,0<R ∧ ∀ r : ℝ,0 < r → r ≤ R →∀ f : ℂ→ℝ,
++      f∈zeroSpace (e.outside t) →
++      (∫ z in ball 0 r,f z^2)≤4*Real.pi^2*r^2*(∫ z,‖fderiv ℝ f z‖^2) := by
++  obtain ⟨R,hR,hTrace⟩ := trace_meets_small_circles he t
++  refine ⟨R,hR,fun r hr hrR f hf=>?_⟩
++  let a (n : ℕ) := r/((n:ℝ)+2)
++  have ha (n : ℕ) : 0<a n := by unfold a;positivity
++  have har (n : ℕ) : a n<r := by
++    unfold a
++    exact div_lt_self hr (by have h : (0:ℝ)≤n := Nat.cast_nonneg _;linarith)
++  let S (n : ℕ) : Set ℂ := {z|a n<‖z‖ ∧ ‖z‖<r}
++  have hSm (n : ℕ) : MeasurableSet (S n) := (measurableSet_lt measurable_const continuous_norm.measurable).inter (measurableSet_lt continuous_norm.measurable measurable_const)
++  have hSmono : Monotone S := by
++    intro n m hnm z hz
++    exact ⟨lt_of_le_of_lt (div_le_div_of_nonneg_left hr.le (by positivity) (by exact_mod_cast Nat.add_le_add_right hnm 2)) hz.1,hz.2⟩
++  have hS : ⋃ n,S n=ball 0 r\{0} := by
++    ext z
++    rw [mem_iUnion]
++    constructor
++    · rintro ⟨n,hn⟩
++      exact ⟨mem_ball_zero_iff.2 hn.2,fun hz=>by have hh := hn.1;rw [mem_singleton_iff.1 hz,norm_zero] at hh;exact (not_lt_of_ge (ha n).le) hh⟩
++    · intro hz
++      have hz0 : 0<‖z‖ := norm_pos_iff.2 hz.2
++      obtain ⟨n,hn⟩ := exists_nat_gt (r/‖z‖)
++      refine ⟨n,?_,mem_ball_zero_iff.1 hz.1⟩
++      exact (div_lt_iff₀ (by positivity)).2 (by
++        have h := (div_lt_iff₀ hz0).1 hn
++        nlinarith)
++  have hfint : Integrable (fun z=>f z^2) := (hf.1.continuous.pow 2).integrable_of_hasCompactSupport (by simpa [pow_two] using hf.2.1.mul_left (f:=f))
++  have hDint : Integrable (fun z=>‖fderiv ℝ f z‖^2) :=
++    (hf.1.continuous_fderiv (by simp)).norm.pow 2 |>.integrable_of_hasCompactSupport (by simpa [pow_two] using (hf.2.1.fderiv ℝ).norm.mul_left (f:=fun z=>‖fderiv ℝ f z‖))
++  have hbound (n : ℕ) : (∫ z in S n,f z^2)≤4*Real.pi^2*r^2*(∫ z,‖fderiv ℝ f z‖^2) := by
++    have hZ (ρ : ℝ) (hρ : ρ∈Ioo (a n) r) : ∃ z,‖z-0‖=ρ ∧ f z=0 := by
++      obtain ⟨z,hz,hz'⟩ := hTrace ρ ((ha n).trans hρ.1) (hρ.2.trans_le hrR)
++      exact ⟨z,by simpa using hz',image_eq_zero_of_notMem_tsupport (fun h=>((hf.2.2 h):z∈e.outside t) hz)⟩
++    have h := hardy_annulus (hf.1.of_le (by simp)) hf.2.1 0 (ha n) (har n) hZ
++    simp only [sub_zero] at h
++    have hInt : IntegrableOn (fun z=>f z^2/‖z‖^2) (S n) := by
++      refine Integrable.mono' ((hfint.const_mul ((a n)⁻¹^2)).integrableOn)
++        ((hf.1.continuous.pow 2).measurable.div (continuous_norm.pow 2).measurable).aestronglyMeasurable ?_
++      filter_upwards [ae_restrict_mem (hSm n)] with z hz
++      change |f z^2/‖z‖^2|≤(a n)⁻¹^2*f z^2
++      rw [abs_of_nonneg (div_nonneg (sq_nonneg _) (sq_nonneg _)),mul_comm ((a n)⁻¹^2)]
++      rw [div_eq_mul_inv,← inv_pow]
++      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (inv_nonneg.2 (norm_nonneg _))
++        (inv_anti₀ (ha n) hz.1.le) 2) (sq_nonneg _)
++    calc
++      (∫ z in S n,f z^2) ≤ ∫ z in S n,r^2*(f z^2/‖z‖^2) := by
++        apply integral_mono_ae hfint.integrableOn (hInt.const_mul _)
++        filter_upwards [ae_restrict_mem (hSm n)] with z hz
++        have hz0 := (ha n).trans hz.1
++        rw [← mul_div_assoc,le_div_iff₀ (sq_pos_of_pos hz0)]
++        rw [mul_comm (r^2) (f z^2)]
++        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hz.2.le 2) (sq_nonneg _)
++      _ = r^2*(∫ z in S n,f z^2/‖z‖^2) := integral_const_mul ..
++      _ ≤ r^2*(4*Real.pi^2*(∫ z in S n,‖fderiv ℝ f z‖^2)) := mul_le_mul_of_nonneg_left h (sq_nonneg _)
++      _ ≤ _ := by
++        have hh := setIntegral_le_integral hDint (ae_of_all _ fun z=>sq_nonneg _) (s:=S n)
++        calc _≤r^2*(4*Real.pi^2*(∫ z,‖fderiv ℝ f z‖^2)) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hh (by positivity)) (sq_nonneg _)
++             _=_ := by ring
++  have hlim : Tendsto (fun n=>∫ z in S n,f z^2) atTop (𝓝 (∫ z in ⋃ n,S n,f z^2)) :=
++    tendsto_setIntegral_of_monotone hSm hSmono hfint.integrableOn
++  have h := le_of_tendsto' hlim hbound
++  rw [hS,setIntegral_congr_set (sdiff_null_ae_eq_self (measure_singleton (0:ℂ)))] at h
++  exact h
++
++end IGBlueprint.Lib.N21_2

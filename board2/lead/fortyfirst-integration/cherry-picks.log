@@ -1,0 +1,19 @@
+[ig-lead 71b6a4aa] Derive continuous separators from bank coherence and read chart coefficients from the record.
+ Date: Sun Dec 20 05:07:16 2026 -0500
+ 5 files changed, 376 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N21_3CoherentContinuity.lean
+ create mode 100644 IGBlueprint/Lib/N21_3CoherentLocal.lean
+ create mode 100644 IGBlueprint/Lib/N21_3ItoFVAppend.lean
+ create mode 100644 IGBlueprint/Lib/N21_3KPath.lean
+ create mode 100644 IGBlueprint/Lib/N21_3KRead.lean
+[ig-lead d37fb4e9] Continue ordinary force windows and exclude finite capacity
+ Date: Sun Dec 20 05:08:45 2026 -0500
+ 9 files changed, 765 insertions(+), 1 deletion(-)
+ create mode 100644 IGBlueprint/Lib/N29_4DriverBound.lean
+ create mode 100644 IGBlueprint/Lib/N29_4InfiniteCapacity.lean
+ create mode 100644 IGBlueprint/Lib/N29_4InitialCollider.lean
+ create mode 100644 IGBlueprint/Lib/N29_4LocalWindowFamily.lean
+ create mode 100644 IGBlueprint/Lib/N29_4OrdinaryContinue.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ReferenceLaw.lean
+ create mode 100644 IGBlueprint/Lib/N29_4RemoveEnds.lean
+ create mode 100644 IGBlueprint/Lib/N29_4WindowLaw.lean

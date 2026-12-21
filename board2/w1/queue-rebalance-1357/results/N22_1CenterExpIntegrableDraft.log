@@ -1,0 +1,57 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterExpIntegrableDraft.lean:33:38: error: unexpected token '|*'; expected '|' or '|ₘ'
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/recovery/N22_1CenterExpIntegrableDraft.lean:21:46: error: unsolved goals
+case hMb
+Ω X : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace X
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+H : Ω → X
+hH : Measurable H
+Y : Ω → ℝ
+K : Kernel X ℝ
+inst✝ : IsMarkovKernel K
+h : Given P H Y ⇑K
+N : Ω → ℝ
+v : Ω → ℝ≥0
+C D : ℝ
+hC : 0 ≤ C
+hD : 0 ≤ D
+hG : ∀ᵐ (x : Ω) ∂P, K (H x) = gaussianReal (N x) (v x)
+hB : ∀ᵐ (x : Ω) ∂P, |N x| ≤ C ∧ ↑(v x) ≤ D
+a : ℝ
+μ : Measure X := Measure.map H P
+f : ℝ → ℝ := fun y => Real.exp (a * y)
+hf : StronglyMeasurable f
+hKInt : ∀ᵐ (z : X) ∂μ, Integrable f (K z)
+M : X → ℝ := fun z => ∫ (y : ℝ), ‖f y‖ ∂K z
+hm : Measurable M
+⊢ ∀ᵐ (z : X) ∂μ, ‖M z‖ ≤ Real.exp |a|
+
+Ω X : Type
+inst✝³ : MeasurableSpace Ω
+inst✝² : MeasurableSpace X
+P : Measure Ω
+inst✝¹ : IsProbabilityMeasure P
+H : Ω → X
+hH : Measurable H
+Y : Ω → ℝ
+K : Kernel X ℝ
+inst✝ : IsMarkovKernel K
+h : Given P H Y ⇑K
+N : Ω → ℝ
+v : Ω → ℝ≥0
+C D : ℝ
+hC : 0 ≤ C
+hD : 0 ≤ D
+hG : ∀ᵐ (x : Ω) ∂P, K (H x) = gaussianReal (N x) (v x)
+hB : ∀ᵐ (x : Ω) ∂P, |N x| ≤ C ∧ ↑(v x) ≤ D
+a : ℝ
+μ : Measure X := Measure.map H P
+f : ℝ → ℝ := fun y => Real.exp (a * y)
+hf : StronglyMeasurable f
+hKInt : ∀ᵐ (z : X) ∂μ, Integrable f (K z)
+M : X → ℝ := fun z => ∫ (y : ℝ), ‖f y‖ ∂K z
+hm : Measurable M
+hMb : ∀ᵐ (z : X) ∂μ, ‖M z‖ ≤ Real.exp |a|
+⊢ Integrable (fun x => Real.exp (a * Y x)) P

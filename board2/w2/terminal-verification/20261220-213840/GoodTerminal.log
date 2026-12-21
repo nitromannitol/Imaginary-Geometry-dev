@@ -1,0 +1,2 @@
+'IGBlueprint.Lib.N62_4.ae_good_terminal_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N62_4.ae_held_good_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]

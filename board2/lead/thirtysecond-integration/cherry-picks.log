@@ -1,0 +1,30 @@
+[ig-lead 57fe6166] Prove exact stopped image integral transport along the common capacity clock.
+ Date: Sun Dec 20 03:49:25 2026 -0500
+ 9 files changed, 462 insertions(+), 11 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientClockDeriv.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonExhaust.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonMartingales.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientCommonTransport.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientDriftBound.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientEquivFiltration.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientEvolutionShrink.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPullSlab.lean
+[ig-lead 29923359] Prove quantitative argument increments and weighted bracket integration
+ Date: Sun Dec 20 03:51:08 2026 -0500
+ 4 files changed, 291 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ArgChain.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ArgIncrement.lean
+ create mode 100644 IGBlueprint/Lib/N29_4PartitionVariation.lean
+ create mode 100644 IGBlueprint/Lib/N29_4WeightedStieltjes.lean
+[ig-lead c985c9a2] Bound variation of actual high force coordinates and chain sums
+ Date: Sun Dec 20 03:51:08 2026 -0500
+ 4 files changed, 542 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4ChainSums.lean
+ create mode 100644 IGBlueprint/Lib/N29_4ForceCoordinates.lean
+ create mode 100644 IGBlueprint/Lib/N29_4GreenVariation.lean
+ create mode 100644 IGBlueprint/Lib/N29_4HighStateVariation.lean
+[ig-lead dd5e9489] Identify mixed martingale bracket through finite variation chain rule
+ Date: Sun Dec 20 03:51:08 2026 -0500
+ 2 files changed, 268 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N29_4MixedChain.lean
+ create mode 100644 IGBlueprint/Lib/N29_4MixedChainAE.lean

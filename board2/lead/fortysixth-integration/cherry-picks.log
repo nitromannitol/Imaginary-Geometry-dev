@@ -1,0 +1,9 @@
+[ig-lead c8933c2a] Prove canonical reference dilation and stopped comparison controls
+ Date: Sun Dec 20 05:33:12 2026 -0500
+ 6 files changed, 437 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientPkDilation.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientRecordControls.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceCondMean.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceDilationCompare.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientReferenceDilationTransport.lean
+ create mode 100644 IGBlueprint/Lib/N4_1AmbientTestedDilationRead.lean

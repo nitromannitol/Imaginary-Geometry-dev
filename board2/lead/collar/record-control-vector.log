@@ -1,0 +1,7 @@
+lq: slot 2 08:45Z cap 16G threads 2: env lean ../../board2/lead/collar/RecordControlVectorTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/RecordControlVectorTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-084531-574399-lean.log
+../../board2/lead/collar/RecordControlVectorTrial.lean:73:8: error: Failed to rewrite using equation theorems for `recordSlope`
+../../board2/lead/collar/RecordControlVectorTrial.lean:77:56: error: `simp` made no progress
+'IGBlueprint.Lib.N4_1.recordControlVector_prefix' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.recordControlEnvelope_prefix' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'IGBlueprint.Lib.N4_1.recordControlEnvelope_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

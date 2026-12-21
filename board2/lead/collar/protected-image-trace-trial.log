@@ -1,0 +1,14 @@
+lq: slot 3 08:28Z cap 16G threads 2: env lean ../../board2/lead/collar/ProtectedImageTraceTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean
+LAKE FAILED rc=1 (env lean ../../board2/lead/collar/ProtectedImageTraceTrial.lean in /mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/lead/lean) log: /mnt/bigfiles/lean-coord-suna/teams/.lq/logs/1220-082819-538512-lean.log
+../../board2/lead/collar/ProtectedImageTraceTrial.lean:30:13: error: Ambiguous term
+  isMapOut_mapOut
+Possible interpretations:
+  ConformalImage.isMapOut_mapOut hK : IsMapOut K (mapOut K)
+  
+  InteractingSLE.isMapOut_mapOut
+../../board2/lead/collar/ProtectedImageTraceTrial.lean:28:87: error: unsolved goals
+W : ℝ → ℝ
+T : ℝ≥0
+a l r : ℝ
+K C : Set ℂ
+hW : Continuous W

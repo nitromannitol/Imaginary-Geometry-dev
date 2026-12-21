@@ -1,0 +1,90 @@
+[ig-lead f830377b] Verify full slab force and completed field-innovation comparison
+ Date: Sun Dec 20 18:52:11 2026 -0500
+ 7 files changed, 537 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteSlabForce.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CanonicalExtendedGap.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedCenterRestart.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedMeanDifferenceZero.lean
+ create mode 100644 IGBlueprint/Lib/N22_1CompletedTwistAssembly.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SlabCharExhaustion.lean
+ create mode 100644 IGBlueprint/Lib/N22_1TerminalSlabChar.lean
+[ig-lead f1c81db5] Verify full absolute force, completed ray-law identification and slab moments
+ Date: Sun Dec 20 19:01:00 2026 -0500
+ 5 files changed, 355 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCompletedCenterCut.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCompletedRayLaw.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteExitFuture.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteForce.lean
+ create mode 100644 IGBlueprint/Lib/N22_1SlabMeanProcessData.lean
+[ig-lead 5d06888f] Verify canonical post-exit gap equation at every earlier cut
+ Date: Sun Dec 20 19:38:51 2026 -0500
+ 1 file changed, 57 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1CanonicalExtendedGapEquation.lean
+[ig-lead 00325fc6] Verify the completed gap and its conull early-cut equations.
+ Date: Sun Dec 20 19:50:53 2026 -0500
+ 2 files changed, 110 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCompletedGap.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCompletedGapRead.lean
+[ig-lead 7dca19fc] Verify absolute center restart, slab mean comparison, and forward ray domination.
+ Date: Sun Dec 20 21:29:50 2026 -0500
+ 3 files changed, 325 insertions(+), 3 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteCompletedRestartData.lean
+ create mode 100644 IGBlueprint/Lib/N22_1AbsoluteSlabMeanZero.lean
+[ig-lead 5caec080] Prove exterior germ geometry and select common terminal probes
+ Date: Sun Dec 20 18:43:50 2026 -0500
+ 5 files changed, 363 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4DiskLiftMatch.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ExteriorGerm.lean
+ create mode 100644 IGBlueprint/Lib/N62_4FoldWindow.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SectorShrink.lean
+ create mode 100644 IGBlueprint/Lib/N62_4TerminalSelection.lean
+[ig-lead 6312a7a3] Prove simultaneous common chart launches and uniform carrier
+ Date: Sun Dec 20 19:21:54 2026 -0500
+ 8 files changed, 636 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4BufferedCharts.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartLaunch.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ChartUniform.lean
+ create mode 100644 IGBlueprint/Lib/N62_4LastReal.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RoomAvoid.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SectorTransition.lean
+ create mode 100644 IGBlueprint/Lib/N62_4StoppedLift.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SymmetricFill.lean
+[ig-lead 28b25afe] Prove matched field transport and common prefix extension
+ Date: Sun Dec 20 19:57:37 2026 -0500
+ 12 files changed, 825 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N62_4FillMaximum.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ForwardSpan.lean
+ create mode 100644 IGBlueprint/Lib/N62_4HeldChartEvent.lean
+ create mode 100644 IGBlueprint/Lib/N62_4OrderedSubarc.lean
+ create mode 100644 IGBlueprint/Lib/N62_4ProbeFieldShift.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RoomExtendInitial.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RoomExtendPair.lean
+ create mode 100644 IGBlueprint/Lib/N62_4RoomPair.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SectorField.lean
+ create mode 100644 IGBlueprint/Lib/N62_4StoppedField.lean
+ create mode 100644 IGBlueprint/Lib/N62_4SuffixMap.lean
+ create mode 100644 IGBlueprint/Lib/N62_4TerminalFinish.lean
+[ig-lead e5840a82] Prove global positive intermediate evolution and exact adjacent pocket words
+ Date: Sun Dec 20 18:43:31 2026 -0500
+ 2 files changed, 180 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2AdjacentPocketWord.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanGlobalPositive.lean
+[ig-lead b5d1fc9a] Prove physical cut rule, gap-bank limits, and retargeted evolution
+ Date: Sun Dec 20 18:51:59 2026 -0500
+ 6 files changed, 606 insertions(+)
+ create mode 100644 IGBlueprint/Lib/N3_2ActiveComponent.lean
+ create mode 100644 IGBlueprint/Lib/N3_2BankCut.lean
+ create mode 100644 IGBlueprint/Lib/N3_2GapBoundary.lean
+ create mode 100644 IGBlueprint/Lib/N3_2GapCandidate.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanMarkCalculus.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ZhanRetargetAxis.lean
+[ig-lead e7e00727] Prove actual stopped holder kernels and gap chart boundaries
+ Date: Sun Dec 20 21:29:44 2026 -0500
+ 8 files changed, 512 insertions(+), 12 deletions(-)
+ create mode 100644 IGBlueprint/Lib/N3_2ChartTransportAgree.lean
+ create mode 100644 IGBlueprint/Lib/N3_2ChartedMarkedKernel.lean
+ create mode 100644 IGBlueprint/Lib/N3_2GapChart.lean
+ create mode 100644 IGBlueprint/Lib/N3_2GapComponent.lean
+ create mode 100644 IGBlueprint/Lib/N3_2PrefixVisit.lean
+ create mode 100644 IGBlueprint/Lib/N3_2RuleMeanBoundary.lean
+ create mode 100644 IGBlueprint/Lib/N3_2StoppedHolder.lean
