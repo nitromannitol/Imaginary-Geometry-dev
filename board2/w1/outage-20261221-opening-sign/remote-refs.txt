@@ -1,0 +1,2 @@
+4c97c810c59a6067ba0e9f78be1dc0fe5c5bb362	refs/heads/team/w1
+c8324bdf48f417ac463056d5a22876ca587a3911	refs/heads/team/w1-checkpoint-20261221-opening-sign

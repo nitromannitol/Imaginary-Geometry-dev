@@ -2,6 +2,9 @@ import IGBlueprint.Lib.N27_3ChartLaunch
 import IGBlueprint.Lib.N28_3EntranceBank
 import IGBlueprint.Lib.N29_1CutBank
 import IGBlueprint.Lib.N21_3Stop
+import IGBlueprint.Lib.SphereTopology
+import IGBlueprint.Lib.ArcNonconstancy
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 
 /-!
 # Node 27.3 — Capped Ball-Exit `RecordStop`, Fiber-Null Transfer & Future-Curve Recovery (`N27_3PlaneStop`)
@@ -294,4 +297,197 @@ theorem opening_cut_maps_to_future {e : PlaneRay} (he : e.generated) (s : ℝ)
   rw [hfinv]
   exact ((he (s + t)).2.2.2 s (by linarith [t.coe_nonneg])).2.2.2 t le_rfl |>.2.1
 
+/-! ## Section 4: Sphere/trace compactness & openness helpers -/
+
+theorem isOpen_disc : IsOpen disc :=
+  OnePoint.isOpenEmbedding_coe.isOpenMap _ Metric.isOpen_ball
+
+theorem isCompact_trace_of_geometricTo {e : PlaneRay} {T s : ℝ}
+    (hgeo : e.geometricTo T) (hs : s ≤ T) : IsCompact (e.trace s) := by
+  let φ : ℝ → ℂ := fun t => if t ≤ 0 then 0 else e.η (s + Real.log t)
+  have hφ_cont : ContinuousOn φ (Icc (0 : ℝ) 1) := by
+    intro t ht
+    rcases eq_or_lt_of_le ht.1 with rfl | hpos
+    · rw [ContinuousWithinAt, if_pos le_rfl]
+      have hlog : Tendsto (fun u : ℝ => s + Real.log u) (𝓝[>] (0 : ℝ)) atBot := by
+        simpa [add_comm] using Filter.Tendsto.atBot_add tendsto_const_nhds Real.tendsto_log_nhdsGT_zero
+      have hlim : Tendsto (fun u : ℝ => e.η (s + Real.log u)) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+        hgeo.1.comp hlog
+      rw [Metric.tendsto_nhdsWithin_nhds]
+      intro ε hε
+      obtain ⟨δ, hδ, hδ_sub⟩ := Metric.tendsto_nhdsWithin_nhds.1 hlim ε hε
+      refine ⟨δ, hδ, fun u hu hd => ?_⟩
+      rcases eq_or_lt_of_le hu.1 with rfl | hupos
+      · simp [φ, hε]
+      · simp only [φ, not_le.2 hupos, ↓reduceIte]
+        exact hδ_sub hupos hd
+    · have hev : ∀ᶠ u in 𝓝[Icc (0 : ℝ) 1] t, ¬ (u ≤ 0) :=
+        nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds hpos) |>.mono fun _ hu => not_le.2 hu
+      have harg_le : s + Real.log t ≤ T := by
+        have hlog_le : Real.log t ≤ 0 := Real.log_nonpos hpos.le ht.2
+        linarith
+      have hc_arg : ContinuousWithinAt (fun u : ℝ => s + Real.log u) (Icc (0 : ℝ) 1) t :=
+        continuousWithinAt_const.add (Real.continuousAt_log hpos.ne').continuousWithinAt
+      have hmaps : MapsTo (fun u : ℝ => s + Real.log u) (Ioo (0 : ℝ) 1 ∪ {1}) (Iic T) := by
+        rintro u (hu | rfl)
+        · have : Real.log u ≤ 0 := Real.log_nonpos hu.1.le hu.2.le
+          exact show s + Real.log u ≤ T by linarith
+        · simp [hs]
+      have hc1 : ContinuousWithinAt (fun u : ℝ => e.η (s + Real.log u)) (Icc (0 : ℝ) 1) t := by
+        have hcomp := (hgeo.2.2.1 (s + Real.log t) harg_le).comp hc_arg
+          (fun u hu => by
+            rcases eq_or_lt_of_le hu.1 with rfl | hupos
+            · simp [hs]
+            · have : Real.log u ≤ 0 := Real.log_nonpos hupos.le hu.2
+              exact show s + Real.log u ≤ T by linarith)
+        exact hcomp
+      exact hc1.congr_of_eventuallyEq (hev.mono fun u hu => by simp [φ, hu]) (by simp [φ, not_le.2 hpos])
+  have him : φ '' Icc (0 : ℝ) 1 = e.trace s := by
+    ext w; simp only [mem_image, mem_Icc, PlaneRay.trace, mem_insert_iff, mem_Iic, φ]
+    constructor
+    · rintro ⟨t, ⟨ht0, ht1⟩, rfl⟩
+      rcases eq_or_lt_of_le ht0 with rfl | hpos
+      · left; simp
+      · right; rw [if_neg (not_le.2 hpos)]
+        exact ⟨s + Real.log t, by linarith [Real.log_nonpos hpos.le ht1], rfl⟩
+    · rintro (rfl | ⟨u, hu, rfl⟩)
+      · exact ⟨0, ⟨le_rfl, zero_le_one⟩, by simp⟩
+      · refine ⟨Real.exp (u - s), ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2 (sub_nonpos.2 hu)⟩, ?_⟩
+        rw [if_neg (not_le.2 (Real.exp_pos _)), Real.log_exp]; ring_nf
+  rw [← him]; exact isCompact_Icc.image_of_continuousOn hφ_cont
+
+theorem isOpen_unboundedComp {K : Set ℂ} (hK : IsCompact K) : IsOpen (unboundedComp K) :=
+  (hK.image OnePoint.continuous_coe).isClosed.isOpen_compl.connectedComponentIn
+
+theorem isClosed_connectedComponentIn_inter_compl {X : Type*} [TopologicalSpace X]
+    [LocallyConnectedSpace X] {U : Set X} (hU : IsOpen U) {x y : X}
+    (hy : y ∈ closure (connectedComponentIn U x) ∩ U) :
+    y ∈ connectedComponentIn U x := by
+  have hy_open : IsOpen (connectedComponentIn U y) := hU.connectedComponentIn
+  obtain ⟨z, hz_y, hz_x⟩ := mem_closure_iff.1 hy.1 _ hy_open (mem_connectedComponentIn hy.2)
+  have h1 := connectedComponentIn_eq hz_y
+  have h2 := connectedComponentIn_eq hz_x
+  exact h2 ▸ h1.symm ▸ mem_connectedComponentIn hy.2
+
 end IGBlueprint.Lib.N27_3
+
+namespace IGBlueprint.Extended
+
+open IGBlueprint IGBlueprint.Lib
+
+theorem frontier_disc_eq_unitCircle : frontier disc = unitCircle := by
+  ext p
+  constructor
+  · rintro ⟨hcl, hnot⟩
+    have hcl_eq : closure disc = pt '' Metric.closedBall (0 : ℂ) 1 := by
+      have h1 : IsClosed (pt '' Metric.closedBall (0 : ℂ) 1) :=
+        ((isCompact_closedBall (0 : ℂ) 1).image OnePoint.continuous_coe).isClosed
+      apply Subset.antisymm
+      · exact closure_minimal (image_mono Metric.ball_subset_closedBall) h1
+      · rw [← closure_ball (0 : ℂ) one_ne_zero]
+        exact image_closure_subset_closure_image OnePoint.continuous_coe
+    rw [hcl_eq] at hcl
+    obtain ⟨w, hw_le, rfl⟩ := hcl
+    rw [N27_3.isOpen_disc.interior_eq] at hnot
+    have hwn : ‖w‖ = 1 := le_antisymm (mem_closedBall_zero_iff.1 hw_le) (not_lt.1 fun hlt => hnot ⟨w, mem_ball_zero_iff.2 hlt, rfl⟩)
+    exact ⟨w, mem_sphere_zero_iff_norm.2 hwn, rfl⟩
+  · rintro ⟨w, hw, rfl⟩
+    refine ⟨image_closure_subset_closure_image OnePoint.continuous_coe
+      ⟨w, by rw [closure_ball (0 : ℂ) one_ne_zero, mem_closedBall_zero_iff, mem_sphere_zero_iff_norm.1 hw], rfl⟩, ?_⟩
+    rw [N27_3.isOpen_disc.interior_eq]
+    rintro ⟨z, hz, hzeq⟩
+    have : ‖w‖ < 1 := by simpa [OnePoint.coe_injective hzeq] using hz
+    linarith [mem_sphere_zero_iff_norm.1 hw]
+
+theorem mapsTo_frontier {f : SphereMap} {U : Region} (hf : Extended f disc U) :
+    MapsTo f (frontier disc) (frontier U) := by
+  rw [frontier_disc_eq_unitCircle]
+  exact ArcNonconstancy.mapsTo_frontier hf
+
+theorem inverseOn_mem {f : SphereMap} {U : Region} (hf : Extended f disc U)
+    {y : Sph} (hy : y ∈ U) : InverseOn f disc y ∈ disc ∧ f (InverseOn f disc y) = y := by
+  obtain ⟨x, hx, rfl⟩ := hf.1.2.2.1.surjOn hy
+  exact Classical.epsilon_spec (p := fun x => x ∈ disc ∧ f x = f x) ⟨x, hx, rfl⟩
+
+theorem inv_inverseOn {f : SphereMap} {U : Region} (hf : Extended f disc U)
+    {y : Sph} (hy : y ∈ U) : f (InverseOn f disc y) = y :=
+  (inverseOn_mem hf hy).2
+
+theorem inverseOn_inv {f : SphereMap} {U : Region} (hf : Extended f disc U)
+    {x : Sph} (hx : x ∈ disc) : InverseOn f disc (f x) = x := by
+  have hspec := inverseOn_mem hf (hf.1.2.2.1.mapsTo hx)
+  exact hf.1.2.2.1.injOn hspec.1 hx hspec.2
+
+theorem inverseOn_bijOn {f : SphereMap} {U : Region} (hf : Extended f disc U) :
+    BijOn (InverseOn f disc) U disc := by
+  refine ⟨fun y hy => (inverseOn_mem hf hy).1, fun y₁ hy₁ y₂ hy₂ heq => ?_, fun x hx => ?_⟩
+  · rw [← inv_inverseOn hf hy₁, ← inv_inverseOn hf hy₂, heq]
+  · exact ⟨f x, hf.1.2.2.1.mapsTo hx, inverseOn_inv hf hx⟩
+
+theorem continuousOn_inverseOn {f : SphereMap} {U : Region} (hf : Extended f disc U) :
+    ContinuousOn (InverseOn f disc) U := by
+  intro y hy
+  rw [ContinuousWithinAt, nhdsWithin_eq_nhds.2 (hf.1.2.1.1.mem_nhds hy)]
+  intro W hW
+  obtain ⟨V, hVW, hVo, hxV⟩ := mem_nhds_iff.1 hW
+  have hcl_cpt : IsCompact (closure disc) := isCompact_closed_of_isClosed_compact isCompact_univ isClosed_closure
+  have hK_cpt : IsCompact (f '' (closure disc \ V)) :=
+    (hcl_cpt.diff hVo).image_of_continuousOn (hf.2.mono diff_subset)
+  have hy_notK : y ∉ f '' (closure disc \ V) := by
+    rintro ⟨x, ⟨hxcl, hxnV⟩, rfl⟩
+    by_cases hxd : x ∈ disc
+    · have hxeq : x = InverseOn f disc (f x) := (inverseOn_inv hf hxd).symm
+      exact hxnV (hxeq ▸ hxV)
+    · have hxfr : x ∈ frontier disc := ⟨hxcl, by rwa [N27_3.isOpen_disc.interior_eq]⟩
+      exact (mapsTo_frontier hf hxfr).2 (hf.1.2.1.1.interior_eq ▸ hy)
+  have hO_nhds : (f '' (closure disc \ V))ᶜ ∩ U ∈ 𝓝 y :=
+    (hK_cpt.isClosed.isOpen_compl.inter hf.1.2.1.1).mem_nhds ⟨hy_notK, hy⟩
+  filter_upwards [hO_nhds] with z ⟨hz_notK, hzU⟩
+  refine hVW ?_
+  by_contra hnotV
+  exact hz_notK ⟨InverseOn f disc z, ⟨subset_closure (inverseOn_mem hf hzU).1, hnotV⟩, inv_inverseOn hf hzU⟩
+
+theorem differentiableOn_inverseOn {f : SphereMap} {U : Region} (hf : Extended f disc U) :
+    DifferentiableOn ℂ (localCoord (InverseOn f disc)) (pt ⁻¹' U) := by
+  intro w hw
+  have hspec := inverseOn_mem hf hw
+  obtain ⟨q, hqD, hqeq⟩ := hspec.1
+  have hfq : f (pt q) = pt w := by rw [hqeq]; exact hspec.2
+  have hVw_open : IsOpen {z : ℂ | z ∈ D ∧ f (pt z) ≠ pole} := by
+    have hcont : ContinuousOn (f ∘ pt) D := hf.1.2.2.2.1.comp OnePoint.continuous_coe.continuousOn fun z hz => ⟨z, hz, rfl⟩
+    have hpre : IsOpen ((f ∘ pt) ⁻¹' ({pole}ᶜ) ∩ D) := by
+      have := hcont.isOpen_inter_preimage Metric.isOpen_ball isOpen_compl_singleton
+      rwa [inter_comm] at this
+    simpa only [inter_comm] using hpre
+  have hqV : q ∈ {z : ℂ | z ∈ D ∧ f (pt z) ≠ pole} := ⟨hqD, by rw [hfq]; exact OnePoint.coe_ne_infty _⟩
+  have hfd : DifferentiableOn ℂ (localCoord f) {z : ℂ | z ∈ D ∧ f (pt z) ≠ pole} := fun z hz =>
+    (hf.1.2.2.2.2 z ⟨z, hz.1, rfl⟩ hz.2).differentiableWithinAt
+  have hfi : InjOn (localCoord f) {z : ℂ | z ∈ D ∧ f (pt z) ≠ pole} := fun z₁ hz₁ z₂ hz₂ heq => by
+    obtain ⟨w₁, hw₁⟩ := OnePoint.ne_infty_iff_exists.1 hz₁.2
+    obtain ⟨w₂, hw₂⟩ := OnePoint.ne_infty_iff_exists.1 hz₂.2
+    have h1 : w₁ = w₂ := by simpa [localCoord, value, hw₁, hw₂] using heq
+    exact OnePoint.coe_injective (hf.1.2.2.1.injOn ⟨z₁, hz₁.1, rfl⟩ ⟨z₂, hz₂.1, rfl⟩ (hw₁.trans (h1 ▸ hw₂.symm)))
+  have hder_ne : deriv (localCoord f) q ≠ 0 :=
+    QuantumZipper.CA.deriv_ne_zero_of_injOn hVw_open hfd hfi hqV
+  have hfan : AnalyticAt ℂ (localCoord f) q := hfd.analyticAt (hVw_open.mem_nhds hqV)
+  let g_loc := hfan.hasStrictDerivAt.localInverse (localCoord f) (deriv (localCoord f) q) q hder_ne
+  have hg_an : AnalyticAt ℂ g_loc (localCoord f q) := hfan.analyticAt_localInverse hder_ne
+  have hloc_q : localCoord f q = w := by simp [localCoord, value, hfq]
+  rw [hloc_q] at hg_an
+  have hev_eq : ∀ᶠ y in 𝓝 w, localCoord (InverseOn f disc) y = g_loc y := by
+    have h1 : ∀ᶠ y in 𝓝 w, g_loc y ∈ {z : ℂ | z ∈ D ∧ f (pt z) ≠ pole} := by
+      have hg0 : g_loc w = q := by
+        rw [← hloc_q]; exact mem_of_mem_nhds (hfan.hasStrictDerivAt.eventually_left_inverse hder_ne)
+      exact (hg_an.continuousAt.tendsto.mono_right (by rw [hg0])).eventually (hVw_open.mem_nhds hqV)
+    have h2 : ∀ᶠ y in 𝓝 w, localCoord f (g_loc y) = y := by
+      rw [← hloc_q]; exact hfan.hasStrictDerivAt.eventually_right_inverse hder_ne
+    filter_upwards [h1, h2] with y hyV hyloc
+    obtain ⟨u, hu⟩ := OnePoint.ne_infty_iff_exists.1 hyV.2
+    have huy : u = y := by simpa [localCoord, value, hu] using hyloc
+    have hfy : f (pt (g_loc y)) = pt y := hu.trans (by rw [huy])
+    have hinv_y : InverseOn f disc (pt y) = pt (g_loc y) := by
+      rw [← hfy]; exact inverseOn_inv hf ⟨g_loc y, hyV.1, rfl⟩
+    simp [localCoord, value, hinv_y]
+  exact (hg_an.differentiableAt.congr_of_eventuallyEq hev_eq).differentiableWithinAt
+
+end IGBlueprint.Extended

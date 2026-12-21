@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N25_6ConditionalTerminalGraphs
+
+#print axioms IGBlueprint.Lib.N25_6.conditional_terminal_graphs

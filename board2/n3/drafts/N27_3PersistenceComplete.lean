@@ -4695,10 +4695,10 @@ theorem opening_f_conformal_H {o : Opening} (hov : o.valid) :
 theorem opening_f_maps_H {o : Opening} (hov : o.valid) {w : ℂ} (hw : w ∈ H) : o.f w ∈ D :=
   (opening_f_conformal_H hov).2.mapsTo hw
 
-private theorem opening_f_injOn {o : Opening} (hov : o.valid) : InjOn o.f H :=
+theorem opening_f_injOn {o : Opening} (hov : o.valid) : InjOn o.f H :=
   (opening_f_conformal_H hov).2.injOn
 
-private theorem opening_f_norm_real {o : Opening} (hov : o.valid) (t : ℝ) : ‖o.f (t : ℂ)‖ = 1 := by
+theorem opening_f_norm_real {o : Opening} (hov : o.valid) (t : ℝ) : ‖o.f (t : ℂ)‖ = 1 := by
   have hz : 0 < o.z.im := by linarith [hov.2.1, hov.2.2.1]
   have hz0 : o.z ≠ 0 := fun h => by simp [h] at hz
   have hden : (t : ℂ) - star o.z ≠ 0 := fun h => by
@@ -4711,7 +4711,7 @@ private theorem opening_f_norm_real {o : Opening} (hov : o.valid) (t : ℝ) : �
   unfold Opening.f
   rw [norm_div, norm_mul, hPnorm, one_mul, hconj, div_self (norm_ne_zero_iff.2 hden)]
 
-private theorem opening_f_maps_Hbar {o : Opening} (hov : o.valid) {w : ℂ} (hw : w ∈ Hbar) :
+theorem opening_f_maps_Hbar {o : Opening} (hov : o.valid) {w : ℂ} (hw : w ∈ Hbar) :
     o.f w ∈ closure D := by
   rcases eq_or_lt_of_le (show (0 : ℝ) ≤ w.im from hw) with him0 | himp
   · have hw_eq : w = (w.re : ℂ) := Complex.ext rfl (by simp [him0])

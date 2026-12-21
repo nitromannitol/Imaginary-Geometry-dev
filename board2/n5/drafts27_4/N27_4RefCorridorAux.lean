@@ -947,8 +947,8 @@ theorem pushforward_sector_realizes_of_conformal
     (hLf : PairLift H f₀ L_f)
     (hτa_c : ContinuousOn τ_a (Ico 0 1)) (hτa_m : StrictMonoOn τ_a (Ico 0 1)) (hτa_in : MapsTo τ_a (Ico 0 1) (Ioo 0 1))
     (hτb_c : ContinuousOn τ_b (Ico 0 1)) (hτb_m : StrictMonoOn τ_b (Ico 0 1)) (hτb_in : MapsTo τ_b (Ico 0 1) (Ioo 0 1))
-    (hfa : ∀ u ∈ Ico (0 : ℝ) 1, f₀ (a.pos u) = a₀.pos (τ_a u))
-    (hfb : ∀ v ∈ Ico (0 : ℝ) 1, f₀ (b.pos v) = b₀.pos (τ_b v))
+    (hfa : ∀ u ∈ Ioo (0 : ℝ) 1, f₀ (a.pos u) = a₀.pos (τ_a u))
+    (hfb : ∀ v ∈ Ioo (0 : ℝ) 1, f₀ (b.pos v) = b₀.pos (τ_b v))
     (hq : q ∈ a.gateContacts b)
     (hr' : 0 < r' ∧ r' ≤ V.r)
     (hV_sub_H : MapsTo V.f (closure (halfDisk r')) H)
@@ -1028,8 +1028,8 @@ theorem pushforward_sector_realizes_of_conformal
     hf₀_d.comp (hV_real.2.2.2.1.mono hhd_sub) (fun z hz => hV_sub_H (subset_closure hz)),
     pairLift_comp (hV_real.2.1.mono hcl_sub) (hV_real.2.2.1.mono hcl_sub) hV_sub_H
       (pairLift_mono hcl_sub hV_real.2.2.2.2.1) hLf,
-    by simp [hV_real.2.2.2.2.2.1, hfa q.1 hq1_ico],
-    by simp [hV_real.2.2.2.2.2.2.1, hfb q.2 hq2_ico],
+    by simp [hV_real.2.2.2.2.2.1, hfa q.1 ⟨hq.1.1, hq.1.2.1⟩],
+    by simp [hV_real.2.2.2.2.2.2.1, hfb q.2 ⟨hq.2.1.1, hq.2.1.2.1⟩],
     hV_real.2.2.2.2.2.2.2.1.comp hinv_a_gt,
     hV_real.2.2.2.2.2.2.2.2.1.comp hinv_b_lt, ?_, ?_⟩
   · let u₁ := (q.1 + 1) / 2
@@ -1044,7 +1044,7 @@ theorem pushforward_sector_realizes_of_conformal
       hτa_m.injOn (Function.invFunOn_mem ⟨u, hu_ico, hu_eq⟩) hu_ico
         ((Function.invFunOn_eq ⟨u, hu_ico, hu_eq⟩).trans hu_eq.symm)
     refine ⟨hy_ray, ?_⟩
-    simp only [Function.comp_apply, hy_eq, hinv_eq, hfa u hu_ico, hu_eq]
+    simp only [Function.comp_apply, hy_eq, hinv_eq, hfa u ⟨hq.1.1.trans_le hu_icc.1, hu_icc.2.trans_lt hu₁_ico.2⟩, hu_eq]
   · let v₁ := q.2 / 2
     have hv₁_lt : v₁ < q.2 := half_lt_self hq.2.1.1
     have hv₁_ico : v₁ ∈ Ico (0 : ℝ) 1 := ⟨(half_pos hq.2.1.1).le, hv₁_lt.trans hq.2.1.2.1⟩
@@ -1057,7 +1057,7 @@ theorem pushforward_sector_realizes_of_conformal
       hτb_m.injOn (Function.invFunOn_mem ⟨v, hv_ico, hv_eq⟩) hv_ico
         ((Function.invFunOn_eq ⟨v, hv_ico, hv_eq⟩).trans hv_eq.symm)
     refine ⟨hy_ray, ?_⟩
-    simp only [Function.comp_apply, hy_eq, hinv_eq, hfb v hv_ico, hv_eq]
+    simp only [Function.comp_apply, hy_eq, hinv_eq, hfb v ⟨(half_pos hq.2.1.1).trans_le hv_icc.1, hv_icc.2.trans_lt hq.2.1.2.1⟩, hv_eq]
 
 /-- Pulls a `Sector` realizing `(a₀, b₀)` back along `f₀⁻¹` to `(a, b)`. -/
 theorem pullback_sector_realizes_of_conformal
@@ -1070,8 +1070,8 @@ theorem pullback_sector_realizes_of_conformal
     (ha_cont : ContinuousAt a.pos q.1)
     (hτa_c : ContinuousOn τ_a (Ico 0 1)) (hτa_m : StrictMonoOn τ_a (Ico 0 1)) (hτa_in : MapsTo τ_a (Ico 0 1) (Ioo 0 1))
     (hτb_c : ContinuousOn τ_b (Ico 0 1)) (hτb_m : StrictMonoOn τ_b (Ico 0 1)) (hτb_in : MapsTo τ_b (Ico 0 1) (Ioo 0 1))
-    (hfa : ∀ u ∈ Ico (0 : ℝ) 1, f₀ (a.pos u) = a₀.pos (τ_a u))
-    (hfb : ∀ v ∈ Ico (0 : ℝ) 1, f₀ (b.pos v) = b₀.pos (τ_b v))
+    (hfa : ∀ u ∈ Ioo (0 : ℝ) 1, f₀ (a.pos u) = a₀.pos (τ_a u))
+    (hfb : ∀ v ∈ Ioo (0 : ℝ) 1, f₀ (b.pos v) = b₀.pos (τ_b v))
     (hq : q ∈ a.gateContacts b)
     (hV₀_real : V₀.realizes e a₀ b₀ (τ_a q.1) (τ_b q.2) x₀ y₀) :
     a.onSide b q.1 q.2 e := by
@@ -1079,7 +1079,7 @@ theorem pullback_sector_realizes_of_conformal
   have hq1_ico : q.1 ∈ Ico (0 : ℝ) 1 := ⟨hq.1.1.le, hq.1.2.1⟩
   have hq2_ico : q.2 ∈ Ico (0 : ℝ) 1 := ⟨hq.2.1.1.le, hq.2.1.2.1⟩
   have hq1_H : a.pos q.1 ∈ H := hq.1.2.2.2 ⟨hq.1.1, le_rfl⟩
-  have h0_in_HB : a₀.pos (τ_a q.1) ∈ H \ B := hfa q.1 hq1_ico ▸ hf₀_bij.mapsTo hq1_H
+  have h0_in_HB : a₀.pos (τ_a q.1) ∈ H \ B := hfa q.1 ⟨hq.1.1, hq.1.2.1⟩ ▸ hf₀_bij.mapsTo hq1_H
   -- Shrink `V₀.r` to `r' > 0` so `V₀.f '' closure (halfDisk r') ⊆ H \ B`!
   obtain ⟨δ, hδ, hδ_sub⟩ := Metric.isOpen_iff.1 hB_open (a₀.pos (τ_a q.1)) h0_in_HB
   have hcont0 : ContinuousWithinAt V₀.f (closure (halfDisk V₀.r)) 0 :=
@@ -1126,17 +1126,17 @@ theorem pullback_sector_realizes_of_conformal
       (fun z hz => hV₀_sub (subset_closure hz)),
     by simpa [sub_eq_add_neg] using pairLift_comp (hV₀_real.2.1.mono hcl_sub) (hV₀_real.2.2.1.mono hcl_sub)
       hV₀_sub (pairLift_mono hcl_sub hV₀_real.2.2.2.2.1) hLg,
-    by simp [hV₀_real.2.2.2.2.2.1, ← hfa q.1 hq1_ico, hgf _ hq1_H],
-    by simp [hV₀_real.2.2.2.2.2.2.1, ← hfb q.2 hq2_ico, hgf _ (hq.2.1.2.2.2 ⟨hq.2.1.1, le_rfl⟩)],
+    by simp [hV₀_real.2.2.2.2.2.1, ← hfa q.1 ⟨hq.1.1, hq.1.2.1⟩, hgf _ hq1_H],
+    by simp [hV₀_real.2.2.2.2.2.2.1, ← hfb q.2 ⟨hq.2.1.1, hq.2.1.2.1⟩, hgf _ (hq.2.1.2.2.2 ⟨hq.2.1.1, le_rfl⟩)],
     hV₀_real.2.2.2.2.2.2.2.1.comp hτa_gt, hV₀_real.2.2.2.2.2.2.2.2.1.comp hτb_lt, ?_, ?_⟩
   · filter_upwards [hτa_gt hV₀_real.2.2.2.2.2.2.2.2.2.1, Ioo_mem_nhdsGT hq.1.2.1, ha_ev_H]
       with u ⟨hray, heq⟩ ⟨hu1, hu2⟩ huH
     refine ⟨hray, ?_⟩
-    simp only [Function.comp_apply, heq, ← hfa u ⟨hq.1.1.le.trans hu1.le, hu2⟩]
+    simp only [Function.comp_apply, heq, ← hfa u ⟨hq.1.1.trans hu1, hu2⟩]
     exact hgf _ huH
   · filter_upwards [hτb_lt hV₀_real.2.2.2.2.2.2.2.2.2.2, Ioo_mem_nhdsLT hq.2.1.1] with v ⟨hray, heq⟩ ⟨hv1, hv2⟩
     refine ⟨hray, ?_⟩
-    simp only [Function.comp_apply, heq, ← hfb v ⟨hv1.le, hv2.trans hq.2.1.2.1⟩]
+    simp only [Function.comp_apply, heq, ← hfb v ⟨hv1, hv2.trans hq.2.1.2.1⟩]
     exact hgf _ (hq.2.1.2.2.2 ⟨hv1, hv2.le⟩)
 
 /-- Transfers the `Sector.difference` limit along `(τ_a, τ_b)` from `(V₀, a₀, b₀)` back to `(V, a, b)`. -/
@@ -1186,8 +1186,8 @@ theorem pullback_onSide_and_signed_of_conformal
     (hτa_c : ContinuousOn τ_a (Ico 0 1)) (hτa_m : StrictMonoOn τ_a (Ico 0 1)) (hτa_in : MapsTo τ_a (Ico 0 1) (Ioo 0 1))
     (hτb_c : ContinuousOn τ_b (Ico 0 1)) (hτb_m : StrictMonoOn τ_b (Ico 0 1)) (hτb_in : MapsTo τ_b (Ico 0 1) (Ioo 0 1))
     (hoff_a : a.offset = a₀.offset) (hoff_b : b.offset = b₀.offset)
-    (hfa : ∀ u ∈ Ico (0 : ℝ) 1, f₀ (a.pos u) = a₀.pos (τ_a u))
-    (hfb : ∀ v ∈ Ico (0 : ℝ) 1, f₀ (b.pos v) = b₀.pos (τ_b v))
+    (hfa : ∀ u ∈ Ioo (0 : ℝ) 1, f₀ (a.pos u) = a₀.pos (τ_a u))
+    (hfb : ∀ v ∈ Ioo (0 : ℝ) 1, f₀ (b.pos v) = b₀.pos (τ_b v))
     (hsec_a : ∀ p ∈ secantDomain (Ico (0 : ℝ) 1), a.arg p.1 p.2 + L_f (a.pos p.1) (a.pos p.2) = a₀.arg (τ_a p.1) (τ_a p.2))
     (hsec_b : ∀ p ∈ secantDomain (Ico (0 : ℝ) 1), b.arg p.1 p.2 + L_f (b.pos p.1) (b.pos p.2) = b₀.arg (τ_b p.1) (τ_b p.2))
     {q : ℝ × ℝ} (hq : q ∈ a.gateContacts b)
@@ -1251,7 +1251,7 @@ theorem pullback_onSide_and_signed_of_conformal
 for any measurable stage map `S : Ω → Stage`, proved via `Restart.measurable_indicator_mapOut`. -/
 theorem measurable_indicator_mapOut_of_stage {Ω : Type*} [MeasurableSpace Ω]
     {S : Ω → Stage} (hS : Measurable S) (s : ℝ≥0) (z : ℂ) :
-    Measurable ({ω | z ∈ H \ Restart.fillH ((S ω).track s)}.indicator
+    Measurable ({ω | Continuous (S ω).η ∧ (S ω).η 0 = 0 ∧ z ∈ H \ Restart.fillH ((S ω).track s)}.indicator
       fun ω => ConformalImage.mapOut (Restart.fillH ((S ω).track s)) z) := by
   let ok : Stage → Prop := fun a => Continuous a.η ∧ a.η 0 = 0
   have hok_m : MeasurableSet {ω | ok (S ω)} := by
@@ -1290,12 +1290,18 @@ theorem measurable_indicator_mapOut_of_stage {Ω : Type*} [MeasurableSpace Ω]
     (isPreconnected_Icc.image _ (hfs_c ω).1.continuousOn).union'
       ⟨0, ⟨0, ⟨le_rfl, zero_le⟩, (hfs_c ω).2⟩, by change (0 : ℂ).im ≤ 0; simp⟩ (convex_halfSpace_im_le 0).isPreconnected
   have hmo_safe := Restart.measurable_indicator_mapOut hKs_dyad hKs_comp hKs_prec z
-  -- On `{ω | ok (S ω)}`, `K_s ω = (S ω).track s`; off it, `ok` holds on `E` (or we restrict to `hok_m`).
-  -- Wait: for an arbitrary `ω` with `¬ ok (S ω)`, `(S ω).track s` might not equal `K_s ω`, so return the exact indicator on `hok_m`!
-  -- Actually in `N27_4RefCorridor.lean` we intersect with `E_cor_m` where `S h` is generated (`ok (S h)` holds)!
-  -- So restrict cleanly via `indicator hok_m` (or note: on `E_cor_m`, `ok (S h)` holds a.e., and for ALL `ω`,
-  -- the safe version equals the raw indicator on `{ω | ok (S ω)}`)!
-  exact hmo_safe.indicator hok_m
+  convert hmo_safe.indicator hok_m using 1
+  funext ω
+  by_cases hok : ok (S ω)
+  · have hKeq : K_s ω = (S ω).track s := by
+      ext w; simp [K_s, f_safe, hok, Stage.track]
+    by_cases hz : z ∈ H \ Restart.fillH ((S ω).track s)
+    · simp only [indicator_of_mem hok, hKeq, indicator_of_mem hz,
+        indicator_of_mem (show ω ∈ {ω | Continuous (S ω).η ∧ (S ω).η 0 = 0 ∧ z ∈ H \ Restart.fillH ((S ω).track s)} from ⟨hok.1, hok.2, hz⟩)]
+    · simp only [indicator_of_mem hok, hKeq, indicator_of_notMem hz,
+        indicator_of_notMem (show ω ∉ {ω | Continuous (S ω).η ∧ (S ω).η 0 = 0 ∧ z ∈ H \ Restart.fillH ((S ω).track s)} from fun hh => hz hh.2.2)]
+  · simp only [indicator_of_notMem hok,
+      indicator_of_notMem (show ω ∉ {ω | Continuous (S ω).η ∧ (S ω).η 0 = 0 ∧ z ∈ H \ Restart.fillH ((S ω).track s)} from fun hh => hok ⟨hh.1, hh.2.1⟩)]
 
 theorem isConnected_open_ball_diff_pt {z₀ a : ℂ} {r : ℝ} (hr : 0 < r) (ha : a ∈ Metric.ball z₀ r) :
     IsConnected (Metric.ball z₀ r \ {a}) := by

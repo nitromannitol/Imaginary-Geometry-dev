@@ -1,0 +1,7 @@
+closure 3184
+missing []
+cycles []
+S25Interior? False
+External board-only draft source locations (pending owner verification):
+IGBlueprint.Lib.N27_5GroundedBank	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/downstream-27_5/N27_5GroundedBank.lean
+IGBlueprint.Lib.N27_5GroundedPotential	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/downstream-27_5/N27_5GroundedPotential.lean

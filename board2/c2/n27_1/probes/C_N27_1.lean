@@ -1,3 +1,8 @@
+import IGBlueprint.Lib.N21_3Lift
+import IGBlueprint.Lib.N21_3Wrap
+import IGBlueprint.Lib.N21_3ExtLog
+import IGBlueprint.Lib.N29_1ArgExp
+import IGBlueprint.Lib.ArcTurn
 import IGBlueprint.Lib.N20_0Given
 import IGBlueprint.Windows
 import IGBlueprint.Lib.N4_6FieldCompose
@@ -13,13 +18,12 @@ import IGBlueprint.Lib.N1_1Join
 import IGBlueprint.Lib.N25_2Far
 import IGBlueprint.Lib.N25_2Harm
 import IGBlueprint.InteriorTests
-import IGBlueprint.Lib.N21_3ExtLog
 import IGBlueprint.Lib.N29_1Secants
-import IGBlueprint.Lib.N29_1ArgExp
 import IGBlueprint.Lib.N5_3LiftDivide
 import IGBlueprint.Lib.N4_5X
-import IGBlueprint.Lib.ArcTurn
 import IGBlueprint.Lib.N4_6PullCongr
+import IGBlueprint.Lib.N21_3Cmp
+import IGBlueprint.Lib.N1_1LiftMeas
 import IGBlueprint.S04Local
 import IGBlueprint.Lib.N4_6Restart
 import IGBlueprint.Lib.N4_6Ident
@@ -50,10 +54,8 @@ import IGBlueprint.Lib.N22_1MarkedRecord
 import IGBlueprint.Lib.N22_1LiftGeometry
 import IGBlueprint.Lib.N22_1ExitRead
 import IGBlueprint.Lib.N22_1Posterior
-import IGBlueprint.Lib.N21_3Cmp
 import IGBlueprint.Lib.N23_1ObserverChart
 import IGBlueprint.Lib.N23_1PrefixCharts
-import IGBlueprint.Lib.N1_1LiftMeas
 import IGBlueprint.Lib.N1_1Curve
 import IGBlueprint.Lib.N17_2Window
 import IGBlueprint.Lib.N4_3Rep
@@ -78,6 +80,106 @@ import IGBlueprint.Lib.N22_1AmbientGaussian
 import IGBlueprint.Lib.N22_1AmbientCollarEquiv
 import IGBlueprint.Lib.N22_1GroundedHarmonic
 import IGBlueprint.Lib.N15_4CapTransfer
+
+-- ===== N27_1ArgGrid =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): measurable reads of continuous logarithms along radii.
+
+`gridArg g w m` adds the principal-argument increments of `g` along the grid `τ_i = i/m` of the
+segment `[0, w]`, each reduced to `[−π, π)`. It is jointly measurable whenever `g` is
+(`measurable_gridArg`). If `ℓ` is a logarithm of `g` along the segment, continuous there, with
+`ℓ 0 = 0`, then `gridArg g w m = Im ℓ(w)` for all large `m` (`eventually_gridArg_eq`). This is
+`N21_3.eventually_sum_rep_eq` with `r = 2π`.
+
+The intended use is the chart term. `Im Q(chart w)` is such a lift for
+`g = chart·id/eˢ` (value `1` at `0`); `Im L(chart w)` likewise. So the chart term at `F z` is a
+limit of measurable functions of the prefix and `z`, given the Borel chart read of
+`N27_1HullRead`. The one input still stated as a hypothesis is continuity at the radius'
+origin (`hℓ`), which comes from `Tendsto Q (cocompact) (𝓝 0)` and `chart → ∞` at `0`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology MeasureTheory
+open scoped Real
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+instance factTwoPi : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
+
+/-- Grid sum of reduced principal-argument increments of `g` along `[0, w]`. -/
+def gridArg (g : ℂ → ℂ) (w : ℂ) (m : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range m, N21_3.circRep (2 * π)
+    (((Complex.arg (g ((N21_3.tgrid 0 1 m (i + 1) : ℂ) * w)) -
+      Complex.arg (g ((N21_3.tgrid 0 1 m i : ℂ) * w)) : ℝ) : AddCircle (2 * π))
+
+theorem measurable_gridArg {X : Type*} [MeasurableSpace X] {g : X → ℂ → ℂ}
+    (hg : Measurable (Function.uncurry g)) (m : ℕ) :
+    Measurable (fun p : X × ℂ => gridArg (g p.1) p.2 m) := by
+  unfold gridArg
+  refine Finset.measurable_sum _ fun i _ => ?_
+  have hpt : ∀ c : ℂ, Measurable (fun p : X × ℂ => Complex.arg (g p.1 (c * p.2))) := fun c =>
+    Complex.measurable_arg.comp (hg.comp (measurable_fst.prodMk (measurable_const.mul measurable_snd)))
+  exact (N21_3.measurable_circRep (2 * π)).comp
+    (AddCircle.measurable_mk'.comp ((hpt (N21_3.tgrid 0 1 m (i + 1) : ℂ)).sub
+      (hpt (N21_3.tgrid 0 1 m i : ℂ))))
+
+/-- Two arguments of one value agree on the circle `ℝ/2πℤ`. -/
+theorem coe_eq_of_argOf {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z) :
+    ((x - y : ℝ) : AddCircle (2 * π)) = 0 := by
+  obtain ⟨n, hn⟩ := ArcTurn.argOf_sub hx hy
+  rw [hn, AddCircle.coe_eq_zero_iff]
+  exact ⟨n, by rw [zsmul_eq_mul]; rfl⟩
+
+/-- **Grid sums read a continuous logarithm.** -/
+theorem eventually_gridArg_eq {g ℓ : ℂ → ℂ} {w : ℂ}
+    (hℓ : ContinuousOn (fun τ : ℝ => ℓ ((τ : ℂ) * w)) (Icc 0 1))
+    (hexp : ∀ τ ∈ Icc (0 : ℝ) 1, Complex.exp (ℓ ((τ : ℂ) * w)) = g ((τ : ℂ) * w))
+    (h0 : ℓ 0 = 0) :
+    ∀ᶠ m in atTop, gridArg g w m = (ℓ w).im := by
+  set L : ℝ → ℝ := fun τ => (ℓ ((τ : ℂ) * w)).im with hLdef
+  have hL : ContinuousOn L (Icc 0 1) := Complex.continuous_im.comp_continuousOn hℓ
+  have h := N21_3.eventually_sum_rep_eq (r := 2 * π) zero_le_one hL
+  have key : ∀ τ ∈ Icc (0 : ℝ) 1,
+      ((L τ - Complex.arg (g ((τ : ℂ) * w)) : ℝ) : AddCircle (2 * π)) = 0 := by
+    intro τ hτ
+    have h1 : ArgOf (L τ) (g ((τ : ℂ) * w)) := by
+      rw [← hexp τ hτ]; exact N29_1.argOf_exp_im _
+    have h2 : ArgOf (Complex.arg (g ((τ : ℂ) * w))) (g ((τ : ℂ) * w)) :=
+      ⟨h1.1, by unfold cis; exact (Complex.norm_mul_exp_arg_mul_I _).symm⟩
+    exact coe_eq_of_argOf h1 h2
+  filter_upwards [h, eventually_gt_atTop 0] with m hm hm0
+  have hmem : ∀ j ≤ m, N21_3.tgrid 0 1 m j ∈ Icc (0 : ℝ) 1 := fun j hj =>
+    ⟨N21_3.tgrid_ge 0 1 zero_le_one m j, N21_3.tgrid_le 0 1 zero_le_one hj hm0⟩
+  have hterm : ∀ i ∈ Finset.range m,
+      N21_3.circRep (2 * π)
+        (((Complex.arg (g ((N21_3.tgrid 0 1 m (i + 1) : ℂ) * w)) -
+          Complex.arg (g ((N21_3.tgrid 0 1 m i : ℂ) * w)) : ℝ) : AddCircle (2 * π))) =
+      N21_3.circRep (2 * π)
+        (((L (N21_3.tgrid 0 1 m (i + 1)) - L (N21_3.tgrid 0 1 m i) : ℝ) : AddCircle (2 * π))) := by
+    intro i hi
+    have hi' : i + 1 ≤ m := Finset.mem_range.1 hi
+    have hb := key _ (hmem (i + 1) hi')
+    have ha := key _ (hmem i (by omega))
+    congr 1
+    set b := N21_3.tgrid 0 1 m (i + 1)
+    set a := N21_3.tgrid 0 1 m i
+    have e : L b - L a = (Complex.arg (g ((b : ℂ) * w)) - Complex.arg (g ((a : ℂ) * w))) +
+        ((L b - Complex.arg (g ((b : ℂ) * w))) - (L a - Complex.arg (g ((a : ℂ) * w)))) := by ring
+    have hz : (((L b - Complex.arg (g ((b : ℂ) * w))) - (L a - Complex.arg (g ((a : ℂ) * w))) : ℝ) :
+        AddCircle (2 * π)) = 0 := by
+      rw [AddCircle.coe_sub, hb, ha, sub_zero]
+    rw [e, AddCircle.coe_add, hz, add_zero]
+  unfold gridArg
+  rw [Finset.sum_congr rfl hterm, hm]
+  simp only [hLdef, Complex.ofReal_one, one_mul, Complex.ofReal_zero, zero_mul, h0,
+    Complex.zero_im, sub_zero]
+
+end IGBlueprint.Lib.N27_1
+end
 
 -- ===== N27_1Hyp =====
 section
@@ -4220,6 +4322,470 @@ end Chart
 end IGBlueprint.Lib.N27_1
 end
 
+-- ===== N27_1ChartRead =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the `Q` part of the chart term as a grid limit.
+
+On the unit ball set `logQ u = Q(chart u)` for `u ≠ 0` and `logQ 0 = 0`, and set
+`gQ u = chart(u)·u/eˢ` for `u ≠ 0` and `gQ 0 = 1`. Then `exp ∘ logQ = gQ` and `logQ` is
+continuous on the ball. At `0` this uses `chart = recipChart⁻¹ → ∞` (`tendsto_chart_zero`) and
+`Q → 0` at infinity. Hence `Im Q(chart w)` is eventually the grid sum `gridArg gQ w m`
+(`eventually_gridArg_Q`). That sum is measurable in `(prefix, w)` once `chart` is read
+measurably (`exists_prefix_chart_read`, draft N27_1HullRead). The `L` part is the same with
+`gL u = −chart(u)²/(chart′(u)·eˢ)`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology Metric
+open scoped Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+variable {e : PlaneRay} {s : ℝ}
+
+/-- **The plane chart tends to infinity at the origin.** -/
+theorem tendsto_chart_zero (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
+    Tendsto (N21_3.chart (e.inv s)) (𝓝[≠] 0) (cocompact ℂ) := by
+  have h0 := N21_3.zero_mem_trace e s
+  have hg := N21_3.differentiableOn_recipChart hf h0
+  have hi := N21_3.injOn_recipChart hf h0
+  have hz := N21_3.recipChart_zero hf
+  have hc : ContinuousAt (N21_3.recipChart (e.inv s)) 0 :=
+    (hg.differentiableAt (ball_mem_nhds 0 one_pos)).continuousAt
+  have h1 : Tendsto (N21_3.recipChart (e.inv s)) (𝓝[≠] 0) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have := hc.tendsto
+      rw [hz] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [inter_mem_nhdsWithin ({0}ᶜ : Set ℂ) (ball_mem_nhds (0 : ℂ) one_pos)]
+        with u hu
+      intro hr
+      exact (mem_compl_singleton_iff.1 hu.1)
+        (hi hu.2 (mem_ball_self one_pos) ((mem_singleton_iff.1 hr).trans hz.symm))
+  have h2 : Tendsto (fun u => (N21_3.recipChart (e.inv s) u)⁻¹) (𝓝[≠] 0) (cocompact ℂ) := by
+    rw [← Metric.cobounded_eq_cocompact]
+    exact tendsto_inv₀_nhdsNE_zero.comp h1
+  refine h2.congr' ?_
+  filter_upwards [inter_mem_nhdsWithin ({0}ᶜ : Set ℂ) (ball_mem_nhds (0 : ℂ) one_pos)] with u hu
+  have hp : u ∈ (N21_3.puncDisc : Set ℂ) := ⟨hu.2, hu.1⟩
+  have hr : N21_3.recipChart (e.inv s) u = (N21_3.chart (e.inv s) u)⁻¹ :=
+    N21_3.chartRecip_eq hf hp
+  rw [hr, inv_inv]
+
+/-- The normalised logarithm `Q ∘ chart`, extended by `0` at the origin. -/
+def logQ (e : PlaneRay) (s : ℝ) (u : ℂ) : ℂ :=
+  if u = 0 then 0 else
+    e.extLog s (fun x => x * e.jCoord s x / Real.exp s) (N21_3.chart (e.inv s) u)
+
+/-- Its exponential `chart·id/eˢ`, extended by `1` at the origin. -/
+def gQ (e : PlaneRay) (s : ℝ) (u : ℂ) : ℂ :=
+  if u = 0 then 1 else N21_3.chart (e.inv s) u * u / Real.exp s
+
+theorem continuousAt_logQ_zero (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
+    ContinuousAt (logQ e s) 0 := by
+  rw [← continuousWithinAt_compl_self]
+  show Tendsto (logQ e s) (𝓝[≠] 0) (𝓝 (logQ e s 0))
+  have hl0 : logQ e s 0 = 0 := if_pos rfl
+  rw [hl0]
+  have hQ := (N21_3.extLog_Q_spec hf).2.1
+  refine (hQ.comp (tendsto_chart_zero hf)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with u hu
+  have hu0 : u ≠ 0 := hu
+  show _ = logQ e s u
+  rw [logQ, if_neg hu0]
+  rfl
+
+theorem continuousOn_logQ (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
+    ContinuousOn (logQ e s) (ball 0 1) := by
+  intro u hu
+  by_cases h0 : u = 0
+  · subst h0; exact (continuousAt_logQ_zero hf).continuousWithinAt
+  · have hp : u ∈ (N21_3.puncDisc : Set ℂ) := ⟨hu, h0⟩
+    have hnhds : (N21_3.puncDisc : Set ℂ) ∈ 𝓝 u := N21_3.puncDisc.isOpen.mem_nhds hp
+    have hch := (N21_3.isConformalBijection_chart hf).1.continuousOn
+    have hQc := (N21_3.extLog_Q_spec hf).1.continuousOn
+    have hmaps : MapsTo (N21_3.chart (e.inv s)) (N21_3.puncDisc : Set ℂ) (e.exterior s) :=
+      fun v hv => chart_mem_exterior hf hv
+    have hcw : ContinuousWithinAt
+        (fun v => e.extLog s (fun x => x * e.jCoord s x / Real.exp s) (N21_3.chart (e.inv s) v))
+        (N21_3.puncDisc : Set ℂ) u :=
+      (hQc _ (hmaps hp)).comp (hch u hp) hmaps
+    have hca := hcw.continuousAt hnhds
+    refine (hca.congr ?_).continuousWithinAt
+    filter_upwards [hnhds] with v hv
+    have hv0 : v ≠ 0 := hv.2
+    rw [logQ, if_neg hv0]
+
+theorem exp_logQ (hf : reciprocalDisk (e.trace s) s (e.inv s)) {u : ℂ} (hu : u ∈ ball (0 : ℂ) 1) :
+    Complex.exp (logQ e s u) = gQ e s u := by
+  by_cases h0 : u = 0
+  · simp [logQ, gQ, h0]
+  · have hp : u ∈ (N21_3.puncDisc : Set ℂ) := ⟨hu, h0⟩
+    rw [logQ, gQ, if_neg h0, if_neg h0, (N21_3.extLog_Q_spec hf).2.2 _ (chart_mem_exterior hf hp),
+      N21_3.jCoord_chart hf hp]
+
+theorem mapsTo_segment {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :
+    MapsTo (fun τ : ℝ => (τ : ℂ) * w) (Icc 0 1) (ball 0 1) := by
+  intro τ hτ
+  have hw' := mem_ball_zero_iff.1 hw
+  show (τ : ℂ) * w ∈ ball (0 : ℂ) 1
+  rw [mem_ball_zero_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hτ.1]
+  nlinarith [mul_le_mul_of_nonneg_right hτ.2 (norm_nonneg w)]
+
+/-- **`Im Q(chart w)` is eventually a grid sum.** -/
+theorem eventually_gridArg_Q (hf : reciprocalDisk (e.trace s) s (e.inv s)) {w : ℂ}
+    (hw : w ∈ (N21_3.puncDisc : Set ℂ)) :
+    ∀ᶠ m in atTop, gridArg (gQ e s) w m =
+      (e.extLog s (fun x => x * e.jCoord s x / Real.exp s) (N21_3.chart (e.inv s) w)).im := by
+  have hb : w ∈ ball (0 : ℂ) 1 := hw.1
+  have hseg := mapsTo_segment hb
+  have hℓ : ContinuousOn (fun τ : ℝ => logQ e s ((τ : ℂ) * w)) (Icc 0 1) :=
+    (continuousOn_logQ hf).comp ((Complex.continuous_ofReal.mul continuous_const).continuousOn)
+      hseg
+  have h := eventually_gridArg_eq hℓ (fun τ hτ => exp_logQ hf (hseg hτ)) (if_pos rfl)
+  have hw0 : w ≠ 0 := hw.2
+  filter_upwards [h] with m hm
+  rw [hm, logQ, if_neg hw0]
+
+/-! ### The `L` part -/
+
+/-- The normalised logarithm `L ∘ chart`, extended by `0` at the origin. -/
+def logL (e : PlaneRay) (s : ℝ) (u : ℂ) : ℂ :=
+  if u = 0 then 0 else
+    e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s) (N21_3.chart (e.inv s) u)
+
+/-- Its exponential `−chart²/(chart′·eˢ)`, extended by `1` at the origin. -/
+def gL (e : PlaneRay) (s : ℝ) (u : ℂ) : ℂ :=
+  if u = 0 then 1 else
+    -(N21_3.chart (e.inv s) u) ^ 2 * (deriv (N21_3.chart (e.inv s)) u)⁻¹ / Real.exp s
+
+theorem continuousAt_logL_zero (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
+    ContinuousAt (logL e s) 0 := by
+  rw [← continuousWithinAt_compl_self]
+  show Tendsto (logL e s) (𝓝[≠] 0) (𝓝 (logL e s 0))
+  have hl0 : logL e s 0 = 0 := if_pos rfl
+  rw [hl0]
+  have hL := (N21_3.extLog_L_spec hf).2.1
+  refine (hL.comp (tendsto_chart_zero hf)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with u hu
+  have hu0 : u ≠ 0 := hu
+  show _ = logL e s u
+  rw [logL, if_neg hu0]
+  rfl
+
+theorem continuousOn_logL (hf : reciprocalDisk (e.trace s) s (e.inv s)) :
+    ContinuousOn (logL e s) (ball 0 1) := by
+  intro u hu
+  by_cases h0 : u = 0
+  · subst h0; exact (continuousAt_logL_zero hf).continuousWithinAt
+  · have hp : u ∈ (N21_3.puncDisc : Set ℂ) := ⟨hu, h0⟩
+    have hnhds : (N21_3.puncDisc : Set ℂ) ∈ 𝓝 u := N21_3.puncDisc.isOpen.mem_nhds hp
+    have hch := (N21_3.isConformalBijection_chart hf).1.continuousOn
+    have hLc := (N21_3.extLog_L_spec hf).1.continuousOn
+    have hmaps : MapsTo (N21_3.chart (e.inv s)) (N21_3.puncDisc : Set ℂ) (e.exterior s) :=
+      fun v hv => chart_mem_exterior hf hv
+    have hcw : ContinuousWithinAt
+        (fun v => e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s)
+          (N21_3.chart (e.inv s) v))
+        (N21_3.puncDisc : Set ℂ) u :=
+      (hLc _ (hmaps hp)).comp (hch u hp) hmaps
+    have hca := hcw.continuousAt hnhds
+    refine (hca.congr ?_).continuousWithinAt
+    filter_upwards [hnhds] with v hv
+    have hv0 : v ≠ 0 := hv.2
+    rw [logL, if_neg hv0]
+
+theorem exp_logL (hf : reciprocalDisk (e.trace s) s (e.inv s)) {u : ℂ} (hu : u ∈ ball (0 : ℂ) 1) :
+    Complex.exp (logL e s u) = gL e s u := by
+  by_cases h0 : u = 0
+  · simp [logL, gL, h0]
+  · have hp : u ∈ (N21_3.puncDisc : Set ℂ) := ⟨hu, h0⟩
+    have hx := chart_mem_exterior hf hp
+    have hd : deriv (e.jCoord s) (N21_3.chart (e.inv s) u) =
+        (deriv (N21_3.chart (e.inv s)) u)⁻¹ := by
+      rw [(N21_3.hasDerivAt_jCoord hf hx).deriv, N21_3.jCoord_chart hf hp]
+    rw [logL, gL, if_neg h0, if_neg h0, (N21_3.extLog_L_spec hf).2.2 _ hx, hd]
+
+/-- **`Im L(chart w)` is eventually a grid sum.** -/
+theorem eventually_gridArg_L (hf : reciprocalDisk (e.trace s) s (e.inv s)) {w : ℂ}
+    (hw : w ∈ (N21_3.puncDisc : Set ℂ)) :
+    ∀ᶠ m in atTop, gridArg (gL e s) w m =
+      (e.extLog s (fun x => -x ^ 2 * deriv (e.jCoord s) x / Real.exp s)
+        (N21_3.chart (e.inv s) w)).im := by
+  have hb : w ∈ ball (0 : ℂ) 1 := hw.1
+  have hseg := mapsTo_segment hb
+  have hℓ : ContinuousOn (fun τ : ℝ => logL e s ((τ : ℂ) * w)) (Icc 0 1) :=
+    (continuousOn_logL hf).comp ((Complex.continuous_ofReal.mul continuous_const).continuousOn)
+      hseg
+  have h := eventually_gridArg_eq hℓ (fun τ hτ => exp_logL hf (hseg hτ)) (if_pos rfl)
+  have hw0 : w ≠ 0 := hw.2
+  filter_upwards [h] with m hm
+  rw [hm, logL, if_neg hw0]
+
+/-- **The chart term at a chart point, as a limit of grid sums.** With `x = chart w`, the
+chart term is `a·lim gridArg gQ − σ·lim gridArg gL + b·(log‖x‖ + log‖w‖ − s) + b·s − π·σ`. -/
+theorem eventually_chartTerm_grid (hf : reciprocalDisk (e.trace s) s (e.inv s)) (p : Seed) {w : ℂ}
+    (hw : w ∈ (N21_3.puncDisc : Set ℂ)) :
+    ∀ᶠ m in atTop, e.chartTerm p s (N21_3.chart (e.inv s) w) =
+      p.a * gridArg (gQ e s) w m - p.σ * gridArg (gL e s) w m +
+        p.b * (Real.log ‖N21_3.chart (e.inv s) w‖ + Real.log ‖w‖ - s) + p.b * s - π * p.σ := by
+  filter_upwards [eventually_gridArg_Q hf hw, eventually_gridArg_L hf hw] with m hQ hL
+  have hre := (chartTerm_phase hf hw).2.1
+  rw [hQ, hL, ← hre]
+  rfl
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1ChartTermMeas =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): the chart term read measurably from a chart read.
+
+Let `Gc : Curve × ℂ → Sph` be a measurable chart read, for instance the one from
+`exists_prefix_chart_read` (draft N27_1HullRead). From it:
+- `capRead`: the capacity, as `lim log‖uₙ·chart(uₙ)‖` with `uₙ = 1/(n+2)`;
+- `derivRead`: `chart′`, as a limit of difference quotients;
+- `chartTermRead`: the chart term, as the limit of the grid formula of
+  `eventually_chartTerm_grid`.
+All three are measurable (`measurable_capRead`, `measurable_derivRead`,
+`measurable_chartTermRead`). When `Gc (c, ·)` is the plane chart `e.inv s` on the closed disc,
+they equal `s`, `chart′` and `e.chartTerm p s ∘ chart` (`capRead_eq`, `derivRead_eq`,
+`chartTermRead_eq`). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology Metric MeasureTheory
+open scoped Real Classical
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+section Read
+
+variable (Gc : Curve × ℂ → Sph)
+
+def chartRd (c : Curve) (u : ℂ) : ℂ := value (Gc (c, u))
+
+/-- The sample points `1/(n+2)`. -/
+def uSeq (n : ℕ) : ℂ := (((n : ℝ) + 2)⁻¹ : ℝ)
+
+def capRead (c : Curve) : ℝ :=
+  limUnder atTop fun n : ℕ => Real.log ‖uSeq n * chartRd Gc c (uSeq n)‖
+
+def derivRead (c : Curve) (u : ℂ) : ℂ :=
+  limUnder atTop fun n : ℕ => (uSeq n)⁻¹ * (chartRd Gc c (u + uSeq n) - chartRd Gc c u)
+
+def gQr (c : Curve) (u : ℂ) : ℂ :=
+  if u = 0 then 1 else chartRd Gc c u * u / Real.exp (capRead Gc c)
+
+def gLr (c : Curve) (u : ℂ) : ℂ :=
+  if u = 0 then 1 else
+    -(chartRd Gc c u) ^ 2 * (derivRead Gc c u)⁻¹ / Real.exp (capRead Gc c)
+
+def chartTermSeq (p : Seed) (c : Curve) (w : ℂ) (m : ℕ) : ℝ :=
+  p.a * gridArg (gQr Gc c) w m - p.σ * gridArg (gLr Gc c) w m +
+    p.b * (Real.log ‖chartRd Gc c w‖ + Real.log ‖w‖ - capRead Gc c) + p.b * capRead Gc c -
+      π * p.σ
+
+def chartTermRead (p : Seed) (c : Curve) (w : ℂ) : ℝ :=
+  limUnder atTop (chartTermSeq Gc p c w)
+
+variable {Gc}
+
+theorem measurable_chartRd (hG : Measurable Gc) :
+    Measurable (fun q : Curve × ℂ => chartRd Gc q.1 q.2) :=
+  N1_1.measurable_value.comp hG
+
+theorem measurable_capRead (hG : Measurable Gc) : Measurable (capRead Gc) := by
+  have h (n : ℕ) : Measurable fun c : Curve => Real.log ‖uSeq n * chartRd Gc c (uSeq n)‖ :=
+    Real.measurable_log.comp (measurable_norm.comp (measurable_const.mul
+      ((measurable_chartRd hG).comp (measurable_id.prodMk measurable_const))))
+  exact (StronglyMeasurable.limUnder fun n => (h n).stronglyMeasurable).measurable
+
+theorem measurable_derivRead (hG : Measurable Gc) :
+    Measurable (fun q : Curve × ℂ => derivRead Gc q.1 q.2) := by
+  have h (n : ℕ) : Measurable fun q : Curve × ℂ =>
+      (uSeq n)⁻¹ * (chartRd Gc q.1 (q.2 + uSeq n) - chartRd Gc q.1 q.2) :=
+    measurable_const.mul (((measurable_chartRd hG).comp
+      (measurable_fst.prodMk (measurable_snd.add measurable_const))).sub (measurable_chartRd hG))
+  exact (StronglyMeasurable.limUnder fun n => (h n).stronglyMeasurable).measurable
+
+theorem measurable_gQr (hG : Measurable Gc) :
+    Measurable (Function.uncurry (gQr Gc)) := by
+  have hs : MeasurableSet {q : Curve × ℂ | q.2 = 0} := measurableSet_eq_fun measurable_snd
+    measurable_const
+  have hexp : Measurable fun q : Curve × ℂ => ((Real.exp (capRead Gc q.1) : ℝ) : ℂ) :=
+    Complex.measurable_ofReal.comp (Real.measurable_exp.comp ((measurable_capRead hG).comp
+      measurable_fst))
+  show Measurable fun q : Curve × ℂ =>
+    if q.2 = 0 then (1 : ℂ) else chartRd Gc q.1 q.2 * q.2 / Real.exp (capRead Gc q.1)
+  exact Measurable.ite hs measurable_const (((measurable_chartRd hG).mul measurable_snd).div hexp)
+
+theorem measurable_gLr (hG : Measurable Gc) :
+    Measurable (Function.uncurry (gLr Gc)) := by
+  have hs : MeasurableSet {q : Curve × ℂ | q.2 = 0} := measurableSet_eq_fun measurable_snd
+    measurable_const
+  have hexp : Measurable fun q : Curve × ℂ => ((Real.exp (capRead Gc q.1) : ℝ) : ℂ) :=
+    Complex.measurable_ofReal.comp (Real.measurable_exp.comp ((measurable_capRead hG).comp
+      measurable_fst))
+  show Measurable fun q : Curve × ℂ =>
+    if q.2 = 0 then (1 : ℂ) else
+      -(chartRd Gc q.1 q.2) ^ 2 * (derivRead Gc q.1 q.2)⁻¹ / Real.exp (capRead Gc q.1)
+  exact Measurable.ite hs measurable_const
+    ((((measurable_chartRd hG).pow_const 2).neg.mul (measurable_derivRead hG).inv).div hexp)
+
+theorem measurable_chartTermRead (hG : Measurable Gc) (p : Seed) :
+    Measurable (fun q : Curve × ℂ => chartTermRead Gc p q.1 q.2) := by
+  have hcap := (measurable_capRead hG).comp (measurable_fst (α := Curve) (β := ℂ))
+  have h (m : ℕ) : Measurable fun q : Curve × ℂ => chartTermSeq Gc p q.1 q.2 m := by
+    unfold chartTermSeq
+    have h1 := measurable_gridArg (measurable_gQr hG) m
+    have h2 := measurable_gridArg (measurable_gLr hG) m
+    have h3 : Measurable fun q : Curve × ℂ => Real.log ‖chartRd Gc q.1 q.2‖ :=
+      Real.measurable_log.comp (measurable_norm.comp (measurable_chartRd hG))
+    have h4 : Measurable fun q : Curve × ℂ => Real.log ‖q.2‖ :=
+      Real.measurable_log.comp (measurable_norm.comp measurable_snd)
+    exact ((((measurable_const.mul h1).sub (measurable_const.mul h2)).add
+      (measurable_const.mul ((h3.add h4).sub hcap))).add (measurable_const.mul hcap)).sub
+      measurable_const
+  exact (StronglyMeasurable.limUnder fun m => (h m).stronglyMeasurable).measurable
+
+end Read
+
+section Ident
+
+variable {Gc : Curve × ℂ → Sph} {e : PlaneRay} {s : ℝ} {c : Curve}
+
+theorem tendsto_uSeq : Tendsto uSeq atTop (𝓝[≠] 0) := by
+  have hr : Tendsto (fun n : ℕ => ((n : ℝ) + 2)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop)
+  have hc : Tendsto uSeq atTop (𝓝 0) := by
+    have := (Complex.continuous_ofReal.tendsto 0).comp hr
+    rwa [Complex.ofReal_zero] at this
+  refine tendsto_nhdsWithin_iff.2 ⟨hc, Eventually.of_forall fun n => ?_⟩
+  show uSeq n ≠ 0
+  unfold uSeq
+  exact Complex.ofReal_ne_zero.2 (inv_ne_zero (by positivity))
+
+theorem norm_uSeq_le (n : ℕ) : ‖uSeq n‖ ≤ 1 / 2 := by
+  unfold uSeq
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.2 (by positivity))]
+  rw [inv_eq_one_div]
+  exact one_div_le_one_div_of_le (by norm_num) (by linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)])
+
+variable (hf : reciprocalDisk (e.trace s) s (e.inv s))
+  (hGc : ∀ z ∈ closure D, Gc (c, z) = e.inv s (pt z))
+
+include hGc in
+theorem chartRd_eq {u : ℂ} (hu : u ∈ ball (0 : ℂ) 1) :
+    chartRd Gc c u = N21_3.chart (e.inv s) u := by
+  show value (Gc (c, u)) = value (e.inv s (pt u))
+  rw [hGc u (subset_closure hu)]
+
+include hf in
+/-- `u·chart(u) → eˢ` at the origin. -/
+theorem tendsto_mul_chart :
+    Tendsto (fun u => u * N21_3.chart (e.inv s) u) (𝓝[≠] 0) (𝓝 (Real.exp s : ℂ)) := by
+  have hd : HasDerivAt (N21_3.recipChart (e.inv s)) (Real.exp (-s) : ℂ) 0 := by
+    have h := (N21_3.differentiableAt_chartRecip_zero hf).hasDerivAt
+    rwa [N21_3.deriv_chartRecip hf] at h
+  have hsl := hd.tendsto_slope_zero
+  simp only [zero_add, N21_3.recipChart_zero hf, sub_zero, smul_eq_mul] at hsl
+  have hne : (Real.exp (-s) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
+  have hinv := hsl.inv₀ hne
+  have hval : ((Real.exp (-s) : ℂ))⁻¹ = (Real.exp s : ℂ) := by
+    rw [← Complex.ofReal_inv, ← Real.exp_neg, neg_neg]
+  rw [hval] at hinv
+  refine hinv.congr' ?_
+  filter_upwards [inter_mem_nhdsWithin ({0}ᶜ : Set ℂ) (ball_mem_nhds (0 : ℂ) one_pos)] with u hu
+  have hp : u ∈ (N21_3.puncDisc : Set ℂ) := ⟨hu.2, hu.1⟩
+  have hr : N21_3.recipChart (e.inv s) u = (N21_3.chart (e.inv s) u)⁻¹ :=
+    N21_3.chartRecip_eq hf hp
+  rw [hr, mul_inv, inv_inv, inv_inv]
+
+include hf hGc in
+theorem capRead_eq : capRead Gc c = s := by
+  have hb (n : ℕ) : uSeq n ∈ ball (0 : ℂ) 1 :=
+    mem_ball_zero_iff.2 (lt_of_le_of_lt (norm_uSeq_le n) (by norm_num))
+  have h1 := (tendsto_mul_chart hf).comp tendsto_uSeq
+  have h2 : Tendsto (fun n : ℕ => Real.log ‖uSeq n * N21_3.chart (e.inv s) (uSeq n)‖) atTop
+      (𝓝 s) := by
+    have hn : ‖((Real.exp s : ℝ) : ℂ)‖ = Real.exp s := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos s)]
+    have h1' := (continuous_norm.tendsto _).comp h1
+    rw [hn] at h1'
+    have hl := (Real.continuousAt_log (Real.exp_pos s).ne').tendsto.comp h1'
+    rw [Real.log_exp] at hl
+    exact hl
+  unfold capRead
+  refine (h2.congr fun n => ?_).limUnder_eq
+  rw [chartRd_eq hGc (hb n)]
+
+include hf hGc in
+theorem derivRead_eq {u : ℂ} (hu : u ∈ (N21_3.puncDisc : Set ℂ)) :
+    derivRead Gc c u = deriv (N21_3.chart (e.inv s)) u := by
+  have hnhds : (N21_3.puncDisc : Set ℂ) ∈ 𝓝 u := N21_3.puncDisc.isOpen.mem_nhds hu
+  have hd : HasDerivAt (N21_3.chart (e.inv s)) (deriv (N21_3.chart (e.inv s)) u) u :=
+    ((N21_3.isConformalBijection_chart hf).1.differentiableAt hnhds).hasDerivAt
+  have hsl := hd.tendsto_slope_zero.comp tendsto_uSeq
+  have hball : ∀ᶠ n : ℕ in atTop, u + uSeq n ∈ ball (0 : ℂ) 1 := by
+    have hadd : Tendsto (fun n => u + uSeq n) atTop (𝓝 u) := by
+      have := (tendsto_const_nhds (x := u)).add (tendsto_nhdsWithin_iff.1 tendsto_uSeq).1
+      rwa [add_zero] at this
+    exact hadd (isOpen_ball.mem_nhds hu.1)
+  unfold derivRead
+  refine (hsl.congr' ?_).limUnder_eq
+  filter_upwards [hball] with n hn
+  simp only [Function.comp_apply, smul_eq_mul]
+  rw [chartRd_eq hGc hn, chartRd_eq hGc hu.1]
+
+/-- Grid sums only see the segment `[0, w]`. -/
+theorem gridArg_congr {g₁ g₂ : ℂ → ℂ} {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1)
+    (h : ∀ u ∈ ball (0 : ℂ) 1, g₁ u = g₂ u) (m : ℕ) : gridArg g₁ w m = gridArg g₂ w m := by
+  unfold gridArg
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hm0 : 0 < m := lt_of_le_of_lt (Nat.zero_le i) (Finset.mem_range.1 hi)
+  have hi' : i + 1 ≤ m := Finset.mem_range.1 hi
+  have hmem : ∀ j ≤ m, N21_3.tgrid 0 1 m j ∈ Icc (0 : ℝ) 1 := fun j hj =>
+    ⟨N21_3.tgrid_ge 0 1 zero_le_one m j, N21_3.tgrid_le 0 1 zero_le_one hj hm0⟩
+  rw [h _ (mapsTo_segment hw (hmem (i + 1) hi')), h _ (mapsTo_segment hw (hmem i (by omega)))]
+
+include hf hGc in
+/-- **The measurable chart-term read is the chart term.** -/
+theorem chartTermRead_eq (p : Seed) {w : ℂ} (hw : w ∈ (N21_3.puncDisc : Set ℂ)) :
+    chartTermRead Gc p c w = e.chartTerm p s (N21_3.chart (e.inv s) w) := by
+  have hcap := capRead_eq hf hGc
+  have hQ : ∀ u ∈ ball (0 : ℂ) 1, gQr Gc c u = gQ e s u := by
+    intro u hu
+    unfold gQr gQ
+    by_cases h0 : u = 0
+    · rw [if_pos h0, if_pos h0]
+    · rw [if_neg h0, if_neg h0, chartRd_eq hGc hu, hcap]
+  have hL : ∀ u ∈ ball (0 : ℂ) 1, gLr Gc c u = gL e s u := by
+    intro u hu
+    unfold gLr gL
+    by_cases h0 : u = 0
+    · rw [if_pos h0, if_pos h0]
+    · rw [if_neg h0, if_neg h0, chartRd_eq hGc hu, derivRead_eq hf hGc ⟨hu, h0⟩, hcap]
+  unfold chartTermRead
+  refine (tendsto_const_nhds.congr' ?_).limUnder_eq
+  filter_upwards [eventually_chartTerm_grid hf p hw] with m hm
+  rw [hm]
+  unfold chartTermSeq
+  rw [gridArg_congr hw.1 hQ, gridArg_congr hw.1 hL, chartRd_eq hGc hw.1, hcap]
+
+end Ident
+
+end IGBlueprint.Lib.N27_1
+end
+
 -- ===== N27_1ChordalStep =====
 section
 
@@ -5343,3 +5909,45 @@ end
 #print axioms IGBlueprint.Lib.N27_1.ae_decode_of_tested
 #print axioms IGBlueprint.Lib.N27_1.ae_decode_idLaunch
 #print axioms IGBlueprint.Lib.N27_1.ae_decode_ray_step
+#print axioms IGBlueprint.Lib.N27_1.factTwoPi
+#print axioms IGBlueprint.Lib.N27_1.gridArg
+#print axioms IGBlueprint.Lib.N27_1.measurable_gridArg
+#print axioms IGBlueprint.Lib.N27_1.coe_eq_of_argOf
+#print axioms IGBlueprint.Lib.N27_1.eventually_gridArg_eq
+#print axioms IGBlueprint.Lib.N27_1.tendsto_chart_zero
+#print axioms IGBlueprint.Lib.N27_1.logQ
+#print axioms IGBlueprint.Lib.N27_1.gQ
+#print axioms IGBlueprint.Lib.N27_1.continuousAt_logQ_zero
+#print axioms IGBlueprint.Lib.N27_1.continuousOn_logQ
+#print axioms IGBlueprint.Lib.N27_1.exp_logQ
+#print axioms IGBlueprint.Lib.N27_1.mapsTo_segment
+#print axioms IGBlueprint.Lib.N27_1.eventually_gridArg_Q
+#print axioms IGBlueprint.Lib.N27_1.logL
+#print axioms IGBlueprint.Lib.N27_1.gL
+#print axioms IGBlueprint.Lib.N27_1.continuousAt_logL_zero
+#print axioms IGBlueprint.Lib.N27_1.continuousOn_logL
+#print axioms IGBlueprint.Lib.N27_1.exp_logL
+#print axioms IGBlueprint.Lib.N27_1.eventually_gridArg_L
+#print axioms IGBlueprint.Lib.N27_1.eventually_chartTerm_grid
+#print axioms IGBlueprint.Lib.N27_1.chartRd
+#print axioms IGBlueprint.Lib.N27_1.uSeq
+#print axioms IGBlueprint.Lib.N27_1.capRead
+#print axioms IGBlueprint.Lib.N27_1.derivRead
+#print axioms IGBlueprint.Lib.N27_1.gQr
+#print axioms IGBlueprint.Lib.N27_1.gLr
+#print axioms IGBlueprint.Lib.N27_1.chartTermSeq
+#print axioms IGBlueprint.Lib.N27_1.chartTermRead
+#print axioms IGBlueprint.Lib.N27_1.measurable_chartRd
+#print axioms IGBlueprint.Lib.N27_1.measurable_capRead
+#print axioms IGBlueprint.Lib.N27_1.measurable_derivRead
+#print axioms IGBlueprint.Lib.N27_1.measurable_gQr
+#print axioms IGBlueprint.Lib.N27_1.measurable_gLr
+#print axioms IGBlueprint.Lib.N27_1.measurable_chartTermRead
+#print axioms IGBlueprint.Lib.N27_1.tendsto_uSeq
+#print axioms IGBlueprint.Lib.N27_1.norm_uSeq_le
+#print axioms IGBlueprint.Lib.N27_1.chartRd_eq
+#print axioms IGBlueprint.Lib.N27_1.tendsto_mul_chart
+#print axioms IGBlueprint.Lib.N27_1.capRead_eq
+#print axioms IGBlueprint.Lib.N27_1.derivRead_eq
+#print axioms IGBlueprint.Lib.N27_1.gridArg_congr
+#print axioms IGBlueprint.Lib.N27_1.chartTermRead_eq

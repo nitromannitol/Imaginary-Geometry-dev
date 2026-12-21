@@ -1,0 +1,3 @@
+import IGBlueprint.Lib.N25_6AimedEndpointExtension
+
+#print axioms IGBlueprint.Lib.N25_6.aimed_reciprocal_endpoint_extension

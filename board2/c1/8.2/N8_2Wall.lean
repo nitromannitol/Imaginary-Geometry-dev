@@ -132,9 +132,9 @@ theorem inSide_changeTop (u : Wall) (p : Pocket) (b : ℝ) :
     ⟨u.bottom, (u.steps.map fun m => (|p.realInv (p.side.sign * m.1)|, m.2)) ++
       [(|p.realInv (p.side.sign * b)|, -2 * (u.inSide p).top)]⟩
   rw [ht, List.map_append]
-  first
+  all_goals first
     | rfl
-    | skip
+    | simp only [List.map_cons, List.map_nil]
 
 /-- The top change keeps validity when the new position exceeds every old one. -/
 theorem changeTop_valid {u : Wall} (hu : u.valid) {b : ℝ} (hb0 : 0 < b)

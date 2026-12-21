@@ -1,0 +1,4 @@
+import IGBlueprint.Lib.N25_6FarMartingale
+
+#print axioms IGBlueprint.Lib.N25_6.exists_continuous_martingale_of_condExp
+#print axioms IGBlueprint.Lib.N25_6.far_martingales_of_conditional_chars

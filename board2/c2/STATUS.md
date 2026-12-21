@@ -1148,3 +1148,13 @@ Next, L2a, the explicit aux lens chart:
 - New draft N27_1CommonDecoder.lean: the uniform ray-step decoder (the 4.6 bare opening graph G_N decodes every tested ray read a.s.). The chain therefore has one decoder per nest on both step types. Totals: 37 drafts, 80 imports, 246 axiom lines; qualcheck clean.
 
 ## 2026-12-21T11:18Z — DIGEST addendum written (four new drafts; explicit family conditions listed).
+
+## 2026-12-21T11:22Z — heartbeat (board only)
+- HEAD e6d187de. b64 still 3rd (memory-bound queue).
+- New draft N27_1ArgGrid.lean: generic measurable grid read of continuous logs (the measurable chartTerm read, generic part). Totals: 38 drafts, 82 imports (all built, S27-free), 251 axiom lines; qualcheck clean.
+
+## 2026-12-21T11:24Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. New draft N27_1ChartRead.lean (the Q part of the measurable chartTerm read). Totals: 39 drafts, 82 imports, 259 axiom lines; qualcheck clean.
+
+## 2026-12-21T11:28Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. New draft N27_1ChartTermMeas.lean (22 declarations): measurable capacity, derivative and chart-term reads from a chart read, identified with s, chart′ and chartTerm. Totals: 40 drafts, 82 imports, 288 axiom lines; qualcheck clean.

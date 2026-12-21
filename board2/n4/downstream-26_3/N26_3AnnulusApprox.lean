@@ -72,7 +72,8 @@ theorem scaleTest_tsupport {s : ℝ} (hs : 0 < s) {ρ : PlaneTest} {a b : ℝ}
     refine (tsupport_smul_subset_right (fun _ : ℂ => (s ^ 2)⁻¹) (fun w => ρ (s⁻¹ • w))).trans ?_
     have hce : Homeomorph ℂ ℂ := Homeomorph.smulOfNeZero (inv_ne_zero hs.ne')
     change tsupport (ρ ∘ hce) ⊆ hce ⁻¹' tsupport (ρ : ℂ → ℝ)
-    rw [tsupport, Function.support_comp_eq_preimage, ← hce.preimage_closure]
+    rw [tsupport, show Function.support ((ρ : ℂ → ℝ) ∘ hce) = hce ⁻¹' Function.support (ρ : ℂ → ℝ) from rfl,
+      ← hce.preimage_closure]
     rfl
   intro w hw
   have hmem := hsub (h1 hw)
@@ -85,12 +86,10 @@ theorem scaleTest_integral {s : ℝ} (hs : 0 < s) (ρ : PlaneTest) :
     ∫ w, scaleTest s ρ w = ∫ u, ρ u := by
   change ∫ w : ℂ, (s ^ 2)⁻¹ * ρ (s⁻¹ • w) = ∫ u, ρ u
   rw [integral_const_mul]
-  have hchg := MeasureTheory.Measure.integral_comp_smul_of_nonneg (μ := (volume : Measure ℂ))
-    (f := (ρ : ℂ → ℝ)) (inv_nonneg.2 hs.le)
-  -- On `ℂ ≅ ℝ²`, `finrank ℝ ℂ = 2`, so `∫ w, ρ (s⁻¹ • w) = |s⁻¹|^{-2} ∫ u, ρ u = s^2 ∫ u, ρ u`!
+  -- On `ℂ ≅ ℝ²`, `finrank ℝ ℂ = 2`, so `∫ w, ρ (s⁻¹ • w) = |(s⁻¹)^2|⁻¹ ∫ u, ρ u = s^2 ∫ u, ρ u`!
   have hvol : ∫ w : ℂ, ρ (s⁻¹ • w) = s ^ 2 * ∫ u, ρ u := by
-    rw [MeasureTheory.integral_comp_smul (f := (ρ : ℂ → ℝ)) (s⁻¹)]
-    simp only [Complex.finrank_real_complex, Real.abs_inv, abs_of_pos hs, inv_pow, inv_inv, smul_eq_mul]
+    rw [MeasureTheory.integral_comp_smul volume (ρ : ℂ → ℝ) (s⁻¹)]
+    simp only [Complex.finrank_real_complex, inv_pow, inv_inv, abs_of_nonneg (sq_nonneg s), smul_eq_mul]
   rw [hvol, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero 2 hs.ne'), one_mul]
 
 theorem scaleTest_weighted_sq {s : ℝ} (hs : 0 < s) (ρ : PlaneTest) :
@@ -101,8 +100,9 @@ theorem scaleTest_weighted_sq {s : ℝ} (hs : 0 < s) (ρ : PlaneTest) :
     change ((s ^ 2)⁻¹ * ρ (s⁻¹ • w) * ‖w‖) ^ 2 = _
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hs)]
     field_simp [hs.ne']
-  rw [hfun, integral_const_mul, MeasureTheory.integral_comp_smul (f := fun u : ℂ => (ρ u * ‖u‖) ^ 2) (s⁻¹)]
-  simp only [Complex.finrank_real_complex, Real.abs_inv, abs_of_pos hs, inv_pow, inv_inv, smul_eq_mul]
+  rw [hfun, integral_const_mul,
+    MeasureTheory.integral_comp_smul volume (fun u : ℂ => (ρ u * ‖u‖) ^ 2) (s⁻¹)]
+  simp only [Complex.finrank_real_complex, inv_pow, inv_inv, abs_of_nonneg (sq_nonneg s), smul_eq_mul]
   rw [← mul_assoc, inv_mul_cancel₀ (pow_ne_zero 2 hs.ne'), one_mul]
 
 /-- Existence of an annular probability test in `Ioo R_in R_out` with `R_in > M` and
@@ -137,7 +137,9 @@ def translateTest {U : Window} (ρ : PlaneTest) (x : ℂ)
     intro w hw
     have h1 : tsupport (fun u : ℂ => ρ (u - x)) = (Homeomorph.subRight x) ⁻¹' tsupport (ρ : ℂ → ℝ) := by
       change tsupport (ρ ∘ Homeomorph.subRight x) = _
-      rw [tsupport, Function.support_comp_eq_preimage, ← (Homeomorph.subRight x).preimage_closure]; rfl
+      rw [tsupport, show Function.support ((ρ : ℂ → ℝ) ∘ Homeomorph.subRight x) =
+        (Homeomorph.subRight x) ⁻¹' Function.support (ρ : ℂ → ℝ) from rfl,
+        ← (Homeomorph.subRight x).preimage_closure]; rfl
     rw [h1] at hw
     exact hsub w hw
 
@@ -392,11 +394,6 @@ theorem greenCov_convolveCell_le {U : Window} (hG : Greenian U) {K : Set ℂ} (h
       -- Swap `∫ w, u w * (∫ x in C, f x * ρ (w - x))` via Fubini!
       have hfub_int : Integrable (Function.uncurry fun w x : ℂ => u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)))
           (volume.prod volume) := by
-        have hcomp_prod : HasCompactSupport (Function.uncurry fun w x : ℂ => u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x))) :=
-          HasCompactSupport.of_support_subset_isCompact (hu.2.1.isCompact.prod f.hasCompactSupport.isCompact) fun p hp => by
-            refine ⟨subset_tsupport _ ?_, subset_tsupport _ ?_⟩
-            · intro h0; exact hp (by simp [h0])
-            · intro h0; exact hp (by simp [Set.indicator_apply, h0])
         have hcont_m : AEStronglyMeasurable (Function.uncurry fun w x : ℂ => u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)))
             (volume.prod volume) :=
           ((hu.1.continuous.comp continuous_fst).mul
@@ -406,6 +403,9 @@ theorem greenCov_convolveCell_le {U : Window} (hG : Greenian U) {K : Set ℂ} (h
         obtain ⟨Mu, hMu⟩ := hu.1.continuous.bounded_above_of_compact_support hu.2.1
         obtain ⟨Mf, hMf⟩ := f.continuous.bounded_above_of_compact_support f.hasCompactSupport
         obtain ⟨Mρ, hMρ⟩ := ρ.continuous.bounded_above_of_compact_support ρ.hasCompactSupport
+        have hMu' : ∀ w, |u w| ≤ Mu := fun w => by simpa only [Real.norm_eq_abs] using hMu w
+        have hMf' : ∀ w, |f w| ≤ Mf := fun w => by simpa only [Real.norm_eq_abs] using hMf w
+        have hMρ' : ∀ w, |ρ w| ≤ Mρ := fun w => by simpa only [Real.norm_eq_abs] using hMρ w
         have hKprod : IsCompact (tsupport u ×ˢ tsupport (f : ℂ → ℝ)) :=
           hu.2.1.isCompact.prod f.hasCompactSupport.isCompact
         refine (integrableOn_const (hs := hKprod.measure_lt_top.ne) (C := Mu * (Mf * Mρ))).mono' hcont_m ?_ |> fun hi => ?_
@@ -413,10 +413,10 @@ theorem greenCov_convolveCell_le {U : Window} (hG : Greenian U) {K : Set ℂ} (h
           rw [Real.norm_eq_abs, abs_mul, abs_mul]
           have hf1 : |C.indicator (f : ℂ → ℝ) p.2| ≤ Mf := by
             by_cases hx : p.2 ∈ C
-            · rw [indicator_of_mem hx]; exact hMf p.2
-            · rw [indicator_of_notMem hx, abs_zero]; exact (abs_nonneg _).trans (hMf 0)
-          exact mul_le_mul (hMu p.1) (mul_le_mul hf1 (hMρ _) (abs_nonneg _) ((abs_nonneg _).trans (hMf 0)))
-            (mul_nonneg (abs_nonneg _) (abs_nonneg _)) ((abs_nonneg _).trans (hMu 0))
+            · rw [indicator_of_mem hx]; exact hMf' p.2
+            · rw [indicator_of_notMem hx, abs_zero]; exact (abs_nonneg _).trans (hMf' 0)
+          exact mul_le_mul (hMu' p.1) (mul_le_mul hf1 (hMρ' _) (abs_nonneg _) ((abs_nonneg _).trans (hMf' 0)))
+            (mul_nonneg (abs_nonneg _) (abs_nonneg _)) ((abs_nonneg _).trans (hMu' 0))
         · exact (integrableOn_iff_integrable_of_support_subset fun p hp => by
             refine ⟨subset_tsupport _ ?_, subset_tsupport _ ?_⟩
             · intro h0; exact hp (by simp [h0])
@@ -445,7 +445,9 @@ theorem greenCov_convolveCell_le {U : Window} (hG : Greenian U) {K : Set ℂ} (h
           intro w hw
           have h1 : tsupport (fun u : ℂ => ρ (u - x)) = (Homeomorph.subRight x) ⁻¹' tsupport (ρ : ℂ → ℝ) := by
             change tsupport (ρ ∘ Homeomorph.subRight x) = _
-            rw [tsupport, Function.support_comp_eq_preimage, ← (Homeomorph.subRight x).preimage_closure]; rfl
+            rw [tsupport, show Function.support ((ρ : ℂ → ℝ) ∘ Homeomorph.subRight x) =
+              (Homeomorph.subRight x) ⁻¹' Function.support (ρ : ℂ → ℝ) from rfl,
+              ← (Homeomorph.subRight x).preimage_closure]; rfl
           exact hρann (h1 ▸ hw)
         have hcovx := ambient_cov_le_annulus hG.2 hAU ρx ha hρx_ann
           (fun s hs => by obtain ⟨w, hwS, hwK⟩ := hcross x hx s hs; exact ⟨w, hwS, fun h => h.2 hwK⟩)
@@ -509,67 +511,48 @@ theorem plane_greenCov_annulus_le {e : PlaneRay} (he : e.generated) (t : ℝ) (�
   let C : ℝ := (2 * π) ^ 3 * ∫ w, (φ w * ‖w - x‖) ^ 2
   have hC : 0 ≤ C := mul_nonneg (by positivity) (integral_nonneg fun _ => sq_nonneg _)
   rw [plane_greenCov_inner he t φ φ, real_inner_self_eq_norm_sq]
-  have hp_pos := plane_positive_admissible he t φ
-  have hp_neg := plane_negative_admissible he t φ
-  have hbound : ∀ u ∈ zeroSpace D, ⟪covVec D φ, gradFeat D u⟫ ≤ Real.sqrt C * ‖gradFeat D u‖ := by
-    intro u hu
-    -- `⟪covVec D φ, gradFeat D u⟫ = ∫ w, u w * φ w`!
-    have hinner : ⟪covVec D φ, gradFeat D u⟫ = ∫ w, u w * φ w := by
-      unfold covVec
-      rw [inner_sub_left,
-        inner_rieszVec_gradFeat (isDNSpace_zeroSpace D) hp_pos hu,
-        inner_rieszVec_gradFeat (isDNSpace_zeroSpace D) hp_neg hu]
-      have hpos_int : ∫ w, u w ∂testMeasPos (φ : ℂ → ℝ) = ∫ w, u w * max (φ w) 0 := by
-        unfold testMeasPos
-        rw [integral_withDensity_eq_integral_toReal_smul
-          (ENNReal.measurable_ofReal.comp φ.continuous.measurable)
-          (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-        congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
-      have hneg_int : ∫ w, u w ∂testMeasNeg (φ : ℂ → ℝ) = ∫ w, u w * max (-φ w) 0 := by
-        unfold testMeasNeg
-        rw [integral_withDensity_eq_integral_toReal_smul
-          (ENNReal.measurable_ofReal.comp φ.continuous.neg.measurable)
-          (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-        congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
-      rw [hpos_int, hneg_int, ← integral_sub
-        ((hu.1.continuous.mul (φ.continuous.max continuous_const)).integrable_of_hasCompactSupport
-          hu.2.1.mul_right)
-        ((hu.1.continuous.mul (φ.continuous.neg.max continuous_const)).integrable_of_hasCompactSupport
-          hu.2.1.mul_right)]
-      congr 1; funext w
-      rcases le_total 0 (φ w) with h | h
-      · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h)]; ring
-      · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h)]; ring
-    rw [hinner]
-    have h0 : ∀ s ∈ Ioo a b, ∃ w ∈ sphere x s, u w = 0 := fun s hs => by
-      obtain ⟨w, hwS, hwT⟩ := hcross s hs
-      exact ⟨w, hwS, image_eq_zero_of_notMem_tsupport fun h => (hu.2.2 h) hwT⟩
-    have hsq := annulus_pairing_sq φ φ.continuous φ.hasCompactSupport (hu.1.of_le (by simp)) hu.2.1 ha hφ h0
-    have hnorm : ‖gradFeat D u‖ ^ 2 = dirichletEnergyOn D u :=
-      norm_gradFeat_sq ((isDNSpace_zeroSpace D).smooth u hu) ((isDNSpace_zeroSpace D).energy u hu)
-    have he_u : ∫ w, ‖fderiv ℝ u w‖ ^ 2 = 2 * π * dirichletEnergyOn D u := by
-      rw [N26_1.energy_eq_of_tsupport_subset hu.2.2, ← mul_assoc,
-        mul_inv_cancel₀ (by positivity : (2 * π : ℝ) ≠ 0), one_mul]
-    rw [he_u] at hsq
-    have hsq' : (∫ w, u w * φ w) ^ 2 ≤ (Real.sqrt C * ‖gradFeat D u‖) ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt hC, hnorm]
-      dsimp [C]; linarith
-    exact (le_abs_self _).trans ((sq_le_sq₀ (abs_nonneg _) (by positivity)).1 (by rwa [sq_abs]))
-  have hmem : covVec D φ ∈ gradClosure D (zeroSpace D) :=
-    Submodule.sub_mem _ (rieszVec_mem _ hp_pos) (rieszVec_mem _ hp_neg)
-  have hself : ⟪covVec D φ, covVec D φ⟫ ≤ Real.sqrt C * ‖covVec D φ‖ := by
-    have hv : covVec D φ ∈ closure (Submodule.span ℝ (gradFeat D '' zeroSpace D) : Set (GradSpace D)) := by
-      rw [← Submodule.topologicalClosure_coe]; exact hmem
-    refine closure_minimal ?_ (isClosed_le (continuous_const.inner continuous_id) (continuous_const.mul continuous_norm)) hv
-    intro w hw
-    obtain ⟨u, hu, rfl⟩ := mem_image_of_mem_span (isDNSpace_zeroSpace D) hw
-    exact hbound u hu
-  rw [real_inner_self_eq_norm_sq] at hself
-  have hn : ‖covVec D φ‖ ≤ Real.sqrt C := by
-    by_contra h
-    have hpos : 0 < ‖covVec D φ‖ := (Real.sqrt_nonneg C).trans_lt (lt_of_not_ge h)
-    nlinarith [mul_pos (sub_pos.2 (lt_of_not_ge h)) hpos]
-  exact (pow_le_pow_left₀ (norm_nonneg _) hn 2).trans_eq (Real.sq_sqrt hC)
+  by_cases hpos : ∃ g ∈ zeroSpace D, 0 < dirichletEnergyOn D g
+  · have hbound : ∀ u ∈ zeroSpace D, ⟪covVec D φ, gradFeat D u⟫ ≤ Real.sqrt C * ‖gradFeat D u‖ := by
+      intro u hu
+      have hinner : ⟪covVec D φ, gradFeat D u⟫ = ∫ w, u w * φ w := by
+        rw [covVec, inner_sub_left,
+          pair_rieszVec (isDNSpace_zeroSpace D) (plane_positive_admissible he t φ) hpos u hu,
+          pair_rieszVec (isDNSpace_zeroSpace D) (plane_negative_admissible he t φ) hpos u hu,
+          integral_testMeas_restrict φ.continuous hu.1.continuous hu.2.1 hD_open.measurableSet,
+          setIntegral_eq_integral_of_forall_compl_eq_zero fun w hw => by
+            rw [image_eq_zero_of_notMem_tsupport (fun h => hw (hu.2.2 h)), mul_zero]]
+        congr 1; funext w; ring
+      rw [hinner]
+      have h0 : ∀ s ∈ Ioo a b, ∃ w ∈ sphere x s, u w = 0 := fun s hs => by
+        obtain ⟨w, hwS, hwT⟩ := hcross s hs
+        exact ⟨w, hwS, image_eq_zero_of_notMem_tsupport fun h => (hu.2.2 h) hwT⟩
+      have hsq := annulus_pairing_sq φ φ.continuous φ.hasCompactSupport (hu.1.of_le (by simp)) hu.2.1 ha hφ h0
+      have hnorm : ‖gradFeat D u‖ ^ 2 = dirichletEnergyOn D u :=
+        norm_gradFeat_sq ((isDNSpace_zeroSpace D).smooth u hu) ((isDNSpace_zeroSpace D).energy u hu)
+      have he_u : ∫ w, ‖fderiv ℝ u w‖ ^ 2 = 2 * π * dirichletEnergyOn D u := by
+        rw [N26_1.energy_eq_of_tsupport_subset hu.2.2, ← mul_assoc,
+          mul_inv_cancel₀ (by positivity : (2 * π : ℝ) ≠ 0), one_mul]
+      rw [he_u] at hsq
+      have hsq' : (∫ w, u w * φ w) ^ 2 ≤ (Real.sqrt C * ‖gradFeat D u‖) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt hC, hnorm]
+        dsimp [C]; linarith
+      exact (le_abs_self _).trans ((sq_le_sq₀ (abs_nonneg _) (by positivity)).1 (by rwa [sq_abs]))
+    have hself : ⟪covVec D φ, covVec D φ⟫ ≤ Real.sqrt C * ‖covVec D φ‖ := by
+      have hv : covVec D φ ∈ closure (Submodule.span ℝ (gradFeat D '' zeroSpace D) : Set (GradSpace D)) := by
+        rw [← Submodule.topologicalClosure_coe]; exact covVec_mem D φ
+      refine closure_minimal ?_ (isClosed_le (continuous_const.inner continuous_id) (continuous_const.mul continuous_norm)) hv
+      intro w hw
+      obtain ⟨u, hu, rfl⟩ := mem_image_of_mem_span (isDNSpace_zeroSpace D) hw
+      exact hbound u hu
+    rw [real_inner_self_eq_norm_sq] at hself
+    have hn : ‖covVec D φ‖ ≤ Real.sqrt C := by
+      by_contra h
+      have hpos' : 0 < ‖covVec D φ‖ := (Real.sqrt_nonneg C).trans_lt (lt_of_not_ge h)
+      nlinarith [mul_pos (sub_pos.2 (lt_of_not_ge h)) hpos']
+    exact (pow_le_pow_left₀ (norm_nonneg _) hn 2).trans_eq (Real.sq_sqrt hC)
+  · rw [eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace D) hpos (covVec_mem D φ),
+      norm_zero, zero_pow two_ne_zero]
+    exact hC
 
 /-- **Whole-plane cell convolution covariance bound on `e.outside t`.** -/
 theorem plane_greenCov_convolveCell_le {e : PlaneRay} (he : e.generated) (t : ℝ)
@@ -584,130 +567,118 @@ theorem plane_greenCov_convolveCell_le {e : PlaneRay} (he : e.generated) (t : �
       (∫ x in C, |f x|) ^ 2 * ((2 * π) ^ 3 * ∫ w, (ρ w * ‖w‖) ^ 2) := by
   intro hρb ψ
   let D : Set ℂ := e.outside t
+  have hD_open : IsOpen D := (isClosed_trace e t (he t).1 (he t).2.2.1).isOpen_compl
   let M : ℝ := (2 * π) ^ 3 * ∫ w, (ρ w * ‖w‖) ^ 2
   have hM : 0 ≤ M := mul_nonneg (by positivity) (integral_nonneg fun _ => sq_nonneg _)
   let L : ℝ := ∫ x in C, |f x|
   have hL : 0 ≤ L := integral_nonneg fun _ => abs_nonneg _
   rw [plane_greenCov_inner he t ψ ψ, real_inner_self_eq_norm_sq]
-  have hp_pos := plane_positive_admissible he t ψ
-  have hp_neg := plane_negative_admissible he t ψ
-  have hinner_fn : ∀ (χ : PlaneTest) (u : ℂ → ℝ), u ∈ zeroSpace D →
-      ⟪covVec D χ, gradFeat D u⟫ = ∫ w, u w * χ w := fun χ u hu => by
-    unfold covVec
-    rw [inner_sub_left,
-      inner_rieszVec_gradFeat (isDNSpace_zeroSpace D) (plane_positive_admissible he t χ) hu,
-      inner_rieszVec_gradFeat (isDNSpace_zeroSpace D) (plane_negative_admissible he t χ) hu]
-    have hpos_int : ∫ w, u w ∂testMeasPos (χ : ℂ → ℝ) = ∫ w, u w * max (χ w) 0 := by
-      unfold testMeasPos
-      rw [integral_withDensity_eq_integral_toReal_smul
-        (ENNReal.measurable_ofReal.comp χ.continuous.measurable)
-        (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-      congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
-    have hneg_int : ∫ w, u w ∂testMeasNeg (χ : ℂ → ℝ) = ∫ w, u w * max (-χ w) 0 := by
-      unfold testMeasNeg
-      rw [integral_withDensity_eq_integral_toReal_smul
-        (ENNReal.measurable_ofReal.comp χ.continuous.neg.measurable)
-        (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-      congr 1; funext w; rw [ENNReal.toReal_ofReal', smul_eq_mul, mul_comm]
-    rw [hpos_int, hneg_int, ← integral_sub
-      ((hu.1.continuous.mul (χ.continuous.max continuous_const)).integrable_of_hasCompactSupport
-        hu.2.1.mul_right)
-      ((hu.1.continuous.mul (χ.continuous.neg.max continuous_const)).integrable_of_hasCompactSupport
-        hu.2.1.mul_right)]
-    congr 1; funext w
-    rcases le_total 0 (χ w) with h | h
-    · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h)]; ring
-    · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h)]; ring
-  have hbound : ∀ u ∈ zeroSpace D, ⟪covVec D ψ, gradFeat D u⟫ ≤ (L * Real.sqrt M) * ‖gradFeat D u‖ := by
-    intro u hu
-    rw [hinner_fn ψ u hu]
-    have hfub_int : Integrable (Function.uncurry fun w x : ℂ => u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)))
-        (volume.prod volume) := by
-      have hcont_m : AEStronglyMeasurable (Function.uncurry fun w x : ℂ => u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)))
-          (volume.prod volume) :=
-        ((hu.1.continuous.comp continuous_fst).mul
-          (((f.continuous.measurable.indicator hCm).comp measurable_snd).aestronglyMeasurable.mul
-            (ρ.continuous.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable))
-      obtain ⟨Mu, hMu⟩ := hu.1.continuous.bounded_above_of_compact_support hu.2.1
-      obtain ⟨Mf, hMf⟩ := f.continuous.bounded_above_of_compact_support f.hasCompactSupport
-      obtain ⟨Mρ, hMρ⟩ := ρ.continuous.bounded_above_of_compact_support ρ.hasCompactSupport
-      have hKprod : IsCompact (tsupport u ×ˢ tsupport (f : ℂ → ℝ)) :=
-        hu.2.1.isCompact.prod f.hasCompactSupport.isCompact
-      refine (integrableOn_const (hs := hKprod.measure_lt_top.ne) (C := Mu * (Mf * Mρ))).mono' hcont_m ?_ |> fun hi => ?_
-      · refine ae_restrict_of_forall_mem hKprod.isClosed.measurableSet fun p _ => ?_
-        rw [Real.norm_eq_abs, abs_mul, abs_mul]
-        have hf1 : |C.indicator (f : ℂ → ℝ) p.2| ≤ Mf := by
-          by_cases hx : p.2 ∈ C
-          · rw [indicator_of_mem hx]; exact hMf p.2
-          · rw [indicator_of_notMem hx, abs_zero]; exact (abs_nonneg _).trans (hMf 0)
-        exact mul_le_mul (hMu p.1) (mul_le_mul hf1 (hMρ _) (abs_nonneg _) ((abs_nonneg _).trans (hMf 0)))
-          (mul_nonneg (abs_nonneg _) (abs_nonneg _)) ((abs_nonneg _).trans (hMu 0))
-      · exact (integrableOn_iff_integrable_of_support_subset fun p hp => by
-          refine ⟨subset_tsupport _ ?_, subset_tsupport _ ?_⟩
-          · intro h0; exact hp (by simp [h0])
-          · intro h0; exact hp (by simp [Set.indicator_apply, h0])).1 hi
-    have hswap : ∫ w, u w * ψ w = ∫ x in C, f x * ∫ w, u w * ρ (w - x) := by
-      have h1 : (fun w => u w * ψ w) = fun w => ∫ x, u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)) := by
-        funext w
-        rw [convolveCellTest_apply, ← integral_indicator hCm, ← integral_const_mul]
-        congr 1; funext x; by_cases hx : x ∈ C <;> simp [hx]
-      rw [h1, integral_integral_swap hfub_int, ← integral_indicator hCm]
-      congr 1; funext x
-      by_cases hx : x ∈ C
-      · simp only [indicator_of_mem hx, ← integral_const_mul]; congr 1; funext w; ring
-      · simp [indicator_of_notMem hx]
-    rw [hswap]
-    have hpt : ∀ x ∈ C, |f x * ∫ w, u w * ρ (w - x)| ≤ |f x| * (Real.sqrt M * ‖gradFeat D u‖) := by
-      intro x hx
-      rw [abs_mul]
-      refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-      let ρx : PlaneTest := translateTest ρ x (fun _ _ => mem_univ _)
-      have hρx_ann : tsupport (ρx : ℂ → ℝ) ⊆ {w : ℂ | ‖w - x‖ ∈ Ioo a δ} := by
-        intro w hw
-        have h1 : tsupport (fun u : ℂ => ρ (u - x)) = (Homeomorph.subRight x) ⁻¹' tsupport (ρ : ℂ → ℝ) := by
-          change tsupport (ρ ∘ Homeomorph.subRight x) = _
-          rw [tsupport, Function.support_comp_eq_preimage, ← (Homeomorph.subRight x).preimage_closure]; rfl
-        exact hρann (h1 ▸ hw)
-      have hcovx := plane_greenCov_annulus_le he t ρx ha hρx_ann (hcross x hx)
-      have hcov_eq : ∫ w, (ρx w * ‖w - x‖) ^ 2 = ∫ w, (ρ w * ‖w‖) ^ 2 := by
-        change ∫ w, (ρ (w - x) * ‖w - x‖) ^ 2 = _
-        exact integral_sub_right_eq_self (fun w => (ρ w * ‖w‖) ^ 2) x
-      rw [hcov_eq, plane_greenCov_inner he t ρx ρx, real_inner_self_eq_norm_sq] at hcovx
-      have hnorm_rx : ‖covVec D ρx‖ ≤ Real.sqrt M := Real.le_sqrt_of_sq_le hcovx
-      rw [← hinner_fn ρx u hu]
-      exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right hnorm_rx (norm_nonneg _))
-    have hint_abs : IntegrableOn (fun x => |f x| * (Real.sqrt M * ‖gradFeat D u‖)) C :=
-      ((f.continuous.abs.integrable_of_hasCompactSupport f.hasCompactSupport.abs).mul_const _).integrableOn
-    have hint_lhs : IntegrableOn (fun x => f x * ∫ w, u w * ρ (w - x)) C := by
-      have hmeas : AEStronglyMeasurable (fun x => f x * ∫ w, u w * ρ (w - x)) (volume.restrict C) :=
-        f.continuous.aestronglyMeasurable.mul
-          ((hu.1.continuous.comp continuous_snd).mul
-            (ρ.continuous.comp (continuous_snd.sub continuous_fst))).aestronglyMeasurable.integral_prod_right'
-      refine hint_abs.mono' hmeas (ae_restrict_of_forall_mem hCm fun x hx => ?_)
-      simpa [Real.norm_eq_abs] using hpt x hx
-    calc ∫ x in C, f x * ∫ w, u w * ρ (w - x)
-        ≤ |∫ x in C, f x * ∫ w, u w * ρ (w - x)| := le_abs_self _
-      _ ≤ ∫ x in C, |f x * ∫ w, u w * ρ (w - x)| := by
-          simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm _
-      _ ≤ ∫ x in C, |f x| * (Real.sqrt M * ‖gradFeat D u‖) :=
-          integral_mono_ae hint_lhs.norm hint_abs (ae_restrict_of_forall_mem hCm hpt)
-      _ = (L * Real.sqrt M) * ‖gradFeat D u‖ := by rw [integral_mul_const, mul_assoc]
-  have hmem : covVec D ψ ∈ gradClosure D (zeroSpace D) :=
-    Submodule.sub_mem _ (rieszVec_mem _ hp_pos) (rieszVec_mem _ hp_neg)
-  have hself : ⟪covVec D ψ, covVec D ψ⟫ ≤ (L * Real.sqrt M) * ‖covVec D ψ‖ := by
-    have hv : covVec D ψ ∈ closure (Submodule.span ℝ (gradFeat D '' zeroSpace D) : Set (GradSpace D)) := by
-      rw [← Submodule.topologicalClosure_coe]; exact hmem
-    refine closure_minimal ?_ (isClosed_le (continuous_const.inner continuous_id) (continuous_const.mul continuous_norm)) hv
-    intro w hw
-    obtain ⟨u, hu, rfl⟩ := mem_image_of_mem_span (isDNSpace_zeroSpace D) hw
-    exact hbound u hu
-  rw [real_inner_self_eq_norm_sq] at hself
-  have hn : ‖covVec D ψ‖ ≤ L * Real.sqrt M := by
-    by_contra h
-    have hpos : 0 < ‖covVec D ψ‖ := (mul_nonneg hL (Real.sqrt_nonneg M)).trans_lt (lt_of_not_ge h)
-    nlinarith [mul_pos (sub_pos.2 (lt_of_not_ge h)) hpos]
-  calc ‖covVec D ψ‖ ^ 2 ≤ (L * Real.sqrt M) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hn 2
-    _ = L ^ 2 * M := by rw [mul_pow, Real.sq_sqrt hM]
+  by_cases hpos : ∃ g ∈ zeroSpace D, 0 < dirichletEnergyOn D g
+  · have hinner_fn : ∀ (χ : PlaneTest) (u : ℂ → ℝ), u ∈ zeroSpace D →
+        ⟪covVec D χ, gradFeat D u⟫ = ∫ w, u w * χ w := fun χ u hu => by
+      rw [covVec, inner_sub_left,
+        pair_rieszVec (isDNSpace_zeroSpace D) (plane_positive_admissible he t χ) hpos u hu,
+        pair_rieszVec (isDNSpace_zeroSpace D) (plane_negative_admissible he t χ) hpos u hu,
+        integral_testMeas_restrict χ.continuous hu.1.continuous hu.2.1 hD_open.measurableSet,
+        setIntegral_eq_integral_of_forall_compl_eq_zero fun w hw => by
+          rw [image_eq_zero_of_notMem_tsupport (fun h => hw (hu.2.2 h)), mul_zero]]
+      congr 1; funext w; ring
+    have hbound : ∀ u ∈ zeroSpace D, ⟪covVec D ψ, gradFeat D u⟫ ≤ (L * Real.sqrt M) * ‖gradFeat D u‖ := by
+      intro u hu
+      rw [hinner_fn ψ u hu]
+      have hfub_int : Integrable (Function.uncurry fun w x : ℂ => u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)))
+          (volume.prod volume) := by
+        have hcont_m : AEStronglyMeasurable (Function.uncurry fun w x : ℂ => u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)))
+            (volume.prod volume) :=
+          ((hu.1.continuous.comp continuous_fst).mul
+            (((f.continuous.measurable.indicator hCm).comp measurable_snd).aestronglyMeasurable.mul
+              (ρ.continuous.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable))
+        obtain ⟨Mu, hMu⟩ := hu.1.continuous.bounded_above_of_compact_support hu.2.1
+        obtain ⟨Mf, hMf⟩ := f.continuous.bounded_above_of_compact_support f.hasCompactSupport
+        obtain ⟨Mρ, hMρ⟩ := ρ.continuous.bounded_above_of_compact_support ρ.hasCompactSupport
+        have hMu' : ∀ w, |u w| ≤ Mu := fun w => by simpa only [Real.norm_eq_abs] using hMu w
+        have hMf' : ∀ w, |f w| ≤ Mf := fun w => by simpa only [Real.norm_eq_abs] using hMf w
+        have hMρ' : ∀ w, |ρ w| ≤ Mρ := fun w => by simpa only [Real.norm_eq_abs] using hMρ w
+        have hKprod : IsCompact (tsupport u ×ˢ tsupport (f : ℂ → ℝ)) :=
+          hu.2.1.isCompact.prod f.hasCompactSupport.isCompact
+        refine (integrableOn_const (hs := hKprod.measure_lt_top.ne) (C := Mu * (Mf * Mρ))).mono' hcont_m ?_ |> fun hi => ?_
+        · refine ae_restrict_of_forall_mem hKprod.isClosed.measurableSet fun p _ => ?_
+          rw [Real.norm_eq_abs, abs_mul, abs_mul]
+          have hf1 : |C.indicator (f : ℂ → ℝ) p.2| ≤ Mf := by
+            by_cases hx : p.2 ∈ C
+            · rw [indicator_of_mem hx]; exact hMf' p.2
+            · rw [indicator_of_notMem hx, abs_zero]; exact (abs_nonneg _).trans (hMf' 0)
+          exact mul_le_mul (hMu' p.1) (mul_le_mul hf1 (hMρ' _) (abs_nonneg _) ((abs_nonneg _).trans (hMf' 0)))
+            (mul_nonneg (abs_nonneg _) (abs_nonneg _)) ((abs_nonneg _).trans (hMu' 0))
+        · exact (integrableOn_iff_integrable_of_support_subset fun p hp => by
+            refine ⟨subset_tsupport _ ?_, subset_tsupport _ ?_⟩
+            · intro h0; exact hp (by simp [h0])
+            · intro h0; exact hp (by simp [Set.indicator_apply, h0])).1 hi
+      have hswap : ∫ w, u w * ψ w = ∫ x in C, f x * ∫ w, u w * ρ (w - x) := by
+        have h1 : (fun w => u w * ψ w) = fun w => ∫ x, u w * (C.indicator (f : ℂ → ℝ) x * ρ (w - x)) := by
+          funext w
+          rw [convolveCellTest_apply, ← integral_indicator hCm, ← integral_const_mul]
+          congr 1; funext x; by_cases hx : x ∈ C <;> simp [hx]
+        rw [h1, integral_integral_swap hfub_int, ← integral_indicator hCm]
+        congr 1; funext x
+        by_cases hx : x ∈ C
+        · simp only [indicator_of_mem hx, ← integral_const_mul]; congr 1; funext w; ring
+        · simp [indicator_of_notMem hx]
+      rw [hswap]
+      have hpt : ∀ x ∈ C, |f x * ∫ w, u w * ρ (w - x)| ≤ |f x| * (Real.sqrt M * ‖gradFeat D u‖) := by
+        intro x hx
+        rw [abs_mul]
+        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+        let ρx : PlaneTest := translateTest ρ x (fun _ _ => mem_univ _)
+        have hρx_ann : tsupport (ρx : ℂ → ℝ) ⊆ {w : ℂ | ‖w - x‖ ∈ Ioo a δ} := by
+          intro w hw
+          have h1 : tsupport (fun u : ℂ => ρ (u - x)) = (Homeomorph.subRight x) ⁻¹' tsupport (ρ : ℂ → ℝ) := by
+            change tsupport (ρ ∘ Homeomorph.subRight x) = _
+            rw [tsupport, show Function.support ((ρ : ℂ → ℝ) ∘ Homeomorph.subRight x) =
+              (Homeomorph.subRight x) ⁻¹' Function.support (ρ : ℂ → ℝ) from rfl,
+              ← (Homeomorph.subRight x).preimage_closure]; rfl
+          exact hρann (h1 ▸ hw)
+        have hcovx := plane_greenCov_annulus_le he t ρx ha hρx_ann (hcross x hx)
+        have hcov_eq : ∫ w, (ρx w * ‖w - x‖) ^ 2 = ∫ w, (ρ w * ‖w‖) ^ 2 := by
+          change ∫ w, (ρ (w - x) * ‖w - x‖) ^ 2 = _
+          exact integral_sub_right_eq_self (fun w => (ρ w * ‖w‖) ^ 2) x
+        rw [hcov_eq, plane_greenCov_inner he t ρx ρx, real_inner_self_eq_norm_sq] at hcovx
+        have hnorm_rx : ‖covVec D ρx‖ ≤ Real.sqrt M := Real.le_sqrt_of_sq_le hcovx
+        rw [← hinner_fn ρx u hu]
+        exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right hnorm_rx (norm_nonneg _))
+      have hint_abs : IntegrableOn (fun x => |f x| * (Real.sqrt M * ‖gradFeat D u‖)) C :=
+        ((f.continuous.abs.integrable_of_hasCompactSupport f.hasCompactSupport.abs).mul_const _).integrableOn
+      have hint_lhs : IntegrableOn (fun x => f x * ∫ w, u w * ρ (w - x)) C := by
+        have hmeas : AEStronglyMeasurable (fun x => f x * ∫ w, u w * ρ (w - x)) (volume.restrict C) :=
+          f.continuous.aestronglyMeasurable.mul
+            ((hu.1.continuous.comp continuous_snd).mul
+              (ρ.continuous.comp (continuous_snd.sub continuous_fst))).aestronglyMeasurable.integral_prod_right'
+        refine hint_abs.mono' hmeas (ae_restrict_of_forall_mem hCm fun x hx => ?_)
+        simpa [Real.norm_eq_abs] using hpt x hx
+      calc ∫ x in C, f x * ∫ w, u w * ρ (w - x)
+          ≤ |∫ x in C, f x * ∫ w, u w * ρ (w - x)| := le_abs_self _
+        _ ≤ ∫ x in C, |f x * ∫ w, u w * ρ (w - x)| := by
+            simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm _
+        _ ≤ ∫ x in C, |f x| * (Real.sqrt M * ‖gradFeat D u‖) :=
+            integral_mono_ae hint_lhs.norm hint_abs (ae_restrict_of_forall_mem hCm hpt)
+        _ = (L * Real.sqrt M) * ‖gradFeat D u‖ := by rw [integral_mul_const, mul_assoc]
+    have hself : ⟪covVec D ψ, covVec D ψ⟫ ≤ (L * Real.sqrt M) * ‖covVec D ψ‖ := by
+      have hv : covVec D ψ ∈ closure (Submodule.span ℝ (gradFeat D '' zeroSpace D) : Set (GradSpace D)) := by
+        rw [← Submodule.topologicalClosure_coe]; exact covVec_mem D ψ
+      refine closure_minimal ?_ (isClosed_le (continuous_const.inner continuous_id) (continuous_const.mul continuous_norm)) hv
+      intro w hw
+      obtain ⟨u, hu, rfl⟩ := mem_image_of_mem_span (isDNSpace_zeroSpace D) hw
+      exact hbound u hu
+    rw [real_inner_self_eq_norm_sq] at hself
+    have hn : ‖covVec D ψ‖ ≤ L * Real.sqrt M := by
+      by_contra h
+      have hpos' : 0 < ‖covVec D ψ‖ := (mul_nonneg hL (Real.sqrt_nonneg M)).trans_lt (lt_of_not_ge h)
+      nlinarith [mul_pos (sub_pos.2 (lt_of_not_ge h)) hpos']
+    calc ‖covVec D ψ‖ ^ 2 ≤ (L * Real.sqrt M) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hn 2
+      _ = L ^ 2 * M := by rw [mul_pow, Real.sq_sqrt hM]
+  · rw [eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace D) hpos (covVec_mem D ψ),
+      norm_zero, zero_pow two_ne_zero]
+    exact mul_nonneg (sq_nonneg _) hM
 
 /-! ### `L²` and circular-`L²` variance bounds from `GreenGiven` / `ModGreenGiven` -/
 
@@ -717,21 +688,9 @@ theorem exists_measurable_of_known_real {Ω : Type} [mΩ : MeasurableSpace Ω] {
     {G : MeasurableSpace Ω} {m : Ω → ℝ}
     (hm_known : ∀ S : Set ℝ, MeasurableSet S → Known P G (m ⁻¹' S)) :
     ∃ m' : Ω → ℝ, Measurable[G] m' ∧ m =ᵐ[P] m' := by
-  -- For each `n : ℕ` and `k : ℤ`, pick `E n k` `G`-measurable agreeing a.e. with `{ω | (k : ℝ) / 2^n ≤ m ω ∧ m ω < (k + 1 : ℝ) / 2^n}`.
-  have hex : ∀ (n : ℕ) (k : ℤ), ∃ E : Set Ω, MeasurableSet[G] E ∧
-      (∀ᵐ ω ∂P, m ω ∈ Ico ((k : ℝ) / (2 : ℝ) ^ n) (((k : ℝ) + 1) / (2 : ℝ) ^ n) ↔ ω ∈ E) :=
-    fun n k => hm_known _ measurableSet_Ico
-  choose E hEm hEae using hex
-  -- Define `f n ω := ∑' k : ℤ, if ω ∈ E n k then (k : ℝ) / 2^n else 0`? Simpler: pick the first `k` via `sSup` or `Encodable`!
-  let eqv := Encodable.equivRangeEncode ℤ
-  -- Better: use `q : ℚ`, `A q` `G`-measurable agreeing a.e. with `{ω | m ω ≤ q}`, then `m' ω := sInf { (q : ℝ) | ω ∈ A q }`?
-  -- Even simpler: dyadic floor `g n ω := if ∃ k : ℤ, ω ∈ E n k then ...` via `sInf` on `ℚ`!
   have hq_ex : ∀ q : ℚ, ∃ A : Set Ω, MeasurableSet[G] A ∧ (∀ᵐ ω ∂P, m ω ≤ (q : ℝ) ↔ ω ∈ A) :=
     fun q => hm_known (Iic (q : ℝ)) measurableSet_Iic
   choose A hAm hAae using hq_ex
-  -- For each `n : ℕ`, define `f n : Ω → ℝ` as `sInf` over `{ (k : ℝ) / 2^n | ω ∈ A (k / 2^n) }` — no, `f n` is countable-valued!
-  -- Actually `m' ω := limUnder atTop (fun n => ...)` or directly via `MeasureTheory.AEMeasurable`!
-  -- Wait: `m'` via `q : ℚ`: `Iic (a : ℝ)` is `⋂ q : ℚ, q > a → A q`! Let's define `m' ω := sInf { (q : ℝ) | q : ℚ, ω ∈ A q }`!
   let m' : Ω → ℝ := fun ω => sInf ((fun q : ℚ => (q : ℝ)) '' {q : ℚ | ω ∈ A q})
   have hm'_ae : m =ᵐ[P] m' := by
     filter_upwards [ae_all_iff.2 hAae] with ω hω
@@ -788,7 +747,9 @@ theorem exists_measurable_of_known_real {Ω : Type} [mΩ : MeasurableSpace Ω] {
       by_cases hGω : ω ∈ Good_G
       · have hnot2 : ¬ (ω ∈ if (0 : ℝ) < a then Good_Gᶜ else ∅) := by split_ifs <;> simp [hGω]
         simp only [m'', indicator_of_mem hGω, hnot2, or_false, hGω, true_and]
-        obtain ⟨⟨hmono, ⟨q_hi, hq_hi⟩⟩, ⟨q_lo, hq_lo⟩⟩ := hGω
+        obtain ⟨⟨hmono, hhi⟩, hlo⟩ := hGω
+        obtain ⟨q_hi, hq_hi⟩ := mem_iUnion.1 hhi
+        obtain ⟨q_lo, hq_lo⟩ := mem_iUnion.1 hlo
         have hne : ((fun q : ℚ => (q : ℝ)) '' {q : ℚ | ω ∈ A q}).Nonempty := ⟨(q_hi : ℝ), q_hi, hq_hi, rfl⟩
         have hbdd : BddBelow ((fun q : ℚ => (q : ℝ)) '' {q : ℚ | ω ∈ A q}) := by
           refine ⟨(q_lo : ℝ), ?_⟩

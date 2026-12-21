@@ -537,12 +537,12 @@ theorem gateChart_carries_of_reparam {O : Window} {C : GateChart} {k : ℝ} {a v
 /-- **Automatic integer turn alignment for `GateChart.carries` on `boundaryPassage`**:
 Given `C.good O`, `v₀ := boundaryPassage k α c` (`v₀.gateArc u`), and a continuous strictly
 increasing reparametrization `t : Ioo l r → v₀.I` (`l < s < r`, `t s = u`, `C.map (v₀.pos (t p)) = a.pos p`),
-there exists an integer `j : ℤ` such that shifting `α` to `α' := (a.offset / chi k) - j * fullTurn`
-(in particular, when `a.offset = θ * chi k`, `α' = θ - j * fullTurn`!) makes
+there exists an integer `j : ℤ` such that shifting `α` to `α' := θ + j * fullTurn`
+(when `a.offset = -θ * chi k`) makes
 **`C.carries k a s (boundaryPassage k α' c) u`** hold AUTOMATICALLY! -/
 theorem exists_int_turn_gateChart_carries {O : Window} {C : GateChart} {k : ℝ} (hk : flowing k)
     {a : Passage} {c : Curve} {θ s u l r : ℝ}
-    (hC : C.good O) (ha_off : a.offset = θ * chi k)
+    (hC : C.good O) (ha_off : a.offset = -θ * chi k)
     (hva : (boundaryPassage k θ c).gateArc u)
     (hlr : l < s ∧ s < r) (hI_sub : Ioo l r ⊆ a.I)
     (hsec_a : liftedSecants (Ioo l r) a.pos a.arg)
@@ -553,7 +553,7 @@ theorem exists_int_turn_gateChart_carries {O : Window} {C : GateChart} {k : ℝ}
     (hsec_v : liftedSecants (t '' Ioo l r) (boundaryPassage k θ c).pos (boundaryPassage k θ c).arg)
     (hpos : ∀ p ∈ Ioo l r, (boundaryPassage k θ c).pos (t p) ∈ points C.cap ∧
       C.map ((boundaryPassage k θ c).pos (t p)) = a.pos p) :
-    ∃ j : ℤ, C.carries k a s (boundaryPassage k (θ - j * fullTurn) c) u := by
+    ∃ j : ℤ, C.carries k a s (boundaryPassage k (θ + j * fullTurn) c) u := by
   let v₀ := boundaryPassage k θ c
   let r₀ := (l + s) / 2
   let w₀ := (s + r) / 2
@@ -590,12 +590,12 @@ theorem exists_int_turn_gateChart_carries {O : Window} {C : GateChart} {k : ℝ}
     have him := congrArg Complex.im hj
     simp [fullTurn] at him ⊢; linarith
   refine ⟨j, ?_⟩
-  -- Note `boundaryPassage k (θ - j * fullTurn) c` has the EXACT SAME `.I`, `.pos`, `.arg` as `v₀`,
-  -- and `.offset = (θ - j * fullTurn) * chi k`!
+  -- Note `boundaryPassage k (θ + j * fullTurn) c` has the EXACT SAME `.I`, `.pos`, `.arg` as `v₀`,
+  -- and `.offset = -(θ + j * fullTurn) * chi k`!
   exact gateChart_carries_of_reparam hC hva hlr hI_sub hsec_a hinj_a hts ht_maps ht_mono ht_cont
     hv_cont hsec_v hpos ⟨r₀, hr₀, w₀, hw₀, hrw, by
       change a.offset + chi k * a.arg r₀ w₀ =
-        (θ - j * fullTurn) * chi k + chi k * (v₀.arg (t r₀) (t w₀) + C.turn (v₀.pos (t r₀)) (v₀.pos (t w₀)))
+        -(θ + j * fullTurn) * chi k + chi k * (v₀.arg (t r₀) (t w₀) + C.turn (v₀.pos (t r₀)) (v₀.pos (t w₀)))
       rw [ha_off]
       have := congrArg (chi k * ·) hj_eq
       linarith⟩

@@ -656,6 +656,12 @@ private theorem through_eq_segment_local {a : Stage} (ha : a ∈ PathMeasurable.
     congr 1; ring
   rw [hcut, N6_1.ofRaw_compRaw hψc hψm (Subtype.ext (by simp [psiELocal])) (Subtype.ext (by simp [psiELocal])), hseg]
 
+theorem through_eq_segment_of_good {a : Stage} (ha : a ∈ PathMeasurable.good)
+    {U : Set Sph} {s : ℝ≥0} (hsU : pt (a.η s) ∈ U)
+    (hbefore : ∀ r < s, pt (a.η r) ∉ U) :
+    a.path.through U = a.segment s :=
+  through_eq_segment_local ha hsU hbefore
+
 /-! ### Main Theorem: `DiskSurvival q b C o.a J → o.graph q b C J` -/
 
 /-- **Main Node 24.1 theorem (disk survival implies opening boundary chart graph)**:

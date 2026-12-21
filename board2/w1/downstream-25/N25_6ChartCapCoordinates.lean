@@ -90,6 +90,6 @@ theorem separated_opening_choice {e : PlaneRay} {s k : ℝ} (hk : flowing k)
   let o:=PlaneTurn.before (-e.U s) (-e.V s) p.ρ z (1/16) x
   have ho : o.a=e.lifted p.ρ s:=rfl
   have hg (i:o.a.Idx) : o.a.gap i∈Ioo 0 fullTurn:=hGap i
-  exact ⟨o,ho,hv,hu,(separated_opening_unforced hv hg).2.2 k⟩
+  exact ⟨o,ho,hv,hu,(separated_opening_unforced hv (hg (0:Fin 1))).2.2 k⟩
 
 end IGBlueprint.Lib.N25_6

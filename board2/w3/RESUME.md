@@ -31,3 +31,15 @@ On restart inspect actual process, queue and verify-0128/results (build.log, bui
 3.2 Yu: native actual relative union law on rational banks drafted in BankUnionAssembly after full holder Borel history and exact Galmarino BankCutRule. Next prove actual PocketMeanIdent by retained holder bank and completed-neighbor bank boundary mean equality away finite branch marks (GapFullMean, GapAssembly, GapCandidate, BankTransitionCut, TransitionBankSign, RetainedBankLimit); then ActualBranchPath conditional holder branch law, N5_3RationalRepresentative and ActualWitnessClose.adjacent_rectangle_of_one_actual_pair. Remove exact two named external carriers only when independently checked actual strict root is complete.
 
 See STATUS.md for chronological source/evidence and lead decisions. All source work ahead of the accepted branch is labeled unverified. No further W3 source/queue edits after this handoff until restart.
+
+## 11:23Z orchestrator-directed continuation
+
+Ahmed's orchestrator restored access with approximately 2% quota remaining and requested active proof work until limit. Existing verified and unverified Git refs unchanged, immutable PID4051555 still live with 11 older requests. Board draft inventory now 168 sources, refreshed hash manifest. New ActualColumnSeedChart draft establishes continuous genuine frozen chart at the source seed, initial target pole identity and clearance from the entire actual frozen image hull. Continue actual normalized trace generation before intermediate law/terminal coupling. This update supersedes the earlier final checkpoint count; live queued sources remain untouched.
+
+11:25Z update: N3_2ActualColumnTrace now drafts the full deterministic physical mapped generating-trace identity for the actual protected column, with exact source trace input and capacity parameter. 169 board files hash-inventoried. Remaining stochastic launch, intermediate law uniqueness, terminal continuation and rectangle coupling. No verified claim for these drafts.
+
+11:27Z: IntermediateSeedDrift draft isolates the dissipative singular entrance drift and regular Lipschitz pair using the actual Euler function. Next prove weighted difference energy and zero-seed uniqueness, Borel law transfer, terminal assembly. 170 drafts.
+
+11:28Z: SeedDifferenceEnergy draft proves generic deterministic uniqueness by weighted energy with only positive-time derivatives. 171 board drafts. Next exact IntermediateGapOn instantiation.
+
+11:30Z: N3_2IntermediateSeedUnique supplies the written exact zero-seed pathwise uniqueness proof for native IntermediateGapOn. 172 board files hashed. Next Borel solution relation / Brownian transfer and actual continuation; verify all added modules.
