@@ -1,12 +1,14 @@
-import IGBlueprint.Lib.N8_2Kernel
+import IGBlueprint.Lib.MathlibAll
 import QuantumZipper.Proofs.Complex.CaraExtModulus
 import QuantumZipper.Proofs.Complex.BasicsCayley
 
 /-! # Node 8.2, row 15 (C3): Pommerenke's Corollary 2.4, proved
 
-`N8_2.PommerenkeCor24` is the statement of Pommerenke, *Boundary Behaviour of Conformal Maps*
-(1992), Corollary 2.4, in the Lib. This file proves it from Leo's quantitative Carathéodory
-modulus. The External theorem `External.Pommerenke.cor_2_4` (a `sorry`) is not used.
+`pommerenke_cor_2_4` proves Pommerenke, *Boundary Behaviour of Conformal Maps* (1992),
+Corollary 2.4, from Leo's quantitative Carathéodory modulus. It is stated with the hypotheses of
+`N8_2.PommerenkeCor24` written out, so that `N8_2Kernel` can import this file and prove
+`N8_2.pommerenkeCor24` from it. The External theorem `External.Pommerenke.cor_2_4` (a `sorry`)
+is not used.
 
 The modulus is `QuantumZipper.CA.Car.exists_modulus` and `exists_radius_infty`, Pommerenke's
 Prop. 2.3 in half-plane form. They are uniform over all maps `ψ : ℍ → D` satisfying `CarHyp`
@@ -20,8 +22,8 @@ whose boundary set `E` has a given ULC modulus at the relevant scale.
   `i` is `φ n 0 = 0`, at distance at least `r` from `E n` (`le_infDist_zero`).
 * `disk_modulus`: transport back through the inverse Cayley map gives one modulus of continuity
   on the disk for all `n`. Points near `1` go to points near `∞`.
-* `pommerenkeCor24_proved`: the pointwise limit inherits the modulus. A finite net of the disk
-  then upgrades pointwise convergence to uniform convergence.
+* `pommerenke_cor_2_4`: the pointwise limit inherits the modulus. A finite net of the disk then
+  upgrades pointwise convergence to uniform convergence.
 -/
 
 set_option autoImplicit false
@@ -205,7 +207,8 @@ theorem ne_one_of_mem_ball {u : ℂ} (hu : u ∈ ball (0 : ℂ) 1) : u ≠ 1 := 
 Leo's half-plane form). -/
 theorem disk_modulus {G : ℕ → Set ℂ} {φ : ℕ → ℂ → ℂ} {r R : ℝ} (hr : 0 < r) (hrR : r < R)
     (hG : ∀ n, IsOpen (G n)) (hB : ∀ n, ball 0 r ⊆ G n ∧ G n ⊆ ball 0 R)
-    (hU : N8_2.UnifLocConn (fun n => (G n)ᶜ))
+    (hU : ∀ ε > 0, ∃ δ > 0, ∀ n, ∀ a ∈ (G n)ᶜ, ∀ b ∈ (G n)ᶜ, ‖a - b‖ < δ →
+      ∃ B ⊆ (G n)ᶜ, IsCompact B ∧ IsConnected B ∧ B.Nontrivial ∧ a ∈ B ∧ b ∈ B ∧ diam B < ε)
     (hφ : ∀ n, DifferentiableOn ℂ (φ n) (ball 0 1) ∧ InjOn (φ n) (ball 0 1) ∧
       φ n '' ball 0 1 = G n ∧ φ n 0 = 0)
     {ε : ℝ} (hε : 0 < ε) :
@@ -266,9 +269,19 @@ theorem disk_modulus {G : ℕ → Set ℂ} {φ : ℕ → ℂ → ℂ} {r R : ℝ
     linarith
 
 /-- **Pommerenke, Boundary Behaviour of Conformal Maps (1992), Corollary 2.4**, proved without
-the External `cor_2_4`. -/
-theorem pommerenkeCor24_proved : N8_2.PommerenkeCor24 := by
-  intro G φ ψ r R hr hrR hG hB hU hφ hlim
+the External `cor_2_4`. Let `G n` be open connected sets with `B(0,r) ⊆ G n ⊆ B(0,R)` and with
+`ℂ \ G n` uniformly locally connected. Let `φ n` map `𝔻` conformally onto `G n` with `φ n 0 = 0`.
+If `φ n → ψ` pointwise on `𝔻`, then the convergence is uniform on `𝔻`. These are the hypotheses of
+`N8_2.PommerenkeCor24`, with `N8_2.UnifLocConn` unfolded. -/
+theorem pommerenke_cor_2_4 {G : ℕ → Set ℂ} {φ : ℕ → ℂ → ℂ} {ψ : ℂ → ℂ} {r R : ℝ}
+    (hr : 0 < r) (hrR : r < R) (hG : ∀ n, IsOpen (G n) ∧ IsConnected (G n))
+    (hB : ∀ n, ball 0 r ⊆ G n ∧ G n ⊆ ball 0 R)
+    (hU : ∀ ε > 0, ∃ δ > 0, ∀ n, ∀ a ∈ (G n)ᶜ, ∀ b ∈ (G n)ᶜ, ‖a - b‖ < δ →
+      ∃ B ⊆ (G n)ᶜ, IsCompact B ∧ IsConnected B ∧ B.Nontrivial ∧ a ∈ B ∧ b ∈ B ∧ diam B < ε)
+    (hφ : ∀ n, DifferentiableOn ℂ (φ n) (ball 0 1) ∧ InjOn (φ n) (ball 0 1) ∧
+      φ n '' ball 0 1 = G n ∧ φ n 0 = 0)
+    (hlim : ∀ z ∈ ball (0 : ℂ) 1, Tendsto (fun n => φ n z) atTop (𝓝 (ψ z))) :
+    TendstoUniformlyOn φ ψ atTop (ball 0 1) := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
   obtain ⟨κ, hκ, hmodn⟩ :=
