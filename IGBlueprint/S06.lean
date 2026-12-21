@@ -4,6 +4,7 @@ import IGBlueprint.Lib.N6_1Final
 import IGBlueprint.Lib.Koebe
 import IGBlueprint.Lib.N6_3Hid
 import IGBlueprint.Lib.N6_6Compose
+import IGBlueprint.Lib.N6_4Hloc
 
 set_option autoImplicit false
 noncomputable section
@@ -43,7 +44,9 @@ theorem n6_4 (k : ℝ) (s : Side) (w : Word) (b : ℝ) (hk : flowing k)
     HolderLaw k w s b c (holderDraw k w s b c) ∧
     HolderLaw k w s b d (holderDraw k w s b d) ∧
     CommonPart (holderDraw k w s b c) (holderDraw k w s b d) := by
-  sorry
+  exact ⟨Lib.N6_4.holderLaw_holderDraw hk hw hl hb hc, Lib.N6_4.holderLaw_holderDraw hk hw hl hb hd,
+    Lib.N6_4.commonPart_of_sameEnds hk hw hl hb hc hd hm
+      fun E C D h1 h2 h3 h4 => Lib.N6_4.hloc_of hk hw hl hb hc hd E C D h1 h2 h3 h4⟩
 
 /-- 6.5. J after reversal. Powers are computed with the *new* jumps. -/
 theorem n6_5 (k : ℝ) (w : Word) (hk : flowing k) (hw : w.legal) (h : w.atMostOne) :
