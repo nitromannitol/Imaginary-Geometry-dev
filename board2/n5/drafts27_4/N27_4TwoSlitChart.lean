@@ -37,7 +37,7 @@ def twoSlitMap {α β : ℝ≥0 → ℂ} {a r : ℝ≥0} (d : InitialChart α β
     (u₁ u₂ x y : ℝ) (z : ℂ) : ℂ :=
   d.inv (gateAffineInv u₁ u₂ x y z)
 
-theorem gateAffineInv_mapsTo_H {u₁ u₂ x y : ℝ}
+theorem gateAffineInv_chart_mapsTo_H {u₁ u₂ x y : ℝ}
     (hord : (u₁ < u₂ ∧ x < y) ∨ (u₂ < u₁ ∧ y < x)) :
     MapsTo (gateAffineInv u₁ u₂ x y) QuantumZipper.H QuantumZipper.H := by
   intro z hz
@@ -56,7 +56,7 @@ theorem gateAffineInv_bijOn_H {u₁ u₂ x y : ℝ}
     BijOn (gateAffineInv u₁ u₂ x y) QuantumZipper.H QuantumZipper.H := by
   have hu : u₁ ≠ u₂ := by rcases hord with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
   have hx : x ≠ y := by rcases hord with ⟨_, h⟩ | ⟨_, h⟩ <;> linarith
-  refine ⟨gateAffineInv_mapsTo_H hord, ?_, ?_⟩
+  refine ⟨gateAffineInv_chart_mapsTo_H hord, ?_, ?_⟩
   · intro z₁ _ z₂ _ heq
     have h1 := congrArg (gateAffine u₁ u₂ x y) heq
     rwa [gateAffine_inv hu hx, gateAffine_inv hu hx] at h1

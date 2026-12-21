@@ -8,7 +8,7 @@ noncomputable section
 open Set Filter Topology Metric Complex
 open scoped unitInterval Real
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3 N6_3OpeningMobius
+open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3
 
 /-- The receiving angle of every calibrated Aimed chart is the
 literal chart-independent terminal read of its actual fresh tail.

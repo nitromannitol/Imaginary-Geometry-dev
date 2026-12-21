@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_6FixedTubeFamily
-import IGBlueprint.Lib.N6_3OpeningMobius
+import IGBlueprint.Lib.N25_6ReceiverMobius
 import IGBlueprint.Lib.N25_6FiniteChartLift
 
 set_option autoImplicit false
@@ -7,7 +7,7 @@ noncomputable section
 open Set Filter Topology Complex
 open scoped unitInterval
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib N21_3 N6_3OpeningMobius
+open IGBlueprint IGBlueprint.Lib N21_3
 
 /-- The finite receiving coordinate is the globally defined Möbius
 map which carries the old infinity to the real point 1. -/

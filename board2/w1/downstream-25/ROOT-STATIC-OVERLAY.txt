@@ -1,0 +1,24 @@
+closure 3268
+missing []
+cycles []
+S25Interior? False
+External board-only draft source locations (pending owner verification):
+IGBlueprint.Lib.N27_5GroundedBank	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/downstream-27_5/N27_5GroundedBank.lean
+IGBlueprint.Lib.N27_5GroundedPotential	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/downstream-27_5/N27_5GroundedPotential.lean
+IGBlueprint.Lib.N24_1OpeningGeom	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1OpeningGeom.lean
+IGBlueprint.Lib.N24_1ProjApprox	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/projection-factor-proposal/N24_1ProjApprox.lean
+IGBlueprint.Lib.N24_1HarmonicDiff	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/tilt-factor-proposal/N24_1HarmonicDiff.lean
+IGBlueprint.Lib.N24_1DirichletProj	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1DirichletProj.lean
+IGBlueprint.Lib.N24_1TargetDiff	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/tilt-factor-proposal/N24_1TargetDiff.lean
+IGBlueprint.Lib.N24_1ChordalMap	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1ChordalMap.lean
+IGBlueprint.Lib.N24_1SurvivorCond	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/projection-factor-proposal/N24_1SurvivorCond.lean
+IGBlueprint.Lib.N24_1SurvivorMean	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1SurvivorMean.lean
+IGBlueprint.Lib.N24_1Tilt	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/tilt-factor-proposal/N24_1Tilt.lean
+IGBlueprint.Lib.N24_1DiskSurvival	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1DiskSurvival.lean
+IGBlueprint.Lib.N24_1ChordalMart	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/projection-factor-proposal/N24_1ChordalMart.lean
+IGBlueprint.Lib.N24_1MeasurableCut	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1MeasurableCut.lean
+IGBlueprint.Lib.N24_1Assembly	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1Assembly.lean
+IGBlueprint.Lib.N24_1ReferenceGraph	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1ReferenceGraph.lean
+IGBlueprint.Lib.N24_1PlaneWindows	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1PlaneWindows.lean
+IGBlueprint.Lib.N37_3EdgeBase	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/stage-edge-extraction/N37_3EdgeBase.lean
+IGBlueprint.Lib.N24_1CompletionCore	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/projection-factor-proposal/N24_1CompletionCore.lean

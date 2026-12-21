@@ -6,7 +6,7 @@ set_option autoImplicit false
 noncomputable section
 open Set Filter Topology Complex
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib QuantumZipper N6_3OpeningMobius
+open IGBlueprint IGBlueprint.Lib QuantumZipper
 
 /-- The finite receiver coordinate retains the exact calibrated disk
 and derivative arguments of any admissible pole chart. -/

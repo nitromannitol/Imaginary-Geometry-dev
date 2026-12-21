@@ -16,7 +16,7 @@ theorem trace_union_slit {e : PlaneRay} {s t : ℝ} (hst : s≤t)
     e.trace t=e.trace s∪F '' A := by
   rw [←hArc]
   unfold PlaneRay.trace
-  rw [←insert_union,image_union.symm]
+  rw [insert_union,←image_union]
   congr 2
   ext u
   simp only [mem_Iic,mem_union,mem_Ioc]

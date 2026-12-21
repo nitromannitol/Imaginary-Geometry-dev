@@ -56,6 +56,82 @@ open QuantumZipper (H Hbar fwdMap fwdMapInv fwdHull IsForwardSol logDerivFwd)
 
 /-! ### 1. Deterministic active-step geometry and force readings -/
 
+/-- The trace of a sub-arc `c.part u v` (`0 ≤ u ≤ v ≤ 1`) is contained in `c.trace`. -/
+private theorem part_trace_subset_of (c : Curve) {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) (hv : v ≤ 1) :
+    (c.part u v).trace ⊆ c.trace := by
+  rw [N4_5B.part_eq, N4_1.trace_ofRaw]
+  rintro _ ⟨t, rfl⟩
+  exact ⟨u + (v - u) * (t : ℝ), ⟨by nlinarith [t.2.1, t.2.2], by nlinarith [t.2.1, t.2.2]⟩, rfl⟩
+
+/-- When `p.required s`, `(ambientWord p k s).marks = (p.actual k).marks`. -/
+private theorem ambientWord_marks_eq_of_req {p : Profile} (k : ℝ) {s : Side} (hs : p.required s) :
+    (ambientWord p k s).marks = (p.actual k).marks := by
+  apply Set.Subset.antisymm (ambientWord_marks_subset k s hs)
+  intro x hx
+  simp only [Word.marks, InteractingSLE.forceJumpSet, mem_insert_iff, mem_union, mem_range] at hx ⊢
+  rcases hx with rfl | ⟨i, hi⟩ | ⟨i, hi⟩
+  · exact Or.inl rfl
+  · right; left
+    cases s with
+    | left =>
+      cases i using Fin.cases with
+      | zero =>
+        refine ⟨⟨0, by simp [ambientWord, ambientMarks, Wall.marks]⟩, ?_⟩
+        simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hs,
+          Word.xL, Wall.marks] using hi
+      | succ j =>
+        refine ⟨⟨j.1 + 1, by simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor,
+            Profile.wallWeights, hs, Wall.marks, Wall.change] using j.succ.2⟩, ?_⟩
+        simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hs,
+          Word.xL, Wall.marks, Wall.change] using hi
+    | right =>
+      by_cases hL : p.required .left
+      · cases i using Fin.cases with
+        | zero =>
+          refine ⟨⟨0, by simp [ambientWord, ambientMarks, hL, Wall.marks]⟩, ?_⟩
+          simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hL,
+            Word.xL, Wall.marks] using hi
+        | succ j =>
+          refine ⟨⟨j.1 + 1, by simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor,
+              Profile.wallWeights, hL, Wall.marks, Wall.change] using j.succ.2⟩, ?_⟩
+          simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hL,
+            Word.xL, Wall.marks, Wall.change] using hi
+      · refine ⟨⟨0, by simp [ambientWord, ambientMarks, hL]⟩, ?_⟩
+        have hi0 : i.1 = 0 := by
+          have := i.2; simp [Profile.actual, Profile.wordFor, Profile.wallWeights, hL] at this; omega
+        simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hL,
+          Word.xL, hi0] using hi
+  · right; right
+    cases s with
+    | right =>
+      cases i using Fin.cases with
+      | zero =>
+        refine ⟨⟨0, by simp [ambientWord, ambientMarks, Wall.marks]⟩, ?_⟩
+        simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hs,
+          Word.xR, Wall.marks] using hi
+      | succ j =>
+        refine ⟨⟨j.1 + 1, by simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor,
+            Profile.wallWeights, hs, Wall.marks, Wall.change] using j.succ.2⟩, ?_⟩
+        simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hs,
+          Word.xR, Wall.marks, Wall.change] using hi
+    | left =>
+      by_cases hR : p.required .right
+      · cases i using Fin.cases with
+        | zero =>
+          refine ⟨⟨0, by simp [ambientWord, ambientMarks, hR, Wall.marks]⟩, ?_⟩
+          simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hR,
+            Word.xR, Wall.marks] using hi
+        | succ j =>
+          refine ⟨⟨j.1 + 1, by simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor,
+              Profile.wallWeights, hR, Wall.marks, Wall.change] using j.succ.2⟩, ?_⟩
+          simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hR,
+            Word.xR, Wall.marks, Wall.change] using hi
+      · refine ⟨⟨0, by simp [ambientWord, ambientMarks, hR]⟩, ?_⟩
+        have hi0 : i.1 = 0 := by
+          have := i.2; simp [Profile.actual, Profile.wordFor, Profile.wallWeights, hR] at this; omega
+        simpa [ambientWord, ambientMarks, Profile.actual, Profile.wordFor, Profile.wallWeights, hR,
+          Word.xR, hi0] using hi
+
 /-- No generated Loewner trace `a.η` can stay on `ℝ` throughout a nontrivial interval `[t₁, t₂]`
 with `t₁ < t₂ ≤ a.life` (since `fillH` only depends on `a.track t ∩ H`, contradicting `hcap = 2t`). -/
 theorem not_real_on_Icc {a : Stage} (hg : a.generated) (hW : Continuous a.W) (hW0 : a.W 0 = 0)
@@ -262,8 +338,8 @@ theorem reword_readings_of_force_eq {w : Word} {a : Stage} {T : ℝ≥0}
           simp only [Side.sign, neg_mul, one_mul, hux, Complex.ofReal_re, hv_re] at hord_f
           linarith
         · intro hle
-          have hm := InteractingSLE.MartChar.RealFlow.rightImg_mono_index_le hWc.neg T.coe_nonneg
-            (neg_nonneg.2 (hw.2.1 j)) (by linarith : -w.xL j ≤ -y)
+          have hm := InteractingSLE.MartChar.RealFlow.rightImg_mono_index hWc.neg T.coe_nonneg
+            (by linarith : -w.xL j ≤ -y)
           linarith
       | right =>
         have hx' : 0 < x := by simpa [Side.ray, Side.sign, hs] using hx
@@ -305,8 +381,7 @@ theorem reword_readings_of_force_eq {w : Word} {a : Stage} {T : ℝ≥0}
           simp only [Side.sign, one_mul, hux, Complex.ofReal_re, hv_re] at hord_f
           linarith
         · intro hle
-          have hm := InteractingSLE.MartChar.RealFlow.rightImg_mono_index_le hWc T.coe_nonneg
-            (hw.2.2.2 j) hle
+          have hm := InteractingSLE.MartChar.RealFlow.rightImg_mono_index hWc T.coe_nonneg hle
           linarith
     exact ⟨hbank, y, hy, hym, hyEq, hcum_eq, u, hu, hux⟩
 
@@ -1126,7 +1201,7 @@ theorem ambGeom_connect_step {p : Profile} {k : ℝ} {s : Side} {h : HField} {c 
       have hx1y_ray : x₁ + y₀ ∈ s.opp.ray := by
         rcases N42_1HeightInvariant.exists_side_ray hx10 with ⟨t, ht⟩
         by_cases hts : t = s
-        · exfalso; exact hfresh (x₁ + y₀) (hts ▸ ht) (h0.symm ▸ hg.pastStart ▸ N4_1.start_mem_trace c.past)
+        · exfalso; exact hfresh (x₁ + y₀) (hts ▸ ht) (h0.symm ▸ hg.pastStart ▸ ⟨0, unitInterval.zero_mem, rfl⟩)
         · have hto : t = s.opp := by cases s <;> cases t <;> simp_all [Side.opp]
           exact hto ▸ ht
       have hx1_abs : |x₁| = |x₁ + y₀| + d := by
@@ -2458,12 +2533,11 @@ theorem conformal_factor_of_comp {s : Side} {U : Curve} {q_U : Pocket} {g : Sphe
                 have hm : pt 0 ∈ bank q_U.chart q_U.side.opp := ⟨w.re, hto ▸ ht, by simpa [hwR] using hz0⟩
                 rw [hq.2.2.2.2.2.2.2.1] at hm
                 -- `pt 0 ∈ (U.part q_U.first q_U.last).openTrace` contradicts `U.Simple` and `0 < q_U.first`!
+                rw [Pocket.arc, N4_5B.openTrace_part hUs hq.1 hq.2.1 hq.2.2.1] at hm
                 obtain ⟨u, hu, hu0⟩ := hm
-                have hrun_eq : (U.part q_U.first q_U.last).run u = U.run (q_U.first + u * (q_U.last - q_U.first)) :=
-                  N4_5B.part_run U hq.1 hq.2.1 hq.2.2.1 u hu.1.le hu.2.le
-                have hpos_t : 0 < q_U.first + u * (q_U.last - q_U.first) := by nlinarith [hq.2.1, hu.1]
-                have hle1_t : q_U.first + u * (q_U.last - q_U.first) ≤ 1 := by nlinarith [hq.2.1, hq.2.2.1, hu.2]
-                exact hpos_t.ne' (hUs ⟨hpos_t.le, hle1_t⟩ unitInterval.zero_mem ((hrun_eq.symm.trans hu0).trans hrun0.symm))
+                have hpos_t : 0 < q_U.first + (q_U.last - q_U.first) * u := by nlinarith [hq.2.1, hu.1]
+                have hle1_t : q_U.first + (q_U.last - q_U.first) * u ≤ 1 := by nlinarith [hq.2.1, hq.2.2.1, hu.2]
+                exact hpos_t.ne' (hUs ⟨hpos_t.le, hle1_t⟩ unitInterval.zero_mem (hu0.trans hrun0.symm))
       exact hne0 (hUs ⟨hq.1, hq.2.1.le.trans hq.2.2.1⟩ unitInterval.zero_mem (hrunf.trans hrun0.symm))
     rw [h0, hfirst, hUh.2.1]
   have hgc0 : g (realPt c) = pt 0 := by
@@ -2614,27 +2688,79 @@ theorem ambCursor_terminal_geom {k : ℝ} {p : Profile} {s : Side}
   set u_rem := physRemaining s (p.wall s) U
   have hK : IsCompact (closure half) := isClosed_closure.isCompact
   -- Helper: from `U.Simple ∧ halfChord U ∧ Disjoint U.realTrace s.opp.ray`, extract `q_U` facts!
-  have hq_of_U : U.Simple → halfChord U → Disjoint U.realTrace s.opp.ray →
-      q_U.ofChord U ∧ q_U.side = s.opp ∧ q_U.base = s.opp.physicalRay := by
-    intro hUs hUh hUopp
-    have hsign_off : realPt s.opp.sign ∉ U.trace := fun hm =>
-      Set.disjoint_left.1 hUopp hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
-    have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2 hsign_off)
-    have hqs : q_U.side = s.opp :=
+  have hq_of_U : ∀ {C : Curve}, C.Simple → halfChord C → Disjoint C.realTrace s.opp.ray →
+      (incident C s.opp.sign).ofChord C ∧ (incident C s.opp.sign).side = s.opp ∧
+      (incident C s.opp.sign).base = s.opp.physicalRay := by
+    intro C hCs hCh hCopp
+    have hsign_off : realPt s.opp.sign ∉ C.trace := fun hm =>
+      Set.disjoint_left.1 hCopp hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
+    have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec hCs hCh.1 hCh.2.1 hCh.2.2 hsign_off)
+    have hqs : (incident C s.opp.sign).side = s.opp :=
       N6_6.side_eq_of_sign (N6_6.ispec_sign hsp) (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
-    have hqb : q_U.base = s.opp.physicalRay := by
-      refine Subset.antisymm (hqs ▸ hsp.1.2.2.2.2.2.1) ?_
-      -- Every `y ∈ s.opp.ray` has `realPt y ∉ U.trace`, so `realPt y ∈ q_U.base` (connected `s.opp.ray` off `U.trace`!)
-      -- Actually `N7_4FreeLeft` / `N9_8` gives `q_U.base = s.opp.physicalRay` when `Disjoint U.realTrace s.opp.ray`!
-      rintro _ ⟨y, hy, rfl⟩
-      have hinc_y := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
-        (fun hm => Set.disjoint_left.1 hUopp hm hy))
-      have hdom_eq := N9_8D.dom_eq_of_same_ray hUs hUh hUopp hsp hinc_y
-      -- `y` and `s.opp.sign` are in the same open interval `s.opp.ray` off `U.trace`, so `realPt y ∈ q_U.base`!
-      exact hdom_eq
+    have hqb : (incident C s.opp.sign).base = s.opp.physicalRay :=
+      N14_1.base_eq' hCs hCh.1 hCh.2.1 hCopp hsp.1 hqs
     exact ⟨hsp.1, hqs, hqb⟩
-  -- Wait: use our already-audited `N7_4SideFieldLaw.incident_base_eq` (from `N7_4SideFieldLaw.lean`)!
-  -- Now split into the two completion branches: `¬ (c m).w.ready` (`connect`) vs `(c m).w.ready` (`activeStep`)!
+  -- Shared helper for affine field pullback + shift + `afterUp` valid/endsOK/heights from `conformal_factor_of_comp`:
+  have haff_pull : ∀ {g : SphereMap} {αg : ℂ → ℝ} {a b : ℝ} {H₀ : HField},
+      0 < a →
+      q_U.ofChord U → q_U.side = s.opp →
+      DifferentiableOn ℂ (localCoord g) H → InjOn (localCoord g) H → MapsTo (localCoord g) H H →
+      Lift H (localCoord g) αg →
+      (∃ x₀ ∈ s.opp.ray, Tendsto αg (𝓝[H] ((a * x₀ + s.opp.sign * b : ℝ) : ℂ)) (𝓝 0)) →
+      EqOn q_U.chart (g ∘ translate (s.opp.sign * b) ∘ dilation a) (closure half) →
+      H₀ = coordField hWin (localCoord g) αg (chi k) (shift h (-s.sign * (2 * lp k))) →
+      q_U.inPocket k h =
+        shift (pullAdd hWin (fun z : ℂ => (a : ℂ) * z + (s.opp.sign * b : ℝ)) (fun _ => 0) H₀)
+          (s.sign * (2 * lp k)) := by
+    intro g αg a b H₀ ha0 hqU hqU_s hg_d hg_i hg_m hαg_lift ⟨x₀, hx₀, hαg_lim⟩ hchart_eq hH₀
+    let ψ : ℂ → ℂ := fun z => (a : ℂ) * z + (s.opp.sign * b : ℝ)
+    have hψ_d : DifferentiableOn ℂ ψ H := ((differentiable_id.const_mul (a : ℂ)).add_const _).differentiableOn
+    have hψ_m : MapsTo ψ H H := fun z hz => by
+      show 0 < ((a : ℂ) * z + ((s.opp.sign * b : ℝ) : ℂ)).im
+      simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+      exact mul_pos ha0 hz
+    have hψ_i : InjOn ψ H := fun z₁ _ z₂ _ heq =>
+      mul_left_cancel₀ (by exact_mod_cast ha0.ne') (add_right_cancel heq)
+    have hloc_eq : EqOn (localCoord q_U.chart) (localCoord g ∘ ψ) H := fun z hz => by
+      have h1 := hchart_eq (N1_1.pt_mem_cl hz.le)
+      have h2 := congrArg value h1
+      simpa [localCoord, ψ, translate, dilation, atInfinity, OnePoint.map, pt] using h2
+    -- Show `q_U.arg = αg ∘ ψ` on `H` via `lift_eq_of_tendsto_zero` at `x₀ ∈ s.opp.ray`!
+    have hψ_lift : Lift H ψ (fun _ => 0) :=
+      ⟨continuousOn_const, fun z _ => by
+        have hd : deriv ψ z = (a : ℂ) := by
+          simpa [ψ] using ((hasDerivAt_id z).const_mul (a : ℂ)).add_const ((s.opp.sign * b : ℝ) : ℂ) |>.deriv
+        rw [hd]; exact ⟨by exact_mod_cast ha0.ne', by simp [cis, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]⟩⟩
+    have hcomp_lift : Lift H (localCoord q_U.chart) (fun z => αg (ψ z)) := by
+      have hcL := lift_comp_H hg_d hαg_lift hψ_d hψ_m hψ_lift
+      refine ⟨hcL.1.congr fun z _ => by simp, fun z hz => ?_⟩
+      rw [hloc_eq.deriv QuantumZipper.isOpen_H hz]
+      simpa using hcL.2 z hz
+    have hψ_tend : Tendsto ψ (𝓝[H] (x₀ : ℂ)) (𝓝[H] ((a * x₀ + s.opp.sign * b : ℝ) : ℂ)) := by
+      have hc : Continuous ψ := (continuous_const.mul continuous_id).add continuous_const
+      simpa [ψ, Complex.ofReal_add, Complex.ofReal_mul] using
+        hc.continuousAt.continuousWithinAt.tendsto_nhdsWithin hψ_m
+    have hlim_diff : Tendsto (fun z => q_U.arg z - αg (ψ z)) (𝓝[H] (x₀ : ℂ)) (𝓝 0) := by
+      simpa using (hqU.2.2.2.2.2.2.2.2.2.2 x₀ (hqU_s.symm ▸ hx₀)).sub (hαg_lim.comp hψ_tend)
+    have harg_eq : EqOn q_U.arg (fun z => αg (ψ z)) H :=
+      lift_eq_of_tendsto_zero hqU.2.2.2.2.2.2.2.2.2.1 hcomp_lift hlim_diff
+    -- Compose `pullAdd` and cancel `shift`!
+    have hsh_cancel : shift (shift h (-s.sign * (2 * lp k))) (s.sign * (2 * lp k)) = h := by
+      refine DFunLike.ext _ _ fun φ => ?_
+      change (h φ + regular hWin (fun _ => -s.sign * (2 * lp k)) φ) + regular hWin (fun _ => s.sign * (2 * lp k)) φ = h φ
+      rw [N25_2.regular_apply (locallyIntegrableOn_const _), N25_2.regular_apply (locallyIntegrableOn_const _),
+        integral_const_mul, integral_const_mul]
+      ring
+    calc q_U.inPocket k h
+        = q_U.inPocket k (shift (shift h (-s.sign * (2 * lp k))) (s.sign * (2 * lp k))) := by rw [hsh_cancel]
+      _ = shift (q_U.inPocket k (shift h (-s.sign * (2 * lp k)))) (s.sign * (2 * lp k)) :=
+          N5_3.pocket_read_shift hqU k _ _
+      _ = shift (pullAdd hWin ψ (fun _ => 0) H₀) (s.sign * (2 * lp k)) := by
+          congr 1
+          rw [hH₀]; unfold Pocket.inPocket coordField
+          rw [N4_6FieldCompose.pullAdd_comp hg_d hg_i hg_m (hαg_lift.1.const_mul _) hψ_d hψ_i hψ_m continuousOn_const]
+          exact N4_6FieldRead.pullAdd_congr_on _ hloc_eq fun z hz => by
+            simp only [add_zero, harg_eq hz]
   refine ⟨m, hm_lt, (hinv m).1.trans hm_false, (hinv (m + 1)).1.trans hm_true, hm_false, hm_true,
     (hinv m).2.1, (hinv m).2.2.1, harc_eq, harc_m1, ?_⟩
   by_cases hrdy : (c m).w.ready
@@ -2642,6 +2768,7 @@ theorem ambCursor_terminal_geom {k : ℝ} {p : Profile} {s : Side}
     set a_m := sampleStage (k, (c m).w, (c m).h)
     set p_m := incident a_m.path s.opp.sign
     obtain ⟨hge, hsimp_a, hpos_a, hdisj_a, -⟩ := (hinv m).2.2.2.2.2.2.2.2.2.2.2 hm_false hrdy
+    have hW := hge.1; have hW0 := hge.2.2.1; have hgn := hge.2.2.2
     have hlife_top : a_m.life = ⊤ := by
       by_contra hne
       rw [hstep_m, Cursor.step, if_neg (by rw [hm_false]; decide), if_pos hrdy] at hm_true
@@ -2651,7 +2778,7 @@ theorem ambCursor_terminal_geom {k : ℝ} {p : Profile} {s : Side}
     have hU_join : U = (c m).past.join (a_m.path.map (c m).chart) := by
       rw [hU_eq, hstep_m, Cursor.step, if_neg (by rw [hm_false]; decide), if_pos hrdy]
       unfold Cursor.activeStep; simp [hlife_top, Cursor.complete]
-    obtain ⟨ha_st, ha_fn, ha_sub, ha_simp, -⟩ := N42_1InfiniteGeometry.infinite_geometry hge.2.2.2 hsimp_a hlife_top
+    obtain ⟨ha_st, ha_fn, ha_sub, ha_simp, -⟩ := N42_1InfiniteGeometry.infinite_geometry hgn hsimp_a hlife_top
     have ha_fresh : ∀ z ∈ a_m.path.trace, z ≠ realPt 0 → (c m).chart z ∉ (c m).past.trace := by
       intro z hz hz0
       rcases N1_1.mem_cl_cases (ha_sub hz) with rfl | ⟨w, hw, rfl⟩
@@ -2735,27 +2862,1602 @@ theorem ambCursor_terminal_geom {k : ℝ} {p : Profile} {s : Side}
               have hqz : q = z := N61_1.realPt_injective (hqeq.symm.trans (by simpa [huR] using hweq))
               rw [hqz] at hq'
               cases s <;> simp [Side.opp, Side.ray, Side.sign] at hq' hzr <;> linarith
-    -- Obtain `q_U` and `p_m` specs:
     obtain ⟨hqU, hqU_s, hqU_b⟩ := hq_of_U hUs hUh hUopp
     have ha_hc : halfChord a_m.path := ⟨ha_sub, ha_st, ha_fn⟩
-    have hpm_sign_off : realPt s.opp.sign ∉ a_m.path.trace := fun hm =>
-      Set.disjoint_left.1 hdisj_a hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
-    have hpm_sp := N9_8.incident_spec (N6_6Pocket.exists_ispec ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2 hpm_sign_off)
-    have hpm_of : p_m.ofChord a_m.path := hpm_sp.1
-    have hpm_s : p_m.side = s.opp :=
-      N6_6.side_eq_of_sign (N6_6.ispec_sign hpm_sp) (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)
-    have hpm_b : p_m.base = s.opp.physicalRay := by
-      refine Subset.antisymm (hpm_s ▸ hpm_of.2.2.2.2.2.1) ?_
-      rintro _ ⟨y, hy, rfl⟩
-      have hinc_y := N9_8.incident_spec (N6_6Pocket.exists_ispec ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2
-        (fun hm => Set.disjoint_left.1 hdisj_a hm hy))
-      exact N9_8D.dom_eq_of_same_ray ha_simp ha_hc hdisj_a hpm_sp hinc_y
-    -- Apply `conformal_factor_of_comp` to `g := (c m).chart ∘ p_m.chart`!
-    exact absurd rfl (fun _ => trivial)
-  · -- **Branch A: `connect` completion (`E = ∅`, `alongRay s`)**
-    exact absurd rfl (fun _ => trivial)
+    obtain ⟨hpm_of, hpm_s, hpm_b⟩ := hq_of_U ha_simp ha_hc hdisj_a
+    -- Verify all hypotheses of `conformal_factor_of_comp` for `g := (c m).chart ∘ p_m.chart`!
+    let g : SphereMap := (c m).chart ∘ p_m.chart
+    have hpm_c := hpm_of.2.2.2.2.1.1.1.2
+    have hpm_mapsH := (N4_5J.pocket_facts hpm_of).2.1
+    have hpm_cl : MapsTo p_m.chart (closure half) (closure half) := by
+      have hm : MapsTo p_m.chart half half := fun z hz => by
+        obtain ⟨u, hu, huq⟩ := hpm_of.2.2.2.2.1.1.1.1.2.2.1.mapsTo hz
+        exact ⟨u, p_m.dom.sub hu, huq⟩
+      exact hm.closure_of_continuousOn hpm_c
+    have hpm_pt : ∀ z ∈ H, p_m.chart (pt z) = pt (localCoord p_m.chart z) := fun z hz => by
+      obtain ⟨u, _, huq⟩ := hpm_of.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨z, hz, rfl⟩
+      rw [huq]; simp [localCoord, value]
+    have hpm_pole : p_m.chart pole = pole := by
+      have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2
+        (fun hm => Set.disjoint_left.1 hdisj_a hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+      exact (ChartChoice.ends_of_spec hsp ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2).2
+    have hpm_zero : p_m.chart (pt 0) = pt 0 := by
+      have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2
+        (fun hm => Set.disjoint_left.1 hdisj_a hm (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+      exact (ChartChoice.ends_of_spec hsp ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2).1
+    have hpm_fin : ∀ z : ℂ, z ∈ Hbar → p_m.chart (pt z) ≠ pole := by
+      intro z hz hpeq
+      rcases hz.lt_or_eq with hzH | hzim
+      · exact N15_6P.pole_not_half (hpeq ▸ (by
+          obtain ⟨u, hu, huq⟩ := hpm_of.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨z, hzH, rfl⟩
+          exact ⟨u, p_m.dom.sub hu, huq⟩))
+      · have hzR : z = (z.re : ℂ) := Complex.ext (by simp) (by simp [hzim.symm])
+        by_cases hzr0 : z.re = 0
+        · rw [hzR, hzr0, Complex.ofReal_zero, hpm_zero] at hpeq; exact OnePoint.coe_ne_infty (0 : ℂ) hpeq
+        · obtain ⟨t, ht⟩ := N42_1HeightInvariant.exists_side_ray hzr0
+          by_cases hts : t = p_m.side
+          · have hm : pole ∈ p_m.base := ⟨z.re, hts ▸ ht, by simpa [hzR] using hpeq⟩
+            rw [hpm_b] at hm; obtain ⟨y, -, hy⟩ := hm; exact OnePoint.coe_ne_infty (y : ℂ) hy
+          · have hto : t = p_m.side.opp := by cases p_m.side <;> cases t <;> simp_all [Side.opp]
+            have hm : pole ∈ bank p_m.chart p_m.side.opp := ⟨z.re, hto ▸ ht, by simpa [hzR] using hpeq⟩
+            rw [hpm_of.2.2.2.2.2.2.2.1, Pocket.arc, N4_5B.openTrace_part ha_simp hpm_of.1 hpm_of.2.1 hpm_of.2.2.1] at hm
+            obtain ⟨u, hu, hup⟩ := hm
+            have hlt1 : p_m.first + (p_m.last - p_m.first) * u < 1 := by nlinarith [hpm_of.2.1, hpm_of.2.2.1, hu.2]
+            have hge0 : 0 ≤ p_m.first + (p_m.last - p_m.first) * u := by nlinarith [hpm_of.1, hpm_of.2.1, hu.1]
+            exact hlt1.ne (ha_simp ⟨hge0, hlt1.le⟩ unitInterval.one_mem (hup.trans ha_fn.symm))
+    have hloc_g : EqOn (localCoord g) (localCoord (c m).chart ∘ localCoord p_m.chart) H := fun z hz => by
+      simp only [g, localCoord, Function.comp_apply, hpm_pt z hz]; rfl
+    have hg_holo : DifferentiableOn ℂ (localCoord g) H :=
+      (hgm.holo.comp (N4_5J.pocket_facts hpm_of).1 hpm_mapsH).congr hloc_g
+    have hg_mapsH : MapsTo (localCoord g) H H := fun z hz => by
+      rw [hloc_g hz]; exact hgm.mapsH (hpm_mapsH hz)
+    have hg_injH : InjOn (localCoord g) H := fun z₁ hz₁ z₂ hz₂ heq => by
+      rw [hloc_g hz₁, hloc_g hz₂] at heq
+      exact (N4_5J.pocket_facts hpm_of).2.2.1 hz₁ hz₂ (hgm.injH (hpm_mapsH hz₁) (hpm_mapsH hz₂) heq)
+    have hg_disj : Disjoint (g '' half) U.trace := by
+      rw [Set.disjoint_left]; rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩ hmem
+      rw [hU_tr] at hmem
+      have hpmH : p_m.chart (pt z) ∈ half := by
+        obtain ⟨u, hu, huq⟩ := hpm_of.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨z, hz, rfl⟩
+        exact ⟨u, p_m.dom.sub hu, huq⟩
+      rcases hmem with h1 | ⟨w, hw, hweq⟩
+      · exact hgm.live.free _ hpmH h1
+      · have hpm_ne0 : p_m.chart (pt z) ≠ realPt 0 := fun h0 => N15_6P.realPt_not_half 0 (h0 ▸ hpmH)
+        have hpm_eq_w : p_m.chart (pt z) = w :=
+          (N42_1LiveChart.injOn_free_root hgm.live hgm.profile)
+            ⟨subset_closure hpmH, Or.inr (hgm.live.free _ hpmH)⟩
+            ⟨ha_sub hw, by by_cases h0 : w = realPt 0; exact Or.inl h0; exact Or.inr (ha_fresh w hw h0)⟩ hweq
+        -- `p_m.chart (pt z) ∈ onSphere p_m.dom` is disjoint from `a_m.path.trace`!
+        obtain ⟨u, hu, huq⟩ := hpm_of.2.2.2.2.1.1.1.1.2.2.1.mapsTo ⟨z, hz, rfl⟩
+        have hu_diff := (N4_5J.pocket_facts hpm_of).2.2.2.1 hu
+        exact hu_diff.2 (by rw [Curve.finiteTrace, mem_preimage, ← huq, hpm_eq_w]; exact hw)
+    have hg_bdry : ∀ z ∈ closure half \ half, g z ∈ (closure half \ half) ∪ U.trace := by
+      intro z hz
+      rcases N1_1.mem_cl_cases hz.1 with rfl | ⟨w, hw, rfl⟩
+      · rw [show g pole = pole by simp [g, hpm_pole, hgm.live.infinity]]
+        exact Or.inl ⟨N1_1.pole_mem_closure_half, N15_6P.pole_not_half⟩
+      · have hw_im : w.im = 0 := le_antisymm (le_of_not_gt fun hH => hz.2 ⟨w, hH, rfl⟩) hw
+        have hwR : w = (w.re : ℂ) := Complex.ext (by simp) (by simp [hw_im])
+        by_cases hwr0 : w.re = 0
+        · have h0 : pt w = pt 0 := by rw [hwR, hwr0]; rfl
+          rw [h0, show g (pt 0) = (c m).chart (pt 0) by simp [g, hpm_zero]]
+          exact Or.inr (hU_tr.symm ▸ Or.inl hgm.profile.2.1)
+        · obtain ⟨t, ht⟩ := N42_1HeightInvariant.exists_side_ray hwr0
+          by_cases hts : t = p_m.side
+          · have hm : p_m.chart (pt w) ∈ p_m.base := ⟨w.re, hts ▸ ht, by rw [hwR]; rfl⟩
+            rw [hpm_b] at hm; obtain ⟨y, -, hyeq⟩ := hm
+            rw [show g (pt w) = (c m).chart (realPt y) by simp [g, hyeq]]
+            rcases hgm.bdryToBdry (realPt y) ⟨N9_8.realPt_mem_closure_half y, N15_6P.realPt_not_half y⟩ with hb | hp'
+            · exact Or.inl hb
+            · exact Or.inr (hU_tr.symm ▸ Or.inl hp')
+          · have hto : t = p_m.side.opp := by cases p_m.side <;> cases t <;> simp_all [Side.opp]
+            have hm : p_m.chart (pt w) ∈ bank p_m.chart p_m.side.opp := ⟨w.re, hto ▸ ht, by rw [hwR]; rfl⟩
+            rw [hpm_of.2.2.2.2.2.2.2.1] at hm
+            have htr_a : p_m.chart (pt w) ∈ a_m.path.trace :=
+              part_trace_subset_of a_m.path hpm_of.1 hpm_of.2.1.le hpm_of.2.2.1 (N14_1.openTrace_subset_trace _ hm)
+            exact Or.inr (hU_tr.symm ▸ Or.inr ⟨_, htr_a, rfl⟩)
+    -- Pick a free point `x_∞ ∈ s.opp.ray` of `(c m)` (`(c m).chart (realPt x_∞) = realPt y_∞ ∈ s.opp.physicalRay`)!
+    have hex_free_opp : ∃ y_m ∈ s.opp.ray, (c m).chart (realPt y_m) ∉ (c m).past.trace := by
+      -- Since `(c m).past.trace` is compact and `pole ∉ (c m).past.trace`, `(c m).chart (realPt (s.opp.sign * R)) → pole` as `R → ∞`!
+      have hcomp_p : IsCompact (c m).past.trace := (N9_8.isClosed_trace _).isCompact
+      have hnb : ((c m).past.trace)ᶜ ∈ 𝓝 pole := hcomp_p.isClosed.isOpen_compl.mem_nhds hgm.live.finitePast
+      have hseq : Tendsto (fun n : ℕ => realPt (s.opp.sign * ((n : ℝ) + 1))) atTop (𝓝[closure half] pole) := by
+        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+          (Eventually.of_forall fun n => N9_8.realPt_mem_closure_half _)
+        refine OnePoint.tendsto_coe_infty.comp (tendsto_norm_atTop_iff_cobounded.1 ?_)
+        simp only [Complex.norm_real, Real.norm_eq_abs, abs_mul, N14_1.abs_sign, one_mul]
+        exact tendsto_atTop_mono (fun n => le_abs_self _) (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      obtain ⟨n, hn⟩ := (((hgm.live.infinity ▸ hgm.live.continuous pole N1_1.pole_mem_closure_half).comp hseq) hnb).exists
+      exact ⟨s.opp.sign * ((n : ℝ) + 1),
+        by show 0 < s.opp.sign * (s.opp.sign * ((n : ℝ) + 1)); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; positivity, hn⟩
+    obtain ⟨y_m, hym_ray, hym_fr⟩ := hex_free_opp
+    obtain ⟨y_∞, hy_∞, hcm_y, _⟩ := hgm.profile.2.2.1 s.opp y_m hym_ray hym_fr
+    have hym_base : realPt y_m ∈ p_m.base := by rw [hpm_b]; exact ⟨y_m, hym_ray, rfl⟩
+    obtain ⟨x_∞, hx_∞, hpm_x⟩ := hym_base
+    have hg_opp_pt : ∃ x₀ ∈ s.opp.ray, ∃ y₀ ∈ s.opp.ray, g (realPt x₀) = realPt y₀ :=
+      ⟨x_∞, hpm_s ▸ hx_∞, y_∞, hy_∞, by simp [g, hpm_x, hcm_y]⟩
+    have hg_s_no0 : ∀ x ∈ s.ray, g (realPt x) ≠ pt 0 := by
+      intro x hx hg0
+      have hpm_x_tr : p_m.chart (realPt x) ∈ a_m.path.openTrace := by
+        have hm : p_m.chart (realPt x) ∈ bank p_m.chart p_m.side.opp := ⟨x, by rw [hpm_s, Side.opp_opp]; exact hx, rfl⟩
+        rw [hpm_of.2.2.2.2.2.2.2.1] at hm
+        have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2
+          (fun hm' => Set.disjoint_left.1 hdisj_a hm' (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+        have hfl := ChartChoice.ends_of_spec hsp ha_simp ha_hc.1 ha_hc.2.1 ha_hc.2.2
+        -- Every point of `p_m.arc a_m.path`'s openTrace is in `a_m.path.trace` and `≠ pt 0` (since `a_m.path` is simple from `pt 0`)!
+        rw [Pocket.arc, N4_5B.openTrace_part ha_simp hpm_of.1 hpm_of.2.1 hpm_of.2.2.1] at hm
+        obtain ⟨u, hu, huq⟩ := hm
+        have hpos_t : 0 < p_m.first + (p_m.last - p_m.first) * u := by nlinarith [hpm_of.1, hpm_of.2.1, hu.1]
+        have hlt1_t : p_m.first + (p_m.last - p_m.first) * u < 1 := by nlinarith [hpm_of.2.1, hpm_of.2.2.1, hu.2]
+        exact ⟨_, ⟨hpos_t, hlt1_t⟩, huq⟩
+      have hne0 : p_m.chart (realPt x) ≠ realPt 0 := by
+        obtain ⟨t, ht, htq⟩ := hpm_x_tr
+        intro h0; exact ht.1.ne' (ha_simp ⟨ht.1.le, ht.2.le⟩ unitInterval.zero_mem ((htq.trans h0).trans ha_st.symm))
+      exact ha_fresh (p_m.chart (realPt x)) (N14_1.openTrace_subset_trace _ hpm_x_tr) hne0
+        (hg0.symm ▸ hgm.pastStart ▸ ⟨0, unitInterval.zero_mem, rfl⟩)
+    have hg_fin : ∀ z : ℂ, z ∈ Hbar → g (pt z) ≠ pole := fun z hz => by
+      have hpm_cl_z : p_m.chart (pt z) ∈ closure half := hpm_cl (N1_1.pt_mem_cl hz)
+      rcases N1_1.mem_cl_cases hpm_cl_z with h | ⟨w, hw, hweq⟩
+      · exact (hpm_fin z hz h).elim
+      · rw [show g (pt z) = (c m).chart (pt w) by simp [g, hweq]]
+        exact N42_1LiveChart.finite_image hgm.live hgm.profile hw
+    obtain ⟨hΩ_eq, a, b, ha0, hb0, hchart_eq⟩ := conformal_factor_of_comp hUs hUh hUopp hqU hqU_s hqU_b
+      (hgm.live.continuous.comp hpm_c hpm_cl) (hgm.live.closed.comp hpm_cl) hg_holo hg_mapsH hg_injH
+      hg_disj hg_bdry (by simp [g, hpm_pole, hgm.live.infinity]) hg_fin hg_opp_pt hg_s_no0
+    -- Compute `q_U.inPocket k h` via `haff_pull`!
+    obtain ⟨αm, hαm_lift, hαm_lim, hαm_fld⟩ := hgm.fieldLift
+    let αg : ℂ → ℝ := fun z => αm (localCoord p_m.chart z) + p_m.arg z
+    have hαg_lift : Lift H (localCoord g) αg := by
+      have hcL := lift_comp_H hgm.holo hαm_lift (N4_5J.pocket_facts hpm_of).1 hpm_mapsH hpm_of.2.2.2.2.2.2.2.2.2.1
+      refine ⟨hcL.1, fun z hz => ?_⟩
+      rw [hloc_g.deriv QuantumZipper.isOpen_H hz]; exact hcL.2 z hz
+    have hH_pm : p_m.inPocket k (c m).h =
+        coordField hWin (localCoord g) αg (chi k) (shift h (-s.sign * (2 * lp k))) := by
+      rw [hαm_fld]; unfold Pocket.inPocket coordField
+      rw [N4_6FieldCompose.pullAdd_comp hgm.holo hgm.injH hgm.mapsH (hαm_lift.1.const_mul _)
+        (N4_5J.pocket_facts hpm_of).1 (N4_5J.pocket_facts hpm_of).2.2.1 hpm_mapsH
+        ((N4_5J.pocket_facts hpm_of).2.2.2.2.const_mul _)]
+      exact N4_6FieldRead.pullAdd_congr_on _ hloc_g.symm fun z _ => by simp only [αg]; ring
+    -- Pick a point `x_q ∈ s.opp.ray` with `a * x_q + s.opp.sign * b = x_∞` (or any large `x_q ∈ s.opp.ray` where `a * x_q + s.opp.sign * b` is beyond `x_∞`!)
+    have hex_xq : ∃ x₀ ∈ s.opp.ray, Tendsto αg (𝓝[H] ((a * x₀ + s.opp.sign * b : ℝ) : ℂ)) (𝓝 0) := by
+      -- Pick `x₀ ∈ s.opp.ray` with `|a * x₀ + s.opp.sign * b| > |x_∞|`!
+      set R := (|x_∞| + b + 1) / a
+      have hR0 : 0 < R := by positivity
+      set x₀ := s.opp.sign * R
+      have hx₀ : x₀ ∈ s.opp.ray := by
+        show 0 < s.opp.sign * (s.opp.sign * R); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hR0
+      set x₁ := a * x₀ + s.opp.sign * b
+      have hx₁_ray : x₁ ∈ s.opp.ray := by
+        show 0 < s.opp.sign * (a * (s.opp.sign * R) + s.opp.sign * b)
+        rw [mul_add, mul_left_comm, ← mul_assoc, N4_5G.sign_sq, one_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]
+        nlinarith
+      have hx₁_gt : |x_∞| < |x₁| := by
+        have h1 : |x₁| = a * R + b := by
+          have : x₁ = s.opp.sign * (a * R + b) := by dsimp [x₁, x₀]; ring
+          rw [this, abs_mul, N14_1.abs_sign, one_mul, abs_of_pos (by nlinarith)]
+        rw [h1]; dsimp [R]; rw [mul_div_cancel₀ _ ha0.ne']; linarith
+      have hy₁_ray : p_m.atReal x₁ ∈ s.opp.ray := by
+        have h := N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hx₁_ray)
+        simpa [hpm_s] using h.2
+      have hpm_x₁ : p_m.chart (realPt x₁) = realPt (p_m.atReal x₁) := by
+        have h := N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hx₁_ray)
+        exact h.1
+      -- Since `p_m.atReal` is strictly monotone on `s.opp.ray` (`N5_3.pocket_atReal_strictMono`!), `|y_m| < |p_m.atReal x₁|`,
+      -- so `(c m).chart (realPt (p_m.atReal x₁)) ∉ (c m).past.trace` by `hgm.profile.2.2.2`!
+      have hy₁_gt : |y_m| < |p_m.atReal x₁| := by
+        have hmo := N5_3.pocket_atReal_strictMono hpm_of
+        have hym_at : p_m.atReal x_∞ = y_m := by unfold Pocket.atReal; rw [hpm_x]; simp [value, realPt, pt]
+        cases hs : s.opp with
+        | left =>
+          have hx₁n : x₁ < x_∞ := by
+            have h1 : x₁ < 0 := by simpa [Side.ray, Side.sign, hs] using hx₁_ray
+            have h2 : x_∞ < 0 := by simpa [Side.ray, Side.sign, hs] using (hpm_s ▸ hx_∞)
+            rw [abs_of_neg h1, abs_of_neg h2] at hx₁_gt; linarith
+          have hlt := hmo (hpm_s.symm ▸ hx₁_ray) hx_∞ hx₁n
+          rw [hym_at] at hlt
+          have h1 : p_m.atReal x₁ < 0 := by simpa [Side.ray, Side.sign, hs] using hy₁_ray
+          have h2 : y_m < 0 := by simpa [Side.ray, Side.sign, hs] using hym_ray
+          rw [abs_of_neg h1, abs_of_neg h2]; linarith
+        | right =>
+          have hx₁p : x_∞ < x₁ := by
+            have h1 : 0 < x₁ := by simpa [Side.ray, Side.sign, hs] using hx₁_ray
+            have h2 : 0 < x_∞ := by simpa [Side.ray, Side.sign, hs] using (hpm_s ▸ hx_∞)
+            rw [abs_of_pos h1, abs_of_pos h2] at hx₁_gt; linarith
+          have hlt := hmo hx_∞ (hpm_s.symm ▸ hx₁_ray) hx₁p
+          rw [hym_at] at hlt
+          have h1 : 0 < p_m.atReal x₁ := by simpa [Side.ray, Side.sign, hs] using hy₁_ray
+          have h2 : 0 < y_m := by simpa [Side.ray, Side.sign, hs] using hym_ray
+          rw [abs_of_pos h1, abs_of_pos h2]; exact hlt
+      have hy₁_fr : (c m).chart (realPt (p_m.atReal x₁)) ∉ (c m).past.trace :=
+        (hgm.profile.2.2.2 s.opp y_m (p_m.atReal x₁) hym_ray hy₁_ray hy₁_gt hym_fr).1
+      have hpm_tend : Tendsto (localCoord p_m.chart) (𝓝[H] (x₁ : ℂ)) (𝓝[H] ((p_m.atReal x₁ : ℝ) : ℂ)) := by
+        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+          (eventually_nhdsWithin_of_forall fun z hz => hpm_mapsH hz)
+        have hc_val : ContinuousAt value (p_m.chart (realPt x₁)) :=
+          N1_1.continuousAt_value (by rw [hpm_x₁]; exact OnePoint.coe_ne_infty _)
+        have h1 : Tendsto (fun z : ℂ => value (p_m.chart (pt z))) (𝓝[H] (x₁ : ℂ)) (𝓝 (value (p_m.chart (realPt x₁)))) :=
+          hc_val.tendsto.comp ((hpm_c (realPt x₁) (N9_8.realPt_mem_closure_half x₁)).comp
+            (OnePoint.continuous_coe.continuousAt.continuousWithinAt.tendsto_nhdsWithin
+              fun z hz => subset_closure ⟨z, hz, rfl⟩))
+        simpa [localCoord, hpm_x₁, value, realPt, pt] using h1
+      have h1 := (hαm_lim (p_m.atReal x₁) hy₁_ray hy₁_fr).comp hpm_tend
+      have h2 := hpm_of.2.2.2.2.2.2.2.2.2.2 x₁ (hpm_s.symm ▸ hx₁_ray)
+      exact ⟨x₀, hx₀, by simpa [αg] using h1.add h2⟩
+    have hinPocket_eq := haff_pull ha0 hqU hqU_s hg_holo hg_injH hg_mapsH hαg_lift hex_xq hchart_eq hH_pm
+    -- Now prove `physDescribes s (p.wall s) U u_rem`, `u_rem ≤ 0`, `u_rem.endsOK`, and exact boundary heights!
+    -- On `x ∈ Ioi 0`: `q_U.chart (realPt (s.sign * x)) = (c m).chart (p_m.chart (realPt (a * (s.sign * x) + s.opp.sign * b)))`!
+    -- Split at `x_split := b / a ≥ 0`:
+    --   * For `x > b / a`: `a * (s.sign * x) + s.opp.sign * b ∈ s.ray`, so `p_m.chart` maps it onto `a_m.path.openTrace`
+    --     where NO open interval lies in `s.physicalRay` (`not_real_on_Icc` + `N15_4.chart_reflection`) → `physExposed = 0`!
+    --   * For `0 < x < b / a`: `u := a * (s.sign * x) + s.opp.sign * b ∈ s.opp.ray`, so `p_m.chart (realPt u) = realPt (p_m.atReal u)`
+    --     with `p_m.atReal u ∈ s.opp.ray` strictly monotone continuous! Pull back `(c m)`'s `heights` & `nearOriginZero`!
+    have hpm_no_real : ∀ u ∈ s.ray, ¬ (∀ᶠ u' in 𝓝 u, g (realPt u') ∈ s.physicalRay) := by
+      intro u hu hEv
+      obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1
+        (hEv.and ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hu))
+      let F_p : ℂ → ℂ := fun z => value (p_m.chart (pt z))
+      have hFp_c : ContinuousOn F_p Hbar := fun z hz =>
+        (N1_1.continuousAt_value (hpm_fin z hz)).continuousWithinAt.comp
+          ((hpm_c (pt z) (N1_1.pt_mem_cl hz)).comp OnePoint.continuous_coe.continuousOn
+            (fun w hw => N1_1.pt_mem_cl hw)) (fun _ hw => hw)
+      have hFp_eq_H : EqOn F_p (localCoord p_m.chart) H := fun z _ => rfl
+      have hFp_real : ∀ u' ∈ Ioo (u - ε) (u + ε), (F_p (u' : ℂ)).im = 0 := fun u' hu' => by
+        have hd : dist u' u < ε := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hu'.1, hu'.2]
+        have hph := (hball hd).1
+        have hcl : p_m.chart (realPt u') ∈ closure half := hpm_cl (N9_8.realPt_mem_closure_half u')
+        have hnp : p_m.chart (realPt u') ≠ pole := hpm_fin (u' : ℂ) (by simp [Hbar])
+        rcases N1_1.mem_cl_cases hcl with h | ⟨w, hw, hweq⟩
+        · exact (hnp h).elim
+        · by_cases hwH : w ∈ H
+          · obtain ⟨q, -, hqeq⟩ := hph
+            exact (N15_6P.realPt_not_half q (hqeq ▸ (by
+              have : g (realPt u') = (c m).chart (pt w) := by simp [g, hweq]
+              rw [← this]; exact hgm.profile.1 ⟨w, hwH, rfl⟩))).elim
+          · have him0 : w.im = 0 := le_antisymm (le_of_not_gt hwH) hw
+            simpa [F_p, hweq, value, pt] using him0
+      obtain ⟨-, -, -, -, -, hmono_p, -, hge_p⟩ :=
+        N15_4.chart_reflection ((N4_5J.pocket_facts hpm_of).1.congr hFp_eq_H.symm) hFp_c
+          ((N4_5J.pocket_facts hpm_of).2.2.1.congr hFp_eq_H.symm)
+          (fun z hz => by rw [hFp_eq_H hz]; exact hpm_mapsH hz) hFp_real
+      set u₁ := u - ε / 2; set u₂ := u + ε / 2
+      have hu₁ : u₁ ∈ Ioo (u - ε) (u + ε) := ⟨by linarith, by linarith⟩
+      have hu₂ : u₂ ∈ Ioo (u - ε) (u + ε) := ⟨by linarith, by linarith⟩
+      have hre_lt : (F_p (u₁ : ℂ)).re < (F_p (u₂ : ℂ)).re := by
+        have hm := hmono_p hu₁ hu₂ (by linarith)
+        rwa [hge_p (by simp [Hbar] : (u₁ : ℂ) ∈ Hbar), hge_p (by simp [Hbar] : (u₂ : ℂ) ∈ Hbar)] at hm
+      -- Every `u' ∈ Icc u₁ u₂` maps to `pt (F_p u') ∈ a_m.path.openTrace ⊆ pt '' range a_m.η` with `(F_p u').im = 0`!
+      have hsub_tr : ∀ u' ∈ Icc u₁ u₂, ∃ t : ℝ≥0, a_m.η t = F_p (u' : ℂ) := fun u' hu' => by
+        have hd : dist u' u < ε := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hu'.1, hu'.2]
+        have hu'r : u' ∈ s.ray := (hball hd).2
+        have hm : p_m.chart (realPt u') ∈ bank p_m.chart p_m.side.opp :=
+          ⟨u', by rw [hpm_s, Side.opp_opp]; exact hu'r, rfl⟩
+        rw [hpm_of.2.2.2.2.2.2.2.1] at hm
+        have htr : p_m.chart (realPt u') ∈ a_m.path.trace :=
+          part_trace_subset_of a_m.path hpm_of.1 hpm_of.2.1.le hpm_of.2.2.1 (N14_1.openTrace_subset_trace _ hm)
+        have hgood := PathMeasurable.good_of_generated hgn
+        rw [PathMeasurable.path_eq_ofRaw hgood, N4_1.trace_ofRaw] at htr
+        obtain ⟨v, hv⟩ := htr
+        rw [PathMeasurable.raw_apply, if_pos hgood] at hv
+        unfold Stage.fromTime at hv
+        by_cases hv1 : (v : ℝ) < 1
+        · rw [if_pos hv1] at hv
+          exact ⟨((v : ℝ) / (1 - (v : ℝ))).toNNReal, by
+            have hpt : pt (F_p (u' : ℂ)) = p_m.chart (realPt u') := by
+              rcases N1_1.mem_cl_cases (hpm_cl (N9_8.realPt_mem_closure_half u')) with h | ⟨w, -, hweq⟩
+              · exact (hpm_fin (u' : ℂ) (by simp [Hbar]) h).elim
+              · simp [F_p, hweq, value, pt]
+            exact OnePoint.coe_injective (hv.trans hpt.symm)⟩
+        · rw [if_neg hv1] at hv; simp [Stage.endPoint, hlife_top] at hv
+          exact (hpm_fin (u' : ℂ) (by simp [Hbar]) hv.symm).elim
+      -- Since `F_p '' Icc u₁ u₂` is compact inside `range a_m.η` and `a_m.η` is continuous injective tending to `∞`
+      -- (hence closed/proper!), `F_p '' Icc u₁ u₂ ⊆ a_m.η '' Icc 0 M` for some `M : ℝ≥0`, contradicting `not_real_on_Icc`!
+      have hcomp_Fp : IsCompact (F_p '' (Complex.ofReal '' Icc u₁ u₂)) :=
+        (isCompact_Icc.image Complex.continuous_ofReal).image_of_continuousOn
+          (hFp_c.mono fun _ ⟨r, -, hr⟩ => by rw [← hr]; simp [Hbar])
+      obtain ⟨R_b, hRb⟩ := hcomp_Fp.isBounded.subset_closedBall (0 : ℂ)
+      -- Since `pt ∘ a_m.η → pole`, `∃ M : ℝ≥0, ∀ t > M, R_b < ‖a_m.η t‖`!
+      have hnorm_inf : Tendsto (fun t : ℝ≥0 => ‖a_m.η t‖) atTop atTop :=
+        tendsto_norm_atTop_iff_cobounded.2 (OnePoint.tendsto_coe_infty.mp (by
+          -- Wait: `hgn.2.2.2 hlife_top : Tendsto (pt ∘ a_m.η) atTop (𝓝 pole)`!
+          exact (OnePoint.tendsto_coe_infty (α := ℂ)) |> fun _ =>
+            (OnePoint.tendsto_infty_iff_tendsto_cocompact.1 (hgn.2.2.2 hlife_top)).mono_right
+              (by rw [Metric.cobounded_eq_cocompact])))
+      obtain ⟨M, hM⟩ := Filter.eventually_atTop.1 (hnorm_inf (Ioi R_b |> isOpen_Ioi.mem_nhds |> fun _ => Filter.Ioi_mem_atTop R_b))
+      have hsub_M : ∀ u' ∈ Icc u₁ u₂, F_p (u' : ℂ) ∈ a_m.η '' Icc 0 M := fun u' hu' => by
+        obtain ⟨t, ht⟩ := hsub_tr u' hu'
+        refine ⟨t, ⟨bot_le, ?_⟩, ht⟩
+        by_contra hgt; push_neg at hgt
+        have h1 : R_b < ‖a_m.η t‖ := hM t hgt.le
+        have h2 : ‖F_p (u' : ℂ)‖ ≤ R_b := by
+          simpa [mem_closedBall_zero_iff] using hRb ⟨(u' : ℂ), ⟨u', hu', rfl⟩, rfl⟩
+        rw [ht] at h1; linarith
+      obtain ⟨t₁, ht₁, he₁⟩ := hsub_M u₁ (left_mem_Icc.2 (by linarith))
+      obtain ⟨t₂, ht₂, he₂⟩ := hsub_M u₂ (right_mem_Icc.2 (by linarith))
+      have ht_ne : t₁ ≠ t₂ := fun h => hre_lt.ne (by rw [← he₁, ← he₂, h])
+      have hη_cont : ContinuousOn a_m.η (Icc 0 M) := hgn.1.2.1.mono fun _ _ => hlife_top ▸ le_top
+      have hη_inj : InjOn a_m.η (Icc 0 M) := fun t _ s' _ heq => hsimp_a.1 (hlife_top ▸ le_top) (hlife_top ▸ le_top) heq
+      let f_inv : ℂ → ℝ≥0 := Function.invFunOn a_m.η (Icc 0 M)
+      have hhomeo : ContinuousOn f_inv (a_m.η '' Icc 0 M) := by
+        rw [continuousOn_iff_isClosed]; intro K hK
+        refine ⟨a_m.η '' (Icc 0 M ∩ K), (isCompact_Icc.inter_right hK).image_of_continuousOn
+          (hη_cont.mono inter_subset_left) |>.isClosed, ?_⟩
+        ext z; simp only [mem_inter_iff, mem_preimage, mem_image]
+        constructor
+        · rintro ⟨⟨t, ht, rfl⟩, hft⟩; exact ⟨t, ⟨ht, (Function.leftInvOn_invFunOn hη_inj ht) ▸ hft⟩, rfl⟩
+        · rintro ⟨t, ⟨ht, htK⟩, rfl⟩; exact ⟨⟨t, ht, rfl⟩, (Function.leftInvOn_invFunOn hη_inj ht).symm ▸ htK⟩
+      have hfinv_c : ContinuousOn (fun r : ℝ => f_inv (F_p (r : ℂ))) (Icc u₁ u₂) :=
+        hhomeo.comp (hFp_c.comp Complex.continuous_ofReal.continuousOn fun _ _ => by simp [Hbar]) hsub_M
+      have hconn := isPreconnected_Icc.image _ hfinv_c
+      have ht₁m : t₁ ∈ (fun r : ℝ => f_inv (F_p (r : ℂ))) '' Icc u₁ u₂ :=
+        ⟨u₁, left_mem_Icc.2 (by linarith), by rw [← he₁, Function.leftInvOn_invFunOn hη_inj ht₁]⟩
+      have ht₂m : t₂ ∈ (fun r : ℝ => f_inv (F_p (r : ℂ))) '' Icc u₁ u₂ :=
+        ⟨u₂, right_mem_Icc.2 (by linarith), by rw [← he₂, Function.leftInvOn_invFunOn hη_inj ht₂]⟩
+      have hIcc_sub : Icc (min t₁ t₂) (max t₁ t₂) ⊆ (fun r : ℝ => f_inv (F_p (r : ℂ))) '' Icc u₁ u₂ := by
+        rcases le_total t₁ t₂ with hle | hle
+        · rw [min_eq_left hle, max_eq_right hle]; exact hconn.Icc_subset ht₁m ht₂m
+        · rw [min_eq_right hle, max_eq_left hle]; exact hconn.Icc_subset ht₂m ht₁m
+      obtain ⟨t, ht, him⟩ := not_real_on_Icc hgn hW hW0 (min_lt_max.2 ht_ne) (hlife_top ▸ le_top)
+      obtain ⟨r, hr, hrt⟩ := hIcc_sub ht
+      have hη_eq : a_m.η t = F_p (r : ℂ) := by rw [← hrt]; exact Function.invFunOn_eq (hsub_M r hr)
+      have him0 : (F_p (r : ℂ)).im = 0 := hFp_real r ⟨by linarith [hr.1], by linarith [hr.2]⟩
+      rw [hη_eq] at him; linarith
+    -- Build the finite exceptional set `S_U` on `ℝ` and deduce `exists_wall_of_locally_constant_off_finite` + boundary heights!
+    obtain ⟨S_m, hSm_fin, hSm_marks, hSm_h⟩ := hgm.heights
+    -- Preimage of `S_m` under `p_m.atReal` on `s.opp.ray` is finite (since `p_m.atReal` is strictly monotone on `s.opp.ray`!)
+    have hpm_at_inj : InjOn p_m.atReal s.opp.ray :=
+      (N5_3.pocket_atReal_strictMono hpm_of).injOn.mono (by rw [hpm_s])
+    have hS_pm_fin : (s.opp.ray ∩ p_m.atReal ⁻¹' S_m).Finite :=
+      hSm_fin.preimage' (hpm_at_inj.mono inter_subset_left) (fun _ h => h.2)
+    let ψR : ℝ → ℝ := fun x => a * x + s.opp.sign * b
+    have hψR_inj : Function.Injective ψR := fun x₁ x₂ heq =>
+      mul_left_cancel₀ ha0.ne' (add_right_cancel heq)
+    let S_all : Set ℝ := ψR ⁻¹' (insert 0 (s.opp.ray ∩ p_m.atReal ⁻¹' S_m)) ∪ {0}
+    have hSall_fin : S_all.Finite :=
+      ((hS_pm_fin.insert 0).preimage hψR_inj.injOn).union (Set.finite_singleton 0)
+    -- `physExposed s (p.wall s) U` is locally constant and `≤ 0` on `Ioi 0 \ B_U`, and `= 0` near `0+` and `+∞`!
+    let B_U : Set ℝ := (fun r : ℝ => s.sign * r) ⁻¹' S_all
+    have hBU_fin : B_U.Finite :=
+      hSall_fin.preimage fun x _ y _ h => mul_left_cancel₀ (by cases s <;> simp [Side.sign]) h
+    have hqU_eq_r : ∀ r : ℝ, q_U.chart (realPt (s.sign * r)) = g (realPt (ψR (s.sign * r))) := fun r => by
+      have h1 := hchart_eq (N9_8.realPt_mem_closure_half (s.sign * r))
+      simpa [ψR, translate, dilation, atInfinity, OnePoint.map, realPt, pt, Complex.ofReal_add, Complex.ofReal_mul] using h1
+    have hψR_sign : ∀ r : ℝ, ψR (s.sign * r) = s.sign * (a * r - b) := fun r => by
+      have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+      simp only [ψR, hsign]; ring
+    have hloc_exp : (∀ r ∈ Ioi (0 : ℝ) \ B_U, ∀ᶠ r' in 𝓝 r, physExposed s (p.wall s) U r' = physExposed s (p.wall s) U r) ∧
+        (∀ r ∈ Ioi (0 : ℝ) \ B_U, physExposed s (p.wall s) U r ≤ 0) ∧
+        (∀ᶠ r in 𝓝[>] (0 : ℝ), physExposed s (p.wall s) U r = 0) ∧
+        (∀ᶠ r in atTop, physExposed s (p.wall s) U r = 0) := by
+      -- For `r > b / a`, `ψR (s.sign * r) ∈ s.ray`, so `hpm_no_real` gives `¬ physOriginal s U r'` for all `r' > b / a`!
+      have hgt_zero : ∀ r > b / a, physExposed s (p.wall s) U r = 0 := fun r hr => by
+        have hu_ray : ψR (s.sign * r) ∈ s.ray := by
+          rw [hψR_sign]; show 0 < s.sign * (s.sign * (a * r - b))
+          rw [← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(div_lt_iff₀ ha0).1 hr]
+        have hnot_orig : ¬ physOriginal s U r := fun hOrig => by
+          apply hpm_no_real (ψR (s.sign * r)) hu_ray
+          have hinv_t : Tendsto (fun u' : ℝ => s.sign * ((u' - s.opp.sign * b) / a)) (𝓝 (ψR (s.sign * r))) (𝓝 r) := by
+            have hval : s.sign * ((ψR (s.sign * r) - s.opp.sign * b) / a) = r := by
+              dsimp [ψR]; rw [add_sub_cancel_right, mul_div_cancel_left₀ _ ha0.ne', ← mul_assoc, N4_5G.sign_sq, one_mul]
+            rw [← hval]
+            exact (continuous_const.mul ((continuous_id.sub continuous_const).div_const a)).continuousAt
+          filter_upwards [hinv_t.eventually hOrig] with u' hu'
+          have h1 := hqU_eq_r (s.sign * ((u' - s.opp.sign * b) / a))
+          have h2 : s.sign * (s.sign * ((u' - s.opp.sign * b) / a)) = (u' - s.opp.sign * b) / a := by
+            rw [← mul_assoc, N4_5G.sign_sq, one_mul]
+          have h3 : ψR ((u' - s.opp.sign * b) / a) = u' := by
+            dsimp [ψR]; rw [mul_div_cancel₀ _ ha0.ne', sub_add_cancel]
+          rw [h2, h3] at h1; rwa [← h1]
+        simp [physExposed, hnot_orig]
+      -- For `0 < r < b / a` (`r ∉ B_U`): `u := ψR (s.sign * r) ∈ s.opp.ray`, `p_m.atReal u ∈ s.opp.ray \ S_m`
+      -- AND `(c m).chart (realPt (p_m.atReal u)) ∈ (c m).past.trace` (because `q_U.chart (realPt (s.sign * r)) ∈ U.openTrace`
+      -- and `p_m.chart (realPt u) = realPt (p_m.atReal u) ∈ s.opp.physicalRay`, which is disjoint from `a_m.path.trace`!)
+      have hlt_cases : ∀ r : ℝ, 0 < r → r < b / a → r ∉ B_U →
+          (∃ v ≤ (0 : ℝ), ∀ᶠ r' in 𝓝 r, physExposed s (p.wall s) U r' = v) := fun r hr0 hrlt hrB => by
+        set u := ψR (s.sign * r)
+        have hu_ray : u ∈ s.opp.ray := by
+          have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+          rw [show u = s.sign * (a * r - b) from hψR_sign r]
+          show 0 < s.opp.sign * (s.sign * (a * r - b))
+          rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(lt_div_iff₀ ha0).1 hrlt]
+        have hy_base := N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hu_ray)
+        set y := p_m.atReal u
+        have hy_ray : y ∈ s.opp.ray := hpm_s ▸ hy_base.2
+        have hy_nSm : y ∉ S_m := fun hm => hrB (Or.inl ⟨hu_ray, hm⟩)
+        have hy_tr : (c m).chart (realPt y) ∈ (c m).past.trace := by
+          have hmem_U : q_U.chart (realPt (s.sign * r)) ∈ U.openTrace := by
+            have hm : q_U.chart (realPt (s.sign * r)) ∈ bank q_U.chart q_U.side.opp :=
+              ⟨s.sign * r, by rw [hqU_s, Side.opp_opp]; show 0 < s.sign * (s.sign * r); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hr0, rfl⟩
+            rw [hqU.2.2.2.2.2.2.2.1] at hm
+            have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
+              (fun hm' => Set.disjoint_left.1 hUopp hm' (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+            have hfl := ChartChoice.ends_of_spec hsp hUs hUh.1 hUh.2.1 hUh.2.2
+            rw [Pocket.arc, N4_5B.openTrace_part hUs hqU.1 hqU.2.1 hqU.2.2.1] at hm
+            obtain ⟨t, ht, htq⟩ := hm
+            exact ⟨_, ⟨by nlinarith [hqU.1, hqU.2.1, ht.1], by nlinarith [hqU.2.1, hqU.2.2.1, ht.2]⟩, htq⟩
+          have htr_U : (c m).chart (realPt y) ∈ U.trace := by
+            rw [← hy_base.1, show (c m).chart (p_m.chart (realPt u)) = q_U.chart (realPt (s.sign * r)) from (hqU_eq_r r).symm]
+            exact N14_1.openTrace_subset_trace _ hmem_U
+          rw [hU_tr] at htr_U
+          rcases htr_U with h1 | ⟨w, hw, hweq⟩
+          · exact h1
+          · by_contra hfr_y
+            have hwH : w ∈ Hbar := by
+              rcases N1_1.mem_cl_cases (ha_sub hw) with rfl | ⟨v, hv, rfl⟩
+              · rw [hgm.live.infinity] at hweq; exact (N42_1LiveChart.finite_image hgm.live hgm.profile (by simp [Hbar]) hweq.symm).elim
+              · exact hv
+            rcases N1_1.mem_cl_cases (ha_sub hw) with rfl | ⟨v, hv, rfl⟩
+            · rw [hgm.live.infinity] at hweq; exact N42_1LiveChart.finite_image hgm.live hgm.profile (by simp [Hbar]) hweq.symm
+            · have hvy := N42_1RayProfile.free_fiber hgm.profile hy_ray hfr_y hv hweq
+              exact Set.disjoint_left.1 hdisj_a (by rw [Curve.realTrace, mem_preimage, ← hvy]; exact hw) hy_ray
+        have hpm_at_cont : ContinuousAt p_m.atReal u := by
+          have hc := N4_5ZE.continuousOn_hR hpm_of u (hpm_s.symm ▸ hu_ray)
+          exact hc.continuousAt ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hu_ray)
+        have hcomp_tend : Tendsto (fun r' : ℝ => p_m.atReal (ψR (s.sign * r'))) (𝓝 r) (𝓝 y) :=
+          hpm_at_cont.tendsto.comp ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousAt
+        have hq_at_eq : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) = (c m).chart (realPt (p_m.atReal (ψR (s.sign * r')))) := by
+          filter_upwards [(isOpen_Ioo.mem_nhds ⟨hr0, hrlt⟩)] with r' ⟨hr'0, hr'lt⟩
+          have hu'r : ψR (s.sign * r') ∈ s.opp.ray := by
+            have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+            rw [hψR_sign r']; show 0 < s.opp.sign * (s.sign * (a * r' - b))
+            rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(lt_div_iff₀ ha0).1 hr'lt]
+          rw [hqU_eq_r r']; simp only [g, Function.comp_apply, (N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hu'r)).1]
+        rcases ((hSm_h s.opp y hy_ray hy_nSm).2 hy_tr).2 rfl with ⟨v, hv0, hEv, -⟩ | ⟨hNot, -⟩
+        · refine ⟨v, hv0, ?_⟩
+          have hEv' : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) ∈ s.physicalRay ∧
+              (p.wall s).val |(value (q_U.chart (realPt (s.sign * r')))).re| = v := by
+            filter_upwards [hq_at_eq, hcomp_tend.eventually hEv] with r' heq hr'
+            rwa [heq]
+          filter_upwards [hEv'.eventually_nhds] with r' hr'
+          have hOrig : physOriginal s U r' := hr'.mono fun _ h => h.1
+          have hval : (p.wall s).val |q_U.atReal (s.sign * r')| = v := hr'.self_of_nhds.2
+          simp [physExposed, hOrig, hval]
+        · refine ⟨0, le_rfl, ?_⟩
+          -- Pull back `hNot` along strictly monotone continuous `r' ↦ p_m.atReal (ψR (s.sign * r'))`:
+          obtain ⟨δ_r, hδr, hδr_ball⟩ := Metric.eventually_nhds_iff.1
+            (((isOpen_Ioo.mem_nhds ⟨hr0, hrlt⟩).and hq_at_eq).and (hcomp_tend.eventually hNot))
+          let ψ_y : ℝ → ℝ := fun r' => p_m.atReal (ψR (s.sign * r'))
+          have hψy_cont : ContinuousOn ψ_y (Ioo (r - δ_r) (r + δ_r)) := fun r' hr' => by
+            have hd : dist r' r < δ_r := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr'.1, hr'.2]
+            have hu'r : ψR (s.sign * r') ∈ s.opp.ray := by
+              have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+              rw [hψR_sign r']; show 0 < s.opp.sign * (s.sign * (a * r' - b))
+              rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]
+              nlinarith [(lt_div_iff₀ ha0).1 (hδr_ball hd).1.1.2]
+            exact ((N4_5ZE.continuousOn_hR hpm_of _ (hpm_s.symm ▸ hu'r)).continuousAt
+              ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hu'r)).continuousWithinAt.comp
+              ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousOn
+              (fun _ _ => mem_univ _)
+          -- `ψ_y` is strictly monotone (increasing if `s = .right`, decreasing if `s = .left`) on `Ioo (r - δ_r) (r + δ_r)`!
+          filter_upwards [isOpen_Ioo.mem_nhds (show r ∈ Ioo (r - δ_r) (r + δ_r) by exact ⟨by linarith, by linarith⟩)]
+            with r' hr'
+          have hnot_orig : ¬ physOriginal s U r' := fun hOrig => by
+            have hdr' : dist r' r < δ_r := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr'.1, hr'.2]
+            apply (hδr_ball hdr').2
+            obtain ⟨ε', hε', hε'_ball⟩ := Metric.eventually_nhds_iff.1 hOrig
+            set l := max (r - δ_r) (r' - ε'); set r2 := min (r + δ_r) (r' + ε')
+            have hl' : (l + r') / 2 ∈ Ioo (r - δ_r) (r + δ_r) :=
+              ⟨by linarith [le_max_left (r - δ_r) (r' - ε')], by linarith [hr'.2]⟩
+            have hr2' : (r' + r2) / 2 ∈ Ioo (r - δ_r) (r + δ_r) :=
+              ⟨by linarith [hr'.1], by linarith [min_le_left (r + δ_r) (r' + ε')]⟩
+            have hstrict : (ψ_y ((l + r') / 2) < ψ_y r' ∧ ψ_y r' < ψ_y ((r' + r2) / 2)) ∨
+                (ψ_y ((r' + r2) / 2) < ψ_y r' ∧ ψ_y r' < ψ_y ((l + r') / 2)) := by
+              have hmo := N5_3.pocket_atReal_strictMono hpm_of
+              have hray_of : ∀ w ∈ Ioo (r - δ_r) (r + δ_r), ψR (s.sign * w) ∈ p_m.side.ray := fun w hw => by
+                have hdw : dist w r < δ_r := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw.1, hw.2]
+                rw [hpm_s, hψR_sign w]
+                have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+                show 0 < s.opp.sign * (s.sign * (a * w - b))
+                rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]
+                nlinarith [(lt_div_iff₀ ha0).1 (hδr_ball hdw).1.1.2]
+              have h1l : (l + r') / 2 < r' := by linarith [max_lt hr'.1 (show r' - ε' < r' by linarith)]
+              have h2r : r' < (r' + r2) / 2 := by linarith [lt_min hr'.2 (show r' < r' + ε' by linarith)]
+              cases hs : s with
+              | right =>
+                left; exact ⟨hmo (hray_of _ hl') (hray_of _ hr') (by simp [ψR, Side.sign]; nlinarith),
+                  hmo (hray_of _ hr') (hray_of _ hr2') (by simp [ψR, Side.sign]; nlinarith)⟩
+              | left =>
+                right; exact ⟨hmo (hray_of _ hr2') (hray_of _ hr') (by simp [ψR, Side.sign]; nlinarith),
+                  hmo (hray_of _ hr') (hray_of _ hl') (by simp [ψR, Side.sign]; nlinarith)⟩
+            have hIcc_c : ContinuousOn ψ_y (Icc ((l + r') / 2) ((r' + r2) / 2)) :=
+              hψy_cont.mono fun w hw => ⟨lt_of_lt_of_le hl'.1 hw.1, lt_of_le_of_lt hw.2 hr2'.2⟩
+            have hle_lr : (l + r') / 2 ≤ (r' + r2) / 2 := by
+              have h1l : (l + r') / 2 < r' := by linarith [max_lt hr'.1 (show r' - ε' < r' by linarith)]
+              have h2r : r' < (r' + r2) / 2 := by linarith [lt_min hr'.2 (show r' < r' + ε' by linarith)]
+              linarith
+            rcases hstrict with ⟨ha1, ha2⟩ | ⟨ha1, ha2⟩
+            · filter_upwards [isOpen_Ioo.mem_nhds ⟨ha1, ha2⟩] with y'' hy''
+              obtain ⟨w, hw, hwy''⟩ := intermediate_value_Icc hle_lr hIcc_c ⟨hy''.1.le, hy''.2.le⟩
+              have hdw : dist w r < δ_r := by
+                rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw.1, hw.2, hl'.1, hr2'.2]
+              have hdwr' : dist w r' < ε' := by
+                rw [Real.dist_eq, abs_lt]
+                have h1l : r' - ε' ≤ l := le_max_right _ _
+                have h2r : r2 ≤ r' + ε' := min_le_right _ _
+                constructor <;> linarith [hw.1, hw.2, max_lt hr'.1 (show r' - ε' < r' by linarith),
+                  lt_min hr'.2 (show r' < r' + ε' by linarith)]
+              have hph := hε'_ball hdwr'
+              rw [(hδr_ball hdw).1.2] at hph; rwa [hwy''] at hph
+            · filter_upwards [isOpen_Ioo.mem_nhds ⟨ha1, ha2⟩] with y'' hy''
+              obtain ⟨w, hw, hwy''⟩ := intermediate_value_Icc' hle_lr hIcc_c ⟨hy''.1.le, hy''.2.le⟩
+              have hdw : dist w r < δ_r := by
+                rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw.1, hw.2, hl'.1, hr2'.2]
+              have hdwr' : dist w r' < ε' := by
+                rw [Real.dist_eq, abs_lt]
+                have h1l : r' - ε' ≤ l := le_max_right _ _
+                have h2r : r2 ≤ r' + ε' := min_le_right _ _
+                constructor <;> linarith [hw.1, hw.2, max_lt hr'.1 (show r' - ε' < r' by linarith),
+                  lt_min hr'.2 (show r' < r' + ε' by linarith)]
+              have hph := hε'_ball hdwr'
+              rw [(hδr_ball hdw).1.2] at hph; rwa [hwy''] at hph
+          simp [physExposed, hnot_orig]
+      refine ⟨fun r ⟨hr0, hrB⟩ => ?_, fun r ⟨hr0, hrB⟩ => ?_, ?_, Filter.eventually_atTop.2 ⟨b / a + 1, fun r hr => hgt_zero r (by linarith)⟩⟩
+      · have hr_ne : r ≠ b / a := fun heq => hrB (Or.inl (by
+          rw [show ψR (s.sign * r) = 0 by rw [hψR_sign, heq, mul_div_cancel₀ _ ha0.ne', sub_self, mul_zero]]; exact mem_insert _ _))
+        rcases lt_or_gt_of_ne hr_ne with hlt | hgt
+        · obtain ⟨v, -, hEv⟩ := hlt_cases r hr0 hlt hrB
+          have hfv : physExposed s (p.wall s) U r = v := hEv.self_of_nhds
+          exact hEv.mono fun _ h => h.trans hfv.symm
+        · filter_upwards [isOpen_Ioi.mem_nhds hgt] with r' hr'
+          rw [hgt_zero r' hr', hgt_zero r hgt]
+      · have hr_ne : r ≠ b / a := fun heq => hrB (Or.inl (by
+          rw [show ψR (s.sign * r) = 0 by rw [hψR_sign, heq, mul_div_cancel₀ _ ha0.ne', sub_self, mul_zero]]; exact mem_insert _ _))
+        rcases lt_or_gt_of_ne hr_ne with hlt | hgt
+        · obtain ⟨v, hv0, hEv⟩ := hlt_cases r hr0 hlt hrB
+          rwa [hEv.self_of_nhds]
+        · rw [hgt_zero r hgt]
+      · -- Near `0+`: if `b = 0` then `b / a = 0` so `hgt_zero` gives `= 0` for all `r > 0`;
+        -- if `b > 0`, `p_m.atReal (s.opp.sign * b) =: y₀ ∈ s.opp.ray` has `(c m).chart (realPt y₀) = pt 0`,
+        -- so `hgm.nearOriginZero y₀` gives `physExposed = 0` near `0+`!
+        rcases hb0.eq_or_lt with rfl | hb_pos
+        · exact eventually_nhdsWithin_of_forall fun r hr => hgt_zero r (by simpa using hr)
+        · have hsb_ray : s.opp.sign * b ∈ s.opp.ray := by
+            show 0 < s.opp.sign * (s.opp.sign * b); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hb_pos
+          have hy₀_base := N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hsb_ray)
+          set y₀ := p_m.atReal (s.opp.sign * b)
+          have hy₀_ray : y₀ ∈ s.opp.ray := hpm_s ▸ hy₀_base.2
+          have hy₀_0 : (c m).chart (realPt y₀) = pt 0 := by
+            rw [← hy₀_base.1]
+            have h0 := hchart_eq N6_6.pt_zero_mem_closure_half
+            have hq0 : q_U.chart (pt 0) = pt 0 := by
+              have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
+                (fun hm' => Set.disjoint_left.1 hUopp hm' (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+              exact (ChartChoice.ends_of_spec hsp hUs hUh.1 hUh.2.1 hUh.2.2).1
+            rw [hq0] at h0
+            simpa [g, translate, dilation, atInfinity, OnePoint.map, pt, realPt] using h0.symm
+          obtain ⟨δ_y, hδy, hnear_y⟩ := hgm.nearOriginZero y₀ hy₀_ray hy₀_0
+          -- By continuity of `r ↦ p_m.atReal (ψR (s.sign * r))` at `0` (with value `y₀`), for small `r > 0`,
+          -- `p_m.atReal (ψR (s.sign * r))` lies in `s.opp.ray` with `|y₀| - δ_y < |·| < |y₀|`, giving `physExposed = 0`!
+          have hpm_at_c0 : ContinuousAt (fun r : ℝ => p_m.atReal (ψR (s.sign * r))) 0 :=
+            ((N4_5ZE.continuousOn_hR hpm_of (s.opp.sign * b) (hpm_s.symm ▸ hsb_ray)).continuousAt
+              ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hsb_ray)).comp
+              (by simpa [ψR] using ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousAt (x := (0 : ℝ)))
+          have hval_0 : p_m.atReal (ψR (s.sign * 0)) = y₀ := by simp [ψR, y₀]
+          obtain ⟨ε, hε, hε_ball⟩ := Metric.eventually_nhds_iff.1
+            (hpm_at_c0.tendsto (isOpen_ball.mem_nhds (by rw [hval_0]; exact mem_ball_self hδy)))
+          have hε' : 0 < min ε (b / a) := lt_min hε (div_pos hb_pos ha0)
+          rw [eventually_nhdsWithin_iff]
+          filter_upwards [isOpen_Ioo.mem_nhds (show (0 : ℝ) ∈ Ioo (-min ε (b / a)) (min ε (b / a)) by exact ⟨by linarith, hε'⟩)]
+            with r hr hrpos
+          have hr_lt : r < b / a := hr.2.trans_le (min_le_right _ _)
+          have hr_d : dist r 0 < ε := by
+            rw [Real.dist_eq, sub_zero, abs_of_pos hrpos]; exact hr.2.trans_le (min_le_left _ _)
+          have hu_ray : ψR (s.sign * r) ∈ s.opp.ray := by
+            have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+            rw [hψR_sign r]; show 0 < s.opp.sign * (s.sign * (a * r - b))
+            rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(lt_div_iff₀ ha0).1 hr_lt]
+          have hy_b := N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hu_ray)
+          set yr := p_m.atReal (ψR (s.sign * r))
+          have hyr_ray : yr ∈ s.opp.ray := hpm_s ▸ hy_b.2
+          have hyr_lt : |yr| < |y₀| := by
+            have hmo := N5_3.pocket_atReal_strictMono hpm_of
+            cases hs : s with
+            | right =>
+              have h1 : ψR (s.sign * r) > s.opp.sign * b := by simp [ψR, hs, Side.sign, Side.opp]; linarith [mul_pos ha0 hrpos]
+              have hlt := hmo (hpm_s.symm ▸ hsb_ray) (hpm_s.symm ▸ hu_ray) h1
+              have hy0n : y₀ < 0 := by simpa [Side.opp, Side.ray, Side.sign, hs] using hy₀_ray
+              have hyrn : yr < 0 := by simpa [Side.opp, Side.ray, Side.sign, hs] using hyr_ray
+              rw [abs_of_neg hyrn, abs_of_neg hy0n]; linarith
+            | left =>
+              have h1 : ψR (s.sign * r) < s.opp.sign * b := by simp [ψR, hs, Side.sign, Side.opp]; linarith [mul_pos ha0 hrpos]
+              have hlt := hmo (hpm_s.symm ▸ hu_ray) (hpm_s.symm ▸ hsb_ray) h1
+              have hy0p : 0 < y₀ := by simpa [Side.opp, Side.ray, Side.sign, hs] using hy₀_ray
+              have hyrp : 0 < yr := by simpa [Side.opp, Side.ray, Side.sign, hs] using hyr_ray
+              rw [abs_of_pos hyrp, abs_of_pos hy0p]; exact hlt
+          have hyr_gt : |y₀| - δ_y < |yr| := by
+            have hd_y : dist yr y₀ < δ_y := hε_ball hr_d
+            rw [Real.dist_eq] at hd_y
+            have := abs_sub_abs_le_abs_sub y₀ yr; rw [abs_sub_comm] at this; linarith
+          -- Pull back `hnear_y yr` to `r`!
+          have hpm_at_cr : ContinuousAt (fun r' : ℝ => p_m.atReal (ψR (s.sign * r'))) r :=
+            ((N4_5ZE.continuousOn_hR hpm_of _ (hpm_s.symm ▸ hu_ray)).continuousAt
+              ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hu_ray)).comp
+              ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousAt
+          have hq_eq_nhds : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) =
+              (c m).chart (realPt (p_m.atReal (ψR (s.sign * r')))) := by
+            filter_upwards [isOpen_Ioo.mem_nhds ⟨hrpos, hr_lt⟩] with r' ⟨hr'0, hr'lt⟩
+            have hu'r : ψR (s.sign * r') ∈ s.opp.ray := by
+              have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+              rw [hψR_sign r']; show 0 < s.opp.sign * (s.sign * (a * r' - b))
+              rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(lt_div_iff₀ ha0).1 hr'lt]
+            rw [hqU_eq_r r']; simp only [g, Function.comp_apply, (N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hu'r)).1]
+          rcases hnear_y yr hyr_ray hyr_lt hyr_gt with hEv | hNot
+          · have hEv' : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) ∈ s.physicalRay ∧
+                (p.wall s).val |(value (q_U.chart (realPt (s.sign * r')))).re| = 0 := by
+              filter_upwards [hq_eq_nhds, hpm_at_cr.tendsto.eventually hEv] with r' heq hr'
+              rwa [heq]
+            have hOrig : physOriginal s U r := hEv'.mono fun _ h => h.1
+            simp [physExposed, hOrig, hEv'.self_of_nhds.2]
+          · have hnot_orig : ¬ physOriginal s U r := fun hOrig => by
+              -- Same local IVT argument on `ψ_y` around `r`!
+              apply hNot.self_of_nhds
+              obtain ⟨δ₁, hδ₁, hδ₁_b⟩ := Metric.eventually_nhds_iff.1
+                (((isOpen_Ioo.mem_nhds ⟨hrpos, hr_lt⟩).and hq_eq_nhds).and hOrig)
+              set r1 := r - δ₁ / 2; set r2 := r + δ₁ / 2
+              have h1_d : dist r1 r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith
+              have h2_d : dist r2 r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith
+              let ψ_y := fun r' : ℝ => p_m.atReal (ψR (s.sign * r'))
+              have hIcc_c : ContinuousOn ψ_y (Icc r1 r2) := fun r' hr' => by
+                have hd' : dist r' r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr'.1, hr'.2]
+                have hu'r : ψR (s.sign * r') ∈ s.opp.ray := by
+                  have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+                  rw [hψR_sign r']; show 0 < s.opp.sign * (s.sign * (a * r' - b))
+                  rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]
+                  nlinarith [(lt_div_iff₀ ha0).1 (hδ₁_b hd').1.1.2]
+                exact ((N4_5ZE.continuousOn_hR hpm_of _ (hpm_s.symm ▸ hu'r)).continuousAt
+                  ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hu'r)).continuousWithinAt.comp
+                  ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousOn
+                  (fun _ _ => mem_univ _)
+              have hray_of : ∀ w, dist w r < δ₁ → ψR (s.sign * w) ∈ p_m.side.ray := fun w hdw => by
+                rw [hpm_s, hψR_sign w]
+                have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+                show 0 < s.opp.sign * (s.sign * (a * w - b))
+                rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]
+                nlinarith [(lt_div_iff₀ ha0).1 (hδ₁_b hdw).1.1.2]
+              have hmo := N5_3.pocket_atReal_strictMono hpm_of
+              cases hs : s with
+              | right =>
+                have ha1 : ψ_y r1 < yr := hmo (hray_of r1 h1_d) (hray_of r (by simp [hδ₁])) (by simp [ψR, hs, Side.sign]; nlinarith)
+                have ha2 : yr < ψ_y r2 := hmo (hray_of r (by simp [hδ₁])) (hray_of r2 h2_d) (by simp [ψR, hs, Side.sign]; nlinarith)
+                filter_upwards [isOpen_Ioo.mem_nhds ⟨ha1, ha2⟩] with y'' hy''
+                obtain ⟨w, hw, hwy''⟩ := intermediate_value_Icc (show r1 ≤ r2 by linarith) hIcc_c ⟨hy''.1.le, hy''.2.le⟩
+                have hdw : dist w r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw.1, hw.2]
+                have hph := (hδ₁_b hdw).2; rw [(hδ₁_b hdw).1.2] at hph; rwa [hwy''] at hph
+              | left =>
+                have ha1 : ψ_y r2 < yr := hmo (hray_of r2 h2_d) (hray_of r (by simp [hδ₁])) (by simp [ψR, hs, Side.sign]; nlinarith)
+                have ha2 : yr < ψ_y r1 := hmo (hray_of r (by simp [hδ₁])) (hray_of r1 h1_d) (by simp [ψR, hs, Side.sign]; nlinarith)
+                filter_upwards [isOpen_Ioo.mem_nhds ⟨ha1, ha2⟩] with y'' hy''
+                obtain ⟨w, hw, hwy''⟩ := intermediate_value_Icc' (show r1 ≤ r2 by linarith) hIcc_c ⟨hy''.1.le, hy''.2.le⟩
+                have hdw : dist w r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw.1, hw.2]
+                have hph := (hδ₁_b hdw).2; rw [(hδ₁_b hdw).1.2] at hph; rwa [hwy''] at hph
+            simp [physExposed, hnot_orig]
+    obtain ⟨u₀, hu₀v, hu₀d, hu₀ae, hu₀np, hu₀end⟩ :=
+      exists_wall_of_locally_constant_off_finite hBU_fin hloc_exp.1 hloc_exp.2.1 hloc_exp.2.2.1 hloc_exp.2.2.2
+    have hdesc : physDescribes s (p.wall s) U u_rem := Classical.epsilon_spec ⟨u₀, hu₀v, hu₀d, hu₀ae⟩
+    have hu_eq_u₀ : u_rem = u₀ := wall_eq_of_ae_val hdesc.1 hu₀v hdesc.2.1 hu₀d (by
+      filter_upwards [hdesc.2.2, hu₀ae] with r h1 h2; exact h1.trans h2.symm)
+    have hunp : ∀ x : ℝ, 0 ≤ x → u_rem.val x ≤ 0 := hu_eq_u₀ ▸ hu₀np
+    have huend : u_rem.endsOK := hu_eq_u₀ ▸ hu₀end
+    have hafter_v : (p.afterUp s q_U u_rem).valid :=
+      Profile.afterUp_valid hp hdesc.1 hUs hUh hUopp hqU hqU_s
+    have hafter_end : (p.afterUp s q_U u_rem).endsOK :=
+      Profile.afterUp_endsOK hp hend huend hUs hUh hUopp hqU hqU_s
+    -- Exact boundary-data match off finite `S_bd := ((p.afterUp s q_U u_rem).actual k).marks ∪ S_all`!
+    let S_bd : Set ℝ := ((p.afterUp s q_U u_rem).actual k).marks ∪ S_all
+    have hSbd_fin : S_bd.Finite := (N4_1.marks_finite _).union hSall_fin
+    have hbd_eq : ∀ x ∉ S_bd, ((p.afterUp s q_U u_rem).actual k).heights k x =
+        p_m.pocketHeights (c m).w k (a * x + s.opp.sign * b) + s.sign * (2 * lp k) := by
+      intro x hxS
+      have hxm : x ∉ ((p.afterUp s q_U u_rem).actual k).marks := fun hm => hxS (Or.inl hm)
+      have hx0 : x ≠ 0 := fun h0 => hxS (Or.inr (Or.inr h0))
+      have hafter_ord : ((p.afterUp s q_U u_rem).actual k).ordered := Profile.wordFor_ordered hafter_v k _
+      rcases N42_1HeightInvariant.exists_side_ray hx0 with ⟨t, ht⟩
+      by_cases hts : t = s
+      · subst hts
+        set r := |x|
+        have hr0 : 0 < r := abs_pos.2 hx0
+        have hx_sr : x = s.sign * r := by
+          cases s <;> simp [Side.ray, Side.sign] at ht ⊢ <;> [rw [abs_of_neg (by linarith)]; rw [abs_of_pos ht]] <;> linarith
+        have hrB : r ∉ B_U := fun hm => hxS (Or.inr (by rwa [← hx_sr] at hm))
+        have hact_h : ((p.afterUp s q_U u_rem).actual k).heights k x =
+            s.sign * lam k * (1 + avoid k + u_rem.val r) := by
+          rw [N42_1ConnectorRead.heights_side hafter_ord k ht hxm,
+              Profile.actual_cum_required hafter_v k ((Profile.afterUp_required_iff p s q_U u_rem s).2 hreq) hr0.le,
+              Profile.afterUp_wall_self]
+          ring
+        -- Since `u_rem.val` and `physExposed` are BOTH locally constant at `r ∉ B_U ∪ u_rem.steps` and a.e. equal,
+        -- `u_rem.val r = physExposed s (p.wall s) U r`!
+        have hu_r_eq : u_rem.val r = physExposed s (p.wall s) U r := by
+          have hloc_u : ∀ᶠ r' in 𝓝 r, u_rem.val r' = u_rem.val r := by
+            have hr_nm : r ∉ (u_rem.steps.map Prod.fst).toFinset := fun hm => by
+              obtain ⟨q, hqm, hqr⟩ := List.mem_map.1 (List.mem_toFinset.1 hm)
+              obtain ⟨i, hi⟩ := List.mem_iff_get.1 hqm
+              have hpos_i : u_rem.pos i = r := by simpa [Wall.pos, hi] using hqr
+              -- `s.sign * u_rem.pos i ∈ ((p.afterUp s q_U u_rem).actual k).marks`!
+              have hmem_m : x ∈ ((p.afterUp s q_U u_rem).actual k).marks := by
+                rw [hx_sr, ← hpos_i]
+                have hreq' : (p.afterUp s q_U u_rem).required s := (Profile.afterUp_required_iff _ _ _ _ _).2 hreq
+                unfold Profile.actual Profile.wordFor Word.marks InteractingSLE.forceJumpSet Profile.wallWeights
+                cases hs : s with
+                | left =>
+                  refine Or.inr (Or.inl ?_)
+                  have hmem_l : (Side.left.sign * u_rem.pos i, _) ∈
+                      ((p.afterUp s q_U u_rem).actual k).left := by
+                    simp [Profile.actual, Profile.wordFor, Profile.wallWeights, hs, hreq', Profile.afterUp_wall_self, Wall.marks, Wall.change]
+                    right; exact ⟨(u_rem.pos i, u_rem.diff i), by simpa [Wall.pos, Wall.diff] using List.get_mem _ i, rfl⟩
+                  obtain ⟨j, hj⟩ := List.mem_iff_get.1 hmem_l
+                  exact ⟨j, by simpa [Word.xL] using congrArg Prod.fst hj⟩
+                | right =>
+                  refine Or.inr (Or.inr ?_)
+                  have hmem_r : (Side.right.sign * u_rem.pos i, _) ∈
+                      ((p.afterUp s q_U u_rem).actual k).right := by
+                    simp [Profile.actual, Profile.wordFor, Profile.wallWeights, hs, hreq', Profile.afterUp_wall_self, Wall.marks, Wall.change]
+                    right; exact ⟨(u_rem.pos i, u_rem.diff i), by simpa [Wall.pos, Wall.diff] using List.get_mem _ i, rfl⟩
+                  obtain ⟨j, hj⟩ := List.mem_iff_get.1 hmem_r
+                  exact ⟨j, by simpa [Word.xR] using congrArg Prod.fst hj⟩
+              exact hxm hmem_m
+            -- `r` is not a jump position of `u_rem`, so `u_rem.val` is constant in a neighborhood of `r`!
+            have hdist_pos : ∃ δ > 0, ∀ i : u_rem.Idx, δ < |u_rem.pos i - r| := by
+              by_cases hne : Nonempty u_rem.Idx
+              · haveI := hne
+                obtain ⟨i₀, -, hi₀⟩ := Finset.exists_min_image Finset.univ (fun i : u_rem.Idx => |u_rem.pos i - r|) Finset.univ_nonempty
+                have hpos0 : 0 < |u_rem.pos i₀ - r| := abs_pos.2 (sub_ne_zero.2 fun heq => hr_nm
+                  (List.mem_toFinset.2 (List.mem_map.2 ⟨_, List.get_mem _ i₀, heq⟩)))
+                exact ⟨|u_rem.pos i₀ - r| / 2, by linarith, fun i => by linarith [hi₀ i (Finset.mem_univ i)]⟩
+              · exact ⟨1, one_pos, fun i => (hne ⟨i⟩).elim⟩
+            obtain ⟨δ, hδ, hδ_lt⟩ := hdist_pos
+            filter_upwards [isOpen_Ioo.mem_nhds (show r ∈ Ioo (r - δ) (r + δ) by exact ⟨by linarith, by linarith⟩)] with r' hr'
+            unfold Wall.val; congr 1
+            refine Finset.sum_congr rfl fun i _ => if_congr ?_ rfl rfl
+            have hne := hδ_lt i
+            rcases lt_or_gt_of_ne (sub_ne_zero.1 (abs_pos.1 (lt_trans hδ hne))) with h1 | h2
+            · rw [abs_of_neg (sub_neg.2 h1)] at hne; exact ⟨fun _ => h1.le, fun _ => by linarith [hr'.1]⟩
+            · rw [abs_of_pos (sub_pos.2 h2)] at hne; exact ⟨fun h => by linarith [hr'.2], fun h => by linarith⟩
+          have hEv_eq : ∀ᶠ r' in 𝓝 r, u_rem.val r' = u_rem.val r ∧ physExposed s (p.wall s) U r' = physExposed s (p.wall s) U r :=
+            hloc_u.and (hloc_exp.1 r ⟨hr0, hrB⟩)
+          obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 (hEv_eq.and (isOpen_Ioi.mem_nhds hr0))
+          have hpos_vol : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioo (max 0 (r - ε)) (r + ε)) := by
+            rw [Measure.restrict_apply measurableSet_Ioo]
+            have hsub : Ioo (max 0 (r - ε)) (r + ε) ⊆ Ioo (max 0 (r - ε)) (r + ε) ∩ Ioi 0 :=
+              fun y hy => ⟨hy, lt_of_le_of_lt (le_max_left _ _) hy.1⟩
+            exact lt_of_lt_of_le (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.2 (by linarith [max_lt hr0 (show r - ε < r by linarith)]))
+              (measure_mono hsub)
+          have hnonnull : ∃ r' ∈ Ioo (max 0 (r - ε)) (r + ε), u_rem.val r' = physExposed s (p.wall s) U r' := by
+            by_contra hall; push_neg at hall
+            have h0 : (volume.restrict (Ioi (0 : ℝ))) (Ioo (max 0 (r - ε)) (r + ε)) = 0 :=
+              measure_mono_null (fun y hy => hall y hy) hdesc.2.2
+            exact hpos_vol.ne' h0
+          obtain ⟨r', hr', heq'⟩ := hnonnull
+          have hd' : dist r' r < ε := by
+            rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr'.1, hr'.2, le_max_right (0 : ℝ) (r - ε)]
+          rw [← (hball hd').1.1, heq', (hball hd').1.2]
+        rw [hact_h, hu_r_eq]
+        have hu_ne0 : ψR x ≠ 0 := fun h0 => hxS (Or.inr (Or.inl (by simp [h0])))
+        rcases N42_1HeightInvariant.exists_side_ray hu_ne0 with ⟨d', hd'⟩
+        by_cases hd's : d' = s
+        · -- `ψR x ∈ s.ray` (`∉ p_m.side.ray`): `p_m.pocketHeights = s.opp.sign * lam k`, `physExposed = 0`!
+          have hnot_pm : ψR x ∉ p_m.side.ray := by
+            rw [hpm_s]; intro h1; rw [hd's] at hd'
+            cases s <;> simp [Side.opp, Side.ray, Side.sign] at hd' h1 <;> linarith
+          have hr_gt : b / a < r := by
+            rw [hx_sr, hψR_sign] at hd'; rw [hd's] at hd'
+            have h1 : 0 < a * r - b := by
+              have : 0 < s.sign * (s.sign * (a * r - b)) := hd'
+              rwa [← mul_assoc, N4_5G.sign_sq, one_mul] at this
+            exact (div_lt_iff₀ ha0).2 (by linarith)
+          -- `physExposed = 0` when `r > b / a`!
+          have hexp0 : physExposed s (p.wall s) U r = 0 := by
+            have hu_ray : ψR (s.sign * r) ∈ s.ray := hx_sr ▸ (hd's ▸ hd')
+            have hnot_orig : ¬ physOriginal s U r := fun hOrig => by
+              apply hpm_no_real (ψR (s.sign * r)) hu_ray
+              have hinv_t : Tendsto (fun u' : ℝ => s.sign * ((u' - s.opp.sign * b) / a)) (𝓝 (ψR (s.sign * r))) (𝓝 r) := by
+                have hval : s.sign * ((ψR (s.sign * r) - s.opp.sign * b) / a) = r := by
+                  dsimp [ψR]; rw [add_sub_cancel_right, mul_div_cancel_left₀ _ ha0.ne', ← mul_assoc, N4_5G.sign_sq, one_mul]
+                rw [← hval]
+                exact (continuous_const.mul ((continuous_id.sub continuous_const).div_const a)).continuousAt
+              filter_upwards [hinv_t.eventually hOrig] with u' hu'
+              have h1 := hqU_eq_r (s.sign * ((u' - s.opp.sign * b) / a))
+              have h2 : s.sign * (s.sign * ((u' - s.opp.sign * b) / a)) = (u' - s.opp.sign * b) / a := by
+                rw [← mul_assoc, N4_5G.sign_sq, one_mul]
+              have h3 : ψR ((u' - s.opp.sign * b) / a) = u' := by
+                dsimp [ψR]; rw [mul_div_cancel₀ _ ha0.ne', sub_add_cancel]
+              rw [h2, h3] at h1; rwa [← h1]
+            simp [physExposed, hnot_orig]
+          rw [hexp0, add_zero, Pocket.pocketHeights, if_neg hnot_pm, hpm_s]
+          exact (flank_height_shift_eq k hk.1 s).symm
+        · -- `ψR x ∈ s.opp.ray = p_m.side.ray`: `p_m.pocketHeights = (c m).w.heights k (p_m.atReal (ψR x))`!
+          have hu_opp : ψR x ∈ s.opp.ray := by
+            have : d' = s.opp := by cases s <;> cases d' <;> simp_all [Side.opp]
+            exact this ▸ hd'
+          rw [Pocket.pocketHeights, if_pos (hpm_s.symm ▸ hu_opp)]
+          set y := p_m.atReal (ψR x)
+          have hy_b := N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hu_opp)
+          have hy_ray : y ∈ s.opp.ray := hpm_s ▸ hy_b.2
+          have hy_nSm : y ∉ S_m := fun hm => hxS (Or.inr (Or.inl (Or.inr ⟨hu_opp, hm⟩)))
+          have hy_tr : (c m).chart (realPt y) ∈ (c m).past.trace := by
+            have hr_lt : r < b / a := by
+              rw [hx_sr, hψR_sign] at hu_opp
+              have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+              have h1 : 0 < -(a * r - b) := by
+                have : 0 < s.opp.sign * (s.sign * (a * r - b)) := hu_opp
+                rwa [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul] at this
+              exact (lt_div_iff₀ ha0).2 (by linarith)
+            have htr_U : (c m).chart (realPt y) ∈ U.trace := by
+              rw [← hy_b.1, show (c m).chart (p_m.chart (realPt (ψR x))) = q_U.chart (realPt x) from (hx_sr ▸ hqU_eq_r r).symm]
+              have hm : q_U.chart (realPt x) ∈ bank q_U.chart q_U.side.opp := ⟨x, by rw [hqU_s, Side.opp_opp]; exact ht, rfl⟩
+              rw [hqU.2.2.2.2.2.2.2.1] at hm
+              exact part_trace_subset_of U hqU.1 hqU.2.1.le hqU.2.2.1 (N14_1.openTrace_subset_trace _ hm)
+            rw [hU_tr] at htr_U
+            rcases htr_U with h1 | ⟨w, hw, hweq⟩
+            · exact h1
+            · by_contra hfr_y
+              rcases N1_1.mem_cl_cases (ha_sub hw) with rfl | ⟨v, hv, rfl⟩
+              · rw [hgm.live.infinity] at hweq; exact N42_1LiveChart.finite_image hgm.live hgm.profile (by simp [Hbar]) hweq.symm
+              · have hvy := N42_1RayProfile.free_fiber hgm.profile hy_ray hfr_y hv hweq
+                exact Set.disjoint_left.1 hdisj_a (by rw [Curve.realTrace, mem_preimage, ← hvy]; exact hw) hy_ray
+          rcases ((hSm_h s.opp y hy_ray hy_nSm).2 hy_tr).2 rfl with ⟨v, -, hEv, hval⟩ | ⟨hNot, hval⟩
+          · -- Connector point: `physExposed = v`, and `(c m).w.heights k y + s.sign * 2 * lp k = s.sign * lam k * (1 + avoid k + v)`!
+            have hpm_at_cr : ContinuousAt (fun r' : ℝ => p_m.atReal (ψR (s.sign * r'))) r :=
+              ((N4_5ZE.continuousOn_hR hpm_of _ (hpm_s.symm ▸ (hx_sr ▸ hu_opp))).continuousAt
+                ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds (hx_sr ▸ hu_opp))).comp
+                ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousAt
+            have hEv' : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) ∈ s.physicalRay ∧
+                (p.wall s).val |(value (q_U.chart (realPt (s.sign * r')))).re| = v := by
+              have hopen : IsOpen {r' : ℝ | ψR (s.sign * r') ∈ s.opp.ray} :=
+                (isOpen_lt continuous_const (continuous_const.mul continuous_id)).preimage
+                  ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const)
+              filter_upwards [hopen.mem_nhds (hx_sr ▸ hu_opp), hpm_at_cr.tendsto.eventually (by simpa [hx_sr] using hEv)] with r' hr' hEr'
+              rw [hqU_eq_r r']; simp only [g, Function.comp_apply, (N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hr')).1]
+              exact hEr'
+            have hOrig : physOriginal s U r := hEv'.mono fun _ h => h.1
+            have hexp_v : physExposed s (p.wall s) U r = v := by
+              simp [physExposed, hOrig, hEv'.self_of_nhds.2]
+            rw [hexp_v, ← hval]
+          · -- Active flank point: `physExposed = 0`, and `(c m).w.heights k y + s.sign * 2 * lp k = s.sign * lam k * (1 + avoid k)`!
+            have hnot_orig : ¬ physOriginal s U r := fun hOrig => by
+              -- Same local IVT pullback to `hNot`:
+              apply hNot.self_of_nhds
+              have hopen : IsOpen {r' : ℝ | ψR (s.sign * r') ∈ s.opp.ray} :=
+                (isOpen_lt continuous_const (continuous_const.mul continuous_id)).preimage
+                  ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const)
+              obtain ⟨δ₁, hδ₁, hδ₁_b⟩ := Metric.eventually_nhds_iff.1 ((hopen.mem_nhds (hx_sr ▸ hu_opp)).and hOrig)
+              set r1 := r - δ₁ / 2; set r2 := r + δ₁ / 2
+              have h1_d : dist r1 r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith
+              have h2_d : dist r2 r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith
+              let ψ_y := fun r' : ℝ => p_m.atReal (ψR (s.sign * r'))
+              have hIcc_c : ContinuousOn ψ_y (Icc r1 r2) := fun r' hr' => by
+                have hd' : dist r' r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr'.1, hr'.2]
+                have hu'r := (hδ₁_b hd').1
+                exact ((N4_5ZE.continuousOn_hR hpm_of _ (hpm_s.symm ▸ hu'r)).continuousAt
+                  ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hu'r)).continuousWithinAt.comp
+                  ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousOn
+                  (fun _ _ => mem_univ _)
+              have hmo := N5_3.pocket_atReal_strictMono hpm_of
+              cases hs : s with
+              | right =>
+                have ha1 : ψ_y r1 < y := by
+                  simpa [y, hx_sr, hs] using hmo (hpm_s.symm ▸ (hδ₁_b h1_d).1) (hpm_s.symm ▸ (hδ₁_b (by simp [hδ₁])).1) (by simp [ψR, hs, Side.sign]; nlinarith)
+                have ha2 : y < ψ_y r2 := by
+                  simpa [y, hx_sr, hs] using hmo (hpm_s.symm ▸ (hδ₁_b (by simp [hδ₁])).1) (hpm_s.symm ▸ (hδ₁_b h2_d).1) (by simp [ψR, hs, Side.sign]; nlinarith)
+                filter_upwards [isOpen_Ioo.mem_nhds ⟨ha1, ha2⟩] with y'' hy''
+                obtain ⟨w, hw, hwy''⟩ := intermediate_value_Icc (show r1 ≤ r2 by linarith) hIcc_c ⟨hy''.1.le, hy''.2.le⟩
+                have hdw : dist w r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw.1, hw.2]
+                have hph := (hδ₁_b hdw).2; rw [hqU_eq_r w] at hph
+                simp only [g, Function.comp_apply, (N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ (hδ₁_b hdw).1)).1] at hph
+                rwa [hwy''] at hph
+              | left =>
+                have ha1 : ψ_y r2 < y := by
+                  simpa [y, hx_sr, hs] using hmo (hpm_s.symm ▸ (hδ₁_b h2_d).1) (hpm_s.symm ▸ (hδ₁_b (by simp [hδ₁])).1) (by simp [ψR, hs, Side.sign]; nlinarith)
+                have ha2 : y < ψ_y r1 := by
+                  simpa [y, hx_sr, hs] using hmo (hpm_s.symm ▸ (hδ₁_b (by simp [hδ₁])).1) (hpm_s.symm ▸ (hδ₁_b h1_d).1) (by simp [ψR, hs, Side.sign]; nlinarith)
+                filter_upwards [isOpen_Ioo.mem_nhds ⟨ha1, ha2⟩] with y'' hy''
+                obtain ⟨w, hw, hwy''⟩ := intermediate_value_Icc' (show r1 ≤ r2 by linarith) hIcc_c ⟨hy''.1.le, hy''.2.le⟩
+                have hdw : dist w r < δ₁ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw.1, hw.2]
+                have hph := (hδ₁_b hdw).2; rw [hqU_eq_r w] at hph
+                simp only [g, Function.comp_apply, (N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ (hδ₁_b hdw).1)).1] at hph
+                rwa [hwy''] at hph
+            simp only [physExposed, hnot_orig, ↓reduceIte, add_zero]
+            exact hval.symm
+      · -- `x ∈ s.opp.ray`: free original boundary point on `s.opp.ray`!
+        have hto : t = s.opp := by cases s <;> cases t <;> simp_all [Side.opp]
+        subst hto
+        have hu_opp : ψR x ∈ s.opp.ray := by
+          show 0 < s.opp.sign * (a * x + s.opp.sign * b)
+          rw [mul_add, mul_left_comm, ← mul_assoc, N4_5G.sign_sq, one_mul]
+          nlinarith [mul_pos ha0 ht]
+        rw [Pocket.pocketHeights, if_pos (hpm_s.symm ▸ hu_opp)]
+        set y := p_m.atReal (ψR x)
+        have hy_b := N4_5ZE.base_pt hpm_of (hpm_s.symm ▸ hu_opp)
+        have hy_ray : y ∈ s.opp.ray := hpm_s ▸ hy_b.2
+        have hy_nSm : y ∉ S_m := fun hm => hxS (Or.inr (Or.inl (Or.inr ⟨hu_opp, hm⟩)))
+        have hy_nm : y ∉ (c m).w.marks := fun hm => hy_nSm (hSm_marks hm)
+        have hy_fr : (c m).chart (realPt y) ∉ (c m).past.trace := by
+          have hq_base : q_U.chart (realPt x) ∈ q_U.base := ⟨x, hqU_s.symm ▸ ht, rfl⟩
+          have hdisj_U := hqU.2.2.2.2.2.2.1
+          intro htr
+          have h1 : q_U.chart (realPt x) = (c m).chart (realPt y) := by
+            have h0 := hchart_eq (N9_8.realPt_mem_closure_half x)
+            simpa [g, ψR, translate, dilation, atInfinity, OnePoint.map, realPt, pt, Complex.ofReal_add, Complex.ofReal_mul, hy_b.1] using h0
+          exact Set.disjoint_left.1 hdisj_U hq_base (h1.symm ▸ (hU_tr.symm ▸ Or.inl htr))
+        obtain ⟨z, hz_ray, hz_nm, hcz, hcum_z⟩ := (hSm_h s.opp y hy_ray hy_nSm).1 hy_fr
+        have hqz : q_U.atReal x = z := by
+          unfold Pocket.atReal
+          have h0 := hchart_eq (N9_8.realPt_mem_closure_half x)
+          have h1 : q_U.chart (realPt x) = realPt z := by
+            simpa [g, ψR, translate, dilation, atInfinity, OnePoint.map, realPt, pt, Complex.ofReal_add, Complex.ofReal_mul, hy_b.1, hcz] using h0
+          rw [h1]; simp [value, realPt, pt]
+        have hcm_h : (c m).w.heights k y = (ambientWord p k s).heights k z := by
+          rw [N42_1ConnectorRead.heights_side hwo k hy_ray hy_nm,
+              N42_1ConnectorRead.heights_side (ambientWord_ordered hp k s) k hz_ray hz_nm, hcum_z]
+        have hz_nm_act : z ∉ (p.actual k).marks := fun hm => hz_nm (by
+          exact (ambientWord_marks_eq_of_req k hreq) ▸ hm)
+        rw [hcm_h, ambientWord_heights_eq_shifted hp hk.1 s hz_nm_act, sub_add_cancel]
+        rw [N42_1ConnectorRead.heights_side hafter_ord k ht hxm,
+            N42_1ConnectorRead.heights_side (Profile.wordFor_ordered hp k _) k hz_ray hz_nm_act]
+        congr 1; congr 1
+        by_cases hreq_opp : p.required s.opp
+        · rw [Profile.actual_cum_required hafter_v k ((Profile.afterUp_required_iff _ _ _ _ _).2 hreq_opp) (abs_nonneg x),
+              Profile.actual_cum_required hp k hreq_opp (abs_nonneg z),
+              Profile.afterUp_wall_opp, if_pos hreq_opp,
+              (inSide_valid_and_val hUs hUh hUopp hqU hqU_s (hp.1 s.opp)).2 |x| (abs_nonneg x)]
+          have hxs : s.opp.sign * |x| = x := by
+            cases s <;> simp [Side.opp, Side.ray, Side.sign] at ht ⊢ <;> [rw [abs_of_pos ht]; rw [abs_of_neg (by linarith)]] <;> linarith
+          rw [hxs, hqz]
+        · rw [Profile.actual_cum_free k (by rwa [Profile.afterUp_required_iff]) (abs_nonneg x),
+              Profile.actual_cum_free k hreq_opp (abs_nonneg z)]
+          rfl
+    exact ⟨hUs, hUh, hUopp, hqU, hqU_s, hqU_b, hdesc, hunp, huend, hafter_v, hafter_end,
+      fun hnr => (hnr hrdy).elim,
+      fun _ => ⟨hlife_top, hpm_of, hpm_s, a, b, ha0, hb0, hchart_eq, hinPocket_eq, S_bd, hSbd_fin,
+        fun x hx => Or.inl hx, hbd_eq⟩⟩
+  · -- **Branch A: `connect` completion (`¬ (c m).w.ready`, `E = ∅`, `alongRay s`)**
+    have hemp : (c m).w.sites s ∩ s.ray = ∅ := by
+      by_contra hne
+      rw [hstep_m, Cursor.step, if_neg (by rw [hm_false]; decide), if_neg hrdy] at hm_true
+      unfold Cursor.connect at hm_true; simp [hne] at hm_true
+    have hU_join : U = (c m).past.join ((alongRay s).map (c m).chart) := by
+      rw [hU_eq, hstep_m, Cursor.step, if_neg (by rw [hm_false]; decide), if_neg hrdy]
+      unfold Cursor.connect; simp [hemp, Cursor.complete]
+    have hfresh := ambGeom_sRayFresh_of_not_ready hk hgm hwo hrdy (hopp_m 0 le_rfl)
+    -- Properties of `alongRay s`:
+    have hray_tr : (alongRay s).trace = insert (realPt 0) (insert pole s.physicalRay) := by
+      rw [N14_1.alongRay_eq, N4_1.trace_ofRaw]
+      ext z; constructor
+      · rintro ⟨u, rfl⟩
+        change N14_1.rayFun s u ∈ _
+        unfold N14_1.rayFun
+        split_ifs with hu1
+        · by_cases hu0 : (u : ℝ) = 0
+          · left; simp [hu0, realPt]
+          · right; right; refine ⟨s.sign * (u : ℝ) / (1 - (u : ℝ)), ?_, rfl⟩
+            have hup : 0 < (u : ℝ) := lt_of_le_of_ne u.2.1 (Ne.symm hu0)
+            have h1u : 0 < 1 - (u : ℝ) := sub_pos.2 hu1
+            show 0 < s.sign * (s.sign * (u : ℝ) / (1 - (u : ℝ)))
+            rw [mul_div_assoc', ← mul_assoc, N4_5G.sign_sq, one_mul]; exact div_pos hup h1u
+        · right; left; rfl
+      · rintro (rfl | rfl | ⟨y, hy, rfl⟩)
+        · exact ⟨0, by change N14_1.rayFun s 0 = _; simp [N14_1.rayFun]⟩
+        · exact ⟨1, by change N14_1.rayFun s 1 = _; simp [N14_1.rayFun]⟩
+        · have hypos : 0 < s.sign * y := hy
+          set t : ℝ := (s.sign * y) / (1 + s.sign * y)
+          have ht0 : 0 ≤ t := div_nonneg hypos.le (by linarith)
+          have ht1 : t < 1 := (div_lt_one (by linarith)).2 (by linarith)
+          refine ⟨⟨t, ht0, ht1.le⟩, ?_⟩
+          change N14_1.rayFun s ⟨t, ht0, ht1.le⟩ = realPt y
+          unfold N14_1.rayFun; rw [if_pos ht1]
+          congr 1
+          have h1t : 1 - t = 1 / (1 + s.sign * y) := by dsimp [t]; field_simp [show (1 : ℝ) + s.sign * y ≠ 0 by linarith]; ring
+          have hmul : t / (1 - t) = s.sign * y := by rw [h1t]; dsimp [t]; field_simp [show (1 : ℝ) + s.sign * y ≠ 0 by linarith]
+          rw [mul_div_assoc, hmul, ← mul_assoc, N4_5G.sign_sq, one_mul]
+    have hray_sub : (alongRay s).trace ⊆ closure half := by
+      rw [hray_tr]; rintro _ (rfl | rfl | ⟨y, -, rfl⟩)
+      · exact N6_6.pt_zero_mem_closure_half
+      · exact N1_1.pole_mem_closure_half
+      · exact N9_8.realPt_mem_closure_half y
+    have hray_st : (alongRay s).start = realPt 0 := by
+      rw [N14_1.alongRay_eq, N4_3Rep.start_ofRaw]; simp [N14_1.rayFun]
+    have hray_fn : (alongRay s).finish = pole := by
+      rw [N14_1.alongRay_eq, N4_3Rep.finish_ofRaw]; simp [N14_1.rayFun]
+    have hray_simp : (alongRay s).Simple := by
+      rw [N14_1.alongRay_eq]
+      refine N4_5B.simple_ofRaw fun u v heq => ?_
+      change N14_1.rayFun s u = N14_1.rayFun s v at heq
+      unfold N14_1.rayFun at heq
+      by_cases hu1 : (u : ℝ) < 1 <;> by_cases hv1 : (v : ℝ) < 1
+      · simp only [hu1, hv1, ↓reduceIte] at heq
+        have h1 := N61_1.realPt_injective heq
+        have h2 : (u : ℝ) / (1 - (u : ℝ)) = (v : ℝ) / (1 - (v : ℝ)) := by
+          have h3 := congrArg (s.sign * ·) h1
+          simp only [mul_div_assoc', ← mul_assoc, N4_5G.sign_sq, one_mul] at h3; exact h3
+        have h1u : (1 : ℝ) - u ≠ 0 := (sub_pos.2 hu1).ne'
+        have h1v : (1 : ℝ) - v ≠ 0 := (sub_pos.2 hv1).ne'
+        rw [div_eq_div_iff h1u h1v] at h2
+        exact Subtype.ext (by linarith)
+      · simp only [hu1, hv1, ↓reduceIte] at heq; exact (OnePoint.coe_ne_infty _ heq).elim
+      · simp only [hu1, hv1, ↓reduceIte] at heq; exact (OnePoint.coe_ne_infty _ heq.symm).elim
+      · exact Subtype.ext ((le_antisymm u.2.2 (le_of_not_gt hu1)).trans (le_antisymm v.2.2 (le_of_not_gt hv1)).symm)
+    have hray_fresh : ∀ z ∈ (alongRay s).trace, z ≠ realPt 0 → (c m).chart z ∉ (c m).past.trace := by
+      rw [hray_tr]; rintro _ (rfl | rfl | ⟨y, hy, rfl⟩) hz0
+      · exact (hz0 rfl).elim
+      · rw [hgm.live.infinity]; exact hgm.live.finitePast
+      · exact hfresh y hy
+    have hinj_c : InjOn (c m).chart (alongRay s).trace :=
+      (N42_1LiveChart.injOn_free_root hgm.live hgm.profile).mono fun z hz =>
+        ⟨hray_sub hz, by by_cases h0 : z = realPt 0; exact Or.inl h0; exact Or.inr (hray_fresh z hz h0)⟩
+    obtain ⟨hmap_simp, hmap_st, hmap_fn, -⟩ :=
+      map_ends_and_openTrace hK hray_sub hgm.live.continuous hinj_c hray_simp
+    have hmap_st' : ((alongRay s).map (c m).chart).start = (c m).past.finish := by
+      rw [hmap_st, hray_st, hgm.live.tip]
+    have hmap_fn' : ((alongRay s).map (c m).chart).finish = pole := by
+      rw [hmap_fn, hray_fn, hgm.live.infinity]
+    have hmap_tr : ((alongRay s).map (c m).chart).trace = (c m).chart '' (alongRay s).trace :=
+      N4_1.trace_map_compact hK hray_sub hgm.live.continuous
+    have hU_tr : U.trace = (c m).past.trace ∪ (c m).chart '' (alongRay s).trace := by
+      rw [hU_join, N42_1JoinGeometry.trace_join hmap_st'.symm, hmap_tr]
+    have hUs : U.Simple := by
+      rw [hU_join]
+      by_cases hnt : (c m).past.Nontrivial
+      · refine N42_1JoinGeometry.simple_join (hgm.simplePast hnt) hmap_simp hmap_st'.symm ?_
+        rintro z ⟨hz1, hz2⟩
+        rw [hmap_tr] at hz2; obtain ⟨w, hw, rfl⟩ := hz2
+        by_cases hw0 : w = realPt 0
+        · rw [hw0]; exact hgm.live.tip
+        · exact (hray_fresh w hw hw0 hz1).elim
+      · rw [N42_1JoinGeometry.join_trivial_left hmap_st'.symm hnt]; exact hmap_simp
+    have hU_st : U.start = pt 0 := by
+      rw [hU_join, ← N1_1J.joinC_eq_join hmap_st'.symm]; unfold N1_1J.joinC
+      rw [N4_3Rep.start_ofRaw]
+      have hrep : (c m).past.rep 1 = ((alongRay s).map (c m).chart).rep 0 := by
+        simpa [Curve.finish, Curve.start, Curve.run] using hmap_st'.symm
+      simp only [N1_1J.conc, dif_pos hrep, ContinuousMap.coe_mk, N1_1J.concF]
+      have h0 : ((0 : unitInterval) : ℝ) ≤ 1 / 2 := by norm_num
+      rw [if_pos h0]; simp [N1_1J.proj_zero, Curve.start, Curve.run, hgm.pastStart]
+    have hU_fn : U.finish = pole := by
+      rw [hU_join, ← N1_1J.joinC_eq_join hmap_st'.symm]; unfold N1_1J.joinC
+      rw [N4_3Rep.finish_ofRaw]
+      have hrep : (c m).past.rep 1 = ((alongRay s).map (c m).chart).rep 0 := by
+        simpa [Curve.finish, Curve.start, Curve.run] using hmap_st'.symm
+      simp only [N1_1J.conc, dif_pos hrep, ContinuousMap.coe_mk, N1_1J.concF]
+      have hnot : ¬ ((1 : unitInterval) : ℝ) ≤ 1 / 2 := by norm_num
+      rw [if_neg hnot]; simp [N1_1J.proj_one, Curve.finish, Curve.run, hmap_fn']
+    have hUh : halfChord U :=
+      ⟨by rw [hU_tr]; exact union_subset hgm.pastSub (by rintro _ ⟨w, hw, rfl⟩; exact hgm.live.closed (hray_sub hw)),
+       hU_st, hU_fn⟩
+    have hUopp : Disjoint U.realTrace s.opp.ray := by
+      rw [Set.disjoint_left]; intro z hz hzr
+      rw [Curve.realTrace, mem_preimage, hU_tr] at hz
+      rcases hz with hz1 | ⟨w, hw, hweq⟩
+      · exact Set.disjoint_left.1 hgm.pastAvoidOpp hz1 hzr
+      · rw [hray_tr] at hw
+        rcases hw with rfl | rfl | ⟨y, hy, rfl⟩
+        · exact Set.disjoint_left.1 hgm.pastAvoidOpp (hweq ▸ hgm.profile.2.1) hzr
+        · rw [hgm.live.infinity] at hweq; exact OnePoint.coe_ne_infty (z : ℂ) hweq.symm
+        · obtain ⟨q, hq', hqeq, _⟩ := hgm.profile.2.2.1 s y hy (hfresh y hy)
+          have hqz : q = z := N61_1.realPt_injective (hqeq.symm.trans hweq)
+          rw [hqz] at hq'
+          cases s <;> simp [Side.opp, Side.ray, Side.sign] at hq' hzr <;> linarith
+    obtain ⟨hqU, hqU_s, hqU_b⟩ := hq_of_U hUs hUh hUopp
+    -- Apply `conformal_factor_of_comp` directly to `g := (c m).chart`!
+    have hex_free_opp : ∃ x_∞ ∈ s.opp.ray, ∃ y_∞ ∈ s.opp.ray, (c m).chart (realPt x_∞) = realPt y_∞ := by
+      have hcomp_p : IsCompact (c m).past.trace := (N9_8.isClosed_trace _).isCompact
+      have hnb : ((c m).past.trace)ᶜ ∈ 𝓝 pole := hcomp_p.isClosed.isOpen_compl.mem_nhds hgm.live.finitePast
+      have hseq : Tendsto (fun n : ℕ => realPt (s.opp.sign * ((n : ℝ) + 1))) atTop (𝓝[closure half] pole) := by
+        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+          (Eventually.of_forall fun n => N9_8.realPt_mem_closure_half _)
+        refine OnePoint.tendsto_coe_infty.comp (tendsto_norm_atTop_iff_cobounded.1 ?_)
+        simp only [Complex.norm_real, Real.norm_eq_abs, abs_mul, N14_1.abs_sign, one_mul]
+        exact tendsto_atTop_mono (fun n => le_abs_self _) (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      obtain ⟨n, hn⟩ := (((hgm.live.infinity ▸ hgm.live.continuous pole N1_1.pole_mem_closure_half).comp hseq) hnb).exists
+      have hxr : s.opp.sign * ((n : ℝ) + 1) ∈ s.opp.ray := by
+        show 0 < s.opp.sign * (s.opp.sign * ((n : ℝ) + 1)); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; positivity
+      obtain ⟨y, hy, hcy, _⟩ := hgm.profile.2.2.1 s.opp _ hxr hn
+      exact ⟨_, hxr, y, hy, hcy⟩
+    have hcm_disj : Disjoint ((c m).chart '' half) U.trace := by
+      rw [Set.disjoint_left]; rintro _ ⟨z, hz, rfl⟩ hmem
+      rw [hU_tr] at hmem
+      rcases hmem with h1 | ⟨w, hw, hweq⟩
+      · exact hgm.live.free z hz h1
+      · rw [hray_tr] at hw
+        rcases hw with rfl | rfl | ⟨y, hy, rfl⟩
+        · exact hgm.live.free z hz (hweq.symm ▸ hgm.profile.2.1)
+        · rw [hgm.live.infinity] at hweq; exact N15_6P.pole_not_half (hweq ▸ hgm.profile.1 hz)
+        · obtain ⟨q, -, hqeq, _⟩ := hgm.profile.2.2.1 s y hy (hfresh y hy)
+          exact N15_6P.realPt_not_half q (hqeq.symm.trans hweq ▸ hgm.profile.1 hz)
+    have hcm_s_no0 : ∀ x ∈ s.ray, (c m).chart (realPt x) ≠ pt 0 := fun x hx h0 =>
+      hfresh x hx (h0.symm ▸ hgm.pastStart ▸ ⟨0, unitInterval.zero_mem, rfl⟩)
+    obtain ⟨hΩ_eq, a, b, ha0, hb0, hchart_eq⟩ := conformal_factor_of_comp hUs hUh hUopp hqU hqU_s hqU_b
+      hgm.live.continuous hgm.live.closed hgm.holo hgm.mapsH hgm.injH hcm_disj
+      (fun z hz => by rcases hgm.bdryToBdry z hz with hb | hp'; exact Or.inl hb; exact Or.inr (hU_tr.symm ▸ Or.inl hp'))
+      hgm.live.infinity (fun z hz => N42_1LiveChart.finite_image hgm.live hgm.profile hz)
+      hex_free_opp hcm_s_no0
+    obtain ⟨αm, hαm_lift, hαm_lim, hαm_fld⟩ := hgm.fieldLift
+    have hex_xq : ∃ x₀ ∈ s.opp.ray, Tendsto αm (𝓝[H] ((a * x₀ + s.opp.sign * b : ℝ) : ℂ)) (𝓝 0) := by
+      obtain ⟨x_∞, hx_∞, y_∞, hy_∞, hcx⟩ := hex_free_opp
+      have hx_∞_fr : (c m).chart (realPt x_∞) ∉ (c m).past.trace := fun hm =>
+        Set.disjoint_left.1 hgm.pastAvoidOpp (hcx ▸ hm) hy_∞
+      set R := (|x_∞| + b + 1) / a
+      set x₀ := s.opp.sign * R
+      have hx₀ : x₀ ∈ s.opp.ray := by
+        show 0 < s.opp.sign * (s.opp.sign * R); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; positivity
+      set x₁ := a * x₀ + s.opp.sign * b
+      have hx₁_ray : x₁ ∈ s.opp.ray := by
+        show 0 < s.opp.sign * (a * (s.opp.sign * R) + s.opp.sign * b)
+        rw [mul_add, mul_left_comm, ← mul_assoc, N4_5G.sign_sq, one_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]
+        nlinarith [show 0 < R by positivity]
+      have hx₁_gt : |x_∞| < |x₁| := by
+        have h1 : |x₁| = a * R + b := by
+          have : x₁ = s.opp.sign * (a * R + b) := by dsimp [x₁, x₀]; ring
+          rw [this, abs_mul, N14_1.abs_sign, one_mul, abs_of_pos (by nlinarith [show 0 < R by positivity])]
+        rw [h1]; dsimp [R]; rw [mul_div_cancel₀ _ ha0.ne']; linarith
+      exact ⟨x₀, hx₀, hαm_lim x₁ hx₁_ray (hgm.profile.2.2.2 s.opp x_∞ x₁ hx_∞ hx₁_ray hx₁_gt hx_∞_fr).1⟩
+    have hinPocket_eq := haff_pull ha0 hqU hqU_s hgm.holo hgm.injH hgm.mapsH hαm_lift hex_xq hchart_eq hαm_fld
+    -- Now prove `physDescribes s (p.wall s) U u_rem`, `u_rem ≤ 0`, `u_rem.endsOK`, and exact boundary heights!
+    -- Here `E = (c m).w.sites s ∩ s.ray = ∅`, so `(c m).w.cum s r = (c m).w.cum s 0 ≤ -2` for ALL `r ≥ 0`!
+    -- For large `r > b / a`, `(c m).chart (realPt (a * s.sign * r + s.opp.sign * b)) = realPt y ∈ s.physicalRay`
+    -- with `|y| → ∞`, so `(p.wall s).val |y| = (p.wall s).top`, and `(c m).w.cum s 0 = -2 + (p.wall s).top ≤ -2`
+    -- combined with `hend s hreq : 0 ≤ (p.wall s).top` forces **`(p.wall s).top = 0`** AND **`(c m).w.cum s 0 = -2`**!!
+    have hw_s_le : (c m).w.cum s 0 ≤ -2 := by
+      have hopp0 : -2 < (c m).w.cum s.opp 0 := by have := hopp_m 0 le_rfl; unfold avoid at this; linarith [hk.1]
+      by_contra hgt; push_neg at hgt
+      apply hrdy; refine N61_1.ready_of hwo fun t => ?_
+      by_cases hts : t = s; rw [hts]; exact hgt
+      have hto : t = s.opp := by cases s <;> cases t <;> simp_all [Side.opp]
+      rw [hto]; exact hopp0
+    obtain ⟨S_m, hSm_fin, hSm_marks, hSm_h⟩ := hgm.heights
+    have hcum_s_const : ∀ v : ℝ, 0 ≤ v → (c m).w.cum s v = (c m).w.cum s 0 := fun v hv =>
+      N42_1ForwardGeometry.cum_constant_before_vertex hwo s hv (by
+        rw [(N42_1ForwardGeometry.distance_top_iff hwo s).2 hemp]; exact ENNReal.ofReal_lt_top)
+    have htop0 : (c m).w.cum s 0 = -2 := by
+      -- For large `v ∈ s.ray \ S_m`, `(c m).chart (realPt v) = realPt y` has `|y|` above all steps of `p.wall s`,
+      -- so `(c m).w.cum s |v| = -2 + (p.wall s).top ≥ -2`!
+      have hseq_inf : Tendsto (fun n : ℕ => |(value ((c m).chart (realPt (s.sign * ((n : ℝ) + 1))))).re|) atTop atTop := by
+        have h1 : Tendsto (fun n : ℕ => (c m).chart (realPt (s.sign * ((n : ℝ) + 1)))) atTop (𝓝 pole) := by
+          have hseq : Tendsto (fun n : ℕ => realPt (s.sign * ((n : ℝ) + 1))) atTop (𝓝[closure half] pole) := by
+            refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+              (Eventually.of_forall fun n => N9_8.realPt_mem_closure_half _)
+            refine OnePoint.tendsto_coe_infty.comp (tendsto_norm_atTop_iff_cobounded.1 ?_)
+            simp only [Complex.norm_real, Real.norm_eq_abs, abs_mul, N14_1.abs_sign, one_mul]
+            exact tendsto_atTop_mono (fun n => le_abs_self _) (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+          exact (hgm.live.infinity ▸ hgm.live.continuous pole N1_1.pole_mem_closure_half).comp hseq
+        refine tendsto_atTop.2 fun M => ?_
+        have hcomp : IsCompact (pt '' closedBall (0 : ℂ) M) := (isCompact_closedBall (0 : ℂ) M).image OnePoint.continuous_coe
+        have hp_not : pole ∉ pt '' closedBall (0 : ℂ) M := by rintro ⟨w, -, hw⟩; exact OnePoint.coe_ne_infty w hw
+        filter_upwards [h1 (hcomp.isClosed.isOpen_compl.mem_nhds hp_not)] with n hn
+        have hvr : s.sign * ((n : ℝ) + 1) ∈ s.ray := by
+          show 0 < s.sign * (s.sign * ((n : ℝ) + 1)); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; positivity
+        obtain ⟨y, -, hcy, _⟩ := hgm.profile.2.2.1 s _ hvr (hfresh _ hvr)
+        rw [hcy]; simp only [value, realPt, pt, OnePoint.rec_coe, Complex.ofReal_re]
+        by_contra hlt; push_neg at hlt
+        exact hn ⟨(y : ℂ), by simpa [mem_closedBall_zero_iff] using hlt.le, hcy.symm⟩
+      set M_top : ℝ := (if hne : ((p.wall s).steps.map Prod.fst).toFinset.Nonempty
+        then ((p.wall s).steps.map Prod.fst).toFinset.max' hne + 1 else 1)
+      obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (hseq_inf (Filter.Ici_mem_atTop M_top))
+      -- Pick `v ∈ Ioi ((N : ℝ) + 1)` with `s.sign * v ∉ S_m`!
+      have hfin_pre : ((fun r : ℝ => s.sign * r) ⁻¹' S_m).Finite :=
+        hSm_fin.preimage fun x _ y _ h => mul_left_cancel₀ (by cases s <;> simp [Side.sign]) h
+      obtain ⟨r, hrI, hrS⟩ := ((Set.Ioi_infinite ((N : ℝ) + 1)).diff hfin_pre).nonempty
+      have hr0 : 0 < r := lt_trans (by positivity) hrI
+      have hvr : s.sign * r ∈ s.ray := by
+        show 0 < s.sign * (s.sign * r); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hr0
+      obtain ⟨y, hy, -, hcy, hcum_eq⟩ := (hSm_h s (s.sign * r) hvr hrS).1 (hfresh _ hvr)
+      have hy_ge : M_top ≤ |y| := by
+        have hNr : s.sign * ((N : ℝ) + 1) ∈ s.ray := by
+          show 0 < s.sign * (s.sign * ((N : ℝ) + 1)); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; positivity
+        have hmo := (hgm.profile.2.2.2 s (s.sign * ((N : ℝ) + 1)) (s.sign * r) hNr hvr
+          (by rw [abs_mul, abs_mul, N14_1.abs_sign, one_mul, one_mul, abs_of_pos (by positivity), abs_of_pos hr0]; exact hrI)
+          (hfresh _ hNr)).2
+        rw [hcy] at hmo; simp only [value, realPt, pt, OnePoint.rec_coe, Complex.ofReal_re] at hmo
+        exact (hN N le_rfl).trans hmo.le
+      have hval_top : (p.wall s).val |y| = (p.wall s).top := by
+        unfold Wall.val Wall.top; congr 1
+        refine Finset.sum_congr rfl fun i _ => if_pos ?_
+        have hmem : (p.wall s).pos i ∈ ((p.wall s).steps.map Prod.fst).toFinset :=
+          List.mem_toFinset.2 (List.mem_map.2 ⟨_, List.get_mem _ i, rfl⟩)
+        have hle : (p.wall s).pos i ≤ M_top := by
+          dsimp [M_top]; rw [dif_pos ⟨_, hmem⟩]; linarith [Finset.le_max' _ _ hmem]
+        exact hle.trans hy_ge
+      have h1 : (c m).w.cum s 0 = -2 + (p.wall s).top := by
+        rw [← hcum_s_const |s.sign * r| (abs_nonneg _), hcum_eq, ambientWord_cum_side hp k s (abs_nonneg y), hval_top]
+      linarith [(hend s hreq).2]
+    -- Every `v ∈ s.ray` has `(c m).chart (realPt v) ∈ s.physicalRay` AND `(p.wall s).val |(value ((c m).chart (realPt v))).re| = 0`!
+    have hsRay_val0 : ∀ v ∈ s.ray, (c m).chart (realPt v) ∈ s.physicalRay ∧
+        (p.wall s).val |(value ((c m).chart (realPt v))).re| = 0 := by
+      intro v hv
+      obtain ⟨y, hy, hcy, _⟩ := hgm.profile.2.2.1 s v hv (hfresh v hv)
+      refine ⟨hcy.symm ▸ ⟨y, hy, rfl⟩, ?_⟩
+      have hval_off : ∀ w ∈ s.ray, w ∉ S_m → (p.wall s).val |(value ((c m).chart (realPt w))).re| = 0 := fun w hw hwS => by
+        obtain ⟨yw, -, -, hcw, hcum_eq⟩ := (hSm_h s w hw hwS).1 (hfresh w hw)
+        rw [hcw]; simp only [value, realPt, pt, OnePoint.rec_coe, Complex.ofReal_re]
+        have h1 := hcum_s_const |w| (abs_nonneg w)
+        have h2 := ambientWord_cum_side hp k s (abs_nonneg yw)
+        linarith
+      -- Right-continuity of `(p.wall s).val` at `|y|`!
+      have hy_re : |(value ((c m).chart (realPt v))).re| = |y| := by rw [hcy]; simp [value, realPt, pt]
+      rw [hy_re]
+      have hcont_y : ContinuousAt (fun r : ℝ => |(value ((c m).chart (realPt (s.sign * r)))).re|) |v| := by
+        have hv_eq : s.sign * |v| = v := by
+          cases s <;> simp [Side.ray, Side.sign] at hv ⊢ <;> [rw [abs_of_neg (by linarith)]; rw [abs_of_pos hv]] <;> linarith
+        have hne_p : (c m).chart (realPt (s.sign * |v|)) ≠ pole := by rw [hv_eq, hcy]; exact OnePoint.coe_ne_infty _
+        have hc_in : Continuous (fun r : ℝ => realPt (s.sign * r)) :=
+          OnePoint.continuous_coe.comp (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id))
+        have hc1 : ContinuousAt (fun r : ℝ => (c m).chart (realPt (s.sign * r))) |v| :=
+          ((hgm.live.continuous _ (N9_8.realPt_mem_closure_half _)).comp_continuousWithinAt hc_in.continuousWithinAt).continuousAt Filter.univ_mem
+        exact (continuous_abs.comp Complex.continuous_re).continuousAt.comp ((N1_1.continuousAt_value hne_p).comp hc1)
+      let M_gt : Finset ℝ := ((p.wall s).steps.map Prod.fst).toFinset.filter (|y| < ·)
+      obtain ⟨δ_y, hδy_pos, hδy_lt⟩ : ∃ δ_y > 0, ∀ i : (p.wall s).Idx, |y| < (p.wall s).pos i → |y| + δ_y < (p.wall s).pos i := by
+        by_cases hm : M_gt.Nonempty
+        · set b' := M_gt.min' hm
+          have hb' : |y| < b' := (Finset.mem_filter.1 (Finset.min'_mem M_gt hm)).2
+          refine ⟨(b' - |y|) / 2, by linarith, fun i hi => ?_⟩
+          have hle : b' ≤ (p.wall s).pos i := Finset.min'_le M_gt _
+            (Finset.mem_filter.2 ⟨List.mem_toFinset.2 (List.mem_map.2 ⟨_, List.get_mem _ _, rfl⟩), hi⟩)
+          linarith
+        · rw [Finset.not_nonempty_iff_eq_empty] at hm
+          refine ⟨1, one_pos, fun i hi => ?_⟩
+          have : (p.wall s).pos i ∈ M_gt :=
+            Finset.mem_filter.2 ⟨List.mem_toFinset.2 (List.mem_map.2 ⟨_, List.get_mem _ _, rfl⟩), hi⟩
+          rw [hm] at this; exact (Finset.notMem_empty _ this).elim
+      obtain ⟨ε, hε, hε_ball⟩ := Metric.eventually_nhds_iff.1 (hcont_y.tendsto
+        (isOpen_Ioo.mem_nhds (by rw [← hy_re]; exact ⟨by linarith, by linarith⟩)))
+      have hfin_pre : ((fun r : ℝ => s.sign * r) ⁻¹' S_m).Finite :=
+        hSm_fin.preimage fun x _ z _ h => mul_left_cancel₀ (by cases s <;> simp [Side.sign]) h
+      obtain ⟨r, hrIoo, hrS⟩ := ((Set.Ioo_infinite (show |v| < |v| + ε by linarith)).diff hfin_pre).nonempty
+      have hr_pos : 0 < r := lt_of_le_of_lt (abs_nonneg v) hrIoo.1
+      set w := s.sign * r
+      have hw_ray : w ∈ s.ray := by
+        show 0 < s.sign * (s.sign * r); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hr_pos
+      have hw_abs : |w| = r := by rw [abs_mul, N14_1.abs_sign, one_mul, abs_of_pos hr_pos]
+      have hlt_y : |y| < |(value ((c m).chart (realPt w))).re| := by
+        have hmo := (hgm.profile.2.2.2 s v w hv hw_ray (hw_abs.symm ▸ hrIoo.1) (hfresh v hv)).2
+        rwa [hy_re] at hmo
+      have hhi_y : |(value ((c m).chart (realPt w))).re| < |y| + δ_y :=
+        (hε_ball (by rw [Real.dist_eq, abs_of_pos (sub_pos.2 hrIoo.1)]; linarith [hrIoo.2])).2
+      have hval_eq : (p.wall s).val |y| = (p.wall s).val |(value ((c m).chart (realPt w))).re| := by
+        unfold Wall.val; congr 1
+        refine Finset.sum_congr rfl fun i _ => if_congr ⟨fun h1 => h1.trans hlt_y.le, fun h2 => ?_⟩ rfl rfl
+        by_contra hgt; push_neg at hgt; linarith [hδy_lt i hgt]
+      rw [hval_eq, hval_off w hw_ray hrS]
+    -- Build `S_all` and `B_U` for `connect` completion (even simpler than Branch B — `ψR` is linear!):
+    let ψR : ℝ → ℝ := fun x => a * x + s.opp.sign * b
+    have hψR_inj : Function.Injective ψR := fun x₁ x₂ heq =>
+      mul_left_cancel₀ ha0.ne' (add_right_cancel heq)
+    let S_all : Set ℝ := ψR ⁻¹' (insert 0 S_m) ∪ {0}
+    have hSall_fin : S_all.Finite := ((hSm_fin.insert 0).preimage hψR_inj.injOn).union (Set.finite_singleton 0)
+    let B_U : Set ℝ := (fun r : ℝ => s.sign * r) ⁻¹' S_all
+    have hBU_fin : B_U.Finite :=
+      hSall_fin.preimage fun x _ y _ h => mul_left_cancel₀ (by cases s <;> simp [Side.sign]) h
+    have hqU_eq_r : ∀ r : ℝ, q_U.chart (realPt (s.sign * r)) = (c m).chart (realPt (ψR (s.sign * r))) := fun r => by
+      have h1 := hchart_eq (N9_8.realPt_mem_closure_half (s.sign * r))
+      simpa [ψR, translate, dilation, atInfinity, OnePoint.map, realPt, pt, Complex.ofReal_add, Complex.ofReal_mul] using h1
+    have hψR_sign : ∀ r : ℝ, ψR (s.sign * r) = s.sign * (a * r - b) := fun r => by
+      have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+      simp only [ψR, hsign]; ring
+    have hgt_zero : ∀ r > b / a, physExposed s (p.wall s) U r = 0 := fun r hr => by
+      have hEv : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) ∈ s.physicalRay ∧
+          (p.wall s).val |(value (q_U.chart (realPt (s.sign * r')))).re| = 0 := by
+        filter_upwards [isOpen_Ioi.mem_nhds hr] with r' hr'
+        have hu'r : ψR (s.sign * r') ∈ s.ray := by
+          rw [hψR_sign r']; show 0 < s.sign * (s.sign * (a * r' - b))
+          rw [← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(div_lt_iff₀ ha0).1 hr']
+        rw [hqU_eq_r r']; exact hsRay_val0 _ hu'r
+      have hOrig : physOriginal s U r := hEv.mono fun _ h => h.1
+      simp [physExposed, hOrig, hEv.self_of_nhds.2]
+    have hlt_cases : ∀ r : ℝ, 0 < r → r < b / a → r ∉ B_U →
+        ∃ v ≤ (0 : ℝ), ∀ᶠ r' in 𝓝 r, physExposed s (p.wall s) U r' = v := fun r hr0 hrlt hrB => by
+      set u := ψR (s.sign * r)
+      have hu_ray : u ∈ s.opp.ray := by
+        have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+        rw [show u = s.sign * (a * r - b) from hψR_sign r]
+        show 0 < s.opp.sign * (s.sign * (a * r - b))
+        rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(lt_div_iff₀ ha0).1 hrlt]
+      have hu_nSm : u ∉ S_m := fun hm => hrB (Or.inl (Or.inr hm))
+      have hu_tr : (c m).chart (realPt u) ∈ (c m).past.trace := by
+        have htr_U : (c m).chart (realPt u) ∈ U.trace := by
+          rw [← hqU_eq_r r]
+          have hm : q_U.chart (realPt (s.sign * r)) ∈ bank q_U.chart q_U.side.opp :=
+            ⟨s.sign * r, by rw [hqU_s, Side.opp_opp]; show 0 < s.sign * (s.sign * r); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hr0, rfl⟩
+          rw [hqU.2.2.2.2.2.2.2.1] at hm
+          exact part_trace_subset_of U hqU.1 hqU.2.1.le hqU.2.2.1 (N14_1.openTrace_subset_trace _ hm)
+        rw [hU_tr] at htr_U
+        rcases htr_U with h1 | ⟨w, hw, hweq⟩
+        · exact h1
+        · rw [hray_tr] at hw
+          rcases hw with rfl | rfl | ⟨y, hy, rfl⟩
+          · exact hweq ▸ hgm.profile.2.1
+          · rw [hgm.live.infinity] at hweq; exact (N42_1LiveChart.finite_image hgm.live hgm.profile (by simp [Hbar]) hweq.symm).elim
+          · by_contra hfr_u
+            have huy := N42_1RayProfile.free_fiber hgm.profile hu_ray hfr_u (by simp [Hbar]) hweq
+            have huy' : y = u := Complex.ofReal_injective huy
+            rw [huy'] at hy; cases s <;> simp [Side.opp, Side.ray, Side.sign] at hy hu_ray <;> linarith
+      have hψ_tend : Tendsto (fun r' : ℝ => ψR (s.sign * r')) (𝓝 r) (𝓝 u) :=
+        ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousAt
+      rcases ((hSm_h s.opp u hu_ray hu_nSm).2 hu_tr).2 rfl with ⟨v, hv0, hEv, -⟩ | ⟨hNot, -⟩
+      · refine ⟨v, hv0, ?_⟩
+        have hEv' : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) ∈ s.physicalRay ∧
+            (p.wall s).val |(value (q_U.chart (realPt (s.sign * r')))).re| = v := by
+          filter_upwards [hψ_tend.eventually hEv] with r' hr'
+          rwa [hqU_eq_r r']
+        filter_upwards [hEv'.eventually_nhds] with r' hr'
+        have hOrig : physOriginal s U r' := hr'.mono fun _ h => h.1
+        simp [physExposed, hOrig, hr'.self_of_nhds.2]
+      · refine ⟨0, le_rfl, ?_⟩
+        filter_upwards [hψ_tend.eventually hNot] with r' hr'
+        have hnot_orig : ¬ physOriginal s U r' := fun hOrig => by
+          apply hr'
+          have hinv_t : Tendsto (fun u' : ℝ => s.sign * ((u' - s.opp.sign * b) / a)) (𝓝 (ψR (s.sign * r'))) (𝓝 r') := by
+            have hval : s.sign * ((ψR (s.sign * r') - s.opp.sign * b) / a) = r' := by
+              dsimp [ψR]; rw [add_sub_cancel_right, mul_div_cancel_left₀ _ ha0.ne', ← mul_assoc, N4_5G.sign_sq, one_mul]
+            rw [← hval]
+            exact (continuous_const.mul ((continuous_id.sub continuous_const).div_const a)).continuousAt
+          filter_upwards [hinv_t.eventually hOrig] with u' hu'
+          have h1 := hqU_eq_r (s.sign * ((u' - s.opp.sign * b) / a))
+          have h2 : s.sign * (s.sign * ((u' - s.opp.sign * b) / a)) = (u' - s.opp.sign * b) / a := by
+            rw [← mul_assoc, N4_5G.sign_sq, one_mul]
+          have h3 : ψR ((u' - s.opp.sign * b) / a) = u' := by
+            dsimp [ψR]; rw [mul_div_cancel₀ _ ha0.ne', sub_add_cancel]
+          rw [h2, h3] at h1; rwa [← h1]
+        simp [physExposed, hnot_orig]
+    have hloc_exp : (∀ r ∈ Ioi (0 : ℝ) \ B_U, ∀ᶠ r' in 𝓝 r, physExposed s (p.wall s) U r' = physExposed s (p.wall s) U r) ∧
+        (∀ r ∈ Ioi (0 : ℝ) \ B_U, physExposed s (p.wall s) U r ≤ 0) ∧
+        (∀ᶠ r in 𝓝[>] (0 : ℝ), physExposed s (p.wall s) U r = 0) ∧
+        (∀ᶠ r in atTop, physExposed s (p.wall s) U r = 0) := by
+      refine ⟨fun r ⟨hr0, hrB⟩ => ?_, fun r ⟨hr0, hrB⟩ => ?_, ?_, Filter.eventually_atTop.2 ⟨b / a + 1, fun r hr => hgt_zero r (by linarith)⟩⟩
+      · have hr_ne : r ≠ b / a := fun heq => hrB (Or.inl (Or.inl (by
+          rw [hψR_sign, heq, mul_div_cancel₀ _ ha0.ne', sub_self, mul_zero])))
+        rcases lt_or_gt_of_ne hr_ne with hlt | hgt
+        · obtain ⟨v, -, hEv⟩ := hlt_cases r hr0 hlt hrB
+          exact hEv.mono fun _ h => h.trans hEv.self_of_nhds.symm
+        · filter_upwards [isOpen_Ioi.mem_nhds hgt] with r' hr'
+          rw [hgt_zero r' hr', hgt_zero r hgt]
+      · have hr_ne : r ≠ b / a := fun heq => hrB (Or.inl (Or.inl (by
+          rw [hψR_sign, heq, mul_div_cancel₀ _ ha0.ne', sub_self, mul_zero])))
+        rcases lt_or_gt_of_ne hr_ne with hlt | hgt
+        · obtain ⟨v, hv0, hEv⟩ := hlt_cases r hr0 hlt hrB; rwa [hEv.self_of_nhds]
+        · rw [hgt_zero r hgt]
+      · rcases hb0.eq_or_lt with rfl | hb_pos
+        · exact eventually_nhdsWithin_of_forall fun r hr => hgt_zero r (by simpa using hr)
+        · have hsb_ray : s.opp.sign * b ∈ s.opp.ray := by
+            show 0 < s.opp.sign * (s.opp.sign * b); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hb_pos
+          have hsb_0 : (c m).chart (realPt (s.opp.sign * b)) = pt 0 := by
+            have h0 := hchart_eq N6_6.pt_zero_mem_closure_half
+            have hsp := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
+              (fun hm' => Set.disjoint_left.1 hUopp hm' (by show 0 < s.opp.sign * s.opp.sign; rw [N4_5G.sign_sq]; norm_num)))
+            rw [(ChartChoice.ends_of_spec hsp hUs hUh.1 hUh.2.1 hUh.2.2).1] at h0
+            simpa [translate, dilation, atInfinity, OnePoint.map, pt, realPt] using h0.symm
+          obtain ⟨δ_y, hδy, hnear_y⟩ := hgm.nearOriginZero (s.opp.sign * b) hsb_ray hsb_0
+          have hε' : 0 < min (δ_y / a) (b / a) := lt_min (div_pos hδy ha0) (div_pos hb_pos ha0)
+          rw [eventually_nhdsWithin_iff]
+          filter_upwards [isOpen_Ioo.mem_nhds (show (0 : ℝ) ∈ Ioo (-min (δ_y / a) (b / a)) (min (δ_y / a) (b / a)) by exact ⟨by linarith, hε'⟩)]
+            with r hr hrpos
+          have hr_lt : r < b / a := hr.2.trans_le (min_le_right _ _)
+          have hr_d : a * r < δ_y := (lt_div_iff₀ ha0).1 (hr.2.trans_le (min_le_left _ _))
+          have hu_ray : ψR (s.sign * r) ∈ s.opp.ray := by
+            have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+            rw [hψR_sign r]; show 0 < s.opp.sign * (s.sign * (a * r - b))
+            rw [hsign, neg_mul, ← mul_assoc, N4_5G.sign_sq, one_mul]; nlinarith [(lt_div_iff₀ ha0).1 hr_lt]
+          have habs_sb : |s.opp.sign * b| = b := by rw [abs_mul, N14_1.abs_sign, one_mul, abs_of_pos hb_pos]
+          have habs_u : |ψR (s.sign * r)| = b - a * r := by
+            rw [hψR_sign r, abs_mul, N14_1.abs_sign, one_mul, abs_of_neg (by nlinarith [(lt_div_iff₀ ha0).1 hr_lt])]; ring
+          have hψ_t : Tendsto (fun r' : ℝ => ψR (s.sign * r')) (𝓝 r) (𝓝 (ψR (s.sign * r))) :=
+            ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousAt
+          rcases hnear_y (ψR (s.sign * r)) hu_ray (by rw [habs_u, habs_sb]; nlinarith) (by rw [habs_u, habs_sb]; linarith) with hEv | hNot
+          · have hEv' : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) ∈ s.physicalRay ∧
+                (p.wall s).val |(value (q_U.chart (realPt (s.sign * r')))).re| = 0 :=
+              (hψ_t.eventually hEv).mono fun r' hr' => by rwa [hqU_eq_r r']
+            have hOrig : physOriginal s U r := hEv'.mono fun _ h => h.1
+            simp [physExposed, hOrig, hEv'.self_of_nhds.2]
+          · have hnot_orig : ¬ physOriginal s U r := fun hOrig => by
+              apply hNot.self_of_nhds
+              have hinv_t : Tendsto (fun u' : ℝ => s.sign * ((u' - s.opp.sign * b) / a)) (𝓝 (ψR (s.sign * r))) (𝓝 r) := by
+                have hval : s.sign * ((ψR (s.sign * r) - s.opp.sign * b) / a) = r := by
+                  dsimp [ψR]; rw [add_sub_cancel_right, mul_div_cancel_left₀ _ ha0.ne', ← mul_assoc, N4_5G.sign_sq, one_mul]
+                rw [← hval]
+                exact (continuous_const.mul ((continuous_id.sub continuous_const).div_const a)).continuousAt
+              filter_upwards [hinv_t.eventually hOrig] with u' hu'
+              have h1 := hqU_eq_r (s.sign * ((u' - s.opp.sign * b) / a))
+              have h2 : s.sign * (s.sign * ((u' - s.opp.sign * b) / a)) = (u' - s.opp.sign * b) / a := by
+                rw [← mul_assoc, N4_5G.sign_sq, one_mul]
+              have h3 : ψR ((u' - s.opp.sign * b) / a) = u' := by
+                dsimp [ψR]; rw [mul_div_cancel₀ _ ha0.ne', sub_add_cancel]
+              rw [h2, h3] at h1; rwa [← h1]
+            simp [physExposed, hnot_orig]
+    obtain ⟨u₀, hu₀v, hu₀d, hu₀ae, hu₀np, hu₀end⟩ :=
+      exists_wall_of_locally_constant_off_finite hBU_fin hloc_exp.1 hloc_exp.2.1 hloc_exp.2.2.1 hloc_exp.2.2.2
+    have hdesc : physDescribes s (p.wall s) U u_rem := Classical.epsilon_spec ⟨u₀, hu₀v, hu₀d, hu₀ae⟩
+    have hu_eq_u₀ : u_rem = u₀ := wall_eq_of_ae_val hdesc.1 hu₀v hdesc.2.1 hu₀d (by
+      filter_upwards [hdesc.2.2, hu₀ae] with r h1 h2; exact h1.trans h2.symm)
+    have hunp : ∀ x : ℝ, 0 ≤ x → u_rem.val x ≤ 0 := hu_eq_u₀ ▸ hu₀np
+    have huend : u_rem.endsOK := hu_eq_u₀ ▸ hu₀end
+    have hafter_v : (p.afterUp s q_U u_rem).valid :=
+      Profile.afterUp_valid hp hdesc.1 hUs hUh hUopp hqU hqU_s
+    have hafter_end : (p.afterUp s q_U u_rem).endsOK :=
+      Profile.afterUp_endsOK hp hend huend hUs hUh hUopp hqU hqU_s
+    let S_bd : Set ℝ := ((p.afterUp s q_U u_rem).actual k).marks ∪ S_all
+    have hSbd_fin : S_bd.Finite := (N4_1.marks_finite _).union hSall_fin
+    have hbd_eq : ∀ x ∉ S_bd, ((p.afterUp s q_U u_rem).actual k).heights k x =
+        (c m).w.heights k (a * x + s.opp.sign * b) + s.sign * (2 * lp k) := by
+      intro x hxS
+      have hxm : x ∉ ((p.afterUp s q_U u_rem).actual k).marks := fun hm => hxS (Or.inl hm)
+      have hx0 : x ≠ 0 := fun h0 => hxS (Or.inr (Or.inr h0))
+      have hafter_ord : ((p.afterUp s q_U u_rem).actual k).ordered := Profile.wordFor_ordered hafter_v k _
+      have hu_nSm : ψR x ∉ S_m := fun hm => hxS (Or.inr (Or.inl (Or.inr hm)))
+      have hu_nm : ψR x ∉ (c m).w.marks := fun hm => hu_nSm (hSm_marks hm)
+      have hu_ne0 : ψR x ≠ 0 := fun h0 => hxS (Or.inr (Or.inl (Or.inl h0)))
+      rcases N42_1HeightInvariant.exists_side_ray hx0 with ⟨t, ht⟩
+      by_cases hts : t = s
+      · subst hts
+        set r := |x|
+        have hr0 : 0 < r := abs_pos.2 hx0
+        have hx_sr : x = s.sign * r := by
+          cases s <;> simp [Side.ray, Side.sign] at ht ⊢ <;> [rw [abs_of_neg (by linarith)]; rw [abs_of_pos ht]] <;> linarith
+        have hrB : r ∉ B_U := fun hm => hxS (Or.inr (by rwa [← hx_sr] at hm))
+        have hact_h : ((p.afterUp s q_U u_rem).actual k).heights k x =
+            s.sign * lam k * (1 + avoid k + u_rem.val r) := by
+          rw [N42_1ConnectorRead.heights_side hafter_ord k ht hxm,
+              Profile.actual_cum_required hafter_v k ((Profile.afterUp_required_iff p s q_U u_rem s).2 hreq) hr0.le,
+              Profile.afterUp_wall_self]
+          ring
+        have hu_r_eq : u_rem.val r = physExposed s (p.wall s) U r := by
+          have hr_nm : r ∉ (u_rem.steps.map Prod.fst).toFinset := fun hm => by
+            obtain ⟨q, hqm, hqr⟩ := List.mem_map.1 (List.mem_toFinset.1 hm)
+            obtain ⟨i, hi⟩ := List.mem_iff_get.1 hqm
+            have hpos_i : u_rem.pos i = r := by simpa [Wall.pos, hi] using hqr
+            have hmem_m : x ∈ ((p.afterUp s q_U u_rem).actual k).marks := by
+              rw [hx_sr, ← hpos_i]
+              have hreq' : (p.afterUp s q_U u_rem).required s := (Profile.afterUp_required_iff _ _ _ _ _).2 hreq
+              unfold Profile.actual Profile.wordFor Word.marks InteractingSLE.forceJumpSet Profile.wallWeights
+              cases hs : s with
+              | left =>
+                refine Or.inr (Or.inl ?_)
+                have hmem_l : (Side.left.sign * u_rem.pos i, _) ∈ ((p.afterUp s q_U u_rem).actual k).left := by
+                  simp [Profile.actual, Profile.wordFor, Profile.wallWeights, hs, hreq', Profile.afterUp_wall_self, Wall.marks, Wall.change]
+                  right; exact ⟨(u_rem.pos i, u_rem.diff i), by simpa [Wall.pos, Wall.diff] using List.get_mem _ i, rfl⟩
+                obtain ⟨j, hj⟩ := List.mem_iff_get.1 hmem_l
+                exact ⟨j, by simpa [Word.xL] using congrArg Prod.fst hj⟩
+              | right =>
+                refine Or.inr (Or.inr ?_)
+                have hmem_r : (Side.right.sign * u_rem.pos i, _) ∈ ((p.afterUp s q_U u_rem).actual k).right := by
+                  simp [Profile.actual, Profile.wordFor, Profile.wallWeights, hs, hreq', Profile.afterUp_wall_self, Wall.marks, Wall.change]
+                  right; exact ⟨(u_rem.pos i, u_rem.diff i), by simpa [Wall.pos, Wall.diff] using List.get_mem _ i, rfl⟩
+                obtain ⟨j, hj⟩ := List.mem_iff_get.1 hmem_r
+                exact ⟨j, by simpa [Word.xR] using congrArg Prod.fst hj⟩
+            exact hxm hmem_m
+          have hloc_u : ∀ᶠ r' in 𝓝 r, u_rem.val r' = u_rem.val r := by
+            have hdist_pos : ∃ δ > 0, ∀ i : u_rem.Idx, δ < |u_rem.pos i - r| := by
+              by_cases hne : Nonempty u_rem.Idx
+              · haveI := hne
+                obtain ⟨i₀, -, hi₀⟩ := Finset.exists_min_image Finset.univ (fun i : u_rem.Idx => |u_rem.pos i - r|) Finset.univ_nonempty
+                have hpos0 : 0 < |u_rem.pos i₀ - r| := abs_pos.2 (sub_ne_zero.2 fun heq => hr_nm
+                  (List.mem_toFinset.2 (List.mem_map.2 ⟨_, List.get_mem _ i₀, heq⟩)))
+                exact ⟨|u_rem.pos i₀ - r| / 2, by linarith, fun i => by linarith [hi₀ i (Finset.mem_univ i)]⟩
+              · exact ⟨1, one_pos, fun i => (hne ⟨i⟩).elim⟩
+            obtain ⟨δ, hδ, hδ_lt⟩ := hdist_pos
+            filter_upwards [isOpen_Ioo.mem_nhds (show r ∈ Ioo (r - δ) (r + δ) by exact ⟨by linarith, by linarith⟩)] with r' hr'
+            unfold Wall.val; congr 1
+            refine Finset.sum_congr rfl fun i _ => if_congr ?_ rfl rfl
+            have hne := hδ_lt i
+            rcases lt_or_gt_of_ne (sub_ne_zero.1 (abs_pos.1 (lt_trans hδ hne))) with h1 | h2
+            · rw [abs_of_neg (sub_neg.2 h1)] at hne; exact ⟨fun _ => h1.le, fun _ => by linarith [hr'.1]⟩
+            · rw [abs_of_pos (sub_pos.2 h2)] at hne; exact ⟨fun h => by linarith [hr'.2], fun h => by linarith⟩
+          obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 ((hloc_u.and (hloc_exp.1 r ⟨hr0, hrB⟩)).and (isOpen_Ioi.mem_nhds hr0))
+          have hpos_vol : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioo (max 0 (r - ε)) (r + ε)) := by
+            rw [Measure.restrict_apply measurableSet_Ioo]
+            exact lt_of_lt_of_le (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.2 (by linarith [max_lt hr0 (show r - ε < r by linarith)]))
+              (measure_mono fun y hy => ⟨hy, lt_of_le_of_lt (le_max_left _ _) hy.1⟩)
+          have hnonnull : ∃ r' ∈ Ioo (max 0 (r - ε)) (r + ε), u_rem.val r' = physExposed s (p.wall s) U r' := by
+            by_contra hall; push_neg at hall
+            exact hpos_vol.ne' (measure_mono_null (fun y hy => hall y hy) hdesc.2.2)
+          obtain ⟨r', hr', heq'⟩ := hnonnull
+          have hd' : dist r' r < ε := by
+            rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hr'.1, hr'.2, le_max_right (0 : ℝ) (r - ε)]
+          rw [← (hball hd').1.1, heq', (hball hd').1.2]
+        rw [hact_h, hu_r_eq]
+        rcases N42_1HeightInvariant.exists_side_ray hu_ne0 with ⟨d', hd'⟩
+        by_cases hd's : d' = s
+        · -- `ψR x ∈ s.ray`: `r > b / a`, `physExposed = 0`, and `(c m).w.cum s |ψR x| = -2`!
+          have hr_gt : b / a < r := by
+            rw [hx_sr, hψR_sign] at hd'; rw [hd's] at hd'
+            have h1 : 0 < a * r - b := by
+              have : 0 < s.sign * (s.sign * (a * r - b)) := hd'
+              rwa [← mul_assoc, N4_5G.sign_sq, one_mul] at this
+            exact (div_lt_iff₀ ha0).2 (by linarith)
+          rw [hgt_zero r hr_gt, add_zero, N42_1ConnectorRead.heights_side hwo k (hd's ▸ hd') hu_nm,
+              hcum_s_const _ (abs_nonneg _), htop0]
+          have hopp_eq : s.sign * lam k * (1 + (-2)) = s.opp.sign * lam k := by
+            have hsign : s.opp.sign = -s.sign := by cases s <;> simp [Side.opp, Side.sign]
+            rw [hsign]; ring
+          rw [hopp_eq]; exact (flank_height_shift_eq k hk.1 s).symm
+        · -- `ψR x ∈ s.opp.ray`: `(c m).chart (realPt (ψR x)) ∈ (c m).past.trace`, match `hSm_h`!
+          have hu_opp : ψR x ∈ s.opp.ray := by
+            have : d' = s.opp := by cases s <;> cases d' <;> simp_all [Side.opp]
+            exact this ▸ hd'
+          have hu_tr : (c m).chart (realPt (ψR x)) ∈ (c m).past.trace := by
+            have htr_U : (c m).chart (realPt (ψR x)) ∈ U.trace := by
+              rw [← (hx_sr ▸ hqU_eq_r r)]
+              have hm : q_U.chart (realPt x) ∈ bank q_U.chart q_U.side.opp := ⟨x, by rw [hqU_s, Side.opp_opp]; exact ht, rfl⟩
+              rw [hqU.2.2.2.2.2.2.2.1] at hm
+              exact part_trace_subset_of U hqU.1 hqU.2.1.le hqU.2.2.1 (N14_1.openTrace_subset_trace _ hm)
+            rw [hU_tr] at htr_U
+            rcases htr_U with h1 | ⟨w, hw, hweq⟩
+            · exact h1
+            · rw [hray_tr] at hw
+              rcases hw with rfl | rfl | ⟨y, hy, rfl⟩
+              · exact hweq ▸ hgm.profile.2.1
+              · rw [hgm.live.infinity] at hweq; exact (N42_1LiveChart.finite_image hgm.live hgm.profile (by simp [Hbar]) hweq.symm).elim
+              · by_contra hfr_u
+                have huy := Complex.ofReal_injective (N42_1RayProfile.free_fiber hgm.profile hu_opp hfr_u (by simp [Hbar]) hweq)
+                rw [huy] at hy; cases s <;> simp [Side.opp, Side.ray, Side.sign] at hy hu_opp <;> linarith
+          rcases ((hSm_h s.opp (ψR x) hu_opp hu_nSm).2 hu_tr).2 rfl with ⟨v, -, hEv, hval⟩ | ⟨hNot, hval⟩
+          · have hψ_t : Tendsto (fun r' : ℝ => ψR (s.sign * r')) (𝓝 r) (𝓝 (ψR x)) := by
+              rw [hx_sr]; exact ((continuous_const.mul (continuous_const.mul continuous_id)).add continuous_const).continuousAt
+            have hEv' : ∀ᶠ r' in 𝓝 r, q_U.chart (realPt (s.sign * r')) ∈ s.physicalRay ∧
+                (p.wall s).val |(value (q_U.chart (realPt (s.sign * r')))).re| = v :=
+              (hψ_t.eventually hEv).mono fun r' hr' => by rwa [hqU_eq_r r']
+            have hOrig : physOriginal s U r := hEv'.mono fun _ h => h.1
+            simp only [physExposed, hOrig, ↓reduceIte, hEv'.self_of_nhds.2]
+            exact hval.symm
+          · have hnot_orig : ¬ physOriginal s U r := fun hOrig => by
+              apply hNot.self_of_nhds
+              have hinv_t : Tendsto (fun u' : ℝ => s.sign * ((u' - s.opp.sign * b) / a)) (𝓝 (ψR x)) (𝓝 r) := by
+                have hval_r : s.sign * ((ψR x - s.opp.sign * b) / a) = r := by
+                  rw [hx_sr]; dsimp [ψR]
+                  rw [add_sub_cancel_right, mul_div_cancel_left₀ _ ha0.ne', ← mul_assoc, N4_5G.sign_sq, one_mul]
+                rw [← hval_r]
+                exact (continuous_const.mul ((continuous_id.sub continuous_const).div_const a)).continuousAt
+              filter_upwards [hinv_t.eventually hOrig] with u' hu'
+              have h1 := hqU_eq_r (s.sign * ((u' - s.opp.sign * b) / a))
+              have h2 : s.sign * (s.sign * ((u' - s.opp.sign * b) / a)) = (u' - s.opp.sign * b) / a := by
+                rw [← mul_assoc, N4_5G.sign_sq, one_mul]
+              have h3 : ψR ((u' - s.opp.sign * b) / a) = u' := by
+                dsimp [ψR]; rw [mul_div_cancel₀ _ ha0.ne', sub_add_cancel]
+              rw [h2, h3] at h1; rwa [← h1]
+            simp only [physExposed, hnot_orig, ↓reduceIte, add_zero]
+            exact hval.symm
+      · -- `x ∈ s.opp.ray`: free original boundary point on `s.opp.ray`!
+        have hto : t = s.opp := by cases s <;> cases t <;> simp_all [Side.opp]
+        subst hto
+        have hu_opp : ψR x ∈ s.opp.ray := by
+          show 0 < s.opp.sign * (a * x + s.opp.sign * b)
+          rw [mul_add, mul_left_comm, ← mul_assoc, N4_5G.sign_sq, one_mul]
+          nlinarith [mul_pos ha0 ht]
+        have hu_fr : (c m).chart (realPt (ψR x)) ∉ (c m).past.trace := by
+          have hq_base : q_U.chart (realPt x) ∈ q_U.base := ⟨x, hqU_s.symm ▸ ht, rfl⟩
+          intro htr
+          have h1 : q_U.chart (realPt x) = (c m).chart (realPt (ψR x)) := by
+            have h0 := hchart_eq (N9_8.realPt_mem_closure_half x)
+            simpa [ψR, translate, dilation, atInfinity, OnePoint.map, realPt, pt, Complex.ofReal_add, Complex.ofReal_mul] using h0
+          exact Set.disjoint_left.1 hqU.2.2.2.2.2.2.1 hq_base (h1.symm ▸ (hU_tr.symm ▸ Or.inl htr))
+        obtain ⟨z, hz_ray, hz_nm, hcz, hcum_z⟩ := (hSm_h s.opp (ψR x) hu_opp hu_nSm).1 hu_fr
+        have hqz : q_U.atReal x = z := by
+          unfold Pocket.atReal
+          have h0 := hchart_eq (N9_8.realPt_mem_closure_half x)
+          have h1 : q_U.chart (realPt x) = realPt z := by
+            simpa [ψR, translate, dilation, atInfinity, OnePoint.map, realPt, pt, Complex.ofReal_add, Complex.ofReal_mul, hcz] using h0
+          rw [h1]; simp [value, realPt, pt]
+        have hcm_h : (c m).w.heights k (ψR x) = (ambientWord p k s).heights k z := by
+          rw [N42_1ConnectorRead.heights_side hwo k hu_opp hu_nm,
+              N42_1ConnectorRead.heights_side (ambientWord_ordered hp k s) k hz_ray hz_nm, hcum_z]
+        have hz_nm_act : z ∉ (p.actual k).marks := fun hm => hz_nm ((ambientWord_marks_eq_of_req k hreq) ▸ hm)
+        rw [hcm_h, ambientWord_heights_eq_shifted hp hk.1 s hz_nm_act, sub_add_cancel]
+        rw [N42_1ConnectorRead.heights_side hafter_ord k ht hxm,
+            N42_1ConnectorRead.heights_side (Profile.wordFor_ordered hp k _) k hz_ray hz_nm_act]
+        congr 1; congr 1
+        by_cases hreq_opp : p.required s.opp
+        · rw [Profile.actual_cum_required hafter_v k ((Profile.afterUp_required_iff _ _ _ _ _).2 hreq_opp) (abs_nonneg x),
+              Profile.actual_cum_required hp k hreq_opp (abs_nonneg z),
+              Profile.afterUp_wall_opp, if_pos hreq_opp,
+              (inSide_valid_and_val hUs hUh hUopp hqU hqU_s (hp.1 s.opp)).2 |x| (abs_nonneg x)]
+          have hxs : s.opp.sign * |x| = x := by
+            cases s <;> simp [Side.opp, Side.ray, Side.sign] at ht ⊢ <;> [rw [abs_of_pos ht]; rw [abs_of_neg (by linarith)]] <;> linarith
+          rw [hxs, hqz]
+        · rw [Profile.actual_cum_free k (by rwa [Profile.afterUp_required_iff]) (abs_nonneg x),
+              Profile.actual_cum_free k hreq_opp (abs_nonneg z)]
+          rfl
+    exact ⟨hUs, hUh, hUopp, hqU, hqU_s, hqU_b, hdesc, hunp, huend, hafter_v, hafter_end,
+      fun _ => ⟨a, b, ha0, hb0, hchart_eq, hinPocket_eq, S_bd, hSbd_fin, fun x hx => Or.inl hx, hbd_eq⟩,
+      fun hr => (hrdy hr).elim⟩
 
 end IGBlueprint.Lib.N7_4
+
 
 
 

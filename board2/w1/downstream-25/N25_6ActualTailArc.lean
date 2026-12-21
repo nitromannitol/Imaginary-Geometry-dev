@@ -1,7 +1,7 @@
 import IGBlueprint.Lib.N25_6TailArc
 import IGBlueprint.Lib.N25_6ExteriorTail
 import IGBlueprint.Lib.N25_6ReciprocalTail
-import IGBlueprint.Lib.N30_1SelectedCut
+import IGBlueprint.Lib.N30_2AroundBase
 
 set_option autoImplicit false
 noncomputable section
@@ -9,6 +9,15 @@ open Set Filter Topology Metric Complex
 open scoped NNReal Real
 namespace IGBlueprint.Lib.N25_6
 open IGBlueprint IGBlueprint.Lib N21_3 N22_1 N30_1
+
+/-- The centered window is the exact translated original domain. -/
+theorem mem_centered_window {U : Window} {z w : ℂ} :
+    w∈points (around U z) ↔ w+z∈points U := by
+  by_cases hU : U=⊤
+  · subst U
+    simp [around,points]
+  · rw [N30_2Around.points_around hU z]
+    rfl
 
 /-- At a live cut the physical old compact trace is strictly interior to
 the original domain. Its centered half-plane location and compactness
@@ -34,7 +43,7 @@ theorem actual_front_clearance {z : ℂ} (hz : z∈H) {γ : Ray} {s : ℝ}
   · have htLive : Ray.live (around hWin z) γ t := by
       obtain ⟨n,hn⟩:=hs;exact ⟨n,ht.trans hn⟩
     have hp := live_point_mem hEx hC hAd htLive
-    have hp' := N30_1.mem_around_iff.1 hp
+    have hp' := mem_centered_window.1 hp
     have he := atPoint_past_eq hEx hC hAd hs ht
     change (Ray.atClock (around hWin z) γ t).η t+z∈H at hp'
     change e.η t+z=(Ray.atClock (around hWin z) γ t).η t+z at he
@@ -107,7 +116,7 @@ theorem actual_fresh_centered_arc {z : ℂ} (hz : z∈H) {γ : Ray} {s x : ℝ}
   have hl (u:ℝ) (hu:u∈Ico 0 1) : f u∈{t | s≤t∧Ray.live (around hWin z) γ t} := by
     rw [←hf];exact mem_image_of_mem _ hu
   have hH (t:ℝ) (ht:Ray.live (around hWin z) γ t) : Ray.atPoint hWin z γ t∈H :=
-    N30_1.mem_around_iff.1 (live_point_mem hEx hC hAd ht)
+    mem_centered_window.1 (live_point_mem hEx hC hAd ht)
   have hNo (t:ℝ) (ht:Ray.live (around hWin z) γ t) : Ray.atPoint hWin z γ t≠(x:ℂ) := by
     intro he
     have hh := hH t ht

@@ -189,3 +189,16 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.ray_cap_step_ae
 #print axioms IGBlueprint.Lib.N27_1.ae_maximal_of_exit
 #print axioms IGBlueprint.Lib.N27_1.ray_cap_step_maximal
+#print axioms IGBlueprint.Lib.N27_1.capacity_eq_of_reciprocalDisk
+#print axioms IGBlueprint.Lib.N27_1.hullCapacity_eq
+#print axioms IGBlueprint.Lib.N27_1.hullChart_eq
+#print axioms IGBlueprint.Lib.N27_1.exists_hull_chart
+#print axioms IGBlueprint.Lib.N27_1.measurable_curveDriver
+#print axioms IGBlueprint.Lib.N27_1.measurable_curveHull
+#print axioms IGBlueprint.Lib.N27_1.coe_curveHull
+#print axioms IGBlueprint.Lib.N27_1.exists_prefix_chart_read
+#print axioms IGBlueprint.Lib.N27_1.curveHull_prefixTo
+#print axioms IGBlueprint.Lib.N27_1.launch41_of
+#print axioms IGBlueprint.Lib.N27_1.markovInt_all
+#print axioms IGBlueprint.Lib.N27_1.exists_restart_graph
+#print axioms IGBlueprint.Lib.N27_1.exists_restart_graphs

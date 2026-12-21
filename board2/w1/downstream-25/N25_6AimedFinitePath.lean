@@ -6,7 +6,7 @@ noncomputable section
 open Set Filter Topology Complex
 open scoped unitInterval
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib QuantumZipper InteractingSLE N6_3OpeningMobius
+open IGBlueprint IGBlueprint.Lib QuantumZipper InteractingSLE
 
 /-- The true finite coordinate of an arbitrary fresh crossing is
 continuous up to both endpoints. At launch the specified access is

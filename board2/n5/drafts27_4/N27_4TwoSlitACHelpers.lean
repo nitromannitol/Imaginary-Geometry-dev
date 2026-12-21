@@ -1,6 +1,11 @@
 import IGBlueprint.S27Order
 import IGBlueprint.S05
 import IGBlueprint.Lib.N4_1Pull
+import IGBlueprint.Lib.N4_1Seg
+import IGBlueprint.Lib.N4_1PairedSealedGeometry
+import IGBlueprint.Lib.N4_1LaunchFilledCap
+import IGBlueprint.Lib.N15_6
+import IGBlueprint.Lib.N29_3R
 import IGBlueprint.Lib.N1_1Cond
 import IGBlueprint.Lib.N5_3MarkedPasted
 import IGBlueprint.Lib.N4_5ZN
@@ -21,6 +26,7 @@ import IGBlueprint.Lib.N27_4FiberIdent
 import QuantumZipper.Proofs.Complex.BasicsUnivalent
 import QuantumZipper.Proofs.Zipper.FieldLawler3Refl
 import InteractingSLE.Spec.Sobolev.ThinRange
+import InteractingSLE.Spec.Sec7.SideHeightGeom
 
 /-!
 # Node 27.4, part 53a: exact helper lemmas for unconditioned two-slit corridor mixture `≪`
@@ -1063,12 +1069,12 @@ theorem ae_stage_simple_interior {k : ℝ} (hk : flowing k) {w : Word} (hw : w.l
       a.path.Simple ∧ halfChord a.path ∧ MapsTo a.path.run (Ioo 0 1) half := by
     have hch : (stageLaw k w).map Stage.path = chordal k w := rfl
     have hint : ∀ᵐ a ∂stageLaw k w, a.path.Simple ∧ halfChord a.path ∧ MapsTo a.path.run (Ioo 0 1) half :=
-      ae_of_ae_map (N11_2.measurable_path).aemeasurable (hch.symm ▸ ae_interior_chord hk hw hconst)
+      ae_of_ae_map (PathMeasurable.aemeasurable_path hk.1 hw.1) (hch.symm ▸ ae_interior_chord hk hw hconst)
     obtain ⟨e, X, h, ⟨hXm, ⟨F, B, hP, hC, hG⟩, hgood⟩, -, hlaw⟩ := N4_1.coupled_spec hk.1 hw.1
     have hlawX : e.law.map X = stageLaw k w := by
       have := congrArg (Measure.map Prod.fst) hlaw
       rw [Measure.map_map measurable_fst (hXm.prodMk hC.2.1)] at this
-      simpa only [Function.comp_def, N4_1.coupled_fst' hk.1 hw.1] using this
+      simpa only [Function.comp_def, N15_6.coupled_fst hk.1 hw.1] using this
     have hgood_sl : ∀ᵐ a ∂stageLaw k w, a.generated ∧ Continuous a.W ∧ a.W 0 = 0 ∧ a.life = ⊤ := by
       rw [← hlawX]
       exact AeFactor.ae_map_of_ae hXm (hgood.mono fun ω hω =>
@@ -1197,7 +1203,7 @@ theorem tip_coord_eq_W {a : Stage} {s : ℝ≥0} {w₀ : ℝ}
   have hW0 : W 0 = 0 := by simp [W, h0a]
   have h0_eta : a.η 0 = 0 := by have := hga.1.2.1; rw [h0a] at this; exact this
   have hfh : QuantumZipper.fwdHull W (s : ℝ) = Restart.fillH (a.track s) :=
-    N29_3.fwdHull_eq_fillH hga hWa h0a s
+    InteractingSLE.Sec7.SideHeightGeom.fwdHull_eq_fillH_of_isGeneratingTrace hga.1 (hla ▸ ENNReal.coe_lt_top)
   have hA : ConformalImage.IsHPHull (Restart.fillH (a.track s)) := N29_3.isHPHull hga.1.1 h0_eta s
   have hmap_fwd := QuantumZipper.isMapOut_fwdMap hWc hW0 s.coe_nonneg
   rw [hfh] at hmap_fwd
@@ -1370,14 +1376,14 @@ theorem coordField_congr_restrict {U V : Window} {f₁ f₂ : ℂ → ℂ} {a₁
         intro φ
         let W := N4_1.imgWin V f₂ hd hi
         let hb := N4_1.bij_imgWin hd hi
-        let ψ : Test U := N25_2.testIncl W U (SupercriticalConformalCovariance.ZBConformal.confPushTest hb φ)
+        let ψ : Test U := InteractingSLE.GFF.testIncl W U (SupercriticalConformalCovariance.ZBConformal.confPushTest hb φ)
         refine ⟨ψ, ?_, fun z hz => ?_, ?_⟩
         · have hK : IsCompact (f₂ '' tsupport φ) :=
             φ.hasCompactSupport.isCompact.image_of_continuousOn (hd.continuousOn.mono φ.tsupport_subset)
           have hsupp : Function.support ψ ⊆ f₂ '' tsupport φ := fun y hy => by
             have hyW : y ∈ points W := by
               by_contra hn; apply hy
-              rw [N25_2.coe_testIncl hW2_U]
+              rw [InteractingSLE.GFF.coe_testIncl hW2_U]
               exact image_eq_zero_of_notMem_tsupport fun hm =>
                 hn ((SupercriticalConformalCovariance.ZBConformal.confPushTest hb φ).tsupport_subset hm)
             obtain ⟨x, hx, rfl⟩ := hyW
@@ -1385,9 +1391,9 @@ theorem coordField_congr_restrict {U V : Window} {f₁ f₂ : ℂ → ℂ} {a₁
             have h1 := N4_1.confPush_apply_image hd hi hd0 φ hx
             rw [h0] at h1
             have hn : ‖deriv f₂ x‖ ^ 2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.2 (hd0 x hx))
-            rw [N25_2.coe_testIncl hW2_U]; exact (mul_eq_zero.1 h1).resolve_right hn
+            rw [InteractingSLE.GFF.coe_testIncl hW2_U]; exact (mul_eq_zero.1 h1).resolve_right hn
           exact (closure_minimal hsupp hK.isClosed).trans (image_mono φ.tsupport_subset)
-        · rw [N25_2.coe_testIncl hW2_U]; exact N4_1.confPush_apply_image hd hi hd0 φ hz
+        · rw [InteractingSLE.GFF.coe_testIncl hW2_U]; exact N4_1.confPush_apply_image hd hi hd0 φ hz
         · show (restrictField V (SupercriticalConformalCovariance.ZBConformal.distPullback hb
               (LQGMetric.restrictDist W (shift (restrictField U h) c))) + regular V (fun z => -σ * a₂ z)) φ = _
           rw [ContinuousLinearMap.add_apply, N4_1.restrictField_eq le_rfl, LQGMetric.restrictDist_apply,
@@ -1396,8 +1402,8 @@ theorem coordField_congr_restrict {U V : Window} {f₁ f₂ : ℂ → ℂ} {a₁
   have hP1 : PullAdd f₁ (fun z => -σ * a₁ z) (shift h c)
       (coordField V f₂ a₂ σ (shift (restrictField U h) c)) := fun φ => by
     obtain ⟨ψU, hsupp, hjac, heval⟩ := hP2 φ
-    let ψH : HTest := N25_2.testIncl U hWin ψU
-    have hψ_val : ∀ y, ψH y = ψU y := fun y => N25_2.coe_testIncl hUH ψU y
+    let ψH : HTest := InteractingSLE.GFF.testIncl U hWin ψU
+    have hψ_val : ∀ y, ψH y = ψU y := fun y => InteractingSLE.GFF.coe_testIncl hUH ψU y
     refine ⟨ψH, ?_, fun z hz => ?_, ?_⟩
     · have hts : tsupport (ψH : ℂ → ℝ) = tsupport (ψU : ℂ → ℝ) := by
         congr 1; funext y; exact hψ_val y
@@ -1472,5 +1478,229 @@ theorem gffLaw_map_shift {U : Window} (hU : Greenian U) {m : ℂ → ℝ} (hm : 
   have hid : ((fun u : Fld U => u + regular U (fun w => m w + c)) ∘
       fun u => u - regular U (fun w => m w + c)) = id := funext fun u => by simp
   rwa [hid, Measure.map_id, Measure.map_id] at h2
+
+/-! ### 8. Shared exact wrappers for Loewner hulls, `ArgOf`, `paired`, `Nest`, and dyadic grid -/
+
+/-- Exact wrapper for `InteractingSLE.Sec7.SideHeightGeom.fwdHull_eq_fillH_of_isGeneratingTrace`
+for a generated stage at an alive time `s` (`(s : ℝ≥0∞) < a.life`). -/
+theorem fwdHull_eq_fillH_alive {a : Stage} (hga : a.generated) {s : ℝ≥0} (hs : (s : ℝ≥0∞) < a.life) :
+    QuantumZipper.fwdHull (fun r : ℝ => a.W r.toNNReal) (s : ℝ) = Restart.fillH (a.track s) :=
+  InteractingSLE.Sec7.SideHeightGeom.fwdHull_eq_fillH_of_isGeneratingTrace hga.1 hs
+
+/-- Two real arguments of the same nonzero complex number differ by an integer multiple of `fullTurn`. -/
+theorem argOf_eq_add_zsmul {x y : ℝ} {z : ℂ} (hx : ArgOf x z) (hy : ArgOf y z) :
+    ∃ n : ℤ, x = y + n * fullTurn := by
+  have hnorm : (‖z‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hx.1)
+  have hcis : cis x = cis y := mul_left_cancel₀ hnorm (hx.2.symm.trans hy.2)
+  change Complex.exp ((x : ℂ) * Complex.I) = Complex.exp ((y : ℂ) * Complex.I) at hcis
+  obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.1 hcis
+  refine ⟨n, ?_⟩
+  have him := congrArg Complex.im hn
+  simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+    mul_one, zero_mul, add_zero, Complex.add_im, Complex.intCast_im, Complex.intCast_re,
+    Complex.re_ofNat, Complex.im_ofNat] at him
+  unfold fullTurn
+  linarith
+
+/-- The paired law of an ordered word is the graph-pushforward of its field law. -/
+theorem paired_eq_map_graphPath {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) :
+    paired k w = (w.field k).map (fun h => (graphPath k w h, h)) := by
+  obtain ⟨hGm, hG⟩ := N15_6.fieldGraph_graphPath hk hw
+  have hsnd := N37_3.paired_snd hk hw
+  rw [← hsnd, Measure.map_map (hGm.prodMk measurable_id) measurable_snd]
+  have hcongr : (fun p : Curve × HField => (graphPath k w p.2, p.2)) =ᵐ[paired k w] id :=
+    hG.mono fun p hp => Prod.ext hp rfl
+  rw [Measure.map_congr hcongr, Measure.map_id]
+
+/-- For a generated infinite-lifetime stage whose path is simple and a half-chord, every positive
+capacity time `r > 0` corresponds to an interior curve parameter `u ∈ Ioo 0 1` with `a.path.run u = pt (a.η r)`. -/
+theorem exists_run_eq_eta_of_pos {a : Stage} (hga : a.generated) (h0a : a.W 0 = 0) (hla : a.life = ⊤)
+    (hsimp : a.path.Simple) (hch : halfChord a.path) {r : ℝ≥0} (hr : 0 < r) :
+    ∃ u ∈ Ioo (0 : ℝ) 1, a.path.run u = pt (a.η r) := by
+  let u : ℝ := StrongMarkov.cl a r
+  have hu_mem : u ∈ unitInterval := StrongMarkov.cl_mem a r
+  have hu_eq : a.path.run u = pt (a.η r) := run_cl_eq_pt_eta hga hla r
+  have hu_ne1 : u ≠ 1 := by
+    intro h1
+    have := hch.2.1
+    rw [← h1, hu_eq] at this
+    exact OnePoint.coe_ne_infty (a.η r) this
+  have hu_ne0 : u ≠ 0 := by
+    intro h0
+    have htr0 : ∀ s ∈ Icc (0 : ℝ≥0) r, a.η s = 0 := fun s hs => by
+      have hcs : StrongMarkov.cl a s = 0 :=
+        le_antisymm (h0 ▸ StrongMarkov.cl_mono a hs.2) (StrongMarkov.cl_mem a s).1
+      have hrun_s : a.path.run 0 = pt (a.η s) := hcs ▸ run_cl_eq_pt_eta hga hla s
+      rw [hch.1] at hrun_s
+      exact OnePoint.coe_injective hrun_s.symm
+    have hsub_empty : Restart.fillH (a.track r) = ∅ := by
+      have htr_sub : a.track r ⊆ {0} := by rintro _ ⟨s, hs, rfl⟩; exact htr0 s hs
+      have hfill_sub : Restart.fillH (a.track r) ⊆ Restart.fillH {(0 : ℂ)} := Restart.fillH_mono htr_sub
+      have hempty : Restart.fillH {(0 : ℂ)} = ∅ := by
+        rw [Set.eq_empty_iff_forall_notMem]
+        intro z hz
+        exact hz.2 (by
+          -- Every `z ∈ H` connects to `∞` in `H \ {0} = H`!
+          have h0_notH : (0 : ℂ) ∉ QuantumZipper.H := by simp [QuantumZipper.H]
+          have hH_eq : QuantumZipper.H \ {(0 : ℂ)} = QuantumZipper.H := diff_singleton_eq_self h0_notH
+          rw [hH_eq]
+          exact ⟨z, hz.1, rfl⟩)
+      exact Set.subset_eq_empty hfill_sub hempty
+    have h0_eta : a.η 0 = 0 := by have := hga.1.2.1; rwa [h0a] at this
+    have hhcap : 2 * (r : ℝ) = ConformalImage.hcap (Restart.fillH (a.track r)) :=
+      N29_3.two_mul_eq_hcap hga.1.1 h0_eta r
+    rw [hsub_empty, ConformalImage.hcap_empty] at hhcap
+    linarith [NNReal.coe_pos.2 hr]
+  exact ⟨u, ⟨lt_of_le_of_ne hu_mem.1 hu_ne0.symm, lt_of_le_of_ne hu_mem.2 hu_ne1⟩, hu_eq⟩
+
+/-! ### 9. Exact `Nest` geometry lemmas -/
+
+theorem nest_closure_middle_subset_outer {N : Nest} (hN : N.valid) :
+    closure (onSphere N.middle.inside) ⊆ closure (onSphere N.outer.inside) :=
+  closure_mono hN.2.2.2.2.2.2.1
+
+theorem nest_closure_inner_subset_middle {N : Nest} (hN : N.valid) :
+    closure (onSphere N.inner.inside) ⊆ closure (onSphere N.middle.inside) :=
+  closure_mono hN.2.2.2.1.2.2.1
+
+theorem nest_closure_inner_subset_outer {N : Nest} (hN : N.valid) :
+    closure (onSphere N.inner.inside) ⊆ closure (onSphere N.outer.inside) :=
+  N4_1.closure_inner_subset hN
+
+theorem nest_inner_subset_middle {N : Nest} (hN : N.valid) :
+    points N.inner.inside ⊆ points N.middle.inside :=
+  N4_1.points_subset_of_onSphere hN.2.2.2.1.2.2.1
+
+theorem nest_disjoint_inner_edge {A : Cap} (hA : A.valid) :
+    Disjoint (onSphere A.inside) A.edge.trace := by
+  obtain ⟨z₀, _, hcomp⟩ := hA.2.2.2.2.2.1
+  rw [Set.disjoint_left]
+  intro w hw
+  rw [hcomp] at hw
+  exact (connectedComponentIn_subset _ _ hw).2
+
+theorem nest_closure_middle_inter_H_subset_outer {N : Nest} (hN : N.valid) :
+    closure (points N.middle.inside) ∩ QuantumZipper.H ⊆ points N.outer.inside := by
+  rintro z ⟨hz, hzH⟩
+  have hpt : pt z ∈ closure (onSphere N.middle.inside) :=
+    map_mem_closure (f := pt) OnePoint.continuous_coe hz (mapsTo_image _ _)
+  have ho : pt z ∈ closure (onSphere N.outer.inside) :=
+    closure_mono hN.2.2.2.2.2.2.1 hpt
+  rw [closure_eq_self_union_frontier, N4_1.frontier_of_valid hN.2.2.1] at ho
+  rcases ho with ⟨w, hw, hwe⟩ | he | ⟨r, _, hre⟩
+  · exact OnePoint.coe_injective hwe ▸ hw
+  · exact absurd he (Set.disjoint_left.1 hN.2.2.2.2.2.2.2 hpt)
+  · have heq : (r : ℂ) = z := OnePoint.coe_injective hre
+    have h : 0 < z.im := hzH
+    rw [← heq, Complex.ofReal_im] at h
+    exact (lt_irrefl _ h).elim
+
+theorem nest_inner_edge_inter_H_subset_middle {N : Nest} (hN : N.valid) {z : ℂ}
+    (hz : pt z ∈ N.inner.edge.trace) (hzH : z ∈ QuantumZipper.H) :
+    z ∈ points N.middle.inside := by
+  have hpt : pt z ∈ closure (onSphere N.inner.inside) := by
+    apply frontier_subset_closure
+    rw [N4_1.frontier_of_valid hN.1]
+    exact Or.inl hz
+  have hm : pt z ∈ closure (onSphere N.middle.inside) :=
+    closure_mono hN.2.2.2.1.2.2.1 hpt
+  rw [closure_eq_self_union_frontier, N4_1.frontier_of_valid hN.2.1] at hm
+  rcases hm with ⟨w, hw, hwe⟩ | he | ⟨r, _, hre⟩
+  · exact OnePoint.coe_injective hwe ▸ hw
+  · exact absurd he (Set.disjoint_left.1 hN.2.2.2.1.2.2.2 hpt)
+  · have heq : (r : ℂ) = z := OnePoint.coe_injective hre
+    have h : 0 < z.im := hzH
+    rw [← heq, Complex.ofReal_im] at h
+    exact (lt_irrefl _ h).elim
+
+theorem nest_exists_halfDisk_in_outer {N : Nest} (hN : N.valid) {x : ℝ}
+    (hx : x ∈ Ioo N.outer.l N.outer.r) :
+    ∃ r > 0, Metric.ball (x : ℂ) r ∩ QuantumZipper.H ⊆ points N.outer.inside := by
+  have hnot_edge : realPt x ∉ N.outer.edge.trace := by
+    intro hmem
+    have hcc := hN.2.2.1.2.2.1.1
+    have hstart := hN.2.2.1.2.2.2.1
+    have hfin := hN.2.2.1.2.2.2.2.1
+    obtain ⟨u, hu, heq⟩ := hmem
+    rcases eq_or_lt_of_le hu.1 with rfl | hu0
+    · have : (N.outer.l : ℂ) = (x : ℂ) := OnePoint.coe_injective (hstart.symm.trans heq)
+      exact hx.1.ne (Complex.ofReal_injective this)
+    · rcases eq_or_lt_of_le hu.2 with rfl | hu1
+      · have : (N.outer.r : ℂ) = (x : ℂ) := OnePoint.coe_injective (hfin.symm.trans heq)
+        exact hx.2.ne (Complex.ofReal_injective this).symm
+      · have hhalf : N.outer.edge.run u ∈ half := hcc.2.2.2 ⟨hu0, hu1⟩
+        rw [heq] at hhalf
+        obtain ⟨w, hwH, hwe⟩ := hhalf
+        have hw : w = (x : ℂ) := OnePoint.coe_injective hwe
+        rw [hw] at hwH; simp [QuantumZipper.H] at hwH
+  obtain ⟨ε, hε, hupper, _⟩ := N4_1.nhd_inside hN.2.2.1 ⟨hx.1.le, hx.2.le⟩ hnot_edge
+  exact ⟨ε, hε, fun w ⟨hw, hwH⟩ => by
+    obtain ⟨y, hy, hye⟩ := hupper w hw hwH
+    exact OnePoint.coe_injective hye ▸ hy⟩
+
+/-! ### 10. Dyadic complex grid rounding (`gridPt`) for measurability of `f(z_ω)` -/
+
+/-- Rounds `z ∈ ℂ` to the nearest dyadic lattice point in `2⁻ⁿ ℤ + i 2⁻ⁿ ℤ`. -/
+def gridPt (n : ℕ) (z : ℂ) : ℂ :=
+  ((⌊z.re * (2 : ℝ) ^ n⌋ : ℝ) / (2 : ℝ) ^ n : ℂ) +
+  ((⌊z.im * (2 : ℝ) ^ n⌋ : ℝ) / (2 : ℝ) ^ n : ℂ) * Complex.I
+
+theorem measurable_gridPt (n : ℕ) : Measurable (gridPt n) := by
+  unfold gridPt
+  have h1 : Measurable fun z : ℂ => ((⌊z.re * (2 : ℝ) ^ n⌋ : ℝ) / (2 : ℝ) ^ n : ℂ) :=
+    Complex.continuous_ofReal.measurable.comp
+      (((Int.measurable_floor.comp (Complex.continuous_re.measurable.mul measurable_const)).coe_int_real).div_const _)
+  have h2 : Measurable fun z : ℂ => ((⌊z.im * (2 : ℝ) ^ n⌋ : ℝ) / (2 : ℝ) ^ n : ℂ) * Complex.I :=
+    (Complex.continuous_ofReal.measurable.comp
+      (((Int.measurable_floor.comp (Complex.continuous_im.measurable.mul measurable_const)).coe_int_real).div_const _)).mul_const _
+  exact h1.add h2
+
+theorem countable_range_gridPt (n : ℕ) : (Set.range (gridPt n)).Countable := by
+  let g : ℤ × ℤ → ℂ := fun p =>
+    ((p.1 : ℝ) / (2 : ℝ) ^ n : ℂ) + ((p.2 : ℝ) / (2 : ℝ) ^ n : ℂ) * Complex.I
+  exact (Set.countable_range g).mono fun w ⟨z, hz⟩ =>
+    ⟨(⌊z.re * (2 : ℝ) ^ n⌋, ⌊z.im * (2 : ℝ) ^ n⌋), hz⟩
+
+theorem tendsto_gridPt (z : ℂ) : Tendsto (fun n => gridPt n z) atTop (𝓝 z) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (half_pos hε) (show (1 / 2 : ℝ) < 1 by norm_num)
+  refine ⟨N, fun n hn => ?_⟩
+  have hpos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
+  have hre : |(gridPt n z).re - z.re| ≤ (1 / 2 : ℝ) ^ n := by
+    have hfl := Int.floor_le (z.re * (2 : ℝ) ^ n)
+    have hlt := Int.lt_floor_add_one (z.re * (2 : ℝ) ^ n)
+    simp only [gridPt, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+      mul_zero, Complex.ofReal_im, zero_mul, sub_self, add_zero, one_div, inv_pow]
+    rw [abs_le]
+    constructor
+    · rw [le_sub_iff_add_le, ← div_le_iff₀ hpos] at hlt
+      linarith [show (⌊z.re * (2 : ℝ) ^ n⌋ + 1 : ℝ) / (2 : ℝ) ^ n =
+        (⌊z.re * (2 : ℝ) ^ n⌋ : ℝ) / (2 : ℝ) ^ n + ((2 : ℝ) ^ n)⁻¹ by rw [add_div, one_div]]
+    · rw [← div_le_iff₀ hpos] at hfl; linarith [inv_nonneg.2 hpos.le]
+  have him : |(gridPt n z).im - z.im| ≤ (1 / 2 : ℝ) ^ n := by
+    have hfl := Int.floor_le (z.im * (2 : ℝ) ^ n)
+    have hlt := Int.lt_floor_add_one (z.im * (2 : ℝ) ^ n)
+    simp only [gridPt, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+      mul_zero, Complex.ofReal_re, mul_one, zero_add, add_zero, one_div, inv_pow]
+    rw [abs_le]
+    constructor
+    · rw [le_sub_iff_add_le, ← div_le_iff₀ hpos] at hlt
+      linarith [show (⌊z.im * (2 : ℝ) ^ n⌋ + 1 : ℝ) / (2 : ℝ) ^ n =
+        (⌊z.im * (2 : ℝ) ^ n⌋ : ℝ) / (2 : ℝ) ^ n + ((2 : ℝ) ^ n)⁻¹ by rw [add_div, one_div]]
+    · rw [← div_le_iff₀ hpos] at hfl; linarith [inv_nonneg.2 hpos.le]
+  rw [dist_eq_norm]
+  have hsub : gridPt n z - z =
+      (((gridPt n z).re - z.re : ℝ) : ℂ) + (((gridPt n z).im - z.im : ℝ) : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp
+  rw [hsub]
+  calc ‖(((gridPt n z).re - z.re : ℝ) : ℂ) + (((gridPt n z).im - z.im : ℝ) : ℂ) * Complex.I‖
+      ≤ ‖(((gridPt n z).re - z.re : ℝ) : ℂ)‖ + ‖(((gridPt n z).im - z.im : ℝ) : ℂ) * Complex.I‖ := norm_add_le _ _
+    _ = |(gridPt n z).re - z.re| + |(gridPt n z).im - z.im| := by simp [Complex.norm_real]
+    _ ≤ (1 / 2 : ℝ) ^ n + (1 / 2 : ℝ) ^ n := add_le_add hre him
+    _ ≤ (1 / 2 : ℝ) ^ N + (1 / 2 : ℝ) ^ N := by
+      gcongr <;> exact pow_le_pow_of_le_one (by norm_num) (by norm_num) hn
+    _ < ε / 2 + ε / 2 := add_lt_add hN hN
+    _ = ε := add_halves ε
 
 end IGBlueprint.Lib.N27_4

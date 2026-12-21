@@ -56,7 +56,7 @@ theorem fixed_history_terminal {z : ℂ} (hz : z∈H) {x s k : ℝ} (hk : flowin
       avoid k≤ (hL-chi k*aRead y)/lam k-1 := by
   intro hL hR
   have hUPhys : points (around hWin z)={w:ℂ|w+z∈H}:=by
-    ext w;exact N30_1.mem_around_iff
+    ext w;exact mem_centered_window
   obtain ⟨tubes,hCover⟩:=fixed_tube_family he hFront
     (hK.image OnePoint.continuous_coe).isClosed hTip
   let J := {i : N21_1Pair.DiskBasisIndex // (tubes i).isSome}

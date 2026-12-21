@@ -89,7 +89,7 @@ theorem terminal_fiber_assembly {z : ℂ} (hz : z∈H) {x s k : ℝ} (hk : flowi
     rw [hHist] at hK hFront
     have hKU : e.trace s⊆points U := by
       intro w hw
-      apply N30_1.mem_around_iff.2
+      apply mem_centered_window.2
       change 0<(w+z).im
       rw [Complex.add_im]
       linarith [hFront w hw]
@@ -105,7 +105,7 @@ theorem terminal_fiber_assembly {z : ℂ} (hz : z∈H) {x s k : ℝ} (hk : flowi
     have hA : Greenian A := by
       refine ⟨⟨η (1/2),?_⟩,LQGMetric.zbAdmissible_mono hAU hU.2⟩
       rw [hRes]
-      refine ⟨N30_1.mem_around_iff.2 ?_,?_⟩
+      refine ⟨mem_centered_window.2 ?_,?_⟩
       · change 0<(η (1/2)+z).im
         rw [Complex.add_im]
         linarith [hηH (1/2) (by norm_num)]

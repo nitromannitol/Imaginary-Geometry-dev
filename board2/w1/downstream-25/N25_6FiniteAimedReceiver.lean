@@ -6,7 +6,7 @@ noncomputable section
 open Set Filter Topology Complex Metric
 open scoped Real
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib QuantumZipper N6_3OpeningMobius
+open IGBlueprint IGBlueprint.Lib QuantumZipper
 
 /-- Reflection at an arbitrary Aimed pole receiver becomes a positive real
 analytic collar at the finite point 1. Its derivative angle is the

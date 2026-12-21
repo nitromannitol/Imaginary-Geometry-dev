@@ -7,7 +7,7 @@ noncomputable section
 open Set Filter Topology Complex Metric
 open scoped Real
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3 N6_3OpeningMobius N5_4
+open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3 N5_4
 
 /-- Centered physical and reciprocal charts in the same finite
 two-ended coordinate. -/

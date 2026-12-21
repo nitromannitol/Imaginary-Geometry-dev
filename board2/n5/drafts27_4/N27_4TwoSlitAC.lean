@@ -310,7 +310,7 @@ theorem singleSlit_localMean_with_stageMean {k : ℝ} (hk : 0 < k) {w : Word} (h
         ((X ω).reword w t).heights k u = if u < 0 then -lam k else lam k) := by
     filter_upwards [ae_all_iff.2 hMΩ_test, hgood, hlife, hC.1.2.2.2.2] with ω htest hgd hl hpath
     have hfh : QuantumZipper.fwdHull (fun s : ℝ => (X ω).W s.toNNReal) (t : ℝ) =
-        Restart.fillH ((X ω).track t) := N29_3.fwdHull_eq_fillH hgd.2.1 hgd.1.1 hgd.2.2.1 t
+        Restart.fillH ((X ω).track t) := fwdHull_eq_fillH_alive hgd.2.1 (hl ▸ ENNReal.coe_lt_top)
     have h0_eta : (X ω).η 0 = 0 := by have := hgd.2.1.1.2.1; rw [hgd.2.2.1] at this; exact this
     have hA_hull : ConformalImage.IsHPHull (Restart.fillH ((X ω).track t)) :=
       N29_3.isHPHull hgd.2.1.1.1 h0_eta t
@@ -320,13 +320,20 @@ theorem singleSlit_localMean_with_stageMean {k : ℝ} (hk : 0 < k) {w : Word} (h
           chi k * (RLC.G8Det.Late.canonDerivLog (Restart.fillH ((X ω).track t)) z).im)
         (QuantumZipper.H \ Restart.fillH ((X ω).track t)) := by
       obtain ⟨hfwd, hlog⟩ := fwdMap_and_logDerivFwd_eq_mapOut hgd.2.1 hgd.1.1 hgd.2.2.1 hfh
-      have hord_rw := N4_6TipClass.reword_ordered_and_bounds hgd.2.1 hpath (hl ▸ ENNReal.coe_lt_top)
+      have hord_rw : ((X ω).reword w t).ordered :=
+        (N15_1M.ready_reword_of_path hpath (hl ▸ ENNReal.coe_lt_top)).1
       intro z hz
       have hfwd_H : QuantumZipper.fwdMap (fun s : ℝ => (X ω).W s.toNNReal) (t : ℝ) z ∈ QuantumZipper.H := by
         rw [hfwd hz]
         exact Restart.sub_ofReal_mem_H ((ConformalImage.isMapOut_mapOut hA_hull).1.2.mapsTo hz) _
+      have hL_le : ∀ i, (X ω).toDrive.left w i t ≤ (X ω).W t := fun i => by
+        have hi := hord_rw.2.1 (Fin.cast (by simp [Stage.reword]) i)
+        simpa [Stage.reword, Word.xL, sub_nonpos] using hi
+      have hR_ge : ∀ j, (X ω).W t ≤ (X ω).toDrive.right w j t := fun j => by
+        have hj := hord_rw.2.2.2 (Fin.cast (by simp [Stage.reword]) j)
+        simpa [Stage.reword, Word.xR, sub_nonneg] using hj
       have h1 := N4_1.protected_restart_mean (X := fun _ : Unit => X ω) (w := w) (q := k) () t
-        hord_rw.1 hord_rw.2.1 hord_rw.2.2 hfwd_H
+        hord_rw hL_le hR_ge hfwd_H
       change N4_5W.stageMean k w (X ω) t z = _
       unfold N4_5W.stageMean
       rw [h1, hfwd hz, hlog hz]
@@ -746,9 +753,9 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
     (ae_of_all _ fun h => ⟨hAR_sub h, fun ht => absurd ht hne_top⟩)
     hLE_L ⟨M_R, hLM_R⟩
   let A_u : HField → Window := fun h => leaveOpen hWin ![A_L h, A_R h]
-  have hAu_m : Measurable A_u := N25_1.measurable_leaveOpen hAL_m hAR_m
+  have hAu_m : Measurable A_u := measurable_leaveOpen_two hAL_m hAR_m
   have hAu_sub : ∀ h, points (A_u h) ⊆ H := fun h z hz =>
-    (N25_2.points_leaveOpen_subset hWin ![A_L h, A_R h] hz).1
+    (points_leaveOpen_subset hWin ![A_L h, A_R h] hz).1
   let M_u : HField → HField := hLM_u'.2.1.mk M_u'
   have hMu_m : Measurable M_u := hLM_u'.2.1.measurable_mk
   have hMu_ae : M_u' =ᵐ[P_ref] M_u := hLM_u'.2.1.ae_eq_mk
@@ -769,7 +776,7 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
       exact (condExp_congr_ae (hMu_ae.mono fun h hh => by rw [hh])).symm.trans (hLM_u'.2.2.2.2.2.2 φ)
   have hAu_eq : ∀ᵐ h ∂P_ref, points (A_u h) = H \ (H ∩ ((S_L h).track s_L ∪ (S_R h).track s_R)) := by
     filter_upwards [hAL_eq, hAR_eq] with h h1 h2
-    rw [N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h), h1, h2]
+    rw [points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h), h1, h2]
     ext z; simp only [mem_inter_iff, mem_diff, mem_union]; tauto
   -- 3. `P_ref`-a.s. global properties of `(S_L h, S_R h)`.
   have hconstL : ∀ s : Side, ∃ r : ℝ, 0 ≤ r ∧ ∀ x ∈ s.ray, (refWordL k d).cum s |x| = r := fun s => by
@@ -803,9 +810,9 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
     0 < (q.2.2.2.2.2.2 : ℝ) ∧ (q.2.2.2.2.2.2 : ℝ) < min (min r_gx r_gy) (|g.x - g.y| / 4)}
   haveI : Countable QParams := Subtype.countable
   have hAu_leL : ∀ᵐ h ∂P_ref, A_u h ≤ A_L h := ae_of_all _ fun h z hz =>
-    (N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).1
+    (points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).1
   have hAu_leR : ∀ᵐ h ∂P_ref, A_u h ≤ A_R h := ae_of_all _ fun h z hz =>
-    (N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).2
+    (points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).2
   have hR_bdd : ∀ᵐ h ∂P_ref, ∃ R : ℝ, 0 ≤ R ∧
       (∀ z ∈ H, R < ‖z‖ → z ∈ points (A_L h)) ∧
       (∀ z ∈ H, R < ‖z‖ → z ∈ points (A_R h)) ∧
@@ -1422,9 +1429,9 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
       rw [hinv, rotMobiusHToDisk_rotMobiusDiskToH hDR_v huR_norm hne] at h2
       exact h2)
     have hAu_leL_h : points (A_u h) ⊆ points (A_L h) := fun z hz =>
-      (N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).1
+      (points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).1
     have hAu_leR_h : points (A_u h) ⊆ points (A_R h) := fun z hz =>
-      (N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).2
+      (points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h) ▸ hz).2
     have hdiff_min : ∀ t ∈ Ioo (x_min - qδ) (x_min + qδ),
         Tendsto (fun z => hvalue (M_u h) (f₀ z) - hvalue (M_L h) (f₀ z)) (𝓝[H] (t : ℂ)) (𝓝 0) := fun t ht => by
       have ht_L : t ∈ Ioo (x_min - δL') (x_min + δL') :=
@@ -2291,14 +2298,8 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
   have hval_Mu_m : ∀ z ∈ H, Measurable (E_final.indicator fun h => hvalue (M_u h) (f₀ h z)) := fun z hz => by
     let pickB (n : ℕ) (h : HField) : ℕ :=
       if hx : ∃ k : ℕ, ratBallClosed k ⊆ points (A_u h) ∧ ‖(ratBallEnum k).1 - f₀ h z‖ < 1 / ((n : ℝ) + 1) then Nat.find hx else 0
-    have hBL_m : ∀ k : ℕ, MeasurableSet {h | ratBallClosed k ⊆ points (A_u h)} := fun k => by
-      have h1 : MeasurableSet {U : Window | ratBallClosed k ⊆ points U} := by
-        have hopen : IsOpen {U : Window | ratBallClosed k ⊆ points U} := by
-          have : {U : Window | ratBallClosed k ⊆ points U} = {U : Window | Disjoint (ratBallClosed k) (points U)ᶜ} := by
-            ext U; simp [Set.subset_compl_iff_disjoint_right]
-          exact N25_1.isOpen_compact_subset_points (isCompact_closedBall _ _)
-        exact hopen.measurableSet
-      exact hAu_m h1
+    have hBL_m : ∀ k : ℕ, MeasurableSet {h | ratBallClosed k ⊆ points (A_u h)} := fun k =>
+      hAu_m (measurableSet_compact_subset_points (isCompact_closedBall _ _))
     have hcond_m : ∀ n k : ℕ, MeasurableSet {h | ratBallClosed k ⊆ points (A_u h) ∧ ‖(ratBallEnum k).1 - f₀ h z‖ < 1 / ((n : ℝ) + 1)} := fun n k =>
       (hBL_m k).inter (measurableSet_lt (measurable_const.sub (hf₀_m_H z hz)).norm measurable_const)
     have hpick_m : ∀ n : ℕ, Measurable (pickB n) := fun n => measurable_to_countable fun k => by
@@ -2675,13 +2676,11 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
         have : z ∈ H \ (H ∩ a₁.track s) := ⟨hzH, fun h1 => hn h1.2⟩; rw [hp] at this; exact this.2 ⟨hzH, hm⟩
     have h0_1 : a₁.η 0 = 0 := by have := hg1.1.2.1; rwa [h01] at this
     have h0_2 : a₂.η 0 = 0 := by have := hg2.1.2.1; rwa [h02] at this
-    have hint1 : ∀ r ∈ Ioc 0 s, a₁.η r ∈ H := fun r hr => eta_mem_H_of_pos hg1 (by exact hg1.1.1 |> fun _ => by
-      -- Directly from `hi1`: for `r > 0`, `pt (a₁.η r) = a₁.path.run u` with `u ∈ Ioo 0 1`!
-      exact continuous_const) h01 hl1 hs1 hc1 hi1 hr.1 |> fun _ => by
-      obtain ⟨u, hu, heq⟩ := N27_4.exists_run_eq_eta_of_pos hg1 h01 hl1 hs1 hc1 hr.1
+    have hint1 : ∀ r ∈ Ioc 0 s, a₁.η r ∈ H := fun r hr => by
+      obtain ⟨u, hu, heq⟩ := exists_run_eq_eta_of_pos hg1 h01 hl1 hs1 hc1 hr.1
       have hmem := hi1 hu; rw [heq] at hmem; exact hmem
     have hint2 : ∀ r ∈ Ioc 0 s, a₂.η r ∈ H := fun r hr => by
-      obtain ⟨u, hu, heq⟩ := N27_4.exists_run_eq_eta_of_pos hg2 h02 hl2 hs2 hc2 hr.1
+      obtain ⟨u, hu, heq⟩ := exists_run_eq_eta_of_pos hg2 h02 hl2 hs2 hc2 hr.1
       have hmem := hi2 hu; rw [heq] at hmem; exact hmem
     ext z; constructor
     · rintro ⟨r, hr, rfl⟩
@@ -2989,9 +2988,7 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
           chi k * (RLC.G8Det.Late.canonDerivLog (Restart.fillH ((S_L h'').track s_L)) (f_of (F h) z)).im -
           Word.bare.mean k (ConformalImage.mapOut (Restart.fillH ((S_L h'').track s_L)) (f_of (F h) z) - ((S_L h'').W s_L : ℂ)))
         (f_of (F h))
-        (by intro z hz; exact continuousWithinAt_const |> fun _ => by
-          -- Continuity on `H` isn't even used by `hstrip_of_lim`!
-          exact continuousWithinAt_const) hcont_f_h
+        (fun _ _ => continuousWithinAt_const) hcont_f_h
         (fun t ht => by
           have hbm := hψ''_s.2.2.2.2.2.2.2.2.1 t ht
           have hfeq : f_of (F h) = fun z => ψ'' ((((u_R'' - u_L'') / (x_max - x_min) : ℝ) : ℂ) * z + ((u_L'' - (u_R'' - u_L'') / (x_max - x_min) * x_min : ℝ) : ℂ)) := by

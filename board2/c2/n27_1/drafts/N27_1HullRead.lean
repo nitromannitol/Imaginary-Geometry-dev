@@ -95,7 +95,7 @@ theorem exists_hull_chart :
     exact (N74_1Ray.atTip_of_generated hg s).1
   have h0 : (0 : ℂ) ∈ (K : Set ℂ) := by
     rw [hK]
-    exact mem_insert _ _
+    exact N74_1Ray.zero_mem_trace e s
   rw [hFread K ⟨h0, s, hrec⟩ z hz, hullChart_eq hrec h0]
   show exteriorInverse (K : Set ℂ) s (pt z) = exteriorInverse (e.trace s) s (pt z)
   rw [hK]

@@ -6,7 +6,7 @@ noncomputable section
 open Set Filter Topology Complex Metric
 open scoped Real unitInterval
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3 N6_3OpeningMobius N5_3LiftDivide
+open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3 N5_3LiftDivide
 
 /-- The chart-free sampled read of any crossing in a fixed tube is
 its full finite receiving derivative argument. This comparison is

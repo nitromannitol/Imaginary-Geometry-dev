@@ -1,6 +1,5 @@
 import IGBlueprint.Lib.N25_6TerminalMatched
 import IGBlueprint.Lib.N25_6FiniteReceiving
-import IGBlueprint.Lib.N6_4FieldPull
 
 set_option autoImplicit false
 noncomputable section
@@ -13,12 +12,16 @@ half-plane, and its derivative lift is zero at the launch approach. -/
 theorem poleReceive_spec :
     MapsTo poleReceive H H∧InjOn poleReceive H∧DifferentiableOn ℂ poleReceive H∧
       Lift H poleReceive poleReceiveLift := by
-  have hS : poleReceive=N6_4.mobS 1 := by funext v;simp [poleReceive,N6_4.mobS]
-  have hmap : MapsTo poleReceive H H := hS ▸ fun z hz=>N6_4.mobS_mem_QH one_ne_zero hz
-  have hi : InjOn poleReceive H := hS ▸ N6_4.injOn_mobS (j:=1) one_ne_zero
-  have hd : DifferentiableOn ℂ poleReceive H := hS ▸ N6_4.differentiableOn_mobS (j:=1)
   have hn (v:ℂ) (hv:v∈H) : 1-v≠0 := by
     intro he;have h:=congrArg Complex.im he;simp at h;exact hv.ne' h.symm
+  have hmap : MapsTo poleReceive H H := fun _ hv=>poleReceive_mem_H hv
+  have hi : InjOn poleReceive H := by
+    intro u hu v hv he
+    unfold poleReceive at he
+    have h := (div_eq_div_iff (hn u hu) (hn v hv)).1 he
+    linear_combination h
+  have hd : DifferentiableOn ℂ poleReceive H :=
+    differentiableOn_id.div (differentiableOn_const.sub differentiableOn_id) hn
   have harg : ContinuousOn poleReceiveLift H := by
     intro v hv
     have hslit : 1-v∈Complex.slitPlane := Complex.mem_slitPlane_iff.2

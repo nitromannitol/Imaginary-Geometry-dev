@@ -35,6 +35,7 @@ MODS=(
   N7_4OppFactor
   N7_4ActiveFresh
   N7_4AmbientFresh
+  N7_4AmbientGeom
   N7_4Root
 )
 

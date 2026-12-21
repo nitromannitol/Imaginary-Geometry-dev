@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N25_6AbsoluteBankTrack
 import IGBlueprint.Lib.N25_6CollarPhaseOrder
-import IGBlueprint.Lib.N29_1ShortBankTransport
+import IGBlueprint.Lib.SectorSeparation
 
 set_option autoImplicit false
 noncomputable section

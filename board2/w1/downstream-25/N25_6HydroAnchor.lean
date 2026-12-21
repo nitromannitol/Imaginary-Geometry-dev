@@ -1,6 +1,6 @@
 import IGBlueprint.Lib.N25_6SlitProtection
 import IGBlueprint.Lib.N25_6LaterCutAnchorCompare
-import IGBlueprint.Lib.N6_3Arg
+import InteractingSLE.Spec.Supplement.BHMeanReal
 
 set_option autoImplicit false
 noncomputable section
@@ -49,6 +49,8 @@ theorem hydro_anchor_limit {W : ℝ→ℝ} (hW : Continuous W) (hW0 : W 0=0)
     change 0<(fwdMap W T w+(c:ℂ)).im
     simpa using Ito.im_fwdMap_pos hW hT hw ⟨hT,le_rfl⟩
   · apply Supp8.BHMean.tendsto_im_logDerivFwd_of_notMem_closure hW hW0 hT
-    exact not_mem_closure_iff.2 ⟨ball (R:ℂ) r,isOpen_ball,mem_ball_self hr,hD⟩
+    have hsub : fwdHull W T⊆(ball (R:ℂ) r)ᶜ :=
+      fun w hw hwB=>Set.disjoint_left.1 hD hwB hw
+    exact fun hm=>closure_minimal hsub isOpen_ball.isClosed_compl hm (mem_ball_self hr)
 
 end IGBlueprint.Lib.N25_6

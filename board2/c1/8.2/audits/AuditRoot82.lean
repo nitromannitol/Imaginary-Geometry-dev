@@ -2,6 +2,7 @@ import IGBlueprint.S07
 import IGBlueprint.S08
 import IGBlueprint.Lib.N8_2Root
 import IGBlueprint.Lib.N8_2Down
+import IGBlueprint.Lib.N8_2Split
 
 -- C1 audit for the proposed n8_2 body (no frozen edit). The open premises are explicit hypotheses.
 open IGBlueprint MeasureTheory
@@ -69,7 +70,29 @@ theorem n8_2_body_check_reading
         (hmeas k hk) hΦ hae hrec)
     k hk M hm u hu h b hc hb
 
+/-- The proposed body with the total-variation form of the matched end data (N8_2Split). The open
+premises are passes measurability, the a.e. reading `Φ`, measurability of its kernel and
+`RecordNearTV`. -/
+theorem n8_2_body_check_readingTV
+    (hmeas : ∀ k, ordinary k → Lib.N8_2Root.PassesMeasurable k)
+    (hread : ∀ k, ordinary k → ∃ Φ : Lib.N8_2Down.UpData × HField → Curve, Measurable Φ ∧
+      (∀ u : Wall, u.valid → ∀ᵐ h ∂(passWord k .left u).field k,
+        (bothPasses k .left u h).2 = Φ (Lib.N8_2Down.upData k u h, (upPass k .left u h).noise)) ∧
+      Measurable (Lib.N8_2Down.readKernel k Φ) ∧
+      Lib.N8_2Split.RecordNearTV k (Lib.N8_2Down.readKernel k Φ))
+    (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
+    (u : Wall) (hu : u.valid) (h : u.top < 0) (b : ℕ → ℝ)
+    (hc : ∀ n, 0 < b n ∧ ∀ i, u.pos i < b n) (hb : Filter.Tendsto b Filter.atTop Filter.atTop) :
+    u.shieldLimit (fun n => u.changeTop (b n)) k .left M :=
+  n8_2_body_check hmeas
+    (fun k hk => by
+      obtain ⟨Φ, hΦ, hae, hKm, hrec⟩ := hread k hk
+      exact Lib.N8_2Split.nearTop_of_readingTV (fun k s u hk hu => n7_3 k s u hk hu) hk
+        (hmeas k hk) hΦ hae hKm hrec)
+    k hk M hm u hu h b hc hb
+
 #print axioms n8_2_body_check
+#print axioms n8_2_body_check_readingTV
 #print axioms n8_2_body_check_meas
 #print axioms n8_2_body_check_reading
 #print axioms n8_2_body_check_down

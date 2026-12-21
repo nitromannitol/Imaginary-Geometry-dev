@@ -3,6 +3,8 @@ import IGBlueprint.Lib.N22_1AmbientLaplacian
 import IGBlueprint.Lib.N22_1CapacityUpper
 import IGBlueprint.Lib.N30_2EnergyDistribution
 import IGBlueprint.Lib.N39_1
+import IGBlueprint.Lib.CurveRepMeasurable
+import IGBlueprint.Lib.N15_3G1Cut
 import LQGMetric.Papers.MQ.ZBCM
 
 /-!
@@ -537,5 +539,343 @@ theorem capacity_pos_of_geometricTo {U : Window} (hG : Greenian U) (h0U : (0 : �
     obtain ⟨u, hu, huρ⟩ := intermediate_value_Icc ha_le hcont hmem
     exact ⟨e.η u, Or.inr ⟨u, hu.2.trans hu₁_le, rfl⟩, huρ⟩
   exact capacity_pos_of_annulus_crossing hG hr₀ hball hcross hnonempty
+
+/-! ### Lower semicontinuity & Borel measurability on `Curve` -/
+
+theorem isClosed_finiteTrace (z : Curve) : IsClosed z.finiteTrace := by
+  have htr : z.trace = range z.rep := by
+    rw [← N17_2Chart.ofRaw_rep z, N15_3G1Cut.trace_ofRaw]
+  have hcl : IsClosed z.trace := htr ▸ (isCompact_range z.rep.continuous).isClosed
+  exact hcl.preimage OnePoint.continuous_coe
+
+/-- For any fixed `φ : Test U`, `z ↦ greenCov (points U \ z.finiteTrace) φ φ` is lower
+semicontinuous on `Curve` (in the Fréchet metric topology), hence Borel measurable. -/
+theorem lowerSemicontinuous_greenCov_self {U : Window} (hG : Greenian U) (φ : Test U) :
+    letI : MetricSpace Curve := CurveBorel.curveMetric
+    LowerSemicontinuous (fun z : Curve => greenCov (points U \ z.finiteTrace) φ φ) := by
+  letI : MetricSpace Curve := CurveBorel.curveMetric
+  letI : MetricSpace Sph := CurveBorel.sphMetric
+  intro z₀ a ha
+  -- If `a < 0`, every `z` satisfies `a < greenCov ...` since `0 ≤ greenCov ...`.
+  by_cases ha0 : a < 0
+  · refine Filter.Eventually.of_forall fun z => ha0.trans_le ?_
+    let A : Window := ⟨points U \ z.finiteTrace, U.isOpen.sdiff (isClosed_finiteTrace z)⟩
+    have hAU : A ≤ U := sdiff_subset
+    exact (ambient_cov_bounds hG.2 hAU φ).1
+  push_neg at ha0
+  let A₀ : Window := ⟨points U \ z₀.finiteTrace, U.isOpen.sdiff (isClosed_finiteTrace z₀)⟩
+  have hA₀U : A₀ ≤ U := sdiff_subset
+  have hcov₀ : greenCov (points A₀) φ φ = ‖ambientRiesz A₀ φ‖ ^ 2 := by
+    change zeroGFFTestCov A₀ φ φ = _
+    rw [ambient_cov_eq_inner hG.2 hA₀U, real_inner_self_eq_norm_sq]
+  have hpos_norm : 0 < ‖ambientRiesz A₀ φ‖ := by
+    have hsq : 0 < ‖ambientRiesz A₀ φ‖ ^ 2 := by
+      have : a < ‖ambientRiesz A₀ φ‖ ^ 2 := hcov₀ ▸ ha
+      linarith
+    exact (sq_pos_iff.1 hsq) |> fun h => lt_of_le_of_ne (norm_nonneg _) h.symm
+  have hp₀ : ∃ g ∈ zeroSpace (points A₀), 0 < dirichletEnergyOn (points A₀) g := by
+    by_contra hno
+    have h0 := eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace A₀) hno (ambientRiesz_mem A₀ φ)
+    rw [h0, norm_zero] at hpos_norm
+    exact lt_irrefl 0 hpos_norm
+  -- Pick `f : zsSub A₀` with `0 < ‖gradLin A₀ f‖` and `a < (∫ f * φ)^2 / energy U f`.
+  let v₀ : gradClosure A₀ (zeroSpace A₀) := ⟨ambientRiesz A₀ φ, ambientRiesz_mem A₀ φ⟩
+  have hv₀_sq : a < ‖v₀‖ ^ 2 := hcov₀ ▸ ha
+  have hcont_rat : ContinuousAt (fun w : gradClosure A₀ (zeroSpace A₀) =>
+      (⟪v₀, w⟫ / ‖w‖) ^ 2) v₀ := by
+    have hne : ‖v₀‖ ≠ 0 := hpos_norm.ne'
+    exact ((continuous_const.inner continuous_id).continuousAt.div
+      continuous_norm.continuousAt hne).pow 2
+  have hval_v₀ : (⟪v₀, v₀⟫ / ‖v₀‖) ^ 2 = ‖v₀‖ ^ 2 := by
+    rw [real_inner_self_eq_norm_sq, sq, mul_div_cancel_right₀ _ hpos_norm.ne', ← sq]
+  have hmem_nhds : {w : gradClosure A₀ (zeroSpace A₀) | 0 < ‖w‖ ∧ a < (⟪v₀, w⟫ / ‖w‖) ^ 2} ∈ 𝓝 v₀ := by
+    refine Filter.inter_mem (continuous_norm.continuousAt.eventually (Ioi_mem_nhds hpos_norm)) ?_
+    exact hcont_rat.eventually (Ioi_mem_nhds (by rwa [hval_v₀]))
+  obtain ⟨W, hWsub, hWopen, hv₀W⟩ := mem_nhds_iff.1 hmem_nhds
+  obtain ⟨_, ⟨f, rfl⟩, hfW⟩ := (denseRange_gradLin A₀).exists_mem_open hWopen ⟨v₀, hv₀W⟩
+  obtain ⟨hf_pos, hf_gt⟩ := hWsub hfW
+  have hf_val : (⟪v₀, gradLin A₀ f⟫ / ‖gradLin A₀ f‖) ^ 2 =
+      (∫ w, f.1 w * φ w) ^ 2 / energy (points U) f.1 := by
+    rw [div_pow, norm_gradLin_sq, energy_eq_of_tsupport_subset f.2.2.2,
+      ← energy_eq_of_tsupport_subset (f.2.2.2.trans hA₀U)]
+    congr 2
+    exact inner_ambientRiesz_gradFeat hG.2 hA₀U hp₀ φ f.2
+  rw [hf_val] at hf_gt
+  have hfE_pos : 0 < energy (points U) f.1 := by
+    have h1 : 0 < ‖gradLin A₀ f‖ ^ 2 := sq_pos_of_pos hf_pos
+    rw [norm_gradLin_sq, energy_eq_of_tsupport_subset f.2.2.2,
+      ← energy_eq_of_tsupport_subset (f.2.2.2.trans hA₀U)] at h1
+    exact h1
+  -- Disjoint compact sets `z₀.trace` and `pt '' tsupport f.1` in `Sph` have positive separation `δ > 0`.
+  have hK₁ : IsCompact z₀.trace := by
+    rw [← N17_2Chart.ofRaw_rep z₀, N15_3G1Cut.trace_ofRaw]
+    exact isCompact_range z₀.rep.continuous
+  have hK₂ : IsCompact (pt '' tsupport f.1) :=
+    f.2.2.1.isCompact.image OnePoint.continuous_coe
+  have hDisj : Disjoint z₀.trace (pt '' tsupport f.1) := by
+    rw [Set.disjoint_left]
+    rintro _ hp ⟨w, hw, rfl⟩
+    exact (f.2.2.2 hw).2 hp
+  -- Obtain `δ > 0` such that `sdist p q ≥ δ` for all `p ∈ z₀.trace`, `q ∈ pt '' tsupport f.1`.
+  have hsep : ∃ δ > 0, ∀ p ∈ z₀.trace, ∀ q ∈ pt '' tsupport f.1, δ ≤ sdist p q := by
+    by_cases hne : (z₀.trace ×ˢ (pt '' tsupport f.1)).Nonempty
+    · obtain ⟨⟨p₀, q₀⟩, hpq₀, hmin⟩ :=
+        (hK₁.prod hK₂).exists_isMinOn hne CurveRepMeasurable.continuous_sdist.continuousOn
+      have hne_pq : p₀ ≠ q₀ := fun h => Set.disjoint_left.1 hDisj hpq₀.1 (h ▸ hpq₀.2)
+      have hpos_d : 0 < sdist p₀ q₀ := by
+        have hdp : 0 < dist p₀ q₀ := dist_pos.2 hne_pq
+        exact hdp.trans_le (CurveBorel.dist_le_sdist p₀ q₀)
+      exact ⟨sdist p₀ q₀, hpos_d, fun p hp q hq => hmin ⟨hp, hq⟩⟩
+    · refine ⟨1, zero_lt_one, fun p hp q hq => absurd ⟨(p, q), ⟨hp, hq⟩⟩ hne⟩
+  obtain ⟨δ, hδ, hδ_sep⟩ := hsep
+  -- Whenever `dist z z₀ < δ / 2`, `tsupport f.1 ⊆ points U \ z.finiteTrace`, giving `a < greenCov ...`.
+  filter_upwards [Metric.ball_mem_nhds z₀ (half_pos hδ)] with z hz
+  have hmc : matchCost z.rep z₀.rep < δ / 2 := by
+    have h1 : dist z z₀ < δ / 2 := Metric.mem_ball.1 hz
+    rw [← N17_2Chart.ofRaw_rep z, ← N17_2Chart.ofRaw_rep z₀, CurveBorel.dist_ofRaw] at h1
+    exact h1
+  obtain ⟨e, he⟩ := CurveBorel.exists_mc_lt hmc
+  have hf_disj_z : tsupport f.1 ⊆ points U \ z.finiteTrace := by
+    intro w hw
+    refine ⟨(f.2.2.2 hw).1, fun hwz => ?_⟩
+    have htr : z.trace = range z.rep := by
+      rw [← N17_2Chart.ofRaw_rep z, N15_3G1Cut.trace_ofRaw]
+    obtain ⟨u, hu⟩ : pt w ∈ range z.rep := htr ▸ hwz
+    have htr₀ : z₀.trace = range z₀.rep := by
+      rw [← N17_2Chart.ofRaw_rep z₀, N15_3G1Cut.trace_ofRaw]
+    have hdist_u : sdist (z.rep u) (z₀.rep (e u)) < δ / 2 :=
+      (CurveBorel.le_mc z.rep z₀.rep e u).trans_lt he
+    rw [hu] at hdist_u
+    have hsep_u := hδ_sep (z₀.rep (e u)) (htr₀ ▸ mem_range_self (e u)) (pt w) (mem_image_of_mem pt hw)
+    rw [CurveBorel.sdist_comm] at hsep_u
+    linarith
+  let A : Window := ⟨points U \ z.finiteTrace, U.isOpen.sdiff (isClosed_finiteTrace z)⟩
+  have hAU : A ≤ U := sdiff_subset
+  have hfA : f.1 ∈ zeroSpace (points A) := ⟨f.2.1, f.2.2.1, hf_disj_z⟩
+  have hfA_E : dirichletEnergyOn (points A) f.1 = energy (points U) f.1 := by
+    rw [energy_eq_of_tsupport_subset hf_disj_z, ← energy_eq_of_tsupport_subset (f.2.2.2.trans hA₀U)]
+  have hpA : ∃ g ∈ zeroSpace (points A), 0 < dirichletEnergyOn (points A) g :=
+    ⟨f.1, hfA, hfA_E.symm ▸ hfE_pos⟩
+  have hcs : |⟪ambientRiesz A φ, gradFeat A f.1⟫| ≤ ‖ambientRiesz A φ‖ * ‖gradFeat A f.1‖ :=
+    abs_real_inner_le_norm _ _
+  have hsq := pow_le_pow_left₀ (abs_nonneg _) hcs 2
+  rw [sq_abs, inner_ambientRiesz_gradFeat hG.2 hAU hpA φ hfA, mul_pow,
+    ← real_inner_self_eq_norm_sq, ← ambient_cov_eq_inner hG.2 hAU,
+    norm_gradFeat_sq ((isDNSpace_zeroSpace A).smooth _ hfA) ((isDNSpace_zeroSpace A).energy _ hfA),
+    hfA_E] at hsq
+  have hdiv : (∫ w, f.1 w * φ w) ^ 2 / energy (points U) f.1 ≤ greenCov (points A) φ φ :=
+    (div_le_iff₀ hfE_pos).2 hsq
+  exact hf_gt.trans_le hdiv
+
+theorem measurable_greenCov_self_curve {U : Window} (hG : Greenian U) (φ : Test U) :
+    Measurable (fun z : Curve => greenCov (points U \ z.finiteTrace) φ φ) := by
+  -- The `MeasurableSpace Curve` is the Borel σ-algebra of `CurveBorel.curveMetric`.
+  have hBorel : (inferInstance : MeasurableSpace Curve) = @borel Curve CurveBorel.curveMetric.toUniformSpace.toTopologicalSpace :=
+    CurveBorel.curveBorel_eq
+  letI : MetricSpace Curve := CurveBorel.curveMetric
+  have hm := (lowerSemicontinuous_greenCov_self hG φ).measurable
+  rwa [← hBorel] at hm
+
+theorem measurable_greenCov_curve {U : Window} (hG : Greenian U) (φ ψ : Test U) :
+    Measurable (fun z : Curve => greenCov (points U \ z.finiteTrace) φ ψ) := by
+  have hpol : ∀ z : Curve, greenCov (points U \ z.finiteTrace) φ ψ =
+      (greenCov (points U \ z.finiteTrace) (φ + ψ : Test U) (φ + ψ : Test U) -
+        greenCov (points U \ z.finiteTrace) φ φ - greenCov (points U \ z.finiteTrace) ψ ψ) / 2 := by
+    intro z
+    let A : Window := ⟨points U \ z.finiteTrace, U.isOpen.sdiff (isClosed_finiteTrace z)⟩
+    have hAU : A ≤ U := sdiff_subset
+    change zeroGFFTestCov A φ ψ = (zeroGFFTestCov A (φ + ψ : Test U) (φ + ψ : Test U) -
+      zeroGFFTestCov A φ φ - zeroGFFTestCov A ψ ψ) / 2
+    rw [ambient_cov_eq_inner hG.2 hAU, ambient_cov_eq_inner hG.2 hAU,
+      ambient_cov_eq_inner hG.2 hAU, ambient_cov_eq_inner hG.2 hAU]
+    have hadd : ambientRiesz A (φ + ψ) = ambientRiesz A φ + ambientRiesz A ψ := by
+      have hsub := ambientRiesz_sub hG.2 hAU (φ + ψ) ψ
+      simp only [add_sub_cancel_right] at hsub
+      exact eq_add_of_sub_eq hsub.symm
+    rw [hadd, inner_add_left, inner_add_right, inner_add_right, real_inner_comm (ambientRiesz A ψ)]
+    ring
+  simp_rw [hpol]
+  exact (((measurable_greenCov_self_curve hG (φ + ψ)).sub
+    (measurable_greenCov_self_curve hG φ)).sub (measurable_greenCov_self_curve hG ψ)).div_const 2
+
+theorem measurable_plateVar_curve {U : Window} (hG : Greenian U) {K₀ : Set ℂ}
+    {g : ℂ → ℝ} (hg : plateau K₀ U g 1) :
+    Measurable (fun z : Curve => plateVar U z.finiteTrace g) := by
+  let ψ : Test U := cmTestOn (plateauZS hg)
+  have hψ : (ψ : ℂ → ℝ) = negLap g := cmTestOn_eq_negLap (plateauZS hg)
+  have heq : (fun z : Curve => plateVar U z.finiteTrace g) =
+      fun z => greenCov (points U \ z.finiteTrace) ψ ψ := by
+    funext z; unfold plateVar; rw [hψ]
+  rw [heq]
+  exact measurable_greenCov_self_curve hG ψ
+
+theorem measurable_plateQ_curve {U : Window} (hG : Greenian U) {K₀ : Set ℂ}
+    {g : ℂ → ℝ} (hg : plateau K₀ U g 1) :
+    Measurable (fun z : Curve => plateQ U z.finiteTrace g) :=
+  measurable_const.sub (measurable_plateVar_curve hG hg)
+
+/-- Borel measurability of `z ↦ plateU U z.finiteTrace g` on curves whose finite trace
+lies inside `K₀` (where `g` is a plateau of `K₀`). -/
+theorem measurable_plateU_curve_on {U : Window} (hG : Greenian U) {K₀ : Set ℂ}
+    {g : ℂ → ℝ} (hg : plateau K₀ U g 1) :
+    ∃ F : Curve → Fld U, Measurable F ∧
+      ∀ z : Curve, z.finiteTrace ⊆ K₀ → F z = plateU U z.finiteTrace g := by
+  let ψ : Test U := cmTestOn (plateauZS hg)
+  have hψ : (ψ : ℂ → ℝ) = negLap g := cmTestOn_eq_negLap (plateauZS hg)
+  let F : Curve → Fld U := fun z =>
+    regular U g - N21_2.pairJInv U (fun c => greenCov (points U \ z.finiteTrace) ψ (N21_2.comb U c))
+  refine ⟨F, measurable_const.sub ((N21_2.measurable_pairJInv U).comp
+    (measurable_pi_lambda _ fun c => measurable_greenCov_curve hG ψ (N21_2.comb U c))), ?_⟩
+  intro z hz
+  have hg_z : plateau z.finiteTrace U g 1 :=
+    ⟨hg.1, hg.2.1, hg.2.2.1, by obtain ⟨V, hV, hKV, hone⟩ := hg.2.2.2; exact ⟨V, hV, hz.trans hKV, hone⟩⟩
+  have hcoord : (fun c => greenCov (points U \ z.finiteTrace) ψ (N21_2.comb U c)) =
+      N21_2.pairJ U (plateProj U z.finiteTrace g) := by
+    funext c
+    rw [hψ, ← plateProj_apply hG (isClosed_finiteTrace z) hg_z (N21_2.comb U c)]
+    rfl
+  dsimp only [F]
+  rw [hcoord, N21_2.pairJInv_pairJ]
+  rfl
+
+/-- The Borel set of curves starting at `0`, lying in `closure (points O)`, and nontrivial. -/
+def GoodCurve (O : Window) : Set Curve :=
+  {z : Curve | z.rep 0 = pt 0 ∧ z.trace ⊆ pt '' closure (points O) ∧
+    ∃ q : ℚ, ∃ hq : (q : ℝ) ∈ unitInterval, z.rep ⟨q, hq⟩ ≠ pt 0}
+
+theorem measurableSet_goodCurve {O : Window} (hO : IsCompact (closure (points O))) :
+    MeasurableSet (GoodCurve O) := by
+  have hrep : Measurable Curve.rep := CurveRepMeasurable.measurable_rep
+  have hev : ∀ u : unitInterval, Measurable (fun z : Curve => z.rep u) := fun u =>
+    (ContinuousMap.continuous_eval_const u).measurable.comp hrep
+  have hcl : IsClosed (pt '' closure (points O)) :=
+    (hO.image OnePoint.continuous_coe).isClosed
+  have hsub_iff : ∀ z : Curve, z.trace ⊆ pt '' closure (points O) ↔
+      ∀ q : ℚ, ∀ hq : (q : ℝ) ∈ unitInterval, z.rep ⟨q, hq⟩ ∈ pt '' closure (points O) := by
+    intro z
+    have htr : z.trace = range z.rep := by
+      rw [← N17_2Chart.ofRaw_rep z, N15_3G1Cut.trace_ofRaw]
+    rw [htr]
+    constructor
+    · intro h q hq; exact h (mem_range_self _)
+    · rintro h _ ⟨u, rfl⟩
+      -- Density of rational points in `unitInterval` and continuity of `z.rep`.
+      have hdense : u ∈ closure {v : unitInterval | ∃ q : ℚ, (v : ℝ) = q} := by
+        rw [Metric.mem_closure_iff]
+        intro ε hε
+        have hu0 : (0 : ℝ) ≤ u := u.2.1
+        have hu1 : (u : ℝ) ≤ 1 := u.2.2
+        have hlt : max 0 ((u : ℝ) - ε / 2) < min 1 ((u : ℝ) + ε / 2) := by
+          simp only [lt_min_iff, max_lt_iff]
+          exact ⟨⟨zero_lt_one, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+        obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn hlt
+        have hqI : (q : ℝ) ∈ unitInterval :=
+          ⟨(le_max_left 0 _).trans hq1.le, hq2.le.trans (min_le_left 1 _)⟩
+        refine ⟨⟨q, hqI⟩, ⟨q, rfl⟩, ?_⟩
+        change |(u : ℝ) - q| < ε
+        rw [abs_lt]
+        have h1 := (le_max_right 0 ((u : ℝ) - ε / 2)).trans_lt hq1
+        have h2 := hq2.trans_le (min_le_right 1 ((u : ℝ) + ε / 2))
+        constructor <;> linarith
+      have hmem : z.rep u ∈ closure (pt '' closure (points O)) := by
+        refine (continuous_iff_isClosed.1 z.rep.continuous _ hcl |> fun _ => ?_)
+        have hpre : z.rep ⁻¹' (pt '' closure (points O)) ⊇ {v : unitInterval | ∃ q : ℚ, (v : ℝ) = q} := by
+          rintro v ⟨q, hqv⟩
+          have hqI : (q : ℝ) ∈ unitInterval := hqv ▸ v.2
+          have hv_eq : v = ⟨q, hqI⟩ := Subtype.ext hqv
+          rw [hv_eq]; exact h q hqI
+        exact subset_closure (by
+          have := closure_minimal hpre (hcl.preimage z.rep.continuous) hdense
+          exact this)
+      rwa [hcl.closure_eq] at hmem
+  have heq : GoodCurve O =
+      {z : Curve | z.rep 0 = pt 0} ∩
+      (⋂ q : ℚ, ⋂ hq : (q : ℝ) ∈ unitInterval, {z : Curve | z.rep ⟨q, hq⟩ ∈ pt '' closure (points O)}) ∩
+      (⋃ q : ℚ, ⋃ hq : (q : ℝ) ∈ unitInterval, {z : Curve | z.rep ⟨q, hq⟩ ≠ pt 0}) := by
+    ext z
+    simp only [GoodCurve, mem_setOf_eq, mem_inter_iff, mem_iInter, mem_iUnion, hsub_iff]
+    tauto
+  rw [heq]
+  refine ((measurableSet_eq_fun (hev 0) measurable_const).inter
+    (MeasurableSet.iInter fun q => MeasurableSet.iInter fun hq => hcl.measurableSet.preimage (hev ⟨q, hq⟩))).inter
+    (MeasurableSet.iUnion fun q => MeasurableSet.iUnion fun hq =>
+      (measurableSet_eq_fun (hev ⟨q, hq⟩) measurable_const).compl)
+
+/-- Every curve `z ∈ GoodCurve O` (with `insideCompactly O U` and `0 ∈ points U`) has
+strictly positive capacity `0 < capacity U z.finiteTrace`, `plateQ = capacity`, and
+`plateU (negLap g) = capacity`. -/
+theorem goodCurve_capacity_props {U O : Window} (hG : Greenian U) (h0U : (0 : ℂ) ∈ points U)
+    {g : ℂ → ℝ} (hg : plateau (closure (points O)) U g 1)
+    {z : Curve} (hz : z ∈ GoodCurve O) :
+    z.finiteTrace ⊆ closure (points O) ∧
+    plateau z.finiteTrace U g 1 ∧
+    0 < capacity U z.finiteTrace ∧
+    plateQ U z.finiteTrace g = capacity U z.finiteTrace ∧
+    plateU U z.finiteTrace g (asTest U (negLap g)) = capacity U z.finiteTrace := by
+  obtain ⟨hstart, hsub, q, hqI, hqne⟩ := hz
+  have hfin : z.finiteTrace ⊆ closure (points O) := fun w hw =>
+    OnePoint.coe_injective.mem_set_image.1 (hsub hw)
+  have hplat : plateau z.finiteTrace U g 1 :=
+    ⟨hg.1, hg.2.1, hg.2.2.1, by obtain ⟨V, hV, hKV, hone⟩ := hg.2.2.2; exact ⟨V, hV, hfin.trans hKV, hone⟩⟩
+  have hcl : IsClosed z.finiteTrace := isClosed_finiteTrace z
+  have hQ : plateQ U z.finiteTrace g = capacity U z.finiteTrace := plateQ_eq_capacity hG hcl hplat
+  have hU : plateU U z.finiteTrace g (asTest U (negLap g)) = capacity U z.finiteTrace :=
+    (plateU_negLap_eq_plateQ hG hcl hplat).trans hQ
+  -- Show `0 < capacity U z.finiteTrace` via IVT on `u ↦ ‖value (z.rep u)‖` and `capacity_pos_of_annulus_crossing`.
+  have htr : z.trace = range z.rep := by
+    rw [← N17_2Chart.ofRaw_rep z, N15_3G1Cut.trace_ofRaw]
+  have hpt_all : ∀ u : unitInterval, ∃ w : ℂ, z.rep u = pt w := fun u => by
+    obtain ⟨w, _, hw⟩ := hsub (htr ▸ mem_range_self u)
+    exact ⟨w, hw.symm⟩
+  obtain ⟨w₁, hw₁⟩ := hpt_all ⟨q, hqI⟩
+  have hw₁_ne : w₁ ≠ 0 := fun h0 => hqne (by rw [hw₁, h0])
+  have hw₁_pos : 0 < ‖w₁‖ := norm_pos_iff.2 hw₁_ne
+  obtain ⟨δ, hδ, hδU⟩ := Metric.isOpen_iff.1 U.isOpen 0 h0U
+  let r₀ : ℝ := min (δ / 3) (‖w₁‖ / 3)
+  have hr₀ : 0 < r₀ := lt_min (by positivity) (by positivity)
+  have hball : closedBall (0 : ℂ) (2 * r₀) ⊆ points U := fun w hw => by
+    refine hδU (mem_ball.2 ?_)
+    have hle : 2 * r₀ < δ := by linarith [min_le_left (δ / 3) (‖w₁‖ / 3)]
+    exact (mem_closedBall.1 hw).trans_lt hle
+  have hcross : ∀ ρ ∈ Ioo r₀ (2 * r₀), ∃ w ∈ z.finiteTrace, ‖w‖ = ρ := by
+    intro ρ hρ
+    let f_norm : ℝ → ℝ := fun t =>
+      if h : t ∈ unitInterval then ‖value (z.rep ⟨t, h⟩)‖ else 0
+    have hf_cont : ContinuousOn f_norm (Icc 0 (q : ℝ)) := by
+      have hsubI : Icc (0 : ℝ) (q : ℝ) ⊆ unitInterval := fun t ht => ⟨ht.1, ht.2.trans hqI.2⟩
+      have hcont_val : ContinuousOn (fun p : Sph => ‖value p‖) (pt '' closure (points O)) := by
+        intro p hp
+        obtain ⟨w, _, rfl⟩ := hp
+        have hopen_pt : IsOpen (range (pt : ℂ → Sph)) := OnePoint.isOpen_range_coe
+        have hcont_at : ContinuousAt (fun x : Sph => ‖value x‖) (pt w) := by
+          have heq : (fun x : Sph => ‖value x‖) ∘ pt = fun c : ℂ => ‖c‖ := rfl
+          have h1 : ContinuousAt (fun x : Sph => ‖value x‖) (pt w) ↔
+              ContinuousAt ((fun x : Sph => ‖value x‖) ∘ pt) w :=
+            (OnePoint.isOpenEmbedding_coe.continuousAt_iff).symm
+          rw [h1, heq]
+          exact continuous_norm.continuousAt
+        exact hcont_at.continuousWithinAt
+      have hcont_comp : ContinuousOn (fun t : ℝ => ‖value (z.rep (Set.projIcc 0 1 zero_le_one t))‖) (Icc 0 (q : ℝ)) :=
+        hcont_val.comp (z.rep.continuous.comp continuous_projIcc).continuousOn
+          (fun t _ => hsub (htr ▸ mem_range_self _))
+      refine hcont_comp.congr fun t ht => ?_
+      have htI : t ∈ unitInterval := hsubI ht
+      simp only [f_norm, dif_pos htI]
+      congr 2; exact Subtype.ext (Set.projIcc_of_mem zero_le_one htI).symm
+    have hf0 : f_norm 0 = 0 := by
+      simp [f_norm, hstart, value, pt]
+    have hfq : f_norm (q : ℝ) = ‖w₁‖ := by
+      simp [f_norm, hqI, hw₁, value, pt]
+    have hr₀_lt : 2 * r₀ < ‖w₁‖ := by linarith [min_le_right (δ / 3) (‖w₁‖ / 3)]
+    have hmem : ρ ∈ Icc (f_norm 0) (f_norm (q : ℝ)) := by
+      rw [hf0, hfq]; exact ⟨hr₀.le.trans hρ.1.le, hρ.2.le.trans hr₀_lt.le⟩
+    obtain ⟨t, ht, hft⟩ := intermediate_value_Icc hqI.1 hf_cont hmem
+    have htI : t ∈ unitInterval := ⟨ht.1, ht.2.trans hqI.2⟩
+    obtain ⟨w, hw⟩ := hpt_all ⟨t, htI⟩
+    refine ⟨w, ?_, ?_⟩
+    · show pt w ∈ z.trace
+      rw [htr, ← hw]; exact mem_range_self _
+    · simpa [f_norm, htI, hw, value, pt] using hft
+  exact ⟨hfin, hplat, capacity_pos_of_annulus_crossing hG hr₀ hball hcross ⟨g, hplat⟩, hQ, hU⟩
 
 end IGBlueprint.Lib.N26_1

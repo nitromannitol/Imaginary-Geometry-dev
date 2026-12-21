@@ -6,7 +6,7 @@ noncomputable section
 open Set Filter Topology Complex Metric
 open scoped Real
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3 N6_3OpeningMobius N5_4
+open IGBlueprint IGBlueprint.Lib QuantumZipper N21_3 N5_4
 
 /-- The two normalizations of an actual tube, at the launch of the pole
 chart and at the launch of its finite chart, give exactly the same

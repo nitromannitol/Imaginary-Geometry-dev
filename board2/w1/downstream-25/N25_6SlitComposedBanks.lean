@@ -68,7 +68,7 @@ theorem slit_composed_receiving_bank {F L : SphereMap} {G : ℂ→ℂ} {U a b M 
     have h := hM (y:ℂ) (by simp [Hbar])
     rw [hv,←Complex.ofReal_sub,norm_real,Real.norm_eq_abs] at h
     have h₁ := abs_sub y U
-    have h₂ := abs_add v (y-v)
+    have h₂ := abs_add_le v (y-v)
     rw [show v+(y-v)=y by ring,abs_sub_comm y v] at h₂
     rw [show y-U= -u⁻¹ by dsimp [y];ring] at h₁
     dsimp [K] at hLarge

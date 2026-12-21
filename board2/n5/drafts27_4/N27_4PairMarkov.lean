@@ -41,6 +41,114 @@ namespace IGBlueprint.Lib.N27_4
 
 open IGBlueprint IGBlueprint.Lib LQGMetric InteractingSLE.GFF QuantumZipper.K3
 
+/-! ### 0. Exact `leaveOpen` and compact-subset measurability lemmas -/
+
+theorem points_leaveOpen_two (U A B : Window) (hA : A ≤ U) (hB : B ≤ U) :
+    points (leaveOpen U ![A, B]) = points A ∩ points B := by
+  have hopen : IsOpen (points U ∩ ⋂ i : Fin 2, points (![A, B] i)) :=
+    U.isOpen.inter (isOpen_iInter_of_finite fun i => (![A, B] i).isOpen)
+  change interior (points U ∩ ⋂ i : Fin 2, points (![A, B] i)) = points A ∩ points B
+  rw [hopen.interior_eq]
+  ext z
+  simp only [mem_inter_iff, mem_iInter, Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.head_cons]
+  exact ⟨fun h => h.2, fun ⟨ha, hb⟩ => ⟨hA ha, ha, hb⟩⟩
+
+theorem points_leaveOpen_subset {ι : Type} (U : Window) (A : ι → Window) {z : ℂ}
+    (hz : z ∈ points (leaveOpen U A)) :
+    z ∈ points U ∧ ∀ i, z ∈ points (A i) := by
+  have hmem := interior_subset (s := points U ∩ ⋂ i, points (A i)) hz
+  exact ⟨hmem.1, mem_iInter.1 hmem.2⟩
+
+theorem mem_points_leaveOpen_iff {ι : Type} [Finite ι] (U : Window) (A : ι → Window) {z : ℂ} :
+    z ∈ points (leaveOpen U A) ↔ z ∈ points U ∧ ∀ i, z ∈ points (A i) := by
+  have hopen : IsOpen (points U ∩ ⋂ i, points (A i)) :=
+    U.isOpen.inter (isOpen_iInter_of_finite fun i => (A i).isOpen)
+  change z ∈ interior (points U ∩ ⋂ i, points (A i)) ↔ _
+  rw [hopen.interior_eq, mem_inter_iff, mem_iInter]
+
+theorem measurable_leaveOpen_two {Ω : Type*} [MeasurableSpace Ω] {U : Window}
+    {A B : Ω → Window} (hA : Measurable A) (hB : Measurable B) :
+    Measurable fun ω => leaveOpen U ![A ω, B ω] := by
+  refine measurable_generateFrom ?_
+  rintro _ ⟨O, hO, rfl⟩
+  have hset : (fun ω => leaveOpen U ![A ω, B ω]) ⁻¹' {V : Window | (O \ points V).Nonempty} =
+      ({ω : Ω | (O \ points U).Nonempty} ∪
+        A ⁻¹' {V : Window | (O \ points V).Nonempty}) ∪
+        B ⁻¹' {V : Window | (O \ points V).Nonempty} := by
+    ext ω
+    simp only [mem_preimage, mem_setOf_eq, mem_union, Set.Nonempty, mem_diff,
+      mem_points_leaveOpen_iff, Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons, not_and, not_forall]
+    constructor
+    · rintro ⟨z, hzO, hnot⟩
+      by_cases hU : z ∈ points U
+      · by_cases hAw : z ∈ points (A ω)
+        · exact Or.inr ⟨z, hzO, fun hBw => hnot hU ⟨hAw, hBw⟩⟩
+        · exact Or.inl (Or.inr ⟨z, hzO, hAw⟩)
+      · exact Or.inl (Or.inl ⟨z, hzO, hU⟩)
+    · rintro ((⟨z, hzO, hU⟩ | ⟨z, hzO, hAw⟩) | ⟨z, hzO, hBw⟩)
+      · exact ⟨z, hzO, fun h _ => hU h⟩
+      · exact ⟨z, hzO, fun _ h => hAw h.1⟩
+      · exact ⟨z, hzO, fun _ h => hBw h.2⟩
+  rw [hset]
+  have hgen : MeasurableSet {V : Window | (O \ points V).Nonempty} :=
+    MeasurableSpace.measurableSet_generateFrom ⟨O, hO, rfl⟩
+  exact ((MeasurableSet.const _).union (hA hgen)).union (hB hgen)
+
+/-- For any compact `K ⊆ ℂ`, `{V : Window | K ⊆ points V}` is measurable in `windowSigma`. -/
+theorem measurableSet_compact_subset_points {K : Set ℂ} (hK : IsCompact K) :
+    MeasurableSet {V : Window | K ⊆ points V} := by
+  let ratBall : (ℚ × ℚ) × ℚ → Set ℂ := fun p =>
+    Metric.ball (((p.1.1 : ℝ) : ℂ) + ((p.1.2 : ℝ) : ℂ) * Complex.I) (p.2 : ℝ)
+  have hball_open : ∀ p, IsOpen (ratBall p) := fun _ => Metric.isOpen_ball
+  have hball_sub_m : ∀ p, MeasurableSet {V : Window | ratBall p ⊆ points V} := fun p => by
+    have heq : {V : Window | ratBall p ⊆ points V} = {V : Window | (ratBall p \ points V).Nonempty}ᶜ := by
+      ext V; simp [Set.Nonempty, Set.subset_def]
+    rw [heq]
+    exact (MeasurableSpace.measurableSet_generateFrom ⟨ratBall p, hball_open p, rfl⟩).compl
+  have heq : {V : Window | K ⊆ points V} =
+      ⋃ (S : Finset ((ℚ × ℚ) × ℚ)) (_ : K ⊆ ⋃ p ∈ S, ratBall p),
+        ⋂ p ∈ S, {V : Window | ratBall p ⊆ points V} := by
+    ext V; simp only [mem_setOf_eq, mem_iUnion, mem_iInter]
+    constructor
+    · intro hKV
+      have hcov : K ⊆ ⋃ p : {p : (ℚ × ℚ) × ℚ // ratBall p ⊆ points V}, ratBall p.1 := fun z hz => by
+        obtain ⟨r, hr, hbr⟩ := Metric.isOpen_iff.1 V.isOpen z (hKV hz)
+        obtain ⟨q_re, hq1, hq2⟩ := exists_rat_btwn (show z.re - r / 4 < z.re from by linarith)
+        obtain ⟨q_im, hi1, hi2⟩ := exists_rat_btwn (show z.im - r / 4 < z.im from by linarith)
+        obtain ⟨q_r, hr1, hr2⟩ := exists_rat_btwn (show r / 2 < 3 * r / 4 from by linarith)
+        let p : (ℚ × ℚ) × ℚ := ((q_re, q_im), q_r)
+        have hdist : dist z (((q_re : ℝ) : ℂ) + ((q_im : ℝ) : ℂ) * Complex.I) < r / 2 := by
+          rw [dist_eq_norm]
+          calc ‖z - (((q_re : ℝ) : ℂ) + ((q_im : ℝ) : ℂ) * Complex.I)‖
+              ≤ |z.re - q_re| + |z.im - q_im| := by
+                have hsub : z - (((q_re : ℝ) : ℂ) + ((q_im : ℝ) : ℂ) * Complex.I) =
+                    ((z.re - q_re : ℝ) : ℂ) + ((z.im - q_im : ℝ) : ℂ) * Complex.I := by
+                  apply Complex.ext <;> simp
+                rw [hsub]
+                calc ‖((z.re - q_re : ℝ) : ℂ) + ((z.im - q_im : ℝ) : ℂ) * Complex.I‖
+                    ≤ ‖((z.re - q_re : ℝ) : ℂ)‖ + ‖((z.im - q_im : ℝ) : ℂ) * Complex.I‖ := norm_add_le _ _
+                  _ = |z.re - q_re| + |z.im - q_im| := by simp [Complex.norm_real]
+            _ < r / 4 + r / 4 := add_lt_add (abs_lt.2 ⟨by linarith, by linarith⟩) (abs_lt.2 ⟨by linarith, by linarith⟩)
+            _ = r / 2 := by ring
+        have hbp : ratBall p ⊆ points V := fun w hw => hbr (by
+          calc dist w z ≤ dist w (((q_re : ℝ) : ℂ) + ((q_im : ℝ) : ℂ) * Complex.I) +
+                dist (((q_re : ℝ) : ℂ) + ((q_im : ℝ) : ℂ) * Complex.I) z := dist_triangle _ _ _
+            _ < q_r + r / 2 := add_lt_add hw (by rwa [dist_comm])
+            _ < r := by linarith)
+        exact mem_iUnion.2 ⟨⟨p, hbp⟩, hdist.trans hr1⟩
+      obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun p : {p : (ℚ × ℚ) × ℚ // ratBall p ⊆ points V} => ratBall p.1)
+        (fun p => hball_open p.1) hcov
+      refine ⟨t.image Subtype.val, ht.trans (by rintro z hz; obtain ⟨p, hp, hzp⟩ := mem_iUnion₂.1 hz; exact mem_iUnion₂.2 ⟨p.1, Finset.mem_image_of_mem _ hp, hzp⟩), ?_⟩
+      intro p hp; obtain ⟨q, _, rfl⟩ := Finset.mem_image.1 hp; exact q.2
+    · rintro ⟨S, hKS, hSV⟩ z hz
+      obtain ⟨p, hpS, hzp⟩ := mem_iUnion₂.1 (hKS hz)
+      exact hSV p hpS hzp
+  rw [heq]
+  exact MeasurableSet.iUnion fun S => MeasurableSet.iUnion fun _ =>
+    MeasurableSet.biInter S.countable_toSet fun p _ => hball_sub_m p
+
 /-! ### 1. Laplacian-only Markov map `G_cm`, invariant under harmonic shifts on `U` -/
 
 /-- For any open `U ≤ hWin`, a distribution `T : Fld U` that is harmonic on `points U`
@@ -508,9 +616,9 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
     (N25_2.continuousOn_of_harmonic hm).locallyIntegrableOn hWin.isOpen.measurableSet
   have hZ_H : IsZeroBoundaryGFF hWin (fun h : HField => h - regular hWin m) P := by
     rw [hP_gff]; exact N25_2.isZeroBoundaryGFF_gffLaw hH_adm hm_loc
-  have hAu_m : Measurable A_u := N25_1.measurable_leaveOpen hAL_m hAR_m
+  have hAu_m : Measurable A_u := measurable_leaveOpen_two hAL_m hAR_m
   have hAu_sub : ∀ h, A_u h ≤ hWin := fun h z hz =>
-    (N25_2.points_leaveOpen_subset hWin ![A_L h, A_R h] hz).1
+    (points_leaveOpen_subset hWin ![A_L h, A_R h] hz).1
   have hBL_k_m : ∀ k : ℕ, MeasurableSet {W : Window | ratBallClosed k ⊆ points W} := fun k => by
     have heq : {W : Window | ratBallClosed k ⊆ points W} =
         ⋃ m' : ℕ, ({W : Window | (Metric.ball (ratBallEnum k).1 ((ratBallEnum k).2 + 1 / ((m' : ℝ) + 1)) \ points W).Nonempty})ᶜ := by
@@ -556,7 +664,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
     have hO_le : O ≤ hWin := outsideOpens_le U hWin
     have hwall_eq : ∀ h, b.wall (A_u h) = b.wall (A_L h) ∪ b.wall (A_R h) := fun h => by
       unfold Background.wall
-      rw [show points b.U = H from rfl, N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h)]
+      rw [show points b.U = H from rfl, points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h)]
       ext z; simp only [mem_diff, mem_inter_iff, mem_union]; tauto
     have heq : {h | b.wall (A_u h) ⊆ points O ∧ A_L h ∈ B_L ∧ A_R h ∈ B_R} =
         {h | b.wall (A_L h) ⊆ points O ∧ A_L h ∈ B_L} ∩
@@ -739,7 +847,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
         have hint2 := N25_2.integrable_mul_test ((N25_2.continuousOn_of_harmonic hm).mono s.2) χ
         rw [← integral_sub hint1 hint2]
         refine integral_congr_ae (ae_of_all _ fun z => ?_)
-        rw [N25_2.coe_testIncl s.2]; ring
+        rw [coe_testIncl s.2]; ring
       have h0 := comp_lapV_eq_zero_of_harmonicDist hdiff_harm
       ext χ
       have hsub : (restrictDist (ratFinWin s.1) (h - regular hWin m)).comp (lapV (ratFinWin s.1)) -
@@ -824,7 +932,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
                     {h | b.wall (A_u h) ⊆ points O ∧ A_L h ∈ univ ∧ A_R h ∈ (BL_k k)ᶜ}) := by
                 ext h
                 have hAu_pts : points (A_u h) = points (A_L h) ∩ points (A_R h) :=
-                  N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h)
+                  points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h)
                 constructor
                 · intro hh
                   have hw : b.wall (A_u h) ⊆ points O := hsub_wall hh
@@ -934,7 +1042,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
             ((Real.exp (-(1 / 2) * zeroGFFTestCov (points U) φ φ) : ℝ) : ℂ) := by
           let φ_U : TestOn U := ⟨φ, φ.contDiff, φ.hasCompactSupport, hφU⟩
           have hpair : ∀ h, Z_s h φ = restrictDist U (Z_s h) φ_U := fun h => by
-            rw [restrictDist_apply]; congr 1; ext z; exact (N25_2.coe_testIncl s.2 φ_U z).symm
+            rw [restrictDist_apply]; congr 1; ext z; exact (coe_testIncl s.2 φ_U z).symm
           simp_rw [hpair]
           have hG := hMD_U.isZeroBoundaryGFF
           have hgauss : P.map (fun h => restrictDist U (Z_s h) φ_U) =
@@ -1034,71 +1142,67 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
           have h1 : ∀ s : GoodS, Measurable (({h' | ratExhaustIdx n (A_u h') = s.1}).indicator (fun h' => Z_of s (h' - regular hWin m) χ)) :=
             fun s => ((measurable_distOn_apply χ).comp ((hZ_of_m s).comp (measurable_id.sub measurable_const))).indicator
               (((measurable_ratExhaustIdx n).comp hAu_m) (measurableSet_singleton s.1))
-          have h2 : (fun h => Z_n n h χ) = fun h =>
-              ∑' s : GoodS, ({h' | ratExhaustIdx n (A_u h') = s.1}).indicator (fun h' => Z_of s (h' - regular hWin m) χ) h := heq
-          rw [h2]
-          exact Measurable.ennreal_tsum_of_nonneg (by intro _; exact fun _ => rfl) |> fun _ => by
-            -- Actually `Z_n n h χ` is a limit of finite sums of measurable functions (enumerate `GoodS` by `ℕ`)!
-            obtain ⟨e, he⟩ := exists_surjective_nat GoodS
-            let f_k : ℕ → HField → ℝ := fun k h =>
-              if h1 : ∃ j ≤ k, ratExhaustIdx n (A_u h) = (e j).1 then
-                Z_of (e (Nat.find h1)) (h - regular hWin m) χ
-              else 0
-            have hfk_m : ∀ k, Measurable (f_k k) := fun k => by
-              induction k with
-              | zero =>
-                have : f_k 0 = ({h | ratExhaustIdx n (A_u h) = (e 0).1}).indicator (fun h => Z_of (e 0) (h - regular hWin m) χ) := by
-                  funext h; simp only [f_k, Nat.le_zero, exists_eq_left]
-                  by_cases hh : ratExhaustIdx n (A_u h) = (e 0).1
-                  · rw [dif_pos hh, indicator_of_mem hh]
-                    have : Nat.find (show ∃ j, j = 0 ∧ ratExhaustIdx n (A_u h) = (e j).1 from ⟨0, rfl, hh⟩) = 0 :=
-                      Nat.find_eq_zero.2 ⟨rfl, hh⟩
-                    rw [this]
-                  · rw [dif_neg hh, indicator_of_notMem hh]
-                rw [this]; exact h1 (e 0)
-              | succ k ih =>
-                let S_prev := {h | ∃ j ≤ k, ratExhaustIdx n (A_u h) = (e j).1}
-                have hSp_m : MeasurableSet S_prev :=
-                  MeasurableSet.biUnion (to_countable _) fun j _ => ((measurable_ratExhaustIdx n).comp hAu_m) (measurableSet_singleton (e j).1)
-                have hstep : f_k (k + 1) = fun h => if h ∈ S_prev then f_k k h else
-                    ({h' | ratExhaustIdx n (A_u h') = (e (k + 1)).1}).indicator (fun h' => Z_of (e (k + 1)) (h' - regular hWin m) χ) h := by
-                  funext h
-                  by_cases hp : h ∈ S_prev
-                  · rw [if_pos hp]
-                    obtain ⟨j₀, hj₀, hje⟩ := hp
-                    have hp' : ∃ j ≤ k + 1, ratExhaustIdx n (A_u h) = (e j).1 := ⟨j₀, hj₀.trans (Nat.le_succ k), hje⟩
-                    simp only [f_k, dif_pos hp', dif_pos (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _)]
-                    congr 2
-                    apply le_antisymm
-                    · exact Nat.find_min' hp' ⟨(Nat.find_spec (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _)).1.trans (Nat.le_succ k),
-                        (Nat.find_spec (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _)).2⟩
-                    · have hle_k : Nat.find hp' ≤ k := (Nat.find_min' hp' ⟨hj₀.trans (Nat.le_succ k), hje⟩).trans hj₀
-                      exact Nat.find_min' (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _) ⟨hle_k, (Nat.find_spec hp').2⟩
-                  · rw [if_neg hp]
-                    by_cases hnow : ratExhaustIdx n (A_u h) = (e (k + 1)).1
-                    · rw [indicator_of_mem hnow]
-                      have hp' : ∃ j ≤ k + 1, ratExhaustIdx n (A_u h) = (e j).1 := ⟨k + 1, le_rfl, hnow⟩
-                      simp only [f_k, dif_pos hp']
-                      have hfind : Nat.find hp' = k + 1 := le_antisymm (Nat.find_min' hp' ⟨le_rfl, hnow⟩)
-                        (by by_contra hlt; exact hp ⟨Nat.find hp', Nat.lt_succ_iff.1 (not_le.1 hlt), (Nat.find_spec hp').2⟩)
-                      rw [hfind]
-                    · rw [indicator_of_notMem hnow]
-                      have hnot : ¬ ∃ j ≤ k + 1, ratExhaustIdx n (A_u h) = (e j).1 := by
-                        rintro ⟨j, hj, hje⟩
-                        rcases Nat.le_succ_iff.1 hj with hjk | rfl
-                        · exact hp ⟨j, hjk, hje⟩
-                        · exact hnow hje
-                      simp only [f_k, dif_neg hnot]
-                rw [hstep]; exact Measurable.ite hSp_m ih (h1 (e (k + 1)))
-            have hlim : ∀ h, Tendsto (fun k => f_k k h) atTop (𝓝 (Z_n n h χ)) := fun h => by
-              have hle : ratFinWin (ratExhaustIdx n (A_u h)) ≤ hWin := (ratExhaust_le n (A_u h)).trans (hAu_sub h)
-              obtain ⟨k₀, hk₀⟩ := he ⟨ratExhaustIdx n (A_u h), hle⟩
-              refine tendsto_atTop_of_eventually_const (i₀ := k₀) fun k hk => ?_
-              have hex : ∃ j ≤ k, ratExhaustIdx n (A_u h) = (e j).1 := ⟨k₀, hk, (congrArg Subtype.val hk₀).symm⟩
-              simp only [f_k, dif_pos hex, Z_n, dif_pos hle]
-              have hs_eq : e (Nat.find hex) = ⟨ratExhaustIdx n (A_u h), hle⟩ := Subtype.ext (Nat.find_spec hex).2.symm
-              rw [hs_eq]
-            rw [← heq]; exact measurable_of_tendsto_metrizable hfk_m (tendsto_pi_nhds.2 hlim)
+          -- `Z_n n h χ` is a limit of finite sums of measurable functions (enumerate `GoodS` by `ℕ`)!
+          obtain ⟨e, he⟩ := exists_surjective_nat GoodS
+          let f_k : ℕ → HField → ℝ := fun k h =>
+            if h1 : ∃ j ≤ k, ratExhaustIdx n (A_u h) = (e j).1 then
+              Z_of (e (Nat.find h1)) (h - regular hWin m) χ
+            else 0
+          have hfk_m : ∀ k, Measurable (f_k k) := fun k => by
+            induction k with
+            | zero =>
+              have : f_k 0 = ({h | ratExhaustIdx n (A_u h) = (e 0).1}).indicator (fun h => Z_of (e 0) (h - regular hWin m) χ) := by
+                funext h; simp only [f_k, Nat.le_zero, exists_eq_left]
+                by_cases hh : ratExhaustIdx n (A_u h) = (e 0).1
+                · rw [dif_pos hh, indicator_of_mem hh]
+                  have : Nat.find (show ∃ j, j = 0 ∧ ratExhaustIdx n (A_u h) = (e j).1 from ⟨0, rfl, hh⟩) = 0 :=
+                    Nat.find_eq_zero.2 ⟨rfl, hh⟩
+                  rw [this]
+                · rw [dif_neg hh, indicator_of_notMem hh]
+              rw [this]; exact h1 (e 0)
+            | succ k ih =>
+              let S_prev := {h | ∃ j ≤ k, ratExhaustIdx n (A_u h) = (e j).1}
+              have hSp_m : MeasurableSet S_prev :=
+                MeasurableSet.biUnion (to_countable _) fun j _ => ((measurable_ratExhaustIdx n).comp hAu_m) (measurableSet_singleton (e j).1)
+              have hstep : f_k (k + 1) = fun h => if h ∈ S_prev then f_k k h else
+                  ({h' | ratExhaustIdx n (A_u h') = (e (k + 1)).1}).indicator (fun h' => Z_of (e (k + 1)) (h' - regular hWin m) χ) h := by
+                funext h
+                by_cases hp : h ∈ S_prev
+                · rw [if_pos hp]
+                  obtain ⟨j₀, hj₀, hje⟩ := hp
+                  have hp' : ∃ j ≤ k + 1, ratExhaustIdx n (A_u h) = (e j).1 := ⟨j₀, hj₀.trans (Nat.le_succ k), hje⟩
+                  simp only [f_k, dif_pos hp', dif_pos (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _)]
+                  congr 2
+                  apply le_antisymm
+                  · exact Nat.find_min' hp' ⟨(Nat.find_spec (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _)).1.trans (Nat.le_succ k),
+                      (Nat.find_spec (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _)).2⟩
+                  · have hle_k : Nat.find hp' ≤ k := (Nat.find_min' hp' ⟨hj₀.trans (Nat.le_succ k), hje⟩).trans hj₀
+                    exact Nat.find_min' (⟨j₀, hj₀, hje⟩ : ∃ j ≤ k, _) ⟨hle_k, (Nat.find_spec hp').2⟩
+                · rw [if_neg hp]
+                  by_cases hnow : ratExhaustIdx n (A_u h) = (e (k + 1)).1
+                  · rw [indicator_of_mem hnow]
+                    have hp' : ∃ j ≤ k + 1, ratExhaustIdx n (A_u h) = (e j).1 := ⟨k + 1, le_rfl, hnow⟩
+                    simp only [f_k, dif_pos hp']
+                    have hfind : Nat.find hp' = k + 1 := le_antisymm (Nat.find_min' hp' ⟨le_rfl, hnow⟩)
+                      (by by_contra hlt; exact hp ⟨Nat.find hp', Nat.lt_succ_iff.1 (not_le.1 hlt), (Nat.find_spec hp').2⟩)
+                    rw [hfind]
+                  · rw [indicator_of_notMem hnow]
+                    have hnot : ¬ ∃ j ≤ k + 1, ratExhaustIdx n (A_u h) = (e j).1 := by
+                      rintro ⟨j, hj, hje⟩
+                      rcases Nat.le_succ_iff.1 hj with hjk | rfl
+                      · exact hp ⟨j, hjk, hje⟩
+                      · exact hnow hje
+                    simp only [f_k, dif_neg hnot]
+              rw [hstep]; exact Measurable.ite hSp_m ih (h1 (e (k + 1)))
+          have hlim : ∀ h, Tendsto (fun k => f_k k h) atTop (𝓝 (Z_n n h χ)) := fun h => by
+            have hle : ratFinWin (ratExhaustIdx n (A_u h)) ≤ hWin := (ratExhaust_le n (A_u h)).trans (hAu_sub h)
+            obtain ⟨k₀, hk₀⟩ := he ⟨ratExhaustIdx n (A_u h), hle⟩
+            refine tendsto_atTop_of_eventually_const (i₀ := k₀) fun k hk => ?_
+            have hex : ∃ j ≤ k, ratExhaustIdx n (A_u h) = (e j).1 := ⟨k₀, hk, (congrArg Subtype.val hk₀).symm⟩
+            simp only [f_k, dif_pos hex, Z_n, dif_pos hle]
+            have hs_eq : e (Nat.find hex) = ⟨ratExhaustIdx n (A_u h), hle⟩ := Subtype.ext (Nat.find_spec hex).2.symm
+            rw [hs_eq]
+          exact measurable_of_tendsto_metrizable hfk_m (tendsto_pi_nhds.2 hlim)
         exact (measurable_distOn_apply χ).sub hZn_m
       have hint_L : IntegrableOn (fun h => g (fun i => H_n n h (ψ i)) * cis ((h - H_n n h) φ))
           (E_n n ∩ (A_L ⁻¹' B_L ∩ A_R ⁻¹' B_R)) P :=
@@ -1333,7 +1437,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
               · have h0 : χ w = 0 := image_eq_zero_of_notMem_tsupport fun hm' => hw ((hχU.trans hU_le_W) hm')
                 simp [χ_W, h0]
             have hres_χ : restrictField z.1 h χ_W = h χ := by
-              rw [N25_2.restrictField_eq hzH, restrictDist_apply]; congr 1; ext w; exact N25_2.coe_testIncl hzH χ_W w
+              rw [N25_2.restrictField_eq hzH, restrictDist_apply]; congr 1; ext w; exact coe_testIncl hzH χ_W w
             have hZn_eq_ZW : Z_n n h χ = Z_W h := by
               have hle : ratFinWin (ratExhaustIdx n (A_u h)) ≤ hWin := by rw [hAu_eq]; exact s.2
               simp only [Z_n, dif_pos hle]
@@ -1352,8 +1456,8 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
                     (∫ w, hvalue z.2 w * (testIncl U z.1 η) w) - ∫ w, m w * (testIncl U hWin η) w := by
                   rw [integral_sub hint1 hint2]
                   congr 1 <;> refine integral_congr_ae (ae_of_all _ fun w => ?_)
-                  · rw [N25_2.coe_testIncl hU_le_W]
-                  · rw [N25_2.coe_testIncl s.2]
+                  · rw [coe_testIncl hU_le_W]
+                  · rw [coe_testIncl s.2]
                 rw [h2]; ring
               have h0 := comp_lapV_eq_zero_of_harmonicDist hdiff_harm
               have hlap_eq : (restrictDist U (h - regular hWin m)).comp (lapV U) =
@@ -1363,13 +1467,13 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
                 simpa [ContinuousLinearMap.sub_apply] using sub_eq_zero.1 this
               rw [hlap_eq]
               simp only [Z_W, restrictDist_apply]
-              congr 1; ext w; exact (N25_2.coe_testIncl hzH χ_W w).symm
+              congr 1; ext w; exact (coe_testIncl hzH χ_W w).symm
             change (h χ - Z_n n h χ) - z.2 χ = (restrictField z.1 h χ_W - regular z.1 (hvalue z.2) χ_W) - Z_W h
             rw [hres_χ, hM_reg, hZn_eq_ZW]
           have hind_XZ : IndepFun Z_W (fun h => X_W h - Z_W h) ν :=
             hMD_W.indepFun.comp (measurable_distOn_apply χ_W) (measurable_distOn_apply χ_W)
           have hZW_eq : ∀ h, restrictDist U (restrictDist z.1 (G_cm s (pairJ U ((restrictDist U (restrictField z.1 h - regular z.1 (hvalue z.2))).comp (lapV U))))) χ_U = Z_W h := fun h => by
-            simp only [Z_W, restrictDist_apply]; congr 1; ext w; rw [N25_2.coe_testIncl hU_le_W]
+            simp only [Z_W, restrictDist_apply]; congr 1; ext w; rw [coe_testIncl hU_le_W]
           have hEX2 : ∫ h, (X_W h) ^ 2 ∂ν = zeroGFFTestCov (points z.1) χ χ := by
             have h1 := hZ_W_gff.covariance_eq χ_W χ_W
             rw [zeroGFFTestCov_indicator z.1 χ_W.continuous χ_W.hasCompactSupport χ_W.tsupport_subset
@@ -1907,7 +2011,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
               ext h; simp only [mem_inter_iff, mem_setOf_eq, E_φ]
               refine ⟨fun ⟨⟨h1, _⟩, h2⟩ => ⟨h1, h2⟩, fun ⟨h1, h2⟩ => ⟨⟨h1, fun i => ?_⟩, h2⟩⟩
               refine (tsupport_ratBumpH_subset _).trans ?_
-              rw [N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h), subset_inter_iff]
+              rw [points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h), subset_inter_iff]
               exact ⟨mem_iInter₂.1 h2.1.1.2 (eJ.symm i).1 (eJ.symm i).2, mem_iInter₂.1 h2.2.1.2 (eJ.symm i).1 (eJ.symm i).2⟩
             have hmain_r : ∀ r,
                 ∫ h in E_φ ∩ (A_L ⁻¹' BL_f f ∩ A_R ⁻¹' BR_f f), g_r' r (fun i => M_u h (ψ_J i)) * cis ((h - M_u h) φ) ∂P =
@@ -1993,7 +2097,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
               E_φ ∩ S_r ∩ E_J J := by
             ext h; simp only [mem_iUnion, mem_inter_iff, mem_setOf_eq, S_r, E_J, harmCodeOf]
             have hAu_pts : points (A_u h) = points (A_L h) ∩ points (A_R h) :=
-              N25_2.points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h)
+              points_leaveOpen_two hWin (A_L h) (A_R h) (hAL_sub h) (hAR_sub h)
             constructor
             · rintro ⟨f, ⟨hφh, hM⟩, hBLf, hBRf⟩
               have hJin : ∀ j ∈ J, ratBallClosed j ⊆ points (A_u h) := fun j hj => by
@@ -2112,7 +2216,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
     let lift_Au : (ℕ → ℝ) × Window × Window → Window × (ℕ → ℝ) × Window × Window :=
       fun q => (leaveOpen hWin ![q.2.1, q.2.2], q.1, q.2.1, q.2.2)
     have hlift_m : Measurable lift_Au :=
-      (N25_1.measurable_leaveOpen (measurable_fst.comp measurable_snd) (measurable_snd.comp measurable_snd)).prodMk measurable_id
+      (measurable_leaveOpen_two (measurable_fst.comp measurable_snd) (measurable_snd.comp measurable_snd)).prodMk measurable_id
     have hpre_eq : F_pair ⁻¹' S_pair = G_pair ⁻¹' (lift_Au ⁻¹' S_pair) := rfl
     rw [hpre_eq]
     -- Define the π-system `𝒞` of open-cylinder × measurable × measurable rectangles on `(ℕ → ℝ) × Window × Window`:
@@ -2255,7 +2359,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
         (measurable_fst (MeasurableSpace.measurableSet_generateFrom ⟨_, Metric.isOpen_ball, rfl⟩)).compl
     have hφ_sub : ∀ z ∈ S_le, tsupport (φ : ℂ → ℝ) ⊆ points z.1 := fun z hz => by
       have hts : tsupport (φ : ℂ → ℝ) = tsupport (comb (ratFinWin s.1) c : ℂ → ℝ) := by
-        congr 1; funext w; exact N25_2.coe_testIncl s.2 _ w
+        congr 1; funext w; exact coe_testIncl s.2 _ w
       rw [hts]; exact (comb (ratFinWin s.1) c).tsupport_subset.trans hz
     let f_L (z : Window × (ℕ → ℝ) × Window × Window) : ℂ :=
       S_le.indicator (fun z' => ∫ h, cis ((h - M_u h) φ) ∂condDistrib id F_pair P z') z
@@ -2454,15 +2558,15 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
       have hMφ : M_u h φ_H = ∫ w, m_z w * (testIncl (ratFinWin s.1) z.1 (comb (ratFinWin s.1) c)) w := by
         have hts : tsupport (φ_H : ℂ → ℝ) ⊆ points z.1 := by
           have : tsupport (φ_H : ℂ → ℝ) = tsupport (comb (ratFinWin s.1) c : ℂ → ℝ) := by
-            congr 1; funext w; exact N25_2.coe_testIncl s.2 _ w
+            congr 1; funext w; exact coe_testIncl s.2 _ w
           rw [this]; exact (comb (ratFinWin s.1) c).tsupport_subset.trans (ratExhaust_le N z.1)
         rw [hMh φ_H hts]
         refine integral_congr_ae (ae_of_all _ fun w => ?_)
         by_cases hw : w ∈ points z.1
-        · rw [← hval_eq hw, hmzeq hw, N25_2.coe_testIncl s.2, N25_2.coe_testIncl (ratExhaust_le N z.1)]
+        · rw [← hval_eq hw, hmzeq hw, coe_testIncl s.2, coe_testIncl (ratExhaust_le N z.1)]
         · have h0 : φ_H w = 0 := image_eq_zero_of_notMem_tsupport fun hm' => hw (hts hm')
           have h0' : (testIncl (ratFinWin s.1) z.1 (comb (ratFinWin s.1) c)) w = 0 := by
-            rwa [N25_2.coe_testIncl (ratExhaust_le N z.1), ← N25_2.coe_testIncl s.2]
+            rwa [coe_testIncl (ratExhaust_le N z.1), ← coe_testIncl s.2]
           simp [h0, h0']
       have hres_eq : restrictField z.1 h (testIncl (ratFinWin s.1) z.1 (comb (ratFinWin s.1) c)) = h φ_H := by
         rw [N25_2.restrictField_eq hzH, restrictDist_apply, testIncl_testIncl (ratExhaust_le N z.1)]
@@ -2475,7 +2579,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
     have hcov_eq : zeroGFFTestCov (points z.1) φ_H φ_H =
         zeroGFFTestCov (points z.1) (testIncl (ratFinWin s.1) z.1 (comb (ratFinWin s.1) c))
           (testIncl (ratFinWin s.1) z.1 (comb (ratFinWin s.1) c)) := by
-      congr 1 <;> funext w <;> rw [N25_2.coe_testIncl s.2, N25_2.coe_testIncl (ratExhaust_le N z.1)]
+      congr 1 <;> funext w <;> rw [coe_testIncl s.2, coe_testIncl (ratExhaust_le N z.1)]
     rw [hcov_eq, Complex.ofReal_exp]
     -- `Complex.exp (a) * Complex.exp (b) = Complex.exp (a + b)`!
     rw [← Complex.exp_add]; congr 1; push_cast; ring
@@ -2493,7 +2597,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
   have hc_z : Tendsto (fun n => testIncl (ratFinWin s.1) z.1 (comb (ratFinWin s.1) (c_seq n))) atTop (𝓝 φ_z) := by
     have h1 := (TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := ratFinWin s.1) (Ω₂ := z.1)).continuous.tendsto φ_U |>.comp hc_lim
     have heq_φ : TestFunction.monoCLM ℝ (n₁ := ⊤) (n₂ := ⊤) (Ω₁ := ratFinWin s.1) (Ω₂ := z.1) φ_U = φ_z := by
-      ext w; exact N25_2.coe_testIncl (ratExhaust_le N z.1) φ_U w
+      ext w; exact coe_testIncl (ratExhaust_le N z.1) φ_U w
     rwa [heq_φ] at h1
   have hLHS_lim : Tendsto (fun n => ∫ h, cis (restrictField z.1 h (testIncl (ratFinWin s.1) z.1 (comb (ratFinWin s.1) (c_seq n))))
         ∂condDistrib id F_pair P z) atTop (𝓝 (∫ h, cis (restrictField z.1 h φ_z) ∂condDistrib id F_pair P z)) :=

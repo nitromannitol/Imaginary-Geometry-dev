@@ -6,7 +6,7 @@ noncomputable section
 open Set Filter Topology MeasureTheory Metric
 open scoped N25Bank
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib N20_0 N22_1 QuantumZipper N21_3 N6_3OpeningMobius
+open IGBlueprint IGBlueprint.Lib N20_0 N22_1 QuantumZipper N21_3
 
 /-- A genuine fixed tube supplies the actual matched comparison
 experiment, and the chart-independent read gives the exact receiving

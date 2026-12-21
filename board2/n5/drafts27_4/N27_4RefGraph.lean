@@ -125,7 +125,7 @@ theorem postCutLaunch_localField_eq {k x₀ θ c_shift : ℝ} {W : Window} {N : 
   have h0_eta : a.η 0 = 0 := by have := hga.1.2.1; rw [h0a] at this; exact this
   have hA : ConformalImage.IsHPHull A := N29_3.isHPHull hga.1.1 h0_eta s
   have hfh : QuantumZipper.fwdHull (fun r : ℝ => a.W r.toNNReal) (s : ℝ) = A :=
-    N29_3.fwdHull_eq_fillH hga hWa h0a s
+    fwdHull_eq_fillH_alive hga (hla ▸ ENNReal.coe_lt_top)
   have hfwd := fwdMap_and_logDerivFwd_eq_mapOut hga hWa h0a hfh
   have hN_le : N.middle.inside ≤ hWin := hN.2.1.2.2.1.1
   have hmaps_x : MapsTo (fun z : ℂ => z + (x₀ : ℂ)) (points N.middle.inside) (points W) :=
@@ -539,24 +539,24 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
         G_bare m ((q.toLaunch ((S h).reword w₀ s)).localField m.toNest k ((S h).active k h s)) =
           (q.toLaunch ((S h).reword w₀ s)).segment m.toNest ((S h).liftedFuture s) := by
   -- Use `N4_6RestartActual.restart_identified_at` on the canonical coupling at constant stopping time `T ≡ s`!
-  obtain ⟨ν, hπ⟩ := N4_6RestartGen.exists_canonCond (ρL := w₀.ρL) (ρR := w₀.ρR) hk.1 hw₀.1
-  let π : Measure (N4_6RestartGen.XCode w₀.left.length w₀.right.length × LQGMetric.DistOn upperHalfPlaneOpens) := ν
+  obtain ⟨ν, hπ⟩ := Exist.Param12.exists_canonCond (ρL := w₀.ρL) (ρR := w₀.ρR) hk.1 hw₀.1
+  let π : Measure (Sec2.Assembly.XCode w₀.left.length w₀.right.length × LQGMetric.DistOn upperHalfPlaneOpens) := ν
   haveI : IsProbabilityMeasure π := by unfold π; infer_instance
   let P_c := Exist.Param12.liftμ.{0} π
-  let Ω_c := ULift.{0} (N4_6RestartGen.XCode w₀.left.length w₀.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
-  haveI : StandardBorelSpace Ω_c := N4_6RestartGen.standardBorel_lift _ _
+  let Ω_c := ULift.{0} (Sec2.Assembly.XCode w₀.left.length w₀.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
+  haveI : StandardBorelSpace Ω_c := N4_6.standardBorel_lift _ _
   haveI : IsProbabilityMeasure P_c := by unfold P_c Exist.Param12.liftμ; infer_instance
-  let W_c (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.Wl t p.1
-  let VL_c (i : Fin w₀.left.length) (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cvL p.1.down i t
-  let VR_c (j : Fin w₀.right.length) (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cvR p.1.down j t
-  let B_c (t : ℝ≥0) (p : Ω_c) := N4_6RestartGen.cb p.1.down t
-  let ζ_c (p : Ω_c) := N4_6RestartGen.cζ p.1.down
-  let Q_c := N4_6RestartGen.stageOfC w₀ W_c VL_c VR_c ζ_c
+  let W_c (t : ℝ≥0) (p : Ω_c) := Exist.Param12.Wl t p.1
+  let VL_c (i : Fin w₀.left.length) (t : ℝ≥0) (p : Ω_c) := Sec2.Assembly.cvL p.1.down i t
+  let VR_c (j : Fin w₀.right.length) (t : ℝ≥0) (p : Ω_c) := Sec2.Assembly.cvR p.1.down j t
+  let B_c (t : ℝ≥0) (p : Ω_c) := Sec2.Assembly.cb p.1.down t
+  let ζ_c (p : Ω_c) := Sec2.Assembly.cζ p.1.down
+  let Q_c := N2_3KK.stageOfC w₀ W_c VL_c VR_c ζ_c
   let h_c : Ω_c → HField := fun p => p.2
-  have hC := N4_6RestartGen.isOptionalHullCoupling_canon hk.1 hπ
+  have hC := N2_3KK.isOptionalHullCoupling_canon hk.1 hπ
   have hX : InteractingSLE.LocalExt.IsMeasurableKilledDriving W_c VL_c VR_c ζ_c :=
     InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1
-  have hstop_s : IsStoppingTime (N4_6RestartGen.drivingFiltration P_c hX) fun _ : Ω_c => (s : WithTop ℝ≥0) :=
+  have hstop_s : IsStoppingTime (InteractingSLE.drivingFiltration P_c hX) fun _ : Ω_c => (s : WithTop ℝ≥0) :=
     isStoppingTime_const _ _
   obtain ⟨K_c, -, R, hR⟩ := N4_6RestartActual.restart_identified_with_history hk.1 hw₀.1 hC hX (fun _ => s) hstop_s
   -- For each countable `(q, m)`, show a.s. on `P_c` that `(R.u ω).ordered` & validity & matching imply `G_bare m ... = ...`!
@@ -610,7 +610,7 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
       -- `D := fun _ => univ ×ˢ E_badᶜ`!!
       have hD_m : MeasurableSet (univ ×ˢ E_badᶜ : Set (PUnit × (Curve × HField))) :=
         MeasurableSet.univ.prod hEbad_m.compl
-      have htest := N4_6Receiving.ae_receiving_tests (ι := PUnit) (Y := PUnit)
+      have htest := N4_6ReceivingLaw.ae_receiving_tests (ι := PUnit) (Y := PUnit)
         (m := fun _ => hstop_s.measurableSpace) (fun _ => R) (fun _ _ => PUnit.unit)
         (fun _ => measurable_const) (fun _ => univ ×ˢ E_badᶜ) (fun _ => hD_m)
       filter_upwards [htest] with ω hω hRF hval hmatch
@@ -632,14 +632,14 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
         G_bare m ((q.toLaunch ((Q_c ω).reword w₀ s)).localField m.toNest k ((Q_c ω).active k (h_c ω) s)) =
           (q.toLaunch ((Q_c ω).reword w₀ s)).segment m.toNest ((Q_c ω).liftedFuture s) := by
     have hgood_c := N4_6RestartGen.ae_good_stageOfC hk.1 hC
-    have hgen_c := N4_6RestartGen.ae_stageOfC_gen hk.1 hw₀.1 hC
+    have hgen_c := N4_6LandingStop.ae_stageOfC_gen hk.1 hw₀.1 hC
     filter_upwards [hR, ae_all_iff.2 fun q => ae_all_iff.2 fun m => hper_qm q m, hgood_c, hgen_c]
       with ω hRω hqm hgood hgen
     have hlife : (Q_c ω).life = ⊤ := N61_1.life_eq_top_of_legal hw₀ hgood.2
     have hs_lt : (s : ℝ≥0∞) < ζ_c ω := by change (s : ℝ≥0∞) < (Q_c ω).life; rw [hlife]; exact ENNReal.coe_lt_top
     obtain ⟨-, hb_g, hb_W, hb_0, hb_l, hb_sh, hRF, hRu, hRY⟩ := hRω hs hs_lt
-    have hlf_eq : (Q_c ω).liftedFuture s = (N4_6RestartGen.pvStage w₀ W_c VL_c VR_c ζ_c (fun _ => s) ω).path :=
-      N4_6Lifted.liftedFuture_eq (N4_6RestartGen.generated_of_mem hgen) hb_g hgen.1.1.1 hb_W hgen.1.2.1 hb_0 hs hs_lt hb_l hb_sh
+    have hlf_eq : (Q_c ω).liftedFuture s = (N4_6.pvStage w₀ W_c VL_c VR_c ζ_c (fun _ => s) ω).path :=
+      N4_6Lifted.liftedFuture_eq (N4_6Gen.generated_of_mem hgen) hb_g hgen.1.1.1 hb_W hgen.1.2.1 hb_0 hs hs_lt hb_l hb_sh
     refine ⟨hlf_eq ▸ N4_3Start.path_start hb_g, hlf_eq ▸ N4_1.trace_path_subset hb_g, fun q m hval hmatch => ?_⟩
     have h1 := hqm q m hRF (hRu.symm ▸ hval) (hRu.symm ▸ hmatch)
     simpa only [hRu, hRY] using h1
@@ -650,9 +650,9 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
         (Launch.mk Word.bare id (fun _ => 0)).matchesOn m.toNest k (q.toLaunch (p.1.reword w₀ s)) →
         G_bare m ((q.toLaunch (p.1.reword w₀ s)).localField m.toNest k (p.1.active k p.2 s)) =
           (q.toLaunch (p.1.reword w₀ s)).segment m.toNest (p.1.liftedFuture s) := by
-    refine N4_6RestartGen.ae_coupled_of_canon hk.1 hw₀.1 hπ ?_
-    have hA : ∀ ω : Ω_c, Q_c ω = (N4_6RestartGen.canonPair w₀ (ω.1.down, ω.2)).1 := fun ω => by
-      unfold Q_c N4_6RestartGen.canonPair N4_6RestartGen.stageOfC N4_6RestartGen.stageN; congr 1
+    refine N4_6.ae_coupled_of_canon hk.1 hw₀.1 hπ ?_
+    have hA : ∀ ω : Ω_c, Q_c ω = (N4_6.canonPair w₀ (ω.1.down, ω.2)).1 := fun ω => by
+      unfold Q_c N4_6.canonPair N2_3KK.stageOfC N2_3KK.stageN; congr 1
     simp only [hA] at hall_c
     unfold P_c at hall_c
     rwa [Exist.Param12.liftμ, Exist.Param12.measurableEmbedding_liftUp.ae_map_iff] at hall_c
@@ -685,7 +685,7 @@ theorem reword_free_on_open_wall_of_mapsTo_H {k m_wt δ : ℝ} {s_side : Side}
     unfold Stage.unzip Stage.toDrive
     have hagree : ∀ r ∈ Icc (0 : ℝ) (s₁ : ℝ), U r = a.W r.toNNReal := fun r hr => by
       have : r ≤ T := hr.2.trans hT.le
-      exact N4_6TipClass.frozenDrive_eq ⟨hr.1, this⟩
+      exact InteractingSLE.frozenDrive_eq ⟨hr.1, this⟩
     exact QuantumZipper.fwdMapInv_congr_drive hUc (hWa.comp continuous_real_toNNReal) hU0 (by simp [h0a]) s₁.coe_nonneg hagree hw
   have hη_H : ∀ r ∈ Ioc (0 : ℝ) (s₁ : ℝ), a.η r.toNNReal ∈ QuantumZipper.H := fun r hr => by
     have hr_pos : 0 < r.toNNReal := Real.toNNReal_pos.2 hr.1
@@ -695,9 +695,9 @@ theorem reword_free_on_open_wall_of_mapsTo_H {k m_wt δ : ℝ} {s_side : Side}
   -- so `a.track s₁ ∩ ℝ = {0}`, hence `closure (fillH (a.track s₁)) ∩ ℝ ⊆ {0}` (`N29_3M.free_of_extent` + `Aux10.exists_isForwardSol_of_notMem_closure`)!
   have hfh_U : QuantumZipper.fwdHull U (s₁ : ℝ) = Restart.fillH (a.track s₁) := by
     have hagree : ∀ r ∈ Icc (0 : ℝ) (s₁ : ℝ), U r = a.W r.toNNReal := fun r hr =>
-      N4_6TipClass.frozenDrive_eq ⟨hr.1, hr.2.trans hT.le⟩
+      InteractingSLE.frozenDrive_eq ⟨hr.1, hr.2.trans hT.le⟩
     rw [QuantumZipper.fwdHull_congr_drive hUc (hWa.comp continuous_real_toNNReal) hU0 (by simp [h0a]) s₁.coe_nonneg hagree]
-    exact N29_3.fwdHull_eq_fillH hga hWa h0a s₁
+    exact fwdHull_eq_fillH_alive hga (hla ▸ ENNReal.coe_lt_top)
   have hnot_cl_real : ∀ x : ℝ, x ≠ 0 → (x : ℂ) ∉ closure (QuantumZipper.fwdHull U (s₁ : ℝ)) := fun x hx hmem => by
     rw [hfh_U] at hmem
     -- `a.track s₁` is compact and meets `ℝ` only at `0`, so `(x : ℂ)` has positive distance `δ > 0` from `a.track s₁`
@@ -1081,7 +1081,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
     refine ⟨G, hGm, fun L hL hM => ?_⟩
     have h1 := hGB L hL hM
     have hrec : ∀ᵐ z ∂paired k L.word, z.1 = graphPath k L.word z.2 := by
-      have hpair_eq := N4_1.paired_eq_map_graphPath hk.1 hL.1.1
+      have hpair_eq := paired_eq_map_graphPath hk.1 hL.1.1
       rw [hpair_eq]
       exact ae_map_of_ae (N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id)) |>.prodMk measurable_id)
         (ae_of_all _ fun _ => rfl)
@@ -1186,7 +1186,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
       have hAu0 : A_u h₀ = z.1 := congrArg Prod.fst hh₀_F
       have hA1_0 : A₁ h₀ = z.2.2.1 := congrArg (fun q => q.2.2.1) hh₀_F
       have hA2_0 : A₂ h₀ = z.2.2.2 := congrArg (fun q => q.2.2.2) hh₀_F
-      have hU0_sub : z.1 ≤ hWin := hAu0 ▸ fun w hw => (N25_2.points_leaveOpen_subset hWin ![A₁ h₀, A₂ h₀] hw).1
+      have hU0_sub : z.1 ≤ hWin := hAu0 ▸ fun w hw => (points_leaveOpen_subset hWin ![A₁ h₀, A₂ h₀] hw).1
       -- Pick ONE deterministic `(q_sym : PreHullSpec, m : MushroomNestSpec)` for this fiber `z`!
       let A1_hull := Restart.fillH ((S₁ h₀).track s₁)
       let B_0 := Restart.fillH (H \ points z.1)
@@ -1197,7 +1197,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
       let M_1 : Set ℂ := value '' (B₀.embed '' closure (onSphere nx.toNest.middle.inside))
       have hM1_comp : IsCompact M_1 := by
         have hcl_comp : IsCompact (closure (onSphere nx.toNest.middle.inside)) := isClosed_closure.isCompact
-        have hsub_out := N4_1.closure_middle_subset_outer nx.toNest_valid
+        have hsub_out := nest_closure_middle_subset_outer nx.toNest_valid
         have himg_comp : IsCompact (B₀.embed '' closure (onSphere nx.toNest.middle.inside)) :=
           hcl_comp.image_of_continuousOn (hB0_val.2.2.1.mono hsub_out)
         have hcont_val : ContinuousOn value (B₀.embed '' closure (onSphere nx.toNest.middle.inside)) := fun p hp => by
@@ -1227,7 +1227,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
         -- which is contained in the open interval `B₀.wall '' Ioo nx.outer.l nx.outer.r` disjoint from `K_2`!
         have hK2_disj_M1 : Disjoint K_2 M_1 := Set.disjoint_left.2 fun w hwK hwM => by
           obtain ⟨p, ⟨u, hu_cl, rfl⟩, rfl⟩ := hwM
-          have hu_out := N4_1.closure_middle_subset_outer nx.toNest_valid hu_cl
+          have hu_out := nest_closure_middle_subset_outer nx.toNest_valid hu_cl
           have hp_ne : B₀.embed u ≠ pole := fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨u, hu_out, rfl⟩)
           -- `B₀.embed '' closure (middle.inside)` lies in `g₁ '' (H \ B_0) ∪ B₀.wall '' middle.flat`:
           -- for `u ∈ onSphere middle.inside`, `B₀.embed u = pt (g₁ (f₀ h₀ (value u + x₁))) ∈ H \ K_2`!
@@ -1303,7 +1303,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                 -- onto an open neighborhood of `(B₀.wall x : ℂ)` in `H` contained in `H \ (K_2 ∩ H)`, contradicting `v ∈ closure E_hull`!
                 have hball_sub : ∃ ρ > 0, Metric.ball ((B₀.wall x + (S₁ h₀).W s₁ : ℝ) : ℂ) ρ ∩ QuantumZipper.H ⊆ QuantumZipper.H \ E_hull := by
                   -- `B₀.embed '' outer.inside` is open in `H` and its boundary near `B₀.wall x` is an open interval on `ℝ`!
-                  obtain ⟨δ_x, hδ_x, hball_o⟩ := N4_1.exists_halfDisk_in_outer nx.toNest_valid hx_ioo
+                  obtain ⟨δ_x, hδ_x, hball_o⟩ := nest_exists_halfDisk_in_outer nx.toNest_valid hx_ioo
                   obtain ⟨ρ_x, hρ_x, himg_sub⟩ := exists_schwarz_inj_extension_of_im_zero hδ_x
                     (hB0_val.2.2.2.2.2.2.1.mono hball_o) ((N4_1.injOn_localCoord hB0_val).mono hball_o)
                     (fun w hw => (N4_1.embed_pt hB0_val (hball_o hw)).2)
@@ -1417,7 +1417,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               have hv_eq : v = ((B₀.wall x + (S₁ h₀).W s₁ : ℝ) : ℂ) := by
                 have h1 : v = (B₀.wall x : ℂ) + ((S₁ h₀).W s₁ : ℂ) := by linear_combination hveq
                 simpa [Complex.ofReal_add] using h1
-              obtain ⟨δ_x, hδ_x, hball_o⟩ := N4_1.exists_halfDisk_in_outer nx.toNest_valid hx_ioo
+              obtain ⟨δ_x, hδ_x, hball_o⟩ := nest_exists_halfDisk_in_outer nx.toNest_valid hx_ioo
               obtain ⟨Φ, hΦ_diff, hΦ_inj, hΦ_eq, hΦ_real, _, hΦ_neg⟩ :=
                 exists_schwarz_inj_extension_of_im_zero hδ_x
                   (hB0_val.2.2.2.2.2.2.1.mono hball_o) ((N4_1.injOn_localCoord hB0_val).mono hball_o)
@@ -1565,7 +1565,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           refine ⟨g₁ (f₀ h₀ (z_m + (x₁ : ℂ))), ⟨pt (g₁ (f₀ h₀ (z_m + (x₁ : ℂ)))),
             ⟨pt z_m, subset_closure ⟨z_m, hzm_in, rfl⟩, ?_⟩, rfl⟩, hγ_H ⟨0, unitInterval.zero_mem, by simp [seg_H]⟩⟩
           have h1 := localCoord_postCutEmbed_eq hA1B (fun w hw => hf0_bij.mapsTo hw) hfext_eq (nx.toNest_valid.2.1.2.2.1.1 hzm_in)
-          exact (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt z_m, N4_1.closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨z_m, hzm_in, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)
+          exact (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt z_m, nest_closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨z_m, hzm_in, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)
         have hM1_conn : IsPreconnected ((M_1 ∩ QuantumZipper.H) ∪ γ) := by
           -- `M_1 ∩ H` is the continuous image of connected `nx.m₂.insideSet` (actually `M_1 ∩ H = g₁ (f₀ h₀ (nx.middle.inside ∪ middle.edge ∩ H))`,
           -- which is `closure(middle.inside) ∩ H` mapped by `B₀.embed`, preconnected!) meeting `γ` at `t = 0`!
@@ -1573,7 +1573,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
             ⟨hM1_H_ne.choose_spec |> fun _ => ⟨⟨pt (g₁ (f₀ h₀ (z_m + (x₁ : ℂ)))),
               ⟨pt z_m, subset_closure ⟨z_m, hzm_in, rfl⟩, by
                 have h1 := localCoord_postCutEmbed_eq hA1B (fun w hw => hf0_bij.mapsTo hw) hfext_eq (nx.toNest_valid.2.1.2.2.1.1 hzm_in)
-                exact (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt z_m, N4_1.closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨z_m, hzm_in, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)⟩, rfl⟩,
+                exact (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt z_m, nest_closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨z_m, hzm_in, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)⟩, rfl⟩,
               hγ_H ⟨0, unitInterval.zero_mem, by simp [seg_H]⟩⟩, ⟨0, unitInterval.zero_mem, by simp [seg_H]⟩⟩
           -- `M_1 ∩ H` is preconnected because `nx.toNest.middle.inside ⊆ preimage ⊆ closure nx.toNest.middle.inside`!
           have hM1H_pre : IsPreconnected (M_1 ∩ QuantumZipper.H) := by
@@ -1585,17 +1585,17 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               rintro _ ⟨w, hw, rfl⟩
               have h1 := localCoord_postCutEmbed_eq hA1B (fun u hu => hf0_bij.mapsTo hu) hfext_eq (nx.toNest_valid.2.1.2.2.1.1 hw)
               refine ⟨⟨pt (g₁ (f₀ h₀ (w + (x₁ : ℂ)))), ⟨pt w, subset_closure ⟨w, hw, rfl⟩,
-                (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt w, N4_1.closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨w, hw, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)⟩, rfl⟩,
+                (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt w, nest_closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨w, hw, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)⟩, rfl⟩,
                 by change 0 < _; simpa using (ConformalImage.isMapOut_mapOut hA1_hull).1.2.mapsTo
                   ⟨(hf0_bij.mapsTo (hW_sub (hsub_x ⟨w, hw, rfl⟩))).1, fun h => (hf0_bij.mapsTo (hW_sub (hsub_x ⟨w, hw, rfl⟩))).2 (hA1B h)⟩⟩
             have hsub2 : M_1 ∩ QuantumZipper.H ⊆ closure ((fun w => g₁ (f₀ h₀ (w + (x₁ : ℂ)))) '' points nx.toNest.middle.inside) := by
               rintro y ⟨⟨p, ⟨u, hu_cl, rfl⟩, rfl⟩, hyH⟩
               -- `u ∈ closure (onSphere middle.inside)`, so a sequence `pt (w_n) ∈ onSphere middle.inside` tends to `u`,
               -- hence `value (B₀.embed (pt (w_n))) = g₁ (f₀ h₀ (w_n + x₁)) → value (B₀.embed u)`!
-              have hp_ne : B₀.embed u ≠ pole := fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨u, N4_1.closure_middle_subset_outer nx.toNest_valid hu_cl, rfl⟩)
+              have hp_ne : B₀.embed u ≠ pole := fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨u, nest_closure_middle_subset_outer nx.toNest_valid hu_cl, rfl⟩)
               have hc : ContinuousWithinAt (value ∘ B₀.embed) (closure (onSphere nx.toNest.middle.inside)) u :=
                 (by rw [← N74_1Full.pt_value hp_ne]; exact SphereRiemann.continuousAt_value _).comp_continuousWithinAt
-                  (hB0_val.2.2.1.mono (N4_1.closure_middle_subset_outer nx.toNest_valid) u hu_cl)
+                  (hB0_val.2.2.1.mono (nest_closure_middle_subset_outer nx.toNest_valid) u hu_cl)
               have hmem_cl := mem_closure_image_of_mem_closure_within hc subset_closure hu_cl
               refine closure_mono ?_ hmem_cl
               rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
@@ -1659,7 +1659,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                   left; refine ⟨by simp [nx.hv₂.1], by simp [nx.hv₂.1], by simp; positivity, by simp; exact hlt⟩
                 have h1 := localCoord_postCutEmbed_eq hA1B (fun z hz => hf0_bij.mapsTo hz) hfext_eq (by change 0 < _; simp; positivity)
                 exact ⟨⟨pt _, ⟨pt _, subset_closure ⟨_, hmem_m2, rfl⟩,
-                  (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt _, N4_1.closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨_, hmem_m2, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)⟩, rfl⟩,
+                  (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt _, nest_closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨_, hmem_m2, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)⟩, rfl⟩,
                   by change 0 < _; simpa using (ConformalImage.isMapOut_mapOut hA1_hull).1.2.mapsTo
                     ⟨(hf0_bij.mapsTo (hW_sub (hsub_x ⟨_, hmem_m2, rfl⟩))).1, fun h => (hf0_bij.mapsTo (hW_sub (hsub_x ⟨_, hmem_m2, rfl⟩))).2 (hA1B h)⟩⟩⟩)
             exact mem_closure_iff.1 h0_cl (Metric.ball 0 q.r) Metric.isOpen_ball (Metric.mem_ball_self q.hr) |> fun ⟨u, hub, hum⟩ => ⟨u, hum, hub⟩
@@ -1809,7 +1809,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               have hyb : (y : ℂ) ∈ Metric.ball (x : ℂ) (ρ_I / 2) := by
                 rw [Metric.mem_ball, dist_eq_norm, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
                 exact (Metric.mem_ball.1 hy.2).trans (by linarith)
-              have him0 := N29_3R.bv_im_eq_zero hq_hull hq_mo hρ_I (hI_disj_hull y hy.1)
+              have him0 := N29_3R.im_bv hq_hull hq_mo hρ_I (hI_disj_hull y hy.1)
               have hlim1 := N29_3R.tendsto_bv hq_hull hq_mo hρ_I (hI_disj_hull y hy.1)
               have hlim2 : Tendsto (ConformalImage.mapOut q.hull) (𝓝[H] (y : ℂ))
                   (𝓝 (ConformalImage.reflectMapOut (ConformalImage.mapOut q.hull) (y : ℂ))) :=
@@ -2070,7 +2070,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                        fun hm => (hf0_bij.mapsTo (by change 0 < _; simpa using nx.toNest_valid.2.2.1.2.2.1.1 hz_u)).2 (hA1B hm)⟩) _
                   · have hne_o : u ∉ nx.toNest.outer.edge.trace := fun h => Set.disjoint_left.1 nx.toNest_valid.2.2.2.2.2.2.2 hu_cl h
                     have hu_fro : u ∈ frontier (onSphere nx.toNest.outer.inside) :=
-                      ⟨N4_1.closure_middle_subset_outer nx.toNest_valid hu_cl, by rwa [(N6_3Nest.isOpen_pt_image nx.toNest.outer.inside.isOpen).interior_eq]⟩
+                      ⟨nest_closure_middle_subset_outer nx.toNest_valid hu_cl, by rwa [(N6_3Nest.isOpen_pt_image nx.toNest.outer.inside.isOpen).interior_eq]⟩
                     rw [nx.toNest_valid.2.2.1.2.2.2.2.2.2.1] at hu_fro
                     obtain ⟨x, hx_o, rfl⟩ := hu_fro.resolve_left hne_o
                     rcases nx.toNest_valid.2.1.2.2.1.1.2.2.2 he with hH | h0 | h1'
@@ -2097,7 +2097,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                   (eventually_mem_nhdsWithin.mono fun u hu => ConformalImage.reflectMapOut_of_pos _ hu)
               haveI : (𝓝[H] (w.re : ℂ)).NeBot := N4_5X.nhdsWithin_QH_neBot w.re
               have heq := tendsto_nhds_unique hlim1 hlim2
-              have him0 := N29_3R.bv_im_eq_zero hq_hull hq_mo hρ_I (hI_disj_hull w.re hw_I)
+              have him0 := N29_3R.im_bv hq_hull hq_mo hρ_I (hI_disj_hull w.re hw_I)
               rw [hweq]; apply Complex.ext <;> simp [bv_q, ← heq, him0]
             have hden_ne : 1 - (-(c_q : ℝ) : ℂ) * (ConformalImage.reflectMapOut (ConformalImage.mapOut q.hull) w - (q.shift0 : ℂ)) ≠ 0 := by
               rw [hbv_val]; norm_cast; push_cast
@@ -2150,7 +2150,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                            fun hm => (hf0_bij.mapsTo (by change 0 < _; simpa using nx.toNest_valid.2.2.1.2.2.1.1 hz_u)).2 (hA1B hm)⟩) _
                       · have hne_o : u ∉ nx.toNest.outer.edge.trace := fun h => Set.disjoint_left.1 nx.toNest_valid.2.2.2.2.2.2.2 hu_cl h
                         have hu_fro : u ∈ frontier (onSphere nx.toNest.outer.inside) :=
-                          ⟨N4_1.closure_middle_subset_outer nx.toNest_valid hu_cl, by rwa [(N6_3Nest.isOpen_pt_image nx.toNest.outer.inside.isOpen).interior_eq]⟩
+                          ⟨nest_closure_middle_subset_outer nx.toNest_valid hu_cl, by rwa [(N6_3Nest.isOpen_pt_image nx.toNest.outer.inside.isOpen).interior_eq]⟩
                         rw [nx.toNest_valid.2.2.1.2.2.2.2.2.2.1] at hu_fro
                         obtain ⟨x, _, rfl⟩ := hu_fro.resolve_left hne_o
                         rcases nx.toNest_valid.2.1.2.2.1.1.2.2.2 he with hH | h0 | h1'
@@ -2178,7 +2178,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                       (eventually_mem_nhdsWithin.mono fun u hu => ConformalImage.reflectMapOut_of_pos _ hu)
                   haveI : (𝓝[H] (w₀.re : ℂ)).NeBot := N4_5X.nhdsWithin_QH_neBot w₀.re
                   have heq := tendsto_nhds_unique hlim1 hlim2
-                  have him0 := N29_3R.bv_im_eq_zero hq_hull hq_mo hρ_I (hI_disj_hull w₀.re hwI)
+                  have him0 := N29_3R.im_bv hq_hull hq_mo hρ_I (hI_disj_hull w₀.re hwI)
                   have hval : ConformalImage.reflectMapOut (ConformalImage.mapOut q.hull) w₀ - (q.shift0 : ℂ) = (bv_q w₀.re : ℂ) := by
                     rw [show w₀ = (w₀.re : ℂ) from Complex.ext rfl hw_re.1]; apply Complex.ext <;> simp [bv_q, ← heq, him0]
                   simp only [to_m_pt, hval, mob]; norm_cast; push_cast; simp [sub_neg_eq_add]
@@ -2323,7 +2323,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                   (eventually_mem_nhdsWithin.mono fun u hu => ConformalImage.reflectMapOut_of_pos _ hu)
               haveI : (𝓝[H] (x_t : ℂ)).NeBot := N4_5X.nhdsWithin_QH_neBot x_t
               have heq := tendsto_nhds_unique hlim1 hlim2
-              have him0 := N29_3R.bv_im_eq_zero hq_hull hq_mo hρ_I (hI_disj_hull x_t hxt_I)
+              have him0 := N29_3R.im_bv hq_hull hq_mo hρ_I (hI_disj_hull x_t hxt_I)
               rw [← hbv_xt]; apply Complex.ext <;> simp [G_loc, bv_q, ← heq, him0]
             have hmob_at : ContinuousAt (mob (c_q : ℝ)) (t : ℂ) := (mob_hasDerivAt (c_q : ℝ) (by norm_cast; exact Complex.ofReal_ne_zero.2 hden_t.ne')).continuousAt
             have hmob_t : mob (c_q : ℝ) (t : ℂ) = (u_t : ℂ) := by simp [mob, u_t]; norm_cast
@@ -2499,7 +2499,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                     (eventually_mem_nhdsWithin.mono fun u hu => ConformalImage.reflectMapOut_of_pos _ hu)
                 haveI : (𝓝[H] (0 : ℂ)).NeBot := N4_5X.nhdsWithin_QH_neBot 0
                 have heq0 := tendsto_nhds_unique hlim_a hlim_b
-                have him0 := N29_3R.bv_im_eq_zero hq_hull hq_mo hρ_I (hI_disj_hull 0 ⟨(hw_ord.1.trans hw_ord.2.1).le, (hw_ord.2.2.1.trans hw_ord.2.2.2).le⟩)
+                have him0 := N29_3R.im_bv hq_hull hq_mo hρ_I (hI_disj_hull 0 ⟨(hw_ord.1.trans hw_ord.2.1).le, (hw_ord.2.2.1.trans hw_ord.2.2.2).le⟩)
                 apply Complex.ext <;> simp [PreHullSpec.shift0, ← heq0, him0]
               have hG_open : IsOpen (ConformalImage.reflectMapOut (ConformalImage.mapOut q.hull) '' Metric.ball (0 : ℂ) (ρ_I / 2)) :=
                 QuantumZipper.CA.isOpen_image_of_injOn Metric.isOpen_ball hGd hGi
@@ -2755,7 +2755,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
         have hWc0 : Continuous (fun r : ℝ => (S₁ h₀).W r.toNNReal) := hWa.comp continuous_real_toNNReal
         have hW00 : (fun r : ℝ => (S₁ h₀).W r.toNNReal) 0 = 0 := by simp [h0a]
         have hfh0 : QuantumZipper.fwdHull (fun r : ℝ => (S₁ h₀).W r.toNNReal) (s₁ : ℝ) = A1_hull :=
-          N29_3.fwdHull_eq_fillH hga hWa h0a s₁
+          fwdHull_eq_fillH_alive hga (hla ▸ ENNReal.coe_lt_top)
         have hfwd0 := fwdMap_and_logDerivFwd_eq_mapOut hga hWa h0a hfh0
         have hfqm_maps_D : ∀ w ∈ QuantumZipper.H, f_qm w ∈ QuantumZipper.H \ B_0 := fun w hw => by
           have hqw : q_sym.invMap w ∈ QuantumZipper.H \ q.hull := hq_mo.1.2.mapsTo_invFunOn (Restart.add_ofReal_mem_H (mob_mapsTo_H (c_q : ℝ) hw) _)
@@ -2845,7 +2845,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
             m.toNest_valid.2.2.1.2.2.2.2.2.1, m.toNest_valid.2.2.1.2.2.1.1,
             m.toNest_valid.2.1.2.2.2.2.2.1, m.m₂.isCompact_closure_insideSet m.hv₂ |> fun hc => by
               rwa [show points m.toNest.middle.inside = m.m₂.insideSet from m.m₂.isOpen_insideSet.interior_eq],
-            N4_1.closure_middle_inter_H_subset_outer m.toNest_valid,
+            nest_closure_middle_inter_H_subset_outer m.toNest_valid,
             N4_1.middle_subset_outer m.toNest_valid,
             by dsimp [C_qm]; linarith [m.hv₂.1],
             by rw [hcontacts_eq]; exact mem_interior.2 ⟨Ioo (-(m.m₂.δ : ℝ)) (m.m₂.δ : ℝ), Ioo_subset_Icc_self, isOpen_Ioo, ⟨by linarith [m.hv₂.1], m.hv₂.1⟩⟩,
@@ -2854,7 +2854,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           rw [hcontacts_eq] at hx
           have hx_ioo : x ∈ Ioo m.toNest.outer.l m.toNest.outer.r :=
             ⟨m.toNest_valid.2.2.2.2.1.trans_le hx.1, hx.2.trans_lt m.toNest_valid.2.2.2.2.2.1⟩
-          obtain ⟨r_o, hr_o, hball_o⟩ := N4_1.exists_halfDisk_in_outer m.toNest_valid hx_ioo
+          obtain ⟨r_o, hr_o, hball_o⟩ := nest_exists_halfDisk_in_outer m.toNest_valid hx_ioo
           obtain ⟨ρ_x, hρ_x, hd_x, _, heq_x, hr_x⟩ := hΨq_loc x (Ioo_subset_Icc_self hx_ioo)
           refine ⟨min r_o ρ_x, lt_min hr_o hρ_x, fun z hz => hball_o ⟨Metric.ball_subset_ball (min_le_left _ _) hz.1, hz.2⟩, fun t ht K hKz hKc => ?_⟩
           -- `f_qm z ∈ H \ B_0` for all `z ∈ H` (`hfqm_maps_D`), and `K ∩ (H \ B_0)` is closed (clopen in `points z.1`),
@@ -2924,7 +2924,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           have hst_col : s_t + x₁ ∈ Ioo (x₁ - δ_col) (x₁ + δ_col) := by
             have h1 := hnx_flat (Ioo_subset_Icc_self hst_ioo); exact ⟨by linarith [h1.1], by linarith [h1.2]⟩
           -- Local inverse of `B₀.embed` near `s_t` maps `q_sym.invMap w` to `v(w) → s_t` in `H` with `f₀ h₀ (v w + x₁) = f_qm w`!
-          obtain ⟨δ_s, hδ_s, hball_s⟩ := N4_1.exists_halfDisk_in_outer nx.toNest_valid hst_ioo
+          obtain ⟨δ_s, hδ_s, hball_s⟩ := nest_exists_halfDisk_in_outer nx.toNest_valid hst_ioo
           obtain ⟨Φ_s, hΦs_diff, hΦs_inj, hΦs_eq, hΦs_real, _, hΦs_neg⟩ :=
             exists_schwarz_inj_extension_of_im_zero hδ_s
               (hB0_val.2.2.2.2.2.2.1.mono hball_s) ((N4_1.injOn_localCoord hB0_val).mono hball_s)
@@ -3113,8 +3113,8 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               Disjoint (B₀.embed '' closure (onSphere nx.toNest.inner.inside)) (q_sym.embed '' m.toNest.inner.edge.trace) := by
             have hsub_cl : B₀.embed '' closure (onSphere nx.toNest.inner.inside) ⊆ q_sym.embed '' (onSphere m.toNest.inner.inside ∪ realPt '' Ioo (-(m.m₁.δ : ℝ)) (m.m₁.δ : ℝ)) := by
               rintro _ ⟨u, hu, rfl⟩
-              have hu_m := N4_1.closure_inner_subset_middle nx.toNest_valid hu
-              have hp_ne : B₀.embed u ≠ pole := fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨u, N4_1.closure_middle_subset_outer nx.toNest_valid hu_m, rfl⟩)
+              have hu_m := nest_closure_inner_subset_middle nx.toNest_valid hu
+              have hp_ne : B₀.embed u ≠ pole := fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨u, nest_closure_middle_subset_outer nx.toNest_valid hu_m, rfl⟩)
               have hvM : value (B₀.embed u) ∈ M_1 := ⟨B₀.embed u, ⟨u, hu_m, rfl⟩, rfl⟩
               by_cases hvH : value (B₀.embed u) ∈ QuantumZipper.H
               · have hvD : value (B₀.embed u) ∈ QuantumZipper.H \ q.hull := hM1_q ⟨hvM, hvH⟩
@@ -3139,7 +3139,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                 have hx_ex : ∃ x ∈ nx.toNest.middle.flat, u = realPt x := by
                   rcases hfr with he | ⟨x, hx, rfl⟩
                   · rcases nx.toNest_valid.1.2.2.1.1.2.2.2 he with ⟨w, hwH, rfl⟩ | h0 | h1'
-                    · exfalso; exact hvH (N4_1.embed_pt hB0_val (N4_1.middle_subset_outer nx.toNest_valid (N4_1.inner_edge_inter_H_subset_middle nx.toNest_valid ⟨he, ⟨w, hwH, rfl⟩⟩))).2
+                    · exfalso; exact hvH (N4_1.embed_pt hB0_val (N4_1.middle_subset_outer nx.toNest_valid (nest_inner_edge_inter_H_subset_middle nx.toNest_valid he hwH))).2
                     · exact ⟨nx.toNest.inner.l, ⟨nx.toNest_valid.2.2.2.1.le, (nx.toNest_valid.1.1.trans nx.toNest_valid.1.2.1).le.trans nx.toNest_valid.2.2.2.2.1.le⟩,
                         (h0.trans nx.toNest_valid.1.2.2.2.1)⟩
                     · exact ⟨nx.toNest.inner.r, ⟨nx.toNest_valid.2.2.2.1.le.trans (nx.toNest_valid.1.1.trans nx.toNest_valid.1.2.1).le, nx.toNest_valid.2.2.2.2.1.le⟩,
@@ -3221,13 +3221,13 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
             obtain ⟨u₁, hu₁, rfl⟩ := hsub_cl hyB
             obtain ⟨u₂, hu₂, hEq⟩ := hyq
             have hu1_cl : u₁ ∈ closure (onSphere m.toNest.outer.inside) :=
-              N4_1.closure_inner_subset_outer m.toNest_valid (hu₁.elim subset_closure fun ⟨s, hs, rfl⟩ => N4_1.realPt_mem_closure m.toNest_valid.1 (Ioo_subset_Icc_self hs))
+              nest_closure_inner_subset_outer m.toNest_valid (hu₁.elim subset_closure fun ⟨s, hs, rfl⟩ => N4_1.realPt_mem_closure m.toNest_valid.1 (Ioo_subset_Icc_self hs))
             have hu2_cl : u₂ ∈ closure (onSphere m.toNest.outer.inside) :=
-              N4_1.closure_inner_subset_outer m.toNest_valid (m.toNest_valid.1.2.2.2.2.2.2.1 ▸ Or.inl hu₂ |>.1)
+              nest_closure_inner_subset_outer m.toNest_valid (m.toNest_valid.1.2.2.2.2.2.2.1 ▸ Or.inl hu₂ |>.1)
             have hequ : u₁ = u₂ := hqv.2.2.2.1 hu1_cl hu2_cl hEq.symm
             subst hequ
             rcases hu₁ with hu_in | ⟨s, hs, rfl⟩
-            · exact (N4_1.disjoint_inner_edge m.toNest_valid.1) ⟨hu_in, hu₂⟩
+            · exact (nest_disjoint_inner_edge m.toNest_valid.1) ⟨hu_in, hu₂⟩
             · rcases m.toNest_valid.1.2.2.1.1.2.2.2 hu₂ with ⟨w, hwH, hw_eq⟩ | h0 | h1'
               · have := OnePoint.coe_injective hw_eq; rw [← this] at hwH; simp at hwH
               · have := Complex.ofReal_injective (OnePoint.coe_injective (h0.trans m.toNest_valid.1.2.2.2.1))
@@ -3272,7 +3272,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           have ht_col : t + x₁ ∈ Ioo (x₁ - δ_col) (x₁ + δ_col) := by
             have h1 := hnx_flat (Ioo_subset_Icc_self ht_ioo); exact ⟨by linarith [h1.1], by linarith [h1.2]⟩
           refine ⟨f_ext0 ((t + x₁ : ℝ) : ℂ), hfext_Hcol ⟨t + x₁, ht_col, rfl⟩, ?_⟩
-          obtain ⟨δ_t, hδ_t, hball_t⟩ := N4_1.exists_halfDisk_in_outer nx.toNest_valid ht_ioo
+          obtain ⟨δ_t, hδ_t, hball_t⟩ := nest_exists_halfDisk_in_outer nx.toNest_valid ht_ioo
           obtain ⟨Φ_t, hΦt_diff, hΦt_inj, hΦt_eq, hΦt_real, _, hΦt_neg⟩ :=
             exists_schwarz_inj_extension_of_im_zero hδ_t
               (hB0_val.2.2.2.2.2.2.1.mono hball_t) ((N4_1.injOn_localCoord hB0_val).mono hball_t)
@@ -3394,7 +3394,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
             rw [hq_tonx w₁ hw₁, hq_tonx w₂ hw₂] at h1
             exact N4_1.injOn_localCoord hB0_val (N4_1.middle_subset_outer nx.toNest_valid hw₁) (N4_1.middle_subset_outer nx.toNest_valid hw₂) h1
           have htonx_maps_mid : MapsTo to_nx_map (points nx.toNest.middle.inside) (points m.toNest.middle.inside) :=
-            htonx_maps.mono_right (N4_1.inner_subset_middle m.toNest_valid)
+            htonx_maps.mono_right (nest_inner_subset_middle m.toNest_valid)
           have hql_eq : EqOn (localCoord (q_sym.toLaunch w_re0).embed) q_sym.invMap (points m.toNest.middle.inside) :=
             fun w hw => by simp [PreHullSpec.toLaunch, localCoord, PreHullSpec.embed, m.toNest_valid.2.1.2.2.1.1 hw]
           unfold to_nx_fld Launch.localField coordField
@@ -3413,7 +3413,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
             G₁ (to_nx_fld ((q_sym.toLaunch w_re0).localField m.toNest k H_f)) =
               pull_seg (G_bare m ((q_sym.toLaunch w_re0).localField m.toNest k H_f)) := by
           have h1 := hG₁_B B₀ hB0_val hB0_match
-          have hpair_eq := N4_1.paired_eq_map_graphPath hk.1 hq_re0.1.1.1
+          have hpair_eq := paired_eq_map_graphPath hk.1 hq_re0.1.1.1
           have hgp_m : Measurable (fun H_f : HField => (graphPath k w_re0 H_f, H_f)) :=
             (N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))).prodMk measurable_id
           have h2 : ∀ᵐ H_f ∂w_re0.field k, G_bare m ((q_sym.toLaunch w_re0).localField m.toNest k H_f) =
@@ -3446,7 +3446,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
             have h0 : (fun _ : ℂ => -(chi k) * (0 : ℝ)) = fun _ => 0 := by funext _; ring
             rw [h0, N21_2.pullAdd_id_restrict m.toNest_valid.2.1.2.2.1.1]
           rw [hcomp, ← Measure.map_map (N25_2.measurable_restrictField m.toNest_valid.2.1.2.2.1.1) measurable_snd,
-            N4_1.paired_snd' hk.1 word_bare_ready.1]
+            N37_3.paired_snd hk.1 word_bare_ready.1]
         have hmarg_re0 : ((q_sym.toLaunch w_re0).experiment m.toNest k).map Prod.snd =
             (w_re0.field k).map ((q_sym.toLaunch w_re0).localField m.toNest k) := by
           unfold Launch.experiment
@@ -3455,7 +3455,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               (q_sym.toLaunch w_re0).localField m.toNest k p.2)) =
               ((q_sym.toLaunch w_re0).localField m.toNest k) ∘ Prod.snd := rfl
           rw [hcomp, ← Measure.map_map (N4_1.measurable_localField m.toNest_valid hq_re0.1 k) measurable_snd,
-            N4_1.paired_snd' hk.1 hq_re0.1.1.1]
+            N37_3.paired_snd hk.1 hq_re0.1.1.1]
         have hac_gff_re0 : (gffLaw z.1 m_z).map (coordField C_qm.obs C_qm.f C_qm.a (chi k)) ≪
             (w_re0.field k).map ((q_sym.toLaunch w_re0).localField m.toNest k) :=
           hC_comp.1.trans (by rw [← hmarg_bare, ← hmarg_re0]; exact heq_m.1.map measurable_snd)
@@ -3480,14 +3480,14 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
             have htonx_inj : InjOn to_nx_map (points nx.toNest.middle.inside) := fun w₁ hw₁ w₂ hw₂ heq => by
               have h1 := congrArg q_sym.invMap heq; rw [hq_tonx w₁ hw₁, hq_tonx w₂ hw₂] at h1
               exact N4_1.injOn_localCoord hB0_val (N4_1.middle_subset_outer nx.toNest_valid hw₁) (N4_1.middle_subset_outer nx.toNest_valid hw₂) h1
-            have htonx_maps_mid := htonx_maps.mono_right (N4_1.inner_subset_middle m.toNest_valid)
+            have htonx_maps_mid := htonx_maps.mono_right (nest_inner_subset_middle m.toNest_valid)
             exact N4_1.measurable_pullAdd htonx_diff htonx_inj htonx_maps_mid
               (fun w hw => QuantumZipper.CA.deriv_ne_zero_of_injOn nx.toNest.middle.inside.isOpen htonx_diff htonx_inj hw)
               (continuousOn_const.mul ((hB0_val.2.2.2.2.2.2.2.1.1.mono (N4_1.middle_subset_outer nx.toNest_valid)).sub
                 (hq_re0.1.2.2.2.2.2.2.2.1.1.comp htonx_diff.continuousOn (htonx_maps_mid.mono_right (N4_1.middle_subset_outer m.toNest_valid)))))
           -- `pull_seg ∘ G_bare m` is `AEMeasurable` on `μ_re0` via `N17_2Chart.aemeasurable_map` + `N37_3.measurable_through`!
           have hpull_aem : AEMeasurable (fun u => pull_seg (G_bare m u)) μ_re0 := by
-            have hpair_eq := N4_1.paired_eq_map_graphPath hk.1 hq_re0.1.1.1
+            have hpair_eq := paired_eq_map_graphPath hk.1 hq_re0.1.1.1
             have hgp_m : Measurable (fun H_f : HField => (graphPath k w_re0 H_f, H_f)) :=
               (N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))).prodMk measurable_id
             have hGb_trace : ∀ᵐ u ∂μ_re0, (G_bare m u).trace ⊆ closure (onSphere m.toNest.outer.inside) := by
@@ -3597,7 +3597,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
         have hunz_same : EqOn ((S₁ h).unzip s₁) ((S₁ h₀).unzip s₁) QuantumZipper.H := fun w hw => by
           have hWc_h : Continuous (fun r : ℝ => (S₁ h).W r.toNNReal) := hWa_h.comp continuous_real_toNNReal
           have hfh_h : QuantumZipper.fwdHull (fun r : ℝ => (S₁ h).W r.toNNReal) (s₁ : ℝ) = A1_hull := by
-            rw [N29_3.fwdHull_eq_fillH hga_h hWa_h h0a_h s₁, hdet.2.2.1]
+            rw [fwdHull_eq_fillH_alive hga_h (hla_h ▸ ENNReal.coe_lt_top), hdet.2.2.1]
           have hfwd_h := fwdMap_and_logDerivFwd_eq_mapOut hga_h hWa_h h0a_h hfh_h
           have h1 : (S₁ h).unzip s₁ w ∈ QuantumZipper.H \ A1_hull := by
             rw [← hfh_h]; exact QuantumZipper.invFwdMap_mem_compl_fwdHull hWc_h (by simp [h0a_h]) s₁.coe_nonneg hw
@@ -3611,7 +3611,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
         have hact_same : (S₁ h).active k h s₁ = (S₁ h₀).active k h s₁ := by
           have hWc_h : Continuous (fun r : ℝ => (S₁ h).W r.toNNReal) := hWa_h.comp continuous_real_toNNReal
           have hfh_h : QuantumZipper.fwdHull (fun r : ℝ => (S₁ h).W r.toNNReal) (s₁ : ℝ) = A1_hull := by
-            rw [N29_3.fwdHull_eq_fillH hga_h hWa_h h0a_h s₁, hdet.2.2.1]
+            rw [fwdHull_eq_fillH_alive hga_h (hla_h ▸ ENNReal.coe_lt_top), hdet.2.2.1]
           have hfwd_h := fwdMap_and_logDerivFwd_eq_mapOut hga_h hWa_h h0a_h hfh_h
           refine N4_6FieldRead.pullAdd_congr_on h hunz_same fun w hw => ?_
           have h2 : (S₁ h₀).unzip s₁ w ∈ QuantumZipper.H \ A1_hull := by

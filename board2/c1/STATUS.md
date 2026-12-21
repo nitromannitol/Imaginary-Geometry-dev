@@ -1113,3 +1113,37 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
   - AuditN92 prints the axioms of all new theorems.
   - stage-next.sh now includes N8_2Chain.
 - **Trace table:** 8.2/NEARTOP-DECOMPOSITION.md (premise ↔ IG ↔ named ancestors 2.1/2.6/6.1/7.3/8.1/9.2).
+
+## 2026-12-21T10:30:55Z — 8.2 import-hygiene fix (board)
+- **Found:** two board modules transitively imported IGBlueprint.S08, so the n8_2 body (which lives in S08) could never use them:
+  - N8_2FarCum, via N42_1ConnectorRead → N14_1OpeningMatch → N7_1 → S03 → … → S10Last → S08;
+  - N8_2Chain, via N15_6, N14_1Given and N37_3KillK (→ Arms → … → S08).
+- **Fixed:**
+  - New N8_2Heights (name checked free): S08-free restatement of N14_1.heights_of_unmarked_cum, N42_1ConnectorRead.heights_side and atNewRoot_heights. Same proofs, over N42_1Connector + N14_1Cum, with distinct qualified names. FarCum now imports N8_2Heights + N5_2Y.
+  - N8_2Chain now imports N4_5ZT instead. It restates three helpers locally with distinct names:
+    - coupled_stage (the stage marginal, proved as in N4_5ZT.paired_fst);
+    - given_pair_fst;
+    - given_restrict_pre + map_le_of_le_ae.
+- **Check:** all 19 staged 8.2 modules have no S07/S08/S09 in their transitive IGBlueprint import closure. Script: 8.2/tools/closure.py (static scan; run as python3 tools/closure.py <tree> <boarddir> <modules…>). stage-next.sh includes N8_2Heights.
+- This matches N1's 7.3 interface note, which made the same decoupling.
+
+## 2026-12-21T10:37:09Z — progress + queue blocker
+- **Queue blocker (external, recorded only; queue untouched):**
+  - The LQ queue has not advanced since ~05:30Z; head ticket 3933257 = N1's.
+  - lq.out at 05:52Z: "MemAvailable 32G, need 20G". MemAvailable is now 14G.
+  - Two long-running host processes ("Isolated", PIDs 2753503/2605946, ~13-14 h old) hold ~77G RSS.
+  - My critical ticket b-1221-0551 is 6th of 13, unchanged since 10:08Z.
+  - No host changes are mine to make.
+- **8.2 board additions (uncompiled; S08-free closures verified by tools/closure.py):**
+  - N8_2TV (new, name checked free): TVLe toolkit and farStage_tv (FarStage ⇒ TV for agreeing observables).
+  - N8_2Split:
+    - RecordNearTV now takes kernel probability only J.map fst-a.e.;
+    - nearTop_of_readingTV.
+  - AuditRoot82:
+    - n8_2_body_check_readingTV (premises: PassesMeasurable = N1 aemeasurable_bothPasses; a.e. reading Φ; Measurable (readKernel k Φ); RecordNearTV).
+  - AuditN92: axiom prints for all new theorems.
+
+## 2026-12-21T10:39:55Z — main fetch
+- github/main 534eea09, unchanged and an ancestor of HEAD 8e7c2a41. No merge needed. Next fetch ~11:40Z.
+- Ticket b-1221-0551 still waiting (queue memory-blocked, see the earlier entry).
+- Added READY-INCREMENTS.md (cumulative Dec 26 list, per OUTAGE.md).

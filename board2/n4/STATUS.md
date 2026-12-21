@@ -450,3 +450,26 @@
   - **Premise discipline**: Uses exact original `n22_1` universal proposition (`ExitPrescription`, `posterior`, `exitRestrict` consistency, `Exhausts`, `Maximal`) as an explicit premise; zero `sorry`/`admit`/new axioms; acyclic closure strictly excluding `S26Inverse` and `S22`.
   - **Priority order unchanged**: (1) Primary **24.1** verification & `READY` push to `team/n4`, (2) Assigned secondary **24.2** verification & `READY` push, (3) Reserved board-only **26.1** drafting while builds wait and verification thereafter.
 - **Next**: Inspect existing capacity/projection/GFF infrastructure in `IGBlueprint/Lib/` and draft the modular `board2/n4/downstream-26_1/` architecture (`N26_1Capacity`, `N26_1PlateauShift`, `N26_1Posterior`, `N26_1ModeRecovery`, `N26_1Root`, plus `S26Inverse_n26_1.patch.md` and `probe_n26_1.lean`); next `STATUS.md` update before `10:35 UTC`.
+
+## 2026-12-21 10:33 UTC — Heartbeat + Node 26.1 Board-Only Drafting Progress (PID `4027552` Still Queued)
+
+- **Active LQ ticket status**: OS PID `4027552` (`build_n24_1.sh`) is still alive and queued at `10:30:49 UTC` (`ELAPSED 04:13:40`, `lq: waiting for a build slot (11 ahead, MemAvailable 28G, need 20G)`).
+  - Live tree `/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/neon4/lean/` and `.lake/` remain completely untouched (`0` live edits since `06:17 UTC`).
+  - Disk free on `/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217`: `109G` (well above `60 GiB` reserve).
+- **Substantive board-only progress on Node 26.1 (`board2/n4/downstream-26_1/`)**:
+  - Written **`PLAN-26_1.md`**: full 6-module architecture with explicit sole missing-input premise `ExitUniquePremise (p : Seed) (U : Window) (m : ℂ → ℝ)` matching `n22_1`, acyclic import graph (excludes `S26Inverse` and `S22`), and exact verification plan.
+  - Completed **`N26_1Capacity.lean`** (`0` `sorry`s, zero `n22_1` premise):
+    - `plateProj_apply`, `plateProj_sub_of_zsSub` (plateau independence of `plateU` via `N22_1.ambient_green_laplacian`), `plateU_negLap_eq_plateQ`,
+    - `plateQ_eq_capacity` via orthogonal projection in `gradClosure U (zeroSpace U)` onto `range (inclEnergy hAU)`,
+    - `capacity_mono`, `capacity_pos_of_annulus_crossing`, and `capacity_pos_of_geometricTo` via `N22_1.capacity_le_log_radius` + IVT + `N39_1.annulus_poincare` + `zbRiesz` + elementary quadratic Cauchy–Schwarz.
+  - Completed **`N26_1GeometricRead.lean`** (`0` `sorry`s):
+    - `ExitUniquePremise`, `flow_seed_good`, `flow_seed_r`, `period_pos`,
+    - `exitJoint_passive_ae` (all `0 < k < 4` via `GFFExist.exists_normalizedWPGFF` + `exists_absolute_exit_with_source` + `exists_exit_seam_setup` + `forward_absolute_exit_graph_ac`),
+    - `geometricExit_to_exitStop`, `reciprocalDisk_time_unique` (via `N74_1Scale.exists_transition` + Schwarz), `exists_match_prefix_image`, `cis_eq_of_radialInv_le`, `prefixTo_inj_noLift`,
+    - `recovers_noLift_of_prefix` (via `N22_1.recovers_of_conull_fiber_unique` on Standard Borel `PlaneCode × Fld U`), and `readSigma_prefix_index_eq`.
+  - In progress: **`N26_1ShiftInvariance.lean`** (`addIndex_extMean`, `addIndex_hasBanks_and_mean`, `addIndex_grounded`, `cond_zb_tilt_measure`, `integral_plateDensity_cond`, `integral_plateDensity_mul_cis_cond`, `gff_tilt_shift_marginal` complete; finishing `condDistrib` characterization for `exitPrescription_shift_tilt` and `shift_tilt_eq`).
+- **Next steps while PID `4027552` waits**:
+  1. Complete `N26_1ShiftInvariance.lean` (`0` `sorry`s).
+  2. Draft `N26_1Posterior.lean` (Clause 1: `BankPosterior J τ (period k) m g`), `N26_1ModeRecovery.lean` (Clause 2: half-period affinity + least mode + consistency transport + Borel–Cantelli), `N26_1Root.lean`, `S26Inverse_n26_1.patch.md`, and `probe_n26_1.lean`.
+  3. Run line-by-line audit + automated static checks across `downstream-26_1/`.
+  4. Immediately upon PID `4027552` exit: inspect log, run `cleanup-setup.py --remove`, apply all 15 audited `staged-24_1-fixes/N24_1*.lean`, run gates, launch next consolidated background LQ for 24.1, and push verified `READY FOR LEAD REVIEW` checkpoint to `github team/n4`.

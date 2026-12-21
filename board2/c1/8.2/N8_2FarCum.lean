@@ -1,7 +1,8 @@
 import IGBlueprint.Lib.N8_2Up
 import IGBlueprint.Lib.N8_2Cap
-import IGBlueprint.Lib.N42_1ConnectorRead
+import IGBlueprint.Lib.N8_2Heights
 import IGBlueprint.Lib.N7_1Heights
+import IGBlueprint.Lib.N5_2Y
 
 /-!
 # Node 8.2, C2: the word launched at the far mark is protected (C1 board draft, not compiled)
@@ -9,7 +10,7 @@ import IGBlueprint.Lib.N7_1Heights
 IG.tex 3285-3291. At the last connector the original walk completes along the left ray, while the
 changed walk (cursor word `farLeft w xf c`, N8_2Up) crosses to the far mark `xf` and launches there
 with the word `v = (farLeft w xf c).atNewRoot k xf`. Its cumulatives can be read from the heights
-(`N42_1ConnectorRead.atNewRoot_heights`, `heights_side`):
+(`N8_2Heights.atNewRoot_heights`, `heights_side`):
 
 * `cum_right_far_old`: over the old region, `0 < z < |xf|`:
   `v.cum .right z = -2 - w.cum .left |z+xf|`;
@@ -59,7 +60,7 @@ theorem cum_right_far_old {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf
     ((farLeft w xf c).atNewRoot k xf).cum .right z = -2 - w.cum .left |z + xf| := by
   have hu : (farLeft w xf c).ordered := ordered_farLeft hw hL hxf
   have hv := ordered_newRoot (farLeft w xf c) k xf
-  have e := N42_1ConnectorRead.atNewRoot_heights hk (farLeft w xf c) z xf hz.ne' hmw
+  have e := N8_2Heights.atNewRoot_heights hk (farLeft w xf c) z xf hz.ne' hmw
   have hzr : z ∈ Side.right.ray := by
     show 0 < Side.sign .right * z
     simp only [Side.sign, one_mul]
@@ -68,8 +69,8 @@ theorem cum_right_far_old {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf
     show 0 < Side.sign .left * (z + xf)
     simp only [Side.sign]
     linarith
-  rw [N42_1ConnectorRead.heights_side hv k hzr hmv,
-    N42_1ConnectorRead.heights_side hu k hql hmw] at e
+  rw [N8_2Heights.heights_side hv k hzr hmv,
+    N8_2Heights.heights_side hu k hql hmw] at e
   have hr : |z + xf| < |xf| := by
     rw [abs_of_neg hzq, abs_of_neg hxf]
     linarith
@@ -89,7 +90,7 @@ theorem cum_right_far_mid {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf
   have hz : 0 < z := by linarith
   have hu : (farLeft w xf c).ordered := ordered_farLeft hw hL hxf
   have hv := ordered_newRoot (farLeft w xf c) k xf
-  have e := N42_1ConnectorRead.atNewRoot_heights hk (farLeft w xf c) z xf hz.ne' hmw
+  have e := N8_2Heights.atNewRoot_heights hk (farLeft w xf c) z xf hz.ne' hmw
   have hzr : z ∈ Side.right.ray := by
     show 0 < Side.sign .right * z
     simp only [Side.sign, one_mul]
@@ -98,8 +99,8 @@ theorem cum_right_far_mid {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf
     show 0 < Side.sign .right * (z + xf)
     simp only [Side.sign, one_mul]
     exact hzq
-  rw [N42_1ConnectorRead.heights_side hv k hzr hmv,
-    N42_1ConnectorRead.heights_side hu k hqr hmw] at e
+  rw [N8_2Heights.heights_side hv k hzr hmv,
+    N8_2Heights.heights_side hu k hqr hmw] at e
   rw [cum_right_farLeft, abs_of_pos hz, abs_of_pos hzq] at e
   simp only [Side.sign, one_mul] at e
   have h0 : lam k * (((farLeft w xf c).atNewRoot k xf).cum .right z - w.cum .right (z + xf)) =
@@ -115,7 +116,7 @@ theorem cum_left_far {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf c z 
     ((farLeft w xf c).atNewRoot k xf).cum .left z = (farLeft w xf c).cum .left (z - xf) := by
   have hu : (farLeft w xf c).ordered := ordered_farLeft hw hL hxf
   have hv := ordered_newRoot (farLeft w xf c) k xf
-  have e := N42_1ConnectorRead.atNewRoot_heights hk (farLeft w xf c) (-z) xf
+  have e := N8_2Heights.atNewRoot_heights hk (farLeft w xf c) (-z) xf
     (neg_ne_zero.2 hz.ne') hmw
   have hzl : -z ∈ Side.left.ray := by
     show 0 < Side.sign .left * (-z)
@@ -125,8 +126,8 @@ theorem cum_left_far {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf c z 
     show 0 < Side.sign .left * (-z + xf)
     simp only [Side.sign]
     linarith
-  rw [N42_1ConnectorRead.heights_side hv k hzl hmv,
-    N42_1ConnectorRead.heights_side hu k hql hmw] at e
+  rw [N8_2Heights.heights_side hv k hzl hmv,
+    N8_2Heights.heights_side hu k hql hmw] at e
   have h1 : |-z| = z := by rw [abs_neg, abs_of_pos hz]
   have h2 : |-z + xf| = z - xf := by
     rw [abs_of_neg (by linarith : -z + xf < 0)]

@@ -133,3 +133,31 @@ DownMatch (C3-C6, open):
     - RecordNearTV / nearTop_of_recordsTV: NearTop from DownGivenK + RecordNearTV for an everywhere measurable probability kernel K.
     - The coupling need only couple a law within ε/4 in total variation of the changed record law. That law is the original records + the far lift + the extra-arc kernel, and the TV bound is exactly the Girsanov output (FarStage), so no maximal coupling or gluing is needed.
     - Open for K = readKernel k Φ: Measurable (readKernel k Φ) and probability of each Word.field k (gffLaw; N25_2.isProbabilityMeasure_gffLaw needs local integrability of the mean).
+- 10:37Z: **N8_2TV (new)**, the total-variation toolkit for C1:
+  - TVLe;
+  - tvLe_of_coupling, tvLe_of_agree/agree' (observables of coupled laws, outer measure of the bad set);
+  - tvLe_map, tvLe_bind (mixtures: mixing error + averaged kernel error);
+  - near_of_tvLe;
+  - **farStage_tv**: N8_2Up.FarStage ⇒ every stage observable that reads only data agreeing within R (AgreeWithin) has changed law within δ n → 0 of the original in TV.
+
+  C1 induction plan:
+  - law(history_{n+1}) = law(history_n).bind(stage kernel ∘ stepWith), from N8_2Chain.stage_given + N8_2Prox.map_eq_bind_of_given/given_comp_pair;
+  - the far lift commutes with steps on agreeing stages (N8_2Lift.record_stepWith_lift / connect_lift);
+  - tvLe_bind + farStage_tv per step; finitely many steps a.s. (7.3 good: terminating passes);
+  - the extra arc is handled by C2 (protected_far_last + tendsto_meet_ball).
+
+  Remaining open in C1:
+  - the observable O must read the record step only through data agreeing within R: the exit from B(0,R) needs a cutoff (stopping the comparison at the first exit; after exit the IG argument uses the cap estimate);
+  - measurable kernels for tvLe_bind (Markov versions from given_comp_pair).
+- 10:39Z: **IG alignment of C1** (IG.tex 3254-3279, re-read):
+  - "each original upward launch has final totals -2-w, t, so Lemma outercluster [2.6] forces finite threshold ... after finitely many connectors the walk follows the final nonpositive stretch to the top. Couple through the start of that last connector."
+  - So every original stage before the last connector has life < ⊤ and a compact hull. N8_2TV.farStage_tv_on reads the step on G = {life < ⊤, trace in B(0,R)}: cost δ n (FarStage) + stageLaw k w Gᶜ (exhaustion, → 0 as R → ∞; needs 2.6 for life < ⊤ a.s.).
+  - The last connector is N8_2Lift.connect_lift_last: the original completes along the ray, the lift launches the extra arc from the far mark.
+  - The extra arc is C2: protected_far_last ("left weight -2+w", "cumulatives -ū ≥ 0 up to zero, then t along the middle by shieldorder") + tendsto_meet_ball ("O((R/X_n)^a) by variableprotected after translation", n9_2).
+  - "Resume by each conditional law given its matched record" = N8_2Prox.near_of_given / N8_2Split.near_of_given_tv.
+- 10:39Z: **Measurable chain state for the C1 induction = N1's coded cursor** (board2/n1/n7_3_drafts/N7_3Geometry.lean, uncompiled, N1's reserved file; referenced only):
+  - CodedCursor := C(K,Sph) × Word × Bool × Curve;
+  - stepCode k s : CodedCursor × HField → CodedCursor × HField, with measurable_stepCode;
+  - stepCode_matches_cursor: iterated stepCode = Pass.cursor n under CursorGeom.
+  - The far lift on codes is (F, w, done, past) ↦ (F, farLeft w xf c, done, past). N8_2Lift.record_stepWith_lift / connect_lift are the two branches of stepCode, with the active branch under CommonStage.
+  - So the C1 induction runs as: law(code_{n+1}) = bind over law(code_n) of the stage kernel pushed through stepCode, with N8_2TV.tvLe_bind + farStage_tv_on at each step.

@@ -277,24 +277,16 @@ theorem monoSubPassage_of_through_translate {k θ x : ℝ} {c : Curve} {S : Set 
       · -- At `t = 1`: `through S` ends at `(c_sh).run T_sh = c_sh.run (φ₂ 1)`.
         have h1 := N37_3Mu.gArc_finish (F := fun s => value ((c.map (translate (-x))).run (T_sh * s)))
         -- Even simpler: `(c_sh.through S).run` is continuous and agrees with `c_sh.run ∘ φ₂` on `Ico 0 1`, hence at `1`!
-        have hl1 : Tendsto ((c.map (translate (-x))).through S).run (𝓝[<] 1)
+        have hl1 : Tendsto ((c.map (translate (-x))).through S).run (𝓝[Ioo (0 : ℝ) 1] 1)
             (𝓝 (((c.map (translate (-x))).through S).run 1)) :=
-          ((N1_2.continuousOn_run _ 1 unitInterval.one_mem).mono fun s hs => ⟨hs.1, hs.2.le⟩).mono_left
-            (nhdsWithin_mono _ fun s hs => ⟨by linarith [hs.1], hs.2⟩) |> fun _ => by
-              have hcl : Tendsto ((c.map (translate (-x))).through S).run (𝓝[Ioo (0 : ℝ) 1] 1)
-                  (𝓝 (((c.map (translate (-x))).through S).run 1)) :=
-                (N1_2.continuousOn_run _ 1 unitInterval.one_mem).mono Ioo_subset_Icc_self
-              exact hcl
+          (N1_2.continuousOn_run _ 1 unitInterval.one_mem).mono Ioo_subset_Icc_self
         have hl2 : Tendsto (fun s => (c.map (translate (-x))).run (φ₂ s)) (𝓝[Ioo (0 : ℝ) 1] 1)
             (𝓝 ((c.map (translate (-x))).run (φ₂ 1))) :=
           ((N1_2.continuousOn_run _ (φ₂ 1) (hφ₂_u 1 unitInterval.one_mem)).comp
             (hM₂.hφ_cont 1 unitInterval.one_mem) (fun s hs => hφ₂_u s hs)).mono Ioo_subset_Icc_self
         haveI : (𝓝[Ioo (0 : ℝ) 1] (1 : ℝ)).NeBot := by
           rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioo zero_ne_one]; exact right_mem_Icc.2 zero_le_one
-        have hl1' : Tendsto ((c.map (translate (-x))).through S).run (𝓝[Ioo (0 : ℝ) 1] 1)
-            (𝓝 (((c.map (translate (-x))).through S).run 1)) :=
-          (N1_2.continuousOn_run _ 1 unitInterval.one_mem).mono Ioo_subset_Icc_self
-        refine tendsto_nhds_unique hl1' (hl2.congr' ?_)
+        refine tendsto_nhds_unique hl1 (hl2.congr' ?_)
         filter_upwards [self_mem_nhdsWithin] with s hs
         have hpos := hM₂.hpos s ⟨hs.1.le, hs.2.le⟩
         have hne1 : ((c.map (translate (-x))).through S).run s ≠ pole := by
@@ -324,7 +316,7 @@ theorem monoSubPassage_of_through_translate {k θ x : ℝ} {c : Curve} {S : Set 
       · rcases eq_or_lt_of_le ht.1 with rfl | hgt0
         · -- At `t = 0`: both start at `realPt 0`!
           have hpos := hM₂.hpos 0 unitInterval.zero_mem
-          have hstart_sh : (c.map (translate (-x))).start = realPt 0 := hcsh_0.choose_spec |> fun _ => by
+          have hstart_sh : (c.map (translate (-x))).start = realPt 0 := by
             change (c.map (translate (-x))).run 0 = realPt 0
             rw [hcsh_run 0 unitInterval.zero_mem]
             have h0 : e₁.symm 0 = 0 := e₁.symm_apply_eq.2 (N4_3Rep.Phi_zero p₁ hL₁).symm
@@ -491,8 +483,7 @@ theorem capture_lt_firstTime_edge {k θ x s : ℝ} {c : Curve} {nx : MushroomNes
     exact hzC (subset_closure hzU)
   obtain ⟨_, ⟨u₀, hu₀, rfl⟩, hu₀_fr⟩ := hmeet_fr
   rw [hfr_eq] at hu₀_fr
-  have hu₀_lt1 : u₀ < 1 := lt_of_le_of_ne hu₀.2 fun h1 => hc1_out (h1 ▸ hu₀_fr.1 |> fun _ => by
-    -- `frontier U_in ⊆ closure U_in`
+  have hu₀_lt1 : u₀ < 1 := lt_of_le_of_ne hu₀.2 fun h1 => hc1_out (by
     rw [← hfr_eq] at hu₀_fr; exact h1 ▸ hu₀_fr.1)
   have hu₀_edge : c.run u₀ ∈ translate x '' nx.toNest.inner.edge.trace := by
     obtain ⟨w, hw | hw, hweq⟩ := hu₀_fr

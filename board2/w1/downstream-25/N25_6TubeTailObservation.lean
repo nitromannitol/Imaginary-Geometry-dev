@@ -7,7 +7,7 @@ noncomputable section
 open Set Filter Topology Metric
 open scoped unitInterval
 namespace IGBlueprint.Lib.N25_6
-open IGBlueprint IGBlueprint.Lib N5_4 N6_3OpeningMobius
+open IGBlueprint IGBlueprint.Lib N5_4
 
 /-- A genuine centered crossing of a fixed reciprocal tube, with the
 actual physical time of the maximal sample retained. -/

@@ -1082,3 +1082,22 @@ Next, L2a, the explicit aux lens chart:
 - mkcombined.py now also writes probes/C_N27_1.map (combined line → draft, line). Verified: 0 mismatches over 406 sampled lines.
 - New probes/errmap.py maps every C_N27_1.lean error in a build log to drafts/<file>:<line> [declaration], with per-draft counts. Tested on a synthetic log.
 - NEXT-TICKET has the triage step. HEAD e6d187de. b64 (lq 3941449) is still queued.
+
+## 2026-12-21T10:30Z — 27.1 (G2-chart) draft (board only)
+- New drafts/N27_1HullRead.lean: radial capacity uniqueness (Schwarz lemma on N21_3.cmpMap) and a measurable stop-chart read from the decoded prefix curve (exists_prefix_chart_read). This removes the need to decode stop times; details in DESIGN.
+- 31 drafts; C_N27_1 regenerated with 66 external imports (all built and S27-free) and 199 probe lines.
+- HEAD e6d187de. b64 (lq 3941449) is still queued; ahead are neon1 and the lead's 76th full build.
+
+## 2026-12-21T10:33Z — 27.1 heartbeat (board only)
+- (G1)/(G2) plan revised in DESIGN. The chordal half of the cap chain is the S27-free 4.6 receiving toolbox: IndexedCover/ReceiverIndex for caps, ChartPrefix/ChartMeas for the measurable step chart from the prefix curve, and Ident.Restart + Receiving.ae_receiving_tests/reference_graph for chordal step identities. The ray half is RayStep. The HullRead radial read is now a utility, off the critical path.
+- HEAD e6d187de. github/main is 534eea09 (fetched 10:30Z, unchanged). b64 (lq 3941449) is still 3rd. Disk 109G.
+
+## 2026-12-21T10:38Z — 27.1 premise reduction (board only)
+- Route: the corridor comparison now comes from the proved frozen n4_1 (clause 2 is identical to n25_6 clause 2), so the four Route theorems drop their H25 argument. b65 gets the extra probe P_n4_1.lean (axioms of n4_1).
+- (G2) chordal source found: N4_6Restart.restartInt_of with h41 := (n4_1 k hk).1 gives the chordal step identity (localTest) at every valid prefix stop. The exact remaining per-step identity (G2-id) is in DESIGN.
+- HEAD e6d187de. b64 is still queued.
+
+## 2026-12-21T10:39Z — 27.1 chordal step draft (board only)
+- New drafts/N27_1ChordalStep.lean: per-cap chordal restart graphs for the countable FlaredIndex family from the proved n4_1 + 4.6 (RestartInt), with no premise beyond 0 < k.
+- 32 drafts; C_N27_1 regenerated with 70 imports (all built) and 203 probe lines.
+- HEAD e6d187de. b64 is still queued.

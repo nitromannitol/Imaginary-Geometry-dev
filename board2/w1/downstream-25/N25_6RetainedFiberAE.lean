@@ -48,14 +48,14 @@ theorem retained_fiber_equiv_ae {X Y H R : Type} [MeasurableSpace X] [Measurable
   have hEq' : Equivalent (P.map r') (Q.map s') := by
     rw [Measure.map_congr hr.ae_eq_mk.symm,Measure.map_congr hs.ae_eq_mk.symm]
     exact hEq
-  have h := retained_fiber_equiv hr.measurable_mk hs.measurable_mk hh hP' hQ' hEq'
+  have hFib := retained_fiber_equiv hr.measurable_mk hs.measurable_mk hh hP' hQ' hEq'
   have hpr := given_ae_fiber (hh.comp hr.measurable_mk) hP' hr.ae_eq_mk
   have hqs := given_ae_fiber (hh.comp hs.measurable_mk) hQ' hs.ae_eq_mk
   have hObsEq : Equivalent (P.map (h∘r')) (Q.map (h∘s')) := by
     rw [←Measure.map_map hh hr.measurable_mk,←Measure.map_map hh hs.measurable_mk]
     exact ⟨hEq'.1.map hh,hEq'.2.map hh⟩
   rw [←hR]
-  filter_upwards [h,hpr,hObsEq.1.ae_le hqs] with z hz hp hq
+  filter_upwards [hFib,hpr,hObsEq.1.ae_le hqs] with z hz hp hq
   rw [Measure.map_congr hp,Measure.map_congr hq]
   exact hz
 

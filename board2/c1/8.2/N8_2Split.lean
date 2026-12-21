@@ -198,6 +198,7 @@ def RecordNearTV (k : ℝ) (K : UpData → Measure Curve) : Prop :=
     Tendsto c atTop atTop → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
       ∃ (J : Measure (UpData × UpData)) (G : Set (UpData × UpData)),
         IsProbabilityMeasure J ∧ MeasurableSet G ∧
+        (∀ᵐ l ∂J.map Prod.fst, IsProbabilityMeasure (K l)) ∧
         (∀ f : UpData → ℝ≥0∞, Measurable f → (∀ x, f x ≤ 1) →
           ∫⁻ x, f x ∂(upLaw k (w.changeTop (c n))) ≤
             ∫⁻ x, f x ∂(J.map Prod.fst) + ENNReal.ofReal (ε / 4)) ∧
@@ -207,17 +208,16 @@ def RecordNearTV (k : ℝ) (K : UpData → Measure Curve) : Prop :=
 
 /-- **NearTop from the downward conditional laws and approximately matched end data.** -/
 theorem nearTop_of_recordsTV {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
-    {K : UpData → Measure Curve} (hKm : Measurable K) (hKp : ∀ l, IsProbabilityMeasure (K l))
+    {K : UpData → Measure Curve} (hKm : Measurable K)
     (hdown : ∀ u : Wall, u.valid → DownGivenK k u K) (hrec : RecordNearTV k K) :
     N8_2Root.NearTop k := by
   intro w c hw ht hc hcl ε hε
   filter_upwards [hrec w c hw ht hc hcl ε hε] with n hn
-  obtain ⟨J, G, hJ, hG, htv, hJ2, hGc, hnear⟩ := hn
+  obtain ⟨J, G, hJ, hG, hKp, htv, hJ2, hGc, hnear⟩ := hn
   haveI := hJ
   have hw' : (w.changeTop (c n)).valid := N8_2Wall.changeTop_valid hw (hc n).1 (hc n).2
   rw [map_snd_directWalkLaw hmeas hw', map_snd_directWalkLaw hmeas hw]
-  have h := near_of_given_tv (hdown w hw) (hdown _ hw') hKm
-    (Eventually.of_forall fun l => hKp l) htv hJ2 hG hnear
+  have h := near_of_given_tv (hdown w hw) (hdown _ hw') hKm hKp htv hJ2 hG hnear
   refine N8_2Prox.near_mono le_rfl ?_ h
   have hε4 : 0 ≤ ε / 4 := by linarith
   have hε2 : 0 ≤ ε / 2 := by linarith
@@ -229,5 +229,16 @@ theorem nearTop_of_recordsTV {k : ℝ} (hmeas : N8_2Root.PassesMeasurable k)
           ← ENNReal.ofReal_add hε4 (by linarith : (0 : ℝ) ≤ ε / 2 + ε / 4)]
         congr 1
         ring
+
+/-- **NearTop from 7.3, an a.e. reading and approximately matched end data.** The open inputs are
+the reading `Φ` (N1's `N7_3OnePass` machinery), the measurability of its kernel in the end data and
+`RecordNearTV` (C1-C6). -/
+theorem nearTop_of_readingTV (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k)
+    (hmeas : N8_2Root.PassesMeasurable k) {Φ : UpData × HField → Curve} (hΦ : Measurable Φ)
+    (hae : ∀ u : Wall, u.valid → ∀ᵐ h ∂(passWord k .left u).field k,
+      (bothPasses k .left u h).2 = Φ (upData k u h, (upPass k .left u h).noise))
+    (hKm : Measurable (readKernel k Φ)) (hrec : RecordNearTV k (readKernel k Φ)) :
+    N8_2Root.NearTop k :=
+  nearTop_of_recordsTV hmeas hKm (fun u hu => downGivenK_of_ae h73 hk hu hΦ (hae u hu)) hrec
 
 end IGBlueprint.Lib.N8_2Split

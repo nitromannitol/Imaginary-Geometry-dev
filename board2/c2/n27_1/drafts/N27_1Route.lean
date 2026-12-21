@@ -1,3 +1,4 @@
+import IGBlueprint.S04Local
 import IGBlueprint.Lib.N27_1Fields
 import IGBlueprint.Lib.N27_1Kernel
 import IGBlueprint.Lib.N4_1Mk
@@ -15,7 +16,7 @@ paper's stop at the first exit from B(i,1/2)). The maximal ray starts at an inte
 corridor (whose contacts map to the boundary of its window) can only be used after this conditioning.
 
 Layer 2 (`positive_of_corridor`): in one slice, the field of the conditional law on the slit window
-`V` is the GFF with harmonic mean `m`. A fitting, matched corridor (H25.2) plus step decoders carrying
+`V` is the GFF with harmonic mean `m`. A fitting, matched corridor (comparison from the proved n4_1 clause 2, which is word for word n25_6 clause 2) plus step decoders carrying
 both prefix sequences through the countable cap cover (`positive_of_chain`) transfer positivity
 from the chordal model `paired k w`.
 
@@ -56,7 +57,7 @@ theorem obs_le_hWin {C : Corridor} {V : Window} (hfits : C.fits V) : C.obs ≤ h
 is the GFF with harmonic mean `m`. A corridor fitting `V` and matched to `w`, plus step decoders that
 carry the prelanding prefixes of both `L` and the chordal model through the cap cover, transfer
 positivity of a measurable path event from `paired k w` to `L`. -/
-theorem positive_of_corridor (h25 : H25) {k : ℝ} (hk : flowing k) {Ω : Type} [MeasurableSpace Ω]
+theorem positive_of_corridor {k : ℝ} (hk : flowing k) {Ω : Type} [MeasurableSpace Ω]
     {L : Measure Ω} {V : Window} {m : ℂ → ℝ} {R : Ω → Fld V} (hR : Measurable R)
     (hlaw : L.map R = gffLaw V m) (hharm : Harmonic (points V) m) {C : Corridor} {w : Word}
     (hfits : C.fits V) (hw : w.ordered) (hmatch : C.matched k w m)
@@ -69,7 +70,7 @@ theorem positive_of_corridor (h25 : H25) {k : ℝ} (hk : flowing k) {Ω : Type} 
     (h2s : ∀ n, ∀ᵐ x ∂paired k w, X₂ x (n + 1) = Φ n (restrictField C.obs x.2, X₂ x n))
     {B : Set (ℕ → Curve)} (hB : MeasurableSet B) (hpos : 0 < paired k w (X₂ ⁻¹' B)) :
     Positive L (X₁ ⁻¹' B) := by
-  have hcomp := (h25 k hk).2.1 C V w m hfits hw hharm hmatch
+  have hcomp := (IGBlueprint.n4_1 k hk.1).2 C V w m hfits hw hharm hmatch
   have hres : Measurable (restrictField (U := hWin) C.obs) :=
     N25_2.measurable_restrictField (obs_le_hWin hfits)
   have hF₁ : Measurable fun x => coordField C.obs C.f C.a (chi k) (R x) := hcoord.comp hR
@@ -110,7 +111,7 @@ theorem wallTrial_of_slices {k : ℝ} {e : Side} {J : Set ℝ} {Y : Type} [Measu
 Per slice `y ∈ A`, the conditional law `K y` has the slit window `V y`, mean `m y`, field map `R y`
 and corridor data. The prefix sequence `X` is measurable, and the path event `B` is the same for all
 slices. -/
-theorem wallTrial_of_condRoute (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
+theorem wallTrial_of_condRoute {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
     {Y : Type} [MeasurableSpace Y] {F : MaxPair (around hWin Complex.I) → Y}
     {K : Y → Measure (MaxPair (around hWin Complex.I))} (hG : Given (wallLaw k e) F id K)
     {A : Set Y} (hA : MeasurableSet A) (hApos : 0 < wallLaw k e (F ⁻¹' A))
@@ -133,7 +134,7 @@ theorem wallTrial_of_condRoute (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side}
   filter_upwards [hslice] with y hy hyA
   obtain ⟨V, m, R, C, w, Φ₀, Φ, X₂, hR, hlaw, hharm, hfits, hw, hmatch, hcoord, hΦ₀, hΦ, h10, h1s,
     h20, h2s, hpos⟩ := hy hyA
-  exact pos_of_positive (positive_of_corridor h25 hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
+  exact pos_of_positive (positive_of_corridor hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
     h10 h1s h20 h2s hB hpos)
 
 /-- **Positivity test with the slicing kernel for free (I-a removed).** Instead of disintegrating the
@@ -143,7 +144,7 @@ corridor route only uses the field and the prefix under the slice law. The slice
 for every Markov kernel of (field, prefix) given `F`, almost surely over the joint law at `y = F x₀`.
 That is the form of the domain-Markov readers of H22 (`greenGiven_condDistrib_full`, which is a.e. in
 the joint law). -/
-theorem wallTrial_of_fieldRoute (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
+theorem wallTrial_of_fieldRoute {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
     (hP : IsProbabilityMeasure (wallLaw k e))
     {Y : Type} [MeasurableSpace Y] {F : MaxPair (around hWin Complex.I) → Y} (hF : Measurable F)
     {X : MaxPair (around hWin Complex.I) → ℕ → Curve} (hX : Measurable X)
@@ -190,13 +191,13 @@ theorem wallTrial_of_fieldRoute (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side
   filter_upwards [hslice κ (by rw [hκdef]; infer_instance) hGiv] with x₀ hy hyA
   obtain ⟨V, m, R, C, w, Φ₀, Φ, X₂, hR, hlaw, hharm, hfits, hw, hmatch, hcoord, hΦ₀, hΦ, h10, h1s,
     h20, h2s, hpos⟩ := hy hyA
-  exact pos_of_positive (positive_of_corridor h25 hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
+  exact pos_of_positive (positive_of_corridor hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
     (X₁ := fun x => x.2) h10 h1s h20 h2s hB hpos)
 
 /-- **The field route with an almost sure decoder.** As `wallTrial_of_fieldRoute`, but the prefix
 decoder `X` only has to land in `wallSet` almost surely on `X ⁻¹' B`. This is the form available when
 `X` is the measurable version of `Ray.code` from `ProperGraph` (S22Data, a.e. recovery). -/
-theorem wallTrial_of_fieldRoute_ae (h25 : H25) {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
+theorem wallTrial_of_fieldRoute_ae {k : ℝ} (hk : flowing k) {e : Side} {J : Set ℝ}
     (hP : IsProbabilityMeasure (wallLaw k e))
     {Y : Type} [MeasurableSpace Y] {F : MaxPair (around hWin Complex.I) → Y} (hF : Measurable F)
     {X : MaxPair (around hWin Complex.I) → ℕ → Curve} (hX : Measurable X)
@@ -244,7 +245,7 @@ theorem wallTrial_of_fieldRoute_ae (h25 : H25) {k : ℝ} (hk : flowing k) {e : S
   filter_upwards [hslice κ (by rw [hκdef]; infer_instance) hGiv] with x₀ hy hyA
   obtain ⟨V, m, R, C, w, Φ₀, Φ, X₂, hR, hlaw, hharm, hfits, hw, hmatch, hcoord, hΦ₀, hΦ, h10, h1s,
     h20, h2s, hpos⟩ := hy hyA
-  exact pos_of_positive (positive_of_corridor h25 hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
+  exact pos_of_positive (positive_of_corridor hk hR hlaw hharm hfits hw hmatch hcoord hΦ₀ hΦ
     (X₁ := fun x => x.2) h10 h1s h20 h2s hB hpos)
 
 end IGBlueprint.Lib.N27_1

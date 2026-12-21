@@ -3340,7 +3340,7 @@ theorem offset_diff_int_period_of_matchedIn {a b : Passage} {k s t : ℝ} (hk : 
 /-- **Helper A (`ae_X_mem_Ioo_rat`)**: Under `RaySample b (.flow k 0 0) P z₀ θ₀ h γ`,
 for `P`-a.e. `x`, every exhaustion level `m` and every rational `q ≤ (γ x m).exitTime Vm` satisfies
 `(γ x m).X q ∈ Ioo 0 fullTurn`. -/
-private theorem ae_X_mem_Ioo_rat {Ω : Type} [MeasurableSpace Ω]
+theorem ae_X_mem_Ioo_rat {Ω : Type} [MeasurableSpace Ω]
     {b : Background} {k : ℝ} (hk : flowing k) (h22 : N25_1.N22_1Hyp)
     {P : Measure Ω} {z₀ : ℂ} {θ₀ : ℝ} {h : Ω → Fld b.U} {γ : Ω → Ray}
     (hfit : b.fits k) (hsamp : RaySample b (.flow k 0 0) P z₀ θ₀ h γ) :
@@ -3875,7 +3875,7 @@ and `s < T`, `r.η s ≠ 0`, `r.η T ≠ r.η s`, and any `ε ∈ Ioo 0 (π / 2)
 component `U_slit` of `B_big \ ((fun w => w + z₀) '' r.trace τ)` as `r.η s + z₀`, we have:
 1. `∀ w ∈ U_slit, ‖localCoord (r.j τ) (w - z₀) - cis (r.w τ)‖ ≤ ε`, and
 2. `‖(r.inward s).tip (T - s).toNNReal - cis (r.w s)‖ / 2 ≤ ‖(r.inward τ).tip (T - τ).toNNReal - cis (r.w τ)‖`. -/
-private theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s T : ℝ}
+theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s T : ℝ}
     (hsT : s < T) (hgeo : r.geometricTo T) (hcontU : Continuous r.U) (hcontη : Continuous r.η)
     (hne0 : r.η s ≠ 0) (hneT : r.η T ≠ r.η s) {ε : ℝ} (hε : ε ∈ Ioo 0 (π / 2)) :
     ∃ ρ > 0, ∃ u_lo < s,
@@ -4682,7 +4682,7 @@ private theorem small_ball_slit_maps_near_driver {r : PlaneRay} {z₀ : ℂ} {s 
 
 /-! ### Local conformal helpers for `Opening`, `receiveCoord`, normalized Riemann charts, and `Lift` -/
 
-private theorem opening_f_conformal_H {o : Opening} (hov : o.valid) :
+theorem opening_f_conformal_H {o : Opening} (hov : o.valid) :
     IsConformalBijection o.f H D := by
   have hz : 0 < o.z.im := by linarith [hov.2.1, hov.2.2.1]
   have h1 := N29_1.opening_full_disk o.a.w 0 0 o.z o.R o.x hz
@@ -4692,7 +4692,7 @@ private theorem opening_f_conformal_H {o : Opening} (hov : o.valid) :
   have heq : EqOn (PlaneTurn.before o.a.w 0 0 o.z o.R o.x).f o.f H := fun _ _ => rfl
   exact ⟨h1.1.congr heq.symm, h1.2.congr heq⟩
 
-private theorem opening_f_maps_H {o : Opening} (hov : o.valid) {w : ℂ} (hw : w ∈ H) : o.f w ∈ D :=
+theorem opening_f_maps_H {o : Opening} (hov : o.valid) {w : ℂ} (hw : w ∈ H) : o.f w ∈ D :=
   (opening_f_conformal_H hov).2.mapsTo hw
 
 private theorem opening_f_injOn {o : Opening} (hov : o.valid) : InjOn o.f H :=
@@ -4718,7 +4718,7 @@ private theorem opening_f_maps_Hbar {o : Opening} (hov : o.valid) {w : ℂ} (hw 
     rw [hw_eq, closure_ball _ one_ne_zero, mem_closedBall_zero_iff, opening_f_norm_real hov]
   · exact subset_closure (opening_f_maps_H hov himp)
 
-private theorem opening_f_differentiableOn {o : Opening} (hov : o.valid) :
+theorem opening_f_differentiableOn {o : Opening} (hov : o.valid) :
     DifferentiableOn ℂ o.f (Metric.ball (0 : ℂ) (2 * o.R)) := by
   have hz : 0 < o.z.im := by linarith [hov.2.1, hov.2.2.1]
   refine ((differentiableOn_const o.poleImage).mul (differentiableOn_id.sub (differentiableOn_const o.z))).div
@@ -4728,14 +4728,14 @@ private theorem opening_f_differentiableOn {o : Opening} (hov : o.valid) :
   have h3 : o.z.im ≤ ‖w‖ := by rw [h1, norm_star]; exact (le_abs_self _).trans (Complex.abs_im_le_norm o.z)
   linarith [hov.2.1, hov.2.2.1]
 
-private theorem opening_inv_f {o : Opening} (hov : o.valid) {w : ℂ} (hw : w ∈ H) : o.inv (o.f w) = w :=
+theorem opening_inv_f {o : Opening} (hov : o.valid) {w : ℂ} (hw : w ∈ H) : o.inv (o.f w) = w :=
   (N28_3.opening_inv_f_inside o (by linarith [hov.2.1, hov.2.2.1]) hw).2
 
-private theorem opening_inv_maps_D {o : Opening} (hov : o.valid) {v : ℂ} (hv : v ∈ D) : o.inv v ∈ H := by
+theorem opening_inv_maps_D {o : Opening} (hov : o.valid) {v : ℂ} (hv : v ∈ D) : o.inv v ∈ H := by
   obtain ⟨w, hwH, hfw⟩ := (opening_f_conformal_H hov).2.surjOn hv
   rw [← hfw, opening_inv_f hov hwH]; exact hwH
 
-private theorem opening_f_inv {o : Opening} (hov : o.valid) {v : ℂ} (hv : v ∈ D) : o.f (o.inv v) = v := by
+theorem opening_f_inv {o : Opening} (hov : o.valid) {v : ℂ} (hv : v ∈ D) : o.f (o.inv v) = v := by
   obtain ⟨w, hwH, hfw⟩ := (opening_f_conformal_H hov).2.surjOn hv
   rw [← hfw, opening_inv_f hov hwH]
 
@@ -4795,7 +4795,7 @@ private theorem opening_location_formula {w v ρ : ℝ} {z : ℂ} {R x : ℝ}
     push_cast; field_simp [hct_ne, h2i_ne, Complex.ofReal_ne_zero.2 him_ne]
   rw [hval, Complex.ofReal_re]
 
-private theorem opening_word_ready_of_gap {w v ρ : ℝ} {z : ℂ} {R x : ℝ}
+theorem opening_word_ready_of_gap {w v ρ : ℝ} {z : ℂ} {R x : ℝ}
     (hov : (PlaneTurn.before w v ρ z R x).valid)
     (hgap : (PlaneTurn.before w v ρ z R x).a.gap (0 : Fin 1) ∈ Ioo 0 fullTurn) :
     (PlaneTurn.before w v ρ z R x).word.ready := by
@@ -4918,7 +4918,7 @@ private theorem mobius_maps_H_ball {β : ℂ} (hβ : ‖β‖ = 1) {w : ℂ} (hw
     Complex.normSq_apply, Complex.normSq_apply]
   simp; nlinarith [show (0 : ℝ) < w.im from hw]
 
-private theorem receiveCoord_maps_H {U : Set ℂ} {Φ : ℂ → ℂ} (hΦ : IsConformalBijection Φ U (Metric.ball 0 1))
+theorem receiveCoord_maps_H {U : Set ℂ} {Φ : ℂ → ℂ} (hΦ : IsConformalBijection Φ U (Metric.ball 0 1))
     {β : ℂ} (hβ : ‖β‖ = 1) {w : ℂ} (hw : w ∈ U) : receiveCoord β 1 Φ w ∈ H := by
   unfold receiveCoord
   set ζ := β * Φ w
@@ -4937,7 +4937,7 @@ private theorem receiveCoord_maps_H {U : Set ℂ} {Φ : ℂ → ℂ} (hΦ : IsCo
     simp; nlinarith
   simpa [Complex.div_re] using hre_pos
 
-private theorem exists_lift_H {F : ℂ → ℂ} (hFd : DifferentiableOn ℂ F H) (hFi : InjOn F H) :
+theorem exists_lift_H {F : ℂ → ℂ} (hFd : DifferentiableOn ℂ F H) (hFi : InjOn F H) :
     ∃ α : ℂ → ℝ, Lift H F α := by
   have hH_open : IsOpen H := isOpen_lt continuous_const continuous_im
   have hne : ∀ w ∈ H, deriv F w ≠ 0 := fun w hw =>
