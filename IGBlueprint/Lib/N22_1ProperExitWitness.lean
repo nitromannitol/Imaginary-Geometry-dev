@@ -14,13 +14,13 @@ open IGBlueprint IGBlueprint.Lib N20_0 N21_2
 
 /-- A probability source for the proper exit prescription, preserving the
 whole-plane entrance ray and its stopped trace. -/
-theorem exists_proper_exit_witness (p : Seed) (hp : p.good) {U V : Window}
+theorem exists_proper_exit_full_witness (p : Seed) (hp : p.good) {U V : Window}
     {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U) :
     ∃ J : Measure (ExitPair U), ExitPrescription p m V J ∧
       ∃ (Ω : Type) (_ : MeasurableSpace Ω) (_ : StandardBorelSpace Ω) (_ : Nonempty Ω)
         (ν : Measure Ω) (_ : SFinite ν) (_ : NeZero ν) (Φ : Ω → ExitPair U) (g : Ω → PlaneRay),
-        Measurable Φ ∧ Measurable g ∧ J ≪ ν.map Φ ∧ ν.map g ≪ p.rayLaw ∧
-        ∀ᵐ ω ∂ν,(Φ ω).1 ∈ planeCont ∧ (Φ ω).1.η = ((g ω).exitRay V).η := by
+        Measurable Φ ∧ Measurable g ∧ IsProbabilityMeasure ν ∧ ν.map Φ=J ∧ ν.map g ≪ p.rayLaw ∧
+        ∀ᵐ ω ∂ν,(Φ ω).1∈planeCont ∧ ∃ i : ℤ,(Φ ω).1=(liftRay (g ω) i).exitRay V := by
   obtain ⟨Ω,mΩ,P,hP,h,hh⟩ := GFFExist.exists_normalizedWPGFF
   letI := mΩ
   letI := hP
@@ -99,8 +99,7 @@ theorem exists_proper_exit_witness (p : Seed) (hp : p.good) {U V : Window}
     have h := hLT.map measurable_fst
     rw [Measure.map_fst_prod] at h
     exact h.trans (Measure.AbsolutelyContinuous.smul_left Measure.AbsolutelyContinuous.rfl _)
-  refine ⟨J,hJ,A×B,inferInstance,inferInstance,inferInstance,ν,inferInstance,inferInstance,Φ,g,hΦ,hg,?_,?_,?_⟩
-  · rw [hΦlaw]
+  refine ⟨J,hJ,A×B,inferInstance,inferInstance,inferInstance,ν,inferInstance,inferInstance,Φ,g,hΦ,hg,inferInstance,hΦlaw,?_,?_⟩
   · rw [←Measure.map_map hg₀ measurable_fst,hν₁]
     change L.map ((fun x : N21_2.EntranceSample=>(entranceJoin p x).1) ∘ Prod.fst)≪p.rayLaw
     have hJoinm : Measurable (fun x : N21_2.EntranceSample=>(entranceJoin p x).1) :=
@@ -115,7 +114,22 @@ theorem exists_proper_exit_witness (p : Seed) (hp : p.good) {U V : Window}
       rw [←hx]
       exact decodePlane_encode hrc
     rw [hread]
-    exact ⟨hrc,rfl⟩
+    exact ⟨hrc,x.1.2,rfl⟩
+
+theorem exists_proper_exit_witness (p : Seed) (hp : p.good) {U V : Window}
+    {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U) :
+    ∃ J : Measure (ExitPair U), ExitPrescription p m V J ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (_ : StandardBorelSpace Ω) (_ : Nonempty Ω)
+        (ν : Measure Ω) (_ : SFinite ν) (_ : NeZero ν) (Φ : Ω → ExitPair U) (g : Ω → PlaneRay),
+        Measurable Φ ∧ Measurable g ∧ J ≪ ν.map Φ ∧ ν.map g ≪ p.rayLaw ∧
+        ∀ᵐ ω ∂ν,(Φ ω).1 ∈ planeCont ∧ (Φ ω).1.η = ((g ω).exitRay V).η := by
+  obtain ⟨J,hJ,Ω,mΩ,bΩ,nΩ,ν,sν,nν,Φ,g,hΦ,hg,hProb,hMap,hgAC,hEq⟩ :=
+    exists_proper_exit_full_witness p hp hU hV
+  refine ⟨J,hJ,Ω,mΩ,bΩ,nΩ,ν,sν,nν,Φ,g,hΦ,hg,?_,hgAC,?_⟩
+  · rw [hMap]
+  · filter_upwards [hEq] with ω hω
+    obtain ⟨hc,i,hi⟩ := hω
+    exact ⟨hc,congrArg PlaneRay.η hi⟩
 
 theorem exitWitness_of_unique (p : Seed) (hp : p.good)
     (hu : ∀ U V m, properData U m → exitWindow V U →
@@ -127,6 +141,21 @@ theorem exitWitness_of_unique (p : Seed) (hp : p.good)
         ∀ᵐ ω ∂ν,(Φ ω).1∈planeCont ∧ (Φ ω).1.η=((g ω).exitRay V).η := by
   intro U V m hU hV
   obtain ⟨J,hJ,hW⟩ := exists_proper_exit_witness p hp hU hV
+  have he : exitJoint p m V U=J :=
+    (hu U V m hU hV).unique (Classical.epsilon_spec (p := ExitPrescription p m V) ⟨J,hJ⟩) hJ
+  rw [he]
+  exact hW
+
+theorem exitFullWitness_of_unique (p : Seed) (hp : p.good)
+    (hu : ∀ U V m, properData U m → exitWindow V U →
+      ∃! J : Measure (ExitPair U),ExitPrescription p m V J) :
+    ∀ U V m, properData U m → exitWindow V U →
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (_ : StandardBorelSpace Ω) (_ : Nonempty Ω)
+        (ν : Measure Ω) (_ : SFinite ν) (_ : NeZero ν) (Φ : Ω → ExitPair U) (g : Ω → PlaneRay),
+        Measurable Φ ∧ Measurable g ∧ IsProbabilityMeasure ν ∧ ν.map Φ=exitJoint p m V U ∧ ν.map g ≪ p.rayLaw ∧
+        ∀ᵐ ω ∂ν,(Φ ω).1∈planeCont ∧ ∃ i : ℤ,(Φ ω).1=(liftRay (g ω) i).exitRay V := by
+  intro U V m hU hV
+  obtain ⟨J,hJ,hW⟩ := exists_proper_exit_full_witness p hp hU hV
   have he : exitJoint p m V U=J :=
     (hu U V m hU hV).unique (Classical.epsilon_spec (p := ExitPrescription p m V) ⟨J,hJ⟩) hJ
   rw [he]
