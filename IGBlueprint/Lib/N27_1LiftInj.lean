@@ -9,7 +9,11 @@ for chordal simplicity of the corridor word (hsimp₂, MATH QUESTION 27.1-a).
 
 * `injOn_of_lift`: if `exp ∘ l = η` on a preconnected `I`, with `l` continuous and injective
   there, and `η` maps `I` into a set `S` with a continuous logarithm `L`, then `η` is injective
-  on `I`. The difference `l − L ∘ η` lies in `2πiℤ` and is continuous, hence constant. -/
+  on `I`. The difference `l − L ∘ η` lies in `2πiℤ` and is continuous, hence constant.
+* `injOn_Icc_of_simpleLift`: the same from the 23.1 `simpleLiftTo T`, on any `Icc s T`.
+* `injOn_Icc_of_slit`: the log branch exists whenever the piece lies in a rotated slit plane
+  `{w | w / c ∈ slitPlane}`, e.g. in any disk missing `0`. This is the `hinj` input of
+  `Fresh.fresh_of_eta_stages`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -65,6 +69,37 @@ theorem injOn_of_lift {η l : ℝ → ℂ} {L : ℂ → ℂ} {S : Set ℂ} {I : 
   have h3 : l t₁ - L (η t₁) = l t₂ - L (η t₂) := by rw [e₁, e₂, hz]
   rw [heq] at h3
   exact sub_left_inj.1 h3
+
+/-- **Injectivity of a piece from 23.1's lifted simplicity.** -/
+theorem injOn_Icc_of_simpleLift {e : PlaneRay} {s T : ℝ} (hsl : e.simpleLiftTo T)
+    (hη : ContinuousOn e.η (Icc s T)) {L : ℂ → ℂ} {S : Set ℂ} (hL : ContinuousOn L S)
+    (hLexp : ∀ w ∈ S, Complex.exp (L w) = w) (hS : MapsTo e.η (Icc s T) S) :
+    InjOn e.η (Icc s T) := by
+  obtain ⟨l, hlc, hli, hle⟩ := hsl
+  have hsub : Icc s T ⊆ Iic T := fun t ht => ht.2
+  exact injOn_of_lift isPreconnected_Icc (hlc.mono hsub) (hli.mono hsub)
+    (fun t ht => hle t ht.2) hη hL hLexp hS
+
+open Complex in
+/-- A continuous logarithm on a rotated slit plane. -/
+theorem slit_log {c : ℂ} (hc : c ≠ 0) :
+    ContinuousOn (fun w => Complex.log (w / c) + Complex.log c) {w | w / c ∈ slitPlane} ∧
+      ∀ w ∈ {w : ℂ | w / c ∈ slitPlane},
+        Complex.exp (Complex.log (w / c) + Complex.log c) = w := by
+  refine ⟨fun w hw => ?_, fun w hw => ?_⟩
+  · have h1 : ContinuousAt (fun w : ℂ => w / c) w := (continuous_id.div_const c).continuousAt
+    have hw' : w / c ∈ slitPlane := hw
+    have h2 : ContinuousAt (fun w : ℂ => Complex.log (w / c)) w :=
+      ContinuousAt.comp (f := fun w : ℂ => w / c) (g := Complex.log) (continuousAt_clog hw') h1
+    exact (h2.add continuousAt_const).continuousWithinAt
+  · have hw0 : w / c ≠ 0 := slitPlane_ne_zero (show w / c ∈ slitPlane from hw)
+    rw [Complex.exp_add, Complex.exp_log hw0, Complex.exp_log hc, div_mul_cancel₀ _ hc]
+
+/-- **Injectivity of a piece lying in a rotated slit plane**, from lifted simplicity. -/
+theorem injOn_Icc_of_slit {e : PlaneRay} {s T : ℝ} (hsl : e.simpleLiftTo T)
+    (hη : ContinuousOn e.η (Icc s T)) {c : ℂ} (hc : c ≠ 0)
+    (hS : ∀ t ∈ Icc s T, e.η t / c ∈ Complex.slitPlane) : InjOn e.η (Icc s T) :=
+  injOn_Icc_of_simpleLift hsl hη (slit_log hc).1 (slit_log hc).2 fun t ht => hS t ht
 
 end LiftInj
 
