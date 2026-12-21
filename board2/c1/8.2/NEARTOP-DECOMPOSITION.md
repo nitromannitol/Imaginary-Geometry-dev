@@ -311,3 +311,9 @@ Every other row is PROVED-B or an exact N1 export.
   3. Under the tilt, the driver with V_far is a local path of farLeft w x_n c up to the exit (as N6_1Input.vpath_beyond), so the stopped changed law = (Z·P).map f.
   4. densityBound_of_tilt: TV(stopped changed, stopped original) ≤ g(e_n) → 0. This is FarStageTV. It suffices for farStage_tv/farStage_tv_on, whose observables only read the stage within R. Replace the coupling form of N8_2Up.FarStage by FarStageTV, plus `tvLe_map` for observables factoring through stopR.
 - Size estimate: comparable to N6_1Input + N6_1Setup (~500 lines). Not drafted blind; it needs compile feedback.
+- Row 10 pointers in Leo's library (ig/interacting_sle, read-only), for whoever drafts FarStageTV with compile feedback:
+  - `IsIntegratedSLEEvolution.dropZero` (Spec/Sec4/ZeroMarks.lean:362): dropping zero-weight marks;
+  - change of measure in SLE8/ChangeOfMeasure/{Core,Tilt}.lean and the Spec/Sec4 Aux21*/Aux25* Girsanov inputs;
+  - `exists_abs_driver_le` (Spec/Exist/StagedLaw2Real.lean:64);
+  - hcap monotonicity (`hcapHit_mono`, Spec/Sec7/Lemma71JRule.lean:49).
+  - Lib 6.1 analogues to copy the structure from: N6_1Setup.girsanovSetup (tilt of an evolution of w, drift cut off at the local stop), N6_1Energy (energy identity), N6_1Ball (alive discs).

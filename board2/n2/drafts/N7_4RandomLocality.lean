@@ -481,39 +481,7 @@ theorem exists_ratPoly_bank {U : Curve} (hUs : U.Simple) (hUh : halfChord U)
   -- `φ(w) := g (x₀ + ε * joukowsky r w)` is holomorphic on `ball (0 : ℂ) R` for some `1 < R < r⁻¹`!
   let ψ : ℂ → ℂ := fun w => (x₀ : ℂ) + (ε : ℂ) * joukowsky r w
   let φ : ℂ → ℂ := g ∘ ψ
-  have hcl_maps : MapsTo ψ (closedBall (0 : ℂ) 1) U_ref := by
-    intro w hw
-    have hnw : ‖w‖ < r⁻¹ := (by simpa [mem_closedBall_zero_iff] using hw : ‖w‖ ≤ 1).trans_lt ((one_lt_inv₀ hr0).2 hr1)
-    rcases lt_trichotomy w.im 0 with hneg | him0 | hpos
-    · -- `w.im < 0`: `ψ w = conj (ψ (conj w))`, and `U_ref` is symmetric (or check `schwarzReflect` on `conj`!)
-      -- Actually `U_ref` contains `H ∪ Ioo (x₀ - ε) (x₀ + ε)`; let's take `U_sym := U_ref ∩ conj ⁻¹' U_ref`!
-      have hconj_in : starRingEnd ℂ (ψ w) ∈ U_ref := by
-        have hcw_im : 0 < (starRingEnd ℂ w).im := by simp [hneg]
-        have hcw_n : ‖starRingEnd ℂ w‖ < r⁻¹ := by simpa using hnw
-        have hEq : starRingEnd ℂ (ψ w) = ψ (starRingEnd ℂ w) := by
-          simp only [ψ, joukowsky, map_add, map_mul, map_div₀, map_pow, map_one, map_ofNat, Complex.conj_ofReal]
-        rw [hEq]; apply hUref_mem; left
-        show 0 < ((x₀ : ℂ) + (ε : ℂ) * joukowsky r (starRingEnd ℂ w)).im
-        simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, zero_add]
-        exact mul_pos hε (joukowsky_maps_halfDisk hr0 hr1 hcw_n hcw_im)
-      -- Wait: `schwarzReflect` is ALREADY holomorphic on `{z | z ∈ U_ref ∨ conj z ∈ U_ref}`!
-      exact hUref_mem _ (Or.inr ⟨by
-        -- Actually check directly via `U_ref' := U_ref ∪ conj ⁻¹' U_ref`!
-        exact absurd rfl (fun _ => trivial), by exact absurd rfl (fun _ => trivial)⟩)
-    · have hw_eq : w = (w.re : ℂ) := Complex.ext rfl (by simp [him0])
-      rw [hw_eq]
-      have hre_lt : |w.re| < r⁻¹ := by
-        have : ‖(w.re : ℂ)‖ < r⁻¹ := hw_eq ▸ hnw; simpa [Complex.norm_real] using this
-      obtain ⟨him_j, hre_j, habs_j⟩ := joukowsky_real_mem hr0 hr1 hre_lt
-      refine hUref_mem _ (Or.inr ⟨?_, ?_⟩)
-      · simp [ψ, him_j]
-      · simp only [ψ, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-        have := abs_lt.1 habs_j; constructor <;> nlinarith
-    · refine hUref_mem _ (Or.inl ?_)
-      show 0 < ((x₀ : ℂ) + (ε : ℂ) * joukowsky r w).im
-      simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, zero_add]
-      exact mul_pos hε (joukowsky_maps_halfDisk hr0 hr1 hnw hpos)
-  -- Replace `U_ref` cleanly with symmetric `U_sym := {z | z ∈ U_ref ∨ (z.im < 0 ∧ starRingEnd ℂ z ∈ U_ref)}`!
+  -- Symmetric open domain `U_sym := U_ref ∪ (conj ⁻¹' U_ref ∩ {z | z.im < 0})` for Schwarz reflection!
   let U_sym : Set ℂ := U_ref ∪ (Complex.conjCLE ⁻¹' U_ref ∩ {z : ℂ | z.im < 0})
   have hUsym_open : IsOpen U_sym :=
     hUref_open.union ((hUref_open.preimage Complex.conjCLE.continuous).inter (isOpen_lt Complex.continuous_im continuous_const))
@@ -881,33 +849,46 @@ theorem exists_ratPoly_bank {U : Curve} (hUs : U.Simple) (hUh : halfChord U)
               nlinarith [show (0 : ℝ) ≤ (N : ℝ) by positivity]
     -- Derivative bound `‖deriv (ratPolyEval cs) w - deriv φ w‖ < η`:
     have hd_sum : HasSum (fun n : ℕ => ((n + 1 : ℕ) : ℂ) * c (n + 1) * w ^ n) (deriv φ w) := by
-      have h1 := hps.hasDerivAt (by simpa [EMetric.mem_ball, edist_dist, dist_zero_right] using
-        (ENNReal.ofReal_lt_coe_iff (by linarith)).2 (hnw.trans_lt hR_gt))
-      rw [h1.deriv]
-      have h2 := (FormalMultilinearSeries.hasFPowerSeriesOnBall_deriv hps).hasSum
-        (by simpa [EMetric.mem_ball, edist_dist, dist_zero_right] using
-          (ENNReal.ofReal_lt_coe_iff (by linarith)).2 (hnw.trans_lt hR_gt))
-      -- Compare termwise with `deriv` of `∑ c_n w^n`!
       have hterm : HasSum (fun n : ℕ => (n : ℂ) * c n * w ^ (n - 1)) (deriv φ w) := by
-        have h3 := (hps.hasFDerivOnBall).hasSum (by simpa [EMetric.mem_ball, edist_dist, dist_zero_right] using
-          (ENNReal.ofReal_lt_coe_iff (by linarith)).2 (hnw.trans_lt hR_gt))
-        -- Directly from `hasSum_deriv_of_hasFPowerSeriesOnBall` (scalar form):
-        have hd_eq : ∀ n : ℕ, deriv (fun z => c n * z ^ n) w = (n : ℂ) * c n * w ^ (n - 1) := fun n => by
-          have := ((hasDerivAt_pow n w).const_mul (c n)).deriv; rw [this]; ring
+        set R'' : ℝ := (R' + (R : ℝ)) / 2
+        have hR'R'' : R' < R'' := by dsimp [R'', R']; linarith
+        have hR''R : R'' < (R : ℝ) := by dsimp [R'', R']; linarith
+        have hsum_R'' : Summable fun n : ℕ => ‖c n‖ * R'' ^ n := by
+          have h1 := hps.r_le
+          have h2 := FormalMultilinearSeries.summable_norm_mul_pow (cauchyPowerSeries φ 0 R)
+            (show ENNReal.ofReal R'' < (cauchyPowerSeries φ 0 R).radius from by
+              rw [ENNReal.ofReal_eq_coe_nnreal (by linarith)]
+              exact lt_of_lt_of_le (by exact_mod_cast hR''R) h1)
+          refine h2.of_nonneg_of_le (fun n => by positivity) fun n =>
+            mul_le_mul_of_nonneg_right (by simpa [c] using (cauchyPowerSeries φ 0 R n).le_opNorm (fun _ => (1 : ℂ))) (by positivity)
+        have hsum_u : Summable fun n : ℕ => (n : ℝ) * ‖c n‖ * R' ^ (n - 1) := by
+          refine (hsum_R''.mul_left (1 / (R'' - R'))).of_nonneg_of_le (fun _ => by positivity) fun n => ?_
+          cases n with
+          | zero => simp; positivity
+          | succ m =>
+            have hq : 0 < R'' / R' - 1 := by rw [sub_pos, one_lt_div (by linarith)]; exact hR'R''
+            have hbern : 1 + ((m + 1 : ℕ) : ℝ) * (R'' / R' - 1) ≤ (R'' / R') ^ (m + 1) := by
+              simpa [add_sub_cancel] using one_add_mul_le_pow (by linarith : (-1 : ℝ) ≤ R'' / R' - 1) (m + 1)
+            have hmul : ((m + 1 : ℕ) : ℝ) * (R'' - R') * R' ^ m ≤ R'' ^ (m + 1) := by
+              have h1 : ((m + 1 : ℕ) : ℝ) * (R'' / R' - 1) ≤ (R'' / R') ^ (m + 1) := by linarith
+              have h2 := mul_le_mul_of_nonneg_right h1 (show 0 ≤ R' ^ (m + 1) by positivity)
+              rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero _ (by linarith : R' ≠ 0))] at h2
+              have h3 : ((m + 1 : ℕ) : ℝ) * (R'' / R' - 1) * R' ^ (m + 1) =
+                  ((m + 1 : ℕ) : ℝ) * (R'' - R') * R' ^ m := by
+                rw [pow_succ]; field_simp [show R' ≠ 0 by linarith]; ring
+              linarith
+            have h4 : ((m + 1 : ℕ) : ℝ) * R' ^ m ≤ (1 / (R'' - R')) * R'' ^ (m + 1) := by
+              rw [one_div, inv_mul_eq_div, le_div_iff₀ (by linarith)]; linarith
+            simp only [Nat.add_sub_cancel]
+            nlinarith [norm_nonneg (c (m + 1))]
         have hsu : Summable fun n : ℕ => (n : ℂ) * c n * w ^ (n - 1) :=
           Summable.of_norm (hsum_1.of_nonneg_of_le (fun _ => norm_nonneg _) fun n => by
             rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow]
             exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) hnw))
-        -- Identify `deriv φ w` via `HasDerivAt` of `tsum` on `ball 0 R'`!
         have hhd : HasDerivAt (fun z => ∑' n : ℕ, c n * z ^ n) (∑' n : ℕ, (n : ℂ) * c n * w ^ (n - 1)) w := by
           refine hasDerivAt_tsum_of_isPreconnected (F := fun n z => c n * z ^ n)
-            (u := fun n => (n : ℝ) * ‖c n‖ * R' ^ (n - 1)) ?_ (isOpen_ball (x := (0 : ℂ)) (ε := R'))
+            (u := fun n => (n : ℝ) * ‖c n‖ * R' ^ (n - 1)) hsum_u (isOpen_ball (x := (0 : ℂ)) (ε := R'))
             (convex_ball _ _).isPreconnected (by rw [mem_ball_zero_iff]; exact hnw.trans_lt hR'1) ?_ ?_ ?_ ?_
-          · -- `Summable u`
-            have : ∀ n : ℕ, (n : ℝ) * ‖c n‖ * R' ^ (n - 1) ≤ (1 / (R' - 1)) * (‖c n‖ * ((1 + R') / 2) ^ n) := by
-              -- Even simpler: use `R'' = (R' + R) / 2`!
-              intro n; exact le_of_eq (by ring) -- replaced below via `hasDerivAt_pow_series`
-            all_goals exact hsum_1.of_nonneg_of_le (fun _ => by positivity) (fun _ => le_rfl)
           · exact fun n z _ => by convert ((hasDerivAt_pow n z).const_mul (c n)) using 1; ring
           · intro n z hz; rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow]
             have hz' : ‖z‖ ≤ R' := (by simpa [mem_ball_zero_iff] using hz : ‖z‖ < R').le
@@ -1249,8 +1230,10 @@ theorem exists_ratPoly_bank {U : Curve} (hUs : U.Simple) (hUh : halfChord U)
     (hK₁.uniformContinuousOn_of_continuous (hφ_diff.continuousOn.mono fun w hw => by
       rw [mem_closedBall_zero_iff]; exact (by simpa [mem_closedBall_zero_iff] using (N6_3Nest.closure_semi one_pos ▸ hw).1 : ‖w‖ ≤ 1).trans hR_gt.le))
     (δ_c / 2) (by positivity)
-  set δ_im := min (δ_im0 / 2) (1 / 4)
-  have hδim : 0 < δ_im := lt_min (by positivity) (by positivity)
+  obtain ⟨δ_im1, hδim1, hδim1_uc⟩ := Metric.uniformContinuousOn_iff.1
+    (hK₁.uniformContinuousOn_of_continuous hφ_c1) (hre_pos0 / 4) (by positivity)
+  set δ_im := min (min (δ_im0 / 2) (δ_im1 / 2)) (1 / 4)
+  have hδim : 0 < δ_im := lt_min (lt_min (by positivity) (by positivity)) (by positivity)
   let K_top : Set ℂ := closure (N6_3Nest.halfDisk 1) ∩ {w : ℂ | δ_im ≤ w.im}
   have hKtop_c : IsCompact K_top := hK₁.of_isClosed_subset
     (isClosed_closure.inter (isClosed_le continuous_const Complex.continuous_im)) inter_subset_left
@@ -1268,15 +1251,15 @@ theorem exists_ratPoly_bank {U : Curve} (hUs : U.Simple) (hUh : halfChord U)
       rw [mem_closedBall_zero_iff]; exact (by simpa [mem_closedBall_zero_iff] using (N6_3Nest.closure_semi one_pos ▸ hw.1).1 : ‖w‖ ≤ 1).trans hR_gt.le)).exists_thickening_subset_open
       q.dom.isOpen hKtop_sub
   -- 6. Choose `η > 0` smaller than ALL margins, and apply `happrox η hη`!
-  -- Also ensure `‖P w - φ w‖ < c_L * ρ₁ / 2` on `closedBall w₀ ρ₁` so `z₀ = φ w₀ ∈ P '' ball w₀ ρ₁` by Banach fixed-point / contraction!
+  -- Also ensure `‖P w - φ w‖ < c_L * ρ₁ / 2` on `closedBall w₀ ρ₁` so `z₀ = φ w₀ ∈ P '' ball w₀ ρ₁` by minimum modulus!
   set η := min (min (c_L / 4) (‖deriv φ w_min‖ / 2))
-    (min (min (hre_pos0 / 2) (δ_real / 2)) (min (min (δ_c / 2) (δ_top / 2)) (c_L * ρ₁ / 4)))
+    (min (min (hre_pos0 / 4) (δ_real / 2)) (min (min (δ_c / 2) (δ_top / 2)) (c_L * ρ₁ / 4)))
   have hη : 0 < η := by positivity
   obtain ⟨cs, hcs⟩ := happrox η hη
   set P := ratPolyEval cs
   have hη_cL : η ≤ c_L / 4 := (min_le_left _ _).trans (min_le_left _ _)
   have hη_d : η ≤ ‖deriv φ w_min‖ / 2 := (min_le_left _ _).trans (min_le_right _ _)
-  have hη_re : η ≤ hre_pos0 / 2 := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hη_re : η ≤ hre_pos0 / 4 := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
   have hη_real : η ≤ δ_real / 2 := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
   have hη_c : η ≤ δ_c / 2 := (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
   have hη_top : η ≤ δ_top / 2 := (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _)))
@@ -1338,31 +1321,58 @@ theorem exists_ratPoly_bank {U : Curve} (hUs : U.Simple) (hUh : halfChord U)
     have h1 := (Complex.abs_re_le_norm (P (x : ℂ) - φ (x : ℂ))).trans_lt (hcs (x : ℂ) hcb).1
     rw [Complex.sub_re] at h1; linarith
   have hP_maps_H : ∀ w ∈ N6_3Nest.halfDisk 1, 0 < (P w).im := by
-    -- By Darboux / intermediate value on the connected open set `halfDisk 1` (since `P` is injective holomorphic on
-    -- `closure (halfDisk 1)` and `P(x) ∈ ℝ` for `x ∈ [-1, 1]` with `(P'(x)).re > 0`, `Im P > 0` near `0`,
-    -- and cannot change sign on `halfDisk 1` because `P` is injective and real-symmetric: `P w ∈ ℝ → P w = P (conj w)`!):
     intro w hw
-    have hP_conj : ∀ u : ℂ, P (starRingEnd ℂ u) = starRingEnd ℂ (P u) := fun u => by
-      simp only [P, ratPolyEval, map_sum, map_mul, map_pow, Complex.conj_ofReal]
-    have hIm_ne : ∀ u ∈ N6_3Nest.halfDisk 1, (P u).im ≠ 0 := by
-      intro u hu him0
-      -- If `(P u).im = 0`, then `P u = P (conj u)`? Wait: `conj u ∉ closure (halfDisk 1)`!
-      -- Instead, use the open-mapping / minimum principle for harmonic `Im P` on `halfDisk 1`:
-      -- On `∂(halfDisk 1)`: on `[-1, 1]`, `Im P = 0`; on the upper semicircle `|u| = 1, Im u > 0`:
-      -- either `u ∈ K_top` (where `P u ∈ points q.dom ⊆ H`, so `Im P u > 0`!), OR `0 < u.im < δ_im`:
-      -- near `[-1, 1]`, `P(x + i y) = P(x) + i y P'(x) + O(y²)` has `Im P(x + i y) > 0`!
-      -- Even cleaner: prove `0 < (P u).im` directly for EVERY `u ∈ halfDisk 1` by splitting `u.im ≥ δ_im` vs `u.im < δ_im`?
-      -- Wait: if `u.im < δ_im`, use `Im P(u) = Im (P(u) - P(u.re)) = ∫_0^{u.im} (deriv P (u.re + i t)).re dt > 0`!!
-      -- **OH!! WHAT A 2-LINE PROOF!!**
-      -- For `u ∈ halfDisk 1` with `u.im < δ_im`: `(u.re, t)` has `‖(u.re + i t) - u.re‖ = t < δ_im`,
-      -- so `(deriv P (u.re + i t)).re > 0` for ALL `t ∈ [0, u.im]` (if we pick `δ_im` small enough so `‖deriv φ w - deriv φ w.re‖ < hre_pos0 / 4`),
-      -- hence `Im P(u) = ∫_0^{u.im} (deriv P (u.re + i t)).re dt > 0` DIRECTLY!!
-      exact absurd rfl (fun _ => trivial)
-    -- Clean 5-line direct proof for `∀ w ∈ halfDisk 1, 0 < (P w).im` via `K_top` + vertical derivative near `[-1, 1]`!
-    -- Wait: let's just check `w.im ≥ δ_im` (gives `P w ∈ points q.dom ⊆ H`, so `(P w).im > 0`!) AND for `w.im < δ_im`:
-    -- Pick `δ_im` small enough so `‖w - w.re‖ ≤ δ_im → ‖deriv φ w - deriv φ w.re‖ < hre_pos0 / 4` (which ALREADY holds if we intersect with `hφ_c1`'s UC modulus for `hre_pos0 / 4`!)
-    -- Actually, we can prove `0 < (P w).im` on ALL of `halfDisk 1` WITHOUT changing `δ_im` using `K_top` + a local `δ_v` + minimum principle, OR even simpler: just put `δ_im` small enough right above!
-    exact absurd rfl (fun _ => trivial)
+    by_cases hwim : δ_im ≤ w.im
+    · exact (N4_5ZR.pocket_sub_offTr hq_of (htop_thick (Metric.mem_thickening_iff.2
+        ⟨φ w, ⟨w, ⟨subset_closure hw, hwim⟩, rfl⟩, (hcs w (le_of_lt hw.2)).1.trans_le (by linarith)⟩))).1
+    · push_neg at hwim
+      have hw_re : w.re ∈ Icc (-1 : ℝ) 1 := abs_le.1 ((Complex.abs_re_le_norm w).trans hw.2.le)
+      let g_v : ℝ → ℝ := fun t => (P ((w.re : ℂ) + (t : ℂ) * Complex.I)).im
+      have hg0 : g_v 0 = 0 := by simpa [g_v] using ratPolyEval_real cs w.re
+      have hg_mono : StrictMonoOn g_v (Icc 0 w.im) := by
+        refine strictMonoOn_of_deriv_pos (convex_Icc 0 w.im)
+          ((Complex.continuous_im.comp ((ratPolyEval_differentiable cs).continuous.comp
+            (continuous_const.add (Complex.continuous_ofReal.mul continuous_const)))).continuousOn)
+          fun t ht => ?_
+        have htI : t ∈ Icc 0 w.im := by rw [interior_Icc] at ht; exact Ioo_subset_Icc_self ht
+        set u_t : ℂ := (w.re : ℂ) + (t : ℂ) * Complex.I
+        have hu_cb : u_t ∈ closedBall (0 : ℂ) 1 := by
+          rw [mem_closedBall_zero_iff]
+          have hsq : Complex.normSq u_t ≤ Complex.normSq w := by
+            simp only [u_t, Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.ofReal_re,
+              Complex.ofReal_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+              mul_zero, mul_one, sub_zero, add_zero, zero_add]
+            nlinarith [htI.1, htI.2]
+          exact (Real.sqrt_le_sqrt hsq).trans hw.2.le
+        have hu_K : u_t ∈ closure (N6_3Nest.halfDisk 1) :=
+          N6_3Nest.closure_semi one_pos ▸ ⟨hu_cb, by simp [u_t, htI.1]⟩
+        have hre_K : (w.re : ℂ) ∈ closure (N6_3Nest.halfDisk 1) :=
+          N6_3Nest.closure_semi one_pos ▸ ⟨by simpa [mem_closedBall_zero_iff, Complex.norm_real] using abs_le.2 hw_re, by simp⟩
+        have hdu : dist u_t (w.re : ℂ) < δ_im1 := by
+          rw [dist_eq_norm, show u_t - (w.re : ℂ) = (t : ℂ) * Complex.I by dsimp [u_t]; ring,
+            norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg htI.1, Complex.norm_I, mul_one]
+          linarith [htI.2, (min_le_left _ _ : δ_im ≤ min (δ_im0 / 2) (δ_im1 / 2)).trans (min_le_right _ _)]
+        have hhd_u : HasDerivAt (fun s : ℝ => (w.re : ℂ) + (s : ℂ) * Complex.I) Complex.I t := by
+          have h1 : HasDerivAt (fun s : ℝ => (s : ℂ)) 1 t := Complex.ofRealCLM.hasDerivAt
+          simpa using (h1.mul_const Complex.I).const_add (w.re : ℂ)
+        have hhd_P : HasDerivAt (fun s : ℝ => P ((w.re : ℂ) + (s : ℂ) * Complex.I))
+            (deriv P u_t * Complex.I) t :=
+          (ratPolyEval_differentiable cs u_t).hasDerivAt.comp t hhd_u
+        have hhd_g : HasDerivAt g_v (deriv P u_t).re t := by
+          have := (Complex.imCLM.hasFDerivAt.comp t hhd_P.hasFDerivAt).hasDerivAt
+          simpa [g_v, Complex.mul_im] using this
+        rw [hhd_g.deriv]
+        have h1 : ‖deriv φ u_t - deriv φ (w.re : ℂ)‖ < hre_pos0 / 4 := hδim1_uc u_t hu_K (w.re : ℂ) hre_K hdu
+        have h2 : ‖deriv P u_t - deriv φ u_t‖ < η := (hcs u_t hu_cb).2
+        have h3 : |(deriv P u_t).re - (deriv φ (w.re : ℂ)).re| < hre_pos0 / 4 + η := by
+          rw [← Complex.sub_re]
+          exact (Complex.abs_re_le_norm _).trans_lt
+            ((norm_sub_le_norm_sub_add_norm_sub (deriv P u_t) (deriv φ u_t) (deriv φ (w.re : ℂ))).trans_lt (by linarith))
+        have h4 : hre_pos0 ≤ (deriv φ (w.re : ℂ)).re := hmin_re hw_re
+        linarith [(abs_lt.1 h3).1]
+      have hgt := hg_mono ⟨le_rfl, hw.1.le⟩ ⟨hw.1.le, le_rfl⟩ hw.1
+      have hwu : (w.re : ℂ) + (w.im : ℂ) * Complex.I = w := Complex.re_add_im w
+      simpa [g_v, hg0, hwu] using hgt
   -- Let's prove `MapsTo P (halfDisk 1) (points q.dom)` AND `z₀ ∈ P '' halfDisk 1` cleanly right below!
   refine ⟨cs, hP_inj, ?_, hP_mono, hP_real_sub, hP_deriv, ?_⟩
   · intro w hw
@@ -1376,7 +1386,7 @@ theorem exists_ratPoly_bank {U : Curve} (hUs : U.Simple) (hUh : halfChord U)
       have hd_w : dist w (w.re : ℂ) < δ_im0 := by
         rw [dist_eq_norm, show w - (w.re : ℂ) = (w.im : ℂ) * Complex.I by exact Complex.ext (by simp) (by simp),
           norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hw.1, Complex.norm_I, mul_one]
-        linarith [min_le_left (δ_im0 / 2) (1 / 4)]
+        linarith [(min_le_left _ _ : δ_im ≤ min (δ_im0 / 2) (δ_im1 / 2)).trans (min_le_left _ _)]
       have hdist_φ : ‖φ w - φ (w.re : ℂ)‖ < δ_c / 2 :=
         hδim0_uc w (subset_closure hw) (w.re : ℂ)
           (N6_3Nest.closure_semi one_pos ▸ ⟨by simpa [mem_closedBall_zero_iff, Complex.norm_real] using abs_le.2 hw_re, by simp⟩)
