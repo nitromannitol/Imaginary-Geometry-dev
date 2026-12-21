@@ -2383,7 +2383,8 @@ theorem exists_measurable_regular_set {k : ℝ} (hk : ordinary k) (s : Side) :
           MapsTo (a.zipChart a.life.toNNReal) (closure half) (closure half) ∧
           (∀ z ∈ QH, a.zipChart a.life.toNNReal (pt z) = pt (a.unzip a.life.toNNReal z)) ∧
           a.zipChart a.life.toNNReal (pt 0) = pt (a.η a.life.toNNReal) ∧
-          a.zipChart a.life.toNNReal pole = pole)} ∧
+          a.zipChart a.life.toNNReal pole = pole) ∧
+        a.toDrive.frozen p.1} ∧
       ∀ {w : Word}, PassWordOK k s w → ∀ᵐ h ∂w.field k, (w, h) ∈ GoodReg := by
   let aOf : Word × HField → Stage := fun p => sampleStage (k, p.1, p.2)
   have haOf_m : Measurable aOf :=
@@ -2511,7 +2512,7 @@ theorem exists_measurable_regular_set {k : ℝ} (hk : ordinary k) (s : Side) :
     have hdisj_ray : Disjoint (aOf p).path.trace s.opp.physicalRay := by
       rw [hpath, ← hrayK_union, Set.disjoint_iUnion_right]; exact hdisj
     refine ⟨hgen, hfr.1, hgen_mem.1.2.1, hpath.symm ▸ hsimp, hdisj_ray,
-      fun htop => hpath.symm ▸ hinf htop, fun t ht => ?_, fun hne => ?_⟩
+      fun htop => hpath.symm ▸ hinf htop, fun t ht => ?_, fun hne => ?_, hfr⟩
     · have hlt : (aOf p).life < ⊤ := lt_top_iff_ne_top.2 (ht ▸ ENNReal.coe_ne_top)
       have hteq : t = (aOf p).life.toNNReal := by rw [← ht, ENNReal.toNNReal_coe]
       have ht_pos : 0 < t := ENNReal.coe_pos.1 (ht.symm ▸ hlife_pos)
