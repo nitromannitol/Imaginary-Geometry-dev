@@ -246,4 +246,68 @@ theorem protected_far {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf c B
   exact ⟨ready_of_cum hv (hleft 0 le_rfl).1 (lt_of_lt_of_le hav (hright 0 le_rfl)),
     fun z hz => (hleft z hz).2, hright⟩
 
+/-- With no left site on the open ray, an ordered word carries all its left weight at the root. -/
+theorem cum_left_const {w : Word} (hw : w.ordered) (hE : w.sites .left ∩ Side.left.ray = ∅)
+    {r : ℝ} (hr : 0 ≤ r) : w.cum .left r = w.cum .left 0 := by
+  have h0 : ∀ p ∈ w.left, p.1 = 0 := by
+    intro p hp
+    obtain ⟨i, rfl⟩ := List.get_of_mem hp
+    have hw' := hw
+    obtain ⟨-, hnp, -, -⟩ := hw'
+    have hle : (w.left.get i).1 ≤ 0 := hnp i
+    by_contra hne
+    have hlt : (w.left.get i).1 < 0 := lt_of_le_of_ne hle hne
+    have hmem : (w.left.get i).1 ∈ w.sites .left ∩ Side.left.ray := by
+      refine ⟨⟨(w.left.get i).2, ?_⟩, ?_⟩
+      · rw [atSide_left']
+        exact List.get_mem w.left i
+      · show 0 < Side.left.sign * (w.left.get i).1
+        simp only [Side.sign]
+        linarith
+    rw [hE] at hmem
+    exact hmem
+  rw [cum_eq', cum_eq', atSide_left']
+  congr 1
+  refine List.map_congr_left fun p hp => ?_
+  rw [h0 p hp, abs_zero, if_pos hr, if_pos le_rfl]
+
+/-- Beyond the far mark the changed left cumulative adds its weight. -/
+theorem cum_farLeft_beyond (w : Word) {xf c r : ℝ} (hr : |xf| ≤ r) :
+    (farLeft w xf c).cum .left r = w.cum .left r + c := by
+  rw [cum_eq', cum_eq', atSide_left', atSide_left']
+  show ((w.left ++ [(xf, c)]).map fun p => if |p.1| ≤ r then p.2 else 0).sum = _
+  rw [List.map_append, List.sum_append]
+  simp [hr]
+
+/-- **The word launched at the far mark at the last connector is protected.** At the last
+connector the original word has no left site on the open ray (it completes along the ray), so its
+left weight sits at the root. If that weight is at most `-2 - avoid k` ("final total `-2-w`"), the
+right cumulatives are at least `avoid k` ("`t` along the middle", 7.3) and the weight plus the far
+weight lies in `(-2, B]` ("left weight `-2+w`"), the far word is `N8_2Cap.Protected k B`. -/
+theorem protected_far_last {k : ℝ} (hk : 0 < k) {w : Word} (hw : w.ordered) {xf c B : ℝ}
+    (hxf : xf < 0) (hE : w.sites .left ∩ Side.left.ray = ∅)
+    (hl0 : w.cum .left 0 ≤ -2 - avoid k) (hmid : ∀ q, 0 ≤ q → avoid k ≤ w.cum .right q)
+    (hfar : -2 < w.cum .left 0 + c ∧ w.cum .left 0 + c ≤ B) :
+    N8_2Cap.Protected k B ((farLeft w xf c).atNewRoot k xf) := by
+  have hL : ∀ p ∈ w.left, xf ≤ p.1 := by
+    intro p hp
+    obtain ⟨i, rfl⟩ := List.get_of_mem hp
+    by_contra hlt
+    push_neg at hlt
+    have hmem : (w.left.get i).1 ∈ w.sites .left ∩ Side.left.ray := by
+      refine ⟨⟨(w.left.get i).2, ?_⟩, ?_⟩
+      · rw [atSide_left']
+        exact List.get_mem w.left i
+      · show 0 < Side.left.sign * (w.left.get i).1
+        simp only [Side.sign]
+        linarith
+    rw [hE] at hmem
+    exact hmem
+  refine protected_far hk hw hxf hL (fun r hr _ => ?_) hmid (fun r hr => ?_)
+  · rw [cum_left_const hw hE hr]
+    exact hl0
+  · have hr0 : 0 ≤ r := le_trans (abs_nonneg xf) hr.le
+    rw [cum_farLeft_beyond w hr.le, cum_left_const hw hE hr0]
+    exact hfar
+
 end IGBlueprint.Lib.N8_2FarCum

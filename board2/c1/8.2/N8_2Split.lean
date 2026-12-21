@@ -90,8 +90,7 @@ theorem recordNear_of_match {k : ℝ} {K : UpData → Measure Curve} {M : ℝ �
 theorem isFinite_upLaw (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k) {w : Wall}
     (hw : w.valid) : IsFiniteMeasure (upLaw k w) := by
   haveI : IsProbabilityMeasure ((passWord k .left w).field k) := (h73 k .left w hk hw).2.1
-  unfold upLaw
-  infer_instance
+  exact Measure.isFiniteMeasure_map _ _
 
 /-- **The downward comparison from levels (for fixed common record, then bounded convergence).**
 For each `ε`, measurable increasing levels `A m` of original records cover almost every record,
@@ -110,8 +109,8 @@ theorem downMatch_of_levels (h73 : N8_2Half.N73) {k : ℝ} (hk : ordinary k)
   haveI := isFinite_upLaw h73 hk hw
   have hanti : Antitone fun m => (A m)ᶜ := fun i j hij => compl_subset_compl.2 (hAmono hij)
   have hlim : Tendsto (fun m => upLaw k w (A m)ᶜ) atTop (𝓝 (upLaw k w (⋂ m, (A m)ᶜ))) :=
-    tendsto_measure_iInter_atTop (fun m => (hAm m).compl.nullMeasurableSet) hanti
-      ⟨0, measure_ne_top _ _⟩
+    tendsto_measure_iInter_atTop (μ := upLaw k w) (s := fun m => (A m)ᶜ)
+      (fun m => (hAm m).compl.nullMeasurableSet) hanti ⟨0, measure_ne_top _ _⟩
   have h0 : upLaw k w (⋂ m, (A m)ᶜ) = 0 := by
     refine measure_mono_null ?_ (ae_iff.1 hAae)
     intro l hl

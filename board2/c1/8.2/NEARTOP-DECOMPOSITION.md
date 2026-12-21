@@ -116,3 +116,10 @@ DownMatch (C3-C6, open):
 - C4: drop drifts to width δ at cost O(δ) (Girsanov as in 6.1), common Jacobi increments (2.1), Gronwall.
 - C5: continuation through thresholds and relaunches (8.1 word clause = N8_2Prem.N81Words, audited).
 - C6: hull displacement O(δ) (elementary Loewner estimate).
+- 10:17Z: N8_2FarCum.protected_far_last.
+  - At the last connector, E = ∅ forces all left weight of the ordered original word to sit at the root (cum_left_const).
+  - C2's word facts therefore reduce to three scalar conditions on the original last-connector word:
+    - (a) left weight at 0 ≤ -2-avoid k;
+    - (b) right cumulatives ≥ avoid k;
+    - (c) left weight + c ∈ (-2, B].
+  - IG: "final totals -2-w, t" (2.6 forced threshold; 7.3 shieldorder). With c = -2·top = 2w: (a) is -2-w ≤ -k/2, true for k ≤ 4; (c) is -2+w > -2.

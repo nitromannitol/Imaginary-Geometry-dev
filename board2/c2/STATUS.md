@@ -1067,3 +1067,18 @@ Next, L2a, the explicit aux lens chart:
 - Remaining unmatched tokens were checked by hand: tactics, module names, Lean-core lemmas, to_dual/to_additive-generated names (gt_mem_nhds, iInf_congr, le_liminf_of_le, eventually_le_atBot, abs_lt …), structure fields, and a deprecated alias (measurable_pi_lambda, warning only).
 - DESIGN correction: in this Mathlib, Measure.map of a non-AEMeasurable map is a Dirac mass, not 0. This was used in no proof.
 - HEAD e6d187de. b64 (lq 3941449) is still queued.
+
+## 2026-12-21T10:17Z — 27.1 (G2) chaining pieces (board only)
+- RayStep.ae_maximal_of_exit and ray_cap_step_maximal added.
+- (G2) interface made precise in DESIGN: the stop chart must be Borel in the decoded prefix Curve (hull → chart), via the Lib ingredients N21_2ChartRead.exists_measurable_chartFn and N29_2ExteriorCorrection.
+- 30 drafts, 190 probe lines. HEAD e6d187de. b64 (lq 3941449) is still 3rd.
+- Board timestamp correction: three hand-typed times in NEXT-TICKET/DESIGN (10:20Z, ~10:50Z, 11:0xZ) were wrong guesses and are now fixed. STATUS times all come from date -u.
+
+## 2026-12-21T10:18Z — 27.1 heartbeat (board only)
+- (G3) e4 plan recorded in DESIGN. Its generic lift-limit lemma is the lead's reserved 27.5 draft exists_arg_limit_of_tendsto, to be used by provenance; Lib N30_1 versions reach S27, so they are unusable.
+- HEAD e6d187de = team/c2. b64 (lq 3941449) is still 3rd, queued since 05:34Z. Disk 109G free.
+
+## 2026-12-21T10:21Z — b65 triage tooling (board only)
+- mkcombined.py now also writes probes/C_N27_1.map (combined line → draft, line). Verified: 0 mismatches over 406 sampled lines.
+- New probes/errmap.py maps every C_N27_1.lean error in a build log to drafts/<file>:<line> [declaration], with per-draft counts. Tested on a synthetic log.
+- NEXT-TICKET has the triage step. HEAD e6d187de. b64 (lq 3941449) is still queued.

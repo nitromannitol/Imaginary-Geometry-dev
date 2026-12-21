@@ -29,11 +29,21 @@ def visit(m, stack=()):
     seen.add(m); order.append(m)
 for m in sorted(mods): visit(m)
 body = []
+nimp = len(ext)
+cur = nimp + 2  # import lines, then one blank line; next line number is nimp + 2
+lmap = []       # (combined line, module, original line)
 for m in order:
-    lines = [l for l in mods[m].splitlines() if not re.match(r'^import\s', l)]
-    body.append(f'-- ===== {m} =====\nsection\n' + '\n'.join(lines) + '\nend\n')
+    src = mods[m].splitlines()
+    kept = [(i + 1, l) for i, l in enumerate(src) if not re.match(r'^import\s', l)]
+    block = [f'-- ===== {m} =====', 'section'] + [l for _, l in kept] + ['end', '']
+    for j, (oi, _) in enumerate(kept):
+        lmap.append((cur + 2 + j, m, oi))
+    body.append('\n'.join(block))
+    cur += len(block)
 axl = [l for l in open(probe).read().splitlines() if l.startswith('#print axioms')]
+with open(out[:-5] + '.map', 'w') as fm:
+    fm.write(''.join(f'{a}\t{b}\t{c}\n' for a, b, c in lmap))
 assert all(not l.startswith('example') for l in open(probe).read().splitlines()), 'harness examples belong in drafts/N27_1Harness.lean'
 with open(out, 'w') as fh:
-    fh.write('\n'.join(f'import {e}' for e in ext) + '\n\n' + '\n'.join(body) + '\n' + '\n'.join(axl) + '\n')
+    fh.write('\n'.join(f'import {e}' for e in ext) + '\n\n' + '\n'.join(body) + '\n'.join(axl) + '\n')
 print('order:', ' '.join(order)); print('external imports:', len(ext), 'axiom lines:', len(axl))
