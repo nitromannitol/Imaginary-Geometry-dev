@@ -538,3 +538,13 @@
   - Reserved exclusive scope (board-only while PID `4027552` waits): `IGBlueprint/Lib/N29_5*.lean` (`board2/n4/downstream-29_5/`) + ONLY the `n29_5` proof body & additive leading `Lib` import in `IGBlueprint/S29Banks.lean`.
   - Wrote full architecture plan `board2/n4/downstream-29_5/PLAN-29_5.md` (**ZERO open premises beyond already-filled `n29_1`/`n29_2` in `S29Lifts.lean` and strict `n24_4` in `S24Order.lean`** — no `n28_1` needed!).
 - **Next**: Add W1's 5-line additive wrapper `through_eq_segment_of_good` to `staged-24_1-fixes/N24_1Assembly.lean`, then draft `N29_5Packed.lean`, `N29_5Crosscuts.lean`, `N29_5LensChart.lean`, `N29_5Recurrence.lean`, `N29_5Root.lean` board-only while checking PID `4027552` between every step; next `STATUS.md` update before `11:55 UTC`.
+
+
+## 2026-12-21 11:53 UTC — Board-only Node 29.5 progress (`N29_5Packed` + `N29_5Crosscuts` drafted, 0 sorry/admit/axiom; PID `4027552` still waiting)
+
+- **Active managed LQ build**: OS PID `4027552` (`ELAPSED 05:33:02`, `lq: waiting for a build slot (11 ahead, MemAvailable 28G, need 20G) 06:17Z`). Live `neon4/lean/` and `.lake/` strictly untouched; no duplicate tickets; `/mnt/bigfiles` has `109G` free.
+- **Board-only Node 29.5 (`board2/n4/downstream-29_5/`) progress** (`0` `sorry`/`admit`/`axiom`):
+  - `PLAN-29_5.md`: complete 5-module architecture (`N29_5Packed`, `N29_5Crosscuts`, `N29_5LensChart`, `N29_5Recurrence`, `N29_5Root` + `S29Banks_n29_5.patch.md` + `probe_n29_5.lean`).
+  - `N29_5Packed.lean`: completed (packed diamond homeomorphism `packedHomeomorph : ℂ ≃ₜ openDiamond`, `packedLine` simplicity/betweenness, 5-line connectedness `sides_ordered_of_between`, deck periodicity, `bijOn_exp_gapRegion`, `isComp_exp_image_of_gapRegion`).
+  - `N29_5Crosscuts.lean`: completed (diamond boundary arcs, `lowerCurve`/`upperCurve` Jordan curves, one-shot pairwise-disjoint uniformly continuous vertical crosscut family `exists_crosscut_family` via fixed `schoenflies_disc`, `GapInterval` exhaustion `exists_gapInterval_of_mem_gap`, `crosses_of_incident`, `order_of_incident`).
+- **Next**: draft `N29_5LensChart.lean` (bounded `N4_5.exists_stripChart` + contact-free `SphereRiemann.exists_extended` with unified `l.chart` injectivity, Möbius normalization, `PairLift` via `N27_2.lift_pairs`, and bank orientation via `N29_1ChartOrientation.oriented_sides_of_turn`), `N29_5Recurrence.lean` (dyadic measure preservation from `n24_4` + `n29_1`/`n29_2`), `N29_5Root.lean`, patch & probe, then run full static symbol/Mathlib/closure audit across all 5 `N29_5*.lean` modules. Next `STATUS.md` update before `12:20 UTC`.

@@ -1173,3 +1173,10 @@ Next, L2a, the explicit aux lens chart:
 
 ## 2026-12-21T11:44Z — heartbeat (board only)
 - HEAD e6d187de; b64 still 3rd. New draft N27_1RayTotal.lean: ray_read_total (ray read = coordField-type pure read of the total field x.2 + regular(−A·ψ − b·log|·|)). 43 drafts, 329 axiom lines.
+
+## 2026-12-21T11:48Z — hourly sync check
+- Fetched github/main: 534eea09 (unchanged since 10:48Z), already contained in HEAD e6d187de. No merge needed. b64 still 3rd in the queue (ticket 3941449). Disk 109G.
+- Board work since 11:42Z: N27_1RayTotal (ray read = pure read of the total field; scope note: off the critical path) and N27_1AdmissibleMeas (measurableSet_mapsTo for cap admissibility). Lifted-angle readout closed by route (U is ray data; DESIGN). 44 drafts, 333 probe lines.
+
+## 2026-12-21T11:49Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. New draft N27_1CapEnergy.lean (Part B cap input (a), energy half: energy_add_le, tendsto_energy_combined). 45 drafts, 84 imports, 337 axiom lines.

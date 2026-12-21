@@ -737,7 +737,10 @@ theorem couple_moving_exact_inf {k : ℝ} (hk : ordinary k) {w : Word} {v : ℕ 
         obtain ⟨hl0, hηW0⟩ := align_of_same_path_sdil_explicit h1.2.1 h2.2.1 h1.2.2.1 h2.2.2.1
           h1.2.2.2.1 h2.2.2.2.1 h1.2.2.2.2.1 h2.2.2.2.2 (h1.1.trans h2.1.symm) (d := 1) one_pos
         have hsdil1 : N61_1.sdil ((1 : ℝ≥0)⁻¹ ^ 2) (G_v n c) = G_v n c := by
-          cases G_v n c; simp [N61_1.sdil, N61_1.ddil]
+          cases G_v n c with
+          | mk toDrive η =>
+            cases toDrive
+            simp [N61_1.sdil, N61_1.cdil, InteractingSLE.Sec7.Dilation.dilPath]
         rw [hsdil1] at hl0 hηW0
         have hl1 : (G_w c).life = ⊤ := h1.2.2.2.2.2.2 hfin
         have hl2 : (G_v n c).life = ⊤ := by simpa [hl1] using hl0

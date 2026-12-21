@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N17_2Ends
 import IGBlueprint.Lib.N25_6SlitChordChart
 import IGBlueprint.Lib.N25_6SlitExterior
 

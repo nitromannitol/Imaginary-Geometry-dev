@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N21_1Life
 import IGBlueprint.DiskWindow
 import IGBlueprint.Lib.N21_1PairCutWord
 import IGBlueprint.Lib.N21_1PairInitial

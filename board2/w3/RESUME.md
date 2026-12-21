@@ -73,3 +73,9 @@ Actual 11:44Z: ActualTargetInverse supplies exact physical inverse chart and tip
 Actual 11:46Z: FiniteColumnMax drafts native finite-column maximal-stop martingale at common frozen height; use finite protected covers and stopped-law transfer to bridge to first contact. 187 unverified drafts.
 
 Actual 11:47Z: ConditionalColumnBound drafts RectDens conditional event integral and one common universal Brownian bound via disjoint countable prefix selections. 188 inventory files. Need actual selectors and event disjointness, terminal contact assembly.
+
+Actual 11:50Z: IntermediateParameterLaw drafts joint Borel read in d and Brownian, with exact fixed-d agreement. 189 board modules. Necessary for conditional column law transfer with random frozen prefix.
+
+Actual 11:50Z: CompactPrefixExtension drafts a generic global conull extension lemma from finite live prefix domination, using compact good path approximations. 190 board drafts. Need actual test selectors and finite comparison bound.
+
+Actual 11:52Z: PhysicalPrefixCapacity drafts physical sample capacity and enclosure membership equivalences, needed to select the same rectangle from either actual or universal prefix. 191 draft sources. Queue still immutable.

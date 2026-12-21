@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N3_2FullBranch
 import IGBlueprint.Lib.N25_6FixedTubeFamily
 import IGBlueprint.Lib.N25_6ReceiverMobius
 import IGBlueprint.Lib.N25_6FiniteChartLift

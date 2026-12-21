@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N5_2MapCapGeometry
 import IGBlueprint.Lib.N25_6TerminalOpeningPrefix
 import IGBlueprint.Lib.N25_6ReciprocalTail
 import IGBlueprint.Lib.N25_6ProperReadMeas

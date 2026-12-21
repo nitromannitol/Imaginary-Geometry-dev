@@ -328,3 +328,11 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.differentiableOn_F
 #print axioms IGBlueprint.Lib.N27_1.injOn_F
 #print axioms IGBlueprint.Lib.N27_1.ray_read_total
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.exists_countable_dense_subset
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.mapsTo_of_dense
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.exists_margin
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.measurableSet_mapsTo
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.contDiff_one_of_mem
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.energy_add_le
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.tendsto_energy_combined
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.combined_mem

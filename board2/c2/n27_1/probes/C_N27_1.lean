@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N4_6FieldCompose
 import IGBlueprint.Lib.N21_3Lift
 import IGBlueprint.Lib.N21_3Wrap
 import IGBlueprint.Lib.N21_3ExtLog
@@ -5,7 +6,6 @@ import IGBlueprint.Lib.N29_1ArgExp
 import IGBlueprint.Lib.ArcTurn
 import IGBlueprint.Lib.N20_0Given
 import IGBlueprint.Windows
-import IGBlueprint.Lib.N4_6FieldCompose
 import IGBlueprint.Lib.N29_1PullScale
 import IGBlueprint.Lib.N29_2ChartPullback
 import IGBlueprint.Lib.N21_2PullRestrict
@@ -13,6 +13,7 @@ import IGBlueprint.Lib.N4_1Avoid
 import IGBlueprint.Lib.N4_1ExperimentEquivActual
 import IGBlueprint.Lib.N4_6
 import IGBlueprint.Lib.CurveBorel
+import IGBlueprint.Lib.N25_2Dual
 import IGBlueprint.Lib.N4_6RandomMap
 import IGBlueprint.Lib.N1_1Join
 import IGBlueprint.Lib.N25_2Far
@@ -81,6 +82,99 @@ import IGBlueprint.Lib.N22_1AmbientCollarEquiv
 import IGBlueprint.Lib.N22_1GroundedHarmonic
 import IGBlueprint.Lib.N15_4CapTransfer
 import IGBlueprint.Lib.N25_2FieldBasics
+
+-- ===== N27_1AdmissibleMeas =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): measurability of admissibility conditions.
+
+The opening and nest choice of the cap cover must be a measurable function of the stop data. The
+one non-algebraic admissibility condition is `MapsTo (F ω) K V`: the step chart maps the closed
+outer cap into the exit window. For `F ω` continuous on a compact `K`, pointwise measurable in
+`ω`, and `V` open, this set of parameters is measurable (`measurableSet_mapsTo`). The proof uses a
+countable dense subset of `K` and a rational distance margin to `Vᶜ`. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology Metric MeasureTheory
+
+namespace IGBlueprint.Lib.N27_1
+
+namespace AdmissibleMeas
+
+theorem exists_countable_dense_subset (K : Set ℂ) :
+    ∃ D ⊆ K, D.Countable ∧ K ⊆ closure D := by
+  obtain ⟨s, hsc, hsd⟩ := TopologicalSpace.exists_countable_dense K
+  refine ⟨Subtype.val '' s, fun _ ⟨y, _, hy⟩ => hy ▸ y.2, hsc.image _, fun z hz => ?_⟩
+  have h := mem_closure_image (f := (Subtype.val : K → ℂ)) continuous_subtype_val.continuousAt
+    (hsd ⟨z, hz⟩)
+  simpa using h
+
+/-- A margin from the complement on a dense subset gives `MapsTo` on the whole compact set. -/
+theorem mapsTo_of_dense {K D V : Set ℂ} (hK : IsClosed K) (hDK : K ⊆ closure D) (hDs : D ⊆ K)
+    {f : ℂ → ℂ} (hf : ContinuousOn f K) {ε : ℝ} (hε : 0 < ε)
+    (hD : ∀ z ∈ D, ε ≤ infDist (f z) Vᶜ) : MapsTo f K V := by
+  have hcl : IsClosed (K ∩ (fun z => infDist (f z) Vᶜ) ⁻¹' Ici ε) :=
+    ((continuous_infDist_pt _).comp_continuousOn hf).preimage_isClosed_of_isClosed hK isClosed_Ici
+  have hsub : D ⊆ K ∩ (fun z => infDist (f z) Vᶜ) ⁻¹' Ici ε := fun z hz => ⟨hDs hz, hD z hz⟩
+  intro z hz
+  have h := (hcl.closure_subset_iff.2 hsub) (hDK hz)
+  by_contra hV
+  have h0 : infDist (f z) Vᶜ = 0 := infDist_zero_of_mem hV
+  have h1 : ε ≤ infDist (f z) Vᶜ := h.2
+  linarith
+
+/-- On a compact set mapped into an open set the distance to the complement has a positive
+lower bound. -/
+theorem exists_margin {K V : Set ℂ} (hK : IsCompact K) (hV : IsOpen V) (hVc : Vᶜ.Nonempty)
+    {f : ℂ → ℂ} (hf : ContinuousOn f K) (hm : MapsTo f K V) :
+    ∃ n : ℕ, ∀ z ∈ K, 1 / ((n : ℝ) + 1) ≤ infDist (f z) Vᶜ := by
+  rcases K.eq_empty_or_nonempty with hKe | hKn
+  · exact ⟨0, fun z hz => by rw [hKe] at hz; exact absurd hz (notMem_empty z)⟩
+  have hc : ContinuousOn (fun z => infDist (f z) Vᶜ) K :=
+    (continuous_infDist_pt _).comp_continuousOn hf
+  obtain ⟨z₀, hz₀, hmin⟩ := hK.exists_isMinOn hKn hc
+  have hpos : 0 < infDist (f z₀) Vᶜ := by
+    rw [← hV.isClosed_compl.notMem_iff_infDist_pos hVc]
+    exact fun h => h (hm hz₀)
+  obtain ⟨n, hn⟩ := exists_nat_one_div_lt hpos
+  exact ⟨n, fun z hz => hn.le.trans (hmin hz)⟩
+
+/-- **`MapsTo` into an open set is a measurable condition on the parameter.** -/
+theorem measurableSet_mapsTo {Ω : Type*} [MeasurableSpace Ω] {F : Ω → ℂ → ℂ} {K V : Set ℂ}
+    (hK : IsCompact K) (hV : IsOpen V) (hc : ∀ ω, ContinuousOn (F ω) K)
+    (hm : ∀ z, Measurable fun ω => F ω z) : MeasurableSet {ω | MapsTo (F ω) K V} := by
+  rcases Vᶜ.eq_empty_or_nonempty with hVe | hVc
+  · have : {ω | MapsTo (F ω) K V} = univ := by
+      ext ω
+      simp only [mem_setOf_eq, mem_univ, iff_true]
+      intro z _
+      by_contra h
+      have : F ω z ∈ Vᶜ := h
+      rw [hVe] at this
+      exact this
+    rw [this]
+    exact MeasurableSet.univ
+  obtain ⟨D, hDs, hDc, hDK⟩ := exists_countable_dense_subset K
+  have heq : {ω | MapsTo (F ω) K V} =
+      ⋃ n : ℕ, ⋂ z ∈ D, {ω | 1 / ((n : ℝ) + 1) ≤ infDist (F ω z) Vᶜ} := by
+    ext ω
+    simp only [mem_setOf_eq, mem_iUnion, mem_iInter]
+    constructor
+    · intro hmap
+      obtain ⟨n, hn⟩ := exists_margin hK hV hVc (hc ω) hmap
+      exact ⟨n, fun z hz => hn z (hDs hz)⟩
+    · rintro ⟨n, hn⟩
+      exact mapsTo_of_dense hK.isClosed hDK hDs (hc ω) Nat.one_div_pos_of_nat hn
+  rw [heq]
+  refine MeasurableSet.iUnion fun n => MeasurableSet.biInter hDc fun z _ => ?_
+  exact measurableSet_le measurable_const ((continuous_infDist_pt _).measurable.comp (hm z))
+
+end AdmissibleMeas
+
+end IGBlueprint.Lib.N27_1
+end
 
 -- ===== N27_1ArgGrid =====
 section
@@ -3984,6 +4078,93 @@ theorem chordal_decoder_eq {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid) {w :
 end IGBlueprint.Lib.N27_1
 end
 
+-- ===== N27_1CapEnergy =====
+section
+
+/-! Node 27.1 (board draft, igc-c2): combining the two Cameron–Martin shifts of a cap.
+
+`exists_cut_seq` leaves the cap field as a regular shift `f m` plus a constant `gh m z`. The
+constant is the shift `gh m z • φ` for one fixed cutoff `φ ∈ zsSub W` equal to `1` near the cap
+(`const_shift_smul`). The energy is subadditive up to a factor 2 (`energy_add_le`) and quadratic
+under scaling (Lib `N25_2.energy_smul`). So the combined shift `f m + gh m z • φ` has energy
+tending to 0 as soon as `gh m z → 0` (`tendsto_energy_combined`), and the TV bound
+`eventually_half_le_of_shift` applies to the full cap correction. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Topology MeasureTheory
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+namespace CapEnergy
+
+theorem contDiff_one_of_mem {U : Set ℂ} {f : ℂ → ℝ} (hf : f ∈ QuantumZipper.zeroSpace U) :
+    ContDiff ℝ 1 f :=
+  hf.1.of_le (by exact_mod_cast le_top)
+
+/-- **Energy is subadditive up to a factor 2.** -/
+theorem energy_add_le {U D : Set ℂ} {f g : ℂ → ℝ} (hf : f ∈ QuantumZipper.zeroSpace U)
+    (hg : g ∈ QuantumZipper.zeroSpace U) :
+    QuantumZipper.dirichletEnergyOn D (f + g) ≤
+      2 * (QuantumZipper.dirichletEnergyOn D f + QuantumZipper.dirichletEnergyOn D g) := by
+  have hf1 := contDiff_one_of_mem hf
+  have hg1 := contDiff_one_of_mem hg
+  have hfi := (N25_2.integrable_norm_fderiv_sq hf1 hf.2.1).integrableOn (s := D)
+  have hgi := (N25_2.integrable_norm_fderiv_sq hg1 hg.2.1).integrableOn (s := D)
+  have hpt : ∀ x, ‖fderiv ℝ (f + g) x‖ ^ 2 ≤
+      2 * ‖fderiv ℝ f x‖ ^ 2 + 2 * ‖fderiv ℝ g x‖ ^ 2 := fun x => by
+    rw [fderiv_add ((hf1.differentiable one_ne_zero) x) ((hg1.differentiable one_ne_zero) x)]
+    have h1 := norm_add_le (fderiv ℝ f x) (fderiv ℝ g x)
+    have h2 := norm_nonneg (fderiv ℝ f x + fderiv ℝ g x)
+    nlinarith [sq_nonneg (‖fderiv ℝ f x‖ - ‖fderiv ℝ g x‖), norm_nonneg (fderiv ℝ f x),
+      norm_nonneg (fderiv ℝ g x)]
+  have hint : ∫ z in D, ‖fderiv ℝ (f + g) z‖ ^ 2 ≤
+      ∫ z in D, (2 * ‖fderiv ℝ f z‖ ^ 2 + 2 * ‖fderiv ℝ g z‖ ^ 2) :=
+    integral_mono_of_nonneg (Eventually.of_forall fun _ => sq_nonneg _)
+      ((hfi.const_mul 2).add (hgi.const_mul 2)) (Eventually.of_forall hpt)
+  rw [integral_add (hfi.const_mul 2) (hgi.const_mul 2), integral_const_mul,
+    integral_const_mul] at hint
+  unfold QuantumZipper.dirichletEnergyOn
+  have hπ : 0 ≤ (2 * Real.pi)⁻¹ := inv_nonneg.2 (by positivity)
+  calc (2 * Real.pi)⁻¹ * ∫ z in D, ‖fderiv ℝ (f + g) z‖ ^ 2
+      ≤ (2 * Real.pi)⁻¹ * (2 * ∫ z in D, ‖fderiv ℝ f z‖ ^ 2 +
+          2 * ∫ z in D, ‖fderiv ℝ g z‖ ^ 2) := mul_le_mul_of_nonneg_left hint hπ
+    _ = _ := by ring
+
+/-- **The combined cap shift has energy tending to 0.** -/
+theorem tendsto_energy_combined {W : Set ℂ} {D : Set ℂ}
+    (f : ℕ → LQGMetric.MarkovZB.zsSub W) (φ : LQGMetric.MarkovZB.zsSub W) {c : ℕ → ℝ}
+    (hf : Tendsto (fun m => QuantumZipper.dirichletEnergyOn D (f m : ℂ → ℝ)) atTop (𝓝 0))
+    (hc : Tendsto c atTop (𝓝 0)) :
+    Tendsto (fun m => QuantumZipper.dirichletEnergyOn D ((f m : ℂ → ℝ) + c m • (φ : ℂ → ℝ)))
+      atTop (𝓝 0) := by
+  have hφ1 : ContDiff ℝ 1 (φ : ℂ → ℝ) := contDiff_one_of_mem φ.2
+  have hbound (m : ℕ) :
+      QuantumZipper.dirichletEnergyOn D ((f m : ℂ → ℝ) + c m • (φ : ℂ → ℝ)) ≤
+        2 * (QuantumZipper.dirichletEnergyOn D (f m : ℂ → ℝ) +
+          c m ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ)) := by
+    rw [← N25_2.energy_smul hφ1 (c m)]
+    exact energy_add_le (f m).2 ((LQGMetric.MarkovZB.zsSub W).smul_mem (c m) φ.2)
+  have hlim : Tendsto (fun m => 2 * (QuantumZipper.dirichletEnergyOn D (f m : ℂ → ℝ) +
+      c m ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ))) atTop
+      (𝓝 (2 * (0 + 0 ^ 2 * QuantumZipper.dirichletEnergyOn D (φ : ℂ → ℝ)))) :=
+    (hf.add ((hc.pow 2).mul_const _)).const_mul 2
+  rw [zero_pow two_ne_zero, zero_mul, add_zero, mul_zero] at hlim
+  exact squeeze_zero (fun m => dirichletEnergyOn_nonneg D _) hbound hlim
+
+/-- The combined shift as an element of `zsSub W`. -/
+theorem combined_mem {W : Set ℂ} (f φ : LQGMetric.MarkovZB.zsSub W) (c : ℝ) :
+    (f : ℂ → ℝ) + c • (φ : ℂ → ℝ) ∈ LQGMetric.MarkovZB.zsSub W :=
+  (LQGMetric.MarkovZB.zsSub W).add_mem f.2 ((LQGMetric.MarkovZB.zsSub W).smul_mem c φ.2)
+
+end CapEnergy
+
+end IGBlueprint.Lib.N27_1
+end
+
 -- ===== N27_1CapStep =====
 section
 
@@ -6669,3 +6850,11 @@ end
 #print axioms IGBlueprint.Lib.N27_1.differentiableOn_F
 #print axioms IGBlueprint.Lib.N27_1.injOn_F
 #print axioms IGBlueprint.Lib.N27_1.ray_read_total
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.exists_countable_dense_subset
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.mapsTo_of_dense
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.exists_margin
+#print axioms IGBlueprint.Lib.N27_1.AdmissibleMeas.measurableSet_mapsTo
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.contDiff_one_of_mem
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.energy_add_le
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.tendsto_energy_combined
+#print axioms IGBlueprint.Lib.N27_1.CapEnergy.combined_mem

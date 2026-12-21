@@ -345,3 +345,9 @@ Every other row is PROVED-B or an exact N1 export.
   - (b) Gap to a far left force point is elementary: V' = 2/(V − W) < 0 while V < W, so V is decreasing from x_n. With W ≥ −M this gives W − V ≥ |x_n| − M > 0 throughout, so no capacity argument is needed for the far mark.
   - (c) The drift is θ = (far weight term)/(√q (W − V_far)), so |θ| ≤ C|c|/(√q(|x_n| − M)). With exit time T ≤ R²/2, energy ≤ C²c²R²/(2q(|x_n| − M)²) → 0.
   - The only representation-dependent step is (b)'s monotonicity from the integrated force equation (IsIntegratedSLEPath form). Everything else is arithmetic once GirsanovSetup is instantiated as in N6_1Setup.girsanovSetup.
+- Row 10 (b)-(c) PROVED-B (11:51Z), board module N8_2FarGap (27th staged module, pending compile):
+  - vL_le_start / start_le_vR: from the frozen IsIntegratedSLEPath conjuncts vL_le_w + vL_eq (resp. w_le_vR + vR_eq), the integrand 2/(v-w) has a fixed sign, so far marks never move toward the driver. No integrability needed (interval integral of a signed function).
+  - gapL_ge / gapR_ge: |w t| <= M gives gap >= |x| - M.
+  - abs_driftL_le / abs_driftR_le: removal drift rho/(sqrt a (w - v)) is bounded by |rho| / (sqrt a (|x| - M)).
+  - eAcc_le_of_bound / eCut_eq_of_bound: with Lib N6_1Prog's energy cut, the cut drift equals the true drift up to t whenever t K^2 <= e, so N6_1Gir.girsanov_energy applies with second moment <= exp e and e = t |rho|^2 / (a (|x| - M)^2) -> 0.
+  - Remaining for row 10: (a) the driver bound up to the exit of B(0,R) (Leo norm_fwdMap_sub_self_le + N8_2Hull), and the GirsanovSetup instantiation mirroring N6_1Setup.girsanovSetup with the far mark dropped (needs the SDE-level IsIntegratedSLEEvolution plumbing; precise trace kept above).

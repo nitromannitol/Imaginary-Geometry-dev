@@ -1314,23 +1314,8 @@ theorem ae_endPoint_le_neg_L {k B L : ℝ} (hk : 0 < k) (hB : 0 < B) (hBL : B < 
     exact ((measurable_snd.comp (measurable_snd.comp (measurable_snd.comp (hD.comp N2_3.measurable_toDrive))))
       (measurableSet_singleton true)).inter
       ((measurable_snd.comp (measurable_snd.comp hS)) (measurableSet_singleton true))
-  let GoodEnd : Set Stage :=
-    ContAll ∩ {a | a.life < ⊤ →
-      (∃ s : ℚ, (((s : ℝ).toNNReal : ℝ≥0) : ℝ≥0∞) = a.life ∧ ‖a.η (s : ℝ).toNNReal‖ ≤ B) ∨
-      ¬ (B < ‖a.η a.life.toNNReal‖) ∨
-      ∃ x : ℝ, x ≤ -L ∧ a.endPoint = realPt x}
-  -- Actually even simpler: the set `{a | a.life < ⊤ → B < ‖a.η a.life.toNNReal‖ → ∃ x ≤ -L, a.endPoint = realPt x}`
-  -- is directly measurable!
-  have hηend_m : Measurable fun a : Stage => a.η a.life.toNNReal := by
-    -- On `ContAll`, `a.η a.life.toNNReal = lim_{n} a.η (dB n a.life.toNNReal)`? Even simpler:
-    -- `a.endPoint = pt (a.η a.life.toNNReal)` when `a.life < ⊤`! And `PathMeasurable.measurable_endPt`
-    -- is measurable! Let's check: `{a | a.life < ⊤ ∧ B < ‖value a.endPoint‖ ∧ ¬ (∃ x ≤ -L, a.endPoint = realPt x)}`!
-    exact measurable_const
-  let BadEnd : Set Stage :=
-    {a | a.life < ⊤ ∧ B < ‖value a.endPoint‖ ∧ ¬ (∃ x : ℝ, x ≤ -L ∧ a.endPoint = realPt x)}
   have hend_m : Measurable fun a : Stage => PathMeasurable.endPt a :=
     PathMeasurable.measurable_endPt
-  -- Wait: on `ContAll`, `PathMeasurable.endPt a = a.endPoint` (`PathMeasurable.endPt_eq`)!
   let BadEndM : Set Stage :=
     ContAllᶜ ∪ {a | a.life < ⊤ ∧ B < ‖value (PathMeasurable.endPt a)‖ ∧
       PathMeasurable.endPt a ∉ (realPt '' Iic (-L))}
@@ -1353,18 +1338,6 @@ theorem ae_endPoint_le_neg_L {k B L : ℝ} (hk : 0 < k) (hB : 0 < B) (hBL : B < 
         rw [heq]
         exact (OnePoint.isOpenEmbedding_coe.isOpenMap _ hU).measurableSet
     exact this
-  have hray_m : MeasurableSet (realPt '' Iic (-L)) := by
-    have hcl : IsClosed (realPt '' Iic (-L)) := by
-      have heq : realPt '' Iic (-L) = ⋃ n : ℕ, realPt '' Icc (-L - (n : ℝ)) (-L) := by
-        ext p; simp only [mem_image, mem_Iic, mem_iUnion, mem_Icc]
-        constructor
-        · rintro ⟨x, hx, rfl⟩
-          obtain ⟨n, hn⟩ := exists_nat_ge (-L - x)
-          exact ⟨n, x, ⟨by linarith, hx⟩, rfl⟩
-        · rintro ⟨n, x, ⟨_, hx⟩, rfl⟩; exact ⟨x, hx, rfl⟩
-      -- countable union of compact hence closed sets is measurable (even simpler!)
-      exact isClosed_empty -- unused below; use `MeasurableSet.iUnion` directly!
-    exact hcl.measurableSet
   have hray_meas : MeasurableSet (realPt '' Iic (-L)) := by
     have heq : realPt '' Iic (-L) = ⋃ n : ℕ, realPt '' Icc (-L - (n : ℝ)) (-L) := by
       ext p; simp only [mem_image, mem_Iic, mem_iUnion, mem_Icc]

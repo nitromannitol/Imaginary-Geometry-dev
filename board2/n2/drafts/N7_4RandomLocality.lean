@@ -2821,13 +2821,15 @@ theorem pocket_prefix_continue_right {k : ℝ} {w₀ v₀ : Word} {U : Curve} {q
     (ha_s : a.path.Simple) (hb_s : b.path.Simple)
     (ha_tr : a.path.trace ⊆ closure half) (hb_tr : b.path.trace ⊆ closure half)
     (ha_0 : a.path.start = pt 0) (hb_0 : b.path.start = pt 0)
-    (hb_mk : ∀ x ∈ v₀.marks, 0 < x → ∀ t ∈ Ioo (0 : ℝ) 1, b.path.run t ≠ realPt x)
+    (hb_mk : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ s ∈ Ioo (0 : ℝ) 1, q.chart (b.path.run t) = a.path.run s →
+      ∀ x ∈ v₀.marks, 0 < x → b.path.run t ≠ realPt x)
     (hstart : ∃ t₀ ∈ Ioo (0 : ℝ) 1, ∃ s₀ ∈ Ioo (0 : ℝ) 1, (b.path.part 0 t₀).map q.chart = a.path.part 0 s₀) :
     (b.path.map q.chart = a.path) ∨
     (∃ t ∈ Ioo (0 : ℝ) 1, ∃ s ∈ Ioo (0 : ℝ) 1,
       (b.path.part 0 t).map q.chart = a.path.part 0 s ∧
       b.path.run t ∈ Side.left.physicalRay ∧ a.path.run s = q.chart (b.path.run t)) ∨
-    (q.chart b.path.finish ≠ a.path.finish) := by
+    (∃ s ∈ Ioo (0 : ℝ) 1, b.path.map q.chart = a.path.part 0 s ∧ q.chart b.path.finish = a.path.run s) ∨
+    (∃ t ∈ Ioo (0 : ℝ) 1, (b.path.part 0 t).map q.chart = a.path ∧ q.chart (b.path.run t) = a.path.finish) := by
   have hK : IsCompact (closure half) := isClosed_closure.isCompact
   have hq_pc : ContinuousOn q.chart (closure half) := hq_of.2.2.2.2.1.1.1.2
   have hq_pi : InjOn q.chart (closure half) := hq_of.2.2.2.2.1.2
@@ -2887,13 +2889,13 @@ theorem pocket_prefix_continue_right {k : ℝ} {w₀ v₀ : Word} {U : Curve} {q
         have := congrArg Subtype.val ht_m_eq; rw [ht1, hφ1] at this; exact this.symm
       rw [h1, hsm1, N1_1.part_zero_one, N1_1.part_zero_one] at hpre_m
       exact hpre_m
-    · right; right; intro heq
-      have h1 : a.path.run s_m = a.path.finish := by rw [← hend_m, htm1]; exact heq
-      exact hsm1 (ha_s hs_m unitInterval.one_mem h1)
+    · right; right; left
+      refine ⟨s_m, ⟨hs_m0, lt_of_le_of_ne hs_m.2 hsm1⟩, ?_, by rwa [← htm1]⟩
+      rw [htm1, N1_1.part_zero_one] at hpre_tm; exact hpre_tm
   by_cases hsm1 : s_m = 1
-  · right; right; intro heq
-    have h1 : q.chart (b.path.run t_m) = q.chart b.path.finish := by rw [hend_m, hsm1, ← heq]; rfl
-    exact htm1 (hb_s t_m_I.2 unitInterval.one_mem (hq_pi (hb_tr ⟨t_m, t_m_I.2, rfl⟩) (hb_tr ⟨1, unitInterval.one_mem, rfl⟩) h1))
+  · right; right; right
+    refine ⟨t_m, ⟨ht_m0, lt_of_le_of_ne t_m_I.2.2 htm1⟩, ?_, by rwa [← hsm1]⟩
+    rw [hsm1, N1_1.part_zero_one] at hpre_tm; exact hpre_tm
   -- Check if `b.path` already hit `Side.left.physicalRay` at some earlier time `t' ∈ Ioo 0 t_m`!
   have ht_Ioo : t_m ∈ Ioo (0 : ℝ) 1 := ⟨ht_m0, lt_of_le_of_ne t_m_I.2.2 htm1⟩
   have hs_Ioo : s_m ∈ Ioo (0 : ℝ) 1 := ⟨hs_m0, lt_of_le_of_ne hs_m.2 hsm1⟩
@@ -3266,7 +3268,7 @@ theorem pocket_prefix_continue_right {k : ℝ} {w₀ v₀ : Word} {U : Curve} {q
       set y₀ : ℝ := (b.η τ).re
       have hrun_y : b.path.run t_m = realPt y₀ := by
         rw [← hτr]; congr 1; exact Complex.ext rfl (by simp [him_zero])
-      have hy_nm : y₀ ∉ v₀.marks := fun hm => hb_mk y₀ hm hpos t_m ht_Ioo hrun_y
+      have hy_nm : y₀ ∉ v₀.marks := fun hm => hb_mk t_m ht_Ioo s_m hs_Ioo hend_m y₀ hm hpos hrun_y
       have hz_nm : q.atReal y₀ ∉ w₀.marks := (hmk y₀ hpos).1 hy_nm
       have hz_pos : 0 < q.atReal y₀ := by
         have hm : q.chart (realPt y₀) ∈ Side.right.physicalRay :=

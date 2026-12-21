@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N25_6ReceivingGrounded
 import IGBlueprint.Lib.N25_6TerminalWord
 import IGBlueprint.Lib.N4_1Mean
+import IGBlueprint.Lib.N4_1CorrA
 
 set_option autoImplicit false
 noncomputable section
@@ -24,7 +25,8 @@ theorem terminal_corridor_matched {C : Corridor} {k : ℝ} {w : Word} {m : ℂ�
     C.matched k w m := by
   intro x hx
   obtain ⟨r,hr,hsub,hlim,hbound⟩:=hlocal x hx
-  exact ⟨r,hr,HarmRemovable.tendsto_zero_of_finite hE (hh.mono hsub) hbound hlim⟩
+  exact ⟨r,hr,HarmRemovable.tendsto_zero_of_finite hE (hh.mono hsub)
+    (fun t hEt ht=>hbound t ht hEt) hlim⟩
 
 /-- The harmonic discrepancy is the literal corrected proper mean
 minus the finite word mean on the outer comparison domain. -/

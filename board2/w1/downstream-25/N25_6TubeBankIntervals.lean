@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N7_1Curve
 import IGBlueprint.Lib.N25_6PhysicalTubeChart
 import IGBlueprint.Lib.N17_2Rev
 import IGBlueprint.Lib.N4_5B

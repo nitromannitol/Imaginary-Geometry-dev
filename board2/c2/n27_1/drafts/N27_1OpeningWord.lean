@@ -58,8 +58,11 @@ theorem inv_formula (cw r c u : ℂ) (hcw : cw ≠ 0) (hr : r ≠ 0) (hc : c ≠
     have hk2 : (c * u)⁻¹ * Complex.I / 2 ≠ 0 := by simp [hc, hu, hI]
     have h1 : c * u * (c * u) - 1 ≠ 0 := sub_ne_zero.2 hd
     have h2 : 1 - c * u * (c * u) ≠ 0 := sub_ne_zero.2 (Ne.symm hd)
-    rw [div_eq_div_iff (by rw [hD1]; exact mul_ne_zero hk1 h1)
-      (by rw [hD2]; exact mul_ne_zero hk2 h2)]
+    have hden1 : cw * (u * u) - cw * (r * c⁻¹) / (r * c) ≠ 0 := by
+      rw [hD1]; exact mul_ne_zero hk1 h1
+    have hden2 : ((c * u)⁻¹ - c * u) * Complex.I / 2 ≠ 0 := by
+      rw [hD2]; exact mul_ne_zero hk2 h2
+    rw [div_eq_div_iff hden1 hden2]
     field_simp
     try ring
 
@@ -99,9 +102,11 @@ theorem inv_cis (o : Opening) (hz : 0 < o.z.im) (y : ℝ) :
     rw [ofReal_sin_eq, hu, ← Complex.exp_neg, neg_mul]
   have hs2 : ((Real.sin (Complex.arg o.z + y / 2) : ℝ) : ℂ) =
       ((c * u)⁻¹ - c * u) * Complex.I / 2 := by
-    rw [ofReal_sin_eq, hc, hu, ← Complex.exp_add, ← Complex.exp_neg, neg_mul]
-    push_cast
-    ring_nf
+    have e1 : ((Complex.arg o.z + y / 2 : ℝ) : ℂ) * Complex.I =
+        (Complex.arg o.z : ℂ) * Complex.I + ((y / 2 : ℝ) : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [ofReal_sin_eq, neg_mul, e1, neg_add, Complex.exp_add, Complex.exp_add, Complex.exp_neg,
+      Complex.exp_neg, ← hc, ← hu, mul_inv]
   show (cis (o.a.w + y) * star o.z - o.poleImage * o.z) / (cis (o.a.w + y) - o.poleImage) = _
   rw [Complex.ofReal_div, Complex.ofReal_mul, ← hr, hs1, hs2, hPz, hv, hsz, hP]
   exact inv_formula cw r c u hcw0 hr0 hc0 hu0

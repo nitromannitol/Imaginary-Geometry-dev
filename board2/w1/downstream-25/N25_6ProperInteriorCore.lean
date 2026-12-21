@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N29_2OpeningChoice
 import IGBlueprint.Lib.N25_6ProperFiberTested
 import IGBlueprint.Lib.N25_6ConditionalReadEq
 import IGBlueprint.Lib.N25_6InwardGeometry
