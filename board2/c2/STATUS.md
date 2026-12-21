@@ -1025,3 +1025,24 @@ Next, L2a, the explicit aux lens chart:
 ## 2026-12-21T09:54Z — 27.1 fixed cap decoder (board only)
 - Tested.decoder_eq_of_tested. 174 probe lines.
 - b64 is still queued.
+
+## 2026-12-21T10:00Z — 27.1 cap-cover pieces (board only)
+- New draft CapChart (cap_field_factor, measurable_pullAdd_fixed, measurable_capStep) and Tested.ae_decoder_of_conditional.
+- Technical interface recorded in DESIGN: joint measurability of the fromExit reading. Not a mathematical gap; carried as a named hypothesis.
+- 27 drafts, 178 probe lines, 54 imports (all built, S27-free).
+- b64 is still queued.
+
+## 2026-12-21T10:04Z — 27.1 step decoders for both sides (board only)
+- New drafts CapDecoders and RayStep, plus chordal_step and pullAdd_restrict_input in CapChart.
+- The chordal side uses proven 4.1 only. The ray side uses H22 plus InteriorTests plus the named measurability hypothesis hφ.
+- 29 drafts, 186 probe lines, 58 imports (all built, S27-free).
+- b64 is still queued.
+
+## 2026-12-21T10:05Z — OUTAGE.md read; cumulative READY list created
+- OUTAGE.md (board2) read. It agrees with the plan: primary is the 6.4 complete assembly (b64), then 27.1 conditional and its exact interfaces.
+- New READY-CUMULATIVE.md:
+  - A: 57 N6_4 Lib files are byte-identical in published main 534eea09.
+  - B: 7ebb29f3, cf83793f, 09a3d3db and e6d187de are READY and pushed, not yet in main.
+  - C: b64 pending.
+  - D: 27.1 board drafts.
+- Hourly fetch at 2026-12-21T10:05Z: github/main is still 534eea09, so no merge is needed. HEAD e6d187de (= team/c2). b64 (lq 3941449) is still 3rd in the queue, MemAvailable ~21G.

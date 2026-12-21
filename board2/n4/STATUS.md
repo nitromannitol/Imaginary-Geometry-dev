@@ -422,3 +422,31 @@
   - `staged-24_1-fixes/N24_1ProjApprox.lean`: `113315cffa3f8cb75df4e035c2fdc64d148885cb89a7ad2d99fe1a594f7af73e`
   - `staged-24_1-fixes/N24_1Tilt.lean`: `469d84b22a7c1afc470c637fb913a31cabd652e2467f1669f6e33047ae616ca9`
 - **Next**: continue line-by-line deep audit of `N24_1ChordalMart.lean`, `N24_1SurvivorCond.lean`, `N24_1HarmonicDiff.lean`, and `N24_1SurvivorMean.lean` while PID `4027552` waits; next `STATUS.md` update before `10:25 UTC`.
+
+
+## 2026-12-21 10:08 UTC — Outage handoff ack, 100% line-by-line audit of all 22 24.1/24.2 board files (+11 real fixes), and board-only reservation of Node 26.1 (219 open descendants)
+
+- **Outage protocol acknowledged**: Read `board2/OUTAGE.md`, `board2/lead/RESUME-20261226.md`, and `board2/lead/PLAN.md` (`09:52Z`). Continuing autonomous proof development, board-only drafting, safe-idle verification, and team-branch checkpoints through Dec 26 22:18 UTC with no waiting on lead replies, no self-integration to `main`, and no frozen edits.
+- **Active managed LQ build**: OS PID `4027552` (`ELAPSED 03:50:17`, `lq: waiting for a build slot (11 ahead, MemAvailable 28G, need 20G) 06:17Z`). Live `neon4/lean/` and `.lake/` remain strictly immutable; no duplicate tickets; `/mnt/bigfiles` has `109G` free; published `github/main` remains `534eea0925c38413326b4882d32c1fc6736ecf3d` (active seal `1f79c7a09ea5d82f68fe9396865114e9536e41f6`).
+- **Completed 100% line-by-line deep audit across ALL 22 board files** (15 `staged-24_1-fixes/N24_1*.lean` + 7 `downstream-24_2/N24_2*.lean`, 0 `sorry`/`admit`/`axiom`, acyclic closures strictly excluding `S24Window`/`S04Local`/`S22`/`S25Interior`). Real compiler errors caught & fixed board-only since `09:55Z`:
+  13. `staged-24_1-fixes/N24_1SurvivorCond.lean:817, 837, 1176`: replaced 3 invalid `diskGenerated` `.2.2.2.1.1.mapsTo` projections with `fun _ hz => radialMap_mem hz` (0 remaining across all 22 files).
+  14. `downstream-24_2/N24_2RestartInvariance.lean:2691`: added `haveI : Nonempty RatBox := ⟨⟨∅, by simp [ratU]⟩⟩` (required by `Countable.exists_surjective RatBox`).
+  15. `staged-24_1-fixes/N24_1ChordalMart.lean:832`: fixed broken `simpa ... using not_lt.2 this |>.elim (by linarith)` precedence/type bug.
+  16. `downstream-24_2/N24_2Assembly.lean:47`, `N24_2RechartAndIter.lean:42`, `N24_2RestartInvariance.lean:2492`: replaced domain-quantified `measurable_to_countable` with codomain-quantified `measurable_to_countable'`.
+  17. `staged-24_1-fixes/N24_1ChordalMart.lean:864, 877, 906, 910, 985, 988, 991, 1428`: replaced wrong positional `@measurable_uncurry_of_continuous_of_measurable` / `@stronglyMeasurable_condExp` arguments with named `(m := ...)`.
+  18. `staged-24_1-fixes/N24_1HarmonicDiff.lean:1028–1033`: fixed broken `.resolve_right` on `hF1r_slit`/`hF2r_slit` with direct `0 < (F1r z).re` / `0 < (F2r z).re` proofs.
+  19. `staged-24_1-fixes/N24_1TargetDiff.lean:361, 512` & `N24_1SurvivorMean.lean:1095, 1476, 1777, 1783`: fixed 6 `linear_combination` failures where `hstr` had `1 / (2 * Real.sqrt q)` (which `ring` cannot unify with `1 / Real.sqrt q`), plus 2 opposite-sign coefficients (`N24_1TargetDiff.lean:515`, `N24_1SurvivorMean.lean:1479`), by proving `hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q` via `div_mul_eq_div_div`.
+  20. `staged-24_1-fixes/N24_1MeasurableCut.lean` (3 sites), `N24_1Assembly.lean` (1 site), `N24_1ChordalMart.lean` (5 sites), `downstream-24_2/N24_2RestartInvariance.lean` (4 sites), `N24_2Root.lean` (3 sites): replaced all 16 invalid `HasFDerivWithinAt.singleton` terms on `DiskSol` with `rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot`.
+  21. `downstream-24_2/N24_2StepDecode.lean:870–875`: fixed `cutPtM` rewrite inside `limUnder` binder (`congr 1; funext n; congr 2`) using dyadic floor bound `⌊2^n * T⌋ / 2^n * u ≤ T`.
+  22. `downstream-24_2/N24_2Assembly.lean:140, 154`, `N24_2RechartAndIter.lean:138, 385`, `N24_2RestartInvariance.lean:3698, 4769`: replaced all 6 nonexistent `Measurable.of_eval` calls on Pi types with `measurable_pi_lambda _`.
+  23. `downstream-24_2/N24_2ProjTest.lean:1013–1014`: fixed `logRatio_radialInv` rewrite (`mul_left_cancel₀ hz0` on already-divided equality → `rw [hl1e z hz, hl2e z hz, if_neg hz0, if_neg hz0, hinv_eq hz]`).
+- **Updated staged 3-file factoring SHA256s** (board-only; live tree unchanged while PID `4027552` waits):
+  - `staged-24_1-fixes/N24_1TargetDiff.lean`: `bb1840d1255a58bac6354eaabea761eae69a56b2027c9120deca1cae1bda1469`
+  - `staged-24_1-fixes/N24_1ProjApprox.lean`: `113315cffa3f8cb75df4e035c2fdc64d148885cb89a7ad2d99fe1a594f7af73e`
+  - `staged-24_1-fixes/N24_1Tilt.lean`: `469d84b22a7c1afc470c637fb913a31cabd652e2467f1669f6e33047ae616ca9`
+- **NEW BOARD-ONLY RESERVATION (per `board2/OUTAGE.md` — zero overlap verified across all worker boards & W1–W3 resume files)**:
+  - **Node 26.1** (`IGBlueprint.n26_1` in `IGBlueprint/S26Inverse.lean`, **219 open descendants** — highest-descendant unreserved open node; sole open declared input `n22_1`).
+  - **Reserved prospective paths**: `IGBlueprint/Lib/N26_1*.lean` + board-only `S26Inverse.lean` `n26_1` body patch (strictly staged in `board2/n4/downstream-26_1/` while primary 24.1 waits; `n26_3` untouched for now; no edits to live `neon4/lean/`).
+  - **Premise discipline**: Uses exact original `n22_1` universal proposition (`ExitPrescription`, `posterior`, `exitRestrict` consistency, `Exhausts`, `Maximal`) as an explicit premise; zero `sorry`/`admit`/new axioms; acyclic closure strictly excluding `S26Inverse` and `S22`.
+  - **Priority order unchanged**: (1) Primary **24.1** verification & `READY` push to `team/n4`, (2) Assigned secondary **24.2** verification & `READY` push, (3) Reserved board-only **26.1** drafting while builds wait and verification thereafter.
+- **Next**: Inspect existing capacity/projection/GFF infrastructure in `IGBlueprint/Lib/` and draft the modular `board2/n4/downstream-26_1/` architecture (`N26_1Capacity`, `N26_1PlateauShift`, `N26_1Posterior`, `N26_1ModeRecovery`, `N26_1Root`, plus `S26Inverse_n26_1.patch.md` and `probe_n26_1.lean`); next `STATUS.md` update before `10:35 UTC`.

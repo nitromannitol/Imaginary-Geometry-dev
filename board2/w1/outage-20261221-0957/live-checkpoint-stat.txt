@@ -1,0 +1,27 @@
+65ae41d UNVERIFIED outage checkpoint: immutable queue-25-0852 sources
+ IGBlueprint/Lib/N22_1ExitWitnessComplete.lean |   8 ++
+ IGBlueprint/Lib/N22_1ProperExitWitness.lean   |  41 ++++++-
+ IGBlueprint/Lib/N25_6AbsoluteKernelTurn.lean  |  48 ++++++++
+ IGBlueprint/Lib/N25_6AbsoluteMarkedRead.lean  |  92 +++++++++++++++
+ IGBlueprint/Lib/N25_6AbsoluteRawLaw.lean      | 114 ++++++++++++++++++
+ IGBlueprint/Lib/N25_6AbsoluteRawStopped.lean  |  86 ++++++++++++++
+ IGBlueprint/Lib/N25_6AllFiberTests.lean       |  38 ++++++
+ IGBlueprint/Lib/N25_6AnchoredRawFiber.lean    |  84 ++++++++++++++
+ IGBlueprint/Lib/N25_6BranchAgreement.lean     | 119 +++++++++++++++++++
+ IGBlueprint/Lib/N25_6Clock.lean               | 112 ++++++++++++++++++
+ IGBlueprint/Lib/N25_6ExitClip.lean            |  76 ++++++++++++
+ IGBlueprint/Lib/N25_6FiberEquiv.lean          |  56 +++++++++
+ IGBlueprint/Lib/N25_6FirstHit.lean            |  61 ++++++++++
+ IGBlueprint/Lib/N25_6FreshTail.lean           | 119 +++++++++++++++++++
+ IGBlueprint/Lib/N25_6FrontRead.lean           |  77 +++++++++++++
+ IGBlueprint/Lib/N25_6GivenRelabel.lean        |  40 +++++++
+ IGBlueprint/Lib/N25_6LocalLift.lean           |  66 +++++++++++
+ IGBlueprint/Lib/N25_6OpeningBranches.lean     |  70 ++++++++++++
+ IGBlueprint/Lib/N25_6OpeningFirstHit.lean     | 123 ++++++++++++++++++++
+ IGBlueprint/Lib/N25_6OpeningTube.lean         | 118 +++++++++++++++++++
+ IGBlueprint/Lib/N25_6ProperRetained.lean      |  84 ++++++++++++++
+ IGBlueprint/Lib/N25_6RawMarkedKernel.lean     | 109 ++++++++++++++++++
+ IGBlueprint/Lib/N25_6RawReadMeas.lean         |  58 ++++++++++
+ IGBlueprint/Lib/N25_6RawRestartGiven.lean     | 159 ++++++++++++++++++++++++++
+ IGBlueprint/Lib/N25_6TubeCutoff.lean          | 104 +++++++++++++++++
+ 25 files changed, 2056 insertions(+), 6 deletions(-)

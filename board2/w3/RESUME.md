@@ -1,0 +1,33 @@
+# W3 restart after quota outage
+
+Final checkpoint 2026-12-21 10:05 UTC. Lead instructed immediate handoff and no further source or queue changes. Account reset 2026-12-26 22:18 UTC. Read board2/OUTAGE.md, lead/RESUME-20261226.md, lead/PLAN.md, COMMON.md, w3/ROLE.md and the latest STATUS.md first. All existing W3 reservations remain exclusive.
+
+## Exact state
+
+- Worktree: sol3/lean, local ig-sol3. Verified HEAD d3b765666d2760c9ede15c70f41219f90a1866ac, remote team/w3. Lead ACCEPT at 06:35Z for a81140fe2e9cb5b49583b44663692e2576636832 and d3b76566. Prior verified strict 29.4, 35.2, 5.2, 15.4 preserved.
+- Separate unverified remote team/w3-checkpoint: 79ee623ae1ba1396f3383c410ef81e104c874348, exact 158 pending sources on verified parent. Created with temporary Git index; live tree, index and queue unchanged.
+- Published main at handoff: 534eea0925c38413326b4882d32c1fc6736ecf3d; active seal 1f79c7a09ea5d82f68fe9396865114e9536e41f6. No candidate sync or seal update pending publication.
+- Live tracked paths clean; exactly 158 untracked immutable files. All 158 SHA-256 digests in verify-0128/sources.json match. Newer board-only drafts-0128 contains 167 Lean sources, exact SHA inventory drafts-0128.sha256 (confirmed complete, all hashes match at final checkpoint). These 167 are separate from the Git checkout and unverified. Keep them unmodified until the queued ticket resolves; persistent board2 is authoritative.
+- Exact Q016 proposed data relocation/root patch in q016-coordinate-extraction/ (README.md, proposal.patch, sources.sha256). Full prospective overlay 3628 local modules, zero missing/cyclic imports at last static check. Requires lead review and actual verification.
+
+## Existing managed job
+
+Managed terminal session 48737, wrapper PID 4051555. Submitted 2026-12-21 06:28Z, one consolidated 158-target ticket:
+
+    LQ_LOCAL=1 bash /mnt/bigfiles/lean-coord-suna/teams/bin/lq --cmd "$PWD" bash ../../board2/w3/verify-0128/run.sh
+
+At 10:05Z actual PID was live in the queue with 11 older requests, no results directory. Memory admission had been blocked by the 44 GiB gate. No queue modification or duplicate submissions.
+
+On restart inspect actual process, queue and verify-0128/results (build.log, build.rc, probes.rc, audit.rc, probes/built.json and per-lane independent logs). If live, keep polling the existing job and preserve sources/cache/command immutability. If terminal, inspect exact result status, actual imported standard-only declarations and successful dependency closure, source digests, and all three repository gates (check-frozen, leakcheck, dupcheck). Commit exact verified subsets in separate lane commits, push team/w3. Record failures and fix in a single next managed consolidated ticket at safe idle. If the old job disappeared without evidence, record that fact and resubmit only after confirming no writer or queued request remains. No Lean invocation outside LQ. Fetch and merge only published main at safe idle; honor the exact lead-issued seal. Preserve held sources by exact hash.
+
+## Assigned lanes
+
+3.2 strict reversal (both named Yu rectangle and Zhan positive one-force carriers still open) and 24.3 regular seed chart (conditional on original 22.1). Exclusive N3_2* and N24_3* plus assigned root bodies and additive imports. No numbered credit for unverified draft work.
+
+24.3: actual conditional root N24_3ActualPair.actual_24_3_of_unique and reusable Q016 raw N24_3ActualPrescriptionTransport.actual_map_proper_exit_prescription are drafted, not elaborated. Forward/backward marked Borel chart paths, proper exit law, physical survival, grounded energy, normalized radial chart/inverse/old trace, closed joint arg reads and exact exit agreement. Review exact Q013 anchored restart right-continuity solution, LEAD-Q016-LOCAL-KERNEL.md and proposal. Lead 27.5 depends on this reusable interface. Verify dependency-ordered layers first; preserve original 24.3 theorem and obtain exact Q016 relocation decision from lead before applying proposal.
+
+3.2 Zhan: actual finite-target rectangular positive bounded field with two coordinate martingales drafted (N3_2FiniteTargetRectField). N3_2ActualColumnRetarget now has complete written combined tilted Ito and original-seed entrance, physical quadratic time change and native IntermediateGapOn proof. New drafts through N3_2CombinedComplexFlow, CombinedForwardFlow, ActualColumnFlow, CombinedHullIdentity, ActualColumnHull and CombinedTraceFilling carry the actual frozen-column complex flow, exact prefix hull identity and native filling/trace generation route. Next actual pole clearance from sOwn's live real target solution and actual seed chart continuous boundary extension, apply filling composition, then unique integrated gap law and terminal path coupling. Review all newly drafted code for routine elaboration and algebra errors; none of these 167 modules has yet passed Lean. Native interfaces TargetChangeProcessPullHull/PullFlow/PullTrace and CrossRestartTrace, prior N3_2ZhanGapLaunch, GapOn, GapGlobalEntrance, TraceGlue, TerminalLaw. Use actual terminal physical path equality and native field patch rather than substitute law assumptions.
+
+3.2 Yu: native actual relative union law on rational banks drafted in BankUnionAssembly after full holder Borel history and exact Galmarino BankCutRule. Next prove actual PocketMeanIdent by retained holder bank and completed-neighbor bank boundary mean equality away finite branch marks (GapFullMean, GapAssembly, GapCandidate, BankTransitionCut, TransitionBankSign, RetainedBankLimit); then ActualBranchPath conditional holder branch law, N5_3RationalRepresentative and ActualWitnessClose.adjacent_rectangle_of_one_actual_pair. Remove exact two named external carriers only when independently checked actual strict root is complete.
+
+See STATUS.md for chronological source/evidence and lead decisions. All source work ahead of the accepted branch is labeled unverified. No further W3 source/queue edits after this handoff until restart.

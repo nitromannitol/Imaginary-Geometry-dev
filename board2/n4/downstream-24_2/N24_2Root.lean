@@ -204,7 +204,9 @@ theorem rechart_zero {r : Radial} (hc : Continuous r.W) (α σ b : ℝ) (h : Dis
   have hW0 := contW hc 0
   have hinv0 : ∀ z ∈ D, r.inv 0 z = z := fun z hz => by
     have hsol : DiskSol r.W 0 z (fun _ => z) :=
-      ⟨rfl, fun _ _ => hz, fun u hu => by have := le_antisymm hu.2 hu.1; subst this; rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+      ⟨rfl, fun _ _ => hz, fun u hu => by
+        have := le_antisymm hu.2 hu.1; subst this; simp only [NNReal.coe_zero, Icc_self]
+        rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
     have hdom : z ∈ r.dom 0 := ⟨fun _ => z, hsol⟩
     rw [← (Classical.epsilon_spec hdom).1]
     exact (RadGen.invOn_radial hW0).2 hdom
@@ -438,7 +440,9 @@ theorem recordStop_iterTime {q μ : ℝ} (hq : 0 < q) {a : CircleWord} (ha : a.l
           have hgen := hval_rest.2 0 (by simp [hlife_rest])
           have hinv0 : ∀ z ∈ D, (r.rest (iterTime a r n)).inv 0 z = z := fun z hzD => by
             have hsol : DiskSol (r.rest (iterTime a r n)).W 0 z (fun _ => z) :=
-              ⟨rfl, fun _ _ => hzD, fun v hv' => by have := le_antisymm hv'.2 hv'.1; subst this; rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+              ⟨rfl, fun _ _ => hzD, fun v hv' => by
+                have := le_antisymm hv'.2 hv'.1; subst this; simp only [NNReal.coe_zero, Icc_self]
+                rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
             rw [← (Classical.epsilon_spec (p := DiskSol (r.rest (iterTime a r n)).W 0 z) ⟨_, hsol⟩).1]
             exact (RadGen.invOn_radial (hW_rest.comp continuous_real_toNNReal).continuousOn).2 ⟨_, hsol⟩
           have h1' : Tendsto ((r.rest (iterTime a r n)).inv 0) (𝓝[D] (cis o.a.w)) (𝓝 (cis o.a.w)) :=
@@ -501,7 +505,9 @@ theorem recordStop_iterTime {q μ : ℝ} (hq : 0 < q) {a : CircleWord} (ha : a.l
           have hgen := hval_rest.2 0 (by simp [hlife_rest])
           have hinv0 : ∀ z ∈ D, (r.rest (iterTime a r n)).inv 0 z = z := fun z hzD => by
             have hsol : DiskSol (r.rest (iterTime a r n)).W 0 z (fun _ => z) :=
-              ⟨rfl, fun _ _ => hzD, fun v hv' => by have := le_antisymm hv'.2 hv'.1; subst this; rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+              ⟨rfl, fun _ _ => hzD, fun v hv' => by
+                have := le_antisymm hv'.2 hv'.1; subst this; simp only [NNReal.coe_zero, Icc_self]
+                rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
             rw [← (Classical.epsilon_spec (p := DiskSol (r.rest (iterTime a r n)).W 0 z) ⟨_, hsol⟩).1]
             exact (RadGen.invOn_radial (hW_rest.comp continuous_real_toNNReal).continuousOn).2 ⟨_, hsol⟩
           have htip0 : (r.rest (iterTime a r n)).tip 0 = cis o.a.w := by

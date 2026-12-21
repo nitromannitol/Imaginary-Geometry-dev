@@ -137,7 +137,7 @@ def pasteAngle (T : ℝ≥0) (c₁ c₂ : PCode) : PCode :=
 
 theorem measurable_pasteAngle :
     Measurable (fun p : ℝ≥0 × PCode × PCode => pasteAngle p.1 p.2.1 p.2.2) := by
-  refine IGBlueprint.Lib.OneStrong.measurable_enc.comp (Measurable.of_eval fun s => ?_)
+  refine IGBlueprint.Lib.OneStrong.measurable_enc.comp (measurable_pi_lambda _ fun s => ?_)
   exact Measurable.ite (measurableSet_le measurable_const measurable_fst)
     (measurable_decodeAngle_eval.comp (measurable_snd.fst.prodMk measurable_const))
     (measurable_decodeAngle_eval.comp (measurable_snd.snd.prodMk
@@ -151,7 +151,7 @@ theorem measurable_pasteRadialCode :
     Measurable (fun p : ℝ≥0 × RadialCode × RadialCode => pasteRadialCode p.1 p.2.1 p.2.2) := by
   refine (measurable_pasteAngle.comp (measurable_fst.prodMk
       ((measurable_fst.comp measurable_snd.fst).prodMk (measurable_fst.comp measurable_snd.snd)))).prodMk
-    ((Measurable.of_eval fun i => measurable_pasteAngle.comp (measurable_fst.prodMk
+    ((measurable_pi_lambda _ fun i => measurable_pasteAngle.comp (measurable_fst.prodMk
       (((measurable_pi_apply i).comp (measurable_fst.comp (measurable_snd.comp measurable_snd.fst))).prodMk
        ((measurable_pi_apply i).comp (measurable_fst.comp (measurable_snd.comp measurable_snd.snd)))))).prodMk
       measurable_const)

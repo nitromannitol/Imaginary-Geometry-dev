@@ -1,0 +1,8 @@
+ M IGBlueprint/S15Arms.lean
+?? IGBlueprint/Lib/N15_5Accumulate.lean
+?? IGBlueprint/Lib/N15_5Assembly.lean
+?? IGBlueprint/Lib/N15_5CriticalExchange.lean
+?? IGBlueprint/Lib/N15_5HitTransfer.lean
+?? IGBlueprint/Lib/N15_5LeftFree.lean
+?? IGBlueprint/Lib/N15_5PlaneArms.lean
+?? IGBlueprint/Lib/N15_5Root.lean

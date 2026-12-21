@@ -1,0 +1,21 @@
+ M IGBlueprint/Lib/N28_3BoundaryAtlas.lean
+ M IGBlueprint/Lib/N29_1OpeningClearance.lean
+ M IGBlueprint/Lib/N29_1OpeningDiskChart.lean
+ M IGBlueprint/Lib/PlaneAlignment.lean
+ M IGBlueprint/S24Window.lean
+?? IGBlueprint/Lib/N24_1Assembly.lean
+?? IGBlueprint/Lib/N24_1ChordalMap.lean
+?? IGBlueprint/Lib/N24_1ChordalMart.lean
+?? IGBlueprint/Lib/N24_1DirichletProj.lean
+?? IGBlueprint/Lib/N24_1DiskSurvival.lean
+?? IGBlueprint/Lib/N24_1HarmonicDiff.lean
+?? IGBlueprint/Lib/N24_1MeasurableCut.lean
+?? IGBlueprint/Lib/N24_1OpeningGeom.lean
+?? IGBlueprint/Lib/N24_1PlaneWindows.lean
+?? IGBlueprint/Lib/N24_1ProjApprox.lean
+?? IGBlueprint/Lib/N24_1ReferenceGraph.lean
+?? IGBlueprint/Lib/N24_1SurvivorCond.lean
+?? IGBlueprint/Lib/N24_1SurvivorMean.lean
+?? IGBlueprint/Lib/N24_1TargetDiff.lean
+?? IGBlueprint/Lib/N24_1Tilt.lean
+?? IGBlueprint/Lib/N29_1OpeningBase.lean

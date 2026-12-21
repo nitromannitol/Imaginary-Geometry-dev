@@ -103,7 +103,10 @@ theorem timeM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
       have hsol : DiskSol r.W 0 z (fun _ => z) := by
         refine ⟨rfl, fun _ _ => hzD, fun u hu => ?_⟩
         have hu0 : u = 0 := le_antisymm hu.2 hu.1
-        subst hu0; rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton
+        subst hu0
+        simp only [NNReal.coe_zero, Icc_self]
+        rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]
+        exact tendsto_bot
       have hdom : z ∈ r.dom 0 := ⟨fun _ => z, hsol⟩
       have hg0 : r.g 0 z = z := (Classical.epsilon_spec hdom).1
       rw [← hg0]
@@ -208,7 +211,11 @@ theorem timeM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
         have hinv0 : ∀ z ∈ D, r.inv 0 z = z := fun z hzD => by
           have hsol : DiskSol r.W 0 z (fun _ => z) := by
             refine ⟨rfl, fun _ _ => hzD, fun u hu => ?_⟩
-            have hu0 : u = 0 := le_antisymm hu.2 hu.1; subst hu0; rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton
+            have hu0 : u = 0 := le_antisymm hu.2 hu.1
+            subst hu0
+            simp only [NNReal.coe_zero, Icc_self]
+            rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]
+            exact tendsto_bot
           have hdom : z ∈ r.dom 0 := ⟨fun _ => z, hsol⟩
           rw [← (Classical.epsilon_spec hdom).1]; exact (RadGen.invOn_radial hW).2 hdom
         have htip0 : r.tip 0 = cis o.a.w := by
@@ -479,7 +486,11 @@ theorem cutM_eq {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
       have hinv0 : ∀ z ∈ D, r.inv 0 z = z := fun z hzD => by
         have hsol : DiskSol r.W 0 z (fun _ => z) := by
           refine ⟨rfl, fun _ _ => hzD, fun u hu => ?_⟩
-          have hu0 : u = 0 := le_antisymm hu.2 hu.1; subst hu0; rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton
+          have hu0 : u = 0 := le_antisymm hu.2 hu.1
+          subst hu0
+          simp only [NNReal.coe_zero, Icc_self]
+          rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]
+          exact tendsto_bot
         have hdom : z ∈ r.dom 0 := ⟨fun _ => z, hsol⟩
         rw [← (Classical.epsilon_spec hdom).1]; exact (RadGen.invOn_radial hW).2 hdom
       have htip0 : r.tip 0 = cis o.a.w := by

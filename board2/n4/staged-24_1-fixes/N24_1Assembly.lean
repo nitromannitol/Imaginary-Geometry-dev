@@ -271,7 +271,9 @@ theorem isGeneratingTrace_openingChordalTrace {o : Opening} (hv : o.valid) {r : 
     have hgen := hval.2 0 (by rw [hlife]; exact ENNReal.coe_lt_top)
     have hinv0_D : ∀ z ∈ D, r.inv 0 z = z := fun z hzD => by
       have hsol : DiskSol r.W 0 z (fun _ => z) :=
-        ⟨rfl, fun _ _ => hzD, fun v hv' => by have := le_antisymm hv'.2 hv'.1; subst this; rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+        ⟨rfl, fun _ _ => hzD, fun v hv' => by
+          have := le_antisymm hv'.2 hv'.1; subst this; simp only [NNReal.coe_zero, Icc_self]
+          rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
       have hg0 : r.g 0 z = z := (Classical.epsilon_spec (p := DiskSol r.W 0 z) ⟨_, hsol⟩).1
       rw [← hg0]; exact (RadGen.invOn_radial hw'.continuousOn).2 ⟨_, hsol⟩
     have h1' : Tendsto (r.inv 0) (𝓝[D] (cis (r.W 0))) (𝓝 (cis (r.W 0))) :=

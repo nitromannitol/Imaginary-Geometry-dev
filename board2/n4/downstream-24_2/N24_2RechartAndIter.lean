@@ -135,7 +135,7 @@ theorem measurable_atCut_joint :
       fun i : Fin N => ((decodeRadial p.2.1).V i.1 p.2.2, ((readParamWord N p.1).2 i).2.1, ((readParamWord N p.1).2 i).2.2))
   have hfN_m (N : ℕ) : Measurable (fN N) := by
     refine (measurable_paramWord N).comp ((measurable_decodeRadial_W.comp measurable_snd).prodMk
-      (Measurable.of_eval fun i => ?_))
+      (measurable_pi_lambda _ fun i => ?_))
     have hV : Measurable fun p : CircleWord × RadialCode × ℝ≥0 => (decodeRadial p.2.1).V i.1 p.2.2 :=
       (measurable_decodeRadial_V i.1).comp measurable_snd
     have hu : Measurable fun p : CircleWord × RadialCode × ℝ≥0 => (readParamWord N p.1).2 i :=
@@ -382,7 +382,7 @@ theorem exists_jointly_measurable_rechart_read (a : CircleWord) (q b : ℝ) :
     exact Measurable.ite (measurable_snd RadGen.isOpen_D.measurableSet) (hb'.comp (measurable_fst.prodMk (hI.comp measurable_snd))) measurable_const
   let V (x : (PCode × ℝ≥0) × DiskField) (n : ℕ) := x.2 (ψ n x.1) + ∫ z, B x.1 z * diskGen n z
   have hVm : Measurable V := by
-    apply Measurable.of_eval; intro n
+    refine measurable_pi_lambda _ fun n => ?_
     have hInt : Measurable fun p : PCode × ℝ≥0 => ∫ z, B p z * diskGen n z :=
       ((hB.mul ((diskGen n).continuous.measurable.comp measurable_snd)).stronglyMeasurable.integral_prod_right).measurable
     exact (measurable_diskRandomPairing (H := Prod.snd) measurable_snd (fun z => (hψm n z).comp measurable_fst)).add

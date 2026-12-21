@@ -1,0 +1,243 @@
+diff --git a/IGBlueprint/Lib/N28_3BoundaryAtlas.lean b/IGBlueprint/Lib/N28_3BoundaryAtlas.lean
+index 620165c4..df83e90e 100644
+--- a/IGBlueprint/Lib/N28_3BoundaryAtlas.lean
++++ b/IGBlueprint/Lib/N28_3BoundaryAtlas.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.Lib.N29_1OpeningDiskChart
+ import IGBlueprint.Lib.N29_1OpeningCalibratedMean
+ import SupercriticalConformalCovariance.Reversal.Inverse
+@@ -86,29 +87,6 @@ theorem opening_bank_ne_reference_pole (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
+     rw [he,boundaryAtlas_pole_zero,dist_comm] at hh
+     linarith
+ 
+-/-- The literal inverse rational map is the inverse on the disk. -/
+-theorem opening_inv_f_inside (o : Opening) (hz : 0 < o.z.im) {u : ℂ} (hu : 0 < u.im) :
+-    o.f u ≠ o.poleImage ∧ o.inv (o.f u) = u := by
+-  have hz0 : o.z ≠ 0 := fun h => by rw [h,Complex.zero_im] at hz; exact (lt_irrefl _ hz)
+-  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
+-  have hden := PlaneTurn.sub_star_ne o.z hz hu
+-  have hzz : o.z ≠ star o.z := by
+-    intro h
+-    have hh := congrArg Complex.im h
+-    simp at hh
+-    linarith
+-  have himage : o.f u*(u-star o.z) = o.poleImage*(u-o.z) := by
+-    unfold Opening.f
+-    exact div_mul_cancel₀ _ hden
+-  have hne : o.f u ≠ o.poleImage := by
+-    intro h
+-    rw [h] at himage
+-    have hh := mul_left_cancel₀ hP himage
+-    exact hzz (by linear_combination hh)
+-  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
+-  change o.f u*star o.z-o.poleImage*o.z = u*(o.f u-o.poleImage)
+-  linear_combination -himage
+-
+ /-- Any two opening coordinates on the disk differ by a positive
+ determinant real Möbius map of the half-plane. -/
+ theorem opening_chart_change (o₀ o : Opening) (h₀ : 0 < o₀.z.im) (hz : 0 < o.z.im)
+diff --git a/IGBlueprint/Lib/N29_1OpeningClearance.lean b/IGBlueprint/Lib/N29_1OpeningClearance.lean
+index f7f05f5e..44deeb88 100644
+--- a/IGBlueprint/Lib/N29_1OpeningClearance.lean
++++ b/IGBlueprint/Lib/N29_1OpeningClearance.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.Lib.N29_1OpeningBank
+ import IGBlueprint.Lib.N29_2FieldIndex
+ import IGBlueprint.Lib.N29_1V
+@@ -10,33 +11,6 @@ open scoped Real
+ namespace IGBlueprint.Lib.N29_1
+ open IGBlueprint N29_2
+ 
+-/-- The inverse of a genuine opening sends its entire finite real bank back
+-to the actual real coordinate. -/
+-theorem opening_inv_f_real (o : Opening) (hz : 0 < o.z.im) (u : ℝ) :
+-    o.f (u : ℂ) ≠ o.poleImage ∧ o.inv (o.f (u : ℂ)) = (u : ℂ) := by
+-  have hz0 : o.z ≠ 0 := fun h => by simp [h] at hz
+-  have hP : o.poleImage ≠ 0 := div_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (star_ne_zero.2 hz0)) hz0
+-  have hden : (u : ℂ)-star o.z ≠ 0 := by
+-    intro h
+-    have hh := congrArg Complex.im h
+-    simp at hh
+-    linarith
+-  have hzz : o.z ≠ star o.z := by
+-    intro h
+-    have hh := congrArg Complex.im h
+-    simp at hh
+-    linarith
+-  have himage : o.f (u : ℂ)*((u : ℂ)-star o.z) = o.poleImage*((u : ℂ)-o.z) :=
+-    by unfold Opening.f; exact div_mul_cancel₀ _ hden
+-  have hne : o.f (u : ℂ) ≠ o.poleImage := by
+-    intro h
+-    rw [h] at himage
+-    have hh := mul_left_cancel₀ hP himage
+-    exact hzz (by linear_combination hh)
+-  refine ⟨hne,(div_eq_iff (sub_ne_zero.2 hne)).2 ?_⟩
+-  change o.f (u : ℂ)*star o.z-o.poleImage*o.z = (u : ℂ)*(o.f (u : ℂ)-o.poleImage)
+-  linear_combination -himage
+-
+ /-- The real opening bank has no driver point away from zero. -/
+ theorem opening_f_ne_driver {w v ρ : ℝ} {z : ℂ} {R x u : ℝ} (hz : 0 < z.im) (hu : u ≠ 0) :
+     (PlaneTurn.before w v ρ z R x).f (u : ℂ) ≠ cis w := by
+diff --git a/IGBlueprint/Lib/N29_1OpeningDiskChart.lean b/IGBlueprint/Lib/N29_1OpeningDiskChart.lean
+index 3d9acab6..b1784040 100644
+--- a/IGBlueprint/Lib/N29_1OpeningDiskChart.lean
++++ b/IGBlueprint/Lib/N29_1OpeningDiskChart.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.Lib.N29_1OpeningClearance
+ import IGBlueprint.Lib.N29_1TestTransport
+ 
+@@ -11,73 +12,4 @@ open IGBlueprint LQGMetric SupercriticalConformalCovariance
+ open QuantumZipper
+ open scoped Real
+ 
+-/-- The opening Möbius map extends to a conformal bijection from the whole
+-upper half-plane onto the full disk, including the image zero of its target. -/
+-theorem opening_full_disk (w v ρ : ℝ) (z : ℂ) (R x : ℝ) (hz : 0 < z.im) :
+-    IsConformalBijection (PlaneTurn.before w v ρ z R x).f (points hWin) (points dWin) := by
+-  let o := PlaneTurn.before w v ρ z R x
+-  let A := fun u : ℂ => (u-(z.re : ℂ))/(z.im : ℂ)
+-  let P := o.poleImage
+-  have hz0 : z ≠ 0 := fun h => by simp [h] at hz
+-  have hb : (z.im : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hz.ne'
+-  have hPnorm : ‖P‖ = 1 := by
+-    change ‖cis w*star z/z‖ = 1
+-    rw [norm_div,norm_mul,show ‖cis w‖ = 1 from Complex.norm_exp_ofReal_mul_I _,norm_star,one_mul,
+-      div_self (norm_ne_zero_iff.2 hz0)]
+-  have hP : P ≠ 0 := norm_ne_zero_iff.1 (by rw [hPnorm]; norm_num)
+-  have hA : BijOn A QuantumZipper.H QuantumZipper.H := by
+-    refine ⟨fun u hu => ?_,fun u hu v hv h => ?_,fun u hu => ?_⟩
+-    · change 0 < u.im at hu
+-      change 0 < (A u).im
+-      dsimp [A]
+-      rw [Complex.div_ofReal_im,Complex.sub_im,Complex.ofReal_im,sub_zero]
+-      exact div_pos hu hz
+-    · dsimp [A] at h
+-      have he := (div_left_inj' hb).1 h
+-      linear_combination he
+-    · refine ⟨u*(z.im : ℂ)+(z.re : ℂ),?_,?_⟩
+-      · change 0 < (u*(z.im : ℂ)+(z.re : ℂ)).im
+-        simp only [Complex.add_im,Complex.mul_im,Complex.ofReal_im,mul_zero,zero_add,add_zero,Complex.ofReal_re]
+-        exact mul_pos (show 0 < u.im from hu) hz
+-      · dsimp [A]
+-        rw [add_sub_cancel_right,mul_div_cancel_right₀ _ hb]
+-  have hrot : BijOn (fun u : ℂ => P*u) D D := by
+-    refine ⟨fun u hu => ?_,fun u _ v _ h => mul_left_cancel₀ hP h,fun u hu => ?_⟩
+-    · change P*u ∈ ball (0 : ℂ) 1
+-      rw [Metric.mem_ball,dist_zero_right,norm_mul,hPnorm,one_mul]
+-      exact mem_ball_zero_iff.1 hu
+-    · refine ⟨u/P,?_,?_⟩
+-      · change u/P ∈ ball (0 : ℂ) 1
+-        rw [Metric.mem_ball,dist_zero_right,norm_div,hPnorm,div_one]
+-        exact mem_ball_zero_iff.1 hu
+-      · change P*(u/P) = u
+-        rw [mul_comm,div_mul_cancel₀ _ hP]
+-  have hdiff : DifferentiableOn ℂ (fun u => P*CA.cayley (A u)) QuantumZipper.H := by
+-    have hC : DifferentiableOn ℂ CA.cayley QuantumZipper.H :=
+-      CA.differentiableOn_cayley_Hbar.mono (fun u h => (show 0 < u.im from h).le)
+-    have hA' : DifferentiableOn ℂ A QuantumZipper.H := ((differentiable_id.sub_const _).div_const _).differentiableOn
+-    exact (hC.comp hA' hA.mapsTo).const_mul _
+-  have he : EqOn (fun u => P*CA.cayley (A u)) o.f QuantumZipper.H := by
+-    intro u hu
+-    have hu0 : u-star z ≠ 0 := PlaneTurn.sub_star_ne z hz hu
+-    have h1 : A u+Complex.I ≠ 0 := CA.add_I_ne_zero_of_im_nonneg (show 0 < (A u).im from hA.mapsTo hu).le
+-    change P*((A u-Complex.I)/(A u+Complex.I)) = P*(u-z)/(u-star z)
+-    dsimp [A] at h1 ⊢
+-    have hZ : (z.re : ℂ)+(z.im : ℂ)*Complex.I = z := by apply Complex.ext <;> simp <;> ring
+-    have hZs : (z.re : ℂ)-(z.im : ℂ)*Complex.I = star z := by apply Complex.ext <;> simp <;> ring
+-    have hn : A u-Complex.I = (u-z)/(z.im : ℂ) := by
+-      calc
+-        _ = (u-((z.re : ℂ)+(z.im : ℂ)*Complex.I))/(z.im : ℂ) := by dsimp [A]; field_simp [hb]; ring
+-        _ = _ := by rw [hZ]
+-    have hd : A u+Complex.I = (u-star z)/(z.im : ℂ) := by
+-      calc
+-        _ = (u-((z.re : ℂ)-(z.im : ℂ)*Complex.I))/(z.im : ℂ) := by dsimp [A]; field_simp [hb]; ring
+-        _ = _ := by rw [hZs]
+-    rw [hn,hd,div_div_div_cancel_right₀ hb,mul_div_assoc]
+-    rfl
+-  have hdisk : points dWin = D := isOpen_ball.interior_eq
+-  have hhalf : points hWin = QuantumZipper.H := rfl
+-  rw [hhalf,hdisk]
+-  exact ⟨hdiff.congr he.symm,(hrot.comp (CA.bijOn_cayley_H.comp hA)).congr he⟩
+-
+ end IGBlueprint.Lib.N29_1
+diff --git a/IGBlueprint/Lib/PlaneAlignment.lean b/IGBlueprint/Lib/PlaneAlignment.lean
+index fffefba9..41db4ce6 100644
+--- a/IGBlueprint/Lib/PlaneAlignment.lean
++++ b/IGBlueprint/Lib/PlaneAlignment.lean
+@@ -1,3 +1,4 @@
++import IGBlueprint.Lib.N29_1OpeningBase
+ import IGBlueprint.RayFamilies
+ import IGBlueprint.Lib.PlaneFieldChart
+ 
+@@ -33,8 +34,6 @@ theorem lifted_addIndex_succ (e : PlaneRay) (ρ : ℝ) (i : ℤ) :
+ 
+ variable (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
+ 
+-/-- The opening of the turned word, with the same target, radius and anchor. -/
+-abbrev before : Opening := ⟨CircleWord.reciprocal w v ρ, z, R, x⟩
+ abbrev after : Opening := ⟨CircleWord.reciprocal (w - 2 * π) (v - 2 * π) ρ, z, R, x⟩
+ 
+ theorem poleImage_turn : (after w v ρ z R x).poleImage = (before w v ρ z R x).poleImage := by
+@@ -405,12 +404,6 @@ theorem mem_of_points_hCap {r : ℝ} {u : ℂ} (hu : u ∈ points (hCap r)) : 0
+   have h : u ∈ halfDisk r := interior_subset hu
+   exact ⟨h.1, by simpa using h.2⟩
+ 
+-theorem sub_star_ne (hz : 0 < z.im) {u : ℂ} (hu : 0 < u.im) : u - star z ≠ 0 := by
+-  intro h
+-  have := congrArg Complex.im h
+-  simp at this
+-  linarith
+-
+ theorem opening_chart (hR : 0 < R) (hz : 8 * R < z.im) :
+     DifferentiableOn ℂ (before w v ρ z R x).f (points (hCap (2 * R))) ∧
+     InjOn (before w v ρ z R x).f (points (hCap (2 * R))) ∧
+diff --git a/IGBlueprint/S24Window.lean b/IGBlueprint/S24Window.lean
+index d944fbfe..64d5ce05 100644
+--- a/IGBlueprint/S24Window.lean
++++ b/IGBlueprint/S24Window.lean
+@@ -1,4 +1,5 @@
+ import IGBlueprint.DiskWindow
++import IGBlueprint.Lib.N24_1Assembly
+ 
+ set_option autoImplicit false
+ noncomputable section
+@@ -56,7 +57,35 @@ theorem n24_1 :
+     ∀ (q b C : ℝ) (o : Opening), 0 < q → o.valid →
+       o.graph q b C (diskK q b C o.a) ∧
+       ∀ J, DiskSurvival q b C o.a J → o.graph q b C J := by
+-  sorry
++  have hGraph : ∀ (q b C : ℝ) (o : Opening), 0 < q → o.valid →
++      ∀ J, DiskSurvival q b C o.a J → o.graph q b C J :=
++    fun _ _ _ _ hq hv _ hDS => Lib.N24_1.diskGraph_of_diskSurvival hq hv hDS
++  have hψv := Classical.epsilon_spec
++    (p := fun f : ℝ → ℝ => smoothReal f ∧ HasCompactSupport f ∧ tsupport f ⊆ Ioo (1 / 2 : ℝ) 1 ∧
++      (∀ x, 0 ≤ f x) ∧ (∫ x, f x) = 1)
++    (Lib.N24_1.exists_smooth_bump_in_Ioo (by norm_num : (1 / 2 : ℝ) < 1))
++  have hψh : ∀ o : Opening, o.valid → ∃ δ : ℝ, 0 < δ ∧
++      (∀ y ∈ Icc (o.x - δ) (o.x + δ), |y| ∈ Ioo (3 * o.R / 2) (2 * o.R) ∧ y ∉ o.word.marks) ∧
++      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (bumpIn o.interval) ∧
++      HasCompactSupport (bumpIn o.interval) ∧ tsupport (bumpIn o.interval) ⊆ Ioo (o.x - δ) (o.x + δ) ∧
++      (∀ x, 0 ≤ bumpIn o.interval x) ∧ (∫ x, bumpIn o.interval x) = 1 := by
++    intro o hv
++    let δ := Classical.epsilon fun d : ℝ => 0 < d ∧
++      ∀ y ∈ Icc (o.x - d) (o.x + d), |y| ∈ Ioo (3 * o.R / 2) (2 * o.R) ∧ y ∉ o.word.marks
++    have hδ : 0 < δ ∧ ∀ y ∈ Icc (o.x - δ) (o.x + δ), |y| ∈ Ioo (3 * o.R / 2) (2 * o.R) ∧ y ∉ o.word.marks :=
++      Classical.epsilon_spec (Lib.N24_1.exists_opening_halfWidth hv)
++    have hbm := Classical.epsilon_spec
++      (p := fun f : ℝ → ℝ => smoothReal f ∧ HasCompactSupport f ∧ tsupport f ⊆ o.interval ∧
++        (∀ x, 0 ≤ f x) ∧ (∫ x, f x) = 1)
++      (Lib.N24_1.exists_smooth_bump_in_Ioo (by linarith [hδ.1] : o.x - δ < o.x + δ))
++    exact ⟨δ, hδ.1, hδ.2, hbm⟩
++  refine ⟨fun p hp => Lib.N24_1.planeWindows_of_diskGraph_param hGraph hp
++      (fun o => bumpIn o.interval) (bumpIn (Ioo (1 / 2) 1))
++      (fun o n => bankTest (hCap (2 * o.R)) (bumpIn o.interval) n)
++      (fun _ _ => rfl) hψv hψh,
++    fun q b C o hq hv => ⟨hGraph q b C o hq hv (diskK q b C o.a)
++      (Lib.N24_1.diskSurvival_of_diskKernels hq (Classical.epsilon_spec (n21_1 q b C hq).2) hv.1),
++      hGraph q b C o hq hv⟩⟩
+ 
+ /-- 24.2. Both the driven trace and the full coupled law are identified. -/
+ theorem n24_2 (q b C : ℝ) (a : CircleWord) (hq : 0 < q) (ha : a.legal)

@@ -1025,12 +1025,12 @@ theorem exists_diffExt (a_str b : ℝ) {o : Opening} (hR : 0 < o.R) (hz : 8 * o.
       have hlog_st : ∀ u : ℂ, 0 < u.re → Complex.log (star u) = star (Complex.log u) := fun u hu => by
         rw [Complex.star_def, Complex.log_conj]
         intro harg; linarith [(Complex.arg_eq_pi_iff.1 harg).1]
-      have hre1 : 0 < (F1r z).re := (hF1r_slit z hzR).resolve_right (by
-        intro _; have h := (Complex.abs_re_le_norm (F1r z - 1)).trans_lt (hFr_bd z hzR).2.2.1
-        rw [Complex.sub_re, Complex.one_re, abs_lt] at h; linarith)
-      have hre2 : 0 < (F2r z).re := (hF2r_slit z hzR).resolve_right (by
-        intro _; have h := (Complex.abs_re_le_norm (F2r z - 1)).trans_lt (hFr_bd z hzR).2.2.2
-        rw [Complex.sub_re, Complex.one_re, abs_lt] at h; linarith)
+      have hre1 : 0 < (F1r z).re := by
+        have h := (Complex.abs_re_le_norm (F1r z - 1)).trans_lt (hFr_bd z hzR).2.2.1
+        rw [Complex.sub_re, Complex.one_re, abs_lt] at h; linarith
+      have hre2 : 0 < (F2r z).re := by
+        have h := (Complex.abs_re_le_norm (F2r z - 1)).trans_lt (hFr_bd z hzR).2.2.2
+        rw [Complex.sub_re, Complex.one_re, abs_lt] at h; linarith
       dsimp only [diffRefl]
       rw [hF1_st, hF2_st, hlog_st _ hre2, hlog_st _ hre1]
       simp only [Complex.star_def, Complex.conj_im, Complex.conj_re]; ring

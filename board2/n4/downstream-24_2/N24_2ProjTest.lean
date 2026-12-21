@@ -1009,8 +1009,7 @@ theorem rechart_eq_of_eqOn_Iic {r₁ r₂ : Radial} (hc₁ : Continuous r₁.W) 
     exact eq_of_exp_eq_on_D hl1.continuousOn hl2.continuousOn (fun z hz => by
         by_cases hz0 : z = 0
         · subst hz0; rw [hl10, hl20]
-        · have h1 := hl1e z hz; have h2 := hl2e z hz; rw [hinv_eq hz] at h1
-          exact mul_left_cancel₀ hz0 (h1.symm.trans h2)) (by rw [hl10, hl20]) w hw
+        · rw [hl1e z hz, hl2e z hz, if_neg hz0, if_neg hz0, hinv_eq hz]) (by rw [hl10, hl20]) w hw
   have hld_eq (w : ℂ) (hw : w ∈ D) :
       logDeriv D (r₁.inv s) (-(s : ℝ)) w = logDeriv D (r₂.inv s) (-(s : ℝ)) w := by
     obtain ⟨hd1, hd10, hd1e⟩ := radialInv_logDeriv_spec hWs1

@@ -3695,7 +3695,7 @@ theorem exists_restartInvariance {q b C : ℝ} (hq : 0 < q)
           have h2 : Measurable fun p : RMk.Rec × DiskPair => (decodeRadial (encodeRadial p.2.1)).atCut p.1.2.2 (r : ℝ≥0) := by
             have hw := measurable_decodeRadial_W.comp ((measurable_encodeRadial.comp (measurable_fst.comp measurable_snd)).prodMk measurable_const)
             have hword_m : Measurable fun p : RMk.Rec × DiskPair => p.1.2.2 := measurable_snd.comp (measurable_snd.comp measurable_fst)
-            refine measurable_comap_iff.2 (hw.prodMk (measurable_comap_iff.2 (Measurable.of_eval fun i => ?_)))
+            refine measurable_comap_iff.2 (hw.prodMk (measurable_comap_iff.2 (measurable_pi_lambda _ fun i => ?_)))
             have hgi := (IGBlueprint.Lib.RMk.measurable_getElem i).comp hword_m
             have hVi := (measurable_decodeRadial_V i).comp ((measurable_encodeRadial.comp (measurable_fst.comp measurable_snd)).prodMk measurable_const)
             have hmap_m : Measurable fun q : Option (ℝ × ℝ × ℤ) × ℝ =>
@@ -4766,7 +4766,7 @@ theorem exists_restartInvariance {q b C : ℝ} (hq : 0 < q)
           have h2 : Measurable fun q0 : RMk.Rec × DiskPair => (decodeRadial (encodeRadial q0.2.1)).atCut q0.1.2.2 (r : ℝ≥0) := by
             have hw := measurable_decodeRadial_W.comp ((measurable_encodeRadial.comp (measurable_fst.comp measurable_snd)).prodMk measurable_const)
             have hword_m : Measurable fun q0 : RMk.Rec × DiskPair => q0.1.2.2 := measurable_snd.comp (measurable_snd.comp measurable_fst)
-            refine measurable_comap_iff.2 (hw.prodMk (measurable_comap_iff.2 (Measurable.of_eval fun i => ?_)))
+            refine measurable_comap_iff.2 (hw.prodMk (measurable_comap_iff.2 (measurable_pi_lambda _ fun i => ?_)))
             have hgi := (IGBlueprint.Lib.RMk.measurable_getElem i).comp hword_m
             have hVi := (measurable_decodeRadial_V i).comp ((measurable_encodeRadial.comp (measurable_fst.comp measurable_snd)).prodMk measurable_const)
             have hmap_m : Measurable fun q1 : Option (ℝ × ℝ × ℤ) × ℝ =>
@@ -5628,7 +5628,8 @@ theorem exists_restartInvariance {q b C : ℝ} (hq : 0 < q)
             · exact fun hw => RadSew.radialDomain_subset_D hw
             · intro hwD; exact ⟨fun _ => w, rfl, fun _ _ => hwD, fun u hu => by
                 have hu0 : u = 0 := le_antisymm hu.2 hu.1; subst hu0
-                rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+                simp only [NNReal.coe_zero, Icc_self]
+                rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
           have hsub0 : tsupport (φ : ℂ → ℝ) ⊆ y.1.dom 0 := by
             rw [hdom0]; simpa [dWin, win, isOpen_ball.interior_eq] using φ.tsupport_subset
           rw [hy hsub0, hdom0]
@@ -5638,7 +5639,8 @@ theorem exists_restartInvariance {q b C : ℝ} (hq : 0 < q)
             have hg0 : y.1.g 0 w = w := by
               have hsol : DiskSol y.1.W 0 w (fun _ => w) := ⟨rfl, fun _ _ => hwD, fun u hu => by
                 have hu0 : u = 0 := le_antisymm hu.2 hu.1; subst hu0
-                rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+                simp only [NNReal.coe_zero, Icc_self]
+                rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
               exact radialMap_eq hsol
             have hat0 : y.1.atCut z.2.2 0 = z.2.2 := by
               unfold Radial.atCut; rw [hW0]
@@ -5659,7 +5661,8 @@ theorem exists_restartInvariance {q b C : ℝ} (hq : 0 < q)
                   have huD : u ∈ D := hdom0 ▸ hu
                   have hgu : y.1.g 0 u = u := radialMap_eq ⟨rfl, fun _ _ => huD, fun v hv => by
                     have hv0 : v = 0 := le_antisymm hv.2 hv.1; subst hv0
-                    rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+                    simp only [NNReal.coe_zero, Icc_self]
+                    rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
                   by_cases hu0 : u = 0
                   · subst hu0; simp [RadGen.deriv_radialMap_zero hW0c]
                   · simp [hu0, hgu, div_self hu0]) (by simpa using hl0) (hdom0.symm ▸ hwD)
@@ -5672,7 +5675,8 @@ theorem exists_restartInvariance {q b C : ℝ} (hq : 0 < q)
                   have hev : y.1.g 0 =ᶠ[𝓝 u] id := Filter.mem_of_superset (RadGen.isOpen_D.mem_nhds (hdom0 ▸ hu))
                     fun v hv => radialMap_eq ⟨rfl, fun _ _ => hv, fun s hs => by
                       have hs0 : s = 0 := le_antisymm hs.2 hs.1; subst hs0
-                      rw [NNReal.coe_zero, Icc_self]; exact HasFDerivWithinAt.singleton⟩
+                      simp only [NNReal.coe_zero, Icc_self]
+                      rw [hasDerivWithinAt_iff_tendsto_slope, sdiff_self, nhdsWithin_empty]; exact tendsto_bot⟩
                   rw [hev.deriv_eq, deriv_id'']) (by simpa using hl0) (hdom0.symm ▸ hwD)
             unfold Radial.survivorMean
             rw [hg0, hat0, hlr0, hld0]; simp

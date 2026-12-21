@@ -358,10 +358,12 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
       ring
     unfold Opening.correction targetDiff
     rw [hre, him1, him2]
-    have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-      unfold CircleWord.strength; ring
+    have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+      unfold CircleWord.strength
+      rw [add_sub_cancel_left, div_mul_eq_div_div]
+      ring
     dsimp only [K₀]
-    linear_combination (-2 * Complex.arg (-I * (u - star o.z))) * hstr
+    linear_combination (-Complex.arg (-I * (u - star o.z))) * hstr
   -- Define the global bounded harmonic function `h_ext` on `H`
   let h_ext : ℂ → ℝ := fun u =>
     o.a.harmonic q C (o.f u) - ((2 + o.a.total) / Real.sqrt q) * Complex.arg (-I * (u - star o.z)) +
@@ -509,10 +511,12 @@ private theorem initial_diff_and_global_mean {q b C : ℝ} (hq : 0 < q) {o : Ope
     intro u
     dsimp only [f_real, h_ext, Function.comp_apply]
     rw [hf_cis u]
-    have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-      unfold CircleWord.strength; ring
+    have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+      unfold CircleWord.strength
+      rw [add_sub_cancel_left, div_mul_eq_div_div]
+      ring
     dsimp only [θ, ψ]
-    linear_combination (-2 * Complex.arg (-I * ((u : ℂ) - star o.z))) * hstr
+    linear_combination (Complex.arg (-I * ((u : ℂ) - star o.z))) * hstr
   -- Match `cis (θ u) = cis o.a.w ↔ u = 0` and `cis (θ u) = cis (o.a.v i) ↔ u = o.location i`
   have hcis_w_iff : ∀ u : ℝ, cis (θ u) = cis o.a.w ↔ u = 0 := by
     intro u

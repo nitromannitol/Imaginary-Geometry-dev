@@ -153,7 +153,7 @@ theorem exists_lifted_access {S : Window} {F f : ℂ→ℂ} {r : ℝ} (hr : 0<r)
     norm_pos_iff.1 ((by norm_num : (0:ℝ)<1/2).trans (hεg ⟨ball_subset_ball hse.le hw.2,hw.1⟩))
   obtain ⟨G,hG,he,hReal⟩ := extension_of_norm_limit hs (hd.mono hsub) h0
     (fun x hx=>hNorm x (ball_subset_ball hsr.le hx))
-  exact ⟨s,hs,hsr,G,hG,he,hReal,hg.mono hsub,hj.mono hsub⟩
+  exact ⟨s,hs,hsr,G,hG,he,hReal,hg.mono_left hsub,hj.mono hsub⟩
 
 end IGBlueprint.Lib.N27_5CommonAccess
 

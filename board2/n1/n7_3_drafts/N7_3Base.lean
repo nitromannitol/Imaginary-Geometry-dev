@@ -63,7 +63,7 @@ theorem isComp_H_diff_fillH {A : Set ℂ} (hAc : IsClosed A) (hAb : Bornology.Is
   have hz0_H : z0 ∈ QuantumZipper.H := by
     show 0 < z0.im; simp [z0]; linarith
   have hz0_not : z0 ∉ closure A := fun h => by
-    have hb := Metric.mem_ball_zero_iff.1 (hAR h)
+    have hb := mem_ball_zero_iff.1 (hAR h)
     have hn : ‖z0‖ = R + 1 := by
       simp [z0, abs_of_pos (by linarith : (0 : ℝ) < R + 1)]
     linarith
@@ -1346,7 +1346,7 @@ theorem reword_ok {k : ℝ} (hk : ordinary k) {s : Side} {w : Word}
       let e := Fin.castOrderIso (hlen s).symm
       unfold Word.cum; rw [← Equiv.sum_comp e.toEquiv]
       refine Finset.sum_eq_zero fun i _ => ?_
-      simp only [e, Fin.castOrderIso, RelIso.coe_fn_toEquiv, OrderIso.coe_mk, Fin.castIso_apply, abs_nonpos_iff]
+      simp only [e, RelIso.coe_fn_toEquiv, Fin.castOrderIso_apply, abs_nonpos_iff]
       have hni : i ∉ J₀ := by rw [hne]; exact Finset.notMem_empty _
       rw [if_neg (fun h => hni (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩))]
     linarith
@@ -1372,7 +1372,7 @@ theorem reword_ok {k : ℝ} (hk : ordinary k) {s : Side} {w : Word}
       have h1 : (a.reword w t).cum s 0 = ∑ i ∈ J₀, ((w.atSide s).get i).2 := by
         unfold Word.cum; rw [← Equiv.sum_comp e.toEquiv, Finset.sum_filter]
         refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [e, Fin.castOrderIso, RelIso.coe_fn_toEquiv, OrderIso.coe_mk, Fin.castIso_apply, abs_nonpos_iff]
+        simp only [e, RelIso.coe_fn_toEquiv, Fin.castOrderIso_apply, abs_nonpos_iff]
         rw [hcast_ρ s i]
       have h2 : w.cum s 0 = ∑ i ∈ I₀, ((w.atSide s).get i).2 := by
         unfold Word.cum; rw [Finset.sum_filter]
@@ -2024,10 +2024,21 @@ theorem measurable_connectX (s : Side) :
       · simp [infN]
       · intro T _ hne; simp [hne.symm]
       · intro hnot; exact (hnot (Finset.mem_powerset.2 (Finset.filter_subset _ _))).elim
+    have hmeas_inf' : ∀ {α : Type*} (T : Finset α) (hT : T.Nonempty) (f : α → Word → ℝ),
+        (∀ a ∈ T, Measurable (f a)) → Measurable fun w : Word => T.inf' hT (fun a => f a w) := by
+      intro α T hT f hf
+      induction hT using Finset.Nonempty.cons_induction with
+      | singleton a => simpa using hf a (Finset.mem_singleton_self a)
+      | cons a s ha hs ih =>
+        have heq : (fun w : Word => (Finset.cons a s ha).inf' (Finset.cons_nonempty ha) (fun b => f b w)) =
+            fun w => min (f a w) (s.inf' hs (fun b => f b w)) := by
+          funext w; exact Finset.inf'_cons hs
+        rw [heq]
+        exact (hf a (Finset.mem_cons_self a s)).min (ih fun b hb => hf b (Finset.mem_cons_of_mem hb))
     rw [hsum_eq]
     refine Finset.measurable_sum _ fun T _ => Measurable.ite (hfin_pow T) ?_ measurable_const
     split_ifs with hT
-    · exact Finset.measurable_inf' hT (fun i _ => hpos_i i)
+    · exact hmeas_inf' T hT (fun i w => match (w.atSide s)[i]? with | some p => p.1 | none => 0) (fun i _ => hpos_i i)
     · exact measurable_const
   have hlim : ∀ w : Word, Tendsto (fun N => infN N w) atTop (𝓝 (sInf (abs '' (w.sites s ∩ s.ray)))) := fun w => by
     refine tendsto_const_nhds.congr' (eventually_ge_atTop (w.atSide s).length |>.mono fun N hN => ?_)
@@ -2063,12 +2074,12 @@ theorem measurable_connectX (s : Side) :
           · simp [List.getElem?_eq_getElem hi, abs_mul, Side.abs_sign, abs_of_pos hp_pos]
       rw [hImg]
       refine le_antisymm ?_ ?_
-      · obtain ⟨i, hi, heq⟩ := Finset.exists_mem_eq_inf' hne fun i => ((w.atSide s).getD i (0, 0)).1
+      · obtain ⟨i, hi, heq⟩ := Finset.exists_mem_eq_inf' hne (fun i => match (w.atSide s)[i]? with | some p => p.1 | none => 0)
         rw [← heq]
         exact csInf_le (Finset.bddBelow _) (Finset.mem_coe.2 (Finset.mem_image_of_mem _ hi))
       · refine le_csInf (Finset.coe_nonempty.2 (hne.image _)) ?_
         rintro _ ⟨i, hi, rfl⟩
-        exact Finset.inf'_le (f := fun i => ((w.atSide s).getD i (0, 0)).1) hi
+        exact Finset.inf'_le (f := fun i => match (w.atSide s)[i]? with | some p => p.1 | none => 0) hi
     · have hE : abs '' (w.sites s ∩ s.ray) = ∅ := by
         ext r; simp only [mem_image, mem_inter_iff, mem_empty_iff_false, iff_false, not_exists, not_and]
         rintro x ⟨hxs, hxr⟩ _

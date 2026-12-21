@@ -845,9 +845,13 @@ theorem timeM_cutM_stopRadialCode {o : Opening} (hR : 0 < o.R) (hz : 8 * o.R < o
   have hpt_eq : ∀ u : unitInterval, cutPtM o u r' = cutPtM o u r := fun u => by
     unfold cutPtM
     rw [htime_eq]
-    have hle : ((T : ℝ) * (u : ℝ)).toNNReal ≤ T :=
-      Real.toNNReal_le_iff_le_coe.2 (mul_le_of_le_one_right T.coe_nonneg u.2.2)
-    rw [tipM_eq_of_W_eqOn hWc' hWc (fun s hs => hW_agree s (hs.trans hle))]
+    congr 1; funext n; congr 2
+    have hpos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
+    have hfl_le : (Nat.floor ((2 : ℝ) ^ n * (T : ℝ)) : ℝ) / (2 : ℝ) ^ n ≤ (T : ℝ) := by
+      rw [div_le_iff₀ hpos, mul_comm]; exact Nat.floor_le (mul_nonneg hpos.le T.2)
+    have hle : (((Nat.floor ((2 : ℝ) ^ n * (T : ℝ)) : ℝ) / (2 : ℝ) ^ n) * (u : ℝ)).toNNReal ≤ T :=
+      Real.toNNReal_le_iff_le_coe.2 ((mul_le_of_le_one_right (by positivity) u.2.2).trans hfl_le)
+    exact tipM_eq_of_W_eqOn hWc' hWc (fun s hs => hW_agree s (hs.trans hle))
   have hreg_iff : (r' ∈ CutRegSet o) ↔ (r ∈ CutRegSet o) := by
     simp [CutRegSet, hpt_eq]
   have hext_eq : cutExtPt o r' = cutExtPt o r := by

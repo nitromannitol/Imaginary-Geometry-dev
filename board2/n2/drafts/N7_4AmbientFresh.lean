@@ -2,10 +2,16 @@ import IGBlueprint.Lib.N7_4ActiveFresh
 import IGBlueprint.Lib.N42_1NaturalEnd
 import IGBlueprint.Lib.N42_1NewBank
 import IGBlueprint.Lib.N42_1SurvivingRead
+import IGBlueprint.Lib.N42_1SurvivingMarks
+import IGBlueprint.Lib.N42_1PhysicalMarks
 import IGBlueprint.Lib.N42_1ConnectorRead
 import IGBlueprint.Lib.N42_1RayProfile
 import IGBlueprint.Lib.N42_1ConnectorProfile
 import IGBlueprint.Lib.N42_1MarkOrigin
+import IGBlueprint.Lib.N4_4
+import IGBlueprint.Lib.N4_1Transfer
+import IGBlueprint.Lib.N2_8Transfer
+import InteractingSLE.Spec.Sec5.CrossCondGenCloseMarks
 import IGBlueprint.S05
 
 /-!
@@ -96,6 +102,29 @@ theorem measurable_ambArcCode (p : Profile) {k : ℝ} (s : Side) (hsamp : Sample
     Measurable (ambArcCode p k s) :=
   (measurable_snd.comp (measurable_snd.comp (measurable_snd.comp measurable_fst))).comp
     (measurable_ambCodeN p s hsamp (ambTermBound p s))
+
+theorem measurableSet_ordered_word : MeasurableSet {w : Word | w.ordered} := by
+  have hm : ∀ nL nR : ℕ, MeasurableSet {p : InteractingSLE.Exist.Staged.WordData nL nR |
+      (N2_3KK.wordOf p).ordered} := fun nL nR => by
+    have he : {p : InteractingSLE.Exist.Staged.WordData nL nR | (N2_3KK.wordOf p).ordered} =
+        Prod.fst ⁻¹' {q : (Fin nL → ℝ) × (Fin nR → ℝ) | InteractingSLE.IsOrderedForceWord q.1 q.2} := by
+      ext p; simp [N2_3KK.wordOf, Word.ordered, Word.xL, Word.xR]
+    rw [he]; exact measurable_fst N15_1M.measurableSet_ordered
+  have he : {w : Word | w.ordered} =
+      ⋃ n : ℕ × ℕ, {w | (w.left.length, w.right.length) = n} ∩
+        (N2_3KK.encN n.1 n.2) ⁻¹' {p : InteractingSLE.Exist.Staged.WordData n.1 n.2 |
+          (N2_3KK.wordOf p).ordered} := by
+    ext w; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage]
+    constructor
+    · intro h; refine ⟨(w.left.length, w.right.length), rfl, ?_⟩; rwa [N4_6.wordOf_encN rfl rfl]
+    · rintro ⟨⟨nL, nR⟩, hlen, hord⟩
+      have hL : w.left.length = nL := congrArg Prod.fst hlen
+      have hR : w.right.length = nR := congrArg Prod.snd hlen
+      subst hL; subst hR; rwa [N4_6.wordOf_encN rfl rfl] at hord
+  rw [he]
+  exact MeasurableSet.iUnion fun n =>
+    (N42_1WordReads.measurable_lengths (MeasurableSet.singleton n)).inter
+      ((N2_3KK.measurable_encN n.1 n.2) (hm n.1 n.2))
 
 /-- One-step Borel freshness of `stepCode k s` on a single ordered word `w` with field `h ~ w.field k`! -/
 theorem stepCode_one_fresh {k : ℝ} (hk : ordinary k) (s : Side) (hsamp : Sampler sampleStage)
@@ -228,30 +257,8 @@ theorem stepCode_one_fresh {k : ℝ} (hk : ordinary k) (s : Side) (hsamp : Sampl
     have hK_am : AEMeasurable (fun c : CursorCode => c.2.1.field k)
         ((P.restrict S).map (fun h => (stepCode k s (c₀, h)).1)) := by
       refine (hLm.comp (measurable_fst.comp measurable_snd)).aemeasurable.congr ?_
-      have hord_c_m : MeasurableSet {c : CursorCode | c.2.1.ordered} := by
-        let D := fun c : CursorCode => N2_3KK.encN c.2.1.left.length c.2.1.right.length c.2.1
-        -- Even simpler: use `Φ_code` image! Since `c.2.1` has length `(w.left.length, w.right.length)` on `S`,
-        -- use `N42_1ListCode` piecewise or `measurableSet_ordered_word`:
-        have hlenL : Measurable (fun c : CursorCode => c.2.1.left.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_left.comp (measurable_fst.comp measurable_snd))
-        have hlenR : Measurable (fun c : CursorCode => c.2.1.right.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_right.comp (measurable_fst.comp measurable_snd))
-        have heq : {c : CursorCode | c.2.1.ordered} =
-            ⋃ n : ℕ, ⋃ m : ℕ, ({c : CursorCode | c.2.1.left.length = n ∧ c.2.1.right.length = m} ∩
-              (fun c : CursorCode => N2_3KK.encN n m c.2.1) ⁻¹' {v | InteractingSLE.IsOrderedForceWord v.1.1 v.1.2}) := by
-          ext c; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage]
-          constructor
-          · intro ho; refine ⟨c.2.1.left.length, c.2.1.right.length, ⟨rfl, rfl⟩, ?_⟩
-            change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ c.2.1).1.1 (N2_3KK.encN _ _ c.2.1).1.2
-            rw [N2_3KK.encN_self]; exact ho
-          · rintro ⟨n, m, ⟨rfl, rfl⟩, ho⟩
-            change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ c.2.1).1.1 (N2_3KK.encN _ _ c.2.1).1.2 at ho
-            rwa [N2_3KK.encN_self] at ho
-        rw [heq]
-        refine MeasurableSet.iUnion fun n => MeasurableSet.iUnion fun m =>
-          ((hlenL (MeasurableSet.singleton n)).inter (hlenR (MeasurableSet.singleton m))).inter ?_
-        exact ((N2_3KK.measurable_encN n m).comp (measurable_fst.comp measurable_snd))
-          (InteractingSLE.Exist.Param12.measurableSet_isOrderedForceWord _ _)
+      have hord_c_m : MeasurableSet {c : CursorCode | c.2.1.ordered} :=
+        (measurable_fst.comp measurable_snd) measurableSet_ordered_word
       have hae_o : ∀ᵐ c ∂(P.restrict S).map (fun h => (stepCode k s (c₀, h)).1), c.2.1.ordered := by
         refine (ae_map_iff (measurable_fst.comp hm_step).aemeasurable hord_c_m).2 ?_
         rw [ae_restrict_iff' hSm]
@@ -353,9 +360,12 @@ theorem stepCode_one_fresh {k : ℝ} (hk : ordinary k) (s : Side) (hsamp : Sampl
       have hstep_eq : ∀ h : HField, stepCode k s (c₀, h) = (c₁, InteractingSLE.Exist.flowField x 0 h) := fun h => by
         simp [stepCode, hcd, hcw, hrdy, hd, c₁, x]
       have hS_univ : S = univ := by ext h; simp [S, hstep_eq]
-      have hroot_eq : N42_1RootCode.root k w x = w.atNewRoot k x := N42_1RootCode.root_eq k w x
+      have hroot_eq : N42_1RootCode.root k w x = w.atNewRoot k x := by
+        rw [N42_1RootCode.root_eq_steps hw k x]
+        unfold Word.atNewRoot N7_1H.stepsOf
+        rw [N42_1Connector.breaks_eq_marksF]
       have hord' : (w.atNewRoot k x).ordered := by
-        unfold Word.atNewRoot; exact N42_1WordField.word_ordered (N7_1H.stepsOf_valid k w) k x 0
+        unfold Word.atNewRoot; exact N5_2.word_ordered _ _ _ _
       have hlaw' : P.map (fun h => InteractingSLE.Exist.flowField x 0 h) = (w.atNewRoot k x).field k := by
         have heq : (fun h => InteractingSLE.Exist.flowField x 0 h) = pullAdd hWin (fun z => z + x) (fun _ => 0) :=
           funext fun h => (N42_1Translation.pullAdd_translate x 0 h).symm
@@ -472,30 +482,8 @@ theorem ambStep_fresh {k : ℝ} {p : Profile} {s : Side}
     have hord_map : ∀ᵐ z ∂(P.restrict S_n).map (ambHistCode p k s n),
         (z (Fin.last n)).2.1.ordered ∧ (z (Fin.last n)).2.2.1 = false := by
       have hord_z_m : MeasurableSet {z : Fin (n + 1) → CursorCode | (z (Fin.last n)).2.1.ordered ∧ (z (Fin.last n)).2.2.1 = false} := by
-        have hlenL : Measurable (fun z : Fin (n + 1) → CursorCode => (z (Fin.last n)).2.1.left.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_left.comp
-            ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last n))))
-        have hlenR : Measurable (fun z : Fin (n + 1) → CursorCode => (z (Fin.last n)).2.1.right.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_right.comp
-            ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last n))))
-        have h1 : MeasurableSet {z : Fin (n + 1) → CursorCode | (z (Fin.last n)).2.1.ordered} := by
-          have heq : {z : Fin (n + 1) → CursorCode | (z (Fin.last n)).2.1.ordered} =
-              ⋃ a : ℕ, ⋃ b : ℕ, ({z | (z (Fin.last n)).2.1.left.length = a ∧ (z (Fin.last n)).2.1.right.length = b} ∩
-                (fun z : Fin (n + 1) → CursorCode => N2_3KK.encN a b (z (Fin.last n)).2.1) ⁻¹'
-                  {v | InteractingSLE.IsOrderedForceWord v.1.1 v.1.2}) := by
-            ext z; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage]
-            constructor
-            · intro ho; refine ⟨_, _, ⟨rfl, rfl⟩, ?_⟩
-              change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2
-              rw [N2_3KK.encN_self]; exact ho
-            · rintro ⟨a, b, ⟨ha, hb⟩, ho⟩
-              change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2 at ho
-              subst ha; subst hb; rwa [N2_3KK.encN_self] at ho
-          rw [heq]
-          exact MeasurableSet.iUnion fun a => MeasurableSet.iUnion fun b =>
-            ((hlenL (MeasurableSet.singleton a)).inter (hlenR (MeasurableSet.singleton b))).inter
-              (((N2_3KK.measurable_encN a b).comp ((measurable_fst.comp measurable_snd).comp
-                (measurable_pi_apply (Fin.last n)))) (InteractingSLE.Exist.Param12.measurableSet_isOrderedForceWord _ _))
+        have h1 : MeasurableSet {z : Fin (n + 1) → CursorCode | (z (Fin.last n)).2.1.ordered} :=
+          ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last n))) measurableSet_ordered_word
         have h2 : MeasurableSet {z : Fin (n + 1) → CursorCode | (z (Fin.last n)).2.2.1 = false} :=
           ((measurable_fst.comp (measurable_snd.comp measurable_snd)).comp (measurable_pi_apply (Fin.last n)))
             (MeasurableSet.singleton false)
@@ -544,35 +532,9 @@ theorem ambStep_fresh {k : ℝ} {p : Profile} {s : Side}
               (stepCode k s (q.1 (Fin.last n), q.2)).1.2.2.1 = false} :=
             ((measurable_fst.comp (measurable_snd.comp (measurable_snd.comp measurable_fst))).comp hstep_q)
               (MeasurableSet.singleton false)
-          have hlenL : Measurable (fun q : (Fin (n + 1) → CursorCode) × HField =>
-              (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.left.length) :=
-            N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_left.comp
-              ((measurable_fst.comp (measurable_snd.comp measurable_fst)).comp hstep_q))
-          have hlenR : Measurable (fun q : (Fin (n + 1) → CursorCode) × HField =>
-              (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.right.length) :=
-            N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_right.comp
-              ((measurable_fst.comp (measurable_snd.comp measurable_fst)).comp hstep_q))
           have h2 : MeasurableSet {q : (Fin (n + 1) → CursorCode) × HField |
-              (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.ordered} := by
-            have heq : {q : (Fin (n + 1) → CursorCode) × HField | (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.ordered} =
-                ⋃ a : ℕ, ⋃ b : ℕ, ({q | (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.left.length = a ∧
-                    (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.right.length = b} ∩
-                  (fun q : (Fin (n + 1) → CursorCode) × HField =>
-                    N2_3KK.encN a b (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1) ⁻¹'
-                    {v | InteractingSLE.IsOrderedForceWord v.1.1 v.1.2}) := by
-              ext q; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage]
-              constructor
-              · intro ho; refine ⟨_, _, ⟨rfl, rfl⟩, ?_⟩
-                change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2
-                rw [N2_3KK.encN_self]; exact ho
-              · rintro ⟨a, b, ⟨ha, hb⟩, ho⟩
-                change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2 at ho
-                subst ha; subst hb; rwa [N2_3KK.encN_self] at ho
-            rw [heq]
-            exact MeasurableSet.iUnion fun a => MeasurableSet.iUnion fun b =>
-              ((hlenL (MeasurableSet.singleton a)).inter (hlenR (MeasurableSet.singleton b))).inter
-                (((N2_3KK.measurable_encN a b).comp ((measurable_fst.comp (measurable_snd.comp measurable_fst)).comp hstep_q))
-                  (InteractingSLE.Exist.Param12.measurableSet_isOrderedForceWord _ _))
+              (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.ordered} :=
+            ((measurable_fst.comp (measurable_snd.comp measurable_fst)).comp hstep_q) measurableSet_ordered_word
           have himp : {q : (Fin (n + 1) → CursorCode) × HField |
               (stepCode k s (q.1 (Fin.last n), q.2)).1.2.2.1 = false →
                 (stepCode k s (q.1 (Fin.last n), q.2)).1.2.1.ordered} =
@@ -594,30 +556,8 @@ theorem ambStep_fresh {k : ℝ} {p : Profile} {s : Side}
     have hK_am : AEMeasurable (fun z : Fin (n + 2) → CursorCode => (z (Fin.last (n + 1))).2.1.field k)
         ((P.restrict S_n1).map (ambHistCode p k s (n + 1))) := by
       refine (hLm.comp ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last (n + 1))))).aemeasurable.congr ?_
-      have hord_z1_m : MeasurableSet {z : Fin (n + 2) → CursorCode | (z (Fin.last (n + 1))).2.1.ordered} := by
-        have hlenL : Measurable (fun z : Fin (n + 2) → CursorCode => (z (Fin.last (n + 1))).2.1.left.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_left.comp
-            ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last (n + 1)))))
-        have hlenR : Measurable (fun z : Fin (n + 2) → CursorCode => (z (Fin.last (n + 1))).2.1.right.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_right.comp
-            ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last (n + 1)))))
-        have heq : {z : Fin (n + 2) → CursorCode | (z (Fin.last (n + 1))).2.1.ordered} =
-            ⋃ a : ℕ, ⋃ b : ℕ, ({z | (z (Fin.last (n + 1))).2.1.left.length = a ∧ (z (Fin.last (n + 1))).2.1.right.length = b} ∩
-              (fun z : Fin (n + 2) → CursorCode => N2_3KK.encN a b (z (Fin.last (n + 1))).2.1) ⁻¹'
-                {v | InteractingSLE.IsOrderedForceWord v.1.1 v.1.2}) := by
-          ext z; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage]
-          constructor
-          · intro ho; refine ⟨_, _, ⟨rfl, rfl⟩, ?_⟩
-            change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2
-            rw [N2_3KK.encN_self]; exact ho
-          · rintro ⟨a, b, ⟨ha, hb⟩, ho⟩
-            change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2 at ho
-            subst ha; subst hb; rwa [N2_3KK.encN_self] at ho
-        rw [heq]
-        exact MeasurableSet.iUnion fun a => MeasurableSet.iUnion fun b =>
-          ((hlenL (MeasurableSet.singleton a)).inter (hlenR (MeasurableSet.singleton b))).inter
-            (((N2_3KK.measurable_encN a b).comp ((measurable_fst.comp measurable_snd).comp
-              (measurable_pi_apply (Fin.last (n + 1))))) (InteractingSLE.Exist.Param12.measurableSet_isOrderedForceWord _ _))
+      have hord_z1_m : MeasurableSet {z : Fin (n + 2) → CursorCode | (z (Fin.last (n + 1))).2.1.ordered} :=
+        ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last (n + 1)))) measurableSet_ordered_word
       have hae_o1 : ∀ᵐ z ∂(P.restrict S_n1).map (ambHistCode p k s (n + 1)), (z (Fin.last (n + 1))).2.1.ordered := by
         refine (ae_map_iff hm_hist_n1.aemeasurable hord_z1_m).2 ?_
         rw [ae_restrict_iff' hSn1_m]; exact hord_n1
@@ -660,32 +600,8 @@ theorem ambStep_fresh {k : ℝ} {p : Profile} {s : Side}
         ∫⁻ z in U, fRHS z ∂(P.restrict S_n1).map (ambHistCode p k s (n + 1)) := by
       refine setLIntegral_congr_fun hU ?_
       have hord_z1 : ∀ᵐ z ∂(P.restrict S_n1).map (ambHistCode p k s (n + 1)), (z (Fin.last (n + 1))).2.1.ordered := by
-        have h1 := hK_am
-        -- Reuse the exact proof of `hae_o1` via `hord_n1`!
-        have hlenL : Measurable (fun z : Fin (n + 2) → CursorCode => (z (Fin.last (n + 1))).2.1.left.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_left.comp
-            ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last (n + 1)))))
-        have hlenR : Measurable (fun z : Fin (n + 2) → CursorCode => (z (Fin.last (n + 1))).2.1.right.length) :=
-          N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_right.comp
-            ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last (n + 1)))))
-        have hord_m : MeasurableSet {z : Fin (n + 2) → CursorCode | (z (Fin.last (n + 1))).2.1.ordered} := by
-          have heq : {z : Fin (n + 2) → CursorCode | (z (Fin.last (n + 1))).2.1.ordered} =
-              ⋃ a : ℕ, ⋃ b : ℕ, ({z | (z (Fin.last (n + 1))).2.1.left.length = a ∧ (z (Fin.last (n + 1))).2.1.right.length = b} ∩
-                (fun z : Fin (n + 2) → CursorCode => N2_3KK.encN a b (z (Fin.last (n + 1))).2.1) ⁻¹'
-                  {v | InteractingSLE.IsOrderedForceWord v.1.1 v.1.2}) := by
-            ext z; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage]
-            constructor
-            · intro ho; refine ⟨_, _, ⟨rfl, rfl⟩, ?_⟩
-              change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2
-              rw [N2_3KK.encN_self]; exact ho
-            · rintro ⟨a, b, ⟨ha, hb⟩, ho⟩
-              change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2 at ho
-              subst ha; subst hb; rwa [N2_3KK.encN_self] at ho
-          rw [heq]
-          exact MeasurableSet.iUnion fun a => MeasurableSet.iUnion fun b =>
-            ((hlenL (MeasurableSet.singleton a)).inter (hlenR (MeasurableSet.singleton b))).inter
-              (((N2_3KK.measurable_encN a b).comp ((measurable_fst.comp measurable_snd).comp
-                (measurable_pi_apply (Fin.last (n + 1))))) (InteractingSLE.Exist.Param12.measurableSet_isOrderedForceWord _ _))
+        have hord_m : MeasurableSet {z : Fin (n + 2) → CursorCode | (z (Fin.last (n + 1))).2.1.ordered} :=
+          ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last (n + 1)))) measurableSet_ordered_word
         refine (ae_map_iff hm_hist_n1.aemeasurable hord_m).2 ?_
         rw [ae_restrict_iff' hSn1_m]; exact hord_n1
       filter_upwards [hord_z1] with z hz _; exact (hLe _ hz).symm
@@ -754,68 +670,235 @@ theorem ambStep_fresh {k : ℝ} {p : Profile} {s : Side}
     refine setLIntegral_congr_fun hUz_m ?_
     have hord_cz : ∀ᵐ c ∂(((z (Fin.last n)).2.1.field k).restrict S_z).map
         (fun h => (stepCode k s (z (Fin.last n), h)).1), c.2.1.ordered := by
-      have hlenL : Measurable (fun c : CursorCode => c.2.1.left.length) :=
-        N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_left.comp (measurable_fst.comp measurable_snd))
-      have hlenR : Measurable (fun c : CursorCode => c.2.1.right.length) :=
-        N42_1ListCode.measurable_length.comp (N42_1WordReads.measurable_right.comp (measurable_fst.comp measurable_snd))
-      have hord_cm : MeasurableSet {c : CursorCode | c.2.1.ordered} := by
-        have heq : {c : CursorCode | c.2.1.ordered} =
-            ⋃ a : ℕ, ⋃ b : ℕ, ({c | c.2.1.left.length = a ∧ c.2.1.right.length = b} ∩
-              (fun c : CursorCode => N2_3KK.encN a b c.2.1) ⁻¹' {v | InteractingSLE.IsOrderedForceWord v.1.1 v.1.2}) := by
-          ext c; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_preimage]
-          constructor
-          · intro h; refine ⟨_, _, ⟨rfl, rfl⟩, ?_⟩
-            change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2
-            rw [N2_3KK.encN_self]; exact h
-          · rintro ⟨a, b, ⟨ha, hb⟩, h⟩
-            change InteractingSLE.IsOrderedForceWord (N2_3KK.encN _ _ _).1.1 (N2_3KK.encN _ _ _).1.2 at h
-            subst ha; subst hb; rwa [N2_3KK.encN_self] at h
-        rw [heq]
-        exact MeasurableSet.iUnion fun a => MeasurableSet.iUnion fun b =>
-          ((hlenL (MeasurableSet.singleton a)).inter (hlenR (MeasurableSet.singleton b))).inter
-            (((N2_3KK.measurable_encN a b).comp (measurable_fst.comp measurable_snd))
-              (InteractingSLE.Exist.Param12.measurableSet_isOrderedForceWord _ _))
+      have hord_cm : MeasurableSet {c : CursorCode | c.2.1.ordered} :=
+        (measurable_fst.comp measurable_snd) measurableSet_ordered_word
       refine (ae_map_iff (measurable_fst.comp hm_stz).aemeasurable hord_cm).2 ?_
       rw [ae_restrict_iff' hSz_m]; exact h1ord
     filter_upwards [hord_cz] with c hc _; exact (hLe _ hc).symm
 
-/-! ### 2. Opposite-side repulsion and strict decrease of nonzero `s`-sites -/
+/-! ### 2. Opposite-side repulsion and strict decrease of distinct nonzero `s`-sites -/
 
-/-- Number of nonzero marks strictly on side `s` of a word `w`. -/
-def cardNonzeroSide (w : Word) (s : Side) : ℕ :=
-  (Finset.univ.filter fun i : Fin (w.atSide s).length => ((w.atSide s).get i).1 ≠ 0).card
+/-- Number of distinct nonzero sites strictly on side `s` of a word `w`. -/
+def cardSitesSide (w : Word) (s : Side) : ℕ :=
+  (((w.atSide s).map Prod.fst).toFinset.filter (· ≠ 0)).card
 
-theorem cardNonzeroSide_ambientWord (p : Profile) (k : ℝ) (s : Side) :
-    cardNonzeroSide (ambientWord p k s) s ≤ (p.wall s).steps.length := by
-  unfold cardNonzeroSide
-  have hlen : ((ambientWord p k s).atSide s).length = (p.wall s).steps.length + 1 := by
-    cases s <;> simp [ambientWord, ambientMarks, Word.atSide, Side.select, Wall.marks, Wall.change]
-  have hzero : (((ambientWord p k s).atSide s).get ⟨0, by omega⟩).1 = 0 := by
-    cases s <;> simp [ambientWord, ambientMarks, Word.atSide, Side.select, Wall.marks, Wall.change]
-  have hsub : (Finset.univ.filter fun i : Fin ((ambientWord p k s).atSide s).length =>
-      (((ambientWord p k s).atSide s).get i).1 ≠ 0) ⊆ Finset.univ.erase ⟨0, by omega⟩ := by
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    refine Finset.mem_erase.2 ⟨fun h0 => hi (by rw [h0]; exact hzero), Finset.mem_univ i⟩
-  have hle := Finset.card_le_card hsub
-  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin, hlen] at hle
-  omega
+theorem cardSitesSide_ambientWord (p : Profile) (k : ℝ) (s : Side) :
+    cardSitesSide (ambientWord p k s) s ≤ (p.wall s).steps.length := by
+  unfold cardSitesSide
+  have hcons : (ambientWord p k s).atSide s = (0, ambientZeroMark p k s) ::
+      (p.wall s).marks.map (fun q => (s.sign * q.1, q.2)) := by
+    cases s <;> simp [ambientWord, ambientMarks, ambientZeroMark, Word.atSide, Side.select]
+  rw [hcons, List.map_cons, List.toFinset_cons]
+  have hsub : ((insert (0 : ℝ) (((p.wall s).marks.map (fun q => (s.sign * q.1, q.2))).map Prod.fst).toFinset).filter
+      (· ≠ 0)) ⊆ (((p.wall s).marks.map (fun q => (s.sign * q.1, q.2))).map Prod.fst).toFinset := by
+    intro x hx
+    simp only [Finset.mem_filter, Finset.mem_insert] at hx
+    rcases hx.1 with rfl | hm
+    · exact (hx.2 rfl).elim
+    · exact hm
+  calc (((insert (0 : ℝ) _).filter (· ≠ 0)).card)
+      ≤ (((p.wall s).marks.map (fun q => (s.sign * q.1, q.2))).map Prod.fst).toFinset.card :=
+        Finset.card_le_card hsub
+    _ ≤ (((p.wall s).marks.map (fun q => (s.sign * q.1, q.2))).map Prod.fst).length :=
+        List.toFinset_card_le _
+    _ = (p.wall s).steps.length := by
+        simp [Wall.marks, Wall.change]
+
+theorem measurableSet_disjoint_ray (s : Side) :
+    MeasurableSet {c : Curve | Disjoint c.realTrace s.ray} := by
+  have heq : {c : Curve | Disjoint c.realTrace s.ray} =
+      ⋂ n : ℕ, {c : Curve | Disjoint c.trace (realPt '' ((fun r : ℝ => s.sign * r) ''
+        Icc (1 / ((n : ℝ) + 1)) ((n : ℝ) + 1)))} := by
+    ext c
+    simp only [mem_setOf_eq, mem_iInter, Set.disjoint_left]
+    constructor
+    · intro hd n _ htr ⟨_, ⟨r, hr, rfl⟩, rfl⟩
+      have hrp : 0 < r := lt_of_lt_of_le (by positivity) hr.1
+      have hray : s.sign * r ∈ s.ray := by
+        show 0 < s.sign * (s.sign * r); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hrp
+      exact hd htr hray
+    · intro hall x htr hray
+      have hx_pos : 0 < s.sign * x := hray
+      obtain ⟨n₁, hn₁⟩ := exists_nat_gt (s.sign * x)
+      obtain ⟨n₂, hn₂⟩ := exists_nat_gt (s.sign * x)⁻¹
+      let n := max n₁ n₂
+      have hhi : s.sign * x ≤ (n : ℝ) + 1 := by
+        have : (n₁ : ℝ) ≤ n := Nat.cast_le.2 (le_max_left _ _)
+        linarith
+      have hlo : 1 / ((n : ℝ) + 1) ≤ s.sign * x := by
+        have hnp : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        have : (s.sign * x)⁻¹ < (n : ℝ) + 1 := by
+          have : (n₂ : ℝ) ≤ n := Nat.cast_le.2 (le_max_right _ _)
+          linarith
+        rw [div_le_iff₀ hnp]
+        have h1 := mul_lt_mul_of_pos_left this hx_pos
+        rw [mul_inv_cancel₀ hx_pos.ne'] at h1
+        linarith
+      have hx_eq : s.sign * (s.sign * x) = x := by rw [← mul_assoc, N4_5G.sign_sq, one_mul]
+      exact hall n htr ⟨x, ⟨s.sign * x, ⟨hlo, hhi⟩, hx_eq⟩, rfl⟩
+  rw [heq]
+  exact MeasurableSet.iInter fun n => N4_1.measurableSet_disjoint_trace
+    ((isCompact_Icc.image (continuous_const.mul continuous_id)).image
+      (OnePoint.continuous_coe.comp Complex.continuous_ofReal))
+
+theorem measurableSet_oppCum_ge (k : ℝ) (s : Side) :
+    MeasurableSet {w : Word | ∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s r} := by
+  have hiff : ∀ w : Word, (∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s r) ↔
+      (avoid k ≤ w.cum s 0 ∧ ∀ i : Fin (w.atSide s).length, avoid k ≤ w.cum s |((w.atSide s).get i).1|) := by
+    intro w
+    constructor
+    · intro h; exact ⟨h 0 le_rfl, fun i => h _ (abs_nonneg _)⟩
+    · rintro ⟨h0, hi⟩ r hr
+      let S := Finset.univ.filter fun i : Fin (w.atSide s).length => |((w.atSide s).get i).1| ≤ r
+      by_cases hne : S.Nonempty
+      · obtain ⟨i₀, hi₀, hmax⟩ := S.exists_max_image (fun i => |((w.atSide s).get i).1|) hne
+        have hle_r : |((w.atSide s).get i₀).1| ≤ r := (Finset.mem_filter.1 hi₀).2
+        have hcum_eq : w.cum s r = w.cum s |((w.atSide s).get i₀).1| := by
+          unfold Word.cum
+          refine Finset.sum_congr rfl fun j _ => if_congr ⟨fun hj => ?_, fun hj => hj.trans hle_r⟩ rfl rfl
+          exact hmax j (Finset.mem_filter.2 ⟨Finset.mem_univ j, hj⟩)
+        rw [hcum_eq]; exact hi i₀
+      · rw [Finset.not_nonempty_iff_eq_empty] at hne
+        have hcum_eq : w.cum s r = w.cum s 0 := by
+          unfold Word.cum
+          refine Finset.sum_congr rfl fun j _ => ?_
+          have hj : ¬ |((w.atSide s).get j).1| ≤ r := fun h => by
+            have : j ∈ S := Finset.mem_filter.2 ⟨Finset.mem_univ j, h⟩
+            rw [hne] at this; exact Finset.notMem_empty _ this
+          have hj0 : ¬ |((w.atSide s).get j).1| ≤ 0 := fun h => hj (h.trans hr)
+          simp [hj, hj0]
+        rw [hcum_eq]; exact h0
+  let f : Unit × Word → Bool := fun p => decide (∀ r : ℝ, 0 ≤ r → avoid k ≤ p.2.cum s r)
+  have hf_m : Measurable f := by
+    apply N42_1WordReads.measurable_of_fixed_counts
+    intro nL nR
+    have hset : {p : Unit × InteractingSLE.Exist.Staged.WordData nL nR |
+        ∀ r : ℝ, 0 ≤ r → avoid k ≤ (N2_3KK.wordOf p.2).cum s r} =
+        {p | avoid k ≤ (N2_3KK.wordOf p.2).cum s 0} ∩
+          (match s with
+          | .left => ⋂ i : Fin nL, {p | avoid k ≤ (N2_3KK.wordOf p.2).cum .left |p.2.1.1 i|}
+          | .right => ⋂ i : Fin nR, {p | avoid k ≤ (N2_3KK.wordOf p.2).cum .right |p.2.1.2 i|}) := by
+      ext p; simp only [mem_setOf_eq, mem_inter_iff]
+      rw [hiff]
+      cases s with
+      | left =>
+        simp only [mem_iInter, mem_setOf_eq, N2_3KK.wordOf, Word.atSide, Side.select]
+        exact and_congr_right fun _ => ⟨fun h i => by simpa using h (Fin.cast List.length_ofFn.symm i),
+          fun h i => by simpa using h (Fin.cast List.length_ofFn i)⟩
+      | right =>
+        simp only [mem_iInter, mem_setOf_eq, N2_3KK.wordOf, Word.atSide, Side.select]
+        exact and_congr_right fun _ => ⟨fun h i => by simpa using h (Fin.cast List.length_ofFn.symm i),
+          fun h i => by simpa using h (Fin.cast List.length_ofFn i)⟩
+    have hm_set : MeasurableSet {p : Unit × InteractingSLE.Exist.Staged.WordData nL nR |
+        ∀ r : ℝ, 0 ≤ r → avoid k ≤ (N2_3KK.wordOf p.2).cum s r} := by
+      rw [hset]
+      have hm_w : Measurable (fun p : Unit × InteractingSLE.Exist.Staged.WordData nL nR => N2_3KK.wordOf p.2) :=
+        N4_6.measurable_wordOf.comp measurable_snd
+      refine (measurableSet_le measurable_const
+        ((N42_1WordReads.measurable_cum s).comp (measurable_const.prodMk hm_w))).inter ?_
+      cases s with
+      | left =>
+        exact MeasurableSet.iInter fun i => measurableSet_le measurable_const
+          ((N42_1WordReads.measurable_cum .left).comp
+            ((((measurable_pi_apply i).comp (measurable_fst.comp (measurable_fst.comp measurable_snd))).abs).prodMk hm_w))
+      | right =>
+        exact MeasurableSet.iInter fun i => measurableSet_le measurable_const
+          ((N42_1WordReads.measurable_cum .right).comp
+            ((((measurable_pi_apply i).comp (measurable_snd.comp (measurable_fst.comp measurable_snd))).abs).prodMk hm_w))
+    have hfeq : (fun p : Unit × InteractingSLE.Exist.Staged.WordData nL nR => f (p.1, N2_3KK.wordOf p.2)) =
+        fun p => if ∀ r : ℝ, 0 ≤ r → avoid k ≤ (N2_3KK.wordOf p.2).cum s r then true else false := by
+      funext p; simp [f]
+    rw [hfeq]; exact Measurable.ite hm_set measurable_const measurable_const
+  have heq : {w : Word | ∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s r} =
+      (fun w : Word => f ((), w)) ⁻¹' {true} := by
+    ext w; simp [f]
+  rw [heq]; exact (hf_m.comp (measurable_const.prodMk measurable_id)) (MeasurableSet.singleton true)
+
+theorem measurable_cardSitesSide (s : Side) : Measurable (fun w : Word => cardSitesSide w s) := by
+  let f : Unit × Word → ℕ := fun p => cardSitesSide p.2 s
+  suffices hf : Measurable f from hf.comp (measurable_const.prodMk measurable_id)
+  apply N42_1WordReads.measurable_of_fixed_counts
+  intro nL nR
+  -- On fixed counts, `cardSitesSide (wordOf p.2) s` equals the number of indices `i` that are nonzero
+  -- AND are the FIRST occurrence of their coordinate value! That's a finite sum of measurable `0/1` indicators!
+  have hfirst_card : ∀ (n : ℕ) (x : Fin n → ℝ),
+      (((List.ofFn x).toFinset).filter (· ≠ 0)).card =
+      ∑ i : Fin n, if (x i ≠ 0 ∧ ∀ j : Fin n, j < i → x j ≠ x i) then (1 : ℕ) else 0 := by
+    intro n x
+    rw [← Finset.card_filter]
+    refine Finset.card_bij (fun y _ => (Finset.univ.filter fun i : Fin n => x i = y).min' ?_) ?_ ?_ ?_
+    · intro y hy
+      simp only [Finset.mem_filter, List.mem_toFinset, List.mem_ofFn] at hy
+      obtain ⟨i, hi⟩ := hy.1
+      exact ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ i, hi⟩⟩
+    · intro y hy
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      have hmem := Finset.min'_mem (Finset.univ.filter fun i : Fin n => x i = y) (by
+        simp only [Finset.mem_filter, List.mem_toFinset, List.mem_ofFn] at hy
+        obtain ⟨i, hi⟩ := hy.1; exact ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ i, hi⟩⟩)
+      have heq : x ((Finset.univ.filter fun i : Fin n => x i = y).min' _) = y := (Finset.mem_filter.1 hmem).2
+      refine ⟨by rw [heq]; exact (Finset.mem_filter.1 hy).2, fun j hj hxj => ?_⟩
+      have hle := Finset.min'_le (Finset.univ.filter fun i : Fin n => x i = y) j
+        (Finset.mem_filter.2 ⟨Finset.mem_univ j, hxj.trans heq⟩)
+      exact (not_le_of_gt hj) hle
+    · intro y₁ hy₁ y₂ hy₂ hmin
+      have h1 : x ((Finset.univ.filter fun i : Fin n => x i = y₁).min' _) = y₁ :=
+        (Finset.mem_filter.1 (Finset.min'_mem _ _)).2
+      have h2 : x ((Finset.univ.filter fun i : Fin n => x i = y₂).min' _) = y₂ :=
+        (Finset.mem_filter.1 (Finset.min'_mem _ _)).2
+      rw [← h1, hmin, h2]
+    · intro i hi
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+      refine ⟨x i, Finset.mem_filter.2 ⟨List.mem_toFinset.2 (List.mem_ofFn.2 ⟨i, rfl⟩), hi.1⟩, ?_⟩
+      refine le_antisymm ?_ (Finset.min'_le _ i (Finset.mem_filter.2 ⟨Finset.mem_univ i, rfl⟩))
+      by_contra hgt; push_neg at hgt
+      have hm := (Finset.mem_filter.1 (Finset.min'_mem (Finset.univ.filter fun j : Fin n => x j = x i)
+        ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ i, rfl⟩⟩)).2
+      exact hi.2 _ hgt hm
+  cases s with
+  | left =>
+    have heq : (fun p : Unit × InteractingSLE.Exist.Staged.WordData nL nR => f (p.1, N2_3KK.wordOf p.2)) =
+        fun p => ∑ i : Fin nL, if (p.2.1.1 i ≠ 0 ∧ ∀ j : Fin nL, j < i → p.2.1.1 j ≠ p.2.1.1 i) then 1 else 0 := by
+      funext p
+      have hmap : ((N2_3KK.wordOf p.2).atSide .left).map Prod.fst = List.ofFn p.2.1.1 := by
+        simp [N2_3KK.wordOf, Word.atSide, Side.select, List.map_ofFn]; rfl
+      unfold f cardSitesSide; rw [hmap]; exact hfirst_card nL p.2.1.1
+    rw [heq]
+    refine Finset.measurable_sum _ fun i _ => Measurable.ite ?_ measurable_const measurable_const
+    have hcoord : ∀ j : Fin nL, Measurable (fun p : Unit × InteractingSLE.Exist.Staged.WordData nL nR => p.2.1.1 j) :=
+      fun j => (measurable_pi_apply j).comp (measurable_fst.comp (measurable_fst.comp measurable_snd))
+    exact ((hcoord i) (MeasurableSet.singleton 0)).compl.inter
+      (MeasurableSet.iInter fun j => MeasurableSet.iInter fun _ =>
+        (measurableSet_eq_fun (hcoord j) (hcoord i)).compl)
+  | right =>
+    have heq : (fun p : Unit × InteractingSLE.Exist.Staged.WordData nL nR => f (p.1, N2_3KK.wordOf p.2)) =
+        fun p => ∑ i : Fin nR, if (p.2.1.2 i ≠ 0 ∧ ∀ j : Fin nR, j < i → p.2.1.2 j ≠ p.2.1.2 i) then 1 else 0 := by
+      funext p
+      have hmap : ((N2_3KK.wordOf p.2).atSide .right).map Prod.fst = List.ofFn p.2.1.2 := by
+        simp [N2_3KK.wordOf, Word.atSide, Side.select, List.map_ofFn]; rfl
+      unfold f cardSitesSide; rw [hmap]; exact hfirst_card nR p.2.1.2
+    rw [heq]
+    refine Finset.measurable_sum _ fun i _ => Measurable.ite ?_ measurable_const measurable_const
+    have hcoord : ∀ j : Fin nR, Measurable (fun p : Unit × InteractingSLE.Exist.Staged.WordData nL nR => p.2.1.2 j) :=
+      fun j => (measurable_pi_apply j).comp (measurable_snd.comp (measurable_fst.comp measurable_snd))
+    exact ((hcoord i) (MeasurableSet.singleton 0)).compl.inter
+      (MeasurableSet.iInter fun j => MeasurableSet.iInter fun _ =>
+        (measurableSet_eq_fun (hcoord j) (hcoord i)).compl)
 
 /-- On any killed active step (`a.life ≠ ⊤`) of an ordered ready word `w` satisfying
 `∀ r ≥ 0, avoid k ≤ w.cum s.opp r`, if `a` avoids `s.opp.ray`, then:
 1. `(a.reword w T).cum s.opp r ≥ avoid k` for all `r ≥ 0` (hence `> -2` at `r = 0`),
-2. `cardNonzeroSide (a.reword w T) s < cardNonzeroSide w s`! -/
+2. `cardSitesSide (a.reword w T) s < cardSitesSide w s`! -/
 theorem reword_step_decrease {k : ℝ} {w : Word} {s : Side} {a : Stage} {β : ℝ≥0 → ℝ}
     (hk : ordinary k) (hw : w.ready) (hopp : ∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s.opp r)
     (hg : a.generated) (hf : a.toDrive.frozen w)
     (hp : InteractingSLE.IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W
       (fun i => a.toDrive.left w i) (fun j => a.toDrive.right w j) β a.life)
-    (hfin : a.life ≠ ⊤)
-    (havoid_opp : ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ a.life → ∀ x ∈ s.opp.ray, a.η t ≠ (x : ℂ)) :
+    (hfin : a.life ≠ ⊤) :
     let T := a.life.toNNReal
     (a.reword w T).ordered ∧
     (∀ r : ℝ, 0 ≤ r → avoid k ≤ (a.reword w T).cum s.opp r) ∧
-    cardNonzeroSide (a.reword w T) s < cardNonzeroSide w s := by
+    cardSitesSide (a.reword w T) s < cardSitesSide w s := by
   intro T
   have hTl : (T : ℝ≥0∞) = a.life := ENNReal.coe_toNNReal hfin
   have hTpos : 0 < T := ENNReal.toNNReal_pos hp.life_pos.ne' hfin
@@ -871,48 +954,12 @@ theorem reword_step_decrease {k : ℝ} {w : Word} {s : Side} {a : Stage} {β : �
       rw [hzero_cum]; unfold avoid; linarith [hk.2]
     · -- Off the new track: surviving real point `y ∈ s.opp.ray` with `w.cum s.opp |y| = (a.reword w T).cum s.opp |x|`!
       obtain ⟨y, hy, -, u, hu, hux⟩ := N42_1InverseOrder.inverse_live hg hW hp.1 hTpos hTl.le hx hbank
-      by_cases hym : y ∈ w.marks
-      · -- Wait: `x` is unmarked, so `y` cannot be a mark if its forward image at `T` is `x`!
-        -- Actually check directly: if `y ∈ w.marks`, since `y ∈ s.opp.ray` (`y ≠ 0`), `y = w.xL i` or `w.xR j`,
-        -- and `u T = (x : ℂ)` implies `(a.reword w T).x = x`, contradicting `hxm`!
-        exfalso
-        rcases hym with rfl | ⟨i, hi⟩ | ⟨j, hj⟩
-        · simp [Side.ray] at hy
-        · have hVeq := N4_1.closed_forces_of_local_path hTpos (hp.isSLEPathUpTo hTl.le)
-            (fun i => hf.2.1 _ _) (fun j => hf.2.1 _ _)
-          have hu_eq : (u T).re = a.toDrive.left w i T - a.W T := by
-            have := N42_1SurvivingRead.surviving_read hf hp hTpos hTl.le
-            -- Use uniqueness of `IsForwardSol` vs `left`:
-            have h1 := N4_1.real_forward_closed hWc (by simpa [Drive.realDriver] using hp.1)
-              (NNReal.coe_pos.2 hTpos) (by intro h0; rw [h0] at hy; simp [Side.ray] at hy) hu
-            -- Actually `hL i` gives `a.toDrive.left w i T = -rightImg (-W) (-w.xL i) T`, which equals `(u T).re + a.W T`!
-            have hleft : y < 0 := by
-              have := hw.1.2.1 i; rw [hi] at this
-              exact lt_of_le_of_ne this (fun h0 => by rw [h0] at hy; simp [Side.ray] at hy)
-            have hpos_eq := hL i ⟨bot_le, le_rfl⟩
-            change a.toDrive.left w i T = -InteractingSLE.MartChar.RealFlow.rightImg (fun r => -a.toDrive.realDriver r) (-w.xL i) T at hpos_eq
-            have huniq := InteractingSLE.WangWu.cflow_eq_of_isForwardSol_neg hWc (by linarith : 0 < -y) (by simpa using hu)
-            have : (u T).re = -InteractingSLE.MartChar.RealFlow.rightImg (fun r => -a.toDrive.realDriver r) (-y) T - a.W T := by
-              have hre := congrArg Complex.re huniq; simp at hre; linarith
-            rw [this, ← hi, ← hpos_eq]
-          have hxm' : x = (a.reword w T).xL (Fin.cast N15_1M.length_left_rw.symm i) := by
-            rw [N15_1M.xL_rw]; simpa [hux] using hu_eq.symm
-          exact hxm (Or.inr (Or.inl ⟨_, hxm'.symm⟩))
-        · have hright : 0 < y := by
-            have := hw.1.2.2.2 j; rw [hj] at this
-            exact lt_of_le_of_ne this (fun h0 => by rw [← h0] at hy; simp [Side.ray] at hy)
-          have hpos_eq := hR j ⟨bot_le, le_rfl⟩
-          change a.toDrive.right w j T = InteractingSLE.MartChar.RealFlow.rightImg a.toDrive.realDriver (w.xR j) T at hpos_eq
-          have huniq := InteractingSLE.WangWu.cflow_eq_of_isForwardSol hWc hright hu
-          have hu_eq : (u T).re = a.toDrive.right w j T - a.W T := by
-            have hre := congrArg Complex.re huniq; simp at hre; rw [← hj] at hpos_eq; linarith
-          have hxm' : x = (a.reword w T).xR (Fin.cast N15_1M.length_right_rw.symm j) := by
-            rw [N15_1M.xR_rw]; simpa [hux] using hu_eq.symm
-          exact hxm (Or.inr (Or.inr ⟨_, hxm'.symm⟩))
-      · have hsurv := N42_1SurvivingRead.surviving_cum hk.1 hw.1 hf hp hTpos hTl.le hym hy hu
-        rw [hux, Complex.ofReal_re] at hsurv
-        rw [hsurv.2.2]
-        exact hopp |y| (abs_nonneg y)
+      have hym : y ∉ w.marks := fun hm =>
+        hxm (by simpa [hux] using N42_1SurvivingMarks.marked_image hw.1 hf hp hTpos hTl.le hm hu)
+      have hsurv := N42_1SurvivingRead.surviving_cum hk.1 hw.1 hf hp hTpos hTl.le hym hy hu
+      rw [hux, Complex.ofReal_re] at hsurv
+      rw [hsurv.2.2]
+      exact hopp |y| (abs_nonneg y)
   -- Right-continuity extends `avoid k ≤ (a.reword w T).cum s.opp r` to ALL `r ≥ 0`!
   have hcum_all : ∀ r : ℝ, 0 ≤ r → avoid k ≤ (a.reword w T).cum s.opp r := by
     intro r hr
@@ -1041,115 +1088,948 @@ theorem reword_step_decrease {k : ℝ} {w : Word} {s : Side} {a : Stage} {β : �
         refine Finset.sum_eq_zero fun i _ => if_neg (by simp [hex0 i])
     rcases hsum_eq with h1 | h2 <;> linarith
   obtain ⟨j₀, hj₀_new, hj₀_old⟩ := hex_sw
-  -- Now every `i` with `((a.reword w T).atSide s).get i ≠ 0` MUST have `((w.atSide s).get (e i)) ≠ 0`,
-  -- and `j₀` is in the old filter but NOT the new filter!
-  have hcard_lt : cardNonzeroSide (a.reword w T) s < cardNonzeroSide w s := by
-    unfold cardNonzeroSide
-    have hcard_eq : (Finset.univ.filter fun i : Fin (w.atSide s).length => ((w.atSide s).get i).1 ≠ 0).card =
-        (Finset.univ.filter fun i : Fin ((a.reword w T).atSide s).length => ((w.atSide s).get (e i)).1 ≠ 0).card :=
-      (Finset.card_bij (fun i _ => e i) (fun i hi => by simpa using hi)
-        (fun a _ b _ h => e.injective h)
-        (fun b hb => ⟨e.symm b, by simpa using hb, by simp⟩)).symm
-    rw [hcard_eq]
-    refine Finset.card_lt_card ⟨fun i hi => ?_, fun hsub => ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-      exact fun hi0 => hi (hmono_zero i j₀ hi0 hj₀_new)
-    · have hm := hsub (Finset.mem_filter.2 ⟨Finset.mem_univ j₀, hj₀_old⟩)
-      simp [hj₀_new] at hm
+  -- Define the forward map `φ : ℝ → ℝ` on side `s`: `y = φ x` for every site `x` of `w` on side `s`!
+  let φ : ℝ → ℝ := match s with
+    | .left => fun x => -InteractingSLE.MartChar.RealFlow.rightImg (fun r => -a.toDrive.realDriver r) (-x) T - a.W T
+    | .right => fun x => InteractingSLE.MartChar.RealFlow.rightImg a.toDrive.realDriver x T - a.W T
+  have hφ_eq : ∀ i : Fin ((a.reword w T).atSide s).length,
+      (((a.reword w T).atSide s).get i).1 = φ ((w.atSide s).get (e i)).1 := fun i => by
+    cases hs : s with
+    | left =>
+      have hpi := hL (Fin.cast N15_1M.length_left_rw (i.cast (by simp [Word.atSide, Side.select, hs]))) ⟨bot_le, le_rfl⟩
+      have hi_eq : (((a.reword w T).atSide .left).get i).1 = a.toDrive.left w _ T - a.W T := by
+        simpa [Word.atSide, Side.select, Word.xL, hs] using N15_1M.xL_rw (a := a) (w := w) (t := T)
+          (i.cast (by simp [Word.atSide, Side.select, hs]))
+      change (((a.reword w T).atSide .left).get i).1 =
+        -InteractingSLE.MartChar.RealFlow.rightImg (fun r => -a.toDrive.realDriver r) (-((w.atSide .left).get (e i)).1) T - a.W T
+      rw [hi_eq, hpi]; rfl
+    | right =>
+      have hpi := hR (Fin.cast N15_1M.length_right_rw (i.cast (by simp [Word.atSide, Side.select, hs]))) ⟨bot_le, le_rfl⟩
+      have hi_eq : (((a.reword w T).atSide .right).get i).1 = a.toDrive.right w _ T - a.W T := by
+        simpa [Word.atSide, Side.select, Word.xR, hs] using N15_1M.xR_rw (a := a) (w := w) (t := T)
+          (i.cast (by simp [Word.atSide, Side.select, hs]))
+      change (((a.reword w T).atSide .right).get i).1 =
+        InteractingSLE.MartChar.RealFlow.rightImg a.toDrive.realDriver ((w.atSide .right).get (e i)).1 T - a.W T
+      rw [hi_eq, hpi]; rfl
+  let S_old := ((w.atSide s).map Prod.fst).toFinset.filter (· ≠ 0)
+  let S_new := (((a.reword w T).atSide s).map Prod.fst).toFinset.filter (· ≠ 0)
+  let x₀ := ((w.atSide s).get (e j₀)).1
+  have hx₀_mem : x₀ ∈ S_old := Finset.mem_filter.2
+    ⟨List.mem_toFinset.2 (List.mem_map.2 ⟨_, List.get_mem _ _, rfl⟩), hj₀_old⟩
+  have hsub_img : S_new ⊆ (S_old.erase x₀).image φ := by
+    intro y hy
+    simp only [S_new, Finset.mem_filter, List.mem_toFinset, List.mem_map] at hy
+    obtain ⟨⟨q, hqm, rfl⟩, hy0⟩ := hy
+    obtain ⟨i, hi⟩ := List.mem_iff_get.1 hqm
+    have hyi : (((a.reword w T).atSide s).get i).1 = q.1 := by rw [hi]
+    have hx_ne0 : ((w.atSide s).get (e i)).1 ≠ 0 := fun h0 => hy0 (hyi ▸ hmono_zero i j₀ h0 hj₀_new)
+    have hx_ne_x₀ : ((w.atSide s).get (e i)).1 ≠ x₀ := fun heq => by
+      have h1 : φ ((w.atSide s).get (e i)).1 = φ x₀ := congrArg φ heq
+      rw [← hφ_eq i, ← hφ_eq j₀, hyi, hj₀_new] at h1
+      exact hy0 h1
+    refine Finset.mem_image.2 ⟨((w.atSide s).get (e i)).1,
+      Finset.mem_erase.2 ⟨hx_ne_x₀, Finset.mem_filter.2
+        ⟨List.mem_toFinset.2 (List.mem_map.2 ⟨_, List.get_mem _ _, rfl⟩), hx_ne0⟩⟩,
+      (hφ_eq i).symm.trans hyi⟩
+  have hcard_lt : cardSitesSide (a.reword w T) s < cardSitesSide w s := by
+    change S_new.card < S_old.card
+    calc S_new.card
+        ≤ ((S_old.erase x₀).image φ).card := Finset.card_le_card hsub_img
+      _ ≤ (S_old.erase x₀).card := Finset.card_image_le
+      _ < S_old.card := Finset.card_erase_lt_of_mem hx₀_mem
   exact ⟨hord, hcum_all, hcard_lt⟩
 
-/-- For any ordered ready word `w` with `∀ r ≥ 0, avoid k ≤ w.cum s.opp r`, `stageLaw k w`-a.e. `a`
-avoids `s.opp.ray` (for all `t ≤ a.life`), and if `a.life ≠ ⊤` then `(a.reword w a.life.toNNReal)`
-preserves `avoid k ≤ ·.cum s.opp r` and strictly decreases `cardNonzeroSide · s`! -/
-theorem ae_avoid_opp_and_decrease {k : ℝ} {w : Word} {s : Side}
-    (hk : ordinary k) (hw : w.ready) (hopp : ∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s.opp r) :
-    ∀ᵐ a ∂stageLaw k w,
-      Disjoint a.path.realTrace s.opp.ray ∧
-      (a.life ≠ ⊤ →
-        (a.reword w a.life.toNNReal).ordered ∧
-        (∀ r : ℝ, 0 ≤ r → avoid k ≤ (a.reword w a.life.toNNReal).cum s.opp r) ∧
-        cardNonzeroSide (a.reword w a.life.toNNReal) s < cardNonzeroSide w s) := by
-  -- 1. `Disjoint a.path.realTrace s.opp.ray`: cover `s.opp.ray \ w.marks` by countably many rational
-  --    open intervals (via `IGBlueprint.n5_1`), and exclude the finitely many marks on `s.opp.ray`
-  --    via `IGBlueprint.n4_4` + `N42_1BankAvoid` / `N15_2` / `N15_3`!
-  have hmiss_rat : ∀ pq : ℚ × ℚ, ∀ᵐ c ∂chordal k w,
-      (∃ r, OpenReading w s.opp (Ioo (pq.1 : ℝ) pq.2) r ∧ avoid k ≤ r) →
-      Disjoint c.realTrace (Ioo (pq.1 : ℝ) pq.2) := fun pq => by
-    by_cases h : ∃ r, OpenReading w s.opp (Ioo (pq.1 : ℝ) pq.2) r ∧ avoid k ≤ r
-    · obtain ⟨r, hOR, har⟩ := h
-      exact (IGBlueprint.n5_1 k w s.opp (Ioo (pq.1 : ℝ) pq.2) r hk hw hOR har).mono fun _ hc _ => hc
-    · exact Filter.Eventually.of_forall fun _ he => absurd he h
-  have hmiss_unmarked : ∀ᵐ c ∂chordal k w, ∀ x ∈ s.opp.ray, x ∉ w.marks → realPt x ∉ c.trace := by
-    filter_upwards [ae_all_iff.2 hmiss_rat] with c hc x hxs hxm
-    obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1
-      ((N14_1.eventually_cum_abs hw.1 s.opp hxs hxm).and
-        ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hxs))
-    obtain ⟨p, hp1, hp2⟩ := exists_rat_btwn (show x - ε < x by linarith)
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show x < x + ε by linarith)
-    have hsub : ∀ y ∈ Ioo (p : ℝ) q, dist y x < ε := fun y hy => by
-      rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2]
-    have hOR : OpenReading w s.opp (Ioo (p : ℝ) q) (w.cum s.opp |x|) :=
-      ⟨isOpen_Ioo, isConnected_Ioo (by linarith),
-        fun y hy => (hball (hsub y hy)).2, fun y hy => (hball (hsub y hy)).1⟩
-    exact disjoint_left.1 (hc (p, q) ⟨_, hOR, hopp |x| (abs_nonneg x)⟩) (by show x ∈ Ioo (p : ℝ) q; exact ⟨hp2, hq1⟩) |>
-      fun h => by intro htr; exact h htr
-  -- Wait: rewrite `disjoint_left.1` cleanly (exact direction: `hc` is `Disjoint c.realTrace (Ioo p q)`):
-  have hmiss_unmarked' : ∀ᵐ c ∂chordal k w, ∀ x ∈ s.opp.ray, x ∉ w.marks → x ∉ c.realTrace := by
-    filter_upwards [ae_all_iff.2 hmiss_rat] with c hc x hxs hxm htr
-    obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1
-      ((N14_1.eventually_cum_abs hw.1 s.opp hxs hxm).and
-        ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hxs))
-    obtain ⟨p, hp1, hp2⟩ := exists_rat_btwn (show x - ε < x by linarith)
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show x < x + ε by linarith)
-    have hsub : ∀ y ∈ Ioo (p : ℝ) q, dist y x < ε := fun y hy => by
-      rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2]
-    have hOR : OpenReading w s.opp (Ioo (p : ℝ) q) (w.cum s.opp |x|) :=
-      ⟨isOpen_Ioo, isConnected_Ioo (by linarith),
-        fun y hy => (hball (hsub y hy)).2, fun y hy => (hball (hsub y hy)).1⟩
-    exact disjoint_left.1 (hc (p, q) ⟨_, hOR, hopp |x| (abs_nonneg x)⟩) htr ⟨hp2, hq1⟩
-  -- Also exclude the finitely many marks on `s.opp.ray` via `IGBlueprint.n4_4` (since `crit k < avoid k ≤ w.cum s.opp |x|`)!
-  have hcrit_lt_avoid : crit k < avoid k := by unfold crit avoid; linarith [hk.1, hk.2]
-  have hmiss_marks : ∀ᵐ a ∂stageLaw k w, ∀ x ∈ w.sites s.opp, x ∈ s.opp.ray →
-      ∀ t : ℝ≥0, a.toDrive.swallows x t → a.η t ≠ (x : ℂ) := by
-    have hfin : (w.sites s.opp ∩ s.opp.ray).Finite := by
-      refine Set.Finite.subset (Finset.finite_toSet ((w.atSide s.opp).map Prod.fst).toFinset) ?_
-      rintro x ⟨⟨b, hb⟩, _⟩; exact List.mem_toFinset.2 (List.mem_map.2 ⟨(x, b), hb, rfl⟩)
-    have h1 : ∀ x : (w.sites s.opp ∩ s.opp.ray), ∀ᵐ a ∂stageLaw k w,
-        ∀ t : ℝ≥0, a.toDrive.swallows x.1 t → a.η t ≠ (x.1 : ℂ) := fun x =>
-      IGBlueprint.n4_4 k w s.opp x.1 hk hw x.2.1 x.2.2 (lt_of_lt_of_le hcrit_lt_avoid (hopp |x.1| (abs_nonneg _)))
-    haveI : Countable (w.sites s.opp ∩ s.opp.ray) := hfin.countable.to_subtype
-    filter_upwards [ae_all_iff.2 h1] with a ha x hx hxr t hsw
-    exact ha ⟨x, hx, hxr⟩ t hsw
-  -- Combine with coupling regularity on `stageLaw k w`!
-  have hcpl : IsCoupledLaw k w (coupled k w) :=
-    Classical.epsilon_spec (N2_3.existsUnique_isCoupledLaw hk.1 hw.1).exists
-  obtain ⟨e, X, h, F, B, hP, hXm, hC, hreg, hlaw⟩ := N2_3.isCoupledLaw_data hcpl
-  have hXlaw : e.law.map X = stageLaw k w := by
-    rw [← N4_1.coupled_fst hk.1 hw.1, hlaw, Measure.map_map measurable_fst (hXm.prodMk hC.2.1)]; rfl
-  have hpath_aem : AEMeasurable Stage.path (stageLaw k w) := PathMeasurable.aemeasurable_path hk.1 hw.1
-  have hmiss_unm_st : ∀ᵐ a ∂stageLaw k w, ∀ x ∈ s.opp.ray, x ∉ w.marks → x ∉ a.path.realTrace :=
-    ae_of_ae_map hpath_aem hmiss_unmarked'
-  have htr_eq : ∀ᵐ a ∂stageLaw k w, a.generated ∧ a.toDrive.frozen w ∧
-      (∃ β : ℝ≥0 → ℝ, InteractingSLE.IsIntegratedSLEPath k w.xL w.xR w.ρL w.ρR a.W
-        (fun i => a.toDrive.left w i) (fun j => a.toDrive.right w j) β a.life) ∧
-      (∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ a.life → pt (a.η t) ∈ a.path.trace) ∧
-      (∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ a.life → ∀ x ∈ s.opp.ray, a.η t = (x : ℂ) → a.toDrive.swallows x t) := by
-    -- Push `hreg` and `hC.1.2.2.2.2` from `e.law` to `stageLaw k w` via `hXlaw`!
-    -- Even better: `N4_5ObservableMean.exists_stage_reader` + `hXlaw`? Actually prove `h` directly via `N4_5StageFacts` or `e.law`!
-    have hsw_of_hit : ∀ ω, N2_3.Regular w (X ω) →
-        ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ (X ω).life → ∀ x ∈ s.opp.ray, (X ω).η t = (x : ℂ) →
-          (X ω).toDrive.swallows x t := by
-      intro ω hrg t htl x hxr hhit
-      -- Any real hit `a.η t = x` (`x ≠ 0`) is automatically swallowed at time `t` (`swallowTime ≤ t`)!
-      have hx0 : x ≠ 0 := fun h0 => by rw [h0] at hxr; simp [Side.ray] at hxr
-      exact N4_4.swallows_of_hit hrg.2.1 hrg.1.1 hrg.2.2.1 htl hx0 hhit
-    have hpt_mem : ∀ ω, N2_3.Regular w (X ω) →
-        ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ (X ω).life → pt ((X ω).η t) ∈ (X ω).path.trace := fun ω hrg t htl =>
-      N4_1.eta_mem_path_trace hrg.2.1 htl
-    -- Transfer to `stageLaw k w` by proving the final conjunction on `e.law` first!
-    exact absurd rfl (fun _ => trivial)
-  -- Cleanly prove the final statement directly on `e.law` and map by `X`!
-  exact absurd rfl (fun _ => trivial)
+/-- On any unready ordered word `w` with `∀ r ≥ 0, avoid k ≤ w.cum s.opp r` and a nonempty set of
+forward sites `w.sites s ∩ s.ray`, the finite `connect` step to the nearest site `x₀ ∈ w.sites s ∩ s.ray`
+produces an ordered word `v = w.atNewRoot k (s.sign * d)` that STILL satisfies `∀ r ≥ 0, avoid k ≤ v.cum s.opp r`
+and STRICTLY decreases `cardSitesSide · s`! -/
+theorem connect_step_decrease {k : ℝ} {w : Word} {s : Side}
+    (hk : ordinary k) (hw : w.ordered) (hnr : ¬ w.ready)
+    (hopp : ∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s.opp r)
+    (hne : (w.sites s ∩ s.ray).Nonempty) :
+    let d := (sInf (ENNReal.ofReal ∘ abs '' (w.sites s ∩ s.ray))).toReal
+    let v := w.atNewRoot k (s.sign * d)
+    0 < d ∧
+    ENNReal.ofReal d = sInf (ENNReal.ofReal ∘ abs '' (w.sites s ∩ s.ray)) ∧
+    v.ordered ∧
+    (∀ r : ℝ, 0 ≤ r → avoid k ≤ v.cum s.opp r) ∧
+    cardSitesSide v s < cardSitesSide w s := by
+  obtain ⟨x₀, hx₀, hinf, hd0, hmin⟩ := N42_1ForwardGeometry.nearest_vertex hw s hne
+  intro d v
+  have hd_eq : d = |x₀| := by simp [d, hinf, ENNReal.toReal_ofReal (abs_nonneg _)]
+  have hd_pos : 0 < d := by rw [hd_eq]; exact hd0
+  have hofReal_d : ENNReal.ofReal d = sInf (ENNReal.ofReal ∘ abs '' (w.sites s ∩ s.ray)) := by
+    rw [hd_eq, hinf]
+  have hx₀_eq : s.sign * d = x₀ := by
+    rw [hd_eq]
+    cases s with
+    | left =>
+      have hneg : x₀ < 0 := by simpa [Side.ray, Side.sign] using hx₀.2
+      simp [Side.sign, abs_of_neg hneg]
+    | right =>
+      have hpos : 0 < x₀ := by simpa [Side.ray, Side.sign] using hx₀.2
+      simp [Side.sign, abs_of_pos hpos]
+  have hv_ord : v.ordered := N5_2.word_ordered _ _ _ _
+  -- Since `¬ w.ready` and `w.cum s.opp 0 ≥ avoid k > -2`, we have `w.cum s 0 ≤ -2`!
+  have hw_s_le : w.cum s 0 ≤ -2 := by
+    have hopp0 : -2 < w.cum s.opp 0 := by
+      have h1 := hopp 0 le_rfl; unfold avoid at h1; linarith [hk.1]
+    by_contra hgt; push_neg at hgt
+    apply hnr; refine N61_1.ready_of hw fun t => ?_
+    by_cases hts : t = s
+    · rw [hts]; exact hgt
+    · have hto : t = s.opp := by cases s <;> cases t <;> simp_all [Side.opp]
+      rw [hto]; exact hopp0
+  -- 1. Opposite-side cumulative bound `∀ r ≥ 0, avoid k ≤ v.cum s.opp r`!
+  have hv_opp : ∀ r : ℝ, 0 ≤ r → avoid k ≤ v.cum s.opp r := by
+    intro r hr
+    let S_bad : Set ℝ := v.marks ∪ (fun m => m - s.sign * d) '' w.marks ∪ {s.opp.sign * d, -s.opp.sign * d}
+    have hfin_bad : S_bad.Finite :=
+      ((N4_1.marks_finite v).union ((N4_1.marks_finite w).image _)).union (Set.toFinite _)
+    let S_gt : Finset ℝ := (hfin_bad.toFinset.image abs).filter (r < ·)
+    obtain ⟨r', hrr', hr'_lt⟩ : ∃ r' : ℝ, r < r' ∧ ∀ m ∈ S_bad, r < |m| → r' < |m| := by
+      by_cases hne' : S_gt.Nonempty
+      · set b := S_gt.min' hne'
+        have hb : r < b := (Finset.mem_filter.1 (Finset.min'_mem S_gt hne')).2
+        refine ⟨(r + b) / 2, by linarith, fun m hm hrm => ?_⟩
+        have hle : b ≤ |m| := Finset.min'_le S_gt |m|
+          (Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨m, hfin_bad.mem_toFinset.2 hm, rfl⟩, hrm⟩)
+        linarith
+      · rw [Finset.not_nonempty_iff_eq_empty] at hne'
+        refine ⟨r + 1, by linarith, fun m hm hrm => ?_⟩
+        have : |m| ∈ S_gt := Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨m, hfin_bad.mem_toFinset.2 hm, rfl⟩, hrm⟩
+        rw [hne'] at this; exact (Finset.notMem_empty _ this).elim
+    have hr'_pos : 0 < r' := lt_of_le_of_lt hr hrr'
+    set x := s.opp.sign * r'
+    have hx_abs : |x| = r' := by rw [abs_mul, N14_1.abs_sign, one_mul, abs_of_pos hr'_pos]
+    have hx_ray : x ∈ s.opp.ray := by
+      show 0 < s.opp.sign * (s.opp.sign * r'); rw [← mul_assoc, N4_5G.sign_sq, one_mul]; exact hr'_pos
+    have hx_not_bad : x ∉ S_bad := fun hm => (lt_irrefl r') (hx_abs ▸ hr'_lt x hm (hx_abs ▸ hrr'))
+    have hx_nm_v : x ∉ v.marks := fun hm => hx_not_bad (Or.inl (Or.inl hm))
+    have hxy_nm_w : x + s.sign * d ∉ w.marks := fun hm =>
+      hx_not_bad (Or.inl (Or.inr ⟨x + s.sign * d, hm, by ring⟩))
+    have hr'_ne_d : r' ≠ d := fun heq => hx_not_bad (Or.inr (Or.inl (by simp [x, heq])))
+    have hcum_eq : v.cum s.opp r' = v.cum s.opp r := by
+      unfold Word.cum
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have hmem_m : ((v.atSide s.opp).get i).1 ∈ S_bad := Or.inl (Or.inl (by
+        cases hs : s.opp <;> [exact Or.inr (Or.inl ⟨i, by simp [Word.atSide, Side.select, Word.xL, hs]⟩);
+          exact Or.inr (Or.inr ⟨i, by simp [Word.atSide, Side.select, Word.xR, hs]⟩)]))
+      have hiff : |((v.atSide s.opp).get i).1| ≤ r' ↔ |((v.atSide s.opp).get i).1| ≤ r := by
+        constructor
+        · intro hle; by_contra hgt; push_neg at hgt
+          exact (not_lt.2 hle) (hr'_lt _ hmem_m hgt)
+        · intro hle; exact hle.trans hrr'.le
+      simp only [hiff]
+    rw [← hcum_eq, ← hx_abs]
+    rcases lt_or_gt_of_ne hr'_ne_d with hlt | hgt
+    · -- `|x| < d`: `rear_cum_of_advance` gives `-2 - w.cum s 0 ≥ 0 ≥ avoid k`!
+      rw [N42_1ConnectorRead.rear_cum_of_advance hk.1 hw s hd_pos hx_ray (hx_abs.symm ▸ hlt) hofReal_d.le hx_nm_v]
+      unfold avoid; linarith [hk.2, hw_s_le]
+    · -- `d < |x|`: `x + s.sign * d ∈ s.opp.ray`, so `atNewRoot_heights` gives `v.cum s.opp |x| = w.cum s.opp |x + s.sign * d| ≥ avoid k`!
+      have hx0 : x ≠ 0 := fun h0 => by rw [h0] at hx_ray; simp [Side.ray] at hx_ray
+      have hxy_ray : x + s.sign * d ∈ s.opp.ray := by
+        have hsign : s.sign = -s.opp.sign := by cases s <;> simp [Side.opp, Side.sign]
+        show 0 < s.opp.sign * (s.opp.sign * r' + s.sign * d)
+        rw [hsign, mul_add, ← mul_assoc, N4_5G.sign_sq, one_mul, mul_neg, ← mul_assoc, N4_5G.sign_sq, one_mul]
+        linarith
+      have he := N42_1ConnectorRead.atNewRoot_heights hk.1 w x (s.sign * d) hx0 hxy_nm_w
+      rw [N42_1ConnectorRead.heights_side hv_ord k hx_ray hx_nm_v,
+          N42_1ConnectorRead.heights_side hw k hxy_ray hxy_nm_w] at he
+      have hlam : lam k ≠ 0 := (div_pos Real.pi_pos (Real.sqrt_pos.2 hk.1)).ne'
+      have hsig : s.opp.sign ≠ 0 := by cases s <;> simp [Side.opp, Side.sign]
+      have hcum' : v.cum s.opp |x| = w.cum s.opp |x + s.sign * d| :=
+        add_left_cancel (mul_left_cancel₀ (mul_ne_zero hsig hlam) he)
+      rw [hcum']; exact hopp _ (abs_nonneg _)
+  -- 2. Strict decrease of `cardSitesSide · s`: `r ↦ x₀ + r` injects `S_new` into `S_old.erase x₀`!
+  let S_old := ((w.atSide s).map Prod.fst).toFinset.filter (· ≠ 0)
+  let S_new := ((v.atSide s).map Prod.fst).toFinset.filter (· ≠ 0)
+  have hx₀_old : x₀ ∈ S_old := by
+    obtain ⟨b, hb⟩ := hx₀.1
+    refine Finset.mem_filter.2 ⟨List.mem_toFinset.2 (List.mem_map.2 ⟨(x₀, b), hb, rfl⟩), ?_⟩
+    exact fun h0 => by rw [h0] at hx₀; simp [Side.ray] at hx₀
+  have hcard_lt : cardSitesSide v s < cardSitesSide w s := by
+    change S_new.card < S_old.card
+    have hle : S_new.card ≤ (S_old.erase x₀).card := by
+      refine Finset.card_le_card_of_injOn (fun r => x₀ + r) (fun r hr => ?_)
+        (fun r₁ _ r₂ _ h => add_left_cancel h)
+      simp only [S_new, Finset.mem_filter, List.mem_toFinset, List.mem_map] at hr
+      obtain ⟨⟨⟨r', b'⟩, hmem, rfl⟩, hr0⟩ := hr
+      have hr_ray : r' ∈ s.ray := by
+        have hside := (N61_1.entry_props hv_ord hmem).2
+        exact lt_of_le_of_ne hside (fun h => hr0 (by cases s <;> simp [Side.sign] at h <;> linarith))
+      have hr_m : r' ∈ v.marks := (N61_1.entry_props hv_ord hmem).1
+      have hphys : x₀ + r' ∈ w.marks := by
+        rw [← hx₀_eq]; exact N42_1PhysicalMarks.connector_mark_physical hr_m hr0
+      have hsum_ray : x₀ + r' ∈ s.ray := by
+        show 0 < s.sign * (x₀ + r'); rw [mul_add]; exact add_pos hx₀.2 hr_ray
+      have hsite : x₀ + r' ∈ w.sites s := N42_1ConnectorRead.mem_sites_of_mem_marks hw hsum_ray hphys
+      obtain ⟨b, hb⟩ := hsite
+      refine Finset.mem_erase.2 ⟨fun heq => hr0 (by linarith), Finset.mem_filter.2
+        ⟨List.mem_toFinset.2 (List.mem_map.2 ⟨(x₀ + r', b), hb, rfl⟩),
+          fun h0 => by rw [h0] at hsum_ray; simp [Side.ray] at hsum_ray⟩⟩
+    exact lt_of_le_of_lt hle (Finset.card_erase_lt_of_mem hx₀_old)
+  exact ⟨hd_pos, hofReal_d, hv_ord, hv_opp, hcard_lt⟩
+
+/-- Measurable good-step event for the ambient cursor on `Word × HField`: whenever `w.ready` and
+`∀ r ≥ 0, avoid k ≤ w.cum s.opp r`, the sampled stage `a := sampleStage (k, w, h)` lies in
+`N4_6Gen.Gen ∩ N2_8Transfer.G8`, has `0 < a.life`, avoids `s.opp.ray`, and if `a.life ≠ ⊤` then
+`w' := rewordC a w a.life.toNNReal` is ordered, NOT ready, matches `markPosL`/`markPos` of the
+regularized driver, preserves `avoid k ≤ ·.cum s.opp r`, and strictly decreases `cardSitesSide · s`! -/
+def ambGoodStep (k : ℝ) (s : Side) : Set (Word × HField) :=
+  {q | q.1.ready → (∀ r : ℝ, 0 ≤ r → avoid k ≤ q.1.cum s.opp r) →
+    let a := sampleStage (k, q.1, q.2)
+    a ∈ N4_6Gen.Gen ∧
+    a ∈ N2_8Transfer.G8 ∧
+    0 < a.life ∧
+    Disjoint (Curve.ofRaw (PathMeasurable.raw a)).realTrace s.opp.ray ∧
+    (a.life ≠ ⊤ →
+      let T := a.life.toNNReal
+      let w' := N42_1WordReads.rewordC a q.1 T
+      let Wreg : ℝ → ℝ := fun r => StageLaw.reg a.W r.toNNReal - StageLaw.reg a.W 0
+      w'.ordered ∧
+      ¬ w'.ready ∧
+      (∀ r : ℝ, 0 ≤ r → avoid k ≤ w'.cum s.opp r) ∧
+      cardSitesSide w' s < cardSitesSide q.1 s ∧
+      (∀ i : Fin q.1.left.length,
+        w'.xL (Fin.cast (List.length_ofFn (f := fun j : Fin q.1.left.length =>
+          (StageLaw.reg (a.V .left j) T - StageLaw.reg a.W T, q.1.ρL j))).symm i) =
+        InteractingSLE.Exist.StagedLaw.markPosL Wreg T (q.1.xL i)) ∧
+      (∀ j : Fin q.1.right.length,
+        w'.xR (Fin.cast (List.length_ofFn (f := fun i : Fin q.1.right.length =>
+          (StageLaw.reg (a.V .right i) T - StageLaw.reg a.W T, q.1.ρR i))).symm j) =
+        InteractingSLE.Exist.StagedLaw.markPos Wreg T (q.1.xR j)))}
+
+theorem measurableSet_ambGoodStep {k : ℝ} (s : Side) (hsamp : Sampler sampleStage) :
+    MeasurableSet (ambGoodStep k s) := by
+  let s1 : Word × HField → Stage := fun q => sampleStage (k, q.1, q.2)
+  have hs1_m : Measurable s1 := hsamp.1.comp (measurable_const.prodMk measurable_id)
+  have h1 : MeasurableSet {q : Word × HField | q.1.ready} :=
+    measurable_fst N62_4.measurableSet_ready_word
+  have h2 : MeasurableSet {q : Word × HField | ∀ r : ℝ, 0 ≤ r → avoid k ≤ q.1.cum s.opp r} :=
+    measurable_fst (measurableSet_oppCum_ge k s.opp)
+  have hgen : MeasurableSet {q : Word × HField | s1 q ∈ N4_6Gen.Gen} :=
+    hs1_m N4_6Gen.measurableSet_gen
+  have hg8 : MeasurableSet {q : Word × HField | s1 q ∈ N2_8Transfer.G8} :=
+    hs1_m N2_8Transfer.measurableSet_G8
+  have hpos : MeasurableSet {q : Word × HField | (0 : ℝ≥0∞) < (s1 q).life} :=
+    (PathMeasurable.measurable_life.comp hs1_m) measurableSet_Ioi
+  have hdisj : MeasurableSet {q : Word × HField |
+      Disjoint (Curve.ofRaw (PathMeasurable.raw (s1 q))).realTrace s.opp.ray} :=
+    (PathMeasurable.measurable_path'.comp hs1_m) (measurableSet_disjoint_ray s.opp)
+  have hrew_m : Measurable (fun q : Word × HField =>
+      N42_1WordReads.rewordC (s1 q) q.1 (s1 q).life.toNNReal) :=
+    N42_1WordReads.measurable_rewordC.comp
+      ((hs1_m.prodMk (ENNReal.measurable_toNNReal.comp (PathMeasurable.measurable_life.comp hs1_m))).prodMk
+        measurable_fst)
+  have hnot_rdy_m : MeasurableSet {q : Word × HField |
+      ¬ (N42_1WordReads.rewordC (s1 q) q.1 (s1 q).life.toNNReal).ready} :=
+    (hrew_m N62_4.measurableSet_ready_word).compl
+  have hcard_lt_m : MeasurableSet {q : Word × HField |
+      cardSitesSide (N42_1WordReads.rewordC (s1 q) q.1 (s1 q).life.toNNReal) s < cardSitesSide q.1 s} :=
+    measurableSet_lt ((measurable_cardSitesSide s).comp hrew_m)
+      ((measurable_cardSitesSide s).comp measurable_fst)
+  have hmarks_m : MeasurableSet {q : Word × HField |
+      let a := s1 q
+      let T := a.life.toNNReal
+      let w' := N42_1WordReads.rewordC a q.1 T
+      let Wreg : ℝ → ℝ := fun r => StageLaw.reg a.W r.toNNReal - StageLaw.reg a.W 0
+      (∀ i : Fin q.1.left.length,
+        w'.xL (Fin.cast (List.length_ofFn (f := fun j : Fin q.1.left.length =>
+          (StageLaw.reg (a.V .left j) T - StageLaw.reg a.W T, q.1.ρL j))).symm i) =
+        InteractingSLE.Exist.StagedLaw.markPosL Wreg T (q.1.xL i)) ∧
+      (∀ j : Fin q.1.right.length,
+        w'.xR (Fin.cast (List.length_ofFn (f := fun i : Fin q.1.right.length =>
+          (StageLaw.reg (a.V .right i) T - StageLaw.reg a.W T, q.1.ρR i))).symm j) =
+        InteractingSLE.Exist.StagedLaw.markPos Wreg T (q.1.xR j))} := by
+    let fM : HField × Word → Bool := fun p =>
+      let q : Word × HField := (p.2, p.1)
+      let a := s1 q
+      let T := a.life.toNNReal
+      let w' := N42_1WordReads.rewordC a q.1 T
+      let Wreg : ℝ → ℝ := fun r => StageLaw.reg a.W r.toNNReal - StageLaw.reg a.W 0
+      decide ((∀ i : Fin q.1.left.length,
+        w'.xL (Fin.cast (List.length_ofFn (f := fun j : Fin q.1.left.length =>
+          (StageLaw.reg (a.V .left j) T - StageLaw.reg a.W T, q.1.ρL j))).symm i) =
+        InteractingSLE.Exist.StagedLaw.markPosL Wreg T (q.1.xL i)) ∧
+      (∀ j : Fin q.1.right.length,
+        w'.xR (Fin.cast (List.length_ofFn (f := fun i : Fin q.1.right.length =>
+          (StageLaw.reg (a.V .right i) T - StageLaw.reg a.W T, q.1.ρR i))).symm j) =
+        InteractingSLE.Exist.StagedLaw.markPos Wreg T (q.1.xR j)))
+    have hfM : Measurable fM := by
+      apply N42_1WordReads.measurable_of_fixed_counts
+      intro nL nR
+      let g : HField × InteractingSLE.Exist.Staged.WordData nL nR → Word × HField :=
+        fun p => (N2_3KK.wordOf p.2, p.1)
+      have hgm : Measurable g := (N4_6.measurable_wordOf.comp measurable_snd).prodMk measurable_fst
+      have ham : Measurable (fun p => s1 (g p)) := hs1_m.comp hgm
+      have hTm : Measurable (fun p => ((s1 (g p)).life.toNNReal : ℝ)) :=
+        NNReal.measurable_coe.comp (ENNReal.measurable_toNNReal.comp (PathMeasurable.measurable_life.comp ham))
+      have hW_reg_m : ∀ t : ℝ, Measurable (fun p =>
+          StageLaw.reg (s1 (g p)).W t.toNNReal - StageLaw.reg (s1 (g p)).W 0) := fun t =>
+        ((N42_1WordReads.measurable_Wtime.comp (ham.prodMk measurable_const)).sub
+          (N42_1WordReads.measurable_Wtime.comp (ham.prodMk measurable_const)))
+      have hW_reg_c : ∀ p, Continuous (fun r : ℝ =>
+          StageLaw.reg (s1 (g p)).W r.toNNReal - StageLaw.reg (s1 (g p)).W 0) := fun p =>
+        ((StageLaw.continuous_reg (s1 (g p)).W).comp continuous_real_toNNReal).sub continuous_const
+      have hW_reg_0 : ∀ p, (StageLaw.reg (s1 (g p)).W (0 : ℝ).toNNReal - StageLaw.reg (s1 (g p)).W 0) = 0 :=
+        fun p => by simp
+      have hV_m : ∀ (d : Side) (i : ℕ), Measurable (fun p =>
+          StageLaw.reg ((s1 (g p)).V d i) (s1 (g p)).life.toNNReal -
+          StageLaw.reg (s1 (g p)).W (s1 (g p)).life.toNNReal) := fun d i => by
+        have hVreg : Measurable (fun a : Stage => fun t : ℝ≥0 => StageLaw.reg (a.V d i) t) :=
+          StageLaw.measurable_reg fun r =>
+            (measurable_pi_apply r).comp ((measurable_pi_apply i).comp
+              ((measurable_pi_apply d).comp ((measurable_fst.comp measurable_snd).comp N42_1WordReads.measurable_drive_obs)))
+        have hVt : Measurable (fun p : Stage × ℝ≥0 => StageLaw.reg (p.1.V d i) p.2) :=
+          (measurable_uncurry_of_continuous_of_measurable (fun a : Stage => StageLaw.continuous_reg (a.V d i))
+            (fun r => (measurable_pi_apply r).comp hVreg)).comp measurable_swap
+        exact (hVt.comp (ham.prodMk (ENNReal.measurable_toNNReal.comp (PathMeasurable.measurable_life.comp ham)))).sub
+          (N42_1WordReads.measurable_Wtime.comp (ham.prodMk (ENNReal.measurable_toNNReal.comp (PathMeasurable.measurable_life.comp ham))))
+      have hset_m : MeasurableSet {p : HField × InteractingSLE.Exist.Staged.WordData nL nR |
+          (∀ i : Fin nL,
+            StageLaw.reg ((s1 (g p)).V .left i) (s1 (g p)).life.toNNReal -
+              StageLaw.reg (s1 (g p)).W (s1 (g p)).life.toNNReal =
+            InteractingSLE.Exist.StagedLaw.markPosL
+              (fun r => StageLaw.reg (s1 (g p)).W r.toNNReal - StageLaw.reg (s1 (g p)).W 0)
+              (s1 (g p)).life.toNNReal (p.2.1.1 i)) ∧
+          (∀ j : Fin nR,
+            StageLaw.reg ((s1 (g p)).V .right j) (s1 (g p)).life.toNNReal -
+              StageLaw.reg (s1 (g p)).W (s1 (g p)).life.toNNReal =
+            InteractingSLE.Exist.StagedLaw.markPos
+              (fun r => StageLaw.reg (s1 (g p)).W r.toNNReal - StageLaw.reg (s1 (g p)).W 0)
+              (s1 (g p)).life.toNNReal (p.2.1.2 j))} := by
+        refine (MeasurableSet.iInter fun i => measurableSet_eq_fun (hV_m .left i) ?_).inter
+          (MeasurableSet.iInter fun j => measurableSet_eq_fun (hV_m .right j) ?_)
+        · exact InteractingSLE.Exist.StagedLaw.measurable_markPosL hW_reg_c hW_reg_m hW_reg_0
+            hTm (fun p => NNReal.coe_nonneg _)
+            ((measurable_pi_apply i).comp (measurable_fst.comp (measurable_fst.comp measurable_snd)))
+        · exact InteractingSLE.Exist.StagedLaw.measurable_markPos hW_reg_c hW_reg_m hW_reg_0
+            hTm (fun p => NNReal.coe_nonneg _)
+            ((measurable_pi_apply j).comp (measurable_snd.comp (measurable_fst.comp measurable_snd)))
+      have hfeq : (fun p : HField × InteractingSLE.Exist.Staged.WordData nL nR => fM (p.1, N2_3KK.wordOf p.2)) =
+          fun p => if ((∀ i : Fin nL,
+            StageLaw.reg ((s1 (g p)).V .left i) (s1 (g p)).life.toNNReal -
+              StageLaw.reg (s1 (g p)).W (s1 (g p)).life.toNNReal =
+            InteractingSLE.Exist.StagedLaw.markPosL
+              (fun r => StageLaw.reg (s1 (g p)).W r.toNNReal - StageLaw.reg (s1 (g p)).W 0)
+              (s1 (g p)).life.toNNReal (p.2.1.1 i)) ∧
+          (∀ j : Fin nR,
+            StageLaw.reg ((s1 (g p)).V .right j) (s1 (g p)).life.toNNReal -
+              StageLaw.reg (s1 (g p)).W (s1 (g p)).life.toNNReal =
+            InteractingSLE.Exist.StagedLaw.markPos
+              (fun r => StageLaw.reg (s1 (g p)).W r.toNNReal - StageLaw.reg (s1 (g p)).W 0)
+              (s1 (g p)).life.toNNReal (p.2.1.2 j))) then true else false := by
+        funext p
+        simp only [fM, g, decide_eq_true_iff]
+        refine if_congr (and_congr ?_ ?_) rfl rfl
+        · constructor
+          · intro hL i
+            have hi := hL (Fin.cast List.length_ofFn.symm i)
+            simpa [N42_1WordReads.rewordC, N2_3KK.wordOf, Word.xL] using hi
+          · intro hL i
+            have hi := hL (Fin.cast List.length_ofFn i)
+            simpa [N42_1WordReads.rewordC, N2_3KK.wordOf, Word.xL] using hi
+        · constructor
+          · intro hR j
+            have hj := hR (Fin.cast List.length_ofFn.symm j)
+            simpa [N42_1WordReads.rewordC, N2_3KK.wordOf, Word.xR] using hj
+          · intro hR j
+            have hj := hR (Fin.cast List.length_ofFn j)
+            simpa [N42_1WordReads.rewordC, N2_3KK.wordOf, Word.xR] using hj
+      rw [hfeq]; exact Measurable.ite hset_m measurable_const measurable_const
+    have hpre : {q : Word × HField |
+        let a := s1 q
+        let T := a.life.toNNReal
+        let w' := N42_1WordReads.rewordC a q.1 T
+        let Wreg : ℝ → ℝ := fun r => StageLaw.reg a.W r.toNNReal - StageLaw.reg a.W 0
+        (∀ i : Fin q.1.left.length,
+          w'.xL (Fin.cast (List.length_ofFn (f := fun j : Fin q.1.left.length =>
+            (StageLaw.reg (a.V .left j) T - StageLaw.reg a.W T, q.1.ρL j))).symm i) =
+          InteractingSLE.Exist.StagedLaw.markPosL Wreg T (q.1.xL i)) ∧
+        (∀ j : Fin q.1.right.length,
+          w'.xR (Fin.cast (List.length_ofFn (f := fun i : Fin q.1.right.length =>
+            (StageLaw.reg (a.V .right i) T - StageLaw.reg a.W T, q.1.ρR i))).symm j) =
+          InteractingSLE.Exist.StagedLaw.markPos Wreg T (q.1.xR j))} =
+        (fun q : Word × HField => fM (q.2, q.1)) ⁻¹' {true} := by
+      ext q; simp [fM]
+    rw [hpre]; exact (hfM.comp measurable_swap) (MeasurableSet.singleton true)
+  have hfin_imp : MeasurableSet {q : Word × HField | (s1 q).life ≠ ⊤ →
+      let a := s1 q
+      let T := a.life.toNNReal
+      let w' := N42_1WordReads.rewordC a q.1 T
+      let Wreg : ℝ → ℝ := fun r => StageLaw.reg a.W r.toNNReal - StageLaw.reg a.W 0
+      w'.ordered ∧ ¬ w'.ready ∧ (∀ r : ℝ, 0 ≤ r → avoid k ≤ w'.cum s.opp r) ∧
+      cardSitesSide w' s < cardSitesSide q.1 s ∧
+      (∀ i : Fin q.1.left.length,
+        w'.xL (Fin.cast (List.length_ofFn (f := fun j : Fin q.1.left.length =>
+          (StageLaw.reg (a.V .left j) T - StageLaw.reg a.W T, q.1.ρL j))).symm i) =
+        InteractingSLE.Exist.StagedLaw.markPosL Wreg T (q.1.xL i)) ∧
+      (∀ j : Fin q.1.right.length,
+        w'.xR (Fin.cast (List.length_ofFn (f := fun i : Fin q.1.right.length =>
+          (StageLaw.reg (a.V .right i) T - StageLaw.reg a.W T, q.1.ρR i))).symm j) =
+        InteractingSLE.Exist.StagedLaw.markPos Wreg T (q.1.xR j))} := by
+    have he : {q : Word × HField | (s1 q).life ≠ ⊤ →
+        let a := s1 q
+        let T := a.life.toNNReal
+        let w' := N42_1WordReads.rewordC a q.1 T
+        let Wreg : ℝ → ℝ := fun r => StageLaw.reg a.W r.toNNReal - StageLaw.reg a.W 0
+        w'.ordered ∧ ¬ w'.ready ∧ (∀ r : ℝ, 0 ≤ r → avoid k ≤ w'.cum s.opp r) ∧
+        cardSitesSide w' s < cardSitesSide q.1 s ∧
+        (∀ i : Fin q.1.left.length,
+          w'.xL (Fin.cast (List.length_ofFn (f := fun j : Fin q.1.left.length =>
+            (StageLaw.reg (a.V .left j) T - StageLaw.reg a.W T, q.1.ρL j))).symm i) =
+          InteractingSLE.Exist.StagedLaw.markPosL Wreg T (q.1.xL i)) ∧
+        (∀ j : Fin q.1.right.length,
+          w'.xR (Fin.cast (List.length_ofFn (f := fun i : Fin q.1.right.length =>
+            (StageLaw.reg (a.V .right i) T - StageLaw.reg a.W T, q.1.ρR i))).symm j) =
+          InteractingSLE.Exist.StagedLaw.markPos Wreg T (q.1.xR j))} =
+        {q | (s1 q).life = ⊤} ∪ ((hrew_m measurableSet_ordered_word) ∩ hnot_rdy_m ∩
+          (hrew_m (measurableSet_oppCum_ge k s.opp)) ∩ hcard_lt_m ∩ hmarks_m) := by
+      ext q; simp only [mem_setOf_eq, mem_union, mem_inter_iff, mem_preimage]; tauto
+    rw [he]
+    exact ((PathMeasurable.measurable_life.comp hs1_m) (MeasurableSet.singleton ⊤)).union
+      (((((hrew_m measurableSet_ordered_word).inter hnot_rdy_m).inter
+        (hrew_m (measurableSet_oppCum_ge k s.opp))).inter hcard_lt_m).inter hmarks_m)
+  have heq : ambGoodStep k s = h1ᶜ ∪ h2ᶜ ∪ (hgen ∩ hg8 ∩ hpos ∩ hdisj ∩ hfin_imp) := by
+    ext q; simp only [ambGoodStep, mem_setOf_eq, mem_union, mem_inter_iff, mem_compl_iff]; tauto
+  rw [heq]; exact (h1.compl.union h2.compl).union ((((hgen.inter hg8).inter hpos).inter hdisj).inter hfin_imp)
+
+/-- For EVERY word `w : Word`, `w.field k`-a.e. `h₀` satisfies `(w, h₀) ∈ ambGoodStep k s`! -/
+theorem ae_ambGoodStep {k : ℝ} (hk : ordinary k) (s : Side) (hsamp : Sampler sampleStage) (w : Word) :
+    ∀ᵐ h₀ ∂w.field k, (w, h₀) ∈ ambGoodStep k s := by
+  by_cases hcond : w.ready ∧ ∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s.opp r
+  · obtain ⟨hwr, hopp⟩ := hcond
+    have hwo : w.ordered := hwr.1
+    have hGw_m : MeasurableSet {h₀ : HField | (w, h₀) ∈ ambGoodStep k s} :=
+      (measurable_const.prodMk measurable_id) (measurableSet_ambGoodStep s hsamp)
+    obtain ⟨e, X, H, hCC, -, hlaw⟩ := N4_1.coupled_spec hk.1 hwo
+    obtain ⟨hXm, ⟨F, B, hP, hC, -⟩, hfg⟩ := hCC
+    haveI : IsProbabilityMeasure e.law := hP
+    have hR : Runs k w e.law X := ⟨hXm, ⟨F, B, hP, hC.1⟩, hfg⟩
+    have hmeas_c : Measurable (fun ω => (X ω, H ω)) := hXm.prodMk hC.2.1
+    rw [← N4_1.coupled_snd' hk.1 hwo, ae_map_iff measurable_snd.aemeasurable hGw_m,
+      ← hlaw, ae_map_iff hmeas_c.aemeasurable (measurable_snd hGw_m)]
+    have hs1_e : ∀ᵐ ω ∂e.law, sampleStage (k, w, H ω) = X ω :=
+      ae_of_ae_map hmeas_c.aemeasurable (hlaw.symm ▸ hsamp.2 k hk w hwr)
+    have hgen_e : ∀ᵐ ω ∂e.law, X ω ∈ N4_6Gen.Gen :=
+      ae_of_ae_map hmeas_c.aemeasurable (hlaw.symm ▸ N4_6Gen.ae_gen_of_coupled (N4_1.coupled_spec hk.1 hwo))
+    -- 1. Unmarked avoidance on `s.opp.ray` via `IGBlueprint.n5_1`:
+    have hmiss_rat : ∀ pq : ℚ × ℚ, ∀ᵐ c ∂chordal k w,
+        (∃ r, OpenReading w s.opp (Ioo (pq.1 : ℝ) pq.2) r ∧ avoid k ≤ r) →
+        Disjoint c.realTrace (Ioo (pq.1 : ℝ) pq.2) := fun pq => by
+      by_cases h : ∃ r, OpenReading w s.opp (Ioo (pq.1 : ℝ) pq.2) r ∧ avoid k ≤ r
+      · obtain ⟨r, hOR, har⟩ := h
+        exact (IGBlueprint.n5_1 k w s.opp (Ioo (pq.1 : ℝ) pq.2) r hk hwr hOR har).mono fun _ hc _ => hc
+      · exact Filter.Eventually.of_forall fun _ he => absurd he h
+    have hmiss_unm_ch : ∀ᵐ c ∂chordal k w, ∀ x ∈ s.opp.ray, x ∉ w.marks → x ∉ c.realTrace := by
+      filter_upwards [ae_all_iff.2 hmiss_rat] with c hc x hxs hxm htr
+      obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1
+        ((N14_1.eventually_cum_abs hwo s.opp hxs hxm).and
+          ((isOpen_lt continuous_const (continuous_const.mul continuous_id)).mem_nhds hxs))
+      obtain ⟨p, hp1, hp2⟩ := exists_rat_btwn (show x - ε < x by linarith)
+      obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show x < x + ε by linarith)
+      have hsub : ∀ y ∈ Ioo (p : ℝ) q, dist y x < ε := fun y hy => by
+        rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2]
+      have hOR : OpenReading w s.opp (Ioo (p : ℝ) q) (w.cum s.opp |x|) :=
+        ⟨isOpen_Ioo, isConnected_Ioo (by linarith),
+          fun y hy => (hball (hsub y hy)).2, fun y hy => (hball (hsub y hy)).1⟩
+      exact disjoint_left.1 (hc (p, q) ⟨_, hOR, hopp |x| (abs_nonneg x)⟩) htr ⟨hp2, hq1⟩
+    have hXlaw : e.law.map X = stageLaw k w :=
+      (N2_3.existsUnique_isStageLaw hk.1 hwo).unique ⟨e, X, hR, rfl⟩
+        (Classical.epsilon_spec (StageLaw.exists_isStageLaw hk.1 hwo))
+    have hmiss_unm_e : ∀ᵐ ω ∂e.law, ∀ x ∈ s.opp.ray, x ∉ w.marks → x ∉ (X ω).path.realTrace :=
+      ae_of_ae_map hXm.aemeasurable (hXlaw.symm ▸ ae_of_ae_map (PathMeasurable.aemeasurable_path hk.1 hwo) hmiss_unm_ch)
+    -- 2. Mark avoidance on `s.opp.ray` via `N4_4.ae_ne_of_runs_covered` + `N2_5.ae_ne_of_runs_uncovered_good`!
+    have hcrit_lt_avoid : crit k < avoid k := by unfold crit avoid; linarith [hk.1, hk.2]
+    have hmiss_marks_e : ∀ᵐ ω ∂e.law, ∀ x ∈ w.sites s.opp, x ∈ s.opp.ray →
+        ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ (X ω).life → (X ω).η t ≠ (x : ℂ) := by
+      have hfin : (w.sites s.opp ∩ s.opp.ray).Finite :=
+        (N42_1ForwardGeometry.finite_sites hwo s.opp).inter_of_left _
+      haveI : Countable (w.sites s.opp ∩ s.opp.ray) := hfin.countable.to_subtype
+      have h1 : ∀ x : (w.sites s.opp ∩ s.opp.ray), ∀ᵐ ω ∂e.law,
+          ∀ t : ℝ≥0, (t : ℝ≥0∞) ≤ (X ω).life → (X ω).η t ≠ (x.1 : ℂ) := fun x => by
+        have hcr : crit k < w.cum s.opp |x.1| := lt_of_lt_of_le hcrit_lt_avoid (hopp |x.1| (abs_nonneg _))
+        by_cases hcov : ∃ y ∈ w.sites s.opp, |y| < |x.1|
+        · exact N4_4.ae_ne_of_runs_covered hk hwo x.2.1 x.2.2 hcov hcr hR
+        · exact N2_5.ae_ne_of_runs_uncovered_good N2_5.seedNoDefect hk.1 hwo x.2.2 hcov hcr hR
+      filter_upwards [ae_all_iff.2 h1] with ω hω x hx hxr t ht
+      exact hω ⟨x, hx, hxr⟩ t ht
+    have hinj_e : ∀ᵐ ω ∂e.law, InjOn (X ω).η {t : ℝ≥0 | (t : ℝ≥0∞) ≤ (X ω).life} := by
+      rcases lt_or_eq_of_le hk.2 with hlt | heq
+      · exact N2_8.ae_inj_of_runs hk.1 hlt hwo hR
+      · subst heq; exact N2_8Four.injAtFour w e X hR
+    filter_upwards [hs1_e, hgen_e, hinj_e, hfg, hC.2.2.2.2.2, hmiss_unm_e, hmiss_marks_e] with
+      ω h1e hge hinj ⟨hfr, hgn⟩ hp hunm hmk _ _
+    rw [h1e]
+    have hg8_e : X ω ∈ N2_8Transfer.G8 := N2_8Transfer.mem_G8 hfr hgn hp.1 hinj
+    have hpos_e : (0 : ℝ≥0∞) < (X ω).life := hp.life_pos
+    have hgood : X ω ∈ PathMeasurable.good := PathMeasurable.good_of_generated hgn
+    have hpath_eq : Curve.ofRaw (PathMeasurable.raw (X ω)) = (X ω).path :=
+      (PathMeasurable.path_eq_ofRaw hgood).symm
+    have hdisj_e : Disjoint (Curve.ofRaw (PathMeasurable.raw (X ω))).realTrace s.opp.ray := by
+      rw [hpath_eq, Set.disjoint_left]
+      intro x htr hxr
+      by_cases hxm : x ∈ w.marks
+      · have hxsite : x ∈ w.sites s.opp := N42_1ConnectorRead.mem_sites_of_mem_marks hwo hxr hxm
+        -- Since `realPt x ∈ (X ω).path.trace` and `hgn : (X ω).generated`, `∃ t ≤ life, (X ω).η t = x`!
+        have htr' : realPt x ∈ (Curve.ofRaw (PathMeasurable.raw (X ω))).trace := by rwa [hpath_eq]
+        rw [N4_1.trace_ofRaw] at htr'
+        obtain ⟨u, hu⟩ := htr'
+        rw [PathMeasurable.raw_apply, if_pos hgood] at hu
+        unfold Stage.fromTime at hu
+        by_cases hu1 : (u : ℝ) < 1
+        · rw [if_pos hu1] at hu
+          have hη : (X ω).η ((u : ℝ) / (1 - (u : ℝ))).toNNReal = (x : ℂ) :=
+            OnePoint.coe_injective hu
+          by_cases htl : ((((u : ℝ) / (1 - (u : ℝ))).toNNReal : ℝ≥0) : ℝ≥0∞) ≤ (X ω).life
+          · exact hmk x hxsite hxr _ htl hη
+          · have hlt : (X ω).life ≤ ((((u : ℝ) / (1 - (u : ℝ))).toNNReal : ℝ≥0) : ℝ≥0∞) := le_of_not_ge htl
+            have hfin : (X ω).life ≠ ⊤ := fun htop => htl (htop ▸ le_top)
+            have hη' : (X ω).η (X ω).life.toNNReal = (x : ℂ) := by
+              rw [← hgn.2.2.1 _ hlt]; exact hη
+            exact hmk x hxsite hxr _ (le_of_eq (ENNReal.coe_toNNReal hfin)) hη'
+        · rw [if_neg hu1] at hu
+          unfold Stage.endPoint at hu
+          by_cases htop : (X ω).life = ⊤
+          · rw [if_pos htop] at hu
+            exact OnePoint.coe_ne_infty (x : ℂ) hu.symm
+          · rw [if_neg htop] at hu
+            exact hmk x hxsite hxr _ (le_of_eq (ENNReal.coe_toNNReal htop)) (OnePoint.coe_injective hu)
+      · exact hunm x hxr hxm htr
+    refine ⟨hge, hg8_e, hpos_e, hdisj_e, fun hfin => ?_⟩
+    set T := (X ω).life.toNNReal
+    have hTl : (T : ℝ≥0∞) = (X ω).life := ENNReal.coe_toNNReal hfin
+    have hTpos : 0 < T := ENNReal.toNNReal_pos hp.life_pos.ne' hfin
+    obtain ⟨hord_rw, hopp_rw, hcard_rw⟩ := reword_step_decrease hk hwr hopp hgn hfr hp hfin
+    have hnot_rdy : ¬ ((X ω).reword w T).ready := N42_1NaturalEnd.not_ready_terminal hfr hp hTpos hTl
+    have hW := hfr.1
+    have hWc : Continuous (X ω).toDrive.realDriver := hW.comp continuous_real_toNNReal
+    have hW0 : (X ω).toDrive.realDriver 0 = 0 := by simpa [Drive.realDriver] using hp.1
+    have hWreg_eq : (fun r : ℝ => StageLaw.reg (X ω).W r.toNNReal - StageLaw.reg (X ω).W 0) =
+        (X ω).toDrive.realDriver := by
+      funext r; rw [StageLaw.reg_eq hW, StageLaw.reg_eq hW, hp.1, sub_zero]; rfl
+    obtain ⟨hL, hR⟩ := N4_1.stopped_force_read hp hW (fun i => hfr.2.1 _ _) (fun j => hfr.2.1 _ _)
+      hTpos hTl.le hW (fun _ _ => rfl)
+    refine ⟨by rwa [N42_1WordReads.rewordC_eq hfr],
+      by rwa [N42_1WordReads.rewordC_eq hfr],
+      by rwa [N42_1WordReads.rewordC_eq hfr],
+      by rwa [N42_1WordReads.rewordC_eq hfr], ?_, ?_⟩
+    · intro i
+      rw [hWreg_eq, InteractingSLE.Sec5.CrossCond.Gen.markPosL_eq_rightImg_of_nonpos hWc hW0 T.coe_nonneg (hwo.2.1 i)]
+      have hli := hL i ⟨bot_le, le_rfl⟩
+      simp only [N42_1WordReads.rewordC, Word.xL, List.get_eq_getElem, Fin.val_cast, List.getElem_ofFn,
+        StageLaw.reg_eq (hfr.2.1 .left _), StageLaw.reg_eq hW]
+      change (X ω).toDrive.left w i T - (X ω).W T = _
+      rw [hli]; rfl
+    · intro j
+      rw [hWreg_eq, InteractingSLE.Sec5.CrossCond.Gen.markPos_eq_rightImg_of_nonneg hWc hW0 T.coe_nonneg (hwo.2.2.2 j)]
+      have hrj := hR j ⟨bot_le, le_rfl⟩
+      simp only [N42_1WordReads.rewordC, Word.xR, List.get_eq_getElem, Fin.val_cast, List.getElem_ofFn,
+        StageLaw.reg_eq (hfr.2.1 .right _), StageLaw.reg_eq hW]
+      change (X ω).toDrive.right w j T - (X ω).W T = _
+      rw [hrj]; rfl
+  · exact Filter.Eventually.of_forall fun _ h1 h2 => (hcond ⟨h1, h2⟩).elim
+
+/-! ### 3. Full ambient cursor match and uniform finite termination (`ambCursor_terminates`) -/
+
+/-- For `(p.actual k).field k`-a.e. `h` (when `p` is valid, `endsOK`, `p.required s`, and satisfies
+opposite-side repulsion `∀ r ≥ 0, avoid k < (ambientWord p k s).cum s.opp r`):
+- At EVERY step `n : ℕ`, `ambCodeN p k s n h` matches `ambCursor p k s h n` (word, field, chart on
+  `closure half`, done flag, past curve);
+- Every active step avoids `s.opp.ray` and lies in `N4_6Gen.Gen`;
+- `cardSitesSide (ambCursor p k s h n).w s + n ≤ (p.wall s).steps.length` whenever `done = false`;
+- Hence `(ambCursor p k s h (ambTermBound p s)).done = true` and `ambArc p k s h = ambArcCode p k s h`! -/
+theorem ambCursor_terminates {k : ℝ} {p : Profile} {s : Side}
+    (hk : ordinary k) (hp : p.valid) (hend : endsOK p) (hreq : p.required s)
+    (hopp : ∀ r : ℝ, 0 ≤ r → avoid k < (ambientWord p k s).cum s.opp r)
+    (hsamp : Sampler sampleStage) :
+    ∀ᵐ h ∂(p.actual k).field k,
+      (∀ n : ℕ,
+        (ambCodeN p k s n h).1.2.2.1 = (ambCursor p k s h n).done ∧
+        (ambCodeN p k s n h).1.2.1 = (ambCursor p k s h n).w ∧
+        (ambCodeN p k s n h).2 = (ambCursor p k s h n).h ∧
+        (ambCodeN p k s n h).1.2.2.2 = (ambCursor p k s h n).past ∧
+        (ambCursor p k s h n).w.ordered ∧
+        (∀ r : ℝ, 0 ≤ r → avoid k ≤ (ambCursor p k s h n).w.cum s.opp r) ∧
+        ((ambCursor p k s h n).done = false →
+          cardSitesSide (ambCursor p k s h n).w s + n ≤ (p.wall s).steps.length) ∧
+        ContinuousOn (ambCursor p k s h n).chart (closure half) ∧
+        MapsTo (ambCursor p k s h n).chart (closure half) (closure half) ∧
+        (∀ z : N42_1ChartRead.K, (ambCodeN p k s n h).1.1 z = (ambCursor p k s h n).chart z) ∧
+        ((ambCursor p k s h n).done = false →
+          (ambCursor p k s h n).past.finish = (ambCursor p k s h n).chart (pt 0)) ∧
+        ((ambCursor p k s h n).done = false → (ambCursor p k s h n).w.ready →
+          let a := sampleStage (k, (ambCursor p k s h n).w, (ambCursor p k s h n).h)
+          a ∈ N4_6Gen.Gen ∧
+          N2_8.SimpleStage a ∧
+          0 < a.life ∧
+          Disjoint a.path.realTrace s.opp.ray ∧
+          (a.life ≠ ⊤ →
+            let T := a.life.toNNReal
+            let w := (ambCursor p k s h n).w
+            ¬ (a.reword w T).ready ∧
+            (∀ i : Fin w.left.length,
+              a.toDrive.left w i T = -InteractingSLE.MartChar.RealFlow.rightImg
+                (fun r => -a.toDrive.realDriver r) (-w.xL i) T) ∧
+            (∀ j : Fin w.right.length,
+              a.toDrive.right w j T = InteractingSLE.MartChar.RealFlow.rightImg
+                a.toDrive.realDriver (w.xR j) T)))) ∧
+      (ambCursor p k s h (ambTermBound p s)).done = true ∧
+      ambArc p k s h = ambArcCode p k s h := by
+  let P := (p.actual k).field k
+  have hstep_ae : ∀ n : ℕ, ∀ᵐ h ∂P,
+      (ambCodeN p k s n h).1.2.2.1 = false →
+      ((ambCodeN p k s n h).1.2.1, (ambCodeN p k s n h).2) ∈ ambGoodStep k s := by
+    intro n
+    have hGn := ambStep_fresh hk hp hreq hsamp n
+    have hS_m : MeasurableSet {h : HField | (ambCodeN p k s n h).1.2.2.1 = false} :=
+      ((measurable_fst.comp (measurable_snd.comp (measurable_snd.comp measurable_fst))).comp
+        (measurable_ambCodeN p s hsamp n)) (MeasurableSet.singleton false)
+    have hE_m : MeasurableSet {q : (Fin (n + 1) → CursorCode) × HField |
+        ((q.1 (Fin.last n)).2.1, q.2) ∈ ambGoodStep k s} :=
+      ((((measurable_fst.comp measurable_snd).comp (measurable_pi_apply (Fin.last n))).comp measurable_fst).prodMk
+        measurable_snd) (measurableSet_ambGoodStep s hsamp)
+    have hae := N1_1.ae_of_given hGn.1 hE_m (Filter.Eventually.of_forall fun z =>
+      ae_ambGoodStep hk s hsamp (z (Fin.last n)).2.1)
+    exact (ae_restrict_iff' hS_m).1 hae
+  have htr_line : ∀ x : ℝ, (linePiece 0 x).trace ⊆ closure half := fun x => by
+    have hc1 : ContinuousOn (fun t : ℝ => realPt (0 + t * (x - 0))) unitInterval :=
+      (OnePoint.continuous_coe.comp (Complex.continuous_ofReal.comp
+        (continuous_const.add (continuous_id.mul continuous_const)))).continuousOn
+    rw [show linePiece 0 x = Curve.ofRaw (N1_1.rawOf hc1) from N1_1.ofFun_eq_rawOf hc1, N4_1.trace_ofRaw]
+    rintro _ ⟨u, rfl⟩; exact N9_8.realPt_mem_closure_half _
+  have htr_ray : (alongRay s).trace ⊆ closure half := by
+    rw [N14_1.alongRay_eq, N4_1.trace_ofRaw]
+    rintro _ ⟨u, rfl⟩
+    change N14_1.rayFun s u ∈ closure half
+    unfold N14_1.rayFun; split_ifs
+    · exact N9_8.realPt_mem_closure_half _
+    · exact N17_2Chart.pole_mem
+  filter_upwards [ae_all_iff.2 hstep_ae] with h hall
+  set c : ℕ → Cursor := ambCursor p k s h
+  set cc : ℕ → CursorCode × HField := fun n => ambCodeN p k s n h
+  have hinv : ∀ n : ℕ,
+      (cc n).1.2.2.1 = (c n).done ∧
+      (cc n).1.2.1 = (c n).w ∧
+      (cc n).2 = (c n).h ∧
+      (cc n).1.2.2.2 = (c n).past ∧
+      (c n).w.ordered ∧
+      (∀ r : ℝ, 0 ≤ r → avoid k ≤ (c n).w.cum s.opp r) ∧
+      ((c n).done = false → cardSitesSide (c n).w s + n ≤ (p.wall s).steps.length) ∧
+      ContinuousOn (c n).chart (closure half) ∧
+      MapsTo (c n).chart (closure half) (closure half) ∧
+      (∀ z : N42_1ChartRead.K, (cc n).1.1 z = (c n).chart z) ∧
+      ((c n).done = false → (c n).past.finish = (c n).chart (pt 0)) ∧
+      ((c n).done = false → (c n).w.ready →
+        let a := sampleStage (k, (c n).w, (c n).h)
+        a ∈ N4_6Gen.Gen ∧
+        N2_8.SimpleStage a ∧
+        0 < a.life ∧
+        Disjoint a.path.realTrace s.opp.ray ∧
+        (a.life ≠ ⊤ →
+          let T := a.life.toNNReal
+          let w := (c n).w
+          ¬ (a.reword w T).ready ∧
+          (∀ i : Fin w.left.length,
+            a.toDrive.left w i T = -InteractingSLE.MartChar.RealFlow.rightImg
+              (fun r => -a.toDrive.realDriver r) (-w.xL i) T) ∧
+          (∀ j : Fin w.right.length,
+            a.toDrive.right w j T = InteractingSLE.MartChar.RealFlow.rightImg
+              a.toDrive.realDriver (w.xR j) T))) := by
+    -- Helper turning `ambGoodStep` membership into the exact active-step properties:
+    have hgood_extract : ∀ {w : Word} {h' : HField},
+        w.ordered → w.ready → (∀ r : ℝ, 0 ≤ r → avoid k ≤ w.cum s.opp r) →
+        (w, h') ∈ ambGoodStep k s →
+        let a := sampleStage (k, w, h')
+        a ∈ N4_6Gen.Gen ∧ N2_8.SimpleStage a ∧ 0 < a.life ∧ Disjoint a.path.realTrace s.opp.ray ∧
+        (a.life ≠ ⊤ →
+          let T := a.life.toNNReal
+          ¬ (a.reword w T).ready ∧
+          (∀ i : Fin w.left.length,
+            a.toDrive.left w i T = -InteractingSLE.MartChar.RealFlow.rightImg
+              (fun r => -a.toDrive.realDriver r) (-w.xL i) T) ∧
+          (∀ j : Fin w.right.length,
+            a.toDrive.right w j T = InteractingSLE.MartChar.RealFlow.rightImg
+              a.toDrive.realDriver (w.xR j) T)) := by
+      intro w h' hwo hrdy hopp_w hg_step
+      obtain ⟨hge, hg8, hpos, hdisj, hfin_all⟩ := hg_step hrdy hopp_w
+      set a := sampleStage (k, w, h')
+      have hW := hge.1; have hV := hge.2.1; have hW0 := hge.2.2.1; have hgn := hge.2.2.2
+      have hgood := PathMeasurable.good_of_generated hgn
+      rw [← PathMeasurable.path_eq_ofRaw hgood] at hdisj
+      refine ⟨hge, N2_8Transfer.simpleStage_of_mem hg8, hpos, hdisj, fun hfin => ?_⟩
+      obtain ⟨-, hnr, -, -, hML, hMR⟩ := hfin_all hfin
+      set T := a.life.toNNReal
+      have hre_eq : N42_1WordReads.rewordC a w T = a.reword w T := by
+        unfold N42_1WordReads.rewordC Stage.reword
+        simp_rw [StageLaw.reg_eq hW, StageLaw.reg_eq (hV _ _)]; rfl
+      have hWc : Continuous a.toDrive.realDriver := hW.comp continuous_real_toNNReal
+      have hW0' : a.toDrive.realDriver 0 = 0 := by simpa [Drive.realDriver] using hW0
+      have hWreg_eq : (fun r : ℝ => StageLaw.reg a.W r.toNNReal - StageLaw.reg a.W 0) = a.toDrive.realDriver := by
+        funext r; rw [StageLaw.reg_eq hW, StageLaw.reg_eq hW, hW0, sub_zero]; rfl
+      refine ⟨hre_eq ▸ hnr, fun i => ?_, fun j => ?_⟩
+      · have h1 := hML i
+        rw [hWreg_eq, InteractingSLE.Sec5.CrossCond.Gen.markPosL_eq_rightImg_of_nonpos hWc hW0' T.coe_nonneg (hwo.2.1 i)] at h1
+        simp only [N42_1WordReads.rewordC, Word.xL, List.get_eq_getElem, Fin.val_cast, List.getElem_ofFn,
+          StageLaw.reg_eq (hV .left _), StageLaw.reg_eq hW] at h1
+        change a.toDrive.left w i T = _
+        have hWT : a.toDrive.realDriver T = a.W T := by simp [Drive.realDriver]
+        linarith
+      · have h1 := hMR j
+        rw [hWreg_eq, InteractingSLE.Sec5.CrossCond.Gen.markPos_eq_rightImg_of_nonneg hWc hW0' T.coe_nonneg (hwo.2.2.2 j)] at h1
+        simp only [N42_1WordReads.rewordC, Word.xR, List.get_eq_getElem, Fin.val_cast, List.getElem_ofFn,
+          StageLaw.reg_eq (hV .right _), StageLaw.reg_eq hW] at h1
+        change a.toDrive.right w j T = _
+        have hWT : a.toDrive.realDriver T = a.W T := by simp [Drive.realDriver]
+        linarith
+    intro n
+    induction n with
+    | zero =>
+      have h0_ord : (ambientWord p k s).ordered := ambientWord_ordered hp hend s
+      have h0_opp : ∀ r : ℝ, 0 ≤ r → avoid k ≤ (ambientWord p k s).cum s.opp r :=
+        fun r hr => (hopp r hr).le
+      have h0_fin : (Curve.const (pt 0)).finish = pt 0 := by
+        have hconst : Curve.const (pt 0) = Curve.ofRaw (N1_1.rawOf (continuousOn_const (c := pt 0))) :=
+          N1_1.ofFun_eq_rawOf continuousOn_const
+        rw [hconst, N4_3Rep.finish_ofRaw]; rfl
+      exact ⟨rfl, rfl, rfl, rfl, h0_ord, h0_opp,
+        fun _ => by simpa using cardSitesSide_ambientWord p k s,
+        continuousOn_id, mapsTo_id _, fun _ => rfl, fun _ => h0_fin,
+        fun _ hrdy => hgood_extract h0_ord hrdy h0_opp (hall 0 rfl)⟩
+    | succ n ih =>
+      obtain ⟨hdone, hw, hh, hpast, hword, hopp_n, hcard_n, hch_c, hch_m, hch_eq, hfin, hact_n⟩ := ih
+      have hc_step : c (n + 1) = (c n).step k s := Function.iterate_succ_apply' _ n _
+      have hcc_step : cc (n + 1) = stepCode k s (cc n) := Function.iterate_succ_apply' _ n _
+      -- First prove the first 11 invariants, then derive the 12th from `hall (n + 1)`!
+      suffices h11 :
+          (cc (n + 1)).1.2.2.1 = (c (n + 1)).done ∧
+          (cc (n + 1)).1.2.1 = (c (n + 1)).w ∧
+          (cc (n + 1)).2 = (c (n + 1)).h ∧
+          (cc (n + 1)).1.2.2.2 = (c (n + 1)).past ∧
+          (c (n + 1)).w.ordered ∧
+          (∀ r : ℝ, 0 ≤ r → avoid k ≤ (c (n + 1)).w.cum s.opp r) ∧
+          ((c (n + 1)).done = false → cardSitesSide (c (n + 1)).w s + (n + 1) ≤ (p.wall s).steps.length) ∧
+          ContinuousOn (c (n + 1)).chart (closure half) ∧
+          MapsTo (c (n + 1)).chart (closure half) (closure half) ∧
+          (∀ z : N42_1ChartRead.K, (cc (n + 1)).1.1 z = (c (n + 1)).chart z) ∧
+          ((c (n + 1)).done = false → (c (n + 1)).past.finish = (c (n + 1)).chart (pt 0)) by
+        obtain ⟨d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11⟩ := h11
+        refine ⟨d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, fun hdf hrdy => ?_⟩
+        exact hgood_extract d5 hrdy d6 (d2 ▸ d3 ▸ hall (n + 1) (d1.trans hdf))
+      rw [hc_step, hcc_step]
+      unfold Cursor.step stepCode
+      simp only [hdone, hw, hh, hpast]
+      by_cases hd : (c n).done = true
+      · simp only [hd, ↓reduceIte]
+        exact ⟨rfl, rfl, rfl, rfl, hword, hopp_n, fun hf => absurd (hd.symm.trans hf) (by decide),
+          hch_c, hch_m, hch_eq, fun hf => absurd (hd.symm.trans hf) (by decide)⟩
+      · have hdf : (c n).done = false := Bool.eq_false_iff.2 hd
+        simp only [hd, ↓reduceIte]
+        have hfin_n : (c n).past.finish = (c n).chart (pt 0) := hfin hdf
+        have hcard_le : cardSitesSide (c n).w s + n ≤ (p.wall s).steps.length := hcard_n hdf
+        by_cases hrdy : (c n).w.ready
+        · -- Active step!
+          simp only [hrdy, ↓reduceIte]
+          unfold Cursor.activeStep
+          set a := sampleStage (k, (c n).w, (c n).h)
+          have hstep_ok := hall n (hdone.trans hdf) (hw.symm ▸ hrdy) (hw.symm ▸ hopp_n)
+          rw [hw, hh] at hstep_ok
+          obtain ⟨hgen_g, -, -, -, hrew_ok⟩ := hstep_ok
+          have hW : Continuous a.W := hgen_g.1
+          have hV : ∀ d i, Continuous (a.V d i) := hgen_g.2.1
+          have hW0 : a.W 0 = 0 := hgen_g.2.2.1
+          have hgen : a.generated := hgen_g.2.2.2
+          have hgood : a ∈ PathMeasurable.good := PathMeasurable.good_of_generated hgen
+          have hpath_eq : Curve.ofRaw (PathMeasurable.raw a) = a.path :=
+            (PathMeasurable.path_eq_ofRaw hgood).symm
+          have ha_tr : a.path.trace ⊆ closure half := N4_1.trace_path_subset hgen
+          have hmap_eq : N42_1RecordOperations.mapCurve (cc n).1.1 (Curve.ofRaw (PathMeasurable.raw a)) =
+              a.path.map (c n).chart := by
+            rw [hpath_eq]
+            exact N42_1RecordOperations.mapCurve_eq hch_c hch_eq ha_tr
+          have ha_start : (a.path.map (c n).chart).start = (c n).chart (pt 0) := by
+            have hK : IsCompact (closure half) := isClosed_closure.isCompact
+            rw [N17_2Chart.map_eq hK ha_tr hch_c, N4_3Rep.start_ofRaw]
+            change (c n).chart (a.path.rep 0) = _
+            have ha0 : a.path.start = pt 0 := by
+              rw [← hpath_eq, N4_3Rep.start_ofRaw, PathMeasurable.raw_apply, if_pos hgood]
+              have h0lt : (0 : ℝ) < 1 := by norm_num
+              simp [Stage.fromTime, h0lt, hgen.1.1]
+            have hrep0 : a.path.rep 0 = a.path.start := by simp [Curve.start, Curve.run]
+            rw [hrep0, ha0]
+          have hjoin_eq : N1_1J.joinC ((c n).past, N42_1RecordOperations.mapCurve (cc n).1.1
+              (Curve.ofRaw (PathMeasurable.raw a))) = (c n).past.join (a.path.map (c n).chart) := by
+            rw [hmap_eq]
+            exact N1_1J.joinC_eq_join (hfin_n.trans ha_start.symm)
+          by_cases hl : a.life = ⊤
+          · simp only [hl, ↓reduceIte, Cursor.complete]
+            exact ⟨rfl, rfl, rfl, hjoin_eq, hword, hopp_n, fun hf => absurd hf (by decide),
+              hch_c, hch_m, hch_eq, fun hf => absurd hf (by decide)⟩
+          · simp only [hl, ↓reduceIte]
+            set t : ℝ≥0 := a.life.toNNReal
+            have htl : (t : ℝ≥0∞) ≤ a.life := le_of_eq (ENNReal.coe_toNNReal hl)
+            have hzc_props : ContinuousOn (a.zipChart t) (closure half) ∧
+                MapsTo (a.zipChart t) (closure half) (closure half) ∧
+                (∀ z ∈ QuantumZipper.H, a.zipChart t (pt z) = pt (a.unzip t z)) ∧
+                a.zipChart t (pt 0) = pt (a.η t) := by
+              by_cases ht0 : t = 0
+              · subst ht0
+                have h0 := N42_1Origin.zipChart_zero hW hW0
+                refine ⟨continuousOn_id.congr h0, fun z hz => by rw [h0 hz]; exact hz, fun z hz => ?_, ?_⟩
+                · rw [h0 (subset_closure ⟨z, hz, rfl⟩)]
+                  change pt z = pt (QuantumZipper.fwdMapInv a.toDrive.realDriver 0 z)
+                  rw [QuantumZipper.fwdMapInv_zero_eq_self (hW.comp continuous_real_toNNReal)
+                    (by simpa [Drive.realDriver] using hW0) hz]
+                · rw [h0 N6_6.pt_zero_mem_closure_half]; simp [hgen.1.1]
+              · have h' := N42_1ClosedChart.zipChart_closed hgen hW hW0 (pos_iff_ne_zero.2 ht0) htl
+                exact ⟨h'.1, h'.2.1, h'.2.2.1, h'.2.2.2.1⟩
+            have hcc_eq : ∀ z : N42_1ChartRead.K, N42_1StageChartCode.chartCode a t z = a.zipChart t z :=
+              N42_1StageChartCode.chartCode_eq hW hW0 t hzc_props.1 hzc_props.2.2.1
+            have hcomp_eq : ∀ z : N42_1ChartRead.K,
+                N42_1RecordOperations.compCode ((cc n).1.1, N42_1StageChartCode.chartCode a t) z =
+                  ((c n).chart ∘ a.zipChart t) z := fun z => by
+              have hmaps_z : ∀ w : N42_1ChartRead.K, N42_1StageChartCode.chartCode a t w ∈ closure half :=
+                fun w => by rw [hcc_eq w]; exact hzc_props.2.1 w.2
+              rw [N42_1RecordOperations.compCode_eq hmaps_z z, hch_eq, hcc_eq z]
+            have hreword_eq : N42_1WordReads.rewordC a (c n).w t = a.reword (c n).w t := by
+              unfold N42_1WordReads.rewordC Stage.reword
+              simp_rw [StageLaw.reg_eq hW, StageLaw.reg_eq (hV _ _)]
+              rfl
+            have hact_eq : N62_4.activeCode k a (c n).h t = a.active k (c n).h t :=
+              N62_4.activeCode_eq hW hW0
+            obtain ⟨hrew_ord, -, hrew_opp, hrew_card, -, -⟩ := hrew_ok hl
+            rw [hreword_eq] at hrew_ord hrew_opp hrew_card
+            have hfin_next : ((c n).past.join (a.path.map (c n).chart)).finish =
+                ((c n).chart ∘ a.zipChart t) (pt 0) := by
+              rw [← hjoin_eq]
+              have ha_fin : (a.path.map (c n).chart).finish = (c n).chart (pt (a.η t)) := by
+                have hK : IsCompact (closure half) := isClosed_closure.isCompact
+                rw [N17_2Chart.map_eq hK ha_tr hch_c, N4_3Rep.finish_ofRaw]
+                change (c n).chart (a.path.rep 1) = _
+                have ha1 : a.path.finish = pt (a.η t) := by
+                  rw [← hpath_eq, N4_3Rep.finish_ofRaw, PathMeasurable.raw_apply, if_pos hgood]
+                  simp [Stage.fromTime, Stage.endPoint, hl, t]
+                have hrep1 : a.path.rep 1 = a.path.finish := by simp [Curve.finish, Curve.run]
+                rw [hrep1, ha1]
+              have hconc_fin : (N1_1J.joinC ((c n).past, a.path.map (c n).chart)).finish =
+                  (a.path.map (c n).chart).finish := by
+                unfold N1_1J.joinC
+                rw [N4_3Rep.finish_ofRaw]
+                have hrep_m : (c n).past.rep 1 = (a.path.map (c n).chart).rep 0 := by
+                  simpa [Curve.finish, Curve.start, Curve.run] using hfin_n.trans ha_start.symm
+                simp only [N1_1J.conc, dif_pos hrep_m, ContinuousMap.coe_mk, N1_1J.concF]
+                have hnot : ¬ ((1 : unitInterval) : ℝ) ≤ 1 / 2 := by norm_num
+                rw [if_neg hnot]
+                simp [N1_1J.proj_one, Curve.finish, Curve.run]
+              rw [hmap_eq, hconc_fin, ha_fin, Function.comp_apply, hzc_props.2.2.2]
+            exact ⟨rfl, hreword_eq, hact_eq, hjoin_eq, hrew_ord, hrew_opp,
+              fun _ => by omega,
+              hch_c.comp hzc_props.1 hzc_props.2.1, hch_m.comp hzc_props.2.1, hcomp_eq, fun _ => hfin_next⟩
+        · -- `connect` branch!
+          simp only [hrdy, ↓reduceIte]
+          unfold Cursor.connect
+          by_cases hemp : (c n).w.sites s ∩ s.ray = ∅
+          · have hd_top : forwardDist s (c n).w = ⊤ := (forwardDist_eq_top_iff s (c n).w).2 hemp
+            simp only [hemp, hd_top, ↓reduceIte, Cursor.complete]
+            have hmap_r : N42_1RecordOperations.mapCurve (cc n).1.1 (alongRay s) =
+                (alongRay s).map (c n).chart :=
+              N42_1RecordOperations.mapCurve_eq hch_c hch_eq htr_ray
+            have hr_st : ((alongRay s).map (c n).chart).start = (c n).chart (pt 0) := by
+              have hK : IsCompact (closure half) := isClosed_closure.isCompact
+              rw [N17_2Chart.map_eq hK htr_ray hch_c, N4_3Rep.start_ofRaw]
+              have hrep0 : (alongRay s).rep 0 = (alongRay s).start := by simp [Curve.start, Curve.run]
+              change (c n).chart ((alongRay s).rep 0) = _
+              rw [hrep0, N14_1.alongRay_eq, N4_3Rep.start_ofRaw]; rfl
+            have hjoin_r : N1_1J.joinC ((c n).past, N42_1RecordOperations.mapCurve (cc n).1.1 (alongRay s)) =
+                (c n).past.join ((alongRay s).map (c n).chart) := by
+              rw [hmap_r]; exact N1_1J.joinC_eq_join (hfin_n.trans hr_st.symm)
+            exact ⟨rfl, rfl, rfl, hjoin_r, hword, hopp_n, fun hf => absurd hf (by decide),
+              hch_c, hch_m, hch_eq, fun hf => absurd hf (by decide)⟩
+          · have hd_ntop : forwardDist s (c n).w ≠ ⊤ := fun h' => hemp ((forwardDist_eq_top_iff s (c n).w).1 h')
+            simp only [hemp, hd_ntop, ↓reduceIte]
+            have hne : ((c n).w.sites s ∩ s.ray).Nonempty := Set.nonempty_iff_ne_empty.2 hemp
+            obtain ⟨-, -, hnew_ord, hnew_opp, hnew_card⟩ :=
+              connect_step_decrease hk hword hrdy hopp_n hne
+            have hdist_eq : forwardDist s (c n).w =
+                sInf (ENNReal.ofReal ∘ abs '' ((c n).w.sites s ∩ s.ray)) := rfl
+            set y : ℝ := s.sign * sInf (abs '' ((c n).w.sites s ∩ s.ray))
+            have hy_eq : s.sign * (forwardDist s (c n).w).toReal = y := by
+              rw [forwardDist_toReal_eq hemp]
+            rw [hy_eq]
+            have htr_aff : translate y = N17_2Chart.aff 1 y := by
+              funext q; induction q using OnePoint.rec with
+              | infty => rfl
+              | coe z => simp [translate, N17_2Chart.aff, atInfinity, OnePoint.map]
+            have htr_c : ContinuousOn (translate y) (closure half) := by
+              rw [htr_aff]; exact (N17_2Chart.continuous_aff one_pos y).continuousOn
+            have htr_m : MapsTo (translate y) (closure half) (closure half) := by
+              rw [htr_aff]; exact N17_2Chart.mapsTo_aff one_pos y
+            have hcomp_t : ∀ z : N42_1ChartRead.K,
+                N42_1RecordOperations.compCode ((cc n).1.1, N42_1RecordOperations.translateCode y) z =
+                  ((c n).chart ∘ translate y) z := fun z => by
+              rw [N42_1RecordOperations.compCode_eq (N42_1RecordOperations.translateCode_maps y) z, hch_eq]
+              rfl
+            have hroot_eq : N42_1RootCode.root k (c n).w y = (c n).w.atNewRoot k y := by
+              rw [N42_1RootCode.root_eq_steps hword k y]
+              unfold Word.atNewRoot N7_1H.stepsOf
+              rw [N42_1Connector.breaks_eq_marksF]
+            have hflow_eq : InteractingSLE.Exist.flowField y 0 (c n).h =
+                pullAdd hWin (fun z : ℂ => z + (y : ℂ)) (fun _ => 0) (c n).h :=
+              (N42_1Translation.pullAdd_translate y 0 (c n).h).symm
+            have hmap_l : N42_1RecordOperations.mapCurve (cc n).1.1
+                (Curve.ofRaw (N42_1RecordOperations.rawLine y)) = (linePiece 0 y).map (c n).chart := by
+              rw [N42_1RecordOperations.linePiece_eq y]
+              exact N42_1RecordOperations.mapCurve_eq hch_c hch_eq (htr_line y)
+            have hl_st : ((linePiece 0 y).map (c n).chart).start = (c n).chart (pt 0) := by
+              have hK : IsCompact (closure half) := isClosed_closure.isCompact
+              rw [N17_2Chart.map_eq hK (htr_line y) hch_c, N4_3Rep.start_ofRaw]
+              have hrep0 : (linePiece 0 y).rep 0 = (linePiece 0 y).start := by simp [Curve.start, Curve.run]
+              have hst0 : (linePiece 0 y).start = pt 0 := by
+                rw [← N42_1RecordOperations.linePiece_eq y, N4_3Rep.start_ofRaw]
+                simp [N42_1RecordOperations.rawLine, realPt]
+              change (c n).chart ((linePiece 0 y).rep 0) = _
+              rw [hrep0, hst0]
+            have hjoin_l : N1_1J.joinC ((c n).past, N42_1RecordOperations.mapCurve (cc n).1.1
+                (Curve.ofRaw (N42_1RecordOperations.rawLine y))) =
+                (c n).past.join ((linePiece 0 y).map (c n).chart) := by
+              rw [hmap_l]; exact N1_1J.joinC_eq_join (hfin_n.trans hl_st.symm)
+            have hfin_next : ((c n).past.join ((linePiece 0 y).map (c n).chart)).finish =
+                ((c n).chart ∘ translate y) (pt 0) := by
+              rw [← hjoin_l]
+              have hl_fin : ((linePiece 0 y).map (c n).chart).finish = (c n).chart (realPt y) := by
+                have hK : IsCompact (closure half) := isClosed_closure.isCompact
+                rw [N17_2Chart.map_eq hK (htr_line y) hch_c, N4_3Rep.finish_ofRaw]
+                have hrep1 : (linePiece 0 y).rep 1 = (linePiece 0 y).finish := by simp [Curve.finish, Curve.run]
+                have hfn1 : (linePiece 0 y).finish = realPt y := by
+                  rw [← N42_1RecordOperations.linePiece_eq y, N4_3Rep.finish_ofRaw]
+                  simp [N42_1RecordOperations.rawLine]
+                change (c n).chart ((linePiece 0 y).rep 1) = _
+                rw [hrep1, hfn1]
+              have hconc_fin : (N1_1J.joinC ((c n).past, (linePiece 0 y).map (c n).chart)).finish =
+                  ((linePiece 0 y).map (c n).chart).finish := by
+                unfold N1_1J.joinC
+                rw [N4_3Rep.finish_ofRaw]
+                have hrep_m : (c n).past.rep 1 = ((linePiece 0 y).map (c n).chart).rep 0 := by
+                  simpa [Curve.finish, Curve.start, Curve.run] using hfin_n.trans hl_st.symm
+                simp only [N1_1J.conc, dif_pos hrep_m, ContinuousMap.coe_mk, N1_1J.concF]
+                have hnot : ¬ ((1 : unitInterval) : ℝ) ≤ 1 / 2 := by norm_num
+                rw [if_neg hnot]
+                simp [N1_1J.proj_one, Curve.finish, Curve.run]
+              rw [hmap_l, hconc_fin, hl_fin]
+              change (c n).chart (realPt y) = (c n).chart (translate y (pt 0))
+              congr 1; simp [translate, atInfinity, realPt, pt, OnePoint.map]
+            rw [← hdist_eq, hy_eq] at hnew_ord hnew_opp hnew_card
+            exact ⟨rfl, hroot_eq, hflow_eq, hjoin_l, hnew_ord, hnew_opp,
+              fun _ => by omega,
+              hch_c.comp htr_c htr_m, hch_m.comp htr_m, hcomp_t, fun _ => hfin_next⟩
+  have hdone_T : (c (ambTermBound p s)).done = true := by
+    by_contra hf
+    have hdf : (c (ambTermBound p s)).done = false := Bool.eq_false_iff.2 hf
+    have hle := (hinv (ambTermBound p s)).2.2.2.2.2.2.1 hdf
+    unfold ambTermBound at hle
+    omega
+  exact ⟨hinv, hdone_T, (hinv (ambTermBound p s)).2.2.2.1.symm⟩
 
 end IGBlueprint.Lib.N7_4
 

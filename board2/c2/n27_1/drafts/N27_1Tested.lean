@@ -1,6 +1,7 @@
 import IGBlueprint.Lib.N15_4CapTransfer
 import IGBlueprint.InteriorTests
 import IGBlueprint.Lib.CurveBorel
+import IGBlueprint.Lib.N1_1Cond
 
 /-! Node 27.1 (board draft, igc-c2), Part A route R2: positivity through the actual conditional joint
 graph. InteriorTests (the first conjunct of the premise n25_6) gives, conditionally on the actual
@@ -89,7 +90,81 @@ theorem decoder_eq_of_tested {k : ℝ} (hk : 0 < k) {o : Opening} {N : Nest} (hN
     exact h1.trans h2.symm
   have hJ2 : ∀ᵐ p ∂J', G p.2 = D p.2 := hEq.1.ae_le hE
   filter_upwards [hJ, hJ2] with p h1 h2
-  rw [← h2]
-  exact h1
+  exact h2.symm.trans h1
+
+/-- **Integrating fiberwise decoder identities.** If, for every conditioning value `x` in a
+measurable admissible set `A` and every conditional law `ν` passing the test `R`, the decoder
+`D x` recovers the curve component of the reading `φ x` almost surely under `ν.map (φ x)`, then
+along the disintegration the decoder recovers it almost surely. The reading map and the decoder
+are jointly measurable in the conditioning value. -/
+theorem ae_decoder_of_conditional {Ω X Y W : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    [MeasurableSpace Y] [MeasurableSpace W] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
+    {F : Ω → X} {G : Ω → Y} {R : X → Measure Y → Prop} (hC : Conditional P F G R)
+    {A : Set X} (hA : MeasurableSet A) {φ : X → Y → Curve × W}
+    (hφ : Measurable fun z : X × Y => φ z.1 z.2) {D : X → W → Curve}
+    (hD : Measurable fun z : X × W => D z.1 z.2)
+    (h : ∀ x ν, R x ν → x ∈ A → ∀ᵐ c ∂ν.map (φ x), D x c.2 = c.1) :
+    ∀ᵐ ω ∂P, F ω ∈ A → D (F ω) (φ (F ω) (G ω)).2 = (φ (F ω) (G ω)).1 := by
+  have hD' : Measurable fun z : X × Y => D z.1 (φ z.1 z.2).2 :=
+    hD.comp (measurable_fst.prodMk (measurable_snd.comp hφ))
+  have hE : MeasurableSet {z : X × Y | z.1 ∈ A → D z.1 (φ z.1 z.2).2 = (φ z.1 z.2).1} :=
+    MeasurableSet.imp (measurable_fst hA) (measurableSet_eq_fun hD' (measurable_fst.comp hφ))
+  refine N1_1.ae_of_conditional hC hE fun x ν hR => ?_
+  by_cases hx : x ∈ A
+  · have hφx : Measurable (φ x) := hφ.comp (measurable_const.prodMk measurable_id)
+    have hDx : Measurable (D x) := hD.comp (measurable_const.prodMk measurable_id)
+    have hS : MeasurableSet {c : Curve × W | D x c.2 = c.1} :=
+      measurableSet_eq_fun (hDx.comp measurable_snd) measurable_fst
+    have := h x ν hR hx
+    rw [ae_map_iff hφx.aemeasurable hS] at this
+    filter_upwards [this] with y hy _
+    exact hy
+  · exact Filter.Eventually.of_forall fun y hA' => absurd hA' hx
+
+/-- **Integrating fiberwise decoder identities, a.e.-measurable reading.** As
+`ae_decoder_of_conditional`, but the reading map need only be a.e.-measurable for the joint law of
+(conditioning value, conditioned variable). The joint law is `(P.map F) ⊗ₘ κ` with `κ = K` a.e.
+(`N1_1.map_pair_eq_compProd`), so the reading agrees with a measurable version on almost every
+fiber. This is the form available for the ray reading `fromExit`, whose measurability is known
+only almost surely (code representatives). -/
+theorem ae_decoder_of_conditional_ae {Ω X Y W : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    [MeasurableSpace Y] [MeasurableSpace W] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
+    {F : Ω → X} {G : Ω → Y} {R : X → Measure Y → Prop} (hC : Conditional P F G R)
+    {A : Set X} (hA : MeasurableSet A) {φ : X → Y → Curve × W}
+    (hφ : AEMeasurable (fun z : X × Y => φ z.1 z.2) (P.map fun ω => (F ω, G ω)))
+    {D : X → W → Curve} (hD : Measurable fun z : X × W => D z.1 z.2)
+    (h : ∀ x ν, R x ν → x ∈ A → ∀ᵐ c ∂ν.map (φ x), D x c.2 = c.1) :
+    ∀ᵐ ω ∂P, F ω ∈ A → D (F ω) (φ (F ω) (G ω)).2 = (φ (F ω) (G ω)).1 := by
+  obtain ⟨K, hG, hR⟩ := hC
+  obtain ⟨κ, hκ, hκK, hlaw⟩ := N1_1.map_pair_eq_compProd hG
+  obtain ⟨φ', hφ', heq⟩ := hφ
+  have hfib : ∀ᵐ x ∂P.map F, ∀ᵐ y ∂κ x, φ x y = φ' (x, y) := by
+    rw [hlaw] at heq
+    exact Measure.ae_ae_of_ae_compProd heq
+  have hD' : Measurable fun z : X × Y => D z.1 (φ' z).2 :=
+    hD.comp (measurable_fst.prodMk (measurable_snd.comp hφ'))
+  have hE : MeasurableSet {z : X × Y | z.1 ∈ A → D z.1 (φ' z).2 = (φ' z).1} :=
+    MeasurableSet.imp (measurable_fst hA) (measurableSet_eq_fun hD' (measurable_fst.comp hφ'))
+  have hmain : ∀ᵐ ω ∂P, (F ω, G ω) ∈ {z : X × Y | z.1 ∈ A → D z.1 (φ' z).2 = (φ' z).1} := by
+    refine N1_1.ae_of_given hG hE ?_
+    filter_upwards [hR, hfib, hκK] with x hRx hfx hκx
+    by_cases hx : x ∈ A
+    · have hφx : Measurable fun y => φ' (x, y) := hφ'.comp (measurable_const.prodMk measurable_id)
+      have hDx : Measurable (D x) := hD.comp (measurable_const.prodMk measurable_id)
+      have hS : MeasurableSet {c : Curve × W | D x c.2 = c.1} :=
+        measurableSet_eq_fun (hDx.comp measurable_snd) measurable_fst
+      have hmap : (K x).map (φ x) = (K x).map fun y => φ' (x, y) := by
+        rw [← hκx]
+        exact Measure.map_congr hfx
+      have := h x (K x) hRx hx
+      rw [hmap, ae_map_iff hφx.aemeasurable hS] at this
+      filter_upwards [this] with y hy _
+      exact hy
+    · exact Filter.Eventually.of_forall fun y hA' => absurd hA' hx
+  have hFG : AEMeasurable (fun ω => (F ω, G ω)) P := hG.1.prodMk hG.2.1
+  have heqP : ∀ᵐ ω ∂P, φ (F ω) (G ω) = φ' (F ω, G ω) := ae_of_ae_map hFG heq
+  filter_upwards [hmain, heqP] with ω hω he hA'
+  rw [he]
+  exact hω hA'
 
 end IGBlueprint.Lib.N27_1

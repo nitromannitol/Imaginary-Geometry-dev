@@ -1048,3 +1048,34 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
 - Now drafting:
   - N8_2Split: RecordNear ⇐ UpMatch (record coupling) + DownMatch (uniform on a large measurable set). This is the "first for fixed common record, then bounded convergence" step of IG 3296-3298.
   - N8_2Cap: C2 from frozen n9_2 (CapPower). The extra arc meets B(0,R) with probability ≤ C (R/X)^a → 0.
+
+## 2026-12-21T10:05:40Z — 30-minute record (outage protocol, board2/OUTAGE.md read)
+- **Source commit:** HEAD 8e7c2a41d50da9a6080f73aee980b84e73d954e5 (= github/team/c1). No new commit since.
+- **Main:** fetched; github/main 534eea09 is unchanged and is an ancestor of HEAD.
+- **Ticket b-1221-0551** (critical: 6.3 MeetEvent + 8 dependents, N22_1 witness blobs, N23_1Strict, AuditRoot n6_3/23.1):
+  - still queued, entry 6 of 13; managed background task alive since 05:52Z;
+  - source closure untouched.
+- **Ready increments to date (for Dec 26):** see earlier READY entries for 8e7c2a41 (23.1 assembly, accepted) and ed3ef46b. Nothing new is verified.
+- **New unverified board drafts (8.2, uncompiled, no sorry, staged for b-next-82):**
+  - **N8_2Split:**
+    - UpMatch / DownMatch for any measurable tolerance family M;
+    - recordNear_of_match: RecordNear ⇐ UpMatch + DownMatch;
+    - downMatch_of_levels: DownMatch from measurable increasing levels covering a.e. original record. This is IG 3296-3298, "first for fixed common record, then bounded convergence", via continuity from above.
+  - **N8_2Cap:**
+    - N92 = frozen n9_2 unfolded (audits/AuditN92.lean checks it by defeq);
+    - Protected k B w; meet_ball_le (C (R/X)^a); tendsto_meet_ball (the extra arc shrinks to the top, C2);
+    - finiteTrace_translate and meets_translate (B(0,R) before the connector ⇔ ball about -x after re-rooting).
+  - **N8_2FarCum:**
+    - cumulatives of the word launched at the far mark, v = (farLeft w xf c).atNewRoot k xf, read from heights (Lib N42_1ConnectorRead.atNewRoot_heights and heights_side):
+      - cum_right_far_old: -2 - w.cum .left;
+      - cum_right_far_mid: w.cum .right;
+      - cum_left_far: the changed total;
+    - cum_eventually_eq (right continuity); ready_of_cum;
+    - protected_far: v is Protected once the original last-connector word has:
+      - (i) left cumulatives ≤ -2-avoid k inside the far mark;
+      - (ii) right cumulatives ≥ avoid k;
+      - (iii) the changed left total in (-2,B].
+- **C2 trace:** C2 ⇐ n9_2 (N92) + LastWord facts (i)-(iii).
+  - (i) and (iii) are IG's "final totals -2-w" and "left weight -2+w". 2.6 is cited for the forced threshold.
+  - (ii) is "t along the middle by Lemma shieldorder" (7.3).
+- **Disk:** 109G free.

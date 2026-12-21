@@ -1,0 +1,3 @@
+/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol1/lean bash ../../board2/w1/queue-25-0852/run-batch.sh
+lq3
+

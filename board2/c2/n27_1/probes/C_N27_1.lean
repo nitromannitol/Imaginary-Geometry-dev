@@ -1,4 +1,13 @@
 import IGBlueprint.Lib.N20_0Given
+import IGBlueprint.Windows
+import IGBlueprint.Lib.N4_6FieldCompose
+import IGBlueprint.Lib.N29_1PullScale
+import IGBlueprint.Lib.N29_2ChartPullback
+import IGBlueprint.Lib.N21_2PullRestrict
+import IGBlueprint.Lib.N4_1Avoid
+import IGBlueprint.Lib.N4_1ExperimentEquivActual
+import IGBlueprint.Lib.N4_6
+import IGBlueprint.Lib.CurveBorel
 import IGBlueprint.Lib.N25_2Far
 import IGBlueprint.Lib.N25_2Harm
 import IGBlueprint.Lib.N4_6LaunchLift
@@ -13,7 +22,6 @@ import IGBlueprint.Lib.N4_1Loc
 import IGBlueprint.Lib.N37_3MC
 import IGBlueprint.Lib.N17_2Chart
 import IGBlueprint.Lib.N5_4GraphLaw
-import IGBlueprint.Lib.CurveBorel
 import LQGMetric.Field.StandardBorelRange
 import IGBlueprint.Lib.N25_2GffLaw
 import IGBlueprint.Lib.N22_1MarkovCore
@@ -3236,8 +3244,84 @@ theorem decoder_eq_of_tested {k : ℝ} (hk : 0 < k) {o : Opening} {N : Nest} (hN
     exact h1.trans h2.symm
   have hJ2 : ∀ᵐ p ∂J', G p.2 = D p.2 := hEq.1.ae_le hE
   filter_upwards [hJ, hJ2] with p h1 h2
-  rw [← h2]
-  exact h1
+  exact h2.symm.trans h1
+
+/-- **Integrating fiberwise decoder identities.** If, for every conditioning value `x` in a
+measurable admissible set `A` and every conditional law `ν` passing the test `R`, the decoder
+`D x` recovers the curve component of the reading `φ x` almost surely under `ν.map (φ x)`, then
+along the disintegration the decoder recovers it almost surely. The reading map and the decoder
+are jointly measurable in the conditioning value. -/
+theorem ae_decoder_of_conditional {Ω X Y W : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    [MeasurableSpace Y] [MeasurableSpace W] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
+    {F : Ω → X} {G : Ω → Y} {R : X → Measure Y → Prop} (hC : Conditional P F G R)
+    {A : Set X} (hA : MeasurableSet A) {φ : X → Y → Curve × W}
+    (hφ : Measurable fun z : X × Y => φ z.1 z.2) {D : X → W → Curve}
+    (hD : Measurable fun z : X × W => D z.1 z.2)
+    (h : ∀ x ν, R x ν → x ∈ A → ∀ᵐ c ∂ν.map (φ x), D x c.2 = c.1) :
+    ∀ᵐ ω ∂P, F ω ∈ A → D (F ω) (φ (F ω) (G ω)).2 = (φ (F ω) (G ω)).1 := by
+  have hD' : Measurable fun z : X × Y => D z.1 (φ z.1 z.2).2 :=
+    hD.comp (measurable_fst.prodMk (measurable_snd.comp hφ))
+  have hE : MeasurableSet {z : X × Y | z.1 ∈ A → D z.1 (φ z.1 z.2).2 = (φ z.1 z.2).1} :=
+    MeasurableSet.imp (measurable_fst hA) (measurableSet_eq_fun hD' (measurable_fst.comp hφ))
+  refine N1_1.ae_of_conditional hC hE fun x ν hR => ?_
+  by_cases hx : x ∈ A
+  · have hφx : Measurable (φ x) := hφ.comp (measurable_const.prodMk measurable_id)
+    have hDx : Measurable (D x) := hD.comp (measurable_const.prodMk measurable_id)
+    have hS : MeasurableSet {c : Curve × W | D x c.2 = c.1} :=
+      measurableSet_eq_fun (hDx.comp measurable_snd) measurable_fst
+    have := h x ν hR hx
+    rw [ae_map_iff hφx.aemeasurable hS] at this
+    filter_upwards [this] with y hy _
+    exact hy
+  · exact Filter.Eventually.of_forall fun y hA' => absurd hA' hx
+
+/-- **Integrating fiberwise decoder identities, a.e.-measurable reading.** As
+`ae_decoder_of_conditional`, but the reading map need only be a.e.-measurable for the joint law of
+(conditioning value, conditioned variable). The joint law is `(P.map F) ⊗ₘ κ` with `κ = K` a.e.
+(`N1_1.map_pair_eq_compProd`), so the reading agrees with a measurable version on almost every
+fiber. This is the form available for the ray reading `fromExit`, whose measurability is known
+only almost surely (code representatives). -/
+theorem ae_decoder_of_conditional_ae {Ω X Y W : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    [MeasurableSpace Y] [MeasurableSpace W] [Nonempty Y] {P : Measure Ω} [IsFiniteMeasure P]
+    {F : Ω → X} {G : Ω → Y} {R : X → Measure Y → Prop} (hC : Conditional P F G R)
+    {A : Set X} (hA : MeasurableSet A) {φ : X → Y → Curve × W}
+    (hφ : AEMeasurable (fun z : X × Y => φ z.1 z.2) (P.map fun ω => (F ω, G ω)))
+    {D : X → W → Curve} (hD : Measurable fun z : X × W => D z.1 z.2)
+    (h : ∀ x ν, R x ν → x ∈ A → ∀ᵐ c ∂ν.map (φ x), D x c.2 = c.1) :
+    ∀ᵐ ω ∂P, F ω ∈ A → D (F ω) (φ (F ω) (G ω)).2 = (φ (F ω) (G ω)).1 := by
+  obtain ⟨K, hG, hR⟩ := hC
+  obtain ⟨κ, hκ, hκK, hlaw⟩ := N1_1.map_pair_eq_compProd hG
+  set φ' := hφ.mk _ with hφ'_def
+  have hφ' : Measurable φ' := hφ.measurable_mk
+  have heq : ∀ᵐ z ∂(P.map fun ω => (F ω, G ω)), φ z.1 z.2 = φ' z := hφ.ae_eq_mk
+  have hfib : ∀ᵐ x ∂P.map F, ∀ᵐ y ∂κ x, φ x y = φ' (x, y) := by
+    rw [hlaw] at heq
+    exact Measure.ae_ae_of_ae_compProd heq
+  have hD' : Measurable fun z : X × Y => D z.1 (φ' z).2 :=
+    hD.comp (measurable_fst.prodMk (measurable_snd.comp hφ'))
+  have hE : MeasurableSet {z : X × Y | z.1 ∈ A → D z.1 (φ' z).2 = (φ' z).1} :=
+    MeasurableSet.imp (measurable_fst hA) (measurableSet_eq_fun hD' (measurable_fst.comp hφ'))
+  have hmain : ∀ᵐ ω ∂P, (F ω, G ω) ∈ {z : X × Y | z.1 ∈ A → D z.1 (φ' z).2 = (φ' z).1} := by
+    refine N1_1.ae_of_given hG hE ?_
+    filter_upwards [hR, hfib, hκK] with x hRx hfx hκx
+    by_cases hx : x ∈ A
+    · have hφx : Measurable fun y => φ' (x, y) := hφ'.comp (measurable_const.prodMk measurable_id)
+      have hDx : Measurable (D x) := hD.comp (measurable_const.prodMk measurable_id)
+      have hS : MeasurableSet {c : Curve × W | D x c.2 = c.1} :=
+        measurableSet_eq_fun (hDx.comp measurable_snd) measurable_fst
+      have hmap : (K x).map (φ x) = (K x).map fun y => φ' (x, y) := by
+        rw [← hκx]
+        exact Measure.map_congr hfx
+      have := h x (K x) hRx hx
+      rw [hmap, ae_map_iff hφx.aemeasurable hS] at this
+      filter_upwards [this] with y hy _
+      exact hy
+    · exact Filter.Eventually.of_forall fun y hA' => absurd hA' hx
+  have hFG : AEMeasurable (fun ω => (F ω, G ω)) P := hG.1.prodMk hG.2.1
+  have heqP : ∀ᵐ ω ∂P, φ (F ω) (G ω) = φ' (F ω, G ω) := ae_of_ae_map hFG heq
+  filter_upwards [hmain, heqP] with ω hω he hA'
+  rw [he]
+  exact hω hA'
 
 end IGBlueprint.Lib.N27_1
 end
@@ -3587,6 +3671,235 @@ theorem ae_lands_of_decoded (h22 : H22) {k : ℝ} (hk : flowing k) (m : ℝ) :
 end IGBlueprint.Lib.N27_1
 end
 
+-- ===== N27_1CapChart =====
+section
+
+/-! Node 27.1, cap charts inside the corridor (board draft).
+
+A cap whose chart factors through the corridor map reads a pull-add of the corridor coordinate
+field (`N4_6FieldCompose.pullAdd_comp`). A countable family of caps, chosen measurably from the
+previous decoded curve, each read through its own chart and decoded by its own measurable decoder,
+is a measurable step decoder `Fld C.obs × Curve → Curve`, the form `positive_of_corridor` takes. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- **Cap field through the corridor.** If the cap chart `F` equals `C.f ∘ g` on the cap window,
+with `g` a holomorphic injection of the cap into the observation window, then the cap field is
+a pull-add of the corridor coordinate field. -/
+theorem cap_field_factor {U W : Window} {C : Corridor} (hfits : C.fits U) (σ : ℝ)
+    {F g : ℂ → ℂ} {c : ℂ → ℝ}
+    (hg : DifferentiableOn ℂ g (points W)) (hgi : InjOn g (points W))
+    (hgm : MapsTo g (points W) (points C.obs)) (hc : ContinuousOn c (points W))
+    (hF : EqOn F (C.f ∘ g) (points W)) (h : Fld U) :
+    pullAdd W F c h =
+      pullAdd W g (fun z => c z + σ * C.a (g z)) (coordField C.obs C.f C.a σ h) := by
+  obtain ⟨-, -, -, -, -, -, hobs, -, -, -, hd, hi, hm, hl, -⟩ := hfits
+  have ha : ContinuousOn (fun z => -σ * C.a z) (points C.obs) :=
+    continuousOn_const.mul (hl.1.mono hobs)
+  have hb : ContinuousOn (fun z => c z + σ * C.a (g z)) (points W) :=
+    hc.add (continuousOn_const.mul ((hl.1.mono hobs).comp hg.continuousOn hgm))
+  rw [coordField, N4_6FieldCompose.pullAdd_comp (hd.mono hobs) (hi.mono hobs) (hm.mono_left hobs)
+    ha hg hgi hgm hb]
+  exact N29_1.pullAdd_eqOn hF
+    (fun z _ => show c z = -σ * C.a (g z) + (c z + σ * C.a (g z)) by ring) h
+
+/-- A fixed chart reads measurably. -/
+theorem measurable_pullAdd_fixed {V W : Window} {g : ℂ → ℂ} {b : ℂ → ℝ}
+    (hg : DifferentiableOn ℂ g (points W)) (hgi : InjOn g (points W))
+    (hgm : MapsTo g (points W) (points V)) (hb : ContinuousOn b (points W)) :
+    Measurable (pullAdd W g b : Fld V → Fld W) :=
+  (N29_2.measurable_pullAdd_chartFamily (Ω := Unit) (fun _ => g) (fun _ => b)
+    (fun _ => hg) (fun _ => hgi) (fun _ => hgm) (fun _ _ => measurable_const)
+    (fun _ => hb) (fun _ _ => measurable_const)).comp (measurable_id.prodMk measurable_const)
+
+/-- **A countable cap step decoder is measurable.** The cap index is a measurable function of the
+previous decoded curve; cap `i` reads the field through its chart `g i` with correction `b i` and
+decodes with the measurable `D i`. -/
+theorem measurable_capStep {V W : Window} {ι : Curve → ℕ} (hι : Measurable ι)
+    (g : ℕ → ℂ → ℂ) (b : ℕ → ℂ → ℝ) (D : ℕ → Fld W → Curve) (hD : ∀ i, Measurable (D i))
+    (hg : ∀ i, DifferentiableOn ℂ (g i) (points W)) (hgi : ∀ i, InjOn (g i) (points W))
+    (hgm : ∀ i, MapsTo (g i) (points W) (points V)) (hb : ∀ i, ContinuousOn (b i) (points W)) :
+    Measurable fun p : Fld V × Curve => D (ι p.2) (pullAdd W (g (ι p.2)) (b (ι p.2)) p.1) := by
+  have hH : Measurable fun q : Fld V × ℕ => D q.2 (pullAdd W (g q.2) (b q.2) q.1) :=
+    measurable_from_prod_countable_left fun i =>
+      (hD i).comp (measurable_pullAdd_fixed (hg i) (hgi i) (hgm i) (hb i))
+  exact hH.comp (measurable_fst.prodMk (hι.comp measurable_snd))
+
+/-- A chart into a subwindow reads only the restricted field. -/
+theorem pullAdd_restrict_input {U O W : Window} (hOU : O ≤ U) {F : ℂ → ℂ} {c : ℂ → ℝ}
+    (hF : DifferentiableOn ℂ F (points W)) (hFi : InjOn F (points W))
+    (hFm : MapsTo F (points W) (points O)) (hc : ContinuousOn c (points W)) (h : Fld U) :
+    pullAdd W F c (restrictField O h) = pullAdd W F c h := by
+  rw [← N21_2.pullAdd_id_restrict hOU h, N4_6FieldCompose.pullAdd_comp differentiableOn_id
+    (injOn_id _) hOU continuousOn_const hF hFi hFm hc]
+  exact N29_1.pullAdd_eqOn (fun z _ => rfl) (fun z _ => show 0 + c z = c z from zero_add _) h
+
+/-- **Chordal cap step.** A launch whose chart maps the middle cap into the observation window
+`O` is decoded from the field restricted to `O`: its graph `G` (from `Launch.agreement`)
+recovers its segment from `pullAdd` of `restrictField O`. -/
+theorem chordal_step {N : Nest} {k : ℝ} {B : Launch} {G : Fld N.middle.inside → Curve}
+    (hB : B.agreement N k G) {O : Window} (hO : O ≤ hWin)
+    (hd : DifferentiableOn ℂ (localCoord B.embed) (points N.middle.inside))
+    (hi : InjOn (localCoord B.embed) (points N.middle.inside))
+    (hm : MapsTo (localCoord B.embed) (points N.middle.inside) (points O))
+    (ha : ContinuousOn B.arg (points N.middle.inside)) :
+    ∀ᵐ x ∂paired k B.word, G (pullAdd N.middle.inside (localCoord B.embed)
+      (fun z => -chi k * B.arg z) (restrictField O x.2)) = B.segment N x.1 := by
+  filter_upwards [hB.1] with x hx
+  rw [pullAdd_restrict_input hO hd hi hm (continuousOn_const.mul ha)]
+  exact hx
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1CapDecoders =====
+section
+
+/-! Node 27.1, fixed cap decoders (board draft).
+
+For a countable family of ready words, the proven 4.1 graph (`N4_1.agreement_graph_L3`) gives one
+measurable decoder per word that recovers the identity-launch segment from its local field. A
+measurable choice of the index makes the decoder jointly measurable in the conditioning data. The
+same fixed decoder recovers the segment of every valid launch matching the identity launch
+(`N4_1.agreement_common`, `N4_1.experiment_equiv_actual_record`). This is the chordal side of the
+corridor step, from proven 4.1 only. -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- One measurable graph decoder per ready word. -/
+theorem exists_cap_decoders {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid) (w : ℕ → Word)
+    (hw : ∀ i, (w i).ready) :
+    ∃ D : ℕ → Fld N.middle.inside → Curve, (∀ i, Measurable (D i)) ∧
+      ∀ i, ∀ᵐ c ∂paired k (w i),
+        D i ((N4_6.idLaunch (w i)).localField N k c.2) = (N4_6.idLaunch (w i)).segment N c.1 := by
+  choose D hD hDa using fun i => N4_1.agreement_graph_L3 hk hN (N4_6.idLaunch_valid hN (hw i))
+  exact ⟨D, hD, hDa⟩
+
+/-- A measurably chosen decoder is jointly measurable. -/
+theorem measurable_decoder_choice {X W : Type} [MeasurableSpace X] [MeasurableSpace W]
+    {ι : X → ℕ} (hι : Measurable ι) {D : ℕ → W → Curve} (hD : ∀ i, Measurable (D i)) :
+    Measurable fun z : X × W => D (ι z.1) z.2 := by
+  have hH : Measurable fun q : W × ℕ => D q.2 q.1 :=
+    measurable_from_prod_countable_left fun i => hD i
+  exact hH.comp (measurable_snd.prodMk (hι.comp measurable_fst))
+
+/-- **The fixed decoder decodes every matching launch.** If `D` recovers the identity-launch
+segment paired-a.s., then it recovers the segment of every valid launch matching the identity
+launch on the outer cap, paired-a.s. under that launch's word. -/
+theorem chordal_decoder_eq {k : ℝ} (hk : 0 < k) {N : Nest} (hN : N.valid) {w : Word}
+    (hw : w.ready) {B : Launch} (hB : B.valid N) (hm : (N4_6.idLaunch w).matchesOn N k B)
+    {D : Fld N.middle.inside → Curve} (hD : Measurable D)
+    (hDmod : ∀ᵐ c ∂paired k w,
+      D ((N4_6.idLaunch w).localField N k c.2) = (N4_6.idLaunch w).segment N c.1) :
+    ∀ᵐ c ∂paired k B.word, D (B.localField N k c.2) = B.segment N c.1 := by
+  have hA := N4_6.idLaunch_valid hN hw
+  have hE := N4_1.experiment_equiv_actual_record hk hN hA hB hm
+  obtain ⟨G, hG, hGA, hGB⟩ := N4_1.agreement_common hk hN hA hB hE
+  have hS : MeasurableSet {p : Curve × Fld N.middle.inside | G p.2 = D p.2} :=
+    measurableSet_eq_fun (hG.comp measurable_snd) (hD.comp measurable_snd)
+  have hEA : ∀ᵐ p ∂(N4_6.idLaunch w).experiment N k, G p.2 = D p.2 := by
+    rw [Launch.experiment, ae_map_iff (N4_1.experiment_aemeasurable hN hA hk) hS]
+    filter_upwards [hGA.1, hDmod] with x h1 h2
+    exact h1.trans h2.symm
+  have hEB : ∀ᵐ p ∂B.experiment N k, G p.2 = D p.2 := hE.2.ae_le hEA
+  rw [Launch.experiment, ae_map_iff (N4_1.experiment_aemeasurable hN hB hk) hS] at hEB
+  filter_upwards [hGB.1, hEB] with x h1 h2
+  exact h2.symm.trans h1
+
+end IGBlueprint.Lib.N27_1
+end
+
+-- ===== N27_1RayStep =====
+section
+
+/-! Node 27.1, the ray-side cap step (board draft).
+
+At a cap stop `τ` of the exit law, InteriorTests (clause 2 of 25.6) tests the continuation from
+every admissible cap conditionally on the absolute prefix. With one fixed decoder per cap
+(`decoder_eq_of_tested`, the paired graph of the identity launch) and a measurable choice of the
+cap from the conditioning data, the decoder recovers the actual continuation almost surely under
+the exit law (`ae_decoder_of_conditional`). The joint measurability of the cap reading
+`fromExit` is an explicit hypothesis `hφ` (a technical interface, see DESIGN-27.1). -/
+
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Set Filter Topology
+
+namespace IGBlueprint.Lib.N27_1
+
+open IGBlueprint IGBlueprint.Lib
+
+/-- The conditioning data at a cap stop: the stop time and the absolute prefix. -/
+def stopData {U : Window} (τ : PlaneRay → ℝ) (y : ExitPair U) : ℝ × PlaneRay :=
+  (τ y.1, y.1.absolute (τ y.1))
+
+/-- **Ray-side cap step.** -/
+theorem ray_cap_step (h22 : H22) {k : ℝ} (hk : 0 < k) (hIT : InteriorTests k)
+    {U V : Window} {m : ℂ → ℝ} (hU : properData U m) (hV : exitWindow V U) {p : Seed}
+    (hp : p.good) (hpk : p.q = k) {τ : PlaneRay → ℝ} (hτ : exitStop V (exitJoint p m V U) τ)
+    {N : Nest} (hN : N.valid) {A : Set (ℝ × PlaneRay)} (hA : MeasurableSet A)
+    {o : ℝ × PlaneRay → Opening}
+    (ho : ∀ x ∈ A, (o x).a = x.2.lifted p.ρ x.1 ∧ (o x).usable N ∧ (o x).unforced ∧
+      MapsTo (localCoord (x.2.inv x.1) ∘ (o x).f) (closure (points N.outer.inside)) (points V) ∧
+      (o x).word.ready)
+    {D : ℝ × PlaneRay → Fld N.middle.inside → Curve}
+    (hD : Measurable fun z : (ℝ × PlaneRay) × Fld N.middle.inside => D z.1 z.2)
+    (hDmod : ∀ x ∈ A, ∀ᵐ c ∂paired k (o x).word,
+      D x ((N4_6.idLaunch (o x).word).localField N k c.2) =
+        (N4_6.idLaunch (o x).word).segment N c.1)
+    (hφ : Measurable fun z : (ℝ × PlaneRay) × ExitPair U => (o z.1).fromExit N p z.1.1 z.2) :
+    ∀ᵐ y ∂exitJoint p m V U, stopData τ y ∈ A →
+      D (stopData τ y) ((o (stopData τ y)).fromExit N p (τ y.1) y).2 =
+        ((o (stopData τ y)).fromExit N p (τ y.1) y).1 := by
+  haveI : IsProbabilityMeasure (exitJoint p m V U) := (exitJoint_spec h22 hp hU hV).1.1
+  have hC := hIT.2 U V m hU hV p hp hpk τ hτ
+  exact ae_decoder_of_conditional (F := stopData τ) (G := id)
+    (φ := fun x y => (o x).fromExit N p x.1 y) (D := D) hC hA hφ hD
+    fun x ν hR hx => decoder_eq_of_tested hk hN (ho x hx).2.2.2.2
+      (hR (o x) N (ho x hx).1 (ho x hx).2.1 (ho x hx).2.2.1 (ho x hx).2.2.2.1)
+      (hD.comp (measurable_const.prodMk measurable_id)) (hDmod x hx)
+
+/-- **Ray-side cap step for a countable cap family.** The decoders come from proven 4.1
+(`exists_cap_decoders`). The same decoders decode every matching chordal launch
+(`chordal_decoder_eq`). -/
+theorem ray_cap_step_family (h22 : H22) {k : ℝ} (hk : 0 < k) (hIT : InteriorTests k)
+    {U V : Window} {m : ℂ → ℝ} (hU : properData U m) (hV : exitWindow V U) {p : Seed}
+    (hp : p.good) (hpk : p.q = k) {τ : PlaneRay → ℝ} (hτ : exitStop V (exitJoint p m V U) τ)
+    {N : Nest} (hN : N.valid) {A : Set (ℝ × PlaneRay)} (hA : MeasurableSet A)
+    {ι : ℝ × PlaneRay → ℕ} (hι : Measurable ι) {O : ℕ → Opening} (hO : ∀ i, (O i).word.ready)
+    (ho : ∀ x ∈ A, (O (ι x)).a = x.2.lifted p.ρ x.1 ∧ (O (ι x)).usable N ∧ (O (ι x)).unforced ∧
+      MapsTo (localCoord (x.2.inv x.1) ∘ (O (ι x)).f) (closure (points N.outer.inside)) (points V))
+    (hφ : Measurable fun z : (ℝ × PlaneRay) × ExitPair U => (O (ι z.1)).fromExit N p z.1.1 z.2) :
+    ∃ D : ℕ → Fld N.middle.inside → Curve, (∀ i, Measurable (D i)) ∧
+      (∀ i, ∀ᵐ c ∂paired k (O i).word, D i ((N4_6.idLaunch (O i).word).localField N k c.2) =
+        (N4_6.idLaunch (O i).word).segment N c.1) ∧
+      ∀ᵐ y ∂exitJoint p m V U, stopData τ y ∈ A →
+        D (ι (stopData τ y)) ((O (ι (stopData τ y))).fromExit N p (τ y.1) y).2 =
+          ((O (ι (stopData τ y))).fromExit N p (τ y.1) y).1 := by
+  obtain ⟨D, hD, hDa⟩ := exists_cap_decoders hk hN (fun i => (O i).word) hO
+  refine ⟨D, hD, hDa, ?_⟩
+  exact ray_cap_step h22 hk hIT hU hV hp hpk hτ hN hA (o := fun x => O (ι x))
+    (fun x hx => ⟨(ho x hx).1, (ho x hx).2.1, (ho x hx).2.2.1, (ho x hx).2.2.2, hO (ι x)⟩)
+    (D := fun x => D (ι x)) (measurable_decoder_choice hι hD) (fun x _ => hDa (ι x)) hφ
+
+end IGBlueprint.Lib.N27_1
+end
+
 #print axioms IGBlueprint.Lib.N27_1.wallTrial_mono
 #print axioms IGBlueprint.Lib.N27_1.exists_Ioo_subset
 #print axioms IGBlueprint.Lib.N27_1.wallTrial_of_small
@@ -3761,3 +4074,16 @@ end
 #print axioms IGBlueprint.Lib.N27_1.wall_reading_mem
 #print axioms IGBlueprint.Lib.N27_1.lam_one_add_wall
 #print axioms IGBlueprint.Lib.N27_1.decoder_eq_of_tested
+#print axioms IGBlueprint.Lib.N27_1.cap_field_factor
+#print axioms IGBlueprint.Lib.N27_1.measurable_pullAdd_fixed
+#print axioms IGBlueprint.Lib.N27_1.measurable_capStep
+#print axioms IGBlueprint.Lib.N27_1.ae_decoder_of_conditional
+#print axioms IGBlueprint.Lib.N27_1.pullAdd_restrict_input
+#print axioms IGBlueprint.Lib.N27_1.chordal_step
+#print axioms IGBlueprint.Lib.N27_1.stopData
+#print axioms IGBlueprint.Lib.N27_1.ray_cap_step
+#print axioms IGBlueprint.Lib.N27_1.exists_cap_decoders
+#print axioms IGBlueprint.Lib.N27_1.measurable_decoder_choice
+#print axioms IGBlueprint.Lib.N27_1.chordal_decoder_eq
+#print axioms IGBlueprint.Lib.N27_1.ray_cap_step_family
+#print axioms IGBlueprint.Lib.N27_1.ae_decoder_of_conditional_ae

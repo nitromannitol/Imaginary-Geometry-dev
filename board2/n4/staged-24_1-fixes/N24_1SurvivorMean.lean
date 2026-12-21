@@ -1092,14 +1092,16 @@ theorem survivorMean_eq_couplingMean_add_diffExt {q b C : ℝ} (hq : 0 < q) {o :
         Complex.log_im, g₂, Complex.re_ofNat, Complex.im_ofNat, Complex.div_ofNat_im,
         Complex.div_ofNat_re, Complex.neg_re, Complex.neg_im] at him
       linarith
-    have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-      unfold CircleWord.strength; ring
+    have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+      unfold CircleWord.strength
+      rw [add_sub_cancel_left, div_mul_eq_div_div]
+      ring
     unfold Radial.survivorMean Opening.correction targetDiff
     dsimp only [H_t, K₀]
     rw [hrg_eq_mobInv t ht z (hU_sub_D t ht z hzU)]
     simp only [Complex.add_re, Complex.add_im, Complex.sub_im] at hl_re hl_im hd_im
     linear_combination b * hl_re + o.a.strength q * hl_im - chi q * hd_im -
-      (2 * Complex.arg (-I * (k t z - star (a_pt t)))) * hstr
+      Complex.arg (-I * (k t z - star (a_pt t))) * hstr
   -- Now identify `H_t (v + Wc (u t)) = u_t v` on ALL of `H` via `IsBoundedHarmonicExtension` uniqueness!
   let VL : Fin o.word.left.length → ℝ := fun j => limg Wc (o.word.xL j) (u t) - Wc (u t)
   let VR : Fin o.word.right.length → ℝ := fun j => rightImg Wc (o.word.xR j) (u t) - Wc (u t)
@@ -1473,10 +1475,12 @@ theorem survivorMean_eq_couplingMean_add_diffExt {q b C : ℝ} (hq : 0 < q) {o :
           (r.atCut o.a t).harmonic q C (cis (φ_t y)) + (o.a.strength q - chi q) * φ_t y +
           (K₀ - o.calibration q b C - (o.a.strength q - chi q) * (θ 0 + π)) := by
         dsimp only [H_t]; rw [hmob_real y]
-        have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-          unfold CircleWord.strength; ring
+        have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+          unfold CircleWord.strength
+          rw [add_sub_cancel_left, div_mul_eq_div_div]
+          ring
         dsimp only [φ_t, ψ_t]
-        linear_combination (-2 * Complex.arg (-I * ((y : ℂ) - star (a_pt t)))) * hstr
+        linear_combination (Complex.arg (-I * ((y : ℂ) - star (a_pt t)))) * hstr
       rw [hH_rew, ← ha'_str, hcw, ha'_sum, show (r.atCut o.a t).w = r.W t from rfl, hfl_W]
       have hsplit1 : ∑ i : o.a.Idx, lam q * o.a.ρ i * (1 / 2 + (⌊(φ_t y - r.V i.val t) / (2 * π)⌋ : ℝ)) =
           (∑ i : o.a.Idx, lam q * o.a.ρ i * (1 / 2 + (o.a.turns i : ℝ))) +
@@ -1774,16 +1778,20 @@ theorem survivorMean_eq_couplingMean_add_diffExt {q b C : ℝ} (hq : 0 < q) {o :
         have him2 : (o.dlift (o.x : ℂ)).im = o.a.w + π / 2 - 2 * ψ_0 o.x - (g₂ 0).im := by
           rw [hdlift_eq hox_ball]; simp [g₂, Complex.log_im, ψ_0]; ring
         unfold Opening.correction; rw [hre0, him1, him2]
-        have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-          unfold CircleWord.strength; ring
-        dsimp only [K₀]; linear_combination (-2 * ψ_0 o.x) * hstr
+        have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+          unfold CircleWord.strength
+          rw [add_sub_cancel_left, div_mul_eq_div_div]
+          ring
+        dsimp only [K₀]; linear_combination (-ψ_0 o.x) * hstr
       have hcal0 : o.a.harmonic q C (cis (φ_0 o.x)) + (o.a.strength q - chi q) * φ_0 o.x +
           (K₀ - o.calibration q b C - (o.a.strength q - chi q) * (θ 0 + π)) = o.word.heights q o.x := by
         rw [← hf_ox]; unfold Opening.calibration
-        have hstr : o.a.strength q - chi q = (2 + o.a.total) / (2 * Real.sqrt q) := by
-          unfold CircleWord.strength; ring
+        have hstr : 2 * (o.a.strength q - chi q) = (2 + o.a.total) / Real.sqrt q := by
+          unfold CircleWord.strength
+          rw [add_sub_cancel_left, div_mul_eq_div_div]
+          ring
         dsimp only [φ_0]; rw [hcorr_ox]
-        linear_combination (-2 * ψ_0 o.x) * hstr
+        linear_combination (-ψ_0 o.x) * hstr
       have hcw0 := circleWord_harmonic_cis_eq o.a hq C (φ_0 o.x) hcis0_w hcis0_v
       rw [hcw0, hfl0_W] at hcal0
       have hsplit0 : ∑ i : o.a.Idx, lam q * o.a.ρ i * (1 / 2 + (⌊(φ_0 o.x - o.a.v i) / (2 * π)⌋ : ℝ)) =

@@ -173,3 +173,16 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.wall_reading_mem
 #print axioms IGBlueprint.Lib.N27_1.lam_one_add_wall
 #print axioms IGBlueprint.Lib.N27_1.decoder_eq_of_tested
+#print axioms IGBlueprint.Lib.N27_1.cap_field_factor
+#print axioms IGBlueprint.Lib.N27_1.measurable_pullAdd_fixed
+#print axioms IGBlueprint.Lib.N27_1.measurable_capStep
+#print axioms IGBlueprint.Lib.N27_1.ae_decoder_of_conditional
+#print axioms IGBlueprint.Lib.N27_1.pullAdd_restrict_input
+#print axioms IGBlueprint.Lib.N27_1.chordal_step
+#print axioms IGBlueprint.Lib.N27_1.stopData
+#print axioms IGBlueprint.Lib.N27_1.ray_cap_step
+#print axioms IGBlueprint.Lib.N27_1.exists_cap_decoders
+#print axioms IGBlueprint.Lib.N27_1.measurable_decoder_choice
+#print axioms IGBlueprint.Lib.N27_1.chordal_decoder_eq
+#print axioms IGBlueprint.Lib.N27_1.ray_cap_step_family
+#print axioms IGBlueprint.Lib.N27_1.ae_decoder_of_conditional_ae
