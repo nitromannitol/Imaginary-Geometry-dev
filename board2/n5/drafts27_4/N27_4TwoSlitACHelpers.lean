@@ -122,20 +122,18 @@ theorem hvalue_eq_of_testFam_off_hull {M : HField} {K : Set ℂ} {g : ℂ → �
     have hmeas : AEStronglyMeasurable g_cut (volume.restrict (points hWin)) :=
       (hg_harm.continuousOn.mono hb_sub).aestronglyMeasurable Metric.isOpen_ball.measurableSet |>.indicator
         Metric.isOpen_ball.measurableSet
-    refine (LocallyIntegrableOn.mono (f := fun _ : ℂ => max C 0) ?_ subset_rfl) |> fun _ => ?_
-    · exact continuousOn_const.locallyIntegrableOn QuantumZipper.isOpen_H.measurableSet
-    · intro x hx
-      refine ⟨Metric.ball x 1 ∩ points hWin,
-        inter_mem (nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self one_pos))) self_mem_nhdsWithin, ?_⟩
-      refine ((integrableOn_const (C := max C 0) (hs := (measure_ball_lt_top (x := x) (r := 1)).ne)).mono_set
-        inter_subset_left).mono' (hmeas.mono_set inter_subset_right) ?_
-      refine ae_restrict_of_forall_mem (Metric.isOpen_ball.inter QuantumZipper.isOpen_H).measurableSet fun w _ => ?_
-      by_cases hwb : w ∈ Metric.ball z₀ r'
-      · rw [Real.norm_eq_abs, indicator_of_mem hwb]
-        have h1 : |g w| ≤ C := by
-          simpa [Metric.mem_closedBall, Real.dist_eq] using hC ⟨w, Metric.ball_subset_closedBall hwb, rfl⟩
-        exact h1.trans (le_max_left C 0)
-      · rw [Real.norm_eq_abs, indicator_of_notMem hwb, abs_zero]; exact le_max_right C 0
+    intro x hx
+    refine ⟨Metric.ball x 1 ∩ points hWin,
+      inter_mem (nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self one_pos))) self_mem_nhdsWithin, ?_⟩
+    refine ((integrableOn_const (C := max C 0) (hs := (measure_ball_lt_top (x := x) (r := 1)).ne)).mono_set
+      inter_subset_left).mono' (hmeas.mono_set inter_subset_right) ?_
+    refine ae_restrict_of_forall_mem (Metric.isOpen_ball.inter QuantumZipper.isOpen_H).measurableSet fun w _ => ?_
+    by_cases hwb : w ∈ Metric.ball z₀ r'
+    · rw [Real.norm_eq_abs, indicator_of_mem hwb]
+      have h1 : |g w| ≤ C := by
+        simpa [Metric.mem_closedBall, Real.dist_eq] using hC ⟨w, Metric.ball_subset_closedBall hwb, rfl⟩
+      exact h1.trans (le_max_left C 0)
+    · rw [Real.norm_eq_abs, indicator_of_notMem hwb, abs_zero]; exact le_max_right C 0
   let T_diff : HField := M - regular hWin g_cut
   let A_cut : Set ℂ := QuantumZipper.H \ Metric.ball z₀ r'
   have hA_rel : closure A_cut ∩ (hWin : Set ℂ) ⊆ A_cut := fun w ⟨hwcl, hwH⟩ => by
@@ -313,7 +311,7 @@ theorem pythUnit_denom_pos (d : PythDir) : 0 < (d.1.1 : ℝ) ^ 2 + (d.1.2 : ℝ)
 
 theorem norm_pythUnit (d : PythDir) : ‖pythUnit d‖ = 1 := by
   have hd : 0 < (d.1.1 : ℝ) ^ 2 + (d.1.2 : ℝ) ^ 2 := pythUnit_denom_pos d
-  rw [← sq_eq_one_iff.mpr (Or.inl rfl) |> fun _ => sq_eq_sq₀ (norm_nonneg _) zero_le_one,
+  rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one,
     one_pow, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
   dsimp [pythUnit]
   field_simp [hd.ne']

@@ -186,9 +186,10 @@ theorem farStage_tv_on {k : ℝ} (hfar : N8_2Up.FarStage k) {w : Word} {c : ℝ}
 `lem:inwardshieldlimit`): "each original upward launch has final totals `-2-w, t`, so Lemma
 outercluster forces finite threshold, since swallowing the last left mark itself kills". The frozen
 `n2_6` and its consequence `N5_2.ae_finite_life_of_right_total` concern the outermost *right* mark.
-The left pass needs the mirror statement below. It follows from them by the reflection symmetry of
-stage laws (`z ↦ -z̄`, exchanging the sides), which is not in Lib. This is the exact left mirror of
-`N5_2.ae_finite_life_of_right_total`. -/
+The left pass needs the mirror statement below, the exact left mirror of
+`N5_2.ae_finite_life_of_right_total`. It follows from them by the reflection symmetry of stage laws
+(`z ↦ -z̄`, exchanging the sides: `N15_3.isStageLaw_swap` with `N2_3.isStageLaw_unique`). It is
+proved for every `q > 0` as `N8_2Mirror.leftFiniteLife`. -/
 def LeftFiniteLife (q : ℝ) : Prop :=
   ∀ w : Word, w.ready → ∀ i : Fin w.left.length, w.xL i < 0 → (∀ j : Fin w.left.length, j ≤ i) →
     w.total .left ≤ -2 → -2 < w.total .right → ∀ᵐ a ∂stageLaw q w, a.life < ⊤

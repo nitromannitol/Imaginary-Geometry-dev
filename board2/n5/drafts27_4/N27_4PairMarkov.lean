@@ -1658,7 +1658,7 @@ theorem disintegrate_pair_gffLaw {m : ℂ → ℝ}
             ⟨hN.1.trans (ratExhaust_mono (A_u h) (hk.trans (hseq_mono.id_le k))),
              fun i => (hN.2 i).trans (ratExhaust_mono (A_u h) (hk.trans (hseq_mono.id_le k)))⟩
           exact indicator_of_mem hmemk _
-        exact (ENNReal.tendsto_ofReal_iff_tendsto_toReal (fun _ => sq_nonneg _) le_rfl).1 h1 |> fun h' => h'
+        exact (ENNReal.tendsto_ofReal_iff_tendsto_toReal (fun _ => sq_nonneg _) le_rfl).1 h1
       have habs0 : Tendsto (fun k => |H_n (seq k) h χ - M_u h χ|) atTop (𝓝 0) := by
         simpa [Real.sqrt_sq_eq_abs] using (Real.continuous_sqrt.tendsto 0).comp hsq0
       rw [Metric.tendsto_nhds]

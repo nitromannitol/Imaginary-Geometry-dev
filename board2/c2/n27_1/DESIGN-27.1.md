@@ -686,3 +686,11 @@ The Lean data that realize this:
   - **Requirement on the slice data (Route.wallTrial_of_fieldRoute*)**: R must be the total field R + g in V, with law gffLaw V (m + g) (deterministic shift; Lib addSing/insertion lemmas) and C.matched k w (m + g), i.e. the corridor is matched to the total mean. The I-c(iii) lemma (CorridorFit.matched_of_limits) is mean-agnostic and applies with m + g. The comparison (n4_1 clause 2) is applied at mean m + g (harmonic on the slit window V, since g is harmonic off the slit through 0).
   - No MATH QUESTION: this is consistent with the paper (flow lines of the total field h − α·arg − β·log|·|).
 - (2026-12-21T10:53Z) Total-field branch note. DiskMean.insertion uses Complex.arg, which jumps on (−∞, 0], so the total mean must use a continuous branch on the slit window V (simply connected, 0 ∉ V). That is CommonGate.insertion with a Sheet log (l.log w), the frozen form. Branch choices change the mean by constants 2π·A·ℤ, absorbed by the turn index. The slice law of the regular field is Slice.ae_slice_gffLaw (gffLaw slit g); the total field's law is gffLaw slit (g + insertion-branch) by a deterministic regular shift (Lib lemma to be located).
+- (2026-12-21T11:05Z) **ChartIdent (new draft N27_1ChartIdent.lean): (G2-id) in Lean.**
+  - argOf_re_of_exp_eq: exp G = u/eˢ gives arg/modulus.
+  - chartTerm_phase: Im Q(F w) is an arg of F(w)·w; Re Q(F w) = log‖F w‖ + log‖w‖ − s; Im L(F w) is an arg of −F(w)²/F′(w). Uses N21_3ExtLog specs, jCoord_chart, hasDerivAt_jCoord.
+  - turn_const: integer turns plus continuity on a preconnected set give a constant (N4_5.isDiscrete_TT).
+  - strength_lifted: (e.lifted ρ s).strength q = Seed.a, for 0 < q.
+  - exists_window_chart_const: ∃ c, windowTerm − chartTerm∘F = −A·θ − b·log‖F‖ − σ·φ + c on the closed outer cap.
+  - fromExit_read_eq: on the middle cap, fromExit's field part is pullAdd through F with that term (N4_6FieldRead.pullAdd_congr_on).
+  - Hypotheses to discharge from usable/unforced/MapsTo: the outer closure is preconnected; o.f is continuous on it with values in puncDisc; the sameBranch specs (epsilon_spec, given a lift exists); continuous lifts θ of arg F and φ of arg F′ (to come from the slit-window arg branch and the chain rule).

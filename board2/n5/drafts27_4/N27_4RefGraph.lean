@@ -390,7 +390,7 @@ theorem exists_preHullSpec_enclosing {K_2 M_1 γ : Set ℂ}
   have hε_ex : ∃ ε > 0, ε ≤ 1 / 2 ∧ ∀ x ∈ K_2, ∀ y ∈ F_avoid, ε ≤ dist x y := by
     by_cases hKne : K_2.Nonempty
     · have hFne : F_avoid.Nonempty := ⟨0, Or.inl h0_M1⟩
-      obtain ⟨x₀, hx₀, y₀, hy₀, hmin⟩ := hK2_comp.exists_infDist_eq_dist hKne hF_comp.isClosed hFne |> fun _ =>
+      obtain ⟨⟨x₀, y₀⟩, ⟨hx₀, hy₀⟩, hmin⟩ :=
         (hK2_comp.prod hF_comp).exists_isMinOn (hKne.prod hFne) continuous_dist.continuousOn
       have hpos : 0 < dist x₀ y₀ := dist_pos.2 fun heq => Set.disjoint_left.1 hdisj_KF hx₀ (heq ▸ hy₀)
       exact ⟨min (1 / 2) (dist x₀ y₀), lt_min (by norm_num) hpos, min_le_left _ _,
@@ -1570,17 +1570,16 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           -- `M_1 ∩ H` is the continuous image of connected `nx.m₂.insideSet` (actually `M_1 ∩ H = g₁ (f₀ h₀ (nx.middle.inside ∪ middle.edge ∩ H))`,
           -- which is `closure(middle.inside) ∩ H` mapped by `B₀.embed`, preconnected!) meeting `γ` at `t = 0`!
           have hzm_mem : g₁ (f₀ h₀ (z_m + (x₁ : ℂ))) ∈ (M_1 ∩ QuantumZipper.H) ∩ γ :=
-            ⟨hM1_H_ne.choose_spec |> fun _ => ⟨⟨pt (g₁ (f₀ h₀ (z_m + (x₁ : ℂ)))),
+            ⟨⟨⟨pt (g₁ (f₀ h₀ (z_m + (x₁ : ℂ)))),
               ⟨pt z_m, subset_closure ⟨z_m, hzm_in, rfl⟩, by
                 have h1 := localCoord_postCutEmbed_eq hA1B (fun w hw => hf0_bij.mapsTo hw) hfext_eq (nx.toNest_valid.2.1.2.2.1.1 hzm_in)
                 exact (N74_1Full.pt_value (fun h => hB0_val.2.2.2.2.2.1 (h ▸ ⟨pt z_m, nest_closure_middle_subset_outer nx.toNest_valid (subset_closure ⟨z_m, hzm_in, rfl⟩), rfl⟩))).symm.trans (congrArg pt h1)⟩, rfl⟩,
               hγ_H ⟨0, unitInterval.zero_mem, by simp [seg_H]⟩⟩, ⟨0, unitInterval.zero_mem, by simp [seg_H]⟩⟩
           -- `M_1 ∩ H` is preconnected because `nx.toNest.middle.inside ⊆ preimage ⊆ closure nx.toNest.middle.inside`!
           have hM1H_pre : IsPreconnected (M_1 ∩ QuantumZipper.H) := by
-            have hmid_conn : IsPreconnected (points nx.toNest.middle.inside) :=
-              (nx.toNest_valid.2.1.2.2.2.2.2.1.1).preimage_pt |> fun _ =>
-                (nx.m₂.isConnected_insideSet nx.hv₂).isPreconnected |> fun hc => by
-                  rwa [show points nx.toNest.middle.inside = nx.m₂.insideSet from nx.m₂.isOpen_insideSet.interior_eq]
+            have hmid_conn : IsPreconnected (points nx.toNest.middle.inside) := by
+              rw [show points nx.toNest.middle.inside = nx.m₂.insideSet from nx.m₂.isOpen_insideSet.interior_eq]
+              exact (nx.m₂.isConnected_insideSet nx.hv₂).isPreconnected
             have hsub1 : (fun w => g₁ (f₀ h₀ (w + (x₁ : ℂ)))) '' points nx.toNest.middle.inside ⊆ M_1 ∩ QuantumZipper.H := by
               rintro _ ⟨w, hw, rfl⟩
               have h1 := localCoord_postCutEmbed_eq hA1B (fun u hu => hf0_bij.mapsTo hu) hfext_eq (nx.toNest_valid.2.1.2.2.1.1 hw)
@@ -2012,8 +2011,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               ((continuousAt_const.div (continuousAt_const.add (continuousAt_id.mul continuousAt_const)) hc.1.ne').neg).min
                 (continuousAt_const.div (continuousAt_const.add (continuousAt_id.mul continuousAt_const)) hc.2.1.ne')
             exact Filter.mem_of_superset (inter_mem (h1.mem_nhds ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1⟩)
-              (isOpen_lt continuous_fst continuous_snd |>.preimage (hcontL.continuousAt.prodMk hcontR.continuousAt) |> fun _ =>
-                (hcontL.prodMk hcontR) (isOpen_lt continuous_fst continuous_snd |>.mem_nhds hc.2.2.2.2)))
+              ((hcontL.prodMk hcontR) (isOpen_lt continuous_fst continuous_snd |>.mem_nhds hc.2.2.2.2)))
               fun x ⟨hx1, hx2⟩ => ⟨hx1.1, hx1.2.1, hx1.2.2.1, hx1.2.2.2, hx2⟩
           have hc0_in : c_0 ∈ _ := ⟨hc0_posL, hc0_posR, by
             have hlin : 1 + c_0 * uL_raw = (uL_raw - (-a_raw)) / a_raw * 1 + (0 - uL_raw) / a_raw * (1 + c_0 * (-a_raw)) := by field_simp; ring
@@ -2224,7 +2222,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           have : (hN₃ : ℝ) ≤ max (max R_Km (δ₃ : ℝ)) (hN₃ : ℝ) := le_max_right _ _
           linarith
         have hv₁ : m₁.valid := ⟨hδ1_pos, hhN₁a, by linarith, by simp [m₁]; linarith, by simp [m₁]; linarith⟩
-        have hv₂ : m₂.valid := ⟨hδ1_pos.trans hδ₂a, hhN₁a.trans hhN₂b |> fun _ => hhN₂a, by linarith, by simp [m₂]; linarith, by simp [m₂]; linarith⟩
+        have hv₂ : m₂.valid := ⟨hδ1_pos.trans hδ₂a, hhN₂a, by linarith, by simp [m₂]; linarith, by simp [m₂]; linarith⟩
         have hv₃ : m₃.valid := ⟨hδ1_pos.trans (hδ₂a.trans hδ₃a), hhN₃a, by linarith, by simp [m₃]; linarith, by simp [m₃]; linarith⟩
         have hnest12 : m₁.nestedIn m₂ := ⟨hδ₂a, hhN₂b, by simp [m₁, m₂]; linarith, by simp [m₁, m₂]; linarith, by simp [m₁, m₂]; linarith⟩
         have hnest23 : m₂.nestedIn m₃ := ⟨hδ₃a, hhN₃b, by simp [m₂, m₃]; linarith, by simp [m₂, m₃]; linarith, by simp [m₂, m₃]; linarith⟩
@@ -2273,7 +2271,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               rw [hlin]; exact add_pos (mul_pos (div_pos (sub_pos.2 ht_R) hlen) h1cL) (mul_pos (div_pos (sub_pos.2 ht_L) hlen) h1cR)
             refine ⟨hden, ?_, ?_⟩
             · rw [lt_div_iff₀ hden]
-              have := (lt_div_iff₀ hcq_L).1 (by linarith : (-a_raw) / (1 + (c_q : ℝ) * (-a_raw)) < t) |> fun _ => (div_lt_iff₀ hcq_L).1 ht_L
+              have := (div_lt_iff₀ hcq_L).1 ht_L
               nlinarith
             · rw [div_lt_iff₀ hden]
               have := (lt_div_iff₀ hcq_R).1 ht_R

@@ -1179,3 +1179,9 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
 - **Audit body** n8_2_body_check_matchTV added to audits/AuditRoot82.lean.
 - **stage-next.sh** now stages 22 modules. AuditN92 #prints are updated.
 - **MATH QUESTION** C1-Q82-MIRROR open (see entry above).
+
+## 2026-12-21T11:04:46Z — C1-Q82-MIRROR RESOLVED (no lead/advisor action needed)
+- The reflection symmetry already exists in Lib: N15_3.isStageLaw_swap (via N1_1.reflStage, which keeps life) + N2_3.isStageLaw_unique.
+- Board module N8_2Mirror proves stageLaw_swap and leftFiniteLife : ∀ q>0, N8_2TV.LeftFiniteLife q. Row 11 is now PROVED-B (uncompiled, S08-free).
+- My earlier search used the wrong names (Stage.mirror etc.); corrected here.
+- Also new: N8_2Iter (row 12 generic finite iteration of TV bounds).

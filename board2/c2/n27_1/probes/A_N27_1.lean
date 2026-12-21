@@ -206,3 +206,12 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.capStepDecoder
 #print axioms IGBlueprint.Lib.N27_1.measurable_capStepDecoder
 #print axioms IGBlueprint.Lib.N27_1.measurable_indexed
+#print axioms IGBlueprint.Lib.N27_1.argOf_inv_ci
+#print axioms IGBlueprint.Lib.N27_1.argOf_neg_one
+#print axioms IGBlueprint.Lib.N27_1.argOf_re_of_exp_eq
+#print axioms IGBlueprint.Lib.N27_1.strength_lifted
+#print axioms IGBlueprint.Lib.N27_1.chart_mem_exterior
+#print axioms IGBlueprint.Lib.N27_1.chartTerm_phase
+#print axioms IGBlueprint.Lib.N27_1.turn_const
+#print axioms IGBlueprint.Lib.N27_1.exists_window_chart_const
+#print axioms IGBlueprint.Lib.N27_1.fromExit_read_eq

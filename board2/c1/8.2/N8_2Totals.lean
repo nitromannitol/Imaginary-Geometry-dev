@@ -30,6 +30,11 @@ theorem cum_eq_total {w : Word} {s : Side} {r : ℝ} (hr : ∀ p ∈ w.atSide s,
   simp only [Word.cum, Word.total]
   exact Finset.sum_congr rfl fun i _ => if_pos (hr _ (List.get_mem _ _))
 
+theorem total_eq' (w : Word) (s : Side) : w.total s = ((w.atSide s).map Prod.snd).sum := by
+  unfold Word.total
+  simp only [List.get_eq_getElem]
+  exact Fin.sum_univ_fun_getElem (w.atSide s) Prod.snd
+
 /-- The positions of a side are marks. -/
 theorem mem_marks_of_mem {w : Word} {s : Side} {p : ℝ × ℝ} (hp : p ∈ w.atSide s) :
     p.1 ∈ w.marks := by
@@ -159,7 +164,7 @@ theorem cum_left_zero_of_last {w : Word} (hw : w.ordered)
   have hS : w.marks.Finite := N7_1H.finite_marks w
   obtain ⟨M, hM⟩ := (hS.image fun z : ℝ => |z|).bddAbove
   have hM0 : 0 ≤ M := by
-    have h0 := hM ⟨0, mem_insert _ _, rfl⟩
+    have h0 : |(0 : ℝ)| ≤ M := hM ⟨0, mem_insert _ _, rfl⟩
     rwa [abs_zero] at h0
   rw [← N8_2FarCum.cum_left_const hw hE hM0]
   exact cum_eq_total fun p hp => hM ⟨p.1, mem_marks_of_mem hp, rfl⟩
@@ -185,14 +190,11 @@ theorem val_sub_prior {u : Wall} (hu : u.valid) (i : u.Idx) :
 /-- **The left pass word has left total `-2 + top`** (IG: "final totals `-2-w`" for top `-w`). -/
 theorem total_passWord_left (k : ℝ) {u : Wall} (hu : u.valid) :
     (passWord k .left u).total .left = -2 + u.top := by
-  rw [N8_2Wall.passWord_left]
-  show ∑ i : Fin ((u.change fun x => -2 + x).marks .left).length,
-      (((u.change fun x => -2 + x).marks .left).get i).2 = -2 + u.top
-  rw [N8_2Wall.sum_get _ Prod.snd]
+  rw [total_eq', atSide_left', N8_2Wall.passWord_left]
+  show (((u.change fun x => -2 + x).marks .left).map Prod.snd).sum = -2 + u.top
   have e : ((u.change fun x => -2 + x).marks .left).map Prod.snd =
       (-2 + u.bottom) :: u.steps.map (fun x => (-2 + u.val x.1) - (-2 + u.prior x.1)) := by
-    simp only [Wall.marks, Wall.change, List.map_cons, List.map_map]
-    rfl
+    simp only [Wall.marks, Wall.change, List.map_cons, List.map_map] <;> rfl
   have hs : (u.steps.map fun x => (-2 + u.val x.1) - (-2 + u.prior x.1)).sum =
       (u.steps.map Prod.snd).sum := by
     rw [← N8_2Wall.sum_get, ← N8_2Wall.sum_get]

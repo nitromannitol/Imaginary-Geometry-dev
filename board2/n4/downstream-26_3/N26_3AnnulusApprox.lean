@@ -711,6 +711,105 @@ theorem plane_greenCov_convolveCell_le {e : PlaneRay} (he : e.generated) (t : �
 
 /-! ### `L²` and circular-`L²` variance bounds from `GreenGiven` / `ModGreenGiven` -/
 
+/-- Any real-valued `G`-known function (`∀ S, MeasurableSet S → Known P G (m ⁻¹' S)`) agrees
+`P`-a.e. with a genuinely `G`-measurable function `m'`. -/
+theorem exists_measurable_of_known_real {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+    {G : MeasurableSpace Ω} {m : Ω → ℝ}
+    (hm_known : ∀ S : Set ℝ, MeasurableSet S → Known P G (m ⁻¹' S)) :
+    ∃ m' : Ω → ℝ, Measurable[G] m' ∧ m =ᵐ[P] m' := by
+  -- For each `n : ℕ` and `k : ℤ`, pick `E n k` `G`-measurable agreeing a.e. with `{ω | (k : ℝ) / 2^n ≤ m ω ∧ m ω < (k + 1 : ℝ) / 2^n}`.
+  have hex : ∀ (n : ℕ) (k : ℤ), ∃ E : Set Ω, MeasurableSet[G] E ∧
+      (∀ᵐ ω ∂P, m ω ∈ Ico ((k : ℝ) / (2 : ℝ) ^ n) (((k : ℝ) + 1) / (2 : ℝ) ^ n) ↔ ω ∈ E) :=
+    fun n k => hm_known _ measurableSet_Ico
+  choose E hEm hEae using hex
+  -- Define `f n ω := ∑' k : ℤ, if ω ∈ E n k then (k : ℝ) / 2^n else 0`? Simpler: pick the first `k` via `sSup` or `Encodable`!
+  let eqv := Encodable.equivRangeEncode ℤ
+  -- Better: use `q : ℚ`, `A q` `G`-measurable agreeing a.e. with `{ω | m ω ≤ q}`, then `m' ω := sInf { (q : ℝ) | ω ∈ A q }`?
+  -- Even simpler: dyadic floor `g n ω := if ∃ k : ℤ, ω ∈ E n k then ...` via `sInf` on `ℚ`!
+  have hq_ex : ∀ q : ℚ, ∃ A : Set Ω, MeasurableSet[G] A ∧ (∀ᵐ ω ∂P, m ω ≤ (q : ℝ) ↔ ω ∈ A) :=
+    fun q => hm_known (Iic (q : ℝ)) measurableSet_Iic
+  choose A hAm hAae using hq_ex
+  -- For each `n : ℕ`, define `f n : Ω → ℝ` as `sInf` over `{ (k : ℝ) / 2^n | ω ∈ A (k / 2^n) }` — no, `f n` is countable-valued!
+  -- Actually `m' ω := limUnder atTop (fun n => ...)` or directly via `MeasureTheory.AEMeasurable`!
+  -- Wait: `m'` via `q : ℚ`: `Iic (a : ℝ)` is `⋂ q : ℚ, q > a → A q`! Let's define `m' ω := sInf { (q : ℝ) | q : ℚ, ω ∈ A q }`!
+  let m' : Ω → ℝ := fun ω => sInf ((fun q : ℚ => (q : ℝ)) '' {q : ℚ | ω ∈ A q})
+  have hm'_ae : m =ᵐ[P] m' := by
+    filter_upwards [ae_all_iff.2 hAae] with ω hω
+    have hset : (fun q : ℚ => (q : ℝ)) '' {q : ℚ | ω ∈ A q} = {r : ℝ | ∃ q : ℚ, (q : ℝ) = r ∧ m ω ≤ (q : ℝ)} := by
+      ext r; simp only [mem_image, mem_setOf_eq]
+      constructor
+      · rintro ⟨q, hq, rfl⟩; exact ⟨q, rfl, (hω q).2 hq⟩
+      · rintro ⟨q, rfl, hq⟩; exact ⟨q, (hω q).1 hq, rfl⟩
+    dsimp only [m']
+    rw [hset]
+    apply le_antisymm
+    · refine le_csInf ?_ ?_
+      · obtain ⟨q, hq⟩ := exists_rat_gt (m ω)
+        exact ⟨(q : ℝ), q, rfl, hq.le⟩
+      · rintro _ ⟨q, rfl, hq⟩; exact hq
+    · refine le_of_forall_pos_le_add fun ε hε => ?_
+      obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (lt_add_of_pos_right (m ω) hε)
+      have hle : sInf {r : ℝ | ∃ q : ℚ, (q : ℝ) = r ∧ m ω ≤ (q : ℝ)} ≤ (q : ℝ) :=
+        csInf_le ⟨m ω, by rintro _ ⟨q', rfl, hq'⟩; exact hq'⟩ ⟨q, rfl, hq1.le⟩
+      linarith
+  -- Measurability of `m'` w.r.t. `G`: for every `a : ℝ`, `{ω | m' ω < a}`? Better:
+  -- on the `G`-measurable set `Good_G := (⋂ q₁ q₂ : ℚ, q₁ ≤ q₂ → (A q₁)ᶜ ∪ A q₂) ∩ (⋃ q : ℚ, A q) ∩ (⋃ q : ℚ, (A q)ᶜ)`,
+  -- `m' ω < a ↔ ∃ q : ℚ, (q : ℝ) < a ∧ ω ∈ A q`! Outside `Good_G`, set `m'' ω := 0`!
+  let Good_G : Set Ω :=
+    (⋂ q₁ : ℚ, ⋂ q₂ : ℚ, ⋂ _ : q₁ ≤ q₂, (A q₁)ᶜ ∪ A q₂) ∩
+    (⋃ q : ℚ, A q) ∩ (⋃ q : ℚ, (A q)ᶜ)
+  have hGood_m : MeasurableSet[G] Good_G :=
+    ((MeasurableSet.iInter fun q₁ => MeasurableSet.iInter fun q₂ => MeasurableSet.iInter fun _ =>
+      (hAm q₁).compl.union (hAm q₂)).inter (MeasurableSet.iUnion hAm)).inter
+      (MeasurableSet.iUnion fun q => (hAm q).compl)
+  let m'' : Ω → ℝ := Good_G.indicator m'
+  have hGood_ae : ∀ᵐ ω ∂P, ω ∈ Good_G := by
+    filter_upwards [ae_all_iff.2 hAae] with ω hω
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · simp only [mem_iInter, mem_union, mem_compl_iff]
+      intro q₁ q₂ h12
+      by_cases h1 : ω ∈ A q₁
+      · exact Or.inr ((hω q₂).1 (((hω q₁).2 h1).trans (by exact_mod_cast h12)))
+      · exact Or.inl h1
+    · obtain ⟨q, hq⟩ := exists_rat_gt (m ω)
+      exact mem_iUnion.2 ⟨q, (hω q).1 hq.le⟩
+    · obtain ⟨q, hq⟩ := exists_rat_lt (m ω)
+      exact mem_iUnion.2 ⟨q, fun h => not_lt_of_ge ((hω q).2 h) hq⟩
+  have hm''_ae : m =ᵐ[P] m'' := by
+    filter_upwards [hm'_ae, hGood_ae] with ω h1 h2
+    simp only [m'', indicator_of_mem h2]; exact h1
+  have hm''_meas : Measurable[G] m'' := by
+    refine measurable_of_Iio fun a => ?_
+    have hpre : m'' ⁻¹' Iio a =
+        (Good_G ∩ ⋃ q : ℚ, ⋃ _ : (q : ℝ) < a, A q) ∪
+        (if (0 : ℝ) < a then Good_Gᶜ else ∅) := by
+      ext ω
+      simp only [mem_preimage, mem_Iio, mem_union, mem_inter_iff, mem_iUnion, mem_compl_iff]
+      by_cases hGω : ω ∈ Good_G
+      · have hnot2 : ¬ (ω ∈ if (0 : ℝ) < a then Good_Gᶜ else ∅) := by split_ifs <;> simp [hGω]
+        simp only [m'', indicator_of_mem hGω, hnot2, or_false, hGω, true_and]
+        obtain ⟨⟨hmono, ⟨q_hi, hq_hi⟩⟩, ⟨q_lo, hq_lo⟩⟩ := hGω
+        have hne : ((fun q : ℚ => (q : ℝ)) '' {q : ℚ | ω ∈ A q}).Nonempty := ⟨(q_hi : ℝ), q_hi, hq_hi, rfl⟩
+        have hbdd : BddBelow ((fun q : ℚ => (q : ℝ)) '' {q : ℚ | ω ∈ A q}) := by
+          refine ⟨(q_lo : ℝ), ?_⟩
+          rintro _ ⟨q, hq, rfl⟩
+          by_contra! hlt
+          have hqle : q ≤ q_lo := by exact_mod_cast hlt.le
+          have h1 := mem_iInter.1 (mem_iInter.1 (mem_iInter.1 hmono q) q_lo) hqle
+          exact hq_lo (h1.resolve_left (not_not.2 hq))
+        rw [csInf_lt_iff hbdd hne]
+        constructor
+        · rintro ⟨_, ⟨q, hq, rfl⟩, hqa⟩; exact ⟨q, hqa, hq⟩
+        · rintro ⟨q, hqa, hq⟩; exact ⟨(q : ℝ), ⟨q, hq, rfl⟩, hqa⟩
+      · simp only [m'', indicator_of_notMem hGω, hGω, false_and, false_or]
+        split_ifs with ha <;> simp [ha, hGω]
+    rw [hpre]
+    refine (hGood_m.inter (MeasurableSet.iUnion fun q => MeasurableSet.iUnion fun _ => hAm q)).union ?_
+    split_ifs
+    · exact hGood_m.compl
+    · exact MeasurableSet.empty
+  exact ⟨m'', hm''_meas, hm''_ae⟩
+
 /-- **Circular `L²` bound from conditional Gaussian characteristic function!**
 If `condExp G P (fun ω => cis (Y ω)) =ᵐ[P] fun ω => charGaussian (m ω) (v ω)` with `m` `G`-known
 and `0 ≤ v ω ≤ B` a.e., then `∫ ‖cis (Y ω) - cis (m ω)‖^2 ∂P ≤ B`. -/
@@ -722,11 +821,369 @@ theorem l2_circle_error_of_cond_char {Ω : Type} [mΩ : MeasurableSpace Ω] {P :
     (hv_bound : ∀ᵐ ω ∂P, 0 ≤ v ω ∧ v ω ≤ B)
     (hchar : condExp G P (fun ω => cis (Y ω)) =ᵐ[P] fun ω => charGaussian (m ω) (v ω)) :
     ∫ ω, ‖cis (Y ω) - cis (m ω)‖ ^ 2 ∂P ≤ B := by
-  -- Find a `G`-measurable representative `m'` of `m` (since `m` is `G`-known on `ℝ`).
-  have hm_sm : StronglyMeasurable[G] (fun ω => cis (-m ω)) := by
-    -- Wait: `Known P G (m ⁻¹' S)` means `m` is `G`-measurable up to `P`-null sets;
-    -- since `G` might not be complete, use `condExp G P` invariance or `m'` via `exists_stronglyMeasurable_eq_ae`!
-    -- Even better: assume `G` contains all `P`-null sets, OR work directly with `m'` if `G = readSigma P F`!
-    sorry
+  obtain ⟨m', hm'_m, hm'_ae⟩ := exists_measurable_of_known_real hm_known
+  have hcis_neg_m' : StronglyMeasurable[G] (fun ω => cis (-m' ω)) :=
+    (N21_2.continuous_cis.measurable.comp hm'_m.neg).stronglyMeasurable
+  -- Identity: `‖cis a - cis b‖^2 = 2 - 2 * (cis (-b) * cis a).re`.
+  have hnorm_sq : ∀ a b : ℝ, ‖cis a - cis b‖ ^ 2 = 2 - 2 * (cis (-b) * cis a).re := fun a b => by
+    have h1 : ‖cis a - cis b‖ ^ 2 = ‖cis (-b) * (cis a - cis b)‖ ^ 2 := by
+      rw [norm_mul, norm_cis, one_mul]
+    rw [h1, mul_sub, ← N21_2.cis_add, neg_add_cancel]
+    have hcis0 : cis 0 = 1 := by simp [cis]
+    rw [hcis0, Complex.sq_norm, Complex.normSq_apply]
+    have hunit : (cis (-b) * cis a).re ^ 2 + (cis (-b) * cis a).im ^ 2 = 1 := by
+      have := Complex.normSq_eq_norm_sq (cis (-b) * cis a)
+      rw [norm_mul, norm_cis, norm_cis, one_mul, one_pow, Complex.normSq_apply] at this
+      linarith
+    simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im, sub_zero]
+    nlinarith
+  -- Compute `∫ (cis (-m' ω) * cis (Y ω)) ∂P` by conditioning on `G`.
+  have hint_prod : Integrable (fun ω => cis (-m' ω) * cis (Y ω)) P :=
+    Integrable.of_bound
+      ((hcis_neg_m'.mono hG).aestronglyMeasurable.mul
+        (N21_2.continuous_cis.measurable.comp_aemeasurable hYm).aestronglyMeasurable) 1
+      (ae_of_all _ fun ω => by rw [norm_mul, norm_cis, norm_cis, one_mul])
+  have hint_Y : Integrable (fun ω => cis (Y ω)) P :=
+    Integrable.of_bound
+      (N21_2.continuous_cis.measurable.comp_aemeasurable hYm).aestronglyMeasurable 1
+      (ae_of_all _ fun ω => (norm_cis _).le)
+  have hpull : condExp G P (fun ω => cis (-m' ω) * cis (Y ω)) =ᵐ[P]
+      fun ω => cis (-m' ω) * condExp G P (fun ω => cis (Y ω)) ω :=
+    condExp_mul_of_stronglyMeasurable_left hcis_neg_m' hint_prod hint_Y
+  have hce_val : condExp G P (fun ω => cis (-m' ω) * cis (Y ω)) =ᵐ[P]
+      fun ω => (Real.exp (-v ω / 2) : ℂ) := by
+    filter_upwards [hpull, hchar, hm'_ae] with ω h1 h2 h3
+    rw [h1, h2, ← h3]
+    unfold charGaussian cis
+    rw [← Complex.exp_add, Complex.ofReal_exp]
+    congr 1; push_cast; ring
+  have hint_exp : Integrable (fun ω => (Real.exp (-v ω / 2) : ℂ)) P :=
+    integrable_condExp.congr hce_val
+  have hint_eq : ∫ ω, cis (-m' ω) * cis (Y ω) ∂P = ∫ ω, (Real.exp (-v ω / 2) : ℂ) ∂P := by
+    rw [← integral_condExp hG, integral_congr_ae hce_val]
+  have hre_eq : ∫ ω, (cis (-m' ω) * cis (Y ω)).re ∂P = ∫ ω, Real.exp (-v ω / 2) ∂P := by
+    have h1 := congrArg Complex.re hint_eq
+    rw [Complex.reCLM.integral_comp_comm hint_prod, Complex.reCLM.integral_comp_comm hint_exp] at h1
+    simpa [Complex.reCLM_apply] using h1
+  have hLHS_ae : (fun ω => ‖cis (Y ω) - cis (m ω)‖ ^ 2) =ᵐ[P]
+      fun ω => 2 - 2 * (cis (-m' ω) * cis (Y ω)).re := by
+    filter_upwards [hm'_ae] with ω hω
+    rw [hω, hnorm_sq]
+  have hint_re : Integrable (fun ω => (cis (-m' ω) * cis (Y ω)).re) P :=
+    Complex.reCLM.integrable_comp hint_prod
+  have hint_exp_r : Integrable (fun ω => Real.exp (-v ω / 2)) P := by
+    have := Complex.reCLM.integrable_comp hint_exp
+    simpa [Complex.reCLM_apply] using this
+  rw [integral_congr_ae hLHS_ae, integral_sub (integrable_const 2) (hint_re.const_mul 2),
+    integral_const, probReal_univ, one_smul, integral_const_mul, hre_eq]
+  have hle_exp : ∫ ω, (1 - v ω / 2) ∂P ≤ ∫ ω, Real.exp (-v ω / 2) ∂P := by
+    have h1_le : ∀ ω, 1 - v ω / 2 ≤ Real.exp (-v ω / 2) := fun ω => by
+      have := Real.add_one_le_exp (-v ω / 2)
+      linarith
+    have hint_v : Integrable (fun ω => 1 - v ω / 2) P := by
+      have hv_m : AEStronglyMeasurable (fun ω => Real.exp (-v ω / 2)) P := hint_exp_r.aestronglyMeasurable
+      have hv_aem : AEStronglyMeasurable v P := by
+        have hlog : (fun ω => -2 * Real.log (Real.exp (-v ω / 2))) = v := by
+          funext ω; rw [Real.log_exp]; ring
+        rw [← hlog]
+        exact (Real.continuousOn_log.measurable.comp_aemeasurable hv_m.aemeasurable |>.const_mul (-2)).aestronglyMeasurable
+      exact Integrable.of_bound ((aestronglyMeasurable_const).sub (hv_aem.div_const 2)) (1 + B / 2)
+        (hv_bound.mono fun ω hω => by
+          rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith)
+    exact integral_mono hint_v hint_exp_r h1_le
+  have hv_le : ∫ ω, (1 - B / 2) ∂P ≤ ∫ ω, Real.exp (-v ω / 2) ∂P := by
+    have h1_le : ∀ᵐ ω ∂P, 1 - B / 2 ≤ Real.exp (-v ω / 2) :=
+      hv_bound.mono fun ω hω => by
+        have := Real.add_one_le_exp (-v ω / 2)
+        linarith
+    exact integral_mono_ae (integrable_const _) hint_exp_r h1_le
+  rw [integral_const, probReal_univ, one_smul] at hv_le
+  linarith
+
+/-- **Real `L²` bound from conditional Gaussian characteristic function at all frequencies `t : ℝ`!**
+Uses `l2_circle_error_of_cond_char` at `t_n = 1 / (n + 1)` and Fatou's lemma — requires NO prior
+`L²` integrability assumption on `Y` or `m`, and simultaneously proves `Integrable ((Y - m)^2) P`! -/
+theorem l2_real_error_of_cond_char_all {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {G : MeasurableSpace Ω} (hG : G ≤ mΩ)
+    {Y m v : Ω → ℝ} {B : ℝ} (hB : 0 ≤ B)
+    (hYm : AEMeasurable Y P) (hmm : AEMeasurable m P)
+    (hm_known : ∀ S : Set ℝ, MeasurableSet S → Known P G (m ⁻¹' S))
+    (hv_bound : ∀ᵐ ω ∂P, 0 ≤ v ω ∧ v ω ≤ B)
+    (hchar : ∀ t : ℝ, condExp G P (fun ω => cis (t * Y ω)) =ᵐ[P]
+      fun ω => charGaussian (t * m ω) (t ^ 2 * v ω)) :
+    Integrable (fun ω => (Y ω - m ω) ^ 2) P ∧ ∫ ω, (Y ω - m ω) ^ 2 ∂P ≤ B := by
+  let t : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
+  have ht_pos : ∀ n, 0 < t n := fun n => by dsimp [t]; positivity
+  let f : ℕ → Ω → ℝ := fun n ω => (‖cis (t n * Y ω) - cis (t n * m ω)‖ / t n) ^ 2
+  have hf_int_le : ∀ n, ∫⁻ ω, ENNReal.ofReal (f n ω) ∂P ≤ ENNReal.ofReal B := by
+    intro n
+    have hm_known_t : ∀ S : Set ℝ, MeasurableSet S → Known P G ((fun ω => t n * m ω) ⁻¹' S) := by
+      intro S hS
+      have hpre : (fun ω => t n * m ω) ⁻¹' S = m ⁻¹' ((fun x : ℝ => t n * x) ⁻¹' S) := rfl
+      rw [hpre]
+      exact hm_known _ ((measurable_const_mul (t n)) hS)
+    have hcirc := l2_circle_error_of_cond_char hG (mul_nonneg (sq_nonneg (t n)) hB)
+      (hYm.const_mul (t n)) (hmm.const_mul (t n)) hm_known_t
+      (hv_bound.mono fun ω hω => ⟨mul_nonneg (sq_nonneg _) hω.1,
+        mul_le_mul_of_nonneg_left hω.2 (sq_nonneg _)⟩) (hchar (t n))
+    have hfn_eq : ∀ ω, f n ω = (t n ^ 2)⁻¹ * ‖cis (t n * Y ω) - cis (t n * m ω)‖ ^ 2 := fun ω => by
+      dsimp [f]; rw [div_pow, div_eq_inv_mul]
+    have hfn_int : Integrable (f n) P := by
+      refine Integrable.of_bound ?_ ((2 / t n) ^ 2) (ae_of_all _ fun ω => ?_)
+      · exact (((((N21_2.continuous_cis.measurable.comp_aemeasurable (hYm.const_mul (t n))).sub
+          (N21_2.continuous_cis.measurable.comp_aemeasurable (hmm.const_mul (t n)))).norm.div_const (t n)).pow_const 2)).aestronglyMeasurable
+      · rw [Real.norm_of_nonneg (sq_nonneg _)]
+        refine pow_le_pow_left₀ (div_nonneg (norm_nonneg _) (ht_pos n).le) ?_ 2
+        refine div_le_div_of_nonneg_right ?_ (ht_pos n).le
+        calc ‖cis (t n * Y ω) - cis (t n * m ω)‖
+            ≤ ‖cis (t n * Y ω)‖ + ‖cis (t n * m ω)‖ := norm_sub_le _ _
+          _ = 2 := by rw [norm_cis, norm_cis]; norm_num
+    rw [← ofReal_integral_eq_lintegral_ofReal hfn_int (ae_of_all _ fun _ => sq_nonneg _)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    simp_rw [hfn_eq]
+    rw [integral_const_mul]
+    have hdiv := (inv_mul_le_iff₀ (sq_pos_of_pos (ht_pos n))).2 hcirc
+    exact hdiv
+  -- Pointwise limit: `f n ω → (Y ω - m ω) ^ 2` for every `ω`!
+  have hf_lim : ∀ ω, Tendsto (fun n => ENNReal.ofReal (f n ω)) atTop (𝓝 (ENNReal.ofReal ((Y ω - m ω) ^ 2))) := by
+    intro ω
+    refine ENNReal.continuous_ofReal.continuousAt.tendsto.comp ?_
+    have hdiff : ∀ n, ‖cis (t n * Y ω) - cis (t n * m ω)‖ / t n =
+        ‖(cis (t n * (Y ω - m ω)) - 1) / (t n : ℂ)‖ := fun n => by
+      have h1 : cis (t n * Y ω) - cis (t n * m ω) = cis (t n * m ω) * (cis (t n * (Y ω - m ω)) - 1) := by
+        rw [mul_sub, mul_one, ← N21_2.cis_add]; congr 2; ring
+      rw [h1, norm_mul, norm_cis, one_mul, norm_div, Complex.norm_real, Real.norm_of_nonneg (ht_pos n).le]
+    have hderiv : HasDerivAt (fun u : ℝ => cis (u * (Y ω - m ω))) (((Y ω - m ω : ℝ) : ℂ) * Complex.I) 0 := by
+      have h1 : HasDerivAt (fun u : ℝ => ((u * (Y ω - m ω) : ℝ) : ℂ) * Complex.I)
+          (((Y ω - m ω : ℝ) : ℂ) * Complex.I) 0 := by
+        have := ((hasDerivAt_id (0 : ℝ)).mul_const (Y ω - m ω)).ofReal_comp.mul_const Complex.I
+        simpa only [one_mul] using this
+      have h2 := h1.cexp
+      simpa [cis, zero_mul] using h2
+    have hslope : Tendsto (fun n => (cis (t n * (Y ω - m ω)) - 1) / (t n : ℂ)) atTop
+        (𝓝 (((Y ω - m ω : ℝ) : ℂ) * Complex.I)) := by
+      have h := hasDerivAt_iff_tendsto_slope.1 hderiv
+      have ht0 : Tendsto t atTop (𝓝[≠] 0) :=
+        tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ tendsto_one_div_add_atTop_nhds_zero_nat
+          (Eventually.of_forall fun n => (ht_pos n).ne')
+      have hc := h.comp ht0
+      refine hc.congr fun n => ?_
+      simp [slope, vsub_eq_sub, cis, zero_mul, div_eq_inv_mul, Complex.real_smul]
+    have hnorm_lim : Tendsto (fun n => ‖cis (t n * Y ω) - cis (t n * m ω)‖ / t n) atTop (𝓝 |Y ω - m ω|) := by
+      simp_rw [hdiff]
+      have h := hslope.norm
+      simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one] using h
+    simpa only [sq_abs] using hnorm_lim.pow 2
+  have hFatou : ∫⁻ ω, ENNReal.ofReal ((Y ω - m ω) ^ 2) ∂P ≤ ENNReal.ofReal B := by
+    have hliminf : (fun ω => ENNReal.ofReal ((Y ω - m ω) ^ 2)) =
+        fun ω => liminf (fun n => ENNReal.ofReal (f n ω)) atTop := by
+      funext ω; exact (hf_lim ω).liminf_eq.symm
+    rw [hliminf]
+    have hm_f : ∀ n, AEMeasurable (fun ω => ENNReal.ofReal (f n ω)) P := fun n =>
+      ENNReal.measurable_ofReal.comp_aemeasurable
+        ((((N21_2.continuous_cis.measurable.comp_aemeasurable (hYm.const_mul (t n))).sub
+          (N21_2.continuous_cis.measurable.comp_aemeasurable (hmm.const_mul (t n)))).norm.div_const (t n)).pow_const 2)
+    exact (lintegral_liminf_le' hm_f).trans (liminf_le_of_frequently_le' (Frequently.of_forall hf_int_le))
+  have hint : Integrable (fun ω => (Y ω - m ω) ^ 2) P := by
+    refine ⟨((hYm.sub hmm).pow_const 2).aestronglyMeasurable, ?_⟩
+    have hlt : ∫⁻ ω, ‖(Y ω - m ω) ^ 2‖ₑ ∂P < ∞ := by
+      have heq : (fun ω => ‖(Y ω - m ω) ^ 2‖ₑ) = fun ω => ENNReal.ofReal ((Y ω - m ω) ^ 2) := by
+        funext ω; rw [Real.enorm_eq_ofReal (sq_nonneg _)]
+      rw [heq]
+      exact hFatou.trans_lt ENNReal.ofReal_lt_top
+    exact hlt
+  refine ⟨hint, ?_⟩
+  rw [← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun _ => sq_nonneg _)] at hFatou
+  exact (ENNReal.ofReal_le_ofReal_iff hB).1 hFatou
+
+/-- Clean finite-sum `L²` triangle inequality with explicit `AEStronglyMeasurable` hypothesis. -/
+theorem l2_finset_sum_le {Ω ι : Type} [MeasurableSpace Ω] {P : Measure Ω}
+    {s : Finset ι} {g : ι → Ω → ℝ} {b : ι → ℝ} (hb : ∀ j ∈ s, 0 ≤ b j)
+    (hm : ∀ j ∈ s, AEStronglyMeasurable (g j) P)
+    (hg : ∀ j ∈ s, Integrable (fun ω => (g j ω) ^ 2) P ∧ ∫ ω, (g j ω) ^ 2 ∂P ≤ (b j) ^ 2) :
+    Integrable (fun ω => (∑ j ∈ s, g j ω) ^ 2) P ∧
+      ∫ ω, (∑ j ∈ s, g j ω) ^ 2 ∂P ≤ (∑ j ∈ s, b j) ^ 2 := by
+  induction s using Finset.cons_induction with
+  | empty => simp
+  | cons a s ha ih =>
+    have hga := hg a (Finset.mem_cons_self a s)
+    have hba := hb a (Finset.mem_cons_self a s)
+    have hma := hm a (Finset.mem_cons_self a s)
+    obtain ⟨hgs_int, hgs_le⟩ := ih (fun j hj => hb j (Finset.mem_cons_of_mem hj))
+      (fun j hj => hm j (Finset.mem_cons_of_mem hj))
+      (fun j hj => hg j (Finset.mem_cons_of_mem hj))
+    let A : Ω → ℝ := g a
+    let B : Ω → ℝ := fun ω => ∑ j ∈ s, g j ω
+    have hmB : AEStronglyMeasurable B P :=
+      Finset.aestronglyMeasurable_sum s fun j hj => hm j (Finset.mem_cons_of_mem hj)
+    have hAB_int : Integrable (fun ω => A ω * B ω) P := by
+      refine ((hga.1.add hgs_int).div_const 2).mono' (hma.mul hmB) (ae_of_all _ fun ω => ?_)
+      rw [Real.norm_eq_abs, abs_le]
+      constructor <;> nlinarith [sq_nonneg (A ω + B ω), sq_nonneg (A ω - B ω)]
+    have hsum_int : Integrable (fun ω => (A ω + B ω) ^ 2) P := by
+      have heq : (fun ω => (A ω + B ω) ^ 2) = fun ω => A ω ^ 2 + 2 * (A ω * B ω) + B ω ^ 2 := by
+        funext ω; ring
+      rw [heq]
+      exact (hga.1.add (hAB_int.const_mul 2)).add hgs_int
+    have hCS : (∫ ω, A ω * B ω ∂P) ^ 2 ≤ (∫ ω, A ω ^ 2 ∂P) * (∫ ω, B ω ^ 2 ∂P) := by
+      set X := ∫ ω, A ω ^ 2 ∂P
+      set Y := ∫ ω, A ω * B ω ∂P
+      set Z := ∫ ω, B ω ^ 2 ∂P
+      have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * X - 2 * t * Y + Z := fun t => by
+        have h0 : 0 ≤ ∫ ω, (t * A ω - B ω) ^ 2 ∂P := integral_nonneg fun _ => sq_nonneg _
+        have hexp : (fun ω => (t * A ω - B ω) ^ 2) = fun ω => t ^ 2 * A ω ^ 2 - 2 * t * (A ω * B ω) + B ω ^ 2 := by
+          funext ω; ring
+        rw [hexp, integral_add ((hga.1.const_mul (t ^ 2)).sub (hAB_int.const_mul (2 * t))) hgs_int,
+          integral_sub (hga.1.const_mul (t ^ 2)) (hAB_int.const_mul (2 * t)),
+          integral_const_mul, integral_const_mul] at h0
+        exact h0
+      have hX0 : 0 ≤ X := integral_nonneg fun _ => sq_nonneg _
+      have hZ0 : 0 ≤ Z := integral_nonneg fun _ => sq_nonneg _
+      rcases eq_or_lt_of_le hX0 with hXe | hXp
+      · have hY0 : Y = 0 := by
+          by_contra hYn
+          have := hquad ((Z + 1) / (2 * Y))
+          rw [← hXe, mul_zero, zero_sub] at this
+          have hc : 2 * ((Z + 1) / (2 * Y)) * Y = Z + 1 := by field_simp
+          linarith
+        rw [hY0, zero_pow two_ne_zero]; exact mul_nonneg hX0 hZ0
+      · have := hquad (Y / X)
+        have hc : (Y / X) ^ 2 * X - 2 * (Y / X) * Y + Z = (X * Z - Y ^ 2) / X := by field_simp; ring
+        rw [hc] at this
+        have hnum := (div_nonneg_iff.1 this).resolve_right (fun h => not_lt_of_ge h.2 hXp) |>.1
+        linarith
+    have hprod_le : ∫ ω, A ω * B ω ∂P ≤ b a * ∑ j ∈ s, b j := by
+      have hbs : 0 ≤ ∑ j ∈ s, b j := Finset.sum_nonneg fun j hj => hb j (Finset.mem_cons_of_mem hj)
+      have hsq : (∫ ω, A ω * B ω ∂P) ^ 2 ≤ (b a * ∑ j ∈ s, b j) ^ 2 := by
+        rw [mul_pow]
+        exact hCS.trans (mul_le_mul hga.2 hgs_le (integral_nonneg fun _ => sq_nonneg _) (sq_nonneg _))
+      exact (le_abs_self _).trans ((sq_le_sq₀ (abs_nonneg _) (mul_nonneg hba hbs)).1 (by rwa [sq_abs]))
+    simp only [Finset.sum_cons]
+    refine ⟨hsum_int, ?_⟩
+    have hexp : (fun ω => (A ω + B ω) ^ 2) = fun ω => A ω ^ 2 + 2 * (A ω * B ω) + B ω ^ 2 := by
+      funext ω; ring
+    rw [hexp, integral_add (hga.1.add (hAB_int.const_mul 2)) hgs_int,
+      integral_add hga.1 (hAB_int.const_mul 2), integral_const_mul]
+    nlinarith [hga.2, hgs_le, hprod_le]
+
+/-! ### Borel recovery from `L²` (or in-probability) convergence -/
+
+/-- If measurable `F n : X → ℝ` satisfy `∫ (F n (Z ω) - Y ω)^2 ∂P → 0`, then `Recovers P Z Y`. -/
+theorem recovers_real_of_l2_tendsto {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Z : Ω → X} (hZ : AEMeasurable Z P)
+    {Y : Ω → ℝ} (hY : AEMeasurable Y P)
+    (F : ℕ → X → ℝ) (hFm : ∀ n, Measurable (F n))
+    (hInt : ∀ n, Integrable (fun ω => (F n (Z ω) - Y ω) ^ 2) P)
+    (hLim : Tendsto (fun n => ∫ ω, (F n (Z ω) - Y ω) ^ 2 ∂P) atTop (𝓝 0)) :
+    Recovers P Z Y := by
+  -- Extract deterministic `n k` with `∫ (F (n k) (Z ω) - Y ω)^2 ∂P ≤ (1/8)^k`,
+  -- so `P {ω | |F (n k) (Z ω) - Y ω| ≥ (1/2)^k} ≤ (1/2)^k`, apply Borel–Cantelli!
+  have hex : ∀ k : ℕ, ∃ n : ℕ, ∫ ω, (F n (Z ω) - Y ω) ^ 2 ∂P < (1 / 8 : ℝ) ^ k := fun k =>
+    (eventually_atTop.1 (hLim.eventually (Iio_mem_nhds (by positivity)))).exists
+  choose n_seq hn_lt using hex
+  let Bad : ℕ → Set Ω := fun k => {ω | (1 / 2 : ℝ) ^ k ≤ |F (n_seq k) (Z ω) - Y ω|}
+  have hBad_le : ∀ k : ℕ, P (Bad k) ≤ (1 / 2 : ℝ≥0∞) ^ k := by
+    intro k
+    have hε : 0 < ((1 / 2 : ℝ) ^ k) ^ 2 := by positivity
+    have hmarkov : ENNReal.ofReal (((1 / 2 : ℝ) ^ k) ^ 2) * P (Bad k) ≤
+        ∫⁻ ω, ENNReal.ofReal ((F (n_seq k) (Z ω) - Y ω) ^ 2) ∂P := by
+      have hsub : Bad k ⊆ {ω | ENNReal.ofReal (((1 / 2 : ℝ) ^ k) ^ 2) ≤
+          ENNReal.ofReal ((F (n_seq k) (Z ω) - Y ω) ^ 2)} := fun ω hω => by
+        refine ENNReal.ofReal_le_ofReal ?_
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (by positivity) hω 2
+      exact (mul_le_mul_left' (measure_mono hsub) _).trans
+        (mul_meas_ge_le_lintegral₀
+          (ENNReal.measurable_ofReal.comp_aemeasurable (((hFm (n_seq k)).comp_aemeasurable hZ |>.sub hY).pow_const 2)) _)
+    rw [← ofReal_integral_eq_lintegral_ofReal (hInt (n_seq k)) (ae_of_all _ fun _ => sq_nonneg _)] at hmarkov
+    have hle_rhs : ENNReal.ofReal (∫ ω, (F (n_seq k) (Z ω) - Y ω) ^ 2 ∂P) ≤
+        ENNReal.ofReal ((1 / 8 : ℝ) ^ k) := ENNReal.ofReal_le_ofReal (hn_lt k).le
+    have hmul := hmarkov.trans hle_rhs
+    have hinv : (ENNReal.ofReal (((1 / 2 : ℝ) ^ k) ^ 2))⁻¹ * ENNReal.ofReal ((1 / 8 : ℝ) ^ k) =
+        (1 / 2 : ℝ≥0∞) ^ k := by
+      have heq1 : (1 / 8 : ℝ) ^ k = (((1 / 2 : ℝ) ^ k) ^ 2) * (1 / 2 : ℝ) ^ k := by
+        rw [← pow_mul, ← pow_add, show 2 * k + k = 3 * k by ring, pow_mul]; norm_num
+      rw [heq1, ENNReal.ofReal_mul hε.le, ← mul_assoc,
+        ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hε).ne' ENNReal.ofReal_ne_top, one_mul,
+        ENNReal.ofReal_pow (by positivity)]
+      congr 1; norm_num
+    calc P (Bad k) = (ENNReal.ofReal (((1 / 2 : ℝ) ^ k) ^ 2))⁻¹ *
+            (ENNReal.ofReal (((1 / 2 : ℝ) ^ k) ^ 2) * P (Bad k)) := by
+          rw [← mul_assoc, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hε).ne' ENNReal.ofReal_ne_top, one_mul]
+      _ ≤ (ENNReal.ofReal (((1 / 2 : ℝ) ^ k) ^ 2))⁻¹ * ENNReal.ofReal ((1 / 8 : ℝ) ^ k) :=
+          mul_le_mul_left' hmul _
+      _ = (1 / 2 : ℝ≥0∞) ^ k := hinv
+  have hSum_lt_top : (∑' k : ℕ, P (Bad k)) ≠ ∞ := by
+    refine ne_of_lt ((ENNReal.tsum_le_tsum hBad_le).trans_lt ?_)
+    rw [ENNReal.tsum_geometric]
+    exact ENNReal.inv_lt_top.2 (by norm_num)
+  have hBC : ∀ᵐ ω ∂P, ∀ᶠ k in atTop, ω ∉ Bad k := ae_eventually_notMem hSum_lt_top
+  let G : X → ℝ := fun z => limUnder atTop (fun k => F (n_seq k) z)
+  have hGm : Measurable G :=
+    (StronglyMeasurable.limUnder fun k => (hFm (n_seq k)).stronglyMeasurable).measurable
+  refine ⟨hZ, G, hGm, ?_⟩
+  filter_upwards [hBC] with ω hω
+  have hconv : Tendsto (fun k => F (n_seq k) (Z ω)) atTop (𝓝 (Y ω)) := by
+    refine tendsto_iff_norm_sub_tendsto_zero.2
+      (squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_
+        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num : (1 / 2 : ℝ) < 1)))
+    filter_upwards [hω] with k hk
+    exact (lt_of_not_ge hk).le
+  exact hconv.limUnder_eq
+
+/-- Complex/circle version: if `∫ ‖F n (Z ω) - Y ω‖^2 ∂P → 0`, then `Recovers P Z Y`. -/
+theorem recovers_complex_of_l2_tendsto {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Z : Ω → X} (hZ : AEMeasurable Z P)
+    {Y : Ω → ℂ} (hY : AEMeasurable Y P)
+    (F : ℕ → X → ℂ) (hFm : ∀ n, Measurable (F n))
+    (hInt : ∀ n, Integrable (fun ω => ‖F n (Z ω) - Y ω‖ ^ 2) P)
+    (hLim : Tendsto (fun n => ∫ ω, ‖F n (Z ω) - Y ω‖ ^ 2 ∂P) atTop (𝓝 0)) :
+    Recovers P Z Y := by
+  have hRe : Recovers P Z (fun ω => (Y ω).re) := by
+    refine recovers_real_of_l2_tendsto hZ (Complex.continuous_re.measurable.comp_aemeasurable hY)
+      (fun n z => (F n z).re) (fun n => Complex.continuous_re.measurable.comp (hFm n))
+      (fun n => (hInt n).mono'
+        (((Complex.continuous_re.measurable.comp (hFm n)).comp_aemeasurable hZ |>.sub
+          (Complex.continuous_re.measurable.comp_aemeasurable hY)).pow_const 2).aestronglyMeasurable
+        (ae_of_all _ fun ω => by
+          rw [Real.norm_of_nonneg (sq_nonneg _), ← Complex.sub_re]
+          exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm _) 2 |>.trans_eq (by rw [sq_abs]) |> fun h => by
+            simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm (F n (Z ω) - Y ω)) 2))
+      (squeeze_zero (fun _ => integral_nonneg fun _ => sq_nonneg _) (fun n =>
+        integral_mono ((hInt n).mono'
+          (((Complex.continuous_re.measurable.comp (hFm n)).comp_aemeasurable hZ |>.sub
+            (Complex.continuous_re.measurable.comp_aemeasurable hY)).pow_const 2).aestronglyMeasurable
+          (ae_of_all _ fun ω => by
+            rw [Real.norm_of_nonneg (sq_nonneg _), ← Complex.sub_re]
+            simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm (F n (Z ω) - Y ω)) 2))
+          (hInt n) fun ω => by
+            rw [← Complex.sub_re]
+            simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm (F n (Z ω) - Y ω)) 2) hLim)
+  have hIm : Recovers P Z (fun ω => (Y ω).im) := by
+    refine recovers_real_of_l2_tendsto hZ (Complex.continuous_im.measurable.comp_aemeasurable hY)
+      (fun n z => (F n z).im) (fun n => Complex.continuous_im.measurable.comp (hFm n))
+      (fun n => (hInt n).mono'
+        (((Complex.continuous_im.measurable.comp (hFm n)).comp_aemeasurable hZ |>.sub
+          (Complex.continuous_im.measurable.comp_aemeasurable hY)).pow_const 2).aestronglyMeasurable
+        (ae_of_all _ fun ω => by
+          rw [Real.norm_of_nonneg (sq_nonneg _), ← Complex.sub_im]
+          simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm (F n (Z ω) - Y ω)) 2))
+      (squeeze_zero (fun _ => integral_nonneg fun _ => sq_nonneg _) (fun n =>
+        integral_mono ((hInt n).mono'
+          (((Complex.continuous_im.measurable.comp (hFm n)).comp_aemeasurable hZ |>.sub
+            (Complex.continuous_im.measurable.comp_aemeasurable hY)).pow_const 2).aestronglyMeasurable
+          (ae_of_all _ fun ω => by
+            rw [Real.norm_of_nonneg (sq_nonneg _), ← Complex.sub_im]
+            simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm (F n (Z ω) - Y ω)) 2))
+          (hInt n) fun ω => by
+            rw [← Complex.sub_im]
+            simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm (F n (Z ω) - Y ω)) 2) hLim)
+  obtain ⟨_, fR, hfRm, hfRae⟩ := hRe
+  obtain ⟨_, fI, hfIm, hfIae⟩ := hIm
+  refine ⟨hZ, fun z => ⟨fR z, fI z⟩, (Complex.measurable_ofReal.comp hfRm).add
+    ((Complex.measurable_ofReal.comp hfIm).mul_const Complex.I) |> fun hm => by
+      convert hm using 1; funext z; exact Complex.re_add_im ⟨fR z, fI z⟩ |>.symm, ?_⟩
+  filter_upwards [hfRae, hfIae] with ω h1 h2
+  exact Complex.ext h1 h2
 
 end IGBlueprint.Lib.N26_3

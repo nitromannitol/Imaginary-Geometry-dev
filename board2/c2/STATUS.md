@@ -1130,3 +1130,7 @@ Next, L2a, the explicit aux lens chart:
 ## 2026-12-21T10:52Z — 27.1 key finding (board only)
 - (G2-id) resolved by direct computation from the frozen definitions. strength(lifted word) = Seed.a, so windowTerm − chartTerm ∘ F = −χ·arg F′ + seed singularity ∘ F + 2πχ·n. The InteriorTests ray read is therefore the pure flow-line coordinate change of the total field R + g, the same pure read as 4.6's chordal restart. One step decoder Φ serves both sides. Requirement: the slice field in the route is the total field (mean m + g, corridor matched to m + g).
 - No MATH QUESTION. Derivation in DESIGN.
+
+## 2026-12-21T11:05Z — heartbeat (board only)
+- HEAD e6d187de (= team/c2). b64 still 3rd in lq (ticket …3941449). The output tail still reads "12 ahead … 05:34Z".
+- New draft N27_1ChartIdent.lean: (G2-id) in Lean (9 declarations, probes added: 216 lines). C_N27_1 regenerated: 34 drafts, 79 external imports, all built and S27-free. qualcheck: 15 qualified refs, 0 unresolved. NEXT-TICKET counts refreshed.

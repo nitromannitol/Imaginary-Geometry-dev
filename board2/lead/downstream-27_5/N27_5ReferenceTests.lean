@@ -47,7 +47,7 @@ theorem ae_all_ordinary_pairs {k : ℝ}
 /-- For each receiver and a fixed distinct dense sublist with that
 receiver's angle, the same array carries all confined new-helper
 witnesses from the exact ShortHelpers clause. -/
-theorem ae_all_short_helpers {k : ℝ} (hShort : ShortHelpers k)
+theorem ae_all_short_helpers_in_sublist {k : ℝ} (hShort : ShortHelpers k)
     {Ω : Type} [MeasurableSpace Ω] {b : Background} {P : Measure Ω}
     {z : ℕ→ℂ} {θ : ℕ→ℝ} {h : Ω→Fld b.U} {γ : Ω→ℕ→Ray}
     (hF : OrdinaryFamily b k P z θ h γ)
@@ -56,7 +56,7 @@ theorem ae_all_short_helpers {k : ℝ} (hShort : ShortHelpers k)
     (hDense : ∀ i,denseList b.U (fun n=>z (e i (n+1)))) :
     ∀ᵐ ω∂P,let a := fun i=>Passage.ray b.U (z i) (γ ω i) k (θ i);
       ∀ i r u v,r<u→u<v→(a i).freshInterval r v→
-        ∀ O∈𝓝 ((a i).pos r),∃ n,n≠i∧(a i).confinedHelper (a n) k r u v O := by
+        ∀ O∈𝓝 ((a i).pos r),∃ n,(a i).confinedHelper (a (e i (n+1))) k r u v O := by
   apply ae_all_iff.2
   intro i
   have hSub := ordinaryFamily_reindex hF (e i) (he i)
@@ -71,10 +71,31 @@ theorem ae_all_short_helpers {k : ℝ} (hShort : ShortHelpers k)
   have hO' : O∈𝓝 ((Passage.ray b.U (z (e i 0)) (γ ω (e i 0)) k (θ i)).pos r) := by
     simpa [hFirst] using hO
   obtain ⟨n,hn,hMatch⟩ := hw r u v hru huv hFresh' O hO'
-  refine ⟨e i n,fun heq=>hn (he i (heq.trans (hFirst i).symm)),?_⟩
-  simpa [Function.comp_def,hFirst,hAngle] using hMatch
+  cases n with
+  | zero => exact (hn rfl).elim
+  | succ n =>
+    refine ⟨n,?_⟩
+    simpa [Function.comp_def,hFirst,hAngle] using hMatch
+
+/-- The original carrier follows by forgetting the sublist label. -/
+theorem ae_all_short_helpers {k : ℝ} (hShort : ShortHelpers k)
+    {Ω : Type} [MeasurableSpace Ω] {b : Background} {P : Measure Ω}
+    {z : ℕ→ℂ} {θ : ℕ→ℝ} {h : Ω→Fld b.U} {γ : Ω→ℕ→Ray}
+    (hF : OrdinaryFamily b k P z θ h γ)
+    (e : ℕ→ℕ→ℕ) (he : ∀ i,Function.Injective (e i))
+    (hFirst : ∀ i,e i 0=i) (hAngle : ∀ i n,θ (e i n)=θ i)
+    (hDense : ∀ i,denseList b.U (fun n=>z (e i (n+1)))) :
+    ∀ᵐ ω∂P,let a := fun i=>Passage.ray b.U (z i) (γ ω i) k (θ i);
+      ∀ i r u v,r<u→u<v→(a i).freshInterval r v→
+        ∀ O∈𝓝 ((a i).pos r),∃ n,n≠i∧(a i).confinedHelper (a n) k r u v O := by
+  filter_upwards [ae_all_short_helpers_in_sublist hShort hF e he hFirst hAngle hDense] with ω hw
+  intro i r u v hru huv hFresh O hO
+  obtain ⟨n,hn⟩ := hw i r u v hru huv hFresh O hO
+  exact ⟨e i (n+1),fun heq=>Nat.succ_ne_zero n (he i (heq.trans (hFirst i).symm)),hn⟩
 
 end IGBlueprint.Lib.N27_5ReferenceTests
 
 #print axioms IGBlueprint.Lib.N27_5ReferenceTests.ae_all_ordinary_pairs
 #print axioms IGBlueprint.Lib.N27_5ReferenceTests.ae_all_short_helpers
+
+#print axioms IGBlueprint.Lib.N27_5ReferenceTests.ae_all_short_helpers_in_sublist

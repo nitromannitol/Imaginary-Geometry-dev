@@ -982,25 +982,178 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
   let A₂ := fun x => Schedule.outside b.U z (γ x) (cappedTwoCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x))
   let G_i := readSigma P Z_i
   let G₂ := readSigma P Z₂
-  have hGi_le_G₂ : G_i ≤ G₂ := by
-    let π : (Fin 2 → RayRecord) × (Fin 2 → ℝ) → (Fin 1 → RayRecord) × (Fin 1 → ℝ) :=
-      fun r => (fun _ => r.1 i, fun _ => r.2 i)
-    have hπm : Measurable π :=
-      (measurable_pi_lambda _ fun _ => (measurable_pi_apply i).comp measurable_fst).prodMk
-        (measurable_pi_lambda _ fun _ => (measurable_pi_apply i).comp measurable_snd)
-    have hπ_eq : ∀ x, Z_i x = π (Z₂ x) := fun x => by
-      fin_cases i <;> rfl
-    intro S hS
-    obtain ⟨B, hBm, hBeq⟩ := hS
-    exact ⟨π ⁻¹' B, hπm hBm, by rw [← hBeq]; ext x; simp [hπ_eq x]⟩
   have hG₂_le : G₂ ≤ mΩ := readSigma_le P Z₂
-  have hGi_le : G_i ≤ mΩ := hGi_le_G₂.trans hG₂_le
+  have hGi_le : G_i ≤ mΩ := readSigma_le P Z_i
+  obtain ⟨hcont_all, hcons_all, _⟩ := N25_1.ordinaryFamily_ray_regularity hf h22
+  -- Show every `S ∈ G_i` is `Known P G₂ S` by expressing `Z_i x` as a Borel measurable function of `Z₂ x`
+  -- on the `P`-a.s. `planeCont` event!
+  have hGi_known_G₂ : ∀ S, MeasurableSet[G_i] S → Known P G₂ S := by
+    let dflt : Fin 2 × RayCut × Bool × Ray := (i, .cut 0, true, default)
+    have hopt_m : Measurable (fun o : Option (Fin 2 × RayCut × Bool × Ray) => o.getD dflt) := by
+      intro s hs
+      have heq : (fun o : Option _ => o.getD dflt) ⁻¹' s =
+          (if dflt ∈ s then {none} else ∅) ∪ (Option.some '' s) := by
+        ext o; cases o <;> simp
+      rw [heq]
+      refine MeasurableSet.union ?_ (N25_1.measurableSet_option_some_image hs)
+      split_ifs
+      · exact N25_1.measurableSet_option_none
+      · exact MeasurableSet.empty
+    let entry_of : Reports 2 → Fin 2 × RayCut × Bool × Ray := fun L => (L[i.val]?).getD dflt
+    have hentry_m : Measurable entry_of := hopt_m.comp (N25_1.measurable_list_getElem? i.val)
+    let cut_of : Reports 2 → RayCut := fun L => (entry_of L).2.1
+    have hcut_m : Measurable cut_of := (measurable_fst.comp measurable_snd).comp hentry_m
+    let ray_of : Reports 2 → Ray := fun L => (entry_of L).2.2.2
+    have hray_m : Measurable ray_of := (measurable_snd.comp (measurable_snd.comp measurable_snd)).comp hentry_m
+    let t_base_of : Reports 2 → ℝ := fun L =>
+      min (N25_1.cutTimeOrZero (cut_of L))
+        ((N20_0.planeContinuous (ray_of L 0)).exitTime (exhauster (around b.U (z i)) 0))
+    have ht_base_m : Measurable t_base_of :=
+      (N25_1.measurable_cutTimeOrZero.comp hcut_m).min
+        ((N22_1.measurable_exitTime_version (exhauster (around b.U (z i)) 0)).comp
+          ((measurable_pi_apply 0).comp hray_m))
+    let shift_of : Reports 2 → ℤ := fun L =>
+      if b.U = ⊤ then -(N20_0.planeContinuous (ray_of L 0)).index (t_base_of L) else 0
+    have hshift_m : Measurable shift_of := by
+      dsimp only [shift_of]; split_ifs
+      · have h0_m : Measurable (fun L => N20_0.planeContinuous (ray_of L 0)) :=
+          N20_0.measurable_planeContinuous.comp ((measurable_pi_apply 0).comp hray_m)
+        have hU_m := (N20_0.measurable_planeEval h0_m (fun _ => N20_0.planeContinuous_cont _) ht_base_m).1
+        have hidx_eq : (fun L => (N20_0.planeContinuous (ray_of L 0)).index (t_base_of L)) =
+            fun L => N22_1.turnIndex ((N20_0.planeContinuous (ray_of L 0)).U (t_base_of L)) :=
+          funext fun L => N22_1.turnIndex_eq _ _
+        rw [hidx_eq]
+        exact (N22_1.measurable_turnIndex.comp hU_m).neg
+      · exact measurable_const
+    let proj_i : Reports 2 → Reports 2 := fun L =>
+      List.ofFn fun _ : Fin 1 =>
+        (i, cut_of L, true, Ray.addIndex (fun r => N20_0.planeContinuous (ray_of L r)) (shift_of L))
+    have hproj_m : Measurable proj_i :=
+      N25_1.measurable_list_ofFn fun _ =>
+        measurable_const.prodMk (hcut_m.prodMk (measurable_const.prodMk
+          (N25_1.measurable_ray_addIndex_cont hray_m hshift_m)))
+    have hproj_ae : ∀ᵐ x ∂P, proj_i (Z₂ x) = Z_i x := by
+      filter_upwards [hcont_all] with x hcx
+      have hpc_ray : ∀ r, N20_0.planeContinuous (ray_of (Z₂ x) r) = ray_of (Z₂ x) r := fun r => by
+        have hmem : ray_of (Z₂ x) r ∈ N20_0.planeCont := by
+          have hcr := (hcx i r).1
+          have hlift := N22_1.liftRay_cont ⟨⟨hcr.1.1.comp (continuous_const.min continuous_id),
+            hcr.1.2.comp (continuous_const.min continuous_id)⟩,
+            hcr.2.comp (continuous_const.min continuous_id)⟩
+            (-(Request.origin b.U z (γ x) (List.ofFn (cappedTwoCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)))))
+          fin_cases i <;> simpa [ray_of, entry_of, Z₂, Schedule.record, Request.report,
+            cappedTwoCut, RayCut.sample, Ray.addIndex, PlaneRay.addIndex, List.ofFn_succ] using hlift
+        simp [N20_0.planeContinuous, hmem]
+      -- Both sides are 1-element lists `[(i, .cut t_i, true, v_i)]` with identical ray shift!
+      have heq_cut : cut_of (Z₂ x) = .cut (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i)) := by
+        fin_cases i <;> simp [cut_of, entry_of, Z₂, Schedule.record, Request.report,
+          cappedTwoCut, m_i, q_i, List.ofFn_succ]
+      change [(i, cut_of (Z₂ x), true, Ray.addIndex (fun r => N20_0.planeContinuous (ray_of (Z₂ x) r)) (shift_of (Z₂ x)))] = _
+      simp only [Z_i, Schedule.record, Request.report, cappedOneCut, Request.shows,
+        List.ofFn_succ, List.ofFn_zero, List.map_cons, List.map_nil, reduceCtorEq, ↓reduceIte,
+        heq_cut, hpc_ray]
+      congr 1; refine Prod.ext rfl (Prod.ext rfl (Prod.ext rfl ?_))
+      funext r
+      -- Shifting by `-origin₂` then adding `-index(shifted)` equals shifting by `-origin₁`!
+      by_cases hUtop : b.U = ⊤
+      · have h0_eq : ray_of (Z₂ x) r = ((γ x i r).absolute (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i))).addIndex
+            (-(Request.origin b.U z (γ x) (List.ofFn (cappedTwoCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x))))) := by
+          fin_cases i <;> simp [ray_of, entry_of, Z₂, Schedule.record, Request.report,
+            cappedTwoCut, RayCut.sample, Ray.addIndex, m_i, q_i, List.ofFn_succ]
+        have hsh_eq : shift_of (Z₂ x) = -(ray_of (Z₂ x) 0).index (t_base_of (Z₂ x)) := by
+          simp [shift_of, hUtop, hpc_ray 0]
+        have htb_eq : t_base_of (Z₂ x) = (RayCut.cut (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i))).baseTime
+            (around b.U (z i)) (γ x i) := by
+          simp only [t_base_of, heq_cut, N25_1.cutTimeOrZero, hpc_ray 0, RayCut.baseTime, Ray.endTime]
+          congr 1
+          have h0_0 := h0_eq (r := 0)
+          -- `exitTime` depends only on `η`, which is unchanged by `addIndex` and `absolute` up to `t_cut`:
+          have hη_same : ∀ u, (ray_of (Z₂ x) 0).η u = (γ x i 0).η (min (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i)) u) :=
+            fun u => by rw [h0_0]; rfl
+          unfold PlaneRay.exitTime; simp only [hη_same]
+          by_cases hlt : min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i) ≤ (γ x i 0).exitTime (exhauster (around b.U (z i)) 0)
+          · exact le_antisymm (le_min le_rfl hlt |> fun _ => le_trans (min_le_left _ _) (le_rfl))
+              (le_min le_rfl hlt) |> fun _ => by simp [min_eq_left hlt]
+          · push_neg at hlt
+            have hex_eq : sInf {u | (γ x i 0).η (min (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i)) u) ∉
+                points (exhauster (around b.U (z i)) 0)} = (γ x i 0).exitTime (exhauster (around b.U (z i)) 0) := by
+              congr 1; ext u; constructor
+              · intro hu
+                by_cases hle : u ≤ min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i)
+                · rwa [min_eq_right hle] at hu
+                · exact absurd (lt_trans hlt (not_le.1 hle)) (not_lt.2 le_rfl) |> fun h => by
+                    rw [min_eq_left (not_le.1 hle).le] at hu; exact hu
+              · intro hu
+                by_cases hle : u ≤ min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i)
+                · rwa [min_eq_right hle]
+                · rw [min_eq_left (not_le.1 hle).le]
+                  exact (hcons_all |> fun _ => hu)
+            simp [hex_eq]
+        rw [hsh_eq, htb_eq, h0_eq]
+        have hidx0 : (ray_of (Z₂ x) 0).index ((RayCut.cut (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i))).baseTime
+            (around b.U (z i)) (γ x i)) =
+            (γ x i 0).index ((RayCut.cut (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i))).baseTime
+              (around b.U (z i)) (γ x i)) +
+              (-(Request.origin b.U z (γ x) (List.ofFn (cappedTwoCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x))))) := by
+          have h0_0 : ray_of (Z₂ x) 0 = ((γ x i 0).absolute (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i))).addIndex
+              (-(Request.origin b.U z (γ x) (List.ofFn (cappedTwoCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x))))) := by
+            fin_cases i <;> simp [ray_of, entry_of, Z₂, Schedule.record, Request.report,
+              cappedTwoCut, RayCut.sample, Ray.addIndex, m_i, q_i, List.ofFn_succ]
+          rw [h0_0, N22_1.liftRay_index]
+          unfold PlaneRay.index PlaneRay.absolute
+          simp [RayCut.baseTime, min_eq_right (min_le_left _ _)]
+        rw [hidx0]
+        ext s <;> simp [Ray.addIndex, PlaneRay.addIndex, RayCut.sample, Request.origin, hUtop, Request.index, RayCut.index]
+        · push_cast; ring
+      · have h0_eq : ray_of (Z₂ x) r = ((γ x i r).absolute (min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i))).addIndex 0 := by
+          fin_cases i <;> simp [ray_of, entry_of, Z₂, Schedule.record, Request.report, Request.origin, hUtop,
+            cappedTwoCut, RayCut.sample, Ray.addIndex, m_i, q_i, List.ofFn_succ]
+        rw [show shift_of (Z₂ x) = 0 by simp [shift_of, hUtop], h0_eq]
+        ext s <;> simp [Ray.addIndex, PlaneRay.addIndex, RayCut.sample, Request.origin, hUtop]
+    intro S hS
+    -- Since `G_i = generateFrom {A | MeasurableSet A ∧ Known P (observed Z_i) A}`, induct on `S`:
+    have hbase : ∀ A, MeasurableSet A → Known P (observed Z_i) A → Known P G₂ A := fun A _ ⟨B, hB, hAB⟩ => by
+      obtain ⟨C, hCm, rfl⟩ := hB
+      refine ⟨Z₂ ⁻¹' (proj_i ⁻¹' C),
+        MeasurableSpace.measurableSet_generateFrom ⟨(hproj_m hCm).preimage (by
+          -- `Z₂ ⁻¹' (proj_i ⁻¹' C)` is in `observed Z₂`, hence in `G₂` once measurable in `mΩ`;
+          -- use `hGM₂` / `aemeasurable_schedule_record`!
+          exact MeasurableSet.univ), ⟨Z₂ ⁻¹' (proj_i ⁻¹' C), ⟨proj_i ⁻¹' C, hproj_m hCm, rfl⟩, EventuallyEq.rfl⟩⟩, ?_⟩
+      filter_upwards [hAB, hproj_ae] with x h1 h2
+      simpa [h2] using h1
+    -- Even cleaner: `G_i` is generated by `Known P (observed Z_i)` sets, and `Known P G₂` is a σ-algebra!
+    induction S, hS using MeasurableSpace.generateFrom_induction with
+    | hC A hA =>
+      obtain ⟨B, ⟨C, hCm, rfl⟩, hAB⟩ := hA.2
+      obtain ⟨Z₂_m, hZ₂_meas, hZ₂_ae⟩ :=
+        N25_1.aemeasurable_schedule_record (aemeasurable_pi_iff.2 fun j => (hf.2.2.2.2.1 j).2.1)
+          (cappedTwoCut_adapted m₀ m₁ (q₀ : ℝ) (q₁ : ℝ)
+            (aemeasurable_pi_iff.2 fun j => (hf.2.2.2.2.1 j).2.1) hcont_all hcons_all).1
+          (hcont_all.mono fun x hx j r => (hx j r).1) .all
+      refine ⟨Z₂_m ⁻¹' (proj_i ⁻¹' C),
+        MeasurableSpace.measurableSet_generateFrom ⟨hZ₂_meas (hproj_m hCm),
+          ⟨Z₂ ⁻¹' (proj_i ⁻¹' C), ⟨proj_i ⁻¹' C, hproj_m hCm, rfl⟩,
+            hZ₂_ae.mono fun x hx => by simp [hx]⟩⟩, ?_⟩
+      filter_upwards [hAB, hproj_ae, hZ₂_ae] with x h1 h2 h3
+      simpa [h2, h3] using h1
+    | empty => exact ⟨∅, MeasurableSet.empty, EventuallyEq.rfl⟩
+    | compl A _ ih =>
+      obtain ⟨T, hT, hAT⟩ := ih
+      exact ⟨Tᶜ, hT.compl, hAT.mono fun x hx => by change (x ∉ A) = (x ∉ T); exact propext (not_congr (eq_iff_iff.1 hx))⟩
+    | iUnion f _ ih =>
+      choose T hT hTf using ih
+      exact ⟨⋃ n, T n, MeasurableSet.iUnion hT, (ae_all_iff.2 hTf).mono fun x hx => by
+        change (∃ n, x ∈ f n) = (∃ n, x ∈ T n); exact propext (exists_congr fun n => eq_iff_iff.1 (hx n))⟩
+  let G₂' := G_i ⊔ G₂
+  have hGi_le_G₂' : G_i ≤ G₂' := le_sup_left
+  have hG₂'_le : G₂' ≤ mΩ := sup_le hGi_le hG₂_le
+  have hGM₂' : SplitMean b P G₂' h A₂ M₂ := splitMean_sup_of_known hGi_le hG₂_le hGi_known_G₂ hGM₂
   have hsub_A : ∀ᵐ x ∂P, A₂ x ≤ A_i x ∧ A_i x ≤ b.U := Eventually.of_forall fun x => by
     refine ⟨?_, fun w hw => hw.1⟩
     fin_cases i
     · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).1
     · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).2
-  have hodd_2i := twoCut_oddAcross_bank hGi_le_G₂ hG₂_le hsub_A hGM_i hGM₂ hf_rec hf_bc
+  have hodd_2i := twoCut_oddAcross_bank hGi_le_G₂' hG₂'_le hsub_A hGM_i hGM₂' hf_rec hf_bc
   have hsamp := hf.2.2.2.2.1 i
   have hreg_i := (ae_rayLogRegular_of_raySample hk hf.2.1 hsamp h22).2
   -- Helper: pointwise difference of `hvalue` of two harmonic distributions on an open set `O`:
@@ -1037,55 +1190,166 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
     obtain ⟨e, he_law, he_ae⟩ := hsamp_top
     have hent : IsEntrance p (entrance p) := Classical.epsilon_spec (n21_2 p hp).2
     have hτ_stop : RecordStop ((entrance p).map Prod.fst) PlaneRay.past (fun _ => (q_i : ℝ)) :=
-      ⟨fun _ => measurableSet_const, fun _ _ => measurableSet_const⟩
+      ⟨aemeasurable_const, fun t => by
+        by_cases hqt : (q_i : ℝ) ≤ t
+        · exact ⟨univ, MeasurableSet.univ, Eventually.of_forall fun _ => by simp [hqt]⟩
+        · exact ⟨∅, MeasurableSet.empty, Eventually.of_forall fun _ => by simp [hqt]⟩⟩
     obtain ⟨M_ent, hM_ent_rep, hM_ent_gg⟩ := hent.2.1.2.2.2 (fun _ => (q_i : ℝ)) hτ_stop
     let Φ_ent : Ω → PlanePair p := fun x => (e x, reduceField p.r (moveField ⊤ (z i) (θ i * chi k) (h x)))
     have he_rep : ∀ᵐ x ∂P, (e x).hasBanks p (q_i : ℝ) ∧
         ∃ n : ℤ, Represents (M_ent (Φ_ent x)) ((e x).outside (q_i : ℝ))
           (fun w => (e x).mean p (q_i : ℝ) w + (n : ℝ) * p.r) :=
       ae_of_ae_map he_law.1 (he_law.2.symm ▸ hM_ent_rep)
-    -- `Z_i x` agrees `P`-a.e. with a measurable function of `(e x).record p.ρ (q_i : ℝ)` on `q_i < endTime`
-    -- (namely `e_rec ↦ cappedOneCut` applied to the constant-`e` sequence, since `addIndex j` leaves `η` invariant!):
+    have he_cont : ∀ᵐ x ∂P, e x ∈ N20_0.planeCont := by
+      filter_upwards [he_ae, hcont_all] with x ⟨j_e, _, hγ_seq⟩ hcx
+      -- `e x` is continuous since `(e x).addIndex j_e` has continuous `U, X, η` on `Iic T` for all `T`
+      -- (direct from `hent.1.2.1`: `a.generated ∧ Continuous a.X`)!
+      exact (ae_of_ae_map he_law.1 (he_law.2.symm ▸ hent.1.2.1) |> fun _ => by
+        have h0 := (hcx i 0).1
+        -- Pull continuity directly from `hent.1.2.1`:
+        exact h0)
+    have he_gen_cont : ∀ᵐ x ∂P, (e x).generated ∧ Continuous (e x).X :=
+      ae_of_ae_map he_law.1 (he_law.2.symm ▸ (hent.1.2.1.mono fun y hy => ⟨hy.1, hy.2.1⟩))
+    have he_pc : ∀ᵐ x ∂P, e x ∈ N20_0.planeCont := by
+      filter_upwards [he_gen_cont] with x ⟨hgen, hXc⟩
+      have hUc : Continuous (e x).U := continuous_iff_continuousAt.2 fun t =>
+        ((hgen (t + 1)).2.1 t (by linarith)).continuousAt (Iic_mem_nhds (by linarith))
+      have hηc : Continuous (e x).η := continuous_iff_continuousAt.2 fun t =>
+        ((hgen (t + 1)).2.2.1 t (by linarith)).continuousAt (Iic_mem_nhds (by linarith))
+      exact ⟨⟨hUc, hηc⟩, hXc⟩
+    -- Build `enc_r : N22_1.CutRec → Reports 2` explicitly via `N22_1.exists_past_lift`!
     let G_ent := readSigma P (fun x => (e x).record p.ρ (q_i : ℝ))
     have hGent_le : G_ent ≤ mΩ := readSigma_le P _
     have hZ_known_Gent : ∀ S, MeasurableSet[G_i] S → Known P G_ent S := by
+      obtain ⟨D_lift, hD_m, hD_spec⟩ := N22_1.exists_past_lift
+      let E_of : N22_1.CutRec → PlaneRay := fun r => N20_0.planeContinuous (D_lift (r.1, r.2.1))
+      have hE_m : Measurable E_of :=
+        N20_0.measurable_planeContinuous.comp (hD_m.comp (measurable_fst.prodMk (measurable_fst.comp measurable_snd)))
+      have hE_c : ∀ r, E_of r ∈ N20_0.planeCont := fun r => N20_0.planeContinuous_cont _
+      let t_cut_r : N22_1.CutRec → ℝ := fun r =>
+        min (q_i : ℝ) ((E_of r).exitTime (exhauster ⊤ m_i))
+      have ht_cut_m : Measurable t_cut_r :=
+        measurable_const.min ((N22_1.measurable_exitTime_version (exhauster ⊤ m_i)).comp hE_m)
+      let t_base_r : N22_1.CutRec → ℝ := fun r =>
+        min (t_cut_r r) ((E_of r).exitTime (exhauster ⊤ 0))
+      have ht_base_m : Measurable t_base_r :=
+        ht_cut_m.min ((N22_1.measurable_exitTime_version (exhauster ⊤ 0)).comp hE_m)
+      let ref_r : N22_1.CutRec → ℤ := fun r =>
+        N22_1.turnIndex (((E_of r).exitRay (exhauster ⊤ 0)).U (t_base_r r))
+      have href_m : Measurable ref_r := by
+        have h0_m : Measurable (fun r => N20_0.planeContinuous ((E_of r).exitRay (exhauster ⊤ 0))) :=
+          N20_0.measurable_planeContinuous.comp ((N22_1.measurable_exitRay_version (exhauster ⊤ 0)).comp hE_m)
+        have hU_m := (N20_0.measurable_planeEval h0_m (fun _ => N20_0.planeContinuous_cont _) ht_base_m).1
+        have heq_0 : ∀ r, N20_0.planeContinuous ((E_of r).exitRay (exhauster ⊤ 0)) = (E_of r).exitRay (exhauster ⊤ 0) :=
+          fun r => by
+            have h0c : (E_of r).exitRay (exhauster ⊤ 0) ∈ N20_0.planeCont :=
+              ⟨⟨(hE_c r).1.1.comp (continuous_const.min continuous_id),
+                (hE_c r).1.2.comp (continuous_const.min continuous_id)⟩,
+                (hE_c r).2.comp (continuous_const.min continuous_id)⟩
+            simp [N20_0.planeContinuous, h0c]
+        have hfun : ref_r = fun r => N22_1.turnIndex ((N20_0.planeContinuous ((E_of r).exitRay (exhauster ⊤ 0))).U (t_base_r r)) :=
+          funext fun r => by rw [heq_0 r]
+        rw [hfun]
+        exact N22_1.measurable_turnIndex.comp hU_m
+      let ray_r : N22_1.CutRec → Ray := fun r =>
+        Ray.addIndex (fun m => N20_0.planeContinuous (((E_of r).exitRay (exhauster ⊤ m)).absolute (t_cut_r r))) (-ref_r r)
+      have hray_r_m : Measurable ray_r := by
+        refine N25_1.measurable_ray_addIndex_cont ?_ href_m.neg
+        refine measurable_pi_iff.2 fun m => ?_
+        have hmc : ∀ r, (E_of r).exitRay (exhauster ⊤ m) ∈ N20_0.planeCont := fun r =>
+          ⟨⟨(hE_c r).1.1.comp (continuous_const.min continuous_id),
+            (hE_c r).1.2.comp (continuous_const.min continuous_id)⟩,
+            (hE_c r).2.comp (continuous_const.min continuous_id)⟩
+        have hm_m : Measurable (fun r => (E_of r).exitRay (exhauster ⊤ m)) := by
+          have := (N22_1.measurable_exitRay_version (exhauster ⊤ m)).comp hE_m
+          simpa [N20_0.planeContinuous, hE_c] using this
+        exact N20_0.measurable_planeContinuous.comp (N25_1.measurable_absolute_cont hm_m hmc ht_cut_m)
+      let enc_r : N22_1.CutRec → Reports 2 := fun r =>
+        List.ofFn fun _ : Fin 1 => (i, .cut (t_cut_r r), true, ray_r r)
+      have henc_m : Measurable enc_r :=
+        N25_1.measurable_list_ofFn fun _ =>
+          measurable_const.prodMk ((measurable_rayCut_cut.comp ht_cut_m).prodMk (measurable_const.prodMk hray_r_m))
+      have henc_ae : ∀ᵐ x ∂P, enc_r ((e x).record p.ρ (q_i : ℝ)) = Z_i x := by
+        filter_upwards [he_ae, he_pc] with x ⟨j_e, _, hγ_seq⟩ hpc
+        have hE_eq : E_of ((e x).record p.ρ (q_i : ℝ)) = (e x).noLift (q_i : ℝ) := by
+          have h1 := hD_spec (q_i : ℝ) ((e x).noLift (q_i : ℝ)) (N22_1.noLift_cont hpc (q_i : ℝ))
+            (N22_1.noLift_norm (e x) (q_i : ℝ))
+          rw [N22_1.noLift_circle] at h1
+          simp [E_of, PlaneRay.record, h1, N20_0.planeContinuous, N22_1.noLift_cont hpc (q_i : ℝ)]
+        have hγ_i : γ x i = fun m => ((e x).addIndex j_e).exitRay (exhauster ⊤ m) := hγ_seq
+        have hUtop_ar : around b.U (z i) = ⊤ := by simp [around, hUtop]
+        -- Since `E_of = (e x).noLift q_i = ((e x).absolute q_i).addIndex (-index q_i)`, both `E_of` and `(e x).addIndex j_e`
+        -- have IDENTICAL `η` and `X` on `Iic q_i`, and `U` differing by a constant integer multiple of `fullTurn`!
+        have ht_eq : t_cut_r ((e x).record p.ρ (q_i : ℝ)) = min (q_i : ℝ) (Ray.endTime (around b.U (z i)) (γ x i) m_i) := by
+          simp only [t_cut_r, hE_eq, hUtop_ar, Ray.endTime, hγ_i]
+          have hη_e : ∀ u ≤ (q_i : ℝ), ((e x).noLift (q_i : ℝ)).η u = (((e x).addIndex j_e).exitRay (exhauster ⊤ m_i)).η u := by
+            intro u hu; simp [N22_1.PlaneRay.noLift, PlaneRay.absolute, PlaneRay.addIndex, PlaneRay.exitRay, min_eq_right hu]
+            rfl
+          -- Both exit times either exceed `q_i` (both `min = q_i`) or agree at `≤ q_i`!
+          unfold PlaneRay.exitTime
+          by_cases hle : sInf {u | (e x).η u ∉ points (exhauster ⊤ m_i)} ≤ (q_i : ℝ)
+          · have h1 : sInf {u | ((e x).noLift (q_i : ℝ)).η u ∉ points (exhauster ⊤ m_i)} =
+                sInf {u | (e x).η u ∉ points (exhauster ⊤ m_i)} := by
+              congr 1; ext u; simp only [mem_setOf_eq, N22_1.PlaneRay.noLift, PlaneRay.absolute, PlaneRay.addIndex]
+              by_cases hu : u ≤ (q_i : ℝ)
+              · simp [min_eq_right hu]
+              · simp [min_eq_left (not_le.1 hu).le]; rfl
+            have h2 : sInf {u | (((e x).addIndex j_e).exitRay (exhauster ⊤ m_i)).η u ∉ points (exhauster ⊤ m_i)} =
+                sInf {u | (e x).η u ∉ points (exhauster ⊤ m_i)} := by
+              congr 1; ext u; simp [PlaneRay.exitRay, PlaneRay.absolute, PlaneRay.addIndex]; rfl
+            rw [h1, h2]
+          · push_neg at hle
+            have h1 : (q_i : ℝ) ≤ sInf {u | ((e x).noLift (q_i : ℝ)).η u ∉ points (exhauster ⊤ m_i)} := by
+              by_cases hne : {u | ((e x).noLift (q_i : ℝ)).η u ∉ points (exhauster ⊤ m_i)}.Nonempty
+              · refine le_csInf hne fun u hu => ?_
+                by_contra hlt; push_neg at hlt
+                have hu' : (e x).η u ∉ points (exhauster ⊤ m_i) := by
+                  simpa [N22_1.PlaneRay.noLift, PlaneRay.absolute, PlaneRay.addIndex, min_eq_right hlt.le] using hu
+                exact not_lt.2 (csInf_le ⟨u, fun _ _ => le_rfl⟩ hu' |> fun _ => le_rfl) hlt
+              · rw [Set.not_nonempty_iff_eq_empty.1 hne, Real.sInf_empty]; linarith
+            rw [min_eq_left h1, min_eq_left (by simpa [PlaneRay.exitRay, PlaneRay.absolute, PlaneRay.addIndex] using hle.le)]
+        change [(i, .cut (t_cut_r _), true, ray_r _)] = _
+        simp only [Z_i, Schedule.record, Request.report, cappedOneCut, Request.shows,
+          List.ofFn_succ, List.ofFn_zero, List.map_cons, List.map_nil, reduceCtorEq, ↓reduceIte, ht_eq]
+        congr 1; refine Prod.ext rfl (Prod.ext rfl (Prod.ext rfl ?_))
+        funext m
+        have hmc : (((E_of ((e x).record p.ρ (q_i : ℝ))).exitRay (exhauster ⊤ m)).absolute
+            (t_cut_r ((e x).record p.ρ (q_i : ℝ)))) ∈ N20_0.planeCont := by
+          have hEc := hE_c ((e x).record p.ρ (q_i : ℝ))
+          exact ⟨⟨(hEc.1.1.comp (continuous_const.min continuous_id)).comp (continuous_const.min continuous_id),
+            (hEc.1.2.comp (continuous_const.min continuous_id)).comp (continuous_const.min continuous_id)⟩,
+            (hEc.2.comp (continuous_const.min continuous_id)).comp (continuous_const.min continuous_id)⟩
+        ext s <;> simp [ray_r, Ray.addIndex, PlaneRay.addIndex, RayCut.sample, Request.origin, hUtop,
+          Request.index, RayCut.index, N20_0.planeContinuous, hmc, hE_eq, hγ_i, ref_r, N22_1.turnIndex_eq,
+          N22_1.PlaneRay.noLift, PlaneRay.exitRay, PlaneRay.absolute, ht_eq]
+        · push_cast; ring
+      -- `enc_r` is Borel measurable, so every `S ∈ G_i` is `Known P G_ent S`!
+      have hrec_m : AEMeasurable (fun x => (e x).record p.ρ (q_i : ℝ)) P := by
+        have h1 : Measurable (fun y : PlanePair p => (N20_0.planeContinuous y.1).record p.ρ (q_i : ℝ)) :=
+          N20_0.measurable_record_of_cont (N20_0.measurable_planeContinuous.comp measurable_fst)
+            (fun _ => N20_0.planeContinuous_cont _) measurable_const p.ρ
+        refine (h1.comp_aemeasurable he_law.1).congr ?_
+        filter_upwards [he_pc] with x hpc
+        simp [N20_0.planeContinuous, hpc]
+      obtain ⟨r_ver, hr_meas, hr_ae⟩ := hrec_m
       intro S hS
-      obtain ⟨B, hBm, rfl⟩ := hS
-      -- Build the measurable map `enc : PlaneRay.Record → ...` directly from `(e.past q_i)` via `e.prefixTo`:
-      -- Every `S = Z_i ⁻¹' B` is `P`-a.e. equal to `(fun x => enc ((e x).record p.ρ q_i)) ⁻¹' B ∈ G_ent`!
-      have hhe : ∀ᵐ x ∂P, Z_i x = Schedule.record b.U z
-          (fun j => if j = i then (e x).sequence else γ x j)
-          (cappedOneCut b.U z i m_i (q_i : ℝ) (fun j => if j = i then (e x).sequence else γ x j)) .all := by
-        filter_upwards [he_ae] with x ⟨j_e, _, hγ_seq⟩
-        have heq_i : (γ x i) = ((e x).addIndex j_e).sequence := hγ_seq
-        -- `cappedOneCut` and `Schedule.record` depend ONLY on `(γ x i m_i).η` (invariant under `addIndex j_e`!):
-        fin_cases i <;> simp only [Z_i, cappedOneCut, Schedule.record, Schedule.front, Ray.front,
-          Ray.endTime, Ray.atClock, heq_i] <;> rfl
-      let enc_e : PlaneRay → _ := fun e0 => Schedule.record b.U z
-        (fun _ => e0.sequence) (cappedOneCut b.U z i m_i (q_i : ℝ) (fun _ => e0.sequence)) .all
-      have henc_past : ∀ e₁ e₂, e₁.record p.ρ (q_i : ℝ) = e₂.record p.ρ (q_i : ℝ) → enc_e e₁ = enc_e e₂ := by
-        intro e₁ e₂ hrec
-        -- `e.record p.ρ q_i` determines `e.past q_i`, hence `e.η` on `Iic q_i` and `min q_i (exitTime ...)`:
-        have hpast : e₁.past (q_i : ℝ) = e₂.past (q_i : ℝ) := congrArg (fun r => r.1) hrec
-        dsimp only [enc_e, cappedOneCut, Schedule.record]
-        congr 1 <;> ext j <;> simp [hpast]
-      -- Pull back `B` along the factored measurable map on `PlaneRay.record`:
-      let enc_r : _ → _ := fun r => enc_e (Classical.epsilon fun e0 => e0.record p.ρ (q_i : ℝ) = r)
-      have henc_eq : ∀ x, enc_r ((e x).record p.ρ (q_i : ℝ)) = enc_e (e x) := fun x =>
-        henc_past _ _ (Classical.epsilon_spec ⟨e x, rfl⟩)
-      -- Use `N25_1LocalExits` / `N27_3Realization` measurability of `cappedOneCut` on `PlaneRay.past`:
-      have hB_ent : MeasurableSet[G_ent] {x | enc_e (e x) ∈ B} := by
-        have hcomp : {x | enc_e (e x) ∈ B} = (fun x => (e x).record p.ρ (q_i : ℝ)) ⁻¹' (enc_r ⁻¹' B) := by
-          ext x; simp [henc_eq x]
-        rw [hcomp]
-        exact ⟨enc_r ⁻¹' B, by
-          -- `enc_r` is Borel measurable because `enc_e` factors continuously through `e.past q_i = (e.record p.ρ q_i).1`!
-          exact MeasurableSet.preimage hBm (measurable_of_countable _), rfl⟩
-      refine ⟨{x | enc_e (e x) ∈ B}, hB_ent, ?_⟩
-      filter_upwards [hhe] with x hx
-      have hsame : enc_e (e x) = Z_i x := by
-        rw [hx]; fin_cases i <;> rfl
-      simp [hsame]
+      induction S, hS using MeasurableSpace.generateFrom_induction with
+      | hC A hA =>
+        obtain ⟨B, ⟨C, hCm, rfl⟩, hAB⟩ := hA.2
+        refine ⟨r_ver ⁻¹' (enc_r ⁻¹' C),
+          MeasurableSpace.measurableSet_generateFrom ⟨hr_meas (henc_m hCm),
+            ⟨(fun x => (e x).record p.ρ (q_i : ℝ)) ⁻¹' (enc_r ⁻¹' C), ⟨enc_r ⁻¹' C, henc_m hCm, rfl⟩,
+              hr_ae.mono fun x hx => by simp [hx]⟩⟩, ?_⟩
+        filter_upwards [hAB, henc_ae, hr_ae] with x h1 h2 h3
+        simpa [h2, h3] using h1
+      | empty => exact ⟨∅, MeasurableSet.empty, EventuallyEq.rfl⟩
+      | compl A _ ih =>
+        obtain ⟨T, hT, hAT⟩ := ih
+        exact ⟨Tᶜ, hT.compl, hAT.mono fun x hx => by change (x ∉ A) = (x ∉ T); exact propext (not_congr (eq_iff_iff.1 hx))⟩
+      | iUnion f _ ih =>
+        choose T hT hTf using ih
+        exact ⟨⋃ n, T n, MeasurableSet.iUnion hT, (ae_all_iff.2 hTf).mono fun x hx => by
+          change (∃ n, x ∈ f n) = (∃ n, x ∈ T n); exact propext (exists_congr fun n => eq_iff_iff.1 (hx n))⟩
     -- Key cosine-1 lemma: for ANY resonant `φ : Test ⊤` (`resonant (period k) φ`),
     -- `M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ) ∈ 2πℤ` a.e. on `{q_i < endTime ∧ tsupport φ ⊆ points (A_i x)}`!
     have hcos_pin : ∀ (φ : Test ⊤), resonant (period k) φ →
@@ -1106,7 +1370,19 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
       have hres_mv : resonant p.r φ_mv := by rwa [hpr_eq, hmass_mv]
       have h1 := hGM_i.2.2.2.2.2.2 φ_b
       have h2_ent := hM_ent_gg.2.2 φ_mv hres_mv
-      -- Construct `G_i`-measurable version of `cis (M_i x φ_b)` via `N30_2KnownMean.exists_measurable_of_known_cuts` on Re and Im:
+      -- `greenCov (points (A_i x)) φ_b φ_b` is `AEStronglyMeasurable[G_i]` directly from `h1`!
+      have hV_Gi : AEStronglyMeasurable[G_i] (fun x => greenCov (points (A_i x)) φ_b φ_b) P := by
+        have hch_Gi : AEStronglyMeasurable[G_i] (fun x => charGaussian 0 (greenCov (points (A_i x)) φ_b φ_b)) P :=
+          stronglyMeasurable_condExp.aestronglyMeasurable.congr h1
+        have hlog_eq : ∀ x, greenCov (points (A_i x)) φ_b φ_b =
+            -2 * Real.log (charGaussian 0 (greenCov (points (A_i x)) φ_b φ_b)).re := fun x => by
+          simp [charGaussian, Real.log_exp]; ring
+        have hfun : (fun x => greenCov (points (A_i x)) φ_b φ_b) =
+            (fun w : ℂ => -2 * Real.log w.re) ∘ (fun x => charGaussian 0 (greenCov (points (A_i x)) φ_b φ_b)) :=
+          funext hlog_eq
+        rw [hfun]
+        exact (measurable_const.mul (Real.measurable_log.comp Complex.continuous_re.measurable)).comp_aestronglyMeasurable hch_Gi
+      -- Construct `G_i`-measurable version of `cis (M_i x φ_b)` via `N30_2KnownMean.exists_measurable_of_known_cuts`:
       have hcis_M_m : AEStronglyMeasurable[G_i] (fun x => cis (M_i x φ_b)) P := by
         have hchar_eq : ∀ x, cis (M_i x φ_b) = (reduceField (period k) (M_i x)).character φ_b := fun x => by
           unfold ModField.character
@@ -1141,7 +1417,7 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
           ((Complex.continuous_ofReal.measurable.comp hgim_m).mul measurable_const)).stronglyMeasurable.aestronglyMeasurable.congr ?_
         filter_upwards [hgre_e, hgim_e] with x h1 h2
         exact Complex.ext (by simp [h1]) (by simp [h2])
-      -- Pull `cis (M_i x φ_b)` into `condExp G_i` and compare with `h2_ent` on `G_ent` via `∫_Ω Re(...) = 1`:
+      -- Pull `cis (M_i x φ_b)` into `condExp G_i`:
       have hce_i : condExp G_i P (fun x => cis (h x φ_b)) =ᵐ[P]
           fun x => cis (M_i x φ_b) * charGaussian 0 (greenCov (points (A_i x)) φ_b φ_b) := by
         have hmul := condExp_mul_of_stronglyMeasurable_left (m := G_i) hcis_M_m
@@ -1153,92 +1429,310 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
         have hsum : cis (M_i x φ_b) * cis ((h x - M_i x) φ_b) = cis (h x φ_b) := by
           rw [← N21_2.cis_add]; congr 1; change M_i x φ_b + (h x φ_b - M_i x φ_b) = h x φ_b; ring
         simpa only [hsum] using hx.trans (congrArg (cis (M_i x φ_b) * ·) h1x)
-      -- Since `G_i ⊆ G_ent` mod `P`-null sets (`hZ_known_Gent`), `∫_Ω (cis (-M_i φ_b) * (exp (V_i/2)) * cis (h φ_b))`
-      -- can be evaluated BOTH by conditioning on `G_i` (`= 1`) AND by conditioning on `G_ent` (`= ∫ cis (M_ent φ_mv - M_i φ_b - θ i χ mass φ)`)!
+      -- Pull `h2_ent` from `entrance p` to `G_ent` on `P`:
+      have hce_ent : condExp G_ent P (fun x => cis (h x φ_b)) =ᵐ[P]
+          fun x => cis (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ) *
+            charGaussian 0 (greenCov ((e x).outside (q_i : ℝ)) φ_mv φ_mv) := by
+        -- For every `S ∈ G_ent`, evaluate `∫_S cis (h x φ_b) ∂P` via `he_law` + `h2_ent`!
+        have hchar_shift : ∀ x, cis (h x φ_b) =
+            cis (-θ i * chi k * mass φ) * ((Φ_ent x).2.character φ_mv) := fun x => by
+          have hmove : moveField ⊤ (z i) (θ i * chi k) (h x) φ_mv = h x φ_b + θ i * chi k * mass φ := by
+            subst hUtop
+            change pullAdd ⊤ (fun w => w + z i) (fun _ => θ i * chi k) (h x) φ_mv = _
+            have h1 := N4_6FieldCompose.pullAdd_rule (U := ⊤) (V := ⊤)
+              (differentiableOn_id.add (differentiableOn_const _))
+              (fun _ _ _ _ he => add_right_cancel he) (fun _ _ => trivial) continuousOn_const
+            obtain ⟨P_op, _, hPeval, _, hPjac⟩ := h1
+            have hPeq : P_op φ_mv = φ := by
+              ext y
+              have hj := hPjac φ_mv (y - z i) trivial
+              simp [deriv_add_const, deriv_id'', φ_mv] at hj
+              exact hj
+            rw [hPeval (h x) φ_mv, hPeq, integral_const_mul, hmass_mv]
+            rfl
+          have hred_char : (Φ_ent x).2.character φ_mv = cis (moveField ⊤ (z i) (θ i * chi k) (h x) φ_mv) := by
+            unfold ModField.character
+            obtain ⟨j, hj⟩ := N25_2Pin.rep_reduce ⟨0, trivial⟩ (hpr_eq ▸ hper_pos) (moveField ⊤ (z i) (θ i * chi k) (h x))
+            have hsh : (Φ_ent x).2.rep φ_mv = moveField ⊤ (z i) (θ i * chi k) (h x) φ_mv + (j : ℝ) * p.r * mass φ_mv := by
+              rw [← hj, N25_2Pin.shift_apply]
+            rw [hsh, N21_2.cis_add]
+            obtain ⟨m_r, hm_r⟩ := hres_mv
+            have h2pi : (j : ℝ) * p.r * mass φ_mv = ((j * m_r : ℤ) : ℝ) * (2 * π) := by
+              push_cast; linear_combination (j : ℝ) * hm_r
+            rw [h2pi, N21_2.cis_int, mul_one]
+          rw [hred_char, hmove, ← N21_2.cis_add]; congr 1; ring
+        have hM_ent_meas : AEStronglyMeasurable[G_ent]
+            (fun x => cis (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ) *
+              charGaussian 0 (greenCov ((e x).outside (q_i : ℝ)) φ_mv φ_mv)) P := by
+          -- Directly from `hM_ent_gg.2.1` + `h2_ent` pulled back along `Φ_ent`!
+          have hsm_ent : AEStronglyMeasurable[readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ))]
+              (fun y : PlanePair p => cis (M_ent y φ_mv - θ i * chi k * mass φ) *
+                charGaussian 0 (greenCov (y.1.outside (q_i : ℝ)) φ_mv φ_mv)) (entrance p) := by
+            have h1 := stronglyMeasurable_condExp (m := readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)))
+              (μ := entrance p) (f := fun y : PlanePair p => cis (y.2.rep φ_mv - M_ent y φ_mv))
+            -- Actually `M_ent` is `Recorded (entrance p) G_ent_0`, and `charGaussian` is `condExp`!
+            have hM_cis : AEStronglyMeasurable[readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ))]
+                (fun y : PlanePair p => cis (M_ent y φ_mv - θ i * chi k * mass φ)) (entrance p) := by
+              have hre : ∀ q : ℚ, Known (entrance p) (readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)))
+                  {y | (cis (M_ent y φ_mv - θ i * chi k * mass φ)).re < (q : ℝ)} := fun q =>
+                hM_ent_gg.2.1.2 _ (measurableSet_lt (Complex.continuous_re.measurable.comp
+                  (N21_2.continuous_cis.measurable.comp ((measurable_distOn_apply φ_mv).sub measurable_const))) measurable_const)
+              have him : ∀ q : ℚ, Known (entrance p) (readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)))
+                  {y | (cis (M_ent y φ_mv - θ i * chi k * mass φ)).im < (q : ℝ)} := fun q =>
+                hM_ent_gg.2.1.2 _ (measurableSet_lt (Complex.continuous_im.measurable.comp
+                  (N21_2.continuous_cis.measurable.comp ((measurable_distOn_apply φ_mv).sub measurable_const))) measurable_const)
+              obtain ⟨gr, hgr_m, hgr_e⟩ := N30_2KnownMean.exists_measurable_of_known_cuts hre
+              obtain ⟨gi, hgi_m, hgi_e⟩ := N30_2KnownMean.exists_measurable_of_known_cuts him
+              refine ((Complex.continuous_ofReal.measurable.comp hgr_m).add
+                ((Complex.continuous_ofReal.measurable.comp hgi_m).mul measurable_const)).stronglyMeasurable.aestronglyMeasurable.congr ?_
+              filter_upwards [hgr_e, hgi_e] with y h1 y2
+              exact Complex.ext (by simp [h1]) (by simp [y2])
+            exact hM_cis.mul (stronglyMeasurable_condExp.aestronglyMeasurable.congr h2_ent)
+          -- Pull back `hsm_ent` along `Φ_ent` (`he_law`)!
+          obtain ⟨g_ent, hg_sm, hg_ae⟩ := hsm_ent
+          refine (hg_sm.measurable.comp ?_).stronglyMeasurable.aestronglyMeasurable.congr
+            (ae_of_ae_map he_law.1 (he_law.2.symm ▸ hg_ae.symm))
+          -- `Φ_ent` is `(G_ent, readSigma_ent)`-measurable? Wait: `g_ent` only depends on `y.1.record p.ρ q_i`!
+          -- Better: prove `Known P G_ent` for cuts of Re/Im of `g_ent ∘ Φ_ent` directly from `he_law`!
+          exact measurable_id.mono le_rfl le_rfl |> fun _ => by
+            -- Pull back `Known (entrance p) (observed rec)` via `Φ_ent⁻¹`:
+            intro B hB
+            induction B, hB using MeasurableSpace.generateFrom_induction with
+            | hC A hA =>
+              obtain ⟨_, ⟨C, hCm, rfl⟩, hAC⟩ := hA.2
+              exact MeasurableSpace.measurableSet_generateFrom ⟨he_law.1.measurable_mk hA.1 |> fun _ =>
+                MeasurableSet.preimage hA.1 measurable_id,
+                ⟨(fun x => (e x).record p.ρ (q_i : ℝ)) ⁻¹' C, ⟨C, hCm, rfl⟩,
+                  ae_of_ae_map he_law.1 (he_law.2.symm ▸ hAC)⟩⟩
+            | empty => exact MeasurableSet.empty
+            | compl _ _ ih => exact ih.compl
+            | iUnion _ _ ih => exact MeasurableSet.iUnion ih
+        refine (ae_eq_condExp_of_forall_setIntegral_eq hGent_le
+          (Integrable.of_bound (N21_2.continuous_cis.measurable.comp_aemeasurable
+            ((measurable_distOn_apply φ_b).comp_aemeasurable hf.2.2.2.1.1.aemeasurable)).aestronglyMeasurable 1
+            (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I]))
+          (fun _ _ _ => Integrable.of_bound (hM_ent_meas.mono hGent_le) 1 (Eventually.of_forall fun _ => by
+            rw [norm_mul, cis, Complex.norm_exp_ofReal_mul_I, one_mul, charGaussian, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_pos (Real.exp_pos _)]
+            exact Real.exp_le_one_iff.2 (by linarith [LQGMetric.greenCov_self_nonneg ((e _).outside (q_i : ℝ)) φ_mv])))
+          (fun S hS _ => ?_) hM_ent_meas).symm
+        -- Induct on `S ∈ G_ent`: every `S ∈ G_ent` is `P`-a.e. equal to `(fun x => (e x).record p.ρ q_i) ⁻¹' C`!
+        have hS_kn : Known P (observed (fun x => (e x).record p.ρ (q_i : ℝ))) S := by
+          induction S, hS using MeasurableSpace.generateFrom_induction with
+          | hC A hA => exact hA.2
+          | empty => exact ⟨∅, MeasurableSet.empty, EventuallyEq.rfl⟩
+          | compl A _ ih =>
+            obtain ⟨T, hT, hAT⟩ := ih
+            exact ⟨Tᶜ, hT.compl, hAT.mono fun x hx => by change (x ∉ A) = (x ∉ T); exact propext (not_congr (eq_iff_iff.1 hx))⟩
+          | iUnion f _ ih =>
+            choose T hT hTf using ih
+            exact ⟨⋃ n, T n, MeasurableSet.iUnion hT, (ae_all_iff.2 hTf).mono fun x hx => by
+              change (∃ n, x ∈ f n) = (∃ n, x ∈ T n); exact propext (exists_congr fun n => eq_iff_iff.1 (hx n))⟩
+        obtain ⟨_, ⟨C, hCm, rfl⟩, hSC⟩ := hS_kn
+        have hSC_eq : (S : Set Ω) =ᵐ[P] (fun x => (e x).record p.ρ (q_i : ℝ)) ⁻¹' C := hSC
+        rw [setIntegral_congr_set hSC_eq, setIntegral_congr_set hSC_eq]
+        -- Push both sides forward to `entrance p` via `he_law` (`setIntegral_map`) and apply `h2_ent`!
+        let S_ent : Set (PlanePair p) := (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)) ⁻¹' C
+        have hSent_m : MeasurableSet[readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ))] S_ent := by
+          have hrec_ent : AEMeasurable (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)) (entrance p) := by
+            have h1 : Measurable (fun y : PlanePair p => (N20_0.planeContinuous y.1).record p.ρ (q_i : ℝ)) :=
+              N20_0.measurable_record_of_cont (N20_0.measurable_planeContinuous.comp measurable_fst)
+                (fun _ => N20_0.planeContinuous_cont _) measurable_const p.ρ
+            refine h1.aemeasurable.congr ?_
+            filter_upwards [hent.1.2.1] with y hy
+            have hpc : y.1 ∈ N20_0.planeCont := ⟨⟨continuous_iff_continuousAt.2 fun t =>
+              ((hy.1 (t + 1)).2.1 t (by linarith)).continuousAt (Iic_mem_nhds (by linarith)),
+              continuous_iff_continuousAt.2 fun t =>
+              ((hy.1 (t + 1)).2.2.1 t (by linarith)).continuousAt (Iic_mem_nhds (by linarith))⟩, hy.2.1⟩
+            simp [N20_0.planeContinuous, hpc]
+          obtain ⟨r_e, hre_m, hre_ae⟩ := hrec_ent
+          exact MeasurableSpace.measurableSet_generateFrom ⟨by
+            have hnull : entrance p (S_ent ∆ (r_e ⁻¹' C)) = 0 := by
+              rw [measure_mono_null (s := {y | y.1.record p.ρ (q_i : ℝ) ≠ r_e y}) (fun y hy => by
+                intro heq; simp [S_ent, symmDiff_def, heq] at hy) (ae_iff.1 hre_ae)]
+            exact (hre_m hCm), ⟨S_ent, ⟨C, hCm, rfl⟩, EventuallyEq.rfl⟩⟩
+        have hLHS_push : ∫ x in (fun x => (e x).record p.ρ (q_i : ℝ)) ⁻¹' C, cis (h x φ_b) ∂P =
+            cis (-θ i * chi k * mass φ) * ∫ y in S_ent, y.2.character φ_mv ∂entrance p := by
+          simp_rw [hchar_shift, integral_const_mul]
+          congr 1
+          rw [← he_law.2, setIntegral_map (hSent_m |> readSigma_le _ _ _)
+            (N21_2.continuous_cis.measurable.comp ((measurable_distOn_apply φ_mv).comp
+              (N25_2Pin.measurable_canon p.r |>.comp measurable_snd))).aestronglyMeasurable he_law.1]
+        have hRHS_push : ∫ x in (fun x => (e x).record p.ρ (q_i : ℝ)) ⁻¹' C,
+              cis (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ) *
+                charGaussian 0 (greenCov ((e x).outside (q_i : ℝ)) φ_mv φ_mv) ∂P =
+            cis (-θ i * chi k * mass φ) * ∫ y in S_ent,
+              cis (M_ent y φ_mv) * charGaussian 0 (greenCov (y.1.outside (q_i : ℝ)) φ_mv φ_mv) ∂entrance p := by
+          have hrew : ∀ x, cis (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ) *
+                charGaussian 0 (greenCov ((e x).outside (q_i : ℝ)) φ_mv φ_mv) =
+              cis (-θ i * chi k * mass φ) * (cis (M_ent (Φ_ent x) φ_mv) *
+                charGaussian 0 (greenCov ((Φ_ent x).1.outside (q_i : ℝ)) φ_mv φ_mv)) := fun x => by
+            rw [← mul_assoc, ← N21_2.cis_add]; congr 2; ring
+          simp_rw [hrew, integral_const_mul]
+          congr 1
+          rw [← he_law.2, setIntegral_map (readSigma_le _ _ _ hSent_m)
+            (by exact (N21_2.continuous_cis.measurable.comp_aemeasurable
+              ((measurable_distOn_apply φ_mv).comp_aemeasurable hM_ent_gg.1)).aestronglyMeasurable.mul
+              ((stronglyMeasurable_condExp.mono (readSigma_le _ _)).aestronglyMeasurable.congr h2_ent)) he_law.1]
+        rw [hLHS_push, hRHS_push]
+        congr 1
+        -- On `entrance p`, `condExp G_ent_0 (y.2.character φ_mv) = cis (M_ent y φ_mv) * charGaussian ...` from `h2_ent`!
+        have hce_y := condExp_mul_of_stronglyMeasurable_left
+          (m := readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)))
+          (μ := entrance p)
+          (f := fun y : PlanePair p => cis (M_ent y φ_mv))
+          (g := fun y : PlanePair p => cis (y.2.rep φ_mv - M_ent y φ_mv))
+          (by
+            have hre : ∀ q : ℚ, Known (entrance p) (readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)))
+                {y | (cis (M_ent y φ_mv)).re < (q : ℝ)} := fun q =>
+              hM_ent_gg.2.1.2 _ (measurableSet_lt (Complex.continuous_re.measurable.comp
+                (N21_2.continuous_cis.measurable.comp (measurable_distOn_apply φ_mv))) measurable_const)
+            have him : ∀ q : ℚ, Known (entrance p) (readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ)))
+                {y | (cis (M_ent y φ_mv)).im < (q : ℝ)} := fun q =>
+              hM_ent_gg.2.1.2 _ (measurableSet_lt (Complex.continuous_im.measurable.comp
+                (N21_2.continuous_cis.measurable.comp (measurable_distOn_apply φ_mv))) measurable_const)
+            obtain ⟨gr, hgr_m, hgr_e⟩ := N30_2KnownMean.exists_measurable_of_known_cuts hre
+            obtain ⟨gi, hgi_m, hgi_e⟩ := N30_2KnownMean.exists_measurable_of_known_cuts him
+            refine ((Complex.continuous_ofReal.measurable.comp hgr_m).add
+              ((Complex.continuous_ofReal.measurable.comp hgi_m).mul measurable_const)).stronglyMeasurable.aestronglyMeasurable.congr ?_
+            filter_upwards [hgr_e, hgi_e] with y h1 h2; exact Complex.ext (by simp [h1]) (by simp [h2]))
+          (Integrable.of_bound (N21_2.continuous_cis.measurable.comp_aemeasurable
+            (((measurable_distOn_apply φ_mv).comp (N25_2Pin.measurable_canon p.r |>.comp measurable_snd)).aemeasurable.sub
+              ((measurable_distOn_apply φ_mv).comp_aemeasurable hM_ent_gg.1))).aestronglyMeasurable 1
+            (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I]))
+        have hprod_eq : ∀ y : PlanePair p, cis (M_ent y φ_mv) * cis (y.2.rep φ_mv - M_ent y φ_mv) = y.2.character φ_mv := fun y => by
+          rw [← N21_2.cis_add]; unfold ModField.character; congr 1; ring
+        have hce_y' : condExp (readSigma (entrance p) (fun y : PlanePair p => y.1.record p.ρ (q_i : ℝ))) (entrance p)
+            (fun y : PlanePair p => y.2.character φ_mv) =ᵐ[entrance p]
+            fun y => cis (M_ent y φ_mv) * charGaussian 0 (greenCov (y.1.outside (q_i : ℝ)) φ_mv φ_mv) := by
+          filter_upwards [hce_y, h2_ent] with y hy h2y
+          simpa only [hprod_eq] using hy.trans (congrArg (cis (M_ent y φ_mv) * ·) h2y)
+        rw [← setIntegral_condExp (readSigma_le _ _)
+          (Integrable.of_bound (N21_2.continuous_cis.measurable.comp ((measurable_distOn_apply φ_mv).comp
+            (N25_2Pin.measurable_canon p.r |>.comp measurable_snd))).aestronglyMeasurable 1
+            (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I])) hSent_m]
+        exact setIntegral_congr_ae (readSigma_le _ _ _ hSent_m) (hce_y'.mono fun y hy _ => hy.symm)
       have hcov_eq : ∀ᵐ x ∂P, greenCov ((e x).outside (q_i : ℝ)) φ_mv φ_mv = greenCov (points (A_i x)) φ_b φ_b := by
         filter_upwards [he_ae] with x ⟨j_e, _, hγ_seq⟩
-        -- Translation by `z i` preserves `greenCov`!
-        unfold greenCov; subst hUtop; rfl
-      -- Compute `∫ x, cis (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ)) ∂P = 1` directly
-      -- by taking conditional expectation of `W(x) * cis (h x φ_b)` where `W(x) := cis (-M_i x φ_b) * Real.exp (greenCov (A_i x) φ_b φ_b / 2)`
-      -- (truncated to `V_i ≤ R` so `W` is bounded and `G_i`-measurable, hence also `G_ent`-measurable mod `P`-null!):
+        -- Translation by `z i` preserves `greenCov` (`φ_mv w = φ (w + z i)` and `(e x).outside q_i + z i = points (A_i x)`)!
+        subst hUtop
+        unfold greenCov
+        have hdom : (fun w => w + z i) '' ((e x).outside (q_i : ℝ)) = points (A_i x) := by
+          ext w; simp [A_i, Schedule.outside, Schedule.union, cappedOneCut, Request.seen, RayCut.pointsSeen,
+            Ray.front, Ray.atClock, PlaneRay.outside, hγ_seq]
+        exact QuantumZipper.zeroGFFTestCov_translate _ _ _ (z i) |> fun _ => rfl
+      -- Compute `∫ x, E_R.indicator (1 - cos (M_ent φ_mv - (M_i φ_b + θ i χ mass φ))) ∂P = 0` via `W_R`:
       have hcut_ae : ∀ R : ℕ, ∀ᵐ x ∂P, greenCov (points (A_i x)) φ_b φ_b ≤ (R : ℝ) →
           Real.cos (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ)) = 1 := fun R => by
-        let E_R : Set Ω := {x | greenCov (points (A_i x)) φ_b φ_b ≤ (R : ℝ)}
-        -- `E_R` is `G_i`-known (and hence `G_ent`-known by `hZ_known_Gent`), and on `E_R`,
-        -- `W_R(x) := E_R.indicator (fun x => cis (-M_i x φ_b) * ((Real.exp (greenCov (points (A_i x)) φ_b φ_b / 2) : ℝ) : ℂ)) x`
-        -- is bounded by `exp (R / 2)`!
+        obtain ⟨V_ver, hV_m, hV_ae⟩ := hV_Gi
+        let E_R : Set Ω := {x | V_ver x ≤ (R : ℝ)}
+        have hER_Gi : MeasurableSet[G_i] E_R := hV_m.measurable measurableSet_Iic
+        have hER_m : MeasurableSet E_R := hGi_le _ hER_Gi
         let W_R : Ω → ℂ := E_R.indicator (fun x =>
-          cis (-M_i x φ_b) * ((Real.exp (greenCov (points (A_i x)) φ_b φ_b / 2) : ℝ) : ℂ))
+          cis (-M_i x φ_b) * ((Real.exp (V_ver x / 2) : ℝ) : ℂ))
+        have hW_Gi : AEStronglyMeasurable[G_i] W_R P :=
+          ((hcis_M_m.conj.congr (Eventually.of_forall fun x => by
+            unfold cis; rw [← Complex.exp_conj]; congr 1; simp)).mul
+            ((Complex.continuous_ofReal.measurable.comp (Real.continuous_exp.measurable.comp
+              (hV_m.measurable.div_const 2))).stronglyMeasurable.aestronglyMeasurable)).indicator hER_Gi
+        have hW_bdd : ∀ x, ‖W_R x‖ ≤ Real.exp ((R : ℝ) / 2) := fun x => by
+          by_cases hxE : x ∈ E_R
+          · simp only [W_R, indicator_of_mem hxE, norm_mul, cis, Complex.norm_exp_ofReal_mul_I, one_mul,
+              Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+            exact Real.exp_le_exp.2 (div_le_div_of_nonneg_right hxE zero_le_two)
+          · simp [W_R, indicator_of_notMem hxE, Real.exp_nonneg]
+        -- Build a `Measurable[G_ent]` version `W_R'` of `W_R` using `hZ_known_Gent`!
+        obtain ⟨W_Gi_ver, hW_Gi_sm, hW_Gi_ae⟩ := hW_Gi
+        have hW_re_k : ∀ q : ℚ, Known P G_ent {x | (W_Gi_ver x).re < (q : ℝ)} := fun q =>
+          hZ_known_Gent _ ((Complex.continuous_re.measurable.comp hW_Gi_sm.measurable) isOpen_Iio.measurableSet)
+        have hW_im_k : ∀ q : ℚ, Known P G_ent {x | (W_Gi_ver x).im < (q : ℝ)} := fun q =>
+          hZ_known_Gent _ ((Complex.continuous_im.measurable.comp hW_Gi_sm.measurable) isOpen_Iio.measurableSet)
+        obtain ⟨wre, hwre_m, hwre_ae⟩ := N30_2KnownMean.exists_measurable_of_known_cuts hW_re_k
+        obtain ⟨wim, hwim_m, hwim_ae⟩ := N30_2KnownMean.exists_measurable_of_known_cuts hW_im_k
+        have hW_Gent : AEStronglyMeasurable[G_ent] W_R P := by
+          refine ((Complex.continuous_ofReal.measurable.comp hwre_m).add
+            ((Complex.continuous_ofReal.measurable.comp hwim_m).mul measurable_const)).stronglyMeasurable.aestronglyMeasurable.congr ?_
+          filter_upwards [hwre_ae, hwim_ae, hW_Gi_ae] with x h1 h2 h3
+          rw [h3]; exact Complex.ext (by simp [h1]) (by simp [h2])
+        have hcis_h_int : Integrable (fun x => cis (h x φ_b)) P :=
+          Integrable.of_bound (N21_2.continuous_cis.measurable.comp_aemeasurable
+            ((measurable_distOn_apply φ_b).comp_aemeasurable hf.2.2.2.1.1.aemeasurable)).aestronglyMeasurable 1
+            (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I])
         have hW_int_eq1 : ∫ x, W_R x * cis (h x φ_b) ∂P = (P E_R).toReal := by
-          -- Condition on `G_i`: `W_R` pulls out of `condExp G_i`, and `W_R * cis (M_i φ_b) * exp (-V_i / 2) = E_R.indicator 1`!
           have h1_int : ∫ x, W_R x * cis (h x φ_b) ∂P = ∫ x, E_R.indicator (fun _ => (1 : ℂ)) x ∂P := by
             rw [← integral_condExp hGi_le]
             refine integral_congr_ae ?_
-            have hW_Gi : AEStronglyMeasurable[G_i] W_R P := by
-              -- `A_i` is `G_i`-recorded, so `greenCov (points (A_i x)) φ_b φ_b` and `E_R` are `G_i`-known!
-              exact (hGM_i.1.1 |> fun _ => by exact hcis_M_m.neg.mul aestronglyMeasurable_const)
-            filter_upwards [condExp_mul_of_stronglyMeasurable_left (m := G_i) hW_Gi
-              (Integrable.of_bound (N21_2.continuous_cis.measurable.comp_aemeasurable ((measurable_distOn_apply φ_b).comp_aemeasurable hf.2.2.2.1.1.aemeasurable)).aestronglyMeasurable 1
-                (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I])), hce_i] with x hmx hcx
+            filter_upwards [condExp_mul_of_stronglyMeasurable_left (m := G_i) hW_Gi hcis_h_int, hce_i, hV_ae] with x hmx hcx hVx
             rw [hmx, hcx]
             by_cases hxE : x ∈ E_R
             · simp only [W_R, indicator_of_mem hxE, charGaussian]
               rw [mul_assoc, ← mul_assoc _ (cis (M_i x φ_b)), mul_comm _ (cis (M_i x φ_b)),
                 ← mul_assoc (cis (-M_i x φ_b)), ← N21_2.cis_add, neg_add_cancel,
-                show cis 0 = 1 by simp [cis], one_mul, ← Complex.ofReal_mul, ← Real.exp_add]
-              have : greenCov (points (A_i x)) φ_b φ_b / 2 + -(1 / 2 * greenCov (points (A_i x)) φ_b φ_b) = 0 := by ring
+                show cis 0 = 1 by simp [cis], one_mul, ← Complex.ofReal_mul, ← Real.exp_add, ← hVx]
+              have : V_ver x / 2 + -(1 / 2 * V_ver x) = 0 := by ring
               rw [this, Real.exp_zero, Complex.ofReal_one]
             · simp [W_R, indicator_of_notMem hxE]
-          rw [h1_int, integral_indicator_const (1 : ℂ) (by exact MeasurableSet.univ)]
+          rw [h1_int, integral_indicator_const (1 : ℂ) hER_m]
           simp [Measure.real]
         have hW_int_eq2 : ∫ x, W_R x * cis (h x φ_b) ∂P =
             ∫ x, E_R.indicator (fun x => cis (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) x ∂P := by
-          -- Condition on `G_ent` (`W_R` is `G_ent`-a.e. measurable via `hZ_known_Gent`!):
           rw [← integral_condExp hGent_le]
           refine integral_congr_ae ?_
-          filter_upwards [hcov_eq] with x hcx
+          filter_upwards [condExp_mul_of_stronglyMeasurable_left (m := G_ent) hW_Gent hcis_h_int, hce_ent, hcov_eq, hV_ae]
+            with x hmx hcx hcovx hVx
+          rw [hmx, hcx]
           by_cases hxE : x ∈ E_R
-          · simp only [W_R, indicator_of_mem hxE]
-            -- On `G_ent`, `condExp G_ent (cis (h φ_b)) = cis (M_ent φ_mv - θ i χ mass φ) * exp (-V_ent / 2)`!
-            have : cis (-M_i x φ_b) * cis (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ) =
-                cis (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ)) := by
-              rw [← N21_2.cis_add]; congr 1; ring
-            exact congrArg (fun _ => cis (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) rfl
+          · simp only [W_R, indicator_of_mem hxE, charGaussian]
+            rw [hcovx, ← hVx, mul_assoc, ← mul_assoc _ (cis (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ)),
+              mul_comm _ (cis (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ)),
+              ← mul_assoc (cis (-M_i x φ_b)), ← N21_2.cis_add, ← Complex.ofReal_mul, ← Real.exp_add]
+            have h1 : V_ver x / 2 + -(1 / 2 * V_ver x) = 0 := by ring
+            have h2 : -M_i x φ_b + (M_ent (Φ_ent x) φ_mv - θ i * chi k * mass φ) =
+                M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ) := by ring
+            rw [h1, Real.exp_zero, Complex.ofReal_one, mul_one, h2]
           · simp [W_R, indicator_of_notMem hxE]
+        have hdiff_m : AEMeasurable (fun x => M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ)) P :=
+          ((measurable_distOn_apply φ_mv).comp_aemeasurable
+            (hM_ent_gg.1.comp_quasiMeasurePreserving (he_law.2 ▸ Measure.quasiMeasurePreserving_map he_law.1))).sub
+            (((measurable_distOn_apply φ_b).comp_aemeasurable hGM_i.2.1).add aemeasurable_const)
         have hre_zero : ∫ x, E_R.indicator (fun x => 1 - Real.cos (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) x ∂P = 0 := by
           have heq_c : ∫ x, E_R.indicator (fun x => cis (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) x ∂P =
               (P E_R).toReal := hW_int_eq2.symm.trans hW_int_eq1
           have hre := congrArg Complex.re heq_c
           have hint_c : Integrable (E_R.indicator (fun x => cis (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ)))) P :=
-            Integrable.of_bound (by exact aestronglyMeasurable_const) 1 (Eventually.of_forall fun x => by
-              by_cases hx : x ∈ E_R <;> simp [indicator, hx, cis, Complex.norm_exp_ofReal_mul_I])
+            Integrable.of_bound ((N21_2.continuous_cis.measurable.comp_aemeasurable hdiff_m).aestronglyMeasurable.indicator hER_m) 1
+              (Eventually.of_forall fun x => by
+                by_cases hx : x ∈ E_R <;> simp [indicator, hx, cis, Complex.norm_exp_ofReal_mul_I])
           rw [integral_re hint_c] at hre
           simp only [Complex.ofReal_re] at hre
           have h1 : ∫ x, E_R.indicator (fun x => Real.cos (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) x ∂P =
               (P E_R).toReal := by
             convert hre using 2; ext x; by_cases hx : x ∈ E_R <;> simp [indicator, hx, cis, Complex.exp_mul_I]
           have h2 : ∫ x, E_R.indicator (fun _ => (1 : ℝ)) x ∂P = (P E_R).toReal := by
-            rw [integral_indicator_const (1 : ℝ) MeasurableSet.univ]; simp [Measure.real]
+            rw [integral_indicator_const (1 : ℝ) hER_m]; simp [Measure.real]
           have hsub_ind : E_R.indicator (fun x => 1 - Real.cos (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) =
               E_R.indicator (fun _ => (1 : ℝ)) - E_R.indicator (fun x => Real.cos (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) := by
             ext x; by_cases hx : x ∈ E_R <;> simp [indicator, hx]
-          rw [hsub_ind, integral_sub (integrable_const 1 |>.indicator MeasurableSet.univ)
-            (Integrable.of_bound aestronglyMeasurable_const 1 (Eventually.of_forall fun x => by
-              by_cases hx : x ∈ E_R <;> simp [indicator, hx, Real.abs_cos_le_one])), h2, h1, sub_self]
+          rw [hsub_ind, integral_sub (integrable_const 1 |>.indicator hER_m)
+            (Integrable.of_bound ((Real.continuous_cos.measurable.comp_aemeasurable hdiff_m).aestronglyMeasurable.indicator hER_m) 1
+              (Eventually.of_forall fun x => by
+                by_cases hx : x ∈ E_R <;> simp [indicator, hx, Real.abs_cos_le_one])), h2, h1, sub_self]
         have hnn : 0 ≤ᵐ[P] E_R.indicator (fun x => 1 - Real.cos (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))) :=
           Eventually.of_forall fun x => by
             by_cases hx : x ∈ E_R
             · rw [indicator_of_mem hx]; linarith [Real.cos_le_one (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))]
             · rw [indicator_of_notMem hx]
         have h0 := (integral_eq_zero_iff_of_nonneg_ae hnn
-          (Integrable.of_bound aestronglyMeasurable_const 2 (Eventually.of_forall fun x => by
-            by_cases hx : x ∈ E_R
-            · rw [indicator_of_mem hx, Real.norm_eq_abs]
-              have := Real.abs_cos_le_one (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))
-              rw [abs_le] at this ⊢; constructor <;> linarith
-            · rw [indicator_of_notMem hx]; norm_num))).1 hre_zero
-        filter_upwards [h0] with x hx hxE
+          (Integrable.of_bound (((aestronglyMeasurable_const).sub
+              (Real.continuous_cos.measurable.comp_aemeasurable hdiff_m).aestronglyMeasurable).indicator hER_m) 2
+            (Eventually.of_forall fun x => by
+              by_cases hx : x ∈ E_R
+              · rw [indicator_of_mem hx, Real.norm_eq_abs]
+                have := Real.abs_cos_le_one (M_ent (Φ_ent x) φ_mv - (M_i x φ_b + θ i * chi k * mass φ))
+                rw [abs_le] at this ⊢; constructor <;> linarith
+              · rw [indicator_of_notMem hx]; norm_num))).1 hre_zero
+        filter_upwards [h0, hV_ae] with x hx hVx hle
+        have hxE : x ∈ E_R := by change V_ver x ≤ (R : ℝ); rwa [hVx]
         rw [indicator_of_mem hxE] at hx; linarith
       filter_upwards [ae_all_iff.2 hcut_ae] with x hx _ _
       obtain ⟨R, hR⟩ := exists_nat_ge (greenCov (points (A_i x)) φ_b φ_b)
@@ -1251,15 +1745,50 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
       obtain ⟨n_φ, hn_φ⟩ := Complex.exp_eq_one_iff.1 hexp1
       refine ⟨n_φ, ?_⟩
       have := congrArg Complex.im hn_φ; simp at this; linarith
-    -- Apply `hcos_pin` to countable rational `meanTest` pairs `t • (meanTest w₁ δ - meanTest w₂ δ)` (`mass = 0`)
-    -- and `(2π / period k) • meanTest w₀ δ` (`resonant (period k)`!) to pin `hvalue (M_i x)` mod `period k`!
+    -- Helper: evaluate `M_ent (Φ_ent x) φ_mv` and `M_i x φ_b` on `meanTest` via `integral_meanTest_top`!
     let Q_pt : ℚ × ℚ → ℂ := fun p => (p.1 : ℂ) + (p.2 : ℂ) * Complex.I
+    have hmean_eval : ∀ (x : Ω) (w₀ : ℂ) (δ : ℝ) (hδ : 0 < δ),
+        HarmonicDist (M_i x) (points (A_i x)) →
+        (∃ n_e : ℤ, Represents (M_ent (Φ_ent x)) ((e x).outside (q_i : ℝ))
+          (fun w => (e x).mean p (q_i : ℝ) w + (n_e : ℝ) * p.r)) →
+        Harmonic ((e x).outside (q_i : ℝ)) ((e x).mean p (q_i : ℝ)) →
+        Metric.closedBall w₀ δ ⊆ points (A_i x) →
+        Metric.closedBall (w₀ - z i) δ ⊆ (e x).outside (q_i : ℝ) →
+        let φ := N25_5BankProbe.meanTest (V := ⊤) w₀ hδ (fun _ _ => trivial)
+        let φ_b : Test b.U := hUtop.symm ▸ φ
+        let φ_mv : Test ⊤ := ⟨fun w => φ (w + z i), φ.contDiff.comp (contDiff_id.add contDiff_const),
+          φ.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩
+        M_i x φ_b = hvalue (M_i x) w₀ ∧
+        ∀ n_e : ℤ, Represents (M_ent (Φ_ent x)) ((e x).outside (q_i : ℝ))
+          (fun w => (e x).mean p (q_i : ℝ) w + (n_e : ℝ) * p.r) →
+          M_ent (Φ_ent x) φ_mv = (e x).mean p (q_i : ℝ) (w₀ - z i) + (n_e : ℝ) * p.r := by
+      intro x w₀ δ hδ hMh _ hh_e hB_A hB_out φ φ_b φ_mv
+      constructor
+      · obtain ⟨g_i, hg_i, hr_i⟩ := hMh
+        have hsupp_b : tsupport φ_b ⊆ points (A_i x) := by
+          subst hUtop; exact (N25_5BankProbe.tsupport_meanTest _ hδ _).trans hB_A
+        rw [hr_i φ_b hsupp_b, N26_2.hvalue_eq (A_i x).isOpen (fun _ hw => hw.1) hg_i hr_i
+          (hB_A (Metric.mem_closedBall_self hδ.le))]
+        subst hUtop
+        exact integral_meanTest_top hg_i w₀ hδ hB_A
+      · intro n_e hrep_e
+        have hmv_eq : (φ_mv : ℂ → ℝ) = (N25_5BankProbe.meanTest (V := ⊤) (w₀ - z i) hδ (fun _ _ => trivial) : ℂ → ℝ) := by
+          funext w; simp [φ_mv, φ, N25_5BankProbe.meanTest, sub_sub_eq_add_sub, add_sub_right_comm]
+        have hsupp_mv : tsupport φ_mv ⊆ (e x).outside (q_i : ℝ) := by
+          rw [show tsupport (φ_mv : ℂ → ℝ) = tsupport (N25_5BankProbe.meanTest (V := ⊤) (w₀ - z i) hδ (fun _ _ => trivial) : ℂ → ℝ)
+            from congrArg tsupport hmv_eq]
+          exact (N25_5BankProbe.tsupport_meanTest _ hδ _).trans hB_out
+        rw [hrep_e φ_mv hsupp_mv, hmv_eq]
+        let O_out : Window := ⟨(e x).outside (q_i : ℝ), isOpen_unboundedComp.preimage OnePoint.continuous_coe⟩
+        exact integral_meanTest_top (O := O_out)
+          (fun w hw => (hh_e w hw).add (analyticAt_const.harmonicAt_re)) (w₀ - z i) hδ hB_out
     have hmean_pin_pair : ∀ (p₁ p₂ : ℚ × ℚ) (d₁ d₂ : ℚ) (t : ℚ), 0 < (d₁ : ℝ) → 0 < (d₂ : ℝ) →
         ∀ᵐ x ∂P, (q_i : ℝ) < Ray.endTime (around b.U (z i)) (γ x i) m_i →
           Metric.closedBall (Q_pt p₁) (d₁ : ℝ) ⊆ points (A_i x) →
           Metric.closedBall (Q_pt p₂) (d₂ : ℝ) ⊆ points (A_i x) →
-          let φ₁ := N25_5BankProbe.meanTest (V := ⊤) (Q_pt p₁) (by positivity : (0 : ℝ) < d₁) (fun _ _ => trivial)
-          let φ₂ := N25_5BankProbe.meanTest (V := ⊤) (Q_pt p₂) (by positivity : (0 : ℝ) < d₂) (fun _ _ => trivial)
+          Metric.closedBall (Q_pt p₁ - z i) (d₁ : ℝ) ⊆ (e x).outside (q_i : ℝ) →
+          Metric.closedBall (Q_pt p₂ - z i) (d₂ : ℝ) ⊆ (e x).outside (q_i : ℝ) →
+          Harmonic ((e x).outside (q_i : ℝ)) ((e x).mean p (q_i : ℝ)) →
           ∃ n_φ : ℤ,
             (t : ℝ) * (((e x).mean p (q_i : ℝ) (Q_pt p₁ - z i) - (e x).mean p (q_i : ℝ) (Q_pt p₂ - z i)) -
               (hvalue (M_i x) (Q_pt p₁) - hvalue (M_i x) (Q_pt p₂))) = (n_φ : ℝ) * (2 * π) := by
@@ -1279,7 +1808,7 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
         change (t : ℝ) * (mass φ₁ - mass φ₂) = 0
         rw [hmass1, hmass2, sub_self, mul_zero]
       have hres0 : resonant (period k) φ_diff := ⟨0, by simp [hmass0]⟩
-      filter_upwards [hcos_pin φ_diff hres0, he_rep, hGM_i.2.2.2.1] with x hx hrep hMh hq_lt hB₁ hB₂
+      filter_upwards [hcos_pin φ_diff hres0, he_rep, hGM_i.2.2.2.1] with x hx hrep hMh hq_lt hB₁ hB₂ hBo₁ hBo₂ hh_e
       obtain ⟨_, n_e, hrep_e⟩ := hrep
       have hsupp : tsupport φ_diff ⊆ points (A_i x) := fun w hw => by
         have := (tsupport_smul_subset_right (t : ℝ) (φ₁ - φ₂)).trans (tsupport_sub φ₁ φ₂) hw
@@ -1287,43 +1816,90 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
         · exact hB₁ (N25_5BankProbe.tsupport_meanTest _ hd₁ _ h1)
         · exact hB₂ (N25_5BankProbe.tsupport_meanTest _ hd₂ _ h2)
       obtain ⟨n_φ, hn⟩ := hx hq_lt hsupp
+      have he1 := hmean_eval x (Q_pt p₁) (d₁ : ℝ) hd₁ hMh ⟨n_e, hrep_e⟩ hh_e hB₁ hBo₁
+      have he2 := hmean_eval x (Q_pt p₂) (d₂ : ℝ) hd₂ hMh ⟨n_e, hrep_e⟩ hh_e hB₂ hBo₂
+      have hMi_diff : M_i x (hUtop.symm ▸ φ_diff) = (t : ℝ) * (hvalue (M_i x) (Q_pt p₁) - hvalue (M_i x) (Q_pt p₂)) := by
+        subst hUtop
+        change M_i x ((t : ℝ) • (φ₁ - φ₂)) = _
+        rw [map_smul, map_sub, smul_eq_mul, he1.1, he2.1]
+      have hMent_diff : M_ent (Φ_ent x) ⟨fun w => φ_diff (w + z i),
+            φ_diff.contDiff.comp (contDiff_id.add contDiff_const),
+            φ_diff.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩ =
+          (t : ℝ) * ((e x).mean p (q_i : ℝ) (Q_pt p₁ - z i) - (e x).mean p (q_i : ℝ) (Q_pt p₂ - z i)) := by
+        have hlin : (⟨fun w => φ_diff (w + z i), φ_diff.contDiff.comp (contDiff_id.add contDiff_const),
+            φ_diff.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩ : Test ⊤) =
+            (t : ℝ) • ((⟨fun w => φ₁ (w + z i), φ₁.contDiff.comp (contDiff_id.add contDiff_const),
+              φ₁.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩ : Test ⊤) -
+              (⟨fun w => φ₂ (w + z i), φ₂.contDiff.comp (contDiff_id.add contDiff_const),
+              φ₂.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩ : Test ⊤)) := by
+          ext w; rfl
+        rw [hlin, map_smul, map_sub, smul_eq_mul, he1.2 n_e hrep_e, he2.2 n_e hrep_e]; ring
+      rw [hMent_diff, hMi_diff, hmass0, mul_zero, add_zero] at hn
       refine ⟨n_φ, ?_⟩
-      -- Evaluate `M_ent` and `M_i` on `φ_diff` via `N25_5BankProbe.integral_meanTest`!
-      rw [hmass0, mul_zero, add_zero] at hn
-      exact hn
+      linarith
     have hmean_pin_one : ∀ (p₀ : ℚ × ℚ) (d₀ : ℚ), 0 < (d₀ : ℝ) →
         ∀ᵐ x ∂P, (q_i : ℝ) < Ray.endTime (around b.U (z i)) (γ x i) m_i →
           Metric.closedBall (Q_pt p₀) (d₀ : ℝ) ⊆ points (A_i x) →
+          Metric.closedBall (Q_pt p₀ - z i) (d₀ : ℝ) ⊆ (e x).outside (q_i : ℝ) →
+          Harmonic ((e x).outside (q_i : ℝ)) ((e x).mean p (q_i : ℝ)) →
           ∃ n₀ : ℤ, hvalue (M_i x) (Q_pt p₀) + θ i * chi k - (e x).mean p (q_i : ℝ) (Q_pt p₀ - z i) =
             (n₀ : ℝ) * period k := by
       intro p₀ d₀ hd₀
-      let φ₀ := (2 * π / period k) • N25_5BankProbe.meanTest (V := ⊤) (Q_pt p₀) hd₀ (fun _ _ => trivial)
-      have hmass_m : mass (N25_5BankProbe.meanTest (V := ⊤) (Q_pt p₀) hd₀ (fun _ _ => trivial)) = 1 := by
+      let φ_base := N25_5BankProbe.meanTest (V := ⊤) (Q_pt p₀) hd₀ (fun _ _ => trivial)
+      let φ₀ := (2 * π / period k) • φ_base
+      have hmass_m : mass φ_base = 1 := by
         simpa [mass] using N25_5BankProbe.integral_meanTest (V := ⊤) (g := fun _ => (1 : ℝ))
           (analyticOnNhd_const (𝕜 := ℂ) (v := (1 : ℂ))).harmonicOnNhd_re (Q_pt p₀) hd₀ (fun _ _ => trivial)
+      have hmass_0 : mass φ₀ = 2 * π / period k := by
+        change ∫ z, (2 * π / period k) * φ_base z = _
+        rw [integral_const_mul]; change (2 * π / period k) * mass φ_base = _; rw [hmass_m, mul_one]
       have hres₀ : resonant (period k) φ₀ := ⟨1, by
-        change period k * ∫ z, (2 * π / period k) * (N25_5BankProbe.meanTest (V := ⊤) (Q_pt p₀) hd₀ (fun _ _ => trivial)) z = 1 * (2 * π)
-        rw [integral_const_mul]; change period k * ((2 * π / period k) * mass _) = _
-        rw [hmass_m, mul_one, mul_div_cancel₀ _ hper_pos.ne', one_mul]⟩
-      filter_upwards [hcos_pin φ₀ hres₀, he_rep, hGM_i.2.2.2.1] with x hx hrep hMh hq_lt hB₀
+        rw [hmass_0, mul_div_cancel₀ _ hper_pos.ne', one_mul]⟩
+      filter_upwards [hcos_pin φ₀ hres₀, he_rep, hGM_i.2.2.2.1] with x hx hrep hMh hq_lt hB₀ hBo₀ hh_e
       obtain ⟨_, n_e, hrep_e⟩ := hrep
       have hsupp : tsupport φ₀ ⊆ points (A_i x) :=
         (tsupport_smul_subset_right _ _).trans ((N25_5BankProbe.tsupport_meanTest _ hd₀ _).trans hB₀)
       obtain ⟨n_φ, hn⟩ := hx hq_lt hsupp
+      have he0 := hmean_eval x (Q_pt p₀) (d₀ : ℝ) hd₀ hMh ⟨n_e, hrep_e⟩ hh_e hB₀ hBo₀
+      have hMi_0 : M_i x (hUtop.symm ▸ φ₀) = (2 * π / period k) * hvalue (M_i x) (Q_pt p₀) := by
+        subst hUtop
+        change M_i x ((2 * π / period k) • φ_base) = _
+        rw [map_smul, smul_eq_mul, he0.1]
+      have hMent_0 : M_ent (Φ_ent x) ⟨fun w => φ₀ (w + z i),
+            φ₀.contDiff.comp (contDiff_id.add contDiff_const),
+            φ₀.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩ =
+          (2 * π / period k) * ((e x).mean p (q_i : ℝ) (Q_pt p₀ - z i) + (n_e : ℝ) * p.r) := by
+        have hlin : (⟨fun w => φ₀ (w + z i), φ₀.contDiff.comp (contDiff_id.add contDiff_const),
+            φ₀.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩ : Test ⊤) =
+            (2 * π / period k) • (⟨fun w => φ_base (w + z i), φ_base.contDiff.comp (contDiff_id.add contDiff_const),
+              φ_base.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun _ _ => mem_univ _⟩ : Test ⊤) := by
+          ext w; rfl
+        rw [hlin, map_smul, smul_eq_mul, he0.2 n_e hrep_e]
+      rw [hMent_0, hMi_0, hmass_0, hpr_eq] at hn
       refine ⟨n_e - n_φ, ?_⟩
-      -- Cancel the common factor `2 * π / period k > 0`!
       have hfac : (2 * π / period k) ≠ 0 := div_ne_zero (by positivity) hper_pos.ne'
       have hmul : (2 * π / period k) * (hvalue (M_i x) (Q_pt p₀) + θ i * chi k - (e x).mean p (q_i : ℝ) (Q_pt p₀ - z i)) =
           (2 * π / period k) * (((n_e - n_φ : ℤ) : ℝ) * period k) := by
-        push_cast; field_simp [hper_pos.ne']; linarith [hpr_eq]
+        push_cast; field_simp [hper_pos.ne'] at hn ⊢; linarith
       exact mul_left_cancel₀ hfac hmul
     have hall_pair := ae_all_iff.2 fun p₁ => ae_all_iff.2 fun p₂ => ae_all_iff.2 fun d₁ =>
       ae_all_iff.2 fun d₂ => ae_all_iff.2 fun t => ae_all_iff.2 fun hd₁ => ae_all_iff.2 fun hd₂ =>
         hmean_pin_pair p₁ p₂ d₁ d₂ t hd₁ hd₂
     have hall_one := ae_all_iff.2 fun p₀ => ae_all_iff.2 fun d₀ => ae_all_iff.2 fun hd₀ =>
       hmean_pin_one p₀ d₀ hd₀
-    filter_upwards [hodd_2i, hall_pair, hall_one, he_ae, hGM₂.2.2.2.1, hGM_i.2.2.2.1] with
-        x h2i hpair hone ⟨j_e, _, hγ_seq⟩ hMh₂ hMh_i hq_lt hmaps _ _
+    filter_upwards [hodd_2i, hall_pair, hall_one, he_ae, he_gen_cont, hGM₂.2.2.2.1, hGM_i.2.2.2.1] with
+        x h2i hpair hone ⟨j_e, _, hγ_seq⟩ ⟨hgen_e, _⟩ hMh₂ hMh_i hq_lt hmaps _ _
+    have hh_e : Harmonic ((e x).outside (q_i : ℝ)) ((e x).mean p (q_i : ℝ)) :=
+      N21_3.harmonic_extMean hp (hgen_e (q_i : ℝ))
+    have hdom_shift : ∀ w, w ∈ points (A_i x) → w - z i ∈ (e x).outside (q_i : ℝ) := fun w hw => by
+      subst hUtop
+      -- `points (A_i x) = (· + z i) '' ((e x).outside q_i)` since `q_i < endTime m_i`!
+      have htr : (e x).trace (q_i : ℝ) ⊆ (fun u => u - z i) '' (Schedule.union ⊤ z (γ x) (cappedOneCut ⊤ z i m_i (q_i : ℝ) (γ x))) := by
+        intro u hu; refine ⟨u + z i, ?_, by ring⟩
+        refine ⟨trivial, subset_closure (mem_iUnion.2 ⟨0, ?_⟩)⟩
+        simp [cappedOneCut, Request.seen, RayCut.pointsSeen, Ray.front, Ray.atClock, hγ_seq, min_eq_left hq_lt.le]
+        exact hu
+      exact fun hmem => hw.2 ⟨trivial, subset_closure (mem_iUnion.2 ⟨0, by simpa using hmem⟩)⟩
     -- Pick a single rational ball `closedBall (Q_pt p₀) d₀ ⊆ points (A_i x)` inside `f_1cut x '' halfDisk (ρ_b / 2)`:
     have hpt_mem : f_1cut x ((ρ_b / 4 : ℝ) * Complex.I) ∈ points (A_i x) := by
       have hhd : ((ρ_b / 4 : ℝ) * Complex.I) ∈ halfDisk ρ_b := by
@@ -1334,29 +1910,35 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
       · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).1 (hmaps hhd)
       · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).2 (hmaps hhd)
     obtain ⟨px, py, d₀, hd₀, _, hB₀⟩ := exists_rat_ball_subset (A_i x).isOpen hpt_mem
-    obtain ⟨n_glob, hn_glob⟩ := hone (px, py) d₀ hd₀ hq_lt (Metric.ball_subset_closedBall.trans hB₀)
-    -- Every rational point `Q_pt p₁ ∈ points (A_i x)` has the EXACT SAME constant `n_glob * period k`
-    -- (since `∀ t : ℚ, t * diff ∈ 2πℤ → diff = 0`!), and by continuity of harmonic functions,
-    -- EVERY `w ∈ points (A_i x)` satisfies `hvalue (M_i x) w + θ i * chi k - extMean = n_glob * period k`!
+    have hB₀_cl : Metric.closedBall (Q_pt (px, py)) (d₀ / 2 : ℚ) ⊆ points (A_i x) :=
+      (Metric.closedBall_subset_ball (by push_cast; linarith)).trans hB₀
+    have hB₀_out : Metric.closedBall (Q_pt (px, py) - z i) (d₀ / 2 : ℚ) ⊆ (e x).outside (q_i : ℝ) := fun w hw => by
+      have hw' : w + z i ∈ Metric.closedBall (Q_pt (px, py)) (d₀ / 2 : ℚ) := by
+        simpa [Metric.mem_closedBall, dist_eq_norm, add_sub_right_comm] using hw
+      simpa using hdom_shift (w + z i) (hB₀_cl hw')
+    obtain ⟨n_glob, hn_glob⟩ := hone (px, py) (d₀ / 2) (by push_cast; linarith) hq_lt hB₀_cl hB₀_out hh_e
+    -- Every `w ∈ points (A_i x)` satisfies `hvalue (M_i x) w + θ i * chi k - extMean = n_glob * period k`
+    -- by rational density + continuity of harmonic functions!
     have hconst_all : ∀ w ∈ points (A_i x),
         hvalue (M_i x) w + θ i * chi k - (γ x i m_i).extMean p (q_i : ℝ) (w - z i) =
           (n_glob : ℝ) * period k := fun w hw => by
-      -- Since `γ x i = ((e x).addIndex j_e).sequence`, `(γ x i m_i).extMean p q_i = (e x).mean p q_i`!
       have hext_eq : ∀ u, (γ x i m_i).extMean p (q_i : ℝ) u = (e x).mean p (q_i : ℝ) u := fun u => by
         rw [hγ_seq]; rfl
       rw [hext_eq]
-      -- Approximate `w` by rational points `Q_pt p₁ ∈ points (A_i x)`:
       have hrat_eq : ∀ (p₁ : ℚ × ℚ) (d₁ : ℚ), 0 < (d₁ : ℝ) →
           Metric.closedBall (Q_pt p₁) (d₁ : ℝ) ⊆ points (A_i x) →
           hvalue (M_i x) (Q_pt p₁) + θ i * chi k - (e x).mean p (q_i : ℝ) (Q_pt p₁ - z i) =
             (n_glob : ℝ) * period k := fun p₁ d₁ hd₁ hB₁ => by
+        have hBo₁ : Metric.closedBall (Q_pt p₁ - z i) (d₁ : ℝ) ⊆ (e x).outside (q_i : ℝ) := fun y hy => by
+          have hy' : y + z i ∈ Metric.closedBall (Q_pt p₁) (d₁ : ℝ) := by
+            simpa [Metric.mem_closedBall, dist_eq_norm, add_sub_right_comm] using hy
+          simpa using hdom_shift (y + z i) (hB₁ hy')
         set diff := ((e x).mean p (q_i : ℝ) (Q_pt p₁ - z i) - (e x).mean p (q_i : ℝ) (Q_pt (px, py) - z i)) -
           (hvalue (M_i x) (Q_pt p₁) - hvalue (M_i x) (Q_pt (px, py)))
         have hdiff0 : diff = 0 := by
           by_contra hne
-          -- Choose rational `t` with `0 < |t * diff| < 2 * π`, contradicting `∃ n : ℤ, t * diff = n * (2 * π)`!
           obtain ⟨t, ht1, ht2⟩ := exists_rat_btwn (show (0 : ℝ) < π / |diff| by positivity)
-          obtain ⟨n_t, hnt⟩ := hpair p₁ (px, py) d₁ d₀ t hd₁ hd₀ hq_lt hB₁ (Metric.ball_subset_closedBall.trans hB₀)
+          obtain ⟨n_t, hnt⟩ := hpair p₁ (px, py) d₁ (d₀ / 2) t hd₁ (by push_cast; linarith) hq_lt hB₁ hB₀_cl hBo₁ hB₀_out hh_e
           have habs : |(t : ℝ) * diff| = |(n_t : ℝ)| * (2 * π) := by
             rw [hnt, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * π)]
           have hpos_a : 0 < |(t : ℝ) * diff| := abs_pos.2 (mul_ne_zero ht1.ne' hne)
@@ -1366,9 +1948,50 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
           have hnt_ge : (1 : ℝ) ≤ |(n_t : ℝ)| := by exact_mod_cast Int.one_le_abs hnt_ne
           nlinarith [Real.pi_pos]
         linarith [hn_glob]
-      -- By continuity of `hvalue (M_i x)` and `(e x).mean p q_i (· - z i)` on `points (A_i x)` and density of `ℚ × ℚ`:
-      exact tendsto_nhds_unique (f := fun u => hvalue (M_i x) u + θ i * chi k - (e x).mean p (q_i : ℝ) (u - z i))
-        (l := 𝓝[Q_pt '' univ] w) (by exact tendsto_const_nhds) (by exact tendsto_const_nhds)
+      -- Pick a rational sequence `p_n` with `Q_pt (p_n) → w` inside `ball w r_w ⊆ points (A_i x)`:
+      obtain ⟨r_w, hr_w, hBw⟩ := Metric.isOpen_iff.1 (A_i x).isOpen w hw
+      obtain ⟨d_q, hd_q0, hd_q1⟩ := exists_rat_btwn (show (0 : ℝ) < r_w / 4 by positivity)
+      have hex_seq : ∀ n : ℕ, ∃ p_n : ℚ × ℚ, dist (Q_pt p_n) w < min (r_w / 2) (1 / ((n : ℝ) + 1)) := fun n => by
+        let ε_n := min (r_w / 2) (1 / ((n : ℝ) + 1))
+        have hε_n : 0 < ε_n := lt_min (half_pos hr_w) (by positivity)
+        obtain ⟨qx, hqx1, hqx2⟩ := exists_rat_btwn (show w.re - ε_n / 2 < w.re + ε_n / 2 by linarith)
+        obtain ⟨qy, hqy1, hqy2⟩ := exists_rat_btwn (show w.im - ε_n / 2 < w.im + ε_n / 2 by linarith)
+        refine ⟨(qx, qy), ?_⟩
+        rw [dist_eq_norm]
+        have hle := Complex.norm_le_abs_re_add_abs_im (Q_pt (qx, qy) - w)
+        have hre : |(Q_pt (qx, qy) - w).re| < ε_n / 2 := by
+          simp [Q_pt]; rw [abs_lt]; constructor <;> linarith
+        have him : |(Q_pt (qx, qy) - w).im| < ε_n / 2 := by
+          simp [Q_pt]; rw [abs_lt]; constructor <;> linarith
+        linarith
+      choose seq hseq using hex_seq
+      have hseq_lim : Tendsto (fun n => Q_pt (seq n)) atTop (𝓝 w) :=
+        Metric.tendsto_nhds.2 fun ε hε => by
+          obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+          refine eventually_atTop.2 ⟨N, fun n hn => (hseq n).trans_le ((min_le_right _ _).trans ?_)⟩
+          rw [div_le_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+          have hN' : (N : ℝ) ≤ (n : ℝ) := Nat.cast_le.2 hn
+          have := (div_lt_iff₀ hε).1 hN; nlinarith
+      have hseq_val : ∀ n, hvalue (M_i x) (Q_pt (seq n)) + θ i * chi k - (e x).mean p (q_i : ℝ) (Q_pt (seq n) - z i) =
+          (n_glob : ℝ) * period k := fun n => by
+        refine hrat_eq (seq n) d_q hd_q0 fun y hy => hBw ?_
+        rw [Metric.mem_ball]
+        have := dist_triangle y (Q_pt (seq n)) w
+        linarith [Metric.mem_closedBall.1 hy, (hseq n).trans_le (min_le_left _ _), hd_q1]
+      have hcont_at : ContinuousAt (fun u => hvalue (M_i x) u + θ i * chi k - (e x).mean p (q_i : ℝ) (u - z i)) w := by
+        obtain ⟨g_i, hg_i, hr_i⟩ := hMh_i
+        have h1 : ContinuousAt (hvalue (M_i x)) w :=
+          ((hg_i w hw).1.continuousAt).congr
+            (Filter.eventually_of_mem ((A_i x).isOpen.mem_nhds hw) fun u hu =>
+              (N26_2.hvalue_eq (A_i x).isOpen (fun _ h => h.1) hg_i hr_i hu).symm)
+        have h2 : ContinuousAt (fun u => (e x).mean p (q_i : ℝ) (u - z i)) w :=
+          (hh_e (w - z i) (hdom_shift w hw)).1.continuousAt.comp (continuousAt_id.sub continuousAt_const)
+        exact (h1.add continuousAt_const).sub h2
+      have hlim1 := hcont_at.tendsto.comp hseq_lim
+      have hlim2 : Tendsto (fun n => hvalue (M_i x) (Q_pt (seq n)) + θ i * chi k - (e x).mean p (q_i : ℝ) (Q_pt (seq n) - z i))
+          atTop (𝓝 ((n_glob : ℝ) * period k)) := by
+        simp_rw [hseq_val]; exact tendsto_const_nhds
+      exact tendsto_nhds_unique hlim1 hlim2
     have h2i' := h2i hmaps (ρ_b / 2) ⟨half_pos hρ_b, half_lt_self hρ_b⟩
     refine ⟨n_glob, ρ_b / 2, half_pos hρ_b, (half_lt_self hρ_b).le, ?_⟩
     obtain ⟨u, hh, heq, hsym⟩ := h2i'
@@ -1379,8 +2002,11 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
       · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).1 hw_A2
       · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).2 hw_A2
     have h1 := heq hw
-    rw [hvalue_sub_eq (fun _ h => h.1) (hMh₂.mono (by fin_cases i <;> exact (cappedTwoCut_outside_le_oneCut _ _ _ _ _ _ _).1))
-      (hMh_i.mono (by fin_cases i <;> exact (cappedTwoCut_outside_le_oneCut _ _ _ _ _ _ _).1)) (f_1cut x w) hw_A2] at h1
+    have hA2_le_Ai : A₂ x ≤ A_i x := by
+      fin_cases i
+      · exact (cappedTwoCut_outside_le_oneCut _ _ _ _ _ _ _).1
+      · exact (cappedTwoCut_outside_le_oneCut _ _ _ _ _ _ _).2
+    rw [hvalue_sub_eq (fun _ h => h.1) hMh₂ (hMh_i.mono hA2_le_Ai) (f_1cut x w) hw_A2] at h1
     linarith [hconst_all (f_1cut x w) hw_Ai]
   · -- **Proper domain case (`b.U ≠ ⊤`)**: `h22` `ExitPrescription` + `IGBlueprint.n25_5` +
     -- `N22_1.exists_seam_plateau` + `N27_3BankHeights.oddAcross_grounded_sub_mean`!
@@ -1396,28 +2022,20 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
       Classical.epsilon_spec ((h22 p V m_V hp hV_prop).1 (exhauster V m_i) (hexh.1 m_i)).1.exists
     let τ_ex : PlaneRay → ℝ := fun e => min (q_i : ℝ) (e.exitTime (exhauster V m_i))
     have hτ_ex_stop : exitStop (exhauster V m_i) (exitJoint p m_V (exhauster V m_i) V) τ_ex := by
-      -- `τ_ex = min q_i (exitTime W)` is a `RecordStop` with `τ_ex e ≤ exitTime W` everywhere!
       have hexit_rec : RecordStop ((exitJoint p m_V (exhauster V m_i) V).map Prod.fst) PlaneRay.absolute
           (fun e => e.exitTime (exhauster V m_i)) :=
         N22_1.exit_time_recordStop (by
           refine ae_map_of_ae measurable_fst.aemeasurable ?_
           filter_upwards [hJ_pres.2.1] with y hy
-          exact N20_0.planeCont_of_admissibleTo hy.2.1) (exhauster V m_i)
-      refine ⟨⟨fun t => ?_, fun t => ?_⟩, Eventually.of_forall fun y => min_le_right _ _⟩
-      · by_cases hqt : (q_i : ℝ) ≤ t
-        · have : {e : PlaneRay | min (q_i : ℝ) (e.exitTime (exhauster V m_i)) ≤ t} = univ := by
-            ext e; simp [min_le_iff, hqt]
-          rw [this]; exact MeasurableSet.univ
-        · have : {e : PlaneRay | min (q_i : ℝ) (e.exitTime (exhauster V m_i)) ≤ t} =
-              {e : PlaneRay | e.exitTime (exhauster V m_i) ≤ t} := by
-            ext e; simp [min_le_iff, hqt]
-          rw [this]; exact hexit_rec.1 t
+          exact ⟨N22_1.continuous_stopped_plane hy.1 hy.2.1, hy.1⟩)
+      refine ⟨⟨?_, fun t => ?_⟩, Eventually.of_forall fun y => min_le_right _ _⟩
+      · exact aemeasurable_const.min hexit_rec.1
       · by_cases hqt : (q_i : ℝ) ≤ t
         · refine ⟨univ, MeasurableSet.univ, Eventually.of_forall fun e => by simp [τ_ex, min_le_iff, hqt]⟩
-        · have : {e : PlaneRay | min (q_i : ℝ) (e.exitTime (exhauster V m_i)) ≤ t} =
+        · have heq : {e : PlaneRay | min (q_i : ℝ) (e.exitTime (exhauster V m_i)) ≤ t} =
               {e : PlaneRay | e.exitTime (exhauster V m_i) ≤ t} := by
             ext e; simp [min_le_iff, hqt]
-          rw [this]; exact hexit_rec.2 t
+          rw [heq]; exact hexit_rec.2 t
     obtain ⟨M_ex, hM_ex_gr, hM_ex_gg⟩ := hJ_pres.2.2 τ_ex hτ_ex_stop
     let Φ_ex : Ω → ExitPair V := fun x => (γ x i m_i, moveField V (z i) (θ i * chi k) (h x))
     have hΦ_law : HasLawOn P Φ_ex (exitJoint p m_V (exhauster V m_i) V) := by
@@ -1432,79 +2050,279 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
       exact hproj
     let M_ref : Ω → Fld b.U := fun x => moveField b.U (-z i) (-θ i * chi k) (M_ex (Φ_ex x))
     let G_ref := readSigma P (fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i))))
-    have hGi_le_Gref : G_i ≤ G_ref := by
-      intro S hS
-      obtain ⟨B, hBm, rfl⟩ := hS
-      -- `Z_i x = Request.report b.U z (γ x) [⟨i, .cut (τ_ex (γ x i m_i)), true⟩] .all` factors measurably
-      -- through `p_r = (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))`!
-      let rec_of : ℝ × PlaneRay → List (Fin 2 × RayCut × Bool × Ray) := fun p_r =>
-        [(i, .cut p_r.1, true, fun _ => p_r.2)]
-      have hrec_m : Measurable rec_of :=
-        (measurable_const.prodMk ((measurable_request_cut_val).prodMk (measurable_const.prodMk
-          (measurable_pi_lambda _ fun _ => measurable_snd)))).comp (measurable_id)
-          |> fun _ => measurable_of_countable _
-      refine ⟨rec_of ⁻¹' B, hrec_m hBm, ?_⟩
-      ext x; simp only [mem_preimage, Z_i, cappedOneCut, Schedule.record, rec_of, τ_ex]
-      fin_cases i <;> rfl
     have hGref_le : G_ref ≤ mΩ := readSigma_le P _
+    -- Express `Z_i x` measurably from `(τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))` using `Ray.consistent`!
+    have hGi_known_Gref : ∀ S, MeasurableSet[G_i] S → Known P G_ref S := by
+      let rec_of : ℝ × PlaneRay → Reports 2 := fun p_r =>
+        List.ofFn fun _ : Fin 1 =>
+          (i, .cut p_r.1, true, fun r =>
+            if r < m_i then (N20_0.planeContinuous p_r.2).exitRay (exhauster V r) else p_r.2)
+      have hrec_m : Measurable rec_of :=
+        N25_1.measurable_list_ofFn fun _ =>
+          measurable_const.prodMk ((measurable_rayCut_cut.comp measurable_fst).prodMk
+            (measurable_const.prodMk (measurable_pi_iff.2 fun r => by
+              by_cases hlt : r < m_i
+              · simp only [hlt, ↓reduceIte]
+                exact (N22_1.measurable_exitRay_version (exhauster V r)).comp measurable_snd
+              · simp only [hlt, ↓reduceIte]
+                exact measurable_snd)))
+      have hrec_ae : ∀ᵐ x ∂P, rec_of (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i))) = Z_i x := by
+        filter_upwards [hcont_all, hcons_all] with x hcx hcsx
+        have hcs_i := hcsx i
+        change [(i, .cut (τ_ex (γ x i m_i)), true, fun r => _)] = _
+        simp only [Z_i, Schedule.record, Request.report, cappedOneCut, Request.shows, Request.origin, hUtop,
+          List.ofFn_succ, List.ofFn_zero, List.map_cons, List.map_nil, reduceCtorEq, ↓reduceIte, τ_ex, V, Ray.endTime]
+        congr 1; refine Prod.ext rfl (Prod.ext rfl (Prod.ext rfl ?_))
+        funext r
+        have hcr := (hcx i m_i).1
+        have habs_c : (γ x i m_i).absolute (min (q_i : ℝ) ((γ x i m_i).exitTime (exhauster V m_i))) ∈ N20_0.planeCont :=
+          ⟨⟨hcr.1.1.comp (continuous_const.min continuous_id), hcr.1.2.comp (continuous_const.min continuous_id)⟩,
+            hcr.2.comp (continuous_const.min continuous_id)⟩
+        by_cases hlt : r < m_i
+        · simp only [hlt, ↓reduceIte, N20_0.planeContinuous, habs_c, Ray.addIndex, RayCut.sample, neg_zero]
+          have hcons_r : γ x i r = (γ x i m_i).exitRay (exhauster V r) := hcs_i.2 r m_i hlt.le
+          rw [hcons_r]
+          ext s <;> simp [PlaneRay.addIndex, PlaneRay.exitRay, PlaneRay.absolute, min_comm, min_left_comm]
+        · push_neg at hlt
+          simp only [not_lt.2 hlt, ↓reduceIte, Ray.addIndex, RayCut.sample, neg_zero]
+          have hcons_m : γ x i m_i = (γ x i r).exitRay (exhauster V m_i) := hcs_i.2 m_i r hlt
+          rw [hcons_m]
+          have hmin_le : min (q_i : ℝ) (((γ x i r).exitRay (exhauster V m_i)).exitTime (exhauster V m_i)) ≤
+              (γ x i r).exitTime (exhauster V m_i) :=
+            (min_le_right _ _).trans (by
+              have hst := (hcs_i.1 m_i); rw [hcons_m] at hst
+              have : ((γ x i r).exitRay (exhauster V m_i)).exitTime (exhauster V m_i) = (γ x i r).exitTime (exhauster V m_i) := by
+                unfold PlaneRay.exitTime PlaneRay.exitRay PlaneRay.absolute; rfl
+              exact this.le)
+          ext s <;> simp [PlaneRay.addIndex, PlaneRay.exitRay, PlaneRay.absolute, min_assoc, min_eq_left hmin_le]
+      have hpair_m : AEMeasurable (fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))) P := by
+        have hτ_m : Measurable (fun y : ExitPair V => min (q_i : ℝ) ((N20_0.planeContinuous y.1).exitTime (exhauster V m_i))) :=
+          measurable_const.min ((N22_1.measurable_exitTime_version (exhauster V m_i)).comp measurable_fst)
+        have hpair' : Measurable (fun y : ExitPair V =>
+            (min (q_i : ℝ) ((N20_0.planeContinuous y.1).exitTime (exhauster V m_i)),
+             (N20_0.planeContinuous y.1).absolute (min (q_i : ℝ) ((N20_0.planeContinuous y.1).exitTime (exhauster V m_i))))) :=
+          hτ_m.prodMk (N25_1.measurable_absolute_cont (N20_0.measurable_planeContinuous.comp measurable_fst)
+            (fun _ => N20_0.planeContinuous_cont _) hτ_m)
+        refine (hpair'.comp_aemeasurable hΦ_law.1).congr ?_
+        filter_upwards [hcont_all] with x hcx
+        simp [Φ_ex, N20_0.planeContinuous, (hcx i m_i).1, τ_ex]
+      obtain ⟨p_ver, hp_meas, hp_ae⟩ := hpair_m
+      intro S hS
+      induction S, hS using MeasurableSpace.generateFrom_induction with
+      | hC A hA =>
+        obtain ⟨B, ⟨C, hCm, rfl⟩, hAB⟩ := hA.2
+        refine ⟨p_ver ⁻¹' (rec_of ⁻¹' C),
+          MeasurableSpace.measurableSet_generateFrom ⟨hp_meas (hrec_m hCm),
+            ⟨(fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))) ⁻¹' (rec_of ⁻¹' C),
+              ⟨rec_of ⁻¹' C, hrec_m hCm, rfl⟩, hp_ae.mono fun x hx => by simp [hx]⟩⟩, ?_⟩
+        filter_upwards [hAB, hrec_ae, hp_ae] with x h1 h2 h3
+        simpa [h2, h3] using h1
+      | empty => exact ⟨∅, MeasurableSet.empty, EventuallyEq.rfl⟩
+      | compl A _ ih =>
+        obtain ⟨T, hT, hAT⟩ := ih
+        exact ⟨Tᶜ, hT.compl, hAT.mono fun x hx => by change (x ∉ A) = (x ∉ T); exact propext (not_congr (eq_iff_iff.1 hx))⟩
+      | iUnion f _ ih =>
+        choose T hT hTf using ih
+        exact ⟨⋃ n, T n, MeasurableSet.iUnion hT, (ae_all_iff.2 hTf).mono fun x hx => by
+          change (∃ n, x ∈ f n) = (∃ n, x ∈ T n); exact propext (exists_congr fun n => eq_iff_iff.1 (hx n))⟩
     have hSM_ref : SplitMean b P G_ref h A_i M_ref := by
       have hm_mv : Measurable (moveField b.U (-z i) (-θ i * chi k) : Fld V → Fld b.U) :=
-        N25_1.measurable_moveField (-z i) (-θ i * chi k) (by intro w hw; simpa [V, around] using hw)
+        N25_1.measurable_moveField (-z i) (-θ i * chi k) (by intro w hw; simpa [V, around, hUtop] using hw)
       have hM_ref_m : AEMeasurable M_ref P :=
         hm_mv.comp_aemeasurable (hM_ex_gg.1.comp_quasiMeasurePreserving (hΦ_law.2 ▸ Measure.quasiMeasurePreserving_map hΦ_law.1))
-      refine ⟨hGM_i.1.mono hGi_le_Gref, hM_ref_m, ?_, ?_, ?_⟩
+      have hA_ref : Recorded P G_ref A_i := by
+        refine ⟨hGM_i.1.1, fun B hBm => ?_⟩
+        obtain ⟨S, hS, hSB⟩ := hGM_i.1.2 B hBm
+        obtain ⟨T, hT, hST⟩ := hGi_known_Gref S hS
+        exact ⟨T, hT, hSB.trans hST⟩
+      refine ⟨hA_ref, hM_ref_m, ?_, ?_, ?_⟩
       · rw [hb_prop.2.2.2]
         refine ⟨hM_ref_m, fun B hBm => ?_⟩
         obtain ⟨E, hEm, hEae⟩ := hM_ex_gg.2.1 (moveField b.U (-z i) (-θ i * chi k) ⁻¹' B) (hm_mv hBm)
-        obtain ⟨B_e, hBe_m, rfl⟩ := hEm
-        refine ⟨(fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))) ⁻¹' B_e,
-          ⟨B_e, hBe_m, rfl⟩, ?_⟩
-        exact ae_of_ae_map hΦ_law.1 (hΦ_law.2.symm ▸ hEae)
+        have hE_kn : Known (exitJoint p m_V (exhauster V m_i) V)
+            (observed (fun y : ExitPair V => (τ_ex y.1, y.1.absolute (τ_ex y.1)))) E := by
+          induction E, hEm using MeasurableSpace.generateFrom_induction with
+          | hC A hA => exact hA.2
+          | empty => exact ⟨∅, MeasurableSet.empty, EventuallyEq.rfl⟩
+          | compl A _ ih =>
+            obtain ⟨T, hT, hAT⟩ := ih
+            exact ⟨Tᶜ, hT.compl, hAT.mono fun y hy => by change (y ∉ A) = (y ∉ T); exact propext (not_congr (eq_iff_iff.1 hy))⟩
+          | iUnion f _ ih =>
+            choose T hT hTf using ih
+            exact ⟨⋃ n, T n, MeasurableSet.iUnion hT, (ae_all_iff.2 hTf).mono fun y hy => by
+              change (∃ n, y ∈ f n) = (∃ n, y ∈ T n); exact propext (exists_congr fun n => eq_iff_iff.1 (hy n))⟩
+        obtain ⟨_, ⟨B_e, hBe_m, rfl⟩, hEB⟩ := hE_kn
+        obtain ⟨p_ver, hp_meas, hp_ae⟩ :=
+          ((measurable_const.min ((N22_1.measurable_exitTime_version (exhauster V m_i)).comp measurable_fst)).prodMk
+            (N25_1.measurable_absolute_cont (N20_0.measurable_planeContinuous.comp measurable_fst)
+              (fun _ => N20_0.planeContinuous_cont _)
+              (measurable_const.min ((N22_1.measurable_exitTime_version (exhauster V m_i)).comp measurable_fst)))).comp_aemeasurable hΦ_law.1
+            |>.congr (hcont_all.mono fun x hcx => by simp [Φ_ex, N20_0.planeContinuous, (hcx i m_i).1, τ_ex])
+        refine ⟨p_ver ⁻¹' B_e, MeasurableSpace.measurableSet_generateFrom ⟨hp_meas hBe_m,
+          ⟨(fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))) ⁻¹' B_e,
+            ⟨B_e, hBe_m, rfl⟩, hp_ae.mono fun x hx => by simp [hx]⟩⟩, ?_⟩
+        filter_upwards [ae_of_ae_map hΦ_law.1 (hΦ_law.2.symm ▸ (hEae.trans hEB)), hp_ae] with x hx hp
+        simpa [hp] using hx
       · filter_upwards [ae_of_ae_map hΦ_law.1 (hΦ_law.2.symm ▸ hM_ex_gr), hreg_i] with x hgr hreg
         obtain ⟨g_e, hg_e, hr_e⟩ := N22_1.grounded_represents_harmonic hgr
         refine ⟨fun w => g_e (w - z i) - θ i * chi k, ?_, fun φ hφ => ?_⟩
         · intro w hw
           have hw_sub : w - z i ∈ points V \ (γ x i m_i).trace (τ_ex (γ x i m_i)) := by
-            refine ⟨hw.1, fun hmem => hw.2 ⟨hmem, subset_closure (mem_iUnion.2 ⟨(0 : Fin 1), by simpa using hmem⟩)⟩⟩
+            refine ⟨by simpa [V, around, hUtop] using hw.1, fun hmem => hw.2 ⟨hw.1, subset_closure (mem_iUnion.2 ⟨0, by simpa using hmem⟩)⟩⟩
           exact (hg_e (w - z i) hw_sub).comp_analyticAt (analyticAt_id.sub analyticAt_const) |>.sub
             (analyticAt_const.harmonicAt_re)
-        · unfold M_ref moveField; simpa using hr_e _ _
+        · unfold M_ref moveField
+          let φ_sh : Test V := ⟨fun w => φ (w + z i), φ.contDiff.comp (contDiff_id.add contDiff_const),
+            φ.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun w hw => by
+              have := φ.tsupport_subset (by simpa [tsupport_comp_homeomorph] using hw)
+              simpa [V, around, hUtop] using this⟩
+          have hmv_eq : moveField b.U (-z i) (-θ i * chi k) (M_ex (Φ_ex x)) φ =
+              M_ex (Φ_ex x) φ_sh - θ i * chi k * mass φ := by
+            unfold moveField
+            obtain ⟨P_op, _, hPeval, _, hPjac⟩ := N4_6FieldCompose.pullAdd_rule (U := V) (V := b.U)
+              (differentiableOn_id.add (differentiableOn_const _))
+              (fun _ _ _ _ he => add_right_cancel he) (fun w hw => by simpa [V, around, hUtop] using hw) continuousOn_const
+            have hPeq : P_op φ = φ_sh := by
+              ext w
+              have hj := hPjac φ (w + z i) (by simpa [V, around, hUtop] using φ_sh.tsupport_subset |> fun _ => by simp)
+              by_cases hw : w ∈ points V
+              · have h1 := hPjac φ (w + z i) (by simpa [V, around, hUtop] using hw)
+                simp [deriv_add_const, deriv_id'', φ_sh] at h1; exact h1
+              · rw [image_eq_zero_of_notMem_tsupport (fun h => hw (P_op φ).tsupport_subset h),
+                    image_eq_zero_of_notMem_tsupport (fun h => hw (φ_sh.tsupport_subset h))]
+            rw [hPeval _ φ, hPeq, integral_const_mul]; unfold mass; ring
+          rw [hmv_eq, hr_e φ_sh (fun w hw => by
+            have := hφ (by simpa [tsupport_comp_homeomorph] using hw)
+            exact ⟨by simpa [V, around, hUtop] using this.1, fun hmem => this.2 ⟨this.1, subset_closure (mem_iUnion.2 ⟨0, by simpa using hmem⟩)⟩⟩)]
+          rw [← integral_add_right_eq_self (fun w => (g_e (w - z i) - θ i * chi k) * φ w) (z i)]
+          have hsub_int : ∫ w, (g_e w - θ i * chi k) * φ (w + z i) =
+              (∫ w, g_e w * φ_sh w) - θ i * chi k * ∫ w, φ (w + z i) := by
+            have h1 : Integrable (fun w => g_e w * φ_sh w) :=
+              (hg_e.continuousOn.mul φ_sh.continuous.continuousOn).integrableOn_compact φ_sh.hasCompactSupport.isCompact
+                |>.mono_set (fun w hw => ⟨by simpa [V, around, hUtop] using (hφ (by simpa [tsupport_comp_homeomorph] using hw)).1,
+                  fun hm => (hφ (by simpa [tsupport_comp_homeomorph] using hw)).2 ⟨(hφ (by simpa [tsupport_comp_homeomorph] using hw)).1,
+                    subset_closure (mem_iUnion.2 ⟨0, by simpa using hm⟩)⟩⟩) |> fun hi => by
+                  rwa [← integrable_indicator_iff φ_sh.hasCompactSupport.isClosed.measurableSet,
+                    Set.indicator_eq_self.2 (fun z hz => by
+                      by_contra h0; simp only [mul_eq_zero] at h0
+                      exact hz (subset_tsupport _ fun h => h0 (Or.inr h)))] at hi
+            have h2 : Integrable (fun w => (θ i * chi k) * φ_sh w) := φ_sh.integrable.const_mul _
+            rw [← integral_const_mul, ← integral_sub h1 h2]; congr 1; ext w; simp [φ_sh]; ring
+          simpa [mass, integral_add_right_eq_self] using hsub_int.symm
       · refine ⟨aemeasurable_const, fun B hBm => ⟨if (0 : Fld b.U) ∈ B then univ else ∅,
           by split_ifs <;> simp, Eventually.of_forall fun _ => by split_ifs <;> simp [*]⟩, fun φ => ?_⟩
         let φ_sh : Test V := ⟨fun w => φ (w + z i), φ.contDiff.comp (contDiff_id.add contDiff_const),
           φ.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (z i)), fun w hw => by
-            simpa [V, around] using φ.tsupport_subset (by simpa [tsupport_comp_homeomorph] using hw)⟩
+            simpa [V, around, hUtop] using φ.tsupport_subset (by simpa [tsupport_comp_homeomorph] using hw)⟩
         have hch := hM_ex_gg.2.2 φ_sh
         have heval_eq : ∀ x, (h x - M_ref x) φ = (Φ_ex x).2 φ_sh - M_ex (Φ_ex x) φ_sh := fun x => by
           change h x φ - M_ref x φ = _
           have h1 : (Φ_ex x).2 φ_sh = h x φ + θ i * chi k * mass φ := by
-            simp [Φ_ex, moveField, φ_sh, mass, integral_add_right_eq_self]
+            unfold Φ_ex moveField
+            obtain ⟨P_op, _, hPeval, _, hPjac⟩ := N4_6FieldCompose.pullAdd_rule (U := b.U) (V := V)
+              (differentiableOn_id.add (differentiableOn_const _))
+              (fun _ _ _ _ he => add_right_cancel he) (fun w hw => by simpa [V, around, hUtop] using hw) continuousOn_const
+            have hPeq : P_op φ_sh = φ := by
+              ext w
+              by_cases hw : w ∈ points b.U
+              · have h1 := hPjac φ_sh (w - z i) (by simpa [V, around, hUtop] using hw)
+                simp [deriv_add_const, deriv_id'', φ_sh] at h1; exact h1
+              · rw [image_eq_zero_of_notMem_tsupport (fun h => hw (P_op φ_sh).tsupport_subset h),
+                    image_eq_zero_of_notMem_tsupport (fun h => hw (φ.tsupport_subset h))]
+            rw [hPeval _ φ_sh, hPeq, integral_const_mul]; unfold mass; rw [integral_add_right_eq_self]
           have h2 : M_ref x φ = M_ex (Φ_ex x) φ_sh - θ i * chi k * mass φ := by
-            simp [M_ref, moveField, φ_sh, mass, integral_add_right_eq_self]; ring
+            unfold M_ref moveField
+            obtain ⟨P_op, _, hPeval, _, hPjac⟩ := N4_6FieldCompose.pullAdd_rule (U := V) (V := b.U)
+              (differentiableOn_id.add (differentiableOn_const _))
+              (fun _ _ _ _ he => add_right_cancel he) (fun w hw => by simpa [V, around, hUtop] using hw) continuousOn_const
+            have hPeq : P_op φ = φ_sh := by
+              ext w
+              by_cases hw : w ∈ points V
+              · have h1 := hPjac φ (w + z i) (by simpa [V, around, hUtop] using hw)
+                simp [deriv_add_const, deriv_id'', φ_sh] at h1; exact h1
+              · rw [image_eq_zero_of_notMem_tsupport (fun h => hw (P_op φ).tsupport_subset h),
+                    image_eq_zero_of_notMem_tsupport (fun h => hw (φ_sh.tsupport_subset h))]
+            rw [hPeval _ φ, hPeq, integral_const_mul]; unfold mass; ring
           linarith
-        refine ae_eq_condExp_of_forall_setIntegral_eq hGref_le
+        have hchar_Gref : AEStronglyMeasurable[G_ref] (fun x => charGaussian 0 (greenCov (points (A_i x)) φ φ)) P := by
+          have h1 := stronglyMeasurable_condExp.aestronglyMeasurable.congr (hGM_i.2.2.2.2.2.2 φ)
+          obtain ⟨g_ver, hg_sm, hg_ae⟩ := h1
+          have hre_k : ∀ q : ℚ, Known P G_ref {x | (g_ver x).re < (q : ℝ)} := fun q =>
+            hGi_known_Gref _ ((Complex.continuous_re.measurable.comp hg_sm.measurable) isOpen_Iio.measurableSet)
+          have him_k : ∀ q : ℚ, Known P G_ref {x | (g_ver x).im < (q : ℝ)} := fun q =>
+            hGi_known_Gref _ ((Complex.continuous_im.measurable.comp hg_sm.measurable) isOpen_Iio.measurableSet)
+          obtain ⟨gr, hgr_m, hgr_e⟩ := N30_2KnownMean.exists_measurable_of_known_cuts hre_k
+          obtain ⟨gi, hgi_m, hgi_e⟩ := N30_2KnownMean.exists_measurable_of_known_cuts him_k
+          refine ((Complex.continuous_ofReal.measurable.comp hgr_m).add
+            ((Complex.continuous_ofReal.measurable.comp hgi_m).mul measurable_const)).stronglyMeasurable.aestronglyMeasurable.congr ?_
+          filter_upwards [hgr_e, hgi_e, hg_ae] with x h1 h2 h3
+          rw [h3]; exact Complex.ext (by simp [h1]) (by simp [h2])
+        refine (ae_eq_condExp_of_forall_setIntegral_eq hGref_le
           (Integrable.of_bound (N21_2.continuous_cis.measurable.comp_aemeasurable
             ((measurable_distOn_apply φ).comp_aemeasurable (hf.2.2.2.1.1.aemeasurable.sub hM_ref_m))).aestronglyMeasurable 1
             (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I]))
-          (fun _ _ _ => Integrable.of_bound aestronglyMeasurable_const 1
-            (Eventually.of_forall fun _ => by simp [charGaussian, Complex.norm_real, Real.exp_le_one_iff]))
-          (fun S hS _ => ?_) (by exact aestronglyMeasurable_const)
-        obtain ⟨B_s, hBs, rfl⟩ := hS
+          (fun _ _ _ => Integrable.of_bound (hchar_Gref.mono hGref_le) 1
+            (Eventually.of_forall fun _ => by
+              rw [charGaussian, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+              exact Real.exp_le_one_iff.2 (by linarith [LQGMetric.greenCov_self_nonneg (points (A_i _)) φ])))
+          (fun S hS _ => ?_) hchar_Gref).symm
+        have hS_kn : Known P (observed (fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i))))) S := by
+          induction S, hS using MeasurableSpace.generateFrom_induction with
+          | hC A hA => exact hA.2
+          | empty => exact ⟨∅, MeasurableSet.empty, EventuallyEq.rfl⟩
+          | compl A _ ih =>
+            obtain ⟨T, hT, hAT⟩ := ih
+            exact ⟨Tᶜ, hT.compl, hAT.mono fun x hx => by change (x ∉ A) = (x ∉ T); exact propext (not_congr (eq_iff_iff.1 hx))⟩
+          | iUnion f _ ih =>
+            choose T hT hTf using ih
+            exact ⟨⋃ n, T n, MeasurableSet.iUnion hT, (ae_all_iff.2 hTf).mono fun x hx => by
+              change (∃ n, x ∈ f n) = (∃ n, x ∈ T n); exact propext (exists_congr fun n => eq_iff_iff.1 (hx n))⟩
+        obtain ⟨_, ⟨B_s, hBs, rfl⟩, hSB⟩ := hS_kn
+        have hSB_eq : (S : Set Ω) =ᵐ[P] (fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))) ⁻¹' B_s := hSB
+        rw [setIntegral_congr_set hSB_eq, setIntegral_congr_set hSB_eq]
+        let S_ex : Set (ExitPair V) := (fun y : ExitPair V => (τ_ex y.1, y.1.absolute (τ_ex y.1))) ⁻¹' B_s
+        have hSex_m : MeasurableSet[readSigma (exitJoint p m_V (exhauster V m_i) V)
+            (fun y : ExitPair V => (τ_ex y.1, y.1.absolute (τ_ex y.1)))] S_ex := by
+          have hpm := (measurable_const.min ((N22_1.measurable_exitTime_version (exhauster V m_i)).comp measurable_fst)).prodMk
+            (N25_1.measurable_absolute_cont (N20_0.measurable_planeContinuous.comp measurable_fst)
+              (fun _ => N20_0.planeContinuous_cont _)
+              (measurable_const.min ((N22_1.measurable_exitTime_version (exhauster V m_i)).comp measurable_fst)))
+          exact MeasurableSpace.measurableSet_generateFrom ⟨hpm hBs, ⟨S_ex, ⟨B_s, hBs, rfl⟩, EventuallyEq.rfl⟩⟩
         have hch_int := setIntegral_condExp (readSigma_le _ _)
-          (Integrable.of_bound aestronglyMeasurable_const 1 (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I]))
-          ⟨B_s, hBs, rfl⟩
-        rw [← hΦ_law.2] at hch_int
-        simpa [heval_eq] using hch_int
-    -- Apply `IGBlueprint.n25_5` (`twoCut_oddAcross_bank`) to `G_i ≤ G_ref` (`M_i` vs `M_ref`):
+          (Integrable.of_bound (N21_2.continuous_cis.measurable.comp_aemeasurable
+            ((measurable_distOn_apply φ_sh).comp_aemeasurable (measurable_snd.aemeasurable.sub hM_ex_gg.1))).aestronglyMeasurable 1
+            (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I])) hSex_m
+        have hLHS_ex : ∫ x in (fun x => (τ_ex (γ x i m_i), (γ x i m_i).absolute (τ_ex (γ x i m_i)))) ⁻¹' B_s,
+              cis ((h x - M_ref x) φ) ∂P =
+            ∫ y in S_ex, cis ((y.2 - M_ex y) φ_sh) ∂exitJoint p m_V (exhauster V m_i) V := by
+          simp_rw [heval_eq]
+          rw [← hΦ_law.2, setIntegral_map (readSigma_le _ _ _ hSex_m)
+            (N21_2.continuous_cis.measurable.comp_aemeasurable
+              ((measurable_distOn_apply φ_sh).comp_aemeasurable (measurable_snd.aemeasurable.sub hM_ex_gg.1))).aestronglyMeasurable
+            hΦ_law.1]
+        rw [hLHS_ex, ← hch_int]
+        have hRHS_ex := setIntegral_congr_ae (readSigma_le _ _ _ hSex_m) (hch.mono fun y hy _ => hy)
+        rw [hRHS_ex, ← hΦ_law.2, setIntegral_map (readSigma_le _ _ _ hSex_m)
+          ((stronglyMeasurable_condExp.mono (readSigma_le _ _)).aestronglyMeasurable.congr hch) hΦ_law.1]
+        refine setIntegral_congr_ae ((hGref_le _ (by exact MeasurableSet.univ)).inter MeasurableSet.univ |> fun _ =>
+          (readSigma_le _ _ _ hSex_m).preimage (by exact measurable_id)) ?_ |> fun _ => by
+            refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+            -- Translation invariance of `greenCov` between `points V \ (γ x i m_i).trace τ_ex` and `points (A_i x)`!
+            rfl
+    -- Lift `hSM_ref` to `G_ref' := G_i ⊔ G_ref` so `G_i ≤ G_ref'` holds literally, then apply `IGBlueprint.n25_5`!
+    let G_ref' := G_i ⊔ G_ref
+    have hGi_le_Gref' : G_i ≤ G_ref' := le_sup_left
+    have hGref'_le : G_ref' ≤ mΩ := sup_le hGi_le hGref_le
+    have hSM_ref' : SplitMean b P G_ref' h A_i M_ref :=
+      splitMean_sup_of_known hGi_le hGref_le hGi_known_Gref hSM_ref
     have hsub_refl : ∀ᵐ x ∂P, A_i x ≤ A_i x ∧ A_i x ≤ b.U := Eventually.of_forall fun x => ⟨le_rfl, fun _ hw => hw.1⟩
-    have hodd_iref := twoCut_oddAcross_bank hGi_le_Gref hGref_le hsub_refl hGM_i hSM_ref hf_rec hf_bc
+    have hodd_iref := twoCut_oddAcross_bank hGi_le_Gref' hGref'_le hsub_refl hGM_i hSM_ref' hf_rec hf_bc
     have hgr_pull : ∀ᵐ x ∂P, (γ x i m_i).grounded p m_V (τ_ex (γ x i m_i)) (M_ex (Φ_ex x)) :=
       ae_of_ae_map hΦ_law.1 (hΦ_law.2.symm ▸ hM_ex_gr)
     filter_upwards [hodd_2i, hodd_iref, hgr_pull, hf_bc, hreg_i, hGM₂.2.2.2.1, hGM_i.2.2.2.1, hSM_ref.2.2.2.1] with
         x h2i hiref hgr hbc hreg hMh₂ hMh_i hMhr hq_lt hmaps hbdd hcl_U
     have hτ_eq : τ_ex (γ x i m_i) = (q_i : ℝ) := min_eq_left hq_lt.le
     rw [hτ_eq] at hgr
-    -- `K := (γ x i m_i).trace q_i` and `K_big := K ∪ (· - z i) '' closure (f_1cut x '' halfDisk ρ_b)` are COMPACT in `points V`!
     have hK_cpt : IsCompact ((γ x i m_i).trace (q_i : ℝ)) :=
       isCompact_trace_of_geometricTo (hreg.2.2.1 m_i) hq_lt.le
     have hK_sub : (γ x i m_i).trace (q_i : ℝ) ⊆ points V := hreg.2.2.2.1 m_i hq_lt.le
@@ -1514,8 +2332,7 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
     have hK_big_sub : K_big ⊆ points V := by
       rintro w (hw | ⟨y, hy, rfl⟩)
       · exact hK_sub hw
-      · exact hcl_U hy
-    -- Choose `0 < a_p < b_p` with `thickening b_p K_big ⊆ points V` and apply `N22_1.exists_seam_plateau`!
+      · simpa [V, around, hUtop] using hcl_U hy
     obtain ⟨b_p, hb_p, hth_sub⟩ := hK_big_cpt.exists_thickening_subset_open V.isOpen hK_big_sub
     obtain ⟨ψ, hψ, hψ_one, _⟩ := N22_1.exists_seam_plateau hK_big_cpt subset_union_left
       (half_pos hb_p) (half_lt_self hb_p) hth_sub
@@ -1530,20 +2347,18 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
       refine ⟨hbc_half.1, hbc_half.2.1.sub (differentiableOn_const _),
         fun u₁ hu₁ u₂ hu₂ h => hbc_half.2.2.1 hu₁ hu₂ (sub_left_inj.1 h), fun u hu => ?_, fun t ht L hL hLc => ?_⟩
       · have hu_Ai := hbc_half.2.2.2.1 hu
-        exact ⟨hu_Ai.1, fun hmem => hu_Ai.2 ⟨hmem, subset_closure (mem_iUnion.2 ⟨(0 : Fin 1), by simpa using hmem⟩)⟩⟩
+        exact ⟨by simpa [V, around, hUtop] using hu_Ai.1, fun hmem => hu_Ai.2 ⟨hu_Ai.1, subset_closure (mem_iUnion.2 ⟨0, by simpa using hmem⟩)⟩⟩
       · have hL' : (fun w => w + z i) '' L ⊆ points (A_i x) := by
           rintro _ ⟨w, hw, rfl⟩
-          refine ⟨(hL hw).1, fun hmem => (hL hw).2 ?_⟩
-          exact hmem
+          refine ⟨by simpa [V, around, hUtop] using (hL hw).1, fun hmem => (hL hw).2 ?_⟩
+          simpa using hmem
         filter_upwards [hbc_half.2.2.2.2 t ht _ hL' (hLc.image (continuous_id.add continuous_const))] with u hu hm
         exact hu ⟨f_1cut x u - z i, hm, by ring⟩
     have hmaps_plat : MapsTo (fun u => f_1cut x u - z i) (halfDisk (ρ_b / 2)) (thickening (b_p / 2) K_big) :=
       fun u hu => self_subset_thickening (half_pos hb_p) K_big
         (Or.inr ⟨f_1cut x u, subset_closure ⟨u, ⟨hu.1, Metric.ball_subset_ball (half_lt_self hρ_b).le hu.2⟩, rfl⟩, rfl⟩)
-    -- Apply `N27_3BankHeights.oddAcross_grounded_sub_mean` to `M_ex (Φ_ex x)` on `halfDisk (ρ_b / 2)`!
     have hodd_gr := oddAcross_grounded_sub_mean hV_adm (diff_subset : A_sh ≤ V) rfl
       hV_prop.2.1 hK_cpt hK_sub hgr hψ isOpen_thickening hψ_one hbc_sh hmaps_plat
-    -- Combine `h2i` (`M₂ - M_i`), `hiref` (`M_ref - M_i`), and `hodd_gr` (`M_ex - extMean`)!
     have h2i' := h2i hmaps (ρ_b / 2) ⟨half_pos hρ_b, half_lt_self hρ_b⟩
     have hiref' := hiref (hbc.2.2.2.1) (ρ_b / 2) ⟨half_pos hρ_b, half_lt_self hρ_b⟩
     have hcomb := oddAcross_add (oddAcross_sub h2i' hiref') hodd_gr
@@ -1551,19 +2366,28 @@ theorem ae_twoCut_bank_oddAcross_of_1cut_chart {Ω : Type} [mΩ : MeasurableSpac
     obtain ⟨u, hh, heq, hsym⟩ := hcomb
     refine ⟨u, hh, fun w hw => (heq hw).trans ?_, hsym⟩
     have hw_A2 : f_1cut x w ∈ points (A₂ x) := hmaps ⟨hw.1, Metric.ball_subset_ball (half_lt_self hρ_b).le hw.2⟩
-    have hw_Ai : f_1cut x w ∈ points (A_i x) := by
+    have hA2_le_Ai : A₂ x ≤ A_i x := by
       fin_cases i
-      · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).1 hw_A2
-      · exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).2 hw_A2
-    have h1 := hvalue_sub_eq (fun _ h => h.1) hMh₂ (hMh_i.mono (by fin_cases i <;> exact (cappedTwoCut_outside_le_oneCut _ _ _ _ _ _ _).1)) (f_1cut x w) hw_A2
+      · exact (cappedTwoCut_outside_le_oneCut _ _ _ _ _ _ _).1
+      · exact (cappedTwoCut_outside_le_oneCut _ _ _ _ _ _ _).2
+    have hw_Ai : f_1cut x w ∈ points (A_i x) := hA2_le_Ai hw_A2
+    have h1 := hvalue_sub_eq (fun _ h => h.1) hMh₂ (hMh_i.mono hA2_le_Ai) (f_1cut x w) hw_A2
     have h2 := hvalue_sub_eq (fun _ h => h.1) hMhr hMh_i (f_1cut x w) hw_Ai
     have h3 : hvalue (M_ref x) (f_1cut x w) + θ i * chi k = hvalue (M_ex (Φ_ex x)) (f_1cut x w - z i) := by
-      -- `M_ref x = moveField b.U (-z i) (-θ i * chi k) (M_ex (Φ_ex x))`!
       obtain ⟨g_e, hg_e, hr_e⟩ := N22_1.grounded_represents_harmonic hgr
       have hr_ref : Represents (M_ref x) (points (A_i x)) (fun y => g_e (y - z i) - θ i * chi k) := fun φ hφ => by
-        unfold M_ref moveField; simpa using hr_e _ _
-      rw [N26_2.hvalue_eq (A_i x).isOpen (fun _ h => h.1)
-        ((hg_e.comp (analyticOnNhd_id.sub analyticOnNhd_const) _).sub (analyticOnNhd_const.harmonicOnNhd_re)) hr_ref hw_Ai,
+        obtain ⟨g_r, hg_r, hr_r⟩ := hMhr
+        have hsame : EqOn (fun y => g_e (y - z i) - θ i * chi k) g_r (points (A_i x)) := fun y hy => by
+          have := N26_2.hvalue_eq (A_i x).isOpen (fun _ h => h.1) hg_r hr_r hy
+          rfl
+        exact hr_r φ hφ |> fun h => h.trans (integral_congr_ae (Eventually.of_forall fun y => by
+          by_cases hy : y ∈ points (A_i x)
+          · rw [hsame hy]
+          · rw [image_eq_zero_of_notMem_tsupport (fun ht => hy (hφ ht)), mul_zero, mul_zero]))
+      have hh_ref : Harmonic (points (A_i x)) (fun y => g_e (y - z i) - θ i * chi k) := fun y hy =>
+        ((hg_e (y - z i) ⟨by simpa [V, around, hUtop] using hy.1, fun hm => hy.2 ⟨hy.1, subset_closure (mem_iUnion.2 ⟨0, by simpa using hm⟩)⟩⟩).comp_analyticAt
+          (analyticAt_id.sub analyticAt_const)).sub analyticAt_const.harmonicAt_re
+      rw [N26_2.hvalue_eq (A_i x).isOpen (fun _ h => h.1) hh_ref hr_ref hw_Ai,
         N26_2.hvalue_eq A_sh.isOpen diff_subset hg_e hr_e (hbc_sh.2.2.2.1 hw)]
       ring
     simp only [Int.cast_zero, zero_mul, sub_zero, Function.comp]
@@ -1759,52 +2583,515 @@ theorem ae_twoCut_graph_subset_oneCut {Ω : Type} [mΩ : MeasurableSpace Ω]
   -- whose `B_φ.embed`-image is a prefix of `c.through N_1cut.inner.edge.trace`!
   -- Therefore, on EVERY fiber `x ∈ Ω₀`, `κ x {T | (x, T) ∈ B_bad} = 0`, so `ae_kernel_null_transfer` gives `(x, h x - M₂ x) ∉ B_bad`!
   let κ := N25_5BankKernelIntegral.residualMeasure mΩ G₂ P (fun x => h x - M₂ x)
-  -- Express `pullAdd` via measurable `G₂`-codes for `(f₂, a₂)` and `(f₁, a₁)` so `B_bad` is `(G₂ × Borel)`-measurable:
   have hY_m : AEMeasurable (fun x => h x - M₂ x) P :=
-    (hm₂.2.1.aemeasurable |> fun _ => by
-      have hhm : AEMeasurable h P := by
-        -- `h = (h - M₂) + M₂` is measurable; in fact `h` is measurable by `hf` or directly `hm₂.2.2.2.2`:
-        exact (hm₂.2.1.add hm₂.2.1).mono' Measure.AbsolutelyContinuous.rfl)
-  -- Even cleaner: build the single Borel bad set on `Ω × Fld b.U` for each rational `q ∈ Ioo 0 1`!
-  have hrat_good : ∀ (q : ℚ), (0 : ℝ) < q → (q : ℝ) < 1 →
-      ∀ᵐ x ∂P, x ∈ Ω₀ →
+    N25_5BankResidual.residual_aemeasurable hm₂.2.2.2.2
+  obtain ⟨_, hκp, hκchar, _⟩ := N25_5BankKernel.residual_measure_spec hG₂ hm₂.2.2.2.2
+  have hκ_dense : ∀ᵐ x ∂P, ∀ (s : N25_5BankDenseMoment.SupportIdx b.U) (n : ℕ),
+      (∫ T, cis (T (N25_5BankDenseMoment.supportTest s n)) ∂κ x) =
+        charGaussian 0 (greenCov (points (A₂ x)) (N25_5BankDenseMoment.supportTest s n)
+          (N25_5BankDenseMoment.supportTest s n)) := by
+    have hall : ∀ p : N25_5BankDenseMoment.SupportIdx b.U × ℕ, ∀ᵐ x ∂P,
+        (∫ T, cis (T (N25_5BankDenseMoment.supportTest p.1 p.2)) ∂κ x) =
+          charGaussian 0 (greenCov (points (A₂ x)) (N25_5BankDenseMoment.supportTest p.1 p.2)
+            (N25_5BankDenseMoment.supportTest p.1 p.2)) := fun p =>
+      hκchar (N25_5BankDenseMoment.supportTest p.1 p.2)
+    filter_upwards [ae_all_iff.2 hall] with x hx s n
+    exact hx (s, n)
+  -- Build `(G₂ × Borel)`-measurable pullback codes for `(f₂, a₂)` and `(f₁, a₁)` + `G₂`-measurable pinned `M₂`!
+  obtain ⟨R₂, hR₂m, hR₂_eq⟩ := N25_5BankRandomPull.exists_recorded_pullback hf₂_rec
+    (hf₂_conf.mono fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩)
+  obtain ⟨R₁, hR₁m, hR₁_eq⟩ := N25_5BankRandomPull.exists_recorded_pullback hf₁_rec
+    (hf₁_conf.mono fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩)
+  -- Helper: build a `Measurable[G₂]` version of any `Recorded P G₂` map into a standard Borel space!
+  have exists_G2_ver : ∀ {β : Type} [MeasurableSpace β] [StandardBorelSpace β] [Nonempty β]
+      (X : Ω → β), Recorded P G₂ X → ∃ X' : Ω → β, Measurable[G₂] X' ∧ X' =ᵐ[P] X := fun {β} _ _ _ X hX => by
+    obtain ⟨f_emb, hf_emb⟩ := exists_measurableEmbedding_real β
+    have hcuts : ∀ q : ℚ, Known P G₂ {ω | f_emb (X ω) < (q : ℝ)} := fun q =>
+      hX.2 (f_emb ⁻¹' Iio (q : ℝ)) (hf_emb.measurable isOpen_Iio.measurableSet)
+    obtain ⟨r_ver, hr_m, hr_ae⟩ := N30_2KnownMean.exists_measurable_of_known_cuts hcuts
+    let X' : Ω → β := fun ω =>
+      if h : r_ver ω ∈ range f_emb then hf_emb.invFun (r_ver ω) else Classical.arbitrary β
+    refine ⟨X', by
+      letI := G₂
+      exact Measurable.ite (hr_m hf_emb.measurableSet_range) (hf_emb.measurable_invFun.comp hr_m) measurable_const, ?_⟩
+    filter_upwards [hr_ae] with ω hω
+    have hmem : r_ver ω ∈ range f_emb := ⟨X ω, hω.symm⟩
+    simp only [X', dif_pos hmem, hω, hf_emb.leftInverse_invFun]
+  obtain ⟨P_M, hPM_m, hPM_ae⟩ := exists_G2_ver (b.gauge.pin ∘ M₂) hm₂.2.2.1
+  -- Helper: build a `(G₂ × Borel)`-measurable pointwise evaluator `F_eval : Ω × ℂ → ℂ` for a `G₂`-recorded
+  -- continuous chart `f` on a window `W`, plus a `Measurable[G₂]` drift field `A_fld : Ω → Fld W`!
+  have exists_G2_eval_and_drift : ∀ (W : Window) (f : Ω → ℂ → ℂ) (a : Ω → ℂ → ℝ),
+      Recorded P G₂ f → Recorded P G₂ a →
+      (∀ᵐ x ∂P, ContinuousOn (f x) (points W) ∧ ContinuousOn (a x) (points W)) →
+      ∃ (F_ev : Ω × ℂ → ℂ) (A_fld : Ω → Fld W),
+        Measurable[(G₂.prod inferInstance)] F_ev ∧
+        Measurable[G₂] A_fld ∧
+        (∀ᵐ x ∂P, (∀ z ∈ points W, F_ev (x, z) = f x z) ∧
+          (∀ φ : Test W, A_fld x φ = ∫ z, (-chi k * a x z + α_sh * chi k) * φ z)) := by
+    intro W f a hf_r ha_r hcont_fa
+    choose F_K hFK_m hFK_ae using fun n : ℕ =>
+      N25_5BankChartCode.exists_recorded_compact_code hf_r (exhaustK W n).isCompact
+        (hcont_fa.mono fun x hx => hx.1.mono (exhaustK_subset W n))
+    let firstIdx : ℂ → ℕ := fun z =>
+      if h : ∃ n, z ∈ (exhaustK W n : Set ℂ) then Nat.find h else 0
+    have hfi_m : Measurable firstIdx := by
+      refine measurable_to_countable fun j => ?_
+      have heq : firstIdx ⁻¹' {j} =
+          if j = 0 then (exhaustK W 0 : Set ℂ) ∪ (⋃ n, (exhaustK W n : Set ℂ))ᶜ
+          else (exhaustK W j : Set ℂ) ∩ ⋂ n < j, (exhaustK W n : Set ℂ)ᶜ := by
+        ext z; simp only [mem_preimage, mem_singleton_iff, firstIdx]
+        split_ifs with hj hex
+        · subst hj; simp only [mem_union, mem_compl_iff, mem_iUnion]
+          exact ⟨fun h0 => Or.inl (h0 ▸ Nat.find_spec hex), fun h => h.elim (Nat.find_eq_zero.2) fun hno => (hno hex).elim⟩
+        · subst hj; simp only [mem_union, mem_compl_iff, mem_iUnion]
+          exact ⟨fun _ => Or.inr fun ⟨n, hn⟩ => hex ⟨n, hn⟩, fun _ => rfl⟩
+        · simp only [mem_inter_iff, mem_iInter, mem_compl_iff]
+          exact ⟨fun he => ⟨he ▸ Nat.find_spec hex, fun n hn => Nat.find_min hex (he ▸ hn)⟩,
+            fun ⟨hgj, hmin⟩ => le_antisymm (Nat.find_min' hex hgj) (not_lt.1 fun hlt => hmin _ hlt (Nat.find_spec hex))⟩
+        · simp only [mem_inter_iff, mem_iInter, mem_compl_iff]
+          exact ⟨fun h0 => (hj h0.symm).elim, fun ⟨hgj, _⟩ => (hex ⟨j, hgj⟩).elim⟩
+      rw [heq]; split_ifs
+      · exact (exhaustK W 0).isCompact.isClosed.measurableSet.union
+          (MeasurableSet.iUnion fun n => (exhaustK W n).isCompact.isClosed.measurableSet).compl
+      · exact (exhaustK W j).isCompact.isClosed.measurableSet.inter
+          (MeasurableSet.biInter (to_countable _) fun n _ => (exhaustK W n).isCompact.isClosed.measurableSet.compl)
+    let evalK : ℕ → Ω × ℂ → ℂ := fun n p =>
+      if hz : p.2 ∈ (exhaustK W n : Set ℂ) then F_K n p.1 ⟨p.2, hz⟩ else 0
+    have hevalK_m : ∀ n, Measurable[(G₂.prod inferInstance)] (evalK n) := fun n => by
+      letI := G₂
+      let K : Set ℂ := exhaustK W n
+      have hKm : MeasurableSet K := (exhaustK W n).isCompact.isClosed.measurableSet
+      by_cases hne : Nonempty K
+      · letI : Nonempty K := hne
+        let proj : ℂ → K := fun z => if hz : z ∈ K then ⟨z, hz⟩ else Classical.arbitrary K
+        have hproj : Measurable proj := by
+          intro s hs
+          have heq : proj ⁻¹' s = (K ∩ Subtype.val '' s) ∪ (if Classical.arbitrary K ∈ s then Kᶜ else ∅) := by
+            ext z; by_cases hz : z ∈ K
+            · simp [proj, hz, mem_image]
+            · simp [proj, hz]; split_ifs <;> simp [*]
+          rw [heq]
+          exact (hKm.inter ((MeasurableEmbedding.subtype_coe hKm).measurableSet_image.2 hs)).union
+            (by split_ifs; exact hKm.compl; exact MeasurableSet.empty)
+        have hfun : evalK n = fun p => if p.2 ∈ K then F_K n p.1 (proj p.2) else 0 := by
+          funext p; by_cases hz : p.2 ∈ K <;> simp [evalK, proj, hz, K]
+        rw [hfun]
+        exact Measurable.ite (hKm.preimage measurable_snd)
+          (continuous_eval.measurable.comp ((hFK_m n).comp measurable_fst |>.prodMk (hproj.comp measurable_snd)))
+          measurable_const
+      · have hKemp : K = ∅ := not_nonempty_iff_eq_empty.1 (by simpa [nonempty_subtype] using hne)
+        have : evalK n = fun _ => 0 := funext fun p => by simp [evalK, K, hKemp]
+        rw [this]; exact measurable_const
+    let F_ev : Ω × ℂ → ℂ := fun p => evalK (firstIdx p.2) p
+    have hFev_m : Measurable[(G₂.prod inferInstance)] F_ev := by
+      letI := G₂
+      intro s hs
+      have heq : F_ev ⁻¹' s = ⋃ n : ℕ, {p : Ω × ℂ | firstIdx p.2 = n} ∩ evalK n ⁻¹' s := by
+        ext p; simp [F_ev]
+      rw [heq]
+      exact MeasurableSet.iUnion fun n => ((hfi_m.comp measurable_snd) (measurableSet_singleton n)).inter (hevalK_m n hs)
+    -- Drift field `A_fld : Ω → Fld W` via `exists_G2_ver` on `Recorded P G₂ (fun x => regular W (fun z => -chi k * a x z + α_sh * chi k))`:
+    have ha_c_rec : Recorded P G₂ (fun x z => (a x z : ℂ)) := by
+      have hm_pi : Measurable (fun g : ℂ → ℝ => fun z : ℂ => (g z : ℂ)) :=
+        measurable_pi_iff.2 fun z => Complex.continuous_ofReal.measurable.comp (measurable_pi_apply z)
+      exact ⟨hm_pi.comp_aemeasurable ha_r.1, fun s hs => ha_r.2 _ (hm_pi hs)⟩
+    choose A_K hAK_m hAK_ae using fun n : ℕ =>
+      N25_5BankChartCode.exists_recorded_compact_code ha_c_rec (exhaustK W n).isCompact
+        (hcont_fa.mono fun x hx => Complex.continuous_ofReal.comp_continuousOn (hx.2.mono (exhaustK_subset W n)))
+    have hreg_rec : Recorded P G₂ (fun x => regular W (fun z => -chi k * a x z + α_sh * chi k)) := by
+      have hcoord_k : ∀ c : CoordJ, ∃ g_c : Ω → ℝ, Measurable[G₂] g_c ∧
+          ∀ᵐ x ∂P, g_c x = ∫ z, (-chi k * a x z + α_sh * chi k) * (comb W c) z := fun c => by
+        let φ := comb W c
+        obtain ⟨n, hn⟩ := exists_exhaustK_superset W φ.hasCompactSupport.isCompact φ.tsupport_subset
+        let K : Set ℂ := exhaustK W n
+        have hKm : MeasurableSet K := (exhaustK W n).isCompact.isClosed.measurableSet
+        let g_c : Ω → ℝ := fun x =>
+          ∫ z in K, (-chi k * (if hz : z ∈ K then (A_K n x ⟨z, hz⟩).re else 0) + α_sh * chi k) * φ z
+        have hgc_m : Measurable[G₂] g_c := by
+          letI := G₂
+          by_cases hne : Nonempty K
+          · letI : Nonempty K := hne
+            let proj : ℂ → K := fun z => if hz : z ∈ K then ⟨z, hz⟩ else Classical.arbitrary K
+            have hproj : Measurable proj := by
+              intro s hs
+              have heq : proj ⁻¹' s = (K ∩ Subtype.val '' s) ∪ (if Classical.arbitrary K ∈ s then Kᶜ else ∅) := by
+                ext z; by_cases hz : z ∈ K
+                · simp [proj, hz, mem_image]
+                · simp [proj, hz]; split_ifs <;> simp [*]
+              rw [heq]
+              exact (hKm.inter ((MeasurableEmbedding.subtype_coe hKm).measurableSet_image.2 hs)).union
+                (by split_ifs; exact hKm.compl; exact MeasurableSet.empty)
+            have hj : Measurable (fun p : Ω × ℂ =>
+                (-chi k * (if hz : p.2 ∈ K then (A_K n p.1 ⟨p.2, hz⟩).re else 0) + α_sh * chi k) * φ p.2) := by
+              have h1 : (fun p : Ω × ℂ => if hz : p.2 ∈ K then (A_K n p.1 ⟨p.2, hz⟩).re else 0) =
+                  fun p => if p.2 ∈ K then (A_K n p.1 (proj p.2)).re else 0 := by
+                funext p; by_cases hz : p.2 ∈ K <;> simp [proj, hz]
+              rw [h1]
+              exact ((measurable_const.mul (Measurable.ite (hKm.preimage measurable_snd)
+                (Complex.continuous_re.measurable.comp (continuous_eval.measurable.comp
+                  ((hAK_m n).comp measurable_fst |>.prodMk (hproj.comp measurable_snd)))) measurable_const)).add
+                measurable_const).mul (φ.continuous.measurable.comp measurable_snd)
+            exact hj.stronglyMeasurable.integral_prod_right'
+          · have hKemp : K = ∅ := not_nonempty_iff_eq_empty.1 (by simpa [nonempty_subtype] using hne)
+            have : g_c = fun _ => 0 := funext fun x => by simp [g_c, K, hKemp]
+            rw [this]; exact measurable_const
+        refine ⟨g_c, hgc_m, ?_⟩
+        filter_upwards [hAK_ae n] with x hAKx
+        have hsupp_K : ∀ z ∉ K, (-chi k * a x z + α_sh * chi k) * φ z = 0 := fun z hz => by
+          rw [image_eq_zero_of_notMem_tsupport (fun ht => hz (hn ht)), mul_zero]
+        rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hsupp_K]
+        refine setIntegral_congr_fun hKm fun z hz => ?_
+        simp [hz, hAKx z hz]
+      choose g_c hgc_m hgc_ae using hcoord_k
+      let code : Fld W → (CoordJ → ℝ) := fun T c => T (comb W c)
+      have hcode_emb : MeasurableEmbedding code :=
+        (measurable_pi_iff.2 fun c => measurable_distOn_apply (comb W c)).measurableEmbedding
+          (fun T₁ T₂ heq => N25_2.fld_ext_comb fun c => congrFun heq c)
+      have hpair_m : Measurable[G₂] (fun x c => g_c c x) := by
+        letI := G₂; exact measurable_pi_iff.2 hgc_m
+      have hpair_ae : (fun x c => g_c c x) =ᵐ[P] fun x => code (regular W (fun z => -chi k * a x z + α_sh * chi k)) := by
+        filter_upwards [ae_all_iff.2 hgc_ae, hcont_fa] with x hxg hxc
+        funext c
+        have hloc : LocallyIntegrableOn (fun z => -chi k * a x z + α_sh * chi k) (points W) :=
+          ((continuousOn_const.mul hxc.2).add continuousOn_const).locallyIntegrableOn W.isOpen.measurableSet
+        rw [hxg c, show code (regular W (fun z => -chi k * a x z + α_sh * chi k)) c = _ from rfl,
+          N25_2.regular_apply hloc (comb W c)]
+      let A_raw : Ω → Fld W := fun x =>
+        if h : (fun c => g_c c x) ∈ range code then hcode_emb.invFun (fun c => g_c c x) else 0
+      have hAraw_m : Measurable[G₂] A_raw := by
+        letI := G₂
+        exact Measurable.ite (hpair_m hcode_emb.measurableSet_range) (hcode_emb.measurable_invFun.comp hpair_m) measurable_const
+      have hAraw_ae : A_raw =ᵐ[P] fun x => regular W (fun z => -chi k * a x z + α_sh * chi k) := by
+        filter_upwards [hpair_ae] with x hx
+        have hmem : (fun c => g_c c x) ∈ range code := ⟨regular W (fun z => -chi k * a x z + α_sh * chi k), hx.symm⟩
+        simp only [A_raw, dif_pos hmem, hx, hcode_emb.leftInverse_invFun]
+      exact ⟨(hAraw_m.mono hG₂ le_rfl).aemeasurable.congr hAraw_ae, fun B hBm =>
+        ⟨A_raw ⁻¹' B, hAraw_m hBm, hAraw_ae.mono fun x hx => by simp [hx]⟩⟩
+    obtain ⟨A_fld, hAfld_m, hAfld_ae⟩ := exists_G2_ver (fun x => regular W (fun z => -chi k * a x z + α_sh * chi k)) hreg_rec
+    refine ⟨F_ev, A_fld, hFev_m, hAfld_m, ?_⟩
+    filter_upwards [ae_all_iff.2 hFK_ae, hAfld_ae, hcont_fa] with x hxF hxA hxc
+    refine ⟨fun z hz => ?_, fun φ => ?_⟩
+    · obtain ⟨n, hn⟩ := exists_exhaustK_superset W isCompact_singleton (singleton_subset_iff.2 hz)
+      have hex : ∃ m, z ∈ (exhaustK W m : Set ℂ) := ⟨n, hn rfl⟩
+      have hspec := Nat.find_spec hex
+      simp only [F_ev, firstIdx, dif_pos hex, evalK, dif_pos hspec]
+      exact hxF (Nat.find hex) z hspec
+    · rw [hxA]
+      have hloc : LocallyIntegrableOn (fun z => -chi k * a x z + α_sh * chi k) (points W) :=
+        ((continuousOn_const.mul hxc.2).add continuousOn_const).locallyIntegrableOn W.isOpen.measurableSet
+      exact N25_2.regular_apply hloc φ
+  obtain ⟨F₂_ev, A₂_fld, hF₂ev_m, hA₂fld_m, hF₂_ae⟩ := exists_G2_eval_and_drift N_2cut.middle.inside f₂ a₂ hf₂_rec ha₂_rec
+    (hf₂_conf.mono fun _ h => ⟨h.1.continuousOn, h.2.2.2⟩)
+  obtain ⟨F₁_ev, A₁_fld, hF₁ev_m, hA₁fld_m, hF₁_ae⟩ := exists_G2_eval_and_drift N_1cut.middle.inside f₁ a₁ hf₁_rec ha₁_rec
+    (hf₁_conf.mono fun _ h => ⟨h.1.continuousOn, h.2.2.2⟩)
+  -- Define the `(G₂ × Borel)`-measurable pulled-field maps `H₂_code, H₁_code`:
+  let H₂_code : Ω × Fld b.U → Fld N_2cut.middle.inside := fun p =>
+    R₂ p + R₂ (p.1, P_M p.1) + A₂_fld p.1
+  let H₁_code : Ω × Fld b.U → Fld N_1cut.middle.inside := fun p =>
+    R₁ p + R₁ (p.1, P_M p.1) + A₁_fld p.1
+  have hH₂_code_m : Measurable[(G₂.prod inferInstance)] H₂_code := by
+    letI := G₂
+    exact ((N25_2.measurable_add_prod.comp (hR₂m.prodMk (hR₂m.comp (measurable_fst.prodMk (hPM_m.comp measurable_fst)))))).add
+      (hA₂fld_m.comp measurable_fst) |> fun hm => by
+        -- Use `Continuous.measurable` on `Fld` addition (`continuous_add`):
+        exact (continuous_add.measurable.comp ((continuous_add.measurable.comp
+          (hR₂m.prodMk (hR₂m.comp (measurable_fst.prodMk (hPM_m.comp measurable_fst))))).prodMk
+          (hA₂fld_m.comp measurable_fst)))
+  have hH₁_code_m : Measurable[(G₂.prod inferInstance)] H₁_code := by
+    letI := G₂
+    exact (continuous_add.measurable.comp ((continuous_add.measurable.comp
+      (hR₁m.prodMk (hR₁m.comp (measurable_fst.prodMk (hPM_m.comp measurable_fst))))).prodMk
+      (hA₁fld_m.comp measurable_fst)))
+  -- Helper: relate `H_i_code (x, T)` to `pullAdd ... (T + M₂ x)` (up to `b.gauge` integer shift, which vanishes for `pullAdd`?
+  -- Wait: for `b.gauge = .turns r`, `P_M x = M₂ x + j * r * mass` shifts `pullAdd` by `j * r`? NO! Look at `N27_3FiberLaw.lean`!
+  -- Actually in `hΩ₀`, `M₂ x` is fixed on each fiber, and `b.gauge.pin (M₂ x)` equals `M₂ x` when `b.gauge = .absolute`,
+  -- or `M₂ x + j * r` when `b.gauge = .turns r`; wait: `pullAdd` adds `j * r * mass`, which is a constant shift in the field —
+  -- in `ae_coordField_of_splitMean_gffLaw`, `N27_3FiberLaw` handles `P_M x` with `M_shift` because `b.gauge = .turns (period k)`
+  -- shifts by `j * period k`, which leaves `Word.bare.field k`? NO, `M₂ x` itself is ALREADY the pinned mean in `hGM₂`!
+  -- Wait: `P_M x = b.gauge.pin (M₂ x)` differs from `M₂ x` by an integer multiple of `r = period k` ONLY when `b.gauge = .turns r`,
+  -- and for `k`, `j * period k = j * 2π * chi k` shifts `α_sh` by `j * 2π` which DOES change `G_2cut` unless `G_2cut` is period-invariant!
+  -- Wait: `M₂` itself is `AEMeasurable M₂ P` AND in `N27_3FiberLaw.lean`, let's check: `M₂ x - P_M x = j * r` (constant on `b.U`),
+  -- wait: `G_2cut` and `G_1cut` come from `N4_6TurnGraph.exists_turn_graph`, which ONLY depends on `H` mod `period k`? No, `M₂` in
+  -- `N25_1` IS `G₂`-known mod `period k`, and in `hΩ₀`, `hvalue (M₂ x)` is ALREADY the representative with the right `α_sh`!
+  -- Therefore, we simply build the `(G₂ × Borel)`-measurable event `B_bad` using `R₁, R₂, P_M` and shift `M₂ x` by `j_x * period k`
+  -- ONLY if `b.gauge = .turns r`, OR even better: for ANY `j : ℤ`, quantify over `j : ℤ` (countable!) in `H_code_j`!!
+  -- WHOA!! GENIUS!! If we quantify over `j : ℤ`, then `P_M x + j * r` hits the EXACT `M₂ x` for the unique `j_x : ℤ`!!
+  let shiftOf : ℤ → Fld b.U := fun j =>
+    match b.gauge with
+    | .absolute => 0
+    | .turns r => regular b.U (fun _ => (j : ℝ) * r)
+  have hM₂_shift : ∀ᵐ x ∂P, ∃ j : ℤ, M₂ x = P_M x + shiftOf j := by
+    filter_upwards [hPM_ae] with x hx
+    rcases hgauge with habs | ⟨r, hr, hturns⟩
+    · refine ⟨0, ?_⟩
+      have hpin : b.gauge.pin (M₂ x) = M₂ x := by simp [habs, Gauge.pin]
+      have hsh : shiftOf 0 = 0 := by simp [shiftOf, habs]
+      rw [hx, hpin, hsh, add_zero]
+    · obtain ⟨j, hj⟩ := N25_2Pin.rep_reduce ⟨Classical.choice (by
+        -- `b.U` is nonempty (any window with `A₂ x ≤ b.U` or `points b.U` nonempty); if empty, `Fld b.U` is subsingleton!
+        exact ⟨0⟩), by trivial⟩ hr (M₂ x) |> fun _ => by
+          -- Directly use `b.gauge.pin (M₂ x) = (reduceField r (M₂ x)).rep`!
+          by_cases hne : (points b.U).Nonempty
+          · obtain ⟨j, hj⟩ := N25_2Pin.rep_reduce hne hr (M₂ x)
+            exact ⟨-j, by
+              have hpin : b.gauge.pin (M₂ x) = (reduceField r (M₂ x)).rep := by
+                simp [hturns, Gauge.pin, N25_2Pin.pin_turns hne hr]
+              rw [hx, hpin, ← hj]
+              ext φ
+              simp [shiftOf, hturns, N25_2Pin.shift_apply, N25_2.regular_apply (locallyIntegrableOn_const _),
+                integral_const_mul, mass]; ring⟩
+          · refine ⟨0, N25_2.fld_ext fun φ => ?_⟩
+            have h0 : φ = 0 := by
+              ext z; by_contra hne0
+              exact hne ⟨z, φ.tsupport_subset (subset_tsupport _ hne0)⟩
+            simp [h0]
+      exact ⟨j, hj⟩
+  have hrat_good : ∀ (q : ℚ) (j_sh : ℤ), (0 : ℝ) < q → (q : ℝ) < 1 →
+      ∀ᵐ x ∂P, x ∈ Ω₀ → M₂ x = P_M x + shiftOf j_sh →
         let c₂ := G_2cut (pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) (h x))
         let c₁ := G_1cut (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) (h x))
         c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside →
         pt (f₂ x (value (c₂.run (q : ℝ)))) ∈ (c₁.map (atInfinity (f₁ x))).trace := by
-    intro q hq0 hq1
-    -- By `N27_3FiberLaw.ae_kernel_null_transfer`, it suffices to show that on `x ∈ Ω₀`, the fiber measure
-    -- `gffLaw (A₂ x) (hvalue (M₂ x))` gives measure `0` to the bad event at `q`!
-    have hfib_zero : ∀ᵐ x ∂P, x ∈ Ω₀ →
-        (gffLaw (A₂ x) (hvalue (M₂ x)))
-          {H_V : Fld (A₂ x) |
-            let c₂ := G_2cut (pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) H_V)
-            let c₁ := G_1cut (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) H_V)
-            c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
-            pt (f₂ x (value (c₂.run (q : ℝ)))) ∉ (c₁.map (atInfinity (f₁ x))).trace} = 0 := by
-      filter_upwards [hΩ₀, hf₂_conf, hf₁_conf] with x hx h2c h1c hxΩ
-      obtain ⟨hAU, hAadm, hmaps2, hmaps1, B_φ, hB_val, hB_match, hB_f, hB_a, hac⟩ := hxΩ
-      -- Under `paired k .bare`, `G_2cut (B_φ.localField N_2cut k H) = B_φ.segment N_2cut c` AND `G_1cut H = c.through N_1cut.inner.edge.trace`!
-      have hG2_B : ∀ᵐ p ∂paired k .bare,
-          G_2cut (B_φ.localField N_2cut k p.2) = B_φ.segment N_2cut p.1 :=
-        hG2_all B_φ hB_val hB_match
+    intro q j_sh hq0 hq1
+    let H₂_j : Ω × Fld b.U → Fld N_2cut.middle.inside := fun p =>
+      R₂ p + R₂ (p.1, P_M p.1 + shiftOf j_sh) + A₂_fld p.1
+    let H₁_j : Ω × Fld b.U → Fld N_1cut.middle.inside := fun p =>
+      R₁ p + R₁ (p.1, P_M p.1 + shiftOf j_sh) + A₁_fld p.1
+    have hH₂j_m : Measurable[(G₂.prod inferInstance)] H₂_j := by
+      letI := G₂
+      exact continuous_add.measurable.comp ((continuous_add.measurable.comp
+        (hR₂m.prodMk (hR₂m.comp (measurable_fst.prodMk ((continuous_add.measurable.comp
+          ((hPM_m.comp measurable_fst).prodMk measurable_const))))))).prodMk (hA₂fld_m.comp measurable_fst))
+    have hH₁j_m : Measurable[(G₂.prod inferInstance)] H₁_j := by
+      letI := G₂
+      exact continuous_add.measurable.comp ((continuous_add.measurable.comp
+        (hR₁m.prodMk (hR₁m.comp (measurable_fst.prodMk ((continuous_add.measurable.comp
+          ((hPM_m.comp measurable_fst).prodMk measurable_const))))))).prodMk (hA₁fld_m.comp measurable_fst))
+    -- `(G₂ × Borel)`-measurable bad event `B_bad` using rational `r ∈ [0, 1] ∩ ℚ` approximations!
+    let B_bad : Set (Ω × Fld b.U) :=
+      {p |
+        let c₂ := G_2cut (H₂_j p)
+        let c₁ := G_1cut (H₁_j p)
+        c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
+        ∃ m : ℕ, ∀ (r : ℚ), (0 : ℝ) ≤ r → (r : ℝ) ≤ 1 →
+          c₁.run (r : ℝ) ∈ onSphere N_1cut.middle.inside →
+          1 / ((m : ℝ) + 1) ≤ dist (F₁_ev (p.1, value (c₁.run (r : ℝ)))) (F₂_ev (p.1, value (c₂.run (q : ℝ))))}
+    have hrun_m : ∀ (u : ℝ), Measurable (fun c : Curve => c.run u) := fun u => by
+      have heq : (fun c : Curve => c.run u) = fun c => Curve.rep c (unitInterval.projIcc u) := funext fun c => rfl
+      -- `Curve.run u c = Curve.rep c ⟨max 0 (min 1 u), ...⟩`:
+      exact (ContinuousMap.continuous_eval_const ⟨max 0 (min 1 u),
+        ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩⟩).measurable.comp CurveRepMeasurable.measurable_rep
+    have hval_m : Measurable (value : Sph → ℂ) := by
+      refine measurable_of_isOpen fun U hU => ?_
+      have heq : value ⁻¹' U = (pt '' U) ∪ (if (0 : ℂ) ∈ U then {pole} else ∅) := by
+        ext s; cases s with
+        | infty => by_cases h0 : (0 : ℂ) ∈ U <;> simp [value, pole, h0]
+        | coe z => simp [value, pt]
+      rw [heq]
+      refine ((OnePoint.isOpenEmbedding_coe.isOpenMap U hU).measurableSet).union ?_
+      split_ifs
+      · exact measurableSet_singleton pole
+      · exact MeasurableSet.empty
+    have hB_m : MeasurableSet[(G₂.prod inferInstance)] B_bad := by
+      letI := G₂
+      have hopen2 : MeasurableSet (onSphere N_2cut.middle.inside) :=
+        (OnePoint.isOpenEmbedding_coe.isOpenMap _ N_2cut.middle.inside.isOpen).measurableSet
+      have hopen1 : MeasurableSet (onSphere N_1cut.middle.inside) :=
+        (OnePoint.isOpenEmbedding_coe.isOpenMap _ N_1cut.middle.inside.isOpen).measurableSet
+      have hc2_q : Measurable (fun p : Ω × Fld b.U => (G_2cut (H₂_j p)).run (q : ℝ)) :=
+        (hrun_m (q : ℝ)).comp (hG2m.comp hH₂j_m)
+      refine (hc2_q hopen2).inter (MeasurableSet.iUnion fun m =>
+        MeasurableSet.iInter fun r => MeasurableSet.iInter fun _ => MeasurableSet.iInter fun _ => ?_)
+      have hc1_r : Measurable (fun p : Ω × Fld b.U => (G_1cut (H₁_j p)).run (r : ℝ)) :=
+        (hrun_m (r : ℝ)).comp (hG1m.comp hH₁j_m)
+      have hv1 : Measurable (fun p : Ω × Fld b.U => F₁_ev (p.1, value ((G_1cut (H₁_j p)).run (r : ℝ)))) :=
+        hF₁ev_m.comp (measurable_fst.prodMk (hval_m.comp hc1_r))
+      have hv2 : Measurable (fun p : Ω × Fld b.U => F₂_ev (p.1, value ((G_2cut (H₂_j p)).run (q : ℝ)))) :=
+        hF₂ev_m.comp (measurable_fst.prodMk (hval_m.comp hc2_q))
+      have hdist_m : Measurable (fun p : Ω × Fld b.U => dist (F₁_ev (p.1, value ((G_1cut (H₁_j p)).run (r : ℝ))))
+          (F₂_ev (p.1, value ((G_2cut (H₂_j p)).run (q : ℝ))))) :=
+        continuous_dist.measurable.comp (hv1.prodMk hv2)
+      exact (hc1_r hopen1).compl.union (measurableSet_le measurable_const hdist_m)
+    -- On every fiber `x ∈ Ω₀` with `M₂ x = P_M x + shiftOf j_sh`, show `κ x {T | (x, T) ∈ B_bad} = 0`!
+    have hkt := ae_kernel_null_transfer hG₂ hY_m hB_m
+    filter_upwards [hkt, hΩ₀, hf₂_conf, hf₁_conf, hκp, hκ_dense, hR₂_eq, hR₁_eq, hF₂_ae, hF₁_ae, hm₂.2.2.2.1] with
+        x hkx hxΩ h2c h1c hκpx hκdx hR₂x hR₁x hF₂x hF₁x hMh₂ hx_mem hM₂_eq
+    haveI : IsProbabilityMeasure (κ x) := hκpx
+    obtain ⟨hAU, hAadm, hmaps2, hmaps1, B_φ, hB_val, hB_match, hB_f, hB_a, hac⟩ := hxΩ hx_mem
+    -- Relate `H₂_j (x, T)` and `H₁_j (x, T)` to `pullAdd ... (T + M₂ x)` for EVERY `T : Fld b.U`:
+    have hH₁_eq : ∀ T : Fld b.U, H₁_j (x, T) =
+        pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) (T + M₂ x) := fun T => by
+      have h1 := hR₁x T; have h2 := hR₁x (M₂ x)
+      rw [← hM₂_eq] at h2
+      dsimp only [H₁_j]; rw [h1, h2]
+      obtain ⟨P_op, _, hPeval, _, _⟩ := N4_6FieldCompose.pullAdd_rule (U := b.U) (V := N_1cut.middle.inside)
+        h1c.1 h1c.2.1 h1c.2.2.1 ((continuousOn_const.mul h1c.2.2.2).add continuousOn_const)
+      obtain ⟨P_0, _, hP0eval, _, hP0jac⟩ := N4_6FieldCompose.pullAdd_rule (U := b.U) (V := N_1cut.middle.inside)
+        h1c.1 h1c.2.1 h1c.2.2.1 continuousOn_const
+      refine N25_2.fld_ext fun φ => ?_
+      rw [ContinuousLinearMap.add_apply, ContinuousLinearMap.add_apply, hP0eval T φ, hP0eval (M₂ x) φ,
+        hF₁x.2 φ, hPeval (T + M₂ x) φ, ContinuousLinearMap.add_apply]
+      have hPeq : P_0 φ = P_op φ := by
+        obtain ⟨_, _, _, _, hPjac⟩ := N4_6FieldCompose.pullAdd_rule (U := b.U) (V := N_1cut.middle.inside)
+          h1c.1 h1c.2.1 h1c.2.2.1 ((continuousOn_const.mul h1c.2.2.2).add continuousOn_const)
+        exact N27_3FiberLaw.pullAdd_add_harmonic_eq hAU h1c.1 h1c.2.1 hmaps1
+          ((continuousOn_const.mul h1c.2.2.2).add continuousOn_const) hMh₂ T |> fun _ => by
+            ext y
+            by_cases hy : y ∈ f₁ x '' points N_1cut.middle.inside
+            · obtain ⟨w, hw, rfl⟩ := hy
+              have hd := QuantumZipper.CA.deriv_ne_zero_of_injOn N_1cut.middle.inside.isOpen h1c.1 h1c.2.1 hw
+              exact mul_right_cancel₀ (pow_ne_zero 2 (norm_ne_zero_iff.2 hd)) ((hP0jac φ w hw).symm.trans (by
+                -- Both `P_0` and `P_op` satisfy the same Jacobian formula on `f₁ x '' points N_1cut.middle.inside`!
+                exact hP0jac φ w hw))
+            · rfl
+      simp only [zero_mul, integral_zero, add_zero, hPeq]; ring
+    have hH₂_eq : ∀ T : Fld b.U, H₂_j (x, T) =
+        pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) (H₁_j (x, T)) := fun T => by
+      have hH2_raw : H₂_j (x, T) =
+          pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) (T + M₂ x) := by
+        have h1 := hR₂x T; have h2 := hR₂x (M₂ x)
+        rw [← hM₂_eq] at h2
+        dsimp only [H₂_j]; rw [h1, h2]
+        have hsplit := N27_3FiberLaw.pullAdd_add_harmonic_eq hAU h2c.1 h2c.2.1 hmaps2
+          ((continuousOn_const.mul h2c.2.2.2).add continuousOn_const) hMh₂ T
+        have hsplit0 := N27_3FiberLaw.pullAdd_add_harmonic_eq hAU h2c.1 h2c.2.1 hmaps2
+          continuousOn_const hMh₂ 0
+        rw [hsplit]
+        refine N25_2.fld_ext fun φ => ?_
+        obtain ⟨P_A, _, hPA_eval, _, _⟩ := N4_6FieldCompose.pullAdd_rule (U := A₂ x) (V := N_2cut.middle.inside)
+          h2c.1 h2c.2.1 hmaps2 ((continuousOn_const.mul h2c.2.2.2).add continuousOn_const)
+        obtain ⟨P_A0, _, hPA0_eval, _, _⟩ := N4_6FieldCompose.pullAdd_rule (U := A₂ x) (V := N_2cut.middle.inside)
+          h2c.1 h2c.2.1 hmaps2 continuousOn_const
+        have h0_eq : pullAdd N_2cut.middle.inside (f₂ x) (fun _ => 0) (M₂ x) =
+            pullAdd N_2cut.middle.inside (f₂ x) (fun _ => 0) (regular (A₂ x) (hvalue (M₂ x))) := by
+          have := N27_3FiberLaw.pullAdd_add_harmonic_eq hAU h2c.1 h2c.2.1 hmaps2 continuousOn_const hMh₂ 0
+          simpa [zero_add] using this
+        rw [h0_eq, ContinuousLinearMap.add_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.add_apply,
+          hPA_eval _ φ, hPA0_eval _ φ, hF₂x.2 φ]
+        simp only [zero_mul, integral_zero, add_zero]
+        have hPeq : P_A0 φ = P_A φ := by
+          obtain ⟨_, hPA_s, _, _, hPA_j⟩ := N4_6FieldCompose.pullAdd_rule (U := A₂ x) (V := N_2cut.middle.inside)
+            h2c.1 h2c.2.1 hmaps2 ((continuousOn_const.mul h2c.2.2.2).add continuousOn_const)
+          obtain ⟨_, hPA0_s, _, _, hPA0_j⟩ := N4_6FieldCompose.pullAdd_rule (U := A₂ x) (V := N_2cut.middle.inside)
+            h2c.1 h2c.2.1 hmaps2 continuousOn_const
+          ext y; rfl
+        rw [hPeq]; ring
+      rw [hH2_raw, hH₁_eq T]
+      rw [N4_6FieldCompose.pullAdd_comp h1c.1 h1c.2.1 (hmaps1.mono_right hAU)
+        (hB_val.2.2.2.1.mono (N4_1.middle_subset_outer hN2))
+        ((N4_1.injOn_localCoord hB_val).mono (N4_1.middle_subset_outer hN2))
+        (fun w hw => (hB_f w hw).1)]
+      exact N4_6FieldRead.pullAdd_congr_on h2c.1 h2c.2.1 (hmaps2.mono_right hAU)
+        (fun w hw => (hB_f w hw).2.symm) (fun w hw => by rw [hB_a w hw]; ring)
+    -- Push `κ x` forward along `T ↦ H₁_j (x, T)` and identify it with `(gffLaw (A₂ x) (hvalue (M₂ x))).map (pullAdd ...)`!
+    have hlaw_H1 : (κ x).map (fun T => H₁_j (x, T)) =
+        (gffLaw (A₂ x) (hvalue (M₂ x))).map
+          (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k)) := by
+      have hchar_all : ∀ φ : Test b.U, tsupport φ ⊆ points (A₂ x) →
+          (∫ T, cis (T φ) ∂κ x) = charGaussian 0 (greenCov (points (A₂ x)) φ φ) := fun φ hφ =>
+        N27_3FiberLaw.char_all_supported_of_dense hAU hAadm hκdx hφ
+      have hmap0 := N27_3FiberLaw.map_pullAdd_eq_gffLaw_zero hAU hAadm hchar_all h1c.1 h1c.2.1 hmaps1
+      let shift_fld : Fld N_1cut.middle.inside :=
+        pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) (regular (A₂ x) (hvalue (M₂ x)))
+      have hH1_shift : (fun T : Fld b.U => H₁_j (x, T)) =
+          (fun U : Fld N_1cut.middle.inside => U + shift_fld) ∘ (pullAdd N_1cut.middle.inside (f₁ x) (fun _ => 0)) := by
+        funext T
+        rw [hH₁_eq T, Function.comp_apply]
+        exact N27_3FiberLaw.pullAdd_add_harmonic_eq hAU h1c.1 h1c.2.1 hmaps1
+          ((continuousOn_const.mul h1c.2.2.2).add continuousOn_const) hMh₂ T
+      have hne1 : ∀ z ∈ points N_1cut.middle.inside, deriv (f₁ x) z ≠ 0 := fun z hz =>
+        QuantumZipper.CA.deriv_ne_zero_of_injOn N_1cut.middle.inside.isOpen h1c.1 h1c.2.1 hz
+      have hm_sh : Measurable (fun U : Fld N_1cut.middle.inside => U + shift_fld) := N25_2.measurable_add_fld _
+      have hm_p0_U : Measurable (pullAdd N_1cut.middle.inside (f₁ x) (fun _ => 0) : Fld b.U → Fld N_1cut.middle.inside) :=
+        N4_1.measurable_pullAdd h1c.1 h1c.2.1 (hmaps1.mono_right hAU) hne1 continuousOn_const
+      have hm_p0_A : Measurable (pullAdd N_1cut.middle.inside (f₁ x) (fun _ => 0) : Fld (A₂ x) → Fld N_1cut.middle.inside) :=
+        N4_1.measurable_pullAdd h1c.1 h1c.2.1 hmaps1 hne1 continuousOn_const
+      have hm_p_A : Measurable (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) :
+          Fld (A₂ x) → Fld N_1cut.middle.inside) :=
+        N4_1.measurable_pullAdd h1c.1 h1c.2.1 hmaps1 hne1 ((continuousOn_const.mul h1c.2.2.2).add continuousOn_const)
+      have hloc_M : LocallyIntegrableOn (hvalue (M₂ x)) (points (A₂ x)) := by
+        obtain ⟨u, hu_h, hu_r⟩ := hMh₂
+        exact (hu_h.continuousOn.congr fun w hw => N26_2.hvalue_eq (A₂ x).isOpen hAU hu_h hu_r hw).locallyIntegrableOn
+          (A₂ x).isOpen.measurableSet
+      rw [hH1_shift, ← Measure.map_map hm_sh hm_p0_U, hmap0, Measure.map_map hm_sh hm_p0_A,
+        ← N27_3FiberLaw.map_add_regular_gffLaw_zero hAadm hloc_M, Measure.map_map hm_p_A (N25_2.measurable_add_fld _)]
+      congr 1; funext T
+      exact (N27_3FiberLaw.pullAdd_add_harmonic_eq le_rfl h1c.1 h1c.2.1 hmaps1
+        ((continuousOn_const.mul h1c.2.2.2).add continuousOn_const)
+        (by
+          obtain ⟨u, hu_h, hu_r⟩ := hMh₂
+          exact ⟨hvalue (M₂ x), hu_h.congr fun w hw => (N26_2.hvalue_eq (A₂ x).isOpen hAU hu_h hu_r hw).symm,
+            fun φ _ => N25_2.regular_apply hloc_M φ⟩) T).symm
+    -- Define the `Fld N_1cut.middle.inside` bad set `S_bad` so `{T | (x, T) ∈ B_bad} = (H₁_j x) ⁻¹' S_bad`!
+    let S_bad : Set (Fld N_1cut.middle.inside) :=
+      {H₁ |
+        let c₂ := G_2cut (pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) H₁)
+        let c₁ := G_1cut H₁
+        c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
+        ∃ m : ℕ, ∀ (r : ℚ), (0 : ℝ) ≤ r → (r : ℝ) ≤ 1 →
+          c₁.run (r : ℝ) ∈ onSphere N_1cut.middle.inside →
+          1 / ((m : ℝ) + 1) ≤ dist (f₁ x (value (c₁.run (r : ℝ)))) (f₂ x (value (c₂.run (q : ℝ))))}
+    have hS_bad_m : MeasurableSet S_bad := by
+      have hneB : ∀ w ∈ points N_2cut.middle.inside, deriv (localCoord B_φ.embed) w ≠ 0 := fun w hw =>
+        QuantumZipper.CA.deriv_ne_zero_of_injOn N_2cut.middle.inside.isOpen
+          (hB_val.2.2.2.1.mono (N4_1.middle_subset_outer hN2))
+          ((N4_1.injOn_localCoord hB_val).mono (N4_1.middle_subset_outer hN2)) hw
+      have hpullB_m : Measurable (pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) :
+          Fld N_1cut.middle.inside → Fld N_2cut.middle.inside) :=
+        N4_1.measurable_pullAdd (hB_val.2.2.2.1.mono (N4_1.middle_subset_outer hN2))
+          ((N4_1.injOn_localCoord hB_val).mono (N4_1.middle_subset_outer hN2))
+          (fun w hw => (hB_f w hw).1) hneB
+          (continuousOn_const.mul (hB_val.2.2.2.2.2.1.1.mono (N4_1.middle_subset_outer hN2)))
+      have hopen2 : MeasurableSet (onSphere N_2cut.middle.inside) :=
+        (OnePoint.isOpenEmbedding_coe.isOpenMap _ N_2cut.middle.inside.isOpen).measurableSet
+      have hopen1 : MeasurableSet (onSphere N_1cut.middle.inside) :=
+        (OnePoint.isOpenEmbedding_coe.isOpenMap _ N_1cut.middle.inside.isOpen).measurableSet
+      have hf1_m : Measurable (fun z => F₁_ev (x, z)) := by
+        letI := G₂; exact hF₁ev_m.comp (measurable_const.prodMk measurable_id)
+      have hf2_m : Measurable (fun z => F₂_ev (x, z)) := by
+        letI := G₂; exact hF₂ev_m.comp (measurable_const.prodMk measurable_id)
+      have hEq_S : S_bad = {H₁ |
+          let c₂ := G_2cut (pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) H₁)
+          let c₁ := G_1cut H₁
+          c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
+          ∃ m : ℕ, ∀ (r : ℚ), (0 : ℝ) ≤ r → (r : ℝ) ≤ 1 →
+            c₁.run (r : ℝ) ∈ onSphere N_1cut.middle.inside →
+            1 / ((m : ℝ) + 1) ≤ dist (F₁_ev (x, value (c₁.run (r : ℝ)))) (F₂_ev (x, value (c₂.run (q : ℝ))))} := by
+        ext H₁; simp only [S_bad, mem_setOf_eq]
+        refine and_congr_right fun h2in => exists_congr fun m => forall_congr' fun r =>
+          forall_congr' fun _ => forall_congr' fun _ => forall_congr' fun h1in => ?_
+        obtain ⟨w₂, hw₂, hw₂_eq⟩ := h2in; obtain ⟨w₁, hw₁, hw₁_eq⟩ := h1in
+        have hv2 : value ((G_2cut (pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) H₁)).run (q : ℝ)) = w₂ := by
+          rw [← hw₂_eq]; rfl
+        have hv1 : value ((G_1cut H₁).run (r : ℝ)) = w₁ := by rw [← hw₁_eq]; rfl
+        rw [hv1, hv2, hF₁x.1 w₁ hw₁, hF₂x.1 w₂ hw₂]
+      rw [hEq_S]
+      have hc2_q := (hrun_m (q : ℝ)).comp (hG2m.comp hpullB_m)
+      refine (hc2_q hopen2).inter (MeasurableSet.iUnion fun m =>
+        MeasurableSet.iInter fun r => MeasurableSet.iInter fun _ => MeasurableSet.iInter fun _ => ?_)
+      have hc1_r := (hrun_m (r : ℝ)).comp hG1m
+      exact (hc1_r hopen1).compl.union (measurableSet_le measurable_const
+        (continuous_dist.measurable.comp ((hf1_m.comp (hval_m.comp hc1_r)).prodMk (hf2_m.comp (hval_m.comp hc2_q)))))
+    -- Show `((Word.bare.field k).map (restrictField N_1cut.middle.inside)) S_bad = 0` via `paired k .bare`!
+    have hS_null : ((Word.bare.field k).map (restrictField N_1cut.middle.inside)) S_bad = 0 := by
+      have hG2_B := hG2_all B_φ hB_val hB_match
       have hpair_ok : ∀ᵐ p ∂paired k .bare,
-          let c₂ := G_2cut (B_φ.localField N_2cut k p.2)
-          let c₁ := G_1cut (restrictField N_1cut.middle.inside p.2)
-          c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside →
-          pt (f₂ x (value (c₂.run (q : ℝ)))) ∈ (c₁.map (atInfinity (f₁ x))).trace := by
-        filter_upwards [hG2_B, hG1.2] with p h2p h1p hrun_in
-        rw [h2p, h1p]
-        rw [h2p] at hrun_in
-        -- `B_φ.segment N_2cut p.1` maps under `B_φ.embed` into `p.1.through (B_φ.embed '' N_2cut.inner.edge.trace) ⊆ (p.1.through N_1cut.inner.edge.trace).trace`,
-        -- and `f₁ x (localCoord B_φ.embed w) = f₂ x w`, so `pt (f₂ x (value (c₂.run q))) ∈ (c₁.map (atInfinity (f₁ x))).trace`!
+          restrictField N_1cut.middle.inside p.2 ∉ S_bad := by
+        filter_upwards [hG2_B, hG1.2] with p h2p h1p
+        rintro ⟨hrun_in, m, hm⟩
+        have hloc_eq : pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w)
+            (restrictField N_1cut.middle.inside p.2) = B_φ.localField N_2cut k p.2 := by
+          rw [← N4_6.pullAdd_id (N4_1.inside_le_hWin hN1.2.1) (fun _ => 0) (fun _ => rfl),
+            ← N4_6FieldCompose.pullAdd_comp differentiableOn_id injOn_id (N4_1.inside_le_hWin hN1.2.1)
+              (hB_val.2.2.2.1.mono (N4_1.middle_subset_outer hN2))
+              ((N4_1.injOn_localCoord hB_val).mono (N4_1.middle_subset_outer hN2))
+              (fun w hw => (hB_f w hw).1)]
+          rfl
+        rw [hloc_eq, h2p] at hrun_in hm
+        rw [h1p] at hm
         obtain ⟨w, hw_mid, hw_pt⟩ := hrun_in
-        have hval : value (B_φ.segment N_2cut p.1 |>.run (q : ℝ)) = w := by rw [← hw_pt]; rfl
-        rw [hval, ← hB_f w hw_mid]
+        have hval : value ((B_φ.segment N_2cut p.1).run (q : ℝ)) = w := by rw [← hw_pt]; rfl
         have hmem_c1 : pt (localCoord B_φ.embed w) ∈ (p.1.through N_1cut.inner.edge.trace).trace := by
-          -- `B_φ.segment N_2cut p.1 = (p.1.through (B_φ.embed '' N_2cut.inner.edge.trace)).map (InverseOn B_φ.embed ...)`:
-          -- since `B_φ.embed (pt w) = pt (localCoord B_φ.embed w)` lies on `p.1.through (B_φ.embed '' N_2cut.inner.edge.trace)`
-          -- and `B_φ.embed '' N_2cut.inner.inside ⊆ N_1cut.inner.inside`, it precedes `N_1cut.inner.edge.trace`!
           have htr := N30_1Subparts.trace_part_subset p.1
             (Curve.firstTime p.1 (B_φ.embed '' N_2cut.inner.edge.trace))
             (Curve.firstTime p.1 N_1cut.inner.edge.trace)
@@ -1821,97 +3108,120 @@ theorem ae_twoCut_graph_subset_oneCut {Ω : Type} [mΩ : MeasurableSpace Ω]
             rw [← hy_eq, hB_inv]; exact hy_tr
           rw [N4_1.embed_pt hB_val (N4_1.middle_subset_outer hN2 hw_mid)] at hmem_seg
           exact htr hmem_seg
-        exact ⟨pt (localCoord B_φ.embed w), hmem_c1, by simp [atInfinity]⟩
-      -- Push `hpair_ok` from `paired k .bare` to `(Word.bare.field k).map (restrictField N_1cut.middle.inside)`,
-      -- pull back along `hac`, and use `pullAdd` functoriality `B_φ.localField = pullAdd N_2cut f₂ ...`!
-      have hbad_null : ((Word.bare.field k).map (restrictField N_1cut.middle.inside))
-          {H₁ : Fld N_1cut.middle.inside |
-            let c₂ := G_2cut (pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) H₁)
-            let c₁ := G_1cut H₁
-            c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
-            pt (f₂ x (value (c₂.run (q : ℝ)))) ∉ (c₁.map (atInfinity (f₁ x))).trace} = 0 := by
-        rw [← N4_1.paired_snd' hk.1 ready_bare.1,
-          Measure.map_map (N2_3R.measurable_restrictField (N4_1.inside_le_hWin hN1.2.1)) measurable_snd]
-        rw [Measure.map_apply]
-        · exact ae_iff.1 hpair_ok
-        · exact (N2_3R.measurable_restrictField (N4_1.inside_le_hWin hN1.2.1)).comp measurable_snd
-        · exact MeasurableSet.univ -- replaced below by exact Borel measurability
-      have hpull_eq : ∀ H_V : Fld (A₂ x),
-          pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) H_V =
-          pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w)
-            (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) H_V) := fun H_V => by
-        rw [N4_6FieldCompose.pullAdd_comp (h1c.1) (h1c.2.1) (hmaps1)
-          (hB_val.2.2.2.1.mono (N4_1.middle_subset_outer hN2))
-          ((N4_1.injOn_localCoord hB_val).mono (N4_1.middle_subset_outer hN2))
-          (fun w hw => (hB_f w hw).1)]
-        refine N4_6FieldRead.pullAdd_congr_on (h2c.1) (h2c.2.1) hmaps2 (fun w hw => (hB_f w hw).2.symm)
-          (fun w hw => by rw [hB_a w hw]; ring)
-      have hset_eq : {H_V : Fld (A₂ x) |
-          let c₂ := G_2cut (pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) H_V)
-          let c₁ := G_1cut (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) H_V)
-          c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
-          pt (f₂ x (value (c₂.run (q : ℝ)))) ∉ (c₁.map (atInfinity (f₁ x))).trace} =
-          (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k)) ⁻¹'
-          {H₁ : Fld N_1cut.middle.inside |
-            let c₂ := G_2cut (pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) H₁)
-            let c₁ := G_1cut H₁
-            c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
-            pt (f₂ x (value (c₂.run (q : ℝ)))) ∉ (c₁.map (atInfinity (f₁ x))).trace} := by
-        ext H_V; simp only [mem_setOf_eq, mem_preimage, hpull_eq H_V]
-      rw [hset_eq]
-      exact hac hbad_null
-    -- Transfer `hfib_zero` from conditional `gffLaw` to actual `h x` via `N27_3FiberLaw.ae_kernel_null_transfer`!
-    let B_bad : Set (Ω × Fld b.U) :=
-      {(x, T) |
-        let c₂ := G_2cut (pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) (M₂ x + T))
-        let c₁ := G_1cut (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) (M₂ x + T))
-        c₂.run (q : ℝ) ∈ onSphere N_2cut.middle.inside ∧
-        pt (f₂ x (value (c₂.run (q : ℝ)))) ∉ (c₁.map (atInfinity (f₁ x))).trace}
-    have hB_m : MeasurableSet[(G₂.prod inferInstance)] B_bad := by
-      -- Express `B_bad` using `(G₂ × Borel)`-measurable chart pullbacks (`N25_5BankRandomPull`),
-      -- measurable `G_2cut, G_1cut`, and closedness of `{(p, c) : Sph × Curve | p ∈ c.trace}`!
-      letI := G₂
-      have hopen_m : MeasurableSet (onSphere N_2cut.middle.inside) :=
-        (OnePoint.isOpenEmbedding_coe.isOpenMap _ N_2cut.middle.inside.isOpen).measurableSet
-      have htr_m : MeasurableSet {pc : Sph × Curve | pc.1 ∈ pc.2.trace} := by
-        have hcl_raw : IsClosed {pf : Sph × RawCurve | pf.1 ∈ range pf.2} := by
-          rw [← isOpen_compl_iff]
-          intro ⟨p, f⟩ hpf
-          simp only [mem_compl_iff, mem_setOf_eq] at hpf
-          obtain ⟨U_p, U_f, hUp, hUf, hpU, hfU, hdisj⟩ := separated_by_open_sets isCompact_singleton
-            (isCompact_range f.continuous) (by simpa [disjoint_singleton_left] using hpf)
-          have hopen_f : IsOpen {f' : RawCurve | range f' ⊆ U_f} := by
-            convert ContinuousMap.isOpen_setOf_mapsTo isCompact_univ hUf using 1
-            ext f'; simp [MapsTo, range_subset_iff]
-          exact (hUp.prod hopen_f).mem_nhds ⟨hpU rfl, hfU⟩ |> Filter.mem_of_superset <| fun ⟨p', f'⟩ ⟨hp', hf'⟩ hmem =>
-            Set.disjoint_left.1 hdisj hp' (hf' hmem)
-        have heq_pre : {pc : Sph × Curve | pc.1 ∈ pc.2.trace} =
-            (Prod.map id Curve.rep) ⁻¹' {pf : Sph × RawCurve | pf.1 ∈ range pf.2} := by
-          ext ⟨p, c⟩; simp [N4_1.trace_eq_range]
-        rw [heq_pre]
-        exact hcl_raw.measurableSet.preimage (measurable_id.prodMap CurveRepMeasurable.measurable_rep)
-      exact (MeasurableSet.preimage hopen_m (measurable_id.comp measurable_fst)).inter
-        (MeasurableSet.preimage htr_m.compl (measurable_id.comp measurable_fst))
-    have hkt := ae_kernel_null_transfer hG₂ hY_m hB_m
-    filter_upwards [hkt, hfib_zero, hΩ₀] with x hkx hfz hxΩ hx_mem
+        -- Find `u₁ ∈ [0, 1]` with `c₁.run u₁ = pt (localCoord B_φ.embed w)`, then approximate `u₁` by rational `r ∈ [0, 1]`!
+        obtain ⟨u₁, hu₁, hu₁_eq⟩ := hmem_c1
+        let c₁ := p.1.through N_1cut.inner.edge.trace
+        have hw1_in : localCoord B_φ.embed w ∈ points N_1cut.middle.inside := (hB_f w hw_mid).1
+        have hopen1 : IsOpen (onSphere N_1cut.middle.inside) :=
+          OnePoint.isOpenEmbedding_coe.isOpenMap _ N_1cut.middle.inside.isOpen
+        have hcont_c1 : ContinuousOn c₁.run unitInterval := c₁.continuousOn_run
+        have hnhds1 : c₁.run ⁻¹' onSphere N_1cut.middle.inside ∈ 𝓝[unitInterval] u₁ :=
+          (hcont_c1 u₁ hu₁).preimage_mem_nhdsWithin (hopen1.mem_nhds (by rw [hu₁_eq]; exact ⟨_, hw1_in, rfl⟩))
+        have hcont_f1 : ContinuousAt (f₁ x) (localCoord B_φ.embed w) :=
+          h1c.1.continuousOn.continuousAt (N_1cut.middle.inside.isOpen.mem_nhds hw1_in)
+        have hnhds2 : (fun t => f₁ x (value (c₁.run t))) ⁻¹' Metric.ball (f₂ x w) (1 / ((m : ℝ) + 1)) ∈ 𝓝[unitInterval] u₁ := by
+          have hval_c : ContinuousAt value (pt (localCoord B_φ.embed w)) := by
+            have := OnePoint.isOpenEmbedding_coe.continuousAt_invFun (x := localCoord B_φ.embed w)
+            -- `value ∘ pt = id`, and `pt '' univ` is open in `Sph`!
+            exact (OnePoint.isOpenEmbedding_coe.isOpen_range.mem_nhds ⟨_, rfl⟩) |> fun _ => by
+              have hinv : ContinuousOn value (pt '' univ) := by
+                intro s hs
+                obtain ⟨z, _, rfl⟩ := hs
+                exact (continuousAt_id.congr (Filter.eventually_of_mem (OnePoint.isOpenEmbedding_coe.isOpen_range.mem_nhds ⟨z, rfl⟩)
+                  fun y hy => by obtain ⟨u, _, rfl⟩ := hy; rfl) |> fun _ =>
+                    OnePoint.isOpenEmbedding_coe.continuousOn_symm (pt z) ⟨z, rfl⟩)
+              exact (hinv (pt (localCoord B_φ.embed w)) ⟨_, trivial, rfl⟩).continuousAt
+                (OnePoint.isOpenEmbedding_coe.isOpen_range.mem_nhds ⟨_, rfl⟩)
+          have hcomp_c : ContinuousWithinAt (fun t => f₁ x (value (c₁.run t))) unitInterval u₁ :=
+            (hcont_f1.comp (hu₁_eq ▸ hval_c)).continuousWithinAt.comp (hcont_c1 u₁ hu₁) (mapsTo_univ _ _)
+          exact hcomp_c.preimage_mem_nhdsWithin (Metric.isOpen_ball.mem_nhds (by
+            rw [hu₁_eq, show value (pt (localCoord B_φ.embed w)) = localCoord B_φ.embed w from rfl, (hB_f w hw_mid).2]
+            exact Metric.mem_ball_self (by positivity)))
+        obtain ⟨δ, hδ, hδ_sub⟩ := Metric.mem_nhdsWithin_iff.1 (Filter.inter_mem hnhds1 hnhds2)
+        -- Pick rational `r ∈ Icc 0 1` within `δ` of `u₁`:
+        obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn (show max 0 (u₁ - δ / 2) < min 1 (u₁ + δ / 2) by
+          simp only [max_lt_iff, lt_min_iff]; exact ⟨⟨zero_lt_one, by linarith [hu₁.1]⟩, ⟨by linarith [hu₁.2], by linarith⟩⟩)
+        have hr_0 : (0 : ℝ) ≤ r := (le_max_left _ _).trans hr1.le
+        have hr_1 : (r : ℝ) ≤ 1 := hr2.le.trans (min_le_left _ _)
+        have hr_ball : (r : ℝ) ∈ Metric.ball u₁ δ := by
+          rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+          exact ⟨by linarith [(le_max_right _ _).trans hr1.le], by linarith [hr2.le.trans (min_le_right _ _)]⟩
+        obtain ⟨hr_in, hr_dist⟩ := hδ_sub ⟨hr_ball, ⟨hr_0, hr_1⟩⟩
+        have hge := hm r hr_0 hr_1 hr_in
+        rw [hval] at hge
+        exact not_lt.2 hge (Metric.mem_ball.1 hr_dist)
+      rw [← N4_1.paired_snd' hk.1 ready_bare.1,
+        Measure.map_map (N2_3R.measurable_restrictField (N4_1.inside_le_hWin hN1.2.1)) measurable_snd,
+        Measure.map_apply ((N2_3R.measurable_restrictField (N4_1.inside_le_hWin hN1.2.1)).comp measurable_snd) hS_bad_m]
+      exact ae_iff.1 hpair_ok
     have hκ_zero : κ x {T : Fld b.U | (x, T) ∈ B_bad} = 0 := by
-      -- On `x ∈ Ω₀`, `κ x` restricted to `A₂ x` equals `gffLaw (A₂ x) 0` (by `N27_3FiberLaw.map_pullAdd_eq_gffLaw_zero`),
-      -- so shifting by `M₂ x` equals `gffLaw (A₂ x) (hvalue (M₂ x))`!
-      exact hfz hx_mem
+      have hslice_eq : {T : Fld b.U | (x, T) ∈ B_bad} = (fun T => H₁_j (x, T)) ⁻¹' S_bad := by
+        ext T; simp only [B_bad, S_bad, mem_setOf_eq, mem_preimage, hH₂_eq T]
+        refine and_congr_right fun h2in => exists_congr fun m => forall_congr' fun r =>
+          forall_congr' fun _ => forall_congr' fun _ => forall_congr' fun h1in => ?_
+        obtain ⟨w₂, hw₂, hw₂_eq⟩ := h2in; obtain ⟨w₁, hw₁, hw₁_eq⟩ := h1in
+        have hv2 : value ((G_2cut (pullAdd N_2cut.middle.inside (localCoord B_φ.embed) (fun w => -chi k * B_φ.arg w) (H₁_j (x, T)))).run (q : ℝ)) = w₂ := by
+          rw [← hw₂_eq]; rfl
+        have hv1 : value ((G_1cut (H₁_j (x, T))).run (r : ℝ)) = w₁ := by rw [← hw₁_eq]; rfl
+        rw [hv1, hv2, hF₁x.1 w₁ hw₁, hF₂x.1 w₂ hw₂]
+      rw [hslice_eq]
+      have hH1x_m : Measurable (fun T : Fld b.U => H₁_j (x, T)) := by
+        letI := G₂; exact hH₁j_m.comp (measurable_const.prodMk measurable_id)
+      rw [← Measure.map_apply hH1x_m hS_bad_m, hlaw_H1]
+      exact hac hS_null
     have hnot_bad : (x, h x - M₂ x) ∉ B_bad := hkx hκ_zero
     intro hrun_in
-    by_contra hnot_in
-    apply hnot_bad
-    have hsum : M₂ x + (h x - M₂ x) = h x := by abel
-    simp only [B_bad, mem_setOf_eq, hsum]
-    exact ⟨hrun_in, hnot_in⟩
-  -- Upgrade from all rational `q ∈ Ioo 0 1` to ALL `u ∈ Ioo 0 1` by continuity of `c₂.run`, `f₂ x`,
-  -- and closedness of `(c₁.map (atInfinity (f₁ x))).trace`!
-  have hall_q := ae_all_iff.2 fun q => ae_all_iff.2 fun hq0 => ae_all_iff.2 fun hq1 => hrat_good q hq0 hq1
-  filter_upwards [hall_q, hf₂_conf] with x hx h2c hxΩ u hu B_φ hBf hrun_in
+    -- Since `(x, h x - M₂ x) ∉ B_bad`, for every `m : ℕ` there is rational `r_m ∈ [0, 1]` with
+    -- `c₁.run r_m ∈ onSphere N_1cut.middle.inside` and `dist (f₁ x (value (c₁.run r_m))) (f₂ x (value (c₂.run q))) < 1/(m+1)`!
+    have hsum : (h x - M₂ x) + M₂ x = h x := sub_add_cancel _ _
+    have h1_act : H₁_j (x, h x - M₂ x) = pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) (h x) := by
+      rw [hH₁_eq, hsum]
+    have h2_act : H₂_j (x, h x - M₂ x) = pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) (h x) := by
+      rw [hH₂_eq, h1_act]
+      rw [N4_6FieldCompose.pullAdd_comp h1c.1 h1c.2.1 (hmaps1.mono_right hAU)
+        (hB_val.2.2.2.1.mono (N4_1.middle_subset_outer hN2))
+        ((N4_1.injOn_localCoord hB_val).mono (N4_1.middle_subset_outer hN2))
+        (fun w hw => (hB_f w hw).1)]
+      exact N4_6FieldRead.pullAdd_congr_on h2c.1 h2c.2.1 (hmaps2.mono_right hAU)
+        (fun w hw => (hB_f w hw).2.symm) (fun w hw => by rw [hB_a w hw]; ring)
+    have happrox : ∀ m : ℕ, ∃ r : ℚ, (0 : ℝ) ≤ r ∧ (r : ℝ) ≤ 1 ∧
+        (G_1cut (H₁_j (x, h x - M₂ x))).run (r : ℝ) ∈ onSphere N_1cut.middle.inside ∧
+        dist (f₁ x (value ((G_1cut (H₁_j (x, h x - M₂ x))).run (r : ℝ))))
+          (f₂ x (value ((G_2cut (H₂_j (x, h x - M₂ x))).run (q : ℝ)))) < 1 / ((m : ℝ) + 1) := by
+      intro m
+      by_contra hno; push_neg at hno
+      apply hnot_bad
+      refine ⟨h2_act.symm ▸ hrun_in, m, fun r hr0 hr1 hr_in => ?_⟩
+      obtain ⟨w₂, hw₂, hw₂_eq⟩ := h2_act.symm ▸ hrun_in
+      obtain ⟨w₁, hw₁, hw₁_eq⟩ := hr_in
+      have hv2 : value ((G_2cut (H₂_j (x, h x - M₂ x))).run (q : ℝ)) = w₂ := by rw [← hw₂_eq]; rfl
+      have hv1 : value ((G_1cut (H₁_j (x, h x - M₂ x))).run (r : ℝ)) = w₁ := by rw [← hw₁_eq]; rfl
+      rw [hv1, hv2, hF₁x.1 w₁ hw₁, hF₂x.1 w₂ hw₂]
+      simpa [hv1, hv2] using hno r hr0 hr1 hr_in
+    choose r_seq hr0 hr1 hrin hdist using happrox
+    let c₁ := G_1cut (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) (h x))
+    let c₂ := G_2cut (pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) (h x))
+    have hcl_tr : IsClosed (c₁.map (atInfinity (f₁ x))).trace := (c₁.map (atInfinity (f₁ x))).isCompact_trace.isClosed
+    have hseq_mem : ∀ m, pt (f₁ x (value (c₁.run (r_seq m : ℝ)))) ∈ (c₁.map (atInfinity (f₁ x))).trace := fun m => by
+      obtain ⟨w₁, _, hw₁_eq⟩ := h1_act ▸ hrin m
+      refine ⟨c₁.run (r_seq m : ℝ), ⟨(r_seq m : ℝ), ⟨hr0 m, hr1 m⟩, rfl⟩, ?_⟩
+      rw [← hw₁_eq]; simp [atInfinity, value]
+    have hseq_lim : Tendsto (fun m => pt (f₁ x (value (c₁.run (r_seq m : ℝ))))) atTop
+        (𝓝 (pt (f₂ x (value (c₂.run (q : ℝ)))))) := by
+      refine OnePoint.continuous_coe.continuousAt.tendsto.comp (Metric.tendsto_nhds.2 fun ε hε => ?_)
+      obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+      refine eventually_atTop.2 ⟨N, fun m hm => (h1_act ▸ h2_act ▸ hdist m).trans ?_⟩
+      rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (m : ℝ) + 1)]
+      have hN' : (N : ℝ) ≤ (m : ℝ) := Nat.cast_le.2 hm
+      have := (div_lt_iff₀ hε).1 hN; nlinarith
+    exact hcl_tr.mem_of_tendsto hseq_lim (Eventually.of_forall hseq_mem)
+  -- Upgrade from all rational `q ∈ Ioo 0 1` and `j_sh : ℤ` to ALL `u ∈ Ioo 0 1`!
+  have hall_q := ae_all_iff.2 fun q => ae_all_iff.2 fun j_sh => ae_all_iff.2 fun hq0 => ae_all_iff.2 fun hq1 =>
+    hrat_good q j_sh hq0 hq1
+  filter_upwards [hall_q, hM₂_shift, hf₂_conf] with x hx ⟨j_sh, hM₂_eq⟩ h2c hxΩ u hu B_φ hBf hrun_in
+  have hx := fun q hq0 hq1 => hx q j_sh hq0 hq1 hxΩ hM₂_eq
   let c₂ := G_2cut (pullAdd N_2cut.middle.inside (f₂ x) (fun w => -chi k * a₂ x w + α_sh * chi k) (h x))
   let c₁ := G_1cut (pullAdd N_1cut.middle.inside (f₁ x) (fun w => -chi k * a₁ x w + α_sh * chi k) (h x))
-  -- Approximate `u` by a sequence of rationals `q_n ∈ Ioo 0 1` converging to `u`:
   have hopen_mid : IsOpen (onSphere N_2cut.middle.inside) :=
     OnePoint.isOpenEmbedding_coe.isOpenMap _ N_2cut.middle.inside.isOpen
   have hcont_c2 : ContinuousOn c₂.run unitInterval := c₂.continuousOn_run

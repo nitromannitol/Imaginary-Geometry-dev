@@ -2011,19 +2011,17 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
     have hcomp : Measurable fun h =>
         ({h' | h' ∈ G_full ∧ denseHPt (tipIdx z_tip n h) ∈ H \ B_of h'}.indicator
           (fun h' => ConformalImage.mapOut (B_of h') (denseHPt (tipIdx z_tip n h))) h) := by
-      refine measurable_of_measurable_on_compl_finite (s := ∅) (by simp) ?_ |> fun _ => ?_
-      · exact measurable_const
-      · -- Split over the countable range `m : ℕ` of `tipIdx z_tip n h`!
-        intro B hB
-        have heq : (fun h => ({h' | h' ∈ G_full ∧ denseHPt (tipIdx z_tip n h) ∈ H \ B_of h'}.indicator
-            (fun h' => ConformalImage.mapOut (B_of h') (denseHPt (tipIdx z_tip n h))) h)) ⁻¹' B =
-            ⋃ m : ℕ, (tipIdx z_tip n ⁻¹' {m}) ∩
-              ({h' | h' ∈ G_full ∧ denseHPt m ∈ H \ B_of h'}.indicator
-                (fun h' => ConformalImage.mapOut (B_of h') (denseHPt m))) ⁻¹' B := by
-          ext h; simp only [mem_preimage, mem_iUnion, mem_inter_iff, mem_singleton_iff]
-          exact ⟨fun hh => ⟨tipIdx z_tip n h, rfl, hh⟩, fun ⟨m, hm, hh⟩ => hm ▸ hh⟩
-        rw [heq]
-        exact MeasurableSet.iUnion fun m => (htipIdx_m z_tip hm n (measurableSet_singleton m)).inter (hmap_m (denseHPt m) hB)
+      -- Split over the countable range `m : ℕ` of `tipIdx z_tip n h`!
+      intro B hB
+      have heq : (fun h => ({h' | h' ∈ G_full ∧ denseHPt (tipIdx z_tip n h) ∈ H \ B_of h'}.indicator
+          (fun h' => ConformalImage.mapOut (B_of h') (denseHPt (tipIdx z_tip n h))) h)) ⁻¹' B =
+          ⋃ m : ℕ, (tipIdx z_tip n ⁻¹' {m}) ∩
+            ({h' | h' ∈ G_full ∧ denseHPt m ∈ H \ B_of h'}.indicator
+              (fun h' => ConformalImage.mapOut (B_of h') (denseHPt m))) ⁻¹' B := by
+        ext h; simp only [mem_preimage, mem_iUnion, mem_inter_iff, mem_singleton_iff]
+        exact ⟨fun hh => ⟨tipIdx z_tip n h, rfl, hh⟩, fun ⟨m, hm, hh⟩ => hm ▸ hh⟩
+      rw [heq]
+      exact MeasurableSet.iUnion fun m => (htipIdx_m z_tip hm n (measurableSet_singleton m)).inter (hmap_m (denseHPt m) hB)
     exact Complex.continuous_re.measurable.comp hcomp
   let uL_of : HField → ℝ := fun h => limUnder atTop fun n => uStep zTipL n h
   let uR_of : HField → ℝ := fun h => limUnder atTop fun n => uStep zTipR n h

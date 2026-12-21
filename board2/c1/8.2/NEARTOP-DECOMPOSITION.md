@@ -246,3 +246,13 @@ R1 is preferred: it is smaller and reusable. Neither route fits this board sessi
     - hword (N1's three word facts);
     - hread = a.e. reading Φ (N1) + measurable tolerance family + UpMatchTV + DownMatch.
   - Remaining analytic rows: 10, 11, 12 (all inside UpMatchTV via the lift Ψ) and 15-18 (inside DownMatch).
+- **Row 11 → PROVED-B (N8_2Mirror, new, S08-free). C1-Q82-MIRROR is resolved by existing Lib (route R1 was already there).**
+  - Ingredients:
+    - `N15_3.isStageLaw_swap` (IsStageLaw q w ν → IsStageLaw q w.swap (ν.map N1_1.reflStage); reflStage keeps life);
+    - `N2_3.isStageLaw_unique`;
+    - `N5_4.swap_ready`, `N5_4.cum_swap`, `N15_3.xR_swap`, `N5_2.eventually_cum_total`.
+  - Results:
+    - `stageLaw_swap : stageLaw q w.swap = (stageLaw q w).map reflStage`;
+    - `leftFiniteLife : ∀ q > 0, N8_2TV.LeftFiniteLife q`, via `N5_2.ae_finite_life_of_right_total` on w.swap.
+  - My 10:53Z search missed these: it looked for mirror/swap names of Stage and stageLaw, but the Lib names are reflStage and isStageLaw_swap.
+- Row 12 generic part: N8_2Iter.tvLe_chain (finite iteration of TV step bounds over chainLaw) and tvLe_chain_bounded.
