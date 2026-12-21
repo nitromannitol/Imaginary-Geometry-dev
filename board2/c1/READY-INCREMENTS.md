@@ -21,7 +21,7 @@ Newest status is in STATUS.md. Nothing here is integrated into main by C1, and t
 - After the build: results/status.tsv, axioms, gates, cleanup, commit/push of the verified subset, READY.
 
 ## C. 8.2 (lem:inwardshieldlimit) board drafts, uncompiled, staged for b-next-82 (8.2/stage-next.sh)
-- **Modules (25):** N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV N8_2Totals N8_2ReadMeas N8_2Match N8_2Iter N8_2Mirror N8_2Markov.
+- **Modules (26):** N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV N8_2Totals N8_2ReadMeas N8_2Match N8_2Iter N8_2Mirror N8_2Markov N8_2Hull.
 - **Audits:** AuditRoot82 (proposed S08 body against the frozen n8_2, with explicit premises), AuditN81Words, AuditN92.
 - **Import hygiene:** every staged module has an S07/S08/S09-free closure (8.2/tools/closure.py).
 - **Proposed body (n8_2_body_check_readingTV) premises:**

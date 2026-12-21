@@ -148,3 +148,15 @@ Counts: 33 drafts, 207 probe lines, 72 built S27-free imports.
 - G3 (e2 fresh, terminal index) follows from the decoded chordal segments. The e4 lift-limit lemma is the lead's reserved 27.5 draft exists_arg_limit_of_tendsto, used by provenance.
 
 **Part B**: unchanged (cap section bound inputs (a)/(b)).
+
+## Addendum 2026-12-21T11:18Z (board only, uncompiled until b65)
+New drafts (37 total; 246 probe lines; 80 built S27-free imports):
+- **N27_1ChartIdent**: (G2-id) in Lean, pure algebra on frozen definitions plus N21_3ExtLog. strength(lifted) = Seed.a. windowTerm − chartTerm∘F = −A·θ − b·log‖F‖ − σ·φ + c on any preconnected S where o.f lands in puncDisc. The lifts θ and φ exist canonically (exists_lifts_F). fromExit's field part rewritten accordingly.
+- **N27_1OpeningLift**: explicit sameBranch lifts for small nests (closed outer cap ⊆ closedBall 0 (3R)), o.f′(0) of argument a.w + π/2, and o.f maps H∖{z} into puncDisc.
+- **N27_1RayRead**: ray_read_eq assembles the ray-step read from usable + small nest + o.a = lifted word.
+- **N27_1CommonDecoder**: ae_decode_ray_step. The bare 4.6 opening graph G_N (the same G as the chordal RestartInt) decodes every tested ray read a.s., via tested.1, Launch41 (n4_1 clause 1) and the identity launch. One decoder per nest for both step types.
+Explicit family conditions now in use, choices rather than open mathematics:
+- small nests;
+- o.word has no marks in the outer flat;
+- o.word.ready (InteractingSLE ordered + threshold; single-mark lifted word with ρ > −2; to be proved);
+- o.model.valid N (= idLaunch_valid, given ready).

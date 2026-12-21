@@ -317,3 +317,26 @@ Every other row is PROVED-B or an exact N1 export.
   - `exists_abs_driver_le` (Spec/Exist/StagedLaw2Real.lean:64);
   - hcap monotonicity (`hcapHit_mono`, Spec/Sec7/Lemma71JRule.lean:49).
   - Lib 6.1 analogues to copy the structure from: N6_1Setup.girsanovSetup (tilt of an evolution of w, drift cut off at the local stop), N6_1Energy (energy identity), N6_1Ball (alive discs).
+
+## Row 18 (DownMatch C6, hull displacement O(δ)) — reduced to Leo's library (11:17Z)
+- New board module N8_2Hull.lean (uncompiled; imports only QuantumZipper.Proofs.Zipper.B5LocDet, so S07/S08/S09-free):
+  - sqrt_le_quarter;
+  - fwdHull_subset_small: driver in [-δ,δ] and 0 < t ≤ δ²/16 ⇒ hull ⊆ closedBall 0 (2δ), via QuantumZipper.CaraR.fwdHull_subset_closedBall (Lawler 4.12);
+  - norm_fwdMapInv_sub_small: under the same hypotheses with W 0 = 0, ‖f_t⁻¹ u − u‖ ≤ 8δ on ℍ, via QuantumZipper.B5.norm_fwdMapInv_sub_le (6M + 6√t).
+- Remaining for row 18: the boundary extension ("continuous extension at the boundary"). Lib N6_3Reg.regC / tendsto_regC already passes Leo's bound to the boundary chart uzChart by uniform limits, so the same limit argument applies. Not separately drafted.
+- Status: row 18 core = PROVED-B (pending compile), modulo the boundary-extension transfer.
+
+## Rows 15 and 16, traces (11:18Z)
+- Row 15 (C3, inverse strip charts converge):
+  - The core is published: Lib N8_2Kernel.kernel_uniform = Carathéodory (Leo QuantumZipper.CA.Kernel.caratheodory_kernel_theorem) + Pommerenke Cor 2.4 (named External IGBlueprint.External.Pommerenke.cor_2_4, already registered).
+  - Remaining instantiation, for the strip-chart domains in bounded disk coordinates of S_0:
+    - (15a) KernelConvergesTo (winding number; the Jordan boundaries can be parametrized uniformly close, matching off the shrinking top cap);
+    - (15b) UnifLocConn of the complements (injectivity of the limiting parametrization; replace a segment between first and last hits by a small arc);
+    - (15c) renormalization from the interior point to three accesses (converging marks have converging preimages).
+  - All three are geometric facts on the specific random domains, in probability. No further named ancestor.
+- Row 16 (C4, drop drifts until width δ, common Jacobi increments):
+  - Girsanov drop at cost O(δ): same Lib framework as row 10 (N6_1Gir.girsanov_energy). The energy is bounded because the other forces stay clear while the driver stays in [-δ,δ] for time ≤ δ²/16.
+  - Common Jacobi increments: node 2.1 (lem:chordalforces, IGBlueprint.n2_1) is strict.
+  - Remaining analysis: the e^{-(l+r+4)(s-s_n)} contraction from stationary entrance, dominated convergence, Gronwall.
+- Row 17 (C5): 8.1 word clause, audited input N8_2Prem.N81Words (N1 claims n8_1_strict).
+- Row 18 (C6): N8_2Hull (above).

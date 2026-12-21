@@ -238,3 +238,10 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.points_subset_of_within
 #print axioms IGBlueprint.Lib.N27_1.continuousOn_f_of_im
 #print axioms IGBlueprint.Lib.N27_1.ray_read_eq
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_of_equivalent
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_experiment
+#print axioms IGBlueprint.Lib.N27_1.ae_decoders_eq
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_model_of_launch41
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_of_tested
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_idLaunch
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_ray_step

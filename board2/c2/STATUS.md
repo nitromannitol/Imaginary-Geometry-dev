@@ -1142,3 +1142,9 @@ Next, L2a, the explicit aux lens chart:
 ## 2026-12-21T11:13Z — heartbeat (board only)
 - HEAD e6d187de. b64 still 3rd in lq (tail unchanged since 05:34Z).
 - New draft N27_1RayRead.lean: ray_read_eq assembles the ray-step read (G2-id, ray side) from frozen definitions + Lib + ChartIdent + OpeningLift. Totals: 36 drafts, 79 imports, 239 axiom lines; qualcheck clean. All still uncompiled until b65.
+
+## 2026-12-21T11:18Z — heartbeat (board only)
+- HEAD e6d187de. b64 still 3rd in lq: 9G available, 20G needed; ahead are the neon1 batch and the lead full build.
+- New draft N27_1CommonDecoder.lean: the uniform ray-step decoder (the 4.6 bare opening graph G_N decodes every tested ray read a.s.). The chain therefore has one decoder per nest on both step types. Totals: 37 drafts, 80 imports, 246 axiom lines; qualcheck clean.
+
+## 2026-12-21T11:18Z — DIGEST addendum written (four new drafts; explicit family conditions listed).

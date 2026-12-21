@@ -4648,7 +4648,7 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
             have h0 := htip_c.1.1.2.2.2.2.2
             have heq := htip_c.1.1.2.1 (Or.inl ⟨o_c.f w, h1, rfl⟩) (Or.inl ⟨0, Metric.mem_ball_self zero_lt_one, rfl⟩) (hp.trans h0.symm)
             have := OnePoint.coe_injective heq
-            exact absurd this (N27_3PersistenceComplete.opening_f_ne_zero hov hw.2)
+            exact absurd this (opening_f_ne_zero hov ⟨hw.2, Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1⟩)
         exact ((htip_c.1.1.2.2.2 (o_c.f w) h1 hne_p).continuousAt.comp
           ((hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1))).continuousAt)).add continuousAt_const |>.continuousWithinAt
       have hsub_off : g_c '' (Metric.ball (0 : ℂ) r_g ∩ H) ⊆ B_big \ ((a 0).earlier (q₀ : ℝ) ∪ (a 1).earlier (q₁ : ℝ)) := by
@@ -4677,7 +4677,7 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
           QuantumZipper.CA.isOpen_image_of_injOn (Metric.isOpen_ball.inter QuantumZipper.isOpen_H)
             (fun w' hw' => by
               have h1 := hof_H w' hw'.2
-              exact ((htip_c.1.1.2.2.2 (o_c.f w') h1 (htip_c.1.1.inv_ne_pole_of_ne_zero h1 (N27_3PersistenceComplete.opening_f_ne_zero hov hw'.2))).comp w'
+              exact ((htip_c.1.1.2.2.2 (o_c.f w') h1 (htip_c.1.1.inv_ne_pole_of_ne_zero h1 (opening_f_ne_zero hov ⟨hw'.2, Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw'.1⟩))).comp w'
                 (hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw'.1)))).add (differentiableAt_const _) |>.differentiableWithinAt)
             (fun w₁ hw₁ w₂ hw₂ h => by
               have := add_right_cancel h
@@ -4718,7 +4718,7 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
         have hof_lim : Tendsto o_c.f (𝓝[H] (t : ℂ)) (𝓝 (o_c.f (t : ℂ))) :=
           (hof_diff.continuousOn.continuousAt (Metric.isOpen_ball.mem_nhds ht_ball)).tendsto.mono_left nhdsWithin_le_nhds
         obtain ⟨y, hy_tr, hy_lim⟩ := htip_c.1.1.tendsto_inv_boundary_of_norm_one
-          (N29_1.opening_f_norm_one_on_real hov ht_ball) hof_lim
+          (opening_f_norm_one_on_real hov ht_ball) hof_lim
         refine ⟨y + z idx, fun hyU2 => ?_, hy_lim.add tendsto_const_nhds⟩
         have hnot := ((connectedComponentIn_subset _ _).trans diff_subset) hyU2
         fin_cases idx
@@ -4746,7 +4746,7 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
     -- Apply `exists_reflected_launch_of_slitBall` cleanly!
     have hg_diff : DifferentiableOn ℂ g_c (Metric.ball (0 : ℂ) r_g ∩ H) := fun w hw =>
       ((htip_c.1.1.2.2.2 (o_c.f w) (hof_H w hw.2) (htip_c.1.1.inv_ne_pole_of_ne_zero (hof_H w hw.2)
-        (N27_3PersistenceComplete.opening_f_ne_zero hov hw.2))).comp w
+        (opening_f_ne_zero hov ⟨hw.2, Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1⟩))).comp w
         (hof_diff.differentiableAt (Metric.isOpen_ball.mem_nhds
           (Metric.ball_subset_ball ((min_le_right _ _).trans (by linarith [hov.2.1])) hw.1)))).add
         (differentiableAt_const _) |>.differentiableWithinAt
@@ -5052,54 +5052,85 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
     -- Choose rational horseshoe box `(l_box, r_box, ε, h_top)` containing both `N₀.middle.inside + gx` and `N₁.middle.inside + gy`!
     let N₀ := mkFlared (c₀, m_0, h_0, ρ_0, R_0, S_0)
     let N₁ := mkFlared (c₁, m_1, h_1, ρ_1, R_1, S_1)
-    have hN₀_bdd := N4_1.bounded_inside hN₀_v.2.1
-    have hN₁_bdd := N4_1.bounded_inside hN₁_v.2.1
+    have hR0_pos : 0 < (R_0 : ℝ) := by linarith [hN₀_v.2.2.2.1.1, hN₀_v.2.2.2.1.2.1]
+    have hR1_pos : 0 < (R_1 : ℝ) := by linarith [hN₁_v.2.2.2.1.1, hN₁_v.2.2.2.1.2.1]
+    have hflat0 : |(c₀ : ℝ)| + (R_0 : ℝ) < (r₁_q : ℝ) := by
+      have hsub := hN₀_fl
+      have h1 : (c₀ : ℝ) - (R_0 : ℝ) > -(r₁_q : ℝ) := by
+        have := hsub ⟨by linarith [hN₀_v.2.2.2.2.1], by linarith [hN₀_v.2.2.2.2.2.1]⟩
+        linarith [this.1]
+      have h2 : (c₀ : ℝ) + (R_0 : ℝ) < (r₁_q : ℝ) := by
+        have := hsub ⟨by linarith [hN₀_v.2.2.2.2.1], by linarith [hN₀_v.2.2.2.2.2.1]⟩
+        linarith [this.2]
+      rw [abs_lt] at *
+      have : |(c₀ : ℝ)| < (r₁_q : ℝ) - (R_0 : ℝ) := abs_lt.2 ⟨by linarith, by linarith⟩
+      linarith
+    have hflat1 : |(c₁ : ℝ)| + (R_1 : ℝ) < (r₁_q : ℝ) := by
+      have hsub := hN₁_fl
+      have h1 : (c₁ : ℝ) - (R_1 : ℝ) > -(r₁_q : ℝ) := by
+        have := hsub ⟨by linarith [hN₁_v.2.2.2.2.1], by linarith [hN₁_v.2.2.2.2.2.1]⟩
+        linarith [this.1]
+      have h2 : (c₁ : ℝ) + (R_1 : ℝ) < (r₁_q : ℝ) := by
+        have := hsub ⟨by linarith [hN₁_v.2.2.2.2.1], by linarith [hN₁_v.2.2.2.2.2.1]⟩
+        linarith [this.2]
+      have : |(c₁ : ℝ)| < (r₁_q : ℝ) - (R_1 : ℝ) := abs_lt.2 ⟨by linarith, by linarith⟩
+      linarith
+    obtain ⟨hN₀_bdd, hN₀_im⟩ := flaredNest_middle_bounded_and_im_gt hm0_nn hh0_p hR0_pos hflat0
+    obtain ⟨hN₁_bdd, hN₁_im⟩ := flaredNest_middle_bounded_and_im_gt hm1_nn hh1_p hR1_pos hflat1
     obtain ⟨M_box, hM_box⟩ := (hN₀_bdd.union hN₁_bdd).subset_closedBall (0 : ℂ)
     obtain ⟨B_q, hBq⟩ := exists_rat_gt (max (|M_box| + 4) 4)
-    obtain ⟨ε_q, hεq0, hεq1⟩ := exists_rat_btwn (show (0 : ℝ) < min (r₁_q / 2 : ℝ) (min (h_0 / 2 : ℝ) (h_1 / 2 : ℝ)) by
-      exact lt_min (by positivity) (lt_min (half_pos hh0_p) (half_pos hh1_p)))
+    let δ_im0 := (h_0 : ℝ) * ((r₁_q : ℝ) - (|(c₀ : ℝ)| + (R_0 : ℝ))) / ((m_0 : ℝ) * (R_0 : ℝ) + (h_0 : ℝ))
+    let δ_im1 := (h_1 : ℝ) * ((r₁_q : ℝ) - (|(c₁ : ℝ)| + (R_1 : ℝ))) / ((m_1 : ℝ) * (R_1 : ℝ) + (h_1 : ℝ))
+    have hδ_im0 : 0 < δ_im0 := div_pos (mul_pos hh0_p (sub_pos.2 hflat0)) (by positivity)
+    have hδ_im1 : 0 < δ_im1 := div_pos (mul_pos hh1_p (sub_pos.2 hflat1)) (by positivity)
+    obtain ⟨ε_q, hεq0, hεq1⟩ := exists_rat_btwn (show (0 : ℝ) < min (r₁_q / 2 : ℝ) (min δ_im0 δ_im1) by
+      exact lt_min (by positivity) (lt_min hδ_im0 hδ_im1))
     let T_e : ActivePrm := ((m₀, m₁), (q₀, q₁), ((cx, cy), rq), (ax, ay), t_rot, e_side, (j₀_e, j₁_e),
       (r₁_q, -B_q, B_q, ε_q, B_q), ((c₀, m_0, h_0, ρ_0, R_0, S_0), (c₁, m_1, h_1, ρ_1, R_1, S_1)))
     have hN₀_eq : mkFlared T_e.2.2.2.2.2.2.2.2.1 = N₀ := rfl
     have hN₁_eq : mkFlared T_e.2.2.2.2.2.2.2.2.2 = N₁ := rfl
     have hmaps₀_hs : MapsTo (fun w : ℂ => w + (gx : ℂ)) (points N₀.middle.inside)
         (horseshoeSet gx gy (r₁_q : ℝ) (-B_q : ℝ) (B_q : ℝ) (ε_q : ℝ) (B_q : ℝ)) := fun w hw => by
+      have hw' : w ∈ points (N4_6FlaredNest.flaredNest (c₀ : ℝ) (m_0 : ℝ) (h_0 : ℝ) (ρ_0 : ℝ) (R_0 : ℝ) (S_0 : ℝ) hm0_nn hh0_p).middle.inside := by
+        simpa [N₀, mkFlared, hm0_nn, hh0_p] using hw
       by_cases hball : ‖w‖ < (r₁_q : ℝ)
-      · left; left; exact ⟨by simpa using (N4_1.inside_le_hWin hN₀_v.2.1) hw,
+      · left; left; exact ⟨by simpa using (N4_1.inside_le_hWin hN₀_v.2.1) hw',
           by simpa [Metric.mem_ball, dist_eq_norm] using hball⟩
       · right
-        have hwm : ‖w‖ ≤ M_box := by simpa [Metric.mem_closedBall, dist_zero_right] using hM_box (Or.inl hw)
+        have hwm : ‖w‖ ≤ M_box := by simpa [Metric.mem_closedBall, dist_zero_right] using hM_box (Or.inl hw')
         have hre_le : |(w + (gx : ℂ)).re| < (B_q : ℝ) := by
           have : |w.re| ≤ ‖w‖ := Complex.abs_re_le_norm w
           have hgx_le : |gx| ≤ 1 := by dsimp [gx]; split_ifs <;> norm_num
-          have : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
+          have hBq_gt : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
           rw [Complex.add_re, Complex.ofReal_re, abs_lt]; constructor <;> linarith [abs_le.1 this, abs_le.1 hgx_le, le_abs_self M_box]
         have him_gt : (ε_q : ℝ) < (w + (gx : ℂ)).im := by
-          have := N4_6FlaredNest.im_gt_of_norm_ge hN₀_v hw (not_lt.1 hball)
-          simpa using lt_of_lt_of_le (hεq1.trans_le ((min_le_right _ _).trans (min_le_left _ _))) this
+          have hge := hN₀_im w hw' (not_lt.1 hball)
+          simpa using lt_of_lt_of_le (hεq1.trans_le ((min_le_right _ _).trans (min_le_left _ _))) hge
         have him_lt : (w + (gx : ℂ)).im < (B_q : ℝ) := by
           have : |w.im| ≤ ‖w‖ := Complex.abs_im_le_norm w
-          have : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
+          have hBq_gt : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
           simpa using lt_of_le_of_lt ((le_abs_self w.im).trans (this.trans hwm)) (by linarith [le_abs_self M_box])
         exact ⟨⟨(abs_lt.1 hre_le).1, (abs_lt.1 hre_le).2⟩, ⟨him_gt, him_lt⟩⟩
     have hmaps₁_hs : MapsTo (fun w : ℂ => w + (gy : ℂ)) (points N₁.middle.inside)
         (horseshoeSet gx gy (r₁_q : ℝ) (-B_q : ℝ) (B_q : ℝ) (ε_q : ℝ) (B_q : ℝ)) := fun w hw => by
+      have hw' : w ∈ points (N4_6FlaredNest.flaredNest (c₁ : ℝ) (m_1 : ℝ) (h_1 : ℝ) (ρ_1 : ℝ) (R_1 : ℝ) (S_1 : ℝ) hm1_nn hh1_p).middle.inside := by
+        simpa [N₁, mkFlared, hm1_nn, hh1_p] using hw
       by_cases hball : ‖w‖ < (r₁_q : ℝ)
-      · left; right; exact ⟨by simpa using (N4_1.inside_le_hWin hN₁_v.2.1) hw,
+      · left; right; exact ⟨by simpa using (N4_1.inside_le_hWin hN₁_v.2.1) hw',
           by simpa [Metric.mem_ball, dist_eq_norm] using hball⟩
       · right
-        have hwm : ‖w‖ ≤ M_box := by simpa [Metric.mem_closedBall, dist_zero_right] using hM_box (Or.inr hw)
+        have hwm : ‖w‖ ≤ M_box := by simpa [Metric.mem_closedBall, dist_zero_right] using hM_box (Or.inr hw')
         have hre_le : |(w + (gy : ℂ)).re| < (B_q : ℝ) := by
           have : |w.re| ≤ ‖w‖ := Complex.abs_re_le_norm w
           have hgy_le : |gy| ≤ 1 := by dsimp [gy]; split_ifs <;> norm_num
-          have : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
+          have hBq_gt : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
           rw [Complex.add_re, Complex.ofReal_re, abs_lt]; constructor <;> linarith [abs_le.1 this, abs_le.1 hgy_le, le_abs_self M_box]
         have him_gt : (ε_q : ℝ) < (w + (gy : ℂ)).im := by
-          have := N4_6FlaredNest.im_gt_of_norm_ge hN₁_v hw (not_lt.1 hball)
-          simpa using lt_of_lt_of_le (hεq1.trans_le ((min_le_right _ _).trans (min_le_right _ _))) this
+          have hge := hN₁_im w hw' (not_lt.1 hball)
+          simpa using lt_of_lt_of_le (hεq1.trans_le ((min_le_right _ _).trans (min_le_right _ _))) hge
         have him_lt : (w + (gy : ℂ)).im < (B_q : ℝ) := by
           have : |w.im| ≤ ‖w‖ := Complex.abs_im_le_norm w
-          have : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
+          have hBq_gt : (B_q : ℝ) > |M_box| + 4 := lt_of_le_of_lt (le_max_left _ _) hBq
           simpa using lt_of_le_of_lt ((le_abs_self w.im).trans (this.trans hwm)) (by linarith [le_abs_self M_box])
         exact ⟨⟨(abs_lt.1 hre_le).1, (abs_lt.1 hre_le).2⟩, ⟨him_gt, him_lt⟩⟩
     have hact_T := hact T_e hrb hBU ha_B hr₁_pos (by norm_num [r₁_q]) hεq0
@@ -5116,12 +5147,15 @@ theorem ae_firstAt_rule_of_hyps {Ω : Type} [mΩ : MeasurableSpace Ω]
     -- `corridor_matched_of_bounded_bank_limits`, then identify the physical curves with `(c₀, c₁)` and push forward
     -- via `exists_gateChart_on_ball_in_H` + `gateChart_carries_of_reparam` + `gateChart_carries_rule`!
     let A₂ := Schedule.outside b.U z (γ x) (cappedTwoCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x))
-    have hA₂_adm : ZBAdmissible A₂ :=
-      N27_3FiberLaw.zbAdmissible_of_geometricTo_subset (hreg₀.2.2.1 m₀) (hq₀s.le.trans (hss'.le.trans hm₀.le))
-        (by exact (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).1)
+    have hA₂_green : Greenian A₂ :=
+      greenian_of_subset_translate_outside (hreg₀.2.2.1 m₀) ⟨a_pt, ((connectedComponentIn_subset _ _).trans (fun _ h => ⟨hBU h.1, h.2⟩)) ha_U₂⟩
+        (fun w hw => ⟨w - z 0, by
+          have h1 := (cappedTwoCut_outside_le_oneCut b.U z m₀ m₁ (q₀ : ℝ) (q₁ : ℝ) (γ x)).1 hw
+          exact fun hm => h1.2 ⟨h1.1, subset_closure (mem_iUnion.2 ⟨0, by simpa using hm⟩)⟩, by ring⟩)
+    have hA₂_adm : ZBAdmissible A₂ := hA₂_green.2
     let C_e := mkHorseshoeCorridor gx gy (r₁_q : ℝ) (-B_q : ℝ) (B_q : ℝ) (ε_q : ℝ) (B_q : ℝ) (f_act T_e x) (a_act T_e x)
     have hCe_fits : C_e.fits A₂ :=
-      mkHorseshoeCorridor_fits (LQGMetric.greenian_of_zbAdmissible hA₂_adm)
+      mkHorseshoeCorridor_fits hA₂_green
         (by cases e_side <;> norm_num [gx, gy]) hr₁_pos hεq0
         (hεq1.trans_le ((min_le_left _ _).trans (by norm_num [r₁_q])))
         (hεq1.trans_le ((min_le_left _ _).trans (by linarith [le_max_right (|M_box| + 4) 4, hBq])))

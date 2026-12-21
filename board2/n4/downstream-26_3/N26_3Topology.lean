@@ -134,7 +134,7 @@ theorem scDomain_imp_thickBoundary {U : Window} (hU : U ≠ ⊤)
   have hCompl_ne : (onSphere U)ᶜ.Nonempty := ⟨pole, fun ⟨_, _, h⟩ => OnePoint.coe_ne_infty _ h⟩
   have hCompl_conn : IsConnected (onSphere U)ᶜ := by
     refine ⟨hCompl_ne, ?_⟩
-    rw [isPreconnected_iff_subset_of_fully_disjoint_closed]
+    rw [isPreconnected_iff_subset_of_fully_disjoint_closed hCompl_closed]
     intro K₁ K₂ hK₁ hK₂ hsub hdisj
     -- If both `(onSphere U)ᶜ ∩ K₁` and `(onSphere U)ᶜ ∩ K₂` were nonempty, separate them in compact Hausdorff `Sph`.
     by_contra hboth
@@ -150,10 +150,8 @@ theorem scDomain_imp_thickBoundary {U : Window} (hU : U ≠ ⊤)
     have hF₂_ne : F₂.Nonempty := by
       obtain ⟨x, hxC, hxnot⟩ := Set.not_subset.1 hnot1
       exact ⟨x, hxC, (hsub hxC).resolve_left hxnot⟩
-    have hF_disj : Disjoint F₁ F₂ := by
-      rw [Set.disjoint_left]
-      intro x hx1 hx2
-      exact Set.subset_empty_iff.1 hdisj ▸ (show x ∈ (onSphere U)ᶜ ∩ (K₁ ∩ K₂) from ⟨hx1.1, hx1.2, hx2.2⟩)
+    have hF_disj : Disjoint F₁ F₂ :=
+      hdisj.mono inter_subset_right inter_subset_right
     obtain ⟨W₁, W₂, hW₁, hW₂, hF₁W₁, hF₂W₂, hWdisj⟩ := normal_separation hF₁_cl hF₂_cl hF_disj
     -- The complement `L := (W₁ ∪ W₂)ᶜ` is a compact subset of `onSphere U`.
     let L : Set Sph := (W₁ ∪ W₂)ᶜ

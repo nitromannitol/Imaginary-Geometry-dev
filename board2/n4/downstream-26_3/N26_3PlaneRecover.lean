@@ -1175,7 +1175,9 @@ theorem recovers_plane {Ω : Type} [MeasurableSpace Ω] {b : Background} {k : �
         have hEq_id : (fun g : WPField p.r => (reduceField p.r (restrictField ⊤ g.rep)).rep) = fun g => g.rep := by
           funext g
           have hr_top : restrictField ⊤ g.rep = g.rep := by
-            ext φ; rw [N2_3R.restrictField_apply le_rfl, N2_3R.asTest_eq le_rfl]; rfl
+            ext φ
+            rw [N2_3R.restrictField_apply le_rfl, N2_3R.asTest_eq le_rfl]
+            congr 1; ext z; simp [N2_3R.incl, TestFunction.monoCLM_apply]
           rw [hr_top, (N21_2.rep_spec_window hr_pos N21_2.mass_entrancePlaneAnchor g).1]
         rw [hEq_id]; exact hrep_m
       have hmem_law : ∀ᵐ f_fld ∂b.law, f_fld (unitTest ⊤) ∈ Ico 0 p.r := by

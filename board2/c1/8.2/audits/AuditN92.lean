@@ -11,6 +11,7 @@ import IGBlueprint.Lib.N8_2Match
 import IGBlueprint.Lib.N8_2Iter
 import IGBlueprint.Lib.N8_2Mirror
 import IGBlueprint.Lib.N8_2Markov
+import IGBlueprint.Lib.N8_2Hull
 -- C1 audit: the unfolded Lib premise N92 is exactly the frozen n9_2 (CapPower, approaches unfolded).
 open IGBlueprint
 example (k : ℝ) (hk : ordinary k) : Lib.N8_2Cap.N92 k := n9_2 k hk
@@ -57,3 +58,5 @@ example (k : ℝ) (h : Lib.N8_2Cap.N92 k) :
 #print axioms Lib.N8_2Markov.map_step_of_given
 #print axioms Lib.N8_2Markov.map_stop_step
 #print axioms Lib.N8_2Markov.map_iterate_of_given
+#print axioms Lib.N8_2Hull.fwdHull_subset_small
+#print axioms Lib.N8_2Hull.norm_fwdMapInv_sub_small
