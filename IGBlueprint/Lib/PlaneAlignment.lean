@@ -1,3 +1,4 @@
+import IGBlueprint.Lib.N29_1OpeningBase
 import IGBlueprint.RayFamilies
 import IGBlueprint.Lib.PlaneFieldChart
 
@@ -33,8 +34,6 @@ theorem lifted_addIndex_succ (e : PlaneRay) (ρ : ℝ) (i : ℤ) :
 
 variable (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
 
-/-- The opening of the turned word, with the same target, radius and anchor. -/
-abbrev before : Opening := ⟨CircleWord.reciprocal w v ρ, z, R, x⟩
 abbrev after : Opening := ⟨CircleWord.reciprocal (w - 2 * π) (v - 2 * π) ρ, z, R, x⟩
 
 theorem poleImage_turn : (after w v ρ z R x).poleImage = (before w v ρ z R x).poleImage := by
@@ -404,12 +403,6 @@ variable (w v ρ : ℝ) (z : ℂ) (R x : ℝ)
 theorem mem_of_points_hCap {r : ℝ} {u : ℂ} (hu : u ∈ points (hCap r)) : 0 < u.im ∧ ‖u‖ < r := by
   have h : u ∈ halfDisk r := interior_subset hu
   exact ⟨h.1, by simpa using h.2⟩
-
-theorem sub_star_ne (hz : 0 < z.im) {u : ℂ} (hu : 0 < u.im) : u - star z ≠ 0 := by
-  intro h
-  have := congrArg Complex.im h
-  simp at this
-  linarith
 
 theorem opening_chart (hR : 0 < R) (hz : 8 * R < z.im) :
     DifferentiableOn ℂ (before w v ρ z R x).f (points (hCap (2 * R))) ∧
