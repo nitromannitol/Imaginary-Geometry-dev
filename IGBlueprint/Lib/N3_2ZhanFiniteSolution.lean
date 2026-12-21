@@ -14,11 +14,11 @@ namespace IGBlueprint.Lib.N3_2
 with a positive ordinary Bessel reference, the intermediate evolution
 exists throughout every finite interval. The clipping is never active,
 by comparison and exponential separation of the two force points. -/
-theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
-    (hT : 0≤T) (hx : 0<x) (hd : 0<d) {B Z : ℝ→ℝ} (hB : Continuous B) (hB0 : B 0=0)
-    (hZ : ContinuousOn Z (Icc 0 T)) (hZpos : ∀ t∈Icc (0:ℝ) T,0<Z t) (hZ0 : Z 0=x)
-    (hZeq : ∀ t∈Icc (0:ℝ) T,Z t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/Z s) :
-    ∃ X D : ℝ→ℝ,ContinuousOn X (Icc 0 T) ∧ ContinuousOn D (Icc 0 T) ∧
+theorem exists_intermediate_finite_solution_of_lower_reference {k ρ T x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
+    (hT : 0≤T) (hx : 0<x) (hd : 0<d) {B Z : ℝ → ℝ} (hB : Continuous B) (hB0 : B 0=0)
+    (hZ : ContinuousOn Z (Icc 0 T)) (hZpos : ∀ t∈Icc (0:ℝ) T,0<Z t) (hZ0 : Z 0≤x)
+    (hZeq : ∀ t∈Icc (0:ℝ) T,Z t=Z 0-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/Z s) :
+    ∃ X D : ℝ → ℝ,ContinuousOn X (Icc 0 T) ∧ ContinuousOn D (Icc 0 T) ∧
       (∀ t∈Icc (0:ℝ) T,0<X t ∧ 0<D t) ∧
       (∀ t∈Icc (0:ℝ) T,X t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/X s-intermediateJ k ρ (X s) (X s+D s)) ∧
       (∀ t∈Icc (0:ℝ) T,D t=d+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s))) := by
@@ -42,7 +42,7 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
   have hε : 0<ε := lt_min (by linarith) (by linarith)
   have hεm : ε<m := (min_le_left _ _).trans_lt (by linarith)
   have hεδ : ε<δ := (min_le_right _ _).trans_lt (by linarith)
-  have hmx : m≤x := by simpa only [hZ0] using hmZ 0 ⟨le_rfl,hT⟩
+  have hmx : m≤x := (hmZ 0 ⟨le_rfl,hT⟩).trans hZ0
   have hδd : δ≤d := by
     dsimp [δ]
     exact mul_le_of_le_one_right hd.le (Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (show 0≤2/m^2 by positivity)) hT))
@@ -51,7 +51,7 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
   obtain ⟨⟨L,hLip⟩,⟨A,hA⟩⟩ := intermediateClippedDrift_lipschitz_bounded hk hk4 hρ hε
     (hεm.le.trans (hmx.trans hM.le)) (hεδ.le.trans (hδd.trans hN.le))
   let F := intermediateGapDrift k ρ ∘ intermediateClip ε M N
-  let w : ℝ→ℝ×ℝ := fun t=>(-Real.sqrt k*B t,0)
+  let w : ℝ → ℝ × ℝ := fun t=>(-Real.sqrt k*B t,0)
   have hw : Continuous w := (continuous_const.mul hB).prodMk continuous_const
   obtain ⟨S,hSc,hSeq⟩ := exists_vector_lipSol (f:=F) (w:=w) hLip hA hw hT (x,d)
   let X := fun t=>(S t).1
@@ -61,10 +61,10 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
   have hS0 : S 0=(x,d) := by rw [hSeq 0 ⟨le_rfl,hT⟩,intervalIntegral.integral_same]; simp [w,hB0]
   have hX0 : X 0=x := congrArg Prod.fst hS0
   have hD0 : D 0=d := congrArg Prod.snd hS0
-  let Cset : Set (ℝ×ℝ) := Icc ε M×ˢIcc ε N
+  let Cset : Set (ℝ × ℝ) := Icc ε M ×ˢ Icc ε N
   have hclosed : IsClosed Cset := isClosed_Icc.prod isClosed_Icc
   have hS0mem : S 0∈interior Cset := by
-    rw [hS0,show Cset=Icc ε M×ˢIcc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
+    rw [hS0,show Cset=Icc ε M ×ˢ Icc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
     exact ⟨⟨hεm.trans_le hmx,hM⟩,⟨hεδ.trans_le hδd,hN⟩⟩
   have hprefix {t : ℝ} (ht : t∈Icc (0:ℝ) T) (hS : MapsTo S (Icc 0 t) Cset) :
       (∀ s∈Icc (0:ℝ) t,0<X s ∧ 0<D s) ∧
@@ -108,8 +108,8 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
       (continuousOn_const.div (hZ.mono hsub) (fun u hu=>(hZpos u (hsub hu)).ne')).intervalIntegrable_of_Icc ht.1
     have hcmp := intermediate_gap_comparison hk hk4 hρ (hX.mono hsub) (hZ.mono hsub)
       (fun u hu=>⟨(hpos u hu).1,by linarith [(hpos u hu).2]⟩) (fun u hu=>hZpos u (hsub hu))
-      (by rw [hX0,hZ0]) hzint (hgc.intervalIntegrable_of_Icc ht.1)
-      (by simpa only [hX0] using hxe) (by simpa only [hZ0] using fun u hu=>hZeq u (hsub hu))
+      (by rw [hX0]; exact hZ0) hzint (hgc.intervalIntegrable_of_Icc ht.1)
+      (by simpa only [hX0] using hxe) (fun u hu=>hZeq u (hsub hu))
     have hxm (u : ℝ) (hu : u∈Icc (0:ℝ) t) : m≤X u := (hmZ u (hsub hu)).trans (hcmp u hu)
     have hdup := intermediate_gap_difference_upper ht.1 (hX.mono hsub) (hD.mono hsub)
       (fun u hu=>(hpos u hu).1) (fun u hu=>(hpos u hu).2.le) (by simpa only [hD0] using hde)
@@ -137,7 +137,7 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
     have hi := intervalIntegral.integral_mono_on (μ:=volume) ht.1 (hgc.intervalIntegrable_of_Icc ht.1) (continuous_const.intervalIntegrable _ _) hbound
     rw [intervalIntegral.integral_const,sub_zero,smul_eq_mul] at hi
     change S t∈interior Cset
-    rw [show Cset=Icc ε M×ˢIcc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
+    rw [show Cset=Icc ε M ×ˢ Icc ε N from rfl,interior_prod_eq,interior_Icc,interior_Icc]
     refine ⟨⟨hεm.trans_le (hxm t ⟨ht.1,le_rfl⟩),?_⟩,⟨hεδ.trans_le hδlo,?_⟩⟩
     · change X t<M
       rw [hxe t ⟨ht.1,le_rfl⟩]
@@ -147,5 +147,17 @@ theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 :
       rw [←hD0] at hN
       exact (hdup t ⟨ht.1,le_rfl⟩).trans_lt hN
   exact ⟨X,D,hX,hD,hprefix ⟨hT,le_rfl⟩ (fun t ht=>interior_subset (hall ht))⟩
+
+/-- The same-gap reference is the special case of a lower positive reference. -/
+theorem exists_intermediate_finite_solution {k ρ T x d : ℝ} (hk : 0<k) (hk4 : k<4) (hρ : 0≤ρ)
+    (hT : 0≤T) (hx : 0<x) (hd : 0<d) {B Z : ℝ → ℝ} (hB : Continuous B) (hB0 : B 0=0)
+    (hZ : ContinuousOn Z (Icc 0 T)) (hZpos : ∀ t∈Icc (0:ℝ) T,0<Z t) (hZ0 : Z 0=x)
+    (hZeq : ∀ t∈Icc (0:ℝ) T,Z t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/Z s) :
+    ∃ X D : ℝ → ℝ,ContinuousOn X (Icc 0 T) ∧ ContinuousOn D (Icc 0 T) ∧
+      (∀ t∈Icc (0:ℝ) T,0<X t ∧ 0<D t) ∧
+      (∀ t∈Icc (0:ℝ) T,X t=x-Real.sqrt k*B t+∫ s in (0:ℝ)..t,2/X s-intermediateJ k ρ (X s) (X s+D s)) ∧
+      (∀ t∈Icc (0:ℝ) T,D t=d+∫ s in (0:ℝ)..t,-2*D s/(X s*(X s+D s))) := by
+  exact exists_intermediate_finite_solution_of_lower_reference hk hk4 hρ hT hx hd hB hB0 hZ hZpos hZ0.le
+    (fun t ht=>by rw [hZ0]; exact hZeq t ht)
 
 end IGBlueprint.Lib.N3_2
