@@ -1,4 +1,4 @@
-import IGBlueprint.S24Coordinate
+import IGBlueprint.Lib.N24_3CoordinateData
 import IGBlueprint.Lib.N14_1LocalField
 import IGBlueprint.Lib.N4_1CorrA
 import InteractingSLE.Foundations.Loewner.HullKernel
