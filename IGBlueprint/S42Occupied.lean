@@ -12,6 +12,10 @@ def rationalAngles := strictAngles ∩ range (fun q : ℚ => (q : ℝ))
 
 def criticalPair (K : ℝ) := Word.adjacent (crit K) (crit K)
 
+def criticalStage (K : ℝ) : HField → Stage :=
+  Classical.epsilon fun G : HField → Stage =>
+    Measurable G ∧ ∀ᵐ a ∂coupled K (criticalPair K), G a.2 = a.1
+
 def Lens.gapChord (l : Lens) (K : ℝ) (p : Seed) (h : PlaneField) :=
   let k := dual K
   let shifted := shift (l.field p 0 h) (π * chi k)
