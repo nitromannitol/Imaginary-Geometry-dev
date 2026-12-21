@@ -141,8 +141,10 @@ graph are tested in the physical chart, not on the projection
 of an unmarked concatenation. -/
 theorem n69_3 (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (hK : narrow K) (hw : w.branching K) (hu : u ∈ H) (hD : D.forProfile w u) :
-    ∀ᵐ g ∂w.field K, ∀ J : SlitJourney, J.ofAccess K w u g →
-      ∀ p ∈ HitProgram.dictionary D ∪ range HitProgram.extreme, J.junctions D K w u p g := by
+    ∀ᵐ g ∂w.field K, lowerFirstGenuine K w u g →
+      ∃ J : SlitJourney, J.ofAccess K w u g ∧
+        (∀ p ∈ HitProgram.dictionary D ∪ range HitProgram.extreme,
+          J.junctions D K w u p g) := by
   sorry
 
 def SlitJourney.seedSeam (J : SlitJourney) (D : HitBook) (K : ℝ)
@@ -163,8 +165,9 @@ def SlitJourney.seedSeam (J : SlitJourney) (D : HitBook) (K : ℝ)
 including the case in which it is their seed. -/
 theorem n69_4 (D : HitBook) (K : ℝ) (w : Word) (u : ℂ)
     (hK : narrow K) (hw : w.branching K) (hu : u ∈ H) (hD : D.forProfile w u) :
-    ∀ᵐ g ∂w.field K, ∀ J : SlitJourney, J.ofAccess K w u g →
-      J.seedSeam D K w u g := by
+    ∀ᵐ g ∂w.field K, lowerFirstGenuine K w u g →
+      ∃ J : SlitJourney, J.ofAccess K w u g ∧
+        J.seedSeam D K w u g := by
   sorry
 
 end IGBlueprint
