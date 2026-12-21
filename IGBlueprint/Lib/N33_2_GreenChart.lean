@@ -1,4 +1,4 @@
-import IGBlueprint.S33Visits
+import IGBlueprint.S33VisitsData
 import IGBlueprint.Lib.N21_3Stop
 import IGBlueprint.Lib.N24_3Proper
 

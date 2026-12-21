@@ -1,4 +1,4 @@
-import IGBlueprint.S33Visits
+import IGBlueprint.S33VisitsData
 
 set_option autoImplicit false
 noncomputable section
