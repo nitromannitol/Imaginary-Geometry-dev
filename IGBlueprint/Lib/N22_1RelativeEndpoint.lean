@@ -253,7 +253,7 @@ theorem relative_gap_sqrt_inv_integrable {p : Seed} (hp : p.good) (hu : uu p≠0
     exact ⟨0,Eventually.of_forall fun _=>bot_le⟩
   exact (intervalIntegrable_iff_integrableOn_Ioc_of_le T.2).2 ((lintegral_ofReal_ne_top_iff_integrable hfm.aestronglyMeasurable (ae_of_all _ fun _=>by unfold f;positivity)).1 (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hbound))
 
-theorem relative_endpoint_equation {p : Seed} (hp : p.good) (hu : uu p≠0)
+theorem relative_endpoint_equation_offset {p : Seed} (hp : p.good) (hu : uu p≠0)
     {Ω : Type} [MeasurableSpace Ω] {J : Measure Ω} [IsProbabilityMeasure J]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} (e : Ω → PlaneRay) (base : ℝ) {S : Set (Ω)} (hS : MeasurableSet S)
     {τ : Ω → ℝ≥0} (hτm : Measurable τ) {T : ℝ≥0} (hτT : ∀ x,τ x≤T)
@@ -262,7 +262,7 @@ theorem relative_endpoint_equation {p : Seed} (hp : p.good) (hu : uu p≠0)
     (hfreeze : ∀ t x,Z₀ t x=Z₀ (min t (τ x)) x)
     (hcont : ∀ x∈S,Continuous fun u : ℝ => (e x).X (base+u))
     (hrange : ∀ x∈S,∀ u∈Icc 0 (T:ℝ),(e x).X (base+u)∈Icc 0 (2*π))
-    (hcenter : ∀ (v : ℝ≥0) x,relativeActive S τ v x→Z₀ v x 0=L v x-L 0 x)
+    (offset : Ω→ℝ) (hcenter : ∀ (v : ℝ≥0) x,relativeActive S τ v x→Z₀ v x 0=L v x+offset x)
     {M : Fin 2 → ℝ≥0 → Ω → ℝ} {K : ℝ}
     (hData : ItoData J ℱ Z₀ M
       (fun i u x=>if relativeActive S τ u x then gapDriftVec p (e x) (base+u) i else 0)
@@ -316,7 +316,7 @@ theorem relative_endpoint_equation {p : Seed} (hp : p.good) (hu : uu p≠0)
   have hval (u : ℝ) (hu : u∈Icc (s:ℝ) (t:ℝ)) : X u.toNNReal x 1=1-Real.cos ((e x).X (base+u)) := by
     apply hval₀ u x
     exact ⟨hx,s.2.trans hu.1,hu.2.trans (by rw [ht];exact NNReal.coe_le_coe.2 htT)⟩
-  have hBval (v : ℝ≥0) (hv : v≤T) : X v x 0=L v x-L 0 x := by
+  have hBval (v : ℝ≥0) (hv : v≤T) : X v x 0=L v x+offset x := by
     have hv' : v≤τ x := by rw [ht];exact hv
     exact hcenter v x ⟨hx,v.2,NNReal.coe_le_coe.2 hv'⟩
   have hactive (u : ℝ) (hu : u∈Icc (s:ℝ) (t:ℝ)) : relativeActive S τ u x := ⟨hx,s.2.trans hu.1,hu.2.trans (by rw [ht];exact NNReal.coe_le_coe.2 htT)⟩
@@ -400,21 +400,20 @@ theorem relative_endpoint_equation {p : Seed} (hp : p.good) (hu : uu p≠0)
     linarith
   -- regularized angle endpoint values and compensated martingale increments
   have hFval (v : ℝ≥0) (hv : v∈Icc s t) : Tendsto (fun n=>F n (X v x)) atTop
-      (𝓝 (Real.arccos (Real.cos ((e x).X (base+v)))+ζ/c*(L v x-L 0 x))) := by
+      (𝓝 (Real.arccos (Real.cos ((e x).X (base+v)))+ζ/c*(L v x+offset x))) := by
     have hm : (v:ℝ)∈Icc (s:ℝ) (t:ℝ) := ⟨NNReal.coe_le_coe.2 hv.1,NNReal.coe_le_coe.2 hv.2⟩
     have hY := hval v hm
     rw [Real.toNNReal_coe] at hY
     have hy : X v x 1∈Icc 0 1 := by rw [hY];exact ⟨sub_nonneg.2 (Real.cos_le_one _),(hbranch _ hm).1⟩
     have hh : Tendsto (fun n=>Real.cos ((e x).X (base+v))-ε n) atTop (𝓝 (Real.cos ((e x).X (base+v)))) := by simpa using tendsto_const_nhds.sub hεlim
     have he' := Real.continuous_arccos.continuousAt.tendsto.comp hh
-    have ht' := he'.add_const (ζ/c*(L v x-L 0 x))
+    have ht' := he'.add_const (ζ/c*(L v x+offset x))
     apply ht'.congr
     intro n
     have hr := (angleReg_near (ε n) (hε n) hy).eq_of_nhds
     change (Real.arccos (Real.cos ((e x).X (base+v))-ε n)+_)=angleReg (ε n) (hε n) (X v x 1)+ζ/c*X v x 0
     rw [hr,hY,hBval v (hv.2.trans htT)]
-    congr 2
-    ring
+    congr 2 <;> ring
   have hNL : Tendsto (fun n=>N n t x-N n s x) atTop (𝓝 (
       Real.arccos (Real.cos ((e x).X (base+t)))-Real.arccos (Real.cos ((e x).X (base+s)))+ζ/c*(L t x-L s x)-
       (∫ u in (s:ℝ)..t,ζ*(d/c*Real.cot ((e x).X (base+u)/2)+p.b/c)))) := by
@@ -443,5 +442,27 @@ theorem relative_endpoint_equation {p : Seed} (hp : p.good) (hu : uu p≠0)
     ring
   rw [hI] at hf
   exact sub_eq_zero.1 hf
+
+theorem relative_endpoint_equation {p : Seed} (hp : p.good) (hu : uu p≠0)
+    {Ω : Type} [MeasurableSpace Ω] {J : Measure Ω} [IsProbabilityMeasure J]
+    {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} (e : Ω → PlaneRay) (base : ℝ) {S : Set (Ω)} (hS : MeasurableSet S)
+    {τ : Ω → ℝ≥0} (hτm : Measurable τ) {T : ℝ≥0} (hτT : ∀ x,τ x≤T)
+    {L : ℝ → Ω → ℝ} {Z₀ : ℝ≥0 → Ω → Fin 2 → ℝ}
+    (hval₀ : ∀ u x,relativeActive S τ u x→Z₀ u.toNNReal x 1=1-Real.cos ((e x).X (base+u)))
+    (hfreeze : ∀ t x,Z₀ t x=Z₀ (min t (τ x)) x)
+    (hcont : ∀ x∈S,Continuous fun u : ℝ => (e x).X (base+u))
+    (hrange : ∀ x∈S,∀ u∈Icc 0 (T:ℝ),(e x).X (base+u)∈Icc 0 (2*π))
+    (hcenter : ∀ (v : ℝ≥0) x,relativeActive S τ v x→Z₀ v x 0=L v x-L 0 x)
+    {M : Fin 2 → ℝ≥0 → Ω → ℝ} {K : ℝ}
+    (hData : ItoData J ℱ Z₀ M
+      (fun i u x=>if relativeActive S τ u x then gapDriftVec p (e x) (base+u) i else 0)
+      (fun i j u x=>if relativeActive S τ u x then gapNoiseVec p (e x) (base+u) i*gapNoiseVec p (e x) (base+u) j else 0) K)
+    {ζ : ℝ} (hζsq : ζ^2=1) {s t : ℝ≥0} (hst : s≤t) (htT : t≤T) :
+    ∀ᵐ x∂J,x∈S→τ x=T→
+      (∀ u∈Icc (s:ℝ) (t:ℝ),1-Real.cos ((e x).X (base+u))≤1 ∧ Real.sin ((e x).X (base+u))=ζ*|Real.sin ((e x).X (base+u))|)→
+      Real.arccos (Real.cos ((e x).X (base+t)))-Real.arccos (Real.cos ((e x).X (base+s))) + ζ/cc p*(L t x-L s x) =
+        ζ*((cc p+uu p)/cc p*(∫ u in (s:ℝ)..t,Real.cot ((e x).X (base+u)/2))+p.b/cc p*((t:ℝ)-s)) := by
+  exact relative_endpoint_equation_offset hp hu e base hS hτm hτT hval₀ hfreeze hcont hrange
+    (fun x=> -L 0 x) (fun v x hx=>by simpa [sub_eq_add_neg] using hcenter v x hx) hData hζsq hst htT
 
 end IGBlueprint.Lib.N22_1
