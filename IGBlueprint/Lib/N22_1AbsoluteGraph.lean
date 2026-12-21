@@ -4,7 +4,7 @@ import IGBlueprint.Lib.N22_1EntranceSampler
 import IGBlueprint.Lib.N22_1PlaneExit
 import IGBlueprint.Lib.N24_5H
 import IGBlueprint.Lib.N37_3MC
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
