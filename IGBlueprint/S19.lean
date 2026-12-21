@@ -23,12 +23,17 @@ def Word.complementSide (w : Word) (K : ℝ) (s : Side) : Marks :=
 def Word.complement (w : Word) (K : ℝ) : Word :=
   ⟨w.complementSide K .right, w.complementSide K .left⟩
 
+/-- A boundary contact inherits the old value only on a genuine old interval.
+Points of a new bank can touch the old shore without following it. -/
 def Chamber.inherits (C : Chamber) (K : ℝ) (w v : Word) (past : Bool) :=
   v.filling K ∧
   ∀ s, ∀ x ∈ s.ray, x ∉ v.marks →
     let z := C.chart (realPt x)
     (z ∈ half → v.cum s |x| = if past then crit K else 0) ∧
-    ∀ t : Side, ∀ y ∈ t.ray, z = realPt y → y ∉ w.marks → v.cum s |x| = w.cum t |y|
+    ∀ t : Side, ∀ y ∈ t.ray, z = realPt y → y ∉ w.marks →
+      (∃ a b : ℝ, x ∈ Ioo a b ∧
+        ∀ u ∈ Ioo a b, C.chart (realPt u) ∈ t.physicalRay) →
+      v.cum s |x| = w.cum t |y|
 
 structure WideSplit where
   arc : Curve
