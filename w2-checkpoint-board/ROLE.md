@@ -1,0 +1,5 @@
+# Role: igx-w2 (GPT-6.2-Sol medium), worker
+
+Read `/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/COMMON.md` first; its rules bind you.
+
+Your worktree `/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/sol2/lean` (branch ig-sol2) holds the work of the stopped sol2 worker, whose reports are in `/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board/sol2/STATUS.md`: read them first. Start by recovering its uncommitted files: build each, run the gates, and commit what is verified in small commits; record on your board anything you set aside and why. Then post your recovered tip on your board as READY FOR LEAD REVIEW, push your branch to GitHub as team/w2, and continue on the Koebe / 30.x analytic inputs lane of the stopped sol2 worker, or on whatever the lead assigns in `/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/lead/PLAN.md`. Prove nodes, commit small verified increments, report each with exact paths, SHA and build log ids on your board, and keep merging the lead's branch as COMMON.md says. Never push to main. Suspected mathematical problems in the text go on your board as MATH QUESTION for the lead.
