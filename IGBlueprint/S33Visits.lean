@@ -64,14 +64,17 @@ def tested {U : Window} (P : Measure Ω) (h : Ω → Fld U) (m : ℂ → ℝ) :=
 end Visits
 
 /-- 33.2. The stopped sigma field, including all initial information,
-marks the hull. The local decomposition is on the ambient field. -/
+marks the hull. The local decomposition is on the ambient field, conditional on
+the stopped past and the residual mean. The survivor is known from the past alone. -/
 theorem n33_2 (U : Window) (m : ℂ → ℝ) (hu : scDomain U) (hm : Harmonic (points U) m)
     (P : Measure Ω) (h : Ω → Fld U) (hh : GFF P h m)
     (e : Visits Ω Y) (he : e.valid U P) (ht : e.tested P h m)
     (F : Filtration ℝ≥0 mΩ) (hf : e.usual P F)
     (S : Ω → ℝ≥0∞) (hs : IsStoppingTime F S) (hl : ∀ᵐ x ∂P, S x < e.T x) :
     ProjectionTest P hs.measurableSpace h m (points ∘ e.atTime S) ∧
-    ∃ M, SplitMean (.proper U m) P hs.measurableSpace h (e.atTime S) M := by
+    Recorded P hs.measurableSpace (e.atTime S) ∧
+    ∃ M : Ω → Fld U,
+      SplitMean (.proper U m) P (hs.measurableSpace ⊔ readSigma P M) h (e.atTime S) M := by
   sorry
 
 end IGBlueprint
