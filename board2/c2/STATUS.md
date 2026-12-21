@@ -1114,3 +1114,19 @@ Next, L2a, the explicit aux lens chart:
 ## 2026-12-21T10:44Z — 27.1 heartbeat (board only)
 - Final Φ form and its S27-free measurability toolbox (joinC, mapCurve/rawImage, measurable_pullAdd_chartFamily with an admissible-set default, HullRead) are recorded in DESIGN.
 - HEAD e6d187de. b64 is still queued.
+
+## 2026-12-21T10:46Z — 27.1 cap-step draft (board only)
+- New drafts/N27_1CapStep.lean: the generic measurable cap-step decoder of the chain (read, decode, map back, append) and measurable cap choice.
+- 33 drafts, 72 imports (all built and S27-free), 207 probe lines. HEAD e6d187de. b64 is still queued.
+
+## 2026-12-21T10:48Z — heartbeat
+- HEAD e6d187de = team/c2. github/main fetched at 10:48Z: 534eea09, unchanged; no merge while b64 is pending.
+- b64 (lq 3941449, task bc19zj273) is still 3rd. Ahead: neon1 checkpoint and the lead's 76th full build. Disk 109G.
+- 27.1 (board only) this half-hour:
+  - static name check of the new drafts: 48 qualified Lib refs, 0 unresolved; all Mathlib names resolve, LE.le.eq_or_lt via alias;
+  - (G2-id) refined in DESIGN: chartTerm and the opening's lifted angles are the exact remaining readouts.
+- No MATH QUESTION.
+
+## 2026-12-21T10:52Z — 27.1 key finding (board only)
+- (G2-id) resolved by direct computation from the frozen definitions. strength(lifted word) = Seed.a, so windowTerm − chartTerm ∘ F = −χ·arg F′ + seed singularity ∘ F + 2πχ·n. The InteriorTests ray read is therefore the pure flow-line coordinate change of the total field R + g, the same pure read as 4.6's chordal restart. One step decoder Φ serves both sides. Requirement: the slice field in the route is the total field (mean m + g, corridor matched to m + g).
+- No MATH QUESTION. Derivation in DESIGN.

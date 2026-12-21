@@ -5,6 +5,9 @@ import IGBlueprint.Lib.N26_1ShiftInvariance
 import IGBlueprint.Lib.N26_1Posterior
 import IGBlueprint.Lib.N22_1SeamPlateau
 import IGBlueprint.Lib.N22_1Nested
+import IGBlueprint.Lib.N22_1AeFst
+import IGBlueprint.Lib.GivenOutput
+import IGBlueprint.Lib.RMkGiven
 import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
 
 /-!
@@ -381,7 +384,7 @@ theorem exists_mode_estimator_bound {k : ℝ} (hk : flowing k) {U V O : Window} 
   have hZN_ae : (fun x => (Z x, N x)) =ᵐ[J] ZNm := by
     filter_upwards [hZ_ae, hN_ae] with x h1 h2; exact Prod.ext h1 h2
   have hGG_ZNm : GreenGiven J (readSigma J ZNm) Prod.snd M (fun x => points U \ (Z x).finiteTrace) := by
-    rwa [← N21_1Pair.disk_readSigma_congr hZN_ae]
+    rwa [← readSigma_congr hZN_ae]
   have hA_open : ∀ᵐ x ∂J, IsOpen (points U \ (Z x).finiteTrace) ∧
       points U \ (Z x).finiteTrace ⊆ points U :=
     ae_of_all _ fun x => ⟨U.isOpen.sdiff (isClosed_finiteTrace (Z x)), sdiff_subset⟩

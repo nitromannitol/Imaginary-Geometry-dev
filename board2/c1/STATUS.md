@@ -1147,3 +1147,25 @@ Verdict: **ACCEPT** Q012 direct route ca585b10 / tree e714b387 / parent 1f79c7a0
 - github/main 534eea09, unchanged and an ancestor of HEAD 8e7c2a41. No merge needed. Next fetch ~11:40Z.
 - Ticket b-1221-0551 still waiting (queue memory-blocked, see the earlier entry).
 - Added READY-INCREMENTS.md (cumulative Dec 26 list, per OUTAGE.md).
+
+## 2026-12-21T10:47:34Z — 8.2 board progress
+- **N8_2Totals (new):**
+  - totals are invariant along a pass (total_atNewRoot via S08-free N8_2Heights; total_reword);
+  - total_passWord_left = -2 + top;
+  - last_facts / protected_at_last: C2's word facts (a), (c) are discharged, leaving hmid (7.3 shieldorder) only.
+- **N8_2TV:**
+  - farStage_tv_on: the good-set cutoff (IG: finite threshold, coupling through the last connector);
+  - LeftFiniteLife: traced open input (left mirror of 2.6 / N5_2.ae_finite_life_of_right_total; needs a stage-law reflection symmetry, absent from Lib);
+  - tvLe_bind generalized to a.e. hypotheses.
+- NEARTOP-DECOMPOSITION.md now ends with a consolidated 18-row open-premise table.
+- Fix: one board-doc heredoc had backticks that the shell executed (a blank name; no other effect); repaired. Quoted heredocs from now on.
+
+## 2026-12-21T10:52:23Z — MATH QUESTION C1-Q82-MIRROR (structural, not a counterexample)
+- 8.2's proof applies lem:outercluster (2.6) with **sides exchanged** (IG.tex 3262: the leftmost mark, left total -2-w).
+- Frozen n2_6 and Lib N2_6 are stated for the greatest **right** site only, and Lib has no stage-law reflection.
+- So row 11 (N8_2TV.LeftFiniteLife) needs a mirrored 2.6. Routes, fully stated in 8.2/NEARTOP-DECOMPOSITION.md §Row 11:
+  - (R1) Word/Stage mirror + Runs covariance + n2_3 uniqueness ⇒ stageLaw q w.mirror = map mirror. Reusable; preferred.
+  - (R2) Mirror the 22 N2_6* modules (~4.3k lines).
+- Neither changes a frozen statement. For lead/advisor decision on Dec 26. Until then it is carried as an explicit named premise.
+- Also traced: row 14's remaining hypothesis (hok) = N1 7.3 PassWordOK along the pass (CursorGeom.word_ok, a.s.).
+  - N8_2Totals.protected_at_last_of_ok consumes it exactly.

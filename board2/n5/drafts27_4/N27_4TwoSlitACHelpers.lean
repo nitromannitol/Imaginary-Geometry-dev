@@ -1126,11 +1126,12 @@ theorem ae_pasted_refPair {k d : ℝ} (hk : flowing k) (hd : 0 < d) :
       rwa [Measure.map_apply_of_aemeasurable (hGiv.1.prodMk hGiv.2.1) hSok_m.compl] at hmap_zero
     exact (ae_iff.2 hP_zero).mono fun h hh => (not_not.1 hh).2.2
   have hL_ch : HasLaw (graphPath k (refWordL k d)) (chordal k (refWordL k d)) P_ref :=
-    ⟨(N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))).aemeasurable,
-     by change (P_ref.map (Stage.path ∘ S_L)) = _; rw [← AEMeasurable.map_map_of_aemeasurable N11_2.measurable_path.aemeasurable hSL.1, hSL.2]; rfl⟩
-  have hR_ch : HasLaw (fun h => graphPath k (refWordR k d) (shift h (-d))) (chordal k (refWordR k d)) P_ref :=
-    ⟨(N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk (N25_2.measurable_add_fld _)))).aemeasurable,
-     by change (P_ref.map (Stage.path ∘ S_R)) = _; rw [← AEMeasurable.map_map_of_aemeasurable N11_2.measurable_path.aemeasurable hSR.1, hSR.2]; rfl⟩
+    N15_6.hasLawOn_graphPath hk.1 hL_leg.1
+  have hR_ch : HasLaw (fun h => graphPath k (refWordR k d) (shift h (-d))) (chordal k (refWordR k d)) P_ref := by
+    have h1 := N15_6.hasLawOn_graphPath hk.1 hR_leg.1
+    have hsh : P_ref.map (fun h => shift h (-d)) = (refWordR k d).field k := shift_hasLaw_refWordR hk hd
+    exact ⟨h1.1.comp_measurable (hsh ▸ N25_2.measurable_add_fld _), by
+      rw [← AEMeasurable.map_map_of_aemeasurable (hsh ▸ h1.1) (N25_2.measurable_add_fld _).aemeasurable, hsh, h1.2]⟩
   have h1 := hextract _ _ _ .right _ _ hL_leg hL_ch h53.1
   have h2 := hextract _ _ _ .left _ _ hR_leg hR_ch h53.2
   filter_upwards [h1, h2] with h hp1 hp2
@@ -1396,7 +1397,7 @@ theorem coordField_congr_restrict {U V : Window} {f₁ f₂ : ℂ → ℂ} {a₁
         · rw [InteractingSLE.GFF.coe_testIncl hW2_U]; exact N4_1.confPush_apply_image hd hi hd0 φ hz
         · show (restrictField V (SupercriticalConformalCovariance.ZBConformal.distPullback hb
               (LQGMetric.restrictDist W (shift (restrictField U h) c))) + regular V (fun z => -σ * a₂ z)) φ = _
-          rw [ContinuousLinearMap.add_apply, N4_1.restrictField_eq le_rfl, LQGMetric.restrictDist_apply,
+          rw [ContinuousLinearMap.add_apply, N25_2.restrictField_eq le_rfl, LQGMetric.restrictDist_apply,
             SupercriticalConformalCovariance.ZBConformal.distPullback_apply, LQGMetric.restrictDist_apply,
             N25_2.regular_apply hloc2]⟩
   have hP1 : PullAdd f₁ (fun z => -σ * a₁ z) (shift h c)
@@ -1702,5 +1703,48 @@ theorem tendsto_gridPt (z : ℂ) : Tendsto (fun n => gridPt n z) atTop (𝓝 z) 
       gcongr <;> exact pow_le_pow_of_le_one (by norm_num) (by norm_num) hn
     _ < ε / 2 + ε / 2 := add_lt_add hN hN
     _ = ε := add_halves ε
+
+theorem argOf_inv_of_argOf {x : ℝ} {z : ℂ} (hx : ArgOf x z) : ArgOf (-x) z⁻¹ := by
+  refine ⟨inv_ne_zero hx.1, ?_⟩
+  have hnorm : ‖z⁻¹‖ = ‖z‖⁻¹ := norm_inv z
+  rw [hnorm, Complex.ofReal_inv]
+  have hcis : cis (-x) = (cis x)⁻¹ := by
+    unfold cis; rw [← Complex.exp_neg]; congr 1; simp
+  rw [hcis, ← mul_inv, mul_comm (cis x)]
+  exact congrArg Inv.inv hx.2
+
+theorem pullAdd_shift_const (V : Window) {f : ℂ → ℂ} {g : ℂ → ℝ}
+    (hd : DifferentiableOn ℂ f (points V)) (hi : InjOn f (points V))
+    (hH : MapsTo f (points V) IGBlueprint.H) (hg : ContinuousOn g (points V))
+    (c : ℝ) (h : HField) :
+    pullAdd V f g (shift h c) = pullAdd V f (fun z => g z + c) h := by
+  obtain ⟨P, hPs, hPe, hPu, hPj⟩ := N4_6FieldCompose.pullAdd_rule hd hi hH hg
+  obtain ⟨P', hPs', hPe', hPu', hPj'⟩ := N4_6FieldCompose.pullAdd_rule hd hi hH (hg.add continuousOn_const)
+  refine N25_2Pin.fld_ext fun φ => ?_
+  rw [hPe (shift h c) φ, hPe' h φ, N25_2Pin.shift_apply]
+  have hPeq : P φ = P' φ := by
+    ext y
+    by_cases hy : y ∈ f '' points V
+    · obtain ⟨z, hz, rfl⟩ := hy
+      have hd0 : deriv f z ≠ 0 := QuantumZipper.CA.deriv_ne_zero_of_injOn V.isOpen hd hi hz
+      have hsq : ‖deriv f z‖ ^ 2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.2 hd0)
+      exact mul_right_cancel₀ hsq ((hPj φ z hz).trans (hPj' φ z hz).symm)
+    · rw [image_eq_zero_of_notMem_tsupport (fun hm => hy (hPs φ hm)),
+        image_eq_zero_of_notMem_tsupport (fun hm => hy (hPs' φ hm))]
+  rw [hPeq]
+  have hmass : c * mass (P' φ) = ∫ z, c * φ z := by
+    unfold mass; rw [← integral_const_mul]
+    exact hPu' (fun _ => c) φ
+  have hK : IsCompact (tsupport φ) := φ.hasCompactSupport
+  have hint1 : Integrable (fun z => g z * φ z) :=
+    (integrableOn_iff_integrable_of_support_subset (subset_tsupport (φ : ℂ → ℝ))).1
+      (((hg.mono φ.tsupport_subset).mul φ.contDiff.continuous.continuousOn).integrableOn_compact hK)
+  have hint2 : Integrable (fun z => c * φ z) :=
+    (integrableOn_iff_integrable_of_support_subset (subset_tsupport (φ : ℂ → ℝ))).1
+      ((continuousOn_const.mul φ.contDiff.continuous.continuousOn).integrableOn_compact hK)
+  have hadd : ∫ z, (g z + c) * φ z = (∫ z, g z * φ z) + ∫ z, c * φ z := by
+    rw [← integral_add hint1 hint2]
+    exact integral_congr_ae (ae_of_all _ fun z => add_mul _ _ _)
+  rw [hadd, ← hmass]; ring
 
 end IGBlueprint.Lib.N27_4

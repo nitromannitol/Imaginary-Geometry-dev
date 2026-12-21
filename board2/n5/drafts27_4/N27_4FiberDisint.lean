@@ -100,14 +100,14 @@ theorem ae_noCommonSubarc_refPair {k d : ℝ} (hk : flowing k) (hd : 0 < d) :
       obtain ⟨p, hp_ch, hp_side⟩ := hex_p
       obtain ⟨v, hv_read, hv_law⟩ := hHL.2.2.1 p hp_ch hp_side
       have hp01 : p.first = 0 ∧ p.last = 1 := by
-        have hct := N5_3ShoreGeometry.side_contacts hp_ch hp_side
+        have hct := N5_3.side_contacts hp_ch hp_side
         have hf0 : p.first = 0 := by
           rcases eq_or_lt_of_le hct.1.1.1 with h | hpos
           · exact h.symm
           · exfalso
             have hlt1 : p.first < 1 := hct.2.2.trans_le hct.2.1.1.2
             have hmemH := hc_int ⟨hpos, hlt1⟩
-            rcases N5_3ShoreGeometry.shore_cases hct.1.2 with hpol | ⟨x, -, hx⟩
+            rcases N5_3.shore_cases hct.1.2 with hpol | ⟨x, -, hx⟩
             · obtain ⟨z, _, hz⟩ := hmemH; exact OnePoint.coe_ne_infty z (hz.symm.trans hpol)
             · obtain ⟨z, hzH, hz⟩ := hmemH
               have : z = (x : ℂ) := OnePoint.coe_injective (hz.symm.trans hx)
@@ -118,7 +118,7 @@ theorem ae_noCommonSubarc_refPair {k d : ℝ} (hk : flowing k) (hd : 0 < d) :
           · exfalso
             have hgt0 : 0 < p.last := hct.1.1.1.trans_lt hct.2.2
             have hmemH := hc_int ⟨hgt0, hlt⟩
-            rcases N5_3ShoreGeometry.shore_cases hct.2.1.2 with hpol | ⟨x, -, hx⟩
+            rcases N5_3.shore_cases hct.2.1.2 with hpol | ⟨x, -, hx⟩
             · obtain ⟨z, _, hz⟩ := hmemH; exact OnePoint.coe_ne_infty z (hz.symm.trans hpol)
             · obtain ⟨z, hzH, hz⟩ := hmemH
               have : z = (x : ℂ) := OnePoint.coe_injective (hz.symm.trans hx)
@@ -232,7 +232,7 @@ theorem ae_noCommonSubarc_refPair {k d : ℝ} (hk : flowing k) (hd : 0 < d) :
         refine ⟨u, hu, ?_⟩
         change (InverseOn p.chart (closure half)) ((y.between p.entry p.exit).run u) = realPt x_q
         rw [huy, ← hz_q_eq]
-        exact hp_ch.2.2.2.2.1.1.2.leftInvOn_inverseOn (N5_3ShoreGeometry.shore_subset _ (Or.inr ⟨x_q, hx_q_ray.le, rfl⟩))
+        exact hp_ch.2.2.2.2.1.1.2.leftInvOn_inverseOn (N5_3.shore_subset _ (Or.inr ⟨x_q, hx_q_ray.le, rfl⟩))
       have hall_q : ∀ᵐ y ∂(κ c).map Prod.fst, ∀ q : ℚ, (q : ℝ) ∈ Ioo (0 : ℝ) 1 → c.run q ∉ y.trace := by
         rw [ae_all_iff]
         intro q

@@ -54,7 +54,7 @@ theorem tube_projection_data {o : Opening} {N : Nest} (hu : o.usable N)
   have hFD : MapsTo F H D_s := fun w hw=>by
     have hsub : w-(W s:ℂ)∈H := by change 0<(w-(W s:ℂ)).im;simpa using hw
     exact ⟨QuantumZipper.RS.fwdMapInv_mem_H hW hW0 hs hsub,
-      QuantumZipper.RS.fwdMapInv_notMem_fwdHull hW hW0 hs hsub⟩
+      (QuantumZipper.RS.fwdMapInv_mem_compl_fwdHull hW hW0 hs hsub).2⟩
   have hkF : ∀ w∈H,k (F w)=w := by
     intro w hw
     have hsub : w-(W s:ℂ)∈H := by change 0<(w-(W s:ℂ)).im;simpa using hw

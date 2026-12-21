@@ -1073,7 +1073,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
         (fun j => (S_R h).toDrive.right (refWordR k d) j) B_bm (S_R h).life :=
     N27_4.ae_isIntegratedSLEPath_of_hasLaw hk.1 hwR_leg.1 hSR
   have hSL_m : Measurable S_L := N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id)
-  have hSR_m : Measurable S_R := N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk (N2_2.measurable_shift (-d)))
+  have hSR_m : Measurable S_R := N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk (N25_2.measurable_add_fld _))
   have hmapAL_m : ∀ z ∈ H, Measurable fun h =>
       {h' | h' ∈ E_cor_m ∧ z ∈ H \ Restart.fillH ((S_L h').track s_L)}.indicator
         (fun h' => ConformalImage.mapOut (Restart.fillH ((S_L h').track s_L)) z) h := fun z _ =>
@@ -1281,21 +1281,21 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
            (postCutLaunch (refWordR k d) (S_R h) s_R (f₀ h) (f_ext_of h) (a₀ h) g.x).segment p.nx.toNest ((S_R h).liftedFuture s_R)) := by
     let φ_sh : HField → HField := fun h => shift h (-d)
     let φ_inv : HField → HField := fun h' => shift h' d
-    have hφ_inv : ∀ h, φ_inv (φ_sh h) = h := fun h => by simp [φ_sh, φ_inv, N2_2.shift_shift]
-    have hφ_inv' : ∀ h', φ_sh (φ_inv h') = h' := fun h' => by simp [φ_sh, φ_inv, N2_2.shift_shift]
+    have hφ_inv : ∀ h, φ_inv (φ_sh h) = h := fun h => by simp [φ_sh, φ_inv, N25_2Pin.shift_shift]
+    have hφ_inv' : ∀ h', φ_sh (φ_inv h') = h' := fun h' => by simp [φ_sh, φ_inv, N25_2Pin.shift_shift]
     let P_ref' := (refWordR k d).field k
     have hP'_eq : P_ref' = P_ref.map φ_sh := (shift_hasLaw_refWordR hk hd).symm
-    haveI : IsProbabilityMeasure P_ref' := by rw [hP'_eq]; exact Measure.isProbabilityMeasure_map (N2_2.measurable_shift (-d)).aemeasurable
+    haveI : IsProbabilityMeasure P_ref' := by rw [hP'_eq]; exact Measure.isProbabilityMeasure_map (N25_2.measurable_add_fld _).aemeasurable
     let E' := φ_inv ⁻¹' E_cor_m
-    have hE'_m : MeasurableSet E' := (N2_2.measurable_shift d) hEcor_m
+    have hE'_m : MeasurableSet E' := (N25_2.measurable_add_fld _) hEcor_m
     have hres_eq : P_ref'.restrict E' = (P_ref.restrict E_cor_m).map φ_sh := by
-      rw [hP'_eq, Measure.restrict_map (N2_2.measurable_shift (-d)) hE'_m]
+      rw [hP'_eq, Measure.restrict_map (N25_2.measurable_add_fld _) hE'_m]
       congr 1; ext h; simp [E', hφ_inv]
     let S_R' : HField → Stage := fun h' => N62_4.uniformStageGraph ((k, refWordR k d), h')
     have hSR'_law : HasLaw (fun h' => (S_R' h', h')) (coupled k (refWordR k d)) P_ref' := by
       rw [hP'_eq]; exact ⟨(N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id) |>.prodMk measurable_id).aemeasurable,
         by rw [Measure.map_map (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id) |>.prodMk measurable_id)
-              (N2_2.measurable_shift (-d))]; exact hSR.2⟩
+              (N25_2.measurable_add_fld _)]; exact hSR.2⟩
     let A1' : HField → Window := fun h' => A_R (φ_inv h')
     let A2' : HField → Window := fun h' => A_L (φ_inv h')
     let Mu' : HField → HField := fun h' => shift (M_u (φ_inv h')) (-d)
@@ -1305,11 +1305,11 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
     have hAu'_comm : (fun h' => leaveOpen hWin ![A1' h', A2' h']) = fun h' => A_u (φ_inv h') := by
       funext h'; rw [hAu_eq]; exact N27_4.leaveOpen_fin2_comm hWin _ _
     have hsh_cancel : ∀ h', shift h' (d + c_shift) = shift (φ_inv h') c_shift := fun h' => by
-      simp [φ_inv, N2_2.shift_shift, add_comm]
+      simp [φ_inv, N25_2Pin.shift_shift, add_comm]
     have hTp'_aem : AEMeasurable (fun h' => coordField p.obsWin (f₀ (φ_inv h')) (a₀ (φ_inv h')) (chi k) (shift h' (d + c_shift))) (P_ref'.restrict E') := by
       rw [hres_eq]
-      refine ⟨(hTp_aem.mk T_p) ∘ φ_inv, hTp_aem.measurable_mk.comp (N2_2.measurable_shift d), ?_⟩
-      exact ae_map_of_ae (N2_2.measurable_shift (-d)).aemeasurable
+      refine ⟨(hTp_aem.mk T_p) ∘ φ_inv, hTp_aem.measurable_mk.comp (N25_2.measurable_add_fld _), ?_⟩
+      exact ae_map_of_ae (N25_2.measurable_add_fld _).aemeasurable
         (hTp_aem.ae_eq_mk.mono fun h hh => by simpa [T_p, hsh_cancel, hφ_inv] using hh)
     have hR' : ∀ᵐ h' ∂P_ref'.restrict E',
         (match e with
@@ -1324,7 +1324,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
           (fun z hz => by
             have heq : (fun h' => E'.indicator (fun h'' => f₀ (φ_inv h'') z) h') = (fun h => E_cor_m.indicator (fun h'' => f₀ h'' z) h) ∘ φ_inv :=
               funext fun h' => by by_cases hh : h' ∈ E' <;> simp [E', hh]
-            rw [heq]; exact (hf₀_m z hz).comp (N2_2.measurable_shift d))
+            rw [heq]; exact (hf₀_m z hz).comp (N25_2.measurable_add_fld _))
           (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))
           (fun z hz => by
             have heq : (fun h' => {h'' | h'' ∈ E' ∧ z ∈ H \ Restart.fillH ((S_R' h'').track s_R)}.indicator
@@ -1332,8 +1332,8 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
                 (fun h => {h'' | h'' ∈ E_cor_m ∧ z ∈ H \ Restart.fillH ((S_R h'').track s_R)}.indicator
                   (fun h'' => ConformalImage.mapOut (Restart.fillH ((S_R h'').track s_R)) z) h) ∘ φ_inv :=
               funext fun h' => by simp [S_R', S_R, E', hφ_inv']
-            rw [heq]; exact (hmapAR_m z hz).comp (N2_2.measurable_shift d))
-          (by rw [hres_eq]; refine ae_map_of_ae (N2_2.measurable_shift (-d)).aemeasurable ?_
+            rw [heq]; exact (hmapAR_m z hz).comp (N25_2.measurable_add_fld _))
+          (by rw [hres_eq]; refine ae_map_of_ae (N25_2.measurable_add_fld _).aemeasurable ?_
               filter_upwards [hEcor_props, hboth_valid] with h hp hv
               simp only [hφ_inv, S_R', S_R, φ_sh]
               refine ⟨hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
@@ -1344,12 +1344,12 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
               exact ⟨⟨hD.1, fun hm => hD.2 (hARB hm)⟩, localCoord_postCutEmbed_eq hARB (fun w hw => hp.2.2.2.2.2.2.2.2.2.1.mapsTo hw) hv.2.1 (p.ny.toNest_valid.2.2.1.2.2.1.1 hz)⟩)
         exact ae_ref_single_opening_graph_eq hk hm_gt hδ hwR_leg hsR_pos
           (word_harmonic_mean (refWordR k d) k) (word_field_eq_background (refWordR k d) k)
-          hSR'_law (hAR_m.comp (N2_2.measurable_shift d)) (hAL_m.comp (N2_2.measurable_shift d))
-          ((N2_2.measurable_shift (-d)).comp (hMu_m.comp (N2_2.measurable_shift d)))
+          hSR'_law (hAR_m.comp (N25_2.measurable_add_fld _)) (hAL_m.comp (N25_2.measurable_add_fld _))
+          ((N25_2.measurable_add_fld _).comp (hMu_m.comp (N25_2.measurable_add_fld _)))
           (fun h' => hAR_sub _) (fun h' => hAL_sub _) hC1' hC2' (hAu'_comm.symm ▸ hLM') hE'_m p.obsWin_sub_H hsub_y'
           (fun t ht => ⟨by linarith [ht.1, p.hy_col, min_le_left δ_col (min r_x r_y)], by linarith [ht.2, p.hy_col, min_le_left δ_col (min r_x r_y)]⟩)
           hTp'_aem hseg_m hGy_m hGy_B hcal.2
-          (by rw [hres_eq]; refine ae_map_of_ae (N2_2.measurable_shift (-d)).aemeasurable ?_
+          (by rw [hres_eq]; refine ae_map_of_ae (N25_2.measurable_add_fld _).aemeasurable ?_
               filter_upwards [hEcor_props, hboth_valid, ae_restrict_of_ae hpath_R] with h hp hv hpR
               simp only [A1', A2', Mu', S_R', S_R, φ_sh, hφ_inv, hAu'_comm]
               have hARB : Restart.fillH ((S_R h).track s_R) ⊆ Restart.fillH (Restart.prefixSet (S_L h).η s_L (S_R h).η s_R) :=
@@ -1376,7 +1376,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
           (fun z hz => by
             have heq : (fun h' => E'.indicator (fun h'' => f₀ (φ_inv h'') z) h') = (fun h => E_cor_m.indicator (fun h'' => f₀ h'' z) h) ∘ φ_inv :=
               funext fun h' => by by_cases hh : h' ∈ E' <;> simp [E', hh]
-            rw [heq]; exact (hf₀_m z hz).comp (N2_2.measurable_shift d))
+            rw [heq]; exact (hf₀_m z hz).comp (N25_2.measurable_add_fld _))
           (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))
           (fun z hz => by
             have heq : (fun h' => {h'' | h'' ∈ E' ∧ z ∈ H \ Restart.fillH ((S_R' h'').track s_R)}.indicator
@@ -1384,8 +1384,8 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
                 (fun h => {h'' | h'' ∈ E_cor_m ∧ z ∈ H \ Restart.fillH ((S_R h'').track s_R)}.indicator
                   (fun h'' => ConformalImage.mapOut (Restart.fillH ((S_R h'').track s_R)) z) h) ∘ φ_inv :=
               funext fun h' => by simp [S_R', S_R, E', hφ_inv']
-            rw [heq]; exact (hmapAR_m z hz).comp (N2_2.measurable_shift d))
-          (by rw [hres_eq]; refine ae_map_of_ae (N2_2.measurable_shift (-d)).aemeasurable ?_
+            rw [heq]; exact (hmapAR_m z hz).comp (N25_2.measurable_add_fld _))
+          (by rw [hres_eq]; refine ae_map_of_ae (N25_2.measurable_add_fld _).aemeasurable ?_
               filter_upwards [hEcor_props, hboth_valid] with h hp hv
               simp only [hφ_inv, S_R', S_R, φ_sh]
               refine ⟨hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
@@ -1396,12 +1396,12 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
               exact ⟨⟨hD.1, fun hm => hD.2 (hARB hm)⟩, localCoord_postCutEmbed_eq hARB (fun w hw => hp.2.2.2.2.2.2.2.2.2.1.mapsTo hw) hv.2.1 (p.nx.toNest_valid.2.2.1.2.2.1.1 hz)⟩)
         exact ae_ref_single_opening_graph_eq hk hm_gt hδ hwR_leg hsR_pos
           (word_harmonic_mean (refWordR k d) k) (word_field_eq_background (refWordR k d) k)
-          hSR'_law (hAR_m.comp (N2_2.measurable_shift d)) (hAL_m.comp (N2_2.measurable_shift d))
-          ((N2_2.measurable_shift (-d)).comp (hMu_m.comp (N2_2.measurable_shift d)))
+          hSR'_law (hAR_m.comp (N25_2.measurable_add_fld _)) (hAL_m.comp (N25_2.measurable_add_fld _))
+          ((N25_2.measurable_add_fld _).comp (hMu_m.comp (N25_2.measurable_add_fld _)))
           (fun h' => hAR_sub _) (fun h' => hAL_sub _) hC1' hC2' (hAu'_comm.symm ▸ hLM') hE'_m p.obsWin_sub_H hsub_x'
           (fun t ht => ⟨by linarith [ht.1, p.hx_col, min_le_left δ_col (min r_x r_y)], by linarith [ht.2, p.hx_col, min_le_left δ_col (min r_x r_y)]⟩)
           hTp'_aem hseg_m hGx_m hGx_B hcal.2
-          (by rw [hres_eq]; refine ae_map_of_ae (N2_2.measurable_shift (-d)).aemeasurable ?_
+          (by rw [hres_eq]; refine ae_map_of_ae (N25_2.measurable_add_fld _).aemeasurable ?_
               filter_upwards [hEcor_props, hboth_valid, ae_restrict_of_ae hpath_R] with h hp hv hpR
               simp only [A1', A2', Mu', S_R', S_R, φ_sh, hφ_inv, hAu'_comm]
               have hARB : Restart.fillH ((S_R h).track s_R) ⊆ Restart.fillH (Restart.prefixSet (S_L h).η s_L (S_R h).η s_R) :=
@@ -1423,7 +1423,7 @@ theorem ae_ref_corridor_graph_eq {k δ_col : ℝ} {e : Side} {g : GatePair}
             have hd' := hEcor_det (φ_inv h₁') (φ_inv h₂') h1 h2 (by simpa [hAu'_comm] using hAu) hA2 hA1
             exact ⟨hd'.1, hd'.2.1, hd'.2.2.2.1, hd'.2.2.2.2.2⟩)
     rw [hres_eq] at hR'
-    filter_upwards [ae_of_ae_map (N2_2.measurable_shift (-d)).aemeasurable hR'] with h hh
+    filter_upwards [ae_of_ae_map (N25_2.measurable_add_fld _).aemeasurable hR'] with h hh
     cases e <;> simpa only [S_R', S_R, φ_sh, hφ_inv, hsh_cancel, T_p] using hh
   refine ⟨Ψ, hΨ_m, hΨ_g, ?_⟩
   filter_upwards [hboth_valid, hL_graph, hR_graph] with h hv hLg hRg
@@ -1697,7 +1697,7 @@ theorem ae_ref_no_returning_postCut {k d : ℝ} {e : Side} {g : GatePair}
             have hmem_m : MeasurableSet {p : ℝ × (Curve × HField) | realPt p.1 ∈ p.2.1.trace} :=
               N27_4.measurableSet_realPt_mem_trace
             exact (measurableSet_eq_fun measurable_fst measurable_const).union hmem_m.compl
-          have htest := N4_6ReceivingLaw.ae_receiving_tests (ι := PUnit) (Y := ℝ)
+          have htest := N4_6Receiving.ae_receiving_tests (ι := PUnit) (Y := ℝ)
             (m := fun _ => hstop.measurableSpace) (fun _ => R_q) (fun _ => x_post)
             (fun _ => hx_post_m) (fun _ => {p | p.1 ≠ 0 → realPt p.1 ∉ p.2.1.trace}) (fun _ => hD_m)
           filter_upwards [htest, hRq, hx_post_eq, N4_6RestartGen.ae_good_stageOfC hk.1 hC] with ω hω hRω hxp hgood

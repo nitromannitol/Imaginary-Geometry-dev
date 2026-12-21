@@ -195,7 +195,7 @@ theorem far_martingales_of_conditional_chars {q : ℝ} {o : Opening}
         change _ * (t * (ψ : ℂ → ℝ) w) = _
         ring
     have hcov_eq : greenCov (A x) (t • ψ) (t • ψ) = t ^ 2 * greenCov (A x) ψ ψ := by
-      have hcov_smul : N2_2Integrand.covVec (A x) ⇑(t • ψ) = t • N2_2Integrand.covVec (A x) ψ := by
+      have hcov_smul : QuantumZipper.K3.covVec (A x) ⇑(t • ψ) = t • QuantumZipper.K3.covVec (A x) ψ := by
         simpa [N2_2Integrand.covL_apply] using (N2_2Integrand.covL (hA_op x) diff_subset).map_smul t ψ
       rw [N2_2Integrand.greenCov_eq_inner (hA_op x) diff_subset,
         N2_2Integrand.greenCov_eq_inner (hA_op x) diff_subset, hcov_smul, inner_smul_left, inner_smul_right]

@@ -2,6 +2,7 @@ import IGBlueprint.Capacity
 import IGBlueprint.Lib.N26_1Capacity
 import IGBlueprint.Lib.N26_1GeometricRead
 import IGBlueprint.Lib.N26_1ShiftInvariance
+import IGBlueprint.Lib.RMkGiven
 
 /-!
 # Node 26.1, Stage 4: Discrete Gaussian Bank Posterior (`BankPosterior`)
@@ -265,7 +266,7 @@ theorem bankLaw_of_recurrence {U : Window} {r c : ℝ} {m g : ℂ → ℝ} {K : 
   refine ⟨M₀, ?_, ?_, ?_⟩
   · refine (ae_map_iff hmeas_M.aemeasurable ?_).2 ?_
     · exact measurableSet_eq_fun measurable_snd
-        (measurable_const.add ((measurable_const.mul (Int.cast_measurable.comp (measurable_fst.sub measurable_const))).smul_const u))
+        (measurable_const.add ((measurable_const.mul ((measurable_of_countable (Int.cast : ℤ → ℝ)).comp (measurable_fst.sub measurable_const))).smul_const u))
     · refine ae_of_all _ fun k => ?_
       change M_fn k = M₀ + (r * ((k - i : ℤ) : ℝ)) • u
       have := hM_lin (k - i)
@@ -377,7 +378,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
     filter_upwards [hZ_ae, hN_ae] with x h1 h2; exact Prod.ext h1 h2
   let K_ZN : Kernel (Curve × ℤ) (Fld U) := condDistrib Prod.snd ZNm J
   have hGG_ZNm : GreenGiven J (readSigma J ZNm) Prod.snd M (fun x => points U \ (Z x).finiteTrace) := by
-    rwa [← N21_1Pair.disk_readSigma_congr hZN_ae]
+    rwa [← readSigma_congr hZN_ae]
   have hA_open : ∀ᵐ x ∂J, IsOpen (points U \ (Z x).finiteTrace) ∧
       points U \ (Z x).finiteTrace ⊆ points U := by
     filter_upwards [hTrace] with x hx
@@ -568,6 +569,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
           rw [show J_tilt = J.withDensity (fun x => ENNReal.ofReal (plateDensity m g p.r x.2)) from rfl,
             setLIntegral_withDensity_eq_setLIntegral_mul _
               (hDens_m.comp measurable_snd) ((hL_sh_meas B hB).comp hZNm_m) (hZNm_m hS)]
+          simp only [Pi.mul_apply]
           have h1 : ∫⁻ x in ZNm ⁻¹' S, ENNReal.ofReal (plateDensity m g p.r x.2) * L_sh (ZNm x) B ∂J =
               ∫⁻ y in S ×ˢ (univ : Set (Fld U)), ENNReal.ofReal (plateDensity m g p.r y.2) * L_sh y.1 B
                 ∂(J.map (fun x => (ZNm x, x.2))) := by
@@ -677,7 +679,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
     have hmean1 : ∫ h, h (comb U c) ∂K_ZN (sh (ZNm x)) = m_fn (sh (ZNm x)) (comb U c) := by
       rw [hKeq', integral_map (measurable_add_fld _).aemeasurable (measurable_distOn_apply _).aestronglyMeasurable]
       have hint : Integrable (fun h : Fld U => h (comb U c)) ν' :=
-        (hZν'.gaussian.hasGaussianLaw_eval (comb U c)).memLp_two.integrable one_le_two
+        (hZν'.gaussian.hasGaussianLaw_eval (comb U c)).integrable
       simp_rw [ContinuousLinearMap.add_apply]
       rw [integral_add hint (integrable_const _), hZν'.centered _, zero_add,
         integral_const, probReal_univ, one_smul]
@@ -685,7 +687,7 @@ theorem bankPosterior_of_exitUnique {k : ℝ} (hk : flowing k) {U V O : Window} 
         (m_fn (ZNm x) - p.r • plateU U (Zm x).finiteTrace g) (comb U c) := by
       rw [hLeq, integral_map (measurable_add_fld _).aemeasurable (measurable_distOn_apply _).aestronglyMeasurable]
       have hint : Integrable (fun h : Fld U => h (comb U c)) ν :=
-        (hZν.gaussian.hasGaussianLaw_eval (comb U c)).memLp_two.integrable one_le_two
+        (hZν.gaussian.hasGaussianLaw_eval (comb U c)).integrable
       simp_rw [ContinuousLinearMap.add_apply]
       rw [integral_add hint (integrable_const _), hZν.centered _, zero_add,
         integral_const, probReal_univ, one_smul]

@@ -78,7 +78,7 @@ theorem actual_post_cap {B C : Cap} (hB : B.valid) (hC : C.valid) (hBC : B.withi
     intro w hw
     have hsub : w-(W s:ℂ)∈H := by change 0<(w-(W s:ℂ)).im;simpa using hw
     exact ⟨QuantumZipper.RS.fwdMapInv_mem_H hW hW0 hs hsub,
-      QuantumZipper.RS.fwdMapInv_notMem_fwdHull hW hW0 hs hsub⟩
+      (QuantumZipper.RS.fwdMapInv_mem_compl_fwdHull hW hW0 hs hsub).2⟩
   have hkF : ∀ w∈H,k (F w)=w := by
     intro w hw
     have hsub : w-(W s:ℂ)∈H := by change 0<(w-(W s:ℂ)).im;simpa using hw

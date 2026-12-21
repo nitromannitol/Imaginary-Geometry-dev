@@ -512,7 +512,7 @@ def tubeFiltration {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
     have hrad_Q : ∀ᵐ x ∂Q, Continuous x.1.W ∧ (∀ i, Continuous (x.1.V i)) ∧ x.1.W 0 = o.a.w := by
       haveI : IsProbabilityMeasure J := hDS.1
       have hJ := ae_of_ae_map measurable_fst.aemeasurable
-        (hDS.2.1.2.1.symm ▸ ae_radial_solves_all (μ := b / Real.sqrt q) hq hv.1)
+        (hDS.2.1.1.symm ▸ ae_radial_solves_all (μ := b / Real.sqrt q) hq hv.1)
       exact hEquiv.1.ae_eq (by filter_upwards [hJ] with x hx; exact eq_true ⟨hx.2.1, hx.2.2.1, hx.2.2.2.1⟩)
         |>.mono fun _ h => of_eq_true h
     filter_upwards [hBae, hrad_Q] with x hxB hxr
@@ -602,7 +602,7 @@ theorem adapted_tubeDrvM {q b C : ℝ} (hq : 0 < q) (hv : o.valid)
   have hrad_Q : ∀ᵐ x ∂Q, Continuous x.1.W ∧ (∀ i, Continuous (x.1.V i)) ∧ x.1.W 0 = o.a.w := by
     haveI : IsProbabilityMeasure J := hDS.1
     have hJ := ae_of_ae_map measurable_fst.aemeasurable
-      (hDS.2.1.2.1.symm ▸ ae_radial_solves_all (μ := b / Real.sqrt q) hq hv.1)
+      (hDS.2.1.1.symm ▸ ae_radial_solves_all (μ := b / Real.sqrt q) hq hv.1)
     exact hEquiv.1.ae_eq (by filter_upwards [hJ] with x hx; exact eq_true ⟨hx.2.1, hx.2.2.1, hx.2.2.2.1⟩)
       |>.mono fun _ h => of_eq_true h
   filter_upwards [hrad_Q] with x hxr

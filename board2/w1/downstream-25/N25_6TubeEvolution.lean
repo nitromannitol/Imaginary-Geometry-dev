@@ -86,7 +86,7 @@ theorem exists_tube_evolution {q b C : ℝ} (hq : 0<q) {o : Opening} {N : Nest} 
         (cfg.time x.1:ℝ))∧
       ∀ t≤cfg.time x.1,o.inv (x.1.tip t)∈K := by
     have hrad := ae_of_ae_map measurable_fst.aemeasurable
-      (hDS.2.1.2.1.symm ▸ ae_radial_solves_all (μ:=b/Real.sqrt q) hq hu.1.1)
+      (hDS.2.1.1.symm ▸ ae_radial_solves_all (μ:=b/Real.sqrt q) hq hu.1.1)
     have hp := ae_of_ae_map measurable_fst.aemeasurable (survivor_tube_paths hq hu hDS)
     filter_upwards [hDS.2.2.1,hrad,hp] with x hl hr hp
     obtain ⟨hc,hrm,hD,h0,hEsc⟩ := hp
@@ -178,7 +178,7 @@ theorem exists_tube_evolution {q b C : ℝ} (hq : 0<q) {o : Opening} {N : Nest} 
   have hWc : ∀ x,Continuous fun s=>W s x := fun x=>(continuous_tubeDrvM cfg hz x.1).comp NNReal.continuous_coe
   have hVLc : ∀ j x,Continuous fun s=>VL j s x := fun j x=>(N6_1.isForcePath_limg
     (continuous_tubeDrvM cfg hz x.1) (o.word.xL j)).1
-  have hVRc : ∀ j x,Continuous fun s=>VR j s x := fun j x=>(N6_1.isForcePath_rightImg
+  have hVRc : ∀ j x,Continuous fun s=>VR j s x := fun j x=>(InteractingSLE.MartChar.isForcePath_rightImg
     (continuous_tubeDrvM cfg hz x.1) (o.word.xR j)).1
   have hordL : ∀ x s j,VL j s x≤W s x := fun x s j=>by
     dsimp [VL,tubeVLm,W,limg]

@@ -473,3 +473,23 @@
   2. Draft `N26_1Posterior.lean` (Clause 1: `BankPosterior J τ (period k) m g`), `N26_1ModeRecovery.lean` (Clause 2: half-period affinity + least mode + consistency transport + Borel–Cantelli), `N26_1Root.lean`, `S26Inverse_n26_1.patch.md`, and `probe_n26_1.lean`.
   3. Run line-by-line audit + automated static checks across `downstream-26_1/`.
   4. Immediately upon PID `4027552` exit: inspect log, run `cleanup-setup.py --remove`, apply all 15 audited `staged-24_1-fixes/N24_1*.lean`, run gates, launch next consolidated background LQ for 24.1, and push verified `READY FOR LEAD REVIEW` checkpoint to `github team/n4`.
+
+
+## 2026-12-21 10:48 UTC — Node 26.1 Board-Only Draft COMPLETE (6 modules, 0 `sorry`s) + Board-Only Reservation of Node 26.3 (197 open descendants)
+
+- **Active Managed LQ Ticket**: OS PID `4027552` (`build_n24_1.sh`, launched `06:17Z`) STILL ALIVE and queued at `10:47:27 UTC` (`ELAPSED 04:30:18`, `lq: waiting for a build slot (11 ahead, MemAvailable 28G, need 20G)`).
+  - Live `neon4/lean/` (`HEAD` `534eea0925c38413326b4882d32c1fc6736ecf3d`, active seal `1f79c7a09ea5d82f68fe9396865114e9536e41f6`) and `.lake/` remain strictly untouched (`0` live edits since `06:17Z`).
+  - Disk free on `/mnt/bigfiles`: `109G` (`≥ 60 GiB` reserve).
+- **COMPLETED Full Board-Only Node 26.1 Draft** (`/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/downstream-26_1/`, 6 modules + `PLAN-26_1.md` + `S26Inverse_n26_1.patch.md` + `probe_n26_1.lean`, **0 `sorry`/`admit`/`axiom`**, acyclic closure strictly excluding `S26Inverse` & `S22`, explicit sole missing-input premise `ExitUniquePremise` matching `n22_1`):
+  - `N26_1Capacity.lean` (`0a5740307aa7598278a457ca5409f0f8955aa98cc2859a2456a648cc83d1ab93`, zero `n22_1` premise): `plateProj_sub_of_zsSub`, `plateU_negLap_eq_plateQ`, `plateQ_eq_capacity`, `capacity_pos_of_annulus_crossing`, `capacity_pos_of_geometricTo`, Borel lower-semicontinuity of `greenCov` on `Curve`, `GoodCurve O`, `measurableSet_goodCurve`.
+  - `N26_1GeometricRead.lean` (`5d2dcf70c1a3889eb41de545edcdac1911383abcd6001bd7f5b14392b902f7e1`): `exitJoint_passive_ae`, `geometricExit_to_exitStop`, `reciprocalDisk_time_unique`, `prefixTo_inj_noLift`, `recovers_noLift_of_prefix` (via `N22_1.recovers_of_conull_fiber_unique`), `readSigma_prefix_index_eq`.
+  - `N26_1ShiftInvariance.lean` (`8c1d458132da3b531e4e66d7d467d7e587b629adfb003529b58f9ebf43eaa44080`): `addIndex_extMean`, `addIndex_hasBanks_and_mean`, `addIndex_grounded`, `cond_zb_tilt_measure` (via `QuantumZipper.CameronMartin.map_tiltMeasure_path`), `gff_tilt_shift_marginal` (via `LQGMetric.MQ.map_tiltMeasure_cmSigma`), `exitPrescription_shift_tilt`, `shift_tilt_eq`.
+  - `N26_1Posterior.lean` (`79c1dcd3f169d4d9e94864f374542d50467126b595cc4a81b1519b3e35827d7d`): `geometricExit_addIndex_inv`, `bankLaw_of_recurrence`, `bankPosterior_of_exitUnique` (Clause 1 of `IGBlueprint.n26_1`).
+  - `N26_1ModeRecovery.lean` (`f5b37fd2b8c6de34a387ddb72071e6e6a945f06d82dd869b1c64d2ab67fbdccb`): `IsLeastMode`, `measurable_leastMode_kernel`, `unimodal_mode_error_le_affinity`, `exists_mode_estimator_bound` (half-period tilt affinity + Markov bound `exp (-r^2 * C / 8)`), `evLim`, `recovers_indices_of_exitUnique` (Clause 2 of `IGBlueprint.n26_1`).
+  - `N26_1Root.lean` (`ae85a904998146a49db83b3336adc66ffa730f90f066127a35ee404c11e935f1`): full `n26_1_of_exitUnique` assembling both clauses with exact frozen statement type.
+  - Completed two automated identifier/namespace verification sweeps across `downstream-26_1/N26_1*.lean` (fixed all 17 naming/namespace catches); line-by-line deep tactic audit next.
+- **NEW BOARD-ONLY RESERVATION (per `board2/OUTAGE.md` — zero overlap verified across all worker boards & W1–W3 resume files)**:
+  - **Node 26.3** (`IGBlueprint.n26_3` in `IGBlueprint/S26Inverse.lean`, **197 open descendants**, sole open declared input `26.1` in `dependency-review.tsv`).
+  - **Reserved prospective paths**: `IGBlueprint/Lib/N26_3*.lean` + board-only `S26Inverse_n26_3.patch.md` & `probe_n26_3.lean` (staged strictly in `board2/n4/downstream-26_3/` while primary 24.1 waits; zero edits to live `neon4/lean/`).
+  - **Priority order unchanged**: (1) Primary **24.1** verification & `READY` push to `team/n4`, (2) Secondary **24.2** verification & `READY` push, (3) Reserved **26.1** verification & `READY` push, (4) Reserved **26.3** drafting while builds wait and verification thereafter.
+- **Next**: Run line-by-line deep tactic/coercion audit on `downstream-26_1/N26_1*.lean`, then read `IG.tex` `prop:reconstruction` and draft complete board-only `downstream-26_3/` while PID `4027552` waits; next `STATUS.md` update before `11:15 UTC`.

@@ -192,3 +192,41 @@ Status legend: PROVED-B = board draft, uncompiled, no sorry. OPEN = named premis
 | 16 | DownMatch C4: drifts and Jacobi increments | OPEN | | Girsanov as in 6.1; 2.1 |
 | 17 | DownMatch C5: thresholds and relaunches | OPEN (audited input) | N8_2Prem.N81Words | 8.1 |
 | 18 | DownMatch C6: hull displacement O(δ) | OPEN | | elementary Loewner estimate |
+- 10:47Z: **N8_2Totals (new, name checked free, S08-free)**: discharges C2 word facts (a) and (c) (table row 14) down to the wall:
+  - total_atNewRoot: re-rooting keeps totals (heights far out; via N8_2Heights);
+  - total_step, total_cursor: totals are constant along the pass, assuming connector words are ordered;
+  - cum_left_zero_of_last: at the last connector the left weight at the root = left total;
+  - total_passWord_left: (passWord k .left u).total .left = -2 + u.top (valid wall; IG "final totals -2-w");
+  - last_facts, protected_at_last: with c = -2·top (passWord_changeTop) and B = -2 - top, the far word at the last connector is N8_2Cap.Protected given only hmid.
+  - Row 14 now = hmid only (right cumulatives of the last-connector word ≥ avoid k; IG "t along the middle", 7.3 shieldorder) + ordered cursor words (a.s. on good passes).
+- Row 14 trace: protected_at_last_of_ok takes `hok : ∀ n, ordered ∧ ∀ r ≥ 0, avoid k ≤ cum .right r`. This is exactly N1's `PassWordOK k .left` unfolded (board2/n1/n7_3_drafts/N7_3Base.lean:599). N1 proves it a.s. along a pass:
+  - `CursorGeom.word_ok` (N7_3Geometry:847);
+  - `cursorGeom_beginPass` (:995);
+  - `ae_step_geom_and_count` (N7_3OnePass:1469);
+  - `connect_ok` (N7_3Base:694) and `reword_ok` (:1068).
+  So row 14 = an N1 7.3 export (uncompiled, N1-reserved; not imported, so that board files stay independent).
+
+## Row 11 (LeftFiniteLife): precise trace and the two routes
+IG 8.2 (IG.tex 3260-3264): "Each original upward launch has final totals -2-w, t, so Lemma outercluster forces finite threshold, since swallowing the last left mark itself kills". This applies 2.6 (lem:outercluster) **with sides exchanged**: left total -2-w < q/2-2 and right total t = q/2-2 > -2. The leftmost mark is swallowed, unless a threshold comes first, and that swallowing is itself a threshold since the left total is ≤ -2.
+
+The Lean statement is narrower:
+- frozen `IGBlueprint.n2_6` (S02Path:70) and `Lib.N2_6.n2_6_full` speak only of the greatest right site;
+- `n2_6_of_left` is the right statement in the case where the word has a left mark;
+- Lib has no stage-law reflection (searched Lib + board2 for mirror/swap/reflect of Word/Stage/stageLaw).
+
+Exact missing input:
+
+    ∀ q > 0, ∀ ready w, ∀ x least left site, total left < avoid q, -2 < total right →
+      ∀ᵐ a ∂stageLaw q w, x = 0 ∨ (∃ t, a.swallows x t) ∨ (a.life < ⊤ ∧ a.exposed x a.life.toNNReal)
+
+That is 2.6 mirrored. Adding "swallowing the leftmost mark with left total ≤ -2 is a threshold" then gives `N8_2TV.LeftFiniteLife`.
+
+Formalization routes (a lead/advisor decision; no frozen change needed in either):
+- (R1) **Stage-law reflection.** `Word.mirror` (sides exchanged, positions negated); `Stage.mirror` (W ↦ -W, V s i ↦ -V s.opp i, η ↦ -conj η, same life).
+  - Prove `Runs q w P X → Runs q w.mirror P (mirror ∘ X)`. This needs the mirror covariance of Leo's `IsIntegratedSLEEvolution` (B ↦ -B), `IsGeneratingTrace`, frozen and transports (IsLeftForceImage ↔ IsRightForceImage).
+  - n2_3 uniqueness (`∃! ν, IsStageLaw q w ν`, S02Field:92) then gives `stageLaw q w.mirror = (stageLaw q w).map mirror`.
+  - Plus `exposed (mirror a) (-x) t ↔ exposed a x t` (QuantumZipper forward solutions under z ↦ -conj z).
+  - Reusable for every later left-sided use of 2.x (IG uses outercluster symmetrically at 2008, 2323, 3262, 4072).
+- (R2) Mirror the 22 N2_6* Lib modules (≈4.3k lines) side by side.
+
+R1 is preferred: it is smaller and reusable. Neither route fits this board session while LQ is blocked: blind drafting of ≥1.5k lines with no compiler is unsafe. Recorded as MATH QUESTION C1-Q82-MIRROR on STATUS.

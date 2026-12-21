@@ -4,9 +4,10 @@ from pathlib import Path
 board = Path(__file__).resolve().parent
 team_board = board.parent.parent
 owner_paths = [
+    board / 'projection-factor-reconcile-1052',
     board / 'projection-factor-proposal',
-    board / 'tilt-factor-proposal',
     team_board / 'n4/staged-24_1-fixes',
+    board / 'tilt-factor-proposal',
     team_board / 'lead/outage-worker-source-checkpoints/n4/source/IGBlueprint/Lib',
     team_board / 'lead/downstream-27_5',
     board / 'stage-edge-extraction',

@@ -35,3 +35,7 @@ example (k : ℝ) (h : Lib.N8_2Cap.N92 k) :
 #print axioms Lib.N8_2Totals.total_atNewRoot
 #print axioms Lib.N8_2Totals.total_cursor
 #print axioms Lib.N8_2Totals.cum_left_zero_of_last
+#print axioms Lib.N8_2Totals.total_passWord_left
+#print axioms Lib.N8_2Totals.last_facts
+#print axioms Lib.N8_2Totals.protected_at_last
+#print axioms Lib.N8_2Totals.protected_at_last_of_ok

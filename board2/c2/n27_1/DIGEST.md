@@ -128,3 +128,23 @@ No MATH QUESTION.
 1. 6.4 critical path: parse, fix or commit, gates, push, READY.
 2. Add C_N27_1.lean as a probe in the same combined ticket, if a 6.4 ticket is needed, or else as a separate ticket
    after READY.
+
+## Update 2026-12-21T10:52Z (outage period; board only, first compile in b65)
+Counts: 33 drafts, 207 probe lines, 72 built S27-free imports.
+
+**Part A: the cap-chain design is complete; no MATH QUESTION.**
+- The step identity (G2-id) holds by computation from the frozen definitions. strength(lifted word) = Seed.a, so InteriorTests' read (windowTerm − chartTerm ∘ F) is the pure flow-line coordinate change of the total field (regular field + seed singularity −A·arg − b·log|·|) up to 2πχℤ. The chordal 4.6 restart read is also a pure coordinate change, so one measurable step decoder Φ serves both sides. Details: DESIGN, "(G2-id) RESOLVED".
+- Chain state = plane prefix curve. The step chart is the radial exterior chart of the prefix hull (new HullRead: radial capacity uniqueness via the Schwarz lemma, plus a Borel chart read from the hull and from the prefix curve). A rigid DiskWindow opening from a countable family, through C.f⁻¹, gives E_c.
+- Chordal steps: new ChordalStep: one restart graph per rational flared nest, from the proved n4_1 + 4.6 (RestartInt). Route.positive_of_corridor_coupled runs the chordal chain under coupled k w.
+- Ray steps: RayStep.ray_cap_step_maximal (InteriorTests under the maximal law).
+- Measurable Φ: new CapStep (joinC, rawImage, chart-family pullAdd, countable cap choice).
+- Premise reduction: the corridor comparison now comes from the proved n4_1 clause 2 (identical to n25_6 clause 2), so Route no longer takes H25.
+- Remaining formalisation (technical, each with Lib precedent):
+  - the (G2-id) identity in Lean (branch bookkeeping via extLog/sameBranch continuity and connectedness);
+  - readouts from the prefix: o.a's lifted angles (tip via c.finish, winding as an integer-turn index) and chartTerm (extLog/jCoord of the hull chart);
+  - admissible sets and the measurable cap/opening choice (IndexedCover pattern);
+  - PrefixStops for the cap stops;
+  - the slice field must be the total field (mean m + g) with the corridor matched to m + g.
+- G3 (e2 fresh, terminal index) follows from the decoded chordal segments. The e4 lift-limit lemma is the lead's reserved 27.5 draft exists_arg_limit_of_tendsto, used by provenance.
+
+**Part B**: unchanged (cap section bound inputs (a)/(b)).

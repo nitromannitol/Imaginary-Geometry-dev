@@ -202,15 +202,15 @@ theorem postCutLaunch_localField_eq {k x₀ θ c_shift : ℝ} {W : Window} {N : 
       unfold shift
       have hreg : regular hWin (fun _ => c_shift) = c_shift • regular hWin (fun _ => 1) := by
         ext φ; simp [N25_2.regular_apply (continuousOn_const.locallyIntegrableOn hWin.isOpen.measurableSet), integral_const_mul]
-      -- Direct from `N4_6FieldCompose.pullAdd_shift`!
+      -- Direct from `pullAdd_shift_const`!
       rw [← h1]
-      exact (N4_6FieldCompose.pullAdd_shift hWin differentiableOn_id (injOn_id _) mapsTo_id continuousOn_const c_shift h).symm
-    rw [h2, N4_1.restrictField_eq le_rfl, LQGMetric.restrictDist_self]
+      exact (pullAdd_shift_const hWin differentiableOn_id (injOn_id _) mapsTo_id continuousOn_const c_shift h).symm
+    rw [h2, N25_2.restrictField_eq le_rfl, LQGMetric.restrictDist_self]
   rw [N4_6FieldCompose.pullAdd_comp (hf₀_diff.mono hW_sub) (hf₀_inj.mono hW_sub)
     (fun z hz => (hf₀_maps (hW_sub hz)).1) (continuousOn_const.mul (ha₀_lift.1.mono hW_sub))
     (differentiableOn_id.add (differentiableOn_const _)) (fun _ _ _ _ h' => add_right_cancel h')
     hmaps_x continuousOn_const,
-    N4_6FieldCompose.pullAdd_shift N.middle.inside
+    pullAdd_shift_const N.middle.inside
       (hf₀_diff.comp (differentiableOn_id.add (differentiableOn_const _)) hmaps_H)
       (fun z₁ hz₁ z₂ hz₂ h' => add_right_cancel (hf₀_inj (hmaps_H hz₁) (hmaps_H hz₂) h'))
       (fun z hz => (hf₀_maps (hmaps_H hz)).1)
@@ -610,12 +610,12 @@ theorem ae_preCond_hull_graph_at_const {k : ℝ} (hk : flowing k) {w₀ : Word} 
       -- `D := fun _ => univ ×ˢ E_badᶜ`!!
       have hD_m : MeasurableSet (univ ×ˢ E_badᶜ : Set (PUnit × (Curve × HField))) :=
         MeasurableSet.univ.prod hEbad_m.compl
-      have htest := N4_6ReceivingLaw.ae_receiving_tests (ι := PUnit) (Y := PUnit)
+      have htest := N4_6Receiving.ae_receiving_tests (ι := PUnit) (Y := PUnit)
         (m := fun _ => hstop_s.measurableSpace) (fun _ => R) (fun _ _ => PUnit.unit)
         (fun _ => measurable_const) (fun _ => univ ×ˢ E_badᶜ) (fun _ => hD_m)
       filter_upwards [htest] with ω hω hRF hval hmatch
       have hfull : ∀ᵐ z ∂paired k (R.u ω), (PUnit.unit, z) ∈ (univ ×ˢ E_badᶜ : Set (PUnit × (Curve × HField))) := by
-        filter_upwards [N4_6ReceivingLaw.ae_paired_geom hk.1 hval.1.1, hGb_ag m (q.toLaunch (R.u ω)) hval hmatch] with z hz hgz
+        filter_upwards [N4_1.ae_paired_geom hk.1 hval.1.1, hGb_ag m (q.toLaunch (R.u ω)) hval hmatch] with z hz hgz
         refine ⟨trivial, fun hbad => hbad ⟨hz.1, hz.2, ?_⟩⟩
         rw [hS₀_eq C_q (q.toLaunch (R.u ω)) hval (fun _ => rfl) z.1 hz.1 hz.2]
         exact hgz
@@ -1083,10 +1083,10 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
     have hrec : ∀ᵐ z ∂paired k L.word, z.1 = graphPath k L.word z.2 := by
       have hpair_eq := paired_eq_map_graphPath hk.1 hL.1.1
       rw [hpair_eq]
-      exact ae_map_of_ae (N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id)) |>.prodMk measurable_id)
+      exact ae_map_of_ae ((N15_6.fieldGraph_graphPath hk.1 hL.1.1).1.prodMk measurable_id).aemeasurable
         (ae_of_all _ fun _ => rfl)
     have h2 : ∀ᵐ z ∂paired k L.word, G (L.localField m.toNest k z.2) = L.segment m.toNest (graphPath k L.word z.2) := by
-      rw [← N4_5ZT.paired_snd hk.1 hL.1.1] at h1
+      rw [← N37_3.paired_snd hk.1 hL.1.1] at h1
       exact ae_of_ae_map measurable_snd.aemeasurable h1
     filter_upwards [h2, hrec] with z hz1 hz2
     rwa [← hz2] at hz1
@@ -3415,7 +3415,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           have h1 := hG₁_B B₀ hB0_val hB0_match
           have hpair_eq := paired_eq_map_graphPath hk.1 hq_re0.1.1.1
           have hgp_m : Measurable (fun H_f : HField => (graphPath k w_re0 H_f, H_f)) :=
-            (N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))).prodMk measurable_id
+            (N15_6.fieldGraph_graphPath hk.1 hq_re0.1.1.1).1.prodMk measurable_id
           have h2 : ∀ᵐ H_f ∂w_re0.field k, G_bare m ((q_sym.toLaunch w_re0).localField m.toNest k H_f) =
               (q_sym.toLaunch w_re0).segment m.toNest (graphPath k w_re0 H_f) := by
             have ha := hGb_ag m (q_sym.toLaunch w_re0) hq_re0.1 hq_re0.2
@@ -3489,7 +3489,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
           have hpull_aem : AEMeasurable (fun u => pull_seg (G_bare m u)) μ_re0 := by
             have hpair_eq := paired_eq_map_graphPath hk.1 hq_re0.1.1.1
             have hgp_m : Measurable (fun H_f : HField => (graphPath k w_re0 H_f, H_f)) :=
-              (N11_2.measurable_path.comp (N62_4.measurable_uniformStageGraph.comp (measurable_const.prodMk measurable_id))).prodMk measurable_id
+              (N15_6.fieldGraph_graphPath hk.1 hq_re0.1.1.1).1.prodMk measurable_id
             have hGb_trace : ∀ᵐ u ∂μ_re0, (G_bare m u).trace ⊆ closure (onSphere m.toNest.outer.inside) := by
               refine (Measure.ae_map_iff hloc_m.aemeasurable
                 ((N17_2Chart.isClosed_traceIn isClosed_closure).preimage (hGb_m m)).measurableSet).2 ?_
@@ -3501,7 +3501,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
               have hsub := N4_1.segment_trace_subset m.toNest_valid hq_re0.1 hhc.1 hhc.2
               unfold Launch.segment
               rintro _ ⟨t, ht, rfl⟩
-              have hp := N17_2Chart.trace_map_subset _ _ ⟨t, ht, rfl⟩
+              have hp := N17_2Comp.trace_map_subset _ _ ⟨t, ht, rfl⟩
               obtain ⟨y, hy, rfl⟩ := hp
               obtain ⟨u, hu, rfl⟩ := hsub hy
               have hu_out := N4_1.closure_inner_subset m.toNest_valid hu
@@ -3536,7 +3536,7 @@ theorem ae_ref_single_opening_graph_eq {k m_wt x₁ θ₁ c_shift δ_col : ℝ} 
                     Function.rightInvOn_invFunOn (s := closure (onSphere m.toNest.outer.inside)) ⟨u, hu, rfl⟩
                 rw [hmap_c]
                 have hstart : ((graphPath k w_re0 H_f).through (q_sym.embed '' m.toNest.inner.edge.trace)).start = pt 0 := by
-                  rw [N37_3.through_eq, N1_1.start_ofRaw]; exact hhc.1
+                  rw [N37_3.through_eq, N4_3Rep.start_ofRaw]; exact hhc.1
                 have htr_sub : ((graphPath k w_re0 H_f).through (q_sym.embed '' m.toNest.inner.edge.trace)).trace ⊆ closure half :=
                   (N4_1.trace_through_subset _ _).trans (fun _ ⟨t, ht, rfl⟩ =>
                     hhc.2 ⟨t, ⟨ht.1, ht.2.trans (N4_1.firstTime_mem _ _).2⟩, rfl⟩)

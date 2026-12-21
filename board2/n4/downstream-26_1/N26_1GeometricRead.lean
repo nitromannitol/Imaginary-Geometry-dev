@@ -9,6 +9,7 @@ import IGBlueprint.Lib.N22_1PrefixRead
 import IGBlueprint.Lib.N22_1Posterior
 import IGBlueprint.Lib.N22_1AbsoluteRead
 import IGBlueprint.Lib.N22_1LiftTransport
+import IGBlueprint.Lib.N22_1ExitMeas
 import IGBlueprint.Lib.N22_1AeMapContinuousSigma
 import IGBlueprint.Lib.N22_1FiberUniqueRead
 import IGBlueprint.Lib.N24_5J
@@ -530,6 +531,10 @@ theorem prefixTo_inj_noLift {e₁ e₂ : PlaneRay} {s₁ s₂ : ℝ}
         eventually_nhdsWithin_of_forall fun v hv => hcis_lt v hv
       exact tendsto_nhds_unique (h1.congr' hev) h2
   -- Step 4: Continuity on `Iic T` + equality at `T` gives `(e₁.noLift T).U = (e₂.noLift T).U`.
+  have hcis_sub : ∀ a b : ℝ, cis (a - b) = cis a / cis b := fun a b => by
+    unfold cis
+    rw [show ((a - b : ℝ) : ℂ) * Complex.I = (a : ℂ) * Complex.I - (b : ℂ) * Complex.I by push_cast; ring,
+      Complex.exp_sub]
   have hU_nl : (e₁.noLift T).U = (e₂.noLift T).U := by
     let f : ℝ → ℝ := fun u => ((e₁.noLift T).U u - (e₂.noLift T).U u) / fullTurn
     have hf_cont : Continuous f := by
@@ -544,7 +549,7 @@ theorem prefixTo_inj_noLift {e₁ e₂ : PlaneRay} {s₁ s₂ : ℝ}
       have hcis_nl : cis ((e₁.noLift T).U u) = cis ((e₂.noLift T).U u) := by
         have hstep : ∀ e : PlaneRay, cis ((e.noLift T).U u) = cis (e.U (min u T)) := fun e => by
           change cis (fracTurn (e.U T) + (e.U (min u T) - e.U T)) = _
-          rw [N21_2.cis_add, N21_2.cis_sub]
+          rw [N21_2.cis_add, hcis_sub]
           have hft : cis (fracTurn (e.U T)) = cis (e.U T) := by
             unfold fracTurn
             have := Complex.norm_mul_exp_arg_mul_I (cis (e.U T))
@@ -554,7 +559,7 @@ theorem prefixTo_inj_noLift {e₁ e₂ : PlaneRay} {s₁ s₂ : ℝ}
         rw [hstep e₁, hstep e₂, hcis_all (min u T) hmin]
       have hdiv : Complex.exp (((e₁.noLift T).U u - (e₂.noLift T).U u : ℂ) * Complex.I) = 1 := by
         have : cis ((e₁.noLift T).U u - (e₂.noLift T).U u) = 1 := by
-          rw [N21_2.cis_sub, hcis_nl, div_self (by unfold cis; exact Complex.exp_ne_zero _)]
+          rw [hcis_sub, hcis_nl, div_self (by unfold cis; exact Complex.exp_ne_zero _)]
         simpa [cis] using this
       obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.1 hdiv
       refine ⟨n, ?_⟩
@@ -776,9 +781,9 @@ theorem prefixTo_noLift {e : PlaneRay} {T : ℝ} (hg : e.geometricTo T) :
     simp [PlaneRay.noLift, min_eq_right hle]
 
 theorem measurable_addIndex : Measurable (fun p : PlaneRay × ℤ => p.1.addIndex p.2) := by
-  refine N29_2Seq.measurable_planeRay_of
+  refine N22_1.measurable_planeRay_of
     (fun t => (N20_0.measurable_rayU t |>.comp measurable_fst).add
-      ((Int.cast_measurable.comp measurable_snd).mul_const fullTurn))
+      (((measurable_of_countable (Int.cast : ℤ → ℝ)).comp measurable_snd).mul_const fullTurn))
     (fun t => (N20_0.measurable_rayX t).comp measurable_fst)
     (fun t => (N20_0.measurable_rayη t).comp measurable_fst) ?_ ?_
   · have he : (fun p : PlaneRay × ℤ => decide (Continuous (p.1.addIndex p.2).U ∧ Continuous (p.1.addIndex p.2).η)) =
@@ -918,6 +923,11 @@ theorem readSigma_eq_of_mutual_factor {Ω X Y : Type} [MeasurableSpace Ω]
     rw [show h (f ω) = g ω from h2]
     exact h1
   exact le_antisymm (hle ψ hψ hGF) (hle φ hφ hFG)
+
+theorem readSigma_congr {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} {F G : Ω → X} (h : F =ᵐ[P] G) :
+    readSigma P F = readSigma P G :=
+  readSigma_eq_of_mutual_factor id measurable_id h id measurable_id h.symm
 
 /-- **Key `readSigma` equality for Stage 2:**
 Under `ExitPrescription` + `passiveTo` a.e., `(Z, N) = (e.prefixTo (τ e), e.index (τ e))`

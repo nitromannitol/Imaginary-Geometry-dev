@@ -415,8 +415,8 @@ theorem capacity_pos_of_annulus_crossing {U : Window} (hG : Greenian U) {K : Set
       have hS_energy : ∫ z in S, ‖fderiv ℝ g z‖ ^ 2 ≤ 2 * π * energy (points U) g := by
         rw [N39_1.energy_eq, ← mul_assoc, mul_inv_cancel₀ (by positivity : (2 * π : ℝ) ≠ 0), one_mul]
         have hintU : IntegrableOn (fun z => ‖fderiv ℝ g z‖ ^ 2) (points U) := by
-          have hcomp : HasCompactSupport (fun z => ‖fderiv ℝ g z‖ ^ 2) :=
-            (hg.2.1.fderiv ℝ).norm.pow 2
+          have hcomp : HasCompactSupport (fun z => ‖fderiv ℝ g z‖ ^ 2) := by
+            simpa only [sq] using (hg.2.1.fderiv ℝ).norm.mul (hg.2.1.fderiv ℝ).norm
           exact ((hg.1.continuous_fderiv (by simp)).norm.pow 2).integrable_of_hasCompactSupport
             hcomp |>.integrableOn
         exact setIntegral_mono_set hintU (Eventually.of_forall fun _ => sq_nonneg _)
@@ -542,6 +542,14 @@ theorem capacity_pos_of_geometricTo {U : Window} (hG : Greenian U) (h0U : (0 : �
   exact capacity_pos_of_annulus_crossing hG hr₀ hball hcross hnonempty
 
 /-! ### Lower semicontinuity & Borel measurability on `Curve` -/
+
+theorem energy_eq_of_tsupport_subset {U : Set ℂ} {f : ℂ → ℝ} (hsub : tsupport f ⊆ U) :
+    energy U f = (2 * π)⁻¹ * ∫ z, ‖fderiv ℝ f z‖ ^ 2 := by
+  rw [N39_1.energy_eq]
+  congr 1
+  refine setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz => ?_
+  have hnot : z ∉ tsupport (fderiv ℝ f) := fun h => hz (hsub (tsupport_fderiv_subset ℝ h))
+  rw [image_eq_zero_of_notMem_tsupport hnot, norm_zero, zero_pow two_ne_zero]
 
 theorem isClosed_finiteTrace (z : Curve) : IsClosed z.finiteTrace := by
   have htr : z.trace = range z.rep := by

@@ -94,6 +94,7 @@ theorem slit_stage_chart {F : SphereMap} {p : Sph} {x S t : ℝ}
     (fun y hy=>let ⟨v,_,he⟩:=hLeft y hy;⟨v,he⟩)
     (fun y hy=>let ⟨v,_,he⟩:=hRight y hy;⟨v,he⟩) hM
   have hMap : EqOn k (fun w=>fwdMap W T w+(W T:ℂ)) (H\A) := by
+    change EqOn (mapOut A) (fun w=>fwdMap W T w+(W T:ℂ)) (H\A)
     rw [←hA]
     exact IsMapOut.eqOn (isHPHull_fwdHull hW hT.le) (isMapOut_mapOut (isHPHull_fwdHull hW hT.le))
       (isMapOut_fwdMap hW hW0 hT.le)

@@ -78,7 +78,7 @@ theorem diskTest_of_diskSurvival {q b C : ℝ} (hq : 0<q) {o : Opening} {N : Nes
           fun j=>rightImg (D₀ x) (o.word.xR j) s)) {s | (s:ℝ≥0∞)<cap x} :=
       ((continuous_tubeDrvM cfg hz x.1).comp NNReal.continuous_coe |>.prodMk
         ((continuous_pi fun i=>(N6_1.isForcePath_limg (continuous_tubeDrvM cfg hz x.1) (o.word.xL i)).1).prodMk
-          (continuous_pi fun j=>(N6_1.isForcePath_rightImg (continuous_tubeDrvM cfg hz x.1) (o.word.xR j)).1))).continuousOn
+          (continuous_pi fun j=>(InteractingSLE.MartChar.isForcePath_rightImg (continuous_tubeDrvM cfg hz x.1) (o.word.xR j)).1))).continuousOn
     have hγ := isKilledContHist_killedHistory hstate
     have hread : ∀ p : ℕ×ℕ,(dyadicTime p:ℝ≥0∞)<cap x→
         histTrace 0 (killedHistory (fun s x=>D₀ x s)

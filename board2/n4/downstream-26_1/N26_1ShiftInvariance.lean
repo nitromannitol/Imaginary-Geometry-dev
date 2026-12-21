@@ -117,13 +117,20 @@ theorem ambientCov_smul_left {U A : Window} (hU : ZBAdmissible U) (hAU : A ≤ U
     greenCov (points A) (c • φ : Test U) ψ = c * greenCov (points A) φ ψ := by
   have he : ambientRiesz A (c • φ) = c • ambientRiesz A φ := by
     by_cases hp : ∃ g ∈ zeroSpace (points A), 0 < dirichletEnergyOn (points A) g
-    · refine LQGMetric.eq_of_mem_gradClosure (ambientRiesz_mem A _)
-        (Submodule.smul_mem _ _ (ambientRiesz_mem A φ)) (fun f hf => ?_)
-      rw [inner_ambientRiesz_gradFeat hU hAU hp (c • φ) hf, real_inner_smul_left,
-        inner_ambientRiesz_gradFeat hU hAU hp φ hf, ← integral_const_mul]
-      congr 1; funext z
-      change f z * (c * φ z) = c * (f z * φ z)
-      ring
+    · let v : gradClosure A (zeroSpace A) := ⟨ambientRiesz A (c • φ), ambientRiesz_mem A _⟩
+      let w : gradClosure A (zeroSpace A) := ⟨c • ambientRiesz A φ, Submodule.smul_mem _ _ (ambientRiesz_mem A φ)⟩
+      suffices h : v = w from congrArg Subtype.val h
+      apply ext_inner_left ℝ
+      intro u
+      refine (denseRange_gradLin A).induction_on u ?_ (fun f => ?_)
+      · exact isClosed_eq (continuous_id.inner continuous_const) (continuous_id.inner continuous_const)
+      · rw [real_inner_comm, show ⟪gradLin A f, w⟫ = ⟪w, gradLin A f⟫ from real_inner_comm _ _]
+        change ⟪ambientRiesz A (c • φ), gradFeat A f.1⟫ = ⟪c • ambientRiesz A φ, gradFeat A f.1⟫
+        rw [inner_ambientRiesz_gradFeat hU hAU hp (c • φ) f.2, real_inner_smul_left,
+          inner_ambientRiesz_gradFeat hU hAU hp φ f.2, ← integral_const_mul]
+        congr 1; funext z
+        change f.1 z * (c * φ z) = c * (f.1 z * φ z)
+        ring
     · rw [eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace (A : Set ℂ)) hp (ambientRiesz_mem A _),
         eq_zero_of_mem_gradClosure_of_nopos (isDNSpace_zeroSpace (A : Set ℂ)) hp (ambientRiesz_mem A _),
         smul_zero]
@@ -539,63 +546,6 @@ theorem addIndex_admissibleTo {e : PlaneRay} {T : ℝ} (h : e.admissibleTo T) (j
   ⟨geometricTo_addIndex h.1 j,
     fun s t hst ht x y ho => h.2 s t hst ht x y ((oldPoint_addIndex e j s t x y).1 ho)⟩
 
-/-- **Main Stage 3 theorem (invariance of `ExitPrescription` under Cameron–Martin shift-tilt).** -/
-theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m g : ℂ → ℝ}
-    (hu : properData U m) (hV : exitWindow V U) (hVO : insideCompactly V O)
-    (hg : plateau (closure (points O)) U g 1)
-    {J : Measure (ExitPair U)} (hJ : ExitPrescription p m V J) :
-    let J_tilt := J.withDensity (fun x => ENNReal.ofReal (plateDensity m g p.r x.2))
-    let J' := J_tilt.map (shiftEquiv p U g)
-    ExitPrescription p m V J' := by
-  intro J_tilt J'
-  haveI := hJ.1.1
-  have hml : LocallyIntegrableOn m (points U) :=
-    (continuousOn_of_harmonic hu.2.2.2.2).locallyIntegrableOn U.isOpen.measurableSet
-  have hGFF_J : J.map Prod.snd = gffLaw U m := by
-    have hP0 : GFF (gffLaw U m) id m := Classical.epsilon_spec (exists_gff_law hu.1.2 hml)
-    have h1 := ((gff_iff hml).1 hJ.1).2.2
-    have h2 := ((gff_iff hml).1 hP0).2.2
-    -- Both `J.map Prod.snd` and `gffLaw U m` are centered ZB-GFF after subtracting `regular U m`.
-    have hsub : (J.map Prod.snd).map (fun h => h - regular U m) =
-        (gffLaw U m).map (fun h => h - regular U m) := by
-      rw [Measure.map_map (measurable_sub_fld _) measurable_snd]
-      exact InteractingSLE.WangWu.isZeroBoundaryGFF_unique h1 h2
-    have hadd_inv : ∀ μ : Measure (Fld U),
-        (μ.map (fun h => h - regular U m)).map (fun h => h + regular U m) = μ := fun μ => by
-      rw [Measure.map_map (measurable_add_fld _) (measurable_sub_fld _)]
-      simp [sub_add_cancel]
-    rw [← hadd_inv (J.map Prod.snd), hsub, hadd_inv]
-  -- 1. Marginal GFF law of `J'`.
-  have hJ'_snd : J'.map Prod.snd = gffLaw U m := by
-    have heq_map : J'.map Prod.snd =
-        ((J.map Prod.snd).withDensity (fun h => ENNReal.ofReal (plateDensity m g p.r h))).map
-          (fun h => h - regular U (p.r • g)) := by
-      rw [show J' = J_tilt.map (shiftEquiv p U g) from rfl,
-        Measure.map_map measurable_snd (shiftEquiv p U g).measurable]
-      change J_tilt.map ((fun h => h - regular U (p.r • g)) ∘ Prod.snd) = _
-      rw [← Measure.map_map (measurable_sub_fld _) measurable_snd]
-      congr 1
-      exact map_withDensity_read measurable_snd
-        (ENNReal.measurable_ofReal.comp (measurable_plateDensity m g p.r))
-    rw [heq_map, hGFF_J]
-    exact gff_tilt_shift_marginal hu.1 hu.2.2.2.2 (plateau_mem_zeroSpace hg) p.r
-  haveI hProb_P0 : IsProbabilityMeasure (gffLaw U m) := isProbabilityMeasure_gffLaw hu.1.2 hml
-  haveI hProb_J' : IsProbabilityMeasure J' :=
-    (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).1 (hJ'_snd.symm ▸ hProb_P0)
-  haveI hProb_Jtilt : IsProbabilityMeasure J_tilt :=
-    (Measure.isProbabilityMeasure_map_iff (shiftEquiv p U g).measurable.aemeasurable).1 hProb_J'
-  have hGFF_J' : GFF J' Prod.snd m := by
-    apply (gff_iff hml).2
-    refine ⟨hProb_J', measurable_snd, ?_⟩
-    apply InteractingSLE.WangWu.isZeroBoundaryGFF_of_map_eq (isZeroBoundaryGFF_gffLaw hu.1.2 hml)
-      ((measurable_sub_fld _).comp measurable_snd)
-    rw [← Measure.map_map (measurable_sub_fld _) measurable_snd, hJ'_snd]
-  -- Equivalence `J_tilt ≪ J` and `J ≪ J_tilt`.
-  have hAC_tj : J_tilt ≪ J := withDensity_absolutelyContinuous _ _
-  have hAC_jt : J ≪ J_tilt :=
-    withDensity_absolutelyContinuous'
-      (ENNReal.measurable_ofReal.comp ((measurable_plateDensity m g p.r).comp measurable_snd)).aemeasurable
-      (ae_of_all _ fun x => (ENNReal.ofReal_pos.2 (plateDensity_pos m g p.r x.2)).ne')
 theorem ae_map_equiv {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} (e : α ≃ᵐ β) {P : β → Prop} (h : ∀ᵐ x ∂μ, P (e x)) :
     ∀ᵐ y ∂μ.map e, P y := by
@@ -742,7 +692,7 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
   have hH₀_ae : H₀ =ᵐ[J] H₀m := hH₀_aem.ae_eq_mk
   -- Express `M₀` as a Borel function `b₀ ∘ H₀m` and characterize `condDistrib Prod.snd H₀m J`.
   have hM₀_gg' : GreenGiven J (readSigma J H₀m) Prod.snd M₀ (fun x => points U \ x.1.trace (τ₀ x.1)) := by
-    rwa [← N21_1Pair.disk_readSigma_congr hH₀_ae]
+    rwa [← readSigma_congr hH₀_ae]
   have hA₀_open : ∀ᵐ x ∂J, IsOpen (points U \ x.1.trace (τ₀ x.1)) ∧
       points U \ x.1.trace (τ₀ x.1) ⊆ points U := by
     filter_upwards [hJ.2.1, hτ₀_stop.2] with x hx hle
@@ -874,6 +824,7 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
       rw [show J_tilt = J.withDensity (fun x => ENNReal.ofReal (plateDensity m g p.r x.2)) from rfl,
         setLIntegral_withDensity_eq_setLIntegral_mul _
           (hDens_m.comp measurable_snd) ((hL_meas B hB).comp hH₀m) (hH₀m hS)]
+      simp only [Pi.mul_apply]
       -- Pull `L (H₀m x) B` (measurable in `H₀m x`) out of the inner disintegration over `K_J`.
       have hcomp := compProd_map_condDistrib hH₀m.aemeasurable measurable_snd.aemeasurable (μ := J)
       have hmul_dis : ∫⁻ x in H₀m ⁻¹' S, ENNReal.ofReal (plateDensity m g p.r x.2) * L (H₀m x) B ∂J =
@@ -934,7 +885,7 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
         fun q => hK_rect_eq _ (measurableSet_Iic.preimage (measurable_distOn_apply (LQGMetric.comb U c)))
       filter_upwards [ae_all_iff.2 hq_eq, hAC_tj.ae_le hL_raw_mass] with x hx ⟨_, _, ν, hν, _, hLeq⟩
       letI := hν
-      have hprobL : IsProbabilityMeasure (L (H₀m x)) := hLeq ▸ inferInstance
+      haveI hprobL : IsProbabilityMeasure (L (H₀m x)) := hLeq ▸ inferInstance
       have hmap_eq : (K_t (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c)) =
           (L (H₀m x)).map (fun T : Fld U => T (LQGMetric.comb U c)) := by
         refine Measure.ext_of_Iic _ _ fun a => ?_
@@ -998,8 +949,7 @@ theorem exitPrescription_shift_tilt {p : Seed} (hp : p.good) {U V O : Window} {m
       rw [hK_ν, integral_map (measurable_add_fld _).aemeasurable
         (measurable_distOn_apply _).aestronglyMeasurable]
       have hψ := hZ.gaussian.hasGaussianLaw_eval (LQGMetric.comb U c)
-      have hint : Integrable (fun h : Fld U => h (LQGMetric.comb U c)) ν :=
-        (hψ.memLp_two.integrable one_le_two)
+      have hint : Integrable (fun h : Fld U => h (LQGMetric.comb U c)) ν := hψ.integrable
       change ∫ h, (h + M_tilt x) (LQGMetric.comb U c) ∂ν = M_tilt x (LQGMetric.comb U c)
       simp_rw [ContinuousLinearMap.add_apply]
       rw [integral_add hint (integrable_const _), hZ.centered (LQGMetric.comb U c), zero_add,

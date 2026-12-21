@@ -12,6 +12,7 @@ import IGBlueprint.Lib.N27_4RefCaps
 import IGBlueprint.Lib.N27_4GateReady
 import IGBlueprint.Lib.N27_4DiskChartActual
 import IGBlueprint.Lib.N27_4FiberDisint
+import IGBlueprint.Lib.N27_4LocalRecActual
 
 /-!
 # Node 27.4, part 54b: countable local-disk `RecordCap` family `(B_obs, R_obs, R_lift, seg_obs)`
@@ -44,31 +45,7 @@ namespace IGBlueprint.Lib.N27_4
 
 open IGBlueprint IGBlueprint.Lib InteractingSLE
 
-/-! ### 1. Countable local-disk `RecordCap` index `LocalRecSpec` on `p.obsWin` -/
-
-/-- A countable rational specification of a local-disk `RecordCap` inside `p.obsWin`. -/
-structure LocalRecSpec {g : GatePair} {δ_col : ℝ} (p : CorridorNestSpec g δ_col) where
-  D : SepDisk
-  hDv : D.valid
-  hD_sub : Metric.closedBall D.center (D.rad : ℝ) ⊆ points p.obsWin
-  u : PythDir
-  q_inc : ℚ
-  hq_inc : 0 < (q_inc : ℝ) ∧ (q_inc : ℝ) < 1
-  q_scale : ℚ
-  hq_scale : 0 < (q_scale : ℝ)
-  n_cal : ℤ
-
-instance {g : GatePair} {δ_col : ℝ} (p : CorridorNestSpec g δ_col) : Countable (LocalRecSpec p) := by
-  let enc : LocalRecSpec p → SepDisk × PythDir × ℚ × ℚ × ℤ :=
-    fun j => (j.D, j.u, j.q_inc, j.q_scale, j.n_cal)
-  have hinj : Function.Injective enc := fun a b h => by
-    cases a; cases b
-    simp only [enc, Prod.mk.injEq] at h
-    rcases h with ⟨rfl, rfl, rfl, rfl, rfl⟩
-    rfl
-  exact Function.Injective.countable hinj
-
-/-! ### 2. Measurable local-disk `RecordCap` construction purely from `w : Fld p.obsWin` -/
+/-! ### 1. Measurable local-disk `RecordCap` construction purely from `w : Fld p.obsWin` -/
 
 /-- Constructs `(B_obs, R_obs, seg_obs)` over `LocalRecSpec p` purely on `Fld p.obsWin` from
 the common ambient passage map `Ψ : Fld p.obsWin → Curve × Curve`, proving:

@@ -164,4 +164,97 @@ theorem cum_left_zero_of_last {w : Word} (hw : w.ordered)
   rw [← N8_2FarCum.cum_left_const hw hE hM0]
   exact cum_eq_total fun p hp => hM ⟨p.1, mem_marks_of_mem hp, rfl⟩
 
+/-! ### The left total of the left pass word, and the last-connector facts -/
+
+/-- On a valid wall the jump at a step is its displacement. -/
+theorem val_sub_prior {u : Wall} (hu : u.valid) (i : u.Idx) :
+    u.val (u.pos i) - u.prior (u.pos i) = u.diff i := by
+  have hj : ∀ j ∈ (Finset.univ : Finset u.Idx), j ≠ i →
+      ((if u.pos j ≤ u.pos i then u.diff j else 0) -
+        (if u.pos j < u.pos i then u.diff j else 0)) = 0 := by
+    intro j _ hji
+    have hne : u.pos j ≠ u.pos i := fun h => hji (hu.1.injective h)
+    by_cases h : u.pos j < u.pos i
+    · rw [if_pos h.le, if_pos h, sub_self]
+    · rw [if_neg (fun h' => h (lt_of_le_of_ne h' hne)), if_neg h, sub_self]
+  unfold Wall.val Wall.prior
+  rw [add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib,
+    Finset.sum_eq_single i hj (fun h => absurd (Finset.mem_univ i) h)]
+  simp
+
+/-- **The left pass word has left total `-2 + top`** (IG: "final totals `-2-w`" for top `-w`). -/
+theorem total_passWord_left (k : ℝ) {u : Wall} (hu : u.valid) :
+    (passWord k .left u).total .left = -2 + u.top := by
+  rw [N8_2Wall.passWord_left]
+  show ∑ i : Fin ((u.change fun x => -2 + x).marks .left).length,
+      (((u.change fun x => -2 + x).marks .left).get i).2 = -2 + u.top
+  rw [N8_2Wall.sum_get _ Prod.snd]
+  have e : ((u.change fun x => -2 + x).marks .left).map Prod.snd =
+      (-2 + u.bottom) :: u.steps.map (fun x => (-2 + u.val x.1) - (-2 + u.prior x.1)) := by
+    simp only [Wall.marks, Wall.change, List.map_cons, List.map_map]
+    rfl
+  have hs : (u.steps.map fun x => (-2 + u.val x.1) - (-2 + u.prior x.1)).sum =
+      (u.steps.map Prod.snd).sum := by
+    rw [← N8_2Wall.sum_get, ← N8_2Wall.sum_get]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have h := val_sub_prior hu i
+    simp only [Wall.pos, Wall.diff] at h
+    show (-2 + u.val (u.steps.get i).1) - (-2 + u.prior (u.steps.get i).1) = (u.steps.get i).2
+    linarith
+  rw [e, List.sum_cons, hs, N8_2Wall.top_eq]
+  ring
+
+/-- **At the last connector of the original left pass the left weight at the root is `-2 + top`.** -/
+theorem last_left_weight {k : ℝ} (hk : ordinary k) {u : Wall} (hu : u.valid) {p : Pass}
+    (hpk : p.k = k) (hps : p.side = .left) (hpu : p.data = u)
+    (hord : ∀ n, (p.cursor n).w.ordered) {n : ℕ}
+    (hE : (p.cursor n).w.sites .left ∩ Side.left.ray = ∅) :
+    (p.cursor n).w.cum .left 0 = -2 + u.top := by
+  have hk' : 0 < p.k := by
+    rw [hpk]
+    exact hk.1
+  rw [cum_left_zero_of_last (hord n) hE, total_cursor p hk' hord n .left]
+  show (passWord p.k p.side p.data).total .left = -2 + u.top
+  rw [hpk, hps, hpu]
+  exact total_passWord_left k hu
+
+/-- **C2 word facts (a) and (c).** With `top < 0`, the far weight `c = -2 * top` of the changed wall
+(`N8_2Up.passWord_changeTop`) and `B = -2 - top`, the hypotheses `hl0` and `hfar` of
+`N8_2FarCum.protected_far_last` hold at the last connector. Only `hmid` (right cumulatives at least
+`avoid k`: IG "`t` along the middle", 7.3 shieldorder) remains. -/
+theorem last_facts {k : ℝ} (hk : ordinary k) {u : Wall} (hu : u.valid) (htop : u.top < 0)
+    {p : Pass} (hpk : p.k = k) (hps : p.side = .left) (hpu : p.data = u)
+    (hord : ∀ n, (p.cursor n).w.ordered) {n : ℕ}
+    (hE : (p.cursor n).w.sites .left ∩ Side.left.ray = ∅) :
+    (p.cursor n).w.cum .left 0 ≤ -2 - avoid k ∧
+      (-2 < (p.cursor n).w.cum .left 0 + -2 * u.top ∧
+        (p.cursor n).w.cum .left 0 + -2 * u.top ≤ -2 - u.top) := by
+  rw [last_left_weight hk hu hpk hps hpu hord hE]
+  unfold avoid
+  have h4 := hk.2
+  refine ⟨by linarith, by linarith, by linarith⟩
+
+/-- **The far word at the last connector is protected, modulo `hmid`.** -/
+theorem protected_at_last {k : ℝ} (hk : ordinary k) {u : Wall} (hu : u.valid) (htop : u.top < 0)
+    {p : Pass} (hpk : p.k = k) (hps : p.side = .left) (hpu : p.data = u)
+    (hord : ∀ n, (p.cursor n).w.ordered) {n : ℕ}
+    (hE : (p.cursor n).w.sites .left ∩ Side.left.ray = ∅) {xf : ℝ} (hxf : xf < 0)
+    (hmid : ∀ q, 0 ≤ q → avoid k ≤ (p.cursor n).w.cum .right q) :
+    N8_2Cap.Protected k (-2 - u.top)
+      ((farLeft (p.cursor n).w xf (-2 * u.top)).atNewRoot k xf) := by
+  obtain ⟨ha, hc1, hc2⟩ := last_facts hk hu htop hpk hps hpu hord hE
+  exact N8_2FarCum.protected_far_last hk.1 (hord n) hxf hE ha hmid ⟨hc1, hc2⟩
+
+/-- **The same, from the 7.3 pass-word invariant.** `hok` is N1's `PassWordOK k .left` (7.3 drafts,
+`N7_3Base.PassWordOK`: ordered, and right cumulatives at least `avoid k` on `[0, ∞)`), unfolded, at
+every cursor word. N1 proves it almost surely along every pass as `CursorGeom.word_ok`
+(`cursorGeom_beginPass`, `ae_step_geom_and_count`). -/
+theorem protected_at_last_of_ok {k : ℝ} (hk : ordinary k) {u : Wall} (hu : u.valid)
+    (htop : u.top < 0) {p : Pass} (hpk : p.k = k) (hps : p.side = .left) (hpu : p.data = u)
+    (hok : ∀ n, (p.cursor n).w.ordered ∧ ∀ r, 0 ≤ r → avoid k ≤ (p.cursor n).w.cum .right r)
+    {n : ℕ} (hE : (p.cursor n).w.sites .left ∩ Side.left.ray = ∅) {xf : ℝ} (hxf : xf < 0) :
+    N8_2Cap.Protected k (-2 - u.top)
+      ((farLeft (p.cursor n).w xf (-2 * u.top)).atNewRoot k xf) :=
+  protected_at_last hk hu htop hpk hps hpu (fun m => (hok m).1) hE hxf (hok n).2
+
 end IGBlueprint.Lib.N8_2Totals

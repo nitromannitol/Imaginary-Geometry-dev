@@ -46,14 +46,14 @@ theorem pocket_ends_and_unbounded {c : Curve} {p : Pocket}
     (hc_half : halfChord c) (hc_int : MapsTo c.run (Ioo (0 : ℝ) 1) half)
     (hp : p.ofChord c) :
     p.first = 0 ∧ p.last = 1 ∧ ¬ Bornology.IsBounded (points p.dom) := by
-  have hct := N5_3ShoreGeometry.side_contacts hp rfl
+  have hct := N5_3.side_contacts hp rfl
   have hf0 : p.first = 0 := by
     rcases eq_or_lt_of_le hct.1.1.1 with h | hpos
     · exact h.symm
     · exfalso
       have hlt1 : p.first < 1 := hct.2.2.trans_le hct.2.1.1.2
       have hmemH := hc_int ⟨hpos, hlt1⟩
-      rcases N5_3ShoreGeometry.shore_cases hct.1.2 with hpol | ⟨x, -, hx⟩
+      rcases N5_3.shore_cases hct.1.2 with hpol | ⟨x, -, hx⟩
       · obtain ⟨z, _, hz⟩ := hmemH; exact OnePoint.coe_ne_infty z (hz.symm.trans hpol)
       · obtain ⟨z, hzH, hz⟩ := hmemH
         have : z = (x : ℂ) := OnePoint.coe_injective (hz.symm.trans hx)
@@ -64,7 +64,7 @@ theorem pocket_ends_and_unbounded {c : Curve} {p : Pocket}
     · exfalso
       have hgt0 : 0 < p.last := hct.1.1.1.trans_lt hct.2.2
       have hmemH := hc_int ⟨hgt0, hlt⟩
-      rcases N5_3ShoreGeometry.shore_cases hct.2.1.2 with hpol | ⟨x, -, hx⟩
+      rcases N5_3.shore_cases hct.2.1.2 with hpol | ⟨x, -, hx⟩
       · obtain ⟨z, _, hz⟩ := hmemH; exact OnePoint.coe_ne_infty z (hz.symm.trans hpol)
       · obtain ⟨z, hzH, hz⟩ := hmemH
         have : z = (x : ℂ) := OnePoint.coe_injective (hz.symm.trans hx)
