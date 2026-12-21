@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N22_1LocalGraph
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 
 set_option autoImplicit false
 noncomputable section
