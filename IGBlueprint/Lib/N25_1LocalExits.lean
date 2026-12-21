@@ -196,7 +196,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
   let Q := condDistrib h (L ∘ h) P
   have hGQ : Given P (L ∘ h) h Q := given_condDistrib (hL.comp hh).aemeasurable hh.aemeasurable
   obtain ⟨K_h, hKh_given, hKh_ind⟩ := hInd
-  -- Step 1: Prove the identity on product indicator functions `f(e) = ∏ i, (S i).indicator 1 (e i)`!
+  -- Step 1: Prove the identity on product indicator functions `f(e) = ∏ i, (S i).indicator 1 (e i)`.
   have hprod : ∀ (S : Fin n → Set X), (∀ i, MeasurableSet (S i)) →
       ∀ (g : F_amb → ℝ≥0∞), Measurable g →
         (∫⁻ x, (∏ i : Fin n, (S i).indicator (fun _ => (1 : ℝ≥0∞)) (E x i)) * g (h x) ∂P) =
@@ -205,7 +205,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
     intro S hS g hg
     haveI : IsProbabilityMeasure (P.map h) := (Measure.isProbabilityMeasure_map_iff hh.aemeasurable).2 inferInstance
     haveI : IsProbabilityMeasure (P.map (L ∘ h)) := (Measure.isProbabilityMeasure_map_iff (hL.comp hh).aemeasurable).2 inferInstance
-    -- For each `i`, get `φ i : F_loc → ℝ≥0∞` via `Measure.rnDeriv`!
+    -- For each `i`, get `φ i : F_loc → ℝ≥0∞` via `Measure.rnDeriv`.
     have hφ_ex : ∀ i : Fin n, ∃ φ : F_loc → ℝ≥0∞, Measurable φ ∧
         ∀ (B : Set F_amb), MeasurableSet B →
           (∫⁻ x in h ⁻¹' B, (S i).indicator (fun _ => (1 : ℝ≥0∞)) (E x i) ∂P) =
@@ -240,7 +240,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
       rw [h2, ← Measure.withDensity_rnDeriv_eq μ_i (P.map (L ∘ h)) hμ_ac,
         lintegral_withDensity_eq_lintegral_mul _ hφ_m (Kernel.measurable_coe Q hB),
         lintegral_map (hφ_m.mul (Kernel.measurable_coe Q hB)) (hL.comp hh)]
-      -- Now use `hGQ` (`Given P (L ∘ h) h Q`) to rewrite `∫⁻ x, φ (L (h x)) * Q (L (h x)) B ∂P = ∫⁻ x in h ⁻¹' B, φ (L (h x)) ∂P`!
+      -- Now use `hGQ` (`Given P (L ∘ h) h Q`) to rewrite `∫⁻ x, φ (L (h x)) * Q (L (h x)) B ∂P = ∫⁻ x in h ⁻¹' B, φ (L (h x)) ∂P`.
       have h3 : (∫⁻ x, φ (L (h x)) * Q (L (h x)) B ∂P) =
           ∫⁻ x, φ (L (h x)) * B.indicator (fun _ => (1 : ℝ≥0∞)) (h x) ∂P := by
         refine (Measurable.ennreal_induction (motive := fun ψ =>
@@ -291,21 +291,21 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
       congr 1; funext x; by_cases hx : h x ∈ B <;> simp [hx]
     choose φ hφ_m hφ_eq using hφ_ex
     -- Now use `K_h` (`Given P h γ K_h` + `iIndepFun` under `K_h T`) to show:
-    -- `∀ᵐ T ∂P.map h, (K_h T) {z | ∀ i, Φ i T (z i) ∈ S i} = ∏ i, φ i (L T)`!
-    -- Wait: first build a Markov version `K_h' : Kernel F_amb (Fin n → Ray)` from `K_h` (or use `Given` directly via `K_h`!).
-    -- Even better: for `P.map h`-a.e. `T`, `(K_h T) {z | Φ i T (z i) ∈ S i} = φ i (L T)` for all `i`!
-    -- Let `M_i T := (K_h T) {z | Φ i T (z i) ∈ S i}`!
+    -- `∀ᵐ T ∂P.map h, (K_h T) {z | ∀ i, Φ i T (z i) ∈ S i} = ∏ i, φ i (L T)`.
+    -- first build a Markov version `K_h' : Kernel F_amb (Fin n → Ray)` from `K_h` (or use `Given` directly via `K_h`.).
+    -- Even better: for `P.map h`-a.e. `T`, `(K_h T) {z | Φ i T (z i) ∈ S i} = φ i (L T)` for all `i`.
+    -- Let `M_i T := (K_h T) {z | Φ i T (z i) ∈ S i}`.
     have hK_eval : ∀ i : Fin n, ∀ᵐ T ∂(P.map h),
         (K_h T) {z : Fin n → Ray | Φ i T (z i) ∈ S i} = φ i (L T) := fun i => by
-      -- Since `K_h` is `AEMeasurable` on `P.map h`, pick its measurable version `K_m := hKh_given.2.2.1.mk K_h`!
-      -- Actually, for any `B : Set F_amb`, by `Given P h γ K_h` applied to `{(T, z) | T ∈ B ∧ Φ i T (z i) ∈ S i}`:
-      -- Wait: `Given` only states rectangles `A × B`, so lift to arbitrary measurable sets `C ⊆ F_amb × (Fin n → Ray)`
-      -- by `MeasurableSpace.induction_on_inter` (standard compProd uniqueness for `Given`)!
+      -- Since `K_h` is `AEMeasurable` on `P.map h`, pick its measurable version `K_m := hKh_given.2.2.1.mk K_h`.
+      -- for any `B : Set F_amb`, by `Given P h γ K_h` applied to `{(T, z) | T ∈ B ∧ Φ i T (z i) ∈ S i}`:
+      -- `Given` only states rectangles `A × B`, so lift to arbitrary measurable sets `C ⊆ F_amb × (Fin n → Ray)`
+      -- by `MeasurableSpace.induction_on_inter` (standard compProd uniqueness for `Given`).
       have hcomp_eq : ∀ (C : Set (F_amb × (Fin n → Ray))), MeasurableSet C →
           P {x | (h x, γ x) ∈ C} = ∫⁻ T, K_h T (Prod.mk T ⁻¹' C) ∂(P.map h) := by
         intro C hC
         -- Compare two measures on `F_amb × (Fin n → Ray)`:
-        -- `μ₁ := P.map (fun x => (h x, γ x))` and `μ₂ := (P.map h) ⊗ₘ K_m`!
+        -- `μ₁ := P.map (fun x => (h x, γ x))` and `μ₂ := (P.map h) ⊗ₘ K_m`.
         let K_m : F_amb → Measure (Fin n → Ray) := hKh_given.2.2.1.mk K_h
         have hKm_m : Measurable K_m := hKh_given.2.2.1.measurable_mk
         have hKm_ae : K_h =ᵐ[P.map h] K_m := hKh_given.2.2.1.ae_eq_mk
@@ -356,7 +356,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
       let C_i : Set (F_amb × (Fin n → Ray)) := {p | Φ i p.1 (p.2 i) ∈ S i}
       have hCi_m : MeasurableSet C_i :=
         ((hΦ i).comp (measurable_fst.prodMk ((measurable_pi_apply i).comp measurable_snd))) (hS i)
-      -- Use `K_ker` to get a measurable version of `T ↦ K_h T {z | Φ i T (z i) ∈ S i}`!
+      -- Use `K_ker` to get a measurable version of `T ↦ K_h T {z | Φ i T (z i) ∈ S i}`.
       let K_m : F_amb → Measure (Fin n → Ray) := hKh_given.2.2.1.mk K_h
       have hKm_m : Measurable K_m := hKh_given.2.2.1.measurable_mk
       have hKm_ae : K_h =ᵐ[P.map h] K_m := hKh_given.2.2.1.ae_eq_mk
@@ -406,7 +406,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
         exact (setLIntegral_map hB ((hφ_m i).comp hL) hh).symm
       filter_upwards [hKker_ae, heq_ae] with T hT1 hT2
       rw [hT1]; exact hT2
-    -- Combine via `iIndepFun` under `K_h T`!
+    -- Combine via `iIndepFun` under `K_h T`.
     have hcomp_eq_all : ∀ (C : Set (F_amb × (Fin n → Ray))), MeasurableSet C →
         P {x | (h x, γ x) ∈ C} = ∫⁻ T, K_h T (Prod.mk T ⁻¹' C) ∂(P.map h) := by
       -- Same proof as above (extracting into a local helper would shorten further)
@@ -511,7 +511,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
       · simp only [indicator_of_notMem hTB]
         have hsec : Prod.mk T ⁻¹' C_all = ∅ := by ext z; simp [C_all, hTB]
         rw [hsec, measure_empty]
-    -- Lift `hrect_set` from indicators `1_B` to arbitrary measurable `g : F_amb → ℝ≥0∞`!
+    -- Lift `hrect_set` from indicators `1_B` to arbitrary measurable `g : F_amb → ℝ≥0∞`.
     have hrect_g : ∀ (u : F_amb → ℝ≥0∞), Measurable u →
         (∫⁻ x, (∏ i : Fin n, (S i).indicator (fun _ => (1 : ℝ≥0∞)) (E x i)) * u (h x) ∂P) =
         ∫⁻ x, (∏ i : Fin n, φ i (L (h x))) * u (h x) ∂P := fun u hu => by
@@ -571,7 +571,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
     have hg' : Measurable g' :=
       (Measurable.lintegral_kernel_prod_right' (hg.comp measurable_snd)).comp hL
     rw [hrect_g g hg, hrect_g g' hg']
-    -- Now `∫⁻ x, (∏ i, φ i (L (h x))) * g (h x) ∂P = ∫⁻ x, (∏ i, φ i (L (h x))) * (∫⁻ T', g T' ∂Q (L (h x))) ∂P` by `hGQ`!
+    -- Now `∫⁻ x, (∏ i, φ i (L (h x))) * g (h x) ∂P = ∫⁻ x, (∏ i, φ i (L (h x))) * (∫⁻ T', g T' ∂Q (L (h x))) ∂P` by `hGQ`.
     have hΦ_m : Measurable (fun u : F_loc => ∏ i : Fin n, φ i u) :=
       Finset.measurable_prod _ fun i _ => hφ_m i
     refine Measurable.ennreal_induction (motive := fun ψ =>
@@ -612,13 +612,13 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
             (fun k => ((hun k).comp (hL.comp hh)).mul (hg'.comp hh))
             (fun k m hkm x => mul_le_mul_of_nonneg_right (hmono hkm _) zero_le)]
       exact iSup_congr ih
-  -- Step 2: Lift from product indicators to all measurable `f : (Fin n → X) → ℝ≥0∞` via π-λ + `ennreal_induction`!
+  -- Step 2: Lift from product indicators to all measurable `f : (Fin n → X) → ℝ≥0∞` via π-λ + `ennreal_induction`.
   intro f g hf hg
   let g' : F_amb → ℝ≥0∞ := fun T => ∫⁻ T', g T' ∂Q (L T)
   have hg' : Measurable g' :=
     (Measurable.lintegral_kernel_prod_right' (hg.comp measurable_snd)).comp hL
   -- First prove for `f = s.indicator (fun _ => 1)` and bounded `g` (`≤ M : ℝ≥0∞`, `M ≠ ∞`) by π-λ,
-  -- then lift `g` by monotone convergence `min g k`, and `f` by `ennreal_induction`!
+  -- then lift `g` by monotone convergence `min g k`, and `f` by `ennreal_induction`.
   have hset_bdd : ∀ (s : Set (Fin n → X)), MeasurableSet s →
       ∀ (u : F_amb → ℝ≥0∞) (M : ℝ≥0∞), M ≠ ∞ → Measurable u → (∀ T, u T ≤ M) →
         (∫⁻ x, s.indicator (fun _ => (1 : ℝ≥0∞)) (E x) * u (h x) ∂P) =
@@ -734,7 +734,7 @@ theorem condIndep_family_of_independentOver {Ω F_loc F_amb : Type} {n : ℕ}
       congr 1; funext x; rw [← ENNReal.mul_iSup, ← hsup_int]
     rw [hlhs, hrhs]
     exact iSup_congr fun k => hset_bdd s hs (gn k) k (ENNReal.natCast_ne_top k) (hgn_m k) (fun T => min_le_right _ _)
-  -- Finally lift `f` from indicators `1_s` to arbitrary measurable `f : (Fin n → X) → ℝ≥0∞`!
+  -- Finally lift `f` from indicators `1_s` to arbitrary measurable `f : (Fin n → X) → ℝ≥0∞`.
   refine Measurable.ennreal_induction (motive := fun f =>
       (∫⁻ x, f (E x) * g (h x) ∂P) = ∫⁻ x, f (E x) * g' (h x) ∂P) ?_ ?_ ?_ hf
   · intro c s hs
@@ -791,7 +791,7 @@ theorem condIndep_seq_of_prefixes {Ω X F_loc F_amb : Type}
   let g' : F_amb → ℝ≥0∞ := fun T => ∫⁻ T', g T' ∂Q (L T)
   have hg' : Measurable g' :=
     (Measurable.lintegral_kernel_prod_right' (hg.comp measurable_snd)).comp hL
-  -- First prove for `f = s.indicator 1` and bounded `u ≤ M < ∞` by π-λ on measurable cylinders!
+  -- First prove for `f = s.indicator 1` and bounded `u ≤ M < ∞` by π-λ on measurable cylinders.
   have hset_bdd : ∀ (s : Set (ℕ → X)), MeasurableSet s →
       ∀ (u : F_amb → ℝ≥0∞) (M : ℝ≥0∞), M ≠ ∞ → Measurable u → (∀ T, u T ≤ M) →
         (∫⁻ x, s.indicator (fun _ => (1 : ℝ≥0∞)) (E x) * u (h x) ∂P) =
@@ -980,6 +980,167 @@ theorem moveField_inv {U V : Window} (z₀ : ℂ) (c : ℝ)
       exact h1.trans h2.symm
   simp [hPφ]
 
+/-- Admissibility of a window is invariant under translation. -/
+theorem zbAdmissible_translate {U V : Window} (z₀ : ℂ) (hU : ZBAdmissible U)
+    (hV_pts : points V = {w : ℂ | w + z₀ ∈ points U}) : ZBAdmissible V := by
+  intro φ
+  have htrans_zs : ∀ g : ℂ → ℝ, g ∈ QuantumZipper.zeroSpace (V : Set ℂ) ↔ (fun u => g (u - z₀)) ∈ QuantumZipper.zeroSpace (U : Set ℂ) := fun g => by
+    have hts : tsupport (fun u => g (u - z₀)) = (fun w => w + z₀) '' tsupport g := by
+      let hhomeo : ℂ ≃ₜ ℂ := Homeomorph.addRight z₀
+      have hsymm_eq : ∀ u : ℂ, hhomeo.symm u = u - z₀ := fun u => by
+        apply hhomeo.injective; simp [hhomeo, sub_add_cancel]
+      have he : (fun u => g (u - z₀)) = g ∘ hhomeo.symm := funext fun u => by rw [Function.comp_apply, hsymm_eq]
+      rw [he, tsupport_comp_eq_preimage g hhomeo.symm]
+      ext u; constructor
+      · intro h; refine ⟨u - z₀, ?_, sub_add_cancel u z₀⟩
+        have : hhomeo.symm u ∈ tsupport g := h
+        rwa [hsymm_eq] at this
+      · rintro ⟨w, hw, rfl⟩
+        change hhomeo.symm (w + z₀) ∈ tsupport g
+        rwa [hsymm_eq, add_sub_cancel_right]
+    constructor
+    · rintro ⟨hs, hc, hsub⟩
+      refine ⟨hs.comp (contDiff_id.sub contDiff_const), ?_, ?_⟩
+      · rw [HasCompactSupport]; change IsCompact (tsupport _); rw [hts]
+        exact hc.isCompact.image (continuous_id.add continuous_const)
+      · rw [hts]; rintro _ ⟨w, hw, rfl⟩
+        have hwV : w ∈ points V := hsub hw
+        rwa [hV_pts] at hwV
+    · rintro ⟨hs, hc, hsub⟩
+      have hback : g = (fun u => g (u - z₀)) ∘ (fun w => w + z₀) := by funext w; simp
+      refine ⟨by rw [hback]; exact hs.comp (contDiff_id.add contDiff_const), ?_, ?_⟩
+      · have hts' : tsupport g = (fun u => u - z₀) '' tsupport (fun u => g (u - z₀)) := by
+          rw [hts, ← image_comp]; simp [Function.comp_def]
+        rw [HasCompactSupport]; change IsCompact (tsupport _); rw [hts']
+        exact hc.isCompact.image (continuous_id.sub continuous_const)
+      · intro w hw
+        change w ∈ points V
+        rw [hV_pts]
+        exact hsub (hts ▸ ⟨w, hw, rfl⟩)
+  -- Use `hU` on the translated test `φ'(u) := φ(u - z₀) : TestOn U`.
+  let φ' : TestOn U :=
+    { toFun := fun u => φ (u - z₀)
+      contDiff' := φ.contDiff.comp (contDiff_id.sub contDiff_const)
+      hasCompactSupport' := by
+        have h1 : (fun u => φ (u - z₀)) ∈ zeroSpace (U : Set ℂ) :=
+          (htrans_zs φ).1 ⟨φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset⟩
+        exact h1.2.1
+      tsupport_subset' := ((htrans_zs φ).1 ⟨φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset⟩).2.2 }
+  have hadm' := hU φ'
+  -- Compare `dualNormSq V (zeroSpace V) (testMeasPos φ)` with `dualNormSq U (zeroSpace U) (testMeasPos φ')`.
+  have hE_eq : ∀ g : ℂ → ℝ, g ∈ zeroSpace (V : Set ℂ) →
+      dirichletEnergyOn V g = dirichletEnergyOn U (fun u => g (u - z₀)) := fun g hg => by
+    unfold dirichletEnergyOn
+    congr 1
+    have hfd : ∀ u : ℂ, ‖fderiv ℝ (fun x => g (x - z₀)) u‖ ^ 2 = ‖fderiv ℝ g (u - z₀)‖ ^ 2 := fun u => by
+      rw [fderiv_comp_sub]
+    simp_rw [hfd]
+    rw [← integral_indicator V.isOpen.measurableSet, ← integral_indicator U.isOpen.measurableSet]
+    have hind : (U : Set ℂ).indicator (fun u => ‖fderiv ℝ g (u - z₀)‖ ^ 2) =
+        fun u => (V : Set ℂ).indicator (fun x => ‖fderiv ℝ g x‖ ^ 2) (u - z₀) := by
+      funext u
+      have hmem : u ∈ (U : Set ℂ) ↔ u - z₀ ∈ (V : Set ℂ) := by
+        change u ∈ points U ↔ u - z₀ ∈ points V; rw [hV_pts]; simp [sub_add_cancel]
+      by_cases hu : u ∈ (U : Set ℂ)
+      · simp [hu, hmem.1 hu]
+      · rw [indicator_of_notMem hu, indicator_of_notMem (fun h => hu (hmem.2 h))]
+    rw [hind]
+    exact (integral_sub_right_eq_self ((V : Set ℂ).indicator fun x => ‖fderiv ℝ g x‖ ^ 2) z₀).symm
+  have hdual_eq : ∀ (ρ : ℂ → ℝ), Measurable ρ → (∀ x, 0 ≤ ρ x) →
+      dualNormSq V (zeroSpace (V : Set ℂ)) (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) =
+      dualNormSq U (zeroSpace (U : Set ℂ)) (volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) := fun ρ hρm hρ => by
+    unfold dualNormSq
+    refine le_antisymm (iSup₂_le fun g ⟨hg, hEpos⟩ => ?_) (iSup₂_le fun g ⟨hg, hEpos⟩ => ?_)
+    · let g' : ℂ → ℝ := fun u => g (u - z₀)
+      have hg' : g' ∈ zeroSpace (U : Set ℂ) := (htrans_zs g).1 hg
+      have hEeq := hE_eq g hg
+      have hEpos' : 0 < dirichletEnergyOn U g' := by rwa [← hEeq]
+      refine le_iSup₂_of_le g' ⟨hg', hEpos'⟩ ?_
+      have hint_eq : (∫ x, g x ∂volume.withDensity (fun x => ENNReal.ofReal (ρ x))) =
+          ∫ u, g' u ∂volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀))) := by
+        rw [integral_withDensity_eq_integral_toReal_smul (μ := volume) hρm.ennreal_ofReal (ae_of_all _ fun _ => ENNReal.ofReal_lt_top),
+          integral_withDensity_eq_integral_toReal_smul (μ := volume) (by exact (hρm.comp (measurable_id.sub_const z₀)).ennreal_ofReal : Measurable (fun u => ENNReal.ofReal (ρ (u - z₀)))) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+        exact (integral_sub_right_eq_self (μ := volume) (f := fun x => (ENNReal.ofReal (ρ x)).toReal • g x) z₀).symm
+      rw [hint_eq, hEeq]
+    · let g' : ℂ → ℝ := fun w => g (w + z₀)
+      have hg' : g' ∈ zeroSpace (V : Set ℂ) := (htrans_zs g').2 (by simpa [g', add_sub_cancel_right] using hg)
+      have hEeq : dirichletEnergyOn V g' = dirichletEnergyOn U g := by
+        rw [hE_eq g' hg']; simp [g', add_sub_cancel_right]
+      have hEpos' : 0 < dirichletEnergyOn V g' := by rwa [hEeq]
+      refine le_iSup₂_of_le g' ⟨hg', hEpos'⟩ ?_
+      have hint_eq : (∫ u, g u ∂volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) =
+          ∫ x, g' x ∂volume.withDensity (fun x => ENNReal.ofReal (ρ x)) := by
+        rw [integral_withDensity_eq_integral_toReal_smul (μ := volume) (by exact (hρm.comp (measurable_id.sub_const z₀)).ennreal_ofReal : Measurable (fun u => ENNReal.ofReal (ρ (u - z₀)))) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top),
+          integral_withDensity_eq_integral_toReal_smul (μ := volume) hρm.ennreal_ofReal (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+        simpa [g', add_sub_cancel_right] using
+          (integral_add_right_eq_self (μ := volume) (f := fun u => (ENNReal.ofReal (ρ (u - z₀))).toReal • g u) z₀).symm
+      rw [hint_eq, hEeq]
+  have htr_adm : ∀ (ρ : ℂ → ℝ), Measurable ρ → (∀ x, 0 ≤ ρ x) →
+      IsAdmissibleDual (U : Set ℂ) (zeroSpace (U : Set ℂ)) (volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) →
+      IsAdmissibleDual (V : Set ℂ) (zeroSpace (V : Set ℂ)) (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) := by
+    intro ρ hρm hρnn hA
+    have hfin := hA.1
+    obtain ⟨K, hKc, hKU, hK0⟩ := hA.2.1
+    have hdn := hA.2.2
+    have hfm : IsFiniteMeasure (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) := by
+      constructor
+      have h := hfin.measure_univ_lt_top
+      have heq : (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) univ =
+          (volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) univ := by
+        simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+        exact (lintegral_sub_right_eq_self (fun x => ENNReal.ofReal (ρ x)) z₀).symm
+      rwa [heq]
+    refine ⟨hfm, ⟨(fun u => u - z₀) '' K, hKc.image (continuous_id.sub continuous_const), ?_, ?_⟩, ?_⟩
+    · rintro _ ⟨u, hu, rfl⟩
+      have hucl : u ∈ closure (points U) := hKU hu
+      have heq : closure (points V) = (fun u => u - z₀) '' closure (points U) := by
+        have hpts : points V = (fun u => u - z₀) '' points U := by
+          rw [hV_pts]; ext w; simp only [mem_setOf_eq, mem_image]
+          exact ⟨fun hw => ⟨w + z₀, hw, by ring⟩, fun ⟨v, hv, hwv⟩ => by simpa [← hwv] using hv⟩
+        rw [hpts]
+        exact (Homeomorph.subRight z₀).image_closure (points U) |>.symm
+      change u - z₀ ∈ closure (points V)
+      rw [heq]; exact ⟨u, hucl, rfl⟩
+    · have hcmpl_m : MeasurableSet (((fun u : ℂ => u - z₀) '' K)ᶜ) :=
+        (hKc.image (continuous_id.sub continuous_const)).isClosed.measurableSet.compl
+      rw [withDensity_apply _ hcmpl_m]
+      have hpre : ((fun u => u - z₀) '' K)ᶜ = (fun u => u - z₀) '' Kᶜ := by
+        ext w; simp only [mem_compl_iff, mem_image]
+        constructor
+        · intro h; exact ⟨w + z₀, fun hk => h ⟨w + z₀, hk, by ring⟩, by ring⟩
+        · rintro ⟨u, hu, rfl⟩ ⟨v, hv, huv⟩
+          exact hu ((sub_left_inj.1 huv) ▸ hv)
+      have hset : (∫⁻ x in ((fun u => u - z₀) '' K)ᶜ, ENNReal.ofReal (ρ x)) =
+          ∫⁻ u in Kᶜ, ENNReal.ofReal (ρ (u - z₀)) := by
+        have hm_c1 : MeasurableSet (((fun u : ℂ => u - z₀) '' K)ᶜ) :=
+          (hKc.image (show Continuous (fun u : ℂ => u - z₀) from continuous_id.sub continuous_const)).isClosed.measurableSet.compl
+        rw [← lintegral_indicator hm_c1, ← lintegral_indicator hKc.isClosed.measurableSet.compl]
+        have htr := (MeasureTheory.lintegral_sub_right_eq_self (μ := volume)
+          (fun x : ℂ => ((fun u : ℂ => u - z₀) '' K)ᶜ.indicator (fun y => ENNReal.ofReal (ρ y)) x) z₀).symm
+        refine htr.trans (lintegral_congr fun u => ?_)
+        have hm : u - z₀ ∈ ((fun u => u - z₀) '' K)ᶜ ↔ u ∈ Kᶜ := by
+          rw [hpre]; constructor
+          · rintro ⟨v, hv, huv⟩; exact (sub_left_inj.1 huv) ▸ hv
+          · intro hu; exact ⟨u, hu, rfl⟩
+        by_cases hu : u ∈ Kᶜ
+        · rw [indicator_of_mem (hm.2 hu), indicator_of_mem hu]
+        · rw [indicator_of_notMem (fun h => hu (hm.1 h)), indicator_of_notMem hu]
+
+      rw [hset, ← withDensity_apply _ hKc.isClosed.measurableSet.compl]
+      exact hK0
+    · rwa [hdual_eq ρ hρm hρnn]
+  have hpos_eq : (testMeasPos (φ : ℂ → ℝ)) = volume.withDensity (fun x => ENNReal.ofReal (max (φ x) 0)) := by
+    unfold testMeasPos; congr 1; funext x; by_cases hx : 0 ≤ φ x <;> simp [hx, ENNReal.ofReal_of_nonpos]
+  have hneg_eq : (testMeasNeg (φ : ℂ → ℝ)) = volume.withDensity (fun x => ENNReal.ofReal (max (-φ x) 0)) := by
+    unfold testMeasNeg; congr 1; funext x; by_cases hx : 0 ≤ -φ x <;> simp [hx, ENNReal.ofReal_of_nonpos]
+  have hpos'_eq : (testMeasPos (φ' : ℂ → ℝ)) = volume.withDensity (fun u => ENNReal.ofReal (max (φ (u - z₀)) 0)) := by
+    unfold testMeasPos; congr 1; funext u; by_cases hx : 0 ≤ φ (u - z₀) <;> simp [φ', hx, ENNReal.ofReal_of_nonpos]
+  have hneg'_eq : (testMeasNeg (φ' : ℂ → ℝ)) = volume.withDensity (fun u => ENNReal.ofReal (max (-φ (u - z₀)) 0)) := by
+    unfold testMeasNeg; congr 1; funext u; by_cases hx : 0 ≤ -φ (u - z₀) <;> simp [φ', hx, ENNReal.ofReal_of_nonpos]
+  refine ⟨?_, ?_⟩
+  · rw [hpos_eq]; exact htr_adm (fun x => max (φ x) 0) (by fun_prop) (fun _ => le_max_right _ _) (hpos'_eq ▸ hadm'.1)
+  · rw [hneg_eq]; exact htr_adm (fun x => max (-φ x) 0) (by fun_prop) (fun _ => le_max_right _ _) (hneg'_eq ▸ hadm'.2)
+
 /-- Translation of a proper Greenian domain preserves `properData`. -/
 theorem properData_around {b : Background} (hb : b.valid) (hconn : IsConnected (points b.U))
     (htop : b.U ≠ ⊤) {z₀ : ℂ} (hzU : z₀ ∈ points b.U) (c : ℝ) :
@@ -1028,164 +1189,7 @@ theorem properData_around {b : Background} (hb : b.valid) (hconn : IsConnected (
     change (TensorProduct.lift (bilinearIteratedFDerivTwo ℝ (fun v => b.m (v + z₀) + c) u))
       (InnerProductSpace.canonicalCovariantTensor ℂ) = 0
     rw [hb2]; exact hu
-  have hV_adm : ZBAdmissible V := by
-    intro φ
-    have htrans_zs : ∀ g : ℂ → ℝ, g ∈ QuantumZipper.zeroSpace (V : Set ℂ) ↔ (fun u => g (u - z₀)) ∈ QuantumZipper.zeroSpace (b.U : Set ℂ) := fun g => by
-      have hts : tsupport (fun u => g (u - z₀)) = (fun w => w + z₀) '' tsupport g := by
-        let hhomeo : ℂ ≃ₜ ℂ := Homeomorph.addRight z₀
-        have hsymm_eq : ∀ u : ℂ, hhomeo.symm u = u - z₀ := fun u => by
-          apply hhomeo.injective; simp [hhomeo, sub_add_cancel]
-        have he : (fun u => g (u - z₀)) = g ∘ hhomeo.symm := funext fun u => by rw [Function.comp_apply, hsymm_eq]
-        rw [he, tsupport_comp_eq_preimage g hhomeo.symm]
-        ext u; constructor
-        · intro h; refine ⟨u - z₀, ?_, sub_add_cancel u z₀⟩
-          have : hhomeo.symm u ∈ tsupport g := h
-          rwa [hsymm_eq] at this
-        · rintro ⟨w, hw, rfl⟩
-          change hhomeo.symm (w + z₀) ∈ tsupport g
-          rwa [hsymm_eq, add_sub_cancel_right]
-      constructor
-      · rintro ⟨hs, hc, hsub⟩
-        refine ⟨hs.comp (contDiff_id.sub contDiff_const), ?_, ?_⟩
-        · rw [HasCompactSupport]; change IsCompact (tsupport _); rw [hts]
-          exact hc.isCompact.image (continuous_id.add continuous_const)
-        · rw [hts]; rintro _ ⟨w, hw, rfl⟩
-          have hwV : w ∈ points V := hsub hw
-          rwa [hV_pts] at hwV
-      · rintro ⟨hs, hc, hsub⟩
-        have hback : g = (fun u => g (u - z₀)) ∘ (fun w => w + z₀) := by funext w; simp
-        refine ⟨by rw [hback]; exact hs.comp (contDiff_id.add contDiff_const), ?_, ?_⟩
-        · have hts' : tsupport g = (fun u => u - z₀) '' tsupport (fun u => g (u - z₀)) := by
-            rw [hts, ← image_comp]; simp [Function.comp_def]
-          rw [HasCompactSupport]; change IsCompact (tsupport _); rw [hts']
-          exact hc.isCompact.image (continuous_id.sub continuous_const)
-        · intro w hw
-          change w ∈ points V
-          rw [hV_pts]
-          exact hsub (hts ▸ ⟨w, hw, rfl⟩)
-    -- Use `hbg.1.2` on the translated test `φ'(u) := φ(u - z₀) : TestOn b.U`!
-    let φ' : TestOn b.U :=
-      { toFun := fun u => φ (u - z₀)
-        contDiff' := φ.contDiff.comp (contDiff_id.sub contDiff_const)
-        hasCompactSupport' := by
-          have h1 : (fun u => φ (u - z₀)) ∈ zeroSpace (b.U : Set ℂ) :=
-            (htrans_zs φ).1 ⟨φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset⟩
-          exact h1.2.1
-        tsupport_subset' := ((htrans_zs φ).1 ⟨φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset⟩).2.2 }
-    have hadm' := hbg.1.2 φ'
-    -- Compare `dualNormSq V (zeroSpace V) (testMeasPos φ)` with `dualNormSq b.U (zeroSpace b.U) (testMeasPos φ')`!
-    have hE_eq : ∀ g : ℂ → ℝ, g ∈ zeroSpace (V : Set ℂ) →
-        dirichletEnergyOn V g = dirichletEnergyOn b.U (fun u => g (u - z₀)) := fun g hg => by
-      unfold dirichletEnergyOn
-      congr 1
-      have hfd : ∀ u : ℂ, ‖fderiv ℝ (fun x => g (x - z₀)) u‖ ^ 2 = ‖fderiv ℝ g (u - z₀)‖ ^ 2 := fun u => by
-        rw [fderiv_comp_sub]
-      simp_rw [hfd]
-      rw [← integral_indicator V.isOpen.measurableSet, ← integral_indicator b.U.isOpen.measurableSet]
-      have hind : (b.U : Set ℂ).indicator (fun u => ‖fderiv ℝ g (u - z₀)‖ ^ 2) =
-          fun u => (V : Set ℂ).indicator (fun x => ‖fderiv ℝ g x‖ ^ 2) (u - z₀) := by
-        funext u
-        have hmem : u ∈ (b.U : Set ℂ) ↔ u - z₀ ∈ (V : Set ℂ) := by
-          change u ∈ points b.U ↔ u - z₀ ∈ points V; rw [hV_pts]; simp [sub_add_cancel]
-        by_cases hu : u ∈ (b.U : Set ℂ)
-        · simp [hu, hmem.1 hu]
-        · rw [indicator_of_notMem hu, indicator_of_notMem (fun h => hu (hmem.2 h))]
-      rw [hind]
-      exact (integral_sub_right_eq_self ((V : Set ℂ).indicator fun x => ‖fderiv ℝ g x‖ ^ 2) z₀).symm
-    have hdual_eq : ∀ (ρ : ℂ → ℝ), Measurable ρ → (∀ x, 0 ≤ ρ x) →
-        dualNormSq V (zeroSpace (V : Set ℂ)) (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) =
-        dualNormSq b.U (zeroSpace (b.U : Set ℂ)) (volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) := fun ρ hρm hρ => by
-      unfold dualNormSq
-      refine le_antisymm (iSup₂_le fun g ⟨hg, hEpos⟩ => ?_) (iSup₂_le fun g ⟨hg, hEpos⟩ => ?_)
-      · let g' : ℂ → ℝ := fun u => g (u - z₀)
-        have hg' : g' ∈ zeroSpace (b.U : Set ℂ) := (htrans_zs g).1 hg
-        have hEeq := hE_eq g hg
-        have hEpos' : 0 < dirichletEnergyOn b.U g' := by rwa [← hEeq]
-        refine le_iSup₂_of_le g' ⟨hg', hEpos'⟩ ?_
-        have hint_eq : (∫ x, g x ∂volume.withDensity (fun x => ENNReal.ofReal (ρ x))) =
-            ∫ u, g' u ∂volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀))) := by
-          rw [integral_withDensity_eq_integral_toReal_smul (μ := volume) hρm.ennreal_ofReal (ae_of_all _ fun _ => ENNReal.ofReal_lt_top),
-            integral_withDensity_eq_integral_toReal_smul (μ := volume) (by exact (hρm.comp (measurable_id.sub_const z₀)).ennreal_ofReal : Measurable (fun u => ENNReal.ofReal (ρ (u - z₀)))) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-          exact (integral_sub_right_eq_self (μ := volume) (f := fun x => (ENNReal.ofReal (ρ x)).toReal • g x) z₀).symm
-        rw [hint_eq, hEeq]
-      · let g' : ℂ → ℝ := fun w => g (w + z₀)
-        have hg' : g' ∈ zeroSpace (V : Set ℂ) := (htrans_zs g').2 (by simpa [g', add_sub_cancel_right] using hg)
-        have hEeq : dirichletEnergyOn V g' = dirichletEnergyOn b.U g := by
-          rw [hE_eq g' hg']; simp [g', add_sub_cancel_right]
-        have hEpos' : 0 < dirichletEnergyOn V g' := by rwa [hEeq]
-        refine le_iSup₂_of_le g' ⟨hg', hEpos'⟩ ?_
-        have hint_eq : (∫ u, g u ∂volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) =
-            ∫ x, g' x ∂volume.withDensity (fun x => ENNReal.ofReal (ρ x)) := by
-          rw [integral_withDensity_eq_integral_toReal_smul (μ := volume) (by exact (hρm.comp (measurable_id.sub_const z₀)).ennreal_ofReal : Measurable (fun u => ENNReal.ofReal (ρ (u - z₀)))) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top),
-            integral_withDensity_eq_integral_toReal_smul (μ := volume) hρm.ennreal_ofReal (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-          simpa [g', add_sub_cancel_right] using
-            (integral_add_right_eq_self (μ := volume) (f := fun u => (ENNReal.ofReal (ρ (u - z₀))).toReal • g u) z₀).symm
-        rw [hint_eq, hEeq]
-    have htr_adm : ∀ (ρ : ℂ → ℝ), Measurable ρ → (∀ x, 0 ≤ ρ x) →
-        IsAdmissibleDual (b.U : Set ℂ) (zeroSpace (b.U : Set ℂ)) (volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) →
-        IsAdmissibleDual (V : Set ℂ) (zeroSpace (V : Set ℂ)) (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) := by
-      intro ρ hρm hρnn hA
-      have hfin := hA.1
-      obtain ⟨K, hKc, hKU, hK0⟩ := hA.2.1
-      have hdn := hA.2.2
-      have hfm : IsFiniteMeasure (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) := by
-        constructor
-        have h := hfin.measure_univ_lt_top
-        have heq : (volume.withDensity (fun x => ENNReal.ofReal (ρ x))) univ =
-            (volume.withDensity (fun u => ENNReal.ofReal (ρ (u - z₀)))) univ := by
-          simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-          exact (lintegral_sub_right_eq_self (fun x => ENNReal.ofReal (ρ x)) z₀).symm
-        rwa [heq]
-      refine ⟨hfm, ⟨(fun u => u - z₀) '' K, hKc.image (continuous_id.sub continuous_const), ?_, ?_⟩, ?_⟩
-      · rintro _ ⟨u, hu, rfl⟩
-        have hucl : u ∈ closure (points b.U) := hKU hu
-        have heq : closure (points V) = (fun u => u - z₀) '' closure (points b.U) := by
-          have hpts : points V = (fun u => u - z₀) '' points b.U := by
-            rw [hV_pts]; ext w; simp only [mem_setOf_eq, mem_image]
-            exact ⟨fun hw => ⟨w + z₀, hw, by ring⟩, fun ⟨v, hv, hwv⟩ => by simpa [← hwv] using hv⟩
-          rw [hpts]
-          exact (Homeomorph.subRight z₀).image_closure (points b.U) |>.symm
-        change u - z₀ ∈ closure (points V)
-        rw [heq]; exact ⟨u, hucl, rfl⟩
-      · have hcmpl_m : MeasurableSet (((fun u : ℂ => u - z₀) '' K)ᶜ) :=
-          (hKc.image (continuous_id.sub continuous_const)).isClosed.measurableSet.compl
-        rw [withDensity_apply _ hcmpl_m]
-        have hpre : ((fun u => u - z₀) '' K)ᶜ = (fun u => u - z₀) '' Kᶜ := by
-          ext w; simp only [mem_compl_iff, mem_image]
-          constructor
-          · intro h; exact ⟨w + z₀, fun hk => h ⟨w + z₀, hk, by ring⟩, by ring⟩
-          · rintro ⟨u, hu, rfl⟩ ⟨v, hv, huv⟩
-            exact hu ((sub_left_inj.1 huv) ▸ hv)
-        have hset : (∫⁻ x in ((fun u => u - z₀) '' K)ᶜ, ENNReal.ofReal (ρ x)) =
-            ∫⁻ u in Kᶜ, ENNReal.ofReal (ρ (u - z₀)) := by
-          have hm_c1 : MeasurableSet (((fun u : ℂ => u - z₀) '' K)ᶜ) :=
-            (hKc.image (show Continuous (fun u : ℂ => u - z₀) from continuous_id.sub continuous_const)).isClosed.measurableSet.compl
-          rw [← lintegral_indicator hm_c1, ← lintegral_indicator hKc.isClosed.measurableSet.compl]
-          have htr := (MeasureTheory.lintegral_sub_right_eq_self (μ := volume)
-            (fun x : ℂ => ((fun u : ℂ => u - z₀) '' K)ᶜ.indicator (fun y => ENNReal.ofReal (ρ y)) x) z₀).symm
-          refine htr.trans (lintegral_congr fun u => ?_)
-          have hm : u - z₀ ∈ ((fun u => u - z₀) '' K)ᶜ ↔ u ∈ Kᶜ := by
-            rw [hpre]; constructor
-            · rintro ⟨v, hv, huv⟩; exact (sub_left_inj.1 huv) ▸ hv
-            · intro hu; exact ⟨u, hu, rfl⟩
-          by_cases hu : u ∈ Kᶜ
-          · rw [indicator_of_mem (hm.2 hu), indicator_of_mem hu]
-          · rw [indicator_of_notMem (fun h => hu (hm.1 h)), indicator_of_notMem hu]
-
-        rw [hset, ← withDensity_apply _ hKc.isClosed.measurableSet.compl]
-        exact hK0
-      · rwa [hdual_eq ρ hρm hρnn]
-    have hpos_eq : (testMeasPos (φ : ℂ → ℝ)) = volume.withDensity (fun x => ENNReal.ofReal (max (φ x) 0)) := by
-      unfold testMeasPos; congr 1; funext x; by_cases hx : 0 ≤ φ x <;> simp [hx, ENNReal.ofReal_of_nonpos]
-    have hneg_eq : (testMeasNeg (φ : ℂ → ℝ)) = volume.withDensity (fun x => ENNReal.ofReal (max (-φ x) 0)) := by
-      unfold testMeasNeg; congr 1; funext x; by_cases hx : 0 ≤ -φ x <;> simp [hx, ENNReal.ofReal_of_nonpos]
-    have hpos'_eq : (testMeasPos (φ' : ℂ → ℝ)) = volume.withDensity (fun u => ENNReal.ofReal (max (φ (u - z₀)) 0)) := by
-      unfold testMeasPos; congr 1; funext u; by_cases hx : 0 ≤ φ (u - z₀) <;> simp [φ', hx, ENNReal.ofReal_of_nonpos]
-    have hneg'_eq : (testMeasNeg (φ' : ℂ → ℝ)) = volume.withDensity (fun u => ENNReal.ofReal (max (-φ (u - z₀)) 0)) := by
-      unfold testMeasNeg; congr 1; funext u; by_cases hx : 0 ≤ -φ (u - z₀) <;> simp [φ', hx, ENNReal.ofReal_of_nonpos]
-    refine ⟨?_, ?_⟩
-    · rw [hpos_eq]; exact htr_adm (fun x => max (φ x) 0) (by fun_prop) (fun _ => le_max_right _ _) (hpos'_eq ▸ hadm'.1)
-    · rw [hneg_eq]; exact htr_adm (fun x => max (-φ x) 0) (by fun_prop) (fun _ => le_max_right _ _) (hneg'_eq ▸ hadm'.2)
+  have hV_adm : ZBAdmissible V := zbAdmissible_translate z₀ hbg.1.2 hV_pts
   exact ⟨⟨⟨0, h0V⟩, hV_adm⟩, hV_conn, h0V, hV_ne_top, hV_harm⟩
 
 /-- Proper-domain single-exit conditional independence:
@@ -1237,7 +1241,7 @@ theorem condIndep_single_proper {Ω : Type} [MeasurableSpace Ω]
     rw [hV_pts]; simpa using hu
   have hmove_m : Measurable (moveField (U := b.U) V z₀ c) := measurable_moveField z₀ c hm1
   have hinv_m : Measurable (moveField (U := V) b.U (-z₀) (-c)) := measurable_moveField (-z₀) (-c) hm2
-  -- Step 1: Identify the joint law of `(Ray.stop V W (γ x), moveField V z₀ c (h' x))` as `J := exitJoint p mV W V`!
+  -- Step 1: Identify the joint law of `(Ray.stop V W (γ x), moveField V z₀ c (h' x))` as `J := exitJoint p mV W V`.
   have hJ_law : P.map (fun x => (Ray.stop V W (γ x), moveField V z₀ c (h' x))) = exitJoint p mV W V := by
     have hSam : HasLawOn P (fun x => (γ x, moveField V z₀ c (h x))) (maximal p V mV) := by
       simpa [RaySample, htop, c, V, mV] using hSample.2.2
@@ -1265,7 +1269,7 @@ theorem condIndep_single_proper {Ω : Type} [MeasurableSpace Ω]
     have hpair_m : AEMeasurable (fun x => (γ x j₀, moveField V z₀ c (h' x))) P :=
       (((measurable_pi_apply j₀).comp measurable_fst).prodMk measurable_snd).comp_aemeasurable (hSam.1.congr hae)
     rw [← AEMeasurable.map_map_of_aemeasurable (hmap1.symm ▸ hRes.1) hpair_m, hmap1, hRes.2]
-  -- Step 2: Apply `proper_retained_reconstruct` on `J := exitJoint p mV W V`!
+  -- Step 2: Apply `proper_retained_reconstruct` on `J := exitJoint p mV W V`.
   let J := exitJoint p mV W V
   have hJ_pres : ExitPrescription p mV W J := (hPres W hW_exit).1
   obtain ⟨G⟩ := exists_exit_seam_setup hW_exit.2.2.1 ⟨0, subset_closure hW_exit.1⟩ hWO.2 hOz_V
@@ -1276,7 +1280,7 @@ theorem condIndep_single_proper {Ω : Type} [MeasurableSpace Ω]
   obtain ⟨Lw, hLw, Lp, hLp, hLwG, hLpG⟩ := exists_fixed_seam_kernels hh_norm.1 G hpropV.1.2 hpropV.2.2.2.2
   letI := hLw; letI := hLp
   have hRecon := proper_retained_reconstruct hh_norm hpropV hW_exit G Lw hLwG Lp hLpG hJ_pres
-  -- Step 3: `hRecon` directly yields `CondIndepGivenKernel J Prod.fst Prod.snd (restrictDist G.A) (G.properGlue Lp)`!
+  -- Step 3: `hRecon` directly yields `CondIndepGivenKernel J Prod.fst Prod.snd (restrictDist G.A) (G.properGlue Lp)`.
   have hCI_J : CondIndepGivenKernel J Prod.fst Prod.snd (restrictDist G.A) (G.properGlue Lp) := by
     intro f g hf hg
     have hfg' : Measurable (fun z : (PlaneRay × Fld G.A) × Fld V => f z.1.1 * g z.2) :=
@@ -1305,13 +1309,13 @@ theorem condIndep_single_proper {Ω : Type} [MeasurableSpace Ω]
     rw [lintegral_map (f := fun z : PlaneRay × Fld G.A => f z.1 * ∫⁻ T, g T ∂G.properGlue Lp z.2)
       ((hf.comp measurable_fst).mul
         ((Measurable.lintegral_kernel_prod_right' (hg.comp measurable_snd)).comp measurable_snd)) hA_m]
-  -- Step 4: Pull back along `hJ_law` and `moveField` inverse to `P`, then coarsen from `G.A ≤ O_z` to `O` via `condIndep_of_factor`!
+  -- Step 4: Pull back along `hJ_law` and `moveField` inverse to `P`, then coarsen from `G.A ≤ O_z` to `O` via `condIndep_of_factor`.
   let L₁ : Fld b.U → Fld G.A := fun T => restrictDist G.A (moveField V z₀ c T)
   have hL₁_m : Measurable L₁ := (measurable_restrictDist G.A).comp hmove_m
   let Q₁ : Kernel (Fld G.A) (Fld b.U) := (G.properGlue Lp).map (moveField b.U (-z₀) (-c))
   haveI : IsMarkovKernel Q₁ := Kernel.IsMarkovKernel.map _ hinv_m
   have hStop_m : AEMeasurable (fun x => Ray.stop V W (γ x)) P := by
-    -- Follows from `hJ_law` / `RaySample`!
+    -- Follows from `hJ_law` / `RaySample`.
     have hSam : HasLawOn P (fun x => (γ x, moveField V z₀ c (h x))) (maximal p V mV) := by
       simpa [RaySample, htop, c, V, mV] using hSample.2.2
     have hex_j : ∃ j : ℕ, insideCompactly W (exhauster V j) := by
@@ -1359,11 +1363,11 @@ theorem condIndep_single_proper {Ω : Type} [MeasurableSpace Ω]
             ((measurable_restrictDist G.A).comp measurable_snd))).aemeasurable hmap_pair]
     rw [hlhs, hrhs]
     exact hCI_J f (g ∘ moveField b.U (-z₀) (-c)) hf (hg.comp hinv_m)
-  -- Check `Given P (L₁ ∘ h') h' Q₁` (directly from `hCI₁` with `f = 1`? No, from `hJ_pres` + `properGlue`!)
-  -- And check `L₁ = π ∘ L` (`restrictDist G.A (moveField V z₀ c T) = moveField G.A z₀ c (restrictField O T)` via `pullAdd_rule`!)
+  -- Check `Given P (L₁ ∘ h') h' Q₁` (directly from `hCI₁` with `f = 1`? No, from `hJ_pres` + `properGlue`.)
+  -- And check `L₁ = π ∘ L` (`restrictDist G.A (moveField V z₀ c T) = moveField G.A z₀ c (restrictField O T)` via `pullAdd_rule`.)
   have hG₁ : Given P (L₁ ∘ h') h' Q₁ := by
     -- Extract `Given (gffLaw V mV) (restrictDist G.A) id (G.properGlue Lp)` directly from `proper_exterior_glue`
-    -- (or `reverse_exit_certificates_with_proper`) and push forward along `moveField` inverse!
+    -- (or `reverse_exit_certificates_with_proper`) and push forward along `moveField` inverse.
     have hJ_snd_law : P.map (moveField V z₀ c ∘ h') = J.map Prod.snd := by
       have hc := AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable
         (hStop_m.prodMk (hmove_m.comp hh.1.measurable_mk).aemeasurable)
@@ -1433,7 +1437,7 @@ theorem condIndep_single_proper {Ω : Type} [MeasurableSpace Ω]
     exact setLIntegral_map ((measurable_restrictDist G.A) hA)
       ((Kernel.measurable_coe (G.properGlue Lp) (hinv_m hB)).comp (measurable_restrictDist G.A))
       (hmove_m.comp hh.1.measurable_mk)
-  -- Factor `L₁ T = pr (restrictField O T)` via `moveField G.A z₀ c`!
+  -- Factor `L₁ T = pr (restrictField O T)` via `moveField G.A z₀ c`.
   have hGA_O : MapsTo (fun w : ℂ => w + z₀) (points G.A) (points O) := fun w hw => by
     have hwOz : w ∈ points O_z := G.AO.2 (subset_closure hw)
     dsimp only [O_z, around] at hwOz
@@ -1444,7 +1448,7 @@ theorem condIndep_single_proper {Ω : Type} [MeasurableSpace Ω]
   let pr : Fld O → Fld G.A := moveField G.A z₀ c
   have hpr_m : Measurable pr := measurable_moveField z₀ c hGA_O
   have hfac : ∀ T : Fld b.U, pr (L T) = L₁ T := fun T => by
-    -- Both equal `pullAdd G.A (· + z₀) (fun _ => c) T` via `pullAdd_rule`!
+    -- Both equal `pullAdd G.A (· + z₀) (fun _ => c) T` via `pullAdd_rule`.
     obtain ⟨P₁, hP₁s, hP₁e, _, hP₁j⟩ := N4_6FieldCompose.pullAdd_rule
       (differentiableOn_id.add (differentiableOn_const z₀))
       (fun _ _ _ _ h => add_right_cancel h) hGA_O continuousOn_const
@@ -1521,11 +1525,11 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
   have hGQ : Given P (L ∘ h') h' Q := given_condDistrib (hL_m.comp hh.1.measurable_mk).aemeasurable hh.1.measurable_mk.aemeasurable
   have hh'law : P.map h' = (Gauge.turns p.r).planeLaw ⊤ := by
     rw [← Measure.map_congr hh.1.ae_eq_mk, hh.2]; simp [Background.law]
-  -- First handle `O = ⊤`: `L ∘ h' = h'` a.s., so `Q (L (h' x)) = dirac (h' x)` a.s. and CI is trivial!
+  -- First handle `O = ⊤`: `L ∘ h' = h'` a.s., so `Q (L (h' x)) = dirac (h' x)` a.s. and CI is trivial.
   by_cases hOtop : O = ⊤
   · subst hOtop
     have hL_id : L ∘ h' =ᵐ[P] h' := by
-      -- On `(Gauge.turns p.r).planeLaw ⊤`, `pin T = T` a.s.!
+      -- On `(Gauge.turns p.r).planeLaw ⊤`, `pin T = T` a.s..
       have hpin_ae : ∀ᵐ T ∂((Gauge.turns p.r).planeLaw ⊤), (Gauge.turns p.r).localize ⊤ T = T := by
         unfold Gauge.planeLaw
         have hm : Measurable (fun y : WPField p.r => (Gauge.turns p.r).localize ⊤ y.rep) :=
@@ -1534,7 +1538,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           measurableSet_eq_fun hL_m measurable_id
         rw [ae_map_iff hm.aemeasurable hset]
         refine Eventually.of_forall fun y => ?_
-        -- `localize ⊤ (localize ⊤ T) = localize ⊤ T`!
+        -- `localize ⊤ (localize ⊤ T) = localize ⊤ T`.
         have hres_id : ∀ T : PlaneField, restrictField ⊤ T = T := fun T =>
           N25_2Pin.fld_ext fun φ => by
             rw [N25_2.restrictField_eq le_top, restrictDist_apply]; congr 1; ext z; exact congrFun (coe_testIncl le_rfl φ) z
@@ -1546,7 +1550,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         simp [N25_2Pin.shift_zero]
       exact ae_of_ae_map hh.1.measurable_mk.aemeasurable (hh'law.symm ▸ hpin_ae)
     refine ⟨hGQ, fun f g hf hg => ?_⟩
-    -- Since `L ∘ h' =ᵐ[P] h'`, for `P`-a.e. `x`, `∫⁻ T, g T ∂Q (L (h' x)) = g (h' x)`!
+    -- Since `L ∘ h' =ᵐ[P] h'`, for `P`-a.e. `x`, `∫⁻ T, g T ∂Q (L (h' x)) = g (h' x)`.
     have hQg : (fun x => ∫⁻ T, g T ∂Q (L (h' x))) =ᵐ[P] fun x => g (h' x) := by
       let Φ : PlaneField → ℝ≥0∞ := fun u => ∫⁻ T, g T ∂Q u
       have hΦm : Measurable Φ := Measurable.lintegral_kernel_prod_right' (hg.comp measurable_snd)
@@ -1639,7 +1643,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
     obtain ⟨Lw, hLw, Lp, hLp, hLwG, hLpG⟩ := exists_fixed_seam_kernels hh_norm.1 G hU_adm hm0
     letI := hLw; letI := hLp
     -- Helper: from `fixed_seam_transport`, any conditioned exit field `W_m` with `Represents MW` & `hChar`
-    -- has `Given W_m (restrictDist G.A) id (G.planeGlue Lw)` (and so does the baseline `W₀`)!
+    -- has `Given W_m (restrictDist G.A) id (G.planeGlue Lw)` (and so does the baseline `W₀`).
     have hPlaneGlue : ∀ {e : PlaneRay} {s : ℝ} (he : e.admissibleTo s) (hTK : e.trace s ⊆ K_seam)
         (hb : e.hasBanks p s) {W_m : Measure PlaneField} [IsProbabilityMeasure W_m] {MW : PlaneField}
         (hMW : Represents MW (e.outside s) (e.mean p s))
@@ -1665,7 +1669,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         p s he hTK hb (V := V_e) (D := D_e) rfl rfl hMW hMP S_src hS hDU hMean hνG hξG hγG
         (hQEq.symm.trans hγEq)
       exact ⟨hTr.1, hWEq.symm ▸ hTr.2.2.1⟩
-    -- 3. Obtain `(Q_ent, F)` from `exists_absolute_law_with_lift` and prove `∀ᵐ y ∂Q_ent, (entranceJoin p y).1.aligned p (F y)`!
+    -- 3. Obtain `(Q_ent, F)` from `exists_absolute_law_with_lift` and prove `∀ᵐ y ∂Q_ent, (entranceJoin p y).1.aligned p (F y)`.
     obtain ⟨Q_ent, hQ_ent, F, hF_m, hJoin, hRed, hMarg_full, hFin_full, hCan_full, hGiven_full⟩ :=
       exists_absolute_law_with_lift p hp hh_norm.1
     letI := hQ_ent
@@ -1693,7 +1697,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         have hmeq : F y = shift (ModField.rep (entranceJoin p y).2) ((m : ℝ) * p.r) := hm
         rwa [hmeq]
       -- Step 3b: Apply `hGiven_full` at `τ := fun _ => (0 : ℝ)` to show `selectedBankRead p n → 0` in probability under `K (H₀ x)`,
-      -- hence `j = 0` for `Q_ent`-a.e. `y`!
+      -- hence `j = 0` for `Q_ent`-a.e. `y`.
       have hτ0 : RecordStop (J_full.map Prod.fst) PlaneRay.absolute (fun _ => (0 : ℝ)) := by
         refine ⟨aemeasurable_const, fun t => ?_⟩
         by_cases ht : (0 : ℝ) ≤ t
@@ -1704,10 +1708,10 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       obtain ⟨K₀, hK₀, M₀, hM₀_m, hGK₀, hChar₀, hRep₀⟩ := hGiven_full (fun _ => (0 : ℝ)) hτ0
       letI := hK₀
       -- Build a measurable indicator for `bad := {(r, H) | r.generated ∧ r.normalized ∧ ∃ j : ℤ, j ≠ 0 ∧ (r.addIndex j).aligned p H}`:
-      -- actually use the measurable selector `J_sel` from `N29_2FieldIndex.exists_measurable_alignedIndex_on_generated hp`!
+      -- use the measurable selector `J_sel` from `N29_2FieldIndex.exists_measurable_alignedIndex_on_generated hp`.
       obtain ⟨J_sel, hJ_sel_m, hJ_sel_eq⟩ := N29_2.exists_measurable_alignedIndex_on_generated hp
       -- Connected-component covariance equality: if `U₁ ≤ U₂` and `points U₂ \ points U₁` is open,
-      -- then `zeroGFFTestCov U₂ φ φ = zeroGFFTestCov U₁ φ φ` for `tsupport φ ⊆ points U₁`!
+      -- then `zeroGFFTestCov U₂ φ φ = zeroGFFTestCov U₁ φ φ` for `tsupport φ ⊆ points U₁`.
       have hcov_clopen : ∀ {U₁ U₂ : Window}, U₁ ≤ U₂ → IsOpen (points U₂ \ points U₁) →
           ∀ (φ : TestOn U₁), zeroGFFTestCov U₂ (testIncl U₁ U₂ φ) (testIncl U₁ U₂ φ) = zeroGFFTestCov U₁ φ φ := by
         intro U₁ U₂ h12 hdiff φ
@@ -1880,10 +1884,10 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             hadd_d (fun z => max (-φ z) 0) (fun z => max (-φ z) 0) hneg_m (fun _ => le_max_right _ _) (fun _ => le_max_right _ _),
             add_comm (max (-φ _) 0) (max (φ _) 0),
             heq_p, heq_n, heq_a, heq_2p, heq_2n]
-      -- Now use `hGK₀` on the `H₀`-measurable event `A_good := {h | h.2.U 0 = fracTurn (h.2.U 0)}`!
+      -- Now use `hGK₀` on the `H₀`-measurable event `A_good := {h | h.2.U 0 = fracTurn (h.2.U 0)}`.
       -- For `Q_ent`-a.e. `y`, `e y = (entranceJoin p y).1` is generated, normalized, `X 0 ∈ Icc 0 fullTurn`,
-      -- and under `K₀ (H₀ (e y, F y))`, `selectedBankRead p n (⟨e y, hgen⟩, g) → 0` in probability!
-      -- Show `J_full {(r, H) | r.generated ∧ r.normalized ∧ ∃ j : ℤ, j ≠ 0 ∧ Tendsto (fun n => selectedBankRead p n (⟨r, hgen⟩, H)) atTop (𝓝 ((j : ℝ) * p.r))} = 0`!
+      -- and under `K₀ (H₀ (e y, F y))`, `selectedBankRead p n (⟨e y, hgen⟩, g) → 0` in probability.
+      -- Show `J_full {(r, H) | r.generated ∧ r.normalized ∧ ∃ j : ℤ, j ≠ 0 ∧ Tendsto (fun n => selectedBankRead p n (⟨r, hgen⟩, H)) atTop (𝓝 ((j : ℝ) * p.r))} = 0`.
       let e_of : N21_2.EntranceSample → PlaneRay := fun y => (entranceJoin p y).1
       have he_m : Measurable e_of := measurable_fst.comp (measurable_entranceJoin p)
       have hQ_gen : ∀ᵐ y ∂Q_ent, (e_of y).generated ∧ (e_of y).normalized ∧ (e_of y).X 0 ∈ Icc 0 fullTurn := by
@@ -1895,7 +1899,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         filter_upwards [h2] with y ⟨hg, _, hnorm⟩
         exact ⟨hg, hnorm, ((hg 0).2.2.2 0 le_rfl).1⟩
       -- Define a measurable `B_nz : Set (PlaneRay × PlaneField)` containing all `(r, H)` with `r.generated`, `r.normalized`,
-      -- and `limUnder (selectedBankRead p n) ≠ 0` (via `J_sel` on the measurable generated set `G_gen`)!
+      -- and `limUnder (selectedBankRead p n) ≠ 0` (via `J_sel` on the measurable generated set `G_gen`).
       have hS_ac : Q_ent.map (fun y => (e_of y, F y)) ≪ J_full := by
         intro A hA
         have hpos_r : ENNReal.ofReal p.r ≠ 0 := ENNReal.ofReal_ne_zero_iff.2 hr
@@ -1912,17 +1916,17 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
                     rw [Measure.prod_prod]; simp
               _ ≤ (Q_ent.prod (Measure.count : Measure ℤ)) (I_abs ⁻¹' B) := measure_mono hsub
         exact Measure.absolutelyContinuous_of_le hle' h0
-      -- Work directly on `Q_ent`: pull `K₀`, `M₀`, `hGK₀`, `hChar₀`, `hRep₀` to `J_full`!
+      -- Work directly on `Q_ent`: pull `K₀`, `M₀`, `hGK₀`, `hChar₀`, `hRep₀` to `J_full`.
       -- Better: prove for `J_full`-a.e. `x` with `x.1.generated ∧ x.1.normalized ∧ x.1.X 0 ∈ Icc 0 fullTurn`,
-      -- under `K₀ (H₀ x)`, `selectedBankRead p n (⟨x.1, _⟩, g) → 0` in probability!
+      -- under `K₀ (H₀ x)`, `selectedBankRead p n (⟨x.1, _⟩, g) → 0` in probability.
       have hJ_char_all : ∀ᵐ x ∂J_full, ∀ cj : CoordJ,
           (K₀ (markedObservation (fun _ => (0 : ℝ)) x)).map (fun g => g (comb ⊤ cj)) =
             gaussianReal (M₀ (markedObservation (fun _ => (0 : ℝ)) x) (comb ⊤ cj))
               (greenCov (x.1.outside 0) (comb ⊤ cj) (comb ⊤ cj)).toNNReal :=
         ae_all_iff.2 fun cj => hChar₀ (comb ⊤ cj)
       -- Show that for `J_full`-a.e. `x` with `x.1.generated ∧ x.1.normalized ∧ x.1.X 0 ∈ Icc 0 fullTurn`,
-      -- `K₀ (markedObservation (fun _ => 0) x) {g | ∃ j : ℤ, j ≠ 0 ∧ Tendsto (fun n => selectedBankRead p n (⟨x.1, hgen⟩, g)) atTop (𝓝 ((j : ℝ) * p.r))} = 0`!
-      -- To make the event measurable on `PlaneField`, use `limUnder`: `|limUnder atTop (fun n => selectedBankRead p n (⟨x.1, hgen⟩, g))| ≥ p.r / 2`!
+      -- `K₀ (markedObservation (fun _ => 0) x) {g | ∃ j : ℤ, j ≠ 0 ∧ Tendsto (fun n => selectedBankRead p n (⟨x.1, hgen⟩, g)) atTop (𝓝 ((j : ℝ) * p.r))} = 0`.
+      -- To make the event measurable on `PlaneField`, use `limUnder`: `|limUnder atTop (fun n => selectedBankRead p n (⟨x.1, hgen⟩, g))| ≥ p.r / 2`.
       have hK₀_zero : ∀ᵐ x ∂J_full,
           ∀ (hg : x.1.generated), x.1.normalized → x.1.X 0 ∈ Icc 0 fullTurn →
             K₀ (markedObservation (fun _ => (0 : ℝ)) x)
@@ -1932,7 +1936,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         let e := x.1
         let μ := K₀ (markedObservation (fun _ => (0 : ℝ)) x)
         let M := M₀ (markedObservation (fun _ => (0 : ℝ)) x)
-        -- Step 1: Identify `μ` on ALL `PlaneTest` via `plane_gaussian_law_eq_of_comb`!
+        -- Step 1: Identify `μ` on ALL `PlaneTest` via `plane_gaussian_law_eq_of_comb`.
         have he0 : e.geometricTo 0 := hg 0
         have hClosed0 := N21_3.isClosed_trace e 0 he0.1 he0.2.2.1
         let V₀ : Window := ⟨e.outside 0, hClosed0.isOpen_compl⟩
@@ -1954,7 +1958,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
               Measure.map (fun u : ℝ => u + M φ) (Measure.map (fun g : PlaneField => g φ) ν) :=
             (Measure.map_map (measurable_id.add_const _) (measurable_distOn_apply φ)).symm
           rw [heq, hmap_comp, hLaw, hm0', ← hvar, hCov, gaussianReal_map_add_const, zero_add]; rfl
-        -- Step 2: Express `selectedBankRead p n (⟨e, hg⟩, g)` as `g (Φ n) + c_n`!
+        -- Step 2: Express `selectedBankRead p n (⟨e, hg⟩, g)` as `g (Φ n) + c_n`.
         let a_code := N29_2.code (N29_2.openingCodeIndex p.ρ (-e.U 0) (-e.V 0))
         let o := PlaneTurn.before (-e.U 0) (-e.V 0) p.ρ (N29_2.target a_code) (N29_2.radius a_code) (N29_2.anchor a_code)
         have hw_leg : (CircleWord.reciprocal (-e.U 0) (-e.V 0) p.ρ).legal :=
@@ -1967,7 +1971,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           dsimp only [a_code]; simpa [hV_eq] using hu
         obtain ⟨ψ, hψ_pair, hψ_int, C_b, hC_b, hψ_var⟩ :=
           N28_3.exists_arbitrary_bank_disk_tests (p := p) (e.U 0) (e.X 0) (N29_2.target a_code) (N29_2.radius a_code) (N29_2.anchor a_code) hv'
-        -- Push `ψ n` through `f := localCoord (e.inv 0) : punctured → e.exterior 0`!
+        -- Push `ψ n` through `f := localCoord (e.inv 0) : punctured → e.exterior 0`.
         have hf_tip := (N24_5Ray.atTip_of_generated hg 0).1
         have hF_conf := N21_3.isConformalBijection_chart hf_tip
         have hExt_eq : e.exterior 0 = localCoord (e.inv 0) '' points punctured := by
@@ -1978,14 +1982,14 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         have hExt_le : ExtWin ≤ V₀ := fun z hz =>
           N21_3.exterior_subset_outside hf_tip hz
         have hExt_diff_open : IsOpen (points V₀ \ points ExtWin) := by
-          -- `e.exterior 0 = pt ⁻¹' connectedComponentIn (pt '' e.trace 0)ᶜ pole` is a union of connected components of `e.outside 0`!
+          -- `e.exterior 0 = pt ⁻¹' connectedComponentIn (pt '' e.trace 0)ᶜ pole` is a union of connected components of `e.outside 0`.
           rw [isOpen_iff_mem_nhds]
           intro z ⟨hzV, hznE⟩
-          -- `connectedComponentIn (points V₀) z` is open in `ℂ` and disjoint from `points ExtWin`!
+          -- `connectedComponentIn (points V₀) z` is open in `ℂ` and disjoint from `points ExtWin`.
           have hcc_open : IsOpen (connectedComponentIn (points V₀) z) := V₀.isOpen.connectedComponentIn
           refine Filter.mem_of_superset (hcc_open.mem_nhds (mem_connectedComponentIn hzV)) fun w hw => ⟨connectedComponentIn_subset _ _ hw, fun hwE => hznE ?_⟩
           -- Both `w` and `z` lie in the same connected component of `V₀ = (e.trace 0)ᶜ`, so `pt w` and `pt z` lie in the same
-          -- connected component of `(pt '' e.trace 0)ᶜ`, hence `w ∈ e.exterior 0 → z ∈ e.exterior 0`!
+          -- connected component of `(pt '' e.trace 0)ᶜ`, hence `w ∈ e.exterior 0 → z ∈ e.exterior 0`.
           have hconn_pt : IsConnected (pt '' connectedComponentIn (points V₀) z) :=
             (isConnected_connectedComponentIn_iff.2 hzV).image pt OnePoint.continuous_coe.continuousOn
           have hsub_compl : pt '' connectedComponentIn (points V₀) z ⊆ (pt '' e.trace 0)ᶜ := by
@@ -2005,7 +2009,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           refine ⟨fun w hw => by change localCoord (e.inv 0) w ∈ points ExtWin; rw [show points ExtWin = e.exterior 0 from rfl, hExt_eq]; exact ⟨w, hw, rfl⟩,
             by change InjOn (localCoord (e.inv 0)) (points punctured); rw [PlaneTurn.points_punctured]; exact hF_conf.2.injOn,
             fun u hu => by change u ∈ e.exterior 0 at hu; rw [hExt_eq] at hu; exact hu⟩
-        -- Pullback rule for `cutExteriorField p e 0`!
+        -- Pullback rule for `cutExteriorField p e 0`.
         have hd_chart : DifferentiableOn ℂ (localCoord (e.inv 0)) (points punctured) := by
           rw [PlaneTurn.points_punctured]; exact hF_conf.1
         have hi_chart : InjOn (localCoord (e.inv 0)) (points punctured) := by
@@ -2016,9 +2020,9 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             (fun w hw => hExt_eq ▸ ⟨w, hw, rfl⟩)).neg
         obtain ⟨P_ext, hP_supp, hP_eval, hP_int, hP_jac⟩ :=
           N4_6FieldCompose.pullAdd_rule hd_chart hi_chart hm_chart hc_chart
-        -- Note `ψ n` is actually supported in `punctured` (since `o.f '' hCap (2*o.R) ⊆ punctured`)!
-        -- Wait: `hψ_pair` uses `restrictField punctured K` where `K` is `DiskField`; we can read `cutExteriorField p e 0 g`
-        -- directly via `pullAdd_rule` on `o.f`!
+        -- Note `ψ n` is supported in `punctured` (since `o.f '' hCap (2*o.R) ⊆ punctured`).
+        -- `hψ_pair` uses `restrictField punctured K` where `K` is `DiskField`; we can read `cutExteriorField p e 0 g`
+        -- directly via `pullAdd_rule` on `o.f`.
         obtain ⟨hd_o, hi_o, hm_o⟩ := PlaneTurn.opening_chart (-e.U 0) (-e.V 0) p.ρ (N29_2.target a_code) (N29_2.radius a_code) (N29_2.anchor a_code)
           hv.2.1 hv.2.2.1
         have hc_o : ContinuousOn (o.correction p.q p.b) (points (hCap (2 * o.R))) :=
@@ -2030,16 +2034,16 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
               exact hlt.trans_le (by dsimp only [o] at hR ⊢; linarith))
         obtain ⟨P_o, hPo_supp, hPo_eval, hPo_int, _⟩ := N4_6FieldCompose.pullAdd_rule hd_o hi_o hm_o hc_o
         -- For each `n`, let `φ_n := bankTest (hCap (2*o.R)) (bumpIn o.interval) n`, `ψ_p n := P_o (φ_n) : TestOn punctured`,
-        -- and `Φ_n := P_ext (ψ_p n) : PlaneTest`!
+        -- and `Φ_n := P_ext (ψ_p n) : PlaneTest`.
         let φ_b (n : ℕ) : Test (hCap (2 * o.R)) := bankTest (hCap (2 * o.R)) (bumpIn o.interval) n
         let ψ_p (n : ℕ) : Test punctured := P_o (φ_b n)
         let Φ (n : ℕ) : PlaneTest := P_ext (ψ_p n)
         have hΦ_supp (n : ℕ) : tsupport (Φ n : ℂ → ℝ) ⊆ points ExtWin := by
           intro z hz; change z ∈ e.exterior 0; rw [hExt_eq]; exact hP_supp (ψ_p n) hz
-        -- Compare `ψ_p n` with `ψ n : DiskTest`: they agree pointwise on `ℂ`!
+        -- Compare `ψ_p n` with `ψ n : DiskTest`: they agree pointwise on `ℂ`.
         have hψ_p_eq (n : ℕ) : (ψ_p n : ℂ → ℝ) = (ψ n : ℂ → ℝ) := by
-          -- Both satisfy `∫ m * ψ = ∫ m (o.f w) * φ_b n w` for all continuous `m`!
-          -- Even simpler: evaluate `hψ_pair n` on `regular dWin m`!
+          -- Both satisfy `∫ m * ψ = ∫ m (o.f w) * φ_b n w` for all continuous `m`.
+          -- evaluate `hψ_pair n` on `regular dWin m`.
           have h1 : ∀ (K : DiskField), K (testIncl punctured dWin (ψ_p n)) = K (ψ n) := fun K => by
             have hA := hψ_pair n K
             have hB := hPo_eval (restrictField punctured K) (φ_b n)
@@ -2074,7 +2078,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             exact hz₀ (mul_self_eq_zero.1 this)
           ext z
           rw [← congrFun (coe_testIncl (show punctured ≤ dWin from interior_mono diff_subset) (ψ_p n)) z, htest_eq]
-        -- Express `selectedBankRead p n (⟨e, hg⟩, g) = g (Φ n) + c_n`!
+        -- Express `selectedBankRead p n (⟨e, hg⟩, g) = g (Φ n) + c_n`.
         let c_n (n : ℕ) : ℝ :=
           (∫ w, (-e.chartTerm p 0 (localCoord (e.inv 0) w)) * ψ_p n w) +
           (∫ w, o.correction p.q p.b w * φ_b n w) -
@@ -2097,7 +2101,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
               (if N29_2.anchor a_code < 0 then -lam p.q else lam p.q) = _
           rw [hI_match, h1, h2]
           dsimp only [c_n, o]; ring
-        -- Compute mean `μ_n = M (Φ n) + c_n n → 0` and variance `v_n = greenCov (e.outside 0) (Φ n) (Φ n) → 0`!
+        -- Compute mean `μ_n = M (Φ n) + c_n n → 0` and variance `v_n = greenCov (e.outside 0) (Φ n) (Φ n) → 0`.
         have hmean_zero : Tendsto (fun n => M (Φ n) + c_n n) atTop (𝓝 0) := by
           have hM_eq_ev : ∀ᶠ n in atTop, M (Φ n) + c_n n =
               ∫ w, (o.a.harmonic p.q p.C (o.f w) + o.correction p.q p.b w - o.word.heights p.q o.x) * φ_b n w := by
@@ -2166,7 +2170,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
               N28_3.arbitrary_opening_bank_mean hp (e.U 0) (e.X 0) hX0 (N29_2.target a_code) (N29_2.radius a_code) (N29_2.anchor a_code) hv' hu'
           exact hlim.congr' (hM_eq_ev.mono fun _ h => h.symm)
         have hvar_zero : Tendsto (fun n => greenCov (e.outside 0) (Φ n) (Φ n)) atTop (𝓝 0) := by
-          -- Show `Φ n` is the conformal pushforward of `ψ_p n`, so `greenCov (e.outside 0) (Φ n) (Φ n) = greenCov ExtWin (Φ n) (Φ n) = greenCov punctured (ψ_p n) (ψ_p n) = greenCov dWin (ψ n) (ψ n) ≤ C_b * (1/2)^n → 0`!
+          -- Show `Φ n` is the conformal pushforward of `ψ_p n`, so `greenCov (e.outside 0) (Φ n) (Φ n) = greenCov ExtWin (Φ n) (Φ n) = greenCov punctured (ψ_p n) (ψ_p n) = greenCov dWin (ψ n) (ψ n) ≤ C_b * (1/2)^n → 0`.
           have hΦ_cov (n : ℕ) : greenCov (e.outside 0) (Φ n) (Φ n) = greenCov (points dWin) (ψ n) (ψ n) := by
             let Φ_ext : TestOn ExtWin := ⟨Φ n, (Φ n).contDiff, (Φ n).hasCompactSupport, hΦ_supp n⟩
             have hΦ_push : Φ_ext = SupercriticalConformalCovariance.confPushTest hbij_ext (ψ_p n) := by
@@ -2199,7 +2203,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
               unfold greenCov; congr 1 <;> exact (coe_testIncl hExt_le Φ_ext).symm
             rw [h1, hcov_clopen hExt_le hExt_diff_open Φ_ext, hΦ_push,
               SupercriticalConformalCovariance.ZBConformal.zeroGFFTestCov_conformal hbij_ext]
-            -- Now `zeroGFFTestCov punctured (ψ_p n) (ψ_p n) = zeroGFFTestCov dWin (ψ n) (ψ n)` via `zeroGFFTestCov_sdiff_finset` on `{0}`!
+            -- Now `zeroGFFTestCov punctured (ψ_p n) (ψ_p n) = zeroGFFTestCov dWin (ψ n) (ψ n)` via `zeroGFFTestCov_sdiff_finset` on `{0}`.
             have hpunc_eq : (punctured : Set ℂ) = (dWin : Set ℂ) \ ({(0 : ℂ)} : Finset ℂ) := by
               change points punctured = _; rw [PlaneTurn.points_punctured]; ext z
               simp [N21_3.puncDisc, dWin, IGBlueprint.D, win, points, isOpen_ball.interior_eq, mem_ball_zero_iff]
@@ -2214,7 +2218,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           refine squeeze_zero' (Eventually.of_forall fun n => LQGMetric.zeroGFFTestCov_self_nonneg (N21_1Pair.diskWin_admissible) (ψ n))
             hψ_var ?_
           simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).const_mul C_b)
-        -- Step 3: By Chebyshev on `gaussianReal (M (Φ n) + c_n n) (v_n)`, `μ {g | p.r / 3 ≤ |selectedBankRead p n|} → 0`!
+        -- Step 3: By Chebyshev on `gaussianReal (M (Φ n) + c_n n) (v_n)`, `μ {g | p.r / 3 ≤ |selectedBankRead p n|} → 0`.
         have hprob_zero : Tendsto (fun n => μ {g : PlaneField | p.r / 3 ≤ |N29_2.selectedBankRead p n (⟨e, hg⟩, g)|}) atTop (𝓝 0) := by
           have hev_mean : ∀ᶠ n in atTop, |M (Φ n) + c_n n| ≤ p.r / 6 := by
             have := hmean_zero.abs
@@ -2271,7 +2275,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             simpa using h1
           exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h0
             (Eventually.of_forall fun _ => zero_le) hle
-        -- Step 4: Any `g` with `selectedBankRead → L` and `|L| ≥ p.r / 2` eventually has `|selectedBankRead| ≥ p.r / 3`!
+        -- Step 4: Any `g` with `selectedBankRead → L` and `|L| ≥ p.r / 2` eventually has `|selectedBankRead| ≥ p.r / 3`.
         let Bad := {g : PlaneField | p.r / 2 ≤ |limUnder atTop (fun n => N29_2.selectedBankRead p n (⟨e, hg⟩, g))| ∧
           ∃ L : ℝ, Tendsto (fun n => N29_2.selectedBankRead p n (⟨e, hg⟩, g)) atTop (𝓝 L)}
         have hBad_sub : Bad ⊆ ⋃ N : ℕ, ⋂ n ≥ N, {g : PlaneField | p.r / 3 ≤ |N29_2.selectedBankRead p n (⟨e, hg⟩, g)|} := by
@@ -2288,9 +2292,9 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           exact measure_mono (biInter_subset_of_mem hn)
         exact measure_mono_null hBad_sub (measure_iUnion_null hBad0)
       -- Step 3c: Use `ν_ray := condDistrib (encodePlane ∘ e_of) (H₀ ∘ (e_of, F)) Q_ent` to average the
-      -- measurable bad-event indicator over `c ~ ν_ray h`! Since `selectedBankRead p n` depends ONLY on
+      -- measurable bad-event indicator over `c ~ ν_ray h`. Since `selectedBankRead p n` depends ONLY on
       -- `(decodePlane c).absolute 0 = h.2`, the average is `H₀`-a.e. constant across `c`, measurable on
-      -- `MarkedHistory × PlaneField`, and integrates to `0` against `K₀ (H₀ x)`!
+      -- `MarkedHistory × PlaneField`, and integrates to `0` against `K₀ (H₀ x)`.
       let H₀ : PlaneRay × PlaneField → MarkedHistory := markedObservation (fun _ : PlaneRay => (0 : ℝ))
       have hH₀_m : AEMeasurable H₀ J_full := hGK₀.1
       have hQ_cont : ∀ᵐ y ∂Q_ent, e_of y ∈ N20_0.planeCont :=
@@ -2298,7 +2302,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       have hH₀_Q_m : Measurable (fun y : N21_2.EntranceSample => H₀ (e_of y, F y)) :=
         measurable_const.prodMk (measurable_absolute_cont he_m (fun y => decodePlane_cont (y.1 0).1) measurable_const)
       -- Pick a measurable good set `G_code ⊆ PlaneCode` of full `Q_ent.map (encodePlane ∘ e_of)`-measure
-      -- inside `{c | (decodePlane c).generated ∧ (decodePlane c).normalized ∧ (decodePlane c).X 0 ∈ Icc 0 fullTurn}`!
+      -- inside `{c | (decodePlane c).generated ∧ (decodePlane c).normalized ∧ (decodePlane c).X 0 ∈ Icc 0 fullTurn}`.
       have hCode_good : ∀ᵐ c ∂(Q_ent.map (fun y => encodePlane (e_of y))),
           (decodePlane c).generated ∧ (decodePlane c).normalized ∧ (decodePlane c).X 0 ∈ Icc 0 fullTurn := by
         have hm_enc : Measurable (fun y : N21_2.EntranceSample => encodePlane (e_of y)) :=
@@ -2310,7 +2314,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           rw [decodePlane_encode hc]; exact ⟨hg, hn, hX⟩
         exact N21_2.ae_map_pred_standard hm_enc hae_Q
       obtain ⟨G_code, hG_code_m, hG_code_ae, hG_code_spec⟩ := OnGood.exists_good hCode_good
-      -- Measurable bad-event indicator `Ind_bad : PlaneCode × PlaneField → ℝ≥0∞` using `N29_2.measurable_selectedBankRead`!
+      -- Measurable bad-event indicator `Ind_bad : PlaneCode × PlaneField → ℝ≥0∞` using `N29_2.measurable_selectedBankRead`.
       let readCode (n : ℕ) (q : PlaneCode × PlaneField) : ℝ :=
         if h : q.1 ∈ G_code then N29_2.selectedBankRead p n (⟨decodePlane q.1, (hG_code_spec q.1 h).1⟩, q.2) else 0
       have hreadCode_m (n : ℕ) : Measurable (readCode n) := by
@@ -2328,7 +2332,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             f_sub (⟨q.1.1, q.2.1⟩, q.1.2)) :=
           hf_sub_m.comp (((measurable_fst.comp measurable_subtype_coe).subtype_mk).prodMk (measurable_snd.comp measurable_subtype_coe))
         exact hcomp.dite measurable_const hG_prod
-      -- Use `B_lim` (Cauchy + `|limUnder| ≥ p.r / 2`), which is Borel and directly equals the set in `hK₀_zero`!
+      -- Use `B_lim` (Cauchy + `|limUnder| ≥ p.r / 2`), which is Borel and directly equals the set in `hK₀_zero`.
       let B_lim : Set (PlaneCode × PlaneField) :=
         {q : PlaneCode × PlaneField | p.r / 2 ≤ |limUnder atTop (fun n => readCode n q)|} ∩
         ⋂ k : ℕ, ⋃ N : ℕ, ⋂ m ≥ N, ⋂ n ≥ N, {q : PlaneCode × PlaneField | |readCode m q - readCode n q| ≤ 1 / ((k : ℝ) + 1)}
@@ -2358,12 +2362,12 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           rw [Metric.cauchySeq_iff] at hc
           obtain ⟨N, hN⟩ := hc (1 / ((k : ℝ) + 1)) (by positivity)
           exact ⟨N, fun m hm n hn => le_of_lt (by simpa [Real.dist_eq] using hN m hm n hn)⟩
-      -- Conditional distribution `ν_ray : Kernel MarkedHistory PlaneCode` of `encodePlane (e_of y)` given `H₀ (e_of y, F y)` under `Q_ent`!
+      -- Conditional distribution `ν_ray : Kernel MarkedHistory PlaneCode` of `encodePlane (e_of y)` given `H₀ (e_of y, F y)` under `Q_ent`.
       let ν_ray : Kernel MarkedHistory PlaneCode :=
         condDistrib (encodePlane ∘ e_of) (fun y => H₀ (e_of y, F y)) Q_ent
       have hG_ν : Given Q_ent (fun y => H₀ (e_of y, F y)) (encodePlane ∘ e_of) ν_ray :=
         given_condDistrib hH₀_Q_m.aemeasurable (measurable_encodePlane.comp he_m).aemeasurable
-      -- For `Q_ent`-a.e. `y`, for `(ν_ray (H₀ (e_of y, F y)))`-a.e. `c`: `c ∈ G_code` and `(decodePlane c).absolute 0 = (e_of y).absolute 0`!
+      -- For `Q_ent`-a.e. `y`, for `(ν_ray (H₀ (e_of y, F y)))`-a.e. `c`: `c ∈ G_code` and `(decodePlane c).absolute 0 = (e_of y).absolute 0`.
       have hν_good' : ∀ᵐ y ∂Q_ent, ∀ᵐ c ∂ν_ray (H₀ (e_of y, F y)),
           c ∈ G_code ∧ (decodePlane c).absolute 0 = (e_of y).absolute 0 := by
         have habs_m : Measurable (fun c : PlaneCode => encodePlane ((decodePlane c).absolute 0)) :=
@@ -2399,7 +2403,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         have hdec : decodePlane (encodePlane ((decodePlane c).absolute 0)) =
             decodePlane (encodePlane ((e_of y).absolute 0)) := congrArg decodePlane hce
         rwa [decodePlane_encode hc_cont, decodePlane_encode habs_cont] at hdec
-      -- Define `Φ_bad : MarkedHistory × PlaneField → ℝ≥0∞` by averaging `B_lim.indicator 1` over `c ~ ν_ray h`!
+      -- Define `Φ_bad : MarkedHistory × PlaneField → ℝ≥0∞` by averaging `B_lim.indicator 1` over `c ~ ν_ray h`.
       let Φ_bad : MarkedHistory × PlaneField → ℝ≥0∞ := fun p =>
         ∫⁻ c, B_lim.indicator (fun _ => (1 : ℝ≥0∞)) (c, p.2) ∂ν_ray p.1
       have hΦ_bad_m : Measurable Φ_bad := by
@@ -2409,7 +2413,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           (measurable_const.indicator hB_lim_m).comp (measurable_snd.prodMk (measurable_snd.comp measurable_fst))
         exact Measurable.lintegral_kernel_prod_right' (κ := ker') harg_m
       -- Key invariance: whenever `r₁.generated`, `r₂.generated`, and `r₁.absolute 0 = r₂.absolute 0`,
-      -- `selectedBankRead p n (⟨r₁, _⟩, g) = selectedBankRead p n (⟨r₂, _⟩, g)`!
+      -- `selectedBankRead p n (⟨r₁, _⟩, g) = selectedBankRead p n (⟨r₂, _⟩, g)`.
       have hread_abs0 : ∀ {r₁ r₂ : PlaneRay} (hg₁ : r₁.generated) (hg₂ : r₂.generated)
           (habs : r₁.absolute 0 = r₂.absolute 0) (g : PlaneField) (n : ℕ),
           N29_2.selectedBankRead p n (⟨r₁, hg₁⟩, g) = N29_2.selectedBankRead p n (⟨r₂, hg₂⟩, g) := by
@@ -2440,7 +2444,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           rw [congrArg Neg.neg hU, congrArg Neg.neg hV, heq_cut]
         exact hstep
       -- Hence for `Q_ent`-a.e. `y` and EVERY `g : PlaneField`:
-      -- `Φ_bad (H₀ (e_of y, F y), g) = if (p.r / 2 ≤ |limUnder ...| ∧ ∃ L, Tendsto ...) then 1 else 0`!
+      -- `Φ_bad (H₀ (e_of y, F y), g) = if (p.r / 2 ≤ |limUnder ...| ∧ ∃ L, Tendsto ...) then 1 else 0`.
       have hΦ_eval : ∀ᵐ y ∂Q_ent, ∀ (hg : (e_of y).generated) (g : PlaneField),
           Φ_bad (H₀ (e_of y, F y), g) =
           ({g' : PlaneField | p.r / 2 ≤ |limUnder atTop (fun n => N29_2.selectedBankRead p n (⟨e_of y, hg⟩, g'))| ∧
@@ -2468,11 +2472,11 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
                 ∃ L : ℝ, Tendsto (fun n => N29_2.selectedBankRead p n (⟨e_of y, hg⟩, g')) atTop (𝓝 L)} := fun hm => h1 (hiff.2 hm)
             rw [indicator_of_notMem h1, indicator_of_notMem h2]
         rw [lintegral_congr_ae hae_c, lintegral_const, measure_univ, mul_one]
-      -- Now restrict `J_full` to `A_supp := {h : MarkedHistory | ∫⁻ g, Φ_bad (h, g) ∂K₀ h = 0}`!
+      -- Now restrict `J_full` to `A_supp := {h : MarkedHistory | ∫⁻ g, Φ_bad (h, g) ∂K₀ h = 0}`.
       let A_zero : Set MarkedHistory := {h : MarkedHistory | (∫⁻ g, Φ_bad (h, g) ∂K₀ h) = 0}
       have hA_zero_m : MeasurableSet A_zero :=
         (Measurable.lintegral_kernel_prod_right' hΦ_bad_m) (measurableSet_singleton 0)
-      -- Show `Q_ent`-a.e. `y` satisfies `H₀ (e_of y, F y) ∈ A_zero`!
+      -- Show `Q_ent`-a.e. `y` satisfies `H₀ (e_of y, F y) ∈ A_zero`.
       have hQ_in_A : ∀ᵐ y ∂Q_ent, H₀ (e_of y, F y) ∈ A_zero := by
         have hK₀_Q : ∀ᵐ y ∂Q_ent, ∀ (hg : (e_of y).generated), (e_of y).normalized → (e_of y).X 0 ∈ Icc 0 fullTurn →
             K₀ (H₀ (e_of y, F y))
@@ -2487,11 +2491,11 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
               (fun _ => (1 : ℝ≥0∞)) := funext fun g => hΦy hg g
         rw [heq_fn, lintegral_eq_zero_iff' (by
           rw [← heq_fn]; exact (hΦ_bad_m.comp (measurable_const.prodMk measurable_id)).aemeasurable)]
-        -- Since `K₀ (H₀ (e_of y, F y))` assigns measure `0` to the indicator set, the indicator is `0` a.e.!
+        -- Since `K₀ (H₀ (e_of y, F y))` assigns measure `0` to the indicator set, the indicator is `0` a.e..
         have h0 := hK0y hg hnorm hX0
         filter_upwards [compl_mem_ae_iff.2 h0] with g hg'
         exact indicator_of_notMem hg' _
-      -- By `Given J_full H₀ Prod.snd K₀` (`hGK₀`), `∫⁻ x in H₀ ⁻¹' A_zero, Φ_bad (H₀ x, x.2) ∂J_full = 0`!
+      -- By `Given J_full H₀ Prod.snd K₀` (`hGK₀`), `∫⁻ x in H₀ ⁻¹' A_zero, Φ_bad (H₀ x, x.2) ∂J_full = 0`.
       have hJ_int0 : (∫⁻ x in H₀ ⁻¹' A_zero, Φ_bad (H₀ x, x.2) ∂J_full) = 0 := by
         have hJ_sf : SigmaFinite (J_full.map H₀) := by
           have hpos_r : ENNReal.ofReal p.r ≠ 0 := ENNReal.ofReal_ne_zero_iff.2 hr
@@ -2614,7 +2618,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         exact (ae_restrict_iff'₀ (hGK₀.1.nullMeasurableSet_preimage hA_zero_m)).1 h0
       have hQ_Φ0 : ∀ᵐ y ∂Q_ent, H₀ (e_of y, F y) ∈ A_zero → Φ_bad (H₀ (e_of y, F y), F y) = 0 :=
         ae_of_ae_map (he_m.prodMk hF_m).aemeasurable (hS_ac.ae_le hJ_ae0)
-      -- Combine with `hex_j` (`∃ j : ℤ, ((e_of y).addIndex j).aligned p (F y)`)!
+      -- Combine with `hex_j` (`∃ j : ℤ, ((e_of y).addIndex j).aligned p (F y)`).
       filter_upwards [hex_j, hQ_gen, hΦ_eval, hQ_in_A, hQ_Φ0] with y ⟨j, hj⟩ ⟨hg, _, _⟩ hΦy hAy hΦ0
       have hlim_j : Tendsto (fun n => N29_2.selectedBankRead p n (⟨e_of y, hg⟩, F y)) atTop (𝓝 ((j : ℝ) * p.r)) :=
         N29_2.selectedBankRead_limit_of_aligned hp (⟨e_of y, hg⟩, F y) j hj
@@ -2634,7 +2638,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       subst hj0
       have hzero_add : (e_of y).addIndex 0 = e_of y := by cases e_of y; simp [PlaneRay.addIndex]
       rwa [hzero_add] at hj
-    -- 4. Build `J_exit` from `(Q_ent, F)` using `absolute_exit_law_of_stop`, and apply `condIndep_of_given_same_restrict` on `S_FD`!
+    -- 4. Build `J_exit` from `(Q_ent, F)` using `absolute_exit_law_of_stop`, and apply `condIndep_of_given_same_restrict` on `S_FD`.
     let R_abs := Prod.fst ∘ I_abs
     let G_abs := Prod.snd ∘ I_abs
     have hR_m : Measurable R_abs := measurable_fst.comp hI_m
@@ -2706,7 +2710,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             Represents (M (markedObservation τ x)) (x.1.outside (τ x.1)) (x.1.mean p (τ x.1)) := by
           rw [hJ_full_eq]; exact hRep
         exact ae_of_ae_map hI_m.aemeasurable hRp'
-    -- Apply `hExit_law` at `τ := fun e => e.exitTime W`!
+    -- Apply `hExit_law` at `τ := fun e => e.exitTime W`.
     have hJ_cont : ∀ᵐ z ∂J_exit, z.1 ∈ N20_0.planeCont := by
       have hMap : AEMeasurable (fun x => ((R_abs x).exitRay W, G_abs x)) S_cnt :=
         (aemeasurable_exitRay hR_m hc_S W).prodMk hG_m.aemeasurable
@@ -2719,7 +2723,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         (aemeasurable_exitRay hR_m hc_S W).prodMk hG_m.aemeasurable
       haveI := hExit_law.1
       have hGeom_fst : ∀ᵐ e ∂(J_exit.map Prod.fst), e ∈ N20_0.planeCont ∧ e.stoppedAt W := by
-        -- Pull back from `J_exit` via `S_cnt` (Standard Borel!)
+        -- Pull back from `J_exit` via `S_cnt` (Standard Borel.)
         have hcont_S : ∀ᵐ x ∂S_cnt, (R_abs x).exitRay W ∈ N20_0.planeCont := by
           filter_upwards [hc_S] with x hcx
           exact ⟨⟨hcx.1.1.comp (continuous_const.min continuous_id), hcx.1.2.comp (continuous_const.min continuous_id)⟩,
@@ -2746,7 +2750,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         (stopped_trace_subset_closure hW_exit.1 hstop hadm le_rfl).trans subset_union_left
       exact (hPlaneGlue hadm hTK hbanks hrep hch).2
     have hW₀_glue : Given ((P₀.prod volume).map (model 1 h_norm)) (restrictDist G.A) id (G.planeGlue Lw) := by
-      -- Extract from any point of `hExit_law` (since `J_exit ≠ 0` because `S_cnt ≠ 0`!)
+      -- Extract from any point of `hExit_law` (since `J_exit ≠ 0` because `S_cnt ≠ 0`.)
       have hne_J : J_exit ≠ 0 := by
         intro h0
         have hmap0 : J_exit.map Prod.snd = 0 := by rw [h0, Measure.map_zero]
@@ -2755,7 +2759,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             (aemeasurable_exitRay hR_m hc_S W).prodMk hG_m.aemeasurable
           rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable hMap]; exact hMarg_S
         have h1 := hmap0.symm.trans hmarg
-        -- `(P₀.prod volume).map (model 1 h_norm) ≠ 0` since `volume (Icc 0 1) = 1 > 0`!
+        -- `(P₀.prod volume).map (model 1 h_norm) ≠ 0` since `volume (Icc 0 1) = 1 > 0`.
         have hne_prod : (P₀.prod (volume : Measure ℝ)) univ ≠ 0 := by
           rw [← univ_prod_univ, Measure.prod_prod, Real.volume_univ, measure_univ]; simp
         exact hne_prod (by
@@ -2772,7 +2776,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         exact hne_J (Measure.measure_univ_eq_zero.1 h0)
       exact hex.choose_spec
     have hCI_FD := condIndep_of_given_same_restrict (measurable_restrictDist G.A) hGK_ex hKQ_ex hS_FD_m
-    -- 5. Identify `J_exit.restrict {z | restrictDist G.A z.2 ∈ S_FD} = ENNReal.ofReal p.r • P.map (E_W, H_O ∘ h')`!
+    -- 5. Identify `J_exit.restrict {z | restrictDist G.A z.2 ∈ S_FD} = ENNReal.ofReal p.r • P.map (E_W, H_O ∘ h')`.
     let H_O : PlaneField → PlaneField := fun T => moveField ⊤ z₀ c (shift T ((K_O T : ℝ) * p.r))
     have hKO_m : Measurable K_O :=
       (((measurable_distOn_apply φ₀).comp (N25_2.measurable_restrictField le_top)).div_const p.r).floor.neg
@@ -2784,7 +2788,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           exact (measurable_distOn_apply φ).add
             ((((measurable_of_countable (fun k : ℤ => (k : ℝ))).comp hKO_m).mul_const p.r).mul_const _)
       exact (measurable_moveField z₀ c hm1).comp hsh_m
-    -- Check `H_O T φ_O ∈ Ico c (c + p.r)` for EVERY `T : PlaneField`!
+    -- Check `H_O T φ_O ∈ Ico c (c + p.r)` for EVERY `T : PlaneField`.
     have hHO_eval : ∀ T : PlaneField, H_O T φ_O = T (testIncl O ⊤ φ₀) + (K_O T : ℝ) * p.r + c := fun T => by
       dsimp only [H_O, moveField]
       obtain ⟨P_tr, hPs, hPe, _, hPj⟩ := N4_6FieldCompose.pullAdd_rule (U := ⊤)
@@ -2819,7 +2823,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       have h4 : x < ((⌊x / p.r⌋ : ℝ) + 1) * p.r := (div_lt_iff₀ hr).1 h2
       push_cast
       constructor <;> linarith
-    -- Fundamental-domain section `Φ_FD : WPField p.r → PlaneField`: the UNIQUE representative in `S_FD`!
+    -- Fundamental-domain section `Φ_FD : WPField p.r → PlaneField`: the UNIQUE representative in `S_FD`.
     let k_FD (T : PlaneField) : ℤ := -⌊(T φ_O - c) / p.r⌋
     have hk_FD_m : Measurable k_FD :=
       (((measurable_distOn_apply φ_O).sub_const c).div_const p.r).floor.neg
@@ -2852,8 +2856,8 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       obtain ⟨m, hm⟩ := N25_2Pin.reduce_eq_iff.1 hred
       have hm_eq : m = k_FD (reduceField p.r T).rep := (hFD_unique _ m).1 (hm ▸ hT)
       dsimp only [Φ_FD]; rw [← hm_eq, ← hm]
-    -- Show `J_exit.restrict {z | restrictDist G.A z.2 ∈ S_FD} = ENNReal.ofReal p.r • P.map (E_W, H_O ∘ h')`!
-    -- Both sides equal `ENNReal.ofReal p.r • (entrance p).map Ψ_ent` where `Ψ_ent (e, q) = ((e.addIndex (J_sel (e, Φ_FD q))).exitRay W, Φ_FD q)`!
+    -- Show `J_exit.restrict {z | restrictDist G.A z.2 ∈ S_FD} = ENNReal.ofReal p.r • P.map (E_W, H_O ∘ h')`.
+    -- Both sides equal `ENNReal.ofReal p.r • (entrance p).map Ψ_ent` where `Ψ_ent (e, q) = ((e.addIndex (J_sel (e, Φ_FD q))).exitRay W, Φ_FD q)`.
     obtain ⟨J_sel, hJ_sel_m, hJ_sel_eq⟩ := N29_2.exists_measurable_alignedIndex_on_generated hp
     have hent_gen : ∀ᵐ q ∂entrance p, q.1.generated ∧ q.1 ∈ N20_0.planeCont := by
       have hX_ent : ∀ᵐ q ∂entrance p, Continuous q.1.X :=
@@ -2887,7 +2891,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           funext fun q => congrArg (fun r : PlaneRay => r.exitRay W) (by unfold N20_0.planeContinuous; rw [if_pos (hcont_add q)] : N20_0.planeContinuous (q.1.1.addIndex (jSub q)) = q.1.1.addIndex (jSub q)).symm
         exact heq ▸ h1
       exact (hex_m.prodMk (hΦ_FD_m.comp (measurable_snd.comp measurable_subtype_coe))).dite measurable_const hG_ent_m
-    -- Part 5a: `J_exit.restrict {z | restrictDist G.A z.2 ∈ S_FD} = ENNReal.ofReal p.r • (entrance p).map Ψ_ent`!
+    -- Part 5a: `J_exit.restrict {z | restrictDist G.A z.2 ∈ S_FD} = ENNReal.ofReal p.r • (entrance p).map Ψ_ent`.
     have hJ_FD_eq : J_exit.restrict {z : PlaneRay × PlaneField | restrictDist G.A z.2 ∈ S_FD} =
         ENNReal.ofReal p.r • (entrance p).map Ψ_ent := by
       have hS_set : MeasurableSet {z : PlaneRay × PlaneField | restrictDist G.A z.2 ∈ S_FD} :=
@@ -2901,7 +2905,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply hΨ_ent_m hB, ← hJoin,
           Measure.map_apply (measurable_entranceJoin p) (hΨ_ent_m hB)]
       rw [hRHS_eq, Measure.smul_apply, smul_eq_mul]
-      -- Evaluate `S_cnt` on `preimage (B ∩ S_FD)`: for each `y`, ONLY `k = k_FD (F y)` hits `S_FD`!
+      -- Evaluate `S_cnt` on `preimage (B ∩ S_FD)`: for each `y`, ONLY `k = k_FD (F y)` hits `S_FD`.
       congr 1
       have hpre_eq : (fun x : N21_2.EntranceSample × ℤ => ((R_abs x).exitRay W, G_abs x)) ⁻¹'
           (B ∩ {z | restrictDist G.A z.2 ∈ S_FD}) =
@@ -2919,7 +2923,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       rw [hpre_eq, Measure.prod_apply (by
         rw [← hpre_eq]
         exact ((measurable_exitRay_version W).comp (measurable_fst.comp hI_m) |> fun hm => by
-          -- Even simpler: `((R_abs x).exitRay W, G_abs x)` is actually `Measurable` because `R_abs x ∈ planeCont` for ALL `x`!
+          -- `((R_abs x).exitRay W, G_abs x)` is `Measurable` because `R_abs x ∈ planeCont` for ALL `x`.
           have hR_all : ∀ x, R_abs x ∈ N20_0.planeCont := fun x => liftRay_cont (decodePlane_cont (x.1.1 0).1) _
           have hEx_m : Measurable (fun x => (R_abs x).exitRay W) := by
             have heq_f : (fun x => (R_abs x).exitRay W) = (fun e => (N20_0.planeContinuous e).exitRay W) ∘ R_abs :=
@@ -2946,7 +2950,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       change ∫⁻ y, (Measure.count : Measure ℤ) {k : ℤ | k = k_FD (F y) ∧
           (((entranceJoin p y).1.addIndex (k_FD (F y))).exitRay W, shift (F y) ((k_FD (F y) : ℝ) * p.r)) ∈ B} ∂Q_ent = _
       rw [lintegral_congr hsec]
-      -- Show for `Q_ent`-a.e. `y`, `(((e y).addIndex (k_FD (F y))).exitRay W, shift (F y) (k_FD (F y) * p.r)) = Ψ_ent (entranceJoin p y)`!
+      -- Show for `Q_ent`-a.e. `y`, `(((e y).addIndex (k_FD (F y))).exitRay W, shift (F y) (k_FD (F y) * p.r)) = Ψ_ent (entranceJoin p y)`.
       have hQ_match : ∀ᵐ y ∂Q_ent,
           (((entranceJoin p y).1.addIndex (k_FD (F y))).exitRay W, shift (F y) ((k_FD (F y) : ℝ) * p.r)) =
           Ψ_ent (entranceJoin p y) := by
@@ -2985,7 +2989,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         · rw [indicator_of_notMem (show y ∉ {y' | (((entranceJoin p y').1.addIndex (k_FD (F y'))).exitRay W,
               shift (F y') ((k_FD (F y') : ℝ) * p.r)) ∈ B} from fun h2 => h1 (hiff.1 h2)), indicator_of_notMem h1]
       rw [lintegral_congr_ae hAE_ind, lintegral_indicator_const ((measurable_entranceJoin p) (hΨ_ent_m hB)), one_mul]
-    -- Part 5b: `P.map (fun x => (Ray.stop ⊤ W (Ray.addIndex (γ x) (K_O (h' x))), H_O (h' x))) = (entrance p).map Ψ_ent`!
+    -- Part 5b: `P.map (fun x => (Ray.stop ⊤ W (Ray.addIndex (γ x) (K_O (h' x))), H_O (h' x))) = (entrance p).map Ψ_ent`.
     have hP_ent_eq : P.map (fun x => (Ray.stop ⊤ W (Ray.addIndex (γ x) (K_O (h' x))), H_O (h' x))) =
         (entrance p).map Ψ_ent := by
       have hSi := hSample
@@ -3003,7 +3007,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           Ψ_ent ∘ fun x => (e_P x, reduceField p.r (H_raw x)) := by
         filter_upwards [hP_G, halign_P, hh.1.ae_eq_mk] with x hxG ⟨i, hal, hγx⟩ hhx
         have hHO_shift : H_O (h' x) = shift (H_raw x) ((K_O (h' x) : ℝ) * p.r) := by
-          -- `moveField ⊤ z₀ c (shift T a) = shift (moveField ⊤ z₀ c T) a`!
+          -- `moveField ⊤ z₀ c (shift T a) = shift (moveField ⊤ z₀ c T) a`.
           dsimp only [H_O, H_raw, moveField]
           obtain ⟨P_tr, _, hPe, hPi, _⟩ := N4_6FieldCompose.pullAdd_rule (U := ⊤)
             (differentiableOn_id.add (differentiableOn_const z₀))
@@ -3026,7 +3030,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           rw [hΦ_eq, hHO_shift]; exact aligned_add_int hf hal' (K_O (h' x))
         have hj_eq : J_sel (⟨e_P x, (hG_ent_spec _ hxG).1⟩, Φ_FD (reduceField p.r (H_raw x))) = i + K_O (h' x) :=
           hJ_sel_eq _ (i + K_O (h' x)) hal_shift
-        -- And `Ray.stop ⊤ W (Ray.addIndex (γ x) (K_O (h' x))) = ((e_P x).addIndex (i + K_O (h' x))).exitRay W`!
+        -- And `Ray.stop ⊤ W (Ray.addIndex (γ x) (K_O (h' x))) = ((e_P x).addIndex (i + K_O (h' x))).exitRay W`.
         have hstop_eq : Ray.stop ⊤ W (Ray.addIndex (γ x) (K_O (h' x))) =
             ((e_P x).addIndex (i + K_O (h' x))).exitRay W := by
           have hExhTop : Exhausts ⊤ (exhauster ⊤) :=
@@ -3080,13 +3084,13 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
         dsimp only [Function.comp_apply, Ψ_ent]
         rw [dif_pos hxG, hj_eq, hΦ_eq, hstop_eq]
       rw [Measure.map_congr hP_match, ← AEMeasurable.map_map_of_aemeasurable hΨ_ent_m.aemeasurable heP_law'.1, heP_law'.2]
-    -- 6. Combine `hCI_FD` + `hJ_FD_eq` + `hP_ent_eq`, pull back from `H_O ∘ h'` to `h'`, and coarsen via `condIndep_of_factor`!
+    -- 6. Combine `hCI_FD` + `hJ_FD_eq` + `hP_ent_eq`, pull back from `H_O ∘ h'` to `h'`, and coarsen via `condIndep_of_factor`.
     let E_W : Ω → PlaneRay := fun x => Ray.stop ⊤ W (Ray.addIndex (γ x) (K_O (h' x)))
     have hEW_HO_m : AEMeasurable (fun x => (E_W x, H_O (h' x))) P := by
       have hSi := hSample
       simp only [RaySample, ↓reduceIte] at hSi
       obtain ⟨_, _, e_P, heP_law, halign_P⟩ := hSi
-      -- From `hP_ent_eq`, `(E_W, H_O ∘ h') =ᵐ[P] Ψ_ent ∘ (e_P, reduceField p.r ∘ H_raw)`!
+      -- From `hP_ent_eq`, `(E_W, H_O ∘ h') =ᵐ[P] Ψ_ent ∘ (e_P, reduceField p.r ∘ H_raw)`.
       let H_raw : Ω → PlaneField := fun x => moveField ⊤ z₀ c (h' x)
       have hraw_eq : (fun x => (e_P x, reduceField p.r (moveField ⊤ z₀ c (h x)))) =ᵐ[P]
           fun x => (e_P x, reduceField p.r (H_raw x)) := by
@@ -3094,7 +3098,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       have heP_law' : HasLawOn P (fun x => (e_P x, reduceField p.r (H_raw x))) (entrance p) :=
         ⟨heP_law.1.congr hraw_eq, (Measure.map_congr hraw_eq.symm).trans heP_law.2⟩
       -- Note `hP_match` showed `(E_W, H_O ∘ h') =ᵐ[P] Ψ_ent ∘ (e_P, reduceField p.r ∘ H_raw)`:
-      -- actually `Ray.stop ⊤ W` is measurable on `Ray`! Wait: `E_W` is measurable via `hP_ent_eq`!
+      -- `Ray.stop ⊤ W` is measurable on `Ray`. `E_W` is measurable via `hP_ent_eq`.
       have hP_G : ∀ᵐ x ∂P, (e_P x, reduceField p.r (H_raw x)) ∈ G_ent :=
         ae_of_ae_map heP_law'.1 (heP_law'.2.symm ▸ hG_ent_ae)
       refine (hΨ_ent_m.comp_aemeasurable heP_law'.1).congr ?_
@@ -3171,13 +3175,13 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       dsimp only [Function.comp_apply, Ψ_ent]
       rw [dif_pos hxG, hj_eq, hΦ_eq, hstop_eq]
     have hEW_m : AEMeasurable E_W P := measurable_fst.comp_aemeasurable hEW_HO_m
-    -- From `hCI_FD` (on `markedObservation (exitTime W)` = `(e.exitTime W, e)` for `J_exit`-a.e. `z`!)
-    -- get `CondIndepGivenKernel P E_W (H_O ∘ h') (restrictDist G.A) (G.planeGlue Lw)`!
+    -- From `hCI_FD` (on `markedObservation (exitTime W)` = `(e.exitTime W, e)` for `J_exit`-a.e. `z`.)
+    -- get `CondIndepGivenKernel P E_W (H_O ∘ h') (restrictDist G.A) (G.planeGlue Lw)`.
     have hCI_HO : CondIndepGivenKernel P E_W (H_O ∘ h') (restrictDist G.A) (G.planeGlue Lw) := by
       intro f g hf hg
       have hpos_r : ENNReal.ofReal p.r ≠ 0 := ENNReal.ofReal_ne_zero_iff.2 hr
       have hnt_r : ENNReal.ofReal p.r ≠ ∞ := ENNReal.ofReal_ne_top
-      -- Note `f (z.1) = (f ∘ Prod.snd) (markedObservation (exitTime W) z)` for `J_exit`-a.e. `z`!
+      -- Note `f (z.1) = (f ∘ Prod.snd) (markedObservation (exitTime W) z)` for `J_exit`-a.e. `z`.
       have hobs_snd : ∀ᵐ z ∂J_exit, (markedObservation (fun e => e.exitTime W) z).2 = z.1 := by
         filter_upwards [hExit_law.2.1] with z ⟨hstop, _, _⟩
         exact hstop.2.2
@@ -3200,7 +3204,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
             ((Measurable.lintegral_kernel_prod_right' (hg.comp measurable_snd)).comp
               ((measurable_restrictDist G.A).comp measurable_snd))).aemeasurable hEW_HO_m] at hCI_app
       exact (ENNReal.mul_right_inj hpos_r hnt_r).1 hCI_app
-    -- Recover `h' x = back (H_O (h' x))` a.s. where `back T := (Gauge.turns p.r).pin (moveField ⊤ (-z₀) (-c) T)`!
+    -- Recover `h' x = back (H_O (h' x))` a.s. where `back T := (Gauge.turns p.r).pin (moveField ⊤ (-z₀) (-c) T)`.
     let back : PlaneField → PlaneField := fun T => (Gauge.turns p.r).pin (moveField ⊤ (-z₀) (-c) T)
     have hback_m : Measurable back :=
       (N25_2Pin.measurable_pin_turns (V := ⊤) Set.univ_nonempty hr).comp (measurable_moveField (-z₀) (-c) (fun _ _ => trivial))
@@ -3233,7 +3237,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           ((-(⌊h' x (unitTest ⊤) / p.r⌋) : ℤ) : ℝ) * p.r := by push_cast; ring
       rw [hcancel]
       simpa [N25_2Pin.pin_turns (V := ⊤) Set.univ_nonempty hr, N25_2Pin.canon] using hpx
-    -- Push `hCI_HO` along `back` and factor `L₁ := restrictDist G.A ∘ H_O` through `L = (Gauge.turns p.r).localize O`!
+    -- Push `hCI_HO` along `back` and factor `L₁ := restrictDist G.A ∘ H_O` through `L = (Gauge.turns p.r).localize O`.
     let L₁ : PlaneField → Fld G.A := fun T => restrictDist G.A (H_O T)
     have hL₁_m : Measurable L₁ := (measurable_restrictDist G.A).comp hHO_m
     let Q₁ : Kernel (Fld G.A) PlaneField := (G.planeGlue Lw).map back
@@ -3247,7 +3251,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
       rw [lintegral_congr_ae h1]
       simp_rw [h2]
       exact hCI_HO f (g ∘ back) hf (hg.comp hback_m)
-    -- `Given P (L₁ ∘ h') h' Q₁`: follows from `hW₀_glue` restricted to `S_FD` + `back`!
+    -- `Given P (L₁ ∘ h') h' Q₁`: follows from `hW₀_glue` restricted to `S_FD` + `back`.
     have hG₁ : Given P (L₁ ∘ h') h' Q₁ := by
       have hHO_law : ENNReal.ofReal p.r • P.map (H_O ∘ h') =
           ((P₀.prod volume).map (model 1 h_norm)).restrict {T : PlaneField | restrictDist G.A T ∈ S_FD} := by
@@ -3316,7 +3320,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
           (hHO_m.comp hh.1.measurable_mk)
       rw [hres_eq, ← hHO_law, Measure.restrict_smul, lintegral_smul_measure, hmapL]
       rfl
-    -- Factor `L₁ T = π (L T)` where `π := moveField G.A z₀ c : Fld O → Fld G.A`!
+    -- Factor `L₁ T = π (L T)` where `π := moveField G.A z₀ c : Fld O → Fld G.A`.
     have hGA_O : MapsTo (fun w : ℂ => w + z₀) (points G.A) (points O) := fun w hw => by
       have hwO' : w ∈ points O' := G.AO.2 (subset_closure hw)
       have hwOz : w ∈ points (around O z₀) := hwO'.1
@@ -3325,7 +3329,7 @@ theorem condIndep_single_plane {Ω : Type} [MeasurableSpace Ω]
     let pr : Fld O → Fld G.A := moveField G.A z₀ c
     have hpr_m : Measurable pr := measurable_moveField z₀ c hGA_O
     have hfac : ∀ T : PlaneField, pr (L T) = L₁ T := fun T => by
-      -- Notice `L T = (Gauge.turns p.r).pin (restrictField O T) = shift (restrictField O T) (K_O T * p.r)`!
+      -- Notice `L T = (Gauge.turns p.r).pin (restrictField O T) = shift (restrictField O T) (K_O T * p.r)`.
       have hL_eq : L T = restrictField O (shift T ((K_O T : ℝ) * p.r)) := by
         refine N25_2Pin.fld_ext fun φ => ?_
         have hres_φ : (restrictField O T) φ = T (testIncl O ⊤ φ) := by
