@@ -7,6 +7,7 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
+
 def scDomain (U : Window) :=
   ∃ f, IsUniformization f disc (onSphere U)
 
