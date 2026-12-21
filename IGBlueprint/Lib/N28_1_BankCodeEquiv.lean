@@ -1,7 +1,6 @@
 import IGBlueprint.Lib.N28_1_BankTests
 import IGBlueprint.Lib.N28_1_BankMirror
 import IGBlueprint.Lib.N28_1_NoLaunchReturn
-import IGBlueprint.Lib.N74_1Access
 
 /-! Exact equivalence of the countable bank tests and the geometric
 bank conclusion on generated paths with no return to the launch. -/
@@ -13,6 +12,29 @@ open scoped NNReal Real
 
 namespace IGBlueprint.Lib.N28_1BankCodeEquiv
 open N23_1 N28_1BankTests N28_1BankOutcome N28_1BankState N28_1TipCode N28_1InvRead
+
+/-- A full turn does not move a circle point. -/
+private theorem cis_add_turns (x : ℝ) (k : ℤ) : cis (x + k • (2 * π)) = cis x := by
+  rw [cis, cis, zsmul_eq_mul]
+  push_cast
+  rw [add_mul, Complex.exp_add,
+    show (k : ℂ) * (2 * π) * Complex.I = k * (2 * π * Complex.I) by ring,
+    Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
+/-- Every circle point other than `cis α` is `cis s` for one `s` in the next open turn. -/
+private theorem cis_in_next_turn (α : ℝ) {w : ℂ} (hw : ‖w‖ = 1) (hne : w ≠ cis α) :
+    ∃ s ∈ Ioo α (α + 2 * π), cis s = w := by
+  set s := toIcoMod Real.two_pi_pos α (Complex.arg w)
+  have hs := toIcoMod_mem_Ico Real.two_pi_pos α (Complex.arg w)
+  have hsw : cis s = w := by
+    have h := toIcoMod_add_toIcoDiv_zsmul Real.two_pi_pos α (Complex.arg w)
+    have ha : cis (Complex.arg w) = w := by
+      rw [cis]
+      have h1 := Complex.norm_mul_exp_arg_mul_I w
+      rwa [hw, Complex.ofReal_one, one_mul] at h1
+    rw [← cis_add_turns s (toIcoDiv Real.two_pi_pos α (Complex.arg w)), h, ha]
+  refine ⟨s, ⟨lt_of_le_of_ne hs.1 fun h => hne ?_, hs.2⟩, hsw⟩
+  rw [← hsw, h]
 
 /-- Interior angles are unique in one oriented turn of the circle. -/
 theorem anglePt_injOn (e : Side) (W : Angle) : InjOn (anglePt e W) (Ioo 0 (2*π)) := by
@@ -38,14 +60,14 @@ theorem anglePt_exists (e : Side) (W : Angle) {z : ℂ} (hz : z∈circle) (hne :
     ∃ u∈Ioo 0 (2*π),anglePt e W u=z := by
   cases e with
   | right =>
-    obtain ⟨u,hu,he⟩ := N74_1Access.exists_cis_Ioo' (W 0) (mem_sphere_zero_iff_norm.1 hz) hne
+    obtain ⟨u,hu,he⟩ := cis_in_next_turn (W 0) (mem_sphere_zero_iff_norm.1 hz) hne
     refine ⟨u-W 0,⟨by linarith [hu.1],by linarith [hu.2]⟩,?_⟩
     change cis (W 0+Side.right.sign*(u-W 0))=z
     rw [show W 0+Side.right.sign*(u-W 0)=u by simp [Side.sign]]
     exact he
   | left =>
     have hne' : z≠cis (W 0-2*π) := by rwa [show W 0-2*π=W 0-2*π*(1:ℤ) by norm_num,N21_1.cis_sub_int]
-    obtain ⟨u,hu,he⟩ := N74_1Access.exists_cis_Ioo' (W 0-2*π) (mem_sphere_zero_iff_norm.1 hz) hne'
+    obtain ⟨u,hu,he⟩ := cis_in_next_turn (W 0-2*π) (mem_sphere_zero_iff_norm.1 hz) hne'
     refine ⟨W 0-u,⟨by linarith [hu.2],by linarith [hu.1]⟩,?_⟩
     change cis (W 0+Side.left.sign*(W 0-u))=z
     rw [show W 0+Side.left.sign*(W 0-u)=u by simp [Side.sign]]
@@ -145,7 +167,7 @@ theorem outcome_of_bankCode {W : Angle} {T : ℝ≥0} {e : Side} (hW : Continuou
       have hδ : 2*π-v∈Ioc (0:ℝ) (ε:ℝ) := ⟨by linarith [hv.2],by linarith⟩
       have he : anglePt e W (-(2*π-v))=anglePt e W v := by
         cases e <;> simp only [anglePt,Side.sign,neg_mul,one_mul]
-        · rw [show W 0+ -(-(2*π-v))=W 0-v+2*π by ring,N74_1Full.cis_add_two_pi]
+        · rw [show W 0+ -(-(2*π-v))=W 0-v+2*π by ring,show ∀ x : ℝ,cis (x+2*π)=cis x from fun x=>by simpa using cis_add_turns x 1]
           congr 1
         · rw [show W 0+ -(2*π-v)=W 0+v-2*π*(1:ℤ) by push_cast;ring,N21_1.cis_sub_int]
       exact hAvoidAll _ hδ ⟨u,⟨hu.1.1.le,hu.1.2⟩,hve.symm.trans he.symm⟩
