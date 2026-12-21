@@ -19,13 +19,13 @@ open IGBlueprint IGBlueprint.Lib N20_0 N21_2 N21_3 N25_2
 /-- Transfer a genuine absolute plane compact-exit intensity to the
 proper field law. All marked conditional Gaussian prescriptions
 are preserved by the exact seam weight and exterior resampling. -/
-theorem forward_absolute_exit_graph {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+theorem forward_absolute_exit_graph_ac {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
     {p : Seed} {U V O : Window} {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U)
     (G : ExitSeamSetup U O (closure (points V)))
     {S : Measure (PlaneRay×PlaneField)} (hS : AbsoluteExitLaw p V S)
     (hField : S.map Prod.snd=(P.prod volume).map (model 1 h)) :
-    ∃ J : Measure (ExitPair U),ExitPrescription p m V J ∧
+    ∃ J : Measure (ExitPair U),ExitPrescription p m V J ∧ J.map Prod.fst ≪ S.map Prod.fst ∧
       (Recovers S (fun x=>reduceField p.r (restrictDist G.A x.2)) (fun x=>x.1.exitPath V) →
         Recovers J (fun x=>reduceField p.r (restrictDist G.A x.2)) (fun x=>x.1.exitPath V)) := by
   haveI : SigmaFinite S := hS.1
@@ -140,7 +140,8 @@ theorem forward_absolute_exit_graph {Ω : Type} [MeasurableSpace Ω] {P : Measur
   have hJgeo : ∀ᵐ x∂J,x.1.stoppedAt V ∧ x.1.admissibleTo (x.1.exitTime V) ∧
       (p.ρ=0→x.1.passiveTo (x.1.exitTime V)) :=
     ae_map_continuous_pair_sigmaFinite hIm.aemeasurable hIc (hLift hS.2.1)
-  refine ⟨J,?_,?_⟩
+  have hJRayAC : J.map Prod.fst≪S.map Prod.fst := by rw [←hBRay,hJRay];exact hTac.map hR
+  refine ⟨J,?_,hJRayAC,?_⟩
   · refine ⟨?_,hJgeo,?_⟩
     · have hm : LocallyIntegrableOn m (points U) := (continuousOn_of_harmonic hU.2.2.2.2).locallyIntegrableOn U.isOpen.measurableSet
       apply (gff_iff hm).2
@@ -211,6 +212,18 @@ theorem forward_absolute_exit_graph {Ω : Type} [MeasurableSpace Ω] {P : Measur
     change g (reduceField p.r (restrictDist G.A z.2))=(R z.1).exitPath V
     rw [hz]
     exact hg
+
+theorem forward_absolute_exit_graph {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {h : Ω→PlaneField} (hh : IsNormalizedWPGFF h P)
+    {p : Seed} {U V O : Window} {m : ℂ→ℝ} (hU : properData U m) (hV : exitWindow V U)
+    (G : ExitSeamSetup U O (closure (points V)))
+    {S : Measure (PlaneRay×PlaneField)} (hS : AbsoluteExitLaw p V S)
+    (hField : S.map Prod.snd=(P.prod volume).map (model 1 h)) :
+    ∃ J : Measure (ExitPair U),ExitPrescription p m V J ∧
+      (Recovers S (fun x=>reduceField p.r (restrictDist G.A x.2)) (fun x=>x.1.exitPath V) →
+        Recovers J (fun x=>reduceField p.r (restrictDist G.A x.2)) (fun x=>x.1.exitPath V)) := by
+  obtain ⟨J,hJ,_,hGraph⟩ := forward_absolute_exit_graph_ac hh hU hV G hS hField
+  exact ⟨J,hJ,hGraph⟩
 
 /-- Transfer a genuine absolute plane compact-exit intensity to the
 proper field law. All marked conditional Gaussian prescriptions
