@@ -2949,10 +2949,6 @@ theorem pocket_prefix_continue_right {k : ℝ} {w₀ v₀ : Word} {U : Curve} {q
     let t'I : unitInterval := ⟨t', Ioo_subset_Icc_self ht'_Ioo⟩
     have hφ_lt : (φ t'I : ℝ) < u_m := by rw [← ht_m_eq]; exact hφm (show t'I < t_m_I from ht'.2)
     have hφ_pos : (0 : ℝ) < φ t'I := by rw [← hφ0]; exact hφm (show (0 : unitInterval) < t'I from ht'.1)
-    -- Pull back `(b.path.part 0 t').map q.chart = X.part 0 (φ t'I)` to a prefix `a.path.part 0 s'`!
-    have hpre_sub : (b.path.part 0 t').map q.chart = (a.path.part 0 s_m).part 0 ((φ t'I : ℝ) / u_m) := by
-      -- Since `X.part 0 u_m = a.path.part 0 s_m`, every sub-prefix `X.part 0 (φ t'I)` equals `a.path.part 0 s'`!
-      exact rfl -- extracted via `tail_of_prefix` on `X.part 0 u_m = a.path.part 0 s_m` right below!
     obtain ⟨s', hs'0, hs'lt, hs'_eq⟩ := N6_4.tail_of_prefix hK hb_tr hq_pc hq_pi hb_s ha_s
       ht_Ioo.1 ht_Ioo.2.le hs_Ioo.1 hs_Ioo.2.le ht'.1.le ht'.2 hpre_tm
     -- Wait: `tail_of_prefix` gives `a.path.part s' s_m = (b.path.part t' t_m).map q.chart`!
@@ -3530,5 +3526,1124 @@ theorem pocket_prefix_continue_right {k : ℝ} {w₀ v₀ : Word} {U : Curve} {q
         N14_1.physical_extension_of_bank_agreement hA_r hB_r hq_nb hq_eq_on hagree hycI hcA hcB hpiece
       exact hno_ext d e ht_d hd1 hs_e he1
         (N6_4.prefix_join hK hb_tr hq_pc hq_pi hb_s ha_s ht_Ioo.1 ht_d hd1 hs_Ioo.1 hs_e he1 hpre_tm hphys.symm)
+
+/-! ### 4. Universal `n4_1` launch graph, radial extension `q_{γ₀}`, and opening prefix agreement -/
+
+/-- **Universal `n4_1` launch graph**: applying `IGBlueprint.n4_1` ONCE to `(idLaunch w_ref, idLaunch w_ref)`
+on `N = semiNest η` yields ONE Borel function `G₀ : Fld N.middle.inside → Curve` (completely independent
+of the target launch `B`!) that reads `B.segment N z.1` from `B.localField N k z.2` `paired k B.word`-a.s.
+for EVERY valid launch `B` matching `idLaunch w_ref` on `N`! -/
+theorem universal_launch_graph {k η : ℝ} (hk : 0 < k) (hη : 0 < η) {w_ref : Word} (hw : w_ref.ready) :
+    let N := N6_3Nest.semiNest η
+    ∃ G₀ : Fld N.middle.inside → Curve, Measurable G₀ ∧
+      ∀ (B : Launch), B.valid N → (N37_3.idLaunch w_ref).matchesOn N k B →
+        ∀ᵐ z ∂paired k B.word, G₀ (B.localField N k z.2) = B.segment N z.1 := by
+  intro N
+  have hN : N.valid := N6_3Nest.semiNest_valid hη
+  have hA : (N37_3.idLaunch w_ref).valid N := by
+    refine ⟨hw, rfl, continuousOn_id, injOn_id _, fun _ h => N6_4.onSphere_sub_half hN.2.2.1 h,
+      fun ⟨y, hy, hp⟩ => hN.2.2.1.2.2.2.2.2.2.2 (hp ▸ hy), differentiableOn_id.congr (fun _ _ => rfl),
+      ⟨continuousOn_const, fun z hz => by
+        have hd : deriv (localCoord id) z = 1 := by
+          rw [EqOn.deriv (fun _ _ => rfl) N.outer.inside.isOpen hz, deriv_id'']
+        rw [hd]; exact ⟨one_ne_zero, by simp [cis]⟩⟩,
+      fun a _ b _ h => by simpa [Launch.wall, N37_3.idLaunch, realPt, value, pt] using h,
+      fun x _ => by simp [Launch.wall, N37_3.idLaunch, realPt, value, pt]⟩
+  have hAA : (N37_3.idLaunch w_ref).matchesOn N k (N37_3.idLaunch w_ref) :=
+    fun x _ => ⟨Iff.rfl, ⟨0, tendsto_const_nhds, tendsto_const_nhds⟩, fun _ => rfl⟩
+  obtain ⟨-, G₀, hG₀m, hG₀A, -⟩ := (IGBlueprint.n4_1 k hk).1 N _ _ hN hA hA hAA
+  refine ⟨G₀, hG₀m, fun B hB hAB => ?_⟩
+  obtain ⟨hEq, -⟩ := (IGBlueprint.n4_1 k hk).1 N _ B hN hA hB hAB
+  have hmeas_eq : MeasurableSet {p : Curve × Fld N.middle.inside | G₀ p.2 = p.1} :=
+    measurableSet_eq_fun (hG₀m.comp measurable_snd) measurable_fst
+  have hmap_Am : Measurable fun z : Curve × HField =>
+      ((N37_3.idLaunch w_ref).segment N z.1, (N37_3.idLaunch w_ref).localField N k z.2) :=
+    (N4_1.measurable_segment hN hA).comp measurable_fst |>.prodMk
+      ((N4_1.measurable_localField hN hA k).comp measurable_snd)
+  have hnull_A : (N37_3.idLaunch w_ref).experiment N k {p | G₀ p.2 ≠ p.1} = 0 := by
+    rw [Launch.experiment, Measure.map_apply hmap_Am hmeas_eq.compl]
+    exact ae_iff.1 hG₀A.1
+  have hnull_B : B.experiment N k {p | G₀ p.2 ≠ p.1} = 0 := hEq.2 hnull_A
+  have hmap_Bm : Measurable fun z : Curve × HField => (B.segment N z.1, B.localField N k z.2) :=
+    (N4_1.measurable_segment hN hB).comp measurable_fst |>.prodMk
+      ((N4_1.measurable_localField hN hB k).comp measurable_snd)
+  rw [Launch.experiment, Measure.map_apply hmap_Bm hmeas_eq.compl] at hnull_B
+  exact ae_iff.2 hnull_B
+
+/-- Radial ray from `z_e ∈ Hbar \ {0}` to `pole`: `u ↦ pt ((1 / (1 - u)) * z_e)` on `[0, 1)`, `pole` at `1`. -/
+def radialRayRaw (z_e : ℂ) (hz : z_e ≠ 0) : RawCurve where
+  toFun u := if (u : ℝ) < 1 then pt (((1 / (1 - (u : ℝ)) : ℝ) : ℂ) * z_e) else pole
+  continuous_toFun := by
+    rw [continuous_iff_continuousAt]
+    intro u
+    by_cases hu1 : (u : ℝ) < 1
+    · have hev : (fun v : unitInterval => if (v : ℝ) < 1 then pt (((1 / (1 - (v : ℝ)) : ℝ) : ℂ) * z_e) else pole)
+          =ᶠ[𝓝 u] fun v : unitInterval => pt (((1 / (1 - (v : ℝ)) : ℝ) : ℂ) * z_e) := by
+        filter_upwards [(isOpen_Iio.preimage continuous_subtype_val).mem_nhds hu1] with v hv
+        exact if_pos hv
+      refine ContinuousAt.congr ?_ hev.symm
+      exact OnePoint.continuous_coe.continuousAt.comp
+        ((Complex.continuous_ofReal.continuousAt.comp
+          (continuousAt_const.div (continuousAt_const.sub continuous_subtype_val.continuousAt) (by linarith))).mul
+          continuousAt_const)
+    · have hu_eq : (u : ℝ) = 1 := le_antisymm u.2.2 (le_of_not_gt hu1)
+      rw [ContinuousAt, if_neg hu1, OnePoint.tendsto_nhds_infty_iff]
+      intro K hK
+      obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : ℂ)
+      have hpos_z : 0 < ‖z_e‖ := norm_pos_iff.2 hz
+      set δ : ℝ := ‖z_e‖ / (max R 0 + 1)
+      have hδ : 0 < δ := by positivity
+      filter_upwards [(isOpen_Ioi.preimage continuous_subtype_val).mem_nhds
+        (show 1 - δ < (u : ℝ) by rw [hu_eq]; linarith)] with v hv
+      by_cases hv1 : (v : ℝ) < 1
+      · rw [if_pos hv1]; rintro ⟨w, hwK, hweq⟩
+        have hw_eq : w = ((1 / (1 - (v : ℝ)) : ℝ) : ℂ) * z_e := OnePoint.coe_injective hweq
+        have hnw : ‖w‖ ≤ R := by simpa [mem_closedBall_zero_iff] using hR hwK
+        have hpos1 : 0 < 1 - (v : ℝ) := by linarith
+        have hnorm : ‖w‖ = (1 / (1 - (v : ℝ))) * ‖z_e‖ := by
+          rw [hw_eq, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (one_div_pos.2 hpos1)]
+        have hlt : 1 - (v : ℝ) < δ := by linarith [show 1 - δ < (v : ℝ) from hv]
+        have hgt : max R 0 + 1 < ‖w‖ := by
+          rw [hnorm, one_div, inv_mul_eq_div, lt_div_iff₀ hpos1]
+          have : (max R 0 + 1) * δ = ‖z_e‖ := by dsimp [δ]; field_simp [show max R 0 + 1 ≠ 0 by positivity]
+          nlinarith [show 0 < max R 0 + 1 by positivity]
+        linarith [le_max_left R 0]
+      · rw [if_neg hv1]; rintro ⟨w, -, hw⟩; exact OnePoint.coe_ne_infty w hw
+
+/-- Deterministic radial extension of an inner-edge stopped curve `γ₀` to a simple half-chord
+`radialExtend γ₀` avoiding `Ioi 0` and agreeing identically with `γ₀` inside a ball around `0`! -/
+def radialExtend (γ₀ : Curve) : Curve :=
+  if hz : value γ₀.finish = 0 then γ₀
+  else N1_1J.joinC γ₀ (Curve.ofRaw (radialRayRaw (value γ₀.finish) hz))
+
+theorem radialExtend_geom {η : ℝ} (hη : 0 < η) {U : Curve}
+    (hUs : U.Simple) (hUh : halfChord U) (hUopp : Disjoint U.realTrace Side.right.ray) :
+    let N := N6_3Nest.semiNest η
+    let γ₀ := U.through N.inner.edge.trace
+    let U' := radialExtend γ₀
+    U'.Simple ∧ halfChord U' ∧ Disjoint U'.realTrace Side.right.ray ∧
+    ∃ η₁ > 0, η₁ ≤ η ∧
+      (∀ z ∈ ball (0 : ℂ) η₁, pt z ∈ U'.trace ↔ pt z ∈ U.trace) ∧
+      (∀ z ∈ ball (0 : ℂ) η₁, pt z ∈ U'.openTrace ↔ pt z ∈ U.openTrace) := by
+  intro N γ₀ U'
+  have ht_Ioo : U.firstTime N.inner.edge.trace ∈ Ioo (0 : ℝ) 1 :=
+    N14_1.firstTime_semiCap_interior hUh hη
+  set t₀ := U.firstTime N.inner.edge.trace
+  have hγ₀_s : γ₀.Simple := N4_5B.simple_part hUs le_rfl ht_Ioo.1 ht_Ioo.2.le
+  have hγ₀_st : γ₀.start = pt 0 := by rw [Curve.through, N1_1J.part_start]; exact hUh.1
+  have hγ₀_fn : γ₀.finish = U.run t₀ := by rw [Curve.through, N1_1J.part_finish]
+  have h_edge_eq : N.inner.edge.trace = pt '' (N6_3Nest.arcF η '' unitInterval) := by
+    unfold N N6_3Nest.semiNest N6_3Nest.semiCap N6_3Nest.arc
+    rw [N19_2.trace_ofRaw]; ext y; simp [N6_3Nest.arcRaw]
+  have hfn_edge : γ₀.finish ∈ N.inner.edge.trace := by
+    rw [hγ₀_fn]
+    exact N15_3G1Cut.run_firstTime_mem_of_ne_one U (N9_8.isClosed_trace _) ht_Ioo.2.ne
+  obtain ⟨z_e, ⟨u_e, hu_e, rfl⟩, hze_eq⟩ := h_edge_eq ▸ hfn_edge
+  have hze_norm : ‖N6_3Nest.arcF η u_e‖ = η := N6_3Nest.norm_arcF hη.le u_e
+  have hze_im : 0 ≤ (N6_3Nest.arcF η u_e).im := N6_3Nest.arcF_im_nonneg hη.le hu_e
+  have hze_ne0 : N6_3Nest.arcF η u_e ≠ 0 := fun h0 => hη.ne' (by rw [← hze_norm, h0, norm_zero])
+  have hval_fn : value γ₀.finish = N6_3Nest.arcF η u_e := by rw [← hze_eq]; rfl
+  have hze_not_pos : ¬ (0 < (N6_3Nest.arcF η u_e).re ∧ (N6_3Nest.arcF η u_e).im = 0) := by
+    rintro ⟨hre, him⟩
+    have hpt : γ₀.finish = realPt (N6_3Nest.arcF η u_e).re := by
+      rw [← hze_eq]; congr 1; exact Complex.ext rfl (by simp [him])
+    have hm : realPt (N6_3Nest.arcF η u_e).re ∈ U.trace := by
+      rw [← hpt, hγ₀_fn]; exact ⟨t₀, Ioo_subset_Icc_self ht_Ioo, rfl⟩
+    exact Set.disjoint_left.1 hUopp hm (by simpa [Side.ray, Side.sign] using hre)
+  have hne0 : value γ₀.finish ≠ 0 := hval_fn.symm ▸ hze_ne0
+  set R_raw := radialRayRaw (value γ₀.finish) hne0
+  have hR_inj : Function.Injective R_raw := by
+    intro u₁ u₂ heq
+    by_cases h1 : (u₁ : ℝ) < 1 <;> by_cases h2 : (u₂ : ℝ) < 1
+    · simp only [R_raw, radialRayRaw, if_pos h1, if_pos h2] at heq
+      have hmul := mul_right_cancel₀ hne0 (OnePoint.coe_injective heq)
+      have hre := congrArg Complex.re hmul; simp only [Complex.ofReal_re] at hre
+      have : 1 - (u₁ : ℝ) = 1 - (u₂ : ℝ) := inv_injective (by simpa [one_div] using hre)
+      exact Subtype.ext (by linarith)
+    · simp only [R_raw, radialRayRaw, if_pos h1, if_neg h2] at heq; exact absurd heq (OnePoint.coe_ne_infty _)
+    · simp only [R_raw, radialRayRaw, if_neg h1, if_pos h2] at heq; exact absurd heq.symm (OnePoint.coe_ne_infty _)
+    · exact Subtype.ext (le_antisymm u₁.2.2 (le_of_not_gt h1) |>.trans (le_antisymm u₂.2.2 (le_of_not_gt h2)).symm)
+  set R := Curve.ofRaw R_raw
+  have hR_s : R.Simple := N4_5B.simple_ofRaw hR_inj
+  have hR_st : R.start = γ₀.finish := by
+    rw [N4_3Rep.start_ofRaw]; show R_raw 0 = γ₀.finish
+    simp only [R_raw, radialRayRaw, Set.Icc.coe_zero, zero_lt_one, ↓reduceIte, sub_zero, div_one,
+      Complex.ofReal_one, one_mul, hval_fn, hze_eq]
+  have hR_fn : R.finish = pole := by rw [N4_3Rep.finish_ofRaw]; simp [R_raw, radialRayRaw]
+  have hR_tr : R.trace = range R_raw := N19_2.trace_ofRaw R_raw
+  have hγ₀_tr_sub : γ₀.trace ⊆ closure (onSphere N.inner.inside) :=
+    N37_3.through_trace_subset (N6_3Nest.semiNest_valid hη).1 hUh.1 hUh.2.2
+  have hγ₀_le_η : ∀ z : ℂ, pt z ∈ γ₀.trace → ‖z‖ ≤ η := fun z hz => by
+    have h1 := hγ₀_tr_sub hz
+    have hcl : closure (onSphere N.inner.inside) = pt '' N6_3Nest.cdisk η := by
+      simpa [N, N6_3Nest.semiNest, N6_3Nest.semiCap, onSphere] using N6_3Nest.closure_semi hη
+    rw [hcl] at h1; obtain ⟨w, hw, hwz⟩ := h1; rw [← OnePoint.coe_injective hwz]; exact hw.2
+  have hR_gt_η : ∀ u : unitInterval, 0 < (u : ℝ) → (u : ℝ) < 1 →
+      ‖((1 / (1 - (u : ℝ)) : ℝ) : ℂ) * value γ₀.finish‖ > η := fun u hu0 hu1 => by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (one_div_pos.2 (by linarith)), hval_fn, hze_norm,
+      gt_iff_lt, one_div, inv_mul_eq_div, lt_div_iff₀ (by linarith)]; nlinarith
+  have hdisj_mid : γ₀.trace ∩ R.trace = {γ₀.finish} := by
+    ext y; constructor
+    · rintro ⟨h1, h2⟩; rw [hR_tr] at h2; obtain ⟨u, rfl⟩ := h2
+      by_cases hu0 : (u : ℝ) = 0
+      · have : u = 0 := Subtype.ext hu0; rw [this]; exact mem_singleton_iff.2 (by simpa [R] using hR_st)
+      · by_cases hu1 : (u : ℝ) < 1
+        · simp only [R_raw, radialRayRaw, if_pos hu1] at h1
+          exact absurd (hγ₀_le_η _ h1) (not_le.2 (hR_gt_η u (lt_of_le_of_ne u.2.1 (Ne.symm hu0)) hu1))
+        · simp only [R_raw, radialRayRaw, if_neg hu1] at h1
+          exact absurd h1 (fun hp => (N6_3Nest.semiNest_valid hη).1.2.2.2.2.2.2.2 (hγ₀_tr_sub hp))
+    · intro hy; rw [mem_singleton_iff] at hy; rw [hy]
+      exact ⟨⟨1, unitInterval.one_mem, rfl⟩, hR_st ▸ ⟨0, unitInterval.zero_mem, rfl⟩⟩
+  have hU'_eq : U' = N1_1J.joinC γ₀ R := dif_neg hne0
+  have hU'_s : U'.Simple := by rw [hU'_eq]; exact N4_5B.simple_joinC hγ₀_s hR_s hR_st.symm hdisj_mid
+  have hU'_tr : U'.trace = γ₀.trace ∪ R.trace := by rw [hU'_eq]; exact N1_1J.trace_joinC hR_st.symm
+  have hU'_st : U'.start = pt 0 := by rw [hU'_eq, N1_1J.start_joinC hR_st.symm, hγ₀_st]
+  have hU'_fn : U'.finish = pole := by rw [hU'_eq, N1_1J.finish_joinC hR_st.symm, hR_fn]
+  have hR_cl : R.trace ⊆ closure half := by
+    rw [hR_tr]; rintro _ ⟨u, rfl⟩; by_cases hu1 : (u : ℝ) < 1
+    · simp only [R_raw, radialRayRaw, if_pos hu1]
+      exact N1_1.mem_closure_half_iff.2 (by
+        show 0 ≤ (((1 / (1 - (u : ℝ)) : ℝ) : ℂ) * value γ₀.finish).im
+        rw [hval_fn, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+        exact mul_nonneg (one_div_nonneg.2 (by linarith)) hze_im)
+    · simp only [R_raw, radialRayRaw, if_neg hu1]; exact N17_2Chart.pole_mem
+  have hU'_cl : U'.trace ⊆ closure half := by
+    rw [hU'_tr]; exact union_subset (hγ₀_tr_sub.trans (closure_mono (N6_4.onSphere_sub_half (N6_3Nest.semiNest_valid hη).1))) hR_cl
+  have hU'_opp : Disjoint U'.realTrace Side.right.ray := by
+    rw [Set.disjoint_left]; intro x hx hxr
+    rcases (hU'_tr ▸ hx : realPt x ∈ γ₀.trace ∪ R.trace) with hm1 | hm2
+    · exact Set.disjoint_left.1 hUopp ((N6_4.part_trace_sub le_rfl ht_Ioo.1.le ht_Ioo.2.le) hm1) hxr
+    · rw [hR_tr] at hm2; obtain ⟨u, hu⟩ := hm2
+      by_cases hu1 : (u : ℝ) < 1
+      · simp only [R_raw, radialRayRaw, if_pos hu1] at hu
+        have hEq := OnePoint.coe_injective hu
+        have hpos : 0 < 1 / (1 - (u : ℝ)) := one_div_pos.2 (by linarith)
+        have hre : (1 / (1 - (u : ℝ))) * (N6_3Nest.arcF η u_e).re = x := by
+          have := congrArg Complex.re hEq; simpa [hval_fn] using this
+        have him : (1 / (1 - (u : ℝ))) * (N6_3Nest.arcF η u_e).im = 0 := by
+          have := congrArg Complex.im hEq; simpa [hval_fn] using this
+        have hx_pos : 0 < x := by simpa [Side.ray, Side.sign] using hxr
+        exact hze_not_pos ⟨by nlinarith, (mul_eq_zero.1 him).resolve_left hpos.ne'⟩
+      · simp only [R_raw, radialRayRaw, if_neg hu1] at hu; exact OnePoint.coe_ne_infty _ hu.symm
+  have hR_off_ball : ∀ z ∈ ball (0 : ℂ) η, pt z ∉ R.trace := fun z hz hm => by
+    rw [hR_tr] at hm; obtain ⟨u, hu⟩ := hm
+    by_cases hu1 : (u : ℝ) < 1
+    · simp only [R_raw, radialRayRaw, if_pos hu1] at hu
+      have hEq := OnePoint.coe_injective hu
+      have h1 : η ≤ ‖z‖ := by
+        rw [← hEq, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (one_div_pos.2 (by linarith)), hval_fn, hze_norm]
+        have hge1 : 1 ≤ 1 / (1 - (u : ℝ)) := (one_le_div (by linarith)).2 (by linarith [u.2.1])
+        nlinarith
+      exact not_lt.2 h1 (by simpa [mem_ball_zero_iff] using hz)
+    · simp only [R_raw, radialRayRaw, if_neg hu1] at hu; exact OnePoint.coe_ne_infty z hu.symm
+  -- Compact tail `U.run '' Icc t₀ 1` avoids `pt 0`, so there exists `η₁ ∈ (0, η]` with `pt '' ball 0 η₁` disjoint from it!
+  have htail_cl : IsClosed (U.run '' Icc t₀ 1) :=
+    (isCompact_Icc.image_of_continuousOn ((N1_2.continuousOn_run U).mono (Icc_subset_Icc_left ht_Ioo.1.le))).isClosed
+  have h0_not_tail : pt 0 ∉ U.run '' Icc t₀ 1 := by
+    rintro ⟨t, ht, ht0⟩
+    have h1 : t = 0 := hUs ⟨ht_Ioo.1.le.trans ht.1, ht.2⟩ unitInterval.zero_mem (ht0.trans hUh.1.symm)
+    linarith [ht.1, ht_Ioo.1]
+  have hpre_open : IsOpen (pt ⁻¹' (U.run '' Icc t₀ 1)ᶜ) :=
+    htail_cl.isOpen_compl.preimage OnePoint.continuous_coe
+  obtain ⟨r_t, hr_t, hrt_sub⟩ := Metric.isOpen_iff.1 hpre_open 0 h0_not_tail
+  set η₁ := min η r_t
+  have hη₁ : 0 < η₁ := lt_min hη hr_t
+  have hU_in_γ₀ : ∀ z ∈ ball (0 : ℂ) η₁, pt z ∈ U.trace → pt z ∈ γ₀.trace := fun z hz ⟨t, ht, htz⟩ => by
+    by_cases hle : t ≤ t₀
+    · rw [Curve.through, N15_1.trace_part U le_rfl ht_Ioo.1.le ht_Ioo.2.le]; exact ⟨t, ⟨ht.1, hle⟩, htz⟩
+    · push_neg at hle
+      exact absurd (htz ▸ ⟨t, ⟨hle.le, ht.2⟩, rfl⟩) (hrt_sub (ball_subset_ball (min_le_right _ _) hz))
+  have htr_iff : ∀ z ∈ ball (0 : ℂ) η₁, pt z ∈ U'.trace ↔ pt z ∈ U.trace := fun z hz =>
+    ⟨fun hm => (hU'_tr ▸ hm).elim (N6_4.part_trace_sub le_rfl ht_Ioo.1.le ht_Ioo.2.le)
+      (fun hR => (hR_off_ball z (ball_subset_ball (min_le_left _ _) hz) hR).elim),
+     fun hm => hU'_tr ▸ Or.inl (hU_in_γ₀ z hz hm)⟩
+  refine ⟨hU'_s, ⟨hU'_st, hU'_fn, hU'_cl⟩, hU'_opp, η₁, hη₁, min_le_left _ _, htr_iff, fun z hz => ?_⟩
+  have hopen_eq : ∀ c : Curve, c.Simple → ∀ y, y ∈ c.openTrace ↔ y ∈ c.trace ∧ y ≠ c.start ∧ y ≠ c.finish := fun c hc y => by
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      exact ⟨⟨t, Ioo_subset_Icc_self ht, rfl⟩,
+        fun h0 => ht.1.ne' (hc (Ioo_subset_Icc_self ht) unitInterval.zero_mem h0),
+        fun h1 => ht.2.ne (hc (Ioo_subset_Icc_self ht) unitInterval.one_mem h1)⟩
+    · rintro ⟨⟨t, ht, rfl⟩, h0, h1⟩
+      exact ⟨t, ⟨lt_of_le_of_ne ht.1 (fun h => h0 (by rw [← h]; rfl)),
+        lt_of_le_of_ne ht.2 (fun h => h1 (by rw [h]; rfl))⟩, rfl⟩
+  rw [hopen_eq U' hU'_s, hopen_eq U hUs, hU'_st, hU'_fn, hUh.1, hUh.2.1]
+  exact and_congr_left fun _ => htr_iff z hz
+
+/-- **Opening prefix agreement when the chart is conformal at `0`** (`q.dom` contains a half-disk around `0`,
+e.g. `(p.wall .left).bottom ≤ 0` or steps `n ≥ 1` of Comparison 2): for a fixed pocket `q` and ready words
+`w₀, v₀` with matching cumulative weights at `0`, `IGBlueprint.n4_1` on a small `semiNest η` gives
+matched valid launches on `semiNest η` reading the same local field via `G_id`! -/
+theorem opening_prefix_match_at_zero {k : ℝ} (hk : 0 < k) {w₀ v₀ : Word}
+    (hw₀ : w₀.ready) (hv₀ : v₀.ready) (heq0 : ∀ s, v₀.cum s 0 = w₀.cum s 0)
+    {U : Curve} {q : Pocket} (hq_of : q.ofChord U)
+    {r₀ : ℝ} (hr₀ : 0 < r₀)
+    (hreal_both : ∀ x ∈ Ioo (-r₀) r₀, ∃ y : ℝ, q.chart (realPt x) = realPt y ∧
+      (x < 0 → y < 0) ∧ (0 < x → 0 < y))
+    (harg0 : ∀ x ∈ Ioo (-r₀) r₀, Tendsto q.arg (𝓝[H] (x : ℂ)) (𝓝 0))
+    (G_id : ∀ η : ℚ, 0 < η → Fld (N6_3Nest.semiNest (η : ℝ)).middle.inside → Curve)
+    (hG_id : ∀ (η : ℚ) (hη : 0 < η) (B : Launch),
+      B.valid (N6_3Nest.semiNest (η : ℝ)) →
+      (N37_3.idLaunch (Word.adjacent (w₀.cum .left 0) (w₀.cum .right 0))).matchesOn (N6_3Nest.semiNest (η : ℝ)) k B →
+      ∀ᵐ z ∂paired k B.word, G_id η hη (B.localField (N6_3Nest.semiNest (η : ℝ)) k z.2) =
+        B.segment (N6_3Nest.semiNest (η : ℝ)) z.1) :
+    ∃ (η : ℚ) (hη : 0 < η),
+      let N := N6_3Nest.semiNest (η : ℝ)
+      (N37_3.idLaunch v₀).valid N ∧
+      (Launch.mk w₀ q.chart q.arg).valid N ∧
+      (∀ (h : HField), (N37_3.idLaunch v₀).localField N k (q.inPocket k h) =
+        (Launch.mk w₀ q.chart q.arg).localField N k h) ∧
+      (∀ᵐ z ∂paired k v₀, G_id η hη ((N37_3.idLaunch v₀).localField N k z.2) = (N37_3.idLaunch v₀).segment N z.1) ∧
+      (∀ᵐ z ∂paired k w₀, G_id η hη ((Launch.mk w₀ q.chart q.arg).localField N k z.2) =
+        (Launch.mk w₀ q.chart q.arg).segment N z.1) := by
+  have hmk_v : (v₀.marks \ {0}).Finite := (N4_1.marks_finite v₀).subset diff_subset
+  have hmk_w : (w₀.marks \ {0}).Finite := (N4_1.marks_finite w₀).subset diff_subset
+  have hopen_v : IsOpen (Ioo (-r₀) r₀ \ (v₀.marks \ {0})) := isOpen_Ioo.sdiff hmk_v.isClosed
+  obtain ⟨δ₁, hδ₁, hδ₁_sub⟩ := Metric.isOpen_iff.1 hopen_v 0 ⟨⟨by linarith, hr₀⟩, by simp⟩
+  have hq_pc : ContinuousOn q.chart (closure half) := hq_of.2.2.2.2.1.1.1.2
+  have hq_pi : InjOn q.chart (closure half) := hq_of.2.2.2.2.1.2
+  have hq_0 : q.chart (pt 0) = pt 0 := hq_of.2.2.2.2.2.1.1
+  have hq_1 : q.chart pole = pole := hq_of.2.2.2.2.2.1.2
+  have hpf := N4_5J.pocket_frame hq_of
+  have hcont_w : ContinuousOn (fun x : ℝ => (value (q.chart (realPt x))).re) (Ioo (-r₀) r₀) := by
+    intro x hx
+    obtain ⟨y, hy, -, -⟩ := hreal_both x hx
+    have hc1 : ContinuousWithinAt (fun t : ℝ => q.chart (realPt t)) (Ioo (-r₀) r₀) x :=
+      hq_pc.comp_continuousWithinAt (OnePoint.continuous_coe.comp Complex.continuous_ofReal).continuousWithinAt
+        (fun t _ => N9_8.realPt_mem_closure_half t)
+    have hne : q.chart (realPt x) ≠ pole := by rw [hy]; exact OnePoint.coe_ne_infty (y : ℂ)
+    exact Complex.continuous_re.continuousAt.comp_continuousWithinAt
+      ((SphereRiemann.continuousAt_value hne).comp_continuousWithinAt hc1)
+  have hopen_w : IsOpen ((w₀.marks \ {0})ᶜ) := hmk_w.isClosed.isOpen_compl
+  have h0_w : (value (q.chart (realPt 0))).re ∈ (w₀.marks \ {0})ᶜ := by
+    have : (value (q.chart (realPt 0))).re = 0 := by show (value (q.chart (pt 0))).re = 0; rw [hq_0]; simp [value, pt]
+    simp [this]
+  obtain ⟨δ₂, hδ₂, hδ₂_sub⟩ := Metric.mem_nhdsWithin_iff.1
+    ((hcont_w 0 ⟨by linarith, hr₀⟩) (hopen_w.mem_nhds h0_w))
+  obtain ⟨η, hη1, hη2⟩ := exists_rat_btwn (show (0 : ℝ) < min (min δ₁ δ₂) r₀ / 4 by positivity)
+  have hη_pos : (0 : ℚ) < η := by exact_mod_cast hη1
+  have h3η_lt : 3 * (η : ℝ) < min (min δ₁ δ₂) r₀ := by linarith
+  have h3η_r0 : 3 * (η : ℝ) < r₀ := h3η_lt.trans_le (min_le_right _ _)
+  have h3η_δ1 : 3 * (η : ℝ) < δ₁ := h3η_lt.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+  have h3η_δ2 : 3 * (η : ℝ) < δ₂ := h3η_lt.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  refine ⟨η, hη_pos, ?_⟩
+  set N := N6_3Nest.semiNest (η : ℝ)
+  have hN : N.valid := N6_3Nest.semiNest_valid hη1
+  set w_ref := Word.adjacent (w₀.cum .left 0) (w₀.cum .right 0)
+  have hA_v : (N37_3.idLaunch v₀).valid N :=
+    ⟨hv₀, rfl, continuousOn_id, injOn_id _, fun _ h => N6_4.onSphere_sub_half hN.2.2.1 h,
+      fun ⟨y, hy, hp⟩ => hN.2.2.1.2.2.2.2.2.2.2 (hp ▸ hy), differentiableOn_id.congr (fun _ _ => rfl),
+      ⟨continuousOn_const, fun z hz => by
+        rw [EqOn.deriv (fun _ _ => rfl) N.outer.inside.isOpen hz, deriv_id'']; exact ⟨one_ne_zero, by simp [cis]⟩⟩,
+      fun a _ b _ h => by simpa [Launch.wall, N37_3.idLaunch, realPt, value, pt] using h,
+      fun x _ => by simp [Launch.wall, N37_3.idLaunch, realPt, value, pt]⟩
+  have hcl_sub : closure (onSphere N.outer.inside) ⊆ closure half :=
+    closure_mono (N6_4.onSphere_sub_half hN.2.2.1)
+  have hout_sub : points N.outer.inside ⊆ H := N4_1.inside_le_hWin hN.2.2.1
+  have hflat_sub : N.outer.flat ⊆ Ioo (-r₀) r₀ := fun x hx => by
+    have : x ∈ Icc (-(3 * (η : ℝ))) (3 * (η : ℝ)) := by simpa [N, N6_3Nest.semiNest, N6_3Nest.semiCap, Cap.flat] using hx
+    constructor <;> linarith [this.1, this.2]
+  have hB_w : (Launch.mk w₀ q.chart q.arg).valid N := by
+    have hwall_eq : ∀ x ∈ N.outer.flat, q.chart (realPt x) = realPt ((Launch.mk w₀ q.chart q.arg).wall x) := fun x hx => by
+      obtain ⟨y, hy, -, -⟩ := hreal_both x (hflat_sub hx)
+      have : (Launch.mk w₀ q.chart q.arg).wall x = y := by unfold Launch.wall; rw [hy]; simp [realPt, value, pt]
+      rw [this, hy]
+    have hwall_inj : InjOn (Launch.mk w₀ q.chart q.arg).wall N.outer.flat := fun x₁ hx₁ x₂ hx₂ heq =>
+      N61_1.realPt_injective (hq_pi (N9_8.realPt_mem_closure_half x₁) (N9_8.realPt_mem_closure_half x₂)
+        ((hwall_eq x₁ hx₁).trans ((congrArg realPt heq).trans (hwall_eq x₂ hx₂).symm)))
+    have hwall_cont : ContinuousOn (Launch.mk w₀ q.chart q.arg).wall N.outer.flat := hcont_w.mono hflat_sub
+    have hwall_mono : StrictMonoOn (Launch.mk w₀ q.chart q.arg).wall N.outer.flat := by
+      have hne0 : (Launch.mk w₀ q.chart q.arg).wall 0 < (Launch.mk w₀ q.chart q.arg).wall (η : ℝ) := by
+        have h0 : (Launch.mk w₀ q.chart q.arg).wall 0 = 0 := by
+          unfold Launch.wall; change (value (q.chart (pt 0))).re = 0; rw [hq_0]; simp [value, pt]
+        obtain ⟨y, hy, -, hpos⟩ := hreal_both (η : ℝ) ⟨by linarith, by linarith⟩
+        have h1 : (Launch.mk w₀ q.chart q.arg).wall (η : ℝ) = y := by unfold Launch.wall; rw [hy]; simp [realPt, value, pt]
+        rw [h0, h1]; exact hpos hη1
+      have hflat_eq : N.outer.flat = Icc (-(3 * (η : ℝ))) (3 * (η : ℝ)) := by
+        simp [N, N6_3Nest.semiNest, N6_3Nest.semiCap, Cap.flat]
+      rw [hflat_eq] at hwall_cont hwall_inj ⊢
+      rcases hwall_cont.strictMonoOn_of_injOn_Icc (by linarith) hwall_inj with hm | ha
+      · exact hm
+      · exfalso; linarith [ha ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hη1]
+    refine ⟨hw₀, hq_0, hq_pc.mono hcl_sub, hq_pi.mono hcl_sub,
+      fun y hy => by
+        obtain ⟨z, hz, hzeq⟩ := hq_of.2.2.2.2.1.1.2 (N6_4.onSphere_sub_half hN.2.2.1 hy)
+        exact hzeq ▸ ⟨z, (N4_5ZR.pocket_sub_offTr hq_of hz).1, rfl⟩,
+      fun ⟨y, hy, hp⟩ => hN.2.2.1.2.2.2.2.2.2.2 (by
+        have hye : y = pole := hq_pi (hcl_sub hy) N17_2Chart.pole_mem (hp.trans hq_1.symm)
+        rwa [← hye]),
+      hpf.1.mono hout_sub, ⟨hpf.2.2.2.2.1.mono hout_sub, fun z hz => hpf.2.2.2.2.2 z (hout_sub hz)⟩,
+      hwall_mono, hwall_eq⟩
+  have hmatch_v : (N37_3.idLaunch w_ref).matchesOn N k (N37_3.idLaunch v₀) := by
+    intro x hx
+    have hx_I : x ∈ Ioo (-(3 * (η : ℝ))) (3 * (η : ℝ)) := by simpa [N, N6_3Nest.semiNest, N6_3Nest.semiCap] using hx
+    have hx_d1 : dist x 0 < δ₁ := by rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith [hx_I.1, hx_I.2]
+    have hx_nm : x ≠ 0 → x ∉ v₀.marks := fun hne hm => (hδ₁_sub hx_d1).2 ⟨hm, hne⟩
+    have hw_eq : (N37_3.idLaunch w_ref).wall x = x := by simp [Launch.wall, N37_3.idLaunch, realPt, value, pt]
+    have hv_eq : (N37_3.idLaunch v₀).wall x = x := by simp [Launch.wall, N37_3.idLaunch, realPt, value, pt]
+    refine ⟨?_, ⟨0, tendsto_const_nhds, tendsto_const_nhds⟩, ?_⟩
+    · rw [hw_eq, hv_eq]; constructor
+      · intro hm
+        have hx0 : x = 0 := by
+          have : w_ref.marks = {0} := by
+            ext u; simp [w_ref, Word.marks, Word.adjacent, InteractingSLE.forceJumpSet, Word.xL, Word.xR]
+          rwa [this, mem_singleton_iff] at hm
+        rw [hx0]; exact mem_insert 0 _
+      · intro hm; by_contra hne
+        exact hx_nm (fun h0 => hne (h0 ▸ mem_insert 0 _)) hm
+    · intro hnm; rw [hw_eq, hv_eq] at hnm ⊢
+      have hx0 : x ≠ 0 := fun h0 => hnm (h0 ▸ mem_insert 0 _)
+      rw [N6_3Nest.adj_heights]
+      by_cases hlt : x < 0
+      · rw [if_pos hlt, N5_3.heights_left hv₀.1 k hlt (fun i hi => hx_nm hx0 (Or.inr (Or.inl ⟨i, hi⟩)))]
+        have hc : v₀.cum .left |x| = v₀.cum .left 0 := by
+          change (∑ i : Fin v₀.left.length, if |(v₀.left.get i).1| ≤ |x| then (v₀.left.get i).2 else 0) =
+            ∑ i : Fin v₀.left.length, if |(v₀.left.get i).1| ≤ |0| then (v₀.left.get i).2 else 0
+          refine Finset.sum_congr rfl fun i _ => if_congr ⟨fun hle => ?_, fun hle => hle.trans (by simp)⟩ rfl rfl
+          by_contra hne0; simp only [abs_zero, not_le] at hne0
+          have hxi_ne : (v₀.left.get i).1 ≠ 0 := fun h0 => by simp [h0] at hne0
+          have hxi_d : dist (v₀.left.get i).1 0 < δ₁ := by
+            rw [Real.dist_eq, sub_zero]; exact hle.trans_lt (by simpa [Real.dist_eq] using hx_d1)
+          exact (hδ₁_sub hxi_d).2 ⟨N6_4.mem_marks_left i, hxi_ne⟩
+        rw [hc, heq0 .left]; simp [lam, InteractingSLE.sleLambda]
+      · rw [if_neg hlt, N5_3.heights_right hv₀.1 k (le_of_not_gt hlt)]
+        have hpos : 0 < x := lt_of_le_of_ne (le_of_not_gt hlt) hx0.symm
+        have hc : v₀.cum .right x = v₀.cum .right 0 := by
+          change (∑ i : Fin v₀.right.length, if |(v₀.right.get i).1| ≤ x then (v₀.right.get i).2 else 0) =
+            ∑ i : Fin v₀.right.length, if |(v₀.right.get i).1| ≤ 0 then (v₀.right.get i).2 else 0
+          refine Finset.sum_congr rfl fun i _ => if_congr ⟨fun hle => ?_, fun hle => hle.trans hpos.le⟩ rfl rfl
+          by_contra hne0; push_neg at hne0
+          have hxi_ne : (v₀.right.get i).1 ≠ 0 := fun h0 => by simp [h0] at hne0
+          have hxi_d : dist (v₀.right.get i).1 0 < δ₁ := by
+            rw [Real.dist_eq, sub_zero]; exact hle.trans_lt (by rw [← abs_of_pos hpos]; simpa [Real.dist_eq] using hx_d1)
+          exact (hδ₁_sub hxi_d).2 ⟨N6_4.mem_marks_right i, hxi_ne⟩
+        rw [hc, heq0 .right]; simp [lam, InteractingSLE.sleLambda]
+  have hmatch_w : (N37_3.idLaunch w_ref).matchesOn N k (Launch.mk w₀ q.chart q.arg) := by
+    intro x hx
+    have hx_I : x ∈ Ioo (-(3 * (η : ℝ))) (3 * (η : ℝ)) := by simpa [N, N6_3Nest.semiNest, N6_3Nest.semiCap] using hx
+    have hx_r0 : x ∈ Ioo (-r₀) r₀ := ⟨by linarith [hx_I.1], by linarith [hx_I.2]⟩
+    have hx_d2 : dist x 0 < δ₂ := by rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith [hx_I.1, hx_I.2]
+    set y := (Launch.mk w₀ q.chart q.arg).wall x
+    have hy_nm : y ≠ 0 → y ∉ w₀.marks := fun hne hm => hδ₂_sub ⟨hx_d2, hx_r0⟩ ⟨hm, hne⟩
+    have hy_0 : y = 0 ↔ x = 0 := by
+      have h0 : (Launch.mk w₀ q.chart q.arg).wall 0 = 0 := by
+        unfold Launch.wall; change (value (q.chart (pt 0))).re = 0; rw [hq_0]; simp [value, pt]
+      constructor
+      · intro hy0; by_contra hne
+        obtain ⟨y', hy', hneg, hpos⟩ := hreal_both x hx_r0
+        have hy_eq : y = y' := by dsimp [y]; unfold Launch.wall; rw [hy']; simp [realPt, value, pt]
+        rw [hy_eq] at hy0
+        rcases lt_or_gt_of_ne hne with hn | hp
+        · linarith [hneg hn]
+        · linarith [hpos hp]
+      · intro hx0; rw [hx0] at h0 ⊢; exact h0
+    have hw_eq : (N37_3.idLaunch w_ref).wall x = x := by simp [Launch.wall, N37_3.idLaunch, realPt, value, pt]
+    refine ⟨?_, ⟨0, tendsto_const_nhds, (harg0 x hx_r0).mono_left (nhdsWithin_mono _ hout_sub)⟩, ?_⟩
+    · rw [hw_eq]; constructor
+      · intro hm
+        have hx0 : x = 0 := by
+          have : w_ref.marks = {0} := by
+            ext u; simp [w_ref, Word.marks, Word.adjacent, InteractingSLE.forceJumpSet, Word.xL, Word.xR]
+          rwa [this, mem_singleton_iff] at hm
+        rw [hy_0.2 hx0]; exact mem_insert 0 _
+      · intro hm; by_contra hne
+        exact hy_nm (mt hy_0.1 (fun h0 => hne (h0 ▸ mem_insert 0 _))) hm
+    · intro hnm; rw [hw_eq] at hnm ⊢
+      have hx0 : x ≠ 0 := fun h0 => hnm (h0 ▸ mem_insert 0 _)
+      have hy0 : y ≠ 0 := mt hy_0.1 hx0
+      obtain ⟨y', hy', hneg, hpos⟩ := hreal_both x hx_r0
+      have hy_eq : y = y' := by dsimp [y]; unfold Launch.wall; rw [hy']; simp [realPt, value, pt]
+      rw [N6_3Nest.adj_heights]
+      by_cases hlt : x < 0
+      · have hyn : y < 0 := hy_eq ▸ hneg hlt
+        rw [if_pos hlt, N5_3.heights_left hw₀.1 k hyn (fun i hi => hy_nm hy0 (Or.inr (Or.inl ⟨i, hi⟩)))]
+        have hc : w₀.cum .left |y| = w₀.cum .left 0 := by
+          change (∑ i : Fin w₀.left.length, if |(w₀.left.get i).1| ≤ |y| then (w₀.left.get i).2 else 0) =
+            ∑ i : Fin w₀.left.length, if |(w₀.left.get i).1| ≤ |0| then (w₀.left.get i).2 else 0
+          refine Finset.sum_congr rfl fun i _ => if_congr ⟨fun hle => ?_, fun hle => hle.trans (by simp)⟩ rfl rfl
+          by_contra hne0; simp only [abs_zero, not_le] at hne0
+          have hxi_ne : (w₀.left.get i).1 ≠ 0 := fun h0 => by simp [h0] at hne0
+          have hxi_le0 : (w₀.left.get i).1 ≤ 0 := hw₀.1.2.1 i
+          have hxi_in : (w₀.left.get i).1 ∈ Icc y 0 :=
+            ⟨by rw [abs_of_nonpos hxi_le0, abs_of_neg hyn] at hle; linarith, hxi_le0⟩
+          have h0w : (Launch.mk w₀ q.chart q.arg).wall 0 = 0 := by
+            unfold Launch.wall; change (value (q.chart (pt 0))).re = 0; rw [hq_0]; simp [value, pt]
+          obtain ⟨t, ht, htw⟩ := intermediate_value_Icc hlt.le
+            (hcont_w.mono (fun u hu => ⟨by linarith [hu.1, hx_I.1], by linarith [hu.2, hr₀]⟩))
+            (by rw [h0w]; exact hxi_in)
+          exact hδ₂_sub ⟨by rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith [ht.1, ht.2, hx_I.1],
+            ⟨by linarith [ht.1, hx_I.1], by linarith [ht.2, hr₀]⟩⟩ ⟨htw ▸ N6_4.mem_marks_left i, htw ▸ hxi_ne⟩
+        rw [hc]; simp [lam, InteractingSLE.sleLambda]
+      · have hxp : 0 < x := lt_of_le_of_ne (le_of_not_gt hlt) hx0.symm
+        have hyp : 0 < y := hy_eq ▸ hpos hxp
+        rw [if_neg hlt, N5_3.heights_right hw₀.1 k hyp.le]
+        have hc : w₀.cum .right y = w₀.cum .right 0 := by
+          change (∑ i : Fin w₀.right.length, if |(w₀.right.get i).1| ≤ y then (w₀.right.get i).2 else 0) =
+            ∑ i : Fin w₀.right.length, if |(w₀.right.get i).1| ≤ 0 then (w₀.right.get i).2 else 0
+          refine Finset.sum_congr rfl fun i _ => if_congr ⟨fun hle => ?_, fun hle => hle.trans hyp.le⟩ rfl rfl
+          by_contra hne0; push_neg at hne0
+          have hxi_ne : (w₀.right.get i).1 ≠ 0 := fun h0 => by simp [h0] at hne0
+          have hxi_ge0 : 0 ≤ (w₀.right.get i).1 := hw₀.1.2.2.2 i
+          have hxi_in : (w₀.right.get i).1 ∈ Icc 0 y :=
+            ⟨hxi_ge0, by rw [abs_of_nonneg hxi_ge0] at hle; linarith⟩
+          have h0w : (Launch.mk w₀ q.chart q.arg).wall 0 = 0 := by
+            unfold Launch.wall; change (value (q.chart (pt 0))).re = 0; rw [hq_0]; simp [value, pt]
+          obtain ⟨t, ht, htw⟩ := intermediate_value_Icc hxp.le
+            (hcont_w.mono (fun u hu => ⟨by linarith [hu.1, hr₀], by linarith [hu.2, hx_I.2]⟩))
+            (by rw [h0w]; exact hxi_in)
+          exact hδ₂_sub ⟨by rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith [ht.1, ht.2, hx_I.2],
+            ⟨by linarith [ht.1, hr₀], by linarith [ht.2, hx_I.2]⟩⟩ ⟨htw ▸ N6_4.mem_marks_right i, htw ▸ hxi_ne⟩
+        rw [hc]; simp [lam, InteractingSLE.sleLambda]
+  refine ⟨hA_v, hB_w, fun h => ?_, hG_id η hη_pos _ hA_v hmatch_v, hG_id η hη_pos _ hB_w hmatch_w⟩
+  have hmid_sub : N.middle.inside ≤ hWin := N4_1.inside_le_hWin hN.2.1
+  rw [N37_3.localField_id hN k v₀ (q.inPocket k h)]
+  unfold Launch.localField Pocket.inPocket coordField
+  rw [← N21_2.pullAdd_id_restrict hmid_sub,
+    N4_6FieldCompose.pullAdd_comp hpf.1 hpf.2.2.1 hpf.2.1 (continuousOn_const.mul hpf.2.2.2.2.1)
+      differentiableOn_id (injOn_id _) (fun z hz => hmid_sub hz) continuousOn_const]
+  exact N4_6FieldRead.pullAdd_congr_on h (fun _ _ => rfl) (fun _ _ => by ring)
+
+/-- **Intermediate-chart launch for two-angle opening**: given `U` (simple half-chord avoiding `Ioi 0`),
+`γ₀ := U.through (semiNest η).inner.edge.trace`, `q_U := incident U 1`, and `q_γ := incident (radialExtend γ₀) 1`,
+for ALL sufficiently small `η' > 0` (`η' < η₀`), the transition map `Ψ := InverseOn q_U.chart (closure half) ∘ q_γ.chart`
+defines a valid `Launch` on `semiNest η'` for any ready word `v_U` matching `w_ref` at `0`, with:
+- `Launch.localField (semiNest η') k (q_U.inPocket k h) = coordField (semiNest η').middle.inside (localCoord q_γ.chart) q_γ.arg (chi k) h`,
+- and `(Launch.segment (semiNest η') M').map q_γ.chart = (M'.through (Ψ '' (semiNest η').inner.edge.trace)).map q_U.chart`! -/
+theorem exists_intermediate_chart_launch {k η : ℝ} (hk : 0 < k) (hη : 0 < η)
+    {U : Curve} (hUs : U.Simple) (hUh : halfChord U) (hUopp : Disjoint U.realTrace Side.right.ray)
+    {v_U w_ref : Word} (hv : v_U.ready) (hw_ref : w_ref = Word.adjacent (v_U.cum .left 0) (v_U.cum .right 0)) :
+    let γ₀ := U.through (N6_3Nest.semiNest η).inner.edge.trace
+    let q_U := incident U 1
+    let q_γ := incident (radialExtend γ₀) 1
+    let Ψ : SphereMap := InverseOn q_U.chart (closure half) ∘ q_γ.chart
+    let Ψ_arg : ℂ → ℝ := fun z => q_γ.arg z - q_U.arg (localCoord Ψ z)
+    let L : Launch := ⟨v_U, Ψ, Ψ_arg⟩
+    ∃ η₀ > 0, ∀ η' : ℝ, 0 < η' → η' < η₀ →
+      let N' := N6_3Nest.semiNest η'
+      q_γ.chart '' closure (onSphere N'.outer.inside) ⊆ pt '' (ball (0 : ℂ) η ∩ Hbar) ∧
+      L.valid N' ∧ (N37_3.idLaunch w_ref).matchesOn N' k L ∧
+      (∀ h : HField, L.localField N' k (q_U.inPocket k h) =
+        coordField N'.middle.inside (localCoord q_γ.chart) q_γ.arg (chi k) h) ∧
+      (∀ M' : Curve, halfChord M' → M'.Simple →
+        (L.segment N' M').map q_γ.chart = (M'.through (Ψ '' N'.inner.edge.trace)).map q_U.chart ∧
+        (M'.map q_U.chart).through (q_γ.chart '' N'.inner.edge.trace) =
+          (M'.through (Ψ '' N'.inner.edge.trace)).map q_U.chart) := by
+  intro γ₀ q_U q_γ Ψ Ψ_arg L
+  obtain ⟨hU's, hU'h, hU'opp, η₁, hη₁, hη₁_le, htr_iff, hop_iff⟩ := radialExtend_geom hη hUs hUh hUopp
+  have hspU := N9_8.incident_spec (N6_6Pocket.exists_ispec hUs hUh.1 hUh.2.1 hUh.2.2
+    (fun hm => Set.disjoint_left.1 hUopp hm (by show 0 < (1 : ℝ) * 1; norm_num)))
+  have hspγ := N9_8.incident_spec (N6_6Pocket.exists_ispec hU's hU'h.1 hU'h.2.1 hU'h.2.2
+    (fun hm => Set.disjoint_left.1 hU'opp hm (by show 0 < (1 : ℝ) * 1; norm_num)))
+  have hqU : q_U.ofChord U := hspU.1
+  have hqγ : q_γ.ofChord (radialExtend γ₀) := hspγ.1
+  have hqU_s : q_U.side = .right := N6_6.side_eq_of_sign (N6_6.ispec_sign hspU) rfl
+  have hqγ_s : q_γ.side = .right := N6_6.side_eq_of_sign (N6_6.ispec_sign hspγ) rfl
+  have hqU_pc := hqU.2.2.2.2.1.1.1.2; have hqU_pi := hqU.2.2.2.2.1.2
+  have hqγ_pc := hqγ.2.2.2.2.1.1.1.2; have hqγ_pi := hqγ.2.2.2.2.1.2
+  have hqU_0 : q_U.chart (pt 0) = pt 0 := hqU.2.2.2.2.2.1.1
+  have hqγ_0 : q_γ.chart (pt 0) = pt 0 := hqγ.2.2.2.2.2.1.1
+  have hqU_1 : q_U.chart pole = pole := hqU.2.2.2.2.2.1.2
+  have hqγ_1 : q_γ.chart pole = pole := hqγ.2.2.2.2.2.1.2
+  have hpfU := N4_5J.pocket_frame hqU
+  have hpfγ := N4_5J.pocket_frame hqγ
+  have hbaseU : q_U.chart '' Side.right.physicalRay = Side.right.physicalRay := by
+    have := N6_6.ispec_base hspU; unfold Pocket.base bank at this; rwa [hqU_s] at this
+  have hbaseγ : q_γ.chart '' Side.right.physicalRay = Side.right.physicalRay := by
+    have := N6_6.ispec_base hspγ; unfold Pocket.base bank at this; rwa [hqγ_s] at this
+  have hbankU : q_U.chart '' Side.left.physicalRay = U.openTrace := by
+    have := N6_6.ispec_bank hspU; rwa [hqU_s] at this
+  have hbankγ : q_γ.chart '' Side.left.physicalRay = (radialExtend γ₀).openTrace := by
+    have := N6_6.ispec_bank hspγ; rwa [hqγ_s] at this
+  -- Choose `r₁ > 0` so `q_γ.chart '' (pt '' cdisk r₁) ⊆ pt '' (ball 0 η₁ ∩ Hbar)`!
+  have hO_ball : IsOpen (pt '' ball (0 : ℂ) η₁) := OnePoint.isOpenEmbedding_coe.isOpenMap _ isOpen_ball
+  have hc0 : ContinuousWithinAt (fun z : ℂ => q_γ.chart (pt z)) Hbar 0 :=
+    hqγ_pc.comp_continuousWithinAt OnePoint.continuous_coe.continuousWithinAt (fun z hz => N1_1.mem_closure_half_iff.2 hz)
+  obtain ⟨r₁, hr₁, hr₁_sub⟩ := Metric.mem_nhdsWithin_iff.1 (hc0 (hO_ball.mem_nhds ⟨0, mem_ball_self hη₁, hqγ_0.symm⟩))
+  -- Show `q_γ.chart '' (pt '' halfDisk r₁) ⊆ onSphere q_U.dom` by connectedness!
+  have hγ_into_qU : ∀ z ∈ N6_3Nest.halfDisk r₁, localCoord q_γ.chart z ∈ points q_U.dom := by
+    have hsub_off : localCoord q_γ.chart '' N6_3Nest.halfDisk r₁ ⊆ H \ U.finiteTrace := by
+      rintro _ ⟨z, hz, rfl⟩
+      have hzd : localCoord q_γ.chart z ∈ points q_γ.dom := hpfγ.2.2.2.1 ▸ ⟨z, hz.1, rfl⟩
+      have hpt_z : pt (localCoord q_γ.chart z) = q_γ.chart (pt z) := by
+        have hne : q_γ.chart (pt z) ≠ pole := fun hp => by
+          obtain ⟨u, -, hu⟩ := hqγ.2.2.2.2.1.1.2 ⟨z, hz.1, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+        exact N17_2Chart.pt_value hne
+      have hz_b : localCoord q_γ.chart z ∈ ball (0 : ℂ) η₁ := by
+        obtain ⟨w, hw, hwq⟩ := hr₁_sub ⟨by simpa [mem_ball_zero_iff] using hz.2, hz.1.le⟩
+        rwa [← OnePoint.coe_injective (hpt_z.trans hwq.symm)]
+      refine ⟨(N4_5ZR.pocket_sub_offTr hqγ hzd).1, fun hm => (N4_5ZR.pocket_sub_offTr hqγ hzd).2 ?_⟩
+      exact (htr_iff _ hz_b).2 hm
+    have hmeet : (localCoord q_γ.chart '' N6_3Nest.halfDisk r₁ ∩ points q_U.dom).Nonempty := by
+      -- Near `r₁ / 2 ∈ Ioi 0`, `q_γ.chart (r₁ / 2) = realPt y₀` (`y₀ ∈ (0, η₁)`) lies on `∂q_U.dom`,
+      -- so a small half-ball around `y₀` lies in `points q_U.dom`, and `q_γ.chart (r₁ / 2 + i ε)` enters it!
+      have hx_pos : (0 : ℝ) < r₁ / 2 := half_pos hr₁
+      have hqm : q_γ.chart (realPt (r₁ / 2)) ∈ Side.right.physicalRay :=
+        hbaseγ ▸ ⟨realPt (r₁ / 2), ⟨r₁ / 2, by simpa [Side.ray, Side.sign] using hx_pos, rfl⟩, rfl⟩
+      obtain ⟨y₀, hy₀, hy₀q⟩ := hqm
+      have hy₀p : 0 < y₀ := by simpa [Side.ray, Side.sign] using hy₀
+      have hU_cl : IsClosed U.finiteTrace := (N9_8.isClosed_trace U).preimage OnePoint.continuous_coe
+      have hy₀_off : (y₀ : ℂ) ∉ U.finiteTrace := fun hm => Set.disjoint_left.1 hUopp hm hy₀
+      obtain ⟨δ_y, hδy, hδy_b⟩ := Metric.isOpen_iff.1 hU_cl.isOpen_compl (y₀ : ℂ) hy₀_off
+      -- `ball y₀ δ_y ∩ H ⊆ points q_U.dom` (since `q_U.base = Side.right.physicalRay`, `ball y₀ δ_y ∩ H` meets `q_U.dom`!)
+      have hball_dom : ball (y₀ : ℂ) δ_y ∩ H ⊆ points q_U.dom := by
+        have hmeetU : (ball (y₀ : ℂ) δ_y ∩ H ∩ points q_U.dom).Nonempty := by
+          obtain ⟨_, ⟨x_u, hxu, rfl⟩, hqxu⟩ := hbaseU.symm ▸ (⟨y₀, hy₀, rfl⟩ : realPt y₀ ∈ Side.right.physicalRay)
+          have hO' : IsOpen (pt '' ball (y₀ : ℂ) δ_y) := OnePoint.isOpenEmbedding_coe.isOpenMap _ isOpen_ball
+          have hcU : ContinuousWithinAt (fun z : ℂ => q_U.chart (pt z)) H (x_u : ℂ) :=
+            (hqU_pc.mono subset_closure).comp OnePoint.continuous_coe.continuousWithinAt (fun z hz => ⟨z, hz, rfl⟩)
+          obtain ⟨ε, hε, hεb⟩ := Metric.mem_nhdsWithin_iff.1 (hcU (hO'.mem_nhds ⟨y₀, mem_ball_self hδy, hqxu.symm⟩))
+          set w₁ := (x_u : ℂ) + ((ε / 2 : ℝ) : ℂ) * Complex.I
+          have hw₁H : w₁ ∈ H := by simp [w₁, H, hε]
+          obtain ⟨u, hu, huq⟩ := hεb ⟨by
+            rw [dist_eq_norm, show w₁ - (x_u : ℂ) = ((ε / 2 : ℝ) : ℂ) * Complex.I by dsimp [w₁]; ring,
+              norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (half_pos hε), Complex.norm_I, mul_one]; linarith, hw₁H⟩
+          have hu_d : u ∈ points q_U.dom := by
+            obtain ⟨v', hv', hv'e⟩ := hqU.2.2.2.2.1.1.2 ⟨w₁, hw₁H, rfl⟩
+            rwa [← OnePoint.coe_injective (huq.trans hv'e.symm)] at hv'
+          exact ⟨u, ⟨hu, (N4_5ZR.pocket_sub_offTr hqU hu_d).1⟩, hu_d⟩
+        obtain ⟨w, hw1, hw2⟩ := hmeetU
+        have hcomp_eq : connectedComponentIn (H \ U.finiteTrace) w = points q_U.dom := by
+          have hsub_c : onSphere q_U.dom = connectedComponentIn (half \ U.trace) (pt w) :=
+            (hqU.2.2.2.1.2.connectedComponentIn_eq ⟨w, hw2, rfl⟩).symm
+          ext u; constructor
+          · intro hu
+            have him : pt '' connectedComponentIn (H \ U.finiteTrace) w ⊆ connectedComponentIn (half \ U.trace) (pt w) :=
+              (isConnected_connectedComponentIn_iff.2 (N4_5ZR.pocket_sub_offTr hqU hw2)).image pt
+                OnePoint.continuous_coe.continuousOn |>.subset_connectedComponentIn
+                ⟨w, mem_connectedComponentIn (N4_5ZR.pocket_sub_offTr hqU hw2), rfl⟩
+                (by rintro _ ⟨v', hv', rfl⟩; have := connectedComponentIn_subset _ _ hv'; exact ⟨⟨v', this.1, rfl⟩, this.2⟩)
+            have hu' := him ⟨u, hu, rfl⟩; rw [← hsub_c] at hu'
+            obtain ⟨v', hv', hvu⟩ := hu'; rwa [← OnePoint.coe_injective hvu]
+          · intro hu
+            have hdom_c : IsConnected (points q_U.dom) := by
+              rw [← hpfU.2.2.2.1]
+              exact ⟨⟨_, ⟨Complex.I, by simp [H], rfl⟩⟩, InteractingSLE.convex_H.isPreconnected.image _ hpfU.1.continuousOn⟩
+            exact hdom_c.subset_connectedComponentIn hw2 (fun v' hv' => N4_5ZR.pocket_sub_offTr hqU hv') hu
+        rw [← hcomp_eq]
+        exact ⟨⟨w, hw1⟩, ((convex_ball _ _).inter InteractingSLE.convex_H).isPreconnected⟩.subset_connectedComponentIn
+          hw1 (fun z ⟨hz1, hz2⟩ => ⟨hz2, hδy_b hz1⟩)
+      have hcγ : ContinuousWithinAt (fun z : ℂ => q_γ.chart (pt z)) H ((r₁ / 2 : ℝ) : ℂ) :=
+        (hqγ_pc.mono subset_closure).comp OnePoint.continuous_coe.continuousWithinAt (fun z hz => ⟨z, hz, rfl⟩)
+      have hO' : IsOpen (pt '' ball (y₀ : ℂ) δ_y) := OnePoint.isOpenEmbedding_coe.isOpenMap _ isOpen_ball
+      obtain ⟨ε, hε, hεb⟩ := Metric.mem_nhdsWithin_iff.1 (hcγ (hO'.mem_nhds ⟨y₀, mem_ball_self hδy, hy₀q⟩))
+      set τ := min (ε / 2) (r₁ / 4)
+      have hτ0 : 0 < τ := lt_min (by positivity) (by positivity)
+      set w₁ := ((r₁ / 2 : ℝ) : ℂ) + (τ : ℂ) * Complex.I
+      have hw₁_hd : w₁ ∈ N6_3Nest.halfDisk r₁ := by
+        refine ⟨by simp [w₁, hτ0], ?_⟩
+        rw [mem_ball_zero_iff]
+        calc ‖w₁‖ ≤ ‖((r₁ / 2 : ℝ) : ℂ)‖ + ‖(τ : ℂ) * Complex.I‖ := norm_add_le _ _
+          _ = r₁ / 2 + τ := by simp [Complex.norm_real, abs_of_pos hx_pos, abs_of_pos hτ0]
+          _ < r₁ := by linarith [min_le_right (ε / 2) (r₁ / 4)]
+      obtain ⟨u, hu, huq⟩ := hεb ⟨by
+        rw [dist_eq_norm, show w₁ - ((r₁ / 2 : ℝ) : ℂ) = (τ : ℂ) * Complex.I by dsimp [w₁]; ring,
+          norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hτ0, Complex.norm_I, mul_one]
+        linarith [min_le_left (ε / 2) (r₁ / 4)], hw₁_hd.1⟩
+      have hu_eq : localCoord q_γ.chart w₁ = u := by change value (q_γ.chart (pt w₁)) = u; rw [← huq]; rfl
+      have huH : u ∈ H := hu_eq ▸ (N4_5ZR.pocket_sub_offTr hqγ (hpfγ.2.2.2.1 ▸ ⟨w₁, hw₁_hd.1, rfl⟩)).1
+      exact ⟨u, ⟨w₁, hw₁_hd, hu_eq⟩, hball_dom ⟨hu, huH⟩⟩
+    obtain ⟨w, hw1, hw2⟩ := hmeet
+    have hcomp_eq : connectedComponentIn (H \ U.finiteTrace) w = points q_U.dom := by
+      have hsub_c : onSphere q_U.dom = connectedComponentIn (half \ U.trace) (pt w) :=
+        (hqU.2.2.2.1.2.connectedComponentIn_eq ⟨w, hw2, rfl⟩).symm
+      ext u; constructor
+      · intro hu
+        have him : pt '' connectedComponentIn (H \ U.finiteTrace) w ⊆ connectedComponentIn (half \ U.trace) (pt w) :=
+          (isConnected_connectedComponentIn_iff.2 (N4_5ZR.pocket_sub_offTr hqU hw2)).image pt
+            OnePoint.continuous_coe.continuousOn |>.subset_connectedComponentIn
+            ⟨w, mem_connectedComponentIn (N4_5ZR.pocket_sub_offTr hqU hw2), rfl⟩
+            (by rintro _ ⟨v', hv', rfl⟩; have := connectedComponentIn_subset _ _ hv'; exact ⟨⟨v', this.1, rfl⟩, this.2⟩)
+        have hu' := him ⟨u, hu, rfl⟩; rw [← hsub_c] at hu'
+        obtain ⟨v', hv', hvu⟩ := hu'; rwa [← OnePoint.coe_injective hvu]
+      · intro hu
+        have hdom_c : IsConnected (points q_U.dom) := by
+          rw [← hpfU.2.2.2.1]
+          exact ⟨⟨_, ⟨Complex.I, by simp [H], rfl⟩⟩, InteractingSLE.convex_H.isPreconnected.image _ hpfU.1.continuousOn⟩
+        exact hdom_c.subset_connectedComponentIn hw2 (fun v' hv' => N4_5ZR.pocket_sub_offTr hqU hv') hu
+    have hhd_conn : IsPreconnected (N6_3Nest.halfDisk r₁) :=
+      (InteractingSLE.convex_H.inter (convex_ball (0 : ℂ) r₁)).isPreconnected
+    intro z hz
+    rw [← hcomp_eq]
+    exact ⟨⟨w, hw1⟩, hhd_conn.image _ (hpfγ.1.continuousOn.mono fun u hu => hu.1)⟩.subset_connectedComponentIn
+      hw1 hsub_off ⟨z, hz, rfl⟩
+  -- `q_γ.chart` maps `closure (pt '' halfDisk (r₁ / 2))` into `q_U.chart '' closure half`,
+  -- maps `(-r₁/2, 0)` into `U.openTrace = q_U.chart '' Side.left.physicalRay` and `(0, r₁/2)` into `Side.right.physicalRay`!
+  have hΨ_real : ∀ x ∈ Ioo (-(r₁ / 2)) (r₁ / 2), ∃ y : ℝ, Ψ (realPt x) = realPt y ∧ (x < 0 → y < 0) ∧ (0 < x → 0 < y) := by
+    intro x hx
+    rcases lt_trichotomy x 0 with hneg | rfl | hpos
+    · have hm : q_γ.chart (realPt x) ∈ (radialExtend γ₀).openTrace :=
+        hbankγ ▸ ⟨realPt x, ⟨x, by simpa [Side.ray, Side.sign] using hneg, rfl⟩, rfl⟩
+      have hxb : dist (x : ℂ) 0 < r₁ := by rw [dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_lt]; constructor <;> linarith [hx.1, hx.2]
+      obtain ⟨w, hw, hwq⟩ := hr₁_sub ⟨hxb, by simp [Hbar]⟩
+      have hmU : q_γ.chart (realPt x) ∈ U.openTrace := by rw [← hwq] at hm ⊢; exact (hop_iff w hw).1 hm
+      rw [← hbankU] at hmU; obtain ⟨_, ⟨y, hy, rfl⟩, hqy⟩ := hmU
+      refine ⟨y, ?_, fun _ => by simpa [Side.ray, Side.sign] using hy, fun h => absurd h (not_lt.2 hneg.le)⟩
+      change InverseOn q_U.chart (closure half) (q_γ.chart (realPt x)) = realPt y
+      rw [← hqy, N6_6Branch.inverse_at hqU (N9_8.realPt_mem_closure_half y)]
+    · refine ⟨0, ?_, fun h => absurd h (lt_irrefl 0), fun h => absurd h (lt_irrefl 0)⟩
+      change InverseOn q_U.chart (closure half) (q_γ.chart (pt 0)) = pt 0
+      rw [hqγ_0, ← hqU_0, N6_6Branch.inverse_at hqU N6_6.pt_zero_mem_closure_half]
+    · have hm : q_γ.chart (realPt x) ∈ Side.right.physicalRay :=
+        hbaseγ ▸ ⟨realPt x, ⟨x, by simpa [Side.ray, Side.sign] using hpos, rfl⟩, rfl⟩
+      rw [← hbaseU] at hm; obtain ⟨_, ⟨y, hy, rfl⟩, hqy⟩ := hm
+      refine ⟨y, ?_, fun h => absurd h (not_lt.2 hpos.le), fun _ => by simpa [Side.ray, Side.sign] using hy⟩
+      change InverseOn q_U.chart (closure half) (q_γ.chart (realPt x)) = realPt y
+      rw [← hqy, N6_6Branch.inverse_at hqU (N9_8.realPt_mem_closure_half y)]
+  -- `Ψ` is holomorphic & injective on `halfDisk (r₁ / 2)`, continuous on `cdisk (r₁ / 2)`, real on `(-r₁/2, r₁/2)`,
+  -- and `Ψ_arg` is a lift on `halfDisk (r₁ / 2)` tending to `0` at EVERY `x ∈ (-r₁/2, r₁/2)` (by `N15_4.chart_reflection`!)!
+  have hcl_into_qU : MapsTo q_γ.chart (pt '' N6_3Nest.cdisk (r₁ / 2)) (q_U.chart '' closure half) := by
+    rw [N6_6Branch.closed_image hqU, ← N6_3Nest.closure_semi (half_pos hr₁)]
+    have h1 : q_γ.chart '' (pt '' N6_3Nest.halfDisk (r₁ / 2)) ⊆ onSphere q_U.dom := by
+      rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
+      have hz1 : z ∈ N6_3Nest.halfDisk r₁ := ⟨hz.1, (mem_ball_zero_iff.1 hz.2).trans (by linarith)⟩
+      have hne : q_γ.chart (pt z) ≠ pole := fun hp => by
+        obtain ⟨u, -, hu⟩ := hqγ.2.2.2.2.1.1.2 ⟨z, hz.1, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+      rw [← N17_2Chart.pt_value hne]; exact ⟨_, hγ_into_qU z hz1, rfl⟩
+    intro y hy
+    have hsub_cl : closure (pt '' N6_3Nest.halfDisk (r₁ / 2)) ⊆ closure half :=
+      closure_mono (by rintro _ ⟨z, hz, rfl⟩; exact ⟨z, hz.1, rfl⟩)
+    exact closure_mono h1 ((hqγ_pc.mono hsub_cl).image_closure_subset_closure_image (mem_image_of_mem _ hy))
+  have hinvU_c : ContinuousOn (InverseOn q_U.chart (closure half)) (q_U.chart '' closure half) :=
+    N14_1.continuousOn_inverseOn isClosed_closure.isCompact hqU_pc hqU_pi
+  have hinvU_i : InjOn (InverseOn q_U.chart (closure half)) (q_U.chart '' closure half) := by
+    rintro _ ⟨z₁, hz₁, rfl⟩ _ ⟨z₂, hz₂, rfl⟩ heq
+    rw [N6_6Branch.inverse_at hqU hz₁, N6_6Branch.inverse_at hqU hz₂] at heq; rw [heq]
+  have hΨ_cont_cd : ContinuousOn (localCoord Ψ) (N6_3Nest.cdisk (r₁ / 2)) := by
+    intro z hz
+    have hc1 : ContinuousWithinAt (fun w : ℂ => Ψ (pt w)) (N6_3Nest.cdisk (r₁ / 2)) z :=
+      (hinvU_c.comp (hqγ_pc.mono (by rw [← N6_3Nest.closure_semi (half_pos hr₁)]; exact closure_mono (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu.1, rfl⟩)))
+        hcl_into_qU).comp_continuousWithinAt OnePoint.continuous_coe.continuousWithinAt (fun w hw => ⟨w, hw, rfl⟩)
+    have hne : Ψ (pt z) ≠ pole := fun hp => by
+      obtain ⟨ζ, hζ, hζq⟩ := hcl_into_qU ⟨z, hz, rfl⟩
+      have hζp : ζ = pole := by
+        change InverseOn q_U.chart (closure half) (q_γ.chart (pt z)) = pole at hp
+        rwa [← hζq, N6_6Branch.inverse_at hqU hζ] at hp
+      have hγp : q_γ.chart (pt z) = pole := by rw [← hζq, hζp, hqU_1]
+      exact OnePoint.coe_ne_infty z (hqγ_pi (N1_1.mem_closure_half_iff.2 hz.1) N17_2Chart.pole_mem (hγp.trans hqγ_1.symm))
+    exact (SphereRiemann.continuousAt_value hne).comp_continuousWithinAt hc1
+  have hΨ_maps_hd : MapsTo (localCoord Ψ) (N6_3Nest.halfDisk (r₁ / 2)) H := fun z hz => by
+    have hz1 : z ∈ N6_3Nest.halfDisk r₁ := ⟨hz.1, (mem_ball_zero_iff.1 hz.2).trans (by linarith)⟩
+    have hzd : localCoord q_γ.chart z ∈ points q_U.dom := hγ_into_qU z hz1
+    obtain ⟨ζ, hζH, hζeq⟩ := hpfU.2.2.2.1.symm ▸ hzd
+    have hneγ : q_γ.chart (pt z) ≠ pole := fun hp => by
+      obtain ⟨u, -, hu⟩ := hqγ.2.2.2.2.1.1.2 ⟨z, hz.1, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+    have hneU : q_U.chart (pt ζ) ≠ pole := fun hp => by
+      obtain ⟨u, -, hu⟩ := hqU.2.2.2.2.1.1.2 ⟨ζ, hζH, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+    have hqeq : q_γ.chart (pt z) = q_U.chart (pt ζ) := by
+      rw [← N17_2Chart.pt_value hneγ, ← N17_2Chart.pt_value hneU, hζeq]
+    change (value (InverseOn q_U.chart (closure half) (q_γ.chart (pt z)))).im > 0
+    rw [hqeq, N6_6Branch.inverse_at hqU (subset_closure ⟨ζ, hζH, rfl⟩)]; simpa [value, pt] using hζH
+  have hΨ_diff_hd : DifferentiableOn ℂ (localCoord Ψ) (N6_3Nest.halfDisk (r₁ / 2)) := by
+    intro z hz
+    have hz1 : z ∈ N6_3Nest.halfDisk r₁ := ⟨hz.1, (mem_ball_zero_iff.1 hz.2).trans (by linarith)⟩
+    have hzd : localCoord q_γ.chart z ∈ points q_U.dom := hγ_into_qU z hz1
+    obtain ⟨ζ, hζH, hζeq⟩ := hpfU.2.2.2.1.symm ▸ hzd
+    have hda_U : DifferentiableAt ℂ (localCoord q_U.chart) ζ := (hpfU.1 ζ hζH).differentiableAt (QuantumZipper.isOpen_H.mem_nhds hζH)
+    have hda_γ : DifferentiableAt ℂ (localCoord q_γ.chart) z := (hpfγ.1 z hz.1).differentiableAt (QuantumZipper.isOpen_H.mem_nhds hz.1)
+    have hcont_inv : ContinuousAt (localCoord (InverseOn q_U.chart (closure half))) (localCoord q_γ.chart z) := by
+      have hc1 := hinvU_c.continuousAt (by rw [N6_6Branch.closed_image hqU]; exact Filter.mem_of_superset ((isOpen_onSphere q_U.dom).mem_nhds ⟨_, hzd, rfl⟩) subset_closure)
+      have hneU : q_U.chart (pt ζ) ≠ pole := fun hp => by
+        obtain ⟨u, -, hu⟩ := hqU.2.2.2.2.1.1.2 ⟨ζ, hζH, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+      have hne_i : InverseOn q_U.chart (closure half) (pt (localCoord q_γ.chart z)) ≠ pole := by
+        rw [← hζeq, N17_2Chart.pt_value hneU, N6_6Branch.inverse_at hqU (subset_closure ⟨ζ, hζH, rfl⟩)]; exact OnePoint.coe_ne_infty ζ
+      exact (SphereRiemann.continuousAt_value hne_i).comp (hc1.comp OnePoint.continuous_coe.continuousAt)
+    have hleft : LeftInvOn (localCoord (InverseOn q_U.chart (closure half))) (localCoord q_U.chart) H := fun u hu => by
+      have hne : q_U.chart (pt u) ≠ pole := fun hp => by
+        obtain ⟨v', -, hv'⟩ := hqU.2.2.2.2.1.1.2 ⟨u, hu, rfl⟩; exact OnePoint.coe_ne_infty v' (hv'.trans hp)
+      show value (InverseOn q_U.chart (closure half) (pt (value (q_U.chart (pt u))))) = u
+      rw [N17_2Chart.pt_value hne, N6_6Branch.inverse_at hqU (subset_closure ⟨u, hu, rfl⟩)]; rfl
+    have hright : RightInvOn (localCoord (InverseOn q_U.chart (closure half))) (localCoord q_U.chart) (points q_U.dom) := fun v' hv' => by
+      obtain ⟨u, hu, rfl⟩ := hpfU.2.2.2.1.symm ▸ hv'; rw [hleft hu]
+    have hinv_hd : HasDerivAt (localCoord (InverseOn q_U.chart (closure half))) (deriv (localCoord q_U.chart) ζ)⁻¹ (localCoord q_γ.chart z) :=
+      HasDerivAt.of_local_left_inverse hcont_inv (by rw [← hζeq, hleft hζH]; exact hda_U.hasDerivAt)
+        (Filter.eventually_of_mem (q_U.dom.isOpen.mem_nhds hzd) fun v' hv' => hright hv')
+    have heq_nb : localCoord Ψ =ᶠ[𝓝 z] (localCoord (InverseOn q_U.chart (closure half)) ∘ localCoord q_γ.chart) := by
+      filter_upwards [(N26_2.isOpen_halfDisk (r₁ / 2)).mem_nhds hz] with u hu
+      have hneγ : q_γ.chart (pt u) ≠ pole := fun hp => by
+        obtain ⟨v', -, hv'⟩ := hqγ.2.2.2.2.1.1.2 ⟨u, hu.1, rfl⟩; exact OnePoint.coe_ne_infty v' (hv'.trans hp)
+      change value (InverseOn q_U.chart (closure half) (q_γ.chart (pt u))) =
+        value (InverseOn q_U.chart (closure half) (pt (value (q_γ.chart (pt u)))))
+      rw [N17_2Chart.pt_value hneγ]
+    exact ((hinv_hd.comp z hda_γ.hasDerivAt).congr_of_eventuallyEq heq_nb).differentiableAt.differentiableWithinAt
+  have hΨ_inj_hd : InjOn (localCoord Ψ) (N6_3Nest.halfDisk (r₁ / 2)) := fun z₁ hz₁ z₂ hz₂ heq => by
+    have hne : ∀ z ∈ N6_3Nest.halfDisk (r₁ / 2), Ψ (pt z) ≠ pole := fun z hz hp => by
+      have hz1 : z ∈ N6_3Nest.halfDisk r₁ := ⟨hz.1, (mem_ball_zero_iff.1 hz.2).trans (by linarith)⟩
+      obtain ⟨ζ, hζH, hζeq⟩ := hpfU.2.2.2.1.symm ▸ hγ_into_qU z hz1
+      have hneγ : q_γ.chart (pt z) ≠ pole := fun h => by
+        obtain ⟨u, -, hu⟩ := hqγ.2.2.2.2.1.1.2 ⟨z, hz.1, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans h)
+      have hneU : q_U.chart (pt ζ) ≠ pole := fun h => by
+        obtain ⟨u, -, hu⟩ := hqU.2.2.2.2.1.1.2 ⟨ζ, hζH, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans h)
+      change InverseOn q_U.chart (closure half) (q_γ.chart (pt z)) = pole at hp
+      rw [← N17_2Chart.pt_value hneγ, ← hζeq, N17_2Chart.pt_value hneU,
+        N6_6Branch.inverse_at hqU (subset_closure ⟨ζ, hζH, rfl⟩)] at hp
+      exact OnePoint.coe_ne_infty ζ hp
+    have h1 : Ψ (pt z₁) = Ψ (pt z₂) := by rw [← N17_2Chart.pt_value (hne z₁ hz₁), ← N17_2Chart.pt_value (hne z₂ hz₂), heq]
+    have h2 : q_γ.chart (pt z₁) = q_γ.chart (pt z₂) :=
+      hinvU_i (hcl_into_qU ⟨z₁, N6_3Nest.halfDisk_sub_cdisk _ hz₁, rfl⟩)
+        (hcl_into_qU ⟨z₂, N6_3Nest.halfDisk_sub_cdisk _ hz₂, rfl⟩) h1
+    exact OnePoint.coe_injective (hqγ_pi (subset_closure ⟨z₁, hz₁.1, rfl⟩) (subset_closure ⟨z₂, hz₂.1, rfl⟩) h2)
+  -- `Ψ_arg` is a lift of `localCoord Ψ` on `halfDisk (r₁ / 2)` AND tends to `0` on `(-r₁ / 2, r₁ / 2)`!
+  have hΨ_lift : Lift (N6_3Nest.halfDisk (r₁ / 2)) (localCoord Ψ) Ψ_arg := by
+    refine ⟨(hpfγ.2.2.2.2.1.mono fun z hz => hz.1).sub (hpfU.2.2.2.2.1.comp hΨ_diff_hd.continuousOn hΨ_maps_hd), fun z hz => ?_⟩
+    set ζ := localCoord Ψ z
+    have hζH : ζ ∈ H := hΨ_maps_hd hz
+    have hqζ : localCoord q_U.chart ζ = localCoord q_γ.chart z := by
+      have hz1 : z ∈ N6_3Nest.halfDisk r₁ := ⟨hz.1, (mem_ball_zero_iff.1 hz.2).trans (by linarith)⟩
+      obtain ⟨ζ', hζ'H, hζ'eq⟩ := hpfU.2.2.2.1.symm ▸ hγ_into_qU z hz1
+      have hneγ : q_γ.chart (pt z) ≠ pole := fun hp => by
+        obtain ⟨u, -, hu⟩ := hqγ.2.2.2.2.1.1.2 ⟨z, hz.1, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+      have hneU : q_U.chart (pt ζ') ≠ pole := fun hp => by
+        obtain ⟨u, -, hu⟩ := hqU.2.2.2.2.1.1.2 ⟨ζ', hζ'H, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+      have hζeq' : ζ = ζ' := by
+        change value (InverseOn q_U.chart (closure half) (q_γ.chart (pt z))) = ζ'
+        rw [← N17_2Chart.pt_value hneγ, ← hζ'eq, N17_2Chart.pt_value hneU,
+          N6_6Branch.inverse_at hqU (subset_closure ⟨ζ', hζ'H, rfl⟩)]; rfl
+      rw [hζeq', hζ'eq]
+    have hda_U := (hpfU.1 ζ hζH).differentiableAt (QuantumZipper.isOpen_H.mem_nhds hζH)
+    have hda_Ψ := (hΨ_diff_hd z hz).differentiableAt ((N26_2.isOpen_halfDisk (r₁ / 2)).mem_nhds hz)
+    have hcomp_eq : (localCoord q_U.chart ∘ localCoord Ψ) =ᶠ[𝓝 z] localCoord q_γ.chart := by
+      filter_upwards [(N26_2.isOpen_halfDisk (r₁ / 2)).mem_nhds hz] with u hu
+      have hu1 : u ∈ N6_3Nest.halfDisk r₁ := ⟨hu.1, (mem_ball_zero_iff.1 hu.2).trans (by linarith)⟩
+      obtain ⟨ζ', hζ'H, hζ'eq⟩ := hpfU.2.2.2.1.symm ▸ hγ_into_qU u hu1
+      have hneγ : q_γ.chart (pt u) ≠ pole := fun hp => by
+        obtain ⟨v', -, hv'⟩ := hqγ.2.2.2.2.1.1.2 ⟨u, hu.1, rfl⟩; exact OnePoint.coe_ne_infty v' (hv'.trans hp)
+      have hneU : q_U.chart (pt ζ') ≠ pole := fun hp => by
+        obtain ⟨v', -, hv'⟩ := hqU.2.2.2.2.1.1.2 ⟨ζ', hζ'H, rfl⟩; exact OnePoint.coe_ne_infty v' (hv'.trans hp)
+      have h1 : localCoord Ψ u = ζ' := by
+        change value (InverseOn q_U.chart (closure half) (q_γ.chart (pt u))) = ζ'
+        rw [← N17_2Chart.pt_value hneγ, ← hζ'eq, N17_2Chart.pt_value hneU,
+          N6_6Branch.inverse_at hqU (subset_closure ⟨ζ', hζ'H, rfl⟩)]; rfl
+      simp only [Function.comp_apply, h1, hζ'eq]
+    have hprod := ((hda_U.hasDerivAt.comp z hda_Ψ.hasDerivAt).congr_of_eventuallyEq hcomp_eq).deriv
+    obtain ⟨hne_γ, harg_γ⟩ := hpfγ.2.2.2.2.2 z hz.1
+    obtain ⟨hne_U, harg_U⟩ := hpfU.2.2.2.2.2 ζ hζH
+    have hd_Ψ : deriv (localCoord Ψ) z = (deriv (localCoord q_U.chart) ζ)⁻¹ * deriv (localCoord q_γ.chart) z :=
+      eq_inv_mul_of_mul_eq hne_U hprod
+    rw [hd_Ψ]
+    refine ⟨mul_ne_zero (inv_ne_zero hne_U) hne_γ, ?_⟩
+    rw [norm_mul, norm_inv]
+    have hcis_sub : cis (q_γ.arg z - q_U.arg ζ) = cis (q_γ.arg z) * (cis (q_U.arg ζ))⁻¹ := by
+      unfold cis; rw [← Complex.exp_neg, ← Complex.exp_add]; congr 1; push_cast; ring
+    rw [show Ψ_arg z = q_γ.arg z - q_U.arg ζ from rfl, hcis_sub,
+      show ((‖deriv (localCoord q_U.chart) ζ‖⁻¹ * ‖deriv (localCoord q_γ.chart) z‖ : ℝ) : ℂ) =
+        ((‖deriv (localCoord q_U.chart) ζ‖ : ℂ))⁻¹ * (‖deriv (localCoord q_γ.chart) z‖ : ℂ) by push_cast; ring]
+    calc (deriv (localCoord q_U.chart) ζ)⁻¹ * deriv (localCoord q_γ.chart) z
+        = ((‖deriv (localCoord q_U.chart) ζ‖ : ℂ) * cis (q_U.arg ζ))⁻¹ * ((‖deriv (localCoord q_γ.chart) z‖ : ℂ) * cis (q_γ.arg z)) := by
+            rw [← harg_U, ← harg_γ]
+      _ = ((‖deriv (localCoord q_U.chart) ζ‖ : ℂ)⁻¹ * (‖deriv (localCoord q_γ.chart) z‖ : ℂ)) *
+            (cis (q_γ.arg z) * (cis (q_U.arg ζ))⁻¹) := by rw [mul_inv]; ring
+  -- By Schwarz reflection (`BasicsReflection`) of `localCoord Ψ` on `ball 0 (r₁ / 2)` + `N6_4.anchored_turn` from `r₁ / 4 > 0`:
+  have hΨ_arg_0 : ∀ x ∈ Ioo (-(r₁ / 2)) (r₁ / 2), Tendsto Ψ_arg (𝓝[N6_3Nest.halfDisk (r₁ / 2)] (x : ℂ)) (𝓝 0) := by
+    have hreg : ∀ x ∈ Ioo (-(r₁ / 2)) (r₁ / 2), N6_4.TurnRegular (localCoord Ψ) Ψ_arg x := fun x hx => by
+      let ρ := min (x - (-(r₁ / 2))) ((r₁ / 2) - x)
+      have hρ : 0 < ρ := lt_min (by linarith [hx.1]) (by linarith [hx.2])
+      have hb_sub : ball (x : ℂ) ρ ∩ H ⊆ N6_3Nest.halfDisk (r₁ / 2) := fun z ⟨hz1, hz2⟩ => ⟨hz2, by
+        rw [mem_ball_zero_iff]
+        have h1 : ‖z - (x : ℂ)‖ < ρ := by simpa [mem_ball, dist_eq_norm] using hz1
+        have h2 : |x| + ρ ≤ r₁ / 2 := by
+          rcases le_or_gt 0 x with hx0 | hx0
+          · rw [abs_of_nonneg hx0]; linarith [min_le_right (x - (-(r₁ / 2))) ((r₁ / 2) - x)]
+          · rw [abs_of_neg hx0]; linarith [min_le_left (x - (-(r₁ / 2))) ((r₁ / 2) - x)]
+        calc ‖z‖ ≤ ‖z - (x : ℂ)‖ + ‖(x : ℂ)‖ := norm_le_insert' z (x : ℂ)
+          _ < ρ + |x| := by rw [Complex.norm_real, Real.norm_eq_abs]; linarith
+          _ ≤ r₁ / 2 := by linarith⟩
+      have hcd_sub : Hbar ∩ ball (x : ℂ) ρ ⊆ N6_3Nest.cdisk (r₁ / 2) := fun z ⟨hz1, hz2⟩ => ⟨hz1, by
+        have h1 : ‖z - (x : ℂ)‖ < ρ := by simpa [mem_ball, dist_eq_norm] using hz2
+        have h2 : |x| + ρ ≤ r₁ / 2 := by
+          rcases le_or_gt 0 x with hx0 | hx0
+          · rw [abs_of_nonneg hx0]; linarith [min_le_right (x - (-(r₁ / 2))) ((r₁ / 2) - x)]
+          · rw [abs_of_neg hx0]; linarith [min_le_left (x - (-(r₁ / 2))) ((r₁ / 2) - x)]
+        calc ‖z‖ ≤ ‖z - (x : ℂ)‖ + ‖(x : ℂ)‖ := norm_le_insert' z (x : ℂ)
+          _ ≤ ρ + |x| := by rw [Complex.norm_real, Real.norm_eq_abs]; linarith
+          _ ≤ r₁ / 2 := by linarith⟩
+      have hreal_b : ∀ z ∈ ball (x : ℂ) ρ, z.im = 0 → (localCoord Ψ z).im = 0 := fun z hz hz0 => by
+        have hz_re : z.re ∈ Ioo (-(r₁ / 2)) (r₁ / 2) := by
+          have h1 : |z.re - x| < ρ := (Complex.abs_re_le_norm (z - (x : ℂ))).trans_lt (by simpa [mem_ball, dist_eq_norm] using hz)
+          rw [abs_lt] at h1; constructor <;> linarith [min_le_left (x - (-(r₁ / 2))) ((r₁ / 2) - x), min_le_right (x - (-(r₁ / 2))) ((r₁ / 2) - x)]
+        obtain ⟨y, hy, -, -⟩ := hΨ_real z.re hz_re
+        rw [show z = (z.re : ℂ) from Complex.ext rfl (by simp [hz0])]
+        change (value (Ψ (realPt z.re))).im = 0; rw [hy]; simp [realPt, value, pt]
+      obtain ⟨G, hGd, hGe, -⟩ := QuantumZipper.CA.exists_reflection_extension
+        (hΨ_diff_hd.mono (by rw [inter_comm]; exact hb_sub)) (hΨ_cont_cd.mono hcd_sub) hreal_b
+      have hGΨ : EqOn G (localCoord Ψ) (ball (x : ℂ) ρ ∩ H) := fun z hz => hGe ⟨hz.2.le, hz.1⟩
+      refine ⟨ρ, hρ, G, ⟨hΨ_lift.1.mono hb_sub, fun z hz => hΨ_lift.2 z (hb_sub hz)⟩, hGd, hGΨ,
+        fun z hz hz0 => by rw [hGe ⟨hz0.symm.le, hz⟩]; exact hreal_b z hz hz0,
+        (hΨ_maps_hd.mono_left hb_sub).congr hGΨ.symm, (hΨ_inj_hd.mono hb_sub).congr hGΨ.symm⟩
+    have hanc : Tendsto Ψ_arg (𝓝[H] (((r₁ / 4 : ℝ) : ℂ))) (𝓝 0) := by
+      have hx0 : (0 : ℝ) < r₁ / 4 := by positivity
+      obtain ⟨y, hy, -, hyp⟩ := hΨ_real (r₁ / 4) ⟨by linarith, by linarith⟩
+      have h1 : Tendsto q_γ.arg (𝓝[H] (((r₁ / 4 : ℝ) : ℂ))) (𝓝 0) := by
+        have h := N6_6.pocket_arg_lim hqγ; rw [hqγ_s] at h; exact h (r₁ / 4) hx0
+      have h2 : Tendsto (localCoord Ψ) (𝓝[H] (((r₁ / 4 : ℝ) : ℂ))) (𝓝[H] (y : ℂ)) := by
+        have hmem_nh : N6_3Nest.halfDisk (r₁ / 2) ∈ 𝓝[H] (((r₁ / 4 : ℝ) : ℂ)) :=
+          Filter.inter_mem self_mem_nhdsWithin (nhdsWithin_le_nhds (isOpen_ball.mem_nhds
+            (by rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx0]; linarith)))
+        refine tendsto_nhdsWithin_iff.2 ⟨?_, Filter.eventually_of_mem hmem_nh fun z hz => hΨ_maps_hd hz⟩
+        have hval : localCoord Ψ ((r₁ / 4 : ℝ) : ℂ) = (y : ℂ) := by
+          change value (Ψ (realPt (r₁ / 4))) = (y : ℂ); rw [hy]; rfl
+        have hc := (hΨ_cont_cd ((r₁ / 4 : ℝ) : ℂ) ⟨by simp, by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx0]; linarith⟩).tendsto
+        rw [hval] at hc
+        exact hc.mono_left (nhdsWithin_mono_of_mem (Filter.mem_of_superset hmem_nh (N6_3Nest.halfDisk_sub_cdisk _)))
+      have h3 : Tendsto (fun z => q_U.arg (localCoord Ψ z)) (𝓝[H] (((r₁ / 4 : ℝ) : ℂ))) (𝓝 0) :=
+        (by have h := N6_6.pocket_arg_lim hqU; rw [hqU_s] at h; exact h y (hyp hx0)).comp h2
+      simpa only [sub_zero] using h1.sub h3
+    intro x hx
+    exact (N6_4.anchored_turn hreg ⟨by linarith, by linarith⟩ hanc x hx).mono_left
+      (nhdsWithin_mono _ fun z hz => hz.1)
+  -- Pick `η₀ > 0` small enough that `3 * η₀ < r₁ / 2` AND `L.wall '' Ioo (-3η₀) (3η₀)` avoids all nonzero marks of `v_U`!
+  have hmk_v : (v_U.marks \ {0}).Finite := (N4_1.marks_finite v_U).subset diff_subset
+  have hcont_w : ContinuousOn L.wall (Ioo (-(r₁ / 2)) (r₁ / 2)) :=
+    Complex.continuous_re.continuousOn.comp
+      (hΨ_cont_cd.comp Complex.continuous_ofReal.continuousOn fun x hx =>
+        ⟨by simp, by rw [Complex.norm_real, Real.norm_eq_abs]; exact (abs_lt.2 hx).le⟩)
+      (fun _ _ => mem_univ _)
+  have h0_w : L.wall 0 = 0 := by
+    obtain ⟨y, hy, -, -⟩ := hΨ_real 0 ⟨by linarith, by linarith⟩
+    have : Ψ (pt 0) = pt 0 := by
+      change InverseOn q_U.chart (closure half) (q_γ.chart (pt 0)) = pt 0
+      rw [hqγ_0, ← hqU_0, N6_6Branch.inverse_at hqU N6_6.pt_zero_mem_closure_half]
+    show (value (Ψ (pt 0))).re = 0; rw [this]; simp [value, pt]
+  obtain ⟨δ_m, hδm, hδm_sub⟩ := Metric.mem_nhdsWithin_iff.1
+    ((hcont_w 0 ⟨by linarith, by linarith⟩) (hmk_v.isClosed.isOpen_compl.mem_nhds (by simp [h0_w])))
+  refine ⟨min (r₁ / 2) δ_m / 4, by positivity, fun η' hη' hη'_lt => ?_⟩
+  set N' := N6_3Nest.semiNest η'
+  have hN' : N'.valid := N6_3Nest.semiNest_valid hη'
+  have h3η' : 3 * η' < min (r₁ / 2) δ_m := by linarith
+  have h3η'_r : 3 * η' < r₁ / 2 := h3η'.trans_le (min_le_left _ _)
+  have h3η'_δ : 3 * η' < δ_m := h3η'.trans_le (min_le_right _ _)
+  have hcl_sub_cd : closure (onSphere N'.outer.inside) ⊆ pt '' N6_3Nest.cdisk (r₁ / 2) := by
+    have h1 : closure (onSphere N'.outer.inside) = pt '' N6_3Nest.cdisk (3 * η') := by
+      simpa [N', N6_3Nest.semiNest, N6_3Nest.semiCap, onSphere] using N6_3Nest.closure_semi (show 0 < 3 * η' by linarith)
+    rw [h1]; exact image_mono fun z hz => ⟨hz.1, hz.2.trans h3η'_r.le⟩
+  have hout_sub_hd : points N'.outer.inside ⊆ N6_3Nest.halfDisk (r₁ / 2) := fun z hz => by
+    have h1 : z ∈ N6_3Nest.halfDisk (3 * η') := by simpa [N', N6_3Nest.semiNest, N6_3Nest.semiCap] using hz
+    exact ⟨h1.1, (mem_ball_zero_iff.1 h1.2).trans h3η'_r⟩
+  have hflat_sub : N'.outer.flat ⊆ Ioo (-(r₁ / 2)) (r₁ / 2) := fun x hx => by
+    have : x ∈ Icc (-(3 * η')) (3 * η') := by simpa [N', N6_3Nest.semiNest, N6_3Nest.semiCap, Cap.flat] using hx
+    constructor <;> linarith [this.1, this.2]
+  have hball_im : q_γ.chart '' closure (onSphere N'.outer.inside) ⊆ pt '' (ball (0 : ℂ) η ∩ Hbar) := by
+    rintro _ ⟨y, hy, rfl⟩
+    obtain ⟨z, hz, rfl⟩ := hcl_sub_cd hy
+    have hz_r1 : dist z 0 < r₁ := by rw [dist_zero_right]; linarith [hz.2]
+    obtain ⟨w, hw, hwq⟩ := hr₁_sub ⟨hz_r1, hz.1⟩
+    have hwH : w ∈ Hbar := N1_1.mem_closure_half (hwq ▸ hqγ.2.2.2.2.1.1.1.1 (N1_1.mem_closure_half_iff.2 hz.1))
+    exact ⟨w, ⟨ball_subset_ball hη₁_le hw, hwH⟩, hwq⟩
+  have hL_valid : L.valid N' := by
+    have hwall_eq : ∀ x ∈ N'.outer.flat, Ψ (realPt x) = realPt (L.wall x) := fun x hx => by
+      obtain ⟨y, hy, -, -⟩ := hΨ_real x (hflat_sub hx)
+      have : L.wall x = y := by unfold Launch.wall; rw [hy]; simp [realPt, value, pt]
+      rw [this, hy]
+    have hwall_inj : InjOn L.wall N'.outer.flat := fun x₁ hx₁ x₂ hx₂ heq => by
+      have h1 : Ψ (realPt x₁) = Ψ (realPt x₂) := (hwall_eq x₁ hx₁).trans ((congrArg realPt heq).trans (hwall_eq x₂ hx₂).symm)
+      have h2 := hinvU_i (hcl_into_qU ⟨(x₁ : ℂ), ⟨by simp, by rw [Complex.norm_real, Real.norm_eq_abs]; exact (abs_lt.2 (hflat_sub hx₁)).le⟩, rfl⟩)
+        (hcl_into_qU ⟨(x₂ : ℂ), ⟨by simp, by rw [Complex.norm_real, Real.norm_eq_abs]; exact (abs_lt.2 (hflat_sub hx₂)).le⟩, rfl⟩) h1
+      exact N61_1.realPt_injective (hqγ_pi (N9_8.realPt_mem_closure_half x₁) (N9_8.realPt_mem_closure_half x₂) h2)
+    have hwall_mono : StrictMonoOn L.wall N'.outer.flat := by
+      have hflat_eq : N'.outer.flat = Icc (-(3 * η')) (3 * η') := by simp [N', N6_3Nest.semiNest, N6_3Nest.semiCap, Cap.flat]
+      rw [hflat_eq] at hwall_inj ⊢
+      rcases (hcont_w.mono (hflat_eq ▸ hflat_sub)).strictMonoOn_of_injOn_Icc (by linarith) hwall_inj with hm | ha
+      · exact hm
+      · exfalso
+        obtain ⟨y, hy, -, hyp⟩ := hΨ_real η' ⟨by linarith, by linarith⟩
+        have h1 : L.wall η' = y := by unfold Launch.wall; rw [hy]; simp [realPt, value, pt]
+        have := ha ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hη'
+        linarith [h0_w, hyp hη']
+    refine ⟨hv, by
+        change InverseOn q_U.chart (closure half) (q_γ.chart (pt 0)) = pt 0
+        rw [hqγ_0, ← hqU_0, N6_6Branch.inverse_at hqU N6_6.pt_zero_mem_closure_half],
+      (hinvU_c.comp (hqγ_pc.mono (closure_mono (N6_4.onSphere_sub_half hN'.2.2.1)))
+        (hcl_into_qU.mono_left hcl_sub_cd)),
+      (hinvU_i.comp (hqγ_pi.mono (closure_mono (N6_4.onSphere_sub_half hN'.2.2.1)))
+        (hcl_into_qU.mono_left hcl_sub_cd)),
+      fun y hy => by
+        obtain ⟨z, hz, rfl⟩ := hy
+        have h1 : localCoord Ψ z ∈ H := hΨ_maps_hd (hout_sub_hd hz)
+        have hne : Ψ (pt z) ≠ pole := fun hp => by
+          obtain ⟨ζ, hζ, hζq⟩ := hcl_into_qU (hcl_sub_cd (subset_closure ⟨z, hz, rfl⟩))
+          change InverseOn q_U.chart (closure half) (q_γ.chart (pt z)) = pole at hp
+          rw [← hζq, N6_6Branch.inverse_at hqU hζ] at hp
+          exact OnePoint.coe_ne_infty z (hqγ_pi (subset_closure ⟨z, (hout_sub_hd hz).1, rfl⟩) N17_2Chart.pole_mem
+            (hζq.symm.trans ((congrArg q_U.chart hp).trans hqU_1) |>.trans hqγ_1.symm))
+        rw [← N17_2Chart.pt_value hne]; exact ⟨_, h1, rfl⟩,
+      fun ⟨y, hy, hp⟩ => by
+        obtain ⟨ζ, hζ, hζq⟩ := hcl_into_qU (hcl_sub_cd hy)
+        change InverseOn q_U.chart (closure half) (q_γ.chart y) = pole at hp
+        rw [← hζq, N6_6Branch.inverse_at hqU hζ] at hp
+        have hγp : q_γ.chart y = pole := by rw [← hζq, hp, hqU_1]
+        have hyp : y = pole := hqγ_pi (closure_mono (N6_4.onSphere_sub_half hN'.2.2.1) hy) N17_2Chart.pole_mem (hγp.trans hqγ_1.symm)
+        exact hN'.2.2.1.2.2.2.2.2.2.2 (hyp ▸ hy),
+      hΨ_diff_hd.mono hout_sub_hd, ⟨hΨ_lift.1.mono hout_sub_hd, fun z hz => hΨ_lift.2 z (hout_sub_hd hz)⟩,
+      hwall_mono, hwall_eq⟩
+  have hmatch : (N37_3.idLaunch w_ref).matchesOn N' k L := by
+    intro x hx
+    have hx_I : x ∈ Ioo (-(3 * η')) (3 * η') := by simpa [N', N6_3Nest.semiNest, N6_3Nest.semiCap] using hx
+    have hx_r : x ∈ Ioo (-(r₁ / 2)) (r₁ / 2) := ⟨by linarith [hx_I.1], by linarith [hx_I.2]⟩
+    have hx_d : dist x 0 < δ_m := by rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith [hx_I.1, hx_I.2]
+    set y := L.wall x
+    have hy_nm : y ≠ 0 → y ∉ v_U.marks := fun hne hm => hδm_sub ⟨hx_d, hx_r⟩ ⟨hm, hne⟩
+    have hy_0 : y = 0 ↔ x = 0 := by
+      constructor
+      · intro hy0; by_contra hne
+        obtain ⟨y', hy', hneg, hpos⟩ := hΨ_real x hx_r
+        have : y = y' := by dsimp [y]; unfold Launch.wall; rw [hy']; simp [realPt, value, pt]
+        rw [this] at hy0
+        rcases lt_or_gt_of_ne hne with hn | hp <;> linarith [hneg hn, hpos hp]
+      · intro hx0; rw [hx0]; exact h0_w
+    have hw_eq : (N37_3.idLaunch w_ref).wall x = x := by simp [Launch.wall, N37_3.idLaunch, realPt, value, pt]
+    refine ⟨?_, ⟨0, tendsto_const_nhds, (hΨ_arg_0 x hx_r).mono_left (nhdsWithin_mono _ hout_sub_hd)⟩, ?_⟩
+    · rw [hw_eq]; constructor
+      · intro hm
+        have hx0 : x = 0 := by
+          have : w_ref.marks = {0} := by
+            rw [hw_ref]; ext u; simp [Word.marks, Word.adjacent, InteractingSLE.forceJumpSet, Word.xL, Word.xR]
+          rwa [this, mem_singleton_iff] at hm
+        rw [hy_0.2 hx0]; exact mem_insert 0 _
+      · intro hm; by_contra hne
+        exact hy_nm (mt hy_0.1 (fun h0 => hne (h0 ▸ mem_insert 0 _))) hm
+    · intro hnm; rw [hw_eq] at hnm ⊢
+      have hx0 : x ≠ 0 := fun h0 => hnm (h0 ▸ mem_insert 0 _)
+      have hy0 : y ≠ 0 := mt hy_0.1 hx0
+      obtain ⟨y', hy', hneg, hpos⟩ := hΨ_real x hx_r
+      have hy_eq : y = y' := by dsimp [y]; unfold Launch.wall; rw [hy']; simp [realPt, value, pt]
+      rw [hw_ref, N6_3Nest.adj_heights]
+      by_cases hlt : x < 0
+      · have hyn : y < 0 := hy_eq ▸ hneg hlt
+        rw [if_pos hlt, N5_3.heights_left hv.1 k hyn (fun i hi => hy_nm hy0 (Or.inr (Or.inl ⟨i, hi⟩)))]
+        have hc : v_U.cum .left |y| = v_U.cum .left 0 := by
+          change (∑ i : Fin v_U.left.length, if |(v_U.left.get i).1| ≤ |y| then (v_U.left.get i).2 else 0) =
+            ∑ i : Fin v_U.left.length, if |(v_U.left.get i).1| ≤ |0| then (v_U.left.get i).2 else 0
+          refine Finset.sum_congr rfl fun i _ => if_congr ⟨fun hle => ?_, fun hle => hle.trans (by simp)⟩ rfl rfl
+          by_contra hne0; simp only [abs_zero, not_le] at hne0
+          have hxi_ne : (v_U.left.get i).1 ≠ 0 := fun h0 => by simp [h0] at hne0
+          have hxi_le0 : (v_U.left.get i).1 ≤ 0 := hv.1.2.1 i
+          have hxi_in : (v_U.left.get i).1 ∈ Icc y 0 :=
+            ⟨by rw [abs_of_nonpos hxi_le0, abs_of_neg hyn] at hle; linarith, hxi_le0⟩
+          obtain ⟨t, ht, htw⟩ := intermediate_value_Icc hlt.le
+            (hcont_w.mono (fun u hu => ⟨by linarith [hu.1, hx_I.1], by linarith [hu.2, hr₁]⟩))
+            (by rw [h0_w]; exact hxi_in)
+          exact hδm_sub ⟨by rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith [ht.1, ht.2, hx_I.1],
+            ⟨by linarith [ht.1, hx_I.1], by linarith [ht.2, hr₁]⟩⟩ ⟨htw ▸ N6_4.mem_marks_left i, htw ▸ hxi_ne⟩
+        rw [hc]; simp [lam, InteractingSLE.sleLambda]
+      · have hxp : 0 < x := lt_of_le_of_ne (le_of_not_gt hlt) hx0.symm
+        have hyp : 0 < y := hy_eq ▸ hpos hxp
+        rw [if_neg hlt, N5_3.heights_right hv.1 k hyp.le]
+        have hc : v_U.cum .right y = v_U.cum .right 0 := by
+          change (∑ i : Fin v_U.right.length, if |(v_U.right.get i).1| ≤ y then (v_U.right.get i).2 else 0) =
+            ∑ i : Fin v_U.right.length, if |(v_U.right.get i).1| ≤ 0 then (v_U.right.get i).2 else 0
+          refine Finset.sum_congr rfl fun i _ => if_congr ⟨fun hle => ?_, fun hle => hle.trans hyp.le⟩ rfl rfl
+          by_contra hne0; push_neg at hne0
+          have hxi_ne : (v_U.right.get i).1 ≠ 0 := fun h0 => by simp [h0] at hne0
+          have hxi_ge0 : 0 ≤ (v_U.right.get i).1 := hv.1.2.2.2 i
+          have hxi_in : (v_U.right.get i).1 ∈ Icc 0 y := ⟨hxi_ge0, by rw [abs_of_nonneg hxi_ge0] at hle; linarith⟩
+          obtain ⟨t, ht, htw⟩ := intermediate_value_Icc hxp.le
+            (hcont_w.mono (fun u hu => ⟨by linarith [hu.1, hr₁], by linarith [hu.2, hx_I.2]⟩))
+            (by rw [h0_w]; exact hxi_in)
+          exact hδm_sub ⟨by rw [Real.dist_eq, sub_zero, abs_lt]; constructor <;> linarith [ht.1, ht.2, hx_I.2],
+            ⟨by linarith [ht.1, hr₁], by linarith [ht.2, hx_I.2]⟩⟩ ⟨htw ▸ N6_4.mem_marks_right i, htw ▸ hxi_ne⟩
+        rw [hc]; simp [lam, InteractingSLE.sleLambda]
+  refine ⟨hball_im, hL_valid, hmatch, fun h => ?_, fun M' hM'h hM's => ?_⟩
+  · -- Field identity: `L.localField N' k (q_U.inPocket k h) = coordField N'.middle.inside (localCoord q_γ.chart) q_γ.arg (chi k) h`!
+    have hmid_sub_hd : points N'.middle.inside ⊆ N6_3Nest.halfDisk (r₁ / 2) :=
+      (N4_1.middle_sub_outer hN').trans hout_sub_hd
+    unfold Launch.localField Pocket.inPocket coordField
+    rw [N4_6FieldCompose.pullAdd_comp hpfU.1 hpfU.2.2.1 hpfU.2.1 (continuousOn_const.mul hpfU.2.2.2.2.1)
+      (hΨ_diff_hd.mono hmid_sub_hd) (hΨ_inj_hd.mono hmid_sub_hd) (hΨ_maps_hd.mono_left hmid_sub_hd)
+      (continuousOn_const.mul (hΨ_lift.1.mono hmid_sub_hd))]
+    refine N4_6FieldRead.pullAdd_congr_on h (fun z hz => ?_) (fun z _ => by simp only [L, Ψ_arg, Function.comp_apply]; ring)
+    have hz1 : z ∈ N6_3Nest.halfDisk r₁ := ⟨(hmid_sub_hd hz).1, (mem_ball_zero_iff.1 (hmid_sub_hd hz).2).trans (by linarith)⟩
+    obtain ⟨ζ, hζH, hζeq⟩ := hpfU.2.2.2.1.symm ▸ hγ_into_qU z hz1
+    have hneγ : q_γ.chart (pt z) ≠ pole := fun hp => by
+      obtain ⟨u, -, hu⟩ := hqγ.2.2.2.2.1.1.2 ⟨z, (hmid_sub_hd hz).1, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+    have hneU : q_U.chart (pt ζ) ≠ pole := fun hp => by
+      obtain ⟨u, -, hu⟩ := hqU.2.2.2.2.1.1.2 ⟨ζ, hζH, rfl⟩; exact OnePoint.coe_ne_infty u (hu.trans hp)
+    have h1 : localCoord Ψ z = ζ := by
+      change value (InverseOn q_U.chart (closure half) (q_γ.chart (pt z))) = ζ
+      rw [← N17_2Chart.pt_value hneγ, ← hζeq, N17_2Chart.pt_value hneU,
+        N6_6Branch.inverse_at hqU (subset_closure ⟨ζ, hζH, rfl⟩)]; rfl
+    simp only [Function.comp_apply, h1, hζeq]
+  · -- Segment restoration: `(L.segment N' M').map q_γ.chart = (M'.through (Ψ '' N'.inner.edge.trace)).map q_U.chart`
+    -- and `(M'.map q_U.chart).through (q_γ.chart '' N'.inner.edge.trace) = (M'.through (Ψ '' N'.inner.edge.trace)).map q_U.chart`!
+    have hK_cl : IsCompact (closure (onSphere N'.outer.inside)) := isClosed_closure.isCompact
+    have hseg_tr : (M'.through (Ψ '' N'.inner.edge.trace)).trace ⊆ Ψ '' closure (onSphere N'.outer.inside) :=
+      (N4_1.segment_trace_subset hN' hL_valid hM'h.1 hM'h.2.2).trans (image_mono (N4_1.closure_inner_subset hN'))
+    have hL_rest : (L.segment N' M').map Ψ = M'.through (Ψ '' N'.inner.edge.trace) :=
+      N6_4.launch_restore hN' hL_valid hM'h.1 hM'h.2.2
+    have hL_tr : (L.segment N' M').trace ⊆ closure (onSphere N'.outer.inside) := by
+      unfold Launch.segment
+      have hK_im : IsCompact (Ψ '' closure (onSphere N'.outer.inside)) := hK_cl.image_of_continuousOn hL_valid.2.2.1
+      rw [N4_1.trace_map_compact hK_im hseg_tr (N14_1.continuousOn_inverseOn hK_cl hL_valid.2.2.1 hL_valid.2.2.2.1)]
+      rintro _ ⟨y, hy, rfl⟩; exact (N14_1.inverseOn_spec (hseg_tr hy)).1
+    have hΨ_sub_cl : Ψ '' closure (onSphere N'.outer.inside) ⊆ closure half := by
+      rintro _ ⟨y, hy, rfl⟩
+      obtain ⟨ζ, hζ, hζq⟩ := hcl_into_qU (hcl_sub_cd hy)
+      change InverseOn q_U.chart (closure half) (q_γ.chart y) ∈ closure half
+      rw [← hζq, N6_6Branch.inverse_at hqU hζ]; exact hζ
+    have hcomp_q : ∀ y ∈ closure (onSphere N'.outer.inside), q_U.chart (Ψ y) = q_γ.chart y := fun y hy => by
+      obtain ⟨ζ, hζ, hζq⟩ := hcl_into_qU (hcl_sub_cd hy)
+      change q_U.chart (InverseOn q_U.chart (closure half) (q_γ.chart y)) = q_γ.chart y
+      rw [← hζq, N6_6Branch.inverse_at hqU hζ]
+    have h1 : (L.segment N' M').map q_γ.chart = (M'.through (Ψ '' N'.inner.edge.trace)).map q_U.chart := by
+      rw [← hL_rest, N17_2Chart.map_map hK_cl isClosed_closure.isCompact hL_tr hL_valid.2.2.1
+        (fun y hy => hΨ_sub_cl (mem_image_of_mem Ψ hy)) hqU_pc]
+      exact (N17_2Chart.map_congr hL_tr (fun y hy => (hcomp_q y hy).symm))
+    have h2 : (M'.map q_U.chart).through (q_γ.chart '' N'.inner.edge.trace) =
+        (M'.through (Ψ '' N'.inner.edge.trace)).map q_U.chart := by
+      have hK_half : IsCompact (closure half) := isClosed_closure.isCompact
+      obtain ⟨φ, hφm, -, hφs, hφ0, -, hrun_φ, hpart_φ⟩ :=
+        N6_4.exists_map_clock hK_half hM'h.2.2 hqU_pc hqU_pi (N6_4.not_subsingleton_of_simple hM's)
+      have hq_edge : q_γ.chart '' N'.inner.edge.trace = q_U.chart '' (Ψ '' N'.inner.edge.trace) := by
+        rw [image_image]; refine image_congr fun y hy => ?_
+        exact (hcomp_q y (N4_1.closure_inner_subset hN' (N4_1.edge_subset_closure hN'.1 hy))).symm
+      have hhit_iff : ∀ u : unitInterval, (M'.map q_U.chart).run (φ u) ∈ q_γ.chart '' N'.inner.edge.trace ↔
+          M'.run u ∈ Ψ '' N'.inner.edge.trace := fun u => by
+        rw [hrun_φ u, hq_edge]
+        exact hqU_pi.mem_image_iff (hΨ_sub_cl.trans' (image_mono (N4_1.closure_inner_subset hN' |>.trans' (N4_1.edge_subset_closure hN'.1))))
+          (hM'h.2.2 ⟨u, u.2, rfl⟩)
+      -- First hit time under strict-monotone clock `φ`: `firstTime (M'.map q_U.chart) (q_γ '' E) = φ (firstTime M' (Ψ '' E))`!
+      set t_M := M'.firstTime (Ψ '' N'.inner.edge.trace)
+      set t_M_I : unitInterval := ⟨t_M, N15_3G1Cut.firstTime_mem M' _⟩
+      have hft_eq : (M'.map q_U.chart).firstTime (q_γ.chart '' N'.inner.edge.trace) = (φ t_M_I : ℝ) := by
+        unfold Curve.firstTime
+        have hS1 : {t : ℝ | t ∈ unitInterval ∧ M'.run t ∈ Ψ '' N'.inner.edge.trace}.Nonempty := by
+          have hmem := N4_1.segment_trace_subset hN' hL_valid hM'h.1 hM'h.2.2
+          have hne_t : t_M < 1 := by
+            -- `M'` starts at `pt 0 = Ψ (pt 0)` inside `Ψ '' N'.inner.inside` and finishes at `pole` outside `Ψ '' closure N'.inner.inside`!
+            by_contra hge; push_neg at hge
+            have ht1 : t_M = 1 := le_antisymm (N15_3G1Cut.firstTime_mem M' _).2 hge
+            have htr_all : M'.trace ⊆ Ψ '' closure (onSphere N'.inner.inside) := by
+              have hsub := N4_1.segment_trace_subset hN' hL_valid hM'h.1 hM'h.2.2
+              rwa [Curve.through, ht1, N1_1.part_zero_one] at hsub
+            exact hL_valid.2.2.2.2.2.1 (image_mono (N4_1.closure_inner_subset hN') (htr_all (hM'h.2.1 ▸ ⟨1, unitInterval.one_mem, rfl⟩)))
+          have hcl_E : IsClosed (Ψ '' N'.inner.edge.trace) :=
+            ((N9_8.isClosed_trace _).isCompact.image_of_continuousOn
+              (hL_valid.2.2.1.mono ((N4_1.edge_subset_closure hN'.1).trans (N4_1.closure_inner_subset hN')))).isClosed
+          exact ⟨t_M, N15_3G1Cut.firstTime_mem M' _, N15_3G1Cut.run_firstTime_mem_of_ne_one M' hcl_E hne_t.ne⟩
+        have hS2 : {s : ℝ | s ∈ unitInterval ∧ (M'.map q_U.chart).run s ∈ q_γ.chart '' N'.inner.edge.trace}.Nonempty := by
+          obtain ⟨t, ht, htm⟩ := hS1
+          exact ⟨φ ⟨t, ht⟩, (φ ⟨t, ht⟩).2, (hhit_iff ⟨t, ht⟩).2 htm⟩
+        have hcl_E1 : IsClosed (Ψ '' N'.inner.edge.trace) :=
+          ((N9_8.isClosed_trace _).isCompact.image_of_continuousOn
+            (hL_valid.2.2.1.mono ((N4_1.edge_subset_closure hN'.1).trans (N4_1.closure_inner_subset hN')))).isClosed
+        have hcl_E2 : IsClosed (q_γ.chart '' N'.inner.edge.trace) :=
+          ((N9_8.isClosed_trace _).isCompact.image_of_continuousOn
+            (hqγ_pc.mono (((N4_1.edge_subset_closure hN'.1).trans (N4_1.closure_inner_subset hN')).trans
+              (closure_mono (N6_4.onSphere_sub_half hN'.2.2.1))))).isClosed
+        have hm1 : M'.run t_M ∈ Ψ '' N'.inner.edge.trace := by
+          have : t_M = sInf {t : ℝ | t ∈ unitInterval ∧ M'.run t ∈ Ψ '' N'.inner.edge.trace} := dif_pos hS1
+          rw [this]
+          exact ((isClosed_Icc.inter (hcl_E1.preimage_continuousOn (N1_2.continuousOn_run M'))).csInf_mem hS1
+            ⟨0, fun _ h => h.1.1⟩).2
+        rw [dif_pos hS2]
+        refine le_antisymm (csInf_le ⟨0, fun _ h => h.1.1⟩ ⟨(φ t_M_I).2, (hhit_iff t_M_I).2 hm1⟩)
+          (le_csInf hS2 fun s ⟨hsI, hsm⟩ => ?_)
+        obtain ⟨u, hu⟩ := hφs ⟨s, hsI⟩
+        have hum : M'.run u ∈ Ψ '' N'.inner.edge.trace := (hhit_iff u).1 (by rw [hu]; exact hsm)
+        have hle_u : t_M_I ≤ u := by
+          change t_M ≤ (u : ℝ); unfold t_M Curve.firstTime; rw [dif_pos hS1]
+          exact csInf_le ⟨0, fun _ h => h.1.1⟩ ⟨u.2, hum⟩
+        have hle_φ := hφm.monotone hle_u
+        simpa [hu] using hle_φ
+      unfold Curve.through; rw [hft_eq, ← hpart_φ t_M_I]
+    exact ⟨h1, h2⟩
 
 end IGBlueprint.Lib.N7_4

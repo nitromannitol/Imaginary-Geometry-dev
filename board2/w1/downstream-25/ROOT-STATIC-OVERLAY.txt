@@ -1,4 +1,4 @@
-closure 3269
+closure 3267
 missing []
 cycles []
 S25Interior? False
@@ -20,5 +20,4 @@ IGBlueprint.Lib.N24_1MeasurableCut	/mnt/bigfiles/lean-coord-suna/codex-takeover/
 IGBlueprint.Lib.N24_1Assembly	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1Assembly.lean
 IGBlueprint.Lib.N24_1ReferenceGraph	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1ReferenceGraph.lean
 IGBlueprint.Lib.N24_1PlaneWindows	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/n4/staged-24_1-fixes/N24_1PlaneWindows.lean
-IGBlueprint.Lib.N37_3EdgeBase	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/stage-edge-extraction/N37_3EdgeBase.lean
 IGBlueprint.Lib.N24_1CompletionCore	/mnt/bigfiles/lean-coord-suna/codex-takeover/ig-20261217/board2/w1/downstream-25/projection-factor-reconcile-1052/N24_1CompletionCore.lean

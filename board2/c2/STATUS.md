@@ -1158,3 +1158,9 @@ Next, L2a, the explicit aux lens chart:
 
 ## 2026-12-21T11:28Z — heartbeat (board only)
 - HEAD e6d187de; b64 still 3rd. New draft N27_1ChartTermMeas.lean (22 declarations): measurable capacity, derivative and chart-term reads from a chart read, identified with s, chart′ and chartTerm. Totals: 40 drafts, 82 imports, 288 axiom lines; qualcheck clean.
+
+## 2026-12-21T11:29Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. RayRead/OpeningLift extended: sameBranch identified with explicit lifts, and a closed form for windowTerm. 294 axiom lines; 40 drafts; 82 imports.
+
+## 2026-12-21T11:31Z — heartbeat (board only)
+- HEAD e6d187de; b64 still 3rd. CommonDecoder adds model_matches_bare and ae_decode_ray_step' (the uniform ray decoder under family conditions only). 298 axiom lines.

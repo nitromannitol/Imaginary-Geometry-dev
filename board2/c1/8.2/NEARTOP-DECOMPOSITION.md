@@ -340,3 +340,8 @@ Every other row is PROVED-B or an exact N1 export.
   - Remaining analysis: the e^{-(l+r+4)(s-s_n)} contraction from stationary entrance, dominated convergence, Gronwall.
 - Row 17 (C5): 8.1 word clause, audited input N8_2Prem.N81Words (N1 claims n8_1_strict).
 - Row 18 (C6): N8_2Hull (above).
+- Row 10 energy inputs, refined (11:32Z):
+  - (a) Driver bound while the hull stays in B(0,R): use Leo's InteractingSLE.norm_fwdMap_sub_self_le (Foundations/Loewner/Capacity.lean:139; ‖f_s(z) − z‖ ≤ 24M + 8√t off K_t) together with CaraR.fwdHull_subset_closedBall.
+  - (b) Gap to a far left force point is elementary: V' = 2/(V − W) < 0 while V < W, so V is decreasing from x_n. With W ≥ −M this gives W − V ≥ |x_n| − M > 0 throughout, so no capacity argument is needed for the far mark.
+  - (c) The drift is θ = (far weight term)/(√q (W − V_far)), so |θ| ≤ C|c|/(√q(|x_n| − M)). With exit time T ≤ R²/2, energy ≤ C²c²R²/(2q(|x_n| − M)²) → 0.
+  - The only representation-dependent step is (b)'s monotonicity from the integrated force equation (IsIntegratedSLEPath form). Everything else is arithmetic once GirsanovSetup is instantiated as in N6_1Setup.girsanovSetup.

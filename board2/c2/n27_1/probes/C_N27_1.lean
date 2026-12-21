@@ -4939,6 +4939,61 @@ theorem ae_decode_ray_step {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : O
   ae_decode_of_tested hk h41 hN ht hmod (N4_6.idLaunch_valid hN N4_6.ready_bare) hmB
     (ae_decode_idLaunch hk hN hG)
 
+theorem wall_id (w : Word) (a : ℂ → ℝ) (x : ℝ) : (⟨w, id, a⟩ : Launch).wall x = x := by
+  show (value (pt (x : ℂ))).re = x
+  rfl
+
+/-- The model launch is the identity launch of the opening word. -/
+theorem model_valid {o : Opening} {N : Nest} (hN : N.valid) (hw : o.word.ready) :
+    o.model.valid N :=
+  N4_6.idLaunch_valid hN hw
+
+/-- **The model matches the bare identity launch** when the opening word is ordered and has no
+mark location in the outer flat's interior. -/
+theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
+    (hord : o.word.ordered)
+    (hno : ∀ x ∈ Ioo N.outer.l N.outer.r, x ∉ Set.range o.word.xL ∪ Set.range o.word.xR) :
+    o.model.matchesOn N k (N4_6.idLaunch .bare) := by
+  have hl : N.outer.l < 0 := hN.2.2.1.1
+  have hr : 0 < N.outer.r := hN.2.2.1.2.1
+  intro x hx
+  have hwA : o.model.wall x = x := wall_id _ _ x
+  have hwB : (N4_6.idLaunch .bare).wall x = x := wall_id _ _ x
+  have hnx := hno x hx
+  refine ⟨?_, ⟨0, tendsto_const_nhds, tendsto_const_nhds⟩, ?_⟩
+  · rw [hwA, hwB]
+    show x ∈ InteractingSLE.forceJumpSet o.word.xL o.word.xR ↔
+      x ∈ InteractingSLE.forceJumpSet Word.bare.xL Word.bare.xR
+    unfold InteractingSLE.forceJumpSet
+    have hb : Set.range Word.bare.xL ∪ Set.range Word.bare.xR = ∅ := by
+      ext y; simp [Word.xL, Word.xR, Word.bare]
+    rw [hb, mem_insert_iff, mem_insert_iff]
+    constructor
+    · rintro (h | h)
+      · exact Or.inl h
+      · exact absurd h hnx
+    · rintro (h | h)
+      · exact Or.inl h
+      · exact absurd h (notMem_empty x)
+  · intro _
+    rw [hwA, hwB]
+    show InteractingSLE.forceBoundaryData k o.word.ρL o.word.ρR o.word.xL o.word.xR x =
+      InteractingSLE.forceBoundaryData k Word.bare.ρL Word.bare.ρR Word.bare.xL Word.bare.xR x
+    have hL' : ∀ i, ¬ (x < o.word.xL i) := fun i hxi =>
+      hno _ ⟨hx.1.trans hxi, lt_of_le_of_lt (hord.2.1 i) hr⟩ (Or.inl ⟨i, rfl⟩)
+    have hR' : ∀ i, ¬ (o.word.xR i ≤ x) := fun i hxi =>
+      hno _ ⟨lt_of_lt_of_le hl (hord.2.2.2 i), lt_of_le_of_lt hxi hx.2⟩ (Or.inr ⟨i, rfl⟩)
+    simp [InteractingSLE.forceBoundaryData, hL', hR', Word.bare]
+
+/-- **The uniform ray-step decoder under the family conditions.** -/
+theorem ae_decode_ray_step' {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}
+    {N : Nest} (hN : N.valid) {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    (hw : o.word.ready)
+    (hno : ∀ x ∈ Ioo N.outer.l N.outer.r, x ∉ Set.range o.word.xL ∪ Set.range o.word.xR)
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k .bare G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 :=
+  ae_decode_ray_step hk h41 hN ht (model_valid hN hw) (model_matches_bare hN k hw.1 hno) hG
+
 end IGBlueprint.Lib.N27_1
 end
 
@@ -5306,14 +5361,20 @@ theorem argOf_deriv_f_zero (hz : 0 < o.z.im) :
     (N29_1.argOf_product (argOf_cis' (π / 2)) (N4_5X.argOf_pos hc))
   rwa [add_zero] at this
 
-/-- **The lift of `arg o.f` on a small set.** -/
+/-- The explicit lift of `arg o.f`. -/
+def liftF (w : ℂ) : ℝ := o.a.w + Complex.arg ((1 - w / o.z) / (1 - w / star o.z))
+
+/-- The explicit lift of `arg o.f′`. -/
+def liftDF (w : ℂ) : ℝ := o.a.w + π / 2 + Complex.arg (1 / (1 - w / star o.z) ^ 2)
+
+/-- **The explicit lift of `arg o.f` on a small set.** -/
 theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
     (hK : K ⊆ closedBall 0 (3 * o.R)) :
-    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w ∧ ∀ w ∈ K, ArgOf (l w) (o.f w) := by
+    ContinuousOn (liftF o) K ∧ liftF o 0 = o.a.w ∧ ∀ w ∈ K, ArgOf (liftF o w) (o.f w) := by
   have hz0 : 0 < o.z.im := by linarith
   have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
     norm_div_lt o hR hz (by simpa using hK hw)
-  refine ⟨fun w => o.a.w + Complex.arg ((1 - w / o.z) / (1 - w / star o.z)), ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro w hw
     obtain ⟨ha, hb⟩ := hsmall w hw
     have hden : 1 - w / star o.z ≠ 0 := by
@@ -5326,7 +5387,7 @@ theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
       (continuousAt_const.sub (continuousAt_id.div_const _)).div
         (continuousAt_const.sub (continuousAt_id.div_const _)) hden
     exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
-  · simp
+  · simp [liftF]
   · intro w hw
     obtain ⟨ha, hb⟩ := hsmall w hw
     have hne : (1 - w / o.z) / (1 - w / star o.z) ≠ 0 := by
@@ -5338,12 +5399,12 @@ theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
 /-- **The lift of `arg o.f′` on a small set.** -/
 theorem exists_lift_df (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
     (hK : K ⊆ closedBall 0 (3 * o.R)) :
-    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w + π / 2 ∧
-      ∀ w ∈ K, ArgOf (l w) (deriv o.f w) := by
+    ContinuousOn (liftDF o) K ∧ liftDF o 0 = o.a.w + π / 2 ∧
+      ∀ w ∈ K, ArgOf (liftDF o w) (deriv o.f w) := by
   have hz0 : 0 < o.z.im := by linarith
   have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
     norm_div_lt o hR hz (by simpa using hK hw)
-  refine ⟨fun w => o.a.w + π / 2 + Complex.arg (1 / (1 - w / star o.z) ^ 2), ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro w hw
     obtain ⟨-, hb⟩ := hsmall w hw
     have hden : (1 - w / star o.z) ^ 2 ≠ 0 := by
@@ -5355,7 +5416,7 @@ theorem exists_lift_df (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
     have hc : ContinuousAt (fun w : ℂ => 1 / (1 - w / star o.z) ^ 2) w :=
       continuousAt_const.div ((continuousAt_const.sub (continuousAt_id.div_const _)).pow 2) hden
     exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
-  · simp
+  · simp [liftDF]
   · intro w hw
     obtain ⟨-, hb⟩ := hsmall w hw
     have hne : 1 / (1 - w / star o.z) ^ 2 ≠ 0 := by
@@ -5370,7 +5431,7 @@ theorem sameBranch_f_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
     ContinuousOn (Opening.sameBranch N o.f o.a.w) (closure (points N.outer.inside)) ∧
       Opening.sameBranch N o.f o.a.w 0 = o.a.w ∧
       ∀ w ∈ closure (points N.outer.inside), ArgOf (Opening.sameBranch N o.f o.a.w w) (o.f w) :=
-  Classical.epsilon_spec (exists_lift_f o hR hz hK)
+  Classical.epsilon_spec ⟨liftF o, exists_lift_f o hR hz hK⟩
 
 /-- **`sameBranch` of the opening's derivative is a continuous lift, on a small nest.** -/
 theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
@@ -5380,7 +5441,7 @@ theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
       Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) 0 = o.a.w + π / 2 ∧
       ∀ w ∈ closure (points N.outer.inside),
         ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w) (deriv o.f w) :=
-  Classical.epsilon_spec (exists_lift_df o hR hz hK)
+  Classical.epsilon_spec ⟨liftDF o, exists_lift_df o hR hz hK⟩
 
 /-- **The opening maps the upper half-plane minus `z` into the punctured disc.** -/
 theorem f_mem_puncDisc (hz : 0 < o.z.im) {w : ℂ} (hw : 0 < w.im) (hwz : w ≠ o.z) :
@@ -5478,6 +5539,63 @@ theorem continuousOn_f_of_im (o : Opening) (hz : 0 < o.z.im) {S : Set ℂ}
   show ContinuousOn (fun w => o.poleImage * (w - o.z) / (w - star o.z)) S
   exact (continuousOn_const.mul (continuousOn_id.sub continuousOn_const)).div
     (continuousOn_id.sub continuousOn_const) hne
+
+/-- `0` lies in the closed cap: `realPt 0` is on the frontier, through the flat. -/
+theorem zero_mem_closure_points {A : Cap} (hA : A.valid) : (0 : ℂ) ∈ closure (points A.inside) := by
+  have hind : Topology.IsInducing ((↑) : ℂ → OnePoint ℂ) :=
+    OnePoint.isOpenEmbedding_coe.isInducing
+  rw [hind.closure_eq_preimage_closure_image]
+  have hfr : realPt 0 ∈ frontier (onSphere A.inside) := by
+    rw [hA.2.2.2.2.2.2.1]
+    exact Or.inr ⟨0, ⟨hA.1.le, hA.2.1.le⟩, rfl⟩
+  exact frontier_subset_closure hfr
+
+/-- **`sameBranch` of the opening is the explicit lift on a small nest.** -/
+theorem sameBranch_f_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
+    (hz : 8 * o.R < o.z.im) (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ∀ w ∈ closure (points N.outer.inside),
+      Opening.sameBranch N o.f o.a.w w = OpeningLift.liftF o w := by
+  have hpc : IsPreconnected (closure (points N.outer.inside)) :=
+    (isConnected_points' hN.2.2.1).2.closure
+  have h0 := zero_mem_closure_points hN.2.2.1
+  obtain ⟨hc₁, h0₁, ha₁⟩ := OpeningLift.sameBranch_f_spec o N hR hz hK
+  obtain ⟨hc₂, h0₂, ha₂⟩ := OpeningLift.exists_lift_f o hR hz hK
+  intro w hw
+  have hT : ∀ z ∈ closure (points N.outer.inside), ∃ n : ℤ,
+      (fun z => Opening.sameBranch N o.f o.a.w z - OpeningLift.liftF o z) z = n * fullTurn :=
+    fun z hz' => ArcTurn.argOf_sub (ha₁ z hz') (ha₂ z hz')
+  have := turn_const hpc (hc₁.sub hc₂) hT hw h0
+  simp only [h0₁, h0₂, sub_self] at this
+  linarith
+
+/-- **`sameBranch` of the opening's derivative is the explicit lift on a small nest.** -/
+theorem sameBranch_df_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
+    (hz : 8 * o.R < o.z.im) (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ∀ w ∈ closure (points N.outer.inside),
+      Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w = OpeningLift.liftDF o w := by
+  have hpc : IsPreconnected (closure (points N.outer.inside)) :=
+    (isConnected_points' hN.2.2.1).2.closure
+  have h0 := zero_mem_closure_points hN.2.2.1
+  obtain ⟨hc₁, h0₁, ha₁⟩ := OpeningLift.sameBranch_df_spec o N hR hz hK
+  obtain ⟨hc₂, h0₂, ha₂⟩ := OpeningLift.exists_lift_df o hR hz hK
+  intro w hw
+  have hT : ∀ z ∈ closure (points N.outer.inside), ∃ n : ℤ,
+      (fun z => Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) z - OpeningLift.liftDF o z) z =
+        n * fullTurn :=
+    fun z hz' => ArcTurn.argOf_sub (ha₁ z hz') (ha₂ z hz')
+  have := turn_const hpc (hc₁.sub hc₂) hT hw h0
+  simp only [h0₁, h0₂, sub_self] at this
+  linarith
+
+/-- **The window term in closed form on a small nest.** -/
+theorem windowTerm_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
+    (hz : 8 * o.R < o.z.im) (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R))
+    (q b : ℝ) {w : ℂ} (hw : w ∈ closure (points N.outer.inside)) :
+    o.windowTerm N q b w = o.a.strength q * OpeningLift.liftF o w + b * Real.log ‖o.f w‖ -
+      chi q * OpeningLift.liftDF o w := by
+  show o.a.strength q * Opening.sameBranch N o.f o.a.w w + b * Real.log ‖o.f w‖ -
+      chi q * Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w = _
+  rw [sameBranch_f_eq o N hN hR hz hK w hw, sameBranch_df_eq o N hN hR hz hK w hw]
 
 variable {e : PlaneRay} {s : ℝ}
 
@@ -5951,3 +6069,13 @@ end
 #print axioms IGBlueprint.Lib.N27_1.derivRead_eq
 #print axioms IGBlueprint.Lib.N27_1.gridArg_congr
 #print axioms IGBlueprint.Lib.N27_1.chartTermRead_eq
+#print axioms IGBlueprint.Lib.N27_1.zero_mem_closure_points
+#print axioms IGBlueprint.Lib.N27_1.sameBranch_f_eq
+#print axioms IGBlueprint.Lib.N27_1.sameBranch_df_eq
+#print axioms IGBlueprint.Lib.N27_1.windowTerm_eq
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.liftF
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.liftDF
+#print axioms IGBlueprint.Lib.N27_1.wall_id
+#print axioms IGBlueprint.Lib.N27_1.model_valid
+#print axioms IGBlueprint.Lib.N27_1.model_matches_bare
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_ray_step'

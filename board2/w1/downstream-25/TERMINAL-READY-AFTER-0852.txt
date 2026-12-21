@@ -1,5 +1,4 @@
 IGBlueprint.Lib.N25_6GroundedKernel
-IGBlueprint.Lib.N25_6AmbientVarianceContinuity
 IGBlueprint.Lib.N25_6GroundedFieldRestriction
 IGBlueprint.Lib.N25_6CodedDisintegration
 IGBlueprint.Lib.N25_6PlaneFiberCode

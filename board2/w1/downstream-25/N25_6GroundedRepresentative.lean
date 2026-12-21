@@ -1,4 +1,5 @@
 import IGBlueprint.Lib.N25_2Side
+import IGBlueprint.Lib.N25_5BankProbe
 import IGBlueprint.Lib.N25_6ReceivingGrounded
 
 set_option autoImplicit false
@@ -26,29 +27,19 @@ theorem harmonic_rep_unique {U A : Window} {M : Fld U}
     rw [mem_ball]
     dsimp [δ] at hx
     linarith
-  let f : ℂ → ℝ := fun x => prof δ (x-z)
-  have hs : tsupport f ⊆ closedBall z δ := by
-    apply closure_minimal _ isClosed_closedBall
-    intro x hx
-    by_contra hn
-    apply hx
-    have hn' : δ < ‖x-z‖ := by simpa [mem_closedBall,dist_eq_norm,not_le] using hn
-    exact prof_eq_zero hd hn'.le
-  have hc : HasCompactSupport f := HasCompactSupport.intro (isCompact_closedBall z δ)
-    (fun x hx => image_eq_zero_of_notMem_tsupport (fun hx' => hx (hs hx')))
-  let φ : Test U := ⟨f,(contDiff_prof δ).comp (contDiff_id.sub contDiff_const),hc,
-    hs.trans (hBA.trans hAU)⟩
-  have hφA : tsupport φ ⊆ points A := hs.trans hBA
+  let φ : Test U := N25_5BankProbe.meanTest z hd (hBA.trans hAU)
+  let ψ : Test A := N25_5BankProbe.meanTest z hd hBA
+  have hφA : tsupport φ ⊆ points A :=
+    (N25_5BankProbe.tsupport_meanTest z hd (hBA.trans hAU)).trans hBA
+  have hφψ : (φ:ℂ→ℝ)=ψ := by
+    simp only [φ,ψ,N25_5BankProbe.meanTest_fun]
   have hread (v : ℂ → ℝ) (hv : Harmonic (points A) v) :
-      (∫ x,v x*φ x)=v z*(∫ x,prof δ x) := by
-    change (∫ x,v x*prof δ (x-z))=_
-    rw [← integral_add_left_eq_self (fun x=>v x*prof δ (x-z)) z]
-    simp only [add_sub_cancel_left]
-    exact integral_mul_radial_of_harmonic A.isOpen hv hBA (continuous_prof δ)
-      (fun x hx=>prof_eq_zero hd hx.le) (prof_rot δ)
-  have he := (hMg φ hφA).symm.trans (hMh φ hφA)
-  rw [hread g hg,hread h hh] at he
-  exact mul_right_cancel₀ (integral_prof_pos hd).ne' he
+      (∫ x,v x*φ x)=v z := by
+    change (∫ x,v x*(φ:ℂ→ℝ) x)=v z
+    rw [hφψ]
+    exact N25_5BankProbe.integral_meanTest hv z hd hBA
+  exact ((hread g hg).symm.trans ((hMg φ hφA).symm.trans
+    (hMh φ hφA))).trans (hread h hh)
 
 end IGBlueprint.Lib.N25_6
 

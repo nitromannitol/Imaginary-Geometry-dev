@@ -43,3 +43,15 @@ Ahmed's orchestrator restored access with approximately 2% quota remaining and r
 11:28Z: SeedDifferenceEnergy draft proves generic deterministic uniqueness by weighted energy with only positive-time derivatives. 171 board drafts. Next exact IntermediateGapOn instantiation.
 
 11:30Z: N3_2IntermediateSeedUnique supplies the written exact zero-seed pathwise uniqueness proof for native IntermediateGapOn. 172 board files hashed. Next Borel solution relation / Brownian transfer and actual continuation; verify all added modules.
+
+11:32Z: IntermediatePathBorel board source develops exact countable continuous-path global relation. Next measurable relation and universal Brownian solution via measurable inverse of injective driving projection. 173 inventoried drafts; no new verified credit.
+
+11:34Z: N3_2IntermediateUniversal drafts universal Borel strong path read for global zero-seed intermediate gaps via projection uniqueness and Brownian measure transfer. 174 hashed drafts. Apply pathwise seed_unique on actual stopped tilted columns and reconstruct driver and trace, then terminal coupling. Actual Lean checks pending.
+
+11:35Z: IntermediateDriverRead drafts inverse-seed integrability, global measurable continuous driver read and exact stopped driver identity via pathwise seed uniqueness. 175 board drafts. Pending deterministic initial second-gap value, actual column law and terminal rectangle.
+
+11:36Z: ActualColumnInitialGap proves written deterministic positive frozen second-gap formula for the actual column, suitable for universal Brownian read. 176 unverified board sources hashed.
+
+11:37Z: ActualCapacityForce draft gives exact force integral in capacity clock, used to identify the actual retargeted driver with universal gap read. 177 drafts.
+
+11:38Z: N3_2ActualColumnUniversalLaw drafts the actual stochastic column realization as a prefix of a universal intermediate path with deterministic frozen second gap. 178 board sources. Next canonical trace law, terminal path and full rectangle. Pending immutable verify-0128 remains unchanged.

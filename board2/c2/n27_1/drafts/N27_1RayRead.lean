@@ -60,6 +60,63 @@ theorem continuousOn_f_of_im (o : Opening) (hz : 0 < o.z.im) {S : Set ℂ}
   exact (continuousOn_const.mul (continuousOn_id.sub continuousOn_const)).div
     (continuousOn_id.sub continuousOn_const) hne
 
+/-- `0` lies in the closed cap: `realPt 0` is on the frontier, through the flat. -/
+theorem zero_mem_closure_points {A : Cap} (hA : A.valid) : (0 : ℂ) ∈ closure (points A.inside) := by
+  have hind : Topology.IsInducing ((↑) : ℂ → OnePoint ℂ) :=
+    OnePoint.isOpenEmbedding_coe.isInducing
+  rw [hind.closure_eq_preimage_closure_image]
+  have hfr : realPt 0 ∈ frontier (onSphere A.inside) := by
+    rw [hA.2.2.2.2.2.2.1]
+    exact Or.inr ⟨0, ⟨hA.1.le, hA.2.1.le⟩, rfl⟩
+  exact frontier_subset_closure hfr
+
+/-- **`sameBranch` of the opening is the explicit lift on a small nest.** -/
+theorem sameBranch_f_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
+    (hz : 8 * o.R < o.z.im) (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ∀ w ∈ closure (points N.outer.inside),
+      Opening.sameBranch N o.f o.a.w w = OpeningLift.liftF o w := by
+  have hpc : IsPreconnected (closure (points N.outer.inside)) :=
+    (isConnected_points' hN.2.2.1).2.closure
+  have h0 := zero_mem_closure_points hN.2.2.1
+  obtain ⟨hc₁, h0₁, ha₁⟩ := OpeningLift.sameBranch_f_spec o N hR hz hK
+  obtain ⟨hc₂, h0₂, ha₂⟩ := OpeningLift.exists_lift_f o hR hz hK
+  intro w hw
+  have hT : ∀ z ∈ closure (points N.outer.inside), ∃ n : ℤ,
+      (fun z => Opening.sameBranch N o.f o.a.w z - OpeningLift.liftF o z) z = n * fullTurn :=
+    fun z hz' => ArcTurn.argOf_sub (ha₁ z hz') (ha₂ z hz')
+  have := turn_const hpc (hc₁.sub hc₂) hT hw h0
+  simp only [h0₁, h0₂, sub_self] at this
+  linarith
+
+/-- **`sameBranch` of the opening's derivative is the explicit lift on a small nest.** -/
+theorem sameBranch_df_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
+    (hz : 8 * o.R < o.z.im) (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R)) :
+    ∀ w ∈ closure (points N.outer.inside),
+      Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w = OpeningLift.liftDF o w := by
+  have hpc : IsPreconnected (closure (points N.outer.inside)) :=
+    (isConnected_points' hN.2.2.1).2.closure
+  have h0 := zero_mem_closure_points hN.2.2.1
+  obtain ⟨hc₁, h0₁, ha₁⟩ := OpeningLift.sameBranch_df_spec o N hR hz hK
+  obtain ⟨hc₂, h0₂, ha₂⟩ := OpeningLift.exists_lift_df o hR hz hK
+  intro w hw
+  have hT : ∀ z ∈ closure (points N.outer.inside), ∃ n : ℤ,
+      (fun z => Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) z - OpeningLift.liftDF o z) z =
+        n * fullTurn :=
+    fun z hz' => ArcTurn.argOf_sub (ha₁ z hz') (ha₂ z hz')
+  have := turn_const hpc (hc₁.sub hc₂) hT hw h0
+  simp only [h0₁, h0₂, sub_self] at this
+  linarith
+
+/-- **The window term in closed form on a small nest.** -/
+theorem windowTerm_eq (o : Opening) (N : Nest) (hN : N.valid) (hR : 0 < o.R)
+    (hz : 8 * o.R < o.z.im) (hK : closure (points N.outer.inside) ⊆ closedBall 0 (3 * o.R))
+    (q b : ℝ) {w : ℂ} (hw : w ∈ closure (points N.outer.inside)) :
+    o.windowTerm N q b w = o.a.strength q * OpeningLift.liftF o w + b * Real.log ‖o.f w‖ -
+      chi q * OpeningLift.liftDF o w := by
+  show o.a.strength q * Opening.sameBranch N o.f o.a.w w + b * Real.log ‖o.f w‖ -
+      chi q * Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w = _
+  rw [sameBranch_f_eq o N hN hR hz hK w hw, sameBranch_df_eq o N hN hR hz hK w hw]
+
 variable {e : PlaneRay} {s : ℝ}
 
 /-- **The ray-step read.** -/

@@ -287,3 +287,13 @@ import IGBlueprint.Lib.N27_1Assembly
 #print axioms IGBlueprint.Lib.N27_1.derivRead_eq
 #print axioms IGBlueprint.Lib.N27_1.gridArg_congr
 #print axioms IGBlueprint.Lib.N27_1.chartTermRead_eq
+#print axioms IGBlueprint.Lib.N27_1.zero_mem_closure_points
+#print axioms IGBlueprint.Lib.N27_1.sameBranch_f_eq
+#print axioms IGBlueprint.Lib.N27_1.sameBranch_df_eq
+#print axioms IGBlueprint.Lib.N27_1.windowTerm_eq
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.liftF
+#print axioms IGBlueprint.Lib.N27_1.OpeningLift.liftDF
+#print axioms IGBlueprint.Lib.N27_1.wall_id
+#print axioms IGBlueprint.Lib.N27_1.model_valid
+#print axioms IGBlueprint.Lib.N27_1.model_matches_bare
+#print axioms IGBlueprint.Lib.N27_1.ae_decode_ray_step'

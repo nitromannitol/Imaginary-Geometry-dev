@@ -147,14 +147,20 @@ theorem argOf_deriv_f_zero (hz : 0 < o.z.im) :
     (N29_1.argOf_product (argOf_cis' (π / 2)) (N4_5X.argOf_pos hc))
   rwa [add_zero] at this
 
-/-- **The lift of `arg o.f` on a small set.** -/
+/-- The explicit lift of `arg o.f`. -/
+def liftF (w : ℂ) : ℝ := o.a.w + Complex.arg ((1 - w / o.z) / (1 - w / star o.z))
+
+/-- The explicit lift of `arg o.f′`. -/
+def liftDF (w : ℂ) : ℝ := o.a.w + π / 2 + Complex.arg (1 / (1 - w / star o.z) ^ 2)
+
+/-- **The explicit lift of `arg o.f` on a small set.** -/
 theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
     (hK : K ⊆ closedBall 0 (3 * o.R)) :
-    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w ∧ ∀ w ∈ K, ArgOf (l w) (o.f w) := by
+    ContinuousOn (liftF o) K ∧ liftF o 0 = o.a.w ∧ ∀ w ∈ K, ArgOf (liftF o w) (o.f w) := by
   have hz0 : 0 < o.z.im := by linarith
   have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
     norm_div_lt o hR hz (by simpa using hK hw)
-  refine ⟨fun w => o.a.w + Complex.arg ((1 - w / o.z) / (1 - w / star o.z)), ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro w hw
     obtain ⟨ha, hb⟩ := hsmall w hw
     have hden : 1 - w / star o.z ≠ 0 := by
@@ -167,7 +173,7 @@ theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
       (continuousAt_const.sub (continuousAt_id.div_const _)).div
         (continuousAt_const.sub (continuousAt_id.div_const _)) hden
     exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
-  · simp
+  · simp [liftF]
   · intro w hw
     obtain ⟨ha, hb⟩ := hsmall w hw
     have hne : (1 - w / o.z) / (1 - w / star o.z) ≠ 0 := by
@@ -179,12 +185,12 @@ theorem exists_lift_f (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
 /-- **The lift of `arg o.f′` on a small set.** -/
 theorem exists_lift_df (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
     (hK : K ⊆ closedBall 0 (3 * o.R)) :
-    ∃ l : ℂ → ℝ, ContinuousOn l K ∧ l 0 = o.a.w + π / 2 ∧
-      ∀ w ∈ K, ArgOf (l w) (deriv o.f w) := by
+    ContinuousOn (liftDF o) K ∧ liftDF o 0 = o.a.w + π / 2 ∧
+      ∀ w ∈ K, ArgOf (liftDF o w) (deriv o.f w) := by
   have hz0 : 0 < o.z.im := by linarith
   have hsmall : ∀ w ∈ K, ‖w / o.z‖ < 3 / 8 ∧ ‖w / star o.z‖ < 3 / 8 := fun w hw =>
     norm_div_lt o hR hz (by simpa using hK hw)
-  refine ⟨fun w => o.a.w + π / 2 + Complex.arg (1 / (1 - w / star o.z) ^ 2), ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro w hw
     obtain ⟨-, hb⟩ := hsmall w hw
     have hden : (1 - w / star o.z) ^ 2 ≠ 0 := by
@@ -196,7 +202,7 @@ theorem exists_lift_df (hR : 0 < o.R) (hz : 8 * o.R < o.z.im) {K : Set ℂ}
     have hc : ContinuousAt (fun w : ℂ => 1 / (1 - w / star o.z) ^ 2) w :=
       continuousAt_const.div ((continuousAt_const.sub (continuousAt_id.div_const _)).pow 2) hden
     exact (continuousAt_const.add ((Complex.continuousAt_arg hslit).comp hc)).continuousWithinAt
-  · simp
+  · simp [liftDF]
   · intro w hw
     obtain ⟨-, hb⟩ := hsmall w hw
     have hne : 1 / (1 - w / star o.z) ^ 2 ≠ 0 := by
@@ -211,7 +217,7 @@ theorem sameBranch_f_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
     ContinuousOn (Opening.sameBranch N o.f o.a.w) (closure (points N.outer.inside)) ∧
       Opening.sameBranch N o.f o.a.w 0 = o.a.w ∧
       ∀ w ∈ closure (points N.outer.inside), ArgOf (Opening.sameBranch N o.f o.a.w w) (o.f w) :=
-  Classical.epsilon_spec (exists_lift_f o hR hz hK)
+  Classical.epsilon_spec ⟨liftF o, exists_lift_f o hR hz hK⟩
 
 /-- **`sameBranch` of the opening's derivative is a continuous lift, on a small nest.** -/
 theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
@@ -221,7 +227,7 @@ theorem sameBranch_df_spec (N : Nest) (hR : 0 < o.R) (hz : 8 * o.R < o.z.im)
       Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) 0 = o.a.w + π / 2 ∧
       ∀ w ∈ closure (points N.outer.inside),
         ArgOf (Opening.sameBranch N (deriv o.f) (o.a.w + π / 2) w) (deriv o.f w) :=
-  Classical.epsilon_spec (exists_lift_df o hR hz hK)
+  Classical.epsilon_spec ⟨liftDF o, exists_lift_df o hR hz hK⟩
 
 /-- **The opening maps the upper half-plane minus `z` into the punctured disc.** -/
 theorem f_mem_puncDisc (hz : 0 < o.z.im) {w : ℂ} (hw : 0 < w.im) (hwz : w ≠ o.z) :

@@ -1,4 +1,4 @@
-import IGBlueprint.Lib.N25_6AmbientVarianceContinuity
+import IGBlueprint.Lib.N25_6GroundedKernel
 import IGBlueprint.Lib.N22_1GroundedHarmonic
 import IGBlueprint.Lib.N22_1MarkovCore
 
@@ -19,18 +19,20 @@ theorem proper_gff_char {A : Window} (hA : ZBAdmissible A)
   letI : IsProbabilityMeasure P:=isProbabilityMeasure_gffLaw hA hm
   let X (f:Fld A):=f-regular A m
   have hX : IsZeroBoundaryGFF A X P:=isZeroBoundaryGFF_gffLaw hA hm
-  have hXm : AEMeasurable (fun f=>X f φ) P:=((measurable_distOn_apply φ).comp hX.measurable).aemeasurable
-  have hvar : ∫ f,(X f φ)^2∂P=greenCov (points A) φ φ := by
-    rw [←variance_of_integral_eq_zero hXm (hX.process.centered φ),←covariance_self hXm,
-      hX.process.covariance_eq φ φ]
-    rfl
   have hchar : (∫ f,cis (X f φ)∂P)=charGaussian 0 (greenCov (points A) φ φ) := by
-    simp only [cis,mul_comm _ Complex.I]
-    rw [GFF.integral_exp_I_mul_of_hasGaussianLaw (hX.process.gaussian.hasGaussianLaw_eval φ)
-      (hX.process.centered φ),variance_of_integral_eq_zero hXm (hX.process.centered φ),hvar]
+    have hGauss := hX.process.gaussian.hasGaussianLaw_eval φ
+    have hi := GFF.integral_exp_I_mul_of_hasGaussianLaw hGauss (hX.process.centered φ)
+    rw [←covariance_self hGauss.aemeasurable,hX.process.covariance_eq φ φ] at hi
+    have he : (fun f:Fld A=>cis (X f φ))=fun f=>Complex.exp (Complex.I*(X f φ:ℂ)) := by
+      funext f
+      unfold cis
+      rw [mul_comm]
+    rw [he,hi]
     unfold charGaussian
-    simp [←Complex.ofReal_exp]
+    rw [Complex.ofReal_exp]
     congr 1
+    push_cast
+    dsimp [points]
     ring
   have he (f:Fld A) : cis (f φ)=cis (∫ z,m z*φ z)*cis (X f φ) := by
     rw [←N21_2.cis_add]

@@ -49,7 +49,6 @@ theorem exit_cut_grounded_kernel {U V : Window} {m : ℂ→ℝ} {p : Seed}
     intro φ
     exact (hGreen.2.2 φ).trans (hAeq.mono fun x hx=>by rw [hx])
   have hChar := grounded_kernel_chars hU.1.2 hGiven hAU hGreen'
-    (fun {_} h=>ambient_variance_tendsto hU.1.2 h)
   have hRcont : ∀ᵐ x∂J,(R x).2∈planeCont := by
     filter_upwards [hc] with x hx
     exact ⟨⟨hx.1.1.comp (continuous_const.min continuous_id),hx.1.2.comp (continuous_const.min continuous_id)⟩,

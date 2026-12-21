@@ -14,9 +14,10 @@ open IGBlueprint N29_1
 actual continuous logarithmic lift along its entire angular circle.
 The normalized disk logarithm is periodic, so one full physical
 circuit changes this logarithm by exactly one turn. -/
-theorem closure_circle_log {a : PlaneRay} {u s : ℝ}
+theorem closure_circle_log_spec {a : PlaneRay} {u s : ℝ}
     (hg : a.geometricTo s) (hc : a.closes u s) :
-    ∃ g : ℝ→ℂ,Continuous g ∧
+    let g := fun t : ℝ=>(s:ℂ)+bdLog s (a.inv s) (cis t)-(t:ℂ)*Complex.I
+    Continuous g ∧
       (∀ t,Complex.exp (g t)=value (a.inv s (pt (cis t)))) ∧
       ∀ t,g (t+fullTurn)=g t-(fullTurn:ℂ)*Complex.I := by
   let B := bdLog s (a.inv s)
@@ -39,7 +40,7 @@ theorem closure_circle_log {a : PlaneRay} {u s : ℝ}
   let g := fun t : ℝ=>(s:ℂ)+B (cis t)-(t:ℂ)*Complex.I
   have hcis : Continuous cis := Complex.continuous_exp.comp (Complex.continuous_ofReal.mul continuous_const)
   have hBC := continuousOn_univ.1 (hC.comp hcis.continuousOn (fun t _=>SectorSeparation.cis_mem_circle t))
-  refine ⟨g,(continuous_const.add hBC).sub (Complex.continuous_ofReal.mul continuous_const),?_,?_⟩
+  refine ⟨(continuous_const.add hBC).sub (Complex.continuous_ofReal.mul continuous_const),?_,?_⟩
   · intro t
     have hExp : Complex.exp ((s:ℂ))*((Real.exp (-s)):ℂ)=1 := by
       rw [Complex.ofReal_exp,Complex.ofReal_exp,←Complex.exp_add];push_cast;simp
@@ -50,6 +51,14 @@ theorem closure_circle_log {a : PlaneRay} {u s : ℝ}
     have hc : cis (t+fullTurn)=cis t := by unfold fullTurn;exact N74_1Full.cis_add_two_pi t
     simp only [g,hc,Complex.ofReal_add]
     ring
+
+/-- Retain the original existential interface for the actual boundary log. -/
+theorem closure_circle_log {a : PlaneRay} {u s : ℝ}
+    (hg : a.geometricTo s) (hc : a.closes u s) :
+    ∃ g : ℝ→ℂ,Continuous g ∧
+      (∀ t,Complex.exp (g t)=value (a.inv s (pt (cis t)))) ∧
+      ∀ t,g (t+fullTurn)=g t-(fullTurn:ℂ)*Complex.I := by
+  exact ⟨_,closure_circle_log_spec hg hc⟩
 
 /-- The increasing charged-side clock on the old circle has
 endpoint limits zero and one full turn. -/

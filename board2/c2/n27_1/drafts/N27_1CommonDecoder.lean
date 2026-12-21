@@ -101,4 +101,59 @@ theorem ae_decode_ray_step {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : O
   ae_decode_of_tested hk h41 hN ht hmod (N4_6.idLaunch_valid hN N4_6.ready_bare) hmB
     (ae_decode_idLaunch hk hN hG)
 
+theorem wall_id (w : Word) (a : ℂ → ℝ) (x : ℝ) : (⟨w, id, a⟩ : Launch).wall x = x := by
+  show (value (pt (x : ℂ))).re = x
+  rfl
+
+/-- The model launch is the identity launch of the opening word. -/
+theorem model_valid {o : Opening} {N : Nest} (hN : N.valid) (hw : o.word.ready) :
+    o.model.valid N :=
+  N4_6.idLaunch_valid hN hw
+
+/-- **The model matches the bare identity launch** when the opening word is ordered and has no
+mark location in the outer flat's interior. -/
+theorem model_matches_bare {o : Opening} {N : Nest} (hN : N.valid) (k : ℝ)
+    (hord : o.word.ordered)
+    (hno : ∀ x ∈ Ioo N.outer.l N.outer.r, x ∉ Set.range o.word.xL ∪ Set.range o.word.xR) :
+    o.model.matchesOn N k (N4_6.idLaunch .bare) := by
+  have hl : N.outer.l < 0 := hN.2.2.1.1
+  have hr : 0 < N.outer.r := hN.2.2.1.2.1
+  intro x hx
+  have hwA : o.model.wall x = x := wall_id _ _ x
+  have hwB : (N4_6.idLaunch .bare).wall x = x := wall_id _ _ x
+  have hnx := hno x hx
+  refine ⟨?_, ⟨0, tendsto_const_nhds, tendsto_const_nhds⟩, ?_⟩
+  · rw [hwA, hwB]
+    show x ∈ InteractingSLE.forceJumpSet o.word.xL o.word.xR ↔
+      x ∈ InteractingSLE.forceJumpSet Word.bare.xL Word.bare.xR
+    unfold InteractingSLE.forceJumpSet
+    have hb : Set.range Word.bare.xL ∪ Set.range Word.bare.xR = ∅ := by
+      ext y; simp [Word.xL, Word.xR, Word.bare]
+    rw [hb, mem_insert_iff, mem_insert_iff]
+    constructor
+    · rintro (h | h)
+      · exact Or.inl h
+      · exact absurd h hnx
+    · rintro (h | h)
+      · exact Or.inl h
+      · exact absurd h (notMem_empty x)
+  · intro _
+    rw [hwA, hwB]
+    show InteractingSLE.forceBoundaryData k o.word.ρL o.word.ρR o.word.xL o.word.xR x =
+      InteractingSLE.forceBoundaryData k Word.bare.ρL Word.bare.ρR Word.bare.xL Word.bare.xR x
+    have hL' : ∀ i, ¬ (x < o.word.xL i) := fun i hxi =>
+      hno _ ⟨hx.1.trans hxi, lt_of_le_of_lt (hord.2.1 i) hr⟩ (Or.inl ⟨i, rfl⟩)
+    have hR' : ∀ i, ¬ (o.word.xR i ≤ x) := fun i hxi =>
+      hno _ ⟨lt_of_lt_of_le hl (hord.2.2.2 i), lt_of_le_of_lt hxi hx.2⟩ (Or.inr ⟨i, rfl⟩)
+    simp [InteractingSLE.forceBoundaryData, hL', hR', Word.bare]
+
+/-- **The uniform ray-step decoder under the family conditions.** -/
+theorem ae_decode_ray_step' {k : ℝ} (hk : 0 < k) (h41 : N4_6.Launch41 k) {o : Opening}
+    {N : Nest} (hN : N.valid) {J : Measure (Curve × Fld N.middle.inside)} (ht : o.tested N k J)
+    (hw : o.word.ready)
+    (hno : ∀ x ∈ Ioo N.outer.l N.outer.r, x ∉ Set.range o.word.xL ∪ Set.range o.word.xR)
+    {G : Fld N.middle.inside → Curve} (hG : atOpening N k .bare G) :
+    ∀ᵐ y ∂J, G y.2 = y.1 :=
+  ae_decode_ray_step hk h41 hN ht (model_valid hN hw) (model_matches_bare hN k hw.1 hno) hG
+
 end IGBlueprint.Lib.N27_1

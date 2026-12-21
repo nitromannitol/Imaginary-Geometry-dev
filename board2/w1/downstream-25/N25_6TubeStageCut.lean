@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.N25_6TubeTrace
-import IGBlueprint.Lib.N37_3EdgeBase
+import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.Lib.N22_1CurveParts
 
 set_option autoImplicit false
@@ -69,7 +69,7 @@ theorem tube_stage_through {o : Opening} {N : Nest} (hu : o.usable N)
         (hcont_g.tendsto.congr' (Eventually.mono self_mem_nhdsWithin fun u hu=>(hη_lt u hu).symm))
     · exact hη_lt t hlt
   have hthrough : a.path.through N.inner.edge.trace=a.segment S :=
-    N37_3Ed.through_eq_segment (N4_1.good_of_generated hgen)
+    N24_1.through_eq_segment_of_good (N4_1.good_of_generated hgen)
       (by rw [hη_eq S le_rfl];exact hHit)
       (fun t ht=>by rw [hη_eq t ht.le];exact hBefore t ht)
   rw [hthrough]
