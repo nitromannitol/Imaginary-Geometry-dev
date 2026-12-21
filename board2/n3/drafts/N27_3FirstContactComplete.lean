@@ -2,6 +2,10 @@ import IGBlueprint.Lib.N4_5ZT
 import IGBlueprint.Lib.N2_3Restrict
 import IGBlueprint.Lib.PathMeasurable
 import IGBlueprint.Lib.N22_1ExitRecordStop
+import IGBlueprint.Lib.N22_1MarkedRecord
+import IGBlueprint.Lib.N22_1CutContinuity
+import IGBlueprint.Lib.N25_1RecordMeas
+import IGBlueprint.Lib.N25_5BankResidual
 import IGBlueprint.Lib.N1_1LiftMeas
 import IGBlueprint.Lib.N27_3PersistenceComplete
 import IGBlueprint.Lib.N27_3Realization
@@ -775,6 +779,131 @@ theorem oddAcross_bounded_half {r : ℝ} (hr : 0 < r) {g : ℂ → ℝ} (hg : od
   exact (hmax hz_cl).trans (by linarith)
 
 /-! ## Section 2: 1-Cut & 2-Cut Conditional Mean Bank Limits (`b.U = ⊤` & `b.U ≠ ⊤`) -/
+
+/-- Any word mean `w.mean k` is harmonic on `H` (direct from `InteractingSLE.Impl.isBoundedHarmonicExtension_forceExt`). -/
+theorem harmonic_mean_word (w : Word) (k : ℝ) : Harmonic H (w.mean k) := by
+  have h1 : InteractingSLE.IsBoundedHarmonicExtension
+      (InteractingSLE.forceBoundaryData k w.ρL w.ρR w.xL w.xR)
+      (InteractingSLE.forceJumpSet w.xL w.xR) (w.mean k) :=
+    Classical.epsilon_spec (p := InteractingSLE.IsBoundedHarmonicExtension (w.heights k) w.marks)
+      ⟨_, InteractingSLE.Impl.isBoundedHarmonicExtension_forceExt k
+        (InteractingSLE.Ito.weightWord w.ρL w.ρR) w.xL w.xR⟩
+  exact h1.1
+
+/-- `c ↦ value c.finish` is Borel measurable on `Curve`. -/
+theorem measurable_value_finish : Measurable (fun c : Curve => value c.finish) := by
+  have hfin : Measurable (fun c : Curve => c.finish) := by
+    have heq : (fun c : Curve => c.finish) = fun c => Curve.rep c ⟨1, by norm_num⟩ := funext fun c => by
+      simp [Curve.finish, Curve.run]
+    rw [heq]
+    exact (ContinuousMap.continuous_eval_const (⟨1, by norm_num⟩ : unitInterval)).measurable.comp
+      CurveRepMeasurable.measurable_rep
+  have hval : Measurable (value : Sph → ℂ) := by
+    refine measurable_of_isOpen fun U hU => ?_
+    have heq : value ⁻¹' U = (pt '' U) ∪ (if (0 : ℂ) ∈ U then {pole} else ∅) := by
+      ext p; cases p with
+      | infty => by_cases h0 : (0 : ℂ) ∈ U <;> simp [value, pole, h0]
+      | coe z => simp [value, pt]
+    rw [heq]
+    refine ((OnePoint.isOpenEmbedding_coe.isOpenMap U hU).measurableSet).union ?_
+    split_ifs
+    · exact measurableSet_singleton pole
+    · exact MeasurableSet.empty
+  exact hval.comp hfin
+
+/-- `a.earlier q` is connected whenever `a` comes from a `RayLogRegular` ray up to `q ≤ endTime m`. -/
+theorem isConnected_earlier_of_reg {U : Window} {z : ℂ} {γ : Ray} {a : Passage}
+    (hreg : RayLogRegular (around U z) γ) (ha : ∀ t ≤ Ray.endTime (around U z) γ m, a.pos t = (γ m).η t + z)
+    (hI : Iic q ⊆ a.I) (hq : q ≤ Ray.endTime (around U z) γ m) :
+    IsConnected (a.earlier q) := by
+  have hcont : ContinuousOn a.pos (Iic q) := by
+    have h1 : ContinuousOn (fun t => (γ m).η t + z) (Iic q) :=
+      ((hreg.2.2.1 m).2.2.1.mono (Iic_subset_Iic.2 hq)).add continuousOn_const
+    exact h1.congr fun t ht => ha t (ht.trans hq)
+  have heq : a.pos '' (a.I ∩ Iic q) = a.pos '' Iic q := by
+    rw [inter_eq_right.2 hI]
+  unfold Passage.earlier
+  rw [heq]
+  exact (isConnected_Iic.image _ hcont).closure
+
+/-- Mean-value property of `N25_5BankProbe.meanTest (V := ⊤)` on ANY harmonic function on an open `O`
+containing `closedBall x δ`. -/
+theorem integral_meanTest_top {O : Window} {g : ℂ → ℝ} (hg : Harmonic (points O) g)
+    (x : ℂ) {δ : ℝ} (hδ : 0 < δ) (hB : Metric.closedBall x δ ⊆ points O) :
+    (∫ z, g z * N25_5BankProbe.meanTest (V := ⊤) x hδ (fun _ _ => trivial) z) = g x := by
+  have heq : (N25_5BankProbe.meanTest (V := ⊤) x hδ (fun _ _ => trivial) : ℂ → ℝ) =
+      (N25_5BankProbe.meanTest (V := O) x hδ hB : ℂ → ℝ) := funext fun z => rfl
+  rw [heq]
+  exact N25_5BankProbe.integral_meanTest hg x hδ hB
+
+/-- If every `G₁`-measurable set is `Known P G₂`, then every `(G₁ ⊔ G₂)`-measurable set is also
+`Known P G₂`, and `condExp (G₁ ⊔ G₂) P f =ᵐ[P] condExp G₂ P f` for every integrable `f`! -/
+theorem known_sup_of_known {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+    {G₁ G₂ : MeasurableSpace Ω} (hG₁ : G₁ ≤ mΩ) (hG₂ : G₂ ≤ mΩ)
+    (hkn : ∀ S, MeasurableSet[G₁] S → Known P G₂ S) :
+    ∀ S, MeasurableSet[G₁ ⊔ G₂] S → Known P G₂ S := by
+  let C : Set (Set Ω) := {S | ∃ A B, MeasurableSet[G₁] A ∧ MeasurableSet[G₂] B ∧ S = A ∩ B}
+  have hpi : IsPiSystem C := by
+    rintro _ ⟨A₁, B₁, hA₁, hB₁, rfl⟩ _ ⟨A₂, B₂, hA₂, hB₂, rfl⟩ _
+    exact ⟨A₁ ∩ A₂, B₁ ∩ B₂, hA₁.inter hA₂, hB₁.inter hB₂, by ext x; simp [and_assoc, and_left_comm]⟩
+  have hgen : G₁ ⊔ G₂ = MeasurableSpace.generateFrom C := by
+    refine le_antisymm (sup_le ?_ ?_) (MeasurableSpace.generateFrom_le ?_)
+    · intro A hA
+      exact MeasurableSpace.measurableSet_generateFrom ⟨A, univ, hA, MeasurableSet.univ, (inter_univ A).symm⟩
+    · intro B hB
+      exact MeasurableSpace.measurableSet_generateFrom ⟨univ, B, MeasurableSet.univ, hB, (univ_inter B).symm⟩
+    · rintro _ ⟨A, B, hA, hB, rfl⟩
+      exact (le_sup_left _ hA).inter (le_sup_right _ hB)
+  intro S hS
+  induction S, hS using MeasurableSpace.induction_on_inter hgen hpi with
+  | empty => exact ⟨∅, MeasurableSet.empty, EventuallyEq.rfl⟩
+  | basic S hSC =>
+    obtain ⟨A, B, hA, hB, rfl⟩ := hSC
+    obtain ⟨A', hA', hAA'⟩ := hkn A hA
+    refine ⟨A' ∩ B, hA'.inter hB, ?_⟩
+    filter_upwards [hAA'] with x hx
+    change (x ∈ A ∧ x ∈ B) = (x ∈ A' ∧ x ∈ B)
+    have hx' : (x ∈ A) ↔ (x ∈ A') := eq_iff_iff.1 hx
+    exact propext (and_congr_left fun _ => hx')
+  | compl S _ ih =>
+    obtain ⟨T, hT, hST⟩ := ih
+    refine ⟨Tᶜ, hT.compl, ?_⟩
+    filter_upwards [hST] with x hx
+    change (x ∉ S) = (x ∉ T)
+    exact propext (not_congr (eq_iff_iff.1 hx))
+  | iUnion f _ _ ih =>
+    choose T hT hTf using ih
+    refine ⟨⋃ n, T n, MeasurableSet.iUnion hT, ?_⟩
+    filter_upwards [ae_all_iff.2 hTf] with x hx
+    change (∃ n, x ∈ f n) = (∃ n, x ∈ T n)
+    exact propext (exists_congr fun n => eq_iff_iff.1 (hx n))
+
+theorem condExp_sup_eq_of_known {Ω E : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {G₁ G₂ : MeasurableSpace Ω} (hG₁ : G₁ ≤ mΩ) (hG₂ : G₂ ≤ mΩ)
+    (hkn : ∀ S, MeasurableSet[G₁] S → Known P G₂ S) {f : Ω → E} (hf : Integrable f P) :
+    condExp (G₁ ⊔ G₂) P f =ᵐ[P] condExp G₂ P f := by
+  refine (ae_eq_condExp_of_forall_setIntegral_eq (sup_le hG₁ hG₂) hf
+    (fun _ _ _ => integrable_condExp.integrableOn) (fun S hS _ => ?_)
+    (stronglyMeasurable_condExp.mono le_sup_right).aestronglyMeasurable).symm
+  obtain ⟨T, hT, hST⟩ := known_sup_of_known hG₁ hG₂ hkn S hS
+  have hST_eq : (S : Set Ω) =ᵐ[P] T := hST
+  rw [setIntegral_congr_set hST_eq, setIntegral_congr_set hST_eq, setIntegral_condExp hG₂ hf hT]
+
+/-- Lifting `SplitMean b P G₂ h A M` to `G₁ ⊔ G₂` whenever every `G₁`-measurable set is `Known P G₂`! -/
+theorem splitMean_sup_of_known {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {b : Background} {G₁ G₂ : MeasurableSpace Ω}
+    (hG₁ : G₁ ≤ mΩ) (hG₂ : G₂ ≤ mΩ) (hkn : ∀ S, MeasurableSet[G₁] S → Known P G₂ S)
+    {h M : Ω → Fld b.U} {A : Ω → Window} (hSM : SplitMean b P G₂ h A M) :
+    SplitMean b P (G₁ ⊔ G₂) h A M := by
+  refine ⟨hSM.1.mono le_sup_right, hSM.2.1, hSM.2.2.1.mono le_sup_right, hSM.2.2.2.1,
+    hSM.2.2.2.2.1, hSM.2.2.2.2.2.1.mono le_sup_right, fun φ => ?_⟩
+  have hY : AEMeasurable (fun x => h x - M x) P := N25_5BankResidual.residual_aemeasurable hSM.2.2.2.2
+  have hint : Integrable (fun x => cis ((h x - M x) φ)) P :=
+    Integrable.of_bound (N21_2.continuous_cis.measurable.comp_aemeasurable
+      ((measurable_distOn_apply φ).comp_aemeasurable hY)).aestronglyMeasurable 1
+      (Eventually.of_forall fun _ => by simp [cis, Complex.norm_exp_ofReal_mul_I])
+  exact (condExp_sup_eq_of_known hG₁ hG₂ hkn hint).trans (hSM.2.2.2.2.2.2 φ)
 
 /-- Applying `h25_1 : N25_1Hyp` to `cappedOneCut` yields `GermMean` on the FULL probability
 measure `P` (since `cappedOneCut` is everywhere positive). -/

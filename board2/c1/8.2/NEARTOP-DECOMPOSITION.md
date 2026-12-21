@@ -230,3 +230,19 @@ Formalization routes (a lead/advisor decision; no frozen change needed in either
 - (R2) Mirror the 22 N2_6* Lib modules (≈4.3k lines) side by side.
 
 R1 is preferred: it is smaller and reusable. Neither route fits this board session while LQ is blocked: blind drafting of ≥1.5k lines with no compiler is unsafe. Recorded as MATH QUESTION C1-Q82-MIRROR on STATUS.
+- 10:54Z: **Row 4 → PROVED-B modulo N1 exports**: N8_2ReadMeas.measurable_readKernel (new module, name checked free, S08-free).
+  - Premises are exactly three N1 7.3 statements (board2/n1/n7_3_drafts/N7_3Base.lean):
+    - measurable_passWord_joint (:2104);
+    - measurable_word_field (:1514);
+    - isProbabilityMeasure_word_field (:120, every word, 0<k).
+  - Generic part: measurable_map_section (Mathlib Kernel.measurable_kernel_prodMk_left on a Markov kernel).
+- 10:56Z: **Row 6 split (N8_2Match, new, name checked free, S08-free).**
+  - recordNearTV_of_match: RecordNearTV ⇐ UpMatchTV (C1+C2, TV form) + DownMatch (C3-C6) + K a probability kernel.
+  - upMatchTV_of_lift: UpMatchTV ⇐ a measurable lift Ψ of original records with TV(changed law, Ψ_* original) ≤ ε and original mass of {(Ψ l, l) ∉ M ρ} ≤ ε. This is IG's construction.
+  - isProbabilityMeasure_readKernel: from N1's isProbabilityMeasure_word_field.
+  - nearTop_of_matchTV: the full NearTop assembly.
+  - Audit body AuditRoot82.n8_2_body_check_matchTV: premises are only
+    - hmeas (N1);
+    - hword (N1's three word facts);
+    - hread = a.e. reading Φ (N1) + measurable tolerance family + UpMatchTV + DownMatch.
+  - Remaining analytic rows: 10, 11, 12 (all inside UpMatchTV via the lift Ψ) and 15-18 (inside DownMatch).

@@ -652,7 +652,7 @@ theorem exists_measurable_inPocket (k : ℝ) (s : Side) :
         rw [hwc, hwc] at heq
         exact hpf.2.2.1 hz₁ hz₂ (congrArg value heq)
       have hpt : pt (F c z) = wallChart s.opp c.1 ⟨pt z, N1_1.pt_mem_cl (subset_closure hz)⟩ := by
-        rw [hwc]; exact pt_localCoord_eq (hq_of.2.2.2.2.1.1.1.1.2.1 (N1_1.pt_mem_half hz))
+        rw [hwc]; exact pt_localCoord_eq (hq_of.2.2.2.2.1.1.1.1.2.1 ⟨z, hz, rfl⟩)
       change chartInv (wallChart s.opp c.1, pt (F c z)) = z
       rw [hpt]; exact (chartInv_spec hginj).2 z hz
     · intro w
@@ -668,7 +668,7 @@ theorem exists_measurable_inPocket (k : ℝ) (s : Side) :
         simp only [mem_preimage, mem_setOf_eq, (chartInv_spec hginj).1]
         constructor
         · rintro ⟨z, hz, rfl⟩
-          exact ⟨z, hz, by rw [hwc]; exact (pt_localCoord_eq (hq_of.2.2.2.2.1.1.1.1.2.1 (N1_1.pt_mem_half hz))).symm⟩
+          exact ⟨z, hz, by rw [hwc]; exact (pt_localCoord_eq (hq_of.2.2.2.2.1.1.1.1.2.1 ⟨z, hz, rfl⟩)).symm⟩
         · rintro ⟨z, hz, he⟩
           rw [hwc] at he
           exact ⟨z, hz, by unfold F localCoord; rw [he]; simp [value, pt]⟩
@@ -818,11 +818,6 @@ theorem measurableSet_halfChord : MeasurableSet {U : Curve | halfChord U} := by
         (by
           rw [mem_closure_iff_nhdsWithin_neBot] at hcl
           exact Filter.eventually_of_mem self_mem_nhdsWithin fun x ⟨q, _, hqx⟩ => hqx ▸ h q)
-  have hm_run : ∀ t : ℝ, Measurable (fun U : Curve => U.run t) := fun t =>
-    (continuous_eval.comp (continuous_id.prodMk continuous_const)).measurable.comp
-      (by
-        -- `U ↦ ⟨U.run, continuous_run U⟩` is continuous/measurable on `Curve` via `N1_1J`:
-        exact PathMeasurable.measurable_rep.comp measurable_id)
   have hsub_m : MeasurableSet {U : Curve | U.trace ⊆ closure half} := by
     rw [hsub]
     refine MeasurableSet.iInter fun q => ?_
@@ -830,13 +825,13 @@ theorem measurableSet_halfChord : MeasurableSet {U : Curve | halfChord U} := by
         fun U : Curve => U.rep ⟨(q.1 : ℝ), q.2⟩ := funext fun U => by simp [Curve.run, q.2]
     rw [show {U : Curve | U.run (q.1 : ℝ) ∈ closure half} =
         (fun U : Curve => U.rep ⟨(q.1 : ℝ), q.2⟩) ⁻¹' closure half by ext U; simp [hrun_q]]
-    exact (continuous_eval.measurable.comp (PathMeasurable.measurable_rep.prodMk measurable_const))
+    exact (continuous_eval.measurable.comp (CurveRepMeasurable.measurable_rep.prodMk measurable_const))
       isClosed_closure.measurableSet
   exact (hsub_m.inter (N1_1.measurable_start (measurableSet_singleton (pt 0)))).inter
     (N1_1.measurable_finish (measurableSet_singleton pole))
 
 theorem measurableSet_simple_curve : MeasurableSet {U : Curve | U.Simple} := by
-  have heq : {U : Curve | U.Simple} = PathMeasurable.rep ⁻¹' {f : C(unitInterval, Sph) | Function.Injective f} := by
+  have heq : {U : Curve | U.Simple} = Curve.rep ⁻¹' {f : C(unitInterval, Sph) | Function.Injective f} := by
     ext U; simp only [mem_setOf_eq, mem_preimage, Curve.Simple]
     constructor
     · intro h a b he
@@ -845,7 +840,7 @@ theorem measurableSet_simple_curve : MeasurableSet {U : Curve | U.Simple} := by
       have := h (a := ⟨s, hs⟩) (b := ⟨t, ht⟩) (by simpa [Curve.run, hs, ht] using he)
       exact congrArg Subtype.val this
   rw [heq]
-  exact PathMeasurable.measurable_rep N4_6CompactInverse.measurableSet_injective
+  exact CurveRepMeasurable.measurable_rep N4_6CompactInverse.measurableSet_injective
 
 theorem measurable_exposedCode_joint (s : Side) :
     Measurable fun p : (Wall × Curve) × ℝ => exposedCode s p.1 p.2 := by
@@ -858,16 +853,6 @@ theorem measurable_exposedCode_joint (s : Side) :
         (Measurable.subtype_mk
           (OnePoint.continuous_coe.measurable.comp (Complex.continuous_ofReal.measurable.comp
             (measurable_const.mul measurable_snd))) _))
-  have hm_orig : MeasurableSet {p : (Wall × Curve) × ℝ | origCode s p.1.2 p.2} := by
-    unfold origCode
-    refine MeasurableSet.iUnion fun n => MeasurableSet.iInter fun q => ?_
-    refine MeasurableSet.union ?_ ?_
-    · exact (measurableSet_lt (measurable_const.add (measurable_snd.sub measurable_const |>.abs)) measurable_const).compl
-        -- rewritten directly via `dist`:
-    · exact ((hm_eval.comp ((measurable_snd.comp measurable_fst).prodMk measurable_const)) (measurableSet_singleton pole).compl).inter
-        (((hm_val_im.comp (hm_eval.comp ((measurable_snd.comp measurable_fst).prodMk measurable_const))) (measurableSet_singleton 0)).inter
-          (measurableSet_lt measurable_const (measurable_const.mul (hm_val_re.comp (hm_eval.comp ((measurable_snd.comp measurable_fst).prodMk measurable_const))))))
-  -- Cleaner exact measurability of `origCode s`:
   have hm_orig' : MeasurableSet {p : (Wall × Curve) × ℝ | origCode s p.1.2 p.2} := by
     have he : {p : (Wall × Curve) × ℝ | origCode s p.1.2 p.2} =
         ⋃ n : ℕ, ⋂ q : ℚ,

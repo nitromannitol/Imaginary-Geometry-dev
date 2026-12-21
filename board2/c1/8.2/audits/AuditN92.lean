@@ -6,6 +6,8 @@ import IGBlueprint.Lib.N8_2Lift
 import IGBlueprint.Lib.N8_2Chain
 import IGBlueprint.Lib.N8_2TV
 import IGBlueprint.Lib.N8_2Totals
+import IGBlueprint.Lib.N8_2ReadMeas
+import IGBlueprint.Lib.N8_2Match
 -- C1 audit: the unfolded Lib premise N92 is exactly the frozen n9_2 (CapPower, approaches unfolded).
 open IGBlueprint
 example (k : ℝ) (hk : ordinary k) : Lib.N8_2Cap.N92 k := n9_2 k hk
@@ -39,3 +41,8 @@ example (k : ℝ) (h : Lib.N8_2Cap.N92 k) :
 #print axioms Lib.N8_2Totals.last_facts
 #print axioms Lib.N8_2Totals.protected_at_last
 #print axioms Lib.N8_2Totals.protected_at_last_of_ok
+#print axioms Lib.N8_2ReadMeas.measurable_readKernel
+#print axioms Lib.N8_2Match.recordNearTV_of_match
+#print axioms Lib.N8_2Match.upMatchTV_of_lift
+#print axioms Lib.N8_2Match.nearTop_of_matchTV
+#print axioms Lib.N8_2Match.upMatchTV_of_kernelLift

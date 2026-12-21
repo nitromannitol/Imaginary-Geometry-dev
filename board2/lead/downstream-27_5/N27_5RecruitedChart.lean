@@ -31,6 +31,21 @@ theorem exists_raw_history {U : Window} {z : ℂ} {γ : Ray}
   change insert z ((fun u => e.η u+z) '' Iic q) = (fun w : ℂ => w+z) '' insert 0 (e.η '' Iic q)
   rw [image_insert,image_image,zero_add] <;> rfl
 
+/-- A connected polygon attached to the closed disk exterior supplies
+the compact connected base obstacle. The empty polygon is also allowed. -/
+theorem base_obstacle_connected {c : ℂ} {r : ℝ} (hr : 0 < r)
+    {I : Finset SquareIndex}
+    (hI : closedUnion I = ∅ ∨ IsConnected (closedUnion I) ∧
+      ((ball c r)ᶜ ∩ closedUnion I).Nonempty) :
+    IsConnected ((pt '' ball c r)ᶜ ∪ pt '' closedUnion I) := by
+  have hExt := (ball_exterior c hr).2.1
+  rcases hI with hEmpty | ⟨hConn,z,hz,hzI⟩
+  · simpa [hEmpty] using hExt
+  · refine IsConnected.union ⟨pt z,?_,mem_image_of_mem pt hzI⟩ hExt
+      (hConn.image pt OnePoint.continuous_coe.continuousOn)
+    rintro ⟨w,hw,hEq⟩
+    exact hz (OnePoint.coe_injective hEq ▸ hw)
+
 /-- Every boundary entry of the selected component hits either the
 closed exterior of the disk or the attached rational polygon. -/
 theorem component_entry_in_obstacle {c : ℂ} {r : ℝ} {I : Finset SquareIndex}
@@ -76,9 +91,73 @@ theorem nested_component_eq {O D K : Set ℂ} {x : ℂ}
     have hzD : z ∈ connectedComponentIn O x := connectedComponentIn_mono x diff_subset hz
     exact ⟨hx' ▸ hzD,hzO.2⟩
 
+/-- The two rational helper cuts admit an extended disk chart on a
+component selected by a rational basepoint, with both full open
+continuations in the same component. The raw histories are the
+actual record prefixes, including the exterior attachment points. -/
+theorem exists_rational_common_chart {c₀ : ℂ} {r : ℝ} (hr : 0 < r)
+    {I : Finset SquareIndex} {D : Set ℂ}
+    (hD : IsComp (ball c₀ r \ closedUnion I) D)
+    (hBase : IsConnected ((pt '' ball c₀ r)ᶜ ∪ pt '' closedUnion I))
+    {a b A B : Passage} {k e f u U v V : ℝ} {N M : Set ℂ}
+    (c : Cut a A k e u v D N) (d : Cut b B k f U V D M)
+    (he : a.pos e ∈ frontier D) (hf : b.pos f ∈ frontier D)
+    (hNM : Disjoint N M) (hNB : Disjoint N (b.pos '' Ioc f V))
+    (hMA : Disjoint M (a.pos '' Ioc e v))
+    {s t : ℝ} (hs : s ∈ Icc u v) (ht : t ∈ Icc U V) (hMeet : a.pos s = b.pos t)
+    (P Q : RawCurve) (hP : range P = pt '' A.earlier c.q)
+    (hQ : range Q = pt '' B.earlier d.q) :
+    ∃ j : ℚ × ℚ × ℚ,
+      let S := connectedComponentIn (ball c₀ r \ (closedUnion I ∪ pt ⁻¹' range P ∪ pt ⁻¹' range Q)) (N14_1.ctr j)
+      N14_1.ctr j ∈ S ∧ a.pos s ∈ S ∧
+      A.pos '' Ioc (c.q : ℝ) c.stop ⊆ S ∧ B.pos '' Ioc (d.q : ℝ) d.stop ⊆ S ∧
+      ∃ F, Extended F disc (pt '' S) := by
+  let K := A.earlier c.q ∪ B.earlier d.q
+  let O := ball c₀ r \ closedUnion I
+  let X := ball c₀ r \ (closedUnion I ∪ pt ⁻¹' range P ∪ pt ⁻¹' range Q)
+  let x := a.pos s
+  obtain ⟨hA,hB⟩ := common_component c d hNM hNB hMA hs ht hMeet
+  have hX₀ : x ∈ connectedComponentIn (D \ K) x :=
+    hA ⟨c.clock s,c.clock_range hs,(c.point_eq s hs).symm⟩
+  have hx : x ∈ D \ K := connectedComponentIn_subset _ _ hX₀
+  have hPreP : pt ⁻¹' range P = A.earlier c.q := by
+    rw [hP]
+    ext z
+    exact ⟨fun ⟨w,hw,heq⟩=>OnePoint.coe_injective heq ▸ hw,fun hz=>⟨z,hz,rfl⟩⟩
+  have hPreQ : pt ⁻¹' range Q = B.earlier d.q := by
+    rw [hQ]
+    ext z
+    exact ⟨fun ⟨w,hw,heq⟩=>OnePoint.coe_injective heq ▸ hw,fun hz=>⟨z,hz,rfl⟩⟩
+  have hX : X = O \ K := by
+    unfold X O K
+    rw [hPreP,hPreQ]
+    ext z
+    simp only [mem_sdiff,mem_union]
+    tauto
+  have hS : connectedComponentIn (D \ K) x = connectedComponentIn X x := by
+    rw [hX]
+    exact nested_component_eq hD hx
+  have hOpen : IsOpen X := isOpen_ball.sdiff (((isCompact_union I).isClosed.union
+    (isCompact_range P.continuous).isClosed.preimage OnePoint.continuous_coe).union
+    ((isCompact_range Q.continuous).isClosed.preimage OnePoint.continuous_coe))
+  have hxS : x ∈ connectedComponentIn X x := hS ▸ hX₀
+  obtain ⟨j,hj,hjS,_⟩ := N14_1.exists_rat_ball hOpen.connectedComponentIn hxS
+  have hj' : N14_1.ctr j ∈ connectedComponentIn X x := hjS (mem_closedBall_self hj.le)
+  have hComp := connectedComponentIn_eq hj'
+  have hjX : N14_1.ctr j ∈ X := connectedComponentIn_subset _ _ hj'
+  have hConn := connected_obstacle hD hBase P Q hP hQ he hf c.entry_old d.entry_old
+  obtain ⟨F,hF⟩ := exists_common_chart c₀ hr I P Q hConn hjX
+  refine ⟨j,mem_connectedComponentIn hjX,hComp ▸ hxS,?_,?_,F,hF⟩
+  · exact hA.trans (by rw [hS,hComp])
+  · exact hB.trans (by rw [hS,hComp])
+
 end IGBlueprint.Lib.N27_5RecruitedChart
 
 #print axioms IGBlueprint.Lib.N27_5RecruitedChart.exists_raw_history
 #print axioms IGBlueprint.Lib.N27_5RecruitedChart.component_entry_in_obstacle
 #print axioms IGBlueprint.Lib.N27_5RecruitedChart.connected_obstacle
 #print axioms IGBlueprint.Lib.N27_5RecruitedChart.nested_component_eq
+
+#print axioms IGBlueprint.Lib.N27_5RecruitedChart.exists_rational_common_chart
+
+#print axioms IGBlueprint.Lib.N27_5RecruitedChart.base_obstacle_connected

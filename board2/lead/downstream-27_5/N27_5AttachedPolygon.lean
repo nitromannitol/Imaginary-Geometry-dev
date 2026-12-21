@@ -49,18 +49,19 @@ theorem suffix_in_component {a : ℝ→ℂ} {u v : ℝ} (huv : u≤v)
 its later protected tail and the common point in one component. Its
 last entry is in the chosen small neighborhood, while the other
 incoming tail's last entry lies outside that neighborhood. -/
-theorem exists_separate_entries {a b : ℝ→ℂ} {O N : Set ℂ}
+theorem exists_separate_entries_attached {a b : ℝ→ℂ} {O N : Set ℂ}
     {r y y' s S v t : ℝ}
     (hry : r≤y) (hyy : y<y') (hys : y'<s) (hsS : s≤S) (hvt : v<t)
     (ha : ContinuousOn a (Icc r S)) (hai : InjOn a (Icc r S))
     (hb : ContinuousOn b (Icc v t))
-    (hO : IsOpen O) (hOconn : IsConnected Oᶜ) (hUnbounded : ¬IsBounded Oᶜ)
+    (hO : IsOpen O)
     (har : a r∉O) (hbv : b v∉O)
     (hTail : a '' Icc y' S⊆O) (hNear : a '' Icc y y'⊆N)
     (hOther : Disjoint (b '' Icc v t) N) (hMeet : a s=b t) :
     ∃ F : Finset SquareIndex,
       let D := connectedComponentIn (O\closedUnion F) (a s)
-      IsOpen D ∧ IsConnected D ∧ IsSimplyConnected D ∧
+      IsConnected (closedUnion F) ∧ (Oᶜ ∩ closedUnion F).Nonempty ∧
+      a s ∈ O \ closedUnion F ∧ IsOpen D ∧ IsConnected D ∧
       a '' Icc y' S⊆D ∧
       ∃ u∈Ico y y',∃ w∈Ico v t,
         a u∈frontier D ∧ b w∈frontier D ∧ a u≠b w ∧
@@ -82,7 +83,8 @@ theorem exists_separate_entries {a b : ℝ→ℂ} {O N : Set ℂ}
   have hAy : a y∈P := open_subset_closed F (hF (mem_image_of_mem _ ⟨hry,le_rfl⟩))
   have hLinside : L⊆O\P := fun z hz=>⟨hTail hz,fun hP=>hFO hP hz⟩
   have hSIn : a s∈O\P := hLinside (mem_image_of_mem _ ⟨hys.le,hsS⟩)
-  have hD := attached_component hO (isClosed_union F) hOconn hFc ⟨a r,har,hAr⟩ hUnbounded hSIn
+  have hDo : IsOpen D := (hO.sdiff (isClosed_union F)).connectedComponentIn
+  have hDc : IsConnected D := isConnected_connectedComponentIn_iff.2 hSIn
   have hLD : L⊆D := suffix_in_component (hys.le.trans hsS) (ha.mono hLsub)
     hLinside ⟨hys.le,hsS⟩
   have hAentry : a y'∈D := hLD (mem_image_of_mem _ ⟨le_rfl,hys.le.trans hsS⟩)
@@ -90,19 +92,44 @@ theorem exists_separate_entries {a b : ℝ→ℂ} {O N : Set ℂ}
   have hbN : b v∉D := fun h=>hbv (connectedComponentIn_subset _ _ h).1
   have hbT : b t∈D := hMeet ▸ mem_connectedComponentIn hSIn
   obtain ⟨u,hu,huf,huAfter⟩ := exists_last_entry hyy
-    (ha.mono (Icc_subset_Icc (hry) (hys.le.trans hsS))) hD.1 hAN hAentry
-  obtain ⟨w,hw,hwf,hwAfter⟩ := exists_last_entry hvt hb hD.1 hbN hbT
+    (ha.mono (Icc_subset_Icc (hry) (hys.le.trans hsS))) hDo hAN hAentry
+  obtain ⟨w,hw,hwf,hwAfter⟩ := exists_last_entry hvt hb hDo hbN hbT
   have hNe : a u≠b w := by
     intro h
     have hN : a u∈N := hNear (mem_image_of_mem _ ⟨hu.1,hu.2.le⟩)
     exact Set.disjoint_left.1 hOther (mem_image_of_mem _ ⟨hw.1,hw.2.le⟩) (h ▸ hN)
-  refine ⟨F,hD.1,hD.2.1,hD.2.2.2,hLD,u,hu,w,hw,huf,hwf,hNe,?_,hwAfter⟩
+  refine ⟨F,hFc,⟨a r,har,hAr⟩,hSIn,hDo,hDc,hLD,u,hu,w,hw,huf,hwf,hNe,?_,hwAfter⟩
   intro q hq
   rcases le_total q y' with hqy|hyq
   · exact huAfter q ⟨hq.1,hqy⟩
   · exact hLD (mem_image_of_mem _ ⟨hyq,hq.2⟩)
 
+/-- The original simple connectedness conclusion follows when the
+observation exterior is connected and unbounded. -/
+theorem exists_separate_entries {a b : ℝ→ℂ} {O N : Set ℂ}
+    {r y y' s S v t : ℝ}
+    (hry : r≤y) (hyy : y<y') (hys : y'<s) (hsS : s≤S) (hvt : v<t)
+    (ha : ContinuousOn a (Icc r S)) (hai : InjOn a (Icc r S))
+    (hb : ContinuousOn b (Icc v t))
+    (hO : IsOpen O) (hOconn : IsConnected Oᶜ) (hUnbounded : ¬IsBounded Oᶜ)
+    (har : a r∉O) (hbv : b v∉O)
+    (hTail : a '' Icc y' S⊆O) (hNear : a '' Icc y y'⊆N)
+    (hOther : Disjoint (b '' Icc v t) N) (hMeet : a s=b t) :
+    ∃ F : Finset SquareIndex,
+      let D := connectedComponentIn (O\closedUnion F) (a s)
+      IsOpen D ∧ IsConnected D ∧ IsSimplyConnected D ∧
+      a '' Icc y' S⊆D ∧
+      ∃ u∈Ico y y',∃ w∈Ico v t,
+        a u∈frontier D ∧ b w∈frontier D ∧ a u≠b w ∧
+        (∀ q∈Ioc u S,a q∈D) ∧ (∀ q∈Ioc w t,b q∈D) := by
+  obtain ⟨F,hFc,hAttach,hIn,hDo,hDc,hLD,hEntries⟩ := exists_separate_entries_attached
+    hry hyy hys hsS hvt ha hai hb hO har hbv hTail hNear hOther hMeet
+  have hD := attached_component hO (isClosed_union F) hOconn hFc hAttach hUnbounded hIn
+  exact ⟨F,hDo,hDc,hD.2.2.2,hLD,hEntries⟩
+
 end IGBlueprint.Lib.N27_5AttachedPolygon
 
 #print axioms IGBlueprint.Lib.N27_5AttachedPolygon.attached_component
 #print axioms IGBlueprint.Lib.N27_5AttachedPolygon.exists_separate_entries
+
+#print axioms IGBlueprint.Lib.N27_5AttachedPolygon.exists_separate_entries_attached

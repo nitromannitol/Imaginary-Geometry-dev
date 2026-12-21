@@ -1,0 +1,10 @@
+# Projection generalization reconciliation with N4 staged fixes, 10:53Z
+
+Board-only candidate, no live source edits, no additional ticket. Compared N4's immutable current live sources in neon4/lean with N4's latest staged-24_1-fixes and W1's earlier projection-factor-proposal. Three-way merged the actual owner fixes into the generalized variants.
+
+- ChordalMart merged without textual conflicts. New generalized evolution interface retained.
+- ProjApprox had one conflict where the generalized local-bounds theorem had moved the concrete boundary proof into its original theorem wrapper. Placed N4's corrected boundary proof in that wrapper (adjusted only indentation and existing boundary argument), retained the generalized local-boundary premise, applied the known inverse map theorem correction in the duplicated wrapper setup.
+- SurvivorCond had five conflicts where the generalized conditional-character theorem had replaced the concrete survivor-specific portions by its explicit exact harmonic/projection data. Retained W1's generic data interfaces, kept N4's corrected condExp_smul implementation and coupling first-marginal projection, propagated the equivalent .mp/.mpr corrections. Nonconflicting owner fixes merged.
+- CompletionCore copies the board-only common stopped-character completion and uses the actual InteractingSLE.MartChar.isForcePath_rightImg declaration, as in N4's staged audit.
+
+All four source paths are still N4-owned or awaiting lead-approved owner adoption. The files are proposals and have no actual Lean evidence. Preserve N4's currently queued immutable source. Root graph read-only overlay now prefers these reconciled proposals and latest N4 staged owner files, still 3268 modules, no cycles, no missing overlay module paths, S25Interior excluded. The W1 root cannot actually verify until these or equivalent exact owner interfaces are checked. Do not substitute these for owner staged fixes automatically. The prior projection-factor-proposal and tilt-factor-proposal remain intact as provenance.

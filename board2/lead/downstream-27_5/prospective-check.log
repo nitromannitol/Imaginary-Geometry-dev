@@ -1,4 +1,4 @@
 HEAD 63ae525f2ea54dd59f12cefb9cffdad2068d7c4d
-Prospective sources 152 {'early-relocation-support': 5, 'revised/new-after-R18': 130, 'exact-R18': 14, 'verified-awaiting-77th': 3}
-Acyclic local source closure 3097 S27Common excluded, zero missing imports
+Prospective sources 154 {'early-relocation-support': 5, 'revised/new-after-R18': 132, 'exact-R18': 14, 'verified-awaiting-77th': 3}
+Acyclic local source closure 3099 S27Common excluded, zero missing imports
 This is a static graph and source-hash check. Actual Lean elaboration, imported probes and full integration verification are pending.

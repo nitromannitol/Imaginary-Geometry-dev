@@ -13,7 +13,7 @@ grep -F "original IGBlueprint/Lib/N15_6Q.lean" "$B/8.2/extraction/conservation.l
 grep -F "original IGBlueprint/Lib/N6_6Pocket.lean" "$B/8.2/extraction/conservation.log" | awk '{print $1"  IGBlueprint/Lib/N6_6Pocket.lean"}' | sha256sum -c
 for f in N15_6Cut N15_6Q N6_6PocketSpec N6_6Pocket; do cp "$B/8.2/extraction/$f.lean" "IGBlueprint/Lib/$f.lean"; done
 grep -F "prospective IGBlueprint/Lib/" "$B/8.2/extraction/conservation.log" | awk '{print $1"  "$3}' | sha256sum -c
-for f in N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV N8_2Totals; do
+for f in N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV N8_2Totals N8_2ReadMeas N8_2Match; do
   [ -e "IGBlueprint/Lib/$f.lean" ] && { echo "exists: $f"; exit 1; }
   cp "$B/8.2/$f.lean" "IGBlueprint/Lib/$f.lean"
 done
@@ -24,7 +24,7 @@ python3 /mnt/bigfiles/lean-coord-suna/teams/IG/tools/dupcheck.py .
 BD="$B/batch/b-next-82"
 python3 "$B/batch/gen-batch.py" "$BD" N15_6Cut N15_6Q N6_6PocketSpec N6_6Pocket N14_1Law N15_6R \
   N3_2ActualLeftCover N3_2ShoreGap N5_3RationalRepresentative N6_3CoverAll N6_6Branch \
-  N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV N8_2Totals
+  N8_2Prem N8_2Wall N8_2Up N8_2NewRoot N8_2Couple N8_2Prox N8_2Shield N8_2Half N8_2PocketTop N8_2Pocket N8_2Root N8_2Down N8_2Split N8_2Cap N8_2Heights N8_2FarCum N8_2Lift N8_2Chain N8_2TV N8_2Totals N8_2ReadMeas N8_2Match
 cp "$B/8.2/extraction/ProbeDeclOld.lean" "$BD/ProbeDeclOld.lean"
 cp "$B/8.2/extraction/AuditDeclNew.lean" "$BD/AuditDeclNew.lean"
 cp "$B/8.2/audits/AuditN81Words.lean" "$B/8.2/audits/AuditRoot82.lean" "$B/8.2/audits/AuditN92.lean" "$BD/"

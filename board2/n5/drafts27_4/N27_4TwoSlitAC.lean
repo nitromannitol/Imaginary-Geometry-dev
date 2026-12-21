@@ -620,6 +620,10 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
       Containment (Background.proper hWin ((refWordL k d).mean k)) P_ref id A_R ∧
       LocalMean (Background.proper hWin ((refWordL k d).mean k)) P_ref id A_u M_u ∧
       Measurable uL_of ∧ Measurable uR_of ∧
+      (∀ z ∈ H, Measurable fun h => f₀ h z) ∧
+      (∀ h ∈ E_final,
+        points (A_L h) = H \ (H ∩ (S_L h).track (t_L : ℝ).toNNReal) ∧
+        points (A_R h) = H \ (H ∩ (S_R h).track (t_R : ℝ).toNNReal)) ∧
       (∀ z : ℂ, Measurable ({h | h ∈ E_final ∧ z ∈ H \ Restart.fillH (Restart.prefixSet (S_L h).η (t_L : ℝ).toNNReal (S_R h).η (t_R : ℝ).toNNReal)}.indicator
         fun h => ConformalImage.mapOut (Restart.fillH (Restart.prefixSet (S_L h).η (t_L : ℝ).toNNReal (S_R h).η (t_R : ℝ).toNNReal)) z)) ∧
       (∀ h₁ h₂ : HField, h₁ ∈ E_final → h₂ ∈ E_final →
@@ -3525,9 +3529,14 @@ theorem exists_ref_corridor_mixture_ac {k : ℝ} {e : Side} {g : GatePair}
         by_cases hz : z ∈ H \ B_of h <;> simp [hc, hg, hz]
       · simp [hc]
     rw [heq]; exact (hmap_m z).indicator hEcor_m
+  have hALR_cor_eq : ∀ h ∈ E_cor_m,
+      points (A_L h) = H \ (H ∩ (S_L h).track s_L) ∧
+      points (A_R h) = H \ (H ∩ (S_R h).track s_R) := fun h hc => by
+    have hp := hGfull_props h hc.1.1.1.1.1.1.2.1.1.1.1.1.1
+    exact ⟨hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
   exact ⟨t_L, t_R, δ_col, E_cor_m, A_L, A_R, A_u, M_u, f₀, a₀, uL_of, uR_of,
     htL_pos, htR_pos, q₀.2.2.2.2.2.2.2.1, hEcor_m, hEcor_pos,
     hAL_m, hAR_m, rfl, hMu_m, hAL_sub, hAR_sub, hLE_L, ⟨M_R, hLM_R⟩, hLM_u,
-    huL_m, huR_m, hmap_cor_m, hEcor_det, hEcor_props, hTp_all⟩
+    huL_m, huR_m, hf₀_m_H, hALR_cor_eq, hmap_cor_m, hEcor_det, hEcor_props, hTp_all⟩
 
 end IGBlueprint.Lib.N27_4

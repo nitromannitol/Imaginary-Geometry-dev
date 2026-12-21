@@ -3,6 +3,7 @@ import IGBlueprint.S08
 import IGBlueprint.Lib.N8_2Root
 import IGBlueprint.Lib.N8_2Down
 import IGBlueprint.Lib.N8_2Split
+import IGBlueprint.Lib.N8_2Match
 
 -- C1 audit for the proposed n8_2 body (no frozen edit). The open premises are explicit hypotheses.
 open IGBlueprint MeasureTheory
@@ -91,7 +92,33 @@ theorem n8_2_body_check_readingTV
         (hmeas k hk) hΦ hae hKm hrec)
     k hk M hm u hu h b hc hb
 
+/-- The same body with `RecordNearTV` and the kernel measurability split into their named inputs:
+N1's three word facts (7.3 drafts), the a.e. reading, the TV record match (C1, C2) and the downward
+match (C3-C6). -/
+theorem n8_2_body_check_matchTV
+    (hmeas : ∀ k, ordinary k → Lib.N8_2Root.PassesMeasurable k)
+    (hword : ∀ k, ordinary k → (Measurable fun p : Side × Wall => passWord k p.1 p.2) ∧
+      (Measurable fun w : Word => w.field k) ∧ ∀ w : Word, IsProbabilityMeasure (w.field k))
+    (hread : ∀ k, ordinary k → ∃ Φ : Lib.N8_2Down.UpData × HField → Curve, Measurable Φ ∧
+      (∀ u : Wall, u.valid → ∀ᵐ h ∂(passWord k .left u).field k,
+        (bothPasses k .left u h).2 = Φ (Lib.N8_2Down.upData k u h, (upPass k .left u h).noise)) ∧
+      ∃ Mt : ℝ → Set (Lib.N8_2Down.UpData × Lib.N8_2Down.UpData),
+        (∀ ρ, MeasurableSet (Mt ρ)) ∧ Lib.N8_2Match.UpMatchTV k Mt ∧
+        Lib.N8_2Split.DownMatch k (Lib.N8_2Down.readKernel k Φ) Mt)
+    (k : ℝ) (hk : ordinary k) (M : Curve) (hm : Middle M)
+    (u : Wall) (hu : u.valid) (h : u.top < 0) (b : ℕ → ℝ)
+    (hc : ∀ n, 0 < b n ∧ ∀ i, u.pos i < b n) (hb : Filter.Tendsto b Filter.atTop Filter.atTop) :
+    u.shieldLimit (fun n => u.changeTop (b n)) k .left M :=
+  n8_2_body_check hmeas
+    (fun k hk => by
+      obtain ⟨hPW, hF, hprob⟩ := hword k hk
+      obtain ⟨Φ, hΦ, hae, Mt, hMt, hup, hdown⟩ := hread k hk
+      exact Lib.N8_2Match.nearTop_of_matchTV (fun k s u hk hu => n7_3 k s u hk hu) hk
+        (hmeas k hk) hPW hF hprob hΦ hae hMt hup hdown)
+    k hk M hm u hu h b hc hb
+
 #print axioms n8_2_body_check
+#print axioms n8_2_body_check_matchTV
 #print axioms n8_2_body_check_readingTV
 #print axioms n8_2_body_check_meas
 #print axioms n8_2_body_check_reading
