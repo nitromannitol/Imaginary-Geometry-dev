@@ -1,4 +1,4 @@
-import IGBlueprint.S34Inward
+import IGBlueprint.S34InwardData
 import IGBlueprint.Lib.N34_2_VisitLevels
 import IGBlueprint.Lib.N34_2_LevelRead
 
