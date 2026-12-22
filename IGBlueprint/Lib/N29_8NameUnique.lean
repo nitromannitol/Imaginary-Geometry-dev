@@ -28,7 +28,7 @@ open IGBlueprint IGBlueprint.Lib.N29_5
 
 /-! ### Vertical translates of a log strip -/
 
-private lemma above_move {a a' : Passage} {k : ℤ} (h : a'.pos = deck k ∘ a.pos) :
+lemma above_move {a a' : Passage} {k : ℤ} (h : a'.pos = deck k ∘ a.pos) :
     deck k '' a.above ⊆ a'.above := by
   set v : ℂ := fullTurn * k * Complex.I with hv
   set τ : ℂ ≃ₜ ℂ := Homeomorph.addRight v with hτ
@@ -58,7 +58,7 @@ private lemma above_move {a a' : Passage} {k : ℤ} (h : a'.pos = deck k ∘ a.p
   rw [← himg]
   exact ⟨z, hy, hτd z⟩
 
-private lemma below_move {a a' : Passage} {k : ℤ} (h : a'.pos = deck k ∘ a.pos) :
+lemma below_move {a a' : Passage} {k : ℤ} (h : a'.pos = deck k ∘ a.pos) :
     deck k '' a.below ⊆ a'.below := by
   set v : ℂ := fullTurn * k * Complex.I with hv
   set τ : ℂ ≃ₜ ℂ := Homeomorph.addRight v with hτ
@@ -91,7 +91,7 @@ private lemma below_move {a a' : Passage} {k : ℤ} (h : a'.pos = deck k ∘ a.p
 private lemma deck_re (k : ℤ) (w : ℂ) : (deck k w).re = w.re := by
   simp [deck]
 
-private lemma line_move {a a' : Passage} {k : ℤ} (h : a.line) (hI : a'.I = univ)
+lemma line_move {a a' : Passage} {k : ℤ} (h : a.line) (hI : a'.I = univ)
     (hp : a'.pos = deck k ∘ a.pos) : a'.line := by
   obtain ⟨-, hc, hi, hb, ht⟩ := h
   have hre : Complex.re ∘ a'.pos = Complex.re ∘ a.pos := by
@@ -103,7 +103,7 @@ private lemma line_move {a a' : Passage} {k : ℤ} (h : a.line) (hI : a'.I = uni
   · rw [hp]
     exact (add_left_injective (fullTurn * k * Complex.I : ℂ)).comp hi
 
-private lemma strip_move {a b c a' b' c' : Passage} (hs : StripData a b c) (k : ℤ)
+lemma strip_move {a b c a' b' c' : Passage} (hs : StripData a b c) (k : ℤ)
     (haI : a'.I = univ) (ha : a'.pos = deck k ∘ a.pos)
     (hbI : b'.I = univ) (hb : b'.pos = deck k ∘ b.pos)
     (hcI : c'.I = univ) (hc : c'.pos = deck k ∘ c.pos) : StripData a' b' c' := by
@@ -161,7 +161,7 @@ private lemma strip_move {a b c a' b' c' : Passage} (hs : StripData a b c) (k : 
 
 /-! ### The strip of the ground copy -/
 
-private lemma sheets_ground_pos {p : Seed} {θ : ℝ} {γ : Ray} {e : PlaneRay} {n : ℤ}
+lemma sheets_ground_pos {p : Seed} {θ : ℝ} {γ : Ray} {e : PlaneRay} {n : ℤ}
     (he : Lib.N29_1.TipProps e) (hγ : γ = (e.addIndex n).sequence) (k j : ℤ) :
     (sheets p θ (γ.addIndex k) j).I = univ ∧
       (sheets p θ (γ.addIndex k) j).pos = deck k ∘ (sheets p θ γ j).pos := by
@@ -188,7 +188,7 @@ private lemma sheets_ground_pos {p : Seed} {θ : ℝ} {γ : Ray} {e : PlaneRay} 
     push_cast
     ring
 
-private lemma ae_ground_strip {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
+lemma ae_ground_strip {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray}
     (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
     (hd : θ 1 - θ 0 ∈ Ioo 0 (p.r/p.σ))
@@ -215,7 +215,7 @@ private lemma ae_ground_strip {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : M
   have b0 := sheets_ground_pos (p := p) (θ := θ 1) he' hγ' k 0
   exact ⟨_, strip_move hs k a0.1 a0.2 b0.1 b0.2 a1.1 a1.2⟩
 
-private lemma ae_sequence {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
+lemma ae_sequence {Ω : Type} [MeasurableSpace Ω] {p : Seed} {P : Measure Ω}
     {θ : Fin 2 → ℝ} {h : Ω → PlaneField} {γ : Ω → Fin 2 → Ray}
     (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ) (i : Fin 2) :
     ∀ᵐ x ∂P, ∃ e : PlaneRay, ∃ n : ℤ,
@@ -878,7 +878,7 @@ theorem lens_unique {a b c : Passage} (hs : StripData a b c) {l j : Lens}
     (by rw [← hlift hvH.1]; exact ev)
   exact lifts_eq hlv.2.2.2.2 hM huH hvH (by exact_mod_cast huv) (by linarith)
 
-private lemma physical_nonempty {l : Lens} (hl : l.valid) :
+lemma physical_nonempty {l : Lens} (hl : l.valid) :
     {i | planeList i ∈ l.physical}.Nonempty := by
   have hdense : DenseRange planeList :=
     Classical.epsilon_spec (p := fun f : ℕ → ℂ => DenseRange f)
