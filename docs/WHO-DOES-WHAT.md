@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 17:26 US Eastern, by group L.
+Last change: 2026-12-22, 17:27 US Eastern, by group L.
 
 ## Rules
 
@@ -73,7 +73,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 60.3 | finished in Lean except for its inputs 35.3, 47.2 and 59.1; true as written |
 | 60.4 | since 16:58; truth test and steps; 47.2, 60.1 and 60.3 as hypotheses |
 | 51.2 | finished in Lean except for its input: it follows from 35.3 alone; 43.4 and 51.1 are not needed; true as written |
-| 35.3 | since 16:55; the node follows in Lean from `step35` and `chordCapFollow35` of the handover; proved since: `cutOrder35`, `cutParamPole35`, `clearancePole35`, the corrected `zero35`, the last assembly; `chordCapFollow35` is reduced to its launch and to `capFollow35`; in work: `step35`, `stop35`, `rebase35`, the launch |
+| 35.3 | since 16:55; the node follows in Lean from `step35` alone (`chordCapFollow35` is proved from it); of its three suppliers the corrected `zero35` and `rebase35` are proved, `stop35` and `step35` are in work |
 | 61.2 | finished in Lean except for its input: it follows from 35.3 alone; 47.2, 51.1, 58.1 and 60.1 are not needed; true as written |
 | 61.3 | since 17:05; truth test and steps; 35.3, 47.2, 50.2, 51.1, 58.1, 61.2 as hypotheses |
 | 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
@@ -83,6 +83,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 64.3 | since 17:18; truth test and steps; 49.2, 51.1, 60.1, 63.7 as hypotheses |
 | 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and one clause of 48.3 (the projection to the pole); true as written |
 | 64.4 | since 17:26; truth test and steps; the open inputs as hypotheses |
+| 64.2 | since 17:27; truth test and steps; the open inputs as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
