@@ -1,5 +1,6 @@
 import IGBlueprint.S41CollisionData
 import IGBlueprint.Inward
+import IGBlueprint.Lib.N41_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -18,6 +19,6 @@ theorem n41_1 (p : Seed) (hp : p.colliding) :
     ExteriorRestart p (entrance p) ∧
     (∀ᵐ x ∂entrance p, ∀ s, x.1.lateCollisions p s) ∧
     ∀ z, p.logOffset (deck 1 z) = p.logOffset z - p.r := by
-  sorry
+  exact Lib.N41_1Fin.n41_1 p hp
 
 end IGBlueprint

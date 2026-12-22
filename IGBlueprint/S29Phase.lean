@@ -1,5 +1,6 @@
 import IGBlueprint.S29PhaseData
 import IGBlueprint.RegularStarts
+import IGBlueprint.Lib.N29_16Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -25,6 +26,6 @@ theorem n29_16 (p : Seed) (b : Background) (u : ℂ)
       ν.map (fun v => modHeight P (v+p.r)) ≠ ν ∧
         (∫ v, cis (fullTurn*v/P) ∂ν) =
           (cis (fullTurn*p.r/P)-1)/((fullTurn*p.r/P : ℝ)*Complex.I)) := by
-  sorry
+  exact Lib.N29_16Fin.n29_16 p b u hp hk hb h₀ hw
 
 end IGBlueprint

@@ -1,4 +1,5 @@
 import IGBlueprint.S37TwoData
+import IGBlueprint.Lib.N37_1Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -11,7 +12,7 @@ namespace IGBlueprint
 theorem n37_1 (p : Seed) (U : Window) (m : ℂ → ℝ) (hk : flowing p.q)
     (hp : p.good) (hu : properData U m) :
     ∀ᵐ x ∂maximal p U m, Ray.escapes U 0 x.1 := by
-  sorry
+  exact Lib.N37_1Fin.n37_1 p U m hk hp hu
 
 variable {p : Seed} {U : Window} {Ω : Type} [MeasurableSpace Ω]
 

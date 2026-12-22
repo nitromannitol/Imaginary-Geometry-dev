@@ -1,4 +1,5 @@
 import IGBlueprint.S31WindingData
+import IGBlueprint.Lib.N31_6Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -19,6 +20,6 @@ theorem n31_6 [Countable ι] (k θ : ℝ) (P : Measure Ω) (z : ι → ℂ)
       ∀ i j a, z i ≠ z j → z i ≠ z a → z j ≠ z a →
         let e := fun u => port k θ z (L x) u a
         (walkAround z (L x) (R x) i j).winds (z a) (((e i).val : ℤ) - (e j).val) := by
-  sorry
+  exact Lib.N31_6Fin.n31_6 k θ P z h L R hl hr
 
 end IGBlueprint

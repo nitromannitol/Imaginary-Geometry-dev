@@ -1,5 +1,6 @@
 import IGBlueprint.S30MarkedData
 import IGBlueprint.Capacity
+import IGBlueprint.Lib.N30_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -22,6 +23,6 @@ seed is measured even on the geometric record of those two alone. -/
 theorem n30_2 {d : Survey n} (P : Measure Ω) (r : SurveyRun d m Ω)
     (hr : r.legal P) (hc : r.compact P) :
     (∃ M, r.marked P M) ∧ r.commonSeed P := by
-  sorry
+  exact Lib.N30_2Fin.n30_2_of P r hr hc
 
 end IGBlueprint

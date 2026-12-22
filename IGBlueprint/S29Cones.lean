@@ -1,5 +1,8 @@
 import IGBlueprint.S29ConesData
 import IGBlueprint.LensFields
+import IGBlueprint.Lib.N29_7Fin
+import IGBlueprint.Lib.N29_8Closed
+import IGBlueprint.S29Banks
 
 set_option autoImplicit false
 noncomputable section
@@ -19,7 +22,7 @@ theorem n29_7 {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
     Recovers P (Ray.geometry ⊤ 0 ∘ X) A ∧
     (∀ᵐ x ∂P, absoluteBanks p (θ 0) (θ 1) (A x) ((X x).companion (γ x 1))) ∧
     Conditional P A (fun x => (X x).groundField p (h x)) (LensFields p (θ 0) (θ 1)) := by
-  sorry
+  exact (Lib.N29_7Fin.n29_7_of n29_5) p P θ h γ hp hk hg hd
 
 /-- 29.8. Independence of the joint curve-field observations given
 the directed old ray. The proper-domain clause only uses lenses
@@ -38,6 +41,6 @@ theorem n29_8 {Ω : Type} [MeasurableSpace Ω] (k α β : ℝ) (P : Measure Ω)
     (∀ (U : Window) m (h : Ω → Fld U), properData U m →
       RayFamily (.proper U m) p P (fun _ => 0) θ h γ →
         ∀ᵐ x ∂P, properLensGraph p (θ 0) (θ 1) (h x) (X x) (γ x 1)) := by
-  sorry
+  exact (Lib.N29_8Closed.n29_8_of n27_5 n28_2) k α β P θ γ hk ha hl ho hr
 
 end IGBlueprint

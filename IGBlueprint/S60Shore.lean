@@ -1,4 +1,5 @@
 import IGBlueprint.S60ShoreData
+import IGBlueprint.Lib.N60_2Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -20,6 +21,6 @@ theorem n60_1 (K : ℝ) (w : Word) (z : SeedList) (hK : narrow K)
 theorem n60_2 (K : ℝ) (w : Word) (u : ℂ) (hK : narrow K)
     (hw : w.branching K) (hu : u ∈ H) :
     ∀ᵐ g ∂w.field K, (fusedAt K w g u).oneTurn := by
-  sorry
+  exact Lib.N60_2Fin.n60_2 K w u hK hw hu
 
 end IGBlueprint
