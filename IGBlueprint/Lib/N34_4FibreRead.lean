@@ -12,7 +12,7 @@ open scoped ENNReal
 namespace IGBlueprint.Lib.N34_4
 
 /-- A kernel of total mass at most one which agrees with `ν` where `ν` has such a mass. -/
-private theorem exists_finite_version {A Y : Type} [MeasurableSpace A] [MeasurableSpace Y]
+theorem exists_finite_version {A Y : Type} [MeasurableSpace A] [MeasurableSpace Y]
     {μ : Measure A} {ν : A → Measure Y} (hν : AEMeasurable ν μ)
     (hp : ∀ᵐ a ∂μ, IsProbabilityMeasure (ν a)) :
     ∃ K : Kernel A Y, IsFiniteKernel K ∧ ∀ᵐ a ∂μ, K a = ν a := by
