@@ -1,4 +1,4 @@
-import IGBlueprint.S29Cones
+import IGBlueprint.S29SpacingData
 
 set_option autoImplicit false
 noncomputable section
@@ -7,14 +7,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def twoRegions (c y : Curve) :=
-  let V := H \ c.finiteTrace
-  Crosscut half c ∧ c.start = pt 0 ∧ c.finish = pole ∧
-  ∃ l r : Pocket, l.ofChord c ∧ l.side = .left ∧ r.ofChord c ∧ r.side = .right ∧
-    points l.dom ≠ points r.dom ∧ componentsOf V = {points l.dom,points r.dom} ∧
-    l.entry = pt 0 ∧ r.entry = pt 0 ∧ l.exit = pole ∧ r.exit = pole ∧
-    Disjoint y.finiteTrace (points l.dom) ∧ (y.finiteTrace ∩ points r.dom).Nonempty
-
 /-- 29.14. At κ = 2 the two ends alone do not select a component. -/
 theorem n29_14 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     (h : Ω → PlaneField) (γ : Ω → Fin 3 → Ray)
@@ -27,13 +19,6 @@ theorem n29_14 {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
       (∀ j : Lens, j.based p 0 (γ x 0) → j.dom = l.dom) ∧
       twoRegions (l.transit p (2*π) (γ x 2)) (l.transit p π (γ x 1)) := by
   sorry
-
-def separatedRays {ι : Type} (γ : ι → Ray) :=
-  (∀ i, (Ray.limitPath ⊤ 0 (γ i)).Simple) ∧
-  ∀ i j, i ≠ j → Disjoint (Ray.limitPath ⊤ 0 (γ i)).openTrace
-    (Ray.limitPath ⊤ 0 (γ j)).openTrace
-
-def spacingValue (n : ℕ) (k : ℝ) := (n+2 : ℝ)*Real.sqrt k/4 - 2/Real.sqrt k
 
 /-- 29.15. Include equality in the nonintersection region and
 require simplicity also at n = 1. -/

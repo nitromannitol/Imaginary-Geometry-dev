@@ -1,3 +1,4 @@
+import IGBlueprint.S24Window
 import IGBlueprint.Lib.N28_3DiskBank
 import IGBlueprint.Lib.N21_3Char
 import IGBlueprint.Lib.N29_1EntranceRestart

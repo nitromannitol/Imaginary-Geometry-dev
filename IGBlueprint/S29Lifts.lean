@@ -1,4 +1,4 @@
-import IGBlueprint.S28Graph
+import IGBlueprint.S28GraphData
 import IGBlueprint.Lib.N29_1SublinearOrdering
 import IGBlueprint.Lib.N29_2CalibratedOrdering
 

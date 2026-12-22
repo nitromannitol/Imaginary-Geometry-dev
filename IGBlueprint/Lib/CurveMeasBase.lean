@@ -1,5 +1,5 @@
 import IGBlueprint.Lib.CurveMeasCore
-import IGBlueprint.S28Graph
+import IGBlueprint.S28GraphData
 
 /-! # Borel facts about curve mergers and the join of two branches -/
 

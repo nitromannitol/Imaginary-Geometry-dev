@@ -1,7 +1,7 @@
-import IGBlueprint.S22
+import IGBlueprint.S22Data
 import IGBlueprint.S23
 import IGBlueprint.S24Coordinate
-import IGBlueprint.S25Interior
+import IGBlueprint.S25InteriorData
 import IGBlueprint.S26Inverse
 import IGBlueprint.Arrivals
 

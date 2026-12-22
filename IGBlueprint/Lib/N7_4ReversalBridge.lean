@@ -1,3 +1,4 @@
+import IGBlueprint.S07
 import IGBlueprint.Lib.N7_4Stationary
 import IGBlueprint.Lib.N7_4WallAlgebra
 import IGBlueprint.Lib.N5_1Full

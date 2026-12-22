@@ -1,4 +1,4 @@
-import IGBlueprint.S72Cone
+import IGBlueprint.S72ThresholdData
 import IGBlueprint.Lib.N72_10DriftLaw
 import IGBlueprint.Lib.N72_10Scalar
 
@@ -9,9 +9,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 namespace IGBlueprint
-def upperConeExample : ConeProfile := ⟨8,2*period (dual 8),0,.bare,π⟩
-def boundaryConeExample : ConeProfile := ⟨8,period (dual 8)/2,0,.bare,π⟩
-
 theorem n72_9 :
     (∀ᵐ x ∂upperConeExample.law,
       let p := upperConeExample
@@ -30,9 +27,6 @@ theorem n72_9 :
         F ((Z .left).run t) ∈ frontier disc \ {pt 1} ∧
         ((Z .left).map F).trace ≠ ((Z .right).map F).trace) := by
   sorry
-
-def halfPlaneCone (K α β : ℝ) : ConeProfile :=
-  ⟨K,period (dual K)-2*π*α,β,.bare,π⟩
 
 theorem n72_10 (K α β : ℝ) (hK : 4 < K) (ha : α < chi (dual K)) :
     let p := halfPlaneCone K α β
@@ -85,14 +79,6 @@ theorem n72_10 (K α β : ℝ) (hK : 4 < K) (ha : α < chi (dual K)) :
     · rw [hw,hc]
       exact Lib.N72_10.one_word_pi_legal (by norm_num)
     · exact ne_of_lt ((div_neg_of_neg_of_pos (by norm_num) (Real.sqrt_pos.2 (by norm_num : 0<(8:ℝ)))).trans (by norm_num))
-
-def ConeProfile.bankPass (p : ConeProfile) (x : DiskPair)
-    (t : ℝ≥0) (B : ConeComparison p x t) (s : Side) (a b : ℝ) :=
-  a ∈ s.ray ∧ b ∈ s.ray ∧ a < b ∧
-    Disjoint (Ioo a b) (B.word.sites s) ∧
-    (∀ v ∈ Ioo a b, B.word.cum s |v| = p.c) ∧
-    B.chart '' (realPt '' Ioo a b) ⊆ frontier disc ∧
-    (∀ y ∈ B.chart '' (realPt '' Ioo a b), y ∉ closure (pt '' x.1.dom t))
 
 theorem n72_11 (p : ConeProfile) (hp : p.good) (hc : -2 < p.c) :
     ∀ᵐ x ∂p.law, ∀ (t : ℝ≥0) (B : ConeComparison p x t) (s : Side) (a b : ℝ),

@@ -1,4 +1,4 @@
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 import IGBlueprint.Lib.N2_3Obs
 
 /-!

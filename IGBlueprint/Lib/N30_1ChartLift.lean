@@ -1,4 +1,4 @@
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 import IGBlueprint.Lib.N30_1Lift
 import IGBlueprint.Lib.N30_1Chart
 

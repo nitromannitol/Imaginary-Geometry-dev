@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.S04Local
 import IGBlueprint.S25Bank
 import IGBlueprint.Lib.N42_1WordField

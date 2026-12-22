@@ -2,7 +2,7 @@ import InteractingSLE.Foundations.Loewner.HullKernel
 import InteractingSLE.Spec.Restart.ChartMeasRandom
 import QuantumZipper.Proofs.Complex.BasicsUnivalent
 import QuantumZipper.Proofs.Zipper.FieldLawler3Refl
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Lib.N62_4WindowReflection
 import IGBlueprint.Lib.N1_1Aut
 

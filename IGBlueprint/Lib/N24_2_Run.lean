@@ -1,4 +1,5 @@
-import IGBlueprint.S24Window
+import IGBlueprint.Lib.N24_1SurvivorCond
+import IGBlueprint.S24WindowData
 import IGBlueprint.Lib.N21_1PairCoincidence
 import IGBlueprint.Lib.N21_1PairCode
 import IGBlueprint.Lib.N21_1DiskCovariance

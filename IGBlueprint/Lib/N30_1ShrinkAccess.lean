@@ -1,4 +1,4 @@
-import IGBlueprint.S30Access
+import IGBlueprint.S30AccessData
 import IGBlueprint.Lib.N30_1BankShrink
 
 /-! Shrinking an incident Jordan bank retains the frozen one-sided access condition. -/
