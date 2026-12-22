@@ -1,5 +1,6 @@
 import IGBlueprint.S29BanksData
 import IGBlueprint.Lenses
+import IGBlueprint.Lib.N29_5Link
 import IGBlueprint.Lib.N29_6Defs
 import IGBlueprint.Lib.N29_6Separation
 import IGBlueprint.Lib.N29_6Mesh
@@ -27,7 +28,7 @@ theorem n29_5 {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
       let a := sheets p (θ 0) (γ x 0)
       let b := sheets p (θ 1) (γ x 1)
       logPartition (a 0) (b 0) (a 1) := by
-  sorry
+  exact Lib.N29_5.n29_5_link p P θ h γ hp hk hg hd
 
 /-- 29.6. The force access is specified by the two incident
 circle arcs, in their outward order, starting at the same access. -/
