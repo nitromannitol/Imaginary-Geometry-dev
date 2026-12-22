@@ -1,4 +1,4 @@
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 
 /-!
 # Boundary values of a chart that lands in a compact set (node 27.4)

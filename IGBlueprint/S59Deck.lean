@@ -1,5 +1,5 @@
 import IGBlueprint.RealReadings
-import IGBlueprint.S59Side
+import IGBlueprint.S59SideData
 import IGBlueprint.Lib.N59_2DeckRead
 import IGBlueprint.Lib.N59_2CrosscutActual
 import IGBlueprint.Lib.N59_2JoinedCalibration

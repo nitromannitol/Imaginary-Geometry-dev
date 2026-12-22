@@ -1,4 +1,4 @@
-import IGBlueprint.S62Jumps
+import IGBlueprint.S62JumpsData
 
 set_option autoImplicit false
 noncomputable section

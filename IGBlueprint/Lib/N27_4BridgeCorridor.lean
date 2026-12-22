@@ -1,5 +1,5 @@
 import IGBlueprint.Windows
-import IGBlueprint.S27Order
+import IGBlueprint.S27OrderData
 import IGBlueprint.Lib.N27_4MushroomNest
 import IGBlueprint.Lib.N27_4MushroomCap
 

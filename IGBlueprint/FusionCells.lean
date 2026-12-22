@@ -1,5 +1,5 @@
-import IGBlueprint.S49Split
-import IGBlueprint.S49Root
+import IGBlueprint.S49SplitData
+import IGBlueprint.S49RootData
 
 set_option autoImplicit false
 noncomputable section

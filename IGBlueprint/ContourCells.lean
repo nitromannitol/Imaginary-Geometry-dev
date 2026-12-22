@@ -1,5 +1,5 @@
-import IGBlueprint.S32Walls
-import IGBlueprint.S33Area
+import IGBlueprint.S32WallsData
+import IGBlueprint.S33AreaData
 
 set_option autoImplicit false
 noncomputable section

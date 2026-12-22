@@ -1,4 +1,4 @@
-import IGBlueprint.S40Dictionary
+import IGBlueprint.Switches
 import IGBlueprint.S05
 import IGBlueprint.S04Local
 import IGBlueprint.Lib.N42_1JoinGeometry

@@ -1,5 +1,5 @@
-import IGBlueprint.S27Order
-import IGBlueprint.S25Fields
+import IGBlueprint.S27OrderData
+import IGBlueprint.S25FieldsData
 import IGBlueprint.S25Bank
 import IGBlueprint.Lib.N25_5BankComplete
 import IGBlueprint.Lib.N25_5BankWeak
