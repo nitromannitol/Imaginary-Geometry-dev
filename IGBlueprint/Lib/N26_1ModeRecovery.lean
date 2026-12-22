@@ -320,28 +320,23 @@ theorem unimodal_mode_error_le_affinity {r B c : ℝ} (hr : 0 < r) (hc : 0 < c)
 At any exit window `V ⋐ O ⋐ U` with plateau `g`, there is a Borel mode estimator `k_hat : Curve → ℤ`
 such that for every threshold `C : ℝ`:
 `J {x | x.1.index (x.1.exitTime V) ≠ k_hat (x.1.exitPath V) ∧ C ≤ capacity U (x.1.exitPath V).finiteTrace} ≤ exp (-r^2 * C / 8)`. -/
-theorem exists_mode_estimator_bound {k : ℝ} (hk : flowing k) {U V O : Window} {m g : ℂ → ℝ}
+theorem exists_mode_bound_seed {p : Seed} (hp : p.good) (hr_pos : 0 < p.r) {U V O : Window} {m g : ℂ → ℝ}
     (hu : properData U m) (hV : exitWindow V U) (hO : exitWindow O U)
     (hVO : insideCompactly V O) (hg : plateau (closure (points O)) U g 1)
-    (hUniq : ExitUniquePremise (Seed.flow k 0 0) U m) :
-    let p := Seed.flow k 0 0
+    (hUniq : ExitUniquePremise p U m) :
     let J := exitJoint p m V U
     ∃ k_hat : Curve → ℤ, Measurable k_hat ∧
       ∀ C : ℝ,
         J {x | x.1.index (x.1.exitTime V) ≠ k_hat (x.1.exitPath V) ∧
           C ≤ capacity U (x.1.exitPath V).finiteTrace} ≤
         ENNReal.ofReal (Real.exp (-(p.r ^ 2 * C / 8))) := by
-  let p := Seed.flow k 0 0
-  have hp : p.good := flow_seed_good hk
-  have hr_eq : p.r = period k := flow_seed_r hk
-  have hr_pos : 0 < p.r := flow_seed_r_pos hk
   let J := exitJoint p m V U
   have hJ : ExitPrescription p m V J := exitJoint_spec_of_premise hUniq hV
   haveI := hJ.1.1
   let τ : PlaneRay → ℝ := fun e => e.exitTime V
   have hτ : GeometricExit V J τ := exitTime_geometricExit hJ
-  have hBP : BankPosterior J τ (period k) m g :=
-    bankPosterior_of_exitUnique hk hu hV hO hVO hg hUniq hτ
+  have hBP : BankPosterior J τ (p.r) m g :=
+    bankPosterior_of_seed hp hr_pos hu hV hO hVO hg hUniq hτ
   obtain ⟨M, hGG_M, ν_post, hGiven_post, hBank_ae⟩ := hBP
   let Z : ExitPair U → Curve := fun x => x.1.exitPath V
   let N : ExitPair U → ℤ := fun x => x.1.index (x.1.exitTime V)
@@ -624,7 +619,7 @@ theorem exists_mode_estimator_bound {k : ℝ} (hk : flowing k) {U V O : Window} 
   have hPointwise : ∀ᵐ z ∂J.map Zm,
       ENNReal.ofReal (Real.exp (p.r ^ 2 * plateQ U z.finiteTrace g / 8)) * (1 - ν_N z {k_hat z}) ≤
         ∑' j : ℤ, ν_N z {j} * W_half (z, j) := by
-    have hBank_zm : ∀ᵐ z ∂J.map Zm, BankLaw (period k) m g z.finiteTrace (ν_post z) :=
+    have hBank_zm : ∀ᵐ z ∂J.map Zm, BankLaw (p.r) m g z.finiteTrace (ν_post z) :=
       hmap_Z ▸ hBank_ae
     filter_upwards [hGood_zm, hBank_zm, hν_N_eq, hE_half_comp, hPost_graph] with z hGz hBank hνeq hEhalf hGr
     have hprops := goodCurve_capacity_props hu.1 hu.2.2.1 hg hGz
@@ -635,26 +630,26 @@ theorem exists_mode_estimator_bound {k : ℝ} (hk : flowing k) {U V O : Window} 
     obtain ⟨M₀, hM₀_ae, hpos_j, hLaw0⟩ := hLaw_all 0
     -- Identify `ν_N z = discreteLaw p.r (plateB m g M₀) c`.
     have hν_disc : ν_N z = discreteLaw p.r (plateB m g M₀) c := by
-      rw [hνeq, hr_eq]
+      rw [hνeq]
       have hsub0 : (fun y : ℤ × Fld U => y.1 - (0 : ℤ)) = Prod.fst := by funext y; simp
       simpa [hsub0] using hLaw0.2
     -- Identify `m_fn (z, j) = M₀ + (p.r * j) • plateU U z.finiteTrace g` for every `j : ℤ`.
     have hm_lin : ∀ j : ℤ, m_fn (z, j) = M₀ + (p.r * (j : ℝ)) • plateU U z.finiteTrace g := by
       intro j
       have hpos_z : 0 < ν_post z {y | y.1 = j} := hpos_j j
-      have hboth : ∀ᵐ y ∂ν_post z, y.2 = M₀ + (period k * ((y.1 - 0 : ℤ) : ℝ)) • plateU U z.finiteTrace g ∧
+      have hboth : ∀ᵐ y ∂ν_post z, y.2 = M₀ + (p.r * ((y.1 - 0 : ℤ) : ℝ)) • plateU U z.finiteTrace g ∧
           y.2 = m_fn (z, y.1) := hM₀_ae.and hGr
       have hex : ∃ y : ℤ × Fld U, y.1 = j ∧
-          y.2 = M₀ + (period k * ((y.1 - 0 : ℤ) : ℝ)) • plateU U z.finiteTrace g ∧
+          y.2 = M₀ + (p.r * ((y.1 - 0 : ℤ) : ℝ)) • plateU U z.finiteTrace g ∧
           y.2 = m_fn (z, y.1) := by
         by_contra hno
         push_neg at hno
         have hsub : {y : ℤ × Fld U | y.1 = j} ⊆
-            {y | ¬ (y.2 = M₀ + (period k * ((y.1 - 0 : ℤ) : ℝ)) • plateU U z.finiteTrace g ∧
+            {y | ¬ (y.2 = M₀ + (p.r * ((y.1 - 0 : ℤ) : ℝ)) • plateU U z.finiteTrace g ∧
               y.2 = m_fn (z, y.1))} := fun y hy h => hno y hy h.1 h.2
         exact hpos_z.ne' (measure_mono_null hsub (ae_iff.1 hboth))
       obtain ⟨y, hy1, hy2, hy3⟩ := hex
-      rw [← hy1, ← hy3, hy2, ← hr_eq]
+      rw [← hy1, ← hy3, hy2]
       simp
     -- Also `(z, j) ∈ E_half` for EVERY `j : ℤ` since `0 < ν_N z {j}`!
     have hEhalf_all : ∀ j : ℤ, W_half (z, j) =
@@ -799,6 +794,19 @@ theorem exists_mode_estimator_bound {k : ℝ} (hk : flowing k) {U V O : Window} 
 
 /-! ### Discrete eventual limit and Clause 2 (`Recovers` on `{divergent U (Z y)}`) -/
 
+theorem exists_mode_estimator_bound {k : ℝ} (hk : flowing k) {U V O : Window} {m g : ℂ → ℝ}
+    (hu : properData U m) (hV : exitWindow V U) (hO : exitWindow O U)
+    (hVO : insideCompactly V O) (hg : plateau (closure (points O)) U g 1)
+    (hUniq : ExitUniquePremise (Seed.flow k 0 0) U m) :
+    let p := Seed.flow k 0 0
+    let J := exitJoint p m V U
+    ∃ k_hat : Curve → ℤ, Measurable k_hat ∧
+      ∀ C : ℝ,
+        J {x | x.1.index (x.1.exitTime V) ≠ k_hat (x.1.exitPath V) ∧
+          C ≤ capacity U (x.1.exitPath V).finiteTrace} ≤
+        ENNReal.ofReal (Real.exp (-(p.r ^ 2 * C / 8))) :=
+  exists_mode_bound_seed (flow_seed_good hk) (flow_seed_r_pos hk) hu hV hO hVO hg hUniq
+
 /-- Explicit Borel-measurable eventual limit of a sequence of `ℤ`-valued functions. -/
 def evLim {α : Type*} (f : ℕ → α → ℤ) (x : α) : ℤ :=
   if h : ∃ M : ℕ, ∀ m ≥ M, f m x = f M x then f (Nat.find h) x else 0
@@ -869,16 +877,13 @@ theorem measurable_evLim {α : Type*} [MeasurableSpace α] {f : ℕ → α → �
   · exact MeasurableSet.empty
 
 /-- **Main Stage 5 theorem (Clause 2 of `IGBlueprint.n26_1` under `ExitUniquePremise`).** -/
-theorem recovers_indices_of_exitUnique {k : ℝ} (hk : flowing k) {U : Window} {m : ℂ → ℝ}
-    (hu : properData U m) (hUniq : ExitUniquePremise (Seed.flow k 0 0) U m)
+theorem recovers_indices_of_seed {p : Seed} (hp : p.good) (hr_pos : 0 < p.r) {U : Window} {m : ℂ → ℝ}
+    (hu : properData U m) (hUniq : ExitUniquePremise p U m)
     {V : ℕ → Window} (hV : Exhausts U V)
-    {J : Measure (MaxPair U)} (hJ : Maximal (Seed.flow k 0 0) U m V J) :
+    {J : Measure (MaxPair U)} (hJ : Maximal p U m V J) :
     let Z := fun y : MaxPair U => fun i => (y.1 i).exitPath (V i)
     Recovers (J.restrict {y | divergent U (Z y)}) Z
       (fun y => fun i => (y.1 i).index ((y.1 i).exitTime (V i))) := by
-  let p := Seed.flow k 0 0
-  have hp : p.good := flow_seed_good hk
-  have hr_pos : 0 < p.r := flow_seed_r_pos hk
   haveI := hJ.1
   let Z : MaxPair U → OpenPath := fun y i => (y.1 i).exitPath (V i)
   let N_idx : MaxPair U → ℕ → ℤ := fun y i => (y.1 i).index ((y.1 i).exitTime (V i))
@@ -896,7 +901,7 @@ theorem recovers_indices_of_exitUnique {k : ℝ} (hk : flowing k) {U : Window} {
       ∀ C : ℝ, (exitJoint p m (V n) U) {x | x.1.index (x.1.exitTime (V n)) ≠ k_hat (x.1.exitPath (V n)) ∧
           C ≤ capacity U (x.1.exitPath (V n)).finiteTrace} ≤
         ENNReal.ofReal (Real.exp (-(p.r ^ 2 * C / 8))) :=
-    fun n => exists_mode_estimator_bound hk hu (hV.1 n).1 (hV.1 (n + 1)).1 (hV.1 n).2 (hg_seq n) hUniq
+    fun n => exists_mode_bound_seed hp hr_pos hu (hV.1 n).1 (hV.1 (n + 1)).1 (hV.1 n).2 (hg_seq n) hUniq
   choose k_hat hk_hat_m hk_hat_bound using hmode_ex
   have hdec_ex : ∀ n : ℕ, Recovers (exitJoint p m (V n) U)
       (fun x => x.1.exitPath (V n))
@@ -1219,5 +1224,14 @@ theorem recovers_indices_of_exitUnique {k : ℝ} (hk : flowing k) {U : Window} {
   have hrest_eq : J.restrict {y | divergent U (Z y)} = J.restrict E_div :=
     Measure.restrict_congr_set hE_eq_ae
   rwa [hrest_eq]
+
+theorem recovers_indices_of_exitUnique {k : ℝ} (hk : flowing k) {U : Window} {m : ℂ → ℝ}
+    (hu : properData U m) (hUniq : ExitUniquePremise (Seed.flow k 0 0) U m)
+    {V : ℕ → Window} (hV : Exhausts U V)
+    {J : Measure (MaxPair U)} (hJ : Maximal (Seed.flow k 0 0) U m V J) :
+    let Z := fun y : MaxPair U => fun i => (y.1 i).exitPath (V i)
+    Recovers (J.restrict {y | divergent U (Z y)}) Z
+      (fun y => fun i => (y.1 i).index ((y.1 i).exitTime (V i))) :=
+  recovers_indices_of_seed (flow_seed_good hk) (flow_seed_r_pos hk) hu hUniq hV hJ
 
 end IGBlueprint.Lib.N26_1
