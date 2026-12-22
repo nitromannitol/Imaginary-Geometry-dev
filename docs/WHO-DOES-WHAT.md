@@ -86,7 +86,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 64.6 | since 17:46; truth test and steps; the open inputs as hypotheses |
 | 65.3 | since 17:46; truth test and steps; the open inputs as hypotheses |
 | 65.4 | since 17:49; truth test and steps; the open inputs as hypotheses |
-| 67.1 | since 17:57; truth test and steps; the open inputs as hypotheses |
+| 67.1 | since 17:54; truth test and steps; the open inputs as hypotheses |
 | 65.2 | since 17:31; truth test and steps; the open inputs as hypotheses |
 | 60.4 | finished in Lean except for its inputs: it follows from 47.2 and 59.1; true as written |
 
