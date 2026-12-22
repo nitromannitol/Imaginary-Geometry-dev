@@ -1,5 +1,6 @@
 import IGBlueprint.S29OffData
 import IGBlueprint.RegularStarts
+import IGBlueprint.Lib.N29_12Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -22,7 +23,7 @@ theorem n29_12 (b : Background) (p : Seed) (u : ℂ) (v : ℝ)
         ∀ᵐ x ∂P, let a := Passage.fromRay b.U 0 (γ x) p θ
           a.selfCrossings = ∅ ∧
           (a.crossPairs (F (h x)).passage).encard ≤ ((2+⌈period p.q/p.r⌉₊ : ℕ) : ℕ∞) := by
-  sorry
+  exact (Lib.N29_12Fin.n29_12_of n28_2) b p u v hp hk hb h₀ hw
 
 /-- 29.13. The proof supplies this explicit deterministic bound.
 The logarithmic insertion, start, lift and domain are unrestricted. -/

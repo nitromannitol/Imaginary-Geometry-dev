@@ -1,4 +1,6 @@
 import IGBlueprint.S29ThreeData
+import IGBlueprint.Lib.N29_11Closed
+import IGBlueprint.Lib.N29_9Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -22,7 +24,7 @@ theorem n29_9 (p : Seed) (P : Measure Ω)
     let C := fun x => (Ray.geometry ⊤ 0 (γ x 0),Ray.geometry ⊤ 0 (γ x 2))
     Recovers P C Z ∧ Recovers P Z C ∧
     Conditional P Z (fun x => (X x).companion (γ x 1)) (MiddleLaw p θ) := by
-  sorry
+  exact (Lib.N29_9Fin.n29_9_of n28_2) p P θ h γ hp hk hl h₁ h₂ hr hg
 
 /-- 29.10. Separate positive events for the first and last prescriptions. -/
 theorem n29_10 (P : Measure Ω) (h : Ω → PlaneField) (γ : Ω → Fin 2 → Ray)
@@ -41,6 +43,6 @@ theorem n29_11 (b : Background) (k : ℝ) (P : Measure Ω) (z : Fin 2 → ℂ) (
       let A := Passage.ray b.U (z 0) (γ x 0) k (θ 0)
       let B := Passage.ray b.U (z 1) (γ x 1) k (θ 1)
       (A.crossPairs B).encard ≤ 1 := by
-  sorry
+  exact (Lib.N29_11Closed.n29_11_of n27_5 n28_2) b k P z θ h γ hg
 
 end IGBlueprint

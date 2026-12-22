@@ -1,4 +1,7 @@
 import IGBlueprint.Bridges
+import IGBlueprint.Lib.N13_1Fin
+import IGBlueprint.Lib.N13_2Fin
+import IGBlueprint.Lib.N13_3Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -23,7 +26,7 @@ theorem n13_1 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.o
           Tendsto (fun i => (f i).dist e) atTop (𝓝 0) → directedLimit atTop y x →
           Tendsto (fun i => (U i).density p k (f i) (y i)) atTop
             (𝓝 (G.density p k e x)) := by
-  sorry
+  exact (Lib.N13_1Fin.n13_1_of n7_4) k hk p hp hw n hn G hg
 
 /-- 13.2. The overlap can be taken on the pair of walks on each side
 before projection to the exposed shields. -/
@@ -35,7 +38,7 @@ theorem n13_2 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.o
     (∀ s : Shields, let G : Channel := some s
                     usable s → e.inside G.region n → G.R p k e ≪ whole.R p k e) ∧
     ∀ ε : ℝ, 0 < ε → 0 < ((p.Q k).map (takeStubs n)) {f | e.dist f < ε} := by
-  sorry
+  exact (Lib.N13_2Fin.n13_2_of n7_4) k hk p hp hw n hn e he
 
 /-- 13.3. The posterior of the input given the shields is a hypothesis
 here. It will be supplied by 12.2 for a stationary law. -/
@@ -45,7 +48,7 @@ theorem n13_3 (k : ℝ) (hk : ordinary k) (p : Profile) (hp : p.valid) (hw : p.o
     (hK : Given J Prod.fst Prod.snd (fun x => (p.K k x).map shields))
     (hH : Given J Prod.snd Prod.fst (p.redraw k)) :
     whole.conditioned p k n ν := by
-  sorry
+  exact Lib.N13_3Fin.n13_3 k hk p hp hw n hn ν J hj hx hm hK hH
 
 /-- 13.4. A common limit for arbitrary choices. The bound on the
 probability holds separately at each large n. -/

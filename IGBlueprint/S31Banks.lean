@@ -1,4 +1,5 @@
 import IGBlueprint.S31BanksData
+import IGBlueprint.Lib.N31_5Fin
 
 set_option autoImplicit false
 noncomputable section
@@ -23,6 +24,6 @@ theorem n31_5 (P : Measure Ω) (hp : IsProbabilityMeasure P) (k θ φ : ℝ) (hk
       let F := restrictField V (h x) - restrictField V (g x)
       A.bankDeltas B F k θ φ ∧
       (F = 0 → differentAngles θ φ → ¬ A.sharedAny B) := by
-  sorry
+  exact Lib.N31_5Fin.n31_5 P hp k θ φ hk b c z w h g a f h₁ h₂
 
 end IGBlueprint

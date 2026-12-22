@@ -1,4 +1,7 @@
 import IGBlueprint.HalfRays
+import IGBlueprint.Lib.N43_1Fin
+import IGBlueprint.S27Arrival
+import IGBlueprint.S28Graph
 
 set_option autoImplicit false
 noncomputable section
@@ -15,7 +18,7 @@ theorem n43_1 (k θ : ℝ) (b : Steps) (z : ℕ → ℂ) (hk : flowing k) (hb : 
     (∀ᵐ h ∂b.law, (boundarySample k θ b h).interiorPieces id
       (geometries hWin z (fun n => halfRay k θ b (z n) h))) ∧
     conditionalHelpers k θ := by
-  sorry
+  exact (Lib.N43_1Fin.n43_1_of n27_3 n28_3) k θ b z hk hb hr hz
 
 /-- 43.2. A harmonic-null subset of an open step has Lebesgue-null
 preimage on the real axis. The last clause excludes the pole for a

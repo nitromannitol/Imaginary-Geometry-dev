@@ -14,8 +14,7 @@ namespace IGBlueprint.Lib.Stm
 /-- The statement of node 29.2. -/
 abbrev n29_2 : Prop :=
   ∀ {Ω : Type} [MeasurableSpace Ω] (p : Seed) (P : Measure Ω)
-    (θ : Fin 2 → ℝ) (h : Ω → PlaneField) (γ : Ω → Fin 2 → Ray)
-    (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
+    (θ : Fin 2 → ℝ) (h : Ω → PlaneField) (γ : Ω → Fin 2 → Ray) (hp : p.good) (hk : p.q < 4) (hg : conicPair p P θ h γ)
     (hd : θ 1 - θ 0 ∈ Ioo 0 (p.r/p.σ)),
     ∀ᵐ x ∂P,
       let a := sheets p (θ 0) (γ x 0)
