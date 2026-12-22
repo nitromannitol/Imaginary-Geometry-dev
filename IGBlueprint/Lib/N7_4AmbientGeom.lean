@@ -89,12 +89,12 @@ theorem mem_marks_iff {w : Word} {x : ℝ} :
   rw [h, h]
   exact Iff.rfl
 
-private theorem marks_change_fst (u : Wall) (f g : ℝ → ℝ) (d : Side) :
+theorem marks_change_fst (u : Wall) (f g : ℝ → ℝ) (d : Side) :
     ((u.change f).marks d).map Prod.fst = ((u.change g).marks d).map Prod.fst := by
   simp [Wall.marks, Wall.change, List.map_map, Function.comp_def]
 
 /-- When `p.required s`, `(ambientWord p k s).marks = (p.actual k).marks`. -/
-private theorem ambientWord_marks_eq_of_req {p : Profile} (k : ℝ) {s : Side} (hs : p.required s) :
+theorem ambientWord_marks_eq_of_req {p : Profile} (k : ℝ) {s : Side} (hs : p.required s) :
     (ambientWord p k s).marks = (p.actual k).marks := by
   have hL : (ambientWord p k s).left.map Prod.fst = (p.actual k).left.map Prod.fst := by
     by_cases hd : p.required .left
