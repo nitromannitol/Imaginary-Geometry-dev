@@ -83,7 +83,7 @@ def Pinned (k : ℝ) (F : ℂ → ℂ) (Δ : Set (ℂ × ℂ × ℝ)) (β : ℂ 
     ∀ t ∈ Ioo (0 : ℝ) δ, (∃ c, (F t, F 0, c) ∈ Δ) ∧ ∀ c, (F t, F 0, c) ∈ Δ →
       Tendsto (fun z : ℂ => T ((t : ℂ), z) + (z - t).arg) (𝓝[H] (0 : ℂ)) (𝓝 (c / chi k))
 
-lemma neBot_nhdsWithin_H {t : ℝ} : (𝓝[H] (t : ℂ)).NeBot := by
+lemma pin_neBot_nhdsWithin_H {t : ℝ} : (𝓝[H] (t : ℂ)).NeBot := by
   rw [← mem_closure_iff_nhdsWithin_neBot]
   have h : closure H = {w : ℂ | 0 ≤ w.im} := Complex.closure_setOf_lt_im 0
   rw [h]
@@ -174,7 +174,7 @@ theorem pinned_unique {k : ℝ} {F : ℂ → ℂ} {Δ : Set (ℂ × ℂ × ℝ)}
     have h : (T₁ ((t : ℂ), z) + b₁) - (T₂ ((t : ℂ), z) + b₂) = κ + b₁ - b₂ := hconst hx
     linarith
   have h0 : (𝓝[H] (0 : ℂ)).NeBot := by
-    simpa using neBot_nhdsWithin_H (t := 0)
+    simpa using pin_neBot_nhdsWithin_H (t := 0)
   have hκ0 : κ = 0 :=
     tendsto_nhds_unique (tendsto_const_nhds.congr' (hev.mono fun z hz => hz.symm)) hsub
   intro z hz
@@ -277,7 +277,7 @@ theorem near_tip (hA : SlitChartOf c A a u τ) (hC : Cut a c r u τ σ) :
       filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hb] with w hw hwb
       exact calH_subset_calK δ ⟨hw, hwb⟩
     have htend : Tendsto F (𝓝[H] (t : ℂ)) (𝓝 (F t)) := (hcont _ htK).tendsto.mono_left hle
-    haveI := neBot_nhdsWithin_H (t := t)
+    haveI := pin_neBot_nhdsWithin_H (t := t)
     have hcl : F t ∈ closure (c.dom K) :=
       mem_closure_of_tendsto htend (eventually_nhdsWithin_of_forall hFH)
     have hdom : F t ∈ c.dom K := mem_of_mem_closure_comp hDK hcl hD
