@@ -107,7 +107,7 @@ theorem exhausts_of {U : Window} (hc : IsConnected (points U)) (h0 : 0 ∈ point
     Exhausts U (exhauster U) :=
   Classical.epsilon_spec (exists_exhausts hc h0)
 
-theorem chi_two_pos : 0 < chi 2 := by
+private theorem chi_two_pos : 0 < chi 2 := by
   have h2 : 0 < Real.sqrt 2 := Real.sqrt_pos.2 two_pos
   have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt two_pos.le
   have h : 2 / Real.sqrt 2 = Real.sqrt 2 := by
