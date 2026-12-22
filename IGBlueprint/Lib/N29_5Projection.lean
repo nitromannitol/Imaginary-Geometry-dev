@@ -48,10 +48,19 @@ theorem above_bc (hs : StripData a b c) : Above b.pos c.pos :=
 theorem above_ac (hs : StripData a b c) : Above a.pos c.pos :=
   Above.trans (properLine_of_line hs.1) (properLine_of_line hs.2.1) (above_ab hs) (above_bc hs)
 
-theorem above_deck_succ (hs : StripData a b c) (j : ℤ) :
+/-- What the projection needs: one line, its deck translate, and their order. -/
+structure DeckPair (a c : Passage) : Prop where
+  line : a.line
+  pos : c.pos = deckLine a 1
+  above : Above a.pos c.pos
+
+theorem deckPair_of_strip (hs : StripData a b c) : DeckPair a c :=
+  ⟨hs.1, pos_eq_deckLine_one hs, above_ac hs⟩
+
+theorem above_deck_succ (hs : DeckPair a c) (j : ℤ) :
     Above (deckLine a j) (deckLine a (j + 1)) := by
-  have h := above_translate (2 * Real.pi * j) (above_ac hs)
-  rw [pos_eq_deckLine_one hs] at h
+  have h := above_translate (2 * Real.pi * j) (hs.above)
+  rw [hs.pos] at h
   have e : (fun t => deckLine a 1 t + ((2 * Real.pi * j : ℝ) : ℂ) * I) = deckLine a (j + 1) := by
     funext t
     simp only [deckLine]
@@ -60,23 +69,23 @@ theorem above_deck_succ (hs : StripData a b c) (j : ℤ) :
   rw [e] at h
   exact h
 
-theorem above_deck_le (hs : StripData a b c) {i j : ℤ} (hij : i ≤ j) :
+theorem above_deck_le (hs : DeckPair a c) {i j : ℤ} (hij : i ≤ j) :
     upSet (deckLine a j) ⊆ upSet (deckLine a i) ∧
       downSet (deckLine a i) ⊆ downSet (deckLine a j) := by
   induction j, hij using Int.le_induction with
   | base => exact ⟨Subset.rfl, Subset.rfl⟩
   | succ n _ ih =>
-    have hf := proper_deckLine hs.1 n
-    have hg := proper_deckLine hs.1 (n + 1)
+    have hf := proper_deckLine hs.line n
+    have hg := proper_deckLine hs.line (n + 1)
     exact ⟨(Above.up_subset hf hg (above_deck_succ hs n)).trans ih.1,
       ih.2.trans (Above.down_subset hf hg (above_deck_succ hs n))⟩
 
 /-- The `j`-th open gap. -/
 def deckGap (a : Passage) (j : ℤ) : Set ℂ := upSet (deckLine a j) ∩ downSet (deckLine a (j + 1))
 
-theorem gapRegion_eq (hs : StripData a b c) : a.gapRegion c = deckGap a 0 := by
+theorem gapRegion_eq (hs : DeckPair a c) : a.gapRegion c = deckGap a 0 := by
   change upSet a.pos ∩ downSet c.pos = _
-  rw [deckGap, zero_add, deckLine_zero, pos_eq_deckLine_one hs]
+  rw [deckGap, zero_add, deckLine_zero, hs.pos]
 
 theorem isOpen_deckGap (h : a.line) (j : ℤ) : IsOpen (deckGap a j) :=
   (proper_deckLine h j).sides.1.inter (proper_deckLine h (j + 1)).sides.2.1
@@ -96,18 +105,18 @@ theorem notMem_of_mem_down {f : ℝ → ℂ} (hf : ProperLine f) {z : ℂ} (hz :
     rw [← hf.sides.2.2.2.1]; exact Or.inr hz
   exact h
 
-theorem deckGap_notMem (hs : StripData a b c) {j : ℤ} {z : ℂ} (hz : z ∈ deckGap a j) (k : ℤ) :
+theorem deckGap_notMem (hs : DeckPair a c) {j : ℤ} {z : ℂ} (hz : z ∈ deckGap a j) (k : ℤ) :
     z ∉ range (deckLine a k) := by
   rcases le_or_gt k j with h | h
-  · exact notMem_of_mem_up (proper_deckLine hs.1 k) ((above_deck_le hs h).1 hz.1)
-  · exact notMem_of_mem_down (proper_deckLine hs.1 k)
+  · exact notMem_of_mem_up (proper_deckLine hs.line k) ((above_deck_le hs h).1 hz.1)
+  · exact notMem_of_mem_down (proper_deckLine hs.line k)
       ((above_deck_le hs (Int.add_one_le_iff.2 h)).2 hz.2)
 
-theorem deckGap_unique (hs : StripData a b c) {i j : ℤ} {z : ℂ} (hi : z ∈ deckGap a i)
+theorem deckGap_unique (hs : DeckPair a c) {i j : ℤ} {z : ℂ} (hi : z ∈ deckGap a i)
     (hj : z ∈ deckGap a j) : i = j := by
   have key : ∀ i j : ℤ, i < j → z ∈ deckGap a i → z ∈ deckGap a j → False := by
     intro i j hij hi hj
-    exact Set.disjoint_left.1 (disjoint_up_down (proper_deckLine hs.1 (i + 1)))
+    exact Set.disjoint_left.1 (disjoint_up_down (proper_deckLine hs.line (i + 1)))
       ((above_deck_le hs (Int.add_one_le_iff.2 hij)).1 hj.1) hi.2
   rcases lt_trichotomy i j with h | h | h
   · exact (key i j h hi hj).elim
@@ -168,7 +177,7 @@ theorem exp_add_deck (z : ℂ) (k : ℤ) :
   rw [exp_add, show ((2 * Real.pi * k : ℝ) : ℂ) * I = (k : ℂ) * (2 * (Real.pi : ℂ) * I) by
     push_cast; ring, exp_int_mul_two_pi_mul_I, mul_one]
 
-theorem exp_mapsTo_gap (hs : StripData a b c) : MapsTo exp (deckGap a 0) a.slitRegion := by
+theorem exp_mapsTo_gap (hs : DeckPair a c) : MapsTo exp (deckGap a 0) a.slitRegion := by
   intro z hz h
   rcases h with h | ⟨w, ⟨t, rfl⟩, hw⟩
   · exact exp_ne_zero z h
@@ -179,7 +188,7 @@ theorem exp_mapsTo_gap (hs : StripData a b c) : MapsTo exp (deckGap a 0) a.slitR
     push_cast
     ring
 
-theorem exp_injOn_gap (hs : StripData a b c) : InjOn exp (deckGap a 0) := by
+theorem exp_injOn_gap (hs : DeckPair a c) : InjOn exp (deckGap a 0) := by
   intro z hz w hw h
   obtain ⟨n, hn⟩ := exp_eq_exp_iff_exists_int.1 h
   have e : z = w + ((2 * Real.pi * n : ℝ) : ℂ) * I := by
@@ -192,7 +201,7 @@ theorem exp_injOn_gap (hs : StripData a b c) : InjOn exp (deckGap a 0) := by
   rw [e, ← h0]
   simp
 
-theorem exp_surjOn_gap (hs : StripData a b c) : SurjOn exp (deckGap a 0) a.slitRegion := by
+theorem exp_surjOn_gap (hs : DeckPair a c) : SurjOn exp (deckGap a 0) a.slitRegion := by
   intro y hy
   have hy0 : y ≠ 0 := fun h => hy (Or.inl h)
   set w := log y with hw
@@ -205,7 +214,7 @@ theorem exp_surjOn_gap (hs : StripData a b c) : SurjOn exp (deckGap a 0) a.slitR
       ({w} : Set ℂ) ⊆ closure (downSet (deckLine a k)) := by
     intro k
     have h : w ∈ upSet (deckLine a k) ∪ downSet (deckLine a k) := by
-      rw [(proper_deckLine hs.1 k).sides.2.2.2.1]; exact hoff k
+      rw [(proper_deckLine hs.line k).sides.2.2.2.1]; exact hoff k
     rcases h with h | h
     · exact Or.inl (singleton_subset_iff.2 (subset_closure h))
     · exact Or.inr (singleton_subset_iff.2 (subset_closure h))
@@ -213,26 +222,26 @@ theorem exp_surjOn_gap (hs : StripData a b c) : SurjOn exp (deckGap a 0) a.slitR
       deckLine a i t = deckLine a 0 t + ((2 * Real.pi * i : ℝ) : ℂ) * I := by
     intro i t
     simp [deckLine]
-  obtain ⟨i, hi⟩ := exists_between (F := deckLine a) (fun i => proper_deckLine hs.1 i)
+  obtain ⟨i, hi⟩ := exists_between (F := deckLine a) (fun i => proper_deckLine hs.line i)
     (c := 2 * Real.pi) (by positivity) htr (singleton_nonempty w) hside
   have hmem : w ∈ deckGap a i := by
     have h := hi (mem_singleton w)
     have hu : ∀ k : ℤ, w ∈ upSet (deckLine a k) ∪ downSet (deckLine a k) := fun k => by
-      rw [(proper_deckLine hs.1 k).sides.2.2.2.1]; exact hoff k
+      rw [(proper_deckLine hs.line k).sides.2.2.2.1]; exact hoff k
     refine ⟨?_, ?_⟩
     · rcases hu i with h' | h'
       · exact h'
-      · exact absurd h.1 (Set.disjoint_left.1 (proper_deckLine hs.1 i).disjoint_closure_up h')
+      · exact absurd h.1 (Set.disjoint_left.1 (proper_deckLine hs.line i).disjoint_closure_up h')
     · rcases hu (i + 1) with h' | h'
       · exact absurd h.2
-          (Set.disjoint_left.1 (proper_deckLine hs.1 (i + 1)).disjoint_closure_down h')
+          (Set.disjoint_left.1 (proper_deckLine hs.line (i + 1)).disjoint_closure_down h')
       · exact h'
   refine ⟨w + ((2 * Real.pi * (-i : ℤ) : ℝ) : ℂ) * I, ?_, ?_⟩
   · have h := deckGap_shift (k := -i) hmem
     rwa [add_neg_cancel] at h
   · rw [exp_add_deck, hew]
 
-theorem projection (hs : StripData a b c) :
+theorem projection_deck (hs : DeckPair a c) :
     BijOn Complex.exp (a.gapRegion c) a.slitRegion ∧
     ∀ U, IsComp (a.gapRegion c) U → IsComp a.slitRegion (Complex.exp '' U) := by
   rw [gapRegion_eq hs]
@@ -242,7 +251,7 @@ theorem projection (hs : StripData a b c) :
   refine ⟨⟨hmaps, hinj, hsurj⟩, ?_⟩
   rintro U ⟨z, hz, rfl⟩
   refine ⟨exp z, hmaps hz, ?_⟩
-  have hopen := isOpen_deckGap hs.1 0
+  have hopen := isOpen_deckGap hs.line 0
   set G := deckGap a 0 with hG
   set U := connectedComponentIn G z with hU
   have hUG : U ⊆ G := connectedComponentIn_subset _ _
@@ -274,5 +283,10 @@ theorem projection (hs : StripData a b c) :
     exact isPreconnected_connectedComponentIn.subset_left_of_subset_union
       (isOpenMap_exp _ hUo) (isOpenMap_exp _ hRo) hdis hcov
       ⟨exp z, mem_connectedComponentIn (hmaps hz), mem_image_of_mem _ hzU⟩
+
+theorem projection (hs : StripData a b c) :
+    BijOn Complex.exp (a.gapRegion c) a.slitRegion ∧
+    ∀ U, IsComp (a.gapRegion c) U → IsComp a.slitRegion (Complex.exp '' U) :=
+  projection_deck (deckPair_of_strip hs)
 
 end IGBlueprint.Lib.N29_5
