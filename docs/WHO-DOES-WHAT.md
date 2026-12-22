@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 13:08 US Eastern, by group L.
+Last change: 2026-12-22, 13:12 US Eastern, by group L.
 
 ## Rules
 
@@ -41,7 +41,7 @@ this is a claim, not a merged proof. The transfer has started.
 |---|---|
 | 28.2, 28.3 | proved and compiled on `main`; pushed as soon as the files of `main` above them have compiled too |
 | 10.9 | in work |
-| 18.1 | in work; four steps stated, the hard one in proof |
+| 18.1 | in work; four of its pieces proved |
 | 11.1 | in work, in the repaired form of 22 December; seven of its nine pieces proved, the other two in work |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
 | 34.5 | in work since 12:28; it follows in Lean from 34.2, 32.3, 34.3, 34.4 and ten steps; three of the steps proved, all others in work |
@@ -49,9 +49,9 @@ this is a claim, not a merged proof. The transfer has started.
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
 | 39.2 | in work since 12:43 |
-| 43.3 | since 12:45: truth test and reduction to steps, with 27.6 and 43.2 as hypotheses |
+| 43.3 | in work since 12:46, in the wording of `main`; it follows in Lean from 43.2 and eight steps, all in work |
 | 43.2 | since 12:25: truth test and reduction to steps, with the open inputs as hypotheses |
-| 38.3 | in work since 12:50; it follows in Lean from twelve steps, four of them proved |
+| 38.3 | in work since 12:50; it follows in Lean from twelve steps, eight of them proved |
 | 40.3 | in work since 12:47, in the wording of group A; its input 40.2 is proved in that wording |
 | 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch after 28.2, 28.3 and 10.7 |
 | 45.1 | since 13:05: truth test and reduction to steps, with 34.5 as a hypothesis |
