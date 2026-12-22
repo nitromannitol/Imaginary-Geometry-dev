@@ -28,7 +28,7 @@ theorem meetRuleAt_iff {k : ℝ} {a b : Passage} (h : a.offset = b.offset) :
   simp only [h, sub_self, zero_add]
 
 /-- Two samples with distinct seeds `z` and `w` and angles `θ` and `φ` of one field in the plane
-obey the rule at every meeting, almost surely. -/
+are tame passages and obey the rule at every meeting, almost surely. -/
 def TwoSeedRule (k θ φ : ℝ) : Prop :=
   ∀ {Ω : Type} [MeasurableSpace Ω] (b : Background) (P : Measure Ω)
     (h : Ω → Fld b.U), b.fits (.flow k 0 0) → b.U = ⊤ →
@@ -36,7 +36,8 @@ def TwoSeedRule (k θ φ : ℝ) : Prop :=
     ∀ (z w : ℂ) (X Y : Ω → Ray), z ≠ w →
       RaySample b (.flow k 0 0) P z θ h X →
       RaySample b (.flow k 0 0) P w φ h Y →
-      ∀ᵐ x ∂P, MeetRuleAt k (Passage.ray ⊤ z (X x) k θ) (Passage.ray ⊤ w (Y x) k φ)
+      ∀ᵐ x ∂P, Tame (Passage.ray ⊤ z (X x) k θ) ∧ Tame (Passage.ray ⊤ w (Y x) k φ) ∧
+        MeetRuleAt k (Passage.ray ⊤ z (X x) k θ) (Passage.ray ⊤ w (Y x) k φ)
 
 /-- The input of the proof of the rule above `8/3`: a test with all visits seen (node 28.2). -/
 def HighInput (k : ℝ) : Prop :=
