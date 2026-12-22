@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 18:08 US Eastern, by group L.
+Last change: 2026-12-22, 18:09 US Eastern, by group L.
 
 ## Rules
 
@@ -46,7 +46,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 57.1 | proved (strict) and compiled on top of `main`; the push waits for your merge |
 | 36.2 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
 | 49.1 | finished in Lean except for its inputs: it follows from 34.2, 34.3, 34.4 and 35.3; true as written |
-| 44.2 | since 15:19: truth test and reduction to steps, with 35.3, 43.4 and 43.5 as hypotheses |
+| 44.2 | since 15:19; three of its five steps are proved, two are in work (two workers); from 35.3 |
 | 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
 | 47.2 | proved (modulo `two_level_lines` and `Yu.prop_2_1`) and compiled on top of `main`; the push waits for your merge |
 | 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
@@ -73,7 +73,6 @@ this is a claim, not a merged proof. The transfer has started.
 | 61.3 | since 17:05; truth test and steps; 35.3, 47.2, 50.2, 51.1, 58.1, 61.2 as hypotheses |
 | 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
 | 63.4 | since 18:06; all its inputs are proved; complete proof |
-| 63.5 | since 18:14; truth test and steps; the open inputs as hypotheses |
 | 63.7 | since 17:16; truth test and steps; 49.2, 57.1, 57.2, 63.1, 63.3, 63.6 as hypotheses |
 | 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
 | 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and one clause of 48.3 (the projection to the pole); true as written |
