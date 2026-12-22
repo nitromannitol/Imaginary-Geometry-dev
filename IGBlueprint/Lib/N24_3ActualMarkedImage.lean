@@ -32,9 +32,10 @@ theorem exists_actual_marked_image {c : InteriorChart} (hc : c.good)
           (∀ u,y.η u=W (e.η (min T (σ.symm u)))) ∧
           y∈planeCont ∧ rawMarkedTransport W θ B (e,T)∈planeCont ∧ y.geometricTo (σ T) ∧ y.absolute (σ T)=y ∧
           ∃ A C : ℝ→ℂ→ℂ,PhysicalChartHistory e y T σ W c O A C ∧
-            ∀ s≤T,(y.U (σ s),y.X (σ s))=
+            (∀ s≤T,(y.U (σ s),y.X (σ s))=
               imageMark (fun x=>x+closedArgument
-                (relativeArgument e y s (σ s) W (totalChartArgument c) (A s)) (cis x)) (e.U s) (e.X s) := by
+                (relativeArgument e y s (σ s) W (totalChartArgument c) (A s)) (cis x)) (e.U s) (e.X s)) ∧
+            ∀ s≤T,A s (cis ((e.inward s).W 0))=cis (-y.U (σ s)) := by
   obtain ⟨θ,hθm,hθe⟩ := exists_joint_image_capacity W
   obtain ⟨B,hBm,hBe⟩ := exists_actual_boundary_read W (measurable_totalChartArgument hc)
   refine ⟨θ,hθm,hθe,B,hBm,?_⟩
@@ -153,7 +154,7 @@ theorem exists_actual_marked_image {c : InteriorChart} (hc : c.good)
         rw [min_eq_left (le_of_not_ge hu),σ.symm_apply_apply,min_self,min_eq_left hu']
     unfold PlaneRay.absolute rawMarkedTransport
     congr 1 <;> funext u <;> simp only [Function.comp_apply,hclip u]
-  refine ⟨σ,hσ,fun s hs=>(hσ s hs).trans (hθ s hs),fun u=>by rw [hyη],hyc,hrawc,hData.geometric_image,hyabs,A,C,hAC',?_⟩
+  refine ⟨σ,hσ,fun s hs=>(hσ s hs).trans (hθ s hs),fun u=>by rw [hyη],hyc,hrawc,hData.geometric_image,hyabs,A,C,hAC',?_,htip⟩
   intro s hs
   have key (a a' : PlaneRay) (h : a.η=a'.η) : extQ a=extQ a' ∧ extL a=extL a' := by
     obtain ⟨_,_,η⟩ := a

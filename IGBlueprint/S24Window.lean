@@ -1,6 +1,8 @@
 import IGBlueprint.S24WindowData
 import IGBlueprint.DiskWindow
 import IGBlueprint.Lib.N24_1Assembly
+import IGBlueprint.Lib.N24_2_Identify
+import IGBlueprint.Lib.N24_2_Restart
 
 set_option autoImplicit false
 noncomputable section
@@ -51,6 +53,8 @@ theorem n24_1 :
 theorem n24_2 (q b C : ℝ) (a : CircleWord) (hq : 0 < q) (ha : a.legal)
     (J : Measure DiskPair) (hJ : DiskSurvival q b C a J) :
     Recovers J Prod.snd Prod.fst ∧ J = diskK q b C a := by
-  sorry
+  have hK : DiskSurvival q b C a (diskK q b C a) :=
+    Lib.N24_1.diskSurvival_of_diskKernels hq (Classical.epsilon_spec (n21_1 q b C hq).2) ha
+  exact Lib.N24_2.identify hq ha hJ hK (Lib.N24_2.restart hq ha hJ) (Lib.N24_2.restart hq ha hK)
 
 end IGBlueprint
