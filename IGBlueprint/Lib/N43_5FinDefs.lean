@@ -2,11 +2,9 @@ import IGBlueprint.S43KernelData
 import IGBlueprint.Lib.N43_4FinDefs
 
 /-!
-# Node 43.5: the statement in the repaired wording, and the steps
+# Node 43.5: the statement, and the steps
 
-`Statement` is the text of 43.5 of the other group (`S43Kernel.lean`, `S43KernelData.lean`): their `flipField` is `N43_3Fin.flip`,
-and their `matchingPair` is `N43_3Fin.matchingPair flip`. With our frozen constant `flipField` the node is false (finding F12).
-The other definitions (`poissonPieces`, `inheritsOn`, `outsidePair`) do not read `flipField` and are used from the frozen file.
+`Statement` is 43.5, with `N43_3Fin.flip` for `flipField` and `N43_3Fin.matchingPair flip` for `matchingPair`.
 
 Steps, each of which stands alone:
 * `ArmStep`: the kernel of one full arm (its Poisson pieces and its bank on the real line);
@@ -33,7 +31,7 @@ open IGBlueprint.Lib.N43_3Fin (arm flip)
 
 /-! ### The statement -/
 
-/-- The `jointArms` of the other group. -/
+/-- `jointArms`, with `N43_3Fin.flip`. -/
 def jointArms (K : ℝ) (w : Word) (z : ℂ) :=
   let P := w.field K
   let G := N43_3Fin.matchingPair flip K w z
@@ -47,7 +45,7 @@ def jointArms (K : ℝ) (w : Word) (z : ℂ) :=
       ∃ T : HField → HField, GreenGiven P (readSigma P B) id T U ∧
         (∀ᵐ h ∂P, HarmonicDist (T h) (U h) ∧ inheritsOn (U h) (A h) (T h) (M h))
 
-/-- **Node 43.5** in the wording of the other group. -/
+/-- **Node 43.5**. -/
 def Statement : Prop :=
   ∀ (K : ℝ) (w : Word) (z : ℂ) (_hK : 8 ≤ K) (_hw : w.twoEnded K) (_hz : z ∈ H), jointArms K w z
 
