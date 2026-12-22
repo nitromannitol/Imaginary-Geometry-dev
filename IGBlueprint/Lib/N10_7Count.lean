@@ -8,7 +8,8 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal Real Classical
 
 /-! Node 10.7: the input law is a probability measure, the first walk has
-boundedly many steps, and a jump count for reduced walls. -/
+boundedly many steps, and the second walk has boundedly many steps once the
+exposed boundary data has boundedly many jumps. -/
 
 namespace IGBlueprint.Lib.N10_7
 
@@ -23,82 +24,6 @@ theorem input_wall_valid {k : ℝ} {s : Side} {e : End} {u : Wall} {r : SideRun}
 theorem input_law_isProbability {k : ℝ} (hk : ordinary k) {s : Side} {e : End} {u : Wall}
     {r : SideRun} {d : ℝ} (h : Input107 k s e u r d) : IsProbabilityMeasure r.law :=
   (IGBlueprint.Lib.N7_3.n7_3_strict r.k r.s _ (h.1.symm ▸ hk) (input_wall_valid h)).2.1
-
-/-- A walk from a valid wall stops after at most one more step than the wall has jumps. -/
-theorem upPass_length_le {k : ℝ} (hk : ordinary k) (s : Side) {v : Wall} (hv : v.valid) :
-    ∀ᵐ h ∂(passWord k s v).field k, (upPass k s v h).length ≤ v.steps.length + 1 := by
-  obtain ⟨_, hP, _, hfresh, _⟩ := IGBlueprint.Lib.N7_3.n7_3_strict k s v hk hv
-  haveI := hP
-  set P := (passWord k s v).field k with hPdef
-  have hmain : ∀ n : ℕ, ∀ᵐ h ∂P,
-      (∀ j ≤ n, CursorGeom k s v h ((upPass k s v h).cursor j)) ∧
-      (((upPass k s v h).cursor n).done = false →
-        sepSiteCount s ((upPass k s v h).cursor n).w + n ≤ v.steps.length) ∧
-      (∀ j < n, ((upPass k s v h).cursor j).done = false → ((upPass k s v h).cursor j).w.ready →
-        let a := sampleStage (k, ((upPass k s v h).cursor j).w, ((upPass k s v h).cursor j).h)
-        a.generated ∧ Continuous a.W ∧ a.W 0 = 0 ∧
-          (a.life ≠ ⊤ → ContinuousOn (a.zipChart a.life.toNNReal) (closure half) ∧
-            MapsTo (a.zipChart a.life.toNNReal) (closure half) (closure half) ∧
-            (∀ z ∈ QuantumZipper.H,
-              a.zipChart a.life.toNNReal (pt z) = pt (a.unzip a.life.toNNReal z)) ∧
-            a.zipChart a.life.toNNReal (pt 0) = pt (a.η a.life.toNNReal) ∧
-            a.zipChart a.life.toNNReal pole = pole) ∧
-          a.toDrive.frozen ((upPass k s v h).cursor j).w) := by
-    intro n
-    induction n with
-    | zero =>
-      refine Eventually.of_forall fun h => ⟨fun j hj => ?_, fun _ => ?_,
-        fun _ hj => (Nat.not_lt_zero _ hj).elim⟩
-      · rw [Nat.eq_zero_of_le_zero hj]
-        exact cursorGeom_beginPass hk s hv h
-      · rw [Nat.add_zero]
-        exact sepSiteCount_passWord_le k s v
-    | succ n ih =>
-      have hcode : ∀ᵐ h ∂P,
-          ((stepCode k s)^[n] ((idCode, passWord k s v, false, .const (pt 0)), h)).1.2.2.1 =
-            ((upPass k s v h).cursor n).done := by
-        filter_upwards [ih] with h hh
-        have hcm := stepCode_matches_cursor hk (p := upPass k s v h) rfl n hh.1 hh.2.2
-        exact hcm.2.2.1
-      have hmeas : Measurable fun h : HField =>
-          ((stepCode k s)^[n] ((idCode, passWord k s v, false, .const (pt 0)), h)).1.2.2.1 := by
-        have h0 : Measurable fun h : HField =>
-            (((idCode, passWord k s v, false, Curve.const (pt 0)), h) :
-              CodedCursor × HField) := measurable_const.prodMk measurable_id
-        have h1 := ((measurable_stepCode k s).iterate n).comp h0
-        exact (measurable_fst.comp (measurable_snd.comp
-          (measurable_snd.comp measurable_fst))).comp h1
-      have hstep := ae_step_geom_and_count (P := P) (X := Unit) (prior := fun _ => ()) hk s
-        (upPass k s v) (fun _ => rfl) (fun _ => rfl) n (hfresh.1 n)
-        (ih.mono fun _ hh => hh.1 n le_rfl) (ih.mono fun _ hh => hh.2.1)
-        (hmeas.aemeasurable.congr hcode)
-      filter_upwards [ih, hstep] with h hh hs
-      refine ⟨fun j hj => ?_, hs.2.1, fun j hj => ?_⟩
-      · rcases Nat.le_succ_iff.1 hj with hle | rfl
-        · exact hh.1 j hle
-        · exact hs.1
-      · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hlt | rfl
-        · exact hh.2.2 j hlt
-        · intro hd hr
-          have h' := hs.2.2 hd hr
-          exact ⟨h'.1, h'.2.1, h'.2.2.1, h'.2.2.2.2.2.2⟩
-  filter_upwards [hmain (v.steps.length + 1)] with h hh
-  refine Nat.sInf_le (s := {n | ((upPass k s v h).cursor n).done = true}) ?_
-  by_contra hd
-  have := hh.2.1 (Bool.eq_false_iff.2 hd)
-  omega
-
-/-- On the first walk every used step has index at most the number of jumps. -/
-theorem input_up_index {k : ℝ} (hk : ordinary k) {s : Side} {e : End} {u : Wall}
-    {r : SideRun} {d : ℝ} (h : Input107 k s e u r d) :
-    ∀ᵐ x ∂r.law, ∀ n : ℕ, r.used x (false, n) → n < u.steps.length + 1 := by
-  have hlen : (r.u.inSide r.disk).steps.length = u.steps.length := by
-    have h1 := congrArg List.length h.2.2.2.2.1
-    simpa [Wall.inSide] using h1
-  refine (upPass_length_le (h.1.symm ▸ hk : ordinary r.k) r.s (input_wall_valid h)).mono
-    fun x hx n hn => ?_
-  have h2 : n < (upPass r.k r.s (r.u.inSide r.disk) x).length := hn
-  omega
 
 /-- A reduced wall has at most as many jumps as there are points off which a
 function that agrees with it almost everywhere is locally constant. -/
@@ -159,5 +84,96 @@ theorem steps_length_le_of_ae {u : Wall} (hu : u.valid) (hd : ∀ i, u.diff i �
   have hcard := Finset.card_le_card_of_injOn (s := Finset.univ) (t := F) u.pos
     (fun i _ => hmem i) hu.1.injective.injOn
   simpa using hcard
+
+/-- A walk whose launches are fresh stops after at most one more step than its
+wall has jumps. -/
+theorem walk_length_le {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℝ} (hk : ordinary k) (s : Side)
+    {prior : Ω → X} (F : Ω → Pass) (hFk : ∀ ω, (F ω).k = k) (hFs : ∀ ω, (F ω).side = s)
+    (hfresh : Pass.fresh P k prior F) (hvalid : ∀ᵐ ω ∂P, (F ω).data.valid) :
+    ∀ᵐ ω ∂P, (F ω).length ≤ (F ω).data.steps.length + 1 := by
+  have hend : AEMeasurable (fun ω => (F ω).endHistory) P :=
+    (measurable_fst.comp measurable_snd).comp_aemeasurable hfresh.2.1
+  have hdone : ∀ n, AEMeasurable (fun ω => ((F ω).cursor n).done) P := fun n => by
+    have hm : Measurable fun e : ℕ → Curve × Word × Bool × (Sph → Sph) => (e n).2.2.1 := by
+      fun_prop
+    exact hm.comp_aemeasurable hend
+  have hmain : ∀ n : ℕ, ∀ᵐ ω ∂P,
+      (∀ j ≤ n, CursorGeom k s (F ω).data (F ω).field ((F ω).cursor j)) ∧
+      (((F ω).cursor n).done = false →
+        sepSiteCount s ((F ω).cursor n).w + n ≤ (F ω).data.steps.length) := by
+    intro n
+    induction n with
+    | zero =>
+      filter_upwards [hvalid] with ω hv
+      have h0 : (F ω).cursor 0 = Cursor.beginPass k s (F ω).data (F ω).field := by
+        simp [Pass.cursor, hFk ω, hFs ω]
+      refine ⟨fun j hj => ?_, fun _ => ?_⟩
+      · rw [Nat.eq_zero_of_le_zero hj, h0]
+        exact cursorGeom_beginPass hk s hv (F ω).field
+      · rw [Nat.add_zero, h0]
+        exact sepSiteCount_passWord_le k s (F ω).data
+    | succ n ih =>
+      have hstep := ae_step_geom_and_count (P := P) (X := X) (prior := prior) hk s F hFk hFs n
+        (hfresh.1 n) (ih.mono fun _ hh => hh.1 n le_rfl) (ih.mono fun _ hh => hh.2) (hdone n)
+      filter_upwards [ih, hstep] with ω hh hs
+      refine ⟨fun j hj => ?_, hs.2.1⟩
+      rcases Nat.le_succ_iff.1 hj with hle | rfl
+      · exact hh.1 j hle
+      · exact hs.1
+  filter_upwards [ae_all_iff.2 hmain] with ω hh
+  refine Nat.sInf_le (s := {n | ((F ω).cursor n).done = true}) ?_
+  by_contra hd
+  have := (hh ((F ω).data.steps.length + 1)).2 (Bool.eq_false_iff.2 hd)
+  omega
+
+/-- The first walk from a valid wall. -/
+theorem upPass_length_le {k : ℝ} (hk : ordinary k) (s : Side) {v : Wall} (hv : v.valid) :
+    ∀ᵐ h ∂(passWord k s v).field k, (upPass k s v h).length ≤ v.steps.length + 1 := by
+  obtain ⟨_, hP, _, hfresh, _⟩ := IGBlueprint.Lib.N7_3.n7_3_strict k s v hk hv
+  have := hP
+  exact walk_length_le hk s (upPass k s v) (fun _ => rfl) (fun _ => rfl) hfresh
+    (Eventually.of_forall fun _ => hv)
+
+/-- The second walk, in terms of the number of jumps of the remaining wall. -/
+theorem downPass_length_le {k : ℝ} (hk : ordinary k) (s : Side) {v : Wall} (hv : v.valid) :
+    ∀ᵐ h ∂(passWord k s v).field k,
+      (upPass k s v h).down.length ≤ (upPass k s v h).remaining.steps.length + 1 := by
+  obtain ⟨_, hP, hgood, _, hfresh, _⟩ := IGBlueprint.Lib.N7_3.n7_3_strict k s v hk hv
+  have := hP
+  have hvalid : ∀ᵐ h ∂(passWord k s v).field k, (upPass k s v h).down.data.valid :=
+    hgood.mono fun h hh => N7_2Algebra.Wall.valid_flip hh.1.2.2.2.2.2.2.1.1
+  refine (walk_length_le hk s.opp (fun h => (upPass k s v h).down) (fun _ => rfl)
+    (fun _ => rfl) hfresh hvalid).mono fun h hh => ?_
+  have hlen : (upPass k s v h).down.data.steps.length =
+      (upPass k s v h).remaining.steps.length := by
+    simp [Pass.down, Wall.flip, Wall.change, Wall.reverse]
+  omega
+
+/-- The second walk, given a bound on where the exposed boundary data can jump. -/
+theorem downPass_length_le_of_exposed {k : ℝ} (hk : ordinary k) (s : Side) {v : Wall}
+    (hv : v.valid) (N : ℕ)
+    (hF : ∀ᵐ h ∂(passWord k s v).field k, ∃ F : Finset ℝ, F.card ≤ N ∧
+      ∀ r > 0, r ∉ F → ∀ᶠ a in 𝓝 r,
+        (upPass k s v h).exposed a = (upPass k s v h).exposed r) :
+    ∀ᵐ h ∂(passWord k s v).field k, (upPass k s v h).down.length ≤ N + 1 := by
+  obtain ⟨_, _, hgood, _⟩ := IGBlueprint.Lib.N7_3.n7_3_strict k s v hk hv
+  filter_upwards [hgood, downPass_length_le hk s hv, hF] with h hg hl hF
+  obtain ⟨F, hcard, hconst⟩ := hF
+  have hdesc := hg.1.2.2.2.2.2.2.1
+  have := steps_length_le_of_ae hdesc.1 hdesc.2.1 hdesc.2.2 F hconst
+  omega
+
+/-- On the first walk every used step has index at most the number of jumps. -/
+theorem input_up_index {k : ℝ} (hk : ordinary k) {s : Side} {e : End} {u : Wall}
+    {r : SideRun} {d : ℝ} (h : Input107 k s e u r d) :
+    ∀ᵐ x ∂r.law, ∀ n : ℕ, r.used x (false, n) → n < u.steps.length + 1 := by
+  have hlen : (r.u.inSide r.disk).steps.length = u.steps.length := by
+    have h1 := congrArg List.length h.2.2.2.2.1
+    simpa [Wall.inSide] using h1
+  refine (upPass_length_le (h.1.symm ▸ hk : ordinary r.k) r.s (input_wall_valid h)).mono
+    fun x hx n hn => ?_
+  have h2 : n < (upPass r.k r.s (r.u.inSide r.disk) x).length := hn
+  omega
 
 end IGBlueprint.Lib.N10_7
