@@ -1,11 +1,8 @@
-import IGBlueprint.S24WindowData
+import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.Lib.N21_1PairCoincidence
 import IGBlueprint.Lib.N21_1PairCode
 import IGBlueprint.Lib.N21_1DiskCovariance
-import IGBlueprint.Lib.N24_5J
 import IGBlueprint.Lib.N23_1SmallCaps
-import IGBlueprint.Lib.N23_1AccessAtCut
-import IGBlueprint.Lib.N37_3Uniq
 import IGBlueprint.Lib.N22_1FiberUniqueRead
 import Mathlib.Analysis.Complex.Schwarz
 import IGBlueprint.Lib.N21_1PairCodeAtom

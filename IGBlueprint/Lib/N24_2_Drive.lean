@@ -1,11 +1,10 @@
-import IGBlueprint.S24WindowData
+import IGBlueprint.Lib.N24_5J
+import IGBlueprint.Lib.N24_2_Prefix
+import IGBlueprint.Lib.N24_1Assembly
 import IGBlueprint.Lib.N21_1PairCoincidence
 import IGBlueprint.Lib.N21_1PairCode
 import IGBlueprint.Lib.N21_1DiskCovariance
-import IGBlueprint.Lib.N24_5J
 import IGBlueprint.Lib.N23_1SmallCaps
-import IGBlueprint.Lib.N23_1AccessAtCut
-import IGBlueprint.Lib.N37_3Uniq
 import IGBlueprint.Lib.N22_1FiberUniqueRead
 import Mathlib.Analysis.Complex.Schwarz
 import IGBlueprint.Lib.N21_1PairCodeAtom
@@ -44,7 +43,7 @@ theorem drive {W V : Angle} (hc : Continuous W) (hd : Continuous V)
       rw [← hzdef, h, radialInv_zero (hWc T)]
     have h2 := (hs T le_rfl).2.2.1.injOn h2D h0D h1
     norm_num at h2
-  have hzV := (N24_5.radialMap_eq_of_inv (hs T le_rfl) (ht T le_rfl) (he T le_rfl) hz).1
+  have hzV := (N24_2.Prefix.radialMap_eq_of_inv (hs T le_rfl) (ht T le_rfl) (he T le_rfl) hz).1
   set y := Classical.epsilon (DiskSol W T z) with hydef
   set y' := Classical.epsilon (DiskSol V T z) with hy'def
   have hy : DiskSol W T z y := Classical.epsilon_spec hz
@@ -58,7 +57,7 @@ theorem drive {W V : Angle} (hc : Continuous W) (hd : Continuous V)
       rw [N21_3.radialMap_eq_of_le hy huT, hcoe]
     have h2 : radialMap V u.toNNReal z = y' u := by
       rw [N21_3.radialMap_eq_of_le hy' huT, hcoe]
-    have h3 := (N24_5.radialMap_eq_of_inv (hs _ huT) (ht _ huT) (he _ huT) hzu).2
+    have h3 := (N24_2.Prefix.radialMap_eq_of_inv (hs _ huT) (ht _ huT) (he _ huT) hzu).2
     refine ⟨by rw [← h1, ← h2, h3], fun h4 => hz0 ?_⟩
     have h5 := (hs _ huT).2.2.2.1.2 hzu
     rw [h1, h4, radialInv_zero (hWc _)] at h5
@@ -73,14 +72,14 @@ theorem drive {W V : Angle} (hc : Continuous W) (hd : Continuous V)
     have h' := mul_left_cancel₀ hne h
     have hlt : ‖y u‖ < 1 := mem_ball_zero_iff.1 (hy.2.1 hu)
     have hb : ∀ a : ℝ, y u * cis a ≠ 1 := fun a =>
-      N24_5.ne_one_of_mem_D (by rwa [norm_mul, norm_cis, mul_one])
-    exact mul_left_cancel₀ hne (N24_5.radQ_inj (hb _) (hb _) h')
+      N24_2.Prefix.ne_one_of_mem_D (by rwa [norm_mul, norm_cis, mul_one])
+    exact mul_left_cancel₀ hne (N24_2.Prefix.radQ_inj (hb _) (hb _) h')
   set f : ℝ → ℝ := fun r => -W (min T r.toNNReal) with hf
   set g : ℝ → ℝ := fun r => -V (min T r.toNNReal) with hg
   have hfc : Continuous f := (hc.comp (continuous_const.min continuous_real_toNNReal)).neg
   have hgc : Continuous g := (hd.comp (continuous_const.min continuous_real_toNNReal)).neg
   have hfg : f = g := by
-    refine N24_5.eq_of_cis_comp hfc hgc (fun r => ?_) ?_
+    refine N24_2.Prefix.eq_of_cis_comp hfc hgc (fun r => ?_) ?_
     · have hm : ((min T r.toNNReal : ℝ≥0) : ℝ) ∈ Icc (0:ℝ) T :=
         ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_left _ _)⟩
       have h := hcis _ hm
