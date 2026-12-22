@@ -15,7 +15,7 @@ set_option maxHeartbeats 1000000 in
 /-- The pass values of the walls with a small bottom step tend to the value of the wall which
 opens at the bottom. -/
 theorem first_limit {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : w.bottom < 0)
-    (hne : w.steps ≠ []) {a : ℕ → ℝ} (ha : ∀ n, 0 < a n ∧ ∀ i, a n < w.pos i)
+    {a : ℕ → ℝ} (ha : ∀ n, 0 < a n ∧ ∀ i, a n < w.pos i)
     (ha0 : Tendsto a atTop (𝓝 0)) (g : ℕ → Curve → ℝ) (f : Curve → ℝ) (hf : Measurable f)
     (hg : ∀ n, Measurable (g n)) {C : ℝ} (hC : 0 ≤ C) (hfb : ∀ x, |f x| ≤ C)
     (hgb : ∀ n x, |g n x| ≤ C)
@@ -120,13 +120,22 @@ theorem first_limit {k : ℝ} (hk : ordinary k) {w : Wall} (hw : w.valid) (hb : 
         · exact Eventually.of_forall fun _ h => absurd h hij
     obtain ⟨M, hM⟩ := eventually_atTop.1 hgap
     have hsh : Tendsto (fun m => nn (m + M)) atTop atTop := hnt.comp (tendsto_add_atTop_nat M)
-    have hlim := first_seq hk hw hb hne (a := fun m => a (nn (m + M))) (fun m => ha _)
-      (ha0.comp hsh) (c := fun m => cc (m + M)) (ε := fun m => ε (m + M)) (fun m => hε _)
-      (hε0.comp (tendsto_add_atTop_nat M)) (fun m => hM (m + M) (Nat.le_add_left _ _))
-      (fun m => (hcc _).1) (fun m => (hcc _).2.1) (fun m => (hcc _).2.2.1.1)
-      (fun m => (hcc _).2.2.1.2) (fun m => (hcc _).2.2.2.1) (fun m => (hcc _).2.2.2.2)
-      (fun m => g (nn (m + M))) f hf (fun m => hg _) hC hfb (fun m x => hgb _ x)
-      (endLimit_sub Hend hsh)
+    have hlim : Tendsto (fun m => F (nn (m + M)) (cc (m + M))) atTop (𝓝 L) := by
+      by_cases hne : w.steps = []
+      · exact first_ray hk hw hb hne (a := fun m => a (nn (m + M))) (fun m => ha _)
+          (c := fun m => cc (m + M)) (ε := fun m => ε (m + M)) (fun m => hε _)
+          (hε0.comp (tendsto_add_atTop_nat M))
+          (fun m => (hcc _).1) (fun m => (hcc _).2.1) (fun m => (hcc _).2.2.1.1)
+          (fun m => (hcc _).2.2.1.2) (fun m => (hcc _).2.2.2.1) (fun m => (hcc _).2.2.2.2)
+          (fun m => g (nn (m + M))) f hf (fun m => hg _) hC hfb (fun m x => hgb _ x)
+          (endLimit_sub Hend hsh)
+      exact first_seq hk hw hb hne (a := fun m => a (nn (m + M))) (fun m => ha _)
+        (ha0.comp hsh) (c := fun m => cc (m + M)) (ε := fun m => ε (m + M)) (fun m => hε _)
+        (hε0.comp (tendsto_add_atTop_nat M)) (fun m => hM (m + M) (Nat.le_add_left _ _))
+        (fun m => (hcc _).1) (fun m => (hcc _).2.1) (fun m => (hcc _).2.2.1.1)
+        (fun m => (hcc _).2.2.1.2) (fun m => (hcc _).2.2.2.1) (fun m => (hcc _).2.2.2.2)
+        (fun m => g (nn (m + M))) f hf (fun m => hg _) hC hfb (fun m x => hgb _ x)
+        (endLimit_sub Hend hsh)
     have h3 : ∀ᶠ m in atTop, |F (nn (m + M)) (cc (m + M)) - L| < δ := by
       have h := Metric.tendsto_nhds.1 hlim δ hδ
       simpa only [Real.dist_eq] using h
