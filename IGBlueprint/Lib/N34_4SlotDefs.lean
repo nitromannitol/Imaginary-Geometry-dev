@@ -21,6 +21,50 @@ namespace IGBlueprint.Lib.N34_4
 
 open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N27_4
 
+/-- A visible passage which determines its lifted arguments: continuous and injective before its
+end, inside the half plane after its start, with real start. -/
+def Tame44 (a : Passage) : Prop :=
+  ContinuousOn a.pos (Ico 0 1) ∧ InjOn a.pos (Ico 0 1) ∧ MapsTo a.pos (Ioo 0 1) IGBlueprint.H ∧
+    (a.pos 0).im = 0
+
+/-- The boundary passage of a simple curve from a real point through the half plane is tame. -/
+theorem tame44_boundaryPassage (k θ : ℝ) {c : Curve} {x : ℝ} (hs : c.Simple)
+    (h0 : c.start = realPt x) (hm : MapsTo c.run (Ioc 0 1) half) :
+    Tame44 (boundaryPassage k θ c) := by
+  have h0' : c.run 0 = pt (x : ℂ) := h0
+  have hfin : ∀ u ∈ Ico (0 : ℝ) 1, ∃ z : ℂ, c.run u = pt z := by
+    intro u hu
+    rcases hu.1.eq_or_lt with h | h
+    · exact ⟨x, h ▸ h0'⟩
+    · obtain ⟨z, -, hz⟩ := hm ⟨h, hu.2.le⟩
+      exact ⟨z, hz.symm⟩
+  have hpos : (boundaryPassage k θ c).pos = value ∘ c.run := rfl
+  unfold Tame44
+  rw [hpos]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro u hu
+    obtain ⟨z, hz⟩ := hfin u hu
+    have h1 : ContinuousAt value (c.run u) := by
+      rw [hz]
+      exact N1_1.continuousAt_value z
+    exact h1.comp_continuousWithinAt (N17_2Window.continuous_run c).continuousWithinAt
+  · intro u hu v hv huv
+    obtain ⟨z, hz⟩ := hfin u hu
+    obtain ⟨z', hz'⟩ := hfin v hv
+    have h1 : z = z' := by
+      have h2 : value (c.run u) = value (c.run v) := huv
+      rw [hz, hz'] at h2
+      exact h2
+    exact hs ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ (by rw [hz, hz', h1])
+  · intro u hu
+    obtain ⟨z, hzH, hz⟩ := hm ⟨hu.1, hu.2.le⟩
+    show value (c.run u) ∈ IGBlueprint.H
+    rw [← hz]
+    exact hzH
+  · show (value (c.run 0)).im = 0
+    rw [h0']
+    exact Complex.ofReal_im x
+
 /-- `slot44` for given disks `M`, `P` and policy index `i`. -/
 def slot44At (F : Policy44) (C : GateChart) (e : Side) (M P : Set ℂ) (i : ℕ) (a b : Passage)
     (s t u v r : ℝ) (R : RecordCap) : Prop :=
@@ -61,6 +105,7 @@ def ext44 (M : Set ℂ) (φ : C(M, ℂ)) : ℂ → ℂ := fun z => if h : z ∈ 
 visible passages `a`, `b` and the visible field `w`; `o` is the segment and the field. -/
 def vrel44 (F : Policy44) (φ : ℂ → ℂ) (e : Side) (k β : ℝ) (W : Window) (M P : Set ℂ) (i : ℕ)
     (uq q : ℝ) (a b : Passage) (w : Fld W) (o : Curve × Fld (hCap 2)) : Prop :=
+  Tame44 a ∧ Tame44 b ∧
   ∃ (R : RecordCap) (f : ℂ → ℂ),
     let K := φ '' (M ∩ (a.pos '' Icc 0 uq ∪ b.pos '' Icc 0 R.incoming))
     R.valid e a b ∧ R.old ≤ uq ∧ q < R.incoming ∧
@@ -81,7 +126,7 @@ observed arc. -/
 def clear44 {δ_col : ℝ} (k : ℝ) (e : Side) (g : GatePair) (p : CorridorNestSpec g δ_col)
     (Ψ : Fld p.obsWin → Curve × Curve) (f₀ : HField → ℂ → ℂ) (a₀ : HField → ℂ → ℝ)
     (M : Set ℂ) : Set HField :=
-  {h | ∀ t : ℝ≥0, (refReceiver k e g h).η t ∈ f₀ h '' interior M →
+  {h | M ⊆ points p.obsWin ∧ ∀ t : ℝ≥0, (refReceiver k e g h).η t ∈ f₀ h '' interior M →
     (refReceiver k e g h).η t ∈ f₀ h '' ((boundaryPassage k g.α
       (Ψ (refVisible k e g p f₀ a₀ h)).1).pos '' Icc 0 1)}
 
