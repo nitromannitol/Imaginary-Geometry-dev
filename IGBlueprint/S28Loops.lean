@@ -1,4 +1,5 @@
 import IGBlueprint.S23
+import IGBlueprint.Lib.N28_1_Assembly
 
 set_option autoImplicit false
 noncomputable section
@@ -62,6 +63,6 @@ theorem n28_1 (p : Seed) (hp : p.good) (hk : p.q < 4) (hc : p.ρ < avoid p.q) :
       (∀ᵐ a ∂p.rayLaw, (∃ u, a.closes u (τ a)) → a.coversFuture (τ a)) ∧
       ∀ t, Known p.rayLaw (observed (fun a : PlaneRay => a.past t))
         {a | τ a ≤ t ∧ ¬ InjOn a.η (Icc (τ a) t)} := by
-  sorry
+  exact Lib.N28_1Assembly.n28_1_strict p hp hk hc
 
 end IGBlueprint
