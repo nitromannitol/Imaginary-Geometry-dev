@@ -1,6 +1,7 @@
 import IGBlueprint.S27ArrivalData
 import IGBlueprint.Arrivals
 import IGBlueprint.Capacity
+import IGBlueprint.Lib.N27_1Final
 
 set_option autoImplicit false
 noncomputable section
@@ -14,7 +15,7 @@ the -λ wall. The selected sequence need not fill a cone. -/
 theorem n27_1 (k : ℝ) (hk : flowing k) :
     (∀ (e : Side) (J : Set ℝ), IsOpen J → 0 ∈ J → WallTrial k e J) ∧
     ShrinkingTrials k := by
-  sorry
+  exact Lib.N27_1.Q025.n27_1_strict k hk
 
 /-- 27.3. Order the samples as receiver, incoming. At a first
 contact both visits must be fresh. Persistence is stated at every
