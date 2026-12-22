@@ -153,4 +153,34 @@ def refG (k : ℝ) (N : Nest) : Fld N.middle.inside → Curve :=
 def shoreJ (k : ℝ) (g : GatePair) (W : Window) (p : BankCode × HField) : Fld W :=
   restrictField W (chartField (keyDec k g p.1) p.2)
 
+/-! Names shared by the pieces of `shoreList`. -/
+
+/-- Survival of the receiver stage beyond the capacity. -/
+def Alive (k : ℝ) (g : GatePair) (q : ℝ≥0) (h : HField) : Prop :=
+  (q : ℝ≥0∞) < (recStage k g h).life
+
+/-- The curve of the incoming line in the chart. -/
+def chartCurve (k : ℝ) (g : GatePair) (K : ShoreKey k g) (h : HField) : Curve :=
+  graphPath k (chartWord K) (chartField K h)
+
+/-- A nest on which the chart word looks like the bare word. -/
+def ChartNest (k : ℝ) (g : GatePair) (K : ShoreKey k g) (M : Nest) : Prop :=
+  (chartLaunch K).valid M ∧
+    (N4_6.idLaunch Word.bare).matchesOn M k (chartLaunch K)
+
+def PlainNest (k : ℝ) (w : Word) (N : Nest) : Prop :=
+  (N4_6.idLaunch w).valid N ∧ (N4_6.idLaunch Word.bare).matchesOn N k (N4_6.idLaunch w)
+
+/-- The word of the incoming line in the original field. -/
+abbrev incWord (k : ℝ) (g : GatePair) : Word := g.steps.word k g.y g.β
+
+/-- The incoming line in its own coordinate. -/
+def incCurve (k : ℝ) (g : GatePair) (h : HField) : Curve :=
+  graphPath k (incWord k g) (startField k g.y g.β h)
+
+/-- The chart inverts the stage maps on the middle cap. -/
+def Inverts (k : ℝ) (g : GatePair) (a : Stage) (K : ShoreKey k g) (M : Nest) : Prop :=
+  ∀ z ∈ points M.middle.inside,
+    a.unzip (keyTime K) (chartExt K z + (keyShift K : ℂ)) = z + ((g.y - g.x : ℝ) : ℂ)
+
 end IGBlueprint.Lib.N27_3
