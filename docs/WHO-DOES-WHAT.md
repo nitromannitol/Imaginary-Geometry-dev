@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 17:38 US Eastern, by group L.
+Last change: 2026-12-22, 17:44 US Eastern, by group L.
 
 ## Rules
 
@@ -73,7 +73,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 61.3 | since 17:05; truth test and steps; 35.3, 47.2, 50.2, 51.1, 58.1, 61.2 as hypotheses |
 | 63.3 | since 17:10; truth test and steps; 49.5, 50.2, 62.6, 62.8, 63.1 as hypotheses |
 | 63.7 | since 17:16; truth test and steps; 49.2, 57.1, 57.2, 63.1, 63.3, 63.6 as hypotheses |
-| 64.3 | since 17:18; truth test and steps; 49.2, 51.1, 60.1, 63.7 as hypotheses |
+| 64.3 | finished in Lean except for its inputs: it follows from 35.3, 60.1 (so 47.2) and the root clause of 57.2; 49.2, 51.1 and 63.7 are not needed; true as written |
 | 48.4 | finished in Lean except for its inputs: it follows from 34.3, 34.4 and one clause of 48.3 (the projection to the pole); true as written |
 | 64.4 | since 17:26; truth test and steps; the open inputs as hypotheses |
 | 64.2 | since 17:27; truth test and steps; the open inputs as hypotheses |
@@ -83,6 +83,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 11.3 | the corrected form is proved on `main` in `Lib/N11_3Fin.lean` (`n11_3_corrected`, modulo named theorems); the change of the statement is with group A, see the issue |
 | 64.1 | finished in Lean except for its input: it follows from 35.3 alone; true as written |
 | 64.5 | since 17:31; truth test and steps; the open inputs as hypotheses |
+| 64.6 | since 17:46; truth test and steps; the open inputs as hypotheses |
 | 65.2 | since 17:31; truth test and steps; the open inputs as hypotheses |
 | 60.4 | finished in Lean except for its inputs: it follows from 47.2 and 59.1; true as written |
 
