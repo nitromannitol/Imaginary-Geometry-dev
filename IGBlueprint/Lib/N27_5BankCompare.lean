@@ -210,8 +210,8 @@ theorem compare_banks {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y] (O : 
   set ψ : ℝ → ℝ := bumpIn (Ioo (1/2) 1) with hψ
   have hsub : tsupport ψ ⊆ Ioo (-1) 1 :=
     hbump.2.2.1.trans (Ioo_subset_Ioo (by norm_num) le_rfl)
-  have h1 := ht ψ hbump.1 hbump.2.1 hsub
-  have h2 := ht' ψ hbump.1 hbump.2.1 hsub
+  have h1 := ht
+  have h2 := ht'
   rw [← hread] at h2
   have h3 := h2.sub h1
   have hev : ∀ᶠ n' in atTop,
