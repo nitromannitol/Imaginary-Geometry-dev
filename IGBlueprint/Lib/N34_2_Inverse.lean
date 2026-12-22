@@ -179,7 +179,7 @@ private theorem invert_invert_eq (x : Sph) : invert (invert x) = x := by
       change invert (invert (pt w)) = pt w
       rw [h1, h2]
 
-private theorem disk_chart (e : Inward) (s : ℝ) (h : normalizedDisk (e.U s) s (e.f s)) :
+theorem disk_chart (e : Inward) (s : ℝ) (h : normalizedDisk (e.U s) s (e.f s)) :
     (∀ y ∈ ball (0:ℂ) 1, e.f s (pt y) = pt (localCoord (e.f s) y)) ∧
       DifferentiableOn ℂ (localCoord (e.f s)) (ball 0 1) ∧
       InjOn (localCoord (e.f s)) (ball 0 1) ∧ localCoord (e.f s) 0 = 0 ∧
