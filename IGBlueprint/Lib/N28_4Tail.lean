@@ -158,14 +158,17 @@ theorem exists_tail_clock {a b : Passage} (ha : Tame a) (hb : Tame b) {s t : ℝ
   rw [h4] at h3
   exact absurd hy1 (not_lt.2 h3)
 
-/-- **A common tail** of the two compactified paths. -/
-theorem sameTail_of_long {a b : Passage} (ha : Tame a) (hb : Tame b) {g h : ℝ → Sph}
+/-- A clock change between two tame passages gives a pair of the common tail. -/
+theorem tail_pair_of_clock {a b : Passage} (ha : Tame a) {g h : ℝ → Sph}
     (hg : ContinuousOn g I) (hh : ContinuousOn h I)
     (hga : ∀ u, g (sig u) = pt (a.pos u)) (hhb : ∀ u, h (sig u) = pt (b.pos u))
-    (hg1 : g 1 = pole) (hh1 : h 1 = pole) {s t : ℝ}
-    (hlong : ∀ T, ∃ u v, T ≤ u ∧ Match a b s t u v) :
-    (Curve.ofFun g).sameTail (Curve.ofFun h) := by
-  obtain ⟨ψ, hm, hc, hs, he, htop⟩ := exists_tail_clock ha hb hlong
+    (hg1 : g 1 = pole) (hh1 : h 1 = pole) {s t : ℝ} {ψ : ℝ → ℝ} (hm : StrictMonoOn ψ (Ici s))
+    (hc : ContinuousOn ψ (Ici s)) (hs : ψ s = t) (he : EqOn (b.pos ∘ ψ) a.pos (Ici s))
+    (htop : Tendsto ψ atTop atTop) {φ χ : I ≃o I}
+    (hφ : ∀ u : I, (Curve.ofFun g).run u = g (φ u))
+    (hχ : ∀ u : I, (Curve.ofFun h).run u = h (χ u)) {r q : I}
+    (hφr : (φ r : ℝ) = sig s) (hχq : (χ q : ℝ) = sig t) :
+    ((r : ℝ), (q : ℝ)) ∈ (Curve.ofFun g).tailPairs (Curve.ofFun h) := by
   set α := sig s with hα
   set β := sig t with hβ
   have hα0 : 0 < α := sig_pos s
@@ -285,12 +288,6 @@ theorem sameTail_of_long {a b : Passage} (ha : Tame a) (hb : Tame b) {g h : ℝ 
       rw [hρ1]
       simp only [mul_one, add_sub_cancel]
       rw [hg1, hh1]
-  obtain ⟨φ, hφ⟩ := run_param_of_noPause hg (noPause_of_sig ha hga)
-  obtain ⟨χ, hχ⟩ := run_param_of_noPause hh (noPause_of_sig hb hhb)
-  set r : I := φ.symm ⟨α, hα0.le, hα1.le⟩ with hr
-  set q : I := χ.symm ⟨β, hβ0.le, hβ1.le⟩ with hq
-  have hφr : (φ r : ℝ) = α := by rw [hr, φ.apply_symm_apply]
-  have hχq : (χ q : ℝ) = β := by rw [hq, χ.apply_symm_apply]
   have hinner : ∀ (e : I ≃o I) (x : I) (w : ℝ), (e x : ℝ) = w → 0 < w → w < 1 →
       (x : ℝ) ∈ Ioo (0 : ℝ) 1 := by
     intro e x w hx h0 h1
@@ -307,7 +304,8 @@ theorem sameTail_of_long {a b : Passage} (ha : Tame a) (hb : Tame b) {g h : ℝ 
       exact e.lt_iff_lt.1 this
   have hrI := hinner φ r α hφr hα0 hα1
   have hqI := hinner χ q β hχq hβ0 hβ1
-  refine ⟨r, hrI, q, hqI, ?_⟩
+  refine ⟨hrI, hqI, ?_⟩
+  show (Curve.ofFun g).part r 1 = (Curve.ofFun h).part q 1
   have h1 : (Curve.ofFun g).part r 1 = Curve.ofFun (fun x => g (α + (1 - α) * x)) := by
     have := N27_5.part_ofFun_param hg hφ (r := r) (s := 1) hrI.2
     have htop1 : (φ 1 : ℝ) = 1 := congrArg Subtype.val φ.map_top
@@ -325,5 +323,21 @@ theorem sameTail_of_long {a b : Passage} (ha : Tame a) (hb : Tame b) {g h : ℝ 
     hh.comp (continuous_const.add (continuous_const.mul continuous_id)).continuousOn haff
   rw [← StrongMarkov.ofFun_comp' hF hmap hρc hsm.monotoneOn h00 hρ1]
   exact N1_2.ofFun_congr fun x hx => (hkey x hx).symm
+
+theorem sameTail_of_long {a b : Passage} (ha : Tame a) (hb : Tame b) {g h : ℝ → Sph}
+    (hg : ContinuousOn g I) (hh : ContinuousOn h I)
+    (hga : ∀ u, g (sig u) = pt (a.pos u)) (hhb : ∀ u, h (sig u) = pt (b.pos u))
+    (hg1 : g 1 = pole) (hh1 : h 1 = pole) {s t : ℝ}
+    (hlong : ∀ T, ∃ u v, T ≤ u ∧ Match a b s t u v) :
+    (Curve.ofFun g).sameTail (Curve.ofFun h) := by
+  obtain ⟨ψ, hm, hc, hs, he, htop⟩ := exists_tail_clock ha hb hlong
+  obtain ⟨φ, hφ⟩ := run_param_of_noPause hg (noPause_of_sig ha hga)
+  obtain ⟨χ, hχ⟩ := run_param_of_noPause hh (noPause_of_sig hb hhb)
+  set r : I := φ.symm ⟨sig s, (sig_pos s).le, (sig_lt_one s).le⟩ with hr
+  set q : I := χ.symm ⟨sig t, (sig_pos t).le, (sig_lt_one t).le⟩ with hq
+  have hφr : (φ r : ℝ) = sig s := by rw [hr, φ.apply_symm_apply]
+  have hχq : (χ q : ℝ) = sig t := by rw [hq, χ.apply_symm_apply]
+  have h := tail_pair_of_clock ha hg hh hga hhb hg1 hh1 hm hc hs he htop hφ hχ hφr hχq
+  exact ⟨(r : ℝ), h.1, (q : ℝ), h.2.1, h.2.2⟩
 
 end IGBlueprint.Lib.N28_4
