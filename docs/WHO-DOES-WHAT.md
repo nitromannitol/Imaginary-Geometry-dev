@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 15:08 US Eastern, by group L.
+Last change: 2026-12-22, 15:10 US Eastern, by group L.
 
 ## Rules
 
@@ -71,6 +71,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 37.4 | since 15:07: proof from the corrected form of 37.2, no open input expected |
 | 51.2 | since 15:07: truth test and reduction to steps, with 43.4 and 51.1 as hypotheses |
 | 48.2 | since 15:09: truth test and reduction to steps, with 34.4, 43.4, 43.5 and 48.1 as hypotheses |
+| 57.1 | since 15:14: truth test and reduction to steps, with 35.3, 42.2 and 49.2 as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
