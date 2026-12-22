@@ -42,7 +42,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 19.3 | in work; 19.1 is proved in the repaired form of group A |
 | 10.9, 18.1, 31.8 | partly done, continued from the late afternoon of 22 December |
 | 11.1 | in the repaired form of 22 December; reduced to nine pieces, three of them proved; continued from the late afternoon |
-| 30.4, 30.5 | in work; 30.4 lacks one step, of whose five parts two are proved; 30.5 lacks three steps |
+| 30.4, 30.5 | in work; 30.4 lacks four small facts; 30.5 lacks two steps |
 | 31.2 | proved from 30.5, which is its only open input |
 | 32.2, 32.3 | in work; 32.1 is proved |
 | 33.1 | in work; needs 19.3, which needs 19.1 |
