@@ -85,6 +85,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 77.2 | since 18:20; a corrected statement and its proof; we write the exact text on the issue |
 | 63.5 | since 18:25; truth test and steps; the open inputs as hypotheses |
 | 64.7 | since 18:34; truth test and steps; the open inputs as hypotheses |
+| 64.8 | since 18:37; truth test and steps; the open inputs as hypotheses |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
