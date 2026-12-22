@@ -20,7 +20,7 @@ open IGBlueprint IGBlueprint.Lib IGBlueprint.Lib.N27_3 IGBlueprint.Lib.N27_4
 and a fixed chart avoids every set which is null for the local reference. -/
 def Null44 : Prop :=
   ∀ {k δ_col : ℝ} {e : Side} {g : GatePair} (hk : flowing k)
-    (hg : g.ordered k e) {F : Policy44} (hf : Borel44 F)
+    (hg : g.ordered k e) {F : Policy44} (hf : Borel44 F) (hFc : Cont44 F)
     {p : CorridorNestSpec g δ_col} {Ψ : Fld p.obsWin → Curve × Curve}
     {t_L t_R : ℚ} {E : Set HField} {f₀ : HField → ℂ → ℂ} {a₀ : HField → ℂ → ℝ}
     {uL_of uR_of : HField → ℝ}
@@ -336,7 +336,7 @@ theorem side_test44 (null44 : Null44) {k : ℝ} (hk : flowing k) {G : Readers44}
       have hpair : Measurable fun w : Fld p.obsWin => (Φ c.1 x, w) :=
         measurable_const.prodMk measurable_id
       have hBm : MeasurableSet B := (hpair (hok p c)).inter (((hobs p c).comp hpair) hS)
-      have hnull := null44 hk hg hf (I p) c.1.2 c.2.1.2 c.2.2.1 c.2.2.2.1 c.2.2.2.2 (Φ c.1 x)
+      have hnull := null44 hk hg hf hFc (I p) c.1.2 c.2.1.2 c.2.2.1 c.2.2.2.1 c.2.2.2.2 (Φ c.1 x)
         hS hS0
       have hν : ((refLaw k e g (E p)).restrict
           (clear44 k e g p (Ψ p) (f₀ p) (a₀ p) c.1.1)).map (vis p) B = 0 := by
