@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 15:38 US Eastern, by group L.
+Last change: 2026-12-22, 15:39 US Eastern, by group L.
 
 ## Rules
 
@@ -68,7 +68,7 @@ this is a claim, not a merged proof. The transfer has started.
 | 11.3 | not true as written in its departures half: see the issue; the arrivals half and the corrected departures half are proved in Lean |
 | 56.9 | finished in Lean except for its inputs: it follows from 51.3, 67.1 and a part of 66.3 (the last two are missing in the list of inputs); true as written |
 | 62.8 | since 15:02; true as written; it follows in Lean from six steps, all in work; 59.1 is not needed, and it uses your theorem on common charts from 62.4 |
-| 47.2 | in work since 13:51; it follows in Lean from 35.3, 42.2 and 17 steps; 14 of them are proved, the other three are in work |
+| 47.2 | in work since 13:51; it follows in Lean from 35.3, 42.2 and 17 steps; 15 of them are proved, the other two are in work |
 | 47.3 | not true as written when a continuation is a single point: see the issue; the corrected form is in work |
 | 46.2 | since 15:05; not true as written (it is on your list of statements to repair); we prove the form in which the remainder is read up to null sets; 43.5 is not needed |
 
