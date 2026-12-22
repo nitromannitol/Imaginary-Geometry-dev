@@ -5,6 +5,7 @@ import IGBlueprint.Lib.N28_2RowsTypical
 import IGBlueprint.Lib.N28_2BaseClear
 import IGBlueprint.Lib.N28_2HeightOfBase
 import IGBlueprint.Lib.N34_4TestDefs
+import IGBlueprint.Lib.N34_4ContDefs
 
 /-! Node 28.2: the contact step from the physical tests and the physical atlas of node 34.4, the
 reading of the marked strand under one fixed policy, and the push forward of a small helper cap. -/
@@ -21,10 +22,10 @@ open IGBlueprint.Lib.N27_5 (Lab Draw diskLaw0)
 
 theorem contact_step_of {p : Seed} (hp : p.good) (hk : p.q < 4) (hc : p.ρ < avoid p.q)
     {F : Frame} (hv : F.valid p) {τ : PlaneRay → ℝ} (hτ : RecordStop p.rayLaw PlaneRay.past τ)
-    (htests : ∀ {G : Readers44}, Right44 p.q G → ∀ {D : Policy44}, Borel44 D →
+    (htests : ∀ {G : Readers44}, Right44 p.q G → ∀ {D : Policy44}, Borel44 D → Cont44 D →
       ChartTypical p.q (gateRead44 p.q D G))
-    (hatlas : ∃ D, Atlas44 p.q D)
-    (hmarked : ∀ {D : Policy44}, Borel44 D → ∀ {G : Readers44}, Right44 p.q G →
+    (hatlas : ∃ D, Atlas44 p.q D ∧ Cont44 D)
+    (hmarked : ∀ {D : Policy44}, Borel44 D → Cont44 D → ∀ {G : Readers44}, Right44 p.q G →
       ∀ᵐ x ∂entrance p, ∀ i : ℤ, (x.1.addIndex i).aligned p x.2.rep →
         let t := τ x.1
         let A := strand p x i (F.m 0)
@@ -51,17 +52,17 @@ theorem contact_step_of {p : Seed} (hp : p.good) (hk : p.q < 4) (hc : p.ρ < avo
     F.Works p fun x _ y => F.Contact p x y (τ x.1) := by
   have hf : flowing p.q := ⟨hp.1, hk⟩
   -- one policy and one reader, before every null set
-  obtain ⟨D, hDb, hDc⟩ := hatlas
+  obtain ⟨D, ⟨hDb, hDc⟩, hDk⟩ := hatlas
   obtain ⟨G, hG⟩ := choose44 hf
   obtain ⟨W, hW, hbase⟩ := base_clear hp hk hc hv hτ
-  have hpk := helper_packets hf hv hW (chartTypical_inter (htests hG hDb) hDc)
+  have hpk := helper_packets hf hv hW (chartTypical_inter (htests hG hDb hDk) hDc)
   have hQ : IsMarkovKernel F.Q := hv.2.2.2.2.2.2.2.1
   have : IsProbabilityMeasure (diskLaw0 F.V) :=
     N25_2.isProbabilityMeasure_gffLaw (N27_5.disk_facts hv.1).2.1 (m := fun _ => 0)
       locallyIntegrableOn_zero
   have hall := hpk.and (regular_rows hv)
   have hall' := Measure.ae_ae_of_ae_compProd (μ := diskLaw0 F.V) (κ := F.Q) hall
-  refine works_of (((plane_reg hp hk).and (hmarked hDb hG)).and
+  refine works_of (((plane_reg hp hk).and (hmarked hDb hDk hG)).and
     ((hbase.and (height_of_base (τ := τ) hp hk hv)).and
       (hpushed.and (splice (F := F) (τ := τ) hp hk)))) ?_
   filter_upwards [hall'] with f hf'
