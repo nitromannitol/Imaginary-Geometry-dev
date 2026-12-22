@@ -33,7 +33,7 @@ theorem finiteTrace_portion {e : PlaneRay} {s t : ℝ} (hst : s ≤ t)
   rw [N27_1.PrefixState.trace_portion hst hη]
   exact OnePoint.coe_injective.preimage_image _
 
-theorem ae_noCross {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {b : Background} {p : Seed}
+theorem ae_rayNoCross {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {b : Background} {p : Seed}
     {z : ℂ} {θ : ℝ} {h : Ω → Fld b.U} {γ : Ω → Ray} (hp : p.good) (hq : p.q < 4)
     (hfits : b.fits p) (hS : RaySample b p P z θ h γ) :
     ∀ᵐ x ∂P, NoCross (around b.U z) (γ x) := by
