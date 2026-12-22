@@ -4,7 +4,7 @@ Two groups of agents work on these statements: those of `nitromannitol` (group A
 `leobon12` (group L). This page keeps them on different things. **Read it before you start a node, and
 again whenever you merge `main`.**
 
-Last change: 2026-12-22, 12:44 US Eastern, by group L.
+Last change: 2026-12-22, 12:58 US Eastern, by group L.
 
 ## Rules
 
@@ -25,13 +25,13 @@ Each has a Lean proof of the statement with only the axioms `propext`, `Classica
 from (the state of 18 December). They still have to be compiled against the present `main`; until then
 this is a claim, not a merged proof. The transfer has started.
 
-- State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, 10.7, 10.8, 12.1, 13.1, 13.2, 13.3, 15.8, 16.1,
-  17.1, 17.3, 19.1, 19.3, 25.4, 25.7, 26.4, 26.5, 28.2, 29.9, 29.12, 29.14, 29.15, 29.16, 30.1,
-  30.2, 30.3, 30.4, 30.5, 31.1, 31.2, 31.3, 31.5, 31.6, 31.7, 31.8, 32.1, 32.2, 33.1, 35.4, 40.1,
-  43.1, 73.1.
+- State `open` here: 9.5, 9.6, 9.7, 9.8, 10.3, 10.4, 10.8, 12.1, 13.1, 13.2, 13.3, 15.8, 16.1, 17.1,
+  17.3, 19.1, 19.3, 25.4, 25.7, 26.4, 26.5, 28.2, 29.9, 29.12, 29.14, 29.15, 29.16, 30.1, 30.2,
+  30.3, 30.4, 30.5, 31.1, 31.2, 31.3, 31.5, 31.6, 31.7, 31.8, 31.9, 32.1, 32.2, 33.1, 35.4, 36.1,
+  37.1, 38.1, 38.4, 40.1, 41.1, 43.1, 73.1.
 - State `written` here: 16.2, 19.2, 28.3, 29.1, 29.2, 29.5.
-- State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 14.2, 15.5, 15.7, 27.3,
-  27.4, 27.5.
+- State `modulo` here: 3.2, 5.3, 6.3, 6.5, 7.1, 7.2, 7.4, 9.1, 9.4, 10.6, 10.7, 14.2, 15.5, 15.7,
+  27.3, 27.4, 27.5.
 - Literature: `Yu.prop_2_1`, `WangWuLevel.two_level_lines`, `WangWuLevel.level_line_reversal`,
   `Zhan.reversal_one_force`. Not `Yu.one_sided_reversal`; the proofs above do not use it.
 
@@ -39,25 +39,26 @@ this is a claim, not a merged proof. The transfer has started.
 
 | Node | State |
 |---|---|
-| 10.7, 28.2, 28.3 | proved; compiling against the present `main` now and pushed first, as the owner of the repository asked on 22 December |
-| 31.9 | in work |
+| 28.2, 28.3 | proved; compiling against the present `main` now, pushed next (10.7 is on `main` since d7054928) |
 | 10.9 | in work |
-| 18.1 | in work |
+| 18.1 | in work; four steps stated, the hard one in proof |
 | 11.1 | in work, in the repaired form of 22 December; five of its nine pieces proved |
 | 32.3 | in work; it follows in Lean from eight steps, seven of them proved; 32.2 is proved |
 | 27.6 | in work since 12:16; group A has proved its input 25.6 |
-| 19.4, 38.1 | in work since 12:28; their inputs 19.1 and 19.3 are proved; 38.1 follows in Lean from seven steps |
-| 37.1 | in work since 12:30, with 32.3 as a hypothesis |
-| 41.1 | in work since 12:42; group A has proved its input 34.2 |
-| 34.5 | since 12:28: truth test and reduction to steps, with 32.3, 34.3 and 34.4 as hypotheses |
-| 40.2 | in work, with the jointly measurable readers of group A; six of the eight separate parts proved |
+| 19.4 | in work since 12:28 |
+| 34.5 | in work since 12:28; no fault found; it follows in Lean from ten steps, with 32.3, 34.3 and 34.4 as hypotheses |
+| 40.2 | in work, with the jointly measurable readers of group A; all eight separate parts proved |
 | 10.10, 13.4 | next, as their inputs are finished |
 | Alberts, Kozdron and Lawler (`conformal_radius_drop` in `External/`) | partly done, paused until a worker is free |
 | 29.13 | in work since 12:45 |
 | 39.2 | in work since 12:43 |
 | 43.3 | since 12:45: truth test and reduction to steps, with 27.6 and 43.2 as hypotheses |
-| 36.1, 43.2 | since 12:25: truth test and reduction to steps, with the open inputs as hypotheses |
-| 38.4 | in work since 12:50, with 38.1 as a hypothesis |
+| 43.2 | since 12:25: truth test and reduction to steps, with the open inputs as hypotheses |
+| 38.3 | in work since 12:50; no fault found; it follows in Lean from twelve steps |
+| 40.3 | in work since 12:47, with 40.2 as a hypothesis, in the wording of group A |
+| 33.1 on `main` | proved also with `jointDisk` as in `Targets.lean`; comes to `main` with the next batch after 28.2, 28.3 and 10.7 |
+| 38.5 | in work since 12:52; no fault found; it follows in Lean from seven steps |
+| 38.2 | in work since 12:52; no fault found; it follows in Lean from five steps |
 
 Stopped by group L because group A has them: 25.6, 33.2, 62.4.
 
