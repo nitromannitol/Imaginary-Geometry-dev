@@ -20,6 +20,11 @@ complete: the table below says what is proved.
 
 A node without a proof has the body `by sorry`.
 
+## Two groups work here
+
+Before starting a node, read [`docs/WHO-DOES-WHAT.md`](docs/WHO-DOES-WHAT.md): it says which nodes are
+taken, and which are proved elsewhere and are being transferred.
+
 ## What is proved
 
 A node is **proved strictly** when `#print axioms` reports only `propext`, `Classical.choice` and
