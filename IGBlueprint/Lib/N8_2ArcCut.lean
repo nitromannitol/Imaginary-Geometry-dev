@@ -49,7 +49,7 @@ private theorem inter_eq_setLIntegral_condExp {Ω X Z : Type*} {m mΩ : Measurab
   rw [e, lintegral_indicator (hm _ hE)] at h
   exact h.symm
 
-private theorem measurable_word {nL nR : ℕ} (ρL : Fin nL → ℝ) (ρR : Fin nR → ℝ) :
+theorem measurable_stateWord {nL nR : ℕ} (ρL : Fin nL → ℝ) (ρR : Fin nR → ℝ) :
     Measurable (stateWord ρL ρR) := by
   refine measurable_comap_iff.2 ?_
   have h1 : Measurable fun x : St nL nR => fun i => (x.2.1 i, ρL i) :=
@@ -92,52 +92,67 @@ private theorem measurable_genPair (k : ℝ) {E : Type*} [MeasurableSpace E]
     (((measurable_fst.comp measurable_subtype_coe).prodMk (hT.comp hg)).prodMk
       (measurable_snd.comp measurable_subtype_coe))
 
+/-- The word state read off a stopped driving history. -/
+noncomputable def histState {nL nR : ℕ} (y : DrivingHist nL nR) : St nL nR :=
+  ((valueAt y (histTime y)).1, fun i => (valueAt y (histTime y)).2.1 i - (valueAt y (histTime y)).1,
+    fun j => (valueAt y (histTime y)).2.2 j - (valueAt y (histTime y)).1)
+
+theorem measurable_histState {nL nR : ℕ} : Measurable (histState (nL := nL) (nR := nR)) := by
+  have hv : Measurable fun y : DrivingHist nL nR => valueAt y (histTime y) := by
+    have h0 := (measurable_valueAt (nL := nL) (nR := nR)).comp
+      (measurable_id.prodMk (measurable_histTime (nL := nL) (nR := nR)))
+    exact h0
+  refine hv.fst.prodMk ((measurable_pi_iff.2 fun i => ?_).prodMk (measurable_pi_iff.2 fun j => ?_))
+  · exact ((measurable_pi_apply i).comp hv.snd.fst).sub hv.fst
+  · exact ((measurable_pi_apply j).comp hv.snd.snd).sub hv.fst
+
+theorem histState_stopped {nL nR : ℕ} {Ω : Type*} {W : ℝ≥0 → Ω → ℝ} {VL : Fin nL → ℝ≥0 → Ω → ℝ}
+    {VR : Fin nR → ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {T : Ω → ℝ≥0} {ω : Ω}
+    {y : DrivingHist nL nR} (hωE : (T ω : ℝ≥0∞) < ζ ω)
+    (hKω : y = stoppedHistory (completedState W VL VR ζ) (fun ω => (T ω : WithTop ℝ≥0)) ω) :
+    histState y = (W (T ω) ω, fun i => VL i (T ω) ω - W (T ω) ω,
+      fun j => VR j (T ω) ω - W (T ω) ω) := by
+  have hval : valueAt y (histTime y) = (W (T ω) ω, fun i => VL i (T ω) ω,
+      fun j => VR j (T ω) ω) := by
+    have ht : histTime y = T ω := by
+      rw [hKω]; rfl
+    rw [ht]
+    refine valueAt_eq_of_tendsto (tendsto_const_nhds.congr fun n => ?_)
+    rw [hKω]
+    show _ = completedState W VL VR ζ
+      (stopAt (fun ω => (T ω : WithTop ℝ≥0)) (upDyad n (T ω)) ω) ω
+    rw [stopAt_of_eq_coe (τ := fun ω => (T ω : WithTop ℝ≥0)) (ω := ω) (s := T ω) rfl,
+      min_eq_right (le_upDyad n (T ω))]
+    unfold completedState
+    rw [if_pos hωE]
+    rfl
+  simp only [histState, hval]
+
 set_option maxHeartbeats 2000000 in
-/-- The cut-field identity, with the marks indexed by the lengths of the word. -/
-private theorem cut_field_word {k : ℝ} (hk : ordinary k) (w : Word) (hw : w.ready)
+/-- The cut time is a stopping time, positive, and strictly before the life exactly on the cut
+event. -/
+theorem cut_stopping {k : ℝ} (hk0 : 0 < k) {w : Word} (hw : w.ready)
     (hnL : 0 < w.left.length) (hnR : 0 < w.right.length) {r : ℝ}
     (hr : w.xR ⟨0, hnR⟩ - w.xL ⟨0, hnL⟩ < r) (hr4 : r ≤ 4)
-    (G : Set (St w.left.length w.right.length × HField)) (hG : MeasurableSet G) :
-    (w.field k) {h | sampleStage (k, w, h) ∈ cutOK hnL hnR r ∧
-        (cutState hnL hnR r (sampleStage (k, w, h)),
-          N62_4.activeCode k (sampleStage (k, w, h)) h
-            (cutTime hnL hnR r (sampleStage (k, w, h)))) ∈ G} =
-      ∫⁻ a in cutOK hnL hnR r, ((stateWord w.ρL w.ρR (cutState hnL hnR r a)).field k)
-        {h' | (cutState hnL hnR r a, h') ∈ G} ∂(stageLaw k w) := by
+    {Ω : Type} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
+    {VL : Fin w.left.length → ℝ≥0 → Ω → ℝ} {VR : Fin w.right.length → ℝ≥0 → Ω → ℝ}
+    {B : ℝ≥0 → Ω → ℝ} {ζ : Ω → ℝ≥0∞} {h : Ω → HField}
+    (hC : IsOptionalHullCoupling k w.xL w.xR w.ρL w.ρR P 𝓕 W VL VR B ζ h)
+    (hX : IsMeasurableKilledDriving W VL VR ζ) :
+    IsStoppingTime (drivingFiltration P hX)
+        (fun ω => (cutTime hnL hnR r (stageOfC w W VL VR ζ ω) : WithTop ℝ≥0)) ∧
+      ∀ᵐ ω ∂P, 0 < cutTime hnL hnR r (stageOfC w W VL VR ζ ω) ∧
+        (stageOfC w W VL VR ζ ω ∈ cutOK hnL hnR r ↔
+          (cutTime hnL hnR r (stageOfC w W VL VR ζ ω) : ℝ≥0∞) < ζ ω) := by
   classical
-  have hk0 : 0 < k := hk.1
   have hwo : w.ordered := hw.1
   have hr0 : 0 ≤ r := by
     have h1 := hwo.2.1 ⟨0, hnL⟩
     have h2 := hwo.2.2.2 ⟨0, hnR⟩
     linarith
-  obtain ⟨ν, hπ⟩ := exists_canonCond (ρL := w.ρL) (ρR := w.ρR) hk0 hwo
-  let π : Measure (XCode w.left.length w.right.length × LQGMetric.DistOn upperHalfPlaneOpens) := ν
-  haveI : IsProbabilityMeasure π := by unfold π; infer_instance
-  let P := liftμ.{0} π
-  let Ω := ULift.{0} (XCode w.left.length w.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
-  haveI : StandardBorelSpace Ω := standardBorel_lift _ _
-  haveI : IsProbabilityMeasure P := by unfold P liftμ; infer_instance
-  let W (t : ℝ≥0) (p : Ω) := Wl t p.1
-  let VL (i : Fin w.left.length) (t : ℝ≥0) (p : Ω) := cvL p.1.down i t
-  let VR (j : Fin w.right.length) (t : ℝ≥0) (p : Ω) := cvR p.1.down j t
-  let B (t : ℝ≥0) (p : Ω) := cb p.1.down t
-  let ζ (p : Ω) := cζ p.1.down
   let A := stageOfC w W VL VR ζ
-  let h : Ω → HField := fun p => p.2
-  have hC := isOptionalHullCoupling_canon hk0 hπ
-  have hX : IsMeasurableKilledDriving W VL VR ζ :=
-    InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1
   have hAm : Measurable A := N4_6.measurable_stageOfC hC
-  have hhm : Measurable h := measurable_snd
-  -- the coupled law and the stage law on this space
-  have hcpl : coupled k w = P.map (fun ω => (A ω, h ω)) := by
-    have h1 := isCoupledLaw_of_coupling hk0 hwo hC
-    exact N2_3.isCoupledLaw_unique hk0 hwo (Classical.epsilon_spec ⟨_, h1⟩) h1
-  have hstage : stageLaw k w = P.map A := by
-    rw [← N15_6.coupled_fst hk0 hwo, hcpl, Measure.map_map measurable_fst (hAm.prodMk hhm)]
-    rfl
-  -- the paths of the stage
   let VL' (i : Fin w.left.length) (t : ℝ≥0) (ω : Ω) := (A ω).V .left i t
   let VR' (j : Fin w.right.length) (t : ℝ≥0) (ω : Ω) := (A ω).V .right j t
   have hgood := ae_good_stageOfC hk0 hC
@@ -208,10 +223,8 @@ private theorem cut_field_word {k : ℝ} (hk : ordinary k) (w : Word) (hw : w.re
       (fun j ω => ((StageLaw.continuous_driveOf (w := w) (W := W) (VL := VL) (VR := VR) (ζ := ζ) ω).2
         .right j).continuousOn)
     exact h1
-  let E : Set Ω := {ω | (T ω : ℝ≥0∞) < ζ ω}
-  have hE : MeasurableSet[hT.measurableSpace] E := measurableSet_lt_life hX hT
   -- the cut happens before time one, at a positive time
-  have hcut : ∀ᵐ ω ∂P, 0 < T ω ∧ (A ω ∈ cutOK hnL hnR r ↔ ω ∈ E) := by
+  have hcut : ∀ᵐ ω ∂P, 0 < T ω ∧ (A ω ∈ cutOK hnL hnR r ↔ (T ω : ℝ≥0∞) < ζ ω) := by
     filter_upwards [hC.1.2.2.2.2, hADeq] with ω hp heq
     have hF := hp.isForcePath
     have hkill : ∀ (u : Unit) (t : ℝ≥0),
@@ -233,7 +246,7 @@ private theorem cut_field_word {k : ℝ} (hk : ordinary k) (w : Word) (hw : w.re
     have hTeq : (T ω : ℝ≥0∞) = tauR hnL hnR r ζ VL' VR' ω := by
       show ((min (tauR hnL hnR r ζ VL' VR' ω) 1).toNNReal : ℝ≥0∞) = _
       rw [min_eq_left h1, ENNReal.coe_toNNReal hne]
-    have hiff : A ω ∈ cutOK hnL hnR r ↔ ω ∈ E := by
+    have hiff : A ω ∈ cutOK hnL hnR r ↔ (T ω : ℝ≥0∞) < ζ ω := by
       show tauR hnL hnR r ζ VL' VR' ω < ζ ω ↔ (T ω : ℝ≥0∞) < ζ ω
       rw [hTeq]
     refine ⟨?_, hiff⟩
@@ -248,23 +261,76 @@ private theorem cut_field_word {k : ℝ} (hk : ordinary k) (w : Word) (hw : w.re
     simp only [cg] at h2
     have h3 := hF.vR_zero ⟨0, hnR⟩
     have h4 := hF.vL_zero ⟨0, hnL⟩
-    change r ≤ cvR ω.1.down ⟨0, hnR⟩ 0 - cvL ω.1.down ⟨0, hnL⟩ 0 at h2
+    change r ≤ VR ⟨0, hnR⟩ 0 ω - VL ⟨0, hnL⟩ 0 ω at h2
     rw [h3, h4] at h2
     linarith
+  exact ⟨hT, hcut⟩
+
+set_option maxHeartbeats 2000000 in
+/-- The cut-field identity, with the marks indexed by the lengths of the word. -/
+private theorem cut_field_word {k : ℝ} (hk : ordinary k) (w : Word) (hw : w.ready)
+    (hnL : 0 < w.left.length) (hnR : 0 < w.right.length) {r : ℝ}
+    (hr : w.xR ⟨0, hnR⟩ - w.xL ⟨0, hnL⟩ < r) (hr4 : r ≤ 4)
+    (G : Set (St w.left.length w.right.length × HField)) (hG : MeasurableSet G) :
+    (w.field k) {h | sampleStage (k, w, h) ∈ cutOK hnL hnR r ∧
+        (cutState hnL hnR r (sampleStage (k, w, h)),
+          N62_4.activeCode k (sampleStage (k, w, h)) h
+            (cutTime hnL hnR r (sampleStage (k, w, h)))) ∈ G} =
+      ∫⁻ a in cutOK hnL hnR r, ((stateWord w.ρL w.ρR (cutState hnL hnR r a)).field k)
+        {h' | (cutState hnL hnR r a, h') ∈ G} ∂(stageLaw k w) := by
+  classical
+  have hk0 : 0 < k := hk.1
+  have hwo : w.ordered := hw.1
+  have hr0 : 0 ≤ r := by
+    have h1 := hwo.2.1 ⟨0, hnL⟩
+    have h2 := hwo.2.2.2 ⟨0, hnR⟩
+    linarith
+  obtain ⟨ν, hπ⟩ := exists_canonCond (ρL := w.ρL) (ρR := w.ρR) hk0 hwo
+  let π : Measure (XCode w.left.length w.right.length × LQGMetric.DistOn upperHalfPlaneOpens) := ν
+  haveI : IsProbabilityMeasure π := by unfold π; infer_instance
+  let P := liftμ.{0} π
+  let Ω := ULift.{0} (XCode w.left.length w.right.length) × LQGMetric.DistOn upperHalfPlaneOpens
+  haveI : StandardBorelSpace Ω := standardBorel_lift _ _
+  haveI : IsProbabilityMeasure P := by unfold P liftμ; infer_instance
+  let W (t : ℝ≥0) (p : Ω) := Wl t p.1
+  let VL (i : Fin w.left.length) (t : ℝ≥0) (p : Ω) := cvL p.1.down i t
+  let VR (j : Fin w.right.length) (t : ℝ≥0) (p : Ω) := cvR p.1.down j t
+  let B (t : ℝ≥0) (p : Ω) := cb p.1.down t
+  let ζ (p : Ω) := cζ p.1.down
+  let A := stageOfC w W VL VR ζ
+  let h : Ω → HField := fun p => p.2
+  have hC := isOptionalHullCoupling_canon hk0 hπ
+  have hX : IsMeasurableKilledDriving W VL VR ζ :=
+    InteractingSLE.Coupling.IsIntegratedSLEEvolution.isMeasurableKilledDriving hC.1
+  have hAm : Measurable A := N4_6.measurable_stageOfC hC
+  have hhm : Measurable h := measurable_snd
+  -- the coupled law and the stage law on this space
+  have hcpl : coupled k w = P.map (fun ω => (A ω, h ω)) := by
+    have h1 := isCoupledLaw_of_coupling hk0 hwo hC
+    exact N2_3.isCoupledLaw_unique hk0 hwo (Classical.epsilon_spec ⟨_, h1⟩) h1
+  have hstage : stageLaw k w = P.map A := by
+    rw [← N15_6.coupled_fst hk0 hwo, hcpl, Measure.map_map measurable_fst (hAm.prodMk hhm)]
+    rfl
+  -- the paths of the stage
+  let VL' (i : Fin w.left.length) (t : ℝ≥0) (ω : Ω) := (A ω).V .left i t
+  let VR' (j : Fin w.right.length) (t : ℝ≥0) (ω : Ω) := (A ω).V .right j t
+  have hgood := ae_good_stageOfC hk0 hC
+  have hζm : Measurable ζ :=
+    N2_3.measurable_drive_life.comp (N2_3.measurable_toDrive.comp hAm)
+  have hADeq : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, (t : ℝ≥0∞) < ζ ω →
+      (A ω).W t = W t ω ∧ (∀ i, VL' i t ω = VL i t ω) ∧ (∀ j, VR' j t ω = VR j t ω) := by
+    filter_upwards [hgood] with ω hg t ht
+    obtain ⟨h1, h2, h3⟩ := hg.2.2 t ht
+    exact ⟨h1, fun i => h2 i, fun j => h3 j⟩
+  obtain ⟨hT0, hcut0⟩ := cut_stopping hk0 hw hnL hnR hr hr4 hC hX
+  let T : Ω → ℝ≥0 := fun ω => cutTime hnL hnR r (A ω)
+  have hT : IsStoppingTime (drivingFiltration P hX) fun ω => (T ω : WithTop ℝ≥0) := hT0
+  have hcut : ∀ᵐ ω ∂P, 0 < T ω ∧ (A ω ∈ cutOK hnL hnR r ↔ (T ω : ℝ≥0∞) < ζ ω) := hcut0
+  let E : Set Ω := {ω | (T ω : ℝ≥0∞) < ζ ω}
+  have hE : MeasurableSet[hT.measurableSpace] E := measurableSet_lt_life hX hT
   obtain ⟨K, hKm, R, hR⟩ := restart_identified_with_history hk0 hwo hC hX T hT
-  let Φ : DrivingHist w.left.length w.right.length → St w.left.length w.right.length := fun y =>
-    let v := valueAt y (histTime y)
-    (v.1, fun i => v.2.1 i - v.1, fun j => v.2.2 j - v.1)
-  have hΦ : Measurable Φ := by
-    have hv : Measurable fun y : DrivingHist w.left.length w.right.length =>
-        valueAt y (histTime y) := by
-      have h0 := (measurable_valueAt (nL := w.left.length) (nR := w.right.length)).comp
-        (measurable_id.prodMk (measurable_histTime (nL := w.left.length) (nR := w.right.length)))
-      exact h0
-    refine hv.fst.prodMk ((measurable_pi_iff.2 fun i => ?_).prodMk
-      (measurable_pi_iff.2 fun j => ?_))
-    · exact ((measurable_pi_apply i).comp hv.snd.fst).sub hv.fst
-    · exact ((measurable_pi_apply j).comp hv.snd.snd).sub hv.fst
+  let Φ : DrivingHist w.left.length w.right.length → St w.left.length w.right.length := histState
+  have hΦ : Measurable Φ := measurable_histState
   let Cm : Ω → St w.left.length w.right.length := fun ω => Φ (K ω)
   have hCm : Measurable[hT.measurableSpace] Cm := hΦ.comp hKm
   have hfacts : ∀ᵐ ω ∂P, ω ∈ E →
@@ -274,24 +340,8 @@ private theorem cut_field_word {k : ℝ} (hk : ordinary k) (w : Word) (hw : w.re
       N62_4.activeCode k (A ω) (h ω) (T ω) = (R.Y ω).2 := by
     filter_upwards [hR, hcut, hADeq, N4_6LandingStop.ae_stageOfC_gen hk0 hwo hC] with ω hRω hc heq hgen hωE
     obtain ⟨hKω, -, -, -, -, -, hF, hu, hY⟩ := hRω hc.1 hωE
-    have hval : valueAt (K ω) (histTime (K ω)) = (W (T ω) ω, fun i => VL i (T ω) ω,
-        fun j => VR j (T ω) ω) := by
-      have ht : histTime (K ω) = T ω := by
-        rw [hKω]; rfl
-      rw [ht]
-      refine valueAt_eq_of_tendsto (tendsto_const_nhds.congr fun n => ?_)
-      rw [hKω]
-      show _ = completedState W VL VR ζ
-        (stopAt (fun ω => (T ω : WithTop ℝ≥0)) (upDyad n (T ω)) ω) ω
-      rw [stopAt_of_eq_coe (τ := fun ω => (T ω : WithTop ℝ≥0)) (ω := ω) (s := T ω) rfl,
-        min_eq_right (le_upDyad n (T ω))]
-      unfold completedState
-      rw [if_pos (show (T ω : ℝ≥0∞) < ζ ω from hωE)]
-      rfl
     have hC2 : Cm ω = (W (T ω) ω, fun i => VL i (T ω) ω - W (T ω) ω,
-        fun j => VR j (T ω) ω - W (T ω) ω) := by
-      show Φ (K ω) = _
-      simp only [Φ, hval]
+        fun j => VR j (T ω) ω - W (T ω) ω) := histState_stopped hωE hKω
     have hq := heq (T ω) hωE
     have hC1 : Cm ω = cutState hnL hnR r (A ω) := by
       rw [hC2]
@@ -309,7 +359,7 @@ private theorem cut_field_word {k : ℝ} (hk : ordinary k) (w : Word) (hw : w.re
   have hΨ : Measurable Ψ := by
     let κ : Kernel (St w.left.length w.right.length) HField :=
       ⟨fun x => (stateWord w.ρL w.ρR x).field k,
-        (N7_3Base.measurable_word_field k hk0).comp (measurable_word w.ρL w.ρR)⟩
+        (N7_3Base.measurable_word_field k hk0).comp (measurable_stateWord w.ρL w.ρR)⟩
     haveI : IsMarkovKernel κ := ⟨fun x => N7_3Base.isProbabilityMeasure_word_field hk0 _⟩
     exact Kernel.measurable_kernel_prodMk_left (κ := κ) hG
   -- measurable versions on the set of generated stages
