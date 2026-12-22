@@ -319,30 +319,7 @@ theorem field_test_version (P : Measure Ω) (d : InwardSurvey p Ω Y) (hd : d.va
     (ht : d.tests P) (i : ℕ) :
     ∃ X : Ω → PlaneField, Measurable X ∧ X =ᵐ[d.law P i] d.field i ∧
       ProjectionTest (d.law P i) (readSigma (d.law P i) (d.Z i)) X 0
-        (fun x => (d.e x).survivor (d.time i x)) := by
-  have hf : AEMeasurable (d.field i) (d.law P i) := (hd.2.2 i).2.2.1
-  by_cases h0 : d.law P i = 0
-  · refine ⟨hf.mk _, hf.measurable_mk, hf.ae_eq_mk.symm, ?_⟩
-    intro n v _ u
-    exact ae_iff.2 (measure_mono_null (subset_univ _) (by rw [h0]; rfl))
-  have htest := (ht i).1
-  have hm : Measurable (d.field i) := by
-    have h := htest 0 Fin.elim0 (fun k => k.elim0) Fin.elim0
-    have hle := le_of_condExp_one h0 (h.mono fun x hx => by
-      simpa [charGaussian, cis] using hx (fun k => k.elim0))
-    have h2 : Measurable (remainder (U := ⊤) (Fin.elim0 : Fin 0 → PlaneTest) 0 ∘ d.field i) :=
-      Measurable.of_comap_le (le_trans le_sup_right hle)
-    have e : remainder (U := ⊤) (Fin.elim0 : Fin 0 → PlaneTest) 0 ∘ d.field i = d.field i := by
-      funext x
-      ext ψ
-      have hreg : (regular ⊤ 0 : PlaneField) = 0 := by
-        ext φ
-        rw [N25_2.regular_apply (W := (⊤ : Window)) (f := (0 : ℂ → ℝ))
-          (locallyIntegrableOn_const (0 : ℝ))]
-        simp
-      simp [remainder, hreg]
-    rwa [e] at h2
-  exact ⟨d.field i, hm, Filter.EventuallyEq.rfl, htest⟩
+        (fun x => (d.e x).survivor (d.time i x)) := (ht i).1
 
 /-- 34.2/15. -/
 theorem SelectedProjection (hp : p.good) (hK : 4 < p.q) (hr : p.P/2 ≤ p.r) (P : Measure Ω)
