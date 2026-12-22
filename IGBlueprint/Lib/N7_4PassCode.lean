@@ -385,16 +385,15 @@ theorem measurable_upArcCode {k : ℝ} (s : Side) (hsamp : Sampler sampleStage) 
   show (cursorCodeN k s (sInf {m : ℕ | (cursorCodeN k s m p).1.2.2.1 = true}) p).1.2.2.2 = _
   rw [hp']
 
-/-! ### 4. Agreement `upArcCode k s ((F ω).data, (F ω).field) = (F ω).arc` for ANY fresh `Pass` family! -/
+/-- Steps at which the sampled stage is usable: generated, with an ordered word after it. -/
+def goodSteps (k : ℝ) : Set (Word × HField) :=
+  {p | p.1.ready → sampleStage (k, p.1, p.2) ∈ N4_6Gen.Gen ∧
+    ((sampleStage (k, p.1, p.2)).life ≠ ⊤ →
+      (N42_1WordReads.rewordC (sampleStage (k, p.1, p.2)) p.1
+        (sampleStage (k, p.1, p.2)).life.toNNReal).ordered)}
 
-theorem upArcCode_eq_of_fresh {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
-    {P : Measure Ω} [IsFiniteMeasure P] {k : ℝ} {s : Side}
-    (hk : ordinary k) (hsamp : Sampler sampleStage)
-    {prior : Ω → X} {F : Ω → Pass}
-    (hFk : ∀ ω, (F ω).k = k) (hFs : ∀ ω, (F ω).side = s)
-    (hFdata : ∀ᵐ ω ∂P, (F ω).data.valid)
-    (hFfresh : Pass.fresh P k prior F) :
-    ∀ᵐ ω ∂P, upArcCode k s ((F ω).data, (F ω).field) = (F ω).arc := by
+theorem goodSteps_facts {k : ℝ} (hk : ordinary k) (hsamp : Sampler sampleStage) :
+    MeasurableSet (goodSteps k) ∧ ∀ w : Word, ∀ᵐ h₀ ∂w.field k, (w, h₀) ∈ goodSteps k := by
   let s1 : Word × HField → Stage := fun p => sampleStage (k, p.1, p.2)
   have hs1_m : Measurable s1 := hsamp.1.comp (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
   -- Measurable ordered-word predicate (via `N42_1WordReads` / `N2_3KK.encN` + `N15_1M.measurableSet_ordered`):
@@ -431,9 +430,7 @@ theorem upArcCode_eq_of_fresh {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpac
         (N42_1ListCode.measurable_length.comp (measurable_snd.comp (comap_measurable fun w : Word => (w.left, w.right))))
     exact (hlen_m (MeasurableSet.singleton n)).inter ((N2_3KK.measurable_encN n.1 n.2) (hm n.1 n.2))
   -- Measurable good-step event `G_step`: if `w.ready`, then `s1 p ∈ N4_6Gen.Gen` AND `(rewordC (s1 p) w life.toNNReal).ordered`!
-  let G_step : Set (Word × HField) :=
-    {p | p.1.ready → s1 p ∈ N4_6Gen.Gen ∧
-      ((s1 p).life ≠ ⊤ → (N42_1WordReads.rewordC (s1 p) p.1 (s1 p).life.toNNReal).ordered)}
+  let G_step : Set (Word × HField) := goodSteps k
   have hG_step_m : MeasurableSet G_step := by
     have h1 : MeasurableSet {p : Word × HField | p.1.ready} := measurable_fst N62_4.measurableSet_ready_word
     have h2 : MeasurableSet {p : Word × HField | s1 p ∈ N4_6Gen.Gen} := hs1_m N4_6Gen.measurableSet_gen
@@ -536,16 +533,61 @@ theorem upArcCode_eq_of_fresh {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpac
           filter_upwards [self_mem_nhdsWithin] with r hr
           exact sub_nonneg.2 (hwR r (hrl r hr) _)
     · exact Filter.Eventually.of_forall fun _ hr => absurd hr hwr
+  exact ⟨hG_step_m, hG_ae⟩
+
+/-- The zipping chart of a generated stage, up to its life. -/
+theorem zip_props {a : Stage} (hgen : a.generated) (hW : Continuous a.W) (hW0 : a.W 0 = 0)
+    (t : ℝ≥0) (htl : (t : ℝ≥0∞) ≤ a.life) :
+    ContinuousOn (a.zipChart t) (closure half) ∧
+    MapsTo (a.zipChart t) (closure half) (closure half) ∧
+    (∀ z ∈ H, a.zipChart t (pt z) = pt (a.unzip t z)) ∧
+    a.zipChart t (pt 0) = pt (a.η t) := by
+  by_cases ht0 : t = 0
+  · rw [ht0]
+    have h0 := N42_1Origin.zipChart_zero hW hW0
+    refine ⟨continuousOn_id.congr h0, fun z hz => by rw [h0 hz]; exact hz, fun z hz => ?_, ?_⟩
+    · rw [h0 (subset_closure ⟨z, hz, rfl⟩)]
+      have hz0 := QuantumZipper.E6.fwdMapInv_zero_eq_self
+        (W := a.toDrive.realDriver) (hW.comp continuous_real_toNNReal)
+        (by simpa [Drive.realDriver] using hW0) hz
+      exact (congrArg pt hz0).symm
+    · rw [h0 N6_6.pt_zero_mem_closure_half]
+      exact (congrArg pt (N4_1.eta_zero hgen)).symm
+  · have h := N42_1ClosedChart.zipChart_closed hgen hW hW0 (pos_iff_ne_zero.2 ht0) htl
+    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
+
+/-! ### 4. Agreement `upArcCode k s ((F ω).data, (F ω).field) = (F ω).arc` for ANY fresh `Pass` family! -/
+
+theorem upArcCode_eq_of_step_fresh {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsFiniteMeasure P] {k : ℝ} {s : Side}
+    (hk : ordinary k) (hsamp : Sampler sampleStage)
+    {prior : Ω → X} {F : Ω → Pass}
+    (hFk : ∀ ω, (F ω).k = k) (hFs : ∀ ω, (F ω).side = s)
+    (hFdata : ∀ᵐ ω ∂P, (F ω).data.valid)
+    (hFfresh : ∀ n, Given (P.restrict {ω | ((F ω).cursor n).done = false})
+      (fun ω => (prior ω, (F ω).history n, ((F ω).cursor n).w))
+      (fun ω => ((F ω).cursor n).h) (fun z => z.2.2.field k))
+    (hFhist : AEMeasurable (fun ω => (F ω).endHistory) P) :
+    ∀ᵐ ω ∂P, upArcCode k s ((F ω).data, (F ω).field) = (F ω).arc ∧
+      ∀ n, ((F ω).cursor n).w.ordered ∧
+        ContinuousOn ((F ω).cursor n).chart (closure half) ∧
+        MapsTo ((F ω).cursor n).chart (closure half) (closure half) ∧
+        (((F ω).cursor n).done = false →
+          ((F ω).cursor n).past.finish = ((F ω).cursor n).chart (pt 0)) := by
+  let s1 : Word × HField → Stage := fun p => sampleStage (k, p.1, p.2)
+  have hs1_m : Measurable s1 := hsamp.1.comp (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
+  let G_step := goodSteps k
+  obtain ⟨hG_step_m, hG_ae⟩ := goodSteps_facts hk hsamp
   have hstep_ae : ∀ n : ℕ, ∀ᵐ ω ∂P,
       ((F ω).cursor n).done = false → (((F ω).cursor n).w, ((F ω).cursor n).h) ∈ G_step := by
     intro n
-    have hGn := hFfresh.1 n
+    have hGn := hFfresh n
     have hE_pull : MeasurableSet {q : (X × (ℕ → Curve × Word × Bool × SphereMap) × Word) × HField |
         (q.1.2.2, q.2) ∈ G_step} :=
       ((measurable_snd.comp (measurable_snd.comp measurable_fst)).prodMk measurable_snd) hG_step_m
     have hae_rest := N1_1.ae_of_given hGn hE_pull (Filter.Eventually.of_forall fun z => hG_ae z.2.2)
     have hdone_aem : AEMeasurable (fun ω => ((F ω).cursor n).done) P := by
-      have hend := (measurable_fst.comp measurable_snd).comp_aemeasurable hFfresh.2.1
+      have hend := hFhist
       exact ((measurable_fst.comp (measurable_snd.comp measurable_snd)).comp (measurable_pi_apply n)).comp_aemeasurable hend
     exact (ae_restrict_iff'₀ (hdone_aem.nullMeasurable (MeasurableSet.singleton false))).1 hae_rest
   have htr_line : ∀ x : ℝ, (linePiece 0 x).trace ⊆ closure half := fun x => by
@@ -652,23 +694,7 @@ theorem upArcCode_eq_of_fresh {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpac
           · simp only [hl, ↓reduceIte]
             set t : ℝ≥0 := a.life.toNNReal
             have htl : (t : ℝ≥0∞) ≤ a.life := le_of_eq (ENNReal.coe_toNNReal hl)
-            have hzc_props : ContinuousOn (a.zipChart t) (closure half) ∧
-                MapsTo (a.zipChart t) (closure half) (closure half) ∧
-                (∀ z ∈ H, a.zipChart t (pt z) = pt (a.unzip t z)) ∧
-                a.zipChart t (pt 0) = pt (a.η t) := by
-              by_cases ht0 : t = 0
-              · rw [ht0]
-                have h0 := N42_1Origin.zipChart_zero hW hW0
-                refine ⟨continuousOn_id.congr h0, fun z hz => by rw [h0 hz]; exact hz, fun z hz => ?_, ?_⟩
-                · rw [h0 (subset_closure ⟨z, hz, rfl⟩)]
-                  have hz0 := QuantumZipper.E6.fwdMapInv_zero_eq_self
-                    (W := a.toDrive.realDriver) (hW.comp continuous_real_toNNReal)
-                    (by simpa [Drive.realDriver] using hW0) hz
-                  exact (congrArg pt hz0).symm
-                · rw [h0 N6_6.pt_zero_mem_closure_half]
-                  exact (congrArg pt (N4_1.eta_zero hgen)).symm
-              · have h := N42_1ClosedChart.zipChart_closed hgen hW hW0 (pos_iff_ne_zero.2 ht0) htl
-                exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
+            have hzc_props := zip_props hgen hW hW0 t htl
             have hcc_eq : ∀ z : N42_1ChartRead.K, N42_1StageChartCode.chartCode a t z = a.zipChart t z :=
               N42_1StageChartCode.chartCode_eq hW hW0 t hzc_props.1 hzc_props.2.2.1
             have hcomp_eq : ∀ z : N42_1ChartRead.K,
@@ -789,8 +815,22 @@ theorem upArcCode_eq_of_fresh {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpac
     show ((cc m).1.2.2.1 = true) ↔ ((c m).done = true)
     rw [(hinv m).1]
   unfold upArcCode Pass.arc
+  refine ⟨?_, fun n => ⟨(hinv n).2.2.2.2.1, (hinv n).2.2.2.2.2.1, (hinv n).2.2.2.2.2.2.1,
+    (hinv n).2.2.2.2.2.2.2.2⟩⟩
   change (cc (sInf {m : ℕ | (cc m).1.2.2.1 = true})).1.2.2.2 = (c (F ω).length).past
   rw [hlen]
   exact (hinv (F ω).length).2.2.2.1
+
+/-- The same agreement for a fresh `Pass` family. -/
+theorem upArcCode_eq_of_fresh {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsFiniteMeasure P] {k : ℝ} {s : Side}
+    (hk : ordinary k) (hsamp : Sampler sampleStage)
+    {prior : Ω → X} {F : Ω → Pass}
+    (hFk : ∀ ω, (F ω).k = k) (hFs : ∀ ω, (F ω).side = s)
+    (hFdata : ∀ᵐ ω ∂P, (F ω).data.valid)
+    (hFfresh : Pass.fresh P k prior F) :
+    ∀ᵐ ω ∂P, upArcCode k s ((F ω).data, (F ω).field) = (F ω).arc :=
+  (upArcCode_eq_of_step_fresh hk hsamp hFk hFs hFdata hFfresh.1
+    ((measurable_fst.comp measurable_snd).comp_aemeasurable hFfresh.2.1)).mono fun _ h => h.1
 
 end IGBlueprint.Lib.N7_4
